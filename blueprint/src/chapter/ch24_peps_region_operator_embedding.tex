@@ -1,6 +1,10 @@
 \section{Regional embeddings in uniform physical dimension}
 \label{sec:peps_region_operator_embedding}
 
+\begin{tntensors}
+    \tndeclare{H}{gate, orange, up[heavy], down[heavy]}
+\end{tntensors}
+
 Let $V$ be finite, let $q\in\N$, and set $A_q=\{0,\ldots,q-1\}$,
 with $A_0=\varnothing$. For $S\subseteq V$, write $X_S=A_q^S$ and
 $\mathcal H_S=\C^{X_S}$. Fix a region $R\subseteq V$, its inclusion
@@ -20,24 +24,17 @@ identity on the remaining sites.
         ManyBody.placeAlong_subtype}
     \leanok
     For every $\sigma,\tau\in X_V$,
-    \begin{align}
-        L_R(H)_{\sigma,\tau}\label{eq:peps_region_embedding_entries}
-         & =(E_{j_R}(H))_{\sigma,\tau}
-        =\begin{cases}
-             H_{\sigma|_R,\tau|_R},
-                & \sigma|_{V\setminus R}=\tau|_{V\setminus R}, \\
-             0, & \text{otherwise}.
-         \end{cases}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} L_R(H)_{\sigma,\tau}=(E_{j_R}(H))_{\sigma,\tau}
+            = \tn[gap=2.2, up={\sigma|_R,\sigma|_{V\setminus R}}, down={\tau|_R,\tau|_{V\setminus R}}]{ H & | : heavy }
+            =H_{\sigma|_R,\tau|_R}\,\delta_{\sigma|_{V\setminus R},\,\tau|_{V\setminus R}}\,. \label{eq:peps_region_embedding_entries} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    Since $j_R(R)=R$, agreement outside the image of $j_R$ is precisely
-    equality of the restrictions to $V\setminus R$.
-    The complementary identity matrix contributes the Kronecker delta
-    $\delta_{\sigma|_{V\setminus R},\tau|_{V\setminus R}}$.
-    Multiplying it by $H_{\sigma|_R,\tau|_R}$ gives
-    (\ref{eq:peps_region_embedding_entries}) for both operators.
+    Since $j_R(R)=R$, agreement outside the image of $j_R$ is
+    equality of the restrictions to $V\setminus R$, so
+    (\ref{eq:peps_region_embedding_entries}) holds for both operators.
 \end{proof}
 
 \begin{remark}[Boundary cases]

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{T_R,T_{R^c}}{block, gray}
+\end{tntensors}
+
 \begin{definition}[Physical reduced density of a PEPS region]%
     \label{def:peps_region_reduced_density}
     \lean{TNLean.PEPS.regionReducedDensity,
@@ -13,6 +17,10 @@
     of \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines
     2003--2011.
 \end{definition}
+By Lemma~\ref{thm:peps_open_region_cut}, with heavy lines for the crossing bonds,
+\begin{tnmath}
+    \[ \rho_R = \tn{ T_R : up[heavy] & - : heavy & T_{R^c} : down[heavy] \\ \bar T_R : down[heavy] & - : heavy & \bar T_{R^c} : up[heavy] }\,. \]
+\end{tnmath}
 
 \begin{lemma}[Support of the physical reduced density]%
     \label{thm:peps_region_reduced_density_support}
@@ -24,7 +32,6 @@
     The operator $\rho_R$ is positive semidefinite, and
     $\operatorname{ran}\rho_R=\operatorname{ran}M_R
         \subseteq\mathcal G_R$.
-    No injectivity of the regional tensor is assumed.
 \end{lemma}
 
 \begin{proof}\leanok

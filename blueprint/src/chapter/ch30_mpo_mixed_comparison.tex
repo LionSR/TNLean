@@ -3,6 +3,12 @@
 \section{Identifying the fusion and action comparisons}
 \label{sec:glm_mixed_comparison}
 
+\begin{tntensors}
+    \tndeclare{W_{ab}^{c,\mu},W_{ab}^{e,\mu},W_{ec}^{d,\nu}}{split, violet, bond[orange]}          % fusion: analysis, synthesis
+    \tndeclare{\widehat W_{ab}^{c,\mu},\widehat W_{bc}^{f,\lambda},\widehat W_{af}^{d,\sigma}}{fuse, violet, bond[orange]}
+    \tndeclare{V_{cx}^{y,k},V_{at}^{y,i},V_{bx}^{t,j}}{split, violet}        % action: analysis, synthesis
+    \tndeclare{\widehat V_{cx}^{y,k},\widehat V_{at}^{y,i},\widehat V_{bx}^{t,j}}{fuse, violet}
+\end{tntensors}
 \begin{lemma}[Entries of the two action trees]
     \leanok
     \label{thm:glm_action_tree_entries}
@@ -16,36 +22,24 @@
     Definition~\ref{def:glm_boundary_action_trees}.
     Write $u=((\alpha,\beta),\xi)$ for the common incoming bond, where
     $\alpha<\chi_a$, $\beta<\chi_b$, and $\xi<D_x$, and let $z<D_y$.
-    For the paths $(c,\mu;y,k)$ and $(t,j;y,i)$, respectively,
-    \begin{align}
-        S_{\rm fus}^{c,\mu;y,k}[u,z]
-         & =\sum_{v<\chi_c}
-        \widehat W_{ab}^{c,\mu}[(\alpha,\beta),v]
-        \widehat V_{cx}^{y,k}[(v,\xi),z],\notag \\
-        H_{\rm seq}^{t,j;y,i}[z,u]
-         & =\sum_{v<D_t}
-        V_{at}^{y,i}[z,(\alpha,v)]
-        V_{bx}^{t,j}[v,(\beta,\xi)],\notag      \\
-        H_{\rm fus}^{c,\mu;y,k}[z,u]
-         & =\sum_{v<\chi_c}
-        V_{cx}^{y,k}[z,(v,\xi)]
-        W_{ab}^{c,\mu}[v,(\alpha,\beta)],\notag \\
-        S_{\rm seq}^{t,j;y,i}[u,z]
-         & =\sum_{v<D_t}
-        \widehat V_{bx}^{t,j}[(\beta,\xi),v]
-        \widehat V_{at}^{y,i}[(\alpha,v),z].
-        \label{eq:glm_action_tree_entries}
-    \end{align}
-    These formulas hold for arbitrary matrices of the indicated shapes.
-    Empty intermediate bond spaces give empty sums.
+    For the path $(c,\mu;y,k)$ of $S_{\rm fus},H_{\rm fus}$ and the path
+    $(t,j;y,i)$ of $H_{\rm seq},S_{\rm seq}$, and for arbitrary matrices of
+    these shapes,
+        \begin{tnmath}
+            \begin{align}
+                S_{\rm fus}[u,z] & = \tn{ \widehat W_{ab}^{c,\mu} : left={\alpha,\beta} & \widehat V_{cx}^{y,k} : tall=3, right=z \\ & \\ - : left=\xi & }, &
+                H_{\rm seq}[z,u] & = \tn{ V_{at}^{y,i} : tall=3, left=z & - : orange, right=\alpha \\ & V_{bx}^{t,j} : right_1[orange]=\beta, right_2=\xi \\ & }, \notag \\
+                H_{\rm fus}[z,u] & = \tn{ V_{cx}^{y,k} : tall=3, left=z & W_{ab}^{c,\mu} : right={\alpha,\beta} \\ & \\ & - : right=\xi }, &
+                S_{\rm seq}[u,z] & = \tn{ - : orange, left=\alpha & \widehat V_{at}^{y,i} : tall=3, right=z \\ \widehat V_{bx}^{t,j} : left_1[orange]=\beta, left_2=\xi & \\ & }.
+                \label{eq:glm_action_tree_entries}
+            \end{align}
+        \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding each matrix product and separating a product bond into its two
-    coordinates lets the Kronecker identity fix the spectator coordinate.
-    For the sequential tree, its bond associator sends
-    $((\alpha,\beta),\xi)$ to $(\alpha,(\beta,\xi))$, giving the same
-    incoming coordinates as the fusion-then-action tree.
+    Expand each matrix product; the Kronecker identity is the straight line.
+    The bond associator sends $((\alpha,\beta),\xi)$ to
+    $(\alpha,(\beta,\xi))$, so both trees have the same incoming coordinates.
 \end{proof}
 
 \begin{lemma}[Trace formulas for the two fusion comparisons]
@@ -83,9 +77,8 @@
     $S_{\rm R}(P\otimes I)=S_{\rm L}$ with $PQ=I$ yields
     $S_{\rm L}(Q\otimes I)=S_{\rm R}$. The fixed-final part of full
     left-tree biorthogonality gives $H_{\rm L}S_{\rm L}=I$; hence
-    $H_{\rm L}S_{\rm R}=Q\otimes I$. Taking its $(t,q)$ slice gives
-    the second identity, and taking traces and dividing by $n_d$ gives the
-    two coefficient formulas in (\ref{eq:glm_fusion_comparison_traces}).
+    $H_{\rm L}S_{\rm R}=Q\otimes I$, whose $(t,q)$ slice is
+    the second identity. Take traces and divide by $n_d$.
 \end{proof}
 
 \begin{definition}[Source-oriented fusion coefficients]
@@ -102,25 +95,25 @@
          & =\{(f,\lambda,\sigma):\lambda<N_{bc}^{f},\ \sigma<N_{af}^{d}\}.
         \notag
     \end{align}
-    Multiplicity indices are nonnegative integers. For fusion analysis
-    $W$ and synthesis $\widehat W$, form the contractions
-    \begin{align}
-        H_{\rm L}^{e,\mu,\nu}[z,((\alpha,\beta),\gamma)]
-         & =\sum_{v<\chi_e}W_{ec}^{d,\nu}[z,(v,\gamma)]
-        W_{ab}^{e,\mu}[v,(\alpha,\beta)],\notag                          \\
-        S_{\rm R}^{f,\lambda,\sigma}[((\alpha,\beta),\gamma),z]
-         & =\sum_{v<\chi_f}\widehat W_{bc}^{f,\lambda}[(\beta,\gamma),v]
-        \widehat W_{af}^{d,\sigma}[(\alpha,v),z].\notag
-    \end{align}
+    For fusion analysis $W$ and synthesis $\widehat W$, form the contractions
+    \begin{tnmath}
+        \[
+            H_{\rm L}^{e,\mu,\nu} = \tn{ W_{ec}^{d,\nu} : tall=3, left=d & W_{ab}^{e,\mu} : right={a,b} \\ & \\ & - : right=c }, \qquad
+            S_{\rm R}^{f,\lambda,\sigma} = \tn{ - : left=a & \widehat W_{af}^{d,\sigma} : tall=3, right=d \\ \widehat W_{bc}^{f,\lambda} : left={b,c} & \\ & }.
+        \]
+    \end{tnmath}
     Following the analysis direction of
     \cite[Section~2]{GarreRubio2023MPOSym}, the source-oriented matrix has
     left-tree rows, right-tree columns, and entries
-    \begin{align}
-        F_{abc}^{d}[(e,\mu,\nu),(f,\lambda,\sigma)]
-         & =\chi_d^{-1}\operatorname{tr}
-        (H_{\rm L}^{e,\mu,\nu}S_{\rm R}^{f,\lambda,\sigma}).
-        \label{eq:glm_boundary_fusion_f_matrix}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            F_{abc}^{d}[(e,\mu,\nu),(f,\lambda,\sigma)]
+            = \chi_d^{-1}\operatorname{tr}(H_{\rm L}^{e,\mu,\nu}S_{\rm R}^{f,\lambda,\sigma})
+            = \chi_d^{-1}\,
+            \tn[trace]{ W_{ec}^{d,\nu} : tall=3 & W_{ab}^{e,\mu} & - & \widehat W_{af}^{d,\sigma} : tall=3 \\ & & \widehat W_{bc}^{f,\lambda} & \\ & - & & }.
+            \label{eq:glm_boundary_fusion_f_matrix}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Identification of the source fusion matrix]
@@ -142,11 +135,9 @@
 \begin{proof}
     \leanok
     \uses{thm:glm_fusion_comparison_traces}
-    By the inverse trace formula in
-    (\ref{eq:glm_fusion_comparison_traces}), the constructed family's
-    left analysis and right synthesis are the two contractions
-    in (\ref{eq:glm_boundary_fusion_f_matrix}), including their bond
-    flattening, so their normalized traces agree.
+    The left analysis and right synthesis of the constructed family are the two
+    contractions in (\ref{eq:glm_boundary_fusion_f_matrix}); compare with
+    the last line of (\ref{eq:glm_fusion_comparison_traces}).
 \end{proof}
 
 \begin{lemma}[Invertibility of the fusion coefficients]
@@ -193,16 +184,14 @@
     \leanok
     \uses{thm:glm_fusion_comparison_traces,thm:glm_action_tree_entries}
     The forward trace formula is the contraction of auxiliary right
-    analysis with left synthesis. On these operator/state labels,
-    (\ref{eq:glm_action_tree_entries}) identifies those maps with
-    $H_{\rm seq}$ and $S_{\rm fus}$. Reindexing the common incoming bond
-    $((\alpha,\beta),\xi)$ by its flattened coordinate leaves the trace
-    unchanged and recovers the defining normalized trace of $L$ in
+    analysis with left synthesis. On these operator/state labels they are
+    $H_{\rm seq}$ and $S_{\rm fus}$ of (\ref{eq:glm_action_tree_entries}),
+    and $D_y^{-1}\operatorname{tr}(H_{\rm seq}S_{\rm fus})$ is $L$ by
     Definition~\ref{def:glm_boundary_action_l_matrix}.
 \end{proof}
 
-Only virtual maps occur in these coefficient identifications. They therefore
-apply equally to a commonly blocked auxiliary family with those same maps.
+Only virtual maps occur here, so the lemmas apply equally to a commonly
+blocked auxiliary family with the same maps.
 Lemma~\ref{thm:glm_triangular_boundary_inverse} constructs the common
 blocking needed for the auxiliary family. Its specialization to the
 coupled pentagon is Lemma~\ref{thm:glm_actual_mixed_pentagon}.

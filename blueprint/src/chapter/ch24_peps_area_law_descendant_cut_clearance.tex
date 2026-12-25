@@ -77,6 +77,10 @@ $u$ has $(s_0,n)=(2u,\lceil C_Bu\rceil)$, with $k_0$ chosen after $D_0,C_B$.
     $S_v=t_k$, so Lemma~\ref{thm:area_law_dyadic_layer_distance} gives~(\ref{eq:area_law_initial_mark_dist}).
 \end{proof}
 
+\begin{tntensors}
+    \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
+    \tndefine{\cells}{ \wire (x,-2), (x,3) : gray \for x=-2..3 \\ \wire (-2,y), (3,y) : gray \for y=-2..3 }
+\end{tntensors}
 \begin{lemma}[Descendant birth regions are far from the cut]
     \label{thm:area_law_descendant_birth_endpoint_distance}
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairStage_birth_endpoint_dist_ge}
@@ -90,6 +94,12 @@ $u$ has $(s_0,n)=(2u,\lceil C_Bu\rceil)$, with $k_0$ chosen after $D_0,C_B$.
         \operatorname{dist}_\infty(y,Z) & \ge C_0r-2d(t_k).
         \label{eq:area_law_descendant_birth_dist}
     \end{align}
+    For one endpoint $z$, $C_0=2$ and the initial ancestor mark $v_0\in\overline{D_k}$, a birth region $B$ may enter $N_k$:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ : face, red \face (-2,-2)..(3,3) \\ \cells \\ : face, blue \face (2.65,1.5), (2.65,1.5)+.3*u(1), (2.65,1.5)+.3*u(2), (2.65,1.5)+.3*u(3) \\ \wire (2.3,.5), (3.7,.5), (3.7,1.9), (2.3,1.9), (2.3,.5) : dashes \\ : point, size=.35 \at (.8,.5) \\ : point, red, size=.35 \at (3,1.2) \\
+            z : text \at (.55,.5) \\ v_0 : text \at (3.35,1.2) \\ B : text \at (2.65,1.2) \\ r : span, above, pad=0 \on (0,3)..(1,3) \\ N_k : note, left \on (-2,.5) \\
+            {\ge C_0r} : span, below, pad=0 \on (.8,-2)..(3,-2) \\ {2d(t_k)\le r} : span, below, pad=0 \on (3,-2)..(3.7,-2) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_initial_mark_endpoint_distance,def:area_law_uniform_repair_conclusion,thm:area_law_repair_descendant_scales,thm:area_law_repair_margins}

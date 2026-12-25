@@ -1,8 +1,17 @@
 \section{Product replacement at a cut}
 
 The product replacement argument of~\cite{Schuch2008EntropyScaling}
-(arXiv:0705.0292v2, lines 436--470) is formulated below in terms of cut
-coefficient matrices $M_k(\psi)$ and their ranks.
+(arXiv:0705.0292v2, lines 436--470), in terms of the coefficient matrices
+$M_k(\psi)$ at the cuts and their ranks.
+
+\begin{tntensors}
+    \tndeclare{\psi}{state, gray, wide=6}
+    \tndeclare{u}{state, blue, wide=2}
+    \tndeclare{v}{state, blue, wide=4}
+    \tndeclare{z}{state, orange, down, wide=2}
+    \tndeclare{w}{state, orange, down, wide=4}
+    \tndeclare{\eta_0,\eta_1,\eta_2}{state, gray, wide=3}
+\end{tntensors}
 
 \begin{lemma}[Product replacement does not increase cut ranks]
     \label{thm:chain_product_replacement_ranks}
@@ -24,7 +33,12 @@ coefficient matrices $M_k(\psi)$ and their ranks.
         =C{(vw^{\mathsf T})}^{\mathsf T}
     \end{align}
     realizes $\chi$ as both a left-local ($j>k$) and right-local ($j\le k$)
-    image of $\psi$, which cannot increase $\operatorname{rank}M_j$ by
+    image of $\psi$,
+    \begin{tnmath}
+        \[ \chi = \tn[upward]{ u & & & & & \\ z & & & & & \\ \psi & & & & & \\ k : cut \on (2.5,.4)..(2.5,3.6) }
+            = \tn[upward]{ & & v & & & \\ & & w & & & \\ \psi & & & & & \\ k : cut \on (2.5,.4)..(2.5,3.6) } \]
+    \end{tnmath}
+    which cannot increase $\operatorname{rank}M_j$ by
     Lemma~\ref{thm:hastings_supported_cut_rank}.
 \end{proof}
 
@@ -138,7 +152,10 @@ coefficient matrices $M_k(\psi)$ and their ranks.
 \end{lemma}
 \begin{proof}\leanok
     Since $Li+j<tL\iff i<t$, (\ref{eq:chain_copy_product_coefficients}) splits
-    into $\prod_{i<t}$ and $\prod_{i\ge t}$.
+    into $\prod_{i<t}$ and $\prod_{i\ge t}$. For $K=L=3$ and $t=1$,
+    \begin{tnmath}
+        \[ \tn{ \eta_0 & & & \eta_1 & & & \eta_2 & & \\ tL : cut \on (3.5,.4)..(3.5,1.6) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Replacement at all copy boundaries]

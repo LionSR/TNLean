@@ -15,28 +15,21 @@ $C\ge 2$, and $k_0\ge 50{,}000{,}000$.
     \leanok
     \uses{def:area_law_initial_birth_regions,def:area_law_initial_open_regions}
     For every initial identifier $i$,
-    \begin{align}
+    \begin{align*}
         X_i^0 & =\overline{\operatorname{int}(X_i^0)}.
-    \end{align}
+    \end{align*}
+    The three kinds are finite unions of coarse squares, of fine cells, and of triangles:
+    \begin{tnmath}
+        \[ \graph[gap=.6, caption="$i=*$"]{ : face, orange \face (x,y)..(x+1,y+1) \for x=0..4, y=0..4 \\ : face, orange \face (x,y)..(x+1,y+1) \for x=3..7, y=2..6 \where x>4 or y>4 \\ \wire (0,0), (5,0), (5,2), (8,2), (8,7), (3,7), (3,5), (0,5), (0,0) } \qquad\qquad \graph[gap=.9, caption="$i=(k,J)$"]{ : face, blue \face (x,y)..(x+1,y+1) \for x=0..4, y=0..3 \where x>1 or y<2 \\ \wire (0,0), (5,0), (5,4), (2,4), (2,2), (0,2), (0,0) } \qquad\qquad
+        \graph[gap=.9, caption="$i=(k,z,R)$"]{ : face, orange \face (2,2), (4,4), (0,4) \\ : face, orange \face (2,2), (0,4), (0,0) \\ : face, orange \face (2,2), (0,0), (4,0) \\ \wire (4,0), (2,2), (4,4), (0,4), (0,0), (4,0) \\ \wire (4,0), (4,4) : gray, dashes } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_cell_fan_cover,thm:area_law_primary_fine_cell_cover,def:area_law_fan_runs,def:area_law_initial_birth_regions}
-    Each fan triangle is the closed convex hull of vertices $a,b,c$ with
-    \begin{align}
-        (b_1-a_1)(c_2-a_2)-(b_2-a_2)(c_1-a_1) & \neq 0.
-    \end{align}
-    Because the edge vectors $b-a$ and $c-a$ have nonzero determinant, they
-    span the plane, so the triangle has nonempty interior. Every closed convex
-    set with nonempty interior is the closure of its interior.
-
-    Each closed dyadic square is convex and contains an unsplit fan triangle,
-    hence also has nonempty interior and equals the closure of its interior.
+    A closed convex set with nonempty interior is the closure of its interior; fan triangles and closed dyadic squares are
+    such sets.
 
     A finite union of regular closed sets is regular closed: each member's
     interior lies in the interior of the union, so the union lies in the
     closure of its interior, and closedness gives the reverse inclusion.
-    Since the dummy region is a finite union of closed coarse squares, each
-    primary region is a finite union of closed nonbelt fine cells, and each
-    sector run is a finite union of fan triangles, the identity holds in all
-    three cases.
 \end{proof}

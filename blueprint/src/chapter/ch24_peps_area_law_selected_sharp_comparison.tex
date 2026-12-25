@@ -5,15 +5,14 @@ At a charge round and interpolation parameter, let $w_j$ be the weights of the
 terminals $j$ in the mean tree. For the near and middle regions $Q_{jg},Y_{jg}$
 of a terminal partition, write $U_{jg}$ for the positive-depth part of
 $Q_{jg}$ and put
-\begin{align}
+\begin{align*}
     g^{\rm pre}_{jg}
-                 & =S(Q_{jg})+S((Q_{jg}\cup Y_{jg})^c)-S(Y_{jg}),\nonumber   \\
+                 & =S(Q_{jg})+S((Q_{jg}\cup Y_{jg})^c)-S(Y_{jg}),   \\
     g^{\rm post}_{jg}
-                 & =S(U_{jg})+S(U_{jg}\cup Y_{jg})-S(Y_{jg}),\nonumber       \\
+                 & =S(U_{jg})+S(U_{jg}\cup Y_{jg})-S(Y_{jg}),       \\
     G_{\rm pre}  & =\frac1K\sum_g\sum_jw_jg^{\rm pre}_{jg},                &
     G_{\rm post} & =\frac1K\sum_g\sum_jw_jg^{\rm post}_{jg}.
-    \label{eq:arealaw-selected-terminal-averages}
-\end{align}
+\end{align*}
 Let $g_{\max}$ be the maximum of $0$ and all $g^{\rm pre}_{jg}$. Set $M=\max\{0,2S'+g_{\max}\}$, where $S'$ is the
 entropy of the selected auxiliary marginal.
 
@@ -22,21 +21,19 @@ entropy of the selected auxiliary marginal.
     \lean{TNLean.PEPS.AreaLaw.Scan.sharp_comparison_subtraction}
     \leanok
     Let $a,W,\tau>0$ and let the real number $R$ satisfy
-    \begin{align}
+    \begin{align*}
         R & \ge\frac W2\left[2S'+(1-\tau)G_{\rm pre}-2\tau D
-            -(3+1/a)h(\tau)-25K_{\rm mom}a-\frac\delta\tau M\right]-r_-,\nonumber \\
+            -(3+1/a)h(\tau)-25K_{\rm mom}a-\frac\delta\tau M\right]-r_-, \\
         R & \le2D-Z+\frac W2G_{\rm post}
         +6WK_{\rm mom}a-\frac W{2a}Z+r_+.
-        \label{eq:arealaw-sharp-scalar-premises}
-    \end{align}
+    \end{align*}
     Then
-    \begin{align}
+    \begin{align*}
         2S'+G_{\rm pre}-G_{\rm post}
         \le{} & \frac{2(2D-Z)}W+\tau G_{\rm pre}+2\tau D
-        +(3+1/a)h(\tau)+37K_{\rm mom}a-\frac Za\nonumber \\
+        +(3+1/a)h(\tau)+37K_{\rm mom}a-\frac Za \\
               & +\frac\delta\tau M+\frac{2(r_++r_-)}W.
-        \label{eq:arealaw-sharp-scalar-subtraction}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -73,7 +70,7 @@ entropy of the selected auxiliary marginal.
         2S'+G_{\rm pre}-G_{\rm post}
         \le{} & \frac{2(2\log d-\log z)}W+\tau G_{\rm pre}+2\tau\log d
         +(3+1/a)h(\tau)+37K_{\rm mom}a-\frac{\log z}a\nonumber         \\
-              & +\frac\delta\tau M+\frac{2R_+(k)}W+R_-(k),
+              & +\frac\delta\tau M+\frac{2R_+(k)}W+R_-(k).
         \label{eq:arealaw-actual-sharp-comparison}
     \end{align}
 \end{lemma}
@@ -99,13 +96,12 @@ entropy of the selected auxiliary marginal.
     $p\in[p_0,p_1]$ satisfy the bound of
     Lemma~\ref{thm:al_scan_actual_charge_sum_selection} for
     $\mathcal Q_{s,k,\xi}(p)$ and
-    \begin{align}
+    \begin{align*}
         \frac{\mu-e}{g/2}
          & \le\frac{e+C_{\rm en}a^2\ell^{e_{\rm en}}\mathcal E_{s,k,\xi}(p)
             +r_k}{g/2}, &
         g & =\frac\Delta{c_*},
-        \label{eq:arealaw-selected-actual-energy}
-    \end{align}
+    \end{align*}
     where $\mu$ is the mean energy of the filtered vector and $c_*$ is the constant
     of Definition~\ref{def:al_scan_actual_energy_terms}.
 \end{lemma}

@@ -4,14 +4,18 @@
 \section{Gauge freedom of the multiplicity symbols and the single-block obstruction}
 \label{sec:glm_mixed_gauge}
 
-The exact fusion and action maps are determined only up to a change of basis
-of their multiplicity spaces. This section shows that the coefficients $L$
-and $F$ transform by the gauge law of \cite[Section~3]{GarreRubio2023MPOSym}
-and that any two choices of exact maps are related by such a change of basis.
-It then proves that a matrix product state with a single normal block,
-acted on without multiplicity, forces the $F$-symbols into the trivial gauge
-class, and specializes the coefficients to scalar symbols for groups.
+The exact fusion and action maps are determined up to a change of basis
+of their multiplicity spaces, under which $L$ and $F$ transform by the gauge
+law of \cite[Section~3]{GarreRubio2023MPOSym}. If the state has a single
+normal block, acted on without multiplicity, the $F$-symbols are gauge
+equivalent to the trivial ones.
 
+\begin{tntensors}
+    \tndeclare{L_{abx}^{y},L'^{\,y}_{abx}}{block, tall=2, yellow}                 % multiplicity spaces: (i,j) and (k,mu)
+    \tndeclare{F_{abc}^{d},F'^{\,d}_{abc}}{block, tall=2, yellow}                 % (mu,nu) and (lambda,sigma)
+    \tndeclare{X_{az}^{y},X_{bx}^{z},(\widehat X_{cx}^{y})^{T}}{matrix, red}
+    \tndeclare{Y_{ab}^{e},Y_{ec}^{d},(\widehat Y_{ab}^{c})^{T},(\widehat Y_{bc}^{f})^{T},(\widehat Y_{af}^{d})^{T}}{matrix, orange}
+\end{tntensors}
 \begin{lemma}[Gauge transformations of the coefficients]
     \leanok
     \label{lem:glm_mixed_gauge_coefficients}
@@ -30,38 +34,36 @@ class, and specializes the coefficients to scalar symbols for groups.
     $W_{ab}^{c,\mu}\mapsto\sum_{\mu'}(Y_{ab}^{c})_{\mu\mu'}W_{ab}^{c,\mu'}$
     and
     $\widehat W_{ab}^{c,\mu}\mapsto\sum_{\mu'}(\widehat Y_{ab}^{c})_{\mu\mu'}
-        \widehat W_{ab}^{c,\mu'}$. The new coefficients are
-    \begin{align}
-        L'^{\,y}_{abx}[(z,i,j),(c,k,\mu)]
-         & =\sum_{i',j',k',\mu'}(X_{az}^{y})_{ii'}(X_{bx}^{z})_{jj'}
-        (\widehat X_{cx}^{y})_{kk'}(\widehat Y_{ab}^{c})_{\mu\mu'}
-        L_{abx}^{y}[(z,i',j'),(c,k',\mu')],
-        \label{eq:glm_mixed_gauge_l}                                 \\
-        F'^{\,d}_{abc}[(e,\mu,\nu),(f,\lambda,\sigma)]
-         & =\sum_{\mu',\nu',\lambda',\sigma'}(Y_{ab}^{e})_{\mu\mu'}
-        (Y_{ec}^{d})_{\nu\nu'}(\widehat Y_{bc}^{f})_{\lambda\lambda'}
-        (\widehat Y_{af}^{d})_{\sigma\sigma'}
-        F_{abc}^{d}[(e,\mu',\nu'),(f,\lambda',\sigma')].
-        \label{eq:glm_mixed_gauge_f}
-    \end{align}
-    No invertibility of the gauge matrices is used. This is the gauge law of
+        \widehat W_{ab}^{c,\mu'}$. For fixed $z,c$ the new entries
+    $L[(z,i,j),(c,k,\mu)]$, and for fixed $e,f$ the new entries
+    $F[(e,\mu,\nu),(f,\lambda,\sigma)]$, are
+    \begin{tnmath}
+        \begin{align}
+            \tn{ L'^{\,y}_{abx} : left={i,j}, right={k,\mu} \\ & }
+             & = \tn{ X_{az}^{y} : left=i & L_{abx}^{y} & (\widehat X_{cx}^{y})^{T} : right=k \\ X_{bx}^{z} : left=j & & (\widehat Y_{ab}^{c})^{T} : right=\mu },
+            \label{eq:glm_mixed_gauge_l} \\
+            \tn{ F'^{\,d}_{abc} : left={\mu,\nu}, right={\lambda,\sigma} \\ & }
+             & = \tn{ Y_{ab}^{e} : left=\mu & F_{abc}^{d} & (\widehat Y_{bc}^{f})^{T} : right=\lambda \\ Y_{ec}^{d} : left=\nu & & (\widehat Y_{af}^{d})^{T} : right=\sigma }.
+            \label{eq:glm_mixed_gauge_f}
+        \end{align}
+    \end{tnmath}
+    This is the gauge law of
     \cite[Section~3]{GarreRubio2023MPOSym} for the $L$-symbols and of its
     Section~2 for the $F$-symbols.
 \end{lemma}
 \begin{proof}
     \leanok
-    Taking a Kronecker product with an identity is linear. Hence the
-    sequential analysis map $H_{\rm seq}$ and the fusion-then-action
-    synthesis map $S_{\rm fus}$ are multilinear in the action and fusion maps:
-    $H'^{zj;yi}_{\rm seq}=\sum_{i',j'}(X_{az}^y)_{ii'}(X_{bx}^z)_{jj'}
-        H^{zj';yi'}_{\rm seq}$, and similarly for $S_{\rm fus}$. The normalized
-    trace in (\ref{eq:glm_boundary_action_l_entries}) is bilinear, which gives
-    (\ref{eq:glm_mixed_gauge_l}) after reordering the four finite sums. The
-    two tree contractions $H_{\rm L}$ and $S_{\rm R}$ of
-    (\ref{eq:glm_boundary_fusion_f_matrix}) are likewise bilinear in the
-    fusion maps, which gives (\ref{eq:glm_mixed_gauge_f}).
+    The networks (\ref{eq:glm_boundary_action_l_entries}) and
+    (\ref{eq:glm_boundary_fusion_f_matrix}) are linear in each of their four
+    maps, and each map brings its gauge matrix.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A_c}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{V'^{\mu}_c}{matrix, box, violet}
+    \tndeclare{\alpha}{circle, green, down}
+\end{tntensors}
 \begin{lemma}[Exact multiplicity gauges]
     \leanok
     \label{lem:glm_mixed_gauge_exact}
@@ -85,9 +87,11 @@ class, and specializes the coefficients to scalar symbols for groups.
     $V'^{\mu}_cB^i=\sum_\nu(Y_c)_{\mu\nu}V^\nu_cB^i$ for every letter $i$.
     Both sides intertwine $B^i$ with $A_c^i$, since $V^\nu_cB^i=A_c^iV^\nu_c$.
     Injectivity of $A_c$ gives coefficients $\alpha_i$ with
-    $\sum_i\alpha_iA_c^i=1$, so
-    $V'^{\mu}_c=\sum_i\alpha_iA_c^iV'^{\mu}_c=\sum_i\alpha_iV'^{\mu}_cB^i$,
-    and the same computation for $\sum_\nu(Y_c)_{\mu\nu}V_c^\nu$ gives the
+        $\sum_i\alpha_iA_c^i=1$, so
+        \begin{tnmath}
+            \[ \tn{ V'^{\mu}_c } = \tn{ \alpha & \\ A_c & V'^{\mu}_c } = \tn{ & \alpha \\ V'^{\mu}_c & B }, \]
+        \end{tnmath}
+        and the same for $\sum_\nu(Y_c)_{\mu\nu}V_c^\nu$, which gives the
     first identity. The synthesis identity is the mirror image, using
     $B^iW^\nu_c=W^\nu_cA_c^i$.
 \end{proof}
@@ -111,8 +115,7 @@ class, and specializes the coefficients to scalar symbols for groups.
     \leanok
     Apply Lemma~\ref{lem:glm_mixed_gauge_exact} to the two fusion
     decompositions of each stacked pair and to the two action
-    decompositions of each operator--state pair. The resulting exact
-    relations are the hypotheses of
+    decompositions of each operator--state pair, then
     Lemma~\ref{lem:glm_mixed_gauge_coefficients}.
 \end{proof}
 
@@ -236,7 +239,7 @@ class, and specializes the coefficients to scalar symbols for groups.
 \begin{proof}
     \leanok
     The coefficient matrix $L_{ghx}^{(gh)\cdot x}$ has one row and one
-    column, and $LK=1$ shows that its entry is nonzero. In
+    column, and $LK=1$, so its entry is nonzero. In
     (\ref{eq:glm_actual_mixed_pentagon}) with $a,b,c=g,h,k$, $t=k\cdot x$,
     $z=(hk)\cdot x$ and $y=(ghk)\cdot x$, only the intermediate label $gh$
     contributes, and every coefficient is one of the scalar symbols.
@@ -254,9 +257,8 @@ class, and specializes the coefficients to scalar symbols for groups.
 \end{corollary}
 \begin{proof}
     \leanok
-    Equation (\ref{eq:glm_group_coupled_pentagon}) at any block, together
-    with the nonvanishing of the $L$ entries, shows that $\omega$ does not
-    vanish; rearranging it gives $d^2F=\operatorname{const}(\omega)$.
+    This is (\ref{eq:glm_group_coupled_pentagon}); since the $L$ entries do not
+    vanish, neither does $\omega$.
 \end{proof}
 
 \begin{corollary}[A fixed block forces a three-coboundary]

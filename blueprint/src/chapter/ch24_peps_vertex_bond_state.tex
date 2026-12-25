@@ -1,11 +1,16 @@
 \section{The physical image of the Bell product}%
 \label{sec:peps_vertex_bond_state}
 
+
+\begin{tntensors}
+    \tntype{sitemap}{up!, down}
+    \tndeclare{A_1,A_3}{sitemap, gray}
+    \tndeclare{A_2}{sitemap, gray, wide=2}
+\end{tntensors}
+
 The global virtual-pair construction of
 \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines 2017--2044,
 sends the independent Bell product through the site tensor maps.
-The following identities retain the graph contraction and
-include isolated vertices and zero-dimensional bonds.
 
 \begin{definition}[The product site map in bond coordinates]%
     \label{def:peps_product_site_map_bonds}
@@ -32,16 +37,17 @@ include isolated vertices and zero-dimensional bonds.
         F(\mathcal G_{\mathrm{Bell}})=\mathcal G_V
         =\operatorname{span}\{\psi\}.
     \]
-    Neither identity requires site injectivity or positive bond
-    dimensions.
+    On a path of three vertices the first identity is
+    \begin{tnmath}
+        \[ \psi=\tn{ A_1 & A_2 & & A_3 \\ \llcorner & \lrcorner & \llcorner & \lrcorner }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The full-region virtual contraction is exactly $\Omega$ in
-    endpoint-pair coordinates. Applying the product site map gives
-    the full-region open coefficient vector, which equals the closed
-    state because no boundary edges remain. The common Bell space
-    is the span of $\Omega$, and linear maps preserve spans.
+    The full-region virtual contraction is $\Omega$ in
+    endpoint-pair coordinates (Lemma~\ref{thm:peps_full_virtual_bond_product}), and the full region
+    has no boundary edges. The common Bell space
+    is the span of $\Omega$.
 \end{proof}
 
 \begin{lemma}[Injective physical reconstruction and nonvanishing]%
@@ -58,15 +64,10 @@ include isolated vertices and zero-dimensional bonds.
         \psi\ne0\quad\Longleftrightarrow\quad D_e>0
         \text{ for every edge }e.
     \]
-    These assertions concern the global state and the full-region
-    range. They do not identify the ground space of a parent built from smaller regions.
 \end{lemma}
 
 \begin{proof}\leanok
-    Tensor the site left inverses and express them in the
-    endpoint-pair coordinates. This gives an inverse on the image
-    of $F$. The inverse-image assertion follows from injectivity.
-    By $F\Omega=\psi$, nonvanishing is equivalent to that of
-    $\Omega$, which holds precisely when every bond dimension is
-    positive.
+    The product of the site left inverses is a left inverse of $F$.
+    Since $F\Omega=\psi$, the state vanishes precisely when
+    $\Omega$ does, that is when some bond dimension is zero.
 \end{proof}

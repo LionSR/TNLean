@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\block}{ \wire (0,0), (0,2), (1,2), (1,0), (0,0) \\ \wire (0,1), (1,1) \\ : dot, gray \at (x,y) \for x=0..1, y=0..2 }
+    \tndefine{\chargepair}{ \chi : left \wire (.5,0), (.5,1) : yellow, wavy \\ : dot, yellow \at (.5,y) \for y=0..1 }
+\end{tntensors}
+
 \begin{definition}[The correlated two-bond charge insertion]
     \label{def:peps_regular_correlated_charge_column}
     \lean{TNLean.PEPS.regularProjectorChargePairOpenRegionMatrix,
@@ -12,6 +17,10 @@
         \prod_{v\in R} A_v(\eta|_v,s_v), \label{eq:correlated_charge_column}
     \end{align}
     and let $B_{\chi,p}$ denote the canonical column obtained by replacing $A_v$ with the local regular averaging projectors $P_v$ (\cite[charge-pair creation]{Schuch2010PEPS}, lines 2505--2558).
+    For six sites the weight reads the labels of the two bonds:
+    \begin{tnmath}
+        \[ \graph[gap=1.6]{ \wire (0,0), (0,2), (1,2), (1,0) \\ e_0 : below \wire (0,0), (1,0) \\ e_1 : above \wire (0,1), (1,1) \\ : dot, gray \at (x,y) \for x=0..1, y=0..2 \\ \chargepair } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The correlated weight in tree coordinates]
@@ -75,7 +84,10 @@
     \lean{TNLean.PEPS.IsGIsometric.exists_unitary_torusPhysicalChargePairCreation}
     \leanok
     \uses{thm:peps_regular_physical_charge_pair_creation}
-    On a finite torus with periods $L_x\ge 3$ and $L_y\ge 4$ and a regular $G$-isometric four-leg tensor, at every translated $2\times 3$ block $R$ (including across either seam, with the five-edge tree formed by its four vertical bonds and outer horizontal bond, and remaining horizontal chords $e_0\neq e_1$, without parent-Hamiltonian claims), for every regular irreducible character $\chi$ and $p\in G$ there exists a six-spin unitary $W$ satisfying (\ref{eq:physical_charge_pair_creation}).
+    On a finite torus with periods $L_x\ge 3$ and $L_y\ge 4$ and a regular $G$-isometric four-leg tensor, at every translated $2\times 3$ block $R$ (including across either seam, with the five-edge tree formed by its four vertical bonds and outer horizontal bond, and remaining horizontal chords $e_0\neq e_1$), for every regular irreducible character $\chi$ and $p\in G$ there exists a six-spin unitary $W$ satisfying (\ref{eq:physical_charge_pair_creation}).
+    \begin{tnmath}
+        \[ W\ \graph[gap=1.5]{ \block } \;=\; \graph[gap=1.5]{ \block \\ \chargepair } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Passing the four-leg $G$-isometry to the incident-edge coordinates on $R$ with its five-edge tree and chords $e_0\neq e_1$, Lemma~\ref{thm:peps_regular_physical_charge_pair_creation} yields $W$ satisfying (\ref{eq:physical_charge_pair_creation}).

@@ -1,6 +1,11 @@
 \section{Nearest-neighbor parents of injective PEPS}%
 \label{sec:peps_injective_nearest_neighbor_parent}
 
+\begin{tntensors}
+    \tndeclare{A_u,A_v}{block, gray}
+    \tndeclare{x}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Edge and isolated-site parent regions]%
     \label{def:peps_injective_nearest_neighbor_regions}
     \lean{TNLean.PEPS.edgePairRegion,TNLean.PEPS.edgeAndIsolatedRegion}
@@ -9,9 +14,12 @@
     $\mathcal R_{\mathrm{edge}}=\{R_e:e\in E\}$ with $R_e=\{u,v\}$ for
     $e=\{u,v\}$, and the augmented family
     $\mathcal R_{\mathrm{aug}}=\mathcal R_{\mathrm{edge}}\cup\{\{v\}:v\in V\text{ isolated}\}$,
-    each equipped with the open-boundary contraction range $\mathcal G_R(A)$.
-    Isolated-site conditions are needed to exclude
-    unused physical directions at vertices absent from every edge;
+    each equipped with the open-boundary contraction range $\mathcal G_R(A)$. For an edge, with $x$ on the other bonds
+    at $u$ and at~$v$,
+    \begin{tnmath}
+        \[ \mathcal G_{\{u,v\}}(A) = \Bigl\{\, \tn{ A_u : up, down[heavy] & - & A_v : up, down[heavy] \\ x : wide=3 }\ \Big|\ x \Bigr\}. \]
+    \end{tnmath}
+    The regions of the isolated sites exclude the unused physical directions there;
     see \cite{gap:cpgsv21_injective_parent_reconstruction}.
 \end{definition}
 
@@ -49,8 +57,7 @@
     If $A$ is an injective PEPS tensor (Definition~\ref{def:peps_injective_tensor},
     with all $D_e>0$), each space has dimension $1$; without $D_e>0$ the span
     equalities still hold and $\spn\{\Psi(A)\}$ may be $\{0\}$.
-    These are the nearest-neighbor and isolated-site forms of the
-    virtual-pair argument in
+    This is the virtual-pair argument of
     \cite[Section~IV.C.1]{Cirac2021Matrix}.
 \end{lemma}
 

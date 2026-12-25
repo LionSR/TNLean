@@ -4,9 +4,9 @@ Fix exponents $0<\ell_{\rm s}<1$, $0<\kappa<\mu<1-\ell_{\rm s}$,
 $\nu>0$, and $0<e<1$ with $\kappa\le e$. For each integer $n\ge1$, define
 the integer scales of \cite[Section~9, lines~32--41]{OpenAI2026AreaLaw}:
 \begin{align}
-    L & =\lfloor n^{1-\ell_{\rm s}}\rfloor, \\
-    m & =\lfloor n^\mu\rfloor,              \\
-    K & =\lfloor L/(8m)\rfloor,             \\
+    L & =\lfloor n^{1-\ell_{\rm s}}\rfloor, \notag \\
+    m & =\lfloor n^\mu\rfloor, \notag              \\
+    K & =\lfloor L/(8m)\rfloor, \notag             \\
     D & =\lceil n^\kappa\rceil.
     \label{eq:al_moment_rounded_scales}
 \end{align}
@@ -25,10 +25,10 @@ Set $\alpha=1-\ell_{\rm s}-\mu>0$. Only $\ell_{\rm s}$, $\mu$, and $\kappa$ ente
     The scale estimates give $m,K,D\ge 1$ and
     $nD^2/(mK)\le C_Kn^{\ell_{\rm s}}D^2$ for large $n$.
     Canceling $D^2$, multiplying by $mK$, and using $m\le n^\mu$ yields
-    \begin{align}
+    \begin{align*}
         n & \le C_Kn^{\ell_{\rm s}}mK
         \le C_KK n^{\ell_{\rm s}+\mu}.
-    \end{align}
+    \end{align*}
     Dividing by $n^{\ell_{\rm s}+\mu}$ gives $n^\alpha\le C_K K$.
 \end{proof}
 
@@ -38,9 +38,9 @@ Set $\alpha=1-\ell_{\rm s}-\mu>0$. Only $\ell_{\rm s}$, $\mu$, and $\kappa$ ente
     \leanok
     Let $n\ge1$, $C_B\ge0$, and $B\in\mathbb R$ satisfy
     $B\le C_BnD(\log n)^{12}$. Then
-    \begin{align}
+    \begin{align*}
         \sqrt B & \le\sqrt{2C_B}\,n^{(1+\kappa)/2}(\log n)^6,
-    \end{align}
+    \end{align*}
     with $\sqrt B = 0$ when $B\le 0$.
 \end{lemma}
 \begin{proof}\leanok
@@ -54,10 +54,9 @@ Set $\alpha=1-\ell_{\rm s}-\mu>0$. Only $\ell_{\rm s}$, $\mu$, and $\kappa$ ente
     \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.mul_a_sqrt_budget_le_of_momentRadiusThreshold_le}
     \leanok
     Fix $\omega\in\mathbb R$, $C_B,A\ge0$, and $c>0$, and assume that
-    \begin{align}
+    \begin{align*}
         \delta & =\alpha-\omega-(1+\kappa)/2>0.
-        \label{eq:al_moment_margin}
-    \end{align}
+    \end{align*}
     There is an integer $N\ge2$ such that for every $n\ge N$, one has $K\ge1$,
     and for every $0\le W\le n^\omega$ and $B\le C_BnD(\log n)^{12}$,
     setting $a=W/K$ yields $Aa\sqrt B\le c$.

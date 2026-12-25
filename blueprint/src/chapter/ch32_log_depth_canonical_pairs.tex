@@ -1,5 +1,21 @@
 \subsection{Canonical block pairs}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_j}{mps, gray, bond[blue]}                                % the block j, with the bond of dimension D_j blue
+    \tndeclare{\sqrt{\sigma_j}}{matrix, orange, left[blue], right[blue]}
+    \tndeclare{\omega_j}{matrix, orange}                                  % the pair of the block j in the full bond space
+    \tndeclare{P_\infty}{mps, orange}
+    \tndeclare{B_j}{mps, orange, bond[blue]}                              % its block j
+    \tndeclare{\iota
+_{j,k},E_j}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{\iota_{j,k}^\dagger,E_j^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{E_{j,k_j}}{gate, yellow, down[blue]}
+    \tndeclare{W}{isometry, yellow}                                       % from the sector labels to the pairs
+    \tndeclare{\alpha'}{end, yellow}
+    \tndeclare{V}{gate, yellow, wide=2, up=none, up[heavy]}
+    \tndeclare{K_{j,k_j},L_j}{gate, yellow, wide=2, down[blue]}
+\end{tntensors}
 \begin{definition}[Normalized faithful block fixed points]
     \label{def:ldp_canonical_block_fixed_points}
     \lean{MPSTensor.IsLeftCanonicalBNTPresentation.basisFixedPoint,
@@ -11,36 +27,13 @@
         \otimes A_j^i$ be in basis-of-normal-tensors canonical form, with each
     $A_j$ left-canonical. Let $\sigma_j$ be the unique density matrix satisfying
     $\E_{A_j}(\sigma_j)=\sigma_j$. Irreducibility implies $\sigma_j>0$.
-    Following \cite[eqs.~(8) and~(S7)]{Malz2024Preparation}, choosing one retained copy $k_j$ of each block and placing
-    $\ket{\omega_j}=\operatorname{vec}(\sqrt{\sigma_j})$ on both virtual
-    coordinates of that copy defines the canonical block pairs.
-
-    With $E_{j,k_j}:\C^{D_j}\to\C^D$ denoting the corresponding coordinate inclusion:
-    % Formula: omega_j = (E_{j,k_j} tensor E_{j,k_j}) vec(sqrt(sigma_j)).
-    % Source: MSWC24 (8), (S2), (S7), with the specified retained copy.
-    % Ink: the two E boxes embed the two block indices r,l into full bond indices R,L.
-    % Contractions: the two block indices of sqrt(sigma_j) with the inputs of E.
-    % Boundary signature: two north virtual legs R,L on each panel; no input legs.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-                \tn[at=(1,1), skin=box, wide=3,
-                    ports={90@1:virtual:$R$,90@3:virtual:$L$}]{\omega_j}
-            \end{tenkz}
-            $=$
-            \begin{tenkz}[rows={wire,wire}, cols=3, bonds=none]
-                \tn[at=(1,1), skin=box, name=e1,
-                    ports={90:virtual:$R$,270:virtual}]{E_{j,k_j}}
-                \tn[at=(1,3), skin=box, name=e2,
-                    ports={90:virtual:$L$,270:virtual}]{E_{j,k_j}}
-                \tn[at=(2,1), skin=box, wide=3, name=sigma,
-                    ports={90@1:virtual,90@3:virtual}]{\sqrt{\sigma_j}}
-                \tnwire{sigma.90@1}{e1.270}
-                \tnwire{sigma.90@3}{e2.270}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
+    Choose one retained copy $k_j$ of each block, with coordinate inclusion
+    $E_{j,k_j}:\C^{D_j}\to\C^D$. The canonical block pairs
+    \cite[eqs.~(8) and~(S7)]{Malz2024Preparation} are
+    \begin{tnmath}
+        \[ \ket{\omega_j} = \tn[up={R,L}]{ \llcorner & \omega_j & \lrcorner }
+            = \tn{ E_{j,k_j} : up=R & & E_{j,k_j} : up=L \\ \llcorner & \sqrt{\sigma_j} & \lrcorner }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Orthonormal canonical block pairs]
@@ -69,39 +62,14 @@
     Let $\iota_{j,k}$ include the virtual coordinates of copy $k$ of block $j$
     in the flattened canonical direct sum. Their ranges are disjoint for distinct
     pairs $(j,k)$, and the canonical tensor satisfies
-    \begin{align}
-        A^i & =\sum_j\sum_k\mu_{j,k}\iota_{j,k}A_j^i\iota_{j,k}^{\dagger}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A : up=i } = \sum_{j,k}\mu_{j,k}\;\tn{ \iota_{j,k} & A_j : up=i & \iota_{j,k}^\dagger }. \]
+    \end{tnmath}
     Its sector coefficient at length $N$ is $\beta_j=\sum_k\mu_{j,k}^N$.
-
-    % Formula: A^i = sum_{j,k} mu_{j,k} iota_{j,k} A_j^i iota_{j,k}^dagger.
-    % Source: MSWC24 (S2), with the flattened canonical copy coordinates.
-    % Ink: iota embeds block row r into alpha; iota^dagger restricts beta to block column s.
-    % Contractions: the two horizontal block indices r,s on the right panel.
-    % Boundary signature: west/east virtual alpha,beta and north physical i on both panels.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box, ports={180:virtual:$\alpha$,0:virtual:$\beta$,
-                            90:physical:$i$}]{A}
-            \end{tenkz}
-            $=\sum_{j,k}\mu_{j,k}$
-            \begin{tenkz}[rows={wire}, cols=3]
-                \tn[at=(1,1), skin=box, name=e,
-                    ports={180:virtual:$\alpha$,0:virtual}]{\iota_{j,k}}
-                \tn[at=(1,2), skin=box, name=a,
-                    ports={180:virtual,0:virtual,90:physical:$i$}]{A_j}
-                \tn[at=(1,3), skin=box, name=ed,
-                    ports={180:virtual,0:virtual:$\beta$}]{\iota_{j,k}^{\dagger}}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding the block-diagonal matrix as the sum of its inclusions and reindexing
-    the flattened list by the pairs $(j,k)$ yields both identities.
+    The canonical tensor is block diagonal with one block for every pair $(j,k)$.
 \end{proof}
 
 \begin{definition}[Corrected canonical one-copy state]
@@ -113,12 +81,12 @@
     $\alpha'_j=\beta'_j/(\sum_l|\beta'_l|^2)^{1/2}$, with
     $c_j=(\sum_k|\mu_{j,k}|^{2q})^{1/2}$. If every $\beta'_j$ vanishes, set
     $\alpha'=0$. The corrected state is
-    \begin{align}
-        \ket{\Omega'_{\mathrm{corr}}}
-         & =\sum_j\alpha'_j\bigotimes_{s=1}^M\ket{\omega_j}_{R_sL_{s+1}}.
-    \end{align}
-    As recorded in \cite{gap:mswc24_repeated_block_corrected_state,gap:mswc24_block_form_mixed_overlap}, the coefficient correction is necessary even for multiplicity one, where
-    $\beta'_j=|\mu_j|^{qM}$.
+    \begin{tnmath}
+        \[ \ket{\Omega'_{\mathrm{corr}}}
+            = \sum_j\alpha'_j\;\tn[trace, up={L_1,R_1,L_2,R_2,L_M,R_M}]{ \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner }. \]
+    \end{tnmath}
+    The coefficient correction is necessary even for multiplicity one, where
+    $\beta'_j=|\mu_j|^{qM}$ \cite{gap:mswc24_repeated_block_corrected_state,gap:mswc24_block_form_mixed_overlap}.
 \end{definition}
 
 \begin{lemma}[Canonical GHZ form and normalization]
@@ -128,46 +96,18 @@
     \leanok
     \uses{def:ldp_corrected_canonical_one_copy,thm:ldp_canonical_block_pair_isometry,thm:ldp_ghz_form}
     In bond coordinates the corrected state equals
-    $W^{\otimes M}\sum_j\alpha'_j\ket{j}^{\otimes M}$.
+    $W^{\otimes M}\sum_j\alpha'_j\ket{j}^{\otimes M}$; for three bonds
+    \begin{tnmath}
+        \[ \ket{\Omega'_{\mathrm{corr}}}
+            = \tn{ & & W : up={R_1,L_2} & & W : up={R_2,L_3} & & W : up={R_3,L_1} & \\
+                \coarse{2} \alpha' & \bullet : left, up, right, down=none & \bullet : left, up, right, down=none & \bullet : left, up, right=none, down=none } \]
+    \end{tnmath}
     If $M\geq1$ and $(\beta_j)_j\neq0$, its norm is one.
-
-    % Formula: Omega'_corr = W tensor W tensor W |chi_3(alpha')>, in bond coordinates.
-    % Source: MSWC24 (19), with corrected one-copy coefficients beta'_j.
-    % Ink: chi_3 = sum_j alpha'_j |j,j,j>; each W sends j to omega_j.
-    % Contractions: the three block-label indices between chi_3 and W.
-    % Boundary signature: six north virtual legs R1,L2,R2,L3,R3,L1 on each panel.
-    % The displayed M=3 instance has no omitted sites or undeclared trace closures.
-    For three bonds the identity is
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=6, bonds=none]
-                \tn[at=(1,1), skin=box, wide=6,
-                    ports={90@1:virtual:$R_1$,90@2:virtual:$L_2$,
-                            90@3:virtual:$R_2$,90@4:virtual:$L_3$,
-                            90@5:virtual:$R_3$,90@6:virtual:$L_1$}]{\Omega'_{\mathrm{corr}}}
-            \end{tenkz}
-            $=$
-            \begin{tenkz}[rows={wire,wire}, cols=6, bonds=none]
-                \tn[at=(1,1), skin=box, wide=2, name=w1,
-                    ports={90@1:virtual:$R_1$,90@2:virtual:$L_2$,270:virtual}]{W}
-                \tn[at=(1,3), skin=box, wide=2, name=w2,
-                    ports={90@1:virtual:$R_2$,90@2:virtual:$L_3$,270:virtual}]{W}
-                \tn[at=(1,5), skin=box, wide=2, name=w3,
-                    ports={90@1:virtual:$R_3$,90@2:virtual:$L_1$,270:virtual}]{W}
-                \tn[at=(2,1), skin=box, wide=6, name=chi,
-                    ports={90@1:virtual,90@3:virtual,90@5:virtual}]{\chi_3(\alpha')}
-                \tnwire{chi.90@1}{w1.270}
-                \tnwire{chi.90@3}{w2.270}
-                \tnwire{chi.90@5}{w3.270}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding the tensor power on the GHZ state gives the bond-coordinate formula, and orthonormality of the pairs gives
-    squared norm $\sum_j|\alpha'_j|^2=1$; the nonzero copy weights ensure that
+    $W\ket j=\ket{\omega_j}$ at every bond. The pairs are orthonormal, so the
+    squared norm is $\sum_j|\alpha'_j|^2=1$; as the copy weights are nonzero,
     $(\beta'_j)_j$ vanishes exactly when $(\beta_j)_j$ does.
 \end{proof}
 
@@ -181,60 +121,30 @@
     canonical tensor, and let $L_j$ be its copy isometries. With
     $\ket{\Omega_j}$ denoting the product of the unembedded pairs of $\sigma_j$ and
     $K_{j,k_j}$ the pair embedding on the chosen copy,
-    \begin{align}
+    \begin{align*}
         V^{\otimes M}\sum_j\beta'_jK_{j,k_j}^{\otimes M}\ket{\Omega_j}
          & =V^{\otimes M}\sum_j\beta_jL_j^{\otimes M}\ket{\Omega_j}.
-    \end{align}
+    \end{align*}
     Thus the unnormalized physical vector is independent of the chosen copies.
     Let $\ket{\phi_N}$ be the normalized periodic state of $A$ on $N=qM$ sites,
     put $\alpha_j=\beta_j/(\sum_l|\beta_l|^2)^{1/2}$, and let
     $\ket{\widetilde\phi'_N}$ and $\ket{\widetilde\phi_N}$ be the normalizations of
     $V^{\otimes M}\sum_j\alpha'_jK_{j,k_j}^{\otimes M}\ket{\Omega_j}$ and
     $V^{\otimes M}\sum_j\alpha_jL_j^{\otimes M}\ket{\Omega_j}$. Then
-    \begin{align}
+    \begin{align*}
         \langle\widetilde\phi'_N|\phi_N\rangle
          & =\langle\widetilde\phi_N|\phi_N\rangle.
-    \end{align}
+    \end{align*}
     A vanishing coefficient vector or physical vector is normalized to zero.
-
-    % Formula: V K_{j,k_j} = (mu_{j,k_j}^q / c_j) V L_j.
-    % Source: corrected MSWC24 (S7), one-copy polar restriction identity.
-    % Ink: V has the physical blocked output i and two full virtual inputs.
-    % K and L map the two block virtual indices r,l into the full pair space.
-    % Contractions: the two full virtual indices between V and K or L.
-    % Boundary signature: two south virtual legs r,l and one north physical leg i.
-    % The scalar has no legs; both panels keep exactly the same typed boundary.
-    The local identity used in the proof is
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire,wire}, cols=2, bonds=none]
-                \tn[at=(1,1), skin=box, wide=2, name=v,
-                    ports={90:physical:$i$,270@1:virtual,270@2:virtual}]{V}
-                \tn[at=(2,1), skin=box, wide=2, name=k,
-                    ports={90@1:virtual,90@2:virtual,
-                            270@1:virtual:$r$,270@2:virtual:$l$}]{K_{j,k_j}}
-                \tnwire{k.90@1}{v.270@1}
-                \tnwire{k.90@2}{v.270@2}
-            \end{tenkz}
-            $=\frac{\mu_{j,k_j}^q}{c_j}$
-            \begin{tenkz}[rows={wire,wire}, cols=2, bonds=none]
-                \tn[at=(1,1), skin=box, wide=2, name=v,
-                    ports={90:physical:$i$,270@1:virtual,270@2:virtual}]{V}
-                \tn[at=(2,1), skin=box, wide=2, name=l,
-                    ports={90@1:virtual,90@2:virtual,
-                            270@1:virtual:$r$,270@2:virtual:$l$}]{L_j}
-                \tnwire{l.90@1}{v.270@1}
-                \tnwire{l.90@2}{v.270@2}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
 \end{lemma}
 \begin{proof}
     \leanok
-    The relations $VK_{j,k_j}=(\mu_{j,k_j}^q/c_j)VL_j$ and
-    $\beta'_j(\mu_{j,k_j}^q/c_j)^M=\beta_j$ yield the unnormalized identity. The nonzero copy weights make
-    $\beta'=0$ exactly when $\beta=0$, in which case both states vanish. Otherwise,
+    The unnormalized identity is
+    \begin{tnmath}
+        \[ \tn{ V & \\ K_{j,k_j} : down={r,l} & } = \frac{\mu_{j,k_j}^q}{c_j}\;\tn{ V & \\ L_j : down={r,l} & },
+            \qquad \beta'_j\Bigl(\frac{\mu_{j,k_j}^q}{c_j}\Bigr)^{\!M}=\beta_j. \]
+    \end{tnmath}
+    If $\beta=0$, then $\beta'=0$ and both states vanish. Otherwise,
     with $\lVert\beta\rVert=(\sum_l|\beta_l|^2)^{1/2}$ and likewise for $\beta'$,
     \begin{align*}
         V^{\otimes M}\sum_j\alpha'_jK_{j,k_j}^{\otimes M}\ket{\Omega_j}
@@ -260,12 +170,13 @@
     of Lemma~\ref{lem:ldp_overlapping_positive_part} as a matrix product tensor
     with physical space $\C^D\otimes\C^D$ and virtual space $\C^D$ gives the
     \emph{limiting positive-part tensor} whose letter at $(p_L,p_R)$ has $(l,r)$ entry
-    \begin{align}
-        \bigl(P_\infty\bigr)^{(p_L,p_R)}_{lr}
-         & =\sum_j\bigl(E_j\sqrt{\sigma_j}\,E_j^\dagger\bigr)_{l,p_L}\,
-        \bigl(E_jE_j^\dagger\bigr)_{p_R,r}.
-        \label{eq:ldp_limiting_pos_letter}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ P_\infty : up*2={p_L,p_R}, left=l, right=r }
+            = \sum_j\;\tn[left=l, right=r, up={p_L,p_R}]{ E_j & \sqrt{\sigma_j} & E_j^\dagger & \lrcorner & \llcorner & E_j & E_j^\dagger }.
+            \label{eq:ldp_limiting_pos_letter}
+        \end{equation}
+    \end{tnmath}
     Whenever $(P_\infty)^{(p_L,p_R)}_{lr}\neq0$, all four indices lie inside a
     single block $j$, with $r=p_R=\iota_j(c)$ for some $c$. When every $\iota_j$
     is injective and distinct $\iota_j$ have disjoint ranges,
@@ -294,13 +205,16 @@
     \begin{enumerate}
         \item The unnormalized periodic vector of $P_\infty$ on $M$ sites, both in
               physical-pair coordinates $c_k=(l_k,r_k)$ and in the flattened
-              physical space of dimension $D^2$, equals
-              \begin{align}
-                  \sum_{j=0}^{b-1}\bigotimes_{k=0}^{M-1}\ket{\omega_j}_{R_kL_{k+1}}.
-                  \label{eq:ldp_limiting_pos_mpv}
-              \end{align}
+              physical space of dimension $D^2$, is
+              \begin{tnmath}
+                  \begin{equation}
+                      \tn[trace]{ P_\infty : up*2 & P_\infty : up*2 & \cdots & P_\infty : up*2 }
+                      = \sum_{j=0}^{b-1}\;\tn[trace]{ \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner }.
+                      \label{eq:ldp_limiting_pos_mpv}
+                  \end{equation}
+              \end{tnmath}
               In cyclic bond coordinates $p_k=(r_k,l_{k+1})$, its component is
-              $\sum_j\prod_k\omega_j(p_k)=\bigl(W^{\otimes M}\sum_j\ket{j}^{\otimes M}\bigr)_p$.
+              $\bigl(W^{\otimes M}\sum_j\ket{j}^{\otimes M}\bigr)_p$.
         \item If every $\sigma_j\geq0$ satisfies $\operatorname{tr}\sigma_j=1$,
               then $\braket{\omega_j}{\omega_{j'}}=\delta_{jj'}$, $W$ is an isometry,
               and the unnormalized periodic vector~(\ref{eq:ldp_limiting_pos_mpv}) has
@@ -314,24 +228,23 @@
 \begin{proof}
     \leanok
     \uses{thm:ldp_embedded_sector_words,thm:prep_mpv_fixed_point_tensor,thm:ldp_local_orthogonality,thm:ldp_ghz_form}
-    Rewriting~(\ref{eq:ldp_limiting_pos_letter}) as
-    $(P_\infty)^{(l,r)}=\sum_j E_j B_j^{(l,r)}E_j^\dagger$ with
-    $B_j^{(l,r)}=\sqrt{\sigma_j}\,E_j^\dagger\ket{l}\bra{r}E_j$ exhibits $P_\infty$ as
-    the unit-weight direct sum of the tensors $B_j$ along $\iota_j$. By
+    By~(\ref{eq:ldp_limiting_pos_letter}),
+    \begin{tnmath}
+        \[ \tn{ P_\infty : up*2 } = \sum_j\;\tn{ E_j & B_j : up*2 & E_j^\dagger }, \qquad
+            \tn{ B_j : up*2 } = \tn{ \sqrt{\sigma_j} & E_j^\dagger & \lrcorner & \llcorner & E_j }, \]
+    \end{tnmath}
+    so $P_\infty$ is the unit-weight direct sum of the tensors $B_j$ along $\iota_j$. By
     Lemma~\ref{thm:ldp_embedded_sector_words}, its periodic vector on $M\geq1$ sites
     is $\sum_j\ket{\phi_M(B_j)}$. On configurations whose legs all lie in the range
-    of $\iota_j$, each $B_j^{(\iota_j(a),\iota_j(c))}=\sqrt{\sigma_j}\ket{a}\bra{c}$
-    coincides with the single-block fixed-point tensor, so
+    of $\iota_j$, $B_j$ is the single-block fixed-point tensor, so
     Lemma~\ref{thm:prep_mpv_fixed_point_tensor} and
     Lemma~\ref{thm:ldp_local_orthogonality} identify $\ket{\phi_M(B_j)}$ with
     $\bigotimes_k\ket{\omega_j}_{R_kL_{k+1}}$; whenever some leg falls outside the
     range of $\iota_j$, both sides vanish. Regrouping bonds and applying
     Lemma~\ref{thm:ldp_ghz_form} gives the unnormalized GHZ identity. Disjoint ranges
     and $\operatorname{tr}\sigma_j=1$ yield $\braket{\omega_j}{\omega_{j'}}=\delta_{jj'}$
-    by Lemma~\ref{thm:ldp_local_orthogonality}, whence $W$ is an isometry, the
-    unnormalized state has squared norm $\sum_{j=0}^{b-1}1=b$, and scaling by
-    $b^{-1/2}$ gives a unit-norm state equal in bond coordinates to
-    $W^{\otimes M}\ket{\chi_M(b^{-1/2})}$.
+    by Lemma~\ref{thm:ldp_local_orthogonality}, so $W$ is an isometry and the
+    unnormalized state has squared norm $b$.
 \end{proof}
 
 \begin{lemma}[Limiting positive-part GHZ form for unit-weight canonical blocks]

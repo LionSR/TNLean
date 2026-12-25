@@ -1,6 +1,11 @@
 \section{Unitary physical equivalence of parent Hamiltonians}%
 \label{sec:peps_region_physical_hamiltonian_transport}
 
+\begin{tntensors}
+    \tndeclare{F_{R_i},F_{R_i^c}}{gate, yellow, up[heavy], down[heavy]}
+    \tndeclare{k_i,h_i}{gate, orange, up[heavy], down[heavy]}
+\end{tntensors}
+
 \begin{definition}[Physical product matrix]%
     \label{def:peps_global_physical_matrix}
     \lean{TNLean.PEPS.globalPhysicalMatrix,TNLean.PEPS.globalPhysicalMatrix_apply}
@@ -24,18 +29,14 @@
     Their extensions to the full graph satisfy
     $\widehat{k_i}F_V=F_V\widehat{h_i}$, and their full Hamiltonian
     sums satisfy $KF_V=F_VH$.
-    These identities require neither positivity of the interactions
-    nor invertibility of the physical maps.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_global_physical_map_slice}
-    On a fixed complementary slice, a regional extension acts by its
-    local interaction matrix. The slice of $F_V\psi$ is a linear
-    combination of $F_{R_i}\psi_\beta$.
-    Applying $k_iF_{R_i}=F_{R_i}h_i$ to each summand proves the
-    intertwining identity on every slice, hence on the full vector.
-    Summing the identities gives the full Hamiltonian identity.
+    \begin{tnmath}
+        \[ \widehat{k_i}F_V=\tn{ k_i & | : heavy \\ F_{R_i} & F_{R_i^c} } = \tn{ F_{R_i} & F_{R_i^c} \\ h_i & | : heavy }=F_V\widehat{h_i}\,; \]
+    \end{tnmath}
+    sum over $i$.
 \end{proof}
 
 \begin{lemma}[Unitary physical conjugation]%
@@ -53,24 +54,21 @@
     the full product $F_V$ are unitary.
     For any finite family of regional interaction matrices,
     their deformed interactions satisfy
-    \begin{align}
+    \begin{align*}
         h_i^F & =F_{R_i}h_iF_{R_i}^\dagger, \\
         H^F   & =F_VHF_V^\dagger.
-    \end{align}
+    \end{align*}
     Consequently $H^F$ and $H$ have equal characteristic polynomials
     and equal spectra, with the same eigenvalue multiplicities.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_region_physical_intertwining}
-    Product composition and adjoint identities give
-    $F_R^\dagger F_R=F_RF_R^\dagger=\Id$ from the corresponding
-    vertex identities, and likewise for $F_V$.
-    Thus $F_R^{-1}=F_R^\dagger$, giving the local conjugation formula.
-    The local identity $h_i^FF_{R_i}=F_{R_i}h_i$ gives
-    $H^FF_V=F_VH$. Multiplication by $F_V^\dagger$ gives the full
-    conjugation formula. Equality of characteristic polynomials
-    follows by exchanging the two factors of the rectangular product
-    $(F_VH)F_V^\dagger$, using equality of the physical dimensions.
-    The spectra are the roots of these characteristic polynomials.
+    The products are unitary because their factors are, so
+    $F_R^{-1}=F_R^\dagger$, which gives the local formula. Then
+    $h_i^FF_{R_i}=F_{R_i}h_i$ and
+    Lemma~\ref{thm:peps_region_physical_intertwining} give
+    $H^FF_V=F_VH$; multiply by $F_V^\dagger$. Exchanging the two factors of
+    $(F_VH)F_V^\dagger$ gives equality of the characteristic polynomials,
+    whose roots are the spectra.
 \end{proof}

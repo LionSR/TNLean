@@ -17,6 +17,13 @@
     \cite{OpenAI2026PolynomialPEPS}.
 \end{definition}
 
+\begin{tntensors}
+
+    \tndeclare[circuit]{e^{-itA}}{op, gray, tall=8}
+    \tndeclare[circuit]{U(t)}{op, green}
+    \tndeclare[circuit]{E_{B_o}(\tau_t(W))}{op, red}
+\end{tntensors}
+
 \begin{definition}[The projected propagators on disjoint regions]
     \label{def:qc_disjoint_projected_propagator}
     \lean{ManyBody.disjointProjectedPropagator,
@@ -32,6 +39,10 @@
         \bigl\|e^{-it(A-\sum_jB_j)}-e^{-itA}U_0(t)\cdots U_{m-1}(t)\bigr\|
         \le |t|\sum_j\varepsilon_j.
     \end{align*}
+    For three regions of two sites, read from left to right, the product is
+    \begin{tnmath}
+        \[ \circuit{ & U_0(t) : op, green, tall=2 & e^{-itA} & \\ & & & \\ & & & \\ & U_1(t) : op, green, tall=2 & & \\ & & & \\ & & & \\ & U_2(t) : op, green, tall=2 & & \\ & & & } \]
+    \end{tnmath}
     This is~\cite[``Products of evolutions on disjoint regions'']{QICLean2026Blueprint},
     the assembly of localized evolutions
     of~\cite{Osborne2006Dynamics,Huang2015GroundState}.
@@ -85,7 +96,12 @@
          & \le\|W\|(\varepsilon_o+|t|\varepsilon_g)\notag \\
          & \le\|W\|(\varepsilon_o+T\varepsilon_g).\notag
     \end{align}
-    Each localized integrand acts on $B$ and has norm at most $\|W\|$.
+    Each localized integrand acts on $B$ and has norm at most $\|W\|$: read
+    from left to right, on $B_g\setminus B_o$, $B_g\cap B_o$, $B_o\setminus B_g$ and
+    the remaining sites, from top to bottom, it is
+    \begin{tnmath}
+        \[ \circuit{ & U(t) : tall=2 & & \\ & & E_{B_o}(\tau_t(W)) : tall=2 & \\ & & & \\ & & & } \]
+    \end{tnmath}
     Continuity and this bound imply Gaussian integrability. The expectation
     onto $B$ commutes with integration and fixes the integrand, proving
     support of $M$. Integrate the norm and error bounds and use

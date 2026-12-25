@@ -136,12 +136,13 @@
         TNLean.groupTubeProjector}
     \leanok
     Let $\rho\colon G\to\mathcal A$ be a homomorphism of a finite group to the
-    units of a complex algebra, for instance $\rho(g)=L_g^{\otimes N}$. The
-    enlarged operators are
-    \begin{align}
-        T_{g,h}=\rho(g)\otimes\ket{ghg^{-1}}\bra h,\qquad g,h\in G.
-        \label{eq:peps_group_tube}
-    \end{align}
+    units of a complex algebra. The
+    enlarged operators, on the right for $\rho(g)=L_g^{\otimes N}$, are
+    \begin{tnmath}
+        \begin{equation} T_{g,h}=\rho(g)\otimes\ket{ghg^{-1}}\bra h
+            = \tn{ L_g : gate, red & L_g : gate, red & \cdots & L_g : gate, red & & | : up=ghg^{-1}, down=h },\qquad g,h\in G.
+            \label{eq:peps_group_tube} \end{equation}
+    \end{tnmath}
     For $h\in G$ and a function $\chi$ on the centralizer $Z_G(h)$ let
     \begin{align}
         P_{h,\chi}=\frac{\chi(1)}{|Z_G(h)|^2}\sum_{k\in G}\sum_{g\in Z_G(h)}

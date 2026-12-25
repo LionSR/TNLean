@@ -1,10 +1,15 @@
 \section{Physical Endpoint String Order and Virtual-Boundary Nondecay}
 
-Through non-local correlators with a unitary string and endpoint operators
-\cite{PerezGarcia2008StringOrder}, string order parameters probe
-symmetry-protected topological phases. For injective canonical matrix product
-states, this physical behavior provides a diagnostic correspondence with
-virtual-boundary nondecay and virtual local covariance.
+String order parameters are correlators with a unitary string and operators at its two ends
+\cite{PerezGarcia2008StringOrder}. For injective canonical matrix product
+states they correspond to virtual-boundary nondecay and virtual local covariance.
+
+\begin{tntensors}
+    \tndeclare{A,A^{[p]},A^{[q]}}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{u,u_0,\tilde u,K_0^\top,W}{gate, yellow}
+    \tndeclare{x,y,O,S_z}{gate, green}                                    % operators at the ends of a string
+\end{tntensors}
 
 \begin{definition}[Twisted transfer map]\label{def:twisted_transfer_map}
     \lean{MPSTensor.twistedTransferMap}
@@ -12,40 +17,13 @@ virtual-boundary nondecay and virtual local covariance.
     \uses{def:mps_tensor}
     Given an MPS tensor $A$ and a physical-index matrix $u$, the
     \emph{twisted transfer map} is
-    \begin{align}
-        \E_u(X)
-         & := \sum_{n,n'} \bra{n'} u \ket{n}
-        A_n\, X\, A_{n'}^\dagger.
-        \label{eq:symmetry_twisted_transfer}
-    \end{align}
-    Diagrammatically one inserts the physical operator $u$ on the doubled
-    local transfer cell:
-    % Applied formula: \mathcal E_u(X)
-    % = \sum_{n,n'}\langle n'|u|n\rangle A_n X A_{n'}^\dagger.
-    % Equivalent unapplied doubled formula: \mathcal E_u
-    % = \sum_{n,n'}\langle n'|u|n\rangle
-    % A_n\otimes\overline{A_{n'}}.
-    % Source verdict: Papers/0802.0447/StringOrder-v10.tex, equation EU,
-    % lines 164--174, gives this exact algebraic identity but no dedicated
-    % figure.  The conjugate lower node supplies entrywise conjugation;
-    % reading order supplies the transpose that yields A_{n'}^\dagger in the
-    % applied map.
-    % Pairing/index map: u rides the single ket-bra rung; the segment above
-    % it contracts n and the segment below it contracts n'.  These are the
-    % only physical pairings.  Both virtual legs of A_n and both virtual
-    % legs of \overline{A_{n'}} remain free because the map has not
-    % consumed X.
-    % boundary|virtual-west=2|virtual-east=2|physical-up=0|physical-down=0.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=1, boundary=open]
-            \tn[label pos=n]{A_n} \\
-            \tn[label pos=s, conjugate]{\overline{A_{n'}}}
-            \tn[species=operator, label pos=w, at=on bond-1-1-2-1 0.5]{u}
-        \end{tenkz}.
-    \end{center}
-    The upper and lower black nodes denote $A_n$ and $A_{n'}^\dagger$, and the
-    red node labelled $u$ couples the physical legs.
+    \begin{tnmath}
+        \begin{equation}
+            \E_u(X) = \tn{ A & X) : tall=3 \\ u & \\ \bar A & }
+            = \sum_{n,n'} \bra{n'} u \ket{n}\, A_n\, X\, A_{n'}^\dagger, \qquad\qquad \E_u = \tn{ A \\ u \\ \bar A }
+            \label{eq:symmetry_twisted_transfer}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Stationary-boundary block-twist functional]\label{def:string_order_param}
@@ -53,45 +31,10 @@ virtual-boundary nondecay and virtual local covariance.
     \leanok
     \uses{def:twisted_transfer_map}
     The \emph{stationary-boundary block-twist functional} is
-    \begin{align}
-        T_L(A,u,\Lambda) & := \tr\!(\Lambda \cdot \E_u^L(\Id)).
-        \label{eq:symmetry_string_parameter}
-    \end{align}
-    In tensor-network notation this is the length-$L$ doubled chain with a
-    copy of $u$ inserted on each physical rung:
-    % Formula/source: Papers/0802.0447/StringOrder-v10.tex, EU and SOPMP,
-    % lines 164--181. This is the stationary infinite-chain expression with
-    % identity endpoints. It is not the periodic full-ring closure RL,
-    % whose physical support grows with the ambient ring length.
-    % Ink-to-index map: each ket physical index contracts into u and each
-    % output of u contracts into the matching bra index; no physical leg is free.
-    % Contraction set: all on-site ket--u--bra rungs, all horizontal
-    % ket/bra bonds, and both boundary cups are summed; Lambda labels the west cup.
-    % Type verdict: a scalar after every physical and virtual index is contracted.
-    % Boundary signature: virtual-west=0 | virtual-east=0 |
-    % physical-up=0 | physical-down=0.
-    % The site count stands as a label below the chain: a brace under the
-    % conjugate row would run through that row's labels.
-    % The rung operators name themselves to the east: the first rung stands
-    % in the mouth of the west cup, and a name written west of it lands on
-    % the Lambda bead riding that cup's bend.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=4, west={cup=$\Lambda$}, east=cup]
-            \tn[label pos=n]{A} & \tn[label pos=n]{A} & \tn[skin=dots]{} &
-            \tn[label pos=n]{A} \\
-            \tn[label pos=s, conjugate]{\overline{A}} &
-            \tn[label pos=s, conjugate]{\overline{A}} & \tn[skin=dots]{} &
-            \tn[label pos=s, conjugate]{\overline{A}}
-            \tn[species=operator, label pos=e, at=on bond-1-1-2-1 0.5]{u}
-            \tn[species=operator, label pos=e, at=on bond-1-2-2-2 0.5]{u}
-            \tn[species=operator, label pos=e, at=on bond-1-4-2-4 0.5]{u}
-            \tnmark[form=label]{2 s of midway (2,2) and (2,3)}{$L\text{ sites}$}
-        \end{tenkz}.
-    \end{center}
-    The boundary matrix $\Lambda$ is contracted into the virtual boundary, the
-    red nodes labelled $u$ sit on the physical rungs, and the right boundary
-    is traced.
+    $T_L(A,u,\Lambda):=\tr(\Lambda\cdot\E_u^L(\Id))$:
+    \begin{tnmath}
+        \[ T_L(A,u,\Lambda) = \tn{ (\Lambda : tall=3 & A & A & \cdots & A & ) : tall=3 \\ & u & u & \cdots & u & \\ & \bar A & \bar A & \cdots & \bar A & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Periodic finite-chain symmetry overlap]
@@ -103,45 +46,16 @@ virtual-boundary nondecay and virtual local covariance.
     % mpvExpectation_piKronecker_const_eq_trace_div.
     For the periodic length-$L$ matrix product vector $|\Psi_L(A)\rangle$, the
     source quantity is
-    \begin{align}
-        R_L(u) & :=\langle\Psi_L(A)|u^{\otimes L}|\Psi_L(A)\rangle.
-        \label{eq:symmetry_source_periodic_RL}
-    \end{align}
-    For the unnormalized periodic matrix product vector, this overlap is
-    $\operatorname{Tr}(\mathcal E_u^L)$. Dividing by its squared norm gives
+    \begin{tnmath}
+        \[ R_L(u) := \langle\Psi_L(A)|u^{\otimes L}|\Psi_L(A)\rangle
+            = \tn[trace]{ A & A & \cdots & A \\ u & u & \cdots & u \\ \bar A & \bar A & \cdots & \bar A }
+            = \operatorname{Tr}(\E_u^L) \]
+    \end{tnmath}
+    Dividing by its squared norm $Z_L$, the same ring without $u$, gives
     $\operatorname{Tr}(\mathcal E_u^L)/\operatorname{Tr}(\mathcal E^L)$ at
-    nonzero lengths. The stationary-boundary functional is instead a
-    fixed-support thermodynamic limit with an untwisted exterior; the full-ring
-    support grows with the ambient ring length.
-    The numerator has two separately closed virtual rings:
-    \begin{center}
-        % TENKZ-PERIODIC-STRING-BEGIN
-        % Formula: <Phi_L|u^{tensor L}|Phi_L> = Tr_End(E_u^L).
-        % Source: PGWSVC08, MPS/EU/RL; this is a derived contraction schematic.
-        % The upper and lower virtual return paths close within their own rows.
-        % Each physical ket index enters u and its output enters the conjugate bra.
-        % No Lambda boundary cup is present. Every visible cell, and the omitted
-        % repeated cells indicated by dots, carries the same physical insertion.
-        % Boundary signature: virtual-west=0 | virtual-east=0 |
-        % physical-up=0 | physical-down=0.
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=4, boundary=periodic]
-            \tn[label pos=n]{A} & \tn[label pos=n]{A} & \tn[skin=dots]{} &
-            \tn[label pos=n]{A} \\
-            \tn[label pos=s, conjugate]{\overline A} &
-            \tn[label pos=s, conjugate]{\overline A} & \tn[skin=dots]{} &
-            \tn[label pos=s, conjugate]{\overline A}
-            \tn[species=operator, label pos=e, at=on bond-1-1-2-1 0.5]{u}
-            \tn[species=operator, label pos=e, at=on bond-1-2-2-2 0.5]{u}
-            \tn[species=operator, label pos=e, at=on bond-1-4-2-4 0.5]{u}
-            \tnmark[form=label]{3 s of midway (2,2) and (2,3)}{$L\text{ sites}$}
-        \end{tenkz}
-        % TENKZ-PERIODIC-STRING-END
-    \end{center}
-    Unlike the stationary $\Lambda$-cup closure of
-    Definition~\ref{def:string_order_param}, the two virtual return paths
-    close within their own rows. The identity insertion gives
-    the same periodic closure for $Z_L$.
+    nonzero lengths. Here $u$ acts on the whole ring, whereas the functional of
+    Definition~\ref{def:string_order_param} is the
+    thermodynamic limit with $u$ on a fixed interval.
 \end{definition}
 
 \begin{definition}[Physical string correlator]\label{def:physical_string_order_param}
@@ -151,12 +65,12 @@ virtual-boundary nondecay and virtual local covariance.
     For physical operators $x,y \in \MN{d}$, a twist $u \in \MN{d}$, and
     boundary state $\Lambda$, the transfer-form string correlator of
     \cite[display~SOPMP, lines~176--181]{PerezGarcia2008StringOrder} is
-    \begin{align}
-        S_N(x,y,u)
-         & := \tr\!(\Lambda\,\E_x\,\E_u^N(\E_y(\Id))).
-        \label{eq:symmetry_physical_string}
-    \end{align}
-    This is the physical-endpoint expression corresponding to
+    $S_N(x,y,u):=\tr(\Lambda\,\E_x\,\E_u^N(\E_y(\Id)))$:
+    \begin{tnmath}
+        \[ S_N(x,y,u) = \tn{ (\Lambda : tall=3 & A & A & \cdots & A & A & ) : tall=3 \\ & x & u & \cdots & u & y & \\
+                & \bar A & \bar A & \cdots & \bar A & \bar A & \\ "$N$ sites" : brace, below \on (3,3)..(5,3) } \]
+    \end{tnmath}
+    This is
     $\langle \Psi|\,x \otimes u^{\otimes N} \otimes y\,|\Psi\rangle$.
 \end{definition}
 
@@ -179,12 +93,10 @@ virtual-boundary nondecay and virtual local covariance.
     A tensor has physical string order if there exist a unitary
     $u\notin\C\Id$ and physical endpoint operators $x,y$ for which
     Definition~\ref{def:has_physical_string_order_with} holds.
-    The nonscalar requirement is an explicit projective correction to
-    \cite[display~SOP, lines~114--121]{PerezGarcia2008StringOrder}, which
-    prints only $u\ne\Id$. As recorded in
-    \cite{gap:pgwsvc08_string_order_virtual_boundary}, a scalar twist
+    The source \cite[display~SOP, lines~114--121]{PerezGarcia2008StringOrder}
+    prints only $u\ne\Id$, but the scalar twist
     $u=-\Id$ with identity endpoints gives $S_N=(-1)^N$ for every normalized
-    unital tensor.
+    unital tensor \cite{gap:pgwsvc08_string_order_virtual_boundary}.
 \end{definition}
 
 \begin{lemma}[Scalar phases in the physical string correlator]
@@ -197,28 +109,22 @@ virtual-boundary nondecay and virtual local covariance.
         MPSTensor.scalar_twist_eq_one_of_nonzero_fixed}
     \leanok
     \uses{def:physical_string_order_param}
-    Scalar rephasing obeys
-    \begin{align}
-        \E_{\mu u} & =\mu\E_u,
-                   & S_N(x,y,\mu u) & =\mu^N S_N(x,y,u).
-        \notag
-    \end{align}
+    For $\mu\in\C$,
+    $\E_{\mu u}=\mu\E_u$ and $S_N(x,y,\mu u)=\mu^N S_N(x,y,u)$.
     Hence $|\mu|=1$ preserves the fixed-endpoint positive-limit condition.
     If $\E_A(\Id)=\Id$ and $\tr\Lambda=1$, then
     $S_N(\Id,\Id,\mu\Id)=\mu^N$. Thus $u=-\Id$ satisfies the
     nonidentity-twist condition $u\ne\Id$ whenever $d>0$.
     Under the simple-peripheral purity property, a scalar unitary twist
-    possessing a nonzero fixed twisted eigenmatrix must instead be the
+    possessing a nonzero fixed twisted eigenmatrix must be the
     identity.
 \end{lemma}
 
 \begin{proof}\leanok
-    Linearity in the inserted physical matrix gives $\E_{\mu u}=\mu\E_u$.
     Each of the $N$ middle sites contributes one factor of $\mu$. For
-    $u=\mu\Id$, unitality makes the ordinary transfer map fix $\Id$;
-    evaluating the normalized trace gives $\mu^N$. If a unit-modulus
+    $u=\mu\Id$, unitality makes the ordinary transfer map fix $\Id$, and $\tr\Lambda=1$. If a unit-modulus
     scalar twist fixes a nonzero matrix, that matrix is an untwisted
-    eigenmatrix of eigenvalue $\mu^{-1}$. Purity gives $\mu^{-1}=1$.
+    eigenmatrix of eigenvalue $\mu^{-1}$, and purity gives $\mu^{-1}=1$.
 \end{proof}
 
 \begin{lemma}[Twisted spectral-radius bound and peripheral rigidity]
@@ -229,33 +135,30 @@ virtual-boundary nondecay and virtual local covariance.
     Following Lemma~1 of~\cite{PerezGarcia2008StringOrder}, let $A$ represent
     a pure finitely correlated state in the canonical gauge
     $\E_A(\Id)=\Id$, $\E_A^*(\Lambda)=\Lambda$, with $\Lambda>0$ and
-    $\tr(\Lambda)=1$.  For every physical unitary $u$,
-    \begin{align}
-        \rho(\E_u) & \le1.
-        \notag
-    \end{align}
+    $\tr(\Lambda)=1$.  For every physical unitary $u$, $\rho(\E_u)\le1$.
     Equality holds if and only if there are a unitary $V$ and
-    $\theta\in[0,2\pi)$ satisfying the following identity for every $j$ in an
+    $\theta\in[0,2\pi)$ such that, for every $j$ in an
     eigenbasis
-    $u=\sum_j e^{i\theta_j}|\widetilde j\rangle\langle\widetilde j|$:
-    \begin{align}
-        V^\dagger\widetilde A_j
-         & =e^{i(\theta-\theta_j)}\widetilde A_jV^\dagger.
-        \label{eq:pgwsvc08_lemma1_condition}
-    \end{align}
+    $u=\sum_j e^{i\theta_j}|\widetilde j\rangle\langle\widetilde j|$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ V^\dagger & \tilde A : up=j } = e^{i(\theta-\theta_j)}\,\tn{ \tilde A : up=j & V^\dagger }
+            \label{eq:pgwsvc08_lemma1_condition}
+        \end{equation}
+    \end{tnmath}
     In addition, $\E_u$ has at most one eigenvalue of modulus one.
 \end{lemma}
 
 \begin{proof}\leanok
-    The faithful stationary density and the one-dimensional fixed space
-    give irreducibility by Lemma~\ref{lem:canonical_fixed_space_irreducible}.
+    By Lemma~\ref{lem:canonical_fixed_space_irreducible} the faithful stationary density and the one-dimensional fixed space
+    give irreducibility.
     Lemma~\ref{thm:irreducible_twisted_spectral_radius} bounds the spectral
     radius by one and characterizes equality by the virtual covariance
-    equation. Evaluating that equation in the physical eigenbasis gives
+    equation, which in the physical eigenbasis is
     (\ref{eq:pgwsvc08_lemma1_condition}) by
     Lemma~\ref{lem:physical_eigenbasis_intertwining}. Since the untwisted
-    map has only one peripheral eigenvalue, $1$, the peripheral eigenvalue
-    and eigendirection of the twisted map are unique whenever they exist
+    map has only the peripheral eigenvalue $1$, the peripheral eigenvalue
+    and eigendirection of the twisted map are unique if they exist,
     by Lemma~\ref{thm:twisted_peripheral_eigendirection_unique}.
 \end{proof}
 
@@ -266,47 +169,30 @@ virtual-boundary nondecay and virtual local covariance.
     state has string order if and only if there exist a unitary
     $\widetilde u\ne\Id$, a virtual matrix $V$, and physical indices $n,m$ such
     that
-    \begin{align}
-        \E_{\widetilde u}(V) & =V,
-                             & \tr(V\Lambda A_nA_m^\dagger) & \ne0.
-        \label{eq:pgwsvc08_theorem1}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ A & V) : tall=3 \\ \tilde u & \\ \bar A & } = \tn{ V) \\ }, \qquad\qquad
+            \tr(V\Lambda A_nA_m^\dagger) = \tn[trace]{ V & \Lambda & A : up=n & A^\dagger : up=m } \ne 0. \label{eq:pgwsvc08_theorem1}
+        \end{equation}
+    \end{tnmath}
     Example~\ref{ex:string_order_scalar_phase_tensor} has string order in this
     sense and admits no nonidentity fixed twist, so the assertion is false; see
-    \cite{gap:pgwsvc08_string_order_scalar_phase}. Its proof fails as follows.
-    Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius} shows that a nonzero
+    \cite{gap:pgwsvc08_string_order_scalar_phase}. The proof fails as follows.
+    By Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius} a nonzero
     limit requires a unique peripheral eigenvalue $e^{i\theta}$.  If $V$ and
-    $Y$ are the corresponding right and left eigenmatrices, then
-    $Y=\Lambda V^\dagger$, and the leading term retains its length-dependent
-    phase:
+    $Y=\Lambda V^\dagger$ are the corresponding right and left eigenmatrices, the leading term is
     % Local fix: restore the omitted peripheral factor e^{iN\theta}; see
     % docs/paper-gaps/pgwsvc08_string_order_virtual_boundary.tex.
-    \begin{align}
-        S_N(x,y,u)
-         & =e^{iN\theta}
-        \tr\!\bigl(Y\E_y(\Id)\bigr)
-        \tr\!\bigl(\Lambda\E_x(V)\bigr)+o(1).
-        \notag
-    \end{align}
-    In the eigenbasis $u=\sum_j e^{i\theta_j}|\widetilde
-        j\rangle\langle\widetilde j|$, shifting the string unitary by the
-    peripheral phase,
-    \begin{align}
-        \widetilde u
-         & :=e^{-i\theta}u
-        =\sum_j e^{i(\theta_j-\theta)}
-        |\widetilde j\rangle\langle\widetilde j|,
-        \notag
-    \end{align}
-    gives $\E_{\widetilde u}(V)=V$.  Choosing
-    $y=x^\dagger\widetilde u$ reduces nonvanishing to the second condition
-    in (\ref{eq:pgwsvc08_theorem1}), which is realized by
-    $x=|n\rangle\langle m|$ whenever the trace condition holds at $n,m$.
-    However, $u\ne\Id$ does not imply $\widetilde u\ne\Id$: the original $u$
-    may itself be a scalar phase.
-    Thus this calculation does not establish the printed nonidentity
-    conclusion. The projective correction below states the stable
-    nontriviality condition explicitly.
+    \begin{tnmath}
+        \[ S_N(x,y,u) = e^{iN\theta}\,\tn{ (Y : tall=3 & A & ) : tall=3 \\ & y & \\ & \bar A & }
+            \;\tn{ (\Lambda : tall=3 & A & V) : tall=3 \\ & x & \\ & \bar A & } + o(1). \]
+    \end{tnmath}
+    The unitary $\widetilde u:=e^{-i\theta}u$ satisfies $\E_{\widetilde u}(V)=V$.  With
+    $y=x^\dagger\widetilde u$ the leading term does not vanish if the second condition
+    in (\ref{eq:pgwsvc08_theorem1}) holds and
+    $x=|n\rangle\langle m|$.
+    But $u\ne\Id$ does not imply $\widetilde u\ne\Id$, since $u$
+    may itself be a scalar phase. The next lemma has the condition that is stable under phases.
 \end{remark}
 
 \begin{lemma}[Projective physical endpoint criterion]
@@ -319,11 +205,10 @@ virtual-boundary nondecay and virtual local covariance.
     physical string order in the projective sense is equivalent to
     the existence of a nonscalar unitary $u_0$, a virtual matrix $V$,
     and physical indices $n,m$ such that
-    \begin{align}
-        \E_{u_0}(V) & =V,
-                    & \tr(V\Lambda A_nA_m^\dagger) & \ne0.
-        \label{eq:projective_physical_string_order}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A & V) : tall=3 \\ u_0 & \\ \bar A & } = \tn{ V) \\ }, \qquad\qquad
+            \tn[trace]{ V & \Lambda & A : up=n & A^\dagger : up=m } \ne 0. \]
+    \end{tnmath}
     This corrects \cite[Theorem~1]{PerezGarcia2008StringOrder}, which has
     nonidentity in place of nonscalar unitaries.
 \end{lemma}
@@ -331,14 +216,11 @@ virtual-boundary nondecay and virtual local covariance.
     \uses{thm:physical_string_peripheral_letter_criterion,lem:physical_string_scalar_phases,lem:physical_string_endpoint_pairing}
     At a fixed unitary $u$, physical endpoints have positive limiting
     string magnitude exactly when there are $V$, $|\mu|=1$, and $n,m$
-    with $\E_u(V)=\mu V$ and a nonzero displayed trace coefficient.
-    Positive limiting magnitude excludes spectral radius below one;
-    peripheral rigidity and the physical endpoint selection rule give
-    this equivalence. The trace coefficient also implies $V\ne0$.
-    The rescaled unitary $u_0=\mu^{-1}u$ remains nonscalar, since
-    $u_0=c\Id$ would imply $u=(\mu c)\Id$, and its eigenmatrix is fixed.
+    with $\E_u(V)=\mu V$ and a nonzero displayed trace coefficient:
+    peripheral rigidity excludes spectral radius below one, and the physical endpoint selection rule gives the rest. The
+    rescaled unitary $u_0=\mu^{-1}u$ is nonscalar, and it fixes $V\neq0$.
     Conversely a fixed eigenmatrix is a peripheral eigenmatrix with
-    $\mu=1$, so the same endpoint criterion gives the endpoints.
+    $\mu=1$.
 \end{proof}
 
 \input{chapter/ch12_symmetry_stationary_physical_density}
@@ -353,48 +235,39 @@ virtual-boundary nondecay and virtual local covariance.
     $\E_A(\Id)=\Id$, and $\E_A^*(\Lambda)=\Lambda$. Assume that
     $\E_A(X)=\lambda X$, $X\ne0$, and $|\lambda|=1$ imply
     $\lambda=1$ and $X\in\C\Id$. Then
-    \begin{align}
-        \bigl[\forall N,\;
-            u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}
-            =\varrho_N(A,\Lambda)\bigr]
-         & \quad\Longleftrightarrow\quad \rho(\E_u)=1.
-        \label{eq:stationary_density_symmetry}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ & u & \cdots & u & \\ (\Lambda & A & \cdots & A & ) \\ & \bar A & \cdots & \bar A & \\ & u^\dagger & \cdots & u^\dagger & }
+            = \tn{ (\Lambda & A : up, down=none & \cdots & A : up, down=none & ) \\ & \bar A : down, up=none & \cdots & \bar A : down, up=none & }
+            \quad\text{for all }N \qquad\Longleftrightarrow\qquad \rho(\E_u)=1, \]
+    \end{tnmath}
+    where the pictures are $u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}$ and $\varrho_N(A,\Lambda)$.
     Scalar unitaries are included in this fixed-$u$ statement.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:canonical_fixed_space_irreducible,thm:irreducible_twisted_spectral_radius,thm:boundary_state_invariant_of_virtual_unitary,thm:stationary_density_purity,thm:stationary_density_overlap,thm:stationary_density_covariance}
-    By Lemma~\ref{lem:canonical_fixed_space_irreducible}, the source purity
-    hypothesis makes $\E_A$ irreducible.
+    By Lemma~\ref{lem:canonical_fixed_space_irreducible}, $\E_A$ is irreducible.
     If $\rho(\E_u)=1$, Lemma~\ref{thm:irreducible_twisted_spectral_radius}
-    gives a unitary $V$ and a phase $\mu$ satisfying
-    $B_i=\sum_j u_{ij}A_j=\mu VA_iV^\dagger$.
-    Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary} then gives
-    $V^\dagger\Lambda V=\Lambda$ for the faithful normalized stationary
-    dual density.
-    Lemma~\ref{thm:stationary_density_covariance} now proves physical
+    gives a unitary $V$ and a phase $\mu$ with
+    $B_i=\sum_j u_{ij}A_j=\mu VA_iV^\dagger$, and
+    Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary} gives
+    $V^\dagger\Lambda V=\Lambda$.
+    Lemma~\ref{thm:stationary_density_covariance} now proves the
     invariance.
 
     Conversely, invariance gives $\varrho_N(B,\Lambda)=\varrho_N(A,\Lambda)$.
-    The mixed map is the twisted transfer map:
-    \begin{align}
-        \E_{BA}(X)
-         & =\sum_iB_iXA_i^\dagger
-        =\sum_{i,j}u_{ij}A_jXA_i^\dagger
-        =\sum_{n,n'}\bra{n'}u\ket{n}A_nXA_{n'}^\dagger
-        =\E_u(X).
-        \notag
-    \end{align}
-    Hence
-    (\ref{eq:stationary_density_purity}) and
+    The mixed map is the twisted transfer map,
+    \begin{tnmath}
+        \[ \E_{BA}(X) = \tn{ B & X) \\ \bar A & } = \tn{ A & X) : tall=3 \\ u & \\ \bar A & } = \E_u(X) \]
+    \end{tnmath}
+    Hence (\ref{eq:stationary_density_purity}) and
     (\ref{eq:stationary_density_overlap}) give
     $D^{-2}\leq\tr(\varrho_N^2)=\tr(KG_NKG_N^\dagger)$.
     If $\rho(\E_u)<1$, its powers tend to zero, hence
-    $G_N\to0$ by (\ref{eq:stationary_density_mixed_gram}). This contradicts
-    the positive uniform bound. The twisted spectral-radius upper bound of
-    Lemma~\ref{thm:irreducible_twisted_spectral_radius} therefore forces
+    $G_N\to0$ by (\ref{eq:stationary_density_mixed_gram}), against
+    this bound. By
+    Lemma~\ref{thm:irreducible_twisted_spectral_radius},
     $\rho(\E_u)=1$.
 \end{proof}
 
@@ -405,35 +278,26 @@ virtual-boundary nondecay and virtual local covariance.
     The virtual local-covariance predicate holds for $A,u,\Lambda$ if
     there exist a unitary
     matrix $V$ and a phase $\mu$ with $|\mu| = 1$ such that
-    $V^\dagger \Lambda V = \Lambda$ and, for every physical index~$i$,
-    \begin{align}
-        \sum_j u_{ij}\, A^j
-         & = \mu\, V\, A^i\, V^\dagger.
-        \label{eq:symmetry_local_covariance}
-    \end{align}
-    The unitary $V$ intertwines the physical action of~$u$ with a virtual
-    conjugation, and the boundary state $\Lambda$ is invariant under~$V$.
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & \Lambda & V } = \tn{ \Lambda } \qquad\qquad \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Virtual-boundary nondecay]\label{def:has_string_order}
     \lean{MPSTensor.HasStringOrder}
     \leanok
     \uses{def:string_order_boundary_param}
-    For boundary matrices $X,Y\in\MN{D}$, set explicitly
-    \begin{align}
-        R_L(u;X,Y)
-         & :=\tr\!\bigl(\Lambda X\E_u^L(Y)\bigr).
-        \notag
-    \end{align}
+    For boundary matrices $X,Y\in\MN{D}$, set
+    \begin{tnmath}
+        \[ R_L(u;X,Y) := \tr\bigl(\Lambda X\E_u^L(Y)\bigr)
+            = \tn{ (\Lambda : tall=3 & X & A & A & \cdots & A & Y) : tall=3 \\ & & u & u & \cdots & u & \\ & - & \bar A & \bar A & \cdots & \bar A & } \]
+    \end{tnmath}
     The virtual-boundary nondecay predicate holds for $u$ and
     $\Lambda$ if there exist $X,Y$ and a positive constant $c>0$ such that
-    $c\le\|R_L(u;X,Y)\|$ for every $L$. Thus some virtual-boundary sequence
-    does not decay to zero.
-
-    This virtual-boundary condition asserts the existence of boundary matrices
-    with non-vanishing transfer overlap under the twist $u$; as analyzed in
-    \cite{gap:pgwsvc08_string_order_virtual_boundary}, it differs from the
-    physical endpoint criterion of Definition~\ref{def:has_physical_string_order}.
+    $c\le\|R_L(u;X,Y)\|$ for every $L$. This
+    differs from the
+    physical endpoint criterion of Definition~\ref{def:has_physical_string_order}
+    \cite{gap:pgwsvc08_string_order_virtual_boundary}.
 \end{definition}
 
 \begin{definition}[Local physical intertwining]\label{def:condC1}
@@ -441,82 +305,30 @@ virtual-boundary nondecay and virtual local covariance.
     \leanok
     \uses{def:mps_tensor}
     The local physical intertwining relation is
-    $\sum_j u_{ij}\, A^j = V\, A^i\, V^\dagger$.
-    Locally, the physical action of $u$ can therefore be pushed to the virtual
-    legs:
-    \begin{tenkzequation}
-        \tenkzkernel
-        % Formula/source: Papers/0802.0447/StringOrder-v10.tex,
-        % Condition C1, lines 328--334, states
-        % sum_j u_{ij} A^j = V A^i V^\dagger.
-        % Ink-to-index map: i is free above u; j is the sole physical
-        % contraction between u and A; west/east virtual indices remain free.
-        % Contraction set: one physical u--A bond on the left and two
-        % virtual gauge bonds on the right.
-        % Type verdict: both sides are rank-three local tensors.
-        % Boundary signature: virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0 on both sides.
-        \begin{tenkz}[rows={op,ket}, cols=1]
-            \tn[species=operator, label pos=w, ports={90:physical:$i$}]{u} \\
-            \tn[label pos=s, ports={180:virtual, 0:virtual}]{A}
-        \end{tenkz}
-        =
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{V} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{V^\dagger}
-        \end{tenkz}.
-    \end{tenkzequation}
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \tn{ V & A & V^\dagger } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Transfer-map covariance]\label{def:condC2}
     \lean{MPSTensor.CondC2}
     \leanok
     \uses{def:transfer_map}
-    Transfer-map covariance is the identity that the transfer map commutes with
-    virtual conjugation:
-    \begin{align}
-        \E(V X V^\dagger)
-         & = V\, \E(X)\, V^\dagger.
-        \label{eq:symmetry_transfer_covariance}
-    \end{align}
-    In doubled-layer notation, the virtual operators slide through the local
-    transfer cell:
-    \begin{tenkzequation}
-        \tenkzkernel
-        % Formula/source: Papers/0802.0447/StringOrder-v10.tex,
-        % Condition C2, lines 335--340, states E(VXV^\dagger)=V E(X)V^\dagger.
-        % Ink-to-index map: the ket row carries V and A, the bra row carries
-        % their complex conjugates; each column of A and bar(A) shares one index.
-        % Contraction set: one physical ket--bra pairing per transfer cell and
-        % the internal horizontal bonds on each row; all four outer wires are free.
-        % Type verdict: equality of endomorphisms on the doubled virtual space.
-        % Boundary signature: virtual-west=2 | virtual-east=2 |
-        % physical-up=0 | physical-down=0 on both sides.
-        \begin{tenkz}[rows={ket,bra}, cols=2, bonds=none, boundary=open]
-            \tn[skin=ring]{V} & \tn[label pos=n]{A} \\
-            \tn[skin=ring]{\overline V} & \tn[label pos=s, conjugate]{\overline{A}}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(2,1)}{(2,2)} \tnwire{(1,2)}{(2,2)}
-        \end{tenkz}
-        =
-        \begin{tenkz}[rows={ket,bra}, cols=2, bonds=none, boundary=open]
-            \tn[label pos=n]{A} & \tn[skin=ring]{V} \\
-            \tn[label pos=s, conjugate]{\overline{A}} & \tn[skin=ring]{\overline V}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(2,1)}{(2,2)} \tnwire{(1,1)}{(2,1)}
-        \end{tenkz}.
-    \end{tenkzequation}
+    Transfer-map covariance is $\E(V X V^\dagger) = V\, \E(X)\, V^\dagger$ for every $X$:
+    \begin{tnmath}
+        \[ \tn{ A & V & X) \\ \bar A & \bar V & } = \tn{ V & A & X) \\ \bar V & \bar A & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Commutation in the doubled transfer picture]\label{def:condC3}
     \lean{MPSTensor.CondC3}
     \leanok
     \uses{def:twisted_transfer_map}
-    In the transfer-map language, the commutation of the doubled transfer matrix
+    The commutation of the doubled transfer matrix
     $E = \sum_i A_i \otimes \bar A_i$ with $V \otimes \bar V$ is
-    \begin{align}
-        V\, \E_1(X)\, V^\dagger
-         & = \E_1(V X V^\dagger).
-        \label{eq:symmetry_doubled_commutation}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ V & A \\ \bar V & \bar A } = \tn{ A & V \\ \bar A & \bar V } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Transfer-map covariance and doubled commutation are equivalent]%
@@ -530,32 +342,7 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{proof}
     \leanok
-    Both sides express the same local picture with opposite orientation:
-    \begin{tenkzequation}
-        \tenkzkernel
-        % Formula/source: Papers/0802.0447/StringOrder-v10.tex,
-        % Conditions C2--C3, lines 335--347, identify covariance with
-        % commutation by V\otimes\overline V in the doubled picture.
-        % Ink-to-index map: the upper/lower rows carry the ket/bra virtual
-        % indices; the A--bar(A) pair contracts the physical Kraus index.
-        % Contraction set: the transfer-cell physical pairing and each internal
-        % horizontal row bond are summed; the four outer virtual indices are free.
-        % Type verdict: equality of two doubled-space endomorphisms.
-        % Boundary signature: virtual-west=2 | virtual-east=2 |
-        % physical-up=0 | physical-down=0 on both sides.
-        \begin{tenkz}[rows={ket,bra}, cols=2, bonds=none, boundary=open]
-            \tn[skin=ring]{V} & \tn[label pos=n]{A} \\
-            \tn[skin=ring]{\overline V} & \tn[label pos=s, conjugate]{\overline{A}}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(2,1)}{(2,2)} \tnwire{(1,2)}{(2,2)}
-        \end{tenkz}
-        =
-        \begin{tenkz}[rows={ket,bra}, cols=2, bonds=none, boundary=open]
-            \tn[label pos=n]{A} & \tn[skin=ring]{V} \\
-            \tn[label pos=s, conjugate]{\overline{A}} & \tn[skin=ring]{\overline V}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(2,1)}{(2,2)} \tnwire{(1,1)}{(2,1)}
-        \end{tenkz}.
-    \end{tenkzequation}
-    The two formulas are the same identity read from opposite sides.
+    Transfer-map covariance is the commutation relation with a matrix $X$ at its right ends, and $X$ is arbitrary.
 \end{proof}
 
 \begin{lemma}[Local physical intertwining implies transfer-map covariance]%
@@ -570,32 +357,12 @@ virtual-boundary nondecay and virtual local covariance.
 \begin{proof}
     \leanok
     \uses{lem:unitary_kraus_mixing}
-    Starting from
-    \begin{tenkzequation}
-        \tenkzkernel
-        % Formula/source: Papers/0802.0447/StringOrder-v10.tex,
-        % Condition C1, lines 328--334, is the displayed intertwining relation.
-        % Ink-to-index map: i stays free, j contracts vertically between u and A,
-        % and the west/east virtual indices stay free on both sides.
-        % Contraction set: one physical bond on the left; two virtual gauge
-        % bonds on the right.
-        % Type verdict: equality of rank-three local tensors.
-        % Boundary signature: virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0 on both sides.
-        \begin{tenkz}[rows={op,ket}, cols=1]
-            \tn[species=operator, label pos=w, ports={90:physical:$i$}]{u} \\
-            \tn[label pos=s, ports={180:virtual, 0:virtual}]{A}
-        \end{tenkz}
-        =
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{V} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{V^\dagger}
-        \end{tenkz},
-    \end{tenkzequation}
-    one inserts $V^\dagger V = \Id$ so that each local transfer cell is
-    written in terms of conjugated Kraus operators, then replaces those
-    operators using the intertwining relation. After that, the physical
-    $u$-boxes disappear by the unitary Kraus-mixing identity.
+    Insert $V^\dagger V=\Id$ in both rows, replace $VA^iV^\dagger$ by $\sum_ju_{ij}A^j$, and use $u^\dagger u=\Id$, which is the
+    unitary Kraus-mixing identity:
+    \begin{tnmath}
+        \[ \tn{ V & A & X) \\ \bar V & \bar A & } = \tn{ V & A & V^\dagger & V & X) \\ \bar V & \bar A & \bar V^\dagger & \bar V & }
+            = \tn{ A & V & X) : tall=4 \\ u & & \\ u^\dagger & & \\ \bar A & \bar V & } = \tn{ A & V & X) \\ \bar A & \bar V & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Transfer-map covariance implies local physical intertwining]%
@@ -611,34 +378,14 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{proof}
     \leanok
-    For $B^i := V\, A^i\, V^\dagger$, the transfer-map covariance relation
-    \begin{tenkzequation}
-        \tenkzkernel
-        % Formula/source: Papers/0802.0447/StringOrder-v10.tex,
-        % Condition C2, lines 335--340, is E\circ Ad_V=Ad_V\circ E.
-        % Ink-to-index map: V and bar(V) act on the ket/bra virtual rows;
-        % A and bar(A) share the summed physical Kraus index.
-        % Contraction set: one transfer-cell physical pairing and both internal
-        % horizontal row bonds; the four boundary wires remain free.
-        % Type verdict: equality of doubled-space endomorphisms.
-        % Boundary signature: virtual-west=2 | virtual-east=2 |
-        % physical-up=0 | physical-down=0 on both sides.
-        \begin{tenkz}[rows={ket,bra}, cols=2, bonds=none, boundary=open]
-            \tn[skin=ring]{V} & \tn[label pos=n]{A} \\
-            \tn[skin=ring]{\overline V} & \tn[label pos=s, conjugate]{\overline{A}}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(2,1)}{(2,2)} \tnwire{(1,2)}{(2,2)}
-        \end{tenkz}
-        =
-        \begin{tenkz}[rows={ket,bra}, cols=2, bonds=none, boundary=open]
-            \tn[label pos=n]{A} & \tn[skin=ring]{V} \\
-            \tn[label pos=s, conjugate]{\overline{A}} & \tn[skin=ring]{\overline V}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(2,1)}{(2,2)} \tnwire{(1,1)}{(2,1)}
-        \end{tenkz}
-    \end{tenkzequation}
-    implies that the two $d$-element Kraus families $B$ and $A$ define the
-    same transfer map.  Rectangular Kraus freedom
-    (the corresponding theorem in the companion quantum-channel volume~\cite[``Rectangular Kraus freedom'']{QICLean2026Blueprint}) converts
-    $\E_B = \E_A$ into a unitary Kraus mixing matrix $u$ with
+    For $B^i := V\, A^i\, V^\dagger$, transfer-map covariance and $VV^\dagger=\Id$ give
+    \begin{tnmath}
+        \[ \tn{ B \\ \bar B } = \tn{ V & A & V^\dagger \\ \bar V & \bar A & \bar V^\dagger }
+            = \tn{ A & V & V^\dagger \\ \bar A & \bar V & \bar V^\dagger } = \tn{ A \\ \bar A } \]
+    \end{tnmath}
+    so the Kraus families $B$ and $A$ define the
+    same transfer map.  Rectangular Kraus freedom~\cite[``Rectangular Kraus freedom'']{QICLean2026Blueprint} gives a
+    unitary $u$ with
     $B^i = \sum_j u_{ij} A^j$.
 \end{proof}
 
@@ -657,10 +404,8 @@ virtual-boundary nondecay and virtual local covariance.
     \leanok
     \uses{lem:unitary_kraus_mixing, lem:twisted_transfer_eq_mixed_transfer}
     By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer} and
-    (\ref{eq:symmetry_twisted_mixed_transfer}), the twisted transfer
-    map is the mixed transfer operator $F_{A,B_u}$.
-    Because $B_u$ is obtained from $A$ by unitary mixing of the Kraus operators,
-    the transfer maps of $A$ and $B_u$ coincide, so both are unital.
+    (\ref{eq:symmetry_twisted_mixed_transfer}), $\E_u=F_{A,B_u}$, where $B_u$ is a unitary mixing of the Kraus operators
+    of $A$, so both are unital.
     Hence the completely positive map with Kraus operators $A^i\oplus B_u^i$
     is unital, and by the Russo--Dye theorem it is a contraction for the
     operator norm. It sends the block matrix with the single block $X$ in the
@@ -688,15 +433,15 @@ virtual-boundary nondecay and virtual local covariance.
     \leanok
     \uses{lem:unitary_kraus_mixing, lem:twisted_transfer_eq_mixed_transfer,
         thm:modulus_one_gauge_irr_tp}
-    By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer}, the twisted transfer
-    map is the mixed transfer operator $F_{A,B_u}$.
-    Because $B_u$ is obtained from $A$ by unitary mixing of the Kraus operators,
-    the transfer maps of $A$ and $B_u$ coincide, so the adjoint families
-    $(A^i)^\dagger$ and $(B_u^i)^\dagger$ are both irreducible and
-    trace-preserving.
-    Their mixed transfer map $Y\mapsto\sum_i(B_u^i)^\dagger YA^i$ is the transpose
-    of $\E_u$ for the pairing $\operatorname{tr}(YX)$, so $\lambda$ is also an
-    eigenvalue of it. Lemma~\ref{thm:modulus_one_gauge_irr_tp} yields
+    By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer}, $\E_u=F_{A,B_u}$.
+    The transfer maps of $A$ and $B_u$ coincide by unitary mixing, so the adjoint families
+    $(A^i)^\dagger$ and $(B_u^i)^\dagger$ are both irreducible and trace-preserving. Read from the
+    left, the network
+    \begin{tnmath}
+        \[ \operatorname{tr}\bigl(Y\,\E_u(X)\bigr) = \tn{ (Y & A & X) \\ & \bar B_u & } \]
+    \end{tnmath}
+    applies their mixed transfer map $Y\mapsto\sum_i(B_u^i)^\dagger YA^i$, the transpose
+    of $\E_u$, so $\lambda$ is also an eigenvalue of it. Lemma~\ref{thm:modulus_one_gauge_irr_tp} gives
     gauge-phase equivalence of the adjoint families, and taking adjoints gives
     the claim for $A$ and $B_u$.
 \end{proof}
@@ -709,13 +454,12 @@ virtual-boundary nondecay and virtual local covariance.
     Let $\E_A$ be irreducible with $\E_A(\Id)=\Id$, and assume
     $u u^\dagger = \Id$.
     If $A$ is gauge-phase equivalent to the companion tensor $B_u$, then there
-    exist a unitary $V$ and a phase $\mu$ with $|\mu|=1$ such that, for every
-    physical index~$i$,
-    \begin{align}
-        \sum_j u_{ij} A^j
-         & = \mu\, V A^i V^\dagger.
-        \label{eq:symmetry_phased_covariance}
-    \end{align}
+    exist a unitary $V$ and a phase $\mu$ with $|\mu|=1$ such that
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger } \label{eq:symmetry_phased_covariance}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -735,21 +479,25 @@ virtual-boundary nondecay and virtual local covariance.
     \lean{MPSTensor.twistedTransfer_eigen_of_virtualUnitary}
     \leanok
     \uses{def:twisted_transfer_map}
-    Assume $\E_A(\Id)=\Id$ and that, for every physical index~$i$,
-    $\sum_j u_{ij} A^j = \mu\, V A^i V^\dagger$ with $V$ unitary.
-    Then $V$ is an eigenmatrix of the twisted transfer map:
-    \begin{align}
-        \E_u(V) & = \mu V.
-        \label{eq:symmetry_virtual_eigenmatrix}
-    \end{align}
+    Assume $\E_A(\Id)=\Id$ and
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger } \]
+    \end{tnmath}
+    with $V$ unitary.
+    Then $V$ is an eigenmatrix of the twisted transfer map, $\E_u(V)=\mu V$:
+    \begin{tnmath}
+        \[ \tn{ A & V) : tall=3 \\ u & \\ \bar A & } = \mu\,\tn{ V) \\ } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Expanding $\E_u(V)$ via (\ref{eq:symmetry_twisted_transfer}), inserting the
-    intertwining relation into each local term, and using
-    $V^\dagger V = \Id$ together with $\E_A(\Id)=\Id$ yields the eigenvalue
-    relation.
+    By the covariance,
+    $V^\dagger V = \Id$ and $\E_A(\Id)=\Id$,
+    \begin{tnmath}
+        \[ \tn{ A & V) : tall=3 \\ u & \\ \bar A & } = \mu\,\tn{ V & A & V^\dagger & V) \\ - & \bar A & - & }
+            = \mu\,\tn{ V & A & ) \\ - & \bar A & } = \mu\,\tn{ V) \\ } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Boundary-state invariance of the virtual unitary]%
@@ -759,28 +507,30 @@ virtual-boundary nondecay and virtual local covariance.
     \uses{def:mps_tensor}
     Let $\E_A$ be irreducible, assume $u u^\dagger = \Id$, and let $\Lambda$
     be positive definite with $\E_A^\dagger(\Lambda)=\Lambda$.
-    If $V$ is a unitary and $\mu$ a phase satisfying, for every physical
-    index~$i$,
-    \begin{align}
-        \sum_j u_{ij} A^j
-         & = \mu\, V A^i V^\dagger,
-        \label{eq:symmetry_boundary_covariance}
-    \end{align}
-    then
-    \begin{align}
-        V^\dagger \Lambda V & = \Lambda.
-        \label{eq:symmetry_boundary_invariance}
-    \end{align}
+    If $V$ is a unitary and $\mu$ a phase, then
+    \begin{tnmath}
+        \begin{align}
+            \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger } \qquad\text{implies} \label{eq:symmetry_boundary_covariance} \\
+            \tn{ V^\dagger & \Lambda & V } = \tn{ \Lambda } \label{eq:symmetry_boundary_invariance}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Relation (\ref{eq:symmetry_boundary_covariance}) first shows that
-    $V\Lambda V^\dagger$ is another positive fixed point of the adjoint
-    transfer map.  It has the same trace as $\Lambda$, so uniqueness of the
-    positive fixed point up to scaling gives
-    $V\Lambda V^\dagger=\Lambda$.  Multiplying by $V^\dagger$ on the left
-    and by $V$ on the right yields
+    By unitarity of $u$ and relation (\ref{eq:symmetry_boundary_covariance}),
+    $Q:=V\Lambda V^\dagger$ is another positive fixed point of the adjoint
+    transfer map:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ (Q & A \\ & \bar A } & = \tn{ (Q : tall=4 & A \\ & u \\ & u^\dagger \\ & \bar A }
+                = \tn{ (Q & V & A & V^\dagger \\ & \bar V & \bar A & \bar V^\dagger } \\
+             & = \tn{ (\Lambda & A & V^\dagger \\ & \bar A & \bar V^\dagger } = \tn{ (\Lambda & V^\dagger \\ & \bar V^\dagger }
+                = \tn{ (Q \\ }
+        \end{align*}
+    \end{tnmath}
+    It has the same trace as $\Lambda$, so $Q=\Lambda$ by uniqueness of the
+    positive fixed point up to scaling, which is
     (\ref{eq:symmetry_boundary_invariance}).
 \end{proof}
 
@@ -797,18 +547,15 @@ virtual-boundary nondecay and virtual local covariance.
 \begin{proof}
     \leanok
     \uses{thm:twisted_transfer_eigen_of_virtual_unitary,def:string_order_boundary_param}
-    With the boundary matrices $X = V^\dagger$ and $Y = V$ from the
-    virtual local-covariance unitary $V$,
+    For the unitary $V$ of the covariance,
     Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary} gives
-    $\E_u^L(V)=\mu^L V$.
-    Therefore
-    \begin{align}
-        R_L(u;V^\dagger,V)
-         & = \mu^L \tr(\Lambda)
-        = \mu^L,
-        \notag
-    \end{align}
-    whose norm is constantly $1$.
+    $\E_u^L(V)=\mu^L V$, and
+    \begin{tnmath}
+        \[ R_L(u;V^\dagger,V)
+            = \tn{ (\Lambda : tall=3 & V^\dagger & A & \cdots & A & V) : tall=3 \\ & & u & \cdots & u & \\ & - & \bar A & \cdots & \bar A & }
+            = \mu^L\,\tn[trace]{ \Lambda & V^\dagger & V } = \mu^L \tr(\Lambda) = \mu^L, \]
+    \end{tnmath}
+    which has modulus $1$.
 \end{proof}
 
 \begin{lemma}[Twisted spectral radius and covariance]
@@ -822,10 +569,9 @@ virtual-boundary nondecay and virtual local covariance.
     satisfies $\rho(\E_u)\leq1$. If $A$ is moreover irreducible, equality
     holds if and only if there exist a unitary $V$ and a phase
     $\mu$ with $|\mu|=1$ such that
-    \begin{align}
-        \sum_j u_{ij}A_j & =\mu V A_i V^\dagger,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger }, \]
+    \end{tnmath}
     which for the canonical dual density coincides with virtual local
     covariance including boundary invariance.
 \end{lemma}
@@ -895,31 +641,9 @@ virtual-boundary nondecay and virtual local covariance.
     If virtual-boundary nondecay holds for $u$ with boundary parameter
     $\Lambda$, then there exists a virtual unitary $V$ and a unit-modulus
     scalar $\mu$ such that
-    $\sum_j u_{ij} A^j = \mu\, V A^i V^\dagger$ for all~$i$.
-    Diagrammatically this is the same local intertwining relation,
-    but only up to an overall unit scalar on the virtual side:
-    % Formula/source: Papers/0802.0447/StringOrder-v10.tex,
-    % lines 328--349, gives Condition C1; the theorem's exact formula is
-    % sum_j u_{ij}A^j = mu V A^i V^\dagger.
-    % Ink-to-index map: i is free above u, j is contracted between u and A,
-    % and the two outer virtual indices remain free.
-    % Contraction set: one physical bond on the left and two virtual gauge
-    % bonds on the right; mu is scalar and adds no index.
-    % Type verdict: equality of rank-three local tensors up to a scalar phase.
-    % Boundary signature: virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0 on both sides.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={op,ket}, cols=1]
-            \tn[species=operator, label pos=w, ports={90:physical:$i$}]{u} \\
-            \tn[label pos=s, ports={180:virtual, 0:virtual}]{A}
-        \end{tenkz}
-        $\;=\;\mu\,$
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{V} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{V^\dagger}
-        \end{tenkz}.
-    \end{tenkzequation}
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -942,14 +666,10 @@ virtual-boundary nondecay and virtual local covariance.
 
 \subsection{Unified pure canonical string order and projective block criterion}
 
-The finite-endpoint realization of
-Lemma~\ref{thm:physical_block_order_pure_canonical}, the twisted spectral
-rigidity of Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius}, and the
-stationary reduced-density equivalence of
-Lemma~\ref{thm:pgwsvc08_physical_symmetry} combine without any one-site
-injectivity hypothesis. Every virtual-boundary discrepancy recorded in
-\cite{gap:pgwsvc08_string_order_virtual_boundary} closes in the pure
-canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
+The results below need no one-site
+injectivity; the discrepancies recorded in
+\cite{gap:pgwsvc08_string_order_virtual_boundary} do not occur in the pure
+canonical setting of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
 
 \begin{definition}[Pure canonical finitely correlated state data]
     \label{def:pure_canonical_fcs}
@@ -977,11 +697,7 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
 \begin{proof}
     \leanok
     \uses{thm:physical_block_order_pure_canonical}
-    Unitality $\E_A(\Id)=\Id$, faithfulness of the invariant density
-    $\Lambda>0$, and the peripheral simplicity condition
-    $\E_A(X)=\lambda X$ ($|\lambda|=1$) $\implies$ $\lambda=1$ and
-    $X\in\C\Id$ imply that $\E_A$ is both irreducible and peripheral-primitive
-    by Lemma~\ref{thm:physical_block_order_pure_canonical}.
+    This is part of Lemma~\ref{thm:physical_block_order_pure_canonical}.
 \end{proof}
 
 \begin{lemma}[Canonical spectral purity is equivalent to normality]
@@ -1005,8 +721,8 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     $\sum_i(B^i)^\dagger B^i=\Id$ by unitality of $\E_A$.
     Lemma~\ref{thm:normalized_normal_strongly_irreducible} yields
     irreducibility and peripheral spectrum $\{1\}$ for $\E_B$, which transfer
-    under conjugate transposition to $\E_A$. Any nonzero peripheral
-    eigenmatrix $X$ of $\E_A$ therefore has eigenvalue $1$ and is fixed by
+    under conjugate transposition to $\E_A$. A nonzero peripheral
+    eigenmatrix $X$ of $\E_A$ is therefore fixed by
     an irreducible unital channel, hence $X\in\C\Id$.
 \end{proof}
 
@@ -1020,12 +736,14 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     For physical block observables $x$ on $p$ sites and $y$ on $q$ sites, a
     physical twist $u\in\MN{d}$, and boundary matrix $\Lambda\in\MN{D}$, the
     finite-support physical string correlator at middle length $N$ is
-    \begin{align}
-        S_N^{[p,q]}(x,y,u)
-         & :=\tr\!\left[\Lambda\,\E_x^{[p]}\,
-            \E_u^N\!\left(\E_y^{[q]}(\Id)\right)\right].
-        \label{eq:symmetry_block_string_correlator}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            S_N^{[p,q]}(x,y,u) & := \tr\!\left[\Lambda\,\E_x^{[p]}\,\E_u^N\!\left(\E_y^{[q]}(\Id)\right)\right] \notag \\
+            & = \tn{ (\Lambda : tall=3 & A^{[p]} & A & \cdots & A & A^{[q]} & ) : tall=3 \\ & x & u & \cdots & u & y & \\
+                & \bar A^{[p]} & \bar A & \cdots & \bar A & \bar A^{[q]} & \\ "$N$ sites" : brace, below \on (3,3)..(5,3) }
+            \label{eq:symmetry_block_string_correlator}
+        \end{align}
+    \end{tnmath}
     For a fixed twist $u$:
     \begin{enumerate}
         \item $(A,\Lambda)$ has \emph{$D^2$-site Hermitian-product physical
@@ -1072,15 +790,18 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
 \begin{proof}
     \leanok
     \uses{thm:physical_block_endpoints_exact,lem:pure_canonical_iff_normal,lem:boundary_string_order_tendsto_zero}
-    By trace-adjoint duality,
+    By duality,
     $\tr[\Lambda\E_x^{[p]}(Z)]=\tr[(\E_x^{[p]})^\dagger(\Lambda)Z]$ for every
-    $Z\in\MN{D}$. Inserting $\Lambda\Lambda^{-1}=\Id$ when $\Lambda$ is
-    invertible yields (\ref{eq:symmetry_left_boundary_bridge}). Writing the
-    same trace identity as $R_N(u;\Id,(\E_x^{[p]})^\dagger(\Lambda),\E_y^{[q]}(\Id))$
-    with $\Lambda$ replaced by $\Id$ and invoking
+    $Z\in\MN{D}$, where
+    \begin{tnmath}
+        \[ (\E_x^{[p]})^\dagger(\Lambda) = \tn{ (\Lambda : tall=3 & A^{[p]} \\ & x \\ & \bar A^{[p]} } \]
+    \end{tnmath}
+    is the left end of the correlator. With $\Lambda\Lambda^{-1}=\Id$ this is
+    (\ref{eq:symmetry_left_boundary_bridge}). Without invertibility, $S_N^{[p,q]}(x,y,u)$ is the functional
+    $R_N(u;(\E_x^{[p]})^\dagger(\Lambda),\E_y^{[q]}(\Id))$
+    for the boundary matrix $\Id$ in place of $\Lambda$, and
     Lemma~\ref{lem:boundary_string_order_tendsto_zero} gives decay to zero
-    whenever $\rho(\E_u)<1$. For the converse realization under pure
-    canonical data, Lemma~\ref{lem:pure_canonical_iff_normal} supplies
+    if $\rho(\E_u)<1$. For the second claim, Lemma~\ref{lem:pure_canonical_iff_normal} supplies
     normality, Lemma~\ref{thm:physical_block_endpoints_exact} supplies $x$ on
     $D^2$ sites with $\tr[\Lambda\E_x^{[D^2]}(Z)]=\tr(\Lambda XZ)$ for all
     $Z$, and nondegeneracy of the trace pairing gives
@@ -1095,15 +816,19 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     \leanok
     \uses{def:pure_canonical_fcs,def:has_string_order}
     Let $(A,\Lambda)$ be pure canonical and let $u\in\MN{d}$. If a unitary
-    $V$ and $|\mu|=1$ satisfy $\sum_j u_{ij}A^j=\mu VA^iV^\dagger$, then for
-    every virtual pair $X,Y\in\MN{D}$, as $N\to\infty$,
-    \begin{align}
-        \left|R_N(u;X,Y)\right|
-         & \longrightarrow
-        \left|\tr(\Lambda V^\dagger Y)\right|
-        \left|\tr(\Lambda X V)\right|.
-        \label{eq:symmetry_virtual_boundary_limit}
-    \end{align}
+    $V$ and $|\mu|=1$ satisfy
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger }, \]
+    \end{tnmath}
+    then for
+    every pair $X,Y\in\MN{D}$, as $N\to\infty$,
+    \begin{tnmath}
+        \begin{equation}
+            \biggl|\,\tn{ (\Lambda : tall=3 & X & A & \cdots & A & Y) : tall=3 \\ & & u & \cdots & u & \\ & - & \bar A & \cdots & \bar A & }\,\biggr|
+            \longrightarrow \Bigl|\,\tn[trace]{ \Lambda & V^\dagger & Y }\,\Bigr|\;\Bigl|\,\tn[trace]{ \Lambda & X & V }\,\Bigr|
+            \label{eq:symmetry_virtual_boundary_limit}
+        \end{equation}
+    \end{tnmath}
     Assume moreover that $u$ is unitary. For any fixed $(X,Y)$, a uniform lower
     bound $c\le|R_N(u;X,Y)|$ ($c>0$, all $N$) implies convergence of
     $|R_N(u;X,Y)|$ to a positive limit. Existentially over $(X,Y)$, the
@@ -1117,20 +842,15 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
 \begin{proof}
     \leanok
     \uses{lem:twisted_transfer_vector_phase_limit,lem:pgwsvc08_twisted_spectral_radius,lem:boundary_string_order_tendsto_zero,lem:has_string_order_of_local_symmetry}
-    Applying the continuous functional $Z\mapsto\tr(\Lambda XZ)$ to the
-    demodulated transfer limit of
-    Lemma~\ref{lem:twisted_transfer_vector_phase_limit} and taking norms
-    gives (\ref{eq:symmetry_virtual_boundary_limit}). If a fixed pair $(X,Y)$
-    satisfies $c\le|R_N(u;X,Y)|$ with $c>0$, then
-    Lemma~\ref{lem:boundary_string_order_tendsto_zero} and
-    Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius} force $\rho(\E_u)=1$,
-    supplying the intertwiner $(V,\mu)$ and hence a limit $s\ge c>0$ by
-    (\ref{eq:symmetry_virtual_boundary_limit}). For the three existential
-    conditions, $(1)\Rightarrow(2)$ follows immediately, $(2)\Rightarrow(3)$
-    is uniqueness of limits, and $(3)\Rightarrow(1)$ combines
-    $\rho(\E_u)\le 1$, Lemma~\ref{lem:boundary_string_order_tendsto_zero},
-    Lemma~\ref{lem:pgwsvc08_twisted_spectral_radius}, and
-    Lemma~\ref{lem:has_string_order_of_local_symmetry}.
+    Apply $Z\mapsto\tr(\Lambda XZ)$ to the limit of
+    Lemma~\ref{lem:twisted_transfer_vector_phase_limit} and take norms
+    for (\ref{eq:symmetry_virtual_boundary_limit}). If
+    $c\le|R_N(u;X,Y)|$ with $c>0$, then $\rho(\E_u)=1$ by
+    Lemmas~\ref{lem:boundary_string_order_tendsto_zero} and~\ref{lem:pgwsvc08_twisted_spectral_radius}, which also
+    give $(V,\mu)$, and the limit of
+    (\ref{eq:symmetry_virtual_boundary_limit}) is at least $c$. This gives $(1)\Rightarrow(2)$, and $(2)\Rightarrow(3)$
+    is uniqueness of limits. If $(3)$ holds, then again $\rho(\E_u)=1$ and
+    Lemma~\ref{lem:has_string_order_of_local_symmetry} gives $(1)$.
 \end{proof}
 
 \begin{theorem}[Six-way fixed-twist equivalence for pure canonical tensors]
@@ -1164,12 +884,12 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
                   \label{eq:symmetry_fixed_twist_peripheral_eigen}
               \end{align}
         \item stationary block-density invariance
-              \begin{align}
-                  u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}
-                   & = \varrho_N(A,\Lambda)
-                  \label{eq:symmetry_fixed_twist_density_inv}
-              \end{align}
-              for every block length $N\in\N$.
+              $u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}=\varrho_N(A,\Lambda)$
+              for every block length $N\in\N$:
+              \begin{tnmath}
+                  \[ \tn{ & u & \cdots & u & \\ (\Lambda & A & \cdots & A & ) \\ & \bar A & \cdots & \bar A & \\ & u^\dagger & \cdots & u^\dagger & }
+                      = \tn{ (\Lambda & A : up, down=none & \cdots & A : up, down=none & ) \\ & \bar A : down, up=none & \cdots & \bar A : down, up=none & } \]
+              \end{tnmath}
     \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -1181,23 +901,20 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     If $\rho(\E_u)=1$, then
     Lemma~\ref{thm:physical_block_order_pure_canonical} produces $D^2$-site
     Hermitian product endpoints $x=\bigotimes_j x_j$, $y=\bigotimes_j y_j$
-    whose endpoint trace factorization satisfies
-    \begin{align}
-        \left|S_N^{[D^2,D^2]}(x,y,u)\right|
-         & \longrightarrow
-        \left|\tr\!\left[\Lambda V^\dagger\E_y^{[D^2]}(\Id)\right]\right|
-        \left|\tr\!\left[\Lambda\E_x^{[D^2]}(V)\right]\right| > 0,
-        \notag
-    \end{align}
-    establishing $(5)\Rightarrow(2)\Rightarrow(3)$. Conversely, if
-    $\rho(\E_u)<1$, then Lemma~\ref{lem:physical_block_left_boundary_bridge}
-    forces every finite-support correlator $S_N^{[p,q]}(x,y,u)\to 0$ and
-    Lemma~\ref{lem:boundary_string_order_tendsto_zero} forces every
-    virtual-boundary sequence $R_N(u;X,Y)\to 0$, proving $(3)\Rightarrow(5)$
+    with, for $q=D^2$,
+    \begin{tnmath}
+        \[ \bigl|S_N^{[q,q]}(x,y,u)\bigr| \longrightarrow
+            \Biggl|\,\tn{ (\Lambda : tall=3 & V^\dagger & A^{[q]} & ) : tall=3 \\ & & y & \\ & - & \bar A^{[q]} & }\,\Biggr|\;
+            \Biggl|\,\tn{ (\Lambda : tall=3 & A^{[q]} & V) : tall=3 \\ & x & \\ & \bar A^{[q]} & }\,\Biggr| > 0, \]
+    \end{tnmath}
+    which gives $(5)\Rightarrow(2)\Rightarrow(3)$. Conversely, if
+    $\rho(\E_u)<1$, every $S_N^{[p,q]}(x,y,u)$ and every
+    $R_N(u;X,Y)$ tends to $0$ by Lemmas~\ref{lem:physical_block_left_boundary_bridge}
+    and~\ref{lem:boundary_string_order_tendsto_zero}, so $(3)\Rightarrow(5)$
     and $(1)\Rightarrow(5)$. Finally,
-    Lemma~\ref{lem:has_string_order_of_local_symmetry} supplies
+    Lemma~\ref{lem:has_string_order_of_local_symmetry} gives
     $(4)\Rightarrow(1)$, and
-    Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary} together with
+    Lemma~\ref{thm:twisted_transfer_eigen_of_virtual_unitary} with
     $\rho(\E_u)\le 1$ identifies $\rho(\E_u)=1$ with
     (\ref{eq:symmetry_fixed_twist_peripheral_eigen}) for a nonzero or
     unitary $V$.
@@ -1242,21 +959,12 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
     \uses{thm:pure_canonical_string_order_tfae,lem:physical_string_scalar_phases,lem:physical_string_endpoint_pairing}
     For each fixed unitary $u\notin\C\Id$,
     Theorem~\ref{thm:pure_canonical_string_order_tfae} gives the pointwise
-    equivalences among clauses~(1), (2), (3), (5), and~(6). Clearly
-    $(4)\Rightarrow(5)$ with $\mu=1$. Conversely, given $(u,V,\mu)$ in
-    clause~(5), Lemma~\ref{lem:physical_string_endpoint_pairing} makes
-    $u_0=\mu^{-1}u$ unitary; $u_0=c\Id$ would imply $u=(\mu c)\Id$, so
-    $u_0\notin\C\Id$; and Lemma~\ref{lem:physical_string_scalar_phases}
-    yields
-    \begin{align}
-        \E_{u_0}(V)
-         & = \mu^{-1}\E_u(V)
-        = \mu^{-1}(\mu V)
-        = V,
-        \notag
-    \end{align}
-    giving (\ref{eq:symmetry_projective_block_fixed}) and hence
-    $(5)\Rightarrow(4)$.
+    equivalence of clauses~(1), (2), (3), (5), and~(6). Clearly
+    $(4)\Rightarrow(5)$ with $\mu=1$. Conversely, for $(u,V,\mu)$ in
+    clause~(5), the unitary (Lemma~\ref{lem:physical_string_endpoint_pairing})
+    $u_0=\mu^{-1}u$ is not scalar, and by Lemma~\ref{lem:physical_string_scalar_phases}
+    $\E_{u_0}(V)=\mu^{-1}\E_u(V)=V$, which is
+    (\ref{eq:symmetry_projective_block_fixed}).
 \end{proof}
 
 \begin{lemma}[String-order universality for pure canonical and normal symmetric tensors]
@@ -1280,21 +988,13 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
 \begin{proof}
     \leanok
     \uses{thm:periodic_string_spectral_alternatives,thm:periodic_string_normalization,thm:pure_canonical_string_order_tfae,lem:pure_canonical_iff_normal}
-    For each sufficiently large $L$ where $\Phi_L(A)\ne 0$
-    (Lemma~\ref{thm:periodic_string_normalization}) and
-    $u^{\otimes L}\ket{\Phi_L(A)}=c_L\ket{\Phi_L(A)}$ with $|c_L|=1$, the
+    For each sufficiently large $L$ the vector $\Phi_L(A)$ is not zero
+    (Lemma~\ref{thm:periodic_string_normalization}), and the
     normalized full-ring expectation satisfies
-    \begin{align}
-        \left|\langle u^{\otimes L}\rangle_L\right|
-         & = \left|\frac{\langle\Phi_L(A),c_L\Phi_L(A)\rangle}
-        {\langle\Phi_L(A),\Phi_L(A)\rangle}\right|
-        = |c_L| = 1.
-        \notag
-    \end{align}
-    Hence $|\langle u^{\otimes L}\rangle_L|\to 1$, which excludes the
-    $\rho(\E_u)<1$ branch of
-    Lemma~\ref{thm:periodic_string_spectral_alternatives} and forces
-    $\rho(\E_u)=1$. Taking $c_L=1$ for $u=U(g)$ and invoking
+    $|\langle u^{\otimes L}\rangle_L|=|c_L|=1$. This excludes the
+    case $\rho(\E_u)<1$ of
+    Lemma~\ref{thm:periodic_string_spectral_alternatives}, so
+    $\rho(\E_u)=1$. With $c_L=1$ for $u=U(g)$,
     Theorem~\ref{thm:pure_canonical_string_order_tfae} gives virtual-boundary
     nondecay at every $g\in G$, and Lemma~\ref{lem:pure_canonical_iff_normal}
     specializes this to normal canonical tensors.

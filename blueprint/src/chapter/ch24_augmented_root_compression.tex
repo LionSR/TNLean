@@ -1,11 +1,11 @@
 \section{The root operator in the original site coordinates}
 
-Retain the augmented site bijection $a:I\to J$ and its replica
-configuration bijection $e_k:\mathcal X_I^k\to\mathcal X_J^k$.
-Write $\mathcal U_k:\C^{\mathcal X_I^k}\to\C^{\mathcal X_J^k}$
+With the site bijection $a:I\to J$ and the replica
+configuration bijection $e_k:\mathcal X_I^k\to\mathcal X_J^k$ of the preceding sections,
+write $\mathcal U_k:\C^{\mathcal X_I^k}\to\C^{\mathcal X_J^k}$
 for the unitary $(\mathcal U_k f)(x)=f(e_k^{-1}x)$.
-The physical dimension is $q$, and both auxiliary dimensions are $d$.
-All replica metrics use the dimension of the full one-copy system.
+The physical dimension is $q$, both auxiliary dimensions are $d$, and
+all replica metrics use the dimension of the full one-copy system.
 
 \begin{lemma}[Band matrices in the original coordinates]
     \label{thm:al_augmented_band_coordinates}
@@ -27,8 +27,7 @@ All replica metrics use the dimension of the full one-copy system.
     \leanok
     \uses{thm:al_augmented_replica_metric_coordinates}
     Conjugation by $\mathcal U_k$ maps each of the three replica metrics
-    from $I$ to $J$. Since unitary conjugation commutes with matrix inversion
-    and multiplication, the identity follows after squaring.
+    from $I$ to $J$, and commutes with inversion and multiplication.
 \end{proof}
 
 \begin{lemma}[Compressed root and filtered vector in original coordinates]
@@ -76,17 +75,16 @@ All replica metrics use the dimension of the full one-copy system.
 \begin{proof}
     \leanok
     \uses{thm:al_augmented_band_coordinates}
-    The coordinate relation between $A^I_{j,g}$ and $A^J_{j,g}$ gives
+    By Lemma~\ref{thm:al_augmented_band_coordinates},
     $Z_I^*A^I_{j,g}Z_I=Z^*A^J_{j,g}Z$ and $Z_I^*v_I=Z^*v$.
     The compressed-root identity for $Z$ and the clamped tree $T$
-    implies that $M$ is positive definite and $L(p)Z=ZM$.
-    Because the terminal band matrices are positive definite, $L(p)$ is
-    positive definite as well, and functional calculus yields $L(p)^rZ=ZM^r$.
+    shows that $M$ is positive definite and $L(p)Z=ZM$.
+    The terminal band matrices are positive definite, hence so is $L(p)$,
+    and functional calculus gives $L(p)^rZ=ZM^r$.
 
     Since $ZZ^*v=\Pi_kv=v$, setting $r=-1/4$ gives
-    $L(p)^{-1/4}v=Zw$. The isometry condition $Z^*Z=I$ gives
-    $\|L(p)^{-1/4}v\|=\|w\|$, and dividing by this common norm yields
-    (\ref{eq:al_augmented_filtered_vector}).
-    This matches the filtering normalization in
+    $L(p)^{-1/4}v=Zw$. As $Z^*Z=I$,
+    $\|L(p)^{-1/4}v\|=\|w\|$; divide by this norm for
+    (\ref{eq:al_augmented_filtered_vector}), the filtering normalization of
     \cite[Section~7]{OpenAI2026AreaLaw}.
 \end{proof}

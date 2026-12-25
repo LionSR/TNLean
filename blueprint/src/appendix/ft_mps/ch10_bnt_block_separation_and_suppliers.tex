@@ -15,7 +15,16 @@ allows projective weight normalization.
     each trace-preserving, primitive, and tensor-irreducible. Then there is a
     single $L\ge 1$ such that each $B_k^{[L]}$ is one-site injective, and this
     blocking preserves trace preservation, primitivity, and irreducibility for
-    every block.
+    every block:
+    \begin{tntensors}
+        \tndeclare{A}{mps, gray}
+        \tndeclare{B}{mps, blue}
+        \tndeclare{B_k^{[L]}}{mps, blue, up[heavy]}                                       % L sites are one
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \tn{ B_k^{[L]} } = \tn{ B_k & B_k & \cdots & B_k \\ L : brace, below \on (1,1)..(4,1) } \qquad\qquad
+            \tn{ ( & B_k \\ & \bar B_k } = \tn{ ( } \quad\Longrightarrow\quad \tn{ ( & B_k^{[L]} \\ & \bar B_k^{[L]} } = \tn{ ( } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -62,5 +71,8 @@ allows projective weight normalization.
 \begin{proof}\leanok
     \uses{thm:mpv_decomposition}
     Expanding the block-diagonal MPV coefficient as a finite sum over blocks
-    allows $c^N$ to factor out of every summand.
+    allows $c^N$ to factor out of every summand:
+    \begin{tnmath}
+        \[ \sum_k(c\mu_k)^N\,\tn[trace]{ A_k & \cdots & A_k } = c^N\sum_k\mu_k^N\,\tn[trace]{ A_k & \cdots & A_k } \]
+    \end{tnmath}
 \end{proof}
