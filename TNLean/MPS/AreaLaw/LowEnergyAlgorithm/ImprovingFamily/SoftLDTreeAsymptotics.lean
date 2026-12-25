@@ -291,16 +291,10 @@ theorem softLDTree_window_scalar_bounds {q : ℕ} {w etaMax E mu0 cc eta R : ℝ
         (t / (4 : ℝ)) * (T / t) ^ 4) ≤ Bres
     rw [harg]
     exact hres _ _ hcc0 hcc4 (by dsimp only [eta1]; linarith only [hetaMax_le, hetaMax, hcc4, hw])
-  have hpow_nn : 0 ≤ (t / ((4 : ℕ) : ℝ)) * (T / t) ^ (4 : ℕ) := by
-    have hT0 : 0 ≤ T := by linarith only [hT_floor, hetaMax]
-    have ht0 : 0 ≤ t := by linarith only [ht_floor, hetaMax]
-    positivity
-  have hrho1_nn : 0 ≤ rho1 := mul_nonneg (by norm_num)
-    (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hcc0) (Real.exp_pos _).le) hpow_nn)
-  have hrho2_nn : 0 ≤ rho2 := mul_nonneg (by norm_num)
-    (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hcc0) (Real.exp_pos _).le) hpow_nn)
-  have hrhoH1_nn : 0 ≤ rhoH1 := mul_nonneg (by norm_num)
-    (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hcc0) (Real.exp_pos _).le) hpow_nn)
+  have hrho_nn (u : ℝ) : 0 ≤ 3 * ((8 * cc) * Real.exp u +
+      (t / ((4 : ℕ) : ℝ)) * (T / t) ^ (4 : ℕ)) := by positivity
+  have hrho1_nn : 0 ≤ rho1 := hrho_nn _
+  have hrhoH1_nn : 0 ≤ rhoH1 := hrho_nn _
   have hg2 : g ^ 2 ≤ g := by nlinarith only [hg, hg1]
   have hrho1_num : rho1 ≤ g ^ 2 / 100000000 := hrho1_le.trans hsmall_num
   have hrho1_lt : rho1 < w := by linarith only [hrho1_num, hg2, hg, hgw]
@@ -309,7 +303,7 @@ theorem softLDTree_window_scalar_bounds {q : ℕ} {w etaMax E mu0 cc eta R : ℝ
     hrhoH1_nn (hrhoH1_le.trans hsmall_win)
   have hL2 : L2 ≤ 1 / 50000 := soft_window_loss_tight_le hw
     (by dsimp only [eta2]; linarith only [h3w, hw]) (by dsimp only [eta2]; linarith only [hw])
-    hrho2_nn (hrho2_le.trans hsmall_win)
+    (hrho_nn _) (hrho2_le.trans hsmall_win)
   have hP1 : softWindowPerturbationLoss R xi w c1 ≤ 1 / 50000 :=
     softWindowPerturbationLoss_tight_le hw hetaMax hM_lo hR
       (by rw [abs_le]; constructor <;>
@@ -341,14 +335,7 @@ theorem softLDTree_window_scalar_bounds {q : ℕ} {w etaMax E mu0 cc eta R : ℝ
   clear_value L1 L2 c1 c0 rho1 rho2 rhoH1 Dsingle Dc xi Msoft hwin T Bres eta1 eta2 t
   refine ⟨hxi_pos, hhwin, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩,
     hL2_nn, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩
-  · linarith only [heta1, h3w]
-  · linarith only [heta1, hU, ht_floor, hw]
-  · linarith only [heta1, hU, hT_floor, hw]
-  · linarith only [heta1, hTorig, hw]
-  · linarith only [heta2, h3w, hw]
-  · linarith only [heta2, hU, ht_floor, hw]
-  · linarith only [heta2, hU, hT_floor, hw]
-  · linarith only [heta2, hTorig, hw]
+  all_goals linarith only [heta1, heta2, h3w, hU, ht_floor, hT_floor, hTorig, hw]
 
 /-- Elementary bounds on the logarithmic scale and the collar length of the merge-tree
 calibration, for every local dimension. Auxiliary to ALVV, arXiv:1602.08828v2, Theorems

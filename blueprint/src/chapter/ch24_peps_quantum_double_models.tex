@@ -280,3 +280,34 @@ around the two non-contractible cycles must be trivial.
 \begin{proof}\leanok
     On the support (\ref{eq:peps_qd_primal_labels}), $tr=lb$, so $\pi(t)\pi(r)=\pi(l)\pi(b)$; apply Lemma~\ref{lem:peps_torus_string_pull_through} with $X_g=\pi(g)$.
 \end{proof}
+
+\begin{theorem}[State of the primal quantum-double network]%
+    \label{thm:peps_quantum_double_primal_state}
+    \lean{TNLean.PEPS.IsQuantumDoublePrimalGaussLaw,
+        TNLean.PEPS.isQuantumDoublePrimalGaussLaw_iff,
+        TNLean.PEPS.torusBondNetwork_quantumDoublePrimalTensor,
+        TNLean.PEPS.labelledTorusStateCoeff_quantumDoublePrimal,
+        TNLean.PEPS.stateCoeff_quantumDoublePrimalPEPS}
+    \leanok
+    \uses{def:peps_quantum_double_primal,def:peps_multigraph_torus_contraction}
+    Let $G$ be a finite group and $w,h\ge1$. The contraction of the primal tensor on the labelled
+    $w\times h$ torus is the equal-weight superposition of the configurations that satisfy Gauss'
+    law $g_1g_2g_3^{-1}g_4^{-1}=1$ at every vertex of the original lattice
+    \cite[Appendix~A, ``The Toric Code and quantum double models'']{Cirac2021Matrix}: its coefficient
+    at $\sigma=(\sigma_v)$, $\sigma_v=(g_1,g_2,g_3,g_4)$, is $1$ if for every $v$, with
+    $\sigma_{v+(1,0)}=(g_1',g_2',g_3',g_4')$ and $\sigma_{v+(0,1)}=(g_1'',g_2'',g_3'',g_4'')$,
+    \begin{align}
+        g_2\,g_1'\,g_4'^{-1}g_3^{-1}=1,\qquad g_1\,g_2\,g_3''^{-1}g_4''^{-1}=1,
+        \label{eq:peps_qd_primal_gauss}
+    \end{align}
+    and $0$ otherwise.
+\end{theorem}
+
+\begin{proof}\leanok
+    By (\ref{eq:peps_qd_primal_labels}) the spins fix the labels at both ends of every bond, so the
+    contraction with bond matrices $O_e$ has one term, the product of the entries of the $O_e$ at
+    these labels. For $O_e=I$ it is $1$ if the two labels of every bond agree and $0$ otherwise. On
+    the bond between $v$ and $v+(1,0)$ they are $g_2^{-1}g_3$ and $g_1'g_4'^{-1}$, and on the bond
+    between $v$ and $v+(0,1)$ they are $g_1g_2$ and $g_4''g_3''$; they agree exactly when
+    (\ref{eq:peps_qd_primal_gauss}) holds.
+\end{proof}
