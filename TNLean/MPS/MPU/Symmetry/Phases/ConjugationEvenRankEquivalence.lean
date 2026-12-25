@@ -294,6 +294,54 @@ theorem det_submatrix_eq_one_or_neg_one_of_map_star_eq_mul_right {m n : Type*} [
 theorem reindexPhysical_refl {β : Type*} {D : ℕ} (W : MPTensor (β × β) (Fin D)) :
     reindexPhysical (Equiv.refl β) W = W := funext fun _ ↦ rfl
 
+/-- **Determinant of the two-spin swap operator.** On `ℂ^d ⊗ ℂ^d` the swap is a permutation of
+order two with `d` fixed points, so `det S = (-1)^{d(d-1)/2}`.
+
+Source: arXiv:1703.09188, proof of Proposition `prop:eqiv-U1-U2-conjugate`, line 2180. -/
+theorem _root_.Matrix.det_swapMatrix (d : ℕ) :
+    (Matrix.swapMatrix d).det = (-1 : ℂ) ^ (d * (d - 1) / 2) := by
+  rw [show Matrix.swapMatrix d = (1 : Matrix (Fin d × Fin d) _ ℂ).submatrix
+      (Equiv.prodComm (Fin d) (Fin d)) id by
+        ext ⟨_, _⟩ ⟨_, _⟩; simp [Matrix.swapMatrix_apply, Matrix.one_apply, and_comm],
+    Matrix.det_permute, Matrix.det_one, mul_one,
+    Equiv.Perm.sign_of_pow_two_eq_one (by ext ⟨_, _⟩ <;> rfl),
+    show Fintype.card (Function.fixedPoints (Equiv.prodComm (Fin d) (Fin d))) = d from
+      (Fintype.card_congr ⟨fun p ↦ p.val.1, fun a ↦ ⟨(a, a), rfl⟩,
+        fun ⟨⟨_, _⟩, hab⟩ ↦ Subtype.ext (Prod.ext rfl (congrArg Prod.fst hab).symm),
+        fun _ ↦ rfl⟩).trans (Fintype.card_fin d), Fintype.card_prod, Fintype.card_fin,
+    show d * d - d = d * (d - 1) by rw [Nat.mul_sub_left_distrib, mul_one]]
+  simp
+
+/-- The swap determinant is `1` when `d ≡ 0, 1 (mod 4)`. -/
+theorem _root_.Matrix.det_swapMatrix_eq_one_of_mod_four {d : ℕ} (hd : d % 4 = 0 ∨ d % 4 = 1) :
+    (Matrix.swapMatrix d).det = 1 := by
+  rw [Matrix.det_swapMatrix]
+  refine Even.neg_one_pow ?_
+  rcases hd with h | h
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k := ⟨d / 4, by omega⟩
+    exact ⟨k * (4 * k - 1), by
+      rw [show 4 * k * (4 * k - 1) = 2 * (k * (4 * k - 1) + k * (4 * k - 1)) by ring,
+        Nat.mul_div_cancel_left _ two_pos]⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k + 1 := ⟨d / 4, by omega⟩
+    exact ⟨k * (4 * k + 1), by
+      rw [Nat.add_sub_cancel, show (4 * k + 1) * (4 * k) =
+        2 * (k * (4 * k + 1) + k * (4 * k + 1)) by ring, Nat.mul_div_cancel_left _ two_pos]⟩
+
+/-- The swap determinant is `-1` when `d ≡ 2, 3 (mod 4)`. -/
+theorem _root_.Matrix.det_swapMatrix_eq_neg_one_of_mod_four {d : ℕ} (hd : d % 4 = 2 ∨ d % 4 = 3) :
+    (Matrix.swapMatrix d).det = -1 := by
+  rw [Matrix.det_swapMatrix]
+  refine Odd.neg_one_pow ?_
+  rcases hd with h | h
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k + 2 := ⟨d / 4, by omega⟩
+    exact ⟨4 * k * k + 3 * k, by
+      rw [show 4 * k + 2 - 1 = 4 * k + 1 by omega, show (4 * k + 2) * (4 * k + 1) =
+        2 * (2 * (4 * k * k + 3 * k) + 1) by ring, Nat.mul_div_cancel_left _ two_pos]⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k + 3 := ⟨d / 4, by omega⟩
+    exact ⟨4 * k * k + 5 * k + 1, by
+      rw [show 4 * k + 3 - 1 = 4 * k + 2 by omega, show (4 * k + 3) * (4 * k + 2) =
+        2 * (2 * (4 * k * k + 5 * k + 1) + 1) by ring, Nat.mul_div_cancel_left _ two_pos]⟩
+
 /-- The swap matrix is real. -/
 theorem map_star_swapMatrix (d : ℕ) :
     (Matrix.swapMatrix d).map (starRingEnd ℂ) = Matrix.swapMatrix d := by
@@ -440,7 +488,7 @@ theorem equivalentUnderSymmetry_conjugation_of_same_case
     (hℓ : Even ℓ) (hr : Even r)
     (hcase : (IsConjugationCaseI u₁ v₁ ∧ IsConjugationCaseI u₂ v₂) ∨
       (IsConjugationCaseII u₁ v₁ ∧ IsConjugationCaseII u₂ v₂)) :
-    EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ := by
+    EquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂ := by
   apply equivalentUnderSymmetry_conjugation_of_blockOp_two_blockOp_two h₁ h₂
   -- One identification of `ℂ^ℓ ⊗ ℂ^r` with `ℂ^d ⊗ ℂ^d`.
   have hcard : Fintype.card (Fin ℓ × Fin r) = Fintype.card (Fin d × Fin d) := by

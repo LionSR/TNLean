@@ -153,7 +153,7 @@ theorem qrSynthesis_from_words [Nonempty T] (e : Fin q ≃ (T → Bool)) (a : Fi
       change ‖re Lᴴ - re (V x)‖ ≤ _
       rw [← map_sub]
       change ‖reindex e e (Lᴴ - V x)‖ ≤ _
-      rw [l2_opNorm_reindex_equiv]
+      rw [l2_opNorm_reindex]
       exact hqr
     change ‖(F x)ᴴ - reindex e e (V x)‖ ≤ _
     calc

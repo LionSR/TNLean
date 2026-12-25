@@ -192,8 +192,7 @@ the local residual, in every dimension. Hastings, arXiv:cond-mat/0508554v3,
 equation `low`, lines 628–639 and 745–756. -/
 theorem residual_coordinateSliceOperator_le (z : ι → ℕ) (ℓ : ℕ) (hN : 0 < N)
     (a : ι → Matrix (ι → Fin d) (ι → Fin d) ℂ) (ψ : EuclideanSpace ℂ (ι → Fin d))
-    {ε : ℝ}
-    (ha : ∀ i, ‖toEuclideanLin
+    {ε : ℝ} (ha : ∀ i, ‖toEuclideanLin
       (a i - ((⟪ψ, toEuclideanLin (a i) ψ⟫_ℂ).re : ℂ) • 1) ψ‖ ≤ ε) (j : Fin N) :
     ‖toEuclideanLin (coordinateSliceOperator z ℓ hN a j -
       ((⟪ψ, toEuclideanLin (coordinateSliceOperator z ℓ hN a j) ψ⟫_ℂ).re : ℂ) • 1) ψ‖ ≤

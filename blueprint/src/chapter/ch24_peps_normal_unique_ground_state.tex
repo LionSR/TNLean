@@ -1,0 +1,301 @@
+\section{The unique ground state of a normal PEPS}%
+\label{sec:peps_normal_unique_ground_state}
+
+A normal PEPS that becomes injective after blocking $H\times K$ sites is the
+unique ground state of the parent Hamiltonian on $(H+1)\times K$ and
+$H\times(K+1)$ rectangles \cite[Section~IV.C]{Cirac2021Matrix}, local source
+lines 2048--2095. The source inverts a common injective region, grows it back,
+and inverts again. It prints the argument for matrix product states and states
+the result in two dimensions. This section carries it out on finite graphs.
+Throughout, all bond dimensions are positive. A vector \emph{satisfies the
+condition of $R$} if all its slices over $R$ lie in $\mathcal G_R$.
+
+For a set $s$ of bonds let $\mathbb E_s$ denote the average over the labels of
+the bonds in $s$, and write $f\equiv_s g$ if $\mathbb E_sf=\mathbb E_sg$. Let
+$w_R(\zeta,\sigma)$ be the contraction of the region $R$, as a function of the
+labels $\zeta$ of the bonds leaving $R$ and of the configuration $\sigma$ of
+$R$.
+
+\begin{lemma}[Averages over bond labels]%
+    \label{lem:peps_bond_average}
+    \lean{TNLean.PEPS.bondAverage,
+        TNLean.PEPS.sum_bondAverage,
+        TNLean.PEPS.bondAverage_bondAverage,
+        TNLean.PEPS.bondAverage_mul,
+        TNLean.PEPS.AverageEq,
+        TNLean.PEPS.AverageEq.mul_left,
+        TNLean.PEPS.AverageEq.prescribe}
+    \leanok
+    Averages preserve the sum over all labels and satisfy
+    $\mathbb E_s\mathbb E_t=\mathbb E_{s\cup t}$. A relation $f\equiv_sg$ may be
+    multiplied by every function that does not depend on the labels in $s$, and
+    labels outside $s$ may be prescribed in it.
+\end{lemma}
+\begin{proof}\leanok
+    Exchange the labels on $t$ between two independent configurations, and take
+    the factors that do not depend on the averaged labels out of the sum.
+\end{proof}
+
+\begin{lemma}[Contraction of two regions]%
+    \label{lem:peps_region_weight_union}
+    \lean{TNLean.PEPS.regionGlobalWeight,
+        TNLean.PEPS.exists_regionGlobalWeight_eq,
+        TNLean.PEPS.bondAverage_crossingBonds,
+        TNLean.PEPS.RegionBlockedTensorInjective.averageEq}
+    \leanok
+    \uses{lem:peps_bond_average,def:peps_region_ground_space}
+    Up to nonzero factors depending on the boundary labels, $w_R$ is the open
+    tensor of $R$. For disjoint $R$ and $S$, with $c(R,S)$ the set of bonds
+    joining them, $\mathbb E_{c(R,S)}(w_Rw_S)=w_{R\cup S}$. If $M$ is injective
+    and $f,g$ do not depend on the sites of $M$, then
+    $\sum_\zeta fw_M=\sum_\zeta gw_M$ implies $f\equiv_{s}g$, where $s$ is the set
+    of bonds that do not leave $M$.
+\end{lemma}
+\begin{proof}\leanok
+    The first two assertions regroup the sums over the labels of internal bonds.
+    For the last, average $f$ and $g$ over $s$, on which $w_M$ does not depend,
+    and use that the open tensors of $M$ are linearly independent.
+\end{proof}
+
+\begin{lemma}[Boundary coefficients]%
+    \label{lem:peps_boundary_coefficient}
+    \lean{TNLean.PEPS.SatisfiesRegionCondition,
+        TNLean.PEPS.IsBoundaryCoefficient,
+        TNLean.PEPS.SatisfiesRegionCondition.exists_isBoundaryCoefficient,
+        TNLean.PEPS.IsBoundaryCoefficient.averageEq}
+    \leanok
+    \uses{lem:peps_region_weight_union,def:peps_region_ground_space}
+    A vector $\psi$ satisfies the condition of $R$ only if
+    $\psi=\sum_\zeta Xw_R$ for a function $X$ of the labels of the bonds leaving
+    $R$ and of the sites outside $R$. Let $X$ and $Y$ be such functions for
+    $R\cup M$ and $S\cup M$, where $M$ is injective and disjoint from $R$ and
+    $S$. Then $Xw_R\equiv_sYw_S$, where $s$ consists of the bonds that touch
+    $R\cup S$ and do not leave $M$.
+\end{lemma}
+\begin{proof}\leanok
+    The first assertion holds because the open tensors span $\mathcal G_R$. For
+    the second, $\sum_\zeta Xw_Rw_M=\psi=\sum_\zeta Yw_Sw_M$ by
+    Lemma~\ref{lem:peps_region_weight_union}, and $M$ is injective.
+\end{proof}
+
+\begin{lemma}[Gluing regional conditions]%
+    \label{lem:peps_region_condition_union}
+    \lean{TNLean.PEPS.exists_sub_bondAverage_eq_zero,
+        TNLean.PEPS.IsBoundaryCoefficient.satisfiesRegionCondition_union,
+        TNLean.PEPS.SatisfiesRegionCondition.union}
+    \leanok
+    \uses{lem:peps_boundary_coefficient}
+    Let $R$, $S$, $M$ be disjoint, let $R\cup M$ be injective, and let $X$ be a
+    boundary coefficient of $\psi$ on $R\cup M$. Let $Y$ be a function of the
+    labels of the bonds leaving $S\cup M$ and of the sites outside it. Suppose
+    that, with $s$ the set of bonds that do not leave $M$,
+    \begin{align}
+        X(\zeta_0,\cdot)\,w_R(\xi,\cdot)
+         & \equiv_s w_S(\zeta_0,\cdot)\,Y(\xi,\cdot)
+        \label{eq:peps_closing_relation}
+    \end{align}
+    for all labels $\zeta_0$ and $\xi$ prescribed separately on $c(R,S)$. Then
+    $\psi$ satisfies the condition of $S\cup R\cup M$.
+
+    In particular, if $R$ and $R\cap S$ are injective and no bond joins
+    $R\setminus S$ to $S\setminus R$, then a vector that satisfies the
+    conditions of $R$ and of $S$ satisfies the condition of $R\cup S$.
+\end{lemma}
+\begin{proof}\leanok
+    View $w_S$ as a matrix whose columns are the labels of the bonds joining $S$
+    to $R\cup M$, and let $X'$ be the projection of $X$ onto its range along a
+    complement. By Eq.~\ref{eq:peps_closing_relation} the difference $D=X-X'$
+    satisfies $\mathbb E(Dw_R)=0$, where the average is over the bonds of $s$
+    outside $c(R,S)$. Multiplying by $w_M$ and averaging over $c(R,M)$ gives
+    $\mathbb E(Dw_{R\cup M})=0$, hence $D=0$ since $R\cup M$ is injective. So
+    $X=\sum w_SZ$ for some $Z$, and $\psi=\sum Xw_{R\cup M}$ is a contraction of
+    $S\cup R\cup M$ with the coefficient $Z$. If $c(R\setminus S,S\setminus R)$
+    is empty, Eq.~\ref{eq:peps_closing_relation} is
+    Lemma~\ref{lem:peps_boundary_coefficient} with $M=R\cap S$.
+\end{proof}
+
+\begin{lemma}[Closing a cyclic arrangement]%
+    \label{lem:peps_cyclic_closure}
+    \lean{TNLean.PEPS.satisfiesRegionCondition_of_levels}
+    \leanok
+    \uses{lem:peps_region_condition_union}
+    Let $W=C_0\cup\dots\cup C_{N-1}$ be a disjoint union with $N\ge3$. Suppose
+    that $W\setminus(C_k\cup C_{k+1})$ is injective for $k+1<N$, and that
+    $W\setminus(C_{N-1}\cup C_0)$ and $W\setminus C_0$ are injective. If $\psi$
+    satisfies the condition of $W\setminus C_k$ for every $k$, then it satisfies
+    the condition of $W$.
+\end{lemma}
+\begin{proof}\leanok
+    Let $X_k$ be a boundary coefficient of $\psi$ on $W\setminus C_k$.
+    Lemma~\ref{lem:peps_boundary_coefficient} gives
+    $X_kw_{C_{k+1}}\equiv X_{k+1}w_{C_k}$. By induction,
+    \begin{align}
+        X_0\,w_{C_1\cup\dots\cup C_k}
+         & \equiv w_{C_0\cup\dots\cup C_{k-1}}\,X_k
+        \qquad(1\le k\le N-2),
+        \label{eq:peps_transported_coefficient}
+    \end{align}
+    where the average is over the bonds that touch $C_0\cup\dots\cup C_k$ and do
+    not leave $C_{k+1}\cup\dots\cup C_{N-1}$. The bonds joining $C_{N-1}$ to
+    $C_0$ are therefore not averaged. Take $k=N-2$, prescribe the labels
+    $\zeta_0$ on these bonds, multiply by $w_{C_{N-1}}$ with the labels $\xi$, and
+    use the relation between $X_{N-2}$ and $X_{N-1}$. Injectivity of
+    $C_1\cup\dots\cup C_{N-2}$ then gives Eq.~\ref{eq:peps_closing_relation} for
+    $R=C_{N-1}$, $S=C_0$, and $Y=X_{N-1}$.
+\end{proof}
+
+\begin{lemma}[Growing rectangles]%
+    \label{lem:peps_rectangle_growth}
+    \lean{TNLean.PEPS.IsGridChart,
+        TNLean.PEPS.regionBlockedTensorInjective_image_gridBox,
+        TNLean.PEPS.IsGridChart.corner,
+        TNLean.PEPS.IsGridChart.grow_right,
+        TNLean.PEPS.IsGridChart.grow_up}
+    \leanok
+    \uses{lem:peps_region_condition_union,thm:peps_regionInjectivityUnionClosure_of_overlap}
+    Let a rectangle of integer points be placed injectively in a graph such that
+    adjacent sites share a coordinate, and let all $H\times K$ rectangles be
+    injective. The conditions of the $(H+1)\times K$ and $H\times(K+1)$
+    rectangles imply those of the $(H+1)\times(K+1)$ rectangles. If moreover
+    the first coordinates of adjacent sites differ by at most one, the
+    conditions of the $(a+1)\times b$ rectangles, with $a\ge H$ and $b\ge K$,
+    imply those of all wider rectangles of height $b$. The same holds with the
+    two coordinates exchanged.
+\end{lemma}
+\begin{proof}\leanok
+    An $(H+1)\times K$ and an $H\times(K+1)$ rectangle with a common corner have
+    an $H\times K$ rectangle as intersection. By
+    Lemma~\ref{lem:peps_region_condition_union} their union, which is the
+    $(H+1)\times(K+1)$ rectangle without one corner, has its condition
+    satisfied. Two such regions with opposite missing corners intersect in a
+    union of two $H\times K$ rectangles, and the two missing corners are not
+    adjacent. For the second assertion, glue two translates by one column.
+\end{proof}
+
+\begin{theorem}[Unique ground state with open boundary]%
+    \label{thm:peps_normal_unique_ground_state_open}
+    \lean{TNLean.PEPS.regionParentGroundSpace_squareLattice_eq_span}
+    \leanok
+    \uses{def:peps_region_parent_hamiltonian}
+    Let all $H\times K$ rectangles of an open $N_1\times N_2$ square lattice be
+    injective, where $H,K\ge1$, $N_1\ge H$, $N_2\ge K$, and at least one of the
+    last two inequalities is strict. Then the common ground space of the
+    parent interactions on all $(H+1)\times K$ and $H\times(K+1)$ rectangles is
+    spanned by the PEPS, which is nonzero. No translation invariance is assumed.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_rectangle_growth,thm:peps_full_region_range}
+    By Lemma~\ref{lem:peps_rectangle_growth} a common ground state satisfies the
+    condition of the whole lattice, whose ground space is spanned by the PEPS.
+    The whole lattice is injective, so the PEPS is not zero.
+\end{proof}
+
+\begin{theorem}[Unique ground state on the torus, contracted bonds]%
+    \label{thm:peps_normal_unique_ground_state_torus}
+    \lean{TNLean.PEPS.IsNormalTorusArcWindowPEPS.regionParentGroundSpace_eq_span,
+        TNLean.PEPS.IsNormalTorusArcWindowPEPS.ker_hamiltonian_eq_span}
+    \leanok
+    \uses{def:peps_normal_torus_arc_window_tensor,def:peps_region_parent_hamiltonian}
+    Let all cyclic $H\times K$ rectangles of an $N_1\times N_2$ torus be
+    injective, with $H,K\ge1$, $N_1\ge H+1$, and $N_2\ge K+1$. Then the ground
+    space of the parent Hamiltonian on all cyclic $(H+1)\times K$ and
+    $H\times(K+1)$ rectangles is spanned by the PEPS, which is nonzero. No
+    translation invariance is assumed. Here a local ground space contracts every
+    bond inside its rectangle, including those that wind around the torus. The
+    source leaves the latter open; see
+    Theorem~\ref{thm:peps_normal_unique_ground_state_torus_open_ends}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_rectangle_growth,lem:peps_cyclic_closure,thm:peps_full_region_range,thm:peps_region_parent_common_kernel}
+    Lemma~\ref{lem:peps_rectangle_growth} gives the conditions of the
+    $(H+1)\times(K+1)$ rectangles and then, if $N_2>K+1$, of the
+    $(H+1)\times(N_2-1)$ rectangles. The rows of a band of width $H+1$ around
+    the torus form a cyclic arrangement: the band without one row is an
+    $(H+1)\times(N_2-1)$ rectangle, and without two consecutive rows it is an
+    injective rectangle of height $N_2-2\ge K$. Lemma~\ref{lem:peps_cyclic_closure}
+    gives the condition of the band. The same two steps in the other direction
+    give the condition of the whole torus. Its ground space is spanned by the
+    PEPS, and the whole torus is injective, so the PEPS is not zero.
+\end{proof}
+
+If $N_1=H+1$, the $(H+1)\times K$ rectangle contains the bonds that wind around
+the torus. The parent interaction of a block with open ends does not contract
+these bonds. The next statements show that the ground state is unique for these
+interactions too.
+
+\begin{definition}[Region cut open along bonds]%
+    \label{def:peps_opened_region_ground_space}
+    \lean{TNLean.PEPS.openedRegionWeight,
+        TNLean.PEPS.openedRegionGroundSpace,
+        TNLean.PEPS.SatisfiesOpenedRegionCondition,
+        TNLean.PEPS.IsOpenedCoefficient}
+    \leanok
+    \uses{def:peps_region_parent_hamiltonian}
+    Let $q$ be a set of bonds inside a region $R$, and let $F\subseteq R$. The
+    ground space of $R$ cut open along $q$ is spanned by the contractions of the
+    tensors in $R$ over all internal bonds outside $q$, where the bonds leaving
+    $R$ and the ends of the bonds of $q$ carry fixed labels, chosen separately
+    for the ends in $F$ and in $R\setminus F$. A vector satisfies the condition
+    of $R$ cut open along $q$ if all its slices over $R$ lie in this space.
+\end{definition}
+
+\begin{lemma}[Cyclic arrangement cut open at every seam]%
+    \label{lem:peps_cyclic_closure_open_ends}
+    \lean{TNLean.PEPS.satisfiesRegionCondition_of_seams,
+        TNLean.PEPS.RegionBlockedTensorInjective.seam_offDiagonal,
+        TNLean.PEPS.RegionBlockedTensorInjective.seam_diagonal}
+    \leanok
+    \uses{def:peps_opened_region_ground_space}
+    Let a region $W$ be divided into levels $C_0,\dots,C_{N-1}$ with $N\ge3$, such
+    that only cyclically consecutive levels are joined, and let $W\setminus C_k$
+    be injective for every $k$. If $\psi$ satisfies, for every $k$, the condition
+    of $W$ cut open along the bonds between $C_{k-1}$ and $C_k$, then $\psi$
+    satisfies the condition of $W$.
+\end{lemma}
+\begin{proof}\leanok
+    Let $X_k$ be a boundary coefficient of $\psi$ on $W$ cut open before $C_k$.
+    Injectivity of $W\setminus C_k$ gives $X_kw_{C_k}\equiv w_{C_k}X_{k+1}$. By
+    induction,
+    \begin{align}
+        X_0\,w_{C_0\cup\dots\cup C_{N-2}}
+         & \equiv w_{C_0\cup\dots\cup C_{N-2}}\,X_{N-1}.
+        \label{eq:peps_open_ends_transport}
+    \end{align}
+    Since $C_0\cup\dots\cup C_{N-2}$ is injective, Eq.~\ref{eq:peps_open_ends_transport}
+    determines the coefficients entrywise: $X_0$ vanishes unless the labels at the
+    two ends of each cut bond agree, and its other entries do not depend on these
+    labels. Contracting the cut bonds then gives the condition of $W$.
+\end{proof}
+
+\begin{theorem}[Unique ground state of a normal PEPS on the torus]%
+    \label{thm:peps_normal_unique_ground_state_torus_open_ends}
+    \lean{TNLean.PEPS.IsNormalTorusArcWindowPEPS.ker_openedHamiltonian_eq_span,
+        TNLean.PEPS.IsNormalTorusArcWindowPEPS.forall_openedCondition_iff}
+    \leanok
+    \uses{def:peps_normal_torus_arc_window_tensor,def:peps_opened_region_ground_space}
+    This is the second part of the uniqueness theorem of
+    \cite[Section~IV.C]{Cirac2021Matrix}, local source lines 2087--2095, on the
+    torus.
+    Let all cyclic $H\times K$ rectangles of an $N_1\times N_2$ torus be
+    injective, with $H,K\ge1$, $N_1\ge\max(H+1,3)$, and $N_2\ge\max(K+1,3)$. Let a
+    Hamiltonian be a sum over all cyclic $(H+1)\times K$ and $H\times(K+1)$
+    rectangles of positive interactions whose kernels are the ground spaces of
+    these rectangles with open ends, that is, cut open between the last and the
+    first column, respectively row, if they are joined around the torus. Then the
+    kernel of the Hamiltonian is spanned by the PEPS, which is nonzero. No
+    translation invariance is assumed. Period two, which can occur only for $H=1$
+    or $K=1$, is not covered: there neighbouring columns or rows of the square
+    lattice are joined by two bonds, and those of the torus graph by one
+    \cite{gap:cpgsv21_normal_range_reduction}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_cyclic_closure_open_ends,thm:peps_normal_unique_ground_state_torus,thm:peps_regionInjectivityUnionClosure_of_overlap}
+    If $N_1\ge H+2$, no bond of an $(H+1)\times K$ rectangle is cut. If
+    $N_1=H+1$, the rectangle is a band divided into its $N_1$ columns, and without
+    one column it is an injective $H\times K$ rectangle.
+    Lemma~\ref{lem:peps_cyclic_closure_open_ends} gives the condition with all
+    bonds contracted. The same holds for the $H\times(K+1)$ rectangles, and
+    Theorem~\ref{thm:peps_normal_unique_ground_state_torus} applies. Conversely,
+    the condition of a rectangle with contracted bonds implies its condition with
+    open ends, so the PEPS is a ground state.
+\end{proof}

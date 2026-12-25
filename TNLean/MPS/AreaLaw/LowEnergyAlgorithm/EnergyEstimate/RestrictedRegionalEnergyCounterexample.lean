@@ -92,35 +92,12 @@ private theorem restrictedEnergyDiag_bounds (i : Fin 3) (σ : Fin 4 → Fin 2) :
     0 ≤ restrictedEnergyDiag i σ ∧ restrictedEnergyDiag i σ ≤ 1 := by
   fin_cases i <;> dsimp only [restrictedEnergyDiag] <;> split_ifs <;> constructor <;> norm_num
 
-/-- A diagonal matrix whose entries depend only on the sites of `D` is supported on `D`. -/
-theorem isSupportedOn_diagonal_of_depends_only {L q : ℕ} {D : Finset (Fin L)}
-    {f : (Fin L → Fin q) → ℂ}
-    (hdep : ∀ σ τ : Fin L → Fin q, (∀ v ∈ D, σ v = τ v) → f σ = f τ) :
-    ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (Matrix.diagonal f) D := by
-  refine ⟨fun σ τ ⟨v, _, hne⟩ ↦ ?_, fun σ τ σ' τ' h1 h2 h3 h4 ↦ ?_⟩
-  · exact Matrix.diagonal_apply_ne f fun h ↦ hne (congrFun h v)
-  · have hiff : σ = τ ↔ σ' = τ' := by
-      constructor <;> intro heq <;> funext v
-      · by_cases hv : v ∈ D
-        · rw [← h1 v hv, ← h2 v hv, heq]
-        · exact h4 v hv
-      · by_cases hv : v ∈ D
-        · rw [h1 v hv, h2 v hv, heq]
-        · exact h3 v hv
-    by_cases hστ : σ = τ
-    · subst hστ
-      have hστ' : σ' = τ' := hiff.mp rfl
-      subst hστ'
-      simp [Matrix.diagonal_apply_eq, hdep σ σ' h1]
-    · rw [Matrix.diagonal_apply_ne f hστ, Matrix.diagonal_apply_ne f (mt hiff.mpr hστ)]
-
 /-- The 4-qubit nearest-neighbour diagonal bond interaction refuting the literal restricted
 regional energy estimate of ALVV Theorem 5.9 (`t:aisgaplessefficient`). -/
 noncomputable def restrictedEnergyCounterexample : ManyBody.BondInteraction 4 2 where
   term i := Matrix.diagonal fun σ ↦ (restrictedEnergyDiag i σ : ℂ)
   mem i := by
-    change ManyBody.IsSupportedOn (X := fun _ ↦ Fin 2) _ (interval 4 i.val (i.val + 2))
-    refine isSupportedOn_diagonal_of_depends_only fun σ τ h ↦ ?_
+    refine ManyBody.diagonal_mem_supportedOperators fun σ τ h ↦ ?_
     have hm : ∀ v : Fin 4, i.val ≤ v.val → v.val < i.val + 2 → σ v = τ v := fun v h1 h2 ↦
       h v (mem_interval.mpr ⟨h1, h2⟩)
     fin_cases i

@@ -121,7 +121,7 @@ private lemma zString_siteX_mul {N : ℕ} (S T : Finset (Fin N)) (j k : Fin N) :
     ← mul_assoc, ← mul_assoc (kitaevZString S), zString_mul, mul_assoc]
 private lemma toEucl_mul {N : ℕ} (A B : ChainMat N) (v : ChainVec N) :
     toEuclideanLin A (toEuclideanLin B v) = toEuclideanLin (A * B) v := by
-  rw [← LinearMap.comp_apply, ← toEuclideanLin_mul]
+  rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same]
 
 /-! ### Jordan--Wigner Majorana operators, Clifford algebra, and fermion parity -/
 

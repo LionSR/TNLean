@@ -12,6 +12,7 @@ public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
 public import TNLean.MPS.Preparation.Polar.BondEmbedding
 public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+import TNLean.MPS.Preparation.BlockSum.BlockErrorEstimates
 import QICLean.Analysis.Norm.NormedRingTelescoping
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Analysis.Real.PowerExponential
@@ -61,7 +62,7 @@ The steps:
   (`MPSTensor.exists_norm_trace_prod_blockPosTensor_sub_le`, by the telescoping estimate
   `Matrix.exists_norm_trace_prod_ofFn_sub_trace_pow_le`);
 * the squared norm of `∑ⱼ βⱼ |φ_N(A_j)⟩` is `∑ⱼ |βⱼ|²` up to the relative error
-  `K e^{-γ N/ξ}` (`MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le`).
+  `K |λ₂|ᴺ` (`MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le`).
 
 **Local fix (rate of the overlapping blocks):** the rate `e^{-γ q/ξ_diag}` of the source is
 replaced by `e^{-γ q/ξ}` with `ξ ≥ max(ξ_diag, ξ_off-diag)`. Documented in
@@ -411,11 +412,7 @@ theorem exists_norm_trace_prod_blockPosTensor_sub_le (hι : ∀ j, Function.Inje
   have hPj : ‖Pj‖ ≤ 1 := by
     have h1 := Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
       (conjTranspose_pairEmbedding_mul_self (hι j'))
-    calc ‖Pj‖ ≤ ‖pairEmbedding (ι j')‖ * ‖(pairEmbedding (ι j'))ᴴ‖ := Matrix.l2_opNorm_mul _ _
-      _ ≤ 1 * 1 := by
-          rw [Matrix.l2_opNorm_conjTranspose]
-          exact mul_le_mul h1 h1 (norm_nonneg _) zero_le_one
-      _ = 1 := one_mul 1
+    exact Matrix.l2_opNorm_mul_le_one _ _ h1 (by rwa [Matrix.l2_opNorm_conjTranspose])
   -- The limit of the mixed transfer matrices is idempotent.
   set R := Kraus.mixedMapLM (ofPhysicalMatrixLM (blockSumPosLimit ι σ * Pj)) F
   have hR := mixedMapLM_blockSumPosLimit_mul_apply hι hdisj (fun j => (hσ j).posSemidef) j j'
@@ -522,30 +519,29 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
     Real.exp_neg_mul_div_eq_pow _ _ q
   simp_rw [hxq]
   have hle1 : ∀ v : ℂ, 1 - ‖v‖ ≤ 1 := fun v => sub_le_self _ (norm_nonneg v)
-  rcases le_or_gt 1 ‖lam₂‖ with hl | hl
-  · -- For `|λ₂| ≥ 1` the rate is at least `1` and the bound is trivial.
-    have hx1 : 1 ≤ x := by
-      rw [hx_def, neg_div_correlationLength]
-      exact Real.one_le_exp (mul_nonneg hγ0.le (Real.log_nonneg hl))
+  rcases le_or_gt 1 x with hx1 | hx1
+  · -- For `e^{-γ/ξ} ≥ 1` the bound is trivial.
     refine ⟨1, one_pos, fun β _ M _ ℓ N hNs q _ _ φ _ => (hle1 _).trans ?_⟩
     have hM : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne M)
     rw [one_mul]
     exact one_le_mul_of_one_le_of_one_le hM (one_le_pow₀ hx1)
+  have hl := norm_lt_one_of_exp_neg_div_correlationLength_lt_one hγ0 hx1
   have hx0 : 0 < x := Real.exp_pos _
-  choose Cz hCz hz using fun j j' => exists_norm_trace_prod_blockPosTensor_sub_le (Aj := Aj) hι
-    hdisj hN hA hσ htr hfix hl hlam hmix hγ0 hγ j j'
-  obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix hl hlam
-    hmix hγ0 hγ
-  set Cs := ∑ p : Fin b × Fin b, Cz p.1 p.2
-  have hCs : 0 ≤ Cs := Finset.sum_nonneg fun p _ => (hCz p.1 p.2).le
-  obtain ⟨C, hC, hlong⟩ := exists_le_mul_exp_of_long_blocks hx0 (add_nonneg hCs hKt) 0
+  choose Cz hCz hz using fun p : Fin b × Fin b => exists_norm_trace_prod_blockPosTensor_sub_le
+    (Aj := Aj) hι hdisj hN hA hσ htr hfix hl hlam hmix hγ0 hγ p.1 p.2
+  obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_norm_div_sqrt_sq_sub_one_le hN hA hσ htr hfix hlam
+    hmix
+  replace hnorm := fun β hβ N φ hφ => (hnorm β hβ N φ hφ).trans (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (norm_nonneg _) (norm_le_exp_neg_div_correlationLength hγ.le hl.le) N)
+    hKt)
+  obtain ⟨C, hC, hlong⟩ := exists_le_mul_exp_of_long_blocks hx0
+    (add_nonneg (Finset.sum_nonneg fun p _ => (hCz p).le) hKt) 0
   refine ⟨C * Real.exp C + 1, by positivity, fun β hβ M _ ℓ N hNs q hℓ hinj φ hφ => ?_⟩
   have hM : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne M)
   have hu : x ^ q ≤ M * x ^ q := le_mul_of_one_le_left (by positivity) hM
   refine le_mul_of_le_mul_exp_of_le hC.le zero_le_one (by positivity)
-    (hlong (hle1 _) hu fun hx1 _ hq _ => ?_) (hle1 _)
+    (hlong (hle1 _) hu fun _ _ hq _ => ?_) (hle1 _)
   set u := (M : ℝ) * x ^ q
-  have hu0 : 0 ≤ u := by positivity
   set bb : ℝ := ∑ l, ‖β l‖ ^ 2
   have hbb : 0 < bb := sum_norm_sq_pos_of_ne_zero hβ
   -- The overlap with the unnormalized target, relative to the norm of the weights.
@@ -562,40 +558,18 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
       Complex.conj_ofReal, Finset.mul_sum, Finset.sum_div, RCLike.star_def]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun j' _ => by ring
-  have hS : ‖(∑ j, star (β j) * ∑ j', β j' * z j j') / (bb : ℂ) - 1‖ ≤
-      Cs * u * Real.exp (Cs * u) := by
-    refine (norm_sum_star_mul_sum_div_sub_one_le hbb rfl).trans ?_
-    rw [mul_assoc Cs, Finset.sum_mul]
-    refine Finset.sum_le_sum fun p _ => ?_
-    simp only [z]
-    rw [inner_blockIsometryState_embedPair_mpvState hι hdisj (fun j => (hσ j).posSemidef) p.1 p.2
-      hNs (fun k => by have := hℓ k; omega) hinj]
-    refine (hz p.1 p.2 M ℓ q hq hℓ).trans ?_
-    rw [mul_assoc]
-    have := hCz p.1 p.2
-    gcongr
-    exact Finset.single_le_sum (f := fun p => Cz p.1 p.2) (fun p _ => (hCz p.1 p.2).le)
-      (Finset.mem_univ p)
   -- The norm of the target.
   have hqN : q ≤ N := by
     rw [← hNs]
     exact (hℓ 0).trans (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ _))
-  have ht : |(‖φ‖ / Real.sqrt bb) ^ 2 - 1| ≤ Kt * u := by
-    have h := hnorm (Real.sqrt bb) β (norm_le_sqrt_sum_norm_sq β) N
-    rw [← show ‖φ‖ ^ 2 = ∑ s : Fin N → Fin d, ‖∑ j, β j * mpv (Aj j) s‖ ^ 2 by
-      simp only [EuclideanSpace.norm_sq_eq, hφ], Real.sq_sqrt hbb.le] at h
-    rw [div_pow, Real.sq_sqrt hbb.le, div_sub_one hbb.ne', abs_div, abs_of_pos hbb,
-      div_le_iff₀ hbb]
-    calc _ ≤ bb * Kt * x ^ N := h
-      _ ≤ bb * Kt * u := by
-          gcongr
-          exact (pow_le_pow_of_le_one hx0.le hx1.le hqN).trans hu
-      _ = Kt * u * bb := by ring
-  refine (one_sub_norm_inner_normalized_le _ _ (Real.sqrt_pos.2 hbb) (hinner ▸ hS) ht).trans ?_
-  have h1 : Real.exp (Cs * u) ≤ Real.exp ((Cs + Kt) * u) := by gcongr; linarith
-  have h2 : 1 ≤ Real.exp ((Cs + Kt) * u) := Real.one_le_exp (by positivity)
-  calc _ ≤ Cs * u * Real.exp ((Cs + Kt) * u) + Kt * u * Real.exp ((Cs + Kt) * u) :=
-        add_le_add (by gcongr) (le_mul_of_one_le_right (by positivity) h2)
-    _ = _ := by ring
+  have ht : |(‖φ‖ / Real.sqrt bb) ^ 2 - 1| ≤ Kt * u := (hnorm β hβ N φ hφ).trans
+    (mul_le_mul_of_nonneg_left ((pow_le_pow_of_le_one hx0.le hx1.le hqN).trans hu) hKt)
+  refine (one_sub_norm_inner_normalized_le _ _ (Real.sqrt_pos.2 hbb)
+    (hinner ▸ norm_sum_star_mul_sum_div_sub_one_le hbb rfl) ht).trans
+    (sum_add_le_mul_exp (fun p => (hCz p).le) hKt (by positivity) (fun p => ?_) le_rfl)
+  simp only [z]
+  rw [inner_blockIsometryState_embedPair_mpvState hι hdisj (fun j => (hσ j).posSemidef) p.1 p.2
+    hNs (fun k => by have := hℓ k; omega) hinj]
+  exact hz p M ℓ q hq hℓ
 
 end MPSTensor

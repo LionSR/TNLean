@@ -190,7 +190,7 @@ theorem exists_parentRingInteraction_localTQO [NeZero D] {A : MPTensor α (Fin D
     intro x hx
     gcongr
     exact le_add_of_nonneg_right (by positivity)
-  have hproj : IsStarProjection P := isStarProjection_kernelProjection_self _
+  have hproj : IsStarProjection P := isStarProjection_kernelProjection _
   rcases lt_or_ge (2 * (r + l) + 1) N with hN | hN
   · -- the ball is an arc
     have hW : l + (2 * r + 1) + l < N := by omega
@@ -216,7 +216,7 @@ theorem exists_parentRingInteraction_localTQO [NeZero D] {A : MPTensor α (Fin D
       _ _).trans_le ?_
     rcases lt_or_ge (l + (2 * r + 1) + l) R with hlt | hge
     · refine (norm_compression_sub_trace_div_smul_le_two_mul_norm
-        (isStarProjection_kernelProjection_self _) _).trans ?_
+        (isStarProjection_kernelProjection _) _).trans ?_
       have h1 : 1 ≤ (lam ^ R)⁻¹ * lam ^ l := by
         rw [← div_eq_inv_mul, one_le_div (pow_pos hl0 R)]
         exact pow_le_pow_of_le_one hl0.le hl1.le (by omega)

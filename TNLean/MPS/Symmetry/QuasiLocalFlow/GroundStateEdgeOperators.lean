@@ -390,7 +390,7 @@ private theorem norm_regionState_compl {V : Type*} [Fintype V] [DecidableEq V] {
     rw [regionState_eq_cutMatrix_mul_conjTranspose, h, conjTranspose_submatrix,
       submatrix_mul_equiv, transpose_mul, reindex_apply]
     rfl
-  rw [h1, l2_opNorm_reindex_equiv, l2_opNorm_transpose, l2_opNorm_conjTranspose_mul_self,
+  rw [h1, l2_opNorm_reindex, l2_opNorm_transpose, l2_opNorm_conjTranspose_mul_self,
     regionState_eq_cutMatrix_mul_conjTranspose, ← l2_opNorm_conjTranspose C,
     ← l2_opNorm_conjTranspose_mul_self, conjTranspose_conjTranspose]
 

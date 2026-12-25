@@ -40,7 +40,9 @@ section Algebra
 
 variable {M : Type*} [Monoid M] [StarMul M]
 
-private theorem dress_apply_aux {u k₁ k₂ L R : M} (hu : star u * u = 1) (h₁ : star k₁ * k₁ = 1)
+/-- Two dressed edge operators, multiplied in order and applied to the dressed vector, act as the
+dressing of the product of the bare ones; the second identity splits the dressing itself. -/
+theorem dress_apply_aux {u k₁ k₂ L R : M} (hu : star u * u = 1) (h₁ : star k₁ * k₁ = 1)
     (h₂ : star k₂ * k₂ = 1) (c₁ : Commute (star k₂) k₁) (c₂ : Commute (star k₁) (u * k₂ * star u))
     (c₃ : Commute (star k₁) R) (c₄ : Commute L (u * k₂ * star u)) :
     u * k₁ * star u * L * star k₁ * (u * k₂ * star u * R * star k₂) * (k₁ * k₂) =
@@ -59,7 +61,9 @@ private theorem dress_apply_aux {u k₁ k₂ L R : M} (hu : star u * u = 1) (h�
   · calc u * (k₁ * k₂) = u * k₁ * 1 * k₂ * 1 := by simp only [mul_assoc, mul_one]
       _ = _ := by rw [← hu]; simp only [mul_assoc]
 
-private theorem dress_mul_aux {u v k₁ k₂ L L' L'' : M} (hu : star u * u = 1)
+/-- The multiplication rule of the left edge operators is unchanged by the dressing, for the
+product of two group elements and for one. -/
+theorem dress_mul_aux {u v k₁ k₂ L L' L'' : M} (hu : star u * u = 1)
     (h₁ : star k₁ * k₁ = 1) (c₁ : Commute k₂ (u * L' * star u * L)) (c₂ : Commute k₂ L'') :
     u * (v * k₁ * star v * L' * star k₁) * star u * (u * k₁ * star u * L * star k₁) * (k₁ * k₂) =
         u * v * k₁ * star (u * v) * k₂ * (u * L' * star u * L) ∧

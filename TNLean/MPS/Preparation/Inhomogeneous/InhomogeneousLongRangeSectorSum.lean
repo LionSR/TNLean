@@ -19,6 +19,7 @@ import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Site-dependent multi-sector direct sums and ordered overlap estimates
@@ -54,28 +55,6 @@ namespace MPSPreparation
 
 section RectangularNormBounds
 
-/-- Every rectangular complex matrix unit has `L²` operator norm at most one. -/
-theorem l2_opNorm_single_one_rect_le {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq m] [DecidableEq n] (i : m) (j : n) :
-    ‖(Matrix.single i j (1 : ℂ) : Matrix m n ℂ)‖ ≤ 1 := by
-  rw [Matrix.l2_opNorm_def]
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => ?_
-  change ‖(EuclideanSpace.equiv m ℂ).symm (Matrix.single i j 1 *ᵥ x)‖ ≤ 1 * ‖x‖
-  rw [Matrix.single_mulVec]
-  change ‖EuclideanSpace.single i ((1 : ℂ) * x.ofLp j)‖ ≤ 1 * ‖x‖
-  simpa using PiLp.norm_apply_le x j
-
-/-- The `L²` operator norm of a rectangular complex matrix is at most the sum of moduli of its
-entries. -/
-theorem l2_opNorm_le_sum_norm_entry_one {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (M : Matrix m n ℂ) : ‖M‖ ≤ ∑ i, ∑ j, ‖M i j‖ := by
-  classical
-  refine (Matrix.l2_opNorm_le_sum_norm_entry M).trans ?_
-  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-  calc ‖M i j‖ * ‖(Matrix.single i j (1 : ℂ) : Matrix m n ℂ)‖
-      ≤ ‖M i j‖ * 1 := mul_le_mul_of_nonneg_left (l2_opNorm_single_one_rect_le i j) (norm_nonneg _)
-    _ = ‖M i j‖ := mul_one _
-
 /-- Uniform dimension-explicit Gram-to-transfer error bound for a tensor of bond dimension
 `D₁`. -/
 theorem norm_gram_sub_transpose_kronecker_le {α : Type*} [Fintype α] {D₁ : ℕ}
@@ -85,7 +64,7 @@ theorem norm_gram_sub_transpose_kronecker_le {α : Type*} [Fintype α] {D₁ : �
         transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
   set M := transferMatrix (Kraus.mapLM X) -
     transferMatrix (Kraus.mapLM (fixedPointTensor σ))
-  refine (l2_opNorm_le_sum_norm_entry_one _).trans ?_
+  refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   have hent : ∀ a b : Fin D₁ × Fin D₁,
       ‖((physicalMatrix X)ᴴ * physicalMatrix X -
           σᵀ ⊗ₖ (1 : Matrix (Fin D₁) (Fin D₁) ℂ)) a b‖ ≤ ‖M‖ := fun a b => by
@@ -95,7 +74,7 @@ theorem norm_gram_sub_transpose_kronecker_le {α : Type*} [Fintype α] {D₁ : �
         transpose_kronecker_one_apply, ← transferMap_fixedPointTensor_apply hσ]
       rfl
     rw [heq]
-    exact Matrix.l2_opNorm_entry_le M (a.1, b.1) (a.2, b.2)
+    exact Matrix.norm_apply_le_l2_opNorm M (a.1, b.1) (a.2, b.2)
   calc ∑ a : Fin D₁ × Fin D₁, ∑ b : Fin D₁ × Fin D₁,
         ‖((physicalMatrix X)ᴴ * physicalMatrix X -
           σᵀ ⊗ₖ (1 : Matrix (Fin D₁) (Fin D₁) ℂ)) a b‖
@@ -113,17 +92,15 @@ theorem norm_gram_mixed_le {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
       ((D₁ : ℝ) ^ 2 * (D₂ : ℝ) ^ 2) *
         ‖LinearMap.toContinuousLinearMap (Kraus.mixedMapLM Y X)‖ := by
   set Φ := LinearMap.toContinuousLinearMap (Kraus.mixedMapLM Y X)
-  refine (l2_opNorm_le_sum_norm_entry_one _).trans ?_
+  refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   have hent : ∀ (a : Fin D₁ × Fin D₁) (b : Fin D₂ × Fin D₂),
       ‖((physicalMatrix X)ᴴ * physicalMatrix Y) a b‖ ≤ ‖Φ‖ := fun a b => by
     rw [conjTranspose_physicalMatrix_mul_physicalMatrix_apply]
     calc ‖Kraus.mixedMapLM Y X (Matrix.single b.2 a.2 1) b.1 a.1‖
-        ≤ ‖Φ (Matrix.single b.2 a.2 1)‖ := Matrix.l2_opNorm_entry_le _ b.1 a.1
+        ≤ ‖Φ (Matrix.single b.2 a.2 1)‖ := Matrix.norm_apply_le_l2_opNorm _ b.1 a.1
       _ ≤ ‖Φ‖ * ‖(Matrix.single b.2 a.2 (1 : ℂ) : Matrix (Fin D₂) (Fin D₁) ℂ)‖ :=
           Φ.le_opNorm _
-      _ ≤ ‖Φ‖ * 1 := mul_le_mul_of_nonneg_left (l2_opNorm_single_one_rect_le b.2 a.2)
-          (ContinuousLinearMap.opNorm_nonneg Φ)
-      _ = ‖Φ‖ := mul_one _
+      _ = ‖Φ‖ := by rw [Matrix.l2_opNorm_single_one, mul_one]
   calc ∑ a : Fin D₁ × Fin D₁, ∑ b : Fin D₂ × Fin D₂,
         ‖((physicalMatrix X)ᴴ * physicalMatrix Y) a b‖
       ≤ ∑ _a : Fin D₁ × Fin D₁, ∑ _b : Fin D₂ × Fin D₂, ‖Φ‖ :=
@@ -193,12 +170,10 @@ theorem norm_inner_chainState_le_mixedMapLM {d D₁ D₂ N : ℕ}
     _ ≤ ∑ _a : Fin D₂, ∑ _c : Fin D₁, ‖Φ‖ := by
         refine Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun c _ => ?_
         calc ‖Φ (Matrix.single a c 1) a c‖ ≤ ‖Φ (Matrix.single a c 1)‖ :=
-              Matrix.l2_opNorm_entry_le _ a c
+              Matrix.norm_apply_le_l2_opNorm _ a c
           _ ≤ ‖Φ‖ * ‖(Matrix.single a c (1 : ℂ) : Matrix (Fin D₂) (Fin D₁) ℂ)‖ :=
               Φ.le_opNorm _
-          _ ≤ ‖Φ‖ * 1 := mul_le_mul_of_nonneg_left (l2_opNorm_single_one_rect_le a c)
-              (ContinuousLinearMap.opNorm_nonneg Φ)
-          _ = ‖Φ‖ := mul_one _
+          _ = ‖Φ‖ := by rw [Matrix.l2_opNorm_single_one, mul_one]
     _ = ((D₂ : ℝ) * (D₁ : ℝ)) * ‖Φ‖ := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
@@ -226,7 +201,7 @@ theorem abs_norm_chainState_sq_sub_one_le_transferMatrix {d D₁ N : ℕ}
   refine (norm_sum_le _ _).trans ?_
   calc ∑ p : Fin D₁ × Fin D₁, ‖M p p‖
       ≤ ∑ _p : Fin D₁ × Fin D₁, ‖M‖ :=
-        Finset.sum_le_sum fun p _ => Matrix.l2_opNorm_entry_le M p p
+        Finset.sum_le_sum fun p _ => Matrix.norm_apply_le_l2_opNorm M p p
     _ = (D₁ : ℝ) ^ 2 * ‖M‖ := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin,
           nsmul_eq_mul, Nat.cast_mul]

@@ -24,6 +24,7 @@ import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
 import QICLean.Kraus.Transfer
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Commuting-projector recovery area law and open-box AKLT collar lower bound

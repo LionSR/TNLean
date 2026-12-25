@@ -5,381 +5,256 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.KrausMap.KrausMap
+import TNLean.Algebra.TracePowers
+import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
+import TNLean.MPS.CanonicalForm.Periodic.PeripheralMultiplicity
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import QICLean.Kraus.Transfer
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
-# Periodic overlap: the spectral non-repetition crux
+# Self-overlap and non-repetition for a periodic block
 
-This module isolates the off-diagonal vanishing lemma used by the periodic
-overlap dichotomy.  For a periodic block, an off-diagonal modulus-one
-eigenvector of the blocked transfer map must vanish; this is the faithful
-port of the contradiction at arXiv:1708.00029, Appendix A, lines 404--423.
+Both statements follow from the multiplicities of the peripheral eigenvalues of the transfer map
+and hold for every irreducible block of spectral radius one, without a normalization.
 
-It also contains the following results.
+## Main results
 
-* `MPSTensor.sectorBlocks_not_gaugePhaseEquiv_of_ne`, `MPSTensor.periodicSelfOverlap_tendsto`:
-  periodic overlap dichotomy: self-overlap.
+* `MPSTensor.IsSpectrallyPeriodic.tendsto_mpvOverlap_self`: the squared norm of the matrix product
+  vector tends to the period along its multiples.
+* `MPSTensor.IsSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block`: the irreducible blocks
+  of the blocked tensor are pairwise not repeated, for every blocking length.
 
 ## References
 
 * De las Cuevas, Cirac, Schuch, Perez-Garcia,
   *Irreducible forms of Matrix Product States: Theory and Applications*,
-  arXiv:1708.00029, Appendix A.
+  arXiv:1708.00029, lines 404--423, 444, 594 and Appendix A.
 -/
 
-@[expose] public section
+public section
 
-open MPTensor
-
-section SelfOverlapNonrep
-
-open scoped Matrix BigOperators ComplexOrder
-open Matrix
+open MPTensor Filter
+open scoped Matrix
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D : ℕ}
+variable {α : Type*} [Fintype α] {D m : ℕ}
 
-private lemma offDiag_pow_supp_of_cyclic_shift
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
-    {P : Fin m → MatrixAlg D}
-    (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hShiftLetter : ∀ (k : Fin m) (i : α), P (k + 1) * A i = A i * P k)
-    {u v : Fin m} {U : MatrixAlg D}
-    (hSupp : U = P u * U * P v) :
-    ∀ t : ℕ,
-      ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ t) U =
-        P (u + t • (1 : Fin m)) * (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ t) U) *
-          P (v + t • (1 : Fin m)) := by
-  set E := Kraus.mapLM (ι := α) (n := Fin D) A with hE_def
-  have hE_block : ∀ (a b : Fin m) (X : MatrixAlg D),
-      E (P a * X * P b) = P (a + 1) * E (P a * X * P b) * P (b + 1) := by
-    intro a b X
-    have hAP : ∀ i : α, A i * P a = P (a + 1) * A i := fun i => (hShiftLetter a i).symm
-    have hPB : ∀ i : α, P b * (A i)ᴴ = (A i)ᴴ * P (b + 1) := by
-      intro i
-      have hc := congrArg Matrix.conjTranspose (hShiftLetter b i)
-      simp only [Matrix.conjTranspose_mul, (hPproj b).1.eq, (hPproj (b + 1)).1.eq] at hc
-      exact hc.symm
-    have hterm : ∀ i : α,
-        A i * (P a * X * P b) * (A i)ᴴ =
-          P (a + 1) * (A i * (P a * X * P b) * (A i)ᴴ) * P (b + 1) := by
-      intro i
-      have hY_eq : A i * (P a * X * P b) * (A i)ᴴ =
-          P (a + 1) * A i * X * ((A i)ᴴ * P (b + 1)) := by
-        have h1 : A i * (P a * X * P b) * (A i)ᴴ
-            = (A i * P a) * X * (P b * (A i)ᴴ) := by simp only [Matrix.mul_assoc]
-        rw [h1, hAP i, hPB i, Matrix.mul_assoc]
-      rw [hY_eq]
-      simp only [← Matrix.mul_assoc]
-      rw [(hPproj (a + 1)).2]
-      simp only [Matrix.mul_assoc]
-      rw [(hPproj (b + 1)).2]
-    calc
-      E (P a * X * P b)
-          = ∑ i : α, A i * (P a * X * P b) * (A i)ᴴ := by
-            rw [hE_def, Kraus.transferMap_apply]
-      _ = ∑ i : α, P (a + 1) * (A i * (P a * X * P b) * (A i)ᴴ) * P (b + 1) :=
-            Finset.sum_congr rfl fun i _ => hterm i
-      _ = P (a + 1) * (∑ i : α, A i * (P a * X * P b) * (A i)ᴴ) * P (b + 1) := by
-            rw [Finset.mul_sum, Finset.sum_mul]
-      _ = P (a + 1) * E (P a * X * P b) * P (b + 1) := by
-            rw [hE_def, Kraus.transferMap_apply]
-  intro t
-  induction t with
-  | zero => simpa using hSupp
-  | succ t ih =>
-      have hstep : (E ^ (t + 1)) U = E ((E ^ t) U) := by rw [pow_succ', mul_apply_eq_comp]
-      have hidx_u : u + (t + 1) • (1 : Fin m) = (u + t • (1 : Fin m)) + 1 := by
-        rw [succ_nsmul, ← add_assoc]
-      have hidx_v : v + (t + 1) • (1 : Fin m) = (v + t • (1 : Fin m)) + 1 := by
-        rw [succ_nsmul, ← add_assoc]
-      calc
-        (E ^ (t + 1)) U = E ((E ^ t) U) := hstep
-        _ = E (P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m))) := by
-              rw [← ih]
-        _ = P (u + t • (1 : Fin m) + 1) *
-              E (P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m))) *
-              P (v + t • (1 : Fin m) + 1) :=
-            hE_block (u + t • (1 : Fin m)) (v + t • (1 : Fin m)) ((E ^ t) U)
-        _ = P (u + (t + 1) • (1 : Fin m)) * ((E ^ (t + 1)) U) *
-              P (v + (t + 1) • (1 : Fin m)) := by
-              rw [← ih, ← hstep, hidx_u, hidx_v]
+open scoped Matrix.Norms.Operator in
+/-- The eigenvalues of the transfer map have modulus at most its spectral radius. -/
+private theorem IsSpectrallyPeriodic.norm_le_one {D m : ℕ} {A : MPTensor α (Fin D)}
+    (hA : IsSpectrallyPeriodic m A) {z : ℂ} (hz : Module.End.HasEigenvalue (Kraus.mapLM A) z) :
+    ‖z‖ ≤ 1 := by
+  have hmem : z ∈ spectrum ℂ (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
+      (Kraus.mapLM A)) := by
+    rw [AlgEquiv.spectrum_eq]
+    exact Module.End.hasEigenvalue_iff_mem_spectrum.mp hz
+  have h : (‖z‖₊ : ENNReal) ≤ spectralRadius ℂ
+      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (Kraus.mapLM A)) := by
+    rw [spectralRadius]
+    exact le_iSup₂ (α := ENNReal) (f := fun k _ ↦ ‖k‖ₑ) z
+      (spectrum_subset_quasispectrum ℂ _ hmem)
+  rw [hA.spectral_radius_one] at h
+  exact_mod_cast h
 
-/-- **Spectral non-repetition (off-diagonal part of Lemma bdcf).**
+private theorem IsSpectrallyPeriodic.norm_le_one_block {D m p : ℕ} {A : MPTensor α (Fin D)}
+    (hA : IsSpectrallyPeriodic m A) (hp : 0 < p) {z : ℂ}
+    (hz : Module.End.HasEigenvalue (Kraus.mapLM (Kraus.block A p)) z) : ‖z‖ ≤ 1 := by
+  rw [Kraus.transferMap_block, Module.End.hasEigenvalue_iff_mem_spectrum,
+    spectrum.map_pow_of_pos (𝕜 := ℂ) (a := Kraus.mapLM A) hp] at hz
+  obtain ⟨w, hw, rfl⟩ := hz
+  rw [norm_pow]
+  exact pow_le_one₀ (norm_nonneg w)
+    (hA.norm_le_one (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hw))
 
-For a periodic block `A` of period `m`, an off-diagonal modulus-one eigenvector of
-the period transfer map $\mathcal E_A^m$ must vanish: if
-`U = P u * U * P v` with `u ≠ v` and `P u * P v = 0`, and
-$\mathcal E_A^m(U)=\zeta U$ with `‖ζ‖ = 1`, then `U = 0`.
+/-- **Self-overlap of a periodic block.** Along the multiples of its period `m`, the squared norm of
+the matrix product vector of an irreducible block of spectral radius one tends to `m`.
 
-This is the faithful port of the contradiction at arXiv:1708.00029 lines 404--423.
-The paper concludes from "`𝓔_A^m` has `1` as its only modulus-one eigenvalue, with
-fixed points the diagonal corners `{P_w Λ_A P_w}`"; the proof below realizes the
-same conclusion without the eigenspace-structure theorem:
+The squared norm at length `N` is the trace of the `N`-th power of the transfer map, hence the sum
+of the `N`-th powers of its eigenvalues. At `N = m * k` each of the `m` peripheral eigenvalues
+contributes `1`, and the other eigenvalues have modulus less than one.
 
-* The peripheral spectrum of $\mathcal E_A$ consists of the $m$-th roots of
-  unity, so the peripheral-eigenvalue singleton theorem gives `ζ = 1`: `U` is
-  a genuine fixed point of $\mathcal E_A^m$.
-* `tr U = tr (P u * U * P v) = tr (P v * P u * U) = 0` since `P u * P v = 0`.
-* $W := \sum_{t=0}^{m-1}\mathcal E_A^t(U)$ is an $\mathcal E_A$-fixed point
-  (reindex using
-  $\mathcal E_A^m(U)=U$) of trace zero ($\mathcal E_A$ is trace preserving), so
-  `W = 0` by the trace-zero fixed-point vanishing lemma for irreducible transfer
-  maps.
-* The single-site shift `P (k+1) * A i = A i * P k` is the inverse-indexed form
-  of arXiv:1708.00029, eq:Aoffdiag; it makes
-  $\mathcal E_A^t(U)$ supported on the `(u + t, v + t)` block, whence
-  $P_u\mathcal E_A^t(U)P_v=0$ for $0<t<m$ and $P_uUP_v=U$ at $t=0$; therefore
-  $U=P_uWP_v=0$. -/
-lemma offDiag_eigenvector_eq_zero_of_isPeriodic
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
-    (hP : IsPeriodic m A)
-    {P : Fin m → MatrixAlg D}
-    (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hCyclic :
-      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
-    {u v : Fin m} (hOrth : P u * P v = 0)
-    {U : MatrixAlg D} {ζ : ℂ} (hζ : ‖ζ‖ = 1)
-    (hSupp : U = P u * U * P v)
-    (hEig : ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m) U = ζ • U) :
-    U = 0 := by
-  have : NeZero D := ⟨hP.bondDim_ne_zero⟩
+Source: arXiv:1708.00029, Proposition `equal-or-orthogonal-generalized`, line 594, and the first
+display of Appendix A. -/
+theorem IsSpectrallyPeriodic.tendsto_mpvOverlap_self {A : MPTensor α (Fin D)}
+    (hA : IsSpectrallyPeriodic m A) :
+    Tendsto (fun k ↦ mpvOverlap A A (m * k)) atTop (nhds (m : ℂ)) := by
   classical
-  set E := Kraus.mapLM (ι := α) (n := Fin D) A with hE_def
-  -- Step 1: `ζ = 1`.  `ζ` is a modulus-one eigenvalue of `E ^ m`, whose peripheral
-  -- spectrum is the singleton `{1}` (the period-`m` peripheral spectrum of `E`
-  -- raised to the `m`-th power).
-  have hperiph_pow : ∀ μ : ℂ, μ ∈ peripheralEigenvalues E → μ ^ m = 1 := by
-    intro μ hμ
-    have hμroot : μ ∈ {z : ℂ | z ^ m = 1} := by rw [← hP.peripheral_eq]; exact hμ
-    simpa using hμroot
-  obtain ⟨ρ, _hρ_psd, hρ_ne, hρ_fix⟩ :=
-    IsPositiveMap.exists_posSemidef_fixedPoint (E := E)
-      (Kraus.isPositiveMap_mapLM A)
-      (Kraus.isTracePreservingMap_mapLM_of_isTP A hP.leftCanonical) (NeZero.pos D)
-  have hsingleton : peripheralEigenvalues (E ^ m) = {1} :=
-    peripheralEigenvalues_pow_eq_singleton (E := E) (p := m) (NeZero.pos m)
-      hperiph_pow ρ hρ_fix hρ_ne
-  by_cases hU_ne : U = 0
-  · exact hU_ne
-  replace hU_ne : U ≠ 0 := hU_ne
-  -- `ζ ∈ peripheralEigenvalues (E ^ m) = {1}`, hence `ζ = 1`.
-  have hζ_eig : Module.End.HasEigenvalue (E ^ m) ζ :=
-    Module.End.hasEigenvalue_of_hasEigenvector
-      (Module.End.hasEigenvector_iff.mpr ⟨Module.End.mem_eigenspace_iff.mpr hEig, hU_ne⟩)
-  have hζ_mem : ζ ∈ peripheralEigenvalues (E ^ m) := ⟨hζ_eig, hζ⟩
-  have hζ_one : ζ = 1 := by rw [hsingleton] at hζ_mem; simpa using hζ_mem
-  -- So `U` is a genuine fixed point of `E ^ m`.
-  have hFix : (E ^ m) U = U := by rw [hEig, hζ_one, one_smul]
-  have hPairwise := pairwise_mul_zero_of_orthogonalProjection_sum_one P hPproj hPsum
-  have huv : u ≠ v := by
-    rintro rfl
-    rw [(hPproj u).2] at hOrth
-    exact hU_ne (by rw [hSupp, hOrth, Matrix.zero_mul, Matrix.zero_mul])
-  -- By the single-site shift `P (k+1) * A i = A i * P k`, `E^t U` is supported on the
-  -- `(u + t • 1, v + t • 1)` block.
-  have hEt_supp : ∀ t : ℕ,
-      (E ^ t) U = P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m)) :=
-    offDiag_pow_supp_of_cyclic_shift A hPproj
-      (offDiag_shift_of_adjoint_cyclic_shift A hP.leftCanonical hPproj hCyclic) hSupp
-  -- `W := ∑_{t < m} E^t U` is an `E`-fixed point of trace zero, hence zero.
-  set W : MatrixAlg D := ∑ t ∈ Finset.range m, (E ^ t) U with hW_def
-  have hW_fix : E W = W := by
-    have h := (Finset.sum_range_succ (fun t ↦ (E ^ t) U) m).symm.trans
-      (Finset.sum_range_succ' (fun t ↦ (E ^ t) U) m)
-    simp only [hFix, pow_zero, one_apply_eq_self, add_left_inj] at h
-    simpa only [hW_def, map_sum, ← mul_apply_eq_comp, ← pow_succ'] using h.symm
-  have hW_tr : Matrix.trace W = 0 := by
-    rw [hW_def, Matrix.trace_sum]
-    refine Finset.sum_eq_zero fun t _ ↦ ?_
-    rw [hEt_supp t, Matrix.trace_mul_cycle, hPairwise (by simpa using huv.symm), Matrix.zero_mul,
-      Matrix.trace_zero]
-  have hW_zero : W = 0 :=
-    Kraus.mapLM_fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible A hP.irreducible
-      hP.leftCanonical W hW_fix hW_tr
-  -- Only the term `t = 0` survives the compression to the `(u, v)` block.
-  calc U = P u * W * P v := by
-        rw [hW_def, Finset.mul_sum, Finset.sum_mul, Finset.sum_eq_single 0]
-        · simpa using hSupp
-        · intro t ht ht0
-          have hval (n : ℕ) : (n • (1 : Fin m)).val = n % m := by
-            induction n with
-            | zero => simp
-            | succ n ih => rw [succ_nsmul, Fin.val_add, ih]; simp
-          have hne : u ≠ u + t • (1 : Fin m) := fun h ↦ ht0 <| by
-            have h0 := congrArg Fin.val (left_eq_add.mp h)
-            rwa [hval, Nat.mod_eq_of_lt (Finset.mem_range.mp ht)] at h0
-          rw [hEt_supp t, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hPairwise hne]
-          simp
-        · exact fun h ↦ absurd (Finset.mem_range.mpr (NeZero.pos m)) h
-    _ = 0 := by rw [hW_zero, Matrix.mul_zero, Matrix.zero_mul]
+  let f : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.mapLM A
+  have hmem (z : ℂ) : z ∈ f.charpoly.roots ↔ f.HasEigenvalue z := by
+    rw [Polynomial.mem_roots f.charpoly_monic.ne_zero, Module.End.hasEigenvalue_iff_isRoot_charpoly]
+  have hroots {z : ℂ} (hz : f.HasEigenvalue z) (h1 : ‖z‖ = 1) : z ^ m = 1 := by
+    have : z ∈ peripheralEigenvalues (Kraus.mapLM A) := ⟨hz, h1⟩
+    rwa [hA.peripheral_eq] at this
+  have hterm : ∀ z ∈ f.charpoly.roots.toFinset,
+      Tendsto (fun k ↦ (f.charpoly.roots.count z : ℂ) * z ^ (m * k)) atTop
+        (nhds (if z ^ m = 1 then 1 else 0)) := by
+    intro z hz
+    have hz' := (hmem z).mp (Multiset.mem_toFinset.mp hz)
+    split_ifs with h
+    · have hc : f.charpoly.roots.count z = 1 := by
+        rw [Polynomial.count_roots, ← LinearMap.finrank_maxGenEigenspace_eq]
+        exact hA.finrank_maxGenEigenspace_eq_one h
+      simp [hc, pow_mul, h]
+    · have hlt : ‖z ^ m‖ < 1 := by
+        rw [norm_pow]
+        exact pow_lt_one₀ (norm_nonneg z)
+          (lt_of_le_of_ne (hA.norm_le_one hz') fun h1 ↦ h (hroots hz' h1))
+          hA.period_pos.ne'
+      simpa [pow_mul] using (tendsto_pow_atTop_nhds_zero_of_norm_lt_one hlt).const_mul
+        (f.charpoly.roots.count z : ℂ)
+  have hsum := tendsto_finsetSum _ hterm
+  have hcard : (∑ z ∈ f.charpoly.roots.toFinset, if z ^ m = 1 then (1 : ℂ) else 0) = m := by
+    have hset : f.charpoly.roots.toFinset.filter (· ^ m = 1) = Polynomial.nthRootsFinset m 1 := by
+      ext z
+      rw [Finset.mem_filter, Multiset.mem_toFinset, hmem,
+        Polynomial.mem_nthRootsFinset hA.period_pos, and_iff_right_iff_imp]
+      intro hz
+      have : z ∈ peripheralEigenvalues (Kraus.mapLM A) := by rw [hA.peripheral_eq]; exact hz
+      exact this.1
+    rw [Finset.sum_boole, hset,
+      (Complex.isPrimitiveRoot_exp m hA.period_pos.ne').card_nthRootsFinset]
+  rw [hcard] at hsum
+  refine hsum.congr fun k ↦ ?_
+  rw [← trace_mixedMapLM_pow_eq_mpvOverlap, Kraus.mixedMapLM_self]
+  refine Eq.symm ((Module.End.trace_pow_eq_sum_roots_charpoly f _).trans ?_)
+  rw [Finset.sum_multiset_map_count]
+  simp only [nsmul_eq_mul]
+
+/-- For `V(A) = ∑ᵤ V(Cᵤ)` and `V(B) = ∑ᵥ V(Dᵥ)`, the multiplicity of a nonzero number as an
+eigenvalue of the mixed transfer map of `A` and `B` is the sum of its multiplicities for the mixed
+transfer maps of all pairs `(Cᵤ, Dᵥ)`. -/
+theorem finrank_maxGenEigenspace_mixedMapLM_eq_sum {D₁ D₂ r s : ℕ} {dimC : Fin r → ℕ}
+    {dimD : Fin s → ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    {C : (u : Fin r) → MPTensor α (Fin (dimC u))} {D : (v : Fin s) → MPTensor α (Fin (dimD v))}
+    (hA : SameMPV A (toTensorFromBlocks (μ := fun _ ↦ 1) C))
+    (hB : SameMPV B (toTensorFromBlocks (μ := fun _ ↦ 1) D)) {z : ℂ} (hz : z ≠ 0) :
+    Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mixedMapLM A B) z) =
+      ∑ x : Fin r × Fin s,
+        Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mixedMapLM (C x.1) (D x.2)) z) := by
+  refine Module.End.finrank_maxGenEigenspace_eq_sum_of_trace_pow_eq _
+    (fun x : Fin r × Fin s ↦ Kraus.mixedMapLM (C x.1) (D x.2)) (fun k _ ↦ ?_) hz
+  simp only [trace_mixedMapLM_rect_pow_eq_mpvOverlap, Fintype.sum_prod_type]
+  exact mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one A B C D hA hB k
+
+/-- If `B i = ζ X A i X⁻¹` and `Y` is a fixed point of the transfer map of `A`, then `Y Xᴴ` is an
+eigenvector of the mixed transfer map with eigenvalue `star ζ`. -/
+private theorem hasEigenvalue_mixedMapLM_of_gaugePhase {D : ℕ} {A B : MPTensor α (Fin D)}
+    (X : GL (Fin D) ℂ) {ζ : ℂ} (hX : ∀ i, B i = ζ • (X.val * A i * X⁻¹.val))
+    (h : Module.End.HasEigenvalue (Kraus.mapLM A) 1) :
+    Module.End.HasEigenvalue (Kraus.mixedMapLM A B) (star ζ) := by
+  obtain ⟨Y, hY, hY0⟩ := h.exists_hasEigenvector
+  rw [Module.End.mem_eigenspace_iff, one_smul] at hY
+  have hinv : X.valᴴ * X⁻¹.valᴴ = 1 := by
+    rw [← Matrix.conjTranspose_mul, X.inv_mul, Matrix.conjTranspose_one]
+  refine Module.End.hasEigenvalue_of_hasEigenvector (x := Y * X.valᴴ)
+    ⟨Module.End.mem_eigenspace_iff.mpr ?_, fun h0 ↦ hY0 ?_⟩
+  · have hterm (i : α) : A i * (Y * X.valᴴ) * (B i)ᴴ = star ζ • (A i * Y * (A i)ᴴ * X.valᴴ) := by
+      rw [hX, Matrix.conjTranspose_smul, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+        Matrix.mul_smul]
+      congr 1
+      calc _ = A i * Y * (X.valᴴ * X⁻¹.valᴴ) * (A i)ᴴ * X.valᴴ := by simp only [Matrix.mul_assoc]
+        _ = _ := by rw [hinv, Matrix.mul_one]
+    rw [Kraus.mixedMapLM_apply]
+    simp only [hterm]
+    rw [← Finset.smul_sum, ← Finset.sum_mul, ← Kraus.transferMap_apply, hY]
+  · calc Y = Y * X.valᴴ * X⁻¹.valᴴ := by rw [Matrix.mul_assoc, hinv, Matrix.mul_one]
+      _ = 0 := by rw [h0, Matrix.zero_mul]
+
+/-- If two tensors whose transfer maps have the eigenvalue one are related by a similarity and a
+scalar, then their mixed transfer map has a nonzero eigenvalue `ζ`, and the one for the exchanged
+pair has the eigenvalue `ζ⁻¹`. -/
+theorem exists_hasEigenvalue_mixedMapLM_of_gaugePhaseEquiv {D₁ D₂ : ℕ}
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} (hdim : D₁ = D₂)
+    (h : GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
+    (hA : Module.End.HasEigenvalue (Kraus.mapLM A) 1)
+    (hB : Module.End.HasEigenvalue (Kraus.mapLM B) 1) :
+    ∃ ζ : ℂ, ζ ≠ 0 ∧ Module.End.HasEigenvalue (Kraus.mixedMapLM A B) ζ ∧
+      Module.End.HasEigenvalue (Kraus.mixedMapLM B A) ζ⁻¹ := by
+  subst hdim
+  obtain ⟨X, ζ, hζ, hX⟩ := h
+  refine ⟨star ζ, star_ne_zero.mpr hζ, hasEigenvalue_mixedMapLM_of_gaugePhase X hX hA, ?_⟩
+  rw [← star_inv₀]
+  exact hasEigenvalue_mixedMapLM_of_gaugePhase X⁻¹
+    (fun i ↦ by simp [hX i, Matrix.mul_assoc, hζ]) hB
+
+/-- **The blocks of a blocked periodic block are not repeated.** Let `A` be an irreducible block of
+spectral radius one and period `m`, let `p > 0` and `r = gcd m p`. If the matrix product vectors of
+the blocked tensor are those of a direct sum of `r` irreducible blocks of spectral radius one and
+period `m / r`, then no two of these blocks are related by a similarity and a scalar.
+
+At an `m / r`-th root of unity the `p`-th power of the transfer map has multiplicity `r`. The `r`
+blocks already contribute one each, so the mixed transfer map of two different blocks has no such
+eigenvalue. A similarity with scalar `ζ` would give it the eigenvalue `star ζ`, and its inverse the
+eigenvalue `star ζ⁻¹` for the exchanged pair; since no eigenvalue exceeds one in modulus, `|ζ| = 1`,
+and `star ζ` is an `m / r`-th root of unity.
+
+Source: arXiv:1708.00029, Lemma `bdcf`, lines 409--421, for multiples `p` of `m`, and line 444 for
+arbitrary `p`. The source argues with the fixed points of the transfer map; see
+`docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex`. -/
+theorem IsSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block {D m p r : ℕ}
+    {A : MPTensor α (Fin D)} (hA : IsSpectrallyPeriodic m A) (hp : 0 < p) (hr : r = m.gcd p)
+    {dim : Fin r → ℕ} {B : (k : Fin r) → MPTensor (Fin p → α) (Fin (dim k))}
+    (hB : ∀ k, IsSpectrallyPeriodic (m / r) (B k))
+    (h : SameMPV (Kraus.block A p) (toTensorFromBlocks (μ := fun _ ↦ 1) B)) :
+    BlocksNotGaugePhaseEquiv B := by
+  classical
+  intro u v huv hdim hGPE
+  let n (z : ℂ) (x : Fin r × Fin r) : ℕ :=
+    Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mixedMapLM (B x.1) (B x.2)) z)
+  have hpos {x : Fin r × Fin r} {z : ℂ}
+      (hz : Module.End.HasEigenvalue (Kraus.mixedMapLM (B x.1) (B x.2)) z) : 0 < n z x := by
+    simp only [n, LinearMap.finrank_maxGenEigenspace_eq, Polynomial.rootMultiplicity_pos
+      (LinearMap.charpoly_monic _).ne_zero]
+    exact (Module.End.hasEigenvalue_iff_isRoot_charpoly _ _).mp hz
+  -- an eigenvalue of a mixed transfer map is one of the blocked transfer map
+  have hblock {x : Fin r × Fin r} {z : ℂ} (hz0 : z ≠ 0)
+      (hz : Module.End.HasEigenvalue (Kraus.mixedMapLM (B x.1) (B x.2)) z) :
+      Module.End.HasEigenvalue (Kraus.mapLM (Kraus.block A p)) z := by
+    have hle : 0 < Module.finrank ℂ
+        (Module.End.maxGenEigenspace (Kraus.mapLM (Kraus.block A p)) z) := by
+      rw [← Kraus.mixedMapLM_self, finrank_maxGenEigenspace_mixedMapLM_eq_sum h h hz0]
+      exact (hpos hz).trans_le
+        (Finset.single_le_sum (f := n z) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ x))
+    rw [LinearMap.finrank_maxGenEigenspace_eq, Polynomial.rootMultiplicity_pos
+      (LinearMap.charpoly_monic _).ne_zero] at hle
+    exact (Module.End.hasEigenvalue_iff_isRoot_charpoly _ _).mpr hle
+  have hone (k) : Module.End.HasEigenvalue (Kraus.mapLM (B k)) 1 :=
+    ((hB k).peripheral_eq.ge (one_pow _ : (1 : ℂ) ^ (m / r) = 1)).1
+  obtain ⟨ζ, hζ, h1, h2⟩ :=
+    exists_hasEigenvalue_mixedMapLM_of_gaugePhaseEquiv hdim hGPE (hone u) (hone v)
+  have hζ1 : ‖ζ‖ = 1 := by
+    have a1 := hA.norm_le_one_block hp (hblock (x := (u, v)) hζ h1)
+    have a2 := hA.norm_le_one_block hp (hblock (x := (v, u)) (inv_ne_zero hζ) h2)
+    rw [norm_inv] at a2
+    exact le_antisymm a1 ((inv_le_one₀ (norm_pos_iff.mpr hζ)).mp a2)
+  have hroot : ζ ∈ peripheralEigenvalues (Kraus.mapLM (Kraus.block A p)) :=
+    ⟨hblock (x := (u, v)) hζ h1, hζ1⟩
+  rw [peripheralEigenvalues_block A hp, hA.peripheral_eq,
+    Complex.image_pow_setOf_pow_eq_one hA.period_pos] at hroot
+  -- the diagonal pairs exhaust the multiplicity at `ζ`
+  have hsum := finrank_maxGenEigenspace_mixedMapLM_eq_sum h h hζ
+  rw [Kraus.mixedMapLM_self, Kraus.transferMap_block, hA.finrank_maxGenEigenspace_pow hp hroot,
+    ← hr] at hsum
+  have hdiag (k : Fin r) : n ζ (k, k) = 1 := by
+    have h := (hB k).finrank_maxGenEigenspace_eq_one (z := ζ) (by rw [hr]; exact hroot)
+    rwa [← Kraus.mixedMapLM_self] at h
+  let e : Fin r ↪ Fin r × Fin r := ⟨fun k ↦ (k, k), fun _ _ h ↦ congrArg Prod.fst h⟩
+  have hlt : ∑ k, n ζ (k, k) < ∑ x, n ζ x :=
+    (Finset.sum_map Finset.univ e (n ζ)).symm.trans_lt <|
+      Finset.sum_lt_sum_of_subset (Finset.subset_univ _) (Finset.mem_univ (u, v))
+        (fun hx ↦ by
+          obtain ⟨k, -, hk⟩ := Finset.mem_map.mp hx
+          exact huv ((congrArg Prod.fst hk).symm.trans (congrArg Prod.snd hk)))
+        (hpos h1) fun _ _ _ ↦ Nat.zero_le _
+  simp only [hdiag, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
+    mul_one] at hlt
+  exact hlt.ne hsum
 
 end MPSTensor
-
-end SelfOverlapNonrep
-
-section SelfOverlap
-
-/-!
-## Periodic overlap dichotomy: self-overlap
-
-This module contains the self-overlap results from the first paragraph of
-Appendix A of arXiv:1708.00029, using the cyclic-sector setup and auxiliary
-non-repetition lemmas developed in `SelfOverlapSetup`.
-
-### Main declarations
-
-* `sectorBlocks_not_gaugePhaseEquiv_of_ne`
-* `periodicSelfOverlap_tendsto`
-
-### References
-
-* De las Cuevas, Cirac, Schuch, Perez-Garcia,
-  *Irreducible forms of Matrix Product States: Theory and Applications*,
-  arXiv:1708.00029, Appendix A.
--/
-
-open scoped Matrix BigOperators ComplexOrder InnerProductSpace Kraus TNOperatorSpace
-open Filter Matrix
-
-namespace MPSTensor
-
-variable {α : Type*} [Fintype α] {D : ℕ}
-
-/-- Distinct compressed sectors of a cyclic sector decomposition are not gauge-phase
-equivalent.
-
-Source: DCCSP17, arXiv:1708.00029, Lemma `bdcf`, lines 404--423.
-A hypothetical gauge-phase equivalence produces a nonzero peripheral
-eigenvector supported between two distinct cyclic corners. Periodicity of
-the original irreducible tensor forces this eigenvector to vanish.
-**Paper's argument (Lemma bdcf, lines 409--423).** Since `A` is a periodic
-block, 𝓔_A is irreducible with peripheral spectrum {ω^r}_{r=0}^{m-1},
-ω = e^{2πi/m}. The blocked map 𝓔_A^m then has 1 as its *only* modulus-one
-eigenvalue (with multiplicity `m`), and its fixed-point set is exactly
-{P_u Λ_A P_u}_u (with Λ_A the fixed point of 𝓔_A), while the fixed points
-of the adjoint 𝓔_A^{*m} are exactly {P_u}_u. Suppose, for u ≠ v, a
-gauge-phase equivalence C_u^{i} = e^{iξ} U C_v^{i} U† held, with U = P_u U P_v
-(U U† = P_u, U† U = P_v). Then
-𝓔_A^m(U) = Σ_i C_u^i U C_v^{i†} = e^{iξ} U Σ_i C_v^i C_v^{i†} = e^{iξ} U,
-using 𝓔_{C_v}(P_v) = P_v. Thus U is a modulus-one eigenvector of 𝓔_A^m;
-but the only such eigenvalue is 1 with the *diagonal* fixed points
-{P_w Λ_A P_w}, whereas U = P_u U P_v is off-diagonal for u ≠ v — a
-contradiction. Hence no such equivalence exists.
-
-**The periodicity hypothesis is essential.** The cyclic-projection data alone are consistent
-with a reducible `A`, for example `B ⊕ B` for an irreducible period-`m` block `B`, whose
-distinct sectors are gauge-phase equivalent. -/
-lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
-    (hP : IsPeriodic m A)
-    {dim : Fin m → ℕ}
-    {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
-    {P : Fin m → MatrixAlg D}
-    {φ : (k : Fin m) →
-      Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
-    (h : IsCyclicSectorDecompWith A blocks P φ)
-    (hLetter : ∀ k (i : Fin m → α),
-      (φ k (blocks k i)).val = P k * (Kraus.block A m) i * P k)
-    {V : (k : Fin m) → Matrix (Fin D) (Fin (dim k)) ℂ}
-    (hV_iso : ∀ k, (V k)ᴴ * V k = 1)
-    (hV_range : ∀ k, V k * (V k)ᴴ = P k)
-    (hEmbed : ∀ k X, (φ k X).val = V k * X * (V k)ᴴ)
-    {u v : Fin m} (huv : u ≠ v) (hdim : dim u = dim v) :
-    ¬ GaugePhaseEquiv
-      (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim) (blocks u))
-      (blocks v) := by
-  have : NeZero D := ⟨hP.bondDim_ne_zero⟩
-  intro hGPE
-  have hCyclicDecomp : IsCyclicSectorDecomp A blocks := ⟨P, φ, h⟩
-  have hBlocks_lc := hCyclicDecomp.isLeftCanonical_blocks hP.leftCanonical
-  have hIrr_v := (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-    A hP blocks hCyclicDecomp v).2
-  have hCorner (k) (i : Fin m → α) :
-      V k * blocks k i * (V k)ᴴ = P k * Kraus.block A m i * P k :=
-    (hEmbed k _).symm.trans (hLetter k i)
-  obtain ⟨hPproj, hPsum, hCyclicP, hComm, -⟩ := h
-  -- The gauge-phase relation gives a nonzero vector in the `(u,v)` corner; the
-  -- period-transfer contradiction then forces it to vanish.
-  obtain ⟨U, ζ, hζ, hU_ne, hSupp, hEig⟩ :
-      ∃ (U : MatrixAlg D) (ζ : ℂ), ‖ζ‖ = 1 ∧ U ≠ 0 ∧ U = P u * U * P v ∧
-        ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m) U = ζ • U := by
-    have : NeZero (dim u) := ⟨hCyclicDecomp.dim_ne_zero u⟩
-    obtain ⟨U, ζ, hζ, hU_ne, hSupp, hEig_block⟩ :=
-      exists_offDiag_eigenvector_of_gaugePhase_cast_left
-        (D := D) (β := Fin m → α) (Du := dim u) (Dv := dim v) hdim.symm
-        (C := Kraus.block A m) (Au := blocks u) (Av := blocks v)
-        (hBlocks_lc u) (hBlocks_lc v) hIrr_v
-        (fun i => hComm u i) (fun i => hComm v i)
-        (hV_iso u) (hV_iso v) (hV_range u) (hV_range v)
-        (hCorner u) (hCorner v) hGPE
-    refine ⟨U, ζ, hζ, hU_ne, hSupp, ?_⟩
-    simpa [Kraus.transferMap_block] using hEig_block
-  exact hU_ne
-    (offDiag_eigenvector_eq_zero_of_isPeriodic A hP hPproj hPsum hCyclicP
-      (pairwise_mul_zero_of_orthogonalProjection_sum_one P hPproj hPsum huv)
-      hζ hSupp hEig)
-
-/-- Self-overlap of a periodic tensor: `⟨V_N(A)|V_N(A)⟩ = tr(E_A^N)`, and
-since the peripheral eigenvalues are `m`-th roots of unity, each contributing 1
-at multiples of `m`, the limit along `m·ℕ` equals `m`.
-
-This is the first displayed equation of Appendix A. -/
-theorem periodicSelfOverlap_tendsto
-    (A : MPTensor α (Fin D)) {m : ℕ}
-    (hP : IsPeriodic m A) :
-    Tendsto (fun k => mpvOverlap A A (m * k)) atTop (nhds (m : ℂ)) := by
-  have : NeZero D := ⟨hP.bondDim_ne_zero⟩
-  let : NeZero m := ⟨Nat.ne_of_gt hP.period_pos⟩
-  obtain ⟨dim, blocks, P, φ, V, h, hLetter, hV_iso, hV_range, hEmbed⟩ :=
-    exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic A hP
-  classical
-  have hCyclic : IsCyclicSectorDecomp A blocks := ⟨P, φ, h⟩
-  have hBlocks_lc := hCyclic.isLeftCanonical_blocks hP.leftCanonical
-  have hBlocks_mpv := hCyclic.sameMPV
-  -- Each sector has self-overlap tending to `1`; distinct sectors decouple.
-  have hSector : ∀ u v : Fin m,
-      Tendsto (fun N => mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) N)
-        atTop (nhds (if u = v then (1 : ℂ) else 0)) := by
-    intro u v
-    have : NeZero (dim u) := ⟨hCyclic.dim_ne_zero u⟩
-    have : NeZero (dim v) := ⟨hCyclic.dim_ne_zero v⟩
-    obtain ⟨hPrim, hIrr_u⟩ :=
-      primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hP blocks hCyclic u
-    have hIrr_v := (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hP blocks hCyclic v).2
-    split_ifs with huv
-    · subst v
-      obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix, htr, hgap⟩ :=
-        Kraus.spectralRadius_compl_lt_one_of_peripheralPrimitive_of_irreducible
-          (blocks u) hIrr_u (hBlocks_lc u) hPrim
-      exact mpvOverlap_tendsto_one_of_transfer_spectralRadius_compl_lt_one
-        (blocks u) (hBlocks_lc u) ρ hρ_fix hρ_ne hρ_psd (by simpa using hgap)
-    · by_cases hdim : dim u = dim v
-      · exact mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
-          hdim (blocks u) (blocks v) hIrr_u hIrr_v (hBlocks_lc u) (hBlocks_lc v)
-          (sectorBlocks_not_gaugePhaseEquiv_of_ne
-            A hP h hLetter hV_iso hV_range hEmbed huv hdim)
-      · exact mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
-          (blocks u) (blocks v) hIrr_u hIrr_v (hBlocks_lc u) (hBlocks_lc v) hdim
-  have hSum := tendsto_finsetSum Finset.univ fun u _ ↦
-    tendsto_finsetSum Finset.univ fun v _ ↦ hSector u v
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_one] at hSum
-  refine hSum.congr fun k ↦ ?_
-  rw [← mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one (Kraus.block A m) (Kraus.block A m)
-    blocks blocks hBlocks_mpv hBlocks_mpv k, mpvOverlap_block_self_eq, Nat.mul_comm]
-
-end MPSTensor
-
-end SelfOverlap

@@ -45,15 +45,13 @@ theorem continuous_mpvState {X : Type*} [TopologicalSpace X] {α : Type*} [Finit
 spanned by the periodic vector when the tensor is one-site injective and the chain has at
 least two sites. -/
 theorem ker_hamiltonian_parentRingInteraction_two_eq_span_mpv
-    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
+    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero N] [NeZero D] (A : MPTensor α (Fin D))
     (hA : Kraus.IsInjective A) (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian) =
       ℂ ∙ (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A) := by
-  have : NeZero N := ⟨by omega⟩
   rw [← ManyBody.groundSpace_zero,
     groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A (by omega : 0 < N) hN,
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A hN,
     chainGroundSpace_eq_mpvSubmodule hA (by norm_num : 1 < 2) hN, mpvSubmodule,
     Submodule.map_span, Set.image_singleton]
   rfl
@@ -62,11 +60,9 @@ theorem ker_hamiltonian_parentRingInteraction_two_eq_span_mpv
 parent interaction on every ring of at least two sites: the periodic vector is a nonzero
 zero-energy vector. -/
 theorem groundSpace_hamiltonian_parentRingInteraction_two_ne_bot
-    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
+    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero N] [NeZero D] (A : MPTensor α (Fin D))
     (hA : Kraus.IsInjective A) (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0 ≠ ⊥ := by
-  have : NeZero N := ⟨by omega⟩
   rw [ManyBody.groundSpace_zero, ker_hamiltonian_parentRingInteraction_two_eq_span_mpv A hA hN,
     Ne, Submodule.span_singleton_eq_bot, LinearEquiv.map_eq_zero_iff]
   exact mpv_ne_zero_of_isNBlkInjective (Kraus.isNBlkInjective_one_of_isInjective hA)

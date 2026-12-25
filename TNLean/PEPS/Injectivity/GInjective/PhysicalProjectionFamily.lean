@@ -127,4 +127,20 @@ theorem exists_physicalLabelMeasurement {H K L : Type*}
   · ext k k'
     simp [Matrix.sum_apply, Matrix.diagonal_apply, Matrix.one_apply]
 
+/-- A left multiplication that fixes a nonzero matrix and annihilates another one separates their
+normalized Gram matrices: an outcome that is certain for one physical cut and impossible for the
+other distinguishes the reduced densities. Source: arXiv:1001.3807, proof of Theorem 6.15, lines
+2217–2267; auxiliary finite-dimensional form. -/
+theorem normalized_gram_ne_of_left_action {H K : Type*} [Fintype H] [Fintype K]
+    (M N : Matrix H K ℂ) (L : Matrix H H ℂ)
+    (hM : M ≠ 0) (hLM : L * M = M) (hLN : L * N = 0) :
+    (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) ≠
+      (N * N.conjTranspose).trace⁻¹ • (N * N.conjTranspose) := by
+  intro he
+  have h := congrArg (fun K => L * K) he
+  rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hLM, hLN,
+    Matrix.zero_mul, smul_zero] at h
+  exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp ((smul_eq_zero.mp h).resolve_left
+    (inv_ne_zero (mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM))))
+
 end TNLean.PEPS

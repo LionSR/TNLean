@@ -51,14 +51,14 @@ The binomial counts below use the correction in
 \begin{proof}
     \leanok
     \uses{thm:aklv_window_frequency_rank,thm:aklv_cut_transport}
-    Renaming the alphabet identifies the full-frequency slice with the actual
+    Renaming the alphabet identifies the full-frequency slice with the
     residual coefficient family. Inserting the distinguished count is a
     bijection of the frequency vectors, so the weighted sums agree exactly.
     Apply the fixed-frequency estimate at $a+u+1$, then move this same
     operator to $c$. The two powers of $q$ multiply to the displayed exponent.
 \end{proof}
 
-\begin{lemma}[Actual low-frequency pieces of a Hamiltonian power]
+\begin{lemma}[Low-frequency pieces of a Hamiltonian power]
     \label{thm:aklv_low_frequency_power}
     \lean{TNLean.MPS.AreaLaw.exists_aklv_low_frequency_power_decomposition}
     \leanok
@@ -82,7 +82,7 @@ The binomial counts below use the correction in
     Choose a minimum-frequency middle interaction as a function only of the
     middle occurrence counts. Every full frequency vector of total $\ell$
     has a selected count at most $\lfloor\ell/s\rfloor$.
-    Define $Q_{u,k}$ as the sum of the actual coefficients whose selected
+    Define $Q_{u,k}$ as the sum of the coefficients whose selected
     interaction is $H_u$ and whose count there is $k$. The full ordered-word
     expansion partitions into these disjoint parts, giving
     (\ref{eq:aklv_low_frequency_power}).

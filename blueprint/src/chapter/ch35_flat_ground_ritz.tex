@@ -25,14 +25,14 @@
     Then $G$ is the whole chain Hilbert space, $S_0$ is the whole
     full-interval space, $S^{(0)}=S_0$ and $R=W=G$. In particular
     $\dim R=r\le M$, both projection errors between $R$ and $G$ are
-    zero, and every vector of this actual Ritz space has matrix product
+    zero, and every vector of this Ritz space has matrix product
     bond dimension at most $r$, hence at most $M$.
 
     This is the flat branch of a gap-implication-only extension of the
     final extraction in
     \cite[Figure~\texttt{fig:algo1}, lines 1641--1643 and 1814--1817]{Arad2016RigorousRG}.
-    No filter is applied in this branch; the raw filter can vanish for
-    a scalar Hamiltonian. No independent approximation replaces $S_0$.
+    No filter is applied in this branch, since the raw filter can vanish for
+    a scalar Hamiltonian.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:full_interval_viability,thm:chain_cut_rank_of_mps}
@@ -42,7 +42,7 @@
     Equality with the ambient dimension follows, forcing both spaces
     related by $I$ to be whole spaces.
 
-    The zero-th iterate is exactly $S_0$. The actual Ritz space lies in
+    The zero-th iterate is exactly $S_0$. The Ritz space lies in
     $W$ and has dimension $r=\dim W$, hence equals $W$. Both errors
     therefore vanish. At every internal cut, a vector's cut matrix has
     rank at most the number of rows, which is at most $q^L=r\le M$.
@@ -54,11 +54,10 @@
 
 \section{Polynomial refinement of a prescribed viable root}
 
-The following lemma gives final refinement parameters simultaneously for
-all viable initial candidates with the stated dimension bound. It supports
+One choice of parameters refines all viable initial spaces of a given dimension, for
 the final extraction in \cite{Arad2016RigorousRG}.
 
-\begin{lemma}[Polynomial refinement and actual Ritz extraction]
+\begin{lemma}[Polynomial refinement and Ritz extraction]
     \label{lem:same_root_polynomial_refinement}
     \lean{TNLean.MPS.AreaLaw.exists_physical_same_root_polynomial_refinement}\leanok
     Fix an integer $q\ge1$ and $\gamma>0$. There are constants $C>0$ and
@@ -75,7 +74,7 @@ the final extraction in \cite{Arad2016RigorousRG}.
         \max\{n,\ \xi^{-2},\ b\}\le C\bigl[(L+1)(r+1)(1+\eta^{-1})\bigr]^k.
     \end{align}
     Let $I$ identify the full-interval configuration space with the chain
-    space. Define $K=I_{\mathcal H}-\|H\|^{-1}H$ and, for the actual
+    space. Define $K=I_{\mathcal H}-\|H\|^{-1}H$ and, for the
     collective trim $\mathcal T_\xi$ at the internal cuts, define
     \begin{align}
         S^{(0)}   & =S_0,                                         &
@@ -86,7 +85,7 @@ the final extraction in \cite{Arad2016RigorousRG}.
     Whenever $\dim S_0\le M$ and $I S_0$ is $3/200$-close to $G$,
     one has $\dim S^{(n)}\le M$, $R\subseteq W$, $\dim R=r$, and both
     directed errors between $R$ and $G$ are at most $\eta/2$.
-    Every vector in this actual Ritz space has matrix product bond
+    Every vector in this Ritz space has matrix product bond
     dimension at most $bM^2$.
 \end{lemma}
 \begin{proof}\leanok

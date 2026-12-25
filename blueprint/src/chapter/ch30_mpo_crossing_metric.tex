@@ -5,16 +5,15 @@
 \label{sec:mpo_crossing_metric}
 
 Two block-injective tensors with the same $L$-symbols are joined by the
-mixed interpolation of~\cite[Section~5]{GarreRubio2023MPOSym}. Common
-operators act on it exactly. For the parent Hamiltonian to commute with
-them, their adjoints must act as well, and for the printed crossing letters
-they need not~\cite{gap:glm23_mixed_path_parent_commutation}. This section
-corrects the path by a change of basis of the crossing letters. The idea has
-three steps. The transfer eigenvectors of the endpoints convert action maps
-into action maps of the adjoint operators. In the inner product on the
-crossing letters given by the same eigenvectors, the adjoint of the common
-operator is again a common operator. An operator that acts together with its
-adjoint commutes with the parent interaction.
+mixed interpolation of~\cite[Section~5]{GarreRubio2023MPOSym}, on which common
+operators act exactly. An operator that acts together with its adjoint
+commutes with the parent interaction, but for the printed crossing letters the
+adjoints of the common operators need not
+act~\cite{gap:glm23_mixed_path_parent_commutation}. This section corrects the
+path by a change of basis of the crossing letters. The transfer eigenvectors of
+the endpoints convert action maps into action maps of the adjoint operators,
+and in the inner product they define on the crossing letters the adjoint of
+the common operator is again a common operator.
 
 Throughout, the letters of $A=\bigoplus_xA_x$, $x\in\Fin s$, span
 $\prod_x\MN{D_x}$ and $D_x>0$. The operator tensors $T_a$ have action
@@ -50,6 +49,10 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
     onto it.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A_x}{mps, gray}
+    \tndeclare{\rho_x,\Lambda_x}{matrix, yellow}
+\end{tntensors}
 \begin{lemma}[Transfer eigenvectors]
     \label{lem:mpo_transfer_metric}
     \lean{MPSTensor.MPOSymmetry.exists_transferMetric,
@@ -59,11 +62,13 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
     \uses{def:mpo_acts_with_adjoint,def:mposym_fusion_ring}
     There are $r_x>0$ and positive definite $\rho_x,\Lambda_x$ with
     $\tr(\Lambda_x\rho_x)=1$ and
-    \begin{align}
-        \sum_iA_x^i\rho_x(A_x^i)^\dagger    & =r_x\rho_x, &
-        \sum_i(A_x^i)^\dagger\Lambda_xA_x^i & =r_x\Lambda_x.
-        \label{eq:mpo_transfer_metric}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ A_x & \rho_x) \\ \bar A_x & } = r_x\, \tn{ - & \rho_x) \\ - & }, \qquad
+            \tn{ (\Lambda_x & A_x \\ & \bar A_x } = r_x\, \tn{ (\Lambda_x & - \\ & - }.
+            \label{eq:mpo_transfer_metric}
+        \end{equation}
+    \end{tnmath}
     If $T$ acts with adjoints, then $r_x=r_y$ whenever $M_{a,x}^y>0$ for
     some $a$. The same holds if the $T_a$ are normal tensors of positive bond
     dimension that act exactly, the $M_a$ represent a fusion ring whose unit
@@ -181,7 +186,7 @@ $\mathbb C^{d_1}$.
 \begin{theorem}[Gap of the rotated path]
     \label{thm:mpo_rotated_path_gap}
     \lean{MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_rotatedJointMixedInteraction,
-        MPSTensor.MPOSymmetry.linearIndependent_mpv_rotatedJointMixedInterpolation,
+        MPSTensor.MPOSymmetry.blockPeriodicMpvMapES_rotatedJointMixedInterpolation_injective,
         MPSTensor.MPOSymmetry.continuous_rotatedJointMixedInteraction,
         MPSTensor.MPOSymmetry.exists_uniform_rotatedJointMixedInteraction_gap}
     \leanok
@@ -237,7 +242,7 @@ $\mathbb C^{d_1}$.
     $h_R$, then the segment from $h_R(1)$ to the canonical parent of $A_1$.
     The two interactions at the ends of a segment are positive and have the
     same ground space on every ring, so the smaller of their gaps bounds the
-    gap along the segment. All pieces commute with the common operators.
+    gap along the segment. All three parts commute with the common operators.
 \end{proof}
 
 \begin{corollary}[Phases with an anomalous finite-group symmetry]

@@ -10,6 +10,16 @@ companion quantum-channel
 volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'',
     ``Three-way cut coordinates'']{QICLean2026Blueprint}.
 
+\begin{tntensors}
+    \tndeclare{x,u}{state, gray, wide=3}
+    \tndeclare{v,w}{state, gray, wide=4}
+    \tndeclare{U_m u}{state, gray, wide=2}
+    \tndeclare{W}{isometry, blue}
+    \tndeclare{P_V}{gate, yellow, wide=2}
+    \tndeclare{H_L'}{gate, red, wide=2}
+    \tndeclare{K'}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{definition}[Cut coordinates at a cut of the chain]
     \label{def:chain_gluing_cut}
     \lean{TNLean.MPS.AreaLaw.CutLeft,
@@ -129,20 +139,16 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     Let $W:\mathbb C^m\to\mathbb C^{\mathcal C_{B^c}}$ be any linear map
     and let $u$ be a vector on the two left regions and the bond.
     Extending $u$ by $1\otimes W$ in the three-way cut and then reading it
-    on the chain gives the same vector as extending $U_m u$ in the cut at
-    $B$. For a chain configuration $c$, their common value is
-    \begin{align}
-        v(c)=\sum_{j=0}^{m-1}(U_m u)(c|_B,j)\,W(c|_{B^c},j). \notag
-    \end{align}
-    No isometry assumption on $W$ is needed.
+    on the chain gives the same vector as extending $U_m u$ in the cut at $B$:
+    \begin{tnmath}
+        \[ v = \tn[up={B,B^c}]{ | & W : gate, blue \\ U_m u & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     The three-way cut sends $c$ to $(r(c|_B),c|_{B^c})$.
-    If $C$ is the coefficient matrix of $U_m u$, its right extension has
-    coefficient matrix $CW^{\mathsf T}$. Expanding this product gives
-    the stated sum, which is also the value of $(1\otimes W)u$ in the
-    three-way coordinates.
+    If $C$ is the coefficient matrix of $U_m u$, both vectors have the coefficient matrix
+    $CW^{\mathsf T}$.
 \end{proof}
 
 \begin{definition}[The chosen trace-norm net]
@@ -276,10 +282,10 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     An operator supported on a set of sites acts as the identity on the
     configuration of the other sites. Thus, in the cut coordinates, with
     the reassociation $((x,y),z)\leftrightarrow(x,(y,z))$ for $K$,
-    \begin{align}
-        H_L & =H_L'\otimes1, \\
-        K   & =1\otimes K'.
-    \end{align}
+    \begin{tnmath}
+        \[ H_L = \tn[up={x,y,z}]{ H_L' & & | } = H_L'\otimes1, \qquad
+            K = \tn[up={x,y,z}]{ | & K' & } = 1\otimes K'. \]
+    \end{tnmath}
     Adding gives the asserted decomposition of $H_L+K$.
 \end{proof}
 
@@ -417,7 +423,11 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     coordinates after $k$ sites, followed by the split of the first $k$ sites
     into the first $k-1$ and site $k-1$, are the coordinates of
     Definition~\ref{def:chain_gluing_cut}, which carries $w=(1\otimes W)x$ and the
-    range condition on $x$ over.
+    range condition on $x$ over. With $A=\lbrack0,k-1)$ and $B=\lbrack0,k)$,
+    \begin{tnmath}
+        \[ w = \tn[gap=1.3, up={A,B\setminus A}]{ | & | & W \\ x & & }, \qquad\qquad
+            \tn[gap=1.3, up={A,B\setminus A}]{ P_V & & | \\ x & & } = \tn[gap=1.3, up={A,B\setminus A}]{ x & & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[A viable witness with a constant rank bound]
@@ -442,7 +452,7 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     cut coordinates of Definition~\ref{def:chain_gluing_cut},
     \begin{align}
         w               & =(I\otimes W)x,\notag \\
-        (P_S\otimes I)x & =x.\notag
+        (P_S\otimes I)x & =x,\notag
     \end{align}
     where $P_S$ is the orthogonal projection onto $\operatorname{Span}(S)$,
     expressed in the corresponding left coordinates.
@@ -539,10 +549,9 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     at $R=J=1$. This is the leading-vector conclusion of
     \cite[Lemma~2.5, source lines 493--505]{Landau2015Polynomial}, with a
     derived witness and an arbitrary sufficiently close boundary point.
-    The quantitative AKLV bound on $B_c$ is not formalized;
-    see~\cite{gap:lvv13_constant_bond}. The source's bound on the
-    cardinality of a finite net of boundary points is not part of this
-    statement; see~\cite{gap:lvv13_leading_net_point}.
+    For the quantitative AKLV bound on $B_c$
+    see~\cite{gap:lvv13_constant_bond}, and for the size of a finite net of boundary points
+    see~\cite{gap:lvv13_leading_net_point}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_gluing_hamiltonian_decomposition,thm:lvv_uniform_leading_bounds_library_bond}
@@ -575,7 +584,7 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     $W:\mathbb C^m\to\mathcal H_R$ and a unit vector
     $x\in\operatorname{Span}(S)\otimes\mathbb C^m$ with $w=(I\otimes W)x$.
     Put $\eta=c/(2L)$ and $Q=P_S\otimes I_m$.
-    For every matrix $X$ within trace-norm distance $\eta$ of the actual
+    For every matrix $X$ within trace-norm distance $\eta$ of the
     boundary state of $x$, let $\sigma$ be any global minimizer of
     $\operatorname{Re}\operatorname{tr}(\rho(H_L'\otimes I_m))$ among
     the density matrices satisfying
@@ -590,7 +599,7 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
         \operatorname{Re}\langle v,Hv\rangle & \le E_0+\Delta/12,\notag \\
         |\langle\Gamma,v\rangle|             & \ge11/12.\notag
     \end{align}
-    The quantification over $X$ is on the actual bond space
+    The quantification over $X$ is on the bond space
     $\mathbb C^m$, with $m\le B_c$. This is an auxiliary form of
     \cite[Lemma~2.5, source lines 493--505]{Landau2015Polynomial} using
     this bond bound; its relation to the quantitative AKLV bound
@@ -606,5 +615,9 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
         \le\operatorname{Re}\operatorname{tr}(\rho_x(H_L'\otimes I_m))$.
     Hence $\sigma$ satisfies the hypotheses of the viable-set application of
     Lemma~\ref{thm:lvv_leading_objective_slack} with $\xi=\delta=0$, which
-    gives all the conclusions.
+    gives all the conclusions. In particular $Qu=u$ and $W^\dagger W=\Id_m$ give
+    \begin{tnmath}
+        \[ (P_S\otimes\Id)v = \tn[upward]{ P_S : gate, yellow, wide=2 & & | & \\ & & W & \\ u & & & } = \tn[upward]{ & & W & \\ P_S : gate, yellow, wide=2 & & & \\ u & & & }
+            = \tn[upward]{ & & W & \\ u & & & } = v, \qquad \|v\|^2=\langle u,(\Id\otimes W^\dagger W)u\rangle=1. \]
+    \end{tnmath}
 \end{proof}

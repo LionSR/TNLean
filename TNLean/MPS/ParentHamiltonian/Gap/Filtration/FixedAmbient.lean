@@ -111,7 +111,7 @@ theorem hamiltonian_prefix_parentChainInteraction_commute_restrict
               n).hamiltonian).comp
         (Matrix.toEuclideanLin
             ((parentChainInteraction A L N).restrict fun i ↦ i.val + L ≤ m).hamiltonian) := by
-  rw [← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul]
+  rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
   exact congrArg _ (ManyBody.Interaction.commute_hamiltonian_restrict _ _ fun i j hi hj ↦
     commute_parentChainInteraction_term_of_add_le A (by omega)).eq
 

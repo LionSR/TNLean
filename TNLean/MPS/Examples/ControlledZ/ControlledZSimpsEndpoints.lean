@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
+import QICLean.Algebra.Cohomology.CocycleCommPhase
 
 /-!
 # Charged SIMPS endpoint operators for the `∏ Z` string
@@ -175,77 +176,55 @@ private theorem exists_charged_left_span_coeffs {D ℓ : ℕ} (hD : 0 < D)
         simpsWordProd S a u b * (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ)) ∧
       (∀ u', c u' ≠ 0 → simpsWordCZSign a u b * simpsWordCZSign a u' b =
         (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ)) := by
-  have hω : groupCohomology.IsMulCocycle₂ ω := ScalarCocycle.isMulCocycle₂_of_projRep ρ hD
-  let β : ℂ := (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ)
-  have hβ_sq : β ^ 2 = 1 := by
-    rcases MPSTensor.MPOSymmetry.commPhase_klein_eq_one_or_neg_one hω with h | h <;>
-      simp [β, h]
-  have hβ_swap : (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) = β := by
-    have hmul : (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) * β = 1 := by
-      dsimp only [β]
-      rw [ScalarCocycle.commPhase, ScalarCocycle.commPhase, Units.val_mul, Units.val_mul,
-        Units.val_inv_eq_inv_val, Units.val_inv_eq_inv_val]
-      have h1 := (ω (zmod2SqGenZ, zmod2SqGenCZ)).ne_zero
-      have h2 := (ω (zmod2SqGenCZ, zmod2SqGenZ)).ne_zero
-      field_simp
-    calc (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ)
-        = (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) * (β * β) := by
-            rw [← sq, hβ_sq, mul_one]
-      _ = ((ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) * β) * β := by ring
-      _ = β := by rw [hmul, one_mul]
+  set β : ℂ := (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) with hβdef
+  have hβ : β = 1 ∨ β = -1 := by
+    rcases MPSTensor.MPOSymmetry.commPhase_klein_eq_one_or_neg_one
+      (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD) with h | h <;> simp [β, h]
+  have hswap : (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) = β := by
+    rw [ScalarCocycle.commPhase_swap, Units.val_inv_eq_inv_val, ← hβdef]
+    rcases hβ with h | h <;> rw [h] <;> norm_num
+  let s (v : Fin ℓ → Fin 2) : ℂ := simpsWordCZSign a v b
+  have hs (v : Fin ℓ → Fin 2) : s v = 1 ∨ s v = -1 :=
+    mul_self_eq_one_iff.1 (simpsWordCZSign_mul_self a v b)
+  let P (v : Fin ℓ → Fin 2) : Matrix (Fin D) (Fin D) ℂ := simpsWordProd S a v b
   let X : Matrix (Fin D) (Fin D) ℂ := (ρ.X zmod2SqGenCZ : Matrix (Fin D) (Fin D) ℂ)
   let Xinv : Matrix (Fin D) (Fin D) ℂ :=
     (((ρ.X zmod2SqGenCZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
   let Z : Matrix (Fin D) (Fin D) ℂ := (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ)
-  have hXXinv : X * Xinv = 1 := Units.mul_inv (ρ.X zmod2SqGenCZ)
+  have hXP (v : Fin ℓ → Fin 2) : X * P v * Xinv = s v • P v := by
+    rw [simpsWordProd_conj_X hS a v b, Matrix.smul_mul, Matrix.mul_assoc,
+      Units.mul_inv (ρ.X zmod2SqGenCZ), Matrix.mul_one]
   obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1
-    ((hspan.right a b).ge (Submodule.mem_top (x := simpsWordProd S a u b * Z)))
-  let lam : ℂ := simpsWordCZSign a u b * β
-  have hlam_sq : lam * lam = 1 := by
-    calc lam * lam = (simpsWordCZSign a u b * simpsWordCZSign a u b) * β ^ 2 := by ring
-      _ = 1 := by rw [simpsWordCZSign_mul_self, hβ_sq, mul_one]
-  let c : (Fin ℓ → Fin 2) → ℂ := fun u' ↦ ((1 + lam * simpsWordCZSign a u' b) / 2) * d u'
-  refine ⟨c, ?_, ?_⟩
-  · have hconj_M :
-        X * (simpsWordProd S a u b * Z) * Xinv = lam • (simpsWordProd S a u b * Z) := by
-      have h1 : X * simpsWordProd S a u b =
-          simpsWordCZSign a u b • (simpsWordProd S a u b * X) := simpsWordProd_conj_X hS a u b
-      have h2 : X * Z * Xinv = β • Z := by rw [← hβ_swap]; exact projRep_conj_Z_by_X ρ
-      calc X * (simpsWordProd S a u b * Z) * Xinv
-          = (X * simpsWordProd S a u b) * Z * Xinv := by simp only [Matrix.mul_assoc]
-        _ = simpsWordCZSign a u b • (simpsWordProd S a u b * (X * Z * Xinv)) := by
-              rw [h1, Matrix.smul_mul, Matrix.smul_mul]; simp only [Matrix.mul_assoc]
-        _ = lam • (simpsWordProd S a u b * Z) := by rw [h2, Matrix.mul_smul, smul_smul]
-    have hconj_sum : X * (∑ u', d u' • simpsWordProd S a u' b) * Xinv =
-        ∑ u', (d u' * simpsWordCZSign a u' b) • simpsWordProd S a u' b := by
-      simp only [Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
-      refine Finset.sum_congr rfl fun u' _ ↦ ?_
-      have h1 : X * simpsWordProd S a u' b =
-          simpsWordCZSign a u' b • (simpsWordProd S a u' b * X) := simpsWordProd_conj_X hS a u' b
-      rw [h1, Matrix.smul_mul, Matrix.mul_assoc, hXXinv, Matrix.mul_one, smul_smul]
-    have hproj : (1 / 2 : ℂ) • ((simpsWordProd S a u b * Z) +
-        lam • (X * (simpsWordProd S a u b * Z) * Xinv)) = simpsWordProd S a u b * Z := by
-      rw [hconj_M, smul_smul, hlam_sq, one_smul, ← two_smul ℂ, smul_smul]; norm_num
-    rw [← hproj, ← hd, hconj_sum, Finset.smul_sum, ← Finset.sum_add_distrib, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun u' _ ↦ ?_
-    rw [smul_smul, ← add_smul, smul_smul]; congr 1; dsimp only [c]; ring
-  · intro u' hne
-    have hfac : 1 + lam * simpsWordCZSign a u' b ≠ 0 := fun h0 ↦ hne (by simp [c, h0])
-    have hsq : (lam * simpsWordCZSign a u' b) ^ 2 = 1 := by
-      calc (lam * simpsWordCZSign a u' b) ^ 2
-          = (lam * lam) * (simpsWordCZSign a u' b * simpsWordCZSign a u' b) := by ring
-        _ = 1 := by rw [hlam_sq, simpsWordCZSign_mul_self, mul_one]
-    have heq1 : lam * simpsWordCZSign a u' b = 1 := by
-      have h0 : (lam * simpsWordCZSign a u' b - 1) * (lam * simpsWordCZSign a u' b + 1) = 0 := by
-        linear_combination hsq
-      rcases mul_eq_zero.mp h0 with h | h
-      · exact sub_eq_zero.mp h
-      · exact absurd (by linear_combination h) hfac
-    calc simpsWordCZSign a u b * simpsWordCZSign a u' b
-        = β * (β * (simpsWordCZSign a u b * simpsWordCZSign a u' b)) := by
-            rw [← mul_assoc, ← sq, hβ_sq, one_mul]
-      _ = β * (lam * simpsWordCZSign a u' b) := by ring
-      _ = β := by rw [heq1, mul_one]
+    ((hspan.right a b).ge (Submodule.mem_top (x := P u * Z)))
+  -- Conjugation by `X` multiplies `P u * Z` by the sign `s u * β`, and `P v` by `s v`.
+  have hconj : (s u * β) • (P u * Z) = ∑ v, (s v * d v) • P v := by
+    calc (s u * β) • (P u * Z) = X * (P u * Z) * Xinv := by
+          rw [mul_smul, ← Matrix.mul_smul, ← hswap, ← projRep_conj_Z_by_X ρ, ← Matrix.smul_mul,
+            ← hXP u]
+          simp only [Matrix.mul_assoc]
+          rw [← Matrix.mul_assoc Xinv X, Units.inv_mul (ρ.X zmod2SqGenCZ), Matrix.one_mul]
+      _ = ∑ v, (s v * d v) • P v := by
+          rw [← hd, Finset.mul_sum, Finset.sum_mul]
+          exact Finset.sum_congr rfl fun v _ ↦ by
+            rw [Matrix.mul_smul, Matrix.smul_mul, hXP v, smul_smul, mul_comm]
+  -- So only the words with that sign contribute.
+  refine ⟨fun v ↦ (1 + s u * β * s v) / 2 * d v, ?_, fun v hv ↦ ?_⟩
+  · have hsq : (s u * β) * (s u * β) = 1 := by
+      rcases hs u with h | h <;> rcases hβ with h' | h' <;> rw [h, h'] <;> norm_num
+    calc ∑ v, ((1 + s u * β * s v) / 2 * d v) • P v
+        = (1 / 2 : ℂ) • (∑ v, d v • P v + (s u * β) • ∑ v, (s v * d v) • P v) := by
+          rw [Finset.smul_sum, ← Finset.sum_add_distrib, Finset.smul_sum]
+          exact Finset.sum_congr rfl fun v _ ↦ by module
+      _ = P u * Z := by
+          rw [hd, ← hconj, smul_smul, hsq]
+          module
+  · have hne : s u * β * s v ≠ -1 := fun h ↦ hv (by simp [h])
+    change s u * s v = β
+    rcases hs u with h | h <;> rcases hs v with h' | h' <;> rcases hβ with h'' | h'' <;>
+      rw [h, h', h''] at hne ⊢ <;>
+      first
+        | (norm_num; done)
+        | exact absurd (by norm_num) hne
 
 /-- **Existence of locally supported charged endpoint operators for a uniformly boundary-spanning
 SIMPS.** Given a uniformly boundary-spanning SIMPS `S` of length `ℓ` symmetric under `ρ` with

@@ -336,11 +336,7 @@ representatives in the supplied data, and the encoder is their fixed polar facto
 gauge substitution or sector matching is used. -/
 theorem _root_.MPTensor.CanonicalFormData.range_sectorEncoder_eq_ker_parentHamiltonian
     {d D : ℕ} [NeZero D] {A : MPSTensor d D}
-    (data : CanonicalFormData A) {L N : ℕ} (hL : 3 * D ^ 5 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by
-      obtain ⟨S, hS, hBound, -⟩ :=
-        data.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five
-      omega⟩;
+    (data : CanonicalFormData A) {L N : ℕ} [NeZero N] (hL : 3 * D ^ 5 ≤ L) (hLN : L ≤ N) :
     LinearMap.range
       (sectorEncoder (fun j => data.blocks (data.representativeIndex j)) N).mulVecLin =
       LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) := by

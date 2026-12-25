@@ -6,20 +6,22 @@ Hamiltonians, with any bond dimension at each point of the path. This section
 shows that their action $L$-symbols agree up to a permutation of the blocks and
 a change of basis in the multiplicity spaces, which is the necessity half of
 the classification of phases~\cite[Sections~3 and~5]{GarreRubio2023MPOSym},
-\cite[Section~II.F]{Schuch2011Phases}. The regauged subsequences of
-Section~\ref{sec:mpo_cap_multi_block_pointwise_stability} make the $L$-symbols
-locally constant up to gauge by the rigidity of
-Section~\ref{sec:mpo_cap_multi_block_ocneanu_rigidity}. Over a fusion ring
-rigidity holds on the whole coupled pentagon locus
-(Corollary~\ref{cor:mpo_mb_pointwise_phase_invariance_unconditional}), so no
-Haar cointegral is assumed. This matters:
-Theorem~\ref{thm:mpo_mb_yang_lee_non_haar_boundary} gives a solution over the
-Fibonacci fusion ring, the Yang--Lee one, that has none. The converse half is
+\cite[Section~II.F]{Schuch2011Phases}: along the path the $L$-symbols converge
+up to gauge (Section~\ref{sec:mpo_cap_multi_block_pointwise_stability}) and
+are rigid (Section~\ref{sec:mpo_cap_multi_block_ocneanu_rigidity}), so their
+class is constant. Over a fusion ring no Haar cointegral is assumed
+(Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance_fusion_ring}); the
+Yang--Lee solution has none
+(Theorem~\ref{thm:mpo_mb_yang_lee_non_haar_boundary}). The converse half is
 proved in Section~\ref{sec:mpo_crossing_metric}.
 
 \subsection{Same-ground-space invariance and varying-bond pointwise phase necessity}
 \label{subsec:mpo_mb_phase_invariance}
 
+\begin{tntensors}
+    \tndeclare{V^A_{a,x,y,\mu},\widetilde V^A_{a,x,y,\mu}}{split, violet, right_1[orange]}
+    \tndeclare{W^A_{a,x,z,\nu},\widetilde W^A_{a,x,z,\nu}}{fuse, violet, left_1[orange]}
+\end{tntensors}
 \begin{lemma}[Same-ground-space action $L$-matrix invariance and permuted unitary gauge upgrade]
     \label{lem:mpo_mb_same_ground_space_invariance}
     \lean{
@@ -65,16 +67,15 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     \uses{thm:normal_blocks_simultaneous_span,thm:glm_boundary_multiplicity_gauge,thm:glm_boundary_action_l_factor,lem:mpo_mb_degenerate_gaussian_bound,lem:mpo_mb_limit_block_matching,lem:mpo_mb_block_permutation_props,thm:mpo_cap_multi_block_haar_cointegral}
     For~(1), Theorem~\ref{thm:normal_blocks_simultaneous_span} gives a length
     $L\ge1$ at which the word tuples of $A$ span $\prod_{x\in\Fin{s}}\MN{D_x}$. For
-    each $(a,x,y,z)$ and $\mu\in\Fin{M_{a,x}^y}$, $\nu\in\Fin{M_{a,x}^z}$,
-    biorthogonal cross-intertwining gives single-letter intertwining between
-    $A_y$ and $A_z$ for both $V^A_{a,x,y,\mu}\widetilde{W}^A_{a,x,z,\nu}$ and
-    $\widetilde{V}^A_{a,x,y,\mu}W^A_{a,x,z,\nu}$. For $y=z$, single-letter
-    commutation and normality of $A_y$ force
-    $V^A_{a,x,y,\mu}\widetilde{W}^A_{a,x,y,\nu}=C_{a,x,y;\mu\nu}\Id_{D_y}$ and
-    $\widetilde{V}^A_{a,x,y,\mu}W^A_{a,x,y,\nu}=\widetilde{C}_{a,x,y;\mu\nu}\Id_{D_y}$
-    with normalized-trace scalars $C_{a,x,y},\widetilde{C}_{a,x,y}$; for
-    $y\ne z$, simultaneous length-$L$ spanning annihilates rectangular
-    intertwiners, so both overlaps vanish. Evaluating
+    each $(a,x,y,z)$ and $\mu\in\Fin{M_{a,x}^y}$, $\nu\in\Fin{M_{a,x}^z}$, the
+    overlaps of the two decompositions intertwine the letters of $A_y$ and
+    $A_z$. For $y=z$ they are scalars because $A_y$ is normal, and for
+    $y\ne z$ the simultaneous span makes them zero:
+    \begin{tnmath}
+        \[ \tn{ V^A_{a,x,y,\mu} & \widetilde W^A_{a,x,z,\nu} \\ & } = \delta_{yz}\,C_{a,x,y;\mu\nu}\; \tn{ - }\,, \qquad
+            \tn{ \widetilde V^A_{a,x,y,\mu} & W^A_{a,x,z,\nu} \\ & } = \delta_{yz}\,\widetilde C_{a,x,y;\mu\nu}\; \tn{ - }\,. \]
+    \end{tnmath}
+    Evaluating
     $V^A_{a,x,y,\mu}E_{O_a\cdot A_x}(w)W^A_{a,x,y,\nu}$ on a nonzero word $w$ of
     $A_y$ via the second decomposition yields
     $C_{a,x,y}\widetilde{C}_{a,x,y}=\Id_{M_{a,x}^y}$, hence
@@ -126,25 +127,17 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     decompositions $(V^A(\gamma),W^A(\gamma))$ on $A(\gamma)$.
 \end{definition}
 
-\begin{lemma}[Uniform transfer bound, permuted-regauged subsequence extraction, and clopenness on ${[0,1]}$]
+\begin{lemma}[Permuted-regauged subsequence extraction and clopenness on ${[0,1]}$]
     \label{lem:mpo_mb_pointwise_subseq_and_clopenness}
-    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.exists_uniform_unital_transfer_bound,
-        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged_tendsto,
+    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged_tendsto,
         MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_localRigidity_and_orbitClosed,
         MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path}
     \leanok
     \uses{def:mpo_mb_pointwise_ground_path,def:mpo_cap_multi_block_coupled_pentagon,def:mpo_cap_multi_block_haar_cointegral,def:mpo_mb_block_permutation}
     \begin{enumerate}
-        \item Along any pointwise-normal $s$-block MPS ground-state realization
-              of $P$, there exists a uniform contraction rate $q\in(0,1)$ such
-              that for every $\gamma\in[0,1]$ and every unital normal pairwise
-              gauge-phase-inequivalent positive-bond $s$-block family generating
-              the multi-block periodic ground space of $h(\gamma)$, every
-              non-unit transfer eigenvalue of every block has modulus at most
-              $q$.
         \item Suppose $O$ carries exact fusion data $(V^F,W^F)$ with bond
-              dimensions $\chi_a>0$. Then the pointwise realization yields a
-              family of multiplicity tables $M(\gamma)$ and action $L$-symbols
+              dimensions $\chi_a>0$. Then the pointwise realization of $P$
+              yields a family of multiplicity tables $M(\gamma)$ and action $L$-symbols
               $L(\gamma)\in\mathcal L(N,M(\gamma))$ ($\gamma\in[0,1]$) such
               that: (i)~whenever $W^F$ satisfies the fusion $F$-move for $F$,
               $L(\gamma)\in\mathcal P(F,M(\gamma))$ for all $\gamma\in[0,1]$;
@@ -177,10 +170,7 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
 \begin{proof}
     \leanok
     \uses{thm:mpo_mb_uniform_transfer_bound,thm:mpo_mb_pointwise_sequence_stability,lem:mpo_mb_same_ground_space_invariance,thm:mpo_cap_multi_block_realization,lem:mpo_mb_block_permutation_props,lem:mpo_cap_multi_block_gauge_invariance,thm:mpo_cap_multi_block_local_ocneanu_rigidity}
-    Claim~(1) applies Theorem~\ref{thm:mpo_mb_uniform_transfer_bound} directly
-    to the pointwise unital normal blocks along $[0,1]$.
-
-    For~(2), choose a witness family at each $\gamma\in[0,1]$ and define
+    For~(1), choose a witness family at each $\gamma\in[0,1]$ and define
     $M(\gamma)$ and $L(\gamma)=L(W^F,V^A(\gamma),W^A(\gamma))$. Part~(i)
     follows from Theorem~\ref{thm:normal_blocks_simultaneous_span} and
     Theorem~\ref{thm:mpo_cap_multi_block_realization}, and part~(ii) follows
@@ -194,13 +184,14 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     unital tensors and density matrices extracts a further strictly increasing
     subsequence $\psi$ along which $B_{\psi(n)}\to b$ and $\sigma_{\psi(n)}\to\tau$
     with stationary limit $\mathcal E_{b_u}^*(\tau_u)=\tau_u$. Using the
-    uniform contraction bound of~(1) and continuity of $h$,
+    uniform contraction bound of
+    Theorem~\ref{thm:mpo_mb_uniform_transfer_bound} and continuity of $h$,
     Theorem~\ref{thm:mpo_mb_pointwise_sequence_stability} applied directly to
     $\rho=\varphi\circ\psi$ produces a block permutation $\sigma\in S_s$ with
     $M(x_{\rho(n)})=\sigma^*M(t_0)$ and invertible gauges $G_n$
     satisfying~(\ref{eq:mpo_mb_subseq_tendsto}).
 
-    For~(3), consider $C=\{t\in[0,1]\mid L(t)\sim_{S_s,\GL}L(0)\}$. To see
+    For~(2), consider $C=\{t\in[0,1]\mid L(t)\sim_{S_s,\GL}L(0)\}$. To see
     that $C$ is open under the local-rigidity and orbit-closedness hypotheses,
     take $t_0\in C$ and a sequence $x_n\to t_0$. Extracting $(\rho,\sigma,G_n)$
     with $G_n\cdot L(x_{\rho(n)})\to\sigma^*L(t_0)$, we have
@@ -217,7 +208,7 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     $\sigma_2^*L(t_0)\sim_{\GL}\tau^*L(0)$, so $t_0\in C$. Connectedness of
     $[0,1]$ and $0\in C$ give $1\in C$. When $L(0)$ admits a multi-block Haar
     cointegral, Lemma~\ref{lem:mpo_mb_block_permutation_props} and
-    Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity} discharge both
+    Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity} give both
     hypotheses.
 \end{proof}
 
@@ -246,13 +237,13 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
 \begin{proof}
     \leanok
     \uses{lem:mpo_mb_pointwise_subseq_and_clopenness,lem:mpo_mb_same_ground_space_invariance,lem:mpo_mb_block_permutation_props,thm:mpo_cap_multi_block_realization,thm:mpo_cap_multi_block_haar_cointegral}
-    For~(1), apply Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) to
+    For~(1), apply Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(1) to
     extract $(M(\gamma),L(\gamma))$ on $[0,1]$. By ground-space matching at
     $\gamma=0,1$, $L(0)\sim_{S_s,\GL}L(W^F,V^{A_0},W^{A_0})$ and
     $L(1)\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$, so $L(0)$ inherits the
     multi-block Haar cointegral via
     Lemma~\ref{lem:mpo_mb_block_permutation_props}. Applying
-    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) yields
+    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) yields
     $L(1)\sim_{S_s,\GL}L(0)$, and transitivity gives the endpoint equivalence.
 
     For~(2), Theorem~\ref{thm:normal_blocks_simultaneous_span} and
@@ -265,110 +256,62 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     unitary permutation-gauge equivalence.
 \end{proof}
 
-\begin{theorem}[Off-Haar multi-block varying-bond phase invariance from a single nonzero-global-dimension endpoint]
-    \label{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim}
+\begin{theorem}[Phase invariance with varying bond dimensions over a fusion ring]
+    \label{thm:mpo_mb_pointwise_phase_invariance_fusion_ring}
     \lean{MPSTensor.MPOSymmetry.permuteMultiplicity_unit,
-        MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight_permute,
-        MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_permute,
-        MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_permute,
-        MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_permGaugeEquiv,
-        MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_nonzeroDim,
-        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_nonzeroDim}
-    \leanok
-    \uses{def:mpo_mb_pointwise_ground_path,def:mpo_cap_multi_block_nonzero_global_dim,def:mpo_mb_block_permutation}
-    Let $(N,e,\overline{\cdot})$ be a fusion ring and let $F$ be fusion
-    $F$-symbols.
-    \begin{enumerate}
-        \item (\emph{Block-permutation covariance}) Under any block permutation
-              $\sigma\in S_s$, $M_{e,x}^y=\delta_{x,y}$ implies
-              $(\sigma^* M)_{e,x}^y=\delta_{x,y}$, and for every invertible
-              $L\in\mathcal L(N,M)$,
-              $\widetilde U_{c,x,t}(\sigma^* L)=\widetilde U_{c,\sigma(x),\sigma(t)}(L)$
-              and $\lambda_t(\sigma^* L)=\lambda_{\sigma(t)}(L)$. In
-              particular, $\lambda_t\ne 0$ for all $t$ transfers across
-              $\sim_{S_s,\GL}$ on $\mathcal P(F,M)$.
-        \item (\emph{Varying-multiplicity off-Haar path invariance}) Along any
-              family $L(\gamma)\in\mathcal P(F,M(\gamma))$ ($\gamma\in[0,1]$)
-              satisfying the permuted regauged-subsequence convergence property
-              of Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) whose
-              endpoint $\gamma=0$ satisfies $M(0)_{e,x}^y=\delta_{x,y}$ and
-              $\lambda_t(L(0))\ne 0$ for all $t\in\Fin{s}$, one has
-              $L(1)\sim_{S_s,\GL}L(0)$.
-        \item (\emph{Unconditional off-Haar varying-bond phase invariance})
-              Under the hypotheses of
-              Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance} for a fusing
-              MPO family with fusion ring $(N,e,\overline{\cdot})$, if
-              $M_{0,e,x}^y=\delta_{x,y}$ and
-              $\lambda_t(L(W^F,V^{A_0},W^{A_0}))\ne 0$ for all $t\in\Fin{s}$,
-              then
-              $L(W^F,V^{A_0},W^{A_0})\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
-    \end{enumerate}
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity,thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mpo_mb_block_permutation_props,lem:mpo_mb_pointwise_subseq_and_clopenness,lem:mpo_mb_same_ground_space_invariance,thm:mpo_cap_multi_block_realization,lem:mpo_cap_multi_block_canonical_homotopy}
-    For~(1), if $K$ is the two-sided inverse of $L$, then the $\sigma$-permuted
-    blocks $K'$ form the two-sided inverse of $\sigma^* L$, giving
-    $\Gamma_{c,x,t}(\sigma^* L)=\Gamma_{c,\sigma(x),\sigma(t)}(L)$ and
-    hence $\lambda_t(\sigma^* L)=\lambda_{\sigma(t)}(L)$ by reindexing the
-    sum over $x\in\Fin{s}$; combining this with $\GL$-invariance
-    (Lemma~\ref{lem:mpo_cap_multi_block_canonical_homotopy}(1)) transfers
-    nonvanishing canonical global dimension across $\sim_{S_s,\GL}$.
-
-    For~(2), every coupled-pentagon solution equivalent to $L(0)$ under
-    $\sim_{S_s,\GL}$ inherits $(M')_{e,x}^y=\delta_{x,y}$ and
-    $\lambda_t\ne 0$ by~(1), so
-    Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}(1)
-    supplies local orbit openness at every such point, while
-    Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}(2)
-    supplies closedness of $\mathcal O_{\GL}(\tau^* L(0))$ inside
-    $\mathcal P(F,\tau^* M(0))$ for every $\tau\in S_s$. Applying the abstract
-    clopen-orbit criterion of
-    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) yields
-    $L(1)\sim_{S_s,\GL}L(0)$. Claim~(3) extracts $(M(\gamma),L(\gamma))$ via
-    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2), transfers
-    $\lambda_t\ne 0$ from $L(W^F,V^{A_0},W^{A_0})$ to $L(0)$ via~(1), and
-    applies~(2).
-\end{proof}
-
-\begin{corollary}[Unconditional multi-block varying-bond phase invariance for every fusion ring]
-    \label{cor:mpo_mb_pointwise_phase_invariance_unconditional}
-    \lean{MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_isFusionRing,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_isFusionRing,
         MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing}
     \leanok
     \uses{def:mpo_mb_pointwise_ground_path,def:mpo_mb_block_permutation,def:mpo_cap_multi_block_coupled_pentagon,def:mposym_fusion_ring}
     Let $(N,e,\overline{\cdot})$ be an arbitrary fusion ring and let $F$ be
     arbitrary fusion $F$-symbols.
     \begin{enumerate}
-        \item (\emph{Unconditional varying-multiplicity path invariance}) Along
+        \item (\emph{Varying multiplicities}) Along
               any family $L(\gamma)\in\mathcal P(F,M(\gamma))$ ($\gamma\in[0,1]$)
               satisfying the permuted regauged-subsequence convergence property
-              of Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) with
+              of Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) with
               $M(0)_{e,x}^y=\delta_{x,y}$, one has $L(1)\sim_{S_s,\GL}L(0)$.
-        \item (\emph{Unconditional varying-bond fixed-$F$ phase invariance})
+        \item (\emph{Varying bond dimensions, fixed $F$})
               Under the hypotheses of
               Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance} for a fusing
               MPO family with fusion ring $(N,e,\overline{\cdot})$ and
               $M_{0,e,x}^y=\delta_{x,y}$, one has
-              $L(W^F,V^{A_0},W^{A_0})\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$---with
-              no unitarity, unitarizability, Haar-cointegral, or
-              nonzero-global-dimension assumption on either endpoint~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+              $L(W^F,V^{A_0},W^{A_0})\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
     \end{enumerate}
-\end{corollary}
+\end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim,thm:mpo_cap_multi_block_global_dim_pos,thm:mpo_cap_multi_block_realization,lem:mpo_mb_same_ground_space_invariance}
-    Theorem~\ref{thm:mpo_cap_multi_block_global_dim_pos}(1) automatically
-    supplies $\lambda_t\ne 0$ for all $t\in\Fin{s}$ at the $\gamma=0$ endpoint
-    (using Theorem~\ref{thm:normal_blocks_simultaneous_span} and
-    Theorem~\ref{thm:mpo_cap_multi_block_realization}(2) to place
-    $L(W^F,V^{A_0},W^{A_0})\in\mathcal P(F,M_0)$ in claim~(2)), reducing both
-    claims to Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim}(2)--(3).
+    \uses{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity,thm:normal_blocks_simultaneous_span,thm:mpo_cap_multi_block_realization,lem:mpo_mb_block_permutation_props,lem:mpo_mb_pointwise_subseq_and_clopenness,lem:mpo_mb_same_ground_space_invariance}
+    For~(1), a block permutation $\sigma$ preserves the unit condition,
+    $(\sigma^*M)_{e,x}^y=\delta_{\sigma(x),\sigma(y)}=\delta_{x,y}$, so it holds
+    for the multiplicities of every solution equivalent to $L(0)$ under
+    $\sim_{S_s,\GL}$. Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}(1)
+    therefore supplies local rigidity at every such solution, and
+    Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}(2)
+    supplies closedness of $\mathcal O_{\GL}(\tau^* L(0))$ inside
+    $\mathcal P(F,\tau^* M(0))$ for every $\tau\in S_s$. The criterion of
+    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) yields
+    $L(1)\sim_{S_s,\GL}L(0)$. For~(2), extract $(M(\gamma),L(\gamma))$ via
+    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(1). Ground-space
+    matching at $\gamma=0,1$ gives
+    $L(0)\sim_{S_s,\GL}L(W^F,V^{A_0},W^{A_0})$ and
+    $L(1)\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$; in particular the unit condition
+    passes from $M_0$ to $M(0)$, and~(1) applies.
 \end{proof}
 
 \subsection{Multi-block endpoint embeddings and three-stage canonical parent path}
 \label{subsec:mpo_mb_endpoint_embedding_and_path}
 
+\begin{tntensors}
+    \tndeclare{O_a,O_{0,a}}{mpo, orange, bond[orange]}
+    \tndeclare{A_{0,x}}{mps, gray}
+    \tndeclare{E}{gate, green}
+    \tndeclare{I_a,I_c}{matrix, taper-right, violet, bond[orange]}
+    \tndeclare{P_a,P_b}{matrix, taper-left, violet, bond[orange]}
+    \tndeclare{V^A_{a,x,y,\mu},V^{A_0}_{a,x,y,\mu}}{split, violet}
+    \tndeclare{W^A_{a,x,y,\mu},W^{A_0}_{a,x,y,\mu}}{fuse, violet}
+    \tndeclare{W^F_{a,b,c,\mu},W^{F_0}_{a,b,c,\mu}}{fuse, violet, bond[orange]}
+\end{tntensors}
 \begin{definition}[Isometric multi-block fusion endpoint embedding and joint mixed physical embeddings]
     \label{def:mpo_mb_fusion_endpoint_embedding}
     \lean{MPSTensor.MPOSymmetry.MultiBlockFusionEndpointEmbedding,
@@ -384,14 +327,14 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
                   endpoint embedding} along a matrix $E\in M_{d\times d_0}(\C)$
               consists of virtual projections $P_a\in M_{\chi_{0,a}\times\chi_a}(\C)$
               and inclusions $I_a\in M_{\chi_a\times\chi_{0,a}}(\C)$ such that
-              $E^\dagger E=\Id_{d_0}$, $P_a I_a=\Id_{\chi_{0,a}}$,
-              \begin{align}
-                  (O_a\cdot(E\cdot A_{0,x}))^{(i)}
-                   & = (I_a\otimes\Id_{D_{0,x}})\,
-                  (E\cdot(O_{0,a}\cdot A_{0,x}))^{(i)}\,(P_a\otimes\Id_{D_{0,x}}),
-                  \label{eq:mpo_mb_emb_act}
-              \end{align}
-              and $(P_a\otimes P_b)\,W^F_{a,b,c,\mu}\,I_c=W^{F_0}_{a,b,c,\mu}$
+              $E^\dagger E=\Id_{d_0}$, $P_a I_a=\Id_{\chi_{0,a}}$, and
+              \begin{tnmath}
+                  \begin{equation}
+                      \tn{ O_a : up=i \\ E \\ A_{0,x} } = \tn{ & E : up=i & \\ I_a & O_{0,a} & P_a \\ - & A_{0,x} & - }, \qquad
+                      \tn{ P_a & W^F_{a,b,c,\mu} & I_c : mid \\ P_b & & } = \tn{ W^{F_0}_{a,b,c,\mu} \\ & }
+                      \label{eq:mpo_mb_emb_act}
+                  \end{equation}
+              \end{tnmath}
               for all $a,b,c,\mu,x,i$.
         \item On the joint mixed physical space of dimension
               $d_{\mathrm{mix}}=d_0+d_1+2\sum_{x\in\Fin{s}}D_{0,x}D_{1,x}$,
@@ -440,22 +383,21 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
 \begin{proof}
     \leanok
     \uses{def:mpo_mb_fusion_endpoint_embedding}
-    Claim~(1) is immediate from the defining equations. For~(2), define
-    $V^A_{a,x,y,\mu}=V^{A_0}_{a,x,y,\mu}(P_a\otimes\Id_{D_{0,x}})$ and
-    $W^A_{a,x,y,\mu}=(I_a\otimes\Id_{D_{0,x}})W^{A_0}_{a,x,y,\mu}$. Using
-    $P_a I_a=\Id$ gives the retraction and orthogonality equations directly,
-    substituting~(\ref{eq:mpo_mb_emb_act}) gives the exact letter
-    decomposition, and applying $(P_a\otimes P_b)W^F I_c=W^{F_0}$ inside the
-    trace formula shows $L(W^F,V^A,W^A)=L(W^{F_0},V^{A_0},W^{A_0})$ entrywise.
+    Claim~(1) is immediate. For~(2), define
+    \begin{tnmath}
+        \[ \tn{ V^A_{a,x,y,\mu} : right_1[orange] \\ & } = \tn{ V^{A_0}_{a,x,y,\mu} & P_a \\ & - }, \qquad
+            \tn{ W^A_{a,x,y,\mu} : left_1[orange] \\ & } = \tn{ I_a & W^{A_0}_{a,x,y,\mu} \\ - & }. \]
+    \end{tnmath}
+    Biorthogonality follows from $P_a I_a=\Id$, the exact decomposition of the
+    letters from the first equation of~(\ref{eq:mpo_mb_emb_act}), and
+    $L(W^F,V^A,W^A)=L(W^{F_0},V^{A_0},W^{A_0})$ from the second one inside the
+    trace that defines $L$.
 
-    Claim~(3) follows by evaluating the coordinate inclusions entrywise on the
-    sum decomposition of $\C^{d_{\mathrm{mix}}}$. For~(4), the virtual block
-    inclusions and projections into $\C^{\chi_{0,a}}\oplus\C^{\chi_{1,a}}$
-    restrict the diagonal blocks of $J_a$ on the $d_0$- and $d_1$-sectors to
-    $O_{0,a}$ and $O_{1,a}$ while annihilating all cross terms, and restrict
-    $W^{F_0}\oplus W^{F_1}$ to $W^{F_0}$ and $W^{F_1}$. Expanding the fusion
-    $F$-move on the block sum $\C^{\chi_{0,a}}\oplus\C^{\chi_{1,a}}$
-    decouples the two summands identically.
+    Claim~(3) is read off the summands of $\C^{d_{\mathrm{mix}}}$. For~(4), the
+    inclusions into and projections from $\C^{\chi_{0,a}}\oplus\C^{\chi_{1,a}}$
+    cut $J_a$ on the $d_0$- and $d_1$-sectors to $O_{0,a}$ and $O_{1,a}$, and
+    $W^{F_0}\oplus W^{F_1}$ to $W^{F_0}$ and $W^{F_1}$. The $F$-move holds in
+    each summand separately.
 \end{proof}
 
 \begin{lemma}[Transport under a permutation of the blocks]
@@ -485,13 +427,10 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
 \begin{proof}
     \leanok
     \uses{def:mpo_mb_fusion_endpoint_embedding}
-    Claim~(1) pulls back any target tuple in $\prod_x\MN{D_{\sigma(x)}}$ via
-    the coordinate permutation linear map $Z\mapsto(Z_{\sigma(x)})_x$.
-    Claim~(2) reindexes the finite sum over $y\in\Fin{s}$ along $\sigma$.
-    Claim~(3) uses the decomposition of the $R$-site ground space of a direct
-    sum into the join $\bigvee_x\mathcal G_R(A_x)$, which is invariant under
-    reindexing the join by $\sigma$. Claim~(4) evaluates~(\ref{eq:mpo_mb_emb_act})
-    at $\sigma^{-1}(x)$.
+    In~(1), $Z\mapsto(Z_{\sigma(x)})_x$ is a bijection of the target tuples. In~(2), the
+    sum over $y$ is reindexed by $\sigma$. In~(3), the $R$-site ground space of
+    the direct sum is $\bigvee_x\mathcal G_R(A_x)$, whatever the order.
+    Claim~(4) is~(\ref{eq:mpo_mb_emb_act}) at $\sigma^{-1}(x)$.
 \end{proof}
 
 \begin{lemma}[Operations on symmetric gapped paths]
@@ -618,28 +557,25 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_mb_block_reindexing_transport,lem:mpo_mb_fusion_endpoint_embedding_props,thm:mpo_mb_pointwise_phase_invariance,cor:mpo_mb_pointwise_phase_invariance_unconditional,lem:mpo_mb_canonical_ground_space,lem:mpo_mb_block_permutation_props}
-    Claim~(1) rewrites the right canonical two-site parent interaction via
-    Lemma~\ref{lem:mpo_mb_block_reindexing_transport}(3) and pulls back the
-    right endpoint embedding via
-    Lemma~\ref{lem:mpo_mb_block_reindexing_transport}(4).
+    \uses{lem:mpo_mb_block_reindexing_transport,lem:mpo_mb_fusion_endpoint_embedding_props,thm:mpo_mb_pointwise_phase_invariance,thm:mpo_mb_pointwise_phase_invariance_fusion_ring,lem:mpo_mb_canonical_ground_space,lem:mpo_mb_block_permutation_props}
+    Claim~(1) is Lemma~\ref{lem:mpo_mb_block_reindexing_transport}(3)
+    and~(4) at the right endpoint.
 
     For~(2), an isometry $E$ ($E^\dagger E=\Id$) preserves normality and
     pairwise gauge-phase inequivalence of blocks via the left-inverse recovery
     formula $B^{(j)}=\sum_i\overline{E_{ij}}(E\cdot B)^{(i)}$, while
-    Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(2) transports exact
-    action decompositions to $(O,E\cdot A_0)$ and $(O,E\cdot A_1)$ without
-    changing the action $L$-matrices. Applying
-    Corollary~\ref{cor:mpo_mb_pointwise_phase_invariance_unconditional}(2) and
-    Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance} yields the three
-    embedded statements.
+    Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(2) transports the
+    action decompositions to $E\cdot A_0$ and $E\cdot A_1$ with the same action
+    $L$-matrices. Apply
+    Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance_fusion_ring}(2) and
+    Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance}.
 
     For~(3), simultaneous one-site spanning implies individual block
     injectivity (hence normality), pairwise gauge-phase inequivalence
     (Lemma~\ref{lem:pgvwc07_block_tuple_span}), and exact
     multi-block ground-space generation of the embedded canonical two-site
-    parent interactions (Lemma~\ref{lem:mpo_mb_canonical_ground_space}(2)),
-    discharging all hypotheses of~(2).
+    parent interactions (Lemma~\ref{lem:mpo_mb_canonical_ground_space}(2)).
+    These are the hypotheses of~(2).
 \end{proof}
 
 \subsection{The Yang--Lee solution has no Haar cointegral}
@@ -714,16 +650,10 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
 \begin{proof}
     \leanok
     \uses{def:mpo_mb_yang_lee_data}
-    Every fusion multiplicity satisfies $N^{\mathrm{Fib}}_{u,v,t}\le 1$, so all
-    multiplicity indices collapse to singletons. Working in the ring
-    $\Z[\varphi]\cong\Z^2$ with multiplication
-    $(m_1,n_1)\cdot(m_2,n_2)=(m_1 m_2+n_1 n_2,m_1 n_2+n_1 m_2+n_1 n_2)$
-    (compatible with $\varphi^2=\varphi+1$), the fusion-ring axioms, the
-    two-sided inverse identities
-    $L^{\mathrm{YL}}K^{\mathrm{YL}}=\Id$ and
-    $K^{\mathrm{YL}}L^{\mathrm{YL}}=\Id$, and all $2^9$ coupled-pentagon
-    equations are checked finitely and mapped into $\C$ via
-    $(m,n)\mapsto m+n\varphi$.
+    All multiplicities are at most $1$. The fusion-ring axioms,
+    $L^{\mathrm{YL}}K^{\mathrm{YL}}=\Id=K^{\mathrm{YL}}L^{\mathrm{YL}}$, and the
+    $2^9$ coupled-pentagon equations are finitely many identities in
+    $\Z[\varphi]$ with $\varphi^2=\varphi+1$; all of them are checked.
 \end{proof}
 
 \begin{theorem}[Strictness of the multi-block Haar-cointegral boundary for fusion rings]
@@ -757,24 +687,22 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     supported solely at $(f,x,p_1,q_1)=(1,1,1,1)$ with entry $1$. Direct
     evaluation of the right partial trace of
     $\Delta_{L^{\mathrm{YL}},K^{\mathrm{YL}}}(X)$ at $(b,t,p_1,q_1)=(1,0,1,1)$
-    collapses to the single summand $(c,x,y,e)=(1,1,1,1)$, yielding
+    has the single summand $(c,x,y,e)=(1,1,1,1)$,
     \begin{align}
         \sum_{c,x,k} w(c,x,0)\,
         \bigl(\Delta_{L^{\mathrm{YL}},K^{\mathrm{YL}}}(X)\bigr)_{1,c,x;(1,0,0,k),(1,0,0,k)}
          & = w(1,1,0)\,(-\varphi)\cdot 1\cdot 1
         = -\varphi\,w(1,1,0),
-        \label{eq:mpo_mb_yl_lhs}
+        \notag
     \end{align}
-    whereas the corresponding diagonal scalar trace evaluates to
-    $\sum_{f,x,l} w(f,x,1)\,X_{f,x;(1,l),(1,l)}=w(1,1,1)$. Taking real parts
-    gives $-\varphi\,w(1,1,0)=w(1,1,1)$, contradicting $-\varphi\,w(1,1,0)<0<w(1,1,1)$
-    since $\varphi>0$ and $w>0$. This proves~(1).
+    whereas the block trace on the other side of the Haar identity is
+    $\sum_{f,x,l} w(f,x,1)\,X_{f,x;(1,l),(1,l)}=w(1,1,1)$, and
+    $-\varphi\,w(1,1,0)<0<w(1,1,1)$. This proves~(1).
 
-    For~(2), specializing~(1) to the canonical multi-block Haar weights
-    $w(c,x,t)>0$ refutes the multi-block Haar-cointegral property of
-    $L^{\mathrm{YL}}$; Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}
-    then rules out unitarizability because $N^{\mathrm{Fib}}_{0,x,y}=\delta_{xy}$
-    and $L^{\mathrm{YL}}$ solves the coupled pentagon equation. Claim~(3) is
-    witnessed directly by $(N^{\mathrm{Fib}},N^{\mathrm{Fib}},0,\id,
+    For~(2), take the canonical weights $w(c,x,t)>0$ in~(1): there is no
+    multi-block Haar cointegral, and by
+    Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}, as
+    $N^{\mathrm{Fib}}_{0,x,y}=\delta_{xy}$, no unitarization. For~(3) take
+    $(N^{\mathrm{Fib}},N^{\mathrm{Fib}},0,\id,
         F^{\mathrm{YL}},L^{\mathrm{YL}})$.
 \end{proof}

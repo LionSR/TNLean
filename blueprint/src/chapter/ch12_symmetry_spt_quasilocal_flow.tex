@@ -2,21 +2,18 @@
 \label{sec:spt_quasilocal_flow}
 %% ---------------------------------------------------------
 
-This section proves that the class in $H^2(G,\C^\times)$ of a normal
+The class in $H^2(G,\C^\times)$ of a normal
 matrix product state is the same for two states that symmetric quasi-local
 unitaries carry into each other on arbitrarily long rings, up to errors that
-tend to zero (Theorem~\ref{thm:spt_quasilocal_invariance}). Consequently
-symmetric circuits of bounded depth preserve the class
-(Corollary~\ref{cor:spt_symmetric_circuit_invariance}) and do not prepare a
+tend to zero (Theorem~\ref{thm:spt_quasilocal_invariance}). So
+symmetric circuits of bounded depth do not prepare a
 state of nontrivial class from a product state
-(Corollary~\ref{cor:spt_no_symmetric_preparation}). For the unique ground
+(Corollary~\ref{cor:spt_no_symmetric_preparation}). The class is also defined for the unique ground
 states of a gapped symmetric interaction, which need not be matrix product
-states, a class is defined as well (Theorem~\ref{thm:spt_ground_state_class}).
-It is constant along continuous gapped symmetric paths, and for normal tensors
-at the two ends of such a path the virtual classes agree
-(Theorem~\ref{thm:spt_gapped_path_class}). The symmetry on an arc of
-the ring acts on the state by operators at the two ends of the arc, and their
-multiplication law is the factor system of the virtual representation.
+states (Theorem~\ref{thm:spt_ground_state_class}), and it is constant along gapped symmetric paths
+(Theorem~\ref{thm:spt_gapped_path_class}). The reason is that the symmetry on an arc of
+the ring acts on the state by operators at the two ends of the arc, whose
+multiplication law is the factor system.
 
 The formulation on finite rings with errors differs from that of the
 literature. The class is shown to be constant along gapped paths of matrix
@@ -35,12 +32,22 @@ sites of the ring of length $N$ are $0,\ldots,N-1$, and for a region $I$ of
 the ring $u_I(g)$ is the product of the operators $u(g)$ over the sites of
 $I$. The ball $B_r(a)$ consists of the sites at distance at most $r$ from $a$,
 and $\varphi_N(A)=\ket{V^{(N)}(A)}/\|\ket{V^{(N)}(A)}\|$ is the normalized
-periodic state of a tensor $A$. A tensor $A$ is \emph{symmetric with virtual
-representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
-\begin{align}
-    \widetilde A_g^i & =\chi(g)\,\rho(g^{-1})A^i\rho(g^{-1})^{-1}.
-    \label{eq:spt_flow_covariance}
-\end{align}
+periodic state of a tensor $A$.
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{u(g)}{gate, yellow}
+    \tndeclare{L_g,L_h,L_{gh},R_g}{gate, green}
+    \tndeclare{U_0}{gate, yellow, wide=8}                                 % the unitary on the arc I and its complement
+    \tndeclare{K_1,K_2}{gate, green, wide=2}                              % unitaries at the ends of I
+\end{tntensors}
+A tensor $A$ is \emph{symmetric with virtual
+    representation $\rho$ and character $\chi$} when, for all $g$,
+\begin{tnmath}
+    \begin{equation}
+        \tn{ u(g) \\ A } = \chi(g)\,\tn{ R & A & R^{-1} }, \qquad R=\rho(g^{-1}). \label{eq:spt_flow_covariance}
+    \end{equation}
+\end{tnmath}
 
 \begin{lemma}[Edge operators of a symmetric normal tensor]
     \label{lem:spt_edge_operators}
@@ -55,8 +62,11 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     $\widetilde A_g^i=\chi(g)V_gA^iV_g^{-1}$ and
     $V_hV_g=\omega(g,h)V_{gh}$. There are operators $L_g$ and $R_g$ on $S$
     consecutive sites, independent of $N$, with
-    $\sum_\tau(L_g)_{\sigma\tau}A^\tau=V_gA^\sigma$ and
-    $\sum_\tau(R_g)_{\sigma\tau}A^\tau=A^\sigma V_g^{-1}$. For an arc
+    \begin{tnmath}
+        \[ \tn{ L_g : wide=3 & & \\ A & \cdots & A } = \tn{ V_g & A & \cdots & A } \qquad
+            \tn{ R_g : wide=3 & & \\ A & \cdots & A } = \tn{ A & \cdots & A & V_g^{-1} } \]
+    \end{tnmath}
+    For an arc
     $I=\{a,\ldots,b\}$ of at least $2S$ sites, with $L_g$ acting on the first
     $S$ sites of $I$ and $R_g$ on the last $S$ sites,
     \begin{align}
@@ -73,15 +83,26 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     The products $A^\sigma$ span $\MN{D}$, so every family of matrices of the
     same size indexed by the words $\sigma$ is
     $\sum_\tau M_{\sigma\tau}A^\tau$ for some matrix $M$. This gives $L_g$ and
-    $R_g$. Applying $u_I(g)$ replaces the letters at the sites of $I$ by
-    $\chi(g)V_gA^iV_g^{-1}$, and the matrices cancel on every bond inside $I$.
-    The product of the first $S$ letters becomes $V_gA^\sigma$ and that of the
-    last $S$ letters becomes $A^\sigma V_g^{-1}$, which is
-    (\ref{eq:spt_edge_action}). For (\ref{eq:spt_edge_law}),
-    $u_I(g)L_hu_I(g)^\dagger$ is the operator
-    $u(g)^{\otimes S}L_h(u(g)^{\otimes S})^\dagger$ on the first $S$ sites. In
-    $u(g)^{\otimes S}L_h(u(g)^{\otimes S})^\dagger L_g$ the product $A^\sigma$
-    becomes $V_hV_gA^\sigma=\omega(g,h)V_{gh}A^\sigma$.
+    $R_g$. On $I$ the matrices $V_g$ cancel on every inner bond, which is
+    (\ref{eq:spt_edge_action}):
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ u(g) & \cdots & u(g) \\ A & \cdots & A } & = \chi(g)^{|I|}\,\tn{ V_g & A & \cdots & A & V_g^{-1} } \\
+             & = \chi(g)^{|I|}\,\tn{ L_g : wide=2 & & & R_g : wide=2 & \\ A & A & \cdots & A & A }
+        \end{align*}
+    \end{tnmath}
+    For (\ref{eq:spt_edge_law}), only the first $S$ sites matter. After $L_g$ has put $V_g$ on
+    the left, $u(g)^\dagger$ moves it to the right, $L_h$ puts $V_h$ on the left, and
+    $u(g)$ brings $V_g$ back:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ u(g) & \cdots & u(g) \\ L_h : wide=3 & & \\ u(g)^\dagger & \cdots & u(g)^\dagger \\ L_g : wide=3 & & \\ A & \cdots & A }
+             & = \chi(g)^{-S}\,\tn{ u(g) & \cdots & u(g) & \\ L_h : wide=3 & & & \\ A & \cdots & A & V_g } \\
+             & = \chi(g)^{-S}\,\tn{ & u(g) & \cdots & u(g) & \\ V_h & A & \cdots & A & V_g } \\
+             & = \tn{ V_h & V_g & A & \cdots & A } = \omega(g,h)\,\tn{ V_{gh} & A & \cdots & A } \\
+             & = \omega(g,h)\,\tn{ L_{gh} : wide=3 & & \\ A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Clustering between two balls]
@@ -92,13 +113,11 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     Let $A$ be normal with $D\geq1$. There are $C>0$ and $0<q<1$ such that,
     for all $N$ and $k$, all $\ell\geq1$, all sites $a,b$ whose balls of radius
     $k$ have at least $\ell$ sites between them on both sides, and all
-    operators $P$ on $B_k(a)$ and $Q$ on $B_k(b)$,
-    \begin{align}
+    operators $P$ on $B_k(a)$ and $Q$ on $B_k(b)$, the expectations in $\varphi_N(A)$ satisfy
+    \begin{align*}
         \bigl|\langle PQ\rangle-\langle P\rangle\langle Q\rangle\bigr|
-         & \leq C\,q^{\ell}\,\|P\|\,\|Q\|,
-        \notag
-    \end{align}
-    where $\langle\,\cdot\,\rangle$ is the expectation in $\varphi_N(A)$.
+         & \leq C\,q^{\ell}\,\|P\|\,\|Q\|.
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -107,8 +126,13 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     neither side, so $A$ may be taken in the trace-preserving gauge. The state
     is invariant under rotations of the ring. Rotate the ring so that the two
     balls lie in windows of $2k+1$ sites that do not wrap around it. The
-    expectations are then traces of products of the transfer maps with $P$ and
-    $Q$ inserted and of powers of $\E_A$, and these powers converge exponentially
+    expectations are then
+    \begin{tnmath}
+        \[ \langle PQ\rangle = \frac1{Z_N}\,\tn[trace]{ A & A & A & \cdots & A & A & A & A & \cdots & A \\
+                P : gate, green, wide=2 & & | & & | & Q : gate, green, wide=2 & & | & & | \\
+                \bar A & \bar A & \bar A & \cdots & \bar A & \bar A & \bar A & \bar A & \cdots & \bar A }, \]
+    \end{tnmath}
+    where $Z_N$ is the ring without $P$ and $Q$, and the powers of $\E_A$ between them converge exponentially
     to the projection onto the fixed point.
     \ifftmpsvolume
         This gives the bound for operators of norm at most one,
@@ -214,9 +238,13 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
 \end{lemma}
 
 \begin{proof}\leanok
-    For (1), the operators at $b$ commute with those at $a$, so the vectors on the
-    left are the images of those on the right under the unitaries
-    $uK_1u^\dagger\,uK_2u^\dagger$ and $uvK_1(uv)^\dagger K_2$. For (2), write
+    For (1), the operators of $\mc S_1$ commute with those of $\mc S_2$, so
+    \begin{tnmath}
+        \[ u\chi = \tn{ u : gate, yellow, wide=6 & & & & & \\ K_1 & & | & | & K_2 & \\ u^\dagger : gate, yellow, wide=6 & & & & & \\ u : gate, yellow, wide=6 & & & & & \\ \psi : state, gray, wide=6 & & & & & }, \qquad
+            L^{u}R^{u}\chi = \tn{ u : gate, yellow, wide=6 & & & & & \\ K_1 & & | & | & K_2 & \\ u^\dagger : gate, yellow, wide=6 & & & & & \\ L : gate, green, wide=2 & & | & | & R : gate, green, wide=2 & \\ \psi : state, gray, wide=6 & & & & & }: \]
+    \end{tnmath}
+    the difference is the image of $u\psi-LR\psi$ under a unitary. In the second estimate this
+    unitary is $uvK_1(uv)^\dagger K_2$. For (2), write
     $WX\psi-\theta X'\varphi=(WXW^\dagger-X')W\psi+X'(W\psi-\theta\varphi)$. For
     (3), the vector on the left is the image of $u\psi-LR\psi$ under
     $uTu^\dagger$. For (4), $\|QP\varphi\|^2$ is the expectation of
@@ -245,10 +273,14 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     such that $B_{r'}(a)$ and $B_{r'}(b)$ have at least $\ell$ sites between them on
     both sides, and a symmetric unitary factorized at the ends of $I$ with
     these data and a phase $\theta$ satisfying
-    \begin{align}
-        \|U_0K_1K_2\varphi_N(A)-\theta\varphi_N(B)\| & \leq\varepsilon.
-        \label{eq:spt_quasilocal_transform}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Biggl\|\ \tn{ U_0 & & & & & & & \\ | & K_1 & & | & | & K_2 & & | \\
+                \varphi_N(A) : state, gray, wide=8 & & & & & & & } - \theta\,
+            \tn{ \varphi_N(B) : state, gray, wide=8 & & & & & & & }\ \Biggr\| \leq\varepsilon.
+            \label{eq:spt_quasilocal_transform}
+        \end{equation}
+    \end{tnmath}
     The operators $K_1$ and $K_2$ need not commute with the symmetry.
 \end{definition}
 
@@ -311,7 +343,7 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     range at most $Tr$.
 \end{definition}
 
-\begin{lemma}[Cutting a symmetric circuit]
+\begin{lemma}[A symmetric circuit at the ends of an arc]
     \label{lem:spt_circuit_cut}
     \lean{MPSTensor.IsSymmetricCircuit.exists_isSymmetricCutFactorization,
         MPSTensor.isSymmetricQuasiLocalTransform_of_isSymmetricCircuit,
@@ -397,10 +429,7 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     vector $v\in\C^d$ and every $s$ there are $\varepsilon>0$ and $N_0$ such
     that for all $N\geq N_0$, all circuits $M$ of symmetric gates of range $s$
     on the ring of length $N$, and all phases $\theta$,
-    \begin{align}
-        \|Mv^{\otimes N}-\theta\varphi_N(B)\| & >\varepsilon.
-        \notag
-    \end{align}
+    $\|Mv^{\otimes N}-\theta\varphi_N(B)\|>\varepsilon$.
     In particular this holds for symmetric circuits of depth at most $T$ with
     gates of diameter at most $r$, with $\varepsilon$ and $N_0$ depending only
     on $B$, $u$, $v$, $T$ and $r$.
@@ -427,6 +456,23 @@ $N\geq2$. Constants depend only on $d$, $J$ and $\delta$. In
 \cite{Schuch2011Phases} the ground states are matrix product states; for the
 infinite chain the class of a gapped ground state is that
 of~\cite{Ogata2018Z2Index}.
+
+\begin{lemma}[Symmetries of a unique ground state]
+    \label{lem:unique_ground_state_symmetry}
+    \lean{ManyBody.exists_apply_eq_smul_of_finrank_groundSpace_eq_one,
+        ManyBody.star_dotProduct_conj_mulVec_of_finrank_groundSpace_eq_one}
+    \leanok
+    Let $\psi$ span the eigenspace of a Hamiltonian $H$ for some energy. If $[H,V]=0$, then
+    $V\psi=\chi\psi$ for some $\chi\in\C$. If $V$ is in addition unitary, then
+    $\langle\psi,V^\dagger OV\psi\rangle=\langle\psi,O\psi\rangle$ for every operator $O$. In
+    particular, the local reduced density matrices of the unique ground state of a translation
+    invariant Hamiltonian do not depend on the position \cite[Section~II.A]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    $V$ preserves the eigenspace, which is a line. For unitary $V$ and $\psi\neq0$, comparing the
+    norms of $V\psi$ and $\psi$ gives $|\chi|=1$.
+\end{proof}
 
 \begin{lemma}[Entropy and correlations of ground states on a ring]
     \label{lem:spt_ring_area_law}
@@ -675,8 +721,7 @@ of~\cite{Ogata2018Z2Index}.
               the sequence. If $h_0$ and $h_1$ have unique ground states on
               these rings, the classes of the ground states agree.
     \end{enumerate}
-    The ground states need not be matrix product states. It is not claimed
-    that the class in (1) is independent of the arc sequence and the
+    The class in (1) may depend on the arc sequence and the
     ultrafilter.
 \end{theorem}
 
@@ -802,20 +847,90 @@ virtual representations.
 
 \begin{proof}\leanok
     \uses{thm:spt_gapped_phase_classification}
-    The tensor of the product state is symmetric with the trivial virtual
-    representation and the character $\kappa$, so its class is trivial.
-    Theorem~\ref{thm:spt_gapped_phase_classification} gives the claim.
+    The product state is symmetric with the trivial virtual
+    representation and the character $\kappa$, so its class is trivial. Apply
+    Theorem~\ref{thm:spt_gapped_phase_classification}.
 \end{proof}
 
 \begin{remark}[Comparison with the classification by matrix product states]
     \label{rem:spt_gapped_path_class}
     Theorems~\ref{thm:spt_gapped_path_class}
     and~\ref{thm:spt_gapped_phase_classification} assume nothing about the
-    lowest eigenspaces of $H_N(\gamma)$ for $0<\gamma<1$: they need not contain
-    matrix product states, and their dimension is arbitrary. The separation of
+    lowest eigenspaces of $H_N(\gamma)$ for $0<\gamma<1$. The separation of
     phases in \cite[Section~II.F.2]{Schuch2011Phases} and in
     Theorem~\ref{thm:spt_classification} assumes that they are spanned by
     injective matrix product states of bounded bond dimension;
     \cite{Schuch2011Phases} expects cohomology classes to label gapped phases
     beyond matrix product states.
 \end{remark}
+
+The definition of a phase allows arbitrary representations of the symmetry
+along the path. For a finite group this is no more than what blocking provides,
+by the following statement.
+
+\begin{tntensors}
+    \tndeclare{U}{gate, yellow}
+    \tndeclare{W}{matrix, orange}
+    \tndeclare{J}{block, green, wide=3, up*3, down}
+    \tndeclare{a}{block, blue, up[heavy], down}
+    \tndeclare{\psi}{state, gray}
+\end{tntensors}
+\begin{theorem}[Tensor powers of a faithful representation]
+    \label{thm:spt_faithful_tensor_power}
+    \lean{TNLean.exists_injective_intertwiner_tensorPower,
+        TNLean.exists_injective_intertwiner_tensorPower_of_trace_nonneg}
+    \leanok
+    Let $U$ be a unitary representation of a finite group $G$ on a space of
+    dimension at least two, such that $U(g)$ is a multiple of $\mathbb 1$ only
+    for $g=1$. This holds in particular if $U$ is faithful and
+    $\operatorname{tr}U(g)\ge0$ for all $g$, as for a faithful
+    $V\otimes\bar V$. Then for every finite-dimensional representation $W$ of
+    $G$ and all large $N$ there is an injective linear map $J$ with
+    \begin{tnmath}
+        \[ \tn{ U(g) & \cdots & U(g) \\ J & & } = \tn{ J & & \\ & W(g) & }\,,\qquad g\in G \]
+    \end{tnmath}
+    \cite[Section~IV.C]{Schuch2011Phases},
+    \cite{gap:spc11_faithful_power_finite_group}.
+\end{theorem}
+
+\begin{proof}\leanok
+    The eigenspaces of the finitely many $U(g)$, $g\ne1$, are proper subspaces
+    and do not cover the space. Hence there is a unit vector $\psi$ that is an
+    eigenvector of no $U(g)$, $g\ne1$, and
+    $|\langle\psi,U(g)\psi\rangle|<1$. Let $e_i$ be the basis vectors of the
+    space of $W$, let $a_i$ be distinct product basis vectors of $s$ factors, and
+    let $Xe_i=a_i\otimes\psi^{\otimes M}$. The map
+    \begin{tnmath}
+        \[ J=\sum_{g\in G}\,\tn{ U(g)^{\otimes s} : up[heavy], down[heavy] & U(g) & \cdots & U(g) \\ a & \psi & \cdots & \psi \\ W(g^{-1}) & & & } \]
+    \end{tnmath}
+    intertwines, and
+    \begin{align}
+        X^\dagger J=\sum_{g\in G}\langle\psi,U(g)\psi\rangle^M\,
+        \bigl(\langle a_i,U(g)^{\otimes s}a_j\rangle\bigr)_{i,j}W(g^{-1})
+        \longrightarrow\mathbb 1\qquad(M\to\infty).
+        \notag
+    \end{align}
+    For large $M$ the determinant of $X^\dagger J$ is nonzero, so $J$ is
+    injective.
+\end{proof}
+
+\begin{lemma}[An ancilla qubit with trivial action]
+    \label{lem:spt_symmetric_ancilla}
+    \lean{TNLean.adjacentPairs, TNLean.nestedPairs,
+        TNLean.conj_kronecker_mulVec_pairs, TNLean.linearIndependent_pairs}
+    \leanok
+    Let $\ket{\omega}=\sum_i\ket{i,i}$ in $\C^D\otimes\C^D$. For every unitary $V$
+    the vectors $\ket\omega_{12}\ket\omega_{34}$ and
+    $\ket\omega_{14}\ket\omega_{23}$ are fixed by
+    $\bar V\otimes V\otimes\bar V\otimes V$. For $D\ge2$ they are linearly
+    independent. Hence the two bonds in the middle of three blocked isometric
+    sites contain a qubit on which the symmetry acts trivially
+    \cite[Section~IV.B]{Schuch2011Phases}.
+\end{lemma}
+
+\begin{proof}\leanok
+    Each vector pairs a factor carrying $\bar V$ with a factor carrying $V$, and
+    $(\bar V\otimes V)\ket\omega=\ket\omega$ because $VV^\dagger=\mathbb 1$. For
+    $x\ne y$ the component $\ket{x,x,y,y}$ occurs only in the first vector and
+    $\ket{x,y,y,x}$ only in the second.
+\end{proof}

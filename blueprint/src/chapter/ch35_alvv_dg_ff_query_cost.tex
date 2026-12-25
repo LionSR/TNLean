@@ -1,26 +1,19 @@
 \section{Polynomial query complexity for gapped degenerate and unique frustration-free ground spaces}
 \label{sec:alvv_dg_ff_query_cost}
 
-Theorems~6.1 (\texttt{t:alg1}) and~6.2 (\texttt{t:unique}) of
-Arad, Landau, Vazirani and Vidick~\cite{Arad2016RigorousRG} establish
-polynomial-time matrix product state algorithms for gapped nearest-neighbour
-chains with polynomially degenerate ground spaces (running time
-$n^{\widetilde O(\gamma^{-2})}$) and for frustration-free chains with a unique
-ground state (universal polynomial degree independent of $(q,\gamma)$). This
-section establishes both theorems in the valid-oracle bond-certified query
-model of Definition~\ref{def:alvv_query_model}. For gapped degenerate ground
-spaces, each internal node replaces sample-once interleaved trimming by
-$R=c+1$ sequential factor-$D$ sample--improve--trim macro-rounds using only
-length-$1$ words of the fourth-order soft-truncated \textsc{Generate} family;
-this circumvents the fourth-order soft-truncation versus interleaved-trimming
-obstruction at~\cite[lines~1801--1805]{Arad2016RigorousRG} recorded
-in~\cite{gap:alvv16_approximation_parameters} while keeping the polynomial
-degree $\widetilde O(\gamma^{-2})$. For unique frustration-free ground states,
-each internal node invokes the length-independent half-scale frustration-free
-\textsc{Generate} operation of Definition~\ref{def:alvv_query_model}, yielding
-nearly linear merge-tree bond dimension $O((L+2)^{1+\varepsilon})$, nearly
-quintic merge-tree cost $O((L+2)^{5+\varepsilon})$, and universal
-$(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
+Two theorems of Arad, Landau, Vazirani and Vidick~\cite{Arad2016RigorousRG} are proved
+here in the query model of Definition~\ref{def:alvv_query_model}. For gapped
+nearest-neighbour chains with polynomially degenerate ground spaces (Theorem~6.1,
+\texttt{t:alg1}) the cost is $n^{\widetilde O(\gamma^{-2})}$. Each node of the merge tree
+does $R=c+1$ rounds of sampling, one application of the soft-truncated
+\textsc{Generate} family, and trimming, in place of one sampling followed by interleaved
+trimming, whose obstruction
+at~\cite[lines~1801--1805]{Arad2016RigorousRG} is recorded
+in~\cite{gap:alvv16_approximation_parameters}. For frustration-free chains with a unique
+ground state (Theorem~6.2, \texttt{t:unique}) the family of
+Definition~\ref{def:alvv_query_model} does not depend on the length, and the degree of the
+polynomial, $6p_\delta+18$, depends neither on $q$ nor on
+$\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 
 \begin{theorem}[Gapped Step~3 affine filter-and-trim refinement and subpolynomial reference-bond envelope]
     \label{thm:alvv_dg_affine_filter_refinement}
@@ -154,9 +147,12 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     dimension caps $Q_j=D^2s_j$ ($0\le j\le c$). Starting from an interval
     subspace $W_0$ of dimension at most $Q_0=D^2\cdot D^c s$, each macro-round
     $j<R$ applies one independent Haar coordinate $u_j$ to sample $s_j$ vectors
-    from $W_j$, applies the length-$1$ operator family $F$ (producing dimension
-    at most $Ds_j$), and collectively trims at radius $\xi$ to obtain
-    $W_{j+1}$:
+    from $W_j$, applies the length-$1$ operator family $F$, and collectively trims at
+    radius $\xi$:
+    \begin{tnmath}
+        \[ \diagram[gap=4, rowgap=.2]{ W_j & Y_j & \sum_iF_iY_j & W_{j+1} \\ \dim\le D^2s_j & \dim\le s_j & \dim\le Ds_j & \dim\le Ds_j \\
+            u_j \wire (1,2), (2,2) : -> \\ F \wire (2,2), (3,2) : -> \\ \operatorname{Trim}_\xi \wire (3,2), (4,2) : -> } \]
+    \end{tnmath}
     \begin{enumerate}
         \item Every prefix of $m\le c$ macro-rounds produces a subspace $W_m$
               of dimension at most $Q_m=D^2s_m$, and after all $R=c+1$ rounds
@@ -180,10 +176,11 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
               $3/100$-viable for $G$ with $\dim W_0\le Q_0$, then $W_R$ fails
               to be $3/200$-viable for $G$ with probability at most $R\beta'$.
         \item Let $q\ge2$, $\gamma>0$, $r\ge1$ and $0<\beta<1$.
+              Let $M\ge r+10$ be an integer with $\log(1/\beta)\le 2M$.
               For the fourth-order soft \textsc{Generate} parameters at
               $w=\min\{1,\gamma/4\}$ and $\eta_{\rm LD}=3w$, we have
-              $D\ge 20^{20}$, and setting $\beta'=\beta/(L+r+10)$ with
-              $\log(1/\beta)\le 2(L+2)$ ensures $R=c+1\le L+r+10$ and hence
+              $D\ge 20^{20}$, and setting $\beta'=\beta/M$
+              ensures $R=c+1\le M$ and hence
               $R\beta'\le\beta$.
     \end{enumerate}
 \end{lemma}
@@ -210,7 +207,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $36\ell+4\lfloor k/\ell\rfloor\ge 20$, yielding
     $20^{20}\le(qk)^{20}\le(qk)^{36\ell+4\lfloor k/\ell\rfloor}\le D_c\le D_c^2=D$;
     therefore $c=\lceil\log_D s\rceil$ grows at most logarithmically in $r$ and
-    $L$, yielding $c+1\le L+r+10$ and $(c+1)\beta'\le\beta$.
+    $M$, yielding $c+1\le M$ and $(c+1)\beta'\le\beta$.
 \end{proof}
 
 \begin{lemma}[Multi-round degenerate-gap merge-tree and Step~3 query computations]
@@ -299,11 +296,11 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     There exists a universal constant $K>0$ such that for every $K'\ge K$,
     $L\ge 2$, $q\ge 2$, nearest-neighbour interaction $0\le h_i\le I$ with
     ground space $G=\ker(H-E_0 I)$ of dimension $r_G\ge 1$ and spectral gap
-    $\gamma>0$, integer $r\ge r_G$, $0<\beta<1$ with $\log(1/\beta)\le 2(L+2)$, and
-    $\delta>0$, setting $w=\min\{1,\gamma/4\}$, $\eta_{\rm LD}=3w<\gamma$,
-    $\beta'=\beta/(L+r+10)$,
+    $\gamma>0$, integers $r\ge r_G$ and $M\ge r+10$, $0<\beta<1$ with
+    $\log(1/\beta)\le 2M$, and $\delta>0$, setting $w=\min\{1,\gamma/4\}$, $\eta_{\rm LD}=3w<\gamma$,
+    $\beta'=\beta/M$,
     $s=\lceil 4096r(1+\log r+\log D+\log(1/\beta'))\rceil$,
-    $c=\lceil\log_D s\rceil$, and $R=c+1$, the deterministic computation of
+    $c=\lceil\log_D s\rceil$, and $R=c+1\le M$, the deterministic computation of
     Lemma~\ref{lem:alvv_dg_tree_program} (with single sites as leaves,
     $w_{\rm leaf}=1$, $k_{\rm out}=r_G$,
     $D=D_{\rm soft}$, $B_{\rm op}=B_{\rm soft}$,
@@ -353,8 +350,8 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
         TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_le_poly}
     \leanok
     \uses{lem:alvv_dg_tree_program,thm:alvv_dg_affine_filter_refinement}
-    Fix $K'>0$, $q\ge 2$, $\gamma>0$, $C_r,C_\delta\ge 1$, and
-    $p_r,p_\delta\in\mathbb N$. Set $w=\min\{1,\gamma/4\}$,
+    Fix $K'>0$, $q\ge 2$, $\gamma>0$, $C_r,C_\delta\ge 1$,
+    $p_r,p_\delta\in\mathbb N$, and an integer $m\ge1$. Set $w=\min\{1,\gamma/4\}$,
     $\eta_{\rm LD}=3w$, $S$ the fourth-order logarithmic scale at
     $(q,w,\eta_{\rm LD})$, $\ell$ the tightened soft scale, $w_{\rm leaf}=1$,
     $P_B=\lceil 110\ell^2\log q\rceil$, and
@@ -366,8 +363,8 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \end{align}
     and there exist constants $C_{\rm out},C_{\rm cost}>0$ independent of
     $(L,r_G,\delta)$ such that whenever $L\ge 2$, $1\le r_G\le C_r(L+1)^{p_r}$,
-    $\delta>0$, $1/\delta\le C_\delta(L+1)^{p_\delta}$, and $\beta=1/L^2$,
-    one has $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$ and
+    $\delta>0$, $1/\delta\le C_\delta(L+1)^{p_\delta}$, $\beta=1/L^{m+1}$, and
+    $M=m(L+r_G+10)$, one has $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$ and
     $L\,C_E+C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$, where $C_E$ is the
     cost~(\ref{eq:alvv_energy_estimate_cost}) of an energy estimate at $d=Ds$
     and $b=B_{\rm node}$.
@@ -379,7 +376,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     Lemma~\ref{lem:soft_ld_tree_calibration} bounds the fourth-order soft
     open-MPO bond by $B_{\rm op}\le C_B(L+2)^{P_B}$ with
     $P_B=O((1+4/\gamma)^2\log q\cdot S^4)$. Under $r_G\le C_r(L+1)^{p_r}$ and
-    $\beta=1/L^2$ (giving $\log(1/\beta)\le 2(L+2)$), the sampling size
+    $\beta=1/L^{m+1}$, both $1/\beta$ and $M$ are polynomial in $L$, so the sampling size
     satisfies $s=O((L+2)^{p_r+1})$, the initial round size satisfies
     $s_0=D^c s\le Ds^2=O((L+2)^{2p_r+2})$, and
     Theorem~\ref{thm:alvv_dg_affine_filter_refinement}(3) bounds both reference
@@ -407,35 +404,36 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \uses{thm:alvv_dg_tree_program_spec}
     The algorithm $\mathcal A_{\rm dg}$ has as inputs the interaction $\Phi$, the
     gap $\gamma$, the accuracy $\delta$, an upper bound $r$ of the dimension of the
-    ground space, the number $k$ of states to return and a multi-round Haar
-    coordinate $U$. It is the program of
-    Theorem~\ref{thm:alvv_dg_tree_program_spec} at $\beta=1/L^2$, with
+    ground space, the number $k$ of states to return, an integer $m\ge1$ that fixes the
+    failure probability and a multi-round Haar coordinate $U$. It is the program of
+    Theorem~\ref{thm:alvv_dg_tree_program_spec} at $\beta=1/L^{m+1}$ and
+    $M=m(L+r+10)$, with
     $k_{\rm out}=k$ and with $K'$ equal to one universal constant $K$ fixed once
     and for all. Thus $w$, $D$, $B_{\rm op}$, $c$, $s$, $\xi$, $\tau$, $\xi_R$ and
-    $B_{\rm out}$ are explicit functions of $(q,\gamma,L,r,\delta)$, $k$ enters
+    $B_{\rm out}$ are explicit functions of $(q,\gamma,L,r,\delta,m)$, $k$ enters
     only in the last extraction, and $\Phi$ enters only through the queries.
 \end{definition}
 
 \begin{theorem}[Polynomial $n^{\widetilde O(\gamma^{-2})}$ query complexity for gapped degenerate ground spaces]
     \label{thm:alvv_dg_poly_cost}
-    \lean{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm_inv_sq_beta_bounds,
+    \lean{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm_beta_bounds,
         TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
     \leanok
     \uses{def:alvv_dg_algorithm,thm:alvv_dg_tree_program_spec,lem:alvv_dg_poly_cost_envelopes}
-    Fix local dimension $q\ge 2$, spectral gap $\gamma>0$, and polynomial
+    Fix local dimension $q\ge 2$, spectral gap $\gamma>0$, an integer $m\ge1$, and polynomial
     envelopes $C_r,C_\delta\ge 1$, $p_r,p_\delta\in\mathbb N$. Put
     $w=\min\{1,\gamma/4\}$ and let $S$ be the fourth-order logarithmic scale
     at $(q,w,3w)$. There exist a polynomial degree $P_{\rm cost}\in\mathbb N$
-    obeying~(\ref{eq:alvv_dg_cost_degree}) and constants
+    obeying~(\ref{eq:alvv_dg_cost_degree}), whose bound does not depend on $m$, and constants
     $C_{\rm out},C_{\rm cost}>0$, all independent of $(L,\Phi,\delta,o)$, such
     that for every $L\ge 2$, every nearest-neighbour interaction
     $0\le h_i\le I$ with spectral gap $\gamma$ and ground-space dimension $r_G$,
     every integer $r$ with $r_G\le r\le C_r(L+1)^{p_r}$, and every accuracy $\delta>0$ with
     $1/\delta\le C_\delta(L+1)^{p_\delta}$, the output bond
     of the algorithm $\mathcal A_{\rm dg}$ of
-    Definition~\ref{def:alvv_dg_algorithm} with inputs $r$ and $k=r_G$ obeys
+    Definition~\ref{def:alvv_dg_algorithm} with inputs $r$, $k=r_G$ and $m$ obeys
     $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$, it uses at most
-    $L+r+10$ rounds of random choices at a merge, and for every valid
+    $m(L+r+10)$ rounds of random choices at a merge, and for every valid
     oracle $o$ its computation $\mathcal P(U)$ satisfies:
     \begin{enumerate}
         \item Every query issued by $\mathcal P(U)$ under $o$ is bond-bounded
@@ -443,28 +441,28 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
         \item The query count is at most the declared cost, and the declared
               cost is at most $C_{\rm cost}(L+2)^{P_{\rm cost}}$ for every $U$.
         \item There exists a Borel event $\mathcal G$ of probability strictly
-              greater than $1-1/L$ such that for every $U\in\mathcal G$, the
+              greater than $1-1/L^m$ such that for every $U\in\mathcal G$, the
               output is a pairwise orthonormal family of $r_G$ open matrix
               product states of bond at most $B_{\rm out}$, mutually
               $\delta/2$-close to $G$, with energy at most $E_0+\delta$.
     \end{enumerate}
-    This formalizes the high-probability accuracy and $n^{\widetilde O(\gamma^{-2})}$
-    query-complexity bound of~\cite[Theorem~6.1 (\texttt{t:alg1})]{Arad2016RigorousRG}
+    The case $m=1$ is the probability in the statement of the source, and larger $m$ its
+    footnote on the probability $1-1/\mathrm{poly}(n)$.
+    This is~\cite[Theorem~6.1 (\texttt{t:alg1})]{Arad2016RigorousRG}
     in the declared query-cost model~\cite{gap:alvv16_cost_model}, with the
-    iterated factor-$D$ macro-round repair recorded
-    in~\cite{gap:alvv16_approximation_parameters}.
+    rounds of~\cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_ld_canonical_tree_output}
-    Set $\beta=1/L^2$ for $L\ge 2$; then $0<\beta<1$ and
-    $\log(1/\beta)=2\log L\le 2(L+2)$. Combining
+    Set $\beta=1/L^{m+1}$ and $M=m(L+r+10)$ for $L\ge 2$; then $0<\beta<1$ and
+    $\log(1/\beta)=(m+1)\log L\le 2mL\le 2M$. Combining
     Theorem~\ref{thm:alvv_dg_tree_program_spec} and
     Lemma~\ref{lem:alvv_dg_poly_cost_envelopes} at $K'=K$ supplies
     $P_{\rm cost}$, $C_{\rm out}$, $C_{\rm cost}$, unconditional bond
     certification, declared cost at most $C_{\rm cost}(L+2)^{P_{\rm cost}}$,
-    and a Borel event $\mathcal G$ with $\mathbb P(\mathcal G^c)\le(L-1)/L^2$;
+    and a Borel event $\mathcal G$ with $\mathbb P(\mathcal G^c)\le(L-1)/L^{m+1}$;
     Theorem~\ref{thm:physical_ld_canonical_tree_output} converts this to
-    $\mathbb P(\mathcal G)>1-1/L$.
+    $\mathbb P(\mathcal G)>1-1/L^m$.
 \end{proof}
 
 \begin{lemma}[Frustration-free merge-tree and Step~3 query computations]
@@ -540,7 +538,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:alvv_query_model,lem:canonical_word_trim_tree_failure,lem:physical_dg_canonical_node_failure,thm:interval_trimming_reference}
+    \uses{def:alvv_query_model,lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:interval_trimming_reference}
     By Theorem~\ref{thm:alvv_unique_ground_state_printed_node_tree}, the
     half-scale frustration-free parameters satisfy $\ell\ge 1$, $D\ge 2$,
     $q^{4\ell}\le D$, and $B_{\rm op}\ge 1$; for every valid oracle $o$, the
@@ -551,7 +549,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     and multi-round ordered-word viability improvement $\Delta'^k/(1-\delta)^2$.
     Applying the canonical word-trim tree union bound of
     Lemmas~\ref{lem:canonical_word_trim_tree_failure},
-    \ref{lem:physical_dg_canonical_node_failure},
+    \ref{lem:ld_single_base_nested_node_failure},
     and~\ref{thm:interval_trimming_reference} to $o$'s half-scale families
     gives a Borel event $\mathcal G$ with
     $\mathbb P(\mathcal G^c)\le(L-1)\beta$ on which the merge-tree root
@@ -669,8 +667,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
               $|\langle z,\Gamma\rangle|\ge 1-\delta$, mutual $\delta/2$-closeness
               to $\mathbb C\Gamma$, and energy at most $\delta$.
     \end{enumerate}
-    This formalizes the high-probability accuracy and universal-degree
-    polynomial query-complexity bound of~\cite[Theorem~6.2 (\texttt{t:unique})]{Arad2016RigorousRG}
+    This is~\cite[Theorem~6.2 (\texttt{t:unique})]{Arad2016RigorousRG}
     in the declared query-cost
     model~\cite{gap:alvv16_cost_model,gap:alvv16_unique_ground_state_tree}.
 \end{theorem}

@@ -13,6 +13,7 @@ import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Spectral.Perturbation.GapPerturbation
 import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Periodic neighbouring-block operators from local Gaussian filters
@@ -52,23 +53,6 @@ private theorem cyclic_natAbs_eq {n : ℕ} [NeZero n] (x y : Fin n) :
     omega
   rw [ZMod.valMinAbs_natAbs_eq_min, hv, Nat.dist_eq_sub_of_le h]
 
-private theorem ring_step_le_one {n : ℕ} [NeZero n] (x y : Fin n)
-    (h : (SimpleGraph.cycleGraph n).Adj x y) :
-    (((y : ℕ) : ZMod n) - ((x : ℕ) : ZMod n)).valMinAbs.natAbs ≤ 1 := by
-  have hcast (u v : Fin n) :
-      (((v - u : Fin n) : ℕ) : ZMod n) = ((v : ℕ) : ZMod n) - ((u : ℕ) : ZMod n) := by
-    rw [Fin.val_sub, ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub u.isLt.le,
-      ZMod.natCast_self]
-    ring
-  have hone : (1 : ZMod n).valMinAbs.natAbs ≤ 1 := by
-    rw [ZMod.valMinAbs_natAbs_eq_min]
-    exact (min_le_left _ _).trans (by rw [ZMod.val_one_eq_one_mod]; exact Nat.mod_le 1 n)
-  rcases SimpleGraph.cycleGraph_adj'.mp h with h | h
-  · rw [← neg_sub, ZMod.natAbs_valMinAbs_neg, ← hcast, h, Nat.cast_one]
-    exact hone
-  · rw [← hcast, h, Nat.cast_one]
-    exact hone
-
 /-- Graph distance dominates the actual cyclic physical distance.
 Hastings, arXiv:cond-mat/0508554v3, lines 609–628. -/
 theorem periodicPhysicalDistance_le_edist {N ℓ : ℕ} (hN : 0 < N) (hℓ : 0 < ℓ)
@@ -78,7 +62,7 @@ theorem periodicPhysicalDistance_le_edist {N ℓ : ℕ} (hN : 0 < N) (hℓ : 0 <
   have hb := SimpleGraph.natAbs_valMinAbs_sub_le_edist
     (Γ := periodicPhysicalGraph N ℓ) (R := 1) (by omega)
     (fun i ↦ ((finProdFinEquiv i : ℕ) : ZMod (N * (2 * ℓ))))
-    (fun u v h ↦ ring_step_le_one _ _ h) i v
+    (fun u v h ↦ ManyBody.natAbs_valMinAbs_sub_le_one_of_adj_cycleGraph _ _ h) i v
   rw [cyclic_natAbs_eq (finProdFinEquiv i) (finProdFinEquiv v)] at hb
   simpa only [periodicPhysicalCoordinate_eq, periodicPhysicalDistance,
     Nat.cast_one, one_mul] using hb
@@ -86,17 +70,6 @@ theorem periodicPhysicalDistance_le_edist {N ℓ : ℕ} (hN : 0 < N) (hℓ : 0 <
 section Truncation
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-omit [DecidableEq ι] in
-/-- Two sites of a graph ball of radius `R` are at distance at most `2R`. -/
-theorem radius_support_diameter (G : SimpleGraph ι) (R : ℕ)
-    (i : ι) {x y : ι} (hx : x ∈ ManyBody.graphBall G i R) (hy : y ∈ ManyBody.graphBall G i R) :
-    G.edist x y ≤ (2 * R : ℕ) := by
-  have hx' : G.edist x i ≤ (R : ℕ∞) := by
-    simpa only [SimpleGraph.edist_comm] using ManyBody.mem_graphBall.mp hx
-  calc G.edist x y ≤ G.edist x i + G.edist i y := G.edist_triangle
-    _ ≤ (R : ℕ∞) + R := add_le_add hx' (ManyBody.mem_graphBall.mp hy)
-    _ = (2 * R : ℕ) := by push_cast; ring
 
 omit [DecidableEq ι] in
 private theorem truncated_centres_supported (G : SimpleGraph ι) {R ℓ : ℕ}
@@ -208,7 +181,7 @@ theorem periodicLocalFilter_properties {N ℓ d R S m : ℕ} [NeZero d]
   let X := fun i ↦ ManyBody.graphBall G i R
   have hR : R ≤ ℓ := by omega
   have hdiam : ∀ i, ∀ x ∈ X i, ∀ y ∈ X i, G.edist x y ≤ (2 * R : ℕ) :=
-    fun i _ hx _ hy ↦ radius_support_diameter G R i hx hy
+    fun i _ hx _ hy ↦ ManyBody.edist_le_two_mul_of_mem_graphBall hx hy
   have hbudget := radius_interaction_budget G h hJ0 hJ hS
   have hsK := truncated_centres_supported G hR i
   have hXi : X i ⊆ ManyBody.graphBall G i ℓ := by

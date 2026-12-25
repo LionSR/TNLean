@@ -91,3 +91,128 @@ Read and left alone:
 - `fineLayer_elementary_contact_match`, `beltCellFanRuns_interface_colors_ne`,
   `exists_elementarySide_opponent`, `initialRegion_isIsolatedStar`, `isIsolatedStar_repairChild` and
   `RepairMetricHypotheses.isIsolatedStar_succ` treat different geometric cases or conditions.
+
+## Approximation: proofs of seventy lines or more
+
+Every proof of this length in `TNLean/PEPS/Approximation/` has now been read. No public declaration
+was removed or restated.
+
+Shortened: `isChamberSquare_child`, `exists_swapped_doubled_planeInteraction`,
+`exists_pointTreatment_planeConditions`, `exchange_ofFrames_bounded`,
+`exists_closedSquare_cylinders_of_marginal_closeness`, `termOp_eq_smul_prod`,
+`treatedFrame_birth_and_death`, `centralBirth_hasFrameChange_of`,
+`exists_partyNetwork_of_contractedOperator` and
+`dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt`. The last two share the proof that the error
+constant of a protocol is nonnegative.
+
+Read and left alone:
+
+- `mutualInformation_le_of_annular_reset`, `markedSum_sparse_geometric`, `isStepChain_lensExchange`
+  and `exists_termChain` combine estimates or steps proved elsewhere, each used once.
+- `mutualInformation_selectedRegion_le_of_cell_bound` and
+  `cell_conditionalMutualInformation_le_square_of_rectangle` identify the sampled regions of two
+  descriptions of one grid. The identifications differ: the first is by cells and their owners, the
+  second by a translation.
+- `exists_directRepainting_planeConditions` and `exists_resize_planeConditions` are uses of
+  `exists_local_planeConditions`; what remains is the verification of its different hypotheses.
+- `adaptivePatchSupply_of_closedSquare_cylinders` transports a family of subspaces along an equality of
+  regions; rewriting without naming the predicate fails, because the subspaces depend on the regions.
+- `exists_largeRepainting_segment` compares the two ends of one segment with the states of the
+  schedule, and more than half of `edgeExchange_step_guideFrame` is its statement.
+- `lensExchange_clearance` and `mem_rimPattern_of_curve` treat different geometric cases.
+
+## Two braid experiments on the torus
+
+`exists_semiRegular_torusChargeFluxBraidExperiment` is not a second proof of
+`IsGIsometric.exists_torusChargeFluxBraidExperiment`: it applies the latter to the regular
+representation and adds the transport of the bonds, the local support of the return effect, and the
+binary measurement on the original state.
+
+## Injectivity: proofs of seventy lines or more
+
+No public declaration was removed or restated.
+
+Shortened:
+
+- `source_path_transport` identified the end points of a step of the tree path by the same block for
+  each of its seven steps.
+- `ThreeBlockGeometry.complCoeff_combination_eq_zero` restated each sum before exchanging it.
+- `overlapLeft_firstStrip_fiber_weightCombination_eq_zero` treated the two values of the outer label
+  separately. The restriction to a fiber is multiplication by a constant, and one computation covers
+  both. `overlapFiber_bridge_rightCoupling_eq_zero` applies the coefficient identity without restating it.
+- `squareAnnularFlux_normalized_density_ne_vacuum` and `squareDualFlux_endpoint_immobile` share the
+  argument that a left multiplication fixing one matrix and annihilating another separates their
+  normalized Gram matrices.
+- `squareDualPath_openCoefficient_eq` and `regularActualTwoChord_reverseTransport`.
+
+`TorusAnnularFluxObstruction.lean` and `TorusLabelledFluxDetection.lean` in
+`TNLean/PEPS/ParentHamiltonian/Torus/` prove the same separation of Gram matrices again. One shared
+statement could replace the three copies.
+
+Read and left alone:
+
+- `IsGIsometric.exists_common_density_of_closureIntertwinersExtend`,
+  `regularRegionChargeReferenceMatrix_mulVec_braided`, `shared_expansion`,
+  `cutMap_reconstructedCutBoundary`, `openBoundary_cut_factorization` and `openBond_prod_eq_ite` are
+  coordinate computations whose steps are each used once.
+- More than half of `IsGIsometric.exists_torusThreePlaquetteMeasuredDoubleExchange` is its statement.
+- `ThreeBlockGeometry.regionBlockedWeight_complement_eq_smul_constrained` already handles its boundary
+  labels by one comparison.
+
+## Chains with varying bond dimension and operator strings
+
+- In `VaryingChainOverlapGauge.lean`, cancellation of an invertible matrix against a rectangular one is
+  now two private lemmas. They shorten `exists_window_covariance`, `exists_gaugeEquiv_of_sameBondDim`
+  and `exists_conjugation_of_sameBondDim`. Multiplication by a fixed matrix is Mathlib's
+  `mulLeftLinearMap` and `mulRightLinearMap` instead of a map defined in each proof.
+- `torusBondNetwork_westSouthOperatorString_eq` proved one statement about the ends of an interval
+  twice, for columns and for rows. It is now the private lemma `interval_gauge`.
+
+## Graph, tensor and the remaining area-law proofs
+
+No public declaration was removed or restated.
+
+Shortened:
+
+- `exists_elimination_list` ran the same induction step for the west and for the south elimination. It
+  now chooses the elimination first and has one induction step.
+- `connected_squareDualUncrossedGraph_compl` separates the corners of a plaquette by one computation in
+  each of its four cases.
+- `regularTwistedOpenRegionMatrix_crossGram_of_connected` restated the same filtered sum at each step.
+- `CellFanRun.exists_template` obtains the scale bound of the template by one chain of inequalities.
+
+Read and left alone:
+
+- `suppliedTarget_actualCharge_norm_bounds` is mostly its statement, and
+  `reset_localized_filter_of_supported_gaussian` combines two results proved elsewhere.
+- `angularPotential_vertical` and `torusNonseamGraph_compl_rectangle_connected` treat different cases.
+- `IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP`,
+  `rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul`, and the two examples
+  `exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint` and
+  `exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint` are computations with different
+  tensors.
+- `insertedArc_step` and `exists_insertion_image` compare words on different arcs, and
+  `component_eq_of_regionProportional` separates one linear combination.
+
+## Examples
+
+No public declaration was removed or restated.
+
+Shortened:
+
+- `quantumDoubleKLatticeBondTerm_right_eq_place` and the proof that the bond operators are supported on
+  their bond use one formula for the matrix entries of a bond operator. The two endpoints of a
+  horizontal bond are identified in one lemma instead of three times.
+- `quantumDoubleGlobalRenormMatrix_mulVec_elementaryClosure` evaluates the sum over the disentangled
+  bond colors directly, and `quantumDoublePeriodicBlockedCoeff_renormBonds` no longer restates its
+  summand.
+- `exists_regionGauge_eq` compares neighbouring gauge elements by one group identity in both
+  directions.
+- `twistedSection_iff_treeGauge` rewrites the two tree-gauge relations without restating them.
+- `torusBondNetwork_rightRegularMatrix_closure` expands a torus network closed by regular-representation
+  matrices. Four proofs about the quantum double each rewrote the closures by hand before.
+- `sum_prod_rvbSiteTensor` compares the horizontal and the vertical bond labels by one argument.
+- `honeycombMultigraphStabilizer_apply` no longer repeats its two products.
+
+Read and left alone: `regionParentGroundSpace_czxPEPS_plaquettes`, `exists_honeycombFacePartition_iff`
+and `stateCoeff_honeycombPlaquettePEPS`. Their steps are different from one another.

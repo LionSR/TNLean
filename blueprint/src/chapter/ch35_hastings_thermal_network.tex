@@ -7,13 +7,19 @@
 % and normalized trace-norm assembly here extend the printed statements.
 
 The companion volume~\cite[``The high-temperature cluster expansion'']{QICLean2026Blueprint}
-formalizes Hastings' matrix product form, its local index counts, and the
-normalized trace-norm approximation of the Gibbs state at every temperature.
-This section converts any matrix product form into a native edge-dependent
-operator tensor network (Definition~\ref{def:peps_ket_column_dependent_fix_input})
-and combines the conversion with the normalized trace-norm estimate to obtain
-both operator networks and purification ket networks approximating
-$e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$.
+has Hastings' matrix product form, its local index counts and the normalized
+trace-norm approximation of the Gibbs state at every temperature. Here any
+matrix product form becomes an operator tensor network with edge-dependent bonds
+(Definition~\ref{def:peps_ket_column_dependent_fix_input}), and
+$e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$ gets an operator network and a
+purification.
+
+\begin{tntensors}
+    \tndeclare{\rho_1^k}{gate, blue}
+    \tndeclare{e^{-th_1},e^{-th_2},e^{-th_3}}{gate, yellow, wide=2}
+    \tndeclare{\varphi_1,\varphi_2,\varphi_3,\varphi_4}{state, gray}
+    \tndeclare{A_1,A_2,A_3,A_4}{mps, gray}
+\end{tntensors}
 
 \begin{definition}[Locality multigraph and product-form tensors]
     \label{def:hastings_product_form_network}
@@ -158,10 +164,62 @@ $e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$.
     set $\rho_1=\rho_{\mathrm{trunc}}(\beta/(2k),l_{\mathrm{proj}})$.
     Applying Lemma~\ref{lem:hastings_product_form_network_contraction} to the
     $k$-th power of the single-factor product form of $\rho_1$ yields a
-    ket network $\psi(\tau,s)=(\rho_1^k)_{\tau s}$ with edge bond bounds
+    ket network $\psi$ with edge bond bounds
     $((2^{M_{\mathrm{tail}(e)}(l_{\mathrm{proj}})}+1)|X_{\mathrm{tail}(e)}|^2)^k$; since
     $\rho_1$ is Hermitian,
-    $\sum_s\psi(\tau,s)\overline{\psi(\tau',s)}
-        =(\rho_1^k(\rho_1^k)^\dagger)_{\tau\tau'}=(\rho_1^{2k})_{\tau\tau'}$,
-    reducing to the same normalized trace-norm bound.
+    \begin{tnmath}
+        \[ \psi = \tn[up={\tau,s}]{ \rho_1^k & | \\ \llcorner & \lrcorner }, \qquad\qquad
+            \sigma' = \tn{ | & \ulcorner & \urcorner \\ \rho_1^k & | & | \\ \llcorner & \lrcorner & | \\ \ulcorner & \urcorner & | \\ \rho_1^k & | & | \\ | & \llcorner & \lrcorner }
+            = \tn{ \rho_1^k \\ \rho_1^k } = \rho_1^{2k} , \]
+    \end{tnmath}
+    and the same normalized trace-norm bound applies.
+\end{proof}
+
+\begin{theorem}[Exact networks for commuting terms]
+    \label{thm:commuting_hamiltonian_network}
+    \lean{TNLean.Network.SharesRegion,
+        TNLean.Network.IsOverlapNetworkState,
+        TNLean.Network.operatorNetworkMatrix_mulVec_prod,
+        TNLean.Network.isOverlapNetworkState_prod_mulVec,
+        TNLean.Network.IsOverlapNetworkState.smul,
+        TNLean.Network.isOverlapNetworkState_exp_mulVec,
+        TNLean.Network.span_isOverlapNetworkState_eq_ker,
+        TNLean.Network.isOverlapNetworkState_of_finrank_ker_eq_one}
+    \leanok
+    \uses{lem:hastings_product_form_network_contraction}
+    Let $V$ be a finite nonempty set of sites with spaces of dimension $d_v$, and let
+    $H=\sum_kh_k$ with $h_k$ supported on $T_k\subseteq V$ and $[h_k,h_l]=0$ for all $k,l$.
+    Consider vectors that are contractions of a network with a bond from $j$ to $i\ne j$ whenever
+    some $T_k$ contains both, of dimension $d_j^{2c_j}$ with $c_j=|\{k:j\in T_k\}|$. These
+    dimensions depend on the overlaps of the supports and not on the number of sites.
+    \begin{enumerate}
+        \item For every $t\in\C$ and every product vector $\varphi$, the vector $e^{-tH}\varphi$ is
+              such a contraction.
+        \item If every $h_k$ is positive semidefinite, such contractions span $\ker H$. If
+              $\dim\ker H=1$, every vector of $\ker H$ is one.
+    \end{enumerate}
+    This is the exact representation stated in \cite[Section~II.C]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:hastings_product_form_network_contraction}
+    Expand each operator supported on $T_k$ in matrix units of the sites of $T_k$. An ordered
+    product of one operator for each $k$ is then a matrix product form whose index at $j$ has one
+    pair of basis labels for each $k$ with $j\in T_k$, which is $d_j^{2c_j}$ values. By
+    Lemma~\ref{lem:hastings_product_form_network_contraction} the product is an operator network
+    with these bonds. Contracting the input leg of each site with the factor of $\varphi$ at that
+    site does not change the bonds.
+
+    Since the terms commute, $e^{-tH}=\prod_ke^{-th_k}$, and $e^{-th_k}$ is supported on $T_k$. For
+    nearest-neighbour terms on four sites
+    \begin{tnmath}
+        \[ e^{-tH}\varphi = \tn{ e^{-th_1} & & | & | \\ | & e^{-th_2} & & | \\ | & | & e^{-th_3} & \\ \varphi_1 & \varphi_2 & \varphi_3 & \varphi_4 }
+            = \tn{ A_1 : left=none & A_2 & A_3 & A_4 : right=none }. \]
+    \end{tnmath}
+    If
+    $h_k\geq0$, let $P_k$ be the projection onto $\ker h_k$, which is supported on $T_k$ and
+    commutes with every $h_l$. Then $h_l\prod_kP_k=0$ for every $l$, and $\prod_kP_k$ fixes every
+    vector of $\ker H=\bigcap_k\ker h_k$. The vectors $\prod_kP_k\varphi$, with $\varphi$ a product of
+    basis vectors, therefore span $\ker H$. A multiple of a network is a network with the same
+    bonds, so a one-dimensional $\ker H$ consists of networks.
 \end{proof}

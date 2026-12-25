@@ -130,18 +130,73 @@
     $(C,\chi)$, so the vectors are linearly independent.
 \end{proof}
 
+\begin{theorem}[Orthogonality of the topological sectors]%
+    \label{thm:peps_torus_sector_orthogonal}
+    \lean{TNLean.PEPS.IsGIsometric.exists_torusSectorVector_overlap, Representation.star_character}
+    \leanok
+    \uses{def:peps_g_injective,thm:peps_torus_sector_basis}
+    Let $A$ be $G$-isometric for the regular representation. For $g\in G$ and an irreducible
+    character $\chi$ of $Z_G(g)$ let
+    $\ket{g,\chi}=\sum_{h\in Z_G(g)}\chi(h^{-1})\ket{\mathcal M(A\mid g,h)}$. If $g$ and $g'$ are not
+    conjugate, then $\langle g,\chi\,|\,g',\chi'\rangle=0$. There is a constant $c>0$, independent of
+    $g$, with
+    \begin{align}
+        \langle g,\chi\,|\,g,\chi'\rangle & =c\,|Z_G(g)|^2\,\delta_{\chi\chi'}.
+        \notag
+    \end{align}
+    So the basis of Theorem~\ref{thm:peps_torus_sector_basis} is orthogonal
+    \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_regular_torus_closure_overlap}
+    By Lemma~\ref{thm:peps_regular_torus_closure_overlap} the overlap of the closures $(g,h)$ and
+    $(g',h')$ is $c$ times the number of $x$ with $hx=xh'$ and $gx=xg'$. There is none if $g$ and
+    $g'$ are not conjugate. For $g=g'$ the $x$ run over $Z_G(g)$ and $h'=x^{-1}hx$. The characters
+    are class functions, so the overlap is
+    $c\,|Z_G(g)|\sum_h\overline{\chi(h^{-1})}\chi'(h^{-1})$, and the irreducible characters are
+    orthogonal.
+\end{proof}
+
+\begin{theorem}[States of definite charge have minimal entanglement]
+    \label{thm:charge_superposition_entropy}
+    \lean{TNLean.vonNeumannEntropy_superposition_eq,
+        TNLean.sum_mul_vonNeumannEntropy_le_superposition}
+    \leanok
+    Let $\psi_a\in\mathcal H_1\otimes\mathcal H_2$ be finitely many unit vectors. Let $P_a$ on
+    $\mathcal H_1$ and $Q_a$ on $\mathcal H_2$ be Hermitian with $P_aP_b=0$ and $Q_aQ_b=0$ for
+    $a\ne b$, and with $(P_a\otimes\Id)\psi_a=(\Id\otimes Q_a)\psi_a=\psi_a$. Let
+    $\psi=\sum_ac_a\psi_a$ and $p_a=|c_a|^2$ with $\sum_ap_a=1$. The entropies of the reduced density
+    matrices on $\mathcal H_1$ satisfy
+    \begin{align*}
+        S(\psi) & =\sum_ap_aS(\psi_a)-\sum_ap_a\log p_a\ge\sum_ap_aS(\psi_a),
+    \end{align*}
+    with equality if and only if only one $c_a$ is nonzero. If the $\psi_a$ are the states of the
+    topological sectors on a torus that is cut into two cylinders, and $P_a$ and $Q_a$ measure the
+    sector in either cylinder, this says that the states of definite sector have minimal
+    entanglement \cite[Section~III.B]{Cirac2021Matrix}. These projections are not constructed
+    here \cite{gap:cpgsv21_minimally_entangled_states}.
+\end{theorem}
+\begin{proof}\leanok
+    Write $M_a$ for the matrix of coefficients of $\psi_a$. Then $M_aM_b^\dagger=M_aQ_aQ_bM_b^\dagger=0$
+    for $a\ne b$, so the reduced density matrix of $\psi$ is $\sum_ap_aM_aM_a^\dagger$. The summands
+    are carried by the $P_a$, whose products vanish, so their entropies add up. The last sum is
+    nonnegative, and it is zero only if one $p_a$ is $1$.
+\end{proof}
+
 \begin{definition}[Enlarged operators]%
     \label{def:peps_group_tube}
     \lean{TNLean.groupTube,
         TNLean.groupTubeProjector}
     \leanok
     Let $\rho\colon G\to\mathcal A$ be a homomorphism of a finite group to the
-    units of a complex algebra, for instance $\rho(g)=L_g^{\otimes N}$. The
-    enlarged operators are
-    \begin{align}
-        T_{g,h}=\rho(g)\otimes\ket{ghg^{-1}}\bra h,\qquad g,h\in G.
-        \label{eq:peps_group_tube}
-    \end{align}
+    units of a complex algebra. The
+    enlarged operators, on the right for $\rho(g)=L_g^{\otimes N}$, are
+    \begin{tnmath}
+        \begin{equation} T_{g,h}=\rho(g)\otimes\ket{ghg^{-1}}\bra h
+            = \tn{ L_g : gate, red & L_g : gate, red & \cdots & L_g : gate, red & & | : up=ghg^{-1}, down=h },\qquad g,h\in G.
+            \label{eq:peps_group_tube} \end{equation}
+    \end{tnmath}
     For $h\in G$ and a function $\chi$ on the centralizer $Z_G(h)$ let
     \begin{align}
         P_{h,\chi}=\frac{\chi(1)}{|Z_G(h)|^2}\sum_{k\in G}\sum_{g\in Z_G(h)}
@@ -210,6 +265,28 @@
     combination $\sum_\chi c_{h,\chi}e_\chi$, and $z=\sum c_{h,\chi}P_{h,\chi}$.
     In particular $zP_{h,\chi}=c_{h,\chi}P_{h,\chi}$. If $z^2=z$ and
     $zP_{h,\chi}=z$, then $c_{h,\chi}\in\{0,1\}$ or $P_{h,\chi}=0$.
+\end{proof}
+
+\begin{theorem}[Central idempotents from one generic element]
+    \label{thm:generic_central_element}
+    \lean{CompleteOrthogonalIdempotents.exists_mvPolynomial_separating,
+        CompleteOrthogonalIdempotents.mem_eigenspace_mulLeft_iff,
+        CompleteOrthogonalIdempotents.eq_aeval_lagrange_basis}
+    \leanok
+    Let $e_1,\dots,e_r$ be nonzero orthogonal idempotents with sum $1$ in an algebra $\mathcal A$ over
+    a field, for example the minimal central idempotents of a finite-dimensional $C^*$-algebra, and
+    let $b_1,\dots,b_m$ have the same span, for example a basis of the centre. There is a nonzero
+    polynomial $p$ such that for all $t$ with $p(t)\ne0$
+    \begin{align*}
+        x=\sum_kt_kb_k=\sum_ic_ie_i\qquad\text{with different }c_i.
+    \end{align*}
+    Then the ideals $e_i\mathcal A$ are the eigenspaces of the multiplication by $x$, and
+    $e_i=\prod_{j\ne i}(x-c_j)/(c_i-c_j)$. So the idempotents are found by diagonalizing the
+    multiplication by a generic combination \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    The coefficients $c_i(t)$ are linear forms. They are pairwise different because each $e_i$ is some
+    $\sum_kt_kb_k$. Take for $p$ the product of the differences $c_i-c_j$.
 \end{proof}
 
 \begin{corollary}[Sector projectors of the toric code]%

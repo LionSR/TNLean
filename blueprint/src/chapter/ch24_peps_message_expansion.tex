@@ -5,6 +5,10 @@ The identities below justify the preliminary message expansion in
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} on the transmitted register and an
 arbitrary spectator memory, with no bound on the spectator dimension.
 
+\begin{tntensors}
+    \tndefine{\ket}{|e_i\rangle : up, left=none, right=none}
+    \tndefine{\bra}{\langle e_i| : down, left=none, right=none}
+\end{tntensors}
 \begin{definition}[A local bra and a message summand]
     \label{def:peps_local_message_summand}
     \lean{QuantumCircuit.Party.Word.localDiscard}
@@ -47,11 +51,9 @@ arbitrary spectator memory, with no bound on the spectator dimension.
     \leanok
     Summing the message summands over $(e_i)_{i\in I}$ gives the identity
     transfer from $a$ to $b$:
-    \begin{align}
-        \sum_{i\in I} |e_i\rangle_b\langle e_i|_a\otimes I_K
-        =I_{H\otimes K}.
-        \label{eq:peps_exact_message_identity}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \sum_{i\in I} \tn[down={a,K},up={b,K}]{ \ket & | \\ \bra & | } = \tn[down={a,K},up={b,K}]{ | & | } = I_{H\otimes K}. \label{eq:peps_exact_message_identity} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -263,12 +265,11 @@ parties, using message monomials as in
     $q_j=\prod_{t=1}^{m_j}d_{j,t}$, then $|\widetilde L|=\sum_j q_j$ and
     $\sum_{(c,N)\in\widetilde L}|c|=\sum_j|c_j|q_j$. If $|L|\le K$,
     $m_j\le m$, and $d_{j,t}\le D$ ($D\ge 1$), then
-    \begin{align}
+    \begin{align*}
         |\widetilde L| & \le KD^m,                    &
         \sum_{(c,N)\in\widetilde L}|c|
                        & \le D^m\sum_{(c,M)\in L}|c|,
-        \label{eq:peps_message_gate_size}
-    \end{align}
+    \end{align*}
     and if $|c_j|\le C$ ($C\ge 0$), then $\sum_{(c,N)\in\widetilde L}|c|\le KCD^m$.
 \end{lemma}
 \begin{proof}

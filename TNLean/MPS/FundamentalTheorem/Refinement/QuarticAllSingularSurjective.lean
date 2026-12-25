@@ -566,36 +566,6 @@ theorem allSingular_rank_three_dim_u_eq_three_normalized_fin_four
   · exact Or.inr (normalized_koszul_branch S1 hES1 hvForm hA0S hA1S hA2S hA0u hA1u hA2u
       hA0_10 hA1_01 hA02 hA12 hA01 hwEq hKerU hI4_gen hPhi0)
 
-private theorem mul_blockDiag31One_apply_three (M : Mat4) (B : Mat3) (i : Fin 4) :
-    (M * blockDiag31One B) i 3 = M i 3 := by
-  rw [Matrix.mul_apply, Fin.sum_univ_four]
-  change M i 0 * 0 + M i 1 * 0 + M i 2 * 0 + M i 3 * 1 = _; ring
-
-private theorem blockDiag31One_mul_apply_three (A : Mat3) (M : Mat4) (j : Fin 4) :
-    (blockDiag31One A * M) 3 j = M 3 j := by
-  rw [Matrix.mul_apply, Fin.sum_univ_four]
-  change 0 * M 0 j + 0 * M 1 j + 0 * M 2 j + 1 * M 3 j = _; ring
-
-private theorem blockDiag31One_conj_col (A B : Mat3) (M : Mat4) (i : Fin 3) :
-    (blockDiag31One A * M * blockDiag31One B) i.castSucc 3 =
-      (A *ᵥ fun k : Fin 3 => M k.castSucc 3) i := by
-  rw [mul_blockDiag31One_apply_three, Matrix.mul_apply, Fin.sum_univ_four, Matrix.mulVec,
-    dotProduct, Fin.sum_univ_three]
-  match i with
-  | 0 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
-  | 1 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
-  | 2 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
-
-private theorem blockDiag31One_conj_row (A B : Mat3) (M : Mat4) (j : Fin 3) :
-    (blockDiag31One A * M * blockDiag31One B) 3 j.castSucc =
-      (Bᵀ *ᵥ fun k : Fin 3 => M 3 k.castSucc) j := by
-  rw [Matrix.mul_assoc, blockDiag31One_mul_apply_three, Matrix.mul_apply, Fin.sum_univ_four,
-    Matrix.mulVec_transpose, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
-  match j with
-  | 0 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
-  | 1 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
-  | 2 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
-
 private theorem skewNormal_mulVec (u : Vec3) :
     ((Matrix.of ![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]] : Mat3) *ᵥ u) = ![-u 1, u 0, 0] := by
   funext i

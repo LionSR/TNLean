@@ -50,7 +50,7 @@ with their exponents, are unchanged.
 | `dg_sampling_size_le_poly` | `DGCostData.isPolyBigO_sampleSize` |
 | `dgTree_step3_bout_le_poly` | `DGCostData.isPolyBigO_refinement`, `DGCostData.isPolyBigO_trimRadius_inv` |
 | `dgTree_node_and_loop_bonds_le_poly`, `dgMergeNodeCost_le_mul_pow`, `dgStep3Cost_le_mul_pow`, `max_mul_energyEstimateCost_le_mul_pow`, `dgAlgorithmCostBound_assemble_poly`, `dgAlgorithmCostBound_le_poly_of_bounds` | `isPolyBigO_dgAlgorithm_cost` |
-| `dg_log_inv_beta_le` | `dgAlgorithm_inv_sq_beta_bounds`, which states the same bound |
+| `dg_log_inv_beta_le` | `dgAlgorithm_beta_bounds`, which states the same bound |
 
 ## Left for later
 

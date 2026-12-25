@@ -6,12 +6,20 @@
 
 The bootstrap lemma of \cite{Hastings2007AreaLaw} converts overlap of a ground
 state with a mixture of bounded-Schmidt-rank states into a cut-entropy bound in
-three steps: approximate factorization of the ground-state projector maps the
+three steps: approximate factorization of the ground-state projector
+\cite[Lemma~1]{Hastings2007AreaLaw} maps the
 mixture to higher-rank mixtures with large overlap, overlap at each scale bounds
 the Schmidt tail, and the entropy under geometric tail constraints is
-maximized. Combining these steps with \cite[Lemma~1]{Hastings2007AreaLaw} yields
-the chain bootstrap bound.
+maximized.
 
+\begin{tntensors}
+    \tndeclare{X}{gate, orange, wide=5}
+    \tndeclare{\psi}{state, gray, wide=8}
+    \tndeclare{O_B}{gate, orange, wide=6}
+    \tndeclare{O_L}{gate, blue, wide=4}
+    \tndeclare{O_R}{gate, blue, wide=5}
+    \tndeclare{\psi_i}{state, gray, wide=9}
+\end{tntensors}
 \begin{lemma}[Gibbs' inequality]
     \label{thm:hastings_gibbs_inequality}
     \lean{Entropy.probabilityEntropy_le_sum_mul_neg_log}
@@ -167,7 +175,12 @@ the chain bootstrap bound.
     \end{align}
     one-sided operators do not increase rank. By
     Lemma~\ref{thm:chain_cut_rank_growth}, shifting a cut by $m$ sites changes
-    $r_k$ by at most $q^m$, and $X$ is one-sided across cut $k+m$, so
+    $r_k$ by at most $q^m$, and $X$ is one-sided across cut $k+m$, as for
+    $k=3$ and $m=2$ on eight sites in
+    \begin{tnmath}
+        \[ X\psi = \tn{ X & & & & & | & | & | \\ \psi & & & & & & & \\ k : cut \on (3.5,.4)..(3.5,2.6) \\ k+m : cut \on (5.5,.4)..(5.5,2.6) } , \]
+    \end{tnmath}
+    so
     \begin{align}
         r_k(X\psi)\le q^m\,r_{k+m}(X\psi)\le q^m\,r_{k+m}(\psi)
         \le q^{2m}\,r_k(\psi).
@@ -297,7 +310,12 @@ the chain bootstrap bound.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_bootstrap_overlap,thm:hastings_supported_cut_rank,thm:hastings_terminal_cut_rank}
-    For $j+s\le L$, set $O=O_BO_LO_R$ at $m=s$: each $O\psi_i$ has Schmidt rank
+    For $j+s\le L$, set $O=O_BO_LO_R$ at $m=s$. Of the three factors only $O_B$
+    acts across the cut, as for $j=4$ and $s=2$ on nine sites in
+    \begin{tnmath}
+        \[ O\psi_i = \tn{ O_B & & & & & & | & | & | \\ O_L & & & & O_R & & & & \\ \psi_i & & & & & & & & \\ j : cut \on (4.5,.4)..(4.5,3.6) } . \]
+    \end{tnmath}
+    Each $O\psi_i$ has Schmidt rank
     at most $kq^{2s}$ by Lemma~\ref{thm:hastings_supported_cut_rank}, and
     Lemma~\ref{thm:hastings_bootstrap_overlap} with
     $\epsilon=C_1e^{-s/\xi'}<\sqrt P$ gives the overlap for
@@ -336,7 +354,7 @@ the chain bootstrap bound.
     \lean{TNLean.MPS.AreaLaw.Hastings.entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt}
     \leanok
     \uses{def:hastings_factorization_at,def:hastings_bootstrap_remainder}
-    If $\|\Omega\|=1$ on an $L$-site chain of local dimension $q\ge2$ admits an
+    If $\|\Omega\|=1$ on an $L$-site chain of local dimension $q\ge1$ admits an
     approximate factorization (Definition~\ref{def:hastings_factorization_at})
     of $|\Omega\rangle\langle\Omega|$ at cut $j$ with error $C_1e^{-m/\xi'}$
     ($\xi'>0$, $C_1\ge1$) for every $m$ with $j+m\le L$, then
@@ -349,7 +367,8 @@ the chain bootstrap bound.
     $\{j-m,\dots,j+m-1\}$, hence on the larger set $\{0,\dots,j+m-1\}$
     (Lemma~\ref{thm:hastings_factorization_bootstrap_form}). This is
     (\ref{eq:hastings_bootstrap_chain_stage_hyp}) for every $j+m\le L$, the
-    hypothesis of Lemma~\ref{thm:hastings_bootstrap_chain_stage}.
+    hypothesis of Lemma~\ref{thm:hastings_bootstrap_chain_stage} when $q\ge2$.
+    For $q=1$ the entropy is zero and the right side is nonnegative.
 \end{proof}
 
 \begin{lemma}[The bootstrap lemma]
@@ -369,13 +388,9 @@ the chain bootstrap bound.
         \label{eq:hastings_bootstrap}
     \end{align}
     where $\rho^0_{1,j}$ is the reduced ground state on the first $j$ sites.
-    This is an auxiliary form of the bootstrap inequality. Its physical
-    Lieb--Robinson velocity is $10\Delta E(1+c_RJ/\Delta E)$, which includes
-    a gap-dependent term and is not expressed as a fixed multiple of $J$.
-    Lemma~\ref{thm:hastings_bootstrap_source} gives Lemma~2 of
-    \cite[lines 280--311]{Hastings2007AreaLaw} using the common
-    interaction-proportional velocity. The distinction is recorded in
-    \cite{gap:hastings07_lemma1_decay_length}.
+    The Lieb--Robinson velocity here is $10\Delta E(1+c_RJ/\Delta E)$
+    \cite{gap:hastings07_lemma1_decay_length};
+    Lemma~\ref{thm:hastings_bootstrap_source} has a velocity proportional to $J$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_lemma1_endpoint,thm:hastings_bootstrap_factorization_at,thm:hastings_factorization_mono,lem:chain_entropy_inequalities}

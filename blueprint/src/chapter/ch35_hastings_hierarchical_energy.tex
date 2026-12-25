@@ -5,13 +5,17 @@
 
 At the end of the hierarchical construction,
 \cite[eq.~(hchy), lines 709--720]{Hastings2006Solving} bounds the energy of a
-final state from the final deficiency $b_h$. Below we first bound the energy of
-the normalized projection of the ground state from its norm deficiency
-(Section~\ref{sec:hastings05_hierarchical_projection}), and then prove
-eq.~(hchy) for every final state directly from the spectral windows, both for
-the open chain and (with one additional window on the closing link) for the
+final state from the final deficiency $b_h$. That deficiency
+(Section~\ref{sec:hastings05_hierarchical_projection}) controls the normalized projection of
+the ground state; for every final state the spectral windows give eq.~(hchy) directly, on
+the open chain and, with one additional window on the closing link, on the
 periodic chain \cite{gap:hastings05_hierarchical_energy}.
 
+\begin{tntensors}
+    \tndeclare{P_0^3}{gate, yellow, wide=8}
+    \tndeclare{P_0^2,P_1^2}{gate, yellow, wide=4}
+    \tndeclare{P_0^1,P_1^1,P_2^1,P_3^1}{gate, yellow, wide=2}
+\end{tntensors}
 \begin{lemma}[Energies of nearby unit vectors]
     \label{thm:hastings05_energy_nearby}
     \lean{Matrix.abs_re_inner_sub_re_inner_le}
@@ -295,8 +299,8 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     A vector is retained throughout a block of level zero if its projection
     keeps it. It is retained throughout a block of level $m+1$ if its
     projection keeps it and it is retained throughout both child blocks.
-    This describes membership in the nested local spectral spaces of the
-    hierarchical construction in~\cite[lines 668--704]{Hastings2006Solving}.
+    These are the nested local spectral spaces
+    of~\cite[lines 668--704]{Hastings2006Solving}.
 \end{definition}
 
 \begin{lemma}[The closing window preserves the hierarchy]
@@ -311,17 +315,19 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     $2^{m+1}$ supersites. Then a vector kept by a block projection is
     retained throughout that block. Every vector kept by the additional
     closing window is retained throughout the original tree.
-    Thus the periodic correction changes the retained space at the root
-    while preserving all retained spaces below it. It has the tree-shaped
-    representation called a generalized matrix product state in
-    \cite[lines 596--607 and 732--743]{Hastings2006Solving}. No bound on the
-    dimensions of the intermediate retained spaces is asserted there.
+    This is the tree-shaped representation called a generalized matrix product state in
+    \cite[lines 596--607 and 732--743]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
     If $PQ=Q$ and $Q\phi=\phi$, then $P\phi=PQ\phi=\phi$.
     The parent window is contained in the range of the product of its
     commuting child projections, so both children keep the vector.
-    Induction gives every node below the parent. The closing window is
+    Induction gives every node below the parent. For $h=3$, where
+    $P_k^0=1$, the root projection absorbs all projections below it:
+    \begin{tnmath}
+        \[ \tn{ P_0^3 & & & & & & & } = \tn{ P_0^3 & & & & & & & \\ P_0^2 & & & & P_1^2 & & & \\ P_0^1 & & P_1^1 & & P_2^1 & & P_3^1 & } . \]
+    \end{tnmath}
+    The closing window is
     contained in the final root projection, so the same induction applies.
 \end{proof}
 
@@ -331,6 +337,17 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     \leanok
     For edge operators $a_j$, where $a_j$ joins supersites $j-1$ and $j$,
     set $M_k^m=a_{(2k+1)2^m}$. Edge zero is reserved for the closing link.
+    For eight supersites the levels $m=0$, $1$ and $2$ are, from below,
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..8 \\
+                a_1 : span, label=above \on (1,2)..(2,2) \\
+                a_3 : span, label=above \on (3,2)..(4,2) \\
+                a_5 : span, label=above \on (5,2)..(6,2) \\
+                a_7 : span, label=above \on (7,2)..(8,2) \\
+                a_2 : span, label=above \on (2,3)..(3,3) \\
+                a_6 : span, label=above \on (6,3)..(7,3) \\
+                a_4 : span, label=above \on (4,4)..(5,4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Each internal edge occurs once]

@@ -19,6 +19,7 @@ import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 import QICLean.Spectral.Filter.SoftTruncationHardResidual
+import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 
 /-!
 # Actual low-soft-energy regional residuals
@@ -211,7 +212,8 @@ theorem exists_single_region_soft_truncation_residuals {L q l r : ℕ}
   have : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   obtain ⟨mu, w, hGw, hw, hGlow⟩ := exists_unit_eigenvector_minEigenvalue hG
   have hmu0 : 0 ≤ mu := hGpos.nonneg_of_normalized_eigenvector mu w hGw hw
-  have hmuE : mu ≤ E := le_of_smul_one_le_of_mulVec_eq ((le_iff.mpr hGlow).trans hGH) hHz hz
+  have hmuE : mu ≤ E := le_eigenvalue_of_posSemidef_shift _ _ _ z
+    (le_iff.mp ((le_iff.mpr hGlow).trans hGH)) hHz hz
   have hmu2 : mu ≤ 2 := hmuE.trans hE2
   refine ⟨mu, w, hG, hGpos, hGH, hw, hGw, hGlow, hmu0, hmuE, hmu2, ?_, ?_⟩
   · intro eta T heta hT

@@ -1,7 +1,7 @@
 \section{Uniform compression of message-containing constructions}
 \label{sec:peps_uniform_message_density}
 
-The original gate operators, private operations, and physical output are fixed throughout; expanding a message replaces the monomial list at its original gate occurrence while preserving the evaluated operator exactly.
+The gate operators, private operations, and physical output are fixed. Expanding a message in a basis replaces the monomial list at a gate and leaves the operator unchanged.
 
 \begin{definition}[Message expansions at the original gate occurrences]
     \label{def:peps_message_gate_lists}
@@ -49,7 +49,7 @@ The original gate operators, private operations, and physical output are fixed t
 \begin{proof}
     \leanok
     \uses{thm:peps_message_gate_eval}
-    By Lemma~\ref{thm:peps_message_gate_eval}, each message expansion preserves allowedness and evaluates to the same operator $\widetilde G_g$, leaving $\|\widetilde G_g-G_g\|\le\delta$ and all private and participant data unchanged.
+    By Lemma~\ref{thm:peps_message_gate_eval}, each message expansion preserves allowedness and evaluates to the same operator $\widetilde G_g$; private and participant data do not change.
 \end{proof}
 
 \begin{lemma}[Term counts after bounded message expansion]
@@ -84,15 +84,13 @@ The original gate operators, private operations, and physical output are fixed t
     \leanok
     \uses{def:peps_original_gate_construction,def:peps_message_gate_lists,def:peps_message_gate_approximation,def:peps_message_gate_resources}
     Fix a family of original distributed constructions on finite nonempty party sets with size parameter $L\ge2$, contractive original gates and private operations, $|C_g|\ne1$ at nonprivate gate occurrences, normalized product inputs, finite-dimensional private memories, gate arity and whole-lifetime participation $\le b$, and
-    \begin{align}
+    \[
         N_L\le C_NL^n,\qquad d_{L,j}\le C_DL^d.
-        \label{eq:peps_uniform_msg_poly_inputs}
-    \end{align}
+    \]
     Suppose that for every integer $q$, there exist $r_q,m_q,C_K(q),C_C(q),C_M(q),u(q),v(q),z(q)$ (independent of $L$) such that every original gate admits a local approximation of tolerance $\delta=L^{-q}$ (Definition~\ref{def:peps_message_gate_approximation}) with resource bounds
-    \begin{align}
+    \[
         \bigl(r_q,m_q,C_K(q)L^{u(q)},C_M(q)L^{z(q)},C_C(q)L^{v(q)}\bigr)
-        \notag
-    \end{align}
+        \]
     (Definition~\ref{def:peps_message_gate_resources}). Then for every $p>0$, there exist $r_p$, $C_p\ge0$, and an integer $\alpha_p>0$ (independent of $L$) such that every construction of size $L$ admits an operator tensor network $\sigma_L$ on the original party graph (with $\le 2b(b-1)$ incident virtual links per node, all link endpoints sharing an original nonprivate gate, and unnormalized physical output $\rho_L$) satisfying
     \begin{align}
         \lVert\sigma_L-\rho_L\rVert_1\le L^{-p},
@@ -108,11 +106,10 @@ The original gate operators, private operations, and physical output are fixed t
         thm:peps_message_expand_gate_approximation, thm:peps_message_expand_monomial_count,
         thm:peps_message_expand_termwise_bound, thm:peps_message_gate_bounds_mono}
     Writing $C_+=\max\{C,0\}$, fix $q=n+\lceil p\rceil+\lceil16(1+(C_N)_+)\rceil$ and replace $C_K(q),C_C(q),C_M(q)$ by their positive parts via Lemma~\ref{thm:peps_message_gate_bounds_mono}. With $D_M=(1+C_M(q))L^{z(q)}\ge1$ and $K=C_K(q)L^{u(q)}$, expanding all messages preserves local tolerance $L^{-q}$ (Lemma~\ref{thm:peps_message_expand_gate_approximation}) and yields pair-effect lists with term cap and coefficient bound (Lemmas~\cite[``Elementary monotonicity and ceiling bounds'']{QICLean2026Blueprint}, \ref{thm:peps_message_expand_monomial_count}, and~\ref{thm:peps_message_expand_termwise_bound})
-    \begin{align}
+    \begin{align*}
         K'=\left\lceil KD_M^{m_q}\right\rceil
-           & \le\bigl(1+C_K(q)(1+C_M(q))^{m_q}\bigr)L^{u(q)+z(q)m_q}, \notag \\
+           & \le\bigl(1+C_K(q)(1+C_M(q))^{m_q}\bigr)L^{u(q)+z(q)m_q}, \\
         C' & =C_K(q)C_C(q)(1+C_M(q))^{m_q}L^{u(q)+v(q)+z(q)m_q}.
-        \notag
-    \end{align}
+    \end{align*}
     Applying Lemma~\ref{thm:peps_uniform_approximate_operator_network} to these expanded lists gives (\ref{eq:peps_uniform_msg_compression_bound}).
 \end{proof}

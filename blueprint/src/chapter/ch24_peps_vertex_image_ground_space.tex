@@ -1,6 +1,12 @@
 \section{The common one-site image space}%
 \label{sec:peps_vertex_image_ground_space}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_n}{gate, gray, down[heavy]}
+    \tndeclare{L_1,L_n}{gate, blue, up[heavy]}
+    \tndeclare{\psi}{state, orange, wide=3}
+\end{tntensors}
+
 \begin{definition}[One-site image conditions]%
     \label{def:peps_vertex_image_ground_space}
     \lean{TNLean.PEPS.oneVertexPhysicalFamily,
@@ -46,16 +52,10 @@
     \leanok
     \uses{def:peps_vertex_image_ground_space}
     If every site map $A_v$ is injective, then
-    \[
-        \mathcal K_A=\operatorname{ran}T_A.
-    \]
-    More precisely, every $\psi\in\mathcal K_A$ satisfies
-    \[
-        \psi=T_A\Bigl(\bigotimes_v L_v\Bigr)\psi.
-    \]
-    This assertion holds for an arbitrary finite graph. It identifies
-    the product site image, before imposing virtual bond constraints;
-    it does not assert uniqueness of a PEPS parent ground state.
+    $\mathcal K_A=\operatorname{ran}T_A$. More precisely, on the vertices $1,\ldots,n$ every $\psi\in\mathcal K_A$ satisfies
+    \begin{tnmath}
+        \[ \tn{ \psi } = \tn{ A_1 & \cdots & A_n \\ L_1 & \cdots & L_n \\ \psi & & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -63,8 +63,8 @@
     For each $v$, the map $P_v=A_vL_v$ fixes exactly
     $\operatorname{ran}A_v$. Therefore its action at the vertex $v$,
     with the identity at all other vertices, fixes every vector in
-    $\mathcal K_A$. Multiplying these commuting actions gives
-    $\bigotimes_vP_v=T_A(\bigotimes_vL_v)$, proving the reconstruction
+    $\mathcal K_A$. The product of these commuting actions is
+    $T_A(\bigotimes_vL_v)$, which gives the reconstruction
     identity and the inclusion $\mathcal K_A\subseteq\operatorname{ran}T_A$.
     Conversely, $P_vA_v=A_v$ shows that every vector in
     $\operatorname{ran}T_A$ satisfies every one-site image condition.

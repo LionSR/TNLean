@@ -13,6 +13,10 @@ deficiencies are measured in norm rather than expectation so that the
 next-level normalization bound holds
 \cite{gap:hastings05_hierarchical_projection}. The full $h$-level hierarchy is
 in Section~\ref{sec:hastings05_hierarchy_levels}.
+\begin{tntensors}
+    \tndeclare{P_{2k}^1,P_{2k+1}^1}{gate, yellow, wide=2}
+    \tndeclare{M_k^1}{gate, orange, wide=2}
+\end{tntensors}
 
 \begin{definition}[Window projection]
     \label{def:hastings05_window_projection}
@@ -27,7 +31,7 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
 
 \begin{lemma}[The shifted operator]
     \label{thm:hastings05_shifted_hermitian}
-    \lean{Matrix.isHermitian_sub_ofReal_smul_one,
+    \lean{Matrix.IsHermitian.sub_smul_one,
         Matrix.ofReal_smul_one_eq_algebraMap,
         Matrix.isStarProjection_windowProjection}
     \leanok
@@ -211,6 +215,13 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \uses{def:hastings05_window_projection}
     For an orthogonal projection $Q$, $M=M^\dagger$, and $c,x\in\mathbb R$, set
     $P=QP_x(QMQ,c)$ \cite[lines 673--685]{Hastings2006Solving}.
+    In the hierarchy of Section~\ref{sec:hastings05_hierarchy_levels} the
+    projection $Q=P_{2k}^mP_{2k+1}^m$ is the product of the preceding
+    projections on the two halves of a block, and $M=M_k^m$ joins the halves.
+    For $m=1$, a block of four supersites,
+    \begin{tnmath}
+        \[ QMQ = \tn{ P_{2k}^1 & & P_{2k+1}^1 & \\ | & M_k^1 & & | \\ P_{2k}^1 & & P_{2k+1}^1 & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Restriction to the preceding subspace]
@@ -361,9 +372,8 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     and its bound is less than one if $r>4h\log3$.
     After one further window its bound is at most
     $(3^{h+1}-1)e^{-r/8}$, and is less than one if
-    $r>8(h+1)\log3$. The latter window controls the periodic closing link.
-    These are quantitative consequences of the corrected deficiency
-    recurrence~\cite{gap:hastings05_hierarchical_projection}.
+    $r>8(h+1)\log3$. The latter window controls the periodic closing
+    link~\cite{gap:hastings05_hierarchical_projection}.
 \end{lemma}
 \begin{proof}\leanok
     The sequence $\beta_m$ is increasing. For $m\le h$,
@@ -406,12 +416,9 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
                                   & \le9\cdot2^hK e^{-r/(4h)}\le\Delta/4, \\
         2^hJ_{\mathrm{eff}}e^{-r} & \le\Delta/8.
     \end{align*}
-    In particular $x_m\le\Delta/(4\cdot2^h)$ for every $m\le h$.
-    The effective coupling bound includes the fixed constants in the
-    local operator and residual estimates. This gives the explicit
-    order $h^2(1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\})$ asserted in
-    \cite[lines 709--720]{Hastings2006Solving}, with the deficiency correction
-    recorded above.
+    In particular $x_m\le\Delta/(4\cdot2^h)$ for every $m\le h$. This is the
+    order $h^2(1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\})$ of
+    \cite[lines 709--720]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
     There are $2^h-1$ tree windows and one closing window. Apply the
@@ -442,12 +449,9 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
         r_*\le512(\lceil\log_2N\rceil+2)^3
         \bigl(1+\max\{0,\log(CJ/\Delta)\}\bigr).
     \end{align*}
-    Thus a coupling bound growing linearly in the number of physical
-    terms still gives a length polynomial in the logarithm of that number.
-    This is the scalar estimate relevant to the higher-dimensional
-    discussion in \cite[lines 745--756]{Hastings2006Solving}; its use for
-    a particular grouping also requires the support and residual estimates
-    of that grouping.
+    A coupling bound growing linearly in the number of physical
+    terms still gives a length polynomial in the logarithm of that number, as in the
+    higher-dimensional discussion of \cite[lines 745--756]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
     Write $L=\lceil\log_2N\rceil$ and

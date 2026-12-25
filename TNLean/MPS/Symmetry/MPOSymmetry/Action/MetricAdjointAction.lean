@@ -71,12 +71,6 @@ theorem blockTransfer_sum {A : ∀ x, I → Matrix (n x) (n x) ℂ} {x z : X} {�
   simp only [blockTransfer, Matrix.mul_sum, Matrix.sum_mul]
   exact Finset.sum_comm
 
-omit [Fintype X] [∀ x, DecidableEq (n x)] in
-theorem blockTransfer_smul {A : ∀ x, I → Matrix (n x) (n x) ℂ} {x z : X} (c : ℂ)
-    (Y : Matrix (n x) (n z) ℂ) :
-    blockTransfer A x z (c • Y) = c • blockTransfer A x z Y := by
-  simp only [blockTransfer, Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum]
-
 /-- Fixed-point data of a family of blocks for one side of the transfer maps: `ρ x` spans the
 eigenspace of eigenvalue `r x`, and two different blocks with the same `r` share no eigenvector
 of that eigenvalue. -/

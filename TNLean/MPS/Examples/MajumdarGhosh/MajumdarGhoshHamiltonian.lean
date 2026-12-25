@@ -194,7 +194,7 @@ lemma majumdarGhoshTerm_eigen_iff_coords (v : NSiteSpace (Fin 2) 3) :
     have h111 := h ![1, 1, 1]
     have h001 := h ![0, 0, 1]
     have h011 := h ![0, 1, 1]
-    simp only [Matrix.vec3_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
+    simp only [Matrix.cons_cons_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
       Matrix.vec3_comp_swap_zero_two] at h000 h111 h001 h011
     refine ⟨?_, ?_, ?_, ?_⟩
     · linear_combination h000 / 3
@@ -203,7 +203,7 @@ lemma majumdarGhoshTerm_eigen_iff_coords (v : NSiteSpace (Fin 2) 3) :
     · linear_combination h011
   · rintro ⟨h000, h111, h1, h2⟩ σ
     rw [Matrix.eq_vecCons_fin_three σ]
-    simp only [Matrix.vec3_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
+    simp only [Matrix.cons_cons_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
       Matrix.vec3_comp_swap_zero_two]
     generalize σ 0 = a, σ 1 = b, σ 2 = c
     fin_cases a <;> fin_cases b <;> fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one]
@@ -257,7 +257,8 @@ def majumdarGhoshHamiltonian (N : ℕ) : NSiteSpace (Fin 2) N →ₗ[ℂ] NSiteS
   ∑ i : Fin N, spinExchange spinHalfOperator i (cyclicForwardSite i 1) +
     (1 / 2 : ℂ) • ∑ i : Fin N, spinExchange spinHalfOperator i (cyclicForwardSite i 2)
 
-private lemma cyclicForwardSite_ne {N : ℕ} (i : Fin N) {r r' : ℕ} (hr : r < N) (hr' : r' < N)
+/-- Two different offsets below `N` lead to different sites. -/
+lemma cyclicForwardSite_ne {N : ℕ} (i : Fin N) {r r' : ℕ} (hr : r < N) (hr' : r' < N)
     (hne : r ≠ r') : cyclicForwardSite i r ≠ cyclicForwardSite i r' := by
   intro h
   have h1 := offset_mod_eq i.isLt hr
@@ -273,7 +274,8 @@ private lemma cyclicForwardSite_one_bijective {N : ℕ} :
 
 /-- Every vector of the periodic three-site chain ground space satisfies, in every
 window, the three-site condition of `majumdarGhoshTerm_eigen_iff`. -/
-private lemma window_swap_sum_eq_zero {N : ℕ} (hN3 : 3 ≤ N) {ψ : NSiteSpace (Fin 2) N}
+theorem swap_add_swap_add_swap_eq_zero_of_mem_chainGroundSpace {N : ℕ} (hN3 : 3 ≤ N)
+    {ψ : NSiteSpace (Fin 2) N}
     (hψ : ψ ∈ chainGroundSpace majumdarGhoshTensor 3 N) (i : Fin N) (σ : Cfg 2 N) :
     ψ (σ ∘ Equiv.swap i (cyclicForwardSite i 1)) +
       ψ (σ ∘ Equiv.swap (cyclicForwardSite i 1) (cyclicForwardSite i 2)) +
@@ -323,7 +325,8 @@ theorem majumdarGhoshHamiltonian_apply_of_mem_chainGroundSpace {N : ℕ} (hN3 : 
     majumdarGhoshHamiltonian N ψ = (-(3 * N / 8) : ℂ) • ψ := by
   ext σ
   rw [majumdarGhoshHamiltonian_apply hN3,
-    Finset.sum_eq_zero fun i _ => window_swap_sum_eq_zero hN3 hψ i σ, Pi.smul_apply,
+    Finset.sum_eq_zero fun i _ =>
+      swap_add_swap_add_swap_eq_zero_of_mem_chainGroundSpace hN3 hψ i σ, Pi.smul_apply,
     smul_eq_mul]
   ring
 

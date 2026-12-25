@@ -4,9 +4,7 @@
 The principal entropy-defect density of
 \cite[Section~9, lines~380--384]{OpenAI2026AreaLaw} is a fixed multiple of
 $\varepsilon^{-1}(n^{e-\mu}+a^{1/4}(\log n)^{C_\ell})$.
-The rounded expression before the estimate of the window scale has
-$n^e/m$ in place of $n^{e-\mu}$. Both terms have a strict power margin
-at the final scanner exponents.
+With rounded scales, $n^e/m$ stands in place of $n^{e-\mu}$.
 
 \begin{lemma}[Uniform decay of the rounded principal density]
     \label{thm:arealaw-source-density-scale}
@@ -33,12 +31,11 @@ at the final scanner exponents.
     \end{align}
     Then $K\geq1$, and every $1\leq W\leq n^\omega$, with $a=W/K$,
     satisfies
-    \begin{align}
+    \begin{align*}
         \frac C\varepsilon
         \left(\frac{n^e}{m}+a^{1/4}(\log n)^{C_\ell}\right)
          & \leq n^{-r}.
-        \label{eq:density_scale_bound}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -57,12 +54,9 @@ at the final scanner exponents.
     Every fixed logarithmic power is smaller than any positive power:
     for $A\geq0$ and $p<q$, eventually
     $A n^p(\log n)^{C_\ell}\leq\tfrac12 n^q$.
-    Applying this bound with $q=-r-\nu$ to the two terms bounded in
-    (\ref{eq:density_scale_rounded}), with coefficients
-    $CC_m$ and $CC_K^{1/4}$ and logarithmic powers $0$ and $C_\ell$,
-    where the strict inequalities in (\ref{eq:density_scale_margins}) provide
-    the required gaps, adding the two half-bounds, and dividing by
-    $\varepsilon=n^{-\nu}>0$ gives (\ref{eq:density_scale_bound}).
+    By (\ref{eq:density_scale_margins}) this applies with $q=-r-\nu$ to both terms of (\ref{eq:density_scale_rounded}), with
+    coefficients $CC_m$, $CC_K^{1/4}$ and logarithmic powers $0$, $C_\ell$. Add the two halves and divide by
+    $\varepsilon=n^{-\nu}$.
 \end{proof}
 
 \begin{lemma}[Final rounded principal density]
@@ -77,13 +71,12 @@ at the final scanner exponents.
     for every $n\geq N$ and every $1\leq W\leq n^{1/20000}$,
     the rounded scales in (\ref{eq:density_scale_scales})
     satisfy $K\geq1$ and
-    \begin{align}
+    \begin{align*}
         \frac{C}{n^{-1/1000}}
         \left(\frac{n^{2/1000000}}{m}
         +\left(\frac WK\right)^{1/4}(\log n)^{C_\ell}\right)
          & \leq n^{-r}.
-        \label{eq:density_scale_final_bound}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}

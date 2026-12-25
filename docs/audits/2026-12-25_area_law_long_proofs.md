@@ -49,6 +49,18 @@ lines or more in these and the remaining directories. No existing statement was 
 - `ProjectorFactorization/RelativeEntropyGain.lean`. The factorization hypothesis is passed on
   directly rather than restated.
 - `Approximation/MPSApproximation.lean`. The square root of the tail bound is the root of a square.
+- `ChebyshevAGSP/Normalization.lean`. The lower bounds of the three reference sums pass to the regional
+  sums of any two cuts `a + 1 ≤ l ≤ a + 3`, `a + s - 2 ≤ r ≤ a + s`. The enlarged and the reference
+  arrangement had a theorem each; `aklv_normalization_le_regions` contains both.
+- `ProjectorFactorization/LemmaOneConstant.lean`. The passage to a Hamiltonian of gap one is one private
+  lemma, used by Lemma 1 and by its positive form.
+- `ProjectorFactorization/SchmidtTail/`. The bootstrap bounds for the von Neumann and the Rényi entropy
+  from a factorization at one cut assumed local dimension at least two, and each of their four
+  applications treated dimension one again. They now hold for every positive local dimension.
+- `ProjectorFactorization/IntervalMutualInformation.lean`. The position of the two intervals beside a cut
+  is one private lemma.
+- `LocalSolution/HierarchyApproximation.lean`. The count of states by the physical gap was proved with and
+  without an error; the exact statement is now deduced from the other.
 
 ## Read and left alone
 
@@ -78,8 +90,16 @@ parameter. An estimate up to an unspecified constant would prove a weaker statem
   `probabilityEntropy_le_aklvSequenceRankBound`, `robust_ground_of_clipped_ground_gap`.
 - `ProjectorFactorization/`: `errorBudget_core`, `le_of_lindbladUhlmann`.
 - `Entropy/`: `chainAreaLawConst_le_mul_log_cube`.
+- `ProjectorFactorization/`: `sum_exp_le`.
+- `LocalSolution/`: `hierarchyWindowEnergy_le_quarter_gap`.
+- `ChebyshevAGSP/`: `aklvAccuracyRankBound_log_le_lvv_separated`.
+- `LowEnergyAlgorithm/`: `interleaved_filter_ceil_bounds`, `interleaved_single_base_filter_tradeoff`,
+  `sharp_uniform_bandwidth_log_count`, `log_regional_energy_bond_le`.
 - `Approximation/`: `strip_bond_bound`.
 - `ViableSet/`: `bondTrimSet_witness_with_reserve`.
+- `LowEnergyAlgorithm/`: `finrank_spectralSpanLE_softTruncation_le`,
+  `exists_accuracy_physical_dg_viable_family`, `exists_five_region_soft_clusters`,
+  `norm_simultaneous_soft_reverse_residual`, `exists_improving_family_core`.
 
 Three further proofs were compared with their neighbours.
 

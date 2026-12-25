@@ -2,8 +2,8 @@
 \label{sec:source-actual-information}
 
 The sharp comparison at one charge point bounds the mutual information of the
-ground vector across the collar. The terminal entropy bounds remove the terms
-that depend on the charge point, and the replica limit is taken afterwards.
+ground vector across the collar. The terminal entropy bounds remove what depends on the charge point; then the replica
+limit is taken.
 The source is \emph{A two-dimensional area law from a global spectral gap},
 \texttt{08-scanner.tex}, lines 868--911 and 936--941, at revision
 \texttt{adc7f1241b42e322a6451854ab7e4b4c146bf78a}.
@@ -38,12 +38,9 @@ The source is \emph{A two-dimensional area law from a global spectral gap},
 
 \begin{proof}
     \leanok
-    Monotonicity gives
-    $\max(0,2S'+g_{\max})\leq2(S+c)+B_{\rm pre}$.
-    Substituting the displayed estimates into the first, smoothing, and defect
-    terms combines the two smoothing terms into
-    $\tau\bigl(2(S+c)+B_{\rm pre}\bigr)$, and adding the unchanged information
-    correction gives $2I\leq F+r$.
+    By monotonicity $\max(0,2S'+g_{\max})\leq2(S+c)+B_{\rm pre}$, and
+    $\tau G_{\rm pre}+2\tau\log d\leq\tau\bigl(2(S+c)+B_{\rm pre}\bigr)$. Substitute these and $\log d\leq S+c$ into the sharp
+    comparison and add $2c+C$.
 \end{proof}
 
 \begin{lemma}[The fixed-instance replica limit]
@@ -63,11 +60,7 @@ The source is \emph{A two-dimensional area law from a global spectral gap},
 \begin{proof}
     \leanok
     \uses{thm:sharp-information-scalar}
-    The right-hand side converges by continuity of addition, multiplication,
-    and division by the fixed scalars, so passing the eventual real inequality to
-    the limit gives the bound.  No convergence of selected stages or parameters is needed,
-    since the scalar right-hand side no longer depends on them.  This is only
-    the replica limit, with the physical size and weight already fixed.
+    The right-hand side is continuous in $r_k,u_k,l_k$, so the inequality passes to the limit.
 \end{proof}
 
 \begin{lemma}[Original-state information from one source-selected point]
@@ -116,7 +109,3 @@ The source is \emph{A two-dimensional area law from a global spectral gap},
     lets $k\to\infty$.
 \end{proof}
 
-The final size-power estimate and its geometric application are separate.
-In particular, the source target and positive-prefix inputs are still
-hypotheses; no safe-box entropy theorem, Proposition 9.6 or full area law is
-claimed by this result.

@@ -1,6 +1,10 @@
 \subsection{The four-block closure property}
 \label{sec:peps_full_four_cut_closure}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 The four blocks in \cite[Theorem~5.5]{Schuch2010PEPS} occupy
 $\Lambda=(\mathbb Z/2\mathbb Z)^2$ with eight labelled bonds (two between
 each adjacent pair of blocks). Each bond $e$ carries a finite virtual
@@ -23,13 +27,20 @@ finite physical alphabet $Y_v$.
     \begin{align}
         \mathcal I_A & =\bigcap_{c,r\in\mathbb Z/2\mathbb Z}
         \operatorname{im}\mathcal C_{A,C_{c,r}},
-        \label{eq:peps_full_four_cut_space}                  \\
+        \notag                  \\
         \zeta_A(g,h) & =\mathcal N_A((U_e(p^{g,h}_e))_e),
-        \label{eq:peps_full_four_cut_closure}                \\
+        \notag                \\
         \mathcal Z_A & =\spn_{\C}\{\zeta_A(g,h):gh=hg\}.
-        \label{eq:peps_full_four_cut_closure_span}
+        \notag
     \end{align}
-    Every bond is uncut in the cut $C_{c,r}$ of its base vertex.
+    Every bond is uncut in the cut $C_{c,r}$ of its base vertex, here the lower left one; one tensor $M$ closes the
+    eight cut endpoints:
+    \begin{tnmath}
+        \[ \operatorname{im}\mathcal C_{A,C_{c,r}}\ni\graph[gap=1.2]{ : face, yellow \face (.4,.4)..(4.6,4.6) \\ : face, paper \face (1.1,1.1)..(3.9,3.9) \\ \wire (1.1,y), (3.9,y) \for y=2..3 \\ \wire (x,1.1), (x,3.9) \for x=2..3 \\ : dot, gray \at (x,y) \for x=2..3, y=2..3 \\ "$M$" : text \at (2.5,.75) }
+            \qquad\qquad
+            \zeta_A(g,h)=\tn[lattice, periodic=xy, gap=1.2]{ \sites{2}{2} \\ g : red, label=none \along (.45,2.5), (2.55,2.5) \\ h : blue, label=none \along (2.5,.45), (2.5,2.55)
+                \\ "$g$" : red \at (.1,2.7) \\ "$h$" : blue \at (2.75,.1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Four-block and plaquette-cut closure for independently sized $G$-injective tensors]%

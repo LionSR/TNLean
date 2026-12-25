@@ -203,7 +203,7 @@ theorem norm_leftCutOperator_eq [NeZero q] {k : ℕ}
   classical
   have hform := hX.reindex_threeCutEquiv_eq_kronecker_one
     (interval_mono (le_refl 0) (Nat.sub_le k 1)) subset_rfl (fun _ ↦ 0)
-  have hn := l2_opNorm_reindex_equiv (gluingCut L q k) X
+  have hn := l2_opNorm_reindex (gluingCut L q k) (gluingCut L q k) X
   rw [hform] at hn
   change ‖leftCutOperator k X ⊗ₖ
     (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ)‖ = ‖X‖ at hn
@@ -278,9 +278,9 @@ private theorem gluing_hypotheses [NeZero q] {k : ℕ}
     exact hwE
   · have hr := hK.reindex_threeCutEquiv_eq_one_kronecker
       (interval_mono (le_refl 0) (Nat.sub_le k 1)) hDA (fun _ ↦ 0)
-    have hn : ‖reindex E E K‖ = ‖K‖ := l2_opNorm_reindex_equiv E K
-    rw [show reindex E E K = _ from hr, l2_opNorm_reindex_equiv] at hn
-    exact (l2_opNorm_one_kronecker (X := CutLeft L q k) _).symm.le.trans hn.le
+    have hn : ‖reindex E E K‖ = ‖K‖ := l2_opNorm_reindex E E K
+    rw [show reindex E E K = _ from hr, l2_opNorm_reindex] at hn
+    exact (l2_opNorm_one_kronecker (κ := CutLeft L q k) _).symm.le.trans hn.le
 
 /-- Numerical form of Lemma `l:leading` on the chain. If the left-energy objective of the
 supplied density is within `ξ` of that of the comparison state, then the conclusion of the
@@ -603,39 +603,15 @@ theorem exists_trimmed_witness_chain {k : ℕ}
             (Nat.sub_le k 1))) PV ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ x = x := by
   classical
-  rcases isEmpty_or_nonempty (Fin L → Fin q) with hσ | ⟨⟨σ⟩⟩
+  rcases isEmpty_or_nonempty (Fin L → Fin q) with hσ | hσ
   · exfalso
     have h0 : ψ = 0 := Subsingleton.elim _ _
     simp [h0] at hψ
   set e := ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k)
   set ψc := ManyBody.cutVector (X := fun _ ↦ Fin q) (interval L 0 k) ψ
   set uc := ManyBody.cutVector (X := fun _ ↦ Fin q) (interval L 0 k) u
-  -- The Hamiltonian in the cut coordinates.
-  have hL := hHL.cutOperator_eq_kronecker_one (B := interval L 0 k) subset_rfl (e σ).2
-  have hR := hHR.cutOperator_eq_one_kronecker (B := interval L 0 k) disjoint_compl_left (e σ).1
-  obtain ⟨A, A', hHc⟩ : ∃ (A : LeftBlockMatrix L q k)
-      (A' : Matrix (CutRight L q k) (CutRight L q k) ℂ),
-      ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) H =
-        A ⊗ₖ (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ) +
-          (1 : LeftBlockMatrix L q k) ⊗ₖ A' +
-          ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K :=
-    ⟨fun x x' ↦ ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) HL
-        (x, (e σ).2) (x', (e σ).2),
-      fun y y' ↦ ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) HR
-        ((e σ).1, y) ((e σ).1, y'),
-      by rw [hsplit, cutOperator_add, cutOperator_add, ← hL, ← hR]⟩
-  have hK1c : (1 - ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K).PosSemidef := by
-    have : (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k)
-        (1 - K)).PosSemidef := hK1.submatrix _
-    have h1 : ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) (1 - K) =
-        1 - ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) K := by
-      ext a b
-      simp [Matrix.one_apply]
-    rwa [h1] at this
-  have hHc0 : (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k) H -
-      (E₀ : ℂ) • 1).PosSemidef := by
-    rw [← cutOperator_sub_smul_one]
-    exact hH0.submatrix _
+  obtain ⟨⟨A, A', hHc⟩, hK1c, hHc0⟩ :=
+    exists_cutOperator_eq_kronecker_add_kronecker hsplit hHL hHR hK1 hH0
   have hEc := hE
   rw [← Entropy.inner_cutOperator (interval L 0 k)] at hEc
   have hψc : ‖ψc‖ = 1 := by rw [Entropy.norm_cutVector, hψ]

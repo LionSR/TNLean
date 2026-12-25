@@ -511,13 +511,13 @@ private theorem norm_semiRegularTwoByTwoRenormMatrix_le_one {w h : ℕ} [NeZero 
     Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ (hc (WithLp.toLp 2 v)).trans (one_mul _).ge
   rw [semiRegularTwoByTwoRenormMatrix]
   refine (Matrix.l2_opNorm_mul _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
-    ((Matrix.l2_opNorm_reindex_le _ _ _).trans hf')).trans
+    ((Matrix.l2_opNorm_reindex _ _ _).le.trans hf')).trans
       ((Matrix.l2_opNorm_mul _ _).trans ((mul_le_of_le_one_right (norm_nonneg _) ?_).trans ?_)))
   · exact Matrix.IsIsometry.l2_opNorm_le_one (twoByTwoDepthOneRenormMatrix_isUnitaryBetween _ _).1
   · refine Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦
       (Matrix.l2_opNorm_kronecker_one_mulVec_le _ (WithLp.toLp 2 v)).trans
         (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-    exact (Matrix.l2_opNorm_reindex_le _ _ _).trans
+    exact (Matrix.l2_opNorm_reindex _ _ _).le.trans
       ((Matrix.l2_opNorm_conjTranspose _).trans_le hc')
 
 open scoped Matrix.Norms.L2Operator in

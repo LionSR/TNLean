@@ -6,10 +6,21 @@
 
 \chapter{Renormalization fixed points of pure states}\label{ch:mps_rfp}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{V}{isometry, yellow}           % from one site to two
+    \tndeclare{V^\dagger}{coisometry, yellow}
+    \tndeclare{X}{matrix, red}
+\end{tntensors}
+
 Following \cite[Section~3]{Cirac2016MPDO_arXiv}, a matrix product state is a
 renormalization fixed point (RFP) when two-site blocking leaves its tensor
-invariant up to a physical isometry; this chapter equates that blocking
-relation with transfer-map idempotence, zero correlation length (ZCL), and
-the square-root isometry canonical form.
+invariant up to a physical isometry~$V$:
+\begin{tnmath}
+    \[ \tn{ A & A } = \tn{ V & \\ \coarse{2} A } \qquad\qquad \tn{ V^\dagger & \\ V & } = \tn{ | } \]
+\end{tnmath}
+Equivalently, the transfer map is idempotent, correlations do not depend on the distance (zero correlation length, ZCL),
+or the tensor has the square-root isometry canonical form.
 
 \input{chapter/ch26_mps_rfp_core}

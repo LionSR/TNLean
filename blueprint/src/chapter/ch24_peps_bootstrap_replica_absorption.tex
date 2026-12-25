@@ -3,7 +3,7 @@
 The proof of Proposition~9.5 in
 \cite[Section~9, lines~755--769]{OpenAI2026AreaLaw} takes the replica
 limit at each fixed physical scale before choosing the large-scale
-threshold. The following scalar statements express that order.
+threshold.
 
 \begin{lemma}[Absorption after the fixed-scale replica limit]
     \label{thm:area_law_bootstrap_replica_absorption}
@@ -11,41 +11,35 @@ threshold. The following scalar statements express that order.
     \leanok
     Let $S,C,\tau,E,B_u,B_l\in\mathbb R$ satisfy $S\ge0$, $C\ge0$,
     $\tau>0$ and
-    \begin{align}
+    \begin{align*}
         C(\tau+E/\tau)\le1.
-    \end{align}
+    \end{align*}
     Let $F,d,r_u,r_l,r_e$ be real sequences. Suppose that
     $r_u(k),r_l(k),r_e(k)$ tend to zero as $k\to\infty$, and that
     for every sufficiently large $k$,
-    \begin{align}
+    \begin{align*}
         d(k)                                        & \le E+r_e(k),     \\
         F(k)                                        & \le2S+B_u+r_u(k), \\
         \bigl(4-C(\tau+d(k)/\tau)\bigr)S-B_l-r_l(k) & \le F(k).
-    \end{align}
+    \end{align*}
     Then
-    \begin{align}
+    \begin{align*}
         S\le B_u+B_l.
-    \end{align}
-    The entropy $S$ and all fixed coefficients are independent of $k$.
-    The two bounds $B_u$ and $B_l$ include any substitutions of the typical entropy
-    and auxiliary dimension made before these scalar comparisons.
-\end{lemma}
+    \end{align*}
+    \end{lemma}
 \begin{proof}
     \leanok
     Since $C,S\ge0$ and $\tau>0$, the defect bound gives
-    \begin{align}
+    \begin{align*}
         C(\tau+d(k)/\tau)S
          & \le C(\tau+E/\tau)S+(C/\tau)Sr_e(k).
-    \end{align}
+    \end{align*}
     Combining the two comparisons therefore yields
-    \begin{align}
+    \begin{align*}
         \bigl(2-C(\tau+E/\tau)\bigr)S
          & \le B_u+B_l+r_u(k)+r_l(k)+(C/\tau)Sr_e(k).
-    \end{align}
-    The right-hand side tends to $B_u+B_l$, whereas the left-hand
-    side is constant. Passing to the limit gives the same inequality
-    without the three remainders. Finally,
-    $2-C(\tau+E/\tau)\ge1$ and $S\ge0$ imply the conclusion.
+    \end{align*}
+    The right-hand side tends to $B_u+B_l$, and $2-C(\tau+E/\tau)\ge1$, $S\ge0$.
 \end{proof}
 
 \begin{lemma}[One threshold for the bootstrap coefficient loss]
@@ -57,32 +51,25 @@ threshold. The following scalar statements express that order.
     $\nu=(1-e_0)/2000$. There is an integer $N\ge1$, depending
     only on these fixed coefficients, with the following property.
     For every integer $n\ge N$, put
-    \begin{align}
+    \begin{align*}
         \tau_n=n^{-\nu/4},\qquad E_n=C_E n^{-\nu/2}.
-    \end{align}
+    \end{align*}
     Then
-    \begin{align}
+    \begin{align*}
         0<\tau_n<\frac12,\qquad C(\tau_n+E_n/\tau_n)\le1.
-    \end{align}
-    This is the numerical threshold used after the fixed-scale
-    replica limit. It does not require a replica convergence rate
-    uniform in $n$.
-\end{lemma}
+    \end{align*}
+    \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:area_law_bootstrap_margins}
     The fixed parameter bounds give $\nu>0$. At positive integer
     scales, the quotient of powers gives
-    \begin{align}
+    \begin{align*}
         E_n/\tau_n           & =C_E n^{-\nu/4},     \\
         C(\tau_n+E_n/\tau_n) & =C(1+C_E)n^{-\nu/4}.
-    \end{align}
-    Both $\tau_n$ and the last expression tend to zero, so choosing
-    one threshold for the bounds $\tau_n<1/2$ and
-    $C(1+C_E)n^{-\nu/4}<1$ and enlarging it to at least one
-    gives $\tau_n>0$ and the asserted inequalities by positivity of $n$.
+    \end{align*}
+    Both $\tau_n>0$ and the last expression tend to zero.
 \end{proof}
-
 
 \begin{lemma}[Typical-entropy substitution after the rough comparisons]
     \label{thm:area_law_rough_typical_entropy_absorption}
@@ -93,47 +80,47 @@ threshold. The following scalar statements express that order.
     a region $X$, and a spectral set $E$ for its reduced density on $X$.
     Write $S=S_{\Omega_t}(X)$. Suppose that the selected mass $z$ is
     positive and that every selected eigenvalue $p_i$ satisfies
-    \begin{align}
+    \begin{align*}
         e^{-S-w}\le p_i\le e^{-S+w}.
-    \end{align}
+    \end{align*}
     Let $d_*=|E|$, let $\psi$ be the normalized selected Schmidt vector,
     with the selected Schmidt indices enumerated in its auxiliary register,
     and let $S'$ be the
     entropy of that register. Put $\eta=w-\log z$.
     Fix $C\ge0$, $0<\tau<1/2$, $a>0$, $E_{\rm def}\ge0$ and real
     bounds $B_{\rm sh},B_{\rm exc}$ such that
-    \begin{align}
+    \begin{align*}
         2C(\tau+E_{\rm def}/\tau)\le1.
-    \end{align}
+    \end{align*}
     Let $F,d,r_u,r_l,r_e$ be real sequences. Suppose that
     $r_u(k),r_l(k),r_e(k)$ tend to zero and that, for all sufficiently
     large $k$,
-    \begin{align}
+    \begin{align*}
         d(k) & \le E_{\rm def}+r_e(k),                                \\
         F(k) & \le2\log d_*-\log z+4B_{\rm sh}/z+4B_{\rm exc}+r_u(k), \\
         F(k) & \ge4S'-2C\bigl(\tau\log d_*+h(\tau)/a\bigr)
         -C\frac{d(k)}{\tau}\max\{0,2S'\}-r_l(k).
-    \end{align}
+    \end{align*}
     Before the shell and mismatch terms are estimated in
     \cite[Proposition~9.5]{OpenAI2026AreaLaw}, these comparisons imply
-    \begin{align}
+    \begin{align*}
         S\le7\eta-\log z+4B_{\rm sh}/z+4B_{\rm exc}+2Ch(\tau)/a.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_bootstrap_replica_absorption,thm:area_law_selected_schmidt_entropy_bounds}
     The selected auxiliary density has nonnegative entropy, so
     $\max\{0,2S'\}=2S'$. Applying the fixed-scale replica absorption
     theorem to $S'$, with coefficient $2C$ and additive terms
-    \begin{align}
+    \begin{align*}
         B_u & =2\log d_*-2S'-\log z+4B_{\rm sh}/z+4B_{\rm exc}, \\
         B_l & =2C\tau(\log d_*-S')+2Ch(\tau)/a,
-    \end{align}
+    \end{align*}
     gives
-    \begin{align}
+    \begin{align*}
         (3+2C\tau)S'\le(2+2C\tau)\log d_*+R,\qquad
         R=-\log z+4B_{\rm sh}/z+4B_{\rm exc}+2Ch(\tau)/a.
-    \end{align}
+    \end{align*}
     The selected-spectrum bounds
     $|S'-S|\le\eta$ and $|\log d_*-S|\le\eta$
     then imply $\eta\ge0$ and

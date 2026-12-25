@@ -1,6 +1,13 @@
 \section{The GHZ--blocked-cluster tensor}
 \label{sec:mpug_ghz_blocked_cluster}
 
+\begin{tntensors}
+    \tndeclare{A,A_x,A_y}{mps, gray}
+    \tndeclare{C}{mps, blue}                          % the once-blocked cluster state
+    \tndeclare{|x\rangle}{state, gray}                % a sector of the GHZ state
+    \tndeclare{U_g}{gate, yellow}
+    \tndeclare{V,V_{g,x}^\dagger,S,S_{g,x}^\dagger}{matrix, red}
+\end{tntensors}
 \begin{definition}[GHZ--blocked-cluster tensor and its two blocks]
     \label{def:mpug_ghz_blocked_cluster_tensor}
     \lean{MPSTensor.clusterBlocked,
@@ -13,23 +20,17 @@
     \leanok
     \discussion{7699}
     \uses{def:ghz_tensor,def:cluster_tensor,def:mps_independent_tensor_product}
-    Let $C=\{C^q\}_{q=0}^3$ be the once-blocked cluster-state tensor. The tensor
-    obtained by taking its independent tensor product with the GHZ tensor has
-    physical dimension $8$ and bond dimension $4$:
-    \begin{align}
-        A & =A^{\mathrm{GHZ}}\boxtimes C.
-        \label{eq:mpug_ghz_blocked_cluster_tensor}
-    \end{align}
-    For $x\in\{0,1\}$, let $E_x$ be the one-dimensional GHZ sector supported
-    at the physical value $x$. The two bond-dimension-$2$ tensors
-    \begin{align}
-        A_x & =E_x\boxtimes C
-    \end{align}
-    satisfy, for $p,x\in\{0,1\}$ and $q\in\{0,1,2,3\}$,
-    \begin{align}
-        A_x^{(p,q)} & =\delta_{p,x}C^q.
-        \label{eq:mpug_ghz_blocked_cluster_blocks}
-    \end{align}
+    Let $C=\{C^q\}_{q=0}^3$ be the once-blocked cluster-state tensor. Its
+    independent tensor product $A=A^{\mathrm{GHZ}}\boxtimes C$ with the GHZ
+    tensor, which is a copy tensor, has physical dimension $8$ and bond dimension
+    $4$. For $x\in\{0,1\}$, let $E_x$ be the one-dimensional GHZ sector supported
+    at the physical value $x$, and let $A_x=E_x\boxtimes C$, of bond dimension $2$.
+    For $p,x\in\{0,1\}$ and $q\in\{0,1,2,3\}$,
+    \begin{tnmath}
+        \begin{equation} \tn{ A : up*2={p,q} } = \tn{ \bullet : left, right, up=p, down=none & + : up=q \\ - & C }, \qquad\qquad
+            \tn{ A_x : up*2={p,q} } = \tn{ |x\rangle : up=p }\; \tn{ C : up=q } = \delta_{p,x}\, \tn{ C : up=q }.
+            \label{eq:mpug_ghz_blocked_cluster_blocks} \end{equation}
+    \end{tnmath}
     As in \cite[lines~4427--4479]{FrancoRubio2025MPUGauging}, their canonical
     direct sum is denoted $A_0\oplus A_1$.
     % Source anchor: arXiv:2502.20257, example:z4z2, eq:z4z2MPS and
@@ -46,22 +47,17 @@
     \discussion{7699}
     \uses{def:mpug_ghz_blocked_cluster_tensor,def:injective,def:is_bnt_locally_orthogonal}
     Each tensor $A_x$ is injective. For $x\neq y$ and every
-    $X\in\operatorname{Mat}_2(\C)$, their one-site mixed transfer map satisfies
-    \begin{align}
-        \mathcal E_{x,y}(X)
-         & =\sum_{p=0}^1\sum_{q=0}^3
-        A_x^{(p,q)}X\bigl(A_y^{(p,q)}\bigr)^\dagger
-        =0.
-        \label{eq:mpug_ghz_blocked_cluster_local_orthogonality}
-    \end{align}
-    Thus the two blocks are locally orthogonal as observed at
-    \cite[line~4481]{FrancoRubio2025MPUGauging}, and
-    \begin{align}
-        A_0\oplus A_1 & =A
-        \label{eq:mpug_ghz_blocked_cluster_direct_sum}
-    \end{align}
-    after identifying the direct-sum and product bond
-    coordinates.
+    $X\in\operatorname{Mat}_2(\C)$, their one-site mixed transfer map vanishes,
+    \begin{tnmath}
+        \begin{equation} \mathcal E_{x,y}(X) = \tn{ A_x & X) \\ \bar A_y & } = \delta_{x,y}\, \tn{ C & X) \\ \bar C & } = 0,
+            \label{eq:mpug_ghz_blocked_cluster_local_orthogonality} \end{equation}
+    \end{tnmath}
+    so the two blocks are locally orthogonal as observed at
+    \cite[line~4481]{FrancoRubio2025MPUGauging}. After identifying the direct-sum
+    and product bond coordinates,
+    \begin{align*}
+        A_0\oplus A_1 & =A.
+    \end{align*}
     % The Z4 x Z2 action, its action tensors and L-symbols are treated in the
     % lemmas below; the modified fusion operators and gauging are not.
 \end{lemma}
@@ -70,19 +66,15 @@
     \uses{def:mpug_ghz_blocked_cluster_tensor,def:injective,def:is_bnt_locally_orthogonal,thm:mps_word_span_tensor_product,thm:cluster_normal}
     The one-dimensional sector $E_x$ is injective, and injectivity is preserved
     by independent tensor products, so $A_x=E_x\boxtimes C$ is injective.
-    If $x\neq y$, formula~(\ref{eq:mpug_ghz_blocked_cluster_blocks}) makes
-    every summand in
-    (\ref{eq:mpug_ghz_blocked_cluster_local_orthogonality}) vanish: a physical
-    value $p$ cannot equal both $x$ and $y$. For $p,x,y\in\{0,1\}$,
-    $q\in\{0,1,2,3\}$, and $a,b\in\{0,1\}$, the direct-sum and product tensors
-    have the same entry in their canonical bond coordinates:
-    \begin{align}
-        (A_0\oplus A_1)^{(p,q)}_{(x,a),(y,b)}
-         & =A^{(p,q)}_{(x,a),(y,b)}
-        =\delta_{x,y}\delta_{p,x}C^q_{a,b}.
-    \end{align}
-    Equality of all entries proves
-    (\ref{eq:mpug_ghz_blocked_cluster_direct_sum}).
+    If $x\neq y$, a physical value $p$ cannot equal both $x$ and $y$ in
+    (\ref{eq:mpug_ghz_blocked_cluster_blocks}), which gives
+    (\ref{eq:mpug_ghz_blocked_cluster_local_orthogonality}). The entries of $A$ are
+    those of $A_0\oplus A_1$,
+    \begin{tnmath}
+        \[ \tn{ A : up*2={p,q}, left*2={x,a}, right*2={y,b} }
+            = \tn{ \bullet : left=x, right, up=p, down=none & + : up=q, right=y \\ - : left=a & C : right=b }
+            = \delta_{x,y}\delta_{p,x}\, \tn{ C : up=q, left=a, right=b }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[GHZ--cluster physical representation and virtual action table]
@@ -109,6 +101,10 @@
     $U_{(1,0)}=(X_1\otimes X_2)\mathrm{CNOT}_{1\to2}$ and
     $U_{(0,1)}=X_3$ generate a unitary representation of
     $G=\Z_4\times\Z_2$, with $U_{(2,0)}=X_2$.
+    \begin{tnmath}
+        \[ U_{(1,0)} = \circuit{ p : qubit & \bullet & X & \\ s : qubit & \oplus & X & \\ r : qubit & & & }, \qquad
+            U_{(0,1)} = \circuit{ p : qubit & & \\ s : qubit & & \\ r : qubit & X & }. \]
+    \end{tnmath}
     Put $g\cdot x=x+a\pmod 2$ for $g=(a,b)$ and $x\in\{0,1\}$.
     Let $V_{g,x}$ be given by the following table, where
     $Y=\left(\begin{smallmatrix}0&-i\\i&0\end{smallmatrix}\right)$:
@@ -122,18 +118,13 @@
     \end{center}
     Every $V_{g,x}$ is Hermitian and squares to the identity. For every
     physical index $i$, the blocks satisfy
-    \begin{align}
-        \sum_j (U_g)_{i,j} A_x^j
-         & =V_{g,x}A_{g\cdot x}^iV_{g,x}^{\dagger}.
-        \label{eq:mpug_ghz_cluster_block_covariance}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ U_g : up=i \\ A_x } = \tn{ V_{g,x} & A_{g\cdot x} : up=i & V_{g,x}^\dagger }.
+            \label{eq:mpug_ghz_cluster_block_covariance} \end{equation}
+    \end{tnmath}
     On the subgroup $H=\{(2a,b):a,b\in\{0,1\}\}$, the comparison with the
     cluster virtual representatives $W_{(b,a)}=Z^bX^a$ is
     $V_{(2a,b),x}=(-i)^{ab}W_{(b,a)}$.
-    The $L$-symbols, the nonextension of the stabilizer class and the failure
-    of block independence are treated in
-    Lemma~\ref{thm:mpug_ghz_cluster_l_symbols} and
-    Lemma~\ref{thm:mpug_ghz_cluster_not_block_independent}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -142,12 +133,10 @@
     and $(p,s,r+1)$, with coordinates added modulo two. Their permutations
     have orders four and two and commute. The corresponding permutation
     matrices are unitary and preserve multiplication.
-    Substituting $A_x^{(p,q)}=\delta_{p,x}C^q$ into
+    Substituting (\ref{eq:mpug_ghz_blocked_cluster_blocks}) into
     (\ref{eq:mpug_ghz_cluster_block_covariance}) and multiplying the matrices
     for each of the eight group elements and two block labels gives the
-    displayed table. Hermiticity and $V_{g,x}^2=\Id$ turn the forward action
-    on the physical index into the stated conjugation identity.
-    Finally, $ZX=iY$, so the only phase needed to compare the restriction
+    table. Finally, $ZX=iY$, so the only phase needed to compare the restriction
     with $Z^bX^a$ is $-i$ when $a=b=1$.
 \end{proof}
 
@@ -181,17 +170,16 @@
     In the setting of Lemma~\ref{thm:mpug_ghz_cluster_action_table}, put
     $S_{g,x}=V_{g,x}$, the action tensors $A^\Gamma_{g,x}$ of
     \cite[lines~4482--4487]{FrancoRubio2025MPUGauging}. Then
-    \begin{align}
-        \sum_j (U_g)_{i,j}A_x^j & =S_{g,x}^\dagger A_{g\cdot x}^iS_{g,x},
-        \qquad S_{e,x}=\Id,
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ U_g : up=i \\ A_x } = \tn{ S_{g,x}^\dagger & A_{g\cdot x} : up=i & S_{g,x} }, \qquad\qquad \tn{ S_{e,x} } = \tn{ - }, \]
+    \end{tnmath}
     each $S_{g,x}$ is unitary, and each is a Pauli word
     $i^{\alpha\beta}X^\alpha Z^\beta$, with $\beta=b$ for $g=(a,b)$. There are
     scalars $L^x_{g,h}$ with
-    \begin{align}
-        S_{g,h\cdot x}S_{h,x} & =L^x_{g,h}S_{gh,x},
-        \label{eq:mpug_ghz_cluster_l_symbols}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ S_{g,h\cdot x} & S_{h,x} } = L^x_{g,h}\, \tn{ S_{gh,x} }
+            \label{eq:mpug_ghz_cluster_l_symbols} \end{equation}
+    \end{tnmath}
     as at \cite[line~4366]{FrancoRubio2025MPUGauging}. They are compatible with
     the trivial three-cochain, normalized, and fourth roots of unity, so they
     take values in $\{\pm1,\pm i\}$ as stated at
@@ -209,14 +197,13 @@
     Hermitian. In the table, $\Id$, $X$, $Z$ and $Y=iXZ$ are the Pauli words
     with exponents $(0,0)$, $(1,0)$, $(0,1)$ and $(1,1)$. Using $X^2=Z^2=\Id$
     and $ZX=-XZ$,
-    \begin{align}
+    \begin{align*}
         \bigl(i^{\alpha\beta}X^\alpha Z^\beta\bigr)
         \bigl(i^{\alpha'\beta'}X^{\alpha'}Z^{\beta'}\bigr)
          & =i^{\alpha\beta+\alpha'\beta'+2\beta\alpha'
                 -(\alpha+\alpha')(\beta+\beta')}\,
         i^{(\alpha+\alpha')(\beta+\beta')}X^{\alpha+\alpha'}Z^{\beta+\beta'},
-        \notag
-    \end{align}
+    \end{align*}
     with exponents of $X$ and $Z$ added modulo two. The $X$ exponent of
     $S_{g,x}$ is additive along the action,
     $\alpha(gh,x)=\alpha(g,h\cdot x)+\alpha(h,x)$, as one checks on the
@@ -250,8 +237,7 @@
     after any joint scalar gauge, as asserted at
     \cite[line~4490]{FrancoRubio2025MPUGauging}. Block independence is meant
     here as the scalar condition on these $L$-symbols, with coefficients in
-    $\C^\times$; see \cite{gap:fbc25_mpu_action_stabilizer_source_audit}. The
-    modified fusion operators and the state-level gauging are not treated.
+    $\C^\times$; see \cite{gap:fbc25_mpu_action_stabilizer_source_audit}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -263,11 +249,10 @@
     nonzero by Lemma~\cite[``Commutator-phase non-triviality test'']{QICLean2026Blueprint}. If a two-cocycle
     $\Psi$ of $G$ restricted to $\psi$, then, $G$ being commutative,
     Lemma~\cite[``The commutator phase of a cocycle is a bicharacter'']{QICLean2026Blueprint} would give
-    \begin{align}
+    \begin{align*}
         \beta_\Psi(u^2,v) & =\beta_\Psi(u,v)^2=\beta_\Psi(u,v^2)
         =\beta_\Psi(u,e)=1,
-        \notag
-    \end{align}
+    \end{align*}
     against $\beta_\Psi(u^2,v)=\beta_\psi(u^2,v)=-1$. The class statement
     follows by Lemma~\cite[``Exact extension of a subgroup cocycle'']{QICLean2026Blueprint}. Finally, block
     independence would produce such a $\Psi$ by
@@ -280,9 +265,26 @@
 The simplest symmetry that is not onsite is the ring of controlled-$Z$ gates
 $U=\prod_j\mathrm{CZ}_{j,j+1}$ on a chain of qubits
 \cite[lines~3794--3968]{FrancoRubio2025MPUGauging}. Write
-$s(a,b)=(-1)^{ab}$ for bits $a,b$; these are the entries of $\sqrt2H$, and
-$s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
+$s(a,b)=(-1)^{ab}$ for bits $a,b$: these are the entries of $\sqrt2H$ and the
+phases of $\mathrm{CZ}\ket{a,b}$.
 
+\begin{tntensors}
+    \tndeclare{s}{matrix, yellow}                     % the signs (-1)^{ab} on a bond
+    \tndeclare{M}{mpo, blue}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_g}{mps, orange}
+    \tndeclare{C}{mps, green}                         % the gauged tensor
+    \tndeclare{Z,\mathcal G_g}{gate, yellow}
+    \tndeclare{V,V_g}{matrix, red}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{Y}{matrix, green}
+    \tndeclare{R}{mps, blue, taper-right, right[blue]}
+    \tndeclare{L}{mps, blue, taper-left, left[blue]}
+    \tndeclare{S}{mps, violet, bond[blue]}
+    \tndeclare{T_g,T_{gh},\widetilde T_g,\widetilde T_{gh}}{mpo, gray}
+    \tndeclare{T_h,\widetilde T_h}{mpo, blue}
+    \tndeclare{c_g,c_h,c_{gh}}{gate, yellow}
+\end{tntensors}
 \begin{definition}[The controlled-\texorpdfstring{$Z$}{Z} matrix product unitary]
     \label{def:mpug_controlled_z_tensor}
     \lean{ControlledZGauging.czSign,
@@ -295,14 +297,13 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     \leanok
     \uses{def:mpo_tensor}
     Following \cite[eq.~(CZ) and eq.~(deltas)]{FrancoRubio2025MPUGauging}, the
-    gate is a copy tensor $\delta_{ijr}$ on each qubit joined along the bond by
+    gate is a copy tensor on each qubit joined along the bond by
     $\sqrt2H$. Absorbing each $\sqrt2H$ into the site on its right gives the
     bond-two tensor
-    \begin{align}
-        M^{ij}_{lr} & =\delta_{ij}\,\delta_{rj}\,s(l,j),
-        \label{eq:mpug_controlled_z_tensor}
-    \end{align}
-    with output index $i$ and input index $j$. Together with the identity
+    \begin{tnmath}
+        \[ \tn{ M : up=i, down=j, left=l, right=r } = \tn{ s : left=l & \bullet : left, right=r, up=i, down=j }. \]
+    \end{tnmath}
+    Together with the identity
     tensor of bond dimension one, it gives the family $\{\Id,M\}$ over $\Z_2$.
 \end{definition}
 
@@ -324,7 +325,12 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
 
 \begin{proof}\leanok
     \uses{def:mps_tensor}
-    The product $A^{\ell_j}A^{\ell_k}$ is $v_k(j)\,v_je_k^{T}$, so the matrix
+    The product of two such letters is
+    \begin{tnmath}
+        \[ \tn{ A : up=\ell_j & A : up=\ell_k }
+            = \tn{ - & |v_j\rangle }\; \tn{ \langle j| & |v_k\rangle }\; \tn{ \langle k| & - }, \]
+    \end{tnmath}
+    so the matrix
     unit $e_le_k^T$ is the combination
     $\sum_j P_{jl}\,v_k(j)^{-1}A^{\ell_j}A^{\ell_k}$, where $P$ is the inverse
     of the matrix with columns $v_j$. For the amplitude, only the closed bond
@@ -361,9 +367,14 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
 
 \begin{proof}\leanok
     \uses{thm:mpug_anomaly_obstruction,thm:mps_forced_column_normality}
-    The outgoing bond of $M$ copies the input, so the periodic operator is the
-    product of the entries along the forced bonds, $s(t_k,t_{k+1})$ at each
-    site, and squares to the identity since $s^2=1$. The letter $(j,j)$ of $M$
+    The outgoing bond of $M$ copies the input, so the periodic operator is
+    \begin{tnmath}
+        \[ \tn[trace]{ M & \cdots & M }
+            = \tn[trace]{ s & \bullet : left, right, up, down & \cdots & s & \bullet : left, right, up, down }
+            = \prod_j\mathrm{CZ}_{j,j+1}, \qquad
+            \tn{ \bullet : right, up, down & s & \bullet : left, up, down } = \circuit[upward]{ & \\ \bullet & \bullet \\ & }, \]
+    \end{tnmath}
+    and squares to the identity since $s^2=1$. The letter $(j,j)$ of $M$
     has the single nonzero column $j$, equal to the column $j$ of $\sqrt2H$, an
     invertible matrix with no vanishing entry, so $M$ is normal by
     Lemma~\ref{thm:mps_forced_column_normality}. Every entry
@@ -386,14 +397,12 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     \leanok
     \uses{def:mpug_controlled_z_tensor}
     As in \cite[lines~3874--3896]{FrancoRubio2025MPUGauging}, let
-    \begin{align}
+    \begin{align*}
         A^0   & =\begin{pmatrix}1&0&0\\0&0&0\\0&1&1\end{pmatrix},    &
-        A^1   & =\begin{pmatrix}0&1&-1\\-1&0&0\\0&0&0\end{pmatrix},
-        \notag                                                         \\
+        A^1   & =\begin{pmatrix}0&1&-1\\-1&0&0\\0&0&0\end{pmatrix},                                                         \\
         A_g^0 & =\begin{pmatrix}0&-1&-1\\0&0&0\\-1&0&0\end{pmatrix}, &
         A_g^1 & =\begin{pmatrix}1&0&0\\0&-1&1\\0&0&0\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
     The gauged tensor has letters $C^{ie}=A^i$ and $C^{ig}=A_g^i$, with the
     gauge label written as a bit \cite[line~3966]{FrancoRubio2025MPUGauging}.
     The Gauss operator $\mathcal G_g=\mathrm{CZ}\otimes X\otimes X$ acts on two
@@ -413,29 +422,28 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     \uses{def:mpug_controlled_z_defect}
     The tensor $A$ is normal \cite[line~3885]{FrancoRubio2025MPUGauging}, and
     for all bits $i,j$ \cite[eq.~(Z2\_def)]{FrancoRubio2025MPUGauging},
-    \begin{align}
-        s(i,j)\,A^iA^j   & =A_g^iA_g^j, &
-        s(i,j)\,A_g^iA^j & =A^iA_g^j.
-        \label{eq:mpug_controlled_z_defect}
-    \end{align}
-    The Gauss operator satisfies $\mathcal G_g^2=\Id$ and fixes the two-site
-    contraction of the gauged tensor:
-    $\sum_x(\mathcal G_g)_{y,x}C^{x_1}C^{x_2}=C^{y_1}C^{y_2}$ for every pair
-    $y=(y_1,y_2)$ of gauged labels.
+    \begin{tnmath}
+        \begin{equation} \tn{ \bullet : right, up=i, down & s & \bullet : left, up=j, down \\ A & - & A } = \tn{ A_g : up=i & A_g : up=j }, \qquad
+            \tn{ \bullet : right, up=i, down & s & \bullet : left, up=j, down \\ A_g & - & A } = \tn{ A : up=i & A_g : up=j }.
+            \label{eq:mpug_controlled_z_defect} \end{equation}
+    \end{tnmath}
+    The Gauss operator satisfies $\mathcal G_g^2=\Id$ and, for every pair
+    $(y_1,y_2)$ of gauged labels,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ \mathcal G_g : wide=2, up={y_1,y_2} & \\ C & C }
+            = \tn[physical[heavy]]{ C : up=y_1 & C : up=y_2 }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_controlled_z_defect}
     The identities (\ref{eq:mpug_controlled_z_defect}) are identities of
     integer matrices, checked on the four pairs $(i,j)$. Twice every matrix
-    unit is a signed sum of at most four words of $A$ of length four, so the
-    words of length four span all matrices and $A$ is normal. By
-    (\ref{eq:mpug_controlled_z_defect}) and $s^2=1$, flipping both gauge labels
-    multiplies $C^{ia}C^{jb}$ by $s(i,j)$, which is the Gauss law in letters.
-    The operator $\mathcal G_g$ is the monomial matrix of the double gauge
-    flip with phases $s(i,j)$, so it is an involution, and its single nonzero
-    entry in each row turns the Gauss law in letters into the stated
-    invariance.
+    unit is a signed sum of at most four words of $A$ of length four, so $A$ is
+    normal. By (\ref{eq:mpug_controlled_z_defect}) and $s^2=1$, flipping both
+    gauge labels multiplies $C^{ia}C^{jb}$ by $s(i,j)$. The operator
+    $\mathcal G_g$ is the monomial matrix of this double flip with the phases
+    $s(i,j)$, so it is an involution and fixes the two-site contraction.
 \end{proof}
 
 \begin{lemma}[The split-index form of the gauged tensor]
@@ -454,20 +462,29 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     \leanok
     \uses{def:mpug_controlled_z_defect}
     Let
-    \begin{align}
+    \begin{align*}
         R^0 & =\begin{pmatrix}1&0\\0&0\\0&-1\end{pmatrix}, &
         R^1 & =\begin{pmatrix}1&0\\0&-1\\0&0\end{pmatrix}, &
         L^0 & =\begin{pmatrix}1&0&0\\0&-1&-1\end{pmatrix}, &
         L^1 & =\begin{pmatrix}0&1&-1\\1&0&0\end{pmatrix}.
-        \notag
-    \end{align}
-    Then $A^i=R^iL^i$, $A_g^i=R^iXL^i$, and $C^{ia}=R^iX^aL^i$, the internal
+    \end{align*}
+    Then
+    \begin{tnmath}
+        \[ \tn{ A : up=i } = \tn{ \ulcorner & \bullet : left, right, up=i, down=none & \urcorner \\ R & - & L }, \qquad
+            \tn{ A_g : up=i } = \tn{ \ulcorner & \bullet : left, right, up=i, down=none & \urcorner \\ R & X & L }, \]
+    \end{tnmath}
+    and $C^{ia}=R^iX^aL^i$, the internal
     tensor of the virtual representation $S_e=\Id$, $S_g=X$ of
-    \cite[lines~4073--4209]{FrancoRubio2025MPUGauging}. The split-index tensor
-    $S^{ab}=L^aR^b$ satisfies $XS^{ab}X=s(a,b)\,S^{ab}$, the identity of
-    \cite[lines~4002--4072]{FrancoRubio2025MPUGauging}. The source draws $L$
-    and $R$ without listing their entries; the matrices above are one choice
-    realizing the displayed identities.
+    \cite[lines~4073--4209]{FrancoRubio2025MPUGauging}. The split-index tensor $S$
+    satisfies the identity of
+    \cite[lines~4002--4072]{FrancoRubio2025MPUGauging},
+    \begin{tnmath}
+        \[ \tn{ S : up*2={a,b} } = \tn{ L : up=a & R : up=b }, \qquad
+            \tn{ X & S : up*2={a,b} & X }
+            = \tn[bond[blue]]{ \bullet : right, up=a, down & s : bond[ink] & \bullet : left, up=b, down \\ S : wide=3, up_2=none & & }. \]
+    \end{tnmath}
+    The source draws $L$ and $R$ without listing their entries; the matrices
+    above are one choice.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -490,24 +507,31 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     $A^i=R^iL^i$ through an intermediate bond of dimension $m$, with $R^i$ a
     $D\times m$ and $L^i$ an $m\times D$ matrix, and let
     $S^{ab}=L^aR^b$. On a ring of $N\geq1$ sites,
-    \begin{align}
-        \tr\bigl(A^{\sigma_0}A^{\sigma_1}\cdots A^{\sigma_{N-1}}\bigr)
-         & =\tr\bigl(S^{\sigma_0\sigma_1}S^{\sigma_1\sigma_2}\cdots
-        S^{\sigma_{N-1}\sigma_0}\bigr).
-        \label{eq:mps_split_index_trace}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 & \cdots & A : up=\sigma_{N-1} }
+            = \tn[trace, bond[blue]]{ S : wide=2, up={\sigma_0,\sigma_1} & & S : wide=2, up={\sigma_1,\sigma_2} & & \cdots & S : wide=2, up={\sigma_{N-1},\sigma_0} & }. \]
+    \end{tnmath}
     If $XY=YX=\Id$ and $XS_kY=c_kS_k$ for matrices $S_1,\dots,S_N$ and scalars
     $c_1,\dots,c_N$, then $X(S_1\cdots S_N)Y=(c_1\cdots c_N)\,S_1\cdots S_N$,
     and hence $c_1\cdots c_N\tr(S_1\cdots S_N)=\tr(S_1\cdots S_N)$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The product $A^{\sigma_0}\cdots A^{\sigma_{N-1}}$ regroups as
-    $R^{\sigma_0}\bigl(L^{\sigma_0}R^{\sigma_1}\bigr)\cdots
-        \bigl(L^{\sigma_{N-2}}R^{\sigma_{N-1}}\bigr)L^{\sigma_{N-1}}$, and the
-    trace is invariant under moving the rectangular factor $R^{\sigma_0}$ to
+    Regroup the factors of the ring:
+    \begin{tnmath}
+        \[ \tn[trace]{ \ulcorner & \bullet : left, right, up=\sigma_0, down=none & \urcorner & \ulcorner & \bullet : left, right, up=\sigma_1, down=none & \urcorner & & \ulcorner & \bullet : left, right, up=\sigma_{N-1}, down=none & \urcorner \\
+            R & - & L & R & - & L & \cdots & R & - & L \\ S : region, below \on (3,1)..(4,1) }. \]
+    \end{tnmath}
+    The trace is invariant under moving the rectangular factor $R^{\sigma_0}$ to
     the end. For the second statement insert $YX=\Id$ between consecutive
-    factors, and then use $YX=\Id$ once more after moving $X$ to the end
+    factors,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[bond[blue]]{ X & S_1 & S_2 & \cdots & S_N & Y } &= \tn[bond[blue]]{ X & S_1 & Y & X & S_2 & Y & \cdots & X & S_N & Y } \\
+            &= c_1\cdots c_N\, \tn[bond[blue]]{ S_1 & S_2 & \cdots & S_N },
+        \end{align*}
+    \end{tnmath}
+    and then use $YX=\Id$ once more after moving $X$ to the end
     inside the trace.
 \end{proof}
 
@@ -535,12 +559,11 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
 
 \begin{proof}\leanok
     \uses{lem:mps_split_index_trace,thm:mpug_controlled_z_split_index,thm:mpug_controlled_z_not_anomalous}
-    The formula for $S^{ab}$ is an identity of integer matrices. The
-    amplitude is the case $A^i=R^iL^i$ of
-    Lemma~\ref{lem:mps_split_index_trace}. Since $XS^{ab}X=s(a,b)\,S^{ab}$
-    and $X^2=\Id$, the second part of that lemma gives the invariance of each
-    amplitude under the phase, and the periodic operator of $M$ is the
-    diagonal matrix of these phases.
+    The formula for $S^{ab}$ is an identity of integer matrices, and the
+    amplitude is Lemma~\ref{lem:mps_split_index_trace} for $A^i=R^iL^i$. Since
+    $XS^{ab}X=s(a,b)\,S^{ab}$ and $X^2=\Id$, the second part of that lemma gives
+    the invariance of each amplitude under its phase, and the periodic operator
+    of $M$ is the diagonal matrix of these phases.
 \end{proof}
 
 \begin{lemma}[The onsite symmetry \texorpdfstring{$\prod_jZ_j$}{prod Z}]
@@ -556,10 +579,11 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     \leanok
     \uses{def:mpug_controlled_z_defect,def:twisted_tensor,def:on_site_symmetric}
     Let $\Z_2$ act on a qubit by $g\mapsto Z^g$, with
-    $Z=\operatorname{diag}(1,-1)$. Then
-    $\sum_jZ_{ij}A^j=(-1)^iA^i=VA^iV^{-1}$ for
-    $V=\operatorname{diag}(1,-1,-1)$, so the state generated by $A$ has the
-    onsite symmetry $\prod_jZ_j$ stated in
+    $Z=\operatorname{diag}(1,-1)$, and let $V=\operatorname{diag}(1,-1,-1)$. Then
+    \begin{tnmath}
+        \[ \tn{ Z \\ A } = \tn{ V & A & V^{-1} }, \]
+    \end{tnmath}
+    so the state generated by $A$ has the onsite symmetry $\prod_jZ_j$ stated in
     \cite[line~3970]{FrancoRubio2025MPUGauging}.
 \end{lemma}
 
@@ -587,18 +611,19 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     $V_g$ be the projective representation of $\Z_2\times\Z_2$ on the
     split-index bond with $V_{(1,0)}=Z$ and $V_{(0,1)}=X$, whose factor
     system is that of Definition~\ref{def:cluster_omega}. Then
-    \begin{align}
-        V_gS^{ab} & =\chi_g(a,b)\,S^{ab}V_g
-        \label{eq:mpug_controlled_z_combined_class}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn[bond[blue]]{ V_g & S : up*2={a,b} } = \chi_g(a,b)\, \tn[bond[blue]]{ S : up*2={a,b} & V_g }
+            \label{eq:mpug_controlled_z_combined_class} \end{equation}
+    \end{tnmath}
     for all $g$, $a$, $b$, and the class of this factor system in
     $H^2(\Z_2\times\Z_2,\C^\times)$ is nontrivial. This is the invariant
     behind the remark of \cite[line~3970]{FrancoRubio2025MPUGauging} that the
     state lies in the nontrivial symmetry-protected phase of the combined
-    $\Z_2\times\Z_2$ symmetry. That this class labels the phase is proved in
-    Theorem~\ref{thm:mpug_simps_pointwise_phase_classification} for gapped
-    paths whose ground states are exact matrix product states; for the
-    unrestricted statement see
+    $\Z_2\times\Z_2$ symmetry. In \cite{Stephen2024SIMPS} a phase is the set of
+    states related by finite-depth circuits of symmetric gates, and that no
+    such circuit joins this state to a symmetric product state is proved in
+    Corollary~\ref{cor:mpug_controlled_z_fdlu_obstructions}. For phases defined by gapped Hamiltonians see
+    Theorem~\ref{thm:mpug_simps_pointwise_phase_classification} and
     \cite{gap:fbc25_controlled_z_split_index_class_scope}.
 \end{lemma}
 
@@ -618,12 +643,12 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
         MPOTensor.GroupFamily.diagonalTwist}
     \leanok
     Let $g\mapsto T_g$ be a group family of matrix product operators on
-    $d$-level sites, and let $c:G\to(\C^\times)^d$ be a homomorphism.
-    Define
-    \begin{align}
-        D_g^{(N)}           & =\operatorname{diag}\left(\prod_{k=0}^{N-1}c_g(t_k)\right)_{t}, \\
-        \widetilde T_g^{ij} & =c_g(j)T_g^{ij}.
-    \end{align}
+    $d$-level sites, let $c:G\to(\C^\times)^d$ be a homomorphism, and write $c_g$
+    also for the diagonal matrix of the $c_g(j)$ on one site. Define, on $N$ sites,
+    \begin{tnmath}
+        \[ D_g^{(N)} = \tn{ c_g & c_g & \cdots & c_g }, \qquad\qquad
+            \tn{ \widetilde T_g : up=i, down=j } = \tn{ T_g : up=i \\ c_g : down=j }. \]
+    \end{tnmath}
     The bond dimensions of $T_g$ and $\widetilde T_g$ agree.
 \end{definition}
 
@@ -651,15 +676,23 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Pulling the scalar factors out of the ordered product gives
+    The factors $c_g(j)$ of the letters multiply to
     (\ref{eq:mpug_twist_operator}), and the homomorphism law for $c$ gives
-    (\ref{eq:mpug_twist_character}). Commuting
-    the middle factors in
-    $(O_g^{(N)}D_g^{(N)})(O_h^{(N)}D_h^{(N)})$ gives
-    (\ref{eq:mpug_twist_multiplication}).
+    (\ref{eq:mpug_twist_character}). Since $D_g^{(N)}$ commutes with $O_h^{(N)}$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ \widetilde T_g & \cdots & \widetilde T_g \\ \widetilde T_h & \cdots & \widetilde T_h }
+            &= \tn[trace]{ T_g & \cdots & T_g \\ c_g & \cdots & c_g \\ T_h & \cdots & T_h \\ c_h & \cdots & c_h }
+            = \tn[trace]{ T_g & \cdots & T_g \\ T_h & \cdots & T_h \\ c_g & \cdots & c_g \\ c_h & \cdots & c_h }
+            \\
+            &= \tn[trace]{ T_{gh} & \cdots & T_{gh} \\ c_{gh} & \cdots & c_{gh} }
+            = \tn[trace]{ \widetilde T_{gh} & \cdots & \widetilde T_{gh} },
+        \end{align*}
+    \end{tnmath}
+    which is (\ref{eq:mpug_twist_multiplication}).
     Each doubled-index letter is multiplied by a nonzero scalar, so the
-    spans of words at every length are unchanged. Applying the two
-    operators successively proves the assertion about invariant states.
+    spans of words at every length are unchanged and $\widetilde T_g$ is normal. A
+    state fixed by $D_g^{(N)}$ and by $O_g^{(N)}$ is fixed by their product.
 \end{proof}
 
 \begin{lemma}[The combined controlled-$Z$ representation on the qubit chain]
@@ -687,12 +720,17 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     \cite[line~3970]{FrancoRubio2025MPUGauging}. The resulting tensors have
     bond dimension $1$ when $q=0$ and $2$ when $q=1$. They form an exact
     normal representation, with unitary operators on every nonempty ring:
-    \begin{align}
+    \begin{align*}
         O_g^{(N)} & =U^q\left(\prod_jZ_j\right)^p
         =\operatorname{diag}\left(
         \prod_{k=0}^{N-1}\chi_g(t_k,t_{k+1})\right)_{t},
         \qquad t_N=t_0.
-    \end{align}
+    \end{align*}
+    The tensors of the two kinds are
+    \begin{tnmath}
+        \[ \tn{ Z^p : up=i, down=j } \quad (q=0), \qquad\qquad
+            \tn{ s & \bullet : left, right, up=i, down \\ & Z^p : down=j } \quad (q=1). \]
+    \end{tnmath}
     Here $\chi_g(a,b)=(-1)^{pa+qab}$ is the two-leg phase, while
     $c_g(a)=(-1)^{pa}$ is the on-site character. At $N=1$ the periodic
     convention gives the controlled-$Z$ factor $(-1)^{t_0^2}$.
@@ -704,10 +742,10 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
 
 \begin{proof}\leanok
     The controlled-$Z$ family is normal, and its diagonal periodic operators
-    commute with the on-site diagonal operators. Apply
-    Lemma~\ref{lem:mpug_diagonal_twist_normal}. The displayed diagonal entry
-    follows by multiplying the two phase products. Every factor is $1$ or
-    $-1$, proving unitarity, including on a ring of one site. The two known
+    commute with the on-site diagonal operators, so
+    Lemma~\ref{lem:mpug_diagonal_twist_normal} applies. The diagonal entry
+    is the product of the two phases; every factor is $\pm1$, which gives
+    unitarity, including on a ring of one site. The two known
     symmetries of $A$ imply its invariance. The product state is fixed
     because every nonzero amplitude has all physical labels zero.
     Normality and invariance give action reductions, and the invariant
@@ -725,6 +763,16 @@ controlled-$Z$ state to $\ket{0\cdots0}$, to any nonzero
 $\prod_j Z_j$-invariant product state, or to any trivial-class uniformly
 boundary-spanning split-index state at sufficiently large ring size.
 
+\begin{tntensors}
+    \tndeclare{Z}{gate, yellow}
+    \tndeclare{s}{matrix, yellow}
+    \tndeclare{C}{gate, gray, wide=8}
+    \tndeclare{M_L,M_R,E_L,E_R,K_L,K_R}{gate, orange, wide=2}
+    \tndeclare{O_L,O_R}{gate, green, wide=2}
+    \tndeclare{\psi_{\mathrm{SI}}(S,N),\varphi}{state, violet, wide=8}
+    \tndeclare{S}{mps, violet, bond[blue]}
+    \tndeclare{\rho(g_1),\rho(g_1)^{-1},\rho(g_2),\rho(g_2)^{-1}}{matrix, red}
+\end{tntensors}
 \begin{definition}[Locally symmetric bounded-range circuits and truncated $Z$-strings]
     \label{def:mpug_locally_symmetric_circuit}
     \lean{ControlledZGauging.zmod2SqGenZ,
@@ -788,10 +836,10 @@ boundary-spanning split-index state at sufficiently large ring size.
     $T$ under the combined $\Z_2\times\Z_2$ symmetry, there exist unitary
     operators $M_L$ supported on $B_L$ and $M_R$ supported on $B_R$, each
     commuting with every $O_g^{(N)}$, such that
-    \begin{align}
-        Z_I C & =M_L M_R C Z_I.
-        \label{eq:mpug_trunc_z_factorization}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ | & | & Z & Z & Z & Z & | & | \\ C & & & & & & & } = \tn{ | & M_L & & | & | & M_R & & | \\ C & & & & & & & \\ | & | & Z & Z & Z & Z & | & | }.
+            \label{eq:mpug_trunc_z_factorization} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     First let $C$ be a single layer, and write $C=V_LV_RV_0$, where $V_L$ and
@@ -805,16 +853,18 @@ boundary-spanning split-index state at sufficiently large ring size.
     commutes with $M_R$.
 
     In general, let $C=C_2C_1$ with $C_1$ the first layer, and let $M_L,M_R$
-    and $K_L,K_R$ be the operators obtained for $C_2$ and $C_1$. Then
-    \begin{align}
-        Z_IC_2C_1 & =M_LM_RC_2K_LK_RC_1Z_I
-        =\bigl(M_L\,C_2K_LC_2^\dagger\bigr)
-        \bigl(M_R\,C_2K_RC_2^\dagger\bigr)C_2C_1Z_I,
-        \notag
-    \end{align}
-    since $M_R$ and $C_2K_LC_2^\dagger$ have disjoint supports. Conjugation by
-    $C_2$ enlarges the balls $B(L,2r)$ and $B(R,2r)$ by at most $Tr$ and
-    preserves commutation with every $O_g^{(N)}$.
+    and $K_L,K_R$ be the operators obtained for $C_2$ and $C_1$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ | & | & Z & Z & Z & Z & | & | \\ C_2 & & & & & & & \\ C_1 & & & & & & & }
+            &= \tn{ | & M_L & & | & | & M_R & & | \\ C_2 & & & & & & & \\ | & | & Z & Z & Z & Z & | & | \\ C_1 & & & & & & & } \\
+            &= \tn{ | & M_L & & | & | & M_R & & | \\ C_2 & & & & & & & \\ | & K_L & & | & | & K_R & & | \\ C_1 & & & & & & & \\ | & | & Z & Z & Z & Z & | & | }.
+        \end{align*}
+    \end{tnmath}
+    Conjugation by $C_2$ enlarges the balls $B(L,2r)$ and $B(R,2r)$ by at most
+    $Tr$ and preserves commutation with every $O_g^{(N)}$. So $M_R$ and
+    $C_2K_LC_2^\dagger$ have disjoint supports, and the new operators are
+    $M_L\,C_2K_LC_2^\dagger$ and $M_R\,C_2K_RC_2^\dagger$.
 \end{proof}
 
 \begin{definition}[Split-index matrix product states and boundary spanning]
@@ -839,20 +889,23 @@ boundary-spanning split-index state at sufficiently large ring size.
     \leanok
     Given matrices $S^{ab}\in\MN{D}$ for $a,b\in\{0,1\}$, define the periodic
     split-index matrix product state on $N\geq1$ qubits by
-    \begin{align}
-        \ket{\psi_{\mathrm{SI}}(S,N)}_\sigma & =
-        \tr\bigl(S^{\sigma_0\sigma_1}S^{\sigma_1\sigma_2}\cdots
-        S^{\sigma_{N-1}\sigma_0}\bigr).
-        \label{eq:mpug_simps_state}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \ket{\psi_{\mathrm{SI}}(S,N)}_\sigma
+            = \tn[trace, bond[blue]]{ S : wide=2, up={\sigma_0,\sigma_1} & & S : wide=2, up={\sigma_1,\sigma_2} & & \cdots & S : wide=2, up={\sigma_{N-1},\sigma_0} & }.
+            \label{eq:mpug_simps_state} \end{equation}
+    \end{tnmath}
     Following \cite[Section~3.4]{Stephen2024SIMPS}, $S$ is split-index
     symmetric under a projective representation $\rho$ of $\Z_2\times\Z_2$ with
-    factor system $\omega$ if
-    \begin{align}
-        \rho(g_1)S^{ab}\rho(g_1)^{-1} & =(-1)^a S^{ab},    &
-        \rho(g_2)S^{ab}\rho(g_2)^{-1} & =(-1)^{ab} S^{ab}.
-        \label{eq:mpug_simps_sym}
-    \end{align}
+    factor system $\omega$ if, with $s(a,b)=(-1)^{ab}$,
+    \begin{tnmath}
+        \begin{align}
+                \tn[bond[blue]]{ \rho(g_1) & S : up*2={a,b} & \rho(g_1)^{-1} }
+                &= \tn[bond[blue]]{ Z : up=a & & | : up=b \\ S : wide=3, up_2=none & & }, \notag \\
+                \tn[bond[blue]]{ \rho(g_2) & S : up*2={a,b} & \rho(g_2)^{-1} }
+                &= \tn[bond[blue]]{ \bullet : right, up=a, down & s : bond[ink] & \bullet : left, up=b, down \\ S : wide=3, up_2=none & & }.
+            \label{eq:mpug_simps_sym}
+        \end{align}
+    \end{tnmath}
     For boundary bits $a,b\in\{0,1\}$ and an interior word
     $u=(u_0,\ldots,u_{\ell-1})\in\{0,1\}^\ell$, write
     $S(a,u,b)=S^{au_0}S^{u_0u_1}\cdots S^{u_{\ell-1}b}$. Call $S$
@@ -884,11 +937,10 @@ boundary-spanning split-index state at sufficiently large ring size.
     $u\in\{0,1\}^\ell$ with $s+\ell<N$. Let $\sigma[u]$ be obtained from
     $\sigma$ by replacing the labels of the window $s+1,\ldots,s+\ell$ by $u$.
     For $i\leq j$ write
-    \begin{align}
+    \begin{align*}
         S_\sigma[i,j) & =S^{\sigma_i\sigma_{i+1}}S^{\sigma_{i+1}\sigma_{i+2}}
         \cdots S^{\sigma_{j-1}\sigma_j}.
-        \notag
-    \end{align}
+    \end{align*}
     \begin{enumerate}
         \item $S_\sigma[i,j)\,S_\sigma[j,k)=S_\sigma[i,k)$ and
               $\ket{\psi_{\mathrm{SI}}(S,N)}_\sigma=\tr S_\sigma[0,N)$.
@@ -933,7 +985,11 @@ boundary-spanning split-index state at sufficiently large ring size.
     $R=3W+4+\ell$, $C_L=[1,2W+1]$, and $C_R=[2W+4+\ell,4W+4+\ell]$. Suppose
     operators $E_L$ supported on $C_L$ and $E_R$ supported on $C_R$ satisfy
     $U_2 E_L=\beta E_L U_2$ for some $\beta\in\C$ and
-    $E_L E_R\ket{\psi_{\mathrm{SI}}(S,N)}=Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$.
+    $E_L E_R\ket{\psi_{\mathrm{SI}}(S,N)}=Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$,
+    \begin{tnmath}
+        \[ \tn{ | & E_L & & | & | & E_R & & | \\ \psi_{\mathrm{SI}}(S,N) & & & & & & & }
+            = \tn{ | & | & Z & Z & Z & Z & | & | \\ \psi_{\mathrm{SI}}(S,N) & & & & & & & }. \]
+    \end{tnmath}
     Then $\beta$ equals the commutator phase
     $\omega(g_1,g_2)/\omega(g_2,g_1)$ of $\omega$.
 \end{lemma}
@@ -1024,7 +1080,15 @@ boundary-spanning split-index state at sufficiently large ring size.
     supported near $L$ and $R$ with $U_2O_L=\beta O_LU_2$. With $M_L,M_R$ from
     Lemma~\ref{lem:mpug_trunc_z_boundary_factorization}, put
     $E_L=M_L(C O_L C^\dagger)$ and $E_R=M_R(C O_R C^\dagger)$. Then
-    $E_LE_RC=M_LM_RC\,O_LO_R$, so $E_LE_R$ acts as $Z_{[L,R]}$ on
+    \begin{tnmath}
+        \begin{align*}
+            & \tn{ | & E_L & & | & | & E_R & & | \\ C & & & & & & & \\ \varphi & & & & & & & }
+            = \tn{ | & M_L & & | & | & M_R & & | \\ C & & & & & & & \\ | & O_L & & | & | & | & O_R & \\ \varphi & & & & & & & }
+            \\ & \quad = \tn{ | & M_L & & | & | & M_R & & | \\ C & & & & & & & \\ | & | & Z & Z & Z & Z & | & | \\ \varphi & & & & & & & }
+            \by{\eqref{eq:mpug_trunc_z_factorization}} \tn{ | & | & Z & Z & Z & Z & | & | \\ C & & & & & & & \\ \varphi & & & & & & & },
+        \end{align*}
+    \end{tnmath}
+    so $E_LE_R$ acts as $Z_{[L,R]}$ on
     $\ket{\psi_{\mathrm{SI}}(S,N)}$, and $U_2E_L=\beta E_LU_2$ because $C$ and
     $M_L$ commute with $U_2$. Lemma~\ref{lem:mpug_simps_charge_rigidity} gives
     $\beta=\chi(\omega)$.
@@ -1108,11 +1172,8 @@ $\tilde\lambda^R_{g,g}=\lambda^R_{g,g}Z_1$ introduced at the end of that
 passage.
 For the displayed circuit tuple $(\Id,\Id,w,\tilde\lambda)$, the common $+1$
 eigenspace of the resulting Gauss projectors has dimension $2^N$ on
-$N\geq3$ blocked sites, answering the scaling question of
-\cite[lines~5198--5204]{FrancoRubio2025MPUGauging} for this tuple only. The
-displayed tuple is not identified with a member of the full physical
-completion class of the CZX defect data; that identification requires the
-three defect domains and maps, which the displayed matrices do not specify.
+$N\geq3$ blocked sites, which answers the scaling question of
+\cite[lines~5198--5204]{FrancoRubio2025MPUGauging} for this tuple only.
 
 \subsection{Monomial operators and their common fixed space}
 
@@ -1209,7 +1270,6 @@ three defect domains and maps, which the displayed matrices do not specify.
     \lean{Matrix.reindex_mulVec,
         Matrix.commonFixedSubmodule_reindex,
         Matrix.finrank_commonFixedSubmodule_reindex,
-        Hypercube.add_self_eq_zero_pi_zmod_two,
         Hypercube.eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip,
         Hypercube.finrank_commonFixedSubmodule_monomial_fiberFlip}
     \leanok
@@ -1243,10 +1303,10 @@ three defect domains and maps, which the displayed matrices do not specify.
     as $v_{(x,0)}=0$. On a fiber where (\ref{eq:mpug_trivial_holonomy})
     fails at some $(j,k,\gamma_0)$, the two paths from $(x,\gamma_0)$ to
     $(x,\gamma_0+e_j+e_k)$ give
-    \begin{align}
+    \begin{align*}
         v_{(x,\gamma_0+e_j+e_k)} & =\varphi_j(x,\gamma_0)\varphi_k(x,\gamma_0+e_j)\,v_{(x,\gamma_0)}, \\
         v_{(x,\gamma_0+e_j+e_k)} & =\varphi_k(x,\gamma_0)\varphi_j(x,\gamma_0+e_k)\,v_{(x,\gamma_0)}.
-    \end{align}
+    \end{align*}
     The two phase products differ, so $v_{(x,\gamma_0)}=0$ and again $v$
     vanishes on the fiber.
 
@@ -1294,6 +1354,25 @@ three defect domains and maps, which the displayed matrices do not specify.
 
 \subsection{The exact CZX matrix product unitary}
 
+\begin{tntensors}
+    \tntype{outputright}{up, right, down}[tri-right]
+    \tntype{outputleft}{up, left, down}[tri-left]
+    \tndeclare{C}{mpo, blue}                          % one qubit of the CZX tensor
+    \tndeclare{B,B^\dagger}{mpo, gray}                % the block of two
+    \tndeclare{X,Z}{gate, red}
+    \tndeclare{W}{matrix, yellow}
+    \tndeclare{Y,\overline Y,Y^{\mathsf T},T,T^\dagger}{matrix, red}
+    % first cut: X_1 (output, right bond), Y_1 (left bond, input)
+    \tndeclare{X_1,\widehat X_1}{outputright, blue, down[blue, heavy]}
+    \tndeclare{X_1^\dagger}{outputright, blue, up[blue, heavy]}
+    \tndeclare{Y_1,\widehat Y_1}{outputleft, blue, up[blue, heavy]}
+    \tndeclare{Y_1^\dagger,\widehat Y_1^\dagger}{outputleft, blue, down[blue, heavy]}
+    % second cut: X_2 (output, left bond), Y_2 (right bond, input)
+    \tndeclare{X_2}{outputleft, orange, down[orange, heavy]}
+    \tndeclare{X_2^\dagger,\widehat X_2^\dagger}{outputleft, orange, up[orange, heavy]}
+    \tndeclare{Y_2}{outputright, orange, up[orange, heavy]}
+    \tndeclare{Y_2^\dagger,\widehat Y_2^\dagger}{outputright, orange, down[orange, heavy]}
+\end{tntensors}
 \begin{definition}[The once-blocked CZX tensor]
     \label{def:mpug_czx_exact_tensor}
     % Principal declaration: MPOTensor.CZX.tensor.
@@ -1305,25 +1384,27 @@ three defect domains and maps, which the displayed matrices do not specify.
     Write a physical index as $2a+b$, with $a,b\in\{0,1\}$, and let
     $\overline{(a,b)}=(1-a,1-b)$. The tensor in
     \cite[lines~4503--4547]{FrancoRubio2025MPUGauging}
-    is the two-site block $B^{ab,cd}=C^{a,c}C^{b,d}$ of the bond-two tensor
-    \begin{align}
-        C^{u,d}_{\ell r}
-         & =\delta_{u,1-d}\delta_{\ell,u}(-1)^{u+\ell r}.
-    \end{align}
-    Here the constituent indices $u,d,\ell,r$ are binary, the weight is
-    $W_{\ell r}=(-1)^{\ell r}=\sqrt{2}H_{\ell r}$, where $H$ is the
-    normalized Hadamard matrix, and the factor $(-1)^u$ is the output
-    Pauli $Z$. Thus, if $P$ denotes the normalized tensor printed in
+    is the two-site block $B$ of a bond-two tensor $C$ with binary indices, where
+    $W_{\ell r}=(-1)^{\ell r}=\sqrt{2}H_{\ell r}$ and $H$ is the
+    normalized Hadamard matrix:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ C : up=u, down=d, left=\ell, right=r }
+            = \tn{ Z : up=u & \\ \bullet : left=\ell, right, up, down & W : right=r \\ X : down=d & }, \qquad
+            \tn{ B : up=ab, down=cd, left=\ell, right=r } = \tn{ C : up=a, down=c, left=\ell & C : up=b, down=d, right=r }.
+        \end{gather*}
+    \end{tnmath}
+    Thus, if $P$ denotes the normalized tensor printed in
     \cite[lines~1906--1943]{Cirac2017MPU}, then
     $B=(Z\otimes Z)\operatorname{block}_2(\sqrt{2}P)$, not
     $\operatorname{block}_2(P)$.
     Define the local integer exponent $e((a,b),r)=a+b+ab+br$.
     For a periodic configuration $s_j=(a_j,b_j)$ of positive length $N$,
     let $\kappa_N(s)_j=\overline{s_j}$ and set
-    \begin{align}
+    \begin{align*}
         E(s) & =\sum_{j=0}^{N-1}e(s_j,a_{j+1})
         =\sum_{j=0}^{N-1}(a_j+b_j+a_jb_j+b_ja_{j+1}),
-    \end{align}
+    \end{align*}
     where $j+1$ is interpreted modulo $N$ and the bit values in the sum
     are integers.
 \end{definition}
@@ -1337,54 +1418,38 @@ three defect domains and maps, which the displayed matrices do not specify.
     \leanok
     \uses{def:mpug_czx_exact_tensor,def:mpug_monomial_matrix,def:mpu}
     The tensor $B$ has bond dimension two and coordinates
-    \begin{align}
+    \begin{align*}
         B^{ab,cd}_{\ell r}
          & =\delta_{a,1-c}\delta_{b,1-d}\delta_{\ell,a}
         (-1)^{a+b+ab+br}.
-    \end{align}
+    \end{align*}
     Its periodic operator is unitary for every $N>0$, with entries and
     monomial form
-    \begin{align}
+    \begin{align*}
         O_N(B)_{s,t} & =\delta_{s,\kappa_N(t)}(-1)^{E(s)},                     \\
         O_N(B)       & =M\bigl(\kappa_N,\ t\mapsto(-1)^{E(\kappa_N(t))}\bigr).
-    \end{align}
-    In particular, $B$ is a matrix product unitary. This assertion does
-    not include its phase classification, GHZ action, or defect data.
+    \end{align*}
+    \begin{tnmath}
+        \[ O_N(B) = \tn[trace]{ B & \cdots & B }
+            = \tn[trace]{ Z & & Z & & & Z & & Z & \\ \bullet : left, right, up, down & W & \bullet : left, right, up, down & W & \cdots & \bullet : left, right, up, down & W & \bullet : left, right, up, down & W \\ X & & X & & & X & & X & }. \]
+    \end{tnmath}
+    In particular, $B$ is a matrix product unitary.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:trace_eval_word_eq_sum_cyclic,thm:mpug_monomial_matrix_laws}
-    The two-site block is the matrix product contracted over a binary
-    intermediate bond $m$. The second factor vanishes unless $m=b$, so
-    \begin{align}
-        B^{ab,cd}_{\ell r}
-         & =\sum_{m\in\{0,1\}}C^{a,c}_{\ell m}C^{b,d}_{mr} \\
-         & =C^{a,c}_{\ell b}C^{b,d}_{br}                   \\
-         & =\delta_{a,1-c}\delta_{b,1-d}\delta_{\ell,a}
-        (-1)^{a+\ell b+b+br}                               \\
-         & =\delta_{a,1-c}\delta_{b,1-d}\delta_{\ell,a}
-        (-1)^{a+b+ab+br}.
-    \end{align}
-    For the periodic contraction with $s_j=(a_j,b_j)$ and
-    $t_j=(c_j,d_j)$, the cyclic trace expansion is
-    \begin{align}
-        O_N(B)_{s,t}
-         & =\sum_{g:\Z/N\Z\to\{0,1\}}
-        \prod_{j=0}^{N-1}B^{s_j,t_j}_{g_j,g_{j+1}}.
-    \end{align}
-    The factor at $j$ vanishes unless $g_j=a_j$, so only the path
-    $g_j=a_j$ can contribute. Substituting it gives
-    \begin{align}
-        O_N(B)_{s,t}
-         & =\prod_{j=0}^{N-1}B^{s_j,t_j}_{a_j,a_{j+1}} \\
-         & =\prod_{j=0}^{N-1}
-        \delta_{a_j,1-c_j}\delta_{b_j,1-d_j}
-        (-1)^{a_j+b_j+a_jb_j+b_ja_{j+1}}               \\
-         & =\delta_{s,\kappa_N(t)}(-1)^{E(s)}.
-    \end{align}
-    Thus the operator is the monomial matrix for complementation, with
-    column phase $(-1)^{E(\kappa_N(t))}$. Each phase has absolute value one,
-    so Lemma~\ref{thm:mpug_monomial_matrix_laws} proves unitarity.
+    Each copy tensor of
+    \begin{tnmath}
+        \[ \tn{ B : up=ab, down=cd, left=\ell, right=r }
+            = \tn{ Z : up=a & & Z : up=b & \\ \bullet : left=\ell, right, up, down & W & \bullet : left, right, up, down & W : right=r \\ X : down=c & & X : down=d & } \]
+    \end{tnmath}
+    makes the bond on its left equal to the output bit above it. So $\ell=a$, the
+    bond in the middle is $b$, the two $W$ give $(-1)^{ab+br}$, the two $Z$ give
+    $(-1)^{a+b}$, and the two $X$ give $\delta_{a,1-c}\delta_{b,1-d}$. On the ring
+    with $s_j=(a_j,b_j)$ only the bonds $a_j$ contribute, and the signs multiply to
+    $(-1)^{E(s)}$. The operator is therefore the monomial matrix for
+    complementation, with column phase $(-1)^{E(\kappa_N(t))}$ of absolute value
+    one, and Lemma~\ref{thm:mpug_monomial_matrix_laws} proves unitarity.
 \end{proof}
 
 \begin{lemma}[Injectivity of the once-blocked CZX tensor]
@@ -1398,10 +1463,10 @@ three defect domains and maps, which the displayed matrices do not specify.
     with the unnormalized Hadamard weights, both output $Z$ gates, and
     physical indexing $B^{2a+b,2c+d}=B^{ab,cd}$ for binary $a,b,c,d$, is
     injective:
-    \begin{align}
+    \begin{align*}
         \operatorname{span}_{\C}\{B^{i,j}:0\leq i,j<4\}
          & =\operatorname{Mat}_2(\C).
-    \end{align}
+    \end{align*}
     % Source: eq:MPU_CZX. This proves only injectivity of the shared tensor;
     % it does not complete the GHZ, fusion, or action-data scope of #7354.
 \end{lemma}
@@ -1411,7 +1476,7 @@ three defect domains and maps, which the displayed matrices do not specify.
     Let $E_{ab}$ be the bond matrix units, with $a,b\in\{0,1\}$.
     The coordinate formula in
     Lemma~\ref{thm:mpug_czx_exact_tensor_unitary} gives
-    \begin{align}
+    \begin{align*}
         E_{00}
          & =\tfrac12(B^{0,3}-B^{1,2}),  \\
         E_{01}
@@ -1420,10 +1485,8 @@ three defect domains and maps, which the displayed matrices do not specify.
          & =-\tfrac12(B^{2,1}+B^{3,0}), \\
         E_{11}
          & =\tfrac12(B^{3,0}-B^{2,1}).
-    \end{align}
-    Thus every bond matrix unit lies in the span of the physical letters.
-    Since every $2\times2$ matrix is a linear combination of these units,
-    the letters span the full bond matrix algebra.
+    \end{align*}
+    Thus the physical letters span the full bond matrix algebra.
 \end{proof}
 
 \subsection{The explicit CZX adjoint gauge}
@@ -1436,9 +1499,9 @@ three defect domains and maps, which the displayed matrices do not specify.
     On the bond space $\C^2$, with basis indexed by $0,1$, the matrix on
     both virtual legs in the adjoint diagram of
     \cite[lines~4547--4559]{FrancoRubio2025MPUGauging} is the Pauli matrix
-    \begin{align}
+    \begin{align*}
         Y & =\begin{pmatrix}0&-\mathrm{i}\\ \mathrm{i}&0\end{pmatrix}.
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Elementary identities for the Pauli adjoint gauge]
@@ -1451,10 +1514,10 @@ three defect domains and maps, which the displayed matrices do not specify.
     As used for the unitary gauge in
     \cite[lines~4547--4559]{FrancoRubio2025MPUGauging}, the matrix $Y$ of
     Definition~\ref{def:mpug_czx_dagger_gauge} satisfies
-    \begin{align}
+    \begin{align*}
         Y^\dagger & =Y,   \\
         Y^2       & =I_2,
-    \end{align}
+    \end{align*}
     and in particular $Y\in\mathrm{U}(2)$.
 \end{lemma}
 
@@ -1476,17 +1539,16 @@ three defect domains and maps, which the displayed matrices do not specify.
     virtual indices are not transposed. As in the adjoint diagram of
     \cite[lines~4547--4559]{FrancoRubio2025MPUGauging} with no scalar
     prefactor, for $0\leq u,v<4$,
-    \begin{align}
-        (B^\dagger)^{u,v} & =YB^{u,v}Y.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B^\dagger : up=u, down=v } = \tn{ Y & B : up=u, down=v & Y }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_exact_tensor_unitary,def:mpug_czx_dagger_gauge,def:mpdo_physical_adjoint}
-    Inserting the coordinate formula from
-    Lemma~\ref{thm:mpug_czx_exact_tensor_unitary} on both sides, expanding
-    the two matrix products over the binary bond indices, and substituting
-    the four physical values and the two bond values verifies each entry.
+    Insert the coordinate formula of
+    Lemma~\ref{thm:mpug_czx_exact_tensor_unitary} on both sides and
+    evaluate at the physical and bond values.
 \end{proof}
 
 \begin{lemma}[An explicit unitary adjoint gauge for CZX]
@@ -1499,9 +1561,9 @@ three defect domains and maps, which the displayed matrices do not specify.
     \cite[lines~1552--1557 and 4547--4559]{FrancoRubio2025MPUGauging}, for
     the exact once-blocked CZX tensor $B$, the matrix $T=Y$, regarded as an
     element of $\mathrm{U}(2)$, satisfies, for $0\leq u,v<4$,
-    \begin{align}
-        (B^\dagger)^{u,v} & =T^\dagger B^{u,v}T.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B^\dagger : up=u, down=v } = \tn{ T^\dagger & B : up=u, down=v & T }. \]
+    \end{tnmath}
     % This exhibits the explicit witness, not an identification with the
     % choice-selected generic dagger-inverse gauge.
 \end{lemma}
@@ -1521,10 +1583,10 @@ three defect domains and maps, which the displayed matrices do not specify.
     \discussion{7354}
     \uses{def:mpug_czx_dagger_gauge}
     For the Pauli adjoint gauge $Y$, entrywise complex conjugation gives
-    \begin{align}
+    \begin{align*}
         \overline{Y}  & =-Y,   \\
         Y\overline{Y} & =-I_2.
-    \end{align}
+    \end{align*}
     Hence, as stated in \cite[lines~4547--4559]{FrancoRubio2025MPUGauging},
     the sign in $Y\overline{Y}=\sigma_g I_2$ is $\sigma_g=-1$.
     % These entries do not determine fusion tensors, local action tensors,
@@ -1552,27 +1614,26 @@ three defect domains and maps, which the displayed matrices do not specify.
     Definition~\ref{def:mpug_czx_dagger_gauge}. Define matrices
     $X_2\in\operatorname{Mat}_{(2\times4)\times4}(\C)$ and
     $Y_2\in\operatorname{Mat}_{4\times(4\times2)}(\C)$ by
-    \begin{align}
+    \begin{align*}
         (X_2)_{(\alpha,i),k}
          & =\delta_{i,k}\delta_{\alpha,a(i)}(-1)^{a(i)+b(i)}, \\
         (Y_2)_{k,(j,\beta)}
          & =\delta_{k,\overline j}(-1)^{a(k)b(k)+b(k)\beta},
-    \end{align}
+    \end{align*}
     where $0\leq i,j,k<4$ and $\alpha,\beta\in\{0,1\}$. Define
     $X_1\in\operatorname{Mat}_{(4\times2)\times4}(\C)$ and
     $Y_1\in\operatorname{Mat}_{4\times(2\times4)}(\C)$ by
-    \begin{align}
-        (X_1)_{(i,\beta),k}
-         & =\sum_{t=0}^1Y_{\beta t}\overline{(Y_2)_{k,(i,t)}}, \\
-        (Y_1)_{k,(\alpha,j)}
-         & =\sum_{t=0}^1\overline{(X_2)_{(t,j),k}}Y_{t\alpha}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ X_1 : up=i, right=\beta, down=k } = \tn{ Y_2^\dagger : up=i, down[blue, heavy]=k & Y^{\mathsf T} : right=\beta }, \qquad
+            \tn{ Y_1 : up=k, left=\alpha, down=j } = \tn{ Y^{\mathsf T} : left=\alpha & X_2^\dagger : up[blue, heavy]=k, down=j }. \]
+    \end{tnmath}
     Product indices in these matrix spaces retain their displayed order.
     As in the filled and empty factors of
     \cite[lines~4559--4659]{FrancoRubio2025MPUGauging}, the weights
     $(-1)^{ab}$ are unnormalized Hadamard weights, $(-1)^{a(i)+b(i)}$
-    includes both output $Z$ gates, and the Pauli entry in the formula for
-    $X_1$ is $Y_{\beta t}$ rather than $Y_{t\beta}$.
+    includes both output $Z$ gates, and the Pauli entry in
+    $X_1$ is $Y_{\beta t}$ rather than $Y_{t\beta}$, with $t$ the index of the
+    line between $Y_2^\dagger$ and $Y^{\mathsf T}$.
 \end{definition}
 
 \begin{lemma}[The displayed factors recover both CZX cuts]
@@ -1585,20 +1646,19 @@ three defect domains and maps, which the displayed matrices do not specify.
     once-blocked CZX tensor $B$ with source matrices
     $(M_1(B))_{(i,\beta),(\alpha,j)}=B^{i,j}_{\alpha\beta}$ and
     $(M_2(B))_{(\alpha,i),(j,\beta)}=B^{i,j}_{\alpha\beta}$, the factors of
-    Definition~\ref{def:mpug_czx_displayed_factors} satisfy
-    \begin{align}
-        X_1Y_1 & =M_1(B), \\
-        X_2Y_2 & =M_2(B).
-    \end{align}
+    Definition~\ref{def:mpug_czx_displayed_factors} satisfy $X_iY_i=M_i(B)$:
+    \begin{tnmath}
+        \[ \tn{ B : up=i, down=j, left=\alpha, right=\beta }
+            = \tn{ X_1 : up=i, right=\beta \\ Y_1 : left=\alpha, down=j }
+            = \tn{ X_2 : up=i, left=\alpha \\ Y_2 : right=\beta, down=j }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_czx_displayed_factors,def:mpug_czx_dagger_gauge,thm:mpug_czx_exact_tensor_unitary,def:mpu_source_matrix_one,def:mpu_source_matrix_two}
-    Expanding each matrix product over its four-dimensional factor index,
-    substituting the displayed formulas and the coordinate formula from
-    Lemma~\ref{thm:mpug_czx_exact_tensor_unitary}, and evaluating the
-    binary bond indices and the four physical values proves both entry
-    identities.
+    Substitute the coordinates of the factors and of $B$
+    (Lemma~\ref{thm:mpug_czx_exact_tensor_unitary}) and evaluate at the bond bits
+    and the four physical values.
 \end{proof}
 
 \begin{lemma}[Four Gram matrices of the displayed CZX factors]
@@ -1609,28 +1669,23 @@ three defect domains and maps, which the displayed matrices do not specify.
     With the factors of two retaining the unnormalized Hadamard weights of
     \cite[lines~4559--4659]{FrancoRubio2025MPUGauging}, the four explicit
     factors of Definition~\ref{def:mpug_czx_displayed_factors} satisfy
-    \begin{align}
-        X_1^\dagger X_1 & =2I_4,
-        \label{eq:mpug_czx_displayed_gram_x1} \\
-        X_2^\dagger X_2 & =I_4,
-        \label{eq:mpug_czx_displayed_gram_x2} \\
-        Y_1Y_1^\dagger  & =I_4,               \\
-        Y_2Y_2^\dagger  & =2I_4.
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \tn{ X_1^\dagger & ) \\ X_1 & } &= 2\, \tn{ | : physical[blue, heavy] }, \label{eq:mpug_czx_displayed_gram_x1} \\
+            \tn{ ( & X_2^\dagger \\ & X_2 } &= \tn{ | : physical[orange, heavy] }, \label{eq:mpug_czx_displayed_gram_x2} \\
+            \tn{ ( & Y_1 \\ & Y_1^\dagger } &= \tn{ | : physical[blue, heavy] }, \qquad
+            \tn{ Y_2 & ) \\ Y_2^\dagger & } = 2\, \tn{ | : physical[orange, heavy] }. \notag
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_czx_displayed_factors,thm:mpug_czx_dagger_gauge_laws}
     The empty factors are Pauli-gauge contractions of the filled factors,
     $X_1=(I_4\otimes Y)Y_2^\dagger$ and $Y_1=X_2^\dagger(Y\otimes I_4)$.
-    By Lemma~\ref{thm:mpug_czx_dagger_gauge_laws}, $Y$ is unitary, hence so
-    are $I_4\otimes Y$ and $Y\otimes I_4$; composing a unitary matrix with
-    $Y_2^\dagger$, respectively with $X_2^\dagger$, leaves the Gram matrix
-    unchanged, so $X_1^\dagger X_1=Y_2Y_2^\dagger$ and
-    $Y_1Y_1^\dagger=X_2^\dagger X_2$. Expanding the two filled
-    Gram matrices $X_2^\dagger X_2$ and $Y_2Y_2^\dagger$ over their
-    product-index spaces and substituting the factor coordinates at each
-    pair of factor indices gives the two displayed scalar identities.
+    By Lemma~\ref{thm:mpug_czx_dagger_gauge_laws}, $Y$ is unitary, so
+    $X_1^\dagger X_1=Y_2Y_2^\dagger$ and $Y_1Y_1^\dagger=X_2^\dagger X_2$. The
+    coordinates of $X_2$ and $Y_2$ give these two Gram matrices.
 \end{proof}
 
 \begin{definition}[Right inverses of the displayed CZX factors]
@@ -1641,10 +1696,10 @@ three defect domains and maps, which the displayed matrices do not specify.
     For the factors of Definition~\ref{def:mpug_czx_displayed_factors}, the
     right inverses associated with the explicit decompositions in
     \cite[lines~4559--4659]{FrancoRubio2025MPUGauging} are
-    \begin{align}
+    \begin{align*}
         Z_1 & =Y_1^\dagger,         \\
         Z_2 & =\tfrac12Y_2^\dagger.
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Right inverses and weighted normalization]
@@ -1652,14 +1707,15 @@ three defect domains and maps, which the displayed matrices do not specify.
     \lean{MPOTensor.CZX.displayed_normalizations}
     \leanok
     \uses{def:mpug_czx_displayed_factors,def:mpug_czx_displayed_right_inverses,def:mpu_source_weight}
-    Set $\rho=I_2/2$. The displayed factors and right inverses satisfy
-    \begin{align}
-        Y_1Z_1                         & =I_4,
-        \label{eq:mpug_czx_displayed_right_inverse_y1} \\
-        Y_2Z_2                         & =I_4,
-        \label{eq:mpug_czx_displayed_right_inverse_y2} \\
-        X_1^\dagger(I_4\otimes\rho)X_1 & =I_4.
-    \end{align}
+    With $\rho=I_2/2$, the displayed factors and right inverses satisfy
+    $Y_1Z_1=I_4$, $Y_2Z_2=I_4$ and $X_1^\dagger(I_4\otimes\rho)X_1=I_4$:
+    \begin{tnmath}
+        \begin{align}
+            \tn{ ( & Y_1 \\ & Y_1^\dagger } &= \tn{ | : physical[blue, heavy] }, \label{eq:mpug_czx_displayed_right_inverse_y1} \\
+            \tfrac12\, \tn{ Y_2 & ) \\ Y_2^\dagger & } &= \tn{ | : physical[orange, heavy] }, \label{eq:mpug_czx_displayed_right_inverse_y2} \\
+            \tn{ X_1^\dagger & \rho) \\ X_1 & } &= \tn{ | : physical[blue, heavy] }. \notag
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1676,11 +1732,8 @@ three defect domains and maps, which the displayed matrices do not specify.
     \leanok
     \uses{def:mpug_czx_exact_tensor,def:mpu_source_matrix_one,def:mpu_source_matrix_two}
     For the exact once-blocked CZX tensor $B$,
-    \begin{align}
-        d_r=\operatorname{rank}M_1(B) & =4, \\
-        d_l=\operatorname{rank}M_2(B) & =4.
-    \end{align}
-    Thus the four-dimensional legs in
+    $d_r=\operatorname{rank}M_1(B)=4$ and $d_l=\operatorname{rank}M_2(B)=4$. Thus
+    the four-dimensional legs in
     \cite[lines~4559--4659]{FrancoRubio2025MPUGauging} have the
     source-cut dimensions.
 \end{lemma}
@@ -1707,10 +1760,10 @@ three defect domains and maps, which the displayed matrices do not specify.
     \uses{def:mpug_czx_displayed_factors,def:mpug_czx_displayed_right_inverses,thm:mpug_czx_displayed_ranks,def:mpug_czx_exact_tensor,def:mpu_weighted_source_factors,def:mpug_czx_dagger_gauge}
     Let $d_r,d_l$ be the two source-cut ranks of the exact CZX tensor $B$.
     By Lemma~\ref{thm:mpug_czx_displayed_ranks}, both are four. Let
-    \begin{align}
+    \begin{align*}
         e_r & :\{0,\ldots,d_r-1\}\longrightarrow\{0,1,2,3\}, \\
         e_l & :\{0,\ldots,d_l-1\}\longrightarrow\{0,1,2,3\}
-    \end{align}
+    \end{align*}
     be the bijections that preserve each integer index. Pulling back the
     four-dimensional factor index of $X_1,Y_1,Z_1$ along $e_r$ and that
     of $X_2,Y_2,Z_2$ along $e_l$ yields matrices
@@ -1720,32 +1773,19 @@ three defect domains and maps, which the displayed matrices do not specify.
     factorizations, the two left-factor normalizations, and both
     right-inverse identities.
 
-    Explicitly, for $0\leq k,i<4$ and $\alpha,\beta\in\{0,1\}$, evaluating
-    the pullbacks gives
-    \begin{align}
-        (\widehat X_1)_{(i,\alpha),e_r^{-1}(k)} & =(X_1)_{(i,\alpha),k}, \\
-        (\widehat Y_1)_{e_r^{-1}(k),(\alpha,i)} & =(Y_1)_{k,(\alpha,i)}, \\
-        (\widehat Z_1)_{(\alpha,i),e_r^{-1}(k)} & =(Z_1)_{(\alpha,i),k}, \\
-        (\widehat X_2)_{(\alpha,i),e_l^{-1}(k)} & =(X_2)_{(\alpha,i),k}, \\
-        (\widehat Y_2)_{e_l^{-1}(k),(i,\alpha)} & =(Y_2)_{k,(i,\alpha)}, \\
-        (\widehat Z_2)_{(i,\alpha),e_l^{-1}(k)} & =(Z_2)_{(i,\alpha),k},
-    \end{align}
-    and substituting the definitions of $X_1,Y_1,Z_1,Z_2$ gives the
-    Pauli and inverse coordinates
-    \begin{align}
-        (\widehat X_1)_{(i,\beta),e_r^{-1}(k)}
-         & =\sum_{t=0}^1Y_{\beta t}
-        \overline{(\widehat Y_2)_{e_l^{-1}(k),(i,t)}},                           \\
-        (\widehat Y_1)_{e_r^{-1}(k),(\beta,i)}
-         & =\sum_{t=0}^1\overline{(\widehat X_2)_{(t,i),e_l^{-1}(k)}}Y_{t\beta}, \\
-        (\widehat Z_1)_{(\beta,i),e_r^{-1}(k)}
-         & =\overline{(\widehat Y_1)_{e_r^{-1}(k),(\beta,i)}},                   \\
-        (\widehat Z_2)_{(i,\beta),e_l^{-1}(k)}
-         & =\tfrac12\overline{(\widehat Y_2)_{e_l^{-1}(k),(i,\beta)}}.
-    \end{align}
+    In these coordinates, with the four-dimensional legs identified by
+    $e_l^{-1}e_r$,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ \widehat X_1 : up=i, right=\beta } = \tn{ \widehat Y_2^\dagger : up=i, down[blue, heavy] & Y^{\mathsf T} : right=\beta }, \qquad
+            \tn{ \widehat Y_1 : left=\beta, down=i } = \tn{ Y^{\mathsf T} : left=\beta & \widehat X_2^\dagger : up[blue, heavy], down=i }, \\
+            \widehat Z_1 = \tn{ \widehat Y_1^\dagger }, \qquad
+            \widehat Z_2 = \tfrac12\, \tn{ \widehat Y_2^\dagger }.
+        \end{gather*}
+    \end{tnmath}
     In particular, as in the first factor of
     \cite[lines~4611--4659]{FrancoRubio2025MPUGauging}, pulling back
-    preserves the Pauli orientation $Y_{\beta t}$.
+    preserves the Pauli orientation $Y_{\beta t}$ of $X_1$.
     % This is an explicit SourceFactors witness, not an equality with the
     % choice-selected compact SVD factors. It supplies no canonical-form-II
     % presentation, fusion tensors, local action tensors, or anomaly data.
@@ -1753,14 +1793,10 @@ three defect domains and maps, which the displayed matrices do not specify.
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_displayed_cuts,thm:mpug_czx_displayed_grams,thm:mpug_czx_displayed_normalizations,def:mpug_czx_displayed_factors,def:mpug_czx_displayed_right_inverses}
-    Pulling back the cut factorizations and inverse identities along the
-    two index bijections preserves products, conjugate transposes, and
-    identities, so the weighted first normalization and the ordinary
-    second normalization hold in the source-rank coordinates.
-    Evaluating the pullbacks, using $e_r(e_r^{-1}(k))=k$ and
-    $e_l(e_l^{-1}(k))=k$, gives the coordinate identities; substituting
-    the definitions of $X_1,Y_1,Z_1,Z_2$ and cancelling the inverse
-    bijections gives the Pauli and inverse coordinates.
+    Pulling back along the two index bijections preserves products, conjugate
+    transposes, and identities, so the cut factorizations, the inverse
+    identities and both normalizations hold in the source-rank coordinates.
+    Substituting the definitions of $X_1,Y_1,Z_1,Z_2$ gives the pictures.
 \end{proof}
 
 \subsection{Normalization of the displayed CZX comparison}
@@ -1776,20 +1812,19 @@ three defect domains and maps, which the displayed matrices do not specify.
     Definition~\ref{def:mpug_czx_dagger_gauge} and let
     $X_1,Y_1,X_2,Y_2$ be the displayed factors of
     Definition~\ref{def:mpug_czx_displayed_factors}, with $d=4$ and $D=2$.
-    Put $A=I_4\otimes\overline Y$ and $B=Y^{\mathsf T}\otimes I_4$, and
-    define the reflected candidates
-    \begin{align}
-        \widehat X_1 & =AY_2^\dagger,  \\
-        \widehat Y_1 & =X_2^\dagger B.
-    \end{align}
+    Define the reflected candidates
+    \begin{tnmath}
+        \[ \tn{ \widehat X_1 } = \tn{ Y_2^\dagger : down[blue, heavy] & \overline Y^{\mathsf T} }, \qquad
+            \tn{ \widehat Y_1 } = \tn{ Y & X_2^\dagger : up[blue, heavy] }. \]
+    \end{tnmath}
     Evaluating the candidates and comparison of
     \cite[lines~5432--5441]{FrancoRubio2025MPUGauging} on the explicit
     factors of lines~4559--4659 with $\rho=I_2/2$ defines the unweighted
     and the density-weighted comparisons
-    \begin{align}
-        K_{\mathrm{unw}} & =X_1^\dagger\widehat X_1,                 \\
-        K_\rho           & =X_1^\dagger(I_4\otimes\rho)\widehat X_1.
-    \end{align}
+    \begin{tnmath}
+        \[ K_{\mathrm{unw}} = \tn{ X_1^\dagger & ) \\ \widehat X_1 & }, \qquad
+            K_\rho = \tn{ X_1^\dagger & \rho) \\ \widehat X_1 & }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The reflected candidates are the negatives of the displayed factors]
@@ -1797,11 +1832,7 @@ three defect domains and maps, which the displayed matrices do not specify.
     \lean{MPOTensor.CZX.displayedReflected_eq_neg}
     \leanok
     \uses{def:mpug_czx_displayed_comparison,def:mpug_czx_displayed_factors}
-    For the maintained Pauli gauge,
-    \begin{align}
-        \widehat X_1 & =-X_1, \\
-        \widehat Y_1 & =-Y_1.
-    \end{align}
+    For the maintained Pauli gauge, $\widehat X_1=-X_1$ and $\widehat Y_1=-Y_1$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_czx_dagger_gauge_laws,thm:mpug_czx_dagger_sign,def:mpug_czx_displayed_factors,def:mpug_czx_displayed_comparison}
@@ -1820,14 +1851,13 @@ three defect domains and maps, which the displayed matrices do not specify.
     \leanok
     \uses{def:mpug_czx_displayed_comparison}
     On the displayed factors,
-    \begin{align}
-        K_{\mathrm{unw}}        & =-2I_4,
-        \label{eq:mpug_czx_raw_comparison}      \\
-        K_\rho                  & =-I_4,
-        \label{eq:mpug_czx_weighted_comparison} \\
-        Y_1\widehat Y_1^\dagger & =-I_4.
-        \label{eq:mpug_czx_right_overlap}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            K_{\mathrm{unw}} &= \tn{ X_1^\dagger & ) \\ \widehat X_1 & } = -2\, \tn{ | : physical[blue, heavy] }, \label{eq:mpug_czx_raw_comparison} \\
+            K_\rho &= \tn{ X_1^\dagger & \rho) \\ \widehat X_1 & } = -\, \tn{ | : physical[blue, heavy] }, \label{eq:mpug_czx_weighted_comparison} \\
+            Y_1\widehat Y_1^\dagger &= \tn{ ( & Y_1 \\ & \widehat Y_1^\dagger } = -\, \tn{ | : physical[blue, heavy] }. \label{eq:mpug_czx_right_overlap}
+        \end{align}
+    \end{tnmath}
     Consequently $K_{\mathrm{unw}}^\dagger K_{\mathrm{unw}}=4I_4$, so
     $K_{\mathrm{unw}}$ is not unitary, and
     $K_{\mathrm{unw}}\neq Y_1\widehat Y_1^\dagger$: the unweighted left
@@ -1837,19 +1867,14 @@ three defect domains and maps, which the displayed matrices do not specify.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_czx_reflected_neg,thm:mpug_czx_displayed_grams,thm:mpug_czx_displayed_normalizations,def:mpug_czx_displayed_comparison}
-    Substituting Lemma~\ref{thm:mpug_czx_reflected_neg} turns each
-    overlap into the negative of a Gram matrix of the displayed factors.
-    The unweighted Gram $X_1^\dagger X_1=2I_4$ of
+    By Lemma~\ref{thm:mpug_czx_reflected_neg} each overlap is the negative of a
+    Gram matrix of the displayed factors:
     Lemma~\ref{thm:mpug_czx_displayed_grams} gives
-    (\ref{eq:mpug_czx_raw_comparison}); the weighted normalization
-    $X_1^\dagger(I_4\otimes\rho)X_1=I_4$ of
+    (\ref{eq:mpug_czx_raw_comparison}) and (\ref{eq:mpug_czx_right_overlap}), and
     Lemma~\ref{thm:mpug_czx_displayed_normalizations} gives
-    (\ref{eq:mpug_czx_weighted_comparison}); and $Y_1Y_1^\dagger=I_4$ gives
-    (\ref{eq:mpug_czx_right_overlap}). Squaring
-    (\ref{eq:mpug_czx_raw_comparison}) gives the Gram matrix $4I_4$, whose
-    diagonal entry $4$ differs from $1$, and comparing the diagonal entries
-    of (\ref{eq:mpug_czx_raw_comparison}) and
-    (\ref{eq:mpug_czx_right_overlap}) separates the two overlaps.
+    (\ref{eq:mpug_czx_weighted_comparison}). Squaring
+    (\ref{eq:mpug_czx_raw_comparison}) gives $4I_4\neq I_4$, and
+    $-2I_4\neq-I_4$ separates the two overlaps.
 \end{proof}
 
 \begin{lemma}[The weighted comparison is unitary and recovers both factors]
@@ -1858,19 +1883,15 @@ three defect domains and maps, which the displayed matrices do not specify.
     \leanok
     \uses{def:mpug_czx_displayed_comparison}
     The weighted comparison $K_\rho$ is unitary, and
-    \begin{align}
-        X_1 & =\widehat X_1K_\rho^\dagger, \\
+    \begin{align*}
+        X_1 & =\widehat X_1K_\rho^\dagger, &
         Y_1 & =K_\rho\widehat Y_1.
-    \end{align}
-    The weight is the one carried by the normalization of the first left
-    factor. This calculation concerns the explicit displayed factors of
-    Definition~\ref{def:mpug_czx_displayed_factors}, not choice-selected
-    factors, so the unequal overlaps of
-    Lemma~\ref{thm:mpug_czx_comparison_coordinates} diagnose the
-    intermediate formula of
-    \cite[lines~5438--5441]{FrancoRubio2025MPUGauging} on these factors
-    rather than contradicting the proposition being proved there. The
-    weighted comparison is the one retained in
+    \end{align*}
+    So the unequal overlaps of
+    Lemma~\ref{thm:mpug_czx_comparison_coordinates} diagnose, on the explicit
+    displayed factors, the intermediate formula of
+    \cite[lines~5438--5441]{FrancoRubio2025MPUGauging}, not the proposition
+    proved there. The weighted comparison is the one retained in
     \cite{gap:fbc25_inverse_compatible_tilde_omission}; no gauge phase is
     changed.
 \end{lemma}
@@ -1884,6 +1905,19 @@ three defect domains and maps, which the displayed matrices do not specify.
 
 \subsection{The blocked GHZ state and its CZX invariance}
 
+\begin{tntensors}
+    \tndeclare{\widehat A}{mps, gray}                 % the blocked GHZ tensor
+    \tndeclare{A_x,A_{1-x},A_{hx}}{state, orange}     % its two sectors, of bond dimension one
+    \tndeclare{B,\mathcal U_g,\mathcal U_h}{mpo, gray}
+    \tndeclare{T}{mpo, gray}
+    \tndeclare{B_x}{mps, blue}                        % CZX on a sector
+    \tndeclare{C_x}{matrix, blue}
+    \tndeclare{p_x,p_{1-x},V_x,V_{1-x}}{matrix, taper-left, green, left=none}
+    \tndeclare{q_x,q_{1-x},W_x}{matrix, taper-right, green, right=none}
+    \tndeclare{F^<_{g,g}}{split, orange, left=none}   % onto the trivial bond
+    \tndeclare{F^>_{g,g}}{fuse, orange, right=none}
+    \tndeclare{Y^{\mathsf T}}{matrix, red}
+\end{tntensors}
 \begin{definition}[The GHZ tensor in the blocked CZX alphabet]
     \label{def:mpug_czx_blocked_ghz}
     \lean{MPOTensor.CZX.blockedGHZTensor}
@@ -1895,10 +1929,10 @@ three defect domains and maps, which the displayed matrices do not specify.
     $\varphi(2a+b)=(a,b)$ for $a,b\in\{0,1\}$. As in
     \cite[lines~4660--4670]{FrancoRubio2025MPUGauging}, with the same
     physical-index order as the CZX tensor $B$, the once-blocked GHZ
-    tensor is
-    \begin{align}
-        \widehat A^{2a+b} & =A^aA^b=(A^{[2]})^{\varphi(2a+b)}.
-    \end{align}
+    tensor is $\widehat A^{i}=(A^{[2]})^{\varphi(i)}$,
+    \begin{tnmath}
+        \[ \tn{ \widehat A : up=2a+b } = \tn{ - & \bullet : left, right, up=a, down=none & \bullet : left, right, up=b, down=none & - }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The two blocked GHZ sectors]
@@ -1908,10 +1942,10 @@ three defect domains and maps, which the displayed matrices do not specify.
     \uses{def:mpug_ghz_blocked_cluster_tensor,def:blocked_tensor}
     For $x\in\{0,1\}$, let $A_x^a=\delta_{a,x}$ be the
     bond-one GHZ sector. Under $\varphi(2a+b)=(a,b)$ its two-site block is
-    \begin{align}
+    \begin{align*}
         (A_x^{[2]})^{\varphi(i)} & =\delta_{i,3x},
         \qquad i\in\{0,1,2,3\}.
-    \end{align}
+    \end{align*}
     Thus, as in \cite[lines~4660--4670]{FrancoRubio2025MPUGauging}, the
     blocked sector vectors are $\ket{00}$ and $\ket{11}$.
 \end{lemma}
@@ -1941,16 +1975,9 @@ three defect domains and maps, which the displayed matrices do not specify.
 \end{lemma}
 
 \begin{proof}\leanok
-    The blocked letters are diagonal, with
-    $\widehat A^i=\operatorname{diag}(\delta_{i,0},\delta_{i,3})$.
-    Hence, for $s\in\{0,1,2,3\}^N$,
-    \begin{align}
-        \operatorname{tr}\bigl(\widehat A^{s_1}\cdots
-        \widehat A^{s_N}\bigr)
-         & =\prod_{j=1}^N\delta_{s_j,0}
-        +\prod_{j=1}^N\delta_{s_j,3}.
-    \end{align}
-    These are the coefficients of the two constant configurations.
+    The blocked letters are
+    $\widehat A^i=\operatorname{diag}(\delta_{i,0},\delta_{i,3})$, so the trace of a
+    word is $\prod_j\delta_{s_j,0}+\prod_j\delta_{s_j,3}$.
 \end{proof}
 
 \begin{lemma}[CZX invariance of the blocked GHZ state]
@@ -1960,35 +1987,24 @@ three defect domains and maps, which the displayed matrices do not specify.
     \discussion{7354}
     \uses{def:mpug_czx_exact_tensor,def:mpug_czx_blocked_ghz,def:mpv}
     Let $B$ be the once-blocked CZX tensor, with both output $Z$ gates and
-    the unnormalized Hadamard weights, and let $N>0$.
-    Reindex the matrix product vector of the two-site-blocked GHZ tensor
-    $A^{[2]}$ by the alphabet bijection $\varphi(2a+b)=(a,b)$:
-    \begin{align}
-        \psi_N(s) & =V^{(N)}(A^{[2]})_{(\varphi(s_1),\ldots,\varphi(s_N))},
-        \qquad s\in\{0,1,2,3\}^N.
-    \end{align}
-    Then, as in the GHZ-invariance assertion of
-    \cite[lines~4660--4670]{FrancoRubio2025MPUGauging}, the periodic CZX
-    operator satisfies
-    \begin{align}
-        O_N(B)\ket{\psi_N} & =\ket{\psi_N}.
-    \end{align}
+    the unnormalized Hadamard weights, let $N>0$, and let $\ket{\psi_N}$ be the
+    matrix product vector of the two-site-blocked GHZ tensor $A^{[2]}$, reindexed
+    by $\varphi(2a+b)=(a,b)$. As in the GHZ-invariance assertion of
+    \cite[lines~4660--4670]{FrancoRubio2025MPUGauging},
+    $O_N(B)\ket{\psi_N}=\ket{\psi_N}$:
+    \begin{tnmath}
+        \[ \tn[trace]{ B & B & \cdots & B \\ \widehat A & \widehat A & \cdots & \widehat A }
+            = \tn[trace]{ \widehat A & \widehat A & \cdots & \widehat A }. \]
+    \end{tnmath}
     % Only the actual blocked GHZ MPV and its positive-length invariance
     % are asserted. Fusion, action tensors, and classification remain open.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_blocked_ghz_mpv,thm:mpug_czx_exact_tensor_unitary}
-    Reindexing the alphabet gives the vector in
-    (\ref{eq:mpug_czx_blocked_ghz_mpv}). The CZX operator complements
-    every matter bit. Its phase on either constant configuration is one:
-    the cyclic exponent is zero on $0^N$ and $4N$ on $3^N$.
-    Consequently
-    \begin{align}
-        O_N(B)\ket{0}^{\otimes N} & =\ket{3}^{\otimes N}, &
-        O_N(B)\ket{3}^{\otimes N} & =\ket{0}^{\otimes N}.
-    \end{align}
-    Their sum is invariant.
+    The CZX operator complements every matter bit, and its phase on either
+    constant configuration is one: the cyclic exponent is zero on $0^N$ and $4N$ on
+    $3^N$. So it exchanges the two summands of (\ref{eq:mpug_czx_blocked_ghz_mpv}).
 \end{proof}
 
 \subsection{The printed CZX action pair and its empty-word boundary}
@@ -2000,8 +2016,7 @@ Their empty contraction is one half, whereas the general interior identity
 in \cite[lines~1841--1870]{FrancoRubio2025MPUGauging} includes length zero.
 The distinction and a local replacement are recorded in
 \cite{gap:fbc25_czx_action_empty_word}. The replacement below is a different
-pair, not a scalar gauge of the printed pair or a substitution in the
-unbuffered defect formulas.
+pair, not a scalar gauge of the printed pair.
 
 \begin{definition}[The acted GHZ sectors]
     \label{def:mpug_czx_acted_sectors}
@@ -2013,13 +2028,10 @@ unbuffered defect formulas.
     For $x\in\{0,1\}$, let $A_x$ be the two-site block of the
     bond-one GHZ sector, with physical indices identified by
     $\varphi(2a+b)=(a,b)$. Thus $A_x^i=\delta_{i,3x}$.
-    Write $B^{i,j}$ for the CZX tensor and define
-    \begin{align}
-        B_x^i & =\sum_{j=0}^3 B^{i,j}A_x^j, \\
-        k_x   & =3(1-x),                    \\
-        C_x   & =B^{k_x,3x}.
-        \label{eq:mpug_czx_acted_sectors}
-    \end{align}
+    With the CZX tensor $B$ and $k_x=3(1-x)$, define
+    \begin{tnmath}
+        \[ \tn{ B_x : up=i } = \tn{ B : up=i \\ A_x }, \qquad \tn{ C_x } = \tn{ B : up=k_x, down=3x }. \]
+    \end{tnmath}
     As in the physical contraction and exchanged GHZ blocks of
     \cite[lines~4660--4694]{FrancoRubio2025MPUGauging}, the target sector
     is $A_{1-x}$.
@@ -2032,28 +2044,17 @@ unbuffered defect formulas.
     \leanok
     \uses{def:mpug_czx_acted_sectors}
     For $x\in\{0,1\}$ and $i\in\{0,1,2,3\}$,
-    \begin{align}
-        B_x^i     & =\delta_{i,k_x}C_x,                     \\
-        A_{1-x}^i & =\delta_{i,k_x},                        \\
-        C_0       & =\begin{pmatrix}0&0\\-1&1\end{pmatrix}, \\
-        C_1       & =\begin{pmatrix}1&1\\0&0\end{pmatrix}.
-        \label{eq:mpug_czx_action_matrices}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B_x : up=i } = \delta_{i,k_x}\, \tn{ C_x }, \qquad \tn{ A_{1-x} : up=i } = \delta_{i,k_x}, \qquad
+            C_0=\begin{pmatrix}0&0\\-1&1\end{pmatrix}, \qquad
+            C_1=\begin{pmatrix}1&1\\0&0\end{pmatrix}. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_czx_acted_sectors,thm:mpug_czx_blocked_ghz_sectors,def:mpug_czx_exact_tensor}
-    Since $A_x^j=\delta_{j,3x}$, the defining sum of
-    Definition~\ref{def:mpug_czx_acted_sectors} collapses to
-    $B_x^i=\sum_{j=0}^3 B^{i,j}A_x^j=B^{i,3x}$. The exact CZX tensor of
-    Definition~\ref{def:mpug_czx_exact_tensor} vanishes off its support,
-    giving
-    \begin{align}
-        B^{i,3x} & =\delta_{i,3(1-x)}B^{3(1-x),3x}=\delta_{i,k_x}C_x,
-    \end{align}
-    so $B_x^i=\delta_{i,k_x}C_x$; likewise $A_x^j=\delta_{j,3x}$ at
-    $x\mapsto1-x$ gives $A_{1-x}^i=\delta_{i,k_x}$. Expanding the defining
-    CZX matrices at $B^{k_x,3x}$ evaluates the two displayed matrices
-    $C_0,C_1$.
+    Since $A_x^j=\delta_{j,3x}$, the contraction is $B_x^i=B^{i,3x}$, and the
+    exact CZX tensor vanishes unless $i=3(1-x)=k_x$. The entries of
+    $B^{k_x,3x}$ are the two matrices.
 \end{proof}
 
 \begin{definition}[The printed action pair]
@@ -2063,13 +2064,12 @@ unbuffered defect formulas.
     For $x\in\{0,1\}$, denote the printed left and right action tensors
     by $p_x$ and $q_x$. With $|\pm\rangle=(|0\rangle\pm|1\rangle)/\sqrt2$,
     the formulas of \cite[lines~4690--4694]{FrancoRubio2025MPUGauging} read
-    \begin{align}
+    \begin{align*}
         p_0 & =(0,-i),                                    \\
         p_1 & =(1,0),                                     \\
         q_0 & =\tfrac12\begin{pmatrix}-i\\i\end{pmatrix}, \\
         q_1 & =\tfrac12\begin{pmatrix}1\\1\end{pmatrix}.
-        \label{eq:mpug_czx_printed_action_pair}
-    \end{align}
+    \end{align*}
     The normalization of the kets is not specified explicitly in that
     passage. These coordinates agree with the later defect evaluations;
     see \cite{gap:fbc25_czx_action_empty_word}.
@@ -2081,13 +2081,12 @@ unbuffered defect formulas.
     \leanok
     \uses{def:mpug_czx_acted_sectors,def:mpug_czx_printed_action_pair}
     For each $x\in\{0,1\}$,
-    \begin{align}
-        C_x^2        & =C_x,      \\
-        p_xq_x       & =\tfrac12, \\
-        p_xC_xq_x    & =1,        \\
-        C_xq_xp_xC_x & =C_x.
-        \label{eq:mpug_czx_printed_action_contractions}
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ C_x & C_x } = \tn{ C_x }, \qquad \tn{ p_x & q_x } = \tfrac12, \qquad \tn{ p_x & C_x & q_x } = 1, \\
+            \tn{ C_x & q_x }\; \tn{ p_x & C_x } = \tn{ C_x }.
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_czx_acted_sector_coordinates,def:mpug_czx_printed_action_pair}
@@ -2103,13 +2102,12 @@ unbuffered defect formulas.
     For a word $\mathbf a$ in $\{0,1,2,3\}$, write $B_x^{\mathbf a}$
     and $A_{1-x}^{\mathbf a}$ for ordered products of letters. If
     $|\mathbf a|>0$, then
-    \begin{align}
+    \begin{align*}
         B_x^{\mathbf a}     & =
         \begin{cases}C_x&\text{if every letter is }k_x,\\0&\text{otherwise},\end{cases} \\
         A_{1-x}^{\mathbf a} & =
         \begin{cases}1&\text{if every letter is }k_x,\\0&\text{otherwise}.\end{cases}
-        \label{eq:mpug_czx_action_words}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_czx_acted_sector_coordinates,thm:mpug_czx_printed_action_contractions}
@@ -2123,19 +2121,18 @@ unbuffered defect formulas.
     \leanok
     \uses{def:mpug_czx_acted_sectors,def:mpug_czx_printed_action_pair}
     Let $x\in\{0,1\}$. For every nonempty word $\mathbf c$,
-    \begin{align}
-        p_xB_x^{\mathbf c}q_x & =A_{1-x}^{\mathbf c}.
-        \label{eq:mpug_czx_printed_interior}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ p_x & B_x : up=\mathbf c & q_x } = \tn[physical[heavy]]{ A_{1-x} : up=\mathbf c }. \]
+    \end{tnmath}
     If $\mathbf a,\mathbf b$ are also nonempty, then
-    \begin{align}
-        B_x^{\mathbf a}q_xA_{1-x}^{\mathbf c}p_xB_x^{\mathbf b}
-         & =B_x^{\mathbf a\mathbf c\mathbf b}.
-        \label{eq:mpug_czx_printed_exterior}
-    \end{align}
-    No equality of buffer lengths is needed: while the equal-length case
+    \begin{tnmath}
+        \begin{equation} \tn[physical[heavy]]{ B_x : up=\mathbf a & q_x }\; \tn[physical[heavy]]{ A_{1-x} : up=\mathbf c }\; \tn[physical[heavy]]{ p_x & B_x : up=\mathbf b }
+            = \tn[physical[heavy]]{ B_x : up=\mathbf a & B_x : up=\mathbf c & B_x : up=\mathbf b }.
+            \label{eq:mpug_czx_printed_exterior} \end{equation}
+    \end{tnmath}
+    The lengths of the buffers may differ: the equal-length case
     matches the exterior diagram of
-    \cite[lines~1788--1838]{FrancoRubio2025MPUGauging}, the interior
+    \cite[lines~1788--1838]{FrancoRubio2025MPUGauging}, while the interior
     equation covers only the nonempty part of that source assertion; see
     \cite{gap:fbc25_czx_action_empty_word}.
 \end{lemma}
@@ -2154,10 +2151,9 @@ unbuffered defect formulas.
     \cite{gap:fbc25_czx_action_empty_word}, for each $x\in\{0,1\}$, the
     printed pair $(p_x,q_x)$ is not a reduction from $B_x$ to $A_{1-x}$.
     Indeed, if $\varepsilon$ is the empty word, then
-    \begin{align}
+    \begin{align*}
         p_xB_x^{\varepsilon}q_x & =\tfrac12\ne1=A_{1-x}^{\varepsilon}.
-        \label{eq:mpug_czx_printed_action_empty}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_czx_printed_action_contractions}
@@ -2170,10 +2166,13 @@ unbuffered defect formulas.
     \leanok
     \uses{def:mpug_czx_acted_sectors,def:mpug_czx_printed_action_pair}
     As the local replacement of \cite{gap:fbc25_czx_action_empty_word}
-    rather than the printed pair, for $x\in\{0,1\}$, define $V_x=p_xC_x$
-    and retain $W_x=q_x$. In coordinates $V_0=(i,-i)$ and
+    rather than the printed pair, for $x\in\{0,1\}$, define
+    \begin{tnmath}
+        \[ \tn{ V_x } = \tn{ p_x & C_x }, \qquad \tn{ W_x } = \tn{ q_x }. \]
+    \end{tnmath}
+    In coordinates $V_0=(i,-i)$ and
     $V_1=(1,1)$, so neither is a scalar multiple of the corresponding
-    printed row. No replacement in an unbuffered defect formula is asserted.
+    printed row.
 \end{definition}
 
 \begin{lemma}[Dressing is absorbed by a nonempty buffer]
@@ -2182,10 +2181,9 @@ unbuffered defect formulas.
     \leanok
     \uses{def:mpug_czx_dressed_action}
     For $x\in\{0,1\}$ and every nonempty word $\mathbf b$,
-    \begin{align}
-        V_xB_x^{\mathbf b} & =p_xB_x^{\mathbf b}.
-        \label{eq:mpug_czx_dressed_action_absorption}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V_x & B_x : up=\mathbf b } = \tn[physical[heavy]]{ p_x & B_x : up=\mathbf b }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_czx_action_words,thm:mpug_czx_printed_action_contractions,def:mpug_czx_dressed_action}
@@ -2200,19 +2198,17 @@ unbuffered defect formulas.
     \leanok
     \uses{def:mpug_czx_dressed_action,def:mps_rectangular_reduction,def:mps_reduction_exterior_buffer_length}
     For each $x\in\{0,1\}$, $(V_x,W_x)$ is a reduction from $B_x$
-    to $A_{1-x}$ with exterior buffer length one. The reduction identity
-    holds for every word $\mathbf c$, including the empty word; the exterior
-    identity holds for nonempty words $\mathbf a$, $\mathbf b$, and
-    $\mathbf c$. Thus
-    \begin{align}
-        V_xW_x                & =1,                                 \\
-        V_xB_x^{\mathbf c}W_x & =A_{1-x}^{\mathbf c},               \\
-        B_x^{\mathbf a}W_xA_{1-x}^{\mathbf c}V_xB_x^{\mathbf b}
-                              & =B_x^{\mathbf a\mathbf c\mathbf b}.
-        \label{eq:mpug_czx_dressed_action_reduction}
-    \end{align}
-    This proves the all-word relation for the separately dressed pair,
-    not the empty-word claim for the printed pair.
+    to $A_{1-x}$ with exterior buffer length one: for every word $\mathbf c$,
+    including the empty word,
+    \begin{tnmath}
+        \[ \tn{ V_x & W_x } = 1, \qquad
+            \tn[physical[heavy]]{ V_x & B_x : up=\mathbf c & W_x } = \tn[physical[heavy]]{ A_{1-x} : up=\mathbf c }, \]
+    \end{tnmath}
+    and for nonempty words $\mathbf a$, $\mathbf b$, and $\mathbf c$,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ B_x : up=\mathbf a & W_x }\; \tn[physical[heavy]]{ A_{1-x} : up=\mathbf c }\; \tn[physical[heavy]]{ V_x & B_x : up=\mathbf b }
+            = \tn[physical[heavy]]{ B_x : up=\mathbf a & B_x : up=\mathbf c & B_x : up=\mathbf b }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_czx_printed_action_contractions,thm:mpug_czx_printed_action_words,thm:mpug_czx_dressed_action_absorption,def:mpug_czx_dressed_action}
@@ -2236,10 +2232,10 @@ unbuffered defect formulas.
     coordinates $0,1,2,3$, define the row vector
     $F^<_{g,g}\colon\C^4\to\C$ and the column vector
     $F^>_{g,g}\colon\C\to\C^4$ by
-    \begin{align}
+    \begin{align*}
         F^<_{g,g} & =(0,-i,i,0),                     \\
         F^>_{g,g} & =\tfrac12(0,i,-i,0)^{\mathsf T}.
-    \end{align}
+    \end{align*}
     % Only the concrete g,g slice of #7354 is covered here.
 \end{definition}
 
@@ -2252,23 +2248,19 @@ unbuffered defect formulas.
     Definition~\ref{def:mpug_czx_fusion_caps}, and let $Y$ be the Pauli
     matrix of Definition~\ref{def:mpug_czx_dagger_gauge}. Identify the
     product-bond coordinate $(a,b)$ with $2a+b$. For all bond bits
-    $a,b\in\{0,1\}$,
-    \begin{align}
-        F^<_{g,g}(a,b) & =Y_{a,b},
-        \label{eq:mpug_czx_fusion_caps_apply} \\
-        F^>_{g,g}(a,b) & =\tfrac12Y_{b,a}.
-        \label{eq:mpug_czx_fusion_caps_apply_right}
-    \end{align}
+    $a,b\in\{0,1\}$, the caps have the entries $F^<_{g,g}(a,b)=Y_{a,b}$ and
+    $F^>_{g,g}(a,b)=\tfrac12Y_{b,a}$:
+    \begin{tnmath}
+        \[ \tn{ F^<_{g,g} \\ } = \tn{ (Y^{\mathsf T} \\ }, \qquad\qquad \tn{ F^>_{g,g} \\ } = \tfrac12\, \tn{ Y^{\mathsf T}) \\ }. \]
+    \end{tnmath}
     Thus, as in the printed diagram of
     \cite[lines~4671--4689]{FrancoRubio2025MPUGauging}, both caps vanish at
     the diagonal bond coordinates and carry $Y$ in opposite orientations.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_czx_fusion_caps,def:mpug_czx_dagger_gauge}
-    Evaluating both caps at $2a+b$ for the four pairs $(a,b)$ and comparing
-    with the entries of $Y$ yields
-    (\ref{eq:mpug_czx_fusion_caps_apply}) and
-    (\ref{eq:mpug_czx_fusion_caps_apply_right}).
+    Compare both caps at $2a+b$ for the four pairs $(a,b)$ with the entries
+    of $Y$.
 \end{proof}
 
 \begin{lemma}[The CZX fusion reduction]
@@ -2286,76 +2278,64 @@ unbuffered defect formulas.
     Definition~\ref{threeMPU}. Then $(F^<_{g,g},F^>_{g,g})$ is a
     reduction from $B$ to $I$ with exterior buffer length one. For every
     word $\mathbf c$, including the empty word,
-    \begin{align}
-        F^<_{g,g}F^>_{g,g}              & =1,             \\
-        F^<_{g,g}B^{\mathbf c}F^>_{g,g} & =I^{\mathbf c}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ F^<_{g,g} & F^>_{g,g} \\ & } = 1, \qquad\qquad
+            \tn[physical[heavy]]{ F^<_{g,g} & \mathcal U_g & F^>_{g,g} \\ & \mathcal U_g & \\ "$\mathbf c$" : above \on (2,2) }
+            = \tn[physical[heavy]]{ | : up=\mathbf c }. \]
+    \end{tnmath}
     For nonempty words $\mathbf p,\mathbf q,\mathbf c$, this gives the
     concrete $g,g$ instance of the fusion reduction
     \cite[lines~1405--1498]{FrancoRubio2025MPUGauging} with the fusion
     tensors of \cite[lines~2000--2037]{FrancoRubio2025MPUGauging}
     specialized to the CZX display
     \cite[lines~4671--4689]{FrancoRubio2025MPUGauging}:
-    \begin{align}
-        B^{\mathbf p}F^>_{g,g}I^{\mathbf c}F^<_{g,g}B^{\mathbf q}
-         & =B^{\mathbf p\mathbf c\mathbf q}.
-        \label{eq:mpug_czx_fusion_reduction}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ \mathcal U_g & F^>_{g,g} & | & F^<_{g,g} & \mathcal U_g \\ \mathcal U_g & & | & & \mathcal U_g \\
+                "$\mathbf p$" : above \on (1,2) \\ "$\mathbf c$" : above \on (3,2) \\ "$\mathbf q$" : above \on (5,2) }
+            = \tn[physical[heavy]]{ \mathcal U_g & \mathcal U_g & \mathcal U_g \\ \mathcal U_g & \mathcal U_g & \mathcal U_g \\
+                "$\mathbf p$" : above \on (1,2) \\ "$\mathbf c$" : above \on (2,2) \\ "$\mathbf q$" : above \on (3,2) }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_czx_fusion_caps,def:mpug_czx_exact_tensor,def:mpdo_operator_product,def:mpo_to_mps,threeMPU}
-    With $V=F^<_{g,g}$ and $W=F^>_{g,g}$, substituting the cap and
-    tensor coordinates gives the three local identities
-    \begin{align}
-        VW       & =1,
-        \label{eq:mpug_czx_fusion_cap_product} \\
-        VB^iW    & =I^i,
-        \label{eq:mpug_czx_fusion_letter}      \\
-        B^iWVB^j & =B^iB^j.
-        \label{eq:mpug_czx_fusion_letter_insertion}
-    \end{align}
+    Substituting the coordinates of $V=F^<_{g,g}$, $W=F^>_{g,g}$ and the tensor
+    gives the three local identities $VW=1$, $VB^iW=I^i$ and $B^iWVB^j=B^iB^j$:
+    \begin{tnmath}
+        \begin{align}
+            \tn{ F^<_{g,g} & F^>_{g,g} \\ & } &= 1, \label{eq:mpug_czx_fusion_cap_product} \\
+            \tn{ F^<_{g,g} & \mathcal U_g : up=i & F^>_{g,g} \\ & \mathcal U_g : down=i' & } &= \delta_{i,i'}, \label{eq:mpug_czx_fusion_letter} \\
+            \tn{ \mathcal U_g & F^>_{g,g} & F^<_{g,g} & \mathcal U_g \\ \mathcal U_g & & & \mathcal U_g }
+            &= \tn{ \mathcal U_g & \mathcal U_g \\ \mathcal U_g & \mathcal U_g }. \label{eq:mpug_czx_fusion_letter_insertion}
+        \end{align}
+    \end{tnmath}
     The all-word identity $VB^{\mathbf c}W=I^{\mathbf c}$ follows by
-    induction on $\mathbf c$, removing its first letter. The empty word
+    induction on $\mathbf c$. The empty word
     is (\ref{eq:mpug_czx_fusion_cap_product}) and a single letter is
-    (\ref{eq:mpug_czx_fusion_letter}). For $\mathbf c=ij\mathbf c'$,
-    inserting $WV$ after the first letter by
-    (\ref{eq:mpug_czx_fusion_letter_insertion}), splitting the caps off both
-    factors, and applying (\ref{eq:mpug_czx_fusion_letter}) together with
-    the induction hypothesis for $j\mathbf c'$ gives
+    (\ref{eq:mpug_czx_fusion_letter}). For $\mathbf c=ij\mathbf c'$, insert $WV$
+    after the first letter by (\ref{eq:mpug_czx_fusion_letter_insertion}) and
+    apply (\ref{eq:mpug_czx_fusion_letter}) and the induction hypothesis for
+    $j\mathbf c'$.
+    For nonempty words $\mathbf p,\mathbf q$, a second induction, on $\mathbf p$,
+    gives
     \begin{align}
-        VB^{ij\mathbf c'}W
-         & =(VB^iW)(VB^{j\mathbf c'}W)
-        =I^iI^{j\mathbf c'}=I^{ij\mathbf c'}.
-    \end{align}
-    For nonempty words $\mathbf p,\mathbf q$, a second induction on the left
-    word $\mathbf p$, again removing its first letter, gives
-    \begin{align}
-        B^{\mathbf p}WVB^{\mathbf q} & =B^{\mathbf p\mathbf q}.
+        B^{\mathbf p}WVB^{\mathbf q} & =B^{\mathbf p\mathbf q}:
         \label{eq:mpug_czx_fusion_word_insertion}
     \end{align}
-    For the singleton case $\mathbf p=i$ and
-    $\mathbf q=j\mathbf q'$,
-    (\ref{eq:mpug_czx_fusion_letter_insertion}) gives
-    \begin{align}
-        B^iWVB^{j\mathbf q'}
-         & =(B^iWVB^j)B^{\mathbf q'}
-        =B^iB^jB^{\mathbf q'}=B^{i j\mathbf q'}.
-    \end{align}
-    If $\mathbf p=i\mathbf p'$ with $\mathbf p'$ nonempty, the induction
-    hypothesis applied to the tail gives
-    \begin{align}
-        B^{i\mathbf p'}WVB^{\mathbf q}
-         & =B^i(B^{\mathbf p'}WVB^{\mathbf q})
-        =B^iB^{\mathbf p'\mathbf q}=B^{i\mathbf p'\mathbf q}.
-    \end{align}
-    For nonempty buffers and middle word, substituting
+    a single letter $\mathbf p$ is (\ref{eq:mpug_czx_fusion_letter_insertion})
+    multiplied by the tail of $B^{\mathbf q}$, and a longer word follows from its
+    tail. For nonempty buffers and middle word, substituting
     $I^{\mathbf c}=VB^{\mathbf c}W$ and applying
     (\ref{eq:mpug_czx_fusion_word_insertion}) twice yields
-    \begin{align}
-        B^{\mathbf p}WI^{\mathbf c}VB^{\mathbf q}
-         & =B^{\mathbf p}WVB^{\mathbf c}WVB^{\mathbf q}
-        =B^{\mathbf p\mathbf c\mathbf q}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tn[physical[heavy]]{ \mathcal U_g & F^>_{g,g} & | & F^<_{g,g} & \mathcal U_g \\ \mathcal U_g & & | & & \mathcal U_g \\
+                "$\mathbf p$" : above \on (1,2) \\ "$\mathbf c$" : above \on (3,2) \\ "$\mathbf q$" : above \on (5,2) }
+            &= \tn[physical[heavy]]{ \mathcal U_g & F^>_{g,g} & F^<_{g,g} & \mathcal U_g & F^>_{g,g} & F^<_{g,g} & \mathcal U_g \\ \mathcal U_g & & & \mathcal U_g & & & \mathcal U_g \\
+                "$\mathbf p$" : above \on (1,2) \\ "$\mathbf c$" : above \on (4,2) \\ "$\mathbf q$" : above \on (7,2) } \\
+            &= \tn[physical[heavy]]{ \mathcal U_g & \mathcal U_g & \mathcal U_g \\ \mathcal U_g & \mathcal U_g & \mathcal U_g \\
+                "$\mathbf p$" : above \on (1,2) \\ "$\mathbf c$" : above \on (2,2) \\ "$\mathbf q$" : above \on (3,2) }.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \subsection{Printed fusion--action coordinate contractions}
@@ -2374,14 +2354,13 @@ No cap, action tensor, block label, or physical gate is changed.
     \leanok
     \uses{def:mpug_czx_printed_action_pair}
     For $x\in\{0,1\}$, let $p_x$ be the printed action row of
-    Definition~\ref{def:mpug_czx_printed_action_pair}. Define the row
-    $P_x\colon\C^4\to\C$ by the following coordinates, for
+    Definition~\ref{def:mpug_czx_printed_action_pair}. The row
+    $P_x\colon\C^4\to\C$ is $P_x=p_{1-x}\otimes p_x$, with
+    $(P_x)_{2\alpha+\gamma}=p_{1-x}(\alpha)p_x(\gamma)$ for
     $\alpha,\gamma\in\{0,1\}$:
-    \begin{align}
-        P_x                    & =p_{1-x}\otimes p_x,         &
-        (P_x)_{2\alpha+\gamma} & =p_{1-x}(\alpha)p_x(\gamma).
-    \end{align}
-    The first action factor occupies the first product-bond coordinate.
+    \begin{tnmath}
+        \[ P_x = \tn{ p_{1-x} : right=\alpha \\ p_x : right=\gamma }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Sequential action vector]
@@ -2390,15 +2369,13 @@ No cap, action tensor, block label, or physical gate is changed.
     \leanok
     \uses{def:mpug_czx_printed_action_pair}
     For $x\in\{0,1\}$, let $q_x$ be the printed action column of
-    Definition~\ref{def:mpug_czx_printed_action_pair}. Define the column
-    $Q_x\colon\C\to\C^4$ by the following coordinates, for
+    Definition~\ref{def:mpug_czx_printed_action_pair}. The column
+    $Q_x\colon\C\to\C^4$ is $Q_x=q_{1-x}\otimes q_x$, with
+    $(Q_x)_{2\alpha+\gamma}=q_{1-x}(\alpha)q_x(\gamma)$ for
     $\alpha,\gamma\in\{0,1\}$:
-    \begin{align}
-        Q_x                    & =q_{1-x}\otimes q_x,         &
-        (Q_x)_{2\alpha+\gamma} & =q_{1-x}(\alpha)q_x(\gamma).
-    \end{align}
-    Rows contract with columns by ordinary matrix multiplication, with no
-    additional complex conjugation.
+    \begin{tnmath}
+        \[ Q_x = \tn{ q_{1-x} : left=\alpha \\ q_x : left=\gamma }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Supported product letter]
@@ -2409,12 +2386,12 @@ No cap, action tensor, block label, or physical gate is changed.
     Let $T$ be the exact blocked CZX tensor of
     Definition~\ref{def:mpug_czx_exact_tensor}. For $x\in\{0,1\}$, define
     $B_x\in\operatorname{Mat}_4(\C)$ to be the physical $(3x,3x)$ letter
-    of $T\mathbin{\cdot}T$. Explicitly, for
+    of $T\mathbin{\cdot}T$: for
     $\alpha,\gamma,\beta,\delta\in\{0,1\}$,
-    \begin{align}
-        (B_x)_{2\alpha+\gamma,2\beta+\delta}
-         & =\sum_{j=0}^3 T^{3x,j}_{\alpha\beta}T^{j,3x}_{\gamma\delta}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B_x : matrix, block, tall=2, left*2={\alpha,\gamma}, right*2={\beta,\delta} \\ }
+            = \tn{ T : up=3x, left=\alpha, right=\beta \\ T : down=3x, left=\gamma, right=\delta }. \]
+    \end{tnmath}
     The physical index $3x$ encodes the two bits $(x,x)$.
 \end{definition}
 
@@ -2427,7 +2404,7 @@ No cap, action tensor, block label, or physical gate is changed.
     \begin{align}
         B_0 & =\begin{pmatrix}
                    0 & 0 & 0 & 0 \\-1&1&-1&1\\0&0&0&0\\0&0&0&0
-               \end{pmatrix}, \\
+               \end{pmatrix}, \notag \\
         B_1 & =\begin{pmatrix}
                    0 & 0 & 0 & 0 \\0&0&0&0\\-1&-1&1&1\\0&0&0&0
                \end{pmatrix}.
@@ -2454,11 +2431,10 @@ No cap, action tensor, block label, or physical gate is changed.
     For $x\in\{0,1\}$, let $P_x$ and $B_x$ be the sequential action row
     and supported product letter, and put
     $W=F^>_{g,g}=\tfrac12(0,i,-i,0)^{\mathsf T}$, in the product-bond
-    order of Definition~\ref{def:mpug_czx_fusion_caps}. Define
-    \begin{align}
-        c_x & =P_xB_xW\in\C.
-    \end{align}
-    The one-by-one matrix on the right is identified with its sole entry.
+    order of Definition~\ref{def:mpug_czx_fusion_caps}. Define $c_x=P_xB_xW\in\C$,
+    \begin{tnmath}
+        \[ c_x = \tn{ p_{1-x} & T : up=3x & F^>_{g,g} \\ p_x & T : down=3x & }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Values of the printed coefficient]
@@ -2475,15 +2451,15 @@ No cap, action tensor, block label, or physical gate is changed.
     standard basis of the product bond, the single nonzero row of each
     supported letter of (\ref{eq:mpug_czx_supported_letters}) contracts with
     $W$ as
-    \begin{align}
+    \begin{align*}
         B_0W & =\tfrac12(i+i)e_1=ie_1,   \\
         B_1W & =\tfrac12(-i-i)e_2=-ie_2,
-    \end{align}
+    \end{align*}
     so the two finite matrix products are
-    \begin{align}
+    \begin{align*}
         c_0 & =P_0B_0W=(0,-i,0,0)\,ie_1=1,     \\
         c_1 & =P_1B_1W=(0,0,-i,0)\,(-ie_2)=-1.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Normalization, proportionality, and idempotence]
@@ -2491,11 +2467,12 @@ No cap, action tensor, block label, or physical gate is changed.
     \lean{MPOTensor.CZX.fusionAction_finite_identities}
     \leanok
     \uses{def:mpug_czx_sequential_action_bra,def:mpug_czx_sequential_action_ket,def:mpug_czx_fusion_action_letter,def:mpug_czx_fusion_action_coefficient,def:mpug_czx_fusion_caps}
-    For each $x\in\{0,1\}$, the printed rows, columns, and supported
-    product letter satisfy
-    \begin{align}
-        P_xB_xQ_x & =1, & B_xW & =c_xB_xQ_x, & B_x^2 & =B_x.
-    \end{align}
+    For each $x\in\{0,1\}$, $P_xB_xQ_x=1$, $B_xW=c_xB_xQ_x$ and $B_x^2=B_x$:
+    \begin{tnmath}
+        \[ \tn{ p_{1-x} & T : up=3x & q_{1-x} \\ p_x & T : down=3x & q_x } = 1, \qquad
+            \tn{ T : up=3x & F^>_{g,g} \\ T : down=3x & } = c_x\, \tn{ T : up=3x & q_{1-x} \\ T : down=3x & q_x }, \qquad
+            \tn{ T : up=3x & T : up=3x \\ T : down=3x & T : down=3x } = \tn{ T : up=3x \\ T : down=3x }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_czx_supported_letter_coordinates,def:mpug_czx_fusion_action_letter,def:mpug_czx_sequential_action_bra,def:mpug_czx_sequential_action_ket,def:mpug_czx_printed_action_pair,def:mpug_czx_fusion_caps,def:mpug_czx_fusion_action_coefficient}
@@ -2506,9 +2483,9 @@ No cap, action tensor, block label, or physical gate is changed.
     (\ref{eq:mpug_czx_supported_letters}) contract with these columns and
     with the cap $W$ as
     \begin{align}
-        B_0Q_0 & =ie_1,  \\
-        B_0W   & =ie_1,  \\
-        B_1Q_1 & =ie_2,  \\
+        B_0Q_0 & =ie_1, \notag \\
+        B_0W   & =ie_1, \notag \\
+        B_1Q_1 & =ie_2, \notag \\
         B_1W   & =-ie_2.
         \label{eq:mpug_czx_fusion_action_contractions}
     \end{align}
@@ -2526,22 +2503,16 @@ No cap, action tensor, block label, or physical gate is changed.
     \leanok
     \uses{def:mpug_czx_sequential_action_bra,def:mpug_czx_sequential_action_ket,def:mpug_czx_fusion_action_letter,def:mpug_czx_fusion_action_coefficient,def:mpug_czx_fusion_caps}
     For every $x\in\{0,1\}$ and every integer $n\geq0$,
-    \begin{align}
+    \begin{align*}
         B_x^{n+1}       & =B_x, & P_xB_x^{n+1}W & =c_x,             \\
         P_xB_x^{n+1}Q_x & =1,   & B_x^{n+1}W    & =c_xB_x^{n+1}Q_x.
-    \end{align}
-    These statements concern repetitions of this single supported letter,
-    not arbitrary words or an identification with the source $L$-symbol.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_czx_fusion_action_finite_identities,def:mpug_czx_fusion_action_coefficient}
-    By induction on $n$, the first power is $B_x$, and multiplication by
-    $B_x$ together with idempotence proves the successor step.
-    Substituting $B_x^{n+1}=B_x$ into the remaining three identities and
-    applying the definition of $c_x$ along with the normalization and
-    proportionality of
-    Lemma~\ref{thm:mpug_czx_fusion_action_finite_identities} completes
-    the proof.
+    By idempotence $B_x^{n+1}=B_x$ for every $n$. The other three identities are
+    then the definition of $c_x$ and
+    Lemma~\ref{thm:mpug_czx_fusion_action_finite_identities}.
 \end{proof}
 \subsection{The CZX anomaly and its \texorpdfstring{$L$}{L}-symbols}
 
@@ -2569,7 +2540,12 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     \uses{def:mpug_czx_exact_tensor,thm:mpug_czx_exact_tensor_injective,def:mpug_anomaly_three_cochain,threeMPU}
     Let $\mathcal U_g$ be the periodic operator of the once-blocked CZX tensor
     of Definition~\ref{def:mpug_czx_exact_tensor} on $N\geq1$ blocked sites.
-    Then $\mathcal U_g^2=\Id$. Consequently the bond-one identity tensor for
+    Then $\mathcal U_g^2=\Id$,
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal U_g & \mathcal U_g & \cdots & \mathcal U_g \\ \mathcal U_g & \mathcal U_g & \cdots & \mathcal U_g }
+            = \tn{ | & | & \cdots & | }. \]
+    \end{tnmath}
+    Consequently the bond-one identity tensor for
     $e$ and the CZX tensor for $g$ represent $\Z_2=\{e,g\}$ by normal
     tensors, with $\mathcal U_e\mathcal U_h=\mathcal U_h\mathcal U_e=\mathcal U_h$
     and $\mathcal U_g\mathcal U_g=\mathcal U_e$ on every nonempty chain
@@ -2578,12 +2554,11 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_exact_tensor_unitary,thm:mpug_czx_exact_tensor_injective}
-    The periodic operator is the monomial operator of the complement of every
-    matter bit, with a sign given by a cyclic sum of edge exponents. The
-    complement is an involution, and the edge exponents of a configuration and
-    of its complement differ by the sum of the leading bits of the two sites
-    of the edge, modulo two. Summed around the ring these differences cancel,
-    so the two signs multiply to one and $\mathcal U_g^2=\Id$. The identity
+    The operator $\mathcal U_g$ complements every matter bit, with a sign given
+    by a cyclic sum of edge exponents. The exponents of an edge at a
+    configuration and at its complement differ, modulo two, by the sum of the
+    leading bits of its two sites. Around the ring these differences cancel,
+    so $\mathcal U_g^2=\Id$. The identity
     tensor is normal, and the CZX tensor is injective, hence normal.
 \end{proof}
 
@@ -2612,6 +2587,11 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
          & =(-1)^{\delta_{h_1,g}\delta_{h_2,g}\delta_{h_3,g}}.
         \label{eq:mpug_czx_anomaly}
     \end{align}
+    For three generators, on every long word $\mathbf w$,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ F^<_{g,g} & \mathcal U_g \\ & \mathcal U_g \\ - & \mathcal U_g \\ "$\mathbf w$" : above \on (2,3) }
+            = -\, \tn[physical[heavy]]{ - & \mathcal U_g \\ F^<_{g,g} & \mathcal U_g \\ & \mathcal U_g \\ "$\mathbf w$" : above \on (2,3) }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2665,7 +2645,11 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     Lemma~\ref{thm:mpug_czx_blocked_ghz_sectors} by $\Z_2$ acting on itself.
     Both are normal, and for every $h,x\in\Z_2$ and $N\geq1$ the CZX
     representation carries the periodic vector of the sector $x$ to that of
-    the sector $hx$, with phase one.
+    the sector $hx$, with phase one,
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal U_h & \mathcal U_h & \cdots & \mathcal U_h \\ A_x & A_x & \cdots & A_x }
+            = \tn{ A_{hx} & A_{hx} & \cdots & A_{hx} }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2713,15 +2697,19 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     With the fusion tensors of Lemma~\ref{thm:mpug_czx_anomaly} and the action
     tensors of Definition~\ref{def:mpug_czx_block_action_data}, the
     $L$-symbols on the two blocked GHZ sectors are
-    \begin{align}
+    \begin{align*}
         L^x_{h,k} & =
         \begin{cases}
             (-1)^x & \text{if } h=k=g, \\
             1      & \text{otherwise},
         \end{cases}
-        \label{eq:mpug_czx_l_symbols}
-    \end{align}
-    for $x\in\{0,1\}$. The source states $L^0_{g,g}=-1$
+    \end{align*}
+    for $x\in\{0,1\}$; for two generators and nonempty words $\mathbf w$,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V_{1-x} & \mathcal U_g \\ V_x & \mathcal U_g \\ & A_x \\ "$\mathbf w$" : above \on (2,3) }
+            = (-1)^x\, \tn[physical[heavy]]{ F^<_{g,g} & \mathcal U_g \\ & \mathcal U_g \\ & A_x \\ "$\mathbf w$" : above \on (2,3) }. \]
+    \end{tnmath}
+    The source states $L^0_{g,g}=-1$
     \cite[line~4699]{FrancoRubio2025MPUGauging}; with both caps transposed,
     which is the fusion gauge $\beta_{g,g}=-1$, the two values $L^x_{g,g}$
     change sign and the printed value is obtained
@@ -2755,13 +2743,13 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
         thm:mpug_czx_anomaly_class}
     For every choice of fusion tensors and every choice of action tensors on
     the two blocked GHZ sectors,
-    \begin{align}
+    \begin{align*}
         \omega(g,g,g)
          & =\frac{L^x_{g,g}L^x_{g,e}}{L^{gx}_{g,g}L^x_{e,g}},
          &
         \frac{L^0_{g,g}L^0_{g,e}}{L^1_{g,g}L^0_{e,g}}\,\omega(g,e,g)
          & =-1,
-    \end{align}
+    \end{align*}
     as in \cite[line~5121]{FrancoRubio2025MPUGauging}. When the fusion and
     action tensors are trivial at the identity this is
     $L^0_{g,g}/L^1_{g,g}=-1$, so no gauge makes every $L$-symbol one.
@@ -2778,6 +2766,15 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
 
 \subsection{The displayed CZX circuit tuple}
 
+\begin{tntensors}
+    \tntype{outputright}{up, right, down}[tri-right]
+    \tntype{outputleft}{up, left, down}[tri-left]
+    \tndeclare{X_1}{outputright, blue, down[blue, heavy]}
+    \tndeclare{Y_1}{outputleft, blue, up[blue, heavy]}
+    \tndeclare{X_2}{outputleft, orange, down[orange, heavy]}
+    \tndeclare{Y_2}{outputright, orange, up[orange, heavy]}
+    \tndeclare{w,w^\dagger}{gate, wide=2, violet}
+\end{tntensors}
 \begin{definition}[The displayed CZX circuit tuple]
     \label{def:mpug_czx_circuit_tuple}
     \lean{MPOTensor.CZX.bitFlip,
@@ -2806,24 +2803,22 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     $(x_2,x_3)$ those of the second, and write
     $\ket{x}=\ket{x_0}\otimes\ket{x_1}\otimes\ket{x_2}\otimes\ket{x_3}$ for
     $x\in\mathbb F_2^4$. The elementary gates act by
-    \begin{align}
-        X_r\ket{x}              & =\ket{x+e_r},          \\
-        Z_r\ket{x}              & =(-1)^{x_r}\ket{x},    \\
-        \mathrm{CZ}_{rs}\ket{x} & =(-1)^{x_rx_s}\ket{x},
-    \end{align}
+    $X_r\ket{x}=\ket{x+e_r}$, $Z_r\ket{x}=(-1)^{x_r}\ket{x}$ and
+    $\mathrm{CZ}_{rs}\ket{x}=(-1)^{x_rx_s}\ket{x}$,
     and operator products act from right to left. In this qubit
-    numbering, the fusion operators $\lambda^R_{g,e}=w_R$ and
-    $\lambda^R_{g,g}$ and the modified fusion operator
-    $\tilde\lambda^R_{g,g}=\lambda^R_{g,g}Z_1$ of
-    \cite[lines~4503--5183]{FrancoRubio2025MPUGauging} are
-    \begin{align}
-        w             & =(X_0X_1)\,\mathrm{CZ}_{01}\mathrm{CZ}_{12}\,(Z_2Z_3),
-        \label{eq:mpug_czx_w}                                                       \\
-        \lambda       & =-i\,(X_0X_1X_2Z_3)\,\mathrm{CZ}_{01}\mathrm{CZ}_{12}\,X_2,
-        \label{eq:mpug_czx_lambda}                                                  \\
-        \tilde\lambda & =\lambda Z_0.
-        \label{eq:mpug_czx_tilde_lambda}
-    \end{align}
+    numbering, the fusion operators $w=\lambda^R_{g,e}=w_R$ and
+    $\lambda=\lambda^R_{g,g}$ and the modified fusion operator
+    $\tilde\lambda=\lambda Z_0$, which is
+    $\tilde\lambda^R_{g,g}=\lambda^R_{g,g}Z_1$ in
+    \cite[lines~4503--5183]{FrancoRubio2025MPUGauging}, are the circuits, read from
+    left to right,
+    \begin{tnmath}
+        \begin{equation}
+            w = \circuit{ 0 : qubit & & & \bullet & X & \\ 1 : qubit & & \bullet & \bullet & X & \\ 2 : qubit & Z & \bullet & & & \\ 3 : qubit & Z & & & & }, \qquad
+            \lambda = -i\, \circuit{ 0 : qubit & & & \bullet & X & \\ 1 : qubit & & \bullet & \bullet & X & \\ 2 : qubit & X & \bullet & & X & \\ 3 : qubit & & & & Z & }.
+            \label{eq:mpug_czx_w}
+        \end{equation}
+    \end{tnmath}
     The displayed circuit tuple, indexed by the ordered pair of
     gauge labels in $\Z_2$ with $e\leftrightarrow0$ and $g\leftrightarrow1$,
     is
@@ -2865,11 +2860,11 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     \leanok
     \uses{def:mpug_czx_circuit_tuple}
     Write $\overline x=(x_0+1,x_1+1,x_2,x_3)$ and
-    \begin{align}
+    \begin{align*}
         e(x) & =x_0x_1+x_1x_2+x_2+x_3,     \\
         h(x) & =x_0x_1+x_1x_2+x_1+x_3,     \\
         f(x) & =x_0x_1+x_1x_2+x_0+x_1+x_3.
-    \end{align}
+    \end{align*}
     Then
     \begin{align}
         w\ket{x}             & =(-1)^{e(x)}\ket{\overline x},
@@ -2886,19 +2881,16 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
 
 \begin{proof}\leanok
     \uses{thm:mpug_monomial_matrix_laws,def:mpug_czx_circuit_tuple}
-    Each gate is monomial, so (\ref{eq:mpug_monomial_mul}) expresses each
-    product as a monomial operator. Reading (\ref{eq:mpug_czx_w}) from right
-    to left, the diagonal gates contribute the phase
-    $(-1)^{x_0x_1+x_1x_2+x_2+x_3}$ and the two bit flips send $x$ to
-    $\overline x$. In (\ref{eq:mpug_czx_lambda}) the first $X_2$ replaces
+    The gates are monomial, so (\ref{eq:mpug_monomial_mul}) makes the circuits
+    (\ref{eq:mpug_czx_w}) monomial. In $w$ the diagonal gates give the phase
+    $(-1)^{e(x)}$ and the two bit flips send $x$ to
+    $\overline x$. In $\lambda$ the first $X_2$ replaces
     $x_2$ by $x_2+1$ in the phase of $\mathrm{CZ}_{12}$, giving
-    $x_1(x_2+1)=x_1x_2+x_1$, and the second $X_2$ restores $x_2$, so the
-    permutation is again $\overline{\,\cdot\,}$. The factor $Z_0$ in
-    (\ref{eq:mpug_czx_tilde_lambda}) adds $x_0$ to the exponent. The
+    $x_1(x_2+1)=x_1x_2+x_1$, and the second $X_2$ restores $x_2$. The factor
+    $Z_0$ in $\tilde\lambda$ adds $x_0$ to the exponent. The
     identities between $e$ and $f$ are checked on the sixteen bit strings.
-    After relabelling the computational basis as two four-level matter sites,
-    unitarity follows from Lemma~\ref{thm:mpug_monomial_matrix_laws} because
-    all phases are unimodular.
+    All phases are unimodular, so unitarity follows from
+    Lemma~\ref{thm:mpug_monomial_matrix_laws}.
 \end{proof}
 
 \begin{lemma}[Right movement coordinates of the displayed CZX factors]
@@ -2908,37 +2900,25 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     \discussion{7355}
     \uses{def:mpug_czx_displayed_source_factors,def:mpug_staircase_gates,def:mpug_czx_circuit_tuple}
     Let $w_R$ be the crossed contraction of the displayed source factors
-    of the exact CZX tensor $B$, and let $e_r$ be their right-rank
-    identification with $\{0,1,2,3\}$. Let $W$ denote the matrix of
-    $w=(X_0X_1)\mathrm{CZ}_{01}\mathrm{CZ}_{12}(Z_2Z_3)$ on two
+    of the exact CZX tensor $B$, whose right-rank legs are identified with
+    $\{0,1,2,3\}$ by $e_r$, and let $w$ be the operator (\ref{eq:mpug_czx_w}) on two
     four-level matter sites, with each site read in leading-bit-first
-    binary order. Identifying the right movement contraction in
-    \cite[lines~811--869, 4559--4659, 4860--4888]{FrancoRubio2025MPUGauging}
-    without additional hypotheses, for every $i,r,a,j\in\{0,1,2,3\}$,
-    \begin{align}
-        (w_R)_{(i,e_r^{-1}(r)),(e_r^{-1}(a),j)}
-         & =W_{(i,r),(a,j)}.
-    \end{align}
+    binary order. For every $i,r,a,j\in\{0,1,2,3\}$, as in the right movement
+    contraction of
+    \cite[lines~811--869, 4559--4659, 4860--4888]{FrancoRubio2025MPUGauging},
+    \begin{tnmath}
+        \[ w_R = \tn{ X_1 : up=i, down=a & Y_1 : up=r, down=j } = \tn{ w : up={i,r}, down={a,j} & }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_czx_displayed_source_factors,def:mpug_staircase_gates,def:mpug_czx_displayed_factors,def:mpug_czx_circuit_tuple,thm:mpug_czx_phase_tables}
-    Pulling back the rank indices expands the crossed contraction as
-    $\sum_{\beta=0}^1(X_1)_{(i,\beta),a}(Y_1)_{r,(\beta,j)}$.
-    The sparse action (\ref{eq:mpug_czx_w_action}) gives
-    \begin{align}
-        W_{(i,r),(a,j)}
-         & =\begin{cases}
-                (-1)^{e(x)}, & i=3-a\text{ and }r=j, \\
-                0,           & \text{otherwise},
-            \end{cases}
-    \end{align}
+    By (\ref{eq:mpug_czx_w_action}) the entry of $w$ is $(-1)^{e(x)}$ if $i=3-a$
+    and $r=j$, and zero otherwise,
     where $x=(x_0,x_1,x_2,x_3)\in\{0,1\}^4$ satisfies
-    $a=2x_0+x_1$ and $j=2x_2+x_3$.
-    Substituting the displayed factors and first discarding the zero
-    entries of the empty factor $X_1$ by comparing $i$ and $a$ leaves
-    only the comparison of $r$ and $j$, and on the surviving support the
-    phases agree.
+    $a=2x_0+x_1$ and $j=2x_2+x_3$. In the contraction the factor $X_1$ vanishes
+    unless $i=3-a$, the factor $Y_1$ then forces $r=j$, and on the surviving
+    support the phases agree.
 \end{proof}
 
 \begin{lemma}[Left movement coordinates of the displayed CZX factors]
@@ -2948,33 +2928,25 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     \discussion{7355}
     \uses{def:mpug_czx_displayed_source_factors,def:mpug_staircase_gates,def:mpug_czx_circuit_tuple}
     Let $w_L$ be the crossed contraction of the displayed source factors
-    of the exact CZX tensor $B$, and let $e_l$ be their left-rank
-    identification with $\{0,1,2,3\}$. Let $W$ denote the matrix of
-    $w=(X_0X_1)\mathrm{CZ}_{01}\mathrm{CZ}_{12}(Z_2Z_3)$ on two
+    of the exact CZX tensor $B$, whose left-rank legs are identified with
+    $\{0,1,2,3\}$ by $e_l$, and let $w$ be the operator (\ref{eq:mpug_czx_w}) on two
     four-level matter sites, with each site read in leading-bit-first
-    binary order. In the same matter coordinates and without additional
-    hypotheses, the left movement identification in
-    \cite[lines~811--869, 4559--4659, 4860--4888]{FrancoRubio2025MPUGauging}
-    holds for every $l,i,j,k\in\{0,1,2,3\}$:
-    \begin{align}
-        (w_L)_{(e_l^{-1}(l),i),(j,e_l^{-1}(k))}
-         & =(W^\dagger)_{(l,i),(j,k)}.
-    \end{align}
+    binary order. For every $l,i,j,k\in\{0,1,2,3\}$, as in the left movement
+    identification of
+    \cite[lines~811--869, 4559--4659, 4860--4888]{FrancoRubio2025MPUGauging},
+    \begin{tnmath}
+        \[ w_L = \tn{ Y_2 : up=l, down=j & X_2 : up=i, down=k } = \tn{ w^\dagger : up={l,i}, down={j,k} & }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_czx_displayed_source_factors,def:mpug_staircase_gates,def:mpug_czx_displayed_factors,def:mpug_czx_circuit_tuple,thm:mpug_czx_phase_tables}
-    Pulling back the rank indices expands the crossed contraction as
-    $\sum_{\beta=0}^1(Y_2)_{l,(j,\beta)}(X_2)_{(\beta,i),k}$, while the
-    conjugated reversed entry is
-    $(W^\dagger)_{(l,i),(j,k)}=\overline{W_{(j,k),(l,i)}}$.
-    By (\ref{eq:mpug_czx_w_action}), it vanishes unless $j=3-l$ and
+    By (\ref{eq:mpug_czx_w_action}) the entry of $w^\dagger$, the conjugate of the
+    reversed entry of $w$, vanishes unless $j=3-l$ and
     $k=i$; on this support it is $\overline{(-1)^{e(x)}}$, where
     $x=(x_0,x_1,x_2,x_3)\in\{0,1\}^4$ satisfies
-    $l=2x_0+x_1$ and $i=2x_2+x_3$.
-    Substituting the displayed factors and first discarding the zero
-    entries of the filled factor $Y_2$ by comparing $l$ and $j$ leaves
-    the comparison of $i$ and $k$, on which the remaining phases agree.
+    $l=2x_0+x_1$ and $i=2x_2+x_3$. In the contraction the factor $Y_2$ vanishes
+    unless $j=3-l$, the factor $X_2$ then forces $k=i$, and the phases agree.
 \end{proof}
 
 % Scope of #7355 here: only the two displayed movement-coordinate identities.
@@ -3016,9 +2988,9 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     \end{align}
     with, for $u(x)=2(x_0x_1+x_1x_2+x_3)\bmod4$, the phase table
     \begin{align}
-        q(x_0,x_1,0,x_2,x_3,0) & =3+u(x)+2x_2,      \\
-        q(x_0,x_1,0,x_2,x_3,1) & =2+u(x)+2x_0+2x_1, \\
-        q(x_0,x_1,1,x_2,x_3,0) & =u(x)+2x_2,        \\
+        q(x_0,x_1,0,x_2,x_3,0) & =3+u(x)+2x_2, \notag \\
+        q(x_0,x_1,0,x_2,x_3,1) & =2+u(x)+2x_0+2x_1, \notag \\
+        q(x_0,x_1,1,x_2,x_3,0) & =u(x)+2x_2, \notag \\
         q(x_0,x_1,1,x_2,x_3,1) & =3+u(x)+2x_0+2x_1
         \label{eq:mpug_czx_phase_table}
     \end{align}
@@ -3075,12 +3047,10 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     (\ref{eq:mpug_czx_phase_table}) evaluated at
     $x=(m^{(1)}_j,m^{(2)}_j,m^{(1)}_{j+1},m^{(2)}_{j+1})$ and
     $(a,a')=(g_j,g_{j+1})$. The affine labels are
-    \begin{align}
-        p_k(s) & =m^{(1)}_k+m^{(2)}_k,
-        \label{eq:mpug_czx_p_label}            \\
+    \begin{align*}
+        p_k(s) & =m^{(1)}_k+m^{(2)}_k,            \\
         b_k(s) & =g_k+m^{(1)}_k+m^{(1)}_{k-1}.
-        \label{eq:mpug_czx_b_label}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Permutation-orbit classification]
@@ -3226,16 +3196,12 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     \uses{def:mpug_gauss_projector, thm:mpug_czx_local_monomial_action, thm:mpug_embed_monomial,
         thm:mpug_czx_orbit_classification}
     The average over $\Z_2=\{e,g\}$ is $\frac12(\mathcal G_e+\mathcal G_g)$
-    with $\mathcal G_e=\Id$, and relabelling and placement are linear and
-    unital, which gives (\ref{eq:mpug_czx_placed_projector}). A vector $v$
-    satisfies $\frac12(v+G_jv)=v$ exactly when $G_jv=v$.
-    Lemma~\ref{thm:mpug_czx_local_monomial_action} and
-    Lemma~\ref{thm:mpug_embed_monomial} express $G_j$ as a monomial
-    operator; decoding the two-site window at $j$ into the bits of the sites
-    $j$ and $j+1$ identifies its permutation with $\sigma_j$ and its phase
-    with $i^{q_j(s)}$. Finally
-    Lemma~\ref{thm:mpug_czx_orbit_classification} reindexes both to the
-    fiber coordinates.
+    with $\mathcal G_e=\Id$, which gives (\ref{eq:mpug_czx_placed_projector}). A
+    vector $v$ satisfies $\frac12(v+G_jv)=v$ exactly when $G_jv=v$.
+    By Lemmas~\ref{thm:mpug_czx_local_monomial_action}
+    and~\ref{thm:mpug_embed_monomial}, $G_j$ is monomial with permutation
+    $\sigma_j$ and phase $i^{q_j(s)}$, and
+    Lemma~\ref{thm:mpug_czx_orbit_classification} gives the fiber coordinates.
 \end{proof}
 
 \begin{lemma}[Exact dimension for the displayed CZX circuit tuple]
@@ -3243,13 +3209,13 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     \lean{MPOTensor.CZX.finrank_commonFixedSubmodule_placedGaussProjector_circuitTuple}
     \leanok
     \uses{def:mpug_placed_gauss_projector,def:mpug_czx_circuit_tuple,def:mpug_common_fixed_subspace}
-    Answering the growth question of
-    \cite[lines~5198--5204]{FrancoRubio2025MPUGauging} for the displayed
-    circuit tuple, on a periodic chain of $N\geq3$ blocked sites,
+    On a periodic chain of $N\geq3$ blocked sites,
     \begin{align}
-        \dim\mathcal V_N(R^{\mathrm{CZX}}) & =2^N.
+        \dim\mathcal V_N(R^{\mathrm{CZX}}) & =2^N,
         \label{eq:mpug_czx_dimension}
     \end{align}
+    which answers the growth question of
+    \cite[lines~5198--5204]{FrancoRubio2025MPUGauging} for this circuit tuple.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -3264,11 +3230,7 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     (\ref{eq:mpug_monomial_fixed_space_count}) counts the fibers with trivial
     holonomy, which by Lemma~\ref{thm:mpug_czx_good_fibers} are exactly
     the fibers with $b=0$. There is one such $b$ and there are $2^N$ values
-    of $p$, so
-    \begin{align}
-        \dim\mathcal V_N(R^{\mathrm{CZX}})
-         & =\sum_{p\in\mathbb F_2^N}1=2^N.
-    \end{align}
+    of $p$.
 \end{proof}
 
 \begin{lemma}[The CZX dimension in the gauge-invariant subspace of the displayed tuple]
@@ -3278,35 +3240,23 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     \uses{def:mpug_gauge_invariant_subspace,def:mpug_czx_circuit_tuple}
     For the gauge-invariant subspace~(\ref{eq:mpug_gauge_invariant_subspace}) at
     $R=R^{\mathrm{CZX}}$ and $N\geq3$,
-    $\dim_{\C}\mathcal V_N(R^{\mathrm{CZX}})\allowbreak=2^N$. The value is thereby
-    recorded for the subspace that
-    Definition~\ref{def:mpug_gauge_invariant_subspace} attaches to an arbitrary
-    tuple, so exhibiting $R^{\mathrm{CZX}}$ as a completion of prescribed
-    defect maps with matter defect states satisfying local defect support,
-    exact defect covariance, and nonvanishing of the gauged vector would put
-    the exact value beside the lower bound $\dim_{\C}\mathcal V_N(R)\geq1$ of
-    Lemma~\ref{thm:mpug_gauge_invariant_subspace_finrank}. None of those
-    hypotheses is established here. The statement is about the displayed
-    circuit tuple and asserts no membership in the full physical completion
-    class of the CZX defect data.
+    $\dim_{\C}\mathcal V_N(R^{\mathrm{CZX}})\allowbreak=2^N$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_dimension,def:mpug_placed_gauss_projector}
     Both subspaces are the common fixed subspace of the placed Gauss
     projectors $\widetilde P_j(R^{\mathrm{CZX}})$ of
-    Definition~\ref{def:mpug_placed_gauss_projector} acting on the
-    configuration space of the chain, so
+    Definition~\ref{def:mpug_placed_gauss_projector}, so
     Lemma~\ref{thm:mpug_czx_dimension} gives the value.
 \end{proof}
 
 \subsection{A second displayed circuit tuple at three and four sites}
 
-Constraining the block $U_{1,1}$ of (\ref{eq:mpug_czx_tuple}) on the defect
-subspace $\spn_{\C}\{\ket{0011},\ket{1100}\}$ leaves gauge freedom in
-$\tilde\lambda$. Replacing $\tilde\lambda$ by another unitary with identical
-action on this subspace yields an alternate circuit tuple whose common $+1$
-eigenspace dimension differs at three and four blocked sites.
+The operator $U_{1,1}$ of (\ref{eq:mpug_czx_tuple}) is constrained only on the
+defect subspace $\spn_{\C}\{\ket{0011},\ket{1100}\}$. Another unitary with the same
+action there gives a tuple whose common $+1$
+eigenspace has another dimension at three and four blocked sites.
 
 \begin{definition}[The second displayed circuit tuple]
     \label{def:mpug_czx_star_tuple}
@@ -3326,13 +3276,10 @@ eigenspace dimension differs at three and four blocked sites.
     \leanok
     \uses{def:mpug_czx_circuit_tuple,thm:mpug_czx_phase_tables}
     In the qubit numbering of Definition~\ref{def:mpug_czx_circuit_tuple}, set
-    \begin{align}
-        r_\star(x) & =x_1+x_3+x_0x_1+x_0x_3+x_1x_2+x_2x_3,
-        \label{eq:mpug_czx_star_phase}                                         \\
-        R_\star    & =Z_1Z_3\,\mathrm{CZ}_{01}\mathrm{CZ}_{03}\mathrm{CZ}_{12}
-        \mathrm{CZ}_{23}.
-        \label{eq:mpug_czx_star_gate}
-    \end{align}
+    \begin{tnmath}
+        \[ r_\star(x)=x_1+x_3+x_0x_1+x_0x_3+x_1x_2+x_2x_3, \qquad
+            R_\star = \circuit{ 0 : qubit & \bullet & & & \bullet : link=3 & & \\ 1 : qubit & \bullet & \bullet & & & Z & \\ 2 : qubit & & \bullet & \bullet & & & \\ 3 : qubit & & & \bullet & \bullet : link=none & Z & }. \]
+    \end{tnmath}
     Then $R_\star\ket{x}=(-1)^{r_\star(x)}\ket{x}$, and
     $r_\star(0011)=r_\star(1100)=0$, so $R_\star$ fixes the prescribed defect
     subspace $\spn_{\C}\{\ket{0011},\ket{1100}\}$ pointwise. The second
@@ -3346,14 +3293,10 @@ eigenspace dimension differs at three and four blocked sites.
     with
     $\tilde\lambda R_\star\ket{x}=-i(-1)^{f(x)+r_\star(x)}\ket{\overline x}$;
     after reindexing to the two-site matter coordinates it is unitary. It has the
-    same action as $R^{\mathrm{CZX}}$ on that defect subspace. The four defect
-    domains and prescribed maps of
-    Definition~\ref{def:mpug_czx_defect_maps} determine a four-sector
-    completion class, and both tuples extend all four prescribed maps: the
-    first by Lemma~\ref{thm:mpug_czx_tuple_completion} and the second by
-    Lemma~\ref{thm:mpug_czx_star_tuple_completion}, because $R_\star$ fixes
-    the defect domain of the pair $(g,g)$ pointwise and the other three
-    operators are those of $R^{\mathrm{CZX}}$.
+    same action as $R^{\mathrm{CZX}}$ on that defect subspace. Both tuples extend
+    the four prescribed maps of Definition~\ref{def:mpug_czx_defect_maps}, by
+    Lemmas~\ref{thm:mpug_czx_tuple_completion}
+    and~\ref{thm:mpug_czx_star_tuple_completion}.
     % Source anchor: arXiv:2502.20257, lines 4503--5183 (CZX model, defect and
     % fusion data, modified Gauss law).
 \end{definition}
@@ -3427,11 +3370,10 @@ eigenspace dimension differs at three and four blocked sites.
     Let $q^\star_j(s)$ be the table (\ref{eq:mpug_czx_star_phase_table})
     evaluated on the bond $(j,j+1)$ as in
     Definition~\ref{def:mpug_czx_chain_labels}, and set
-    \begin{align}
+    \begin{align*}
         c_j(s) & =b_{j+1}(s)\bigl(1+p_j(s)+p_{j+1}(s)\bigr)
         +b_{j+2}(s)\bigl(p_{j+1}(s)+p_{j+2}(s)\bigr).
-        \label{eq:mpug_czx_star_holonomy_label}
-    \end{align}
+    \end{align*}
     For every $N\geq3$, every bond $j$, and every configuration $s$,
     \begin{align}
         q^\star_j(s)+q^\star_j(\sigma_js)
@@ -3512,16 +3454,12 @@ eigenspace dimension differs at three and four blocked sites.
 
 \begin{proof}\leanok
     \uses{def:mpug_gauss_projector,thm:mpug_czx_star_local_monomial_action,thm:mpug_embed_monomial,thm:mpug_czx_orbit_classification,thm:mpug_czx_placed_operators}
-    The average over $\Z_2=\{e,g\}$ is $\frac12(\mathcal G_e+\mathcal G_g)$ with
-    $\mathcal G_e=\Id$, and relabelling and placement are linear and unital. A
-    vector $v$ satisfies $\frac12(v+G^\star_jv)=v$ exactly when
-    $G^\star_jv=v$. Lemma~\ref{thm:mpug_czx_star_local_monomial_action} and
-    Lemma~\ref{thm:mpug_embed_monomial} express $G^\star_j$ as a monomial
-    operator; the permutation part is that of
-    Lemma~\ref{thm:mpug_czx_placed_operators}, and decoding the two-site
-    window at $j$ identifies the phase with $i^{q^\star_j(s)}$. Finally
-    Lemma~\ref{thm:mpug_czx_orbit_classification} reindexes both to the
-    fiber coordinates.
+    As in Lemma~\ref{thm:mpug_czx_placed_operators}, the projector is
+    $\frac12(\Id+G^\star_j)$, and a vector $v$ is fixed by it exactly when
+    $G^\star_jv=v$. By Lemmas~\ref{thm:mpug_czx_star_local_monomial_action}
+    and~\ref{thm:mpug_embed_monomial}, $G^\star_j$ is monomial with the permutation
+    $\sigma_j$ and the phase $i^{q^\star_j(s)}$, and
+    Lemma~\ref{thm:mpug_czx_orbit_classification} gives the fiber coordinates.
 \end{proof}
 
 \begin{lemma}[Reduction of the dimension to a finite count]
@@ -3557,32 +3495,19 @@ eigenspace dimension differs at three and four blocked sites.
     \leanok
     \uses{def:mpug_placed_gauss_projector,def:mpug_czx_star_tuple,def:mpug_common_fixed_subspace}
     On periodic chains of three and four blocked sites,
-    \begin{align}
-        \dim\mathcal V_3(R^\star) & =14,
-        \label{eq:mpug_czx_star_dim_three} \\
-        \dim\mathcal V_4(R^\star) & =36.
-        \label{eq:mpug_czx_star_dim_four}
-    \end{align}
-    These two values are certificates at two system sizes. They carry no
-    asymptotic content, and no growth law for $\dim\mathcal V_N(R^\star)$
-    follows from them. Since $R^\star$ extends the four prescribed maps of
-    Definition~\ref{def:mpug_czx_defect_maps} by
-    Lemma~\ref{thm:mpug_czx_star_tuple_completion}, these are two values of
-    the dimension on that completion class, recorded as lower bounds on its
-    supremum in Lemma~\ref{thm:mpug_czx_star_class_values}; they give no
-    value for the minimum or the maximum of the dimension over completions.
-    Compared with
-    (\ref{eq:mpug_czx_dimension}), which gives $8$ and $16$ at the same two
-    sizes, they exhibit dependence of the dimension on the displayed circuit
-    data at those two sizes.
+    $\dim\mathcal V_3(R^\star)=14$ and $\dim\mathcal V_4(R^\star)=36$, where
+    (\ref{eq:mpug_czx_dimension}) gives $8$ and $16$: the dimension depends on the
+    displayed circuit data. By Lemma~\ref{thm:mpug_czx_star_tuple_completion} both are
+    values on the completion class of the maps of
+    Definition~\ref{def:mpug_czx_defect_maps}; see
+    Lemma~\ref{thm:mpug_czx_star_class_values}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_star_reduction}
-    Evaluating the right-hand side of (\ref{eq:mpug_czx_star_count}) by
-    exhaustive enumeration gives the two dimensions: at $N=3$ the $64$
-    pairs $(p,b)$ yield $14$ solutions of the three equations
-    $c_j(p,b)=0$, and at $N=4$ the $256$ pairs yield $36$ solutions of
+    Enumerate the right-hand side of (\ref{eq:mpug_czx_star_count}): at $N=3$,
+    $14$ of the $64$ pairs $(p,b)$ solve the three equations
+    $c_j(p,b)=0$, and at $N=4$, $36$ of the $256$ pairs solve
     the four equations.
 \end{proof}
 
@@ -3631,6 +3556,11 @@ subspaces and prescribed maps are evaluated by finite contraction in
     (\ref{eq:mpug_czx_flip_defect_one}).
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{a,b,ab,g,e}{state, gray}
+    \tndeclare{w,\lambda,\tilde\lambda}{gate, wide=2, violet}
+    \tndeclare{D_{a,b}}{gate, wide=2, orange}
+\end{tntensors}
 \begin{definition}[Two-site CZX defect vectors]
     \label{def:mpug_czx_defect_vectors}
     \lean{MPOTensor.CZX.defectVector,
@@ -3643,10 +3573,9 @@ subspaces and prescribed maps are evaluated by finite contraction in
     The two-site defect vector of the label pair $(a,b)$ and the block $x$ is
     the left defect $a[bx]$ tensored with the right defect $b[x]$, in that
     order \cite[lines~4234--4245]{FrancoRubio2025MPUGauging},
-    \begin{align}
-        v(a,b,x) & =a[bx]\otimes b[x].
-        \label{eq:mpug_czx_defect_vector}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} v(a,b,x) = \tn{ a[bx] : state, gray & b[x] : state, gray }. \label{eq:mpug_czx_defect_vector} \end{equation}
+    \end{tnmath}
     The four qubits of two neighboring blocked sites are numbered $0,1$ on the
     left site and $2,3$ on the right, and the computational basis of the
     sixteen-dimensional two-site matter space is written $\ket{x_0x_1x_2x_3}$.
@@ -3669,10 +3598,8 @@ subspaces and prescribed maps are evaluated by finite contraction in
     \begin{align}
         v(e,e,0) & =\ket{0000},   & v(e,e,1) & =\ket{1111},
         \label{eq:mpug_czx_v_ee}                              \\
-        v(e,g,0) & =\ket{1100},   & v(e,g,1) & =-i\ket{0011},
-        \label{eq:mpug_czx_v_eg}                              \\
-        v(g,e,0) & =\ket{0000},   & v(g,e,1) & =-i\ket{1111},
-        \label{eq:mpug_czx_v_ge}                              \\
+        v(e,g,0) & =\ket{1100},   & v(e,g,1) & =-i\ket{0011}, \notag \\
+        v(g,e,0) & =\ket{0000},   & v(g,e,1) & =-i\ket{1111}, \notag \\
         v(g,g,0) & =-i\ket{1100}, & v(g,g,1) & =-i\ket{0011}.
         \label{eq:mpug_czx_v_gg}
     \end{align}
@@ -3727,36 +3654,23 @@ subspaces and prescribed maps are evaluated by finite contraction in
     Let $\Z_2=\{e,g\}$, and let $v(a,b,x)$ be the two-site defect vectors
     of Definition~\ref{def:mpug_czx_defect_vectors}, where $x\in\{0,1\}$.
     As in the two contractions displayed in
-    \cite[lines~4989--5067]{FrancoRubio2025MPUGauging}, on the four matter
-    qubits numbered $0,1,2,3$, the unmodified operator (as distinct from
-    $\tilde\lambda=\lambda Z_0$ used in the displayed circuit tuple)
-    \begin{align}
-        \lambda & =\lambda^R_{g,g}
-        =-i\,(X_0X_1X_2Z_3) \mathrm{CZ}_{01}\mathrm{CZ}_{12}\,X_2
-    \end{align}
-    satisfies
-    \begin{align}
-        \lambda\,v(g,g,0) & =-v(e,e,0), \\
-        \lambda\,v(g,g,1) & =v(e,e,1).
-    \end{align}
+    \cite[lines~4989--5067]{FrancoRubio2025MPUGauging}, the unmodified operator
+    $\lambda=\lambda^R_{g,g}$ of (\ref{eq:mpug_czx_w}) maps $v(g,g,0)$ to
+    $-v(e,e,0)$ and $v(g,g,1)$ to $v(e,e,1)$:
+    \begin{tnmath}
+        \[ \tn{ \lambda & \\ g[1] : state, gray & g[0] : state, gray } = -\, \tn{ e[0] : state, gray & e[0] : state, gray }, \qquad
+            \tn{ \lambda & \\ g[0] : state, gray & g[1] : state, gray } = \tn{ e[1] : state, gray & e[1] : state, gray }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_phase_tables,thm:mpug_czx_defect_vector_values,lem:mpug_czx_matter_monomial_action}
-    The phase formula~(\ref{eq:mpug_czx_lambda_action}), read on the two-site
-    matter space through (\ref{eq:mpug_czx_matter_monomial_action}), gives
-    \begin{align}
-        \lambda\ket{1100} & =-i\ket{0000},
-        \label{eq:mpug_czx_lambda_ket_even} \\
-        \lambda\ket{0011} & =i\ket{1111},
-        \label{eq:mpug_czx_lambda_ket_odd}
-    \end{align}
-    since $h(1100)=0$ and $h(0011)=1$.
-    By Lemma~\ref{thm:mpug_czx_defect_vector_values}, the input defect
-    vectors are $-i\ket{1100}$ and $-i\ket{0011}$, while the target
-    vectors are $\ket{0000}$ and $\ket{1111}$. Multiplying
-    (\ref{eq:mpug_czx_lambda_ket_even}) and
-    (\ref{eq:mpug_czx_lambda_ket_odd}) by $-i$ gives the claimed signs.
+    By (\ref{eq:mpug_czx_lambda_action}), read on the two-site
+    matter space through (\ref{eq:mpug_czx_matter_monomial_action}),
+    $\lambda\ket{1100}=-i\ket{0000}$ and $\lambda\ket{0011}=i\ket{1111}$,
+    since $h(1100)=0$ and $h(0011)=1$. Multiply by $-i$: by
+    Lemma~\ref{thm:mpug_czx_defect_vector_values} the inputs are $-i\ket{1100}$ and
+    $-i\ket{0011}$, and the targets are $\ket{0000}$ and $\ket{1111}$.
 \end{proof}
 
 \begin{definition}[CZX defect domains]
@@ -3804,16 +3718,12 @@ subspaces and prescribed maps are evaluated by finite contraction in
 \begin{proof}\leanok
     \uses{thm:mpug_czx_defect_vector_values,def:mpug_czx_defect_domains}
     By (\ref{eq:mpug_czx_v_ee})--(\ref{eq:mpug_czx_v_gg}) the two spanning
-    vectors of $\mathcal K_{a,b}$ are the two spanning vectors of
-    $\mathcal L_b$ up to nonzero scalars, and rescaling a spanning vector by a
-    nonzero scalar leaves the span unchanged, which gives
+    vectors of $\mathcal K_{a,b}$ are those of
+    $\mathcal L_b$ up to nonzero scalars, which gives
     (\ref{eq:mpug_czx_even_domains}) and (\ref{eq:mpug_czx_odd_domains}). The
-    four basis vectors occurring in (\ref{eq:mpug_czx_even_target}) and
-    (\ref{eq:mpug_czx_odd_target}) are pairwise distinct members of the
-    computational basis, so expanding a vector of $\mathcal L_0$ and a vector
-    of $\mathcal L_1$ in that basis makes every one of the four cross terms of
-    their inner product vanish, and the two spanning vectors of each plane are
-    linearly independent.
+    four vectors in (\ref{eq:mpug_czx_even_target}) and
+    (\ref{eq:mpug_czx_odd_target}) are distinct members of the
+    computational basis, which gives orthogonality and the dimensions.
 \end{proof}
 
 \begin{definition}[The prescribed CZX defect maps]
@@ -3827,10 +3737,8 @@ subspaces and prescribed maps are evaluated by finite contraction in
         D_{a,b} & =\sum_{x\in\mathbb F_2}\ketbra{v(e,ab,x)}{v(a,b,x)}
         \label{eq:mpug_czx_prescribed_map}
     \end{align}
-    of the two-site matter space. It is formed from the defect vectors
-    (\ref{eq:mpug_czx_v_ee})--(\ref{eq:mpug_czx_v_gg}) and not from the
-    circuits $w$ and $\tilde\lambda$ of
-    Definition~\ref{def:mpug_czx_circuit_tuple}.
+    of the two-site matter space, formed from the defect vectors
+    (\ref{eq:mpug_czx_v_ee})--(\ref{eq:mpug_czx_v_gg}).
 \end{definition}
 
 \begin{lemma}[Action of the prescribed CZX defect maps]
@@ -3847,10 +3755,10 @@ subspaces and prescribed maps are evaluated by finite contraction in
     \leanok
     \uses{def:mpug_czx_prescribed_maps}
     For every label pair and every block,
-    \begin{align}
-        D_{a,b}v(a,b,x) & =v(e,ab,x),
-        \label{eq:mpug_czx_prescription}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ D_{a,b} & \\ a[bx] : state, gray & b[x] : state, gray } = \tn{ e[abx] : state, gray & ab[x] : state, gray },
+            \label{eq:mpug_czx_prescription} \end{equation}
+    \end{tnmath}
     the map $D_{a,b}$ carries $\mathcal K_{a,b}$ into $\mathcal K_{e,ab}$, and
     it is an isometry on $\mathcal K_{a,b}$, that is,
     $D_{a,b}^{\dagger}D_{a,b}\ket{\xi}=\ket{\xi}$ for every
@@ -3858,11 +3766,9 @@ subspaces and prescribed maps are evaluated by finite contraction in
     \begin{align}
         D_{e,e} & =\Id_{\mathcal L_0},
         \label{eq:mpug_czx_map_ee}                     \\
-        D_{e,g} & =\Id_{\mathcal L_1},
-        \label{eq:mpug_czx_map_eg}                     \\
+        D_{e,g} & =\Id_{\mathcal L_1}, \notag \\
         D_{g,e}\ket{0000}=\ket{1100},
-                & \quad D_{g,e}\ket{1111}=\ket{0011},
-        \label{eq:mpug_czx_map_ge}                     \\
+                & \quad D_{g,e}\ket{1111}=\ket{0011}, \notag \\
         D_{g,g}\ket{1100}=i\ket{0000},
                 & \quad D_{g,g}\ket{0011}=i\ket{1111}.
         \label{eq:mpug_czx_map_gg}
@@ -3871,17 +3777,14 @@ subspaces and prescribed maps are evaluated by finite contraction in
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_defect_vector_values,def:mpug_czx_prescribed_maps}
-    Applying (\ref{eq:mpug_czx_prescribed_map}) to $v(a,b,x)$ and using the
-    orthonormality of $v(a,b,0)$ and $v(a,b,1)$ of
-    Lemma~\ref{thm:mpug_czx_defect_vector_values} leaves the single term
-    $v(e,ab,x)$, which is (\ref{eq:mpug_czx_prescription}). The same
-    computation for the adjoint gives
-    $D_{a,b}^{\dagger}v(e,ab,x)=v(a,b,x)$, and composing the two identities on
-    a linear combination of $v(a,b,0)$ and $v(a,b,1)$ gives the isometry
-    property and the inclusion of the images. Substituting
-    (\ref{eq:mpug_czx_v_ee})--(\ref{eq:mpug_czx_v_gg}) into
-    (\ref{eq:mpug_czx_prescription}) and cancelling the scalars of modulus one
-    gives (\ref{eq:mpug_czx_map_ee})--(\ref{eq:mpug_czx_map_gg}).
+    Since $v(a,b,0)$ and $v(a,b,1)$ are orthonormal
+    (Lemma~\ref{thm:mpug_czx_defect_vector_values}),
+    (\ref{eq:mpug_czx_prescribed_map}) applied to $v(a,b,x)$ leaves the single term
+    $v(e,ab,x)$, and its adjoint applied to $v(e,ab,x)$ leaves $v(a,b,x)$. This is
+    (\ref{eq:mpug_czx_prescription}), the inclusion of the images and the isometry
+    property. Substituting
+    (\ref{eq:mpug_czx_v_ee})--(\ref{eq:mpug_czx_v_gg}) and cancelling the scalars of
+    modulus one gives (\ref{eq:mpug_czx_map_ee})--(\ref{eq:mpug_czx_map_gg}).
 \end{proof}
 
 \begin{definition}[Prescribed defect maps of the CZX model]
@@ -3897,10 +3800,7 @@ subspaces and prescribed maps are evaluated by finite contraction in
     of Definition~\ref{def:mpug_defect_maps} for the group $\Z_2$ and the
     two-site matter space of the CZX model, the isometry condition
     (\ref{eq:mpug_defect_isometry}) being
-    Lemma~\ref{thm:mpug_czx_prescribed_action}. That the circuit tuple
-    $R^{\mathrm{CZX}}$ lies in the resulting completion class
-    (\ref{eq:mpug_completion_class}) is proved unconditionally in
-    Lemma~\ref{thm:mpug_czx_tuple_completion} below.
+    Lemma~\ref{thm:mpug_czx_prescribed_action}.
 \end{definition}
 
 \section{The displayed CZX tuple as a completion}
@@ -3910,10 +3810,11 @@ The four defect domains and four prescribed maps of
 Section~\ref{sec:mpug_czx_defect_maps} constrain each fusion operator on one
 plane of the two-site matter space. The operators
 $(\Id,\Id,w,\tilde\lambda)$ of Definition~\ref{def:mpug_czx_circuit_tuple}
-satisfy these constraints, so the displayed tuple belongs to the completion
-class of the CZX prescribed defect maps $D^{\mathrm{CZX}}$, and
-(\ref{eq:mpug_czx_dimension}) lower-bounds the supremum of the gauge-invariant
-dimension over the full class.
+satisfy these constraints, so
+(\ref{eq:mpug_czx_dimension}) is a lower bound for the supremum of the
+gauge-invariant dimension over the completion class
+(\ref{eq:mpug_completion_class}) of the CZX prescribed defect maps
+$D^{\mathrm{CZX}}$.
 
 \begin{lemma}[The displayed CZX tuple is a completion]
     \label{thm:mpug_czx_tuple_completion}
@@ -3931,18 +3832,16 @@ dimension over the full class.
     block $x$, the displayed operator of the pair carries the defect vector of
     the pair to the defect vector of the product label,
     \begin{align}
-        U^{\mathrm{CZX}}_{a,b}v(a,b,x) & =v(e,ab,x),
+        U^{\mathrm{CZX}}_{a,b}v(a,b,x) & =v(e,ab,x).
         \label{eq:mpug_czx_tuple_fusion}
     \end{align}
-    that is,
-    \begin{align}
-        \Id\,v(e,b,x)           & =v(e,b,x),
-        \label{eq:mpug_czx_tuple_fusion_trivial}  \\
-        w\,v(g,e,x)             & =v(e,g,x),
-        \label{eq:mpug_czx_tuple_fusion_movement} \\
-        \tilde\lambda\,v(g,g,x) & =v(e,e,x).
-        \label{eq:mpug_czx_tuple_fusion_modified}
-    \end{align}
+    For $a=e$ the operator is $\Id$; $w$ moves a defect from the left site to the
+    right one, and $\tilde\lambda$ fuses two defects:
+    \begin{tnmath}
+        \begin{equation} \tn{ w & \\ g[x] : state, gray & e[x] : state, gray } = \tn{ e[gx] : state, gray & g[x] : state, gray }, \qquad\qquad
+            \tn{ \tilde\lambda & \\ g[gx] : state, gray & g[x] : state, gray } = \tn{ e[x] : state, gray & e[x] : state, gray }.
+            \label{eq:mpug_czx_tuple_fusion_movement} \end{equation}
+    \end{tnmath}
     Consequently the displayed operator of every pair agrees on
     $\mathcal K_{a,b}$ with the prescribed map $D_{a,b}$, and the displayed
     tuple lies in the full completion class,
@@ -3954,31 +3853,22 @@ dimension over the full class.
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_phase_tables,thm:mpug_czx_defect_vector_values,thm:mpug_czx_defect_domains,thm:mpug_czx_prescribed_action}
-    The phase tables (\ref{eq:mpug_czx_w_action}) and
-    (\ref{eq:mpug_czx_tilde_lambda_action}), evaluated at the four
-    computational basis states carrying the defect vectors of
-    Lemma~\ref{thm:mpug_czx_defect_vector_values}, give
-    \begin{align}
+    By the phase tables (\ref{eq:mpug_czx_w_action}) and
+    (\ref{eq:mpug_czx_tilde_lambda_action}),
+    \begin{align*}
         w\ket{0000}             & =\ket{1100},
                                 & w\ket{1111}
-                                & =\ket{0011},
-        \label{eq:mpug_czx_w_basis_action}                \\
+                                & =\ket{0011},   \\
         \tilde\lambda\ket{1100} & =i\ket{0000},
                                 & \tilde\lambda\ket{0011}
                                 & =i\ket{1111},
-        \label{eq:mpug_czx_tilde_lambda_basis_action}
-    \end{align}
+    \end{align*}
     because $e(0000)=e(1111)=0$ and $f(1100)=f(0011)=1$. Substituting
     (\ref{eq:mpug_czx_v_ee})--(\ref{eq:mpug_czx_v_gg}) and cancelling the
-    factors $-i$ gives (\ref{eq:mpug_czx_tuple_fusion_movement}) and
-    (\ref{eq:mpug_czx_tuple_fusion_modified}); the pairs with left label $e$
-    carry the identity operator, so
-    (\ref{eq:mpug_czx_tuple_fusion_trivial}) is immediate. The two defect
+    factors $-i$ gives (\ref{eq:mpug_czx_tuple_fusion_movement}). The two defect
     vectors of a pair span $\mathcal K_{a,b}$ by (\ref{eq:mpug_czx_domain}),
-    and the prescribed map obeys the same identity
-    (\ref{eq:mpug_czx_prescription}), so the displayed operator and the
-    prescribed map agree on the whole plane, which is
-    (\ref{eq:mpug_czx_tuple_completion}).
+    and $D_{a,b}$ has the same values on them by (\ref{eq:mpug_czx_prescription}),
+    which is (\ref{eq:mpug_czx_tuple_completion}).
 \end{proof}
 
 \begin{lemma}[Lower bound on the supremum over the CZX completion class]
@@ -3990,29 +3880,23 @@ dimension over the full class.
     On a periodic chain of $N\geq3$ blocked sites the gauge-invariant
     dimensions of the members of the CZX completion class are bounded above by
     the dimension of the chain space, so their supremum is finite, and
-    \begin{align}
+    \begin{align*}
         \sup_{R\in\mathfrak C(D^{\mathrm{CZX}})}\dim\mathcal V_N(R) & \geq2^N.
-        \label{eq:mpug_czx_class_maximum}
-    \end{align}
-    Nothing is asserted about the minimum of $\dim\mathcal V_N(R)$ over the
-    class, about the exact value of the supremum, or about which completion
-    attains it. With the domains and maps entering the class derived
-    in~\cite{gap:fbc25_czx_defect_domains}, those extrema are questions about
-    this completion class, not questions the source raises;
-    \cite[lines~5198--5204]{FrancoRubio2025MPUGauging} asks only whether the
-    gauge-invariant subspace of the state-level gauging stays bounded or grows
-    with the system size, and nothing is asserted about that growth either.
+    \end{align*}
+    The domains and maps entering the class are derived
+    in~\cite{gap:fbc25_czx_defect_domains}; whether the gauge-invariant subspace
+    of the state-level gauging grows with the system size is the question of
+    \cite[lines~5198--5204]{FrancoRubio2025MPUGauging}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_tuple_completion,thm:mpug_czx_dimension_of_completion}
     Every gauge-invariant subspace (\ref{eq:mpug_gauge_invariant_subspace}) is
-    a subspace of the chain space, so the dimensions of the members of the
-    class are bounded above by the dimension of that space and their supremum
-    is finite. By Lemma~\ref{thm:mpug_czx_tuple_completion} the displayed
-    tuple lies in the class, and by
-    Lemma~\ref{thm:mpug_czx_dimension_of_completion} its gauge-invariant
-    subspace has dimension $2^N$, which is therefore at most the supremum.
+    a subspace of the chain space, so the supremum is finite. By
+    Lemmas~\ref{thm:mpug_czx_tuple_completion}
+    and~\ref{thm:mpug_czx_dimension_of_completion} the displayed
+    tuple lies in the class and its gauge-invariant
+    subspace has dimension $2^N$.
 \end{proof}
 
 \begin{lemma}[The second displayed CZX tuple is a completion]
@@ -4066,28 +3950,19 @@ dimension over the full class.
     \uses{def:mpug_czx_defect_maps,def:mpug_completion_class,def:mpug_gauge_invariant_subspace,thm:mpug_czx_star_tuple_completion,thm:mpug_czx_star_dimension}
     The dimensions $14$ at three sites and $36$ at four sites are values of the
     gauge-invariant dimension on the CZX completion class, so
-    \begin{align}
-        \sup_{R\in\mathfrak C(D^{\mathrm{CZX}})}\dim\mathcal V_3(R) & \geq14,
-        \label{eq:mpug_czx_star_class_three}                                  \\
+    \begin{align*}
+        \sup_{R\in\mathfrak C(D^{\mathrm{CZX}})}\dim\mathcal V_3(R) & \geq14,                                  \\
         \sup_{R\in\mathfrak C(D^{\mathrm{CZX}})}\dim\mathcal V_4(R) & \geq36.
-        \label{eq:mpug_czx_star_class_four}
-    \end{align}
-    Beside the values $8$ and $16$ of the first displayed tuple at the same two
-    chain lengths, these exhibit two different values of the dimension on the
-    class at each of those lengths. Nothing follows about the minimum, the
-    exact supremum, which completion attains it, or the behaviour of any of
-    these as $N$ grows.
+    \end{align*}
+    The first displayed tuple has the values $8$ and $16$ there.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_star_tuple_completion,thm:mpug_czx_star_dimension}
-    By Lemma~\ref{thm:mpug_czx_star_tuple_completion} the second displayed
-    tuple lies in the class, and by
-    Lemma~\ref{thm:mpug_czx_star_dimension} its gauge-invariant subspace has
-    dimensions $14$ and $36$ at three and four sites. Each value is therefore
-    at most the supremum over the class at that chain length, by the same
-    boundedness argument as in
-    Lemma~\ref{thm:mpug_czx_class_maximum}.
+    By Lemmas~\ref{thm:mpug_czx_star_tuple_completion}
+    and~\ref{thm:mpug_czx_star_dimension} the second displayed
+    tuple lies in the class and has these dimensions, which are bounded by the
+    supremum as in Lemma~\ref{thm:mpug_czx_class_maximum}.
 \end{proof}
 
 \section{The gauged CZX state and the modified Gauss law}
@@ -4106,6 +3981,13 @@ does. The source does not determine the common fixed subspace of the modified
 projectors beyond the gauged state; its dimension for the displayed tuple is
 Lemma~\ref{thm:mpug_czx_dimension}.
 
+\begin{tntensors}
+    \tndeclare{G}{mps, red}                           % the gauge matrices, with the gauge label
+    \tndeclare{G_{\alpha_1},G_{\alpha_2},G_{\alpha_N}}{matrix, red}
+    \tndeclare{\widehat A}{mps, gray}
+    \tndeclare{\widetilde{\mathcal G}_g}{gate, wide=4, red}
+    \tndeclare{G_j,G_{j+1}}{gate, wide=2, red}
+\end{tntensors}
 \begin{definition}[The gauged CZX tensor]
     \label{def:mpug_czx_gauged_tensor}
     \lean{MPOTensor.CZX.gaugeLabelMatrix,
@@ -4129,7 +4011,13 @@ Lemma~\ref{thm:mpug_czx_dimension}.
     the site. Its periodic matrix product vector on $N$ sites is the gauged
     CZX state $\ket{\Phi_N}$. For a configuration $\alpha$ of gauge labels, let
     $\ket{\Psi_\alpha}$ be the periodic GHZ state with $G_{\alpha_k}$ inserted
-    on the bond to the left of the site $k$.
+    on the bond to the left of the site $k$:
+    \begin{tnmath}
+        \begin{align*}
+            \ket{\Phi_N} &= \tn[trace]{ G : up=a_1 & \widehat A : up=m_1 & G : up=a_2 & \widehat A : up=m_2 & \cdots & G : up=a_N & \widehat A : up=m_N }, \\
+            \ket{\Psi_\alpha} &= \tn[trace]{ G_{\alpha_1} & \widehat A : up=m_1 & G_{\alpha_2} & \widehat A : up=m_2 & \cdots & G_{\alpha_N} & \widehat A : up=m_N }.
+        \end{align*}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The gauged CZX state as a product of nearest-neighbour factors]
@@ -4150,13 +4038,13 @@ Lemma~\ref{thm:mpug_czx_dimension}.
     \cite[lines~3511--3530]{FrancoRubio2025MPUGauging}. For a site $u=(m,a)$
     with $m=2y+y'$, identify $e,g$ with $0,1$, let $\ell(u)=y+a$ modulo two,
     and for $r\in\{0,1\}$ let
-    \begin{align}
+    \begin{align*}
         c_u(r) & =\delta_{m,3r}\cdot
         \begin{cases}
             -i & \text{if } a=g \text{ and } r=0, \\
             1  & \text{otherwise}.
         \end{cases}
-    \end{align}
+    \end{align*}
     Then every letter satisfies
     $(G_a\widehat A^m)_{lr}=\delta_{l,\ell(u)}c_u(r)$, and
     \begin{align}
@@ -4190,7 +4078,7 @@ Lemma~\ref{thm:mpug_czx_dimension}.
     The unmodified fusion operators are
     $(\lambda^R_{e,e},\lambda^R_{e,g},\lambda^R_{g,e},\lambda^R_{g,g})
         =(\Id,\Id,w,\lambda)$, with $w$ and $\lambda$ the unitaries
-    (\ref{eq:mpug_czx_w}) and (\ref{eq:mpug_czx_lambda}). Their local Gauss
+    (\ref{eq:mpug_czx_w}). Their local Gauss
     operator of the generator is
     \begin{align}
         \mathcal G_g
@@ -4252,13 +4140,12 @@ Lemma~\ref{thm:mpug_czx_dimension}.
     the window by the Gauss leg action, and multiplies by $i^{q(s)}$. It does
     not change $\ell$ at the site $j$. By
     Lemma~\ref{thm:mpug_czx_gauged_state_product} the claim reduces to
-    \begin{align}
-        c_{u_0'}\bigl(\ell(u_1')\bigr)\,c_{u_1'}(b)
-         & =i^{q(u_0,u_1)}\,c_{u_0}\bigl(\ell(u_1)\bigr)\,c_{u_1}(b)
-    \end{align}
-    for every window $(u_0,u_1)$ with image $(u_0',u_1')$ and every bond
-    $b\in\{0,1\}$. All values are Gaussian integers, and the identity is
-    checked over the $128$ cases.
+    \begin{tnmath}
+        \[ \tn{ \widetilde{\mathcal G}_g & & & \\ G & \widehat A & G & \widehat A : right=b }
+            = \tn{ G & \widehat A & G & \widehat A : right=b } \]
+    \end{tnmath}
+    for every window and every bond $b\in\{0,1\}$. All values are Gaussian
+    integers, and the identity is checked over the $128$ cases.
 \end{proof}
 
 \begin{lemma}[Neighbouring modified projectors do not commute]
@@ -4269,7 +4156,11 @@ Lemma~\ref{thm:mpug_czx_dimension}.
     \discussion{7356}
     \uses{thm:mpug_czx_placed_operators,thm:mpug_czx_modified_invariant}
     For every $N\geq3$ and every $j$, the modified Gauss operators $G_j$ and
-    $G_{j+1}$ do not commute, and neither do the projectors $\widetilde P_j$
+    $G_{j+1}$ do not commute,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ G_j & & | \\ | & G_{j+1} & } \ne \tn[physical[heavy]]{ | & G_{j+1} & \\ G_j & & | }, \]
+    \end{tnmath}
+    and neither do the projectors $\widetilde P_j$
     and $\widetilde P_{j+1}$. This is the cost stated in
     \cite[line~5183]{FrancoRubio2025MPUGauging}.
 \end{lemma}

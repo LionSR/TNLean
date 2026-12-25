@@ -46,7 +46,7 @@ theorem stationaryBlockDensity_eq_mul_conjTranspose
       CFC.sqrt (Λᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) :=
     (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg _)).isHermitian.eq
   rw [Matrix.conjTranspose_mul, hS]
-  simp only [stationaryBlockDensity, Matrix.mul_assoc,
+  simp only [chainBlockDensity, Matrix.mul_assoc,
     ← Matrix.mul_assoc (CFC.sqrt _) (CFC.sqrt _), CFC.sqrt_mul_sqrt_self _ hK.nonneg]
 
 /-- The physical purity is bounded below uniformly in N by D⁻². The
@@ -67,7 +67,7 @@ theorem inv_sq_le_purity_stationaryBlockDensity
     (Matrix.isHermitian_conjTranspose_mul_self F).submatrix _
   have hGtr : G.trace = 1 := by
     rw [Matrix.trace_reindex, Matrix.trace_mul_comm, ← hρ]
-    exact trace_stationaryBlockDensity_eq_one A Λ hΛtr hNorm N
+    exact trace_chainBlockDensity A hNorm (by rwa [Matrix.mul_one]) N
   have hGsq : (G ^ 2).trace = (stationaryBlockDensity A Λ N ^ 2).trace := by
     rw [pow_two, Matrix.trace_mul_self_eq_of_reindex_eq
       finProdFinEquiv (Fᴴ * F) G rfl, hρ, pow_two]
@@ -83,7 +83,6 @@ theorem inv_sq_le_purity_stationaryBlockDensity
     (div_le_iff₀ hDsq).mpr (by simpa only [mul_comm] using h')
   simpa only [one_div, inv_pow] using hdiv
 
-
 /-- The physical density overlap is a quadratic contraction of the mixed
 virtual Gram matrix, with boundary factors independent of N.
 Source: arXiv:0802.0447, proof of Theorem 2, lines 316–320. -/
@@ -94,7 +93,7 @@ theorem trace_stationaryBlockDensity_mul_eq (A B : MPSTensor d D)
     Matrix.trace (stationaryBlockDensity A Λ N * stationaryBlockDensity B Λ N) =
       Matrix.trace (K * G * K * Gᴴ) := by
   dsimp only
-  simp only [stationaryBlockDensity, Matrix.conjTranspose_mul,
+  simp only [chainBlockDensity, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_conjTranspose]
   simpa only [Matrix.mul_assoc] using Matrix.trace_mul_comm
     (physicalMatrix (Kraus.block A N))

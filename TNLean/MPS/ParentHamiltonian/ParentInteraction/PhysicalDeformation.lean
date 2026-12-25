@@ -373,8 +373,8 @@ theorem ker_hamiltonian_parentRingInteraction_rotatePhysical {Λ : Matrix α α 
     LinearMap.ker (Matrix.toLin' (parentRingInteraction (rotatePhysical Λ A) L N).hamiltonian) =
       (LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian)).map
         (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ)) := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (NeZero.pos N) hLN,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (NeZero.pos N) hLN,
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN,
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN,
     chainGroundSpace_rotatePhysical hΛ]
 
 /-- The tensor power of an invertible on-site map as a linear automorphism of the

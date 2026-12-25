@@ -12,7 +12,7 @@ the replacement; no hypothesis was added.
 |---------|-------------|
 | `exists_threeCut_two_window_factors` | `exists_threeCut_two_window_factors_with_collars`, whose conclusion contains it |
 | `operatorSchmidtRank_aeval_two_window_middle_cut_le`, `operatorSchmidtRank_aeval_two_window_left_cut_le`, `operatorSchmidtRank_aeval_two_window_right_cut_le` | `operatorSchmidtRank_aeval_two_window_bulk_cut_le`, one bound for a cut inside any of the three bulk regions |
-| `exists_three_bulk_hard_truncation_spectral_comparison` | `exists_three_bulk_hard_truncation_good_projector`, whose conclusion contains it |
+| `exists_three_bulk_hard_truncation_spectral_comparison` | `exists_hard_truncation_good_projector`, for every decomposition into three intervals |
 
 ## Common families of matrix product operators (#11473)
 
