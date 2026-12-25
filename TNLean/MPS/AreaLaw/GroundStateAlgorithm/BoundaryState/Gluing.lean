@@ -11,6 +11,7 @@ public import TNLean.MPS.AreaLaw.ViableSet.Basic
 public import QICLean.Channel.Gluing.BoundaryGluing
 import QICLean.Channel.Gluing.LeadingEigenvectorBounds
 import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import QICLean.Analysis.Isometry.IsometricDomainExtension
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
 import QICLean.Channel.Schmidt.TrimmedWitness
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
@@ -149,6 +150,43 @@ abbrev gluingCut (L q k : ℕ) :
     (Fin L → Fin q) ≃ (CutLeft L q k × CutSite L q k) × CutRight L q k :=
   ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1))
 
+/-- The projection onto `Span(S)` in the coordinates `(x, y)` of the first `k` sites. -/
+noncomputable abbrev cutSpanProjection {k : ℕ} (S : Set (LeftBlockVector L q k)) :
+    Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ :=
+  reindex
+    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
+    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
+    (spanProjection S)
+
+/-- The chain vector `(1 ⊗ W) u` of a vector `u` on the first `k` sites and the bond, for a
+matrix `W` from the bond to the sites right of the cut. -/
+noncomputable abbrev gluedVector {k m : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ)
+    (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) :
+    EuclideanSpace ℂ (Fin L → Fin q) :=
+  WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
+    (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)
+
+/-- The physical gluing map is complex-linear: changing the phase of a compressed
+vector changes the phase of the resulting chain vector by the same amount. -/
+theorem gluedVector_smul {k m : ℕ}
+    (W : Matrix (CutRight L q k) (Fin m) ℂ) (c : ℂ)
+    (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) :
+    gluedVector W (c • u) = c • gluedVector W u := by
+  apply WithLp.ofLp_injective 2
+  ext i
+  simp only [WithLp.ofLp_smul, mulVec_smul, Function.comp_apply, Pi.smul_apply]
+
+/-- For an isometry `W`, gluing preserves the norm. -/
+theorem norm_gluedVector {k m : ℕ} {W : Matrix (CutRight L q k) (Fin m) ℂ} (hW : Wᴴ * W = 1)
+    (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) :
+    ‖gluedVector W u‖ = ‖u‖ := by
+  let J := (1 : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W
+  have hJ : Jᴴ * J = 1 := by
+    simp only [J, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, Matrix.one_mul,
+      hW, one_kronecker_one]
+  exact ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (gluingCut L q k).symm).norm_map
+    (WithLp.toLp 2 (J *ᵥ WithLp.ofLp u))).trans (norm_toLp_mulVec_of_isometry J hJ u)
+
 /-- The operator on the first `k` sites of a matrix supported there: its slice at the
 configuration `0` of the remaining sites. -/
 noncomputable def leftCutOperator [NeZero q] (k : ℕ)
@@ -199,6 +237,51 @@ theorem reindex_gluingCut_eq [NeZero q] {k : ℕ} {HL K : Matrix (Fin L → Fin 
     hK.reindex_threeCutEquiv_eq_one_kronecker _ hDA (fun _ ↦ 0)]
   rfl
 
+/-- In the cut coordinates, the Hamiltonian, the ground state and the vector `(1 ⊗ W) x` satisfy
+the hypotheses of the gluing theorems, with `‖K'‖ ≤ ‖K‖` for the right operator `K'`. -/
+private theorem gluing_hypotheses [NeZero q] {k : ℕ}
+    {HL K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k)) {D : Finset (Fin L)}
+    (hK : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) K D)
+    (hDA : Disjoint D (interval L 0 (k - 1))) {E₀ Δ e : ℝ}
+    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hH : (HL + K).IsHermitian)
+    (hΩ : ‖Γ‖ = 1) (hgap : IsGapped (HL + K) E₀ Δ)
+    (hspan : groundSpace (HL + K) E₀ = Submodule.span ℂ {Γ}) {m : ℕ}
+    {W : Matrix (CutRight L q k) (Fin m) ℂ} {x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ}
+    {w : EuclideanSpace ℂ (Fin L → Fin q)}
+    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
+      ((1 : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
+    (hwE : (⟪w, toEuclideanLin (HL + K) w⟫_ℂ).re ≤ E₀ + e) :
+    let H' := leftCutOperator k HL ⊗ₖ (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ) +
+      reindex (Equiv.prodAssoc _ _ _).symm (Equiv.prodAssoc _ _ _).symm
+        ((1 : Matrix (CutLeft L q k) (CutLeft L q k) ℂ) ⊗ₖ rightCutOperator k K)
+    let Γ' : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × CutRight L q k) :=
+      WithLp.toLp 2 (WithLp.ofLp Γ ∘ (gluingCut L q k).symm)
+    let y := ((1 : Matrix (CutLeft L q k × CutSite L q k)
+      (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x
+    ‖Γ'‖ = 1 ∧ (H' - (E₀ : ℂ) • 1 -
+        (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Γ') (star (WithLp.ofLp Γ')))).PosSemidef ∧
+      (vecMulVec y (star y) * H').trace.re ≤ E₀ + e ∧ ‖rightCutOperator k K‖ ≤ ‖K‖ := by
+  intro H' Γ' y
+  let E := gluingCut L q k
+  have hsplit : reindex E E (HL + K) = H' := reindex_gluingCut_eq hHL hK hDA
+  refine ⟨((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ E).norm_map Γ).trans hΩ, ?_, ?_, ?_⟩
+  · rw [← hsplit]
+    convert (hgap.posSemidef_sub_smul_one hH hΩ hspan).submatrix E.symm using 1
+    ext i j
+    simp [reindex_apply, Γ', Matrix.one_apply, vecMulVec_apply, E,
+      (gluingCut L q k).symm.injective.eq_iff]
+  · rw [← hsplit, show y = _ from hwx.symm, trace_mul_comm, mul_vecMulVec, trace_vecMulVec]
+    have h := inner_toEuclideanLin_reindex E (HL + K) w
+    simp only [EuclideanSpace.inner_eq_star_dotProduct, toLpLin_apply] at h
+    rw [h]
+    exact hwE
+  · have hr := hK.reindex_threeCutEquiv_eq_one_kronecker
+      (interval_mono (le_refl 0) (Nat.sub_le k 1)) hDA (fun _ ↦ 0)
+    have hn : ‖reindex E E K‖ = ‖K‖ := l2_opNorm_reindex_equiv E K
+    rw [show reindex E E K = _ from hr, l2_opNorm_reindex_equiv] at hn
+    exact (l2_opNorm_one_kronecker (X := CutLeft L q k) _).symm.le.trans hn.le
+
 /-- Numerical form of Lemma `l:leading` on the chain. If the left-energy objective of the
 supplied density is within `ξ` of that of the comparison state, then the conclusion of the
 leading-vector lemma holds with `e` replaced by `e + ξ`. This is the form used after solving
@@ -227,51 +310,16 @@ theorem exists_leading_eigenvector_chain_with_objective_slack [NeZero q] {k : �
     (h4 : 4 * (e + ξ + ‖K‖ * τ) < Δ) :
     ∃ (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) (μ : ℝ), ‖u‖ = 1 ∧
       σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u ∧ 1 / 2 < μ ∧
-      (⟪WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k),
-          toEuclideanLin (HL + K) (WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘
-              gluingCut L q k))⟫_ℂ).re ≤ E₀ + 2 * (e + ξ + ‖K‖ * τ) ∧
+      (⟪gluedVector W u,
+          toEuclideanLin (HL + K) (gluedVector W u)⟫_ℂ).re ≤ E₀ + 2 * (e + ξ + ‖K‖ * τ) ∧
       1 - 2 * (e + ξ + ‖K‖ * τ) / Δ ≤
-        ‖⟪Γ, WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)⟫_ℂ‖ := by
+        ‖⟪Γ, gluedVector W u⟫_ℂ‖ := by
   classical
   set E := gluingCut L q k
   set J := (1 : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W
   set K' := rightCutOperator k K
-  set Γ' : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × CutRight L q k) :=
-    WithLp.toLp 2 (WithLp.ofLp Γ ∘ E.symm)
   have hsplit := reindex_gluingCut_eq hHL hK hDA
-  have hΓ := hΩ
-  have hgap := hgap.posSemidef_sub_smul_one hH hΩ hspan
-  have hΓ' : ‖Γ'‖ = 1 :=
-    ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ E).norm_map Γ).trans hΓ
-  have hgap' : (reindex E E (HL + K) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Γ') (star (WithLp.ofLp Γ')))).PosSemidef := by
-    have h := hgap.submatrix E.symm
-    convert h using 1
-    ext i j
-    simp only [reindex_apply, Complex.coe_smul, Matrix.sub_apply, submatrix_apply, Matrix.add_apply,
-      Matrix.smul_apply, Matrix.one_apply, smul_ite, Complex.real_smul, mul_one, smul_zero,
-      vecMulVec_apply, Function.comp_apply, Pi.star_apply, RCLike.star_def, E.symm.injective.eq_iff,
-      Γ']
-  rw [hsplit] at hgap'
-  have hw' : (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
-      (leftCutOperator k HL ⊗ₖ (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ) +
-        reindex (Equiv.prodAssoc _ _ _).symm (Equiv.prodAssoc _ _ _).symm
-          ((1 : Matrix (CutLeft L q k) (CutLeft L q k) ℂ) ⊗ₖ K'))).trace.re ≤ E₀ + e := by
-    rw [← hsplit, ← hwx, trace_mul_comm, mul_vecMulVec, trace_vecMulVec]
-    have h := inner_toEuclideanLin_reindex E (HL + K) w
-    simp only [EuclideanSpace.inner_eq_star_dotProduct, toLpLin_apply] at h
-    rw [h]
-    exact hwE
-  have hKK : ‖K'‖ ≤ ‖K‖ := by
-    have hr := hK.reindex_threeCutEquiv_eq_one_kronecker
-        (interval_mono (le_refl 0) (Nat.sub_le k 1)) hDA
-      (fun _ ↦ 0)
-    have hn : ‖reindex E E K‖ = ‖K‖ := l2_opNorm_reindex_equiv E K
-    rw [show reindex E E K = _ from hr, l2_opNorm_reindex_equiv] at hn
-    exact (l2_opNorm_one_kronecker (X := CutLeft L q k) K').symm.le.trans hn.le
+  obtain ⟨hΓ', hgap', hw', hKK⟩ := gluing_hypotheses hHL hK hDA hH hΩ hgap hspan hwx hwE
   have hτ0 : 0 ≤ τ := (traceNorm_nonneg _).trans hτ
   have he' : 4 * (e + ξ + ‖K'‖ * τ) < Δ := by
     linarith only [mul_le_mul_of_nonneg_right hKK hτ0, h4, hKK, hτ0]
@@ -300,6 +348,41 @@ theorem exists_leading_eigenvector_chain_with_objective_slack [NeZero q] {k : �
       linarith only [mul_le_mul_of_nonneg_right hKK hτ0, hKK, hτ0]
     have := div_le_div_of_nonneg_right this hΔ.le
     linarith only [this]
+
+/-- Chain-coordinate form of the quantitative maximal-eigenvalue gluing bound. -/
+theorem maxEigenvalue_lower_bound_chain_with_objective_slack [NeZero q] {k : ℕ}
+    {HL K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k))
+    {D : Finset (Fin L)} (hK : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) K D)
+    (hDA : Disjoint D (interval L 0 (k - 1))) {E₀ Δ e τ ξ μ : ℝ}
+    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΔ : 0 < Δ)
+    (hH : (HL + K).IsHermitian) (hΩ : ‖Γ‖ = 1)
+    (hgap : IsGapped (HL + K) E₀ Δ)
+    (hspan : groundSpace (HL + K) E₀ = Submodule.span ℂ {Γ}) {m : ℕ}
+    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
+    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
+    {w : EuclideanSpace ℂ (Fin L → Fin q)}
+    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
+      ((1 : Matrix (CutLeft L q k × CutSite L q k)
+        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
+    (hwE : (⟪w, toEuclideanLin (HL + K) w⟫_ℂ).re ≤ E₀ + e)
+    {σ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
+      ((CutLeft L q k × CutSite L q k) × Fin m) ℂ}
+    (hσ : σ.PosSemidef) (htr : σ.trace = 1)
+    (hopt : (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
+      (vecMulVec x (star x) *
+        (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re + ξ)
+    (hτ : traceNorm
+      (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
+    (hmax : ∀ (ν : ℝ) (z : EuclideanSpace ℂ
+      ((CutLeft L q k × CutSite L q k) × Fin m)), z ≠ 0 →
+      σ *ᵥ WithLp.ofLp z = (ν : ℂ) • WithLp.ofLp z → ν ≤ μ) :
+    1 - (e + ξ + ‖K‖ * τ) / Δ ≤ μ := by
+  obtain ⟨hΓ', hgap', hw', hKK⟩ := gluing_hypotheses hHL hK hDA hH hΩ hgap hspan hwx hwE
+  refine le_trans ?_ (maxEigenvalue_lower_bound_of_gluing_with_objective_slack
+    W hW (leftCutOperator k HL) _ hgap' hΓ' hΔ hσ htr x hopt hτ hw' hmax)
+  gcongr
+  exact (traceNorm_nonneg _).trans hτ
 
 /-- **Lemma `l:leading` on the chain** (arXiv:1307.5143v1, `algo53.tex`, lines 493–505). Let
 `H = H_L + K` with `H_L` supported on the first `k` sites and `K` supported off the first
@@ -337,14 +420,10 @@ theorem exists_leading_eigenvector_chain [NeZero q] {k : ℕ}
     (h4 : 4 * (e + ‖K‖ * τ) < Δ) :
     ∃ (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) (μ : ℝ), ‖u‖ = 1 ∧
       σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u ∧ 1 / 2 < μ ∧
-      (⟪WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k),
-          toEuclideanLin (HL + K) (WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘
-              gluingCut L q k))⟫_ℂ).re ≤ E₀ + 2 * (e + ‖K‖ * τ) ∧
+      (⟪gluedVector W u,
+          toEuclideanLin (HL + K) (gluedVector W u)⟫_ℂ).re ≤ E₀ + 2 * (e + ‖K‖ * τ) ∧
       1 - 2 * (e + ‖K‖ * τ) / Δ ≤
-        ‖⟪Γ, WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)⟫_ℂ‖ := by
+        ‖⟪Γ, gluedVector W u⟫_ℂ‖ := by
   simpa only [add_zero] using exists_leading_eigenvector_chain_with_objective_slack (ξ := 0)
     hHL hK hDA hΔ hH hΩ hgap hspan W hW x hwx hwE hσ htr (by rwa [add_zero]) hτ
     (by rwa [add_zero])
@@ -394,78 +473,25 @@ theorem leading_eigenvector_bounds_chain_with_objective_slack [NeZero q] {k : �
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m))
     (μ : ℝ) (hu : ‖u‖ = 1)
     (huσ : σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u) (hμ : 1 / 2 < μ) :
-      (⟪WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k),
-          toEuclideanLin (HL + K) (WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘
-              gluingCut L q k))⟫_ℂ).re ≤ E₀ + 2 * (e + ξ + ‖K‖ * τ) ∧
+      (⟪gluedVector W u,
+          toEuclideanLin (HL + K) (gluedVector W u)⟫_ℂ).re ≤ E₀ + 2 * (e + ξ + ‖K‖ * τ) ∧
       1 - 2 * (e + ξ + ‖K‖ * τ) / Δ ≤
-        ‖⟪Γ, WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)⟫_ℂ‖ := by
+        ‖⟪Γ, gluedVector W u⟫_ℂ‖ := by
   classical
   obtain ⟨v, ν, hv, hvσ, hν, hvE, hvov⟩ :=
     exists_leading_eigenvector_chain_with_objective_slack
       hHL hK hDA hΔ hH hΩ hgap hspan W hW x hwx hwE hσ htr hopt hτ h4
   obtain ⟨-, z, hz, huz⟩ :=
     hσ.eigenvalue_eq_and_exists_unit_smul_of_gt_half htr hv hu hvσ huσ hν hμ
-  let J := (1 : Matrix (CutLeft L q k × CutSite L q k)
-    (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W
-  have hphys : WithLp.toLp 2 ((J *ᵥ WithLp.ofLp u) ∘ gluingCut L q k) =
-      z • WithLp.toLp 2 ((J *ᵥ WithLp.ofLp v) ∘ gluingCut L q k) := by
-    apply WithLp.ofLp_injective 2
-    ext i
-    simp only [huz, WithLp.ofLp_smul, mulVec_smul,
-      Function.comp_apply, Pi.smul_apply]
+  have hphys : gluedVector W u = z • gluedVector W v := by
+    rw [← gluedVector_smul, huz]
   have hphase : z * (starRingEnd ℂ) z = (1 : ℂ) := by
     simpa only [hz, one_pow, Complex.ofReal_one] using Complex.mul_conj' z
-  dsimp only [J] at hphys
   rw [hphys]
   constructor
   · simpa only [map_smul, inner_smul_left, inner_smul_right, ← mul_assoc,
       hphase, one_mul] using hvE
   · simpa only [inner_smul_right, norm_mul, hz, one_mul] using hvov
-
-/-- Every supplied unit eigenvector of the left density matrix with eigenvalue larger than
-one half satisfies the chain gluing energy and overlap bounds. Auxiliary choice-independent
-form of LVV13, `algo53.tex`, Lemma `l:leading`, lines 493–505. -/
-theorem leading_eigenvector_bounds_chain [NeZero q] {k : ℕ}
-    {HL K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
-    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k)) {D : Finset (Fin L)}
-    (hK : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) K D)
-    (hDA : Disjoint D (interval L 0 (k - 1))) {E₀ Δ e τ : ℝ}
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΔ : 0 < Δ)
-    (hH : (HL + K).IsHermitian) (hΩ : ‖Γ‖ = 1)
-    (hgap : IsGapped (HL + K) E₀ Δ)
-    (hspan : groundSpace (HL + K) E₀ = Submodule.span ℂ {Γ}) {m : ℕ}
-    (W : Matrix (CutRight L q k) (Fin m) ℂ)
-    (hW : Wᴴ * W = 1) (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin (HL + K) w⟫_ℂ).re ≤ E₀ + e)
-    {σ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
-      ((CutLeft L q k × CutSite L q k) × Fin m) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1)
-    (hopt : (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
-      (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re)
-    (hτ : traceNorm
-      (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
-    (h4 : 4 * (e + ‖K‖ * τ) < Δ)
-    (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m))
-    (μ : ℝ) (hu : ‖u‖ = 1)
-    (huσ : σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u) (hμ : 1 / 2 < μ) :
-      (⟪WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k),
-          toEuclideanLin (HL + K) (WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘
-              gluingCut L q k))⟫_ℂ).re ≤ E₀ + 2 * (e + ‖K‖ * τ) ∧
-      1 - 2 * (e + ‖K‖ * τ) / Δ ≤
-        ‖⟪Γ, WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-            (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)⟫_ℂ‖ := by
-  simpa only [add_zero] using
-    leading_eigenvector_bounds_chain_with_objective_slack
-      (L := L) (q := q) (k := k) (ξ := 0) hHL hK hDA hΔ hH hΩ hgap hspan W hW x hwx hwE hσ htr
-        (by simpa only [add_zero] using hopt) hτ (by simpa only [add_zero] using h4)
-        u μ hu huσ hμ
 
 end TNLean.MPS.AreaLaw
 
@@ -485,12 +511,7 @@ three-way cut coordinates back on the chain. -/
 theorem mem_leftSupportSubmodule_of_gluingCut_fixed
     (S : Set (LeftBlockVector L q k))
     (y : (CutLeft L q k × CutSite L q k) × CutRight L q k → ℂ)
-    (hy : (reindex
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (spanProjection S) ⊗ₖ (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ)) *ᵥ y = y) :
+    (hy : (cutSpanProjection S ⊗ₖ (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ)) *ᵥ y = y) :
     WithLp.toLp 2 (y ∘ gluingCut L q k) ∈ leftSupportSubmodule S := by
   classical
   let e :=
@@ -521,6 +542,18 @@ theorem mem_leftSupportSubmodule_of_gluingCut_fixed
   have h := congrArg (fun M ↦ M.submatrix e id) hPY
   rw [← Matrix.submatrix_mul_equiv P Y e e id, hP] at h
   exact h
+
+/-- If `u` is fixed by `P_V ⊗ 1`, where `P_V` is the projection onto `Span(S)`, then the glued
+vector `(1 ⊗ W) u` has its left support in `Span(S)`. -/
+theorem gluedVector_mem_leftSupportSubmodule {m : ℕ} {S : Set (LeftBlockVector L q k)}
+    (W : Matrix (CutRight L q k) (Fin m) ℂ)
+    {u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)}
+    (hu : (cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ WithLp.ofLp u =
+      WithLp.ofLp u) :
+    gluedVector W u ∈ leftSupportSubmodule S := by
+  apply mem_leftSupportSubmodule_of_gluingCut_fixed
+  conv_rhs => rw [← hu]
+  simp only [mulVec_mulVec, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
 
 end TNLean.MPS.AreaLaw
 

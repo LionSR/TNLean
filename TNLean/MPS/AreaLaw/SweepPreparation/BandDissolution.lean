@@ -443,6 +443,9 @@ private theorem exchange_circuit (own : Fin L → Party) (A B C : Party) (a w : 
 private theorem append_pair_append {α : Type*} (pre : List α) (x y : α) (post : List α) :
     pre ++ [x, y] ++ post = pre ++ x :: y :: post := by simp
 
+private theorem append_pair_append' {α : Type*} (pre : List α) (x y : α) (post : List α) :
+    pre ++ [x, y] ++ post = pre ++ [x] ++ y :: post := by simp
+
 /-- The private exchange of the main and auxiliary sheets, performed among spectator sheets. -/
 private theorem exchange_liftTwo (own : Fin L → Party) (A B C : Party) (a w : ℕ)
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
@@ -465,6 +468,38 @@ private theorem exchange_liftTwo (own : Fin L → Party) (A B C : Party) (a w : 
     isSourceBounded_liftTwo (Sheet.system q) W post c hs pre,
     by simpa only [nonprivateCount_liftTwo] using hzero⟩
 
+/-- The region `T_j` acted on at step `j` of the band construction.
+Source: Part II, `con:band`, `part2b_mps_protocol.tex`, lines 260–276. -/
+def primitiveTarget (own : Fin L → Party) (A B C : Party) (a w : ℕ) : Fin 8 → Finset (Fin L)
+  | 0 => interval L (a - 6 * w) (a - w)
+  | 1 => interval L (a - 5 * w) (a - 2 * w)
+  | 2 => interval L (a - 4 * w) (a - 3 * w)
+  | 3 => exchangeTSet own A B C a w
+  | 4 => interval L (a - 4 * w) a
+  | 5 => interval L (a - 5 * w) (a + w)
+  | 6 => interval L (a - 3 * w) a
+  | 7 => interval L (a - 6 * w) (a - 3 * w)
+
+/-- The environment `E_j` of the region acted on at step `j` of the band construction. For a
+death (`j = 4, 5, 7`) it is read on the sheet after the death.
+Source: Part II, `con:band`, `part2b_mps_protocol.tex`, lines 260–276. -/
+def primitiveEnv (own : Fin L → Party) (A B C : Party) (a w : ℕ) : Fin 8 → Finset (Fin L)
+  | 0 => (aux₀ C).birthEnv C
+  | 1 => (aux₁ B C a w).birthEnv B
+  | 2 => (aux₂ A B C a w).birthEnv A
+  | 3 => exchangeESet own A B C a w
+  | 4 => (main₅ own A B C a w).birthEnv A
+  | 5 => (main₆ own A B C a w).birthEnv B
+  | 6 => (main₆ own A B C a w).birthEnv B
+  | 7 => (main₈ own A B C a w).birthEnv C
+
+/-- The eight information bounds `I_Ω(T_j : E_j) ≤ L⁻²⁴` of the band construction, all for the
+original vector `Ω`. Source: Part II, `con:band`, `part2b_mps_protocol.tex`, lines 260–276. -/
+def PrimitiveInformationBounds (own : Fin L → Party) (A B C : Party) (a w : ℕ)
+    (Ω : EuclideanSpace ℂ (Fin L → Fin q)) : Prop :=
+  ∀ j, regionMutualInformation Ω (primitiveTarget own A B C a w j)
+    (primitiveEnv own A B C a w j) ≤ (L : ℝ) ^ (-24 : ℤ)
+
 /-- An INTERMEDIATE one-band construction from exactly the primitive information bounds.
 It constructs every map; no circuit, output vector or evolving-state information bound is supplied.
 The eventual source theorem must derive the eight estimates from logarithmic separation. -/
@@ -474,31 +509,7 @@ theorem circuits_of_primitive_information
     (hC : ∀ x ∈ interval L (a - 8 * w) a, own x = C)
     (hA : ∀ x ∈ interval L a (a + w), own x = A)
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
-    (hI₀ : regionMutualInformation Ω
-      (interval L (a - 6 * w) (a - w)) ((aux₀ C).birthEnv C) ≤
-      (L : ℝ) ^ (-24 : ℤ))
-    (hI₁ : regionMutualInformation Ω
-      (interval L (a - 5 * w) (a - 2 * w)) ((aux₁ B C a w).birthEnv B) ≤
-      (L : ℝ) ^ (-24 : ℤ))
-    (hI₂ : regionMutualInformation Ω
-      (interval L (a - 4 * w) (a - 3 * w)) ((aux₂ A B C a w).birthEnv A) ≤
-      (L : ℝ) ^ (-24 : ℤ))
-    (hI₃ : regionMutualInformation Ω
-      (exchangeTSet own A B C a w) (exchangeESet own A B C a w) ≤
-      (L : ℝ) ^ (-24 : ℤ))
-    (hI₄ : regionMutualInformation Ω
-      (interval L (a - 4 * w) a) ((main₅ own A B C a w).birthEnv A) ≤
-      (L : ℝ) ^ (-24 : ℤ))
-    (hI₅ : regionMutualInformation Ω
-      (interval L (a - 5 * w) (a + w)) ((main₆ own A B C a w).birthEnv B) ≤
-      (L : ℝ) ^ (-24 : ℤ))
-    (hI₆ : regionMutualInformation Ω
-      (interval L (a - 3 * w) a) ((main₆ own A B C a w).birthEnv B) ≤
-      (L : ℝ) ^ (-24 : ℤ))
-    (hI₇ : regionMutualInformation Ω
-      (interval L (a - 6 * w) (a - 3 * w))
-      ((main₈ own A B C a w).birthEnv C) ≤
-      (L : ℝ) ^ (-24 : ℤ))
+    (hI : PrimitiveInformationBounds own A B C a w Ω)
     (pre post : List (Sheet (Fin L) Party)) {W : Party → Type} [∀ p, Fintype (W p)]
     [∀ p, DecidableEq (W p)] (ξ : EuclideanSpace ℂ (Config W)) (hξ : ‖ξ‖ ≤ 1) :
     ∃ c : (j : Fin 8) →
@@ -565,76 +576,43 @@ theorem circuits_of_primitive_information
     obtain ⟨f0, f1, f2, f3, f4, f5, f6, f7, f8⟩ := frames_values own A B C a w
     intro j
     fin_cases j
-    · rw [f0, f1]
-      have hop := birth_liftOne (aux₀ C)
-        (interval L (a - 6 * w) (a - w)) C B (by intro x hx; rfl) hΩ hI₀
+    · rw [f0, f1, append_pair_append', append_pair_append']
+      obtain ⟨c, hc, hs⟩ :=
+        birth_liftOne (aux₀ C) (interval L (a - 6 * w) (a - w)) C B (fun _ _ ↦ rfl) hΩ (hI 0)
         (pre ++ [main₀ own]) post ξ hξ
-      have hn : HasSourceBoundedChange (sys := Sheet.system q) (fun S ↦ S.refVec Ω)
-          (pre ++ [main₀ own, aux₀ C] ++ post)
-          (pre ++ [main₀ own, aux₁ B C a w] ++ post)
-          ξ {C, B} 1 1 1 ((L : ℝ) ^ (-12 : ℤ)) := by
-        simpa only [aux₁, List.append_assoc, List.cons_append, List.nil_append] using hop
-      obtain ⟨c, hc, hs⟩ := hn
-      refine ⟨c, ?_, hs, ?_⟩
-      · simpa [participants] using hc
-      · norm_num
-    · rw [f1, f2]
-      have hop := birth_liftOne (aux₁ B C a w)
-        (interval L (a - 5 * w) (a - 2 * w)) B A h₁ hΩ hI₁
+      exact ⟨c, hc, hs, by simp⟩
+    · rw [f1, f2, append_pair_append', append_pair_append']
+      obtain ⟨c, hc, hs⟩ :=
+        birth_liftOne (aux₁ B C a w) (interval L (a - 5 * w) (a - 2 * w)) B A h₁ hΩ (hI 1)
         (pre ++ [main₀ own]) post ξ hξ
-      have hn : HasSourceBoundedChange (sys := Sheet.system q) (fun S ↦ S.refVec Ω)
-          (pre ++ [main₀ own, aux₁ B C a w] ++ post)
-          (pre ++ [main₀ own, aux₂ A B C a w] ++ post)
-          ξ {B, A} 1 1 1 ((L : ℝ) ^ (-12 : ℤ)) := by
-        simpa only [aux₂, List.append_assoc, List.cons_append, List.nil_append] using hop
-      obtain ⟨c, hc, hs⟩ := hn
-      refine ⟨c, ?_, hs, ?_⟩
-      · simpa [participants] using hc
-      · norm_num
-    · rw [f2, f3]
-      have hop := birth_liftOne (aux₂ A B C a w)
-        (interval L (a - 4 * w) (a - 3 * w)) A C h₂ hΩ hI₂
+      exact ⟨c, hc, hs, by simp⟩
+    · rw [f2, f3, append_pair_append', append_pair_append']
+      obtain ⟨c, hc, hs⟩ :=
+        birth_liftOne (aux₂ A B C a w) (interval L (a - 4 * w) (a - 3 * w)) A C h₂ hΩ (hI 2)
         (pre ++ [main₀ own]) post ξ hξ
-      have hn : HasSourceBoundedChange (sys := Sheet.system q) (fun S ↦ S.refVec Ω)
-          (pre ++ [main₀ own, aux₂ A B C a w] ++ post)
-          (pre ++ [main₀ own, aux₃ A B C a w] ++ post)
-          ξ {A, C} 1 1 1 ((L : ℝ) ^ (-12 : ℤ)) := by
-        simpa only [aux₃, List.append_assoc, List.cons_append, List.nil_append] using hop
-      obtain ⟨c, hc, hs⟩ := hn
-      refine ⟨c, ?_, hs, ?_⟩
-      · simpa [participants] using hc
-      · norm_num
-    · rw [f3, f4]
-      rw [append_pair_append, append_pair_append]
-      obtain ⟨c, hc, hs, hzero⟩ := exchange_liftTwo own A B C a w hΩ hI₃ pre post ξ hξ
+      exact ⟨c, hc, hs, by simp⟩
+    · rw [f3, f4, append_pair_append, append_pair_append]
+      obtain ⟨c, hc, hs, hzero⟩ := exchange_liftTwo own A B C a w hΩ (hI 3) pre post ξ hξ
       exact ⟨c, by simpa [participants] using hc, hs, fun _ ↦ hzero⟩
-    · rw [f4, f5]
-      rw [append_pair_append, append_pair_append]
-      have hop := death_liftOne (main₄ own A B C a w)
-        (interval L (a - 4 * w) a) C A h₄ hΩ hI₄ pre
+    · rw [f4, f5, append_pair_append, append_pair_append]
+      obtain ⟨c, hc, hs⟩ :=
+        death_liftOne (main₄ own A B C a w) (interval L (a - 4 * w) a) C A h₄ hΩ (hI 4) pre
         (aux₄ own A B C a w :: post) ξ hξ
-      obtain ⟨c, hc, hs⟩ := hop
       exact ⟨c, hc.mono (Set.pair_comm _ _).subset le_rfl le_rfl (by simp), hs, by simp⟩
-    · rw [f5, f6]
-      rw [append_pair_append, append_pair_append]
-      have hop := death_liftOne (main₅ own A B C a w)
-        (interval L (a - 5 * w) (a + w)) A B h₅ hΩ hI₅ pre
+    · rw [f5, f6, append_pair_append, append_pair_append]
+      obtain ⟨c, hc, hs⟩ :=
+        death_liftOne (main₅ own A B C a w) (interval L (a - 5 * w) (a + w)) A B h₅ hΩ (hI 5) pre
         (aux₄ own A B C a w :: post) ξ hξ
-      obtain ⟨c, hc, hs⟩ := hop
       exact ⟨c, hc.mono (Set.pair_comm _ _).subset le_rfl le_rfl (by simp), hs, by simp⟩
-    · rw [f6, f7]
-      rw [append_pair_append, append_pair_append]
-      have hop := birth_liftOne (main₆ own A B C a w)
-        (interval L (a - 3 * w) a) B C h₆ hΩ hI₆ pre
-        (aux₄ own A B C a w :: post) ξ hξ
-      obtain ⟨c, hc, hs⟩ := hop
+    · rw [f6, f7, append_pair_append, append_pair_append]
+      obtain ⟨c, hc, hs⟩ :=
+        birth_liftOne (main₆ own A B C a w) (interval L (a - 3 * w) a) B C h₆ hΩ
+        (hI 6) pre (aux₄ own A B C a w :: post) ξ hξ
       exact ⟨c, hc.mono subset_rfl le_rfl le_rfl (by simp), hs, by simp⟩
-    · rw [f7, f8]
-      rw [append_pair_append, append_pair_append]
-      have hop := death_liftOne (main₇ own A B C a w)
-        (interval L (a - 6 * w) (a - 3 * w)) B C h₇ hΩ hI₇ pre
-        (aux₄ own A B C a w :: post) ξ hξ
-      obtain ⟨c, hc, hs⟩ := hop
+    · rw [f7, f8, append_pair_append, append_pair_append]
+      obtain ⟨c, hc, hs⟩ :=
+        death_liftOne (main₇ own A B C a w) (interval L (a - 6 * w) (a - 3 * w)) B C h₇ hΩ (hI 7)
+        pre (aux₄ own A B C a w :: post) ξ hξ
       exact ⟨c, hc.mono (Set.pair_comm _ _).subset le_rfl le_rfl (by simp), hs, by simp⟩
   choose c hc using hsteps
   exact ⟨c, hc⟩

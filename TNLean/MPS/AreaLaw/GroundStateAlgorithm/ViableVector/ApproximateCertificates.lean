@@ -82,12 +82,7 @@ theorem exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
+    (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     {κ ε εb δ eK eη : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
     {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
     (hcert : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
@@ -160,12 +155,7 @@ theorem exists_rationalSpanColumnFamily_of_approx_sdp_error_budget_with_trace_sl
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {κ ε εb δ eK eη ξrat : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
     {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
@@ -229,12 +219,7 @@ theorem exists_viable_vector_of_rational_fixed_data_sdp_certificate
       ((Δ / 169) ^ 2) / (2 * L))
     (Z QZ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
+    (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (QK : Matrix (Fin n) (Fin n) ℂ)
     {κ ε εb δ θZ θK θX : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
     {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
@@ -306,12 +291,7 @@ theorem exists_viable_vector_of_uniform_approx_sdp_feasible
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {κ ε εb δ : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
     {P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
@@ -364,12 +344,7 @@ theorem exists_boundary_coordinates_with_zero_error_sdp_certificate
     [Nonempty (CutSite L q k × Fin m)]
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     (hxnorm : ‖WithLp.toLp 2 x‖ = 1)
-    (hxP : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hxP : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ x = x)
     {X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
     (hXHermitian : X.IsHermitian) {η : ℝ}
@@ -379,12 +354,7 @@ theorem exists_boundary_coordinates_with_zero_error_sdp_certificate
       (A : Matrix (Fin n) (Fin n) ℂ)
       (P N : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ),
       0 < n ∧ n ≤ S.card * m ∧ Zᴴ * Z = 1 ∧
-      Z * Zᴴ = reindex
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+      Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
           (1 : Matrix (Fin m) (Fin m) ℂ) ∧
       IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
         (Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) X η
@@ -441,12 +411,7 @@ theorem exists_boundary_coordinates_with_uniform_approx_sdp_soundness
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     (hxnorm : ‖WithLp.toLp 2 x‖ = 1)
-    (hxP : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hxP : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ x = x)
     {w : EuclideanSpace ℂ (Fin L → Fin q)}
     (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
@@ -462,12 +427,7 @@ theorem exists_boundary_coordinates_with_uniform_approx_sdp_soundness
       (A₀ : Matrix (Fin n) (Fin n) ℂ)
       (P₀ N₀ : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ),
       0 < n ∧ n ≤ S.card * m ∧ Zᴴ * Z = 1 ∧
-      Z * Zᴴ = reindex
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+      Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
           (1 : Matrix (Fin m) (Fin m) ℂ) ∧
       IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z
         (Zᴴ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z) X
