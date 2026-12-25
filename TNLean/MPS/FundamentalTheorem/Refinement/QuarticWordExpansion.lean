@@ -25,14 +25,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
    (`hasWordExpansion_iff_transpose`), and the finite-period unit criterion
    (`hasWordExpansion_of_unit_mem_pow`).
 2. Irreducibility lemmas (`isIrreducible_iff_transpose`, `isIrreducible_map_conjByMat`,
-   `no_right_ker_of_irreducible`, `no_left_ker_of_irreducible`) and the immediate
-   `HasWordExpansion` proof for all `(d - 1, 1)`-compressed irreducible subspaces for `d ≥ 3`
-   (`hasWordExpansion_of_compressed_pred_one`).
-
-**Scope restriction (word expansion for `(d - 1, 1)`-compressed subspaces):**
-Supplies the general `HasWordExpansion` framework plus the `(d - 1, 1)` branch
-feeding the unconditional `D ≤ 4` and multi-4-block Theorem 4.1 proofs; see
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+   `no_right_ker_of_irreducible`, `no_left_ker_of_irreducible`).
 -/
 
 @[expose] public section
@@ -441,23 +434,6 @@ theorem finrank_dotProduct_annihilator_add {d : ℕ} (U : Submodule ℂ (Fin d �
   have hr := LinearMap.finrank_range_add_finrank_ker f
   rw [hRange, finrank_top, Module.finrank_fin_fun, Module.finrank_fin_fun, hker] at hr
   omega
-
-/-- Every irreducible `(d - 1, 1)`-compressed subspace (`d ≥ 3`) satisfies `HasWordExpansion`. -/
-theorem hasWordExpansion_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
-    (S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
-    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
-      (∀ M ∈ S₀, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
-    (V W : Submodule ℂ (Fin d → ℂ)) (hV : finrank ℂ V = d - 1) (hW : finrank ℂ W = 1)
-    (hComp : ∀ M ∈ S₀, ∀ v ∈ V, M *ᵥ v ∈ W) :
-    HasWordExpansion S₀ := by
-  obtain ⟨G, hGsq, hGu⟩ :=
-    exists_isUnit_mem_sq_of_compressed_pred_one hd S₀ hIrr V W hV hW hComp
-  refine hasWordExpansion_of_unit_mem_pow (q := 2) (by norm_num)
-    (by rwa [pow_two]) hGu fun m hm hle K hKS => ?_
-  rcases (by omega : m = 1 ∨ m = 2) with rfl | rfl
-  · rw [wordExpand_one]
-  · rw [wordExpand_two]
-    exact finrank_le_finrank_mul_add_mul_of_compressed_pred_one hd S₀ hIrr V W hV hW hComp hKS
 
 end Matrix
 

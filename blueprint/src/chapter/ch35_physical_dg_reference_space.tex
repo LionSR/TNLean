@@ -122,7 +122,7 @@
     $D$. If $S\subseteq\mathcal H_J$ is $\delta$-viable for $G$, then
     its actual collective trim at threshold $\xi>0$ is
     \begin{align}
-        4\delta+6\varepsilon+4\xi\sqrt{mD^2}
+        4\delta+6\varepsilon+2\xi\sqrt{mD^2}
         \label{eq:interval_reference_trimming_error}
     \end{align}
     viable for $G$, where $\delta,\varepsilon\ge0$.
@@ -137,7 +137,7 @@
     every vector of $U$ has rank at most $D^2$ across that cut with the
     whole exterior kept. Transfer from $G$ to $U$, apply collective
     trimming with this rank bound, and transfer back. The resulting error
-    is $2\bigl(2(\delta+\varepsilon)+2\xi\sqrt{mD^2}+\varepsilon\bigr)$.
+    is $2\bigl(2(\delta+\varepsilon)+\xi\sqrt{mD^2}+\varepsilon\bigr)$.
     The actual projections also give the dimension and recorded-vector
     rank bounds.
 \end{proof}
@@ -154,7 +154,7 @@
     Put $D_{\rm ref}=r_G^2B$, where $r_G=\dim G$.
     The collective trim formed from an internally chosen orthonormal
     basis of $S$ is
-    $4\delta+6\varepsilon+4\xi\sqrt{\max\{|J|-1,0\}D_{\rm ref}^2}$-viable
+    $4\delta+6\varepsilon+2\xi\sqrt{\max\{|J|-1,0\}D_{\rm ref}^2}$-viable
     for $G$.
     The capped-gap dependence is unchanged. This two-boundary estimate
     does not identify the trimming radius with the printed tree parameters
@@ -393,8 +393,7 @@
 
 \begin{lemma}[A failed root has a guarded failed descendant]
     \label{lem:balanced_interval_failure_ancestry}
-    \lean{TNLean.MPS.AreaLaw.exists_guardedIntervalFailure_of_root_failure,
-        TNLean.MPS.AreaLaw.root_failure_subset_iUnion_guardedIntervalFailure}
+    \lean{TNLean.MPS.AreaLaw.exists_guardedIntervalFailure_of_root_failure}
     \leanok
     Suppose $P_{p,r}(\mathcal H_{[p,r)})$ holds for every valid short
     interval. For every valid root $p\le r\le L$,
@@ -436,88 +435,22 @@
 \end{proof}
 
 
-\begin{lemma}[Joint Borel projection of the actual sampled tree]
-    \label{lem:borel_canonical_interval_sampling_tree}
-    \lean{TNLean.MPS.AreaLaw.measurable_projectionMatrix_canonicalIntervalSamplingTree,
-        TNLean.MPS.AreaLaw.measurableSet_isViable_canonicalIntervalSamplingTree}
-    \leanok
-    Fix the families and parameters of
-    Definition~\ref{def:canonical_interval_sampling_operation}, and a
-    positive leaf width $w$. Write $S_\omega(p,r)$ for the existing
-    balanced interval space of that operation. For every valid interval
-    $p\le r\le L$, its actual ambient orthogonal projection is jointly
-    Borel in the entire family of interval choices $\omega$.
+The operation of Definition~\ref{def:canonical_interval_sampling_operation}
+is the independent interval operation whose parents are the canonical
+sampled interleaved parents. These are jointly Borel by
+Lemma~\ref{lem:borel_canonical_sampled_interval_interleaved_parent}, so
+Lemma~\ref{lem:independent_interval_tree_sections} applies to it.
 
-    For any fixed full-chain target $G$ and real $\delta$, the event that
-    this same space is $\delta$-viable for $G$ is Borel. The target is
-    expressed in the original regional tensor coordinates, retaining the
-    whole exterior of $[p,r)$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:canonical_interval_sampling_operation,lem:borel_actual_adjacent_interval_merge,lem:borel_canonical_sampled_interval_interleaved_parent}
-    Induct on the interval length, simultaneously with the dependence
-    assertion below. A short interval is the constant full local space.
-    At a long interval, the child projections are jointly Borel by the
-    induction hypothesis. Their actual adjacent merge therefore has a
-    Borel projection. The canonical sampled parent is jointly Borel in
-    that constructed candidate and its own unitary-product coordinate.
-    Compose with the Borel coordinate evaluation
-    $\omega\mapsto\omega_{(p,r)}$ to obtain the actual parent projection.
-    The existing projection test for viability gives the stated event
-    for the fixed global target and full exterior.
-\end{proof}
-
-\begin{lemma}[Dependence only on no longer interval coordinates]
-    \label{lem:canonical_interval_sampling_tree_coordinate_dependence}
-    \lean{TNLean.MPS.AreaLaw.dependsOn_canonicalIntervalSamplingTree,
-        TNLean.MPS.AreaLaw.canonicalIntervalSamplingTree_update_of_length_lt}
-    \leanok
-    In the same construction, $S_\omega(p,r)$ depends only on the
-    coordinates $J=(a,b)$ satisfying $b-a\le r-p$, with natural-number
-    subtraction. Thus replacing any coordinate whose interval length
-    is strictly greater than $r-p$ leaves this actual retained space
-    unchanged. In particular, the actual two children of a long parent
-    are unchanged when the parent's own sampling coordinate is replaced.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:canonical_interval_sampling_operation,def:balanced_interval_spaces}
-    For a short interval the retained space is constant. At a long
-    interval, two choice families agreeing on all coordinates of length
-    at most $r-p$ agree on those used by either child, by induction.
-    They also agree on the parent coordinate $(p,r)$. The child merge
-    and canonical sampled parent are therefore identical. A coordinate
-    of strictly greater length is outside this set of possible
-    dependencies, giving the replacement assertion. Both children have
-    strictly smaller length than their long parent.
-\end{proof}
-
-These statements concern the literal existing sampled recursion. They do
-not assume a measurable subspace family, an independent replacement for
-an actual child, or a local probability bound. Summing conditional failure
-probabilities remains a separate argument.
-
-
-\begin{lemma}[A conditional bound for guarded and root failures]
+\begin{lemma}[A union bound over the merge list]
     \label{thm:balanced_interval_failure_probability}
-    \lean{TNLean.MPS.AreaLaw.balancedIntervalMergeCoordinate,
-        TNLean.MPS.AreaLaw.pi_guardedIntervalFailure_union_le,
-        TNLean.MPS.AreaLaw.pi_balancedIntervalSpace_root_failure_le,
-        TNLean.MPS.AreaLaw.intervalSamplingMeasure_guarded_failure_union_le,
-        TNLean.MPS.AreaLaw.intervalSamplingMeasure_root_failure_le}
+    \lean{TNLean.MPS.AreaLaw.pi_iUnion_balancedIntervalMergeList_le}
     \leanok
-    At each finite endpoint coordinate $I$, fix a probability space
-    $(\Omega_I,\mu_I)$, and put
-    $\Omega=\prod_I\Omega_I$ and $\mu=\bigotimes_I\mu_I$.
-    Let each whole choice $\omega\in\Omega$ determine an arbitrary
-    merge operation and its actual
-    balanced spaces $S_\omega$. Fix $p\le r\le L$ and $w\ge1$.
-    For each $J=(a,b)\in\mathcal I_w(p,r)$, the bounds
-    $p\le a\le b\le r\le L$ identify its actual finite endpoint
-    coordinate $c(J)=(a,b)$. Let $E_J$ be the guarded event from
-    Definition~\ref{def:guarded_interval_failure}.
-
-    Suppose that each listed $E_J$ is measurable and, for every whole
-    choice $\omega$, changing its own coordinate satisfies
+    Let $A$ be a finite set, and for each $i\in A$ fix a probability space
+    $(\Omega_i,\mu_i)$. Put $\Omega=\prod_i\Omega_i$ and
+    $\mu=\bigotimes_i\mu_i$. Fix $p\le r$ and $w\ge1$, and for each
+    $J\in\mathcal I_w(p,r)$ a coordinate $c(J)\in A$ and a set
+    $E_J\subseteq\Omega$. Suppose that each $E_J$ is measurable and, for
+    every $\omega$, changing its own coordinate satisfies
     \begin{align}
         \mu_{c(J)}\{u:\omega[c(J)\leftarrow u]\in E_J\}\le\beta,
     \end{align}
@@ -526,24 +459,14 @@ probabilities remains a separate argument.
         \mu\left(\bigcup_{J\in\mathcal I_w(p,r)}E_J\right)
         \le \max\{r-p-1,0\}\beta.
     \end{align}
-    If the full local space satisfies the property at every valid short
-    leaf, then the same outer-measure bound holds for
-    $\mu^*\{\omega:\neg P_{p,r}(S_\omega(p,r))\}$.
-    The section bounds and measurability are hypotheses of this
-    conditional measure estimate; no physical section estimate is
-    asserted here.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:balanced_interval_merge_bounds,lem:balanced_interval_merge_count,lem:balanced_interval_failure_ancestry}
-    Each listed interval has valid endpoint coordinates by
-    Lemma~\ref{thm:balanced_interval_merge_bounds}.
+    \uses{lem:balanced_interval_merge_count}
     Integrate each coordinate-section bound against the remaining
     probability laws to obtain $\mu(E_J)\le\beta$.
-    Subadditivity bounds the union by its length times $\beta$,
+    Subadditivity bounds the union by the length of the list times $\beta$,
     counting repeated occurrences if any. Lemma~\ref{lem:balanced_interval_merge_count}
     bounds that length by $\max\{r-p-1,0\}$.
-    Under the leaf hypothesis, Lemma~\ref{lem:balanced_interval_failure_ancestry}
-    includes root failure in this same guarded union.
 \end{proof}
 
 The product Haar law of Definition~\ref{def:interval_sampling_choices}
@@ -590,16 +513,19 @@ finite product of samples; the same estimate applies.
 \begin{lemma}[Joint failure under independent coordinate laws]
     \label{lem:independent_interval_joint_failure_probability}
     \lean{TNLean.MPS.AreaLaw.pi_balancedIntervalSpace_joint_failure_le}\leanok
-    Under the hypotheses of
-    Lemma~\ref{thm:balanced_interval_failure_probability}, including
-    the short-leaf property, the outer measure of simultaneous failure
-    at the root or one of its actual listed internal intervals is at most
-    $\max\{r-p-1,0\}\beta$:
+    In the setting of Lemma~\ref{thm:balanced_interval_failure_probability},
+    let $r\le L$, let each $\omega\in\Omega$ determine an arbitrary merge
+    operation with balanced spaces $S_\omega$, and let $E_J$ be the guarded
+    event from Definition~\ref{def:guarded_interval_failure}. If the full
+    local space satisfies the property at every valid short leaf, then the
+    outer measure of simultaneous failure at the root or one of its actual
+    listed internal intervals is at most $\max\{r-p-1,0\}\beta$:
     \begin{align*}
         \mu^*\bigl\{\omega:\neg\bigl( & P_{p,r}(S_\omega(p,r))\ \land                                 \\
                                       & \forall J\in\mathcal I_w(p,r),\ P_J(S_\omega(J))\bigr)\bigr\}
         \le\max\{r-p-1,0\}\beta.
     \end{align*}
+    In particular the root fails with outer measure at most the same bound.
     No union over other overlapping intervals is taken.
 \end{lemma}
 \begin{proof}\leanok
@@ -612,9 +538,11 @@ finite product of samples; the same estimate applies.
 \begin{lemma}[Fixed-child estimates for independent interval parents]
     \label{lem:independent_interval_parent_probability}
     \lean{TNLean.MPS.AreaLaw.measure_guarded_independentIntervalTree_update_le,
+        TNLean.MPS.AreaLaw.ALVV.pi_independentIntervalTree_joint_failure_le_of_targets,
         TNLean.MPS.AreaLaw.pi_independentIntervalTree_joint_failure_le}\leanok
     Assume the measurability hypothesis of
-    Lemma~\ref{lem:independent_interval_tree_sections}. Fix a global target,
+    Lemma~\ref{lem:independent_interval_tree_sections}. Fix a global target
+    $T(a,b)$ for each interval, in particular one target for all of them,
     a nonnegative viability error $\delta$, and coordinate probability
     laws $\mu_J$. Suppose that whenever the two actual child spaces of a
     long $J$ are $\delta$-viable, its true fixed-child parent failure has
@@ -647,74 +575,6 @@ finite product of samples; the same estimate applies.
 
 \input{chapter/ch35_balanced_interval_histories}
 
-\begin{lemma}[The section at an actual parent]
-    \label{lem:canonical_interval_sampling_parent_section}
-    \lean{TNLean.MPS.AreaLaw.canonicalIntervalSamplingTree_update_parent}
-    \leanok
-    Fix a valid long parent $[p,r)$ in the sampled balanced construction,
-    and put $k=p+\lfloor(r-p)/2\rfloor$. Replacing the coordinate
-    $\omega_{(p,r)}$ by $u$ leaves both actual child spaces unchanged.
-    The new retained parent is exactly the canonical sampled interleaved
-    parent of those same two child spaces, with choice $u$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:canonical_interval_sampling_tree_coordinate_dependence,def:canonical_interval_sampling_operation,def:balanced_interval_spaces}
-    Each child is strictly shorter than the parent, so its retained space
-    is unchanged by the coordinate replacement. Unfold the defining
-    parent operation and use these two equalities. Its coordinate is now
-    precisely $u$.
-\end{proof}
-
-\begin{lemma}[Measurability of the actual guarded failure]
-    \label{lem:borel_guarded_canonical_interval_failure}
-    \lean{TNLean.MPS.AreaLaw.measurableSet_guardedIntervalFailure_canonicalSamplingTree}
-    \leanok
-    Fix a global target $G$ and real viability error $\delta$. For every
-    valid parent interval, the event that both actual midpoint children
-    are $\delta$-viable for $G$ and the actual parent is not is Borel.
-    Each regional target retains its full exterior.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:borel_canonical_interval_sampling_tree,def:guarded_interval_failure}
-    Intersect the two Borel child-success events with the complement of
-    the Borel parent-success event.
-\end{proof}
-
-
-\begin{lemma}[A true guarded section of the canonical sampled parent]
-    \label{thm:canonical_guarded_sampling_section}
-    \lean{TNLean.MPS.AreaLaw.rankUnitaryHaar_guarded_canonicalIntervalSamplingTree_update_le}
-    \leanok
-    Fix the actual canonical sampled interval operation, its families and
-    parameters, a whole seed $U$, and a valid long parent $[p,r)$.
-    Put $k=p+\lfloor(r-p)/2\rfloor$ and let
-    $S_1=S_U(p,k)$ and $S_2=S_U(k,r)$ be its actual two baseline
-    child spaces. Viability is measured for one original global target
-    $G$, with the whole regional exterior retained at each interval.
-
-    Suppose that whenever both $S_1$ and $S_2$ are $\delta$-viable, the
-    actual canonical sampled parent of this same pair, using its specified
-    family and fresh seed $v$, fails $\delta$-viability with probability
-    at most $\beta$. Then the true guarded section satisfies
-    \begin{align}
-        h_{p,r}\{v:U[(p,r)\leftarrow v]\in E_{p,r}\}\le\beta.
-    \end{align}
-    No measurability premise or comparison event is required.
-    This is a conditional section estimate; the fixed-child bound is
-    an explicit analytic hypothesis.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:canonical_interval_sampling_parent_section,lem:canonical_interval_sampling_tree_coordinate_dependence,def:guarded_interval_failure}
-    Replacing the longer parent coordinate leaves each shorter child
-    space equal to its baseline value. The updated parent is the same
-    canonical sampled merge of $S_1,S_2$, evaluated at $v$.
-    If either baseline child fails viability, the guarded section is
-    empty. Otherwise guarded failure implies failure of this actual
-    fixed-child parent. Monotonicity of measure and the given estimate
-    prove the bound. The seed and original target are unchanged throughout.
-\end{proof}
-
-
 \begin{lemma}[Conditional joint success of the actual canonical hierarchy]
     \label{thm:canonical_interval_joint_probability}
     \lean{TNLean.MPS.AreaLaw.intervalSamplingMeasure_canonical_tree_joint_failure_le}
@@ -741,17 +601,12 @@ finite product of samples; the same estimate applies.
     and short-leaf viability are derived.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:borel_guarded_canonical_interval_failure,thm:canonical_guarded_sampling_section,thm:balanced_interval_failure_probability,lem:balanced_interval_joint_failure_ancestry}
-    The actual constructed projections make each listed guarded event
-    Borel. The fixed-child estimates and
-    Lemma~\ref{thm:canonical_guarded_sampling_section} bound every true
-    own-coordinate section by $\beta$. The guarded-union estimate in
-    Lemma~\ref{thm:balanced_interval_failure_probability} therefore
-    bounds their union by $\max\{r-p-1,0\}\beta$.
-    Since $\delta\ge0$, every full short leaf is viable. Joint failure
-    ancestry then includes failure at the root or any of its actual
-    listed descendants in this same guarded union. No additional union
-    over unrelated intervals is taken.
+    \uses{lem:independent_interval_parent_probability,lem:borel_canonical_sampled_interval_interleaved_parent,def:canonical_interval_sampling_operation}
+    The canonical sampled parents are jointly Borel by
+    Lemma~\ref{lem:borel_canonical_sampled_interval_interleaved_parent}.
+    Apply Lemma~\ref{lem:independent_interval_parent_probability} to the
+    independent interval operation they define, with the product Haar law and
+    the single target $G$.
 \end{proof}
 
 \begin{lemma}[Recorded generators of the actual trimmed image]
@@ -1174,7 +1029,7 @@ recursive root remains a separate step.
     most $D$. If $S$ is $\delta$-viable for $G$ at cut $i$, then collective
     trimming of an orthonormal basis of $S$ with parameter $\xi>0$ gives a
     space that is viable for $G$ with error
-    $4\delta+6\varepsilon+4\xi\sqrt{(i-1)D}$.
+    $4\delta+6\varepsilon+2\xi\sqrt{(i-1)D}$.
     For a positive unit nearest-neighbour chain with a spectral gap
     $\gamma>0$ above the ground energy, one constant $K$ and, for each
     $0<\varepsilon\le1$, one integer $B$ with
@@ -1261,10 +1116,8 @@ samples through the coordinate of the rank of its merged space.
     \label{lem:canonical_word_trim_tree_failure}
     \lean{TNLean.MPS.AreaLaw.ALVV.canonicalWordTrimTreeGood,
         TNLean.MPS.AreaLaw.ALVV.finrank_balancedIntervalSpace_canonicalWordTrimOperation_le_of_bound,
-        TNLean.MPS.AreaLaw.ALVV.finrank_balancedIntervalSpace_canonicalWordTrimOperation_le,
         TNLean.MPS.AreaLaw.ALVV.measurableSet_canonicalWordTrimTreeGood,
         TNLean.MPS.AreaLaw.ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le_of_bound,
-        TNLean.MPS.AreaLaw.ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le,
         TNLean.MPS.AreaLaw.ALVV.clog_two_half_add_one_le,
         TNLean.MPS.AreaLaw.ALVV.samplingFailureBound_mono_dim,
         TNLean.MPS.AreaLaw.ALVV.treeTrimRadius_le_one}
@@ -1274,7 +1127,7 @@ samples through the coordinate of the rank of its merged space.
     most $w$ sites and the canonical sampled parent of
     Lemma~\ref{lem:canonical_sampled_parent} at every longer interval, with
     one independent coordinate per interval. Suppose every family has at most
-    $B$ operators (in particular $B=D^2$), $q^w\le M$ and $B^ks\le M$. Then
+    $B$ operators, $q^w\le M$ and $B^ks\le M$. Then
     every node has dimension at most $M$ for every choice of coordinates.
     Suppose further that for all $\delta$-viable children of dimension at most
     $M$ the parent fails to be $\delta$-viable with probability at most

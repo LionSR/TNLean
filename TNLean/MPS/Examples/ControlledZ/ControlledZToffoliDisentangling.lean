@@ -9,12 +9,11 @@ public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
-import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import TNLean.MPS.Symmetry.OnSite.VirtualClassUniqueness
+import TNLean.MPS.Symmetry.OnSite.SpinHalfObstruction
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
@@ -375,121 +374,6 @@ private lemma mpv_disentangledSimpsMPS {D_S : ℕ}
     Matrix.trace_mul_comm P, Matrix.mul_assoc, List.ofFn_succ', List.concat_eq_append,
     Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one,
     Matrix.mul_assoc, hTQP]
-private abbrev onsiteGroupFamily {G : Type} [Group G] {d : ℕ}
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) : GroupFamily G (Fin d) where
-  bondDim _ := 1; bondDim_pos _ := one_pos
-  tensor g p := Matrix.of fun _ _ ↦ (U g : Matrix (Fin d) (Fin d) ℂ) p.1 p.2
-private def onsiteFusionData {G : Type} [Group G] {d : ℕ}
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) : (onsiteGroupFamily U).FusionData where
-  V _ _ := (1 : Matrix (Fin 1) (Fin 1) ℂ); W _ _ := (1 : Matrix (Fin 1) (Fin 1) ℂ)
-  isReduction g h := IsReduction.iff_forall_evalWord.mpr fun w ↦ by
-    simp only [Matrix.one_mul, Matrix.mul_one]
-    have hfun : mulTensor ((onsiteGroupFamily U).tensor g) ((onsiteGroupFamily U).tensor h) =
-        (onsiteGroupFamily U).tensor (g * h) := funext fun ⟨i, j⟩ ↦ by
-      ext l r; fin_cases l; fin_cases r
-      change mulTensor ((onsiteGroupFamily U).tensor g) ((onsiteGroupFamily U).tensor h) (i, j)
-        (finProdFinEquiv (0, 0)) (finProdFinEquiv (0, 0)) = _
-      rw [mulTensor_apply]
-      have hm := congrFun (congrFun (show ((U g : Matrix _ _ ℂ) * (U h : Matrix _ _ ℂ)) =
-        (U (g * h) : Matrix _ _ ℂ) from by rw [← Submonoid.coe_mul, ← U.map_mul]) i) j
-      rw [Matrix.mul_apply] at hm
-      simpa [Matrix.sum_apply, Matrix.kroneckerMap_apply, -map_mul] using hm
-    rw [hfun]
-private def e1Equiv (D : ℕ) : Fin (1 * D) ≃ Fin D :=
-  (finProdFinEquiv (m := 1) (n := D)).symm.trans (Equiv.uniqueProd (Fin D) (Fin 1))
-private lemma actTensor_onsiteGroupFamily {G : Type} [Group G] {d D : ℕ}
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) (A : MPSTensor d D) (g : G) (i : Fin d) :
-    actTensor ((onsiteGroupFamily U).tensor g) A i =
-      (twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g i).submatrix
-        (e1Equiv D) (e1Equiv D) := by
-  ext x y; obtain ⟨⟨l, α⟩, rfl⟩ := finProdFinEquiv.surjective x
-  obtain ⟨⟨r, β⟩, rfl⟩ := finProdFinEquiv.surjective y; fin_cases l; fin_cases r
-  simp [actTensor_apply, onsiteGroupFamily, twistedTensor, e1Equiv, Matrix.sum_apply,
-    Matrix.smul_apply, smul_eq_mul]
-private lemma mpv_actTensor_onsiteGroupFamily {G : Type} [Group G] {d D : ℕ}
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) (A : MPSTensor d D) (g : G) (N : ℕ) :
-    (mpv (actTensor ((onsiteGroupFamily U).tensor g) A) : (Fin N → Fin d) → ℂ) =
-      mpv (twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g) := by
-  funext σ; rw [mpv_eq, coeff_eq, mpv_eq, coeff_eq]
-  have hsub : Kraus.evalWord (actTensor ((onsiteGroupFamily U).tensor g) A) (List.ofFn σ) =
-      (Kraus.evalWord (twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g)
-        (List.ofFn σ)).submatrix (e1Equiv D) (e1Equiv D) := by
-    generalize List.ofFn σ = w; induction w with
-    | nil => ext x y; simp [Matrix.one_apply]
-    | cons i w ih =>
-      rw [Kraus.evalWord_cons, Kraus.evalWord_cons, actTensor_onsiteGroupFamily, ih,
-        Matrix.submatrix_mul_equiv]
-  rw [hsub, Matrix.trace_submatrix_equiv]
-private def onsiteActionData {G : Type} [Group G] {d D : ℕ}
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) {A : MPSTensor d D}
-    {ω : ScalarCocycle G} (ρ : ProjectiveRepresentation (D := D) ω)
-    (hρ : ∀ g i, twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g i =
-      (ρ.X g⁻¹ : Matrix (Fin D) (Fin D) ℂ) * A i *
-        (((ρ.X g⁻¹)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :
-    (onsiteGroupFamily U).ActionData A where
-  V g := (((ρ.X g⁻¹)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ).submatrix
-    (Equiv.refl (Fin D)) (e1Equiv D)
-  W g := (ρ.X g⁻¹ : Matrix (Fin D) (Fin D) ℂ).submatrix (e1Equiv D) (Equiv.refl (Fin D))
-  isReduction g := IsReduction.iff_forall_evalWord.mpr fun w ↦ by
-    let Vg := (((ρ.X g⁻¹)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ).submatrix
-      (Equiv.refl (Fin D)) (e1Equiv D)
-    have hstep (i : Fin d) : Vg * actTensor ((onsiteGroupFamily U).tensor g) A i = A i * Vg := by
-      rw [actTensor_onsiteGroupFamily, Matrix.submatrix_mul_equiv _ _ (Equiv.refl _) (e1Equiv D)
-        (e1Equiv D), hρ g i, ← Matrix.mul_assoc, ← Matrix.mul_assoc, gl_inv_mul,
-        Matrix.one_mul]
-      exact (Matrix.submatrix_mul_equiv (A i) _ (Equiv.refl _) (Equiv.refl _) (e1Equiv D)).symm
-    have hw : Vg * Kraus.evalWord (actTensor ((onsiteGroupFamily U).tensor g) A) w =
-        Kraus.evalWord A w * Vg := by
-      induction w with
-      | nil => simp
-      | cons i w ih =>
-        rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ← Matrix.mul_assoc, hstep,
-          Matrix.mul_assoc, ih, ← Matrix.mul_assoc]
-    change Vg * Kraus.evalWord (actTensor ((onsiteGroupFamily U).tensor g) A) w * _ = _
-    rw [hw, Matrix.mul_assoc, Matrix.submatrix_mul_equiv _ _ (Equiv.refl _) (e1Equiv D)
-      (Equiv.refl _), gl_inv_mul, Matrix.submatrix_one_equiv, Matrix.mul_one]
-private lemma onsiteActionData_actV_eq {G : Type} [Group G] {d D : ℕ}
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) {A : MPSTensor d D}
-    {ω : ScalarCocycle G} (ρ : ProjectiveRepresentation (D := D) ω)
-    (hρ : ∀ g i, twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) g i =
-      (ρ.X g⁻¹ : Matrix (Fin D) (Fin D) ℂ) * A i *
-        (((ρ.X g⁻¹)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) (g h : G) :
-    (onsiteActionData U ρ hρ).actV g h =
-      ((ω (h⁻¹, g⁻¹))⁻¹ : ℂˣ) •
-        (onsiteActionData U ρ hρ).fuseV (onsiteFusionData U) g h := by
-  let Xi (x : G) : Matrix (Fin D) (Fin D) ℂ := ((ρ.X x)⁻¹ : GL (Fin D) ℂ)
-  have hinv_mul : Xi g⁻¹ * Xi h⁻¹ =
-      (((ω (h⁻¹, g⁻¹))⁻¹ : ℂˣ) : ℂ) • Xi (g * h)⁻¹ := by
-    have hm : (ρ.X h⁻¹ : Matrix (Fin D) (Fin D) ℂ) * (ρ.X g⁻¹ : Matrix _ _ ℂ) =
-        (ω (h⁻¹, g⁻¹) : ℂ) • (ρ.X (g * h)⁻¹ : Matrix (Fin D) (Fin D) ℂ) := by
-      simpa [mul_inv_rev] using ρ.map_mul' h⁻¹ g⁻¹
-    have h1 := congrArg (fun M ↦ Xi g⁻¹ * Xi h⁻¹ * M * Xi (g * h)⁻¹) hm
-    rw [Matrix.mul_assoc (Xi g⁻¹), ← Matrix.mul_assoc (Xi h⁻¹), gl_inv_mul, Matrix.one_mul,
-      gl_inv_mul, Matrix.one_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, gl_mul_inv,
-      Matrix.mul_one] at h1
-    simpa [smul_smul, Units.val_inv_eq_inv_val, Units.inv_mul] using
-      congrArg ((((ω (h⁻¹, g⁻¹))⁻¹ : ℂˣ) : ℂ) • ·) h1.symm
-  ext α x; obtain ⟨⟨c, β⟩, rfl⟩ := finProdFinEquiv.surjective x
-  have hc : c = finProdFinEquiv (0, 0) := Fin.ext (by
-    have hlt := c.isLt; dsimp only [onsiteGroupFamily] at hlt; change c.val = 0; omega)
-  subst hc
-  have hassoc (z : Fin (1 * (1 * D))) :
-      mulTensorAssocInvMatrix 1 1 D z (finProdFinEquiv (finProdFinEquiv (0, 0), β)) =
-        if z = finProdFinEquiv (0, finProdFinEquiv (0, β)) then 1 else 0 := by
-    rw [mulTensorAssocInvMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-    simp only [Option.mem_def, Option.some.injEq]
-    exact if_congr (by rw [Equiv.symm_apply_eq]; simp [mulTensorAssocEquiv]) rfl rfl
-  simp only [ActionData.actV, ActionData.fuseV, Matrix.smul_apply, Units.smul_def, smul_eq_mul]
-  rw [Matrix.mul_apply, Fintype.sum_eq_single (finProdFinEquiv (0, finProdFinEquiv (0, β)))
-    fun z hz ↦ by simp [hassoc z, hz], hassoc]; simp only [ite_true, mul_one]
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Fin.sum_univ_one,
-    Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Fin.sum_univ_one]
-  simp only [onsiteActionData, onsiteFusionData, idKron, kronId, e1Equiv, Matrix.submatrix_apply,
-    Equiv.refl_apply, Equiv.trans_apply, Equiv.symm_apply_apply, Equiv.uniqueProd_apply,
-    Matrix.kroneckerMap_apply, Matrix.one_apply, ite_true, one_mul, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ,
-    show ((0 : Fin (1 * 1)) = finProdFinEquiv (0, 0)) ↔ True from iff_true_intro rfl]
-  simpa [Xi, Matrix.mul_apply] using congrFun (congrFun hinv_mul α) β
 
 private lemma zSign_ite_one (a c : Fin 2) :
     zSign (if a = 1 ∧ c = 1 then 1 else 0) = czSign a c := by
@@ -522,7 +406,8 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
           (ScalarCocycle.isMulCocycle₂_of_projRep ρ' hDB)) =
         groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
           (ScalarCocycle.isMulCocycle₂_of_projRep ρ hDS)) := by
-  let U₀ := onsiteZ2SqBlock L₀; let C := disentangledSimpsMPS S
+  let U := (Matrix.unitaryGroup (Fin (4 ^ L₀)) ℂ).subtype.comp (onsiteZ2SqBlock L₀)
+  let C := disentangledSimpsMPS S
   let CL := tensorBlockFin C L₀; let BL := tensorBlockFin B L₀
   have hSame : SameMPV₂Pos CL BL := fun N hN σ ↦ by
     rw [mpv_tensorBlockFin C, mpv_tensorBlockFin B]
@@ -533,143 +418,87 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
     rw [mpv_disentangledSimpsMPS S (N * L₀) hM, hB_mpv (N * L₀) hM, hm, hm,
       mpv_rotatePhysical_eq_piKronecker_mulVec, mpv_rotatePhysical_eq_piKronecker_mulVec,
       mpv_simpsToMPSRight, hEq (N * L₀)]
-  let Dz (g : Multiplicative (ZMod 2 × ZMod 2)) : Matrix (Fin 2) (Fin 2) ℂ :=
-    Matrix.diagonal fun a : Fin 2 ↦ if g.toAdd.1 = 0 then 1 else zSign a
-  have hDz_mul (g h) : Dz g * Dz h = Dz (g * h) := by
-    rw [Matrix.diagonal_mul_diagonal]; congr 1; funext a; simp [toAdd_mul, zSign_ite_mul]
-  have hDz_sq (g) : Dz g * Dz g = 1 := by
-    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]; congr 1; funext a
-    by_cases hp : g.toAdd.1 = 0 <;> simp [hp, zSign_mul_self]
-  let zMat (g) : Matrix (Fin (2 * D_S)) (Fin (2 * D_S)) ℂ :=
-    (Dz g ⊗ₖ (ρ.X g : Matrix _ _ ℂ)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
-  let zMatInv (g) : Matrix (Fin (2 * D_S)) (Fin (2 * D_S)) ℂ :=
-    (Dz g ⊗ₖ (((ρ.X g)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)).submatrix
-      finProdFinEquiv.symm finProdFinEquiv.symm
+  -- The symmetry acts on the bonds of `C` by `diag (1, ±1) ⊗ ρ`, with the factor system of `ρ`.
+  let z (g : Multiplicative (ZMod 2 × ZMod 2)) (a : Fin 2) : ℂ :=
+    if g.toAdd.1 = 0 then 1 else zSign a
+  have hz_mul (g h) : Matrix.diagonal (z g) * Matrix.diagonal (z h) =
+      Matrix.diagonal (z (g * h)) := by
+    rw [Matrix.diagonal_mul_diagonal]; congr 1; funext a; simp [z, toAdd_mul, zSign_ite_mul]
+  have hz_sq (g a) : z g a * z g a = 1 := by
+    by_cases hp : g.toAdd.1 = 0 <;> simp [z, hp, zSign_mul_self]
+  have hz_one (g) : Matrix.diagonal (z g) * Matrix.diagonal (z g) = 1 := by
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]; exact congrArg _ (funext (hz_sq g))
+  let K (g) (M : Matrix (Fin D_S) (Fin D_S) ℂ) : Matrix (Fin (2 * D_S)) (Fin (2 * D_S)) ℂ :=
+    (Matrix.diagonal (z g) ⊗ₖ M).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
   let ρC : ProjectiveRepresentation (D := 2 * D_S) ω :=
-    { X := fun g ↦ ⟨zMat g, zMatInv g,
-        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hDz_sq, gl_mul_inv,
+    { X := fun g ↦ ⟨K g (ρ.X g), K g ((ρ.X g)⁻¹ : GL _ ℂ),
+        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, gl_mul_inv,
             Matrix.one_kronecker_one, Matrix.submatrix_one_equiv],
-        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hDz_sq, gl_inv_mul,
+        by rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_one, gl_inv_mul,
             Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]⟩
       map_mul' := fun g h ↦ by
-        change zMat g * zMat h = (ω (g, h) : ℂ) • zMat (g * h)
-        rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hDz_mul, ρ.map_mul']
-        ext x y; simp [zMat, Matrix.kroneckerMap_apply, mul_left_comm] }
-  have hginv (g : Multiplicative (ZMod 2 × ZMod 2)) : g⁻¹ = g := by
+        change K g (ρ.X g) * K h (ρ.X h) = (ω (g, h) : ℂ) • K (g * h) (ρ.X (g * h))
+        rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hz_mul, ρ.map_mul',
+          Matrix.kronecker_smul, Matrix.submatrix_smul]; rfl }
+  have hinv (g : Multiplicative (ZMod 2 × ZMod 2)) : g⁻¹ = g := by
     apply Multiplicative.toAdd.injective; rw [toAdd_inv]; ext <;> exact CharTwo.neg_eq _
-  have hC_cov (g : Multiplicative (ZMod 2 × ZMod 2)) (y : Fin 4) :
-      onsiteZ2SqDiag g y • C y = (ρC.X g⁻¹ : Matrix _ _ ℂ) * C y *
-        (((ρC.X g⁻¹)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) := by
-    rw [hginv g]; ext u v; obtain ⟨⟨a, α⟩, rfl⟩ := finProdFinEquiv.surjective u
+  have hC_comm (g) (y : Fin 4) : K g (ρ.X g) * C y = onsiteZ2SqDiag g y • (C y * K g (ρ.X g)) := by
+    ext u v; obtain ⟨⟨a, α⟩, rfl⟩ := finProdFinEquiv.surjective u
     obtain ⟨⟨c, β⟩, rfl⟩ := finProdFinEquiv.surjective v
-    change onsiteZ2SqDiag g y * C y _ _ = (zMat g * C y * zMatInv g) _ _
-    have hL (w) : (zMat g * C y) (finProdFinEquiv (a, α)) w =
-        (if g.toAdd.1 = 0 then 1 else zSign a) * ∑ γ,
-          (ρ.X g : Matrix _ _ ℂ) α γ * C y (finProdFinEquiv (a, γ)) w := by
+    let R : Matrix (Fin D_S) (Fin D_S) ℂ := ρ.X g
+    let q (a c : Fin 2) : ℂ :=
+      if c = bit0 y ∧ bit1 y = (if a = 1 ∧ c = 1 then 1 else 0) then 1 else 0
+    have hCe (a α c β) : C y (finProdFinEquiv (a, α)) (finProdFinEquiv (c, β)) =
+        q a c * S a c α β := by simp [C, disentangledSimpsMPS, q]
+    have hKe (a α c β) : K g R (finProdFinEquiv (a, α)) (finProdFinEquiv (c, β)) =
+        if a = c then z g a * R α β else 0 := by
+      simp [K, Matrix.diagonal_apply]
+    have h1 : (K g R * C y) (finProdFinEquiv (a, α)) (finProdFinEquiv (c, β)) =
+        q a c * z g a * (R * S a c) α β := by
       rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type,
-        Fintype.sum_eq_single a fun b hb ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [zMat, Dz, hb.symm]]
-      simp [zMat, Dz, Finset.mul_sum, mul_assoc]
-    rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]; simp_rw [hL]
-    rw [Fintype.sum_eq_single c fun b hb ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [zMatInv, Dz, hb]]
-    simp only [zMatInv, Dz, Matrix.submatrix_apply, Equiv.symm_apply_apply,
-      Matrix.kroneckerMap_apply, Matrix.diagonal_apply_eq, C, disentangledSimpsMPS,
-      Matrix.of_apply]
-    by_cases hcond : c = bit0 y ∧ bit1 y = (if a = 1 ∧ c = 1 then 1 else 0)
-    · have ht : _ ↔ True := iff_true_intro hcond; simp only [ht, ite_true]
-      let Rg : Matrix (Fin D_S) (Fin D_S) ℂ := ρ.X g
-      let Rgi : Matrix (Fin D_S) (Fin D_S) ℂ := ((ρ.X g)⁻¹ : GL (Fin D_S) ℂ)
-      have hSconj : Rg * S a c * Rgi = splitLegPhase g a c • S a c := by
-        rw [hS g a c, Matrix.smul_mul, Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one]
-      have hmat : (∑ γ : Fin D_S, ((if g.toAdd.1 = 0 then 1 else zSign a) *
-            ∑ δ : Fin D_S, Rg α δ * S a c δ γ) *
-            ((if g.toAdd.1 = 0 then 1 else zSign c) * Rgi γ β)) =
-          (if g.toAdd.1 = 0 then 1 else zSign a) * (if g.toAdd.1 = 0 then 1 else zSign c) *
-            ((Rg * S a c * Rgi) α β) := by
-        simp only [Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-      rw [hmat, hSconj, Matrix.smul_apply, smul_eq_mul, ← mul_assoc]; congr 1
-      rcases hcond with ⟨hc, hb⟩
-      have hcz : czSign a c = zSign (bit1 y) := by rw [hb, zSign_ite_one]
-      simp only [onsiteZ2SqDiag, splitLegPhase, ← hc, hcz]
-      by_cases hp : g.toAdd.1 = 0 <;> by_cases hq : g.toAdd.2 = 0 <;>
-        simp only [hp, hq, ite_true, ite_false, one_mul, mul_one]
-      · linear_combination -zSign c * zSign_mul_self a
-      · linear_combination -(zSign c * zSign (bit1 y)) * zSign_mul_self a
-    · simp [hcond]
+        Fintype.sum_eq_single a fun b hb ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [hKe, hb.symm],
+        Matrix.mul_apply, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ ↦ by rw [hKe, hCe, ite_eq_left rfl]; ring
+    have h2 : (C y * K g R) (finProdFinEquiv (a, α)) (finProdFinEquiv (c, β)) =
+        q a c * z g c * (S a c * R) α β := by
+      rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type,
+        Fintype.sum_eq_single c fun b hb ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [hKe, hb],
+        Matrix.mul_apply, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ ↦ by rw [hKe, hCe, ite_eq_left rfl]; ring
+    have hsign : q a c * z g a * splitLegPhase g a c = q a c * onsiteZ2SqDiag g y * z g c := by
+      by_cases h : c = bit0 y ∧ bit1 y = (if a = 1 ∧ c = 1 then 1 else 0)
+      · have hcz : zSign (bit1 y) = czSign a c := by rw [h.2, zSign_ite_one]
+        simp only [splitLegPhase, onsiteZ2SqDiag, ← h.1, hcz]
+        linear_combination q a c * (if g.toAdd.2 = 0 then 1 else czSign a c) *
+          (hz_sq g a - hz_sq g c)
+      · simp [q, h]
+    rw [Matrix.smul_apply, h1, h2, show R * S a c = _ from hS g a c, Matrix.smul_apply,
+      smul_eq_mul, smul_eq_mul]
+    linear_combination (S a c * R) α β * hsign
   have hCL_cov (g : Multiplicative (ZMod 2 × ZMod 2)) (i : Fin (4 ^ L₀)) :
-      twistedTensor CL ((Matrix.unitaryGroup (Fin (4 ^ L₀)) ℂ).subtype.comp U₀) g i =
-        (ρC.X g⁻¹ : Matrix _ _ ℂ) * CL i *
-          (((ρC.X g⁻¹)⁻¹ : GL (Fin (2 * D_S)) ℂ) : Matrix _ _ ℂ) := by
-    simp only [twistedTensor, MonoidHom.comp_apply, Submonoid.coe_subtype, U₀, onsiteZ2SqBlock,
-      MonoidHom.coe_mk, OneHom.coe_mk, Matrix.diagonal_apply, ite_smul, zero_smul,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true, CL, tensorBlockFin, Kraus.reindexPhysical,
-      Kraus.block_apply, evalWord_ofFn_eq_prod, ← List.prod_ofFn_smul]; simp_rw [hC_cov]
-    let X : GL (Fin (2 * D_S)) ℂ := ρC.X g⁻¹
-    let Xm : Matrix (Fin (2 * D_S)) (Fin (2 * D_S)) ℂ := X
-    let Xi : Matrix (Fin (2 * D_S)) (Fin (2 * D_S)) ℂ := (X⁻¹ : GL (Fin (2 * D_S)) ℂ)
-    have hconj : ∀ {k : ℕ} (f : Fin k → Matrix (Fin (2 * D_S)) (Fin (2 * D_S)) ℂ), 0 < k →
-        (List.ofFn fun r ↦ Xm * f r * Xi).prod = Xm * (List.ofFn f).prod * Xi := by
-      intro k; induction k with
-      | zero => intro _ hk; omega
-      | succ k ih =>
-        intro f _; cases k with
-        | zero => simp
-        | succ k' =>
-          rw [List.ofFn_succ (f := fun r ↦ Xm * f r * Xi), List.prod_cons,
-            ih (fun r ↦ f r.succ) (by omega), List.ofFn_succ (f := f), List.prod_cons]
-          have hcancel : Xm * f 0 * Xi * (Xm * (List.ofFn fun r ↦ f r.succ).prod * Xi) =
-              Xm * f 0 * (Xi * Xm) * (List.ofFn fun r ↦ f r.succ).prod * Xi := by
-            simp only [Matrix.mul_assoc]
-          rw [hcancel, gl_inv_mul X, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    exact hconj (fun r ↦ C ((blockFinEquiv 4 L₀).symm i r)) hL₀
-  have hCL_inv (g) : FixesMPV ((onsiteGroupFamily U₀).tensor g) CL := fun N _ ↦ by
-    rw [mpo_mulVec_mpv, mpv_actTensor_onsiteGroupFamily]
-    exact funext fun σ ↦ (GaugeEquiv.sameMPV ⟨ρC.X g⁻¹, fun i ↦ hCL_cov g i⟩ N σ).symm
-  have hBL_symm : IsOnSiteSymmetric BL
-      ((Matrix.unitaryGroup (Fin (4 ^ L₀)) ℂ).subtype.comp U₀) := fun g N ↦ by
+      twistedTensor CL U g i = (ρC.X g⁻¹ : Matrix _ _ ℂ) * CL i *
+        (((ρC.X g⁻¹)⁻¹ : GL (Fin (2 * D_S)) ℂ) : Matrix _ _ ℂ) := by
+    have h := evalWord_gauge (A := C) (B := fun y ↦ onsiteZ2SqDiag g y • C y) (ρC.X g⁻¹)
+      (fun y ↦ by
+        rw [hinv g, show (ρC.X g : Matrix _ _ ℂ) * C y = _ from hC_comm g y, Matrix.smul_mul,
+          Matrix.mul_assoc]
+        change _ = onsiteZ2SqDiag g y • (C y * ((ρC.X g : Matrix _ _ ℂ) * _))
+        rw [gl_mul_inv, Matrix.mul_one]) (List.ofFn ((blockFinEquiv 4 L₀).symm i))
+    simpa [twistedTensor, U, onsiteZ2SqBlock, Matrix.diagonal_apply, CL, tensorBlockFin,
+      Kraus.reindexPhysical, Kraus.block_apply, evalWord_ofFn_eq_prod,
+      ← List.prod_ofFn_smul] using h
+  have hBL_symm : IsOnSiteSymmetric BL U := fun g N ↦ by
     cases N with
     | zero => intro σ; simp [mpv_eq, coeff_eq, Matrix.trace_one]
     | succ n =>
       intro σ
-      rw [← congrFun (mpv_actTensor_onsiteGroupFamily U₀ BL g (n + 1)) σ,
-        ← congrFun (mpo_mulVec_mpv ((onsiteGroupFamily U₀).tensor g) BL (n + 1)) σ,
-        show (mpv BL : (Fin (n + 1) → Fin (4 ^ L₀)) → ℂ) = mpv CL from
-          funext fun τ ↦ (hSame (n + 1) (Nat.succ_pos n) τ).symm]
-      exact (congrFun (hCL_inv g (n + 1) (Nat.succ_pos n)) σ).symm
-  obtain ⟨ω', ρ', hρ'⟩ := virtual_rep_of_symmetric_injective BL hB_inj
-    ((Matrix.unitaryGroup (Fin (4 ^ L₀)) ℂ).subtype.comp U₀) hBL_symm
-  have hρ'_norm : ∀ g i,
-      twistedTensor BL ((Matrix.unitaryGroup (Fin (4 ^ L₀)) ℂ).subtype.comp U₀) g i =
-        (ρ'.X g⁻¹ : Matrix (Fin D_B) (Fin D_B) ℂ) * BL i *
-          (((ρ'.X g⁻¹)⁻¹ : GL (Fin D_B) ℂ) : Matrix (Fin D_B) (Fin D_B) ℂ) := hρ'
-  refine ⟨ω', ρ', hρ'_norm, ?_⟩
-  let adC := onsiteActionData U₀ ρC hCL_cov; let adB := onsiteActionData U₀ ρ' hρ'_norm
-  obtain ⟨γ, hγ⟩ := ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos
-    (onsiteFusionData U₀) adC hCL_inv hB_inj.isNormal hDB hSame adB
-    (fun p ↦ (ω (p.2⁻¹, p.1⁻¹))⁻¹) (fun g h ↦ ⟨0, fun w _ ↦ by
-      rw [onsiteActionData_actV_eq U₀ ρC hCL_cov g h, Units.smul_def, Matrix.smul_mul]⟩)
-  have hBL_inv (g) : FixesMPV ((onsiteGroupFamily U₀).tensor g) BL := fun N hN ↦ by
-    simpa only [show (mpv BL : (Fin N → Fin (4 ^ L₀)) → ℂ) = mpv CL from
-      funext fun τ ↦ (hSame N hN τ).symm] using hCL_inv g N hN
-  have hB_l (g h) : PermutationCochains.twoCochainEquiv.symm
-      (adB.lSymbol (onsiteFusionData U₀)) () g h = (ω' (h⁻¹, g⁻¹))⁻¹ := by
-    apply Units.ext; symm
-    refine ActionData.eq_lSymbol_of_isDressedProportional (onsiteFusionData U₀) adB
-      hB_inj.isNormal hDB hBL_inv g h ⟨0, fun w _ ↦ by
-        rw [onsiteActionData_actV_eq U₀ ρ' hρ'_norm g h, Units.smul_def, Matrix.smul_mul]⟩
-  rw [MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq]; apply Units.ext
-  have h1 := congrArg Units.val ((hB_l zmod2SqGenZ zmod2SqGenCZ).symm.trans
-    (hγ zmod2SqGenZ zmod2SqGenCZ))
-  have h2 := congrArg Units.val ((hB_l zmod2SqGenCZ zmod2SqGenZ).symm.trans
-    (hγ zmod2SqGenCZ zmod2SqGenZ))
-  simp only [hginv, zmod2Sq_mul_comm zmod2SqGenCZ zmod2SqGenZ, Units.val_mul,
-    Units.val_inv_eq_inv_val] at h1 h2
-  simp only [ScalarCocycle.commPhase, Units.val_mul, Units.val_inv_eq_inv_val]
-  have hne : ∀ u : ℂˣ, (u : ℂ) ≠ 0 := Units.ne_zero
-  have hr : (ω' (zmod2SqGenZ, zmod2SqGenCZ) : ℂ)⁻¹ /
-      (ω' (zmod2SqGenCZ, zmod2SqGenZ) : ℂ)⁻¹ = (ω (zmod2SqGenZ, zmod2SqGenCZ) : ℂ)⁻¹ /
-      (ω (zmod2SqGenCZ, zmod2SqGenZ) : ℂ)⁻¹ := by rw [h1, h2]; field_simp [hne]
-  field_simp [hne] at hr ⊢; linear_combination -hr
+      rw [mpv_twistedTensor]
+      simp only [← hSame _ n.succ_pos]
+      rw [← mpv_twistedTensor]
+      exact GaugeEquiv.sameMPV ⟨ρC.X g⁻¹, hCL_cov g⟩ _ σ
+  obtain ⟨ω', ρ', hρ'⟩ := virtual_rep_of_symmetric_injective BL hB_inj U hBL_symm
+  exact ⟨ω', ρ', hρ', H2π_eq_of_sameMPV₂Pos hDB (by omega) hB_inj.isNormal hSame U hCL_cov hρ'⟩
+
 /-! ### Blocked Toffoli split: boundary gates, internal gates, and commutation laws -/
 
 /-- The first bit of the `r`-th site of a block. -/
