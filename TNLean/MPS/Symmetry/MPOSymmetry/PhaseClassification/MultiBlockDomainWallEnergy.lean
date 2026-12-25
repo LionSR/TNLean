@@ -113,20 +113,19 @@ private theorem norm_trace_comp6_le {k₁ k₂ : ℕ}
 
 /-! ### Bulk energy density and half-ring energy `m → ∞` limits -/
 
-/-- For a unital block `A` inside a multi-block ground space with spectral gap `q < 1` on its
-transfer map, the bulk energy `2m Tr(σ W₁(1))` tracks the ground energy `E(2m)` to `o(1)`. -/
-theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
-    {D : Fin s → ℕ} {h : MPOTensor.ChainOperator d 2}
-    {B : ∀ x : Fin s, MPSTensor d (D x)} (x : Fin s) (hdim : D x = k)
-    (A : MPSTensor d k) (hAeq : A = cast (congrArg (MPSTensor d) hdim) (B x))
+/-- For a unital tensor `A` whose periodic vectors are ground vectors at the energies `E N`, with
+spectral gap `q < 1` on its transfer map, the bulk energy `2m Tr(σ W₁(1))` tracks the ground energy
+`E(2m)` to `o(1)`. -/
+theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d k : ℕ} [NeZero k]
+    {h : MPOTensor.ChainOperator d 2} (A : MPSTensor d k)
     (hAU : Kraus.IsUnital A) {σ : Matrix (Fin k) (Fin k) ℂ}
     (hσFix : Kraus.adjointMap A σ = σ) (hσTr : σ.trace = 1)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
     (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1)
     (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
     (E : ℕ → ℝ) (hE : ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (E N) =
-        (blockPeriodicMpvMapES B N).range) :
+      mpvState A N ∈
+        ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (E N)) :
     let e : ℂ := (σ * bondTransfer A A 1 h 1).trace
     Tendsto (fun m : ℕ ↦ ((m + m : ℕ) : ℂ) * e - (E (m + m) : ℂ)) atTop (𝓝 0) := by
   intro e
@@ -186,16 +185,8 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
     filter_upwards [eventually_ge_atTop 2] with m hm
     have : NeZero (m + m) := ⟨by omega⟩
     have hψmem : mpvState A (m + m) ∈ ManyBody.groundSpace
-        (Interaction.translationInvariant (m + m) h).hamiltonian (E (m + m)) := by
-      rw [hE (m + m) (by omega)]; refine ⟨EuclideanSpace.single x 1, ?_⟩
-      apply PiLp.ext; intro σ
-      change (blockPeriodicMpvMapES B (m + m) (EuclideanSpace.single x 1)) σ = mpv A σ
-      rw [blockPeriodicMpvMapES_apply]
-      simp only [EuclideanSpace.single, PiLp.single_apply, ite_mul, one_mul, zero_mul,
-        Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-      have hcastMpv : ∀ {n₁ n₂ : ℕ} (hd : n₁ = n₂) (T : MPSTensor d n₁),
-          mpv (cast (congrArg (MPSTensor d) hd) T) σ = mpv T σ := by rintro _ _ rfl _; rfl
-      rw [hAeq, hcastMpv hdim (B x)]
+        (Interaction.translationInvariant (m + m) h).hamiltonian (E (m + m)) :=
+      hE (m + m) (by omega)
     have hHeig := ManyBody.mem_groundSpace_iff.mp hψmem
     have hHval : (E (m + m) : ℂ) * ⟪mpvState A (m + m), mpvState A (m + m)⟫_ℂ =
         ((m + m : ℕ) : ℂ) * LinearMap.trace ℂ _
@@ -313,7 +304,7 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
   exact mul_div_cancel_right₀ _ fun h0 ↦ by rw [h0, norm_zero] at hm; exact lt_irrefl 0 hm
 
 /-- The half-ring energy is the cut-bond trace plus the sum of the bulk traces. -/
-private theorem halfRingEnergy_eq_trace_add_sum {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
+private theorem halfRingEnergy_eq_trace_add_sum {d k₁ k₂ : ℕ}
     (B₁ : MPSTensor d k₁) (B₂ : MPSTensor d k₂)
     (X : Matrix (Fin k₁) (Fin k₂) ℂ) (Y : Matrix (Fin k₂) (Fin k₁) ℂ)
     (hShift : MPOTensor.ChainOperator d 2) {m : ℕ} [NeZero (m + m)] (hm : 2 ≤ m) :
@@ -502,7 +493,7 @@ private theorem tendsto_sum_range_of_geometric_bound {r K : ℝ} (hr0 : 0 ≤ r)
 /-- **Half-ring domain-wall energy limit as `m → ∞`:** for a mean-zero shifted interaction `hShift`
 satisfying `Tr(σ₁ W₁(1)) = 0` and geometric transfer-map remainder bounds `‖R_j a‖ ≤ C_j r^a`,
 the half-ring energy converges to the cut-bond term plus two convergent geometric series. -/
-theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
+theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ}
     (B₁ : MPSTensor d k₁) (B₂ : MPSTensor d k₂)
     (σ₁ : Matrix (Fin k₁) (Fin k₁) ℂ) (σ₂ : Matrix (Fin k₂) (Fin k₂) ℂ)
     (X : Matrix (Fin k₁) (Fin k₂) ℂ) (Y : Matrix (Fin k₂) (Fin k₁) ℂ)

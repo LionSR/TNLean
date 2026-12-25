@@ -584,11 +584,6 @@ private theorem toEuclideanLin_mul {m : Type*} [Fintype m] [DecidableEq m]
     Matrix.toEuclideanLin (M * N) = Matrix.toEuclideanLin M * Matrix.toEuclideanLin N :=
   Matrix.toLpLin_mul_same 2 M N
 
-private theorem toEuclideanLin_sum {ι m : Type*} [Fintype ι] [Fintype m] [DecidableEq m]
-    (M : ι → Matrix m m ℂ) :
-    Matrix.toEuclideanLin (∑ i, M i) = ∑ i, Matrix.toEuclideanLin (M i) :=
-  map_sum (Matrix.toEuclideanLin (𝕜 := ℂ) (m := m) (n := m)).toLinearMap M Finset.univ
-
 private theorem trace_toEuclideanLin {m : Type*} [Fintype m] [DecidableEq m]
     (M : Matrix m m ℂ) : LinearMap.trace ℂ _ (Matrix.toEuclideanLin M) = M.trace :=
   Matrix.trace_toLin_eq M (EuclideanSpace.basisFun m ℂ).toBasis
@@ -719,7 +714,7 @@ theorem weakHopfAverage_eq_trace_smul {n : ℕ} (hn : 0 < n)
   obtain ⟨M, rfl⟩ := Matrix.toEuclideanLin.surjective X
   rw [weakHopfAverage_eq_sum_single, ← toEuclideanLin_mul, trace_toEuclideanLin]
   have key := congrArg (fun B ↦ Matrix.toEuclideanLin B) (sum_rep_single_mul_mul r m M)
-  simp only [toEuclideanLin_sum, LinearEquiv.map_smul, toEuclideanLin_mul] at key
+  simp only [map_sum, LinearEquiv.map_smul, toEuclideanLin_mul] at key
   exact key
 
 /-- The represented coproduct of a matrix unit moves a state of the Bell-pair

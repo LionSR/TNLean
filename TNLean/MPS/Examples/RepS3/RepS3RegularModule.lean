@@ -8,7 +8,7 @@ module
 public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Operator.Periodic.BondSimilarity
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MetricPhaseClassification
-import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # The regular module of `Rep(S₃)`: block-injective states with a non-invertible symmetry
@@ -62,11 +62,6 @@ private theorem omega3_cube : omega3 ^ 3 = 1 := by
 
 private theorem conj_omega3 : starRingEnd ℂ omega3 = omega3 ^ 2 := by
   rw [omega3_sq]; apply Complex.ext <;> simp [omega3]
-
-private theorem conj_omega3_sq : (starRingEnd ℂ omega3) ^ 2 = omega3 := by
-  rw [conj_omega3]
-  calc (omega3 ^ 2) ^ 2 = omega3 ^ 3 * omega3 := by ring
-    _ = omega3 := by rw [omega3_cube, one_mul]
 
 private theorem omega3_mul_sq : omega3 * omega3 ^ 2 = 1 := by
   rw [← pow_succ', omega3_cube]
@@ -165,107 +160,30 @@ end RepS3Definitions
 
 section IrrepProperties
 
-private theorem diag2_unitary {u v : ℂ} (hu : u * starRingEnd ℂ u = 1)
-    (hv : v * starRingEnd ℂ v = 1) :
-    diag2 u v * (diag2 u v)ᴴ = 1 ∧ (diag2 u v)ᴴ * diag2 u v = 1 := by
-  have hu' : starRingEnd ℂ u * u = 1 := by rw [mul_comm]; exact hu
-  have hv' : starRingEnd ℂ v * v = 1 := by rw [mul_comm]; exact hv
-  constructor <;> (ext i j; rw [Matrix.mul_apply, Fin.sum_univ_two]; fin_cases i <;> fin_cases j <;>
-    simp [diag2, Matrix.conjTranspose_apply, hu, hv, hu', hv'])
-
-private theorem anti2_unitary {u v : ℂ} (hu : u * starRingEnd ℂ u = 1)
-    (hv : v * starRingEnd ℂ v = 1) :
-    anti2 u v * (anti2 u v)ᴴ = 1 ∧ (anti2 u v)ᴴ * anti2 u v = 1 := by
-  have hu' : starRingEnd ℂ u * u = 1 := by rw [mul_comm]; exact hu
-  have hv' : starRingEnd ℂ v * v = 1 := by rw [mul_comm]; exact hv
-  constructor <;> (ext i j; rw [Matrix.mul_apply, Fin.sum_univ_two]; fin_cases i <;> fin_cases j <;>
-    simp [anti2, Matrix.conjTranspose_apply, hu, hv, hu', hv'])
-
 private theorem repS3Irrep_unitary (a : Fin 3) (g : Fin 6) :
     repS3Irrep a g * (repS3Irrep a g)ᴴ = 1 ∧ (repS3Irrep a g)ᴴ * repS3Irrep a g = 1 := by
-  have h1 : omega3 * starRingEnd ℂ omega3 = 1 := by rw [conj_omega3, omega3_mul_sq]
-  have h2 : omega3 ^ 2 * starRingEnd ℂ (omega3 ^ 2) = 1 := by
-    rw [map_pow, conj_omega3_sq, omega3_sq_mul]
-  match a with
-  | 0 => simp [repS3Irrep]
-  | 2 => fin_cases g <;> simp [repS3Irrep]
-  | 1 =>
-    match g with
-    | 0 => exact diag2_unitary (by simp) (by simp)
-    | 1 => exact diag2_unitary h1 h2
-    | 2 => exact diag2_unitary h2 h1
-    | 3 => exact anti2_unitary (by simp) (by simp)
-    | 4 => exact anti2_unitary h1 h2
-    | 5 => exact anti2_unitary h2 h1
+  have h1 : omega3 ^ 2 + omega3 + 1 = 0 := omega3_sq_add_add_one
+  have hs : starRingEnd ℂ omega3 = omega3 ^ 2 := conj_omega3
+  have h : repS3Irrep a g * (repS3Irrep a g)ᴴ = 1 := by
+    ext i j
+    fin_cases a <;> fin_cases g <;> fin_cases i <;> fin_cases j <;>
+      simp [repS3Irrep, repS3Std, diag2, anti2, Matrix.mul_apply, hs] <;> grind
+  exact ⟨h, mul_eq_one_comm.mp h⟩
 
 private theorem repS3Gauge_unitary (a : Fin 3) :
     repS3Gauge a * (repS3Gauge a)ᴴ = 1 ∧ (repS3Gauge a)ᴴ * repS3Gauge a = 1 := by
   match a with
   | 0 | 2 => simp [repS3Gauge]
-  | 1 => exact anti2_unitary (by simp) (by simp)
-
-private theorem diag2_conj {u v : ℂ} (hu : starRingEnd ℂ u = v) (hv : starRingEnd ℂ v = u) :
-    (diag2 u v).map (starRingEnd ℂ) = anti2 1 1 * diag2 u v * (anti2 1 1)ᴴ := by
-  ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_two]
-  fin_cases i <;> fin_cases j <;> simp [diag2, anti2, Matrix.conjTranspose_apply, hu, hv]
-
-private theorem anti2_conj {u v : ℂ} (hu : starRingEnd ℂ u = v) (hv : starRingEnd ℂ v = u) :
-    (anti2 u v).map (starRingEnd ℂ) = anti2 1 1 * anti2 u v * (anti2 1 1)ᴴ := by
-  ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_two]
-  fin_cases i <;> fin_cases j <;> simp [anti2, Matrix.conjTranspose_apply, hu, hv]
+  | 1 => constructor <;> (ext i j; fin_cases i <;> fin_cases j <;>
+      simp [repS3Gauge, anti2, Matrix.mul_apply])
 
 private theorem repS3Irrep_conj_eq (a : Fin 3) (g : Fin 6) :
     (repS3Irrep a g).map (starRingEnd ℂ) = repS3Gauge a * repS3Irrep a g * (repS3Gauge a)ᴴ := by
-  have hc2 : starRingEnd ℂ (omega3 ^ 2) = omega3 := by rw [map_pow, conj_omega3_sq]
-  match a with
-  | 0 => ext i j; fin_cases i; fin_cases j; simp [repS3Irrep, repS3Gauge]
-  | 2 =>
-    ext i j; fin_cases i; fin_cases j
-    by_cases hg : g.val < 3 <;> simp [repS3Irrep, repS3Gauge, hg]
-  | 1 =>
-    match g with
-    | 0 => exact diag2_conj (by simp) (by simp)
-    | 1 => exact diag2_conj conj_omega3 hc2
-    | 2 => exact diag2_conj hc2 conj_omega3
-    | 3 => exact anti2_conj (by simp) (by simp)
-    | 4 => exact anti2_conj conj_omega3 hc2
-    | 5 => exact anti2_conj hc2 conj_omega3
-
-/-! Six-term sums in which the rotations or the reflections drop out. -/
-
-private theorem sum_rotations_of_right_zero {c t u₁ u₂ u₃ u₄ u₅ u₆ v₁ v₂ v₃ : ℂ}
-    (h : c * (star u₁ * v₁ + star u₂ * v₂ + star u₃ * v₃) = t) :
-    c * star u₁ * v₁ + c * star u₂ * v₂ + c * star u₃ * v₃ +
-      c * star u₄ * 0 + c * star u₅ * 0 + c * star u₆ * 0 = t := by
-  rw [← h]; ring
-
-private theorem sum_reflections_of_right_zero {c t u₁ u₂ u₃ u₄ u₅ u₆ v₄ v₅ v₆ : ℂ}
-    (h : c * (star u₄ * v₄ + star u₅ * v₅ + star u₆ * v₆) = t) :
-    c * star u₁ * 0 + c * star u₂ * 0 + c * star u₃ * 0 +
-      c * star u₄ * v₄ + c * star u₅ * v₅ + c * star u₆ * v₆ = t := by
-  rw [← h]; ring
-
-private theorem sum_rotations_of_left_zero {c t u₁ u₂ u₃ v₁ v₂ v₃ v₄ v₅ v₆ : ℂ}
-    (h : c * (star u₁ * v₁ + star u₂ * v₂ + star u₃ * v₃) = t) :
-    c * star u₁ * v₁ + c * star u₂ * v₂ + c * star u₃ * v₃ +
-      c * star 0 * v₄ + c * star 0 * v₅ + c * star 0 * v₆ = t := by
-  rw [← h, star_zero]; ring
-
-private theorem sum_reflections_of_left_zero {c t u₄ u₅ u₆ v₁ v₂ v₃ v₄ v₅ v₆ : ℂ}
-    (h : c * (star u₄ * v₄ + star u₅ * v₅ + star u₆ * v₆) = t) :
-    c * star 0 * v₁ + c * star 0 * v₂ + c * star 0 * v₃ +
-      c * star u₄ * v₄ + c * star u₅ * v₅ + c * star u₆ * v₆ = t := by
-  rw [← h, star_zero]; ring
-
-private theorem sum_rotations_reflections (c u₁ u₂ u₃ v₄ v₅ v₆ : ℂ) :
-    c * star u₁ * 0 + c * star u₂ * 0 + c * star u₃ * 0 +
-      c * star 0 * v₄ + c * star 0 * v₅ + c * star 0 * v₆ = 0 := by
-  rw [star_zero]; ring
-
-private theorem sum_reflections_rotations (c v₁ v₂ v₃ u₄ u₅ u₆ : ℂ) :
-    c * star 0 * v₁ + c * star 0 * v₂ + c * star 0 * v₃ +
-      c * star u₄ * 0 + c * star u₅ * 0 + c * star u₆ * 0 = 0 := by
-  rw [star_zero]; ring
+  have h1 : omega3 ^ 2 + omega3 + 1 = 0 := omega3_sq_add_add_one
+  have hs : starRingEnd ℂ omega3 = omega3 ^ 2 := conj_omega3
+  ext i j
+  fin_cases a <;> fin_cases g <;> fin_cases i <;> fin_cases j <;>
+    simp [repS3Irrep, repS3Std, repS3Gauge, diag2, anti2, Matrix.mul_apply, hs] <;> grind
 
 private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
     (k l : Fin (repS3Dim y)) :
@@ -274,85 +192,10 @@ private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
         if i = h ▸ k ∧ j = h ▸ l then 1 else 0
       else 0 := by
   have h1 : omega3 ^ 2 + omega3 + 1 = 0 := omega3_sq_add_add_one
-  have hs : star omega3 = omega3 ^ 2 := conj_omega3
-  have hs' : star (omega3 ^ 2) = omega3 := (star_pow _ _).trans conj_omega3_sq
-  have hz (c s : ℂ) (h : s = 0) : c * s = 0 := by rw [h, mul_zero]
-  have ha : star 1 * 1 + star 1 * omega3 + star 1 * omega3 ^ 2 = 0 := by
-    rw [star_one]; linear_combination h1
-  have ha' : star 1 * 1 + star 1 * omega3 ^ 2 + star 1 * omega3 = 0 := by
-    rw [star_one]; linear_combination h1
-  have hb : star (-1) * 1 + star (-1) * omega3 + star (-1) * omega3 ^ 2 = 0 := by
-    rw [star_neg, star_one]; linear_combination -h1
-  have hb' : star (-1) * 1 + star (-1) * omega3 ^ 2 + star (-1) * omega3 = 0 := by
-    rw [star_neg, star_one]; linear_combination -h1
-  have hc : star 1 * 1 + star omega3 * 1 + star (omega3 ^ 2) * 1 = 0 := by
-    rw [star_one, hs, hs']; linear_combination h1
-  have hc' : star 1 * 1 + star (omega3 ^ 2) * 1 + star omega3 * 1 = 0 := by
-    rw [star_one, hs, hs']; linear_combination h1
-  have hd : star 1 * -1 + star omega3 * -1 + star (omega3 ^ 2) * -1 = 0 := by
-    rw [star_one, hs, hs']; linear_combination -h1
-  have hd' : star 1 * -1 + star (omega3 ^ 2) * -1 + star omega3 * -1 = 0 := by
-    rw [star_one, hs, hs']; linear_combination -h1
-  have he : ((2 : ℕ) : ℂ) / 6 * (star 1 * 1 + star omega3 * omega3 +
-      star (omega3 ^ 2) * omega3 ^ 2) = 1 := by
-    rw [star_one, hs, hs', omega3_mul_sq, omega3_sq_mul]; norm_num
-  have he' : ((2 : ℕ) : ℂ) / 6 * (star 1 * 1 + star (omega3 ^ 2) * omega3 ^ 2 +
-      star omega3 * omega3) = 1 := by
-    rw [star_one, hs, hs', omega3_mul_sq, omega3_sq_mul]; norm_num
-  have hf : star 1 * 1 + star omega3 * omega3 ^ 2 + star (omega3 ^ 2) * omega3 = 0 := by
-    rw [star_one, hs, hs', omega3_sq_mul_sq]; linear_combination h1
-  have hf' : star 1 * 1 + star (omega3 ^ 2) * omega3 + star omega3 * omega3 ^ 2 = 0 := by
-    rw [star_one, hs, hs', omega3_sq_mul_sq]; linear_combination h1
+  have hs : starRingEnd ℂ omega3 = omega3 ^ 2 := conj_omega3
   rw [Fin.sum_univ_six]
-  match x, y with
-  | 0, 0 => fin_cases i; fin_cases j; fin_cases k; fin_cases l; simp [repS3Irrep]; norm_num
-  | 0, 2 | 2, 0 =>
-    fin_cases i; fin_cases j; fin_cases k; fin_cases l; simp [repS3Irrep]
-  | 2, 2 =>
-    fin_cases i; fin_cases j; fin_cases k; fin_cases l
-    simp [repS3Irrep]; norm_num
-  | 0, 1 =>
-    fin_cases i; fin_cases j; fin_cases k <;> fin_cases l
-    · exact sum_rotations_of_right_zero (hz _ _ ha)
-    · exact sum_reflections_of_right_zero (hz _ _ ha)
-    · exact sum_reflections_of_right_zero (hz _ _ ha')
-    · exact sum_rotations_of_right_zero (hz _ _ ha')
-  | 2, 1 =>
-    fin_cases i; fin_cases j; fin_cases k <;> fin_cases l
-    · exact sum_rotations_of_right_zero (hz _ _ ha)
-    · exact sum_reflections_of_right_zero (hz _ _ hb)
-    · exact sum_reflections_of_right_zero (hz _ _ hb')
-    · exact sum_rotations_of_right_zero (hz _ _ ha')
-  | 1, 0 =>
-    fin_cases k; fin_cases l; fin_cases i <;> fin_cases j
-    · exact sum_rotations_of_left_zero (hz _ _ hc)
-    · exact sum_reflections_of_left_zero (hz _ _ hc)
-    · exact sum_reflections_of_left_zero (hz _ _ hc')
-    · exact sum_rotations_of_left_zero (hz _ _ hc')
-  | 1, 2 =>
-    fin_cases k; fin_cases l; fin_cases i <;> fin_cases j
-    · exact sum_rotations_of_left_zero (hz _ _ hc)
-    · exact sum_reflections_of_left_zero (hz _ _ hd)
-    · exact sum_reflections_of_left_zero (hz _ _ hd')
-    · exact sum_rotations_of_left_zero (hz _ _ hc')
-  | 1, 1 =>
-    fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l
-    · exact sum_rotations_of_right_zero he
-    · exact sum_rotations_reflections ..
-    · exact sum_rotations_reflections ..
-    · exact sum_rotations_of_right_zero (hz _ _ hf)
-    · exact sum_reflections_rotations ..
-    · exact sum_reflections_of_right_zero he
-    · exact sum_reflections_of_right_zero (hz _ _ hf)
-    · exact sum_reflections_rotations ..
-    · exact sum_reflections_rotations ..
-    · exact sum_reflections_of_right_zero (hz _ _ hf')
-    · exact sum_reflections_of_right_zero he'
-    · exact sum_reflections_rotations ..
-    · exact sum_rotations_of_right_zero (hz _ _ hf')
-    · exact sum_rotations_reflections ..
-    · exact sum_rotations_reflections ..
-    · exact sum_rotations_of_right_zero he'
+  fin_cases x <;> fin_cases y <;> fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
+    simp [repS3Irrep, repS3Std, diag2, anti2, hs] <;> grind
 
 private theorem repS3Irrep_schur (x : Fin 3) (i j : Fin (repS3Dim x)) :
     ∑ g : Fin 6, ((repS3Dim x : ℂ) / 6 * star (repS3Irrep x g i j)) •
@@ -367,41 +210,22 @@ private theorem repS3Irrep_schur (x : Fin 3) (i j : Fin (repS3Dim x)) :
 private theorem repS3Irrep_wordTupleSpanTop : MPSTensor.WordTupleSpanTop repS3Irrep 1 := by
   rw [MPSTensor.wordTupleSpanTop_one_iff]
   refine top_unique fun X _ ↦ ?_
-  have hmem (x : Fin 3) (i j : Fin (repS3Dim x)) :
-      Pi.single x (Matrix.single i j (1 : ℂ)) ∈
-        Submodule.span ℂ (Set.range fun g : Fin 6 ↦ fun y ↦ repS3Irrep y g) := by
-    rw [← repS3Irrep_schur x i j]
-    exact Submodule.sum_mem _ fun g _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨g, rfl⟩)
-  have hX : X = ∑ x : Fin 3, ∑ i : Fin (repS3Dim x), ∑ j : Fin (repS3Dim x),
-      X x i j • Pi.single x (Matrix.single i j (1 : ℂ)) := by
-    funext y; ext k l
-    simp only [Finset.sum_apply, Matrix.sum_apply, Pi.smul_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [Fintype.sum_eq_single y (fun x hxy ↦ by simp [Pi.single_eq_of_ne (Ne.symm hxy)])]
-    simp only [Pi.single_eq_same, Matrix.single_apply]
-    rw [Fintype.sum_eq_single k (fun i hik ↦ by simp [hik]),
-      Fintype.sum_eq_single l (fun j hjl ↦ by simp [hjl])]
-    simp
-  rw [hX]
-  exact Submodule.sum_mem _ fun x _ ↦ Submodule.sum_mem _ fun i _ ↦ Submodule.sum_mem _ fun j _ ↦
-    Submodule.smul_mem _ _ (hmem x i j)
+  rw [← Finset.univ_sum_single X]
+  refine Submodule.sum_mem _ fun x _ ↦ ?_
+  have htop := Submodule.eq_top_of_forall_single_mem
+    ((Submodule.span ℂ (Set.range fun g : Fin 6 ↦ fun y ↦ repS3Irrep y g)).comap
+      (LinearMap.single ℂ (fun y ↦ Matrix (Fin (repS3Dim y)) (Fin (repS3Dim y)) ℂ) x))
+    fun i j ↦ by
+      rw [Submodule.mem_comap, LinearMap.single_apply, ← repS3Irrep_schur x i j]
+      exact Submodule.sum_mem _ fun g _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨g, rfl⟩)
+  exact Submodule.mem_comap.mp (htop ▸ Submodule.mem_top)
 
 private theorem repS3MPO_isNormal (a : Fin 3) : Kraus.IsNormal (repS3MPO a) := by
-  refine Kraus.IsInjective.isNormal (top_unique fun X _ ↦ ?_)
-  have hmem (i j : Fin (repS3Dim a)) :
-      Matrix.single i j (1 : ℂ) ∈ Submodule.span ℂ (Set.range (repS3MPO a)) := by
-    have h := congrFun (repS3Irrep_schur a i j) a
-    rw [Pi.single_eq_same] at h; rw [← h, Finset.sum_apply]
-    exact Submodule.sum_mem _ fun g _ ↦
-      Submodule.smul_mem _ _ (Submodule.subset_span ⟨(g, g), by simp [repS3MPO]⟩)
-  have hX : X = ∑ i, ∑ j, X i j • Matrix.single i j (1 : ℂ) := by
-    ext k l
-    simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.single_apply, smul_eq_mul]
-    rw [Fintype.sum_eq_single k (fun i hik ↦ by simp [hik]),
-      Fintype.sum_eq_single l (fun j hjl ↦ by simp [hjl])]
-    simp
-  rw [hX]
-  exact Submodule.sum_mem _ fun i _ ↦ Submodule.sum_mem _ fun j _ ↦
-    Submodule.smul_mem _ _ (hmem i j)
+  refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun i j ↦ ?_)
+  have h := congrFun (repS3Irrep_schur a i j) a
+  rw [Pi.single_eq_same] at h; rw [← h, Finset.sum_apply]
+  exact Submodule.sum_mem _ fun g _ ↦
+    Submodule.smul_mem _ _ (Submodule.subset_span ⟨(g, g), by simp [repS3MPO]⟩)
 
 /-- Pairwise gauge-phase inequivalence of the three `Rep(S₃)` regular-module MPO blocks. -/
 theorem repS3MPO_blocksNotGaugePhaseEquiv :

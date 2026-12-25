@@ -272,8 +272,7 @@ other than the surrounding label in the surrounding guide; `V` is the two endpoi
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`, equation
 `eq:geometry-birth-clearance`, `06-geometry.tex:254–264, 283–286`. -/
-theorem blockRepainting_auxStep (e : SquareEdge) {op : BandOperation ι}
-    (hop : op ∈ auxSteps (lab S) B (lab (e.nbrBlock S))) :
+theorem blockRepainting_auxStep (e : SquareEdge) (op : BandOperation ι) :
     (∀ y ∈ closure {p | shiftGuide o ((R).auxGuide e op.before) p ≠
           shiftGuide o ((R).auxGuide e op.after) p},
       ∀ z ∈ closure {p | shiftGuide o ((R).auxGuide e op.before) p ≠
@@ -284,7 +283,7 @@ theorem blockRepainting_auxStep (e : SquareEdge) {op : BandOperation ι}
         angularConstant * min n (edgeMarkDist n e (y - o)) ≤ dist y z :=
   ⟨fun _ hy _ hz => dist_le_shift o (fun _ hy _ hz => op.dist_le_bandUpdate e _ hy hz) hy hz,
     fun _ hy _ hz => le_dist_of_mem_closure (fun _ hz =>
-      clearance_shift o (fun _ hy _ hz => (R).clearance_auxStep e hop hy hz) hy hz) hz⟩
+      clearance_shift o (fun _ hy _ hz => (R).clearance_auxStep e op hy hz) hy hz) hz⟩
 
 /-- **Lemma 7.2, main births and deaths.** For every elementary birth or death on the main sheet
 along the edge `e`, after the edges of `E` have been completed, the closure of the changed region
@@ -295,8 +294,7 @@ in the surrounding guide; `V` is the two endpoints of `e`. The schedule reaches 
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Lemma 7.2 `lem:geometry-angular`, equation
 `eq:geometry-birth-clearance`, `06-geometry.tex:254–264, 286–293`. -/
-theorem blockRepainting_mainStep (E : List SquareEdge) (e : SquareEdge) {op : BandOperation ι}
-    (hop : op ∈ mainSteps (lab S) B (lab (e.nbrBlock S))) :
+theorem blockRepainting_mainStep (E : List SquareEdge) (e : SquareEdge) (op : BandOperation ι) :
     (∀ y ∈ closure {p | shiftGuide o ((R).mainGuide E e op.before) p ≠
           shiftGuide o ((R).mainGuide E e op.after) p},
       ∀ z ∈ closure {p | shiftGuide o ((R).mainGuide E e op.before) p ≠
@@ -307,7 +305,7 @@ theorem blockRepainting_mainStep (E : List SquareEdge) (e : SquareEdge) {op : Ba
         angularConstant * min n (edgeMarkDist n e (y - o)) ≤ dist y z :=
   ⟨fun _ hy _ hz => dist_le_shift o (fun _ hy _ hz => op.dist_le_bandUpdate e _ hy hz) hy hz,
     fun _ hy _ hz => le_dist_of_mem_closure (fun _ hz =>
-      clearance_shift o (fun _ hy _ hz => (R).clearance_mainStep E e hop hy hz) hy hz) hz⟩
+      clearance_shift o (fun _ hy _ hz => (R).clearance_mainStep E e op hy hz) hy hz) hz⟩
 
 /-- **Lemma 7.2, lens exchange.** Every point `y` in the closure of the positions that are not
 common `C_e` on the two guides before the exchange along `e` lies at sup distance at least

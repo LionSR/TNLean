@@ -99,7 +99,7 @@ Source: area law, `09-amplification.tex`, lines 237–253,
 `eq:amplification-excited-decay`. -/
 theorem latticeConstraintWord_excitedProjection_decay
     {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ : ℝ} (hΔ : 0 < Δ)
-    {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
+    {q : ℕ} (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
     (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})

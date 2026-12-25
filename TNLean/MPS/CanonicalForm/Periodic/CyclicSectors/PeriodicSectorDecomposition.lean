@@ -539,121 +539,44 @@ private lemma exists_offDiag_eigenvector_of_gaugePhase_same_dim
     IsPositiveMap.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := β) (n := Fin D₀) Au)
       (Kraus.isPositiveMap_mapLM Au)
       (Kraus.isTracePreservingMap_mapLM_of_isTP Au hAu_left) (NeZero.pos D₀)
-  let Y : Matrix (Fin D₀) (Fin D₀) ℂ := ρ * X.valᴴ
-  have hright_unit : X.valᴴ * X⁻¹.valᴴ = 1 := by
-    rw [← Matrix.conjTranspose_mul, Units.inv_mul]
-    simp
-  have hright : X.valᴴ * (X.val)⁻¹ᴴ = 1 := by
-    simpa [Units.val_inv_eq_inv_val] using hright_unit
-  have hY_ne : Y ≠ 0 := by
-    intro hY_zero
-    apply hρ_ne
-    have hcancel :=
-      congr_arg (fun Z : Matrix (Fin D₀) (Fin D₀) ℂ => Z * X⁻¹.valᴴ) hY_zero
-    simpa [Y, Matrix.mul_assoc, hright] using hcancel
-  have hρ_sum : (∑ i : β, Au i * ρ * (Au i)ᴴ) = ρ := by
-    simpa [Kraus.transferMap_apply] using hρ_fix
-  have hMixed : Kraus.mixedMapLM Au Av Y = (star η) • Y := by
-    calc
-      Kraus.mixedMapLM Au Av Y =
-          ∑ i : β, Au i * (ρ * X.valᴴ) * (Av i)ᴴ := by
-        simp [Kraus.mixedMapLM_apply, Y]
-      _ = ∑ i : β, (star η) • (Au i * ρ * (Au i)ᴴ * X.valᴴ) := by
-        refine Finset.sum_congr rfl ?_
-        intro i _
-        rw [hAv_eq i]
-        simp only [Matrix.conjTranspose_smul, Matrix.conjTranspose_mul,
-          Matrix.mul_smul]
-        congr 1
-        simp only [Matrix.mul_assoc]
-        rw [← Matrix.mul_assoc X.valᴴ X⁻¹.valᴴ ((Au i)ᴴ * X.valᴴ), hright_unit]
-        simp
-      _ = (star η) • ((∑ i : β, Au i * ρ * (Au i)ᴴ) * X.valᴴ) := by
-        rw [← Finset.smul_sum]
-        congr 1
-        simp [Finset.sum_mul, Matrix.mul_assoc]
-      _ = (star η) • Y := by
-        rw [hρ_sum]
-  have hPuVu : Pu * Vu = Vu := by
-    calc
-      Pu * Vu = (Vu * Vuᴴ) * Vu := by rw [hVu_range]
-      _ = Vu * (Vuᴴ * Vu) := by simp [Matrix.mul_assoc]
-      _ = Vu := by rw [hVu_iso, Matrix.mul_one]
-  have hPvVv : Pv * Vv = Vv := by
-    calc
-      Pv * Vv = (Vv * Vvᴴ) * Vv := by rw [hVv_range]
-      _ = Vv * (Vvᴴ * Vv) := by simp [Matrix.mul_assoc]
-      _ = Vv := by rw [hVv_iso, Matrix.mul_one]
-  have hC_Vu : ∀ i : β, C i * Vu = Vu * Au i := by
-    intro i
-    calc
-      C i * Vu = C i * (Pu * Vu) := by rw [hPuVu]
-      _ = (C i * Pu) * Vu := by simp [Matrix.mul_assoc]
-      _ = (Pu * C i) * Vu := by rw [hComm_u i]
-      _ = (Pu * C i) * (Pu * Vu) := by rw [hPuVu]
-      _ = (Pu * C i * Pu) * Vu := by simp [Matrix.mul_assoc]
-      _ = (Vu * Au i * Vuᴴ) * Vu := by rw [← hLetter_u i]
-      _ = Vu * Au i := by simp [Matrix.mul_assoc, hVu_iso]
-  have hC_Vv : ∀ i : β, C i * Vv = Vv * Av i := by
-    intro i
-    calc
-      C i * Vv = C i * (Pv * Vv) := by rw [hPvVv]
-      _ = (C i * Pv) * Vv := by simp [Matrix.mul_assoc]
-      _ = (Pv * C i) * Vv := by rw [hComm_v i]
-      _ = (Pv * C i) * (Pv * Vv) := by rw [hPvVv]
-      _ = (Pv * C i * Pv) * Vv := by simp [Matrix.mul_assoc]
-      _ = (Vv * Av i * Vvᴴ) * Vv := by rw [← hLetter_v i]
-      _ = Vv * Av i := by simp [Matrix.mul_assoc, hVv_iso]
-  let U : MatrixAlg D := Vu * Y * Vvᴴ
-  have hU_cancel : Vuᴴ * U * Vv = Y := by
-    calc
-      Vuᴴ * U * Vv = (Vuᴴ * Vu) * Y * (Vvᴴ * Vv) := by
-        simp [U, Matrix.mul_assoc]
-      _ = Y := by simp [hVu_iso, hVv_iso]
-  have hU_ne : U ≠ 0 := by
-    intro hU_zero
-    apply hY_ne
-    have hcancel :=
-      congr_arg (fun Z : MatrixAlg D => Vuᴴ * Z * Vv) hU_zero
-    simpa [hU_cancel] using hcancel
-  have hSupp : U = Pu * U * Pv := by
-    have hPuUPv : Pu * U * Pv = U := by
-      calc
-        Pu * U * Pv = (Vu * Vuᴴ) * (Vu * Y * Vvᴴ) * (Vv * Vvᴴ) := by
-          rw [hVu_range, hVv_range]
-        _ = Vu * ((Vuᴴ * Vu) * Y * (Vvᴴ * Vv)) * Vvᴴ := by
-          simp [Matrix.mul_assoc]
-        _ = U := by
-          rw [hVu_iso, hVv_iso]
-          simp [U, Matrix.mul_assoc]
-    exact hPuUPv.symm
-  have hEig : Kraus.mapLM (ι := β) (n := Fin D) C U = (star η) • U := by
-    calc
-      Kraus.mapLM (ι := β) (n := Fin D) C U =
-          ∑ i : β, C i * (Vu * Y * Vvᴴ) * (C i)ᴴ := by
-        simp [U]
-      _ = ∑ i : β, Vu * (Au i * Y * (Av i)ᴴ) * Vvᴴ := by
-        refine Finset.sum_congr rfl ?_
-        intro i _
-        have hright_i : Vvᴴ * (C i)ᴴ = (Av i)ᴴ * Vvᴴ := by
-          have hct := congrArg Matrix.conjTranspose (hC_Vv i)
-          simpa [Matrix.conjTranspose_mul] using hct
-        calc
-          C i * (Vu * Y * Vvᴴ) * (C i)ᴴ =
-              (C i * Vu) * Y * (Vvᴴ * (C i)ᴴ) := by
-            simp [Matrix.mul_assoc]
-          _ = (Vu * Au i) * Y * ((Av i)ᴴ * Vvᴴ) := by
-            rw [hC_Vu i, hright_i]
-          _ = Vu * (Au i * Y * (Av i)ᴴ) * Vvᴴ := by
-            simp [Matrix.mul_assoc]
-      _ = Vu * (∑ i : β, Au i * Y * (Av i)ᴴ) * Vvᴴ := by
-        rw [← Matrix.sum_mul, ← Matrix.mul_sum]
-      _ = Vu * Kraus.mixedMapLM Au Av Y * Vvᴴ := by
-        simp [Kraus.mixedMapLM_apply]
-      _ = (star η) • U := by
-        rw [hMixed]
-        simp [U, Matrix.mul_assoc]
-  exact ⟨U, star η, by simpa [norm_star] using hη_norm, hU_ne, hSupp, hEig⟩
+  -- the support isometries intertwine `C` with the compressed blocks
+  have hint {P : MatrixAlg D} {V : Matrix (Fin D) (Fin D₀) ℂ} {B : MPTensor β (Fin D₀)}
+      (hcomm : ∀ i, P * C i = C i * P) (hiso : Vᴴ * V = 1) (hrange : V * Vᴴ = P)
+      (hletter : ∀ i, V * B i * Vᴴ = P * C i * P) (i : β) : C i * V = V * B i := by
+    have hPV : P * V = V := by rw [← hrange, Matrix.mul_assoc, hiso, Matrix.mul_one]
+    calc C i * V = P * C i * P * V := by
+          rw [Matrix.mul_assoc _ P, hPV, hcomm, Matrix.mul_assoc, hPV]
+      _ = V * B i := by rw [← hletter, Matrix.mul_assoc _ Vᴴ, hiso, Matrix.mul_one]
+  have hCu := hint hComm_u hVu_iso hVu_range hLetter_u
+  have hCv := hint hComm_v hVv_iso hVv_range hLetter_v
+  -- `R = Vv X` intertwines `C` with `η • Au`
+  let R : Matrix (Fin D) (Fin D₀) ℂ := Vv * X.val
+  have hCR (i : β) : C i * R = η • (R * Au i) := by
+    have hX : X⁻¹.val * X.val = 1 := X.inv_mul
+    simp only [R, ← Matrix.mul_assoc]
+    rw [hCv, hAv_eq]
+    simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
+    rw [hX, Matrix.mul_one]
+  refine ⟨Vu * ρ * Rᴴ, star η, by simpa using hη_norm, fun h0 ↦ hρ_ne ?_, ?_, ?_⟩
+  · have hR : Rᴴ * (Vv * (X⁻¹.val)ᴴ) = 1 := by
+      rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vvᴴ, hVv_iso,
+        Matrix.one_mul, ← Matrix.conjTranspose_mul, X.inv_mul, Matrix.conjTranspose_one]
+    calc ρ = Vuᴴ * Vu * ρ * (Rᴴ * (Vv * (X⁻¹.val)ᴴ)) := by
+          rw [hR, hVu_iso, Matrix.one_mul, Matrix.mul_one]
+      _ = Vuᴴ * (Vu * ρ * Rᴴ) * (Vv * (X⁻¹.val)ᴴ) := by simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [h0, Matrix.mul_zero, Matrix.zero_mul]
+  · calc Vu * ρ * Rᴴ = Vu * (Vuᴴ * Vu) * ρ * (X.valᴴ * (Vvᴴ * Vv) * Vvᴴ) := by
+          rw [hVu_iso, hVv_iso, Matrix.mul_one, Matrix.mul_one, ← Matrix.conjTranspose_mul]
+      _ = _ := by
+          rw [← hVu_range, ← hVv_range]
+          simp only [R, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+  · calc Kraus.mapLM C (Vu * ρ * Rᴴ) = ∑ i, C i * Vu * ρ * (C i * R)ᴴ := by
+          simp only [Kraus.transferMap_apply, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+      _ = star η • (Vu * Kraus.mapLM Au ρ * Rᴴ) := by
+          simp only [hCu, hCR, Kraus.transferMap_apply, Matrix.conjTranspose_smul,
+            Matrix.conjTranspose_mul, Matrix.mul_smul, Finset.smul_sum, Matrix.mul_sum,
+            Matrix.sum_mul, Matrix.mul_assoc]
+      _ = _ := by rw [hρ_fix]
 
 /-- Variant of `exists_offDiag_eigenvector_of_gaugePhase_same_dim` where the right
 bond dimension need not equal the left a priori.

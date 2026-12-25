@@ -131,7 +131,6 @@ transfer matrix has unit shifted traces `Tr(E^N) = 1` (`1 < N`) is normal. -/
 private theorem isNormalTensor_block_of_shifted_transfer_trace
     {d r : ℕ} {dim : Fin r → ℕ}
     {blocks : (k : Fin r) → MPSTensor d (dim k)}
-    [NeZero (∑ k : Fin r, dim k)]
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hNonzero : ∀ k, ∃ i, blocks k i ≠ 0)
     (hDim : ∀ k, 0 < dim k)
