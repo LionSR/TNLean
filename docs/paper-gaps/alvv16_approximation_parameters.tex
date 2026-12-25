@@ -1194,6 +1194,21 @@ dimensions up to about $\delta(1-\delta)^2/(128D^4\Delta)$. For larger $q$ one w
 operators by their products, which is not formalized. No theorem of the source or of the
 formalization uses this step.
 
+\paragraph{Merging without trimming.}
+The overview says that Merge without a trimming step ``only yields an $n^{O(\log n)}$ algorithm''
+\cite[lines~347--352]{Arad2016RigorousRG}. The formalized statement bounds the bond dimension at the
+root by $n^{a(\lceil\log_2 n\rceil+1)}$ and is narrower in two
+ways.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.isOpenMPS_balancedIntervalSpace_untrimmed} in
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/UntrimmedMergeBond}.}
+First, it assumes that the factor $M^3B^c$ lost at one merge is at most $n^a$. Here $M$ bounds
+the dimensions of the leaves and of the node spaces, $B$ is the bond dimension of the filter
+operators, and $c$ is the number of rounds at a node. Second, it does not count the running time.
+To remove the first restriction, insert the parameters of the family of Generate: for fixed local
+dimension, gap and ground-state degeneracy the number of operators and $B$ are constants, and leaves
+of $O(\log n)$ sites, $c=O(\log n)$ and a polynomial sample dimension give a polynomial factor. To
+remove the second, apply the declared costs of the operations to a program without the trimming
+queries. Neither is formalized. No theorem of the source or of the formalization uses this remark.
+
 \paragraph{What the algorithm is told about the dimension.}
 The input list of the source algorithm is $(H,\delta,(\eta,\mu))$, with a lower
 estimate of the gap added in a

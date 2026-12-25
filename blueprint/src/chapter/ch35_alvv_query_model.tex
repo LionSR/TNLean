@@ -330,7 +330,9 @@ in~\cite{gap:alvv16_cost_model}.
     \end{align}
     If $M^3B_{\rm op}^c\le L^a$, the vectors at the root are open-boundary matrix product states
     of bond dimension at most $L^{a(\lceil\log_2L\rceil+1)}$. This is the bound $n^{O(\log n)}$
-    stated in \cite[lines~347--352]{Arad2016RigorousRG} as the reason for trimming.
+    stated in \cite[lines~347--352]{Arad2016RigorousRG} as the reason for trimming, for the bond
+    dimension and under the stated condition on the factor lost at one merge; the running time is not
+    counted~\cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:alvv_interval_mps_mpo_bounds,lem:trim_radius_zero}
