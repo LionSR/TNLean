@@ -107,7 +107,8 @@ private theorem exists_torusCovariantAbsorbedGaugeFamily_of_bijective
     rw [translateEdge_translateEdge]
     intro h
     rw [hX, hX]
-    exact transportedAbsorbedGauge_translate_pair B hB (R i) ⟨r i, hR i⟩ (Z i) (hmem i) a₀ (a₀ + a) a b₀ (b₀ + b) b (by apply Prod.ext <;> simp <;> ring)
+    exact transportedAbsorbedGauge_translate_pair B hB (R i) ⟨r i, hR i⟩ (Z i) (hmem i)
+      a₀ (a₀ + a) a b₀ (b₀ + b) b (by apply Prod.ext <;> simp <;> ring)
       (by apply Prod.ext <;> simp <;> ring) h
   · obtain ⟨⟨i, a, b⟩, rfl⟩ := hr.2 e
     refine edgeAbsorbed_of_conjIdentity A B _
