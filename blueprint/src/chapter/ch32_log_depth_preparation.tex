@@ -39,18 +39,13 @@ depth $o(\log N)$ achieves small error.
 
 Throughout, $A$ is a tensor with physical dimension $d$ and bond dimension
 $D$, $\E_A$ is its transfer map (Definition~\ref{def:transfer_map}), and
-\begin{align}
-    \ket{\phi_N(A)}
-     & =\sum_{i_1,\dots,i_N=0}^{d-1}\Tr\left(A^{i_1}\cdots A^{i_N}\right)
-    \ket{i_1\cdots i_N}
-    \label{eq:ldp_ti_mps}
-\end{align}
-is the translation-invariant vector it generates, with
-$\ket{\phi_N(A)}=\ket{V^{(N)}(A)}$ in the notation of
-Definition~\ref{def:mpv_state}:
 \begin{tnmath}
-    \[ \ket{\phi_N(A)} = \tn[trace]{ \{ A & A & \cdots & A \}^{N} } \]
+    \begin{equation}
+        \ket{\phi_N(A)} = \tn[trace]{ \{ A & A & \cdots & A \}^{N} } \label{eq:ldp_ti_mps}
+    \end{equation}
 \end{tnmath}
+is the translation-invariant vector it generates, the $\ket{V^{(N)}(A)}$ of
+Definition~\ref{def:mpv_state}.
 For unit vectors $\phi,\psi$, the
 error is $\varepsilon(\phi,\psi)=1-\lvert\braket{\phi}{\psi}\rvert$.
 
@@ -80,27 +75,15 @@ Write $\mathcal B_q$ for the physical matrix of the $q$-blocked tensor of $A$
 and $\mathcal B_q=VP$ for its polar decomposition
 (Lemma~\ref{thm:ldpolar_tensor_decomposition}).
 In this section $A$ is normal (Definition~\ref{def:normal}) and in the gauge
-\begin{align}
-    \sum_{i=0}^{d-1}(A^i)^\dagger A^i
-     & =\Id,
-     &
-    \E_A(\rho)
-     & =\rho,
-     &
-    \rho
-     & >0,
-     &
-    \Tr\rho
-     & =1,
-    \label{eq:ldp_normal_gauge}
-\end{align}
-so that $\E_A^{\,n}(X)\to\Tr(X)\,\rho$ as $n\to\infty$
-\cite[eq.~(5)]{Malz2024Preparation}:
 \begin{tnmath}
-    \begin{gather*}
-        \tn{ ( & A \\ & \bar A } = \tn{ ( } \qquad\qquad \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \\
-        \E_A^{\,n} = \tn{ \{ A & A & \cdots & A \}^{n} \\ \bar A & \bar A & \cdots & \bar A } \;\longrightarrow\; \tn{ \rho) & ( \\ & }
-    \end{gather*}
+    \begin{equation}
+        \tn{ ( & A \\ & \bar A } = \tn{ ( } \qquad\qquad \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \qquad\qquad \rho>0 \qquad\qquad \Tr\rho=1
+        \label{eq:ldp_normal_gauge}
+    \end{equation}
+\end{tnmath}
+so that \cite[eq.~(5)]{Malz2024Preparation}
+\begin{tnmath}
+    \[ \E_A^{\,n} = \tn{ \{ A & A & \cdots & A \}^{n} \\ \bar A & \bar A & \cdots & \bar A } \;\longrightarrow\; \tn{ \rho) & ( \\ & } \qquad (n\to\infty) \]
 \end{tnmath}
 Under normality, words of length $L_0$
 span $\MN{D}$, so $\E_A$ is strongly irreducible by
@@ -128,21 +111,17 @@ remaining eigenvalues have modulus strictly less than $1$.
     \leanok
     \uses{thm:prep_fixed_point_tensor_psd,thm:prep_transfer_fixed_point_tensor,thm:prep_blocked_transfer_limit_normal}
     The matrix of $\mathcal B_q^\dagger\mathcal B_q$ is a rearrangement of
-    $\E_A^{\,q}$:
-    $(\mathcal B_q^\dagger\mathcal B_q)_{(\alpha,\beta),(\alpha',\beta')}
-        =\E_A^{\,q}(\ketbra{\beta'}{\beta})_{\alpha'\alpha}$.
-    By normality and the gauge~(\ref{eq:ldp_normal_gauge}),
-    $\E_A^{\,q}(X)\to\Tr(X)\rho$, so the rearranged matrices converge to
-    $\rho^{\mathsf T}\otimes\Id$:
+    $\E_A^{\,q}$, which converges by normality and the
+    gauge~(\ref{eq:ldp_normal_gauge}). The entries at
+    $(\alpha,\beta),(\alpha',\beta')$ are
     \begin{tnmath}
         \[ \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ \mathcal B_q \\ \bar{\mathcal B}_q }
             = \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ P_q \\ \bar P_q }
             \;\longrightarrow\; \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ \rho) & ( \\ & }
             = \tn[left={\alpha',\alpha}, right={\beta',\beta}]{ P_\infty \\ \bar P_\infty } \]
     \end{tnmath}
-    The square root of
-    $\rho^{\mathsf T}\otimes\Id$ is $(\sqrt\rho)^{\mathsf T}\otimes\Id$,
-    since the latter is positive semidefinite and squares to the former, and
+    The limit is $\rho^{\mathsf T}\otimes\Id$, with square root
+    $(\sqrt\rho)^{\mathsf T}\otimes\Id$, and
     the square root is continuous on positive semidefinite matrices.
 \end{proof}
 
@@ -220,13 +199,7 @@ remaining eigenvalues have modulus strictly less than $1$.
     $\lVert X-\E_\infty(X)\rVert\le C\lVert X\rVert$, which holds once
     $C\ge1+\lVert\E_\infty\rVert$; enlarge $C$ accordingly.
 
-    The transfer map of the $q$-site blocked tensor is $\E_A^{\,q}$, so the
-    entries of $\mathcal B_q^\dagger\mathcal B_q$ are entries of $\E_A^{\,q}$
-    applied to matrix units:
-    $(\mathcal B_q^\dagger\mathcal B_q)_{(\alpha,\beta),(\alpha',\beta')}
-        =\E_A^{\,q}(\ketbra{\beta'}{\beta})_{\alpha'\alpha}$. In the same way
-    $(\rho^{\mathsf T}\otimes\Id)_{(\alpha,\beta),(\alpha',\beta')}
-        =\Tr(\ketbra{\beta'}{\beta})\,\rho_{\alpha'\alpha}$. Hence every entry
+    By the picture in the proof of Lemma~\ref{thm:ldp_positive_part_converges}, every entry
     of $\mathcal B_q^\dagger\mathcal B_q-\rho^{\mathsf T}\otimes\Id$ is an
     entry of $\E_A^{\,q}(X)-\Tr(X)\rho$ at a matrix unit $X$, and is at most
     a fixed multiple of $Cr^q$ by the first bound. Bounding the operator norm
@@ -253,11 +226,10 @@ remaining eigenvalues have modulus strictly less than $1$.
     $\ket{\widetilde\phi_N}=\ket{\phi_M(VP_\infty)}/\lVert\phi_M(VP_\infty)\rVert$.
     By Lemma~\ref{lem:mpv_rotate_physical} and
     Lemma~\ref{thm:prep_mpv_fixed_point_tensor}, for $M\ge1$,
-    $\ket{\phi_M(VP_\infty)}=V^{\otimes M}\bigotimes_k\ket{\omega}_{R_kL_{k+1}}$; for $M=3$
     \begin{tnmath}
-        \[ \ket{\phi_M(VP_\infty)} = \tn[trace]{ V : up[heavy] & V : up[heavy] & V : up[heavy] \\ P_\infty & P_\infty & P_\infty }
-            = \tn[trace]{ & V : wide=2, up=none, up[heavy] & & & V : wide=2, up=none, up[heavy] & & & V : wide=2, up=none, up[heavy] & \\
-                \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner } \]
+        \[ \ket{\phi_M(VP_\infty)} = \tn[trace]{ V : up[heavy] & \cdots & V : up[heavy] \\ P_\infty & \cdots & P_\infty }
+            = \tn[trace]{ & V : wide=2, up=none, up[heavy] & & & & V : wide=2, up=none, up[heavy] & \\
+                \omega & \lrcorner & \llcorner & \cdots & \omega & \lrcorner & \llcorner } \]
     \end{tnmath}
     When $\mathcal B_q$ is injective, $V$ is an isometry and
     $\lVert\phi_M(VP_\infty)\rVert=1$, so no normalization is needed in
@@ -315,12 +287,10 @@ Lemma~\ref{thm:ldp_approximating_state_depth} uses this embedding.
     \leanok
     \uses{thm:ldpolar_tensor_injective}
     Since $V$ is an isometry, its columns $V\ket{\gamma,\delta}$ are
-    orthonormal. Placing them at the positions $\iota(\gamma,\delta)$ and
-    extending them to an orthonormal basis of $(\C^d)^{\otimes q}$ produces the
-    unitary matrix $U$ with these columns. Expanding
-    $\bigl(\bigotimes_kU_k\bigr)\sum_c\Omega(c)\bigotimes_k\ket{\iota(c_k)}$
-    gives $\sum_c\Omega(c)\bigotimes_kV\ket{c_k}
-        =V^{\otimes M}\bigotimes_k\ket{\omega}_{R_kL_{k+1}}$, which is
+    orthonormal. Placed at the positions $\iota(\gamma,\delta)$ and
+    extended to an orthonormal basis of $(\C^d)^{\otimes q}$, they are the columns of
+    $U$. The right-hand side of~(\ref{eq:ldp_unitary_preparation}) is then
+    $V^{\otimes M}\bigotimes_k\ket{\omega}_{R_kL_{k+1}}$, which is
     $\ket{\widetilde\phi_N}$ by Definition~\ref{def:ldp_approximating_state}.
 \end{proof}
 %% The source draws the circuit with D = d, where L and R are
@@ -342,22 +312,17 @@ Lemma~\ref{thm:ldp_approximating_state_depth} uses this embedding.
     \leanok
     Let $A_1,\dots,A_q$, $q\ge1$, be tensors of bond dimension $D$, one on each
     site, let $G$ be a $D^2\times D^2$ matrix, and let
-    $V\colon\C^D\otimes\C^D\to(\C^d)^{\otimes q}$ be an isometry with matrix
-    elements
-    $\bra{i_1\cdots i_q}V\ket{x}
-        =\sum_{\alpha,\beta}(A_1^{i_1}\cdots A_q^{i_q})_{\alpha\beta}\,
-        G_{(\alpha,\beta),x}$.
+    $V\colon\C^D\otimes\C^D\to(\C^d)^{\otimes q}$ be an isometry of the form
+    \begin{tnmath}
+        \[ \tn{ V : up_1=i_1, up_2=i_2, up_4=i_q, down=x & & & }
+                = \tn[left=none]{ \ulcorner & A_1 : up=i_1 & A_2 : up=i_2 & \cdots & A_q : up=i_q & G : right=x \\ \llcorner & - & - & - & - & } \]
+    \end{tnmath}
     Then there are integers $b_0=1$, $b_q=D^2$ and $b_p\le D^2$, and families
     of $b_{p-1}\times b_p$ matrices $X_p^i$, $p=1,\dots,q$, with
-    $\sum_i(X_p^i)^\dagger X_p^i=\Id_{b_p}$ for every $p$, such that
-    $\bra{i_1\cdots i_q}V\ket{x}=(X_1^{i_1}X_2^{i_2}\cdots X_q^{i_q})_{1x}$:
     \begin{tnmath}
-        \begin{gather*}
-            \tn{ V : up_1=i_1, up_2=i_2, up_4=i_q, down=x & & & }
-                = \tn[left=none]{ \ulcorner & A_1 : up=i_1 & A_2 : up=i_2 & \cdots & A_q : up=i_q & G : right=x \\ \llcorner & - & - & - & - & }
-                = \tn{ X_1 : left=none, up=i_1 & X_2 : up=i_2 & \cdots & X_q : up=i_q, right=x } \\
-            \tn{ ( & X_p \\ & \bar X_p } = \tn{ ( }
-        \end{gather*}
+        \[ \tn{ V : up_1=i_1, up_2=i_2, up_4=i_q, down=x & & & }
+                = \tn{ X_1 : left=none, up=i_1 & X_2 : up=i_2 & \cdots & X_q : up=i_q, right=x } \qquad\qquad
+            \tn{ ( & X_p \\ & \bar X_p } = \tn{ ( } \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -405,33 +370,26 @@ Lemma~\ref{thm:ldp_approximating_state_depth} uses this embedding.
     $B$ is the blocked tensor $\mathcal B_q$. There are integers
     $D'_1=D^2$, $D'_{q+1}=1$, and $D'_k\le D^2$, and matrices
     $W_k^i\in\C^{D'_{k+1}\times D'_k}$ for $k=1,\dots,q$ and $i=1,\dots,d$, with
-    \begin{align}
-        \sum_{i=1}^d\bigl(W_k^i\bigr)^\dagger W_k^i
-         & =\Id_{D'_k},
-        \label{eq:ldp_sequential_factorization_isometry}             \\
-        \bra{i_1\cdots i_q}V\ket{x}
-         & =\bigl(W_q^{i_1}W_{q-1}^{i_2}\cdots W_1^{i_q}\bigr)_{1x},
-        \label{eq:ldp_sequential_factorization_matrix_product}
-    \end{align}
-    for every $k$, configuration $i_1\cdots i_q$, and index $x$, where $\C^{D'_1}$ is
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ ( & W_k \\ & \bar W_k } = \tn{ ( } \label{eq:ldp_sequential_factorization_isometry} \\
+            \tn{ V : up_1=i_1, up_2=i_2, up_4=i_q, down=x & & & }
+            = \tn{ W_q : left=none, up=i_1 & W_{q-1} : up=i_2 & \cdots & W_1 : up=i_q, right=x }
+            \label{eq:ldp_sequential_factorization_matrix_product}
+        \end{gather}
+    \end{tnmath}
+    where $\C^{D'_1}$ is
     identified with $\C^D\otimes\C^D$. This is the matrix product form of
     \cite[eqs.~(13)--(15)]{Malz2024Preparation}, where the isometry carrying the
     input is written $\widetilde C=V_1$. The block length $q\ge1$ is implicit
     in the source, which draws at least one site; the empty block $q=0$ is
     excluded, see~\cite{gap:mswc24_sequential_factorization_positive_block_length}.
-    \begin{tnmath}
-        \[ \tn{ V : up_1=i_1, up_2=i_2, up_4=i_q, down=x & & & }
-            = \tn{ W_q : left=none, up=i_1 & W_{q-1} : up=i_2 & \cdots & W_1 : up=i_q, right=x } \qquad\qquad
-            \tn{ ( & W_k \\ & \bar W_k } = \tn{ ( } \]
-    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:ldpolar_decomposition,thm:ldpolar_tensor_injective,thm:ldp_sequential_factorization_general}
     Since $\mathcal B_q$ is injective, $P$ is positive definite and
-    $V=\mathcal B_qP^{-1}$, so
-    $\bra{i_1\cdots i_q}V\ket{x}
-        =\sum_{\alpha,\beta}(A^{i_1}\cdots A^{i_q})_{\alpha\beta}(P^{-1})_{(\alpha,\beta),x}$:
+    $V=\mathcal B_qP^{-1}$:
     \begin{tnmath}
         \[ \tn{ V : down=x & & & } = \tn[left=none]{ \ulcorner & A & A & \cdots & A & P^{-1} : right=x \\ \llcorner & - & - & - & - & } \]
     \end{tnmath}
@@ -454,25 +412,19 @@ Lemma~\ref{thm:ldp_approximating_state_depth} uses this embedding.
 \begin{remark}[Sequential factorization as a composition of isometries]
     \label{rem:ldp_sequential_factorization_composition}
     \uses{thm:ldp_sequential_factorization}
-    The source states Lemma~\ref{thm:ldp_sequential_factorization} as an
-    ordered composition. With the matrices of
-    Lemma~\ref{thm:ldp_sequential_factorization}, let
-    $W_k\colon\C^{D'_k}\to\C^{D'_{k+1}}\otimes\C^d$ be the map with
-    $\bra{\alpha,i}W_k\ket{\beta}=(W_k^i)_{\alpha\beta}$. The isometric condition
-    (\ref{eq:ldp_sequential_factorization_isometry}) says that $W_k$ is an isometry,
-    $W_k^\dagger W_k=\sum_i(W_k^i)^\dagger W_k^i=\Id_{D'_k}$. Expanding the
-    composition in the product basis, with the tensor factor $\C^d$ of $W_k$
-    placed at the site $q+1-k$ of the block and $\C^{D'_{q+1}}=\C$, the matrix product representation
-    (\ref{eq:ldp_sequential_factorization_matrix_product}) becomes
+    Let $W_k\colon\C^{D'_k}\to\C^{D'_{k+1}}\otimes\C^d$ be the map with
+    $\bra{\alpha,i}W_k\ket{\beta}=(W_k^i)_{\alpha\beta}$, an isometry
+    by~(\ref{eq:ldp_sequential_factorization_isometry}), with its factor $\C^d$
+    at the site $q+1-k$ of the block. Then
+    (\ref{eq:ldp_sequential_factorization_matrix_product}) is
+    \cite[eqs.~(13)--(15)]{Malz2024Preparation} as printed,
     \begin{align}
         V
          & =\bigl(W_q\otimes\Id_{d}^{\otimes(q-1)}\bigr)\cdots
         \bigl(W_2\otimes\Id_d\bigr)W_1,
         \label{eq:ldp_sequential_factorization_composition}
     \end{align}
-    which is \cite[eqs.~(13)--(15)]{Malz2024Preparation} as printed, and
-    agrees with the matrix product
-    (\ref{eq:ldp_sequential_factorization_matrix_product}); for $q=4$, read upward from the input~$x$,
+    which for $q=4$ is, read upward from the input~$x$,
     \begin{tnmath}
         \[ \tn{ V : down=x & & & } = \tn{ W_4 : gate & | & | & | \\ W_3 : gate, wide=2, down_1=none & & | & | \\
             & W_2 : gate, wide=2, down_1=none & & | \\ & & W_1 : gate, wide=2, down_1=none, down_2=x & } \]
@@ -744,7 +696,7 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
         \begin{gather*}
             \tau_\infty\tau_q\tau_\infty = \tn{ \rho) & ( & P_q & \rho) & ( \\ & & \bar P_\infty & & } = \alpha\,\tau_\infty, \\
             \alpha = \tn{ ( & P_q & \rho) \\ & \bar P_\infty & }
-            = \Tr\sum_iP_q^i\rho P_\infty^{i\dagger}=\braket{v_\infty}{v_q},
+            = \braket{v_\infty}{v_q},
         \end{gather*}
     \end{tnmath}
     where
@@ -838,15 +790,14 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
 \input{chapter/ch32_log_depth_polynomial_accuracy}
 
 \begin{tntensors}
-    \tndeclare{P_{\ell_1},P_{\ell_2},P_{\ell_M}}{mps, red}
+    \tndeclare{P}{mps, red}
     \tndeclare{P_\infty}{mps, orange}
     \tndeclare{\omega}{matrix, orange}
     \tndeclare{V_{\ell_1},V_{\ell_2},V_{\ell_3},V_{\ell_M}}{gate, yellow}
 \end{tntensors}
-The proof of the lower bound in the Supplemental Material of
-\cite{Malz2024Preparation} cuts the chain into blocks ``all of the same size,
-$q_N$, except for the last one, which may be larger''. The approximating state
-and its error extend to blocks of any lengths.
+The approximating state and its error extend to blocks of any lengths; the lower
+bound in the Supplemental Material of \cite{Malz2024Preparation} uses blocks ``all of
+the same size, $q_N$, except for the last one, which may be larger''.
 
 \begin{definition}[Approximating state for blocks of prescribed lengths]
     \label{def:ldp_block_isometry_state}
@@ -861,21 +812,15 @@ and its error extend to blocks of any lengths.
     $\mathcal B_\ell=V_\ell P_\ell$ be the polar decomposition of the
     $\ell$-site blocked tensor, and let $\omega$ be a vector on
     $\C^D\otimes\C^D$. The state
-    \begin{align}
-        \ket{\psi_{\ell,\omega}}
-         & =\Bigl(\bigotimes_{k=1}^MV_{\ell_k}\Bigr)
-        \bigotimes_{k=1}^M\ket{\omega}_{R_kL_{k+1}}
-        \label{eq:ldp_block_isometry_state}
-    \end{align}
-    which for $M=3$ is
     \begin{tnmath}
-        \[ \ket{\psi_{\ell,\omega}} = \tn[trace]{ & V_{\ell_1} : wide=2, up=none, up[heavy] & & & V_{\ell_2} : wide=2, up=none, up[heavy] & & & V_{\ell_3} : wide=2, up=none, up[heavy] & \\
-            \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner } \]
+        \begin{equation}
+            \ket{\psi_{\ell,\omega}} = \tn[trace]{ & V_{\ell_1} : wide=2, up=none, up[heavy] & & & V_{\ell_2} : wide=2, up=none, up[heavy] & & & & V_{\ell_M} : wide=2, up=none, up[heavy] & \\
+            \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner & \cdots & \omega & \lrcorner & \llcorner }
+            \label{eq:ldp_block_isometry_state}
+        \end{equation}
     \end{tnmath}
-    has the coefficient
-    $\sum_c\prod_k\bra{s_k}V_{\ell_k}\ket{c_k}\,\Omega(c)$ at the configuration
-    $s=(s_1,\dots,s_M)$ read block by block, where $c_k=(l_k,r_k)$ and $\Omega$ is
-    the pair product state~(\ref{eq:prep_pair_product}) of $\omega$. If the
+    is the product of the $V_{\ell_k}$ applied to the pair product
+    state~(\ref{eq:prep_pair_product}) of $\omega$. If the
     $q$-site blocked tensor is injective, $\ell_k=q$ for every $k$, and $\omega$
     is the pair of a fixed point $\sigma\ge0$ with $\Tr\sigma=1$, it is the
     approximating state of Definition~\ref{def:ldp_approximating_state}.
@@ -897,13 +842,15 @@ and its error extend to blocks of any lengths.
     Suppose every blocked tensor $\mathcal B_{\ell_k}$ is injective. Then
     $\braket{\psi_{\ell,\omega}}{\psi_{\ell,\omega}}=\braket\omega\omega^M$, and
     for the pair $\omega$ of the fixed point
-    \begin{align}
-        \braket{\psi_{\ell,\omega}}{\phi_N(A)}
-         & =\Tr\bigl(\tau_{\ell_1}\tau_{\ell_2}\cdots\tau_{\ell_M}\bigr),
-        \label{eq:ldp_block_isometry_state_overlap}
-    \end{align}
-    where $\tau_\ell$ is the transfer matrix of the mixed transfer map
-    $X\mapsto\sum_iP_\ell^iX(P_\infty^i)^\dagger$.
+    \begin{tnmath}
+        \begin{equation}
+            \braket{\psi_{\ell,\omega}}{\phi_N(A)}
+            = \tn[trace]{ P_{\ell_1} & P_{\ell_2} & \cdots & P_{\ell_M} \\ \bar P_\infty & \bar P_\infty & \cdots & \bar P_\infty }
+            = \Tr\bigl(\tau_{\ell_1}\tau_{\ell_2}\cdots\tau_{\ell_M}\bigr), \qquad\quad
+            \tau_\ell = \tn{ P_\ell \\ \bar P_\infty }
+            \label{eq:ldp_block_isometry_state_overlap}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -912,16 +859,10 @@ and its error extend to blocks of any lengths.
     $\phi_N(A)(s)=\Tr(\mathcal B_{\ell_1}^{s_1}\cdots\mathcal B_{\ell_M}^{s_M})$,
     and $\mathcal B_{\ell_k}=V_{\ell_k}P_{\ell_k}$ gives
     $\ket{\phi_N(A)}=(\bigotimes_kV_{\ell_k})\ket{\phi_M(P_{\ell_1},\dots,P_{\ell_M})}$,
-    the periodic state with the tensor $P_{\ell_k}$ at site $k$. Isometries
-    $W_k$, one on each site, preserve inner products:
-    $\sum_s\overline{((\bigotimes_kW_k)\psi)(s)}((\bigotimes_kW_k)\varphi)(s)
-        =\braket\psi\varphi$, since
-    $\sum_{s_k}\overline{(W_k)_{s_ka}}(W_k)_{s_kb}=\delta_{ab}$ factor by factor.
-    This gives the norm by Lemma~\ref{thm:prep_pair_product_norm}, and reduces
-    the overlap to
-    $\sum_u\Tr(P_{\ell_1}^{u_1}\cdots P_{\ell_M}^{u_M})
-        \overline{\Tr(P_\infty^{u_1}\cdots P_\infty^{u_M})}$ by
-    Lemma~\ref{thm:prep_mpv_fixed_point_tensor}:
+    the periodic state with the tensor $P_{\ell_k}$ at site $k$. The isometries
+    $V_{\ell_k}$ preserve inner products. This gives the norm by
+    Lemma~\ref{thm:prep_pair_product_norm}, and with
+    Lemma~\ref{thm:prep_mpv_fixed_point_tensor} the overlap:
     \begin{tnmath}
         \[ \braket{\psi_{\ell,\omega}}{\phi_N(A)}
             = \tn[trace]{ P_{\ell_1} & P_{\ell_2} & \cdots & P_{\ell_M} \\ V_{\ell_1} & V_{\ell_2} & \cdots & V_{\ell_M} \\
@@ -929,12 +870,8 @@ and its error extend to blocks of any lengths.
                 \bar P_\infty & \bar P_\infty & \cdots & \bar P_\infty }
             = \tn[trace]{ P_{\ell_1} & P_{\ell_2} & \cdots & P_{\ell_M} \\ \bar P_\infty & \bar P_\infty & \cdots & \bar P_\infty } \]
     \end{tnmath}
-    Expanding the trace of
-    $\tau_{\ell_1}\cdots\tau_{\ell_M}$ as a sum over cyclic paths of pairs of
-    bond indices, with
-    $(\tau_\ell)_{(j,i),(l,m)}=\sum_a(P_\ell^a)_{im}\overline{(P_\infty^a)_{jl}}$,
-    and summing the two paths separately gives the same sum, as in
-    Lemma~\ref{thm:mpu_transfer_matrix_overlap}.
+    Read column by column, the last picture is
+    $\Tr(\tau_{\ell_1}\cdots\tau_{\ell_M})$ (Lemma~\ref{thm:mpu_transfer_matrix_overlap}).
 \end{proof}
 
 \input{chapter/ch32_log_depth_ordered_block_overlap}
@@ -1042,33 +979,32 @@ Chapter~\ref{ch:local_quantum_circuits}.
     $M\ge1$, the approximating state of
     Definition~\ref{def:ldp_approximating_state} on $N=Mq$ sites is prepared
     in depth at most $Cq$. This is the depth count behind
-    \cite[eq.~(1)]{Malz2024Preparation}; it does not choose $q$ in terms of
-    $N$ and $\varepsilon$.
+    \cite[eq.~(1)]{Malz2024Preparation}.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:ldp_unitary_implementing_isometry, thm:ldp_sequential_factorization,
         lem:seqanc_staircase}
-    Prepare the entangled pairs between neighbouring blocks in constant depth, and
-    then apply the isometry of each block, in parallel, as a staircase of
-    bounded-size unitaries whose length is that of the block.
-
     The case $D=0$ is trivial. If $d\ge2$ then $D<d^D$. If $d\le1$ and
     $D\ge1$, injectivity of the blocked tensor gives $D^2\le d^{\ell_k}$, which
     forces $d=D=1$. In either case $D\le d^D$, so each bond index can be
     encoded in $D$ sites. Encode the two bond indices
     of a block in its first and last $D$ sites, and write $\ket{l,0,r}$ for the block with $l$ on the first $D$ sites, $r$
-    on the last $D$ sites, and $\ket0$ elsewhere. This defines an injective map $E$ from
-    bond-pair configurations to physical configurations. Its restriction to
-    block $k$ is the prescribed $\ket{l_k,0,r_k}$; its restriction to the
-    pair window is $(r_k,l_{k+1})$. These pair-window restrictions, together
-    with the zero values off the windows, characterize $E$.
-    Within each layer the windows are disjoint, so their embedded operators
-    commute and the layer's matrix coefficients factor over the windows.
-    The all-zero product input has coefficient $\prod_i\delta_{s_i,0}$.
-    For equal block length $q$, the site $(k,j)$ is $kq+j$, and reading a
-    configuration block by block agrees with the uniform blocking equivalence.
-    A first layer of unitaries,
+    on the last $D$ sites, and $\ket0$ elsewhere. The circuit has two layers of
+    unitaries on disjoint windows; on the blocks $k$ and $k+1$, with the sites of one
+    register on each wire,
+    \begin{tnmath}
+        \[ \circuit{ |0\rangle_{R_{k-1}} : right=/ & & \omega : tall=2, orange & & \\
+            |0\rangle_{L_k} : right=/ & & & U_k : tall=3, yellow & \\
+            |0\rangle_{C_k} : right=/ & & & & \\
+            |0\rangle_{R_k} : right=/ & & \omega : tall=2, orange & & \\
+            |0\rangle_{L_{k+1}} : right=/ & & & U_{k+1} : tall=3, yellow & \\
+            |0\rangle_{C_{k+1}} : right=/ & & & & \\
+            |0\rangle_{R_{k+1}} : right=/ & & \omega : tall=2, orange & & \\
+            |0\rangle_{L_{k+2}} : right=/ & & & & \\
+            \text{$O(1)$} : brace, below \on (3,1)..(3,8) \\ \text{$O(L)$} : brace, below \on (4,1)..(4,8) } \]
+    \end{tnmath}
+    The first layer of unitaries $\omega$,
     one on the last $D$ sites of each block and the first $D$ sites of the
     next, sends $\ket{0\cdots0}$ to
     $\bigotimes_k\ket\omega_{R_kL_{k+1}}\ket0_{C_k}$
@@ -1088,25 +1024,8 @@ Chapter~\ref{ch:local_quantum_circuits}.
     of them has bounded depth by
     Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}, so $U_k$ has depth
     $O(\ell_k)\le O(L)$, and circuits on disjoint blocks run in the same layers.
-    A configuration contributes to the pair layer applied to $\ket{0\cdots0}$
-    only if it carries a pair on every window and $\ket0$ elsewhere, which
-    identifies the output with~(\ref{eq:ldp_block_isometry_state}).
-    The two layers on the blocks $k$ and $k+1$, where the gate $\omega$ sends $\ket{0\cdots0}$ to $\ket\omega$
-    and each wire carries the sites of one register:
-    \begin{tnmath}
-        \[ \circuit{ |0\rangle_{R_{k-1}} : right=/ & & \omega : tall=2, orange & & \\
-            |0\rangle_{L_k} : right=/ & & & U_k : tall=3, yellow & \\
-            |0\rangle_{C_k} : right=/ & & & & \\
-            |0\rangle_{R_k} : right=/ & & \omega : tall=2, orange & & \\
-            |0\rangle_{L_{k+1}} : right=/ & & & U_{k+1} : tall=3, yellow & \\
-            |0\rangle_{C_{k+1}} : right=/ & & & & \\
-            |0\rangle_{R_{k+1}} : right=/ & & \omega : tall=2, orange & & \\
-            |0\rangle_{L_{k+2}} : right=/ & & & & \\
-            \text{$O(1)$} : brace, below \on (3,1)..(3,8) \\ \text{$O(L)$} : brace, below \on (4,1)..(4,8) } \]
-    \end{tnmath}
+    The output is~(\ref{eq:ldp_block_isometry_state}).
 \end{proof}
-
-
 
 \input{chapter/ch32_log_depth_zero_subleading_spectrum}
 
@@ -1164,14 +1083,9 @@ Chapter~\ref{ch:local_quantum_circuits}.
         lem:ldp_periodic_state_nonzero}
     This is Lemma~\ref{lem:ldp_normal_tensor_accuracy} for unitary circuits and
     $f(x)=x$; unit vectors on rings of bounded length are prepared in bounded
-    depth by Lemma~\ref{thm:ldp_short_chain_preparation}. In detail, the block
+    depth by Lemma~\ref{thm:ldp_short_chain_preparation}. The block
     length is $q=\lceil a\log(N/\varepsilon)+b\rceil$ with $a$ and $b$ depending
-    only on $A$. If $q\le N$, the ring is cut into $M=\lfloor N/q\rfloor$ blocks,
-    all of length $q$ except the last one, of length $q+(N\bmod q)<2q$, as in the
-    Supplemental Material of \cite{Malz2024Preparation}, also used in its
-    lower-bound proof of Theorem~1. If $N<q$, the state $\ket{\phi_N}$ is
-    prepared exactly, as a single block or in bounded depth. For $d=0$ the
-    periodic states vanish. The second statement follows from
+    only on $A$. For $d=0$ the periodic states vanish. The second statement follows from
     Lemma~\ref{lem:ldp_periodic_state_nonzero}.
 \end{proof}
 
@@ -1243,11 +1157,9 @@ Chapter~\ref{ch:local_quantum_circuits}.
 
     The paragraph ``Discussion and outlook'' of \cite{Malz2024Preparation}
     states that its results imply that states in the same phase are
-    transformed into each other by a circuit of logarithmic depth. Normal
-    states lie in the trivial phase of the classification without symmetry;
-    the corollary covers only this case. Non-normal states and phases defined
-    with a symmetry are not treated
-    \cite{gap:mswc24_same_phase_circuit_normal_case}.
+    transformed into each other by a circuit of logarithmic depth. The corollary is
+    the case of normal states, which lie in the trivial phase of the classification
+    without symmetry \cite{gap:mswc24_same_phase_circuit_normal_case}.
 \end{corollary}
 \begin{proof}
     \leanok
@@ -1283,11 +1195,9 @@ Chapter~\ref{ch:local_quantum_circuits}.
 %% sequential factorization with SWAP gates has depth O(q). The range
 %% 0 < eps <= 1, N >= 2 keeps log(N/eps) positive.
 
-The following theorem is the case of equal blocks, for chain lengths that a
-block length of order $\log(N/\varepsilon)$ divides, as in the $N/q$ equal
-blocks of \cite[eq.~(10)]{Malz2024Preparation}; it was the first formalized
-case of Theorem~\ref{thm:ldp_depth_upper_bound}
-\cite{gap:mswc24_depth_upper_bound_divisible_length}.
+With $N/q$ equal blocks, as in \cite[eq.~(10)]{Malz2024Preparation}, the block length
+$q$ must divide $N$ \cite{gap:mswc24_depth_upper_bound_divisible_length}, but the
+constants are explicit.
 
 \begin{lemma}[The approximating state is a unit vector]
     \label{lem:ldp_approximating_state_unit_norm}
@@ -1469,15 +1379,10 @@ case of Theorem~\ref{thm:ldp_depth_upper_bound}
     \tndeclare{X,Y}{gate, green}                               % operators on L sites
     \tndeclare{Z)}{matrix}
 \end{tntensors}
-For an operator $X$ on $(\C^d)^{\otimes L}$, let $\E_X\colon\MN{D}\to\MN{D}$ be
-the linear map
+For an operator $X$ on $(\C^d)^{\otimes L}$, let $\E_X$ be the linear map on $\MN{D}$
 \begin{tnmath}
-    \[ \E_X(Z) = \sum_{w,w'}\bra{w'}X\ket{w}A^wZ(A^{w'})^\dagger
-        = \tn{ \{ A & \cdots & A \}^{L} & Z) \\ X : wide=3 & & & \\ \bar A & \cdots & \bar A & } \]
+    \[ \E_X(Z) = \tn{ \{ A & \cdots & A \}^{L} & Z) \\ X : wide=3 & & & \\ \bar A & \cdots & \bar A & } \]
 \end{tnmath}
-where
-$w,w'$ run over words of length $L$ and $A^w$ denotes the product of matrices of
-$A$ along $w$.
 
 \begin{lemma}[Inserted transfer maps of products and adjoints]
     \label{lem:ldp_observable_transfer_products}
@@ -1514,14 +1419,14 @@ $A$ along $w$.
 \end{lemma}
 \begin{proof}
     \leanok
-    A word of length $L_1+L_2$ is the concatenation $ww'$ of words of lengths
-    $L_1$ and $L_2$, with $A^{ww'}=A^wA^{w'}$ and
-    $\bra{ww'}X\otimes Y\ket{vv'}=\bra{w}X\ket{v}\bra{w'}Y\ket{v'}$; summing
-    gives $\E_{X\otimes Y}=\E_X\E_Y$, and $\E_{\Id}=\E_A^{\,L}$ follows by
-    induction on $L$. The adjoint formula is the conjugate of the defining sum.
-    Writing $\braket{w}{\phi_N(A)}=\Tr A^w$ and expanding
-    $\sum_{w,w'}\overline{\Tr A^{w'}}\bra{w'}O\ket{w}\Tr A^w$ in matrix units
-    gives the trace of $\E_O$.
+    \begin{tnmath}
+        \begin{gather*}
+            \E_{X\otimes Y}(Z) = \tn{ \{ A & \cdots & A \}^{L_1} & \{ A & \cdots & A \}^{L_2} & Z) \\ X : wide=3 & & & Y : wide=3 & & & \\ \bar A & \cdots & \bar A & \bar A & \cdots & \bar A & } = \E_X(\E_Y(Z)) \\
+            \bra{\phi_N(A)}O\ket{\phi_N(A)} = \tn[trace]{ A & \cdots & A \\ O : wide=3, green & & \\ \bar A & \cdots & \bar A } = \operatorname{tr}\E_O
+        \end{gather*}
+    \end{tnmath}
+    With $X=\Id$ on one site, induction on $L$ gives $\E_{\Id}=\E_A^{\,L}$. The adjoint
+    formula is the first picture of $\E_X$ reflected in its middle row.
 \end{proof}
 
 \begin{lemma}[Every map is an inserted transfer map]

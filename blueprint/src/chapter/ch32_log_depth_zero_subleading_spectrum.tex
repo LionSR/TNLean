@@ -8,10 +8,8 @@
     \tndeclare{\sigma}{matrix, orange}
 \end{tntensors}
 
-The fixed-point replacement in \cite{Malz2024Preparation} becomes exact
-once the complementary transfer map is nilpotent. This endpoint uses a
-finite block length, rather than substituting zero into the logarithmic
-correlation-length prescription
+The fixed-point replacement in \cite{Malz2024Preparation} becomes exact, at a
+finite block length, once the complementary transfer map is nilpotent
 \cite{gap:mswc24_zero_subleading_spectrum_endpoint}.
 
 \begin{lemma}[Finite stabilization of a zero subleading spectrum]
@@ -23,13 +21,11 @@ correlation-length prescription
     with fixed point $\sigma>0$, $\tr\sigma=1$, and
     $\E_A(\sigma)=\sigma$. Suppose every eigenvalue of $\E_A$ distinct
     from $1$ is zero. Then, for every $n\geq D^2$,
-    \begin{align}
-        \E_A^n(X) & =\tr(X)\sigma.
-        \label{eq:ldp_zero_subleading_transfer}
-    \end{align}
-    that is,
     \begin{tnmath}
-        \[ \tn{ \{ A & A & \cdots & A \}^{n} \\ \bar A & \bar A & \cdots & \bar A } = \tn{ \sigma) & ( \\ & } \]
+        \begin{equation}
+            \E_A^n = \tn{ \{ A & A & \cdots & A \}^{n} \\ \bar A & \bar A & \cdots & \bar A } = \tn{ \sigma) & ( \\ & }
+            \label{eq:ldp_zero_subleading_transfer}
+        \end{equation}
     \end{tnmath}
     Nilpotent Jordan blocks are allowed.
 \end{lemma}
@@ -92,15 +88,12 @@ correlation-length prescription
 \begin{proof}\leanok
     \uses{thm:ldpolar_tensor_decomposition,lem:ldp_block_isometry_state_overlap,thm:prep_mpv_fixed_point_tensor}
     The local polar decompositions give
-    $A^{[\ell_k]}=V_kP_\infty(\sigma)$. In this exact-factor case of
-    the construction in \cite{Malz2024Preparation}, contracting these
-    identities around the ring yields
+    $A^{[\ell_k]}=V_kP_\infty(\sigma)$, so
     \begin{tnmath}
         \[ \ket{\phi_N(A)} = \tn[trace]{ A^{[\ell_1]} & A^{[\ell_2]} & \cdots & A^{[\ell_M]} }
-            = \tn[trace]{ V_1 & V_2 & \cdots & V_M \\ P_\infty & P_\infty & \cdots & P_\infty }
-            = \Bigl(\bigotimes_kV_k\Bigr)\ket{\Omega_\sigma}, \]
+            = \tn[trace]{ V_1 & V_2 & \cdots & V_M \\ P_\infty & P_\infty & \cdots & P_\infty }, \]
     \end{tnmath}
-    matching the fixed-point pair construction.
+    the isometries $V_k$ applied to the pairs of $\sigma$.
 \end{proof}
 
 \begin{lemma}[Exact reconstruction after a nilpotent transient]
@@ -113,7 +106,7 @@ correlation-length prescription
     partition $N$ into $M\geq1$ blocks with
     $\ell_k\geq D^2$ for every $k$. Then the fixed-point pair
     construction with the block polar isometries equals
-    $\ket{\phi_N(A)}$ exactly. The lengths need not coincide.
+    $\ket{\phi_N(A)}$ exactly.
 \end{lemma}
 
 \begin{proof}\leanok

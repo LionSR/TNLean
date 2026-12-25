@@ -52,8 +52,7 @@ configurations of the $n$ sites.
     decomposition of the tensor $(a,b)\mapsto P_{n_1}^aP_{n_2}^b$ of two
     neighbouring sites. Then
     \begin{tnmath}
-        \[ V_{n_1+n_2}=(V_{n_1}\otimes V_{n_2})W, \qquad\qquad
-            \tn{ V_{n_1+n_2} } = \tn{ V_{n_1} & V_{n_2} \\ W & }, \]
+        \[ \tn{ V_{n_1+n_2} } = \tn{ V_{n_1} & V_{n_2} \\ W & }, \]
     \end{tnmath}
     and $P_{n_1+n_2}$ is the positive part of the tensor
     $(a,b)\mapsto P_{n_1}^aP_{n_2}^b$. No injectivity is assumed, as in the
@@ -69,7 +68,7 @@ configurations of the $n$ sites.
 \begin{proof}
     \leanok
     \uses{thm:ldpolar_tensor_rotate,thm:ldpolar_tensor_injective}
-    With $\mathcal B_{n_i}^{\tau}=\sum_y\bra\tau V_{n_i}\ket yP_{n_i}^y$, one has
+    By the polar decompositions of $\mathcal B_{n_1}$ and $\mathcal B_{n_2}$,
     \begin{tnmath}
         \[ \tn{ \mathcal B_{n_1+n_2} } = \tn{ \mathcal B_{n_1} & \mathcal B_{n_2} }
             = \tn{ V_{n_1} & V_{n_2} \\ P_{n_1} & P_{n_2} }, \]

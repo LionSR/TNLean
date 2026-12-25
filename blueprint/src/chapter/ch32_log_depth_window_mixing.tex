@@ -5,13 +5,12 @@
     \tndeclare{F_a,F_{a+s}}{matrix, gray, bond[heavy]}                    % maps on the space of bond matrices
     \tndeclare{\sigma_a,\sigma_{a+2s}}{matrix, orange, left[heavy], right=none}
 \end{tntensors}
-We retain a fixed square bond space of dimension $D$. The transfer maps
-are those of the site tensors, and their ordered product acts
-right to left. Let $R_\rho(X)=\operatorname{Tr}(X)\rho$, and let $J(E)$
+The bond space has fixed dimension $D$, and the ordered product of the transfer maps
+acts right to left. Let $R_\rho(X)=\operatorname{Tr}(X)\rho$, and let $J(E)$
 denote the output-first normalized Choi matrix. For the inhomogeneous
-discussion of~\cite{Malz2024Preparation}, the local criterion below gives
-a quantitative sufficient condition that is not implied by qualitative
-finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
+discussion of~\cite{Malz2024Preparation}, the local criterion below is
+a quantitative sufficient condition that finite correlation alone does not
+imply~\cite{gap:mswc24_inhomogeneous_scope}.
 
 \begin{definition}[Nonwrapping interval]
     \label{def:ldp_actual_interval}
@@ -32,8 +31,7 @@ finite correlation alone~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_chain_transfer_product}
-    Expanding the restricted family and its ordered transfer product gives
-    both identities.
+    Both are the definitions, with Lemma~\ref{thm:ldp_chain_transfer_product}.
 \end{proof}
 
 \begin{lemma}[Residual product relative to a propagated density]
@@ -95,10 +93,8 @@ For two consecutive windows of length $s$, with $a+2s\le N$ and $F_a=E_{[a,a+s)}
 \begin{tnmath}
     \[ \tn{ F_a & F_{a+s} & \sigma_{a+2s} } = \tn{ \sigma_a } \]
 \end{tnmath}
-where each bond is the space of bond matrices, of dimension $D^2$.
-The reference at the left is obtained by applying the suffix channels; it is
-not identified with either window's Choi minorizer.
-
+where each bond is the space of bond matrices, of dimension $D^2$. The reference
+$\sigma_a$ need not be the density $\tau_a$ below.
 
 \begin{lemma}[Mixing from fixed-width local minorization]
     \label{thm:ldp_window_mixing_rate}
@@ -140,8 +136,6 @@ not identified with either window's Choi minorizer.
     $0<\varepsilon\le1$ there is a unit vector prepared in physical depth at most
     $C\log(N/\varepsilon)$ with normalized overlap error at most
     $\varepsilon$ against the original periodic state.
-    Global mixing, a reference family, and short-ring nonvanishing are
-    not hypotheses.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_window_mixing_rate,thm:ldp_varying_reference_preparation}
@@ -158,8 +152,6 @@ not identified with either window's Choi minorizer.
 \paragraph{Scope and boundary example.}
 Alternating a Pauli $X$ channel with a rank-one reset on a two-dimensional
 bond space has distinct singular minorizers for the two orientations of
-length-two windows, at $\eta=1$. A three-site ring retains a nonempty
-remainder. The one-site periodic vector is zero and has no length-two
-window; the eventual conclusion correctly leaves that ring unchanged.
-Rectangular varying bonds and derivation from qualitative finite
-correlation remain separate questions.
+length-two windows, at $\eta=1$. A three-site ring has a nonempty
+remainder, and on one site the periodic vector is zero, which is why the
+conclusion holds from a cutoff $N_0$ on.

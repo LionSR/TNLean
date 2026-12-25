@@ -6,10 +6,9 @@
     \tndeclare{\sigma}{matrix, orange}
 \end{tntensors}
 
-The following estimates extend the second-order comparison to blocks of
-unequal lengths. They refine the first-order error in
-\cite[Lemma~1$'$(i), eq.~(S11)]{Malz2024Preparation}; the exponent obtained
-here is a project result.
+The second-order comparison extends to blocks of unequal lengths. It refines
+the first-order error in \cite[Lemma~1$'$(i), eq.~(S11)]{Malz2024Preparation};
+the exponent obtained here is a project result.
 
 \begin{lemma}[Distance between unit vectors]
     \label{thm:ldp_unit_vector_deficit}
@@ -19,9 +18,8 @@ here is a project result.
     $1-\operatorname{Re}\langle x,y\rangle=\lVert x-y\rVert^2/2$.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding $\lVert x-y\rVert^2=\lVert x\rVert^2+\lVert y\rVert^2
-        -2\operatorname{Re}\langle x,y\rangle$ and substituting the unit norms
-    gives the identity.
+    $\lVert x-y\rVert^2=\lVert x\rVert^2+\lVert y\rVert^2
+        -2\operatorname{Re}\langle x,y\rangle$.
 \end{proof}
 
 \begin{lemma}[Trace identity and weighted norm for polar compression]
@@ -60,7 +58,7 @@ here is a project result.
     matrix on its virtual space. Let $P_\infty$ be the fixed-point tensor
     associated with $\sigma$, and let
     \begin{tnmath}
-        \[ \alpha=\Tr\sum_iP^i\sigma(P_\infty^i)^\dagger = \tn{ ( & P & \sigma) \\ & \bar P_\infty & } \]
+        \[ \alpha = \tn{ ( & P & \sigma) \\ & \bar P_\infty & } \]
     \end{tnmath}
     Then $\alpha$ is real and nonnegative.
 \end{lemma}
@@ -69,8 +67,7 @@ here is a project result.
     For the positive polar matrix $G$ of the physical matrix of $B$,
     the trace identity in Lemma~\ref{lem:ldp_polar_compression_trace}(1)
     gives $\alpha=\Tr(G((\sqrt\sigma)^{\mathsf T}\otimes\sigma))$.
-    Both factors are positive semidefinite, so their trace product is
-    real and nonnegative.
+    Both factors are positive semidefinite.
 \end{proof}
 
 \begin{lemma}[Quadratic polar compression deficit]
