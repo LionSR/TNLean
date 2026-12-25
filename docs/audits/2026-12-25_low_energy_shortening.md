@@ -103,7 +103,7 @@ changes; the counterexample files keep their statements.
 | `exists_native_soft_parent_energy_bound` | one private `mulVec_eq_add_smul_of_sub_smul_one` for two identical shifts; one membership term for the support chain |
 | `exists_native_soft_word_compressed_energy_estimate_of_precision` | transports become `▸` and `rwa` |
 | `exists_native_regional_compressed_energy_estimate` | the placed lower bound is QICLean `ManyBody.posSemidef_place` and `ManyBody.place_apply_cutEquiv_symm` |
-| `eigenvalues_last_eq_leastCompressedEnergy`, `regionalEnergyChain_norm_gt` | `re ⟪y, A y⟫ ≤ ‖A‖ ‖y‖²` from Mathlib's `re_inner_le_norm` and `le_opNorm`, once |
+| `eigenvalues_last_eq_leastCompressedEnergy`, `regionalEnergyChain_norm_gt` | `re ⟪y, A y⟫ ≤ ‖A‖ ‖y‖²` is QICLean `ContinuousLinearMap.re_inner_apply_le_mul_norm_sq` |
 | `exists_soft_word_node_energy_update_of_precision` | an unused hypothesis and two inlined steps |
 | `restrictedEnergyCounterexample_soft_gt_half`, `_spectral_properties`, `_approx_gt_half` | the diagonal operator norm is Mathlib's `Matrix.l2_opNorm_diagonal`; shorter `calc` and diagonal rewriting |
 | `IsRegionalEnergyOperator.exists_compressed_energy` | `norm_sub_le` and one closing term |

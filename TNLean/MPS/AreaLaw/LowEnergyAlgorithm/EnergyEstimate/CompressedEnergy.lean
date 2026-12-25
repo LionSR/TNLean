@@ -9,6 +9,7 @@ public import QICLean.Spectral.Eigenvalue.RitzCompression
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import Mathlib.Analysis.InnerProductSpace.Rayleigh
+import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 
 /-!
 # The least energy of a compression as a function of the space
@@ -62,7 +63,7 @@ theorem eigenvalues_last_eq_leastCompressedEnergy (S : Submodule ℂ E) {A : E �
       Complex.conj_ofReal, Complex.re_ofReal_mul]
     rw [← inner_self_eq_norm_sq (𝕜 := ℂ)]; rfl
   have hAle (y : E) : (inner ℂ y (A y)).re ≤ ‖A‖ * ‖y‖ ^ 2 :=
-    (re_inner_le_norm (𝕜 := ℂ) y (A y)).trans (by nlinarith [A.le_opNorm y, norm_nonneg y])
+    (inner_re_symm (𝕜 := ℂ) y (A y)).trans_le (A.re_inner_apply_le_mul_norm_sq le_rfl y)
   have hlow (x : S) : lam * ‖(x : E)‖ ^ 2 ≤ (inner ℂ (x : E) (A (x : E))).re := by
     by_cases hx : x = 0
     · simp [hx]
@@ -124,8 +125,8 @@ theorem eigenvalues_last_eq_leastCompressedEnergy (S : Submodule ℂ E) {A : E �
         simp [hlam]
       have h := hform u
       rw [hPu, hlamu, hu] at h
-      have hle : (inner ℂ (Q u) (u : E)).re ≤ ‖Q‖ := (re_inner_le_norm (𝕜 := ℂ) _ _).trans
-        (by simpa [hu] using Q.le_opNorm (u : E))
+      have hle : (inner ℂ (Q u) (u : E)).re ≤ ‖Q‖ := by
+        simpa [hu] using Q.re_inner_apply_le_mul_norm_sq le_rfl (u : E)
       linarith only [h, hle]
   rw [leastCompressedEnergy, ← hQ, hnorm]
   ring

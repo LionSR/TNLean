@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.Models
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RestrictedRegionalEnergyCounterexample
+import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 
 /-!
 # The regional energy estimate and the norm bound are incompatible
@@ -186,9 +187,8 @@ theorem regionalEnergyChain_norm_gt (C : ℝ) (a : ℕ) :
   refine ⟨max n₁ 9, fun n hn κ _ _ X ψ hψ hX ↦ ?_⟩
   have hn9 : (9 : ℝ) ≤ n := by exact_mod_cast (le_max_right _ _).trans hn
   have hle : (inner ℂ ψ (Matrix.toEuclideanCLM (𝕜 := ℂ) X ψ)).re ≤ ‖X‖ := by
-    refine (re_inner_le_norm (𝕜 := ℂ) _ _).trans ?_
-    rw [hψ, one_mul]
-    exact (ContinuousLinearMap.le_opNorm _ ψ).trans_eq (by rw [hψ, mul_one]; rfl)
+    simpa [hψ] using (inner_re_symm (𝕜 := ℂ) _ _).trans_le
+      ((Matrix.toEuclideanCLM (𝕜 := ℂ) X).re_inner_apply_le_mul_norm_sq (A := ‖X‖) le_rfl ψ)
   linarith only [hn₁ n ((le_max_left _ _).trans hn), hn9, hle, (abs_lt.mp hX).2]
 
 end TNLean.MPS.AreaLaw.ALVV
