@@ -9,6 +9,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Action.PhysicalSimilarity
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
 import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Normality of the common operators of the mixed path

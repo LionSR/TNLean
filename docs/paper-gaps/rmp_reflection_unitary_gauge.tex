@@ -1,0 +1,73 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{Reflection Symmetry: The Gauge Is Unitary Only in the Balanced Canonical Form}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The statement}
+
+For a normal tensor in canonical form the review states that the gauge matrices of an on-site
+symmetry are unitary, because the fixed point of the transfer map is unique
+\cite[lines~1084--1090]{Cirac2021Matrix}. It then uses unitary gauges for time reversal and for
+reflection, $(A^i)^{\mathsf T}=e^{i\phi}X^\dagger A^iX$
+\cite[line~1120]{Cirac2021Matrix}, and obtains from them a projective representation and its
+two-cocycle.
+
+\section{The gap}
+
+Let $A$ be in the one-sided canonical form $\sum_iA^{i\dagger}A^i=1$. The letters
+$(A^i)^{\mathsf T}$ satisfy $\sum_i(A^i)^{\mathsf T\dagger}(A^i)^{\mathsf T}
+    =(\sum_iA^iA^{i\dagger})^{\mathsf T}$, and this is not $1$ in general. If
+$(A^i)^{\mathsf T}=e^{i\phi}X^\dagger A^iX$ with $X$ unitary, the left side would be $1$, so
+$\sum_iA^iA^{i\dagger}=1$. Hence for a reflection-symmetric state the gauge can be chosen
+unitary in this form only if the fixed point of the transfer map is a multiple of the identity,
+that is, if the entanglement spectrum of a half-infinite chain is flat.
+
+\section{The correction}
+
+Every normal tensor has a nonzero multiple that is gauge equivalent to a \emph{balanced} tensor:
+there is $\sigma>0$ with
+\begin{align}
+    \sum_iA^i\sigma A^{i\dagger}
+     & =\sigma, &
+    \sum_iA^{i\dagger}\sigma A^i
+     & =\sigma.
+    \label{eq:rmp_reflection_unitary_gauge_balanced}
+\end{align}
+If $\sum_iB^{i\dagger}B^i=1$ and $\sum_iB^i\rho B^{i\dagger}=\rho$, then
+$A^i=\rho^{-1/4}B^i\rho^{1/4}$ satisfies~(\ref{eq:rmp_reflection_unitary_gauge_balanced}) with
+$\sigma=\rho^{1/2}$. Complex conjugation, transposition and a unitary on the physical index map
+balanced tensors to balanced tensors.
+
+Let $A$ and $C$ be balanced and normal, with fixed points $\sigma$ and $\tau$, and let
+$C^i=c\,X^{-1}A^iX$. Uniqueness of the two fixed points of $A$ gives $|c|=1$ and
+$X\tau X^\dagger=a\sigma$, $X^{-1\dagger}\tau X^{-1}=b\sigma$ with $a,b>0$. For $P=XX^\dagger$ this
+gives $P\sigma P=(a/b)\sigma$. With $s=\sqrt{a/b}$, $\Delta=P-s$ and $Q=P+s$ it follows that
+$\Delta\sigma Q=-Q\sigma\Delta$. Multiplication by $\Delta Q^{-1}$ and the trace give
+$\operatorname{tr}(\Delta\sigma\Delta)=0$. Hence $P=s$, and $X/\sqrt s$ is unitary.\footnote{Formal
+    declarations in \doclink{TNLean/MPS/CanonicalForm/NormalBlocks/BalancedGauge}:
+    \leanid{MPSTensor.exists_isBalanced_gauge_of_isNormal} and
+    \leanid{MPSTensor.IsBalanced.exists_unitary_gauge}.}
+
+In this gauge the statements of the review hold as printed: the phases form a one-cocycle and the
+factor system of the unitary gauges is a two-cocycle for the two conjugation actions, and both
+classes depend only on the state.\footnote{Formal declarations in
+    \doclink{TNLean/MPS/Symmetry/OnSite/MixedSymmetryClasses}:
+    \leanid{MPSTensor.IsMixedSymmetricState.exists_isBalanced_cocycles} and
+    \leanid{MPSTensor.parityUnitaryClass_eq_of_mpv_eq_smul}.}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

@@ -1,8 +1,8 @@
 # Long proofs in the MPS core
 
-Proofs of 60 to 180 lines in `MPS/Tensor/`, `MPS/Transfer/`, `MPS/RFP/`, `MPS/CanonicalForm/`
-and `MPS/ParentHamiltonian/` were read for general results that already contain the argument, and for
-arguments written out in several files.
+Proofs of 60 to 180 lines in `MPS/Tensor/`, `MPS/Transfer/`, `MPS/RFP/`, `MPS/CanonicalForm/`,
+`MPS/ParentHamiltonian/`, `MPS/Operator/` and `MPS/FundamentalTheorem/Refinement/` were read
+for general results that already contain the argument, and for arguments written out in several files.
 
 ## Arguments that occurred in several places
 
@@ -47,6 +47,24 @@ arguments written out in several files.
 - **Perron eigenvectors and gauges.** The unital, left-canonical and diagonal gauges are the general
   spectral gauge of QICLean, applied to the tensor or to its adjoint family.
 - **Cyclic path sum.** `trace_evalWord_eq_sum_cyclic` is `Matrix.trace_ofFn_prod_eq_sum_cyclic`.
+- **Reordering sums.** The three-site collapse, the closure at the middle site and the four-fold sum
+  in the boundary presentation built an equivalence of index types for each reordering. Sums over
+  pairs with `Finset.sum_comm` or one lemma on the reversed sum suffice.
+- **Phase classes.** Multiplicities and weights of the classes of equal states are sums over the
+  fibres of the map to the class, so `Finset.sum_fiberwise` gives the two sum identities.
+- **Form II gauge.** `NormalBlocks/FormII.lean` repeated the calculation of
+  `GaugeEquiv.of_coisometry_reconstruction`.
+- **Spaces of maps of rank at most one.** They have a common range line or a common kernel hyperplane
+  (`Matrix.rank_le_one_dichotomy_linearMap`). An irreducible space of `2 × 2` matrices therefore
+  contains an invertible matrix; the former proof repeated the dichotomy in coordinates. The bound
+  `dim (S M + M S) ≥ 3` applies one lemma to left and to right multiplication.
+- **Duality in the root-rank bounds.** `five_le_finrank_pow_of_irreducible` embeds the space of
+  rank-one left factors into the dual of `S ^ (q + 1)` and counts dimensions there. A plane of last
+  rows in `rank_le_three_four_by_ge_five_classification` is the kernel of a functional.
+- **Inverse edges of the fusion pentagon.** Nine proofs in `Operator/Fusion/CompleteZipperFusion*.lean`
+  multiplied two reindexed block-diagonal matrices with inverse blocks. They now use
+  `Matrix.submatrix_blockDiagonal'_mul_eq_one`. The pentagon cancels the synthesis map by its analysis
+  map as matrices, and its inverse form is the uniqueness of the inverse.
 
 ## Changed statements
 
@@ -128,3 +146,24 @@ reference in Lean, the blueprint, the documentation or the scripts.
   all bond dimensions.
 - `IsOpenMPS.extend_interval_by_configuration` and a common form of the gauge data in
   `StringOrderAux.lean` can be shortened further. Another open pull request edits these files.
+- `Operator/OperatorGroup`: `isMulCocycle₃_omega` compares five fusion trees, and each identification
+  is needed; `d₂₃_lSymbol` does the same for permuted blocks. `leftHalfOperator_triple_crossing_eq` and
+  `mpo_mulVec_twoWallMPV` close traces around two walls.
+- `Periodic/Blocking/FixedSpace`: semisimplicity on the fixed space and the average over an orbit.
+- `exists_rectangular_maps_to_cutBasis`, `BNTThreeSiteReducedClosure.lean` and
+  `MinimalAuxiliaryAlgebra.lean`: a lift with normalised end points, the splitting of words of length
+  `L + 3`, and the homomorphism that lifts a corner.
+- `skew_intertwine_pair_eq_smul_one` and the normal form of `RowBorderedSkewRect.lean`: calculations
+  with explicit `3 × 3` and `4 × n` matrices.
+- `DimFiveCompElim.lean`: dimension counts that already share one bilinear lemma.
+- `exists_unitary_stepOrbit_decomposition_toTensorFromBlocks`: collects the orbit decompositions of all
+  blocks; the resolution of the identity and the unitary come from general lemmas.
+- `exists_line_of_finite` in `RectRankTwoCompression.lean`: one argument for every rank `r`.
+- `exists_periodic_faithful_stationary_of_periodic_groundSpace_support`: selects representatives,
+  resolves cyclic sectors, averages over translations and drops the blocks of weight zero, each through
+  its own theorem.
+- The pairs of theorems with nearly equal statements in `PeriodicSectorDecomposition.lean`,
+  `CyclicSectorRelation.lean`, `PeriodicBlockFamilyPresentation.lean`,
+  `QuasiLocalEventualKernelGap.lean`, `EntanglementSpectrum.lean`, `DomainWallStringExchange.lean`,
+  `QuadraticReconstructionConverse.lean`, `BoundaryZipperUniqueness.lean` and
+  `UniquenessAllReductions.lean`: the later theorem already follows from the earlier one.

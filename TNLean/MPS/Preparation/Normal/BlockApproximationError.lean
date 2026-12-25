@@ -140,15 +140,11 @@ theorem exists_norm_trace_prod_transferMatrix_sub_one_le_sq (A : MPSTensor d D)
     mixedMapLM_polarPosTensor_fixedPointTensor_trace_geometry _ hσ.posSemidef htr (by
       rw [Kraus.transferMap_block, pow_apply_eq_iterate, Function.iterate_fixed hfix]
       exact htr)
-  have hαre : ∀ j, α j = ((α j).re : ℂ) := fun j =>
-    Complex.ext rfl (by simp [(Complex.nonneg_iff.1 (hαpos j)).2])
-  have hα1 : ∀ j, ‖α j‖ ≤ 1 := fun j => by
-    rw [hαre, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (Complex.nonneg_iff.1 (hαpos j)).1]
-    exact (hgeom j).1
+  have hα1 : ∀ j, ‖α j‖ ≤ 1 := fun j => Complex.re_eq_norm.2 (hαpos j) ▸ (hgeom j).1
   have hαsq : ∀ j, ‖1 - α j‖ ≤ δ ^ 2 := fun j => by
-    rw [hαre, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
-      Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 (hgeom j).1), (hgeom j).2]
+    rw [Complex.eq_re_of_ofReal_le (z := α j) (r := 0) (by simpa using hαpos j),
+      ← Complex.ofReal_one,
+      ← Complex.ofReal_sub, Complex.norm_of_nonneg (sub_nonneg.2 (hgeom j).1), (hgeom j).2]
     have h2 := pow_le_pow_left₀ (norm_nonneg _) (hιd j) 2
     linarith only [h2, sq_nonneg δ]
   have hle : C₀ * (M * δ ^ 2) ≤ (C₀ * K ^ 2 + 1) * y := by
@@ -156,9 +152,8 @@ theorem exists_norm_trace_prod_transferMatrix_sub_one_le_sq (A : MPSTensor d D)
       simp only [δ, y]
       rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm q 2]
       ring
-    have hy0 : 0 ≤ y := by positivity
     rw [hy]
-    linarith only [hy0]
+    linarith only [show 0 ≤ y by positivity]
   rw [hprod fun n => transferMatrix (Kraus.mixedMapLM (polarPosTensor (Kraus.block A n))
     (fixedPointTensor σ))]
   exact (hG T α δ M hM2 hcomp hTd hα1 hαsq (hle.trans_lt hsmall)).trans (by gcongr)

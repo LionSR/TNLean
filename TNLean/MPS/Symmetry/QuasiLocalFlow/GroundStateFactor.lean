@@ -11,6 +11,7 @@ public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateFlow
 import QICLean.Analysis.Metric.ShortChains
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
+import TNLean.Algebra.UniqueGroundState
 import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateEdgeOperators
 
 /-!
@@ -102,14 +103,9 @@ theorem IsGappedRingState.exists_symmetry_apply_eq_smul [NeZero N] {J δ : ℝ}
   obtain ⟨E, -, hline⟩ := hψ.gapped
   have h1 : ψ ∈ ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian E :=
     hline ▸ Submodule.mem_span_singleton_self ψ
-  have h2 : toEuclideanLin V ψ ∈
-      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian E := by
-    rw [mem_groundSpace_iff_mulVec] at h1 ⊢
-    change _ *ᵥ (V *ᵥ WithLp.ofLp ψ) = _ • (V *ᵥ WithLp.ofLp ψ)
-    rw [mulVec_mulVec, hV.eq, ← mulVec_mulVec, h1, mulVec_smul]
-  rw [hline] at h2
-  obtain ⟨χ, hχ⟩ := Submodule.mem_span_singleton.mp h2
-  exact ⟨χ, hχ.symm⟩
+  refine exists_apply_eq_smul_of_finrank_groundSpace_eq_one ?_ hV h1
+  rw [hline]
+  exact finrank_span_singleton fun h0 => by simpa [h0] using hψ.norm_eq_one
 
 /-- The unit vectors that span the ground space of the same Hamiltonian differ by a phase. -/
 theorem IsGappedRingState.exists_eq_smul [NeZero N] {J δ : ℝ} (hδ : 0 ≤ δ)
