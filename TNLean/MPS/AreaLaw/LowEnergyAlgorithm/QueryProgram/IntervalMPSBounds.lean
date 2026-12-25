@@ -170,17 +170,8 @@ theorem isIntervalOpenMPS_of_isIntervalSpanWithRankBound {L q p r count : ℕ} {
       simp only [A1, A2, mem_interval, Nat.zero_le, true_and, intervalTrimCut,
         Entropy.mem_subregionCut, heJ]
       omega
-    let eL : {t : Fin (r - p) // t ∈ A1} ≃ {u : ↥(interval L p r) // u ∈ A2} :=
-      { toFun := fun t ↦ ⟨eJ t.val, (hA_iff t.val).mp t.property⟩
-        invFun := fun u ↦ ⟨eJ.symm u.val, (hA_iff (eJ.symm u.val)).mpr (by simp [u.property])⟩
-        left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.val)
-        right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.val) }
-    let eR : {t : Fin (r - p) // t ∉ A1} ≃ {u : ↥(interval L p r) // u ∉ A2} :=
-      { toFun := fun t ↦ ⟨eJ t.val, fun h ↦ t.property ((hA_iff t.val).mpr h)⟩
-        invFun := fun u ↦ ⟨eJ.symm u.val, fun h ↦
-          u.property (by simpa using (hA_iff (eJ.symm u.val)).mp h)⟩
-        left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.val)
-        right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.val) }
+    let eL : {t // t ∈ A1} ≃ {u // u ∈ A2} := eJ.toEquiv.subtypeEquiv hA_iff
+    let eR : {t // t ∉ A1} ≃ {u // u ∉ A2} := eJ.toEquiv.subtypeEquiv fun t ↦ (hA_iff t).not
     let fL := Equiv.piCongrLeft' (fun _ ↦ Fin q) eL
     let fR := Equiv.piCongrLeft' (fun _ ↦ Fin q) eR
     have hmat : cutMatrix A1 (intervalReadVec hpr hrL (vectors i)) =

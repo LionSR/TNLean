@@ -294,91 +294,36 @@ private theorem operatorSchmidtRank_cutOperator_collarBlock_le
   simpa only [mul_one] using
     (Matrix.operatorSchmidtRank_mul_le _ _).trans (Nat.mul_le_mul hL h2)
 
-/-- Across a cut inside the left collar (`j ≤ a`), every collar block fixes the
-left-side configuration and has operator Schmidt rank at most one. Supporting
-ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
-private theorem operatorSchmidtRank_cutOperator_collarBlock_left_le_one
-    {N L q : ℕ} (a j : ℕ) (hj : j ≤ a)
+/-- Across a cut whose region `S` lies in the collars, every collar block fixes the configuration
+on `S` and has operator Schmidt rank at most one. Supporting ALVV, arXiv:1602.08828v2,
+Proposition 5.7, lines 1324–1333. -/
+private theorem operatorSchmidtRank_cutOperator_collarBlock_le_one
+    {N L q : ℕ} (a : ℕ) (S : Finset (Fin N)) (hS : ∀ v ∈ S, ¬(a ≤ v.val ∧ v.val < a + L))
     (Ψ : Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ)
     (η θ : MPOTensor.actualAffineRetainedConfig N L q a) :
     Matrix.operatorSchmidtRank
-        (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval N 0 j)
-          (collarBlock (L := L) a Ψ η θ)) ≤ 1 := by
+        (ManyBody.cutOperator (X := fun _ ↦ Fin q) S (collarBlock (L := L) a Ψ η θ)) ≤ 1 := by
   classical
-  let S := interval N 0 j
   let M := ManyBody.cutOperator (X := fun _ ↦ Fin q) S (collarBlock (L := L) a Ψ η θ)
-  let ηL : ManyBody.RegionConfig (fun _ : Fin N ↦ Fin q) S :=
-    fun v ↦ η ⟨v.val, by have hv := (mem_interval.mp v.property).2; omega⟩
-  let θL : ManyBody.RegionConfig (fun _ : Fin N ↦ Fin q) S :=
-    fun v ↦ θ ⟨v.val, by have hv := (mem_interval.mp v.property).2; omega⟩
-  have hfac : M = Matrix.single ηL θL (1 : ℂ) ⊗ₖ Matrix.operatorBlock M ηL θL := by
+  let res (ζ : MPOTensor.actualAffineRetainedConfig N L q a) :
+      ManyBody.RegionConfig (fun _ : Fin N ↦ Fin q) S := fun v ↦ ζ ⟨v.val, hS v.val v.property⟩
+  have hfac : M = Matrix.single (res η) (res θ) (1 : ℂ) ⊗ₖ
+      Matrix.operatorBlock M (res η) (res θ) := by
     ext ⟨σL, σR⟩ ⟨τL, τR⟩
     simp only [Matrix.kroneckerMap_apply, Matrix.single_apply, Matrix.operatorBlock]
-    by_cases h : ηL = σL ∧ θL = τL
+    by_cases h : res η = σL ∧ res θ = τL
     · rcases h with ⟨rfl, rfl⟩
       simp only [and_self, ↓reduceIte, one_mul]
     · rw [ite_eq_right h, zero_mul]
-      let σ : Fin N → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) S).symm (σL, σR)
-      let τ : Fin N → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) S).symm (τL, τR)
-      change collarBlock (L := L) a Ψ η θ σ τ = 0
-      rw [collarBlock_apply]
-      refine ite_eq_right fun hcol ↦ h ⟨?_, ?_⟩
+      refine (collarBlock_apply (L := L) a Ψ η θ _ _).trans (ite_eq_right fun hcol ↦ h ⟨?_, ?_⟩)
       · funext v
-        have hv := congrFun hcol.1 ⟨v.val, by have hlt := (mem_interval.mp v.property).2; omega⟩
-        simpa [ηL, σ, ManyBody.cutEquiv, v.property] using hv.symm
+        simpa [res, ManyBody.cutEquiv, v.property] using
+          (congrFun hcol.1 ⟨v.val, hS v.val v.property⟩).symm
       · funext v
-        have hv := congrFun hcol.2 ⟨v.val, by have hlt := (mem_interval.mp v.property).2; omega⟩
-        simpa [θL, τ, ManyBody.cutEquiv, v.property] using hv.symm
-  rw [show ManyBody.cutOperator (X := fun _ ↦ Fin q) S (collarBlock (L := L) a Ψ η θ) = M from rfl,
-    hfac]
-  exact Matrix.operatorSchmidtRank_kronecker_le_one _ _
-
-/-- Across a cut inside the right collar (`a + L ≤ j`), every collar block fixes
-the right-side configuration and has operator Schmidt rank at most one.
-Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
-private theorem operatorSchmidtRank_cutOperator_collarBlock_right_le_one
-    {N L q : ℕ} (a j : ℕ) (hj : a + L ≤ j)
-    (Ψ : Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ)
-    (η θ : MPOTensor.actualAffineRetainedConfig N L q a) :
-    Matrix.operatorSchmidtRank
-        (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval N 0 j)
-          (collarBlock (L := L) a Ψ η θ)) ≤ 1 := by
-  classical
-  let S := interval N 0 j
-  let M := ManyBody.cutOperator (X := fun _ ↦ Fin q) S (collarBlock (L := L) a Ψ η θ)
-  let ηR : ManyBody.ComplConfig (fun _ : Fin N ↦ Fin q) S :=
-    fun v ↦ η ⟨v.val, by
-      have hv : ¬(0 ≤ v.val.val ∧ v.val.val < j) := mt mem_interval.mpr v.property
-      omega⟩
-  let θR : ManyBody.ComplConfig (fun _ : Fin N ↦ Fin q) S :=
-    fun v ↦ θ ⟨v.val, by
-      have hv : ¬(0 ≤ v.val.val ∧ v.val.val < j) := mt mem_interval.mpr v.property
-      omega⟩
-  let Lblk : Matrix (ManyBody.RegionConfig (fun _ : Fin N ↦ Fin q) S)
-      (ManyBody.RegionConfig (fun _ : Fin N ↦ Fin q) S) ℂ :=
-    Matrix.of fun σL τL ↦ M (σL, ηR) (τL, θR)
-  have hfac : M = Lblk ⊗ₖ Matrix.single ηR θR (1 : ℂ) := by
-    ext ⟨σL, σR⟩ ⟨τL, τR⟩
-    simp only [Matrix.kroneckerMap_apply, Matrix.single_apply, Lblk, Matrix.of_apply]
-    by_cases h : ηR = σR ∧ θR = τR
-    · rcases h with ⟨rfl, rfl⟩
-      simp only [and_self, ↓reduceIte, mul_one]
-    · rw [ite_eq_right h, mul_zero]
-      let σ : Fin N → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) S).symm (σL, σR)
-      let τ : Fin N → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) S).symm (τL, τR)
-      change collarBlock (L := L) a Ψ η θ σ τ = 0
-      rw [collarBlock_apply]
-      refine ite_eq_right fun hcol ↦ h ⟨?_, ?_⟩
-      · funext v
-        have hv : ¬(0 ≤ v.val.val ∧ v.val.val < j) := mt mem_interval.mpr v.property
-        have h1 := congrFun hcol.1 ⟨v.val, by omega⟩
-        simpa [ηR, σ, ManyBody.cutEquiv, v.property] using h1.symm
-      · funext v
-        have hv : ¬(0 ≤ v.val.val ∧ v.val.val < j) := mt mem_interval.mpr v.property
-        have h1 := congrFun hcol.2 ⟨v.val, by omega⟩
-        simpa [θR, τ, ManyBody.cutEquiv, v.property] using h1.symm
-  rw [show ManyBody.cutOperator (X := fun _ ↦ Fin q) S (collarBlock (L := L) a Ψ η θ) = M from rfl,
-    hfac]
+        simpa [res, ManyBody.cutEquiv, v.property] using
+          (congrFun hcol.2 ⟨v.val, hS v.val v.property⟩).symm
+  change Matrix.operatorSchmidtRank M ≤ 1
+  rw [hfac]
   exact Matrix.operatorSchmidtRank_kronecker_le_one _ _
 
 /-- Bond-dimension bound for each collar-projected middle word operator. -/
@@ -414,11 +359,16 @@ private theorem isOpenMPS_collarBlock_twoMarkerMiddleFactor
   intro cut hcut0 hcutN
   have hone : 1 ≤ (B + 2) ^ k := one_le_pow₀ (by omega)
   by_cases hL : cut ≤ aNat
-  · exact (operatorSchmidtRank_cutOperator_collarBlock_left_le_one
-      (L := Lnat) aNat cut hL _ η θ).trans hone
+  · refine (operatorSchmidtRank_cutOperator_collarBlock_le_one
+      (L := Lnat) aNat _ (fun v hv ↦ ?_) _ η θ).trans hone
+    have := (mem_interval.mp hv).2
+    omega
   · by_cases hR : aNat + Lnat ≤ cut
-    · exact (operatorSchmidtRank_cutOperator_collarBlock_right_le_one
-        (L := Lnat) aNat cut hR _ η θ).trans hone
+    · rw [← Entropy.operatorSchmidtRank_cutOperator_compl_eq]
+      refine (operatorSchmidtRank_cutOperator_collarBlock_le_one
+        (L := Lnat) aNat _ (fun v hv ↦ ?_) _ η θ).trans hone
+      have := mt mem_interval.mpr (Finset.mem_compl.mp hv)
+      omega
     · let S := interval Nnat 0 cut
       have hcutCore : 0 < cut - aK ∧ cut - aK < Lcore := by omega
       have hwin : ∀ u : Fin Lcore,

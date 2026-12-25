@@ -231,33 +231,14 @@ theorem cost_genericMergeTreeProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQue
     (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     FreeM.cost o ALVVQuery.queryCost (genericMergeTreeProgram width hwidth nodeStep p r hpr hrL) ≤
       max 1 (r - p) * (leafSpaceCost q width + Cnode) := by
-  let Cleaf := leafSpaceCost q width
-  suffices hstrong : ∀ n p r (hpr : p ≤ r) (hrL : r ≤ L), r - p = n →
-      FreeM.cost o ALVVQuery.queryCost
-          (genericMergeTreeProgram width hwidth nodeStep p r hpr hrL) + Cnode ≤
-        max 1 (r - p) * (Cleaf + Cnode) from
-    Nat.le_of_add_right_le (hstrong (r - p) p r hpr hrL rfl)
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    intro p r hpr hrL hlen
-    rw [genericMergeTreeProgram]
-    split_ifs with hshort
-    · rw [FreeM.cost_lift]
-      exact (one_mul _).symm.trans_le (Nat.mul_le_mul_right _ (le_max_left 1 _))
-    · have hpk : p ≤ p + (r - p) / 2 := by omega
-      have hkr : p + (r - p) / 2 ≤ r := by omega
-      have h1 := ih (p + (r - p) / 2 - p) (by omega) p (p + (r - p) / 2) hpk (hkr.trans hrL) rfl
-      have h2 := ih (r - (p + (r - p) / 2)) (by omega) (p + (r - p) / 2) r hkr hrL rfl
-      have hm1 : max 1 (p + (r - p) / 2 - p) = p + (r - p) / 2 - p := by omega
-      have hm2 : max 1 (r - (p + (r - p) / 2)) = r - (p + (r - p) / 2) := by omega
-      have hm : max 1 (r - p) = (p + (r - p) / 2 - p) + (r - (p + (r - p) / 2)) := by omega
-      rw [hm1] at h1; rw [hm2] at h2; rw [hm, Nat.add_mul, FreeM.cost_bind, FreeM.cost_bind]
-      have hst := hstep p (p + (r - p) / 2) r hpk hkr hrL (by omega)
-        (FreeM.eval o (genericMergeTreeProgram width hwidth nodeStep p (p + (r - p) / 2) hpk
-          (hkr.trans hrL)))
-        (FreeM.eval o (genericMergeTreeProgram width hwidth nodeStep (p + (r - p) / 2) r hkr hrL))
-      omega
+  refine le_of_interval_halving (fun p r hpr hrL ↦ FreeM.cost o ALVVQuery.queryCost
+    (genericMergeTreeProgram width hwidth nodeStep p r hpr hrL)) hwidth
+    (fun p r hpr hrL hshort ↦ ?_) (fun p r hpr hrL hlong ↦ ?_) p r hpr hrL
+  · rw [genericMergeTreeProgram, dite_eq_left_of_eq_true (eq_true hshort), FreeM.cost_lift]
+    exact le_rfl
+  · rw [genericMergeTreeProgram, dite_eq_right_of_eq_false (eq_false hlong.not_ge),
+      FreeM.cost_bind, FreeM.cost_bind, ← Nat.add_assoc]
+    exact Nat.add_le_add_left (hstep _ _ _ _ _ _ _ _ _) _
 
 /-- One round of a merge on `[p, r)`: sample `s` vectors of `W`, apply all words of length `power`
 in the operators `fam`, and trim to dimension at most `dOut`. The numbers `dIn` and `BIn` bound the
