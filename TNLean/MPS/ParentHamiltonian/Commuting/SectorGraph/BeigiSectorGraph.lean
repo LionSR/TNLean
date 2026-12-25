@@ -259,8 +259,7 @@ coordinates.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, equation (2), page 3. -/
 theorem singleKrausMap_groundBondProduct (F : BeigiSectorGraphData A)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.unitaryᴴ)
         ((List.ofFn fun i : Fin N ↦
           ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
@@ -274,7 +273,6 @@ theorem singleKrausMap_groundBondProduct (F : BeigiSectorGraphData A)
             (star (F.unitary ⊗ₖ F.unitary) *
               twoSiteParentGroundProjectorMatrix A *
                 (F.unitary ⊗ₖ F.unitary)))).prod := by
-  have : NeZero N := ⟨by omega⟩
   have hUstarU : F.unitaryᴴ * F.unitary = 1 := by
     simpa only [Matrix.star_eq_conjTranspose] using
       Unitary.star_mul_self_of_mem F.unitary_mem
@@ -285,12 +283,10 @@ theorem singleKrausMap_groundBondProduct (F : BeigiSectorGraphData A)
   simpa only [groundBond, transformedGroundBond] using hprod
 
 private theorem groundBondEmbeddings_commute (F : BeigiSectorGraphData A)
-    {N : ℕ} (hN : 2 ≤ N) (i j : Fin N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) (i j : Fin N) :
     Commute
       (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i) (groundBond A))
       (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN j) (groundBond A)) := by
-  have : NeZero N := ⟨by omega⟩
   classical
   let W := (Matrix.piKronecker fun _ : Fin N ↦ F.unitaryᴴ)
   let G : Fin N → Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ := fun n ↦
@@ -339,11 +335,9 @@ private theorem groundBondEmbeddings_commute (F : BeigiSectorGraphData A)
   exact hback
 
 private theorem parentRingInteraction_term_commute (F : BeigiSectorGraphData A)
-    {N : ℕ} (hN : 2 ≤ N) (i j : Fin N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) (i j : Fin N) :
     Commute (Matrix.toLin' ((parentRingInteraction A 2 N).term i))
       (Matrix.toLin' ((parentRingInteraction A 2 N).term j)) := by
-  have : NeZero N := ⟨by omega⟩
   classical
   let G : Fin N → Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ := fun n ↦
     ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN n) (groundBond A)
@@ -380,20 +374,16 @@ private theorem parentRingInteraction_term_commute (F : BeigiSectorGraphData A)
   exact add_left_cancel (add_left_cancel (add_left_cancel hcomp))
 
 private theorem commute_toEuclideanLin_parentRingInteraction_term
-    (F : BeigiSectorGraphData A) {N : ℕ} (hN : 2 ≤ N) (i j : Fin N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (F : BeigiSectorGraphData A) {N : ℕ} [NeZero N] (hN : 2 ≤ N) (i j : Fin N) :
     Commute (Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i))
       (Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term j)) := by
-  have : NeZero N := ⟨by omega⟩
   have hraw := F.parentRingInteraction_term_commute hN i j
   exact hraw.map (LinearEquiv.conjAlgEquiv ℂ (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N)).symm)
 
 private theorem sum_toEuclideanLin_parentRingInteraction_term (A : MPSTensor d D)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] :
     ∑ i : Fin N, Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) =
       Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian := by
-  have : NeZero N := ⟨by omega⟩
   rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
 
 private theorem edgeProjector_trace (F : BeigiSectorGraphData A)
@@ -405,8 +395,7 @@ private theorem edgeProjector_trace (F : BeigiSectorGraphData A)
   exact (F.edgeProjector_isProj a b).trace
 
 private theorem transformedGroundBondProduct_trace (F : BeigiSectorGraphData A)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Matrix.trace
         (List.ofFn fun i : Fin N ↦
           ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
@@ -415,7 +404,6 @@ private theorem transformedGroundBondProduct_trace (F : BeigiSectorGraphData A)
       ∑ k : Fin N → Fin F.sectorCount,
         (↑(∏ n : Fin N,
           Module.finrank ℂ (F.edgeGroundSpace (k n) (k (n + 1)))) : ℂ) := by
-  have : NeZero N := ⟨by omega⟩
   classical
   let e := Matrix.etaCyclicEdgeEquiv (N := N) F.leftDim F.rightDim F.sectorEquiv
   let edgeBlock (k : Fin N → Fin F.sectorCount) :
@@ -456,15 +444,13 @@ private theorem transformedGroundBondProduct_trace (F : BeigiSectorGraphData A)
       norm_cast
 
 private theorem groundBondProduct_trace (F : BeigiSectorGraphData A)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Matrix.trace
         (List.ofFn fun i : Fin N ↦
           ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i) (groundBond A)).prod =
       ∑ k : Fin N → Fin F.sectorCount,
         (↑(∏ n : Fin N,
           Module.finrank ℂ (F.edgeGroundSpace (k n) (k (n + 1)))) : ℂ) := by
-  have : NeZero N := ⟨by omega⟩
   classical
   let W := (Matrix.piKronecker fun _ : Fin N ↦ F.unitaryᴴ)
   let Q := (List.ofFn fun i : Fin N ↦
@@ -492,13 +478,11 @@ private theorem groundBondProduct_trace (F : BeigiSectorGraphData A)
         Matrix.one_mul]
     _ = _ := by rw [hconj]; exact htrace
 
-private theorem toLin'_groundBondProduct {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+private theorem toLin'_groundBondProduct {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Matrix.toLin' ((List.ofFn fun i : Fin N ↦
       ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i) (groundBond A)).prod) =
       (List.ofFn fun i : Fin N ↦
         1 - Matrix.toLin' ((parentRingInteraction A 2 N).term i)).prod := by
-  have : NeZero N := ⟨by omega⟩
   classical
   have hfactor (i : Fin N) : Matrix.toLin'
       (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i) (groundBond A)) =
@@ -523,15 +507,13 @@ private theorem toLin'_groundBondProduct {N : ℕ} (hN : 2 ≤ N) :
   funext i
   exact hfactor i
 
-private theorem conj_localComplementProduct {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+private theorem conj_localComplementProduct {N : ℕ} [NeZero N] :
     (LinearEquiv.conjAlgEquiv ℂ
       (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N)).symm)
         (List.ofFn fun i : Fin N ↦
           1 - Matrix.toLin' ((parentRingInteraction A 2 N).term i)).prod =
       (List.ofFn fun i : Fin N ↦
         1 - Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i)).prod := by
-  have : NeZero N := ⟨by omega⟩
   rw [map_list_prod, List.map_ofFn]
   apply congrArg List.prod
   apply congrArg List.ofFn
@@ -564,18 +546,16 @@ private noncomputable def complementProductTransport (A : MPSTensor d D)
       1 - Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i)).prod
     e := WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N)
     hMatrix := toLin'_groundBondProduct (A := A) hN
-    hES := conj_localComplementProduct (A := A) hN }
+    hES := conj_localComplementProduct (A := A) }
 
 private theorem localComplementProductES_trace (F : BeigiSectorGraphData A)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     LinearMap.trace ℂ (EuclideanSpace ℂ (Cfg d N))
         (List.ofFn fun i : Fin N ↦
           1 - Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i)).prod =
       ∑ k : Fin N → Fin F.sectorCount,
         (↑(∏ n : Fin N,
           Module.finrank ℂ (F.edgeGroundSpace (k n) (k (n + 1)))) : ℂ) := by
-  have : NeZero N := ⟨by omega⟩
   classical
   let transport := complementProductTransport A hN
   change LinearMap.trace ℂ (EuclideanSpace ℂ (Cfg d N)) transport.qES = _
@@ -591,18 +571,16 @@ private theorem localComplementProductES_trace (F : BeigiSectorGraphData A)
         F.groundBondProduct_trace hN
 
 private theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq_all_sequences
-    (F : BeigiSectorGraphData A) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (F : BeigiSectorGraphData A) {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
       ∑ k : Fin N → Fin F.sectorCount,
         ∏ n : Fin N, Module.finrank ℂ (F.edgeGroundSpace (k n) (k (n + 1))) := by
-  have : NeZero N := ⟨by omega⟩
   classical
   have hproj := LinearMap.isProj_ker_sum_listProd_one_sub
     (fun i : Fin N ↦ Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i))
     (fun i ↦ isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A _ i)
     (fun i j ↦ F.commute_toEuclideanLin_parentRingInteraction_term hN i j)
-  rw [sum_toEuclideanLin_parentRingInteraction_term A hN] at hproj
+  rw [sum_toEuclideanLin_parentRingInteraction_term A] at hproj
   have htrace := hproj.trace
   rw [F.localComplementProductES_trace hN] at htrace
   norm_cast at htrace
@@ -623,17 +601,15 @@ generalization to an explicit commutativity hypothesis, are recorded in
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section III. -/
 theorem mem_ker_parentHamiltonian_of_groundBondProduct_mulVec_eq_self
-    (F : BeigiSectorGraphData A) {N : ℕ} (hN : 2 ≤ N)
+    (F : BeigiSectorGraphData A) {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     (v : NSiteSpace (Fin d) N)
     (hv : ((List.ofFn fun i : Fin N ↦
       ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
         (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
           (finTwoArrowEquiv (Fin d)).symm
           (twoSiteParentGroundProjectorMatrix A))).prod).mulVec v = v) :
-    haveI : NeZero N := ⟨by omega⟩;
     v ∈ LinearMap.ker (Matrix.toLin' (parentRingInteraction A 2 N).hamiltonian) := by
   classical
-  have : NeZero N := ⟨by omega⟩
   let transport := complementProductTransport A hN
   have hraw : transport.qRaw v = v := by
     rw [← transport.hMatrix, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
@@ -648,7 +624,7 @@ theorem mem_ker_parentHamiltonian_of_groundBondProduct_mulVec_eq_self
     (fun i : Fin N ↦ Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i))
     (fun i ↦ isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A _ i)
     (fun i j ↦ F.commute_toEuclideanLin_parentRingInteraction_term hN i j)
-  rw [sum_toEuclideanLin_parentRingInteraction_term A hN] at hproj
+  rw [sum_toEuclideanLin_parentRingInteraction_term A] at hproj
   have hkerES : transport.e.symm v ∈
       LinearMap.ker (Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian) :=
     hproj.mem_iff_map_id.mpr hfixES

@@ -20,6 +20,7 @@ import QICLean.Analysis.Projection.CoordinateRangeProjector
 import QICLean.Analysis.Subspace.FamilyImage
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Long-interval fourth-order soft-truncated `Generate` MPO word family for the low-density tree
@@ -142,16 +143,6 @@ def IsSoftLDLongIntervalWordFamily {L q : ℕ} (hq : 2 ≤ q) (w etaMax : ℝ)
 
 /-! ## Per-cutoff window bracketing and word-power viability -/
 
-/-- Below the least eigenvalue the low-energy space is zero. -/
-theorem spectralSpanLE_eq_bot_of_lt_minEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]
-    [Nonempty ι] {H : Matrix ι ι ℂ} (hH : H.IsHermitian) {c : ℝ}
-    (hc : c < minEigenvalue hH) :
-    Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c = ⊥ := by
-  unfold Submodule.spectralSpanLE
-  rw [Submodule.span_eq_bot]
-  rintro x ⟨v, hv, rfl⟩
-  exact absurd (hv.trans_lt hc) (not_lt.mpr (minEigenvalue_le hH v))
-
 private lemma trivial_word_window_of_lt_three_w
     {ι mid ext : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] [Fintype mid] [DecidableEq mid]
     [Fintype ext] {H : Matrix ι ι ℂ} (hH : H.IsHermitian) {eta w : ℝ} {Dsingle n : ℕ}
@@ -161,7 +152,7 @@ private lemma trivial_word_window_of_lt_three_w
     HasLowEnergyWindow hH eta w Dsingle Tm W := by
   have hbot : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues
       (minEigenvalue hH + (eta - 3 * w)) = ⊥ :=
-    spectralSpanLE_eq_bot_of_lt_minEigenvalue hH (by linarith only [h3w])
+    hH.spectralSpanLE_eq_bot_of_lt_minEigenvalue (by linarith only [h3w])
   refine ⟨Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH + eta),
     ⊥, 0, le_rfl, bot_le, ?_, ?_, by norm_num, ?_⟩
   · rw [Submodule.isCloseTo_iff]

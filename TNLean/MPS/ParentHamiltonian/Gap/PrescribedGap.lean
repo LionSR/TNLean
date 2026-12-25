@@ -58,8 +58,7 @@ theorem hamiltonian_parentRingInteraction_gap_ge_one_sub_of_open_gap
     (hmη : 2 * ((R : ℝ) - 1) ^ 2 ≤ (m : ℝ) * η)
     (hOpen : HasGapAboveKernel
       (parentChainInteraction A R (m + R - 1)).hamiltonian ((1 - η / 2 : ℝ)))
-    (N : ℕ) (hN : 2 * m ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (N : ℕ) [NeZero N] (hN : 2 * m ≤ N) :
     HasGapAboveKernel (parentRingInteraction A R N).hamiltonian (1 - η) := by
   have hR' : (1 : ℝ) ≤ R := by exact_mod_cast hR
   have hmR' : (R : ℝ) ≤ m := by exact_mod_cast hmR
@@ -105,6 +104,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_parentRingInteract
     rw [openChainTailGroundProjection_comp_martingaleDifference]
     exact hDefect K
   intro m hm hmη N hN
+  have : NeZero N := ⟨by omega⟩
   refine hamiltonian_parentRingInteraction_gap_ge_one_sub_of_open_gap A (by omega) hm hη hηone
     (by simpa using hmη) ?_ N hN
   exact ManyBody.forall_hasEigenvalue_mono hcoef

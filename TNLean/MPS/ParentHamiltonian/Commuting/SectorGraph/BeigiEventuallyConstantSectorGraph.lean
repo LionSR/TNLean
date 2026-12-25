@@ -127,10 +127,8 @@ theorem isEdge_iff_edgeWeight_ne_zero (F : BeigiSectorGraphData A)
   · intro hweight hbot
     exact hweight (Submodule.finrank_eq_zero.mpr hbot)
 
-private theorem next_eq_add_one {N : ℕ} (hN : 0 < N) (i : Fin N) :
-    haveI : NeZero N := ⟨by omega⟩;
+private theorem next_eq_add_one {N : ℕ} [NeZero N] (hN : 0 < N) (i : Fin N) :
     FiniteWeightedDigraph.next hN i = i + 1 := by
-  have : NeZero N := ⟨by omega⟩
   apply Fin.ext
   simp [FiniteWeightedDigraph.next, Fin.add_def]
 
@@ -196,12 +194,10 @@ theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq_card_loop
     (F : BeigiSectorGraphData A)
     (hparent : ∃ c N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) = c)
-    {N : ℕ} (hN : 2 < N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 < N) :
     Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
       Fintype.card (Loop F.edgeWeight) := by
   have hNpos : 0 < N := by omega
-  have : NeZero N := ⟨by omega⟩
   have hconst := F.hasEventuallyConstantCycleWeightSum_of_parentGroundSpace hparent
   calc
     Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
@@ -223,8 +219,7 @@ theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq_card_loop_of_ha
     {P : SectorDecomposition (Fin d)} (F : BeigiSectorGraphData P.toTensor)
     (hBNT : HasBNTSectorData P)
     (hNNCPH : HasNNCPHGroundSpaces P.toTensor P.basis)
-    {N : ℕ} (hN : 2 < N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 < N) :
     Module.finrank ℂ
         (ManyBody.groundSpace (parentRingInteraction P.toTensor 2 N).hamiltonian 0) =
       Fintype.card (Loop F.edgeWeight) := by

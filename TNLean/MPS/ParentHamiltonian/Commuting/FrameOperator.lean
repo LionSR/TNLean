@@ -309,6 +309,7 @@ theorem isNNCPH_of_pairLift_groundSpaceFrame {A : MPTensor α (Fin D)} {c : ℝ}
     set k := ((c : ℂ)⁻¹)
     exact ((Commute.one_left _).sub_left (((Commute.one_right _)).sub_right
       ((hC.smul_left k).smul_right k))).eq
+  have : NeZero N := ⟨by omega⟩
   exact isNNCPH_of_adjacent_twoSite_commute (by omega) fun i =>
     parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute h₃ hN i
 

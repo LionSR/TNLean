@@ -229,13 +229,11 @@ This is the left-face transport for the local relation
 \([\tau_1(P_2),P_2]=0\) in arXiv:1606.00608, Definition 3.9, source lines
 517--524. -/
 theorem cyclicRestrictₗ_three_parentRingInteraction_term_left
-    {A : MPTensor α (Fin D)} {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
+    {A : MPTensor α (Fin D)} {N : ℕ} [NeZero N] (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
     (ψ : NSiteSpace α N) :
-    haveI : NeZero N := ⟨by omega⟩;
     cyclicRestrictₗ 3 i τ (Matrix.toLin' ((parentRingInteraction A 2 N).term i) ψ) =
       Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3))
         (cyclicRestrictₗ 3 i τ ψ) := by
-  have : NeZero N := ⟨by omega⟩
   ext σ
   simp only [cyclicRestrictₗ_apply]
   rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, parentRingInteraction_term_mulVec_apply_of_le A
@@ -267,14 +265,12 @@ This is the right-face transport for the local relation
 \([\tau_1(P_2),P_2]=0\) in arXiv:1606.00608, Definition 3.9, source lines
 517--524. -/
 theorem cyclicRestrictₗ_three_parentRingInteraction_term_right
-    {A : MPTensor α (Fin D)} {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
+    {A : MPTensor α (Fin D)} {N : ℕ} [NeZero N] (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
     (ψ : NSiteSpace α N) :
-    haveI : NeZero N := ⟨by omega⟩;
     cyclicRestrictₗ 3 i τ
         (Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) ψ) =
       Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3))
         (cyclicRestrictₗ 3 i τ ψ) := by
-  have : NeZero N := ⟨by omega⟩
   ext σ
   simp only [cyclicRestrictₗ_apply]
   rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
@@ -324,13 +320,11 @@ theorem parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_on
           Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) =
         Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) *
             Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3)))
-    {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 3 ≤ N) (i : Fin N) :
     Matrix.toLin' ((parentRingInteraction A 2 N).term i) *
         Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) =
       Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) *
           Matrix.toLin' ((parentRingInteraction A 2 N).term i) := by
-  have : NeZero N := ⟨by omega⟩
   apply LinearMap.ext
   intro ψ
   funext σ
@@ -355,6 +349,7 @@ Source: arXiv:1606.00608, Definition 3.9, lines 517--524, and Theorem 3.10, line
 theorem isNNCPH_of_hasOverlappingTwoSiteCommutation {A : MPTensor α (Fin D)}
     (h : HasOverlappingTwoSiteCommutation (parentInteraction A 2) (parentInteraction A 2))
     {N : ℕ} (hN : 2 < N) : IsNNCPH A N :=
+  have := NeZero.of_gt hN
   isNNCPH_of_adjacent_twoSite_commute hN.le <|
     parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute
       (term_two_three_zero_one_commute_of_overlapping_two_site_commutation A h) hN

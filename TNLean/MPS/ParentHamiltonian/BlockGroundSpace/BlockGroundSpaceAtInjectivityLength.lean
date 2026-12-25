@@ -264,10 +264,9 @@ MPS span as its kernel, including at the minimal ring length \(S+1\).
 Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2126--2129. -/
 theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
+    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ} [NeZero N]
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
         (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
@@ -283,8 +282,9 @@ theorem hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleS
     (hμ : ∀ j, μ j ≠ 0) {S L : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hSL : S + 1 ≤ L) :
     HasParentHamiltonianGroundSpaceSpanning (toTensorFromBlocks (μ := μ) A) L A :=
-  fun _ hN ↦ ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop
-    μ A hμ hS hSpan hSL hN.le
+  fun _ hN ↦
+    have := NeZero.of_gt hN
+    ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop μ A hμ hS hSpan hSL hN.le
 
 open scoped Matrix ComplexOrder in
 /-- **PGVWC07, Theorem 12** (`2blocks.2`). For pairwise inequivalent blocks, each injective at
@@ -299,10 +299,9 @@ Source: arXiv:quant-ph/0608197, lines 1424--1456. -/
 theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_isNBlkInjective [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0)
-    {L₀ L N : ℕ} (hL₀ : 0 < L₀) (hC1 : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
+    {L₀ L N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (hC1 : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
     (hDistinct : BlocksNotGaugePhaseEquiv A)
     (hRange : max L₀ (3 * (r - 1) * (L₀ + 1)) + 1 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
         (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
