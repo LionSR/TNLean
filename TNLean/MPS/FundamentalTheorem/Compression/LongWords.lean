@@ -28,8 +28,6 @@ the count `Matrix.entry_evalWord_eq_zero_of_lt` behind the nilpotency of the rem
 ## Main results
 
 * `Matrix.entry_evalWord_eq_zero_of_blockDiag'_eq_zero`: the chain count.
-* `MPSTensor.MultiBlockCompression.conjMatrix_evalWord_eq_zero_of_lt`: block triangularity of
-  `B̂^w`.
 * `MPSTensor.MultiBlockCompression.conjMatrix_evalWord_eq_zero_of_forall_notMem`: long words in a
   triangular form, the vanishing of `(B̂^w)_{pq}` when no block slot sits in `[p, q]` and `|w| ≥ z`.
 * `MPSTensor.MultiBlockCompression.conjMatrix_evalWord_eq_zero_of_forall_lt_row`,
@@ -56,13 +54,6 @@ namespace MultiBlockCompression
 
 variable {α : Type*} {DB : ℕ} {ι : Type*} {D : ι → ℕ} [DecidableEq ι] {B : MPTensor α (Fin DB)}
   {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))} (P : MultiBlockCompression B S C)
-
-/-- **Block triangularity of a word** in the coordinates of a multi-block compression: the
-entry `(B̂^w)_{xy}` vanishes when `x` sits at a later position than `y`. -/
-theorem conjMatrix_evalWord_eq_zero_of_lt (w : List α) {x y : BlockSpace D S P.z}
-    (hyx : P.ord y.1 < P.ord x.1) : conjMatrix P.gauge (Kraus.evalWord B w) x y = 0 := by
-  rw [← evalWord_conjMatrix]
-  exact Matrix.blockTriangular_evalWord P.triangular w hyx
 
 /-- If every position in `[p, q]` carries a zero slot, the interval has at most `z` positions. -/
 theorem le_add_z_of_forall_notMem {p q : Fin (S.card + P.z)}

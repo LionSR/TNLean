@@ -24,7 +24,6 @@ proved separately before.
 | `splitRegisterQCA`, its propagation and its index (`SupportAlgebra/SiteDependentSplitRegister.lean`) | the registers are taken as the sites, and the automorphism is a composite of two `quasiLocalEquivOfFibers`; the index follows from `embeddedEvenSupportAlgebra_eq_of_split` in place of a computation of matrix entries |
 | the comparison of regions in `HasFinitePropagation.gnvwIndex_trans` and `PropagatesWithin.gnvwIndex_blocked` (`SupportAlgebra/GNVWGroupHomomorphism.lean`, `SupportAlgebra/GNVWRegroupingInvariance.lean`) | rewriting with the images under completed equivalences; two copies of two private lemmas are gone |
 | `quasiLocalSupportedIn_iff_commute_disjoint` (`QuasiLocal/SiteQuasiLocalCommutant.lean`) | unitarity by `Unitary.map_mem` |
-| `boundaryState_invariant_of_virtualUnitary_of_irreducible` (`MPS/Transfer/Correlation/StringOrderAux.lean`) | the invariance of the transfer map under unitary mixing, applied to the adjoint family |
 | `twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible` (same file) | mixed-transfer rigidity applied to the adjoint families, which are already trace-preserving |
 | the string-order criterion for continuous symmetries (`MPS/Symmetry/StringOrder/ContinuousSymmetryCriterion.lean`) | virtual unitaries are scalars by `twistedTransfer_peripheral_eq_of_primitive` |
 
