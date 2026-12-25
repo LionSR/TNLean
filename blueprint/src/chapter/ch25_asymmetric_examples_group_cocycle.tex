@@ -219,17 +219,23 @@ $U_g$ applied after $U_h$.
 \begin{lemma}[Unit law]
     \label{thm:asymex_group_cocycle_one}
     \lean{MPOTensor.GroupCocycle.mpo_tensor_one,
+        MPOTensor.GroupCocycle.mpo_tensor_one_of_isMulCocycle₃,
         MPOTensor.GroupCocycle.wGate_one,
         MPOTensor.GroupCocycle.shift_one}
     \leanok
-    \uses{thm:asymex_group_cocycle_kernel,def:mpug_scalar_cochains}
+    \uses{thm:asymex_group_cocycle_kernel,thm:asymex_group_cocycle_mul,def:mpug_scalar_cochains}
     If $\omega$ is normalized, then $W_e=1$ and $U_e=1$ for every $N>0$.
+    For a three-cocycle $\omega$, normalized or not, $U_e=1$ for every
+    $N>0$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     Normalization in the first argument makes every factor of $W_e$ and of
-    $\phi_e(t)$ equal to one, and the shift by $e$ is the identity.
+    $\phi_e(t)$ equal to one, and the shift by $e$ is the identity. For a
+    three-cocycle, the product law of the phases behind
+    Lemma~\ref{thm:asymex_group_cocycle_mul} at $g=h=e$ reads
+    $\phi_e(t)^2=\phi_e(t)$, so $\phi_e(t)=1$.
 \end{proof}
 
 \begin{lemma}[Unitarity and the adjoint law]
@@ -243,8 +249,8 @@ $U_g$ applied after $U_h$.
     \uses{thm:asymex_group_cocycle_kernel,thm:asymex_group_cocycle_mul,thm:asymex_group_cocycle_one,def:mpug_positive_mpu}
     If every value of $\omega$ has modulus one, then $U_g$ is unitary for
     every $g\in G$ and every $N>0$, so $\hat T_g$ is a matrix product
-    unitary on nonempty chains. When $\omega$ is a normalized
-    three-cocycle, $U_g^\dagger=U_{g^{-1}}$ for every $N>0$.
+    unitary on nonempty chains. If moreover $\omega$ is a
+    three-cocycle, then $U_g^\dagger=U_{g^{-1}}$ for every $N>0$.
 \end{lemma}
 
 \begin{proof}
@@ -314,7 +320,7 @@ identified half sites carries $O_g$ to $U_g$.
               with $\mathcal P=\sum_g\ket{g,g}\bra{g,g}$, an orthogonal
               projector;
         \item if $\omega$ is a three-cocycle, then $O_gO_h=O_{gh}$;
-        \item if $\omega$ is a normalized three-cocycle with values of unit
+        \item if $\omega$ is a three-cocycle with values of unit
               modulus, then $O_g^\dagger=O_{g^{-1}}$;
         \item $U_g=\Gamma O_g\Gamma^\dagger$.
     \end{enumerate}
@@ -566,8 +572,8 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
               $g\in G$, $x\in X$, and $p\in G\times G$, so $(V_{g,x},W_{g,x})$
               reduces $T_g\cdot A_x$ onto $A_{g\cdot x}$;
         \item on every periodic chain of length $N>0$,
-              $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$, and if $\omega$
-              is normalized then $O_e\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$;
+              $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$, and in particular
+              $O_e\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$;
         \item the two action trees satisfy
               $V^{\mathrm{act}}_{g,h,x}=(L^x_{g,h})^{-1}V^{\mathrm{fuse}}_{g,h,x}$
               identically, and the $L$-symbol of the block action is $L^{-1}$.
@@ -584,8 +590,7 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     $(T_g\cdot A_x)^p=W_{g,x}A_{g\cdot x}^pV_{g,x}$, from which the left and
     right zippers, word reduction, and periodic invariance
     $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$ follow by cyclicity of
-    the trace. Since $O_e$ projects onto the image of $\Gamma^\dagger$ for
-    normalized $\omega$, $O_e\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$. Evaluating
+    the trace. Evaluating
     both action trees on bond triples $(a,b,c)$ restricts to $b=c$ and $a=hb$,
     where compatibility of $L$ at $(b^{-1}\cdot x,g,h,b)$ yields the scalar
     $(L^x_{g,h})^{-1}$; uniqueness of the $L$-symbol for normal blocks then
@@ -841,7 +846,7 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     \uses{def:asymex_group_cocycle_printed_coset_mps,lem:asymex_group_cocycle_coset_mps_symmetry,def:gauge_equiv}
     Let $\omega$ be a three-cocycle and $L$ a compatible $L$-symbol on $X$.
     \begin{enumerate}
-        \item For normalized $\omega$ and every $N>0$, the printed state
+        \item For every $N>0$, the printed state
               projects onto the group-bond state:
               $O_e\ket{\psi_{A_x^{\mathrm{pr}}}}=\ket{\psi_{A_x}}$ and
               $O_g\ket{\psi_{A_x^{\mathrm{pr}}}}=\ket{\psi_{A_{g\cdot x}}}$.
