@@ -591,14 +591,7 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
   have hHc_psd : Hc.PosSemidef := by
     rw [show Hc = ∑ q : TV, ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (Pc q) from
       ManyBody.Interaction.hamiltonian_ofPlace _ _]
-    have hsum : ∀ s : Finset TV,
-        (∑ q ∈ s, ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (Pc q)).PosSemidef := by
-      intro s; induction s using Finset.induction_on with
-      | empty => simpa using Matrix.PosSemidef.zero
-      | @insert q t hq ih =>
-        rw [Finset.sum_insert hq]
-        exact (ManyBody.posSemidef_place (hPc q).1).add ih
-    exact hsum Finset.univ
+    exact Matrix.posSemidef_sum _ fun q _ ↦ ManyBody.posSemidef_place (hPc q).1
   have hS_psd : S.PosSemidef :=
     (hHc_psd.kronecker Matrix.PosSemidef.one).add (Matrix.PosSemidef.one.kronecker (hHanc ι).1)
   have hconj : M * Hren * Mᴴ = S := by
@@ -610,31 +603,8 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
     ker_kronecker_tensorSum_of_ker_singleton hHc_psd (hHanc ι).1 hω (hHanc ι).2
   have hker_ren : (Matrix.toEuclideanLin Hren).ker = Gf := by
     have hM_lin : Matrix.toEuclideanLin M = Uren.toLinearMap := LinearEquiv.apply_symm_apply _ _
-    have hmap_ker : Submodule.map Uren.toLinearMap (Matrix.toEuclideanLin Hren).ker =
-        (Matrix.toEuclideanLin S).ker := by
-      ext y; simp only [Submodule.mem_map, LinearMap.mem_ker]
-      constructor
-      · rintro ⟨x, hx, rfl⟩; apply WithLp.ofLp_injective 2
-        have hx' : Hren *ᵥ x.ofLp = 0 := congrArg WithLp.ofLp hx
-        have hMx : (Uren x).ofLp = M *ᵥ x.ofLp :=
-          congrArg WithLp.ofLp (congrFun (congrArg DFunLike.coe hM_lin.symm) x)
-        change S *ᵥ (Uren x).ofLp = 0; rw [hMx, ← hconj, Matrix.mulVec_mulVec,
-          Matrix.mul_assoc (M * Hren), hM.1, Matrix.mul_one, ← Matrix.mulVec_mulVec,
-          hx', Matrix.mulVec_zero]
-      · intro hy; refine ⟨Uren.symm y, ?_, Uren.apply_symm_apply y⟩
-        apply WithLp.ofLp_injective 2
-        have hy' : S *ᵥ y.ofLp = 0 := congrArg WithLp.ofLp hy
-        have hMsy : M *ᵥ (Uren.symm y).ofLp = y.ofLp := by
-          have := congrArg WithLp.ofLp (congrFun (congrArg DFunLike.coe hM_lin) (Uren.symm y))
-          simpa using this
-        change Hren *ᵥ (Uren.symm y).ofLp = 0
-        rw [show Hren *ᵥ (Uren.symm y).ofLp = Mᴴ *ᵥ (S *ᵥ (M *ᵥ (Uren.symm y).ofLp)) by
-          simp only [Hren, Matrix.mulVec_mulVec, Matrix.mul_assoc], hMsy,
-          hy', Matrix.mulVec_zero]
-    ext x; have hx := SetLike.ext_iff.mp (hmap_ker.trans (hkerS.trans hmap.symm)) (Uren x)
-    simp only [Submodule.mem_map] at hx
-    exact ⟨fun h ↦ by obtain ⟨x', hx', hxx⟩ := hx.mp ⟨x, h, rfl⟩; exact Uren.injective hxx ▸ hx',
-      fun h ↦ by obtain ⟨x', hx', hxx⟩ := hx.mpr ⟨x, h, rfl⟩; exact Uren.injective hxx ▸ hx'⟩
+    rw [ker_toEuclideanLin_conjTranspose_mul_mul hM, hM_lin, hkerS, ← hmap,
+      Submodule.comap_map_eq_of_injective Uren.injective]
   have hker_eq : (Matrix.toEuclideanLin Hren).ker = (Matrix.toEuclideanLin Hplaq).ker :=
     hker_ren.trans hker_plaq.symm
   refine ⟨ι, Uloc, hM, hconj, hHren_psd, hker_ren, hker_eq,

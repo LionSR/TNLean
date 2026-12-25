@@ -79,6 +79,16 @@ theorem spectrum_conj_of_isUnitaryBetween {α β : Type*} [Fintype α] [Decidabl
       map_smul' := fun c X ↦ by simp only [Matrix.mul_smul, Matrix.smul_mul] }
   exact AlgEquiv.spectrum_eq φ A
 
+/-- The kernel of `Mᴴ S M` for a unitary `M` is the preimage under `M` of the kernel of `S`. -/
+theorem ker_toEuclideanLin_conjTranspose_mul_mul {α β : Type*} [Fintype α] [DecidableEq α]
+    [Fintype β] [DecidableEq β] {M : Matrix β α ℂ} (hM : M.IsUnitaryBetween) (S : Matrix β β ℂ) :
+    (Matrix.toEuclideanLin (Mᴴ * S * M)).ker =
+      (Matrix.toEuclideanLin S).ker.comap (Matrix.toEuclideanLin M) := by
+  have hinj : (Matrix.toEuclideanLin Mᴴ).ker = ⊥ := LinearMap.ker_eq_bot_of_inverse
+    (g := Matrix.toEuclideanLin M) (by rw [← Matrix.toLpLin_mul_same, hM.2, Matrix.toLpLin_one])
+  rw [Matrix.mul_assoc, Matrix.toLpLin_mul_same, LinearMap.ker_comp_of_ker_eq_bot _ hinj,
+    Matrix.toLpLin_mul_same, LinearMap.ker_comp]
+
 private theorem spectrum_diagonal_eq_range {α : Type*} [Fintype α] [DecidableEq α]
     (f : α → ℂ) : spectrum ℂ (Matrix.diagonal f) = Set.range f := by
   ext z; simp only [spectrum.mem_iff, Set.mem_range, Algebra.algebraMap_eq_smul_one]
@@ -509,23 +519,11 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
       (fun q ↦ isTorusLabelledPlaquetteParent_projector _ q),
       Submodule.map_span, ← Set.range_comp]; rfl
   let Uf := onSiteUnitary Wa
-  have hmap_ker : Submodule.map Uf.toLinearMap
-      (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet a)).ker =
-      (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀))).ker := by
-    ext y; simp only [Submodule.mem_map, LinearMap.mem_ker]
-    constructor
-    · rintro ⟨x, hx, rfl⟩; apply WithLp.ofLp_injective 2
-      have hx' : torusLabelledPlaquetteHamiltonianHet a *ᵥ x.ofLp = 0 := congrArg WithLp.ofLp hx
-      change torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀) *ᵥ (Wf *ᵥ x.ofLp) = 0
-      rw [← hHam, Matrix.mulVec_mulVec, Matrix.mul_assoc (Wf * _), hWf_ub.1, Matrix.mul_one,
-        ← Matrix.mulVec_mulVec, hx', Matrix.mulVec_zero]
-    · intro hy; refine ⟨Uf.symm y, ?_, Uf.apply_symm_apply y⟩
-      apply WithLp.ofLp_injective 2
-      have hy' : torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀) *ᵥ y.ofLp = 0 :=
-        congrArg WithLp.ofLp hy
-      change torusLabelledPlaquetteHamiltonianHet a *ᵥ (Wfᴴ *ᵥ y.ofLp) = 0
-      rw [hHa_eq, Matrix.mulVec_mulVec, Matrix.mul_assoc (Wfᴴ * _), hWf_ub.2, Matrix.mul_one,
-        ← Matrix.mulVec_mulVec, hy', Matrix.mulVec_zero]
+  have hker_comap : (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet a)).ker =
+      (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀))).ker.comap
+        Uf.toLinearMap := by
+    rw [hHa_eq, ker_toEuclideanLin_conjTranspose_mul_mul hWf_ub]
+    rfl
   have hker_a : (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet a)).ker =
       torusCommutingClosureSubspaceHet a := by
     have hmap_cl : Submodule.map Uf.toLinearMap (torusCommutingClosureSubspaceHet a) =
@@ -542,7 +540,7 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
       rw [Submodule.map_span, ← Set.range_comp, hU, Set.range_comp, Set.image_smul,
         Submodule.span_smul_eq_of_isUnit _ _
           (isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hR.ne'))]
-    rw [← Submodule.map_injective_of_injective Uf.injective |>.eq_iff, hmap_ker, hker0, hmap_cl]
+    rw [hker_comap, hker0, ← hmap_cl, Submodule.comap_map_eq_of_injective Uf.injective]
   have hff : (torusLabelledPlaquetteInteractionHet a).IsFrustrationFree := by
     refine ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot (hterm_psd a) ?_
     have hfin0 : 0 < Module.finrank ℂ
@@ -556,7 +554,9 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
       exact Nat.card_pos
     have hne : (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet a)).ker ≠ ⊥ :=
       fun hbot ↦ by
-        rw [← hmap_ker, hbot, Submodule.map_bot, finrank_bot] at hfin0
+        rw [← Submodule.map_comap_eq_of_surjective Uf.surjective
+          (Matrix.toEuclideanLin _).ker, ← hker_comap, hbot, Submodule.map_bot,
+          finrank_bot] at hfin0
         exact lt_irrefl 0 hfin0
     obtain ⟨ψ, hψ, hψ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
     exact (Submodule.ne_bot_iff _).2 ⟨ψ,
