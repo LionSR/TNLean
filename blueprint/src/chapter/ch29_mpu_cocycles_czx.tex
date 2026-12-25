@@ -898,7 +898,12 @@ boundary-spanning split-index state at sufficiently large ring size.
     the left coefficients onto the $\pm 1$ controlled-$Z$ parity sector
     matching $\chi(\omega)$; the resulting
     window-conditional operators $O_L$ and $O_R$ have the required supports,
-    charge $\chi(\omega)$, and action on $\ket{\psi_{\mathrm{SI}}(S,N)}$.
+    and $O_L$ has charge $\chi(\omega)$. Acting on
+    $\ket{\psi_{\mathrm{SI}}(S,N)}$, the operator $O_R$ inserts
+    $\rho(g_1)^{-1}$ on the bond before site $R+1$ and $O_L$ inserts
+    $\rho(g_1)$ on the bond before site $L$. Moving $\rho(g_1)$ through the
+    matrices of the sites $L,\ldots,R$ gives the factor
+    $\prod_{k=L}^R(-1)^{\sigma_k}$, and the two inserted matrices cancel.
 \end{proof}
 
 \begin{theorem}[Locally symmetric circuit invariance of split-index cohomology]

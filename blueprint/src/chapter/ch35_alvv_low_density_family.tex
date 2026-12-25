@@ -84,16 +84,3 @@ $F(c)=\mathbf1_{(-\infty,E_0+c]}(B)\mathcal H$.
     Set $t=\ell$ in Lemma~\ref{lem:ld_buffered_targets_independent}.
     Its norm ceiling is $3\ell+4\ell=7\ell$.
 \end{proof}
-
-\begin{lemma}[Buffered targets from a physical residual budget]
-    \label{lem:ld_buffered_targets}
-    \lean{TNLean.MPS.AreaLaw.exists_five_region_low_energy_targets_of_residual_budget}
-    \leanok
-    If $\xi\le1$ and $2(6+\eta_{\rm LD})\xi\le w^2/200$, the
-    targets in Lemma~\ref{lem:ld_buffered_targets_at_error} have the
-    stated comparisons with $\nu=1/200$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:ld_buffered_targets_at_error}
-    Set $\nu=1/200$.
-\end{proof}

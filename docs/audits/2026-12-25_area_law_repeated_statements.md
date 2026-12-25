@@ -38,3 +38,22 @@ polynomial of degree at most `k`. The derived forms are consequences of this pro
 | `exists_interval_physical_soft_truncation_residual` | `exists_interval_physical_scaled_soft_truncation_residual` at equal scales `t = m`; it has no lower bound on `m` |
 | `exists_interval_physical_soft_reverse_residual`, `exists_interval_physical_soft_residuals` | `exists_interval_physical_scaled_soft_residuals` at equal scales `t = m` |
 | `exists_five_region_physical_scaled_low_cluster` | `exists_five_region_independent_scaled_low_cluster` at threshold `t = ell` |
+
+## Soft replacements of several regions
+
+`HasSoftReplacements` states the simultaneous soft replacement of the outer and middle regions and
+its spectral data.
+
+| Removed | Replacement |
+|---------|-------------|
+| `exists_single_region_original_soft_truncation_residual` | `exists_single_region_soft_truncation_residuals`, which gives the residual on the original and on the soft window |
+
+## Soft improving families
+
+`HasSoftApproximants` states the approximants of the soft Hamiltonians by one tensor family, and
+`HasUniformSoftFamily` the resulting improving family.
+
+| Removed | Replacement |
+|---------|-------------|
+| `exists_uniform_physical_soft_filter_family` | `exists_uniform_physical_soft_improving_family`, whose conclusion contains it |
+| `exists_five_region_low_energy_targets_of_residual_budget` | `exists_five_region_low_energy_targets_of_residual_budget_at_error` at `delta = 1 / 200` |
