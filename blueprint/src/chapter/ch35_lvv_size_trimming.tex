@@ -1412,7 +1412,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
 
 \begin{lemma}[Properties of the family of minimizing boundary states]
     \label{thm:lvv_finite_boundary_selection}
-    \lean{TNLean.MPS.AreaLaw.boundaryMinimizer_spec,
+    \lean{TNLean.MPS.AreaLaw.isBoundaryProgramSolution_boundaryMinimizer,
         TNLean.MPS.AreaLaw.card_boundaryMinimizerFamily_le,
         TNLean.MPS.AreaLaw.norm_le_one_of_mem_boundaryMinimizerFamily,
         TNLean.MPS.AreaLaw.boundaryMinimizerFamily_subset_span}
@@ -1454,12 +1454,10 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \end{lemma}
 \begin{proof}
     \leanok
-    The chain Hilbert space and the left Hilbert space at every cut are both
-    one-dimensional.  A unit viable witness is therefore a scalar multiple
-    of the normalized chain vector.  Its support condition implies that
-    $S$ contains a nonzero vector, and any such vector spans the left Hilbert
-    space.  Taking this vector as the sole member of $T$ gives exact
-    viability.
+    The left Hilbert space at every cut is one-dimensional.  Since the unit
+    viable witness is not zero, $S$ contains a nonzero vector, and any such
+    vector spans the left Hilbert space.  Hence the normalized chain vector
+    itself is a witness for the family $T$ with this vector as its sole member.
 \end{proof}
 
 \begin{lemma}[Size trimming for the empty chain]
@@ -1474,9 +1472,8 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \end{lemma}
 \begin{proof}
     \leanok
-    The configuration space of the empty chain, and that of every left block
-    in it, consists of one point.  Hence the corresponding Hilbert spaces are
-    one-dimensional.  Viability supplies a nonzero member of
+    The configuration space of every left block of the empty chain consists of
+    one point.  Hence the left Hilbert space is one-dimensional.  Viability supplies a nonzero member of
     $\operatorname{Span}(S)$, so $S$ contains a nonzero vector.  Its singleton
     spans the left Hilbert space and is exactly viable.  This formulation
     avoids the quotients by the chain length used for nonempty chains.
@@ -1485,7 +1482,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \begin{definition}[Solutions of the convex program and admissible solvers]
     \label{def:lvv_boundary_program_solution}
     \lean{TNLean.MPS.AreaLaw.IsBoundaryProgramSolution,
-        TNLean.MPS.AreaLaw.isBoundaryProgramSolution_boundaryMinimizer,
         TNLean.MPS.AreaLaw.IsAdmissibleLeadingVector,
         TNLean.MPS.AreaLaw.isAdmissibleLeadingVector_boundaryLeadingVector,
         TNLean.MPS.AreaLaw.boundaryFamily,

@@ -49,6 +49,15 @@ lines or more in these and the remaining directories. No existing statement was 
 - `ProjectorFactorization/RelativeEntropyGain.lean`. The factorization hypothesis is passed on
   directly rather than restated.
 - `Approximation/MPSApproximation.lean`. The square root of the tail bound is the root of a square.
+- `ChebyshevAGSP/Normalization.lean`. The lower bounds of the three reference sums pass to the regional
+  sums of any two cuts `a + 1 ≤ l ≤ a + 3`, `a + s - 2 ≤ r ≤ a + s`. The enlarged and the reference
+  arrangement had a theorem each; `aklv_normalization_le_regions` contains both.
+- `ProjectorFactorization/LemmaOneConstant.lean`. The passage to a Hamiltonian of gap one is one private
+  lemma, used by Lemma 1 and by its positive form.
+- `ProjectorFactorization/IntervalMutualInformation.lean`. The position of the two intervals beside a cut
+  is one private lemma.
+- `LocalSolution/HierarchyApproximation.lean`. The count of states by the physical gap was proved with and
+  without an error; the exact statement is now deduced from the other.
 
 ## Read and left alone
 
@@ -80,6 +89,9 @@ parameter. An estimate up to an unspecified constant would prove a weaker statem
 - `Entropy/`: `chainAreaLawConst_le_mul_log_cube`.
 - `Approximation/`: `strip_bond_bound`.
 - `ViableSet/`: `bondTrimSet_witness_with_reserve`.
+- `LowEnergyAlgorithm/`: `finrank_spectralSpanLE_softTruncation_le`,
+  `exists_accuracy_physical_dg_viable_family`, `exists_five_region_soft_clusters`,
+  `norm_simultaneous_soft_reverse_residual`, `exists_improving_family_core`.
 
 Three further proofs were compared with their neighbours.
 

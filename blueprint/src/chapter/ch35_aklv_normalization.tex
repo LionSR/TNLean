@@ -47,7 +47,7 @@
 \begin{lemma}[The enlarged exterior sums and their supports]
     \label{thm:aklv_two_block_exterior_data}
     \lean{TNLean.MPS.AreaLaw.aklv_two_block_exterior_data,
-        TNLean.MPS.AreaLaw.aklv_normalization_le_two_block_regions}
+        TNLean.MPS.AreaLaw.aklv_normalization_le_regions}
     \leanok
     \uses{def:aklv_normalization_regions,def:aklv_two_block_truncation}
     Let $s\ge3$. In Definition~\ref{def:aklv_two_block_truncation}, take
@@ -57,6 +57,8 @@
     are supported on $[0,a+2)$ and ${[a+s-1,L)}$, respectively.
     If all bonds are positive, lower bounds $e_j\Id\le A_j$ remain
     lower bounds for the corresponding enlarged regional sums $C_j$.
+    The same holds, for every $s$, for the regional sums of any two cuts with
+    $a+1\le l\le a+3$ and $a+s-2\le r\le a+s$.
     These are the two enlarged exterior sums clipped after (5) in
     \cite[Section~6.1]{Arad2013AreaLaw}.
 \end{lemma}
@@ -67,6 +69,8 @@
     left reference bond set. The right enlarged set similarly adjoins
     $a+s-1$. The sums therefore have the stated forms. Each bond lies in
     the stated enlarged region, and subtracting a scalar identity preserves support.
+    For cuts in the stated ranges each reference bond set is contained in the
+    corresponding regional bond set, and the added bonds are positive.
 \end{proof}
 
 \begin{lemma}[A normalized physical two-block residual]
@@ -101,8 +105,7 @@
 
 \begin{lemma}[A normalized residual for the reference arrangement]
     \label{thm:aklv_normalized_reference_residual}
-    \lean{TNLean.MPS.AreaLaw.aklv_normalization_le_reference_regions,
-        TNLean.MPS.AreaLaw.exists_aklv_normalized_cut_residual,
+    \lean{TNLean.MPS.AreaLaw.exists_aklv_normalized_cut_residual,
         TNLean.MPS.AreaLaw.exists_aklv_normalized_reference_residual}
     \leanok
     \uses{def:aklv_normalization_regions,def:aklv_two_block_truncation}

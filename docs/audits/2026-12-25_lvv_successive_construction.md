@@ -36,6 +36,16 @@ not covered. No theorem of the paper changes its statement.
 - **Hypotheses of the size-trimming program** (same directory). The witness, the boundary point, the
   isometry and the tolerances of the canonical search are section variables; they were written out in
   eighteen theorems. The mathematical hypotheses are the same; some arguments change places.
+- **Rational output of a leading vector** (`RationalTensor/RationalOutput.lean`). Seven theorems, for a
+  general mesh, for the target error and for the exact and the coordinate form, are four with shared
+  hypotheses. The removed ones are the case `δ + 2 ξ` of the target error.
+- **One-dimensional left blocks** (`ViableSet/Basic.lean`). Sites with one state and the empty chain were
+  treated separately. Both only use that the left block is one-dimensional.
+- **Hamiltonians in cut coordinates** (`BoundaryState/`). The splitting `A ⊗ 1 + 1 ⊗ A' + K` was derived in
+  the trimming estimate and in the gluing estimate; it is
+  `exists_cutOperator_eq_kronecker_add_kronecker`.
+- `boundaryMinimizer_spec` wrote out the definition of `IsBoundaryProgramSolution`; only
+  `isBoundaryProgramSolution_boundaryMinimizer` remains.
 
 ## Read and left alone
 
