@@ -91,10 +91,6 @@ theorem smul_ofUnits (c : R) (L : List (R × m × n)) :
     rw [ofUnits_cons, smul_add, ih, smul_smul]
     exact (ofUnits_cons (c * p.1, p.2) _).symm
 
-theorem transpose_ofUnits (L : List (R × m × n)) : (ofUnits L)ᵀ = ofUnits (transposeUnits L) := by
-  ext x y
-  simp [ofUnits, transposeUnits, Function.comp_def, and_comm]
-
 theorem smul_single_eq_ofUnits [DecidableEq R] (c : R) (x : m) (y : n) :
     c • single x y 1 = ofUnits (singleUnit c x y) := by
   unfold singleUnit

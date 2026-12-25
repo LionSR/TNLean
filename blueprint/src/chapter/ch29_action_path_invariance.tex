@@ -177,10 +177,7 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
 
 \begin{lemma}[Mixed transfer spectrum and spectral action reductions]
     \label{lem:mpug_spectral_action_reduction}
-    \lean{TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_charpoly_roots,
-        TNLean.MPS.MixedTransferSpectrum.charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two,
-        TNLean.MPS.MixedTransferSpectrum.trace_eq_of_forall_trace_pow_eq_ge_two,
-        TNLean.MPS.MixedTransferSpectrum.fixesMPV_of_forall_ge_two,
+    \lean{TNLean.MPS.MixedTransferSpectrum.fixesMPV_of_forall_ge_two,
         TNLean.MPS.MixedTransferSpectrum.mixedMapLM_actTensor_charpoly_rootMultiplicity_eq,
         TNLean.MPS.MixedTransferSpectrum.simpleEigenvalue_one_pairing_ne_zero,
         TNLean.MPS.MixedTransferSpectrum.tendsto_normalized_fixedPoint_of_simpleEigenvalue_one,
@@ -201,7 +198,7 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
         TNLean.MPS.LSymbolSpectralReduction.exists_spectral_actionData}
     \leanok
     \discussion{10521}
-    \uses{lem:mpug_relative_l_is_cocycle,def:mpug_single_block_l_symbol}
+    \uses{lem:mpug_relative_l_is_cocycle,def:mpug_single_block_l_symbol,lem:asym_long_word_traces}
     Let $O_g$ ($g\in G$) be a normal representation of a finite group $G$ by
     matrix product operators, and let $A$ be a normal unital tensor with
     strictly positive invariant weight $\rho$ whose periodic states are fixed

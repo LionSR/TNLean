@@ -360,7 +360,7 @@ theorem cohomologousTo_of_sptFixedPointTensor [NeZero D]
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ' (NeZero.pos D))) =
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ (NeZero.pos D))) := by
-  refine cohomologousTo_of_isInjective _ sptFixedPointTensor_isInjective
+  refine cohomologousTo_of_isNormal _ sptFixedPointTensor_isInjective.isNormal
     (sptFixedPointAction ρ 1) (Nat.pos_of_ne_zero (NeZero.ne D))
     (ρ₁ := ρ) (ρ₂ := ρ')
     (fun g i => by simpa using twistedTensor_sptFixedPointTensor ρ 1 g i) ?_

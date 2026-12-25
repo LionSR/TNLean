@@ -1,0 +1,75 @@
+# Long proofs in the MPS core
+
+Proofs of 60 to 180 lines in `MPS/Tensor/`, `MPS/Transfer/`, `MPS/RFP/`, `MPS/CanonicalForm/`
+and `MPS/ParentHamiltonian/` were read for general results that already contain the argument, and for
+arguments written out in several files.
+
+## Arguments that occurred in several places
+
+- **Convergence of powers to a projection.** If `a p = p a = p` and `p` is idempotent, then
+  `(a - p) ^ n = a ^ n - p` for `n ≠ 0`, and a bound on the spectral radius of `a - p` gives a
+  geometric bound. `Algebra/PowerConvergence.lean` states this once. The transfer-map decay in
+  `Spectrum/QuantitativeGap.lean`, the fixed-point approximation, the correlation functions, the
+  Gram operator and the uncle transfer map use it.
+- **Peripheral spectrum of an irreducible left-canonical tensor.**
+  `exists_peripheralEigenvalues_mapLM_eq_setOf_pow_eq_one` gives the period `m` with peripheral
+  spectrum `{μ | μ ^ m = 1}`. The blocking theorem passed to the adjoint map in a weighted inner
+  product and took a common power of the peripheral eigenvalues. `SectorNormalization.lean` and
+  `LeftCanonical.lean` had rebuilt the period in the same way.
+- **Adjoint maps.** The spectrum of the adjoint family and the adjoint of a blocked map come from
+  `Kraus.peripheralEigenvalues_mapLM_conjTranspose` and the trace adjoint of
+  `Kraus.transferMap_block`. The files on cyclic sectors constructed a Frobenius inner product each
+  time.
+- **Cyclic sector decompositions.** Four existence theorems in three files listed the properties of the
+  projections and corner isomorphisms one by one, although `IsCyclicSectorDecompWith` states them. The
+  predicate now stands in `CyclicSectorRelation.lean` and all of them refer to it. That the sectors are
+  left-canonical, nonzero and reproduce the blocked vectors follows from the predicate by lemmas.
+- **Nearly orthogonal ground spaces.** `not_groundSpace_le_of_forall_norm_inner_le` replaces the same
+  argument in `PeriodicBlockSeparation.lean` and `GVBSMinimalGenerators.lean`.
+- **Perron eigenvectors and gauges.** The unital, left-canonical and diagonal gauges are the general
+  spectral gauge of QICLean, applied to the tensor or to its adjoint family.
+- **Cyclic path sum.** `trace_evalWord_eq_sum_cyclic` is `Matrix.trace_ofFn_prod_eq_sum_cyclic`.
+
+## Changed statements
+
+`exists_block_isPrimitive_of_TP_of_isIrreducibleFamily` assumed the positivity of the bond dimension
+twice, as `[NeZero D]` and as `0 < D`. The second hypothesis is removed.
+
+The existence theorems for cyclic sector decompositions conclude `IsCyclicSectorDecomp` or
+`IsCyclicSectorDecompWith`. Their hypotheses are the same, except that the versions for periodic tensors
+take `[NeZero m]`, which periodicity implies.
+`primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking` and
+`sectorBlocks_not_gaugePhaseEquiv_of_ne` take the predicate as a hypothesis. The first thereby assumes
+the commutation and trace relations, which it did not need. Neither assumes any longer that the
+sectors are nonzero, and the second no longer assumes that they are left-canonical.
+
+## Removed declarations
+
+The existence theorem and `cyclicNextOfPos` are superseded by the statements above. The others had no
+reference in Lean, the blueprint, the documentation or the scripts.
+
+| Removed | Replacement |
+|---------|-------------|
+| `MPOTensor.mul_firstSiteMatrix_apply` | none; `firstSiteMatrix_mul_apply` is the form in use |
+| `MPOTensor.sum_mul_trace_eq_trace_sum_smul` | none; linearity of the trace |
+| `MPSTensor.pos_of_wordTupleSpanTop_one` | none |
+| `TNLean.MPS.AreaLaw.Hastings.trace_cutProductState_mul_of_isSupportedOn_left` | `trace_cutProductState_mul_mul` with the right operator equal to one |
+| `TNLean.MPS.CanonicalForm.preservesCorner_of_adjoint_fixed_projection` | none; `MPSTensor.commutes_letters_of_adjoint_fixed_projection` gives the commutation it used |
+| `MPSTensor.exists_cyclic_sector_decomp_with_letter_after_blocking_of_isPeriodic` | `exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic`, which contains it |
+| `MPSTensor.cyclicNextOfPos` | `k + 1` in `Fin m` |
+| `MPSTensor.conjTranspose_kraus_setup` | none; `Kraus.isIrreducibleMap_mapLM_conjTranspose` and `Kraus.isUnital_conjTranspose` |
+
+## Read and left as it is
+
+- `isNBlkInjective_succ_of_cyclicSector_ne` and `exists_cyclic_wordSpan_eq_of_isPeriodic`: the length
+  is the quantitative count of words.
+- `exists_sector_form`, `hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal` and
+  `uncleTwoWallTransfer_factorization_bound`: constructions whose steps are specific to the result.
+- `uncleBoundaryLetter_mixedMapSpectralRadius_lt_one` proves the equality case of the
+  Kadison--Schwarz inequality for a mixed map through a block-diagonal family. QICLean has the direct
+  statement as the private theorem `intertwining_of_mixed_eigenvector`, which would shorten this proof
+  if it were public.
+- `exists_isIsometryOn_mul` and `exists_coeff_eq_of_cutRank_le`: constructions whose steps are
+  specific to the result.
+- `IsOpenMPS.extend_interval_by_configuration` and a common form of the gauge data in
+  `StringOrderAux.lean` can be shortened further. Another open pull request edits these files.

@@ -74,6 +74,8 @@ lines 432--455.
   `MPSTensor.isingHamiltonian_hasEigenvalue_firstExcited`,
   `MPSTensor.isingHamiltonian_isGapped_iff` :
   exact periodic spectral gap \(4\)
+* `MPSTensor.isingHamiltonian_add_field_unstable` : an arbitrarily weak field
+  \(\varepsilon\sum_i Z_i\) splits the two ground states by \(2\varepsilon N\)
 
 ## References
 * [arXiv:2011.12127](https://arxiv.org/abs/2011.12127) -- Cirac, Pérez-García,
@@ -480,6 +482,123 @@ is gapped at ground energy \(-N\) with spectral gap at least \(4\). -/
 theorem isingHamiltonian_isGapped {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     ManyBody.IsGapped (isingHamiltonian N) (-(N : ℝ)) 4 :=
   (isingHamiltonian_isGapped_iff hN).mpr le_rfl
+
+/-! ### Instability under a longitudinal field -/
+
+/-- The matrix of \(Z\) at site \(i\) is diagonal with entries \((-1)^{\sigma_i}\). -/
+private lemma siteOperator_pauliZ_toMatrix'_eq_diagonal {N : ℕ} (i : Fin N) :
+    LinearMap.toMatrix' (siteOperator (N := N) pauliZ i) =
+      Matrix.diagonal fun σ : Fin N → Fin 2 => (-1 : ℂ) ^ (σ i).val := by
+  apply Matrix.toLin'.injective
+  refine LinearMap.ext fun v => funext fun σ => ?_
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix',
+    Matrix.mulVecLin_apply, Matrix.mulVec_diagonal, siteOperator_apply, Fin.sum_univ_two]
+  have h (a : Fin 2) (ha : σ i = a) : Function.update σ i a = σ := by
+    rw [← ha, Function.update_eq_self]
+  rcases Fin.exists_fin_two.mp ⟨σ i, rfl⟩ with h0 | h1
+  · simp [h0, h 0 h0, pauliZ]
+  · simp [h1, h 1 h1, pauliZ]
+
+/-- In a longitudinal field the Ising Hamiltonian is diagonal; the energy of \(\sigma\) exceeds
+that of \(1\cdots1\) by twice the number of domain walls plus \(2\varepsilon\) for each
+zero of \(\sigma\). -/
+private lemma isingHamiltonian_add_field_eq_diagonal {N : ℕ} [NeZero N] (hN : 2 ≤ N) (ε : ℝ) :
+    isingHamiltonian N + (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) pauliZ i) =
+      Matrix.diagonal fun σ => ((-(N * (1 + ε)) + 2 * ((domainWalls σ).card : ℝ) +
+        2 * ε * ((Finset.univ.filter fun i => σ i = 0).card : ℝ) : ℝ) : ℂ) := by
+  simp_rw [isingHamiltonian_eq_diagonal_domainWalls hN, siteOperator_pauliZ_toMatrix'_eq_diagonal]
+  have hsum (σ : Fin N → Fin 2) : ∑ i, (-1 : ℂ) ^ (σ i).val =
+      -(N : ℂ) + 2 * ((Finset.univ.filter fun i => σ i = 0).card : ℂ) := by
+    have hterm i : (-1 : ℂ) ^ (σ i).val = -1 + if σ i = 0 then 2 else 0 := by
+      generalize σ i = a
+      fin_cases a <;> norm_num
+    simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_ite]
+    simp [mul_comm]
+  ext σ τ
+  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply, Matrix.diagonal_apply]
+  split_ifs with h
+  · rw [hsum, smul_eq_mul]
+    push_cast
+    ring
+  · simp
+
+/-- **The parent Hamiltonian of the GHZ state is not stable.** In an arbitrarily weak field
+\(\varepsilon \sum_i Z_i\), \(\varepsilon > 0\), the two ground states of the Ising ring split:
+the ground space is spanned by \(\ket{1}^{\otimes N}\) alone, with gap at least
+\(\min(4, 2\varepsilon N)\), while \(\ket{0}^{\otimes N}\) has energy \(2\varepsilon N\) above
+it, which is unbounded in \(N\). Source: arXiv:2011.12127, line 2205 ("whose two-fold
+degenerate ground space is susceptible to small perturbations"). -/
+theorem isingHamiltonian_add_field_unstable {N : ℕ} [NeZero N] (hN : 2 ≤ N) {ε : ℝ}
+    (hε : 0 < ε) :
+    let H := isingHamiltonian N +
+      (ε : ℂ) • ∑ i, LinearMap.toMatrix' (siteOperator (N := N) pauliZ i)
+    let E₀ : ℝ := -(N * (1 + ε))
+    ManyBody.IsGapped H E₀ (min 4 (2 * ε * N)) ∧
+      ManyBody.groundSpace H E₀ = Submodule.span ℂ {WithLp.toLp 2 (constantKet 1 N)} ∧
+      WithLp.toLp 2 (constantKet 0 N) ∈ ManyBody.groundSpace H (E₀ + 2 * ε * N) := by
+  dsimp only
+  rw [isingHamiltonian_add_field_eq_diagonal hN]
+  -- A configuration without zeros is `1⋯1`; one with zeros and no wall is `0⋯0`.
+  have hcases (σ : Fin N → Fin 2) : σ = (fun _ => 1) ∨
+      min 4 (2 * ε * N) ≤ 2 * ((domainWalls σ).card : ℝ) +
+        2 * ε * ((Finset.univ.filter fun i => σ i = 0).card : ℝ) := by
+    obtain ⟨k, hk⟩ := even_card_domainWalls σ
+    rcases k.eq_zero_or_pos with h0 | hpos
+    · have hconst i : σ (i + 1) = σ i := by
+        have : i ∉ domainWalls σ := by
+          rw [Finset.card_eq_zero.mp (by omega : (domainWalls σ).card = 0)]
+          exact Finset.notMem_empty i
+        simpa [domainWalls, eq_comm] using this
+      have hall i : σ i = σ 0 := by
+        have hnat (n : ℕ) (hn : n < N) : σ ⟨n, hn⟩ = σ 0 := by
+          induction n with
+          | zero => rfl
+          | succ n ih =>
+            rw [← ih (by omega), ← hconst ⟨n, by omega⟩]
+            exact congrArg σ (Fin.ext (Fin.val_add_one_of_lt' (i := ⟨n, by omega⟩) hn).symm)
+        exact hnat i.val i.isLt
+      rcases Fin.exists_fin_two.mp ⟨σ 0, rfl⟩ with h | h
+      · refine .inr ((min_le_right _ _).trans ?_)
+        simp [hall, h, hk, h0]
+      · exact .inl (funext fun i => by rw [hall, h])
+    · refine .inr ((min_le_left _ _).trans ?_)
+      have hcard : (2 : ℝ) ≤ (domainWalls σ).card := by exact_mod_cast (by omega)
+      have := mul_nonneg hε.le (Nat.cast_nonneg (α := ℝ)
+        (Finset.univ.filter fun i => σ i = 0).card)
+      linarith
+  have hwall (a : Fin 2) : (domainWalls fun _ : Fin N => a).card = 0 := by simp [domainWalls]
+  have hmin : 0 < min 4 (2 * ε * N) :=
+    lt_min four_pos (mul_pos (by positivity) (Nat.cast_pos.mpr (by omega)))
+  refine ⟨(ManyBody.isGapped_diagonal_iff _).mpr ⟨⟨fun _ => 1, by simp [hwall]⟩, fun σ => ?_⟩,
+    ?_, ?_⟩
+  · rcases hcases σ with rfl | h
+    · exact .inl (by simp [hwall])
+    · exact .inr (by linarith)
+  · ext ψ
+    rw [ManyBody.mem_groundSpace_diagonal_iff, Submodule.mem_span_singleton]
+    constructor
+    · refine fun h => ⟨ψ fun _ => 1, ?_⟩
+      ext σ
+      rcases hcases σ with rfl | hσ
+      · simp [constantKet]
+      · have hne : σ ≠ fun _ => 1 := by
+          rintro rfl
+          simp only [hwall, one_ne_zero, Finset.filter_false, Finset.card_empty, Nat.cast_zero,
+            mul_zero, add_zero] at hσ
+          exact hσ.not_gt hmin
+        rw [h σ (by rw [Ne, Complex.ofReal_inj]; linarith)]
+        simp [constantKet, hne]
+    · rintro ⟨c, rfl⟩ σ hσ
+      have hne : σ ≠ fun _ => 1 := by
+        rintro rfl
+        exact hσ (by simp [hwall])
+      simp [constantKet, hne]
+  · rw [ManyBody.mem_groundSpace_diagonal_iff]
+    intro σ hσ
+    have hne : σ ≠ fun _ => 0 := by
+      rintro rfl
+      exact hσ (by simp [hwall])
+    simp [constantKet, hne]
 
 end MPSTensor
 

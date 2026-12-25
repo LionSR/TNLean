@@ -12,6 +12,7 @@ import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 import TNLean.MPS.FundamentalTheorem.InjectivePhase
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -33,9 +34,9 @@ so no normal tensor carries that symmetry.  Reflection acts by transposition,
   and the sign does not depend on the choice of the unitary gauge.
 * The reflection index: the same conclusions for `(Aⁱ)ᵀ = ζ X† Aⁱ X`.
 * The Kramers obstruction: if `P P* = -1` (as for `σ_y`), no normal tensor of
-  positive bond dimension satisfies `∑ⱼ Pᵢⱼ A*ʲ = ζ X⁻¹ Aⁱ X` with `X` invertible;
-  for injective tensors this excludes invariance of the matrix product vectors up to
-  a phase at every length under the time reversal.
+  positive bond dimension satisfies `∑ⱼ Pᵢⱼ A*ʲ = ζ X⁻¹ Aⁱ X` with `X` invertible, and
+  hence none has matrix product vectors invariant up to a phase at every length under
+  the time reversal.
 
 The source derives the gauge relations from the fundamental theorem for
 symmetric states; the index statements here start from the gauge relations.
@@ -48,7 +49,7 @@ symmetric states; the index statements here start from the gauge relations.
 * `MPSTensor.mul_map_star_eq_of_reflection_gauges`
 * `MPSTensor.not_timeReversal_gauge_of_mul_map_star_eq_neg_one`
 * `MPSTensor.not_wignerTimeReversal_gauge`
-* `MPSTensor.not_forall_mpv_wignerTimeReversal_eq_smul_of_isInjective`
+* `MPSTensor.not_forall_mpv_timeReversal_eq_smul_of_isNormal`
 
 ## References
 
@@ -349,20 +350,26 @@ theorem not_wignerTimeReversal_gauge [NeZero D] {A : MPSTensor 2 D} (hA : Kraus.
       ζ • (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * A i * X)) : False :=
   not_timeReversal_gauge_of_mul_map_star_eq_neg_one hA pauliY_mul_map_star X ζ h
 
-/-- **No injective spin-`1/2` MPS is invariant under the Wigner time reversal.**
+/-- **No normal MPS is invariant under a time reversal that squares to `-1`.**
 Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
-lines 1116–1117): the ground state of a system with this symmetry cannot be an injective
-MPS.  Invariance is up to a phase: for every positive length `N`, the vector of the
-time-reversed tensor `∑ⱼ (σ_y)ᵢⱼ A*ʲ` is `c_N |ψ_N(A)⟩` with `|c_N| = 1`.  The fundamental
-theorem for injective tensors up to a phase turns this into a gauge relation, which
-`not_wignerTimeReversal_gauge` excludes. -/
-theorem not_forall_mpv_wignerTimeReversal_eq_smul_of_isInjective [NeZero D]
-    {A : MPSTensor 2 D} (hA : Kraus.IsInjective A) :
-    ¬ ∀ N, 0 < N → ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ σ : Fin N → Fin 2,
-      mpv (fun i => ∑ j : Fin 2, pauliY i j • (A j).map (starRingEnd ℂ)) σ = c * mpv A σ := by
+line 1117): ground states of systems with this symmetry cannot be represented by a normal MPS.
+Let `P P* = -1`, as for `P = σ_y` on a spin `1/2`. It is not the case that, for every positive
+length `N`, the vector of the time-reversed tensor `∑ⱼ Pᵢⱼ A*ʲ` is a nonzero multiple of
+`|ψ_N(A)⟩`. The fundamental theorem for normal tensors turns this into a gauge relation, which
+`not_timeReversal_gauge_of_mul_map_star_eq_neg_one` excludes. -/
+theorem not_forall_mpv_timeReversal_eq_smul_of_isNormal [NeZero D] {d : ℕ}
+    {A : MPSTensor d D} (hA : Kraus.IsNormal A) {P : Matrix (Fin d) (Fin d) ℂ}
+    (hP : P * P.map (starRingEnd ℂ) = -1) :
+    ¬ ∀ N, 0 < N → ∃ c : ℂ, c ≠ 0 ∧ ∀ σ : Fin N → Fin d,
+      mpv (fun i => ∑ j : Fin d, P i j • (A j).map (starRingEnd ℂ)) σ = c * mpv A σ := by
   intro hinv
-  choose! c hc hinv using hinv
-  obtain ⟨X, ζ, -, hX, -⟩ := exists_gauge_phase_of_mpv_eq_smul_of_isInjective hA c hinv hc
-  exact not_wignerTimeReversal_gauge hA.isNormal X⁻¹ ζ (fun i => by simpa using hX i)
+  obtain ⟨L, hL, hinj⟩ := id hA
+  obtain ⟨ζ, -, X, hX⟩ := exists_gaugeEquiv_smul_of_mpv_eq_smul_of_isNormal hA
+    (fun N hN ↦ (hinv N hN).imp fun _ h ↦ h.2) (by
+      obtain ⟨c, hc, h⟩ := hinv (L + 1) L.succ_pos
+      obtain ⟨σ, hσ⟩ := Function.ne_iff.1 (mpv_ne_zero_of_isNBlkInjective hinj hL le_rfl)
+      exact ⟨L + 1, L.succ_pos, σ, by rw [h]; exact mul_ne_zero hc hσ⟩)
+  exact not_timeReversal_gauge_of_mul_map_star_eq_neg_one hA hP X⁻¹ ζ
+    (fun i => by simpa using hX i)
 
 end MPSTensor

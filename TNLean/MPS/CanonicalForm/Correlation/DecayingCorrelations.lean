@@ -10,6 +10,7 @@ public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Transfer.ObservableTransfer
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.KrausMap.KrausMap
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # Ingredients of the decaying-correlation estimate
@@ -157,20 +158,8 @@ private theorem compl_pow_apply_centered
     (Z : Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     ((E - fixedPointProj ρ htr) ^ n) (Z - fixedPointProj ρ htr Z) =
       (E ^ n) Z - fixedPointProj ρ htr Z := by
-  have hEP : E (fixedPointProj ρ htr Z) = fixedPointProj ρ htr Z := by
-    simp [fixedPointProj, hFix]
-  have hPE : ∀ k : ℕ, fixedPointProj ρ htr ((E ^ k) Z) = fixedPointProj ρ htr Z := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      simpa [pow_succ', mul_apply_eq_comp, fixedPointProj, hTP ((E ^ k) Z)] using ih
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp, ih]
-    simp only [LinearMap.sub_apply, map_sub, hEP, hPE n, fixedPointProj_idempotent,
-      sub_self, sub_zero, pow_succ', mul_apply_eq_comp]
+  simpa using (LinearMap.congr_fun (pow_sub_eq_sub_pow_mul_one_sub (mul_fixedPointProj htr hFix)
+    (fixedPointProj_mul htr hTP) (fixedPointProj_mul_self htr) n) Z).symm
 
 /-- The centered physical contraction equals the two-point expectation minus
 the product of the one-point expectations, for every separation.

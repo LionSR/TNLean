@@ -75,9 +75,6 @@ noncomputable def ofTargetEq (P : MultiBlockCompression B S C) (h : ∀ s i, C s
   matched i s := (P.matched i s).trans (h s.val i)
   unmatched := P.unmatched
 
-@[simp] theorem ofTargetEq_z (P : MultiBlockCompression B S C) (h : ∀ s i, C s i = C' s i) :
-    (P.ofTargetEq h).z = P.z := rfl
-
 /-- Changing the target family to an equal one does not change the remainder. -/
 @[simp] theorem remainder_ofTargetEq (P : MultiBlockCompression B S C)
     (h : ∀ s i, C s i = C' s i) : (P.ofTargetEq h).remainder = P.remainder := by

@@ -54,23 +54,6 @@ namespace MPSPreparation
 
 section RectangularNormBounds
 
-/-- A finite product of numbers in `[0, 1]` is at most `1`. -/
-theorem prod_le_one_of_mem {ι : Type*} (s : Finset ι) {f : ι → ℝ}
-    (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) : ∏ i ∈ s, f i ≤ 1 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha]
-    have ha1 : f a ≤ 1 := h1 a (Finset.mem_insert_self a s)
-    have hs0 : 0 ≤ ∏ i ∈ s, f i :=
-      Finset.prod_nonneg fun i hi => h0 i (Finset.mem_insert_of_mem hi)
-    have hs1 : ∏ i ∈ s, f i ≤ 1 :=
-      ih (fun i hi => h0 i (Finset.mem_insert_of_mem hi))
-        (fun i hi => h1 i (Finset.mem_insert_of_mem hi))
-    calc f a * ∏ i ∈ s, f i ≤ 1 * 1 := mul_le_mul ha1 hs1 hs0 zero_le_one
-      _ = 1 := one_mul 1
-
 /-- Every rectangular complex matrix unit has `L²` operator norm at most one. -/
 theorem l2_opNorm_single_one_rect_le {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (i : m) (j : n) :
@@ -423,7 +406,7 @@ theorem norm_polarPos_inhomogeneousBlockSum_sub_le {d D n b : ℕ} {Dj : Fin b �
   have hc : ∀ j, ‖c j‖ ≤ 1 := fun j => by
     dsimp [c]
     rw [norm_prod]
-    exact prod_le_one_of_mem _ (fun i _ => norm_nonneg _) (fun i _ => hμ j i)
+    exact Finset.prod_le_one₀ (fun i _ => norm_nonneg _) (fun i _ => hμ j i)
   have hbD : b ≤ D := card_sector_le_ambient hdisj hDj
   have hDjD : ∀ j, Dj j ≤ D := fun j => card_sector_dim_le_ambient hι j
   let P_inf := blockSumPosLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j))
@@ -477,11 +460,7 @@ theorem norm_polarPos_inhomogeneousBlockSum_sub_le {d D n b : ℕ} {Dj : Fin b �
             (hdiag j) (norm_nonneg _) (by positivity))
       · refine (norm_gram_mixed_le _ _).trans ?_
         have hdim : (Dj j : ℝ) ^ 2 * (Dj k : ℝ) ^ 2 ≤ (D : ℝ) ^ 4 := by
-          calc (Dj j : ℝ) ^ 2 * (Dj k : ℝ) ^ 2 ≤ (D : ℝ) ^ 2 * (D : ℝ) ^ 2 := by
-                gcongr
-                · exact hDjD j
-                · exact hDjD k
-            _ = (D : ℝ) ^ 4 := by ring
+          rw [show (D : ℝ) ^ 4 = (D : ℝ) ^ 2 * (D : ℝ) ^ 2 by ring]; gcongr <;> exact hDjD _
         exact mul_le_mul hdim (hoff j k (Finset.ne_of_mem_erase hk).symm)
           (ContinuousLinearMap.opNorm_nonneg _) (by positivity)
     calc ∑ _j : Fin b, ∑ _k : Fin b, (D : ℝ) ^ 4 * δ

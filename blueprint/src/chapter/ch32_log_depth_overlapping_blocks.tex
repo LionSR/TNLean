@@ -188,6 +188,21 @@ preparation of Section~\ref{sec:ldp_overlapping_measurements}.
     otherwise $r^q\leq u<r^{Q+1}$ and $u<1$, so $r<1$, $q>Q+1$ and $C_0u<1$.
 \end{proof}
 
+\begin{lemma}[Common lower bound of positive definite matrices]
+    \label{lem:ldp_common_lower_bound}
+    \lean{Matrix.PosDef.exists_pos_forall_sub_smul_one_posSemidef}
+    \leanok
+    Let $M_1,\dots,M_r$ be positive definite complex matrices, possibly of
+    different sizes. There is $c$ with $0<c<1$ such that $M_k\geq c\Id$ for
+    every $k$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Each $M_k$ satisfies $M_k\geq c_k\Id$ for some $c_k>0$, and hence
+    $M_k\geq c\Id$ for all $0<c\leq c_k$. Take $0<c<1$ below all of
+    the finitely many $c_k$.
+\end{proof}
+
 \begin{lemma}[Positive part for overlapping blocks]
     \label{lem:ldp_overlapping_positive_part}
     \lean{MPSTensor.blockSumGramLimit, MPSTensor.blockSumPosLimit,
@@ -234,6 +249,7 @@ preparation of Section~\ref{sec:ldp_overlapping_measurements}.
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{lem:ldp_common_lower_bound}
     Every word of $A$ of length $q\geq1$ is the direct sum of the words of the blocks,
     multiplied by $\mu_j^q$, which gives the form of $\mathcal B$ and of its Gram
     matrix.
@@ -248,8 +264,9 @@ preparation of Section~\ref{sec:ldp_overlapping_measurements}.
     $PQ=V^\dagger\mathcal BQ=0$ and $QP=0$, whence $(P+Q)^2=\mathcal B^\dagger\mathcal B+Q$;
     likewise $P_\infty Q=QP_\infty=0$ and $P_\infty^2=G_\infty$, so
     $(P_\infty+Q)^2=G_\infty+Q$. Both $P+Q$ and $P_\infty+Q$ are positive
-    semidefinite, so they are the square roots. If $\rho_j\geq c_j\Id$ and
-    $c=\bigl(1+\sum_j1/c_j\bigr)^{-1}$, then
+    semidefinite, so they are the square roots. By
+    Lemma~\ref{lem:ldp_common_lower_bound} there is $0<c<1$ with
+    $\rho_j\geq c\Id$ for every $j$, and then
     \begin{align*}
         G_\infty+Q-c\Id
         =\sum_jK_j\bigl((\rho_j-c\Id)^{\mathsf T}\otimes\Id\bigr)K_j^\dagger+(1-c)Q
