@@ -3,7 +3,7 @@
 $pdf_mode = 1;
 $pdflatex = 'xelatex -synctex=1';
 # The full volume exhausts XeTeX's default string pool while recording the
-# generated names of its many TikZ/Tenkz objects. This is runtime capacity;
+# generated names of its many objects. This is runtime capacity;
 # no format rebuild is needed. Keep an explicit caller override intact.
 $ENV{'pool_size'} //= 12500000;
 # XeTeX fixes its node-memory capacity when the format is dumped. Build a
@@ -30,26 +30,4 @@ if ($engine_version !~ /MiKTeX/i) {
     . ($ENV{'TEXFORMATS'} // '');
 }
 @default_files = ('print.tex');
-use Cwd qw(abs_path);
-my $tenkz_root = $ENV{'TENKZ_ROOT'} // '../../.deps/tenkz';
-$tenkz_root = abs_path($tenkz_root) // File::Spec->rel2abs($tenkz_root);
-# MiKTeX reads TEXINPUTS with ';' and needs a Windows path; under MSYS or Cygwin
-# perl, abs_path gives a Unix-style path, which cygpath converts.
-my $windows = ($^O =~ /^(MSWin32|msys|cygwin)$/);
-if ($windows && $^O ne 'MSWin32') {
-  my $converted = `cygpath -m "$tenkz_root"`;
-  chomp $converted;
-  $tenkz_root = $converted if $converted ne '';
-}
-my $separator = $windows ? ';' : ':';
-$ENV{'TEXINPUTS'} =
-  "$tenkz_root/tex/tenkz//" . $separator . "$tenkz_root/v2/tex//" . $separator
-  . ($ENV{'TEXINPUTS'} // '');
-# The formulas with tensor networks, see tnmath.sty; twice, for the numbers of the equations.
-add_cus_dep('tnm', 'pdf', 0, 'tnmath');
-sub tnmath {
-  my ($name, $folder) = fileparse($_[0]);
-  my @lualatex = ('lualatex', '-interaction=nonstopmode', '-halt-on-error',
-    "-output-directory=$folder", "$_[0].tnm");
-  return system(@lualatex) || system(@lualatex);
-}
+do '../../.deps/tenkz/v2/blueprint/latexmkrc' or die 'run scripts/tenkz/fetch_tenkz.py first';

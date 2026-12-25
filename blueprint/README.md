@@ -36,7 +36,7 @@ leanblueprint web
 tags.  The PDF and web builds regenerate `blueprint/print/` and
 `blueprint/web/`.
 They need `xelatex`, `lualatex` and `pdftocairo`: formulas with tensor
-networks (`src/tnmath.sty`) are set by LuaLaTeX.
+networks are set by LuaLaTeX, see `.deps/tenkz/v2/blueprint/README.md`.
 
 Build the separate FT--MPS volume from the repository root:
 
@@ -65,34 +65,11 @@ The detailed style rules are in:
 - `docs/blueprint_style_guide.md`
 - the `lean-conventions` skill (prose_style, MATHLIB_doc references)
 
-## Shared figures
+## Figures for external notes
 
-`src/figures/<name>.tex` holds tensor-network displays that the blueprint and
-external documents (such as diagrammatic notes on the source papers) typeset
-from one source. The print build, the web build and the notes all compile the
-same file, so a figure may use only tenkz, `macros/diagrams.tex`,
-amsmath/amssymb, `\ket`, `\bra`, `\C`, `\spn`, and its own label macros.
-`src/figures/README.md` states the full file contract.
-
-- **Naming.** A figure is named after the label of the entry that owns it,
-  without the kind prefix (`def:peps_tensor` becomes `figures/peps_tensor.tex`),
-  with `_a`, `_b` when an entry holds several displays. A figure made for the
-  notes only uses a paper prefix such as `polypeps_`, `arealaw2d_`, or
-  `chain_`.
-- **Using a figure in a chapter.** Write the literal
-  `\input{figures/<name>}` on its own line where the display stood, inside the
-  entry. Never put it inside a `tenkzequation` and never wrap it in a macro: the
-  web build sees only the literal form. Keep a whole display, its panels and joiners in one figure file.
-- **Label macros.** Where a note needs other letters, a figure routes a label
-  through `\tnl<Tag><Role>` and declares the blueprint's literal as the default
-  with `\providecommand` at the top of each picture body that uses it (the web
-  build compiles each body on its own). Hosts override it with `\newcommand`.
-- **External documents.** Put `blueprint/src` on `TEXINPUTS` without `//`, load
-  `\usepackage{tnleanfigures}` after the document's own packages, and write
-  `\tnfigure{<name>}`. `src/tnleanfigures.sty` loads tenkz (the pin when
-  `$TENKZ_ROOT/tex/tenkz//` is on `TEXINPUTS`), `macros/diagrams.tex`, a
-  centred `tenkzequation`, and the four label macros with the meanings in
-  `macros/common.tex`. Do not load `macros/common.tex` in a note: it clashes
-  on `\theorem` and `\Tr`.
-- **Checks.** CI runs `tenkz_lint` on `src/figures/*.tex`; the web build compiles
-  every figure that a chapter uses.
+`src/figures/<name>.tex` holds tensor-network displays in version 1 of tenkz,
+which external documents (diagrammatic notes on the source papers) typeset with
+`\tnfigure{<name>}` after `\usepackage{tnleanfigures}`. The chapters no longer
+use them: their pictures are formulas of tenkz 2 in the text itself.
+`src/figures/README.md` states the contract of a figure file, and the header of
+`src/tnleanfigures.sty` what a document needs. CI runs `tenkz_lint` on them.

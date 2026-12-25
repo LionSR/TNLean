@@ -32,105 +32,25 @@ div.proof_content {
 	border-left: .08rem solid grey;
 }
 
-/* TikZ pictures are inline boxes. Paragraphs and center environments, rather
- * than individual SVGs, determine where an equation starts and ends. */
-.tenkz-pic {
-	display: inline-block;
-	vertical-align: middle;
-	margin: .6rem .2rem;
-	max-width: calc(100% - .4rem);
-	height: auto;
-}
-
 /* TeX centering changes alignment within normal paragraph flow. Its template
  * uses a separate class so the theme's flex container never owns these rows. */
 .tex-center {
 	text-align: center;
 }
 
-/* A LaTeX tabular is an inline box, including when its rows stack diagrams
- * on one side of an equation. Its surrounding table/figure owns the display. */
+/* A LaTeX tabular is an inline box. Its surrounding table/figure owns the display. */
 table.tabular {
 	display: inline-table;
 	vertical-align: middle;
 }
 
-/* Equal stretchable glue at both ends centers a TeX paragraph. Preserve its
- * markers in HTML so this also works outside a center environment. */
-p:has(> .tex-hfil:first-child):has(> .tex-hfil:last-child) {
-	text-align: center;
-}
-
 /* Give the reading column a stable, font-relative width basis. Using em rather
  * than the generated theme's ch cap avoids Chromium's zero-width intrinsic flex
- * item for inline-size-contained equations while preserving text-zoom scaling. */
+ * item for wide equations while preserving text-zoom scaling. */
 div.content-wrapper {
 	width: 100%;
 	min-width: 0;
 	max-width: 37.5em;
-}
-
-/* A text-mode tensor-network equation keeps each SVG outside MathJax while
- * laying the pictures and their operator text out as one equation row. */
-.tenkz-equation {
-	width: 100%;
-	min-width: 0;
-	max-width: 100%;
-	contain: inline-size;
-	overflow-x: auto;
-	margin: .6rem auto;
-}
-
-.tenkz-equation-row {
-	display: flex;
-	flex-flow: row nowrap;
-	align-items: center;
-	justify-content: center;
-	width: max-content;
-	min-width: 100%;
-	white-space: nowrap;
-}
-
-.tenkz-equation-row > .tenkz-pic {
-	display: inline-block;
-	flex: none;
-	margin: 0 .2rem;
-	max-width: 100%;
-	height: auto;
-}
-
-/* Dialect modifiers emitted beside .tenkz-pic — one class per tenkz
- * sub-language. No per-dialect styling yet; the hooks are reserved for
- * the Phase-1 migration (e.g. inline sizing for the \tnpic atom). */
-.tenkz-pic-grid,
-.tenkz-pic-cd,
-.tenkz-pic-lattice,
-.tenkz-pic-planes,
-.tenkz-pic-free {
-	/* no-op for now */
-}
-
-/* A formula with tensor networks is as wide as the text, see tnmath.sty. */
-.tnmath {
-	margin: .8rem 0;
-}
-
-.tnmath img {
-	display: block;
-	width: 100%;
-	height: auto;
-}
-
-.tenkz-svg-missing {
-	display: inline-block;
-	margin: .35rem .2rem;
-	padding: .4rem .55rem;
-	border: 1px solid #d0d7de;
-	border-radius: 4px;
-	background: #f6f8fa;
-	color: #57606a;
-	font-size: .9rem;
-	vertical-align: middle;
 }
 
 /* ---- Client-side search (Pagefind) --------------------------------------

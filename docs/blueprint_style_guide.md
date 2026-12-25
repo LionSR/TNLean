@@ -358,12 +358,10 @@ label. Redirect genuine dependencies to the retained parent result, and keep
 all declaration links on that result so that formalization coverage remains
 visible.
 
-Tensor-network diagram conventions are recorded in the
-[tenkz](https://github.com/LionSR/tenkz) manual. The blueprint loads `tenkz`
-directly after `python3 scripts/tenkz/fetch_tenkz.py`. Chapter sources write
-native picture bodies beside the mathematics they depict; there is no
-central figure catalogue. The generic web bridge captures those same bodies
-verbatim and compiles them against the pinned package.
+The pictures are formulas in the language of [tenkz](https://github.com/LionSR/tenkz) 2
+(`.deps/tenkz/v2/README.md` after `python3 scripts/tenkz/fetch_tenkz.py`), written
+beside the mathematics they depict; there is no central figure catalogue. Print and
+web set the same formulas (`.deps/tenkz/v2/blueprint/README.md`).
 
 ### Draw it instead of describing it
 
@@ -405,6 +403,7 @@ The words used most, in the order of a chapter on matrix product states:
 | $\sum_i (A^i)^\dagger A^i=\Id$, $\sum_i A^i(A^i)^\dagger=\Id$ | `\tn{ ( & A \\ & \bar A } = \tn{ ( }`, `\tn{ A & ) \\ \bar A & } = \tn{ ) }` |
 | $\E(\rho)=\rho$ | `\tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ }` |
 | $\tr(XY)$ | `\tn[trace]{ X & Y }` |
+| $\tr_2\rho$ | `\tn[trace=y_2]{ \rho : gate, wide=2 & }` |
 | an isometry $V:\C^{D_k}\to\C^D$, $V^\dagger V=\Id$ | `\tndeclare{V}{matrix, taper-right, right[blue]}`, `\tn{ V^\dagger & V } = \tn[bond[blue]]{ - }` |
 | $B^i=XA^iX^{-1}$ | `\tn{ B } = \tn{ X & A & X^{-1} }` |
 | $\sum_j u_{ij}A^j$ | `\tn{ u \\ A }` with `\tndeclare{u}{gate, yellow}` |
@@ -418,11 +417,11 @@ The words used most, in the order of a chapter on matrix product states:
 * A proof that is a computation is a chain of pictures. A proof that chooses, counts or estimates stays in words.
 * The statement keeps every hypothesis, `\label`, `\lean`, `\leanok` and `\uses`.
 
-Two scripts help:
+Two scripts of tenkz help:
 
 ```bash
-python3 scripts/tenkz/check_pictures.py                       # labels, and formulas within formulas
-scripts/tenkz/typeset_chapter.sh /tmp/out ch03_single         # a chapter as in print: /tmp/out/chapter.pdf
+python3 .deps/tenkz/v2/blueprint/check_pictures.py                   # labels, and formulas within formulas
+.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch03_single     # a chapter as in print: /tmp/out/chapter.pdf
 ```
 
 One tensor has one look within a section: the same colour for a block and for the bonds that belong to it. Use the
