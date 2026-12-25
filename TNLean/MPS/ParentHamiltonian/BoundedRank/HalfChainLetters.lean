@@ -13,12 +13,13 @@ public import TNLean.MPS.ParentHamiltonian.BoundedRank.WeakClosure
 /-!
 # Letters of a compressed half chain
 
-Let the quasi-local algebra of the chain be represented on a Hilbert space on which the
-translation by one site to the left is implemented by a unitary `U`. Let `𝓑` be the algebra of
-the local observables of the left half chain and `p` a projection in its weak closure such that
-`p𝓑p` is a full matrix algebra and `p ≤ U p U†`. Then the compression to `p` of the observables
-of the sites `[-n, 0)` is given by words in one family of matrices `A_1, …, A_d` with
-`∑ₛ Aₛ† Aₛ = 1`: the matrix unit `|σ⟩⟨τ|` is mapped to `(A^σ)† A^τ`.
+Let the quasi-local algebra of the chain be represented on a Hilbert space on which the translation
+by one site to the left is implemented by a unitary \(U\). Let \(\mathcal B\) be the algebra of the
+local observables of the left half chain and \(p\) a projection in its weak closure such that
+\(p\mathcal Bp\) is a full matrix algebra and \(p\le UpU^\dagger\). Then the compression to \(p\)
+of the observables of the sites \([-n, 0)\) is given by words in one family of matrices
+\(A_1,\dots,A_d\) with \(\sum_s A_s^\dagger A_s=1\): the matrix unit \(|\sigma\rangle\langle\tau|\)
+is mapped to \((A^\sigma)^\dagger A^\tau\).
 
 Context: Matsui's theorem as quoted in arXiv:2011.12127, lines 2146--2153.
 -/
@@ -35,7 +36,7 @@ variable {d : ℕ} [NeZero d] {H : Type*} [NormedAddCommGroup H] [InnerProductSp
   [CompleteSpace H]
 
 omit [CompleteSpace H] [InnerProductSpace ℂ H] [NormedAddCommGroup H] in
-/-- An observable of the last `m` sites of the half chain is one of the last `N ≥ m` sites. -/
+/-- An observable of the last \(m\) sites of the half chain is one of the last \(N\ge m\) sites. -/
 lemma exists_leftObservable_eq_of_le {m N : ℕ} (h : m ≤ N) (X : Matrix (Cfg d m) (Cfg d m) ℂ) :
     ∃ Y : Matrix (Cfg d N) (Cfg d N) ℂ, leftObservable d N Y = leftObservable d m X := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h
@@ -85,7 +86,7 @@ variable {π} {U : H →L[ℂ] H} (hU : star U * U = 1)
 
 include hUπ
 
-/-- A product observable of the sites `[-(n+1), -1)` and `-1`. -/
+/-- A product observable of the sites \([-(n+1), -1)\) and \(-1\). -/
 lemma pi_leftObservable_appendObservable (n : ℕ) (Y : Matrix (Cfg d n) (Cfg d n) ℂ)
     (X : Matrix (Cfg d 1) (Cfg d 1) ℂ) :
     π (leftObservable d (n + 1) (appendObservable Y X)) =
@@ -151,8 +152,9 @@ lemma lastSite_commute_conj_of_mem_weakClosure (hU' : U * star U = 1) {y : H →
     _ = _ := by rw [hU', mul_one]
 
 /-- **The letters of a compressed half chain.** If the compression of the half-chain algebra to
-`p` is a full matrix algebra `j(M_k)` and `p ≤ U p U†`, then the compression of a product
-`|s⟩⟨t| ⊗ U x U†` is given by one family of matrices, normalized by `∑ₛ Aₛ† Aₛ = 1`. -/
+\(p\) is a full matrix algebra \(j(M_k)\) and \(p\le UpU^\dagger\), then the compression of a
+product \(|s\rangle\langle t|\otimes UxU^\dagger\) is given by one family of matrices,
+normalized by \(\sum_s A_s^\dagger A_s=1\). -/
 theorem exists_letters_of_halfChain (hU' : U * star U = 1) {p : H →L[ℂ] H} {k : ℕ} [NeZero k]
     (hpc : p ∈ weakClosure (halfChainAlgebra π).toSubalgebra)
     (j : Matrix (Fin k) (Fin k) ℂ →⋆ₙₐ[ℂ] (H →L[ℂ] H)) (hj : Function.Injective j)
@@ -242,7 +244,7 @@ theorem exists_letters_of_halfChain (hU' : U * star U = 1) {p : H →L[ℂ] H} {
       exact ⟨y, hy.symm⟩
     exact ⟨y, by rw [hj1]; exact hy.symm⟩
 
-/-- The compression of a matrix unit of the sites `[-n, 0)` is a pair of words in the letters. -/
+/-- The compression of a matrix unit of the sites \([-n, 0)\) is a pair of words in the letters. -/
 theorem compression_single_eq_words {p : H →L[ℂ] H} {k : ℕ}
     (hp : p * p = p)
     (j : Matrix (Fin k) (Fin k) ℂ →⋆ₙₐ[ℂ] (H →L[ℂ] H))

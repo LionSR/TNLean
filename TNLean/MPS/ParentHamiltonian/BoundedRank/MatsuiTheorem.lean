@@ -20,19 +20,19 @@ import TNLean.MPS.Transfer.Primitivity.Definitions
 /-!
 # Matsui's theorem: frustration-free ground states are matrix product states
 
-Let `h ≥ 0` act on `R` consecutive sites of the infinite chain, and suppose that the kernels of
-the open-boundary Hamiltonians `∑ᵢ hᵢ` have dimension at most `C`, uniformly in the length. Then
-every pure translation-invariant state in which each `hᵢ` has expectation zero is the state of a
-normal matrix product tensor, of bond dimension `D` with `D² ≤ C`.
+Let \(h\ge0\) act on \(R\) consecutive sites of the infinite chain, and suppose that the kernels of
+the open-boundary Hamiltonians \(\sum_i h_i\) have dimension at most \(C\), uniformly in the
+length. Then every pure translation-invariant state in which each \(h_i\) has expectation zero is
+the state of a normal matrix product tensor, of bond dimension \(D\) with \(D^2\le C\).
 
 The Hamiltonian enters only through the ranks of the local density matrices, and the main step is
-stated without it: a pure translation-invariant state whose density matrices on `n` sites have
-rank at most `C` for infinitely many `n` is the state of a normal tensor with `D² ≤ C`.
+stated without it: a pure translation-invariant state whose density matrices on \(n\) sites have
+rank at most \(C\) for infinitely many \(n\) is the state of a normal tensor with \(D^2\le C\).
 
-**Local fix (purity of the ground state):** arXiv:2011.12127, lines 2146--2153, states the
-theorem for every translation-invariant frustration-free ground state. An equal mixture of two
-product states satisfies the printed hypotheses and is not the state of a normal tensor, so the
-state is taken to be pure. See `docs/paper-gaps/cpgsv21_matsui_pure_ground_state.tex`.
+**Local fix (purity of the ground state):** arXiv:2011.12127, lines 2146--2153, states the theorem
+for every translation-invariant frustration-free ground state. An equal mixture of two product
+states satisfies the printed hypotheses and is not the state of a normal tensor, so the state is
+taken to be pure. See `docs/paper-gaps/cpgsv21_matsui_pure_ground_state.tex`.
 -/
 
 @[expose] public section
@@ -47,7 +47,7 @@ namespace TNLean.MPS.ParentHamiltonian
 variable {d : ℕ} [NeZero d]
 
 omit [NeZero d] in
-/-- The ground space of a normal tensor has dimension `D²` on every long enough interval. -/
+/-- The ground space of a normal tensor has dimension \(D^2\) on every long enough interval. -/
 lemma eventually_finrank_groundSpace_eq_sq {D : ℕ} {A : MPSTensor d D} (hA : Kraus.IsNormal A) :
     ∀ᶠ n in atTop, Module.finrank ℂ (groundSpace A n) = D ^ 2 := by
   obtain ⟨L, hL, hInj⟩ := hA
@@ -57,13 +57,13 @@ lemma eventually_finrank_groundSpace_eq_sq {D : ℕ} {A : MPSTensor d D} (hA : K
   simp [sq]
 
 /-- **Pure translation-invariant states with local densities of bounded rank are normal matrix
-product states.** Let `ω` be a pure state of the infinite chain, invariant under translations,
-whose density matrix on `n` sites has rank at most `C` for infinitely many `n`. Then `ω` is the
-state of a normal tensor `A` of bond dimension `D` with `D² ≤ C`, in the gauge
-`∑ₛ Aₛ† Aₛ = 1`, and its stationary density matrix is positive definite.
+product states.** Let \(\omega\) be a pure state of the infinite chain, invariant under
+translations, whose density matrix on \(n\) sites has rank at most \(C\) for infinitely many \(n\).
+Then \(\omega\) is the state of a normal tensor \(A\) of bond dimension \(D\) with \(D^2\le C\), in
+the gauge \(\sum_s A_s^\dagger A_s=1\), and its stationary density matrix is positive definite.
 
-This is the part of Matsui's theorem, arXiv:2011.12127, lines 2146--2153, that does not refer to a
-Hamiltonian. -/
+This is the part of Matsui's theorem, arXiv:2011.12127, lines 2146--2153, that does not refer to
+a Hamiltonian. -/
 theorem exists_normal_generators_of_isPure {ω : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ}
     (hω : IsPureQuasiLocalState (Fin d) ω)
     (hinv : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
@@ -113,13 +113,13 @@ lemma rank_le_finrank_ker_of_trace_mul_eq_zero {n : Type*} [Fintype n] [Decidabl
   change Matrix.toEuclideanLin H (Matrix.toEuclideanLin σ v) = 0
   simp [Matrix.toLpLin_apply, Matrix.mulVec_mulVec, hz]
 
-/-- **Matsui's theorem.** Let `h ≥ 0` act on `R` consecutive sites, and let the kernel of the
-open-boundary Hamiltonian with interaction `h` on `N` sites have dimension at most `C` for every
-`N ≥ R`. Then every pure translation-invariant state in which all translates of `h` have
-expectation zero is the state of a normal tensor `A` of bond dimension `D` with `D² ≤ C`.
+/-- **Matsui's theorem.** Let \(h\ge0\) act on \(R\) consecutive sites, and let the kernel of the
+open-boundary Hamiltonian with interaction \(h\) on \(N\) sites have dimension at most \(C\) for
+every \(N\ge R\). Then every pure translation-invariant state in which all translates of \(h\) have
+expectation zero is the state of a normal tensor \(A\) of bond dimension \(D\) with \(D^2\le C\).
 
-Source: arXiv:2011.12127, lines 2146--2153. The bound `D² ≤ C` is not in the source. The purity
-of the state is the correction recorded in the module documentation. -/
+Source: arXiv:2011.12127, lines 2146--2153. The bound \(D^2\le C\) is not in the source. The
+purity of the state is the correction recorded in the module documentation. -/
 theorem exists_normal_generators_of_frustrationFree {R : ℕ}
     {h : Matrix (Cfg d R) (Cfg d R) ℂ} (hh : h.PosSemidef) {C : ℕ}
     (hker : ∀ N, R ≤ N → Module.finrank ℂ

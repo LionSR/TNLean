@@ -15,13 +15,13 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 /-!
 # The cyclic representation of an invariant state, and irreducibility for pure states
 
-A state of a unital `C⋆`-algebra is a vector state of a representation with a cyclic vector, and
+A state of a unital \(C^*\)-algebra is a vector state of a representation with a cyclic vector, and
 an automorphism that preserves the state is implemented by a unitary fixing the vector. If the
 state is pure, the representation is irreducible: an operator that vanishes on the orbit of one
 nonzero vector is zero.
 
-These are the standard properties of the Gelfand--Naimark--Segal representation. They are used
-in the proof of Matsui's theorem, as quoted in arXiv:2011.12127, lines 2146--2153.
+These are the standard properties of the Gelfand--Naimark--Segal representation. They are used in
+the proof of Matsui's theorem, as quoted in arXiv:2011.12127, lines 2146--2153.
 -/
 
 @[expose] public section
@@ -45,9 +45,9 @@ private noncomputable def preGNSMap [PartialOrder 𝔄] [StarOrderedRing 𝔄] (
     exact congrArg (fun z : ℂ ↦ √z.re) this
 
 /-- **Gelfand--Naimark--Segal representation of an invariant functional.** A continuous linear
-functional that is nonnegative on adjoint squares and invariant under an automorphism `τ` is a
-vector functional of a representation with cyclic vector `Ω`, on which `τ` is implemented by a
-unitary operator fixing `Ω`. -/
+functional that is nonnegative on adjoint squares and invariant under an automorphism \(\tau\)
+is a vector functional of a representation with cyclic vector \(\Omega\), on which \(\tau\) is
+implemented by a unitary operator fixing \(\Omega\). -/
 theorem exists_cyclic_representation (ω : 𝔄 →L[ℂ] ℂ) (hω : ∀ X, 0 ≤ ω (star X * X))
     (τ : 𝔄 ≃⋆ₐ[ℂ] 𝔄) (hτ : ∀ X, ω (τ X) = ω X) :
     ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H)

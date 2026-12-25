@@ -13,10 +13,10 @@ import QICLean.Channel.Entanglement.ChoiCertificate
 /-!
 # Local observables of a half chain and supports of local densities
 
-The observables of the sites `[-n, 0)`, for all `n`, form the local algebra of the left half
-chain. This file records how these observables are embedded into each other, how observables
-on adjacent intervals multiply, that they generate a dense subspace together with those of the
-right half chain, and the order of the supports of the local densities of a state.
+The observables of the sites \([-n, 0)\), for all \(n\), form the local algebra of the left half
+chain. This file records how these observables are embedded into each other, how observables on
+adjacent intervals multiply, that they generate a dense subspace together with those of the right
+half chain, and the order of the supports of the local densities of a state.
 
 Context: Matsui's theorem as quoted in arXiv:2011.12127, lines 2146--2153.
 -/
@@ -123,7 +123,7 @@ lemma appendObservable_single {m n : ℕ} (σ τ : Cfg d m) (σ' τ' : Cfg d n) 
   rfl
 
 omit [NeZero d] in
-/-- Every observable on `m + n` sites is a combination of products. -/
+/-- Every observable on \(m+n\) sites is a combination of products. -/
 lemma mem_of_forall_appendObservable_mem {M : Type*} [AddCommGroup M] [Module ℂ M] {m n : ℕ}
     (f : Matrix (Cfg d (m + n)) (Cfg d (m + n)) ℂ →ₗ[ℂ] M) (S : Submodule ℂ M)
     (h : ∀ X Y, f (appendObservable X Y) ∈ S) (Z : Matrix (Cfg d (m + n)) (Cfg d (m + n)) ℂ) :
@@ -138,12 +138,12 @@ lemma mem_of_forall_appendObservable_mem {M : Type*} [AddCommGroup M] [Module �
     (Matrix.single (fun i ↦ σ (Fin.natAdd m i)) (fun i ↦ τ (Fin.natAdd m i)) 1)
   rwa [appendObservable_single, Fin.append_castAdd_natAdd, Fin.append_castAdd_natAdd] at this
 
-/-- The observables of the sites `[-n, 0)`. -/
+/-- The observables of the sites \([-n, 0)\). -/
 noncomputable def leftObservable (d : ℕ) [NeZero d] (n : ℕ) :
     Matrix (Cfg d n) (Cfg d n) ℂ →⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d) :=
   quasiLocalIntervalObservable (Fin d) (-(n : ℤ)) n
 
-/-- The sites `[-n, 0)` are the last `n` of the sites `[-(m + n), 0)`. -/
+/-- The sites \([-n, 0)\) are the last \(n\) of the sites \([-(m+n), 0)\). -/
 lemma leftObservable_one_appendObservable (m n : ℕ) (Y : Matrix (Cfg d n) (Cfg d n) ℂ) :
     leftObservable d (m + n) (appendObservable 1 Y) = leftObservable d n Y := by
   rw [leftObservable, intervalObservable_one_appendObservable, leftObservable]
@@ -160,7 +160,7 @@ lemma translation_leftObservable (n : ℕ) (Y : Matrix (Cfg d n) (Cfg d n) ℂ) 
   push_cast; ring
 
 /-- A property that defines a closed set and holds for the observables of all intervals
-`[-m, n)` holds for all quasi-local observables. -/
+\([-m, n)\) holds for all quasi-local observables. -/
 lemma quasiLocal_induction {p : QuasiLocalAlgebra (Fin d) → Prop} (hp : IsClosed {X | p X})
     (h : ∀ (m n : ℕ) (Z : Matrix (Cfg d (m + n)) (Cfg d (m + n)) ℂ),
       p (quasiLocalIntervalObservable (Fin d) (-(m : ℤ)) (m + n) Z))

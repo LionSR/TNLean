@@ -19,15 +19,15 @@ import QICLean.Algebra.StarSubalgebra.FiniteCStarStructure
 /-!
 # Finite-dimensional compressions of operator algebras
 
-Let `𝓑` be a unital star algebra of bounded operators on a Hilbert space and let `p` be a
-projection in its weak operator closure. If the space `p𝓑p` is finite-dimensional, it is an
-algebra with unit `p`, since it is closed and contains the weak limits `p b p b' p`. If, in
-addition, the products of `𝓑` with a commuting family of operators act irreducibly, then `p𝓑p`
-is a full matrix algebra.
+Let \(\mathcal B\) be a unital star algebra of bounded operators on a Hilbert space and let \(p\)
+be a projection in its weak operator closure. If the space \(p\mathcal Bp\) is finite-dimensional,
+it is an algebra with unit \(p\), since it is closed and contains the weak limits \(pbpb'p\). If,
+in addition, the products of \(\mathcal B\) with a commuting family of operators act irreducibly,
+then \(p\mathcal Bp\) is a full matrix algebra.
 
-This is the first half of the proof that a pure translation-invariant state with local densities
-of bounded rank is a matrix product state. Context: Matsui's theorem as quoted in
-arXiv:2011.12127, lines 2146--2153.
+This is the first half of the proof that a pure translation-invariant state with local densities of
+bounded rank is a matrix product state. Context: Matsui's theorem as quoted in arXiv:2011.12127,
+lines 2146--2153.
 -/
 
 @[expose] public section
@@ -70,8 +70,9 @@ lemma mem_weakClosure_of_tendsto {𝓑 : Subalgebra ℂ (H →L[ℂ] H)} {b : �
   exact fun v f ↦ (f.continuous.tendsto _).comp (h v)
 
 omit [CompleteSpace H] in
-/-- A linear map on operators which is weakly continuous and maps `𝓑` into a weakly closed set
-maps the weak closure of `𝓑` into that set. Here the map is `y ↦ p y q`. -/
+/-- A linear map on operators which is weakly continuous and maps \(\mathcal B\) into a weakly
+closed set maps the weak closure of \(\mathcal B\) into that set. Here the map is
+\(y\mapsto pyq\). -/
 lemma sandwich_mem_of_mem_weakClosure {𝓑 : Subalgebra ℂ (H →L[ℂ] H)} {y : H →L[ℂ] H}
     (hy : y ∈ weakClosure 𝓑) (p q : H →L[ℂ] H) {S : Set (H →WOT[ℂ] H)} (hS : IsClosed S)
     (h : ∀ b ∈ 𝓑, ContinuousLinearMapWOT.ofCLM (p * b * q) ∈ S) :
@@ -84,7 +85,7 @@ lemma sandwich_mem_of_mem_weakClosure {𝓑 : Subalgebra ℂ (H →L[ℂ] H)} {y
   exact h b hb
 
 omit [CompleteSpace H] in
-/-- A conjugation that preserves `𝓑` preserves its weak closure. -/
+/-- A conjugation that preserves \(\mathcal B\) preserves its weak closure. -/
 lemma sandwich_mem_weakClosure {𝓑 : Subalgebra ℂ (H →L[ℂ] H)} {y : H →L[ℂ] H}
     (hy : y ∈ weakClosure 𝓑) (p q : H →L[ℂ] H) (h : ∀ b ∈ 𝓑, p * b * q ∈ 𝓑) :
     p * y * q ∈ weakClosure 𝓑 :=
@@ -92,8 +93,8 @@ lemma sandwich_mem_weakClosure {𝓑 : Subalgebra ℂ (H →L[ℂ] H)} {y : H �
     fun b hb ↦ subset_closure ⟨_, h b hb, rfl⟩
 
 omit [CompleteSpace H] in
-/-- If the operators `p b q`, `b ∈ 𝓑`, lie in a finite-dimensional space, so do the operators
-`p y q` for `y` in the weak closure of `𝓑`. -/
+/-- If the operators \(pbq\), \(b\in\mathcal B\), lie in a finite-dimensional space, so do the
+operators \(pyq\) for \(y\) in the weak closure of \(\mathcal B\). -/
 lemma sandwich_mem_of_finiteDimensional {𝓑 : Subalgebra ℂ (H →L[ℂ] H)} {y : H →L[ℂ] H}
     (hy : y ∈ weakClosure 𝓑) (p q : H →L[ℂ] H) (S : Submodule ℂ (H →L[ℂ] H))
     [FiniteDimensional ℂ S] (h : ∀ b ∈ 𝓑, p * b * q ∈ S) : p * y * q ∈ S := by
@@ -105,7 +106,7 @@ lemma sandwich_mem_of_finiteDimensional {𝓑 : Subalgebra ℂ (H →L[ℂ] H)} 
   rwa [← ContinuousLinearMapWOT.ofCLM_injective hzy]
 
 omit [CompleteSpace H] in
-/-- An operator commuting with `𝓑` commutes with its weak closure. -/
+/-- An operator commuting with \(\mathcal B\) commutes with its weak closure. -/
 lemma commute_of_mem_weakClosure {𝓑 : Subalgebra ℂ (H →L[ℂ] H)} {y a : H →L[ℂ] H}
     (hy : y ∈ weakClosure 𝓑) (h : ∀ b ∈ 𝓑, a * b = b * a) : a * y = y * a := by
   have hS : IsClosed {z : H →WOT[ℂ] H | ContinuousLinearMapWOT.ofCLM a * z =
@@ -140,11 +141,12 @@ lemma exists_limit_projection (p : ℕ → H →L[ℂ] H) (hp : ∀ n, IsStarPro
   refine h.congr fun n ↦ ?_
   rw [← hpU]; simp
 
-/-- **A finite-dimensional compression of a factor is a full matrix algebra.** Let `p` be a
-nonzero projection in the weak closure of the star algebra `𝓑`, let `p𝓑p` be finite-dimensional,
-and let the products `a b`, with `b ∈ 𝓑` and `a` in a family `𝓐` commuting with `𝓑`, act
-irreducibly: only the zero operator vanishes on all `a b v`, for any `v ≠ 0`. Then `p𝓑p` is the
-image of a matrix algebra under an injective star homomorphism sending `1` to `p`. -/
+/-- **A finite-dimensional compression of a factor is a full matrix algebra.** Let \(p\) be a
+nonzero projection in the weak closure of the star algebra \(\mathcal B\), let \(p\mathcal Bp\)
+be finite-dimensional, and let the products \(ab\), with \(b\in\mathcal B\) and \(a\) in a
+family \(\mathcal A\) commuting with \(\mathcal B\), act irreducibly: only the zero operator
+vanishes on all \(abv\), for any \(v\ne0\). Then \(p\mathcal Bp\) is the image of a matrix
+algebra under an injective star homomorphism sending \(1\) to \(p\). -/
 theorem exists_matrix_corner_of_irreducible (𝓑 : StarSubalgebra ℂ (H →L[ℂ] H))
     (𝓐 : Set (H →L[ℂ] H)) (hcomm : ∀ a ∈ 𝓐, ∀ b ∈ 𝓑, a * b = b * a)
     (hirr : ∀ v : H, v ≠ 0 → ∀ x : H →L[ℂ] H, (∀ a ∈ 𝓐, ∀ b ∈ 𝓑, x (a (b v)) = 0) → x = 0)
