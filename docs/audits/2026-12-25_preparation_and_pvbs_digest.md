@@ -55,6 +55,32 @@ The scope of this pass is `TNLean/PEPS/ParentHamiltonian/Reblocking/`.
 About fifteen private lemmas in the examples and in `TNLean/PEPS/` that repeated statements of
 Mathlib or QICLean were deleted.
 
+## Fourth pass: example statements without a use
+
+Theorems of `TNLean/MPS/Examples/` that no proof, blueprint entry or document used were either
+connected to the statement they support or removed.
+
+Now cited in the blueprint: `MPSTensor.cluster_isNormal`, `P6Compression.dimerM_not_gaugeEquiv`,
+`Z2Z2Condensation.xXy_isReduction`, `Z2Z2Condensation.xyX_isReduction`, and the three theorems of
+`MultiBlock/EmbeddingSharpness`. Now in `docs/counterexamples.md`, with the statement refuted:
+`MPSTensor.not_exists_pow_of_nonzeroProportionalMPV₂_example`,
+`MultiBlockExamples.Worked.not_exists_left_mul_evalWord_eq_smul_of_last_in_one_reduction`,
+`MPSTensor.ArbitraryExamples.commonA_commonB_proportional` and `not_exists_common_factor`.
+
+| Removed | Reason |
+|---|---|
+| `MPS/Examples/EvenParity`: idempotence, non-injectivity and `ℤ₂` symmetry of `evenParityTensor` | The tensor is the GHZ tensor in another physical and virtual basis, and these are the GHZ results `ghz_isTransferIdempotent`, `ghz_not_isInjective`, `ghz_isOnSiteSymmetric_Z2`. The definition moved to `KitaevChain/Bosonic`, which compares the Kitaev tensor with it. |
+| `aklt_isOnSiteSymmetric_Z2`, `akltZ2Action` | Contained in `aklt_isOnSiteSymmetric_Z2Z2`. |
+| `aklt_isOnSiteSymmetric_spinHalfCover` | Immediate from `aklt_gaugeEquiv_spinHalfCover`. |
+| `czxTensor_isMPU`, `uTensor_isMPU`, `uDagTensor_isMPU` | Immediate from the statements at every positive length, by `MPOTensor.IsMPUPos.isMPU`. |
+| `czxTensor_isMPUPos_and_czxSquare_not_starClosed` | Conjunction of two theorems. |
+| `mpo_uTensor_zero`, `mpo_uDagTensor_zero` | The chain of length zero. |
+| `dimerBlocks_not_gaugeEquiv`, `majumdarGhosh_not_isNBlkInjective_one` | Instances of `dimerM_not_gaugeEquiv` and `majumdarGhosh_not_isNBlkInjective_of_odd`. |
+| `complexOfZsqrt2_one`, `complexOfZsqrt2_submatrix` | Instances of `Matrix.complexOfRing_one` and `Matrix.complexOfRing_submatrix`. |
+| `not_forall_exists_zGaugeEquiv_of_isIrreducibleForm_of_sameMPV` | It showed that `MPSTensor.IsIrreducibleForm` determines only the states and not the matrices. This is recorded in `docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex`. |
+| `not_exists_left_eq_smul_of_last_in_one_reduction` | Follows from the statement for long words. |
+| `statesDependentAt_depA_depB_and_not_exists_of_odd` | Dependent states need not be proportional because one of them may vanish. |
+
 ## Long proofs read and kept
 
 These proofs exceed sixty lines. No shorter argument was found; their length is the number of cases

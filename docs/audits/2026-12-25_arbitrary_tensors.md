@@ -1,0 +1,22 @@
+# Fundamental theorem for arbitrary tensors: duplicates and blueprint entries
+
+Eight files of `TNLean/MPS/FundamentalTheorem/Arbitrary` had no declaration cited in
+the blueprint. Their conclusions now have entries in Chapter 25
+(`ch25_asymmetric_ft_arbitrary_structure.tex`, `ch25_asymmetric_ft_arbitrary_states.tex`).
+Declarations that repeated a stronger result were removed:
+
+| Removed | Use instead |
+|---|---|
+| `MPSTensor.trace_pow_eq_sum_roots_charpoly`, `TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_charpoly_roots` | `Matrix.trace_pow_eq_sum_roots_charpoly` |
+| `TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_finset`, `TNLean.MPS.MixedTransferSpectrum.multiset_map_sum_eq_sum_toFinset_count` | `Matrix.trace_pow_eq_sum_roots_charpoly` with Mathlib's `Finset.sum_multiset_map_count` |
+| `TNLean.MPS.MixedTransferSpectrum.charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two` | `Matrix.rootMultiplicity_charpoly_eq_of_forall_le_trace_pow_eq`, for any starting exponent |
+| `TNLean.MPS.MixedTransferSpectrum.trace_eq_of_forall_trace_pow_eq_ge_two` | `Matrix.trace_eq_of_forall_le_trace_pow_eq`, for any starting exponent |
+| `MPSTensor.IsPeriodic.pow_eq_one_of_mem_gaugeScalars` | `MPSTensor.IsSpectrallyPeriodic.pow_eq_one_of_mem_gaugeScalars`, through `IsPeriodic.isSpectrallyPeriodic` |
+| `MPSTensor.pow_length_mul_trace_evalWord_eq_of_mem_gaugeScalars` | `MPSTensor.IsGaugeRelated.trace_evalWord_eq` with `Kraus.evalWord_smul` |
+| `MPSTensor.gaugePhaseEquiv_iff_exists_ne_zero_and_isGaugeRelated_smul` | `MPSTensor.scalarGaugeEquiv_iff_isGaugeRelated_smul` for the named scalar; it had no user |
+| `MPSTensor.exists_ne_zero_and_exists_mem_unitaryGroup_eq_smul` | `MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible` with phase one |
+| `MPSTensor.norm_eq_one_and_exists_pos_mem_unitaryGroup_eq_smul_of_leftCanonical` | `MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible`; the phase of the scalar goes into the unitary |
+
+`MPSTensor.forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt` assumed that both
+families of factors are nonempty. It now assumes only that both or neither are, and the
+theorem for eventually proportional states is its corollary.

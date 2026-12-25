@@ -160,16 +160,6 @@ end RepS3Definitions
 
 section IrrepProperties
 
-private theorem repS3Irrep_unitary (a : Fin 3) (g : Fin 6) :
-    repS3Irrep a g * (repS3Irrep a g)ᴴ = 1 ∧ (repS3Irrep a g)ᴴ * repS3Irrep a g = 1 := by
-  have h1 : omega3 ^ 2 + omega3 + 1 = 0 := omega3_sq_add_add_one
-  have hs : starRingEnd ℂ omega3 = omega3 ^ 2 := conj_omega3
-  have h : repS3Irrep a g * (repS3Irrep a g)ᴴ = 1 := by
-    ext i j
-    fin_cases a <;> fin_cases g <;> fin_cases i <;> fin_cases j <;>
-      simp [repS3Irrep, repS3Std, diag2, anti2, Matrix.mul_apply, hs] <;> grind
-  exact ⟨h, mul_eq_one_comm.mp h⟩
-
 private theorem repS3Gauge_unitary (a : Fin 3) :
     repS3Gauge a * (repS3Gauge a)ᴴ = 1 ∧ (repS3Gauge a)ᴴ * repS3Gauge a = 1 := by
   match a with
@@ -286,23 +276,6 @@ private theorem repS3CG_retract (a b c : Fin 3) (μ : Fin (repS3Mult a b c)) :
   | 0, 0, 1 | 0, 0, 2 | 0, 1, 0 | 0, 1, 2 | 0, 2, 0 | 0, 2, 1
   | 1, 0, 0 | 1, 0, 2 | 1, 2, 0 | 1, 2, 2
   | 2, 0, 0 | 2, 0, 1 | 2, 1, 0 | 2, 1, 2 | 2, 2, 1 | 2, 2, 2 => exact μ.elim0
-
-private theorem repS3CG_unit (x : Fin 3) (μ : Fin (repS3Mult 0 x x)) (α : Fin (repS3Dim 0))
-    (k r' : Fin (repS3Dim x)) :
-    repS3CG 0 x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0 := by
-  have h {n : ℕ} (α : Fin 1) (k r' : Fin n) :
-      (1 : Matrix (Fin n) (Fin n) ℂ) (finCongr (one_mul n) (finProdFinEquiv (α, k))) r' =
-        if k = r' then 1 else 0 := by
-    rw [show finCongr (one_mul n) (finProdFinEquiv (α, k)) = k from
-      Fin.ext (by simp [Subsingleton.elim α 0]), Matrix.one_apply]
-  match x with
-  | 0 | 1 | 2 => exact h α k r'
-
-private theorem repS3CG_unit_conjTranspose (x : Fin 3) (μ : Fin (repS3Mult 0 x x))
-    (r' k : Fin (repS3Dim x)) (α : Fin (repS3Dim 0)) :
-    (repS3CG 0 x x μ)ᴴ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0 := by
-  rw [Matrix.conjTranspose_apply, repS3CG_unit, apply_ite star, star_one, star_zero]
-  exact if_congr eq_comm rfl rfl
 
 private theorem repS3CG_orth (a b c₁ c₂ : Fin 3) (μ₁ : Fin (repS3Mult a b c₁))
     (μ₂ : Fin (repS3Mult a b c₂))

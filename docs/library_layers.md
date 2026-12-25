@@ -455,7 +455,7 @@ One directory per model or small family of models. No library module imports an 
 
 | Directory | Model, and the theorems it instantiates |
 |---|---|
-| `MPS/Examples` | single models: product states, even-parity tensor, identity plus `Z`-string MPDO, one-label fixed point, odd-ring unitary, hard-truncation cutoff, scalar-phase string order, periodic full-ring phase |
+| `MPS/Examples` | single models: product states, identity plus `Z`-string MPDO, one-label fixed point, odd-ring unitary, hard-truncation cutoff, scalar-phase string order, periodic full-ring phase |
 | `MPS/Examples/AKLT` | AKLT chain: injectivity and normality, parent Hamiltonian (two-site, polynomial form, spin-2 projector), open-boundary fourfold degeneracy and singlet/triplet sectors, correlation length, on-site `SO(3)` and `ℤ₂ × ℤ₂` symmetry with nontrivial cohomology class, string order (virtual and physical), time reversal and reflection; with the cluster state: degenerate entanglement spectrum and periodic symmetry overlaps |
 | `MPS/Examples/AbelianPhases` | second cohomology of small abelian groups and the counts of MPO-symmetric phases for `ℤ₂` and `ℤ₂ × ℤ₂` |
 | `MPS/Examples/BinaryCycle` | binary cycle MPDO (Example 4.11 of arXiv:1606.00608): ambient sectors, binary support, entropy, spectrum, zero correlation length of the source |

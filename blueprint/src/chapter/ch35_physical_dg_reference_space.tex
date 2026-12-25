@@ -16,42 +16,6 @@
 \end{proof}
 
 
-\begin{lemma}[A reference span from approximants to a basis]
-    \label{thm:mps_basis_reference_subspace}
-    \lean{TNLean.MPS.AreaLaw.exists_reference_subspace_of_isOpenMPS_basis_approximations}
-    \leanok
-    Let $T\subseteq(\C^q)^{\otimes N}$ have dimension $r$, and let
-    $(u_i)_{i=1}^r$ be an orthonormal basis of $T$.
-    Let $0\le\varepsilon\le1$ and suppose that vectors $\phi_i$ have matrix
-    product bond dimension at most $D$ and satisfy
-    \begin{align}
-        \sum_{i=1}^r\|\phi_i-u_i\|^2\le\varepsilon/4.
-        \label{eq:basis_reference_total_error}
-    \end{align}
-    There is a fixed subspace $U$ of dimension $r$, mutually
-    $\varepsilon$-close to $T$, such that every vector of $U$ has exact
-    matrix product bond dimension at most $rD$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:open_mps_finite_span,thm:open_mps_bond_mono}
-    Define $F:T\to(\C^q)^{\otimes N}$ by $Fu_i=\phi_i$ and put $U=FT$.
-    The coefficient Cauchy--Schwarz inequality gives
-    \begin{align}
-        \|Fx-x\|^2\le\frac{\varepsilon}{4}\|x\|^2\qquad(x\in T).
-        \label{eq:basis_reference_operator_error}
-    \end{align}
-    Since $\varepsilon\le1$, the triangle inequality implies
-    $\|Fx\|\ge\|x\|/2$, so $F$ is injective and $\dim U=r$.
-    Best approximation by orthogonal projection and
-    (\ref{eq:basis_reference_operator_error}) give the closeness of $U$ to $T$.
-    For the reverse direction, write $y=Fx$ and use
-    $\|x\|\le2\|y\|$. Its squared distance from $T$ is at most
-    $\|Fx-x\|^2\le\varepsilon\|y\|^2$.
-    The finite-span matrix product estimate gives the exact bond bound $rD$
-    throughout this one space $U$. No orthogonality of the $\phi_i$ is needed.
-\end{proof}
-
 \begin{lemma}[A physical ground-space reference for trimming]
     \label{thm:physical_dg_mps_reference_subspace}
     \lean{TNLean.MPS.AreaLaw.exists_physical_dg_isOpenMPS_reference_subspace}
@@ -84,21 +48,10 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_normalized_mps_approximation,thm:mps_basis_reference_subspace}
-    Choose an actual orthonormal basis $u_1,\ldots,u_r$ of $G$.
-    Apply the global approximation theorem at
-    $\delta_{\mathrm{basis}}=\varepsilon/(2r)$.
-    Its integer $B$ is chosen before the basis vector, so every $u_i$ has
-    an approximant $\phi_i$ with bond at most $rB$ and
-    \begin{align*}
-        \|\phi_i-u_i\|^2\le\delta_{\mathrm{basis}}/2
-        =\varepsilon/(4r).
-    \end{align*}
-    Their total squared error is at most $\varepsilon/4$.
-    The preceding theorem gives $U$ with bond bound $r(rB)=r^2B$.
-    Substitution of $\delta_{\mathrm{basis}}$ into the global logarithmic
-    bound gives (\ref{eq:physical_reference_accuracy}) and
-    (\ref{eq:physical_reference_bond}).
+    \uses{lem:original_ground_reference}
+    The spectral values $\mu<\nu$ give $q\ge2$. Apply
+    Lemma~\ref{lem:original_ground_reference}, which needs neither $\nu$ nor
+    a bound on $q$ beyond $q\ge1$.
 \end{proof}
 
 
