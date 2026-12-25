@@ -8,7 +8,7 @@
 
 \title{Blocking in the Symmetry-Preserving Standard-Form Path Criterion}
 \author{}
-\date{2026-12-06}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
@@ -43,7 +43,7 @@ gives a continuous path of tensors on blocks of $2k$ sites, and interpolating
 half factors joins each endpoint to the tensor of its own gates without
 changing a periodic operator. So the $2k$-site blocks are strictly equivalent;
 $k=1$ is the printed statement
-(\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_blockOp_two_of_gate_path}).
+(\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_blockOp_of_gate_path}).
 
 \paragraph{Forward direction after blocking.} The tensors along a strict
 equivalence need not be simple. Corollary~\texttt{coruvSF}, on which the
@@ -52,6 +52,16 @@ $U^{(2k_0N)}(p)$ with $k_0\le D^4$, where $D$ is the bond dimension of the
 path. Hence there is a symmetric path of gates between the $k_0$-site blocks
 for some $k_0>0$
 (\leanid{MPOTensor.exists_gate_path_of_strictlyEquivalentUnderSymmetry}).
+
+\paragraph{The corrected criterion.} Let $\mathcal U_1,\mathcal U_2$ be simple
+and in canonical form~II. The $m$-site blocks are strictly equivalent under
+$\mathcal S$ for some $m\geq1$ if and only if, for some $k\geq1$, continuous
+families of unitaries on blocks of $k$ sites are standard-form unitaries of
+$\mathcal U_1$ and $\mathcal U_2$ at $p=0,1$ and generate MPUs invariant under
+$\mathcal S$. This combines the two directions above; the index fixes the ranks
+of the gates, and Theorem~\texttt{FundamentalMPU} identifies the gates at the two
+ends with standard-form unitaries of the given tensors
+(\leanid{MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockOp_iff_exists_gate_path}).
 
 \paragraph{Forward direction without blocking on a restricted path.} Suppose
 that every tensor of the path has a two-site standard form with gates of
@@ -272,7 +282,7 @@ determinant $-1$; and insert $C(t)$ to move $S_U^{\otimes N}$ past $W_0$
 \begin{enumerate}
     \item At even ranks there are exactly four phases under conjugation,
           labelled by the case and $\det(uv)=\pm1$, not eight
-          (\leanid{MPOTensor.conjugation_evenRank_four_phases}).
+          (\leanid{MPOTensor.ConjugationExamples.conjugation_evenRank_four_phases}).
     \item For $\ell=r=2$ the identity, $u=v=\Id$, and the brickwork
           $\prod_j\mathrm{CZ}_{j,j+1}$, $u=v=\mathrm{CZ}$, are strictly
           equivalent, although $\det\Id=1\neq-1=\det\mathrm{CZ}$. This refutes
