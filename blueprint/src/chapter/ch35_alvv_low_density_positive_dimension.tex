@@ -173,12 +173,12 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:polynomial_family_log_count_window}
     Since $1\le1/g$, $1\le a$ and $\eta\le1+\eta$, the window bound yields
-    $\ell\le(12+b)(1/g)a(1+\eta)$, so
-    $\log\ell\le\log(12+b)+\log(1/g)+\log a+\log(1+\eta)$ and
-    $\log q+2\log\ell\le2(1+\log(12+b))u(1+\log a)$. Multiplying by
-    $22\ell$ and bounding $u/g\le u^3/g$ gives
-    (\ref{eq:ld_unif_sharp_log_count}).
+    $\ell\le(12+b)(1/g)(1+\eta)a$. Apply
+    Lemma~\ref{lem:polynomial_family_log_count_window} with $K=12+b$,
+    $s=(1/g)(1+\eta)$ and $W=10/g+bg^{-1/4}a^{3/4}+2\eta$. Bounding
+    $u/g\le u^3/g$ gives (\ref{eq:ld_unif_sharp_log_count}).
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform regional low-density improving family]
