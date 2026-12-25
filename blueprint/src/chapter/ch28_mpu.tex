@@ -3834,19 +3834,15 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{proof}\leanok
     \uses{def:cpsv_canonical_form,thm:irreducible_tensor_smul_conj}
-    If $k$ is the block with $D_k=D$, the total-dimension bound gives
+    Let $V_k:\C^{D_k}\to\C^D$ be the isometric inclusion of the block $k$ with
+    $D_k=D$, so that $A^iV_k=V_k(\mu_kB_k^i)$ with $\mu_k\ne0$. Since
+    $D_k=D$, $V_k$ is unitary, and
     \begin{align}
-        D = D_k \leq \sum_{j=1}^r D_j \leq D.
+        V_k^\dagger A^i=\mu_kB_k^iV_k^\dagger.
+        \notag
     \end{align}
-    Since every retained block dimension is positive, these equalities force
-    $k$ to be the only retained block.  After reindexing its bond coordinates,
-    the ambient coisometry $U$ is square, hence unitary, and reconstruction reads
-    \begin{align}
-        A^i = U^*\bigl(\mu_k B^i\bigr)U,
-    \end{align}
-    where $B$ is the reindexed normal block and $\mu_k\ne0$.  Thus
-    Lemma~\ref{thm:irreducible_tensor_smul_conj} carries irreducibility of
-    $B$ through the nonzero rescaling and unitary conjugation.
+    The normal block $B_k$ is irreducible, so $A$ is irreducible by
+    Lemma~\ref{thm:irreducible_tensor_smul_conj} with $T=V_k^\dagger$.
 \end{proof}
 
 \begin{lemma}[Unique block with full support]
