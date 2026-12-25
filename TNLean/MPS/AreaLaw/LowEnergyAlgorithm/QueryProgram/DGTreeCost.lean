@@ -118,6 +118,7 @@ theorem dgAlgorithm_inv_sq_beta_bounds {L : ℕ} (hL : 2 ≤ L) :
 `P_cost ≤ 7 × 10²⁹ * ((1 + 4 / γ)² * log q * S⁴ + p_r + p_δ + 1)` and constants `C_out, C_cost > 0`,
 independent of `(L, Φ, δ, o)`, such that for every `L ≥ 2` and **every valid oracle `o`** the
 program `dgAlgorithm hq γ δ r Φ h0 U`
+- uses at most `L + r + 10` rounds of random choices at a merge;
 - makes only bond-bounded queries, for every `U`;
 - has declared query cost `countQueries ≤ cost ≤ C_cost * (L + 2)^{P_cost}`, for every `U`; and
 - on a Borel event of probability strictly greater than `1 - 1 / L` returns `r` orthonormal
@@ -156,7 +157,7 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
         let R := dgAlgorithmRounds L q γ r
         let Bout := dgAlgorithmOutputBond L q γ δ r
         let prog := dgAlgorithm hq γ δ r Φ h0;
-        (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) ∧
+        R ≤ L + r + 10 ∧ (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) ∧
         ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
           (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
           (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
@@ -196,10 +197,10 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
       hRaw.eigenvectorBasis.orthonormal.ne_zero i0
     exact Submodule.one_le_finrank_iff.mpr fun h ↦ hne ((Submodule.eq_bot_iff G).mp h _ hmem)
   obtain ⟨hbeta0, hbeta1, hlogb⟩ := dgAlgorithm_inv_sq_beta_bounds hL
-  obtain ⟨_, hall⟩ := hspec K le_rfl L q hL hq Φ h0 h1 γ hγ hgap
+  obtain ⟨⟨_, _, _, _, _, hR, _⟩, hall⟩ := hspec K le_rfl L q hL hq Φ h0 h1 γ hγ hgap
     (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hlogb hδ hδ1
   obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ G) δ hL hrG1 hrG hδ hδ1 hδ_hi
-  refine ⟨hBout_le, ?_⟩
+  refine ⟨hR, hBout_le, ?_⟩
   intro o ho
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
