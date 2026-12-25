@@ -539,6 +539,8 @@ Lemma~\ref{thm:ldp_approximating_state_depth} uses this embedding.
 \section{Approximation error}
 
 \begin{tntensors}
+    \tndeclare{A,X}{mps, gray}
+    \tndeclare{Y}{mps, blue}
     \tndeclare{P_q}{mps, red}
     \tndeclare{P_\infty}{mps, orange}
     \tndeclare{\rho}{matrix, orange}
@@ -728,8 +730,7 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
         MPSTensor.norm_mpvOverlap_le_pow}
     \leanok
     \uses{def:correlation_length,thm:ldp_positive_part_rate}
-    Let $A$ be normal in the gauge~(\ref{eq:ldp_normal_gauge}) with fixed point
-    $\sigma>0$, $\Tr\sigma=1$, and let $\lvert\lambda_2\rvert$ bound the moduli of
+    Let $A$ be normal in the gauge~(\ref{eq:ldp_normal_gauge}), and let $\lvert\lambda_2\rvert$ bound the moduli of
     the eigenvalues of $\E_A$ other than $1$. Then for every $N\geq1$
     \begin{align*}
         \bigl\lvert\lVert\phi_N(A)\rVert^2-1\bigr\rvert\leq D^2\lvert\lambda_2\rvert^N,
@@ -745,9 +746,15 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
     The trace of the $N$-th power of an endomorphism of a complex space of
     dimension $n$ is the sum of the $N$-th powers of its eigenvalues counted with
     algebraic multiplicity, hence at most $n\,q^N$ in modulus when every eigenvalue
-    has modulus at most $q$. The overlap is $\Tr\E_{XY}^N$. For the normalization,
-    let $P$ be the projection $X\mapsto\Tr(X)\sigma$. Then $\E_A^N=P+(\E_A-P)^N$ for
-    $N\geq1$ and $\Tr P=1$, so
+    has modulus at most $q$. The overlap is such a trace:
+    \begin{tnmath}
+        \[ \braket{\phi_N(X)}{\phi_N(Y)} = \tn[trace]{ Y & Y & \cdots & Y \\ \bar X & \bar X & \cdots & \bar X } = \Tr\E_{XY}^N . \]
+    \end{tnmath}
+    For the normalization, let $P$ be the limit of $\E_A^n$, with $\Tr P=\Tr\rho=1$. Then
+    \begin{tnmath}
+        \[ \E_A^N = \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } = \tn{ \rho) & ( \\ & } + (\E_A-P)^N, \qquad\qquad P = \tn{ \rho) & ( \\ & }, \]
+    \end{tnmath}
+    for $N\geq1$, so
     $\lVert\phi_N\rVert^2-1=\Tr(\E_A-P)^N$, and the eigenvalues of $\E_A-P$ have
     modulus at most $\lvert\lambda_2\rvert$
     (Lemma~\ref{thm:ldp_positive_part_rate}). Finally
