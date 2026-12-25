@@ -239,9 +239,12 @@ of~(\ref{eq:asymex_R_tensor}) gives, for every boundary matrix $X$,
 \end{align}
 Refinement therefore inserts the bond state $\beta_R$ between the two bits of a
 site, and coarse-graining traces out the inner bond, since $\tr h=1$. For $T$,
-refinement inserts a bond in the state $\sigma$ together with a uniform flag and
-applies the gate $V$ to the inserted cell. Coarse-graining reverses the gate and
-traces out the inserted bond and flag.
+refinement inserts a bond in the state $\sigma$ together with a uniform flag
+$g$, replaces the flag $f$ of the site by the pair $(f+g,g)$ modulo two on the
+two resulting sites, and applies the gate $V$ to the inserted cell.
+Coarse-graining reverses the gate, replaces the two flags $(f_1,f_2)$ by
+$(f_1+f_2,f_2)$, and traces out the inserted bond and the second flag. The
+regrouping is needed because the flag of $T$ is the total parity.
 
 By Theorem~\ref{thm:rfp_via_ts_physical_trace_idempotent}, a tensor $M$
 satisfying~(\ref{eq:asymex_channel_equations}) has $F_M^2=F_M$, where
