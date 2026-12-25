@@ -21,6 +21,7 @@ public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
+public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
 public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
