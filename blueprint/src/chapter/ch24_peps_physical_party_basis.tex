@@ -38,19 +38,13 @@ These coordinates apply to the local contractions in
         QuantumCircuit.Party.SourceCircuit.blockEnv}
     \leanok
     \uses{def:peps_selected_family_physical_basis}
-    Let the output configurations at each party $p$ be split by a bijection $\epsilon_p$ into a physical coordinate in $X_{\iota(p)}$ and a private coordinate in a finite set $F_p$, and set $F_*:=\{\bullet\}$ and $F_{\iota(p)}:=F_p$. At each $q\in Q$, define the local readout $C_q$ from the output configurations of the block $q$ to $X_q\times F_q$: for $q=\iota(p)$ and a configuration $z$ of $p$,
-    \begin{align}
-        C_q\bigl((x_q,e_q),z\bigr)
-         & =\begin{cases}
-                1 & \text{if }\epsilon_p(z)=(x_q,e_q), \\
-                0 & \text{otherwise},
-            \end{cases}
-        \label{eq:peps_selected_physical_private_column}
-    \end{align}
-    and $C_*$ is the $1\times1$ matrix $1$. On the output $z$ of a party it reads the two coordinates:
+    Let the output configurations at each party $p$ be split by a bijection $\epsilon_p$ into a physical coordinate in $X_{\iota(p)}$ and a private coordinate in a finite set $F_p$, and set $F_*:=\{\bullet\}$ and $F_{\iota(p)}:=F_p$. At each $q\in Q$, the local readout $C_q$ maps the output configurations of the block $q$ to $X_q\times F_q$: for $q=\iota(p)$ and a configuration $z$ of $p$,
     \begin{tnmath}
-        \[ C_q\bigl((x_q,e_q),z\bigr) = \tn{ C_q : block, blue, wide=2, up_1=x_q, up_2=e_q, down=z }\,. \]
+        \begin{equation} \tn{ C_q : gate, blue, wide=2, down! & \\ |z\rangle : up!, left=none, right=none, wide=2 & }
+            = \tn{ |x_q\rangle : up, left=none, right=none & |e_q\rangle : up, left=none, right=none }\,,\qquad (x_q,e_q)=\epsilon_p(z),
+            \label{eq:peps_selected_physical_private_column} \end{equation}
     \end{tnmath}
+    and $C_*$ is the $1\times1$ matrix $1$.
 \end{definition}
 
 \begin{definition}[Original physical configurations]

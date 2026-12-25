@@ -1,12 +1,9 @@
 \begin{tntensors}
     \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
 \end{tntensors}
-On the square lattice, the injective regions are built from $2\times 3$ and
-$3\times 2$ coordinate rectangles: the nested regions $R\subseteq S$ with
-$S\setminus R=\{(x_0+2,y_0)\}$ for the one-site comparison, and the two
-rectangles around an edge together with their complement $A_3$. By the union
-closure of Section~\ref{sec:peps_normal_union}, rectangular injectivity gives
-the injectivity of $R$ and $S$, and of $A_3$ around an interior edge.
+On the square lattice the injective regions are unions of $2\times 3$ and
+$3\times 2$ rectangles (Section~\ref{sec:peps_normal_union}): two regions $R\subseteq S$ that differ in one site, and
+the blocks around an edge.
 
 \begin{definition}[Complement of a finite region]%
     \label{def:peps_regionComplement}
@@ -74,21 +71,20 @@ the injectivity of $R$ and $S$, and of $A_3$ around an interior edge.
     $(x_0+1,y_0+2)$ to $(x_0+2,y_0+2)$. For a vertical edge the two blocks are
     transposed, and the complementary block is
     $A_3^{\mathrm v}=V\setminus\bigl(R(x_0+2,y_0;3,2)\cup R(x_0+1,y_0+2;2,3)\bigr)$.
-    The first two regions are
+    The regions are
     \begin{tnmath}
         \[ \tn[lattice]{ R : region, orange, label=left \on (2,2)..(3,4), (2,3)..(4,4) \\ \sites{5}{5} \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) }
-            \qquad\text{and}\qquad
+            \qquad\qquad
             \tn[lattice]{ S : region, orange, label=left \on (2,2)..(4,4) \\ \sites{5}{5} \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) } \]
     \end{tnmath}
-    and the blocks around a horizontal edge (left) and around a vertical edge (right), with $A_3$ and
-    $A_3^{\mathrm v}$ the gray regions, are
+    and the blocks around a horizontal and a vertical edge are
     \begin{tnmath}
         \[ \tn[lattice]{ B_{\mathrm v} : region, red, label=left \on (2,4)..(3,6) \\ B_{\mathrm h} : region, blue, label=right \on (4,3)..(6,4) \\
-                : region, gray \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,7)..(7,7), (4,5)..(6,6), (2,2)..(3,3), (4,2)..(6,2) \\
+                A_3 : region, gray, label=above \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,7)..(7,7), (4,5)..(6,6), (2,2)..(3,3), (4,2)..(6,2) \\
                 \sites{7}{7} \\ \wire (3,4), (4,4) : red, heavy \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) }
             \qquad
             \tn[lattice]{ : region, blue \on (4,2)..(6,3) \\ : region, red \on (3,4)..(4,6) \\
-                : region, gray \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,7)..(7,7), (5,4)..(6,6), (2,2)..(3,3), (2,4)..(2,6) \\
+                A_3^{\mathrm v} : region, gray, label=above \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,7)..(7,7), (5,4)..(6,6), (2,2)..(3,3), (2,4)..(2,6) \\
                 \sites{7}{7} \\ \wire (4,3), (4,4) : red, heavy \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) } \]
     \end{tnmath}
 \end{definition}
@@ -126,8 +122,7 @@ the injectivity of $R$ and $S$, and of $A_3$ around an interior edge.
     combinations of these interval inequalities.
 \end{lemma}
 \begin{proof}\leanok
-    Unfold Definition~\ref{def:peps_squareLatticeCoordinateRegions} using
-    Cartesian product, union, and set-difference membership.
+    These are the definitions of the product, the union and the complement.
 \end{proof}
 
 \begin{lemma}[The normal regions $R$ and $S$ are unions of contiguous
@@ -198,8 +193,7 @@ the injectivity of $R$ and $S$, and of $A_3$ around an interior edge.
     and $S\setminus R=\{(x_0+2,y_0)\}$.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the coordinate intervals via
-    Lemma~\ref{lem:peps_squareLatticeCoordinateRegion_identities} shows that
+    By Lemma~\ref{lem:peps_squareLatticeCoordinateRegion_identities},
     $(x_0+2,y_0)$ is the unique element of $R(x_0+1,y_0;2,3)$ not in
     $R(x_0,y_0;2,3)\cup R(x_0,y_0+1;3,2)$.
 \end{proof}

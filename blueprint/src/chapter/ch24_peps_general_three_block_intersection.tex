@@ -18,12 +18,11 @@
         TNLean.PEPS.ThreeBlockDependent.Core,TNLean.PEPS.ThreeBlockDependent.CoreVertex,TNLean.PEPS.ThreeBlockDependent.LocalConfig,TNLean.PEPS.ThreeBlockDependent.core_degree,TNLean.PEPS.ThreeBlockDependent.exteriorBonds_card}
     \leanok
     Let $V=\{0,\ldots,10\}$ and $E=\{0,\ldots,9\}$, with directed edges
-    \begin{align}
+    \begin{align*}
         (t(e),h(e))_{e=0}^{9}
         =((0,1),(1,2),(0,3),(0,4),(0,5),
         (1,6),(1,7),(2,8),(2,9),(2,10)).
-        \label{eq:peps_general_three_edges}
-    \end{align}
+    \end{align*}
     Put $T=\{0,1,2\}$, $R=\{0,1\}$, $S=\{1,2\}$,
     $C_0=E\setminus\{0,1\}$, $C_L=E\setminus\{0\}$ and
     $C_R=E\setminus\{1\}$. Each $v\in T$ has four incidences and
@@ -31,7 +30,7 @@
     $\mathcal X_v=\prod_{p\in I_v}X_{e(p)}$ for its local virtual
     configurations. No equality between different $X_e$ is imposed.
     \begin{tnmath}
-        \[ \graph{ R : region, red \on (0,0)..(3,0) \\ S : region, blue, label=right \on (3,0)..(6,0) \\ 0 : node, gray \at (0,0) \\ 1 : node, gray \at (3,0) \\ 2 : node, gray \at (6,0) \\
+        \[ \graph{ R : region, red, label=above \on (0,0)..(3,0) \\ S : region, blue, label=above \on (3,0)..(6,0) \\ 0 : node, gray \at (0,0) \\ 1 : node, gray \at (3,0) \\ 2 : node, gray \at (6,0) \\
             3 \at (-1.3,0) \\ 4 \at (-.7,-1.3) \\ 5 \at (.7,-1.3) \\ 6 \at (2.3,-1.3) \\ 7 \at (3.7,-1.3) \\ 8 \at (5.3,-1.3) \\ 9 \at (6.7,-1.3) \\ 10 \at (7.3,0) \\
             \wire 0, 1 : -> \\ \wire 1, 2 : -> \\ \wire 0, 3 : -> \\ \wire 0, 4 : -> \\ \wire 0, 5 : -> \\ \wire 1, 6 : -> \\ \wire 1, 7 : -> \\ \wire 2, 8 : -> \\ \wire 2, 9 : -> \\ \wire 2, 10 : -> } \]
     \end{tnmath}
@@ -79,7 +78,7 @@
         \mathcal S_{A,C_L}\cap\mathcal S_{A,C_R}=\mathcal S_{A,C_0}.
         \label{eq:peps_three_block_cut_intersection}
     \end{align}
-    This assertion does not require semi-regularity or unitarity of $U_e$.
+
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_open_cut_intersection,thm:peps_three_block_remove_labels}
@@ -313,10 +312,10 @@
     \leanok
     \uses{def:peps_three_core_lifted_cut,def:peps_three_block_regional_boundary,def:peps_three_block_regional_marginal}
     For $Q\subseteq T$ with all $e\notin C$ internal to $Q$,
-    \begin{align}
-        \sum_\beta F(\beta) & =\sum_\eta\sum_\xi F(a_Q(\eta,\xi)),\nonumber \\
-        K_{A,Q,C}(N)        & =\Gamma_{A,Q,C}(m_{Q,C}(N)).\nonumber
-    \end{align}
+    \begin{align*}
+        \sum_\beta F(\beta) & =\sum_\eta\sum_\xi F(a_Q(\eta,\xi)), \\
+        K_{A,Q,C}(N)        & =\Gamma_{A,Q,C}(m_{Q,C}(N)).
+    \end{align*}
     If a complementary configuration $\xi_0$ exists, then
     $\mathcal K_{A,Q,C}=\mathcal G_{A,Q,C}$.
 \end{lemma}
@@ -353,14 +352,13 @@
     nonempty, $\widetilde T_v$ is $G$-injective on $V$ and surjective on
     $V\setminus T$, and $R\cup S=T$. Lemma~\ref{thm:peps_lifted_cut_intersection}
     and~(\ref{eq:peps_three_block_cut_intersection}) give
-    \begin{align}
+    \begin{align*}
         \widehat{\mathcal S}_{\widetilde A,R,C_L}\cap
         \widehat{\mathcal S}_{\widetilde A,S,C_R}
          & =\mathcal S_{\widetilde A,C_L}\cap\mathcal S_{\widetilde A,C_R}
         =\mathcal S_{\widetilde A,C_0}
         =\widehat{\mathcal S}_{\widetilde A,T,C_0}.
-        \label{eq:peps_three_block_lifted_reduction}
-    \end{align}
+    \end{align*}
     Applying $J_T^{-1}$ via~(\ref{eq:peps_three_core_localization}) and
     $\mathcal K_{\widetilde A,T,C_0}=\mathcal O_{\widetilde A}$ from
     Lemma~\ref{thm:peps_three_block_open_boundary_exact} yields~(\ref{eq:peps_three_block_core_lifted_intersection}).
@@ -374,15 +372,13 @@
     Let $G$ be finite. Give the ten bonds independently chosen finite
     virtual alphabets and matched semi-regular representations $U_e$.
     Let $A_0,A_1,A_2$ be $G$-injective four-legged tensors for the incident
-    actions, with independently chosen finite physical alphabets. Write
-    $\mathbf x=(x_2,x_3,x_4)$, $\mathbf y=(x_5,x_6)$ and
-    $\mathbf z=(x_7,x_8,x_9)$. Then
+    actions, with independently chosen finite physical alphabets. Then
     \begin{align}
         \{\alpha(M):M\}\cap\{\beta(N):N\}
          & =\{\zeta(X):X\},
         \label{eq:peps_general_three_block_intersection}
     \end{align}
-    where, with every contracted bond marked by its index,
+    where
     \begin{tnmath}
         \begin{align*}
             \alpha(M)_{ijk} &= \tn{ A_0 : up=i, down={x_2,x_3,x_4}, right=a & & & A_1 : up=j, down={x_5,x_6}, right=b & & \urcorner & | \\ M : up_7=k & & & & & & }\,, \\
@@ -390,21 +386,6 @@
             \zeta(X)_{ijk} &= \tn{ A_0 : up=i, down={x_2,x_3,x_4}, right=a & & & A_1 : up=j, right=b, down={x_5,x_6} & & A_2 : up=k, down={x_7,x_8,x_9} & & \\ X & & & & & & & }\,,
         \end{align*}
     \end{tnmath}
-    that is,
-    \begin{align}
-        \alpha(M)_{ijk}
-         & =\sum_{a,b,\mathbf x,\mathbf y}
-        A_0^i(a,\mathbf x)A_1^j(a,b,\mathbf y)
-        M(b,\mathbf x,\mathbf y,k),\nonumber             \\
-        \beta(N)_{ijk}
-         & =\sum_{a,b,\mathbf y,\mathbf z}
-        N(i,a,\mathbf y,\mathbf z)A_1^j(a,b,\mathbf y)
-        A_2^k(b,\mathbf z),\nonumber                     \\
-        \zeta(X)_{ijk}
-         & =\sum_{a,b,\mathbf x,\mathbf y,\mathbf z}
-        A_0^i(a,\mathbf x)A_1^j(a,b,\mathbf y)
-        A_2^k(b,\mathbf z)X(\mathbf x,\mathbf y,\mathbf z).\nonumber
-    \end{align}
     Here $a\in X_0$, $b\in X_1$, $x_e\in X_e$, and $M,N,X$ are arbitrary
     joint tensors in $\C^{Y_0}\otimes\C^{Y_1}\otimes\C^{Y_2}$ without
     auxiliary physical factors or boundary factorization.
@@ -422,7 +403,5 @@
     $\mathcal K_{\widetilde A,S,C_R}$ without restricting their joint
     boundaries. By (\ref{eq:peps_three_block_core_lifted_intersection}),
     their intersection is the range of the eight-leg regional-boundary map
-    of Definition~\ref{def:peps_three_block_regional_boundary}, whose
-    coordinate expansion is $\zeta(X)$ in
-    (\ref{eq:peps_general_three_block_intersection}).
+    of Definition~\ref{def:peps_three_block_regional_boundary}, which is~$\zeta$.
 \end{proof}

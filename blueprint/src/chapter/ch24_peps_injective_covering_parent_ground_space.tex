@@ -9,7 +9,7 @@
     Let the site tensors $A_v$ on a finite graph $\Gamma=(V,E)$ be injective,
     and let $\mathcal R=(R_i)_i$ be a region family such that
     $\forall v\in V,\ \exists i,\ v\in R_i$ and
-    $\forall e=\{u,v\}\in E,\ \exists i,\ \{u,v\}\subseteq R_i$, for example the four coloured regions of
+    $\forall e=\{u,v\}\in E,\ \exists i,\ \{u,v\}\subseteq R_i$, for example
     \begin{tnmath}
         \[ \graph[gap=1.5]{ : region, blue, label=none, pad=.22 \on (0,0)..(1,1) \\ : region, orange, label=none, pad=.3 \on (1,0)..(2,1) \\ : region, green, label=none, pad=.22 \on (2,0)..(3,0) \\ : region, red, label=none, pad=.22 \on (4,1)..(4,1) \\ \wire (0,0), (1,0), (1,1), (0,1), (0,0) \\ \wire (1,1), (2,1), (2,0), (1,0) \\ \wire (2,0), (3,0) \\ : dot, gray \at (0,0), (1,0), (1,1), (0,1), (2,1), (2,0), (3,0), (4,1) }\,. \]
     \end{tnmath}
@@ -26,10 +26,8 @@
     also holds when some $D_e=0$, in which case $\spn\{\Psi(A)\}=\{0\}$.
 
     This is the covering-region form of the virtual-pair argument in
-    \cite[Section IV.C.1]{Cirac2021Matrix}. Vertex coverage is explicit,
-    including for isolated vertices. The physical reconstruction
-    correction is recorded in
-    \cite{gap:cpgsv21_injective_parent_reconstruction}.
+    \cite[Section IV.C.1]{Cirac2021Matrix}, with the correction of
+    \cite{gap:cpgsv21_injective_parent_reconstruction}; isolated vertices must be covered too.
 \end{theorem}
 
 \begin{proof}\leanok

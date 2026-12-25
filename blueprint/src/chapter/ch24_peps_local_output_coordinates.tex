@@ -8,7 +8,7 @@
     \tndeclare{\sqrt\tau}{matrix, orange}
 \end{tntensors}
 
-We describe the physical and discarded register coordinates used in the
+These are the coordinates of the
 regional decomposition of \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}.
 % Source: 04-compression.tex, lines 409--480, at
 % adc7f1241b42e322a6451854ab7e4b4c146bf78a.
@@ -48,29 +48,19 @@ All coordinate bases in this section are finite orthonormal bases.
     \end{align}
     In the partition-adapted physical/discarded bases, the coordinate of $z_k$
     at $((x,y),(i,j))$ is
-    \begin{align}
-        \sum_t\sqrt{\tau_t}\,
-        \langle d_i,C_{x,V}F e_{(k,t)}\rangle
-        \langle f_j,C_{y,W}G e_t\rangle,
-        \label{eq:peps_local_schmidt_output_coordinate}
-    \end{align}
-    where $C_{x,V}$ and $C_{y,W}$ are the physical-coordinate projections of
-    $V$ and $W$, that is,
     \begin{tnmath}
         \[ \langle(x,y),(i,j)|z_k\rangle=\tn{ V : up_1=x, up_2=i & & W : up_1=y, up_2=j \\ F : down=k & \sqrt\tau & G }\,. \]
-    \end{tnmath} The same formula holds before either of the two owner
+    \end{tnmath}
+    The same formula holds before either of the two owner
     relabellings in the corresponding bases.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:peps_partition_output_bases}
-    Substitute (\ref{eq:peps_local_schmidt_output_vector}) into the coordinates
-    of Definition~\ref{def:peps_partition_output_bases}, in which the
-    coordinate at $((x,y),(i,j))$ is the coordinate at $((x,i),(y,j))$. By linearity and the factorization of the inner
-    product on tensor products, the $((x,i),(y,j))$ coordinate of each summand
-    is the product of its $(x,i)$ and $(y,j)$ coordinates, which equal
-    $\langle d_i,C_{x,V}F e_{(k,t)}\rangle$ and
-    $\langle f_j,C_{y,W}G e_t\rangle$. Owner relabellings leave the
+    By Definition~\ref{def:peps_partition_output_bases} the coordinate of (\ref{eq:peps_local_schmidt_output_vector})
+    at $((x,y),(i,j))$ is that at $((x,i),(y,j))$. In each summand it is the product of
+    $\langle d_i,C_{x,V}F e_{(k,t)}\rangle$ and $\langle f_j,C_{y,W}G e_t\rangle$, where $C_{x,V}$ and $C_{y,W}$ are the
+    physical-coordinate projections of $V$ and~$W$. Owner relabellings leave the
     register spaces and the coordinates unchanged, which gives the final claim.
 \end{proof}
 

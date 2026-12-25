@@ -21,19 +21,13 @@
     $\mathcal V$, and let $P_G=|G|^{-1}\sum_{g\in G}U_g$ be the
     projector onto $\mathcal V^G$. If
     $T:\mathcal V\to\mathcal P$ is $G$-injective, then
-    \[
-        \ker T=\ker P_G,
-        \qquad T\big|_{\mathcal V^G}:\mathcal V^G
-        \mathrel{\cong}\operatorname{im}T.
-    \]
+    \begin{tnmath}
+        \[ \tn{ T : left=\mathcal P & P_G : right=\mathcal V } = \tn{ T : left=\mathcal P, right=\mathcal V }\,, \qquad \ker T=\ker P_G,
+            \qquad T\big|_{\mathcal V^G}:\mathcal V^G \mathrel{\cong}\operatorname{im}T. \]
+    \end{tnmath}
     In finite dimension, $\dim\operatorname{im}T=\dim\mathcal V^G$.
     These are local consequences of
     \cite[Definition~5.1]{Schuch2010PEPS}.
-    The virtual projector can be inserted before the physical map; the heavy line is $\mathcal V$, the thin one
-    $\mathcal P$, and maps are composed from right to left:
-    \begin{tnmath}
-        \[ \tn{ T & P_G } = \tn{ T } \]
-    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -55,21 +49,17 @@
     $S:\mathcal V\to\mathcal Q$ be $G$-injective for the same
     virtual representation. There is a unique linear map
     $F:\operatorname{im}T\to\operatorname{im}S$ such that
-    $F(Tx)=Sx$ for every $x\in\mathcal V$, and this map is an
-    isomorphism:
     \begin{tnmath}
-        \[ \tn{ F & T & x } = \tn{ S & x } \]
+        \[ \tn{ F & T & x } = \tn{ S & x } \qquad\text{for every $x\in\mathcal V$,} \]
     \end{tnmath}
+    and this map is an isomorphism.
 \end{lemma}
 
 \begin{proof}\leanok
-    Compose the inverse of
-    $T|_{\mathcal V^G}$ with $S|_{\mathcal V^G}$.
-    Since $Tx=T(P_Gx)$ and $Sx=S(P_Gx)$, the resulting map has the
-    required identity:
+    Let $F$ be the inverse of
+    $T|_{\mathcal V^G}$ followed by $S|_{\mathcal V^G}$. Then
     \begin{tnmath}
-        \[ \tn{ F & T & x } = \tn{ F & T & P_G & x } = \tn{ S & P_G & x } = \tn{ S & x } \]
+        \[ \tn{ F & T & x } = \tn{ F & T & P_G & x } = \tn{ S & P_G & x } = \tn{ S & x }\,, \]
     \end{tnmath}
-     That identity specifies its value at every
-    element of $\operatorname{im}T$, so it also proves uniqueness.
+    which gives the value of $F$ at every element of $\operatorname{im}T$.
 \end{proof}

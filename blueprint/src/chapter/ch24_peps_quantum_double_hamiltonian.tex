@@ -46,8 +46,12 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
     \end{align}
     where $\widehat V_e(s)\ket x=\ket{V_e(s)x}$ is the permutation matrix of
     $V_e(s)$. Index the finite family by $V\sqcup V\sqcup E$, with supports
-    $\{v\}$, the four-site plaquette $\{v,v+(1,0),v+(0,1),v+(1,1)\}$, and
-    the two-site bond endpoints of $e$, and set
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.5]{ : region, orange, label=none \on (1,2) \\ : region, blue, label=none \on (3,1)..(4,2) \\ : region, green, label=none \on (6,2)..(7,2) \\ : site, dot, gray, label=none \for x=1..7, y=1..2 \\
+            "$h_v^{\rm loc}$" : orange \at (1,2.75) \\ "$h_v^{\rm hole}$" : blue \at (3.5,2.75) \\ "$h_e^{\rm bond}$" : green \at (6.5,2.75) \\
+            "$v$" \at (1.3,1.65) \\ "$v$" \at (3.3,1.35) } \]
+    \end{tnmath}
+    and set
     \begin{align}
         H_{\rm QD} & =\sum_{v\in V}h_v^{\rm loc}+\sum_{v\in V}h_v^{\rm hole}
         +\sum_{e\in E}h_e^{\rm bond}.
@@ -167,9 +171,8 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
                          & H_{\rm vert}(x)                              & =\beta_{(0,H-1)}(x)\cdots\beta_{(0,0)}(x).
         \label{eq:qd_torus_holonomies}
     \end{align}
-    The two products run around the torus along the row $y=0$ (red) and along the column $x=0$ (blue):
     \begin{tnmath}
-        \[ \tn[lattice, periodic=xy]{ \sites{6}{5} \\ \wire (.4,1), (6.6,1) : red, heavy, > \\ \wire (1,.4), (1,5.6) : blue, heavy, > } \]
+        \[ \tn[lattice, periodic=xy]{ \sites{6}{5} \\ \wire (.4,1), (6.8,1) : red, heavy, >, end=H_{\rm horiz} \\ \wire (1,.4), (1,6.1) : blue, heavy, >, end=H_{\rm vert} } \]
     \end{tnmath}
     For a flat configuration $x$, let $[x]\in\mathcal K_G$ be the simultaneous
     conjugacy class of the pair $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$. For any
@@ -215,9 +218,12 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
 
 \begin{proof}\leanok
     \uses{def:peps_qd_torus_holonomy,lem:peps_torus_parallel_section}
-    When $A_v(x)=1$ everywhere, the identity
-    $\beta_{v+(1,0)}(x)\alpha_v(x)=\alpha_{v+(0,1)}(x)\beta_v(x)$ is
-    algebraically equivalent to $B_v(x)=1$. Shifting the column transport
+    When $A_v(x)=1$ everywhere, the square
+    \begin{tnmath}
+        \[ \diagram{ W_{v+(0,1)} & W_{v+(1,1)} \\ W_v & W_{v+(1,0)} \\ \alpha_v : below \wire W_v, W_{v+(1,0)} \\ \beta_v : left \wire W_v, W_{v+(0,1)} \\
+            \alpha_{v+(0,1)} : above \wire W_{v+(0,1)}, W_{v+(1,1)} \\ \beta_{v+(1,0)} : right \wire W_{v+(1,0)}, W_{v+(1,1)} } \]
+    \end{tnmath}
+    commutes if and only if $B_v(x)=1$. Shifting the column transport
     across all $W$ columns by Lemma~\ref{lem:peps_torus_parallel_section}
     conjugates $H_{\rm vert}(x)$ by $H_{\rm horiz}(x)$, giving commutation of
     $H_{\rm vert}(x)^{-1}$ and $H_{\rm horiz}(x)$. Under $\Gamma_u$, both

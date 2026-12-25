@@ -15,13 +15,11 @@ Let $G$ be a finite group. The quantum double model of $G$
 $\{\ket{g}\}_{g\in G}$ on every edge of a square lattice; for
 $G=\mathbb{Z}_2$ it is the toric code. The review gives two PEPS
 representations \cite[Appendix~A, ``The Toric Code and quantum double
-    models'']{Cirac2021Matrix}. Their symmetries are phrased through the map
-$\mathcal{P}(A)=\sum A^i_{\alpha\beta\gamma\delta}\ket{i}\bra{\alpha\beta\gamma\delta}$
+    models'']{Cirac2021Matrix}. Their symmetries are those of the map $\mathcal{P}(A)$
 from the virtual to the physical system
 \cite[Section~``MPS and PEPS'']{Schuch2010PEPS}:
 \begin{tnmath}
-    \[ \tn[lattice]{ A : up=i, left=\alpha, back=\beta, right=\gamma, front=\delta } \qquad\longleftrightarrow\qquad
-        \mathcal P(A) = \tn{ \mathcal P(A) : up=i, down={\alpha,\beta,\gamma,\delta} } \]
+    \[ \tn{ \mathcal P(A) : up=i, down={\alpha,\beta,\gamma,\delta} } = \tn[lattice]{ A : up=i, left=\alpha, back=\beta, right=\gamma, front=\delta }\,. \]
 \end{tnmath}
 
 \begin{definition}[$G$-injective and $G$-isometric tensors]%
@@ -31,14 +29,11 @@ from the virtual to the physical system
     \leanok
     Let $g\mapsto U_g$ be a representation of a finite group $G$ on the
     virtual system of a tensor $A$, and let $\Pi_U$ be the projector onto the
-    $U_g$-invariant subspace. The tensor is $G$-injective if
-    $\mathcal{P}(A)U_g=\mathcal{P}(A)$ for every $g$ and $\mathcal{P}(A)$ is
-    injective on the invariant subspace
-    \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}:
+    $U_g$-invariant subspace. The tensor is $G$-injective
+    \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS} if $\mathcal{P}(A)$ is
+    injective on the invariant subspace and
     \begin{tnmath}
-        \[ \tn[gap=.4]{ \mathcal P(A) \\ U_g } = \tn[gap=.4]{ \mathcal P(A) }\,, \quad
-            \tn[gap=.4]{ \mathcal P(A) \\ x } = 0 \text{ and } \tn[gap=.4]{ \Pi_U \\ x } = \tn[gap=.4]{ x }
-            \quad\Longrightarrow\quad x=0. \]
+        \[ \tn[gap=.4]{ \mathcal P(A) \\ U_g } = \tn[gap=.4]{ \mathcal P(A) } \qquad\text{for every $g$.} \]
     \end{tnmath}
     It is $G$-isometric if in addition
     $\mathcal{P}(A)$ restricted to the invariant subspace is a multiple of an
@@ -63,10 +58,10 @@ from the virtual to the physical system
     \uses{def:peps_g_injective}
     A tensor is $G$-injective if and only if
     $\mathcal{P}(A)U_g=\mathcal{P}(A)$ for every $g$ and $\mathcal{P}(A)$ has a
-    left inverse $L$ with $L\,\mathcal{P}(A)=\Pi_U$
-    \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}:
+    left inverse $L$ in the sense that
+    \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}
     \begin{tnmath}
-        \[ \tn[gap=.4]{ L \\ \mathcal P(A) } = \tn[gap=.4]{ \Pi_U } \]
+        \[ \tn[gap=.4]{ L \\ \mathcal P(A) } = \tn[gap=.4]{ \Pi_U }\,. \]
     \end{tnmath}
 \end{lemma}
 
@@ -98,13 +93,10 @@ from the virtual to the physical system
 \end{lemma}
 
 \begin{proof}\leanok
-    Every vector is invariant under the trivial representation, and
-    $\mathcal{P}(A)$ is the linear map whose columns are the vectors
-    $A^{\bullet}_{\alpha\beta\gamma\delta}$.
+    Every vector is invariant, and the $A^{\bullet}_{\alpha\beta\gamma\delta}$ are the columns of $\mathcal{P}(A)$.
 \end{proof}
 
-The group-theoretic input to $G$-injectivity is the averaging over the group
-and an operator $\Delta$ that inverts the expansion of an operator in the
+The operator $\Delta$ below inverts the expansion of an operator in the
 $U_g$'s \cite[Section~``MPS: the $G$-injective case'']{Schuch2010PEPS}.
 Throughout, $g\mapsto U_g$ is a representation of a finite group $G$ on a
 finite-dimensional complex space.

@@ -6,9 +6,8 @@
     \leanok
     \uses{def:peps_kitaev_native_checkerboard_block}
     For the locally oriented plaquette at $v=(x,y)$, enumerate its crossing
-    bonds by a side $i\in\{N,E,S,W\}$ and a place $b\in\{0,1\}$ in that side.
-    The places follow clockwise boundary order. This is a bijective
-    enumeration of the crossing edges. It gives an equivalence
+    bonds by a side $i\in\{N,E,S,W\}$ and a place $b\in\{0,1\}$ in that side,
+    in clockwise order. This gives an equivalence
     $\mathcal E_v$ from native boundary configurations to four binary pairs.
     These are the boundary registers of the blocking construction in
     \cite[Section~7, ``Kitaev's code state'']{Schuch2010PEPS}.
@@ -20,16 +19,7 @@
         TNLean.PEPS.kitaevNativeBoundaryEquiv_apply}
     \leanok
     \uses{def:peps_kitaev_native_boundary_registers}
-    Write $R_{a,b}$ for the right edge from $(a,b)$ and $U_{a,b}$
-    for its up edge; these denote unordered native bonds even at a seam.
-    The enumeration is
-    \begin{align}
-        N & =(U_{x,y+1},U_{x+1,y+1}), &
-        E & =(R_{x+1,y+1},R_{x+1,y}),   \\
-        S & =(U_{x+1,y-1},U_{x,y-1}), &
-        W & =(R_{x-1,y},R_{x-1,y+1}).
-    \end{align}
-    With the plaquette in blue and its crossing bonds in red,
+    With cyclic coordinates, so also at a seam, the enumeration is
     \begin{tnmath}
         \[ \graph[gap=2.2]{ : region, blue, label=none, pad=.3 \on (0,0)..(1,1) \\ \wire (0,0), (1,0), (1,1), (0,1), (0,0) \\ N_0 : left, red, heavy \wire (0,1), (0,2) \\ N_1 : right, red, heavy \wire (1,1), (1,2) \\ E_0 : above, red, heavy \wire (1,1), (2,1) \\ E_1 : below, red, heavy \wire (1,0), (2,0) \\ S_0 : right, red, heavy \wire (1,0), (1,-1) \\ S_1 : left, red, heavy \wire (0,0), (0,-1) \\ W_0 : below, red, heavy \wire (0,0), (-1,0) \\ W_1 : above, red, heavy \wire (0,1), (-1,1) \\ : dot, gray \at (0,0), (1,0), (1,1), (0,1) \\ v : text \at (.22,.25) }\,. \]
     \end{tnmath}
@@ -40,13 +30,10 @@
 
 \begin{proof}\leanok
     Each bond is determined by its label read in the native block.
-    The displayed formulas follow by evaluating these reads on indicator
-    assignments. The right and up edge families are injective and disjoint;
-    the period bounds also keep opposite boundary bonds distinct.
-    Translate the plaquette to the coordinate rectangle of side lengths two.
-    Its native perimeter contains eight crossing bonds. The eight distinct
-    listed bonds consequently exhaust its boundary, and translation carries
-    this enumeration to every position, including both seams.
+    The picture follows by evaluating these reads on indicator assignments.
+    By the period bounds the eight bonds are distinct. The perimeter of a square of side two has
+    eight crossing bonds, so these are all, and translation carries
+    the enumeration to every position, including both seams.
 \end{proof}
 
 \begin{definition}[The native boundary CNOT and tensor maps]%
@@ -80,12 +67,10 @@
     Reading the output of $C_v$ gives the four pair CNOTs. Its native
     permutation matrix $\mathsf C_v$ is unitary on the whole boundary space,
     and $E_v^\dagger E_v=1$. The native tensor map obeys
-    \begin{align}
+    \begin{align*}
         \mathsf A_v\mathsf C_v=\mathsf K_v E_v^\dagger.
-    \end{align}
-    This is a local native tensor-map equality for periods at least three,
-    including seam-crossing blocks. It does not assert a physical
-    renormalization operation or a globally tiled checkerboard state.
+    \end{align*}
+    This holds for periods at least three, also for the blocks that cross a seam.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -94,8 +79,6 @@
     are unitary, and fixing four zero registers gives an isometric inclusion.
     The native coefficient identity identifies $\mathsf A_v$ with the
     explicit blocked map after reindexing its physical rows and boundary
-    columns. Reindex the already proved identity
-    $\mathsf B\mathsf C=\mathsf K E^\dagger$ by these same equivalences.
-    Finite matrix multiplication is preserved by the bijective change of
-    boundary indices, giving the asserted native equality.
+    columns. Reindex the identity $\mathsf B\mathsf C=\mathsf K E^\dagger$ of
+    Lemma~\ref{thm:peps_kitaev_checkerboard_map_identity} by these same equivalences.
 \end{proof}

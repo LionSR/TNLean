@@ -1,7 +1,7 @@
 \begin{tntensors}
     \tndefine{\gammagraph}{ \wire (0,0), (2,0), (1,1.5), (0,0) \\ \wire (2,0), (4,0) \\ : dot, gray \at (0,0), (2,0), (1,1.5), (4,0) }
-    \tndefine{\insertions}{ : dot, blue \at (1,0), (1.5,.75), (.5,.75), (3,0) }
-    \tndefine{\weights}{ : dot, orange \at (.5,0), (1.5,0), (1.75,.375), (1.25,1.125), (.25,.375), (.75,1.125), (2.5,0), (3.5,0) }
+    \tndefine{\insertions}{ : dot, blue \at (1,0), (1.5,.75), (.5,.75) }
+    \tndefine{\weights}{ : dot, orange \at (.5,0), (1.5,0), (1.75,.375), (1.25,1.125), (.25,.375), (.75,1.125), (2.5,0) }
 \end{tntensors}
 
 \begin{lemma}[Group-derived equivalence for all closed group insertions]
@@ -13,39 +13,33 @@
     matrix representations $D_i$ of dimensions $d_i$, a unitary
     semi-regular representation $U=\bigoplus_i D_i$, and one full-domain
     physical bond isometry whose product $\mathcal T$ satisfies
-    \begin{align}
+    \begin{align*}
         \mathcal T\Psi_{U,\Theta,u} & =\Psi_{L,I,u}
                                     &                             & \text{for every }u:E(\Gamma)\to G, \\
         \langle\mathcal T\psi,\mathcal T\varphi\rangle
                                     & =\langle\psi,\varphi\rangle
                                     &                             & \text{for every }\psi,\varphi.
-    \end{align}
+    \end{align*}
     Here $\Theta=\bigoplus_i d_i^{1/4}I_{d_i}$, and the states are the
     closed averaging-site contractions with the representation
-    insertion $U(u_e)$, respectively $L(u_e)$, on each oriented bond. For a graph with four edges, with the insertions in
-    blue and the weights $\Theta$ in orange,
+    insertion $U(u_e)$, respectively $L(u_e)$, on each oriented bond, for example
     \begin{tnmath}
-        \[ \mathcal T\ \graph[gap=1.5]{ \gammagraph \\ \insertions \\ \weights } = \graph[gap=1.5]{ \gammagraph \\ \insertions }\,. \]
+        \[ \mathcal T\ \graph[gap=1.7]{ \gammagraph \\ \insertions \\ \weights \\ U(u_e) : dot, blue, label=above \at (3,0) \\ \Theta : dot, orange, label=below \at (3.5,0) }
+            = \graph[gap=1.7]{ \gammagraph \\ \insertions \\ L(u_e) : dot, blue, label=above \at (3,0) }\,. \]
     \end{tnmath}
     Every displayed character has multiplicity one in $U$. In addition,
-    \begin{align}
+    \begin{align*}
         \sum_i d_i\leq\dim\sigma
-    \end{align}
+    \end{align*}
     for every finite-dimensional complex semi-regular representation
     $\sigma$, without requiring $\sigma$ to be unitary.
     The representation and the physical isometry are chosen before all
-    insertion assignments and all physical vectors. No Fourier,
-    coefficient or Gram identity is assumed as a hypothesis.
-    This is an auxiliary inserted-state consequence of
-    \cite[Section~7]{Schuch2010PEPS} on closed finite simple graphs;
-    it does not assert equivalence of arbitrary open-boundary images
-    or an isometry for arbitrary matrices mixing sectors.
+    insertion assignments and all physical vectors.
+    This is a consequence of \cite[Section~7]{Schuch2010PEPS} for closed finite simple graphs.
 \end{lemma}
 
 \begin{proof}\leanok
-    Reusing the group-derived representation data from the closed-state
-    existence theorem, including their unitary, semi-regular, and universal
-    minimality properties, and applying the uniform inserted-state theorem to
-    those same representations yields a full-domain bond isometry chosen before
-    all edge insertions whose product preserves every inner product.
+    Lemma~\ref{thm:peps_graph_inserted_semiregular_equivalence}, applied to the representations of
+    Theorem~\ref{thm:peps_graph_minimal_semiregular_equivalence}, gives a full-domain bond isometry that does not depend on
+    the insertions. Unitarity, semi-regularity and minimality are those of that theorem.
 \end{proof}

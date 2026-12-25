@@ -1,9 +1,9 @@
 \section{Ground spaces of heterogeneous open strips}%
 \label{sec:peps_g_injective_strip_parent_ground_space}
 
-
 \begin{tntensors}
-    \tndeclare{A_1,A_2,A_n}{mps, gray}
+    \tndeclare{A_1,A_2,A_3,A_n}{mps, gray}
+    \tndeclare{C}{mps, green}
     \tndeclare{X}{matrix, yellow}
 \end{tntensors}
 
@@ -24,8 +24,7 @@
     $I_r$, and a physical configuration is $(i_1,\ldots,i_n)$.
     Its full boundary map is
     \begin{tnmath}
-        \[ \mathcal P(A_1\cdots A_n)X = \tn[trace]{ A_1 & A_2 & \dots & A_n & X }\,, \qquad
-            \text{with entries } \operatorname{tr}[A_1^{i_1}\cdots A_n^{i_n}X]. \]
+        \[ \mathcal P(A_1\cdots A_n)X = \tn[trace]{ A_1 : up=i_1 & A_2 : up=i_2 & \dots & A_n : up=i_n & X }\,. \]
     \end{tnmath}
     The common adjacent-pair space $\mathcal K_n$ consists of all
     physical vectors such that, after fixing every physical index
@@ -51,12 +50,10 @@
     \[
         \mathcal K_n=\operatorname{ran}\mathcal P(A_1\cdots A_n).
     \]
-    No equality of local intersections is a hypothesis. The blocks
+    The blocks
     and their physical alphabets may vary along the strip.
     This is the open-boundary intersection iteration in
-    \cite[Theorems~4.11 and~5.4]{Schuch2010PEPS}. A PEPS graph
-    application additionally requires identifying its regional
-    contractions with these operator-valued strip tensors.
+    \cite[Theorems~4.11 and~5.4]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -64,11 +61,12 @@
     For two blocks, the statement is the single pair condition.
     For a longer strip, apply induction to every first-index-fixed
     tail. The common conditions then become the first-pair space
-    intersected with the full tail boundary space. Block the
-    nonempty suffix after the second site into a tensor $C$.
-    Concatenation makes $C$ $G$-injective. The three-block
-    intersection theorem for $A_1,A_2,C$ gives precisely the
-    full-strip boundary range.
+    intersected with the full tail boundary space. The block \tninline{\tn{ C } = \tn{ A_3 & \cdots & A_n }} is
+    $G$-injective by concatenation, and the three-block intersection theorem for $A_1,A_2,C$ gives the
+    full-strip boundary range
+    \begin{tnmath}
+        \[ \Bigl\{ \tn[trace]{ A_1 & A_2 & C & X } : X\in\operatorname{End}\mathcal V \Bigr\}. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Unique invariant boundary and ground-space dimension]%

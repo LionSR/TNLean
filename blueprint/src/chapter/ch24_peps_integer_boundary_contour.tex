@@ -12,19 +12,16 @@
     Let $B_A$ consist of the unoccupied centers whose coordinate distances
     from some occupied center are at most one. Join four-neighbor centers
     in $B_A$ whenever one occupied center is within coordinate distance
-    one of both. Then this graph is connected.
-    This is auxiliary exterior-collar geometry for
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}, local source lines
-    1935--2076. Shared corners of occupied cells are allowed; simple
+    one of both. Then this graph is connected
+    (used in \cite[proof of Theorem~6.9]{Schuch2010PEPS}, local source lines
+    1935--2076). Shared corners of occupied cells are allowed; simple
     connectedness refers to the closed-cell union $P_A$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_integer_cell_exterior_connected,thm:peps_integer_cell_contact_connectivity,thm:peps_integer_contour_ray_potential}
-    Orient each exposed cell edge with its occupied cell on the left.
-    At an edge endpoint, continue with a right turn when the diagonal
-    cell is occupied, straight ahead when only the forward cell is
-    occupied, and a left turn otherwise. With the occupied cells in gray these are the three cases
+    Orient each exposed cell edge with its occupied cell, gray, on the left, and let its successor turn
+    right when the diagonal cell is occupied, go straight ahead when only the forward cell is, and turn left otherwise:
     \begin{tnmath}
         \[ \graph[gap=2]{ \cell{0}{0} \\ \cell{1}{1} \\ \wire (1,0), (1,1) : red, heavy, > \\ \wire (1,1), (2,1) : red, heavy, > }
             \qquad\qquad

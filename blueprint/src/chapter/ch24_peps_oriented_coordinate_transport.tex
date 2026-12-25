@@ -1,17 +1,16 @@
 \section{Coordinate changes with native edge orientations}
 \label{sec:peps_oriented_coordinate_transport}
 
-
 \begin{tntensors}
     \tndeclare{Q,\bar Q}{gate, red}
+    \tndeclare{U_g,L_g}{gate, gray}
     \tndeclare{M^T,(QMQ^\dagger)^T}{matrix, gray}
 \end{tntensors}
 
 Continue with the incidence and bond coordinates of
 Section~\ref{sec:peps_oriented_open_contractions}. The matrix on a reversed
-edge is the entrywise conjugate of the matrix on an unreversed edge.
-This conjugation follows from exchanging the two physical endpoints;
-it does not require real representation matrices.
+edge is the entrywise conjugate of the matrix on an unreversed edge,
+because the two physical endpoints are exchanged.
 
 \begin{lemma}[Coordinate changes on reversed bonds]%
     \label{thm:peps_oriented_coordinate_swap}
@@ -33,10 +32,10 @@ it does not require real representation matrices.
     The coefficient of $T(Q)$ is $Q_{a,c}\overline{Q_{b,d}}$.
     Exchanging both endpoint pairs gives
     $\overline{Q_{a,c}}Q_{b,d}$, which is $T(\overline Q)_{(a,b),(c,d)}$.
-    Summing this coefficient against $M_{d,c}$ gives $(QMQ^\dagger)_{b,a}$:
+    Hence
     \begin{tnmath}
         \[ \tn{ \bar Q : up=a & & Q : up=b \\ \llcorner & M^T & \lrcorner }
-            = \tn{ \llcorner : up=a & (QMQ^\dagger)^T & \lrcorner : up=b }\,. \]
+            = \tn{ \llcorner : up=a & (QMQ^\dagger)^T & \lrcorner : up=b }. \]
     \end{tnmath}
 \end{proof}
 
@@ -82,11 +81,8 @@ it does not require real representation matrices.
     $T_R^o(Q)T_R^o(Q^\dagger)=1$ for every region and orientation.
 \end{lemma}
 \begin{proof}\leanok
-    Taking entrywise conjugates of the finite sums defining $AB$ gives $\overline A\,\overline B=1$.
-    Applying this identity to each $Q_e$, its conjugate on a
-    retained tail, and the two factors of every internal pair, and
-    multiplying the independent boundary and internal tensor
-    factors proves the regional assertion.
+    Conjugating the entries of $AB=1$ gives $\overline A\,\overline B=1$. Every factor of $T_R^o(Q)$ is $Q$ or
+    $\overline Q$, and it cancels against the corresponding factor of $T_R^o(Q^\dagger)$.
 \end{proof}
 
 \begin{lemma}[Coordinate change for every boundary vector]%
@@ -125,14 +121,15 @@ it does not require real representation matrices.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_oriented_coordinate_swap,thm:peps_oriented_coordinate_inverse}
-    At a native head, $L_gQ=QU_g$, and at a native tail,
-    $Q^\dagger L_g=U_gQ^\dagger$, with conjugates as specified by
-    $B_{e,R}(Q)$, which gives~(\ref{eq:peps_oriented_boundary_coordinate}).
-    Internal factors follow by conjugating the relative representation
-    matrix, using~(\ref{eq:peps_oriented_transposed_coordinate}) on
-    reversed edges. Applying these identities inside
-    (\ref{eq:peps_oriented_open}) and factoring the independent boundary
-    sums yields~(\ref{eq:peps_oriented_open_coordinate}).
+    On an unreversed edge $Q$ passes through the matrix at a head, and is absorbed by an internal bond:
+    \begin{tnmath}
+        \[ \tn{ Q \\ U_g } = \tn{ L_g \\ Q }, \qquad
+            \tn{ Q & & \bar Q \\ \llcorner & U_g : matrix & \lrcorner } = \tn{ \llcorner : up & QU_gQ^\dagger : matrix, gray & \lrcorner : up } = \tn{ \llcorner : up & L_g : matrix & \lrcorner : up }. \]
+    \end{tnmath}
+    At a native tail $Q^\dagger L_g=U_gQ^\dagger$, and on reversed edges the matrices are conjugated as specified by
+    $B_{e,R}(Q)$ and by~(\ref{eq:peps_oriented_transposed_coordinate}). This is
+    (\ref{eq:peps_oriented_boundary_coordinate}) and the internal identity. Inserting both into
+    (\ref{eq:peps_oriented_open}) yields~(\ref{eq:peps_oriented_open_coordinate}).
     Linearity gives~(\ref{eq:peps_oriented_boundary_superposition}) and
     the forward range inclusion. At $g=1$, the representation identity
     gives $1=L_1=QQ^\dagger$. The reverse coordinate change $Q^\dagger$
@@ -175,7 +172,6 @@ it does not require real representation matrices.
         \subseteq\mathcal P_{\mathcal R}(A^{L,1,o}).
         \label{eq:peps_oriented_coordinate_parent_inclusion}
     \end{align}
-    No coverage condition is needed for this inclusion.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_parent_support_bond_blocks,thm:peps_oriented_coordinate_open,thm:peps_oriented_open_range,thm:peps_parent_support_block_criterion}
@@ -203,11 +199,9 @@ it does not require real representation matrices.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_oriented_coordinate_inverse,thm:peps_oriented_bond_family_algebra}
-    Each edge factor and its inverse cancel, as do the conjugated factors
-    on reversed edges, so their global product
-    cancels by Lemma~\ref{thm:peps_oriented_bond_family_algebra}.
-    Applying the same identity to $Q^\dagger$ yields a left inverse
-    under $Q^\dagger Q=1$ and hence injectivity.
+    The edge factors cancel, conjugated or not, and with them their global product
+    (Lemma~\ref{thm:peps_oriented_bond_family_algebra}).
+    For $Q^\dagger$ this is a left inverse under $Q^\dagger Q=1$.
 \end{proof}
 
 \begin{lemma}[Full parent spaces under oriented coordinates]%

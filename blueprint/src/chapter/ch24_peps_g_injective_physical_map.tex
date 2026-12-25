@@ -1,7 +1,6 @@
 \section{G-injectivity under physical maps}%
 \label{sec:peps_g_injective_physical_map}
 
-
 \begin{tntensors}
     \tndeclare{a,a^F}{block, gray}
     \tndeclare{F}{matrix, yellow}
@@ -96,11 +95,10 @@
     \uses{def:peps_regular_site_gram}
     For a site tensor $a(\eta,s)$ whose virtual labels are group
     elements on an arbitrary incident-leg set, define
-    $a^F(\eta,t)=\sum_sF_{ts}a(\eta,s)$.
-    Its physical coefficient map is $T_{a^F}=FT_a$.
     \begin{tnmath}
-        \[ \tn{ a^F : up=t, down[heavy]=\eta } = \tn{ F : up=t \\ a : up, down[heavy]=\eta } \]
+        \[ \tn{ a^F : up=t, down[heavy]=\eta } = \tn{ F : up=t \\ a : up, down[heavy]=\eta }\,. \]
     \end{tnmath}
+    Its physical coefficient map is $T_{a^F}=FT_a$.
 \end{definition}
 
 \begin{lemma}[Physical deformation of G-injective site families]%
@@ -127,8 +125,6 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_physical_map,thm:peps_g_isometric_physical_map}
-    Applying the preceding composition results to each site's coefficient
-    map establishes sitewise preservation, and the group-labelled coordinates
-    identify the deformed coefficients with the same physical sums in finite
-    bond coordinates.
+    Apply Lemmas~\ref{thm:peps_g_injective_physical_map} and~\ref{thm:peps_g_isometric_physical_map} to the coefficient
+    map $FT_a$ of each site. The physical index does not see the coordinates of the bonds.
 \end{proof}

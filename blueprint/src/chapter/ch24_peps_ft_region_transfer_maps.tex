@@ -2,7 +2,7 @@
 \begin{tntensors}
     \tndeclare{T_{A,R},T_{A,V\setminus R}}{block, gray, tall=2, up[heavy]}
     \tndeclare{T_{B,R},T_{B,V\setminus R}}{block, blue, tall=2, up[heavy]}
-    \tndeclare{X,T_f(X),Z_f,\iota_f(X)}{matrix, red}
+    \tndeclare{X,Y,T_f(X),S_f(Y),Z_f,\iota_f(X)}{matrix, red}
 \end{tntensors}
 
 \begin{definition}[Region insertion transfer]
@@ -10,20 +10,13 @@
     \lean{TNLean.PEPS.RegionInsertionTransfer}
     \leanok
     \uses{def:peps_regionInsertedCoeff}
-    A region insertion transfer along $f\in\partial R$ consists of maps $T_f:\MN{D_A(f)}\to\MN{D_B(f)}$ and $S_f:\MN{D_B(f)}\to\MN{D_A(f)}$ such that for all $X\in\MN{D_A(f)}$, $Y\in\MN{D_B(f)}$, and physical configurations $\sigma,\tau$,
-    \begin{align}
-        C_A(R,f,X;\sigma,\tau)
-                 & =C_B(R,f,T_f(X);\sigma,\tau), &
-        C_B(R,f,Y;\sigma,\tau)
-                 & =C_A(R,f,S_f(Y);\sigma,\tau),
-        \label{eq:peps_region_insertion_transfer}  \\
-        T_f(XY)  & =T_f(X)T_f(Y),                &
-        T_f(\Id) & =\Id.
-        \notag
-    \end{align}
-    The first identity is, with the bond $f$ on the upper line,
+    A region insertion transfer along $f\in\partial R$ consists of maps $T_f:\MN{D_A(f)}\to\MN{D_B(f)}$ and $S_f:\MN{D_B(f)}\to\MN{D_A(f)}$ such that for all $X\in\MN{D_A(f)}$ and $Y\in\MN{D_B(f)}$
     \begin{tnmath}
-        \[ \tn{ T_{A,R} & X & T_{A,V\setminus R} \\ & - : heavy & } = \tn{ T_{B,R} & T_f(X) & T_{B,V\setminus R} \\ & - : heavy & }\,. \]
+        \begin{align}
+            \tn{ T_{A,R} & X & T_{A,V\setminus R} \\ & - : heavy & } &= \tn{ T_{B,R} & T_f(X) & T_{B,V\setminus R} \\ & - : heavy & }\,, \notag \\
+            \tn{ T_{B,R} & Y & T_{B,V\setminus R} \\ & - : heavy & } &= \tn{ T_{A,R} & S_f(Y) & T_{A,V\setminus R} \\ & - : heavy & }\,, \label{eq:peps_region_insertion_transfer} \\
+            T_f(XY) &=T_f(X)T_f(Y), \qquad T_f(\Id) =\Id. \notag
+        \end{align}
     \end{tnmath}
 \end{definition}
 
@@ -77,7 +70,7 @@
     Assume $B$'s blocked maps on $R$ and $R^c$ are injective and $D_B>0$. If $T_1,T_2:\MN{D_A(f)}\to\MN{D_B(f)}$ satisfy $C_A(R,f,M;\sigma,\tau)=C_B(R,f,T_i(M);\sigma,\tau)$ for $i=1,2$ and all $M,\sigma,\tau$, then $T_1=T_2$.
 \end{lemma}
 \begin{proof}\leanok
-    For all $M,\sigma,\tau$, $C_B(R,f,T_1(M);\sigma,\tau)=C_A(R,f,M;\sigma,\tau)=C_B(R,f,T_2(M);\sigma,\tau)$, and injectivity of $M'\mapsto C_B(R,f,M';-,-)$ gives $T_1(M)=T_2(M)$.
+    Both $C_B(R,f,T_i(M);\sigma,\tau)$ equal $C_A(R,f,M;\sigma,\tau)$, and $M'\mapsto C_B(R,f,M';-,-)$ is injective.
 \end{proof}
 
 \begin{lemma}[Coefficient identities determine the boundary conjugation]
