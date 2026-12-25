@@ -576,7 +576,8 @@ theorem quantumDoubleGlobalToKMatrix_mulVec_elementaryClosure (g h : G) :
   rw [quantumDoubleGlobalRenormMatrix, Matrix.coordinateInclusion_equiv_mulVec] at hstep
   rw [quantumDoubleGlobalToKMatrix, Matrix.coordinateInclusion_equiv_mulVec, hsymm, hstep]
   unfold torusGClosure
-  rw [torusBondNetwork_rightRegularMatrix_closure, torusBondNetwork_rightRegularMatrix_closure, Finset.mul_sum]
+  rw [torusBondNetwork_rightRegularMatrix_closure,
+    torusBondNetwork_rightRegularMatrix_closure, Finset.mul_sum]
   refine Finset.sum_congr rfl fun hb _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun vb _ => ?_
