@@ -14,12 +14,12 @@ the signature before starting work on one of them.
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
 | 90–643 | networks, area laws, approximation | 55 | 15 | 30 | 14 | 18 |
-| 644–1069 | tangent space, boundary theory, fixed points | 39 | 8 | 18 | 9 | 27 |
+| 644–1069 | tangent space, boundary theory, fixed points | 40 | 8 | 17 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 60 | 11 | 15 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 34 | 23 | 26 | 12 | 19 |
 | 1710–2320 | formal results | 53 | 8 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 277 | 68 | 114 | 62 | 86 |
+| | total | 278 | 68 | 113 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -143,9 +143,9 @@ physical \(\sigma_y\); this depends on how \(\sigma_y\otimes1\) is read and is n
 and \(\epsilon(D)\) (s); [240] corrections beyond finite groups; [345] Gibbs distributions on
 general lattices (s); [400] cellular automata without translation covariance, evolutions as unitary
 operators (s); [403] pulling through between two networks (s); [475] the two types of graded
-algebras (s); [525] MERA with disentanglers in every layer (s); [561, 603] dependence of the Gibbs
-operator on \(\beta\); [572] Rényi index below 1 (s); [606, 609] other approximation theorems;
-[612] degenerate infinite chains (s).
+algebras (s); [525] MERA with disentanglers in every layer are defined; their efficient contraction
+(s); [561, 603] dependence of the Gibbs operator on \(\beta\); [572] Rényi index below 1 (s); [606,
+609] other approximation theorems; [612] degenerate infinite chains (s).
 
 **644–1069.** [817, 834] boundary states of operator-injective PEPS; [876] zero correlation length
 with the ground-space projector (s); [918] circuits and gapped paths, one direction (s); [1007]
@@ -207,10 +207,9 @@ Kähler structure; [556, 602, 605, 607, 609] cited approximation theorems; [623,
 translation-invariant operator (first part s).
 
 **644–1069.** [649] bundle and Kähler structure; [657, 658] canonical gauges and the tangent
-projector; [677] symplectic form; [686] excitation ansatz; [720] entropy of MERA in one dimension
-(s); [723, 731] higher and hyperbolic MERA; [815, 893] boundary Hamiltonians and gaps; [945] fast
-mixing; [1003] correlations of trees; [1005] higher MERA; [1020] string nets, and projected product
-states (s); [1050] continuum limit.
+projector; [677] symplectic form; [686] excitation ansatz; [723, 731] higher and hyperbolic MERA;
+[815, 893] boundary Hamiltonians and gaps; [945] fast mixing; [1003] correlations of trees; [1005]
+higher MERA; [1020] string nets, and projected product states (s); [1050] continuum limit.
 
 **1070–1424.** [1095] Clebsch–Gordan form; [1140] paths without blocking; [1189] classes with
 trivial commutator phases; [1232] Mermin–Wagner; [1236, 1247] domain walls and spinons (s); [1256,

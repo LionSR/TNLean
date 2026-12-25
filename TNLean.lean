@@ -11,6 +11,7 @@ public import TNLean.Algebra.CharacterFourier
 public import TNLean.Algebra.ClassicalMutualInformation
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.ConvexGap
+public import TNLean.Algebra.CutRank
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
 public import TNLean.Algebra.EntanglementSwapping
@@ -1920,6 +1921,7 @@ public import TNLean.MPS.Preparation.Sequential.SequentialTransition
 public import TNLean.MPS.Preparation.Sequential.StaircasePreparation
 public import TNLean.MPS.Preparation.Tree.IsometryTree
 public import TNLean.MPS.Preparation.Tree.PolarMerge
+public import TNLean.MPS.Preparation.Tree.RingMERA
 public import TNLean.MPS.Preparation.Tree.SupportedPolarTree
 public import TNLean.MPS.Preparation.Tree.TreeEntropy
 public import TNLean.MPS.Preparation.Tree.TreeEntropyGrowth
