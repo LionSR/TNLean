@@ -158,9 +158,8 @@ $\Gamma_N(Y)$ of the MPS ground space.
     (\ref{eq:glm_boundary_letter}), every chain of $N\geq1$ letters satisfies
     \begin{tnmath}
         \begin{gather}
-            \tn{ B & \cdots & B } = \sum_c\, \tn{ W_c & A_c & \cdots & A_c & V_c }, \notag \\
-            \tn[trace]{ X & B & \cdots & B } = \sum_c\, \tn[trace]{ V_c & X & W_c & A_c & \cdots & A_c }.
-            \label{eq:glm_boundary_word}
+            \tn{ B & \cdots & B } = \sum_c\, \tn{ W_c & A_c & \cdots & A_c & V_c }, \label{eq:glm_boundary_word} \\
+            \tn[trace]{ X & B & \cdots & B } = \sum_c\, \tn[trace]{ V_c & X & W_c & A_c & \cdots & A_c }. \notag
         \end{gather}
     \end{tnmath}
     In particular, an exact fusion decomposition of $PQ$ into the tensors $T_c$ and an exact action
@@ -186,7 +185,7 @@ $\Gamma_N(Y)$ of the MPS ground space.
             \[ \tn{ B & B } = \sum_{c,b}\, \tn{ W_c & A_c & V_c & W_b & A_b & V_b } = \sum_c\, \tn{ W_c & A_c & A_c & V_c }, \]
         \end{tnmath}
     and induction gives every nonempty word. Closing it with $X$ and moving $W_c$
-    around the ring gives the second identity of (\ref{eq:glm_boundary_word}).
+    around the ring gives the second identity.
     For $B=PQ$ and $B=T\cdot A$, (\ref{eq:glm_boundary_stack}) and (\ref{eq:glm_boundary_action}) turn this into the
     operator and state decompositions.
 \end{proof}

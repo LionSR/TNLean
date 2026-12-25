@@ -629,14 +629,15 @@ the product of its letters along the word written above it.
     $g(hk)=(gh)k$ in $G$; the same identification enters the right
     boundaries $W^L=(F^>_{g,h}\otimes\mathbf 1)F^>_{gh,k}$ and
     $W^R=\mathsf a(\mathbf 1\otimes F^>_{h,k})F^>_{g,hk}$.
-    The anomaly three-cochain value $\omega(g,h,k)\in\C^\times$ is the scalar with,
-    for all long words $\mathbf w$, the left boundaries $V^L$ and $V^R$ in
+    The anomaly three-cochain value $\omega(g,h,k)\in\C^\times$ is the scalar such
+    that $V^LT^{\mathbf w}=\omega(g,h,k)\,V^RT^{\mathbf w}$ for all long words
+    $\mathbf w$,
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ F^<_{gh,k} : tall=3 & F^<_{g,h} & O_g \\ & & O_h \\ & - & O_k \\ "$\mathbf w$" : above \on (3,3) }
             = \omega(g,h,k)\,
             \tn[physical[heavy]]{ F^<_{g,hk} : tall=3 & - & O_g \\ & F^<_{h,k} & O_h \\ & & O_k \\ "$\mathbf w$" : above \on (3,3) }. \]
     \end{tnmath}
-    Equivalently, for the right boundaries $W^R$ and $W^L$,
+    Equivalently, $T^{\mathbf w}W^R=\omega(g,h,k)\,T^{\mathbf w}W^L$ on the right,
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ O_g & - & F^>_{g,hk} : tall=3 \\ O_h & F^>_{h,k} & \\ O_k & & \\ "$\mathbf w$" : above \on (1,3) }
             = \omega(g,h,k)\,

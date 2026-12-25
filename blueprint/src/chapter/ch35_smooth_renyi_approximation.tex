@@ -12,7 +12,7 @@ Throughout this section the smoothing radius is measured in the full trace norm.
     internal cut $1\le k<N$ there is a density matrix $\sigma_k$ such that
     \begin{align}
         \|\rho_k-\sigma_k\|_1 & \le\eta_k,\label{eq:smoothed_marginal_distance} \\
-        \tau_D(\sigma_k)      & \le T_k.\label{eq:smoothed_marginal_tail}
+        \tau_D(\sigma_k)      & \le T_k,\label{eq:smoothed_marginal_tail}
     \end{align}
     where $\tau_D$ is the sum of the eigenvalues after the first $D$ in
     decreasing order. Let $\Phi_D$ be the sequential truncation of $\psi$
@@ -58,7 +58,7 @@ logarithm of the rank.
     $0<\delta\le1$. Suppose that $T_k>0$ and $\eta_k\ge0$ satisfy
     \begin{align}
         \sum_{k=1}^{N-1}\left(T_k+\frac{\eta_k}{2}\right) & \le
-        \frac{\delta^2}{16}.
+        \frac{\delta^2}{16}
         \label{eq:smooth_renyi_error_budget}
     \end{align}
     and that at every internal cut,
