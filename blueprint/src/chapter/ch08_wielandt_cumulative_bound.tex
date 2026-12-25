@@ -896,3 +896,30 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     to the predecessor length, a contradiction. The index difference
     from the classical exponent is $D-2$.
 \end{proof}
+
+\begin{theorem}[A generic tensor is normal]
+    \label{thm:generic_tensor_normal}
+    \lean{MPSTensor.exists_mvPolynomial_isNormal,
+        MPSTensor.exists_simple_leading_eigenvalue_of_isNormal}
+    \leanok
+    \uses{def:normal}
+    Let $d\ge2$ and $D\ge1$. There is a nonzero polynomial $p$ in the $dD^2$ entries of a tensor
+    such that every tensor $A$ with $p(A)\ne0$ is normal. For a normal tensor the transfer map has
+    an eigenvalue $r>0$ that is a simple root of its characteristic polynomial, and every other
+    eigenvalue has modulus less than $r$. So the largest eigenvalue of a generic tensor is unique
+    and has no Jordan block \cite[Section~II.D]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cyclic_wielandt_index,thm:normal_irreducible_tensor}
+    There is a normal tensor $A_0$ with two matrices, for instance the cyclic one; the other
+    matrices are set to zero. Let $N$ be a length at which its products span $\MN{D}$, and choose
+    combinations $b_q(A)=\sum_{|w|=N}c_{q,w}A^w$ with $b_q(A_0)$ equal to the matrix units. The
+    determinant $p(A)$ of the $D^2\times D^2$ matrix of the entries of the $b_q(A)$ is a polynomial
+    with $p(A_0)=1$. If $p(A)\ne0$, the $b_q(A)$ span $\MN{D}$.
+
+    Let $A$ be normal. Its transfer map $E$ is irreducible, so $E(R)=rR$ and $E^*(L)=rL$ for
+    positive definite $R,L$, with one $r>0$, and the eigenspace at $r$ is $\C R$. If
+    $E(Y)-rY=cR$, pairing with $L$ gives $c\operatorname{tr}(LR)=0$, so $c=0$. Hence there is no
+    Jordan block. By positivity $r$ is the spectral radius. After a gauge transformation and a
+    rescaling $E$ is primitive, so $r$ is the only eigenvalue of this modulus.
+\end{proof}

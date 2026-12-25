@@ -213,6 +213,28 @@
     $zP_{h,\chi}=z$, then $c_{h,\chi}\in\{0,1\}$ or $P_{h,\chi}=0$.
 \end{proof}
 
+\begin{theorem}[Central idempotents from one generic element]
+    \label{thm:generic_central_element}
+    \lean{CompleteOrthogonalIdempotents.exists_mvPolynomial_separating,
+        CompleteOrthogonalIdempotents.mem_eigenspace_mulLeft_iff,
+        CompleteOrthogonalIdempotents.eq_aeval_lagrange_basis}
+    \leanok
+    Let $e_1,\dots,e_r$ be nonzero orthogonal idempotents with sum $1$ in an algebra $\mathcal A$ over
+    a field, for example the minimal central idempotents of a finite-dimensional $C^*$-algebra, and
+    let $b_1,\dots,b_m$ have the same span, for example a basis of the centre. There is a nonzero
+    polynomial $p$ such that for all $t$ with $p(t)\ne0$
+    \begin{align*}
+        x=\sum_kt_kb_k=\sum_ic_ie_i\qquad\text{with different }c_i.
+    \end{align*}
+    Then the ideals $e_i\mathcal A$ are the eigenspaces of the multiplication by $x$, and
+    $e_i=\prod_{j\ne i}(x-c_j)/(c_i-c_j)$. So the idempotents are found by diagonalizing the
+    multiplication by a generic combination \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    The coefficients $c_i(t)$ are linear forms. They are pairwise different because each $e_i$ is some
+    $\sum_kt_kb_k$. Take for $p$ the product of the differences $c_i-c_j$.
+\end{proof}
+
 \begin{corollary}[Sector projectors of the toric code]%
     \label{cor:toric_code_tube_projectors}
     \lean{TNLean.PEPS.groupTubeProjector_toricCode,

@@ -61,6 +61,70 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     \end{tnmath}
 \end{proof}
 
+\begin{theorem}[Entropy and contraction of a tree]
+    \label{thm:tree_interval_entropy}
+    \lean{MPSPreparation.IsometryTree.cutLinks,
+        MPSPreparation.IsometryTree.cutLinks_interval_le,
+        MPSPreparation.IsometryTree.regionMatrix,
+        MPSPreparation.IsometryTree.regionDensity,
+        MPSPreparation.IsometryTree.regionDensity_posSemidef,
+        MPSPreparation.IsometryTree.trace_regionDensity,
+        MPSPreparation.IsometryTree.rank_regionDensity_le,
+        MPSPreparation.IsometryTree.vonNeumannEntropy_interval_le,
+        MPSPreparation.IsometryTree.productCompression,
+        MPSPreparation.IsometryTree.productCompression_fork}
+    \leanok
+    \uses{def:ldp_bounded_isometry_tree}
+    Let $T$ be a tree of isometries with one site at each leaf and virtual dimension $\chi$, and
+    let $v\in\C^\chi$ be a unit vector. If a set of leaves is the union of the leaves of $c$
+    disjoint subtrees, its reduced density matrix in the state $Tv$ has rank at most $\chi^c$. For
+    $L$ consecutive sites $c\le2\lfloor\log_2L\rfloor+2$, so their entropy is at most
+    $(2\lfloor\log_2L\rfloor+2)\log\chi$, whatever the number of sites. For a product
+    $O=\bigotimes_iO_i$ of one-site operators and $T=(T_1\otimes T_2)W$,
+    \begin{align*}
+        T^\dagger OT & =W^\dagger\bigl(T_1^\dagger O^{(1)}T_1\otimes T_2^\dagger O^{(2)}T_2\bigr)W,
+    \end{align*}
+    so expectation values are computed from the leaves to the root with matrices of size $\chi$
+    \cite[Sections~II.F and III]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ldp_bounded_tree_isometry}
+    By induction on the tree the amplitudes factor through a space of dimension $\chi^c$: a subtree
+    with all leaves in the set contributes the factor $\C^\chi$ of its link, one with no leaves in
+    the set contributes nothing, and at any other vertex the factors multiply. For an initial
+    interval of $\ell$ leaves one gets $c\le\lfloor\log_2\ell\rfloor+1$: if it is longer than the
+    left subtree, that subtree costs one link, and the rest is shorter than half of the tree. The
+    same holds for a final interval. Any interval is, at the lowest vertex above all its leaves, a
+    final interval of the left subtree and an initial interval of the right one. The entropy is at
+    most the logarithm of the rank. The last identity is the multiplicativity of the tensor
+    product.
+\end{proof}
+
+\begin{theorem}[Logarithmic growth is attained]
+    \label{thm:tree_interval_entropy_growth}
+    \lean{MPSPreparation.IsometryTree.openPurity,
+        MPSPreparation.IsometryTree.exists_log_le_vonNeumannEntropy}
+    \leanok
+    \uses{def:ldp_bounded_isometry_tree,thm:tree_interval_entropy}
+    For every $m$ there are a tree of isometries with $\chi=4$ on $4^m$ sites, a unit vector at its
+    root and a length $1\le L\le4^m$ such that the entropy of the first $L$ sites is at least
+    $m\log4\ge\log L$. So the logarithmic growth of Theorem~\ref{thm:tree_interval_entropy} cannot
+    be improved to a constant \cite[Sections~II.F and III]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ldp_bounded_tree_isometry}
+    Write $\C^4=\C^2\otimes\C^2$ and use at every vertex the isometry
+    \begin{align*}
+        W\ket{a,b} & =\frac1{\sqrt2}\sum_{c}\ket{a,c}\otimes\ket{b,c}.
+    \end{align*}
+    Each vertex creates one maximally entangled pair, whose halves end in the first and the third
+    quarter of its sites. Put the cut of a tree of depth $2m+2$ into its right subtree, whose cut
+    lies in its own left subtree, which has depth $2m$; for depth zero the cut is after the only
+    site. The purity of the sites before the cut, with the four indices at the root left open,
+    satisfies a recursion along these subtrees and is multiplied by $\frac12$ at every vertex. So
+    $\operatorname{tr}\rho^2=4^{-m}$, and the entropy is at least $-\log\operatorname{tr}\rho^2$.
+\end{proof}
+
 \begin{lemma}[Halving a chain down to bounded leaves]
     \label{lem:ldp_halving_tree}
     \lean{MPSPreparation.IsometryTree.exists_matrix_eq}

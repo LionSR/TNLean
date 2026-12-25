@@ -168,3 +168,96 @@
             = \tn{ (\Lambda & A^{[N]} : up, down=none & ) \\ & \bar A^{[N]} : down, up=none & } = \varrho_N(A,\Lambda) \]
     \end{tnmath}
 \end{proof}
+
+\subsection{The spectrum of a block and of a cut}
+
+Let the transfer map $\mathcal E(X)=\sum_iA_iXA_i^\dagger$ have $1$ as an algebraically simple
+eigenvalue and all other eigenvalues strictly inside the unit disk, with $\mathcal E(R)=R$,
+$\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption of
+\cite[Section~II.D]{Cirac2021Matrix}.
+
+\begin{definition}[Density of a block of the infinite chain]
+    \label{def:chain_block_density}
+    \lean{MPSTensor.chainBlockDensity, MPSTensor.chainBlockDensity_apply,
+        MPSTensor.chainBlockDensity_one, MPSTensor.chainBlockComparison}
+    \leanok
+    \uses{def:stationary_physical_block_density}
+    The density matrix of $N$ consecutive sites has the entries
+    $(\varrho_N)_{s,t}=\tr(LA_sRA_t^\dagger)$. For $R=\Id$ it is the density of
+    Definition~\ref{def:stationary_physical_block_density}. The comparison matrix of size $D^2$ is
+    $F_N=(L^T\otimes R)\,G_N$ with
+    $(G_N)_{(\alpha,\beta),(\alpha',\beta')}
+        =\bra{\alpha'}\mathcal E^N(\ket{\beta'}\bra{\beta})\ket{\alpha}$.
+\end{definition}
+
+\begin{theorem}[Spectrum of a long block]
+    \label{thm:chain_block_spectrum}
+    \lean{MPSTensor.charpoly_chainBlockDensity, MPSTensor.tendsto_mapLM_pow_of_simpleEigenvalue,
+        MPSTensor.tendsto_mapLM_conjTranspose_pow_of_simpleEigenvalue,
+        MPSTensor.tendsto_chainBlockComparison, MPSTensor.tendsto_trace_chainBlockDensity_pow}
+    \leanok
+    \uses{def:chain_block_density}
+    The matrices $\varrho_N$ and $F_N$ have the same nonzero eigenvalues with multiplicities, and
+    $F_N\to(RL)^T\otimes RL$. In particular
+    $\tr\varrho_N^k\to\bigl(\tr(LR)^k\bigr)^2$ for all $k\ge1$. So in the limit the eigenvalues of the
+    density of a block are the products of two eigenvalues of $LR$, one for each end of the block
+    \cite[Section~II.D]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    Let $P$ be the matrix with the entries $P_{s,(\alpha,\beta)}=(A_s)_{\alpha\beta}$. Then
+    $\varrho_N=P(L^T\otimes R)P^\dagger$ and $G_N=P^\dagger P$, and $XY$ and $YX$ have the same nonzero
+    eigenvalues. By the assumption on the spectrum $\mathcal E^N(X)\to\tr(LX)\,R$, so that
+    $G_N\to R^T\otimes L$.
+\end{proof}
+
+\begin{theorem}[Schmidt coefficients of a cut]
+    \label{thm:open_cut_schmidt}
+    \lean{MPSTensor.openCutMatrix, MPSTensor.openCutComparison,
+        MPSTensor.charpoly_openCutMatrix_mul_conjTranspose, MPSTensor.tendsto_openCutComparison,
+        MPSTensor.tendsto_trace_openCut_pow_div}
+    \leanok
+    \uses{thm:chain_block_spectrum}
+    Let $\ket\psi=\sum_{s,t}\bra lA_sA_t\ket r\,\ket s\otimes\ket t$ be the state of an open chain, cut
+    between its first $m$ and its last $n$ sites. The squares of its Schmidt coefficients are, up to
+    zeros, the eigenvalues of
+    $\mathcal E^n(\ket r\bra r)\,(\mathcal E^*)^m(\ket l\bra l)$. If $\bra rL\ket r\ne0$ and
+    $\bra lR\ket l\ne0$, then for $m,n\to\infty$ this matrix, divided by its trace, converges to $RL$,
+    and all moments of the normalized squares converge to those of the eigenvalues of $LR$:
+    \begin{align*}
+        \frac{\tr(\psi\psi^\dagger)^k}{(\tr\psi\psi^\dagger)^k}\longrightarrow\tr(LR)^k,\qquad k\ge1.
+    \end{align*}
+    If $L$ and $R$ are positive definite, the conditions hold for all nonzero boundary vectors. For a
+    finite chain the statement of \cite[Section~II.D]{Cirac2021Matrix} is this limit.
+\end{theorem}
+\begin{proof}\leanok
+    The matrix of coefficients is the product of the matrices $(\bra lA_s)_\alpha$ and
+    $(A_t\ket r)_\alpha$ of the two halves, whose Gram matrices are $(\mathcal E^*)^m(\ket l\bra l)$
+    and $\mathcal E^n(\ket r\bra r)$. They converge to $\bra lR\ket l\,L$ and $\bra rL\ket r\,R$.
+\end{proof}
+
+\begin{theorem}[Entropy of a long block]
+    \label{thm:chain_block_entropy}
+    \lean{MPSTensor.tendsto_reducedPureBlockState, MPSTensor.tendsto_pureBlockEntropy,
+        MPSTensor.tendsto_vonNeumannEntropy_chainBlockDensity,
+        MPSTensor.chainBlockDensity_posSemidef, MPSTensor.trace_chainBlockDensity,
+        MPSTensor.sqrt_mul_mul_sqrt_posSemidef,
+        MPSTensor.tendsto_conjTranspose_physicalMatrix_mul}
+    \leanok
+    \uses{thm:chain_block_spectrum, def:chain_block_density}
+    Let in addition $L$ and $R$ be positive semidefinite. On a ring of $N$ sites the normalized state
+    of the first $n$ sites and its entropy converge for $N\to\infty$ to $\varrho_n$ and to
+    $S_n=S(\varrho_n)$. The entropy of the infinite chain has the finite limit
+    \begin{align*}
+        \lim_{n\to\infty}S_n=2\,S\bigl(\sqrt L\,R\,\sqrt L\bigr)
+    \end{align*}
+    \cite[Section~III]{Cirac2021Matrix}. The eigenvalues of $\sqrt L\,R\,\sqrt L$ are those of $LR$,
+    the entanglement spectrum of one cut.
+\end{theorem}
+\begin{proof}\leanok
+    The state of $n$ sites of the ring is $PG'P^\dagger$ up to normalization, where $G'$ is the Gram
+    matrix of the other $N-n$ sites and converges to $L^T\otimes R$. With
+    $K=\sqrt L^{\,T}\otimes\sqrt R$ the entropy of $\varrho_n=(PK)(PK)^\dagger$ is that of
+    $(PK)^\dagger PK=KG_nK$, a density matrix of the fixed size $D^2$, which converges to
+    $(\sqrt LR\sqrt L)^T\otimes\sqrt RL\sqrt R$. The entropy is continuous on density matrices and
+    additive on tensor products, and both factors have the same entropy.
+\end{proof}
