@@ -1918,6 +1918,7 @@ public import TNLean.MPS.RFP.VirtualBondProjector
 public import TNLean.MPS.RFP.ZCLCharacterization
 public import TNLean.MPS.Symmetry.ContinuousFamily.CompactUnitalTensors
 public import TNLean.MPS.Symmetry.ContinuousFamily.GaugePath
+public import TNLean.MPS.Symmetry.ContinuousFamily.IndexPath
 public import TNLean.MPS.Symmetry.ContinuousFamily.MixedSymmetryPath
 public import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportCompression
 public import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition

@@ -232,6 +232,35 @@ transform with $\alpha=t+r$.
     coboundaries with values in $\mathrm U(1)$.
 \end{proof}
 
+\begin{theorem}[The signs of reflection and time reversal along a path]
+    \label{thm:index_path}
+    \lean{MPSTensor.timeReversal_index_eq_of_continuous_path,
+        MPSTensor.reflection_index_eq_of_continuous_path,
+        MPSTensor.exists_mul_map_star_eq_smul_of_timeReversal_gauge,
+        MPSTensor.transpose_eq_or_eq_neg_of_reflection_gauge,
+        MPSTensor.aklt_timeReversal_index_of_continuous_path,
+        MPSTensor.aklt_reflection_index_of_continuous_path}
+    \leanok
+    \uses{thm:time_reversal_index,thm:reflection_index}
+    Let $A_s$, $s\in[0,1]$, be a continuous path of normal tensors of one bond dimension $D\ge1$.
+    Suppose that for every $s$ the reflected tensor $(A_s^i)^{\mathsf T}$, or the time-reversed tensor
+    $\sum_jP_{ij}\bar A_s^j$ with $P\bar P=\Id$, is $\zeta\,V^{-1}A_s^iV$ for some $\zeta\ne0$ and
+    some invertible $V$. If $X$ and $Y$ are unitary matrices with this property at $s=0$ and at $s=1$,
+    then $X\bar X=Y\bar Y$.
+
+    In particular a path of this kind that starts at the AKLT tensor ends at a tensor with
+    $Y\bar Y=-\Id$. This is the separation of phases by the sign in
+    \cite[Section~IV.C, lines~2013--2055]{Schuch2011Phases}, for a fixed bond dimension.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:continuous_gauge_path,thm:aklt_time_reversal_reflection}
+    By Lemma~\ref{thm:continuous_gauge_path} the gauge $V_s$ can be chosen continuous. Applying time
+    reversal twice shows that $V_s\bar V_s$ is a multiple $c_s$ of the identity, and $c_s$ is real
+    because $V_s$ and $\bar V_s$ commute. Applying reflection twice gives
+    $V_s^{\mathsf T}=c_sV_s$ with $c_s=\pm1$. In both cases $c_s$ is continuous and nowhere zero, so
+    its sign is constant. A unitary gauge is a multiple of $V_s$, and $X\bar X$ has the sign of $c_s$.
+\end{proof}
+
 Theorem~\ref{thm:mixed_symmetry_path} is the invariance half of the classification in
 \cite[Section~III.A]{Cirac2021Matrix}, for paths of tensors of a fixed bond dimension. For on-site
 symmetries Theorem~\ref{thm:spt_gapped_path_class} treats gapped paths of Hamiltonians. The converse,
