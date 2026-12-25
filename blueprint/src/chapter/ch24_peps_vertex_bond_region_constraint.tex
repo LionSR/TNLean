@@ -71,6 +71,24 @@ uses the Bell condition on each edge. It follows from the regional virtual bond 
     Transpositions therefore identify all diagonal coefficients.
 \end{proof}
 
+\begin{lemma}[The conditions of one edge]%
+    \label{lem:peps_edge_bell_iff_region}
+    \lean{TNLean.PEPS.dependentRegionSlice_edgePairRegion_mem_range_iff}
+    \leanok
+    \uses{thm:peps_region_virtual_bell_slice,def:peps_injective_nearest_neighbor_regions}
+    Let the graph be simple and let no bond space be zero. Let $x$ and $y$ be as in
+    Lemma~\ref{thm:peps_region_virtual_bell_slice}, and let $R$ be the set of the two endpoints of an
+    edge $e$. Every slice of $x$ on $R$ belongs to the regional virtual bond range if and only if every
+    slice of $y$ on $e$ belongs to the Bell line.
+\end{lemma}
+
+\begin{proof}\leanok
+    One direction is Lemma~\ref{thm:peps_region_virtual_bell_slice}. For the other, $e$ is the only
+    edge with both ends in $R$. So a slice of $x$ on $R$ depends on the labels of the edges that leave
+    $R$ and on the two labels of $e$; it vanishes if the latter differ and does not depend on their
+    common value. This is the contraction over $e$ with a boundary vector.
+\end{proof}
+
 \begin{lemma}[Regional virtual conditions imply all bond conditions]%
     \label{thm:peps_regional_virtual_conditions_bell}
     \lean{TNLean.PEPS.edgePair_mem_virtualBondGroundSpace_of_vertexVirtualParentGroundSpace}
