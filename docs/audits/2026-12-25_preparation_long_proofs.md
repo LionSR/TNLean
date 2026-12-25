@@ -69,11 +69,20 @@ In the same pass:
 - In `BlockSum/RelativePolarCompression.lean`, two restatements go, and one bound on a row is
   stated once instead of twice.
 
-Left alone:
+The two scalar steps occur nowhere else in `Normal/`, `Polar/` or `Correlations/`: those use
+only the converse bound `exp_neg_div_correlationLength_le_one`. So the module stays in `BlockSum/`.
+
+To do, after the open revision of `OverlappingBlockGram`, `OverlappingBlockOverlap` and
+`SectorEncoderRates` has merged:
+- Move `exists_abs_norm_div_sqrt_sq_sub_one_le` into `OverlappingBlockOverlap` and remove
+  `BlockErrorEstimates`.
 - The Gram estimate (`exists_norm_gram_sum_sub_le`) and `exists_abs_sum_norm_sq_sum_mpv_sub_le`
-  split the diagonal from the off-diagonal terms in the same way. A sum over pairs, as in
-  `norm_sum_star_mul_sum_div_sub_one_le`, would shorten both, but both files are under revision
-  elsewhere.
+  split the diagonal from the off-diagonal terms in the same way. Sum over pairs instead, as in
+  `norm_sum_star_mul_sum_div_sub_one_le`.
+- The weighted entry sum at the end of the encoder rate in `SectorEncoderRates` has the form of
+  `sum_add_le_mul_exp` without the last term; check whether that lemma serves it.
+
+Left alone:
 - `norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le`, `norm_polarPos_sub_mul_sum_le`,
   `exists_norm_diagonal_relative_overlap_sub_one_le_sq` and `exists_blockSumUnitary` share no
   estimate with the proofs above. They use, in order: a projection at one site, a Sylvester
