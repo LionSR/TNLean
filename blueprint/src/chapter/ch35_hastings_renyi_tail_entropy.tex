@@ -104,7 +104,7 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
     \leanok
     \uses{def:hastings_factorization_at}
     Let $\Omega$ be a unit vector on a chain of $L$ sites with local dimension
-    $D\ge2$, satisfying Definition~\ref{def:hastings_factorization_at} at cut
+    $D\ge1$, satisfying Definition~\ref{def:hastings_factorization_at} at cut
     $j$ and every length $m$ with $j+m\le L$, with error $C_1e^{-m/\xi'}$ ($\xi'>0$, $C_1\ge1$).
     Let $\rho$ be a unit-trace mixture of pure states of Schmidt rank at most
     $k\ge1$ across $j$ with $P=\langle\Omega,\rho\Omega\rangle>0$. For
@@ -114,7 +114,7 @@ convergent geometric ratio $r=(D^2)^{1-\alpha}e^{-2\alpha/\xi'}<1$.
         -\frac{\ln(1-r)}{1-\alpha},
         \label{eq:hastings_renyi_bootstrap}
     \end{align}
-    while for $D=1$ and $0<\alpha<1$, $S_\alpha(\rho^0_{1,j})\le0$.
+    and for $D=1$ and $0<\alpha<1$, $S_\alpha(\rho^0_{1,j})\le0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_renyi_schmidt_rank_stage,thm:hastings_bootstrap_chain_stage}

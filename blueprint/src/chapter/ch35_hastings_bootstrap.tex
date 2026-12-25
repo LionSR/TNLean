@@ -354,7 +354,7 @@ maximized.
     \lean{TNLean.MPS.AreaLaw.Hastings.entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt}
     \leanok
     \uses{def:hastings_factorization_at,def:hastings_bootstrap_remainder}
-    If $\|\Omega\|=1$ on an $L$-site chain of local dimension $q\ge2$ admits an
+    If $\|\Omega\|=1$ on an $L$-site chain of local dimension $q\ge1$ admits an
     approximate factorization (Definition~\ref{def:hastings_factorization_at})
     of $|\Omega\rangle\langle\Omega|$ at cut $j$ with error $C_1e^{-m/\xi'}$
     ($\xi'>0$, $C_1\ge1$) for every $m$ with $j+m\le L$, then
@@ -367,7 +367,8 @@ maximized.
     $\{j-m,\dots,j+m-1\}$, hence on the larger set $\{0,\dots,j+m-1\}$
     (Lemma~\ref{thm:hastings_factorization_bootstrap_form}). This is
     (\ref{eq:hastings_bootstrap_chain_stage_hyp}) for every $j+m\le L$, the
-    hypothesis of Lemma~\ref{thm:hastings_bootstrap_chain_stage}.
+    hypothesis of Lemma~\ref{thm:hastings_bootstrap_chain_stage} when $q\ge2$.
+    For $q=1$ the entropy is zero and the right side is nonnegative.
 \end{proof}
 
 \begin{lemma}[The bootstrap lemma]
