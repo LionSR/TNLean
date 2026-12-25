@@ -496,7 +496,8 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
       simp only [← hSame _ n.succ_pos]
       rw [← mpv_twistedTensor]
       exact GaugeEquiv.sameMPV ⟨ρC.X g⁻¹, hCL_cov g⟩ _ σ
-  obtain ⟨ω', ρ', hρ'⟩ := virtual_rep_of_symmetric_injective BL hB_inj U hBL_symm
+  obtain ⟨ω', ρ', hρ'⟩ :=
+    exists_projectiveRepresentation_of_isOnSiteSymmetric hB_inj.isNormal hBL_symm
   exact ⟨ω', ρ', hρ', H2π_eq_of_sameMPV₂Pos hDB (by omega) hB_inj.isNormal hSame U hCL_cov hρ'⟩
 
 /-! ### Blocked Toffoli split: boundary gates, internal gates, and commutation laws -/

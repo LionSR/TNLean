@@ -682,16 +682,16 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{lemma}[Unitary virtual covariance from unital normalization]
     \label{thm:spt_unitary_virtual_covariance_unital}
-    \lean{MPSTensor.exists_posDef_adjoint_fixedPoint_of_isInjective_unital,
-        MPSTensor.exists_unitary_covariance_of_isInjective_unital,
+    \lean{MPSTensor.exists_posDef_adjoint_fixedPoint_of_isIrreducibleMap_unital,
+        MPSTensor.exists_unitary_covariance_of_isIrreducibleMap_unital,
         MPSTensor.exists_unitary_virtual_covariance_of_isOnSiteSymmetric_unital}
     \leanok
     \uses{def:injective,def:on_site_symmetric}
-    Let $A$ be one-site injective with $D>0$ and $\E_A(I)=I$.
-    There is a positive definite matrix $\Lambda$ with
+    Let $D>0$ and let $\E_A$ be irreducible, as it is for every normal
+    tensor, with $\E_A(I)=I$. There is a positive definite matrix $\Lambda$ with
     $\E_A^\dagger(\Lambda)=\Lambda$. If a unitary physical rotation of $A$
     is a virtual gauge change, the same rotation is implemented by a
-    unitary bond matrix. In particular, as in
+    unitary bond matrix. In particular, when $A$ is one-site injective, as in
     \cite[Section~II.C, isometric form and symmetries]{Schuch2011Phases},
     for a fixed unitary on-site representation preserving every periodic MPS
     vector, unitary virtual covariance can be chosen for every group element.
@@ -843,42 +843,11 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     Theorem~\ref{thm:spt_gapped_phase_classification} gives equality of the classes.
 \end{proof}
 
-\begin{theorem}[Virtual-boundary nondecay for injective MPV-symmetric tensors]%
-    \label{thm:has_string_order_of_symmetric_injective}
-    \lean{MPSTensor.hasStringOrder_of_symmetric_injective}
-    \leanok
-    \uses{def:has_string_order,thm:virtual_rep_injective}
-    Let $A$ be an injective tensor, symmetric under a unitary
-    representation $U$. Assume $\E_A(\Id)=\Id$, $\Lambda$ is positive
-    definite, $\tr(\Lambda)=1$, and $\E_A^\dagger(\Lambda)=\Lambda$.
-    Then the virtual-boundary nondecay predicate holds for every group
-    element $g$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:virtual_rep_injective,thm:twisted_transfer_modulus_one_gauge_phase,thm:virtual_unitary_of_twisted_gauge_phase,thm:boundary_state_invariant_of_virtual_unitary,lem:has_string_order_of_local_symmetry}
-    The virtual representation theorem produces
-    $\rho(g^{-1}) \in \GL_{D}(\C)$ satisfying
-    $\sum_j U(g)_{ij}\,A^j
-        = \rho(g^{-1})\,A^i\,\rho(g^{-1})^{-1}$.
-    A direct computation using $\E_A(\Id)=\Id$ shows that
-    $\E_{U(g)}(\rho(g^{-1}))=\rho(g^{-1})$, so
-    $\rho(g^{-1})$ is a nonzero eigenvector with eigenvalue~$1$.
-    Lemma~\ref{thm:twisted_transfer_modulus_one_gauge_phase} gives
-    gauge-phase equivalence with the companion tensor, and
-    Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase} extracts a virtual
-    unitary and phase.
-    By Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary}, this
-    unitary preserves the boundary state, so
-    Lemma~\ref{lem:has_string_order_of_local_symmetry} gives
-    virtual-boundary nondecay.
-\end{proof}
-
 \begin{remark}[Virtual-boundary nondecay does not determine the SPT label]%
     \label{rem:string_order_symmetry_diagnostic}
-    \uses{thm:has_string_order_iff_of_symmetric_injective}
-    Theorem~\ref{thm:has_string_order_of_symmetric_injective} applies to
-    every injective symmetric tensor with canonical normalisations,
+    \uses{lem:pure_canonical_symmetric_string_order}
+    Lemma~\ref{lem:pure_canonical_symmetric_string_order} applies to
+    every normal symmetric tensor with canonical normalisations,
     irrespective of its cocycle class, so tensors in different SPT phases
     all satisfy virtual-boundary nondecay for every group element.  This
     nondecay is equivalent to virtual local covariance
@@ -2008,8 +1977,9 @@ $\E_A$ itself is used, describes the same spectrum.
     \label{thm:virtual_gauge_fixes_boundary_state}
     \lean{MPSTensor.exists_unitary_gauge_of_symmetry, MPSTensor.commute_boundaryState_of_symmetry}
     \leanok
-    \uses{def:injective}
-    Let $A$ be injective with $\E_A(\Id)=\Id$, let $\Lambda$ be a positive
+    \uses{def:mps_tensor}
+    Let $\E_A$ be irreducible, as it is for every normal tensor, with
+    $\E_A(\Id)=\Id$, let $\Lambda$ be a positive
     definite matrix with $\E_A^\dagger(\Lambda)=\Lambda$, and let $u$ be a
     unitary with
     $\sum_j u_{ij}A^j=\zeta\,XA^iX^{-1}$ for all $i$, where $X\in\GL_{D}(\C)$
@@ -2018,22 +1988,12 @@ $\E_A$ itself is used, describes the same spectrum.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:injective,lem:unital_irreducible_unitary_gauge}
+    \uses{lem:unital_irreducible_unitary_gauge,thm:boundary_state_invariant_of_virtual_unitary}
     Put $B^i=\sum_ju_{ij}A^j=\zeta\,XA^iX^{-1}$. Since $u$ is unitary,
-    $\E_B=\E_A$ and $\E_B^\dagger=\E_A^\dagger$, and the transfer map of an
-    injective tensor is irreducible. By
-    Lemma~\ref{lem:unital_irreducible_unitary_gauge}, $|\zeta|=1$ and $X=cW$
-    with $W$ unitary and $B^i=\zeta WA^iW^\dagger$. Hence
-    \begin{align}
-        \E_A^\dagger(W\Lambda W^\dagger)
-         & =\sum_iB^{i\dagger}W\Lambda W^\dagger B^i
-        =W\E_A^\dagger(\Lambda)W^\dagger
-        =W\Lambda W^\dagger.
-        \notag
-    \end{align}
-    The adjoint of an irreducible map is irreducible, so its fixed points are
-    the multiples of $\Lambda$, and comparing traces gives
-    $W\Lambda W^\dagger=\Lambda$. Thus $W$, and with it $X$, commutes with
+    $\E_B=\E_A$. By Lemma~\ref{lem:unital_irreducible_unitary_gauge},
+    $|\zeta|=1$ and $X=cW$ with $W$ unitary and $B^i=\zeta WA^iW^\dagger$.
+    Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary} gives
+    $W^\dagger\Lambda W=\Lambda$. Thus $W$, and with it $X$, commutes with
     $\Lambda$.
 \end{proof}
 
@@ -2041,8 +2001,8 @@ $\E_A$ itself is used, describes the same spectrum.
     \label{thm:spt_entanglement_spectrum_degenerate}
     \lean{MPSTensor.finrank_eigenspace_ne_one_of_isNontrivialClass}
     \leanok
-    \uses{def:injective,def:projective_rep,def:nontrivial_class}
-    Let $A$ be injective with $\E_A(\Id)=\Id$, let $\Lambda$ be a positive
+    \uses{def:projective_rep,def:nontrivial_class}
+    Let $\E_A$ be irreducible with $\E_A(\Id)=\Id$, let $\Lambda$ be a positive
     definite matrix with $\E_A^\dagger(\Lambda)=\Lambda$, and let $U$ be a unitary
     representation of $G$ under which $A$ is symmetric with virtual projective
     representation $\rho$ up to nonzero scalars $\zeta(g)$, that is,
@@ -2146,6 +2106,45 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     Lemma~\ref{lem:involution_index_of_twice} applies.
 \end{proof}
 
+\begin{lemma}[Kramers pairs in the entanglement spectrum]
+    \label{thm:spt_entanglement_spectrum_kramers}
+    \lean{MPSTensor.two_le_finrank_eigenspace_of_timeReversal, MPSTensor.two_le_finrank_eigenspace_of_reflection}
+    \leanok
+    \uses{def:mps_tensor}
+    Let $\E_A$ be irreducible and let $\Lambda$ be a positive definite matrix
+    with $\E_A^\dagger(\Lambda)=\Lambda$. Every eigenvalue of $\Lambda$ has
+    multiplicity at least two in each of the following cases.
+    \begin{enumerate}
+        \item $P$ and $X$ are unitary, $X\bar X=-\Id$, and
+              $\sum_jP_{ij}\bar A^j=\zeta\,X^\dagger A^iX$ for all $i$, with
+              $|\zeta|=1$.
+        \item $\E_A(\Id)=\Id$ and $(A^i)^{T}=\zeta\,X^{-1}A^iX$ for all $i$, with
+              $X$ invertible and $X^{T}=-X$.
+    \end{enumerate}
+    Thus the entanglement spectrum of a state in a nontrivial phase protected by
+    time reversal or reflection consists of degenerate levels
+    \cite[Section~III.A]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    In both cases $X^{T}=-X$ and it suffices that $\Lambda X=X\Lambda^{T}$: if
+    $\Lambda\psi=\mu\psi$, then $X\bar\psi$ is an eigenvector for the same
+    eigenvalue, and it is orthogonal to $\psi$ because $X$ is antisymmetric
+    \cite{QICLean2026Blueprint}.
+
+    For time reversal, the tensor $B^i=\sum_jP_{ij}\bar A^j$ has the adjoint fixed
+    point $\bar\Lambda=\Lambda^{T}$, since $P$ is unitary. As
+    $B^i=\zeta X^\dagger A^iX$, the matrix $X\Lambda^{T}X^\dagger$ is a fixed
+    point of $\E_A^\dagger$ with the trace of $\Lambda$, hence equals $\Lambda$.
+
+    For reflection, transposing $\sum_iA^iA^{i\dagger}=\Id$ gives
+    $\sum_i\overline{A^i}(A^i)^{T}=\Id$. Substituting the symmetry, one obtains
+    $|\zeta|^2\,\E_A^\dagger(M)=M$ for $M=(XX^\dagger)^{-1}$. The adjoint of a
+    unital map preserves the trace, so $|\zeta|=1$ and $\Lambda=aM$ for a scalar
+    $a$. Since $X$ and $X^{-1}$ are antisymmetric, both $MX$ and $XM^{T}$ equal
+    $(X^{-1})^\dagger$.
+\end{proof}
+
 \begin{lemma}[Kramers obstruction]
     \label{thm:kramers_obstruction}
     \lean{MPSTensor.not_timeReversal_gauge_of_mul_map_star_eq_neg_one, MPSTensor.pauliY_mul_map_star, MPSTensor.not_wignerTimeReversal_gauge}
@@ -2165,20 +2164,22 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     Lemma~\ref{lem:gauge_phase_unique_normal}, $-|\zeta|^2=1$, which is impossible.
 \end{proof}
 
-\begin{lemma}[Kramers obstruction for injective tensors]
+\begin{lemma}[Kramers obstruction for matrix product vectors]
     \label{thm:kramers_obstruction_phase}
-    \lean{MPSTensor.not_forall_mpv_wignerTimeReversal_eq_smul_of_isInjective}
+    \lean{MPSTensor.not_forall_mpv_timeReversal_eq_smul_of_isNormal}
     \leanok
-    \uses{thm:kramers_obstruction,thm:ft_single_phase}
-    No injective spin-$\tfrac12$ tensor with $D\ge1$ is invariant up to a phase
-    under the Wigner time reversal: it is not the case that for every $N\ge1$ the
-    matrix product vector of $\tilde A^i=\sum_j(\sigma_y)_{ij}\bar A^j$ is
-    $c_N\ket{\psi_N(A)}$ with $|c_N|=1$ \cite[Section~III.A]{Cirac2021Matrix}.
+    \uses{def:normal}
+    Let $P$ satisfy $P\bar P=-\Id$, as $\sigma_y$ does.  No normal tensor with $D\ge1$
+    is invariant up to a phase under the time reversal
+    $A^i\mapsto\tilde A^i=\sum_jP_{ij}\bar A^j$: it is not the case that for every
+    $N\ge1$ the matrix product vector of $\tilde A$ is a nonzero multiple of
+    $\ket{\psi_N(A)}$ \cite[Section~III.A]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{thm:kramers_obstruction,thm:ft_single_phase}
     By Theorem~\ref{thm:ft_single_phase}, $\tilde A^i=\lambda\,XA^iX^{-1}$ for an
-    invertible $X$ and a phase $\lambda$, which Lemma~\ref{thm:kramers_obstruction}
+    invertible $X$ and a scalar $\lambda$, which Lemma~\ref{thm:kramers_obstruction}
     excludes.
 \end{proof}
 
@@ -2199,35 +2200,26 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     Lemma~\ref{lem:gauge_phase_unique_normal} would give $-1=1$.
 \end{proof}
 
-\begin{lemma}[No normal spin-$\tfrac12$ tensor is $\mathrm{SU}(2)$ symmetric]
+\begin{lemma}[No normal tensor of half-integer spin is $\mathrm{SU}(2)$ symmetric]
     \label{thm:spin_half_su2_obstruction}
-    \lean{MPSTensor.not_forall_mpv_twistedTensor_eq_smul_specialUnitaryGroup_of_isNormal, MPSTensor.not_isOnSiteSymmetric_specialUnitaryGroup_of_isNormal, MPSTensor.mpv_twistedTensor, MPSTensor.mpv_twistedTensor_eq_of_mul_eq}
+    \lean{MPSTensor.not_isOnSiteSymmetricUpToPhase_of_map_neg_one, MPSTensor.not_isOnSiteSymmetricUpToPhase_specialUnitaryGroup, MPSTensor.specialUnitaryNegOne}
     \leanok
-    \uses{def:on_site_symmetric}
-    No normal tensor $A$ on a spin-$\tfrac12$ site with $D\ge1$ is invariant up to
-    phases under the defining representation of $\mathrm{SU}(2)$: it is not the
-    case that for every $g$ and every $N$ the vector $U(g)^{\otimes N}\ket{\psi_N(A)}$
-    is a multiple of $\ket{\psi_N(A)}$ \cite[Section~III.A]{Cirac2021Matrix}.  In
-    particular $A$ has no MPV-family invariance under $\mathrm{SU}(2)$.
+    \uses{def:twisted_tensor,def:normal}
+    Let $U$ be a half-integer representation of $\mathrm{SU}(2)$ on the site, that
+    is, $U(-\Id)=-\Id$; it need not be irreducible.  No normal tensor $A$ with $D\ge1$ is
+    invariant under $U$ up to phases: it is not the case that for every $g$ and every
+    $N$ the vector $U(g)^{\otimes N}\ket{\psi_N(A)}$ is a multiple of $\ket{\psi_N(A)}$.
+    In particular this holds for spin $\tfrac12$ \cite[Section~III.A]{Cirac2021Matrix}.
+    This is the form that the Lieb--Schultz--Mattis theorem takes for matrix product
+    states \cite[Section~III.C]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:on_site_symmetric_block_tensor,lem:gauge_equiv_twisted,thm:anticommuting_physical_obstruction}
-    Fix a length $N$.  If $\ket{\psi_N(A)}=0$, every twist leaves it
-    unchanged.  Otherwise write
-    $U(g)^{\otimes N}\ket{\psi_N(A)}=c_N(g)\ket{\psi_N(A)}$; then
-    $c_N(gh)=c_N(g)c_N(h)$, so $c_N$ is trivial on commutators.  Thus at every
-    length $N$ each commutator leaves $\ket{\psi_N(A)}$ unchanged.  Both $i\sigma_x$ and
-    $i\sigma_z$ are commutators in $\mathrm{SU}(2)$:
-    $i\sigma_x=(i\sigma_z)b_1(i\sigma_z)^{-1}b_1^{-1}$ and
-    $i\sigma_z=(i\sigma_x)b_2(i\sigma_x)^{-1}b_2^{-1}$ with
-    $b_1=\tfrac12\begin{pmatrix}1-i&1-i\\-1-i&1+i\end{pmatrix}$ and
-    $b_2=\tfrac12\begin{pmatrix}1-i&1+i\\-1+i&1+i\end{pmatrix}$.  So the
-    tensor has MPV-family invariance under these two elements.
-    Block to an odd length $L$ at which the tensor is injective.  The blocked tensor
-    is symmetric under the $L$-fold Kronecker powers, and the powers of
-    $i\sigma_x$ and $i\sigma_z$ anticommute because $L$ is odd.  The fundamental
-    theorem gives virtual gauges for both, which
+    \uses{thm:virtual_symmetry_eq,thm:anticommuting_physical_obstruction}
+    In $\mathrm{SU}(2)$ one has
+    $(i\sigma_x)(i\sigma_z)=(-\Id)(i\sigma_z)(i\sigma_x)$, so $U(i\sigma_x)$ and
+    $U(i\sigma_z)$ anticommute.  If $A$ were invariant up to phases,
+    Lemma~\ref{thm:virtual_symmetry_eq} would give virtual gauges for both, which
     Lemma~\ref{thm:anticommuting_physical_obstruction} rules out.  The source
     argues instead through the alternation of integer and half-integer virtual
     spins.

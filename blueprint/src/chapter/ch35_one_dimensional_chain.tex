@@ -2465,7 +2465,7 @@ allowed. These are the two-replica operators in
     $b=4k_0\overline C$. Choose $C_p$ and the length threshold from
     Lemma~\ref{thm:chain_information_reset}, and set
     \begin{align}
-        D_p=3C_p(2+b)+3.
+        D_p=3C_p(2+b)+4.
     \end{align}
     Enlarge the threshold so that $\log L\ge1$.
     These choices use only the fixed parameters.
@@ -2473,34 +2473,36 @@ allowed. These are the two-replica operators in
     Theorem~\ref{thm:chain_area_law} applies.
     Put $s=\log L$ and $w=C_p(1+b+s)>0$. Then
     \begin{align}
-        D_p s-(3w+3)
-        =\bigl(3C_p(1+b)+3\bigr)(s-1)\ge0.
+        D_p s-(3w+4)
+        =\bigl(3C_p(1+b)+4\bigr)(s-1)\ge0.
     \end{align}
 
-    For a real $\rho\ge0$, write
+    The rest of the argument is that of
+    Lemma~\ref{thm:domain_logarithmic_separation}, for the path graph on $I$.
+    Let $n=\lceil w+1\rceil$, so that $w+1\le n<w+2$, and write
     \begin{align}
-        N_\rho(T)=\{y\in I:\ \exists x\in T,\ |x-y|\le\rho\}.
+        N_n(T)=\{y\in I:\ \exists x\in T,\ |x-y|\le n\}.
     \end{align}
     Choose the regions
     \begin{align}
-        D=N_{w+1}(T),\qquad C=I\setminus N_{2w+2}(T),
+        D=N_n(T),\qquad C=I\setminus N_{2n}(T),
         \qquad R_0=T,\quad C_0=E.
     \end{align}
     The regions $D,C$ are disjoint, $T\subseteq D$, and $E\subseteq C$
-    (in the schematic below, $D=N_{w+1}(T)$ is written as $R=T^{+(w+1)}$):
+    (in the schematic below, for an integer $w$, $D$ is written as $R=T^{+(w+1)}$):
     \input{figures/chain_logsep}
-    If $y\notin D$, then $|x-y|>w+1>w$ for every $x\in T$.
-    If $y\notin C$, choose $x\in T$ with $|x-y|\le2w+2$.
+    If $y\notin D$, then $|x-y|>n>w$ for every $x\in T$.
+    If $y\notin C$, choose $x\in T$ with $|x-y|\le2n$.
     For every $e\in E$, the separation hypothesis and the triangle
     inequality give
     \begin{align}
-        |e-y|\ge D_p\log L-(2w+2)\ge w+1>w.
+        |e-y|\ge D_p\log L-2n>(3w+4)-(2w+4)=w.
     \end{align}
     These are the two strict margins required by the reset theorem.
 
     The interval area law bounds every interval entropy by
     $\overline C$. Lemma~\ref{thm:chain_interval_neighborhood_entropy},
-    applied at radius $w+1$, therefore gives $S(D)\le k_0\overline C$.
+    applied at radius $n$, therefore gives $S(D)\le k_0\overline C$.
     The Araki--Lieb inequality now gives
     \begin{align}
         I_\Omega(D:C)\le2S(D)\le2k_0\overline C\le b.
