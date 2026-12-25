@@ -598,7 +598,8 @@ theorem exists_windowGHZCorrectionRound [NeZero M]
       ∑ k, mv m k = 0 ∧ ((∀ k, x ∘ registerSite hN hr k = x ∘ registerSite hN hr 0) ∧
         ∀ i, (∀ k j, registerSite hN hr k j ≠ i) → x i = 0) := by
     rw [hmeas, forall_ne_registerSite_iff hN hr (p := fun i => x i = 0),
-      forall_ne_registerSite_iff hN hr, ← and_assoc (a := ∑ k, mv m k = 0), ← forall_cyclic_eq_zero_iff (fun k => x ∘ registerSite hN hr k) (mv m),
+      forall_ne_registerSite_iff hN hr, ← and_assoc (a := ∑ k, mv m k = 0),
+      ← forall_cyclic_eq_zero_iff (fun k => x ∘ registerSite hN hr k) (mv m),
       and_left_comm (b := ∀ k j, x (ancillaSite hN hr k j) = 0)]
     refine and_congr_right fun hx => and_congr ?_ ?_
     · refine forall_congr' fun k => Iff.trans (forall_congr' fun j => ?_) funext_iff.symm
