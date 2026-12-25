@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
@@ -53,21 +54,6 @@ open ManyBody (Edge)
 namespace TNLean.PEPS
 
 section WilsonDensityObstruction
-
-private theorem normalized_gram_ne_of_left_action
-    {P Q : Type*} [Fintype P] [Fintype Q]
-    (M N : Matrix P Q ℂ) (L : Matrix P P ℂ)
-    (hM : M ≠ 0) (hLM : L * M = M) (hLN : L * N = 0) :
-    (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) ≠
-      (N * N.conjTranspose).trace⁻¹ • (N * N.conjTranspose) := by
-  have ht : (M * M.conjTranspose).trace ≠ 0 :=
-    mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM
-  intro he
-  have h := congrArg (fun K => L * K) he
-  rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc,
-    ← Matrix.mul_assoc, hLM, hLN, Matrix.zero_mul, smul_zero] at h
-  have hz := (smul_eq_zero.mp h).resolve_left (inv_ne_zero ht)
-  exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp hz)
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]

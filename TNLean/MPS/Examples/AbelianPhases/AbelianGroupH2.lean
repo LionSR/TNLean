@@ -7,18 +7,25 @@ module
 
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 import QICLean.Algebra.Cohomology.CocycleCommPhase
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
 import QICLean.Algebra.MonoidAux
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.GroupTheory.SpecificGroups.KleinFour
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
 
 /-!
-# Second group cohomology for groups of order at most two and the Klein four-group
+# Second group cohomology for cyclic groups and the Klein four-group
 
-Computes Mathlib's degree-two scalar group cohomology `H²(H, ℂˣ)` for every finite group of order
-at most `2` and for the Klein four-group `ℤ₂ × ℤ₂ = Multiplicative (ZMod 2 × ZMod 2)`, supplying
+Computes Mathlib's degree-two scalar group cohomology `H²(H, ℂˣ)` for every finite cyclic
+group and for the Klein four-group `ℤ₂ × ℤ₂ = Multiplicative (ZMod 2 × ZMod 2)`, supplying
 the exact projective-representation counts needed for GLM23 §§6.1.1–6.1.2:
 
-* `MPSTensor.MPOSymmetry.isMulCoboundary₂_of_card_le_two`,
-  `MPSTensor.MPOSymmetry.subsingleton_H2_of_card_le_two`,
+* `MPSTensor.MPOSymmetry.subsingleton_H2_of_isCyclic`: `H²(H, ℂˣ) = 0` for every finite cyclic
+  group.
+* `MPSTensor.MPOSymmetry.nonempty_mulEquiv_klein_of_nontrivial_H2`: a group of order at most four
+  with `H²(H, ℂˣ) ≠ 0` is isomorphic to `ℤ₂ × ℤ₂`.
+* `MPSTensor.MPOSymmetry.subsingleton_H2_of_card_le_two`,
   `MPSTensor.MPOSymmetry.natCard_H2_eq_one_of_card_le_two`: `H²(H, ℂˣ) = 0` for every finite group
   `H` with `|H| ≤ 2`.
 * `MPSTensor.MPOSymmetry.kleinHaldaneCocycle`,
@@ -33,7 +40,7 @@ the exact projective-representation counts needed for GLM23 §§6.1.1–6.1.2:
   isomorphism `H²(ℤ₂ × ℤ₂, ℂˣ) ≃+ ZMod 2` and exact cardinality `|H²(ℤ₂ × ℤ₂, ℂˣ)| = 2`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§6.1.1–6.1.2
-(`Papers/2203.12563/REsubmission.tex`, lines 1819–1889).
+(`Papers/2203.12563/REsubmission.tex`, lines 1819–1889); arXiv:2011.12127, line 1157.
 -/
 
 @[expose] public section
@@ -44,9 +51,9 @@ open CategoryTheory groupCohomology ScalarCohomology ScalarCocycle
 
 namespace MPSTensor.MPOSymmetry
 
-/-! ### Vanishing of `H²(H, ℂˣ)` for groups of order at most two -/
+/-! ### Vanishing of `H²(H, ℂˣ)` for cyclic groups -/
 
-section CardLeTwo
+section Cyclic
 
 private theorem exists_unit_sq_eq (z : ℂˣ) : ∃ r : ℂˣ, r * r = z := by
   let w : ℂ := Complex.exp (Complex.log (z : ℂ) / 2)
@@ -57,53 +64,53 @@ private theorem exists_unit_sq_eq (z : ℂˣ) : ∃ r : ℂˣ, r * r = z := by
   push_cast
   rw [mul_div_cancel₀ _ (by norm_num : (2 : ℂ) ≠ 0), Complex.exp_log z.ne_zero]
 
-/-- Every scalar 2-cocycle on a finite group of order at most `2` is a 2-coboundary.
-Source: GLM23, `arXiv:2203.12563v3`, §§6.1.1–6.1.2 (lines 1823, 1850). -/
-theorem isMulCoboundary₂_of_card_le_two {H : Type} [Group H] [Finite H] (hcard : Nat.card H ≤ 2)
-    {ω : ScalarCocycle H} (hω : groupCohomology.IsMulCocycle₂ ω) :
-    groupCohomology.IsMulCoboundary₂ ω := by
-  classical
-  have : Fintype H := Fintype.ofFinite H
-  rw [Nat.card_eq_fintype_card] at hcard
-  by_cases hall : ∀ x : H, x = 1
-  · refine ⟨fun _ ↦ ω (1, 1), fun g h ↦ ?_⟩
-    rw [hall g, hall h, mul_one]
-    change ω (1, 1) / ω (1, 1) * ω (1, 1) = ω (1, 1)
-    simp
-  · push Not at hall
-    obtain ⟨g, hg⟩ := hall
-    have hcases : ∀ x : H, x = 1 ∨ x = g := fun x ↦ by
-      by_contra hne
-      push Not at hne
-      have h3 : ({1, g, x} : Finset H).card = 3 := by
-        rw [Finset.card_insert_of_notMem (by simp [hg.symm, hne.1.symm]),
-          Finset.card_insert_of_notMem (by simp [hne.2.symm]), Finset.card_singleton]
-      have hle := Finset.card_le_univ ({1, g, x} : Finset H)
-      omega
-    have hgg : g * g = 1 := by
-      rcases hcases (g * g) with h | h
-      · exact h
-      · exact (hg (mul_left_cancel (h.trans (mul_one g).symm))).elim
-    obtain ⟨r, hr⟩ := exists_unit_sq_eq (ω (1, 1) * ω (g, g))
-    refine ⟨fun x ↦ if x = 1 then ω (1, 1) else r, fun x y ↦ ?_⟩
-    change (if y = 1 then ω (1, 1) else r) / (if x * y = 1 then ω (1, 1) else r) *
-      (if x = 1 then ω (1, 1) else r) = ω (x, y)
-    rcases hcases x with rfl | rfl <;> rcases hcases y with rfl | rfl
-    · simp
-    · simp [hg, ScalarCocycle.apply_one_left hω]
-    · simp [hg, ScalarCocycle.apply_one_right hω]
-    · simp only [hg, ↓reduceIte, hgg]
-      rw [div_mul_eq_mul_div, hr, mul_div_cancel_left]
+/-- The second cohomology `H²(H, ℂˣ)` of a finite cyclic group vanishes: it is the quotient of `ℂˣ`
+by the `|H|`-th powers. -/
+theorem subsingleton_H2_of_isCyclic {H : Type} [Group H] [Finite H] [IsCyclic H] :
+    Subsingleton (groupCohomology.H2 (Rep.ofMulDistribMulAction H ℂˣ)) := by
+  let _ : CommGroup H := IsCyclic.commGroup
+  have _ : Fintype H := Fintype.ofFinite H
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
+  let A := Rep.ofMulDistribMulAction H ℂˣ
+  have hsurj : Function.Surjective
+      (Rep.FiniteCyclicGroup.groupCohomologyπEven A g hg 2 even_two) :=
+    (ModuleCat.epi_iff_surjective _).1 (by
+      unfold Rep.FiniteCyclicGroup.groupCohomologyπEven
+      exact epi_comp' (Iso.isIso_inv _).epi_of_iso
+        (epi_comp' inferInstance (Iso.isIso_inv _).epi_of_iso))
+  refine subsingleton_of_forall_eq 0 fun x => ?_
+  obtain ⟨y, rfl⟩ := hsurj x
+  rw [Rep.FiniteCyclicGroup.groupCohomologyπEven_eq_zero_iff]
+  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq
+    ((Additive.toMul ((scalarRepresentationEquiv _).symm y.val) : ℂˣ) : ℂ)
+    (Fintype.card_pos (α := H))
+  have hz0 : z ≠ 0 := fun h => by
+    rw [h, zero_pow Fintype.card_ne_zero] at hz
+    exact Units.ne_zero _ hz.symm
+  refine ⟨scalarRepresentationEquiv _ (Additive.ofMul (Units.mk0 z hz0)), ?_⟩
+  change A.norm.asHom.hom _ = _
+  rw [Rep.norm_apply, Representation.norm, LinearMap.sum_apply]
+  simp only [A, ScalarCohomology.ofMulDistribMulAction_ρ_apply, Finset.sum_const, Finset.card_univ]
+  rw [← map_nsmul, ← ofMul_pow, ← AddEquiv.eq_symm_apply]
+  exact congrArg Additive.ofMul (Units.ext hz)
+
+private theorem isCyclic_of_card_le_three {H : Type} [Group H] [Finite H]
+    (hcard : Nat.card H ≤ 3) : IsCyclic H := by
+  have h0 : 0 < Nat.card H := Nat.card_pos
+  obtain h1 | h1 | h1 : Nat.card H = 1 ∨ Nat.card H = 2 ∨ Nat.card H = 3 := by omega
+  · have := (Nat.card_eq_one_iff_unique.mp h1).1
+    infer_instance
+  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    exact isCyclic_of_prime_card h1
+  · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+    exact isCyclic_of_prime_card h1
 
 /-- Every finite group of order at most `2` has trivial second cohomology `H²(H, ℂˣ) = 0`.
 Source: GLM23, `arXiv:2203.12563v3`, §§6.1.1–6.1.2 (lines 1823, 1850). -/
 theorem subsingleton_H2_of_card_le_two {H : Type} [Group H] [Finite H] (hcard : Nat.card H ≤ 2) :
-    Subsingleton (groupCohomology.H2 (Rep.ofMulDistribMulAction H ℂˣ)) := by
-  refine ⟨fun x y ↦ ?_⟩
-  obtain ⟨ω₁, h₁, rfl⟩ := ScalarCocycle.exists_H2π_eq x
-  obtain ⟨ω₂, h₂, rfl⟩ := ScalarCocycle.exists_H2π_eq y
-  rw [(H2π_eq_zero_iff_isMulCoboundary₂ h₁).mpr (isMulCoboundary₂_of_card_le_two hcard h₁),
-    (H2π_eq_zero_iff_isMulCoboundary₂ h₂).mpr (isMulCoboundary₂_of_card_le_two hcard h₂)]
+    Subsingleton (groupCohomology.H2 (Rep.ofMulDistribMulAction H ℂˣ)) :=
+  have := isCyclic_of_card_le_three (hcard.trans (by norm_num))
+  subsingleton_H2_of_isCyclic
 
 /-- `|H²(H, ℂˣ)| = 1` for every finite group `H` with `|H| ≤ 2`. -/
 theorem natCard_H2_eq_one_of_card_le_two {H : Type} [Group H] [Finite H] (hcard : Nat.card H ≤ 2) :
@@ -112,7 +119,23 @@ theorem natCard_H2_eq_one_of_card_le_two {H : Type} [Group H] [Finite H] (hcard 
     subsingleton_H2_of_card_le_two hcard
   exact Nat.card_unique
 
-end CardLeTwo
+/-- **`ℤ₂ × ℤ₂` is the simplest group with a nontrivial 2-cocycle.** A group of order at most four
+with `H²(H, ℂˣ) ≠ 0` is isomorphic to `ℤ₂ × ℤ₂`; conversely `natCard_H2_klein` gives
+`|H²(ℤ₂ × ℤ₂, ℂˣ)| = 2`. Source: arXiv:2011.12127, line 1157. -/
+theorem nonempty_mulEquiv_klein_of_nontrivial_H2 {H : Type} [Group H] [Finite H]
+    (hcard : Nat.card H ≤ 4)
+    (hH : Nontrivial (groupCohomology.H2 (Rep.ofMulDistribMulAction H ℂˣ))) :
+    Nonempty (H ≃* Multiplicative (ZMod 2 × ZMod 2)) := by
+  have hcyc : ¬ IsCyclic H := fun _ =>
+    not_subsingleton_iff_nontrivial.mpr hH subsingleton_H2_of_isCyclic
+  have h4 : Nat.card H = 4 := by
+    by_contra h
+    exact hcyc (isCyclic_of_card_le_three (by omega))
+  have : IsKleinFour H :=
+    ⟨h4, (not_isCyclic_iff_exponent_eq_prime Nat.prime_two (by rw [h4]; rfl)).mp hcyc⟩
+  exact IsKleinFour.nonempty_mulEquiv
+
+end Cyclic
 
 /-! ### `H²(ℤ₂ × ℤ₂, ℂˣ) ≃+ ZMod 2` via commutator phase -/
 

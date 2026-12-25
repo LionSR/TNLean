@@ -116,17 +116,12 @@ private theorem slideOne_apply {q i : ℕ} :
         rw [ht, Equiv.swap_apply_right]
         rw [ite_eq_right hp1, ite_eq_left (by omega)]
         simp [hp2]
-      · have ht1 : t ≠ ⟨i + s, by omega⟩ := by
-          intro hEq
-          have hval : t.val = i + s := congrArg Fin.val hEq
-          rw [ih, ite_eq_right hp1] at hval
-          split_ifs at hval <;> omega
-        have ht2 : t ≠ ⟨i + s + 1, h⟩ := by
-          intro hEq
-          have hval : t.val = i + s + 1 := congrArg Fin.val hEq
-          rw [ih, ite_eq_right hp1] at hval
-          split_ifs at hval <;> omega
-        rw [Equiv.swap_apply_of_ne_of_ne ht1 ht2, ih, ite_eq_right hp1, ite_eq_right hp1]
+      · rw [ite_eq_right hp1] at ih
+        have ht1 : t ≠ ⟨i + s, by omega⟩ := fun hEq => by
+          have := congrArg Fin.val hEq; split_ifs at ih <;> simp only [ih] at this <;> omega
+        have ht2 : t ≠ ⟨i + s + 1, h⟩ := fun hEq => by
+          have := congrArg Fin.val hEq; split_ifs at ih <;> simp only [ih] at this <;> omega
+        rw [Equiv.swap_apply_of_ne_of_ne ht1 ht2, ih, ite_eq_right hp1]
         split_ifs <;> omega
 
 private theorem isGateProduct_sitePermOp_slideOne {q i : ℕ} :
@@ -257,10 +252,7 @@ theorem exists_blockUnitary_of_equiv_mul (hd : 0 < d) {r₁ : ℕ} (hr₁ : 1 �
     exact π.injective (Prod.ext h1 h2)
   obtain ⟨K₀, K₁, hK⟩ := exists_staircase hd (r := r₁ + r₁) (by omega) (Nat.mul_pos hD hD) hencinj
   have : NeZero (r₁ + r₁) := ⟨by omega⟩
-  obtain ⟨Kg, hKg⟩ : ∃ Kg, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
-      X ∈ unitary (Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ) →
-        IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r₁ + r₁))) Kg X :=
-    ⟨_, fun X hX ↦ isGateProduct_pathGraph_unitaryGateCount hX⟩
+  set Kg := unitaryGateCount (Fin (r₁ + r₁)) (fun _ ↦ Fin d) * (2 * (r₁ + r₁))
   refine ⟨K₀ + K₁ + r₁ + Kg, fun q hq b Q hb0 hrow hiso G hG => ?_⟩
   obtain ⟨U, hU, hUQ⟩ := hK q (by omega) b Q hb0 hrow hiso
   obtain ⟨X, hX, hXG⟩ := exists_unitary_apply_encode hencinj hG
@@ -272,22 +264,15 @@ theorem exists_blockUnitary_of_equiv_mul (hd : 0 < d) {r₁ : ℕ} (hr₁ : 1 �
       (fun p p' h ↦ by
         simp only [coe_windowEquiv, Function.Embedding.coeFn_mk, e, Fin.val_mk]
         omega)
-      (hKg X hX)
+      (isGateProduct_pathGraph_unitaryGateCount hX)
   have hτpp := isGateProduct_sitePermOp_slideLeftRegisterPerm (d := d) q r₁ hq
   have hin := inputCfg_comp_slideLeftRegisterPerm hd hq dig
   generalize slideLeftRegisterPerm q r₁ hq = τ at hτpp hin
   refine ⟨U * placeAlong (X := fun _ : Fin q ↦ Fin d) ⟨e, he⟩ X * sitePermOp τ,
     fun σ y => U σ (inputCfg hd q (enc y)), ?_, fun y hy σ => hUQ y hy σ, fun x σ => ?_⟩
   · refine ((hU.mul hXe).mul hτpp).mono ?_
-    have h1 : (q - (r₁ + r₁)) * K₁ ≤ q * K₁ := Nat.mul_le_mul_right _ (by omega)
-    have h2 : K₀ ≤ q * K₀ := Nat.le_mul_of_pos_left _ (by omega)
-    have h3 : r₁ * (q - 2 * r₁) ≤ q * r₁ :=
-      (Nat.mul_le_mul_left r₁ (Nat.sub_le q (2 * r₁))).trans (le_of_eq (mul_comm r₁ q))
-    have h4 : Kg ≤ q * Kg := Nat.le_mul_of_pos_left _ (by omega)
-    calc K₀ + (q - (r₁ + r₁)) * K₁ + Kg + r₁ * (q - 2 * r₁)
-        ≤ q * K₀ + q * K₁ + q * Kg + q * r₁ :=
-          Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h2 h1) h4) h3
-      _ = (K₀ + K₁ + r₁ + Kg) * q := by ring
+    nlinarith [Nat.mul_le_mul_right K₁ (Nat.sub_le q (r₁ + r₁)),
+      Nat.mul_le_mul_left r₁ (Nat.sub_le q (2 * r₁))]
   · have hin := hin (π x).1 (π x).2
     rw [Matrix.mul_apply, Finset.sum_eq_single (inputCfg hd q (enc x))]
     · rw [sitePermOp_apply, ite_eq_left hin.symm, mul_one, mul_placeAlong_apply]
@@ -304,12 +289,8 @@ theorem exists_blockUnitary_of_equiv_mul (hd : 0 < d) {r₁ : ℕ} (hr₁ : 1 �
         ite_true, one_mul]
     · intro z _ hz
       rw [sitePermOp_apply, ite_eq_right, mul_zero]
-      intro h
-      apply hz
-      funext p
-      have := congrFun (h.symm.trans hin.symm) (τ.symm p)
-      simp only [Function.comp_apply, Equiv.apply_symm_apply] at this
-      exact this
+      exact fun h => hz (funext fun p => by
+        simpa using congrFun (h.symm.trans hin.symm) (τ.symm p))
     · simp
 
 end MPSPreparation
