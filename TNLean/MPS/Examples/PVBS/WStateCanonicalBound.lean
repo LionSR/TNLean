@@ -11,8 +11,6 @@ public import TNLean.MPS.Examples.PVBS.WState
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
 import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 
