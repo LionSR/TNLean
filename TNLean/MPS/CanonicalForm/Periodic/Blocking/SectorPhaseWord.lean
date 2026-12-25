@@ -235,7 +235,7 @@ theorem exists_isLeftCanonical_blockTensor_eq_of_unitary_conj
     (U : Matrix (Fin D) (Fin D) ℂ) (hU : Uᴴ * U = 1)
     (he : ∀ i, Kraus.block A p i = U * C i * Uᴴ) :
     ∃ B : MPTensor α (Fin D), IsLeftCanonical B ∧ Kraus.block B p = C := by
-  have hU' : U * Uᴴ = 1 := Matrix.mul_eq_one_comm.mp hU
+  have hU' : U * Uᴴ = 1 := mul_eq_one_comm.mp hU
   let B : MPTensor α (Fin D) := fun i ↦ Uᴴ * A i * U
   have hnorm : IsLeftCanonical B := by
     change (∑ i, (Uᴴ * A i * U)ᴴ * (Uᴴ * A i * U)) = 1

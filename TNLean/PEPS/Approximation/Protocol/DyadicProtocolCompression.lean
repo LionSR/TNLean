@@ -502,6 +502,11 @@ theorem dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt {q : ℕ} (hq : 2 ≤ 
     by_contra hneg
     have := mul_nonpos_of_nonpos_of_nonneg (not_le.mp hneg).le (sq_nonneg (L : ℝ))
     linarith [hD.card_le]
+  have hC : 0 ≤ C_E := by
+    obtain ⟨Ξ, hΞ, hlower, -⟩ := hD.reference_changes
+    by_contra hneg
+    have := div_neg_of_neg_of_pos (not_le.mp hneg) (by positivity : (0 : ℝ) < (L : ℝ) ^ 57)
+    linarith
   obtain ⟨Λ, _, _, N, hdeg, hsep, hdimN, hnorm⟩ :=
     D.exists_partyNetwork_of_contractedOperator hL0 hD hΩ₁ _ _ _ _ _ _ _ T
       (D.physicalDensity_toDistributedConstruction hL0) herr hdim hinc fun e j l hj hl ↦ by

@@ -69,7 +69,7 @@ physical labels. Source: arXiv:1708.00029, lines 719--724. -/
 theorem isPRefinable_one {d D : ℕ} (B : MPSTensor d D) : IsPRefinable B 1 := by
   have hE : Function.Bijective fun v : Fin 1 → Fin d => v 0 :=
     (Equiv.funUnique (Fin 1) (Fin d)).bijective
-  refine ⟨B, (1 : Matrix (Fin d) (Fin d) ℂ).submatrix (fun v => v 0) id, ?_, fun N τ => ?_⟩
+  refine ⟨D, B, (1 : Matrix (Fin d) (Fin d) ℂ).submatrix (fun v => v 0) id, ?_, fun N τ => ?_⟩
   · rw [Matrix.conjTranspose_submatrix, Matrix.conjTranspose_one,
       ← Matrix.submatrix_mul _ _ _ _ _ hE, Matrix.one_mul, Matrix.submatrix_id_id]
   · have hτ : Kraus.evalWord (Kraus.block B 1) (List.ofFn τ) =
