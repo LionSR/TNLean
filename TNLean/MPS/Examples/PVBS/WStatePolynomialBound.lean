@@ -371,59 +371,43 @@ private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
         Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) ≤ 2 :=
     sum_mul_finrank_projRange_le_two_of_blocks B coef hN_ge hb_le hd_le hm_le_d hPerB hm_dvd
       hcoef_ne hDistinct C hWB
-  -- Step 4: Force `∑ j, m j ≤ 2` and every sector dimension `= 1`, hence `d j = m j`.
+  -- Step 4: the sector dimensions satisfy `x + y ≤ x * y + 1`, so `∑ j, (2 * d j - m j) ≤ 2`.
+  -- Hence `∑ j, m j ≤ 2` and `d j = m j`, and every sector dimension is `1`.
   have hrank_pos : ∀ j (u : ZMod (m j)), 1 ≤ Module.finrank ℂ (projRange ((C j).Q u)) :=
     fun j u ↦ finrank_projRange_pos ((C j).ne_zero u)
-  have hsum_m : ∑ j : Fin b, m j ≤ 2 := by
-    calc ∑ j : Fin b, m j
-        = ∑ j : Fin b, ∑ _ : ZMod (m j), 1 := by simp [ZMod.card]
-      _ ≤ ∑ j : Fin b, ∑ u : ZMod (m j),
-            Module.finrank ℂ (projRange ((C j).Q u)) *
-              Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) :=
-          Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun u _ ↦
-            Nat.one_le_iff_ne_zero.mpr (mul_ne_zero (by have := hrank_pos j u; omega)
-              (by have := hrank_pos j (u + (R : ZMod (m j))); omega))
-      _ ≤ 2 := hfin_tot
-  have hrank_one : ∀ j (u : ZMod (m j)), Module.finrank ℂ (projRange ((C j).Q u)) = 1 := by
-    intro j u
-    have hge1 := hrank_pos j u
-    by_contra hne1
-    have hge2 : 2 ≤ Module.finrank ℂ (projRange ((C j).Q u)) := by omega
-    have hterm_j : ∑ v : ZMod (m j),
-        Module.finrank ℂ (projRange ((C j).Q v)) *
-          Module.finrank ℂ (projRange ((C j).Q (v + (R : ZMod (m j))))) ≤ 2 :=
-      (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hfin_tot
-    by_cases hR0 : (R : ZMod (m j)) = 0
-    · have h4 : 4 ≤ Module.finrank ℂ (projRange ((C j).Q u)) *
-          Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) := by
-        rw [hR0, add_zero]; nlinarith only [hge2]
-      have hle := (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ u)).trans hterm_j
-      omega
-    · have hne_uv : u ≠ u - (R : ZMod (m j)) := fun h ↦ hR0 (sub_eq_self.mp h.symm)
-      have hpair : Module.finrank ℂ (projRange ((C j).Q u)) *
-            Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) +
-          Module.finrank ℂ (projRange ((C j).Q (u - (R : ZMod (m j))))) *
-            Module.finrank ℂ
-              (projRange ((C j).Q ((u - (R : ZMod (m j))) + (R : ZMod (m j))))) ≤ 2 := by
-        have hsub := Finset.sum_le_sum_of_subset (f := fun v : ZMod (m j) ↦
-            Module.finrank ℂ (projRange ((C j).Q v)) *
-              Module.finrank ℂ (projRange ((C j).Q (v + (R : ZMod (m j))))))
-          (Finset.subset_univ ({u, u - (R : ZMod (m j))} : Finset (ZMod (m j))))
-        rw [Finset.sum_pair hne_uv] at hsub
-        exact hsub.trans hterm_j
-      rw [sub_add_cancel] at hpair
-      have ha := hrank_pos j (u + (R : ZMod (m j)))
-      have hb := hrank_pos j (u - (R : ZMod (m j)))
-      nlinarith only [hge2, hpair, ha, hb]
-  have hd_eq_m : ∀ j : Fin b, d j = m j := fun j ↦ by
-    have hsum := sum_finrank_projRange_eq (C j).proj (C j).sum_eq_one
-    simpa [hrank_one, ZMod.card] using hsum.symm
+  have hsum_rank (j : Fin b) : ∑ u : ZMod (m j), Module.finrank ℂ (projRange ((C j).Q u)) = d j :=
+    sum_finrank_projRange_eq (C j).proj (C j).sum_eq_one
+  have hblock : ∑ j : Fin b, (2 * (d j - m j) + m j) ≤ 2 := by
+    refine (Finset.sum_le_sum fun j _ ↦ ?_).trans hfin_tot
+    have h : ∑ u : ZMod (m j), (Module.finrank ℂ (projRange ((C j).Q u)) +
+        Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j)))))) ≤
+        ∑ u : ZMod (m j), (Module.finrank ℂ (projRange ((C j).Q u)) *
+          Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) + 1) :=
+      Finset.sum_le_sum fun u _ ↦ by
+        obtain ⟨x, hx⟩ := Nat.exists_eq_add_of_le (hrank_pos j u)
+        obtain ⟨y, hy⟩ := Nat.exists_eq_add_of_le (hrank_pos j (u + (R : ZMod (m j))))
+        rw [hx, hy]; ring_nf; omega
+    have hshift : ∑ u : ZMod (m j),
+        Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) = d j :=
+      (Fintype.sum_equiv (Equiv.addRight _) _ _ fun _ ↦ rfl).trans (hsum_rank j)
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hshift, hsum_rank] at h
+    simp only [Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul, mul_one] at h
+    have := hm_le_d j
+    omega
+  have hsum_m : ∑ j : Fin b, m j ≤ 2 :=
+    (Finset.sum_le_sum fun j _ ↦ Nat.le_add_left _ _).trans hblock
+  have hd_eq_m (j : Fin b) : d j = m j := by
+    have h := (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hblock
+    have := hm_le_d j
+    have := (hPerB j).period_pos
+    omega
+  have hrank_one (j : Fin b) (u : ZMod (m j)) :
+      Module.finrank ℂ (projRange ((C j).Q u)) = 1 :=
+    ((Finset.sum_eq_sum_iff_of_le fun u _ ↦ hrank_pos j u).mp
+      (by simp [hsum_rank, hd_eq_m, ZMod.card]) u (Finset.mem_univ u)).symm
   -- Step 5: Exhaust the remaining cases (`∑ m j ≤ 2`).
-  have hb_le2 : b ≤ 2 := by
-    calc b = ∑ _ : Fin b, 1 := by
-          rw [Finset.sum_const, Finset.card_fin, smul_eq_mul, mul_one]
-      _ ≤ ∑ j : Fin b, m j := Finset.sum_le_sum fun j _ ↦ (hPerB j).period_pos
-      _ ≤ 2 := hsum_m
+  have hb_le2 : b ≤ 2 := le_trans (by
+    simpa using Finset.card_nsmul_le_sum Finset.univ m 1 fun j _ ↦ (hPerB j).period_pos) hsum_m
   have hN_ge6 : 6 ≤ N := by
     have h1 : 3 ≤ periodicWordSpanBound D := by
       dsimp only [periodicWordSpanBound]
@@ -472,23 +456,11 @@ private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
     push Not at hm_all_one
     obtain ⟨j₀, hj₀⟩ := hm_all_one
     have hm_ge2 : 2 ≤ m j₀ := by have := (hPerB j₀).period_pos; omega
-    have hb1 : b = 1 := by
-      by_contra hne1
-      have hb2 : b = 2 := by
-        have hbpos : 0 < b := Fin.pos j₀
-        omega
-      have hex : ∃ j₁ : Fin b, j₁ ≠ j₀ := by
-        by_contra hall; push Not at hall
-        have : Fintype.card (Fin b) ≤ 1 := Fintype.card_le_one_iff.mpr fun x y ↦ by
-          rw [hall x, hall y]
-        rw [Fintype.card_fin] at this; omega
-      obtain ⟨j₁, hj₁⟩ := hex
-      have hge3 : 3 ≤ ∑ j : Fin b, m j := by
-        have hsub := Finset.sum_le_sum_of_subset (f := m)
-          (Finset.subset_univ ({j₀, j₁} : Finset (Fin b)))
-        rw [Finset.sum_pair hj₁.symm] at hsub
-        have := (hPerB j₁).period_pos
-        omega
+    have huniq (j : Fin b) : j = j₀ := by
+      by_contra hj
+      have hsub := Finset.sum_le_sum_of_subset (f := m) (Finset.subset_univ {j₀, j})
+      rw [Finset.sum_pair (Ne.symm hj)] at hsub
+      have := (hPerB j).period_pos
       omega
     have hm0 : m j₀ = 2 := by
       have hle : m j₀ ≤ 2 :=
@@ -499,7 +471,6 @@ private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
       exact hdvd
     have hW0 : ∀ σ : Cfg 2 N, coef j₀ * mpv (B j₀) σ = c * wIndicator N σ := fun σ ↦ by
       have h := hWB σ
-      have huniq : ∀ j : Fin b, j = j₀ := fun j ↦ Fin.ext (by omega)
       rw [Finset.sum_eq_single j₀ (fun j _ hj ↦ absurd (huniq j) hj)
         (fun hmem ↦ absurd (Finset.mem_univ j₀) hmem)] at h
       exact h
