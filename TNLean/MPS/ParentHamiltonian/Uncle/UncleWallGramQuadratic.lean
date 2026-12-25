@@ -30,18 +30,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
-omit [DecidableEq α] in
-private theorem uncleWallSeed_add (B : MPTensor α (Fin b))
-    (R S : α → Matrix (Fin a) (Fin b) ℂ) :
-    uncleWallSeed B (R + S) = uncleWallSeed B R + uncleWallSeed B S := by
-  simp [uncleWallSeed, Matrix.add_mul, Finset.sum_add_distrib]
-
-omit [DecidableEq α] in
-private theorem uncleWallSeed_smul (B : MPTensor α (Fin b))
-    (R : α → Matrix (Fin a) (Fin b) ℂ) (c : ℂ) :
-    uncleWallSeed B (c • R) = c • uncleWallSeed B R := by
-  simp [uncleWallSeed, Matrix.smul_mul, Finset.smul_sum]
-
 /-- The convergent wall correlation series is complex linear in its
 wall argument under strict mixed spectral-radius damping;
 arXiv:1210.6613, quadratic coefficient in the proof of Lemma lowenergystates. -/
@@ -51,11 +39,15 @@ noncomputable def uncleWallCorrelationLimitLinear
     (α → Matrix (Fin a) (Fin b) ℂ) →ₗ[ℂ] Matrix (Fin a) (Fin b) ℂ where
   toFun := uncleWallCorrelationLimit A B
   map_add' R S := by
-    simp only [uncleWallCorrelationLimit, uncleWallSeed_add, map_add]
+    have h : uncleWallSeed B (R + S) = uncleWallSeed B R + uncleWallSeed B S :=
+      map_add (uncleWallSeedLinear B) R S
+    simp only [uncleWallCorrelationLimit, h, map_add]
     exact (uncleWallCorrelation_summable A B R hSpect).tsum_add
       (uncleWallCorrelation_summable A B S hSpect)
   map_smul' c R := by
-    simp only [RingHom.id_apply, uncleWallCorrelationLimit, uncleWallSeed_smul, map_smul]
+    have h : uncleWallSeed B (c • R) = c • uncleWallSeed B R :=
+      map_smul (uncleWallSeedLinear B) c R
+    simp only [RingHom.id_apply, uncleWallCorrelationLimit, h, map_smul]
     exact (uncleWallCorrelation_summable A B R hSpect).tsum_const_smul c
 
 omit [DecidableEq α] in
@@ -151,36 +143,18 @@ theorem uncleWallSlopeQuadratic_nonneg
   exact (Complex.nonneg_iff.mp (uncleWallNormSlope_nonneg A B R ρ hρ hA hB hSpect)).1
 
 omit [DecidableEq α] in
-/-- The explicit annihilator wall makes the coefficient a nonzero
-quadratic form whenever the physical dimension exceeds the right-block
-matrix dimension. Source: arXiv:1210.6613, proof of Lemma lowenergystates. -/
-theorem uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt [NeZero a] [NeZero b]
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) (hd : b * b < Fintype.card α)
+/-- For a faithful density and physical dimension at least two, the coefficient is a nonzero
+quadratic form; arXiv:1210.6613, proof of Lemma lowenergystates, nonzero quadratic coefficient. -/
+theorem uncleWallSlopeQuadratic_ne_zero [NeZero a] [NeZero b]
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) (hd : 1 < Fintype.card α)
+    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     uncleWallSlopeQuadratic A B ρ hSpect ≠ 0 := by
   classical
   obtain ⟨R, _, _, hR⟩ := exists_uncleWallNormSlope_pos A B ρ hρ hd
   intro hzero
-  have hq := congrArg
-    (fun Q : QuadraticForm ℝ (α → Matrix (Fin a) (Fin b) ℂ) ↦ Q R) hzero
-  change uncleWallSlopeQuadratic A B ρ hSpect R = 0 at hq
-  rw [uncleWallSlopeQuadratic_apply] at hq
-  exact (ne_of_gt (Complex.pos_iff.mp hR).1) hq
-
-omit [DecidableEq α] in
-/-- The quadratic coefficient is not identically zero in the source
-full-perturbation setting with a faithful density;
-arXiv:1210.6613, proof of Lemma lowenergystates, nonzero quadratic coefficient. -/
-theorem uncleWallSlopeQuadratic_ne_zero [NeZero a] [NeZero b]
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R₀ : α → Matrix (Fin a) (Fin b) ℂ)
-    (L₀ : α → Matrix (Fin b) (Fin a) ℂ)
-    (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀))
-    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
-    (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
-    uncleWallSlopeQuadratic A B ρ hSpect ≠ 0 :=
-  uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt A B ρ hρ
-    (card_gt_bond_sq_of_injective_perturbation A B R₀ L₀ hPert).2 hSpect
+  have hq := uncleWallSlopeQuadratic_apply A B ρ hSpect R
+  rw [hzero] at hq
+  exact (Complex.pos_iff.mp hR).1.ne hq
 
 end MPSTensor

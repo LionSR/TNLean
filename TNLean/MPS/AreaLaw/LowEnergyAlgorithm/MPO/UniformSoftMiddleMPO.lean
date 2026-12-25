@@ -91,9 +91,9 @@ private theorem exists_native_heat_atom_mpo {N q l r order : ℕ}
       (Ψ.term i) {i.castSucc, i.succ} :=
     ManyBody.BondInteraction.term_mem_supportedOperators_chainBond Ψ i
   have hgb (i : Fin N) : 0 ≤ Ψ.term i ∧ Ψ.term i ≤ 1 :=
-    ⟨ManyBody.Interaction.restrict_term_nonneg (h0 i),
-      ManyBody.Interaction.restrict_term_le_one (h1 i)⟩
-  have hsumg : (∑ i, Ψ.term i) = A := ManyBody.Interaction.hamiltonian_restrict Φ _
+    ⟨ManyBody.LocalInteraction.restrict_term_nonneg (h0 i),
+      ManyBody.LocalInteraction.restrict_term_le_one (h1 i)⟩
+  have hsumg : (∑ i, Ψ.term i) = A := ManyBody.LocalInteraction.hamiltonian_restrict Φ _
   have hA : A.IsHermitian := by
     rw [← hsumg]
     exact isHermitian_sum _ (fun i _ ↦ (hgb i).1.posSemidef.isHermitian)

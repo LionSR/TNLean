@@ -781,6 +781,55 @@ eigenspace.
     \cite{gap:rmp_example_parent_hamiltonian_scope}).
 \end{remark}
 
+\begin{lemma}[Local ground spaces of tensors with the AKLT pattern]
+    \label{thm:aklt_pattern_ground_spaces}
+    \lean{MPSTensor.akltFamilyTensor,
+        MPSTensor.isNBlkInjective_two_akltFamilyTensor,
+        MPSTensor.mem_groundSpace_two_akltFamilyTensor_iff,
+        MPSTensor.mem_groundSpace_three_akltFamilyTensor}
+    \leanok
+    \uses{def:ground_space_parent,def:restrict_last,def:restrict_first,def:l_blk_injective}
+    Let $a,d,b,c$ be nonzero complex numbers and
+    \begin{align}
+        A^0=\begin{pmatrix}a&0\\0&d\end{pmatrix},\qquad
+        A^1=b\ketbra01,\qquad A^2=c\ketbra10. \notag
+    \end{align}
+    \begin{enumerate}
+        \item The words of length two span $\MN{2}$.
+        \item A two-site vector $v$ lies in $\mathcal G_2(A)$ if and only if
+              \begin{align}
+                  v_{11}=v_{22}=0,\quad
+                  d\,v_{01}=a\,v_{10},\quad
+                  a\,v_{02}=d\,v_{20},\quad
+                  bc\,v_{00}=a^2v_{12}+d^2v_{21}.
+                  \label{eq:aklt_pattern_constraints}
+              \end{align}
+        \item A three-site vector whose restrictions to the sites $1,2$ and to
+              the sites $2,3$ lie in $\mathcal G_2(A)$ lies in $\mathcal G_3(A)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:ground_space_map}
+    The products $A^1A^2=bc\ketbra00$, $A^0A^1=ab\ketbra01$,
+    $A^0A^2=dc\ketbra10$ and $A^2A^1=bc\ketbra11$ span $\MN2$. The coordinates of
+    $\Gamma_2(X)$ are $a^2X_{00}+d^2X_{11}$ at $00$, $abX_{10}$ and $dbX_{10}$ at
+    $01$ and $10$, $dcX_{01}$ and $acX_{01}$ at $02$ and $20$, $bcX_{00}$ at $12$,
+    $bcX_{11}$ at $21$, and zero at $11$ and $22$. They satisfy
+    (\ref{eq:aklt_pattern_constraints}), and a vector $v$ satisfying it is
+    $\Gamma_2(X)$ for
+    \begin{align}
+        X=\begin{pmatrix}v_{12}/(bc)&v_{02}/(dc)\\v_{01}/(ab)&v_{21}/(bc)\end{pmatrix}.
+        \notag
+    \end{align}
+    For the third part, (\ref{eq:aklt_pattern_constraints}) holds for the three
+    vectors $\psi(i,\cdot,\cdot)$ and the three vectors $\psi(\cdot,\cdot,k)$, and
+    these relations give $\psi=\Gamma_3(X)$, coordinate by coordinate, for
+    \begin{align}
+        X=\begin{pmatrix}\psi_{102}/(bcd)&\psi_{002}/(d^2c)\\
+            \psi_{001}/(a^2b)&\psi_{210}/(bcd)\end{pmatrix}. \notag
+    \end{align}
+\end{proof}
+
 \begin{lemma}[AKLT two-site parent space]\label{thm:aklt_ground_space_two}
     \lean{MPSTensor.mem_aklt_groundSpace_two_iff}
     \leanok
@@ -801,25 +850,9 @@ eigenspace.
 
 \begin{proof}
     \leanok
-    \uses{def:aklt_tensor,def:ground_space_map}
-    With $A^0 = c\,\sigma^z$, $A^1 = b\,\sigma^+$, and $A^2 = -b\,\sigma^-$ for
-    $c = 1/\sqrt3$ and $b = \sqrt2/\sqrt3$, one has $b^2 = 2c^2$. The products are
-    $A^0A^0 = c^2\Id$, $A^0A^1 = -A^1A^0 = cb\,\ketbra01$,
-    $A^0A^2 = -A^2A^0 = cb\,\ketbra10$, $A^1A^2 = -b^2\ketbra00$,
-    $A^2A^1 = -b^2\ketbra11$, and $A^1A^1 = A^2A^2 = 0$. Hence
-    $\Gamma_2(X)(a,b) = \tr(A^aA^bX)$ has coordinates
-    \begin{align}
-        \Gamma_2(X)
-         & = \bigl(c^2(X_{00}+X_{11}),\ cbX_{10},\ cbX_{01},\ -cbX_{10},\ 0,\
-        -b^2X_{00},\ -cbX_{01},\ -b^2X_{11},\ 0\bigr)
-        \label{eq:aklt_gamma_two}
-    \end{align}
-    in the order $00,01,02,10,11,12,20,21,22$, which satisfies
-    (\ref{eq:aklt_two_site_constraints}) because $2c^2 = b^2$. Conversely,
-    given $v$ satisfying (\ref{eq:aklt_two_site_constraints}), the matrix
-    $X$ with $X_{00} = -c^2v_{12}$, $X_{01} = cb\,v_{02}$, $X_{10} = cb\,v_{01}$,
-    $X_{11} = -c^2v_{21}$ satisfies $\Gamma_2(X) = c^2b^2\,v$ by
-    (\ref{eq:aklt_gamma_two}), giving $v = \Gamma_2(X/(c^2b^2))$.
+    \uses{def:aklt_tensor,thm:aklt_pattern_ground_spaces}
+    This is Lemma~\ref{thm:aklt_pattern_ground_spaces} for
+    $a=-d=1/\sqrt3$ and $b=-c=\sqrt2/\sqrt3$, where $b^2=2a^2$.
 \end{proof}
 
 \begin{remark}[AKLT two-site parent space as a span]\label{rem:aklt_ground_space_two_span}
@@ -855,46 +888,11 @@ eigenspace.
 
 \begin{proof}
     \leanok
-    \uses{thm:aklt_ground_space_two,lem:ground_space_in_left_ground,lem:ground_space_in_right_ground}
+    \uses{thm:aklt_pattern_ground_spaces,lem:ground_space_in_left_ground,lem:ground_space_in_right_ground}
     The inclusion $\supseteq$ is the restriction property of local ground
     spaces (Lemmas~\ref{lem:ground_space_in_left_ground}
-    and~\ref{lem:ground_space_in_right_ground}). For $\subseteq$, let $\psi$
-    be a three-site vector whose restrictions $\psi(i,\cdot,\cdot)$ and
-    $\psi(\cdot,\cdot,k)$ all lie in $\mathcal G_2(A)$, so that each satisfies
-    (\ref{eq:aklt_two_site_constraints}). With $c$, $b$ as in the proof of
-    Lemma~\ref{thm:aklt_ground_space_two}, the products $A^aA^bA^c$ give
-    \begin{align}
-        \Gamma_3(X)
-         & = c^3(X_{00}-X_{11})\ket{000}
-        + c^2b\,X_{10}\bigl(\ket{001}-\ket{010}+\ket{100}\bigr)
-        \notag                           \\
-         & \quad
-        - c^2b\,X_{01}\bigl(\ket{002}-\ket{020}+\ket{200}\bigr)
-        \notag                           \\
-         & \quad
-        + cb^2X_{00}\bigl(\ket{102}-\ket{012}-\ket{120}\bigr)
-        + cb^2X_{11}\bigl(\ket{021}-\ket{201}+\ket{210}\bigr)
-        \notag                           \\
-         & \quad
-        - b^3X_{10}\ket{121}
-        + b^3X_{01}\ket{212}.
-        \label{eq:aklt_gamma_three}
-    \end{align}
-    For the matrix $X$ with $X_{00} = c\,\psi_{102}$,
-    $X_{01} = -b\,\psi_{002}$, $X_{10} = b\,\psi_{001}$, and
-    $X_{11} = c\,\psi_{210}$, the identity $\Gamma_3(X) = c^2b^2\,\psi$ holds
-    coordinate by coordinate: the twelve
-    coordinates absent from (\ref{eq:aklt_gamma_three}) vanish for $\psi$ by
-    the constraints $v_{11} = v_{22} = 0$ on the six restrictions, together
-    with $\psi_{101} = -\psi_{110} = 0$ and $\psi_{202} = -\psi_{220} = 0$;
-    the sign relations $\psi_{010} = -\psi_{001} = -\psi_{100}$,
-    $\psi_{020} = -\psi_{002} = -\psi_{200}$, $\psi_{012} = -\psi_{102} = \psi_{120}$,
-    $\psi_{201} = -\psi_{210}$ come from $v_{01}+v_{10} = 0$ and
-    $v_{02}+v_{20} = 0$; and the remaining coordinates use
-    $2v_{00}+v_{12}+v_{21} = 0$ with $b^2 = 2c^2$:
-    $2\psi_{000} = \psi_{102}-\psi_{210}$, $\psi_{021} = \psi_{210}$,
-    $\psi_{121} = -2\psi_{001}$, $\psi_{212} = -2\psi_{002}$. Hence
-    $\psi = \Gamma_3(X/(c^2b^2)) \in \mathcal G_3(A)$.
+    and~\ref{lem:ground_space_in_right_ground}). The inclusion $\subseteq$ is the
+    third part of Lemma~\ref{thm:aklt_pattern_ground_spaces}.
 \end{proof}
 
 \begin{lemma}[Unique ground state of the two-site AKLT parent Hamiltonian]
@@ -943,7 +941,7 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
 
 \begin{lemma}[Fourfold open-boundary degeneracy of the AKLT chain]
     \label{thm:aklt_open_ground_space}
-    \lean{MPSTensor.aklt_ker_hamiltonian_parentChainInteraction_two_le_map_groundSpace, MPSTensor.aklt_ker_hamiltonian_parentChainInteraction_two_eq_map_groundSpace, MPSTensor.aklt_finrank_ker_hamiltonian_parentChainInteraction_two, MPSTensor.aklt_ker_hamiltonian_parentChainInteraction_two_eq_span_openState, MPSTensor.aklt_finrank_ker_hamiltonian_parentChainInteraction_three}
+    \lean{MPSTensor.aklt_ker_hamiltonian_parentChainInteraction_two_eq_map_groundSpace, MPSTensor.aklt_finrank_ker_hamiltonian_parentChainInteraction_two, MPSTensor.aklt_ker_hamiltonian_parentChainInteraction_two_eq_span_openState, MPSTensor.aklt_finrank_ker_hamiltonian_parentChainInteraction_three}
     \leanok
     \uses{def:aklt_tensor,def:open_parent_hamiltonian_es,def:ground_space_es,def:open_state}
     For $N\ge2$, the kernel of the open-chain two-site projector parent
@@ -967,28 +965,13 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
 
 \begin{proof}
     \leanok
-    \uses{thm:open_parent_hamiltonian_full_window,lem:parent_interaction_es_kernel,rem:cyclic_window_operators,thm:aklt_ground_space_intersection_two,thm:aklt_normal,thm:open_ground_space_le_hamiltonian_kernel,thm:open_parent_hamiltonian_window_ground_space,thm:normal_open_chain_range_reduction,thm:ground_space_span_open_states,thm:open_parent_hamiltonian_kernel_finrank,thm:wordspan_blk_inj_succ}
-    For $N=2$ the Hamiltonian is the projector onto the orthogonal complement
-    of $\mathcal G_{2}(A_{\mathrm{AKLT}})$. For $N\ge3$, a kernel vector
-    satisfies every nonwrapping two-site constraint. Each nonwrapping
-    three-site window restricts on either side to a nonwrapping two-site
-    window, so Lemma~\ref{thm:aklt_ground_space_intersection_two} places
-    every three-site restriction in $\mathcal G_{3}(A_{\mathrm{AKLT}})$; this
-    is the local check of \cite[line~2095]{Cirac2021Matrix}, used here on
-    nonwrapping windows. The AKLT tensor is injective after blocking
-    $L_{0}=2$ sites (Lemma~\ref{thm:aklt_normal}). For $N\ge3$, with $s$
-    ranging over starts satisfying $s+3\le N$ and $\tau$ over complementary
-    configurations,
-    \begin{align}
-        H^{\mathrm{open}}_{N,2}(A_{\mathrm{AKLT}})v=0
-         & \Longrightarrow
-        \bigl(\forall s,\tau,\
-        \Res^\tau_{s,3}v\in\mathcal G_3(A_{\mathrm{AKLT}})\bigr)
-        \Longrightarrow v\in G_N^{\mathrm{ES}}(A_{\mathrm{AKLT}}).
-        \notag
-    \end{align}
-    The last step is the open-chain intersection theorem.
-    The reverse inclusion holds for every tensor. The span description is
+    \uses{thm:open_gap_injectivity_length_range,thm:aklt_ground_space_intersection_two,thm:aklt_normal,thm:ground_space_span_open_states,thm:open_parent_hamiltonian_kernel_finrank,thm:wordspan_blk_inj_succ}
+    The AKLT tensor is injective after blocking two sites
+    (Lemma~\ref{thm:aklt_normal}) and has the intersection property of
+    \cite[line~2095]{Cirac2021Matrix}
+    (Lemma~\ref{thm:aklt_ground_space_intersection_two}), so
+    Lemma~\ref{thm:open_gap_injectivity_length_range} with $R=2$ gives the
+    kernel. The span description is
     Lemma~\ref{thm:ground_space_span_open_states}, and
     Lemma~\ref{thm:open_parent_hamiltonian_kernel_finrank} with $D=2$ gives
     dimension $D^{2}=4$.

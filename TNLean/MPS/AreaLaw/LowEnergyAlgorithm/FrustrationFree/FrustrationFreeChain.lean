@@ -353,7 +353,7 @@ private theorem physicalParityProduct_restrict_eq_regionalProjection
         ((Φ.restrict fun i ↦ a ≤ i.val ∧ i.val + 1 < b).term ⟨k, hk'⟩) else 0 else 0) =
     if k ∈ s then (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q))
       (bondTermExtension Φ.term k) else 0
-  simp only [hk, ↓reduceDIte, bondTermExtension, ManyBody.Interaction.restrict_term, hs k hk]
+  simp only [hk, ↓reduceDIte, bondTermExtension, ManyBody.LocalInteraction.restrict_term, hs k hk]
   split_ifs <;> first | rfl | (exfalso; omega) | simp
 
 /-- **The regional truncation is a regional replacement.** The truncation of the site interval

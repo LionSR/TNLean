@@ -271,7 +271,7 @@ theorem linearIndependent_stateCoeff_of_vertex [Nonempty V] [Finite κ] (A : κ 
 
 omit [DecidableRel Γ.Adj] in
 /-- A nonempty proper region of a connected graph has a crossing edge. -/
-private lemma exists_isRegionBoundaryEdge (hΓ : Γ.Preconnected) {R : Finset V} (hne : R.Nonempty)
+theorem exists_isRegionBoundaryEdge (hΓ : Γ.Preconnected) {R : Finset V} (hne : R.Nonempty)
     (hR : R ≠ Finset.univ) : ∃ e : Edge Γ, ManyBody.IsRegionBoundaryEdge R e := by
   obtain ⟨u, hu⟩ := hne
   obtain ⟨v, hv⟩ : ∃ v, v ∉ R := by

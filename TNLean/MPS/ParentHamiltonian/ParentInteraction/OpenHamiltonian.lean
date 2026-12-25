@@ -11,6 +11,7 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import TNLean.Algebra.ReducedProjectionSumGap
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
 
@@ -174,21 +175,23 @@ theorem posSemidef_parentChainInteraction_term (A : MPTensor α (Fin D)) (L N : 
   Matrix.nonneg_iff_posSemidef.mp (ManyBody.Interaction.ofPlaceAlong_term_nonneg _
     (fun _ ↦ Matrix.nonneg_iff_posSemidef.mpr (posSemidef_toMatrix'_parentInteraction A L)) i)
 
-/-- Every term of the parent interaction on the open chain is an orthogonal projection. -/
-theorem isStarProjection_parentChainInteraction_term (A : MPTensor α (Fin D)) (L N : ℕ)
-    (i : Fin (N + 1 - L)) : IsStarProjection ((parentChainInteraction A L N).term i) := by
-  have hP := isStarProjection_toMatrix'_parentInteraction A L
+/-- Every translate of an orthogonal projection along the open chain is an orthogonal
+projection. -/
+theorem _root_.ManyBody.Interaction.isStarProjection_chainTranslates_term {L N : ℕ}
+    {P : Matrix (Fin L → α) (Fin L → α) ℂ} (hP : IsStarProjection P) (i : Fin (N + 1 - L)) :
+    IsStarProjection ((ManyBody.Interaction.chainTranslates L N P).term i) := by
   rw [ManyBody.Interaction.ofPlaceAlong_term]
   refine ⟨?_, ?_⟩
   · rw [IsIdempotentElem, ← ManyBody.placeAlong_mul, hP.isIdempotentElem.eq]
   · rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, ← ManyBody.placeAlong_conjTranspose,
       ← Matrix.star_eq_conjTranspose, hP.isSelfAdjoint.star_eq]
 
-/-- Two terms of the parent interaction on the open chain whose windows are ordered and do not
-meet commute. -/
-theorem commute_parentChainInteraction_term_of_add_le (A : MPTensor α (Fin D)) {L N : ℕ}
-    {i j : Fin (N + 1 - L)} (hij : i.val + L ≤ j.val) :
-    Commute ((parentChainInteraction A L N).term i) ((parentChainInteraction A L N).term j) := by
+/-- Two translates of a matrix along the open chain whose windows are ordered and do not meet
+commute. -/
+theorem _root_.ManyBody.Interaction.commute_chainTranslates_term_of_add_le {L N : ℕ}
+    (h : Matrix (Fin L → α) (Fin L → α) ℂ) {i j : Fin (N + 1 - L)} (hij : i.val + L ≤ j.val) :
+    Commute ((ManyBody.Interaction.chainTranslates L N h).term i)
+      ((ManyBody.Interaction.chainTranslates L N h).term j) := by
   refine ManyBody.commute_placeAlong_of_disjoint (X := fun _ ↦ α) _
     (Finset.disjoint_left.mpr fun k hki hkj ↦ ?_) _ _
   rw [ManyBody.map_chainWindow, ManyBody.mem_interval] at hki hkj
@@ -200,7 +203,7 @@ theorem posSemidef_hamiltonian_restrict_parentChainInteraction (A : MPTensor α 
     (p : Fin (N + 1 - L) → Prop) [DecidablePred p] :
     ((parentChainInteraction A L N).restrict p).hamiltonian.PosSemidef :=
   ManyBody.Interaction.posSemidef_hamiltonian fun i ↦
-    ManyBody.Interaction.forall_restrict_term Matrix.PosSemidef.zero
+    ManyBody.LocalInteraction.forall_restrict_term Matrix.PosSemidef.zero
       (posSemidef_parentChainInteraction_term A L N i)
 
 /-- The Hamiltonian of the parent interaction on the open chain is positive semidefinite. -/
@@ -292,6 +295,18 @@ theorem finrank_ker_hamiltonian_parentChainInteraction_of_isNBlkInjective
   exact map_groundSpace_finrank_eq_of_isNBlkInjective
     (Kraus.isNBlkInjective_of_le hL₀ hInj (by omega))
 
+/-- An orthogonal projection whose kernel is the local ground space of `A` is the parent
+interaction of `A`. -/
+theorem eq_toMatrix'_parentInteraction_of_mulVec_eq_zero_iff (A : MPTensor α (Fin D)) {L : ℕ}
+    {P : Matrix (Fin L → α) (Fin L → α) ℂ} (hP : IsStarProjection P)
+    (hA : ∀ v, P *ᵥ v = 0 ↔ v ∈ groundSpace A L) :
+    P = LinearMap.toMatrix' (parentInteraction A L) := by
+  refine hP.eq_of_mulVec_eq_zero_iff
+    (isStarProjection_toMatrix'_parentInteraction A L) fun v ↦ ?_
+  have h := toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff A L (WithLp.toLp 2 v)
+  rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero, mem_map_groundSpace_iff] at h
+  exact (hA v).trans h.symm
+
 /-- At volume \(N = L\) the Hamiltonian of the parent interaction on the open chain is the local
 parent interaction itself: the only window is the whole chain. -/
 theorem hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : ℕ) :
@@ -328,7 +343,7 @@ theorem parentChainInteraction_C1 (A : MPTensor α (Fin D)) {L l : ℕ} (hLl : L
         ((l - L + 1 : ℕ) : ℂ) • (parentChainInteraction A L N).hamiltonian :=
   ⟨Finset.sum_nonneg fun _ _ ↦ Matrix.nonneg_iff_posSemidef.mpr
       (ManyBody.Interaction.posSemidef_hamiltonian fun i ↦
-        ManyBody.Interaction.forall_restrict_term Matrix.PosSemidef.zero
+        ManyBody.LocalInteraction.forall_restrict_term Matrix.PosSemidef.zero
           (posSemidef_parentChainInteraction_term A L N i)),
     ManyBody.Interaction.sum_hamiltonian_restrict_chainTranslates_le hLl
       (Matrix.nonneg_iff_posSemidef.mpr (posSemidef_toMatrix'_parentInteraction A L)) N⟩

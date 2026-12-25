@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.Gap.PositiveComparisonGap
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Gap transport for projection sums on a reducing subspace
@@ -21,14 +22,14 @@ acts nontrivially only on boundedly many sites of every configuration of low ene
 
 @[expose] public section
 
-open scoped BigOperators InnerProductSpace ComplexOrder
+open scoped BigOperators InnerProductSpace ComplexOrder Matrix
 
 namespace LinearMap.IsSymmetricProjection
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
 /-- Two symmetric projections with the same kernel are equal. -/
-private theorem eq_of_ker_eq [FiniteDimensional ℂ E] {P Q : E →ₗ[ℂ] E}
+theorem eq_of_ker_eq [FiniteDimensional ℂ E] {P Q : E →ₗ[ℂ] E}
     (hP : P.IsSymmetricProjection) (hQ : Q.IsSymmetricProjection)
     (h : ∀ v, P v = 0 ↔ Q v = 0) : P = Q := by
   refine hP.ext hQ ?_
@@ -119,3 +120,13 @@ theorem forall_hasEigenvalue_sum_of_reducing [FiniteDimensional ℂ E] {ι : Typ
         (Complex.real_le_real.mpr (min_le_left _ _)).trans
 
 end LinearMap.IsSymmetricProjection
+
+/-- Two orthogonal projection matrices that annihilate the same vectors are equal. -/
+theorem IsStarProjection.eq_of_mulVec_eq_zero_iff {n : Type*} [Fintype n] {P Q : Matrix n n ℂ}
+    (hP : IsStarProjection P) (hQ : IsStarProjection Q)
+    (h : ∀ v, P *ᵥ v = 0 ↔ Q *ᵥ v = 0) : P = Q := by
+  classical
+  refine Matrix.toEuclideanLin.injective (LinearMap.IsSymmetricProjection.eq_of_ker_eq
+    (Matrix.isSymmetricProjection_toEuclideanLin_iff.mpr hP)
+    (Matrix.isSymmetricProjection_toEuclideanLin_iff.mpr hQ) fun v ↦ ?_)
+  simpa only [Matrix.toLpLin_apply, WithLp.toLp_eq_zero] using h v.ofLp

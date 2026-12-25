@@ -65,7 +65,7 @@ private theorem restrict_term_isStarProjection
     (Φ : ManyBody.BondInteraction L q)
     (hp : ∀ i, IsStarProjection (Φ.term i)) (s : Fin (L - 1) → Prop) [DecidablePred s]
     (i : Fin (L - 1)) : IsStarProjection ((Φ.restrict s).term i) :=
-  ManyBody.Interaction.forall_restrict_term (IsStarProjection.zero _) (hp i)
+  ManyBody.LocalInteraction.forall_restrict_term (IsStarProjection.zero _) (hp i)
 
 private theorem regionalParityComplement_isStarProjection
     (Φ : ManyBody.BondInteraction L q)
@@ -129,7 +129,7 @@ theorem isSupportedOn_regionalParityProduct
   change _ ∈ ManyBody.supportedOperators _ _
   apply isSupportedOn_physicalParityProduct
   intro i _
-  rw [ManyBody.Interaction.restrict_term]
+  rw [ManyBody.LocalInteraction.restrict_term]
   split_ifs with hi
   · apply ManyBody.IsSupportedOn.mono (Φ.mem i)
     intro v hv
@@ -214,14 +214,14 @@ theorem zeroSpace_regionalTruncationInteraction
         (Φ.restrict fun i ↦ a ≤ i.val ∧ i.val + 1 < b)
         (restrict_term_isStarProjection Φ hp _) (i.val % 2) x).mp
           (hfix ⟨i.val % 2, Nat.mod_lt _ (by decide)⟩) i rfl
-      simpa only [ManyBody.Interaction.restrict_term, ite_eq_left hi] using hm
+      simpa only [ManyBody.LocalInteraction.restrict_term, ite_eq_left hi] using hm
     · have hi' := hterm (.inl i)
       change T (if a ≤ i.val ∧ i.val + 1 < b then 0 else Φ.term i) x = 0 at hi'
       rwa [ite_eq_right hi] at hi'
   · intro hzero
     have hmask : T (Φ.restrict fun i ↦ a ≤ i.val ∧ i.val + 1 < b).hamiltonian x = 0 := by
       simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, _root_.sum_apply,
-        ManyBody.Interaction.restrict_term, apply_ite,
+        ManyBody.LocalInteraction.restrict_term, apply_ite,
         map_zero, DFunLike.ite_apply, _root_.zero_apply, hzero, ite_self, Finset.sum_const_zero]
     have hfix (p : Fin 2) :
         physicalParityProduct
@@ -287,8 +287,9 @@ theorem sum_norm_sq_sub_physicalParityProduct_le_truncation
   have hg : Ψg.hamiltonian = ∑ i, if a ≤ i.val ∧ i.val + 1 < b then 0 else Φ.term i :=
     Finset.sum_congr rfl fun i _ ↦ by
       by_cases hi : a ≤ i.val ∧ i.val + 1 < b
-      · rw [ManyBody.Interaction.restrict_term, ite_eq_right (not_not_intro hi), ite_eq_left hi]
-      · rw [ManyBody.Interaction.restrict_term, ite_eq_left hi, ite_eq_right hi]
+      · rw [ManyBody.LocalInteraction.restrict_term, ite_eq_right (not_not_intro hi),
+          ite_eq_left hi]
+      · rw [ManyBody.LocalInteraction.restrict_term, ite_eq_left hi, ite_eq_right hi]
   have hnorm (p : ℕ) :
       (⟪x, (1 - physicalParityProduct Ψ p) x⟫_ℂ).re =
         ‖x - physicalParityProduct Ψ p x‖ ^ 2 :=

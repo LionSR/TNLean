@@ -102,9 +102,9 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
       have hPR := Matrix.isPositive_toEuclideanLin_iff.mpr
         (posSemidef_hamiltonian_restrict_parentChainInteraction A 3 (2 * r + 5) pR)
       have hLL : HL ≤ H := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-        (ManyBody.Interaction.hamiltonian_restrict_le hnn pL)
+        (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn pL)
       have hLR : HR ≤ H := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-        (ManyBody.Interaction.hamiltonian_restrict_le hnn pR)
+        (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn pR)
       have hU_eq : LinearMap.ker HL = openChainLeftGroundSpaceES A (2 * r + 4) := by
         rw [show HL = _ from rfl,
           ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
@@ -199,7 +199,8 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
           (R := 3) (n := 2 * r + 4) (q := 1)
           (majumdarGhosh_parentChainInteraction_three_gap_even ⟨r + 2, by omega⟩ (by omega)))
         (ManyBody.forall_hasEigenvalue_mono hle_23
-          (hamiltonian_restrict_parentChainInteraction_gap_of_local_gap A
+          (hamiltonian_restrict_chainTranslates_gap_of_local_gap
+            (posSemidef_toMatrix'_parentInteraction A 3)
             (R := 3) (W := 4) (N := 2 * r + 5) (n := 2 * r + 5) (by omega) (by omega) (by omega)
             le_rfl (κ := 2 / 3) majumdarGhosh_parentChainInteraction_four_gap))
         hDefect

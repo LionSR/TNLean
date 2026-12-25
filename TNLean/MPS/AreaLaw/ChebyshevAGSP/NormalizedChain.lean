@@ -125,7 +125,7 @@ theorem normalizedCutBlock_sum {L q : ℕ}
   simp only [Finset.sum_add_distrib, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true] at hsum
   simp only [← Finset.sum_filter] at hsum
-  dsimp [leftCutBlock, middleCutBlock, rightCutBlock, ManyBody.Interaction.partialHamiltonian,
+  dsimp [leftCutBlock, middleCutBlock, rightCutBlock, ManyBody.LocalInteraction.partialHamiltonian,
     ManyBody.LocalInteraction.hamiltonian]
   simp only [add_smul]
   rw [← hsum]
@@ -143,7 +143,8 @@ theorem exists_normalizedCutBlock_eq_sum_sub {L q : ℕ}
   refine ⟨(Finset.univ.filter (·.val < a.val) ∪
     Finset.univ.filter fun i ↦ a.val < i.val ∧ i.val < b.val) ∪
       Finset.univ.filter (b.val < ·.val), ?_⟩
-  dsimp only [leftCutBlock, middleCutBlock, rightCutBlock, ManyBody.Interaction.partialHamiltonian]
+  dsimp only [leftCutBlock, middleCutBlock, rightCutBlock,
+    ManyBody.LocalInteraction.partialHamiltonian]
   rw [Finset.sum_union (Finset.disjoint_union_left.mpr
       ⟨Finset.disjoint_filter.mpr (by omega), Finset.disjoint_filter.mpr (by omega)⟩),
     Finset.sum_union (Finset.disjoint_filter.mpr (by omega))]

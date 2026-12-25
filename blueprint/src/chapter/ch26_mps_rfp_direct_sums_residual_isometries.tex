@@ -259,7 +259,7 @@
     \lean{MPSTensor.exists_residualIsometryFamily_of_isTransferIdempotent_directSum}
     \leanok
     \uses{def:is_residual_isometry_family,def:mps_transfer_idempotence,def:is_isometry_canonical_form}
-    Let $(A_j)_j$ be a family of normal, irreducible, left-canonical blocks with
+    Let $(A_j)_j$ be a family of normal, left-canonical blocks with
     bond dimensions $D_j\ge1$, no two of which are gauge-phase equivalent. If
     the direct sum $\bigoplus_j A_j$ is a renormalization fixed point, then
     there exist invertible matrices $X_j$, trace-one positive diagonal
@@ -272,7 +272,7 @@
     (Definition~\ref{def:is_residual_isometry_family}) across the distinct
     normal blocks.
     % Scope restriction: the Lean theorem takes the per-block normality,
-    % irreducibility, left-canonical condition, and gauge-phase distinctness as
+    % left-canonical condition, and gauge-phase distinctness as
     % explicit hypotheses; extracting these from a single canonical-form RFP
     % predicate is the remaining step
     % (docs/paper-gaps/cpsv16_rfp_isometry_scope.tex).
@@ -318,7 +318,7 @@
     \lean{MPSTensor.isTransferIdempotent_directSumTensor_iff}
     \leanok
     \uses{def:mps_transfer_idempotence,def:is_isometry_canonical_form,def:mixed_transfer_rect,def:normal,def:irreducible_tensor,def:gauge_phase_equiv}
-    Let $(B_k)_k$ be a family of normal, irreducible, left-canonical blocks with
+    Let $(B_k)_k$ be a family of normal, left-canonical blocks with
     $D_k\ge1$ for all $k$, no two of which are gauge-phase equivalent. As in
     the distinct-block characterization of
     \cite[Theorem~3.11]{Cirac2016MPDO_arXiv}, the direct sum $\bigoplus_k B_k$
