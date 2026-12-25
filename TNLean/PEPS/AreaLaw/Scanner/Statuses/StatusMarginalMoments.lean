@@ -89,7 +89,7 @@ namespace CollarScan
 
 open SpectralFilter
 
-variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ} [NeZero q]
+variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ}
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
     (h : PlaneInteraction Λ q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
         (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
@@ -152,7 +152,7 @@ for the supplied truncated ground vector. The geometric scale conditions
 are explicit here and follow from the rounded scales in the scanner theorem.
 Source: Proposition 9.2, `08-scanner.tex`, lines 386–391 and 400–414. -/
 theorem suppliedTarget_statusMarginal_moment_bounds
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {Cr : ℝ} (hCr : 0 ≤ Cr) :
+    {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {Cr : ℝ} (hCr : 0 ≤ Cr) :
       ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)]
         (hT : T.Nonempty) (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
         S.graph = planeDomainGraph Λ →

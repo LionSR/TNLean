@@ -17,6 +17,7 @@ public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
+public import TNLean.Algebra.KroneckerDifference
 public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.Algebra.ReducedProjectionSumGap
@@ -2790,6 +2791,7 @@ public import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
 public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
+public import TNLean.PEPS.Examples.ValenceBondSolid
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalPhysicalSymmetry

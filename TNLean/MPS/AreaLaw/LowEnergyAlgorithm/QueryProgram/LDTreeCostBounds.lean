@@ -271,7 +271,7 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD C_r C_δ : ℝ} {q p_r p_δ 
         0 < w → μ / (12 * Real.log ((L : ℝ) + 2)) ≤ w → w ≤ μ / (3 * Real.log (L : ℝ)) →
         0 ≤ c₀ → c₀ < c₁ → c₁ < etaLD →
         μ / (8 * Real.log ((L : ℝ) + 2)) ≤ c₁ - c₀ → μ / 2 ≤ etaLD - c₁ →
-        0 < δ → δ < 1 → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
+        0 < δ → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
         let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
         let width := 4 * softLDTreeEll q w etaLD
         let D := softLDGenerateCount q w etaLD
@@ -299,7 +299,7 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD C_r C_δ : ℝ} {q p_r p_δ 
   have hC0_pos : 0 < C0 := lt_of_lt_of_le zero_lt_one ((le_max_left _ _).trans (le_max_left _ _))
   refine ⟨3 + 12 * C0, by positivity, ?_⟩
   intro L rG μ w c₀ c₁ δ Λ hL hμ hμLD hΛ hΛμ hrG1 hrG hw hw_lo hw_hi hc₀ hc₀₁ hc₁
-    hsep htop hδ hδ1 hδ_hi Q width D Bop Etree Dref xi s power count delta' τ Bout
+    hsep htop hδ hδ_hi Q width D Bop Etree Dref xi s power count delta' τ Bout
   have hlog1 : 1 ≤ Real.log ((L : ℝ) + 2) := one_le_log_add_two hL
   have hΛ1 : 1 ≤ Λ := hlog1.trans hΛ
   have hLLL1 : 1 ≤ Real.log (Λ + 2) := one_le_log_add_two_of_one_le hΛ1
@@ -320,7 +320,7 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD C_r C_δ : ℝ} {q p_r p_δ 
   have hQ2_le : cQ2 ≤ C0 := (le_max_right _ _).trans (le_max_left _ _)
   have hC1_le : C1 ≤ C0 := (le_max_left _ _).trans (le_max_right _ _)
   have hC3_le : C3 ≤ C0 := (le_max_right _ _).trans (le_max_right _ _)
-  have hL_E : (L : ℝ) ≤ E := hmono ((by linarith only [hδ, hδ1] : (L : ℝ) ≤ (L : ℝ) + 2).trans (by
+  have hL_E : (L : ℝ) ≤ E := hmono ((by linarith only [hδ] : (L : ℝ) ≤ (L : ℝ) + 2).trans (by
     rw [one_mul]
     exact (Real.log_le_iff_le_exp (by positivity)).mp (hΛ.trans hLL_le_Q))) h1_le
   have hQ2_E : ((q ^ 2 + 2 : ℕ) : ℝ) ≤ E := by
@@ -344,7 +344,7 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD C_r C_δ : ℝ} {q p_r p_δ 
     rw [div_le_div_iff₀ (by positivity) two_pos]
     linarith only [(div_le_iff₀ hμ).mp hΛμ, hlog1]
   obtain ⟨hτ3, hBout3⟩ := hstep3 L rG count c₀ c₁ δ Λ hL hΛ hrG1 hrG hcnt1 hc₀ hc₀₁ hc₁
-    hsep' htop' hδ hδ1 hδ_hi
+    hsep' htop' hδ hδ_hi
   have hqw_E : ((q ^ width : ℕ) : ℝ) ≤ E := hmono hqw1 hC1_le
   have hD_E : (D : ℝ) ≤ E := hmono hD1 hC1_le
   have hBop_E : (Bop : ℝ) ≤ E := hmono hBop1 hC1_le
