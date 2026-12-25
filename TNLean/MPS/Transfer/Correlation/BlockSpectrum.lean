@@ -137,19 +137,24 @@ theorem tendsto_mapLM_conjTranspose_pow_of_simpleEigenvalue (X : Matrix (Fin D) 
     rw [id, Matrix.mul_smul, Matrix.trace_smul, Matrix.smul_apply, h L, smul_eq_mul, smul_eq_mul,
       mul_comm]
 
+/-- The Gram matrix of the matrices of a long block converges to `Rᵀ ⊗ L`. -/
+theorem tendsto_conjTranspose_physicalMatrix_mul :
+    Tendsto (fun N ↦ (physicalMatrix (Kraus.block A N))ᴴ * physicalMatrix (Kraus.block A N)) atTop
+      (𝓝 (Rᵀ ⊗ₖ L)) := by
+  refine tendsto_pi_nhds.mpr fun a ↦ tendsto_pi_nhds.mpr fun b ↦ ?_
+  have h := ((tendsto_pi_nhds.mp ((tendsto_pi_nhds.mp
+    (tendsto_mapLM_pow_of_simpleEigenvalue A hSimple hSpec hR hL hLR
+      (Matrix.single b.2 a.2 1))) b.1)) a.1)
+  simp only [conjTranspose_physicalMatrix_mul_apply, Kraus.transferMap_block]
+  simpa [Matrix.trace_mul_single, mul_comm] using h
+
 /-- The comparison matrix of a long block converges to `(R L)ᵀ ⊗ R L`: the spectrum of a long block
 of the infinite chain is that of `L R` for each of its two ends. Source: CPGSV21, line 442. -/
 theorem tendsto_chainBlockComparison :
     Tendsto (chainBlockComparison A L R) atTop (𝓝 ((R * L)ᵀ ⊗ₖ (R * L))) := by
-  have h : Tendsto (fun N ↦ Matrix.of fun a b : Fin D × Fin D ↦
-      (Kraus.mapLM A ^ N) (Matrix.single b.2 a.2 1) b.1 a.1) atTop (𝓝 (Rᵀ ⊗ₖ L)) := by
-    refine tendsto_pi_nhds.mpr fun a ↦ tendsto_pi_nhds.mpr fun b ↦ ?_
-    have h := ((tendsto_pi_nhds.mp ((tendsto_pi_nhds.mp
-      (tendsto_mapLM_pow_of_simpleEigenvalue A hSimple hSpec hR hL hLR
-        (Matrix.single b.2 a.2 1))) b.1)) a.1)
-    simpa [Matrix.trace_mul_single, mul_comm] using h
-  have := h.const_mul (Lᵀ ⊗ₖ R)
-  rwa [← Matrix.mul_kronecker_mul, ← Matrix.transpose_mul] at this
+  have := (tendsto_conjTranspose_physicalMatrix_mul A hSimple hSpec hR hL hLR).const_mul (Lᵀ ⊗ₖ R)
+  rw [← Matrix.mul_kronecker_mul, ← Matrix.transpose_mul] at this
+  exact this.congr fun N ↦ (chainBlockComparison_eq A L R N).symm
 
 /-- All traces of powers of the density matrix of a long block converge to the squares of those of
 `L R`. Source: CPGSV21, line 442. -/

@@ -280,3 +280,30 @@ $\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption o
     $(A_t\ket r)_\alpha$ of the two halves, whose Gram matrices are $(\mathcal E^*)^m(\ket l\bra l)$
     and $\mathcal E^n(\ket r\bra r)$. They converge to $\bra lR\ket l\,L$ and $\bra rL\ket r\,R$.
 \end{proof}
+
+\begin{theorem}[Entropy of a long block]
+    \label{thm:chain_block_entropy}
+    \lean{MPSTensor.tendsto_reducedPureBlockState, MPSTensor.tendsto_pureBlockEntropy,
+        MPSTensor.tendsto_vonNeumannEntropy_chainBlockDensity,
+        MPSTensor.chainBlockDensity_posSemidef, MPSTensor.trace_chainBlockDensity,
+        MPSTensor.sqrt_mul_mul_sqrt_posSemidef,
+        MPSTensor.tendsto_conjTranspose_physicalMatrix_mul}
+    \leanok
+    \uses{thm:chain_block_spectrum, def:chain_block_density}
+    Let in addition $L$ and $R$ be positive semidefinite. On a ring of $N$ sites the normalized state
+    of the first $n$ sites and its entropy converge for $N\to\infty$ to $\varrho_n$ and to
+    $S_n=S(\varrho_n)$. The entropy of the infinite chain has the finite limit
+    \begin{align*}
+        \lim_{n\to\infty}S_n=2\,S\bigl(\sqrt L\,R\,\sqrt L\bigr)
+    \end{align*}
+    \cite[Section~III]{Cirac2021Matrix}. The eigenvalues of $\sqrt L\,R\,\sqrt L$ are those of $LR$,
+    the entanglement spectrum of one cut.
+\end{theorem}
+\begin{proof}\leanok
+    The state of $n$ sites of the ring is $PG'P^\dagger$ up to normalization, where $G'$ is the Gram
+    matrix of the other $N-n$ sites and converges to $L^T\otimes R$. With
+    $K=\sqrt L^{\,T}\otimes\sqrt R$ the entropy of $\varrho_n=(PK)(PK)^\dagger$ is that of
+    $(PK)^\dagger PK=KG_nK$, a density matrix of the fixed size $D^2$, which converges to
+    $(\sqrt LR\sqrt L)^T\otimes\sqrt RL\sqrt R$. The entropy is continuous on density matrices and
+    additive on tensor products, and both factors have the same entropy.
+\end{proof}

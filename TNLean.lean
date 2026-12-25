@@ -1468,6 +1468,7 @@ public import TNLean.MPS.Operator.BoundaryActionTrees
 public import TNLean.MPS.Operator.BoundaryDecompositionOperations
 public import TNLean.MPS.Operator.Defs
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.BlockEntropy
 public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 public import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure

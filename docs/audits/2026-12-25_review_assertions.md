@@ -14,12 +14,12 @@ the signature before starting work on one of them.
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
 | 90–643 | networks, area laws, approximation | 51 | 15 | 34 | 14 | 18 |
-| 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
+| 644–1069 | tangent space, boundary theory, fixed points | 33 | 10 | 22 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 60 | 11 | 15 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 33 | 23 | 27 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 265 | 71 | 123 | 62 | 86 |
+| | total | 266 | 70 | 123 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -149,10 +149,9 @@ operator on \(\beta\); [572] Rényi index below 1 (s); [606, 609] other approxim
 
 **644–1069.** [700, 761] boundary isometry for a general region (s); [817, 834] boundary states of
 operator-injective PEPS; [819] boundary symmetries of PEPS regions (s); [876] zero correlation
-length with the ground-space projector (s); [901] limit of the block entropy (s); [918] circuits and
-gapped paths, one direction (s); [1007] trees and MERA by unitaries (s); [1020] iterated
-quantum-double circuit (s); [1048] infinitely divisible channels,
-one direction.
+length with the ground-space projector (s); [918] circuits and gapped paths, one direction (s);
+[1007] trees and MERA by unitaries (s); [1020] iterated quantum-double circuit (s); [1048]
+infinitely divisible channels, one direction.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
 chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed,
@@ -189,11 +188,11 @@ The three groups say what separates the Lean statement from the one of the sourc
 entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
 **A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 475, 525, 572, 612, 700, 761,
-819, 876, 901, 1007, 1020 (circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502,
-1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100, 2190, 2256, 2287, 2609], [1964] for
-spatial symmetries, and [918] from a circuit to a path. Long ones: [240, 561, 603, 606, 609, 817,
-834, 1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474, 1488, 1543, 1558, 1563, 1569, 1582,
-1591, 1695, 2615], and [918] from a path to a circuit. The gap in [1458] is an open problem,
+819, 876, 1007, 1020 (circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533,
+1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100, 2190, 2256, 2287, 2609], [1964] for spatial
+symmetries, and [918] from a circuit to a path. Long ones: [240, 561, 603, 606, 609, 817, 834,
+1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474, 1488, 1543, 1558, 1563, 1569, 1582, 1591,
+1695, 2615], and [918] from a path to a circuit. The gap in [1458] is an open problem,
 `docs/open_problems.md`.
 
 **A convention of the library.** [300] In the definition by fiducial states the pairing of the bonds
