@@ -76,3 +76,18 @@ projection through the splitting of the right spectators is obsolete:
 `ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES` and
 `norm_suffixGroundProjection_comp_prefixDifference_le_active` moved from
 `WholeIncrementSpectatorTransport` to `SpectatorTransport`.
+
+## Estimates for the two-wall trial and the periodic line
+
+- The bounds on trials with one wall confined to a site are cases of the new
+  `norm_uncleTwoWallTrial_sq_le_trace_mul_trace`. The overlaps with the two ground sectors are one
+  estimate up to cyclicity of the trace. The reverse mixed spectral radius follows from the new
+  `mixedMapSpectralRadius_comm`. No public name was removed there.
+- `periodicMpvLineMap`, `continuous_periodicMpvLineMap_family`,
+  `range_periodicMpvLineMap_ne_bot`, `periodicMpvLineMap_injective_of_isInjective`: obsolete, since
+  the kernel is stated as a span.
+  `ker_hamiltonian_parentRingInteraction_two_eq_range_periodicMpvLineMap` becomes
+  `ker_hamiltonian_parentRingInteraction_two_eq_span_mpv`.
+- `exists_uniform_pos_toMatrix'_parentInteraction_le_of_compact` moved from
+  `Continuity/CompactParentInteractionGap.lean` to `Continuity/OpenParentInteractionGap.lean`, whose
+  open-chain theorem repeated its proof.
