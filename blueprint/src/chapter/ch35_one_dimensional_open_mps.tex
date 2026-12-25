@@ -472,6 +472,32 @@ Chapter~\ref{ch:one_dimensional_chain}.
     Take $\chi=\Phi/\|\Phi\|$.
 \end{proof}
 
+\begin{theorem}[Close reduced states of a gapped ground state]
+    \label{thm:close_reduced_states_gapped_ground_state}
+    \lean{ManyBody.exists_norm_sub_smul_sq_le_of_traceNorm_regionState_sub_le}
+    \leanok
+    Let $H=\sum_{i=1}^NK_i$, where $0\le K_i\le1$ acts on a region $T_i$, have a
+    unique ground state $\Omega$ and a gap $\Delta>0$ above it. Let $\psi$ be a
+    unit vector whose reduced state on each $T_i$ differs from that of $\Omega$ by
+    at most $\delta$ in trace norm. Then for some $\zeta\in\C$ with $|\zeta|=1$,
+    \begin{align}
+        \|\Omega-\zeta\psi\|^2\le\frac{N\delta}{\Delta}. \notag
+    \end{align}
+    This is \cite[lines~1650--1668]{PerezGarcia2007Matrix}, with the
+    normalization of the terms and the phase stated
+    \cite{gap:pgvwc07_printed_statements}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The reduced states on $T_i$ have equal traces, so
+    $\langle\psi,K_i\psi\rangle-\langle\Omega,K_i\Omega\rangle\le\delta/2$.
+    Hence $\langle\psi,H\psi\rangle$ exceeds the ground energy by at most
+    $N\delta/2$. By the gap it exceeds it by at least $\Delta(1-o^2)$, where
+    $o=|\langle\Omega,\psi\rangle|$. For the phase with
+    $\zeta\langle\Omega,\psi\rangle=o$ this gives
+    $\|\Omega-\zeta\psi\|^2=2(1-o)\le2(1-o^2)\le N\delta/\Delta$.
+\end{proof}
+
 \begin{lemma}[Sequential truncation at an entropy threshold]
     \label{lem:chain_sequential_truncation}
     \lean{

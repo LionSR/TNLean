@@ -145,12 +145,13 @@ $H_h(KL)$ regarded as an interaction of $K$ blocks of length $L$. If
 $R+L\leq KL+1$, then for $N\geq K$, in the original coordinates,
 \begin{align}
   H_h(NL)\leq H_{\widehat h}(N)
-    \leq (KL+1-R)H_h(NL).
+    \leq \Bigl(\Bigl\lfloor\frac{KL-R}{L}\Bigr\rfloor+1\Bigr)H_h(NL).
   \label{eq:infinite_gap_blocked_comparison}
 \end{align}
 If a positive functional $f$ vanishes on $H\geq0$, then $f(X^*[H,X])=f(X^*HX)$ by
 Cauchy--Schwarz, so (\ref{eq:infinite_gap_blocked_comparison}) transfers the
-inequality for $\widehat h$ to $h$ with the constant divided by $KL+1-R$. A local
+inequality for $\widehat h$ to $h$ with the constant divided by
+$\lfloor(KL-R)/L\rfloor+1$. A local
 observable that crosses block boundaries is extended by the identity to a union
 of blocks, which does not change the limit.\footnote{Formal declarations:
     \leanid{MPSTensor.hamiltonian_chainTranslates_blockedInteractionMatrix_comparison} and
