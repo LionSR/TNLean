@@ -48,13 +48,12 @@ The two separated contractions in \cite[proof of Theorem~5.2]{OpenAI2026Polynomi
         \C^{u_{e_i}}\otimes\C^{v_{e_i}},
         \qquad 0\leq i<r,
     \end{align*}
-    and a source-free allowed composition $V_\xi$ (whose input and output register layouts are independent of $\xi$) such that, with $P_{\eta_\xi}$ preparing $(\eta_{\xi,i})_{i=0}^{r-1}$,
-    \begin{align}
-        W_\xi=V_\xi P_{\eta_\xi}.
-        \label{eq:peps_partial_fixed_preparation}
-    \end{align}
+    and a source-free allowed composition $V_\xi$ (whose input and output register layouts are independent of $\xi$) such that
     \begin{tnmath}
-        \[ \tn{ W_\xi : gate, gray } = \tn{ V_\xi : gate, orange, wide=6, up_{2,3,4,5,6}=none & & & & & \\ | & \eta_{\xi,0} : state, blue, wide=2 & & \cdots & \eta_{\xi,r-1} : state, blue, wide=2 & }\,. \]
+        \begin{equation}
+            \tn{ W_\xi : gate, gray } = \tn{ V_\xi : gate, orange, wide=6, up_{2,3,4,5,6}=none & & & & & \\ | & \eta_{\xi,0} : state, blue, wide=2 & & \cdots & \eta_{\xi,r-1} : state, blue, wide=2 & }\,.
+            \label{eq:peps_partial_fixed_preparation}
+        \end{equation}
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -174,7 +173,7 @@ The two separated contractions in \cite[proof of Theorem~5.2]{OpenAI2026Polynomi
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_chronological_coefficients}
-    Multiply (\ref{eq:peps_chronological_coefficients}) for $\xi$ by the complex conjugate of (\ref{eq:peps_chronological_coefficients}) for $\zeta$.
+    Multiply (\ref{eq:peps_chronological_coefficients}) for $\xi$ by its complex conjugate for $\zeta$.
 \end{proof}
 
 \begin{lemma}[Reindexing the mixed expansion by gate labels]
