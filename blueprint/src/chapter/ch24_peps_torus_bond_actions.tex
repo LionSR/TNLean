@@ -119,6 +119,41 @@ downwards, as in
     multiply to $U_gU_g^{-1}=I$ on every bond.
 \end{proof}
 
+\begin{theorem}[Rules of anyon condensation for abelian groups]
+    \label{thm:peps_abelian_anyon_condensation}
+    \lean{TNLean.PEPS.AbelianAnyon.spin, TNLean.PEPS.AbelianAnyon.mutualStatistics,
+        TNLean.PEPS.AbelianAnyon.spin_mul, TNLean.PEPS.AbelianAnyon.unconfined,
+        TNLean.PEPS.AbelianAnyon.restrict, TNLean.PEPS.AbelianAnyon.condensed,
+        TNLean.PEPS.AbelianAnyon.mem_condensed_iff,
+        TNLean.PEPS.AbelianAnyon.spin_eq_one_of_mem_condensed,
+        TNLean.PEPS.AbelianAnyon.notMem_unconfined_iff,
+        TNLean.PEPS.AbelianAnyon.restrict_eq_iff,
+        TNLean.PEPS.AbelianAnyon.restrict_surjective,
+        TNLean.PEPS.AbelianAnyon.spin_restrict,
+        TNLean.PEPS.AbelianAnyon.mutualStatistics_restrict}
+    \leanok
+    Let $G$ be a finite abelian group and $H$ a subgroup. The anyon $(g,\alpha)$ of an element $g$ and
+    a character $\alpha$ of $G$ has self-statistics $\alpha(g)$, and $(g,\alpha)$ and $(g',\alpha')$
+    have mutual statistics $\alpha(g')\alpha'(g)$. Call $(g,\alpha)$ confined if $g\notin H$. An
+    unconfined anyon becomes the anyon $(g,\alpha|_H)$ of $H$, and it is condensed if
+    $(g,\alpha|_H)=(1,1)$.
+    \begin{enumerate}
+        \item Condensed anyons have trivial self-statistics.
+        \item An anyon is confined if and only if it has nontrivial mutual statistics with some
+              condensed anyon.
+        \item Two unconfined anyons become the same anyon if and only if they differ by a condensed
+              one.
+    \end{enumerate}
+    The self-statistics and the mutual statistics of unconfined anyons do not change, and every anyon
+    of $H$ occurs \cite[Section~III.B]{Cirac2021Matrix}. In the source the second rule has
+    ``condensed'' in place of ``confined'' \cite{gap:cpgsv21_anyon_condensation_rule}.
+\end{theorem}
+\begin{proof}\leanok
+    The condensed anyons are the pairs $(1,\alpha)$ with $\alpha|_H=1$. Their mutual statistics with
+    $(g,\beta)$ is $\alpha(g)$, and an element $g$ with $\alpha(g)=1$ for all these $\alpha$
+    lies in $H$. Every character of $H$ extends to $G$.
+\end{proof}
+
 \begin{definition}[Torus PEPS with group closures]%
     \label{def:peps_torus_g_closure}
     \lean{TNLean.PEPS.torusHorizontalClosure, TNLean.PEPS.torusVerticalClosure,

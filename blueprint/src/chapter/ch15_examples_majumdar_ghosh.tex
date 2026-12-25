@@ -1202,4 +1202,47 @@ then cover an odd open chain or an even ring.
     Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian}.
 \end{proof}
 
+\begin{theorem}[Local terms of the Majumdar--Ghosh chain in its ground space]
+    \label{thm:majumdar_ghosh_local_terms}
+    \lean{MPSTensor.swap_add_swap_add_swap_eq_zero_of_mem_chainGroundSpace,
+        MPSTensor.majumdarGhoshSiteTerm,
+        MPSTensor.majumdarGhosh_symmetric_term_apply,
+        MPSTensor.majumdarGhosh_printed_symmetric_term_ne_smul,
+        MPSTensor.majumdarGhosh_siteTerm_expectation,
+        MPSTensor.majumdarGhosh_siteTerm_translation_eigenvectors}
+    \leanok
+    \uses{thm:majumdar_ghosh_review_hamiltonian}
+    Let $N\ge4$ be even, and let $\Psi_e$ and $\Psi_o$ be the coverings of the ring by singlets on
+    the pairs that begin at the even and at the odd sites $0,\dots,N-1$. Write
+    $H_i=\mathbf S_i\cdot\mathbf S_{i+1}+\tfrac12\mathbf S_i\cdot\mathbf S_{i+2}$.
+    \begin{enumerate}
+        \item Both coverings are eigenvectors of
+              $\tfrac12(\mathbf S_i\cdot\mathbf S_{i+1}+\mathbf S_{i+1}\cdot\mathbf S_{i+2}
+                  +\mathbf S_i\cdot\mathbf S_{i+2})$ with eigenvalue $-\tfrac38$, for every $i$. With
+              $\tfrac12\mathbf S_i\cdot\mathbf S_{i+2}$ in place of the last summand, as printed in
+              \cite{Hastings2006Solving}, this fails for $\Psi_e$ and even $i$
+              \cite{gap:hastings05_majumdar_ghosh_terms}.
+        \item The expectation value of $H_i$ is $-\tfrac34$ in $\Psi_e$ and $0$ in $\Psi_o$ if $i$ is
+              even, and the other way round if $i$ is odd. The matrix element between them is
+              $\langle\Psi_o,H_i\Psi_e\rangle=-\tfrac38\langle\Psi_o,\Psi_e\rangle$, so the two
+              coverings diagonalize $H_i$ in the ground space only up to their overlap.
+        \item Let $\Psi_{S}=\Psi_e+\Psi_o$ and $\Psi_A=\Psi_e-\Psi_o$. Then
+              $\langle\Psi_S,H_i\Psi_A\rangle=-(-1)^i\tfrac34\|\Psi_e\|^2\ne0$ and
+              $\langle\Psi_S,(H_i+H_{i+1})\Psi_A\rangle=0$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    Let $P_{ab}$ exchange two sites, so $\mathbf S_a\cdot\mathbf S_b=\tfrac12P_{ab}-\tfrac14$. On three
+    neighbouring sites $a,b,c$ the coverings satisfy $(P_{ab}+P_{bc}+P_{ac})\Psi=0$, which gives the
+    first claim. Let $a,b$ form a singlet, so $P_{ab}\Psi=-\Psi$. Since $P_{ac}=P_{ab}P_{bc}P_{ab}$, the
+    expectation values of $P_{ac}$ and $P_{bc}$ are equal, so both are $\tfrac12$. An eigenvector of
+    the printed term would be an eigenvector of $P_{ac}$ with eigenvalue $\tfrac12$, but
+    $P_{ac}^2=\Id$. The second claim follows from the values $-1,\tfrac12,\tfrac12$ of the three
+    exchanges. Between the two coverings the exchanges of the two neighbouring pairs both give
+    $-\langle\Psi_o,\Psi_e\rangle$, so the third gives twice the overlap. The operators and the
+    coverings are real, so the mixed terms cancel in
+    $\langle\Psi_S,H_i\Psi_A\rangle=\langle\Psi_e,H_i\Psi_e\rangle-\langle\Psi_o,H_i\Psi_o\rangle$.
+    The two coverings have the same norm because a translation maps one to the other.
+\end{proof}
+
 %% ===================================================================

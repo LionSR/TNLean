@@ -158,6 +158,32 @@
     orthogonal.
 \end{proof}
 
+\begin{theorem}[States of definite charge have minimal entanglement]
+    \label{thm:charge_superposition_entropy}
+    \lean{TNLean.vonNeumannEntropy_superposition_eq,
+        TNLean.sum_mul_vonNeumannEntropy_le_superposition}
+    \leanok
+    Let $\psi_a\in\mathcal H_1\otimes\mathcal H_2$ be finitely many unit vectors. Let $P_a$ on
+    $\mathcal H_1$ and $Q_a$ on $\mathcal H_2$ be Hermitian with $P_aP_b=0$ and $Q_aQ_b=0$ for
+    $a\ne b$, and with $(P_a\otimes\Id)\psi_a=(\Id\otimes Q_a)\psi_a=\psi_a$. Let
+    $\psi=\sum_ac_a\psi_a$ and $p_a=|c_a|^2$ with $\sum_ap_a=1$. The entropies of the reduced density
+    matrices on $\mathcal H_1$ satisfy
+    \begin{align*}
+        S(\psi) & =\sum_ap_aS(\psi_a)-\sum_ap_a\log p_a\ge\sum_ap_aS(\psi_a),
+    \end{align*}
+    with equality if and only if only one $c_a$ is nonzero. If the $\psi_a$ are the states of the
+    topological sectors on a torus that is cut into two cylinders, and $P_a$ and $Q_a$ measure the
+    sector in either cylinder, this says that the states of definite sector have minimal
+    entanglement \cite[Section~III.B]{Cirac2021Matrix}. These projections are not constructed
+    here \cite{gap:cpgsv21_minimally_entangled_states}.
+\end{theorem}
+\begin{proof}\leanok
+    Write $M_a$ for the matrix of coefficients of $\psi_a$. Then $M_aM_b^\dagger=M_aQ_aQ_bM_b^\dagger=0$
+    for $a\ne b$, so the reduced density matrix of $\psi$ is $\sum_ap_aM_aM_a^\dagger$. The summands
+    are carried by the $P_a$, whose products vanish, so their entropies add up. The last sum is
+    nonnegative, and it is zero only if one $p_a$ is $1$.
+\end{proof}
+
 \begin{definition}[Enlarged operators]%
     \label{def:peps_group_tube}
     \lean{TNLean.groupTube,

@@ -37,6 +37,7 @@ public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.Algebra.SpectralGapWindow
 public import TNLean.Algebra.SpinProjectiveRepresentation
+public import TNLean.Algebra.SuperselectionEntropy
 public import TNLean.Algebra.TracePowers
 public import TNLean.Algebra.TruncationSpectralComparison
 public import TNLean.Algebra.UniqueGroundState
@@ -741,6 +742,7 @@ public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhosh
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLocalTerms
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshSpectralGap
@@ -1674,6 +1676,7 @@ public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopTensor
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSpatialDecomposition
+public import TNLean.MPS.ParentHamiltonian.Commuting.ZeroCorrelationLength
 public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 public import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
@@ -3029,6 +3032,7 @@ public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryEntropy
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryGibbsSupport
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySupportedGram
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
+public import TNLean.PEPS.Injectivity.Charge.AbelianAnyonCondensation
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeBondContraction
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
@@ -3275,6 +3279,7 @@ public import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoGround
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
 public import TNLean.PEPS.ParentHamiltonian.Region.BoundaryTheory
+public import TNLean.PEPS.ParentHamiltonian.Region.InjectiveSiteMapGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Region.PaddedPhysicalParent
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting
@@ -3288,6 +3293,7 @@ public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalDeformation
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalHamiltonianTransport
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.PEPS.ParentHamiltonian.Region.SemiInjectiveGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularGlobalParentCoordinates
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularInvariantStateSpan

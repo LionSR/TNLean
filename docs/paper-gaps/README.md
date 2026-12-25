@@ -91,6 +91,7 @@ notes, are in the QICLean repository and are published at
 
 ## Cirac, Pérez-García, Schuch, Verstraete, *Matrix product states and projected entangled pair states: concepts, symmetries, theorems*, arXiv:2011.12127
 
+- [`cpgsv21_anyon_condensation_rule`](cpgsv21_anyon_condensation_rule.tex) (local correction, resolved): Confined and Condensed Anyons in the Rules of Anyon Condensation
 - [`cpgsv21_block_diagonal_parent_ground_space`](cpgsv21_block_diagonal_parent_ground_space.tex) (open gap, resolved): Block-Diagonal Boundary Conditions in the Degenerate Parent-Hamiltonian Ground Space
 - [`cpgsv21_block_parent_interaction_range`](cpgsv21_block_parent_interaction_range.tex) (scope restriction, resolved): The Interaction Range in the Block-Injective Parent-Hamiltonian Gap
 - [`cpgsv21_boundary_partial_isometry`](cpgsv21_boundary_partial_isometry.tex) (local correction, resolved): The Boundary Isometry of a PEPS Region Is a Partial Isometry
@@ -99,6 +100,7 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
 - [`cpgsv21_martingale_overlap`](cpgsv21_martingale_overlap.tex) (false source, resolved): The Martingale Principal-Angle Estimate for MPS Parent Hamiltonians
 - [`cpgsv21_matsui_pure_ground_state`](cpgsv21_matsui_pure_ground_state.tex) (local correction, resolved): Matsui's Theorem on Frustration-Free Ground States: Purity of the State
+- [`cpgsv21_minimally_entangled_states`](cpgsv21_minimally_entangled_states.tex) (scope restriction, open): Topological Sectors and Ground States with Minimal Entanglement
 - [`cpgsv21_normal_range_reduction`](cpgsv21_normal_range_reduction.tex) (scope restriction, open): Normal Parent-Hamiltonian Range Reduction in Cirac–Perez-Garcia–Schuch–Verstraete 2021
 - [`cpgsv21_period_divides_bond_dimension`](cpgsv21_period_divides_bond_dimension.tex) (false source, resolved): The Period of an Irreducible Transfer Map and the Bond Dimension in CPGSV21
 - [`cpgsv21_physical_deformation_general_graph`](cpgsv21_physical_deformation_general_graph.tex) (clarification, resolved): Graph Physical Deformation and Its Periodic-Chain Comparison
@@ -320,6 +322,7 @@ notes, are in the QICLean repository and are published at
 - [`hastings05_coordinate_slices`](hastings05_coordinate_slices.tex) (scope restriction, resolved): Coordinate Slices in Hastings' Higher-Dimensional Hierarchy
 - [`hastings05_hierarchical_energy`](hastings05_hierarchical_energy.tex) (local correction, resolved): The Final State in Hastings' Energy Estimate (hchy)
 - [`hastings05_hierarchical_projection`](hastings05_hierarchical_projection.tex) (local correction, resolved): The Deficiency of a Level in Hastings' Hierarchical Projection
+- [`hastings05_majumdar_ghosh_terms`](hastings05_majumdar_ghosh_terms.tex) (local correction, resolved): The Symmetric Local Terms of the Majumdar--Ghosh Chain
 - [`hastings05_physical_periodic_pairs`](hastings05_physical_periodic_pairs.tex) (scope restriction, resolved): Physical Periodic Pair Operators in Hastings' Local Construction
 - [`hastings07_doubling_constants`](hastings07_doubling_constants.tex) (local correction, resolved): Two Factors of Two in the Doubling Iteration of Hastings' Area Law
 - [`hastings07_gaussian_average_exponent`](hastings07_gaussian_average_exponent.tex) (false source, resolved): The Exponent of Hastings' Gaussian Time Average
