@@ -150,16 +150,21 @@
 \begin{lemma}[Cyclic translation averaging of periodic primitive sectors]
     \label{lem:periodic_cyclic_sector_shift_average}
     \lean{MPSTensor.IsPeriodic.exists_unique_posDef_trace_one_fixedPoint,
-        MPSTensor.periodic_cyclic_sector_shift_and_average,
+        MPSTensor.periodic_cyclic_sector_shift,
+        MPSTensor.average_translates_blockedState,
         MPSTensor.directSum_faithful_stationary_of_periodic_weights}
     \leanok
     Let $A$ be a left-canonical periodic tensor of period $m>0$. Then $A$ has a
     unique trace-one positive-definite stationary density $\rho_0$. For any
     positive multiple $L$ of $m$, the $m$ cyclic primitive sectors
     $(B_j,\rho_j)$ of $A^{[L]}$ define transported quasi-local states
-    $\omega_j$ satisfying $\omega_j\circ\tau_1=\omega_{j-1}$ and
+    $\omega_j$ satisfying $\omega_j\circ\tau_1=\omega_{j-1}$.
+
+    For every $L\geq1$, not necessarily a multiple of $m$, every isometry $V$
+    with $(A^{[L]})^IV=VB^I$ and every stationary density $\rho$ of $B$, the
+    transported state $\omega_{B,\rho}$ satisfies
     \begin{align}
-        \frac{1}{L}\sum_{t=0}^{L-1}\omega_j\circ\tau_t
+        \frac{1}{L}\sum_{t=0}^{L-1}\omega_{B,\rho}\circ\tau_t
          & = \omega_{A,\rho_0}.
         \label{eq:gvbs_cyclic_average}
     \end{align}
@@ -171,13 +176,16 @@
 \begin{proof}\leanok
     \uses{thm:powered_cyclic_primitive_resolution}
     Irreducibility and trace preservation yield the unique faithful fixed point
-    $\rho_0$ and show that the cyclic corner projections satisfy
-    $E_A(P_j\rho_0P_j)=P_{j+1}\rho_0P_{j+1}$ with constant trace $m^{-1}$.
-    Comparing aligned $L$-blocked interval expectations via bulk observable
-    insertions gives $\omega_j\circ\tau_1=\omega_{j-1}$ and
-    $m^{-1}\sum_{u=0}^{m-1}\omega_u=\omega_{A,\rho_0}$; grouping the sum over
-    $\operatorname{Fin} L$ into residue classes modulo $m$ yields
-    (\ref{eq:gvbs_cyclic_average}). Direct-sum block inclusion intertwining
+    $\rho_0$. Normalize $\operatorname{tr}\rho=1$ and put $X=V\rho V^\dagger$,
+    so that $E_A^L(X)=X$. Enlarging a translated interval to a union of blocks
+    shows that $\omega_{B,\rho}\circ\tau_t$, $0\leq t\leq L$, has on intervals
+    that are unions of blocks the values of $A$ with the density
+    $E_A^{L-t}(X)$. The average of these densities over $t$ has trace one and
+    is fixed by $E_A$, because $E_A^L(X)=X$. It is therefore $\rho_0$, which is
+    (\ref{eq:gvbs_cyclic_average}). For the sectors, $E_A$ carries the density
+    $X_{j-1}$, supported on $P_{j-1}$, to a stationary density of the sector
+    $j$, hence to $X_j$, and $E_A^{L-1}(X_j)=E_A^L(X_{j-1})=X_{j-1}$ gives
+    $\omega_j\circ\tau_1=\omega_{j-1}$. Direct-sum block inclusion intertwining
     identifies the weighted state sum with the direct-sum tensor.
 \end{proof}
 
