@@ -180,7 +180,7 @@ theorem exists_isEdgeFactor (d : ℕ) [NeZero d] {J δ : ℝ} (hJ : 0 ≤ J) (h�
       ∀ {h : MPOTensor.ChainOperator d 2} {ψ : EuclideanSpace ℂ (Fin N → Fin d)},
       IsGappedRingState J δ h ψ → ∀ {G : Type*} [Group G] {u : G →* unitaryGroup (Fin d) ℂ},
       IsSymmetricInteraction u h → ∀ (a b : Fin N) (r : ℕ), a.val + K * (r + 1) ≤ b.val →
-        b.val + K * (r + 1) ≤ a.val + N → b.val + r < N →
+        b.val + K * (r + 1) ≤ a.val + N →
         ∃ ω : G → G → ℂ, IsEdgeFactor u ψ a b r (C * (N + 1) * Real.exp (-(c * r))) ω := by
   obtain ⟨C₁, c₁, hC₁, hc₁, hcor⟩ := exists_hasCorrelations_ballAlgebra d (J := J) hδ
   obtain ⟨C₂, c₂, K, hC₂, hc₂, hedge⟩ := exists_edgeOperators d hJ hδ
@@ -189,13 +189,13 @@ theorem exists_isEdgeFactor (d : ℕ) [NeZero d] {J δ : ℝ} (hJ : 0 ≤ J) (h�
   set M := C₁ + 4 * C₂
   have hM : 0 < M := by positivity
   refine ⟨C₂ + 9 * (M + 1), c, max K 8, by positivity, hc, le_max_right _ _, ?_⟩
-  intro N _ hN hN2 h ψ hψ G _ u hu a b r hab hba hb
+  intro N _ hN hN2 h ψ hψ G _ u hu a b r hab hba
   have hK : K * (r + 1) ≤ max K 8 * (r + 1) := Nat.mul_le_mul_right _ (le_max_left _ _)
   have h8 : 8 * (r + 1) ≤ max K 8 * (r + 1) := Nat.mul_le_mul_right _ (le_max_right _ _)
   have hcorr := hcor hψ a b r (by omega) (by omega)
   choose χ hχ using fun g ↦ hψ.exists_symmetry_apply_eq_smul (hu g N hN2)
   choose A hA B hB hA1 hB1 hAB using fun g ↦
-    hedge hN hψ (u g).property (hχ g) a b r (by omega) (by omega) hb
+    hedge hN hψ (u g).property (hχ g) a b r (by omega) (by omega)
   set e₁ := C₁ * (N + 1) * Real.exp (-(c₁ * r))
   set e₂ := C₂ * (N + 1) * Real.exp (-(c₂ * r))
   have hcorr' : HasCorrelations ψ (ballAlgebra d a r) (ballAlgebra d b r) e₁ :=
@@ -413,7 +413,7 @@ theorem exists_factorClose_of_continuousOn (d : ℕ) [NeZero d] {J δ : ℝ} (hJ
         ∀ {ψ' : EuclideanSpace ℂ (Fin N → Fin d)}, IsGappedRingState J δ (h 1) ψ' →
           ∀ {G : Type w} [Group G] {u : G →* unitaryGroup (Fin d) ℂ},
           (∀ s ∈ Icc (0 : ℝ) 1, IsSymmetricInteraction u (h s)) → ∀ (a b : Fin N) (r : ℕ),
-          a.val + K * (r + 1) ≤ b.val → b.val + K * (r + 1) ≤ a.val + N → b.val + r < N →
+          a.val + K * (r + 1) ≤ b.val → b.val + K * (r + 1) ≤ a.val + N →
           ∀ {ω ω' : G → G → ℂ} {ε : ℝ}, IsEdgeFactor u ψ a b r ε ω →
             IsEdgeFactor u ψ' a b r ε ω' →
             FactorClose (C * (N + 1) ^ m * √(ε + Real.exp (-(c * (r : ℝ) ^ α)))) ω ω' := by
@@ -442,14 +442,14 @@ theorem exists_factorClose_of_continuousOn (d : ℕ) [NeZero d] {J δ : ℝ} (hJ
   have hind : ∀ i ≤ k, ∃ φ : EuclideanSpace ℂ (Fin N → Fin d), IsGappedRingState J δ (h (t i)) φ ∧
       ∀ {G : Type w} [Group G] {u : G →* unitaryGroup (Fin d) ℂ},
         (∀ s ∈ Icc (0 : ℝ) 1, IsSymmetricInteraction u (h s)) → ∀ (a b : Fin N) (r : ℕ),
-        a.val + K * (r + 1) ≤ b.val → b.val + K * (r + 1) ≤ a.val + N → b.val + r < N →
+        a.val + K * (r + 1) ≤ b.val → b.val + K * (r + 1) ≤ a.val + N →
         ∀ {ω ω' : G → G → ℂ} {ε : ℝ}, C₂ * (N + 1) * Real.exp (-(c₂ * r)) ≤ ε →
           IsEdgeFactor u ψ a b r ε ω → IsEdgeFactor u φ a b r ε ω' →
           FactorClose ((i + 1 : ℕ) * B r ε) ω ω' := by
     intro i
     induction i with
     | zero =>
-      refine fun _ ↦ ⟨ψ, by rwa [ht0], fun {G _ u} hu a b r hab hba hb {ω ω' ε} hε hω hω' ↦ ?_⟩
+      refine fun _ ↦ ⟨ψ, by rwa [ht0], fun {G _ u} hu a b r hab hba {ω ω' ε} hε hω hω' ↦ ?_⟩
       have h8 : 8 * (r + 1) ≤ K * (r + 1) := Nat.mul_le_mul_right _ hK8
       refine ((hω.mono (by omega) le_rfl).factorClose (hcor hψ a b r (by omega) (by omega))
         (hω'.mono (by omega) le_rfl)).mono ?_
@@ -471,11 +471,11 @@ theorem exists_factorClose_of_continuousOn (d : ℕ) [NeZero d] {J δ : ℝ} (hJ
         rw [le_div_iff₀ (by positivity)] at h1
         linarith
       obtain ⟨φ', hφ', hnext⟩ := hstep hφ (hherm _ (ht _)) (hJh _ (ht _)) (hgap _ (ht _)) hnear
-      refine ⟨φ', hφ', fun {G _ u} hu a b r hab hba hb {ω ω' ε} hε hω hω' ↦ ?_⟩
+      refine ⟨φ', hφ', fun {G _ u} hu a b r hab hba {ω ω' ε} hε hω hω' ↦ ?_⟩
       have h8 : 8 * (r + 1) ≤ K * (r + 1) := Nat.mul_le_mul_right _ hK8
-      obtain ⟨ω₁, hω₁⟩ := hedge hN hN2 hφ (hu _ (ht i)) a b r hab hba hb
+      obtain ⟨ω₁, hω₁⟩ := hedge hN hN2 hφ (hu _ (ht i)) a b r hab hba
       have hω₁' := hω₁.mono le_rfl hε
-      have h1 := (hprev hu a b r hab hba hb hε hω hω₁').trans
+      have h1 := (hprev hu a b r hab hba hε hω hω₁').trans
         (hnext (hu _ (ht _)) (hu _ (ht _)) a b r (by omega) (by omega) hω₁' hω')
       refine h1.mono ?_
       have h2 : 58 * √(2 * ε + C₁ * (N + 1) * Real.exp (-(c₁ * (r : ℝ) ^ α))) ≤ B r ε := by
@@ -487,7 +487,7 @@ theorem exists_factorClose_of_continuousOn (d : ℕ) [NeZero d] {J δ : ℝ} (hJ
       linarith
   obtain ⟨φ, hφ, hfin⟩ := hind k le_rfl
   rw [htk] at hφ
-  refine ⟨⟨φ, hφ⟩, fun {ψ'} hψ' {G _ u} hu a b r hab hba hb {ω ω' ε} hω hω'' ↦ ?_⟩
+  refine ⟨⟨φ, hφ⟩, fun {ψ'} hψ' {G _ u} hu a b r hab hba {ω ω' ε} hω hω'' ↦ ?_⟩
   obtain ⟨θ, hθ, rfl⟩ := hφ.exists_eq_smul hδ.le hψ'
   have hω' := hω''.smul hθ
   have hε : 0 ≤ ε := by
@@ -496,7 +496,7 @@ theorem exists_factorClose_of_continuousOn (d : ℕ) [NeZero d] {J δ : ℝ} (hJ
   set e := Real.exp (-(c * (r : ℝ) ^ α))
   have he : 0 < e := Real.exp_pos _
   have hE0 : 0 ≤ C₂ * (N + 1) * Real.exp (-(c₂ * r)) := by positivity
-  refine (hfin hu a b r hab hba hb (le_add_of_nonneg_left hε)
+  refine (hfin hu a b r hab hba (le_add_of_nonneg_left hε)
     (hω.mono le_rfl (le_add_of_nonneg_right hE0)) (hω'.mono le_rfl
       (le_add_of_nonneg_right hE0))).mono ?_
   -- the number of steps

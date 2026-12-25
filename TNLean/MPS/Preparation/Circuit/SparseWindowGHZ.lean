@@ -40,7 +40,7 @@ namespace MPSPreparation
 variable {d M N r : ℕ} {ℓ : Fin M → ℕ}
 
 /-- A unitary circuit is a measurement circuit implementing its operator on every vector. -/
-private theorem exists_circuit_of_isUnitaryCircuit [NeZero N] {K : ℕ}
+private theorem exists_circuit_of_isUnitaryCircuit {K : ℕ}
     {W : Matrix (Cfg d N) (Cfg d N) ℂ} (hW : IsUnitaryCircuit (Geometry.ring N) K W) :
     ∃ c : Circuit (Geometry.ring N) KrausGate (ManyBody.Qudits (Fin N) d)
         (ManyBody.Qudits (Fin N) d),

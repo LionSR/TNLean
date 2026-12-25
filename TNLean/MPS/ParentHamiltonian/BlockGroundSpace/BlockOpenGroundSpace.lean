@@ -109,7 +109,7 @@ direct sum whose word tuples of length \(S>0\) span the full product algebra, fo
 interaction range at least \(S+1\). This is the open-segment iteration in PGVWC07,
 Theorem 12, lines 1430--1454. -/
 theorem contiguous_mem_groundSpace_toTensorFromBlocks [Finite α]
-    [Nonempty α] (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hL : S + 1 ≤ L) (hLN : L ≤ N) {ψ : NSiteSpace α N}
     (hwindow : ∀ s : ℕ, s + L ≤ N → ∀ τ : Fin N → α,
@@ -134,7 +134,7 @@ Source: PGVWC07, Theorem 12, proof lines 1430--1454; arXiv:2011.12127, Section I
 lines 2114--2129; Nachtergaele, arXiv:cond-mat/9410110, equations (3.12)--(3.16). -/
 theorem ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop
     [Fintype α] [DecidableEq α]
-    [Nonempty α] (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S R N : ℕ} (hS : 0 < S)
     (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R) (hRN : R ≤ N) :
     LinearMap.ker (Matrix.toEuclideanLin

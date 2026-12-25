@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Kraus.Wielandt.KrausRectangularComposition
 import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramBounds
@@ -305,7 +306,7 @@ contractions gives an error bounded by a quadratic length factor times a
 geometric sequence. The leading term is the product of the two
 finite wall Gram weights. Source: arXiv:1210.6613, proof of Lemma
 lowenergystates, lines 1230–1265. -/
-theorem uncleTwoWallTransfer_factorization_bound [NeZero a] [NeZero b]
+theorem uncleTwoWallTransfer_factorization_bound
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -322,6 +323,7 @@ theorem uncleTwoWallTransfer_factorization_bound [NeZero a] [NeZero b]
         uncleWallGramWeight A B R ρA (N + 1) * uncleWallGramWeight B A L ρB (N + 1)‖ ≤
         C * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N := by
   classical
+  have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
   obtain ⟨cA, rA, hcA, hrA, hrA1, hdecA⟩ :=
     uncleTransfer_pow_sub_projection_bound A hIA hUA ρA htrA hFA
   obtain ⟨cB, rB, hcB, hrB, hrB1, hdecB⟩ :=
@@ -413,7 +415,7 @@ omit [DecidableEq α] in
 moving-window length, converges to the product of the limiting
 wall coefficients. No positive-slope or norm-growth premise is required.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates. -/
-theorem uncleTwoWallTrialSource_normalized_norm_sq_tendsto [NeZero a] [NeZero b]
+theorem uncleTwoWallTrialSource_normalized_norm_sq_tendsto
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)

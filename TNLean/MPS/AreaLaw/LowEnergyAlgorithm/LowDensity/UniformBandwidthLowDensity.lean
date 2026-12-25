@@ -764,7 +764,7 @@ arXiv:1602.08828v2, Theorem `thm:al-ld`, lines 1096–1105. -/
 theorem exists_uniform_bandwidth_low_density_probability_entropy :
     ∃ K : ℝ, 0 < K ∧
       ∀ (etaLD : ℝ), 0 < etaLD →
-      ∀ (L q p r : ℕ) (v : ℝ) (hq : 2 ≤ q), p ≤ r → r ≤ L → 0 < v → v ≤ etaLD →
+      ∀ (L q p r : ℕ) (v : ℝ) (hq : 2 ≤ q), p ≤ r → r ≤ L → 0 < v →
       ∀ (Φ : ManyBody.BondInteraction L q),
       ∀ (h0 : ∀ j, 0 ≤ Φ.term j), (∀ j, Φ.term j ≤ 1) →
       let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, two_pos.trans_le hq⟩⟩
@@ -799,9 +799,14 @@ theorem exists_uniform_bandwidth_low_density_probability_entropy :
   let Kcap : ℝ := 16 * Kc + 14872 * cA * (A + 1) * 102 ^ 3 + 54
   have hKcap : 0 < Kcap := by dsimp only [Kcap]; positivity
   refine ⟨1500 * Kcap, by positivity, ?_⟩
-  intro etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1 config H hRaw J G V Tm EE
+  intro etaLD hLD L q p r v hq2 hpr hrL hv Φ h0 h1 config H hRaw J G V Tm EE
     hinner probability hp hsum htailOfViable
   let : Nonempty (Fin L → Fin q) := config
+  have hveta : v ≤ etaLD := by
+    by_contra hveta
+    refine hinner (Submodule.span_eq_bot.mpr fun _ ⟨i, hi, _⟩ ↦ False.elim ?_)
+    change hRaw.eigenvalues i ≤ minEigenvalue hRaw + (etaLD - v) at hi
+    linarith only [hi, minEigenvalue_le hRaw i, lt_of_not_ge hveta]
   let b := min v (etaLD / 2)
   let g := min (b / 6) 1
   let m := q * ⌈Real.exp 100⌉₊
@@ -918,21 +923,13 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G V ψ hψG hψ
   let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
-  · by_cases hveta : v ≤ etaLD
-    · let Tm := Entropy.regionTensorCoordinates q J
-      obtain ⟨hp, hsum, hentropy, htailOfViable⟩ :=
-        Submodule.unit_cut_spectral_probability Tm (G (etaLD - v)) ψ hψG hψ
-      rw [← Entropy.vonNeumannEntropy_regionTensorCoordinates J ψ, hentropy]
-      exact hbound etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1
-        ((Submodule.ne_bot_iff _).mpr ⟨ψ, hψG, fun hz ↦ by
-          rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum htailOfViable
-    · have hzero : G (etaLD - v) = ⊥ := by
-        apply Submodule.span_eq_bot.mpr
-        rintro _ ⟨i, hi, rfl⟩
-        change hRaw.eigenvalues i ≤ minEigenvalue hRaw + (etaLD - v) at hi
-        exact False.elim (by linarith only [hi, minEigenvalue_le hRaw i, lt_of_not_ge hveta])
-      have hz : ψ = 0 := by simpa only [hzero, Submodule.mem_bot] using hψG
-      rw [hz, norm_zero] at hψ; norm_num at hψ
+  · let Tm := Entropy.regionTensorCoordinates q J
+    obtain ⟨hp, hsum, hentropy, htailOfViable⟩ :=
+      Submodule.unit_cut_spectral_probability Tm (G (etaLD - v)) ψ hψG hψ
+    rw [← Entropy.vonNeumannEntropy_regionTensorCoordinates J ψ, hentropy]
+    exact hbound etaLD hLD L q p r v hq2 hpr hrL hv Φ h0 h1
+      ((Submodule.ne_bot_iff _).mpr ⟨ψ, hψG, fun hz ↦ by
+        rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum htailOfViable
   · have hq1 : q = 1 := by omega
     subst q
     have hzero : ManyBody.regionEntropy ψ J ≤ 0 := by

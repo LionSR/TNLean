@@ -79,7 +79,7 @@
     \lean{MPSTensor.transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
     \leanok
     \uses{def:mps_transfer_idempotence,def:injective,def:left_canonical_tensor}
-    Let $A$ be an injective left-canonical RFP tensor with positive-definite
+    Let $D>0$ and let $A$ be an injective left-canonical RFP tensor with positive-definite
     fixed point $\rho$ of the transfer map $\E_A$. Then
     $\E_A = P_\rho$, where $P_\rho(X) = \frac{\tr(X)}{\tr(\rho)} \rho$
     is the rank-one fixed-point projection.
@@ -99,8 +99,8 @@
     \label{thm:rfp_nt_structural_full}
     \lean{MPSTensor.rfp_nt_structural_full}
     \leanok
-    A normal left-canonical renormalization fixed-point tensor $A$ admits a
-    decomposition $A^i=X\Lambda U^iX^{-1}$, where
+    Let $D>0$. A normal left-canonical renormalization fixed-point tensor $A$
+    admits a decomposition $A^i=X\Lambda U^iX^{-1}$, where
     $\Lambda$ is diagonal positive, $\sum_i (U^i)^\dagger U^i=I$, and
     \begin{align}
         \sum_i \overline{(U^i)_{\alpha,\beta}}
@@ -146,7 +146,7 @@
     \lean{MPSTensor.rfp_nt_structural_full_unit_pair}
     \leanok
     \uses{thm:rfp_nt_structural_full}
-    Under the unit pair-index convention of
+    Let $D>0$. Under the unit pair-index convention of
     \cite[Section~3]{Cirac2016MPDO_arXiv}, a normal left-canonical
     renormalization fixed-point tensor $A$ admits a decomposition
     $A^i=X\Lambda U^iX^{-1}$, where $\Lambda$ is diagonal positive and
@@ -172,7 +172,7 @@
     \lean{MPSTensor.IsIsometryCanonicalForm}
     \leanok
     Let $\lambda_\alpha>0$ satisfy $\sum_\alpha\lambda_\alpha=1$, and set
-    $\rho=\diag(\lambda_\alpha)$. A normal tensor $A$ has the
+    $\rho=\diag(\lambda_\alpha)$. A tensor $A$ has the
     \emph{square-root fixed-point form} if there exist an invertible matrix
     $X$ and a tensor $U$ satisfying the unit pair-index isometry
     \begin{align}
@@ -227,7 +227,8 @@
     \lean{MPSTensor.isIsometryCanonicalForm_of_rfp_nt}
     \leanok
     \uses{def:is_isometry_canonical_form}
-    Every normal left-canonical renormalization fixed-point tensor has the
+    Every normal left-canonical renormalization fixed-point tensor of positive
+    bond dimension has the
     square-root fixed-point form (Definition~\ref{def:is_isometry_canonical_form}),
     establishing the normal-tensor characterization of
     \cite[Appendix~B, lines~1278--1300]{Cirac2016MPDO_arXiv} with the

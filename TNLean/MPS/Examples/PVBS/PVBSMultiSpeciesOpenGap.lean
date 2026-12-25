@@ -352,7 +352,7 @@ private theorem mul_norm_sq_sub_starProjection_ker_le {E : Type*} [NormedAddComm
   exact sub_nonneg.mp hpos
 
 private theorem projection_succ_comp_martingaleDifference {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    [InnerProductSpace ℂ E]
     (G : FrustrationFree.NestedGroundProjections (E := E)) (m : ℕ) :
     (G.projection (m + 1)).comp (G.martingaleDifference m) = 0 := by
   have hsym := G.isSymmetricProjection (m + 1)

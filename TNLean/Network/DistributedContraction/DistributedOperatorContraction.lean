@@ -295,14 +295,6 @@ theorem distributedLinkParties_subset (gates : Finset Gate)
   obtain ⟨hg, hlabel⟩ := (mem_distributedLinks _ _ _ _).mp hlink
   exact gateLinkParties_subset _ _ (hroot _ hg) hlabel
 
-/-- Every link has precisely two distinct endpoints, even when other links join
-the same pair. Theorem 5.2, `04-compression.tex:565–588`. -/
-theorem card_distributedLinkParties (gates : Finset Gate)
-    (participants : Gate → Finset Party) (root : Gate → Party)
-    {link : Gate × (Party ⊕ Sym2 Party)} (hlink : link ∈ distributedLinks gates participants root) :
-    (distributedLinkParties root link).card = 2 :=
-  card_gateLinkParties _ _ ((mem_distributedLinks _ _ _ _).mp hlink).2
-
 /-- The tagged original gate witnesses co-participation of a link's endpoints.
 Theorem 5.2, `04-compression.tex:581–588`. -/
 theorem exists_common_gate_of_mem_distributedLinkParties (gates : Finset Gate)

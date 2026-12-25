@@ -149,6 +149,19 @@ refinement. This step is
 \leanid{MPSTensor.isPRefinable_of_transferMap_eq_block}. Neither
 irreducible form nor a global reconstruction predicate is needed for it.
 
+As in the source, the refining tensor $A$ may have any bond dimension, and the
+refinement identity is required at every chain length $N\ge1$; at $N=0$ it
+would force the bond dimensions to agree. The tensor $A$ produced above has the
+bond dimension $D$ of $B$. Nothing is lost by this. For $B$ a direct sum of
+left-canonical periodic blocks with weights of modulus one, the forward
+direction turns a refinement of any bond dimension into a left-canonical tensor
+$R$ on $\C^D$ with $\mathcal E_B=\mathcal E_R^p$, and $R$ refines $B$. So $B$
+is $p$-refinable if and only if $\mathcal E_B=\mathcal E_R^p$ for a
+left-canonical $R$ on $\C^D$.\footnote{Formal declaration:
+\leanid{MPSTensor.isPRefinable_toTensorFromBlocks_iff_exists_isLeftCanonical}.}
+What the reverse direction lacks is therefore exactly a root of Kraus rank at
+most $d$; allowing refinements of other bond dimensions does not change it.
+
 The conditional reverse theorem
 \leanid{MPSTensor.thm_4_1_p_refinement_reverse} assumes the inverse
 canonicalization statement \leanid{MPSTensor.PRefinementInverseCanonicalization}:
@@ -398,8 +411,8 @@ an irreducible $S$ is word-expanding in every dimension $D$
 (\leanid{Matrix.hasWordExpansion_of_compressed_line}); transposition exchanges $(a,b)$ and
 $(D-b,D-a)$. For $D\le2$ the list is empty, for $D=3$ it is $(2,1)$, and for $D=4$ it is
 $(2,1)$, $(3,1)$ and $(3,2)$, the last being the transpose of the first
-(\leanid{Matrix.nondecreasing_or_exists_compression},
-\leanid{Matrix.hasWordExpansion_of_irreducible_fin_four}). No classification of
+(\leanid{Matrix.nondecreasing_or_exists_compression}). One case analysis therefore covers
+every $D\le4$ (\leanid{Matrix.hasWordExpansion_of_irreducible_le_four}). No classification of
 the spaces of singular matrices is needed for $D\le4$.
 
 The condition $a\ge D-2$ cannot be dropped. Let $\C^D=U\oplus X\oplus Y$ with

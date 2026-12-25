@@ -1,42 +1,20 @@
-\section{Overlap-to-mass and sequential MPS helpers}
+\section{From overlap to marginal mass}
 
-The two auxiliary lemmas below translate fixed-cut rank approximations into
-missing leading marginal mass and assemble a single normalized open-boundary
-MPS from uniform prefix mass bounds; they are invoked in the
-bandwidth-uniform low-density approximation theorems of
-Section~\ref{sec:ld_uniform_bandwidth}.
+The lemma below turns a fixed-cut approximation of bounded rank into a
+bound on the missing leading marginal mass.
+Section~\ref{sec:ld_designated_cut} combines these bounds into one
+open-boundary MPS.
 
 \begin{lemma}[From one cut approximation to marginal mass]
     \label{lem:regional_overlap_to_missing_mass}
     \lean{TNLean.MPS.AreaLaw.one_sub_regional_kyFanNorm_le_twice_error}
     \leanok
     If a unit vector $\phi$ has cut rank at most $D$ and
-    $|\langle\phi,\psi\rangle|\ge1-\epsilon$, where $\epsilon\le1$,
+    $|\langle\phi,\psi\rangle|\ge1-\epsilon$,
     then the marginal of $\psi$ has missing leading $D$-eigenvalue
     mass at most $2\epsilon$.
 \end{lemma}
 \begin{proof}\leanok
     The overlap squared is bounded by the leading marginal mass.
-    Use $(1-\epsilon)^2\ge1-2\epsilon$.
-\end{proof}
-
-\begin{lemma}[One normalized sequential approximation]
-    \label{lem:normalized_sequential_prefix_mass}
-    \lean{TNLean.MPS.AreaLaw.exists_unit_mps_of_uniform_prefix_mass}
-    \leanok
-    Let $\psi$ be a unit vector and $0<\delta\le1$.
-    If every internal prefix marginal has missing leading
-    $D$-eigenvalue mass at most $\delta/[8(L+1)]$, then there is
-    one unit open-boundary MPS $\Phi$ of bond dimension at most $D$
-    with $|\langle\Phi,\psi\rangle|\ge1-\delta$ and
-    $\|\Phi-\psi\|^2\le\delta/2$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:variable_normalized_sequential}
-    Project successively onto the actual leading marginal eigenspaces.
-    The total missing mass is at most $\delta/8$.
-    The sequential projection estimate gives that squared error for the
-    resulting vector, which is nonzero. Normalization increases the
-    distance by a factor at most two, so the squared error is at most
-    $\delta/2$. The product retains rank at most $D$ at every cut.
+    Use $x^2\ge2x-1$ for the overlap $x$.
 \end{proof}

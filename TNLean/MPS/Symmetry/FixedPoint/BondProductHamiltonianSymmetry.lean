@@ -156,21 +156,4 @@ theorem bondPenaltyAt_commute_sitewise_of_unitary_fixed
       (bondPenalty_commute_of_unitary_fixed η S hS hη)
   · simp [hji]
 
-/-- The full commuting parent Hamiltonian is invariant under the
-sitewise bond action. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem bondProductParentHamiltonian_commute_sitewise_of_unitary_fixed
-    (η : Fin q → ℂ) (S : Matrix (Fin q) (Fin q) ℂ)
-    (hS : S ∈ Matrix.unitaryGroup (Fin q) ℂ)
-    (hη : S *ᵥ η = η) (hN : 1 ≤ N) :
-    Commute (Matrix.piKronecker (fun _ : Fin N => S))
-      (bondProductParentHamiltonian η hN) := by
-  classical
-  unfold bondProductParentHamiltonian
-  apply (commute_iff_eq _ _).2
-  rw [Finset.mul_sum, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro i _
-  exact (commute_iff_eq _ _).1
-    (bondPenaltyAt_commute_sitewise_of_unitary_fixed η S hS hη hN i)
-
 end MPSTensor

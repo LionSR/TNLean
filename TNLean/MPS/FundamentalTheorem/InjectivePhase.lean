@@ -34,7 +34,7 @@ and then applies the equal-vector theorem `MPSTensor.fundamentalTheorem_singleBl
   has a nonzero periodic vector at every positive length.
 * `MPSTensor.exists_eq_pow_of_mpv_eq_smul`: unimodular proportionality constants between an
   arbitrary tensor and an injective one are the powers of a phase.
-* `MPSTensor.unitGaugePhaseEquiv_of_mpv_eq_smul_of_isInjective`: unimodular proportionality
+* `MPSTensor.exists_gauge_phase_of_mpv_eq_smul_of_isInjective`: unimodular proportionality
   of the periodic vectors of an injective tensor gives gauge equivalence up to a phase.
 
 ## References
@@ -110,16 +110,20 @@ theorem exists_eq_pow_of_mpv_eq_smul [Finite α] [NeZero D] (A : MPTensor α (Fi
 Source: arXiv:1606.00608, Theorem `thm1`, `Papers/1606.00608/MPDO-22-12-17-2.tex`
 lines 1167–1170, in the single-block case: if `A` is injective and, for every positive
 length `N`, `|ψ_N(B)⟩ = c_N |ψ_N(A)⟩` for a phase `c_N`, then `Bⁱ = e^{iφ} X Aⁱ X⁻¹` for an
-invertible `X` and a phase `e^{iφ}`.  The source states the theorem for proportionality
-constants without the modulus condition, for tensors in canonical form; here the tensors
-have the same bond dimension and the constants have unit modulus. -/
-theorem unitGaugePhaseEquiv_of_mpv_eq_smul_of_isInjective [Finite α] [NeZero D]
+invertible `X` and a phase `e^{iφ}`, and `c_N = e^{iNφ}`.
+The source states the theorem for proportionality constants without the modulus condition,
+for tensors in canonical form; here the tensors have the same bond dimension and the
+constants have unit modulus. -/
+theorem exists_gauge_phase_of_mpv_eq_smul_of_isInjective [Finite α] [NeZero D]
     {A B : MPTensor α (Fin D)}
-    (hA : Kraus.IsInjective A)
-    (hAB : ∀ N, 0 < N → ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ σ : Fin N → α, mpv B σ = c * mpv A σ) :
-    UnitGaugePhaseEquiv A B := by
+    (hA : Kraus.IsInjective A) (c : ℕ → ℂ)
+    (hBA : ∀ N, 0 < N → ∀ σ : Fin N → α, mpv B σ = c N * mpv A σ)
+    (hc : ∀ N, 0 < N → ‖c N‖ = 1) :
+    ∃ (X : GL (Fin D) ℂ) (lam : ℂ), ‖lam‖ = 1 ∧
+      (∀ i, B i = lam • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
+        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) ∧
+      ∀ N, 0 < N → c N = lam ^ N := by
   have : Fintype α := Fintype.ofFinite α
-  choose! c hc hBA using hAB
   obtain ⟨lam, hlam, hpow⟩ := exists_eq_pow_of_mpv_eq_smul B hA c hBA hc
   have hlam0 : lam ≠ 0 := by rintro rfl; simp at hlam
   obtain ⟨X, hX⟩ := fundamentalTheorem_singleBlock (B := fun i ↦ lam⁻¹ • B i) hA (by
@@ -129,8 +133,7 @@ theorem unitGaugePhaseEquiv_of_mpv_eq_smul_of_isInjective [Finite α] [NeZero D]
     · simp [mpv, coeff]
     · rw [hBA N hN σ, hpow N hN, ← mul_assoc, ← mul_pow, inv_mul_cancel₀ hlam0, one_pow,
         one_mul])
-  refine ⟨X, lam, ?_, fun i ↦ ?_⟩
-  · rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hlam]; simp
-  · rw [← hX i, smul_smul, mul_inv_cancel₀ hlam0, one_smul]
+  refine ⟨X, lam, hlam, fun i ↦ ?_, hpow⟩
+  rw [← hX i, smul_smul, mul_inv_cancel₀ hlam0, one_smul]
 
 end MPSTensor

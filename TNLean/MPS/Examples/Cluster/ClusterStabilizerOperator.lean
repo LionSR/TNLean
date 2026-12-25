@@ -194,7 +194,7 @@ theorem clusterHamiltonian_isHermitian {N : ℕ} [NeZero N] :
 
 /-- On a ring of \(N \ge 3\) qubits, placing `clusterStabilizer` on the cyclic
 window starting at \(i\) gives the matrix of `clusterChainStabilizer i`. -/
-private lemma placeAlong_clusterStabilizer_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N) (i : Fin N) :
+private lemma placeAlong_clusterStabilizer_eq {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
     ManyBody.placeAlong (X := fun _ : Fin N => Fin 2) (ManyBody.ringWindow hN i)
         (LinearMap.toMatrix' clusterStabilizer) =
       LinearMap.toMatrix' (clusterChainStabilizer i) := by

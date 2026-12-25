@@ -21,6 +21,7 @@ import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
 import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # String order: trace-preserving gauge reduction and auxiliary proofs
@@ -34,7 +35,7 @@ boundary-state invariance `V† Λ V = Λ`.
 ## Contents
 
 * `TwistedTPGaugeSetup` — bundled TP-gauge data for the spectral radius bound
-* `twistedTransfer_eigenvalue_norm_le_one_of_irreducible` — the twisted eigenvalue bound
+* `twistedTransfer_eigenvalue_norm_le_one` — the twisted eigenvalue bound
 * `twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible` — peripheral rigidity
 * `Kraus.mapLM_tpGauge_eq_similarityMap` — similarity transform of the transfer map
 * `Kraus.isPrimitive_mapLM_tpGauge_iff` — invariance of primitivity under the
@@ -530,15 +531,16 @@ theorem boundaryState_invariant_of_virtualUnitary
     A (Kraus.injective_implies_irreducibleCP A hA) u hu Λ hΛpos hΛtr hΛfix
     V μ hV hV' hμ hC1μ
 
-/-! ### Irreducible twisted-transfer bounds and rigidity -/
+/-! ### Twisted-transfer eigenvalue bound and irreducible rigidity -/
 
-/-- Every eigenvalue of a unital irreducible tensor's twisted transfer map has
-modulus at most one (arXiv:0802.0447, Lemma 1). The proof passes the two Kraus
-families to a common trace-preserving gauge and applies the mixed-transfer
-eigenvalue bound. -/
-theorem twistedTransfer_eigenvalue_norm_le_one_of_irreducible
+open scoped Matrix.Norms.L2Operator in
+/-- Every eigenvalue of a unital tensor's twisted transfer map has modulus at most one
+(arXiv:0802.0447, Lemma 1; neither injectivity nor irreducibility is needed). The twisted
+companion is unital as well, so the block-diagonal sum of the two Kraus families defines a unital
+completely positive map, a contraction for the operator norm, and its off-diagonal corner is the
+twisted transfer map. -/
+theorem twistedTransfer_eigenvalue_norm_le_one
     (A : MPSTensor d D)
-    (hIrrA : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
     (hNorm : Kraus.mapLM A 1 = 1)
@@ -546,21 +548,28 @@ theorem twistedTransfer_eigenvalue_norm_le_one_of_irreducible
     (hV : V ≠ 0)
     (hEig : twistedTransferMap A u V = ev • V) :
     ‖ev‖ ≤ 1 := by
-  have hDpos : 0 < D := by
-    by_contra hD
-    have hD0 : D = 0 := Nat.eq_zero_of_not_pos hD
-    subst hD0
-    apply hV
-    ext i j
-    exact Fin.elim0 i
-  have : NeZero D := ⟨Nat.ne_of_gt hDpos⟩
-  let setup := twistedTPGaugeSetup_of_irreducible (A := A) hIrrA u hu hNorm
-  have hHas : Module.End.HasEigenvalue
-      (Kraus.mixedMapLM setup.A' setup.B') ev :=
-    twistedTPGaugeSetup_hasEigenvalue
-      (A := A) (u := u) (setup := setup) ev V hV hEig
-  exact Kraus.eigenvalue_norm_le_one_mixedMapLM_of_isTP
-    (A := setup.A') (B := setup.B') setup.hA'TP setup.hB'TP ev hHas
+  let B := twistedMixedCompanion A u
+  let C : Fin d → Matrix (Fin D ⊕ Fin D) (Fin D ⊕ Fin D) ℂ := fun i ↦
+    Matrix.fromBlocks (A i) 0 0 (B i)
+  let W : Matrix (Fin D ⊕ Fin D) (Fin D ⊕ Fin D) ℂ := Matrix.fromBlocks 0 V 0 0
+  have hB : Kraus.mapLM B 1 = 1 := (transferMap_twistedMixedCompanion_eq A u hu 1).trans hNorm
+  have hC (P Q R S : Matrix (Fin D) (Fin D) ℂ) :
+      Kraus.mapLM C (Matrix.fromBlocks P Q R S) =
+        Matrix.fromBlocks (Kraus.mapLM A P) (Kraus.mixedMapLM A B Q)
+          (Kraus.mixedMapLM B A R) (Kraus.mapLM B S) := by
+    simp only [Kraus.mapLM_apply, Kraus.map_apply, Kraus.mixedMapLM_apply, C,
+      Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply]
+    ext (i | i) (j | j) <;> simp [Matrix.sum_apply]
+  have hC1 : Kraus.mapLM C 1 = 1 := by
+    rw [← Matrix.fromBlocks_one, hC, hNorm, hB, map_zero, map_zero]
+  have hW : Kraus.mapLM C W = ev • W := by
+    rw [hC, ← twistedTransferMap_eq_mixedTransfer, hEig, Matrix.fromBlocks_smul]
+    simp
+  have hW0 : 0 < ‖W‖ := norm_pos_iff.mpr fun h ↦ hV (Matrix.fromBlocks_inj.mp
+    (h.trans Matrix.fromBlocks_zero.symm)).2.1
+  have h := (Kraus.isCPMap_mapLM C).norm_apply_le_of_map_one_eq_one hC1 W
+  rw [hW, norm_smul] at h
+  exact le_of_mul_le_mul_right (h.trans_eq (one_mul _).symm) hW0
 
 open scoped Kraus in
 /-- For a unital irreducible tensor, a modulus-one twisted-transfer eigenvalue

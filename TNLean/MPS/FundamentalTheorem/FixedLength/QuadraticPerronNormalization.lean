@@ -48,12 +48,16 @@ C1 propagates to every longer length of the original tensor. No spectral
 or canonical hypothesis is supplied. The irreducibility argument applies
 even when the supplied C1 length is zero.
 Source: PGVWC07, MPSarchive.tex lines 765--770 and 889--909. -/
-theorem exists_unital_gauge_of_isNBlkInjective [NeZero D] (A : MPSTensor d D)
+theorem exists_unital_gauge_of_isNBlkInjective (A : MPSTensor d D)
     (hC1 : Kraus.IsNBlkInjective A L) (hletter : ∃ i, A i ≠ 0) :
     ∃ (B : MPSTensor d D) (ζ : ℂ), ζ ≠ 0 ∧
       (∑ i, B i * (B i)ᴴ = 1) ∧ GaugeEquiv (ζ • A) B ∧
       ∀ n, L ≤ n → Kraus.IsNBlkInjective A n := by
   classical
+  have : NeZero D := ⟨by
+    rintro rfl
+    obtain ⟨i, hi⟩ := hletter
+    exact hi (Subsingleton.elim _ _)⟩
   have hIrr : Kraus.IsIrreducibleFamily A :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A
       (Kraus.isIrreducibleMap_mapLM_of_vectorSpreadSpan_eq_top A
@@ -90,7 +94,7 @@ theorem exists_apply_ne_zero_of_mpv_ne_zero (A : MPSTensor d D) (hN : 0 < N)
 virtual rank for any C1 tensor with a nonzero letter. Perron normalization
 is internal; canonical form is not required of the original tensor.
 Source: PGVWC07, MPSarchive.tex lines 911--931 and 1139--1169. -/
-theorem quadraticWindow_cutRank_eq_of_isNBlkInjective [NeZero D]
+theorem quadraticWindow_cutRank_eq_of_isNBlkInjective
     (A : MPSTensor d D) (hC1 : Kraus.IsNBlkInjective A L) (hletter : ∃ i, A i ≠ 0)
     (hN : 2 * L + D ^ 4 < N) (j : Fin (D ^ 4 + 1)) :
     cutRank (interval N 0 (L + j.val)) (mpv A (N := N)) = D * D := by
@@ -103,7 +107,7 @@ admits a normalized quadratic solution. Perron normalization and its
 amplified gauge are derived internally; the window and its original
 physical coefficient spaces are retained.
 Source: PGVWC07, first clause of Theorem 8, lines 1139--1169. -/
-theorem exists_quadraticSolution_physicalCutWindow_of_isNBlkInjective [NeZero D]
+theorem exists_quadraticSolution_physicalCutWindow_of_isNBlkInjective
     (A : MPSTensor d D) (hC1 : Kraus.IsNBlkInjective A L)
     (hletter : ∃ i, A i ≠ 0) (hN : 2 * L + m ≤ N)
     (C : (j : Fin (m + 1)) → Module.Basis (Fin D × Fin D) ℂ
