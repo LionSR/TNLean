@@ -342,10 +342,12 @@ chain $\mathcal A(d)$ with $X(y)=\{0,\dots,d(y)-1\}$.
 \begin{definition}[Heterogeneous split-register QCA and alternating profile]
     \label{def:qca_site_dependent_split_register}
     \lean{SiteDependentChain.splitDim,
+        SiteDependentChain.registerEquiv,
+        SiteDependentChain.registerEquiv_range,
         SiteDependentChain.splitRegisterQCA,
         SiteDependentChain.alternatingProfile}
     \leanok
-    \uses{def:qca_site_dependent_quasi_local}
+    \uses{def:qca_site_dependent_quasi_local,lem:qca_equiv_of_fibers}
     For positive integers $p,q\ge 1$ and any site-dependent stationary profile
     $c\colon\mathbb Z\to\mathbb N_{>0}$, define the heterogeneous dimension
     profile
@@ -353,7 +355,16 @@ chain $\mathcal A(d)$ with $X(y)=\{0,\dots,d(y)-1\}$.
         d(y) & =p\,c(y)\,q
         \label{eq:qca_sd_split_dim}
     \end{align}
-    and the split-register star-automorphism $\alpha_{p,q,c}$ of
+    Cell $y$ consists of three registers $(y,0),(y,1),(y,2)$ of dimensions
+    $p,c(y),q$. Let $\sigma$ be a permutation of the set of all registers which
+    preserves their dimensions. Placing every register at its image under
+    $\sigma$ gives, by Lemma~\ref{lem:qca_equiv_of_fibers}, a star-algebra
+    isomorphism $\Theta_\sigma$ of $\mathcal A(d)$ onto the quasi-local algebra
+    whose sites are the registers. It maps the observables of a finite region
+    $\Lambda$ onto those of $\sigma(\Lambda\times\{0,1,2\})$. For the
+    permutation $\sigma(y,k)=(y+k-1,k)$, set
+    $\alpha_{p,q,c}=\Theta_{\mathrm{id}}^{-1}\Theta_\sigma$. This is
+    the split-register star-automorphism of
     $\mathcal A(d)$ that shifts the $p$-dimensional register one site left,
     fixes the $c(y)$-dimensional register in place, and shifts the
     $q$-dimensional register one site right. The alternating stationary profile
