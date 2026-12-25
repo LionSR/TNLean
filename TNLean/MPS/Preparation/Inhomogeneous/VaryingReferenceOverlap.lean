@@ -193,36 +193,45 @@ theorem exists_uniform_reference_bounds (D : ℕ) :
     exact (Lc.le_opNorm _).trans ((mul_le_mul_of_nonneg_left hs (norm_nonneg _)).trans
       (by dsimp [c]; linarith))
 
-/-- Bounded reference products and square-root local errors give a uniform exponential
-trace bound. This is the ordered telescoping argument of arXiv:2103.13367, Supplemental
-Material, proof of Theorem MPS_classification, followed by the matrix trace bound. -/
+/-- Bounded products of reference matrices and errors `‖X_j - Y_j‖ ≤ L ε` give a uniform
+exponential bound for the trace of an ordered product. This is the ordered telescoping argument
+of arXiv:2103.13367, Supplemental Material, proof of Theorem MPS_classification, followed by
+the matrix trace bound. -/
 theorem exists_norm_trace_prod_sub_trace_prod_le_of_reference_bounds (D : ℕ) (c L : ℝ)
     (hc : 1 ≤ c) (hL : 0 ≤ L) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (X Y : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
-      {δ : ℝ}, 0 ≤ δ →
+    ∃ C : ℝ, 0 < C ∧ ∀ {M : ℕ} (X : Fin M → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
+      (Y : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) {ε : ℝ}, 0 ≤ ε →
       (∀ a n : ℕ, ‖((List.range n).map (fun j => Y (a + j))).prod‖ ≤ c) →
-      (∀ j, ‖X j - Y j‖ ≤ L * Real.sqrt δ) → ∀ M : ℕ,
-      ‖Matrix.trace ((List.range M).map X).prod - Matrix.trace ((List.range M).map Y).prod‖ ≤
-        C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
+      (∀ j : Fin M, ‖X j - Y j‖ ≤ L * ε) →
+      ‖Matrix.trace (List.ofFn X).prod - Matrix.trace ((List.range M).map Y).prod‖ ≤
+        C * (M * ε) * Real.exp (C * (M * ε)) := by
   let trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   let K := c * L
   have hc0 : 0 ≤ c := by linarith
   have hK : 0 ≤ K := mul_nonneg hc0 hL
   let C := ‖trL‖ * c * K + K + 1
-  refine ⟨C, by dsimp [C]; positivity, fun X Y δ hδ hY hXY M => ?_⟩
-  have ht := norm_prod_range_sub_prod_range_le_of_forall_norm_prod_le hY hXY M
-  have hgeom := one_add_pow_sub_one_le_mul_exp
-    (show 0 ≤ c * (L * Real.sqrt δ) by positivity) M
-  rw [← Matrix.trace_sub]
+  refine ⟨C, by dsimp [C]; positivity, fun {M} X Y ε hε hY hXY => ?_⟩
+  let X' : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
+    if h : j < M then X ⟨j, h⟩ else Y j
+  have hX' : ∀ j, ‖X' j - Y j‖ ≤ L * ε := fun j => by
+    dsimp only [X']
+    split_ifs with h
+    · exact hXY ⟨j, h⟩
+    · rw [sub_self, norm_zero]; positivity
+  have hprod : List.ofFn X = (List.range M).map X' := by
+    refine List.ext_getElem (by simp) fun i h _ => ?_
+    have hi : i < M := by simpa using h
+    simp [X', hi]
+  have ht := norm_prod_range_sub_prod_range_le_of_forall_norm_prod_le hY hX' M
+  have hgeom := one_add_pow_sub_one_le_mul_exp (show 0 ≤ c * (L * ε) by positivity) M
+  rw [← Matrix.trace_sub, hprod]
   change ‖trL _‖ ≤ _
-  calc ‖trL _‖ ≤ ‖trL‖ * ‖((List.range M).map X).prod - ((List.range M).map Y).prod‖ :=
+  calc ‖trL _‖ ≤ ‖trL‖ * ‖((List.range M).map X').prod - ((List.range M).map Y).prod‖ :=
         trL.le_opNorm _
-    _ ≤ ‖trL‖ * (c * ((1 + c * (L * Real.sqrt δ)) ^ M - 1)) := by gcongr
-    _ ≤ ‖trL‖ * (c * (M * (c * (L * Real.sqrt δ)) *
-        Real.exp (M * (c * (L * Real.sqrt δ))))) := by gcongr
-    _ = ‖trL‖ * c * K * (M * Real.sqrt δ) * Real.exp (K * (M * Real.sqrt δ)) := by
-        dsimp [K]; ring_nf
-    _ ≤ C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
+    _ ≤ ‖trL‖ * (c * ((1 + c * (L * ε)) ^ M - 1)) := by gcongr
+    _ ≤ ‖trL‖ * (c * (M * (c * (L * ε)) * Real.exp (M * (c * (L * ε))))) := by gcongr
+    _ = ‖trL‖ * c * K * (M * ε) * Real.exp (K * (M * ε)) := by dsimp [K]; ring_nf
+    _ ≤ C * (M * ε) * Real.exp (C * (M * ε)) := by
         have hKC : K ≤ C := by
           dsimp [C]
           linarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc0) hK]
