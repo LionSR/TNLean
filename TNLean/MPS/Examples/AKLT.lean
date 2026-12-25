@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLTCorrelation
+public import TNLean.MPS.Examples.AKLT.AKLTLargeD
 public import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
 public import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
 public import TNLean.MPS.Examples.AKLT.AKLTOpenRecovery
@@ -18,6 +19,7 @@ public import TNLean.MPS.Examples.AKLT.AKLTRotation
 public import TNLean.MPS.Examples.AKLT.AKLTRotationCohomology
 public import TNLean.MPS.Examples.AKLT.AKLTSpinSectors
 public import TNLean.MPS.Examples.AKLT.AKLTStringOrder
+public import TNLean.MPS.Examples.AKLT.AKLTSymmetricPhase
 public import TNLean.MPS.Examples.AKLT.AKLTTimeReversal
 public import TNLean.MPS.Examples.AKLT.PeriodicStringExamples
 
@@ -57,6 +59,11 @@ symmetries (arXiv:2011.12127, §III.A, line 1159).
   the singlet and triplet sectors as images of scalar and traceless boundary matrices.
 * `MPSTensor.hasStringOrder_of_symmetric_injective` (string order of symmetric injective
   tensors): virtual-boundary nondecay for every `Z₂ × Z₂` twist of the two-site blocked tensor.
+* `MPSTensor.exists_lt_norm_sub_of_unitaryCircuit` (states of nontrivial class cannot be prepared
+  by symmetric circuits): no symmetric circuits of bounded depth prepare the AKLT state from a
+  product state.
+* `MPSTensor.cohomologousTo_of_gappedPath` (the class is constant along gapped symmetric paths):
+  the gap closes between the AKLT chain and the chain `∑ (Sᶻ)²`; Tasaki, arXiv:1804.04337.
 * `MPSTensor.even_finrank_eigenspace_of_anticommuting_gauges` (entanglement spectrum): even
   degeneracy from the anticommuting virtual gauges; arXiv:2011.12127, §III.A, line 1171.
 * `MPSTensor.mul_map_star_eq_of_timeReversal_gauges` and

@@ -336,7 +336,7 @@ private theorem jointChainNormalizedHamiltonian_conj_bulk
         (n + 1)).hamiltonian).toContinuousLinearMap).toLinearMap v (l, σ, t)
   rw [hRHS]
   simp only [eB, jointEndpointChainBulkEquiv, Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk]
-  rw [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
     Finset.sum_apply]
   have hcard : n + 1 + 1 - 2 = n := by omega
   refine Fintype.sum_equiv (finCongr hcard.symm) _ _ fun k ↦ ?_

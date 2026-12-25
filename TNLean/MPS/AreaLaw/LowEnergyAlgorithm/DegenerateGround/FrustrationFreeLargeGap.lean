@@ -412,7 +412,7 @@ theorem gap_le_two_of_isFrustrationFree (L q : ℕ)
     have hexpand : (⟪w, Matrix.toEuclideanLin H w⟫_ℂ).re - mu * ‖w‖ ^ 2 =
         ∑ i : Fin (L - 1), ((⟪w, Matrix.toEuclideanLin (Φ.term i) w⟫_ℂ).re - e i * ‖w‖ ^ 2) := by
       rw [← hE_eq]
-      simp only [H, ManyBody.Interaction.hamiltonian, E, map_sum, LinearMap.sum_apply,
+      simp only [H, ManyBody.LocalInteraction.hamiltonian, E, map_sum, LinearMap.sum_apply,
         inner_sum, Complex.re_sum, Finset.sum_mul, Finset.sum_sub_distrib]
     rw [hexpand]
     simpa only [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul] using

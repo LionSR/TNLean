@@ -16,7 +16,7 @@ bounded diameter, each commuting with the on-site symmetry; a circuit is a produ
 such a circuit at the two ends of an arc: the gates inside the arc and those inside its complement
 give two unitaries that commute with the symmetry, and the remaining gates of all layers, moved to
 the right, give one unitary near each end. Hence a circuit of symmetric gates is a symmetric
-quasi-local unitary without error, and two symmetric injective tensors whose periodic states are
+quasi-local unitary without error, and two symmetric normal tensors whose periodic states are
 related by symmetric circuits of bounded depth have the same class in `H²(G, ℂˣ)`.
 
 ## Main definitions
@@ -426,29 +426,31 @@ theorem isSymmetricQuasiLocalTransform_of_isSymmetricCircuit {A : MPSTensor d D}
         ‖toEuclideanLin M (normalizedMPVState A N) - θ • normalizedMPVState B N‖ ≤ ε) :
     IsSymmetricQuasiLocalTransform u A B := by
   intro ε hε ℓ
-  obtain ⟨N, hN, M, θ, hM, hθ, hAB⟩ := h ε hε (2 * (1 + 2 * (3 * s) + ℓ))
+  -- a circuit of range `s` is one of every larger range
+  obtain ⟨s', hs, hℓ⟩ : ∃ s', s ≤ s' ∧ ℓ ≤ s' := ⟨max s ℓ, le_max_left _ _, le_max_right _ _⟩
+  obtain ⟨N, hN, M, θ, hM, hθ, hAB⟩ := h ε hε (2 * (1 + 2 * (3 * s') + ℓ))
   have : NeZero N := ⟨by omega⟩
   set a : Fin N := ⟨0, by omega⟩
-  set b : Fin N := ⟨1 + 2 * (3 * s) + ℓ, by omega⟩
-  have hd : Disjoint (graphBall (SimpleGraph.cycleGraph N) a (2 * s))
-      (graphBall (SimpleGraph.cycleGraph N) b (2 * s)) := by
-    have h : IsGraphSeparated (SimpleGraph.cycleGraph N) {a} {b} (2 * (2 * s)) :=
+  set b : Fin N := ⟨1 + 2 * (3 * s') + ℓ, by omega⟩
+  have hd : Disjoint (graphBall (SimpleGraph.cycleGraph N) a (2 * s'))
+      (graphBall (SimpleGraph.cycleGraph N) b (2 * s')) := by
+    have h : IsGraphSeparated (SimpleGraph.cycleGraph N) {a} {b} (2 * (2 * s')) :=
       isGraphSeparated_cycleGraph_of_val_bounds (a := a.val) (w := 1) (b := b.val) (w' := 1)
         (by simp) (by simp) (by simp only [a, b]; omega) (by simp only [a, b]; omega)
     simpa only [graphNeighborhood_singleton] using h.disjoint_graphNeighborhood
-  obtain ⟨U, U', K₁, K₂, hcut, rfl⟩ := hM.exists_isSymmetricCutFactorization hd hε.le
-  exact ⟨N, a, b, 2 * s, 3 * s, U, U', K₁, K₂, θ, by simp only [a, b]; omega,
-    by simp only [a, b]; omega, by omega, hcut, hθ, hAB⟩
+  obtain ⟨U, U', K₁, K₂, hcut, rfl⟩ := (hM.mono hs).exists_isSymmetricCutFactorization hd hε.le
+  exact ⟨N, a, b, 2 * s', 3 * s', U, U', K₁, K₂, θ, by simp only [a, b]; omega,
+    by simp only [a, b]; omega, by omega, by omega, hcut, hθ, hAB⟩
 
 open groupCohomology ScalarCohomology in
-/-- **Bounded-depth circuits of symmetric gates preserve the class.** Let `A` and `B` be injective
+/-- **Bounded-depth circuits of symmetric gates preserve the class.** Let `A` and `B` be normal
 tensors on the same physical space, symmetric under the same on-site unitary representation up to
 characters, with virtual projective representations `ρ` and `ρ'`. If on arbitrarily long rings
 circuits of symmetric gates of fixed range carry the periodic state of `A` to that of `B`, exactly
 or with arbitrarily small error, then the factor systems of `ρ` and `ρ'` have the same class in
 `H²(G, ℂˣ)`. Compare Chen, Gu and Wen, arXiv:1008.3745. -/
 theorem cohomologousTo_of_isSymmetricCircuit {G : Type} [Group G] {A : MPSTensor d D}
-    {B : MPSTensor d D'} (hA : Kraus.IsInjective A) (hB : Kraus.IsInjective B) (hD : 0 < D)
+    {B : MPSTensor d D'} (hA : Kraus.IsNormal A) (hB : Kraus.IsNormal B) (hD : 0 < D)
     (hD' : 0 < D') {u : G →* Matrix (Fin d) (Fin d) ℂ} (huu : ∀ g, u g ∈ unitaryGroup (Fin d) ℂ)
     {χ χ' : G →* ℂ} {ω ω' : ScalarCocycle G} {ρ : ProjectiveRepresentation (D := D) ω}
     {ρ' : ProjectiveRepresentation (D := D') ω'}

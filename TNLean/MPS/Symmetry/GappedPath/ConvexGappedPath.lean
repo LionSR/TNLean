@@ -46,7 +46,7 @@ theorem hamiltonian_translationInvariant_convexInteraction (N : ℕ) [NeZero N] 
       ((1 - t : ℝ) : ℂ) • (translationInvariant N h₀).hamiltonian +
         (t : ℂ) • (translationInvariant N h₁).hamiltonian := by
   rw [← hamiltonian_translationInvariant_smul, ← hamiltonian_translationInvariant_smul]
-  simp only [convexInteraction, ManyBody.Interaction.hamiltonian, translationInvariant_term_add,
+  simp only [convexInteraction, LocalInteraction.hamiltonian, translationInvariant_term_add,
     Finset.sum_add_distrib]
 
 /-- The kernels on a ring are constant along the segment. -/

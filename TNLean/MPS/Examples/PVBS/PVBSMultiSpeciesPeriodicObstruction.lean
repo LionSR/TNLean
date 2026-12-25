@@ -454,7 +454,7 @@ theorem toEuclideanLin_pvbsMultiRing_spinWave_exact_eigenvector (hn : 2 ≤ n) {
   have hη : IsPVBSExchangePhase η := isPVBSExchangePhase_one n
   let Ψ := pvbsMultiRingSpinWave n hn
   ext σ
-  simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+  simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
     Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
   by_cases hσ : IsRingSpinWaveCfg hn σ
   · obtain ⟨u, v, huv, hF⟩ := Finset.card_eq_two.mp hσ.1

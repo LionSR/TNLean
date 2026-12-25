@@ -71,7 +71,7 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply {N : �
     (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
     Matrix.toEuclideanLin (parentChainInteraction (pvbsTensor 0) 2 N).hamiltonian v σ =
       (∑ i : Fin (N + 1 - 2), ((σ ⟨i.val + 1, by omega⟩).val : ℂ)) * v σ := by
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
     toEuclideanLin_parentChainInteraction_term_pvbs_apply 0 hN]
   simp [← Finset.sum_mul]
@@ -181,8 +181,8 @@ theorem pvbsSiteReverseEquiv_conj_hamiltonian_parentChainInteraction
         (Matrix.toEuclideanLin (parentChainInteraction (pvbsTensor q) 2 N).hamiltonian) =
       Matrix.toEuclideanLin (parentChainInteraction (pvbsTensor q⁻¹) 2 N).hamiltonian := by
   apply LinearMap.ext; intro v; apply PiLp.ext; intro σ
-  rw [pvbsSiteReverseEquiv_conj_apply, ManyBody.Interaction.hamiltonian,
-    ManyBody.Interaction.hamiltonian, map_sum, map_sum]
+  rw [pvbsSiteReverseEquiv_conj_apply, ManyBody.LocalInteraction.hamiltonian,
+    ManyBody.LocalInteraction.hamiltonian, map_sum, map_sum]
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
     toEuclideanLin_parentChainInteraction_term_pvbs_apply _ hN]
   refine Fintype.sum_equiv Fin.revPerm _ _ fun i => ?_

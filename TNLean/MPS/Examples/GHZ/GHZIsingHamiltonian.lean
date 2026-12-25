@@ -263,7 +263,7 @@ theorem isingHamiltonian_eq_diagonal {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
       ext
       simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : 1 < N)]
     rw [h0, h1]
-  rw [isingHamiltonian, ManyBody.Interaction.hamiltonian]
+  rw [isingHamiltonian, ManyBody.LocalInteraction.hamiltonian]
   simp_rw [hterm]
   ext σ τ
   by_cases hστ : σ = τ
