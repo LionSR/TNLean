@@ -18,23 +18,21 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# Low-rank all-singular foundations and rank-three invertible-square lemma on `M_4(ℂ)`
+# Low-rank all-singular foundations on `M_4(ℂ)`
 
 Develops the elementary algebraic foundations for the classification of kernel-free
-all-singular subspaces of `M_4(ℂ)` and the unconditional `D = 4` root-rank bound for
+all-singular subspaces of `M_4(ℂ)`, in the context of
 de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
 1. Univariate polynomial nonvanishing and cancellation lemmas over `ℂ`.
 2. Explicit `4 × 4` row-3 cofactor determinant expansion (`det_fin_four_row3`) and the
    four block identities extracted from `det(t • diag(1, 1, 1, 0) + B) = 0`.
 3. 3-vector cross product (`cross3`) and `3 + 1` block-diagonal embedding (`blockDiag31One`).
-4. Left-right diagonal normal forms `diag(1, 1, 0, 0)` and `diag(1, 1, 1, 0)`, and `3 × 3`
-   minor rank criteria on `M_4(ℂ)`.
-5. The master rank-3 invertible-square lemma (`exists_isUnit_mem_sq_of_rank_three_mul`).
+4. The left-right diagonal normal form `diag(1, 1, 1, 0)` on `M_4(ℂ)`.
 
-**Scope restriction (algebraic `M_4(ℂ)` foundation):** Provides the polynomial, low-rank,
-normal-form, and rank-3 invertible-square results used to resolve `D = 4` and multi-4-block
-roots for arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+**Scope restriction (algebraic `M_4(ℂ)` foundation):** Provides the polynomial and normal-form
+results used in the classification of the all-singular subspaces of `M_4(ℂ)`, in the context of
+arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 @[expose] public section
@@ -323,16 +321,6 @@ private theorem exists_units_mul_eq_diag_of_rank_fin_four {A : Mat4} {r s : ℕ}
       simpa [Q, hb, Matrix.mulVec, dotProduct] using hk0,
     ← Matrix.mul_assoc, hP₀iP₀, Matrix.one_mul]
 
-/-- Left-right normal form `diag(1, 1, 0, 0)` for a rank-2 matrix in `M_4(ℂ)`. -/
-theorem exists_units_mul_eq_diag1100 {A : Matrix (Fin 4) (Fin 4) ℂ}
-    (hRank : finrank ℂ (LinearMap.range A.mulVecLin) = 2) :
-    ∃ P Q : Matrix (Fin 4) (Fin 4) ℂ,
-      IsUnit P ∧ IsUnit Q ∧ P * A * Q = Matrix.diagonal ![1, 1, 0, 0] := by
-  obtain ⟨P, Q, hP, hQ, hEq⟩ :=
-    exists_units_mul_eq_diag_of_rank_fin_four (r := 2) (s := 2) rfl hRank
-  exact ⟨P, Q, hP, hQ,
-    hEq.trans (congrArg Matrix.diagonal (funext fun i => by fin_cases i <;> simp))⟩
-
 /-- Left-right normal form `diag(1, 1, 1, 0)` for a rank-3 matrix in `M_4(ℂ)`. -/
 theorem exists_units_mul_eq_diag1110 {A : Matrix (Fin 4) (Fin 4) ℂ}
     (hRank : finrank ℂ (LinearMap.range A.mulVecLin) = 3) :
@@ -399,88 +387,5 @@ theorem blockDiag31One_conj_diag1110 {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT
       blockDiag31One_last_castSucc, hEntry, Matrix.diagonal_apply, hd, hl, mul_zero, zero_mul,
       Finset.sum_const_zero, Fin.castSucc_inj, Fin.castSucc_ne_last, ite_true, ite_false,
       (Fin.castSucc_ne_last _).symm]
-
-/-- If a `3 × 3` submatrix of `M ∈ M_4(ℂ)` has nonzero determinant, then `rank M ≥ 3`. -/
-theorem finrank_range_ge_three_of_submatrix_det_ne_zero {M : Matrix (Fin 4) (Fin 4) ℂ}
-    {r c : Fin 3 → Fin 4} (hdet : (M.submatrix r c).det ≠ 0) :
-    3 ≤ finrank ℂ (LinearMap.range M.mulVecLin) := by
-  let pr : Vec4 →ₗ[ℂ] (Fin 3 → ℂ) := ⟨⟨fun v i => v (r i), fun _ _ => rfl⟩, fun _ _ => rfl⟩
-  have hTop : (LinearMap.range M.mulVecLin).map pr = ⊤ := eq_top_iff.mpr fun v _ => by
-    obtain ⟨⟨B, Bi, hBBi, _⟩, hBeq⟩ :=
-      (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)
-    have hB : B = M.submatrix r c := hBeq
-    let z : Fin 3 → ℂ := Bi *ᵥ v
-    refine ⟨M *ᵥ (∑ j : Fin 3, z j • Pi.single (c j) 1), ⟨_, rfl⟩, funext fun i => ?_⟩
-    change (M *ᵥ (∑ j : Fin 3, z j • Pi.single (c j) 1)) (r i) = v i
-    rw [Matrix.mulVec_sum]
-    have hEq' : (∑ j : Fin 3, (M *ᵥ (z j • Pi.single (c j) (1 : ℂ)))) (r i) = (B *ᵥ z) i := by
-      simp only [Finset.sum_apply, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul,
-        Matrix.mulVec_single_one, Matrix.mulVec, dotProduct]
-      exact Finset.sum_congr rfl fun j _ => by rw [hB]; simp [Matrix.submatrix_apply, mul_comm]
-    rw [hEq', show B *ᵥ z = v by simp [z, Matrix.mulVec_mulVec, hBBi]]
-  have h3 : 3 = finrank ℂ ((LinearMap.range M.mulVecLin).map pr) := by
-    rw [hTop, finrank_top, Module.finrank_fin_fun]
-  exact h3.le.trans (Submodule.finrank_map_le _ _)
-
-/-! ## Master rank-3 invertible-square lemma -/
-
-/-- **Master rank-3 invertible-square lemma on `M_4(ℂ)`.**
-If `A, X, B, Y ∈ S ⊆ M_4(ℂ)` satisfy `rank(A * X) = 3`, `(A * X)ᵀ *ᵥ y₀ = 0`, `(A * X) *ᵥ x₀ = 0`,
-and `y₀ ⬝ᵥ (B * Y *ᵥ x₀) ≠ 0`, then `S * S` contains an invertible matrix.
-Source context: arXiv:1708.00029, Thm. 4.1. -/
-theorem exists_isUnit_mem_sq_of_rank_three_mul
-    (S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ))
-    {A X B Y : Matrix (Fin 4) (Fin 4) ℂ} (hA : A ∈ S) (hX : X ∈ S) (hB : B ∈ S) (hY : Y ∈ S)
-    {y₀ x₀ : Fin 4 → ℂ} (hRank : finrank ℂ (LinearMap.range (A * X).mulVecLin) = 3)
-    (hy₀ : (A * X)ᵀ *ᵥ y₀ = 0) (hx₀ : (A * X) *ᵥ x₀ = 0)
-    (hne : y₀ ⬝ᵥ ((B * Y) *ᵥ x₀) ≠ 0) :
-    ∃ G ∈ (S * S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ)), IsUnit G := by
-  obtain ⟨P, Q, ⟨⟨P, Pinv, hPPi, hPiP⟩, rfl⟩, ⟨⟨Q, Qinv, hQQi, hQiQ⟩, rfl⟩, hEq⟩ :=
-    exists_units_mul_eq_diag1110 hRank
-  let E : Mat4 := Matrix.diagonal ![1, 1, 1, 0]
-  change P * (A * X) * Q = E at hEq
-  let u : Vec4 := Qinv *ᵥ x₀; let w : Vec4 := Pinvᵀ *ᵥ y₀
-  have hu : E *ᵥ u = 0 := by
-    rw [← hEq, Matrix.mul_assoc P (A * X) Q, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-      show Q *ᵥ u = x₀ by simp [u, Matrix.mulVec_mulVec, hQQi], hx₀, Matrix.mulVec_zero]
-  have hw : E *ᵥ w = 0 := by
-    have hEt : Eᵀ = E := Matrix.diagonal_transpose _
-    rw [← hEt, ← hEq, Matrix.transpose_mul, Matrix.transpose_mul, ← Matrix.mulVec_mulVec,
-      ← Matrix.mulVec_mulVec,
-      show Pᵀ *ᵥ w = y₀ by simp [w, Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hPiP],
-      hy₀, Matrix.mulVec_zero]
-  have hu012 : u 0 = 0 ∧ u 1 = 0 ∧ u 2 = 0 := by
-    refine ⟨?_, ?_, ?_⟩ <;> [have h := congrFun hu 0; have h := congrFun hu 1;
-      have h := congrFun hu 2] <;> simpa [E, Matrix.mulVec_diagonal] using h
-  have hw012 : w 0 = 0 ∧ w 1 = 0 ∧ w 2 = 0 := by
-    refine ⟨?_, ?_, ?_⟩ <;> [have h := congrFun hw 0; have h := congrFun hw 1;
-      have h := congrFun hw 2] <;> simpa [E, Matrix.mulVec_diagonal] using h
-  let M : Mat4 := P * (B * Y) * Q
-  have hM33 : M 3 3 ≠ 0 := by
-    have hdot : y₀ ⬝ᵥ ((B * Y) *ᵥ x₀) = w 3 * M 3 3 * u 3 := by
-      have hx : x₀ = Q *ᵥ u := by simp [u, Matrix.mulVec_mulVec, hQQi]
-      have hy : y₀ = Pᵀ *ᵥ w := by
-        simp [w, Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hPiP]
-      have h1 : y₀ ⬝ᵥ ((B * Y) *ᵥ x₀) = w ⬝ᵥ (M *ᵥ u) := by
-        calc y₀ ⬝ᵥ ((B * Y) *ᵥ x₀)
-            = (w ᵥ* P) ⬝ᵥ ((B * Y * Q) *ᵥ u) := by
-                rw [hx, hy, Matrix.mulVec_transpose, Matrix.mulVec_mulVec]
-          _ = w ⬝ᵥ (P *ᵥ ((B * Y * Q) *ᵥ u)) := (Matrix.dotProduct_mulVec w P _).symm
-          _ = w ⬝ᵥ (M *ᵥ u) := by rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc]
-      rw [h1]; simp [dotProduct, Matrix.mulVec, Fin.sum_univ_four, hu012.1, hu012.2.1, hu012.2.2,
-        hw012.1, hw012.2.1, hw012.2.2, mul_assoc]
-    intro h0; rw [h0, mul_zero, zero_mul] at hdot; exact hne hdot
-  by_contra! hNoUnit
-  have hDet (t : ℂ) : (t • E + M).det = 0 := by
-    have hmem : t • (A * X) + B * Y ∈ S * S :=
-      (S * S).add_mem ((S * S).smul_mem t (Submodule.mul_mem_mul hA hX))
-        (Submodule.mul_mem_mul hB hY)
-    have hs : (t • (A * X) + B * Y).det = 0 := by
-      have h := hNoUnit _ hmem
-      rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at h
-    have hPQ : t • E + M = P * (t • (A * X) + B * Y) * Q := by
-      rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, hEq]
-    rw [hPQ, Matrix.det_mul, Matrix.det_mul, hs, mul_zero, zero_mul]
-  exact hM33 (det_add_diag1110_identities M hDet).1
 
 end Matrix
