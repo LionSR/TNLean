@@ -1352,7 +1352,6 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
         TNLean.PEPS.kronecker_mul_symProjectorEight,
         TNLean.PEPS.symProjectorEight_mul_kronecker,
         TNLean.PEPS.symProjectorEight_mul_legKronecker,
-        TNLean.PEPS.spinFourProjector_mul_isometryConjTranspose,
         TNLean.PEPS.spinFourProjector_conjTranspose,
         TNLean.PEPS.spinFourProjector_mul_self,
         TNLean.PEPS.spinFourProjector_posSemidef,
@@ -1369,9 +1368,6 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     Consequently, $P_{S=4}$ is a Hermitian positive semidefinite projection
     satisfying
     \begin{align}
-        P_{S=4}(V^\dagger\otimes V^\dagger)   & =
-        (V^\dagger\otimes V^\dagger)\Pi_{\mathrm{sym}}^{(8)},
-        \label{eq:peps_aklt_p4_intertwine}                             \\
         \dim\operatorname{im}P_{S=4}          & =\tr P_{S=4}=9=2(4)+1,
         \notag                                                         \\
         (D^{(2)}(U)\otimes D^{(2)}(U))P_{S=4} & =
@@ -1404,13 +1400,139 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $(U^{\otimes 4}\otimes U^{\otimes 4})\Pi_{\mathrm{sym}}^{(8)}$.
 
     Inserting $VV^\dagger=\Pi_{\mathrm{sym}}$ (Lemma~\ref{lem:peps_aklt_spin2_isometry})
-    together with the absorption identities yields (\ref{eq:peps_aklt_p4_intertwine}),
-    Hermiticity, idempotency $P_{S=4}^2=P_{S=4}$ (hence positive semidefiniteness
+    together with the absorption identities yields Hermiticity, idempotency
+    $P_{S=4}^2=P_{S=4}$ (hence positive semidefiniteness
     $P_{S=4}=P_{S=4}^\dagger P_{S=4}$), and
     $\dim\operatorname{im}P_{S=4}=\tr P_{S=4}=\tr\Pi_{\mathrm{sym}}^{(8)}=9$.
     Finally, writing $D^{(2)}(U)\otimes D^{(2)}(U)=(V\otimes V)^\dagger(U^{\otimes 4}\otimes U^{\otimes 4})(V\otimes V)$
     and commuting $U^{\otimes 4}\otimes U^{\otimes 4}$ past $\Pi_{\mathrm{sym}}^{(8)}$
     establishes $SU(2)$-invariance.
+\end{proof}
+
+\begin{definition}[Valence-bond ground space of a graph]%
+    \label{def:peps_vb_ground_space}
+    \lean{TNLean.PEPS.ValenceBond.topSpinProjector,
+        TNLean.PEPS.ValenceBond.topSpinVector,
+        TNLean.PEPS.ValenceBond.bondProjector,
+        TNLean.PEPS.ValenceBond.groundSpace,
+        TNLean.PEPS.ValenceBond.polynomial,
+        TNLean.PEPS.ValenceBond.edgeProduct}
+    \leanok
+    Let $G$ be a finite simple graph and put a spin $n_v/2$, with basis
+    $\ket0,\dots,\ket{n_v}$, at every vertex $v$. For $u\ne v$ let $P_{uv}$ be the
+    projector onto the highest total spin $(n_u+n_v)/2$ of $u$ and $v$, whose range
+    is spanned by the weight vectors
+    \begin{align}
+        w_k=\sum_{i+j=k}\sqrt{\tbinom{n_u}{i}\tbinom{n_v}{j}}\,\ket{i,j},
+        \qquad 0\le k\le n_u+n_v,
+        \notag
+    \end{align}
+    namely $P_{uv}=\sum_k\binom{n_u+n_v}{k}^{-1}\ket{w_k}\bra{w_k}$.
+    The ground space is $\bigcap_{uv\in E(G)}\ker P_{uv}$. The polynomial of a
+    vector $\psi$ and the edge product of $G$ are
+    \begin{align}
+        f_\psi=\sum_\sigma\psi(\sigma)
+        \prod_v\sqrt{\tbinom{n_v}{\sigma_v}}\,X_v^{\sigma_v},
+        \qquad
+        \Delta_G=\prod_{uv\in E(G),\,u<v}(X_u-X_v).
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[The highest-spin projector]%
+    \label{lem:peps_vb_projector}
+    \lean{TNLean.PEPS.ValenceBond.topSpinVector_dotProduct_self,
+        TNLean.PEPS.ValenceBond.topSpinProjector_mulVec_apply,
+        TNLean.PEPS.ValenceBond.topSpinProjector_mulVec_topSpinVector,
+        TNLean.PEPS.ValenceBond.topSpinProjector_isHermitian,
+        TNLean.PEPS.ValenceBond.topSpinProjector_mul_self,
+        TNLean.PEPS.ValenceBond.range_topSpinProjector}
+    \leanok
+    \uses{def:peps_vb_ground_space}
+    The weight vectors satisfy $\|w_k\|^2=\binom{n_u+n_v}{k}$, and $P_{uv}$ is the
+    orthogonal projector onto their span.
+\end{lemma}
+\begin{proof}\leanok
+    The norm is Vandermonde's identity
+    $\sum_{i+j=k}\binom{n_u}{i}\binom{n_v}{j}=\binom{n_u+n_v}{k}$. The $w_k$ are
+    pairwise orthogonal since their supports are disjoint. Hence $P_{uv}w_k=w_k$,
+    and the range of $P_{uv}$ is the span of the $w_k$.
+\end{proof}
+
+\begin{lemma}[One edge]%
+    \label{lem:peps_vb_bond}
+    \lean{TNLean.PEPS.ValenceBond.polynomial_injective,
+        TNLean.PEPS.ValenceBond.mem_range_polynomial_iff,
+        TNLean.PEPS.ValenceBond.bondProjector_mulVec_eq_zero_iff}
+    \leanok
+    \uses{def:peps_vb_ground_space}
+    The map $\psi\mapsto f_\psi$ is a linear isomorphism onto the polynomials of
+    degree at most $n_v$ in $X_v$ for every $v$. For $u\ne v$, $P_{uv}\psi=0$ if and
+    only if $X_u-X_v$ divides $f_\psi$.
+\end{lemma}
+\begin{proof}\leanok
+    The first claim holds because the binomial coefficients are nonzero. Put
+    $X_u=X_v$ in $f_\psi$. For $i+j=k$ and fixed labels of the other vertices, the
+    coefficient of $X_v^k$ times the monomial of these labels is a nonzero multiple
+    of $\sum_{i+j=k}\sqrt{\binom{n_u}{i}\binom{n_v}{j}}\,\psi(i,j,\dots)$. These sums
+    all vanish if and only if $P_{uv}\psi=0$. A polynomial vanishes at $X_u=X_v$ if
+    and only if $X_u-X_v$ divides it.
+\end{proof}
+
+\begin{theorem}[Valence-bond ground space]%
+    \label{thm:peps_vb_ground_space}
+    \lean{TNLean.PEPS.ValenceBond.mem_groundSpace_iff,
+        TNLean.PEPS.ValenceBond.map_polynomial_groundSpace,
+        TNLean.PEPS.ValenceBond.finrank_groundSpace,
+        TNLean.PEPS.ValenceBond.groundSpace_eq_bot,
+        TNLean.PEPS.ValenceBond.finrank_groundSpace_eq_one}
+    \leanok
+    \uses{def:peps_vb_ground_space}
+    A vector $\psi$ is in the ground space if and only if $\Delta_G$ divides
+    $f_\psi$. If $n_v\ge\deg v$ for every $v$, the ground space has dimension
+    \begin{align}
+        \prod_v(n_v-\deg v+1),
+        \notag
+    \end{align}
+    and in particular dimension $1$ if $n_v=\deg v$ for every $v$. If
+    $n_v<\deg v$ for some $v$, the ground space is zero.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_vb_bond}
+    By Lemma~\ref{lem:peps_vb_bond}, $\psi$ is in the ground space if and only if
+    every factor $X_u-X_v$ of $\Delta_G$ divides $f_\psi$. Divide by the factors one
+    after the other. If $f_\psi=g\prod_{e\in S}(X_a-X_b)$ and $uv\notin S$, no factor
+    with $e\in S$ vanishes at $X_u=X_v$, so $g$ does, and $X_u-X_v$ divides $g$.
+    Hence $\Delta_G$ divides $f_\psi$. The degree of $\Delta_G$ in $X_v$ is $\deg v$,
+    and degrees add for nonzero polynomials. So the ground space is isomorphic to
+    the polynomials $g$ of degree at most $n_v-\deg v$ in every $X_v$, and there is
+    no $g\ne0$ if some $n_v-\deg v$ is negative.
+\end{proof}
+
+\begin{lemma}[The polynomial of the AKLT PEPS]%
+    \label{lem:peps_aklt_spin2_polynomial}
+    \lean{TNLean.PEPS.spinFourProjector_eq_topSpinProjector,
+        TNLean.PEPS.akltBondProjector_eq_bondProjector,
+        TNLean.PEPS.polynomial_akltSpin2PEPS}
+    \leanok
+    \uses{def:peps_vb_ground_space,def:peps_aklt_parent_hamiltonian,def:peps_aklt_spin2_tensor}
+    With $n_v=4$ at every site, $P_{S=4}^{(u,v)}=P_{uv}$. For $w,h\ge3$ the
+    polynomial of $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}$ is
+    \begin{align}
+        \prod_v\bigl(X_{v+(1,0)}-X_v\bigr)\bigl(X_{v+(0,1)}-X_v\bigr).
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_aklt_state,lem:peps_aklt_spin2_isometry}
+    There are $\binom4m$ labels $s\in\{0,1\}^4$ with $|s|=m$, so
+    $\sum_sV_{s,m}=\sqrt{\binom4m}$, and the entries of $P_{S=4}$ follow from its
+    definition. Applying $V^\dagger$ at every site of
+    Lemma~\ref{thm:peps_aklt_state} writes the state as a sum over the labels $\tau$
+    of the four legs of every site. Since
+    $\sum_m\sqrt{\binom4m}\,V^\dagger_{m,s}X^m=X^{|s|}$, the term of $\tau$ gives
+    $\prod_vX_v^{|\tau_v|}$ times the singlet entries. The sum factorizes over the
+    bonds, and the bond from $u$ to $v$ gives $X_v-X_u$.
 \end{proof}
 
 \begin{theorem}[Frustration-free ground state of the AKLT torus parent Hamiltonian]%
@@ -1454,11 +1576,10 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
         \notag
     \end{align}
     for every site $u$ \cite{AKLT1987Rigorous,AKLT1988ValenceBond,Cirac2021Matrix}.
-    Uniqueness of the zero-energy ground state on the torus is not claimed here.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:peps_aklt_parent_hamiltonian,lem:peps_aklt_spin2_isometry,lem:peps_aklt_spin4_projector,thm:peps_aklt_state}
+    \uses{def:peps_aklt_parent_hamiltonian,lem:peps_aklt_spin2_isometry,lem:peps_aklt_spin4_projector,thm:peps_aklt_state,lem:peps_aklt_spin2_polynomial,lem:peps_vb_bond}
     For $u\neq v$, the matrix identities of Lemma~\ref{lem:peps_aklt_spin4_projector}
     lift sitewise to $P_{S=4}^{(u,v)}$, making each bond term and hence
     $H_{\mathrm{AKLT}}$ Hermitian and positive semidefinite. For any vector $\psi$,
@@ -1474,21 +1595,37 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     For $w,h\ge 3$, applying $(V^{\otimes |V_{\mathrm{tor}}|})^\dagger$ to
     Lemma~\ref{thm:peps_aklt_state} via Lemma~\ref{lem:peps_aklt_spin2_isometry}
     and contracting $V^\dagger\Pi_{\mathrm{sym}}=V^\dagger$ at each site gives
-    (\ref{eq:peps_aklt_spin2_singlet}). Applying $P_{S=4}^{(u,v)}$ to
-    (\ref{eq:peps_aklt_spin2_singlet}) sums $P_{S=4}$ against
-    $V^\dagger_{\sigma_u,\tau_u}V^\dagger_{\sigma_v,\tau_v}$, which by
-    (\ref{eq:peps_aklt_p4_intertwine}) of Lemma~\ref{lem:peps_aklt_spin4_projector}
-    replaces that factor with
-    $((V^\dagger\otimes V^\dagger)\Pi_{\mathrm{sym}}^{(8)})_{(\sigma_u,\sigma_v),(\tau_u,\tau_v)}$.
-    For a horizontal bond $v=u+(1,0)$ (connecting leg $1$ at $u$ to leg $3$ at
-    $v$) or a vertical bond $v=u+(0,1)$ (connecting leg $0$ at $u$ to leg $2$ at
-    $v$), the involution on $\tau$ that exchanges those two half-edge bits
-    preserves the eight-qubit weight $|(\tau_u,\tau_v)|$ (hence preserves the
-    $\Pi_{\mathrm{sym}}^{(8)}$ factor) and leaves all other sites and bond
-    factors unchanged, while replacing the connecting factor $Y_{a,b}$ by
-    $Y_{b,a}=-Y_{a,b}$. Reindexing the sum over $\tau$ by this involution negates
-    the sum, which therefore vanishes identically on every horizontal and
-    vertical bond and gives $H_{\mathrm{AKLT}}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}=0$.
+    (\ref{eq:peps_aklt_spin2_singlet}). By
+    Lemma~\ref{lem:peps_aklt_spin2_polynomial} the factor of every bond divides
+    the polynomial of $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}$. By
+    Lemma~\ref{lem:peps_vb_bond} each bond term therefore annihilates the state,
+    and so does $H_{\mathrm{AKLT}}$.
+\end{proof}
+
+\begin{theorem}[Uniqueness of the AKLT ground state on the torus]%
+    \label{thm:peps_aklt_unique}
+    \lean{TNLean.PEPS.stateCoeff_akltSpin2PEPS_ne_zero,
+        TNLean.PEPS.ker_akltParentHamiltonian_eq_groundSpace,
+        TNLean.PEPS.ker_akltParentHamiltonian}
+    \leanok
+    \uses{def:peps_aklt_parent_hamiltonian,def:peps_aklt_spin2_tensor,def:peps_vb_ground_space}
+    For $w,h\ge3$, $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}\ne0$ and
+    \begin{align}
+        \ker H_{\mathrm{AKLT}}=\C\,\ket{\Psi_{\mathrm{AKLT}}^{(2)}}.
+        \notag
+    \end{align}
+    The review states without proof that the two-dimensional AKLT state on the
+    square lattice is a unique ground state \cite{Cirac2021Matrix}. The gap of
+    $H_{\mathrm{AKLT}}$ is not treated.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_aklt_parent_hamiltonian_ff,lem:peps_aklt_spin2_polynomial,thm:peps_vb_ground_space}
+    The polynomial in Lemma~\ref{lem:peps_aklt_spin2_polynomial} is a product of
+    nonzero factors, so the state is nonzero. By
+    Theorem~\ref{thm:peps_aklt_parent_hamiltonian_ff} the kernel of
+    $H_{\mathrm{AKLT}}$ is the common kernel of the bond terms and contains the
+    state. Every site of the torus has four neighbours, and $n_v=4$. Hence the
+    common kernel is one-dimensional by Theorem~\ref{thm:peps_vb_ground_space}.
 \end{proof}
 
 \section{The RVB state}%
