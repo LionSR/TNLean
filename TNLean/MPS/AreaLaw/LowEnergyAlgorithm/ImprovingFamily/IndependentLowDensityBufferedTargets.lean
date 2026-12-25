@@ -121,7 +121,7 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
   unfold HasBufferedLowEnergyTargets
   intro k A Cross Y K B
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0, hE04, hnorm, hpos, hres⟩ :=
+    hE0, hE04, hnorm, hpos, -, hres⟩ :=
     exists_five_region_independent_truncation_residual L q a b ell t
       (by omega) hell ht (hab.trans (Nat.le_succ b))
       (hbL.trans (Nat.sub_le L 1)) Φ h0 h1
