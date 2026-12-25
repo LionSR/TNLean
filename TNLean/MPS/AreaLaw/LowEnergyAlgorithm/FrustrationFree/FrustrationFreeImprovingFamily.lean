@@ -460,27 +460,12 @@ private theorem exists_short_word_family {J EE : Type*} [Fintype J] [DecidableEq
           (⨆ w : Fin k → Fin N, S.map ((List.ofFn fun j ↦
             Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W (w j))).prod :
               EuclideanSpace ℂ (J → Fin q) →ₗ[ℂ] EuclideanSpace ℂ (J → Fin q))) G := by
-  obtain ⟨A, hA⟩ := exists_matrixUnit_spanning_family
+  obtain ⟨A, hA⟩ := exists_clm_spanning_family
     (EuclideanSpace.basisFun (J → Fin q) ℂ).toBasis (N := N) (by simpa using hN)
-  refine ⟨fun j ↦ (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q)).symm (A j), ?_⟩
-  intro G k S δ hS hδ
+  refine ⟨fun j ↦ (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q)).symm (A j),
+    fun G k S δ hS hδ ↦ ?_⟩
   simp only [StarAlgEquiv.apply_symm_apply]
-  have hδ2 : 0 < (1 - δ) ^ 2 := pow_pos (sub_pos.2 hδ) 2
-  rcases k with _ | k
-  · simp only [List.ofFn_zero, List.prod_nil, ContinuousLinearMap.toLinearMap_one,
-      Module.End.one_eq_id, Submodule.map_id, iSup_const, pow_zero]
-    refine hS.of_le ?_
-    rcases le_total δ 0 with hδ0 | hδ0
-    · exact hδ0.trans (by positivity)
-    · rw [le_div_iff₀ hδ2]
-      nlinarith only [hδ, hδ0, mul_nonneg hδ0 (sub_pos.2 hδ).le]
-  by_cases hG : G = ⊥
-  · subst hG
-    refine Submodule.isCloseTo_iff.mpr fun v hv ↦ ?_
-    simp [(Submodule.mem_bot ℂ).mp hv]
-  have hS0 : S ≠ ⊥ := Submodule.isViable_ne_bot_of_target_ne_bot hS hδ hG
-  rw [Submodule.iSup_map_word_eq_top A S (hA S hS0) (hA ⊤ (ne_bot_of_le_ne_bot hS0 le_top)) k]
-  exact Submodule.isViable_top _ (by positivity) G
+  exact Submodule.isViable_iSup_map_words_of_spanning hA G hΔ.le k S hS hδ
 
 /-- The improving family for projector terms with a prescribed kernel; the range-projection
 reduction of ALVV, arXiv:1602.08828v2, line 1457, is applied in
