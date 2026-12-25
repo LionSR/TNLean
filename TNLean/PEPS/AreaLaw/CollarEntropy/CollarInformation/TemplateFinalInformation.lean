@@ -133,8 +133,8 @@ theorem sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit
   simp only [roundedLogRadius, ← hmScale, ← hDScale, ← hKScale, ← hr] at hscales
   exact hsource Ce hCe Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor
       ((le_max_left _ _).trans hn) hr
-    hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix
-    hscales.1 hscales.2.1 hscales.2.2.1
+    hmScale hDScale (by rw [hKScale, hmScale]; rfl) hCeq hsize hdepth hrows hmult hclear
+    htargetEntropy hprefix hscales.1 hscales.2.1 hscales.2.2.1
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan
 

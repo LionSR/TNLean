@@ -45,76 +45,79 @@
 \begin{lemma}[Paper-rate charge energy and sharp comparison]
     \label{thm:arealaw-source-selected-sharp-energy}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_energy_explicit,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceSelectedSharpEnergyThreshold,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.two_le_sourceSelectedSharpEnergyThreshold}
     \leanok
-    Use the same original gapped-ground-state, graph, anchor, depth,
-    whole-row geometry, target-volume, clearance and scale premises
-    as the concrete source-density theorem.  Fix $C_1>0$ and its anchor
-    multiplicity before all thresholds.  Fix $P\geq\nu$.
-    The positive source constants, real round-energy coefficients and
-    exponents, and cap constants $C\geq1$, $C_l\geq0$ precede the
-    nonnegative entropy coefficient $C_e$, which precedes the enlarged
-    size threshold.  The original target and prefix bounds are
+    \uses{thm:arealaw-source-charge-selection}
+    Take the scanner exponents $\ell=10^{-5}$, $\kappa=10^{-6}$, $\mu=1/4$,
+    $\nu=10^{-3}$, $e_{\mathrm{box}}=2\cdot10^{-6}$, and put
+    $\omega=1/20000$. The constants $C_{\rm tr},C_{\rm target},c_t$ of
+    Lemma~\ref{thm:arealaw-source-charge-selection} and the constant $C_B$ of
+    Lemma~\ref{thm:al_scan_common_status_budget} are fixed first; then, for
+    every $C_e\geq0$, there is a threshold $N\geq2$, preceding every finite
+    physical instance, as follows. Let $n\geq N$, assume the geometric
+    hypotheses and scales of Lemma~\ref{thm:arealaw-source-charge-selection},
+    in particular $2r_0\leq D$, $1\leq D$ and $4D\leq m$, and
     \begin{align}
         S(\Omega_X) & \leq C_en^{1+e_{\mathrm{box}}},                        &
         S(\Omega_{\{0<\mathrm{depth}\leq j\}\cap A})
                     & \leq C_e(nL^{e_{\mathrm{box}}}+n)\quad(0\leq j\leq L).
     \end{align}
-    Then one truncated state, one target window and one physical label
-    sequence precede every weight $1\leq W\leq n^\omega$.
-    Retain $2r_0\leq D$, $4D\leq m$ and
-    $a\,\mathrm{transportLogDimBound}(q,r_0)\leq c_t$ for $a=W/K$.
-    For each fixed admissible instance and weight, eventually there is a
-    charge point $(s,p)$ for the same prevector with
+    Then $K\geq1$, and the truncated vector $\widetilde\Omega$ with energy
+    $e_t$, its typical set $E$ with $d=|E|$ and mass $z$, and the labels
+    $\lambda_k$ of Lemma~\ref{thm:arealaw-source-charge-selection} are fixed
+    before the weight. Let $1\leq W\leq n^\omega$ and $a=W/K$ satisfy
+    $a\ell_{\dim}\leq c_t$, and put $B=C_BnD(\log n)^{12}$,
+    $C_0=512\mathrm e(2/g)$ and $K_{\mathrm{mom}}=C_0B$. There are
+    $\mathrm{rem}_k\geq0$ with $\mathrm{rem}_k\to0$ and comparison remainders
+    tending to zero such that, for all sufficiently large $k$, some charge
+    point $(s,p)$ satisfies
     \begin{align}
         p                         & \in[n^{-\nu},2n^{-\nu}],     &
         0\leq\frac{Q_k(s,p)}{KnD} & \leq n^{-8\nu},\nonumber       \\
         0\leq\delta_k(s,p)
-                                  & :=\frac{\mu_k(s,p)-e_0}{g/2}
+                                  & :=\frac{\mu_k(s,p)-e_t}{g/2}
         \leq n^{-1/2000}+\frac{\mathrm{rem}_k}{g/2}.
         \label{eq:arealaw-source-selected-energy-power}
     \end{align}
-    The original cap-based energy inequality is also retained.
-    In the full sharp comparison, the factor multiplying
-    $\max\{0,2S'+g_{\max}\}/\tau$ is replaced by this derived energy
-    upper bound, for every $0<\tau\leq1/2$ at the same point.
-    All other entropy, mass, moment and replica-remainder terms remain
-    unchanged, including the loss $37K_{\mathrm{mom}}a$.
+    At the same point, for every $0<\tau\leq1/2$, the sharp comparison
+    (\ref{eq:arealaw-actual-sharp-comparison}) holds with this
+    $K_{\mathrm{mom}}$ and with $\delta$ replaced by the upper bound in
+    (\ref{eq:arealaw-source-selected-energy-power}).
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:arealaw-source-selected-sharp-comparison,thm:arealaw-target-entropy-transfer,thm:area_law_selected_schmidt_entropy_bounds,thm:al_scan_transport_coefficients_log,thm:arealaw-selected-density-eight-nu,thm:al_scan_actual_charge_energy_coefficients,thm:arealaw-selected-energy-decay}
-    Transferring the original target entropy to the truncated state from the
-    initial source selected-comparison theorem and combining it with the
-    selected-dimension estimate on the same spectral window allows the
-    eight-nu density closure to act directly on the initial endpoint and
-    selection bound while preserving its chosen interval and selected point.
+    \uses{thm:arealaw-source-charge-selection,thm:al_scan_supplied_status_moments,thm:al_moment_weight_smallness,thm:arealaw-sharp-smallness,thm:arealaw-actual-sharp-comparison,thm:arealaw-target-entropy-transfer,thm:area_law_selected_schmidt_entropy_bounds,thm:al_scan_transport_coefficients_log,thm:arealaw-selected-density-eight-nu,thm:al_scan_actual_charge_energy_coefficients,thm:arealaw-selected-energy-decay}
+    Fix any $P\geq\nu$. Lemma~\ref{thm:arealaw-source-charge-selection} on the
+    interval $[n^{-\nu},2n^{-\nu}]$ gives the vector, the labels and the
+    selected point. The final exponents satisfy
+    $\omega+(1+\kappa)/2<1-\ell-\mu$, so
+    Lemma~\ref{thm:al_moment_weight_smallness} gives $K\geq1$ and
+    $10a\sqrt B\leq\min\{c_0,1\}$ with $c_0=(32\sqrt{1+2/g})^{-1}$;
+    Lemma~\ref{thm:arealaw-sharp-smallness} turns this into
+    $10a\leq c_0/\sqrt B$ and $10a\leq1$. By
+    Lemma~\ref{thm:al_scan_supplied_status_moments} the marginal-moment bounds
+    hold for $\widetilde\Omega$ on $|u|\leq c_0/\sqrt B$, and
+    Lemma~\ref{thm:arealaw-actual-sharp-comparison} gives the sharp comparison
+    at every charge point, with $\delta=\delta_k$.
 
-    The charge-defect nonnegativity theorem gives $Q_k\geq0$.
-    Its eighth root is at most $n^{-\nu}$.  Since $P\geq\nu$ and
-    $p\leq2n^{-\nu}$, the energy bracket is at most $4n^{-\nu}$.
-    The ceiling bound gives $D\leq2n^\kappa$, while $W\leq n^\omega$.
-    The cap is therefore at most
-    $16C n^{-111/125000}(\log n)^{C_l}$.
-    The positive margin $97/250000$ absorbs these fixed coefficients
-    and logarithms, as well as the fixed gap normalization.
-    The same source ground energy obeys $e_0\leq n^{-1000}$ and is
-    absorbed separately.  The replica remainder remains divided by the
-    same gap, with no size-dependent rate claimed.  Monotonicity in the
-    nonnegative sharp-comparison factor proves its stated strengthening.
+    The entropy bound on $X$ passes to $\widetilde\Omega$, and
+    $\log d$ differs from $S_{\widetilde\Omega}(X)$ by at most
+    $n^{3/5}-\log z$, so
+    Lemma~\ref{thm:arealaw-selected-density-eight-nu} bounds the density at
+    the selected point by $n^{-8\nu}$. Its eighth root is at most $n^{-\nu}$.
+    Since $P\geq\nu$ and $p\leq2n^{-\nu}$, the energy bracket is at most
+    $4n^{-\nu}$. As $D\leq2n^\kappa$ and $W\leq n^\omega$, the energy cap is at
+    most $16C n^{-111/125000}(\log n)^{C_l}$, and the margin $97/250000$
+    absorbs the fixed coefficients, the logarithms and the gap. The ground
+    energy $e_t\leq n^{-1000}$ is absorbed separately. The sharp comparison is
+    monotone in the factor multiplying $\max\{0,2S'+g_{\max}\}/\tau$, so
+    $\delta_k$ may be replaced by its upper bound.
 \end{proof}
 
-The manuscript writes its averaging interval as $[\epsilon/2,\epsilon]$
-and finally takes $\epsilon=n^{-\nu}$.  This theorem uses the valid
-alternative $[n^{-\nu},2n^{-\nu}]$, corresponding to rescaling that
-averaging parameter by two.  The factor $p\leq2n^{-\nu}$ is retained
-explicitly in the cap, and the threshold ensures $2n^{-\nu}<1$.
-The geometric and entropy hypotheses and selected interval are unchanged.
-The energy corollary fixes $P\geq\nu$ and uses a stronger consequence
-of the existing strict density margins.  The replica
-threshold still follows the physical instance and weight.  The entropy
-bounds needed to close the remaining comparison, safe-box telescope and
-final area law are not asserted here.
+The manuscript averages over $[\epsilon/2,\epsilon]$ and finally takes
+$\epsilon=n^{-\nu}$. The interval $[n^{-\nu},2n^{-\nu}]$ used here corresponds
+to $\epsilon=2n^{-\nu}$, and the threshold ensures $2n^{-\nu}<1$.

@@ -2635,7 +2635,6 @@ public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudge
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedEnergy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpComparison
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpEnergy
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.StrongSelectedDensityPower
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.ActualCollarInformation
@@ -2651,7 +2650,6 @@ public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpCompa
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceTargetSharpMoments
 public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
 public import TNLean.PEPS.AreaLaw.FrustrationFreeAreaLaw
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
