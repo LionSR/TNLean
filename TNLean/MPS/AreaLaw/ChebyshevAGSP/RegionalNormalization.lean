@@ -197,6 +197,7 @@ theorem normalizedCutBlocks_posSemidef_of_core_shifts {L q : ℕ}
 
 /-- Normalizing the original chain at the actual regional minima derives
 all three positive clipped blocks and the ground energy bound \(0\le e\le6\).
+The shifts are the minima of the regional core Hamiltonians, attained at one common vector.
 The only spectral inputs describe the original chain ground vector and
 its ground lower bound. No shifted positivity or energy bound is assumed.
 Source: AKLV, Section 6.1, normalization preceding Theorem 6.1. -/
@@ -208,6 +209,9 @@ theorem exists_normalized_chain_data {L q : ℕ} [NeZero q]
     (hΩ : star Ω ⬝ᵥ Ω = 1) (heig : Φ.hamiltonian *ᵥ Ω = (E : ℂ) • Ω)
     (hlow : (Φ.hamiltonian - (E : ℂ) • 1).PosSemidef) :
     ∃ z : Fin 3 → ℝ,
+      (∀ j, (Φ.partialHamiltonian (normalizationCoreBonds a b j) - (z j : ℂ) • 1).PosSemidef) ∧
+      (∃ v : (Fin L → Fin q) → ℂ, star v ⬝ᵥ v = 1 ∧ ∀ j,
+        (Φ.partialHamiltonian (normalizationCoreBonds a b j) - (z j : ℂ) • 1) *ᵥ v = 0) ∧
       (leftCutBlock Φ a (z 0)).PosSemidef ∧
       (middleCutBlock Φ a b (z 1)).PosSemidef ∧
       (rightCutBlock Φ b (z 2)).PosSemidef ∧
@@ -253,7 +257,7 @@ theorem exists_normalized_chain_data {L q : ℕ} [NeZero q]
   obtain ⟨he0, he6⟩ := Matrix.groundEnergy_bounds_of_positive_boundary_and_zero_test
     C B 6 e hC hB hB6 v Ω hCv hv heig' hΩ hlow'
   obtain ⟨hX, hN, hY⟩ := normalizedCutBlocks_posSemidef_of_core_shifts Φ h0 a b z hz
-  exact ⟨z, hX, hN, hY, he0, he6⟩
+  exact ⟨z, hz, ⟨v, hv, hzero⟩, hX, hN, hY, he0, he6⟩
 
 end TNLean.MPS.AreaLaw.AKLV
 
@@ -284,8 +288,8 @@ noncomputable section
 namespace TNLean.MPS.AreaLaw.AKLV
 
 /-- The robustness theorem for an original nearest-neighbour chain. The
-three normalization shifts are constructed, rather than supplied with
-positivity or an energy budget. The actual separately clipped exterior
+three normalization shifts are the minima of the regional core Hamiltonians;
+their positivity and the energy bound are conclusions. The actual separately clipped exterior
 blocks have gap at least half the original gap and an exponentially
 close phase-aligned unit ground vector.
 Source: AKLV, arXiv:1301.1162v1, Theorem 6.1 and Section 6.1. -/
@@ -301,6 +305,11 @@ theorem original_chain_robustness {L q : ℕ} [NeZero q]
     (hgap : (Φ.hamiltonian - (E : ℂ) • 1 - (g : ℂ) •
       (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef) :
     ∃ z : Fin 3 → ℝ,
+      (∀ j, (Φ.partialHamiltonian (normalizationCoreBonds a b j) - (z j : ℂ) • 1).PosSemidef) ∧
+      (∃ v : (Fin L → Fin q) → ℂ, star v ⬝ᵥ v = 1 ∧ ∀ j,
+        (Φ.partialHamiltonian (normalizationCoreBonds a b j) - (z j : ℂ) • 1) *ᵥ v = 0) ∧
+      (leftCutBlock Φ a (z 0)).PosSemidef ∧
+      (middleCutBlock Φ a b (z 1)).PosSemidef ∧ (rightCutBlock Φ b (z 2)).PosSemidef ∧
       let e := E - ∑ j, z j
       let K := Matrix.twoSidedEnergyTruncation (leftCutBlock Φ a (z 0))
         (middleCutBlock Φ a b (z 1) + (Φ.term a + Φ.term b)) (rightCutBlock Φ b (z 2)) t
@@ -322,7 +331,7 @@ theorem original_chain_robustness {L q : ℕ} [NeZero q]
   have heigRaw : Φ.hamiltonian *ᵥ WithLp.ofLp Ω = (E : ℂ) • WithLp.ofLp Ω := by
     simpa only [Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_smul] using
       congrArg WithLp.ofLp heig
-  obtain ⟨z, hX, hN, hY, he0, he6⟩ := exists_normalized_chain_data Φ h0 h1 a b hab E
+  obtain ⟨z, hz, hv, hX, hN, hY, he0, he6⟩ := exists_normalized_chain_data Φ h0 h1 a b hab E
     (WithLp.ofLp Ω) (EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hΩ) heigRaw hlow
   let e := E - ∑ j, z j
   have hshift : Φ.hamiltonian - (((z 0 + z 1 + z 2 : ℝ) : ℂ)) • 1 - (e : ℂ) • 1 =
@@ -339,7 +348,7 @@ theorem original_chain_robustness {L q : ℕ} [NeZero q]
     refine le_trans ?_ ht
     apply div_le_div_of_nonneg_right _ (sq_nonneg g)
     linarith only [he6]
-  refine ⟨z, he0, he6, ?_⟩
+  refine ⟨z, hz, hv, hX, hN, hY, he0, he6, ?_⟩
   exact normalized_chain_robustness Φ h0 h1 a b (by omega) (z 0) (z 1) (z 2) e g t
     hX hN hY Ω hΩ he0 he6 hg hg1 ht' heigShift (by rw [hshift]; exact hgap)
 
