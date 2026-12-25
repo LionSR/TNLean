@@ -73,8 +73,10 @@ class Document:
         for _ in range(2):  # the second time the numbers of the equations are known
             run("lualatex", "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={FOLDER}", str(source))
         log = source.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
-        if "Package tenkz2 Warning" in log:
-            raise RuntimeError(f"a step of a proof does not follow, see {source.with_suffix('.log')}")
+        for sign, what in (("Package tenkz2 Warning", "a step of a proof does not follow"),
+                           ("Overfull \\hbox", "a formula is wider than the text")):
+            if sign in log:
+                raise RuntimeError(f"{what}, see {source.with_suffix('.log')}")
         return source.with_suffix(".pdf")
 
 
