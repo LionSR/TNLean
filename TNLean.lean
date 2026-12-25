@@ -24,6 +24,7 @@ public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
+public import TNLean.MPS.AreaLaw.Chain.ThreeRegionSupport
 public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
@@ -267,6 +268,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccurac
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationScaleFreeBond
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.PhysicalDGSampleOnceOutput
@@ -293,7 +295,6 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeStep3Enve
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.ThreeRegionSupport
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftTruncationReverseResidual
@@ -1712,6 +1713,7 @@ public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParen
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
+public import TNLean.MPS.ParentHamiltonian.Periodic.VaryingRingUniqueness
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.Counterexample
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovChannel
@@ -2795,9 +2797,11 @@ public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalizat
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalOrder
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleStability
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel

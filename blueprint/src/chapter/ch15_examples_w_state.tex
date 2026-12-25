@@ -652,7 +652,7 @@ trace illustrates this failure.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:periodic_cyclic_word_span}
+    \uses{lem:periodic_cyclic_word_span,thm:periodic_boundary_overlap_decay}
     For a pair of distinct blocks $(B_j,B_k)$ of periods $m_j,m_k\le D$, the
     common-length cyclic word spans $\mathcal C(Q^{(j)},L)$ and
     $\mathcal C(Q^{(k)},L)$ saturate at $L_0=6D^2$. Suppose a nonzero pair
@@ -661,16 +661,15 @@ trace illustrates this failure.
     $w=w_1 w_2 w_3$ of lengths $(L_0, L_0+D+1, L_0)$ extracts an inclusion of
     one cyclic sector ground space of $B_j$ into the full open-chain ground
     space of $B_k$ at length $L_0+D+1$. Left-canonicality shifts the cyclic
-    sector one step to the left, while pinching a positive-definite Perron
-    fixed point $\rho$ of the transfer map to $\sum_u Q^{(j)}_u\rho Q^{(j)}_u$
-    shifts the length down at fixed sector; sweeping through all $m_j\le D$
+    sector one step to the left. A positive-definite eigenvector $\rho$ of the
+    transfer map, $\sum_i B_j^i\rho(B_j^i)^\dagger=r\rho$ with $r>0$, gives the
+    matrices $C_i=r^{-1}\rho(B_j^i)^\dagger\rho^{-1}$ with $\sum_iB_j^iC_i=\Id$,
+    which shift the length down at fixed sector; sweeping through all $m_j\le D$
     sectors gives $\mathcal G_L(B_j)\le\mathcal G_L(B_k)$ for
     $L\in\{L_0+1,L_0+2\}$, which Lemma~\ref{lem:periodic_cyclic_word_span}
-    propagates to every length $N\ge L_0+1$. At arbitrarily large multiples
-    $N$ of $m_j m_k$, cyclic invariance and Burnside's theorem force the
-    periodic states $\ket{V^{(N)}(B_j)}$ and $\ket{V^{(N)}(B_k)}$ to be
-    proportional, contradicting eventual linear independence of distinct
-    periodic basis tensors. By trace duality, length-$S$ words span
+    propagates to every length $N\ge L_0+1$. This contradicts
+    Lemma~\ref{thm:periodic_boundary_overlap_decay}: the overlaps between the two ground spaces tend to zero,
+    whereas $\mathcal G_N(B_j)\ne0$. By trace duality, length-$S$ words span
     $\mathcal C(Q^{(j)},S)\oplus\mathcal C(Q^{(k)},S)$, and induction over the
     $b$ blocks adds at most $L_{\mathrm{pair}}(D)$ sites per additional block
     by taking products of separating words, avoiding any
