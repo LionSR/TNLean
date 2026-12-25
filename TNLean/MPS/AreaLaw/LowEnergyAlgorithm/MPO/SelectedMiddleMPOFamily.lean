@@ -699,12 +699,6 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
   let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Ret := MPOTensor.actualAffineRetainedConfig Nnat Lnat q aNat
   let RetDim := Fintype.card Ret
-  let Nmid := fun (e₀ : Mid) (t : Fin (q * q)) ↦
-    ManyBody.placeAlong (X := fun _ ↦ Fin q)
-      ⟨fun _ : Fin 1 ↦ e₀, fun x y _ ↦ Subsingleton.elim x y⟩
-      (Matrix.single
-        (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).1)
-        (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).2) (1 : ℂ))
   with_reducible_and_instances
     obtain ⟨eL, eR, A, KL, KR, _heL, _heR, hA, hKL, hKR, hNL, hNR, hphysical⟩ :=
       exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
@@ -736,18 +730,20 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
     isSupportedOn_submatrix_equiv eM CL KL hKL
   have hKRnat : ManyBody.IsSupportedOn (natPull KR) CRnat :=
     isSupportedOn_submatrix_equiv eM CR KR hKR
-  have hNLnat (t : Fin (q * q)) : ManyBody.IsSupportedOn (natPull (Nmid eL t)) CLnat :=
-    isSupportedOn_submatrix_equiv eM CL (Nmid eL t) (hNL t)
-  have hNRnat (t : Fin (q * q)) : ManyBody.IsSupportedOn (natPull (Nmid eR t)) CRnat :=
-    isSupportedOn_submatrix_equiv eM CR (Nmid eR t) (hNR t)
+  have hNLnat (t : Fin (q * q)) : ManyBody.IsSupportedOn (natPull (siteMatrixUnit eL t)) CLnat :=
+    isSupportedOn_submatrix_equiv eM CL (siteMatrixUnit eL t) (hNL t)
+  have hNRnat (t : Fin (q * q)) : ManyBody.IsSupportedOn (natPull (siteMatrixUnit eR t)) CRnat :=
+    isSupportedOn_submatrix_equiv eM CR (siteMatrixUnit eR t) (hNR t)
   let Widx := TwoMarkerMiddleIndex k i j (q * q) (q * q)
   let Psi : Widx → Matrix (Mid → Fin q) (Mid → Fin q) ℂ :=
-    fun w ↦ twoMarkerMiddleFactor A (Nmid eL) (Nmid eR) w
+    fun w ↦ twoMarkerMiddleFactor A (siteMatrixUnit eL) (siteMatrixUnit eR) w
   let natPsi : Widx → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ :=
     fun w ↦ natPull (Psi w)
   have hnatPsi_eq (w : Widx) :
-      natPsi w = twoMarkerMiddleFactor (natPull A) (natPull ∘ Nmid eL) (natPull ∘ Nmid eR) w :=
-    map_twoMarkerMiddleFactor natPull.toRingEquiv.toMulEquiv.toMonoidHom A (Nmid eL) (Nmid eR) w
+      natPsi w = twoMarkerMiddleFactor (natPull A) (natPull ∘ siteMatrixUnit eL)
+        (natPull ∘ siteMatrixUnit eR) w :=
+    map_twoMarkerMiddleFactor natPull.toRingEquiv.toMulEquiv.toMonoidHom A (siteMatrixUnit eL)
+      (siteMatrixUnit eR) w
   have hAnat : natPull A = z (Sum.inr 1) • Hnat + natPull KL + natPull KR := by
     have hA' : A = z (Sum.inr 1) • ME + KL + KR := hA
     rw [hA', map_add, map_add, map_smul, hME]
@@ -784,7 +780,7 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
       (aK := aK) (Lcore := Lcore) hpad
       (by dsimp only [aK, aNat, cE]; omega) (by dsimp only [aK, Lcore, aNat, Lnat, cE]; omega)
       CLnat CRnat hCL hCR Mcore hMcoreRank (z (Sum.inr 1)) (natPull KL) (natPull KR)
-      hKLnat hKRnat (natPull ∘ Nmid eL) (natPull ∘ Nmid eR) hNLnat hNRnat
+      hKLnat hKRnat (natPull ∘ siteMatrixUnit eL) (natPull ∘ siteMatrixUnit eR) hNLnat hNRnat
       (enum.symm r).1 (enum.symm r).2.1 (enum.symm r).2.2
     simpa only [V, hnatPsi_eq, hAnat] using hbase
   let Span : Submodule ℂ (Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ) :=
@@ -846,7 +842,7 @@ theorem actual_common_physical_mpo_card_le
     rw [Fintype.card_fun, Fintype.card_fin, hsite]
   have hRle : R ≤ q ^ (4 * ell) := by
     rw [hR]
-    exact pow_le_pow_right' hq (card_selected_middle_sdiff_strict_core_le hab p s)
+    exact pow_le_pow_right' hq (card_selected_middle_sdiff_strict_core_le p s)
   have hR2 : R ^ 2 ≤ q ^ (8 * ell) := by
     calc
       R ^ 2 ≤ (q ^ (4 * ell)) ^ 2 := Nat.pow_le_pow_left hRle 2

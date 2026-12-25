@@ -151,14 +151,15 @@
     \end{align}
     In particular, the same isometries realize the corner-letter identity
     $\varphi_k(C_k^i)=P_k(A^{(m)})^iP_k$.
-    \begin{proof}
-        \leanok
-        Applying Lemma~\ref{thm:cyclic_sector_decomp_after_blocking_isometry}
-        to the original tensor $A$ with its period-$m$ peripheral-spectrum
-        hypotheses produces the cyclic-sector decomposition of $A^{(m)}$
-        together with the required support isometries $V_k$.
-    \end{proof}
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    Applying Lemma~\ref{thm:cyclic_sector_decomp_after_blocking_isometry}
+    to the original tensor $A$ with its period-$m$ peripheral-spectrum
+    hypotheses produces the cyclic-sector decomposition of $A^{(m)}$
+    together with the required support isometries $V_k$.
+\end{proof}
 
 \begin{lemma}[One-site shift of sector overlaps]
     \label{lem:sector_overlap_succ_eq_cyclic_sector_decomp}
@@ -334,64 +335,39 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:sector_blocked_normal_periodic,thm:periodic_self_overlap_tendsto,thm:overlap_decay_irr_tp,thm:overlap_decay_rect_irr_tp}
-    Write $\bar A\sim\bigoplus_{u\in\Z_m}A_u$ and
-    $\bar B\sim\bigoplus_{v\in\Z_m}B_v$. For every $N$,
+    Without matching sectors the overlap of the blocked tensors tends to zero.
+    If $A$ and $B$ were gauge-phase equivalent, the modulus of this overlap would
+    instead be the self-overlap, which tends to $m$. Hence they are not
+    equivalent, and the overlap dichotomy applies to $A$ and $B$ themselves.
+
+    For every $N$,
     \begin{align}
         O_{\bar A\bar B}(N)
         =
         \sum_{u\in\Z_m}\sum_{v\in\Z_m}O_{A_uB_v}(N).
         \label{eq:pft_overlap_double_sum}
     \end{align}
-    For each sector pair $(u,v)$,
-    \begin{align}
-        d_u=e_v,\quad A_u\not\sim_{\mathrm{gp}}B_v
-         & \quad\Longrightarrow\quad
-        \lim_{N\to\infty}O_{A_uB_v}(N)=0, \notag \\
-        d_u\ne e_v
-         & \quad\Longrightarrow\quad
-        \lim_{N\to\infty}O_{A_uB_v}(N)=0. \notag
-    \end{align}
-    The finite double sum (\ref{eq:pft_overlap_double_sum}) therefore gives
-    \begin{align}
-        \lim_{N\to\infty}O_{\bar A\bar B}(N)
-         & =
-        \sum_{u\in\Z_m}\sum_{v\in\Z_m}
-        \lim_{N\to\infty}O_{A_uB_v}(N)
-        =0. \notag
-    \end{align}
+    The sectors are normal by Lemma~\ref{lem:sector_blocked_normal_periodic}.
+    Each term tends to zero: by Lemma~\ref{thm:overlap_decay_rect_irr_tp} if
+    $d_u\ne e_v$, and by Lemma~\ref{thm:overlap_decay_irr_tp} if $d_u=e_v$, since
+    then $A_u\not\sim_{\mathrm{gp}}B_v$. The sum is finite, so
+    $\lim_{N\to\infty}O_{\bar A\bar B}(N)=0$.
 
-    If $A\sim_{\mathrm{gp}}B$, then $\bar A\sim_{\mathrm{gp}}\bar B$, so for
-    some $X\in\GL_D(\C)$ and $\zeta\ne0$,
-    $(\bar B)^\alpha=\zeta X(\bar A)^\alpha X^{-1}$. Thus
-    $V^{(N)}(\bar B)_\sigma=\zeta^N V^{(N)}(\bar A)_\sigma$, and
+    Suppose $A\sim_{\mathrm{gp}}B$. Then $\bar A\sim_{\mathrm{gp}}\bar B$, that is,
+    $\bar B^\alpha=\zeta X\bar A^\alpha X^{-1}$ for some $X\in\GL_D(\C)$ and
+    $\zeta\ne0$. Hence $V^{(N)}(\bar B)_\sigma=\zeta^N V^{(N)}(\bar A)_\sigma$, and
     \begin{align}
-        O_{\bar A\bar B}(N)
-         & =\overline{\zeta}^{\,N}O_{\bar A\bar A}(N), \notag \\
+        |O_{\bar A\bar B}(N)|
+         & =|\zeta|^{N}O_{\bar A\bar A}(N), \notag \\
         O_{\bar B\bar B}(N)
          & =|\zeta|^{2N}O_{\bar A\bar A}(N). \notag
     \end{align}
-    Since
-    $\lim_{N\to\infty}O_{\bar A\bar A}(N)
-        =\lim_{N\to\infty}O_{\bar B\bar B}(N)=m>0$,
-    \begin{align}
-        1
-         & =
-        \lim_{N\to\infty}
-        \frac{O_{\bar B\bar B}(N)}{O_{\bar A\bar A}(N)}
-        =
-        \lim_{N\to\infty}|\zeta|^{2N}, \notag
-    \end{align}
-    hence $|\zeta|=1$. Therefore
-    \begin{align}
-        \lim_{N\to\infty}|O_{\bar A\bar B}(N)|
-        =
-        \lim_{N\to\infty}O_{\bar A\bar A}(N)
-        =
-        m\ne0, \notag
-    \end{align}
-    contradicting $\lim_{N\to\infty}O_{\bar A\bar B}(N)=0$. Thus
-    $A\not\sim_{\mathrm{gp}}B$, and the irreducible trace-preserving overlap
-    dichotomy gives $\lim_{N\to\infty}O_{AB}(N)=0$.
+    Both self-overlaps tend to $m>0$ by
+    Lemma~\ref{thm:periodic_self_overlap_tendsto}, so $|\zeta|^{2N}\to1$ and
+    $|\zeta|=1$. Therefore $|O_{\bar A\bar B}(N)|\to m\ne0$, a contradiction. Thus
+    $A\not\sim_{\mathrm{gp}}B$, and
+    Lemma~\ref{thm:overlap_decay_irr_tp} gives
+    $\lim_{N\to\infty}O_{AB}(N)=0$.
 \end{proof}
 
 \begin{lemma}[Sector-match propagation under translation]\label{lem:sector_match_propagation}
@@ -487,14 +463,15 @@
         \qquad
         |\zeta|=1. \notag
     \end{align}
-    Then the global gauge
-    $U=\sum_uP_uU_{u+q}Q_{u+q}$ is unitary and satisfies
+    Then there is a unitary $U$ with
     $A^i=\zeta UB^iU^\dagger$ for every $i$, so $A$ and $B$ are repeated
     blocks.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:cyclic_sector_decomp,lem:periodic_global_gauge_eq_sum}
+    Take the global gauge $U=\sum_uP_uU_{u+q}Q_{u+q}$ of
+    Definition~\ref{def:periodic_global_gauge}.
     The corner relation $U_v=P_{v-q}U_vQ_v$ gives
     $P_uU_{u+q}Q_{u+q}=U_{u+q}$, so $U=\sum_vU_v$ after reindexing. Distinct
     projections are orthogonal, $Q_vQ_w=0$ and $P_{v-q}P_{w-q}=0$ for

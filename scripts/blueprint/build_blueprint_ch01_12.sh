@@ -22,8 +22,8 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 
 echo "==> Copying blueprint sources..."
 mkdir -p "$WORK_DIR/blueprint/src" "$WORK_DIR/.deps/tenkz/tex"
-rsync -a --exclude='.tenkz_svg_cache/' \
-  "$REPO_ROOT/blueprint/src/" "$WORK_DIR/blueprint/src/"
+cp -R "$REPO_ROOT/blueprint/src/." "$WORK_DIR/blueprint/src/"
+rm -rf "$WORK_DIR/blueprint/src/.tenkz_svg_cache"
 if [ -z "${TENKZ_ROOT:-}" ]; then
   python3 "$REPO_ROOT/scripts/tenkz/fetch_tenkz.py"
 fi

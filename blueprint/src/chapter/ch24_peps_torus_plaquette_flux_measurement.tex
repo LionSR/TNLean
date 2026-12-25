@@ -35,7 +35,7 @@
     \lean{TNLean.PEPS.IsGIsometric.exists_torusPlaquette_physicalMeasurement,
         TNLean.PEPS.IsGIsometric.exists_torusPlaquette_holonomy_cutMeasurement}
     \leanok
-    \uses{def:peps_torus_plaquette_flux_geometry,thm:peps_closed_walk_class_physical_measurement,thm:peps_regular_boundary_route,thm:peps_regular_torus_incident_isometry,thm:peps_regular_open_region_projector}
+    \uses{thm:peps_physical_cut_column_action,def:peps_torus_plaquette_flux_geometry,thm:peps_closed_walk_class_physical_measurement,thm:peps_regular_boundary_route,thm:peps_regular_torus_incident_isometry,thm:peps_regular_open_region_projector}
     On a torus with periods $L_x,L_y\ge3$ and a regular $G$-isometric local tensor for a finite group $G$ (\cite[proof of Theorem~6.15]{Schuch2010PEPS}; see \cite{gap:rmp_peps_quantum_double_g_isometry}), at every $v$ there exists a complete orthogonal projective measurement $\{Q_C\}_C\cup\{Q_\perp\}$ ($Q_i=Q_i^\dagger\ge0$, $Q_iQ_j=\delta_{ij}Q_i$, $\sum_CQ_C+Q_\perp=I$) on the four spins of $R_v$ such that for every bond assignment $u$, crossing configuration $\theta$, twisted open column $\psi_{u,\theta}$, and globally contracted cut matrix $M_u$ across $R_v$,
     \begin{align}
         Q_C\psi_{u,\theta}
@@ -48,7 +48,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Passing regular $G$-isometry to incident-edge coordinates via Lemma~\ref{thm:peps_regular_torus_incident_isometry} and applying Lemma~\ref{thm:peps_closed_walk_class_physical_measurement} to the connected walk $p_v$ on $R_v$ gives (\ref{eq:peps_plaquette_holonomy_measurement}); factoring $M_u$ across $\partial R_v$ via Lemma~\ref{thm:peps_regular_boundary_route} and Lemma~\ref{thm:peps_regular_open_region_projector} gives (\ref{eq:peps_plaquette_arbitrary_closed_measurement}).
+    Passing regular $G$-isometry to incident-edge coordinates via Lemma~\ref{thm:peps_regular_torus_incident_isometry} and applying Lemma~\ref{thm:peps_closed_walk_class_physical_measurement} to the connected walk $p_v$ on $R_v$ gives (\ref{eq:peps_plaquette_holonomy_measurement}); by Lemma~\ref{thm:peps_physical_cut_column_action} the same operators act on the cut matrix: factoring $M_u$ across $\partial R_v$ via Lemma~\ref{thm:peps_regular_boundary_route} and Lemma~\ref{thm:peps_regular_open_region_projector} gives (\ref{eq:peps_plaquette_arbitrary_closed_measurement}).
 \end{proof}
 
 \begin{lemma}[Detection of a native one-bond flux string]%

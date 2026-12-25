@@ -289,7 +289,7 @@ excluded from the root import and from the checks. It holds three counterexample
 
 | Directory | Objects |
 |---|---|
-| `MPS/AreaLaw/Approximation` | polynomial MPS approximation of gapped ground states on the chain and on strips |
+| `MPS/AreaLaw/Approximation` | polynomial MPS approximation of gapped ground states on the chain and on strips; matrix product operators for Gibbs states of chains |
 | `MPS/AreaLaw/Chain` | sites, intervals, neighbourhoods and finite integer domains of the chain; finite-range interactions, their counts and budgets, splittings at a cut and their commutators, doubled and swapped Hamiltonians, range-one Hamiltonians, imaginary-time conjugation, Lieb–Robinson bounds, gap upper bounds, five consecutive regions, three-region supports, two-window families, strip geometry |
 | `MPS/AreaLaw/ChebyshevAGSP` | the area law and sharp MPS approximation from the Chebyshev approximate ground-state projector of the truncated chain (normalization, clipping, robustness, filters, changing-target sequence, accuracy windows) |
 | `MPS/AreaLaw/ChebyshevAGSP/FrustrationFree` | the frustration-free case (exterior clipping, filter, entropy, MPS approximation) |

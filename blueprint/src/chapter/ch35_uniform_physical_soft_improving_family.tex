@@ -145,33 +145,3 @@ centers. The statement retains explicit residual conditions and does
 not identify the source's fixed fourth-order choice. Adaptive selection
 of centers, the complete generating algorithm and its running time
 are separate conclusions.
-
-\begin{lemma}[Retaining the represented matrix and its filter]
-    \label{lem:uniform_physical_soft_filter_family}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_uniform_physical_soft_filter_family}
-    \leanok
-    Under the hypotheses and notation of
-    Theorem~\ref{thm:uniform_physical_soft_improving_family}, one may
-    retain just the five attained regional minima, their common unit
-    minimizing vector, $E\in[0,4]$, and one core family $W$ with count
-    at most $D$ and the same member bond bound.
-
-    For every admissible triple of regional estimates, there is a
-    Hermitian matrix $\widehat G_p$ with
-    $\|G_p-\widehat G_p\|\le\xi$ and
-    $\|\widehat G_p\|\le M+\xi$. For every original ground energy
-    with spectral gap at least $\gamma$, this same matrix has the
-    closed spectral target, rank equality and both $3\tau/200$
-    comparisons of~(\ref{eq:uniform_soft_own_cluster}). Its original
-    filter, tensor decomposition, four operator bounds and all
-    ordered-word conclusions are retained unchanged.
-    The family precedes all three estimates; the local tensor
-    representation need not be specified again.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:uniform_physical_soft_improving_family}
-    Use the preceding construction once, retain its represented
-    Hermitian matrix as a witness for each triple of estimates, and
-    keep its complete spectral and filter conclusions. No second
-    approximant or filter is chosen.
-\end{proof}

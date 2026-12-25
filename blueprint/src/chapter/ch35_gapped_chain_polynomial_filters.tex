@@ -54,6 +54,12 @@ of a frustration-free chain.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:three_region_two_window_collars}
+    Expand $P(H)$ into ordered products and group them by how often each label
+    occurs. A product of at most $k$ factors uses some label of each window at most
+    $k/(2\ell)$ times. Cutting the chain at that label, the product crosses the cut
+    only a few times, which bounds the rank of each group; it remains to count the
+    groups and to move the cut to the boundary of $J_\delta$.
+
     If $q=0$, the fit conditions imply $L>0$, so the chain space is
     zero-dimensional and every operator is zero. The rank is therefore zero.
     If $q=1$, every cut configuration space is a singleton, so the operator

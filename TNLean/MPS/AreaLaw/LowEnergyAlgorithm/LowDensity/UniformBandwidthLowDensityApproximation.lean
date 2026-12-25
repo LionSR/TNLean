@@ -502,77 +502,53 @@ theorem exists_uniform_bandwidth_low_density_mps_approximation :
       ∃ Φ : EuclideanSpace ℂ (Fin L → Fin q), ‖Φ‖ = 1 ∧
         IsOpenMPS L q (Module.finrank ℂ (G etaLD) * B) (fun x ↦ Φ x) ∧
         1 - delta < ‖⟪Φ, ψ⟫_ℂ‖ ∧ ‖Φ - ψ‖ ^ 2 ≤ delta / 4 := by
-  classical
-  obtain ⟨K, hK, hfixed⟩ := exists_uniform_bandwidth_low_density_fixed_cut_approximation
-  refine ⟨K + 1, by linarith only [hK], ?_⟩
+  obtain ⟨K, hK, hsingle⟩ := exists_uniform_bandwidth_low_density_single_vector_approximation
+  refine ⟨4 * K, by positivity, ?_⟩
   intro etaLD hLD L q v hq hv Φ h0 h1 config H hH G bcap g u delta hdelta hdelta1 b
-  let : Nonempty (Fin L → Fin q) := config
   have hg : 0 < g := lt_min (by dsimp only [bcap]; positivity) (by norm_num)
-  have hg1 : g ≤ 1 := min_le_right _ _
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
-  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_natCast_nonneg q
+  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr (min_le_right _ _))
   have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
-  have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogg, hlogq, hlogeta]
-  have hminspec : minEigenvalue hH ∈ spectrum ℝ H := by
-    obtain ⟨i, hi⟩ := minEigenvalue_achieved hH
-    rw [← hi]; exact hH.eigenvalues_mem_spectrum_real i
-  have hrG : 1 ≤ Module.finrank ℂ (G etaLD) := Submodule.one_le_finrank_iff.mpr
-    (hH.spectralSpanLE_ne_bot_of_mem_spectrum hminspec (by linarith only [hLD]))
-  let deltaCut := delta / (32 * ((L : ℝ) + 1))
-  have hden : 0 < 32 * ((L : ℝ) + 1) := by positivity
-  have hcut : 0 < deltaCut := div_pos hdelta hden
-  have hcut1 : deltaCut ≤ 1 := by
-    apply (div_le_iff₀ hden).mpr
-    have hL : 0 ≤ (L : ℝ) := Nat.cast_nonneg L
-    linarith only [hdelta1, hL]
-  have hrecip : 2 / deltaCut = 64 * ((L : ℝ) + 1) / delta := by
-    dsimp only [deltaCut]; field_simp; ring
-  have hb16 : 16 ≤ b := by
-    have hlogcut := Real.log_nonneg ((one_le_div hcut).mpr hcut1)
-    have hle : 1 / deltaCut ≤ 2 / deltaCut := by
-      apply div_le_div_of_nonneg_right (by norm_num) hcut.le
-    have hlog2cut := hlogcut.trans (Real.log_le_log (by positivity) hle)
-    rw [hrecip] at hlog2cut
-    dsimp only [b]; linarith only [hlogg, hlog2cut, hlogeta]
-  let F := u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * b ^ (3 / 4 : ℝ) * u
-  have hbase : 1 ≤ u ^ 3 / g :=
-    (le_div_iff₀ hg).mpr (by linarith only [one_le_pow₀ (n := 3) hu, hg1])
-  have hrest : 0 ≤ etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * b ^ (3 / 4 : ℝ) * u := by positivity
-  have hF : 1 ≤ F := by dsimp only [F]; linarith only [hbase, hrest]
-  have hPone : 1 ≤ 1 + Real.log b := by
-    linarith only [Real.log_nonneg (show 1 ≤ b by linarith only [hb16])]
-  have hFP : 1 ≤ F * (1 + Real.log b) := by
-    simpa only [one_mul] using
-      mul_le_mul hF hPone (by norm_num : (0 : ℝ) ≤ 1) (zero_le_one.trans hF)
-  let E := K * F * (1 + Real.log b)
-  have hE : 0 ≤ E := mul_nonneg (mul_nonneg hK.le (zero_le_one.trans hF)) (zero_le_one.trans hPone)
-  let B : ℕ := ⌈Real.exp E⌉₊
-  obtain ⟨hB, hlogB⟩ := Real.log_ceil_exp_le_add_one E hE
-  refine ⟨B, hB, ?_, ?_⟩
-  · change Real.log (B : ℝ) ≤ (K + 1) * F * (1 + Real.log b)
-    change Real.log (B : ℝ) ≤ E + 1 at hlogB
-    dsimp only [E] at hlogB
-    linarith only [hFP, hlogB]
-  · intro ψ hψG hψ
-    have htail : ∀ k ∈ Finset.Ico 1 L,
-        1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q)
-          (interval L 0 k) ψ).kyFanNorm (Module.finrank ℂ (G etaLD) * B) ≤
-            (delta / 2) / (8 * ((L : ℝ) + 1)) := by
-      intro k hk
-      have hkL : k ≤ L := (Finset.mem_Ico.mp hk).2.le
-      obtain ⟨φ, hφ, hoverlap, hlogrank⟩ :=
-        hfixed etaLD hLD L q 0 k v hq (Nat.zero_le k) hkL hv Φ h0 h1
-          deltaCut hcut hcut1 ψ (by convert hψG using 0) hψ
-      rw [hrecip] at hlogrank
-      have hregional := one_sub_regional_kyFanNorm_le_twice_error
-        (interval L 0 k) ψ φ hφ deltaCut hcut1 (Module.finrank ℂ (G etaLD) * B)
-        (Nat.le_mul_ceil_exp_of_log_le hrG E (by convert hlogrank using 0)) hoverlap.le
-      convert hregional using 1
-      dsimp only [deltaCut]; field_simp; ring
-    obtain ⟨Φout, hΦout, hmps, hoverlap, hdist⟩ :=
-      exists_unit_mps_of_uniform_prefix_mass ψ hψ (Module.finrank ℂ (G etaLD) * B)
-        (delta / 2) (by positivity) (by linarith only [hdelta1]) htail
-    exact ⟨Φout, hΦout, hmps, by linarith only [hoverlap, hdelta], by linarith only [hdist]⟩
+  have hu : 0 ≤ u := by
+    dsimp only [u]; linarith only [hlogg, Real.log_natCast_nonneg q, hlogeta]
+  have hL : 1 ≤ 64 * ((L : ℝ) + 1) / delta := (one_le_div hdelta).mpr
+    (by linarith only [hdelta1, show (0 : ℝ) ≤ L from Nat.cast_nonneg L])
+  have hb16 : 16 ≤ b := by dsimp only [b]; linarith only [hlogg, Real.log_nonneg hL, hlogeta]
+  -- the approximation at accuracy `delta / 2` has the logarithm argument `b + log 4 ≤ 2 * b`
+  obtain ⟨_, B, hBs, hBsg, _, hlogB, hvec⟩ :=
+    hsingle etaLD hLD L q v hq hv Φ h0 h1 (delta / 2) (by positivity) (by linarith only [hdelta1])
+  have hlog4 : Real.log (128 * ((L : ℝ) + 1) / (delta / 2)) =
+      Real.log 4 + Real.log (64 * ((L : ℝ) + 1) / delta) := by
+    rw [← Real.log_mul (by norm_num) (zero_lt_one.trans_le hL).ne']
+    congr 1; field_simp; ring
+  rw [hlog4] at hlogB
+  refine ⟨B, hBs.trans hBsg, hlogB.trans ?_, fun ψ hψG hψ ↦ ?_⟩
+  · set y := 16 + Real.log (1 / g) + (Real.log 4 + Real.log (64 * ((L : ℝ) + 1) / delta)) +
+      Real.log (1 + etaLD) with hy
+    have hyb : y = b + Real.log 4 := by dsimp only [b]; rw [hy]; ring
+    have hy16 : 16 ≤ y := by linarith only [hyb, hb16, Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 4)]
+    have hy2 : y ≤ 2 * b := by
+      linarith only [hyb, hb16, Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)]
+    have hb0 : 0 < b := by linarith only [hb16]
+    have hpow : y ^ (3 / 4 : ℝ) ≤ 2 * b ^ (3 / 4 : ℝ) := by
+      refine (Real.rpow_le_rpow (by linarith only [hy16]) hy2 (by norm_num)).trans ?_
+      rw [Real.mul_rpow (by norm_num) hb0.le]
+      gcongr
+      exact Real.rpow_le_self_of_one_le (by norm_num) (by norm_num)
+    have hlogb : 0 ≤ Real.log b := Real.log_nonneg (by linarith only [hb16])
+    have hlogy : 1 + Real.log y ≤ 2 * (1 + Real.log b) := by
+      have h := Real.log_le_log (by linarith only [hy16]) hy2
+      rw [Real.log_mul (by norm_num) hb0.ne'] at h
+      linarith only [h, hlogb, Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+    have hlogy0 : 0 ≤ Real.log y := Real.log_nonneg (by linarith only [hy16])
+    have hX : 0 ≤ u ^ 3 / g + etaLD * u := by positivity
+    calc _ ≤ K * (2 * (u ^ 3 / g + etaLD * u) +
+            (1 / g) ^ (1 / 4 : ℝ) * (2 * b ^ (3 / 4 : ℝ)) * u) * (2 * (1 + Real.log b)) := by
+          gcongr
+          linarith only [hX]
+      _ = _ := by ring
+  · obtain ⟨x, hx, hmps, _, hoverlap, hdist⟩ := hvec 0 ψ (by convert hψG using 0) hψ
+    exact ⟨x, hx, by convert hmps using 0, by linarith only [hoverlap, hdelta],
+      by linarith only [hdist]⟩
 
 /-- One universal constant, quantified before `etaLD > 0`, constructs an approximate
 orthonormal MPS basis for the inner low-energy band `G (etaLD - v)` in every positive local

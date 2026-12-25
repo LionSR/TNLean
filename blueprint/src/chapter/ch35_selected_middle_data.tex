@@ -31,16 +31,17 @@ These statements provide supporting locality algebra for
     \label{thm:selected_middle_collar_cardinality}
     \lean{TNLean.MPS.AreaLaw.card_selected_middle_sdiff_strict_core_le}
     \leanok
-    If $a+2\ell\le b$, then $|C|\le4\ell$.
+    For the data above, $|C|\le4\ell$.
 \end{lemma}
 \begin{proof}\leanok
-    The complement of the strict core within $E$ is
+    A site of $E$ outside the strict core lies to the left of $a+2\ell+1$ or
+    is at least $b$. Hence
     \begin{align}
-        C=[a+p+1,a+2\ell+1)\cup
+        C\subseteq[a+p+1,a+2\ell+1)\cup
         [b,b+s+1).
         \label{eq:selected_middle_collar_union}
     \end{align}
-    The two intervals may overlap when the windows touch. Their cardinalities
+    The two intervals may overlap. Their cardinalities
     are at most $2\ell-p$ and $s+1$, respectively. Both are at most $2\ell$,
     so the cardinality of their union is at most $4\ell$.
 \end{proof}
