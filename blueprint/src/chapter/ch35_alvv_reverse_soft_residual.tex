@@ -1,6 +1,13 @@
-\section{The actual reverse soft residual on one region}
+\section{The two residuals of an actual soft replacement of one region}
 \label{sec:alvv_reverse_soft_residual}
 
+A hard-tail estimate on the original low-energy space also controls the
+soft residual, with an additional error from the low-energy band.
+The scale and Taylor order need not agree. The hard cutoff $T$ is an
+auxiliary parameter in the error estimates; the constructed soft operator
+$G$ depends on $t,m$ and the original local data. In particular, order four
+gives the additional error $T^4/(4t^3)$ and is compatible with an
+independently large scale.
 The reverse estimate uses a quantitative high-energy floor for the same
 actual soft function. Its positive denominator follows from the actual
 soft ground energy and the actual crossing set; neither is an extra
@@ -12,7 +19,7 @@ simultaneous replacements in Lemma~\ref{lem:alvv_five_soft_residuals}; see \cite
     \label{lem:alvv_two_sided_soft_residuals}
     \lean{TNLean.MPS.AreaLaw.ALVV.exists_single_region_soft_truncation_residuals}
     \leanok
-    \uses{lem:regional_barrier_hard_residual,lem:alvv_original_soft_residual,lem:two_cut_crossing_card,lem:three_region_sum_crossings}
+    \uses{lem:regional_barrier_hard_residual,lem:alvv_single_region_residuals,lem:two_cut_crossing_card,lem:three_region_sum_crossings}
     Let $q\geq1$, $0\leq l\leq r\leq L$, and let $0\leq h_i\leq I$
     be supported on the designated neighbouring sites of an $L$-site
     chain. The three actual internal regional sums have attained minimum
@@ -22,7 +29,7 @@ simultaneous replacements in Lemma~\ref{lem:alvv_five_soft_residuals}; see \cite
     \begin{align}
         H & =\sum_i h_i-\Bigl(\sum_j e_j\Bigr)I, & X & =A_1-e_1I.
     \end{align}
-    For every $t>0$ and $m\geq2$, the same actual operator
+    For every $t>0$ and $m\geq1$, the same actual operator
     \begin{align}
         G=H-X+h_{m,t}(X)
     \end{align}
@@ -33,19 +40,31 @@ simultaneous replacements in Lemma~\ref{lem:alvv_five_soft_residuals}; see \cite
         \|(H-G)|_{E_H(E+\eta)}\|
         \leq32e^{-(T-\eta)/8}+\frac{t}{m}\left(\frac Tt\right)^m.
     \end{align}
-    For $\eta\geq0$, put $U=2(\eta+8)$. If $t\geq U$ and $T\geq U$,
-    then
+    For $\eta\geq0$, put $U=2(\eta+8)$. If $m\geq2$, $t\geq U$ and
+    $T\geq U$, then
     \begin{align}
         \|(H-G)|_{E_G(\mu+\eta)}\|
         \leq16e^{-(T-U)/8}+\frac{t}{m}\left(\frac Tt\right)^m.
     \end{align}
     The operator $G$ and its ground energy are chosen before $\eta,T$.
-    There is no spectral-gap or simplicity assumption.
+    There is no spectral-gap or simplicity assumption. Empty regions,
+    coincident cuts, endpoint cuts and $q=1$ are allowed.
 \end{lemma}
 \begin{proof}\leanok
-    Retain the actual regional energies and original ground data from
-    Lemma~\ref{lem:alvv_original_soft_residual}. Let $Y$ be the sum of
-    the actual crossing bonds, and write
+    Construct the regional minima and the original ground energy using
+    Lemma~\ref{lem:alvv_single_region_residuals}. Let $Y$ be the sum of
+    the actual crossing bonds. The same lemma supplies the original-side
+    restricted residual for the actual hard replacement
+    \begin{align}
+        F=\min\{A_1,(e_1+T)I\}+A_0+A_2+Y-\Bigl(\sum_j e_j\Bigr)I.
+    \end{align}
+    The regional decomposition and the scalar-shift identity for hard
+    clipping give $H-F=X-\min\{X,T\}$. Also
+    $H-G=X-h_{m,t}(X)$. The companion soft--hard restricted residual
+    comparison, applied to the actual positive matrix $X$ and the original
+    low-energy space, adds the two stated errors and gives the first bound.
+
+    For the second bound write
     \begin{align}
         B=(A_0-e_0I)+h_{m,t}(X)+(A_2-e_2I),\qquad G=B+Y.
     \end{align}
@@ -83,8 +102,6 @@ simultaneous replacements in Lemma~\ref{lem:alvv_five_soft_residuals}; see \cite
     Finally, apply the soft--hard residual comparison to the same
     positive matrix $X$ on this actual soft low-energy space.
     The additional error is $\varepsilon_{m,t}(T)$.
-    The original-side assertion is the retained first-direction
-    estimate for this same $G$.
 \end{proof}
 
 The inequalities are corrected auxiliary bounds for the soft-truncation
@@ -94,4 +111,5 @@ spectral enlargement. Arbitrary estimated regional centers and simultaneous soft
 are treated in Lemma~\ref{lem:alvv_five_soft_residuals}. The complete
 efficient-filter parameter bounds require further arguments. The false printed cluster estimate
 and its counterexamples remain recorded in
-\cite{gap:alvv16_cluster_approximation}.
+\cite{gap:alvv16_cluster_approximation}; the qualified physical hard-tail
+estimate is recorded in \cite{gap:alvv16_hard_truncation_windows}.

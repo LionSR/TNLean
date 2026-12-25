@@ -42,7 +42,7 @@ the coefficient operators; see
 
 \begin{lemma}[The canonical common middle family]
     \label{thm:physical_polynomial_canonical_middle_family}
-    \lean{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_mpo_family}
+    \lean{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_mpo_family,TNLean.MPS.AreaLaw.TwoWindowCore.IsPolynomialFamily.sum_smul_pow}
     \leanok
     \uses{def:crossing_frequency_index, thm:common_middle_grid_mpo_family,
         thm:common_middle_low_frequency_cardinality, def:regional_middle_transferred_family,
@@ -112,40 +112,15 @@ the coefficient operators; see
     (\ref{eq:physical_polynomial_canonical_decomposition}).
 \end{proof}
 
-\begin{lemma}[A finite enumeration of the common middle family]
-    \label{thm:physical_polynomial_fin_middle_family}
-    \lean{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_mpo_family_fin}
-    \leanok
-    \uses{thm:physical_polynomial_canonical_middle_family}
-    Under the same hypotheses and with the same supplied windows and core
-    operator, there are a nonnegative integer $N\le D^2$ and matrices
-    $W_0,\ldots,W_{N-1}$ on $\mathcal C(J)$, each with natural open-boundary
-    bond bound $\mathcal B$. For every supported $P_L,P_R$ and every
-    complex family $c_0,\ldots,c_k$ there are exterior matrices $M_r$ with
-    \begin{align}
-        \sum_{h=0}^{k}c_hH^h
-        =\left(\sum_{r=0}^{N-1}M_r\otimes W_r\right)^{\mathrm{phys}}.
-        \label{eq:physical_polynomial_fin_decomposition}
-    \end{align}
-    The number and middle matrices are chosen before both the exterior pair
-    and all polynomial coefficients.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:physical_polynomial_canonical_middle_family}
-    Enumerate the finite canonical carrier $I$ by
-    $\{0,\ldots,|I|-1\}$. Pull both the middle matrices and the later exterior
-    matrices back along this bijection. The cardinality, open-boundary bond
-    bound and finite sum identity are unchanged.
-\end{proof}
-
 \begin{lemma}[A common middle family for polynomial evaluation]
     \label{thm:physical_aeval_fin_middle_family}
     \lean{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin}
     \leanok
-    \uses{thm:physical_polynomial_fin_middle_family}
-    Under the same hypotheses and fixed data, one may choose $N\le D^2$ and
-    middle matrices $W_0,\ldots,W_{N-1}$ with the same natural bond bound
-    $\mathcal B$ before every supported exterior pair and every polynomial
+    \uses{thm:physical_polynomial_canonical_middle_family}
+    Under the same hypotheses and with the same supplied windows and core
+    operator, one may choose a nonnegative integer $N\le D^2$ and matrices
+    $W_0,\ldots,W_{N-1}$ on $\mathcal C(J)$, each with natural open-boundary
+    bond bound $\mathcal B$, before every supported exterior pair and every polynomial
     $P\in\C[X]$ of natural degree at most $k$, so that suitable exterior
     matrices satisfy
     \begin{align}
@@ -155,9 +130,13 @@ the coefficient operators; see
     The zero polynomial is included, with no normalization condition on $P$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:physical_polynomial_fin_middle_family}
-    Apply the preceding theorem with $c_h$ equal to the coefficient of $X^h$
-    in $P$. The finite polynomial-evaluation identity gives
+    \uses{thm:physical_polynomial_canonical_middle_family}
+    Enumerate the finite canonical carrier $I$ by $\{0,\ldots,|I|-1\}$, and
+    pull the middle matrices and the later exterior matrices back along this
+    bijection. The cardinality and the open-boundary bond bound are unchanged.
+    Apply
+    Lemma~\ref{thm:physical_polynomial_canonical_middle_family} with $c_h$
+    equal to the coefficient of $X^h$ in $P$. The finite polynomial-evaluation identity gives
     $P(H)=\sum_{h=0}^{k}c_hH^h$. It remains valid in the noncommutative matrix
     algebra because the complex scalar coefficients act centrally.
 \end{proof}
@@ -214,25 +193,6 @@ This eliminates the additive $+2$ completely at $B=1$.
     are single-site product operators
     $E_{\alpha,\beta}^{(J\setminus Z)}\otimes P_Z^r$, each having
     open-boundary bond dimension one.
-\end{proof}
-
-\begin{corollary}[Identity-cap trace presentation at bond one]
-    \label{thm:physical_aeval_periodic_middle_family_bond_one}
-    \lean{TNLean.MPS.AreaLaw.exists_common_physical_aeval_periodic_family_fin_bond_one}
-    \leanok
-    \uses{thm:physical_aeval_fin_middle_family_bond_one,lem:operator_mpo_open_bond_and_operations}
-    Under the hypotheses of
-    Theorem~\ref{thm:physical_aeval_fin_middle_family_bond_one}, the same
-    common family $W_0,\ldots,W_{N-1}$ of size $N\le D^2$ and open-boundary
-    bond at most $1$ admits site-dependent identity-cap trace presentations
-    of virtual dimension $1$ on $J$.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:physical_aeval_fin_middle_family_bond_one,lem:operator_mpo_open_bond_and_operations}
-    Apply Lemma~\ref{lem:operator_mpo_open_bond_and_operations} to each
-    member of the family from
-    Theorem~\ref{thm:physical_aeval_fin_middle_family_bond_one} with
-    $|J|\ge1$ and virtual dimension $1$.
 \end{proof}
 
 By contrast, for every $B\ge2$ the printed middle bond $B^k$ of

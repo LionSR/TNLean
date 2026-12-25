@@ -226,46 +226,29 @@ theorem uncleMPV_norm_sq_tendsto_one
     Tendsto (fun N ↦ ‖mpvState A N‖ ^ 2) atTop (nhds (1 : ℝ)) := by
   classical
   have : NeZero a := Matrix.neZero_of_trace_eq_one htr
-  let V := Matrix (Fin a) (Fin a) ℂ
-  let Φ : (V →ₗ[ℂ] V) ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
-  let : FiniteDimensional ℂ (V →L[ℂ] V) := Φ.toLinearEquiv.finiteDimensional
-  let P : V →ₗ[ℂ] V := uncleDensityProjection ρ
-  let E := Kraus.mapLM A
-  let tr : (V →L[ℂ] V) →L[ℂ] ℂ :=
-    ((LinearMap.trace ℂ V).comp (ContinuousLinearMap.coeLM ℂ)).toContinuousLinearMap
-  obtain ⟨C, r, hC, hr, hr1, hdec⟩ :=
+  obtain ⟨C, r, -, hr, hr1, hdec⟩ :=
     uncleTransfer_pow_sub_projection_bound A hIA hUA ρ htr hF
-  have hsmall : Tendsto (fun N ↦ Φ (E ^ N - P)) atTop (nhds 0) := by
-    apply squeeze_zero_norm' (a := fun N : ℕ ↦ C * r ^ N)
-    · filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
-      apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
-      intro X
-      change ‖((Kraus.mapLM A) ^ N) X - Matrix.trace (ρ * X) • 1‖ ≤ C * r ^ N * ‖X‖
-      exact hdec N hN X
-    · simpa only [mul_zero] using
-        (tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr1).const_mul C
-  have htrace0 : Tendsto (fun N ↦ tr (Φ (E ^ N - P))) atTop (nhds (0 : ℂ)) := by
-    simpa only [Function.comp_def, map_zero] using (tr.continuous.tendsto 0).comp hsmall
-  have htrace_eq (N : ℕ) : tr (Φ (E ^ N - P)) = LinearMap.trace ℂ V (E ^ N) - 1 := by
-    change LinearMap.trace ℂ V (E ^ N - P) = _
-    rw [map_sub]
-    change LinearMap.trace ℂ V (E ^ N) -
-      LinearMap.trace ℂ V ((uncleDensityFunctional ρ).smulRight (1 : V)) = _
+  have hP : LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ) (uncleDensityProjection ρ) = 1 := by
+    change LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
+      ((uncleDensityFunctional ρ).smulRight 1) = 1
     rw [LinearMap.trace_smulRight]
-    change LinearMap.trace ℂ V (E ^ N) - Matrix.trace (ρ * (1 : V)) = _
+    change Matrix.trace (ρ * 1) = 1
     rw [Matrix.mul_one, htr]
-  have htrace : Tendsto (fun N ↦ LinearMap.trace ℂ V (E ^ N)) atTop (nhds (1 : ℂ)) :=
-    tendsto_sub_nhds_zero_iff.mp (htrace0.congr htrace_eq)
-  have hnorm (N : ℕ) : (LinearMap.trace ℂ V (E ^ N)).re = ‖mpvState A N‖ ^ 2 := by
-    have htraceN : LinearMap.trace ℂ V (E ^ N) = mpvOverlap A A N := by
-      change LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ) ((Kraus.mapLM A) ^ N) = _
-      simpa only [Kraus.mixedMapLM_self] using
-        trace_mixedMapLM_rect_pow_eq_mpvOverlap A A N
-    rw [htraceN]
-    rw [mpvOverlap_eq_star_mpvInner, mpvInner, Complex.star_def, Complex.conj_re]
-    exact inner_self_eq_norm_sq (𝕜 := ℂ) _
-  have hre := (Complex.continuous_re.tendsto (1 : ℂ)).comp htrace
-  simpa only [Complex.one_re] using hre.congr hnorm
+  have htrace : Tendsto (fun N ↦ LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
+      (Kraus.mapLM A ^ N)) atTop (nhds 1) := by
+    refine tendsto_sub_nhds_zero_iff.mp (squeeze_zero_norm'
+      (a := fun N : ℕ ↦ (a : ℝ) ^ 2 * (C * r ^ N)) ?_ ?_)
+    · filter_upwards [eventually_gt_atTop 0] with N hN
+      rw [← hP, ← map_sub]
+      exact norm_linearMap_trace_le _ _ (hdec N hN)
+    · simpa only [mul_zero] using
+        ((tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr1).const_mul C).const_mul ((a : ℝ) ^ 2)
+  refine ((Complex.continuous_re.tendsto (1 : ℂ)).comp htrace).congr fun N ↦ ?_
+  have h := trace_mixedMapLM_rect_pow_eq_mpvOverlap A A N
+  rw [Kraus.mixedMapLM_self] at h
+  rw [Function.comp_apply, h, mpvOverlap_eq_star_mpvInner, mpvInner,
+    Complex.star_def, Complex.conj_re]
+  exact inner_self_eq_norm_sq (𝕜 := ℂ) _
 
 omit [DecidableEq α] in
 /-- The two periodic source ground vectors become orthogonal,

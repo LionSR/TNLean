@@ -260,16 +260,10 @@ noncomputable def NeighboringTraceFactorization.ofChangePhysicalBasis
     {F : PhysicalSectorFactorization (changePhysicalBasis V K)}
     (H : NeighboringTraceFactorization F) :
     NeighboringTraceFactorization (F.ofChangePhysicalBasis V hV) where
-  neighboringOperator_pos := by
-    intro k h
-    change (F.neighboringOperator k h).PosSemidef
-    exact H.neighboringOperator_pos k h
+  neighboringOperator_pos := H.neighboringOperator_pos
   a := H.a
   b := H.b
-  trace_neighboringOperator := by
-    intro k h
-    change (F.neighboringOperator k h).trace = ((H.a k * H.b h : ℝ) : ℂ)
-    exact H.trace_neighboringOperator k h
+  trace_neighboringOperator := H.trace_neighboringOperator
   sum_mul := H.sum_mul
 
 /-- Transport a neighboring trace factorization through a square physical
@@ -283,16 +277,10 @@ noncomputable def NeighboringTraceFactorization.toChangePhysicalBasis
     (V : Matrix (Fin d) (Fin d) ℂ) (hV : Vᴴ * V = 1)
     {F : PhysicalSectorFactorization K} (H : NeighboringTraceFactorization F) :
     NeighboringTraceFactorization (F.toChangePhysicalBasis V hV) where
-  neighboringOperator_pos := by
-    intro k h
-    change (F.neighboringOperator k h).PosSemidef
-    exact H.neighboringOperator_pos k h
+  neighboringOperator_pos := H.neighboringOperator_pos
   a := H.a
   b := H.b
-  trace_neighboringOperator := by
-    intro k h
-    change (F.neighboringOperator k h).trace = ((H.a k * H.b h : ℝ) : ℂ)
-    exact H.trace_neighboringOperator k h
+  trace_neighboringOperator := H.trace_neighboringOperator
   sum_mul := H.sum_mul
 
 /-- Existence of a neighboring trace factorization is invariant under a square

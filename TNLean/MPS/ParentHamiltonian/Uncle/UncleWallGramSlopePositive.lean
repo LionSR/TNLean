@@ -165,6 +165,20 @@ theorem exists_uncleWallNormSlope_pos [NeZero a] [NeZero b]
   exact ⟨R, hC, hR, uncleWallNormSlope_pos_of_seed_eq_zero A B R ρ hρ hC hR⟩
 
 omit [DecidableEq α] in
+/-- A full perturbation span forces the physical dimension to exceed the matrix dimension of
+each diagonal block. -/
+theorem card_gt_bond_sq_of_injective_perturbation [NeZero a] [NeZero b]
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R₀ : α → Matrix (Fin a) (Fin b) ℂ) (L₀ : α → Matrix (Fin b) (Fin a) ℂ)
+    (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀)) :
+    a * a < Fintype.card α ∧ b * b < Fintype.card α := by
+  have hdim : (a + b) * (a + b) ≤ Fintype.card α := by
+    simpa [Module.finrank_matrix] using finrank_le_of_span_eq_top hPert.span_eq_top
+  have ha := NeZero.pos a
+  have hb := NeZero.pos b
+  constructor <;> nlinarith
+
+omit [DecidableEq α] in
 /-- The source full perturbation span supplies enough physical coefficients
 for the preceding positive wall witness. This shows that the coefficient
 has a positive value somewhere in wall space; it does not require that the
@@ -178,14 +192,8 @@ theorem exists_uncleWallNormSlope_pos_of_injective_perturbation [NeZero a] [NeZe
     (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀))
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) :
     ∃ R : α → Matrix (Fin a) (Fin b) ℂ,
-      uncleWallSeed B R = 0 ∧ R ≠ 0 ∧ 0 < uncleWallNormSlope A B R ρ := by
-  classical
-  have hdim : (a + b) * (a + b) ≤ Fintype.card α := by
-    have h := finrank_le_of_span_eq_top hPert.span_eq_top
-    simpa [Module.finrank_matrix] using h
-  have ha : 0 < a := Nat.pos_of_ne_zero (NeZero.ne a)
-  have hd : b * b < Fintype.card α :=
-    lt_of_lt_of_le (Nat.mul_self_lt_mul_self (show b < a + b by omega)) hdim
-  exact exists_uncleWallNormSlope_pos A B ρ hρ hd
+      uncleWallSeed B R = 0 ∧ R ≠ 0 ∧ 0 < uncleWallNormSlope A B R ρ :=
+  exists_uncleWallNormSlope_pos A B ρ hρ
+    (card_gt_bond_sq_of_injective_perturbation A B R₀ L₀ hPert).2
 
 end MPSTensor
