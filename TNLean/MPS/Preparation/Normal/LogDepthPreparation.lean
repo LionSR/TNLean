@@ -352,25 +352,19 @@ theorem exists_isUnitaryCircuit_le_log_of_mpvState_ne_zero {D D' : ℕ} (A : MPS
     have hlogpos : 0 ≤ Real.log (N / (ε / 4)) := (hl2.le.trans hlog).trans
       (Real.log_le_log (by positivity) (div_le_div_of_nonneg_left (by positivity) hε4
         (by linarith only [hε4])))
-    have hA' : (TA : ℝ) ≤ 3 * max cA 0 * Real.log (N / ε) := by
-      calc (TA : ℝ) ≤ cA * Real.log (N / (ε / 4)) := hTA
-        _ ≤ max cA 0 * Real.log (N / (ε / 4)) :=
+    have hdepth : ∀ {T : ℕ} {c : ℝ}, (T : ℝ) ≤ c * Real.log (N / (ε / 4)) →
+        (T : ℝ) ≤ 3 * max c 0 * Real.log (N / ε) := fun {T c} hT => by
+      calc (T : ℝ) ≤ c * Real.log (N / (ε / 4)) := hT
+        _ ≤ max c 0 * Real.log (N / (ε / 4)) :=
           mul_le_mul_of_nonneg_right (le_max_left _ _) hlogpos
-        _ ≤ max cA 0 * (3 * Real.log (N / ε)) :=
+        _ ≤ max c 0 * (3 * Real.log (N / ε)) :=
           mul_le_mul_of_nonneg_left h4 (le_max_right _ _)
-        _ = 3 * max cA 0 * Real.log (N / ε) := by ring
-    have hB' : (TB : ℝ) ≤ 3 * max cB 0 * Real.log (N / ε) := by
-      calc (TB : ℝ) ≤ cB * Real.log (N / (ε / 4)) := hTB
-        _ ≤ max cB 0 * Real.log (N / (ε / 4)) :=
-          mul_le_mul_of_nonneg_right (le_max_left _ _) hlogpos
-        _ ≤ max cB 0 * (3 * Real.log (N / ε)) :=
-          mul_le_mul_of_nonneg_left h4 (le_max_right _ _)
-        _ = 3 * max cB 0 * Real.log (N / ε) := by ring
+        _ = 3 * max c 0 * Real.log (N / ε) := by ring
     have h4' : (4 : ℝ) ≤ 4 / Real.log 2 * Real.log (N / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       linarith only [hlog]
     push_cast
-    linarith only [hA', hB', h4']
+    linarith only [hdepth hTA, hdepth hTB, h4']
   · -- The triangle step through `U ψA = (a / b) ψB`.
     have h1 : ⟪ψ, (a / b) • ψB⟫_ℂ = ⟪φA, ψA⟫_ℂ := Matrix.inner_eq_of_mulVec_eq hUu hψ hUψ.symm
     have hψn : ‖ψ‖ = 1 := (Matrix.norm_eq_of_mulVec_eq hUu hψ).trans hnA

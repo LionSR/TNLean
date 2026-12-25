@@ -495,10 +495,4 @@ theorem dimerM_not_gaugeEquiv (f : Fin 2) :
   exact dimerTargetInt_trace_nine f
     (by exact_mod_cast (smul_right_injective ℂ (by norm_num) h).symm)
 
-/-- **The two targets of every fusion are not gauge equivalent**: the sectors `f + f'` and
-`f + f' + 1` are the two distinct sectors, in some order. -/
-theorem dimerBlocks_not_gaugeEquiv (f f' : Fin 2) :
-    ¬ GaugeEquiv (dimerBlocks f f' 0) (dimerBlocks f f' 1) := by
-  simpa [dimerBlocks] using dimerM_not_gaugeEquiv (f + f')
-
 end P6Compression

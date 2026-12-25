@@ -177,6 +177,50 @@ mathematical obstruction.
 - Relevance: block separation needs canonical-form normalization or a stronger
   selector theorem.
 
+## Fundamental theorem for arbitrary tensors
+
+### Proportional states need not have matching composition factors
+
+- Location: `TNLean/MPS/Examples/MultiBlock/ArbitraryCounterexamples.lean`
+- Main declaration: `MPSTensor.not_exists_pow_of_nonzeroProportionalMPV₂_example`
+- Statement refuted: if $V_N(A)=c_N V_N(B)$ with $c_N\ne0$ at every positive
+  length, then $c_N=\mu^N$ for some $\mu$.
+- Witness: $A=C\oplus2C$ and $B=C\oplus3C$ with $C$ normal of bond dimension
+  two; here $c_N=(1+2^N)/(1+3^N)$.
+- Relevance: `MPSTensor.exists_pow_of_card_classWeights_eq_one` needs one
+  weight per class. The factor-by-factor comparison needs $c_N=\lambda^N$.
+
+### Weights of dependent states need not have a common factor
+
+- Location: `TNLean/MPS/Examples/MultiBlock/WeightedCounterexamples.lean`
+- Main declarations: `MPSTensor.ArbitraryExamples.commonA_commonB_proportional`,
+  `MPSTensor.ArbitraryExamples.not_exists_common_factor`
+- Statement refuted: if the states of $A$ and $B$ are dependent at every length,
+  then the weights factor as $a_j=U G_j$, $b_j=U'G_j$ with multisets $U$, $U'$
+  that do not depend on the class $j$.
+- Witness: $A=C\oplus2C\oplus D\oplus8D$ and
+  $B=C\oplus2C\oplus4C\oplus D\oplus4D\oplus16D$, with $C$, $D$ irreducible and
+  in different classes.
+- Relevance: the cross products of weights in
+  `MPSTensor.eventually_statesDependentAt_iff_classWeights` cannot be replaced
+  by a common factor.
+
+### A block must be last in both reductions
+
+- Location: `TNLean/MPS/Examples/MultiBlock/ArbitraryCounterexamples.lean`
+- Main declaration:
+  `MultiBlockExamples.Worked.not_exists_left_mul_evalWord_eq_smul_of_last_in_one_reduction`
+- Statement refuted: if a block occurs once up to gauge and is the last block of
+  one of two reductions, then $\widetilde W_sB^w=\lambda W_sB^w$ for some
+  $\lambda\ne0$ and all long words $w$.
+- Witness: the two-letter tensor on $\mathbb C^4$ of Example 6.16 of *The
+  asymmetric fundamental theorem of matrix product states*, with a second
+  reduction in which $C_2$ is followed by $C_1$.
+- Relevance: the hypothesis on the second reduction in
+  `MPSTensor.MultiBlockCompression.exists_left_mul_evalWord_eq_smul_of_last`,
+  and hence in `MPSTensor.MultiBlockCompression.exists_left_eq_smul_of_last`,
+  cannot be dropped.
+
 ## Multiplicative Domain
 
 ### Corner support does not imply multiplicative-domain membership

@@ -5123,3 +5123,27 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 |---|---|---|
 | `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `HasOperatorNetwork.mono` enlarges the bound. |
 | `TNLean.Network.IsThermalApproximation Φ β ε σ` | `σ` is positive semidefinite with nonzero trace, its trace approximates `Z = Tr e^{-βH}` within `ε Z`, and its normalization approximates the Gibbs state in trace norm within `2ε` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1347. Obtained in `TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le` when the cluster expansion converges and its error is less than one. |
+
+## Growth estimates
+
+### `TNLean.MPS.AreaLaw.ALVV.IsExpBigO`
+
+- **Declaration:** `TNLean.MPS.AreaLaw.ALVV.IsExpBigO Q f`, for families
+  `Q f : ι → ℝ` over any index type.
+- **Defined in:**
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/ExpGrowth.lean`.
+- **Meaning:** there is one constant $C\ge0$ with $|f_i|\le e^{CQ_i}$ for every
+  index $i$; in short, $f=e^{O(Q)}$ uniformly in the index.
+- **Source:** the notation $2^{O(\cdot)}$ in the running time of
+  arXiv:1602.08828v2, Theorem `t:alg2`. The source does not name the predicate.
+- **Sanctioned bridge:**
+  `TNLean.MPS.AreaLaw.ALVV.IsExpBigO.exp` and
+  `TNLean.MPS.AreaLaw.ALVV.IsExpBigO.of_isBigO` pass from Mathlib's
+  `f =O[⊤] Q`, the uniform bound $|f_i|\le C|Q_i|$, to $e^{f}$ and to $f$;
+  `TNLean.MPS.AreaLaw.ALVV.IsExpBigO.log` returns from a family $f\ge1$ to
+  $\log f=O(Q)$. The tactic `exp_growth` applies the closure rules.
+- **Caveat:** the bound holds at every index, not only eventually along a
+  filter. Constants, sums, maxima and rounding up need $Q\ge1$; products,
+  fixed powers and rounding down do not. The constant is not computed, so the
+  predicate cannot prove a statement that displays a numerical constant, such
+  as the cost bound for Theorem `t:alg1`.
