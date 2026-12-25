@@ -683,7 +683,8 @@ their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
     \label{thm:spt_virtual_path_class_invariance}
     \lean{MPSTensor.continuous_rootOfUnity_path_const,
         MPSTensor.exists_continuous_pow_root_path,
-        MPSTensor.projectiveFactor_endpoints_cohomologous_of_det_path}
+        MPSTensor.projectiveFactor_endpoints_cohomologous_of_det_path,
+        MPSTensor.cohomologousTo_of_continuous_projectivePath}
     \leanok
     \uses{def:cohomologous_to}
     Let $G$ be any group and $D>0$. Suppose matrices
@@ -720,6 +721,50 @@ their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
          & =\beta_1(g)/\beta_0(g).
         \notag
     \end{align}
+\end{proof}
+
+\begin{theorem}[The class along a continuous path of injective tensors]
+    \label{thm:spt_tensor_path_class_invariance}
+    \lean{Matrix.exists_continuous_conjugator_path,
+        MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath}
+    \leanok
+    Let $A_t$, $t\in[0,1]$, be a continuous path of one-site injective
+    tensors of one bond dimension $D>0$, with exact on-site symmetry under
+    one action of a group $G$. Virtual projective representations of the
+    symmetry on $A_0$ and on $A_1$ have cohomologous factor systems.
+
+    No spectral gap is assumed, the on-site action need not be unitary, and
+    $G$ is an arbitrary group. This is the case of fixed bond dimension in
+    \cite[Section~II.F.2]{Schuch2011Phases}. For gapped Hamiltonians, with no
+    condition on the ground states inside the path, see
+    Theorem~\ref{thm:spt_gapped_path_class}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:spt_virtual_path_class_invariance}
+    Fix $g\in G$, and let $Y_t$ be an invertible matrix which implements the
+    action of $g$ on the virtual space of $A_t$. A matrix $M$ is a linear
+    combination of the letters of $A_t$, with coefficients that can be chosen
+    continuous in $t$. The same combination of the transformed letters is
+    $\alpha_t(M)=Y_tMY_t^{-1}$, which is therefore continuous in $t$.
+
+    We construct invertible $X_t$, continuous in $t$, with
+    $\alpha_t(M)X_t=X_tM$. With the matrix units $E_{ij}$, put
+    $F_t(W)=\sum_k\alpha_t(E_{k1})WE_{1k}=(Y_t^{-1}W)_{11}\,Y_t$. The function
+    \begin{align}
+        \Tr\bigl[\alpha_s(E_{11})\alpha_t(E_{11})\bigr]
+        =(Y_s^{-1}Y_t)_{11}\,(Y_t^{-1}Y_s)_{11}\notag
+    \end{align}
+    is continuous on $[0,1]^2$ and equal to $1$ for $s=t$, hence nonzero for
+    $|s-t|\leq1/n$ if $n$ is large. So $F_t$ maps nonzero multiples of $Y_s$ to
+    nonzero multiples of $Y_t$ for such $s,t$. Start from $Y_0$ and apply
+    $F_{\min(t,k/n)}$ for $k=1,\ldots,n$. The result $X_t$ is continuous in $t$
+    and a nonzero multiple of $Y_t$.
+
+    An injective tensor determines its virtual matrices up to scalars, so the
+    matrices $X_t(g)$ form projective representations, continuous in $t$ for
+    each $g$. Lemma~\ref{thm:spt_virtual_path_class_invariance} applies, and
+    the class does not depend on the choice of the virtual matrices.
 \end{proof}
 
 \begin{lemma}[Stationary density under support compression]

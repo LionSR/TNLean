@@ -1894,6 +1894,7 @@ public import TNLean.MPS.RFP.ZCLCharacterization
 public import TNLean.MPS.Symmetry.ContinuousFamily.CompactUnitalTensors
 public import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportCompression
 public import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+public import TNLean.MPS.Symmetry.ContinuousFamily.TensorPathInvariance
 public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
 public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolationSymmetry
 public import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity

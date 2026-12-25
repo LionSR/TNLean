@@ -7,7 +7,9 @@ module
 
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.UnitInterval
+import QICLean.Analysis.Cohomology.ProjectiveUnitary
 import Mathlib.Analysis.Complex.CoveringMap
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Topology.Homotopy.Lifting
@@ -139,6 +141,26 @@ theorem projectiveFactor_endpoints_cohomologous_of_det_path
   field_simp [hβnz g 0, hβnz h 0, hβnz (g * h) 1,
     hβnz g 1, hβnz h 1, hβnz (g * h) 0] at hc ⊢
   simpa only [mul_assoc, mul_comm, mul_left_comm] using hc.symm
+
+/-- **The class is constant along a continuous path of projective representations.** At a fixed
+positive dimension, let the invertible matrices of the representation of each group element depend
+continuously on the parameter. Then the two endpoint factor systems have the same class. The
+matrices need not be unitary. Source: arXiv:1010.3732, Section II.F.2, lines 1000–1063. -/
+theorem cohomologousTo_of_continuous_projectivePath
+    {G : Type} [Group G] {D : ℕ} (hD : 0 < D) {ω : unitInterval → ScalarCocycle G}
+    (ρ : ∀ t, ProjectiveRepresentation (D := D) (ω t))
+    (hρ : ∀ g, Continuous fun t ↦ ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ)) :
+    groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
+        (ScalarCocycle.isMulCocycle₂_of_projRep (ρ 1) hD)) =
+      groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
+        (ScalarCocycle.isMulCocycle₂_of_projRep (ρ 0) hD)) := by
+  refine (H2π_eq_iff_isMulCoboundary₂_div _ _).mpr
+    (projectiveFactor_endpoints_cohomologous_of_det_path hD ω
+      (fun t g ↦ ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ).det)
+      (ProjectiveRepresentation.continuous_factor_family hD ω ρ hρ)
+      (fun g ↦ (hρ g).matrix_det) (fun t g ↦ ((ρ t).X g).det_ne_zero) fun t g h ↦ ?_)
+  simpa only [Matrix.det_mul, Matrix.det_smul, Fintype.card_fin] using
+    congrArg Matrix.det ((ρ t).map_mul g h)
 
 end MPSTensor
 
