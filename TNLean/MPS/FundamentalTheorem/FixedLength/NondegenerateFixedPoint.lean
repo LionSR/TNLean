@@ -11,6 +11,7 @@ import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Kraus.Transfer
 import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Uniqueness of the canonical form for a nondegenerate fixed point

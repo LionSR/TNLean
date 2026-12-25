@@ -14,7 +14,6 @@ import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
 import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
-import TNLean.MPS.Preparation.Inhomogeneous.OptimalBlockThreshold
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
@@ -478,7 +477,7 @@ private theorem exists_inhomogeneousLongRange_of_two_clog (d D b : ℕ) (hd : 2 
     obtain ⟨X, hX, hXE⟩ : ∃ X : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ,
         (∀ k, (X k).IsIsometry) ∧ ∀ k, X k * polarSupportMatrix (chainBlockTensor A hN k) =
           polarIsoMatrix (chainBlockTensor A hN k) := by
-      obtain ⟨C, hC⟩ := exists_isPreparedInDepth_blockMatVector_of_two_clog d D hd
+      obtain ⟨C, hC⟩ := exists_isPreparedInDepth_blockMatVector d D hd
       have : NeZero D := ⟨hD.ne'⟩
       obtain ⟨X, hX, hXE, -⟩ := hC ℓ hN A (fun _ => Pi.single (0, 0) 1)
         (fun _ => by simp [Pi.single_apply]) L hℓ hL
@@ -490,7 +489,7 @@ private theorem exists_inhomogeneousLongRange_of_two_clog (d D b : ℕ) (hd : 2 
     obtain ⟨dig⟩ : Nonempty (Fin D ↪ Cfg d (Nat.clog d D)) :=
       Function.Embedding.nonempty_of_card_le (by simpa using Nat.le_pow_clog (by omega) D)
     obtain ⟨Cb, hCb⟩ :=
-      exists_blockUnitary_isometricExtension_of_two_mul hd0 hr₁ dig.injective hD
+      exists_blockUnitary_isometricExtension hd0 hr₁ dig.injective hD
     obtain ⟨Cp, hCp⟩ := exists_isOneRoundConversion_placed hd hD hb hr₁ dig.injective
     refine ⟨Cp + Cb, fun {M} _ ℓ N _ hN A L hℓ hL => ?_⟩
     choose U X hU hX hXE hUX using fun k => hCb (ℓ k) (hℓ k) fun i => A (blockSite hN k i)

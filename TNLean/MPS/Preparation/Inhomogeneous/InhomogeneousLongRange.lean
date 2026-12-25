@@ -102,7 +102,7 @@ private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : �
             IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
               (fun s => blockMatVector X hN (∑ j, α j • pairFamilyVector (ω j)) s) := by
   classical
-  obtain ⟨Cb, hCb⟩ := exists_blockUnitary_isometricExtension_of_encoding
+  obtain ⟨Cb, hCb⟩ := exists_blockUnitary_isometricExtension
     (NeZero.pos d) (by omega) hdig hD
   have : NeZero (r₁ + r₁) := ⟨by omega⟩
   obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
@@ -114,7 +114,7 @@ private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : �
   have hr : ∀ k, r₁ + r₁ ≤ ℓ k := fun k => by have := hℓ k; omega
   have hL1 : 1 ≤ L := by have := hℓ 0; have := hL 0; omega
   choose U X hUpp hX hXE hUX using fun k =>
-    hCb (ℓ k) (hℓ k) fun i => A (blockSite hN k i)
+    hCb (ℓ k) (by have := hr k; omega) fun i => A (blockSite hN k i)
   refine ⟨X, hX, hXE, fun ω hω α hα => ?_⟩
   choose W hWu hW using fun k => exists_pairFamilyUnitary hdig hdig₀
     (fun j => ω j k) (hω k)

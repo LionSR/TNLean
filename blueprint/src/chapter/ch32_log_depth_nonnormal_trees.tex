@@ -72,7 +72,7 @@ already proves the all-length statement in this form.
         MPSPreparation.natCast_mul_succ_le_mul_log,
         MPSPreparation.exists_two_pow_le}
     \leanok
-    \uses{thm:ldp_coherent_supported_blocks,lem:ldp_block_length_threshold_error}
+    \uses{thm:ldp_coherent_supported_blocks,lem:ldp_block_length_choice}
     Under the fixed tensor, support and eventual support-injectivity
     assumptions of Lemma~\ref{thm:ldp_coherent_supported_blocks},
     suppose a normalized target family has coherent supported block
@@ -135,7 +135,7 @@ already proves the all-length statement in this form.
         MPSPreparation.exists_isMeasurementConversion_repeatedBlockSum_le_log_log,
         MPSPreparation.exists_isMeasurementConversion_repeatedBlockSum_le_log_log_of_inequivalent}
     \leanok
-    \uses{thm:ldp_inequivalent_mixed_gap,thm:ldp_supported_loglog_compilation,def:ldp_repeated_block_sum,lem:ldp_common_mixed_gap,lem:ldp_overlapping_block_injectivity,thm:ldp_overlapping_unequal_blocks_error,lem:ldp_overlapping_one_block_chain}
+    \uses{thm:ldp_inequivalent_mixed_gap,def:ldp_repeated_block_sum,lem:ldp_normal_sectors_preparation}
     Let
     \begin{align*}
         A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\ldots,\mu_{j,m_j})
@@ -158,15 +158,10 @@ already proves the all-length statement in this form.
 \end{lemma}
 \begin{proof}
     \leanok
-    For the unweighted direct sum $B=\bigoplus_jA_j$ and its
-    diagonal sector-pair support, the mixed gap gives eventual support
-    injectivity and the amplitude-uniform overlap estimate. With
-    $\alpha_j=\beta_j/(\sum_l|\beta_l|^2)^{1/2}$, nonvanishing of the
-    target implies that the coefficient vector is nonzero, without
-    requiring each coefficient to be nonzero. The embedded fixed-point
-    pairs are orthonormal, their cyclic products have the required
-    support, and the exact one-block pair gives the short accuracy branch,
-    so Lemma~\ref{thm:ldp_supported_loglog_compilation} applies.
+    This is Lemma~\ref{lem:ldp_normal_sectors_preparation} for measurement
+    rounds and $f(x)=\log(x+1)$. Nonvanishing of the target implies that the
+    coefficient vector $\beta(N)$ is nonzero, without requiring each coefficient
+    to be nonzero.
 
     The intermediate theorem accepts any identity
     $\phi_N(A)=\sum_j\beta_j(N)\phi_N(A_j)$, so the coefficients need not

@@ -13,6 +13,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
 import TNLean.Algebra.CyclicSuccessor
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # GHZ state: the ferromagnetic Ising parent Hamiltonian and spectral gap
@@ -166,72 +167,22 @@ of \(Z \otimes Z\). Source: arXiv:1210.6613, lines 449--455, and
 arXiv:2011.12127, lines 1194--1196. -/
 theorem ghz_groundSpace_two_eq_eigenspace :
     groundSpace ghzTensor 2 = Module.End.eigenspace isingZZ 1 := by
-  rw [ghz_groundSpace_two_eq_span]
-  apply le_antisymm
-  · refine Submodule.span_le.mpr fun v hv => ?_
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
-    rw [SetLike.mem_coe, Module.End.mem_eigenspace_iff, one_smul]
-    ext s
-    rw [Matrix.eq_vecCons_fin_two s, isingZZ_apply]
-    generalize s 0 = a
-    generalize s 1 = b
-    rcases hv with rfl | rfl <;> fin_cases a <;> fin_cases b <;> simp [twoSiteKet_apply_vec]
-  · intro v hv
-    rw [Module.End.mem_eigenspace_iff, one_smul] at hv
-    have h01 : v ![0, 1] = 0 := by
-      have h := congrFun hv ![0, 1]
-      simp only [isingZZ_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        Fin.val_zero, Fin.val_one, zero_add, pow_one, neg_mul, one_mul] at h
-      linear_combination -h / 2
-    have h10 : v ![1, 0] = 0 := by
-      have h := congrFun hv ![1, 0]
-      simp only [isingZZ_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        Fin.val_one, Fin.val_zero, add_zero, pow_one, neg_mul, one_mul] at h
-      linear_combination -h / 2
-    have hdecomp : v = v ![0, 0] • twoSiteKet 0 0 + v ![1, 1] • twoSiteKet 1 1 := by
-      ext s
-      rw [Matrix.eq_vecCons_fin_two s]
-      generalize s 0 = a
-      generalize s 1 = b
-      fin_cases a <;> fin_cases b <;>
-        simp [twoSiteKet_apply_vec, h01, h10]
-    rw [hdecomp]
-    exact Submodule.add_mem _
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+  ext v
+  rw [mem_ghz_groundSpace_two_iff, Module.End.mem_eigenspace_iff, one_smul, funext_iff]
+  refine forall_congr' fun s => ?_
+  rw [isingZZ_apply]
+  generalize s 0 = a
+  generalize s 1 = b
+  fin_cases a <;> fin_cases b <;> simp [neg_eq_self]
 
 /-- The two-site parent interaction of `ghzTensor` is \(\tfrac12(I - Z \otimes Z)\),
 the orthogonal projector onto the \(-1\) eigenspace of \(Z \otimes Z\).
 Source: arXiv:2011.12127, lines 1194--1196 and line 2205; arXiv:1210.6613,
 lines 449--455. -/
 theorem ghz_parentInteraction_two_eq :
-    parentInteraction ghzTensor 2 = (1 / 2 : ℂ) • (LinearMap.id - isingZZ) := by
-  set Q : NSiteSpace (Fin 2) 2 →ₗ[ℂ] NSiteSpace (Fin 2) 2 :=
-    (1 / 2 : ℂ) • (LinearMap.id - isingZZ) with hQ
-  refine (parentInteraction_eq_of_symm_idem_ker ?_ ?_ ?_).symm
-  · intro f g
-    refine Finset.sum_congr rfl fun s _ => ?_
-    simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, isingZZ_apply,
-      Pi.smul_apply, Pi.sub_apply, smul_eq_mul, map_mul, map_sub, map_div₀, map_one, map_ofNat,
-      map_pow, map_neg]
-    ring
-  · intro v
-    have hsq : isingZZ (isingZZ v) = v := LinearMap.congr_fun isingZZ_comp_self v
-    simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, map_smul,
-      map_sub, hsq]
-    module
-  · intro v
-    rw [ghz_groundSpace_two_eq_eigenspace, Module.End.mem_eigenspace_iff, one_smul, hQ]
-    constructor
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply]
-      change (1 / 2 : ℂ) • (v - isingZZ v) = 0
-      rw [h, sub_self, smul_zero]
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply] at h
-      have hsub : v - isingZZ v = 0 :=
-        (smul_eq_zero.mp h).resolve_left (by norm_num)
-      exact (sub_eq_zero.mp hsub).symm
+    parentInteraction ghzTensor 2 = (1 / 2 : ℂ) • (LinearMap.id - isingZZ) :=
+  parentInteraction_eq_of_isHermitian_involution isingZZ_toMatrix'_isHermitian isingZZ_comp_self
+    ghz_groundSpace_two_eq_eigenspace
 
 /-- Bridge: shifting the two-site Ising interaction \(-(Z \otimes Z)\) by the
 identity and halving gives the canonical two-site GHZ parent interaction:
@@ -325,22 +276,11 @@ theorem isingHamiltonian_eq_diagonal {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
 Source: arXiv:2011.12127, lines 1194--1196 and line 2205. -/
 theorem isingHamiltonian_add_eq_parentHamiltonian {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     isingHamiltonian N + (N : ℂ) • 1 =
-      (2 : ℂ) • (parentRingInteraction ghzTensor 2 N).hamiltonian := by
-  have hloc : LinearMap.toMatrix' isingTwoSite + 1 =
-      (2 : ℂ) • LinearMap.toMatrix' (parentInteraction ghzTensor 2) := by
+      (2 : ℂ) • (parentRingInteraction ghzTensor 2 N).hamiltonian :=
+  hamiltonian_translationInvariant_add_eq_smul_parentHamiltonian hN <| by
     rw [← isingTwoSite_shift_eq_parentInteraction, map_smul, map_add, LinearMap.toMatrix'_id,
       smul_smul]
     norm_num
-  have hsum :
-      (ManyBody.Interaction.translationInvariant (α := Fin 2) N
-          (LinearMap.toMatrix' isingTwoSite + 1)).hamiltonian =
-        isingHamiltonian N + (N : ℂ) • 1 := by
-    simp only [ManyBody.LocalInteraction.hamiltonian,
-      ManyBody.Interaction.translationInvariant_term_add,
-      ManyBody.Interaction.translationInvariant_term_one hN, Finset.sum_add_distrib,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_smul_eq_nsmul]
-    rfl
-  rw [← hsum, hloc, ManyBody.Interaction.hamiltonian_translationInvariant_smul]
 
 /-! ### Ground energy and twofold-degenerate ground space -/
 
@@ -353,15 +293,8 @@ theorem isingHamiltonian_groundSpace_eq {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
       Submodule.span ℂ
         ({WithLp.toLp 2 (constantKet 0 N), WithLp.toLp 2 (constantKet 1 N)} :
           Set (EuclideanSpace ℂ (Fin N → Fin 2))) := by
-  have hgs : ManyBody.groundSpace (isingHamiltonian N) (-(N : ℝ)) =
-      ManyBody.groundSpace (parentRingInteraction ghzTensor 2 N).hamiltonian 0 := by
-    rw [← ManyBody.groundSpace_sub_smul_one_self (isingHamiltonian N) (-(N : ℝ))]
-    have hsub : isingHamiltonian N - ((-(N : ℝ) : ℝ) : ℂ) • (1 : Matrix _ _ ℂ) =
-        (2 : ℂ) • (parentRingInteraction ghzTensor 2 N).hamiltonian := by
-      simpa [sub_neg_eq_add] using isingHamiltonian_add_eq_parentHamiltonian hN
-    rw [hsub]
-    simpa using ManyBody.groundSpace_smul (c := (2 : ℝ)) (by norm_num)
-      (parentRingInteraction ghzTensor 2 N).hamiltonian 0
+  have hgs := groundSpace_neg_eq_of_add_eq_smul_parentHamiltonian (c := N) (s := 2) two_ne_zero
+    (by simpa using isingHamiltonian_add_eq_parentHamiltonian hN)
   rw [hgs, groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace ghzTensor
     (by omega) hN, ghz_chainGroundSpace_two_eq_constant_span hN, Submodule.map_span]
   rw [Set.image_insert_eq, Set.image_singleton]
@@ -406,13 +339,10 @@ theorem isingHamiltonian_groundSpace_finrank {N : ℕ} [NeZero N] (hN : 2 ≤ N)
 
 /-- The ground energy \(-N\) is attained on every ring of \(N \ge 2\) qubits. -/
 theorem isingHamiltonian_hasEigenvalue_ground {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
-    Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ)) :=
-  hasEigenvalue_of_eigenspace_finrank_ne_zero <| by
-    have hdim := isingHamiltonian_groundSpace_finrank hN
-    change Module.finrank ℂ (Module.End.eigenspace (Matrix.toEuclideanLin (isingHamiltonian N))
-      ((-(N : ℝ) : ℝ) : ℂ)) = 2 at hdim
-    rw [Complex.ofReal_neg, Complex.ofReal_natCast] at hdim
-    omega
+    Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ)) := by
+  simpa using hasEigenvalue_of_eigenspace_finrank_ne_zero
+    (T := Matrix.toEuclideanLin (isingHamiltonian N)) (μ := ((-(N : ℝ) : ℝ) : ℂ))
+    ((isingHamiltonian_groundSpace_finrank hN).trans_ne two_ne_zero)
 
 /-! ### Exact periodic spectral gap -/
 

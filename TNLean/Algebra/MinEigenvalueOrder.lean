@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order

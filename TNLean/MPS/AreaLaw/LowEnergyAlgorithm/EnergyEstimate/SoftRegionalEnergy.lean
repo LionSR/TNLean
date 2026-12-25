@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.Algebra.MinEigenvalueOrder
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy

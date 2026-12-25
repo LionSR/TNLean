@@ -401,20 +401,14 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
     obtain ⟨hZ0, hpull⟩ := (hker_char v).mp hv
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hker' ▸ hpull)
     refine Submodule.mem_span_singleton.mpr ⟨c, ?_⟩
-    rw [hvNZ_of_Z0 v hZ0, ← hc]; ext σ; simp only [PiLp.smul_apply, smul_eq_mul, push]
+    have h0 : liftCfg 0 = 0 := rfl
+    rw [hvNZ_of_Z0 v hZ0, ← hc]; ext σ
     by_cases hσ : σ ∈ nzSet
-    · rw [dite_eq_left hσ]
-      have h0eq : (hliftCfg_surj σ hσ).choose = 0 ↔ σ = 0 :=
-        ⟨fun h0 => by
-            rw [← (hliftCfg_surj σ hσ).choose_spec, h0]; funext x; rfl,
-         fun h0 => hliftCfg_inj (by
-            rw [(hliftCfg_surj σ hσ).choose_spec, h0]; funext x; rfl)⟩
-      by_cases hs0 : σ = 0
-      · rw [h0eq.mpr hs0, hs0]; simp
-      · simp [hs0, mt h0eq.mp hs0]
-    · have hs0 : σ ≠ 0 := fun h => hσ (h ▸ Finset.mem_filter.mpr
-        ⟨Finset.mem_univ _, fun _ => by simp [pvbsMultiExtParam]⟩)
-      simp [hσ, hs0]
+    · obtain ⟨ρ, rfl⟩ := hliftCfg_surj σ hσ
+      rw [hpush_lift]
+      simp [← hliftCfg_inj.eq_iff (b := 0), h0]
+    · have hs0 : σ ≠ 0 := fun h => hσ (h ▸ h0 ▸ hliftCfg_mem 0)
+      simp [push, hσ, hs0]
   · intro γ' hgap'
     rw [ManyBody.isGapped_zero_iff_inner (posSemidef_pvbsMultiRingInteraction_hamiltonian q η)]
     refine ⟨groundSpace_pvbsMultiRingInteraction_ne_bot q hη hN, fun v hv => ?_⟩

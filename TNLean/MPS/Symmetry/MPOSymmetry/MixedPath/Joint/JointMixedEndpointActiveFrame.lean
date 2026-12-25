@@ -15,6 +15,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducin
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Sites.Placement.PlaceAlongProduct
 
 /-!
 # Active open-chain frame for the arbitrary-alphabet joint endpoint

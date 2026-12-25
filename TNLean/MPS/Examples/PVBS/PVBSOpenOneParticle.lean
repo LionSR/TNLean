@@ -13,6 +13,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSPeriodicDispersion
 import TNLean.Algebra.InstanceShortcuts
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Open-chain one-particle spectrum of the one-species PVBS model
