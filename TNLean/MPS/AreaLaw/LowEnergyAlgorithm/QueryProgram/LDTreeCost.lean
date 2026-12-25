@@ -227,6 +227,105 @@ end NamedAlgorithm
 
 section HeadlineTheorems
 
+/-- The low-density algorithm at any buffer `w` with `μ / (3 (⌈log₂ L⌉ + 1)) ≤ w ≤ μ / (3 log L)`
+and cutoff `x = η_LD - 3 w (⌈log₂ L⌉ + 1) ≥ 0`. The two theorems below are the cases of equality.
+Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`, lines 1869–1878). -/
+private theorem exists_ldAlgorithmProgram_success_of_buffer
+    (q p_r p_δ : ℕ) (etaLD C_r C_δ : ℝ)
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ (L : ℕ) (hL : 2 ≤ L) (μ w x : ℝ), 0 < μ → μ ≤ 3 * w * ((Nat.clog 2 L : ℝ) + 1) →
+        w ≤ μ / (3 * Real.log (L : ℝ)) → 0 ≤ x → x + 3 * w * ((Nat.clog 2 L : ℝ) + 1) = etaLD →
+        ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+        (δ : ℝ), 0 < δ →
+        let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
+        let hRaw : Φ.hamiltonian.IsHermitian :=
+          (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+        let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
+          hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
+        ∀ r k : ℕ, Module.finrank ℂ (G etaLD) ≤ r → Module.finrank ℂ (G x) = k →
+        (r : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
+        let Λ := Real.log ((L : ℝ) + 2) * max 1 (1 / μ)
+        let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
+        let Bout := ldAlgorithmOutputBond L q etaLD w x δ r
+        let prog := ldAlgorithm hq etaLD w x δ r k Φ h0;
+        (Bout : ℝ) ≤ Real.exp (C * Q) ∧
+        ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
+          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+          (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
+          (∀ U, ((FreeM.cost o ALVVQuery.queryCost (prog U) : ℕ) : ℝ) ≤ Real.exp (C * Q)) ∧
+          ∃ Good : Set (IntervalSamplingChoices L q),
+            MeasurableSet Good ∧
+            intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
+            1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
+            1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
+            ∀ U ∈ Good,
+              let ψ := FreeM.eval o (prog U)
+              Orthonormal ℂ ψ ∧
+              (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
+              ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
+                minEigenvalue hRaw + x + δ := by
+  let K := ldAlgorithmConst
+  obtain ⟨hK, hspec⟩ : 0 < K ∧ _ :=
+    Classical.choose_spec exists_ldAlgorithmProgram_valid_oracle_spec
+  obtain ⟨C, hC, hcostBound⟩ := ldAlgorithmCostBound_le_quasipoly (K' := K) (etaLD := etaLD)
+    (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
+    hK hq hLD hCr hCδ
+  obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
+  refine ⟨C', hC.trans_le hCC', ?_⟩
+  rintro L hL μ w x hμ hμw hw_hi hx hxw Φ h0 h1 δ hδ config hRaw G r _ hGr rfl hrG hδ_hi Λ Q Bout
+    prog
+  set LL := Real.log ((L : ℝ) + 2)
+  obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
+  let : Nonempty (Fin L → Fin q) := config
+  have hrG1 : 1 ≤ r :=
+    (Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)).trans hGr
+  have hclogR : (1 : ℝ) ≤ (Nat.clog 2 L : ℝ) := by
+    exact_mod_cast (Nat.clog_pos (by decide) (by omega) : 0 < Nat.clog 2 L)
+  have hw : 0 < w := by
+    by_contra hw
+    nlinarith only [hw, hμ, hμw, hclogR]
+  have hLL : 0 < LL := zero_lt_one.trans_le (one_le_log_add_two hL)
+  have hμw' : μ ≤ 12 * LL * w := by
+    nlinarith only [hμw, hw, (clog_add_one_le_four_log_add_two hL : _ ≤ 4 * LL)]
+  have hw_lo : μ / (12 * LL) ≤ w := (div_le_iff₀' (by positivity)).mpr hμw'
+  set c₁ : ℝ := etaLD - 3 * w * (Nat.clog 2 L : ℝ)
+  have hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD := by linarith only [hxw, hw, hx]
+  have hx_sub : c₁ - x = 3 * w := by dsimp only [c₁]; linarith only [hxw]
+  have hx_lt : x < c₁ := by linarith only [hx_sub, hw]
+  have hc₁_lt : c₁ < etaLD := by dsimp only [c₁]; nlinarith only [hw, hclogR]
+  have hμLD : μ ≤ etaLD := by linarith only [hμw, hxw, hx]
+  have hsep : μ / (8 * LL) ≤ c₁ - x := by
+    rw [hx_sub, div_le_iff₀' (by positivity)]
+    nlinarith only [hμw', mul_pos hLL hw]
+  have htop : μ / 2 ≤ etaLD - c₁ := by dsimp only [c₁]; nlinarith only [hμw, hw, hclogR]
+  obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
+  obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 x hx
+    hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ r _ hGr rfl
+  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r μ w x c₁ δ Λ hL hμ
+    hμLD hΛ hΛμ hrG1 hrG hw hw_lo hw_hi hx hx_lt hc₁_lt hsep htop hδ hδ_hi
+  let D := softLDGenerateCount q w etaLD
+  let Dref := r ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q r etaLD (3 * w) (1 / 10000))⌋₊
+  let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
+  let s := Nat.ceil (4096 * (r : ℝ) *
+    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
+  let power := Nat.clog D s
+  let delta' := ldOutputAccuracy x (L : ℝ) δ
+  let τ := ldAffineRefinementSteps L etaLD x c₁ delta'
+  have hQ0 : 0 ≤ Q := by
+    have hΛ0 : 0 ≤ Λ := (zero_le_one.trans (one_le_log_add_two hL)).trans hΛ
+    have := Real.log_nonneg (show (1 : ℝ) ≤ Λ + 2 by linarith only [hΛ0])
+    positivity
+  refine ⟨hBout_le.trans (Real.exp_le_exp.mpr
+    (mul_le_mul_of_nonneg_right hCC' hQ0)), ?_⟩
+  have htot := htotal L r power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ hCost_le
+  intro o ho
+  obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
+  obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
+    one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
+  refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
+  exact ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans htot
+
 /-- **Theorem 6.3 (`t:alg2`) for the algorithm `ldAlgorithm`, at every margin.** At fixed `q ≥ 2`
 and `η_LD > 0`, let the number of eigenvalues within `η_LD` of the least one be at most
 `r ≤ C_r (L + 1)^{p_r}` and let `1 / δ ≤ C_δ (L + 1)^{p_δ}`. There is a constant `C > 0`,
@@ -280,82 +379,14 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
               (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
               ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
                 minEigenvalue hRaw + (etaLD - μ) + δ := by
-  let K := ldAlgorithmConst
-  obtain ⟨hK, hspec⟩ : 0 < K ∧ _ :=
-    Classical.choose_spec exists_ldAlgorithmProgram_valid_oracle_spec
-  obtain ⟨C, hC, hcostBound⟩ := ldAlgorithmCostBound_le_quasipoly (K' := K) (etaLD := etaLD)
-    (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
-    hK hq hLD hCr hCδ
-  obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
-  refine ⟨C', hC.trans_le hCC', ?_⟩
-  rintro L hL μ hμ hμLD Φ h0 h1 δ hδ config hRaw G r _ hGr rfl hrG hδ_hi Λ Q w Bout prog
-  set LL := Real.log ((L : ℝ) + 2)
-  obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
-  let : Nonempty (Fin L → Fin q) := config
-  have hrG1 : 1 ≤ r :=
-    (Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)).trans hGr
-  have hclog1 : 1 ≤ Nat.clog 2 L := by
-    have : 0 < Nat.clog 2 L := Nat.clog_pos (by decide) (by omega)
-    omega
-  have hclogR : (1 : ℝ) ≤ (Nat.clog 2 L : ℝ) := by exact_mod_cast hclog1
-  have hw : 0 < w := by dsimp only [w]; positivity
-  have hclog4 : (Nat.clog 2 L : ℝ) + 1 ≤ 4 * LL := clog_add_one_le_four_log_add_two hL
+  obtain ⟨C, hC, h⟩ := exists_ldAlgorithmProgram_success_of_buffer q p_r p_δ etaLD C_r C_δ
+    hq hLD hCr hCδ
+  refine ⟨C, hC, fun L hL μ hμ hμLD ↦ ?_⟩
   have hlogL : 0 < Real.log (L : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
-  have hlog_le : Real.log (L : ℝ) ≤ (Nat.clog 2 L : ℝ) + 1 := by
-    linarith only [log_le_clog_cost hL]
-  have hw_lo : μ / (12 * LL) ≤ w := by
-    dsimp only [w]
-    exact div_le_div_of_nonneg_left hμ.le (by positivity) (by linarith only [hclog4])
-  have hw_hi : w ≤ μ / (3 * Real.log (L : ℝ)) := by
-    dsimp only [w]
-    exact div_le_div_of_nonneg_left hμ.le (by positivity) (by linarith only [hlog_le])
-  set c₁ : ℝ := etaLD - 3 * w * (Nat.clog 2 L : ℝ)
-  set c₀ : ℝ := etaLD - μ
-  have h3w_eq : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ := by
-    dsimp only [w]; field_simp [show (Nat.clog 2 L : ℝ) + 1 ≠ 0 by linarith only [hclogR]]
-  have hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD := by linarith only [h3w_eq, hw, hμLD]
-  have hc₀_nn : 0 ≤ c₀ := by dsimp only [c₀]; linarith only [hμLD]
-  have hc₁_sub_c₀ : c₁ - c₀ = 3 * w := by dsimp only [c₁, c₀]; linarith only [h3w_eq]
-  have hc₀₁ : c₀ < c₁ := by linarith only [hc₁_sub_c₀, hw]
-  have hc₁_lt : c₁ < etaLD := by dsimp only [c₁]; nlinarith only [hw, hclogR]
-  have hsep : μ / (8 * LL) ≤ c₁ - c₀ := by
-    rw [hc₁_sub_c₀, show 3 * w = μ / ((Nat.clog 2 L : ℝ) + 1) by
-      dsimp only [w]
-      field_simp [show (Nat.clog 2 L : ℝ) + 1 ≠ 0 by linarith only [hclogR]]]
-    exact div_le_div_of_nonneg_left hμ.le (by positivity) (by linarith only [hclog4])
-  have htop : μ / 2 ≤ etaLD - c₁ := by
-    have h1 : etaLD - c₁ = μ * (Nat.clog 2 L : ℝ) / ((Nat.clog 2 L : ℝ) + 1) := by
-      dsimp only [c₁, w]
-      field_simp [show (Nat.clog 2 L : ℝ) + 1 ≠ 0 by linarith only [hclogR]]
-      ring
-    rw [h1, div_le_div_iff₀ (by norm_num) (by positivity)]
-    nlinarith only [hμ, hclogR]
-  obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
-  obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 c₀ hc₀_nn
-    hc₀₁ (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ r _ hGr rfl
-  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r μ w c₀ c₁ δ Λ hL hμ
-    hμLD hΛ hΛμ hrG1 hrG hw hw_lo hw_hi hc₀_nn hc₀₁ hc₁_lt hsep htop hδ hδ_hi
-  let D := softLDGenerateCount q w etaLD
-  let Dref := r ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q r etaLD (3 * w) (1 / 10000))⌋₊
-  let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-  let s := Nat.ceil (4096 * (r : ℝ) *
-    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
-  let power := Nat.clog D s
-  let delta' := ldOutputAccuracy c₀ (L : ℝ) δ
-  let τ := ldAffineRefinementSteps L etaLD c₀ c₁ delta'
-  have hQ0 : 0 ≤ Q := by
-    have hΛ0 : 0 ≤ Λ := (zero_le_one.trans (one_le_log_add_two hL)).trans hΛ
-    have := Real.log_nonneg (show (1 : ℝ) ≤ Λ + 2 by linarith only [hΛ0])
-    positivity
-  refine ⟨hBout_le.trans (Real.exp_le_exp.mpr
-    (mul_le_mul_of_nonneg_right hCC' hQ0)), ?_⟩
-  have htot := htotal L r power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ hCost_le
-  intro o ho
-  obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
-  obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
-    one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-  refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
-  exact ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans htot
+  have hw : 3 * (μ / (3 * ((Nat.clog 2 L : ℝ) + 1))) * ((Nat.clog 2 L : ℝ) + 1) = μ := by
+    field_simp
+  exact h L hL μ _ _ hμ hw.ge (div_le_div_of_nonneg_left hμ.le (by positivity)
+    (by linarith only [log_le_clog_cost hL])) (sub_nonneg.mpr hμLD) (by rw [hw]; ring)
 
 /-- **Theorem 6.3 (`t:alg2`) for the algorithm `ldAlgorithm`, at the source's buffer.** As
 `exists_ldAlgorithmProgram_success_quasipoly_cost`, with the buffer `w = μ / (3 log L)` of the
@@ -402,90 +433,25 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
               (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
               ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
                 minEigenvalue hRaw + (etaLD - μ) + δ := by
-  let K := ldAlgorithmConst
-  obtain ⟨hK, hspec⟩ : 0 < K ∧ _ :=
-    Classical.choose_spec exists_ldAlgorithmProgram_valid_oracle_spec
-  obtain ⟨C, hC, hcostBound⟩ := ldAlgorithmCostBound_le_quasipoly (K' := K) (etaLD := etaLD)
-    (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
-    hK hq hLD hCr hCδ
-  obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
-  refine ⟨C', hC.trans_le hCC', ?_⟩
-  rintro L hL μ hμ hbuf Φ h0 h1 δ hδ config hRaw G x r _ hGr rfl hrG hδ_hi Λ Q w Bout
-    prog
-  set LL := Real.log ((L : ℝ) + 2)
-  obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
-  let : Nonempty (Fin L → Fin q) := config
-  have hrG1 : 1 ≤ r :=
-    (Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)).trans hGr
+  obtain ⟨C, hC, h⟩ := exists_ldAlgorithmProgram_success_of_buffer q p_r p_δ etaLD C_r C_δ
+    hq hLD hCr hCδ
+  refine ⟨C, hC, fun L hL μ hμ hbuf Φ h0 h1 δ hδ ↦ ?_⟩
+  intro config hRaw G x r k hr hk hrC hδC Λ Q w Bout prog
   have hlogL : 0 < Real.log (L : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
-  have hlogLL : Real.log (L : ℝ) ≤ LL :=
-    Real.log_le_log (by exact_mod_cast (by omega : 0 < L)) (by linarith)
-  have hμLD : μ ≤ etaLD := by
-    refine le_of_mul_le_mul_right (hbuf.trans (mul_le_mul_of_nonneg_left ?_ hLD.le))
-      (by positivity : (0 : ℝ) < (Nat.clog 2 L : ℝ) + 1)
-    linarith only [log_le_clog_cost hL]
-  have hw : 0 < w := by dsimp only [w]; positivity
-  have hw_lo : μ / (12 * LL) ≤ w := by
-    dsimp only [w]
-    exact div_le_div_of_nonneg_left hμ.le (by positivity) (by linarith only [hlogL, hlogLL])
-  have hdepth1 : 3 * w * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD := by
-    rw [show 3 * w * ((Nat.clog 2 L : ℝ) + 1) =
-        μ * ((Nat.clog 2 L : ℝ) + 1) / Real.log (L : ℝ) by dsimp only [w]; field_simp [hlogL.ne'],
-      div_le_iff₀ hlogL]
-    exact hbuf
-  have hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD := by linarith only [hdepth1, hw]
-  set c₁ : ℝ := etaLD - 3 * w * (Nat.clog 2 L : ℝ)
-  have hx_nn : 0 ≤ x := by dsimp only [x]; linarith only [hdepth1]
-  have hx_sub : c₁ - x = 3 * w := by dsimp only [c₁, x, w]; ring
-  have hx_lt : x < c₁ := by linarith only [hx_sub, hw]
-  have hclog1 : 1 ≤ Nat.clog 2 L := by
-    have : 0 < Nat.clog 2 L := Nat.clog_pos (by decide) (by omega)
-    omega
-  have hclogR : (1 : ℝ) ≤ (Nat.clog 2 L : ℝ) := by exact_mod_cast hclog1
-  have hc₁_lt : c₁ < etaLD := by dsimp only [c₁]; nlinarith only [hw, hclogR]
-  have hsep : μ / (8 * LL) ≤ c₁ - x := by
-    rw [hx_sub, show 3 * w = μ / Real.log (L : ℝ) by dsimp only [w]; field_simp [hlogL.ne']]
-    exact div_le_div_of_nonneg_left hμ.le hlogL (by linarith only [hlogL, hlogLL])
-  have htop : μ / 2 ≤ etaLD - c₁ := by
-    have h1 : etaLD - c₁ = μ * (Nat.clog 2 L : ℝ) / Real.log (L : ℝ) := by
-      dsimp only [c₁, w]; field_simp [hlogL.ne']; ring
-    rw [h1, div_le_div_iff₀ (by norm_num) hlogL]
-    have hlog_clog := log_le_clog_cost hL
-    nlinarith only [hμ, hlog_clog, hlogL]
-  have hwin := shortened_window_le_source_window hL hμ.le etaLD (minEigenvalue hRaw) δ
-  obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
-  obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 x hx_nn
-    hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ r _ hGr rfl
-  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r μ w x c₁ δ Λ hL hμ
-    hμLD hΛ hΛμ hrG1 hrG hw hw_lo le_rfl hx_nn hx_lt hc₁_lt hsep htop hδ hδ_hi
-  let D := softLDGenerateCount q w etaLD
-  let Dref := r ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q r etaLD (3 * w) (1 / 10000))⌋₊
-  let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-  let s := Nat.ceil (4096 * (r : ℝ) *
-    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
-  let power := Nat.clog D s
-  let delta' := ldOutputAccuracy x (L : ℝ) δ
-  let τ := ldAffineRefinementSteps L etaLD x c₁ delta'
-  have hQ0 : 0 ≤ Q := by
-    have hΛ0 : 0 ≤ Λ := (zero_le_one.trans (one_le_log_add_two hL)).trans hΛ
-    have := Real.log_nonneg (show (1 : ℝ) ≤ Λ + 2 by linarith only [hΛ0])
-    positivity
-  refine ⟨hBout_le.trans (Real.exp_le_exp.mpr
-    (mul_le_mul_of_nonneg_right hCC' hQ0)), ?_⟩
-  have htot := htotal L r power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ hCost_le
-  intro o ho
-  obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
-  obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
-    one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
-  have hCostU := fun U ↦ ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans htot
-  refine ⟨hBond, hCount, hCostU, Good, hMeas, hComplLt, hGoodGt, hRealGt, fun U hU ↦ ?_⟩
+  have hw : 3 * w * ((Nat.clog 2 L : ℝ) + 1) = μ * ((Nat.clog 2 L : ℝ) + 1) / Real.log (L : ℝ) := by
+    dsimp only [w]; field_simp
+  have hμw : μ ≤ 3 * w * ((Nat.clog 2 L : ℝ) + 1) := by
+    rw [hw, le_div_iff₀ hlogL]
+    exact mul_le_mul_of_nonneg_left (by linarith only [log_le_clog_cost hL]) hμ.le
+  have hx : 0 ≤ x := sub_nonneg.mpr (hw.trans_le ((div_le_iff₀ hlogL).mpr hbuf))
+  obtain ⟨hBout, hall⟩ := h L hL μ w x hμ hμw le_rfl hx (sub_add_cancel _ _) Φ h0 h1 δ hδ r k hr hk
+    hrC hδC
+  refine ⟨hBout, fun o ho ↦ ?_⟩
+  obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGt, hReal, hGood⟩ := hall o ho
+  refine ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGt, hReal, fun U hU ↦ ?_⟩
   obtain ⟨horth, hmps, henergy⟩ := hGood U hU
-  refine ⟨horth, hmps, fun i ↦ ?_⟩
-  refine le_trans (b := minEigenvalue hRaw + x + δ) (henergy i) ?_
-  · have hxeq : minEigenvalue hRaw + x + δ =
-        minEigenvalue hRaw + ((etaLD - 3 * w * (Nat.clog 2 L : ℝ)) - 3 * w) + δ := by
-      dsimp only [x, w]; ring
-    linarith only [hwin, hxeq]
+  have hxμ : x ≤ etaLD - μ := sub_le_sub_left hμw _
+  exact ⟨horth, hmps, fun i ↦ (henergy i).trans (by gcongr)⟩
 
 end HeadlineTheorems
 
