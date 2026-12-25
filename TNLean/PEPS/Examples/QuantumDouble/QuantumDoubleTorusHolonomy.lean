@@ -63,62 +63,36 @@ def quantumDoubleKVertHolonomy (x : QuantumDoubleKLatticeConfig width height G) 
   zmodTransport (fun j => quantumDoubleKColTransport x (0, j)) height
 
 omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
+/-- If the local holonomy at the upper left block of a plaquette is one, the plaquette holonomy is
+one if and only if the horizontal and vertical transports have the same product along the two paths
+around the plaquette. -/
+theorem quantumDoubleKLatticePlaquetteHolonomy_eq_one_iff
+    {x : QuantumDoubleKLatticeConfig width height G} {v : TV}
+    (h : quantumDoubleKHolonomy (x (v.1, v.2 + 1)) = 1) :
+    quantumDoubleKLatticePlaquetteHolonomy x v = 1 ↔
+      quantumDoubleKColTransport x (v.1 + 1, v.2) * quantumDoubleKRowTransport x v =
+        quantumDoubleKRowTransport x (v.1, v.2 + 1) * quantumDoubleKColTransport x v := by
+  simp only [quantumDoubleKLatticePlaquetteHolonomy, quantumDoubleKRowTransport,
+    quantumDoubleKColTransport, quantumDoubleKHolonomy] at h ⊢
+  generalize x (v.1, v.2 + 1) = p at h ⊢
+  have h1 : p.1⁻¹ * p.2.2.2⁻¹ * (p.2.2.1⁻¹ * (x v).2.2.2⁻¹) = p.2.1 * (x v).2.2.2⁻¹ := by
+    have h2 : p.2.1 = p.1⁻¹ * (p.2.2.1 * p.2.2.2)⁻¹ := by
+      rw [eq_mul_inv_iff_mul_eq]
+      exact eq_inv_of_mul_eq_one_right (by rw [← h]; group)
+    rw [h2]; group
+  rw [h1, ← mul_assoc, mul_left_inj, mul_assoc, mul_eq_one_iff_eq_inv, eq_comm, mul_inv_rev,
+    ← eq_mul_inv_iff_mul_eq (c := (x v).1⁻¹), inv_inv]
+
+omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
 /-- On locally flat configurations, plaquette hole flatness is equivalent to
 discrete flatness of the horizontal and vertical transports. -/
 theorem isQuantumDoubleKFlat_iff_isTorusFlat
     (x : QuantumDoubleKLatticeConfig width height G) :
     IsQuantumDoubleKFlat x ↔
       (∀ v : TV, quantumDoubleKHolonomy (x v) = 1) ∧
-        IsTorusFlat (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x) := by
-  have hb_of_loc {s : G × G × G × G} (hloc : quantumDoubleKHolonomy s = 1) :
-      s.1⁻¹ * s.2.2.2⁻¹ * s.2.2.1⁻¹ = s.2.1 := by
-    simp only [quantumDoubleKHolonomy] at hloc
-    have h1 : s.2.1 * (s.2.2.1 * s.2.2.2) = s.1⁻¹ := by
-      apply eq_inv_of_mul_eq_one_right
-      simpa [mul_assoc] using hloc
-    calc
-      s.1⁻¹ * s.2.2.2⁻¹ * s.2.2.1⁻¹
-          = s.2.1 * (s.2.2.1 * s.2.2.2) * s.2.2.2⁻¹ * s.2.2.1⁻¹ := by rw [← h1]
-      _ = s.2.1 := by group
-  constructor <;> rintro ⟨hloc, hflat⟩ <;> refine ⟨hloc, fun v => ?_⟩
-  · have hb := hb_of_loc (hloc (v.1, v.2 + 1))
-    have hp := hflat v
-    simp only [quantumDoubleKLatticePlaquetteHolonomy] at hp
-    simp only [quantumDoubleKRowTransport, quantumDoubleKColTransport]
-    have hplaq : (x (v.1 + 1, v.2 + 1)).2.2.1⁻¹ * (x (v.1 + 1, v.2)).2.2.2⁻¹ *
-        (x v).1⁻¹ = (x (v.1, v.2 + 1)).2.1 := by
-      apply eq_of_mul_inv_eq_one
-      have := congrArg Inv.inv hp
-      simp only [inv_one, mul_inv_rev] at this
-      simpa [mul_assoc] using this
-    calc
-      (x (v.1 + 1, v.2 + 1)).2.2.1⁻¹ * (x (v.1 + 1, v.2)).2.2.2⁻¹ *
-          ((x v).1⁻¹ * (x v).2.2.2⁻¹)
-          = ((x (v.1 + 1, v.2 + 1)).2.2.1⁻¹ * (x (v.1 + 1, v.2)).2.2.2⁻¹ *
-              (x v).1⁻¹) * (x v).2.2.2⁻¹ := by group
-      _ = (x (v.1, v.2 + 1)).2.1 * (x v).2.2.2⁻¹ := by rw [hplaq]
-      _ = ((x (v.1, v.2 + 1)).1⁻¹ * (x (v.1, v.2 + 1)).2.2.2⁻¹ *
-            (x (v.1, v.2 + 1)).2.2.1⁻¹) * (x v).2.2.2⁻¹ := by rw [hb]
-      _ = _ := by group
-  · have hb := hb_of_loc (hloc (v.1, v.2 + 1))
-    have hf := hflat v
-    simp only [quantumDoubleKRowTransport, quantumDoubleKColTransport] at hf
-    have hcancel : (x (v.1 + 1, v.2 + 1)).2.2.1⁻¹ * (x (v.1 + 1, v.2)).2.2.2⁻¹ *
-        (x v).1⁻¹ = (x (v.1, v.2 + 1)).2.1 := by
-      apply mul_right_cancel (b := (x v).2.2.2⁻¹)
-      calc
-        (x (v.1 + 1, v.2 + 1)).2.2.1⁻¹ * (x (v.1 + 1, v.2)).2.2.2⁻¹ *
-            (x v).1⁻¹ * (x v).2.2.2⁻¹
-            = (x (v.1 + 1, v.2 + 1)).2.2.1⁻¹ * (x (v.1 + 1, v.2)).2.2.2⁻¹ *
-                ((x v).1⁻¹ * (x v).2.2.2⁻¹) := by group
-        _ = (x (v.1, v.2 + 1)).1⁻¹ * (x (v.1, v.2 + 1)).2.2.2⁻¹ *
-              ((x (v.1, v.2 + 1)).2.2.1⁻¹ * (x v).2.2.2⁻¹) := hf
-        _ = ((x (v.1, v.2 + 1)).1⁻¹ * (x (v.1, v.2 + 1)).2.2.2⁻¹ *
-              (x (v.1, v.2 + 1)).2.2.1⁻¹) * (x v).2.2.2⁻¹ := by group
-        _ = (x (v.1, v.2 + 1)).2.1 * (x v).2.2.2⁻¹ := by rw [hb]
-    simp only [quantumDoubleKLatticePlaquetteHolonomy]
-    rw [← hcancel]
-    group
+        IsTorusFlat (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x) :=
+  and_congr_right fun h => forall_congr' fun _ =>
+    quantumDoubleKLatticePlaquetteHolonomy_eq_one_iff (h _)
 
 omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
 /-- The two non-contractible holonomies of a flat configuration commute. -/
