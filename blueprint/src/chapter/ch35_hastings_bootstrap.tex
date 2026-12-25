@@ -345,9 +345,11 @@ the chain bootstrap bound.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_bootstrap_chain_stage,thm:hastings_factorization_bootstrap_form}
-    By Lemma~\ref{thm:hastings_factorization_bootstrap_form}, $O_B$ supported
-    on $\{j-m,\dots,j+m-1\}$ is supported on $\{0,\dots,j+m-1\}$, so
-    Lemma~\ref{thm:hastings_bootstrap_chain_stage} applies.
+    An approximate factorization has $O_B$ supported on
+    $\{j-m,\dots,j+m-1\}$, hence on the larger set $\{0,\dots,j+m-1\}$
+    (Lemma~\ref{thm:hastings_factorization_bootstrap_form}). This is
+    (\ref{eq:hastings_bootstrap_chain_stage_hyp}) for every $j+m\le L$, the
+    hypothesis of Lemma~\ref{thm:hastings_bootstrap_chain_stage}.
 \end{proof}
 
 \begin{lemma}[The bootstrap lemma]

@@ -371,7 +371,7 @@ theorem norm_starProjection_sub_trimProj_le {L q Dref : ℕ} (hDref : 1 ≤ Dref
 /-- A vector is orthogonal to the span of the basis vectors with eigenvalue at most `c` exactly
 when its coordinates on these vectors vanish. -/
 private theorem mem_orthogonal_spectralSpanLE_iff {ι E : Type*} [Fintype ι]
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (b : OrthonormalBasis ι ℂ E) (a : ι → ℝ) (c : ℝ) (x : E) :
     x ∈ (Submodule.spectralSpanLE b a c)ᗮ ↔ ∀ j, a j ≤ c → inner ℂ (b j) x = 0 := by
   constructor

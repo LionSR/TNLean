@@ -46,7 +46,7 @@ omit [DecidableEq α] in
 Schrödinger remainder. Hence primitivity bounds every eigenvalue in modulus by
 one strictly. This norm-independent bridge is the spectral step in FNW 1992,
 Lemma 5.2, before the weighted norm in equations (5.9)--(5.10) is chosen. -/
-theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwRemainder_eigenvalue_norm_lt_one [NeZero D]
+theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwRemainder_eigenvalue_norm_lt_one
     {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ) (ν : ℂ)
     (hν : Module.End.HasEigenvalue
       (fnwTransferMap A - fnwLimitMap ρ) ν) :

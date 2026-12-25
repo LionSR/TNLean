@@ -72,13 +72,13 @@ private lemma ofFn_comp_finCongr {α : Type*} {n m : ℕ} (h : n = m) (f : Fin m
 
 /-- The sector-\(u\) open-chain ground space of \(A\) on length \(M\): all vectors
 \(w \mapsto \operatorname{tr}((Q_{u+M} Z Q_u) A(w))\). -/
-def sectorGroundSpace {α : Type*} {D m : ℕ} [NeZero m]
+def sectorGroundSpace {α : Type*} {D m : ℕ}
     (A : MPTensor α (Fin D)) (Q : ZMod m → Matrix (Fin D) (Fin D) ℂ) (u : ZMod m) (M : ℕ) :
     Submodule ℂ (NSiteSpace α M) :=
   Submodule.span ℂ (Set.range fun Z : Matrix (Fin D) (Fin D) ℂ ↦
     groundSpaceMap A M (Q (u + (M : ZMod m)) * Z * Q u))
 
-private theorem leftShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂ m : ℕ} [NeZero m]
+private theorem leftShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂ m : ℕ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     {Q : ZMod m → Matrix (Fin D₁) (Fin D₁) ℂ}
     (hLeft : IsLeftCanonical A)
@@ -118,7 +118,7 @@ private theorem leftShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂
   rw [hsum]
   exact Submodule.sum_mem _ fun i _ ↦ hterm i
 
-private theorem rightShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂ m : ℕ} [NeZero m]
+private theorem rightShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂ m : ℕ}
     [NeZero D₁] {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     {Q : ZMod m → Matrix (Fin D₁) (Fin D₁) ℂ}
     (hIrr : Kraus.IsIrreducibleFamily A) (hLeft : IsLeftCanonical A)

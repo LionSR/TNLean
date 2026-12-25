@@ -50,12 +50,12 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 open scoped Matrix.Norms.Frobenius
 
 /-- Flattened Euclidean coordinates for a finite family of virtual matrices. -/
-abbrev BoundaryFamilySpace (S : Type*) [Fintype S] :=
+abbrev BoundaryFamilySpace (S : Type*) :=
   EuclideanSpace ℂ (S × (Fin D × Fin D))
 
 /-- The canonical linear equivalence between flattened Euclidean coordinates and a
 finite family of matrices with the unweighted Frobenius coordinates. -/
-noncomputable def boundaryFamilyEquiv (S : Type*) [Fintype S] :
+noncomputable def boundaryFamilyEquiv (S : Type*) :
     BoundaryFamilySpace (D := D) S ≃ₗ[ℂ] (S → Matrix (Fin D) (Fin D) ℂ) where
   toFun x s := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm
     (WithLp.toLp 2 fun p => x (s, p))
@@ -77,7 +77,7 @@ noncomputable def boundaryFamilyEquiv (S : Type*) [Fintype S] :
 
 /-- Evaluation of `boundaryFamilyEquiv` at one family index. -/
 @[simp]
-theorem boundaryFamilyEquiv_apply_apply (S : Type*) [Fintype S]
+theorem boundaryFamilyEquiv_apply_apply (S : Type*)
     (x : BoundaryFamilySpace (D := D) S) (s : S) :
     boundaryFamilyEquiv (D := D) S x s =
       (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm

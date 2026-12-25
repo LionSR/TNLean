@@ -75,7 +75,7 @@ variable {d k D : ℕ}
 
 /-! ## Unitary transport of period-one irreducibility and gauge-phase blocks -/
 
-private lemma isPeriodic_one_of_unitary_intertwine [NeZero D] {D₀ : ℕ} [NeZero D₀]
+private lemma isPeriodic_one_of_unitary_intertwine {D₀ : ℕ}
     {A : MPSTensor d D} {B : MPSTensor d D₀} (hA_TP : IsLeftCanonical A)
     (hB : IsPeriodic 1 B) (V : Matrix (Fin D) (Fin D₀) ℂ)
     (hV₁ : Vᴴ * V = 1) (hV₂ : V * Vᴴ = 1) (hInt : ∀ s, A s * V = V * B s) :
@@ -145,7 +145,7 @@ private lemma isPeriodic_one_of_unitary_intertwine [NeZero D] {D₀ : ℕ} [NeZe
   exact hB.peripheral_eq
 
 private lemma exists_unitary_isometry_of_gaugePhaseEquiv_eq {D₁ D₂ : ℕ}
-    [NeZero D₁] [NeZero D₂] (A : MPSTensor d D)
+    [NeZero D₂] (A : MPSTensor d D)
     {B₁ : MPSTensor d D₁} {B₂ : MPSTensor d D₂}
     (hB₁_left : IsLeftCanonical B₁) (hB₂_left : IsLeftCanonical B₂)
     (hB₂_irr : Kraus.IsIrreducibleFamily B₂)
@@ -276,7 +276,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
   simpa using Fintype.card_eq_one_iff.mpr ⟨i₀, hSub⟩
 
 private theorem single_block_proj_eq_one_of_common_isometries
-    [NeZero d] [NeZero D] {r D₀ : ℕ} (hr : 0 < r) (hD₀pos : 0 < D₀)
+    {r D₀ : ℕ} (hr : 0 < r) (hD₀pos : 0 < D₀)
     (A : MPSTensor d D) (B₀ : MPSTensor d D₀)
     {dim : Fin r → ℕ} (B : ∀ j : Fin r, MPSTensor d (dim j))
     (V : ∀ j : Fin r, Matrix (Fin D) (Fin (dim j)) ℂ)

@@ -104,8 +104,6 @@ theorem norm_eq_one_of_mpv_eq_pow_mul
 
 section OverlapGauge
 
-variable [NeZero D]
-
 /-! ## Gauge-phase equivalence from unit-modulus overlap -/
 
 /-- **Bond-dimension equality from a non-decaying rectangular overlap.**

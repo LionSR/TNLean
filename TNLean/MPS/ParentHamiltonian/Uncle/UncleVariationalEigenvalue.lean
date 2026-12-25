@@ -151,14 +151,14 @@ theorem uncleTwoWallTrialSource_span_projection_tendsto_zero
       Tendsto (fun M ↦ ‖mpvState A M‖ ^ 2) atTop (nhds (1 : ℝ)) ∧
         Tendsto (fun M ↦ ‖mpvState B M‖ ^ 2) atTop (nhds (1 : ℝ)) ∧
         Tendsto (fun M ↦ inner ℂ (mpvState A M) (mpvState B M)) atTop (nhds (0 : ℂ)))
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     Tendsto (fun N : ℕ ↦
       ‖(Submodule.span ℂ ({mpvState A (6 * N + 1), mpvState B (6 * N + 1)} :
           Set (EuclideanSpace ℂ (Fin (6 * N + 1) → α)))).starProjection
         ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N))‖ ^ 2) atTop (nhds (0 : ℝ)) := by
   classical
+  have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   have hlen : Tendsto (fun N : ℕ ↦ 6 * N + 1) atTop atTop := by
     apply tendsto_atTop.mpr
     intro M

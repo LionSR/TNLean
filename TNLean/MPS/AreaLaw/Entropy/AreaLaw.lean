@@ -331,7 +331,7 @@ private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 
   have hmT : Tt ≤ m := (le_max_right _ _).trans hM
   -- the discount, the Araki--Lieb inequality and the buffer
   have hdisc := two_mul_condEntropy_interval_le_of_family_budget hq hJ hΔ g σ hsupp hherm
-    hnorm N hB hcross hbudget m hm4 hmE hmT hΩ hgap hspan l r
+    hnorm N hcross hbudget m hm4 hmE hmT hΩ hgap hspan l r
   set T := interval L (l - m * R) (r + m * R) \ interval L l r
   have hAL := ManyBody.regionEntropy_le_union_add _ hΩ (show Disjoint (interval L l r) T from
     Finset.disjoint_sdiff)
