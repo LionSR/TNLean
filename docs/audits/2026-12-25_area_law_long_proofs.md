@@ -38,6 +38,14 @@ lines or more in these and the remaining directories. No existing statement was 
   no longer reproves the estimate of a single local filter.
 - `LocalSolution/PeriodicPhysicalHierarchy.lean`. The projection onto a unit vector and its trace cite
   QICLean.
+- `ChebyshevAGSP/`. That a nearest-neighbour chain of positive contractions with an excited level has
+  local dimension at least two and gap at most one was proved four times.
+  `aklv_chain_dimension_and_gap_bounds` is now in `Normalization.lean`, and
+  `PhysicalRobustness.lean`, `ClippedFilter.lean` and `FrustrationFreeFilter.lean` cite it; the
+  frustration-free statement is the case of energy zero.
+- `ChebyshevAGSP/ClippedFilter.lean`. The filtered product vector is estimated on the chain. Only the
+  product vector itself is transported from the two sides of the cut; the Schmidt rank follows from
+  `normalized_cut_schmidtRank_le`, which moved to this file from `ChangingTargetStep.lean`.
 - `ProjectorFactorization/RelativeEntropyGain.lean`. The factorization hypothesis is passed on
   directly rather than restated.
 - `Approximation/MPSApproximation.lean`. The square root of the tail bound is the root of a square.
@@ -50,13 +58,18 @@ private lemmas would only move lines.
 - `ChebyshevAGSP/`: `exists_aklv_cut_scaled_low_cluster`, `exists_cut_product_filtered_output`,
   `aklvFrustrationFreeRankBound_log_le`, `exists_aklv_frustrationFree_scalar_parameters`. The last two
   bound explicit constants by explicit constants, so an estimate up to an unspecified constant does
-  not replace them.
+  not replace them. Also `exists_aklv_logarithmic_clipped_chebyshev_filter`,
+  `exists_aklv_variable_window_filtered_output`, `exists_aklv_physical_accuracy_window`,
+  `exists_aklv_physical_product_initialization` and `exists_aklv_cut_logarithmic_robustness`, where
+  most of the length is the statement or the passing of its data.
 - `SweepPreparation/`: `exists_protocol_isOpenMPS_norm_sub_phase_le`,
   `circuits_of_primitive_information`, `local_stage_circuits_of_primitive_information`,
-  `exists_preparation_of_local_circuits`.
+  `exists_preparation_of_local_circuits`, `stage_circuits_of_branch_changes`,
+  `local_stage_circuits_of_logarithmic_separation`, `exists_uniform_sampled_block_column`.
 - `ProjectorFactorization/`: `cutoffPair_bounds`, `exists_supported_interactionAverage_approx`,
   `one_sub_kyFanNorm_le_of_factorization`, `relent_of_projectorFactorization`,
-  `exists_isFactorizationAt_sqrt_decay`.
+  `exists_isFactorizationAt_sqrt_decay`, `lemmaOneConst_le_pow`. The last already uses growth
+  estimates up to a constant.
 
 The following compare explicit constants with explicit constants, or treat separate ranges of one
 parameter. An estimate up to an unspecified constant would prove a weaker statement.
@@ -83,16 +96,10 @@ Three further proofs were compared with their neighbours.
   `exists_uniform_preparation_family` and
   `exists_physical_sampled_network_with_prefixCrossingLinks_le_1600` are most of their length.
 
-Not yet read, all between 70 and 120 lines: in `ChebyshevAGSP/`, the remaining proofs of
-`ClippedFilter.lean`, `ChangingTargetStep.lean`, `OptimizedTailParameters.lean`,
-`PhysicalRobustness.lean` and the entropy bound of `SharpMPSApproximation.lean`; in
-`ProjectorFactorization/`, `LemmaOneConstant.lean`; in `SweepPreparation/`, the stage circuits of
-`ProtocolSweepLocalCircuits.lean`, `exists_uniform_sampled_block_column` and
-`ProtocolSweepPlacement.lean`.
-
 ## Left for a later change
 
 In `ChebyshevAGSP/FrustrationFree/FrustrationFreeMPSApproximation.lean` the filter of degree `s²` on a
 window of width `s`, with its fixed vector, rank bound and contraction, is assembled three times, for
 the initial and the enlarged window and for the entropy bound. One lemma would serve all three. The
-file is being changed elsewhere.
+file is being changed elsewhere. The entropy bound of `SharpMPSApproximation.lean` should be compared
+with the frustration-free one at the same time.
