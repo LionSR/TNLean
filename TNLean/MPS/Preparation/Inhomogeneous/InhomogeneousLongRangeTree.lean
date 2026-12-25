@@ -121,16 +121,6 @@ private theorem layoutSubChain_append [NeZero s] (hT : IsTreeLayout h s n w)
     exact Fin.ext (by
       simp only [← Nat.add_assoc, nodeStart_add_nodeLen_left hT hj hp])
 
-private theorem segCfg_leaf [NeZero s] (hT : IsTreeLayout h s n w)
-    (p : Fin (2 ^ (h + 1))) (τ : Cfg d n) :
-    segCfg hT (h + 1) p τ = τ ∘ leafWindow hT p := by
-  funext i
-  simp only [segCfg]
-  congr 1
-  refine Fin.ext ?_
-  simp only [nodeStart, nodeLeaves, Nat.sub_self, pow_zero, mul_one]
-  rfl
-
 private theorem segCfg_cast_castAdd [NeZero s] (hT : IsTreeLayout h s n w) {j p : ℕ}
     (hj : j ≤ h) (hp : p < 2 ^ j) (τ : Cfg d n) :
     (fun i => segCfg hT j p τ (Fin.cast (nodeLen_two_mul_add hT hj hp) (Fin.castAdd _ i))) =
