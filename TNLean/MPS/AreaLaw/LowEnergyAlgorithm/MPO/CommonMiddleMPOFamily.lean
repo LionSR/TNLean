@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SelectedMiddleMPOFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SelectedMiddleMPOFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
 
 /-!
@@ -51,24 +51,6 @@ open scoped BigOperators Kronecker Matrix
 noncomputable section
 
 namespace TNLean.MPS.AreaLaw
-
-/-- The selected and prescribed middle intervals satisfy the bounds for the
-increasing-coordinate interval transport, with a nonempty overlap. All
-inequalities follow from the original two-window assumptions. Supporting
-ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
-theorem selected_middle_fixed_interval_bounds
-    {L a b ell : ℕ}
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (p s : Fin (2 * ell)) :
-    a + p.val + 1 ≤ b + s.val + 1 ∧
-      b + s.val + 1 ≤ L ∧
-      a + ell ≤ b + ell + 1 ∧
-      b + ell + 1 ≤ L ∧
-      max (a + p.val + 1) (a + ell) <
-        min (b + s.val + 1) (b + ell + 1) := by
-  have hp := p.isLt
-  have hs := s.isLt
-  omega
 
 /-- The selected middle and the central prescribed interval differ at no
 more than twice the window half-width. The same nonempty regional core lies
@@ -135,247 +117,92 @@ private theorem card_changingMiddle_configuration_index_le
           _ = 4 * ell := by rw [← Nat.mul_assoc]
       exact Nat.mul_le_mul_left _ (pow_le_pow_right hq hexp)
 
+/-- `X` is a sum of products of an operator on the complement of `J` with a member of the family
+`W` of operators on `J`; the exterior factors are arbitrary.
+ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
+def IsMiddleCombination {L q : ℕ} (J : Finset (Fin L)) {ι : Type*} [Fintype ι]
+    (W : ι → Matrix (J → Fin q) (J → Fin q) ℂ) (X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) :
+    Prop :=
+  ∃ M : ι → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ,
+    X = (∑ r, M r ⊗ₖ W r).submatrix
+      ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _))
+      ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _))
+
+/-- A finite sum of combinations of families is a combination of their union. -/
+theorem IsMiddleCombination.sum_sigma {L q : ℕ} {J : Finset (Fin L)} {ζ : Type*} [Fintype ζ]
+    {ι : ζ → Type*} [∀ u, Fintype (ι u)] {W : (u : ζ) → ι u → Matrix (J → Fin q) (J → Fin q) ℂ}
+    {X : ζ → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (h : ∀ u, IsMiddleCombination J (W u) (X u)) :
+    IsMiddleCombination J (fun r : Σ u, ι u ↦ W r.1 r.2) (∑ u, X u) := by
+  choose M hM using h
+  refine ⟨fun r ↦ M r.1 r.2, (Finset.sum_congr rfl fun u _ ↦ hM u).trans ?_⟩
+  ext x y
+  simp only [Matrix.sum_apply, Matrix.submatrix_apply, Fintype.sum_sigma]
+
+/-- A multiple of a combination of a family is a combination of the family. -/
+theorem IsMiddleCombination.smul {L q : ℕ} {J : Finset (Fin L)} {ι : Type*} [Fintype ι]
+    {W : ι → Matrix (J → Fin q) (J → Fin q) ℂ} {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (h : IsMiddleCombination J W X) (c : ℂ) : IsMiddleCombination J W (c • X) := by
+  obtain ⟨M, rfl⟩ := h
+  refine ⟨fun r ↦ c • M r, ?_⟩
+  ext x y
+  simp only [Matrix.smul_apply, Matrix.submatrix_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply,
+    Finset.mul_sum, smul_eq_mul, mul_assoc]
+
+/-- A combination of a family is a combination of the family relabelled by a bijection. -/
+theorem IsMiddleCombination.comp_equiv {L q : ℕ} {J : Finset (Fin L)} {ι κ : Type*} [Fintype ι]
+    [Fintype κ] {W : ι → Matrix (J → Fin q) (J → Fin q) ℂ}
+    {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} (h : IsMiddleCombination J W X) (e : κ ≃ ι) :
+    IsMiddleCombination J (W ∘ e) X := by
+  obtain ⟨M, rfl⟩ := h
+  exact ⟨M ∘ e, by rw [← e.sum_comp]; rfl⟩
+
+/-- The labels of a regional middle family moved from `E` to `J`: the original label and the matrix
+units on the sites that leave and enter the region. -/
+abbrev TransferIndex {L : ℕ} (q : ℕ) (E J : Finset (Fin L)) (ι : Type*) : Type _ :=
+  ι × ((↥(E \ J) → Fin q) × (↥(E \ J) → Fin q)) × ((↥(J \ E) → Fin q) × (↥(J \ E) → Fin q))
+
+/-- Matrices in the increasing coordinates of the interval `[c, d)`, given for each node, are read
+on the interval and moved to the region `J` by the regional middle-family transfer.
+ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
+abbrev transferredFamily {L q c d : ℕ} (hcd : c ≤ d) (hd : d ≤ L) (J : Finset (Fin L))
+    {ζ : Type*} {n : ζ → ℕ}
+    (V : (u : ζ) → Fin (n u) → Matrix (Fin (d - c) → Fin q) (Fin (d - c) → Fin q) ℂ)
+    (r : Σ u, TransferIndex q (interval L c d) J (Fin (n u))) :
+    Matrix (J → Fin q) (J → Fin q) ℂ :=
+  changingRegionalMiddleFamily (fun _ : Fin L ↦ Fin q) (interval L c d) J
+    (fun t ↦ (V r.1 t).submatrix (fun σ v ↦ σ (intervalShiftOrderIso hcd hd v))
+      (fun σ v ↦ σ (intervalShiftOrderIso hcd hd v))) r.2
+
 /-- Under the original two-window geometry, the prescribed middle interval
 has one fixed MPO family for all exterior coefficient families. The overlap
 and all endpoint bounds are derived, rather than supplied as extra
-hypotheses. The number of operators grows by at most q^(4 ell), and each
-individual open-boundary bond bound becomes max(1,D_t). Supporting ALVV,
+hypotheses. The number of operators grows by at most `q ^ (4 * ell)`, and each
+individual open-boundary bond bound becomes `max 1 (D t)`. Supporting ALVV,
 arXiv:1602.08828v2, Proposition 5.7, lines 1332–1333; this does not assert the
 source-sharp bond bound or algorithmic conclusion. -/
 private theorem selected_middle_fixed_mpo_family
     {L a b ell q : ℕ} {ι : Type*} [Fintype ι]
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (p s : Fin (2 * ell)) (hq : 0 < q)
-    (V : ι → Matrix
-      (ManyBody.RegionConfig (fun _ : Fin L ↦ Fin q)
-        (interval L (a + p.val + 1) (b + s.val + 1)))
-      (ManyBody.RegionConfig (fun _ : Fin L ↦ Fin q)
-        (interval L (a + p.val + 1) (b + s.val + 1))) ℂ)
-    (D : ι → ℕ)
-    (hV : ∀ t,
-      let eE := intervalShiftOrderIso
-        ((selected_middle_fixed_interval_bounds hab hb p s).1)
-        ((selected_middle_fixed_interval_bounds hab hb p s).2.1)
-      IsOpenMPS ((b + s.val + 1) - (a + p.val + 1)) (q * q) (D t) (fun x ↦
-        V t (fun z ↦ (finProdFinEquiv.symm (x (eE.symm z))).1)
-          (fun z ↦ (finProdFinEquiv.symm (x (eE.symm z))).2))) :
-    let β := fun _ : Fin L ↦ Fin q
+    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1) (p s : Fin (2 * ell)) (hq : 0 < q)
+    (V : ι → Matrix (interval L (a + p.val + 1) (b + s.val + 1) → Fin q)
+      (interval L (a + p.val + 1) (b + s.val + 1) → Fin q) ℂ) (D : ι → ℕ)
+    (hV : ∀ t, IsIntervalMPO (selected_middle_fixed_interval_bounds hab hb p s).1
+      (selected_middle_fixed_interval_bounds hab hb p s).2.1 q (D t) (V t)) :
     let E := interval L (a + p.val + 1) (b + s.val + 1)
     let J := interval L (a + ell) (b + ell + 1)
-    let A := E \ J
-    let B := J \ E
-    let I := ι × (ManyBody.RegionConfig β A × ManyBody.RegionConfig β A) ×
-      (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)
-    let W := changingRegionalMiddleFamily β E J V
-    let eJ := intervalShiftOrderIso
-      ((selected_middle_fixed_interval_bounds hab hb p s).2.2.1)
-      ((selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1)
-    Fintype.card I ≤ Fintype.card ι * q ^ (4 * ell) ∧
-      (∀ r : I, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-          (max 1 (D r.1)) (fun x ↦
-        W r (fun z ↦ (finProdFinEquiv.symm (x (eJ.symm z))).1)
-          (fun z ↦ (finProdFinEquiv.symm (x (eJ.symm z))).2))) ∧
-      ∀ M : ι → Matrix (ManyBody.ComplConfig β E)
-          (ManyBody.ComplConfig β E) ℂ,
-        ∃ Mnew : I → Matrix (ManyBody.ComplConfig β J)
-            (ManyBody.ComplConfig β J) ℂ,
-          (∑ t, M t ⊗ₖ V t).submatrix
-            ((ManyBody.cutEquiv β E).trans (Equiv.prodComm _ _))
-            ((ManyBody.cutEquiv β E).trans (Equiv.prodComm _ _)) =
-          (∑ r, Mnew r ⊗ₖ W r).submatrix
-            ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _))
-            ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) := by
+    let W := changingRegionalMiddleFamily (fun _ : Fin L ↦ Fin q) E J V
+    Fintype.card (TransferIndex q E J ι) ≤ Fintype.card ι * q ^ (4 * ell) ∧
+      (∀ r, IsIntervalMPO (selected_middle_fixed_interval_bounds hab hb p s).2.2.1
+        (selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1 q (max 1 (D r.1)) (W r)) ∧
+      ∀ X, IsMiddleCombination E V X → IsMiddleCombination J W X := by
   have hbounds := selected_middle_fixed_interval_bounds hab hb p s
-  obtain ⟨_hcard, hW, hglobal⟩ :=
+  obtain ⟨-, hW, hglobal⟩ :=
     changingRegionalMiddleFamily_mpo_and_global_decomposition hq
       hbounds.1 hbounds.2.1 hbounds.2.2.1 hbounds.2.2.2.1 hbounds.2.2.2.2.le V D hV
-  have hsites := (selected_middle_central_interval_geometry hab hb p s).1
-  have hcard := card_changingMiddle_configuration_index_le (ι := ι)
-    (interval L (a + p.val + 1) (b + s.val + 1) \
-      interval L (a + ell) (b + ell + 1))
-    (interval L (a + ell) (b + ell + 1) \
-      interval L (a + p.val + 1) (b + s.val + 1))
-    (Nat.succ_le_iff.mpr hq) hsites
-  exact ⟨hcard, hW, hglobal⟩
-
-/-- One common family on the prescribed middle interval for the actual
-fixed-frequency coefficients. The selected crossings, ordinary weights, and
-open-boundary middle core are fixed before this family; the supported exterior
-Hamiltonians and polynomial weights are supplied afterwards. The family is
-exactly the canonical change of interval of the common natural family.
-Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
-private noncomputable def actualCommonFixedMiddleMPOFamilyStatement
-    {L q ell a b B : ℕ}
-    (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (_hleft : ∀ r, ManyBody.IsSupportedOn (WL r)
-      (interval L (a + r.val) (a + r.val + 2)))
-    (_hright : ∀ r, ManyBody.IsSupportedOn (WR r)
-      (interval L (b + r.val) (b + r.val + 2)))
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (p s : Fin (2 * ell)) (_hq : 0 < q)
-    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
-      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
-    (_hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)))
-    (z : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) → ℂ)
-    (k i j : ℕ) : Prop :=
-  let Ksites := interval L (a + 2 * ell) (b + 1)
-  let E := interval L (a + p.val + 1) (b + s.val + 1)
-  let Nnat := (b + s.val + 1) - (a + p.val + 1)
-  let aNat := (a + 2 * ell + 1) - (a + p.val + 1)
-  let Lnat := b - (a + 2 * ell + 1)
-  let eE := intervalShiftOrderIso
-    (show a + p.val + 1 ≤ b + s.val + 1 by have hp := p.isLt; omega)
-    (show b + s.val + 1 ≤ L by have hs := s.isLt; omega)
-  let eK := intervalShiftOrderIso
-    (show a + 2 * ell ≤ b + 1 by omega)
-    (show b + 1 ≤ L by have hs := s.isLt; omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-  let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
-  let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
-    (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
-  let RetDim := Fintype.card (MPOTensor.actualAffineRetainedConfig Nnat Lnat q aNat)
-  let J := interval L (a + ell) (b + ell + 1)
-  let eJ := intervalShiftOrderIso
-    (selected_middle_fixed_interval_bounds hab hb p s).2.2.1
-    (selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1
-  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) * RetDim ^ 2
-  ∃ (n : ℕ)
-    (V : Fin n → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ),
-    let β := fun _ : Fin L ↦ Fin q
-    let Vphys := fun r ↦ (V r).submatrix (fun σ : E → Fin q ↦ σ ∘ eE)
-      (fun σ : E → Fin q ↦ σ ∘ eE)
-    let I := Fin n ×
-      (ManyBody.RegionConfig β (E \ J) × ManyBody.RegionConfig β (E \ J)) ×
-      (ManyBody.RegionConfig β (J \ E) × ManyBody.RegionConfig β (J \ E))
-    let W := changingRegionalMiddleFamily β E J Vphys
-    Fintype.card I ≤ oldBound * q ^ (4 * ell) ∧
-      (∀ r : I, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((B + 2) ^ k) (fun w ↦ W r
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
-        ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
-        ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
-        let F : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) →
-            Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-          Sum.elim (Sum.elim WL WR) ![PL, Pmid, PR]
-        let Dphys := ∑ t ∈ O, z t • F t
-        ∀ cPoly : Fin (k + 1) → ℂ,
-          ∃ Mnew : I → Matrix (ManyBody.ComplConfig β J)
-              (ManyBody.ComplConfig β J) ℂ,
-            (∑ r : Fin (k + 1),
-              cPoly r • twoMarkerCoefficient Dphys (WL p) (WR s) r.val i j) =
-                (∑ r, Mnew r ⊗ₖ W r).submatrix
-                  ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _))
-                  ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _))
-
-/-- The actual coefficient family admits a single decomposition over the
-prescribed middle and its actual complement. The original two-window
-hypotheses imply all interval and overlap bounds internally. The canonical
-middle family is chosen before every supported exterior Hamiltonian and
-polynomial weight. Its cardinality is at most the previous common-family
-bound times `q ^ (4 * ell)`, and every term has open-boundary bond
-`(B + 2) ^ k`. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7,
-lines 1311–1333. -/
-private theorem exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
-    {L q ell a b B : ℕ}
-    (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, ManyBody.IsSupportedOn (WL r)
-      (interval L (a + r.val) (a + r.val + 2)))
-    (hright : ∀ r, ManyBody.IsSupportedOn (WR r)
-      (interval L (b + r.val) (b + r.val + 2)))
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (p s : Fin (2 * ell)) (hq : 0 < q)
-    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
-      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
-    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)))
-    (z : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) → ℂ)
-    (k i j : ℕ) :
-    actualCommonFixedMiddleMPOFamilyStatement
-      (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B)
-      WL WR hleft hright hab hb p s hq Mcore hMcore z k i j := by
-  classical
-  let Ksites := interval L (a + 2 * ell) (b + 1)
-  let T := interval L 0 (a + p.val + 1)
-  let E := interval L (a + p.val + 1) (b + s.val + 1)
-  let hTE : Disjoint T E := disjoint_interval_interval (L := L) 0 _ _
-  let Nnat := (b + s.val + 1) - (a + p.val + 1)
-  let aNat := (a + 2 * ell + 1) - (a + p.val + 1)
-  let Lnat := b - (a + 2 * ell + 1)
-  let eE := intervalShiftOrderIso
-    (show a + p.val + 1 ≤ b + s.val + 1 by have hp := p.isLt; omega)
-    (show b + s.val + 1 ≤ L by have hs := s.isLt; omega)
-  let eK := intervalShiftOrderIso
-    (show a + 2 * ell ≤ b + 1 by omega)
-    (show b + 1 ≤ L by have hs := s.isLt; omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-  let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
-  let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
-    (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
-  let RetDim := Fintype.card (MPOTensor.actualAffineRetainedConfig Nnat Lnat q aNat)
-  let J := interval L (a + ell) (b + ell + 1)
-  let eJ := intervalShiftOrderIso
-    (selected_middle_fixed_interval_bounds hab hb p s).2.2.1
-    (selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1
-  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) * RetDim ^ 2
-  obtain ⟨n, V, hcount, hV, hdecomp⟩ :=
-    exists_common_physical_twoMarkerCoefficient_mpo_family
-      WL WR hleft hright hab hb p s Mcore hMcore z k i j
-  let β := fun _ : Fin L ↦ Fin q
-  let Vphys := fun r ↦ (V r).submatrix (fun σ : E → Fin q ↦ σ ∘ eE)
-    (fun σ : E → Fin q ↦ σ ∘ eE)
-  let I := Fin n ×
-    (ManyBody.RegionConfig β (E \ J) × ManyBody.RegionConfig β (E \ J)) ×
-    (ManyBody.RegionConfig β (J \ E) × ManyBody.RegionConfig β (J \ E))
-  let W := changingRegionalMiddleFamily β E J Vphys
-  have hcancel (σ : Fin Nnat → Fin q) : (σ ∘ eE.symm) ∘ eE = σ := by
-    funext v
-    exact congrArg σ (eE.symm_apply_apply v)
-  have hread (r : Fin n) (σ τ : Fin Nnat → Fin q) :
-      Vphys r (σ ∘ eE.symm) (τ ∘ eE.symm) = V r σ τ := by
-    change V r ((σ ∘ eE.symm) ∘ eE) ((τ ∘ eE.symm) ∘ eE) = _
-    rw [hcancel σ, hcancel τ]
-  have hVphys (r : Fin n) :
-      IsOpenMPS Nnat (q * q) ((B + 2) ^ k) (fun w ↦ Vphys r
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eE.symm v))).1)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eE.symm v))).2)) := by
-    have hf :
-        (fun w : Fin Nnat → Fin (q * q) ↦ Vphys r
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eE.symm v))).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eE.symm v))).2)) =
-        (fun w : Fin Nnat → Fin (q * q) ↦ V r
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) := by
-      funext w
-      exact hread r
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)
-    rw [hf]
-    exact hV r
-  obtain ⟨hcard, hW, hglobal⟩ := selected_middle_fixed_mpo_family
-    hab hb p s hq Vphys (fun _ ↦ (B + 2) ^ k) hVphys
-  have hW' : ∀ r : I, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-      ((B + 2) ^ k) (fun w ↦ W r
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) := by
-    simpa only [max_eq_right (one_le_pow₀ (by omega : 1 ≤ B + 2))] using hW
-  have hcard' : Fintype.card I ≤ n * q ^ (4 * ell) := by
-    simpa only [Fintype.card_fin] using hcard
-  have hcountNew : Fintype.card I ≤ oldBound * q ^ (4 * ell) :=
-    hcard'.trans (Nat.mul_le_mul_right (q ^ (4 * ell)) hcount)
-  refine ⟨n, V, hcountNew, hW', ?_⟩
-  intro PL PR hPL hPR F Dphys cPoly
-  obtain ⟨B_out, hB_out⟩ := hdecomp PL PR hPL hPR cPoly
-  let X := ∑ r : Fin (k + 1),
-    cPoly r • twoMarkerCoefficient Dphys (WL p) (WR s) r.val i j
-  obtain ⟨M, hM⟩ := exists_regional_exterior_of_natural_threeCut_decomposition
-    T E hTE eE.toEquiv X V B_out hB_out
-  obtain ⟨Mnew, hnew⟩ := hglobal M
-  exact ⟨Mnew, hM.trans hnew⟩
+  refine ⟨card_changingMiddle_configuration_index_le _ _ (Nat.succ_le_iff.mpr hq)
+    (selected_middle_central_interval_geometry hab hb p s).1, hW, ?_⟩
+  rintro X ⟨M, rfl⟩
+  exact hglobal M
 
 /-- The common-family bound after passage to the prescribed interval has an
 explicit low-frequency estimate. The additional matrix-unit labels number
@@ -424,140 +251,53 @@ bound grows by the number of nodes, while every term has the common bound
 `(B + 2) ^ k`, including zero virtual dimension and degree zero.
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
 theorem exists_common_fixed_middle_grid_mpo_family
-    {ζ : Type*} [Fintype ζ] {L q ell a b B : ℕ}
-    (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, ManyBody.IsSupportedOn (WL r)
-      (interval L (a + r.val) (a + r.val + 2)))
-    (hright : ∀ r, ManyBody.IsSupportedOn (WR r)
-      (interval L (b + r.val) (b + r.val + 2)))
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (p s : Fin (2 * ell)) (hq : 0 < q)
-    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
-      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
-    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)))
-    (z : ζ → ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) → ℂ)
-    (k i j : ℕ) :
-  let Ksites := interval L (a + 2 * ell) (b + 1)
-  let E := interval L (a + p.val + 1) (b + s.val + 1)
-  let Nnat := (b + s.val + 1) - (a + p.val + 1)
-  let aNat := (a + 2 * ell + 1) - (a + p.val + 1)
-  let Lnat := b - (a + 2 * ell + 1)
-  let eE := intervalShiftOrderIso
-    (show a + p.val + 1 ≤ b + s.val + 1 by have hp := p.isLt; omega)
-    (show b + s.val + 1 ≤ L by have hs := s.isLt; omega)
-  let eK := intervalShiftOrderIso
-    (show a + 2 * ell ≤ b + 1 by omega)
-    (show b + 1 ≤ L by have hs := s.isLt; omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-  let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
-  let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
-    (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
-  let RetDim := Fintype.card (MPOTensor.actualAffineRetainedConfig Nnat Lnat q aNat)
-  let J := interval L (a + ell) (b + ell + 1)
-  let eJ := intervalShiftOrderIso
-    (selected_middle_fixed_interval_bounds hab hb p s).2.2.1
-    (selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1
-  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) * RetDim ^ 2
-  ∃ (n : ζ → ℕ)
-    (V : (u : ζ) → Fin (n u) → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ),
-    let β := fun _ : Fin L ↦ Fin q
-    let Vphys := fun (u : ζ) r ↦ (V u r).submatrix
-      (fun σ : E → Fin q ↦ σ ∘ eE) (fun σ : E → Fin q ↦ σ ∘ eE)
-    let I := fun u : ζ ↦ Fin (n u) ×
-      (ManyBody.RegionConfig β (E \ J) × ManyBody.RegionConfig β (E \ J)) ×
-      (ManyBody.RegionConfig β (J \ E) × ManyBody.RegionConfig β (J \ E))
-    let W := fun u : ζ ↦ changingRegionalMiddleFamily β E J (Vphys u)
-    let Iall := Σ u : ζ, I u
-    let Wall := fun r : Iall ↦ W r.1 r.2
-    Fintype.card Iall ≤ Fintype.card ζ * oldBound * q ^ (4 * ell) ∧
-      (∀ r : Iall, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((B + 2) ^ k) (fun w ↦ Wall r
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
-        ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
-        ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
-        let F : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) →
-            Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-          Sum.elim (Sum.elim WL WR) ![PL, Pmid, PR]
-        let Dphys := fun u : ζ ↦ ∑ t ∈ O, z u t • F t
-        ∀ c : ζ → Fin (k + 1) → ℂ,
-          ∃ M : Iall → Matrix (ManyBody.ComplConfig β J)
-              (ManyBody.ComplConfig β J) ℂ,
-            (∑ u : ζ, ∑ r : Fin (k + 1),
-              c u r • twoMarkerCoefficient (Dphys u) (WL p) (WR s) r.val i j) =
-                (∑ r, M r ⊗ₖ Wall r).submatrix
-                  ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _))
-                  ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) := by
+    {ζ : Type*} [Fintype ζ] {L q ell a b B : ℕ} (S : TwoWindowCore L q ell a b B)
+    (p s : Fin (2 * ell)) (hq : 0 < q) (z : ζ → TwoWindowLabel ell → ℂ) (k i j : ℕ) :
+    let E := interval L (a + p.val + 1) (b + s.val + 1)
+    let J := interval L (a + ell) (b + ell + 1)
+    let Nnat := (b + s.val + 1) - (a + p.val + 1)
+    let hE := selected_middle_fixed_interval_bounds S.windows_le S.right_le p s
+    ∃ (n : ζ → ℕ) (V : (u : ζ) → Fin (n u) → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ),
+      let W := transferredFamily hE.1 hE.2.1 J V
+      Fintype.card (Σ u, TransferIndex q E J (Fin (n u))) ≤
+          Fintype.card ζ * (Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) *
+            Fintype.card (MPOTensor.actualAffineRetainedConfig Nnat (b - (a + 2 * ell + 1)) q
+              ((a + 2 * ell + 1) - (a + p.val + 1))) ^ 2) * q ^ (4 * ell) ∧
+        (∀ r, IsIntervalMPO S.target_bounds.1 S.target_bounds.2 q ((B + 2) ^ k) (W r)) ∧
+        ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
+          ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
+          ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
+          ∀ c : ζ → Fin (k + 1) → ℂ, IsMiddleCombination J W
+            (∑ u, ∑ r, c u r • twoMarkerCoefficient (S.ordinarySum p s (z u) PL PR)
+              (S.leftWindow p) (S.rightWindow s) r.val i j) := by
   classical
-  let Ksites := interval L (a + 2 * ell) (b + 1)
-  let E := interval L (a + p.val + 1) (b + s.val + 1)
-  let Nnat := (b + s.val + 1) - (a + p.val + 1)
-  let aNat := (a + 2 * ell + 1) - (a + p.val + 1)
-  let Lnat := b - (a + 2 * ell + 1)
-  let eE := intervalShiftOrderIso
-    (show a + p.val + 1 ≤ b + s.val + 1 by have hp := p.isLt; omega)
-    (show b + s.val + 1 ≤ L by have hs := s.isLt; omega)
-  let eK := intervalShiftOrderIso
-    (show a + 2 * ell ≤ b + 1 by omega)
-    (show b + 1 ≤ L by have hs := s.isLt; omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-  let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
-  let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
-    (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
-  let RetDim := Fintype.card (MPOTensor.actualAffineRetainedConfig Nnat Lnat q aNat)
-  let J := interval L (a + ell) (b + ell + 1)
-  let eJ := intervalShiftOrderIso
-    (selected_middle_fixed_interval_bounds hab hb p s).2.2.1
-    (selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1
-  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) * RetDim ^ 2
-  have hfamily (u : ζ) := exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
-    WL WR hleft hright hab hb p s hq Mcore hMcore (z u) k i j
-  choose n V hcard hW hdecomp using hfamily
-  let β := fun _ : Fin L ↦ Fin q
-  let Vphys := fun (u : ζ) r ↦ (V u r).submatrix
-    (fun σ : E → Fin q ↦ σ ∘ eE) (fun σ : E → Fin q ↦ σ ∘ eE)
-  let I := fun u : ζ ↦ Fin (n u) ×
-    (ManyBody.RegionConfig β (E \ J) × ManyBody.RegionConfig β (E \ J)) ×
-    (ManyBody.RegionConfig β (J \ E) × ManyBody.RegionConfig β (J \ E))
-  let W := fun u : ζ ↦ changingRegionalMiddleFamily β E J (Vphys u)
-  let Iall := Σ u : ζ, I u
-  let Wall := fun r : Iall ↦ W r.1 r.2
-  have hcountAll : Fintype.card Iall ≤ Fintype.card ζ * oldBound * q ^ (4 * ell) := by
-    calc
-      Fintype.card Iall = ∑ u : ζ, Fintype.card (I u) := Fintype.card_sigma
-      _ ≤ ∑ _u : ζ, oldBound * q ^ (4 * ell) := by
-        apply Finset.sum_le_sum
-        intro u _hu
-        exact hcard u
-      _ = Fintype.card ζ * oldBound * q ^ (4 * ell) := by
-        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-          Nat.cast_id, Nat.mul_assoc]
-  have hWall (r : Iall) :
-      IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((B + 2) ^ k) (fun w ↦ Wall r
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) :=
-    hW r.1 r.2
-  refine ⟨n, V, hcountAll, hWall, ?_⟩
-  intro PL PR hPL hPR F Dphys c
-  choose M hM using fun u : ζ ↦ hdecomp u PL PR hPL hPR (c u)
-  refine ⟨(fun r : Iall ↦ M r.1 r.2), ?_⟩
-  calc
-    (∑ u : ζ, ∑ r : Fin (k + 1),
-      c u r • twoMarkerCoefficient (Dphys u) (WL p) (WR s) r.val i j) =
-        ∑ u : ζ, (∑ r : I u, M u r ⊗ₖ W u r).submatrix
-          ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _))
-          ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) := by
-      apply Finset.sum_congr rfl
-      intro u _hu
-      exact hM u
-    _ = _ := by
-      ext x y
-      simp only [Matrix.sum_apply, Matrix.submatrix_apply, Fintype.sum_sigma]
-      rfl
+  intro E J Nnat hE
+  choose n V hcount hV hdecomp using fun u : ζ ↦
+    exists_common_physical_twoMarkerCoefficient_mpo_family S p s (z u) k i j
+  let eE := intervalShiftOrderIso hE.1 hE.2.1
+  let Vphys := fun (u : ζ) t ↦ (V u t).submatrix (fun (σ : E → Fin q) v ↦ σ (eE v))
+    (fun (σ : E → Fin q) v ↦ σ (eE v))
+  have hVphys (u : ζ) (t : Fin (n u)) :
+      IsIntervalMPO hE.1 hE.2.1 q ((B + 2) ^ k) (Vphys u t) := by
+    have h : (Vphys u t).submatrix (fun σ v ↦ σ (eE.symm v)) (fun σ v ↦ σ (eE.symm v)) =
+        V u t := by
+      ext σ τ
+      simp only [Vphys, Matrix.submatrix_apply, OrderIso.symm_apply_apply]
+    unfold IsIntervalMPO
+    exact h ▸ hV u t
+  choose hcard hW hglobal using fun u : ζ ↦
+    selected_middle_fixed_mpo_family S.windows_le S.right_le p s hq (Vphys u)
+      (fun _ ↦ (B + 2) ^ k) (hVphys u)
+  refine ⟨n, V, ?_, fun r ↦ ?_, fun PL PR hPL hPR c ↦ .sum_sigma fun u ↦ hglobal u _ ?_⟩
+  · rw [Fintype.card_sigma, mul_assoc, ← smul_eq_mul (Fintype.card ζ), ← Finset.card_univ,
+      ← Finset.sum_const]
+    exact Finset.sum_le_sum fun u _ ↦ (hcard u).trans (Nat.mul_le_mul_right _
+      ((Fintype.card_fin _).trans_le (hcount u)))
+  · simpa only [max_eq_right (one_le_pow₀ (by omega : 1 ≤ B + 2))] using hW r.1 r.2
+  · obtain ⟨B_out, hB_out⟩ := hdecomp u PL PR hPL hPR (c u)
+    exact exists_regional_exterior_of_natural_threeCut_decomposition
+      (interval L 0 (a + p.val + 1)) E (disjoint_interval_interval (L := L) 0 _ _)
+      eE.toEquiv _ (V u) B_out hB_out
 
 end TNLean.MPS.AreaLaw
 

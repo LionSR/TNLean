@@ -24,8 +24,6 @@ It also contains the following results.
 
 * `MPSTensor.grouped_martingaleDifference_norm_le_of_projector_defect`: grouped C3 from
   whole-interval projector errors.
-* `MPSTensor.norm_suffixGroundProjection_comp_prefixDifference_le_active`: spectator extension of a
-  grouped martingale error.
 -/
 
 @[expose] public section
@@ -51,59 +49,6 @@ private theorem norm_projection_difference
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-omit [DecidableEq α] in
-/-- A vector lies in the extended left ground space precisely when every
-right-coordinate restriction lies in the active local ground space. -/
-theorem mem_range_leftBoundaryMapES_iff_rightFiber
-    (A : MPTensor α (Fin D)) (n r : ℕ)
-    (v : EuclideanSpace ℂ (Fin (n + r) → α)) :
-    v ∈ (leftBoundaryMapES A n r).range ↔ ∀ s : (Fin r → α),
-      ContinuousLinearMap.rightFiber
-        (rightSpectatorConfigLinearIsometryEquiv n r v) s ∈ ((groundSpace A n).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-  simp only [leftBoundaryMapES, LinearMap.coe_toContinuousLinearMap,
-    LinearMap.range_comp, LinearEquiv.range, Submodule.map_top,
-    Submodule.mem_map_equiv]
-  rw [← SetLike.mem_coe, leftBoundaryMap_range_eq]
-  rfl
-
-/-- An identification of the active open-chain kernel with the local ground
-space identifies the larger-volume prefix kernel with its right extension. -/
-theorem ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
-    (A : MPTensor α (Fin D)) {R n r : ℕ}
-    (hker : LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R n).hamiltonian) =
-        ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
-    LinearMap.ker
-        (Matrix.toEuclideanLin
-            ((parentChainInteraction A R (n + r)).restrict fun i ↦ i.val + R ≤ n).hamiltonian) =
-      (leftBoundaryMapES A n r).range := by
-  ext v
-  have hconj : rightSpectatorConfigLinearIsometryEquiv n r
-      (Matrix.toEuclideanLin
-          ((parentChainInteraction A R (n + r)).restrict fun i ↦ i.val + R ≤ n).hamiltonian v) =
-      ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-        (LinearMap.toContinuousLinearMap
-            (Matrix.toEuclideanLin
-                ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤ n).hamiltonian))
-        (rightSpectatorConfigLinearIsometryEquiv n r v) := by
-    simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe,
-      LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.symm_apply_apply] using
-      LinearMap.congr_fun
-        (hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
-          A (n := n) (r := r) (p := n) le_rfl)
-        (rightSpectatorConfigLinearIsometryEquiv n r v)
-  rw [mem_range_leftBoundaryMapES_iff_rightFiber, LinearMap.mem_ker,
-    ← (rightSpectatorConfigLinearIsometryEquiv n r).map_eq_zero_iff, hconj]
-  change (rightSpectatorConfigLinearIsometryEquiv n r v) ∈
-    LinearMap.ker (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-      (LinearMap.toContinuousLinearMap
-          (Matrix.toEuclideanLin
-              ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤
-                  n).hamiltonian))).toLinearMap ↔ _
-  rw [ContinuousLinearMap.mem_ker_rightFiberwiseMap_iff,
-    LinearMap.coe_toContinuousLinearMap,
-    hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction, hker]
 
 omit [DecidableEq α] in
 /-- Reassociation transports any length-indexed subspace to the same subspace
@@ -177,104 +122,6 @@ end MPSTensor
 
 end WholeIncrementSpectatorTransport
 
-section GroupedSpectatorNorm
-
-/-!
-## Spectator extension of a grouped martingale error
-
-Extending a chain by sites to its right does not increase the norm of a suffix
-kernel projection composed with a difference of two prefix kernel projections.
-All three Hamiltonians act trivially on the added sites; their kernel
-projections therefore extend fiberwise. No injectivity assumption is needed.
-
-This is the fixed-volume passage for the grouped martingale estimate in
-Nachtergaele, arXiv:cond-mat/9410110, condition C3-prime and Theorem 2.1(ii).
--/
-
-namespace MPSTensor
-
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-/-- Adding right spectator sites does not increase the norm of the grouped
-martingale expression. The active suffix ends at the full active volume, and
-both prefix endpoints lie within that volume. This is the fixed-volume
-extension of Nachtergaele's condition C3-prime, arXiv:cond-mat/9410110,
-lines 1095--1104. -/
-theorem norm_suffixGroundProjection_comp_prefixDifference_le_active
-    (A : MPTensor α (Fin D)) {R l n r p : ℕ} (hp : p ≤ n) :
-    ‖LinearMap.toContinuousLinearMap
-      (((LinearMap.ker
-        (Matrix.toEuclideanLin
-            ((parentChainInteraction A R (n + r)).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
-                n).hamiltonian)).starProjection.toLinearMap).comp
-        (openPrefixGroundProjectionES A R (n + r) p -
-          openPrefixGroundProjectionES A R (n + r) n))‖ ≤
-      ‖LinearMap.toContinuousLinearMap
-        (((LinearMap.ker
-            (Matrix.toEuclideanLin
-                ((parentChainInteraction A R n).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
-                    n).hamiltonian)).starProjection.toLinearMap).comp
-          (openPrefixGroundProjectionES A R n p - openPrefixGroundProjectionES A R n n))‖ := by
-  let U := rightSpectatorConfigLinearIsometryEquiv (α := α) n r
-  have hP (q : ℕ) (hq : q ≤ n) :
-      U.toLinearEquiv.conj
-          (LinearMap.ker
-              (Matrix.toEuclideanLin
-                  ((parentChainInteraction A R (n + r)).restrict fun i ↦ i.val + R ≤
-                      q).hamiltonian)).starProjection.toLinearMap =
-        (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-          (LinearMap.ker
-              (Matrix.toEuclideanLin
-                  ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤
-                      q).hamiltonian)).starProjection).toLinearMap :=
-    ker_starProjection_conj_of_rightFiberwiseMap _ _
-      (hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
-        A (r := r) hq)
-  have hQ :
-      U.toLinearEquiv.conj (LinearMap.ker
-          (Matrix.toEuclideanLin
-              ((parentChainInteraction A R (n + r)).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
-                  n).hamiltonian)).starProjection.toLinearMap =
-        (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-          (LinearMap.ker
-              (Matrix.toEuclideanLin
-                  ((parentChainInteraction A R n).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
-                      n).hamiltonian)).starProjection).toLinearMap :=
-    ker_starProjection_conj_of_rightFiberwiseMap _ _
-      (hamiltonian_restrict_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
-        A (l := l) (n := n) (r := r) le_rfl)
-  have hprod : U.toLinearEquiv.conj
-      (((LinearMap.ker
-        (Matrix.toEuclideanLin
-            ((parentChainInteraction A R (n + r)).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
-                n).hamiltonian)).starProjection.toLinearMap).comp
-        (openPrefixGroundProjectionES A R (n + r) p -
-          openPrefixGroundProjectionES A R (n + r) n)) =
-      (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-        ((LinearMap.ker
-            (Matrix.toEuclideanLin
-                ((parentChainInteraction A R n).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
-                    n).hamiltonian)).starProjection.comp
-          ((LinearMap.ker
-              (Matrix.toEuclideanLin
-                  ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤
-                      p).hamiltonian)).starProjection -
-            (LinearMap.ker
-              (Matrix.toEuclideanLin
-                  ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤
-                      n).hamiltonian)).starProjection))).toLinearMap := by
-    simp only [LinearEquiv.conj_comp, map_sub, openPrefixGroundProjectionES,
-      hQ, hP p hp, hP n le_rfl]
-    rw [← ContinuousLinearMap.toLinearMap_sub, ← ContinuousLinearMap.toLinearMap_comp,
-      ← ContinuousLinearMap.rightFiberwiseMap_sub, ContinuousLinearMap.rightFiberwiseMap_comp]
-  exact (ContinuousLinearMap.norm_conj_linearIsometryEquiv U _).symm.trans_le
-    ((congrArg (fun f ↦ ‖LinearMap.toContinuousLinearMap f‖) hprod).trans_le
-      (ContinuousLinearMap.norm_rightFiberwiseMap_le _))
-
-end MPSTensor
-
-end GroupedSpectatorNorm
-
 section GroupedProjectorEstimate
 
 /-!
@@ -296,11 +143,12 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A uniform three-interval projector error implies grouped C3 for the
-range-\(2p\) parent Hamiltonian. The open-chain kernel identities are required
+range-\(2p\) parent Hamiltonian on every chain containing the \(M\) grouped windows. The
+open-chain kernel identities are required
 only from the interaction length onwards. This is Nachtergaele's condition
 C3-prime with increment and overlap both equal to \(p\). -/
 theorem grouped_martingaleDifference_norm_le_of_projector_defect
-    (A : MPTensor α (Fin D)) {p M : ℕ} (hp : 0 < p)
+    (A : MPTensor α (Fin D)) {p N M : ℕ} (hp : 0 < p) (hMN : p * M ≤ N)
     (hKernel : ∀ n, 2 * p ≤ n →
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A (2 * p) n).hamiltonian) =
           ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
@@ -312,8 +160,8 @@ theorem grouped_martingaleDifference_norm_le_of_projector_defect
           (reassocTailBoundaryMapES A K p p).range.starProjection‖ ≤ ε) :
     ∀ n ∈ Finset.range M,
       ‖LinearMap.toContinuousLinearMap
-        ((groupedIntervalGroundProjectionES A p (p * M) n).comp
-          ((groupedNestedGroundProjectionsES A p (p * M)).martingaleDifference n))‖ ≤ ε := by
+        ((groupedIntervalGroundProjectionES A p N n).comp
+          ((groupedNestedGroundProjectionsES A p N).martingaleDifference n))‖ ≤ ε := by
   apply grouped_martingaleDifference_norm_le_of_two_le A hp hε
   intro n hn2 hnM
   have hK : p * (n - 1) + p = p * n := by
@@ -328,8 +176,8 @@ theorem grouped_martingaleDifference_norm_le_of_projector_defect
           (by rw [hK]; linarith only [Nat.mul_le_mul_left p hn2]))).trans_le
         (hDefect (p * (n - 1)))
   rw [← two_mul, hK] at hactive
-  obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (show p * n + p ≤ p * M by
-    simpa only [Nat.mul_succ] using Nat.mul_le_mul_left p hnM)
+  obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (show p * n + p ≤ N from
+    (Nat.mul_le_mul_left p hnM).trans hMN)
   rw [hr]
   simp only [groupedIntervalGroundProjectionES,
     FrustrationFree.NestedGroundProjections.martingaleDifference,

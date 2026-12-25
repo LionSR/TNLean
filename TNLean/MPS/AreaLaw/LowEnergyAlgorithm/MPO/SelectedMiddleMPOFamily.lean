@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
@@ -639,22 +639,8 @@ every supported exterior Hamiltonian and every polynomial weight at the fixed
 degree and crossing frequencies. The selected crossings remain unweighted.
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
 theorem exists_common_physical_twoMarkerCoefficient_mpo_family
-    {L q ell a b B : ℕ}
-    (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, ManyBody.IsSupportedOn (WL r)
-      (interval L (a + r.val) (a + r.val + 2)))
-    (hright : ∀ r, ManyBody.IsSupportedOn (WR r)
-      (interval L (b + r.val) (b + r.val + 2)))
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (p s : Fin (2 * ell))
-    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
-      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
-    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)))
-    (z : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) → ℂ)
-    (k i j : ℕ) :
-  let Ksites := interval L (a + 2 * ell) (b + 1)
+    {L q ell a b B : ℕ} (S : TwoWindowCore L q ell a b B)
+    (p s : Fin (2 * ell)) (z : TwoWindowLabel ell → ℂ) (k i j : ℕ) :
   let T := interval L 0 (a + p.val + 1)
   let E := interval L (a + p.val + 1) (b + s.val + 1)
   let hTE : Disjoint T E := disjoint_interval_interval (L := L) 0 _ _
@@ -663,40 +649,23 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
     (Finset.subset_union_left : T ⊆ T ∪ E)
   let e := exteriorMiddleEquiv (T → Fin q) (Mid → Fin q) ({v // v ∉ T ∪ E} → Fin q)
   let Nnat := (b + s.val + 1) - (a + p.val + 1)
-  let aNat := (a + 2 * ell + 1) - (a + p.val + 1)
-  let Lnat := b - (a + 2 * ell + 1)
-  let eE := intervalShiftOrderIso
-    (show a + p.val + 1 ≤ b + s.val + 1 by have hp := p.isLt; omega)
-    (show b + s.val + 1 ≤ L by have hs := s.isLt; omega)
-  let eM : Fin Nnat ≃ ↥((T ∪ E) \ T) := eE.toEquiv.trans
+  let hE := selected_middle_fixed_interval_bounds S.windows_le S.right_le p s
+  let eM : Fin Nnat ≃ ↥((T ∪ E) \ T) := (intervalShiftOrderIso hE.1 hE.2.1).toEquiv.trans
     (Equiv.subtypeEquivRight fun _ ↦ by rw [Finset.union_sdiff_cancel_left hTE])
-  let eK := intervalShiftOrderIso
-    (show a + 2 * ell ≤ b + 1 by omega)
-    (show b + 1 ≤ L by have hs := s.isLt; omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-  let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
-  let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
-    (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
-  let RetDim := Fintype.card (MPOTensor.actualAffineRetainedConfig Nnat Lnat q aNat)
-  ∃ (n : ℕ)
-    (V : Fin n → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ),
-    n ≤ Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) * RetDim ^ 2 ∧
-    (∀ r, IsOpenMPS Nnat (q * q) ((B + 2) ^ k) (fun w ↦ V r
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) ∧
+  ∃ (n : ℕ) (V : Fin n → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ),
+    n ≤ Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) *
+      Fintype.card (MPOTensor.actualAffineRetainedConfig Nnat (b - (a + 2 * ell + 1)) q
+        ((a + 2 * ell + 1) - (a + p.val + 1))) ^ 2 ∧
+    (∀ r, IsOpenMPO Nnat q ((B + 2) ^ k) (V r)) ∧
     ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
       ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
       ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
-      let F : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) →
-          Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-        Sum.elim (Sum.elim WL WR) ![PL, Pmid, PR]
-      let Dphys := ∑ t ∈ O, z t • F t
       ∀ cPoly : Fin (k + 1) → ℂ,
         ∃ B_out : Fin n →
             Matrix ((T → Fin q) × ({v // v ∉ T ∪ E} → Fin q))
               ((T → Fin q) × ({v // v ∉ T ∪ E} → Fin q)) ℂ,
-          ((∑ r : Fin (k + 1),
-              cPoly r • twoMarkerCoefficient Dphys (WL p) (WR s) r.val i j).reindex
+          ((∑ r : Fin (k + 1), cPoly r • twoMarkerCoefficient (S.ordinarySum p s z PL PR)
+              (S.leftWindow p) (S.rightWindow s) r.val i j).reindex
               (g.trans e) (g.trans e)).submatrix
                 (fun x : ((T → Fin q) × ({v // v ∉ T ∪ E} → Fin q)) ×
                     (Fin Nnat → Fin q) ↦ (x.1, x.2 ∘ eM.symm))
@@ -704,6 +673,7 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
                     (Fin Nnat → Fin q) ↦ (x.1, x.2 ∘ eM.symm)) =
             ∑ r, B_out r ⊗ₖ V r := by
   classical
+  obtain ⟨WL, WR, Mcore, hleft, hright, hab, hb, -, hMcore⟩ := S
   let cE := a + p.val + 1
   let dE := b + s.val + 1
   let Ksites := interval L (a + 2 * ell) (b + 1)
@@ -727,17 +697,8 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
     (show a + 2 * ell ≤ b + 1 by omega)
     (show b + 1 ≤ L by have hs := s.isLt; omega)
   let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-  let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
-  let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
-    (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
   let Ret := MPOTensor.actualAffineRetainedConfig Nnat Lnat q aNat
   let RetDim := Fintype.card Ret
-  let Nmid := fun (e₀ : Mid) (t : Fin (q * q)) ↦
-    ManyBody.placeAlong (X := fun _ ↦ Fin q)
-      ⟨fun _ : Fin 1 ↦ e₀, fun x y _ ↦ Subsingleton.elim x y⟩
-      (Matrix.single
-        (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).1)
-        (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).2) (1 : ℂ))
   with_reducible_and_instances
     obtain ⟨eL, eR, A, KL, KR, _heL, _heR, hA, hKL, hKR, hNL, hNR, hphysical⟩ :=
       exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
@@ -769,18 +730,20 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
     isSupportedOn_submatrix_equiv eM CL KL hKL
   have hKRnat : ManyBody.IsSupportedOn (natPull KR) CRnat :=
     isSupportedOn_submatrix_equiv eM CR KR hKR
-  have hNLnat (t : Fin (q * q)) : ManyBody.IsSupportedOn (natPull (Nmid eL t)) CLnat :=
-    isSupportedOn_submatrix_equiv eM CL (Nmid eL t) (hNL t)
-  have hNRnat (t : Fin (q * q)) : ManyBody.IsSupportedOn (natPull (Nmid eR t)) CRnat :=
-    isSupportedOn_submatrix_equiv eM CR (Nmid eR t) (hNR t)
+  have hNLnat (t : Fin (q * q)) : ManyBody.IsSupportedOn (natPull (siteMatrixUnit eL t)) CLnat :=
+    isSupportedOn_submatrix_equiv eM CL (siteMatrixUnit eL t) (hNL t)
+  have hNRnat (t : Fin (q * q)) : ManyBody.IsSupportedOn (natPull (siteMatrixUnit eR t)) CRnat :=
+    isSupportedOn_submatrix_equiv eM CR (siteMatrixUnit eR t) (hNR t)
   let Widx := TwoMarkerMiddleIndex k i j (q * q) (q * q)
   let Psi : Widx → Matrix (Mid → Fin q) (Mid → Fin q) ℂ :=
-    fun w ↦ twoMarkerMiddleFactor A (Nmid eL) (Nmid eR) w
+    fun w ↦ twoMarkerMiddleFactor A (siteMatrixUnit eL) (siteMatrixUnit eR) w
   let natPsi : Widx → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ :=
     fun w ↦ natPull (Psi w)
   have hnatPsi_eq (w : Widx) :
-      natPsi w = twoMarkerMiddleFactor (natPull A) (natPull ∘ Nmid eL) (natPull ∘ Nmid eR) w :=
-    map_twoMarkerMiddleFactor natPull.toRingEquiv.toMulEquiv.toMonoidHom A (Nmid eL) (Nmid eR) w
+      natPsi w = twoMarkerMiddleFactor (natPull A) (natPull ∘ siteMatrixUnit eL)
+        (natPull ∘ siteMatrixUnit eR) w :=
+    map_twoMarkerMiddleFactor natPull.toRingEquiv.toMulEquiv.toMonoidHom A (siteMatrixUnit eL)
+      (siteMatrixUnit eR) w
   have hAnat : natPull A = z (Sum.inr 1) • Hnat + natPull KL + natPull KR := by
     have hA' : A = z (Sum.inr 1) • ME + KL + KR := hA
     rw [hA', map_add, map_add, map_smul, hME]
@@ -817,7 +780,7 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
       (aK := aK) (Lcore := Lcore) hpad
       (by dsimp only [aK, aNat, cE]; omega) (by dsimp only [aK, Lcore, aNat, Lnat, cE]; omega)
       CLnat CRnat hCL hCR Mcore hMcoreRank (z (Sum.inr 1)) (natPull KL) (natPull KR)
-      hKLnat hKRnat (natPull ∘ Nmid eL) (natPull ∘ Nmid eR) hNLnat hNRnat
+      hKLnat hKRnat (natPull ∘ siteMatrixUnit eL) (natPull ∘ siteMatrixUnit eR) hNLnat hNRnat
       (enum.symm r).1 (enum.symm r).2.1 (enum.symm r).2.2
     simpa only [V, hnatPsi_eq, hAnat] using hbase
   let Span : Submodule ℂ (Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ) :=
@@ -829,13 +792,10 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
     refine ⟨enum (w, η, θ), ?_⟩
     simp only [V, enum.symm_apply_apply]
   refine ⟨n, V, hcount, hV, ?_⟩
-  intro PL PR hPL hPR F Dphys cPoly
+  intro PL PR hPL hPR cPoly
   obtain ⟨Bword, hBword⟩ := hphysical PL PR hPL hPR cPoly
   exact exists_left_factors_of_kronecker_span (fun σ : Fin Nnat → Fin q ↦ σ ∘ eM.symm)
-    ((∑ r : Fin (k + 1),
-      cPoly r • twoMarkerCoefficient Dphys (WL p) (WR s) r.val i j).reindex
-        (g.trans e) (g.trans e))
-    Bword Psi V hBword hPsiSpan
+    _ Bword Psi V hBword hPsiSpan
 
 /-- The common-family count has a single explicit polynomial base under the
 positive local-dimension and degree assumptions. This is a coarse supporting
@@ -882,7 +842,7 @@ theorem actual_common_physical_mpo_card_le
     rw [Fintype.card_fun, Fintype.card_fin, hsite]
   have hRle : R ≤ q ^ (4 * ell) := by
     rw [hR]
-    exact pow_le_pow_right hq (card_selected_middle_sdiff_strict_core_le hab p s)
+    exact pow_le_pow_right hq (card_selected_middle_sdiff_strict_core_le p s)
   have hR2 : R ^ 2 ≤ q ^ (8 * ell) := by
     calc
       R ^ 2 ≤ (q ^ (4 * ell)) ^ 2 := Nat.pow_le_pow_left hRle 2

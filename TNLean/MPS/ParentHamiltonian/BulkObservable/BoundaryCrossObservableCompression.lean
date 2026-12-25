@@ -40,6 +40,48 @@ open ManyBody (placeAlong chainWindow)
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 
+/-- The ground projection placed on a contained window of the open chain fixes the full-chain
+ground projection. No injectivity is required. Source: Nachtergaele, arXiv:cond-mat/9410110,
+equation (3.12), its frustration-free restriction direction. -/
+theorem toEuclideanCLM_placeAlong_chainWindow_comp_groundSpaceProjection
+    (A : MPTensor α (Fin D₁)) {L N b : ℕ} (hb : b + L ≤ N) :
+    (Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
+      (placeAlong (X := fun _ ↦ α) (chainWindow b hb)
+        ((Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
+          ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
+              (NSiteSpace α L)).symm.toLinearMap).starProjection))).comp
+        ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
+          (NSiteSpace α N)).symm.toLinearMap).starProjection =
+      ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
+          (NSiteSpace α N)).symm.toLinearMap).starProjection := by
+  let p := (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
+    ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
+        (NSiteSpace α L)).symm.toLinearMap).starProjection
+  have hc : 1 - p = LinearMap.toMatrix' (parentInteraction A L) := by
+    apply Matrix.toEuclideanLin.injective
+    rw [toEuclideanLin_toMatrix'_parentInteraction]
+    change (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ) (1 - p)).toLinearMap = _
+    rw [map_sub, map_one, StarAlgEquiv.apply_symm_apply, Submodule.starProjection_orthogonal]
+    rfl
+  apply ContinuousLinearMap.ext
+  intro v
+  have hv := map_groundSpace_le_ker_hamiltonian_parentChainInteraction A L N
+    (((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
+        (NSiteSpace α N)).symm.toLinearMap).starProjection_apply_mem v)
+  rw [ContinuousLinearMap.comp_apply]
+  generalize ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
+    (NSiteSpace α N)).symm.toLinearMap).starProjection v = w at hv ⊢
+  have hkill : Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
+      ((parentChainInteraction A L N).term ⟨b, by omega⟩) w = 0 := by
+    change Matrix.toEuclideanLin _ w = 0
+    rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero]
+    exact (parentChainInteraction_term_mulVec_eq_zero_iff A _ _).mpr fun τ ↦
+      contiguousRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction A hv
+        b hb τ
+  rw [ManyBody.Interaction.ofPlaceAlong_term, ← hc, ManyBody.placeAlong_sub,
+    ManyBody.placeAlong_one, map_sub, map_one, sub_apply, one_apply_eq_self, sub_eq_zero] at hkill
+  exact hkill.symm
+
 /-- The ground projection of the first `L` sites of a chain of `N` sites, extended by the
 identity on the remaining sites. -/
 private noncomputable def prefixGroundProjection (A : MPTensor α (Fin D₁)) {L N : ℕ} (hLN : L ≤ N) :
@@ -50,53 +92,13 @@ private noncomputable def prefixGroundProjection (A : MPTensor α (Fin D₁)) {L
         ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
             (NSiteSpace α L)).symm.toLinearMap).starProjection))
 
-private theorem prefixGroundProjection_eq_id_sub_term
-    (A : MPTensor α (Fin D₁)) {L N : ℕ} (hLN : L ≤ N) :
-    prefixGroundProjection A hLN = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin N → α)) -
-      Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
-        ((parentChainInteraction A L N).term ⟨0, by omega⟩) := by
-  let p := (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
-    ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
-        (NSiteSpace α L)).symm.toLinearMap).starProjection
-  have hc : 1 - p = LinearMap.toMatrix' (parentInteraction A L) := by
-    apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_toMatrix'_parentInteraction]
-    change (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ) (1 - p)).toLinearMap = _
-    rw [map_sub, map_one, StarAlgEquiv.apply_symm_apply, Submodule.starProjection_orthogonal]
-    rfl
-  rw [ManyBody.Interaction.ofPlaceAlong_term, ← hc]
-  change Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
-      (placeAlong (X := fun _ ↦ α) (chainWindow 0 (by omega)) p) =
-    1 - Matrix.toEuclideanCLM (n := (Fin N → α)) (𝕜 := ℂ)
-      (placeAlong (X := fun _ ↦ α) (chainWindow 0 (by omega)) (1 - p))
-  rw [ManyBody.placeAlong_sub, ManyBody.placeAlong_one, map_sub, map_one, sub_sub_cancel]
-
 private theorem prefixGroundProjection_comp_groundSpaceProjection
     (A : MPTensor α (Fin D₁)) {L N : ℕ} (hLN : L ≤ N) :
     (prefixGroundProjection A hLN).comp ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
         (NSiteSpace α N)).symm.toLinearMap).starProjection =
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α N)).symm.toLinearMap).starProjection := by
-  rw [prefixGroundProjection_eq_id_sub_term A hLN]
-  apply ContinuousLinearMap.ext
-  intro v
-  have hv := map_groundSpace_le_ker_hamiltonian_parentChainInteraction A L N
-    (((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-        (NSiteSpace α N)).symm.toLinearMap).starProjection_apply_mem v)
-  have hkill : Matrix.toEuclideanLin ((parentChainInteraction A L N).term ⟨0, by omega⟩)
-      (((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α N)).symm.toLinearMap).starProjection
-          v) = 0 := by
-    rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero]
-    exact (parentChainInteraction_term_mulVec_eq_zero_iff A _ _).mpr fun τ ↦
-      contiguousRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction A hv
-        0 (by omega) τ
-  change ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-      (NSiteSpace α N)).symm.toLinearMap).starProjection v -
-    Matrix.toEuclideanLin ((parentChainInteraction A L N).term ⟨0, by omega⟩)
-      (((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-          (NSiteSpace α N)).symm.toLinearMap).starProjection v) = _
-  rw [hkill, sub_zero]
+          (NSiteSpace α N)).symm.toLinearMap).starProjection :=
+  toEuclideanCLM_placeAlong_chainWindow_comp_groundSpaceProjection A (by omega)
 
 private theorem isSelfAdjoint_prefixGroundProjection
     (A : MPTensor α (Fin D₁)) {L N : ℕ} (hLN : L ≤ N) :

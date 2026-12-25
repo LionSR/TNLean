@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
@@ -91,19 +92,7 @@ private theorem interval_edge_subset {x y i : ℕ} (hx : x ≤ i) (hy : i + 2 �
 bounds. ALVV, arXiv:1602.08828v2, `eq:H-mid-cut`, lines 813–821. -/
 theorem threeRegionFamily_supported {h : Fin m → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
     (hh : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h i) (interval L i (i + 2)))
-    (a b ℓ : ℕ) :
-    (∀ r, threeRegionFamily h a b ℓ
-        (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L))) ∧
-    (∀ r, threeRegionFamily h a b ℓ
-        (Sum.inl (Sum.inr r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L))) ∧
-    threeRegionFamily h a b ℓ (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L 0 (a + 1) : Finset (Fin L)) ∧
-    threeRegionFamily h a b ℓ (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + 2 * ℓ) (b + 1) : Finset (Fin L)) ∧
-    threeRegionFamily h a b ℓ (Sum.inr 2) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + 2 * ℓ) L : Finset (Fin L)) := by
+    (a b ℓ : ℕ) : IsTwoWindowFamily a b (threeRegionFamily h a b ℓ) := by
   have hext := bondTermExtension_supported hh
   refine ⟨fun r ↦ (hext _),
     fun r ↦ (hext _), ?_, ?_, ?_⟩ <;>

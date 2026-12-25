@@ -110,15 +110,7 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
           ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
             A (R := 3) (n := 2 * r + 4) (r := 1)
             (majumdarGhosh_ker_parentChainInteraction_eq_map_groundSpace (by omega) (by omega))]
-        ext v; rw [mem_range_leftBoundaryMapES_iff_rightFiber, mem_openChainLeftGroundSpaceES_iff]
-        refine ⟨fun hv j => ?_, fun hv s => by
-          rw [mem_map_groundSpace_iff, rightFiber_rightSpectatorConfigLinearIsometryEquiv_one]
-          exact hv (s 0)⟩
-        have hs := (mem_map_groundSpace_iff _ _ _).mp (hv (fun _ => j))
-        change WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 2) (2 * r + 4))
-            (ContinuousLinearMap.rightFiber
-              (rightSpectatorConfigLinearIsometryEquiv (2 * r + 4) 1 v) (fun _ => j)) ∈ _ at hs
-        rwa [rightFiber_rightSpectatorConfigLinearIsometryEquiv_one] at hs
+        exact range_leftBoundaryMapES_one A _
       have hV_eq : LinearMap.ker HR = openChainTailGroundSpaceES A (2 * r + 1) 4 :=
         (ker_hamiltonian_restrict_parentChainInteraction_eq_of_local_kernel A
           (R := 3) (W := 4) (N := 2 * r + 5) (n := 2 * r + 5) (by omega) (by omega) (by omega)

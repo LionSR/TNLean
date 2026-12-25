@@ -75,47 +75,25 @@ def exteriorMiddleEquiv (l m n : Type*) :
     ((Equiv.prodCongr (Equiv.refl l) (Equiv.prodComm m n)).trans
       (Equiv.prodAssoc l n m).symm)
 
-open Classical in
-/-- Regrouping the three regions gives the ordinary tensor sum and preserves
-the prescribed middle factors of both crossings.
-ALVV, arXiv:1602.08828v2, equation H-mid-cut, lines 810–821,
-and Proposition 5.7, lines 1324–1333. -/
-private theorem three_region_reindex_prescribed_factors
-    {l m n : Type*} [DecidableEq l] [DecidableEq m] [DecidableEq n]
-    {rU rV : ℕ}
-    (HL : Matrix l l ℂ) (HM : Matrix m m ℂ) (HR : Matrix n n ℂ)
-    (AL : Fin rU → Matrix l l ℂ) (UM : Fin rU → Matrix m m ℂ)
-    (VM : Fin rV → Matrix m m ℂ) (BR : Fin rV → Matrix n n ℂ) :
-    let e := exteriorMiddleEquiv l m n
-    let D := (HL ⊗ₖ (1 : Matrix m m ℂ)) ⊗ₖ (1 : Matrix n n ℂ) +
-      ((1 : Matrix l l ℂ) ⊗ₖ HM) ⊗ₖ (1 : Matrix n n ℂ) +
-      (1 : Matrix (l × m) (l × m) ℂ) ⊗ₖ HR
-    let U := (∑ z, AL z ⊗ₖ UM z) ⊗ₖ (1 : Matrix n n ℂ)
-    let V := ((1 : Matrix l l ℂ) ⊗ₖ (∑ z, VM z ⊗ₖ BR z)).reindex
-      (Equiv.prodAssoc l m n).symm (Equiv.prodAssoc l m n).symm
-    D.reindex e e =
-        (HL ⊗ₖ (1 : Matrix n n ℂ) + (1 : Matrix l l ℂ) ⊗ₖ HR) ⊗ₖ
-            (1 : Matrix m m ℂ) +
-          (1 : Matrix (l × n) (l × n) ℂ) ⊗ₖ HM ∧
-      U.reindex e e = ∑ z, (AL z ⊗ₖ (1 : Matrix n n ℂ)) ⊗ₖ UM z ∧
-      V.reindex e e = ∑ z, ((1 : Matrix l l ℂ) ⊗ₖ BR z) ⊗ₖ VM z := by
-  intro e D U V
-  refine ⟨?_, ?_, ?_⟩ <;> ext ⟨⟨a, c⟩, b⟩ ⟨⟨a', c'⟩, b'⟩
-  · change HL a a' * (1 : Matrix m m ℂ) b b' * (1 : Matrix n n ℂ) c c' +
-        (1 : Matrix l l ℂ) a a' * HM b b' * (1 : Matrix n n ℂ) c c' +
-        (1 : Matrix (l × m) (l × m) ℂ) (a, b) (a', b') * HR c c' =
-      (HL a a' * (1 : Matrix n n ℂ) c c' + (1 : Matrix l l ℂ) a a' * HR c c') *
-          (1 : Matrix m m ℂ) b b' +
-        (1 : Matrix (l × n) (l × n) ℂ) (a, c) (a', c') * HM b b'
-    rw [← Matrix.one_kronecker_one, ← Matrix.one_kronecker_one, Matrix.kroneckerMap_apply,
-      Matrix.kroneckerMap_apply]
-    ring
-  · change (∑ z, AL z ⊗ₖ UM z) (a, b) (a', b') * (1 : Matrix n n ℂ) c c' = _
-    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun z _ ↦ mul_right_comm _ _ _
-  · change (1 : Matrix l l ℂ) a a' * (∑ z, VM z ⊗ₖ BR z) (b, c) (b', c') = _
-    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun z _ ↦ by rw [mul_comm (VM z b b'), mul_assoc]
+/-- Grouping the two exterior regions together turns a regional sum into an ordinary tensor sum.
+ALVV, arXiv:1602.08828v2, equation H-mid-cut, lines 810–821. -/
+private theorem regionalSum_reindex_exteriorMiddle {V : Type*} [Fintype V] [DecidableEq V]
+    {q : ℕ} (T E : Finset V)
+    (B : Matrix (T → Fin q) (T → Fin q) ℂ)
+    (C : Matrix (↥((T ∪ E) \ T) → Fin q) (↥((T ∪ E) \ T) → Fin q) ℂ)
+    (D : Matrix ({x // x ∉ T ∪ E} → Fin q) ({x // x ∉ T ∪ E} → Fin q) ℂ) :
+    (regionalSum T E B C D).reindex (exteriorMiddleEquiv _ _ _) (exteriorMiddleEquiv _ _ _) =
+      (B ⊗ₖ 1 + 1 ⊗ₖ D) ⊗ₖ 1 + 1 ⊗ₖ C := by
+  ext ⟨⟨a, c⟩, b⟩ ⟨⟨a', c'⟩, b'⟩
+  change B a a' * (1 : Matrix _ _ ℂ) b b' * (1 : Matrix _ _ ℂ) c c' +
+      (1 : Matrix _ _ ℂ) a a' * C b b' * (1 : Matrix _ _ ℂ) c c' +
+      (1 : Matrix _ _ ℂ) (a, b) (a', b') * D c c' =
+    (B a a' * (1 : Matrix _ _ ℂ) c c' + (1 : Matrix _ _ ℂ) a a' * D c c') *
+        (1 : Matrix _ _ ℂ) b b' +
+      (1 : Matrix _ _ ℂ) (a, c) (a', c') * C b b'
+  rw [← Matrix.one_kronecker_one, ← Matrix.one_kronecker_one, Matrix.kroneckerMap_apply,
+    Matrix.kroneckerMap_apply]
+  ring
 
 /-- A ring homomorphism commutes with extracting the two marked coefficients.
 The order of every noncommutative product is retained.
@@ -140,59 +118,6 @@ private theorem map_twoMarkerCoefficient
     (fun P : Polynomial (Polynomial S) ↦ (P.coeff i).coeff j) hpow
   simpa only [Polynomial.coeff_map, Polynomial.coe_mapRingHom, F, G,
     twoMarkerCoefficient] using hcoeff
-
-open Classical in
-/-- Regrouping commutes with a scalar sum of the two marked coefficients.
-Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
-private theorem reindex_sum_twoMarkerCoefficient
-    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
-    (e : α ≃ β)
-    (D U V : Matrix α α ℂ) (k i j : ℕ) (c : Fin (k + 1) → ℂ) :
-    (∑ r : Fin (k + 1), c r • twoMarkerCoefficient D U V r.val i j).reindex e e =
-      ∑ r : Fin (k + 1), c r •
-        twoMarkerCoefficient (D.reindex e e) (U.reindex e e) (V.reindex e e) r.val i j := by
-  change (Matrix.reindexAlgEquiv ℂ ℂ e)
-      (∑ r : Fin (k + 1), c r • twoMarkerCoefficient D U V r.val i j) = _
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro r _
-  rw [map_smul]
-  exact congrArg (fun X ↦ c r • X)
-    (map_twoMarkerCoefficient (Matrix.reindexAlgEquiv ℂ ℂ e).toRingHom D U V r.val i j)
-
-open Classical in
-/-- All scalar combinations through degree k are sums with the same prescribed middle
-products. Only its two exterior factors are combined.
-ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333.
-The family depends on HM, UM, VM and the degree and frequencies, and is
-independent of HL, HR, AL, BR and the scalar coefficients c. -/
-private theorem exists_sum_three_region_twoMarkerCoefficient_decomposition_with_decidable
-    {l m n : Type*} [Fintype l] [Fintype m] [Fintype n]
-    [DecidableEq l] [DecidableEq m] [DecidableEq n] {rU rV : ℕ}
-    (HL : Matrix l l ℂ) (HM : Matrix m m ℂ) (HR : Matrix n n ℂ)
-    (AL : Fin rU → Matrix l l ℂ) (UM : Fin rU → Matrix m m ℂ)
-    (VM : Fin rV → Matrix m m ℂ) (BR : Fin rV → Matrix n n ℂ)
-    (k i j : ℕ) (c : Fin (k + 1) → ℂ) :
-    let e := exteriorMiddleEquiv l m n
-    let D := (HL ⊗ₖ (1 : Matrix m m ℂ)) ⊗ₖ (1 : Matrix n n ℂ) +
-      ((1 : Matrix l l ℂ) ⊗ₖ HM) ⊗ₖ (1 : Matrix n n ℂ) +
-      (1 : Matrix (l × m) (l × m) ℂ) ⊗ₖ HR
-    let U := (∑ z, AL z ⊗ₖ UM z) ⊗ₖ (1 : Matrix n n ℂ)
-    let V := ((1 : Matrix l l ℂ) ⊗ₖ (∑ z, VM z ⊗ₖ BR z)).reindex
-      (Equiv.prodAssoc l m n).symm (Equiv.prodAssoc l m n).symm
-    ∃ B : TwoMarkerMiddleIndex k i j rU rV → Matrix (l × n) (l × n) ℂ,
-      (∑ r : Fin (k + 1), c r • twoMarkerCoefficient D U V r.val i j).reindex e e =
-        ∑ p, B p ⊗ₖ twoMarkerMiddleFactor HM UM VM p := by
-  intro e D U V
-  obtain ⟨hD, hU, hV⟩ := three_region_reindex_prescribed_factors HL HM HR AL UM VM BR
-  obtain ⟨B, hB⟩ := exists_sum_twoMarkerCoefficient_decomposition
-    (HL ⊗ₖ (1 : Matrix n n ℂ) + (1 : Matrix l l ℂ) ⊗ₖ HR) HM
-    (fun z ↦ AL z ⊗ₖ (1 : Matrix n n ℂ)) UM
-    (fun z ↦ (1 : Matrix l l ℂ) ⊗ₖ BR z) VM k i j c
-  refine ⟨B, Eq.trans ?_ hB⟩
-  have htrans := reindex_sum_twoMarkerCoefficient e D U V k i j c
-  rw [hD, hU, hV] at htrans
-  exact htrans
 
 /-- One physical middle family works for all supported exterior bulk terms
 and all scalar polynomial coefficients. The ordinary interpolation weights
@@ -230,21 +155,15 @@ theorem exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
     let Pmid := ManyBody.place (X := fun _ ↦ Fin q) K M
     let O : Finset ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) :=
       (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
-    let N := fun (e₀ : Mid) (t : Fin (q * q)) ↦
-      ManyBody.placeAlong (X := fun _ ↦ Fin q)
-        ⟨fun _ : Fin 1 ↦ e₀, fun a b _ ↦ Subsingleton.elim a b⟩
-        (Matrix.single
-          (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).1)
-          (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).2) (1 : ℂ))
     ∃ (eL eR : Mid) (A KL KR : Matrix (Mid → Fin q) (Mid → Fin q) ℂ),
       eL.val.val = a + p.val + 1 ∧ eR.val.val = b + s.val ∧
       A = z (Sum.inr 1) • ME + KL + KR ∧
       ManyBody.IsSupportedOn KL CL ∧
       ManyBody.IsSupportedOn KR CR ∧
-      (∀ t, ManyBody.IsSupportedOn (N eL t) CL) ∧
-      (∀ t, ManyBody.IsSupportedOn (N eR t) CR) ∧
+      (∀ t : Fin (q * q), ManyBody.IsSupportedOn (siteMatrixUnit eL t) CL) ∧
+      (∀ t : Fin (q * q), ManyBody.IsSupportedOn (siteMatrixUnit eR t) CR) ∧
       let Psi := fun f : TwoMarkerMiddleIndex k i j (q * q) (q * q) ↦
-        twoMarkerMiddleFactor A (N eL) (N eR) f
+        twoMarkerMiddleFactor A (siteMatrixUnit eL) (siteMatrixUnit eR) f
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
         ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ℓ) L) →
@@ -261,95 +180,54 @@ theorem exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
                 (g.trans e) (g.trans e) =
               ∑ f, B f ⊗ₖ Psi f := by
   classical
-  intro K T E hTE Mid g e CL CR hKE ME Pmid O N
+  intro K T E hTE Mid g e CL CR hKE ME Pmid O
   obtain ⟨eL, eR, HM, UL, VR, AL, BR, heL, heR, _hactual, hUL, hVR,
       hAL, hBR, hNL, hNR, hweighted, hlate⟩ :=
     exists_physical_selected_window_fixed_middle_data
       WL WR hleft hright hab hb p s M
-  let A : Matrix (Mid → Fin q) (Mid → Fin q) ℂ := ∑ t ∈ O, z t • HM t
   obtain ⟨KL, KR, hA, hKL, hKR⟩ := hweighted z
-  refine ⟨eL, eR, A, KL, KR, heL, heR, hA, hKL, hKR, hNL, hNR, ?_⟩
+  refine ⟨eL, eR, ∑ t ∈ O, z t • HM t, KL, KR, heL, heR, hA, hKL, hKR, hNL, hNR, ?_⟩
   intro Psi PL PR hPL hPR F Dphys c
   obtain ⟨HL, HR, hlocal, _hLmid, _hRmid⟩ := hlate PL PR hPL hPR
-  let Lz : Matrix (T → Fin q) (T → Fin q) ℂ := ∑ t ∈ O, z t • HL t
-  let Rz : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ :=
-    ∑ t ∈ O, z t • HR t
-  let D₀ := (Lz ⊗ₖ (1 : Matrix (Mid → Fin q) (Mid → Fin q) ℂ)) ⊗ₖ
-        (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-      ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ A) ⊗ₖ
-        (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-      (1 : Matrix ((T → Fin q) × (Mid → Fin q))
-        ((T → Fin q) × (Mid → Fin q)) ℂ) ⊗ₖ Rz
-  let U₀ := (∑ t, AL t ⊗ₖ N eL t) ⊗ₖ
-    (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ)
-  let V₀ := ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ
-      (∑ t, N eR t ⊗ₖ BR t)).reindex
-        (Equiv.prodAssoc (T → Fin q) (Mid → Fin q) ({v // v ∉ T ∪ E} → Fin q)).symm
-        (Equiv.prodAssoc (T → Fin q) (Mid → Fin q) ({v // v ∉ T ∪ E} → Fin q)).symm
-  have hD : Dphys.reindex g g = D₀ := by
-    calc
-      _ = ∑ t ∈ O, z t • (F t).submatrix g.symm g.symm := by
-        ext x y
-        simp only [Dphys, Matrix.reindex_apply, Matrix.submatrix_apply,
-          Matrix.sum_apply, Matrix.smul_apply]
-      _ = ∑ t ∈ O, z t •
-          ((HL t ⊗ₖ (1 : Matrix (Mid → Fin q) (Mid → Fin q) ℂ)) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-            ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ HM t) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-            (1 : Matrix ((T → Fin q) × (Mid → Fin q))
-              ((T → Fin q) × (Mid → Fin q)) ℂ) ⊗ₖ HR t) := by
-        refine Finset.sum_congr rfl fun t ht ↦ ?_
-        have htr : t ≠ Sum.inl (Sum.inr s) := (Finset.mem_erase.mp ht).1
-        have htl : t ≠ Sum.inl (Sum.inl p) :=
-          (Finset.mem_erase.mp (Finset.mem_erase.mp ht).2).1
-        rw [hlocal t htl htr]
-      _ = D₀ := by
-        let fullConfig := ((T → Fin q) × (Mid → Fin q)) × ({v // v ∉ T ∪ E} → Fin q)
-        let outer : Matrix ((T → Fin q) × (Mid → Fin q))
-            ((T → Fin q) × (Mid → Fin q)) ℂ →ₗ[ℂ] Matrix fullConfig fullConfig ℂ :=
-          (Matrix.kroneckerBilinear (R := ℂ) (α := ℂ)).flip
-            (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ)
-        let leftMap : Matrix (T → Fin q) (T → Fin q) ℂ →ₗ[ℂ]
-            Matrix fullConfig fullConfig ℂ :=
-          outer.comp ((Matrix.kroneckerBilinear (R := ℂ) (α := ℂ)).flip
-            (1 : Matrix (Mid → Fin q) (Mid → Fin q) ℂ))
-        let middleMap : Matrix (Mid → Fin q) (Mid → Fin q) ℂ →ₗ[ℂ]
-            Matrix fullConfig fullConfig ℂ :=
-          outer.comp ((Matrix.kroneckerBilinear (R := ℂ) (α := ℂ))
-            (1 : Matrix (T → Fin q) (T → Fin q) ℂ))
-        let rightMap : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ →ₗ[ℂ]
-            Matrix fullConfig fullConfig ℂ :=
-          (Matrix.kroneckerBilinear (R := ℂ) (α := ℂ))
-            (1 : Matrix ((T → Fin q) × (Mid → Fin q))
-              ((T → Fin q) × (Mid → Fin q)) ℂ)
-        change (∑ t ∈ O, z t • (leftMap (HL t) + middleMap (HM t) + rightMap (HR t))) =
-          leftMap (∑ t ∈ O, z t • HL t) + middleMap (∑ t ∈ O, z t • HM t) +
-            rightMap (∑ t ∈ O, z t • HR t)
-        simp only [smul_add, Finset.sum_add_distrib, map_sum, map_smul]
-  have hU : (WL p).reindex g g = U₀ := by
-    change (WL p).submatrix g.symm g.symm = _
-    rw [hUL, hAL]
-  have hV : (WR s).reindex g g = V₀ := by
-    change (WR s).submatrix g.symm g.symm = _
-    rw [hVR, hBR]
-  obtain ⟨B, hB⟩ := exists_sum_three_region_twoMarkerCoefficient_decomposition_with_decidable
-    Lz A Rz AL (N eL) (N eR) BR k i j c
-  change (∑ r : Fin (k + 1), c r • twoMarkerCoefficient D₀ U₀ V₀ r.val i j).reindex e e =
-    ∑ f, B f ⊗ₖ twoMarkerMiddleFactor A (N eL) (N eR) f at hB
-  have hfirst := reindex_sum_twoMarkerCoefficient g Dphys (WL p) (WR s) k i j c
-  rw [hD, hU, hV] at hfirst
-  refine ⟨B, ?_⟩
-  calc
-    (∑ r : Fin (k + 1), c r • twoMarkerCoefficient Dphys (WL p) (WR s) r.val i j).reindex
-        (g.trans e) (g.trans e) =
-      ((∑ r : Fin (k + 1), c r • twoMarkerCoefficient Dphys (WL p) (WR s) r.val i j).reindex
-        g g).reindex e e := by
-      ext x y
-      rfl
-    _ = (∑ r : Fin (k + 1), c r • twoMarkerCoefficient D₀ U₀ V₀ r.val i j).reindex e e := by
-      rw [hfirst]
-    _ = ∑ f, B f ⊗ₖ Psi f := hB
+  let f := Matrix.reindexAlgEquiv ℂ ℂ (g.trans e)
+  have hD : f Dphys = (∑ t ∈ O, z t • (HL t ⊗ₖ 1 + 1 ⊗ₖ HR t)) ⊗ₖ 1 +
+      1 ⊗ₖ (∑ t ∈ O, z t • HM t) := by
+    have hF (t) (ht : t ∈ O) : f (F t) = (HL t ⊗ₖ 1 + 1 ⊗ₖ HR t) ⊗ₖ 1 + 1 ⊗ₖ HM t :=
+      (congrArg (Matrix.reindex e e) (hlocal t (Finset.mem_erase.mp (Finset.mem_erase.mp ht).2).1
+        (Finset.mem_erase.mp ht).1)).trans (regionalSum_reindex_exteriorMiddle T E _ _ _)
+    rw [map_sum, Finset.sum_congr rfl fun t ht ↦ (map_smul f _ _).trans
+      (congrArg (z t • ·) (hF t ht))]
+    simp only [smul_add, Finset.sum_add_distrib]
+    congr 1
+    · ext x y
+      simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.add_apply, Matrix.kroneckerMap_apply,
+        smul_eq_mul, ← Finset.sum_add_distrib, Finset.sum_mul]
+      exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    · ext x y
+      simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.kroneckerMap_apply,
+        smul_eq_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hU : f (WL p) = ∑ t, (AL t ⊗ₖ 1) ⊗ₖ siteMatrixUnit eL t := by
+    refine (congrArg (Matrix.reindex e e) hUL).trans ?_
+    rw [hAL]
+    ext ⟨⟨a, c⟩, b⟩ ⟨⟨a', c'⟩, b'⟩
+    change (∑ t, AL t ⊗ₖ siteMatrixUnit eL t) (a, b) (a', b') * (1 : Matrix _ _ ℂ) c c' = _
+    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun t _ ↦ mul_right_comm _ _ _
+  have hV : f (WR s) = ∑ t, (1 ⊗ₖ BR t) ⊗ₖ siteMatrixUnit eR t := by
+    refine (congrArg (Matrix.reindex e e) hVR).trans ?_
+    rw [hBR]
+    ext ⟨⟨a, c⟩, b⟩ ⟨⟨a', c'⟩, b'⟩
+    change (1 : Matrix _ _ ℂ) a a' * (∑ t, siteMatrixUnit eR t ⊗ₖ BR t) (b, c) (b', c') = _
+    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun t _ ↦ by ring
+  obtain ⟨B, hB⟩ := exists_sum_twoMarkerCoefficient_decomposition
+    (∑ t ∈ O, z t • (HL t ⊗ₖ 1 + 1 ⊗ₖ HR t)) (∑ t ∈ O, z t • HM t)
+    (fun t ↦ AL t ⊗ₖ 1) (siteMatrixUnit eL) (fun t ↦ 1 ⊗ₖ BR t) (siteMatrixUnit eR) k i j c
+  refine ⟨B, Eq.trans ?_ hB⟩
+  rw [← hD, ← hU, ← hV]
+  refine (map_sum f _ _).trans (Finset.sum_congr rfl fun r _ ↦ (map_smul f _ _).trans ?_)
+  exact congrArg (c r • ·) (map_twoMarkerCoefficient f.toRingHom _ _ _ r.val i j)
 
 end TNLean.MPS.AreaLaw
 
@@ -408,45 +286,6 @@ private theorem exteriorMiddle_threeCut_apply
   · funext v
     rfl
 
-/-- A three-region middle decomposition is a decomposition over the actual
-middle and its actual complement, with precisely the same middle family read on
-`E`. Only exterior coefficients are pulled back. This closes the regional
-coordinate identification in ALVV, arXiv:1602.08828v2,
-Proposition 5.7, lines 1324–1333. -/
-private theorem exists_regional_exterior_of_threeCut_decomposition
-    {Ω ι R : Type*} [DecidableEq Ω] [Fintype ι] [Semiring R]
-    (q : ℕ) (T E : Finset Ω) (hTE : Disjoint T E)
-    (X : Matrix (Ω → Fin q) (Ω → Fin q) R)
-    (V : ι → Matrix (↥((T ∪ E) \ T) → Fin q) (↥((T ∪ E) \ T) → Fin q) R)
-    (B : ι → Matrix ((T → Fin q) × ({v // v ∉ T ∪ E} → Fin q))
-      ((T → Fin q) × ({v // v ∉ T ∪ E} → Fin q)) R)
-    (hX : X.reindex
-        ((ManyBody.threeCutEquiv (fun _ ↦ Fin q) (Finset.subset_union_left : T ⊆ T ∪ E)).trans
-          (exteriorMiddleEquiv (T → Fin q) (↥((T ∪ E) \ T) → Fin q)
-            ({v // v ∉ T ∪ E} → Fin q)))
-        ((ManyBody.threeCutEquiv (fun _ ↦ Fin q) (Finset.subset_union_left : T ⊆ T ∪ E)).trans
-          (exteriorMiddleEquiv (T → Fin q) (↥((T ∪ E) \ T) → Fin q)
-            ({v // v ∉ T ∪ E} → Fin q))) =
-        ∑ t, B t ⊗ₖ V t) :
-    ∃ M : ι → Matrix ({v // v ∉ E} → Fin q) ({v // v ∉ E} → Fin q) R,
-      X = (∑ t, M t ⊗ₖ (V t).submatrix (threeCutMiddleConfigEquiv q T E hTE)
-          (threeCutMiddleConfigEquiv q T E hTE)).submatrix
-        ((ManyBody.cutEquiv (fun _ : Ω ↦ Fin q) E).trans (Equiv.prodComm _ _))
-        ((ManyBody.cutEquiv (fun _ : Ω ↦ Fin q) E).trans (Equiv.prodComm _ _)) := by
-  let f := (ManyBody.threeCutEquiv (fun _ ↦ Fin q) (Finset.subset_union_left : T ⊆ T ∪ E)).trans
-    (exteriorMiddleEquiv (T → Fin q) (↥((T ∪ E) \ T) → Fin q) ({v // v ∉ T ∪ E} → Fin q))
-  let M := fun t ↦ (B t).submatrix (threeCutExteriorConfigEquiv q T E hTE)
-    (threeCutExteriorConfigEquiv q T E hTE)
-  refine ⟨M, ?_⟩
-  ext x y
-  have hentry := congrArg (fun Z ↦ Z (f x) (f y)) hX
-  change X (f.symm (f x)) (f.symm (f y)) = (∑ t, B t ⊗ₖ V t) (f x) (f y) at hentry
-  rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at hentry
-  have hx : f x = _ := exteriorMiddle_threeCut_apply q T E hTE x
-  have hy : f y = _ := exteriorMiddle_threeCut_apply q T E hTE y
-  rw [hx, hy] at hentry
-  simpa [M, Matrix.submatrix_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply] using hentry
-
 /-- Convert increasing middle coordinates and the three-region exterior into
 an operator identity on the actual middle region and its complement. The
 increasing coordinates `eE` of `E` are read on the middle region `(T ∪ E) \ T`
@@ -477,43 +316,24 @@ theorem exists_regional_exterior_of_natural_threeCut_decomposition
           (fun σ : E → Fin q ↦ σ ∘ eE)).submatrix
         ((ManyBody.cutEquiv (fun _ : Ω ↦ Fin q) E).trans (Equiv.prodComm _ _))
         ((ManyBody.cutEquiv (fun _ : Ω ↦ Fin q) E).trans (Equiv.prodComm _ _)) := by
+  refine ⟨fun t ↦ (B t).submatrix (threeCutExteriorConfigEquiv q T E hTE)
+    (threeCutExteriorConfigEquiv q T E hTE), ?_⟩
   let eM : Fin N ≃ ↥((T ∪ E) \ T) :=
     eE.trans (Equiv.subtypeEquivRight fun _ ↦ by rw [Finset.union_sdiff_cancel_left hTE])
-  let f := (ManyBody.threeCutEquiv (fun _ ↦ Fin q)
-      (Finset.subset_union_left : T ⊆ T ∪ E)).trans
-    (exteriorMiddleEquiv (T → Fin q) (↥((T ∪ E) \ T) → Fin q)
-      ({v // v ∉ T ∪ E} → Fin q))
-  replace hX : (X.reindex f f).submatrix
-      (fun x : ((T → Fin q) × ({v // v ∉ T ∪ E} → Fin q)) × (Fin N → Fin q) ↦
-        (x.1, x.2 ∘ eM.symm))
-      (fun x : ((T → Fin q) × ({v // v ∉ T ∪ E} → Fin q)) × (Fin N → Fin q) ↦
-        (x.1, x.2 ∘ eM.symm)) = ∑ r, B r ⊗ₖ V r := hX
-  let Vphys := fun r ↦ (V r).submatrix (fun σ : ↥((T ∪ E) \ T) → Fin q ↦ σ ∘ eM)
-    (fun σ : ↥((T ∪ E) \ T) → Fin q ↦ σ ∘ eM)
-  have hphys : X.reindex f f = ∑ r, B r ⊗ₖ Vphys r := by
-    ext x y
-    let xn := (x.1, x.2 ∘ eM)
-    let yn := (y.1, y.2 ∘ eM)
-    have hx : (x.1, (x.2 ∘ eM) ∘ eM.symm) = x := by
-      apply Prod.ext
-      · rfl
-      · funext v
-        simp only [Function.comp_apply, eM.apply_symm_apply]
-    have hy : (y.1, (y.2 ∘ eM) ∘ eM.symm) = y := by
-      apply Prod.ext
-      · rfl
-      · funext v
-        simp only [Function.comp_apply, eM.apply_symm_apply]
-    have hentry := congrArg (fun Z ↦ Z xn yn) hX
-    simp only [Matrix.submatrix_apply] at hentry
-    change (X.reindex f f) (x.1, (x.2 ∘ eM) ∘ eM.symm)
-      (y.1, (y.2 ∘ eM) ∘ eM.symm) = (∑ r, B r ⊗ₖ V r) xn yn at hentry
-    rw [hx, hy] at hentry
-    simpa only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Vphys,
-      Matrix.submatrix_apply, xn, yn] using hentry
-  obtain ⟨M, hM⟩ := exists_regional_exterior_of_threeCut_decomposition
-    q T E hTE X Vphys B hphys
-  exact ⟨M, hM.trans rfl⟩
+  let coords (x : Ω → Fin q) := (threeCutExteriorConfigEquiv q T E hTE
+    ((ManyBody.cutEquiv (fun _ : Ω ↦ Fin q) E x).2),
+      (ManyBody.cutEquiv (fun _ : Ω ↦ Fin q) E x).1 ∘ eE)
+  have hcoords (x : Ω → Fin q) : ((ManyBody.threeCutEquiv (fun _ ↦ Fin q)
+      (Finset.subset_union_left : T ⊆ T ∪ E)).trans (exteriorMiddleEquiv _ _ _)).symm
+        ((coords x).1, (coords x).2 ∘ eM.symm) = x := by
+    rw [Equiv.symm_apply_eq]
+    refine Eq.trans ?_ (exteriorMiddle_threeCut_apply q T E hTE x).symm
+    refine Prod.ext rfl (funext fun v ↦ ?_)
+    exact congrArg (fun w : ↥((T ∪ E) \ T) ↦ x w.val) (eM.apply_symm_apply v)
+  ext x y
+  have hentry := congrFun (congrFun hX (coords x)) (coords y)
+  replace hentry := (congrArg₂ X (hcoords x) (hcoords y)).symm.trans hentry
+  simpa [coords, Matrix.sum_apply, Matrix.kroneckerMap_apply] using hentry
 
 end TNLean.MPS.AreaLaw
 
