@@ -203,13 +203,13 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:physical_interval_all_accuracy_family,thm:sharp_approximation_scalar_parameters,thm:independent_long_middle_actual_dg_family}
+    \uses{thm:physical_interval_all_accuracy_family,thm:sharp_approximation_scalar_parameters,thm:independent_long_middle_actual_dg_family,lem:short_region_configuration_count}
     The bootstrap gives a fixed $0.015$-viable $W_0$ with
     $\dim W_0<(\dim G)D_0^{24}$ before the accuracy or vector is chosen.
     If $|J|\le4\ell_1$, use $\phi=\psi$; the full regional dimension
-    is at most $D_1^2$.
+    is at most $D_1^2$ by Lemma~\ref{lem:short_region_configuration_count}.
     Otherwise apply the independent family. Transfer $W_0$ to its target
-    with viability error $0.04$, improve to error at most $\delta/5$,
+    with viability error $0.05$, improve to error at most $\delta/5$,
     and transfer back to $G$ with error at most $\delta/2$.
     The enlarged space has dimension at most $D_1^2\dim W_0$.
     Its normalized projection witness, transported back by the actual

@@ -16,6 +16,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParame
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGFilterTrimming
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.RegionalImprovingMPOFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
 import QICLean.Analysis.Parameter.ViableRefinementParameters
 import QICLean.Spectral.LowEnergy.Coordinates
@@ -447,11 +448,7 @@ private theorem exists_interval_target_word_family
         T F Rop Kphys hdec rfl hKT hKTo hlow hhigh⟩
   have hK : q ^ (2 * (interval L p endR).card) ≤ D := by
     have hcard : (interval L p endR).card ≤ endR - p := ManyBody.card_interval_le _ _
-    have hsq : 1 ≤ ell ^ 2 := Nat.one_le_pow _ _ hell
-    have hbase : q ≤ m * ell ^ 2 := hqm.trans (Nat.le_mul_of_pos_right m hsq)
-    rw [hDEq, ← pow_mul]
-    exact (Nat.pow_le_pow_left hbase _).trans
-      (Nat.pow_le_pow_right ((by omega : 0 < q).trans_le hbase) (by omega))
+    exact hDEq ▸ Nat.pow_le_polynomial_count_sq (by omega) hqm hell (by omega)
   have hGG : Submodule.IsCloseTo tau G G := Submodule.isCloseTo_of_le htau0.le le_rfl
   obtain ⟨F, hF⟩ := ALVV.exists_matrixUnit_target_word_family hpr hrL hK hDelta0 G
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
