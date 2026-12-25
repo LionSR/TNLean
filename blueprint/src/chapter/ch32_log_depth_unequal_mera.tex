@@ -236,7 +236,6 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
 \begin{lemma}[Uniform finite-range networks at every positive length]
     \label{thm:ldp_every_length_mera}
     \lean{MPSPreparation.exists_power_mul_bounds,
-        MPSPreparation.tree_height_bound,
         MPSPreparation.exists_polarForest,
         MPSPreparation.exists_unequalMERA_every_length}
     \leanok
@@ -288,10 +287,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     Lemma~\ref{thm:ldp_unequal_mera_caps} gives the state exactly,
     with $D'=1$.
 
-    In the nontrivial branches $2^h\le q\le a\log(N/\varepsilon)+b+1$.
-    Taking logarithms and adding the finest and top layers gives
-    (\ref{eq:ldp_every_length_mera_layers}). The regularized expression
-    also covers $N=1$ and $\varepsilon\ge1$.
+    In the nontrivial branches $2^h\le q\le a\log(N/\varepsilon)+b+1$, so
+    $h\le c\log(1+\log(N/\varepsilon))$ for $N\ge2$, with $c$ independent of
+    $N$ and $\varepsilon$; on one site and for $\varepsilon>1$ one takes
+    $h=0$. Adding the finest and top layers gives
+    (\ref{eq:ldp_every_length_mera_layers}) with $C=c+2$.
 \end{proof}
 
 \begin{lemma}[Normal states at every sufficiently large length]
