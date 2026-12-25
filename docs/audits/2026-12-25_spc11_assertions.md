@@ -1,0 +1,151 @@
+# The assertions of arXiv:1010.3732 against the library
+
+Schuch, Pérez-García and Cirac, *Classifying quantum phases using matrix product states and PEPS*
+(`Papers/1010.3732/paper_v3.tex`, lines 60–3035), compared with the signatures of TNLean and
+QICLean. Numbers in brackets are source lines. Names are relative to `MPSTensor` or complete. The
+assertions on symmetries in one dimension overlap the entries 1070–1424 of
+`2026-12-25_review_assertions.md`; the estimates there are not repeated.
+
+**How far this was checked.** The source was read once in full. For the entries called proved the
+signature was opened and its hypotheses compared; nothing was compiled for this comparison. For the
+entries called missing, names and docstrings of both libraries were searched with several keywords.
+"(s)" marks work estimated at a few hundred lines or fewer; the estimates are untested. An entry can
+bundle the parts of one argument.
+
+| Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
+|---|---|---|---|---|---|
+| One dimension | 11 | 7 | 3 | 0 | 0 |
+| Two dimensions | 3 | 0 | 15 | 2 | 0 |
+| Discussion and examples | 6 | 2 | 13 | 0 | 1 |
+| total | 20 | 9 | 31 | 2 | 1 |
+
+## The definition of a phase
+
+The relation `IsSameSymmetricGappedPhase` has every clause of the source [404–466]: a common
+blocking, a common physical space that contains the two sites as orthogonal subrepresentations, a
+gauge by characters, a continuous path of symmetric two-site interactions of norm at most one, and
+one lower bound on the gap for all lengths and all parameters. The ground states inside the path
+need not be matrix product states. It asks for a unique ground state. Several ground states are
+treated by `MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF`, whose symmetry is a
+finite family of matrix product operators.
+
+## One dimension
+
+| Lines | Assertion | Status | Counterpart |
+|---|---|---|---|
+| 283–390 | standard form; parent Hamiltonian and its ground space | proved | `MPS/CanonicalForm/`, `MPS/ParentHamiltonian/` |
+| 404–466 | definition of phases, with symmetries | proved | `IsSameSymmetricGappedPhase` |
+| 485–500 | without symmetry a small local term lifts the degeneracy | narrower | `isingHamiltonian_add_field_unstable`: the Ising chain only |
+| 496–512 | a symmetry that permutes the ground states makes the phase stable | missing | for a unique ground state `IsParentInteraction.exists_gap_stability` |
+| 517–528 | Hamiltonians with one ground space are joined by the segment | proved | `MPOSymmetricGappedPath.ofConvex` |
+| 567–642, 2475–2580 | isometric form; the path to it has a uniform gap, several blocks included | proved | `exists_uniform_positiveDeformedParentInteraction_gap` |
+| 644–676 | the path keeps the symmetry | proved | `commute_leftPolarPhysicalFactor_of_isOnSiteSymmetricUpToPhase` |
+| 692–735 | any two injective states are in one phase | proved | `isSameSymmetricGappedPhase_of_cohomologous`, trivial group |
+| 738–806 | states with the same degeneracy are in one phase | narrower (s) | the general classification with one label; the case is not stated |
+| 803–805 | the degeneracy is constant along a gapped path | missing (s) | |
+| 815–830, 2581–2600 | gauge freedom of an injective tensor | proved | `cohomologousTo_of_samePositiveMpvRay` and the fundamental theorem |
+| 832–867 | virtual projective representation and its class | proved | `exists_projectiveRepresentation_of_isOnSiteSymmetric` |
+| 870–921 | equal classes give one phase | proved | `isSameSymmetricGappedPhase_of_cohomologous` |
+| 923–946, 957–1072, 2653–2728 | different classes give different phases | proved | `IsSameSymmetricGappedPhase.cohomologousTo` |
+| 946–949 | the gap closes already on a finite chain | narrower | the theorem uses the gap on all rings of at least two sites |
+| 949–956 | the class labels phases beyond matrix product states | proved | `SymmetricGappedInteractionPath.cohomologousTo`; a conjecture in the source |
+| 1098–1187, 2730–2920 | several ground states: the action is an induced representation | narrower (s) | `exists_perm_unitary_rotatePhysical_of_isOnSiteSymmetricUpToPhase`: permutation and unitaries for each \(g\) |
+| 1189–1206 | phases with symmetry breaking: the permutation action and the classes of the stabilizers | narrower (s) | `MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing`: finite groups, through action associators |
+| 1207–1212 | the two Ising Hamiltonians are in different phases | missing (s) | |
+| 1215–1249 | equality of phases with symmetry breaking | narrower (s) | as [1189] |
+| 1251–1320 | separation of phases with symmetry breaking | narrower (s) | as [1189]; the ground states inside the path have to be matrix product states |
+
+## Two dimensions
+
+| Lines | Assertion | Status | Counterpart |
+|---|---|---|---|
+| 1357–1360 | the deformation to the isometric form keeps the degeneracy | missing (s) | |
+| 1366–1370 | injective case: unique ground state | proved | `TNLean.PEPS.finrank_regionParentGroundSpace_eq_one_of_isInjective_of_cover` |
+| 1371–1379 | block-diagonal case: ground space spanned by the blocks | missing | |
+| 1380–1389 | sum over a group: degeneracy; regular representation gives the double models | proved | `TNLean.PEPS.finrank_ker_torusLabelledDependentPlaquetteParent`, `TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian` |
+| 1389–1392 | the three isometric parent Hamiltonians commute | wrong | see below; proved for the regular representation, `TNLean.PEPS.multigraphRegularIsometric_canonicalRegionParentInteractions_commute` |
+| 1400–1412 | the Ising state at the critical temperature is injective without a gap | missing | |
+| 1414–1437, 2923–2950 | a lower bound on \(h_ih_j+h_jh_i\) gives a gap | missing (s) | |
+| 1439–1449, 2951–3033 | the bound survives deformations with \(\lambda_{\min}(Q)/\lambda_{\max}(Q)>0.967\) | missing (s) | |
+| 1464–1474 | injective PEPS near the isometric form are in the phase of the product state | missing | |
+| 1476–1486 | block-diagonal PEPS near the isometric form are in the GHZ phase | missing | |
+| 1488–1510 | multiplicities can be changed within commuting Hamiltonians | wrong | see below |
+| 1512–1532 | the two-qubit model | missing (s) | |
+| 1534–1537 | all representations with every irreducible give one phase | missing | the printed argument fails, see below |
+| 1546–1552 | one phase implies equivalent doubles | missing | |
+| 1555–1570 | plaquette entanglement changes the kernel of the tensor | missing (s) | |
+| 1593–1611 | symmetries act by projective gauges | proved | `TNLean.PEPS.IsNormalSiteTensor.symmetric_iff_exists_projective` |
+| 1612–1623 | blocking makes the classes trivial | missing (s) | |
+| 1625–1639 | a symmetric path between any two injective PEPS | missing | |
+| 1641–1656 | symmetries of GHZ-type PEPS | missing | |
+| 1657–1675 | the permutation action separates GHZ-type phases, and only it does | missing | |
+
+## Discussion and examples
+
+| Lines | Assertion | Status | Counterpart |
+|---|---|---|---|
+| 1697–1699 | \(O(\log D)\) sites are typically enough for injectivity | missing | |
+| 1699–1700 | \(O(D^4)\) sites are always enough | proved | `isNBlkInjective_shitov_of_isNormal`, with \(O(D^2)\) |
+| 1726–1772 | translation into matrices | proved | `rotatePhysical` and the entries above |
+| 1784–1791 | a gapped path gives a quasi-local transformation of the ground states | proved | `MPS/Symmetry/QuasiLocalFlow/GroundStateFlow.lean` |
+| 1793–1815 | blocking provides ancillas on which the symmetry is trivial | missing (s) | |
+| 1821–1845 | a faithful \(V\otimes\bar V\) contains every representation in its powers | missing (s) | |
+| 1847–1873 | one or two symmetry representations: equivalent definitions | missing (s) | |
+| 1875–1907 | with a fixed gauge the characters label phases | missing | |
+| 1909–1930 | with a changing representation there is one phase for each degeneracy | missing (s) | |
+| 1941–1943, 2600–2612 | a symmetry of an injective state is a linear representation | missing (s) | |
+| 1943–1952 | the Majumdar–Ghosh chain has projective symmetries | missing (s) | |
+| 1953–1956 | the \(d\)-th power of a \(d\)-dimensional projective representation is linear | narrower (s) | `TNLean.isMulCoboundary₂_pow_card`: power \(\lvert G\rvert\), finite groups |
+| 1981–2002 | several copies of any two states are in one phase | missing (s) | |
+| 2013–2045 | reflection: \(V\bar V=\pm1\) | proved | `mul_map_star_eq_one_or_neg_one_of_reflection_gauge` |
+| 2046–2055 | the sign separates phases; time reversal and reflection protect the AKLT state | missing | the index of the AKLT state is `aklt_reflection_index_eq_neg_one` |
+| 2064–2070 | six phases with symmetry \(\mathbb Z_2\times\mathbb Z_2\) | proved | `MPOSymmetry.natCard_abelianMPOPhase_klein_trivial`, as a count of pairs of a subgroup and a class |
+| 2085–2128 | the trivial state and the AKLT state are in different phases | proved | `aklt_not_isSameSymmetricGappedPhase_productTensor` |
+| 2145–2240 | representatives of the four phases with symmetry breaking | missing (s) | |
+| 2246–2284 | two phases with symmetry \(\mathrm{SO}(3)\) | narrower (s) | `akltVirtualSO3Rep_not_continuous_linearizable`; the consequence for phases is not stated |
+| 2302–2340 | with symmetry \(\mathrm{SU}(2)\) the AKLT state is in the trivial phase | missing (s) | an instance of the classification |
+| 2285–2300 | a continuous symmetry is not broken by matrix product states | missing (s) | |
+| 2410–2430 | hierarchy of cohomology groups with the dimension | not an assertion | |
+
+## Wrong in the source, without a note
+
+**The isometric parent Hamiltonian of a semi-regular representation need not commute**
+[1389–1392, 1503–1510]. Take \(G=\mathbb Z_2\) and let the trivial and the sign representation occur
+with multiplicities \(D_0=1\) and \(D_1=2\) on every bond. The tensor projects onto even parity of
+its four legs. With fixed outer legs, the supported vectors of a \(2\times2\) block are spanned by
+\(\omega_{s_1}\omega_{s_2}\omega_{s_3}\omega_{s_4}+
+\omega_{s_1+1}\omega_{s_2+1}\omega_{s_3+1}\omega_{s_4+1}\), where \(s_i\) is the sector of an inner
+bond and \(\omega_s\) is the unnormalized maximally entangled vector with
+\(\|\omega_s\|^2=D_s\). In the normalized vectors \(\hat\omega_s\) the projector has the
+off-diagonal entry \(f(s)=\sqrt{w\bar w}/(w+\bar w)\) with \(w=\prod_iD_{s_i}\) and
+\(\bar w=\prod_iD_{s_i+1}\).
+
+Two neighbouring plaquettes share one bond. Let its sector be 0, the other three bonds of the
+first plaquette be in sector 0 and those of the second in sector 1. Applying both flips in one
+order gives the entry \((4/17)^2\), in the other order \((2/5)^2\). The two projectors do not
+commute. A numerical check of the two projectors in the sector labels gives a commutator of norm
+0.286, and zero for multiplicities \((1,1)\) and \((2,2)\).
+
+No other choice of positive terms with the same \(2\times2\) kernels helps: if two Hermitian
+operators commute, so do the projectors onto their kernels. The argument in [1503–1537], which
+changes multiplicities within commuting Hamiltonians with these kernels, therefore fails. The
+conclusion that these states are in one phase is not refuted by this. This computation is by hand
+and numerical; it is not formalized. arXiv:1001.3807 is not affected, since its isometric tensors
+carry the regular representation.
+
+Smaller points:
+
+- [1234–1237] The second coefficient \((1-\gamma)\) of \(\ket{\omega_\alpha(\gamma)}\) has to be
+  \(\gamma\).
+- [900–903] The upper limit \(D_1\) of the second sum has to be \(D_0+D_1\); noted in
+  `spc11_spt_interpolation_upper_range.tex`.
+- [1418, 2930] \(\tilde h_i\ge1\) has to be \(\tilde h_i^2\ge\tilde h_i\).
+- [2030–2034] An injective tensor can be symmetric under reflection of the chain with a trivial
+  action on one site when \(D=1\). The assertion holds for \(D>1\).
+
+## Notes marked resolved while the printed assertion is wider
+
+- `spc11_spt_classification_continuous_realization.tex` treats unique ground states only. The
+  classification with symmetry breaking [1189–1320] is narrower in the library and has no note.
+- `rmp_example_parent_hamiltonian_scope.tex` treats the Ising chain; the general instability of
+  degenerate ground states [485–500] is not covered.

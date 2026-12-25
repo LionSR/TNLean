@@ -11,6 +11,7 @@ public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
 import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 
@@ -398,20 +399,6 @@ theorem exists_squareDualFlux_clockwise_cutMeasurement [DecidableEq G]
         simpa only [hind, he] using
           hQact (squareGraphEdgeLabels (squareDualFluxLabels g p)) θ (E C))
     exact hact
-
-/-- A left multiplication that fixes a nonzero matrix and annihilates another one separates
-their normalized Gram matrices. -/
-private theorem normalized_gram_ne_of_left_action {P Q : Type*} [Fintype P] [Fintype Q]
-    (M N : Matrix P Q ℂ) (L : Matrix P P ℂ)
-    (hM : M ≠ 0) (hLM : L * M = M) (hLN : L * N = 0) :
-    (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) ≠
-      (N * N.conjTranspose).trace⁻¹ • (N * N.conjTranspose) := by
-  intro he
-  have h := congrArg (fun K => L * K) he
-  rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hLM, hLN,
-    Matrix.zero_mul, smul_zero] at h
-  exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp ((smul_eq_zero.mp h).resolve_left
-    (inv_ne_zero (mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM))))
 
 /-- **Open-square endpoint immobility:** on `squareLatticeGraph (W + 1) (H + 1)`
 with regular `G`-isometric sites (`W, H ≥ 1`, any finite group `G`, `g ≠ 1`),
