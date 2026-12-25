@@ -2273,6 +2273,29 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     spins.
 \end{proof}
 
+\begin{theorem}[Integer filling of a uniform normal state]
+    \label{thm:integer_filling}
+    \lean{MPSTensor.dvd_of_isNormal_of_charge}
+    \leanok
+    \uses{def:normal}
+    Let the basis vectors of a site carry integer charges $n_i$, and let $q\ge1$ and $p\in\Z$. If $A$
+    is a normal tensor with $D\ge1$ and $\ket{\psi_{qM}(A)}$ has total charge $pM$ for every $M$,
+    then $q\mid p$. In particular, no uniform normal state has one charge per two sites
+    \cite[Section~III.C]{Cirac2021Matrix}. No condition is imposed on rings whose length is not a
+    multiple of $q$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:gauge_phase_unique_normal}
+    Let $\zeta$ be a primitive $q$-th root of unity. The tensors $A^i$ and $\zeta^{n_i}A^i$ are normal
+    and have proportional vectors at infinitely many lengths, so $\zeta^{n_i}A^i=c\,XA^iX^{-1}$ for
+    some $X\in\GL_D(\C)$ and $c\ne0$. Applying this $q$ times gives $A^i=c^q\,X^qA^iX^{-q}$, and
+    Lemma~\ref{lem:gauge_phase_unique_normal} gives $c^q=1$. On $qM$ sites the two vectors differ by
+    the factor $\zeta^{pM}$ and also by $c^{qM}=1$. The vectors of a normal tensor are nonzero at all
+    large lengths, so $\zeta^{pM}=1$ for two consecutive values of $M$. Hence $\zeta^p=1$ and
+    $q\mid p$.
+\end{proof}
+
 \begin{theorem}[Alternation of integer and half-integer virtual spins]
     \label{thm:virtual_spin_alternation}
     \lean{MPSTensor.spinParityProjector, MPSTensor.map_negOne_mul_spinParityProjector,

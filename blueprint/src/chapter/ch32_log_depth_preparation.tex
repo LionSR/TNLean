@@ -126,6 +126,7 @@ remaining eigenvalues have modulus strictly less than $1$.
 \begin{lemma}[Rate of convergence of the positive part]
     \label{thm:ldp_positive_part_rate}
     \lean{MPSTensor.lt_exp_neg_div_correlationLength,
+        MPSTensor.trace_eq_zero_and_eq_smul_of_sub_fixedPointProj_eq_smul,
         MPSTensor.exists_norm_transferMap_pow_sub_le,
         MPSTensor.exists_norm_gram_block_sub_le,
         MPSTensor.exists_norm_polarPos_block_sub_le}
@@ -168,9 +169,12 @@ remaining eigenvalues have modulus strictly less than $1$.
     $\lvert\lambda_2\rvert\ge1$ and $r=\lvert\lambda_2\rvert^{\gamma}\ge1$;
     in both cases $r\ge1>a$.
 
-    Write $\E_\infty(X)=\Tr(X)\rho$. The eigenvalues $z$ of
-    $\E_A-\E_\infty$ other than $0$ are eigenvalues of $\E_A$ different from
-    $1$, so $\lvert z\rvert\le\lvert\lambda_2\rvert$, and
+    Write $\E_\infty(X)=\Tr(X)\rho$. If $(\E_A-\E_\infty)(X)=zX$ with
+    $z\ne0$, then taking traces gives $z\Tr X=0$, since $\E_A$ and $\E_\infty$
+    preserve the trace; so $\Tr X=0$, $\E_\infty(X)=0$ and $\E_A(X)=zX$. Hence
+    the eigenvalues $z$ of $\E_A-\E_\infty$ other than $0$ are eigenvalues of
+    $\E_A$. They differ from $1$, because a fixed point of trace zero of the
+    irreducible channel $\E_A$ vanishes. So $\lvert z\rvert\le\lvert\lambda_2\rvert$, and
     $\lvert z\rvert<1$ by normality. Taking $a=\lvert z\rvert$ gives
     $\lvert z\rvert<r$. Hence the spectral radius of
     $\E_A-\E_\infty$ is less than $r$, and
