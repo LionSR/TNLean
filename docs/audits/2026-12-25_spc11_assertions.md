@@ -16,8 +16,8 @@ bundle the parts of one argument.
 |---|---|---|---|---|---|
 | One dimension | 11 | 7 | 3 | 0 | 0 |
 | Two dimensions | 3 | 0 | 15 | 2 | 0 |
-| Discussion and examples | 6 | 2 | 13 | 0 | 1 |
-| total | 20 | 9 | 31 | 2 | 1 |
+| Discussion and examples | 6 | 3 | 12 | 0 | 1 |
+| total | 20 | 10 | 30 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -98,7 +98,7 @@ finite family of matrix product operators.
 | 1953–1956 | the \(d\)-th power of a \(d\)-dimensional projective representation is linear | narrower (s) | `TNLean.isMulCoboundary₂_pow_card`: power \(\lvert G\rvert\), finite groups |
 | 1981–2002 | several copies of any two states are in one phase | missing (s) | |
 | 2013–2045 | reflection: \(V\bar V=\pm1\) | proved | `mul_map_star_eq_one_or_neg_one_of_reflection_gauge` |
-| 2046–2055 | the sign separates phases; time reversal and reflection protect the AKLT state | missing | the index of the AKLT state is `aklt_reflection_index_eq_neg_one` |
+| 2046–2055 | the sign separates phases; time reversal and reflection protect the AKLT state | narrower | `timeReversal_index_eq_of_continuous_path`, `reflection_index_eq_of_continuous_path`, `aklt_reflection_index_of_continuous_path`: paths of normal tensors of fixed bond dimension; gapped paths of Hamiltonians are missing |
 | 2064–2070 | six phases with symmetry \(\mathbb Z_2\times\mathbb Z_2\) | proved | `MPOSymmetry.natCard_abelianMPOPhase_klein_trivial`, as a count of pairs of a subgroup and a class |
 | 2085–2128 | the trivial state and the AKLT state are in different phases | proved | `aklt_not_isSameSymmetricGappedPhase_productTensor` |
 | 2145–2240 | representatives of the four phases with symmetry breaking | missing (s) | |
@@ -107,31 +107,16 @@ finite family of matrix product operators.
 | 2285–2300 | a continuous symmetry is not broken by matrix product states | missing (s) | |
 | 2410–2430 | hierarchy of cohomology groups with the dimension | not an assertion | |
 
-## Wrong in the source, without a note
+## Wrong in the source
 
-**The isometric parent Hamiltonian of a semi-regular representation need not commute**
-[1389–1392, 1503–1510]. Take \(G=\mathbb Z_2\) and let the trivial and the sign representation occur
-with multiplicities \(D_0=1\) and \(D_1=2\) on every bond. The tensor projects onto even parity of
-its four legs. With fixed outer legs, the supported vectors of a \(2\times2\) block are spanned by
-\(\omega_{s_1}\omega_{s_2}\omega_{s_3}\omega_{s_4}+
-\omega_{s_1+1}\omega_{s_2+1}\omega_{s_3+1}\omega_{s_4+1}\), where \(s_i\) is the sector of an inner
-bond and \(\omega_s\) is the unnormalized maximally entangled vector with
-\(\|\omega_s\|^2=D_s\). In the normalized vectors \(\hat\omega_s\) the projector has the
-off-diagonal entry \(f(s)=\sqrt{w\bar w}/(w+\bar w)\) with \(w=\prod_iD_{s_i}\) and
-\(\bar w=\prod_iD_{s_i+1}\).
-
-Two neighbouring plaquettes share one bond. Let its sector be 0, the other three bonds of the
-first plaquette be in sector 0 and those of the second in sector 1. Applying both flips in one
-order gives the entry \((4/17)^2\), in the other order \((2/5)^2\). The two projectors do not
-commute. A numerical check of the two projectors in the sector labels gives a commutator of norm
-0.286, and zero for multiplicities \((1,1)\) and \((2,2)\).
-
-No other choice of positive terms with the same \(2\times2\) kernels helps: if two Hermitian
-operators commute, so do the projectors onto their kernels. The argument in [1503–1537], which
-changes multiplicities within commuting Hamiltonians with these kernels, therefore fails. The
-conclusion that these states are in one phase is not refuted by this. This computation is by hand
-and numerical; it is not formalized. arXiv:1001.3807 is not affected, since its isometric tensors
-carry the regular representation.
+**The isometric parent Hamiltonian need not commute when the multiplicities differ**
+[1389–1392, 1503–1510]. For \(\mathbb Z_2\) with multiplicities \(D_0\ne D_1\), both positive, no
+positive terms on two adjacent \(2\times2\) blocks with the block ground spaces as kernels commute:
+`TNLean.PEPS.not_commute_place_torusLabelledPlaquetteParent_of_card_ne`,
+`spc11_unequal_multiplicity_parent_commutation.tex`. The argument in [1503–1537], which changes
+multiplicities within commuting Hamiltonians, fails. The conclusion that these states are in one
+phase is not refuted. arXiv:1001.3807 is not affected, since its isometric tensors carry the
+regular representation.
 
 Smaller points:
 

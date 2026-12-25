@@ -13,13 +13,13 @@ the signature before starting work on one of them.
 
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
-| 90–643 | networks, area laws, approximation | 44 | 18 | 38 | 14 | 18 |
+| 90–643 | networks, area laws, approximation | 45 | 17 | 38 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
-| 1070–1424 | symmetries in one dimension | 58 | 12 | 16 | 6 | 12 |
+| 1070–1424 | symmetries in one dimension | 60 | 11 | 15 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 33 | 23 | 27 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 256 | 75 | 128 | 62 | 86 |
+| | total | 259 | 73 | 127 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -139,14 +139,14 @@ physical \(\sigma_y\); this depends on how \(\sigma_y\otimes1\) is read and is n
 
 ## Narrower in Lean
 
-**90–643.** [179] blocking to nearest neighbours (s); [234] monotonicity of the Rényi entropies in
-\(\alpha\) (s); [236] the bound in \(\alpha^{-3}/\Delta\) (s) and \(\epsilon(D)\) (s); [240]
-corrections beyond finite groups; [300] fiducial states (s); [345] Gibbs distributions on general
-lattices (s); [400] cellular automata without translation covariance, evolutions as unitary
-operators (s); [403] pulling through between two networks (s); [430, 442] block spectrum on the
-infinite chain (s); [475] the two types of graded algebras (s); [525] MERA with disentanglers in
-every layer (s); [561, 603] dependence of the Gibbs operator on \(\beta\); [572] Rényi index below 1
-(s); [606, 609] other approximation theorems; [612] degenerate infinite chains (s).
+**90–643.** [179] blocking to nearest neighbours (s); [236] the bound in \(\alpha^{-3}/\Delta\) (s)
+and \(\epsilon(D)\) (s); [240] corrections beyond finite groups; [300] fiducial states (s); [345]
+Gibbs distributions on general lattices (s); [400] cellular automata without translation
+covariance, evolutions as unitary operators (s); [403] pulling through between two networks (s);
+[430, 442] block spectrum on the infinite chain (s); [475] the two types of graded algebras (s);
+[525] MERA with disentanglers in every layer (s); [561, 603] dependence of the Gibbs operator on
+\(\beta\); [572] Rényi index below 1 (s); [606, 609] other approximation theorems; [612] degenerate
+infinite chains (s).
 
 **644–1069.** [700, 761] boundary isometry for a general region (s); [817, 834] boundary states of
 operator-injective PEPS; [819] boundary symmetries of PEPS regions (s); [876] zero correlation
@@ -156,13 +156,14 @@ quantum-double circuit (s); [1048] infinitely divisible channels,
 one direction.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
-chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed
-and every pair of classes has a fixed point, but no theorem says that the classes with time
-reversal or reflection are constant in a phase (s); [1208, 1212] induced form of the gauges and the
-classification for broken symmetry (s); [1224] tensors of period two (s); [1257] graded parent
-Hamiltonians (the Kitaev ring is proved); [1313] Clebsch–Gordan tensors of a general group (s);
-[1322, 1348, 1354] dual algebra, weak Hopf algebras, quantum-dimension weights; [1388] commuting
-Hamiltonians from a fusion family (s).
+chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed,
+every pair of classes has a fixed point, and the classes with time reversal or reflection are
+constant along a continuous path of normal tensors of fixed bond dimension; missing for these
+symmetries are gapped paths of Hamiltonians and a symmetric path between two states with the same
+classes; [1208, 1212] induced form of the gauges and the classification for broken symmetry (s);
+[1257] graded parent Hamiltonians (the Kitaev ring is proved); [1313] Clebsch–Gordan tensors of a
+general group (s); [1322, 1348, 1354] dual algebra, weak Hopf algebras, quantum-dimension weights;
+[1388] commuting Hamiltonians from a fusion family (s).
 
 **1425–1709.** [1453] point group; [1458] gap of the square-lattice AKLT state (uniqueness is now
 proved); [1462, 1502] pulling through for operators beyond groups (s); [1474] operator-injective
@@ -188,9 +189,8 @@ The three groups say what separates the Lean statement from the one of the sourc
 **The existing lemmas suffice; the statement has to be changed or assembled.** None are left. The
 entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
-**A new argument is needed.** Short ones: [179, 234, 236, 345, 400, 403, 430, 442, 475, 525, 572,
-612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1161, 1208, 1212, 1224,
-1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100,
+**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 430, 442, 475, 525, 572,
+612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100,
 2190, 2256, 2287, 2609], [1964] for spatial symmetries, and [918] from a circuit to a path. Long
 ones: [240, 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474,
 1488, 1543, 1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from a path to a circuit. The gap
@@ -219,11 +219,10 @@ MERA; [815, 893] boundary Hamiltonians and gaps; [855] edge Hamiltonian and proj
 fast mixing; [1003] entropy (s) and correlations of trees; [1005] higher MERA; [1020] string nets,
 and projected product states (s); [1050] continuum limit.
 
-**1070–1424.** [1095] Clebsch–Gordan form; [1140] paths without blocking; [1147] \(H^1\) under
-blocking (s); [1189] classes with trivial commutator phases; [1232] Mermin–Wagner; [1236, 1247]
-domain walls and spinons (s); [1256, 1269] fermionic phases (partly s); [1320] Ocneanu rigidity;
-[1328, 1334, 1379, 1421] bimodule categories, tube algebra; [1393] the XY model (s) and
-criticality; [1419] MERA.
+**1070–1424.** [1095] Clebsch–Gordan form; [1140] paths without blocking; [1189] classes with
+trivial commutator phases; [1232] Mermin–Wagner; [1236, 1247] domain walls and spinons (s); [1256,
+1269] fermionic phases (partly s); [1320] Ocneanu rigidity; [1328, 1334, 1379, 1421] bimodule
+categories, tube algebra; [1393] the XY model (s) and criticality; [1419] MERA.
 
 **1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] universality of
 measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]

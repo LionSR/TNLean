@@ -109,6 +109,7 @@ notes, are in the QICLean repository and are published at
 - [`rmp_honeycomb_cluster_peps`](rmp_honeycomb_cluster_peps.tex) (local correction, resolved): The Honeycomb Cluster State: Sign of the Parent Hamiltonian
 - [`rmp_kitaev_chain_bosonic_scope`](rmp_kitaev_chain_bosonic_scope.tex) (scope restriction, resolved): Kitaev Chain: Fermionic $\mathbb{Z}_2$-Graded Matrix Product States and Graded Injectivity
 - [`rmp_majumdar_ghosh_tensor_gap`](rmp_majumdar_ghosh_tensor_gap.tex) (local correction, resolved): Source-Notation Gap: The Majumdar–Ghosh Example Tensor
+- [`rmp_mixed_symmetry_path_scope`](rmp_mixed_symmetry_path_scope.tex) (scope restriction, open): Time Reversal and Reflection: Invariance of the Classes along a Path of Tensors
 - [`rmp_nonperiodic_bnt_comparison_inputs`](rmp_nonperiodic_bnt_comparison_inputs.tex) (clarification, resolved): From an Arbitrary Tensor to a Basis of Normal Tensors
 - [`rmp_peps_czx_bond_orientation`](rmp_peps_czx_bond_orientation.tex) (false source, resolved): The CZX Tensor: Orientation of the Bond Labels
 - [`rmp_peps_czx_boundary_chain`](rmp_peps_czx_boundary_chain.tex) (scope restriction, resolved): The CZX PEPS: Arbitrary-Region Reduced Density, Boundary Symmetry, and Parent Completeness
@@ -162,6 +163,7 @@ notes, are in the QICLean repository and are published at
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction
+- [`spc11_unequal_multiplicity_parent_commutation`](spc11_unequal_multiplicity_parent_commutation.tex) (false source, resolved): Unequal Multiplicities and Commuting Parent Hamiltonians in Schuch–Pérez-García–Cirac
 - [`spc11_uniform_gap_injective_scope`](spc11_uniform_gap_injective_scope.tex) (scope restriction, resolved): Uniform Parent-Hamiltonian Gaps for Compact Normal Families
 
 ## Pérez-García, Wolf, Sanz, Verstraete, Cirac, *String order and symmetries in quantum spin lattices*, arXiv:0802.0447
@@ -286,6 +288,7 @@ notes, are in the QICLean repository and are published at
 - [`mswc24_same_phase_circuit_normal_case`](mswc24_same_phase_circuit_normal_case.tex) (scope restriction, resolved): Circuits Between States in the Same Phase: the Normal Case
 - [`mswc24_same_phase_compatible_seed`](mswc24_same_phase_compatible_seed.tex) (scope restriction, resolved): Compatible Coherent Seeds and Non-Normal State Conversion
 - [`mswc24_sequential_factorization_positive_block_length`](mswc24_sequential_factorization_positive_block_length.tex) (local correction, resolved): Sequential Factorization of the Blocked Isometry: Positive Block Length
+- [`mswc24_supplement_errata`](mswc24_supplement_errata.tex) (false source, resolved): Four Slips in the Supplemental Material of the Log-Depth Preparation Paper
 - [`mswc24_tree_measurement_scope`](mswc24_tree_measurement_scope.tex) (scope restriction, resolved): The Tree Circuit with Measurements: Rounds, Registers, and Chain Length
 - [`mswc24_tree_mera_scope`](mswc24_tree_mera_scope.tex) (scope restriction, resolved): The Tree Circuit as a Multiscale Network: Two-Site Injectivity and Chain Length
 - [`mswc24_zero_subleading_spectrum_endpoint`](mswc24_zero_subleading_spectrum_endpoint.tex) (local correction, resolved): Exact Preparation at a Zero Subleading Transfer Spectrum

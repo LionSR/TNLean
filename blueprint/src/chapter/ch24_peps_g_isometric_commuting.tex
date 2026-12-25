@@ -584,3 +584,37 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
     $(v_0,v_1)\leftrightarrow(v_1,v_0)$, which equates the matrix entries of
     $P_2(SP_2S)$ and $(SP_2S)P_2$.
 \end{proof}
+
+The regular representation cannot be replaced by an arbitrary representation
+that contains every irreducible representation, as asserted in
+\cite[Section~III]{Schuch2011Phases}; see
+\cite{gap:spc11_unequal_multiplicity_parent_commutation}.
+
+\begin{theorem}[Unequal multiplicities destroy commutation]%
+    \label{thm:peps_unequal_multiplicity_noncommuting}
+    \lean{TNLean.PEPS.EvenLegs,
+        TNLean.PEPS.evenSiteTensor,
+        TNLean.PEPS.evenSiteTensor_eq_average,
+        TNLean.PEPS.mulVec_eq_zero_of_commute_of_projection,
+        TNLean.PEPS.not_commute_place_torusLabelledPlaquetteParent_of_card_ne}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette}
+    Let the bond space be the sum of the trivial representation of
+    $\mathbb Z_2$ with multiplicity $D_0\ge1$ and of the sign representation
+    with multiplicity $D_1\ge1$, and let every site of a torus with periods
+    $w\ge3$ and $h\ge2$ carry the average of the group action on its four legs.
+    If $D_0\ne D_1$, then positive operators on two horizontally adjacent
+    $2\times2$ blocks whose kernels are the local ground spaces of these blocks
+    never commute.
+\end{theorem}
+\begin{proof}\leanok
+    Suppose that the terms $h_p,h_q$ commute. If $h_qv=0$ and $w$ is the
+    orthogonal projection of $v$ onto $\ker h_p$, then $h_ph_q^2w=0$, so
+    $\|h_qw\|^2=\langle h_q^2w,w\rangle=\langle h_q^2w,v\rangle=0$. Fix the
+    outer bonds as in \cite{gap:spc11_unequal_multiplicity_parent_commutation}
+    and the three inner bonds of $p$ that do not belong to $q$ in the even
+    sector, and let $v$ be the sum of the allowed configurations. The
+    projection $w$ takes the values $D_0/(D_0^4+D_1^4)$ and
+    $D_1/(D_0^3D_1+D_1^3D_0)$ on two configurations on which every vector of
+    $\ker h_q$ takes equal values. Hence $D_0^2D_1^2=D_1^4$ and $D_0=D_1$.
+\end{proof}

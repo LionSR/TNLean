@@ -72,37 +72,21 @@ private theorem cpsvExample34_evalWord (w : List (Fin 2)) :
 
 private theorem cpsvExample34_forall_ofFn_zero_iff {N : ℕ} (σ : Fin N → Fin 2) :
     (List.ofFn σ).Forall (· = 0) ↔ ∀ k, σ k = 0 := by
-  rw [List.forall_iff_forall_mem, List.forall_mem_iff_get]
-  have hlen : (List.ofFn σ).length = N := List.length_ofFn
-  constructor
-  · intro h k
-    have hk : k.val < (List.ofFn σ).length := hlen.symm ▸ k.isLt
-    simpa using h ⟨k.val, hk⟩
-  · intro h k
-    have hk : k.val < N := by omega
-    simpa using h ⟨k.val, hk⟩
+  rw [List.forall_iff_forall_mem, List.forall_mem_ofFn_iff]
 
 private theorem cpsvExample34_component_evalWord (a : Fin 2) (w : List (Fin 2)) :
     Kraus.evalWord (fun i : Fin 2 => fun _ _ : Fin 1 => cpsvExample34Tensor i a a) w =
       fun _ _ : Fin 1 => cpsvExample34WordDiag w a := by
   let B : MPSTensor 2 1 := fun i _ _ => cpsvExample34Tensor i a a
-  let V : Matrix (Fin 2) (Fin 1) ℂ := fun b _ => if b = a then 1 else 0
-  have hInt : ∀ i : Fin 2, cpsvExample34Tensor i * V = V * B i := by
-    intro i
-    ext b c
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_one]
-    fin_cases a <;> fin_cases i <;> fin_cases b <;> fin_cases c <;>
-      simp [B, V, cpsvExample34Tensor]
-  have hw := Kraus.evalWord_intertwine cpsvExample34Tensor B V hInt w
-  rw [cpsvExample34_evalWord] at hw
-  ext x y
-  fin_cases x
-  fin_cases y
-  have haa := congrFun (congrFun hw a) 0
-  change (∑ k : Fin 2, Matrix.diagonal (cpsvExample34WordDiag w) a k * V k 0) =
-    ∑ k : Fin 1, V a k * Kraus.evalWord B w k 0 at haa
-  rw [Fin.sum_univ_two, Fin.sum_univ_one] at haa
-  fin_cases a <;> simpa [B, V] using haa.symm
+  change Kraus.evalWord B w = _
+  induction w with
+  | nil => ext x y; fin_cases a <;> simp [cpsvExample34WordDiag, Subsingleton.elim x y]
+  | cons i w ih =>
+    rw [Kraus.evalWord_cons, ih]
+    ext x y
+    refine (Matrix.mul_apply ..).trans ?_
+    fin_cases a <;> fin_cases i <;>
+      simp [B, cpsvExample34Tensor, cpsvExample34WordDiag, pow_succ']
 
 private theorem cpsvExample34ZeroTensor_mpv {N : ℕ} (σ : Fin N → Fin 2) :
     mpv cpsvExample34ZeroTensor σ = if ∀ k, σ k = 0 then 1 else 0 := by
@@ -189,16 +173,9 @@ private theorem cpsvExample34_blocked_overlap_sum (n : ℕ) :
       (if ∀ k, σ k = 0 then (1 : ℂ) else 0) * invSqrtTwo ^ n =
         invSqrtTwo ^ n := by
   classical
-  let zeroConfig : Fin n → Fin 2 := fun _ => 0
-  rw [Fintype.sum_eq_single zeroConfig]
-  · simp [zeroConfig]
-  · intro σ hσ
-    have hnot : ¬ ∀ k, σ k = 0 := by
-      intro hzero
-      apply hσ
-      funext k
-      exact hzero k
-    simp [hnot]
+  rw [Fintype.sum_eq_single (fun _ => 0) fun σ hσ => by
+    rw [ite_eq_right fun h => hσ (funext h), zero_mul]]
+  simp
 
 /-- The formal overlap between the two product-state components of the tensor
 in CPSV16, Example 3.4 is
