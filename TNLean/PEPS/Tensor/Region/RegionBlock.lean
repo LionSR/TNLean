@@ -308,7 +308,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 /-- The blocked weight of the full vertex set is the closed state coefficient:
 there are no boundary edges, and the vertex product runs over all vertices.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex` (the degenerate end of the one-site
 comparison pair). -/
 theorem regionBlockedWeight_univ (A : Tensor G d)

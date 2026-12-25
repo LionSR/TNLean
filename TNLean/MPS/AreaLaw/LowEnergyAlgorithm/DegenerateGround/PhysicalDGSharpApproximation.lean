@@ -13,7 +13,9 @@ public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
+import QICLean.Probability.Sampling.ViableSubspaceMinimum
 import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
 import QICLean.Spectral.LowEnergy.Coordinates
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
@@ -152,22 +154,12 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
     Nat.mul_pos (Nat.lt_of_lt_of_le (by decide : 0 < (1 : ℕ)) hrG) (pow_pos hD0pos 24)
   by_cases hshort : r - p ≤ 4 * ell1
   · have hJ : J.card ≤ 4 * ell1 := (card_interval_le (L := L) p r).trans hshort
-    have hell2 : 1 ≤ ell1 ^ 2 :=
-      hell1.trans (Nat.le_self_pow (by decide : (2 : ℕ) ≠ 0) ell1)
-    have hbase : q ≤ q * ell1 ^ 2 := by
-      simpa only [mul_one] using Nat.mul_le_mul_left q hell2
     have hcount : Fintype.card (J → Fin q) ≤ D1 ^ 2 := by
-      simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
-      calc
-        q ^ J.card ≤ q ^ (4 * ell1) := Nat.pow_le_pow_right (by omega) hJ
-        _ ≤ (q * ell1 ^ 2) ^ (4 * ell1) := Nat.pow_le_pow_left hbase _
-        _ ≤ (q * ell1 ^ 2) ^ ((22 * ell1) * 2) :=
-          Nat.pow_le_pow_right ((by omega : 0 < q).trans_le hbase) (by omega)
-        _ = D1 ^ 2 := pow_mul _ _ _
-    have hbaseone : 1 ≤ Module.finrank ℂ G * D0 ^ 24 := Nat.succ_le_iff.mpr hbasepos
-    have hbudget : D1 ^ 2 ≤ Module.finrank ℂ G * D0 ^ 24 * D1 ^ 2 := by
-      simpa only [one_mul] using (Nat.mul_le_mul_right (D1 ^ 2) hbaseone)
-    refine ⟨ψ, hψ, ?_, (Matrix.schmidtRank_le_left _).trans (hcount.trans hbudget)⟩
+      simpa only [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe] using
+        Nat.pow_le_polynomial_count_sq (by omega : 1 ≤ q) le_rfl hell1
+          (by omega : J.card ≤ 44 * ell1)
+    refine ⟨ψ, hψ, ?_, ((Matrix.schmidtRank_le_left _).trans hcount).trans
+      (Nat.le_mul_of_pos_left _ hbasepos)⟩
     have hinner : ‖⟪ψ, ψ⟫_ℂ‖ = 1 := by norm_num [inner_self_eq_norm_sq_to_K, hψ]
     rw [hinner]
     linarith only [hdelta]
@@ -175,28 +167,17 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
       exists_independent_long_middle_actual_dg_family q q ell1 t g delta (delta / 8)
         hq le_rfl hell1 ht hg hg1 hdelta hdelta1 htail hfilter
         L p r hpr hrL (Nat.lt_of_not_ge hshort) Φ h0 h1 mu hmu hgapg
-    with_reducible_and_instances have hGTmap := (Submodule.isCloseTo_map_iff Tm).mpr hGT
-    have hTGmap := (Submodule.isCloseTo_map_iff Tm).mpr hTG
-    have hstart : Submodule.IsViable (F := EE) 0.04 W0
-        (T.map Tm.toLinearEquiv.toLinearMap) :=
-      (Submodule.IsCloseTo.trans hW0 hGTmap (by norm_num)).of_le (by linarith only [hdelta1])
-    with_reducible_and_instances obtain ⟨hdimension, hraw⟩ := himprove W0 0.04 hstart (by norm_num)
-    let V : Submodule ℂ EM := ⨆ j : Fin (D1 ^ 2), W0.map (Fops j).toLinearMap
-    have herr : (delta / 8) / (1 - (0.04 : ℝ)) ^ 2 ≤ delta / 5 := by
-      norm_num
-      linarith only [hdelta]
-    have hsmall : Submodule.IsViable (F := EE) (delta / 5) V
-        (T.map Tm.toLinearEquiv.toLinearMap) := Submodule.IsCloseTo.of_le hraw herr
-    have hV : Submodule.IsViable (F := EE) (delta / 2) V
-        (G.map Tm.toLinearEquiv.toLinearMap) :=
-      (Submodule.IsCloseTo.trans hsmall hTGmap (by positivity)).of_le (by linarith only [hdelta])
+    have hclose : delta / 200 ≤ delta / 100 := by linarith only [hdelta]
+    obtain ⟨hdimension, hV⟩ := Submodule.viable_enlargement_of_close_nested_targets Tm G G G T T
+      W0 Fops delta (delta / 8) hdelta hdelta1 le_rfl
+      (hW0.of_le (by norm_num)) (hGT.of_le hclose) (hTG.of_le hclose) le_rfl himprove
     obtain ⟨φ, hφ, _hφV, hoverlap, hrank⟩ :=
       Submodule.IsViable.exists_unit_schmidtRank_le_of_equiv e hV
         (by linarith only [hdelta1]) hψG hψ
     refine ⟨φ, hφ, ?_, hrank.trans ?_⟩
     · nlinarith only [norm_nonneg ⟪φ, ψ⟫_ℂ, hdelta, hoverlap]
     · calc
-        Module.finrank ℂ V ≤ D1 ^ 2 * Module.finrank ℂ W0 := hdimension
+        _ ≤ D1 ^ 2 * Module.finrank ℂ W0 := hdimension
         _ ≤ D1 ^ 2 * (Module.finrank ℂ G * D0 ^ 24) :=
           Nat.mul_le_mul_left _ (by convert hWdim.le using 0)
         _ = Module.finrank ℂ G * D0 ^ 24 * D1 ^ 2 := Nat.mul_comm _ _

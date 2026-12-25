@@ -16,7 +16,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 # Arc injectivity of the cycle tensor from block injectivity of the MPS tensor
 
 The closed-chain corollaries of the Fundamental Theorem for normal PEPS
-(arXiv:1804.04964, Section 3, lines 1585--1668 of
+(arXiv:1804.04964, Section 4, lines 1585--1668 of
 `Papers/1804.04964/paper_normal.tex`) hypothesize that blocking any `L`
 consecutive sites of the matrix product state gives an injective tensor.  For
 one site-independent tensor this is `L`-block injectivity in the matrix
@@ -47,7 +47,7 @@ injective if and only if the matrix tensor is injective
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, corollaries after the theorem labelled `normal`, lines
+  Section 4, corollaries after the theorem labelled `normal`, lines
   1585--1668 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -249,7 +249,7 @@ arc of `L` consecutive sites starting at `s` is the entry of the word product
 of `A` along the arc at the two boundary bond indices, times one factor `D`
 for each of the `n - (L + 1)` bonds away from the arc.
 
-Source: arXiv:1804.04964, Section 3, lines 1585--1668 of
+Source: arXiv:1804.04964, Section 4, lines 1585--1668 of
 `Papers/1804.04964/paper_normal.tex`: blocking `L` consecutive sites of an
 MPS gives the tensor whose components are the matrix products
 `A^{x_1} ⋯ A^{x_L}` with the two outer bonds open. -/
@@ -375,7 +375,7 @@ of the closed-chain corollary.
 /-- A coefficient matrix pairing to zero against all length-`L` word products
 of a block-injective tensor is zero.
 
-Source: arXiv:1804.04964, Section 3, lines 1585--1668 of
+Source: arXiv:1804.04964, Section 4, lines 1585--1668 of
 `Papers/1804.04964/paper_normal.tex`: injectivity of the blocked tensor of
 `L` consecutive sites, read through the nondegenerate trace pairing. -/
 theorem matrix_eq_zero_of_isNBlkInjective {L : ℕ} {A : MPSTensor d D}
@@ -458,7 +458,7 @@ tensor of every arc of `L` consecutive sites of the cycle tensor of `A` is
 injective.  This produces the arc-injectivity hypothesis of the closed-chain
 corollary from the matrix-level hypothesis of the source.
 
-Source: arXiv:1804.04964, Section 3, lines 1585--1668 of
+Source: arXiv:1804.04964, Section 4, lines 1585--1668 of
 `Papers/1804.04964/paper_normal.tex`: "blocking any `L` consecutive sites
 results in an injective tensor", read for one site-independent tensor. -/
 theorem regionBlockedTensorInjective_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (hL : 0 < L)

@@ -13,6 +13,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParame
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
 import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
@@ -59,25 +60,6 @@ namespace TNLean.MPS.AreaLaw
 open Matrix
 
 section UniformFixedCutApproximation
-
-/-- A window of at most `4 ell` sites carries at most `W D1 ^ 2` configurations, where
-`D1 = (q ell ^ 2) ^ (22 ell)` and `1 ≤ W`. Counting step of ALVV, arXiv:1602.08828v2,
-Theorem `thm:al-ld`, lines 1096–1105. -/
-private theorem card_fun_le_window_budget {L q ell W : ℕ} {J : Finset (Fin L)}
-    (hJ : J.card ≤ 4 * ell) (hell : 1 ≤ ell) (hq : 2 ≤ q) (hW : 1 ≤ W) :
-    Fintype.card (J → Fin q) ≤ W * ((q * ell ^ 2) ^ (22 * ell)) ^ 2 := by
-  have hellsq : 1 ≤ ell ^ 2 := hell.trans (Nat.le_self_pow (by decide) ell)
-  have hbase : q ≤ q * ell ^ 2 := by
-    simpa only [mul_one] using Nat.mul_le_mul_left q hellsq
-  have hcount : Fintype.card (J → Fin q) ≤ ((q * ell ^ 2) ^ (22 * ell)) ^ 2 := by
-    simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
-    calc
-      q ^ J.card ≤ q ^ (4 * ell) := Nat.pow_le_pow_right (by omega) hJ
-      _ ≤ (q * ell ^ 2) ^ (4 * ell) := Nat.pow_le_pow_left hbase _
-      _ ≤ (q * ell ^ 2) ^ ((22 * ell) * 2) :=
-        Nat.pow_le_pow_right ((by omega : 0 < q).trans_le hbase) (by omega)
-      _ = ((q * ell ^ 2) ^ (22 * ell)) ^ 2 := pow_mul _ _ _
-  exact hcount.trans (by simpa only [one_mul] using Nat.mul_le_mul_right _ hW)
 
 /-- The logarithmic rank budget at a fixed cut: a Schmidt rank bounded by `W * D1 ^ 2`, with
 `W` controlled by the capped minimum-dimension bound and `D1` by the polynomial-family count,
@@ -225,8 +207,11 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
         Matrix.schmidtRank (WithLp.ofLp (e φ)) ≤ Module.finrank ℂ W0 * D1 ^ 2 := by
       by_cases hshort : r - p ≤ 4 * ell
       · have hJ : J.card ≤ 4 * ell := (card_interval_le (L := L) p r).trans hshort
-        refine ⟨ψ, hψ, ?_, (Matrix.schmidtRank_le_left _).trans
-          (card_fun_le_window_budget hJ hell hq2 hWone)⟩
+        have hcount : Fintype.card (J → Fin q) ≤ D1 ^ 2 := by
+          simpa only [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe] using
+            Nat.pow_le_polynomial_count_sq hq le_rfl hell (by omega : J.card ≤ 44 * ell)
+        refine ⟨ψ, hψ, ?_, ((Matrix.schmidtRank_le_left _).trans hcount).trans
+          (Nat.le_mul_of_pos_left _ hWone)⟩
         have hinner : ‖⟪ψ, ψ⟫_ℂ‖ = 1 := by norm_num [inner_self_eq_norm_sq_to_K, hψ]
         rw [hinner]; linarith only [heps]
       · let aCut := max p ell - ell

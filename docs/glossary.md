@@ -748,7 +748,7 @@ out.
   Fundamental Theorem: shared edge blockings and one-site comparison regions,
   each region injective for both tensors, and every virtual bond space of both
   tensors nonzero.
-- **Source:** arXiv:1804.04964 §3, theorem labelled `normal`,
+- **Source:** arXiv:1804.04964 §4, theorem labelled `normal`,
   `Papers/1804.04964/paper_normal.tex:1576-1583`, with normality as defined at
   line 1318; the nonzero bond spaces are recorded as a Local fix in
   `docs/paper-gaps/peps_injective_ft_section3_route.tex`.
@@ -1270,9 +1270,8 @@ out.
   `TNLean.PEPS.exists_isTorusRegionIntegerLift_of_isSimplyConnected` (a lift
   exists when the closed-cell realization of `R` is simply connected),
   `TNLean.PEPS.exists_isTorusRegionIntegerLift_of_continuousLift`,
-  `TNLean.PEPS.IsTorusRegionIntegerLift.injective`, and the gauge and
-  coordinate theorems `TNLean.PEPS.torusRegionLiftGauge_gradient` and
-  `TNLean.PEPS.regularProjectorTwistedRegionMatrix_coordinates_of_torusRegionIntegerLift`.
+  `TNLean.PEPS.IsTorusRegionIntegerLift.injective`, and the gauge theorem
+  `TNLean.PEPS.torusRegionLiftGauge_gradient`.
 - **Caveat:** the predicate does not assert that `R` is a disk or simply
   connected; it is weaker, and only the first bridge derives it from simple
   connectedness. The lift statements are stated on tori with both periods at
@@ -1340,6 +1339,26 @@ out.
 - **Caveat:** crossing bonds impose no condition, and the values of `k` inside
   `D` are unrestricted. The predicate does not say that `k` extends to an
   intertwiner on all bonds.
+
+#### `TNLean.PEPS.ClosureIntertwinersExtend`
+
+- **Declaration:**
+  `TNLean.PEPS.ClosureIntertwinersExtend (G : Type*) [Group G] (R : Finset (ZMod width × ZMod height)) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/TorusStripDensity.lean`.
+- **Meaning:** for any two pairs of commuting group elements, an intertwiner of
+  the two torus closures on the bonds outside `R` agrees outside `R` with an
+  intertwiner on all bonds.
+- **Source:** no source predicate. It is a device for the proof of
+  arXiv:1001.3807, Theorem 6.9, `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:**
+  `TNLean.PEPS.closureIntertwinersExtend_of_isSimplyConnected` (regions with
+  simply connected realization), `TNLean.PEPS.closureIntertwinersExtend_of_column`
+  and `TNLean.PEPS.closureIntertwinersExtend_of_row` (sets of sites in one column
+  or one row which miss a site of it), and the consequence
+  `TNLean.PEPS.IsGIsometric.exists_common_density_of_closureIntertwinersExtend`.
+- **Caveat:** the predicate quantifies over commuting closures only. It says
+  nothing about closures by noncommuting elements, and no converse to the
+  bridges is stated.
 
 #### `TNLean.PEPS.IsIntegerCellNear`
 
@@ -1736,9 +1755,10 @@ The following notions use different transfer objects and are not interchangeable
   `MPOTensor.periodicTwoPointCorrelation_positiveGaps_independent` compares
   any two pairs positive on both complementary arcs; equal gap sums give
   fixed-ring distance independence for nonadjacent observables.
-- **Caveat:** these are scope-restricted results. No theorem compares a zero
-  varied gap with a positive one because idempotence does not identify
-  $\mathcal T_M^0=1$ with $\mathcal T_M$.
+- **Caveat:** the positivity of the varied gaps is necessary. On the ring of
+  Bell pairs the correlation changes between wrapping gap zero and one, by
+  `MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne`,
+  so the source sentence is false without it.
   The contraction is not normalized; the source introduces normalization
   later for entropic quantities. See
   `docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex`.
@@ -1787,10 +1807,10 @@ The following notions use different transfer objects and are not interchangeable
   `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 - **Sanctioned results:** `MPOTensor.nonempty_commutingForm_of_isSAL`
   (Proposition C.8: injectivity and SAL),
-  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL` (Proposition `4to2`: MPDO,
+  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL` (Proposition `4to2`:
   injectivity and source ZCL), and their combination
   `MPOTensor.isSAL_iff_nonempty_commutingForm` (the equivalence announced at
-  line 1567, under MPDO, injectivity and source ZCL).
+  line 1567, under injectivity and source ZCL).
   `MPOTensor.CommutingForm.hasGSNNCHForm` gives the one-sector GSNNCH form.
 - **Caveat:** a bond chosen separately at each length is not a commuting form;
   at one length such a presentation is the one-sector case of Definition 4.8
@@ -1811,7 +1831,12 @@ The following notions use different transfer objects and are not interchangeable
 - **Sanctioned results:** `MPOTensor.exists_oneSector_gsnnchData_iff`
   characterizes the one-sector presentations at one length;
   `MPOTensor.isGSNNCH_of_hasGSNNCHForm` adds the density normalization from
-  nonvanishing traces.
+  nonvanishing traces;
+  `MPOTensor.isMPDO_and_nonempty_orthogonalCommutingSectorFamily` gives, from the
+  form at length four, one commuting bond for each canonical block, valid at
+  every length;
+  `MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL` is Theorem 4.9,
+  (iii) ⇒ (ii).
 - **Caveat:** the sector bonds may depend on the chain length; this is a
   different notion from the commuting form.
 

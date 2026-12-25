@@ -22,13 +22,10 @@ canonical-form RFP tensor as
 \[
   A^i = X\Lambda U^iX^{-1},
 \]
-with the source pair-index isometry condition on \(U\). The declarations construct
-the physical isometry and compare the core tensor \(\Lambda U\) with \(A\).
-
-The two-site bond insertion and contraction maps are constructed in
-`TNLean.MPS.RFP.AppendixBVirtualBondSupport`; the tensor powers of \(U\), the
-equality of its physical image with \(G_2(\Lambda U)\), and the orthogonal support
-projector are constructed in `TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport`.
+with the source pair-index isometry condition on \(U\). The declarations compare
+the core tensor \(\Lambda U\) with \(A\). The physical isometry \(U\) as a matrix, and the
+projector onto the two-site ground space that it transports from the virtual bond, are in
+`TNLean.MPS.RFP.VirtualBondProjector`.
 -/
 
 @[expose] public section
@@ -68,106 +65,6 @@ structure AppendixBStructuralData (A : MPTensor α (Fin D)) where
       if p = q then 1 else 0
   /-- The original tensor has the Appendix B structural form. -/
   hA_eq : ∀ i, A i = X * Matrix.diagonal (fun k => (Λ k : ℂ)) * U i * X⁻¹
-
-/-! ### The physical isometry in the basic-vector expression -/
-
-/-- The physical isometry \(U:\mathcal H_a\otimes\mathcal H_b\to
-\mathcal H_{\mathrm{phys}}\) in the Appendix B basic-vector expression.
-
-The virtual tensor product is written in the basis indexed by pairs
-\((\alpha,\beta)\). Thus a vector is a function on
-`Fin D × Fin D`, and its image has coefficient
-
-\[
-  (Uv)_i=\sum_{\alpha,\beta}U^i_{\alpha,\beta}v_{\alpha,\beta}.
-\]
-
-Source: arXiv:1606.00608, Theorem 3.11 and lines 543--578. -/
-noncomputable def AppendixBStructuralData.physicalIsometry
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    ((Fin D × Fin D → ℂ) →ₗ[ℂ] (α → ℂ)) where
-  toFun v i := ∑ p : Fin D × Fin D, hStruct.U i p.1 p.2 * v p
-  map_add' v w := by
-    funext i
-    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
-  map_smul' c v := by
-    funext i
-    change (∑ p : Fin D × Fin D, hStruct.U i p.1 p.2 * (c * v p)) =
-      c * ∑ p : Fin D × Fin D, hStruct.U i p.1 p.2 * v p
-    calc
-      _ = ∑ p : Fin D × Fin D, c * (hStruct.U i p.1 p.2 * v p) := by
-        apply Finset.sum_congr rfl
-        intro p _
-        ring
-      _ = _ := by rw [Finset.mul_sum]
-
-/-- The coefficient map \(U^*:\mathcal H_{\mathrm{phys}}\to
-\mathcal H_a\otimes\mathcal H_b\) associated with the Appendix B physical
-isometry.
-
-Source: arXiv:1606.00608, isometry equation (3.16), lines 549--554. -/
-noncomputable def AppendixBStructuralData.physicalIsometryLeftInverse
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    ((α → ℂ) →ₗ[ℂ] (Fin D × Fin D → ℂ)) where
-  toFun ψ p := ∑ i : α, star (hStruct.U i p.1 p.2) * ψ i
-  map_add' ψ φ := by
-    funext p
-    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
-  map_smul' c ψ := by
-    funext p
-    change (∑ i : α, star (hStruct.U i p.1 p.2) * (c * ψ i)) =
-      c * ∑ i : α, star (hStruct.U i p.1 p.2) * ψ i
-    calc
-      _ = ∑ i : α, c * (star (hStruct.U i p.1 p.2) * ψ i) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        ring
-      _ = _ := by rw [Finset.mul_sum]
-
-omit [DecidableEq α] in
-/-- The source pair-index isometry equation says that \(U^*U=1\).
-
-Source: arXiv:1606.00608, isometry equation (3.16), lines 549--554. -/
-@[simp] theorem AppendixBStructuralData.physicalIsometryLeftInverse_comp
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    hStruct.physicalIsometryLeftInverse.comp hStruct.physicalIsometry = 1 := by
-  classical
-  apply LinearMap.ext
-  intro v
-  funext p
-  change (∑ i : α, star (hStruct.U i p.1 p.2) *
-      ∑ q : Fin D × Fin D, hStruct.U i q.1 q.2 * v q) = v p
-  calc
-    _ = ∑ i : α, ∑ q : Fin D × Fin D,
-        (star (hStruct.U i p.1 p.2) * hStruct.U i q.1 q.2) * v q := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro q _
-      simp only [mul_assoc]
-    _ = ∑ q : Fin D × Fin D, ∑ i : α,
-        (star (hStruct.U i p.1 p.2) * hStruct.U i q.1 q.2) * v q :=
-      Finset.sum_comm
-    _ = ∑ q : Fin D × Fin D, (∑ i : α,
-        star (hStruct.U i p.1 p.2) * hStruct.U i q.1 q.2) * v q := by
-      apply Finset.sum_congr rfl
-      intro q _
-      rw [Finset.sum_mul]
-    _ = v p := by
-      simp_rw [hStruct.hU_pair p]
-      simp
-
-omit [DecidableEq α] in
-/-- The physical map in the Appendix B basic-vector expression is injective.
-
-Source: arXiv:1606.00608, Theorem 3.11 and isometry equation (3.16), lines
-543--578. -/
-theorem AppendixBStructuralData.physicalIsometry_injective
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    Function.Injective hStruct.physicalIsometry := by
-  classical
-  exact LinearMap.injective_of_comp_eq_id _ _ hStruct.physicalIsometryLeftInverse_comp
 
 omit [DecidableEq α] in
 /-- The proved structural form gives a nonempty bundled Appendix B form. -/
@@ -341,24 +238,6 @@ theorem AppendixBStructuralData.groundSpace_eq_coreTensor {A : MPTensor α (Fin 
     groundSpace A L = groundSpace hStruct.coreTensor L := by
   classical
   exact (hStruct.gaugeEquiv_coreTensor.groundSpace_eq L).symm
-
-omit [DecidableEq α] in
-/-- The Appendix B basis change leaves the canonical parent interaction unchanged.
-
-Source: arXiv:1606.00608, lines 543--555. -/
-theorem AppendixBStructuralData.parentInteraction_eq_coreTensor {A : MPTensor α (Fin D)}
-    (hStruct : AppendixBStructuralData A) (L : ℕ) :
-    parentInteraction A L = parentInteraction hStruct.coreTensor L := by
-  classical
-  simp [parentInteraction, hStruct.groundSpace_eq_coreTensor L]
-
-/-- The two-site Appendix B basic-vector support for the core tensor.
-
-Source: arXiv:1606.00608, lines 543--578 and Definition D.2, lines
-2205--2218. -/
-noncomputable def AppendixBStructuralData.twoSiteBasicSpace {A : MPTensor α (Fin D)}
-    (hStruct : AppendixBStructuralData A) : Submodule ℂ (NSiteSpace α 2) :=
-  groundSpace hStruct.coreTensor 2
 
 omit [DecidableEq α] in
 /-- The Appendix B basis change does not change any MPV coefficient. -/

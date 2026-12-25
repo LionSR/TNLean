@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 /-!
 # Shared blocking data for two normal PEPS tensors
 
-The general normal PEPS theorem (arXiv:1804.04964, Section 3, theorem labelled
+The general normal PEPS theorem (arXiv:1804.04964, Section 4, theorem labelled
 `normal`, lines 1576--1583 of `Papers/1804.04964/paper_normal.tex`) assumes
 that *two* normal PEPS generating the same state "can be blocked into three
 partite injective MPS around every edge" and that "for every site, there are
@@ -50,7 +50,7 @@ independence (`regionBoundaryConfigCastEquiv`,
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, proof of Theorem 3 and theorem labelled `normal`, lines
+  Section 4, proof of Theorem 3 and theorem labelled `normal`, lines
   1519--1583 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -77,7 +77,7 @@ applies the inverses of both blocked tensors over the same regions (lines
 blocking hypothesis asks each region to be injective for both tensors at
 once.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`. -/
 def regionInjectivityDataPair (κ κ' : RegionInjectivityData V) :
     RegionInjectivityData V where
@@ -86,7 +86,7 @@ def regionInjectivityDataPair (κ κ' : RegionInjectivityData V) :
 /-- Union closure for the conjunction of two region-injectivity predicates,
 from union closure of each.
 
-Source: arXiv:1804.04964, Section 3, Lemma labelled `injective_union`, lines
+Source: arXiv:1804.04964, Section 4, Lemma labelled `injective_union`, lines
 1322--1404 of `Papers/1804.04964/paper_normal.tex`, applied to each of the
 two tensors over the shared regions. -/
 theorem regionInjectivityUnionClosure_pair {V : Type*} [DecidableEq V]
@@ -105,7 +105,7 @@ conjunction predicate projects to a datum over either single-tensor predicate. -
 /-- Weaken the region-injectivity predicate of a one-edge blocking datum: any
 predicate implied by the original one accepts the same three regions.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex` (the blocking regions are shared; only the
 injectivity assertion is projected). -/
 def NormalEdgeBlockingData.ofLE {ι κ : RegionInjectivityData V} {e : Edge G}
@@ -128,7 +128,7 @@ def NormalEdgeBlockingData.ofLE {ι κ : RegionInjectivityData V} {e : Edge G}
 /-- The first projection of a one-edge blocking datum over the conjunction
 predicate: the same three regions, injective for the first tensor.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`. -/
 def NormalEdgeBlockingData.pairLeft {κ κ' : RegionInjectivityData V} {e : Edge G}
     (D : NormalEdgeBlockingData (regionInjectivityDataPair κ κ') G e) :
@@ -138,7 +138,7 @@ def NormalEdgeBlockingData.pairLeft {κ κ' : RegionInjectivityData V} {e : Edge
 /-- The second projection of a one-edge blocking datum over the conjunction
 predicate: the same three regions, injective for the second tensor.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`. -/
 def NormalEdgeBlockingData.pairRight {κ κ' : RegionInjectivityData V} {e : Edge G}
     (D : NormalEdgeBlockingData (regionInjectivityDataPair κ κ') G e) :
@@ -150,7 +150,7 @@ def NormalEdgeBlockingData.pairRight {κ κ' : RegionInjectivityData V} {e : Edg
 /-- The region containing the distinguished site is the comparison region with
 that site inserted.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex` (the two regions differ only
 in the given site). -/
 theorem NormalOneSiteSeparationHypotheses.withSite_eq_insert
@@ -176,7 +176,7 @@ If the blocked family of `T` over `R` is linearly independent, so is the blocked
 reindexed tensor: the latter is the former precomposed with the boundary-configuration cast
 bijection.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_reindexTensor (T : Tensor G d) {bd : Edge G → ℕ}
     (h : bd = T.bondDim) (R : Finset V)

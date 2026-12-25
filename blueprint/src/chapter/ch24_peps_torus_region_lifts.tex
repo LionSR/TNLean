@@ -200,7 +200,7 @@ seams.
 
     This is an auxiliary geometric statement for the block domains of
     \cite[\S6.3]{Schuch2010PEPS}. The exterior paths are constructed in
-    Lemma~\ref{thm:peps_torus_simply_connected_boundary_loops}.
+    Lemma~\ref{lem:peps_simply_connected_walk_avoidance}.
 \end{lemma}
 \begin{proof}\leanok
     The additive-circle fibers are integer multiples of the two periods.
@@ -454,11 +454,7 @@ seams.
         TNLean.PEPS.torusRegionLiftGauge_right,
         TNLean.PEPS.torusRegionLiftGauge_up,
         TNLean.PEPS.torusRegionLiftGauge_gradient,
-        TNLean.PEPS.regularRegionGaugeResidual_torusRegionLiftGauge,
-        TNLean.PEPS.torusRegionLiftRootGauge,
-        TNLean.PEPS.torusRegionLiftRootGauge_gradient,
-        TNLean.PEPS.regularRegionTreeGauge_eq_torusRegionLiftRootGauge,
-        TNLean.PEPS.regularRegionTreeCycleResidual_torusClosure_eq_one}
+        TNLean.PEPS.regularRegionGaugeResidual_torusRegionLiftGauge}
     \leanok
     \uses{thm:peps_regular_region_tree_gauge,thm:peps_regular_torus_closure_cut_identification}
     Let both torus circumferences $w,H$ be at least three, and let
@@ -482,10 +478,6 @@ seams.
     \end{align}
     where the native closure assignment is $h^{-1}$ on a horizontal
     seam edge, $g$ on a vertical seam edge, and the identity elsewhere.
-    Right normalization $k_v\mapsto k_vk_o^{-1}$ preserves the gradient.
-    For finite $G$, this normalized gauge equals the gauge obtained from
-    any spanning tree rooted at $o$; hence all its cycle residuals equal
-    the identity.
 
     This is an auxiliary consequence of the given arithmetic lift,
     supporting the seam and disentangling arguments in
@@ -499,9 +491,7 @@ seams.
     identities; commutativity moves the vertical factor past the
     horizontal factor. A seam reverses the native ordered-edge
     orientation, yielding $h^{-1}$ and $g$ in the respective gradients.
-    All other internal gradients are the identity. Right normalization
-    cancels in each gradient. Uniqueness in the tree-gradient bijection
-    identifies the normalized gauge with the spanning-tree gauge.
+    All other internal gradients are the identity.
 \end{proof}
 
 \begin{lemma}[Crossing numbers of projected integer steps]%
@@ -675,7 +665,7 @@ seams.
     any separate flatness or block Gram hypothesis. They support the
     seam-deformation argument of \cite[Theorem~6.9]{Schuch2010PEPS};
     superpositions of distinct closures are treated in
-    Lemma~\ref{thm:peps_torus_simply_connected_physical_density}.
+    Lemma~\ref{thm:peps_torus_closure_common_density}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -707,7 +697,7 @@ seams.
     meet at diagonal points. This is an auxiliary open-region rank
     consequence of the boundary calculation in
     \cite[Theorem~6.9]{Schuch2010PEPS}. Coherent superpositions are treated in
-    Lemma~\ref{thm:peps_torus_simply_connected_physical_density}.
+    Lemma~\ref{thm:peps_torus_closure_common_density}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -720,42 +710,3 @@ seams.
     Lemma~\ref{thm:peps_torus_region_integer_lift_gram}, to this lift completes the proof.
 \end{proof}
 
-\begin{lemma}[Canonical coordinates of a lifted torus region]%
-    \label{thm:peps_torus_region_integer_lift_coordinates}
-    \lean{TNLean.PEPS.regularProjectorTwistedRegionMatrix_coordinates_of_torusRegionIntegerLift,
-        TNLean.PEPS.regularProjectorTwistedRegionMatrix_exists_normalized_ancilla_of_torusRegionIntegerLift}
-    \leanok
-    \uses{thm:peps_torus_region_integer_lift_gauge}
-    Suppose a native torus region has the integer lift described in
-    Lemma~\ref{thm:peps_torus_region_integer_lift_gauge}. Choose a spanning
-    tree and root, and let $k^{g,h}$ be its normalized lift gauge. For
-    commuting closure labels $g,h$, the canonical tensor satisfies
-    \begin{align}
-        B_R^{g,h}(y,a,r,z;\theta)
-         & =B_R(y,a,r,z;F_{g,h}(\theta)),
-    \end{align}
-    where $F_{g,h}$ is the native transformed crossing configuration.
-    In particular, there are a positive constant $\gamma$ and one
-    normalized vector $\phi(a,r,z)$, independent of $g,h$, such that
-    \begin{align}
-        B_R^{g,h}(y,a,r,z;\theta)
-         & =\gamma\Pi_{\partial R}(y,F_{g,h}(\theta))\phi(a,r,z).
-    \end{align}
-    This is an auxiliary lifted-region form of the blocking and
-    boundary-coordinate calculations in \cite[\S6.2--6.3]{Schuch2010PEPS}.
-    It retains the sector-dependent boundary map. The covering-lift
-    and complementary-loop theorems provide the geometric choices for
-    simply connected regions with torus periods at least three.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_regular_twisted_projector_coordinates,thm:peps_regular_region_projector_coordinates}
-    Every cycle residual is the identity by
-    Lemma~\ref{thm:peps_torus_region_integer_lift_gauge}. The exact twisted
-    coefficient formula therefore reduces to the untwisted coefficient
-    formula at the transformed crossing configuration. Applying the
-    normalized factorization of
-    Lemma~\ref{thm:peps_regular_region_projector_coordinates} to this
-    configuration yields a constant and ancillary vector depending only on
-    the region, the group, and the chosen tree and root.
-\end{proof}

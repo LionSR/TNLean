@@ -61,45 +61,16 @@ open scoped TensorProduct
 
 open scoped TensorProduct
 
-namespace TNLean.MPS.AreaLaw
-
-/-- The number of configuration matrix units on at most `4 ell` sites is
-at most `d^(8 ell)`. This numerical short-middle bound requires `1 ≤ d`;
-the fixed-family theorem itself allows every local dimension and length.
+/-- At most `44 ell` sites of local dimension `q ≤ m` carry at most `D ^ 2` configurations, where
+`D = (m ell ^ 2) ^ (22 ell)`: the common polynomial count already covers the short regions.
 Supporting ALVV, arXiv:1602.08828v2, `t:ais`, lines 1010–1024. -/
-private theorem card_configuration_matrix_units_le (m d ell : ℕ)
-    (hd : 1 ≤ d) (hm : m ≤ 4 * ell) :
-    Fintype.card ((Fin m → Fin d) × (Fin m → Fin d)) ≤ d ^ (8 * ell) := by
-  calc
-    Fintype.card ((Fin m → Fin d) × (Fin m → Fin d)) = d ^ (2 * m) := by
-      simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin,
-        ← pow_add, ← two_mul]
-    _ ≤ d ^ (8 * ell) := Nat.pow_le_pow_right (by omega) (by omega)
-end TNLean.MPS.AreaLaw
+theorem Nat.pow_le_polynomial_count_sq {q m ell n : ℕ} (hq : 1 ≤ q) (hqm : q ≤ m) (hell : 1 ≤ ell)
+    (hn : n ≤ 44 * ell) : q ^ n ≤ ((m * ell ^ 2) ^ (22 * ell)) ^ 2 := by
+  have hbase : q ≤ m * ell ^ 2 :=
+    hqm.trans (Nat.le_mul_of_pos_right m (Nat.pow_pos hell))
+  rw [← pow_mul]
+  exact (Nat.pow_le_pow_left hbase n).trans (Nat.pow_le_pow_right (hq.trans hbase) (by omega))
 
-open scoped TensorProduct
-
-namespace TNLean.MPS.AreaLaw
-
-/-- The short-middle matrix-unit count fits the supplied joint squared
-budget. Supporting ALVV, arXiv:1602.08828v2, `t:ais`, lines 1010–1024. -/
-private theorem card_configuration_matrix_units_le_joint_square (m d ell : ℕ)
-    (hd : 2 ≤ d) (hell : 1 ≤ ell) (hm : m ≤ 4 * ell) :
-    Fintype.card ((Fin m → Fin d) × (Fin m → Fin d)) ≤
-      ((d * ell ^ 2) ^ (22 * ell)) ^ 2 := by
-  have hell2 : 1 ≤ ell ^ 2 :=
-    hell.trans (Nat.le_self_pow (by decide : (2 : ℕ) ≠ 0) ell)
-  have hbase : d ≤ d * ell ^ 2 := by
-    simpa only [mul_one] using Nat.mul_le_mul_left d hell2
-  have hbasepos : 0 < d * ell ^ 2 := (by omega : 0 < d).trans_le hbase
-  calc
-    Fintype.card ((Fin m → Fin d) × (Fin m → Fin d)) ≤ d ^ (8 * ell) :=
-      card_configuration_matrix_units_le m d ell (by omega) hm
-    _ ≤ (d * ell ^ 2) ^ (8 * ell) := Nat.pow_le_pow_left hbase _
-    _ ≤ (d * ell ^ 2) ^ ((22 * ell) * 2) :=
-      Nat.pow_le_pow_right hbasepos (by omega)
-    _ = ((d * ell ^ 2) ^ (22 * ell)) ^ 2 := pow_mul _ _ _
-end TNLean.MPS.AreaLaw
 end
 
 section
@@ -135,9 +106,9 @@ theorem exists_short_actual_region_spanning_family
   let W : ((J → Fin q) × (J → Fin q)) → E →L[ℂ] E := fun r ↦
     ((b.coord r.2).smulRight (b r.1)).toContinuousLinearMap
   have hcard : Fintype.card ((J → Fin q) × (J → Fin q)) ≤ D ^ 2 := by
-    have hc := card_configuration_matrix_units_le_joint_square J.card q ell hq hell hJ
-    simpa only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin,
-      Fintype.card_coe] using hc
+    simpa only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe,
+      ← pow_add] using Nat.pow_le_polynomial_count_sq (by omega : 1 ≤ q) le_rfl hell
+        (by omega : J.card + J.card ≤ 44 * ell)
   obtain ⟨_f, A, _hA, _hzero, hgrow⟩ :=
     Submodule.exists_clm_family_extension_of_card_le hcard W
   refine ⟨A, ?_⟩

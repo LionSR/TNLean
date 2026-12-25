@@ -34,7 +34,7 @@ namespace TNLean.PEPS
 /-- A translated horizontal edge in the coordinate frame of the normal
 edge-blocking picture.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500,
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500,
 where the horizontal edge-blocking picture is translated around the finite
 square lattice. -/
 def normalSquareHorizontalTranslatedEdge {width height : ℕ} (xStart yStart : ℕ)
@@ -73,7 +73,7 @@ abbrev normalSquareHorizontalTranslatedEdgeComplement {width height : ℕ}
 
 /-- A translated horizontal edge is horizontal in the square-lattice graph.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem normalSquareHorizontalTranslatedEdge_isHorizontal {width height : ℕ}
     {xStart yStart : ℕ} (hx : xStart + 3 ≤ width) (hy : yStart + 3 ≤ height) :
     IsHorizontalSquareLatticeEdge
@@ -86,7 +86,7 @@ theorem normalSquareHorizontalTranslatedEdge_isHorizontal {width height : ℕ}
 /-- The translated horizontal edge is the coordinate right edge at the
 corresponding lattice position.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem normalSquareHorizontalTranslatedEdge_eq_rightEdge {width height : ℕ}
     {xStart yStart : ℕ} (hx : xStart + 3 ≤ width) (hy : yStart + 3 ≤ height) :
     normalSquareHorizontalTranslatedEdge xStart yStart hx hy =
@@ -99,7 +99,7 @@ the translated complementary block is known to be injective.
 This is the coordinate-local form of the horizontal edge blocking before a
 global choice of translated windows around every edge is made.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 def normalSquareHorizontalTranslatedEdge_blockingDatum
     {width height : ℕ} {κ : RegionInjectivityData (SquareLatticeVertex width height)}
     {xStart yStart : ℕ}
@@ -133,7 +133,7 @@ def normalSquareHorizontalTranslatedEdge_blockingDatum
 /-- A translated vertical edge in the coordinate frame of the normal
 edge-blocking picture.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500,
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500,
 where the vertical edge-blocking picture is translated around the finite
 square lattice. -/
 def normalSquareVerticalTranslatedEdge {width height : ℕ} (xStart yStart : ℕ)
@@ -172,7 +172,7 @@ abbrev normalSquareVerticalTranslatedEdgeComplement {width height : ℕ}
 
 /-- A translated vertical edge is vertical in the square-lattice graph.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem normalSquareVerticalTranslatedEdge_isVertical {width height : ℕ}
     {xStart yStart : ℕ} (hx : xStart + 3 ≤ width) (hy : yStart + 3 ≤ height) :
     IsVerticalSquareLatticeEdge
@@ -185,7 +185,7 @@ theorem normalSquareVerticalTranslatedEdge_isVertical {width height : ℕ}
 /-- The translated vertical edge is the coordinate upward edge at the
 corresponding lattice position.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem normalSquareVerticalTranslatedEdge_eq_upEdge {width height : ℕ}
     {xStart yStart : ℕ} (hx : xStart + 3 ≤ width) (hy : yStart + 3 ≤ height) :
     normalSquareVerticalTranslatedEdge xStart yStart hx hy =
@@ -198,7 +198,7 @@ translated complementary block is known to be injective.
 This is the coordinate-local vertical counterpart of
 `normalSquareHorizontalTranslatedEdge_blockingDatum`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 def normalSquareVerticalTranslatedEdge_blockingDatum
     {width height : ℕ} {κ : RegionInjectivityData (SquareLatticeVertex width height)}
     {xStart yStart : ℕ}
@@ -234,7 +234,7 @@ def normalSquareVerticalTranslatedEdge_blockingDatum
 /-- A coordinate right edge with the required margins is the translated
 horizontal edge whose frame starts at \((x-1,y-2)\).
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem normalSquareHorizontalTranslatedEdge_sub_eq_rightEdge
     {width height : ℕ} {x y : ℕ}
     (hxLeft : 1 ≤ x) (hxRight : x + 4 ≤ width)
@@ -250,7 +250,7 @@ theorem normalSquareHorizontalTranslatedEdge_sub_eq_rightEdge
 /-- A coordinate upward edge with the required margins is the translated
 vertical edge whose frame starts at \((x-2,y-1)\).
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500. -/
 theorem normalSquareVerticalTranslatedEdge_sub_eq_upEdge
     {width height : ℕ} {x y : ℕ}
     (hxLeft : 2 ≤ x) (hxRight : x + 3 ≤ width)

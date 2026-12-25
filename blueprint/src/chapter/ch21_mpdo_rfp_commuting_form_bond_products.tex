@@ -348,8 +348,7 @@
     proportional commuting-bond presentation need not be made coefficient-free
     by a single local rescaling. In the SAL-to-commuting-form direction, the proof
     chooses the neighboring operators from the source tensor and obtains scalar one
-    directly, yielding the source-selected normal representative in
-    Corollary~\ref{cor:mpdo_normal_fixed_product_tensor_of_is_sal}.
+    directly; see Theorem~\ref{cor:mpdo_eta_local_structure_of_is_sal}.
 \end{remark}
 
 \begin{definition}[Cyclic edge-weight tensor]
@@ -390,146 +389,32 @@
     reduces to the product of the stated weights.
 \end{proof}
 
-\begin{definition}[Fixed tensor for a bond-product family]
-    \label{def:mpdo_fixed_bond_product_tensor}
-    \lean{MPOTensor.CommutingBond.FixedProductTensorData}
-    \lean{MPOTensor.CommutingBond.CyclicEdgeWeightForm}
-    \lean{MPOTensor.CommutingBond.CyclicEdgeWeightForm.%
-        toFixedProductTensorData}
-    \leanok
-    \uses{def:mpdo_translation_invariant_bond_data,thm:mpdo_cyclic_edge_weight_tensor}
-    A fixed tensor for a bond-product family consists of a positive virtual
-    dimension and one matrix-product tensor $C$, independent of $N$, such
-    that, for every $N\ge2$,
-    \begin{align}
-        \rho^{(N)}(C)
-         & =\prod_{n=0}^{N-1}B_{n,n+1}.
-        \notag
-    \end{align}
-    If $d>0$, a cyclic scalar edge-weight expression for the entries of the
-    product gives such a tensor with positive virtual dimension $d^2$.
-\end{definition}
-
-\begin{lemma}[Fixed tensor representation of a commuting bond]
-    \label{thm:mpdo_eta_fixed_bond_product_tensor}
+\begin{lemma}[Bond products from cyclic edge weights]
+    \label{thm:mpdo_eta_cyclic_edge_weight}
     \lean{MPOTensor.%
         reindex_mpo_cyclicEdgeWeightTensor_etaCyclicEdgeWeight}
-    \lean{MPOTensor.CommutingBond.%
-        nonempty_fixedProductTensorData}
-    \lean{MPOTensor.CommutingBond.fixedProductTensorData}
     \leanok
-    \uses{def:mpdo_translation_invariant_bond_data,def:mpdo_eta_local_structure_data,def:mpdo_fixed_bond_product_tensor,thm:mpdo_commuting_bond_positive_eta_decomposition}
-    Let $B\ge0$ be a two-site bond whose periodic translates commute. There
-    is a positive integer $R$ and a matrix-product tensor $C$ of virtual
-    dimension $R$, both independent of the chain length, such that for every
-    $N\ge2$,
+    \uses{def:mpdo_cyclic_edge_weight_tensor}
+    Let $H\cong\bigoplus_qH_{q,r}\otimes H_{q,l}$, let $\eta_{q,h}$ be
+    operators on $H_{q,r}\otimes H_{h,l}$, and let $w$ be the scalar weight
+    given by the matrix entries of $\bigoplus_{q,h}\eta_{q,h}$ on the right
+    coordinate of one site and the left coordinate of the next. For every
+    $N\ge1$, after the cyclic regrouping of the chain, the closed operator of the
+    cyclic edge-weight tensor of $w$ is
     \begin{align}
-        \rho^{(N)}(C)
-         & =\prod_{n=0}^{N-1}B_{n,n+1}.
+        \bigoplus_{k_0,\ldots,k_{N-1}}
+        \bigotimes_{n=0}^{N-1}\eta_{k_n,k_{n+1}},
+        \qquad k_N=k_0.
         \notag
     \end{align}
-    The construction gives a positive $R$ independent of $N$. No normality,
-    zero-correlation-length, or scalar normalization hypothesis is required.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpdo_commuting_bond_positive_eta_decomposition}
-    Choose Beigi's chain-independent one-site unitary and the positive
-    neighboring operators $\eta_{q,h}$. For a common matrix-unit index set
-    $\mathcal A$, write
-    \begin{align}
-        \eta_{q,h}((r,l),(r',l'))
-         & =
-        \sum_{a\in\mathcal A}
-        R_a(q)_{r,r'}L_a(h)_{l,l'}.
-        \notag
-    \end{align}
-    Thus the contraction of the right factor at one site with the left factor
-    at the next satisfies
-    $\sum_{a\in\mathcal A}R_a(q)\otimes L_a(h)=\eta_{q,h}$.
-    If $V$ is the resulting unitary change to the two-site sector
-    coordinates, this contraction gives
-    $\widetilde B=VBV^\dagger$ and
-    $B_{\mathrm{phys}}=V^\dagger\widetilde B V=B$.
-    For a nonzero physical space, $\mathcal A$ is nonempty and gives a positive
-    virtual dimension. For the zero-dimensional physical space, take one
-    virtual state and no physical sectors. The cyclic contraction formula
-    then gives the product of the translates of $B$ at every length $N\ge2$.
-\end{proof}
-
-\begin{lemma}[Positive physical sectors of the selected fixed tensor]
-    \label{thm:mpdo_fixed_bond_positive_physical_sector_representative}
-    \lean{MPOTensor.CommutingBond.%
-        exists_positive_physicalSectorFactorization_fixedProductTensorData}
-    \lean{MPOTensor.CommutingBond.%
-        PositivePhysicalSectorFixedProductTensorData}
-    \lean{MPOTensor.CommutingBond.%
-        nonempty_positivePhysicalSectorFixedProductTensorData}
-    \lean{MPOTensor.CommutingBond.%
-        positivePhysicalSectorFixedProductTensorData}
-    \lean{MPOTensor.CommutingBond.%
-        fixedProductTensorDataPhysicalSectorFactorization}
-    \lean{MPOTensor.CommutingBond.%
-        fixedProductTensorDataPhysicalSectorFactorization_physicalBond_eq}
-    \lean{MPOTensor.CommutingBond.%
-        fixedProductTensorDataPhysicalSectorFactorization_neighboring_pos}
-    \lean{MPOTensor.PhysicalSectorFactorization.etaSectorFinEquiv}
-    \lean{MPOTensor.PhysicalSectorFactorization.%
-        sectorCoordinateBond_etaPair_decomposition}
-    \leanok
-    \uses{thm:mpdo_eta_fixed_bond_product_tensor}
-    Let $C$ be the selected fixed tensor of
-    Lemma~\ref{thm:mpdo_eta_fixed_bond_product_tensor}. There are
-    physical sectors
-    $\C^d\cong\bigoplus_{q=0}^{K-1}H_q^L\otimes H_q^R$,
-    a unitary $U$, and matrices $L_\beta(q)$ and $R_\alpha(q)$ such that,
-    writing $C_{\beta,\alpha}$ for the physical matrix at fixed virtual
-    indices,
-    \begin{align}
-        U C_{\beta,\alpha}U^\dagger
-         & =
-        \bigoplus_{q=0}^{K-1}
-        L_\beta(q)\otimes R_\alpha(q).
-        \notag
-    \end{align}
-    The neighboring operators
-    $\eta_{q,h}=\sum_a R_a(q)\otimes L_a(h)$
-    are positive semidefinite. If $U_2$ denotes the induced two-site change
-    of coordinates, then
-    \begin{align}
-        B
-         & =
-        U_2^\dagger
-        \left[\bigoplus_{q,h}
-            \Id_{H_q^L\otimes H_h^R}\otimes\eta_{q,h}\right]
-        U_2.
-        \notag
-    \end{align}
-    Thus the physical-sector factorization belongs to the same tensor $C$
-    whose closed operators are the fixed products of $B$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The physical-sector factorization retained with $C$ satisfies the defining
-    one-site identity
-    \begin{align}
-        U C_{\beta,\alpha}U^\dagger
-         & =
-        \bigoplus_q L_\beta(q)\otimes R_\alpha(q).
-        \notag
-    \end{align}
-    Contracting the adjacent right and left factors gives
-    $\eta_{q,h}=\sum_a R_a(q)\otimes L_a(h)\succeq0$ by the retained
-    neighboring-operator positivity, and the retained bond identity is
-    \begin{align}
-        B
-         & =
-        U_2^\dagger
-        \left[\bigoplus_{q,h}
-            \Id_{H_q^L\otimes H_h^R}\otimes\eta_{q,h}\right]
-        U_2.
-        \notag
-    \end{align}
+    \uses{thm:mpdo_cyclic_edge_weight_tensor}
+    By Lemma~\ref{thm:mpdo_cyclic_edge_weight_tensor} an entry of the closed
+    operator is the product of the weights of the consecutive edges. It vanishes
+    when the ket and bra sectors differ at some site, and otherwise each weight is
+    the entry of $\eta_{k_n,k_{n+1}}$ at the corresponding edge coordinates.
 \end{proof}
 
 \begin{remark}[The scalar edge formula depends on the one-site coordinates]
@@ -552,97 +437,3 @@
     \cite[Appendix~C.2, lines~1581--1589]{Cirac2016MPDO_arXiv} is stated only
     after the one-site unitary coordinate change, as used in the theorem.
 \end{remark}
-
-\begin{lemma}[Eventual proportionality from a fixed product tensor]
-    \label{thm:mpdo_eta_fixed_product_tensor_eventual_proportionality}
-    \lean{MPOTensor.CommutingForm.%
-        eventuallyNonzeroProportionalMPV₂_fixedProductTensor}
-    \leanok
-    \uses{def:mpdo_eta_local_structure_data,def:mpdo_fixed_bond_product_tensor,thm:mpdo_eta_fixed_bond_product_tensor}
-    Suppose one fixed tensor $C$ generates the products of the bond carried
-    by a commuting form. Then the doubled-index tensors of $M$ and
-    $C$ are eventually nonzero proportional. The proof uses only lengths
-    $N\ge2$ and therefore assumes no relation at length one.
-\end{lemma}
-
-\begin{proof}\leanok
-    At every $N\ge2$, substituting the exact tensor representation into the
-    positive realization
-    $\rho^{(N)}(M)=c_N\prod_n B_{n,n+1}$ ($c_N>0$) and reading ket--bra
-    pairs as doubled physical indices gives the proportionality of the
-    doubled-index vectors.
-\end{proof}
-
-\begin{lemma}[A normal rescaling gives a geometric phase]
-    \label{thm:mpdo_eta_normal_rescaling_geometric_phase}
-    \lean{MPOTensor.CommutingForm.%
-        exists_unit_phase_power_mpo_eq_product_of_normal_smul}
-    \leanok
-    \uses{def:mpdo_eta_local_structure_data,def:mpdo_fixed_bond_product_tensor,def:nt_cpsv}
-    Let $A$ be the normal doubled-index source tensor of positive bond
-    dimension $D$, and let $C$ be a fixed tensor for its commuting-bond
-    product. Suppose that $sC$ is normal for some $s>0$. Then there is a
-    complex number $\zeta$, with $|\zeta|=1$, such that, for every $N\ge2$,
-    \begin{align}
-        \rho^{(N)}(A)
-         & =
-        (\zeta s)^N\prod_{n=0}^{N-1}B_{n,n+1}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_eta_fixed_product_tensor_eventual_proportionality,lem:mpv_smul,thm:normal_proportional_mpv_geometric_phase,lem:mpdo_three_first_site_contraction_coefficients}
-    Scaling $C$ by $s$ gives
-    $V^{(N)}(sC)_\sigma=s^N V^{(N)}(C)_\sigma$.
-    Thus, for all sufficiently large $N$, the proportionality
-    $V^{(N)}(A)_\sigma=c_NV^{(N)}(C)_\sigma$ becomes
-    \begin{align}
-        V^{(N)}(A)_\sigma
-         & =
-        \frac{c_N}{s^N}V^{(N)}(sC)_\sigma,
-         & \frac{c_N}{s^N} & \ne0.
-        \notag
-    \end{align}
-    The normal-tensor overlap dichotomy gives one $\zeta\in\C$, with
-    $|\zeta|=1$, such that, at every positive length,
-    \begin{align}
-        V^{(N)}(A)_\sigma
-         & =
-        \zeta^N V^{(N)}(sC)_\sigma
-        =(\zeta s)^N V^{(N)}(C)_\sigma.
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[A normal rescaling forces the positive geometric law]
-    \label{thm:mpdo_eta_normal_rescaling_positive_geometric_law}
-    \lean{MPOTensor.CommutingForm.%
-        mpo_eq_positive_power_product_of_normal_smul}
-    \leanok
-    \uses{def:mpdo_eta_local_structure_data,def:mpdo_fixed_bond_product_tensor,def:nt_cpsv}
-    Let $A$ be the normal doubled-index source tensor of positive bond
-    dimension $D$, let $C$ be a fixed tensor for its commuting-bond product,
-    and suppose that $sC$ is normal for some $s>0$. Then the unit phase is
-    trivial. For every $N\ge2$,
-    \begin{align}
-        \rho^{(N)}(A)
-         & =
-        s^N\prod_{n=0}^{N-1}B_{n,n+1}.
-        \notag
-    \end{align}
-    Thus a positive normal rescaling of the fixed product tensor already
-    gives the positive geometric realization law.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_eta_normal_rescaling_geometric_phase,thm:cpsv_normal_mpv_phase_gauge}
-    Normality gives
-    $\lim_{N\to\infty}\braket{V^{(N)}(A)}{V^{(N)}(A)}=1$.
-    Hence at two sufficiently large consecutive lengths, say $N$ and $N+1$,
-    both the source vector and the fixed bond product are nonzero. Positivity
-    of the realization gives positive numbers $c_N,c_{N+1}$ satisfying
-    $(\zeta s)^N=c_N$ and $(\zeta s)^{N+1}=c_{N+1}$. Consequently
-    $\zeta s=c_{N+1}/c_N>0$. Since $|\zeta|=1$ and $s>0$, one has
-    $\zeta=1$.
-\end{proof}
