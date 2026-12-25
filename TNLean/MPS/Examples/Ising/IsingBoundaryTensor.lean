@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.Examples.Ising.IsingDimension
 public import TNLean.MPS.Examples.Ising.IsingFusionIsometries
 public import TNLean.MPS.MPDO.Fusion.RegisterBoundaryTensor
 import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
@@ -135,7 +136,8 @@ theorem mpo_isingBoundaryTensor_mul {lam : Fin 3 → ℝ} (hlam : ∀ b, 0 < lam
   rw [← Finset.sum_smul]
   congr 1
   simp [isingBoundaryFusion, FusionIsometries.reindex, FusionIsometries.boundary,
-    isingFusionIsometries, Fintype.sum_sigma, isingTripleFusion, Finset.mul_sum, mul_comm]
+    isingFusionIsometries, IsMultiplicityFreeFSymbol.fusionIsometries, Fintype.sum_sigma,
+    isingTripleFusion, Finset.mul_sum, mul_comm]
 
 /-! ### The density operators -/
 
@@ -201,8 +203,9 @@ private theorem sum_isingBoundaryWeight {lam : Fin 3 → ℝ} (hlam : ∀ b, 0 <
       rw [Fintype.sum_sigma]
       refine Finset.sum_congr rfl fun e _ ↦ ?_
       simp only [isingBoundaryFusion, FusionIsometries.reindex, FusionIsometries.boundary,
-        isingFusionIsometries, isingBoundaryWeight, mul_one, Finset.sum_const, Finset.card_univ,
-        Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul]
+        isingFusionIsometries, IsMultiplicityFreeFSymbol.fusionIsometries, isingBoundaryWeight,
+        mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_prod,
+        Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul]
       field_simp
   simp only [hsum]
   calc _ = (isingBoundaryScale lam ^ 2)⁻¹ * ∑ b, lam b * ∑ e,
@@ -305,9 +308,9 @@ theorem trace_mpo_isingBoundaryState {lam : Fin 3 → ℝ} (hlam : ∀ b, 0 < la
   have hf : ∀ f, (∑ i, isingBoundaryTensor lam f (i, i)).trace = 4 * (lam f : ℂ) := fun f ↦ by
     rw [sum_isingBoundaryTensor_diag, Matrix.trace_submatrix_equiv,
       isingFusionIsometries.trace_sum_boundaryTensor_diag isingRegister_conjTranspose_mul_self]
-    simp only [htr, isingFusionIsometries, mul_one, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-      nsmul_eq_mul, smul_ite, hunit]
+    simp only [htr, isingFusionIsometries, IsMultiplicityFreeFSymbol.fusionIsometries, mul_one,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, mul_ite, mul_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, nsmul_eq_mul, smul_ite, hunit]
     simp [mul_comm]
   rw [(isRFPViaTS_isingBoundaryState hlam).trace_mpo_eq hL, isingBoundaryState,
     trace_mpo_ofVerticalSum_one]

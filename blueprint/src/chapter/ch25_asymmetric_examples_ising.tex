@@ -522,6 +522,36 @@ include the fusion channels in the auxiliary space of the product tensor.
     For every word $w$ one has $T^w=G\,M^w\,H$, and the trace is cyclic.
 \end{proof}
 
+\begin{lemma}[The Ising fusion isometries]
+    \label{thm:asymex_ising_fusion_isometries}
+    \lean{IsingTwist.isingFSymbolZ_pentagon, IsingTwist.isingFSymbol_pentagon,
+        IsingTwist.isMultiplicityFreeFSymbol_ising, IsingTwist.isingBondEquiv,
+        IsingTwist.isingFusionIsometries}
+    \leanok
+    \uses{def:asymex_fusion_isometries,def:asymex_fsymbols,def:asymex_ising_gsymbol_tensor}
+    The Ising $F$-symbols are multiplicity-free $F$-symbols for the Ising
+    fusion multiplicities; being real, they satisfy
+    \begin{align}
+        F^{awr}_{u,xw'}F^{byr}_{w',wv}
+         & =\sum_cF^{aby}_{x,cw}F^{cyr}_{u,xv}F^{abv}_{u,cw'}.
+        \label{eq:asymex_ising_pentagon}
+    \end{align}
+    Consequently the tensors $A_1,A_\psi,A_\sigma$ have a fusion by isometries
+    with one channel of weight one for every $c$ with $N_{ab}^c=1$. In the bond
+    pairs $(u,l)$ of Definition~\ref{def:asymex_ising_gsymbol_tensor}, the
+    isometry has the entry $F^{aby}_{x,cw}$ at $((x,w),(w,y))$ and $(x,y)$, and
+    all its other entries vanish.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:asymex_zsqrt2_ring,thm:asymex_fsymbol_fusion}
+    Equation (\ref{eq:asymex_ising_pentagon}) and the orthogonality of the
+    columns are finite identities in $\Z[\sqrt2]$ after multiplication of the
+    $F$-symbols by $\sqrt2$. The letters of the $A_a$ are $F$-symbols, and the
+    ten fusion-tree labels are the admissible triples, so
+    Theorem~\ref{thm:asymex_fsymbol_fusion} applies.
+\end{proof}
+
 \begin{lemma}[Fusion with the sigma operator]%
     \label{thm:asymex_ising_sigma_fusion}
     \lean{IsingTwist.isingOne_mul_isingSigma,
@@ -544,24 +574,13 @@ include the fusion channels in the auxiliary space of the product tensor.
 
 \begin{proof}
     \leanok
-    \uses{lem:asymex_fusion_tensors,prop:asym_compression_trace,thm:mpdo_operator_product_mpo}
-    In each of the four cases Lemma~\ref{lem:asymex_fusion_tensors} applies
-    to the product tensor, of auxiliary dimension $12$, with one block
-    $\widehat A_\sigma$, $c=1$ and $W=V^{\mathsf T}$. With coordinates
-    counted from zero in the order of the tensor product, the columns of
-    $V$ are
-    \begin{align}
-        1\times\sigma    & :\ e_8,\,e_9,\,e_2,\,e_7,  &
-        \sigma\times1    & :\ e_0,\,e_4,\,e_8,\,e_{11}, \\
-        \psi\times\sigma & :\ e_8,\,-e_9,\,e_7,\,e_2, &
-        \sigma\times\psi & :\ e_3,\,e_1,\,e_8,\,-e_{11}.
-    \end{align}
-    The matrices of the three tensors are multiples of single matrix
-    units, so~(\ref{eq:asymex_fusion_tensors}) is a comparison of a few
-    matrix entries in $\Z[\sqrt2]$. The product of the two periodic
-    operators is the periodic operator of the product tensor, and
-    Lemma~\ref{prop:asym_compression_trace} equates its traces with those
-    of $\widehat A_\sigma$.
+    \uses{thm:asymex_ising_fusion_isometries,thm:asymex_fsymbol_fusion,thm:mpdo_mpo_scalar_scaling}
+    By Lemma~\ref{thm:asymex_ising_fusion_isometries} and
+    Theorem~\ref{thm:asymex_fsymbol_fusion} the operators of $A_1$, $A_\psi$
+    and $A_\sigma$ multiply by the Ising fusion rules. The four products with
+    one factor $A_\sigma$ are linear in $O_N(A_\sigma)$, and
+    $O_N(\widehat A_\sigma)=(\sqrt2)^NO_N(A_\sigma)$
+    by~(\ref{eq:asymex_ising_sigma_scale}).
 \end{proof}
 
 \begin{corollary}[Fusion with the unscaled sigma operator]%
@@ -601,9 +620,7 @@ include the fusion channels in the auxiliary space of the product tensor.
     % Principal declarations: IsingTwist.isingSigma_mul_isingSigma and
     % IsingTwist.isingSigma_normalized_mul_self.
     \lean{IsingTwist.isingSigma_mul_isingSigma,
-        IsingTwist.isingSigma_normalized_mul_self,
-        IsingTwist.isingSigmaSigmaCompression,
-        IsingTwist.isingSigmaSigmaFusionUnits}
+        IsingTwist.isingSigma_normalized_mul_self}
     \leanok
     \uses{def:asymex_ising_tensors,def:mpdo_operator_product}
     For $N\geq1$,
@@ -619,23 +636,13 @@ include the fusion channels in the auxiliary space of the product tensor.
 
 \begin{proof}
     \leanok
-    \uses{lem:asymex_fusion_tensors,prop:asym_compression_trace,thm:mpdo_operator_product_mpo,thm:mpdo_mpo_scalar_scaling}
-    Lemma~\ref{lem:asymex_fusion_tensors} applies to the product tensor, of
-    auxiliary dimension $16$, with the two blocks $2A_1$ and $2A_\psi$,
-    $c=2$ and $W_s=V_s^{\mathsf T}$, where the columns are
-    \begin{align}
-        V_1    & :\ \sqrt2\,e_8,\ \sqrt2\,e_{13},\ e_2+e_7, &
-        V_\psi & :\ \sqrt2\,e_{12},\ \sqrt2\,e_9,\ e_2-e_7.
-    \end{align}
-    The columns $e_2\pm e_7$ carry the F-move of
-    $F^{\sigma\sigma\sigma}_{\sigma}$. The
-    identities~(\ref{eq:asymex_fusion_tensors}) are compared over
-    $\Z[\sqrt2]$ at the few nonzero positions. By
-    Lemma~\ref{prop:asym_compression_trace} and the scaling law the square is
-    $2^N\bigl(O_N(A_1)+O_N(A_\psi)\bigr)$, which
+    \uses{thm:asymex_ising_fusion_isometries,thm:asymex_fsymbol_fusion,thm:mpdo_mpo_scalar_scaling}
+    The rule $\sigma\times\sigma=1+\psi$ in
+    Theorem~\ref{thm:asymex_fsymbol_fusion}, applied to
+    Lemma~\ref{thm:asymex_ising_fusion_isometries},
+    is~(\ref{eq:asymex_ising_sigma_square}). Multiplying by the square of the
+    factor in~(\ref{eq:asymex_ising_sigma_scale})
     gives~(\ref{eq:asymex_ising_sigma_square_scaled}).
-    Dividing by the square of the factor
-    in~(\ref{eq:asymex_ising_sigma_scale}) gives~(\ref{eq:asymex_ising_sigma_square}).
 \end{proof}
 
 \subsubsection{Bond similarity for the source tensors}

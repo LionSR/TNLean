@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
 public import QICLean.ManyBody.Hamiltonian.Models
+public import Mathlib.Analysis.InnerProductSpace.Positive
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.Algebra.InstanceShortcuts

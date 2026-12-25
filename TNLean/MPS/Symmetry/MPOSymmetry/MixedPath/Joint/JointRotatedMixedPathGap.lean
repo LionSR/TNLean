@@ -20,6 +20,9 @@ import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedOpenKernel
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSupport
 import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Analysis.Topology.MatrixRankClosed
 
 /-!
 # Uniform gap of the joint mixed path with a crossing metric
