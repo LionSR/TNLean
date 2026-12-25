@@ -8,7 +8,7 @@ module
 public import TNLean.PEPS.Examples.CZX.CZXOpenRegion
 public import TNLean.PEPS.Tensor.Region.RegionTransport
 public import TNLean.PEPS.Graph.Torus.TorusTranslation
-import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
 
 /-!
@@ -70,26 +70,6 @@ variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-! ### Evenness of the boundary perimeter on the four-regular torus -/
 
-private theorem card_incVertex_mem_eq (R : Finset (TorusVertex width height))
-    (e : Edge (torusGraph width height)) :
-    (∑ v : incVertex e, if v.val ∈ R then (1 : ℕ) else 0) =
-      if ManyBody.IsRegionBoundaryEdge R e then 1
-      else if e.val.1 ∈ R ∧ e.val.2 ∈ R then 2
-      else 0 := by
-  classical
-  let v₁ : incVertex e := ⟨e.val.1, Or.inl rfl⟩
-  let v₂ : incVertex e := ⟨e.val.2, Or.inr rfl⟩
-  have hv : v₁ ≠ v₂ := fun h ↦ (ne_of_lt e.property.1) (congrArg Subtype.val h)
-  have hu : (Finset.univ : Finset (incVertex e)) = {v₁, v₂} := by
-    ext v
-    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    rcases v.property with h | h
-    · exact Or.inl (Subtype.ext h.symm)
-    · exact Or.inr (Subtype.ext h.symm)
-  rw [hu, Finset.sum_pair hv]
-  by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>
-    simp [v₁, v₂, ManyBody.IsRegionBoundaryEdge, h₁, h₂]
-
 /-- **Handshaking on the four-regular torus:** every finite region `R` has an even number of
 crossing edges (`4 |R| = 2 |E_int| + |∂R|`). -/
 theorem even_card_regionBoundaryEdges (R : Finset (TorusVertex width height)) :
@@ -104,11 +84,8 @@ theorem even_card_regionBoundaryEdges (R : Finset (TorusVertex width height)) :
       (∑ v : TorusVertex width height, ∑ _e : IncidentEdge (torusGraph width height) v,
         if v ∈ R then (1 : ℕ) else 0) =
       ∑ e : Edge (torusGraph width height),
-        ∑ v : incVertex e, if v.val ∈ R then (1 : ℕ) else 0 := by
-    rw [← Fintype.sum_sigma (fun p : (Σ v, IncidentEdge (torusGraph width height) v) ↦
-        if p.1 ∈ R then (1 : ℕ) else 0),
-      ← Equiv.sum_comp (sigmaSwap (G := torusGraph width height)).symm, Fintype.sum_sigma]
-    rfl
+        ((if e.val.1 ∈ R then 1 else 0) + if e.val.2 ∈ R then 1 else 0) :=
+    sum_incident_eq_sum_edge fun v _ ↦ if v ∈ R then 1 else 0
   have hlhs :
       (∑ v : TorusVertex width height, ∑ _e : IncidentEdge (torusGraph width height) v,
         if v ∈ R then (1 : ℕ) else 0) = 4 * R.card := by
@@ -116,14 +93,12 @@ theorem even_card_regionBoundaryEdges (R : Finset (TorusVertex width height)) :
     rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, smul_eq_mul, mul_comm]
   have hrhs :
       (∑ e : Edge (torusGraph width height),
-        ∑ v : incVertex e, if v.val ∈ R then (1 : ℕ) else 0) =
+        ((if e.val.1 ∈ R then 1 else 0) + if e.val.2 ∈ R then 1 else 0)) =
       Fintype.card {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e} +
         2 * (Finset.univ.filter fun e : Edge (torusGraph width height) ↦
           e.val.1 ∈ R ∧ e.val.2 ∈ R).card := by
-    simp_rw [card_incVertex_mem_eq]
     have hsplit : ∀ e : Edge (torusGraph width height),
-        (if ManyBody.IsRegionBoundaryEdge R e then (1 : ℕ)
-          else if e.val.1 ∈ R ∧ e.val.2 ∈ R then 2 else 0) =
+        ((if e.val.1 ∈ R then (1 : ℕ) else 0) + if e.val.2 ∈ R then 1 else 0) =
         (if ManyBody.IsRegionBoundaryEdge R e then 1 else 0) +
           (if e.val.1 ∈ R ∧ e.val.2 ∈ R then 2 else 0) := fun e ↦ by
       by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>

@@ -54,19 +54,16 @@
 
 \begin{lemma}[One common bond size on the exact cyclic ground sector]
     \label{lem:uniform_bond_cyclic_ground_sector}
-    \lean{MPSTensor.exists_uniform_bond_on_cyclic_ground_sector}
+    \lean{MPSTensor.exists_fixed_bond_mpvState_of_cyclic_ground_vector}
     \leanok
     \uses{thm:eventual_mps_prime_length_dichotomy,lem:periodic_finite_cyclic_representation,lem:periodic_uniform_bond_padding}
     Suppose the permitted ground spaces $\ker H_M$, $M\ge L$, are
     one-dimensional, and a bond-$D$ tensor $B$ generates their nonzero
-    ground lines for every $M\ge M_0$. Then the single matrix size
-    \[
-        K=D+M_0d^{M_0}+1
-    \]
-    suffices to generate each permitted positive-length ground line
-    containing a nonzero exactly cyclic-invariant vector, including
-    every such line at $M<M_0$. The representing tensor may depend
-    on $M$.
+    ground lines for every $M\ge M_0$. Then the single
+    matrix size $K=D+M_0d^{M_0}+1$ suffices to generate each permitted
+    positive-length ground line containing a nonzero exactly
+    cyclic-invariant vector, including every such line at $M<M_0$. The
+    representing tensor may depend on $M$.
 \end{lemma}
 \begin{proof}\leanok
     At long lengths extend $B$ by unused bond coordinates. At a short
@@ -251,8 +248,7 @@
     The three-letter tensor is injective at every degree at least eight and
     therefore normal. Every degree-seven word is traceless, so it is
     not injective at degree seven. At every degree at least eight its
-    periodic trace vector is nonzero. These matrix facts do not classify
-    the ground spaces of any proposed fixed local interaction.
+    periodic trace vector is nonzero.
 \end{lemma}
 \begin{proof}\leanok
     The finite Fourier identity
@@ -274,13 +270,12 @@
         MPSTensor.ShortMomentum.mem_groundSpace_threeLetterTensor_iff}
     \leanok
     \uses{lem:short_volume_weyl_products}
+    Let $q$ be a primitive fifth root of unity.
     Set $D_{u,v}=q^{-uv}W(-u,-v)/5$. These matrices satisfy
-    $\operatorname{tr}(W(p)D_q)=\mathbf1_{p=q}$.
+    $\operatorname{tr}(W(r)D_s)=\mathbf1_{r=s}$ for all charges $r,s$.
     At every length, the local boundary MPS space consists
     exactly of the vectors whose coefficients are the accumulated
     word phase times an arbitrary function of the total charge.
-    This is a local-space characterization; no global periodic
-    intersection conclusion is asserted.
 \end{lemma}
 \begin{proof}\leanok
     Multiply the charged matrices and use the vanishing trace
@@ -301,9 +296,9 @@
     \uses{lem:short_volume_weyl_local_spaces}
     Moving a first letter of charge $(a,b)$ to the end changes the
     scalar exponent by $av-ub$, where $(u,v)$ is the total charge.
-    If two local boundary vectors agree across that cyclic cut,
+    Let $q$ be a primitive fifth root of unity. If two local boundary
+    vectors of the same length agree across that cyclic cut,
     their charge functions satisfy the corresponding character relation.
-    The relation is derived from their coefficients.
 \end{lemma}
 \begin{proof}\leanok
     Concatenation gives the same cocycle as matrix multiplication.
@@ -318,6 +313,7 @@
         MPSTensor.ShortMomentum.exists_smul_mpv_of_cyclic_agreement}
     \leanok
     \uses{lem:short_volume_weyl_cyclic_phase,lem:short_volume_weyl_charges}
+    Let $q$ be a primitive fifth root of unity.
     At every length at least seven, if two vectors of the boundary space of
     the whole chain agree across a cyclic cut, then the first is a multiple of
     the periodic trace vector.
@@ -335,12 +331,12 @@
     \lean{MPSTensor.ShortMomentum.exists_overlap_charge_coefficients}
     \leanok
     \uses{lem:short_volume_weyl_cyclic_phase,lem:short_volume_weyl_local_spaces}
+    Let $q$ be a primitive fifth root of unity.
     Suppose every restriction obtained by fixing the first or last site
     of a vector lies in the corresponding boundary MPS space.
     There are functions of the total charge for each fixed endpoint
     whose product with the full-word phase equals each physical
-    coefficient. Their equality on overlapping interior words is not
-    supplied as a premise. Values at unreachable endpoint charges
+    coefficient. Values at unreachable endpoint charges
     may remain arbitrary.
 \end{lemma}
 \begin{proof}\leanok
@@ -372,10 +368,11 @@
     \lean{MPSTensor.ShortMomentum.groundSpace_intersection_threeLetterTensor}
     \leanok
     \uses{lem:short_weyl_overlap_charge_bridges,lem:short_volume_weyl_overlap_charge_coefficients,lem:short_volume_weyl_local_spaces,lem:short_volume_weyl_charges}
-    Let $n\ge6$. If all restrictions of a vector on $n+2$ sites obtained by
-    fixing its last site, and all those obtained by fixing its first site,
-    lie in the boundary space of the three-letter fifth-root Weyl tensor on
-    $n+1$ sites, then the vector lies in the boundary space on $n+2$ sites.
+    Let $n\ge6$ and let $q$ be a primitive fifth root of unity. If all
+    restrictions of a vector on $n+2$ sites obtained by fixing its last site,
+    and all those obtained by fixing its first site, lie in the boundary space
+    of the three-letter fifth-root Weyl tensor on $n+1$ sites, then the vector
+    lies in the boundary space on $n+2$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -402,6 +399,7 @@
         MPSTensor.ShortMomentum.mpvState_threeLetterTensor_ne_zero}
     \leanok
     \uses{lem:short_volume_weyl_normality,lem:short_volume_weyl_global_boundary_closure,lem:short_weyl_open_intersection}
+    Let $q$ be a primitive fifth root of unity.
     Let the local interaction be the orthogonal projection onto
     the complement of the seven-site boundary space of the three-letter
     Weyl tensor. Its periodic Hamiltonian has zero kernel at

@@ -340,39 +340,19 @@ private noncomputable def incidentSigmaEquivEdgeSide :
 
 /-- A product over all incident half-edges factors as the product, over graph
 edges, of the two endpoint contributions. -/
-lemma prod_incident_eq_prod_edge (f : (v : V) → IncidentEdge G v → ℂ) :
+@[to_additive /-- A sum over all incident half-edges is the sum, over graph edges, of the two
+endpoint contributions. -/]
+lemma prod_incident_eq_prod_edge {M : Type*} [CommMonoid M]
+    (f : (v : V) → IncidentEdge G v → M) :
     (∏ v : V, ∏ ie : IncidentEdge G v, f v ie) =
       ∏ e : Edge G,
         f e.val.1 (edgeLeftIncident (G := G) e) *
           f e.val.2 (edgeRightIncident (G := G) e) := by
-  rw [← Fintype.prod_sigma']
-  calc
-    (∏ x : Sigma fun v : V => IncidentEdge G v, f x.1 x.2)
-        = ∏ y : Edge G × Fin 2,
-            f ((incidentSigmaEquivEdgeSide (G := G)).symm y).1
-              ((incidentSigmaEquivEdgeSide (G := G)).symm y).2 := by
-          let e := incidentSigmaEquivEdgeSide (G := G)
-          calc
-            (∏ x : Sigma fun v : V => IncidentEdge G v, f x.1 x.2)
-                = ∏ x : Sigma fun v : V => IncidentEdge G v,
-                    f (e.symm (e x)).1 (e.symm (e x)).2 := by
-                  refine Finset.prod_congr rfl ?_
-                  intro x hx
-                  rw [Equiv.symm_apply_apply]
-            _ = ∏ y : Edge G × Fin 2, f (e.symm y).1 (e.symm y).2 := by
-                  exact e.prod_comp
-                    (fun y : Edge G × Fin 2 => f (e.symm y).1 (e.symm y).2)
-    _ = ∏ e : Edge G, ∏ side : Fin 2,
-            f ((incidentSigmaEquivEdgeSide (G := G)).symm (e, side)).1
-              ((incidentSigmaEquivEdgeSide (G := G)).symm (e, side)).2 := by
-          rw [Fintype.prod_prod_type]
-    _ = ∏ e : Edge G,
-        f e.val.1 (edgeLeftIncident (G := G) e) *
-          f e.val.2 (edgeRightIncident (G := G) e) := by
-          refine Finset.prod_congr rfl ?_
-          intro e he
-          rw [Fin.prod_univ_two]
-          simp [incidentSigmaEquivEdgeSide]
+  rw [← Fintype.prod_sigma', ← (incidentSigmaEquivEdgeSide (G := G)).symm.prod_comp,
+    Fintype.prod_prod_type]
+  refine Finset.prod_congr rfl fun e _ ↦ ?_
+  rw [Fin.prod_univ_two]
+  simp [incidentSigmaEquivEdgeSide]
 
 /-- **Region incidence product regrouped by edges.**
 
