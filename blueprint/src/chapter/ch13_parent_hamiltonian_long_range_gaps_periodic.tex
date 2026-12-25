@@ -2529,13 +2529,18 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Coordinate resolution of a finite direct sum]
     \label{thm:block_inclusion_coordinate_resolution}
-    \lean{MPSTensor.sum_blockInclusion_mul_conjTranspose,MPSTensor.blockInclusion_conjTranspose_mul_toTensorFromBlocks}
+    \lean{MPSTensor.sum_blockInclusion_mul_conjTranspose,
+        MPSTensor.blockInclusion_conjTranspose_mul_toTensorFromBlocks,
+        MPSTensor.blockInclusion_one_mul_conjTranspose,
+        MPSTensor.eq_blockInclusion_one_compression}
     \leanok
     Let $J_j$ be the coordinate inclusion of the $j$th summand of a finite
     direct sum, and let $T_i=\bigoplus_j\mu_j A_j^i$. Then
     \begin{align}
         \sum_jJ_jJ_j^*=I,\qquad J_j^*T_i=\mu_jA_j^iJ_j^*.
     \end{align}
+    In particular, for a single summand of weight one, $J_1J_1^*=I$ and
+    $A_1^i=J_1^*T_iJ_1$.
     The statements permit summands of dimension zero and an empty family.
     They are the coordinate identities underlying the canonical direct-sum
     decomposition in \cite{Cirac2016MPDO_arXiv}, Section~II.
@@ -2544,6 +2549,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     The unflattened coordinate inclusions resolve the identity of the dependent
     direct sum and intertwine every block diagonal matrix with its selected
     block. Carry these identities through the common coordinate equivalence.
+    For a single summand the last identity gives
+    $J_1^*T_iJ_1=A_1^iJ_1^*J_1=A_1^i$.
 \end{proof}
 
 \begin{lemma}[Cyclic sectors at a common blocking length]
