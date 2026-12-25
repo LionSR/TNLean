@@ -1,8 +1,6 @@
 \section{Triangular word products}%
 \label{sec:asym_triangular}
 
-The distinction between a word-level compression and a sitewise
-intertwiner is already visible in elementary block matrix multiplication.
 
 \begin{tntensors}
     \tndeclare{B,T}{mps, gray}                                            % T is block triangular
@@ -35,23 +33,15 @@ intertwiner is already visible in elementary block matrix multiplication.
         \[ \tn{ T } = \begin{pmatrix} \tn{ T_{11} } & * & * \\ & \ddots & * \\ & & \tn{ T_{rr} } \end{pmatrix} \]
     \end{tnmath}
     Then $T^w$ is block upper triangular for every
-    word $w$, and its $k$-th diagonal block is the word evaluation of the
-    diagonal blocks,
-    \begin{align}
-        (T^w)_{kk} & =T^{i_1}_{kk}T^{i_2}_{kk}\cdots T^{i_N}_{kk}
-        \label{eq:asym_triangular_word}
-    \end{align}
-    for $w=(i_1,\ldots,i_N)$. If $P_k$ is the coordinate embedding of the
-    $k$-th block and $Q_k$ the coordinate projection onto it, then for every
-    matrix $M$ on the same space, $Q_kMP_k=M_{kk}$, and
-    \begin{align}
-        Q_kP_l & =\begin{cases}\id, & k=l,\\0, & k\ne l.\end{cases}
-        \label{eq:asym_block_biorthogonality}
-    \end{align}
-    In pictures,
+    word $w$. If $P_k$ is the coordinate embedding of the
+    $k$-th block and $Q_k$ the coordinate projection onto it, then
+    $Q_kMP_k=M_{kk}$ for every
+    matrix $M$ on the same space, and
     \begin{tnmath}
-        \[ \tn{ Q_k & P_l } = \delta_{kl}\,\tn{ - : blue, heavy } \qquad\qquad
-            \tn{ Q_k & T : up=i_1 & \cdots & T : up=i_N & P_k } = \tn{ T_{kk} : up=i_1 & \cdots & T_{kk} : up=i_N } \]
+        \begin{gather}
+            \tn{ Q_k & P_l } = \delta_{kl}\,\tn{ - : blue, heavy }\,, \label{eq:asym_block_biorthogonality} \\
+            \tn{ Q_k & T : up=i_1 & \cdots & T : up=i_N & P_k } = \tn{ T_{kk} : up=i_1 & \cdots & T_{kk} : up=i_N }\,. \label{eq:asym_triangular_word}
+        \end{gather}
     \end{tnmath}
 \end{lemma}
 
@@ -527,24 +517,25 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
               $\bigl(GB^iG^{-1}\bigr)_{j(s),j(s)}=X_sC_s^iX_s^{-1}$.
         \item[(iii)] The remaining $z$ diagonal slots are one-dimensional zero
               tensors.
-        \item[(iv)] The compression pairs are mutually biorthogonal: $W_sV_t=
-                  \id_{D_s}$ if $s=t$ and $0$ otherwise.
-        \item[(v)] For every nonempty word $w$, $W_sB^wV_s=C_s^w$.
-        \item[(vi)] Writing $\widehat C^i=\sum_{s\in S}V_sC_s^iW_s$ and
-              $R^i=B^i-\widehat C^i$, every product
-              $R^{i_1}R^{i_2}\cdots R^{i_r}=0$: the non-unital algebra generated
-              by the $R^i$ is nilpotent.
+        \item[(iv)] The compression pairs are mutually biorthogonal,
+              $W_sV_t=\delta_{st}\id_{D_s}$:
+              \begin{tnmath}
+                  \[ \tn{ W_s & V_t } = \delta_{st}\,\tn{ - : blue, heavy }\,. \]
+              \end{tnmath}
+        \item[(v)] For every nonempty word $w=(i_1,\ldots,i_N)$, $W_sB^wV_s=C_s^w$:
+              \begin{tnmath}
+                  \[ \tn{ W_s & B : up=i_1 & \cdots & B : up=i_N & V_s } = \tn{ C_s : up=i_1 & \cdots & C_s : up=i_N }\,. \]
+              \end{tnmath}
+        \item[(vi)] The remainder $R$ defined by
+              \begin{tnmath}
+                  \[ \tn{ B } = \sum_{s\in S} \tn{ V_s & C_s & W_s } + \tn{ R } \]
+              \end{tnmath}
+              generates a nilpotent non-unital algebra: for all $i_1,\ldots,i_r$,
+              \begin{tnmath}
+                  \[ \tn{ R : up=i_1 & R : up=i_2 & \cdots & R : up=i_r } = 0. \]
+              \end{tnmath}
         \item[(vii)] $D_B=\sum_{s\in S}D_s+z$.
     \end{enumerate}
-    Clauses (iv), (v) and (vi) in pictures, with $w=(i_1,\ldots,i_N)$:
-    \begin{tnmath}
-        \begin{gather*}
-            \tn{ W_s & V_t } = \delta_{st}\,\tn{ - : blue, heavy } \\
-            \tn{ W_s & B : up=i_1 & \cdots & B : up=i_N & V_s } = \tn{ C_s : up=i_1 & \cdots & C_s : up=i_N } \\
-            \tn{ B } = \sum_{s\in S} \tn{ V_s & C_s & W_s } + \tn{ R } \qquad\qquad
-            \tn{ R : up=i_1 & R : up=i_2 & \cdots & R : up=i_r } = 0
-        \end{gather*}
-    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -576,7 +567,7 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
         \end{align*}
     \end{tnmath}
 
-    For the remainder, $G\widehat C^iG^{-1}=\sum_{s\in S}P_{j(s)}X_sC_s^iX_s^{-1}Q_{j(s)}$
+    For the remainder, put $\widehat C^i=\sum_{s\in S}V_sC_s^iW_s$. Then $G\widehat C^iG^{-1}=\sum_{s\in S}P_{j(s)}X_sC_s^iX_s^{-1}Q_{j(s)}$
     is the block-diagonal matrix agreeing with $T^i$ on every matched
     diagonal block; every unmatched diagonal block of $T^i$ is already
     zero, so $GR^iG^{-1}=T^i-G\widehat C^iG^{-1}$ is strictly block upper
@@ -602,13 +593,11 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     $q\in\{1,\ldots,n_k\}$, there are maps
     $V_{k,q}:\C^{D_k}\to\C^{D_B}$ and $W_{k,q}:\C^{D_B}\to\C^{D_k}$,
     mutually biorthogonal, with
-    \begin{align}
-        W_{k,q}B^{i_1}\cdots B^{i_N}V_{k,q}
-         & =\mu_k^NA_{(k)}^{i_1}\cdots A_{(k)}^{i_N}
-        \label{eq:asym_weighted_compression}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ W_{k,q} & B : up=i_1 & \cdots & B : up=i_N & V_{k,q} } = \mu_k^N\, \tn{ A_{(k)} : up=i_1 & \cdots & A_{(k)} : up=i_N } \]
+        \begin{equation}
+            \tn{ W_{k,q} & B : up=i_1 & \cdots & B : up=i_N & V_{k,q} } = \mu_k^N\, \tn{ A_{(k)} : up=i_1 & \cdots & A_{(k)} : up=i_N }
+            \label{eq:asym_weighted_compression}
+        \end{equation}
     \end{tnmath}
     for every $N\geq1$ and every word.
 \end{lemma}
@@ -624,13 +613,6 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     (\ref{eq:asym_weighted_compression}).
 \end{proof}
 
-% The Lean formalization of Theorem~\ref{thm:asym_multiblock} takes the
-% hypothesis in the word-trace form $\tr(B^w)=\tr(A^w)$, and its conclusion
-% chooses every matching isomorphism $X_s$ in clause (ii) to be the identity,
-% which is stronger than the printed clause above; the underlying
-% construction already produces this normalization because the composition
-% series identifies each matched subquotient with the block's own
-% word-algebra module, not merely with an isomorphic copy.
 
 \begin{lemma}[Periodic data of a compression]
     \label{prop:asym_compression_trace}
@@ -641,9 +623,8 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     \uses{thm:asym_multiblock,lem:asym_triangular}
     Conversely, whenever a tensor $B$ admits the block triangular form of
     Theorem~\ref{thm:asym_multiblock}, clauses (i)--(iii), for a family
-    $(C_s)_{s\in S}$, its periodic data are those of the direct sum:
-    $\tr(B^w)=\sum_{s\in S}\tr(C_s^w)$ for every nonempty word $w$, that
-    is, $\ket{V^{(N)}(B)}=\ket{V^{(N)}(\bigoplus_sC_s)}$ for every $N\geq1$:
+    $(C_s)_{s\in S}$, its periodic data are those of the direct sum: for
+    every length $N\geq1$ and all physical indices,
     \begin{tnmath}
         \[ \tn[trace]{ B & \cdots & B } = \sum_{s\in S} \tn[trace]{ C_s & \cdots & C_s } \]
     \end{tnmath}
@@ -699,7 +680,6 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     be mutually orthogonal rank-one idempotents of $\C^m$ cut out by an
     invertible matrix $U$ (the idempotents $U^{-1}E_{jj}U$). If every
     letter has the form
-    $B^i=\sum_{s\in S}\mu_s\,\Pi_{j(s)}\otimes C_s^i$,
     \begin{tnmath}
         \[ \tn{ B : down, up=none } = \sum_{s\in S} \mu_s\, \tn{ \Pi_{j(s)} \\ C_s : down, up=none } \]
     \end{tnmath}
