@@ -15,40 +15,38 @@
     Let $\Lambda$ be a finite set. A \emph{complete zipper fusion family}
     consists of positive bond dimensions $D_a$, MPO blocks
     $B_a^{ij}\in\MN{D_a}$, fusion multiplicities $N_{ab}^{c}$,
-    and matrices
-    \begin{align}
-        X^c_{ab,\mu}    & :\C^{D_c}\longrightarrow
-        \C^{D_a}\otimes\C^{D_b}, \notag            \\
-        X^{c+}_{ab,\mu} & :\C^{D_a}\otimes\C^{D_b}
-        \longrightarrow\C^{D_c}. \notag
-    \end{align}
-    The matrices $X^{c+}_{ab,\mu}$ are independently chosen left inverses,
-    not adjoints. For all labels and multiplicity indices,
-    \begin{align}
-        X^{d+}_{ab,\nu}X^c_{ab,\mu}
-         & =\delta_{cd}\delta_{\mu\nu}\Id_{D_c}.
-        \label{eq:rfp_fusion_biorthogonality}
-    \end{align}
+    and matrices $X^c_{ab,\mu}:\C^{D_c}\to\C^{D_a}\otimes\C^{D_b}$ and
+$X^{c+}_{ab,\mu}:\C^{D_a}\otimes\C^{D_b}\to\C^{D_c}$.
+The matrices $X^{c+}_{ab,\mu}$ are independently chosen left inverses,
+not adjoints. For all labels and multiplicity indices,
+\begin{tnmath}
+\begin{equation}
+\tn{ X^{d+}_{ab,\nu} & X^c_{ab,\mu} \\ & } = \delta_{cd}\,\delta_{\mu\nu}\;\tn[wire[red]]{ - }.
+\label{eq:rfp_fusion_biorthogonality}
+\end{equation}
+\end{tnmath}
     The opposite product
     $P_{ab}=\sum_{c,\mu}X^c_{ab,\mu}X^{c+}_{ab,\mu}$ is the projector onto
     the product-MPO support; it need not be the identity on the ambient bond
     space or an orthogonal projector. Write
-    $B_{ab}^{ik}=\sum_j B_a^{ij}\otimes B_b^{jk}$.
-    Every product-MPO matrix is reconstructed on this support:
-    \begin{align}
-        B_{ab}^{ik}
-         & =\sum_{c,\mu}X^c_{ab,\mu}B_c^{ik}X^{c+}_{ab,\mu}.
-        \label{eq:rfp_fusion_reconstruction}
-    \end{align}
-    With \eqref{eq:rfp_fusion_biorthogonality} this gives the two zipper identities
-    \begin{align}
-        B_{ab}^{ik}X^c_{ab,\mu}
-         & =X^c_{ab,\mu}B_c^{ik},
-        \label{eq:rfp_zipper_synthesis} \\
-        X^{c+}_{ab,\mu}B_{ab}^{ik}
-         & =B_c^{ik}X^{c+}_{ab,\mu}.
-        \label{eq:rfp_zipper_analysis}
-    \end{align}
+$B_{ab}^{ik}=\sum_j B_a^{ij}\otimes B_b^{jk}$.
+Every product-MPO matrix is reconstructed on this support:
+\begin{tnmath}
+\begin{equation}
+B_{ab}^{ik} = \tn{ B_a : up=i \\ B_b : down=k }
+= \sum_{c,\mu}\; \tn{ X^c_{ab,\mu} & B_c : mid, up=i, down=k & X^{c+}_{ab,\mu} \\ & & }.
+\label{eq:rfp_fusion_reconstruction}
+\end{equation}
+\end{tnmath}
+With \eqref{eq:rfp_fusion_biorthogonality} this gives the two zipper identities
+\begin{tnmath}
+\begin{align}
+\tn{ B_a : up=i & X^c_{ab,\mu} \\ B_b : down=k & } & = \tn{ X^c_{ab,\mu} & B_c : mid, up=i, down=k \\ & },
+\label{eq:rfp_zipper_synthesis} \\
+\tn{ X^{c+}_{ab,\mu} & B_a : up=i \\ & B_b : down=k } & = \tn{ B_c : mid, up=i, down=k & X^{c+}_{ab,\mu} \\ & }.
+\label{eq:rfp_zipper_analysis}
+\end{align}
+\end{tnmath}
     Each block is injective, and the matrix of coefficients of all labelled
     blocks has a simultaneous left inverse. Contraction of its row indexed
     by $(c,x,y)$ with $B_d^{ij}$ gives $E_{xy}$ when $d=c$ and zero otherwise.
@@ -57,21 +55,7 @@
     \cite[lines~161, 181--200, and 269--277]{Bultinck2017Anyons}.
 \end{definition}
 
-With $B_a$ drawn above $B_b$, so that the index $j$ of $B_{ab}^{ik}$ is on the
-wire between them, the biorthogonality (\ref{eq:rfp_fusion_biorthogonality}),
-the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
-(\ref{eq:rfp_zipper_analysis}), and the reconstruction
-(\ref{eq:rfp_fusion_reconstruction}) are, in this order,
-\begin{tnmath}
-    \begin{gather*}
-        \tn{ X^{d+}_{ab,\nu} & X^c_{ab,\mu} \\ & } = \delta_{cd}\,\delta_{\mu\nu}\;\tn[wire[red]]{ - } \\[1ex]
-        \tn{ B_a : up=i & X^c_{ab,\mu} \\ B_b : down=k & } = \tn{ X^c_{ab,\mu} & B_c : mid, up=i, down=k \\ & }
-        \qquad\qquad
-        \tn{ X^{c+}_{ab,\mu} & B_a : up=i \\ & B_b : down=k } = \tn{ B_c : mid, up=i, down=k & X^{c+}_{ab,\mu} \\ & } \\[1ex]
-        \tn{ B_a : up=i \\ B_b : down=k }
-        = \sum_{c,\mu}\; \tn{ X^c_{ab,\mu} & B_c : mid, up=i, down=k & X^{c+}_{ab,\mu} \\ & & }
-    \end{gather*}
-\end{tnmath}
+
 
 \begin{lemma}[Complete zipper family from a BNT]%
     \label{thm:mpdo_blocked_bnt_complete_zipper}
@@ -94,25 +78,19 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     map is $U_{\alpha,\beta}$, under the standard identification
     $\C^{D_\alpha D_\beta}
         \cong\C^{D_\alpha}\otimes\C^{D_\beta}$.
-    The two zipper identities, exact reconstruction, injectivity, and the
-    simultaneous left inverse of the block coefficients follow as conclusions
-    rather than additional hypotheses.
+    
 \end{lemma}
 \begin{proof}\leanok
     Length independence makes each positive diagonal matrix
     $\chi_{\alpha,\beta,\gamma}$ the identity. Choosing a common positive
     blocking length for the BNT and carrying the fusion equation through
-    the blocking, completeness of the pair decomposition gives
-    $U_{\alpha,\beta}U_{\alpha,\beta}^{\dagger}=\Id$, so the synthesis
-    map followed by the analysis map is the identity. The other three
-    matrix identities are the blocked zipper identities
-    (\ref{eq:rfp_zipper_synthesis}) and
-    (\ref{eq:rfp_zipper_analysis}) and the reconstruction identity
-    (\ref{eq:rfp_fusion_reconstruction}). At this blocking length, the
-    labelled matrices span the direct sum of the block matrix algebras,
-    which yields both block injectivity and the simultaneous left inverse
-    of the block coefficients required by
-    Definition~\ref{def:mpdo_complete_zipper_fusion_family}.
+the blocking, completeness of the pair decomposition gives
+$U_{\alpha,\beta}U_{\alpha,\beta}^{\dagger}=\Id$, which is
+(\ref{eq:rfp_fusion_biorthogonality}). The blocked fusion identity gives
+(\ref{eq:rfp_fusion_reconstruction}), (\ref{eq:rfp_zipper_synthesis}) and
+(\ref{eq:rfp_zipper_analysis}). At this blocking length the
+labelled matrices span the direct sum of the block matrix algebras,
+which gives injectivity and the simultaneous left inverse.
 \end{proof}
 
 \begin{lemma}[Complete zipper family from split compressions]%
@@ -191,9 +169,8 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     every product $B_aB_b$ admits a multi-block compression onto $N_{ab}^c$
     copies of each $B_c$ with vanishing remainder, as in
     Lemma~\ref{thm:mpdo_complete_zipper_of_compression}, then the same
-    compression maps are the fusion tensors of a complete zipper fusion
-    family of the blocked tensors $B_c^{[L]}$, with no simultaneous left
-    inverse among the hypotheses. Under the same hypotheses on the blocks,
+compression maps are the fusion tensors of a complete zipper fusion
+family of the blocked tensors $B_c^{[L]}$. Under the same hypotheses on the blocks,
     this applies in the star-closed case of
     Lemma~\ref{thm:mpdo_complete_zipper_of_compression}.
     The simultaneous left inverse at one unblocked site, as printed
@@ -236,13 +213,11 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     \lean{MPOTensor.CompleteZipperFusionFamily.finalBlockSelector}
     \leanok
     \uses{def:mpdo_complete_zipper_fusion_family}
-    Fix a final label $d$. Summing the diagonal matrix-unit coefficients of
-    the simultaneous left inverse defines
-    \begin{align}
-        s_d(i,j)
-         & =\sum_{x=0}^{D_d-1}C_{(d,x,x),(i,j)}. \notag
-    \end{align}
-    Here $C_{(d,x,y),(i,j)}$ denotes the coefficient of the simultaneous
+    For a final label $d$, put
+\[
+s_d(i,j)=\sum_{x=0}^{D_d-1}C_{(d,x,x),(i,j)},
+\]
+where $C_{(d,x,y),(i,j)}$ denotes the coefficient of the simultaneous
     left inverse corresponding to the matrix unit $E_{xy}$ in block $d$.
 \end{definition}
 
@@ -253,25 +228,14 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     \leanok
     \uses{def:mpdo_complete_zipper_final_block_selector}
     The coefficients $s_d$ satisfy
-    \begin{align}
-        \sum_{i,j}s_d(i,j)B_e^{ij}
-         & =
-        \begin{cases}
-            \Id_{D_d}, & e=d,    \\
-            0,         & e\ne d.
-        \end{cases} \notag
-    \end{align}
-    Thus contraction over one physical index pair selects the identity on
-    the chosen final block and annihilates every other final block.
+\begin{tnmath}
+\[ \sum_{i,j}s_d(i,j)B_e^{ij} = \tn[trace=y]{ s_d \\ B_e } = \delta_{de}\;\tn[wire[red]]{ - }. \]
+\end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Applying the simultaneous left inverse entrywise and summing over the
     diagonal matrix units of block $d$ gives $\Id_{D_d}$ when $e=d$ and zero
-    when $e\ne d$. With the index $i$ on the lower leg of $s_d$ and $j$ on the
-    upper one,
-    \begin{tnmath}
-        \[ \tn[trace=y]{ s_d \\ B_e } = \delta_{de}\;\tn[wire[red]]{ - } \]
-    \end{tnmath}
+when $e\ne d$.
 \end{proof}
 
 \begin{lemma}[F-move and inverse]%
@@ -296,51 +260,39 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     \end{align}
     whose rows are indexed by $(f,\lambda,\sigma)$, whose columns are
     indexed by $(e,\mu,\nu)$, and whose entries satisfy
-    \begin{align}
-        (X^e_{ab,\mu}\otimes\Id)X^d_{ec,\nu}
-         & =
-        \sum_{f,\lambda,\sigma}
-        (F^{abc}_d)^{f\lambda\sigma}_{e\mu\nu}
-        (\Id\otimes X^f_{bc,\lambda})X^d_{af,\sigma},
-        \label{eq:rfp_printed_fmove}
-    \end{align}
-    with the matrix in the opposite orientation as its two-sided inverse.
-    As a network and as a fusion tree, (\ref{eq:rfp_printed_fmove}) is
-    \begin{tnmath}
-        \begin{align*}
-            \tn{ X^e_{ab,\mu} & X^d_{ec,\nu} : tall=3 \\ & \\ - & }
-             & = \sum_{f,\lambda,\sigma}(F^{abc}_d)^{f\lambda\sigma}_{e\mu\nu}\;
-            \tn{ - & X^d_{af,\sigma} : tall=3 \\ X^f_{bc,\lambda} & \\ & } \\
-            \tree{ ((a b)_{e,\mu} c)_{d,\nu} }
-             & = \sum_{f,\lambda,\sigma}(F^{abc}_d)^{f\lambda\sigma}_{e\mu\nu}\;
-            \tree{ (a (b c)_{f,\lambda})_{d,\sigma} }
-        \end{align*}
-    \end{tnmath}
-    The left-associated fusion tensor is expanded in the right-associated
-    fusion basis. The upper indices $(f,\lambda,\sigma)$ label the rows of
-    $F^{abc}_d$, and the lower indices $(e,\mu,\nu)$ label its columns. This is
-    the row and column convention used here for
-    \cite[Section~3.4]{Bultinck2017Anyons}.
+\begin{tnmath}
+\begin{align}
+\tn{ X^e_{ab,\mu} & X^d_{ec,\nu} : tall=3 \\ & \\ - & }
+& = \sum_{f,\lambda,\sigma}(F^{abc}_d)^{f\lambda\sigma}_{e\mu\nu}\;
+\tn{ - & X^d_{af,\sigma} : tall=3 \\ X^f_{bc,\lambda} & \\ & },
+\label{eq:rfp_printed_fmove}
+\end{align}
+\end{tnmath}
+with the matrix in the opposite orientation as its two-sided inverse. As
+fusion trees,
+\begin{tnmath}
+\[
+\tree{ ((a b)_{e,\mu} c)_{d,\nu} }
+= \sum_{f,\lambda,\sigma}(F^{abc}_d)^{f\lambda\sigma}_{e\mu\nu}\;
+\tree{ (a (b c)_{f,\lambda})_{d,\sigma} }
+\]
+\end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_complete_zipper_final_block_selector,lem:matrix_kronecker_identity_cancellation}
     Let $L$ and $R$ be the full left- and right-associated synthesis matrices,
-    with analysis matrices $L^+$ and $R^+$. Applying
-    (\ref{eq:rfp_fusion_reconstruction}) twice to the two associative
-    decompositions gives
-    \begin{align}
-        B_{abc}^{il}
-         & =L D_{\mathrm L}^{il}L^+
-        =R D_{\mathrm R}^{il}R^+.
-        \label{eq:rfp_triple_reconstruction}
-    \end{align}
-    where $B_{abc}^{il}$ and its left-associated decomposition are
-    \begin{tnmath}
-        \[ \tn{ B_a : up=i \\ B_b \\ B_c : down=l }
-            = \sum_{e,\mu,d,\nu}
-            \tn{ X^e_{ab,\mu} & X^d_{ec,\nu} : tall=3 & & X^{d+}_{ec,\nu} : tall=3 & X^{e+}_{ab,\mu} \\
-                & & B_d : up=i, down=l & & \\ - & & & & - } \]
-    \end{tnmath}
+    with analysis matrices $L^+$ and $R^+$. Applying (\ref{eq:rfp_fusion_reconstruction}) twice, in the two orders, gives
+\begin{tnmath}
+\begin{align}
+\tn{ B_a : up=i \\ B_b \\ B_c : down=l }
+& = \sum_{e,\mu,d,\nu}
+\tn{ X^e_{ab,\mu} & X^d_{ec,\nu} : tall=3 & & X^{d+}_{ec,\nu} : tall=3 & X^{e+}_{ab,\mu} \\
+& & B_d : up=i, down=l & & \\ - & & & & - } \notag \\
+& = L D_{\mathrm L}^{il}L^+
+=R D_{\mathrm R}^{il}R^+.
+\label{eq:rfp_triple_reconstruction}
+\end{align}
+\end{tnmath}
     Contracting (\ref{eq:rfp_triple_reconstruction}) with the coefficients
     $s_d$ from
     Definition~\ref{def:mpdo_complete_zipper_final_block_selector} and summing
@@ -356,8 +308,7 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
         R(R^+L)
          & =(RR^+)L=PL=(LL^+)L=L. \notag
     \end{align}
-    Its opposite-oriented comparison is $L^+R$. Using
-    (\ref{eq:rfp_triple_support}),
+    By (\ref{eq:rfp_triple_support}),
     \begin{align}
         (R^+L)(L^+R) & =R^+PR=\Id, \notag \\
         (L^+R)(R^+L) & =L^+PL=\Id. \notag
@@ -396,14 +347,11 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     $X^{c+}_{ab,\mu}=(X^c_{ab,\mu})^{\dagger}$ (which holds for the blocked
     BNT family of Lemma~\ref{thm:mpdo_blocked_bnt_complete_zipper}). Then, for
     all labels $a,b,c,d\in\Lambda$,
-    \begin{align}
-        (F^{abc}_d)^{-1}
-         & =(F^{abc}_d)^{\dagger}, \notag \\
-        F^{abc}_d(F^{abc}_d)^{\dagger}
-         & =\Id, \notag                   \\
-        (F^{abc}_d)^{\dagger}F^{abc}_d
-         & =\Id. \notag
-    \end{align}
+    \[
+(F^{abc}_d)^{-1}=(F^{abc}_d)^{\dagger},
+\qquad
+F^{abc}_d(F^{abc}_d)^{\dagger}=(F^{abc}_d)^{\dagger}F^{abc}_d=\Id.
+\]
 \end{lemma}
 \begin{proof}\leanok
     When $X^{c+}_{ab,\mu}=(X^c_{ab,\mu})^{\dagger}$, the triple analysis maps
@@ -413,9 +361,6 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     $(L_d^+)_{t}(R_d)_{q}=\overline{(F^{abc}_d)_{q,t}}\Id_{D_d}$. Comparing
     with $(L_d^+)_{t}(R_d)_{q}=((F^{abc}_d)^{-1})_{t,q}\Id_{D_d}$ on the
     nonempty final bond space yields $(F^{abc}_d)^{-1}=(F^{abc}_d)^{\dagger}$.
-    The two-sided inverse identities of
-    Lemma~\ref{thm:mpdo_complete_zipper_printed_fmove} then become the two
-    unitarity equations.
 \end{proof}
 
 \begin{lemma}[Gauge covariance of the F-matrices]%
@@ -435,8 +380,7 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     $\Pi_{ab}=\bigoplus_c (Y^c_{ab})^{\mathsf T}\otimes\Id_{D_c}$, and let $X_{ab}$ and
     $X^+_{ab}$ be the synthesis and analysis matrices whose blocks are the
     $X^c_{ab,\mu}$ and the $X^{c+}_{ab,\mu}$. Replace them by
-    $X_{ab}\Pi_{ab}$ and $\Pi_{ab}^{-1}X^+_{ab}$. The transposes occur because the fusion tensors are columns of $X_{ab}$.
-    The new fusion tensors are
+    $X_{ab}\Pi_{ab}$ and $\Pi_{ab}^{-1}X^+_{ab}$. The new fusion tensors are
     \begin{align}
         X'^c_{ab,\mu}
          & =\sum_\nu (Y^c_{ab})_{\mu\nu}X^c_{ab,\nu}. \notag
@@ -472,27 +416,16 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     (\ref{eq:rfp_fusion_biorthogonality}) and the reconstruction
     (\ref{eq:rfp_fusion_reconstruction}) of the new family are
     \begin{align}
-        (\Pi_{ab}^{-1}X^+_{ab})(X_{ab}\Pi_{ab})
-         & =\Pi_{ab}^{-1}(X^+_{ab}X_{ab})\Pi_{ab}=\Id,
-        \notag                                                      \\
-        (X_{ab}\Pi_{ab})\mathcal B^{ik}_{ab}(\Pi_{ab}^{-1}X^+_{ab})
-         & =X_{ab}\mathcal B^{ik}_{ab}\Pi_{ab}\Pi_{ab}^{-1}X^+_{ab}
-        =X_{ab}\mathcal B^{ik}_{ab}X^+_{ab}=B_{ab}^{ik}.
-        \notag
-    \end{align}
-    The zipper identities (\ref{eq:rfp_zipper_synthesis}) and
-    (\ref{eq:rfp_zipper_analysis}) of the new family are
-    \begin{align}
-        B_{ab}^{ik}X_{ab}\Pi_{ab}
-         & =X_{ab}\mathcal B^{ik}_{ab}\Pi_{ab}
-        =(X_{ab}\Pi_{ab})\mathcal B^{ik}_{ab},
-        \notag                                        \\
-        \Pi_{ab}^{-1}X^+_{ab}B_{ab}^{ik}
-         & =\Pi_{ab}^{-1}\mathcal B^{ik}_{ab}X^+_{ab}
-        =\mathcal B^{ik}_{ab}(\Pi_{ab}^{-1}X^+_{ab}).
-        \notag
-    \end{align}
-    If $R(G\otimes\Id)=L$ for the fixed-final synthesis matrices $L$ and $R$,
+(\Pi_{ab}^{-1}X^+_{ab})(X_{ab}\Pi_{ab})
+& =\Pi_{ab}^{-1}(X^+_{ab}X_{ab})\Pi_{ab}=\Id,
+\notag                                                      \\
+(X_{ab}\Pi_{ab})\mathcal B^{ik}_{ab}(\Pi_{ab}^{-1}X^+_{ab})
+& =X_{ab}\mathcal B^{ik}_{ab}X^+_{ab}=B_{ab}^{ik},
+\notag
+\end{align}
+and they give the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
+(\ref{eq:rfp_zipper_analysis}).
+If $R(G\otimes\Id)=L$ for the fixed-final synthesis matrices $L$ and $R$,
     multiplying on the left by $R^+$ and using $R^+R=\Id$ gives
     $G\otimes\Id=F^{abc}_d\otimes\Id$, hence $G=F^{abc}_d$.
     Expanding the composites shows that the new synthesis matrices are
@@ -509,21 +442,8 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     \end{align}
     By the uniqueness just shown, applied to the new family,
     $F'^{abc}_d=G_{\mathrm R}^{-1}F^{abc}_dG_{\mathrm L}$, which is
-    (\ref{eq:rfp_fmatrix_gauge}); multiplying on the left by $G_{\mathrm R}$
-    gives the intertwining form $G_{\mathrm R}F'^{abc}_d=F^{abc}_dG_{\mathrm L}$.
-    For the inverse, let
-    $H=G_{\mathrm L}^{-1}(F^{abc}_d)^{-1}G_{\mathrm R}$. By
-    (\ref{eq:rfp_fmatrix_gauge}),
-    \begin{align}
-        F'^{abc}_dH
-         & =G_{\mathrm R}^{-1}F^{abc}_dG_{\mathrm L}G_{\mathrm L}^{-1}
-        (F^{abc}_d)^{-1}G_{\mathrm R}=\Id,
-        \notag                                                         \\
-        (F'^{abc}_d)^{-1}
-         & =(F'^{abc}_d)^{-1}\bigl(F'^{abc}_dH\bigr)
-        =\bigl((F'^{abc}_d)^{-1}F'^{abc}_d\bigr)H=H.
-        \notag
-    \end{align}
+    (\ref{eq:rfp_fmatrix_gauge}). Inverting the product gives the formula for
+$(F'^{abc}_d)^{-1}$.
 \end{proof}
 
 \begin{definition}[Fourfold fusion maps and changes of basis]%
@@ -568,12 +488,9 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     \uses{def:mpdo_complete_zipper_fusion_family,thm:mpdo_complete_zipper_printed_fmove}
     Fix labels $a,b,c,d,e$. The five fusion trees in equation~(33) of
     \cite{Bultinck2017Anyons} determine five multiplicity spaces and five
-    synthesis maps into the fourfold bond space. These spaces use the integer
-    multiplicities $N_{ab}^{c}$ of the complete zipper family, rather than
-    multiplicity coordinates weighted by the positive diagonal matrices
-    $\chi_{\alpha,\beta,\gamma}$.
-
-    Each edge of the pentagon carries the $F$-matrix for the affected
+    synthesis maps into the fourfold bond space, with the integer
+multiplicities $N_{ab}^{c}$ of the complete zipper family.
+Each edge of the pentagon carries the $F$-matrix for the affected
     triple tensor factor and the identity on the untouched multiplicity
     factor. The three upper edges and the two lower edges define composites
     in the forward orientation. Replacing each edge by its inverse defines
@@ -581,8 +498,8 @@ the zipper identities (\ref{eq:rfp_zipper_synthesis}) and
     equation~(33).
 \end{definition}
 
-The five complete zipper fusion trees of
-\cite[Section~3.4, equation~(33)]{Bultinck2017Anyons} and the five edges are
+The five trees and edges of
+\cite[Section~3.4, equation~(33)]{Bultinck2017Anyons} are
 \begin{tnmath}
     \[ \diagram{ & \tree{ (a ((b c)_h d)_i)_e } & \\
             \tree{ ((a (b c)_h)_g d)_e } & & \tree{ (a (b (c d)_j)_i)_e } \\
@@ -590,8 +507,8 @@ The five complete zipper fusion trees of
             F^{abc}_g : left \wire (1,1), (1,2) \\ F^{ahd}_e \wire (1,2), (2,3) \\ F^{bcd}_i \wire (2,3), (3,2) \\
             F^{fcd}_e : below \wire (1,1), (3,1) \\ F^{abj}_e : right \wire (3,1), (3,2) } \]
 \end{tnmath}
-Each arrow is a printed $F$-move, with right-tree coordinates indexing rows and
-left-tree coordinates indexing columns.
+Each arrow is an $F$-move (\ref{eq:rfp_printed_fmove}), with right-tree
+coordinates indexing rows and left-tree coordinates indexing columns.
 
 \begin{lemma}[Complete zipper fusion pentagon]%
     \label{thm:mpdo_complete_zipper_fusion_pentagon}
@@ -618,8 +535,7 @@ left-tree coordinates indexing columns.
         \label{eq:rfp_fusion_pentagon}
     \end{align}
     Every entry in (\ref{eq:rfp_fusion_pentagon}) is an entry of the inverse
-    of the forward matrix in (\ref{eq:rfp_printed_fmove}), not the reciprocal
-    of an individual entry.
+    matrix of the forward matrix in (\ref{eq:rfp_printed_fmove}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_kronecker_identity_cancellation}

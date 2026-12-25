@@ -25,40 +25,22 @@
         Q_{\alpha,\beta}
          & =\bigoplus_\gamma
         \chi_{\alpha,\beta,\gamma}\otimes P_\gamma.
-        \label{eq:rfp_one_fusion}
+        \notag
     \end{align}
     In the source construction, the terminal matrices are
-    $P_\gamma=\tr(M_\gamma)$, with spectral refinement used to obtain
-    projections. Here the trace closes the horizontal operator leg and
-    leaves the bond indices of the vertically read tensor open.
-    Before spectral refinement, the fusion identity implies
-    \begin{align}
-        U_{\alpha,\beta}\tr(M_\alpha M_\beta)
-        U_{\alpha,\beta}^{\dagger}
-         & =\bigoplus_\gamma
-        \chi_{\alpha,\beta,\gamma}\otimes
-        \tr(M_\gamma).
-        \label{eq:rfp_terminal_trace}
-    \end{align}
-    Summing the forward fusion identity over equal horizontal
-    operator indices and distributing matrix multiplication
-    gives (\ref{eq:rfp_terminal_trace}):
-    \begin{tnmath}
+$P_\gamma=\tr(M_\gamma)$, where the trace closes the horizontal operator leg
+and leaves the bond of the vertically read tensor open, and spectral
+refinement gives projections.
+Before spectral refinement, the fusion identity with its horizontal
+operator leg closed is
+\begin{tnmath}
         \[ \tn[trace=y]{ U_{\alpha,\beta} & M_\alpha & U_{\alpha,\beta}^\dagger \\ & M_\beta & }
             = \bigoplus_\gamma\chi_{\alpha,\beta,\gamma}\otimes\tn{ M_\gamma : trace } \]
     \end{tnmath}
     This is one pairwise step in the recursion of
     \cite[lines~999--1010]{Cirac2016MPDO_arXiv}.
 
-    This definition describes one fusion layer. The arbitrary-chain
-    recursion, the density decomposition, and the physical commuting Gibbs
-    decomposition for $N\geq2$ are given in
-    Lemmas~\ref{thm:mpdo_topological_projector_recursion},
-    \ref{thm:mpdo_fusion_clause_topological_density_decomposition}, and
-    \ref{thm:mpdo_fusion_clause_physical_coordinate_gibbs_at_least_two},
-    respectively.
-    The source boundary at $N=1$ is recorded in
-    Remark~\ref{rem:mpdo_topological_gibbs_length_one_boundary}.
+    
 \end{definition}
 
 \begin{lemma}[Projection property of one fusion layer]%
@@ -93,21 +75,14 @@
 \end{lemma}
 \begin{proof}\leanok
     The trace-power hypothesis and length independence force every diagonal
-    entry of $\chi_{\alpha,\beta,\gamma}$ to equal one. Thus
-    $\chi_{\alpha,\beta,\gamma}=\Id$, while
-    $c_{\alpha,\beta,\gamma}^{(L)}=r_{\alpha,\beta}^{\gamma}$ need not equal
-    one. Hence
-    \begin{align}
-        Q_{\alpha,\beta}^{\dagger}
-         & =\bigoplus_\gamma(\Id\otimes P_\gamma^{\dagger})
-        =Q_{\alpha,\beta},
-        \notag                                              \\
-        Q_{\alpha,\beta}^{2}
-         & =\bigoplus_\gamma(\Id\otimes P_\gamma^{2})
-        =Q_{\alpha,\beta}.
-        \notag
-    \end{align}
-    Finally, the coisometry identity
+    entry of $\chi_{\alpha,\beta,\gamma}$ to equal one, so
+$Q_{\alpha,\beta}^{\dagger}
+=\bigoplus_\gamma(\Id\otimes P_\gamma^{\dagger})
+=Q_{\alpha,\beta}$ and
+$Q_{\alpha,\beta}^{2}
+=\bigoplus_\gamma(\Id\otimes P_\gamma^{2})
+=Q_{\alpha,\beta}$.
+Finally, the coisometry identity
     $U_{\alpha,\beta}U_{\alpha,\beta}^{\dagger}=\Id$ and
     Theorem~\cite[``Coisometric transport of a star projection'']{QICLean2026Blueprint} show that
     $U_{\alpha,\beta}^{\dagger}Q_{\alpha,\beta}U_{\alpha,\beta}$ is an
@@ -127,16 +102,11 @@
             = \bigoplus_\gamma\chi_{\alpha,\beta,\gamma}\otimes P_\gamma,
             \qquad\qquad
             \widehat Q^{\mathrm{fs}}_{\alpha,\beta}
-            = \tn{ U_{\alpha,\beta}^\dagger & Q^{\mathrm{fs}}_{\alpha,\beta} : mid & U_{\alpha,\beta} \\ & & }
-            = U_{\alpha,\beta}^{\dagger}Q^{\mathrm{fs}}_{\alpha,\beta}U_{\alpha,\beta}. \]
-    \end{tnmath}
-    The terminal contraction is unchanged. Full support means that the
-    active support is the whole product bond space.
-
-    Full support is an additional restriction here, not a hypothesis of the
-    source statement for arbitrary chain lengths. This distinction is
-    documented in
-    \cite{gap:cpsv16_topological_projector_recursion}.
+            = \tn{ U_{\alpha,\beta}^\dagger & Q^{\mathrm{fs}}_{\alpha,\beta} : mid & U_{\alpha,\beta} \\ & & }. \]
+\end{tnmath}
+Full support means that the active support is the whole product bond space;
+the source does not assume it for arbitrary chain lengths
+\cite{gap:cpsv16_topological_projector_recursion}.
 \end{definition}
 
 \begin{lemma}[Projection property with full support]%
@@ -184,24 +154,16 @@
     \lean{MPOTensor.BNTFusionCoisometryFamily.sequentialFusionCoisometry}
     \leanok
     \uses{def:mpdo_bnt_fusion_coisometry_family}
-    Fix an initial label $\alpha$ and append labels successively along a
-    finite chain. For total chain length $N\geq1$, the appended-label list
-    has length $N-1$; the operators $W_N$ and $Q_N$ are indexed by this total
-    chain length. A fusion history records, at every step, the preceding
+    Fix an initial label $\alpha$ and append $N-1$ labels successively along a
+chain of total length $N\geq1$. A fusion history records, at every step, the preceding
     final label, the new final label, and an index in the corresponding
-    multiplicity space. If $h$ ends at $\gamma(h)$, let
-    \begin{align}
-        w(h)
-         & =\prod_r
-        (\chi_{\gamma_{r-1},\beta_r,\gamma_r})_{k_r,k_r}.
-        \label{eq:rfp_history_weight}
-    \end{align}
-    For terminal bond operators $P_\gamma$, define
-    \begin{align}
-        Q_N(P)
-         & =\bigoplus_h w(h)P_{\gamma(h)}.
-        \label{eq:rfp_recursive_q}
-    \end{align}
+    multiplicity space. If $h$ ends at $\gamma(h)$, let, for terminal bond operators $P_\gamma$,
+\[
+w(h)=\prod_r
+(\chi_{\gamma_{r-1},\beta_r,\gamma_r})_{k_r,k_r},
+\qquad
+Q_N(P)=\bigoplus_h w(h)P_{\gamma(h)}.
+\]
     The sequential map $W_N$ is obtained by tensoring the preceding
     map with the identity on the newly appended bond and then applying the
     pairwise fusion coisometry onto the nonzero sectors in each
@@ -229,8 +191,8 @@
     $N\geq1$ be one plus the length of that list, and let
     $M_{\alpha,\boldsymbol\beta}$ denote the left-associated product tensor.
     The sequential fusion map $W_N$ is a coisometry onto the retained direct
-    sum, so $W_NW_N^\dagger=\Id$. For every pair of horizontal operator
-    indices $i,j$, it carries the product tensor to the recursive direct sum:
+    sum, so $W_NW_N^\dagger=\Id$, and for every pair of horizontal operator
+indices $i,j$
     \begin{align}
         W_N M_{\alpha,\boldsymbol\beta}^{i,j}W_N^\dagger
          & =Q_N((M_\gamma^{i,j})_\gamma).
@@ -242,18 +204,18 @@
          & =Q_N((\tr(M_\gamma))_\gamma).
         \label{eq:rfp_recursive_trace}
     \end{align}
-    Exact reconstruction gives the reverse identities
+    Exact reconstruction gives
     \begin{align}
         M_{\alpha,\boldsymbol\beta}^{i,j}
          & =W_N^\dagger
         Q_N((M_\gamma^{i,j})_\gamma)
         W_N,
-        \label{eq:rfp_reverse_fusion} \\
+        \notag \\
         \tr(M_{\alpha,\boldsymbol\beta})
          & =W_N^\dagger
         Q_N((\tr(M_\gamma))_\gamma)
         W_N.
-        \label{eq:rfp_reverse_trace}
+        \notag
     \end{align}
     If the diagonal matrices $\chi_{\alpha,\beta,\gamma}$ have strictly
     positive entries and give structure coefficients
@@ -263,36 +225,26 @@
     every terminal matrix $P_\gamma$ is self-adjoint and idempotent.
 
     The source embedding $\widetilde U_N$ is $W_N^\dagger$.
-    The correction to the source fusion map is to use a coisometry onto the
-    nonzero sectors; exact reverse fusion also requires reconstruction from
-    those sectors, not merely the coisometry identity. See
-    \cite{gap:cpsv16_figure11_fusion_coisometry}.
-
-    This theorem fixes the initial label and the list of appended labels.
-    In Lemma~\ref{thm:mpdo_fusion_clause_topological_density_decomposition}, the
-    direct sum is taken over all labels and multiplicity coordinates. The commutator
-    is a separate assertion; see
-    \cite{gap:cpsv16_topological_projector_recursion}.
+    The fusion map is a coisometry onto the nonzero sectors with exact
+reconstruction; see
+\cite{gap:cpsv16_figure11_fusion_coisometry} and
+\cite{gap:cpsv16_topological_projector_recursion}.
 \end{lemma}
 \begin{proof}\leanok\uses{thm:mpdo_bnt_length_independent_zipper}
-    The base case has no appended labels and represents the one-site chain,
-    whose fusion history is unique. In the induction step, tensoring the
-    preceding coisometry with the identity on the new bond, applying the
-    induction hypothesis, and then applying the pairwise fusion
-    identity in each history block adjoins the new final label and
-    multiplicity coordinate to the preceding history upon reindexing the
-    nested direct sum.
+    Without appended labels the fusion history is unique. In the induction step,
+tensor the preceding coisometry with the identity on the new bond, and apply
+the induction hypothesis and then the pairwise fusion identity in each
+history block; this adjoins the new final label and multiplicity coordinate
+to the history.
     Summing (\ref{eq:rfp_recursive_fusion}) over equal horizontal operator
     indices gives (\ref{eq:rfp_recursive_trace}). Under length independence
     every accumulated coefficient $w(h)$ is one, so self-adjointness and
     idempotence hold block by block.
 \end{proof}
 
-For $N=3$, with appended labels $\beta_1,\beta_2$, the forward identity
-(\ref{eq:rfp_recursive_fusion}) is displayed below on the history block
-whose intermediate label is $\gamma_1$. The inner fusion map fuses the first
-two bonds, and the outer one fuses the result with the third bond; the
-right-hand side is the corresponding block of $Q_3$.
+For $N=3$, with appended labels $\beta_1,\beta_2$, the identity
+(\ref{eq:rfp_recursive_fusion}) on the history block with intermediate label
+$\gamma_1$ is
 \begin{tnmath}
     \[ \tn{ U_{\gamma_1,\beta_2} : tall=3 & U_{\alpha,\beta_1} & M_\alpha : up=i & U_{\alpha,\beta_1}^\dagger & U_{\gamma_1,\beta_2}^\dagger : tall=3 \\
             & & M_{\beta_1} & & \\ & - & M_{\beta_2} : down=j & - & }
@@ -312,23 +264,15 @@ right-hand side is the corresponding block of $Q_3$.
     \leanok
     \uses{def:mpdo_topological_projector_recursion,def:mpdo_bnt_fusion_tensor_clause,def:mpo_physical_trace_transfer}
     For a chain of positive length $N$, choose at every site a BNT label
-    $\alpha_j$ and a diagonal coordinate $q_j$ of $\mu_{\alpha_j}$.
-    There are $N-1$ appended labels after the initial site. Define
-    \begin{align}
-        m(\boldsymbol\alpha,\boldsymbol q)
-         & =\prod_{j=0}^{N-1}(\mu_{\alpha_j})_{q_j,q_j}.
-        \label{eq:rfp_multiplicity_weight}
-    \end{align}
-    The first label is the initial label of the recursive fusion, while the
-    remaining labels are appended in the physical order
-    $\alpha_1,\ldots,\alpha_{N-1}$. The recursive specification records this
-    sequence in the reverse order
-    $(\alpha_{N-1},\ldots,\alpha_1)$, so removing its first entry removes the
-    final physical site. This reversal affects only the recursive notation:
-    the tensor product and the sequential fusion coisometry remain in the
-    physical order $\alpha_0,\ldots,\alpha_{N-1}$. Let
-    $c=(\boldsymbol\alpha,\boldsymbol q)$ denote the configuration,
-    let $W_{N,c}$ be its sequential coisometry onto the retained direct sum,
+    $\alpha_j$ and a diagonal coordinate $q_j$ of $\mu_{\alpha_j}$. For the
+configuration $c=(\boldsymbol\alpha,\boldsymbol q)$ define
+\[
+m(c)=m(\boldsymbol\alpha,\boldsymbol q)
+=\prod_{j=0}^{N-1}(\mu_{\alpha_j})_{q_j,q_j}.
+\]
+The recursive fusion starts with $\alpha_0$ and appends
+$\alpha_1,\ldots,\alpha_{N-1}$ in the physical order;
+let $W_{N,c}$ be its sequential coisometry onto the retained direct sum,
     and set $Q_{N,c}=Q_N((\tr(M_\gamma))_\gamma)$.
     The corresponding density block is
     $m(\boldsymbol\alpha,\boldsymbol q)
@@ -338,17 +282,14 @@ right-hand side is the corresponding block of $Q_3$.
     The recursive density operator $R_N$ is the direct sum of these blocks
     over all sitewise labels and diagonal coordinates.
     On the same direct-sum coordinates, define
-    \begin{align}
-        A_N
-         & =\bigoplus_c m(c)\Id_c,
-        \notag                                           \\
-        T_N
-         & =\bigoplus_c W_{N,c}^{\dagger}Q_{N,c}W_{N,c},
-        \notag                                           \\
-        R_N
-         & =A_NT_N.
-        \label{eq:rfp_density_factors}
-    \end{align}
+    \begin{align*}
+A_N
+& =\bigoplus_c m(c)\Id_c, \\
+T_N
+& =\bigoplus_c W_{N,c}^{\dagger}Q_{N,c}W_{N,c}, \\
+R_N
+& =A_NT_N.
+\end{align*}
     Here $\Id_c$ is the identity on the product bond space for
     configuration $c$.
     The scalar coefficients of $A_N$ are the selected diagonal coefficients
@@ -378,26 +319,12 @@ right-hand side is the corresponding block of $Q_3$.
             \tn{ V^\dagger & \cdots & V^\dagger \\ R_N : wide=3 & & \\ V & \cdots & V }
             = \tn[trace]{ M & \cdots & M } \]
     \end{tnmath}
-    that is,
-    $V^{\otimes N}\rho^{(N)}(M)(V^{\otimes N})^\dagger=R_N$ and
-    $((V^\dagger)^{\otimes N})R_NV^{\otimes N}=\rho^{(N)}(M)$.
-
-    Only nonzero product sectors enter the fusion decomposition. A normal
-    label absent from a fixed product pair has zero fusion multiplicity. See
-    \cite{gap:cpsv16_bnt_uniqueness_zero_coefficient}.
-
-    The source fixed-pair decomposition requires a support correction:
-    a fixed product pair may have no nonzero sectors. See
-    \cite{gap:cpsv16_figure11_per_pair_support}.
-
-    The fusion map is correspondingly a coisometry onto the direct sum of
-    nonzero sectors, and its adjoint gives exact reconstruction. See
-    \cite{gap:cpsv16_figure11_fusion_coisometry}.
-
-    The vertical map may also be rectangular. The reverse equality uses
-    exact reconstruction from the retained sectors rather than a
-    square-unitary identity. See
-    \cite{gap:cpgsv17_vertical_isometry_zero_sector}.
+A normal label absent from a fixed product pair has zero fusion multiplicity
+\cite{gap:cpsv16_bnt_uniqueness_zero_coefficient}, a fixed product pair may
+have no nonzero sectors \cite{gap:cpsv16_figure11_per_pair_support}, the
+fusion map is a coisometry onto the direct sum of nonzero sectors
+\cite{gap:cpsv16_figure11_fusion_coisometry}, and $V$ may be rectangular
+\cite{gap:cpgsv17_vertical_isometry_zero_sector}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_topological_projector_recursion,lem:mpdo_sitewise_physical_coordinate_congruence}
@@ -423,19 +350,9 @@ right-hand side is the corresponding block of $Q_3$.
     \uses{def:mpdo_bnt_fusion_tensor_clause,def:mpdo_topological_density_operator}
     For any vertical canonical decomposition with fusion coisometries onto
     the nonzero product sectors and exact reconstruction, the recursive
-    density operator satisfies, for every $N>0$,
-    \begin{align}
-        R_N    & =A_NT_N,
-        \notag            \\
-        A_NT_N & =T_NA_N.
-        \notag
-    \end{align}
-    Thus the multiplicity factor commutes with the reconstructed
-    recursive factor. No length-independence or spectral hypothesis is used.
+    density operator satisfies $R_N=A_NT_N=T_NA_N$ for every $N>0$.
 \end{lemma}
 \begin{proof}\leanok
     In every sitewise label and multiplicity configuration, $A_N$ is a scalar
-    multiple of the identity on the corresponding product bond space, so it
-    commutes with the reconstructed recursive factor. Taking the direct sum
-    gives both identities.
+    multiple of the identity on the corresponding product bond space.
 \end{proof}
