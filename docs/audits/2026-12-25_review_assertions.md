@@ -216,8 +216,9 @@ trivial commutator phases; [1232] Mermin–Wagner; [1236, 1247] domain walls and
 1269] fermionic phases (partly s); [1320] Ocneanu rigidity; [1328, 1334, 1379, 1421] bimodule
 categories, tube algebra; [1393] the XY model (s) and criticality; [1419] MERA.
 
-**1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] universality of
-measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]
+**1425–1709.** [1443] Clebsch–Gordan form, and the blocked tensor for the classes under blocking
+(s; the tensor powers of the bond matrices are `TNLean.projectiveTensorPower`); [1451] universality
+of measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]
 bimodule, graded and Majorana tensors, order parameters; [1534, 1540, 1541] decay, edge modes and
 obstructions for chiral states; [1597] the entanglement of the states of the central idempotents of
 a group (s); [1659, 1664] topological spin and the fermion (s); [1666, 1689] fusion of anyons,

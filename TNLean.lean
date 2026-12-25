@@ -32,6 +32,7 @@ public import TNLean.Algebra.ParityCohomology
 public import TNLean.Algebra.PolyGrowth
 public import TNLean.Algebra.PowerConvergence
 public import TNLean.Algebra.ProjectedSchrodinger
+public import TNLean.Algebra.ProjectiveTensorPower
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.Algebra.SpectralGapWindow
