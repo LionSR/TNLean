@@ -1,12 +1,10 @@
 \section{Bond bounds for disjoint interval layers}
 \label{sec:huang_block_product_bonds}
 
-The approximation to time evolution in
-\cite[Figure 2]{Osborne2006Dynamics} is a product of two layers of disjoint
-interval-supported operators. The following estimates bound the operator-Schmidt
-ranks of that same product at every cut, and then of its finite weighted sums as in
-\cite[Section 5.4, equation (22)]{Huang2015GroundState}. The approximation estimate
-for time evolution is a separate assertion.
+Time evolution is approximated in \cite[Figure 2]{Osborne2006Dynamics} by two
+layers of operators on disjoint intervals. A cut meets at most one operator of
+each layer, which bounds the operator-Schmidt ranks at every cut, also of the
+weighted sums of \cite[Section 5.4, equation (22)]{Huang2015GroundState}.
 
 \begin{tntensors}
     \tndeclare{P_1,P_2}{gate, blue, wide=3}
@@ -51,16 +49,15 @@ for time evolution is a separate assertion.
 \begin{proof}
     \leanok
     Two intervals crossing the same cut both contain its first site on the right,
-    contradicting disjointness. Thus at most one factor of a layer crosses the cut.
-    One-sided factors have operator-Schmidt rank at most one. A crossing factor
-    supported on at most $w$ sites has rank at most $q^{2w}$ by its matrix-unit
-    decomposition. Submultiplicativity gives each layer bound and then the bound
-    for their product. This reasoning applies to every cut of the same operator:
+    so at most one factor of a layer crosses it, here one of each layer at $k$ and
+    only $P_2$ at $k'$:
     \begin{tnmath}
         \[ K = \tn[upward]{ P_1 & & & P_2 & & & P_3 & \\ & Q_1 & & & & Q_2 & & \\
                 k : cut \on (2.5,.4)..(2.5,2.6) \\ k' : cut \on (5.5,.4)..(5.5,2.6) } \]
     \end{tnmath}
-    Here the cut $k$ meets one factor of each layer, and $k'$ only $P_2$.
+    The other factors have rank at most one. A crossing factor on at most $w$
+    sites has rank at most $q^{2w}$ by its expansion in matrix units, and ranks
+    are submultiplicative.
 \end{proof}
 
 \begin{lemma}[Finite weighted sums of interval-layer products]
@@ -81,8 +78,6 @@ for time evolution is a separate assertion.
 \end{lemma}
 \begin{proof}
     \leanok
-    At any fixed cut, scalar multiplication does not increase operator-Schmidt
-    rank, and the rank of a sum is at most the sum of the ranks. Apply the preceding
-    simultaneous bounds to each summand. Neither positivity nor normalization of
-    the coefficients is needed.
+    At a fixed cut, scalar multiplication does not increase the rank, and the
+    rank of a sum is at most the sum of the ranks.
 \end{proof}

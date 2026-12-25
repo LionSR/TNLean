@@ -22,7 +22,7 @@ Throughout this section the smoothing radius is measured in the full trace norm.
         \sum_{k=1}^{N-1}\left(T_k+\frac{\eta_k}{2}\right).
         \label{eq:smoothed_truncation_error}
     \end{align}
-    This gives the finite-chain estimate for the smoothing argument
+    This is the finite-chain estimate for the smoothing argument
     of~\cite{Schuch2008EntropyScaling}.
 \end{lemma}
 \begin{proof}
@@ -36,7 +36,7 @@ Throughout this section the smoothing radius is measured in the full trace norm.
         \label{eq:smoothed_tail_comparison}
     \end{align}
     Sum~(\ref{eq:smoothed_tail_comparison}) over the internal cuts and apply the squared-error
-    truncation bound. No common smoothing state is required.
+    truncation bound.
 \end{proof}
 
 For a density matrix $\rho$, set
@@ -46,8 +46,7 @@ For a density matrix $\rho$, set
     \operatorname{tr}\sigma=1,\ \|\rho-\sigma\|_1\le\eta\}.
     \label{eq:smooth_renyi_definition}
 \end{align}
-The source writes a minimum. The following sufficient criteria use only the
-infimum and do not require a minimizer. At order zero, $S_0(\sigma)$ is the
+The source writes a minimum; the infimum suffices here. At order zero, $S_0(\sigma)$ is the
 logarithm of the rank.
 
 \begin{lemma}[A finite smooth entropy criterion]
@@ -110,9 +109,9 @@ logarithm of the rank.
         \label{eq:smooth_renyi_family_bound}
     \end{align}
     Then the family is efficiently approximable by matrix product states.
-    This proves the smooth entropy sufficient criterion
-    of~\cite{Schuch2008EntropyScaling}; bounds on all blocks in
-    particular imply the prefix bounds used here.
+    This is the smooth entropy criterion
+    of~\cite{Schuch2008EntropyScaling}; bounds on all blocks
+    include the prefix bounds used here.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -124,8 +123,7 @@ logarithm of the rank.
         T_N & =\frac{\gamma^2}{64(N+1)}.\label{eq:smooth_renyi_tail_budget}
     \end{align}
     The polynomial cutoff argument applies with the additive entropy
-    constant $c'+1$; its unit slack supplies the strict inequality needed
-    to choose approximate minimizers. For all sufficiently large $N$,
+    constant $c'+1$, whose unit slack gives the strict inequality. For all sufficiently large $N$,
     \begin{align}
         \frac{N N^{-1-\varepsilon}}2 & \le\frac{\gamma^2}{32}.
         \label{eq:smooth_renyi_radius_decay}

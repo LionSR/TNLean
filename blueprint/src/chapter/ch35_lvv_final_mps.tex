@@ -1,9 +1,9 @@
 \section{A normalized matrix product state in the final span}
 \label{sec:lvv_final_mps}
 
-The finite-span estimate and the full-left viable witness give the final extraction
-in \cite{Landau2015Polynomial}. The argument uses the actual finite family and
-does not appeal to a separate ground-state approximation theorem.
+The final step of \cite{Landau2015Polynomial}: a vector in the span of finitely
+many matrix product states is one, and the last viable family has such a vector
+near the ground state.
 
 \begin{tntensors}
     \tndeclare{L_s}{mps, gray, wide=2, left=none}
@@ -22,23 +22,20 @@ does not appeal to a separate ground-state approximation theorem.
 \end{lemma}
 \begin{proof}
     \leanok
-    Write $v=\sum_{s\in S}c_ss$. At each internal cut $k$, the coefficient
-    matrix satisfies $M_k(v)=\sum_{s\in S}c_sM_k(s)$. Factoring each $M_k(s)=L_sR_s$
-    through a space of dimension $\operatorname{rank}M_k(s)$, for $i=4$ and $k=2$
+    Write $v=\sum_{s\in S}c_ss$ and factor the coefficient matrix $M_k(s)=L_sR_s$ at
+    an internal cut $k$ through a space of dimension $\operatorname{rank}M_k(s)$;
+    for $i=4$ and $k=2$,
     \begin{tnmath}
         \[ v = \sum_{s\in S} c_s\; \tn{ L_s & & R_s & \\ k : cut \on (2.5,.4)..(2.5,1.6) } . \]
     \end{tnmath}
-    Scalar multiplication
-    does not increase matrix rank and rank is subadditive under finite sums.
-    Therefore
+    Rank is subadditive, so
     \begin{align}
         \operatorname{rank}M_k(v)
         \le\sum_{s\in S}\operatorname{rank}M_k(s)
         \le|S|\max\{1,b\}.
     \end{align}
     The characterization of open-boundary MPS by their internal cut ranks gives
-    the assertion. Reading the left block as a chain is linear; if two members
-    become equal under this reading, the image family has smaller cardinality.
+    the assertion.
 \end{proof}
 
 \begin{lemma}[Normalized MPS witness from a viable final family]
@@ -75,8 +72,7 @@ does not appeal to a separate ground-state approximation theorem.
 \end{lemma}
 \begin{proof}
     \leanok
-    Its actual cardinality is at most $s$. Enlarge the finite-span bond bound
-    by this inequality.
+    The cardinality of the family is at most $s$.
 \end{proof}
 
 \begin{theorem}[Polynomial final bond at prescribed accuracy]

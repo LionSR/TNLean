@@ -1,32 +1,18 @@
 \section{Physical neighbouring-block operators on a periodic chain}
 \label{sec:hastings05_physical_periodic_pairs}
 
-This section constructs neighbouring-block filtered operators on a periodic chain
-from a finite-range Hermitian Hamiltonian and realizes the resulting dyadic
-projection hierarchy as a quantitative isometric binary-tree tensor network.
-Lemma~\ref{thm:hastings05_physical_periodic_pairs} treats a unique gapped ground
-vector on regular periodic blocks,
-Theorem~\ref{thm:hastings05_degenerate_periodic_pairs} extends the periodic pair
-family to an arbitrary $n$-dimensional gapped ground space using the uniform
-one-dimensional ring sphere bound
-(Lemma~\ref{lem:hastings05_periodic_ring_sphere}) and rank-$n$ spectral gap
-transfer (Lemma~\ref{lem:hastings05_projection_gap_transfer}),
-Theorem~\ref{thm:hastings05_hierarchy_ttn} constructs the isometric binary-tree
-tensor network of any nested dyadic projection hierarchy, and
-Theorem~\ref{thm:hastings05_physical_periodic_ttn} together with
-Corollary~\ref{cor:hastings05_unique_ground_periodic_ttn} realizes the physical
-periodic hierarchy with root bond dimension at most $2n$ (and at most $2$ for a
-unique ground state). Throughout, the checked statements preserve the companion
-corrections to~\cite{Hastings2006Solving}: the Gaussian filter variance
-normalization~\cite{gap:hastings05_truncated_dynamics}, the summed rather than
-per-site off-diagonal basis bound for $n>1$ (so that
-Theorem~\ref{thm:hastings05_physical_periodic_ttn} retains the local residual
-condition~(low) as a premise while
-Corollary~\ref{cor:hastings05_unique_ground_periodic_ttn} derives it
-unconditionally for $n=1$)~\cite{gap:hastings05_two_dim_ground_basis}, and the
-corrected norm-deficiency recurrence $2(3^{h+1}-1)e^{-r/8}$ together with the
-extra closing-link spectral window of the periodic
-hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
+This section builds neighbouring-block filtered operators on a periodic chain
+from a finite-range Hermitian Hamiltonian, and from their dyadic projection
+hierarchy an isometric binary tree of root bond dimension at most $2n$ for an
+$n$-dimensional ground space. Three points differ from~\cite{Hastings2006Solving}:
+the variance of the Gaussian filter~\cite{gap:hastings05_truncated_dynamics};
+for $n>1$ the off-diagonal basis bound is summed and not per site, so that the
+local residual condition~(low) is a premise of
+Theorem~\ref{thm:hastings05_physical_periodic_ttn}, while
+Corollary~\ref{cor:hastings05_unique_ground_periodic_ttn} derives it for
+$n=1$~\cite{gap:hastings05_two_dim_ground_basis}; and the norm deficiency
+$2(3^{h+1}-1)e^{-r/8}$, with one more spectral window for the closing
+link~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
 
 \begin{tntensors}
     \tndeclare{E_{m,2k},E_{m,2k+1}}{gate, yellow, up[heavy]}
@@ -85,19 +71,18 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
         \|M-H\|\le\varepsilon,\qquad
         M-(E_0-\varepsilon)I\ge\Delta(I-|\Omega\rangle\langle\Omega|).
     \]
-    This auxiliary treats the regular periodic blocking and unique ground-vector
-    case of~\cite[lines 285--387 and 609--639]{Hastings2006Solving};
-    Theorems~\ref{thm:hastings05_degenerate_periodic_pairs}--\ref{thm:hastings05_physical_periodic_ttn}
-    and Corollary~\ref{cor:hastings05_unique_ground_periodic_ttn} lift the
-    unique-ground-state and tensor-representation
-    restrictions~\cite{gap:hastings05_physical_periodic_pairs}.
+    This is~\cite[lines 285--387 and 609--639]{Hastings2006Solving} for regular
+    periodic blocks and a unique ground
+    vector~\cite{gap:hastings05_physical_periodic_pairs};
+    Theorem~\ref{thm:hastings05_degenerate_periodic_pairs} allows a degenerate
+    ground space.
 \end{lemma}
 \begin{proof}\leanok
     The selected generators act in the radius-$\ell$ balls. If a term is
     omitted, its centre is farther than $\ell-R$ from $i$; the triangle
     inequality gives distance at least $m$ between its support and that
     of $h_i$. The local-filter estimate and its ground-vector version
-    therefore apply with the actual omitted-shell count. Each coarse
+    therefore apply with the omitted-shell count. Each coarse
     edge receives exactly $2\ell$ filters, and the cyclic locality balls
     lie in its two blocks. Summing the local bounds gives the pair
     estimates and $\|M-H\|\le\varepsilon$. Finally
@@ -244,11 +229,9 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
         M-(E_0-\varepsilon)I & \ge \Delta(I-P_0).
         \label{eq:hastings05_deg_gap_transfer}
     \end{align}
-    As documented in~\cite{gap:hastings05_two_dim_ground_basis}, the recursive
-    ground-space basis gives the summed off-diagonal
-    control~(\ref{eq:hastings05_deg_offdiag_sum})--(\ref{eq:hastings05_deg_res_sum})
-    rather than per-site exponential decay when $n>1$, and uses the corrected
-    Gaussian variance normalization~\cite{gap:hastings05_truncated_dynamics}.
+    For $n>1$ the recursive ground-space basis controls only the sum of the
+    off-diagonal parts~\cite{gap:hastings05_two_dim_ground_basis}; the Gaussian
+    variance is the corrected one~\cite{gap:hastings05_truncated_dynamics}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings05_physical_periodic_pairs,lem:hastings05_periodic_ring_sphere,lem:hastings05_projection_gap_transfer}
@@ -312,21 +295,13 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
     isometry from~(\ref{eq:hastings05_proj_range_isometry}). Identifying
     $\mathcal{H}(B_{m+1,k})\cong\mathcal{H}(B_{m,2k})\otimes\mathcal{H}(B_{m,2k+1})$
     via the disjoint block splitting $B_{m+1,k}=B_{m,2k}\sqcup B_{m,2k+1}$,
-    define the three-leg merge tensor
-    $W_{m+1,k}:\C^{D_{m+1,k}}\to\C^{D_{m,2k}}\otimes\C^{D_{m,2k+1}}$ and the
-    bottom-up recursive tree contraction $T_{m,k}:\C^{D_{m,k}}\to\mathcal{H}(B_{m,k})$
-    by
-    \begin{align}
-        W_{m+1,k} & = (E_{m,2k}^\dagger\otimes E_{m,2k+1}^\dagger)E_{m+1,k},
-        \label{eq:hastings05_merge_tensor}                                   \\
-        T_{0,k}   & = E_{0,k},                                               \\
-        T_{m+1,k} & = (T_{m,2k}\otimes T_{m,2k+1})W_{m+1,k}.
-        \label{eq:hastings05_ttn_recursion}
-    \end{align}
-    In pictures, with the heavy wires for the sites of a block,
+    define the merge tensor $W_{m+1,k}$ and, from $T_{0,k}=E_{0,k}$ upwards, the
+    tree $T_{m,k}:\C^{D_{m,k}}\to\mathcal{H}(B_{m,k})$ by
     \begin{tnmath}
-        \[ W_{m+1,k} = \tn{ E_{m,2k}^\dagger & E_{m,2k+1}^\dagger \\ E_{m+1,k} : down=\C^{D_{m+1,k}} & }, \qquad\qquad
-            T_{m+1,k} = \tn{ T_{m,2k} & T_{m,2k+1} \\ W_{m+1,k} : down=\C^{D_{m+1,k}} & } . \]
+        \begin{gather}
+            W_{m+1,k} = \tn{ E_{m,2k}^\dagger : up=\C^{D_{m,2k}} & E_{m,2k+1}^\dagger : up=\C^{D_{m,2k+1}} \\ E_{m+1,k} : down=\C^{D_{m+1,k}} & }, \notag \\
+            T_{m+1,k} = \tn{ T_{m,2k} : up=B_{m,2k} & T_{m,2k+1} : up=B_{m,2k+1} \\ W_{m+1,k} : down=\C^{D_{m+1,k}} & } . \label{eq:hastings05_ttn_recursion}
+        \end{gather}
     \end{tnmath}
     When $\mathrm{blk}(i)<2^h$ for all $i\in\iota$, we have $B_{h,0}=\iota$,
     yielding the root contraction $T_h:\C^{D_{h,0}}\to\mathcal{H}$ by
@@ -385,16 +360,15 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
     Lemma~\ref{lem:hastings05_projection_gap_transfer} gives
     $D_{m,k}=\dim V_{m,k}\le\dim\mathcal{H}(B_{m,k})=d^{|B_{m,k}|}$.
     Injectivity of local operator placement lifts the nesting
-    identity~(\ref{eq:hastings05_dyadic_nesting}) to
-    $(P_{m,2k}^{\mathrm{loc}}\otimes P_{m,2k+1}^{\mathrm{loc}})P_{m+1,k}^{\mathrm{loc}}
-        =P_{m+1,k}^{\mathrm{loc}}$ under the block-splitting bijection. Using
+    identity~(\ref{eq:hastings05_dyadic_nesting}) to the factors of
+    $\mathcal{H}(B_{m+1,k})$. With
     $E_{m,j}E_{m,j}^\dagger=P_{m,j}^{\mathrm{loc}}$ and
-    $P_{m+1,k}^{\mathrm{loc}}E_{m+1,k}=E_{m+1,k}$ gives
+    $P_{m+1,k}^{\mathrm{loc}}E_{m+1,k}=E_{m+1,k}$,
     \begin{tnmath}
         \[ \tn{ E_{m,2k} & E_{m,2k+1} \\ W_{m+1,k} & }
             = \tn{ E_{m,2k} & E_{m,2k+1} \\ E_{m,2k}^\dagger & E_{m,2k+1}^\dagger \\ E_{m+1,k} & }
             = \tn{ P_{m,2k}^{\mathrm{loc}} & P_{m,2k+1}^{\mathrm{loc}} \\ E_{m+1,k} & }
-            = E_{m+1,k} . \]
+            \by{\eqref{eq:hastings05_dyadic_nesting}} \tn{ E_{m+1,k} & } . \]
     \end{tnmath}
     Since $E_{m,2k}\otimes E_{m,2k+1}$ and $E_{m+1,k}$ are isometries,
     multiplying on the left by its adjoint yields
@@ -468,10 +442,10 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
         D_{\mathrm{root}} & = \dim\ran(P_{\mathrm{close}}) \le 2n.
         \label{eq:hastings05_ttn_root_bond}
     \end{align}
-    The norm-deficiency bound and closing-link spectral window follow the
-    corrected periodic hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy},
-    while condition~(low) is retained as a premise for general
-    $n$~\cite{gap:hastings05_two_dim_ground_basis,gap:hastings05_hierarchical_energy}.
+    Condition~(low) is a premise for general
+    $n$~\cite{gap:hastings05_two_dim_ground_basis,gap:hastings05_hierarchical_energy};
+    the norm deficiency and the closing-link window are those of the corrected
+    hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hastings05_projection_gap_transfer,
@@ -509,9 +483,8 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
     $\Delta>0$, the periodic hierarchy projection $P_{\mathrm{close}}$ at
     radius $\ell$ (with $J_b=2\max(J,JC)$ and $r=\eta\ell$) admits an
     isometric binary-tree tensor-network realization with root bond dimension
-    $D_{\mathrm{root}}\le 2$, without assuming any local residual estimate
-    (using the corrected periodic hierarchy and Gaussian variance
-    normalization~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy,gap:hastings05_truncated_dynamics}).
+    $D_{\mathrm{root}}\le 2$, without any assumption on local
+    residuals~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy,gap:hastings05_truncated_dynamics}.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:hastings05_hierarchy_ttn,thm:hastings_periodic_unique_ground_hierarchy}

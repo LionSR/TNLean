@@ -1,14 +1,11 @@
 \section{A finite family of ground filters}
 \label{sec:huang_filter_family}
 
-The ground energy need not be known when the filters are chosen. For a
-positive nearest-neighbour chain, every eigenvalue has modulus at most the
-chain length. A mesh on this fixed interval therefore contains a sufficiently
-accurate estimate of the ground energy. Applying the Gaussian construction at
-every mesh point gives one finite family, chosen before the ground vector.
-The estimates below use the conservative parameters of
-Section~\ref{sec:huang_filter_parameters}; no sharper printed dependence on
-the inverse gap is asserted.
+The ground energy need not be known when the filters are chosen: for a positive
+nearest-neighbour chain it lies in $[-L,L]$, and a mesh on this interval contains
+an estimate that is accurate enough. The Gaussian filters at all mesh points are
+one finite family, chosen before the ground vector, with the conservative
+parameters of Section~\ref{sec:huang_filter_parameters}.
 
 \begin{tntensors}
     \tndeclare{Q_e}{gate, yellow, wide=5}
@@ -200,8 +197,7 @@ the inverse gap is asserted.
     rank bound. Whenever $S$ is half-viable for a unit ground vector
     satisfying the gap assumption, $T$ is $(i,c/L)$-viable for that vector.
     This is the existence form of
-    Lemma~\ref{thm:huang_positive_chain_error_reduction_factors}, with the
-    set $\{Au : A\in F,\ u\in S\}$ left unnamed.
+    Lemma~\ref{thm:huang_positive_chain_error_reduction_factors}.
 \end{lemma}
 \begin{proof}
     \leanok

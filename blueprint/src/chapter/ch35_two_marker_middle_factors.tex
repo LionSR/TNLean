@@ -1,9 +1,8 @@
 \section{Prescribed middle factors of polynomial coefficients}
 
-The algebraic statements in this section describe the ordered
-products used in \cite[Proposition~5.7]{Arad2016RigorousRG}.
-The middle operators are specified before the coefficients on the exterior
-factor. All products retain their order.
+The ordered products used in \cite[Proposition~5.7]{Arad2016RigorousRG}, with
+the middle operators specified before the coefficients on the exterior
+factor.
 An interval $\{0,\ldots,h-1\}$ is empty when $h=0$.
 
 \begin{tntensors}
@@ -32,14 +31,13 @@ and the left slices by $m$.
     Let $\mathcal I$ be finite, let $m,n$ be arbitrary sets, and let
     $C_\alpha$ be complex matrices indexed by $n$. Suppose that
     $M^{\mathrm R}_{ab}\in\spn_{\C}\{C_\alpha:\alpha\in\mathcal I\}$ for every $a,b\in m$.
-    There are matrices $L_\alpha$ indexed by $m$ such that
-    \begin{align}
-        M=\sum_{\alpha\in\mathcal I}L_\alpha\otimes C_\alpha.
-        \label{eq:two_marker_prescribed_span}
-    \end{align}
-    With the index $\alpha$ on the bond,
+    There are matrices $L_\alpha$ indexed by $m$ such that, with $\alpha$ on the bond,
     \begin{tnmath}
-        \[ \tn[up={a,x}, down={b,y}]{ M & } = \tn[up={a,x}, down={b,y}]{ L & C } . \]
+        \begin{equation}
+            \tn[up={a,x}, down={b,y}]{ M & } = \tn[up={a,x}, down={b,y}]{ L & C },
+            \qquad M=\sum_{\alpha\in\mathcal I}L_\alpha\otimes C_\alpha .
+            \label{eq:two_marker_prescribed_span}
+        \end{equation}
     \end{tnmath}
     For the opposite orientation, let $C_\alpha\in\C^{m\times m}$ for
     $\alpha\in\mathcal I$. If

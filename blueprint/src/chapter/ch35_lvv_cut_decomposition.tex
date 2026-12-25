@@ -1,9 +1,8 @@
 \section{Cut decompositions with bounded left factors}
 \label{sec:lvv_cut_decomposition}
 
-The error-reduction decomposition in \cite{Landau2015Polynomial}
-can be chosen so that its left factors
-retain every earlier operator-Schmidt rank bound of the original operator.
+The left factors in the decomposition of \cite{Landau2015Polynomial} can be chosen
+so that they keep every earlier operator-Schmidt rank bound.
 
 \begin{tntensors}
     \tndeclare{K}{gate, gray, wide=3}
@@ -16,13 +15,14 @@ retain every earlier operator-Schmidt rank bound of the original operator.
     \label{def:lvv_operator_right_contraction}
     \lean{Matrix.operatorRightContraction}
     \leanok
-    For finite configuration spaces $X,Y$, an operator $K$ on
-    $\mathbb C^X\otimes\mathbb C^Y$ and a linear functional
-    $\varphi:\operatorname{Mat}_Y(\mathbb C)\to\mathbb C$, define
-    \begin{align}
-        C_\varphi(K)(x,x')=\varphi\bigl(K_{x,x'}\bigr),
-    \end{align}
-    where $K_{x,x'}(y,y')=K((x,y),(x',y'))$ is the right operator block.
+    For finite configuration spaces $X,Y$, let $K$ be an operator on
+    $\mathbb C^X\otimes\mathbb C^Y$ and $\varphi$ a linear functional on
+    $\operatorname{Mat}_Y(\mathbb C)$, so that $\varphi(M)=\tr(\Phi M)$ for a matrix
+    $\Phi$. The right contraction is $C_\varphi(K)(x,x')=\varphi(K_{x,x'})$, where
+    $K_{x,x'}(y,y')=K((x,y),(x',y'))$ is the right operator block:
+    \begin{tnmath}
+        \[ C_\varphi(K) = \tn[up=X]{ | & \ulcorner & \urcorner \\ | & \Phi & | \\ K : wide=2 & & | \\ | & \llcorner & \lrcorner } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A shortest decomposition by right contractions]
@@ -39,10 +39,9 @@ retain every earlier operator-Schmidt rank bound of the original operator.
 \end{lemma}
 \begin{proof}
     \leanok
-    Let $S$ be the span of the actual right blocks of $K$, and choose a basis
-    $B_1,\ldots,B_d$ of $S$. Extend its coordinate functionals linearly to the
-    full right matrix space. Basis reconstruction gives
-    $K_{x,x'}=\sum_j\varphi_j(K_{x,x'})B_j$ at every pair $x,x'$.
+    Let $B_1,\ldots,B_d$ be a basis of the span of the right blocks of $K$, and
+    extend its coordinate functionals to all right matrices. Then
+    $K_{x,x'}=\sum_j\varphi_j(K_{x,x'})B_j$ for all $x,x'$.
 \end{proof}
 
 \begin{lemma}[Earlier ranks survive right contraction]
@@ -63,18 +62,15 @@ retain every earlier operator-Schmidt rank bound of the original operator.
 \end{lemma}
 \begin{proof}
     \leanok
-    Take a shortest decomposition $K=\sum_a L_a\otimes Y_a$ across
-    $X\mid YZ$, and write $\varphi(M)=\tr(\Phi M)$ with a matrix $\Phi$ on the
-    factor $Z$. Linearity gives
-    $C_\varphi(K)=\sum_aL_a\otimes C_\varphi(Y_a)$, a decomposition of the
-    same length:
+    A shortest decomposition $K=\sum_a L_a\otimes Y_a$ across $X\mid YZ$ gives one
+    of the same length:
     \begin{tnmath}
         \[ C_\varphi(K)
             = \tn[up={X,Y}]{ | & | & \ulcorner & \urcorner \\ | & | & \Phi & | \\ K & & & | \\ | & | & \llcorner & \lrcorner }
             = \sum_a \tn[up={X,Y}]{ | & | & \ulcorner & \urcorner \\ | & | & \Phi & | \\ L_a & Y_a & & | \\ | & | & \llcorner & \lrcorner } \]
     \end{tnmath}
-    For the regional statement, identify the three factors with
-    configurations on $A$, on $B\setminus A$ and on $B^c$.
+    For the regional statement, take the configurations on $A$, on $B\setminus A$
+    and on $B^c$.
 \end{proof}
 
 \begin{lemma}[Left-chain coordinates preserve internal operator ranks]
@@ -83,14 +79,11 @@ retain every earlier operator-Schmidt rank bound of the original operator.
     \leanok
     Let $k\le i\le L$. Reading an operator on the first $i$ sites as an
     operator on an $i$-site chain preserves its rank across the cut after $k$
-    sites. More precisely, this rank equals its rank across the split of the
-    original first $i$ sites into the first $k$ and the remaining $i-k$ sites.
+    sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    The site inclusions give separate bijections on the two configuration
-    spaces. Reindexing by these bijections preserves the rank of a product
-    decomposition in both directions.
+    The two configuration spaces are relabelled by bijections.
 \end{proof}
 
 \begin{definition}[The chosen left factors at a cut]
@@ -129,9 +122,8 @@ retain every earlier operator-Schmidt rank bound of the original operator.
 \end{lemma}
 \begin{proof}
     \leanok
-    Take the chosen factors of Definition~\ref{def:lvv_cut_left_factors}. For each
-    $k<i$, contraction of the sites right of $i$ does not increase the rank
-    across $k$. The same chosen factors therefore satisfy all the earlier
-    bounds simultaneously. The coordinate identification gives the left-chain
-    formulation.
+    Take the chosen factors of Definition~\ref{def:lvv_cut_left_factors}. By
+    Lemma~\ref{thm:lvv_right_contraction_rank} they satisfy the earlier bounds at
+    every $k<i$, and Lemma~\ref{thm:lvv_left_operator_rank_coordinates} reads them
+    on the left chain.
 \end{proof}

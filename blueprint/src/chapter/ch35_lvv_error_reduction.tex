@@ -1,13 +1,12 @@
 \section{Error reduction for viable sets}
 \label{sec:lvv_error_reduction}
 
-The error-reduction argument of Landau, Vazirani and
+The error reduction of Landau, Vazirani and
 Vidick~\cite[Claim~2.11, source lines 580--592]{Landau2015Polynomial} applies
 the left factors of an approximate ground projection to a viable set.
-Lemma~\ref{thm:lvv_mps_error_reduction} is the deterministic part of this
-claim: it takes the operator approximation as a hypothesis and does not
-construct the sampled operator. Normalizing its output requires the lower norm
-estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
+Lemma~\ref{thm:lvv_mps_error_reduction} takes the approximate projection as a
+hypothesis. Its output can be normalized because of the lower norm estimate
+in~\cite{gap:lvv13_error_reduction_witness_norm}.
 
 \begin{tntensors}
     \tndeclare{\psi}{state, gray, wide=4}
@@ -49,18 +48,14 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
 \end{lemma}
 \begin{proof}
     \leanok
-    In cut coordinates, applying $A\otimes B$ sends a coefficient matrix
-    $M$ to $AMB^{\mathsf T}$. Summing over $j$ in
+    Since $A\otimes B$ sends a coefficient matrix $M$ to $AMB^{\mathsf T}$,
     \begin{tnmath}
         \[ K\psi = \sum_{j\in J}\tn{ A_j & & B_j & \\ \psi & & & } \]
     \end{tnmath}
-    gives (\ref{eq:lvv_error_reduction_cut_matrix}).
-    Each column on the right side of
-    (\ref{eq:lvv_error_reduction_cut_matrix}) is a linear combination of
-    $A_j$ applied to columns of $M_i(\psi)$. Those columns belong to
-    $\operatorname{Span}(S)$, and $A_j\operatorname{Span}(S)$ is contained in
-    $\operatorname{Span}(S')$. The cardinality bound follows from the map
-    $(j,s)\mapsto A_js$ on $J\times S$.
+    is (\ref{eq:lvv_error_reduction_cut_matrix}). Its columns are linear combinations
+    of $A_j$ applied to columns of $M_i(\psi)$, which belong to
+    $\operatorname{Span}(S)$. The map $(j,s)\mapsto A_js$ on $J\times S$ gives the
+    cardinality.
 \end{proof}
 
 \begin{lemma}[Size, bonds and viability after error reduction]
@@ -165,15 +160,12 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
     Factor the input coefficient matrix through its Schmidt-rank space
     and expand the operator into a minimal sum of product operators.
     The output coefficient matrix factors through the product of the two
-    index spaces. Its rank is bounded by their product. On the first $i$ sites
-    the two bonds at a cut form one bond of dimension at most $D\max(1,b)$,
+    index spaces, on the first $i$ sites
     \begin{tnmath}
         \[ \tn[left=none, right=none, up={1,2,i}]{ K_1 & K_2 & \cdots & K_i \\ M_1 & M_2 & \cdots & M_i \\ : cut \on (2.5,.4)..(2.5,2.6) } \]
     \end{tnmath}
-    Apply the
+    with a bond of dimension at most $D\max(1,b)$. Apply the
     characterization of open MPS by the ranks of all internal cuts.
-    Numbering the left block commutes with the matrix action, since it
-    only changes the summation index in each matrix-vector product.
 \end{proof}
 
 \begin{lemma}[Error reduction with a positive ground amplitude]

@@ -7,16 +7,15 @@
     \leanok
     \uses{def:physical_ff_regional_truncation}
     Restriction to the bonds internal to $J=[a,b)$ preserves each
-    designated bond support. The corresponding actual parity products
+    designated bond support. The corresponding parity products
     $Q_0,Q_1$ are supported on $J$. More generally, a parity product is
     supported on any common support of its selected terms.
 \end{lemma}
 \begin{proof}
     \leanok
-    Every retained bond $\{i,i+1\}$ is contained in $J$; omitted terms
+    Every retained bond $\{i,i+1\}$ is contained in $J$, and omitted terms
     vanish. Apply the product-support
-    lemma~\cite[``Support of complementary products'']{QICLean2026Blueprint}. No projection,
-    commutation or positivity assumption is needed.
+    lemma~\cite[``Support of complementary products'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Ranks of the two actual parity products]
@@ -27,7 +26,7 @@
     \leanok
     \uses{thm:physical_regional_parity_support}
     Let $q\ge1$ and let $h_i$ be arbitrary nearest-neighbour supported
-    operators. At any site cut, each actual parity product has operator
+    operators. At any site cut, each parity product has operator
     Schmidt rank at most $q^2$. The parity not containing the possible
     crossing bond has rank at most one. Consequently
     \begin{align*}
@@ -36,13 +35,9 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Follow the actual ordered product up to the cut. Every noncrossing
-    complementary factor has rank at most one. Before the unique possible
-    crossing bond, their product therefore has rank at most one. The
-    crossing complementary factor has rank at most $q^2$, by its two-site
-    support. Every later factor again has rank at most one. The other
-    parity contains no crossing factor. Apply the product inequality
-    at each step. Cuts at the endpoints contain no crossing bond.
+    A complementary factor that does not cross the cut has rank at most one. The
+    only possible crossing bond gives a factor of rank at most $q^2$, by its two-site
+    support, in one of the two parities. Ranks are submultiplicative.
 \end{proof}
 
 \begin{lemma}[Corrected cut rank of the actual regional truncation]
@@ -50,31 +45,27 @@
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalFrustrationFreeTruncation_le}
     \leanok
     \uses{def:physical_ff_regional_truncation,thm:physical_regional_parity_support,thm:physical_parity_product_cut_rank}
-    For arbitrary nearest-neighbour supported operators, the actual
+    For arbitrary nearest-neighbour supported operators, the
     regional truncated operator satisfies, at every cut,
     \begin{align*}
         \operatorname{OSR}(\widetilde H_J)\le q^2+3.
     \end{align*}
-    This includes empty intervals, endpoint cuts, zero local dimension
-    and the empty chain. It corrects the false additive constant in
-    \cite[Section~6.1]{Arad2016RigorousRG}; the printed $q^2+2$ assertion
-    and its nondegenerate counterexample are recorded in
+    Intervals and chains may be empty, and $q=0$ is allowed. The printed bound
+    $q^2+2$ of
+    \cite[Section~6.1]{Arad2016RigorousRG} is false; its counterexample is recorded in
     \cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{lemma}
 \begin{proof}
     \leanok
-    Split the actual exterior bond sum into its left, right and possible
+    Split the exterior bond sum into its left, right and possible
     crossing terms. If no exterior term crosses the cut, combine $2I$
     with the left sum. These two one-sided terms have total rank at most
-    two. The two actual parity products contribute at most $q^2+1$.
-    Hence their sum has rank at most $q^2+3$.
+    two, and the two parity products contribute at most $q^2+1$.
 
-    If an exterior bond crosses, $J$ lies entirely on one side of that
-    cut. Both actual parity complements can be combined with that side's
+    If an exterior bond crosses, $J$ lies on one side of the
+    cut. Both parity complements are combined with that side's
     exterior sum. The two one-sided sums contribute at most two and the
-    crossing bond at most $q^2$, giving the stronger $q^2+2$ bound in this
-    case. No decomposition or rank estimate is assumed: each piece is
-    the corresponding actual bond sum or parity product.
+    crossing bond at most $q^2$, which gives $q^2+2$.
 
     For $q=0$ on a nonempty chain the configuration space is empty and
     every matrix vanishes. On the empty chain the original sum vanishes
@@ -185,24 +176,19 @@
     \begin{align*}
         \operatorname{OSR}(\widetilde H_J) = 7 = 2^2 + 3.
     \end{align*}
-    Consequently, there exists a frustration-free eight-qubit ($q=2$)
-    nearest-neighbour chain whose bond terms are nonzero orthogonal
-    projections of operator norm one, with unique ground state and exact
-    spectral gap one both before and after regional truncation on
-    $J=[1,7)$, whose truncated Hamiltonian has operator Schmidt rank
-    strictly greater than $q^2+2=6$ across the cut $[0,4)$. In
-    particular, Lemma~\ref{thm:physical_ff_regional_corrected_rank} is
-    sharp and the printed $q^2+2$ bound in
-    \cite[Section~6.1]{Arad2016RigorousRG} is false
+    So the bound of Lemma~\ref{thm:physical_ff_regional_corrected_rank} is attained,
+    and the bound $q^2+2=6$ of
+    \cite[Section~6.1]{Arad2016RigorousRG} fails, for a frustration-free chain of
+    nonzero orthogonal projections with unique ground state and spectral gap one both
+    before and after the truncation
     \cite{gap:alvv16_frustration_free_truncation_rank}.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{lem:physical_ff_rank_counterexample_spectrum, thm:physical_ff_regional_corrected_rank}
-    Expanding the projection $I-h_3$ on the bond at the cut in four products of
-    single-site matrices writes $\widetilde H_J$ as a sum of seven tensor products.
-    The rank is seven because the seven left factors, and likewise the seven right
-    factors, are linearly independent.
+    Expanding $I-h_3$ in four products of single-site matrices writes
+    $\widetilde H_J$ as a sum of seven tensor products, with linearly independent left
+    factors and linearly independent right factors.
 
     The upper bound $\operatorname{OSR}(\widetilde H_J)\le 2^2+3=7$ is
     Lemma~\ref{thm:physical_ff_regional_corrected_rank}. For the lower

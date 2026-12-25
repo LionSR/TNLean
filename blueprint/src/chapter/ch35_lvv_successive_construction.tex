@@ -2,16 +2,12 @@
 \label{sec:lvv_successive_construction}
 
 Fix a local dimension $q\ge2$ and a gap parameter $\Delta>0$.
-The construction below follows the induction of \cite{Landau2015Polynomial},
-with the independent trimming radius corrected as
-in~\cite{gap:lvv13_trimming_radius}. The cardinality constants use the
-stated constant-cut estimate and corrected net exponent
-of~\cite{gap:lvv13_constant_bond}. Error reduction uses the finite Gaussian
-construction of \cite[Section~5.4, Lemmas~18--19]{Huang2015GroundState}.
-This permits arbitrary ground energy, unlike the uniform polynomial
-estimate for the original power sampler; the distinction is explained
-in~\cite{gap:lvv13_runtime_ground_energy}.
-All polynomial bounds have the quantitative scope specified in those constructions.
+This is the induction of \cite{Landau2015Polynomial}, with the corrected trimming
+radius of~\cite{gap:lvv13_trimming_radius} and the constant-cut estimate and net
+exponent of~\cite{gap:lvv13_constant_bond}. Error reduction uses the finite Gaussian
+construction of \cite[Section~5.4, Lemmas~18--19]{Huang2015GroundState}, which allows
+any ground energy, unlike the uniform polynomial estimate for the power
+sampler~\cite{gap:lvv13_runtime_ground_energy}.
 
 \begin{definition}[Successive size and bond budgets]
     \label{def:lvv_successive_budgets}
@@ -56,12 +52,9 @@ All polynomial bounds have the quantitative scope specified in those constructio
 \end{lemma}
 \begin{proof}
     \leanok
-    The energy count and rank product have a uniform natural-coefficient
-    polynomial bound. So does the corrected reference trimming radius, after
-    taking a natural ceiling of its coefficient. Multiply these bounds by the
-    fixed size coefficient and the power $L^p$. Products of the resulting two
-    polynomial bounds control both budgets and their final-span product. Taking
-    maxima with one also covers the scalar initial family.
+    The energy count, the filter rank and the trimming radius have uniform
+    polynomial bounds with natural coefficients. Products of such bounds, and their
+    maxima with one, are of the same form.
 \end{proof}
 
 \begin{tntensors}
@@ -160,8 +153,7 @@ All polynomial bounds have the quantitative scope specified in those constructio
     For every unit ground vector $\Gamma$ with projector gap $\Delta$,
     $(i-1,c_\Delta/L)$-viability of $S$ implies $(i,c_\Delta/L)$-viability of $T$.
     This is the existence form of
-    Lemma~\ref{thm:lvv_complete_successive_step_factors}, with the step
-    left unnamed.
+    Lemma~\ref{thm:lvv_complete_successive_step_factors}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -184,8 +176,7 @@ All polynomial bounds have the quantitative scope specified in those constructio
     $S_0$ is the scalar singleton on the empty cut, and for $i+1\le L$ the
     family $S_{i+1}$ is the step of the sweep applied to $S_i$. Beyond the
     chain the families are empty. The sweep is a function of the interaction
-    and the gap parameter alone, chosen before any ground energy or ground
-    vector.
+    and the gap parameter alone.
 \end{definition}
 
 \begin{lemma}[The sweep produces viable families of polynomial size]
@@ -202,11 +193,9 @@ All polynomial bounds have the quantitative scope specified in those constructio
 \begin{proof}
     \leanok
     Induct on the cut. At the empty cut the scalar singleton has one member,
-    whose only internal cut has rank one, and $\Gamma$ itself witnesses its
-    viability. At a positive cut, the family is the step of the sweep applied
-    to the previous family, whose cardinality and bond bounds are those of the
-    step; viability follows from that of the previous family by
-    Lemma~\ref{thm:lvv_complete_successive_step_factors}.
+    whose only internal cut has rank one, and $\Gamma$ is its own witness. At a
+    positive cut, the cardinality and bond bounds are those of the step, and
+    viability is Lemma~\ref{thm:lvv_complete_successive_step_factors}.
 \end{proof}
 
 \begin{lemma}[One recursively chosen viable sequence]
@@ -246,7 +235,7 @@ All polynomial bounds have the quantitative scope specified in those constructio
     Suppose $\|\Gamma\|=1$, $H\Gamma=E_0\Gamma$ and
     $H-E_0I\ge\Delta(I-|\Gamma\rangle\langle\Gamma|)$. Then every $S_i$ is
     $(i,c_\Delta/L)$-viable, and there is a vector $\psi$ in the span of the
-    actual final family, read on the full chain, such that
+    final family, read on the full chain, such that
     \begin{align}
         \|\psi\|=1,\qquad
         |\langle\psi,\Gamma\rangle|\ge1-c_\Delta/L.
@@ -255,14 +244,10 @@ All polynomial bounds have the quantitative scope specified in those constructio
 \end{theorem}
 \begin{proof}
     \leanok
-    Choose the polynomial budgets first. Enlarge the explicit budgets of the
-    sweep and of the filter factors to this polynomial at each cut.
-    At the final cut, the right configuration space is one-dimensional. Thus
-    a normalized viable witness belongs to the span of the actual $S_L$ in
-    full-left coordinates. Pull it back by the coordinate isometry, preserving
-    norm and overlap. The finite-span rank estimate bounds its MPS bond by
-    $s_L\max\{1,b_L\}$, already controlled by the same polynomial.
+    Choose $P,d$ from Lemma~\ref{thm:lvv_successive_polynomial_budgets}.
+    At the final cut, the right configuration space is one-dimensional, so a
+    normalized viable witness belongs to the span of $S_L$, and reading it on the
+    chain preserves norm and overlap. The finite-span rank estimate bounds its MPS
+    bond by $s_L\max\{1,b_L\}$.
 \end{proof}
 
-The conclusion states the overlap precision $1-c_\Delta/L$ and the displayed
-polynomial existence bounds. It makes no computational running-time assertion.

@@ -1,10 +1,9 @@
 \section{Physical propagation on the explicit grid}
 \label{sec:huang_physical_propagation}
 
-The following construction applies to the original nearest-neighbor interactions.
-It supplies the full-chain propagator approximation used in
-\cite[Section 5.4, Lemma 19]{Huang2015GroundState}, following
-\cite[Figure 2 and equations (2)--(13)]{Osborne2006Dynamics}.
+The approximate propagator of \cite[Section 5.4, Lemma 19]{Huang2015GroundState},
+after \cite[Figure 2 and equations (2)--(13)]{Osborne2006Dynamics}, for the
+original nearest-neighbour interactions.
 
 \begin{tntensors}
     \tndeclare{e^{-itA_0},e^{-itA_1},e^{-itA_2}}{gate, blue, wide=4}
@@ -52,10 +51,8 @@ It supplies the full-chain propagator approximation used in
 \end{lemma}
 \begin{proof}
     \leanok
-    The explicit edge classification separates the original edge indices into
-    internal and boundary edges. Group the internal terms by their unique owners.
-    Distinct boundaries give distinct omitted edges. Support and Hermiticity are
-    preserved under finite sums.
+    Each edge lies in one block or is a boundary edge; group the former by their
+    blocks. Finite sums preserve support and Hermiticity.
 \end{proof}
 
 \begin{lemma}[Exact evolution of the retained interaction]
@@ -69,15 +66,14 @@ It supplies the full-chain propagator approximation used in
     \[
         e^{itA}=\prod_j e^{itA_j}.
     \]
-    Each factor is supported on its actual block. More generally, the exponential
+    Each factor is supported on its block. More generally, the exponential
     path of a supported operator remains supported on the same region.
 \end{lemma}
 \begin{proof}
     \leanok
-    Operators with disjoint supports commute. The exponential of a finite sum of
-    commuting operators factors into their ordered exponentials. An exponential
-    commutes with every operator commuting with its generator; the complementary
-    commutant characterization gives the support assertion.
+    Operators with disjoint supports commute, so the exponential of their sum
+    factors. An exponential commutes with every operator commuting with its
+    generator, in particular with all operators on the complement of its support.
 \end{proof}
 
 \begin{lemma}[Derived localization of the omitted interactions]
@@ -100,7 +96,7 @@ It supplies the full-chain propagator approximation used in
     The retained original terms are obtained by replacing precisely the omitted
     terms by zero. At most two designated supports meet any site, so their site
     norm budget is at most two. If $\mathbb E_{K_k}$ is the normalized site expectation
-    onto the actual radius-$r$ buffer, then
+    onto the radius-$r$ buffer, then
     \[
         \|e^{isA}B_ke^{-isA}-\mathbb E_{K_k}(e^{isA}B_ke^{-isA})\|
         \le C e^{v|s|-r/2}.
@@ -108,10 +104,9 @@ It supplies the full-chain propagator approximation used in
 \end{lemma}
 \begin{proof}
     \leanok
-    Apply the chain Lieb--Robinson localization bound to the retained original
-    nearest-neighbor terms. The site budget is two, the omitted term has norm at
-    most one, and its designated pair has at most two sites. The exact neighborhood
-    identity identifies the localization region with $K_k$.
+    Apply the chain Lieb--Robinson localization bound to the retained terms: the
+    site budget is two, the omitted term has norm at most one, and its pair has at
+    most two sites. The localization region is $K_k$.
 \end{proof}
 
 \begin{definition}[The two-layer grid propagator]
@@ -122,17 +117,14 @@ It supplies the full-chain propagator approximation used in
     \uses{def:qc_disjoint_projected_propagator,thm:huang_grid_exact_evolution}
     Let $w>0$ and $r\ge0$. The grid propagator $K(t)$ is the product of the
     block evolutions $e^{-itH_j}$ of the retained Hamiltonian, in order,
-    followed by the ordered product of the projected propagators
+    followed by the ordered product of the projected propagators $V_k$
     (Definition~\ref{def:qc_disjoint_projected_propagator}) of the omitted
     boundary terms on their buffers. For three blocks of width $w=4$ and $r=0$,
-    with the projected propagators $V_0,V_1$ of the two boundary terms,
     \begin{tnmath}
         \[ K(t) = \tn[upward]{ e^{-itA_0} & & & & e^{-itA_1} & & & & e^{-itA_2} & & & \\
                 & & & V_0 & & & & V_1 & & & & \\
                 c_0 : cut \on (4.5,.4)..(4.5,2.6) \\ c_1 : cut \on (8.5,.4)..(8.5,2.6) } \]
     \end{tnmath}
-    For $2r+2\le w$ it satisfies the error
-    and rank bounds of Lemma~\ref{thm:huang_grid_propagator} below.
 \end{definition}
 
 \begin{lemma}[One physical two-layer approximation at every cut]
@@ -150,12 +142,11 @@ It supplies the full-chain propagator approximation used in
 \end{lemma}
 \begin{proof}
     \leanok
-    Take the grid propagator of Definition~\ref{def:huang_grid_propagator}.
-    The projected propagators on the disjoint boundary buffers have an ordered
-    product that approximates the full relative evolution with
-    error bounded by $|t|$ times the sum of the generator errors. Multiply by the
-    exact retained evolution, written as its actual block product. This is a product
-    of two disjoint interval layers of widths $w$ and $2r+2$, giving the rank bound.
+    Take the grid propagator of Definition~\ref{def:huang_grid_propagator}. The
+    product of the projected propagators approximates the relative evolution with
+    error at most $|t|$ times the sum of the generator errors, and the retained
+    evolution is exact. The two layers have disjoint intervals of widths $w$ and
+    $2r+2$, which gives the rank bound.
 \end{proof}
 
 \begin{lemma}[Explicit radius at prescribed accuracy]
@@ -192,8 +183,7 @@ It supplies the full-chain propagator approximation used in
     For $T\ge0$ and $\varepsilon>0$, the physical chain propagator is the grid
     propagator of Definition~\ref{def:huang_grid_propagator} with the radius
     $r$ of Lemma~\ref{thm:huang_propagation_radius} and width $w=2r+2$. For
-    positive contractions $0\le h_i\le I$ the Hermiticity of the terms is
-    derived, and the propagator satisfies the bounds of
+    positive contractions $0\le h_i\le I$ it satisfies the bounds of
     Lemma~\ref{thm:huang_physical_propagation} below.
 \end{definition}
 
@@ -210,9 +200,8 @@ It supplies the full-chain propagator approximation used in
         \|e^{-itH}-K(t)\|\le\varepsilon\quad (|t|\le T),\qquad
         \operatorname{OSR}_k(K(t))\le q^{8r+8}\quad(t\in\mathbb R, k\ge0).
     \]
-    The same conclusion holds for arbitrary Hermitian nearest-neighbor terms
-    with norms at most one. No partition, supported propagator or localization
-    error is assumed as additional input.
+    The same holds for arbitrary Hermitian nearest-neighbor terms with norms at
+    most one.
 \end{lemma}
 \begin{proof}
     \leanok

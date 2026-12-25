@@ -205,25 +205,17 @@
     $k_0=\lceil\exp(2S_{\max})/2\rceil$, for every $k'\ge k_0$ sequential
     truncation gives an open-boundary MPS $\Phi$ of bond dimension at most $k'$
     satisfying (\ref{eq:hastings_mps_from_entropy}).
-    For $D=1$ the exponent is read as $0$; the bound then holds because
-    $\Phi=\Omega$, as in Lemma~\ref{thm:hastings_mps_from_entropy}.
-    Lemma~1 is a hypothesis here, as in
-    Lemma~\ref{thm:hastings_area_law_from_factorization}. With Lemma~1
-    supplied for the gapped ground state, this is the conclusion of the section
-    on matrix product states of \cite{Hastings2007AreaLaw}.
-    Lemma~\ref{thm:hastings_mps_gapped_chain} gives this approximation at the
-    printed rate $\xi'=6\zeta$ for the enlarged length
-    $\zeta=\tfrac54\hat\xi$, with $C_1$ polynomial in $\zeta$. The length
-    $\zeta$ is the length of the admissible physical pair in
-    Lemma~\ref{thm:hastings_source_lengths}; its velocity contains a
-    gap-dependent term. Theorem~\ref{thm:hastings_mps_source} uses instead
-    a velocity proportional to the interaction strength and the printed
-    entropy maximum at the common source length. The auxiliary threshold
-    here retains the corrected fixed-length entropy bound
-    \cite{gap:hastings07_lemma1_decay_length,gap:hastings07_doubling_constants}.
-    The error is measured in
-    the squared norm~\cite{gap:hastings07_mps_error_measure}, and the constant
-    is that of Lemma~\ref{thm:hastings_schmidt_tail_rpow}
+    For $D=1$ the exponent is read as $0$, and $\Phi=\Omega$.
+    Lemma~1 is a hypothesis here; Lemma~\ref{thm:hastings_mps_gapped_chain}
+    supplies it at the printed rate $\xi'=6\zeta$ for the enlarged length
+    $\zeta=\tfrac54\hat\xi$ of Lemma~\ref{thm:hastings_source_lengths}, whose
+    velocity contains a gap-dependent term, with $C_1$ polynomial in $\zeta$ and
+    the corrected fixed-length entropy
+    bound~\cite{gap:hastings07_lemma1_decay_length,gap:hastings07_doubling_constants}.
+    Theorem~\ref{thm:hastings_mps_source} has a velocity proportional to the
+    interaction and the printed entropy maximum. The error is a squared
+    norm~\cite{gap:hastings07_mps_error_measure}, with the constant of
+    Lemma~\ref{thm:hastings_schmidt_tail_rpow}
     \cite{gap:hastings07_schmidt_tail_constant}.
 \end{lemma}
 \begin{proof}\leanok
@@ -247,15 +239,12 @@
     $L$ sites of local dimension $D\ge1$ and every $k'\ge k_0$ admit an
     open-boundary MPS $\Phi$ of bond dimension at most $k'$ satisfying
     (\ref{eq:hastings_mps_from_entropy}).
-    For $D=1$ the exponent is read as $0$; the bound then holds because
-    $\Phi=\Omega$, as in Lemma~\ref{thm:hastings_mps_from_entropy}.
+    For $D=1$ the exponent is read as $0$, and $\Phi=\Omega$.
     The constants depend only on $R$, $J/\Delta E$ and $D$, not on $L$.
-    This is an auxiliary approximation estimate. Its physical propagation
-    velocity includes a gap-dependent term, and its entropy threshold is
-    the corrected auxiliary bound at $\zeta$.
-    Theorem~\ref{thm:hastings_mps_source} instead uses an
-    interaction-proportional velocity and the printed entropy maximum at
-    one common source length. The error here is the squared
+    The propagation velocity contains a gap-dependent term, and the entropy
+    threshold is the corrected bound at $\zeta$;
+    Theorem~\ref{thm:hastings_mps_source} has a velocity proportional to the
+    interaction and the printed entropy maximum. The error is a squared
     norm~\cite{gap:hastings07_mps_error_measure}, with the constant of
     Lemma~\ref{thm:hastings_schmidt_tail_rpow}
     \cite{gap:hastings07_schmidt_tail_constant}.
@@ -280,16 +269,13 @@
     $L$ sites of local dimension $D\ge1$ and every $k'\ge k_0$ admit an
     open-boundary MPS $\Phi$ of bond dimension at most $k'$ satisfying
     (\ref{eq:hastings_mps_from_entropy}).
-    For $D=1$ the exponent is read as $0$; the bound then holds because
-    $\Phi=\Omega$, as in Lemma~\ref{thm:hastings_mps_from_entropy}.
+    For $D=1$ the exponent is read as $0$, and $\Phi=\Omega$.
     The constants depend only on $R$, $\kappa$, $J/\Delta E$ and $D$, not on
-    $L$, and $C_1$ is polynomial in $\hat\xi$. This is the form at the length
-    $\hat\xi$, at any rate $\xi'=\kappa\hat\xi$ with $\kappa>6$; the printed
-    rate is Lemma~\ref{thm:hastings_mps_gapped_chain}. The physical pair giving $\hat\xi$ is identified in
-    Lemma~\ref{thm:hastings_source_lengths}; the fixed-length strict rate is
-    recorded in~\cite{gap:hastings07_gaussian_average_exponent}.
-    The error is measured in the squared
-    norm~\cite{gap:hastings07_mps_error_measure}, and the constant is that of
+    $L$, and $C_1$ is polynomial in $\hat\xi$. The length $\hat\xi$ is that of
+    Lemma~\ref{thm:hastings_source_lengths}, and the rate is strictly above the
+    printed one~\cite{gap:hastings07_gaussian_average_exponent}, which is
+    Lemma~\ref{thm:hastings_mps_gapped_chain}. The error is a squared
+    norm~\cite{gap:hastings07_mps_error_measure}, with the constant of
     Lemma~\ref{thm:hastings_schmidt_tail_rpow}
     \cite{gap:hastings07_schmidt_tail_constant}.
 \end{lemma}

@@ -1,9 +1,8 @@
 \section{Buffered spectra of the constructed regional approximation}
 \label{sec:regional_soft_spectral}
 
-The represented Hermitian approximation can be fixed before all spectral
-cutoffs and buffers. This gives the following auxiliary for the
-approximating Hamiltonian in the efficient-filter construction of
+One Hermitian matrix product operator serves all spectral cutoffs and buffers in the
+efficient-filter construction of
 Arad, Landau, Vazirani and Vidick~\cite[lines 1412--1420 and 1446--1457]{Arad2016RigorousRG}.
 
 \begin{lemma}[One represented approximation for every buffered cutoff]
@@ -31,15 +30,10 @@ Arad, Landau, Vazirani and Vidick~\cite[lines 1412--1420 and 1446--1457]{Arad201
 \end{lemma}
 \begin{proof}\leanok
     Construct $T$ using Lemma~\ref{lem:regional_soft_hermitian_mpo}.
-    Its norm bound gives $\|T\|\leq U$, so both spectra lie above $-U$.
-    Apply the two directed buffered comparisons from the companion
-    matrix theory to $G$ and $T$. They use the same lower endpoint,
-    window count and loss, and place no further condition on $T$.
+    Then $\|T\|\leq U$, so both spectra lie above $-U$.
+    Apply the two directed buffered comparisons of the companion
+    volume to $G$ and $T$.
 \end{proof}
 
-This compares the actual regional soft sum with its represented
-approximation. It does not establish the comparison with the original
-Hamiltonian or the final efficient-filter theorem. The construction
-continues to use the corrected interaction-label cluster estimate;
-the false printed physical-support estimate and its counterexamples
-remain recorded in \cite{gap:alvv16_cluster_approximation}.
+The construction uses the cluster estimate in interaction labels, since the
+printed physical-support estimate is false~\cite{gap:alvv16_cluster_approximation}.
