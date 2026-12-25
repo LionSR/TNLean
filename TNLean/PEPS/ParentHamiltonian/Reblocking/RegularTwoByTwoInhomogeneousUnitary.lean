@@ -727,7 +727,8 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
     exact openNet_subspace_map_one _ _ _ _ hRpos hstep
   exact ⟨c, hc, d, hd, ι, Uloc, hortho,
     fun β ↦ renorm_fwd_inv_norm _ _ _ _ hRpos (hortho.1 _) (hstep β),
-    LinearIsometryEquiv.coherent_sum_smul Uren hRpos hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
+    LinearIsometryEquiv.coherent_sum_smul Uren hRpos hstep, hmap,
+    ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
     by simpa [show 2 * (w * 2 + h * 2) = 4 * (w + h) by omega] using
       finrank_openRectBoundaryImageHet (w * 2) (h * 2) a ha,
     finrank_openRectBoundaryImageHet w h b hb,
@@ -849,7 +850,8 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [Decidab
     rw [cylBoundaryImageHet, ← range_splitPair (cylFineBoundaryEquiv w)]
     exact openNet_subspace_map_one _ _ _ _ hRpos hstep
   exact ⟨fun β ↦ renorm_fwd_inv_norm _ _ _ _ hRpos (hortho.1 _) (hstep β),
-    LinearIsometryEquiv.coherent_sum_smul Uren hRpos hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
+    LinearIsometryEquiv.coherent_sum_smul Uren hRpos hstep, hmap,
+    ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
     finrank_cylBoundaryImageHet_mul_centralizer w h b hb g,
     by simpa [show 2 * (w * 2) = 4 * w by omega] using
       finrank_cylBoundaryImageHet_mul_centralizer (w * 2) (h * 2) a ha g,
