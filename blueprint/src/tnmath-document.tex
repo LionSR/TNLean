@@ -12,7 +12,8 @@
 \textwidth=418pt \hoffset=-1in \voffset=-1in
 \newsavebox\tnpage
 \newenvironment{tnmath}
-  {\begin{lrbox}\tnpage\begin{minipage}{\textwidth}%
+  {\def\tnmath{\errmessage{A tnmath within a tnmath would take two pages}}% and every later formula a wrong one
+   \begin{lrbox}\tnpage\begin{minipage}{\textwidth}%
    \abovedisplayskip=2pt \abovedisplayshortskip=2pt \belowdisplayskip=2pt \belowdisplayshortskip=2pt
    \noindent\ignorespaces}
   {\end{minipage}\end{lrbox}%

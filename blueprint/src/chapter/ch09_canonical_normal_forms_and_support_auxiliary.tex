@@ -1,5 +1,17 @@
 \section{Fixed points and canonical gauges of irreducible blocks}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{A_k,B_k,A_x,B_y,A_1,E}{mps, blue, bond[blue]}
+    \tndeclare{C}{mps, gray, bond[blue]}
+    \tndeclare{A_2}{mps, red, bond[red]}
+    \tndeclare{X}{matrix, bond[blue]}
+    \tndeclare{U,V_k^\dagger}{matrix, taper-left, left[blue]}             % coisometries, from D to the blocks
+    \tndeclare{U^\dagger,V_k}{matrix, taper-right, right[blue]}
+    \tndeclare{W}{matrix}
+\end{tntensors}
+
 \begin{lemma}[Scalar fixed points in an irreducible unital block]%
     \label{thm:irreducible_unital_scalar_fixed_point}
     \lean{MPSTensor.fixed_eq_scalar_of_isIrreducibleFamily_unital}
@@ -37,18 +49,15 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The positive square root of $\rho$ is invertible. Substituting
-    $B^i=r^{-1/2}\rho^{-1/2}A^i\rho^{1/2}$ and using
-    $\E_A(\rho)=r\rho$ gives
-    \begin{align}
-        \sum_i B^i(B^i)^\dagger
-         & =r^{-1}\rho^{-1/2}\E_A(\rho)\rho^{-1/2}
-        =\Id,
-        \notag
-    \end{align}
-    which proves (\ref{eq:canon_unital_gauge_identity}). For $r=1$, the change
-    from $A$ to $B$ is a similarity, so cyclicity of the trace gives equality
-    of all MPV coefficients.
+    The positive square root of $\rho$ is invertible. By the definition of~$B$ and $\E_A(\rho)=r\rho$,
+    \begin{tnmath}
+        \[ \tn{ B & ) \\ \bar B & }
+            = \frac1r\,\tn{ \rho^{-\frac12} & A & \rho) \\ \bar\rho^{-\frac12} & \bar A & }
+            = \tn{ \rho^{-\frac12} & \rho) \\ \bar\rho^{-\frac12} & }
+            = \tn{ ) } \]
+    \end{tnmath}
+    which is~(\ref{eq:canon_unital_gauge_identity}). For $r=1$ the gauge cancels on every bond of a ring, so $A$ and $B$
+    generate the same MPV family.
 \end{proof}
 
 \begin{definition}[CPSV canonical form II]\label{def:cpsv_cfii}
@@ -66,21 +75,19 @@
          & =\Id_S,
         \notag                                              \\
         A^i
-         & =U^\dagger\!\left(\bigoplus_k\mu_kA_k^i\right)U.
+         & =U^\dagger C^iU,\qquad C^i=\bigoplus_k\mu_kA_k^i.
         \label{eq:cpsv_cfii_ambient}
     \end{align}
-    Thus omitted bond-space coordinates are zero. Every retained
-    block also satisfies
-    \begin{align}
-        \sum_i(A_k^i)^\dagger A_k^i
-         & =\Id_{D_k},
-        \notag         \\
-        \E_{A_k}(\Lambda_k)
-         & =\Lambda_k,
-        \notag
-    \end{align}
-    where $\Lambda_k$ is diagonal and positive definite. The two displayed
-    equations are the only additional blockwise conditions; no ordering,
+    \begin{tnmath}
+        \[ \tn{ U & U^\dagger } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ A } = \tn{ U^\dagger & C & U } \]
+    \end{tnmath}
+    Thus omitted bond-space coordinates are zero. Every retained block is also left-canonical and has a diagonal positive
+    definite fixed point $\Lambda_k$:
+    \begin{tnmath}
+        \[ \tn{ ( & A_k \\ & \bar A_k } = \tn[bond[blue]]{ ( } \qquad\qquad
+            \tn{ A_k & \Lambda_k) \\ \bar A_k & } = \tn[bond[blue]]{ \Lambda_k) \\ } \]
+    \end{tnmath}
+    These two equations are the only additional blockwise conditions; no ordering,
     injectivity, gauges, or basis-of-normal-tensors assumptions are included.
     In particular, a normal left-canonical tensor of positive bond dimension
     with a positive definite diagonal fixed matrix has a one-block
@@ -114,40 +121,21 @@
 \begin{proof}
     \leanok
     \uses{thm:cpsv_normal_tp_gauge,thm:CFII_data,def:global_gauge_of_blocks}
-    With the retained part of the canonical-form decomposition written as
-    $C^i=\bigoplus_k\mu_kA_k^i$ and
-    $U\in\C^{S\times D}$ satisfying $UU^\dagger=\Id_S$ and
-    $A^i=U^\dagger C^iU$, passing each normal block to its pure
-    trace-preserving Perron gauge and unitarily diagonalizing its positive definite
-    fixed point gives $X_k\in\GL(D_k,\C)$ and blocks
-    $B_k$ satisfying the two canonical-form-II identities. Extending
-    $X=\bigoplus_kX_k$ to the omitted zero coordinates defines
+    Write $A^i=U^\dagger C^iU$ with $UU^\dagger=\Id_S$ and $C^i=\bigoplus_k\mu_kA_k^i$. Passing each normal block to its
+    pure trace-preserving Perron gauge and diagonalizing its positive definite fixed point by a unitary gives
+    $X_k\in\GL(D_k,\C)$ and blocks $B_k$ with the two identities of canonical form~II. With $X=\bigoplus_kX_k$, the matrices
     \begin{align}
-        G
-         & =U^\dagger XU+(\Id_D-U^\dagger U).
+        G=U^\dagger XU+(\Id_D-U^\dagger U),\qquad G^{-1}=U^\dagger X^{-1}U+(\Id_D-U^\dagger U)
+        \notag
     \end{align}
-    Its inverse is
-    \begin{align}
-        G^{-1}
-         & =U^\dagger X^{-1}U+(\Id_D-U^\dagger U).
-    \end{align}
-    The identity $UU^\dagger=\Id_S$ gives $GG^{-1}=G^{-1}G=\Id_D$. It also gives
-    \begin{align}
-        GU^\dagger
-         & =U^\dagger X,
-    \end{align}
-    and
-    \begin{align}
-        UG^{-1}
-         & =X^{-1}U.
-    \end{align}
-    Therefore
-    \begin{align}
-        GA^iG^{-1}
-         & =U^\dagger X C^iX^{-1}U
-        =U^\dagger\!\left(\bigoplus_k\mu_kB_k^i\right)U,
-    \end{align}
-    which has the same ambient reconstruction and satisfies canonical form II.
+    are inverse to each other because $UU^\dagger=\Id_S$, and
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ G & U^\dagger } = \tn{ U^\dagger & X } \qquad\qquad \tn{ U & G^{-1} } = \tn{ X^{-1} & U } \\
+            \tn{ G & A & G^{-1} } = \tn{ G & U^\dagger & C & U & G^{-1} } = \tn{ U^\dagger & X & C & X^{-1} & U }
+        \end{gather*}
+    \end{tnmath}
+    As $XC^iX^{-1}=\bigoplus_k\mu_kB_k^i$, this is a canonical form~II with the same retained dimensions.
 \end{proof}
 
 \begin{lemma}[Gauge equivalence under coisometric reconstruction]
@@ -158,15 +146,10 @@
     Let $A$ and $B$ have common bond dimension $D$, and let $C$ and $E$
     have common retained bond dimension $n$. Suppose that
     $U_A,U_B\in\C^{n\times D}$ satisfy
-    $U_AU_A^\dagger=U_BU_B^\dagger=\Id_n$ and, for every physical index~$i$,
-    \begin{align}
-        A^i
-         & =U_A^\dagger C^iU_A.
-    \end{align}
-    \begin{align}
-        B^i
-         & =U_B^\dagger E^iU_B.
-    \end{align}
+    $U_AU_A^\dagger=U_BU_B^\dagger=\Id_n$ and
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ U_A^\dagger & C & U_A } \qquad\qquad \tn{ B } = \tn{ U_B^\dagger & E & U_B } \]
+    \end{tnmath}
     If $C$ and $E$ are gauge equivalent, then $A$ and $B$ are gauge equivalent.
     % Provenance: project-derived cross-coisometry theorem for issue 6127.
     % CPSV16, arXiv:1606.00608, lines 1058--1077, motivates only the
@@ -176,38 +159,17 @@
 \begin{proof}
     \leanok
     \uses{def:gauge_equiv,def:unitary_gl}
-    Since $C$ and $E$ are gauge equivalent, there is an $X\in\GL(n,\C)$ such
-    that, for every physical index~$i$,
-    $E^i=XC^iX^{-1}$. Equality of the
-    Gram matrices $U_AU_A^\dagger$ and $U_BU_B^\dagger$ gives a unitary
-    $W\in\C^{D\times D}$ with
-    \begin{align}
-        U_B^\dagger
-         & =WU_A^\dagger.
-    \end{align}
-    \begin{align}
-        U_B
-         & =U_AW^\dagger.
-    \end{align}
-    Extending the retained gauge through $U_A$ defines
-    \begin{align}
-        G
-         & =U_A^\dagger XU_A+(\Id_D-U_A^\dagger U_A).
-    \end{align}
-    Its inverse is
-    \begin{align}
-        G^{-1}
-         & =U_A^\dagger X^{-1}U_A+(\Id_D-U_A^\dagger U_A).
-    \end{align}
-    The coisometry identity gives
-    $GU_A^\dagger=U_A^\dagger X$ and
-    $U_AG^{-1}=X^{-1}U_A$. Hence, with $Y=WG$,
-    \begin{align}
-        B^i
-         & =WU_A^\dagger E^iU_AW^\dagger
-        =WG A^iG^{-1}W^\dagger
-        =Y A^iY^{-1}.
-    \end{align}
+    Let $X\in\GL(n,\C)$ with $E^i=XC^iX^{-1}$ for every~$i$. As $U_AU_A^\dagger=U_BU_B^\dagger$, there is a unitary
+    $W\in\C^{D\times D}$ with $U_B^\dagger=WU_A^\dagger$. The matrix $G=U_A^\dagger XU_A+(\Id_D-U_A^\dagger U_A)$ has the
+    inverse $U_A^\dagger X^{-1}U_A+(\Id_D-U_A^\dagger U_A)$, and $GU_A^\dagger=U_A^\dagger X$, $U_AG^{-1}=X^{-1}U_A$. Hence
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ B } & = \tn{ W & U_A^\dagger & E & U_A & W^\dagger } \\
+             & = \tn{ W & U_A^\dagger & X & C & X^{-1} & U_A & W^\dagger } \\
+             & = \tn{ W & G & U_A^\dagger & C & U_A & G^{-1} & W^\dagger } = \tn{ W & G & A & G^{-1} & W^\dagger }
+        \end{align*}
+    \end{tnmath}
+    so $WG$ is a gauge from $A$ to~$B$.
 \end{proof}
 
 \begin{lemma}[Diagonal Perron normalization for an irreducible TP tensor]
@@ -219,14 +181,9 @@
     $\sum_i(A^i)^\dagger A^i=\Id$ and $D>0$. Then there exist a unitary $U$
     and a diagonal positive definite $\Lambda$ such that, for
     $B^i:=U^\dagger A^iU$,
-    \begin{align}
-        \sum_i(B^i)^\dagger B^i
-         & =\Id,
-        \notag       \\
-        \E_B(\Lambda)
-         & =\Lambda.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ ( & B \\ & \bar B } = \tn{ ( } \qquad\qquad \tn{ B & \Lambda) \\ \bar B & } = \tn{ \Lambda) \\ } \]
+    \end{tnmath}
     This establishes the diagonal Perron normalization required in canonical
     form~II.
 \end{lemma}
@@ -256,13 +213,19 @@ Lemma~\ref{thm:overlap_trace}, the bilinear overlap is
     =\Tr(F_{AB}^N).
     \label{eq:canonical_overlap_trace}
 \end{align}
-This notation enters the overlap-decay and basis-of-normal-tensors criteria
-below.
+It is a ring of $N$ transfer operators,
+\begin{tnmath}
+    \[ O_{AB}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B } \]
+\end{tnmath}
+and enters the overlap-decay and basis-of-normal-tensors criteria below.
 
 \begin{remark}[Normalization convention]\label{rem:tp_vs_unital}
-    \cite[Theorem~4]{PerezGarcia2007Matrix} uses the unital gauge
-    $\sum_iA_k^i(A_k^i)^\dagger=\Id$; here the blocks are in the dual TP gauge
-    $\sum_i(A_k^i)^\dagger A_k^i=\Id$. By Theorem~\cite[``Left-canonical (trace-preserving) gauge'']{QICLean2026Blueprint},
+    \cite[Theorem~4]{PerezGarcia2007Matrix} uses the unital gauge, on the left; here the blocks are in the dual TP gauge,
+    on the right:
+    \begin{tnmath}
+        \[ \tn{ A_k & ) \\ \bar A_k & } = \tn[bond[blue]]{ ) } \qquad\qquad
+            \tn{ ( & A_k \\ & \bar A_k } = \tn[bond[blue]]{ ( } \]
+    \end{tnmath} By Theorem~\cite[``Left-canonical (trace-preserving) gauge'']{QICLean2026Blueprint},
     a positive-definite fixed point of the adjoint transfer map provides the
     change of gauge between the two.
 \end{remark}
@@ -408,14 +371,10 @@ canonical form.
     $\sum_iA^i(A^i)^\dagger=\Id$, with $D>0$. Then there exist a unitary $U$
     and a diagonal positive definite $\Lambda$ such that, for
     $B^i:=U^\dagger A^iU$,
-    \begin{align}
-        \sum_iB^i(B^i)^\dagger
-         & =\Id,
-        \notag       \\
-        \sum_i(B^i)^\dagger\Lambda B^i
-         & =\Lambda.
-        \label{eq:canon_dual_diag_unital_pair}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B & ) \\ \bar B & } = \tn{ ) } \qquad\qquad
+            \tn{ (\Lambda & B \\ & \bar B } = \tn{ (\Lambda \\ } \]
+    \end{tnmath}
     As in the dual-map fixed-point and unitary-diagonalization step of
     \cite[Theorem~4]{PerezGarcia2007Matrix}, the tensors $A$ and $B$ generate
     the same MPV family.
@@ -425,8 +384,7 @@ canonical form.
     \uses{thm:CFII_data,thm:samempv_unitary}
     Applying Lemma~\ref{thm:CFII_data} to the conjugate-transposed family
     $i\mapsto(A^i)^\dagger$ uses that unitality of $A$ is trace preservation for this
-    family, whose transfer map is the dual of $\E_A$; translating back gives
-    (\ref{eq:canon_dual_diag_unital_pair}).
+    family, whose transfer map is the dual of $\E_A$; translating back gives the two identities.
 \end{proof}
 
 \section{Cyclic-sector isometries and primitive reduction}
@@ -447,20 +405,13 @@ canonical form.
     \end{align}
     where $\gamma$ is a primitive $m$th root of unity and $m\ge1$. Then the
     spectral cyclic-sector decomposition of $A^{[m]}$ has compression maps
-    which may be chosen with rectangular support isometries $V_k$ satisfying
-    \begin{align}
-        V_k^\dagger V_k
-         & =\Id,
-        \notag               \\
-        V_kV_k^\dagger
-         & =P_k,
-        \notag               \\
-        \varphi_k(X)
-         & =V_kXV_k^\dagger.
-        \label{eq:canonical_cyclic_isometries}
-    \end{align}
-    These isometries also realize the blocked corner letters
-    $\varphi_k(C_k^\alpha)=P_k(A^{[m]})^\alpha P_k$.
+    which may be chosen with rectangular support isometries $V_k$, so that $\varphi_k(X)=V_kXV_k^\dagger$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_k^\dagger & V_k } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ V_k & V_k^\dagger } = \tn{ P_k } \\
+            \tn{ V_k & C_k & V_k^\dagger } = \tn{ P_k & A^{[m]} & P_k }
+        \end{gather*}
+    \end{tnmath}
     \begin{proof}\leanok
         \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
         Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}, applied to
@@ -471,7 +422,7 @@ canonical form.
         fixed by the adjoint transfer map of $A^{[m]}$. Applying
         Lemma~\ref{thm:adjoint_fixed_projection_block_decomp_isometry} to
         that blocked tensor gives the compressed sector tensors and the
-        support isometries in (\ref{eq:canonical_cyclic_isometries}).
+        support isometries.
     \end{proof}
 \end{lemma}
 
@@ -514,24 +465,16 @@ refines them into primitive irreducible blocks.
     \leanok
     \uses{def:blocked_tensor,def:same_mpv2_pos,thm:common_blocking_period_tp_irreducible}
     For any MPS tensor $A$, there exist $p\ge1$, nonzero weights
-    $(\mu_k)_{k=1}^r$, and blocks $(B_k)_{k=1}^r$ such that, for every blocked
-    $\sigma$ of positive length~$N$,
-    \begin{align}
-        V^{(N)}(A^{[p]})_\sigma
-         & =
-        V^{(N)}\!\left(\bigoplus_{k=1}^{r}\mu_kB_k\right)_\sigma.
-        \label{eq:canonical_primitive_block_decomp}
-    \end{align}
+    $(\mu_k)_{k=1}^r$, and blocks $(B_k)_{k=1}^r$ such that $A^{[p]}$ and $\bigoplus_{k=1}^{r}\mu_kB_k$ have the same
+    MPV family at every positive length~$N$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A^{[p]} & A^{[p]} & \cdots & A^{[p]} } = \sum_{k=1}^{r}\mu_k^N\,\tn[trace]{ B_k & B_k & \cdots & B_k } \]
+    \end{tnmath}
     The retained block dimensions satisfy $\sum_{k=1}^{r}D_k\le D$. Each
     block is left-canonical and primitive:
-    \begin{align}
-        \sum_i(B_k^i)^\dagger B_k^i
-         & =\Id,
-        \notag     \\
-        \sigma_\partial(\E_{B_k})
-         & =\{1\}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ ( & B_k \\ & \bar B_k } = \tn[bond[blue]]{ ( } \qquad\qquad \sigma_\partial(\E_{B_k})=\{1\}. \]
+    \end{tnmath}
     Each bond dimension is positive.
 \end{lemma}
 
@@ -547,8 +490,7 @@ refines them into primitive irreducible blocks.
     $p$ at which every blocked transfer map is primitive.
     Lemma~\ref{lem:block_weights_ne_zero} keeps the blocked weights nonzero, and
     Lemma~\ref{thm:same_mpv2_pos_block_tensor_to_tensor_from_blocks} carries
-    the positive-length equality through blocking, giving
-    (\ref{eq:canonical_primitive_block_decomp}).
+    the positive-length equality through blocking.
 \end{proof}
 
 \begin{lemma}[Unconditional common primitive block decompositions]%
@@ -583,17 +525,13 @@ refines them into primitive irreducible blocks.
     \end{align}
     Applying this identity on the two sides of the comparison yields a
     positive length $p$ and weighted primitive block families such that, for
-    every $N\ge1$ and blocked word $\sigma$,
-    \begin{align}
-        V^{(N)}(A^{[p]})_\sigma
-         & =
-        V^{(N)}\!\left(\bigoplus_x\mu_x^AA_x\right)_\sigma,
-        \notag \\
-        V^{(N)}(B^{[p]})_\sigma
-         & =
-        V^{(N)}\!\left(\bigoplus_y\mu_y^BB_y\right)_\sigma.
-        \notag
-    \end{align}
+    every $N\ge1$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A^{[p]} & \cdots & A^{[p]} } & = \sum_x(\mu_x^A)^N\,\tn[trace]{ A_x & \cdots & A_x } \\
+            \tn[trace]{ B^{[p]} & \cdots & B^{[p]} } & = \sum_y(\mu_y^B)^N\,\tn[trace]{ B_y & \cdots & B_y }
+        \end{align*}
+    \end{tnmath}
     The two weighted nonzero parts are equal at every positive length. The
     structural properties and the nonvanishing of the weights come from the
     common-sector families.
@@ -612,13 +550,9 @@ refines them into primitive irreducible blocks.
     For every MPS tensor~$A$ of bond dimension~$D$ there are finitely many
     blocks $(A_k)_{k=1}^r$ of positive bond dimensions and positive real
     weights $(a_k)_{k=1}^r$ such that
-    \begin{align}
-        V^{(N)}(A)_\sigma
-         & =
-        V^{(N)}\!\left(\bigoplus_{k=1}^r a_kA_k\right)_\sigma
-        \qquad(N>0)
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \sum_{k=1}^{r}a_k^N\,\tn[trace]{ A_k & A_k & \cdots & A_k } \qquad(N>0) \]
+    \end{tnmath}
     and $\sum_k\dim(A_k)\le D$. Each block is unital, has only scalar
     transfer-map fixed points, and has a diagonal positive-definite fixed point
     $\Lambda_k$ for the adjoint transfer map.
@@ -631,13 +565,10 @@ refines them into primitive irreducible blocks.
     current block, Perron--Frobenius gives a positive semidefinite eigenvector
     at a positive spectral radius. If it is singular, positivity makes its
     support invariant: $(\Id-P)A^iP=0$. After diagonalizing $P$, every letter is
-    upper block triangular and the finite-ring trace splits as
-    \begin{align}
-        \tr(A^{i_1}\cdots A^{i_N})
-         & =\tr(A_1^{i_1}\cdots A_1^{i_N})
-        +\tr(A_2^{i_1}\cdots A_2^{i_N}).
-        \notag
-    \end{align}
+    upper block triangular and the ring splits,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A } = \tn[trace]{ A_1 & \cdots & A_1 } + \tn[trace]{ A_2 & \cdots & A_2 } \]
+    \end{tnmath}
     Discarding all-zero blocks and repeating on the two strictly smaller
     diagonal blocks gives the finite nonzero irreducible family of
     Lemma~\ref{thm:nonzero_irreducible_block_decomposition}.
@@ -646,11 +577,9 @@ refines them into primitive irreducible blocks.
     positive spectral radius and conjugating by the square root of its
     positive-definite Perron eigenvector gives, by
     Lemma~\ref{thm:unital_data_irreducible}, the unital identity
-    \begin{align}
-        \sum_i A_k^i(A_k^i)^\dagger
-         & =\Id.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A_k & ) \\ \bar A_k & } = \tn[bond[blue]]{ ) } \]
+    \end{tnmath}
     Nonzero scalar rescaling preserves irreducibility. By
     Lemma~\ref{thm:irreducible_tensor_to_action} and
     Lemma~\ref{lem:irreducible_action_to_tensor}, passing from tensor
@@ -686,17 +615,16 @@ refines them into primitive irreducible blocks.
     dimension~$D$. There is a positive scalar $s$ and a finite family of
     blocks $A_k$, possibly empty, such that the globally rescaled tensor
     $s^{-1}A$ has the same MPV coefficients on every positive-length ring as
-    $\bigoplus_k \mu_k A_k^i$.
+    $\bigoplus_k \mu_k A_k^i$,
+    \begin{tnmath}
+        \[ s^{-N}\,\tn[trace]{ A & A & \cdots & A } = \sum_k\mu_k^N\,\tn[trace]{ A_k & A_k & \cdots & A_k } \qquad(N>0) \]
+    \end{tnmath}
     The weights are positive and satisfy $1\ge |\mu_k|$; if the family is
     nonempty, then some weight has norm~$1$. For each block,
-    \begin{align}
-        \sum_i A_k^i(A_k^i)^\dagger
-         & = \Id,
-        \notag          \\
-        \sum_i (A_k^i)^\dagger \Lambda_k A_k^i
-         & = \Lambda_k.
-        \label{eq:canonical_pgvwc_block_conditions}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A_k & ) \\ \bar A_k & } = \tn[bond[blue]]{ ) } \qquad\qquad
+            \tn{ (\Lambda_k & A_k \\ & \bar A_k } = \tn[bond[blue]]{ (\Lambda_k \\ } \]
+    \end{tnmath}
     Here $\Lambda_k$ is diagonal, positive, and full-rank, and each block has
     positive bond dimension. The only fixed points of
     $\E_{A_k}(X)=\sum_i A_k^iX(A_k^i)^\dagger$ are the scalar multiples of
