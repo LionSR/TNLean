@@ -188,13 +188,61 @@ different matrices, and the commutation is recovered after a full circuit. On
 the short rings this is a TNLean reconstruction; for $N\geq2L_0$ it is an
 alternative to the printed proof.
 
+\section{The clause for projected entangled pair states}
+
+The second part of the same theorem concerns a normal PEPS on the square lattice
+that becomes injective upon blocking $H_0\times V_0$ sites. It asserts that the
+parent Hamiltonian on $(H_0+1)\times V_0$ and $H_0\times(V_0+1)$ sites has a
+unique ground state, without translation invariance. The source displays the
+initial equality in two dimensions and refers to the one-dimensional argument for
+the rest.\footnote{Source location:
+\path{Papers/2011.12127/TN-Review-main.tex}:2080--2095.}
+
+The formal theorems cover both boundary conditions:
+\begin{itemize}
+    \item on the $N_1\times N_2$ torus for $N_1\geq H_0+1$ and
+        $N_2\geq V_0+1$;
+    \item on the open $N_1\times N_2$ lattice for $N_1\geq H_0$ and
+        $N_2\geq V_0$, with one inequality strict.
+\end{itemize}
+In both cases the common ground space is spanned by the PEPS, and the PEPS is not
+zero.\footnote{Formalization:
+\leanid{TNLean.PEPS.IsNormalTorusArcWindowPEPS.ker_hamiltonian_eq_span} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/TorusUniqueness.lean} and
+\leanid{TNLean.PEPS.regionParentGroundSpace_squareLattice_eq_span} in
+\path{TNLean/PEPS/ParentHamiltonian/Normal/OpenBoundaryUniqueness.lean}.}
+
+Two steps are reconstructions. First, the corner of a rectangle is reached by
+gluing two L-shaped regions whose overlap is a union of two injective rectangles.
+Secondly, the torus is closed one direction at a time. For the rows
+$C_0,\ldots,C_{N-1}$ of a band, let $X_k$ be a boundary coefficient of the ground
+state on the band without $C_k$. The band without $C_k$ and $C_{k+1}$ is injective,
+which relates $X_k$ to $X_{k+1}$. The composed relation between $X_0$ and
+$X_{N-1}$ keeps separate labels on the bonds joining $C_{N-1}$ to $C_0$, and it
+shows that $X_0$ lies in the range of the tensor of $C_0$. This is the condition of
+the whole band. The argument needs no shift of the cut around the ring, unlike the
+one-dimensional proof above.
+
+The following conventions apply.
+\begin{itemize}
+    \item All bond dimensions are positive.
+    \item A regional ground space contracts every bond with both ends in the
+        region. A rectangle as long as the period therefore contains the bonds
+        that wind around the torus. This matters only for the interactions on
+        tori with $N_1=H_0+1$ or $N_2=V_0+1$. In one dimension the interaction on
+        the ring of length $L_0+1$ is instead cut open.
+    \item The torus is a simple graph. For period two, neighbouring sites are
+        joined by one bond, not by two.
+\end{itemize}
+
 \section{Conclusion}
 
 The source argument is not refuted. Ref.~\cite{Cirac2021Matrix} compresses two
 steps that the formal proof separates: the open-chain range reduction obtained
 by inverting and restoring the middle region, and the comparison of the
 boundary matrices at different cuts. For translation-invariant matrix product
-states the formal theorem covers the full source range $L_0+1\leq N$.
+states the formal theorem covers the full source range $L_0+1\leq N$. The clause for PEPS is proved on the open square lattice and on
+the torus, under the conventions above.
 
 The source theorem holds independent of translational
 invariance.\footnote{Source location:

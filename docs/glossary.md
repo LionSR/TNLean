@@ -758,6 +758,29 @@ out.
   `Prop`. The one-edge and coherent-frame steps keep explicit positivity,
   because they see their tensors only through blocking data.
 
+#### Regional conditions on a vector
+
+- **Declarations:** `TNLean.PEPS.SatisfiesRegionCondition A R ψ` and
+  `TNLean.PEPS.IsBoundaryCoefficient A R ψ X`, in
+  `TNLean/PEPS/ParentHamiltonian/Normal/RegionGluing.lean`; the relation
+  `TNLean.PEPS.AverageEq s f g`, in
+  `TNLean/PEPS/ParentHamiltonian/Normal/BondAverage.lean`; and
+  `TNLean.PEPS.IsGridChart Γ φ B₁ B₂`, in
+  `TNLean/PEPS/ParentHamiltonian/Normal/GridGrowth.lean`.
+- **Meaning:** all slices of `ψ` over the region `R` lie in the regional ground
+  space of `A`; `X` is a function of the labels of the bonds leaving `R` and of
+  the sites outside `R` whose contraction with `R` is `ψ`; `f` and `g` have the
+  same average over the labels of the bonds in `s`; `φ` places a `B₁ × B₂`
+  rectangle of integer points injectively in `Γ` so that adjacent sites share a
+  coordinate.
+- **Source:** arXiv:2011.12127, Section IV.C,
+  `Papers/2011.12127/TN-Review-main.tex:2003-2011,2048-2095`.
+- **Sanctioned bridges:** `TNLean.PEPS.mem_regionParentGroundSpace_iff` identifies
+  the common ground space of a family of regions with the vectors satisfying all
+  their conditions; `TNLean.PEPS.SatisfiesRegionCondition.exists_isBoundaryCoefficient`
+  supplies the coefficient.
+- **Caveat:** a boundary coefficient is not unique unless the region is injective.
+
 #### Fixed-lattice normal tensor hypotheses
 
 - **Declarations:** four `Prop` structures, each extending a region-family
