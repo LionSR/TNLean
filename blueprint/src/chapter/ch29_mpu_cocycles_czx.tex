@@ -824,13 +824,8 @@ boundary-spanning split-index state at sufficiently large ring size.
         ControlledZGauging.simpsWordProd,
         ControlledZGauging.simpsWordCZSign,
         ControlledZGauging.simpsWordZSign,
-        ControlledZGauging.IsPinnedZeroSpanning,
         ControlledZGauging.IsUniformBoundarySpanning,
-        ControlledZGauging.IsUniformBoundarySpanning.isPinnedZeroSpanning,
-        ControlledZGauging.simpsWordCZSign_zero,
         ControlledZGauging.simpsWordCZSign_mul_self,
-        ControlledZGauging.simpsWordZSign_zero,
-        ControlledZGauging.simpsWordProd_zero,
         ControlledZGauging.simpsWordProd_conj_X,
         ControlledZGauging.simpsWordProd_conj_Z,
         ControlledZGauging.projRep_conj_Z_by_X,
@@ -856,12 +851,36 @@ boundary-spanning split-index state at sufficiently large ring size.
     For boundary bits $a,b\in\{0,1\}$ and an interior word
     $u=(u_0,\ldots,u_{\ell-1})\in\{0,1\}^\ell$, write
     $S(a,u,b)=S^{au_0}S^{u_0u_1}\cdots S^{u_{\ell-1}b}$. Call $S$
-    pinned-zero spanning at length $\ell$ if $S^{00}$ is invertible and
-    $\spn_{\C}\{S(0,u,0)\mid u\in\{0,1\}^\ell\}=\MN{D}$, and uniformly
-    boundary-spanning at length $\ell$ if $S^{00}$ is invertible and
+    uniformly boundary-spanning at length $\ell$ if
     $\spn_{\C}\{S(a,u,b)\mid u\in\{0,1\}^\ell\}=\MN{D}$ for all
-    $a,b\in\{0,1\}$.
+    $a,b\in\{0,1\}$. A tensor with this property for some $\ell$ is called
+    normal in \cite[Section~2]{Stephen2024SIMPS}, where the matrices $S^{ab}$
+    may also be rectangular, of a size depending on $a$ and $b$; here they are
+    square of one size \cite{gap:fbc25_controlled_z_split_index_class_scope}.
 \end{definition}
+
+\begin{lemma}[Spanning at larger lengths]
+    \label{lem:mpug_simps_spanning_mono}
+    \lean{ControlledZGauging.simpsWordProd_cons,
+        ControlledZGauging.IsUniformBoundarySpanning.mono,
+        ControlledZGauging.IsUniformBoundarySpanning.exists_simpsWordProd_ne_zero}
+    \leanok
+    \uses{def:mpug_simps_symmetry_spanning}
+    Let $S\in\MN{D}$ be uniformly boundary-spanning at length $\ell$. Then $S$
+    is uniformly boundary-spanning at every length $m\geq\ell$. If $D>0$, then
+    for every $m\geq0$ there are $a,b\in\{0,1\}$ and $w\in\{0,1\}^m$ with
+    $S(a,w,b)\neq0$.
+\end{lemma}
+\begin{proof}\leanok
+    Every product $S(a,u,b)$ with $u\in\{0,1\}^m$ has the form $S^{ac}Y$ with
+    $c\in\{0,1\}$ and $Y\in\MN{D}$. If $S$ is spanning at length $m$, then $Y$
+    is a combination of products $S(c,v,b)$ with $v\in\{0,1\}^m$, so
+    $S^{ac}Y$ is a combination of the products
+    $S^{ac}S(c,v,b)=S(a,(c,v),b)$ of length $m+1$. Hence the products of length
+    $m+1$ span $\MN{D}$, and induction gives the first assertion. If all
+    products of length $m$ vanished, then so would all longer ones, and they
+    could not span $\MN{D}$ at length $\max(\ell,m)$.
+\end{proof}
 
 \begin{lemma}[Replacing the labels of a window]
     \label{lem:mpug_simps_window}
@@ -900,9 +919,9 @@ boundary-spanning split-index state at sufficiently large ring size.
               =\prod_{k=i}^{j}(-1)^{\sigma_k}\,S_\sigma[i,j+1)\,\rho(g_1)$
               for $j<N$.
         \item If an operator $M$ is supported on the window and $\sigma$
-              vanishes there, then
-              $(M\psi)_\sigma=\sum_u M_{0,0[u]}\,\psi_{\sigma[u]}$ for every
-              vector $\psi$.
+              agrees there with a configuration $\eta$, then
+              $(M\psi)_\sigma=\sum_u M_{\eta,\eta[u]}\,\psi_{\sigma[u]}$ for
+              every vector $\psi$.
         \item The product of the controlled-$Z$ phases of $\sigma[u]$ and
               $\sigma[u']$ is the product of the controlled-$Z$ signs of the
               words $(\sigma_s,u,\sigma_{s+\ell+1})$ and
@@ -927,7 +946,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     \lean{ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action}
     \leanok
     \uses{def:mpug_locally_symmetric_circuit, def:mpug_simps_symmetry_spanning}
-    Let $S\in\MN{D}$ ($D>0$) be pinned-zero spanning at length $\ell$ and
+    Let $S\in\MN{D}$ ($D>0$) be uniformly boundary-spanning at length $\ell$ and
     split-index symmetric under a projective representation $\rho$ with factor
     system $\omega$. For $N\geq 4W+2\ell+6$, set $L=W+1$,
     $R=3W+4+\ell$, $C_L=[1,2W+1]$, and $C_R=[2W+4+\ell,4W+4+\ell]$. Suppose
@@ -938,20 +957,43 @@ boundary-spanning split-index state at sufficiently large ring size.
     $\omega(g_1,g_2)/\omega(g_2,g_1)$ of $\omega$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:mpug_simps_window}
-    Pin all qubits outside the two disjoint interior spanning windows
-    $[2W+3,2W+2+\ell]$ and $[4W+6+\ell,4W+5+2\ell]$ and the two support arcs
-    $C_L,C_R$ to $0$. Evaluating the state identity at words $u_1,u_2\in\{0,1\}^\ell$
-    in those two windows turns the trace into a contraction of two bond
-    matrices $A_L$ and $A_R$ (built from $E_L$ and $E_R$ against $S$) against
-    the spanning products $S(0,u_1,0)$ and $S(0,u_2,0)$. Bilinearity and
-    pinned-zero spanning yield $A_L\otimes A_R=c\,\rho(g_1)\otimes\rho(g_1)^{-1}$
-    up to invertible powers of $S^{00}$, forcing $A_L$ to be a nonzero scalar
-    multiple of $\rho(g_1)$ after removing $S^{00}$. Conjugating $A_L$ by
-    $\rho(g_2)$ on the one hand introduces the factor $\beta$ from
-    $U_2 E_L=\beta E_L U_2$ and on the other hand introduces
-    $\omega(g_1,g_2)/\omega(g_2,g_1)$ from
-    $\rho(g_2)\rho(g_1)\rho(g_2)^{-1}=(\omega(g_2,g_1)/\omega(g_1,g_2))\rho(g_1)$.
+    \uses{lem:mpug_simps_window, lem:mpug_simps_spanning_mono}
+    By Lemma~\ref{lem:mpug_simps_spanning_mono} there are $a,b\in\{0,1\}$ and
+    $w\in\{0,1\}^{2W+1}$ with $P=S(a,w,b)\neq0$. Give the sites of each of the
+    arcs $C_L$ and $C_R$ the labels $w$, the sites $0$ and $2W+3+\ell$ to their
+    left the label $a$, and the sites $2W+2$ and $4W+5+\ell$ to their right the
+    label $b$; call the resulting labelling $\eta$. The remaining sites form the
+    windows $[2W+3,2W+2+\ell]$, of length $\ell$, and $[4W+6+\ell,N-1]$, of some
+    length $t\geq\ell$. Label them by words $v\in\{0,1\}^\ell$ and
+    $y\in\{0,1\}^t$.
+
+    By Lemma~\ref{lem:mpug_simps_window}, the amplitude of
+    $E_LE_R\ket{\psi_{\mathrm{SI}}(S,N)}$ at this configuration is
+    $\tr(Q_LS(b,v,a)Q_RS(b,y,a))$, where
+    \begin{align}
+        Q_L & =\sum_{u\in\{0,1\}^{2W+1}}(E_L)_{\eta,\eta[u]}\,S(a,u,b)
+        \notag
+    \end{align}
+    and $Q_R$ is the same sum for $E_R$ and the arc $C_R$. The amplitude of
+    $Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$ is
+    $\varepsilon\tr(P\rho(g_1)S(b,v,a)\rho(g_1)^{-1}PS(b,y,a))$, where
+    $\varepsilon=\pm1$ is the product of the signs of the labels of $\eta$ on
+    $[L,2W+1]\cup[2W+3+\ell,R]$: the signs of the sites from $2W+2$ to
+    $2W+2+\ell$ arise from moving $\rho(g_1)$ through $S(b,v,a)$. Both families
+    $S(b,v,a)$ and $S(b,y,a)$ span $\MN{D}$, the second by
+    Lemma~\ref{lem:mpug_simps_spanning_mono}. Hence
+    $Q_L\otimes Q_R=\varepsilon P\rho(g_1)\otimes\rho(g_1)^{-1}P$. The right side
+    is nonzero, so $Q_L$ is a nonzero multiple of $P\rho(g_1)$.
+
+    Let $\chi(u)=\pm1$ be the controlled-$Z$ sign of the word $(a,u,b)$. Then
+    $\rho(g_2)S(a,u,b)\rho(g_2)^{-1}=\chi(u)S(a,u,b)$. By
+    Lemma~\ref{lem:mpug_simps_window}, the phases of $\eta$ and $\eta[u]$ under
+    $U_2$ have the product $\chi(w)\chi(u)$, so $U_2E_L=\beta E_LU_2$ gives
+    $\beta\chi(u)(E_L)_{\eta,\eta[u]}=\chi(w)(E_L)_{\eta,\eta[u]}$ and therefore
+    $\beta\rho(g_2)Q_L\rho(g_2)^{-1}=\chi(w)Q_L$. On the other hand,
+    $\rho(g_2)P\rho(g_1)\rho(g_2)^{-1}
+    =\chi(w)(\omega(g_2,g_1)/\omega(g_1,g_2))P\rho(g_1)$. Comparing the two and
+    cancelling $\chi(w)$ gives $\beta=\omega(g_1,g_2)/\omega(g_2,g_1)$.
 \end{proof}
 
 \begin{lemma}[Charged edge operators for uniformly boundary-spanning split-index states]
@@ -1001,13 +1043,13 @@ boundary-spanning split-index state at sufficiently large ring size.
     \begin{enumerate}
         \item Suppose $S_1\in\MN{D_1}$ ($D_1>0$) is uniformly boundary-spanning
               at length $\ell_1$ with factor system $\omega_1$, and
-              $S_2\in\MN{D_2}$ ($D_2>0$) is pinned-zero spanning at length
-              $\ell_2$ with factor system $\omega_2$. If
+              $S_2\in\MN{D_2}$ ($D_2>0$) is uniformly boundary-spanning
+              at length $\ell_2$ with factor system $\omega_2$. If
               $N\geq 4((2T+2)r+\ell_1+2)+2\ell_2+6$ and
               $C\ket{\psi_{\mathrm{SI}}(S_1,N)}=\alpha\ket{\psi_{\mathrm{SI}}(S_2,N)}$
               for some $\alpha\in\C^\times$, then $[\omega_1]=[\omega_2]$ in
               $H^2(\Z_2\times\Z_2,\C^\times)$.
-        \item If $S\in\MN{D}$ ($D>0$) is pinned-zero spanning at length $\ell$
+        \item If $S\in\MN{D}$ ($D>0$) is uniformly boundary-spanning at length $\ell$
               with $[\omega]\ne0$ in $H^2(\Z_2\times\Z_2,\C^\times)$,
               $N\geq 4((2T+2)r+1)+2\ell+6$, and $\ket{\varphi}$ is any nonzero
               product state fixed by $U_1=\prod_j Z_j$, then neither
@@ -1019,7 +1061,7 @@ boundary-spanning split-index state at sufficiently large ring size.
 \begin{proof}\leanok
     Both assertions rest on one observation. Suppose
     $C\ket{\varphi}=\alpha\ket{\psi_{\mathrm{SI}}(S,N)}$ with $\alpha\neq0$ and
-    $S$ pinned-zero spanning with factor system $\omega$, and suppose
+    $S$ uniformly boundary-spanning with factor system $\omega$, and suppose
     $O_LO_R\ket{\varphi}=Z_{[L,R]}\ket{\varphi}$ for operators $O_L$ and $O_R$
     supported near $L$ and $R$ with $U_2O_L=\beta O_LU_2$. With $M_L,M_R$ from
     Lemma~\ref{lem:mpug_trunc_z_boundary_factorization}, put
@@ -1045,8 +1087,7 @@ boundary-spanning split-index state at sufficiently large ring size.
 
 \begin{corollary}[Circuit phase separation for the controlled-$Z$ state and non-diagonal gate witness]
     \label{cor:mpug_controlled_z_fdlu_obstructions}
-    \lean{ControlledZGauging.simpsTensor_isPinnedZeroSpanning,
-        ControlledZGauging.simpsTensor_isUniformBoundarySpanning,
+    \lean{ControlledZGauging.simpsTensor_isUniformBoundarySpanning,
         ControlledZGauging.simpsState_simpsTensor_eq_mpv_stateTensor,
         ControlledZGauging.mpv_zeroState_eq_prod,
         ControlledZGauging.not_locallySymmetricCircuit_zeroState_to_stateTensor,
@@ -1058,10 +1099,9 @@ boundary-spanning split-index state at sufficiently large ring size.
     \leanok
     \uses{thm:mpug_simps_fdlu_invariance, lem:mpug_controlled_z_combined_class}
     The split-index tensor $S^{ab}=X^a Z^{ab}$ of the controlled-$Z$ state
-    $\ket{\psi_N(A)}$ is pinned-zero spanning at length $\ell=4$ and uniformly
-    boundary-spanning at length $\ell=6$. Consequently, for any bounded-range
-    geometry of range $r$ and any locally symmetric unitary circuit $C$ of
-    depth at most $T$ under the combined $\Z_2\times\Z_2$ symmetry:
+    $\ket{\psi_N(A)}$ is uniformly boundary-spanning at length $\ell=4$.
+    Consequently, for any bounded-range geometry of range $r$ and any locally
+    symmetric unitary circuit $C$ of depth at most $T$ under the combined $\Z_2\times\Z_2$ symmetry:
     \begin{enumerate}
         \item For $N\geq 4((2T+2)r+1)+14$ (in particular, $N\geq 8T+26$ on the
               nearest-neighbour ring), $C$ cannot map $\ket{0\cdots0}$ to a
@@ -1083,10 +1123,15 @@ boundary-spanning split-index state at sufficiently large ring size.
     \end{enumerate}
 \end{corollary}
 \begin{proof}\leanok
-    Direct matrix evaluation on the length-$4$ words
-    $0000,1000,1100,1101$ produces $\{\Id,X,-Z,XZ\}$, spanning $M_2(\C)$;
-    padding on both ends by $0$ and using $(S^{a0})^2=\Id$ and $S^{0b}=\Id$
-    gives uniform boundary spanning at length $6$. Since
+    For each pair of boundary bits $(a,b)$, direct matrix evaluation on the
+    four words
+    \begin{align}
+        (0,0): & \ 0000,0001,0011,1101, & (0,1): & \ 0000,0010,0110,0001,
+        \notag \\
+        (1,0): & \ 0001,0000,1000,1001, & (1,1): & \ 0010,0000,0111,0101
+        \notag
+    \end{align}
+    gives $\Id,X,-Z,XZ$ in this order, and these matrices span $M_2(\C)$. Since
     $\ket{\psi_{\mathrm{SI}}(S,N)}=\ket{\psi_N(A)}$ and its class in
     $H^2(\Z_2\times\Z_2,\C^\times)$ is nonzero by
     Lemma~\ref{lem:mpug_controlled_z_combined_class}, items~1 and~2 follow from

@@ -27,9 +27,8 @@ matrix product states; the unrestricted case remains open as documented in
 
 ## Main results
 
-* `ControlledZGauging.simpsTensor_isPinnedZeroSpanning`,
-  `ControlledZGauging.simpsTensor_isUniformBoundarySpanning`: spanning witnesses for `simpsTensor`
-  at lengths `4` and `6`.
+* `ControlledZGauging.simpsTensor_isUniformBoundarySpanning`: `simpsTensor` is spanning at
+  length `4`.
 * `ControlledZGauging.simpsState_simpsTensor_eq_mpv_stateTensor`,
   `ControlledZGauging.mpv_zeroState_eq_prod`: identification of `simpsState simpsTensor` and
   `mpv zeroState`.
@@ -70,79 +69,38 @@ private lemma simpsTensor_10 : simpsTensor 1 0 = !![(0 : ℂ), 1; 1, 0] := by
 private lemma simpsTensor_11 : simpsTensor 1 1 = !![(0 : ℂ), -1; 1, 0] := by
   rw [simpsTensor_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp [xInt, zInt]
 
-/-- The controlled-Z split-index tensor `simpsTensor` is pinned-zero spanning at length `4`, with
-words `(0,0,0,0), (1,0,0,0), (1,1,0,0), (1,1,0,1)` producing `{1, X, -Z, XZ}`. -/
-theorem simpsTensor_isPinnedZeroSpanning : IsPinnedZeroSpanning simpsTensor 4 := by
-  refine ⟨by rw [simpsTensor_00]; exact isUnit_one, eq_top_iff.mpr fun M _ ↦ ?_⟩
-  let u0 : Fin 4 → Fin 2 := ![0, 0, 0, 0]
-  let u1 : Fin 4 → Fin 2 := ![1, 0, 0, 0]
-  let u2 : Fin 4 → Fin 2 := ![1, 1, 0, 0]
-  let u3 : Fin 4 → Fin 2 := ![1, 1, 0, 1]
-  have h0 : simpsWordProd simpsTensor 0 u0 0 = !![(1 : ℂ), 0; 0, 1] := by
-    simp [simpsWordProd, List.ofFn_succ, u0, simpsTensor_00, Matrix.one_fin_two]
-  have h1 : simpsWordProd simpsTensor 0 u1 0 = !![(0 : ℂ), 1; 1, 0] := by
-    simp [simpsWordProd, List.ofFn_succ, u1, simpsTensor_00, simpsTensor_01, simpsTensor_10]
-  have h2 : simpsWordProd simpsTensor 0 u2 0 = !![(-1 : ℂ), 0; 0, 1] := by
-    simp [simpsWordProd, List.ofFn_succ, u2, simpsTensor_00, simpsTensor_01, simpsTensor_10,
-      simpsTensor_11]
-  have h3 : simpsWordProd simpsTensor 0 u3 0 = !![(0 : ℂ), -1; 1, 0] := by
-    simp [simpsWordProd, List.ofFn_succ, u3, simpsTensor_01, simpsTensor_10, simpsTensor_11]
-  have hM : M = ((M 0 0 + M 1 1) / 2) • simpsWordProd simpsTensor 0 u0 0 +
-      ((M 0 1 + M 1 0) / 2) • simpsWordProd simpsTensor 0 u1 0 +
-      ((M 1 1 - M 0 0) / 2) • simpsWordProd simpsTensor 0 u2 0 +
-      ((M 1 0 - M 0 1) / 2) • simpsWordProd simpsTensor 0 u3 0 := by
-    rw [h0, h1, h2, h3]
+/-- The controlled-Z split-index tensor `simpsTensor` is uniformly boundary-spanning at length `4`:
+for each pair of boundary bits, four words produce `{1, X, -Z, XZ}`. -/
+theorem simpsTensor_isUniformBoundarySpanning : IsUniformBoundarySpanning simpsTensor 4 := by
+  intro a b
+  obtain ⟨u₀, u₁, u₂, u₃, h₀, h₁, h₂, h₃⟩ : ∃ u₀ u₁ u₂ u₃ : Fin 4 → Fin 2,
+      simpsWordProd simpsTensor a u₀ b = !![(1 : ℂ), 0; 0, 1] ∧
+      simpsWordProd simpsTensor a u₁ b = !![(0 : ℂ), 1; 1, 0] ∧
+      simpsWordProd simpsTensor a u₂ b = !![(-1 : ℂ), 0; 0, 1] ∧
+      simpsWordProd simpsTensor a u₃ b = !![(0 : ℂ), -1; 1, 0] := by
+    fin_cases a <;> fin_cases b
+    · refine ⟨![0, 0, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 1], ![1, 1, 0, 1], ?_⟩
+      simp [simpsWordProd, List.ofFn_succ, simpsTensor_00, simpsTensor_01, simpsTensor_10,
+        simpsTensor_11, Matrix.one_fin_two]
+    · refine ⟨![0, 0, 0, 0], ![0, 0, 1, 0], ![0, 1, 1, 0], ![0, 0, 0, 1], ?_⟩
+      simp [simpsWordProd, List.ofFn_succ, simpsTensor_00, simpsTensor_01, simpsTensor_10,
+        simpsTensor_11, Matrix.one_fin_two]
+    · refine ⟨![0, 0, 0, 1], ![0, 0, 0, 0], ![1, 0, 0, 0], ![1, 0, 0, 1], ?_⟩
+      simp [simpsWordProd, List.ofFn_succ, simpsTensor_00, simpsTensor_01, simpsTensor_10,
+        simpsTensor_11, Matrix.one_fin_two]
+    · refine ⟨![0, 0, 1, 0], ![0, 0, 0, 0], ![0, 1, 1, 1], ![0, 1, 0, 1], ?_⟩
+      simp [simpsWordProd, List.ofFn_succ, simpsTensor_00, simpsTensor_01, simpsTensor_10,
+        simpsTensor_11, Matrix.one_fin_two]
+  refine eq_top_iff.mpr fun M _ ↦ ?_
+  have hM : M = ((M 0 0 + M 1 1) / 2) • simpsWordProd simpsTensor a u₀ b +
+      ((M 0 1 + M 1 0) / 2) • simpsWordProd simpsTensor a u₁ b +
+      ((M 1 1 - M 0 0) / 2) • simpsWordProd simpsTensor a u₂ b +
+      ((M 1 0 - M 0 1) / 2) • simpsWordProd simpsTensor a u₃ b := by
+    rw [h₀, h₁, h₂, h₃]
     ext i j; fin_cases i <;> fin_cases j <;> simp <;> ring
   rw [hM]
   refine Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_) ?_
   all_goals exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
-
-/-- The controlled-Z split-index tensor `simpsTensor` is uniformly boundary-spanning at length `6`,
-obtained by padding a length-4 pinned-zero word with `0` on both ends. -/
-theorem simpsTensor_isUniformBoundarySpanning : IsUniformBoundarySpanning simpsTensor 6 := by
-  refine ⟨by rw [simpsTensor_00]; exact isUnit_one, fun a b ↦ eq_top_iff.mpr fun M _ ↦ ?_⟩
-  have hinv_a : simpsTensor a 0 * simpsTensor a 0 = 1 := by
-    fin_cases a
-    · simp [simpsTensor_00]
-    · simp [simpsTensor_10, Matrix.one_fin_two]
-  have h0b : simpsTensor 0 b = 1 := by
-    fin_cases b
-    · exact simpsTensor_00
-    · exact simpsTensor_01
-  have hpad (u : Fin 4 → Fin 2) :
-      simpsWordProd simpsTensor a (![0, u 0, u 1, u 2, u 3, 0] : Fin 6 → Fin 2) b =
-      simpsTensor a 0 * simpsWordProd simpsTensor 0 u 0 := by
-    have hlhs : simpsWordProd simpsTensor a (![0, u 0, u 1, u 2, u 3, 0] : Fin 6 → Fin 2) b =
-        simpsTensor a 0 * (simpsTensor 0 (u 0) * (simpsTensor (u 0) (u 1) *
-          (simpsTensor (u 1) (u 2) * (simpsTensor (u 2) (u 3) *
-            (simpsTensor (u 3) 0 * simpsTensor 0 b))))) := by
-      simp only [simpsWordProd, List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_nil,
-        Matrix.mul_one]
-      rfl
-    have hrhs : simpsWordProd simpsTensor 0 u 0 =
-        simpsTensor 0 (u 0) * (simpsTensor (u 0) (u 1) * (simpsTensor (u 1) (u 2) *
-          (simpsTensor (u 2) (u 3) * simpsTensor (u 3) 0))) := by
-      simp only [simpsWordProd, List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_nil,
-        Matrix.mul_one]
-      rfl
-    rw [hlhs, hrhs, h0b, Matrix.mul_one]
-  have hmem : simpsTensor a 0 * M ∈
-      Submodule.span ℂ (Set.range fun u : Fin 4 → Fin 2 ↦ simpsWordProd simpsTensor 0 u 0) :=
-    simpsTensor_isPinnedZeroSpanning.2 ▸ Submodule.mem_top
-  have hmul : ∀ Y ∈ Submodule.span ℂ
-      (Set.range fun u : Fin 4 → Fin 2 ↦ simpsWordProd simpsTensor 0 u 0),
-      simpsTensor a 0 * Y ∈ Submodule.span ℂ
-        (Set.range fun w : Fin 6 → Fin 2 ↦ simpsWordProd simpsTensor a w b) := by
-    intro Y hY
-    induction hY using Submodule.span_induction with
-    | mem z hz =>
-      obtain ⟨u, rfl⟩ := hz
-      exact Submodule.subset_span ⟨![0, u 0, u 1, u 2, u 3, 0], hpad u⟩
-    | zero => rw [Matrix.mul_zero]; exact Submodule.zero_mem _
-    | add x y _ _ ihx ihy => rw [Matrix.mul_add]; exact Submodule.add_mem _ ihx ihy
-    | smul c x _ ihx => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ c ihx
-  have hres := hmul _ hmem
-  rwa [← Matrix.mul_assoc, hinv_a, Matrix.one_mul] at hres
 
 /-! ### Controlled-Z locally symmetric FDLU circuit obstructions -/
 
@@ -187,7 +145,7 @@ theorem not_locallySymmetricCircuit_zeroState_to_stateTensor
     False := by
   rw [mpv_zeroState_eq_prod, ← simpsState_simpsTensor_eq_mpv_stateTensor] at heq
   exact not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero (D := 2) (ℓ := 4)
-    (by decide) hΓ (by omega) clusterProjRep_mul_simpsTensor simpsTensor_isPinnedZeroSpanning
+    (by decide) hΓ (by omega) clusterProjRep_mul_simpsTensor simpsTensor_isUniformBoundarySpanning
     cluster_isNontrivialSPT (fun _ a ↦ if a = 0 then 1 else 0)
     (by rw [← mpv_zeroState_eq_prod]; exact mpv_zeroState_ne_zero N)
     (by rw [← mpv_zeroState_eq_prod]; exact mpo_genZ_mulVec_zeroState N)
@@ -207,7 +165,7 @@ theorem not_locallySymmetricCircuit_stateTensor_to_zeroState
     False := by
   rw [mpv_zeroState_eq_prod, ← simpsState_simpsTensor_eq_mpv_stateTensor] at heq
   exact not_locallySymmetricCircuit_to_zInvariantProduct_of_H2π_ne_zero (D := 2) (ℓ := 4)
-    (by decide) hΓ (by omega) clusterProjRep_mul_simpsTensor simpsTensor_isPinnedZeroSpanning
+    (by decide) hΓ (by omega) clusterProjRep_mul_simpsTensor simpsTensor_isUniformBoundarySpanning
     cluster_isNontrivialSPT (fun _ a ↦ if a = 0 then 1 else 0)
     (by rw [← mpv_zeroState_eq_prod]; exact mpv_zeroState_ne_zero N)
     (by rw [← mpv_zeroState_eq_prod]; exact mpo_genZ_mulVec_zeroState N)
@@ -232,7 +190,7 @@ theorem not_locallySymmetricCircuit_product_to_stateTensor
     False := by
   rw [← simpsState_simpsTensor_eq_mpv_stateTensor] at heq
   exact not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero (D := 2) (ℓ := 4)
-    (by decide) hΓ (by omega) clusterProjRep_mul_simpsTensor simpsTensor_isPinnedZeroSpanning
+    (by decide) hΓ (by omega) clusterProjRep_mul_simpsTensor simpsTensor_isUniformBoundarySpanning
     cluster_isNontrivialSPT v hφ_ne hφ_Z c hcT hsym hα heq
 
 /-- **Nearest-neighbour ring specialization.**
@@ -269,7 +227,8 @@ theorem not_locallySymmetricCircuit_simps_to_stateTensor_of_H2π_eq_zero
     False := by
   rw [← simpsState_simpsTensor_eq_mpv_stateTensor] at heq
   have hEq := H2π_eq_of_locallySymmetricCircuit_simps hD₁ (D₂ := 2) (by decide) hΓ (by omega)
-    hS₁ clusterProjRep_mul_simpsTensor hspan₁ simpsTensor_isPinnedZeroSpanning c hcT hsym hα heq
+    hS₁ clusterProjRep_mul_simpsTensor hspan₁ simpsTensor_isUniformBoundarySpanning c hcT hsym hα
+    heq
   rw [hzero] at hEq
   exact cluster_isNontrivialSPT hEq.symm
 
