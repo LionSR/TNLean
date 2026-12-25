@@ -13,7 +13,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility

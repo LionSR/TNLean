@@ -12,7 +12,7 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 import QICLean.Kraus.IrreducibleAction
@@ -22,7 +22,7 @@ import QICLean.Channel.KrausMap.KrausRepresentation
 /-!
 # Unconditional `D ≤ 4` Theorem 4.1 equivalence, multi-4-block lifting, and reducible `D = 5` roots
 
-Combines `Matrix.hasWordExpansion_of_irreducible_le_four` (`QuarticCompressedExpansion`) with
+Combines `Matrix.hasWordExpansion_of_irreducible_le_four` (`QutritRootRank`) with
 inductive multi-block word-expansion lifting to prove the full `D ≤ 4` and multi-4-block frontier
 for de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 

@@ -991,7 +991,6 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalance
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
