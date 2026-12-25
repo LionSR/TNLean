@@ -15,11 +15,11 @@ the signature before starting work on one of them.
 |---|---|---|---|---|---|---|
 | 90–643 | networks, area laws, approximation | 44 | 18 | 38 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
-| 1070–1424 | symmetries in one dimension | 53 | 15 | 18 | 6 | 12 |
+| 1070–1424 | symmetries in one dimension | 54 | 15 | 17 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 33 | 23 | 27 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 251 | 78 | 130 | 62 | 86 |
+| | total | 252 | 78 | 129 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -218,10 +218,10 @@ fast mixing; [1003] entropy (s) and correlations of trees; [1005] higher MERA; [
 and projected product states (s); [1050] continuum limit.
 
 **1070–1424.** [1095] Clebsch–Gordan form; [1140] paths without blocking; [1147] \(H^1\) under
-blocking (s); [1161] the 1024 phases (s); [1174] edge entanglement (s); [1189] classes with trivial
-commutator phases; [1232] Mermin–Wagner; [1236, 1247] domain walls and spinons (s); [1256, 1269]
-fermionic phases (partly s); [1320] Ocneanu rigidity; [1328, 1334, 1379, 1421] bimodule categories,
-tube algebra; [1393] the XY model (s) and criticality; [1419] MERA.
+blocking (s); [1161] the 1024 phases (s); [1189] classes with trivial commutator phases; [1232]
+Mermin–Wagner; [1236, 1247] domain walls and spinons (s); [1256, 1269] fermionic phases (partly s);
+[1320] Ocneanu rigidity; [1328, 1334, 1379, 1421] bimodule categories, tube algebra; [1393] the XY
+model (s) and criticality; [1419] MERA.
 
 **1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] universality of
 measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]

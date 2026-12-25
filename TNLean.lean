@@ -1898,6 +1898,7 @@ public import TNLean.MPS.RFP.BellPairCIDObstruction
 public import TNLean.MPS.RFP.BoundaryClosure
 public import TNLean.MPS.RFP.CPSVCIDNotRFPExample
 public import TNLean.MPS.RFP.CPSVCanonicalForm
+public import TNLean.MPS.RFP.EdgeCorrelation
 public import TNLean.MPS.RFP.FlowLimit
 public import TNLean.MPS.RFP.GaugeBlockingCounterexample
 public import TNLean.MPS.RFP.MainTheorem
