@@ -585,7 +585,7 @@ theorem exists_three_bulk_hard_truncation_good_projector
   intro k I A J Y K jmin
   have : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low, hE0ge, hE0le4,
-      hnorm, hres⟩ :=
+      hnorm, -, hres⟩ :=
     TNLean.MPS.AreaLaw.exists_five_region_independent_truncation_residual
       L q a b ell t hq hell ht0 (by omega) (by omega) Φ h0 h1
   with_reducible_and_instances

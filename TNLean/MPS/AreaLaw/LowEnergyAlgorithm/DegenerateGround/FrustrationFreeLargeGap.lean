@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.ManyBody.Sites.Lattice.ChainCut
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
 import QICLean.Algebra.StarSubalgebra.Isotypic
 import QICLean.Analysis.Projection.MatrixStarProjection
@@ -194,13 +195,8 @@ theorem gap_le_two_of_isFrustrationFree (L q : ℕ)
           simpa [inner_sub_right, inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow] using h
         · simp [hwi i hi]
       have hcard : (Finset.univ.filter fun i : Fin (L - 1) ↦
-          j ∈ interval L i.val (i.val + 2)).card ≤ 2 := by
-        refine (Finset.card_le_card_of_injOn (t := Finset.range 2) (fun i ↦ j.val - i.val)
-          (fun i hi ↦ ?_) fun a ha b hb hab ↦ ?_).trans_eq (Finset.card_range 2)
-        all_goals simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq,
-          ManyBody.mem_interval, Finset.coe_range, Set.mem_Iio] at *
-        · omega
-        · exact Fin.ext (by omega)
+          j ∈ interval L i.val (i.val + 2)).card ≤ 2 :=
+        ManyBody.card_filter_mem_bond_le_two _ j
       calc _ = ∑ i, (⟪w, Matrix.toEuclideanLin (Ψ.term i) w⟫_ℂ).re := by
             simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply,
               inner_sum, Complex.re_sum]
