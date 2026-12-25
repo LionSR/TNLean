@@ -76,47 +76,23 @@ theorem interval_edge_classification_of_lt
         interval L r (r + 2) ⊆ interval L (u + 1) (v + 1) ∨
         interval L r (r + 2) ⊆
           (interval L 0 (u + 1) ∪ interval L (u + 1) (v + 1))ᶜ := by
-  classical
-  have hUnion (x : Fin L) :
-      x ∈ interval L 0 (u + 1) ∪ interval L (u + 1) (v + 1) ↔
-        x.val < v + 1 := by
-    simp only [Finset.mem_union, mem_interval]
-    omega
-  have hOutside (x : Fin L) :
-      x ∈ (interval L 0 (u + 1) ∪ interval L (u + 1) (v + 1))ᶜ ↔
-        v + 1 ≤ x.val := by
-    rw [Finset.mem_compl, hUnion]
-    omega
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro x hx
-    apply (hUnion x).mpr
-    have hx' := mem_interval.mp hx
+  refine ⟨fun x ↦ ?_, ?_, ?_, ?_, fun r _ hru hrv ↦ ?_⟩
+  · simp only [Finset.mem_union, mem_interval]
     omega
   · ext x
     simp only [Finset.mem_inter, mem_interval, Finset.mem_singleton, Fin.ext_iff]
     omega
-  · rw [Finset.disjoint_left]
-    intro x hx hx'
-    have hxr := mem_interval.mp hx
-    have hxl := mem_interval.mp hx'
+  · simp only [Finset.disjoint_left, mem_interval]
     omega
   · ext x
     simp only [Finset.mem_inter, mem_interval, Finset.mem_singleton, Fin.ext_iff]
     omega
-  · intro r _hr hru hrv
-    by_cases hleft : r < u
-    · left
-      exact interval_mono (Nat.zero_le r) (by omega)
-    · by_cases hmiddle : r < v
-      · right
-        left
-        exact interval_mono (by omega) (by omega)
-      · right
-        right
-        intro x hx
-        apply (hOutside x).mpr
-        have hx' := mem_interval.mp hx
-        omega
+  · rcases (by omega : r < u ∨ u < r ∧ r < v ∨ v < r) with h | h | h
+    · exact .inl (interval_mono (Nat.zero_le r) (by omega))
+    · exact .inr (.inl (interval_mono (by omega) (by omega)))
+    · refine .inr (.inr fun x ↦ ?_)
+      simp only [Finset.mem_compl, Finset.mem_union, mem_interval]
+      omega
 
 end TNLean.MPS.AreaLaw
 

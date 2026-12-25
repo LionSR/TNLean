@@ -211,9 +211,7 @@ correlator tends to zero. Source: arXiv:0802.0447, lines 241–244. -/
 theorem physicalStringOrderParam_tendsto_zero_of_spectralRadius_lt_one
     (A : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
     (x y u : Matrix (Fin d) (Fin d) ℂ)
-    (hRad : spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-        (twistedTransferMap A u)) < 1) :
+    (hRad : spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) < 1) :
     Tendsto (physicalStringOrderParam A Λ x y u) atTop (nhds 0) := by
   have hterm (n m : Fin d) : Tendsto
       (fun N => x m n * stringOrderBoundaryParam A u 1 ((A m)ᴴ * Λ * A n)
@@ -258,9 +256,8 @@ theorem pureCanonical_exists_physicalStringOrderWith_iff_peripheral_letter
   constructor
   · intro hSO
     obtain ⟨x, y, s, hs, hlim⟩ := hSO
-    have hRad : spectralRadius ℂ
-        (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-          (twistedTransferMap A u)) = 1 := by
+    have hRad : spectralRadius ℂ (Module.End.toContinuousLinearMap _
+      (twistedTransferMap A u)) = 1 := by
       apply le_antisymm hSpect.1
       by_contra h
       have hzero := (physicalStringOrderParam_tendsto_zero_of_spectralRadius_lt_one
@@ -281,9 +278,8 @@ theorem pureCanonical_exists_physicalStringOrderWith_iff_peripheral_letter
     have hEig' : Module.End.HasEigenvalue (twistedTransferMap A u) ev :=
       Module.End.hasEigenvalue_of_hasEigenvector
         ⟨Module.End.mem_eigenspace_iff.mpr hEig, hQ⟩
-    have hRad : spectralRadius ℂ
-        (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-          (twistedTransferMap A u)) = 1 := by
+    have hRad : spectralRadius ℂ (Module.End.toContinuousLinearMap _
+      (twistedTransferMap A u)) = 1 := by
       apply le_antisymm hSpect.1
       have hspec : ev ∈ spectrum ℂ
           (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)

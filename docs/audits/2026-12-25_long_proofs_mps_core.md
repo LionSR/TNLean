@@ -61,6 +61,16 @@ The statements on equal open-boundary spaces are written with `groundSpace A N =
 `toMatrix'_parentInteraction_eq_of_groundSpace_eq` and
 `hamiltonian_parentChainInteraction_eq_of_groundSpace_eq`.
 
+Theorems whose rings have a quantified length also take the instance: `∀ (N : ℕ) [NeZero N], R ≤ N →`
+instead of `∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := …`. The old form remains where the theorem is
+applied in directories edited elsewhere.
+
+`MPSTensor.SectorDecomposition.gaugedTensor` names the tensor
+\(i\mapsto X\bigl(\bigoplus_{j,q}\mu_{j,q}A_j^i\bigr)X^{-1}\), whose formula with its change of bond
+index was written out in every statement of `SimpleTensor.lean`. The spectral radius of a transfer map
+is written `spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A))`; the matrix space
+is determined by the map.
+
 ## Removed declarations
 
 The existence theorem, `cyclicNextOfPos` and the two theorems beginning with `map_groundSpace` are
@@ -81,6 +91,7 @@ reference in Lean, the blueprint, the documentation or the scripts.
 | `MPSTensor.map_groundSpace_block_le_toTensorFromBlocks` | `groundSpace_block_le_toTensorFromBlocks` |
 | `MPSTensor.exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry` | `commutes_letters_of_adjoint_fixed_projection` with `exists_blockDecomp_of_commuting_projections_with_letter_and_isometry` |
 | `MPSTensor.exists_eventually_fixed_mps_of_prime_length_bound` | `exists_normal_eventual_ground_data_of_prime_length_bound`, which also gives normality and the kernel inclusion |
+| `MPSTensor.quasiLocalCommutator_limit_gap_of_blocking` | `exists_tendsto_quasiLocalCommutator_ge`, the limit statement for any functional and any lower bound on the local energy, applied to `quasiLocalCommutator_gap_of_blocking` |
 
 ## Read and left as it is
 

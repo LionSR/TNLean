@@ -234,7 +234,7 @@ end
 
 section
 
-open ManyBody (interval mem_interval)
+open ManyBody (interval interval_mono mem_interval)
 
 open Matrix
 open scoped ComplexOrder InnerProductSpace Kronecker Matrix.Norms.L2Operator MatrixOrder
@@ -410,19 +410,9 @@ theorem relent_of_projectorFactorization_of_le_entropy (hq : 2 ≤ q)
         ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L c (c + l)) -
         (1 - 2 * ((2 * C₁) * Real.exp (-(l / ξ')))) * (l / ξ') + Real.log (2 * C₁) +
         relentConst := by
-  have hfactS : ∀ m : ℕ, c + m ≤ L → ∃ (OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-      (SB SL SR : Finset (Fin L)),
-      IsStarProjection OL ∧ IsStarProjection OR ∧ Commute OL OR ∧ ‖OB‖ ≤ 1 ∧
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OL SL ∧ SL ⊆ interval L 0 c ∧
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR SR ∧ Disjoint SR (interval L 0 c) ∧
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OB SB ∧ SB ⊆ interval L (c - m) (c + m) ∧
-      ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
-        C₁ * Real.exp (-(m / ξ')) := by
-    intro m hm
-    obtain ⟨OB, OL, OR, hOL, hOR, hcomm, hOB, hSB, hSL, hSR, hprod⟩ := hfact m hm
-    exact ⟨OB, OL, OR, _, _, _, hOL, hOR, hcomm, hOB, hSL, subset_rfl, hSR, disjoint_compl_left,
-      hSB, subset_rfl, hprod⟩
-  refine relent_of_projectorFactorization hΩ hξ hC₁ (hfactS l hcl) ?_
+  obtain ⟨OB, OL, OR, hOL, hOR, hcomm, hOB, hSB, hSL, hSR, hprod⟩ := hfact l hcl
+  refine relent_of_projectorFactorization hΩ hξ hC₁ ⟨OB, OL, OR, _, _, _, hOL, hOR, hcomm, hOB, hSL,
+    subset_rfl, hSR, disjoint_compl_left, hSB, subset_rfl, hprod⟩ ?_
   obtain ⟨r, w, ψ, hw, hrank, hnorm, htr⟩ := exists_cutProductState_decomposition c hΩ
   rw [trace_cutProductState_mul_vecMulVec_eq_sum htr]
   set P := ∑ i, w i * ‖⟪ψ i, Ω⟫_ℂ‖ ^ 2 with hPdef
@@ -440,12 +430,9 @@ theorem relent_of_projectorFactorization_of_le_entropy (hq : 2 ≤ q)
       ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
         C₁ * Real.exp (-(m / ξ')) := by
     intro m hm
-    obtain ⟨OB, OL, OR, SB, SL, SR, -, -, -, -, hSL, hSLc, hSR, hSRc, hSB, hSBi, hprod⟩ :=
-      hfactS m hm
-    refine ⟨OB, OL, OR, SB, SL, SR, hSB, fun i hi ↦ ?_, hSL, hSLc, hSR, hSRc, hprod⟩
-    have := hSBi hi
-    rw [mem_interval] at this
-    exact mem_interval.mpr ⟨Nat.zero_le _, this.2⟩
+    obtain ⟨OB, OL, OR, -, -, -, -, hSB, hSL, hSR, hprod⟩ := hfact m hm
+    exact ⟨OB, OL, OR, _, _, _, hSB, ManyBody.interval_mono (Nat.zero_le _) le_rfl, hSL, subset_rfl,
+      hSR, disjoint_compl_left, hprod⟩
   have hboot := entropy_le_of_overlap_schmidtRank_mixture_of_factorization hq hΩ c hξ hC₁
     hfact' le_rfl w ψ hw hrank hnorm hP hPdef.symm
   -- `2 C₁² / P < C₁ e^{l/ξ'}`, so the bootstrap bound falls below the window condition.

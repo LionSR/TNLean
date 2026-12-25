@@ -285,19 +285,15 @@ theorem exists_isOpenMPS_norm_sub_le_of_prefix_bounds
     have hone : Real.sqrt (2 * Real.exp (Real.exp 1 / 2) * Real.exp (-(w / (32 * s)))) =
         ε / (2 * (L : ℝ)) := by
       have hexp : Real.exp (-(w / (32 * s))) = y⁻¹ ^ 2 := by
-        have hw : w / (32 * s) = 2 * Real.log y := by
-          dsimp [w]
-          field_simp
-          ring
-        rw [hw, show -(2 * Real.log y) = Real.log (y⁻¹ ^ 2) by
-          rw [Real.log_pow, Real.log_inv]; push_cast; ring,
-          Real.exp_log (by positivity)]
-      rw [hexp, ← tailPrefactorRoot_sq]
-      have hroot := tailPrefactorRoot_pos
-      have : tailPrefactorRoot ^ 2 * y⁻¹ ^ 2 = (ε / (2 * (L : ℝ))) ^ 2 := by
-        dsimp [y]
+        rw [← Real.exp_log (by positivity : 0 < y⁻¹ ^ 2), Real.log_pow, Real.log_inv]
+        congr 1
+        dsimp [w]
         field_simp
-      rw [this, Real.sqrt_sq (by positivity)]
+        ring
+      have hroot := tailPrefactorRoot_pos
+      rw [hexp, ← tailPrefactorRoot_sq, ← mul_pow, Real.sqrt_sq (by positivity)]
+      dsimp [y]
+      field_simp
     have hterm : ∀ k ∈ Finset.Ico 1 L, Real.sqrt (Entropy.surprisalTail
         (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k) Ω).eigenvalues
         (ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k)) w) ≤

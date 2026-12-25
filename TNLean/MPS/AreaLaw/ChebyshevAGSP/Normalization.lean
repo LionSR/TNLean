@@ -11,6 +11,9 @@ import QICLean.Analysis.Parameter.PolynomialFilterParameters
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The three energy normalizations in the AKLV geometry
@@ -726,3 +729,49 @@ theorem aklv_clipped_hamiltonian_posSemidef_norm_le {L q a s : ℕ}
 end TNLean.MPS.AreaLaw
 
 end ClippedHamiltonian
+
+section DimensionAndGap
+
+open Matrix
+open scoped InnerProductSpace ComplexOrder MatrixOrder
+
+namespace TNLean.MPS.AreaLaw
+
+/-- Two distinct spectral values force a nontrivial local dimension, and
+positive-contraction endpoint perturbations bound the actual unique-ground
+gap by one. The conclusion is independent of a fitting physical window. -/
+theorem aklv_chain_dimension_and_gap_bounds {L q : ℕ}
+    (Φ : ManyBody.BondInteraction L q)
+    (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
+    (mu g : ℝ) (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
+    (hground : Φ.hamiltonian *ᵥ WithLp.ofLp Ω = (mu : ℂ) • WithLp.ofLp Ω)
+    (hgap : (Φ.hamiltonian - (mu : ℂ) • 1 - (g : ℂ) •
+      (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
+    (hg : 0 < g) (hexcited : mu + g ∈ spectrum ℝ Φ.hamiltonian) :
+    0 < L ∧ 2 ≤ q ∧ g ≤ 1 := by
+  classical
+  have hH : Φ.hamiltonian.IsHermitian :=
+    (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian
+  have hmu := Matrix.mem_spectrum_real_of_mulVec_eq_smul
+    (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hΩ) hground
+  have hq : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values
+    hmu hexcited (by linarith)
+  have hL : 0 < L := by
+    by_contra hnot
+    have hL0 : L = 0 := by omega
+    have hcfg : Subsingleton (Fin L → Fin q) := by subst L; infer_instance
+    let := hcfg
+    obtain ⟨i, hi⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hmu
+    obtain ⟨j, hj⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hexcited
+    have heq : mu = mu + g := hi.symm.trans
+      ((congrArg hH.eigenvalues (Subsingleton.elim i j)).trans hj)
+    linarith
+  obtain ⟨-, -, hgap, hspan⟩ := (ManyBody.isGapped_and_groundSpace_eq_span_iff hg Ω).mp
+    ⟨hΩ, by rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM,
+      WithLp.ofLp_smul]; exact hground, hgap⟩
+  exact ⟨hL, hq,
+    ManyBody.BondInteraction.gap_le_one_of_nonneg_of_le_one hL hq Φ h0 h1 hΩ hgap hspan⟩
+
+end TNLean.MPS.AreaLaw
+
+end DimensionAndGap

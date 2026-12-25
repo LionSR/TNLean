@@ -369,13 +369,12 @@ theorem chainGroundSpace_rotatePhysical {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ
 Hamiltonians in the range \(0 < N\), \(L \le N\) where the local terms act on genuine
 cyclic windows. -/
 theorem ker_hamiltonian_parentRingInteraction_rotatePhysical {Λ : Matrix α α ℂ}
-    (hΛ : IsUnit Λ) (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hN : 0 < N)
-    (hLN : L ≤ N) :
+    (hΛ : IsUnit Λ) (A : MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N) :
     LinearMap.ker (Matrix.toLin' (parentRingInteraction (rotatePhysical Λ A) L N).hamiltonian) =
       (LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian)).map
         (Matrix.toLin' (Matrix.piKronecker fun _ : Fin N ↦ Λ)) := by
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (NeZero.pos N) hLN,
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (NeZero.pos N) hLN,
     chainGroundSpace_rotatePhysical hΛ]
 
 /-- The tensor power of an invertible on-site map as a linear automorphism of the
