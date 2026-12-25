@@ -14,10 +14,10 @@ bundle the parts of one argument.
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| One dimension | 14 | 6 | 1 | 0 | 0 |
+| One dimension | 15 | 5 | 1 | 0 | 0 |
 | Two dimensions | 7 | 2 | 9 | 2 | 0 |
-| Discussion and examples | 14 | 3 | 4 | 0 | 1 |
-| total | 35 | 11 | 14 | 2 | 1 |
+| Discussion and examples | 15 | 3 | 3 | 0 | 1 |
+| total | 37 | 10 | 13 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -50,7 +50,7 @@ family of matrix product operators.
 | 923–946, 957–1072, 2653–2728 | different classes give different phases | proved | `IsSameSymmetricGappedPhase.cohomologousTo` |
 | 946–949 | the gap closes already on a finite chain | narrower | the theorem uses the gap on all rings of at least two sites |
 | 949–956 | the class labels phases beyond matrix product states | proved | `SymmetricGappedInteractionPath.cohomologousTo`; a conjecture in the source |
-| 1098–1187, 2730–2920 | several ground states: the action is an induced representation | narrower (s) | `exists_perm_unitary_rotatePhysical_of_isOnSiteSymmetricUpToPhase`: permutation and unitaries for each \(g\) |
+| 1098–1187, 2730–2920 | several ground states: the action is an induced representation | proved | `exists_permHom_twistedTensor` and `exists_induced_virtual_action`; the invariance of the Hamiltonian enters through the invariance of the span of the ground states |
 | 1189–1206 | phases with symmetry breaking: the permutation action and the classes of the stabilizers | narrower (s) | `MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing`: finite groups, through action associators |
 | 1207–1212 | the two Ising Hamiltonians are in different phases | proved | `MPSTensor.not_isSameDegenerateGappedPhase_ising`, for the ferromagnetic signs |
 | 1215–1249 | equality of phases with symmetry breaking | narrower (s) | as [1189] |
@@ -102,7 +102,7 @@ family of matrix product operators.
 | 2046–2055 | the sign separates phases; time reversal and reflection protect the AKLT state | narrower | `timeReversal_index_eq_of_continuous_path`, `reflection_index_eq_of_continuous_path`, `aklt_reflection_index_of_continuous_path`: paths of normal tensors of fixed bond dimension; gapped paths of Hamiltonians are missing |
 | 2064–2070 | six phases with symmetry \(\mathbb Z_2\times\mathbb Z_2\) | proved | `MPOSymmetry.natCard_abelianMPOPhase_klein_trivial`, as a count of pairs of a subgroup and a class |
 | 2085–2128 | the trivial state and the AKLT state are in different phases | proved | `aklt_not_isSameSymmetricGappedPhase_productTensor` |
-| 2145–2240 | representatives of the four phases with symmetry breaking | missing (s) | |
+| 2145–2240 | representatives of the four phases with symmetry breaking | proved | `not_isSameDegenerateGappedPhase_halfTurnGHZ`, `not_isSameDegenerateGappedPhase_halfTurnGHZ_four`, `toMatrix'_parentInteraction_productTensor` |
 | 2246–2284 | two phases with symmetry \(\mathrm{SO}(3)\) | narrower | `MPSTensor.aklt_not_isSameSymmetricGappedPhase_productTensor_of_SO3`; that there are only two phases is not stated |
 | 2302–2340 | with symmetry \(\mathrm{SU}(2)\) the AKLT state is in the trivial phase | proved | `MPSTensor.aklt_isSameSymmetricGappedPhase_productTensor_of_SU2` |
 | 2285–2300 | a continuous symmetry is not broken by matrix product states | proved | `MPSTensor.exists_unitary_rotatePhysical_of_continuous`: connected groups; that breaking a continuous symmetry closes the gap is quoted by the source and not proved |
