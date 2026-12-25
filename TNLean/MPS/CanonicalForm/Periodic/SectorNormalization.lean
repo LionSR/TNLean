@@ -210,9 +210,7 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
     {A : MPTensor α (Fin D)}
     (hIrr : Kraus.IsIrreducibleFamily (ι := α) (n := Fin D) A)
     (hRadius :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) A)) = 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1) :
     ∃ m : ℕ, IsSpectrallyPeriodic m A := by
   classical
   have hD : D ≠ 0 :=
@@ -351,9 +349,7 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
   classical
   obtain ⟨ρ, r, hρ, hr, hEig⟩ := exists_posDef_transferMap_eigenvector_of_irreducible A hIrr hA
   have hRad :
-      spectralRadius ℂ
-          ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.mapLM (ι := α) (n := Fin D) A)) =
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) =
         ENNReal.ofReal r :=
     spectralRadius_eq_of_posDef_eigenvector_of_positive
       (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) ρ r hρ hr hEig
@@ -367,9 +363,8 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
   have hIrrScaled : Kraus.IsIrreducibleFamily (fun i => ζ • A i) :=
     isIrreducibleFamily_smul hζ A hIrr
   have hRadScaled :
-      spectralRadius ℂ
-          ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.mapLM (ι := α) (n := Fin D) (fun i => ζ • A i))) = 1 := by
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _
+        (Kraus.mapLM (fun i => ζ • A i))) = 1 := by
     rw [spectralRadius_transferMap_smul ζ A, hRad]
     have hval : ‖ζ‖ ^ 2 * r = 1 := by
       rw [hnormζ, inv_pow, Real.sq_sqrt hr.le]

@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.Models
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RestrictedRegionalEnergyCounterexample
+import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 
 /-!
 # The regional energy estimate and the norm bound are incompatible
@@ -185,13 +186,9 @@ theorem regionalEnergyChain_norm_gt (C : ℝ) (a : ℕ) :
     (tendsto_natCast_atTop_atTop.eventually hlog)
   refine ⟨max n₁ 9, fun n hn κ _ _ X ψ hψ hX ↦ ?_⟩
   have hn9 : (9 : ℝ) ≤ n := by exact_mod_cast (le_max_right _ _).trans hn
-  have hle : (inner ℂ ψ (Matrix.toEuclideanCLM (𝕜 := ℂ) X ψ)).re ≤ ‖X‖ :=
-    calc (inner ℂ ψ (Matrix.toEuclideanCLM (𝕜 := ℂ) X ψ)).re
-        ≤ ‖ψ‖ * ‖Matrix.toEuclideanCLM (𝕜 := ℂ) X ψ‖ :=
-          (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
-      _ ≤ ‖ψ‖ * (‖Matrix.toEuclideanCLM (𝕜 := ℂ) X‖ * ‖ψ‖) :=
-          mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
-      _ = ‖X‖ := by rw [hψ, one_mul, mul_one]; exact (Matrix.l2_opNorm_def _).symm
+  have hle : (inner ℂ ψ (Matrix.toEuclideanCLM (𝕜 := ℂ) X ψ)).re ≤ ‖X‖ := by
+    simpa [hψ] using (inner_re_symm (𝕜 := ℂ) _ _).trans_le
+      ((Matrix.toEuclideanCLM (𝕜 := ℂ) X).re_inner_apply_le_mul_norm_sq (A := ‖X‖) le_rfl ψ)
   linarith only [hn₁ n ((le_max_left _ _).trans hn), hn9, hle, (abs_lt.mp hX).2]
 
 end TNLean.MPS.AreaLaw.ALVV

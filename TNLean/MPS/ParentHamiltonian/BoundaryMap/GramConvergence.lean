@@ -45,9 +45,8 @@ theorem groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
     (hTP : IsTracePreservingMap (Kraus.mapLM A))
     (hρ : Kraus.mapLM A ρ = ρ)
     (hgap :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM A - fixedPointProj ρ htr)) < 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _
+        (Kraus.mapLM A - fixedPointProj ρ htr)) < 1) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ n, 1 ≤ n →
       ‖groundSpaceGram A n - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ ^ 2 ≤
         (D : ℝ) ^ 3 * (C * r ^ n) ^ 2 := by
@@ -69,9 +68,8 @@ theorem groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
     (hTP : IsTracePreservingMap (Kraus.mapLM A))
     (hρ : Kraus.mapLM A ρ = ρ)
     (hgap :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM A - fixedPointProj ρ htr)) < 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _
+        (Kraus.mapLM A - fixedPointProj ρ htr)) < 1) :
     Filter.Tendsto (fun n => groundSpaceGram A n) Filter.atTop
       (nhds (Matrix.gramReshuffle (fixedPointProj ρ htr))) := by
   classical

@@ -90,7 +90,7 @@ theorem exists_uniform_block_parentInteraction_gap_of_compact
     (hParent : ∀ x, IsParentInteraction
       (toTensorFromBlocks (μ := μ x) (A x)) R (Matrix.toEuclideanLin (H x)))
     {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], R ≤ N →
       HasGapAboveKernel (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian δ := by
   have hSpanR (x : X) : WordTupleSpanTop (A x) R :=
     wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega)
@@ -102,8 +102,6 @@ theorem exists_uniform_block_parentInteraction_gap_of_compact
       (fun x => toTensorFromBlocks (μ := μ x) (A x))
       (continuous_map_groundSpace_toTensorFromBlocks_starProjection_family μ A hμ hA R hSpanR)
       H hH hParent hK hγ fun x hx N _ hN ↦ hGap x hx N hN
-  exact ⟨δ, hδ, fun x hx N hN ↦
-    haveI : NeZero N := ⟨by omega⟩
-    h x hx N hN⟩
+  exact ⟨δ, hδ, h⟩
 
 end MPSTensor

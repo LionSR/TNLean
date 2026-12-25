@@ -122,7 +122,7 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
     have hSpan : WordTupleSpanTop B (N - L) :=
       wordTupleSpanTop_of_ge_of_isNBlkInjective B hq hC1 hDistinct (max_le hqNL hSepNL)
     have hker := map_groundSpace_le_ker_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero
-      B c hc h hh hPrime.pos (by omega) hSpan (by rwa [← hsum])
+      B c hc h hh (by omega) hSpan (by rwa [← hsum])
     let j : Fin r := ⟨0, hr⟩
     refine ⟨dim j, hdim j, hdimD j, B j, ⟨q, hq, hC1 j⟩, hker j,
       max L (q + 1), ?_⟩
