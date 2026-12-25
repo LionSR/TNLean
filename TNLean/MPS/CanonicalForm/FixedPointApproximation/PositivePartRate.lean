@@ -153,7 +153,9 @@ theorem lt_exp_neg_div_correlationLength {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 
       _ < Real.exp (γ * Real.log ‖lam₂‖) := Real.exp_lt_exp.2 (by nlinarith)
 
 /-- For `γ ≤ 1` and `|λ₂| ≤ 1`, `|λ₂| ≤ e^{-γ/ξ} = |λ₂|^γ`: a bound at the exact rate
-`|λ₂|ᴺ = e^{-N/ξ}` implies one at the rate `e^{-γ N/ξ}`. -/
+`|λ₂|ᴺ = e^{-N/ξ}` implies one at the rate `e^{-γ N/ξ}`. For `|λ₂| = 0` or `|λ₂| = 1` the
+correlation length is `0` by the convention `Real.log 0 = Real.log 1 = 0`, the right side is
+`e^0 = 1`, and the bound is `|λ₂| ≤ 1`. -/
 theorem norm_le_exp_neg_div_correlationLength {γ : ℝ} (hγ : γ ≤ 1)
     {lam₂ : ℂ} (hl : ‖lam₂‖ ≤ 1) : ‖lam₂‖ ≤ Real.exp (-γ / correlationLength lam₂) := by
   rw [neg_div_correlationLength]
