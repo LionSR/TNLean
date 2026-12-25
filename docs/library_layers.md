@@ -307,10 +307,10 @@ excluded from the root import and from the checks. It holds three counterexample
 | `MPS/AreaLaw/LocalSolution` | local solvability of gapped Hamiltonians: hierarchical projections on periodic and coarse-grained chains |
 | `MPS/AreaLaw/LowEnergyAlgorithm` | the merge-tree algorithm for the low-energy space of a chain with a degenerate gapped ground space or a low-density spectrum (top level: the final energy-and-Ritz statement) |
 | `MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround` | degenerate gapped ground spaces: viability, references, interleaved and recursive trees, sampled nodes, approximations and entropy |
-| `MPS/AreaLaw/LowEnergyAlgorithm/EnergyEstimate` | energy estimates on the merge tree: word and terminal energies, calibrated root energies, soft resampling histories |
+| `MPS/AreaLaw/LowEnergyAlgorithm/EnergyEstimate` | energy estimates on the merge tree: word and terminal energies, calibrated root energies, soft resampling histories, least energies of compressions, integer estimates |
 | `MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree` | frustration-free chains: regional replacement, parity products, detectability, trees with a unique ground state |
 | `MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily` | polynomial improving families and Chebyshev viability between low-energy spaces, buffered targets, soft improving families |
-| `MPS/AreaLaw/LowEnergyAlgorithm/IntervalTree` | balanced interval trees: merge lists, sampling and resampling measures, guarded failures, joint probabilities, word-trim trees |
+| `MPS/AreaLaw/LowEnergyAlgorithm/IntervalTree` | balanced interval trees: merge lists, sampling and resampling measures, guarded failures, joint probabilities, word-trim trees, trees that carry an energy estimate |
 | `MPS/AreaLaw/LowEnergyAlgorithm/IntervalTrimming` | interval spaces with recorded generators, adjacent merges, collective and family trimming on intervals, full-interval filtering, half-sampled parents, reference spaces |
 | `MPS/AreaLaw/LowEnergyAlgorithm/LowDensity` | low-density spectra: dyadic and regional families, entropy and dimension bounds, sampled trees, MPS bases and approximations |
 | `MPS/AreaLaw/LowEnergyAlgorithm/MPO` | matrix product operators for local sums, cluster truncations, heat operators, soft truncations; retained cores, trace slices, interval transport, middle and closing polynomial families |
