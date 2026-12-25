@@ -1,10 +1,9 @@
 \section{Rectangular reductions and residual algebras}%
 \label{sec:asym_reductions}
 
-The single-block rectangular reductions and residual algebras of
-\cite[Propositions~20 and~21]{Molnar2018SemiInjective} turn positive-length
-periodic vector equality into a word-level compression pair and bound the
-nilpotency length of the resulting residual algebra.
+Equality of the periodic vectors of $B$ and $A$ gives maps $V$ and $W$ that compress every word of $B$ to that of $A$; what
+they leave of $B$ generates a nilpotent algebra
+\cite[Propositions~20 and~21]{Molnar2018SemiInjective}.
 
 \begin{tntensors}
     \tndeclare{B,\widetilde B,B_0}{mps, gray}
@@ -32,11 +31,9 @@ nilpotency length of the resulting residual algebra.
     matrix of \cite[proof of Proposition~20, lines~3817--3838]{Molnar2018SemiInjective}
     on $\C^{D_B}\otimes\C^{D_A}$ is
     \begin{tnmath}
-        \[ K(\widetilde B,C) = \sum_i \widetilde B^i\otimes(C^i)^T
-            = \tn{ \widetilde B : left=x, right=y \\ C^T : left=a, right=a' } \]
+        \[ K(\widetilde B,C)_{(x,a),(y,a')} = \tn{ \widetilde B : left=x, right=y \\ C^T : left=a, right=a' } \]
     \end{tnmath}
-    with the entries $K(\widetilde B,C)_{(x,a),(y,a')}=\sum_i\widetilde B^i_{xy}C^i_{a'a}$, where the superscript $T$ is
-    the ordinary transpose rather than the conjugate transpose.
+    where $T$ is the ordinary transpose, not the conjugate transpose.
 \end{definition}
 
 \begin{lemma}[Coefficient dual and reversed-word power formulas]
@@ -48,10 +45,10 @@ nilpotency length of the resulting residual algebra.
         MPSTensor.reductionCrossMatrix_coefficientDualInverse}
     \leanok
     \uses{def:mps_reduction_cross_matrix}
-    The coefficient dual obeys the exact matrix-unit identity
+    The coefficient dual obeys
     \begin{tnmath}
-        \[ \sum_i \widetilde A^i_{xy}C^i_{a'a} = \tn{ \widetilde A : left=x, right=y \\ C^T : left=a, right=a' }
-            = \tn[left={x,a}, right={y,a'}]{ ) : blue, heavy & ( : blue, heavy \\ & } = \delta_{x,a}\delta_{y,a'}. \]
+        \[ \tn{ \widetilde A : left=x, right=y \\ C^T : left=a, right=a' }
+            = \tn[left={x,a}, right={y,a'}]{ ) : blue, heavy & ( : blue, heavy \\ & } \]
     \end{tnmath}
     Consequently,
     \begin{tnmath}
@@ -61,17 +58,15 @@ nilpotency length of the resulting residual algebra.
     \end{tnmath}
     where the transpose on the second factor reverses the word order
     $C^{i_n}\cdots C^{i_1}$ as in
-    \cite[lines~3817--3865]{Molnar2018SemiInjective}.  In particular, pairing
-    $\widetilde A$ with its own dual gives the rank-one matrix with entries
-    $\delta_{x,a}\delta_{y,a'}$.
+    \cite[lines~3817--3865]{Molnar2018SemiInjective}.  In particular, $K(\widetilde A,C)$ is the rank-one matrix with
+    entries $\delta_{x,a}\delta_{y,a'}$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:mps_reduction_cross_matrix}
-    The coefficient identity follows by applying the chosen right inverse to a matrix unit. In the power of $K$ the lower row
-    is $(C^{i_1})^T\cdots(C^{i_n})^T=(C^{i_n}\cdots C^{i_1})^T$, which gives the entry formula. For $n=1$ and
-    $\widetilde B=\widetilde A$ the coefficient identity gives the stated rank-one matrix.
+    The first identity is the chosen right inverse applied to a matrix unit. In the power of $K$ the lower row
+    is $(C^{i_1})^T\cdots(C^{i_n})^T=(C^{i_n}\cdots C^{i_1})^T$.
 \end{proof}
 
 \begin{lemma}[Cross trace powers and source open-boundary contraction]
@@ -91,9 +86,8 @@ nilpotency length of the resulting residual algebra.
     MPV coefficients and $\widetilde A$ is injective.  This equality hypothesis
     is the $\lambda=1$ specialization of the proportional premise printed in
     Proposition~20; the unrestricted unscaled conclusion is false
-    \cite{gap:mgsc18_reduction_proportionality_scalar}.  Equality of the
-    periodic vectors equates the traces of every nonempty word.  For every
-    $n>0$,
+    \cite{gap:mgsc18_reduction_proportionality_scalar}.  Then $\tr\widetilde B^w=\tr\widetilde A^w$ for every nonempty
+    word $w$, and for every $n>0$,
     \begin{tnmath}
         \[ \tr K(\widetilde B,C)^n = \tn[trace]{ \widetilde B & \cdots & \widetilde B \\ C^T & \cdots & C^T } = D_A^n. \]
     \end{tnmath}
@@ -113,12 +107,10 @@ nilpotency length of the resulting residual algebra.
     \begin{tnmath}
         \[ \mathcal O_n(\widetilde A,C;X)_{a'a}
             = \tn{ \widetilde A : left=@x & \cdots & \widetilde A & X : right=@x, bond[blue,heavy]
-                \\ C^T : left=a & \cdots & C^T & - : right=a', blue, heavy }
+                \\ C^T : left=a & \cdots & C^T & - : right=a', bond[blue,heavy] }
             = D_A^{n-1}X_{a'a}. \]
     \end{tnmath}
-    The same-alphabet open-boundary contraction is the specialization
-    $X=B_0^w$.  Thus $X=\widetilde A^w$ gives the target self-evaluation, while
-    equality of the positive-length MPV coefficients gives
+    For $X=\widetilde A^w$ this is the target self-evaluation, and equality of the positive-length MPV coefficients gives
     \begin{tnmath}
         \[ \mathcal O_n(\widetilde B,C;\widetilde B^w)_{a'a}
             = \tn{ \widetilde B : left=@x & \cdots & \widetilde B & \widetilde B^w : matrix, right=@x
@@ -136,19 +128,15 @@ nilpotency length of the resulting residual algebra.
                 \\ C^T : left=a & \cdots & C^T & - : right=a', blue, heavy }
             = D_A^{n-1}(A^w)_{a'a}. \]
     \end{tnmath}
-    In \cite[proof of Proposition~20, lines~3839--3865]{Molnar2018SemiInjective},
-    the trace-power identity is the closed contraction and the open-boundary
-    identity (lines 3866--3887) is the padded contraction; a rank-one rewrite
-    and comparison (lines 3888--3938) then reduce the padded contraction to
-    the word relation $VB^{i_1}\cdots B^{i_m}W=A^{i_1}\cdots A^{i_m}$.
+    These are the closed and the padded contraction of
+    \cite[proof of Proposition~20, lines~3839--3887]{Molnar2018SemiInjective}.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:mps_reduction_cross_matrix_power,lem:eval_word_block}
-    A closed row of $\widetilde B$ is the trace of a nonempty word. Positive-length MPV equality replaces it by the trace of
-    the same word of $\widetilde A$, and the coefficient-dual identity of Lemma~\ref{lem:mps_reduction_cross_matrix_power}
-    leaves $n$ closed lines:
+    Equality of the vectors replaces a closed row of $\widetilde B$ by one of $\widetilde A$, and
+    Lemma~\ref{lem:mps_reduction_cross_matrix_power} leaves $n$ closed lines:
     \begin{tnmath}
         \[ \tn[trace]{ \widetilde B & \cdots & \widetilde B \\ C^T & \cdots & C^T }
             = \tn[trace]{ \widetilde A & \cdots & \widetilde A \\ C^T & \cdots & C^T }
@@ -156,14 +144,12 @@ nilpotency length of the resulting residual algebra.
     \end{tnmath}
 
     Expanding the upper trace into matrix entries gives the cross-sum formula for arbitrary $X$. For $B_0=\widetilde A$ and
-    $C_0=C$ the coefficient-dual identity leaves $n-1$ closed lines and one line that carries $X$ from $a$ to $a'$, so the sum
-    is $D_A^{n-1}X_{a'a}$. For $X=\widetilde A^w$ this is the self-evaluation formula, and the closed row
-    $\widetilde B\cdots\widetilde B\,\widetilde B^w$ is again the trace of a nonempty word, which is the same for
+    $C_0=C$ there remain $n-1$ closed lines and one line that carries $X$ from $a$ to $a'$, which is $D_A^{n-1}X_{a'a}$. The
+    closed row $\widetilde B\cdots\widetilde B\,\widetilde B^w$ is again the trace of a nonempty word, the same as for
     $\widetilde A$.
 
-    For blocked tensors, Lemma~\ref{lem:eval_word_block} identifies each blocked word with the evaluation of its flattened
-    word, which is nonempty because $n,p>0$. Appending the unblocked tail $w$ and applying positive-length MPV equality to the
-    resulting original-site word reduces the sum to the target self-evaluation at $X=A^w$.
+    For blocked tensors, $n$ blocked letters and the tail $w$ are by Lemma~\ref{lem:eval_word_block} one word of $B$, nonempty
+    because $n,p>0$. Its trace is that of the same word of $A$, which leaves the target self-evaluation at $X=A^w$.
 \end{proof}
 
 \begin{lemma}[Equality-case existence of rectangular reductions]
@@ -195,10 +181,8 @@ nilpotency length of the resulting residual algebra.
     \leanok
     \uses{lem:one_block_injective_of_injective, lem:isNBlkInjective_iff_blockTensor_isInjective,
         thm:same_mpv2_pos_block_tensor, thm:mps_reduction_cross_trace_open}
-    First suppose that $A$ is injective; equivalently, take blocking length
-    $p=1$.  More generally, for any positive blocking length $p$ at which the
-    blocked target $\widetilde A=A^{[p]}$ is injective, positive blocking
-    preserves equality of the MPV families for $\widetilde B=B^{[p]}$.  With
+    Choose $p>0$ such that $\widetilde A=A^{[p]}$ is injective, $p=1$ if $A$ is. Blocking preserves equality of the MPV
+    families, so $\widetilde B=B^{[p]}$ has that of $\widetilde A$.  With
     $C$ the coefficient dual of $\widetilde A$, let
     $K=K(\widetilde B,C)$.
     In its Jordan--Chevalley decomposition $K=N+S$, the nilpotent part $N$ and
@@ -228,10 +212,7 @@ nilpotency length of the resulting residual algebra.
         =D_A^{J-1}\sum_{x,y}W_{xa}V_{a'y}(B^w)_{yx}=D_A^{J-1}(VB^wW)_{a'a}.
     \end{align*}
     Since $D_A>0$, cancelling $D_A^{J-1}$ gives $VB^wW=A^w$ for every word
-    $w$, and the empty word gives $VW=1_{D_A}$.  When $A$ is normal, choosing
-    a positive blocking length $p$ at which $A^{[p]}$ is injective keeps the
-    lower tail word $w$ at the original physical scale, so the same reduction
-    identities hold for $A$ and $B$.
+    $w$ of original sites, and the empty word gives $VW=1_{D_A}$.
 \end{proof}
 
 \begin{lemma}[Scalar covariance of rectangular reductions]
@@ -253,10 +234,7 @@ nilpotency length of the resulting residual algebra.
 \begin{proof}
     \leanok
     \uses{lem:eval_word_smul}
-    Scaling both tensors multiplies each length-$|w|$ word by the same factor
-    $c^{|w|}$, preserving the reduction identities; for a reduction from $B$
-    to $cA$, expanding $(cA)^w=c^{|w|}A^w$ in the defining word identity gives
-    $VB^wW=c^{|w|}A^w$ while leaving $VW=1_{D_A}$ unchanged.
+    $(cB)^w=c^{|w|}B^w$ and $(cA)^w=c^{|w|}A^w$ for every word $w$.
 \end{proof}
 
 \begin{lemma}[Nonzero proportional existence of rectangular reductions]
@@ -266,23 +244,20 @@ nilpotency length of the resulting residual algebra.
     \leanok
     \uses{def:mpv,def:injective,def:normal,def:mps_rectangular_reduction}
     Let $A$ and $B$ have the same physical alphabet and positive target bond
-    dimension $D_A>0$.  Let $c\in\C$ be nonzero, and suppose that
-    \begin{align}
-        V^{(N)}(B)_\sigma
-         & =c^N V^{(N)}(A)_\sigma
-        \qquad\text{for every }N>0\text{ and every configuration }\sigma.
-        \label{eq:mps_proportional_reduction_hypothesis}
-    \end{align}
-    If $A$ is injective, then there exist
-    $V\in\C^{D_A\times D_B}$ and $W\in\C^{D_B\times D_A}$ such that
-    \begin{align}
-        VW & =1_{D_A},
-           & VB^wW     & =c^{|w|}A^w
-        \qquad\text{for every word }w.
-        \label{eq:mps_proportional_reduction_word_relation}
-    \end{align}
+    dimension $D_A>0$.  Let $c\in\C$ be nonzero, and suppose that, for every $N>0$,
     \begin{tnmath}
-        \[ \tn{ V & B : up=i_1 & \cdots & B : up=i_n & W } = c^n \tn{ A : up=i_1 & \cdots & A : up=i_n } \]
+        \begin{equation}
+            \tn[trace]{ B & \cdots & B } = c^N\, \tn[trace]{ A & \cdots & A } \label{eq:mps_proportional_reduction_hypothesis}
+        \end{equation}
+    \end{tnmath}
+    If $A$ is injective, then there exist
+    $V\in\C^{D_A\times D_B}$ and $W\in\C^{D_B\times D_A}$ such that, for every word $w$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ V & W } = \tn{ - : blue, heavy } \qquad\qquad
+            \tn{ V & B : up[heavy]=w & W } = c^{|w|} \tn{ A : up[heavy]=w }
+            \label{eq:mps_proportional_reduction_word_relation}
+        \end{equation}
     \end{tnmath}
     The same conclusion holds when $A$ is normal.
 
@@ -296,14 +271,9 @@ nilpotency length of the resulting residual algebra.
 \begin{proof}
     \leanok
     \uses{lem:eval_word_smul,thm:mps_equality_reduction_exists,lem:mps_reduction_scalar_covariance}
-    For the rescaled tensor $\widetilde B=c^{-1}B$,
-    Lemma~\ref{lem:eval_word_smul} and
-    (\ref{eq:mps_proportional_reduction_hypothesis}) equate the
-    positive-length MPV families of $\widetilde B$ and $A$.
-    Lemma~\ref{thm:mps_equality_reduction_exists} then produces a reduction
-    $(V,W)$ from $\widetilde B$ to $A$; scaling both tensors by $c$ turns
-    $(V,W)$ into a reduction from $B$ to $cA$, and
-    Lemma~\ref{lem:mps_reduction_scalar_covariance} yields
+    By Lemma~\ref{lem:eval_word_smul} and (\ref{eq:mps_proportional_reduction_hypothesis}), $c^{-1}B$ and $A$ have the
+    same MPV families at positive length. Lemma~\ref{thm:mps_equality_reduction_exists} gives a reduction $(V,W)$ from
+    $c^{-1}B$ to $A$. It is one from $B$ to $cA$, and Lemma~\ref{lem:mps_reduction_scalar_covariance} yields
     (\ref{eq:mps_proportional_reduction_word_relation}).
 \end{proof}
 
@@ -314,14 +284,9 @@ nilpotency length of the resulting residual algebra.
         MPTensor.reductionResidualAlgebra}
     \leanok
     \uses{def:mps_rectangular_reduction}
-    Let $(V,W)$ be a reduction from $B$ to $A$.  For each physical letter
-    $i$, define
-    \begin{align}
-        N^i & = B^i-WA^iV.
-        \label{eq:mps_reduction_residual_letter}
-    \end{align}
+    Let $(V,W)$ be a reduction from $B$ to $A$, and define the residual letters $N^i$ by
     \begin{tnmath}
-        \[ \tn{ B } = \tn{ W & A & V } + \tn{ N } \]
+        \[ \tn{ N } = \tn{ B } - \tn{ W & A & V } \]
     \end{tnmath}
     As in Proposition~21 of \cite{Molnar2018SemiInjective}, the
     \emph{residual algebra} $\mathcal R(B,A;V,W)$ is the nonunital
@@ -365,23 +330,18 @@ nilpotency length of the resulting residual algebra.
     \uses{def:mps_rectangular_reduction,def:mps_reduction_residual_algebra}
     Let $(V,W)$ be a reduction from $B$ to $A$.  For arbitrary exterior words
     $\mathbf p,\mathbf q$ and every nonempty word $\mathbf u$,
-    \begin{align}
-        VB^{\mathbf p}N^{\mathbf u}B^{\mathbf q}W & =0.
-        \label{eq:mps_reduction_residual_exterior_sandwich}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ V & B : up[heavy]=\mathbf p & N : up[heavy]=\mathbf u & B : up[heavy]=\mathbf q & W } = 0
-            \qquad (|\mathbf u|>0). \]
+        \begin{equation}
+            \tn{ V & B : up[heavy]=\mathbf p & N : up[heavy]=\mathbf u & B : up[heavy]=\mathbf q & W } = 0
+            \label{eq:mps_reduction_residual_exterior_sandwich}
+        \end{equation}
     \end{tnmath}
-    This strengthens the sandwiched residual identity below by allowing
-    arbitrary exterior $B$-words.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mps_rectangular_reduction_identities}
-    For one residual letter $N^i=B^i-WA^iV$, the relation $VB^{\mathbf w}W=A^{\mathbf w}$ on the words
-    $\mathbf p\,i\,\mathbf q$, $\mathbf p$ and $\mathbf q$ gives
+    For one residual letter, the words $\mathbf p\,i\,\mathbf q$, $\mathbf p$ and $\mathbf q$ of the reduction give
     \begin{tnmath}
         \begin{align*}
             \tn{ V & B : up[heavy]=\mathbf p & N : up=i & B : up[heavy]=\mathbf q & W }
@@ -391,8 +351,7 @@ nilpotency length of the resulting residual algebra.
                 - \tn{ A : up[heavy]=\mathbf p & A : up=i & A : up[heavy]=\mathbf q } = 0.
         \end{align*}
     \end{tnmath}
-    Inducting on the nonempty residual word $\mathbf u$ then proves
-    (\ref{eq:mps_reduction_residual_exterior_sandwich}).
+    For longer $\mathbf u$, write one of its letters as $N^i=B^i-WA^iV$ and use induction on $|\mathbf u|$.
 \end{proof}
 
 \begin{lemma}[Positive residual words vanish under the reduction]
@@ -402,23 +361,17 @@ nilpotency length of the resulting residual algebra.
     \uses{def:mps_rectangular_reduction,def:mps_reduction_residual_algebra}
     Let $(V,W)$ be a reduction from $B$ to $A$.  For every nonempty word
     $\mathbf u$,
-    \begin{align}
-        VN^{\mathbf u}W & =0
-        \qquad (|\mathbf u|>0).
-        \label{eq:mps_reduction_residual_sandwich}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ V & N : up[heavy]=\mathbf u & W } = 0 \]
+        \begin{equation} \tn{ V & N : up[heavy]=\mathbf u & W } = 0 \label{eq:mps_reduction_residual_sandwich} \end{equation}
     \end{tnmath}
     This sandwiched residual identity of \cite{Molnar2018SemiInjective} holds
-    for every reduction without assuming equality of closed chains.
+    without equality of closed chains.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mps_reduction_residual_exterior_sandwich}
-    Specializing (\ref{eq:mps_reduction_residual_exterior_sandwich}) to empty
-    exterior words $\mathbf p=\mathbf q=\varnothing$ gives $VN^{\mathbf u}W=0$.
+    Take $\mathbf p=\mathbf q=\varnothing$ in (\ref{eq:mps_reduction_residual_exterior_sandwich}).
 \end{proof}
 
 \begin{definition}[Strict residual-window sums]
@@ -450,9 +403,7 @@ nilpotency length of the resulting residual algebra.
                     & N : up=i_{r+m+1} & \cdots & N : up=i_n }
         \end{align*}
     \end{tnmath}
-    The substitution $s=r+m$ identifies the second indexing set with
-    $0\leq r<s\leq n$.  Thus the central $A$-word is nonempty, and
-    $\widehat{\mathcal I}$ is the part with $r=0$.
+    The central $A$-word is never empty, and $\widehat{\mathcal I}$ is the part with $r=0$.
 \end{definition}
 
 \begin{lemma}[Recursive residual expansion]
@@ -461,22 +412,18 @@ nilpotency length of the resulting residual algebra.
     \leanok
     \uses{def:mps_rectangular_reduction,def:mps_reduction_strict_window_sums}
     Under the reduction hypothesis, every word satisfies
-    \begin{align}
-        B^{\mathbf i}=N^{\mathbf i}+\mathcal W(\mathbf i).
-        \label{eq:mps_reduction_recursive_residual_expansion}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ B : up[heavy]=\mathbf i } = \tn{ N : up[heavy]=\mathbf i } + \tn{ \mathcal W : up[heavy]=\mathbf i } \]
+        \begin{equation}
+            \tn{ B : up[heavy]=\mathbf i } = \tn{ N : up[heavy]=\mathbf i } + \tn{ \mathcal W : up[heavy]=\mathbf i }
+            \label{eq:mps_reduction_recursive_residual_expansion}
+        \end{equation}
     \end{tnmath}
-    Combining this recursion with the explicit window sum below gives the
-    corrected residual expansion.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mps_reduction_residual_sandwich,thm:mps_rectangular_reduction_identities}
-    We induct on the word. Splitting the first letter as $B^i=N^i+WA^iV$ and applying the induction hypothesis to the
-    remaining word $\mathbf w$ gives
+    By induction on the word, with first letter $B^i=N^i+WA^iV$ and remaining word $\mathbf w$,
     \begin{tnmath}
         \begin{align*}
             \tn{ B : up=i & B : up[heavy]=\mathbf w } &= \tn{ N : up=i & N : up[heavy]=\mathbf w }
@@ -503,42 +450,26 @@ nilpotency length of the resulting residual algebra.
     \uses{def:mps_rectangular_reduction,def:mps_reduction_residual_algebra}
     Let $(V,W)$ be a reduction from $B$ to $A$, and write
     $\mathbf i=(i_1,\ldots,i_n)$.  Then
-    \begin{align}
-        VB^{i_1}\cdots B^{i_n}
-         & =\sum_{s=0}^{n}
-        A^{i_1}\cdots A^{i_s}V
-        N^{i_{s+1}}\cdots N^{i_n},
-        \label{eq:mps_reduction_left_all_cut} \\
-        B^{i_1}\cdots B^{i_n}W
-         & =\sum_{r=0}^{n}
-        N^{i_1}\cdots N^{i_r}W
-        A^{i_{r+1}}\cdots A^{i_n}.
-        \label{eq:mps_reduction_right_all_cut}
-    \end{align}
     \begin{tnmath}
-        \begin{align*}
+        \begin{align}
             \tn{ V & B : up=i_1 & \cdots & B : up=i_n } &= \sum_{s=0}^{n}
-                \tn{ A : up=i_1 & \cdots & A : up=i_s & V & N : up=i_{s+1} & \cdots & N : up=i_n } \\
+                \tn{ A : up=i_1 & \cdots & A : up=i_s & V & N : up=i_{s+1} & \cdots & N : up=i_n }
+                \label{eq:mps_reduction_left_all_cut} \\
             \tn{ B : up=i_1 & \cdots & B : up=i_n & W } &= \sum_{r=0}^{n}
                 \tn{ N : up=i_1 & \cdots & N : up=i_r & W & A : up=i_{r+1} & \cdots & A : up=i_n }
-        \end{align*}
+                \label{eq:mps_reduction_right_all_cut}
+        \end{align}
     \end{tnmath}
-    As precursors to the bound-truncated formulas in
-    Lemma~\ref{thm:mps_reduction_contracted_expansions}, these all-cut
-    identities require only the reduction $(V,W)$ and no residual nilpotency
-    bound.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mps_rectangular_reduction_identities,thm:mps_reduction_residual_sandwich,thm:mps_reduction_recursive_residual_expansion}
-    We prove both identities by induction on the word.  For the left
-    contraction, decomposing the first letter and applying
-    (\ref{eq:mps_reduction_recursive_residual_expansion}) to the tail produces
-    sandwiched terms $VN^{\mathbf u}W$ that vanish by
+    By induction on the word, decomposing its first letter.  On the left,
+    (\ref{eq:mps_reduction_recursive_residual_expansion}) for the tail produces
+    terms with $VN^{\mathbf u}W$, which vanish by
     (\ref{eq:mps_reduction_residual_sandwich}), while $VW=1$ merges adjacent
-    selected blocks.  For the right contraction, decomposing the first letter
-    and applying the reduction identity to the tail gives the sum over $r$.
+    blocks.  On the right, the reduction identity for the tail gives the sum over $r$.
 \end{proof}
 
 \begin{lemma}[Recursive and explicit strict-window sums]
@@ -546,10 +477,7 @@ nilpotency length of the resulting residual algebra.
     \lean{MPTensor.IsReduction.reductionStrictWindowSum_eq_reductionStrictWindowRangeSum}
     \leanok
     \uses{def:mps_rectangular_reduction,def:mps_reduction_strict_window_sums}
-    Under the reduction hypothesis, for every word $\mathbf i$,
-    \begin{align}
-        \mathcal W(\mathbf i)=\widehat{\mathcal W}(\mathbf i).
-    \end{align}
+    Under the reduction hypothesis, $\mathcal W(\mathbf i)=\widehat{\mathcal W}(\mathbf i)$ for every word $\mathbf i$.
 \end{lemma}
 
 \begin{proof}
@@ -581,18 +509,15 @@ nilpotency length of the resulting residual algebra.
                     & N : up=i_{s+1} & \cdots & N : up=i_n }
         \end{align*}
     \end{tnmath}
-    This identity requires only the reduction, and as noted in
-    \cite{gap:mgsc18_residual_expansion_empty_word_error}, the strict
-    inequality $0\leq r<s\leq n$ keeps every central $A$-word nonempty.
+    By the strict inequality $r<s$ every central $A$-word is nonempty
+    \cite{gap:mgsc18_residual_expansion_empty_word_error}.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mps_reduction_recursive_residual_expansion,thm:mps_reduction_strict_window_range}
-    Substituting
-    $\mathcal W(\mathbf i)=\widehat{\mathcal W}(\mathbf i)$ into
-    (\ref{eq:mps_reduction_recursive_residual_expansion}) and reindexing
-    the positive central length by $s=r+m$ yields the expansion.
+    Insert $\mathcal W(\mathbf i)=\widehat{\mathcal W}(\mathbf i)$ into
+    (\ref{eq:mps_reduction_recursive_residual_expansion}) and set $s=r+m$.
 \end{proof}
 
 \begin{lemma}[Residual trace vanishing and elementwise nilpotence]
@@ -653,15 +578,10 @@ nilpotency length of the resulting residual algebra.
     Let $(V,W)$ be a reduction from $B$ to $A$, and assume
     $\mc{V}^+(B)=\mc{V}^+(A)$.  Then every mixed product of $D_B$ elements of
     $\mathcal R(B,A;V,W)$ vanishes, so $D_B$ is a residual-word
-    nilpotency bound and the least bound satisfies
-    \begin{align}
-        \ell(B,A;V,W) & \leq D_B.
-        \label{eq:mps_reduction_residual_nilpotency_length_bound}
-    \end{align}
+    nilpotency bound and $\ell(B,A;V,W)\leq D_B$.
     In particular, $N^{\mathbf i}=0$ whenever $|\mathbf i|\geq D_B$, which
-    gives the nilpotency conclusion of Proposition~21 in
-    \cite{Molnar2018SemiInjective} with the explicit bound $D_B$ from the
-    finite-dimensional nil-matrix theorem.
+    is the nilpotency conclusion of Proposition~21 in
+    \cite{Molnar2018SemiInjective} with the explicit bound $D_B$.
 \end{lemma}
 
 \begin{proof}
@@ -681,18 +601,14 @@ nilpotency length of the resulting residual algebra.
     \uses{def:mps_reduction_residual_nilpotency_length}
     If $L$ is a residual-word nilpotency bound and
     $|\mathbf i|\geq L$, then
-    \begin{align}
-        N^{\mathbf i} & =0.
-        \label{eq:mps_reduction_residual_bound_word}
-    \end{align}
-    This conclusion uses only the assumed bound; it does not require equality
-    of closed chains.
+    \begin{tnmath}
+        \begin{equation} \tn{ N : up[heavy]=\mathbf i } = 0 \label{eq:mps_reduction_residual_bound_word} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Splitting the residual word after its first $L$ letters factors
-    $N^{\mathbf i}$ through a length-$L$ prefix, which vanishes by the bound.
+    The first $L$ letters are a factor of $N^{\mathbf i}$ and vanish.
 \end{proof}
 
 \begin{lemma}[Bound-truncated contracted residual expansions]
@@ -739,26 +655,12 @@ nilpotency length of the resulting residual algebra.
     Let $(V,W)$ be a reduction from $B$ to $A$, and let $L$ be any
     residual-word nilpotency bound.  If the central word
     $\mathbf c$ is nonempty and the exterior words $\mathbf p,\mathbf q$
-    satisfy
-    \begin{align}
-        L & \leq |\mathbf p|+1,
-          & L                   & \leq |\mathbf q|+1,
-        \label{eq:mps_reduction_exterior_buffer_bounds}
-    \end{align}
-    then
-    \begin{align}
-        B^{\mathbf p}WA^{\mathbf c}VB^{\mathbf q}
-         & =B^{\mathbf p\mathbf c\mathbf q}.
-        \label{eq:mps_reduction_exterior_buffer}
-    \end{align}
+    satisfy $L\leq|\mathbf p|+1$ and $L\leq|\mathbf q|+1$, then
     \begin{tnmath}
         \[ \tn{ B : up[heavy]=\mathbf p & W & A : up[heavy]=\mathbf c & V & B : up[heavy]=\mathbf q }
             = \tn{ B : up[heavy]=\mathbf p & B : up[heavy]=\mathbf c & B : up[heavy]=\mathbf q } \]
     \end{tnmath}
-    No closed-chain equality is assumed: only the reduction and the residual
-    bound $L$ enter this identity, which follows from the corrected residual
-    expansion by eliminating every term with a sufficiently long residual
-    buffer.
+    No equality of closed chains is assumed.
 \end{lemma}
 
 \begin{proof}
@@ -797,14 +699,12 @@ nilpotency length of the resulting residual algebra.
     \uses{def:mps_rectangular_reduction}
     Let $(V,W)$ be a reduction from $B$ to $A$.  A natural number $m$ is an
     \emph{exterior buffer length} for $(V,W)$ if
-    \begin{align}
-        B^{\mathbf p}WA^{\mathbf c}VB^{\mathbf q}
-         & =B^{\mathbf p\mathbf c\mathbf q}
-        \label{eq:mps_reduction_exterior_buffer_length}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ B : up[heavy]=\mathbf p & W & A : up[heavy]=\mathbf c & V & B : up[heavy]=\mathbf q }
-            = \tn{ B : up[heavy]=\mathbf p & B : up[heavy]=\mathbf c & B : up[heavy]=\mathbf q } \]
+        \begin{equation}
+            \tn{ B : up[heavy]=\mathbf p & W & A : up[heavy]=\mathbf c & V & B : up[heavy]=\mathbf q }
+            = \tn{ B : up[heavy]=\mathbf p & B : up[heavy]=\mathbf c & B : up[heavy]=\mathbf q }
+            \label{eq:mps_reduction_exterior_buffer_length}
+        \end{equation}
     \end{tnmath}
     for every nonempty word $\mathbf c$ and all words $\mathbf p,\mathbf q$
     with $|\mathbf p|\geq m$ and $|\mathbf q|\geq m$.  Every $m'\geq m$ is
@@ -892,8 +792,7 @@ nilpotency length of the resulting residual algebra.
     \uses{thm:mps_reduction_blocking}
     By Lemma~\ref{thm:mps_reduction_blocking}, $N_i-1$ is an exterior
     buffer length, and $N_i-1\leq L=1\cdot L$ with $L>0$ by
-    (\ref{eq:common_buffer_length}).  The blocking statement of the same
-    theorem with $k=1$ gives the conclusion.
+    (\ref{eq:common_buffer_length}).  Take $k=1$ in the blocking statement of the same lemma.
 \end{proof}
 
 \begin{lemma}[Boundary-dressed uniqueness of rectangular reductions]
@@ -909,31 +808,18 @@ nilpotency length of the resulting residual algebra.
     for both reductions: every word of length $N_0$ in either residual tensor
     vanishes.  Following \cite[Theorem~22]{Molnar2018SemiInjective}, there
     exists a single scalar $\lambda\in\C$ with $\lambda\ne0$ such that, for
-    every word $\mathbf a$ satisfying
-    \begin{align}
-        |\mathbf a| & > 2N_0,
-        \label{eq:mps_reduction_boundary_dressed_length}
-    \end{align}
-    one has
-    \begin{align}
-        VB^{\mathbf a}
-         & =\lambda\,\widetilde V B^{\mathbf a},
-        \label{eq:mps_reduction_boundary_dressed_left} \\
-        B^{\mathbf a}W
-         & =\lambda^{-1}B^{\mathbf a}\widetilde W.
-        \label{eq:mps_reduction_boundary_dressed_right}
-    \end{align}
+    every word $\mathbf a$ with $|\mathbf a|>2N_0$,
     \begin{tnmath}
-        \begin{align*}
-            \tn{ V & B : up=a_1 & \cdots & B : up=a_n } &= \lambda\,\tn{ \widetilde V & B : up=a_1 & \cdots & B : up=a_n } \\
-            \tn{ B : up=a_1 & \cdots & B : up=a_n & W } &= \lambda^{-1}\,\tn{ B : up=a_1 & \cdots & B : up=a_n & \widetilde W }
-        \end{align*}
+        \begin{gather}
+            \tn{ V & B : up[heavy]=\mathbf a } = \lambda\,\tn{ \widetilde V & B : up[heavy]=\mathbf a }
+                \label{eq:mps_reduction_boundary_dressed_left} \\
+            \tn{ B : up[heavy]=\mathbf a & W } = \lambda^{-1}\,\tn{ B : up[heavy]=\mathbf a & \widetilde W }
+                \label{eq:mps_reduction_boundary_dressed_right}
+        \end{gather}
     \end{tnmath}
-    While this direct-bound statement requires no equality of closed-chain
-    coefficients, when $A$ and $B$ have the same positive-length closed-chain
+    When $A$ and $B$ have the same positive-length closed-chain
     coefficients and the two least residual nilpotency lengths are at most
-    $N_0$, the integer $N_0$ is such a common bound and the same boundary-dressed
-    proportionality holds.
+    $N_0$, the integer $N_0$ is such a common bound.
 \end{lemma}
 
 \begin{proof}
@@ -943,9 +829,8 @@ nilpotency length of the resulting residual algebra.
     entrywise for $\lambda=1$ because the relevant target row or column index is
     empty; assume therefore that the target bond dimension is positive, and
     choose $L>0$ such that $A$ is $L$-block injective.  For exterior words
-    $\mathbf p,\mathbf q$ satisfying the $N_0$ buffer inequalities, comparing
-    the two exterior-buffer expansions of the mixed contraction
-    $VB^{\mathbf p}\widetilde W$ around a nonempty central $A$-word gives
+    $\mathbf p,\mathbf q$ satisfying the $N_0$ buffer inequalities and nonempty $\mathbf c$, the exterior-buffer
+    identities of the two reductions give
     \begin{tnmath}
         \begin{align*}
             \tn{ V & B : up[heavy]=\mathbf p & \widetilde W & A : up[heavy]=\mathbf c & A : up[heavy]=\mathbf q }
@@ -994,8 +879,7 @@ nilpotency length of the resulting residual algebra.
     so $\lambda\mu=1$. Hence $\lambda\ne0$ and $\mu=\lambda^{-1}$, which is
     (\ref{eq:mps_reduction_boundary_dressed_right}).
 
-    For the least-length corollary, positive-length closed-chain equality makes
-    each least residual nilpotency length a residual-word nilpotency bound, and
-    prefix factorization propagates vanishing from that least length to $N_0$,
-    reducing the claim to the direct-bound case.
+    With equality of the closed chains, each least residual nilpotency length is a bound by
+    Lemma~\ref{thm:mps_reduction_residual_dimension_bound}, and so is $N_0$ by
+    Lemma~\ref{thm:mps_reduction_residual_bound_consequences}.
 \end{proof}
