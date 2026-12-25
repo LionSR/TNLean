@@ -111,6 +111,31 @@ theorem TwoSiteStandardFormData.left_mul_right
   have h₂ := S.u_unitary.2.card_le u
   simpa only [Fintype.card_prod, Fintype.card_fin] using Nat.le_antisymm h₂ h₁
 
+/-- Source factors with unitary gates $u$ and $v$ supply the standard form of the two-site block,
+the half factors being the left factors $X_1$ and $X_2$ of the two cuts.
+
+Source: arXiv:1703.09188, equation `StandardForm` and Definition `SF`, lines
+603--622. -/
+noncomputable def SourceFactors.twoSiteStandardFormData
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ} [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
+    (hu : (S.sourceU U).IsUnitaryBetween) (hv : (S.sourceV U).IsUnitaryBetween) :
+    TwoSiteStandardFormData (U.blockOp 2) (S.sourceU U) (S.sourceV U) :=
+  have hlr : 0 < ℓ[U] * r[U] := by
+    have h := hu.1.card_le _
+    simp only [Fintype.card_prod, Fintype.card_fin] at h
+    exact (Nat.mul_pos Fintype.card_pos Fintype.card_pos).trans_le h
+  { X₁ := S.X₁
+    X₂ := S.X₂
+    phys_nonempty := inferInstance
+    bond_pos := NeZero.pos D
+    left_pos := Nat.pos_of_mul_pos_right hlr
+    right_pos := Nat.pos_of_mul_pos_left hlr
+    u_unitary := hu
+    v_unitary := hv
+    v_apply := fun _ _ _ _ ↦ rfl
+    W_apply := S.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ U }
+
 /-- The two-site block of a simple MPU in canonical form II has the standard
 form supplied by its source cuts, with both gates unitary.
 
@@ -121,31 +146,11 @@ noncomputable def IsMPUCanonicalFormII.twoSiteStandardFormData
     {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
     TwoSiteStandardFormData (U.blockOp 2)
-      (sourceU U hU.ρ hU.ρ_posDef) (sourceV U hU.ρ hU.ρ_posDef) := by
-  haveI : Nonempty α := hU.nonempty_phys
-  letI : NeZero D := hU.neZero_bond
-  have hprod : r[U] * ℓ[U] = Fintype.card α * Fintype.card α :=
-    (hU.isMPUSimple_tfae.out 1 2).mp hsimple
-  have hrl : 0 < r[U] * ℓ[U] := by
-    rw [hprod]
-    exact Nat.mul_pos Fintype.card_pos Fintype.card_pos
-  let S := sourceFactors U hU.ρ hU.ρ_posDef
-  refine {
-    X₁ := S.X₁
-    X₂ := S.X₂
-    phys_nonempty := hU.nonempty_phys
-    bond_pos := NeZero.pos D
-    left_pos := Nat.pos_of_mul_pos_left hrl
-    right_pos := Nat.pos_of_mul_pos_right hrl
-    u_unitary := (hU.isMPUSimple_tfae.out 1 3).mp hsimple
-    v_unitary := (hU.isMPUSimple_tfae.out 1 4).mp hsimple
-    v_apply := by
-      intro i₁ i₂ s t
-      rfl
-    W_apply := by
-      intro i j a c
-      exact SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ U S i j a c
-  }
+      (sourceU U hU.ρ hU.ρ_posDef) (sourceV U hU.ρ hU.ρ_posDef) :=
+  have := hU.nonempty_phys
+  have := hU.neZero_bond
+  (sourceFactors U hU.ρ hU.ρ_posDef).twoSiteStandardFormData
+    ((hU.isMPUSimple_tfae.out 1 3).mp hsimple) ((hU.isMPUSimple_tfae.out 1 4).mp hsimple)
 
 /-- The physical-index equivalence from a direct block of length `2 * k`
 to the two-site block of a length-`k` tensor. -/

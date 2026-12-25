@@ -209,19 +209,18 @@ so a renamed or deleted declaration must be updated here in the same change.
   The one-sided transformation follows the documented correction in
   `docs/paper-gaps/mpu_swap_symmetry_one_sided.tex`.
 - **Caveat:** this is not interchangeable with `EquivalentUnderSymmetry`.
-  The latter uses a coherent dimension-indexed symmetry family and coprime
+  The latter uses a symmetry given at every physical dimension and coprime
   ancilla sizes; the labelled relation retains $Q$ and permits arbitrary
   common positive ancillas. No equivalence theorem between those predicates
-  is asserted. The global-family obstruction concerns that API, not a
-  counterexample to the labelled-spin source statement. General commensurate-
-  dimension integration remains open under #6017 and
-  `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`; no phase classification
+  is asserted. A family that commutes with identity ancillas
+  (`FiniteChainOperatorSymmetryFamily`) cannot contain the species swap; see
+  `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`. No phase classification
   is claimed.
 
 ### `MPOTensor.HasThreeDefectAssociator`
 
 - **Declaration:** `MPOTensor.HasThreeDefectAssociator {d : ℕ} {G : Type*} [Group G] (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) (F : G → G → G → ℂ) : Prop`.
-- **Defined in:** `TNLean/MPS/MPDO/GaussProjectorCommutation.lean`.
+- **Defined in:** `TNLean/MPS/MPU/Gauging/GaussProjectorCommutation.lean`.
 - **Meaning:** on three matter sites, the right-associated and left-associated unitary
   fusion paths of `R` differ by the scalar phase `F g₁ g₂ g₃`:
   `rightAssociatedFusion R g₁ g₂ g₃ = F g₁ g₂ g₃ • leftAssociatedFusion R g₁ g₂ g₃`
@@ -242,15 +241,18 @@ so a renamed or deleted declaration must be updated here in the same change.
   (equivalently `H³(G, U(1))`). Without identity-axis normalization, constant `R = -1`,
   `F = -1` at `d = 1` yields commuting projectors even though `F` is neither pointwise `1`
   nor a 3-cocycle.
-- **Caveat:** assumes `HasThreeDefectAssociator R F` rather than deriving `F = ω` from raw MPU
-  fusion tensors (`arXiv:2502.20257`, Appendix `app:associativity`), which is left to QCALean
-  per `docs/related_libraries.md`. For the wrapped `N = 2` chain,
-  `TNLean/MPS/MPDO/GaussProjectorCommutationTwo.lean` extends all forward sufficiency implications
+  For the fusion operators of a finite group represented by matrix product unitaries,
+  `MPOTensor.GroupFamily.FusionGauge.hasThreeDefectAssociator` gives this relation with
+  `F = ω` (`arXiv:2502.20257`, Appendix `app:associativity`), and
+  `MPOTensor.GroupFamily.FusionGauge.commute_placedGaussProjector_iff` is the proposition of the
+  paper; both are in `TNLean/MPS/MPU/Gauging/AnomalyCommutation.lean`.
+- **Caveat:** the predicate concerns an abstract family `R`. For the wrapped `N = 2` chain,
+  `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwo.lean` extends all forward sufficiency implications
   to `N ≥ 2` (`commute_placedGaussProjector_of_threeSite`,
   `commute_placedGaussProjector_of_associator_ratio`,
   `commute_placedGaussProjector_of_associator_eq_one`,
   `exists_normalized_phaseRegauge_commute_placedGaussProjector_of_isMulCoboundary₃`), while
-  `TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` shows via four counterexamples
+  `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwoCounterexamples.lean` shows via four counterexamples
   that every `N ≥ 3` converse and the wrapped eight-associator converse fail at `N = 2` — including
   the normalized unitary phase-regauging converse in `H³` via a strictly minimal anomalous
   `ℤ₂ × ℤ₂`, `d = 2` Levin–Gu pullback family (while `GaussProjectorCommutationTwo.lean` proves
@@ -1902,7 +1904,7 @@ The following notions use different transfer objects and are not interchangeable
 
 - **Declarations:** `MPOTensor.HasDefectSupport d G hN D Ψ : Prop` and
   `MPOTensor.HasPrescribedDefectCovariance d G hN D Ψ : Prop`.
-- **Defined in:** `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean`.
+- **Defined in:** `TNLean/MPS/MPU/Gauging/GaugeInvariantSubspace.lean`.
 - **Meaning:** every two-site matter slice of $\Psi_\alpha$ lies in the defect
   subspace selected by the adjacent labels, and the prescribed defect maps
   carry these slices covariantly under $(a,b)\mapsto(ag^{-1},gb)$.
@@ -1912,11 +1914,11 @@ The following notions use different transfer objects and are not interchangeable
   operator and averaged projector through
   `MPOTensor.placedGaussOperator_mulVec_gaugedVector` and
   `MPOTensor.placedGaussProjector_mulVec_gaugedVector`.
-- **Caveat:** both predicates are derived from a
-  `MPOTensor.LocallyOrthogonalDefectSystem`, which takes the unitary
-  right-fusion operators and the unit-modulus $L$-symbols as data. Their
-  construction from an MPU representation permuting locally orthogonal blocks
-  is missing; see
+- **Concrete instance:** both predicates hold for every
+  `MPOTensor.LocallyOrthogonalDefectSystem`, and
+  `MPOTensor.GroupFamily.IsRepresentation.exists_locallyOrthogonalDefectSystem`
+  constructs such a system from a representation by matrix product unitaries and
+  locally orthogonal injective blocks permuted by it. See
   `docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
 
 ## States of the quasi-local algebra
@@ -4888,9 +4890,11 @@ and vacuum reduced-density identities on finite open-boundary
 
 ## Unblocked symmetry path criterion and conjugation gate paths
 
-Refutation of the unblocked (`k = 1`) forward direction of
-`lem:equivalent-symmetry` (arXiv:1703.09188, lines 1369--1379) for general
-finite-chain symmetries, together with the odd-rank unblocked conjugation
+The path criterion `lem:equivalent-symmetry` (arXiv:1703.09188, lines
+1369--1379) with blocking,
+`MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockOp_iff_exists_gate_path`,
+is in `TNLean/MPS/MPU/Symmetry/Phases/SymmetryPathCriterion.lean`. The
+refutation of its unblocked (`k = 1`) forward direction, together with the odd-rank unblocked conjugation
 criterion and even-rank gate-path characterization, live in
 `TNLean/MPS/MPU/Symmetry/Phases/RangeThreeDiagonalPath.lean`,
 `TNLean/MPS/MPU/Symmetry/Phases/SymmetryPathCriterionCounterexample.lean`,
@@ -4903,7 +4907,7 @@ criterion and even-rank gate-path characterization, live in
 | `MPOTensor.rangeThreeDiagonalPath`, `MPOTensor.rangeThreePathSymmetry` | Continuous bond-eight diagonal range-three MPU path joining `parityIdentityTensor` (`I`) to `pauliZTensor` (`Z`), and a continuous unitary-preserving symmetry at all `N > 0` whose nonzero fixed points are exactly the path image | Counterexample construction for arXiv:1703.09188, Lemma `lem:equivalent-symmetry`, lines 1369--1379. |
 | `MPOTensor.exists_counterexample_unblocked_symmetry_path_criterion` | `I` and `Z` (and their two-site blocks) are strictly equivalent under `MPOTensor.rangeThreePathSymmetry`, yet no continuous unblocked (`k = 1`) symmetric standard-form gate path exists for any ranks `ℓ, r` | Formally refutes unblocked Lemma `lem:equivalent-symmetry` for general `MPOTensor.FiniteChainOperatorSymmetry`; see `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`. |
 | `MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd` | Unblocked (`k = 1`) path criterion holds for complex conjugation when `ℓ` or `r` is odd | arXiv:1703.09188, Lemma `lem:equivalent-symmetry` and Theorem `conjphs`. |
-| `MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation`, `MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even` | Strict conjugation equivalence of two-site blocks unconditionally preserves Case I/II; for even ranks, existence of an unblocked conjugation-invariant gate path is equivalent to same Case I/II plus `det u₁ = det u₂` and `det v₁ = det v₂` | Isolates the exact remaining open question for Theorem `prop:conjsym-strict-equiv` (`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`). |
+| `MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation`, `MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even` | Strict conjugation equivalence of two-site blocks unconditionally preserves Case I/II; for even ranks, existence of an unblocked conjugation-invariant gate path is equivalent to same Case I/II plus `det u₁ = det u₂` and `det v₁ = det v₂` | The separate determinants of Theorem `prop:conjsym-strict-equiv` classify paths of gates; strict equivalence sees only the case and `det u · det v` (`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`). |
 
 ### `MPOTensor.AntiInvPhase`
 

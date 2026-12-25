@@ -53,13 +53,11 @@ symmetry `∏_j Z_j`, implemented on `A` by the bond matrix `diag(1, -1, -1)`. O
 bond the two symmetries are implemented by `Z` and `X`, which anticommute; they form the
 projective representation of `ℤ₂ × ℤ₂` whose class in `H²(ℤ₂ × ℤ₂, ℂˣ)` is nontrivial.
 
-**Scope restriction (split-index invariant):** the source states that the state belongs to
-the nontrivial symmetry-protected phase of the combined `ℤ₂ × ℤ₂` symmetry, citing
-arXiv:2404.15883. What is proved here is the invariant: the projective class of the
-implementation of `ℤ₂ × ℤ₂` on the split-index bond is nontrivial. That this class labels
-the phase of a state protected by a symmetry that is not on-site is the result of
-arXiv:2404.15883, which is not formalized here; documented in
-`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+The source concludes that the state belongs to the nontrivial symmetry-protected phase of the
+combined `ℤ₂ × ℤ₂` symmetry, citing arXiv:2404.15883, where a phase is an orbit under finite-depth
+circuits of symmetric gates. This file proves that the projective class is nontrivial;
+`ControlledZPhaseSeparation` proves that no such circuit joins the state to a symmetric product
+state. See `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## Main definitions
 
