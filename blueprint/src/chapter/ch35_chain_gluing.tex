@@ -495,59 +495,6 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     Lemma~\ref{thm:lvv_viable_projection} gives the stated support.
 \end{proof}
 
-\begin{lemma}[Every minimizing boundary state and its top eigenvector]
-    \label{thm:lvv_uniform_leading_bounds_library_bond}
-    \lean{ManyBody.ChainInteraction.exists_uniform_leading_bounds_of_isViable}
-    \leanok
-    \uses{def:chain_model,def:lvv_viable_set,def:chain_constant_bond,def:chain_glued_vector}
-    Let $L\ge1$, $q\ge2$, and let $H$ be a range-one Hamiltonian with
-    positive semidefinite interaction terms of operator norm at most one.
-    Let $\Gamma$ be a gapped ground vector with energy $E_0$ and gap
-    $\Delta>0$, and put $c=(\Delta/169)^2$. Fix a natural number $k$ and a
-    $(k,c/L)$-viable set $S$, and let $B_c$ be the bound of
-    Definition~\ref{def:chain_constant_bond} at $R=J=1$.
-    Fix a decomposition $H=H_L+B$ with $H_L$ supported on the first
-    $k$ sites, $B$ supported outside the first $k-1$ sites and $\|B\|\le2L$.
-    There are a unit witness $w\in\operatorname{Span}(S)\otimes\mathcal H_R$
-    with rank at most $B_c$ across the cut and energy at most
-    $E_0+6\sqrt c$, a number $m\le B_c$, an isometry
-    $W:\mathbb C^m\to\mathcal H_R$ and a unit vector
-    $x\in\operatorname{Span}(S)\otimes\mathbb C^m$ with $w=(I\otimes W)x$.
-    Put $\eta=c/(2L)$ and $Q=P_S\otimes I_m$.
-    For every matrix $X$ within trace-norm distance $\eta$ of the actual
-    boundary state of $x$, let $\sigma$ be any global minimizer of
-    $\operatorname{Re}\operatorname{tr}(\rho(H_L'\otimes I_m))$ among
-    the density matrices satisfying
-    $Q\rho=\rho$ and
-    $\|\operatorname{tr}_{[1,k-1]}\rho-X\|_1\le\eta$.
-    Let $u$ be any unit eigenvector of $\sigma$ whose real eigenvalue
-    $\mu$ is at least every real eigenvalue of $\sigma$.
-    Then $\mu>1/2$ and $Qu=u$. Its physical extension
-    $v=(I\otimes W)u$, read on the chain, is a unit vector in
-    $\operatorname{Span}(S)\otimes\mathcal H_R$, with
-    \begin{align}
-        \operatorname{Re}\langle v,Hv\rangle & \le E_0+\Delta/12,\notag \\
-        |\langle\Gamma,v\rangle|             & \ge11/12.\notag
-    \end{align}
-    The quantification over $X$ is on the actual bond space
-    $\mathbb C^m$, with $m\le B_c$. This is an auxiliary form of
-    \cite[Lemma~2.5, source lines 493--505]{Landau2015Polynomial} using
-    this bond bound; its relation to the quantitative AKLV bound
-    is recorded in~\cite{gap:lvv13_constant_bond}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:lvv_viable_trimmed_witness_library_bond,thm:chain_glued_vector,thm:lvv_leading_objective_slack}
-    Lemma~\ref{thm:lvv_viable_trimmed_witness_library_bond} gives $w$, $m$,
-    $W$ and $x$, and $\|x\|=\|w\|=1$ by Lemma~\ref{thm:chain_glued_vector}.
-    The pure state $\rho_x=|x\rangle\langle x|$ is feasible, so minimality
-    gives
-    $\operatorname{Re}\operatorname{tr}(\sigma(H_L'\otimes I_m))
-        \le\operatorname{Re}\operatorname{tr}(\rho_x(H_L'\otimes I_m))$.
-    Hence $\sigma$ satisfies the hypotheses of the viable-set application of
-    Lemma~\ref{thm:lvv_leading_objective_slack} with $\xi=\delta=0$, which
-    gives all the conclusions.
-\end{proof}
-
 \begin{lemma}[A minimizing boundary state from a viable set]
     \label{thm:lvv_viable_leading_vector_library_bond}
     \lean{ManyBody.ChainInteraction.exists_boundary_minimizer_leading_vector_of_isViable}
@@ -607,4 +554,57 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
     $\sigma$ for its largest eigenvalue $\mu$. The bounds for $\mu$, $u$ and
     $v=(I\otimes W)u$ are those of
     Lemma~\ref{thm:lvv_uniform_leading_bounds_library_bond}.
+\end{proof}
+
+\begin{lemma}[Every minimizing boundary state and its top eigenvector]
+    \label{thm:lvv_uniform_leading_bounds_library_bond}
+    \lean{ManyBody.ChainInteraction.exists_uniform_leading_bounds_of_isViable}
+    \leanok
+    \uses{def:chain_model,def:lvv_viable_set,def:chain_constant_bond,def:chain_glued_vector}
+    Let $L\ge1$, $q\ge2$, and let $H$ be a range-one Hamiltonian with
+    positive semidefinite interaction terms of operator norm at most one.
+    Let $\Gamma$ be a gapped ground vector with energy $E_0$ and gap
+    $\Delta>0$, and put $c=(\Delta/169)^2$. Fix a natural number $k$ and a
+    $(k,c/L)$-viable set $S$, and let $B_c$ be the bound of
+    Definition~\ref{def:chain_constant_bond} at $R=J=1$.
+    Fix a decomposition $H=H_L+B$ with $H_L$ supported on the first
+    $k$ sites, $B$ supported outside the first $k-1$ sites and $\|B\|\le2L$.
+    There are a unit witness $w\in\operatorname{Span}(S)\otimes\mathcal H_R$
+    with rank at most $B_c$ across the cut and energy at most
+    $E_0+6\sqrt c$, a number $m\le B_c$, an isometry
+    $W:\mathbb C^m\to\mathcal H_R$ and a unit vector
+    $x\in\operatorname{Span}(S)\otimes\mathbb C^m$ with $w=(I\otimes W)x$.
+    Put $\eta=c/(2L)$ and $Q=P_S\otimes I_m$.
+    For every matrix $X$ within trace-norm distance $\eta$ of the actual
+    boundary state of $x$, let $\sigma$ be any global minimizer of
+    $\operatorname{Re}\operatorname{tr}(\rho(H_L'\otimes I_m))$ among
+    the density matrices satisfying
+    $Q\rho=\rho$ and
+    $\|\operatorname{tr}_{[1,k-1]}\rho-X\|_1\le\eta$.
+    Let $u$ be any unit eigenvector of $\sigma$ whose real eigenvalue
+    $\mu$ is at least every real eigenvalue of $\sigma$.
+    Then $\mu>1/2$ and $Qu=u$. Its physical extension
+    $v=(I\otimes W)u$, read on the chain, is a unit vector in
+    $\operatorname{Span}(S)\otimes\mathcal H_R$, with
+    \begin{align}
+        \operatorname{Re}\langle v,Hv\rangle & \le E_0+\Delta/12,\notag \\
+        |\langle\Gamma,v\rangle|             & \ge11/12.\notag
+    \end{align}
+    The quantification over $X$ is on the actual bond space
+    $\mathbb C^m$, with $m\le B_c$. This is an auxiliary form of
+    \cite[Lemma~2.5, source lines 493--505]{Landau2015Polynomial} using
+    this bond bound; its relation to the quantitative AKLV bound
+    is recorded in~\cite{gap:lvv13_constant_bond}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:lvv_viable_trimmed_witness_library_bond,thm:chain_glued_vector,thm:lvv_leading_objective_slack}
+    Lemma~\ref{thm:lvv_viable_trimmed_witness_library_bond} gives $w$, $m$,
+    $W$ and $x$, and $\|x\|=\|w\|=1$ by Lemma~\ref{thm:chain_glued_vector}.
+    The pure state $\rho_x=|x\rangle\langle x|$ is feasible, so minimality
+    gives
+    $\operatorname{Re}\operatorname{tr}(\sigma(H_L'\otimes I_m))
+        \le\operatorname{Re}\operatorname{tr}(\rho_x(H_L'\otimes I_m))$.
+    Hence $\sigma$ satisfies the hypotheses of the viable-set application of
+    Lemma~\ref{thm:lvv_leading_objective_slack} with $\xi=\delta=0$, which
+    gives all the conclusions.
 \end{proof}

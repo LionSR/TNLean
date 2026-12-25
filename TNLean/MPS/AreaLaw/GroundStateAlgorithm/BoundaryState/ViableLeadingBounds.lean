@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableTrimmedWitness
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingVector
 import QICLean.Channel.Gluing.BoundaryDensitySelection
 import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 import QICLean.Spectral.LowEnergy.HierarchyLevels
@@ -27,8 +27,8 @@ largest eigenvalue. Such a minimizer exists for every boundary point within the 
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, equation `eq:conv`,
 lines 472–476, Lemma `l:leading`, lines 493–505, and Lemma `l:within`, lines 509–515.
 
-**Scope restriction (nontrivial chains and bond bound):** The theorems assume `0 < L` and
-`2 ≤ q` and use the library bound `constantCutBond q 1 1 Δ c`, rather than the quantitative
+**Scope restriction (nontrivial chains and bond bound):** The theorem assumes `0 < L` and
+`2 ≤ q` and uses the library bound `constantCutBond q 1 1 Δ c`, rather than the quantitative
 AKLV bound; see `docs/paper-gaps/lvv13_nontrivial_chain.tex` and
 `docs/paper-gaps/lvv13_constant_bond.tex`. Boundary points are quantified on the actual bond
 space. No finite-net cardinality assertion is made; see

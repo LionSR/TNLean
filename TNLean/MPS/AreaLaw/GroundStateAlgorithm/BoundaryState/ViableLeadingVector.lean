@@ -24,8 +24,8 @@ state, whose left factor remains in the span of the viable set.
 This is an auxiliary version of Landau, Vazirani and Vidick, arXiv:1307.5143v1,
 `References/1307.5143/algo53.tex`, Lemma `l:within`, lines 509–515.
 
-**Scope restriction (nontrivial chains and bond bound):** The theorem assumes `0 < L` and
-`2 ≤ q`, as recorded in `docs/paper-gaps/lvv13_nontrivial_chain.tex`, and uses the library
+**Scope restriction (nontrivial chains and bond bound):** Both theorems assume `0 < L` and
+`2 ≤ q`, as recorded in `docs/paper-gaps/lvv13_nontrivial_chain.tex`, and use the library
 bound `constantCutBond q 1 1 Δ c`. Its dependence on dimension and gap is documented in
 `docs/paper-gaps/lvv13_constant_bond.tex`; the source's quantitative AKLV dependence
 `exp(O(Δ⁻¹ log³ q log(1/c)))` remains separate.

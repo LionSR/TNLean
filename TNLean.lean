@@ -90,7 +90,7 @@ public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.LeadingResidual
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableTrimmedWitness
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingVector
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.BlockProductBonds
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterGrowth
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
