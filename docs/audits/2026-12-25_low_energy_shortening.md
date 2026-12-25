@@ -64,7 +64,7 @@ For the filter-and-trim output, see `docs/audits/2026-12-25_inhomogeneous_shorte
 | Change | Effect |
 |---|---|
 | `spectralSpanLE_ne_bot_nonneg` and `spectralSpanLE_eq_bot_of_lt_minEigenvalue` (namespace `TNLean.MPS.AreaLaw.ALVV`) are now `Matrix.IsHermitian.spectralSpanLE_minEigenvalue_add_ne_bot` and `Matrix.IsHermitian.spectralSpanLE_eq_bot_of_lt_minEigenvalue` in `TNLean/Algebra/MinEigenvalueOrder.lean` | same statements; five inline copies go (`UniformBandwidthLowDensity` twice, `DGMixedEntropy`, `RegionalEnergyRecursion`, `SoftParentEnergy`) |
-| `exists_consecutive_regional_truncation_residual` and `exists_five_region_independent_truncation_residual` also conclude `B t T ≤ B t ∅`, which their proofs had | `exists_single_region_hard_truncation_residuals` and `exists_three_bulk_hard_truncation_good_projector` take it instead of re-deriving it |
+| `exists_consecutive_regional_truncation_residual` and `exists_five_region_independent_truncation_residual` also conclude `B t T ≤ B t ∅`, which their proofs had | `exists_single_region_hard_truncation_residuals` and `exists_three_bulk_hard_truncation_good_projector` (since replaced by `exists_hard_truncation_good_projector`) take it instead of re-deriving it |
 | `Real.one_le_log_scale` | replaces the `1 ≤ u` derivations in four parameter lemmas of `LowDensity` |
 
 The other `1 ≤ u` derivations use a scale of another shape (two or three logarithms), or keep the

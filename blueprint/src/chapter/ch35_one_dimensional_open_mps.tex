@@ -42,6 +42,21 @@ this bound with the area law to prove Theorem~B.
     \input{figures/chain_mps}
 \end{definition}
 
+\begin{lemma}[Normalization of an approximation]
+    \label{lem:chain_open_mps_normalization}
+    \lean{TNLean.MPS.AreaLaw.IsOpenMPS.exists_norm_eq_one}
+    \leanok
+    \uses{def:chain_open_mps}
+    Let $\varepsilon\le1$, let $\psi$ be a unit vector on the chain, and let $\Phi$ be an
+    open-boundary matrix product state of bond dimension at most $D$ with
+    $\|\psi-\Phi\|\le\varepsilon/2$. Then there is a unit open-boundary matrix product state
+    $\chi$ of bond dimension at most $D$ with $\|\chi-\psi\|\le\varepsilon$.
+\end{lemma}
+\begin{proof}\leanok
+    The vector $\Phi$ is nonzero, and $\chi=\Phi/\|\Phi\|$ satisfies
+    $\|\chi-\psi\|\le2\|\Phi-\psi\|$.
+\end{proof}
+
 \begin{lemma}[Products of one-site coefficients]
     \label{thm:chain_site_product_mps}
     \lean{TNLean.MPS.AreaLaw.isOpenMPS_prod,
