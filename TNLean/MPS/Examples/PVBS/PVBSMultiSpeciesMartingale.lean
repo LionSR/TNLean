@@ -138,22 +138,47 @@ private theorem speciesCount_of_snocVec_ne_zero (q : Fin n → ℂ) (η : Fin n 
   funext i; rw [Fin.snocEquiv_apply, pvbsCfgSpeciesCount_snoc,
     pvbsCfgSpeciesCount_of_noDup hτ.1, hτ.2]
 
-/-- Species counts on the support of the concatenation of two ground states. -/
-private theorem speciesCount_of_appendVec_ne_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
-    {K L : ℕ} (A B : Finset (Fin n)) (σ : Cfg (n + 1) (K + L))
-    (h : pvbsMultiAppendVec (ψOpen q η K A) (ψOpen q η L B) σ ≠ 0) :
-    pvbsCfgSpeciesCount σ = fun i => speciesInd A i + speciesInd B i := by
-  obtain ⟨⟨u, τ⟩, rfl⟩ := (Fin.appendEquiv K L).surjective σ
-  have hApp : (Fin.appendEquiv K L) (u, τ) = Fin.append u τ := rfl
-  rw [hApp, pvbsMultiAppendVec_append] at h
-  have hu : NoDuplicateSpecies u ∧ pvbsSpeciesSet u = A := by
-    by_contra hnot; apply h
-    rw [show pvbsMultiOpenGroundState q η K A u = 0 from ite_eq_right hnot, zero_mul]
-  have hτ : NoDuplicateSpecies τ ∧ pvbsSpeciesSet τ = B := by
-    by_contra hnot; apply h
-    rw [show pvbsMultiOpenGroundState q η L B τ = 0 from ite_eq_right hnot, mul_zero]
-  funext i; rw [hApp, pvbsCfgSpeciesCount_append, pvbsCfgSpeciesCount_of_noDup hu.1,
-    pvbsCfgSpeciesCount_of_noDup hτ.1, hu.2, hτ.2]
+/-- The projection onto the ground space of the last `L` sites preserves species counts: every term
+of that Hamiltonian only exchanges the labels of two sites. -/
+private theorem speciesCount_of_starProjection_tail_ne_zero (q : Fin n → ℂ) {η : Fin n → Fin n → ℂ}
+    (hη : IsPVBSExchangePhase η) {K L : ℕ} {p : Fin n → ℕ} {f : MSpace n (K + L)}
+    (hf : ∀ σ, f σ ≠ 0 → pvbsCfgSpeciesCount σ = p) (σ : Cfg (n + 1) (K + L))
+    (h : (pvbsMultiOpenTailGroundSpace q η K L).starProjection f σ ≠ 0) :
+    pvbsCfgSpeciesCount σ = p := by
+  classical
+  by_contra hσ
+  let V := pvbsMultiOpenTailGroundSpace q η K L
+  have hy : V.starProjection f ∈ V := Submodule.starProjection_apply_mem _ _
+  let g : MSpace n (K + L) := WithLp.toLp 2 fun τ =>
+    if pvbsCfgSpeciesCount τ = p then 0 else V.starProjection f τ
+  have hg : g ∈ V := by
+    simp only [V, pvbsMultiOpenTailGroundSpace,
+      Interaction.mem_ker_toEuclideanLin_hamiltonian_restrict_iff
+        (posSemidef_pvbsMultiOpenInteraction_term q η _)] at hy ⊢
+    intro k hk
+    ext τ
+    have hτ := congrArg (fun u : MSpace n (K + L) => u τ) (hy k hk)
+    have hc (e : Equiv.Perm (Fin (K + L))) :
+        pvbsCfgSpeciesCount (τ ∘ e) = pvbsCfgSpeciesCount τ :=
+      funext fun i => Finset.card_equiv e fun x => by simp
+    simp only [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega : 2 ≤ K + L), g,
+      hc, PiLp.zero_apply] at hτ ⊢
+    split_ifs with hp
+    · simp [pvbsLocalStep]
+    · exact hτ
+  have h0 : ⟪g, g⟫_ℂ = 0 := by
+    have h1 : ⟪g, g⟫_ℂ = ⟪g, V.starProjection f⟫_ℂ := by
+      simp only [PiLp.inner_apply, g]
+      exact Finset.sum_congr rfl fun τ _ => by split_ifs <;> simp
+    rw [h1, ← Submodule.inner_starProjection_left_eq_right,
+      Submodule.starProjection_eq_self_iff.mpr hg]
+    simp only [PiLp.inner_apply, RCLike.inner_apply]
+    refine Finset.sum_eq_zero fun τ _ => ?_
+    by_cases hτ : f τ = 0
+    · simp [hτ]
+    · simp [g, hf τ hτ]
+  have h2 := congrArg (fun u : MSpace n (K + L) => u σ) (inner_self_eq_zero.mp h0)
+  exact h (by simpa [g, hσ] using h2)
 
 /-- A single-occupancy sector vector is supported on configurations with species set `S`. -/
 private theorem speciesCount_of_singleSectorVec_ne_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
@@ -293,24 +318,20 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
     exact fun j _ => hv j
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
   let v := (U.starProjection - W.starProjection) x
-  have hvU : v ∈ U := Submodule.sub_mem U (Submodule.starProjection_apply_mem U x)
-    (hWU (Submodule.starProjection_apply_mem W x))
-  have hvW : v ∈ Wᗮ := by
-    rw [Submodule.mem_orthogonal]; intro y hy
-    change ⟪y, U.starProjection.toLinearMap x - W.starProjection.toLinearMap x⟫_ℂ = 0
-    rw [inner_sub_right, ← (Submodule.isSymmetricProjection_starProjection U).isSymmetric y x,
-      ← (Submodule.isSymmetricProjection_starProjection W).isSymmetric y x]
-    change ⟪U.starProjection y, x⟫_ℂ - ⟪W.starProjection y, x⟫_ℂ = 0
-    rw [U.starProjection_eq_self_iff.mpr (hWU hy), W.starProjection_eq_self_iff.mpr hy, sub_self]
+  have hv : v = U.starProjection (Wᗮ.starProjection x) := by
+    rw [Submodule.starProjection_orthogonal, _root_.sub_apply, map_sub,
+      U.starProjection_eq_self_iff.mpr (hWU (Submodule.starProjection_apply_mem W x))]
+    rfl
+  have hvU : v ∈ U := hv ▸ Submodule.starProjection_apply_mem U _
+  have hvW : v ∈ Wᗮ := (Submodule.mem_orthogonal _ _).mpr fun y hy => by
+    rw [hv, ← Submodule.inner_starProjection_left_eq_right,
+      U.starProjection_eq_self_iff.mpr (hWU hy)]
+    exact (Submodule.mem_orthogonal _ _).mp (Submodule.starProjection_apply_mem _ x) y hy
   have hv_le : ‖v‖ ^ 2 ≤ ‖x‖ ^ 2 := by
-    have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) v (W.starProjection x)
-      (by rw [← inner_conj_symm, (Submodule.mem_orthogonal _ _).mp hvW _
-        (Submodule.starProjection_apply_mem W x), map_zero])
-    rw [show v + W.starProjection x = U.starProjection x from sub_add_cancel _ _,
-      ← sq, ← sq, ← sq] at hpy
-    have hUx : ‖U.starProjection x‖ ≤ ‖x‖ := Submodule.norm_starProjection_apply_le U x
-    nlinarith only [sq_nonneg ‖W.starProjection x‖, norm_nonneg (U.starProjection x),
-      norm_nonneg x, hpy, hUx]
+    rw [hv]
+    gcongr
+    exact (Submodule.norm_starProjection_apply_le _ _).trans
+      (Submodule.norm_starProjection_apply_le _ _)
   -- Expand v in the orthogonal basis {pvbsMultiSnocVec (ψOpen M T) c} of U
   rw [mem_pvbsMultiOpenLeftGroundSpace_iff hη] at hvU
   let slice (c : Fin (n + 1)) : MSpace n M := WithLp.toLp 2 fun τ => v (Fin.snoc τ c)
@@ -345,7 +366,7 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
           rw [ite_eq_right (fun h => hab (Fin.succ_injective n h).symm), mul_zero]) (by simp)]
         simpa using hsc
     rw [hv_raw, sum_sum_eq_sum_erase_add_sum, ← add_assoc, ← Finset.sum_add_distrib]; rfl
-  -- Support-sector specification for orthogonality of both v and P_V v
+  -- Species counts of the two kinds of vectors
   have hSupp_vSingle (S : Finset (Fin n)) (σ : Cfg (n + 1) (M + 1)) (h : vSingle S σ ≠ 0) :
       pvbsCfgSpeciesCount σ = speciesInd S :=
     speciesCount_of_singleSectorVec_ne_zero q η S _ _ σ h
@@ -354,54 +375,6 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
     have h' : pvbsMultiSnocVec (ψOpen q η M S) a.succ σ ≠ 0 := fun hz => h (by simp [vDup, hz])
     rw [speciesCount_of_snocVec_ne_zero q η S a.succ σ h']; funext i
     simp [speciesDupInd, speciesInd, Fin.succ_inj, eq_comm]
-  have hSupp_PV_vSingle (S : Finset (Fin n)) (σ : Cfg (n + 1) (M + 1))
-      (h : V.starProjection (vSingle S) σ ≠ 0) : pvbsCfgSpeciesCount σ = speciesInd S := by
-    by_contra hne; apply h; dsimp only [vSingle, pvbsMultiSingleSectorVec, V, M, l]
-    rw [map_add, map_smul, map_sum, starProjection_tailGroundSpace_snoc_zero hq0 hη hkn S]
-    simp_rw [map_smul, starProjection_tailGroundSpace_snoc_succ hq0 hη hkn]
-    simp only [PiLp.add_apply, PiLp.smul_apply, WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul]
-    have h0 : ∀ B ∈ S.powerset,
-        pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) B) σ = 0 := fun B hB => by
-      by_contra h'; apply hne
-      rw [speciesCount_of_appendVec_ne_zero q η (K := K) (L := l + 1) _ _ σ h']; funext i
-      have hBS := Finset.mem_powerset.mp hB
-      simp only [speciesInd, Finset.mem_sdiff]; by_cases hiB : i ∈ B
-      · simp [hiB, hBS hiB]
-      · simp [hiB]
-    have h1 : ∀ a ∈ S, ∀ B ∈ ((S.erase a).erase a).powerset,
-        pvbsMultiAppendVec (ψOpen q η K ((S.erase a) \ B))
-          (ψOpen q η (l + 1) (insert a B)) σ = 0 := fun a ha B hB => by
-      by_contra h'; apply hne
-      rw [speciesCount_of_appendVec_ne_zero q η (K := K) (L := l + 1) _ _ σ h']; funext i
-      rw [Finset.erase_idem] at hB
-      have hBS := Finset.mem_powerset.mp hB
-      simp only [speciesInd, Finset.mem_sdiff, Finset.mem_erase, Finset.mem_insert]
-      by_cases hia : i = a
-      · subst hia; simp [ha]
-      · by_cases hiB : i ∈ B
-        · simp [hia, hiB, (Finset.mem_erase.mp (hBS hiB)).2]
-        · simp [hia, hiB]
-    rw [Finset.sum_eq_zero fun B hB => by rw [h0 B hB, mul_zero], mul_zero, zero_add,
-      Finset.sum_eq_zero fun a ha => by
-        rw [Finset.sum_eq_zero fun B hB => by rw [h1 a ha B hB, mul_zero], mul_zero]]
-  have hSupp_PV_vDup (S : Finset (Fin n)) (a : Fin n) (haS : a ∈ S) (σ : Cfg (n + 1) (M + 1))
-      (h : V.starProjection (vDup S a) σ ≠ 0) : pvbsCfgSpeciesCount σ = speciesDupInd S a := by
-    by_contra hne; apply h; dsimp only [vDup, V, M, l]
-    rw [map_smul, starProjection_tailGroundSpace_snoc_succ hq0 hη hkn S a]
-    simp only [PiLp.smul_apply, WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul]
-    rw [Finset.sum_eq_zero fun B hB => ?_, mul_zero]
-    have h0 : pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) (insert a B)) σ = 0 := by
-      by_contra h'; apply hne
-      rw [speciesCount_of_appendVec_ne_zero q η (K := K) (L := l + 1) _ _ σ h']; funext i
-      have hBS := Finset.mem_powerset.mp hB
-      have haB : a ∉ B := (Finset.subset_erase.mp hBS).2
-      simp only [speciesDupInd, speciesInd, Finset.mem_sdiff, Finset.mem_insert]
-      by_cases hia : i = a
-      · subst hia; simp [haS, haB]
-      · by_cases hiB : i ∈ B
-        · simp [hia, hiB, (Finset.mem_erase.mp (hBS hiB)).2]
-        · simp [hia, hiB]
-    rw [h0, mul_zero]
   -- Orthogonality of vSingle S to ψOpen (M + 1) S
   have horth_single (S : Finset (Fin n)) : ⟪ψOpen q η (M + 1) S, vSingle S⟫_ℂ = 0 := by
     have hψ : ⟪ψOpen q η (M + 1) S, v⟫_ℂ = 0 :=
@@ -432,7 +405,9 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
       rw [hv_decomp, map_add, map_sum, map_sum]
       congr 1; exact Finset.sum_congr rfl fun _ _ => map_sum _ _ _
     rw [hPV]
-    exact norm_sq_sum_add_sum_sum_eq hSupp_PV_vSingle hSupp_PV_vDup
+    exact norm_sq_sum_add_sum_sum_eq
+      (fun S => speciesCount_of_starProjection_tail_ne_zero q hη (hSupp_vSingle S))
+      fun S a _ => speciesCount_of_starProjection_tail_ne_zero q hη (hSupp_vDup S a)
   have hsq : ‖V.starProjection v‖ ^ 2 ≤ (Real.sqrt Ctot * r ^ l * ‖x‖) ^ 2 := by
     rw [hnPV, mul_pow, mul_pow, Real.sq_sqrt hCtot0, ← pow_mul, mul_comm l 2]
     calc (∑ S : Finset (Fin n), ‖V.starProjection (vSingle S)‖ ^ 2) +

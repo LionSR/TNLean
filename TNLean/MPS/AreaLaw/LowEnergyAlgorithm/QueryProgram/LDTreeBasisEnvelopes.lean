@@ -52,11 +52,6 @@ theorem one_le_log_add_two_of_one_le {x : ℝ} (hx : 1 ≤ x) : 1 ≤ Real.log (
   (Real.le_log_iff_exp_le (by linarith only [hx])).mpr
     (by linarith only [Real.exp_one_lt_d9, hx])
 
-/-- For `L ≥ 2`, `1 ≤ log (log (L + 2) + 2)`. -/
-theorem one_le_log_log_add_two {L : ℕ} (hL : 2 ≤ L) :
-    (1 : ℝ) ≤ Real.log (Real.log ((L : ℝ) + 2) + 2) :=
-  one_le_log_add_two_of_one_le (one_le_log_add_two hL)
-
 /-- Adding two exponential envelopes adds at most `1` to the larger exponent coefficient when
 `1 ≤ Q`. -/
 theorem add_le_exp_of_le_exp {a b c1 c2 Q : ℝ} (hQ : 1 ≤ Q)

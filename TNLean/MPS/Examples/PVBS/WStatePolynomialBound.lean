@@ -11,9 +11,6 @@ import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
-import Mathlib.RingTheory.PiTensorProduct
-import TNLean.Algebra.InstanceShortcuts
-import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Unconditional all-length cubic bond-dimension lower bound for the W state
@@ -125,7 +122,7 @@ theorem sum_mul_finrank_projRange_le_dualCyclic {D m : ℕ} [NeZero m]
     Finset.sum_mul_sum, mul_comm]
   exact Finset.sum_comm
 
-/-! ### Period-two single-block contradiction -/
+/-! ### One-dimensional cyclic sectors -/
 
 /-- A matrix commuting with an orthogonal projection of rank one acts on its range as a scalar. -/
 private theorem exists_mul_eq_smul_of_finrank_projRange_eq_one {D : ℕ}
@@ -142,68 +139,69 @@ private theorem exists_mul_eq_smul_of_finrank_projRange_eq_one {D : ℕ}
   rw [hPM]
   simpa [← Matrix.mulVec_mulVec] using h
 
-/-- A single period-2 block with two 1D cyclic sectors cannot represent `c * wIndicator N`
-at even length `N = 2 * k ≥ 6`. -/
-private theorem not_single_period_two_wIndicator {D N : ℕ} (A : MPSTensor 2 D)
-    {Q : ZMod 2 → Matrix (Fin D) (Fin D) ℂ}
-    (hProj : ∀ u, IsOrthogonalProjection (Q u))
-    (hSum : ∑ u : ZMod 2, Q u = 1) (hShift : ∀ u i, Q u * A i = A i * Q (u + 1))
-    (hRank : ∀ u : ZMod 2, Module.finrank ℂ (projRange (Q u)) = 1)
-    {k : ℕ} (hk : 3 ≤ k) (hN : N = 2 * k)
-    {γ c : ℂ} (hγ : γ ≠ 0) (hc : c ≠ 0)
-    (hW : ∀ σ : Cfg 2 N, γ * mpv A σ = c * wIndicator N σ) : False := by
-  have hcomm2 : ∀ (i j : Fin 2) (u : ZMod 2), Q u * (A i * A j) = (A i * A j) * Q u := by
-    intro i j u
-    rw [← Matrix.mul_assoc, hShift u i, Matrix.mul_assoc, hShift (u + 1) j, ← Matrix.mul_assoc]
-    have h2 : u + 1 + 1 = u := by
-      have : (1 : ZMod 2) + 1 = 0 := by decide
-      rw [add_assoc, this, add_zero]
-    rw [h2]
-  choose x hx using fun u : ZMod 2 ↦
-    exists_mul_eq_smul_of_finrank_projRange_eq_one (hProj u) (hRank u) _ (hcomm2 0 0 u)
-  choose y hy using fun u : ZMod 2 ↦
-    exists_mul_eq_smul_of_finrank_projRange_eq_one (hProj u) (hRank u) _ (hcomm2 1 0 u)
-  -- Apply `not_sum_pow_mul_pow_eq` to `(x 0, x 1)` and `(y 0, y 1)` at length `k ≥ 3`.
-  refine not_sum_pow_mul_pow_eq (r := 2) le_rfl (by omega : 2 ≤ k) (fun _ ↦ hk)
-    (fun i : Fin 2 ↦ x (i : ZMod 2)) (fun i : Fin 2 ↦ y (i : ZMod 2))
-    (div_ne_zero hc hγ) (fun m hm1 hm3 hmk ↦ ?_)
-  let w : List (Fin 2) :=
-    (List.replicate m ([1, 0] : List (Fin 2)) ++
-      List.replicate (k - m) ([0, 0] : List (Fin 2))).flatten
-  have hw_len : w.length = N := by simp [w, List.length_flatten]; omega
-  have hw_count : w.count 1 = m := by simp [w, List.count_flatten]
-  have heval_w : Kraus.evalWord A w = (A 1 * A 0) ^ m * (A 0 * A 0) ^ (k - m) := by
-    have hrep : ∀ (t : ℕ) (a b : Fin 2),
-        Kraus.evalWord A (List.replicate t ([a, b] : List (Fin 2))).flatten =
-          (A a * A b) ^ t := fun t a b ↦ by
-      induction t with
-      | zero => simp
-      | succ n ih =>
-        simp only [List.replicate_succ, List.flatten_cons, Kraus.evalWord_append,
-          Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, ih, pow_succ', Matrix.mul_assoc]
-    simp only [w, List.flatten_append, Kraus.evalWord_append, hrep]
-  have hQpow {u : ZMod 2} {M : Matrix (Fin D) (Fin D) ℂ} {lam : ℂ} (h : Q u * M = lam • Q u)
-      (t : ℕ) : Q u * M ^ t = lam ^ t • Q u := by
-    induction t with
+/-- A word whose length is a multiple of `m` commutes with the cyclic projections. -/
+private theorem proj_comm_evalWord {D m : ℕ} [NeZero m] {A : MPSTensor 2 D}
+    {Q : ZMod m → Matrix (Fin D) (Fin D) ℂ} (hShift : ∀ u i, Q u * A i = A i * Q (u + 1))
+    (w : List (Fin 2)) (hw : m ∣ w.length) (u : ZMod m) :
+    Q u * Kraus.evalWord A w = Kraus.evalWord A w * Q u := by
+  have h (v : ZMod m) :
+      Q v * Kraus.evalWord A w = Kraus.evalWord A w * Q (v + (w.length : ZMod m)) := by
+    clear hw
+    induction w generalizing v with
+    | nil => simp
+    | cons a w ih =>
+      rw [Kraus.evalWord_cons, ← Matrix.mul_assoc, hShift, Matrix.mul_assoc, ih,
+        ← Matrix.mul_assoc, List.length_cons, Nat.cast_succ, add_assoc, add_comm (1 : ZMod m)]
+  rw [h, (ZMod.natCast_eq_zero_iff _ _).mpr hw, add_zero]
+
+/-- Blocks with at most two cyclic sectors in total, all of dimension one, do not represent a
+nonzero multiple of the W state on `N = L * k` sites when every period divides `L` and `k ≥ 3`:
+the words `(1 0^{L-1})^t (0^L)^{k-t}` have the amplitudes of at most two product states. -/
+private theorem not_wIndicator_of_finrank_projRange_eq_one {b N L k : ℕ} {d m : Fin b → ℕ}
+    [∀ j, NeZero (m j)] (B : (j : Fin b) → MPSTensor 2 (d j)) (coef : Fin b → ℂ)
+    {Q : ∀ j, ZMod (m j) → Matrix (Fin (d j)) (Fin (d j)) ℂ}
+    (hProj : ∀ j u, IsOrthogonalProjection (Q j u)) (hSum : ∀ j, ∑ u, Q j u = 1)
+    (hShift : ∀ j u i, Q j u * B j i = B j i * Q j (u + 1))
+    (hRank : ∀ j u, Module.finrank ℂ (projRange (Q j u)) = 1)
+    (hcard : ∑ j, m j ≤ 2) (hL : 0 < L) (hm : ∀ j, m j ∣ L) (hk : 3 ≤ k) (hN : N = L * k)
+    {c : ℂ} (hc : c ≠ 0)
+    (hW : ∀ σ : Cfg 2 N, ∑ j, coef j * mpv (B j) σ = c * wIndicator N σ) : False := by
+  let v (i : Fin 2) : List (Fin 2) := i :: List.replicate (L - 1) 0
+  have hv (i : Fin 2) : (v i).length = L := by simp [v]; omega
+  choose x hx using fun (i : Fin 2) (s : Σ j, ZMod (m j)) ↦
+    exists_mul_eq_smul_of_finrank_projRange_eq_one (hProj s.1 s.2) (hRank s.1 s.2) _
+      (proj_comm_evalWord (hShift s.1) (v i) (hv i ▸ hm s.1) s.2)
+  refine not_sum_pow_mul_pow_eq (ι := Σ j, ZMod (m j)) (by simpa [ZMod.card] using hcard)
+    (by omega : 2 ≤ k) (fun _ ↦ hk) (fun s ↦ coef s.1) (x 0) (x 1) hc (fun t _ _ htk ↦ ?_)
+  let w : List (Fin 2) := (List.replicate t (v 1) ++ List.replicate (k - t) (v 0)).flatten
+  have hw_len : w.length = N := by
+    simp only [w, List.length_flatten, List.map_append, List.map_replicate, hv, List.sum_append,
+      List.sum_replicate, smul_eq_mul]
+    rw [← Nat.add_mul, Nat.add_sub_cancel' htk, hN, mul_comm]
+  have hw_count : w.count 1 = t := by simp [w, v, List.count_flatten, List.count_replicate]
+  have hpow (j : Fin b) (l : List (Fin 2)) (n : ℕ) :
+      Kraus.evalWord (B j) (List.replicate n l).flatten = Kraus.evalWord (B j) l ^ n := by
+    induction n with
+    | zero => simp
+    | succ n ih => rw [List.replicate_succ, List.flatten_cons, Kraus.evalWord_append, ih, pow_succ']
+  have hQpow {D : ℕ} {P M : Matrix (Fin D) (Fin D) ℂ} {lam : ℂ} (h : P * M = lam • P) (n : ℕ) :
+      P * M ^ n = lam ^ n • P := by
+    induction n with
     | zero => simp
     | succ n ih => rw [pow_succ, ← Matrix.mul_assoc, ih, Matrix.smul_mul, h, smul_smul, pow_succ]
-  have htrace_w : Matrix.trace (Kraus.evalWord A w) =
-      ∑ i : Fin 2, y (i : ZMod 2) ^ m * x (i : ZMod 2) ^ (k - m) := by
-    rw [heval_w, ← Matrix.one_mul (_ * _), ← hSum, Matrix.sum_mul, Matrix.trace_sum]
-    refine Finset.sum_congr rfl fun u _ ↦ ?_
-    rw [← Matrix.mul_assoc, hQpow (hy u), Matrix.smul_mul, hQpow (hx u), smul_smul,
-      Matrix.trace_smul, trace_eq_finrank_projRange (hProj u), hRank u, Nat.cast_one, smul_eq_mul,
-      mul_one]
-  let σ : Cfg 2 N := fun i ↦ w[i.val]'(by omega)
-  have hσ_list : List.ofFn σ = w := by
-    apply List.ext_getElem
-    · simp [hw_len]
-    · intro n hn₁ hn₂; simp [σ]
-  have hWσ := hW σ
-  rw [mpv, coeff, hσ_list, wIndicator_apply, hσ_list, hw_count, htrace_w] at hWσ
-  have hdiv := congrArg (fun z : ℂ ↦ z / γ) hWσ
-  simp only [mul_div_cancel_left₀ _ hγ, mul_ite, mul_one, mul_zero, ite_div, zero_div] at hdiv
-  exact hdiv
+  subst hw_len
+  have hWσ := hW fun i ↦ w[i]
+  simp only [mpv, coeff, wIndicator_apply, List.ofFn_getElem, hw_count, Fin.getElem_fin] at hWσ
+  rw [show (if t = 1 then c else 0) = c * if t = 1 then 1 else 0 by split_ifs <;> simp, ← hWσ,
+    Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [← Matrix.one_mul (Kraus.evalWord (B j) w), ← hSum j, Matrix.sum_mul, Matrix.trace_sum,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun u _ ↦ congrArg _ ?_
+  dsimp only [w]
+  rw [List.flatten_append, Kraus.evalWord_append, hpow, hpow, ← Matrix.mul_assoc,
+    hQpow (hx 1 ⟨j, u⟩), Matrix.smul_mul, hQpow (hx 0 ⟨j, u⟩), smul_smul, Matrix.trace_smul,
+    trace_eq_finrank_projRange (hProj j u), hRank j u, Nat.cast_one, smul_eq_mul, mul_one]
 
 /-! ### Main unconditional all-length polynomial W-state lower bound -/
 
@@ -219,9 +217,6 @@ private theorem wIndicator_single_zero {N : ℕ} (hN : 0 < N) :
     simp [Fin.succ_ne_zero]
   rw [h0, htail, List.ofFn_const, List.count_cons_self]
   simp [List.count_replicate]
-
-private def zmodRingEquiv {a b : ℕ} (h : a = b) : ZMod a ≃+* ZMod b :=
-  h ▸ RingEquiv.refl (ZMod a)
 
 private theorem mpvPhaseClassData_repr_inj {α : Type*} {r : ℕ} {dim : Fin r → ℕ}
     {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
@@ -371,59 +366,41 @@ private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
         Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) ≤ 2 :=
     sum_mul_finrank_projRange_le_two_of_blocks B coef hN_ge hb_le hd_le hm_le_d hPerB hm_dvd
       hcoef_ne hDistinct C hWB
-  -- Step 4: Force `∑ j, m j ≤ 2` and every sector dimension `= 1`, hence `d j = m j`.
+  -- Step 4: the sector dimensions satisfy `x + y ≤ x * y + 1`, so `∑ j, (2 * d j - m j) ≤ 2`.
+  -- Hence `∑ j, m j ≤ 2` and `d j = m j`, and every sector dimension is `1`.
   have hrank_pos : ∀ j (u : ZMod (m j)), 1 ≤ Module.finrank ℂ (projRange ((C j).Q u)) :=
     fun j u ↦ finrank_projRange_pos ((C j).ne_zero u)
-  have hsum_m : ∑ j : Fin b, m j ≤ 2 := by
-    calc ∑ j : Fin b, m j
-        = ∑ j : Fin b, ∑ _ : ZMod (m j), 1 := by simp [ZMod.card]
-      _ ≤ ∑ j : Fin b, ∑ u : ZMod (m j),
-            Module.finrank ℂ (projRange ((C j).Q u)) *
-              Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) :=
-          Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun u _ ↦
-            Nat.one_le_iff_ne_zero.mpr (mul_ne_zero (by have := hrank_pos j u; omega)
-              (by have := hrank_pos j (u + (R : ZMod (m j))); omega))
-      _ ≤ 2 := hfin_tot
-  have hrank_one : ∀ j (u : ZMod (m j)), Module.finrank ℂ (projRange ((C j).Q u)) = 1 := by
-    intro j u
-    have hge1 := hrank_pos j u
-    by_contra hne1
-    have hge2 : 2 ≤ Module.finrank ℂ (projRange ((C j).Q u)) := by omega
-    have hterm_j : ∑ v : ZMod (m j),
-        Module.finrank ℂ (projRange ((C j).Q v)) *
-          Module.finrank ℂ (projRange ((C j).Q (v + (R : ZMod (m j))))) ≤ 2 :=
-      (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hfin_tot
-    by_cases hR0 : (R : ZMod (m j)) = 0
-    · have h4 : 4 ≤ Module.finrank ℂ (projRange ((C j).Q u)) *
-          Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) := by
-        rw [hR0, add_zero]; nlinarith only [hge2]
-      have hle := (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ u)).trans hterm_j
-      omega
-    · have hne_uv : u ≠ u - (R : ZMod (m j)) := fun h ↦ hR0 (sub_eq_self.mp h.symm)
-      have hpair : Module.finrank ℂ (projRange ((C j).Q u)) *
-            Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) +
-          Module.finrank ℂ (projRange ((C j).Q (u - (R : ZMod (m j))))) *
-            Module.finrank ℂ
-              (projRange ((C j).Q ((u - (R : ZMod (m j))) + (R : ZMod (m j))))) ≤ 2 := by
-        have hsub := Finset.sum_le_sum_of_subset (f := fun v : ZMod (m j) ↦
-            Module.finrank ℂ (projRange ((C j).Q v)) *
-              Module.finrank ℂ (projRange ((C j).Q (v + (R : ZMod (m j))))))
-          (Finset.subset_univ ({u, u - (R : ZMod (m j))} : Finset (ZMod (m j))))
-        rw [Finset.sum_pair hne_uv] at hsub
-        exact hsub.trans hterm_j
-      rw [sub_add_cancel] at hpair
-      have ha := hrank_pos j (u + (R : ZMod (m j)))
-      have hb := hrank_pos j (u - (R : ZMod (m j)))
-      nlinarith only [hge2, hpair, ha, hb]
-  have hd_eq_m : ∀ j : Fin b, d j = m j := fun j ↦ by
-    have hsum := sum_finrank_projRange_eq (C j).proj (C j).sum_eq_one
-    simpa [hrank_one, ZMod.card] using hsum.symm
-  -- Step 5: Exhaust the remaining cases (`∑ m j ≤ 2`).
-  have hb_le2 : b ≤ 2 := by
-    calc b = ∑ _ : Fin b, 1 := by
-          rw [Finset.sum_const, Finset.card_fin, smul_eq_mul, mul_one]
-      _ ≤ ∑ j : Fin b, m j := Finset.sum_le_sum fun j _ ↦ (hPerB j).period_pos
-      _ ≤ 2 := hsum_m
+  have hsum_rank (j : Fin b) : ∑ u : ZMod (m j), Module.finrank ℂ (projRange ((C j).Q u)) = d j :=
+    sum_finrank_projRange_eq (C j).proj (C j).sum_eq_one
+  have hblock : ∑ j : Fin b, (2 * (d j - m j) + m j) ≤ 2 := by
+    refine (Finset.sum_le_sum fun j _ ↦ ?_).trans hfin_tot
+    have h : ∑ u : ZMod (m j), (Module.finrank ℂ (projRange ((C j).Q u)) +
+        Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j)))))) ≤
+        ∑ u : ZMod (m j), (Module.finrank ℂ (projRange ((C j).Q u)) *
+          Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) + 1) :=
+      Finset.sum_le_sum fun u _ ↦ by
+        obtain ⟨x, hx⟩ := Nat.exists_eq_add_of_le (hrank_pos j u)
+        obtain ⟨y, hy⟩ := Nat.exists_eq_add_of_le (hrank_pos j (u + (R : ZMod (m j))))
+        rw [hx, hy]; ring_nf; omega
+    have hshift : ∑ u : ZMod (m j),
+        Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) = d j :=
+      (Fintype.sum_equiv (Equiv.addRight _) _ _ fun _ ↦ rfl).trans (hsum_rank j)
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hshift, hsum_rank] at h
+    simp only [Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul, mul_one] at h
+    have := hm_le_d j
+    omega
+  have hsum_m : ∑ j : Fin b, m j ≤ 2 :=
+    (Finset.sum_le_sum fun j _ ↦ Nat.le_add_left _ _).trans hblock
+  have hd_eq_m (j : Fin b) : d j = m j := by
+    have h := (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hblock
+    have := hm_le_d j
+    have := (hPerB j).period_pos
+    omega
+  have hrank_one (j : Fin b) (u : ZMod (m j)) :
+      Module.finrank ℂ (projRange ((C j).Q u)) = 1 :=
+    ((Finset.sum_eq_sum_iff_of_le fun u _ ↦ hrank_pos j u).mp
+      (by simp [hsum_rank, hd_eq_m, ZMod.card]) u (Finset.mem_univ u)).symm
+  -- Step 5: every period divides `L = 1` or `L = 2`, and `L` divides `N`.
   have hN_ge6 : 6 ≤ N := by
     have h1 : 3 ≤ periodicWordSpanBound D := by
       dsimp only [periodicWordSpanBound]
@@ -431,87 +408,20 @@ private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
       omega
     have h2 : periodicWordSpanBound D ≤ periodicMultiBlockSpanLength D D := Nat.le_add_right _ _
     omega
-  by_cases hm_all_one : ∀ j : Fin b, m j = 1
-  · -- At most two `1 × 1` blocks: immediate contradiction via `not_sum_pow_mul_pow_eq`.
-    have hd1 : ∀ j : Fin b, d j = 1 := fun j ↦ (hd_eq_m j).trans (hm_all_one j)
-    choose z hz using fun j : Fin b ↦ IsAlgClosed.exists_pow_nat_eq (coef j) hN
-    let i0 : (j : Fin b) → Fin (d j) := fun j ↦ ⟨0, by rw [hd1 j]; omega⟩
-    refine not_sum_pow_mul_pow_eq hb_le2 (by omega : 2 ≤ N) (fun _ ↦ by omega)
-      (fun j ↦ z j * B j 0 (i0 j) (i0 j)) (fun j ↦ z j * B j 1 (i0 j) (i0 j)) hc
-      (fun t _ _ htN ↦ ?_)
-    let w : List (Fin 2) := List.replicate t 1 ++ List.replicate (N - t) 0
-    have hw_len : w.length = N := by simp [w]; omega
-    have hw_cnt : w.count 1 = t := by simp [w, List.count_replicate]
-    let σ : Cfg 2 N := fun i ↦ w[i.val]'(by omega)
-    have hσ : List.ofFn σ = w := by
-      apply List.ext_getElem
-      · simp [hw_len]
-      · intro n hn₁ hn₂; simp [σ]
-    have hkey := hWB σ
-    rw [wIndicator_apply, hσ, hw_cnt] at hkey
-    rw [show (if t = 1 then c else 0) = c * if t = 1 then 1 else 0 by split_ifs <;> simp, ← hkey]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    have : Subsingleton (Fin (d j)) := Fin.subsingleton_iff_le_one.mpr (hd1 j).le
-    have htr1 : Matrix.trace (Kraus.evalWord (B j) w) =
-        B j 1 (i0 j) (i0 j) ^ t * B j 0 (i0 j) (i0 j) ^ (N - t) := by
-      have hmul : ∀ P Q : Matrix (Fin (d j)) (Fin (d j)) ℂ,
-          (P * Q) (i0 j) (i0 j) = P (i0 j) (i0 j) * Q (i0 j) (i0 j) := fun P Q ↦ by
-        rw [Matrix.mul_apply, Fintype.sum_subsingleton _ (i0 j)]
-      have hpow : ∀ (P : Matrix (Fin (d j)) (Fin (d j)) ℂ) (n : ℕ),
-          (P ^ n) (i0 j) (i0 j) = P (i0 j) (i0 j) ^ n := fun P n ↦ by
-        induction n with
-        | zero => simp
-        | succ n ih => rw [pow_succ, hmul, ih, pow_succ]
-      rw [show w = List.replicate t 1 ++ List.replicate (N - t) 0 from rfl, Kraus.evalWord_append,
-        Kraus.evalWord_replicate, Kraus.evalWord_replicate, Matrix.trace,
-        Fintype.sum_subsingleton _ (i0 j), Matrix.diag_apply, hmul, hpow, hpow]
-    rw [mpv, coeff, hσ, htr1, mul_pow, mul_pow, ← hz j,
-      show z j ^ N = z j ^ t * z j ^ (N - t) by rw [← pow_add, Nat.add_sub_cancel' htN]]
-    ring
-  · -- Remaining case: `b = 1` and `m 0 = 2`, `d 0 = 2`.
-    push Not at hm_all_one
-    obtain ⟨j₀, hj₀⟩ := hm_all_one
-    have hm_ge2 : 2 ≤ m j₀ := by have := (hPerB j₀).period_pos; omega
-    have hb1 : b = 1 := by
-      by_contra hne1
-      have hb2 : b = 2 := by
-        have hbpos : 0 < b := Fin.pos j₀
+  obtain ⟨L, hL0, hL2, hmL, k, hk⟩ : ∃ L, 0 < L ∧ L ≤ 2 ∧ (∀ j, m j ∣ L) ∧ L ∣ N := by
+    by_cases h : ∀ j, m j = 1
+    · exact ⟨1, one_pos, one_le_two, fun j ↦ (h j).dvd, one_dvd N⟩
+    · push Not at h
+      obtain ⟨j₀, hj₀⟩ := h
+      have hm12 (j : Fin b) : m j = 1 ∨ m j = 2 := by
+        have := (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hsum_m
+        have := (hPerB j).period_pos
         omega
-      have hex : ∃ j₁ : Fin b, j₁ ≠ j₀ := by
-        by_contra hall; push Not at hall
-        have : Fintype.card (Fin b) ≤ 1 := Fintype.card_le_one_iff.mpr fun x y ↦ by
-          rw [hall x, hall y]
-        rw [Fintype.card_fin] at this; omega
-      obtain ⟨j₁, hj₁⟩ := hex
-      have hge3 : 3 ≤ ∑ j : Fin b, m j := by
-        have hsub := Finset.sum_le_sum_of_subset (f := m)
-          (Finset.subset_univ ({j₀, j₁} : Finset (Fin b)))
-        rw [Finset.sum_pair hj₁.symm] at hsub
-        have := (hPerB j₁).period_pos
-        omega
-      omega
-    have hm0 : m j₀ = 2 := by
-      have hle : m j₀ ≤ 2 :=
-        (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j₀)).trans hsum_m
-      omega
-    obtain ⟨k, hkN⟩ : ∃ k, N = 2 * k := by
-      have hdvd : 2 ∣ N := hm0 ▸ hm_dvd j₀
-      exact hdvd
-    have hW0 : ∀ σ : Cfg 2 N, coef j₀ * mpv (B j₀) σ = c * wIndicator N σ := fun σ ↦ by
-      have h := hWB σ
-      have huniq : ∀ j : Fin b, j = j₀ := fun j ↦ Fin.ext (by omega)
-      rw [Finset.sum_eq_single j₀ (fun j _ hj ↦ absurd (huniq j) hj)
-        (fun hmem ↦ absurd (Finset.mem_univ j₀) hmem)] at h
-      exact h
-    let e2 : ZMod 2 ≃+* ZMod (m j₀) := zmodRingEquiv hm0.symm
-    exact not_single_period_two_wIndicator (B j₀)
-      (fun u ↦ (C j₀).proj (e2 u))
-      (by exact (Equiv.sum_comp e2.toEquiv (C j₀).Q).trans (C j₀).sum_eq_one)
-      (fun u i ↦ by
-        have h1 : e2 (u + 1) = e2 u + 1 := by rw [map_add, map_one]
-        simpa only [h1] using (C j₀).shift (e2 u) i)
-      (fun u ↦ hrank_one j₀ (e2 u))
-      (by omega : 3 ≤ k) hkN (hcoef_ne j₀) hc hW0
+      refine ⟨2, two_pos, le_rfl, fun j ↦ ?_, (hm12 j₀).resolve_left hj₀ ▸ hm_dvd j₀⟩
+      rcases hm12 j with h | h <;> simp [h]
+  exact not_wIndicator_of_finrank_projRange_eq_one B coef (fun j ↦ (C j).proj)
+    (fun j ↦ (C j).sum_eq_one) (fun j ↦ (C j).shift) hrank_one hsum_m hL0 hmL
+    (by interval_cases L <;> omega) hk hc hWB
 
 private theorem bondDim_pos_of_wIndicator {D N : ℕ} (A : MPSTensor 2 D) (hN : 0 < N)
     {c : ℂ} (hc : c ≠ 0) (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) : 0 < D := by
