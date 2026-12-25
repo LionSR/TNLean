@@ -186,7 +186,7 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
           U p r).1 ≤ D * s := by
     rw [← eval_dgMergeTreeProgram_of_valid ho hq Φ h0 w etaLD 1 le_rfl D Bop c s xi U p r hpr hrL]
     exact (forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta0 le_rfl
-      le_rfl (by omega) le_rfl (hleaf1.trans (Nat.le_mul_of_pos_right D (by omega))) hs_le_Dc hxi
+      le_rfl le_rfl (hleaf1.trans (Nat.le_mul_of_pos_right D (by omega))) hs_le_Dc hxi
       U p r hpr hrL).2.1
   refine ⟨⟨hell100, hD20, hs2, hDs1, hleaf, hc_le, hxi, hxi1⟩,
     fun U ↦ hdim U 0 L (Nat.zero_le L) le_rfl, ?_⟩
@@ -376,7 +376,7 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro U
     exact forallQueries_isBondBounded_dgAlgorithmProgram_of_valid ho hq Φ h0 h1 hw heta0 le_rfl
-      le_rfl hD1 le_rfl hleafDs hs_le_Dc hxi A hτ1 hxiR0 rfl U
+      le_rfl le_rfl hleafDs hs_le_Dc hxi A hτ1 hxiR0 rfl U
   · intro U
     exact countQueries_le_cost o ALVVQuery.queryCost (fun op ↦ op.one_le_queryCost)
       (prog U)

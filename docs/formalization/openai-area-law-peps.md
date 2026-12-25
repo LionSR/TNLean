@@ -142,7 +142,7 @@ All of `BirthRegions/` is plane geometry; no state occurs in it.
    and recoloured, so that equal labels meet only at isolated marks.
 3. **Isolated stars** (`Stars/`): around every mark the regions are cones, and this is preserved
    when a square around the mark is removed and refilled (Lemmas 11.3 and 11.4,
-   `uniformRepairInductionStatement_holds`).
+   `isUniformRepairInduction_of_le`).
 4. **Repair stages** (`RepairStages/`, `FinalRegions/`): the repair is done at all marks
    simultaneously; the side falls as `S ↦ S^ρ₀`, so it terminates, and the number of descendants
    is absorbed by the sparsity of the belts.

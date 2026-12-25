@@ -312,7 +312,7 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
     {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
-    (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
+    (hD : softLDGenerateCount q w etaLD ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
     (hleaf : q ^ width ≤ D * s) (hsDc : s ≤ D ^ c) (hxi : 0 < xi)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
@@ -321,6 +321,9 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ D * s ∧
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (dgTreeNodeBond q width D s xi) v := by
+  have hD1 : 1 ≤ D := Nat.one_le_iff_ne_zero.mpr fun h ↦ by
+    simp only [h, zero_mul, Nat.le_zero, pow_eq_zero_iff'] at hleaf
+    omega
   refine forallQueries_isBondBounded_energyMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta hwidth
     hD hB hleaf (le_max_left _ _) _ (fun p r hpr hrL _ fam W₀ hfamN hfamB hdimW hBW ↦ ?_) p r hpr
     hrL
@@ -342,7 +345,7 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
     {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
-    (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
+    (hD : softLDGenerateCount q w etaLD ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
     (hleaf : q ^ width ≤ D * s) (hsDc : s ≤ D ^ c) (hxi : 0 < xi)
     (A : ℝ) {τ Bout kOut : ℕ} {xiR : ℝ} (hτ : 1 ≤ τ) (hxiR : 0 < xiR)
@@ -351,7 +354,7 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     ForallQueries o ALVVQuery.IsBondBounded
       (dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout kOut xiR U) := by
   have h := forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta
-    hwidth hD hD1 hB hleaf hsDc hxi U 0 L (Nat.zero_le L) le_rfl
+    hwidth hD hB hleaf hsDc hxi U 0 L (Nat.zero_le L) le_rfl
   refine forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
     ⟨?_, ?_⟩
   · rw [forallQueries_bind]
