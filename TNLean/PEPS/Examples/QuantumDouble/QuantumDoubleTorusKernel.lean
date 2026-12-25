@@ -271,13 +271,8 @@ theorem torusGClosure_quantumDoubleKTensor_eq {g h : G} (hgh : Commute g h) :
       · have hloc' := hloc v
         simp only [quantumDoubleKHolonomy] at hloc'
         have hb : (x v).1⁻¹ * (x v).2.2.2⁻¹ * (x v).2.2.1⁻¹ = (x v).2.1 := by
-          have hmul : (x v).2.1 * ((x v).2.2.1 * (x v).2.2.2) = (x v).1⁻¹ :=
-            eq_inv_of_mul_eq_one_right (by simpa [mul_assoc] using hloc')
-          calc
-            (x v).1⁻¹ * (x v).2.2.2⁻¹ * (x v).2.2.1⁻¹
-                = (x v).2.1 * ((x v).2.2.1 * (x v).2.2.2) * (x v).2.2.2⁻¹ *
-                    (x v).2.2.1⁻¹ := by rw [← hmul]
-            _ = (x v).2.1 := by group
+          rw [mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul]
+          exact (eq_inv_of_mul_eq_one_right (by simpa [mul_assoc] using hloc')).symm
         rw [h1, ← hb]
         have h3' : (x (v.1, v.2 - 1)).2.2.2⁻¹ * l (v.1, v.2 - 1) *
             torusVerticalClosureElement g (v.1, v.2 - 1) = (x v).2.2.1 * l v := by
@@ -289,58 +284,19 @@ theorem torusGClosure_quantumDoubleKTensor_eq {g h : G} (hgh : Commute g h) :
   simp only [Pi.smul_apply, smul_eq_mul, quantumDoubleKSectorVector]
   by_cases hx : IsQuantumDoubleKFlat x
   · rw [dite_eq_left hx]
-    have hsimp (l : TV → G) :
-        (∃ hx' : IsQuantumDoubleKFlat x,
-          l = (fun v => torusTreeGauge (quantumDoubleKRowTransport x)
-                (quantumDoubleKColTransport x) v * l (0 : TV)) ∧
-            (quantumDoubleKVertHolonomy x)⁻¹ = l (0 : TV) * g * (l (0 : TV))⁻¹ ∧
-            quantumDoubleKHorizHolonomy x = l (0 : TV) * h * (l (0 : TV))⁻¹) ↔
-        ∃ q₀ : G,
-          l = (fun v => torusTreeGauge (quantumDoubleKRowTransport x)
-                (quantumDoubleKColTransport x) v * q₀) ∧
-            (quantumDoubleKVertHolonomy x)⁻¹ = q₀ * g * q₀⁻¹ ∧
-            quantumDoubleKHorizHolonomy x = q₀ * h * q₀⁻¹ := by
-      constructor
-      · rintro ⟨_, hl, hB, hA⟩
-        exact ⟨l 0, hl, hB, hA⟩
-      · rintro ⟨q₀, hl, hB, hA⟩
-        have hl0 : l 0 = q₀ := by
-          have := congrFun hl (0 : TV)
-          simpa [torusTreeGauge] using this
-        exact ⟨hx, hl0 ▸ hl, hl0 ▸ hB, hl0 ▸ hA⟩
-    simp_rw [hsimp]
-    let emb : G ↪ (TV → G) :=
-      { toFun := fun q₀ v => torusTreeGauge (quantumDoubleKRowTransport x)
-          (quantumDoubleKColTransport x) v * q₀
-        inj' := fun q₁ q₂ h => by
-          have := congrFun h (0 : TV)
-          simpa [torusTreeGauge] using this }
+    let emb (q₀ : G) (v : TV) : G := torusTreeGauge (quantumDoubleKRowTransport x)
+      (quantumDoubleKColTransport x) v * q₀
+    have hemb (q₀ : G) : emb q₀ 0 = q₀ := by simp [emb, torusTreeGauge]
     have hsum :
-        (∑ l : TV → G, if ∃ q₀ : G,
-            l = (fun v => torusTreeGauge (quantumDoubleKRowTransport x)
-              (quantumDoubleKColTransport x) v * q₀) ∧
-            (quantumDoubleKVertHolonomy x)⁻¹ = q₀ * g * q₀⁻¹ ∧
-            quantumDoubleKHorizHolonomy x = q₀ * h * q₀⁻¹ then (1 : ℂ) else 0) =
+        (∑ l : TV → G, if ∃ _ : IsQuantumDoubleKFlat x, l = emb (l 0) ∧
+            (quantumDoubleKVertHolonomy x)⁻¹ = l 0 * g * (l 0)⁻¹ ∧
+            quantumDoubleKHorizHolonomy x = l 0 * h * (l 0)⁻¹ then (1 : ℂ) else 0) =
         ∑ q₀ : G, if (quantumDoubleKVertHolonomy x)⁻¹ = q₀ * g * q₀⁻¹ ∧
-            quantumDoubleKHorizHolonomy x = q₀ * h * q₀⁻¹ then (1 : ℂ) else 0 := by
-      symm
-      refine Fintype.sum_of_injective emb emb.injective _ _ ?_ ?_
-      · intro l hl
-        have hnot : ¬∃ q₀ : G, l = emb q₀ ∧
-            (quantumDoubleKVertHolonomy x)⁻¹ = q₀ * g * q₀⁻¹ ∧
-            quantumDoubleKHorizHolonomy x = q₀ * h * q₀⁻¹ := by
-          rintro ⟨q₀, rfl, _⟩
-          exact hl ⟨q₀, rfl⟩
-        exact ite_eq_right hnot
-      · intro q₀
-        congr 1
-        apply propext
-        constructor
-        · intro h; exact ⟨q₀, rfl, h⟩
-        · rintro ⟨q₁, heq, h⟩
-          obtain rfl : q₁ = q₀ := emb.injective heq.symm
-          exact h
-    rw [hsum]
+            quantumDoubleKHorizHolonomy x = q₀ * h * q₀⁻¹ then (1 : ℂ) else 0 :=
+      (Fintype.sum_of_injective emb (fun q₁ q₂ h => by rw [← hemb q₁, h, hemb]) _ _
+        (fun l hl => ite_eq_right fun ⟨_, h, _⟩ => hl ⟨l 0, h.symm⟩)
+        fun q₀ => by simp only [hemb, hx, exists_true_left, true_and]).symm
+    rw [show _ = _ from hsum]
     by_cases hC : quantumDoubleKHolonomyClass x hx = ⟨pairConjugacyClass G (g, h), hgh⟩
     · rw [ite_eq_left hC, mul_one]
       have hclass : pairConjugacyClass G
@@ -545,25 +501,29 @@ theorem finrank_ker_quantumDoubleKHamiltonian :
     finrank_span_eq_card linearIndependent_quantumDoubleKSectorVector,
     Nat.card_eq_fintype_card]
 
+/-- The full-lattice quantum-double interaction has a nonzero zero-energy ground space. -/
+theorem zeroSpace_quantumDoubleKInteraction_ne_bot :
+    (quantumDoubleKInteraction G width height).zeroSpace ≠ ⊥ := by
+  intro hbot
+  let C₀ : CommutingPairConjugacyClass G := ⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩
+  let ψ := WithLp.toLp 2 (quantumDoubleKSectorVector (width := width) (height := height) C₀)
+  have hmem : ψ ∈ (quantumDoubleKInteraction G width height).zeroSpace := by
+    rw [ManyBody.Interaction.mem_zeroSpace_iff]
+    have hker := quantumDoubleKSectorVector_mem_ker (width := width) (height := height) C₀
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, quantumDoubleKHamiltonian,
+      ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
+        (fun i => quantumDoubleKInteraction_posSemidef i)] at hker
+    exact hker
+  rw [hbot, Submodule.mem_bot] at hmem
+  exact quantumDoubleKSectorVector_ne_zero C₀ (congrArg WithLp.ofLp hmem)
+
 /-- The full-lattice quantum-double interaction is frustration free, with a
 nonzero zero-energy ground space. -/
 theorem isFrustrationFree_quantumDoubleKInteraction :
-    (quantumDoubleKInteraction G width height).IsFrustrationFree := by
-  apply ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
-    (Φ := quantumDoubleKInteraction G width height)
-  · exact quantumDoubleKInteraction_posSemidef
-  · intro hbot
-    let C₀ : CommutingPairConjugacyClass G := ⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩
-    let ψ := WithLp.toLp 2 (quantumDoubleKSectorVector (width := width) (height := height) C₀)
-    have hmem : ψ ∈ (quantumDoubleKInteraction G width height).zeroSpace := by
-      rw [ManyBody.Interaction.mem_zeroSpace_iff]
-      have hker := quantumDoubleKSectorVector_mem_ker (width := width) (height := height) C₀
-      rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, quantumDoubleKHamiltonian,
-        ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
-          (fun i => quantumDoubleKInteraction_posSemidef i)] at hker
-      exact hker
-    rw [hbot, Submodule.mem_bot] at hmem
-    exact quantumDoubleKSectorVector_ne_zero C₀ (congrArg WithLp.ofLp hmem)
+    (quantumDoubleKInteraction G width height).IsFrustrationFree :=
+  ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
+    (Φ := quantumDoubleKInteraction G width height) quantumDoubleKInteraction_posSemidef
+    zeroSpace_quantumDoubleKInteraction_ne_bot
 
 /-- For a finite abelian group `G`, the torus quantum-double ground-space
 degeneracy is `|G|²`. -/

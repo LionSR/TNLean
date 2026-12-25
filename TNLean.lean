@@ -21,8 +21,10 @@ public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
+public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
+public import TNLean.MPS.AreaLaw.Chain.ThreeRegionSupport
 public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
@@ -213,7 +215,6 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCa
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.UniformPhysicalSoftImprovingFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailure
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailureProbability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalIntervalSamplingTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
@@ -266,6 +267,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccurac
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationScaleFreeBond
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.PhysicalDGSampleOnceOutput
@@ -292,7 +294,6 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeStep3Enve
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.ThreeRegionSupport
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftTruncationReverseResidual
@@ -324,6 +325,7 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailM
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceConsequences
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
 public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+public import TNLean.MPS.AreaLaw.RingEntropy
 public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
 public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
 public import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
@@ -980,22 +982,21 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 public import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 public import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootObstructions
 public import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+public import TNLean.MPS.FundamentalTheorem.Refinement.LineCompression
 public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
+public import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
@@ -1612,7 +1613,6 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SmoothParentInteraction
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
@@ -1695,6 +1695,7 @@ public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionC
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.Ring
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.SeveralBlocks
+public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.TranslationInvariantTerm
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentHamiltonian
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentUniqueness
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
@@ -1711,6 +1712,7 @@ public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParen
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
+public import TNLean.MPS.ParentHamiltonian.Periodic.VaryingRingUniqueness
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.Counterexample
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovChannel
@@ -1940,7 +1942,6 @@ public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
 public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
 public import TNLean.MPS.Symmetry.GappedPath.ConvexGappedPath
-public import TNLean.MPS.Symmetry.GappedPath.DifferentiablePath
 public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
@@ -2132,6 +2133,7 @@ public import TNLean.MPS.Symmetry.OnSite.PositiveLengthSymmetryCharacter
 public import TNLean.MPS.Symmetry.OnSite.SpinHalfObstruction
 public import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
 public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+public import TNLean.MPS.Symmetry.OnSite.VirtualClassUniqueness
 public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
 public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
@@ -2144,7 +2146,14 @@ public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateProductVectors
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeOperators
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeFamilyTransport
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeOperatorEstimates
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateClass
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateCohomology
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateEdgeOperators
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateFactor
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateFlow
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateMarginals
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ProductStatePreparation
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.QuasiLocalInvariance
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.RingClustering
@@ -2159,7 +2168,6 @@ public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGrou
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
-public import TNLean.MPS.Symmetry.SPTClassification.DifferentiableCommonPhysicalPath
 public import TNLean.MPS.Symmetry.SPTClassification.EmbeddedFixedPointParent
 public import TNLean.MPS.Symmetry.SPTClassification.ExactMPSPhaseCohomologyObstruction
 public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
@@ -2793,9 +2801,11 @@ public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalizat
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalOrder
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleStability
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel

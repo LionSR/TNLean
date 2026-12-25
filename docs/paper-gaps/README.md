@@ -95,7 +95,7 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_correlator_diagonalizable_expansion`](cpgsv21_correlator_diagonalizable_expansion.tex) (false source, resolved): Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
 - [`cpgsv21_martingale_overlap`](cpgsv21_martingale_overlap.tex) (false source, resolved): The Martingale Principal-Angle Estimate for MPS Parent Hamiltonians
-- [`cpgsv21_normal_range_reduction`](cpgsv21_normal_range_reduction.tex) (scope restriction, resolved): Normal Parent-Hamiltonian Range Reduction in Cirac–Perez-Garcia–Schuch–Verstraete 2021
+- [`cpgsv21_normal_range_reduction`](cpgsv21_normal_range_reduction.tex) (scope restriction, open): Normal Parent-Hamiltonian Range Reduction in Cirac–Perez-Garcia–Schuch–Verstraete 2021
 - [`cpgsv21_physical_deformation_general_graph`](cpgsv21_physical_deformation_general_graph.tex) (clarification, resolved): Graph Physical Deformation and Its Periodic-Chain Comparison
 - [`cpgsv21_pvbs_threshold`](cpgsv21_pvbs_threshold.tex) (false source, resolved): Critical Parameters and Boundary Localization in the One-Species PVBS Chain
 - [`cpgsv21_short_range_parent_gap`](cpgsv21_short_range_parent_gap.tex) (false source, resolved): A Gapless Short-Range Parent Hamiltonian of a Canonical MPS
@@ -154,7 +154,7 @@ notes, are in the QICLean repository and are published at
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
-- [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, open): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
+- [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction

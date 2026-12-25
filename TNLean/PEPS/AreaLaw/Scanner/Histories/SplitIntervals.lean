@@ -109,20 +109,9 @@ theorem state_split_anchor_bounds {k : ℕ} (h : History S.K S.m S.M k)
 /-- Every completed middle remains inside the original compact depth window. -/
 theorem state_depth_bounds {k L : ℕ} (h : History S.K S.m S.M k)
     (g : Fin S.K) (hL : 8 * S.K * S.m ≤ L) (x : V)
-    (hx : S.state h g x = none) : S.depth x ∈ Finset.Icc (1 : ℤ) L := by
-  have hinit := (S.bandState_unassigned g (h.1 g) k (fun t ↦ h.2 t g) x hx).1
-  have hlo := (initial_middle_depth S.A S.depth _ _ hinit false).2
-  have hhi := (initial_middle_depth S.A S.depth _ _ hinit true).2
-  have hoffset := (h.1 g).isLt
-  have hupper : 8 * g.val * S.m + 5 * S.m + (h.1 g).val ≤ L := by
-    calc
-      _ ≤ 8 * g.val * S.m + 8 * S.m := by omega
-      _ = 8 * (g.val + 1) * S.m := by ring
-      _ ≤ 8 * S.K * S.m := Nat.mul_le_mul_right S.m (Nat.mul_le_mul_left 8 g.isLt)
-      _ ≤ L := hL
-  simp only [initialFront, orientedDepth, Bool.false_eq_true, ↓reduceIte, lower, upper] at *
-  rw [Finset.mem_Icc]
-  constructor <;> omega
+    (hx : S.state h g x = none) : S.depth x ∈ Finset.Icc (1 : ℤ) L :=
+  S.initialPartition_depth_bounds h g hL x
+    (S.bandState_unassigned g (h.1 g) k (fun t ↦ h.2 t g) x hx).1
 
 omit [Fintype V] [DecidableEq V] [Fintype I] [LinearOrder I] in
 /-- At a fixed front time, an anchor can reach at most one band on a fixed side,

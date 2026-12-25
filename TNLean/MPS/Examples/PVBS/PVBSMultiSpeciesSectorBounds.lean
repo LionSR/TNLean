@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import TNLean.Algebra.InstanceShortcuts
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
@@ -410,38 +411,24 @@ theorem pvbsMulti_stepGt_bound {q : Fin n → ℂ} {K l : ℕ} (hl : n ≤ l)
     rw [Finset.insert_erase hbA] at h1
     exact h1.trans (mul_le_mul_of_nonneg_right (geom_sum_le_of_one_lt (by nlinarith only [hqb]) K)
       (pvbsPartitionFn_nonneg q K _))
-  have hB1 : (‖q b‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l B ≤
-      pvbsPartitionFn q l (insert b B) := pvbsPartitionFn_insert_ge_right hbB hqb hl
-  have hB2 : pvbsPartitionFn q l B ≤
-      ‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l * pvbsPartitionFn q l (insert b B) := by
-    have hpow : (‖q b‖ ^ 2) ^ (l - n) * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) = 1 := by
-      rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm 2 (l - n), mul_comm 2 l,
-        show l * 2 = (l - n) * 2 + 2 * n by omega, pow_add]; field_simp [hqb0.ne']
-    calc pvbsPartitionFn q l B
-        = ((‖q b‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l B) *
-            (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) := by
-          rw [mul_right_comm, hpow, one_mul]
-      _ ≤ pvbsPartitionFn q l (insert b B) * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) :=
-          mul_le_mul_of_nonneg_right hB1 (by positivity)
-      _ = _ := by ring
+  have hB2 := pvbsPartitionFn_le_mul_insert_right hbB hqb hl
   have hDq0 := pvbsGapDenomSum_nonneg q
   have hCgt0 : 0 ≤ pvbsGapDenomSum q * pvbsBoundaryScale q :=
     mul_nonneg hDq0 (pvbsBoundaryScale_pos q).le
-  have hcoef : (‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l) ≤
+  have hcoef : (‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * ‖q b‖⁻¹ ^ (2 * l)) ≤
       pvbsGapDenomSum q * pvbsBoundaryScale q * pvbsMultiDecayRate q ^ (2 * l) := by
     rw [← mul_assoc]
     refine mul_le_mul (mul_le_mul (inv_sub_one_le_pvbsGapDenomSum q hqb)
         (norm_pow_le_pvbsBoundaryScale q b) (by positivity) hDq0) ?_ (by positivity) hCgt0
-    rw [← pow_mul]
     exact pow_le_pow_left₀ (by positivity) (norm_inv_le_pvbsMultiDecayRate q hqb) _
   have hsub_pos : 0 < ‖q b‖ ^ 2 - 1 := by nlinarith only [hqb]
   have hZK := pvbsPartitionFn_nonneg q K (A.erase b)
   have hZl := pvbsPartitionFn_nonneg q l (insert b B)
   calc pvbsPartitionFn q K A * pvbsPartitionFn q l B
       ≤ ((‖q b‖ ^ 2) ^ K / (‖q b‖ ^ 2 - 1) * pvbsPartitionFn q K (A.erase b)) *
-          (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l * pvbsPartitionFn q l (insert b B)) :=
+          (‖q b‖ ^ (2 * n) * ‖q b‖⁻¹ ^ (2 * l) * pvbsPartitionFn q l (insert b B)) :=
         mul_le_mul hA1 hB2 (pvbsPartitionFn_nonneg q l B) (by positivity)
-    _ = ((‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ l)) *
+    _ = ((‖q b‖ ^ 2 - 1)⁻¹ * (‖q b‖ ^ (2 * n) * ‖q b‖⁻¹ ^ (2 * l))) *
           ((‖q b‖ ^ 2) ^ K * pvbsPartitionFn q K (A.erase b) *
             pvbsPartitionFn q l (insert b B)) := by rw [div_eq_mul_inv]; ring
     _ ≤ pvbsGapDenomSum q * pvbsBoundaryScale q * pvbsMultiDecayRate q ^ (2 * l) *
@@ -456,19 +443,8 @@ theorem pvbsMulti_stepLt_bound {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 0) {l :
     (‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B ≤
       pvbsBoundaryScale q * pvbsMultiDecayRate q ^ (2 * l) *
         pvbsPartitionFn q (l + 1) (insert a B) := by
-  have hqa0 : 0 < ‖q a‖ := norm_pos_iff.mpr (hq0 a)
-  have h1 := pvbsPartitionFn_insert_ge_left (L := l + 1) haB hqa (by omega)
-  have h2 : pvbsPartitionFn q l B ≤ pvbsPartitionFn q (l + 1) B := pvbsPartitionFn_le_succ q l B
-  have h3 : pvbsPartitionFn q l B ≤
-      ‖q a‖⁻¹ ^ (2 * n) * pvbsPartitionFn q (l + 1) (insert a B) := by
-    have hpow : (‖q a‖ ^ 2) ^ n * ‖q a‖⁻¹ ^ (2 * n) = 1 := by
-      rw [← pow_mul, inv_pow]; field_simp [hqa0.ne']
-    calc pvbsPartitionFn q l B ≤ pvbsPartitionFn q (l + 1) B := h2
-      _ = ((‖q a‖ ^ 2) ^ n * pvbsPartitionFn q (l + 1) B) * ‖q a‖⁻¹ ^ (2 * n) := by
-          rw [mul_right_comm, hpow, one_mul]
-      _ ≤ pvbsPartitionFn q (l + 1) (insert a B) * ‖q a‖⁻¹ ^ (2 * n) :=
-          mul_le_mul_of_nonneg_right h1 (by positivity)
-      _ = _ := by ring
+  have h3 := (pvbsPartitionFn_le_succ q l B).trans
+    (pvbsPartitionFn_le_mul_insert_left (L := l + 1) haB (hq0 a) hqa (by omega))
   calc (‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B
       ≤ (‖q a‖ ^ 2) ^ l * (‖q a‖⁻¹ ^ (2 * n) * pvbsPartitionFn q (l + 1) (insert a B)) :=
         mul_le_mul_of_nonneg_left h3 (by positivity)
@@ -491,19 +467,17 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
       pvbsMultiC3Const q * pvbsMultiDecayRate q ^ (2 * l) *
         ‖c • pvbsMultiSnocVec (ψOpen q η (K + l) S) a.succ‖ ^ 2 := by
   classical
-  let M := K + l
-  let r := pvbsMultiDecayRate q
-  let Pq := pvbsBoundaryScale q
-  let Cgt := pvbsGapDenomSum q * Pq
-  let Ctot := pvbsMultiC3Const q
-  have hDq0 := pvbsGapDenomSum_nonneg q
-  have hPq0 := pvbsBoundaryScale_pos q
-  have hCgt0 : 0 ≤ Cgt := mul_nonneg hDq0 hPq0.le
-  have hr0 := pvbsMultiDecayRate_nonneg q
-  have hZpos (L : ℕ) (hL : n ≤ L) (T : Finset (Fin n)) : 0 < pvbsPartitionFn q L T :=
-    pvbsPartitionFn_pos hq0 ((by simpa using T.card_le_univ : T.card ≤ n).trans hL)
+  let R := pvbsMultiDecayRate q ^ (2 * l)
+  have hR : 0 ≤ R := pow_nonneg (pvbsMultiDecayRate_nonneg q) _
+  have hZpos (T : Finset (Fin n)) : 0 < pvbsPartitionFn q (l + 1) T :=
+    pvbsPartitionFn_pos hq0 ((by simpa using T.card_le_univ : T.card ≤ n).trans (by omega))
+  -- The weight of the splitting of `S` into `S \ B` on the prefix and `B` on the suffix.
+  let W (B : Finset (Fin n)) : ℝ :=
+    (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B
+  have hW (B) : 0 ≤ W B := mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
+    (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _)
   rw [map_smul, norm_smul, norm_smul, mul_pow, mul_pow, ← mul_assoc,
-    mul_comm (Ctot * r ^ (2 * l)), mul_assoc]
+    mul_comm (pvbsMultiC3Const q * _), mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
   rw [starProjection_tailGroundSpace_snoc_succ hq0 hη hl S a]
   have horth : ∀ B₁ ∈ (S.erase a).powerset, ∀ B₂ ∈ (S.erase a).powerset, B₁ ≠ B₂ →
@@ -530,11 +504,12 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
             (pvbsPartitionFn q (l + 1) (insert a B) : ℂ)) •
           pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) (insert a B))‖ ^ 2 =
       ∑ B ∈ (S.erase a).powerset,
-        (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
-          ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B / pvbsPartitionFn q (l + 1) (insert a B)) := by
+        W B * ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B /
+          pvbsPartitionFn q (l + 1) (insert a B)) := by
+    dsimp only [W]
     rw [norm_sq_sum_of_inner_eq_zero horth]
     refine Finset.sum_congr rfl fun B _ => ?_
-    have hZ1 : 0 < pvbsPartitionFn q (l + 1) (insert a B) := hZpos (l + 1) (by omega) _
+    have hZ1 : 0 < pvbsPartitionFn q (l + 1) (insert a B) := hZpos _
     have hmn : ‖pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) (insert a B))‖ ^ 2 =
         pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q (l + 1) (insert a B) := by
       rw [norm_pvbsMultiAppendVec, mul_pow, norm_sq_pvbsMultiOpenGroundState q hη,
@@ -548,90 +523,42 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
     generalize pvbsPartitionFn q l B = Z₂
     generalize pvbsPartitionFn q K (S \ B) = Z₃
     field_simp
-  rw [hnorm_sum, norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη]
+  rw [hnorm_sum, norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη, pvbsPartitionFn_add]
+  -- Pair each `B` not containing `a` with `insert a B`.
+  have hpair : ∑ B ∈ S.powerset, W B = ∑ B ∈ (S.erase a).powerset, (W B + W (insert a B)) := by
+    conv_lhs => rw [← Finset.insert_erase haS, Finset.sum_powerset_insert (Finset.notMem_erase a S)]
+    exact Finset.sum_add_distrib.symm
+  change _ ≤ _ * ∑ B ∈ S.powerset, W B
+  rw [hpair, Finset.mul_sum]
+  refine Finset.sum_le_sum fun B hB => ?_
+  have haB : a ∉ B := (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2
+  have hC3 : 0 ≤ pvbsMultiC3Const q * R :=
+    mul_nonneg ((pvbsBoundaryScale_pos q).le.trans (pvbsBoundaryScale_le_multiC3Const q)) hR
+  rw [mul_add]
   rcases lt_or_gt_of_ne (hq1 a) with hlt | hgt
-  · calc ∑ B ∈ (S.erase a).powerset,
-          (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
-            ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B / pvbsPartitionFn q (l + 1) (insert a B))
-        ≤ ∑ B ∈ (S.erase a).powerset,
-            (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
-              (Pq * r ^ (2 * l)) := by
-          refine Finset.sum_le_sum fun B hB => mul_le_mul_of_nonneg_left ?_
-            (mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
-              (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _))
-          rw [div_le_iff₀ (hZpos (l + 1) (by omega) (insert a B))]
-          exact pvbsMulti_stepLt_bound hq0 hl
-            (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2 hlt
-      _ ≤ Pq * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          rw [← Finset.sum_mul, mul_comm, show M = K + l from rfl, pvbsPartitionFn_add]
-          refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
-            (Finset.powerset_mono.mpr (Finset.erase_subset a S)) fun _ _ _ =>
-              mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
-                (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _)) (by positivity)
-      _ ≤ Ctot * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-            (pvbsBoundaryScale_le_multiC3Const q) (by positivity)) (pvbsPartitionFn_nonneg q M S)
-  · calc ∑ B ∈ (S.erase a).powerset,
-          (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
-            ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B / pvbsPartitionFn q (l + 1) (insert a B))
-        ≤ ∑ B ∈ (S.erase a).powerset,
-            (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B := by
-          refine Finset.sum_le_sum fun B hB => mul_le_of_le_one_right
-            (mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
-              (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _)) ?_
-          rw [div_le_one (hZpos (l + 1) (by omega) (insert a B)), pvbsPartitionFn_succ]
-          have haB : a ∉ B := (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2
-          have hle := Finset.single_le_sum
-            (f := fun b => (‖q b‖ ^ 2) ^ l * pvbsPartitionFn q l ((insert a B).erase b))
-            (fun _ _ => mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q l _))
-            (Finset.mem_insert_self a B)
-          rw [Finset.erase_insert haB] at hle
-          linarith only [pvbsPartitionFn_nonneg q l (insert a B), hle]
-      _ ≤ ∑ B ∈ (S.erase a).powerset, Cgt * r ^ (2 * l) *
-            ((∏ j ∈ insert a B, (‖q j‖ ^ 2) ^ K) *
-              pvbsPartitionFn q K (S \ insert a B) * pvbsPartitionFn q l (insert a B)) := by
-          refine Finset.sum_le_sum fun B hB => ?_
-          have haB : a ∉ B := (Finset.subset_erase.mp (Finset.mem_powerset.mp hB)).2
-          have haSB : a ∈ S \ B := Finset.mem_sdiff.mpr ⟨haS, haB⟩
-          have hsdiff : (S \ B).erase a = S \ insert a B := by ext x; simp; tauto
-          have hst := pvbsMulti_stepGt_bound (K := K) hl haSB haB hgt
-          rw [hsdiff] at hst
-          calc (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B
-              = (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) *
-                  (pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B) := by ring
-            _ ≤ (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * (Cgt * r ^ (2 * l) *
-                  ((‖q a‖ ^ 2) ^ K * pvbsPartitionFn q K (S \ insert a B) *
-                    pvbsPartitionFn q l (insert a B))) :=
-                mul_le_mul_of_nonneg_left hst (Finset.prod_nonneg fun _ _ => by positivity)
-            _ = Cgt * r ^ (2 * l) * ((∏ j ∈ insert a B, (‖q j‖ ^ 2) ^ K) *
-                  pvbsPartitionFn q K (S \ insert a B) * pvbsPartitionFn q l (insert a B)) := by
-                rw [Finset.prod_insert haB]; ring
-      _ ≤ Cgt * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          rw [← Finset.mul_sum, show M = K + l from rfl, pvbsPartitionFn_add]
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          calc ∑ B ∈ (S.erase a).powerset, (∏ j ∈ insert a B, (‖q j‖ ^ 2) ^ K) *
-                  pvbsPartitionFn q K (S \ insert a B) * pvbsPartitionFn q l (insert a B)
-              = ∑ C ∈ (S.erase a).powerset.image (insert a), (∏ j ∈ C, (‖q j‖ ^ 2) ^ K) *
-                  pvbsPartitionFn q K (S \ C) * pvbsPartitionFn q l C :=
-                (Finset.sum_image (f := fun C => (∏ j ∈ C, (‖q j‖ ^ 2) ^ K) *
-                    pvbsPartitionFn q K (S \ C) * pvbsPartitionFn q l C) fun B₁ h1 B₂ h2 heq => by
-                  have ha1 := (Finset.subset_erase.mp (Finset.mem_powerset.mp h1)).2
-                  have ha2 := (Finset.subset_erase.mp (Finset.mem_powerset.mp h2)).2
-                  simpa [Finset.erase_insert ha1, Finset.erase_insert ha2] using
-                    congrArg (·.erase a) heq).symm
-            _ ≤ ∑ C ∈ S.powerset, (∏ j ∈ C, (‖q j‖ ^ 2) ^ K) *
-                  pvbsPartitionFn q K (S \ C) * pvbsPartitionFn q l C :=
-                Finset.sum_le_sum_of_subset_of_nonneg
-                  (fun C hC => by
-                    obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
-                    exact Finset.mem_powerset.mpr (Finset.insert_subset haS
-                      ((Finset.mem_powerset.mp hB).trans (Finset.erase_subset a S))))
-                  (fun _ _ _ => mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
-                    (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _))
-      _ ≤ Ctot * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-            (gapDenomSum_mul_boundaryScale_le_multiC3Const q) (by positivity))
-            (pvbsPartitionFn_nonneg q M S)
+  · refine le_add_of_le_of_nonneg ?_ (mul_nonneg hC3 (hW _))
+    rw [mul_comm (W B)]
+    refine mul_le_mul_of_nonneg_right ?_ (hW B)
+    rw [div_le_iff₀ (hZpos _)]
+    exact (pvbsMulti_stepLt_bound hq0 hl haB hlt).trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (pvbsBoundaryScale_le_multiC3Const q) hR) (hZpos _).le)
+  · refine le_add_of_nonneg_of_le (mul_nonneg hC3 (hW _)) ?_
+    have hle : (‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B ≤
+        pvbsPartitionFn q (l + 1) (insert a B) := by
+      rw [pvbsPartitionFn_succ, Finset.sum_insert haB, Finset.erase_insert haB]
+      exact (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ =>
+        mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q l _))).trans
+          (le_add_of_nonneg_left (pvbsPartitionFn_nonneg q l _))
+    have hst := pvbsMulti_stepGt_bound (K := K) hl (Finset.mem_sdiff.mpr ⟨haS, haB⟩) haB hgt
+    rw [← Finset.sdiff_insert] at hst
+    calc _ ≤ W B := mul_le_of_le_one_right (hW B) ((div_le_one (hZpos _)).mpr hle)
+      _ ≤ pvbsGapDenomSum q * pvbsBoundaryScale q * R * W (insert a B) := by
+          have := mul_le_mul_of_nonneg_left hst
+            (Finset.prod_nonneg fun j (_ : j ∈ B) => pow_nonneg (sq_nonneg ‖q j‖) K)
+          simp only [W, Finset.prod_insert haB]
+          linarith
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (gapDenomSum_mul_boundaryScale_le_multiC3Const q) hR) (hW _)
 
 /-- General vector in the single-occupancy sector `S ⊆ Fin n` of the prefix ground space
 `G_M ⊗ ℂ^{n+1}` on `M + 1` sites. -/

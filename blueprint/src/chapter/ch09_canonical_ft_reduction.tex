@@ -19,32 +19,27 @@ the resulting splitting decomposes any tensor into irreducible blocks.
 
 \begin{proof}
     \leanok
-    \uses{thm:samempv_unitary}
-    A unitary $U$ diagonalizes $P$; since $P^2=P$, the diagonal form of $P$
-    has only $0$- and $1$-eigenvalues, splitting the basis as $n+m=D$.
-    By Lemma~\ref{thm:samempv_unitary}, conjugating $A$ by $U$ preserves the
-    MPV family, and in this basis the relation $(\Id-P)A^iP=0$ puts each
-    conjugated letter in the upper block-triangular form
+    Let $V:\C^n\to\C^D$ and $W:\C^m\to\C^D$ be isometries with
+    $VV^\dagger=P$ and $WW^\dagger=\Id-P$; taking traces gives $n+m=D$. Put
+    $A_1^i=V^\dagger A^iV$ and $A_2^i=W^\dagger A^iW$. The relation
+    $(\Id-P)A^iP=0$ gives
     \begin{align}
-        B^i
-         & =
-        \begin{pmatrix}
-            A_1^i & *     \\
-            0     & A_2^i
-        \end{pmatrix}.
+        A^iV & =VA_1^i, & W^\dagger A^i & =A_2^iW^\dagger,
         \notag
     \end{align}
-    Since $B^{i_1}\cdots B^{i_N}$ is again upper block triangular, its trace
-    satisfies
+    and both relations pass to products. Hence
     \begin{align}
-        \tr(B^{i_1}\cdots B^{i_N})
+        \tr(A^{i_1}\cdots A^{i_N})
+         & =
+        \tr(V^\dagger A^{i_1}\cdots A^{i_N}V)
+        +\tr(W^\dagger A^{i_1}\cdots A^{i_N}W)
+        \notag \\
          & =
         \tr(A_1^{i_1}\cdots A_1^{i_N})
-        +\tr(A_2^{i_1}\cdots A_2^{i_N}).
+        +\tr(A_2^{i_1}\cdots A_2^{i_N}),
         \label{eq:canonical_two_block_trace}
     \end{align}
-    Hence the block-diagonal tensor $A_1\oplus A_2$ has the same MPV
-    coefficients as the conjugated tensor.
+    which is the MPV coefficient of $A_1\oplus A_2$.
 \end{proof}
 
 \begin{definition}[Invariant projection condition]\label{def:has_inv_proj}
@@ -98,15 +93,11 @@ the resulting splitting decomposes any tensor into irreducible blocks.
 
 \begin{proof}
     \leanok
-    \uses{thm:fp_inv_proj,thm:samempv_unitary}
+    \uses{thm:fp_inv_proj,thm:lowerzero_two_block_strict}
     The support projection $P$ of $\rho$ is neither $0$ nor $\Id$, since
     $\rho\neq0$ and $\rho$ is not positive definite.
-    Lemma~\ref{thm:fp_inv_proj} gives $(\Id-P)A^iP=0$, so a unitary
-    change of basis diagonalizing $P$ puts $A^i$ in upper-triangular block
-    form with diagonal blocks $B_{11}^i,B_{22}^i$.
-    Lemma~\ref{thm:samempv_unitary} preserves the MPV under the conjugation,
-    and the trace identity (\ref{eq:canonical_two_block_trace}) shows that
-    deleting the off-diagonal blocks preserves all MPV coefficients.
+    Lemma~\ref{thm:fp_inv_proj} gives $(\Id-P)A^iP=0$, and
+    Lemma~\ref{thm:lowerzero_two_block_strict} applies to $P$.
 \end{proof}
 
 \subsection{Iterated reduction to irreducible blocks}
@@ -134,12 +125,12 @@ of strictly smaller bond dimensions.
 
 \begin{proof}
     \leanok
-    \uses{thm:two_block_decomp}
+    \uses{thm:lowerzero_two_block_strict}
     By strong induction on $D$, if $A$ is irreducible, $r=1$ suffices. Otherwise a
-    nontrivial invariant projection $P$ gives the upper-triangular splitting of
-    Lemma~\ref{thm:two_block_decomp}; deleting the off-diagonal part preserves
-    the MPV family and yields two blocks of strictly smaller bond dimension, to
-    which the induction hypothesis applies.
+    nontrivial invariant projection $P$ gives, by
+    Lemma~\ref{thm:lowerzero_two_block_strict}, two tensors of strictly smaller
+    bond dimension whose direct sum has the same MPV family as $A$. The
+    induction hypothesis applies to both.
 
     Both~\cite[Theorem~4]{PerezGarcia2007Matrix}
     and~\cite[Section~IV.A.1]{Cirac2021Matrix} obtain the block decomposition by

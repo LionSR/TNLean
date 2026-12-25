@@ -325,7 +325,7 @@ in~\cite{gap:alvv16_cost_model}.
         TNLean.MPS.AreaLaw.countQueries_le_cost,
         TNLean.MPS.AreaLaw.cost_le_countQueries_mul_max}
     \leanok
-    \uses{lem:alvv_interval_mps_mpo_bounds,thm:soft_ld_tree_word_family,lem:soft_ld_interval_word_family,def:soft_ld_tree_scale,thm:alvv_unique_ground_state_printed_node_tree}
+    \uses{lem:alvv_interval_mps_mpo_bounds,lem:soft_ld_interval_word_family,def:soft_ld_tree_scale,thm:alvv_unique_ground_state_printed_node_tree}
     Fix chain length $L$ and local dimension $q$. The ALVV tensor-network query
     type consists of nine operations, each carrying explicit dimension and
     MPS/MPO bond budgets and a declared cost equal to one unit plus a textbook
@@ -333,8 +333,8 @@ in~\cite{gap:alvv16_cost_model}.
     \begin{enumerate}
         \item Short-leaf initialization on $[p,r)$ of width at most
               $w_{\rm leaf}$: cost $1+q^{2w_{\rm leaf}}$.
-        \item Construction of a \textsc{Generate} MPO family on an interval
-              $[p,r)$, fourth-order soft-truncated beyond $4\ell$ sites, with family-size budget
+        \item Construction of a viability-improving \textsc{Generate} MPO
+              family on an interval $[p,r)$ with family-size budget
               $D_{\max}$ and open-MPO bond budget $B_{\rm op}$: cost
               $1+D_{\max}Lq^2B_{\rm op}^2$.
         \item Half-scale frustration-free \textsc{Generate} MPO family
@@ -375,9 +375,7 @@ in~\cite{gap:alvv16_cost_model}.
     interval open-MPO bond bound. An oracle is \emph{valid} when it answers
     the six deterministic operations exactly, answers every
     \textsc{Generate} query with a word family that improves viability as in
-    Lemma~\ref{lem:soft_ld_interval_word_family} and, on an interval of more than
-    $4\ell$ sites, obeys Definition~\ref{def:soft_ld_tree_scale} and
-    Theorem~\ref{thm:soft_ld_tree_word_family}, with cardinality at most
+    Lemma~\ref{lem:soft_ld_interval_word_family}, with cardinality at most
     $D_{\max}$ and open-MPO bond at most $B_{\rm op}$, answers every
     long-interval frustration-free \textsc{Generate} query (when $\gamma>0$,
     $4\ell_{\rm FF}<r-p$, $h_i\le I$, $H$ has a unique nonzero zero-energy
@@ -609,7 +607,7 @@ in~\cite{gap:alvv16_cost_model}.
 \begin{lemma}[Constant word-length power and quasipolynomial parameter and cost envelopes]
     \label{lem:alvv_quasipoly_cost_envelopes}
     \lean{TNLean.MPS.AreaLaw.ALVV.one_le_log_add_two,
-        TNLean.MPS.AreaLaw.ALVV.one_le_log_log_add_two,
+        TNLean.MPS.AreaLaw.ALVV.one_le_log_add_two_of_one_le,
         TNLean.MPS.AreaLaw.ALVV.add_le_exp_of_le_exp,
         TNLean.MPS.AreaLaw.ALVV.mul_le_exp_of_le_exp,
         TNLean.MPS.AreaLaw.ALVV.pow_le_exp_of_le_exp,
@@ -628,77 +626,90 @@ in~\cite{gap:alvv16_cost_model}.
         TNLean.MPS.AreaLaw.ALVV.ldAlgorithmCostBound_le_quasipoly}
     \leanok
     \uses{lem:alvv_ld_tree_program,thm:alvv_affine_filter_refinement}
-    Fix $K'>0$, $q\ge 2$, $0<\mu\le\eta_{\rm LD}$, $C_r,C_\delta\ge 1$, and
-    $p_r,p_\delta\in\mathbb N$. Write $\Lambda=\log(L+2)$ and
-    $Q(L)=\Lambda^3(\log(\Lambda+2))^5$. There exists a constant $C>0$,
-    independent of $(L,r_G,w,c_0,c_1,\delta)$, such that for every $L\ge 2$,
+    Fix $K'>0$, $q\ge 2$, $\eta_{\rm LD}>0$, $C_r,C_\delta\ge 1$, and
+    $p_r,p_\delta\in\mathbb N$. Write $\lambda=\log(L+2)$ and
+    $Q(\Lambda)=\Lambda^3(\log(\Lambda+2))^5$. There exists a constant $C>0$,
+    independent of $(L,r_G,\mu,w,c_0,c_1,\delta,\Lambda)$, such that for every
+    $L\ge 2$, $0<\mu\le\eta_{\rm LD}$,
+    $\Lambda\ge\max(\lambda,\lambda/\mu)$,
     $1\le r_G\le C_r(L+1)^{p_r}$, buffer
-    $\mu/(12\Lambda)\le w\le\mu/(3\log L)$, cutoffs
-    $0\le c_0<c_1<\eta_{\rm LD}$ with $\mu/(8\Lambda)\le c_1-c_0$ and
+    $\mu/(12\lambda)\le w\le\mu/(3\log L)$, cutoffs
+    $0\le c_0<c_1<\eta_{\rm LD}$ with $\mu/(8\lambda)\le c_1-c_0$ and
     $\mu/2\le\eta_{\rm LD}-c_1$, precision $0<\delta<1$ with
     $1/\delta\le C_\delta(L+1)^{p_\delta}$, and failure parameter
     $\beta=1/L^2$:
     \begin{enumerate}
         \item The word-length power $c=\lceil\log_D s\rceil$ is bounded by an
-              explicit constant $P=\lceil(12+2\log C_r+2p_r)(\mu/54)+2\rceil$
-              independent of $L$.
+              explicit constant
+              $P=\lceil(12+2\log C_r+2p_r)(\eta_{\rm LD}/54)+2\rceil$
+              independent of $L$ and $\mu$.
         \item Both the Step~3 certified output MPS bond $B_{\rm out}$ and the
               total declared query cost bound $C_{\rm alg}$ satisfy
               \begin{align}
-                  B_{\rm out} & \le\exp\bigl(C\,Q(L)\bigr),
+                  B_{\rm out} & \le\exp\bigl(C\,Q(\Lambda)\bigr),
                   \label{eq:alvv_quasipoly_cost_bound}      \\
-                  C_{\rm alg} & \le\exp\bigl(C\,Q(L)\bigr).
+                  C_{\rm alg} & \le\exp\bigl(C\,Q(\Lambda)\bigr).
               \end{align}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:soft_ld_tree_word_family,lem:soft_ld_tree_calibration,thm:precenter_collar_count}
-    Since $w\le\mu/(3\log L)$ and $\Lambda/2\le\log L$, the soft scale of
+    Write $Q=Q(\Lambda)$; all implied constants are independent of $L$ and $\mu$.
+    Since $w\le\mu/(3\log L)\le\eta_{\rm LD}/(3\log L)$ and
+    $\lambda/2\le\log L$, the soft scale of
     Lemma~\ref{lem:soft_ld_tree_calibration} satisfies
-    $\ell\ge 1/w\ge 3\Lambda/(2\mu)$ and $D\ge 2^{72\ell}$, so
-    $\log D\ge 54\Lambda/\mu$. Meanwhile $\log s$ grows at most linearly in
-    $\Lambda$ plus $\log D$, which forces $s\le D^P$ and hence $c\le P$
-    independently of $L$. By Theorem~\ref{thm:soft_ld_tree_word_family}(3),
-    the fourth-order logarithmic scale satisfies $S=O(\log(\Lambda+2))$, so
-    $\log D=O(\Lambda S^3)=O(Q(L))$, $\log B_{\rm op}=O(\Lambda^3 S^5)=O(Q(L))$,
-    and since $c\le P$ is constant, $\log(B_{\rm op}^c)=O(Q(L))$. By
+    $\ell\ge 1/w\ge 3\lambda/(2\eta_{\rm LD})$ and $D\ge 2^{72\ell}$, so
+    $\log D\ge 54\lambda/\eta_{\rm LD}$. Meanwhile $\log s$ grows at most
+    linearly in $\lambda$ plus $\log D$, which forces $s\le D^P$ and hence
+    $c\le P$. From $\Lambda\ge\lambda/\mu$ we get $w\ge 1/(12\Lambda)$,
+    $c_1-c_0\ge 1/(8\Lambda)$ and, as $\lambda\ge 1$,
+    $\eta_{\rm LD}-c_1\ge 1/(2\Lambda)$. By
+    Theorem~\ref{thm:soft_ld_tree_word_family}(3), the fourth-order logarithmic
+    scale satisfies $S=O(\log(\Lambda+2))$, so
+    $\log D=O((\lambda/\mu)S^3)=O(Q)$,
+    $\log B_{\rm op}=O((\lambda^3/\mu^2)S^5)=O(\Lambda^3S^5)=O(Q)$,
+    and since $c\le P$ is constant, $\log(B_{\rm op}^c)=O(Q)$. By
     Lemma~\ref{thm:precenter_collar_count}, $q^{4\ell}\le D$, and $D^cs\le Ds^2$,
     so $q^{4\ell},D,B_{\rm op},B_{\rm op}^c,s,M_0$ are all bounded by
-    $\exp(C_s Q(L))$. For the uniform reference log-bound, the hypothesis
+    $\exp(C_s Q)$. For the uniform reference log-bound, the hypothesis
     $1/v=O(\Lambda)$ and $\log(1/\epsilon)=O(\Lambda^2)$ gives
-    $E_{\rm basis}=O(\Lambda^2(\log(\Lambda+2))^4)=O(Q(L))$, covering both the
+    $E_{\rm basis}=O(\Lambda^2(\log(\Lambda+2))^4)=O(Q)$, covering both the
     merge-tree reference bond $D_{\rm ref}$ and the Step~3 reference bond
-    $D_{\rm ref,1}$ (where $1/\delta'$ and $\tau$ grow polynomially in $L$, the
+    $D_{\rm ref,1}$ (where $\log(1/\delta')$ and $\log\tau$ are $O(\Lambda)$, the
     amplification $M_{\rm amp}=\exp(2c_0\tau/A)$ is bounded by
     $\exp(O(\Lambda^2))$, and hence $\log(1/\zeta^2)=O(\Lambda^2)$). Combining
-    the envelopes yields a common bound $E=\exp(C_0 Q(L))$ dominating every
+    the envelopes yields a common bound $E=\exp(C_0 Q)$ dominating every
     dimension, bond, and iteration count in $C_{\rm alg}$; each internal node
     cost is then at most $11E^{10}$ and the total bound satisfies
-    $C_{\rm alg}\le 19E^{12}\le\exp((3+12C_0)Q(L))$.
+    $C_{\rm alg}\le 19E^{12}\le\exp((3+12C_0)Q)$.
 \end{proof}
 
 \begin{theorem}[Quasipolynomial query complexity and high-probability Ritz output under Assumption (LD)]
     \label{thm:alvv_ld_quasipoly_cost}
     \lean{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost,
-        TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost}
+        TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost,
+        TNLean.MPS.AreaLaw.ALVV.exists_marginScale_exponent_le_log_pow}
     \leanok
     \uses{thm:alvv_ld_tree_program_spec,lem:alvv_quasipoly_cost_envelopes}
     Fix local dimension $q\ge 2$, low-density bandwidth $\eta_{\rm LD}>0$,
-    margin $0<\mu\le\eta_{\rm LD}$, and polynomial envelopes
-    $C_r,C_\delta\ge 1$, $p_r,p_\delta\in\mathbb N$. Put $\Lambda=\log(L+2)$
-    and $Q(L)=\Lambda^3(\log(\Lambda+2))^5$. There exists a constant $C>0$,
-    independent of $(L,\Phi,\delta,o)$, such that for every $L\ge 2$, every
+    and polynomial envelopes
+    $C_r,C_\delta\ge 1$, $p_r,p_\delta\in\mathbb N$. For a margin
+    $0<\mu\le\eta_{\rm LD}$ put
+    $\Lambda=\log(L+2)\max(1,1/\mu)$
+    and $Q=\Lambda^3(\log(\Lambda+2))^5$. There exists a constant $C>0$,
+    independent of $(L,\mu,\Phi,\delta,o)$, such that for every $L\ge 2$, every
+    $0<\mu\le\eta_{\rm LD}$, every
     nearest-neighbour interaction $0\le h_i\le I$ satisfying
     $\dim G(\eta_{\rm LD})\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$
     satisfying $1/\delta\le C_\delta(L+1)^{p_\delta}$, there exist a certified
-    bond $B_{\rm out}\le\exp(C\,Q(L))$ and an oracle-independent deterministic
+    bond $B_{\rm out}\le\exp(C\,Q)$ and an oracle-independent deterministic
     query program family $\mathcal P(U)$ such that for every valid oracle $o$:
     \begin{enumerate}
         \item Every query issued by $\mathcal P(U)$ under $o$ is bond-bounded
               (certifying both MPS vector bonds and MPO operator bonds) for
               every Haar coordinate $U$.
         \item The query count is at most the declared cost, and the declared
-              cost is at most $\exp(C\,Q(L))$ for every Haar coordinate $U$.
+              cost is at most $\exp(C\,Q)$ for every Haar coordinate $U$.
         \item There exists a Borel event $\mathcal G$ of probability strictly
               greater than $1-1/L$ such that for every $U\in\mathcal G$, the
               output of $\mathcal P(U)$ under $o$ is a pairwise orthonormal
@@ -710,13 +721,15 @@ in~\cite{gap:alvv16_cost_model}.
     $\mu(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}\log L$, the same statement
     holds with output dimension $\dim G(x)$,
     $x=\eta_{\rm LD}-3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}-\mu$, and the
-    same energy ceiling $E_0+(\eta_{\rm LD}-\mu)+\delta$. This formalizes the
+    same energy ceiling $E_0+(\eta_{\rm LD}-\mu)+\delta$. For every $a>0$
+    there is a constant $K>0$ such that $\mu\ge a/\log(L+2)$ implies
+    $Q\le K\log^6(L+2)\,(\log(\log(L+2)+2))^5$; so both bounds are
+    $2^{\mathrm{polylog}(L)}$ for the margins $\mu=\Omega(1/\log n)$ of the
+    source. This formalizes the
     high-probability accuracy and $2^{\mathrm{polylog}(L)}$ query-complexity
     bound of~\cite[Theorem~6.3 (\texttt{t:alg2})]{Arad2016RigorousRG} in the
-    declared query-cost model~\cite{gap:alvv16_cost_model}, for a margin $\mu$
-    that does not depend on $L$, whereas the source allows $\mu=\Omega(1/\log n)$,
-    and retaining the
-    documented scope restrictions
+    declared query-cost model~\cite{gap:alvv16_cost_model},
+    retaining the documented scope restrictions
     of~\cite{gap:alvv16_low_energy_family_scope,gap:alvv16_efficient_low_density_agsp}.
 \end{theorem}
 \begin{proof}\leanok
@@ -726,7 +739,7 @@ in~\cite{gap:alvv16_cost_model}.
     of Lemma~\ref{lem:alvv_quasipoly_cost_envelopes} at $K'=K$. By
     Lemma~\ref{lem:ld_explicit_reference_and_ritz_bridge}, $G(\eta_{\rm LD})$
     is nontrivial, so $1\le\dim G(\eta_{\rm LD})$. For $L\ge 2$, the elementary
-    estimates $\lceil\log_2 L\rceil+1\le 4\Lambda$ and
+    estimates $\lceil\log_2 L\rceil+1\le 4\log(L+2)$ and
     $\log L\le\lceil\log_2 L\rceil$ verify all buffer and Step~3 window
     hypotheses of Theorem~\ref{thm:alvv_ld_tree_program_spec} and
     Lemma~\ref{lem:alvv_quasipoly_cost_envelopes} at $\beta=1/L^2$ on both the
@@ -737,11 +750,15 @@ in~\cite{gap:alvv16_cost_model}.
     (Lemma~\ref{lem:alvv_ld_tree_program}). Applying
     Theorem~\ref{thm:alvv_ld_tree_program_spec} yields the oracle-independent
     program family $\mathcal P$, unconditional bond certification, declared
-    cost at most $C_{\rm alg}\le\exp(C\,Q(L))$, and a Borel event $\mathcal G$
+    cost at most $C_{\rm alg}\le\exp(C\,Q)$, and a Borel event $\mathcal G$
     with $\mathbb P(\mathcal G^c)\le(L-1)/L^2$; by
     Theorem~\ref{thm:physical_ld_canonical_tree_output}, this gives
     $\mathbb P(\mathcal G)>1-1/L$, and on the source-buffer schedule
     Lemma~\ref{lem:low_density_source_buffer} gives
     $E_0+x+\delta\le E_0+(\eta_{\rm LD}-\mu)+\delta$, lowering the Ritz energy
-    bound to $E_0+(\eta_{\rm LD}-\mu)+\delta$.
+    bound to $E_0+(\eta_{\rm LD}-\mu)+\delta$. Finally, if
+    $\mu\ge a/\log(L+2)$ and $m=\max(1,1/a)$, then
+    $\Lambda\le m\log^2(L+2)$ and
+    $\log(\Lambda+2)\le(\log m+2)\log(\log(L+2)+2)$, which gives the last
+    claim with $K=m^3(\log m+2)^5$.
 \end{proof}

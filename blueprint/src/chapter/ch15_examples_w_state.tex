@@ -288,20 +288,21 @@ trace illustrates this failure.
     \lean{MPSTensor.not_sum_pow_mul_pow_eq}
     \leanok
     \uses{def:w_indicator}
-    Let $r\leq2$, let $x_0,\ldots,x_{r-1}$ and $y_0,\ldots,y_{r-1}$ be complex
+    Let $r\leq2$, let $a_k$, $x_k$ and $y_k$ for $0\leq k<r$ be complex
     numbers, and let $c\neq0$. Suppose $N\geq2$, and $N\geq3$ when $r=2$. Then
     the equalities
     \begin{align}
-        \sum_{k=0}^{r-1}y_k^{m}x_k^{N-m} & =
+        \sum_{k=0}^{r-1}a_ky_k^{m}x_k^{N-m} & =
         \begin{cases}
             c & m=1,   \\
             0 & m=2,3,
         \end{cases}
         \label{eq:w_state_two_product_amplitudes}
     \end{align}
-    for all $1\leq m\leq\min(3,N)$ cannot all hold. In particular a sum of at most
-    two translation-invariant product states, with one-site amplitudes $x_k$
-    and $y_k$ for the letters $0$ and $1$, is not a nonzero multiple of
+    for all $1\leq m\leq\min(3,N)$ cannot all hold. In particular a linear
+    combination, with coefficients $a_k$, of at most two translation-invariant
+    product states with one-site amplitudes $x_k$ and $y_k$ for the letters $0$
+    and $1$ is not a nonzero multiple of
     $\ket{W_N}$: its amplitude on the configuration $1^m0^{N-m}$ is the left-hand
     side of (\ref{eq:w_state_two_product_amplitudes}). After the rank count has
     reduced the canonical form to at most two $1\times1$ blocks, this
@@ -313,7 +314,7 @@ trace illustrates this failure.
     \leanok
     For $r=0$ the case $m=1$ gives $c=0$. For $r=1$, combining the cases $m=1$
     and $m=2$ gives $c\,y_0=0$, so $y_0=0$ and again $c=0$. For $r=2$ both
-    sequences $m\mapsto y_k^mx_k^{N-m}$ are annihilated by the recurrence with
+    sequences $m\mapsto a_ky_k^mx_k^{N-m}$ are annihilated by the recurrence with
     characteristic polynomial $(x_0S-y_0)(x_1S-y_1)$; applied to the cases
     $m=1,2,3$ it gives $c\,y_0y_1=0$. Hence one of the $y_k$ vanishes, and the
     remaining single product state is excluded as for $r=1$.
@@ -371,11 +372,9 @@ trace illustrates this failure.
     Lemma~\ref{lem:w_state_cut_rank} bounds it by two. Hence there are at
     most two blocks, each of size one by one, with scalar letters $A^j_0=x_j$ and
     $A^j_1=y_j$, so that the amplitude of $1^m0^{N-m}$ is
-    $\sum_jc_j\,y_j^mx_j^{N-m}$. Choosing $z_j$ with $z_j^N=c_j$ absorbs each
-    coefficient into the one-site amplitudes,
-    $c_j\,y_j^mx_j^{N-m}=(z_jy_j)^m(z_jx_j)^{N-m}$.
-    By Lemma~\ref{thm:w_state_two_product_states}, a sum of at most two
-    translation-invariant product states is not a nonzero multiple of
+    $\sum_jc_j\,y_j^mx_j^{N-m}$.
+    By Lemma~\ref{thm:w_state_two_product_states}, a linear combination of at
+    most two translation-invariant product states is not a nonzero multiple of
     $\ket{W_N}$ for $N\geq3$, a contradiction when $N\geq2n_0$. For the second
     item, an invertible letter gives condition C1 at $L_0=D^2+1$ by the fixed-length Wielandt theorem; for the third, Shitov's quadratic quantum Wielandt bound
     (Corollary~\ref{cor:shitov_quadratic_block_injectivity}) gives
@@ -652,7 +651,7 @@ trace illustrates this failure.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:periodic_cyclic_word_span}
+    \uses{lem:periodic_cyclic_word_span,thm:periodic_boundary_overlap_decay}
     For a pair of distinct blocks $(B_j,B_k)$ of periods $m_j,m_k\le D$, the
     common-length cyclic word spans $\mathcal C(Q^{(j)},L)$ and
     $\mathcal C(Q^{(k)},L)$ saturate at $L_0=6D^2$. Suppose a nonzero pair
@@ -661,16 +660,15 @@ trace illustrates this failure.
     $w=w_1 w_2 w_3$ of lengths $(L_0, L_0+D+1, L_0)$ extracts an inclusion of
     one cyclic sector ground space of $B_j$ into the full open-chain ground
     space of $B_k$ at length $L_0+D+1$. Left-canonicality shifts the cyclic
-    sector one step to the left, while pinching a positive-definite Perron
-    fixed point $\rho$ of the transfer map to $\sum_u Q^{(j)}_u\rho Q^{(j)}_u$
-    shifts the length down at fixed sector; sweeping through all $m_j\le D$
+    sector one step to the left. A positive-definite eigenvector $\rho$ of the
+    transfer map, $\sum_i B_j^i\rho(B_j^i)^\dagger=r\rho$ with $r>0$, gives the
+    matrices $C_i=r^{-1}\rho(B_j^i)^\dagger\rho^{-1}$ with $\sum_iB_j^iC_i=\Id$,
+    which shift the length down at fixed sector; sweeping through all $m_j\le D$
     sectors gives $\mathcal G_L(B_j)\le\mathcal G_L(B_k)$ for
     $L\in\{L_0+1,L_0+2\}$, which Lemma~\ref{lem:periodic_cyclic_word_span}
-    propagates to every length $N\ge L_0+1$. At arbitrarily large multiples
-    $N$ of $m_j m_k$, cyclic invariance and Burnside's theorem force the
-    periodic states $\ket{V^{(N)}(B_j)}$ and $\ket{V^{(N)}(B_k)}$ to be
-    proportional, contradicting eventual linear independence of distinct
-    periodic basis tensors. By trace duality, length-$S$ words span
+    propagates to every length $N\ge L_0+1$. This contradicts
+    Lemma~\ref{thm:periodic_boundary_overlap_decay}: the overlaps between the two ground spaces tend to zero,
+    whereas $\mathcal G_N(B_j)\ne0$. By trace duality, length-$S$ words span
     $\mathcal C(Q^{(j)},S)\oplus\mathcal C(Q^{(k)},S)$, and induction over the
     $b$ blocks adds at most $L_{\mathrm{pair}}(D)$ sites per additional block
     by taking products of separating words, avoiding any
@@ -721,15 +719,20 @@ trace illustrates this failure.
          & \le \sum_{j=1}^b \dim\mathcal C^*(Q^{(j)},R) \le 2.
         \notag
     \end{align}
-    Since every cyclic sector of each surviving block has positive dimension,
-    the left-hand side is at least $\sum_{j=1}^b m_j$, forcing either
-    at most two period-$1$ scalar blocks (contradicting
-    Lemma~\ref{thm:w_state_two_product_states}) or a single period-$2$ block
-    with two one-dimensional cyclic sectors at even length $N=2k\ge 6$. In
-    the latter case, the two-site products $A^0A^0$ and $A^1A^0$ commute with
-    each $Q_u$ and act by scalars on each one-dimensional sector, so
-    evaluating the two-site blocked words $(10)^m(00)^{k-m}$ for $m=1,2,3$
-    (namely $10^{N-1}$, $(10)^20^{N-4}$, and $(10)^30^{N-6}$) contradicts
+    Every cyclic sector of each surviving block has positive dimension, and
+    $xy\ge x+y-1$ for integers $x,y\ge1$. Summing over $u$ with
+    $\sum_u\dim(\operatorname{im}Q^{(j)}_u)=d_j$ shows that the left-hand side
+    is at least $\sum_{j=1}^b(2(d_j-m_j)+m_j)$. Since $m_j\ge1$, this forces
+    $d_j=m_j$, so every sector is one-dimensional, and
+    $\sum_{j=1}^bm_j\le2$. Hence all $m_j$ divide $L=1$, or one of them
+    equals $2$ and all divide $L=2$; in both cases $L\mid N$, and $N=Lk$ with
+    $k\ge3$ because $N\ge6$. The products $X=(A^0)^L$ and $Y=A^1(A^0)^{L-1}$
+    of length $L$ in the block $B_j$ commute with each $Q^{(j)}_u$ and therefore
+    act on its one-dimensional range as scalars $x_{j,u}$ and $y_{j,u}$. With
+    the nonzero coefficients $c_j$ of the blocks, the amplitude of the word
+    $(10^{L-1})^t(0^L)^{k-t}$, which contains the letter $1$ exactly $t$ times, is
+    $\sum_{j,u}c_j\,y_{j,u}^tx_{j,u}^{k-t}$. This sum has $\sum_jm_j\le2$
+    terms, so the values for $t=1,2,3$ contradict
     Lemma~\ref{thm:w_state_two_product_states}. Thus
     $N<2L_{\mathrm{sep}}(D,D)\le 36D^3$.
 \end{proof}
