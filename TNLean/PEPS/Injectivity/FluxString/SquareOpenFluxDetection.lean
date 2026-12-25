@@ -399,6 +399,20 @@ theorem exists_squareDualFlux_clockwise_cutMeasurement [DecidableEq G]
           hQact (squareGraphEdgeLabels (squareDualFluxLabels g p)) θ (E C))
     exact hact
 
+/-- A left multiplication that fixes a nonzero matrix and annihilates another one separates
+their normalized Gram matrices. -/
+private theorem normalized_gram_ne_of_left_action {P Q : Type*} [Fintype P] [Fintype Q]
+    (M N : Matrix P Q ℂ) (L : Matrix P P ℂ)
+    (hM : M ≠ 0) (hLM : L * M = M) (hLN : L * N = 0) :
+    (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) ≠
+      (N * N.conjTranspose).trace⁻¹ • (N * N.conjTranspose) := by
+  intro he
+  have h := congrArg (fun K => L * K) he
+  rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hLM, hLN,
+    Matrix.zero_mul, smul_zero] at h
+  exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp ((smul_eq_zero.mp h).resolve_left
+    (inv_ne_zero (mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM))))
+
 /-- **Open-square endpoint immobility:** on `squareLatticeGraph (W + 1) (H + 1)`
 with regular `G`-isometric sites (`W, H ≥ 1`, any finite group `G`, `g ≠ 1`),
 moving an endpoint of an open dual flux string `p : p₀ → p₁` (`p₀ ≠ p₁`) changes
@@ -455,19 +469,7 @@ theorem squareDualFlux_endpoint_immobile
       (squarePlaquetteRegion q) = 0 := by
     simpa only [C, Option.some.injEq, ite_eq_right hc] using hQ g' p₀' p₁' p' C
   refine ⟨?_, ?_⟩
-  · intro he
-    have ht : (regularPhysicalCutMatrix
-        (regularTwistedSite a (squareGraphEdgeLabels (squareDualFluxLabels g p)))
-        (squarePlaquetteRegion q) *
-        (regularPhysicalCutMatrix
-          (regularTwistedSite a (squareGraphEdgeLabels (squareDualFluxLabels g p)))
-          (squarePlaquetteRegion q)).conjTranspose).trace ≠ 0 :=
-      mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM
-    have hmul := congrArg (fun K => Q C * K) he
-    rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-      hQM, hQN, Matrix.zero_mul, smul_zero] at hmul
-    exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp
-      ((smul_eq_zero.mp hmul).resolve_left (inv_ne_zero ht)))
+  · exact normalized_gram_ne_of_left_action _ _ (Q C) hM hQM hQN
   · intro c hstate
     have hcut : regularPhysicalCutMatrix
         (regularTwistedSite a (squareGraphEdgeLabels (squareDualFluxLabels g p)))
@@ -683,70 +685,33 @@ theorem squareAnnularFlux_normalized_density_ne_vacuum
     squareAnnularRoot squareAnnularInducedWalk
   have hM := squareDualFlux_cutMatrix_ne_zero a ha g squareAnnularFluxPath
     squareAnnularObservationRegion
+  have hone : regularTwistedSite a (squareGraphEdgeLabels (1 : SquareBondLabels 6 6 G)) = a := by
+    rw [squareGraphEdgeLabels_one]
+    exact regularTwistedSite_one a
   have hM₀ : regularPhysicalCutMatrix a squareAnnularObservationRegion ≠ 0 := by
-    have h0 := squareDualFlux_cutMatrix_ne_zero a ha (1 : G) squareAnnularFluxPath
-      squareAnnularObservationRegion
-    have hone : squareGraphEdgeLabels (squareDualFluxLabels (1 : G) squareAnnularFluxPath) =
-        fun _ => 1 := by
-      have h1 : squareDualFluxLabels (1 : G) squareAnnularFluxPath = 1 := by
-        ext e <;> simp [squareDualFluxLabels, squareFluxPowerLabels]
-      rw [h1, squareGraphEdgeLabels_one]
-      rfl
-    rw [hone, regularTwistedSite_one] at h0
-    exact h0
+    have h1 : squareDualFluxLabels (1 : G) squareAnnularFluxPath = 1 := by
+      ext e <;> simp [squareDualFluxLabels, squareFluxPowerLabels]
+    simpa only [h1, hone] using squareDualFlux_cutMatrix_ne_zero a ha (1 : G)
+      squareAnnularFluxPath squareAnnularObservationRegion
   have hind (u : Edge Sq7 → G) :
       regularWalkHolonomy (regularRegionInternalOperators squareAnnularObservationRegion u)
         squareAnnularInducedWalk = regularWalkHolonomy u squareAnnularObservationWalk := by
     rw [regularWalkHolonomy_inducedWalk]
     exact congrArg _ (SimpleGraph.Walk.map_induce _ _)
   let C := some (ConjClasses.mk g⁻¹)
-  have hQM : Q C * regularPhysicalCutMatrix
-      (regularTwistedSite a
-        (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-      squareAnnularObservationRegion =
-      regularPhysicalCutMatrix
-        (regularTwistedSite a
-          (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-        squareAnnularObservationRegion := by
-    have h := mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
-      (regularTwistedSite a
-        (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-      squareAnnularObservationRegion (Q C) True (fun θ => by
-        have h' := hQ (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)) θ C
-        rw [hind, squareAnnular_holonomy] at h'
-        simpa only [C, ite_true] using h')
-    simpa only [ite_true] using h
-  have hc : ConjClasses.mk g⁻¹ ≠ ConjClasses.mk (1 : G) := by
-    rw [ne_eq, ConjClasses.mk_eq_mk_iff_isConj, isConj_one_left]
-    exact inv_ne_one.mpr hg
-  have hQM₀ : Q C * regularPhysicalCutMatrix a squareAnnularObservationRegion = 0 := by
-    have h := mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
-      (regularTwistedSite a (squareGraphEdgeLabels (1 : SquareBondLabels 6 6 G)))
-      squareAnnularObservationRegion (Q C) False (fun θ => by
-        have h' := hQ (squareGraphEdgeLabels (1 : SquareBondLabels 6 6 G)) θ C
-        rw [hind, squareAnnular_vacuum_holonomy] at h'
-        simpa only [C, Option.some.injEq, ite_eq_right hc, ite_false] using h')
-    have hone : squareGraphEdgeLabels (1 : SquareBondLabels 6 6 G) = fun _ => 1 := by
-      rw [squareGraphEdgeLabels_one]
-      rfl
-    rw [hone, regularTwistedSite_one] at h
-    simpa only [ite_false] using h
-  refine ⟨hM, hM₀, ?_⟩
-  intro he
-  have ht : (regularPhysicalCutMatrix
-      (regularTwistedSite a
-        (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-      squareAnnularObservationRegion *
-      (regularPhysicalCutMatrix
-        (regularTwistedSite a
-          (squareGraphEdgeLabels (squareDualFluxLabels g squareAnnularFluxPath)))
-        squareAnnularObservationRegion).conjTranspose).trace ≠ 0 :=
-    mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM
-  have hmul := congrArg (fun K => Q C * K) he
-  rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-    hQM, hQM₀, Matrix.zero_mul, smul_zero] at hmul
-  exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp
-    ((smul_eq_zero.mp hmul).resolve_left (inv_ne_zero ht)))
+  have hact (t : SquareBondLabels 6 6 G) :=
+    mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
+      (regularTwistedSite a (squareGraphEdgeLabels t)) squareAnnularObservationRegion (Q C)
+      (C = some (ConjClasses.mk
+        (regularWalkHolonomy (squareGraphEdgeLabels t) squareAnnularObservationWalk)))
+      (fun θ => by simpa only [hind] using hQ (squareGraphEdgeLabels t) θ C)
+  have hQM := hact (squareDualFluxLabels g squareAnnularFluxPath)
+  rw [squareAnnular_holonomy, ite_eq_left rfl] at hQM
+  have hQM₀ := hact 1
+  rw [squareAnnular_vacuum_holonomy, hone, ite_eq_right (by
+    rw [Option.some.injEq, ConjClasses.mk_eq_mk_iff_isConj, isConj_one_left]
+    exact inv_ne_one.mpr hg)] at hQM₀
+  exact ⟨hM, hM₀, normalized_gram_ne_of_left_action _ _ (Q C) hM hQM hQM₀⟩
 
 end OpenAnnularObstruction
 

@@ -268,19 +268,10 @@ theorem sum_prod_rvbSiteTensor (f g : TorusVertex width height → ℂ)
     apply Subtype.ext
     have h1 := congrArg Prod.fst h
     have h2 := congrArg Prod.snd h
-    refine Prod.ext (funext fun v => ?_) (funext fun v => ?_)
-    · have := congrFun h1 v
-      simp only [rvbCoveringBonds] at this
-      have e1 := rvbBondLabel_ne_two_iff (c₁.val.1 v) (σ v)
-      have e2 := rvbBondLabel_ne_two_iff (c₂.val.1 v) (σ v)
-      rw [this] at e1
-      exact Bool.eq_iff_iff.mpr (e1.symm.trans e2)
-    · have := congrFun h2 v
-      simp only [rvbCoveringBonds] at this
-      have e1 := rvbBondLabel_ne_two_iff (c₁.val.2 v) (σ v)
-      have e2 := rvbBondLabel_ne_two_iff (c₂.val.2 v) (σ v)
-      rw [this] at e1
-      exact Bool.eq_iff_iff.mpr (e1.symm.trans e2)
+    have hinj {b₁ b₂ : Bool} {a : Fin 2} (hb : rvbBondLabel b₁ a = rvbBondLabel b₂ a) : b₁ = b₂ :=
+      Bool.eq_iff_iff.mpr ((rvbBondLabel_ne_two_iff b₁ a).symm.trans
+        (hb ▸ rvbBondLabel_ne_two_iff b₂ a))
+    exact Prod.ext (funext fun v => hinj (congrFun h1 v)) (funext fun v => hinj (congrFun h2 v))
   · intro x _ hx
     have hsite : ∀ v, rvbSiteTensorInt (σ v) (x.2 v) (x.1 v) (x.2 (v.1, v.2 - 1))
         (x.1 (v.1 - 1, v.2)) ≠ 0 := by
