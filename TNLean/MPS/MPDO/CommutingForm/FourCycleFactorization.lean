@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 public import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Tensors whose four-letter closures factor over the edges of a ring
