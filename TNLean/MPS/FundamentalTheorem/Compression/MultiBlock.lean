@@ -168,10 +168,6 @@ theorem conjMatrix_mul (A A' : Matrix (Fin DB) (Fin DB) ℂ) :
     Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearEquiv.conj_comp,
       LinearMap.toMatrix'_comp]
 
-@[simp] theorem conjMatrix_one : conjMatrix g 1 = 1 := by
-  rw [conjMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearEquiv.conj_id,
-    LinearMap.toMatrix'_id]
-
 @[simp] theorem conjMatrix_zero : conjMatrix g (0 : Matrix (Fin DB) (Fin DB) ℂ) = 0 :=
   map_zero (conjMatrixEquiv g)
 
@@ -316,19 +312,6 @@ theorem evalWord_remainder_eq_zero (w : List α) (hw : S.card + P.z ≤ w.length
   rw [evalWord_conjMatrix] at hzero
   refine conjMatrix_injective P.gauge ?_
   rw [hzero, conjMatrix_zero]
-
-/-- A compression datum of the relabelled tensors `i ↦ B (e.symm i)`, `i ↦ C s (e.symm i)` is a
-compression datum of `B` onto `C`, with the same ordering and change of coordinates. -/
-def ofReindexPhysical {β : Type*} (e : α ≃ β)
-    (Q : MultiBlockCompression (Kraus.reindexPhysical e.symm B) S
-      fun s => Kraus.reindexPhysical e.symm (C s)) :
-    MultiBlockCompression B S C where
-  z := Q.z
-  ord := Q.ord
-  gauge := Q.gauge
-  triangular i := by simpa [Kraus.reindexPhysical] using Q.triangular (e i)
-  matched i s := by simpa [Kraus.reindexPhysical] using Q.matched (e i) s
-  unmatched i t := by simpa [Kraus.reindexPhysical] using Q.unmatched (e i) t
 
 end MultiBlockCompression
 

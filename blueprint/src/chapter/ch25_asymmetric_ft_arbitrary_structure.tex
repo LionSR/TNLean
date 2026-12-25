@@ -52,6 +52,39 @@
     scalar $c$ by Schur's lemma, and unitarity gives $|c|=1$.
 \end{proof}
 
+\begin{lemma}[Weighted block sums with equal states]
+    \label{lem:asym_block_sums_equal_states}
+    \lean{MPSTensor.isSemisimpleModule_wordModule_toTensorFromBlocks,
+        MPSTensor.gaugeEquiv_of_sameMPV_of_isGaugeRelated_toTensorFromBlocks}
+    \leanok
+    \uses{def:asym_word_module,def:asym_gauge_related,def:gauge_equiv}
+    \begin{enumerate}
+        \item If every $C_k$ is irreducible, then the word-algebra module of
+              $\bigoplus_k\mu_kC_k$ is a direct sum of simple modules, for any
+              complex weights $\mu_k$, zero included.
+        \item Let $X$ and $Y$ have the same bond dimension, let $X$ be gauge
+              related to $\bigoplus_k\mu_kC_k$ and $Y$ to
+              $\bigoplus_l\mu'_lC'_l$, with nonzero weights and admissible
+              blocks. If $X$ and $Y$ have the same periodic vectors, they are
+              gauge equivalent.
+    \end{enumerate}
+    The second statement contains the case of the irreducible form
+    of~\cite[lines~643--656]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_arbitrary_family_unique}
+    The module of the direct sum is the direct sum of the modules of the
+    $\mu_kC_k$. For $\mu_k\neq0$ this module is simple, and for $\mu_k=0$ every
+    letter acts as zero, so it is a sum of lines. For the second statement, the
+    periodic vectors of $X$ and $Y$ are the sums of those of the admissible
+    tensors $\mu_kC_k$ and $\mu'_lC'_l$. By
+    Lemma~\ref{thm:asym_arbitrary_family_unique} a bijection pairs gauge related
+    tensors, and the block permutation together with the gauges of the pairs is
+    a gauge between the two direct sums.
+\end{proof}
+
 \subsection{Intertwiners of the block diagonal form}
 
 \begin{lemma}[The intertwiners of the block diagonal form]
@@ -161,6 +194,35 @@ every word $w$. Write
     extension for some $q$. Then $PE=\Id$, and since $U'$ is invariant and
     $q\rho$ is a module map, $PB^wEv=q\rho(B^wEv)=C^wq\rho(Ev)=C^wv$. A
     linear section and a linear extension always exist.
+\end{proof}
+
+\begin{lemma}[A finite test for a reduction pair]
+    \label{lem:asym_pair_finite_test}
+    \lean{TNLean.MPS.FundamentalTheorem.exists_allWordCompression_of_hasInvariantSubquotient,
+        TNLean.MPS.FundamentalTheorem.finiteWordCompression_iff_hasInvariantSubquotient}
+    \leanok
+    \uses{def:mps_rectangular_reduction}
+    Let $c\leq D$. The following are equivalent.
+    \begin{enumerate}
+        \item There are matrices $P$ and $E$ with $PE=\Id$ and $PB^wE=C^w$ for
+              every word $w$ with $1\leq|w|\leq D-c+1$.
+        \item There are a subspace $R\subseteq\C^D$ invariant under every $B^i$
+              and a surjective linear map $q\colon R\to\C^c$ with
+              $q(B^ix)=C^iq(x)$ for all $x\in R$ and all $i$.
+    \end{enumerate}
+    If (2) holds, then $P$ and $E$ can be chosen with $PB^wE=C^w$ for every
+    word $w$, so that $(P,E)$ is a reduction pair.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Given (2), let $E$ be a linear section of $q$ and $P$ a linear extension of
+    $q$ to $\C^D$; then $PB^wE=C^w$ for every $w$. Given (1), let $R_L$ be the
+    span of the vectors $B^wEv$ with $|w|\leq L$. Since $\dim R_0=c$, the chain
+    $R_0\subseteq R_1\subseteq\cdots$ in $\C^D$ is stationary from some
+    $L\leq D-c$ on, and $R=R_L$ is invariant. The identities for the words of
+    length at most $L+1$ give $PB^ix=C^iPx$ for $x\in R$, and $P$ maps $R$ onto
+    $\C^c$ because $PE=\Id$. Take $q=P|_R$.
 \end{proof}
 
 \begin{lemma}[The freedom in a reduction pair]
