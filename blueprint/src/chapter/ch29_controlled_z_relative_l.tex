@@ -1077,8 +1077,13 @@
     $F^<_{g,h} (\widetilde{F}_g\star\widetilde{F}_h) F^>_{g,h} = \widetilde{F}_{gh}$
     and the local compression identity on every pair $(g,h)$ directly from
     (\ref{eq:mpug_ext_family_def}).
-    For each $a\in\{1,2\}$, combining item~(1) with
-    Lemma~\ref{lem:mpug_blocked_toffoli_relations}(3) verifies the letterwise
+    For each $a\in\{1,2\}$, item~(1) shows that the matrix of
+    $\widetilde{F}_g$ at each pair of bond labels acts on $E_a$ as $E_a$ times
+    a diagonal matrix of the block. The column of $E_{\mathrm{blk}}$ at a bit
+    string $x$ is a single basis vector, and by
+    Lemma~\ref{lem:mpug_blocked_toffoli_relations}(3) the diagonal entry there
+    is the entry of the $L_0$-blocked combined tensor at $x$, which is also
+    diagonal in the physical labels. This is the letterwise
     intertwining condition (\ref{eq:mpug_intertwining_emb_tensor}) for
     $E_a E_{\mathrm{blk}}$ between the $L_0$-blocked combined family and
     $\widetilde{F}$ with identical fusion reductions.
