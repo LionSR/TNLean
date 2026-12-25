@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Model.Measurement
 public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
+public import QICLean.Circuit.Geometry.Ring
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState

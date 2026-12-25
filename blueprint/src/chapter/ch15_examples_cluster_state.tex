@@ -370,6 +370,33 @@ representative.
     (\ref{eq:cluster_twist_intertwine}).
 \end{proof}
 
+\begin{corollary}[Symmetric circuits do not prepare the cluster state]
+    \label{cor:cluster_no_symmetric_preparation}
+    \lean{MPSTensor.clusterBlocked_not_prepared_of_isSymmetricCircuit,
+        MPSTensor.clusterBlocked_not_prepared_of_unitaryCircuit,
+        MPSTensor.clusterBlocked_twistedTensor}
+    \leanok
+    \uses{def:spt_symmetric_circuit,def:cluster_tensor,thm:cluster_z2z2_symmetric}
+    Let $A$ be the length-$2$ blocked cluster-state tensor and let $u$ be the
+    on-site $\Z_2\times\Z_2$ action of Lemma~\ref{thm:cluster_z2z2_symmetric}.
+    For every unit vector $v\in\C^4$ and every $s$ there are $\varepsilon>0$ and
+    $N_0$ such that for all $N\geq N_0$, all circuits $M$ of $u$-symmetric gates
+    of range $s$ on the ring of $N$ pairs of qubits, and all phases $\theta$,
+    the distance from $Mv^{\otimes N}$ to $\theta$ times the normalized cluster
+    state is more than $\varepsilon$. In particular, symmetric circuits of
+    bounded depth and gates of bounded diameter do not prepare the cluster state
+    from a product state of the pairs.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{cor:spt_no_symmetric_preparation,thm:cluster_nontrivial_spt,thm:cluster_twist_intertwine}
+    By (\ref{eq:cluster_twist_intertwine}) and $g^{-1}=g$, the tensor $A$ is
+    symmetric with the virtual representation of
+    Definition~\ref{def:cluster_omega} and the trivial character. Its class is
+    nontrivial by Lemma~\ref{thm:cluster_nontrivial_spt}, so
+    Corollary~\ref{cor:spt_no_symmetric_preparation} applies.
+\end{proof}
+
 \begin{lemma}[The cluster state is the $\Z_2\times\Z_2$ SPT fixed point]
     \label{thm:cluster_spt_fixed_point}
     \lean{MPSTensor.clusterSPTUnitary, MPSTensor.clusterBlocked_eq_sum_sptFixedPointTensor, MPSTensor.clusterSPTUnitary_mul_conjTranspose, MPSTensor.clusterZ2Z2Action_mul_clusterSPTUnitary, MPSTensor.isNontrivialClass_of_clusterSPTFixedPoint}
