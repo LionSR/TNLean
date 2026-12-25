@@ -2,9 +2,9 @@
 \label{sec:asymex_ising_boundary}
 
 The boundary tensors below carry a weighted sum of all labels on an additional
-bond. Their products are decomposed by the isometries that fuse the operator
-tensors (Definition~\ref{def:asymex_fusion_isometries}), and the decomposition also gives the renormalization channels. The
-Ising instance is a construction motivated by the question
+bond. The isometries that fuse the operator
+tensors (Definition~\ref{def:asymex_fusion_isometries}) decompose their products and give the renormalization channels. The
+Ising instance is motivated by the question
 following~\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}; see
 also~\cite{gap:tnlean_ising_three_object_twist_scope}.
 
@@ -26,15 +26,8 @@ also~\cite{gap:tnlean_ising_three_object_twist_scope}.
     numbers, and let $J_b\colon P_b\to R\otimes R$ be linear maps. Put
     $B=\sum_b\lambda_bJ_bA_bJ_b^\dagger$. The boundary tensor of the label $f$
     has the auxiliary space $R\otimes P_f\otimes R$, horizontal labels
-    $(h,r,t)$, and matrices
-    \begin{align}
-        M_f^{(h,r,t),(h',r',t')}
-         & =X_f^{h,r,t,h'}\otimes E_{r't'}, &
-        X_f^{h,r,t,h'}
-         & =\sum_kB^{hk}_{(r,\cdot),(t,\cdot)}\otimes A_f^{kh'}.
-        \label{eq:asymex_boundary_tensor}
-    \end{align}
-    In pictures, where the labels $r$ and $t$ fix the outer lines of $B$,
+    $(h,r,t)$, and matrices $M_f^{(h,r,t),(h',r',t')}=X_f^{h,r,t,h'}\otimes E_{r't'}$, where
+    $X_f^{h,r,t,h'}=\sum_kB^{hk}_{(r,\cdot),(t,\cdot)}\otimes A_f^{kh'}$:
     \begin{tnmath}
         \[ B = \tn{ B } = \sum_b\lambda_b\;\tn{ J_b & A_b & J_b^\dagger }, \qquad\qquad
             M_f^{(h,r,t),(h',r',t')} = \tn{ B : longmpo, wide=3, left={r,}, right={t,}, up!=h & & \\
@@ -57,10 +50,7 @@ also~\cite{gap:tnlean_ising_three_object_twist_scope}.
 \begin{proof}\leanok
     \uses{thm:asymex_matrix_unit_register_contraction}
     By Lemma~\ref{thm:asymex_matrix_unit_register_contraction} the intermediate
-    register is contracted, and the product of the letters of $M_f$ and
-    $M_{f'}$ becomes, up to the order of the factors, the slice of $B$ in the
-    labels $(r,t)$ tensored with
-    $\sum A_f\otimes B\otimes A_{f'}$ and the outer matrix unit:
+    register is contracted. Up to the order of the factors,
     \begin{tnmath}
         \[ \sum_{h',r',t'}M_f^{(h,r,t),(h',r',t')}\otimes M_{f'}^{(h',r',t'),(h'',r'',t'')}
             = \tn{ B : longmpo, wide=3, left={r,}, right={t,}, up!=h & & \\ A_f : longmpo, wide=3 & & \\ B : longmpo, wide=3 & & \\
@@ -68,10 +58,9 @@ also~\cite{gap:tnlean_ising_three_object_twist_scope}.
             = \sum_b\lambda_b\; \tn{ & B : left={r,}, right={t,}, up=h & \\ - & A_f & - \\ J_b & A_b & J_b^\dagger \\ - & A_{f'} : down=h'' & - \\
                 |r''\rangle : left & & \langle t''| : right }. \]
     \end{tnmath}
-    Inserting
-    $B=\sum_b\lambda_bJ_bA_bJ_b^\dagger$ and applying
+    Apply
     (\ref{eq:asymex_fusion_isometries}) first to $A_f\otimes A_b$ and then to
-    $A_e\otimes A_{f'}$ gives the asserted decomposition; the composed
+    $A_e\otimes A_{f'}$; the composed
     isometries are $(1\otimes J_b\otimes1)(V_x\otimes1)V_y$.
 \end{proof}
 

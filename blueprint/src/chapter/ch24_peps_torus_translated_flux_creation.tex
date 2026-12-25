@@ -9,8 +9,8 @@
     \leanok
     For a plaquette based at $v=(x,y)$, write $k_v(g)=g$ if the shared
     upward edge from $(x+1,y)$ to $(x+1,y+1)$ agrees with the native
-    endpoint order, and $k_v(g)=g^{-1}$ otherwise. Thus its directed
-    upward bond value is always $g$, including the vertical seam.
+    endpoint order, and $k_v(g)=g^{-1}$ otherwise, so that its directed
+    upward bond value is always $g$.
 \end{definition}
 
 \begin{lemma}[Opposite fluxes on adjacent plaquettes]%
@@ -24,14 +24,13 @@
     of the two plaquettes based at $(x,y)$ and $(x+1,y)$, and the identity
     on every other bond. Their counterclockwise holonomies are
     $(g,g^{-1})$. The ordered insertion is precisely $k_v(g)$ on the
-    derived middle chord of the translated six-site spanning tree.
-    These assertions hold at every position, including both seams.
+    middle chord of the translated six-site spanning tree.
+    This holds at every position, including both seams.
 \end{lemma}
 \begin{proof}\leanok
     The shared upward side of the left plaquette is the reversed left side
-    of the right plaquette, while the remaining bond values are identities.
-    Comparing the ordered coefficient with the translated middle chord
-    completes the identification.
+    of the right plaquette, and the remaining bond values are identities.
+    The ordered coefficient is that of the translated middle chord.
 \end{proof}
 
 \begin{lemma}[Coherent opposite-pair creation on six original spins]%
@@ -44,11 +43,11 @@
     action. For every position $v$ and class representative $g$, there is
     a unitary $W_{v,g}$ on the six original spins surrounding these two
     plaquettes such that, for every outgoing boundary column $\theta$,
-    \begin{align}
+    \[
         W_{v,g}\Psi_R(1,\theta)
         =\gamma_g\sum_{z\in G}\Psi_R(zgz^{-1},\theta),
         \qquad \gamma_g=(|G|\,|C_G(g)|)^{-1/2}.
-    \end{align}
+    \]
     In each summand the shared upward side has bond value $zgz^{-1}$ and
     every other internal bond has identity bond value. There is also a six-spin
     unitary whose complementary identity extension is globally unitary, with
@@ -56,12 +55,10 @@
     for every common exterior and crossing assignment. The unitary is
     chosen before all boundary and exterior data.
 
-    The summands have adjacent flux pairs
-    $(zgz^{-1},zg^{-1}z^{-1})$. A short string with $h=zgz^{-1}$ crosses the shared side and ends in the two
-    plaquettes (orange):
+    The summands have adjacent flux pairs $(zgz^{-1},zg^{-1}z^{-1})$:
     \begin{tnmath}
-        \[ W_{v,g}\ \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} }
-            \;=\; \gamma_g\sum_{z\in G}\ \tn[lattice]{ : face, orange \face (2,2)..(3,3) \\ : face, orange \face (3,2)..(4,3) \\ h : red, label=none \along (2.5,2.5), (3.5,2.5) \\ \sites{5}{4} }\,. \]
+        \[ W_{v,g}\ \tn[lattice, gap=1.6]{ R : region, blue, above \on (2,2)..(4,3) \\ \sites{5}{4} }
+            \;=\; \gamma_g\sum_{z\in G}\ \tn[lattice, gap=1.6]{ : face, orange \face (2,2)..(3,3) \\ : face, orange \face (3,2)..(4,3) \\ \sites{5}{4} \\ "$zgz^{-1}$" : red, above \on (3,3) \\ \wire (3,2)--(3,3) : red, heavy, > } \]
     \end{tnmath}
     This is the normalized regular finite-torus
     creation operation of \cite[Theorem~6.17]{Schuch2010PEPS} for periods
@@ -69,10 +66,10 @@
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}\leanok
-    Applying the chosen-cycle creation theorem to the derived middle
-    chord with the ordered element $k_v(g)$, inversion commutes with
-    conjugation, so its coherent insertions are the directed insertions
-    displayed above. Because the centralizers of $g$ and $g^{-1}$ coincide,
-    the seam does not change $\gamma_g$, and the cut factorization proves
-    the global statement with the same common exterior operators.
+    Apply the chosen-cycle creation theorem to the middle
+    chord with the ordered element $k_v(g)$. Inversion commutes with
+    conjugation, so the insertions have directed values $zgz^{-1}$, and
+    the centralizers of $g$ and $g^{-1}$ coincide, so
+    the seam does not change $\gamma_g$. The cut factorization gives
+    the global statement.
 \end{proof}

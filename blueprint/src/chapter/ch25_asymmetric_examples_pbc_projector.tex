@@ -4,14 +4,12 @@
 
 \subsubsection{The projector at a periodic cut}
 
-For the periodic tensors, the source replaces the right zipper and exact
-factorization by an identity with a projector on the incoming product
+For the periodic tensors, the factorization of $\hat T_g\hat T_h$ holds only with a projector on the incoming product
 bond~\cite{GarreRubio2023MPOSym}. Write
 $B^{ij}=(\hat T_g\hat T_h)^{ij}$,
 $T^{ij}=\hat T_{gh}^{ij}$, $V=F^<_{g,h}$ and $W=F^>_{g,h}$, with the
-fusion tensors of Definition~\ref{def:asymex_group_cocycle_fusion_tensors}.
-The support identities hold for every three-cochain
-$\omega:G^3\to\C^\times$; neither normalization nor unit modulus is needed.
+fusion tensors of Definition~\ref{def:asymex_group_cocycle_fusion_tensors} for a three-cochain
+$\omega:G^3\to\C^\times$.
 
 \begin{definition}[The compatible-pair projector]
     \label{def:asymex_pbc_projector}
@@ -40,44 +38,36 @@ $\omega:G^3\to\C^\times$; neither normalization nor unit modulus is needed.
         MPOTensor.GroupCocycle.fusionProjector_mul_mulTensor_mul_fusionW}
     \leanok
     \uses{def:asymex_pbc_projector,def:asymex_group_cocycle_tensor,def:asymex_group_cocycle_fusion_tensors}
-    For every three-cochain, $P_{g,h}^2=P_{g,h}=P_{g,h}^{\dagger}$,
-    and, for every physical pair $(i,j)$,
+    For every three-cochain, $P_{g,h}^2=P_{g,h}=P_{g,h}^{\dagger}$ and
     \begin{tnmath}
-        \[ \tn{ P_{g,h} : tall=2, left, right \\ & } = \tn{ W & V \\ & } \qquad\qquad
-            \tn{ \hat T_g : up=i & P_{g,h} : tall=2, right \\ \hat T_h : down=j & } = \tn{ \hat T_g : up=i \\ \hat T_h : down=j } \]
+        \[ \tn{ P_{g,h} : tall=2, left, right \\ & } = \tn{ W & V \\ & }\,, \qquad\qquad
+            \tn{ \hat T_g & P_{g,h} : tall=2, right \\ \hat T_h & } = \tn{ \hat T_g \\ \hat T_h }\,. \]
     \end{tnmath}
     If $\omega$ is a three-cocycle, then
     \begin{tnmath}
-        \begin{align*}
-            P_{g,h}B^{ij} &= \tn{ P_{g,h} : tall=2, left & \hat T_g : up=i \\ & \hat T_h : down=j } = \tn{ W & \hat T_{gh} : mid, up=i, down=j & V \\ & & } = WT^{ij}V, \\
-            P_{g,h}B^{ij}W &= \tn{ P_{g,h} : tall=2, left & \hat T_g : up=i & W \\ & \hat T_h : down=j & } = \tn{ W & \hat T_{gh} : mid, up=i, down=j \\ & } = WT^{ij}.
-        \end{align*}
+        \[ \tn{ P_{g,h} : tall=2, left & \hat T_g \\ & \hat T_h } = \tn{ W & \hat T_{gh} : mid & V \\ & & }\,, \qquad\qquad
+            \tn{ P_{g,h} : tall=2, left & \hat T_g & W \\ & \hat T_h & } = \tn{ W & \hat T_{gh} : mid \\ & }\,. \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asymex_group_cocycle_fusion}
-    Every diagonal component of $P_{g,h}$ is zero or one, proving
-    idempotence and self-adjointness. The nonzero components of $W$ and
+    The diagonal entries of $P_{g,h}$ are zero or one. The nonzero entries of $W$ and
     $V$ select the same pairs $(hk,k)$, with reciprocal factors
     $\omega(g,h,k)$ and $\omega(g,h,k)^{-1}$, so $WV=P_{g,h}$.
-    Contracting the physical intermediate index gives
+    In
     \begin{tnmath}
         \[ B^{ij}_{(a,b),(c,d)} = \tn{ \hat T_g : up=i, left=a, right=c \\ \hat T_h : down=j, left=b, right=d }
             = \delta_{i,ghj}\delta_{c,hj}\delta_{d,j}\,\omega(g,hj,(hj)^{-1}a)\,\omega(h,j,j^{-1}b). \]
     \end{tnmath}
-    Its outgoing pair is $(hj,j)$, proving $B^{ij}P_{g,h}=B^{ij}$.
-    The left zipper and $VW=1$ from
-    Lemma~\ref{thm:asymex_group_cocycle_fusion} give
+    the outgoing pair is $(hj,j)$, so $B^{ij}P_{g,h}=B^{ij}$. By
+    Lemma~\ref{thm:asymex_group_cocycle_fusion}
     \begin{tnmath}
-        \begin{gather*}
-            \tn{ P_{g,h} : tall=2, left & \hat T_g : up=i \\ & \hat T_h : down=j } = \tn{ W & V & \hat T_g : up=i \\ & & \hat T_h : down=j }
-            = \tn{ W & \hat T_{gh} : mid, up=i, down=j & V \\ & & } \\
-            \tn{ P_{g,h} : tall=2, left & \hat T_g : up=i & W \\ & \hat T_h : down=j & } = \tn{ W & \hat T_{gh} : mid, up=i, down=j & V & W \\ & & & }
-            = \tn{ W & \hat T_{gh} : mid, up=i, down=j \\ & }
-        \end{gather*}
+        \[ \tn{ P_{g,h} : tall=2, left & \hat T_g \\ & \hat T_h } = \tn{ W & V & \hat T_g \\ & & \hat T_h }
+            = \tn{ W & \hat T_{gh} : mid & V \\ & & }\,, \]
     \end{tnmath}
+    and $VW=1$ gives the last equation.
 \end{proof}
 
 \begin{lemma}[The projector disappears on closing the chain]
@@ -91,14 +81,14 @@ $\omega:G^3\to\C^\times$; neither normalization nor unit modulus is needed.
     For every three-cochain and every nonempty word $\mathbf w$,
     $B^{\mathbf w}P_{g,h}=B^{\mathbf w}$ and
     \begin{tnmath}
-        \[ \tr(P_{g,h}B^{\mathbf w}) = \tn[trace]{ P_{g,h} : tall=2 & \hat T_g & \cdots & \hat T_g \\ & \hat T_h & \cdots & \hat T_h }
-            = \tn[trace]{ \hat T_g & \cdots & \hat T_g \\ \hat T_h & \cdots & \hat T_h } = \tr(B^{\mathbf w}). \]
+        \[ \tn[trace]{ P_{g,h} : tall=2 & \hat T_g & \cdots & \hat T_g \\ & \hat T_h & \cdots & \hat T_h }
+            = \tn[trace]{ \hat T_g & \cdots & \hat T_g \\ \hat T_h & \cdots & \hat T_h }\,. \]
     \end{tnmath}
     If $\omega$ is a three-cocycle, then, for every word, including the
     empty word,
     \begin{tnmath}
-        \[ P_{g,h}B^{\mathbf w} = \tn{ P_{g,h} : tall=2, left & \hat T_g & \cdots & \hat T_g \\ & \hat T_h & \cdots & \hat T_h }
-            = \tn{ W & \hat T_{gh} : mid & \cdots : mid & \hat T_{gh} : mid & V \\ & & & & } = WT^{\mathbf w}V. \]
+        \[ \tn{ P_{g,h} : tall=2, left & \hat T_g & \cdots & \hat T_g \\ & \hat T_h & \cdots & \hat T_h }
+            = \tn{ W & \hat T_{gh} : mid & \cdots : mid & \hat T_{gh} : mid & V \\ & & & & }\,. \]
     \end{tnmath}
     Consequently $\tr(B^{\mathbf w})=\tr(T^{\mathbf w})$
     whenever $\mathbf w$ is nonempty.
@@ -107,16 +97,12 @@ $\omega:G^3\to\C^\times$; neither normalization nor unit modulus is needed.
 \begin{proof}
     \leanok
     \uses{thm:asymex_pbc_projected_zipper,thm:asymex_group_cocycle_fusion}
-    The last letter of a nonempty word absorbs the projector on its right,
-    giving $B^{\mathbf w}P_{g,h}=B^{\mathbf w}$, and cyclicity of the trace
-    gives $\tr(P_{g,h}B^{\mathbf w})=\tr(B^{\mathbf w}P_{g,h})=\tr(B^{\mathbf w})$.
-    Iterating the left zipper gives $VB^{\mathbf w}=T^{\mathbf w}V$.
-    Hence $P_{g,h}B^{\mathbf w}=WVB^{\mathbf w}=WT^{\mathbf w}V$, and the
-    closed-chain fusion follows from $VW=1$:
+    The last letter of a nonempty word absorbs the projector on its right, and the trace is cyclic.
+    With $P_{g,h}=WV$, move $V$ through the word. On the closed chain
     \begin{tnmath}
         \[ \tn[trace]{ P_{g,h} : tall=2 & \hat T_g & \cdots & \hat T_g \\ & \hat T_h & \cdots & \hat T_h }
             = \tn[trace]{ W & \hat T_{gh} : mid & \cdots : mid & \hat T_{gh} : mid & V \\ & & & & }
-            = \tn[trace]{ \hat T_{gh} & \cdots & \hat T_{gh} } \]
+            = \tn[trace]{ \hat T_{gh} & \cdots & \hat T_{gh} }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -145,10 +131,5 @@ $\omega:G^3\to\C^\times$; neither normalization nor unit modulus is needed.
     would contradict $B^{ij}W\ne WT^{ij}$.
 \end{proof}
 
-For example, take $G=\Z_2$, $g=h=e$, and $\omega=1$. At physical
-indices $(0,0)$, incoming pair $(1,0)$, and fused outgoing label $0$,
-the entries of $B^{00}W$ and $WT^{00}$ are respectively $1$ and $0$.
-Here $P_{e,e}$ has diagonal $(1,0,0,1)$, so even this trivial-cocycle
-example requires the projector. For the empty word,
-$\tr(P_{e,e})=2\ne4=\tr(1)$; the periodic support assertion concerns
-nonempty chains.
+Even $G=\Z_2$, $g=h=e$ and $\omega=1$ requires the projector, with diagonal $(1,0,0,1)$. For the empty word,
+$\tr(P_{e,e})=2\ne4=\tr(1)$.

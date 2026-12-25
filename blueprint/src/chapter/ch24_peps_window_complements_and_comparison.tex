@@ -64,29 +64,24 @@
     $L\times K$ windows.
     Assume $L,K>0$, $2L+1\leq w$ and $2K+1\leq h$.
     Write $W_j$ for the staircase windows and $U_j=W_j\cup W_{j+1}$.
-    If $j<L$ and inserts $C_j,C_{j+1}$ have the same deformed state,
-    then
-    \begin{align}
-        \Ext_{W_j\subseteq U_j}(C_j)
-         & =\Ext_{W_{j+1}\subseteq U_j}(C_{j+1}).
-        \label{eq:peps_positive_union_comparison}
-    \end{align}
-    The equality of deformed states is an equality at every physical
-    configuration on the torus.
+    If $j<L$ and inserts $C_j,C_{j+1}$ have the same deformed state at every physical
+    configuration on the torus, then $\Ext_{W_j\subseteq U_j}(C_j)=\Ext_{W_{j+1}\subseteq U_j}(C_{j+1})$. With
+    $\Phi_{W,U}$ the block of $U\setminus W$ between $\partial W$ and $\partial U$, this is
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ C_j & \Phi_{W_j,U_j} } = \tn{ C_{j+1} & \Phi_{W_{j+1},U_j} }\,.
+            \label{eq:peps_positive_union_comparison}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_positive_window_complements,thm:peps_corner_extension_state_preserves}
-    The union $U_j$ is a cyclic $(L+1)\times K$ rectangle, so its complement is injective. Corner extension preserves
-    the deformed state, giving equal states for the two extended inserts on $U_j$. With $\Phi_{W,U}$ the block of
-    $U\setminus W$ between $\partial W$ and $\partial U$, and $T$ the blocked tensor of $U_j^c$,
+    Corner extension preserves
+    the deformed state, so with the blocked tensor $T$ of $U_j^c$
     \begin{tnmath}
-        \begin{gather*}
-            \tn{ C_j & \Phi_{W_j,U_j} & T } = \tn{ C_{j+1} & \Phi_{W_{j+1},U_j} & T }\,, \qquad\text{hence}\\
-            \tn{ C_j & \Phi_{W_j,U_j} } = \tn{ C_{j+1} & \Phi_{W_{j+1},U_j} }\,,
-        \end{gather*}
+        \[ \tn{ C_j & \Phi_{W_j,U_j} & T } = \tn{ C_{j+1} & \Phi_{W_{j+1},U_j} & T }\,. \]
     \end{tnmath}
-    since contraction against the injective complement is injective. This
-    is~(\ref{eq:peps_positive_union_comparison}).
+    The union $U_j$ is a cyclic $(L+1)\times K$ rectangle, so $T$ is injective and can be removed.
 \end{proof}
 
 \begin{lemma}[Vertical consecutive staircase windows]%
@@ -122,10 +117,9 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_positive_staircase_comparison,thm:peps_positive_vertical_staircase_comparison,thm:peps_corner_extension_linear_transitive}
-    Applying the horizontal comparison when $j<L$ and the vertical comparison
-    otherwise gives~(\ref{eq:peps_positive_union_comparison}) on $U_j$, and extending from
-    $U_j$ to $P$ by transitivity of corner extension yields
-    (\ref{eq:peps_positive_patch_step}).
+    Extend~(\ref{eq:peps_positive_union_comparison}) from
+    $U_j$ to $P$; it is the horizontal comparison when $j<L$ and the vertical one
+    otherwise, and corner extension is transitive.
 \end{proof}
 
 \begin{lemma}[Chaining the staircase comparisons]%
@@ -136,19 +130,15 @@
     Under the same hypotheses, suppose inserts $C_j$ on the staircase
     windows have one common deformed state for $0\leq j<L+K$.
     Then for each $n<L+K$,
-    \begin{align}
+    \[
         \Ext_{W_0\subseteq P}(C_0)
-         & =\Ext_{W_n\subseteq P}(C_n).
-        \label{eq:peps_positive_patch_chain}
-    \end{align}
+        =\Ext_{W_n\subseteq P}(C_n).
+    \]
     In particular, taking $n=L+K-1$ equates the extensions of the two end-window inserts,
     implementing the overlapping-window argument
     of~\cite{Molnar2018NormalPEPS} for every positive pair $L,K$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_positive_staircase_patch_step}
-    By induction on $n$, the case $n=0$ is immediate, and at the induction step
-    the common-state hypothesis equates the states on
-    $W_n$ and $W_{n+1}$, so~(\ref{eq:peps_positive_patch_step})
-    composes with the induction hypothesis.
+    Compose~(\ref{eq:peps_positive_patch_step}) for $j=0,\ldots,n-1$.
 \end{proof}

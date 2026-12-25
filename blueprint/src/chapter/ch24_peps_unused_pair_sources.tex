@@ -1,6 +1,10 @@
 \section{One-dimensional sources on unused pairs}
 \label{sec:peps_unused_pair_sources}
 
+\begin{tntensors}
+    \tndeclare{B_1,B_2,B_3}{gate, yellow, wide=3, up_1=none, up_3=none}
+\end{tntensors}
+
 \begin{definition}[A trivial pair source]
     \label{def:peps_unit_pair_source}
     \lean{QuantumCircuit.Party.PairSource.unit}
@@ -11,8 +15,7 @@
     \uses{def:peps_source_inventory}
     For distinct parties $p,q$, the trivial pair source has the complex line
     at each endpoint and vector $1\otimes 1\in\mathbb C\otimes\mathbb C$.
-    Both endpoint spaces have dimension one, and the source vector is
-    normalized. This is the one-dimensional source assigned to an unused
+    It is the source assigned to an unused
     pair in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
     \texttt{04-compression.tex}, lines 242--246.
 \end{definition}
@@ -35,17 +38,11 @@
     At each endpoint, apply the unit-multiplication isometry
     $\lambda_{\mathcal K}:\mathbb C\otimes\mathcal K\to\mathcal K$,
     $\lambda_{\mathcal K}(1\otimes x)=x$, as a local map at that endpoint;
-    here $\mathcal K$ is the memory of the registers following it. These
-    maps are isometries and therefore contractions. On the prepared vector
-    the two removals give
-    \begin{align*}
-        \lambda_{\mathcal K}\lambda_{\mathbb C\otimes\mathcal K}
-        \bigl(1\otimes(1\otimes x)\bigr)
-        =\lambda_{\mathcal K}(1\otimes x)=x
-    \end{align*}
-    for every $x$ in the remaining memory $\mathcal K$. Taking
-    $x=P_{S,\mathcal H}(y)$ for $y\in\mathcal H$ recovers
-    $P_{S,\mathcal H}$.
+    here $\mathcal K$ is the memory of the registers following it. The two removals give
+    $\lambda_{\mathcal K}\lambda_{\mathbb C\otimes\mathcal K}
+        \bigl(1\otimes(1\otimes x)\bigr)=x$
+    for every $x\in\mathcal K$, in particular for
+    $x=P_{S,\mathcal H}(y)$ with $y\in\mathcal H$.
 \end{proof}
 
 \begin{lemma}[A source on every pair]
@@ -59,28 +56,21 @@
     of sources with one-dimensional endpoint spaces such that the
     list $T$ obtained by placing $U$ before $S$
     is normalized and contains exactly one source for every unordered
-    pair of distinct parties in $P$.
-    For four parties with three original sources (green), $U$ consists of the three gray ones:
+    pair of distinct parties in $P$. For example, with $S$ in green and $U$ in gray,
     \begin{tnmath}
-        \[ \graph[gap=2.2]{ p_1 : dot, label=left \at (0,0) \\ p_2 : dot, label=right \at (1,0) \\ p_3 : dot, label=right \at (1,1) \\ p_4 : dot, label=left \at (0,1) \\ \wire p_1, p_2 : green, heavy \\ \wire p_2, p_3 : green, heavy \\ \wire p_2, p_4 : green, heavy \\ \wire p_3, p_4 : gray \\ \wire p_1, p_4 : gray \\ \wire p_1, p_3 : gray } \]
+        \[ \graph[gap=2.2]{ p_1 : dot, label=left \at (0,0) \\ p_2 : dot, label=right \at (1,0) \\ p_3 : dot, label=right \at (1,1) \\ p_4 : dot, label=left \at (0,1) \\ \wire p_1, p_2 : green, heavy \\ \wire p_2, p_3 : green, heavy \\ \wire p_2, p_4 : green, heavy \\ \wire p_3, p_4 : gray \\ \wire p_1, p_4 : gray \\ \wire p_1, p_3 : gray }\,. \]
     \end{tnmath}
 
-    Every pair of a source in $U$ is absent from $S$. Thus the original
-    sources are retained with their vectors, spaces, endpoint order,
-    and list order unchanged. For every original memory, an allowed
+    The sources of $S$ keep their vectors, spaces, endpoint order
+    and list order. For every original memory, an allowed
     composition containing no sources recovers its preparation by $S$
     from its preparation by $T$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_remove_unit_pair_source}
-    List the unordered pairs of distinct parties that are absent from
-    $S$. For each such pair, choose either endpoint order and adjoin the
-    corresponding trivial source. The pairs are distinct, and every pair
-    occurs in exactly one of the original and added lists. Repeatedly
-    apply Lemma~\ref{thm:peps_remove_unit_pair_source} to remove the
-    added sources. This also covers empty and singleton party sets,
-    for which no distinct pair exists.
+    Let $U$ consist of the trivial sources, with either endpoint order, on the unordered pairs of distinct parties that are absent from
+    $S$. Lemma~\ref{thm:peps_remove_unit_pair_source} removes them one after the other.
 \end{proof}
 
 \begin{lemma}[Local factorization with every pair present]
@@ -95,27 +85,28 @@
     all belong to $P$. There is a normalized source list $T$ containing
     exactly one source on every unordered pair of distinct parties in
     $P$, and a contraction $B_p$ at each $p\in P$, such that
-    \begin{align}
+    \[
         U_{\rm out}F
-         & =\left(\bigotimes_{p\in P}B_p\right)
+        =\left(\bigotimes_{p\in P}B_p\right)
         U_{T,\rm in}P_{T,\mathcal H_{\rm in}}.
-        \label{eq:peps_complete_prepared_party_maps}
-    \end{align}
-    The identifications group registers by party in the prescribed order.
-    The input of $B_p$ consists of that party's original input registers
-    and its halves of the sources in $T$; its output consists of that
-    party's original output registers. A source in $T$ whose pair does not
+    \]
+    The identifications $U_{T,\rm in},U_{\rm out}$ group registers by party in the prescribed order. For three parties,
+    \begin{tnmath}
+        \[ U_{\rm out}F = \tn[axis=B_2]{ B_1 & & & B_2 & & & B_3 & & \\
+            \wire B_1.down_2, (2,-.3), (4,-.3), B_2.down_1 \\ \wire B_2.down_3, (6,-.3), (8,-.3), B_3.down_2 \\ \wire B_1.down_3, (3,.25), (7,.25), B_3.down_1 \\
+            T_{12} : dot, green, label=below \at (3,-.3) \\ T_{23} : dot, green, label=below \at (7,-.3) \\ T_{13} : dot, green, label=below right \at (5,.25) }\,U_{T,\rm in}\,. \]
+    \end{tnmath}
+    A source in $T$ whose pair does not
     occur among the original sources of $F$ has one-dimensional endpoint
     spaces.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_grouped_sources,thm:peps_complete_pair_sources,thm:peps_party_factorization}
-    First prepare and combine the sources of $F$ to obtain
+    Prepare the sources of $F$ first:
     $F=V\circ P_{S,\mathcal H_{\rm in}}$, with $V$ allowed and containing
     no sources. Complete $S$ to $T$ by
-    Lemma~\ref{thm:peps_complete_pair_sources}. The local maps removing
-    the added sources, followed by $V$, form another allowed composition
-    containing no sources. Collect its local maps by party using
+    Lemma~\ref{thm:peps_complete_pair_sources}. The removal of
+    the added sources, followed by $V$, contains no sources. Collect its local maps by party using
     Lemma~\ref{thm:peps_party_factorization}.
 \end{proof}

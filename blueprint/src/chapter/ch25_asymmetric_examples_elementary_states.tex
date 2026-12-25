@@ -1,26 +1,17 @@
 \section{The GHZ state as a compression target}%
 \label{sec:asymex_ghz}
 
-The Greenberger--Horne--Zeilinger (GHZ)
-state~\cite{GreenbergerHorneZeilinger1989,Greenberger1990Bell} is the
-equal superposition of the two constant product configurations; for
-$N>0$ sites, its unnormalized form on $(\C^2)^{\otimes N}$ is
-\begin{align}
+For $N>0$ sites, the unnormalized Greenberger--Horne--Zeilinger (GHZ)
+state~\cite{GreenbergerHorneZeilinger1989,Greenberger1990Bell} is
+\[
     \ket{\mathrm{GHZ}_N}
-     & =\ket{0}^{\otimes N}+\ket{1}^{\otimes N}.
-    \notag
-\end{align}
-In the product-state and GHZ conventions of
-Ref.~\cite[Appendix~A]{Cirac2021Matrix}, $\ket{0},\ket{1}$ form the
-orthonormal local basis, and as in
-Ref.~\cite[Appendix~A]{Cirac2021Matrix} and
-Definition~\ref{def:ghz_tensor}, the standard bond-two tensor generating
-this state is the direct sum $C_0\oplus C_1$ of two scalar sectors.
-By the multi-block compression theorem
-(Theorem~\ref{thm:asym_multiblock}), the upper-triangular bond-four
-source tensor $B$ of Definition~\ref{def:asymex_ghz} compresses onto
-those two sectors and satisfies
-$\ket{V^{(N)}(B)} = \ket{\mathrm{GHZ}_N}$ for all $N>0$.
+        =\ket{0}^{\otimes N}+\ket{1}^{\otimes N}.
+\]
+Its standard tensor (Ref.~\cite[Appendix~A]{Cirac2021Matrix} and
+Definition~\ref{def:ghz_tensor}) is the direct sum $C_0\oplus C_1$ of two scalar sectors.
+The upper-triangular bond-four tensor $B$ of Definition~\ref{def:asymex_ghz} generates the same state
+and compresses onto
+those two sectors.
 
 \begin{tntensors}
     \tndeclare{T,B}{mps, gray}
@@ -30,21 +21,14 @@ $\ket{V^{(N)}(B)} = \ket{\mathrm{GHZ}_N}$ for all $N>0$.
     \tndeclare{Q}{matrix, yellow}
 \end{tntensors}
 Throughout this section and the next, for a tensor $T=\{T^i\}_{i=0}^1$
-of bond dimension $D$, the periodic trace boundary defines
-\begin{align}
-    V^{(N)}(T)_\sigma
-     & =\tr(T^{\sigma(0)}\cdots T^{\sigma(N-1)}),
-    \label{eq:asymex_periodic_amplitude}          \\
-    \ket{V^{(N)}(T)}
-     & =\sum_{\sigma:\Fin{N}\to\{0,1\}}
-    V^{(N)}(T)_\sigma\ket{\sigma},
-    \notag
-\end{align}
+of bond dimension $D$ and $\sigma:\Fin{N}=\{0,\ldots,N-1\}\to\{0,1\}$,
 \begin{tnmath}
-    \[ V^{(N)}(T)_\sigma = \tn[trace]{ T : up=\sigma(0) & \cdots & T : up=\sigma(N-1) }, \]
+    \begin{equation}
+        V^{(N)}(T)_\sigma = \tn[trace]{ T : up=\sigma(0) & \cdots & T : up=\sigma(N-1) }\,,\qquad
+        \ket{V^{(N)}(T)} =\sum_{\sigma} V^{(N)}(T)_\sigma\ket{\sigma}.
+        \label{eq:asymex_periodic_amplitude}
+    \end{equation}
 \end{tnmath}
-where $\Fin{N}=\{0,\ldots,N-1\}$ for $N>0$, $\Fin{0}=\varnothing$,
-and $\ket{\sigma}=\bigotimes_{n=0}^{N-1}\ket{\sigma(n)}$.
 At $N=0$, the matrix product is $\Id_D$, so the unique coefficient is
 $D$ and the physical space is $\C$.
 For a word $w=(i_1,\ldots,i_{|w|})$, write
@@ -57,15 +41,14 @@ $T^w=T^{i_1}\cdots T^{i_{|w|}}$, with $T^\varnothing=\Id_D$.
     \uses{def:mps_tensor}
     On the alphabet $\{0,1\}$, define the scalar tensors $C_0,C_1$ and
     the standard GHZ tensor $G$ by
-    \begin{align}
-        C_0^0 & =(1),        & C_0^1 & =(0), \notag \\
-        C_1^0 & =(0),        & C_1^1 & =(1), \notag \\
+    \begin{align*}
+        C_0^0 & =(1),        & C_0^1 & =(0), \\
+        C_1^0 & =(0),        & C_1^1 & =(1), \\
         G^0   & =\diag(1,0), & G^1   & =\diag(0,1).
-        \notag
-    \end{align}
+    \end{align*}
     Thus $G^i=C_0^i\oplus C_1^i$, and both scalar tensors are normal.
-    The constructed source is the bond-dimension-four tensor
-    \begin{align}
+    The source is the bond-dimension-four tensor
+    \begin{align*}
         B^0
          & =\begin{pmatrix}
                 0 & 1 & 2 & 0 \\
@@ -81,27 +64,14 @@ $T^w=T^{i_1}\cdots T^{i_{|w|}}$, with $T^\varnothing=\Id_D$.
                 0 & 0 & 0 & 1 \\
                 0 & 0 & 0 & 0
             \end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
-Under the periodic trace boundary~(\ref{eq:asymex_periodic_amplitude}),
-Lemmas~\ref{thm:asymex_ghz_state} and~\ref{thm:asymex_ghz_norm} show
-that $B$ generates the same state and norm as the standard GHZ tensor at
-every positive length. Lemma~\ref{thm:asymex_ghz_compression} then
-compresses $B$ onto the two scalar sectors, while
-Lemma~\ref{thm:asymex_ghz_no_intertwiner} shows that no nonzero
-sitewise intertwiner exists for $C_0$.
-
-The source generates the GHZ state at every positive length, with the
-same amplitudes and the same norm as the standard tensor,
+At every positive length
 \begin{tnmath}
     \[ \ket{V^{(N)}(B)} = \tn[trace]{ B & \cdots & B } = \tn[trace]{ C_0 & \cdots & C_0 } + \tn[trace]{ C_1 & \cdots & C_1 }
-        = \ket{\mathrm{GHZ}_N}; \]
+        = \ket{\mathrm{GHZ}_N}\,. \]
 \end{tnmath}
-the two
-tensors differ only in their empty-length coefficients, which count
-their bond dimensions.
 
 \begin{lemma}[GHZ amplitudes and periodic vectors]
     \label{thm:asymex_ghz_state}
@@ -113,17 +83,15 @@ their bond dimensions.
     For $x\in\{0,1\}$, $C_x$ is the standard scalar GHZ sector,
     with $C_x^i=(\delta_{i,x})$. For every $N\geq0$ and configuration
     $\sigma:\Fin{N}\to\{0,1\}$,
-    \begin{align}
+    \begin{align*}
         V^{(N)}(C_x)_\sigma
          & =\begin{cases}
                 1, & \sigma(n)=x\text{ for every }n\in\Fin{N}, \\
                 0, & \text{otherwise},
-            \end{cases}
-        \notag                                             \\
+            \end{cases} \\
         V^{(N)}(G)_\sigma
          & =V^{(N)}(C_0)_\sigma+V^{(N)}(C_1)_\sigma.
-        \notag
-    \end{align}
+    \end{align*}
     For $N>0$, the source has the same amplitudes and vector:
     \begin{align}
         V^{(N)}(B)_\sigma
@@ -141,20 +109,10 @@ their bond dimensions.
 \begin{proof}
     \leanok
     \uses{thm:asymex_ghz_compression}
-    For a scalar tensor $T$ with $T^i=(t_i)$, induction on $N$ gives
-    $V^{(N)}(T)_\sigma=\prod_{n=0}^{N-1}t_{\sigma(n)}$.
-    Applying this to $C_x$ gives $\prod_n\delta_{\sigma(n),x}$.
-    For $G$, induction on $N$ gives
-    \begin{align}
-        G^{\sigma(0)}\cdots G^{\sigma(N-1)}
-         & =\diag\left(\prod_n\delta_{\sigma(n),0},
-        \prod_n\delta_{\sigma(n),1}\right).
-        \notag
-    \end{align}
-    Taking the trace proves the formula for $G$. For $N>0$, the
-    compression datum in Lemma~\ref{thm:asymex_ghz_compression} gives
+    The coefficient of $C_x$ is the product $\prod_n\delta_{\sigma(n),x}$ of its scalar entries, and
+    $G=C_0\oplus C_1$. For $N>0$, the
+    compression in Lemma~\ref{thm:asymex_ghz_compression} gives
     $V^{(N)}(B)_\sigma=\sum_{x=0}^1V^{(N)}(C_x)_\sigma$.
-    Equality of every coefficient gives equality of the vectors.
 \end{proof}
 
 \begin{lemma}[GHZ norm and the empty-length exception]
@@ -164,10 +122,9 @@ their bond dimensions.
     \leanok
     \uses{def:asymex_ghz}
     For every $N>0$,
-    \begin{align}
-        \left\|\ket{V^{(N)}(B)}\right\|^2 & =2.
-        \notag
-    \end{align}
+    \[
+        \left\|\ket{V^{(N)}(B)}\right\|^2 =2.
+    \]
     Thus the normalized vector is
     $2^{-1/2}(\ket{0}^{\otimes N}+\ket{1}^{\otimes N})$.
     The source and standard GHZ tensor do not generate equal vectors at
@@ -178,24 +135,11 @@ their bond dimensions.
 \begin{proof}
     \leanok
     \uses{thm:asymex_ghz_state}
-    For $N>0$, the configurations $0^N$ and $1^N$ are distinct.
-    By~(\ref{eq:asymex_ghz_amplitude}),
-    \begin{align}
-        \left\|\ket{V^{(N)}(B)}\right\|^2
-         & =\sum_\sigma\left|V^{(N)}(B)_\sigma\right|^2
-        =\sum_\sigma(\delta_{\sigma,0^N}+\delta_{\sigma,1^N})
-        =2.
-        \notag
-    \end{align}
+    For $N>0$, the configurations $0^N$ and $1^N$ are distinct, and by~(\ref{eq:asymex_ghz_amplitude}) both have
+    amplitude one.
     At length zero, the traces are $\tr(\Id_4)=4$ and
-    $\tr(\Id_2)=2$, which rules out equality at every length.
+    $\tr(\Id_2)=2$.
 \end{proof}
-
-The amplitude identity of Lemma~\ref{thm:asymex_ghz_state} rests on
-the compression of the source onto its two scalar sectors: because the
-source has bond dimension four while both sectors are scalar, two of its
-four diagonal positions are zero slots that enter the dimension count
-without contributing to positive-length periodic traces.
 
 \begin{lemma}[Compression of the two sectors]
     \label{thm:asymex_ghz_compression}
@@ -210,7 +154,7 @@ without contributing to positive-length periodic traces.
     zero slot. The compression pair of each sector satisfies, for every
     word,
     \begin{tnmath}
-        \[ \tn{ W_s & V_s } = \tn{ - : blue, heavy } \qquad\qquad \tn{ W_s & B & \cdots & B & V_s } = \tn{ C_s & \cdots & C_s } \]
+        \[ \tn{ W_s & V_s } = \tn{ - : blue, heavy }\,, \qquad\qquad \tn{ W_s & B & \cdots & B & V_s } = \tn{ C_s & \cdots & C_s }\,, \]
     \end{tnmath}
     and $4=1+1+2$.
     Here $V_s:\C\to\C^4$ and $W_s:\C^4\to\C$ are the coordinate
@@ -221,13 +165,10 @@ without contributing to positive-length periodic traces.
 \begin{proof}
     \leanok
     \uses{thm:asymex_explicit_gauge}
-    The gauge is the relabelling of the four bond coordinates by the four
-    slots, with no change of basis. The three matrix conditions of the
-    compression datum, block triangularity and the identification of the
-    matched and unmatched diagonal blocks, follow by checking the entries
-    of $B^0$ and $B^1$. Clauses~(iv), (v), and~(vii) of
-    Theorem~\ref{thm:asym_multiblock} then yield the word-level
-    compression pairs and the dimension count $4=1+1+2$.
+    The matrices $B^0,B^1$ are upper triangular, and their diagonals $(0,0,1,0)$ and $(1,0,0,0)$ are those of the four
+    slots, so no change of basis is needed. Clauses~(iv), (v), and~(vii) of
+    Theorem~\ref{thm:asym_multiblock} give the
+    compression pairs and the dimension count.
 \end{proof}
 
 \begin{lemma}[Periodic traces of the source]
@@ -241,16 +182,9 @@ without contributing to positive-length periodic traces.
 \begin{proof}
     \leanok
     \uses{thm:asymex_ghz_compression,prop:asym_compression_trace}
-    Applying Lemma~\ref{prop:asym_compression_trace} to the
-    two-slot compression datum of Lemma~\ref{thm:asymex_ghz_compression}
-    equates $\tr(B^w)$ with $\tr(C_0^w)+\tr(C_1^w)$ for every nonempty
-    word $w$.
+    Apply Lemma~\ref{prop:asym_compression_trace} to the
+    compression of Lemma~\ref{thm:asymex_ghz_compression}.
 \end{proof}
-
-The compression is genuinely a word-level statement. A sitewise
-intertwiner for a sector would be a vector fixed by one letter of the
-source and annihilated by the other; the following theorem shows that
-the sector $C_0$ admits none in either direction.
 
 \begin{lemma}[The first sector has no sitewise intertwiner]
     \label{thm:asymex_ghz_no_intertwiner}
@@ -261,9 +195,7 @@ the sector $C_0$ admits none in either direction.
     If a column vector $v\in\C^4$ satisfies $B^0v=v$ and $B^1v=0$,
     then $v=0$; if a row vector $u\in\C^4$ satisfies $uB^0=u$ and
     $uB^1=0$, then $u=0$. Both sitewise intertwiner spaces for the sector
-    $C_0$ therefore vanish, so the word-level compression of
-    Lemma~\ref{thm:asymex_ghz_compression} yields no nonzero
-    sitewise intertwiner in either direction.
+    $C_0$ therefore vanish, although the words of $B$ compress to those of $C_0$.
 \end{lemma}
 
 \begin{proof}
@@ -279,26 +211,10 @@ the sector $C_0$ admits none in either direction.
 \section{A product state from a repeated block}%
 \label{sec:asymex_repeated}
 
-As in the product-state construction of
-Ref.~\cite[Appendix~A]{Cirac2021Matrix}, a product state
-$\ket{\phi}^{\otimes N}$ is generated by a tensor of bond dimension one
-whose entries are the local amplitudes of $\ket{\phi}$. Here
-$\ket{\phi}=\ket{0}+2\ket{1}$, so the bond-one tensor $A$ has local
-amplitudes $(1,2)$. The direct sum $A\oplus A$ doubles every amplitude,
-and the upper-triangular source $B$ of Definition~\ref{def:asymex_repeated}
-generates the same vector:
-\begin{align}
-    \ket{V^{(N)}(B)}
-     & =\ket{V^{(N)}(A\oplus A)} = 2\ket{\phi}^{\otimes N}
-    =2(\ket{0}+2\ket{1})^{\otimes N}.
-    \label{eq:asymex_repeated_state_eq}
-\end{align}
-The tensors $A$ and $B$ in Definition~\ref{def:asymex_repeated} generate these
-states via the trace boundary~(\ref{eq:asymex_periodic_amplitude}); at $N=0$
-the tensor power is the scalar $1$. The example shows a target with a
-repeated block, where the compression theorem records the multiplicity
-of the block, and a source that is not gauge equivalent to the target
-even though the two generate equal periodic vectors at every length.
+As in Ref.~\cite[Appendix~A]{Cirac2021Matrix}, the product state
+$\ket{\phi}^{\otimes N}$ with
+$\ket{\phi}=\ket{0}+2\ket{1}$ is generated by a tensor $A$ of bond dimension one. The upper-triangular
+tensor $B$ below and $A\oplus A$ generate the same vectors at every length, but are not gauge equivalent.
 
 \begin{definition}[The scalar block and its Jordan extension]
     \label{def:asymex_repeated}
@@ -307,26 +223,22 @@ even though the two generate equal periodic vectors at every length.
     \uses{def:mps_tensor}
     The target is the scalar normal tensor $A^0=(1)$, $A^1=(2)$, taken
     twice as $C_s=A$ for $s\in\{0,1\}$, and the source is
-    \begin{align}
+    \begin{align*}
         B^0
          & =\begin{pmatrix}1&1\\0&1\end{pmatrix},
          &
         B^1
          & =\begin{pmatrix}2&0\\0&2\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
-Under the ordinary trace boundary,
-Lemmas~\ref{thm:asymex_repeated_state}
-and~\ref{thm:asymex_repeated_norm} evaluate the multiplicity factor in
-the product state and its norm, while
-Lemmas~\ref{thm:asymex_repeated_compression}
-and~\ref{thm:asymex_repeated_not_gauge} compress $B$ onto the two copies
-of $A$ and rule out any simultaneous similarity to the split tensor.
-
+With the trace~(\ref{eq:asymex_periodic_amplitude}), at every length $N\ge0$
 \begin{tnmath}
-    \[ \ket{V^{(N)}(B)} = \tn[trace]{ B & \cdots & B } = 2\, \tn[trace]{ A & \cdots & A } = 2\ket{V^{(N)}(A)} \]
+    \begin{equation}
+        \ket{V^{(N)}(B)} = \tn[trace]{ B & \cdots & B } = 2\, \tn[trace]{ A & \cdots & A } = \ket{V^{(N)}(A\oplus A)}
+        = 2(\ket{0}+2\ket{1})^{\otimes N}.
+        \label{eq:asymex_repeated_state_eq}
+    \end{equation}
 \end{tnmath}
 
 \begin{lemma}[Product-state amplitudes and multiplicity]
@@ -346,12 +258,12 @@ of $A$ and rule out any simultaneous similarity to the split tensor.
         \label{eq:asymex_repeated_amplitude}
     \end{align}
     Consequently,
-    \begin{align}
+    \begin{align*}
         \ket{V^{(N)}(A)}
-         & =(\ket{0}+2\ket{1})^{\otimes N}, \label{eq:asymex_repeated_A_state} \\
+         & =(\ket{0}+2\ket{1})^{\otimes N}, \\
         \ket{V^{(N)}(B)}
-         & =2\ket{V^{(N)}(A)}. \label{eq:asymex_repeated_B_state}
-    \end{align}
+         & =2\ket{V^{(N)}(A)}.
+    \end{align*}
     The factor two also holds at $N=0$, where the coefficients of $A$
     and $B$ are $1$ and $2$, respectively.
 \end{lemma}
@@ -359,13 +271,9 @@ of $A$ and rule out any simultaneous similarity to the split tensor.
 \begin{proof}
     \leanok
     \uses{thm:asymex_repeated_compression}
-    Induction on $N$ expresses the coefficient of the scalar tensor $A$
-    as the product of its scalar entries. Substituting $A^0=(1)$ and
-    $A^1=(2)$ gives the local amplitudes $a_0,a_1$. If $N>0$, the trace
-    identity in Lemma~\ref{thm:asymex_repeated_compression} gives
-    $V^{(N)}(B)_\sigma=2V^{(N)}(A)_\sigma$.
-    For $N=0$, this follows from $\tr(\Id_2)=2\tr(\Id_1)$.
-    Equality of the coefficients gives the vector identity.
+    The coefficient of $A$ is the product of its scalar entries. The factor two is
+    Lemma~\ref{thm:asymex_repeated_compression} for $N>0$ and
+    $\tr(\Id_2)=2\tr(\Id_1)$ for $N=0$.
 \end{proof}
 
 \begin{lemma}[Product-state norms]
@@ -374,11 +282,10 @@ of $A$ and rule out any simultaneous similarity to the split tensor.
     \leanok
     \uses{def:asymex_repeated}
     For every $N\geq0$,
-    \begin{align}
-        \left\|\ket{V^{(N)}(A)}\right\|^2 & =5^N, \notag \\
+    \begin{align*}
+        \left\|\ket{V^{(N)}(A)}\right\|^2 & =5^N, \\
         \left\|\ket{V^{(N)}(B)}\right\|^2 & =4\,5^N.
-        \notag
-    \end{align}
+    \end{align*}
     Both tensors therefore give the same normalized product vector,
     $((\ket{0}+2\ket{1})/\sqrt{5})^{\otimes N}$.
 \end{lemma}
@@ -386,33 +293,14 @@ of $A$ and rule out any simultaneous similarity to the split tensor.
 \begin{proof}
     \leanok
     \uses{thm:asymex_repeated_state}
-    Substituting the amplitudes $a_0=1$ and $a_1=2$
-    from~(\ref{eq:asymex_repeated_amplitude}) and factoring the sum over
-    the configuration basis gives
-    \begin{align}
-        \left\|\ket{V^{(N)}(A)}\right\|^2
-         & =\sum_\sigma\prod_{n=0}^{N-1}|a_{\sigma(n)}|^2
-        =\prod_{n=0}^{N-1}(|a_0|^2+|a_1|^2)
-        =5^N.
-        \notag
-    \end{align}
-    The vector identity in Lemma~\ref{thm:asymex_repeated_state}
-    multiplies the squared norm by $|2|^2=4$.
+    By~(\ref{eq:asymex_repeated_amplitude}) the squared norm of the first vector is
+    $(|a_0|^2+|a_1|^2)^N=5^N$, and the second vector is twice the first.
 \end{proof}
 
 \subsection{Compression and the absence of a gauge}
 
-By~(\ref{eq:asymex_repeated_state_eq}), the source $B$ and the split
-target $A\oplus A$ satisfy $\ket{V^{(N)}(B)}=\ket{V^{(N)}(A\oplus A)}$
-at all lengths $N\geq0$. Even though
-Lemma~\ref{thm:asymex_repeated_compression} gives
-$\tr(B^w)=2\tr(A^w)$ for every nonempty word $w$,
-Lemma~\ref{thm:asymex_repeated_not_gauge} shows that $B$ and
-$A\oplus A$ are not gauge equivalent: no invertible $X$ satisfies
-$B^i=X(A^i\oplus A^i)X^{-1}$ for both letters. Instead, the compression
-theorem acts on the two diagonal copies of $A$ to produce the trace
-identity $\tr(B^w)=2\tr(A^w)$ underlying the factor two
-in~(\ref{eq:asymex_repeated_amplitude}).
+The equality~(\ref{eq:asymex_repeated_state_eq}) comes from a compression and not from a gauge
+transformation.
 
 \begin{lemma}[Compression onto the two copies]
     \label{thm:asymex_repeated_compression}
@@ -426,7 +314,7 @@ in~(\ref{eq:asymex_repeated_amplitude}).
     and $W_s:\C^2\to\C$ be the inclusion and projection of coordinate $s$.
     Each coordinate pair compresses its copy, for every word:
     \begin{tnmath}
-        \[ \tn{ W_s & V_s } = \tn{ - : blue, heavy } \qquad\qquad \tn{ W_s & B & \cdots & B & V_s } = \tn{ A & \cdots & A } \]
+        \[ \tn{ W_s & V_s } = \tn{ - : blue, heavy }\,, \qquad\qquad \tn{ W_s & B & \cdots & B & V_s } = \tn{ A & \cdots & A }\,. \]
     \end{tnmath}
     Also, $\tr(B^w)=2\tr(A^w)$ for every nonempty word.
 \end{lemma}
@@ -435,12 +323,9 @@ in~(\ref{eq:asymex_repeated_amplitude}).
     \leanok
     \uses{prop:asym_compression_trace}
     Both matrices are upper triangular with both diagonal entries equal to
-    the corresponding scalar of $A$, which verifies the three
-    matrix conditions. Clauses~(iv) and~(v) of
-    Theorem~\ref{thm:asym_multiblock} then yield the coordinate
-    compression pairs, and Lemma~\ref{prop:asym_compression_trace}
-    applied to the two equal slots gives $\tr(B^w)=2\tr(A^w)$ for every
-    nonempty word $w$.
+    the corresponding scalar of $A$. Clauses~(iv) and~(v) of
+    Theorem~\ref{thm:asym_multiblock} give the
+    compression pairs, and Lemma~\ref{prop:asym_compression_trace} the trace.
 \end{proof}
 
 \begin{lemma}[No invertible gauge onto the repeated target]
@@ -462,9 +347,9 @@ in~(\ref{eq:asymex_repeated_amplitude}).
 
 \subsection{A Jordan extension detected by a boundary}
 
-A Jordan extension of a repeated block of arbitrary bond dimension shares
-every periodic trace with the direct sum of two copies of the block, while a
-single boundary matrix $Q$ detects it:
+A Jordan extension of a repeated block of arbitrary bond dimension has the
+periodic traces of the direct sum of two copies of the block, but a
+boundary matrix $Q$ detects it.
 
 \begin{definition}[Jordan extension and split tensor]
     \label{def:asymex_jordan}
@@ -475,20 +360,15 @@ single boundary matrix $Q$ detects it:
     \leanok
     Let $A=\{A^i\}_{i=0}^{d-1}$ be any tensor with $A^i\in\MN{D}$.
     In the standard two-block coordinates on $\C^{D+D}$, set
-    \begin{align}
-        B^i & =\begin{pmatrix}A^i&A^i\\0&A^i\end{pmatrix}, \\
-        C^i & =\begin{pmatrix}A^i&0\\0&A^i\end{pmatrix},   \\
+    \begin{align*}
+        B^i & =\begin{pmatrix}A^i&A^i\\0&A^i\end{pmatrix}, &
+        C^i & =\begin{pmatrix}A^i&0\\0&A^i\end{pmatrix}, &
         Q   & =\begin{pmatrix}0&0\\\Id&0\end{pmatrix}.
-    \end{align}
-    Thus $C=A\oplus A$. For any word $w$, write $A^w$ for its
+    \end{align*}
+    For any word $w$, write $A^w$ for its
     ordered matrix product, with $A^\varnothing=\Id$.
 \end{definition}
 
-Lemma~\ref{thm:asymex_jordan_traces} compares the ordinary trace with
-the boundary insertion $Q$, and
-Lemma~\ref{thm:asymex_jordan_detection} shows that whenever some
-nonempty word of $A$ has nonzero trace, the insertion $Q$ distinguishes
-$B$ from $C$ despite their identical periodic traces.
 
 \begin{lemma}[Word products and boundary traces]
     \label{thm:asymex_jordan_traces}
@@ -501,29 +381,28 @@ $B$ from $C$ despite their identical periodic traces.
     \leanok
     \uses{def:asymex_jordan}
     Every word $w$, including the empty word, satisfies
-    \begin{align}
-        B^w       & =\begin{pmatrix}A^w&|w|A^w\\0&A^w\end{pmatrix}, \\
+    \begin{align*}
+        B^w       & =\begin{pmatrix}A^w&|w|A^w\\0&A^w\end{pmatrix}, &
         C^w       & =\begin{pmatrix}A^w&0\\0&A^w\end{pmatrix},
-    \end{align}
+    \end{align*}
+    and hence, on $n=|w|$ sites,
     \begin{tnmath}
-        \begin{align*}
-            \tr(B^w) &= \tn[trace]{ B & \cdots & B } = \tn[trace]{ C & \cdots & C } = 2\, \tn[trace]{ A & \cdots & A } = 2\tr(A^w), \\
-            \tr(QB^w) &= \tn[trace]{ Q & B & \cdots & B } = |w|\, \tn[trace]{ A & \cdots & A } = |w|\tr(A^w), \\
-            \tr(QC^w) &= \tn[trace]{ Q & C & \cdots & C } = 0.
-        \end{align*}
+        \begin{gather*}
+            \tn[trace]{ B & \cdots & B } = \tn[trace]{ C & \cdots & C } = 2\, \tn[trace]{ A & \cdots & A }\,, \\
+            \tn[trace]{ Q & B & \cdots & B } = n\, \tn[trace]{ A & \cdots & A }\,, \qquad
+            \tn[trace]{ Q & C & \cdots & C } = 0\,.
+        \end{gather*}
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:asymex_jordan}
-    By induction on $w$, the empty word evaluates to the identity matrix,
-    and prepending a letter $i$ changes the upper-right block of $B^w$
+    By induction on $w$:
+    prepending a letter $i$ changes the upper-right block of $B^w$
     to $A^i(|w|A^w)+A^iA^w=(|w|+1)A^iA^w$.
-    The split product retains zero off-diagonal blocks.
-    Taking the sum of the diagonal-block traces proves the periodic
-    formulas. Multiplication by $Q$ puts the upper-right word block
-    in the lower-right block, giving the two boundary formulas.
+    Multiplication by $Q$ puts the upper-right block
+    in the lower-right one.
 \end{proof}
 
 \begin{lemma}[Equal periodic traces and different boundary families]
@@ -541,10 +420,6 @@ $B$ from $C$ despite their identical periodic traces.
 \begin{proof}
     \leanok
     \uses{thm:asymex_jordan_traces}
-    The periodic traces agree by
-    Lemma~\ref{thm:asymex_jordan_traces}.
-    At the specified word $w$, the boundary traces are
-    $|w|\tr(A^w)\neq0$ and zero, respectively.
-    Equality of the boundary functions would imply equality at $w$,
-    a contradiction.
+    By Lemma~\ref{thm:asymex_jordan_traces} the periodic traces agree, and at $w$
+    the boundary traces are $|w|\tr(A^w)\neq0$ and zero.
 \end{proof}

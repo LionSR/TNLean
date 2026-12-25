@@ -16,9 +16,8 @@ describe products whose result is a sum of normal blocks. In this section all
 the operators and states involved may have several blocks. The blocks may be
 repeated, periodic, or equal up to a phase, and nothing is blocked. Admissible
 tensors and reductions are those of Section~\ref{sec:asym_arbitrary}; for
-matrix product operators the pair of physical indices is one letter. Write
-$T\cdot S$ for the stacked tensor, $(T\cdot S)^{ij}=\sum_mT^{im}\otimes S^{mj}$,
-and $T\cdot A$ for the action tensor, $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$,
+matrix product operators the pair of physical indices is one letter. The
+stacked tensor and the action tensor are
 \begin{tnmath}
     \[ (T\cdot S)^{ij} = \tn{ T : up=i \\ S : down=j }, \qquad\qquad (T\cdot A)^i = \tn{ T : up=i \\ A }. \]
 \end{tnmath}
@@ -231,7 +230,6 @@ fails: the periodic operator of a single block may be singular.
     \uses{def:asym_gauge_related,thm:asym_arbitrary_reduction_exists,def:mpdo_operator_product}
     Let $(T_a)$ be a finite family of admissible matrix product operator
     tensors of bond dimensions $D_a$, pairwise not gauge related, with
-    $O_N(T_a)\,O_N(T_b)=\sum_cf_{ab}^c\,O_N(T_c)$,
     \begin{tnmath}
         \[ \tn[trace]{ T_a & \cdots & T_a \\ T_b & \cdots & T_b } = \sum_c f_{ab}^c\, \tn[trace]{ T_c & \cdots & T_c }, \]
     \end{tnmath}
