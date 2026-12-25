@@ -10,6 +10,7 @@ public import QICLean.Channel.Choi.Rectangular
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
+import QICLean.Channel.KrausMap.ChoiResidual
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferencePreparation
@@ -277,15 +278,10 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
         IsPreparedInDepth (Geometry.ring N) T (fun x => ψ x) ∧
         1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)⟫_ℂ‖ ≤ ε := by
   classical
-  obtain ⟨τ₀, hτ₀, hτ₀tr, _⟩ := hwindow s 0 (by omega)
+  obtain ⟨τ₀, -, hτ₀tr, hc₀⟩ := hwindow s 0 (by omega)
   have := Matrix.neZero_of_trace_eq_one hτ₀tr
-  have hη1 : η ≤ 1 := by
-    have hg := norm_gram_block_sub_transport_le_of_window_domination
-      (A s) s η (htp s) (hwindow s) τ₀ hτ₀ hτ₀tr
-    have hD : (0 : ℝ) < D := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne D))
-    have hp : 0 ≤ 2 * D * (1 - η) :=
-      (norm_nonneg _).trans (by simpa only [Nat.div_self hs, pow_one] using hg)
-    exact sub_nonneg.mp ((mul_nonneg_iff_of_pos_left (mul_pos two_pos hD)).mp hp)
+  have hη1 : η ≤ 1 := Matrix.le_one_of_choi_domination _
+    (MPSChainTensor.trace_transferMap_eval _ fun i => htp s _) τ₀ hτ₀tr η hc₀
   have hρhalf : 1 / 2 ≤ 1 - η / 2 := by linarith
   have hρ0 : 0 < 1 - η / 2 := by linarith
   have hρ1 : 1 - η / 2 < 1 := by linarith
