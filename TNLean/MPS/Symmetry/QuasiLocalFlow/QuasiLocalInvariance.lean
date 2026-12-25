@@ -14,7 +14,7 @@ import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeFamilyTransport
 /-!
 # The cohomology class of a matrix product state under symmetric quasi-local unitaries
 
-Two symmetric injective matrix product states whose periodic states on arbitrarily long rings are
+Two symmetric normal matrix product states whose periodic states on arbitrarily long rings are
 carried into each other, with an arbitrarily small error, by quasi-local unitaries that commute
 with the symmetry have virtual projective representations with the same class in `H²(G, ℂˣ)`.
 
@@ -102,7 +102,7 @@ structure IsSymmetricCutFactorization {G : Type*} (u : G → Matrix (Fin d) (Fin
       (graphBall (SimpleGraph.cycleGraph N) b r'), ‖U * U' * O * (U * U')ᴴ - O'‖ ≤ ε * ‖O‖
 
 /-- **Transformation by symmetric quasi-local unitaries.** For every error `ε > 0` and every
-distance `ℓ` there are a ring, an arc `[a, b]` and radii `r ≤ r'` such that the balls of radius
+distance `ℓ` there are a ring, an arc `[a, b]` and radii `ℓ ≤ r ≤ r'` such that the balls of radius
 `r'` about `a` and `b` have at least `ℓ` sites between them on both sides, and there are operators
 `U`, `U'`, `K₁`, `K₂` as in `IsSymmetricCutFactorization` such that `U U' K₁ K₂` maps the
 normalized periodic state of `A` to within `ε` of the normalized periodic state of `B`, up to a
@@ -111,7 +111,7 @@ def IsSymmetricQuasiLocalTransform {G : Type*} (u : G → Matrix (Fin d) (Fin d)
     (A : MPSTensor d D) (B : MPSTensor d D') : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ ℓ : ℕ, ∃ (N : ℕ) (a b : Fin N) (r r' : ℕ)
     (U U' K₁ K₂ : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ) (θ : ℂ),
-    a.val + 1 + 2 * r' + ℓ ≤ b.val ∧ b.val + 1 + 2 * r' + ℓ ≤ a.val + N ∧ r ≤ r' ∧
+    a.val + 1 + 2 * r' + ℓ ≤ b.val ∧ b.val + 1 + 2 * r' + ℓ ≤ a.val + N ∧ ℓ ≤ r ∧ r ≤ r' ∧
       IsSymmetricCutFactorization u a b r r' ε U U' K₁ K₂ ∧ ‖θ‖ = 1 ∧
       ‖toEuclideanLin (U * U' * (K₁ * K₂)) (normalizedMPVState A N) -
         θ • normalizedMPVState B N‖ ≤ ε
@@ -134,12 +134,12 @@ end IsSymmetricCutFactorization
 namespace IsSymmetricQuasiLocalTransform
 
 /-- **The coboundary relation of two states related by symmetric quasi-local unitaries.** Let `A`
-and `B` be injective tensors with `rotatePhysical (u g) A = χ g V_g A V_g⁻¹`,
+and `B` be normal tensors with `rotatePhysical (u g) A = χ g V_g A V_g⁻¹`,
 `V_h V_g = ω g h V_{g h}`, and `rotatePhysical (u g) B = χ' g W_g B W_g⁻¹`,
 `W_h W_g = ω' g h W_{g h}`. If symmetric quasi-local unitaries carry the periodic states of `A` to
 those of `B`, then `c g c h ω g h = ω' g h c (g h)` for some nonzero scalars `c g`. -/
 theorem exists_factor_eq {G : Type*} [Group G] [NeZero D] [NeZero D'] {A : MPSTensor d D}
-    {B : MPSTensor d D'} (hA : Kraus.IsInjective A) (hB : Kraus.IsInjective B)
+    {B : MPSTensor d D'} (hA : Kraus.IsNormal A) (hB : Kraus.IsNormal B)
     {u : G →* Matrix (Fin d) (Fin d) ℂ} (huu : ∀ g, u g ∈ unitaryGroup (Fin d) ℂ)
     {χ χ' : G →* ℂ} {V : G → GL (Fin D) ℂ} {W : G → GL (Fin D') ℂ} {ω ω' : G → G → ℂ}
     (hu : ∀ g, rotatePhysical (u g) A = fun i ↦
@@ -153,11 +153,12 @@ theorem exists_factor_eq {G : Type*} [Group G] [NeZero D] [NeZero D'] {A : MPSTe
     (h : IsSymmetricQuasiLocalTransform u A B) :
     ∃ c : G → ℂ, (∀ g, c g ≠ 0) ∧ ∀ g g', c g * c g' * ω g g' = ω' g g' * c (g * g') := by
   -- a sequence of rings with vanishing errors and diverging distances
-  choose N a b r r' U U' K₁ K₂ θ hab hba hr hcut hθ hAB using
-    fun n : ℕ ↦ h (1 / ((n : ℝ) + 1)) (by positivity) (n + 1)
+  obtain ⟨S, hS, hA⟩ := hA
+  obtain ⟨S', hS', hB⟩ := hB
+  choose N a b r r' U U' K₁ K₂ θ hab hba hℓ hr hcut hθ hAB using
+    fun n : ℕ ↦ h (1 / ((n : ℝ) + 1)) (by positivity) (n + (1 + 2 * S + 2 * S'))
   have hε : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
-  have hlt : ∀ n, a n < b n := fun n ↦ by have := hab n; rw [Fin.lt_def]; omega
   have hreg : ∀ g n, regionOp (u g) (Finset.Icc (a n) (b n)) ∈
       unitaryGroup (Fin (N n) → Fin d) ℂ := fun g n ↦ regionOp_mem_unitaryGroup (huu g) _
   have huT : ∀ (x : ∀ n, Fin (N n)) (s : ℕ → ℕ) g n, ∀ P ∈ ballAlgebra d (x n) (s n),
@@ -170,7 +171,9 @@ theorem exists_factor_eq {G : Type*} [Group G] [NeZero D] [NeZero D'] {A : MPSTe
     exact toEuclideanCLM_mem_ballAlgebra
       (regionOp_conj_mem_supportedOperators (huu g) (Finset.Icc (a n) (b n)) _ hP)
   -- the edge operators of `A`, dressed by `K₁` and `K₂`
-  obtain ⟨L, R, hLR⟩ := exists_isApproxEdgeFamily (l := atTop) (r := r) hA huu hu hV hlt
+  obtain ⟨L, R, hLR⟩ := exists_isApproxEdgeFamily (l := atTop) (a := a) (b := b) (r := r) hS hA huu
+    hu hV
+    (fun n ↦ by have := hℓ n; omega) (fun n ↦ by have := hab n; omega)
   have hdress := hLR.dress
     (K₁ := fun n ↦ toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (K₁ n))
     (K₂ := fun n ↦ toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (K₂ n))
@@ -234,8 +237,9 @@ theorem exists_factor_eq {G : Type*} [Group G] [NeZero D] [NeZero D'] {A : MPSTe
   choose R' hR'm hR'b hR' using fun g ↦ approx b (fun n ↦ (hcut n).conj_right) _
     (hdress.right_mem g) (hdress.norm_right_le g)
   -- the states of `B` cluster
-  have hcluster := isClusteringFamily_normalizedMPVState (l := atTop) (r := r') hB
-    (tendsto_add_atTop_nat 1) (fun n ↦ Nat.le_add_left 1 n) hab hba
+  have hcluster := isClusteringFamily_normalizedMPVState (l := atTop) (r := r') hS' hB
+    (fun n ↦ by have := hab n; have := (b n).isLt; omega) (tendsto_add_atTop_nat _)
+    (fun n ↦ by omega) hab hba
   have hAB' : ∀ n, ‖toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (U n * U' n)
       ((toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (K₁ n) *
         toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (K₂ n)) (normalizedMPVState A (N n))) -
@@ -253,13 +257,15 @@ theorem exists_factor_eq {G : Type*} [Group G] [NeZero D] [NeZero D'] {A : MPSTe
     (squeeze_zero (fun _ ↦ norm_nonneg _) hAB' hε)
     hL'm hR'm hL'b hR'b hL' hR'
   -- comparison with the edge operators of `B`
-  obtain ⟨L₀, R₀, hB₀⟩ := exists_isApproxEdgeFamily (l := atTop) (r := r') hB huu hu' hW hlt
+  obtain ⟨L₀, R₀, hB₀⟩ := exists_isApproxEdgeFamily (l := atTop) (a := a) (b := b) (r := r') hS' hB
+    huu hu' hW
+    (fun n ↦ by have := hℓ n; have := hr n; omega) (fun n ↦ by have := hab n; omega)
   exact hfam.exists_factor_eq hcluster (fun g n ↦ toEuclideanCLM_mem_unitary (hreg g n))
     (huT a r') hB₀
 
 open groupCohomology ScalarCohomology in
-/-- **The class of a symmetric injective matrix product state is invariant under symmetric
-quasi-local unitaries.** Let `A` and `B` be injective tensors on the same physical space, symmetric
+/-- **The class of a symmetric normal matrix product state is invariant under symmetric
+quasi-local unitaries.** Let `A` and `B` be normal tensors on the same physical space, symmetric
 under the same on-site unitary representation `u` of a group `G`, up to characters, with virtual
 projective representations `ρ` and `ρ'`. If on arbitrarily long rings symmetric quasi-local
 unitaries carry the periodic state of `A` to that of `B` with arbitrarily small error, in the sense
@@ -270,7 +276,7 @@ Compare Ogata, arXiv:1810.01045, for the invariance along gapped symmetric paths
 the infinite chain, and Schuch, Pérez-García and Cirac, arXiv:1010.3732, Section II.F, for
 matrix product states. -/
 theorem cohomologousTo {G : Type} [Group G] {A : MPSTensor d D} {B : MPSTensor d D'}
-    (hA : Kraus.IsInjective A) (hB : Kraus.IsInjective B) (hD : 0 < D) (hD' : 0 < D')
+    (hA : Kraus.IsNormal A) (hB : Kraus.IsNormal B) (hD : 0 < D) (hD' : 0 < D')
     {u : G →* Matrix (Fin d) (Fin d) ℂ} (huu : ∀ g, u g ∈ unitaryGroup (Fin d) ℂ)
     {χ χ' : G →* ℂ} {ω ω' : ScalarCocycle G} {ρ : ProjectiveRepresentation (D := D) ω}
     {ρ' : ProjectiveRepresentation (D := D') ω'}

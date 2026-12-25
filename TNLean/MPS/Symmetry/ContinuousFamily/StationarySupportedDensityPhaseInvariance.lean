@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Isometry.SupportedIsometricCompression
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import QICLean.Channel.Irreducible.Basic
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import QICLean.Channel.KrausMap.KrausCornerCompression
 import QICLean.Channel.FixedPoint.Stationary.SupportInvariance

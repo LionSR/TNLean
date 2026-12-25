@@ -2,7 +2,7 @@
 \label{sec:spt_quasilocal_flow}
 %% ---------------------------------------------------------
 
-This section proves that the class in $H^2(G,\C^\times)$ of an injective
+This section proves that the class in $H^2(G,\C^\times)$ of a normal
 matrix product state is the same for two states that symmetric quasi-local
 unitaries carry into each other on arbitrarily long rings, up to errors that
 tend to zero (Theorem~\ref{thm:spt_quasilocal_invariance}). Consequently
@@ -40,20 +40,23 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     \label{eq:spt_flow_covariance}
 \end{align}
 
-\begin{lemma}[Edge operators of a symmetric injective tensor]
+\begin{lemma}[Edge operators of a symmetric normal tensor]
     \label{lem:spt_edge_operators}
     \lean{MPSTensor.exists_isLeftEdgeOp, MPSTensor.exists_isRightEdgeOp,
         MPSTensor.regionOp_Icc_mulVec_mpv,
-        MPSTensor.regionOp_conj_placeAt_mul_mulVec_mpv}
+        MPSTensor.rotatePhysical_piKronecker_block,
+        MPSTensor.regionOp_conj_placeAlong_mul_mulVec_mpv}
     \leanok
-    \uses{def:injective,def:twisted_tensor,def:projective_rep}
-    Let $A$ be injective with
+    \uses{def:l_blk_injective,def:twisted_tensor,def:projective_rep}
+    Let the products $A^\sigma=A^{\sigma_1}\cdots A^{\sigma_S}$ of $S\geq1$
+    letters span $\MN{D}$, and let
     $\widetilde A_g^i=\chi(g)V_gA^iV_g^{-1}$ and
-    $V_hV_g=\omega(g,h)V_{gh}$. There are one-site operators $L_g$ and $R_g$,
-    independent of $N$, with
-    $\sum_j(L_g)_{ij}A^j=V_gA^i$ and $\sum_j(R_g)_{ij}A^j=A^iV_g^{-1}$. For
-    sites $a<b$ and the arc $I=\{a,\ldots,b\}$, with $L_g$ acting at $a$ and
-    $R_g$ at $b$,
+    $V_hV_g=\omega(g,h)V_{gh}$. There are operators $L_g$ and $R_g$ on $S$
+    consecutive sites, independent of $N$, with
+    $\sum_\tau(L_g)_{\sigma\tau}A^\tau=V_gA^\sigma$ and
+    $\sum_\tau(R_g)_{\sigma\tau}A^\tau=A^\sigma V_g^{-1}$. For an arc
+    $I=\{a,\ldots,b\}$ of at least $2S$ sites, with $L_g$ acting on the first
+    $S$ sites of $I$ and $R_g$ on the last $S$ sites,
     \begin{align}
         u_I(g)\ket{V^{(N)}(A)}
          & =\chi(g)^{|I|}\,L_gR_g\ket{V^{(N)}(A)},
@@ -65,27 +68,26 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
 \end{lemma}
 
 \begin{proof}\leanok
-    The letters of an injective tensor span $\MN{D}$, so every tensor with $d$
-    letters of the same size is $\sum_jM_{ij}A^j$ for some matrix $M$. This
-    gives $L_g$ and $R_g$. Applying $u_I(g)$ replaces the letters at the sites
-    of $I$ by $\chi(g)V_gA^iV_g^{-1}$, and the matrices cancel on every bond
-    inside $I$. The letter at $a$ becomes $V_gA^i$ and the letter at $b$
-    becomes $A^iV_g^{-1}$, which is (\ref{eq:spt_edge_action}).
-    For (\ref{eq:spt_edge_law}), $u_I(g)L_hu_I(g)^\dagger$ is the operator
-    $u(g)L_hu(g)^\dagger$ at the site $a$. In
-    $u(g)L_hu(g)^\dagger L_g$ the letter $A^i$ becomes
-    $V_hV_gA^i=\omega(g,h)V_{gh}A^i$.
+    The products $A^\sigma$ span $\MN{D}$, so every family of matrices of the
+    same size indexed by the words $\sigma$ is
+    $\sum_\tau M_{\sigma\tau}A^\tau$ for some matrix $M$. This gives $L_g$ and
+    $R_g$. Applying $u_I(g)$ replaces the letters at the sites of $I$ by
+    $\chi(g)V_gA^iV_g^{-1}$, and the matrices cancel on every bond inside $I$.
+    The product of the first $S$ letters becomes $V_gA^\sigma$ and that of the
+    last $S$ letters becomes $A^\sigma V_g^{-1}$, which is
+    (\ref{eq:spt_edge_action}). For (\ref{eq:spt_edge_law}),
+    $u_I(g)L_hu_I(g)^\dagger$ is the operator
+    $u(g)^{\otimes S}L_h(u(g)^{\otimes S})^\dagger$ on the first $S$ sites. In
+    $u(g)^{\otimes S}L_h(u(g)^{\otimes S})^\dagger L_g$ the product $A^\sigma$
+    becomes $V_hV_gA^\sigma=\omega(g,h)V_{gh}A^\sigma$.
 \end{proof}
 
 \begin{lemma}[Clustering between two balls]
     \label{lem:spt_ball_clustering}
-    \lean{MPSTensor.exists_norm_physicalObservableTransfer_le,
-        MPSTensor.exists_norm_trace_transfer_sub_mul_le,
-        MPSTensor.exists_norm_mpvExpectation_windows_le,
-        MPSTensor.exists_norm_mpvExpectation_mul_sub_mul_le_graphBall}
+    \lean{MPSTensor.exists_norm_mpvExpectation_mul_sub_mul_le_graphBall}
     \leanok
-    \uses{def:injective}
-    Let $A$ be injective with $D\geq1$. There are $C>0$ and $0<q<1$ such that,
+    \uses{def:normal}
+    Let $A$ be normal with $D\geq1$. There are $C>0$ and $0<q<1$ such that,
     for all $N$ and $k$, all $\ell\geq1$, all sites $a,b$ whose balls of radius
     $k$ have at least $\ell$ sites between them on both sides, and all
     operators $P$ on $B_k(a)$ and $Q$ on $B_k(b)$,
@@ -98,23 +100,14 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
 \end{lemma}
 
 \begin{proof}\leanok
-    Pass to the trace-preserving gauge, with fixed point $\varrho$ of trace
-    one, and rotate the ring so that the balls lie in windows of $w$ sites
-    that do not wrap around it. Let $\E_X$ be the transfer map with $X$
-    inserted on $w$ sites. The entries of $\E_X(Z)$ are combinations, with
-    coefficients the entries of $Z$, of matrix elements of $X$ between
-    vectors of norm at most one, so $\|\E_X\|\leq c\|X\|$ with $c$ independent of
-    $w$. Put
-    $\tau(X,Y)=\tr(\E_X\E_A^{g}\E_Y\E_A^{h})$ for windows separated by $g$ and
-    $h$ sites. Since $\E_A^n=\mc P+O(q^n)$ with
-    $\mc P(Z)=\tr(Z)\varrho$,
-    \begin{align}
-        \tau(X,Y) & =\tr\E_X(\varrho)\,\tr\E_Y(\varrho)+O(q^g+q^h)
-        \notag
-    \end{align}
-    for $\|X\|,\|Y\|\leq1$, uniformly in $w$. The expectations are
-    $\tau(X,Y)/\tau(\Id,\Id)$, $\tau(X,\Id)/\tau(\Id,\Id)$ and
-    $\tau(\Id,Y)/\tau(\Id,\Id)$, and $\tr\E_\Id(\varrho)=1$.
+    \uses{lem:ldp_window_averages}
+    Multiplying $A$ by a scalar and an invertible gauge transformation change
+    neither side, so $A$ may be taken in the trace-preserving gauge. The state
+    is invariant under rotations of the ring. Rotate the ring so that the two
+    balls lie in windows of $2k+1$ sites that do not wrap around it. For
+    operators of norm at most one the bound is
+    Lemma~\ref{lem:ldp_window_averages}(3), and the general case follows by
+    linearity.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the factors of an approximate product]
@@ -174,8 +167,8 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
         \label{eq:spt_cut_quasilocal}
     \end{align}
     Symmetric quasi-local unitaries \emph{transform $A$ into $B$} if for all
-    $\varepsilon>0$ and $\ell$ there are $N$, $a<b$ and $r\leq r'$ such that
-    $B_{r'}(a)$ and $B_{r'}(b)$ have at least $\ell$ sites between them on
+    $\varepsilon>0$ and $\ell$ there are $N$, $a<b$ and $\ell\leq r\leq r'$
+    such that $B_{r'}(a)$ and $B_{r'}(b)$ have at least $\ell$ sites between them on
     both sides, and a symmetric unitary factorized at the ends of $I$ with
     these data and a phase $\theta$ satisfying
     \begin{align}
@@ -190,8 +183,8 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     \lean{MPSTensor.IsSymmetricQuasiLocalTransform.cohomologousTo,
         MPSTensor.IsSymmetricQuasiLocalTransform.exists_factor_eq}
     \leanok
-    \uses{def:spt_quasilocal_transform,def:injective,def:h2_cx,def:projective_rep}
-    Let $A$ and $B$ be injective tensors of positive bond dimension with the
+    \uses{def:spt_quasilocal_transform,def:normal,def:h2_cx,def:projective_rep}
+    Let $A$ and $B$ be normal tensors of positive bond dimension with the
     same physical space, symmetric under $u$ in the sense of
     (\ref{eq:spt_flow_covariance}) with virtual representations $\rho_A$,
     $\rho_B$ and characters $\chi_A$, $\chi_B$. If symmetric quasi-local
@@ -204,7 +197,8 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     Choose rings with $\varepsilon_n\to0$ and $\ell_n\to\infty$, and let
     $L_g$, $R_g$ be the edge operators of $A$ from
     Lemma~\ref{lem:spt_edge_operators}, with the factor $\chi_A(g)^{|I|}$, of
-    modulus one, absorbed in $L_g$. Put
+    modulus one, absorbed in $L_g$. For large $n$ the balls $B_r(a)$ and
+    $B_r(b)$ contain the $S$ sites on which they act. Put
     \begin{align}
         L_g'' & =u_I(g)K_1u_I(g)^\dagger L_gK_1^\dagger,
               &
@@ -273,7 +267,7 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     \label{cor:spt_symmetric_circuit_invariance}
     \lean{MPSTensor.cohomologousTo_of_isSymmetricCircuit}
     \leanok
-    \uses{def:spt_symmetric_circuit,def:injective,def:h2_cx,def:projective_rep}
+    \uses{def:spt_symmetric_circuit,def:normal,def:h2_cx,def:projective_rep}
     Let $A$ and $B$ be as in Theorem~\ref{thm:spt_quasilocal_invariance},
     without the assumption that symmetric quasi-local unitaries transform one
     into the other, and let $s\geq0$. If for every $\varepsilon>0$ there are
@@ -287,17 +281,17 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
 \begin{proof}\leanok
     \uses{lem:spt_circuit_cut,thm:spt_quasilocal_invariance}
     By Lemma~\ref{lem:spt_circuit_cut}, on long rings the circuits are
-    symmetric unitaries factorized at the ends of an arc, with radii $2s$ and
-    $3s$ and without error, so Theorem~\ref{thm:spt_quasilocal_invariance}
-    applies.
+    symmetric unitaries factorized at the ends of an arc, with radii $2s'$ and
+    $3s'$ for every $s'\geq s$ and without error, so
+    Theorem~\ref{thm:spt_quasilocal_invariance} applies.
 \end{proof}
 
 \begin{lemma}[A product state close to a symmetric state is symmetric]
     \label{lem:spt_product_eigenvector}
     \lean{MPSTensor.toEuclideanCLM_eq_inner_smul_of_commute}
     \leanok
-    \uses{def:injective,def:twisted_tensor}
-    Let $B$ be injective of positive bond dimension, let $w$ be a unitary on
+    \uses{def:normal,def:twisted_tensor}
+    Let $B$ be normal of positive bond dimension, let $w$ be a unitary on
     $\C^d$ with $\sum_jw_{ij}B^j=\chi VB^iV^{-1}$, and let $v\in\C^d$ be a unit
     vector. Suppose that on arbitrarily long rings there are unitaries $M$
     commuting with $w^{\otimes N}$ and phases $\theta$ with
@@ -321,8 +315,8 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     \lean{MPSTensor.exists_lt_norm_sub_of_isSymmetricCircuit,
         MPSTensor.exists_lt_norm_sub_of_unitaryCircuit}
     \leanok
-    \uses{def:spt_symmetric_circuit,def:injective,def:h2_cx,def:projective_rep}
-    Let $B$ be an injective tensor of positive bond dimension, symmetric under
+    \uses{def:spt_symmetric_circuit,def:normal,def:h2_cx,def:projective_rep}
+    Let $B$ be a normal tensor of positive bond dimension, symmetric under
     $u$ in the sense of (\ref{eq:spt_flow_covariance}), whose virtual
     representation has a nontrivial class in $H^2(G,\C^\times)$. For every unit
     vector $v\in\C^d$ and every $s$ there are $\varepsilon>0$ and $N_0$ such
@@ -350,18 +344,22 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
 
 \begin{lemma}[The ends of a gapped symmetric path]
     \label{lem:spt_gapped_path_transform}
-    \lean{MPSTensor.SymmetricGappedInteractionPath.isSymmetricQuasiLocalTransform,
-        MPSTensor.IsUniqueGroundLine.groundSpace_eq,
+    \lean{MPSTensor.isSymmetricQuasiLocalTransform_of_gappedPath,
+        MPSTensor.IsEventuallyUniqueGroundLine,
+        MPSTensor.IsUniqueGroundLine.isEventuallyUniqueGroundLine,
         ManyBody.isUniformlyLocal_translationInvariant,
         ManyBody.exists_continuousLinearMap_translationInvariant_term}
     \leanok
-    \uses{def:spt_common_space_gapped_path,def:spt_quasilocal_transform}
-    Let $h_\gamma$, $0\leq\gamma\leq1$, be a symmetric gapped path of two-site
-    interactions (Definition~\ref{def:spt_common_space_gapped_path}) that is
-    continuously differentiable in $\gamma$. If for every $N\geq2$ the lowest
-    eigenspaces of $H_N(0)$ and $H_N(1)$ are spanned by $\ket{V^{(N)}(A)}$ and
-    $\ket{V^{(N)}(B)}$, then symmetric quasi-local unitaries transform $A$ into
-    $B$.
+    \uses{def:spt_quasilocal_transform}
+    Let $h_\gamma$, $0\leq\gamma\leq1$, be Hermitian two-site interactions,
+    continuously differentiable in $\gamma$, whose Hamiltonians $H_N(\gamma)$
+    on the rings of $N\geq2$ sites commute with $u(g)^{\otimes N}$. Let
+    $\delta>0$ and $N_0$ be such that for $N\geq N_0$ and all $\gamma$ every
+    eigenvalue of $H_N(\gamma)$ other than the lowest one lies at least
+    $\delta$ above it. If for all sufficiently large $N$
+    the lowest eigenspaces of $H_N(0)$ and $H_N(1)$ are spanned by the nonzero
+    vectors $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$, then symmetric
+    quasi-local unitaries transform $A$ into $B$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -391,24 +389,28 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     the ends of an arc'']{QICLean2026Blueprint}. The constants $C,c,\alpha>0$
     do not depend on $N$. Since $P_0$ and $P_1$ project onto lines,
     $U\varphi_N(A)=\theta\varphi_N(B)$ for a phase $\theta$. Given
-    $\varepsilon$ and $\ell$, choose $l$ with
-    $(2l+1)Ce^{-cl^\alpha}\leq\varepsilon$, put $N=2(1+4l+\ell)$, and take $a$
-    and $b$ opposite to each other.
+    $\varepsilon$ and $\ell$, choose $l\geq\ell$ with
+    $(2l+1)Ce^{-cl^\alpha}\leq\varepsilon$, take $N\geq2(1+4l+\ell)$ even and
+    so large that the assumptions on the gap and on the two ends apply, and take $a$ and $b$
+    opposite to each other.
 \end{proof}
 
 \begin{theorem}[The class is constant along a gapped symmetric path]
     \label{thm:spt_gapped_path_class}
-    \lean{MPSTensor.SymmetricGappedInteractionPath.cohomologousTo}
+    \lean{MPSTensor.cohomologousTo_of_gappedPath,
+        MPSTensor.SymmetricGappedInteractionPath.cohomologousTo}
     \leanok
-    \uses{def:spt_common_space_gapped_path,def:injective,def:h2_cx,def:projective_rep}
-    Let $A$ and $B$ be injective tensors of positive bond dimension, symmetric
+    \uses{def:normal,def:h2_cx,def:projective_rep}
+    Let $A$ and $B$ be normal tensors of positive bond dimension, symmetric
     under $u$ in the sense of (\ref{eq:spt_flow_covariance}) with virtual
     representations $\rho_A$, $\rho_B$ and characters $\chi_A$, $\chi_B$. Let
-    $h_\gamma$, $0\leq\gamma\leq1$, be a continuously differentiable symmetric
-    gapped path of two-site interactions such that for every $N\geq2$ the
-    lowest eigenspaces of $H_N(0)$ and $H_N(1)$ are spanned by
+    $h_\gamma$, $0\leq\gamma\leq1$, be a path of two-site interactions as in
+    Lemma~\ref{lem:spt_gapped_path_transform}, with a uniform gap on all
+    sufficiently long rings and with lowest eigenspaces at its ends spanned by
     $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$. Then the factor systems of
-    $\rho_A$ and $\rho_B$ have the same class in $H^2(G,\C^\times)$.
+    $\rho_A$ and $\rho_B$ have the same class in $H^2(G,\C^\times)$. In
+    particular this holds for the differentiable symmetric gapped paths of
+    Definition~\ref{def:spt_common_space_gapped_path}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -502,15 +504,17 @@ differentiable.
     \label{def:spt_symmetric_gapped_phase}
     \lean{MPSTensor.IsSameSymmetricGappedPhase}
     \leanok
-    \uses{def:spt_common_physical_relation,def:spt_common_space_gapped_path,def:parent_interaction}
+    \uses{def:spt_common_physical_relation,def:spt_common_space_gapped_path,def:parent_interaction,def:injective}
     Two tensors with on-site symmetries are \emph{in the same symmetric gapped
     phase} if, in a common physical space
-    (Definition~\ref{def:spt_common_physical_relation}), their two-site parent
-    interactions are joined by a continuously differentiable symmetric gapped
-    path (Definition~\ref{def:spt_common_space_gapped_path}). There is no
+    (Definition~\ref{def:spt_common_physical_relation}), the blocked tensors
+    are injective and their two-site parent interactions are joined by a
+    continuously differentiable symmetric gapped path
+    (Definition~\ref{def:spt_common_space_gapped_path}). There is no
     condition on the lowest eigenspaces inside the path. This is the notion of
-    \cite[Section~II.C]{Schuch2011Phases}, with a differentiable instead of a
-    continuous path~\cite{gap:spc11_gapped_path_differentiable}.
+    \cite[Section~II.C]{Schuch2011Phases}, for tensors blocked to the standard
+    form of its Section~II.A, with a differentiable instead of a continuous
+    path~\cite{gap:spc11_gapped_path_differentiable}.
 \end{definition}
 
 \begin{theorem}[Classification of symmetric gapped phases]
@@ -520,8 +524,8 @@ differentiable.
         MPSTensor.IsSameSymmetricGappedPhase.cohomologousTo,
         MPSTensor.IsSameSymmetricGappedPhase.symm}
     \leanok
-    \uses{def:spt_symmetric_gapped_phase,def:injective,def:h2_cx,def:projective_rep}
-    Let $A_0,A_1$ be injective tensors of positive bond dimension, symmetric
+    \uses{def:spt_symmetric_gapped_phase,def:normal,def:h2_cx,def:projective_rep}
+    Let $A_0,A_1$ be normal tensors of positive bond dimension, symmetric
     under $U^0,U^1$ in the sense of (\ref{eq:spt_flow_covariance}) with virtual
     representations $V^0,V^1$ and characters $\chi_0,\chi_1$ of modulus one.
     Then $A_0$ and $A_1$ are in the same symmetric gapped phase if and only if
@@ -530,16 +534,40 @@ differentiable.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:spt_gapped_path_class,lem:spt_differentiable_interpolation,lem:spt_common_physical_relation,thm:spt_exact_phase_forward,thm:spt_exact_phase_gauge_invariance,thm:spt_canonical_injective_ground_path}
+    \uses{thm:spt_gapped_path_class,lem:spt_differentiable_interpolation,lem:spt_common_physical_relation,lem:spt_common_physical_blocking,thm:spt_exact_phase_forward,thm:spt_exact_phase_gauge_invariance,thm:spt_canonical_injective_ground_path}
     By Lemma~\ref{lem:spt_common_physical_relation} the characters may be
-    removed from the on-site representations. If the classes agree,
-    Lemma~\ref{thm:spt_exact_phase_forward} reduces the claim to unitary
+    removed from the on-site representations. Suppose the classes agree. By
+    Lemma~\ref{lem:spt_common_physical_blocking} the tensors may be replaced by
+    blocked tensors, with the same virtual representations, which are injective
+    for a suitable length. Then Lemma~\ref{thm:spt_exact_phase_forward} reduces the claim to unitary
     virtual representations with the same factor system, which is
     Lemma~\ref{lem:spt_differentiable_interpolation}. Conversely, blocking and
-    isometric inclusion preserve injectivity and the virtual representations,
-    up to a character. The lowest eigenspaces of the parent Hamiltonians on the
+    isometric inclusion preserve the virtual representations, up to a
+    character. The lowest eigenspaces of the parent Hamiltonians on the
     rings of $N\geq2$ sites are spanned by the periodic states of the included
     tensors, so Theorem~\ref{thm:spt_gapped_path_class} applies to the path.
+\end{proof}
+
+\begin{corollary}[A nontrivial class is not in the phase of a product state]
+    \label{cor:spt_not_product_phase}
+    \lean{MPSTensor.not_isSameSymmetricGappedPhase_productTensor,
+        MPSTensor.twistedTensor_productTensor}
+    \leanok
+    \uses{def:spt_symmetric_gapped_phase,def:normal,def:h2_cx,def:projective_rep}
+    Let $A$ be a normal tensor of positive bond dimension, symmetric in the
+    sense of (\ref{eq:spt_flow_covariance}) with a character of modulus one,
+    whose virtual representation has a nontrivial class in $H^2(G,\C^\times)$.
+    Let $v\neq0$ be a vector of a site with a unitary representation $U$ of $G$
+    and $U(g)v=\kappa(g)v$ for a character $\kappa$ of modulus one. Then $A$
+    and the tensor of bond dimension one with letters $v_i$ are not in the same
+    symmetric gapped phase.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:spt_gapped_phase_classification}
+    The tensor of the product state is symmetric with the trivial virtual
+    representation and the character $\kappa$, so its class is trivial.
+    Theorem~\ref{thm:spt_gapped_phase_classification} gives the claim.
 \end{proof}
 
 \begin{remark}[Comparison with the classification by matrix product states]
