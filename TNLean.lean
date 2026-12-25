@@ -686,6 +686,7 @@ public import TNLean.MPS.Examples.KitaevChain
 public import TNLean.MPS.Examples.KitaevChain.Bosonic
 public import TNLean.MPS.Examples.KitaevChain.GradedMPS
 public import TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana
+public import TNLean.MPS.Examples.KitaevChain.KitaevRing
 public import TNLean.MPS.Examples.KramersWannier
 public import TNLean.MPS.Examples.KramersWannier.KramersWannier
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierAction
@@ -782,6 +783,7 @@ public import TNLean.MPS.Examples.PVBS.WStatePeriodic
 public import TNLean.MPS.Examples.PVBS.WStatePolynomialBound
 public import TNLean.MPS.Examples.ProductState
 public import TNLean.MPS.Examples.RepS3.RepS3CoupledPentagonClassification
+public import TNLean.MPS.Examples.RepS3.RepS3ProductState
 public import TNLean.MPS.Examples.RepS3.RepS3RegularModule
 public import TNLean.MPS.Examples.RepS3.RepS3SU24Restriction
 public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
