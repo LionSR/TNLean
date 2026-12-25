@@ -175,7 +175,7 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,thm:lvv_size_trimmed_family_bond_trim_set,lem:lvv_bond_trimming_radius_polynomial}
+    \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,lem:lvv_half_viable_trimming,lem:lvv_bond_trimming_radius_polynomial}
     Extension preserves viability. Since $\alpha\le(\Delta/169)^2$ and $L^a\ge L$,
     the trimmed size-trimming selection of the extended family is
     half-viable, of polynomial cardinality and individual bond
@@ -259,7 +259,7 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,thm:lvv_size_trimmed_family_bond_trim_set,lem:lvv_bond_trimming_radius_polynomial,thm:lvv_rational_orthonormal_family,lem:lvv_uniform_tensor_precision}
+    \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,lem:lvv_half_viable_trimming,lem:lvv_bond_trimming_radius_polynomial,thm:lvv_rational_orthonormal_family,lem:lvv_uniform_tensor_precision}
     The extension is $(\Delta/169)^2/L$-viable, so its size selection
     followed by bond trimming is half-viable. Choose the sampled
     projector at precision $\delta/16$ and apply error reduction with

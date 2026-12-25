@@ -10,7 +10,6 @@ public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeCostBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelopes
 
 /-!
 # Polynomial `n^{Õ(γ⁻²)}` query-complexity and accuracy theorem for `dgAlgorithmProgram`
@@ -112,7 +111,11 @@ theorem dgAlgorithm_inv_sq_beta_bounds {L : ℕ} (hL : 2 ≤ L) :
     0 < 1 / (L : ℝ) ^ 2 ∧ 1 / (L : ℝ) ^ 2 < 1 ∧
       Real.log (1 / (1 / (L : ℝ) ^ 2)) ≤ 2 * ((L : ℝ) + 2) := by
   have hL2 : (1 : ℝ) < (L : ℝ) ^ 2 := by exact_mod_cast (show 1 < L ^ 2 by nlinarith only [hL])
-  exact ⟨by positivity, (div_lt_one (by positivity)).mpr hL2, dg_log_inv_beta_le hL⟩
+  refine ⟨by positivity, (div_lt_one (by positivity)).mpr hL2, ?_⟩
+  have hlog := Real.log_le_self (Nat.cast_nonneg (α := ℝ) L)
+  rw [one_div_one_div, Real.log_pow]
+  push_cast
+  linarith only [hlog]
 
 /-- **Theorem 6.1 (`t:alg1`) for the algorithm `dgAlgorithm`.** At fixed `q ≥ 2`, spectral gap
 `γ > 0`, upper bound `r ≤ C_r (L + 1)^{p_r}` of the ground-space dimension `k`, and accuracy

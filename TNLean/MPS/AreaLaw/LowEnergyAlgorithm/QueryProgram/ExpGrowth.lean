@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import TNLean.Algebra.PolyGrowth
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -31,10 +30,6 @@ variable {ι : Type*} {Q Q' f g : ι → ℝ}
 /-- `f` is at most `exp (O(Q))`, with one constant for all indices. -/
 def IsExpBigO (Q f : ι → ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ i, |f i| ≤ Real.exp (C * Q i)
-
-/-- Domination up to a constant that holds for every index. -/
-theorem isBigO_top_of_abs_le (c : ℝ) (h : ∀ i, |f i| ≤ c * |g i|) : f =O[⊤] g :=
-  isBigO_top.mpr ⟨c, h⟩
 
 /-- A constant is `O(Q)` if `Q ≥ 1`. -/
 theorem isBigO_top_const (hQ : ∀ i, 1 ≤ Q i) (c : ℝ) : (fun _ ↦ c) =O[⊤] Q :=

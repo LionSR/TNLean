@@ -27,31 +27,10 @@
     $2(\eta+2)\rho\leq\delta w^2$ and $\rho\leq w/2$.
 \end{proof}
 
-\begin{theorem}[The same physical soft Hamiltonian has windows and tensors]
-    \label{thm:physical_soft_windows_and_mpo}
-    \lean{TNLean.MPS.AreaLaw.exists_interval_physical_soft_closeness_and_mpo}
-    \leanok
-    \uses{thm:interval_physical_scaled_soft_windows,thm:soft_hamiltonian_mpo_accuracy}
-    For the preceding uniformly chosen $m$ and $t=3m$, the same
-    actual physical $\widetilde H$ has both directed window
-    comparisons and, for every $\xi>0$, actual operator tensors
-    of the dimension $D$ specified in
-    Theorem~\ref{thm:soft_hamiltonian_mpo_accuracy}, with error
-    $\|\widetilde H-T\|\leq\xi$.
-    The regional minima and original ground data are constructed
-    before $\epsilon$, and the soft ground energy is its actual
-    minimum. The cluster order depends only on $N,m,\xi$.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:interval_physical_scaled_soft_windows,thm:soft_hamiltonian_mpo_accuracy}
-    Use the constructed window theorem and retain its literal
-    soft Hamiltonian. Its regional lower bound and
-    $\epsilon\leq\epsilon_J$ supply the lower energy for the heat
-    construction. Mask the actual internal bonds of the interval,
-    derive the original support and norm bounds, and apply the
-    full soft-Hamiltonian tensor construction.
-\end{proof}
-
+At this scale Theorem~\ref{thm:soft_hamiltonian_mpo_accuracy} applies to the
+same soft Hamiltonian and gives, for every $\xi>0$, operator tensors of the
+dimension stated there within norm $\xi$; the cluster order depends only on
+$N,m,\xi$.
 These are corrected one-interval results, using scale three times order,
 the proved exponential-moment residual and the interaction-label cluster
 estimate. The false printed uniform energy and physical-support cluster

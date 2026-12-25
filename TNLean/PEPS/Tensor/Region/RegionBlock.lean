@@ -154,12 +154,6 @@ def regionPhysicalConfigCongr {S R : Finset V} (h : S = R) :
     RegionPhysicalConfig (V := V) (d := d) S ≃ RegionPhysicalConfig (V := V) (d := d) R :=
   Equiv.piCongrLeft' _ (Equiv.subtypeEquivRight (fun _ => by rw [h]))
 
-omit [Fintype V] [LinearOrder V] [DecidableRel G.Adj] in
-/-- The transported physical configuration reads the same value as the original on a vertex. -/
-theorem regionPhysicalConfigCongr_apply {S R : Finset V} (h : S = R)
-    (τ : RegionPhysicalConfig (V := V) (d := d) S) (w : {w : V // w ∈ R}) :
-    regionPhysicalConfigCongr (d := d) h τ w = τ ⟨w.val, by rw [h]; exact w.property⟩ := rfl
-
 /-- The blocked-region weight transports along a region-set equality: for equal regions the
 weight of a configuration agrees with the weight of its transported boundary and physical
 configurations. -/
