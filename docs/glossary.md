@@ -3553,6 +3553,31 @@ involve no boundary.
   identification. Neither construction assumes continuity of the canonical
   projections as the interpolation parameter varies.
 
+### `MPSTensor.IsSameSymmetricGappedPhase`
+
+- **Declaration:** `IsSameSymmetricGappedPhase A₀ A₁ U₀ U₁`.
+- **Defined in:** `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`.
+- **Meaning:** after blocking a common number of sites to injective tensors,
+  and in a common physical space containing the two on-site representations,
+  up to characters, as orthogonal subrepresentations, the two-site parent
+  interactions are joined by a continuously differentiable path of symmetric
+  interactions with a uniform gap on the rings of at least two sites. Nothing
+  is assumed of the ground states inside the path.
+- **Source:** arXiv:1010.3732, Section II.A, lines 326–355, and Section II.C,
+  lines 407–466.
+- **Classification:** for normal tensors,
+  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` identifies the
+  relation with equality of the classes in $H^2(G,\mathbb C^\times)$;
+  `MPSTensor.not_isSameSymmetricGappedPhase_productTensor` separates a
+  nontrivial class from every product state. For Hamiltonians that need not be
+  parent Hamiltonians, use the theorems on gapped paths in
+  `TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath.lean`: they ask for the gap and
+  for the endpoint ground states (`MPSTensor.IsEventuallyUniqueGroundLine`) on
+  long rings only.
+- **Caveat:** the source asks for a continuous path. The restriction to
+  differentiable paths is recorded in
+  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+
 ### Independent symmetric phases within exact MPS families
 
 - **Declarations:** `MPSTensor.ExactMPSGroundPath`,
