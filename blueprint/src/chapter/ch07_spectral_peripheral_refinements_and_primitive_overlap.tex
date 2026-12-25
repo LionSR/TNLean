@@ -8,10 +8,9 @@ Theorem~6.6; see \cite{gap:wolf_thm6_6_kraus_scope}.
 
 \subsection{Cyclic decomposition of irreducible finite Kraus maps}
 
-The cyclic decomposition proceeds by normalizing a peripheral eigenvalue to a
-unitary eigenvector, constructing the discrete Fourier spectral projections,
-and restricting the map to the resulting invariant corners
-$P\MN{D}P\cong\MN{n}$; details appear in
+A peripheral eigenvalue is normalized to a
+unitary eigenvector, whose spectral projections are cyclically permuted; the map is then restricted to the invariant
+corners $P\MN{D}P\cong\MN{n}$. Details appear in
 Section~\ref{sec:app_spectral_periodicity}.
 
 
@@ -26,13 +25,12 @@ Section~\ref{sec:app_spectral_periodicity}.
     orthogonal projections, indexed modulo $m$, summing to the
     identity and cyclically permuted by a Kraus map,
     $\sum_vK_vP_{k+1}K_v^\dagger=P_k$. Then the projections are mutually
-    orthogonal, none of them vanishes, and each Kraus operator intertwines
-    consecutive projections:
-    \begin{align}
-        K_vP_{k+1}
-         & =P_kK_v.
-        \label{eq:spectral_kraus_cyclic_shift}
-    \end{align}
+    orthogonal, none of them vanishes, and
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ K & P_{k+1} } = \tn{ P_k & K } \label{eq:spectral_kraus_cyclic_shift}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -42,13 +40,12 @@ Section~\ref{sec:app_spectral_periodicity}.
     \begin{tnmath}
         \[ \tn{ P_k^\perp & K & P_{k+1} } = 0 \]
     \end{tnmath}
-    Mutual orthogonality follows by compressing the resolution of the identity by a fixed $P_k$, another vanishing sum of
-    positive semidefinite matrices. With $\sum_jP_j=\Id$ on both sides of $K_v$ only one term survives,
+    Compressing the resolution of the identity by a fixed $P_k$ gives another vanishing sum of
+    positive semidefinite matrices, so the projections are mutually orthogonal. With $\sum_jP_j=\Id$ on both sides of $K$
     \begin{tnmath}
         \[ \tn{ K & P_{k+1} } = \tn{ P_k & K & P_{k+1} } = \tn{ P_k & K } \]
     \end{tnmath}
-    which is (\ref{eq:spectral_kraus_cyclic_shift}). If some projection vanished, the cyclic action would propagate the
-    vanishing around the cycle, contradicting the resolution of the identity.
+    If one projection vanished, all of them would, by the cyclic action, against the resolution of the identity.
 \end{proof}
 
 \begin{lemma}[Cyclic shift along a Kraus word]
@@ -56,18 +53,17 @@ Section~\ref{sec:app_spectral_periodicity}.
     \lean{MPSTensor.evalWord_mul_cyclicProj}
     \leanok
     \uses{lem:kraus_cyclic_shift}
-    Under the hypotheses of Lemma~\ref{lem:kraus_cyclic_shift}, a product of
-    $\ell$ Kraus operators moves each cyclic projection back by $\ell$ steps.
+    Under the hypotheses of Lemma~\ref{lem:kraus_cyclic_shift}, for a product of $\ell$ Kraus operators
+    \begin{tnmath}
+        \[ \tn{ K & \cdots & K & P_{k+\ell} } = \tn{ P_k & K & \cdots & K } \]
+    \end{tnmath}
     In particular, every product of $m$ Kraus operators commutes with every
     cyclic projection.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:kraus_cyclic_shift}
-    Every letter moves the projection by one step, by (\ref{eq:spectral_kraus_cyclic_shift}):
-    \begin{tnmath}
-        \[ \tn{ K & \cdots & K & P_{k+\ell} } = \tn{ K & \cdots & P_{k+\ell-1} & K } = \cdots = \tn{ P_k & K & \cdots & K } \]
-    \end{tnmath}
+    Every letter moves the projection by one step, by (\ref{eq:spectral_kraus_cyclic_shift}).
 \end{proof}
 
 The primitivity and irreducibility of the restricted sector dynamics, the
@@ -93,33 +89,18 @@ Section~\ref{sec:app_spectral_periodicity}.
 \begin{proof}
     \leanok
     \uses{thm:cyclic_sector_decomp_after_blocking_isometry,thm:blocked_sector_unconditional,thm:primitive_overlap,thm:overlap_decay_irr_tp,thm:overlap_decay_rect_irr_tp}
-    Applying
-    Lemma~\ref{thm:cyclic_sector_decomp_after_blocking_isometry} to the
-    period-$m$ blocking $A^{[m]}$ gives $m$ nonzero cyclic-sector
-    tensors $C_0,\ldots,C_{m-1}$, each left-canonical, whose unit-weight direct
-    sum has the same MPV family as $A^{[m]}$. The cyclic-sector relations make
-    every $C_u$ primitive and irreducible, while distinct sectors are not
-    gauge-phase equivalent. Hence the primitive self-overlap limit and the
+    Lemma~\ref{thm:cyclic_sector_decomp_after_blocking_isometry} for the
+    period-$m$ blocking $A^{[m]}$ gives $m$ nonzero left-canonical
+    tensors $C_0,\ldots,C_{m-1}$, whose unit-weight direct
+    sum has the same MPV family as $A^{[m]}$. By the cyclic-sector relations
+    every $C_u$ is primitive and irreducible, and distinct sectors are not
+    gauge-phase equivalent. The primitive self-overlap limit and the
     equal- and unequal-dimension overlap-decay theorems give
-    \begin{align}
-        O_{C_uC_v}(n)
-         & \longrightarrow
-        \begin{cases}
-            1, & u=v,     \\
-            0, & u\neq v.
-        \end{cases}
-        \notag
-    \end{align}
-    Expanding the overlap of the unit-weight direct sum and taking the finite
-    sum of these limits yields
-    \begin{align}
-        O_{A^{[m]}A^{[m]}}(n)
-         & =\sum_{u,v\in\Z_m}O_{C_uC_v}(n)
-        \longrightarrow m.
-        \notag
-    \end{align}
-    Finally, blocking identifies
-    $O_{A^{[m]}A^{[m]}}(n)=O_{AA}(mn)$, which proves the claim.
+    \begin{align*}
+        O_{AA}(mn)=O_{A^{[m]}A^{[m]}}(n)
+        =\sum_{u,v\in\Z_m}O_{C_uC_v}(n)
+        \longrightarrow\sum_{u,v\in\Z_m}\delta_{uv}=m.
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Primitivity and normality from normalized self-overlap]
@@ -135,9 +116,8 @@ Section~\ref{sec:app_spectral_periodicity}.
 \begin{proof}
     \leanok
     \uses{thm:bnt_periodic_self_overlap_tendsto,thm:normal_tp_primitive_irred}
-    Let $m$ be the peripheral period. Along its multiples,
-    $O_{AA}(mn)\longrightarrow m$. The assumed full limit gives
-    $O_{AA}(mn)\to1$, hence $m=1$. The transfer map is therefore primitive,
+    Let $m$ be the peripheral period. Then
+    $O_{AA}(mn)\to m$, so $m=1$. The transfer map is therefore primitive,
     and irreducibility and left-canonicality give normality.
 \end{proof}
 
@@ -152,17 +132,14 @@ Section~\ref{sec:app_spectral_periodicity}.
 
 \begin{proof}
     \leanok
-    Lemma~\ref{thm:bnt_primitivity_normality_from_self_overlap} yields
-    normality directly.
+    This is part of Lemma~\ref{thm:bnt_primitivity_normality_from_self_overlap}.
 \end{proof}
 
 \section{Primitive overlap convergence (complementary transfer-map gap form)}
 
 For a primitive quantum channel or transfer map, removing the rank-one Perron
-projection $P$ leaves a complementary map $E-P$ with spectral radius strictly
-less than $1$ \cite[Theorem~6.7]{Wolf2012Quantum}. Trace convergence and
-self-overlap asymptotics follow from this spectral gap, with the rank-one
-projection $P=P_\rho$ and its trace properties developed in
+projection $P=P_\rho$ leaves a complementary map $E-P$ with spectral radius strictly
+less than $1$ \cite[Theorem~6.7]{Wolf2012Quantum}. The projection and its trace are treated in
 Section~\ref{sec:app_spectral_perron_projection} following
 \cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint}.
 
@@ -178,12 +155,10 @@ Section~\ref{sec:app_spectral_perron_projection} following
 
 \begin{proof}
     \leanok
-
-    By the power decomposition (established in the companion quantum-channel volume~\cite[``Power decomposition'']{QICLean2026Blueprint}),
-    $E^n=P+(E-P)^n$ for $n\geq1$. Since $\rho_{\spec}(E-P)<1$, the
+    For $n\geq1$, $E^n=P+(E-P)^n$~\cite[``Power decomposition'']{QICLean2026Blueprint}. Since $\rho_{\spec}(E-P)<1$, the
     Gelfand formula gives $(E-P)^n\to0$, so
-    $\Tr(E^n)\to\Tr(P)$. Lemma~\cite[``Trace of the fixed-point projection'']{QICLean2026Blueprint}
-    (Section~\ref{sec:app_spectral_perron_projection}) gives $\Tr(P)=1$.
+    $\Tr(E^n)\to\Tr(P)=1$ by Lemma~\cite[``Trace of the fixed-point projection'']{QICLean2026Blueprint}
+    (Section~\ref{sec:app_spectral_perron_projection}).
 \end{proof}
 
 \begin{theorem}[Self-overlap convergence from a complementary transfer-map gap]%
@@ -199,7 +174,6 @@ Section~\ref{sec:app_spectral_perron_projection} following
 \begin{proof}
     \leanok
     \uses{thm:trace_pow_one,thm:overlap_trace}
-    By the overlap--trace identity (\ref{eq:spectral_overlap_trace}) with
-    $A=B$, one has $O_{AA}(N)=\Tr(\E_A^N)$.
-    By Lemma~\ref{thm:trace_pow_one}, $\Tr(\E_A^N)\to1$.
+    By (\ref{eq:spectral_overlap_trace}) with $A=B$ and
+    Lemma~\ref{thm:trace_pow_one}, $O_{AA}(N)=\Tr(\E_A^N)\to1$.
 \end{proof}

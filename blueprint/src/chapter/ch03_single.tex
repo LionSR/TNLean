@@ -11,15 +11,12 @@ are gauge equivalent~\cite[Corollary~IV.5]{Cirac2021Matrix}:
     \[ \tn[trace]{ A & \cdots & A } = \tn[trace]{ B & \cdots & B } \quad\text{for all } N
         \qquad\Longrightarrow\qquad \tn{ B } = \tn{ X & A & X^{-1} } \]
 \end{tnmath}
-The proof is algebraic. The rings of two and of three tensors give a linear map~$T$ with $T(A^i)=B^i$ that is
+The rings of two and of three tensors give a linear map~$T$ with $T(A^i)=B^i$ that is
 multiplicative and not zero. Such an endomorphism of the simple algebra~$\MN{D}$ is an automorphism, and by the
-Skolem--Noether theorem it is the conjugation by an invertible matrix~$X$. The same argument, one normal block at a time,
-is the central step of the theorem for several blocks in Chapter~\ref{ch:ft_proof}.
+Skolem--Noether theorem it is the conjugation by an invertible matrix~$X$. Chapter~\ref{ch:ft_proof} uses the same argument
+for one normal block at a time.
 
 \section{The multiplicative linear extension}
-
-Nondegeneracy of the trace pairing on $\MN{D}$ is a generic algebra fact,
-proved in the companion quantum-channel volume~\cite[``Nondegeneracy of the trace pairing'']{QICLean2026Blueprint}.
 
 \begin{lemma}[Same matrix-product vectors give trace agreement]\label{lem:same_mpv_trace}
     \lean{MPTensor.SameMPV.trace_evalWord}
@@ -34,25 +31,14 @@ proved in the companion quantum-channel volume~\cite[``Nondegeneracy of the trac
 \begin{proof}
     \leanok
     \uses{def:mpv}
-    By (\ref{eq:mps_mpv_component}), the configuration $\sigma = w$ gives
-    $V^{(|w|)}(A)_w = \tr(A^w)$. Equality of the matrix-product vectors gives
-    $V^{(N)}(A) = V^{(N)}(B)$ for all~$N$, so
-    $\tr(A^w) = \tr(B^w)$.
+    The configuration $\sigma = w$ in (\ref{eq:mps_mpv_component}).
 \end{proof}
-
-The trace pairing against the family $\{A^i\}$ connects word traces to the
-algebra structure of $\MN{D}$.
 
 \begin{definition}[Trace pairing map]\label{def:trace_pairing_map}
     \lean{MPSTensor.traceMulRightPi}
     \leanok
     \uses{def:mps_tensor}
-    For a tensor~$A$, the trace pairing map $\Phi_A:\MN{D}\to\C^d$ is defined by
-    \begin{align}
-        \Phi_A(M)_i
-         & = \tr(M A^i).
-        \label{eq:single_trace_pairing}
-    \end{align}
+    The trace pairing map $\Phi_A:\MN{D}\to\C^d$ of a tensor~$A$ is
     \begin{tnmath}
         \[ \Phi_A(M)_i = \tn[trace]{ M & A : up=i } \]
     \end{tnmath}
@@ -87,12 +73,8 @@ algebra structure of $\MN{D}$.
 
 \begin{proof}
     \leanok
-    By rank--nullity, $\ker \Phi = \{0\}$ gives
-    $\dim \range \Phi = \dim V$, and the range inclusion gives
-    \begin{align}
-        \dim V & = \dim \range \Phi \le \dim \range \Psi \le \dim V.
-        \notag
-    \end{align}
+    By rank--nullity,
+    $\dim V = \dim \range \Phi \le \dim \range \Psi \le \dim V$,
     so $\dim \range \Psi = \dim V$ and $\ker \Psi = \{0\}$.
 \end{proof}
 
@@ -101,10 +83,7 @@ algebra structure of $\MN{D}$.
     \leanok
     \uses{def:injective,def:same_mpv}
     If $A$ is injective and $A$, $B$ generate the same matrix product vectors, then there is a unique linear map
-    $T:\MN{D}\to\MN{D}$ with $T(A^i)=B^i$ for all~$i$:
-    \begin{tnmath}
-        \[ \tn{ T(A) } = \tn{ B } \]
-    \end{tnmath}
+    $T:\MN{D}\to\MN{D}$ with $T(A^i)=B^i$ for all~$i$.
 \end{lemma}
 
 \begin{proof}
@@ -124,7 +103,7 @@ algebra structure of $\MN{D}$.
     \lean{MPSTensor.linearExtension_mul}
     \leanok
     \uses{def:injective,def:same_mpv}
-    Under the hypotheses of Lemma~\ref{thm:linear_ext}, $T(MN)=T(M)\,T(N)$ for all $M,N\in\MN{D}$:
+    Under the hypotheses of Lemma~\ref{thm:linear_ext}, for all $M,N\in\MN{D}$
     \begin{tnmath}
         \[ \tn{ T(MN) } = \tn{ T(M) & T(N) } \]
     \end{tnmath}
@@ -139,15 +118,10 @@ algebra structure of $\MN{D}$.
         \[ \Phi_B(T(A^iA^j))_k = \Phi_A(A^iA^j)_k = \tn[trace]{ A : up=i & A : up=j & A : up=k }
             = \tn[trace]{ B : up=i & B : up=j & B : up=k } = \Phi_B(B^iB^j)_k \]
     \end{tnmath}
-    Hence $T(A^iA^j)=B^iB^j=T(A^i)\,T(A^j)$. Both sides of $T(MN)=T(M)\,T(N)$ are linear in $M$ and in $N$, and the $A^i$
-    span $\MN{D}$.
+    Hence $T(A^iA^j)=T(A^i)\,T(A^j)$, and the $A^i$ span $\MN{D}$.
 \end{proof}
 
 \section{Inner automorphism and the single-block theorem}
-
-A nonzero multiplicative linear map on $\MN{D}$ is bijective by simplicity,
-preserves the unit by surjectivity, and is given by conjugation by an
-invertible matrix by the Skolem--Noether theorem.
 
 \begin{lemma}[A nonzero multiplicative endomorphism of $\MN{D}$ is bijective]%
     \label{thm:simplicity}
@@ -173,12 +147,7 @@ invertible matrix by the Skolem--Noether theorem.
 
 \begin{proof}
     \leanok
-    Since $T$ is surjective, some $X \in \MN{D}$ satisfies $T(X) = \Id$, and
-    multiplicativity gives
-    \begin{align}
-        T(\Id) & = T(X)T(\Id) = T(X\Id) = T(X) = \Id.
-        \notag
-    \end{align}
+    Let $T(X) = \Id$. Then $T(\Id) = T(X)T(\Id) = T(X\Id) = T(X) = \Id$.
 \end{proof}
 
 \begin{lemma}[An injective tensor forces a nonzero partner]\label{lem:trace_ne_zero}
@@ -192,10 +161,8 @@ invertible matrix by the Skolem--Noether theorem.
 \begin{proof}
     \leanok
     \uses{lem:same_mpv_trace}
-    If $B^i = 0$ for every~$i$, then Lemma~\ref{lem:same_mpv_trace} on
-    length-one words gives $\tr(A^i) = 0$ for all~$i$. The $\{A^i\}$ span
-    $\MN{D}$, so the trace functional vanishes identically, contradicting
-    $\tr(\Id) = D \neq 0$.
+    If $B^i = 0$ for every~$i$, then $\tr(A^i) = 0$ for all~$i$ by Lemma~\ref{lem:same_mpv_trace}. The $A^i$ span
+    $\MN{D}$, so the trace vanishes, against $\tr(\Id) = D \neq 0$.
 \end{proof}
 
 
@@ -204,7 +171,7 @@ invertible matrix by the Skolem--Noether theorem.
     \leanok
     \uses{def:injective,def:same_mpv,def:gauge_equiv}
     Let $A$ be an injective MPS tensor and $B$ a tensor of the same bond dimension. If $A$ and $B$ generate the same matrix
-    product vectors, then there is $X\in\GL_D(\C)$ with $B^i=XA^iX^{-1}$ for all~$i$:
+    product vectors, then there is $X\in\GL_D(\C)$ with
     \begin{tnmath}
         \[ \tn{ B } = \tn{ X & A & X^{-1} } \]
     \end{tnmath}
@@ -213,15 +180,13 @@ invertible matrix by the Skolem--Noether theorem.
 \begin{proof}
     \leanok
     \uses{thm:linear_ext,thm:linear_ext_mul,thm:simplicity,lem:trace_ne_zero,lem:linear_map_to_alg}
-    Lemma~\ref{thm:linear_ext} gives the unique linear~$T$ with
-    $T(A^i) = B^i$, and Lemma~\ref{thm:linear_ext_mul} makes it
-    multiplicative. It is nonzero: otherwise $B^i = 0$ for all~$i$, against
-    Lemma~\ref{lem:trace_ne_zero}. By Lemma~\ref{thm:simplicity}, $T$ is
+    The linear map $T$ of Lemma~\ref{thm:linear_ext}, with $T(A^i) = B^i$, is multiplicative by
+    Lemma~\ref{thm:linear_ext_mul} and not zero by
+    Lemma~\ref{lem:trace_ne_zero}. By Lemma~\ref{thm:simplicity} it is
     bijective, and by Lemma~\ref{lem:linear_map_to_alg} it fixes~$\Id$, so $T$
     is a $\C$-algebra automorphism. The Skolem--Noether theorem
     \cite[``Skolem--Noether'']{QICLean2026Blueprint} gives
-    $X \in \GL_D(\C)$ with $T(M) = X M X^{-1}$; evaluating at $M = A^i$
-    gives $B^i = X A^i X^{-1}$.
+    $X \in \GL_D(\C)$ with $T(M) = X M X^{-1}$.
 \end{proof}
 
 \begin{theorem}[Single-block Fundamental Theorem up to a phase]\label{thm:ft_single_phase}

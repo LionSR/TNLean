@@ -1,9 +1,8 @@
 \chapter{Perron--Frobenius theory for channels and transfer maps}\label{ch:qpf}
 
-Quantum Perron--Frobenius theory governs the fixed points and spectral structure
-of positive and completely positive maps. For injective and irreducible transfer
+For injective and irreducible transfer
 maps, positive fixed points are unique up to scaling and strictly positive
-definite, determining the canonical gauges. The ergodicity of irreducible
+definite, and they determine the canonical gauges. The ergodicity of irreducible
 channels and the spectral characterization of irreducibility are treated in the
 companion volume~\cite[``Zero-indexed Ces\`aro convergence'', ``Irreducibility gives the
     Wolf spectral properties'' and ``Wolf spectral properties imply
@@ -28,12 +27,9 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
 
 \begin{proof}
     \leanok
-    The Ces\`aro fixed-point theorem in the companion quantum-channel
-    volume~\cite[``Ces\`aro fixed-point theorem'']{QICLean2026Blueprint}
-    provides the fixed point. In particular, under the left-canonical
-    normalization $\sum_i (A^i)^\dagger A^i = \Id$, the transfer map $\E_A$ is
-    a quantum channel (Theorem~\cite[``Transfer map is a channel'']{QICLean2026Blueprint}) and hence admits a
-    nonzero positive semidefinite fixed point:
+    This is the Ces\`aro fixed-point theorem~\cite[``Ces\`aro fixed-point theorem'']{QICLean2026Blueprint}.
+    In the left-canonical normalization the transfer map is
+    a quantum channel (Theorem~\cite[``Transfer map is a channel'']{QICLean2026Blueprint}), so
     \begin{tnmath}
         \[ \tn{ ( & A \\ & \bar A } = \tn{ ( }
             \qquad\Longrightarrow\qquad \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \quad\text{for some } \rho\ge0,\ \rho\neq0. \]
@@ -50,11 +46,10 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
 
 \begin{proof}
     \leanok
-    See the companion quantum-channel
-    volume~\cite[``Unique stationary state for an irreducible positive trace-preserving map'']{QICLean2026Blueprint}.
-    Applied to an irreducible (or injective, via
+    See~\cite[``Unique stationary state for an irreducible positive trace-preserving map'']{QICLean2026Blueprint}.
+    For an irreducible (or injective, by
     Theorem~\cite[``Injectivity implies irreducibility'']{QICLean2026Blueprint}) left-canonical MPS tensor $A$, this
-    yields the unique trace-one positive definite fixed point of $\E_A$.
+    is the unique positive definite fixed point of $\E_A$ of trace one.
 \end{proof}
 
 \section{Right- and left-canonical gauges}
@@ -64,11 +59,10 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
     \label{def:left_canonical_tensor}
     \lean{MPTensor.IsLeftCanonical}
     \leanok
-    An MPS tensor $A=(A^i)_i$ is left-canonical when
+    An MPS tensor $A=(A^i)_i$ is left-canonical when its Kraus map is trace-preserving:
     \begin{tnmath}
         \[ \sum_i (A^i)^\dagger A^i = \tn{ ( & A \\ & \bar A } = \tn{ ( } = \Id. \]
     \end{tnmath}
-    Equivalently, its Kraus map is trace-preserving.
 \end{definition}
 
 \begin{lemma}[Square-root trace-preserving gauge from an adjoint fixed point]%
@@ -76,36 +70,25 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
     \lean{Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint}
     \leanok
     \uses{def:transfer_map}
-    Let $\sigma$ be positive definite and satisfy
-    $\sum_i (A^i)^\dagger \sigma A^i = \sigma$.
-    Define
-    \begin{align}
-        B^i
-         & = \sigma^{1/2}A^i\sigma^{-1/2}.
-        \label{eq:qpf_tp_gauge}
-    \end{align}
-    Then $B$ is trace-preserving:
-    $\sum_i (B^i)^\dagger B^i = \Id$. In pictures,
+    Let $\sigma$ be a positive definite fixed point of the adjoint map, and define $B$ by
     \begin{tnmath}
-        \[ \tn{ (\sigma & A \\ & \bar A } = \tn{ (\sigma \\ }, \qquad
-            \tn{ B } = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} }
-            \qquad\Longrightarrow\qquad \tn{ ( & B \\ & \bar B } = \tn{ ( } \]
+        \begin{equation}
+            \tn{ (\sigma & A \\ & \bar A } = \tn{ (\sigma \\ }, \qquad\qquad
+            \tn{ B } = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} } \label{eq:qpf_tp_gauge}
+        \end{equation}
     \end{tnmath}
+    Then $B$ is trace-preserving, \tninline{ \tn{ ( & B \\ & \bar B } = \tn{ ( } }.
 \end{lemma}
 
 \begin{proof}\leanok
-    Specializing
+    This is
     Theorem~\cite[``Trace-preserving gauge from an adjoint fixed point, Kraus form'']{QICLean2026Blueprint}
-    to $K_i = A^i$ writes each conjugated summand as
-    $(B^i)^\dagger B^i
-        =\sigma^{-1/2}(A^i)^\dagger\sigma A^i\sigma^{-1/2}$.
-    Substituting $\sum_i(A^i)^\dagger\sigma A^i=\sigma$ and cancelling
-    the outer inverse square roots gives $\Id$:
+    for $K_i = A^i$:
     \begin{tnmath}
         \[ \tn{ ( & B \\ & \bar B } = \tn{ (\sigma & A & \sigma^{-1/2} \\ & \bar A & \bar\sigma^{-1/2} }
             = \tn{ (\sigma & \sigma^{-1/2} \\ & \bar\sigma^{-1/2} } = \tn{ ( } \]
     \end{tnmath}
-    The calculation is given in full in Section~\ref{sec:app_qpf_gauge}.
+    See also Section~\ref{sec:app_qpf_gauge}.
 \end{proof}
 
 \begin{lemma}[Square-root trace-preserving gauge from an adjoint eigenvector]%
@@ -113,33 +96,23 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
     \lean{Kraus.tpGauge_isTP_of_map_conjTranspose_eigenvector}
     \leanok
     \uses{thm:tp_gauge_from_adjoint_fixed}
-    Let $\sigma$ be positive definite and satisfy
-    $\sum_i (A^i)^\dagger \sigma A^i = r\sigma$ for $r>0$.
-    Define
+    Let $\sigma$ be positive definite and $r>0$, and let
     \begin{tnmath}
-        \[ \tn{ B } = r^{-1/2}\,\tn{ \sigma^{1/2} & A & \sigma^{-1/2} }, \qquad\text{that is,}\qquad
-            B^i = \sigma^{1/2}(r^{-1/2}A^i)\sigma^{-1/2}. \]
+        \[ \tn{ (\sigma & A \\ & \bar A } = r\,\tn{ (\sigma \\ }, \qquad\qquad
+            \tn{ B } = r^{-1/2}\,\tn{ \sigma^{1/2} & A & \sigma^{-1/2} } \]
     \end{tnmath}
-    Then $B$ is trace-preserving:
-    $\sum_i (B^i)^\dagger B^i = \Id$.
+    Then $B$ is trace-preserving, \tninline{ \tn{ ( & B \\ & \bar B } = \tn{ ( } }.
 \end{lemma}
 
 \begin{proof}\leanok
-    Rescaling $A$ by $r^{-1/2}$ turns the eigenvector equation into a
-    fixed-point equation because the adjoint transfer map is quadratic in
-    the tensor,
-    \begin{tnmath}
-        \[ \tn{ (\sigma & A \\ & \bar A } = r\,\tn{ (\sigma \\ } \qquad\Longrightarrow\qquad
-            \tn{ (\sigma & A' \\ & \bar A' } = \tn{ (\sigma \\ } \quad\text{for } A'=r^{-1/2}A, \]
-    \end{tnmath}
-    and Lemma~\ref{thm:tp_gauge_from_adjoint_fixed} then gives the result.
+    The matrix $\sigma$ is a fixed point for $r^{-1/2}A$, since the adjoint transfer map is quadratic in the tensor. Apply
+    Lemma~\ref{thm:tp_gauge_from_adjoint_fixed} to $r^{-1/2}A$.
 \end{proof}
 
 
 \begin{remark}\leanok
-    The right-canonical (unital) gauge and the left-canonical (trace-preserving)
-    gauge arise from different similarity transformations: the former uses a fixed
-    point of the transfer map $\E_A$, whereas the latter uses a fixed point of the
+    The right-canonical (unital) gauge uses a fixed
+    point of the transfer map $\E_A$, and the left-canonical (trace-preserving) one a fixed point of the
     adjoint map $\E_A^\dagger$:
     \begin{tnmath}
         \begin{gather*}
@@ -175,12 +148,11 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    If $P$ is a nontrivial invariant projection for $\E_A$ and $P^\perp=\Id-P$, then
+    A nontrivial invariant projection $P$ for $\E_A$ satisfies
     \begin{tnmath}
-        \[ \tn{ P^\perp & A & P } = 0, \qquad\text{that is,}\qquad (\Id-P)A^iP=0 \text{ for every } i, \]
+        \[ \tn{ P^\perp & A & P } = 0, \qquad P^\perp=\Id-P, \]
     \end{tnmath}
-    which is exactly a nontrivial invariant projection for
-    the family $\{A^i\}$, contradicting irreducibility of $A$.
+    so it is one for the family $\{A^i\}$, contradicting irreducibility of $A$.
 \end{proof}
 
 \begin{lemma}[Positive-definite adjoint eigenvector for irreducible tensors]%
@@ -196,18 +168,15 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     Then there exist a positive definite matrix~$\sigma$
     and a positive real $r > 0$ such that
     \begin{tnmath}
-        \[ \E_A^\dagger(\sigma) = \tn{ (\sigma & A \\ & \bar A } = r\,\tn{ (\sigma \\ } = r\sigma. \]
+        \[ \E_A^\dagger(\sigma) = \tn{ (\sigma & A \\ & \bar A } = r\,\tn{ (\sigma \\ } \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:transfer_map_irreducible_of_tensor}
     By Lemma~\ref{thm:transfer_map_irreducible_of_tensor}, $\E_A$ is
-    irreducible, and hence so is $\E_A^\dagger$. Applying
-    Theorem~\cite[``Spectral radius of irreducible positive maps'']{QICLean2026Blueprint} to the nonzero map $\E_A^\dagger$ gives
-    a positive definite $\sigma$ and a positive real $r > 0$ with
-    $\sum_i (A^i)^\dagger \sigma A^i = r\sigma$, i.e.
-    $\E_A^\dagger(\sigma) = r\sigma$.
+    irreducible, and hence so is $\E_A^\dagger$. Apply
+    Theorem~\cite[``Spectral radius of irreducible positive maps'']{QICLean2026Blueprint} to the nonzero map $\E_A^\dagger$.
 \end{proof}
 
 \begin{lemma}[TP-gauge existence for irreducible tensors]%
@@ -220,27 +189,19 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     with $D > 0$ and some $A^i \neq 0$.
     Then there exist a positive real~$r$, a positive definite matrix~$\sigma$,
     and a tensor~$B$ gauge-equivalent to $r^{-1/2}A$ such that
-    \begin{align}
-        B^i
-         & = \sigma^{1/2}(r^{-1/2}A^i)\sigma^{-1/2},
-        \label{eq:qpf_irred_tp_gauge}
-    \end{align}
-    and $\sum_i (B^i)^\dagger B^i = \Id$:
     \begin{tnmath}
-        \[ \tn{ B } = r^{-1/2}\,\tn{ \sigma^{1/2} & A & \sigma^{-1/2} } \qquad\qquad \tn{ ( & B \\ & \bar B } = \tn{ ( } \]
+        \begin{equation}
+            \tn{ B } = r^{-1/2}\,\tn{ \sigma^{1/2} & A & \sigma^{-1/2} }, \qquad\qquad
+            \tn{ ( & B \\ & \bar B } = \tn{ ( } \label{eq:qpf_irred_tp_gauge}
+        \end{equation}
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:posDef_adjoint_eigenvector,thm:tp_gauge_from_adjoint_eigenvector,lem:tp_gauge_equiv}
-    Lemma~\ref{thm:posDef_adjoint_eigenvector} provides a positive definite
-    $\sigma$ and $r > 0$ with $\E_A^\dagger(\sigma) = r\sigma$. For
-    $c = r^{-1/2}$ and $A'^i = cA^i$, this gives $\E_{A'}^\dagger(\sigma) = \sigma$.
-    By the square-root trace-preserving eigenvector gauge construction
-    (Lemma~\ref{thm:tp_gauge_from_adjoint_eigenvector}), the tensor defined by
-    (\ref{eq:qpf_irred_tp_gauge}) satisfies
-    $\sum_i (B^i)^\dagger B^i = \Id$, and Lemma~\ref{lem:tp_gauge_equiv} gives
-    the required gauge equivalence to $r^{-1/2}A$.
+    Lemma~\ref{thm:posDef_adjoint_eigenvector} provides $\sigma$ and $r$ with $\E_A^\dagger(\sigma) = r\sigma$. The tensor
+    of (\ref{eq:qpf_irred_tp_gauge}) is trace-preserving by Lemma~\ref{thm:tp_gauge_from_adjoint_eigenvector}, and
+    gauge equivalent to $r^{-1/2}A$ by Lemma~\ref{lem:tp_gauge_equiv}.
 \end{proof}
 
 \begin{lemma}[Unital-gauge existence for irreducible tensors]%
@@ -253,29 +214,22 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     an irreducible MPS tensor with $D > 0$ and some $A^i \neq 0$.
     Then there exist a positive real~$r$, a positive definite matrix~$\rho$,
     and a tensor~$B$ gauge-equivalent to $r^{-1/2}A$ such that
-    \begin{align}
-        B^i
-         & = r^{-1/2}\rho^{-1/2}A^i\rho^{1/2},
-        \label{eq:qpf_irred_unital_gauge}
-    \end{align}
-    and $\sum_i B^i(B^i)^\dagger = \Id$:
     \begin{tnmath}
-        \[ \tn{ B } = r^{-1/2}\,\tn{ \rho^{-1/2} & A & \rho^{1/2} } \qquad\qquad \tn{ B & ) \\ \bar B & } = \tn{ ) } \]
+        \begin{equation}
+            \tn{ B } = r^{-1/2}\,\tn{ \rho^{-1/2} & A & \rho^{1/2} }, \qquad\qquad
+            \tn{ B & ) \\ \bar B & } = \tn{ ) } \label{eq:qpf_irred_unital_gauge}
+        \end{equation}
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:posDef_adjoint_eigenvector,thm:unital_gauge_of_pd_fixed_point}
-    Applying Lemma~\ref{thm:posDef_adjoint_eigenvector} to the
-    conjugate-transposed Kraus family (to which irreducibility and the nonzero
-    Kraus hypothesis transfer) and translating the resulting adjoint eigenvector
-    equation back gives $\E_A(\rho)=r\rho$ with $\rho$ positive definite and
-    $r>0$. The unital gauge theorem then gives the representative
-    (\ref{eq:qpf_irred_unital_gauge}),
+    Lemma~\ref{thm:posDef_adjoint_eigenvector} for the
+    conjugate-transposed Kraus family, which is again irreducible and not zero, gives $\E_A(\rho)=r\rho$ with $\rho$
+    positive definite and $r>0$. The tensor
+    (\ref{eq:qpf_irred_unital_gauge}) is gauge equivalent to $r^{-1/2}A$ and unital:
     \begin{tnmath}
         \[ \tn{ B & ) \\ \bar B & } = \frac1r\,\tn{ \rho^{-1/2} & A & \rho) \\ \bar\rho^{-1/2} & \bar A & }
             = \tn{ \rho^{-1/2} & \rho) \\ \bar\rho^{-1/2} & } = \tn{ ) } \]
     \end{tnmath}
-    and the same square-root similarity
-    gives gauge equivalence to $r^{-1/2}A$.
 \end{proof}
