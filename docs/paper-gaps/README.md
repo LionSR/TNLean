@@ -29,6 +29,7 @@ notes, are in the QICLean repository and are published at
 - [`pgvwc07_ti_canonical_form_positive_blocks`](pgvwc07_ti_canonical_form_positive_blocks.tex) (local correction, resolved): Positive Block Dimensions in the PGVWC07 Canonical Form
 - [`pgvwc07_ti_canonical_form_scope`](pgvwc07_ti_canonical_form_scope.tex) (scope restriction, resolved): Scope of the Formal Canonical-Form Reductions Relative to PGVWC07
 - [`pgvwc07_ti_uniqueness_scope`](pgvwc07_ti_uniqueness_scope.tex) (scope restriction, resolved): Scope of the Formal Block-Separation Lemmas Relative to PGVWC07 Uniqueness
+- [`pgvwc07_w_state_bond_dimension_two`](pgvwc07_w_state_bond_dimension_two.tex) (local correction, resolved): The W State and Translation-Invariant Matrices of Size Two
 
 ## Cirac, Pérez-García, Schuch, Verstraete, *Matrix product density operators: renormalization fixed points and boundary theories*, arXiv:1606.00608
 

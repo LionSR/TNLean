@@ -1,0 +1,171 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+module
+
+public import TNLean.MPS.Examples.PVBS.WStatePeriodic
+import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+import Mathlib.Algebra.MvPolynomial.Funext
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+
+/-!
+# Representations with diagonal matrices
+
+A state on `N ≥ 1` sites has a translation-invariant matrix product representation with diagonal
+matrices if and only if it does not change under permutations of the sites. On two sites the
+translation-invariant states are the permutation-invariant ones, so all of them have such a
+representation. For the W state on `N` sites matrices of size `N + 1` suffice.
+
+The product states `x ⊗ ⋯ ⊗ x` span the permutation-invariant states: a linear functional that
+vanishes on them is a homogeneous polynomial that vanishes everywhere.
+
+## References
+
+* [Pérez-García, Verstraete, Wolf, Cirac, *Matrix product state representations*,
+  arXiv:quant-ph/0608197, lines 712–729 and 2157–2170]
+-/
+
+@[expose] public section
+
+open MPTensor
+
+namespace MPSTensor
+
+variable {d D N : ℕ}
+
+theorem mpv_diagonal (a : Fin d → Fin D → ℂ) (σ : Cfg d N) :
+    mpv (fun i ↦ Matrix.diagonal (a i)) σ = ∑ e, ∏ j, a (σ j) e := by
+  rw [mpv_eq, coeff_eq, evalWord_diagonal, Matrix.trace_diagonal]
+  simp [List.map_ofFn, List.prod_ofFn]
+
+/-- Sums of `N`-th tensor powers have a representation with diagonal matrices. -/
+private lemma exists_mpv_diagonal_eq (hN : N ≠ 0) (c : Fin D → ℂ) (x : Fin D → Fin d → ℂ) :
+    ∃ a : Fin d → Fin D → ℂ, ∀ σ : Cfg d N,
+      mpv (fun i ↦ Matrix.diagonal (a i)) σ = ∑ e, c e * ∏ j, x e (σ j) := by
+  choose r hr using fun e ↦ IsAlgClosed.exists_pow_nat_eq (c e) (Nat.pos_of_ne_zero hN)
+  refine ⟨fun i e ↦ r e * x e i, fun σ ↦ ?_⟩
+  rw [mpv_diagonal]
+  simp [Finset.prod_mul_distrib, hr]
+
+/-- The tensor powers span the permutation-invariant vectors. -/
+private lemma mem_span_of_perm {ψ : Cfg d N → ℂ}
+    (hψ : ∀ (π : Equiv.Perm (Fin N)) (σ : Cfg d N), ψ (σ ∘ π) = ψ σ) :
+    ψ ∈ Submodule.span ℂ (Set.range fun (x : Fin d → ℂ) (σ : Cfg d N) ↦ ∏ j, x (σ j)) := by
+  classical
+  by_contra hnot
+  obtain ⟨φ, hφ, hker⟩ := Submodule.exists_le_ker_of_notMem hnot
+  refine hφ ?_
+  let c (σ : Cfg d N) : ℂ := φ (Pi.single σ 1)
+  have hc (f : Cfg d N → ℂ) : φ f = ∑ σ, c σ * f σ := by
+    conv_lhs => rw [← Finset.univ_sum_single f]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun σ _ ↦ ?_
+    rw [mul_comm, ← smul_eq_mul, ← map_smul, ← Pi.single_smul, smul_eq_mul, mul_one]
+  let m (σ : Cfg d N) : Fin d →₀ ℕ := ∑ j, Finsupp.single (σ j) 1
+  have hP : ∑ σ, MvPolynomial.monomial (m σ) (c σ) = 0 := by
+    refine MvPolynomial.funext fun x ↦ ?_
+    have h0 : φ (fun σ ↦ ∏ j, x (σ j)) = 0 := hker (Submodule.subset_span ⟨x, rfl⟩)
+    rw [map_zero, map_sum, ← h0, hc]
+    refine Finset.sum_congr rfl fun σ _ ↦ ?_
+    rw [MvPolynomial.eval_monomial, ← Finsupp.prod_finsetSum_index (by simp)
+      (by simp [pow_add])]
+    simp
+  have hm (σ τ : Cfg d N) (h : m σ = m τ) : ψ σ = ψ τ := by
+    have h1 : (List.ofFn σ).Perm (List.ofFn τ) := by
+      refine List.perm_iff_count.mpr fun i ↦ ?_
+      have h0 (σ : Cfg d N) : (List.ofFn σ).count i = m σ i := by
+        rw [List.count_ofFn]
+        simp [m, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_boole]
+      rw [h0, h0, h]
+    have h2 : σ ∘ Tuple.sort σ = τ ∘ Tuple.sort τ := List.ofFn_injective <|
+      (((Tuple.sort σ).ofFn_comp_perm σ).trans
+        (h1.trans ((Tuple.sort τ).ofFn_comp_perm τ).symm)).eq_of_pairwise'
+        (Tuple.monotone_sort σ).sortedLE_ofFn.pairwise
+        (Tuple.monotone_sort τ).sortedLE_ofFn.pairwise
+    rw [← hψ (Tuple.sort σ), h2, hψ]
+  rw [hc, ← Finset.sum_fiberwise_of_maps_to (t := Finset.univ.image m)
+    (fun σ _ ↦ Finset.mem_image_of_mem m (Finset.mem_univ σ))]
+  refine Finset.sum_eq_zero fun e he ↦ ?_
+  obtain ⟨τ, -, rfl⟩ := Finset.mem_image.mp he
+  have h2 := congrArg (MvPolynomial.coeffAddMonoidHom (m τ)) hP
+  simp only [map_sum, MvPolynomial.coeffAddMonoidHom_apply, MvPolynomial.coeff_monomial,
+    map_zero] at h2
+  rw [Finset.sum_congr rfl fun σ hσ ↦ by rw [hm σ τ (Finset.mem_filter.mp hσ).2],
+    ← Finset.sum_mul, Finset.sum_filter, h2, zero_mul]
+
+/-- **Diagonal matrices and permutation invariance.** A state on `N ≥ 1` sites has a
+translation-invariant representation with diagonal matrices if and only if it is invariant under
+permutations of the sites. Source: PGVWC07, lines 2163–2167. -/
+theorem exists_mpv_diagonal_iff (hN : N ≠ 0) (ψ : Cfg d N → ℂ) :
+    (∃ (D : ℕ) (a : Fin d → Fin D → ℂ), ∀ σ, mpv (fun i ↦ Matrix.diagonal (a i)) σ = ψ σ) ↔
+      ∀ (π : Equiv.Perm (Fin N)) (σ : Cfg d N), ψ (σ ∘ π) = ψ σ := by
+  constructor
+  · rintro ⟨D, a, h⟩ π σ
+    rw [← h, ← h, mpv_diagonal, mpv_diagonal]
+    exact Finset.sum_congr rfl fun e _ ↦ Equiv.prod_comp π fun j ↦ a (σ j) e
+  · intro hψ
+    obtain ⟨n, c, g, hg⟩ := Submodule.mem_span_set'.mp (mem_span_of_perm hψ)
+    choose x hx using fun e ↦ (g e).2
+    obtain ⟨a, ha⟩ := exists_mpv_diagonal_eq hN c x
+    refine ⟨n, a, fun σ ↦ ?_⟩
+    rw [ha, ← hg, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun e _ ↦ ?_
+    rw [Pi.smul_apply, ← hx, smul_eq_mul]
+
+/-- Every translation-invariant state on two sites has a representation with diagonal matrices, in
+particular every `∑ tr (A_i A_j) |ij⟩`. Source: PGVWC07, lines 718–726. -/
+theorem exists_mpv_diagonal_two (A : MPSTensor d D) :
+    ∃ (D' : ℕ) (a : Fin d → Fin D' → ℂ), ∀ σ : Cfg d 2,
+      mpv (fun i ↦ Matrix.diagonal (a i)) σ = mpv A σ := by
+  refine (exists_mpv_diagonal_iff two_ne_zero _).mpr fun π σ ↦ ?_
+  have h (τ : Cfg d 2) : mpv A τ = (A (τ 0) * A (τ 1)).trace := by
+    simp [mpv_eq, coeff_eq, List.ofFn_succ]
+  rw [h, h]
+  obtain rfl | rfl : π = 1 ∨ π = Equiv.swap 0 1 := by revert π; decide
+  · rfl
+  · simpa using Matrix.trace_mul_comm _ _
+
+/-- The W state on `N ≥ 1` sites has a translation-invariant representation with diagonal matrices
+of size `N + 1`. Source: PGVWC07, lines 2163–2170. -/
+theorem exists_isPeriodicWState_diagonal (hN : N ≠ 0) :
+    ∃ a : Fin 2 → Fin (N + 1) → ℂ, IsPeriodicWState (fun i ↦ Matrix.diagonal (a i)) N := by
+  let ω : ℂ := Complex.exp (2 * Real.pi * Complex.I / (N + 1 : ℕ))
+  have hω : IsPrimitiveRoot ω (N + 1) := Complex.isPrimitiveRoot_exp _ N.succ_ne_zero
+  have hω0 : ω ≠ 0 := Complex.exp_ne_zero _
+  obtain ⟨a, ha⟩ := exists_mpv_diagonal_eq hN
+    (fun e : Fin (N + 1) ↦ ((N + 1 : ℕ) : ℂ)⁻¹ * (ω ^ e.val)⁻¹) fun e ↦ ![1, ω ^ e.val]
+  refine ⟨a, fun σ ↦ ?_⟩
+  have hprod (z : ℂ) : ∏ j, (![1, z] : Fin 2 → ℂ) (σ j) = z ^ (List.ofFn σ).count 1 := by
+    have h (l : List (Fin 2)) : (l.map ![1, z]).prod = z ^ l.count 1 := by
+      induction l with
+      | nil => simp
+      | cons i l ih => fin_cases i <;> simp [ih, pow_succ, mul_comm]
+    rw [← h, List.map_ofFn, List.prod_ofFn]
+    rfl
+  have hcount : (List.ofFn σ).count 1 ≤ N := List.count_le_length.trans (by simp)
+  rw [ha, wIndicator_apply]
+  simp only [hprod]
+  generalize (List.ofFn σ).count 1 = k at hcount
+  have hterm (e : Fin (N + 1)) : ((N + 1 : ℕ) : ℂ)⁻¹ * (ω ^ e.val)⁻¹ * (ω ^ e.val) ^ k =
+      ((N + 1 : ℕ) : ℂ)⁻¹ * (ω ^ k * ω⁻¹) ^ e.val := by
+    rw [mul_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm k]
+    ring
+  simp only [hterm]
+  rw [← Finset.mul_sum, Fin.sum_univ_eq_sum_range fun e ↦ (ω ^ k * ω⁻¹) ^ e]
+  split_ifs with hk
+  · rw [hk, pow_one, mul_inv_cancel₀ hω0]
+    simp [Nat.cast_add_one_ne_zero]
+  · have hz : ω ^ k * ω⁻¹ ≠ 1 := by
+      intro h
+      refine hk (hω.pow_inj (by omega) (by omega) ?_)
+      rw [pow_one, ← mul_inv_eq_one₀ hω0, h]
+    rw [geom_sum_eq hz, mul_pow, inv_pow, ← pow_mul, mul_comm k, pow_mul, hω.pow_eq_one]
+    simp
+
+end MPSTensor
