@@ -13,12 +13,10 @@
     \tndeclare{J^\dagger}{gate, blue, down[blue,heavy]}
     \tndeclare{F_p,F_p^\dagger}{gate, blue}
 \end{tntensors}
-The endpoint boundary ranges do not determine the adjoints of the mixed
-sectors: the crossing letters of the printed interpolation are orthonormal in
-the standard basis, and the lemmas below show that this choice can break the
-symmetry of the path. Section~\ref{sec:mpo_crossing_metric} removes the
-obstruction by a change of metric on the crossing letters. Here $T^\dagger$ exchanges and conjugates the physical indices
-without reversing the virtual order,
+The crossing letters of the printed interpolation are orthonormal in the
+standard basis, and this choice can break the symmetry of the path.
+Section~\ref{sec:mpo_crossing_metric} removes the obstruction by a change of
+metric on them. Here
 \begin{tnmath}
     \[ \tn{ T_{\mathrm{mix}}^\dagger : up=i, down=j } = \overline{\, \tn{ T_{\mathrm{mix}} : up=j, down=i }\, }. \]
 \end{tnmath}
@@ -69,8 +67,7 @@ without reversing the virtual order,
 \end{lemma}
 \begin{proof}
     \leanok
-    The virtual identity $Q^2=\Id$ and the action identity
-    $\sum_{kl}(u_0)_{rs,kl}A_0^{kl}=QA_0^{rs}Q$ follow by direct
+    That $Q^2=\Id$ and that $u_0$ acts as drawn is a direct
     multiplication. Write $P=S\otimes S^{-1}$. The identities
     \begin{align}
         P^{-1} & =\begin{pmatrix}
@@ -84,19 +81,16 @@ without reversing the virtual order,
     \end{align}
     express every matrix unit in the span of the letters and prove
     positivity. The endpoint adjoint boundary is $\overline X$.
-    For mixed words $a=((0,0),(0,2))$, $b=((0,0),(1,2))$, write
+    For mixed words $a=((0,0),(0,2))$, $b=((0,0),(1,2))$ and
     $B_Y=O^2_{T_{\rm mix},Y}$,
+    the matrix
     \begin{tnmath}
-        \[ (B_Y)_{ab} = \tn[trace]{ Y & T_{\mathrm{mix}} : up=a_1, down=b_1 & T_{\mathrm{mix}} : up=a_2, down=b_2 }. \]
+        \[ (B_Y)_{ab} = \tn[trace]{ Y & T_{\mathrm{mix}} : up=a_1, down=b_1 & T_{\mathrm{mix}} : up=a_2, down=b_2 } \]
     \end{tnmath}
-    Direct multiplication gives
-    \begin{align}
-        (B_Y)_{aa} & =3Y_{10},  &
-        (B_Y)_{ab} & =2Y_{10},  &
-        (B_Y)_{ba} & =-4Y_{10}.
-        \label{eq:mpo_endpoint_adjoint_obstruction}
-    \end{align}
-    If $B_Y=B_{E_{10}}^\dagger$, these entries require both
+    has the entries $(B_Y)_{aa}
+=3Y_{10}$, $(B_Y)_{ab}=2Y_{10}$ and $(B_Y)_{ba}=-4Y_{10}$.
+    If
+$B_Y=B_{E_{10}}^\dagger$, these entries require both
     $3Y_{10}=3$ and $2Y_{10}=-4$, a contradiction. The mixed letters
     with equal output and input labels $0,2,6,8$ are respectively
     $E_{00},3E_{01},3E_{10},E_{11}$, which span the virtual matrix algebra.
@@ -167,29 +161,23 @@ without reversing the virtual order,
     $R^\dagger R=P$ together with injectivity of $A_0$ makes $P$ positive
     definite. By uniqueness of the polar decomposition
     (Lemma~\ref{thm:ldp_polar_uniqueness}), the polar isometry
-    of $A_0$ (and likewise of the scalar endpoint $A_1=1$) is $\Id$, so
-    $F_p^\dagger T_p F_p=T_p$ for $p=0,1$, and
-    $\widetilde T=J T_{\rm mix} J^\dagger$,
+    of $A_0$ (and likewise of the scalar endpoint $A_1=1$) is $\Id$, so for
+    $p=0,1$
     \begin{tnmath}
         \[ \tn{ F_p^\dagger \\ T_p \\ F_p } = \tn{ T_p }, \qquad \tn{ \widetilde T } = \tn{ J \\ T_{\mathrm{mix}} \\ J^\dagger }, \]
     \end{tnmath}
     where $J:\C^9\to\C^{14}$ is
     the coordinate inclusion matrix induced by the index embedding
     $\iota:\{0,\dots,8\}\hookrightarrow\{0,\dots,13\}$ onto the first
-    nine basis indices. Hence
-    $\widetilde T^{\iota(i),\iota(j)}=T_{\rm mix}^{i,j}$ for all
-    $i,j\in\{0,\dots,8\}$, and therefore
-    $(O^N_{\widetilde T,Y})_{\iota\circ\sigma,\iota\circ\tau}
-        =(O^N_{T_{\rm mix},Y})_{\sigma,\tau}$ for every boundary $Y$ and
-    length $N$,
+    nine basis indices. Since $J^\dagger J=\Id$, for every boundary $Y$ and
+    length $N$
     \begin{tnmath}
         \[ \tn[trace]{ & J^\dagger & \cdots & J^\dagger \\ Y & \widetilde T & \cdots & \widetilde T \\ & J & \cdots & J }
             = \tn[trace]{ Y & T_{\mathrm{mix}} & \cdots & T_{\mathrm{mix}} }. \]
     \end{tnmath}
-    If for every $X$ there exists $Y$ with
-    $(O^2_{\widetilde T,X})^\dagger=O^2_{\widetilde T,Y}$, evaluating
-    both sides at $(\iota\circ\sigma,\iota\circ\tau)$ gives
-    $(O^2_{T_{\rm mix},X})^\dagger=O^2_{T_{\rm mix},Y}$, contradicting
+    So $(O^2_{\widetilde T,X})^\dagger=O^2_{\widetilde T,Y}$ would give
+    $(O^2_{T_{\rm mix},X})^\dagger=O^2_{T_{\rm mix},Y}$, and a $Y$ for every
+    $X$ would contradict
     Lemma~\ref{lem:mpo_mixed_endpoint_adjoint_obstruction}.
 \end{proof}
 
