@@ -156,13 +156,14 @@ quantum-double circuit (s); [1048] infinitely divisible channels,
 one direction.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
-chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed
-and every pair of classes has a fixed point, but no theorem says that the classes with time
-reversal or reflection are constant in a phase (s); [1208, 1212] induced form of the gauges and the
-classification for broken symmetry (s); [1257] graded parent Hamiltonians (the Kitaev ring is
-proved); [1313] Clebsch–Gordan tensors of a general group (s); [1322, 1348, 1354] dual algebra,
-weak Hopf algebras, quantum-dimension weights; [1388] commuting Hamiltonians from a fusion family
-(s).
+chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed,
+every pair of classes has a fixed point, and the classes with time reversal or reflection are
+constant along a continuous path of normal tensors of fixed bond dimension; missing for these
+symmetries are gapped paths of Hamiltonians and a symmetric path between two states with the same
+classes; [1208, 1212] induced form of the gauges and the classification for broken symmetry (s);
+[1257] graded parent Hamiltonians (the Kitaev ring is proved); [1313] Clebsch–Gordan tensors of a
+general group (s); [1322, 1348, 1354] dual algebra, weak Hopf algebras, quantum-dimension weights;
+[1388] commuting Hamiltonians from a fusion family (s).
 
 **1425–1709.** [1453] point group; [1458] gap of the square-lattice AKLT state (uniqueness is now
 proved); [1462, 1502] pulling through for operators beyond groups (s); [1474] operator-injective

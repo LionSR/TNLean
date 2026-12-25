@@ -1917,6 +1917,8 @@ public import TNLean.MPS.RFP.ResidualWordSpan
 public import TNLean.MPS.RFP.VirtualBondProjector
 public import TNLean.MPS.RFP.ZCLCharacterization
 public import TNLean.MPS.Symmetry.ContinuousFamily.CompactUnitalTensors
+public import TNLean.MPS.Symmetry.ContinuousFamily.GaugePath
+public import TNLean.MPS.Symmetry.ContinuousFamily.MixedSymmetryPath
 public import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportCompression
 public import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
 public import TNLean.MPS.Symmetry.ContinuousFamily.TensorPathInvariance
@@ -2143,6 +2145,7 @@ public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
 public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 public import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
 public import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
+public import TNLean.MPS.Symmetry.Projective.SemilinearPathInvariance
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateEdgeFamily
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateProductVectors
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
