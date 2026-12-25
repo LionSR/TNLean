@@ -12,7 +12,7 @@ import QICLean.ManyBody.Hamiltonian.SpectralFlow.CutFlow
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState
 import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
-import TNLean.MPS.Operator.Interaction.TranslationInvariantTerm
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.TranslationInvariantTerm
 import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
 import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
 

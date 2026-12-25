@@ -1492,7 +1492,6 @@ public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
 public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
-public import TNLean.MPS.Operator.Interaction.TranslationInvariantTerm
 public import TNLean.MPS.Operator.PairAlphabet
 public import TNLean.MPS.Operator.Periodic.BondSimilarity
 public import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
@@ -1696,6 +1695,7 @@ public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionC
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.Ring
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.SeveralBlocks
+public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.TranslationInvariantTerm
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentHamiltonian
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentUniqueness
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
@@ -2148,6 +2148,7 @@ public import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeFamilyTransport
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeOperatorEstimates
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateClass
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateCohomology
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateEdgeOperators
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateFactor
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateFlow
