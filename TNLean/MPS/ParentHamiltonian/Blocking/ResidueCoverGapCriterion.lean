@@ -16,6 +16,7 @@ import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
 import Mathlib.Combinatorics.Matroid.Init
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Extending an aligned open gap to all residues
@@ -137,7 +138,8 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_cover_defec
   · exact ManyBody.forall_hasEigenvalue_mono (min_le_left γ η)
       (hamiltonian_prefix_parentChainInteraction_gap_of_local_gap A (hLeft K hK))
   · exact ManyBody.forall_hasEigenvalue_mono (min_le_right γ η)
-      (hamiltonian_restrict_parentChainInteraction_gap_of_local_gap A hR (by omega)
+      (hamiltonian_restrict_chainTranslates_gap_of_local_gap
+        (posSemidef_toMatrix'_parentInteraction A R) hR (by omega)
         (by omega) le_rfl (hRight r hr))
   · rw [hKernel _ (by omega),
       ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES A

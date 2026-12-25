@@ -174,21 +174,23 @@ theorem posSemidef_parentChainInteraction_term (A : MPTensor α (Fin D)) (L N : 
   Matrix.nonneg_iff_posSemidef.mp (ManyBody.Interaction.ofPlaceAlong_term_nonneg _
     (fun _ ↦ Matrix.nonneg_iff_posSemidef.mpr (posSemidef_toMatrix'_parentInteraction A L)) i)
 
-/-- Every term of the parent interaction on the open chain is an orthogonal projection. -/
-theorem isStarProjection_parentChainInteraction_term (A : MPTensor α (Fin D)) (L N : ℕ)
-    (i : Fin (N + 1 - L)) : IsStarProjection ((parentChainInteraction A L N).term i) := by
-  have hP := isStarProjection_toMatrix'_parentInteraction A L
+/-- Every translate of an orthogonal projection along the open chain is an orthogonal
+projection. -/
+theorem _root_.ManyBody.Interaction.isStarProjection_chainTranslates_term {L N : ℕ}
+    {P : Matrix (Fin L → α) (Fin L → α) ℂ} (hP : IsStarProjection P) (i : Fin (N + 1 - L)) :
+    IsStarProjection ((ManyBody.Interaction.chainTranslates L N P).term i) := by
   rw [ManyBody.Interaction.ofPlaceAlong_term]
   refine ⟨?_, ?_⟩
   · rw [IsIdempotentElem, ← ManyBody.placeAlong_mul, hP.isIdempotentElem.eq]
   · rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, ← ManyBody.placeAlong_conjTranspose,
       ← Matrix.star_eq_conjTranspose, hP.isSelfAdjoint.star_eq]
 
-/-- Two terms of the parent interaction on the open chain whose windows are ordered and do not
-meet commute. -/
-theorem commute_parentChainInteraction_term_of_add_le (A : MPTensor α (Fin D)) {L N : ℕ}
-    {i j : Fin (N + 1 - L)} (hij : i.val + L ≤ j.val) :
-    Commute ((parentChainInteraction A L N).term i) ((parentChainInteraction A L N).term j) := by
+/-- Two translates of a matrix along the open chain whose windows are ordered and do not meet
+commute. -/
+theorem _root_.ManyBody.Interaction.commute_chainTranslates_term_of_add_le {L N : ℕ}
+    (h : Matrix (Fin L → α) (Fin L → α) ℂ) {i j : Fin (N + 1 - L)} (hij : i.val + L ≤ j.val) :
+    Commute ((ManyBody.Interaction.chainTranslates L N h).term i)
+      ((ManyBody.Interaction.chainTranslates L N h).term j) := by
   refine ManyBody.commute_placeAlong_of_disjoint (X := fun _ ↦ α) _
     (Finset.disjoint_left.mpr fun k hki hkj ↦ ?_) _ _
   rw [ManyBody.map_chainWindow, ManyBody.mem_interval] at hki hkj
