@@ -3115,19 +3115,6 @@ chosen honest construction. The cost model is recorded in
 - **Caveat:** feasibility answers must equal the honest ones, and optimal convex
   solutions are exact; numerical tolerance in the solver is not modelled.
 
-## The rank of a state across a cut
-
-### `ManyBody.HasCutRankLE`
-
-- **Declaration:** `ManyBody.HasCutRankLE ψ S r : Prop`, for `ψ : (V → q) → ℂ`, a decidable set
-  `S : V → Prop` of sites and `r : ℕ`.
-- **Defined in:** `TNLean/Algebra/CutRank.lean`.
-- **Meaning:** the amplitudes of `ψ` factor through an index set of at most `r` elements across the
-  cut between `S` and its complement.
-- **Source:** arXiv:2011.12127, lines 523 and 720 (the entropy of trees and of MERA).
-- **Bridges:** `HasCutRankLE.rank_regionMatrix_le` and `HasCutRankLE.vonNeumannEntropy_le` bound the
-  rank and the entropy of the reduced density matrix `ManyBody.regionMatrix` of the pure state.
-
 ## The projected Schrödinger equation
 
 ### `ProjectedSchrodinger.IsSolution`

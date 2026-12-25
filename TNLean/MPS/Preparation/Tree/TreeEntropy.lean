@@ -206,10 +206,10 @@ theorem star_mulVec_dotProduct_mulVec (T : IsometryTree d χ 1 h n) {v : Fin χ 
 
 /-- The cut rank of a set of leaves cut off by `c` links is at most `χ^c`. Source: CPGSV21,
 lines 523 and 1003. -/
-theorem hasCutRankLE (T : IsometryTree d χ 1 h n) (v : Fin χ → ℂ) (S : Fin n → Prop)
-    [DecidablePred S] : ManyBody.HasCutRankLE (T.matrix *ᵥ v) S (χ ^ T.cutLinks S) := by
-  obtain ⟨ι, _, F, G, hc, hT⟩ := T.exists_factor S
-  refine ⟨ι, inferInstance, F, fun m y ↦ ∑ a, G m a y * v a, hc, fun x y ↦ ?_⟩
+theorem cutRank_mulVec_le (T : IsometryTree d χ 1 h n) (v : Fin χ → ℂ) (S : Finset (Fin n)) :
+    ManyBody.cutRank (X := fun _ ↦ Fin d) S (T.matrix *ᵥ v) ≤ χ ^ T.cutLinks (· ∈ S) := by
+  obtain ⟨ι, _, F, G, hc, hT⟩ := T.exists_factor (· ∈ S)
+  refine (ManyBody.cutRank_le_card_of_factor F (fun m y ↦ ∑ a, G m a y * v a) fun x y ↦ ?_).trans hc
   simp only [Matrix.mulVec, dotProduct, hT, Finset.mul_sum, Finset.sum_mul, mul_assoc]
   exact Finset.sum_comm
 
@@ -227,10 +227,13 @@ theorem vonNeumannEntropy_interval_le (T : IsometryTree d χ 1 h n) {v : Fin χ 
     rcases Nat.eq_zero_or_pos χ with rfl | h
     · simp at hv
     · exact h
+  refine (ManyBody.vonNeumannEntropy_regionMatrix_le_log_cutRank _
+    (T.star_mulVec_dotProduct_mulVec hv)).trans ?_
   rw [← Real.log_pow, ← Nat.cast_pow]
-  exact (((T.hasCutRankLE v _).mono (Nat.pow_le_pow_right hχ
-    (T.cutLinks_interval_le i₀ L hL))).congr (S' := (· ∈ ({i | i₀ ≤ i.val ∧ i.val < i₀ + L} :
-      Finset (Fin n)))) fun i ↦ by simp).vonNeumannEntropy_le (T.star_mulVec_dotProduct_mulVec hv)
+  refine Real.log_le_log (Nat.cast_pos.mpr (ManyBody.cutRank_pos fun h ↦ ?_)) (Nat.cast_le.mpr
+    ((T.cutRank_mulVec_le v _).trans (Nat.pow_le_pow_right hχ ?_)))
+  · simpa [h] using T.star_mulVec_dotProduct_mulVec hv
+  · simpa using T.cutLinks_interval_le i₀ L hL
 
 /-- The compression of a product of one-site operators to the space at the root. -/
 noncomputable def productCompression (T : IsometryTree d χ 1 h n)
