@@ -108,6 +108,31 @@ noncomputable def normalizedBondCanonicalParentComparisonPath
       (normalizedPhysicalBondInterpolation_parent_commute_onSite
         ρ₀ ρ₁ h₀ h₁ g γ (by omega : 1 ≤ N)).symm
 
+/-- Every periodic Hamiltonian along the comparison path is gapped above zero energy with
+gap one. Source: arXiv:1010.3732, Section II.F.2, `eq:sym:omega-gamma`. -/
+theorem isGapped_hamiltonian_normalizedBondCanonicalParentComparison
+    {D₀ D₁ E N : ℕ} (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (γ : ℝ)
+    (B : MPSTensor ((D₀ + D₁) * (D₀ + D₁)) E)
+    (horder : normalizedBondInteraction D₀ D₁ γ ≤
+      LinearMap.toMatrix' (parentInteraction B 2)) (hN : 2 ≤ N)
+    (hker : haveI : NeZero N := ⟨by omega⟩
+      ∀ x : Cfg ((D₀ + D₁) * (D₀ + D₁)) N → ℂ,
+        (ManyBody.Interaction.translationInvariant N
+          (normalizedBondInteraction D₀ D₁ γ)).hamiltonian.mulVec x = 0 →
+        (ManyBody.Interaction.translationInvariant N
+          (LinearMap.toMatrix' (parentInteraction B 2))).hamiltonian.mulVec x = 0)
+    {s : ℝ} (hs : 0 ≤ s) :
+    haveI : NeZero N := ⟨by omega⟩
+    ManyBody.IsGapped (ManyBody.Interaction.translationInvariant N
+      (normalizedBondInteraction D₀ D₁ γ +
+        s • (LinearMap.toMatrix' (parentInteraction B 2) -
+          normalizedBondInteraction D₀ D₁ γ))).hamiltonian 0 1 :=
+  isGapped_hamiltonian_translationInvariant_add_smul_sub
+    (Matrix.nonneg_iff_posSemidef.mp
+      (normalizedBondInteraction_isStarProjection hD₀ hD₁ γ).nonneg)
+    horder hN hker
+    (isGapped_hamiltonian_translationInvariant_normalizedBondInteraction hD₀ hD₁ γ hN) hs
+
 /-- For a fixed bond parameter, affine interpolation from its bond
 interaction to its canonical parent is symmetric and uniformly gapped.
 Source: arXiv:1010.3732, Section II.F.2, `eq:sym:omega-gamma`,
