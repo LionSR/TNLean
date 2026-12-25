@@ -112,7 +112,8 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     (fun N γ δ hle h hN x hx => ManyBody.forall_hasEigenvalue_mono hle (h hN x hx))
     (fun N => by
       by_cases hN : R ≤ N
-      · exact
+      · have : NeZero N := ⟨by omega⟩
+        exact
         (exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
           μ A hμ hA hS hSpan hK hR hN).imp fun δ h ↦ ⟨h.1, fun _ ↦ h.2⟩
       · exact ⟨1, one_pos, fun h => (hN h).elim⟩)

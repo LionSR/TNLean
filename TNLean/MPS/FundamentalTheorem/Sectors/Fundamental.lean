@@ -78,7 +78,10 @@ private lemma exists_unitary_conj_of_conj
 If `P` and `Q` generate eventually proportional nonzero matrix product vectors, their basis tensors
 are matched by a bijection, unit phases and unitary similarities. The vectors of matched basis
 tensors differ by the powers of the phase, and the coefficients of matched sectors agree up to
-these powers and one scalar `c N` common to all sectors. -/
+these powers and one scalar `c N` common to all sectors.
+
+arXiv:2011.12127, line 1905, normalizes `∑ i, A i * (A i)ᴴ = 1` instead of `∑ i, (A i)ᴴ * A i = 1`.
+Transposing all matrices exchanges the two and reverses the chain, so the statements agree. -/
 theorem fundamentalTheorem_proportional_canonicalForm_unitary
     (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
     (hProp : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor) :

@@ -2106,6 +2106,33 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     Lemma~\ref{lem:involution_index_of_twice} applies.
 \end{proof}
 
+\begin{lemma}[Physical operators for the edge modes]
+    \label{thm:edge_mode_operators}
+    \lean{MPSTensor.exists_leftEdgeOperator, MPSTensor.exists_rightEdgeOperator}
+    \leanok
+    \uses{def:ground_space_map,def:l_blk_injective}
+    Suppose that the products of $L$ matrices of $A$ span $\MN{D}$; for a normal
+    tensor such an $L$ exists. For every $Y\in\MN{D}$ there are operators
+    $O_\ell$ and $O_r$ on $L$ sites such that, on every open chain of
+    $N\ge L$ sites, $O_\ell$ on the first $L$ sites and $O_r$ on the last $L$
+    sites act on the ground states $\Gamma_N(X)$ by
+    \begin{align}
+        O_\ell\,\Gamma_N(X)=\Gamma_N(XY),\qquad
+        O_r\,\Gamma_N(X)=\Gamma_N(YX). \notag
+    \end{align}
+    Thus every operation on the boundary matrix of the $D^2$-dimensional space
+    of ground states is realized at the edges
+    \cite[Section~III.A]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    Since the products $A^{i_1}\cdots A^{i_L}$ span $\MN{D}$, each matrix
+    $YA^{i_1}\cdots A^{i_L}$ is a linear combination of them, and the
+    coefficients are the entries of $O_\ell$. By cyclicity of the trace,
+    $\tr(YA^{i_1}\cdots A^{i_N}X)=\tr(A^{i_1}\cdots A^{i_N}XY)$. The right end is
+    treated in the same way.
+\end{proof}
+
 \begin{lemma}[Kramers pairs in the entanglement spectrum]
     \label{thm:spt_entanglement_spectrum_kramers}
     \lean{MPSTensor.two_le_finrank_eigenspace_of_timeReversal, MPSTensor.two_le_finrank_eigenspace_of_reflection}
@@ -2143,6 +2170,27 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     unital map preserves the trace, so $|\zeta|=1$ and $\Lambda=aM$ for a scalar
     $a$. Since $X$ and $X^{-1}$ are antisymmetric, both $MX$ and $XM^{T}$ equal
     $(X^{-1})^\dagger$.
+\end{proof}
+
+\begin{lemma}[Kramers' theorem for spin systems]
+    \label{thm:kramers_spin_chain}
+    \lean{Matrix.IsHermitian.two_le_finrank_eigenspace_of_timeReversal,
+        Matrix.IsHermitian.two_le_finrank_eigenspace_of_odd_spinHalf}
+    \leanok
+    Let $v_1,\dots,v_N$ be unitary with $v_k^{T}=\varepsilon_kv_k$ and
+    $\prod_k\varepsilon_k=-1$. If a Hamiltonian on $\bigotimes_k\C^{d_k}$
+    commutes with $\ket\psi\mapsto(v_1\otimes\cdots\otimes v_N)\ket{\bar\psi}$,
+    then each of its eigenvalues has multiplicity at least two. In particular
+    this holds for the time reversal $\sigma_y^{\otimes N}$ of an odd number $N$
+    of spins $\tfrac12$ \cite[Section~III.A]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    The matrix $V=v_1\otimes\cdots\otimes v_N$ is unitary and
+    $V^{T}=\prod_k\varepsilon_k\,V=-V$. The symmetry says $HV=VH^{T}$, so
+    $V\bar\psi$ is an eigenvector with the eigenvalue of $\psi$. It is
+    orthogonal to $\psi$ because $V$ is antisymmetric
+    \cite{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Kramers obstruction]

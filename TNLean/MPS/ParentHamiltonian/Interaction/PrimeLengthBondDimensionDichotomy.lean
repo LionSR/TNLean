@@ -106,11 +106,7 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
     exists_normal_blocks_of_no_small_divisor A hPrime.two_le
       (fun m hm2 hmD hdiv =>
         (hPrime.eq_one_or_self_of_dvd m hdiv).elim (by omega) (by omega))
-  have hsum : mpvState A N = ∑ j, c j • mpvState (B j) N := by
-    apply PiLp.ext
-    intro σ
-    simpa only [mpvState_apply, WithLp.ofLp_sum, Finset.sum_apply,
-      PiLp.smul_apply, smul_eq_mul] using hdecomp σ
+  have hsum := mpvState_eq_sum_of_decomp A B c hdecomp
   have : ∀ k, NeZero (dim k) := fun k => ⟨(hdim k).ne'⟩
   rcases Nat.eq_zero_or_pos r with rfl | hr
   · simp only [Fin.sum_univ_zero] at hsum
@@ -133,41 +129,12 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
     intro M _ hM
     have hLM : L ≤ M := (le_max_left _ _).trans hM
     have hqM : q + 1 ≤ M := (le_max_right _ _).trans hM
-    have hnonzero : mpvState (B j) M ≠ 0 := by
-      intro hMzero
-      apply mpv_ne_zero_of_isNBlkInjective (hC1 j) hq hqM
-      funext σ
-      simpa only [mpvState_apply, PiLp.zero_apply, Pi.zero_apply] using
-        congrArg (fun v : MPVSpace (Fin d) M => v σ) hMzero
+    have hnonzero := mpvState_ne_zero_of_isNBlkInjective (hC1 j) hq hqM
     have hGround :=
       toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_map_groundSpace_le_ker
         (B j) h (hker j) hLM
     exact ⟨hnonzero, eq_span_singleton_of_mem_of_finrank_eq_one
       (hUnique M hLM) hGround hnonzero⟩
-
-/-- A small prime-length ground-state representation yields a single fixed
-MPS tensor generating the ground space at all sufficiently large volumes.
-The explicit threshold uses the general Wielandt length \((D^2+1)^2\).
-Source: SPWC10, Theorem 5 proof, lines 858–880. -/
-theorem exists_eventually_fixed_mps_of_prime_length_bound
-    (h : Matrix (Cfg d L) (Cfg d L) ℂ) (hh : h.PosSemidef)
-    (hUnique : ∀ M [NeZero M], L ≤ M →
-      Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant M h).hamiltonian)) = 1)
-    {D N : ℕ} (A : MPSTensor d D) (hPrime : N.Prime)
-    (hBound : L + max ((D ^ 2 + 1) ^ 2)
-      (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1)) ≤ N)
-    (hA : mpvState A N ≠ 0)
-    (hzero : haveI : NeZero N := ⟨hPrime.ne_zero⟩;
-      Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant N h).hamiltonian (mpvState A N) = 0) :
-    ∃ D₀ : ℕ, 0 < D₀ ∧ D₀ ≤ D ∧ ∃ B : MPSTensor d D₀, ∃ M₀ : ℕ,
-      ∀ M [NeZero M], M₀ ≤ M → mpvState B M ≠ 0 ∧
-        LinearMap.ker (Matrix.toEuclideanLin
-          (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState B M := by
-  obtain ⟨D₀, hD₀, hD, B, _, _, M₀, hB⟩ :=
-    exists_normal_eventual_ground_data_of_prime_length_bound h hh hUnique A hPrime hBound hA hzero
-  exact ⟨D₀, hD₀, hD, B, M₀, hB⟩
 
 /-- Either one fixed tensor generates the eventual ground spaces, or every
 prime-length nonzero MPS ground-state representation obeys the explicit
@@ -199,8 +166,8 @@ theorem eventually_fixed_mps_or_prime_length_bound
   · right
     intro N hPrime D A hA hzero
     by_contra hBound
-    obtain ⟨D₀, _, _, B, M₀, hB⟩ :=
-      exists_eventually_fixed_mps_of_prime_length_bound h hh hUnique A hPrime
+    obtain ⟨D₀, _, _, B, _, _, M₀, hB⟩ :=
+      exists_normal_eventual_ground_data_of_prime_length_bound h hh hUnique A hPrime
         (Nat.le_of_not_gt hBound) hA hzero
     exact hFixed ⟨D₀, B, M₀, hB⟩
 
@@ -278,19 +245,18 @@ theorem uniform_bond_family_iff_short_cyclic_ground
     (hB : ∀ M [NeZero M], M₀ ≤ M → mpvState B M ≠ 0 ∧
       LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState B M) :
-    (∃ K : ℕ, 0 < K ∧ ∀ M (hM : 0 < M), L ≤ M → haveI : NeZero M := ⟨by omega⟩;
+    (∃ K : ℕ, 0 < K ∧ ∀ M [NeZero M], L ≤ M →
       ∃ C : MPSTensor d K, mpvState C M ≠ 0 ∧
         LinearMap.ker (Matrix.toEuclideanLin
           (ManyBody.Interaction.translationInvariant M h).hamiltonian) = ℂ ∙ mpvState C M) ↔
-    (∀ M (hM : 0 < M), L ≤ M → haveI : NeZero M := ⟨by omega⟩; M < M₀ →
+    (∀ M [NeZero M], L ≤ M → M < M₀ →
       ∃ ψ : MPVSpace (Fin d) M, ψ ≠ 0 ∧ Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian ψ = 0 ∧
         ∀ (s : Fin M) (σ : Fin M → Fin d), ψ (fun k ↦ σ (k + s)) = ψ σ) := by
   classical
   constructor
-  · rintro ⟨K, _, hK⟩ M hM hLM _
-    have : NeZero M := ⟨by omega⟩
-    obtain ⟨C, hC, hker⟩ := hK M hM hLM
+  · rintro ⟨K, _, hK⟩ M _ hLM _
+    obtain ⟨C, hC, hker⟩ := hK M hLM
     refine ⟨mpvState C M, hC, ?_, mpvState_cyclic_invariant C⟩
     change mpvState C M ∈ LinearMap.ker (Matrix.toEuclideanLin
       (ManyBody.Interaction.translationInvariant M h).hamiltonian)
@@ -298,8 +264,7 @@ theorem uniform_bond_family_iff_short_cyclic_ground
     exact Submodule.mem_span_singleton_self _
   · intro hshort
     refine ⟨D + M₀ * d ^ M₀ + 1, by omega, ?_⟩
-    intro M hM hLM
-    have : NeZero M := ⟨by omega⟩
+    intro M _ hLM
     by_cases hlong : M₀ ≤ M
     · have hzero : Matrix.toEuclideanLin
           (ManyBody.Interaction.translationInvariant M h).hamiltonian (mpvState B M) = 0 := by
@@ -309,7 +274,7 @@ theorem uniform_bond_family_iff_short_cyclic_ground
         exact Submodule.mem_span_singleton_self _
       exact exists_fixed_bond_mpvState_of_cyclic_ground_vector h hUnique B M₀ hB hLM
         (mpvState B M) (hB M hlong).1 hzero (mpvState_cyclic_invariant B)
-    · obtain ⟨ψ, hψ, hzero, hTI⟩ := hshort M hM hLM (Nat.lt_of_not_ge hlong)
+    · obtain ⟨ψ, hψ, hzero, hTI⟩ := hshort M hLM (Nat.lt_of_not_ge hlong)
       exact exists_fixed_bond_mpvState_of_cyclic_ground_vector h hUnique B M₀ hB hLM ψ hψ hzero hTI
 
 end MPSTensor

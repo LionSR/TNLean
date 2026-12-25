@@ -495,6 +495,35 @@ theorem fundamentalTheorem_normalSquarePEPS
   have hinv := perVertex_gauge_invert hbond Z hμ hPV v η σ
   rwa [hZinv] at hinv
 
+/-- The gauge families of two pairs `(X, Y)` and `(X', Y')` that are proportional on the reference
+edges come from proportional matrices.
+
+Source: arXiv:1804.04964, Section 4, Theorem 3, line 1471 of
+`Papers/1804.04964/paper_normal.tex`. -/
+theorem exists_smul_of_torusEdgeGaugeOfHV_smul (A : Tensor (torusGraph width height) d)
+    (hU : TorusUniformBondDim A.bondDim
+      (A.bondDim (torusRightEdge 0)) (A.bondDim (torusUpEdge 0)))
+    (hw : 2 < width) (hh : 2 < height)
+    {X X' : GL (Fin (A.bondDim (torusRightEdge 0))) ℂ}
+    {Y Y' : GL (Fin (A.bondDim (torusUpEdge 0))) ℂ}
+    (hX : ∃ c : ℂˣ, (torusEdgeGaugeOfHV A hU X' Y' (torusRightEdge 0)).val =
+      (c : ℂ) • (torusEdgeGaugeOfHV A hU X Y (torusRightEdge 0)).val)
+    (hY : ∃ c : ℂˣ, (torusEdgeGaugeOfHV A hU X' Y' (torusUpEdge 0)).val =
+      (c : ℂ) • (torusEdgeGaugeOfHV A hU X Y (torusUpEdge 0)).val) :
+    ∃ cx cy : ℂˣ, X'.val = (cx : ℂ) • X.val ∧ Y'.val = (cy : ℂ) • Y.val := by
+  obtain ⟨cx, hcx⟩ := hX
+  obtain ⟨cy, hcy⟩ := hY
+  rw [torusEdgeGaugeOfHV_rightEdge_zero A hU hw,
+    torusEdgeGaugeOfHV_rightEdge_zero A hU hw] at hcx
+  rw [torusEdgeGaugeOfHV_upEdge_zero A hU hh,
+    torusEdgeGaugeOfHV_upEdge_zero A hU hh] at hcy
+  have hXinv := gl_inv_coe_smul (W := (glTranspose X)⁻¹) (W' := (glTranspose X')⁻¹) hcx
+  rw [inv_inv, inv_inv, glTranspose_coe, glTranspose_coe] at hXinv
+  have hXeq : X'.val = ((cx⁻¹ : ℂˣ) : ℂ) • X.val := by
+    have htr := congrArg Matrix.transpose hXinv
+    rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_transpose] at htr
+  exact ⟨cx⁻¹, cy, hXeq, hcy⟩
+
 /-- **Uniqueness clause of Theorem 3.**
 
 Two pairs `(X, Y)` and `(X', Y')` realizing the Theorem 3 local gauge relation with
@@ -539,18 +568,8 @@ theorem fundamentalTheorem_normalSquarePEPS_unique
     (hAn.isNormalTorusArcWindowPEPS hA (by omega) (by omega)) hA (by omega) (by omega)
     (by omega) (by omega) hbond.symm (torusEdgeGaugeOfHV A hUA X Y)
     (torusEdgeGaugeOfHV A hUA X' Y') hPV_B hlam hPV'_B hlam'
-  obtain ⟨cx, hcx⟩ := hunique (torusRightEdge 0)
-  obtain ⟨cy, hcy⟩ := hunique (torusUpEdge 0)
-  rw [torusEdgeGaugeOfHV_rightEdge_zero A hUA (by omega),
-    torusEdgeGaugeOfHV_rightEdge_zero A hUA (by omega)] at hcx
-  rw [torusEdgeGaugeOfHV_upEdge_zero A hUA (by omega),
-    torusEdgeGaugeOfHV_upEdge_zero A hUA (by omega)] at hcy
-  have hXinv := gl_inv_coe_smul (W := (glTranspose X)⁻¹) (W' := (glTranspose X')⁻¹) hcx
-  rw [inv_inv, inv_inv, glTranspose_coe, glTranspose_coe] at hXinv
-  have hXeq : X'.val = ((cx⁻¹ : ℂˣ) : ℂ) • X.val := by
-    have htr := congrArg Matrix.transpose hXinv
-    rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_transpose] at htr
-  exact ⟨cx⁻¹, cy, hXeq, hcy⟩
+  exact exists_smul_of_torusEdgeGaugeOfHV_smul A hUA (by omega) (by omega)
+    (hunique (torusRightEdge 0)) (hunique (torusUpEdge 0))
 
 end SingleHVMatrices
 

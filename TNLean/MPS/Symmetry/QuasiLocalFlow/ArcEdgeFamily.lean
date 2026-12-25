@@ -79,6 +79,22 @@ theorem toEuclideanCLM_mem_unitary {P : Matrix (Fin N → Fin d) (Fin N → Fin 
     toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) P ∈ unitary _ :=
   Unitary.map_mem (toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ)) hP
 
+/-- If conjugation by the matrix `W` carries the operators supported on one ball close to operators
+supported on another ball, it does so for the operators on the Hilbert space of the ring. -/
+theorem exists_mem_ballAlgebra_norm_conj_sub_le {W : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ}
+    {a b : Fin N} {r r' : ℕ} {ε : ℝ}
+    (h : ∀ O ∈ supportedOperators (fun _ : Fin N ↦ Fin d)
+      (graphBall (SimpleGraph.cycleGraph N) a r), ∃ O' ∈ supportedOperators (fun _ : Fin N ↦ Fin d)
+        (graphBall (SimpleGraph.cycleGraph N) b r'), ‖W * O * Wᴴ - O'‖ ≤ ε * ‖O‖)
+    {X : MPVSpace (Fin d) N →L[ℂ] MPVSpace (Fin d) N} (hX : X ∈ ballAlgebra d a r) :
+    ∃ X' ∈ ballAlgebra d b r', ‖toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) W * X *
+      star (toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) W) - X'‖ ≤ ε * ‖X‖ := by
+  obtain ⟨P, hP, rfl⟩ := mem_ballAlgebra.mp hX
+  obtain ⟨O, hO, hPO⟩ := h P hP
+  refine ⟨_, toEuclideanCLM_mem_ballAlgebra hO, ?_⟩
+  rw [← map_star, ← map_mul, ← map_mul, ← map_sub, norm_toEuclideanCLM, norm_toEuclideanCLM]
+  exact hPO
+
 /-- An operator on the normalized periodic state is the rescaled operator on the periodic
 state. -/
 theorem toEuclideanCLM_normalizedMPVState (A : MPSTensor d D)

@@ -374,6 +374,7 @@ public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.BNTPresentation.MaximalSubset
 public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
 public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
@@ -686,6 +687,7 @@ public import TNLean.MPS.Examples.KitaevChain
 public import TNLean.MPS.Examples.KitaevChain.Bosonic
 public import TNLean.MPS.Examples.KitaevChain.GradedMPS
 public import TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana
+public import TNLean.MPS.Examples.KitaevChain.KitaevRing
 public import TNLean.MPS.Examples.KramersWannier
 public import TNLean.MPS.Examples.KramersWannier.KramersWannier
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierAction
@@ -782,6 +784,7 @@ public import TNLean.MPS.Examples.PVBS.WStatePeriodic
 public import TNLean.MPS.Examples.PVBS.WStatePolynomialBound
 public import TNLean.MPS.Examples.ProductState
 public import TNLean.MPS.Examples.RepS3.RepS3CoupledPentagonClassification
+public import TNLean.MPS.Examples.RepS3.RepS3ProductState
 public import TNLean.MPS.Examples.RepS3.RepS3RegularModule
 public import TNLean.MPS.Examples.RepS3.RepS3SU24Restriction
 public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
@@ -1602,6 +1605,13 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.ChainObservables
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.CornerIsometry
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.HalfChainLetters
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.MatsuiTheorem
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.PureRepresentation
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.PureStateTensor
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.WeakClosure
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
@@ -1889,6 +1899,7 @@ public import TNLean.MPS.RFP.FlowLimit
 public import TNLean.MPS.RFP.GaugeBlockingCounterexample
 public import TNLean.MPS.RFP.MainTheorem
 public import TNLean.MPS.RFP.NNCPHMultiSector
+public import TNLean.MPS.RFP.NormalPairState
 public import TNLean.MPS.RFP.PhaseOscillation
 public import TNLean.MPS.RFP.PurificationRepeatedCopies
 public import TNLean.MPS.RFP.ResidualFamilyCommutation
@@ -2111,6 +2122,7 @@ public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
 public import TNLean.MPS.Symmetry.OnSite.PositiveLengthSymmetryCharacter
 public import TNLean.MPS.Symmetry.OnSite.SpinHalfObstruction
 public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+public import TNLean.MPS.Symmetry.OnSite.TimeReversalDegeneracy
 public import TNLean.MPS.Symmetry.OnSite.VirtualClassUniqueness
 public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
@@ -2143,6 +2155,7 @@ public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGrou
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
+public import TNLean.MPS.Symmetry.SPTClassification.EdgeModeOperators
 public import TNLean.MPS.Symmetry.SPTClassification.GappedPhaseClassification
 public import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
 public import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
@@ -2854,6 +2867,8 @@ public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusNativeEdgeKernels
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusSiteTensorFundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusSiteTensorSymmetry
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion

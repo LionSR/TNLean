@@ -14,6 +14,7 @@ import QICLean.Spectral.Filter.ChebyshevSpectralProjector
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
 
 /-!
 # Whole-chain raw Chebyshev root refinement with zero generator blowup
@@ -306,17 +307,8 @@ theorem rawChebyshev_single_operator_root_closeness
   have hua : u - a = max c₁ (L : ℝ) - c₀ := by dsimp only [a, u]; ring
   rw [hba, hua] at hclose_raw
   have hmap : nativeFullIntervalSpace L q (S0.map Kfull.toLinearMap) =
-      (nativeFullIntervalSpace L q S0).map K.toLinearMap := by
-    ext y
-    simp only [nativeFullIntervalSpace, Submodule.mem_map, LinearEquiv.coe_toLinearMap,
-      LinearIsometryEquiv.coe_toLinearEquiv]
-    constructor
-    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-      refine ⟨fullIntervalEquiv L q x, ⟨x, hx, rfl⟩, ?_⟩
-      simp [Kfull]
-    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-      refine ⟨Kfull x, ⟨x, hx, rfl⟩, ?_⟩
-      simp [Kfull]
+      (nativeFullIntervalSpace L q S0).map K.toLinearMap :=
+    nativeFullIntervalSpace_filter_image K S0
   refine ⟨p, hdeg, hpa, Submodule.finrank_map_le _ _, ?_⟩
   rw [hmap]
   exact hclose_raw.of_le (rawChebyshev_suppression_le hsep hdelta)
