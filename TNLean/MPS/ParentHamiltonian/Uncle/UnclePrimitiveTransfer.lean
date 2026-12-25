@@ -10,6 +10,7 @@ public import QICLean.Kraus.Injectivity
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 public import TNLean.MPS.Tensor
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive

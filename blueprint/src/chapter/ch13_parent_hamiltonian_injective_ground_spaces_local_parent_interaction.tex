@@ -856,8 +856,9 @@ product.
 \begin{proof}
     \leanok
     \uses{thm:sum_column_norm_sq_le_l2_operator_norm_sq}
-    Summing Lemma~\ref{thm:sum_column_norm_sq_le_l2_operator_norm_sq} over
-    all $|I|$ columns yields the bound.
+    By Lemma~\ref{thm:sum_column_norm_sq_le_l2_operator_norm_sq}, each column
+    satisfies $\sum_i\lvert A_{ij}\rvert^2\leq\lVert A\rVert^2$. Sum over the
+    $|I|$ columns $j$.
 \end{proof}
 
 \begin{lemma}[$L^2$ operator norm of a matrix unit]

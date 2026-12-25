@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Kraus.Wielandt.KrausRectangularComposition
 import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramBounds
@@ -323,7 +324,6 @@ theorem uncleTwoWallTransfer_factorization_bound
         C * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N := by
   classical
   have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
-  have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
   have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   obtain ⟨cA, rA, hcA, hrA, hrA1, hdecA⟩ :=
     uncleTransfer_pow_sub_projection_bound A hIA hUA ρA htrA hFA

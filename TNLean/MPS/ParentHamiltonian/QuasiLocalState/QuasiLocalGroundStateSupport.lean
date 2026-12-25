@@ -117,7 +117,7 @@ theorem quasiLocalState_groundSpaceProjection_eq_one_of_isParentInteraction_word
 intervals with endpoints tending to both infinities. No invariance is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and Section 3. -/
 theorem eventually_quasiLocalState_symmetric_groundSpaceProjection_eq_one
-    {b : ℕ} {dim : Fin b → ℕ} [∀ i, NeZero (dim i)]
+    {b : ℕ} {dim : Fin b → ℕ}
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (dim i))) (hμ : ∀ i, μ i ≠ 0)
     {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)

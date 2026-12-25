@@ -157,12 +157,11 @@ G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}E_n
  =G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}G_{\Lambda_n}
   -G_{\Lambda_{n+1}}.
 \]
-Here \(n=K+l\), \(n_l=l+1\), and \(0<K\), so every operator acts on the
-physical open chain in the Hilbert space of \(\Lambda_{n+1}\). The projector
-composition used in the proof is independent of block injectivity; the latter
-is needed only to identify the MPS spaces in `openChainMartingaleDifferenceES`
+Here \(n=K+l\) and \(n_l=l+1\), and every operator acts on the Hilbert space of
+\(\Lambda_{n+1}\). The identity needs no block injectivity; that condition and
+\(0<K\) serve only to identify the MPS spaces in `openChainMartingaleDifferenceES`
 with the physical open-parent ground spaces. -/
-theorem openChainTailGroundProjection_comp_martingaleDifference [NeZero D]
+theorem openChainTailGroundProjection_comp_martingaleDifference
     {A : MPTensor α (Fin D)} {K l : ℕ} :
     openChainTailGroundProjectionES A K (l + 1) ∘L
         openChainMartingaleDifferenceES A K l =

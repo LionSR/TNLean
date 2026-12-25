@@ -448,8 +448,8 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     exact (quasiLocalBlockingFunctional α L).symm_apply_apply _
   intro a k X hk hcenter
   apply quasiLocalCommutator_limit_gap_of_blocking φ hφ.1.2.2 h hR hh hK hcover hφ.2 γ
-    (fun a' k' Y hk' hcenter' => ?_) Filter.tendsto_fst Filter.tendsto_snd a X hk hcenter
-  simpa only [hInv] using hGap j a' Y hk' (by simpa only [hInv] using hcenter')
+    (fun a' k' Y _ hcenter' => ?_) Filter.tendsto_fst Filter.tendsto_snd a X hk hcenter
+  simpa only [hInv] using hGap j a' Y (by simpa only [hInv] using hcenter')
 end MPSTensor
 
 end

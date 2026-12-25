@@ -32,24 +32,6 @@ namespace MPSTensor
 variable {α : Type*} {D : ℕ}
 
 
-/-- A positive block-injectivity length over nonzero virtual dimension forces the
-physical alphabet to be nonempty. -/
-private theorem nonempty_of_isNBlkInjective [NeZero D]
-    {A : MPTensor α (Fin D)} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) :
-    Nonempty α := by
-  by_contra h
-  rw [not_nonempty_iff] at h
-  have hempty :
-      Set.range (fun σ : Fin L₀ → α => Kraus.evalWord A (List.ofFn σ)) = ∅ := by
-    ext M
-    constructor
-    · rintro ⟨σ, _⟩
-      exact isEmptyElim (σ ⟨0, hL₀⟩)
-    · intro hM
-      cases hM
-  rw [Kraus.IsNBlkInjective, Kraus.wordSpan, hempty, Submodule.span_empty] at hInj
-  exact bot_ne_top hInj
-
 /-- Open-chain intersection property for block-injective tensors.
 
 If all contiguous windows of size \(L₀ + 1\) lie in the corresponding MPS ground
@@ -57,7 +39,7 @@ space, then the full open chain lies in `groundSpace A N`.  This is the
 chain-level iteration of the inverting and growing-back argument in
 arXiv:2011.12127, Section IV.C. -/
 theorem contiguous_mem_groundSpace_of_isNBlkInjective [Finite α]
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hLN : L₀ + 1 ≤ N)
     {ψ : NSiteSpace α N}
     (hwindow : ∀ s : ℕ, s + (L₀ + 1) ≤ N → ∀ τ : Fin N → α,
@@ -65,7 +47,9 @@ theorem contiguous_mem_groundSpace_of_isNBlkInjective [Finite α]
     ψ ∈ groundSpace A N := by
   classical
   have : Fintype α := Fintype.ofFinite α
-  have : Nonempty α := nonempty_of_isNBlkInjective hInj hL₀
+  rcases isEmpty_or_nonempty α with _ | _
+  · have : IsEmpty (Fin N → α) := ⟨fun σ ↦ isEmptyElim (σ ⟨0, by omega⟩)⟩
+    simp [Subsingleton.elim ψ 0]
   let τ₀ : Fin N → α := fun _ => Classical.arbitrary α
   have claim : ∀ K : ℕ, ∀ (s : ℕ) (hs : s + (K + L₀ + 1) ≤ N)
       (τ : Fin N → α),
@@ -119,7 +103,7 @@ This combines cyclic window monotonicity (peeling longer cyclic windows down to
 closure-property argument for block-injective tensors. It stops at open-chain
 membership; the scalarity step at the periodic boundary remains separate. -/
 theorem chainGroundSpace_le_groundSpace_of_isNBlkInjective [Finite α]
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ L N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ L N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     (hL : L₀ < L) (hLN : L ≤ N) :
     chainGroundSpace A L N ≤ groundSpace A N := by

@@ -163,7 +163,7 @@ chain length at least the interaction range. This follows from Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 2.1(ii) and Section 6, Lemma `commutation` (ii),
 using a sparse grouped interaction and one terminal projection. -/
 theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub
-    {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+    {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -238,7 +238,7 @@ normalization hypothesis. Independent primitive normalization preserves every
 local ground space, and therefore every canonical open-chain interaction.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b) and Section 6. -/
 theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub_of_isNormal
-    {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+    {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) (hNormal : ∀ j, Kraus.IsNormal (A j))
     (hDistinct : BlocksNotGaugePhaseEquiv A)
