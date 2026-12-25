@@ -26,7 +26,7 @@
     \int_compare:nNnT \g__tnm_document_int > 0
       { \__tnm_write:n { \end{document} } \iow_close:N \g__tnm_document_iow }
   }
-\NewDocumentEnvironment { tntensors } { +b }
+\cs_new_protected:Npn \__tnm_open:n #1
   {
     \__tnm_close:
     \int_gincr:N \g__tnm_document_int
@@ -35,10 +35,12 @@
     \__tnm_write:n { \input{tnmath-document} }
     \__tnm_write:n {#1}
     \__tnm_write:n { \begin{document} }
-  } { \ignorespacesafterend }
+  }
 \cs_generate_variant:Nn \iow_open:Nn { Ne }
+\NewDocumentEnvironment { tntensors } { +b } { \__tnm_open:n {#1} } { \ignorespacesafterend }
 \NewDocumentEnvironment { tnmath } { +b }
   {
+    \int_compare:nNnT \g__tnm_document_int = 0 { \__tnm_open:n { } }          % a formula without tensors of its own
     \int_gincr:N \g__tnm_page_int
     \__tnm_write:n { \begin{tnmath} #1 \end{tnmath} }
     \[ \vcenter { \hbox:n { \__tnm_page: } } \]

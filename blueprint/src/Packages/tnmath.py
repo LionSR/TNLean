@@ -35,7 +35,7 @@ def tenkz() -> Path:
 def setting() -> bytes:
     """A hash of the files that decide how a document looks."""
     digest = hashlib.sha256()
-    for file in [SOURCE / "macros/common.tex", SOURCE / "tnmath-document.tex", *sorted(tenkz().iterdir())]:
+    for file in [SOURCE / "macros/common.tex", SOURCE / "tnmath-document.tex", *sorted(tenkz().rglob("*.*"))]:
         digest.update(file.read_bytes())
     return digest.digest()
 
@@ -113,7 +113,7 @@ class tnmath(Verbatim):
     templateName = "TnMath"
 
     def read(self, text: str) -> None:
-        self.document = self.ownerDocument.userdata["tnmath"]
+        self.document = self.ownerDocument.userdata.setdefault("tnmath", Document(""))
         self.document.formulas.append(text)
         self.page = len(self.document.formulas)
 
