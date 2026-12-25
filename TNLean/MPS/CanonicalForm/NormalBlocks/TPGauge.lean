@@ -10,8 +10,8 @@ public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 public import QICLean.Kraus.Blocking
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
+import QICLean.Kraus.Transfer
 import QICLean.Channel.Irreducible.KrausGauge
-import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.Transfer.Irreducible.PerronGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
@@ -19,7 +19,6 @@ import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Tensor.Words.ScaledNormality
-import QICLean.Kraus.Transfer
 
 /-!
 # TP-gauge reduction for normal canonical-form construction
@@ -79,39 +78,6 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-private theorem isIrreducibleAction_gaugeEquiv
-    {D : ℕ} {A B : MPSTensor d D}
-    (hGauge : GaugeEquiv (α := Fin d) (β := Fin D) A B)
-    (hIrr : Matrix.IsIrreducibleAction (ι := Fin d) (D := D) A) :
-    Matrix.IsIrreducibleAction (ι := Fin d) (D := D) B := by
-  classical
-  rcases hGauge with ⟨X, hX⟩
-  let T : (Fin D → ℂ) ≃ₗ[ℂ] (Fin D → ℂ) :=
-    (Matrix.GeneralLinearGroup.toLin X).toLinearEquiv
-  intro W hW
-  let W' : Submodule ℂ (Fin D → ℂ) := W.map T.symm.toLinearMap
-  have hW' : Matrix.IsInvariantSubmodule (ι := Fin d) (D := D) A W' := by
-    intro i v hv
-    rcases (Submodule.mem_map).1 hv with ⟨u, huW, rfl⟩
-    refine (Submodule.mem_map).2 ?_
-    refine ⟨(B i).mulVec u, hW i u huW, ?_⟩
-    change (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *ᵥ ((B i) *ᵥ u)) =
-      (A i) *ᵥ ((((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *ᵥ u))
-    calc
-      (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *ᵥ ((B i) *ᵥ u))
-          = ((((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * B i) *ᵥ u) := by
-              simp [Matrix.mulVec_mulVec]
-      _ = ((A i * (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) ) *ᵥ u) := by
-            rw [hX i]
-            simp [Matrix.mul_assoc]
-      _ = (A i) *ᵥ ((((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *ᵥ u)) := by
-            simp [Matrix.mulVec_mulVec]
-  rcases hIrr W' hW' with hW'bot | hW'top
-  · left
-    exact (Submodule.map_eq_bot_iff (p := W) (e := T.symm)).1 (by simpa [W'] using hW'bot)
-  · right
-    exact (Submodule.map_eq_top_iff (p := W) (e := T.symm)).1 (by simpa [W'] using hW'top)
-
 /-- **Single irreducible-block PGVWC07 canonical-form data.**
 
 Pérez-García, Verstraete, Wolf, and Cirac, Theorem Th:TIcanonical, proof
@@ -155,46 +121,20 @@ theorem exists_pgvwc07_unital_dualDiag_data_of_irreducible
           Λ.IsDiag ∧
           (∑ i : Fin d, C i * (C i)ᴴ = 1) ∧
           Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (C i)ᴴ) Λ = Λ) := by
-  classical
-  obtain ⟨B, r, ρ, hρ, hr, hB_form, hB_unital, hGauge⟩ :=
-    exists_unital_data_of_irreducible (D := D) A hIrr hA
-  let c : ℂ := (↑((Real.sqrt r)⁻¹) : ℂ)
-  have hroot_ne : (↑(Real.sqrt r) : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_ne_zero'.mpr hr)
-  have hc_ne : c ≠ 0 := by
-    dsimp [c]
-    simp [hroot_ne]
-  have hIrr_scaled :
-      Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) (fun i => c • A i) :=
-    isIrreducibleFamily_smul (D := D) hc_ne A hIrr
-  have hActionScaled :
-      Matrix.IsIrreducibleAction (ι := Fin d) (D := D) (fun i => c • A i) :=
-    Kraus.isIrreducibleAction_of_isIrreducibleFamily
-      (D := D) (fun i => c • A i) hIrr_scaled
-  have hActionB : Matrix.IsIrreducibleAction (ι := Fin d) (D := D) B :=
-    isIrreducibleAction_gaugeEquiv (D := D) hGauge hActionScaled
-  have hIrrB : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) B :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleAction (ι := Fin d) (D := D) B hActionB
-  have hB_unital_map : Kraus.mapLM (ι := Fin d) (n := Fin D) B 1 = 1 := by
-    simpa [Kraus.transferMap_apply, Matrix.mul_one] using hB_unital
-  have : Nonempty (Fin D) := ⟨⟨0, NeZero.pos D⟩⟩
-  have hScalar :
-      ∀ X : Matrix (Fin D) (Fin D) ℂ,
-        Kraus.mapLM (ι := Fin d) (n := Fin D) B X = X →
-          ∃ c : ℂ, X = c • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-    intro X hX
-    exact fixed_eq_scalar_of_isIrreducibleFamily_unital
-      (D := D) B hIrrB hB_unital_map X hX
-  obtain ⟨U, Λ, hSame, hΛ_pd, hΛ_diag, hC_unital, hΛ_fix⟩ :=
+  obtain ⟨B, r, ρ, hρ, hr, hB, hUnital, hGauge⟩ := exists_unital_data_of_irreducible A hIrr hA
+  have hIrrB : Kraus.IsIrreducibleFamily B := by
+    rw [funext hB]
+    exact isIrreducibleFamily_smul_conj A hIrr
+      ((Matrix.isUnit_iff_isUnit_det _).2 (Matrix.PosDef.isUnit_det_cfc_sqrt hρ))
+      (by exact_mod_cast inv_ne_zero (Real.sqrt_ne_zero'.mpr hr))
+  obtain ⟨U, Λ, hSame, hΛ, hdiag, hUnitalC, hfix⟩ :=
     exists_unitary_diag_posDef_adjointFixedPoint_of_unital_of_isIrreducibleFamily
-      (D := D) B hB_unital hIrrB (NeZero.pos D)
-  let C : MPSTensor d D :=
-    fun i =>
-      (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * B i *
-        (↑U : Matrix (Fin D) (Fin D) ℂ)
-  refine ⟨B, C, r, ρ, Λ, U, hρ, hr, hB_form, ?_, hB_unital, hScalar, ?_⟩
-  · simpa [c] using hGauge
-  · exact ⟨rfl, hSame, hΛ_pd, hΛ_diag, hC_unital, hΛ_fix⟩
+      B hUnital hIrrB (NeZero.pos D)
+  have : Nonempty (Fin D) := ⟨⟨0, NeZero.pos D⟩⟩
+  exact ⟨B, _, r, ρ, Λ, U, hρ, hr, hB, hGauge, hUnital,
+    fixed_eq_scalar_of_isIrreducibleFamily_unital B hIrrB
+      (by simpa [Kraus.transferMap_apply] using hUnital),
+    rfl, hSame, hΛ, hdiag, hUnitalC, hfix⟩
 
 private theorem scalar_fixedPoints_unitaryConj
     {D : ℕ}
@@ -210,62 +150,27 @@ private theorem scalar_fixedPoints_unitaryConj
             (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i *
               (↑U : Matrix (Fin D) (Fin D) ℂ)) X = X →
         ∃ c : ℂ, X = c • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-  classical
   intro X hX
-  let V : Matrix (Fin D) (Fin D) ℂ := ↑U
-  let Y : Matrix (Fin D) (Fin D) ℂ := V * X * Vᴴ
-  have hVV : Vᴴ * V = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]
-    exact Matrix.UnitaryGroup.star_mul_self U
-  have hVV' : V * Vᴴ = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]
-    exact Unitary.mul_star_self_of_mem U.prop
-  have hconj :
-      Kraus.mapLM (ι := Fin d) (n := Fin D)
-          (fun i =>
-            (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i *
-              (↑U : Matrix (Fin D) (Fin D) ℂ)) X =
-        Vᴴ * Kraus.mapLM (ι := Fin d) (n := Fin D) A Y * V := by
-    simpa [V, Y] using transferMap_unitaryConj (D := D) A U X
-  have hmiddle :
-      Vᴴ * Kraus.mapLM (ι := Fin d) (n := Fin D) A Y * V = X := by
+  set V : Matrix (Fin D) (Fin D) ℂ := ↑U
+  have hVV : Vᴴ * V = 1 := Matrix.UnitaryGroup.star_mul_self U
+  have hVV' : V * Vᴴ = 1 := Unitary.mul_star_self_of_mem U.prop
+  have hconj := (transferMap_unitaryConj A U X).symm.trans hX
+  obtain ⟨c, hc⟩ := hScalar (V * X * Vᴴ) (by
     calc
-      Vᴴ * Kraus.mapLM (ι := Fin d) (n := Fin D) A Y * V
-          = Kraus.mapLM (ι := Fin d) (n := Fin D)
-              (fun i =>
-                (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i *
-                  (↑U : Matrix (Fin D) (Fin D) ℂ)) X := hconj.symm
-      _ = X := hX
-  have hYfix : Kraus.mapLM (ι := Fin d) (n := Fin D) A Y = Y := by
-    calc
-      Kraus.mapLM (ι := Fin d) (n := Fin D) A Y
-          = (V * Vᴴ) * Kraus.mapLM (ι := Fin d) (n := Fin D) A Y * (V * Vᴴ) := by
-              simp [hVV']
-      _ = V * (Vᴴ * Kraus.mapLM (ι := Fin d) (n := Fin D) A Y * V) * Vᴴ := by
-              simp [Matrix.mul_assoc]
-      _ = V * X * Vᴴ := by rw [hmiddle]
-      _ = Y := rfl
-  obtain ⟨c, hc⟩ := hScalar Y hYfix
+      _ = (V * Vᴴ) * Kraus.mapLM A (V * X * Vᴴ) * (V * Vᴴ) := by simp [hVV']
+      _ = V * (Vᴴ * Kraus.mapLM A (V * X * Vᴴ) * V) * Vᴴ := by simp only [Matrix.mul_assoc]
+      _ = _ := by rw [hconj])
   refine ⟨c, ?_⟩
   calc
     X = (Vᴴ * V) * X * (Vᴴ * V) := by simp [hVV]
-    _ = Vᴴ * Y * V := by simp [Y, Matrix.mul_assoc]
-    _ = Vᴴ * (c • (1 : Matrix (Fin D) (Fin D) ℂ)) * V := by rw [hc]
-    _ = c • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-          simp [hVV]
+    _ = Vᴴ * (V * X * Vᴴ) * V := by simp only [Matrix.mul_assoc]
+    _ = c • 1 := by simp [hc, hVV]
 
 private theorem bond_dim_ne_zero_of_exists_nonzero
     {α : Type*} {D : ℕ} (A : MPTensor α (Fin D)) (hA : ∃ i, A i ≠ 0) :
     D ≠ 0 := by
-  intro hD
-  rcases hA with ⟨i, hi⟩
-  have hzero : A i = 0 := by
-    ext a b
-    exfalso
-    have ha : (a : ℕ) < 0 := by
-      simpa [hD] using a.isLt
-    omega
-  exact hi hzero
+  rintro rfl
+  exact hA.elim fun i hi => hi (Subsingleton.elim _ _)
 
 private theorem gauge_blockwise_shared
     {α : Type*}
@@ -289,71 +194,15 @@ private theorem gauge_blockwise_shared
           (α := α) (μ := fun k : Fin r0 => (↑(Real.sqrt (r1 k)) : ℂ)) blocks1) ∧
       (∀ k : Fin r0, (↑(Real.sqrt (r1 k)) : ℂ) ≠ 0) ∧
       (∀ k, 0 < dim0 k) := by
-  classical
-  let μ1 : Fin r0 → ℂ := fun k => (↑(Real.sqrt (r1 k)) : ℂ)
-  have hdim0_ne : ∀ k : Fin r0, dim0 k ≠ 0 := by
-    intro k
-    exact bond_dim_ne_zero_of_exists_nonzero
-      (D := dim0 k) (blocks0 k) (hNonzero0 k)
-  have hSameBlocks :
-      SameMPV
-        (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0)
-        (toTensorFromBlocks (α := α) (μ := μ1) blocks1) := by
-    intro N σ
-    calc
-      mpv (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0) σ
-          = ∑ k : Fin r0, (1 : ℂ) ^ N * mpv (blocks0 k) σ := by
-              simpa [smul_eq_mul] using
-                (mpv_toTensorFromBlocks_eq_sum
-                  (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) (A := blocks0) (σ := σ))
-      _ = ∑ k : Fin r0, (μ1 k) ^ N * mpv (blocks1 k) σ := by
-            refine Finset.sum_congr rfl ?_
-            intro k _
-            let c : ℂ := (↑((Real.sqrt (r1 k))⁻¹) : ℂ)
-            have hGaugeSame : SameMPV (fun i => c • blocks0 k i) (blocks1 k) := by
-              simpa [c] using hSameGauge k
-            have hscale : mpv (blocks1 k) σ = c ^ N * mpv (blocks0 k) σ := by
-              calc
-                mpv (blocks1 k) σ = mpv (fun i => c • blocks0 k i) σ :=
-                  (hGaugeSame N σ).symm
-                _ = c ^ N * mpv (blocks0 k) σ := mpv_smul c (blocks0 k) σ
-            have hroot_ne : (↑(Real.sqrt (r1 k)) : ℂ) ≠ 0 := by
-              exact_mod_cast (Real.sqrt_ne_zero'.mpr (hr1_pos k))
-            have hμc : μ1 k * c = 1 := by
-              dsimp [μ1, c]
-              simp [hroot_ne]
-            have hmulpow : (μ1 k) ^ N * c ^ N = 1 := by
-              rw [← mul_pow, hμc, one_pow]
-            have hmulpow_apply :
-                (μ1 k) ^ N * (c ^ N * mpv (blocks0 k) σ) = mpv (blocks0 k) σ := by
-              calc
-                (μ1 k) ^ N * (c ^ N * mpv (blocks0 k) σ)
-                    = ((μ1 k) ^ N * c ^ N) * mpv (blocks0 k) σ := by ring
-                _ = mpv (blocks0 k) σ := by simp [hmulpow]
-            calc
-              (1 : ℂ) ^ N * mpv (blocks0 k) σ = mpv (blocks0 k) σ := by simp
-              _ = (μ1 k) ^ N * (c ^ N * mpv (blocks0 k) σ) := hmulpow_apply.symm
-              _ = (μ1 k) ^ N * mpv (blocks1 k) σ := by rw [hscale]
-      _ = mpv (toTensorFromBlocks (α := α) (μ := μ1) blocks1) σ := by
-            symm
-            simpa [smul_eq_mul] using
-              (mpv_toTensorFromBlocks_eq_sum (α := α) (μ := μ1) (A := blocks1) (σ := σ))
-  have hSame1 :
-      SameMPV A (toTensorFromBlocks (α := α) (μ := μ1) blocks1) := by
-    intro N σ
-    calc
-      mpv A σ
-          = mpv (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0) σ :=
-              hSame0 N σ
-      _ = mpv (toTensorFromBlocks (α := α) (μ := μ1) blocks1) σ := hSameBlocks N σ
-  have hμne1 : ∀ k : Fin r0, μ1 k ≠ 0 := by
-    intro k
-    dsimp [μ1]
-    exact_mod_cast (Real.sqrt_ne_zero'.mpr (hr1_pos k))
-  have hDim1 : ∀ k : Fin r0, 0 < dim0 k := by
-    intro k
-    exact Nat.pos_of_ne_zero (hdim0_ne k)
-  exact ⟨hSame1, hμne1, hDim1⟩
+  have hroot (k : Fin r0) : (↑(Real.sqrt (r1 k)) : ℂ) ≠ 0 := by
+    exact_mod_cast Real.sqrt_ne_zero'.mpr (hr1_pos k)
+  refine ⟨fun N σ => (hSame0 N σ).trans ?_, hroot, fun k =>
+    Nat.pos_of_ne_zero (bond_dim_ne_zero_of_exists_nonzero (blocks0 k) (hNonzero0 k))⟩
+  rw [mpv_toTensorFromBlocks_eq_sum, mpv_toTensorFromBlocks_eq_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [← hSameGauge k N σ, mpv_smul]
+  simp only [smul_eq_mul, ← mul_assoc, ← mul_pow]
+  simp [hroot k]
 
 /-- **Blockwise PGVWC07 unital and dual-diagonal theorem.**
 
@@ -395,86 +244,17 @@ theorem exists_pgvwc07_unital_dualDiag_blockwise
         (∀ k, ∃ a : ℝ, 0 < a ∧ μ1 k = (a : ℂ)) ∧
         (∀ k, μ1 k ≠ 0) ∧
         (∀ k, 0 < dim0 k) := by
-  classical
-  have hcanon :
-      ∀ k : Fin r0,
-        ∃ (B C : MPSTensor d (dim0 k))
-          (r : ℝ)
-          (ρ Λ : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ)
-          (U : Matrix.unitaryGroup (Fin (dim0 k)) ℂ),
-            ρ.PosDef ∧
-            0 < r ∧
-            (∀ i : Fin d,
-              B i =
-                (↑((Real.sqrt r)⁻¹) : ℂ) •
-                  ((CFC.sqrt ρ)⁻¹ * blocks0 k i * CFC.sqrt ρ)) ∧
-            GaugeEquiv (α := Fin d) (β := Fin (dim0 k))
-              (fun i => (↑((Real.sqrt r)⁻¹) : ℂ) • blocks0 k i) B ∧
-            (∑ i : Fin d, B i * (B i)ᴴ = 1) ∧
-            (∀ X : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ,
-              Kraus.mapLM (ι := Fin d) (n := Fin (dim0 k)) B X = X →
-                ∃ c : ℂ, X = c • (1 : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ)) ∧
-            (let C' : MPSTensor d (dim0 k) :=
-              fun i =>
-                (↑U : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ)ᴴ * B i *
-                  (↑U : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ);
-              C = C' ∧
-              SameMPV B C ∧
-              Λ.PosDef ∧
-              Λ.IsDiag ∧
-              (∑ i : Fin d, C i * (C i)ᴴ = 1) ∧
-              Kraus.mapLM (ι := Fin d) (n := Fin (dim0 k)) (fun i => (C i)ᴴ) Λ = Λ) := by
-    intro k
-    let : NeZero (dim0 k) :=
-      ⟨bond_dim_ne_zero_of_exists_nonzero
-        (D := dim0 k) (blocks0 k) (hNonzero0 k)⟩
-    exact exists_pgvwc07_unital_dualDiag_data_of_irreducible
-      (A := blocks0 k) (hIrr := hIrr0 k) (hA := hNonzero0 k)
-  choose blocksB blocks1 r1 ρ1 Λ1 U1 hρpd1 hrpos1 hform1 hGauge1 hUnitalB1
-    hScalarB1 hFinal1 using hcanon
-  have hSameGauge :
-      ∀ k : Fin r0,
-        SameMPV
-          (fun i => (↑((Real.sqrt (r1 k))⁻¹) : ℂ) • blocks0 k i)
-          (blocks1 k) := by
-    intro k
-    let c : ℂ := (↑((Real.sqrt (r1 k))⁻¹) : ℂ)
-    have hGaugeSame : SameMPV (fun i => c • blocks0 k i) (blocksB k) :=
-      GaugeEquiv.sameMPV (hGauge1 k)
-    have hSameBC : SameMPV (blocksB k) (blocks1 k) := (hFinal1 k).2.1
-    intro N σ
-    calc
-      mpv (fun i => (↑((Real.sqrt (r1 k))⁻¹) : ℂ) • blocks0 k i) σ
-          = mpv (blocksB k) σ := by
-              simpa [c] using hGaugeSame N σ
-      _ = mpv (blocks1 k) σ := hSameBC N σ
-  let μ1 : Fin r0 → ℂ := fun k => (↑(Real.sqrt (r1 k)) : ℂ)
+  have hcanon (k : Fin r0) :=
+    have : NeZero (dim0 k) := ⟨bond_dim_ne_zero_of_exists_nonzero (blocks0 k) (hNonzero0 k)⟩
+    exists_pgvwc07_unital_dualDiag_data_of_irreducible (blocks0 k) (hIrr0 k) (hNonzero0 k)
+  choose blocksB blocks1 r1 ρ1 Λ1 U1 _ hr1 _ hGauge1 _ hScalarB hC using hcanon
   obtain ⟨hSame1, hμne1, hDim1⟩ :=
-    gauge_blockwise_shared A blocks0 hSame0 hNonzero0 blocks1 r1 hrpos1 hSameGauge
-  have hΛData :
-      ∀ k : Fin r0,
-        ∃ Λ : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ,
-          Λ.PosDef ∧
-          Λ.IsDiag ∧
-          (∑ i : Fin d, blocks1 k i * (blocks1 k i)ᴴ = 1) ∧
-          Kraus.mapLM (ι := Fin d) (n := Fin (dim0 k)) (fun i => (blocks1 k i)ᴴ) Λ = Λ := by
-    intro k
-    exact ⟨Λ1 k, (hFinal1 k).2.2.1, (hFinal1 k).2.2.2.1,
-      (hFinal1 k).2.2.2.2.1, (hFinal1 k).2.2.2.2.2⟩
-  have hScalarC :
-      ∀ k : Fin r0,
-        ∀ X : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ,
-          Kraus.mapLM (ι := Fin d) (n := Fin (dim0 k)) (blocks1 k) X = X →
-            ∃ c : ℂ, X = c • (1 : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ) := by
-    intro k
-    have hCeq := (hFinal1 k).1
-    rw [hCeq]
-    exact scalar_fixedPoints_unitaryConj (D := dim0 k)
-      (blocksB k) (U1 k) (hScalarB1 k)
-  have hμpos1 : ∀ k : Fin r0, ∃ a : ℝ, 0 < a ∧ μ1 k = (a : ℂ) := by
-    intro k
-    exact ⟨Real.sqrt (r1 k), Real.sqrt_pos.2 (hrpos1 k), rfl⟩
-  exact ⟨μ1, blocks1, hSame1, hΛData, hScalarC, hμpos1, hμne1, hDim1⟩
+    gauge_blockwise_shared A blocks0 hSame0 hNonzero0 blocks1 r1 hr1 fun k N σ =>
+      ((hGauge1 k).sameMPV N σ).trans ((hC k).2.1 N σ)
+  refine ⟨_, blocks1, hSame1, fun k => ⟨Λ1 k, (hC k).2.2⟩, fun k => ?_,
+    fun k => ⟨Real.sqrt (r1 k), Real.sqrt_pos.2 (hr1 k), rfl⟩, hμne1, hDim1⟩
+  rw [(hC k).1]
+  exact scalar_fixedPoints_unitaryConj (blocksB k) (U1 k) (hScalarB k)
 
 /-- Blockwise Perron--Frobenius / TP-gauge stage for an irreducible block decomposition.
 
@@ -509,62 +289,18 @@ theorem exists_tp_gauge_blockwise
         (∀ k, ∑ i : α, (blocks1 k i)ᴴ * blocks1 k i = 1) ∧
         (∀ k, 0 < μ1 k) ∧
         (∀ k, 0 < dim0 k) := by
-  classical
-  have htp :
-      ∀ k : Fin r0,
-        ∃ (B : MPTensor α (Fin (dim0 k))) (r : ℝ)
-          (σ : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ),
-          σ.PosDef ∧ 0 < r ∧
-          (∀ i : α,
-            B i = CFC.sqrt σ *
-              ((↑((Real.sqrt r)⁻¹) : ℂ) • blocks0 k i) * (CFC.sqrt σ)⁻¹) ∧
-          (∑ i : α, (B i)ᴴ * B i = 1) ∧
-          GaugeEquiv (α := α) (β := Fin (dim0 k))
-            (fun i => (↑((Real.sqrt r)⁻¹) : ℂ) • blocks0 k i) B := by
-    intro k
-    let : NeZero (dim0 k) :=
-      ⟨bond_dim_ne_zero_of_exists_nonzero
-        (D := dim0 k) (blocks0 k) (hNonzero0 k)⟩
-    exact
-      exists_tp_data_of_irreducible
-        (A := blocks0 k) (hIrr := hIrr0 k) (hA := hNonzero0 k)
-  choose blocks1 r1 σ1 hσpd1 hrpos1 hform1 hLeft1 hGauge1 using htp
-  have hSameGauge :
-      ∀ k : Fin r0,
-        SameMPV
-          (fun i => (↑((Real.sqrt (r1 k))⁻¹) : ℂ) • blocks0 k i)
-          (blocks1 k) := by
-    intro k
-    exact GaugeEquiv.sameMPV (hGauge1 k)
-  let μ1 : Fin r0 → ℂ := fun k => (↑(Real.sqrt (r1 k)) : ℂ)
-  obtain ⟨hSame1, _hμne1, hDim1⟩ :=
-    gauge_blockwise_shared A blocks0 hSame0 hNonzero0 blocks1 r1 hrpos1 hSameGauge
-  have hIrr1 : ∀ k : Fin r0, Kraus.IsIrreducibleFamily (blocks1 k) := by
-    intro k
-    let : NeZero (dim0 k) :=
-      ⟨bond_dim_ne_zero_of_exists_nonzero
-        (D := dim0 k) (blocks0 k) (hNonzero0 k)⟩
-    let c : ℂ := (↑((Real.sqrt (r1 k))⁻¹) : ℂ)
-    have hroot_ne : (↑(Real.sqrt (r1 k)) : ℂ) ≠ 0 := by
-      exact_mod_cast (Real.sqrt_ne_zero'.mpr (hrpos1 k))
-    have hc_ne : c ≠ 0 := by
-      dsimp [c]
-      simp [hroot_ne]
-    have hIrr_scaled :
-        Kraus.IsIrreducibleFamily (ι := α) (n := Fin (dim0 k)) (fun i => c • blocks0 k i) :=
-      isIrreducibleFamily_smul (D := dim0 k) hc_ne (blocks0 k) (hIrr0 k)
-    have hIrr_gauge :
-        Kraus.IsIrreducibleFamily (ι := α) (n := Fin (dim0 k))
-          (Kraus.tpGauge (fun i => c • blocks0 k i) (σ1 k)) :=
-      (Kraus.isIrreducibleFamily_tpGauge_iff
-        (fun i => c • blocks0 k i) (σ1 k) (hσpd1 k)).2 hIrr_scaled
-    have hEq :
-        blocks1 k = Kraus.tpGauge (ι := α) (D := dim0 k) (fun i => c • blocks0 k i) (σ1 k) := by
-      funext i
-      simpa [Kraus.tpGauge, c] using hform1 k i
-    simpa [hEq, Kraus.tpGauge] using hIrr_gauge
-  exact ⟨μ1, blocks1, hSame1, hIrr1, hLeft1, (fun k =>
-    Complex.zero_lt_real.mpr (Real.sqrt_pos.2 (hrpos1 k))), hDim1⟩
+  have htp (k : Fin r0) :=
+    have : NeZero (dim0 k) := ⟨bond_dim_ne_zero_of_exists_nonzero (blocks0 k) (hNonzero0 k)⟩
+    exists_tp_data_of_irreducible (blocks0 k) (hIrr0 k) (hNonzero0 k)
+  choose blocks1 r1 σ1 hσ1 hr1 hform1 hLeft1 hGauge1 using htp
+  obtain ⟨hSame1, -, hDim1⟩ := gauge_blockwise_shared A blocks0 hSame0 hNonzero0 blocks1 r1 hr1
+    fun k => (hGauge1 k).sameMPV
+  refine ⟨_, blocks1, hSame1, fun k => ?_, hLeft1,
+    fun k => Complex.zero_lt_real.mpr (Real.sqrt_pos.2 (hr1 k)), hDim1⟩
+  rw [funext (hform1 k)]
+  exact (Kraus.isIrreducibleFamily_tpGauge_iff _ (σ1 k) (hσ1 k)).2
+    (isIrreducibleFamily_smul (by exact_mod_cast inv_ne_zero (Real.sqrt_ne_zero'.mpr (hr1 k)))
+      (blocks0 k) (hIrr0 k))
 
 /-!
 ## Arbitrary-input blockwise gauge reductions

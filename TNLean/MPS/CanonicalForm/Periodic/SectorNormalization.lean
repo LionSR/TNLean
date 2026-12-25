@@ -13,24 +13,18 @@ import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
 import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Scaling
-import QICLean.Algebra.Combinatorics.ZModCyclicSums
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.KrausGauge
 import QICLean.Channel.Irreducible.SpectralRadius
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Schwarz.Basic
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
 
 /-!
 # Perron normalization and period of irreducible blocks
@@ -229,64 +223,14 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
   have : NeZero D := ⟨hD⟩
   obtain ⟨σ, hσ, -, hLeft, -, hIrrB⟩ :=
     exists_tpGauge_of_irreducible_spectralRadius_one hIrr hRadius
-  set B : MPTensor α (Fin D) := Kraus.tpGauge (ι := α) (D := D) A σ with hBdef
-  have hSdet : (CFC.sqrt σ).det ≠ 0 :=
-    (Matrix.PosDef.isUnit_det_cfc_sqrt hσ).ne_zero
   have hSinvDet : ((CFC.sqrt σ)⁻¹).det ≠ 0 := by
-    simpa [Matrix.det_nonsing_inv] using inv_ne_zero hSdet
+    simpa [Matrix.det_nonsing_inv] using
+      inv_ne_zero (Matrix.PosDef.isUnit_det_cfc_sqrt hσ).ne_zero
+  obtain ⟨m, hm, hper⟩ := exists_peripheralEigenvalues_mapLM_eq_setOf_pow_eq_one hLeft hIrrB
   -- The normalization is a similarity, so it preserves the peripheral spectrum.
-  have hPerB :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B) =
-        peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
-    rw [hBdef, Kraus.mapLM_tpGauge_eq_similarityMap A σ hσ]
-    exact peripheralEigenvalues_similarityMap_eq
-      (CFC.sqrt σ)⁻¹ hSinvDet (Kraus.mapLM (ι := α) (n := Fin D) A)
-  have hLeft' : ∑ i : α, (B i)ᴴ * B i = 1 := hLeft
-  have hIrrMapB : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) B) :=
-    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrrB
-  -- The conjugate-transposed family of the normalized block is unital, and its
-  -- map is the trace adjoint of the transfer map.
-  have hUnital : Kraus.IsUnital (ι := α) (n := Fin D) (fun i => (B i)ᴴ) := by
-    change ∑ i : α, (B i)ᴴ * ((B i)ᴴ)ᴴ = 1
-    simpa using hLeft'
-  have hIrrAdj : IsIrreducibleMap (Kraus.mapLM (fun i => (B i)ᴴ)) :=
-    Kraus.isIrreducibleMap_mapLM_conjTranspose B hIrrMapB
-  obtain ⟨m, hm, -, hrange, -⟩ := SchwarzMap.wolf_theorem_6_6
-    (Kraus.mapLM (fun i => (B i)ᴴ)) (Kraus.isPositiveMap_mapLM _)
-    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ hUnital)
-    (Kraus.mapLM_isSchwarzMap _ hUnital) hIrrAdj
-  let γ : ℂ := Complex.exp (2 * ↑Real.pi * Complex.I / ↑m)
-  have hγ : IsPrimitiveRoot γ m := Complex.isPrimitiveRoot_exp m hm.ne'
-  have : NeZero m := ⟨hm.ne'⟩
-  -- Transport the peripheral spectrum across the conjugation.
-  have hStarB :
-      star '' peripheralEigenvalues (Kraus.mapLM B) = {μ : ℂ | μ ^ m = 1} := by
-    rw [← Kraus.peripheralEigenvalues_mapLM_conjTranspose B, hrange,
-      show Set.range (fun j : Fin m => γ ^ (j : ℕ)) = {z : ℂ | ∃ k : Fin m, z = γ ^ (k : ℕ)} by
-        ext z; simp [Set.mem_range, eq_comm]]
-    exact hγ.powRange_eq_setOf_pow_eq_one
-  have hPerBset :
-      peripheralEigenvalues (Kraus.mapLM B) = {μ : ℂ | μ ^ m = 1} := by
-    ext μ
-    constructor
-    · intro hμ
-      have himg : star μ ∈ star '' peripheralEigenvalues (Kraus.mapLM B) :=
-        Set.mem_image_of_mem _ hμ
-      rw [hStarB] at himg
-      have hpow : (star μ) ^ m = 1 := himg
-      simpa using congrArg star hpow
-    · intro hμ
-      have hpow : (star μ) ^ m = 1 := by
-        simpa using congrArg star (show μ ^ m = 1 from hμ)
-      have hstar : star μ ∈ star '' peripheralEigenvalues (Kraus.mapLM B) := by
-        rw [hStarB]
-        exact hpow
-      obtain ⟨x, hx, hxe⟩ := hstar
-      have hxμ : x = μ := star_injective hxe
-      exact hxμ ▸ hx
-  refine ⟨m, hIrr, hRadius, hm, ?_⟩
-  rw [← hPerB]
-  exact hPerBset
+  rw [Kraus.mapLM_tpGauge_eq_similarityMap A σ hσ,
+    peripheralEigenvalues_similarityMap_eq (CFC.sqrt σ)⁻¹ hSinvDet] at hper
+  exact ⟨m, hIrr, hRadius, hm, hper⟩
 
 end MPSTensor
 

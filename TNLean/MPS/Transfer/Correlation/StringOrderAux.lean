@@ -20,16 +20,14 @@ import TNLean.MPS.Tensor.Gauge.TPGauge
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Channel.Irreducible.CollatzWielandt
 
 /-!
 # String order: trace-preserving gauge reduction and auxiliary proofs
 
 The trace-preserving gauge setup and auxiliary proofs in this module
 support the main string-order equivalence theorems:
-reduction of the twisted transfer map to a similarity transform,
-normalization of gauge-phase intertwiners to unitary form, and
-boundary-state invariance `V† Λ V = Λ`.
+reduction of the twisted transfer map to a similarity transform and
+normalization of gauge-phase intertwiners to unitary form.
 
 ## Contents
 
@@ -39,9 +37,8 @@ boundary-state invariance `V† Λ V = Λ`.
 * `Kraus.mapLM_tpGauge_eq_similarityMap` — similarity transform of the transfer map
 * `Kraus.isPrimitive_mapLM_tpGauge_iff` — invariance of primitivity under the
   Perron gauge
-* `virtualUnitary_of_gaugePhaseEquiv_twisted` — normalization of a gauge-phase
+* `virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible` — normalization of a gauge-phase
   intertwiner to a unitary
-* `boundaryState_invariant_of_virtualUnitary` — boundary-state invariance `V† Λ V = Λ`
 
 ## References
 
@@ -177,18 +174,6 @@ noncomputable def twistedTPGaugeSetup_of_irreducible [NeZero D]
       hB'TP := hB'TP
       hIrrA' := hIrrA'
       hIrrB' := hIrrB' }
-
-/-- The trace-preserving gauge setup specialized to an injective normalized tensor.
-Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
-noncomputable def twistedTPGaugeSetup [NeZero D]
-    (A : MPSTensor d D)
-    (hA : Kraus.IsInjective A)
-    (u : Matrix (Fin d) (Fin d) ℂ)
-    (hu : u * uᴴ = 1)
-    (hNorm : Kraus.mapLM A 1 = 1) :
-    TwistedTPGaugeSetup (d := d) (D := D) A u :=
-  twistedTPGaugeSetup_of_irreducible
-    A (Kraus.injective_implies_irreducibleCP A hA) u hu hNorm
 
 /-- An eigenvalue of the twisted transfer map is also an eigenvalue of the mixed
 transfer map in the TP-gauge picture. -/
@@ -328,23 +313,6 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
   rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc, hUU, Matrix.mul_one,
     ← Matrix.mul_assoc, hUU, Matrix.one_mul]
 
-/-- An injective tensor admits a unitary representative of a twisted gauge-phase
-equivalence.
-Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
-theorem virtualUnitary_of_gaugePhaseEquiv_twisted
-    (A : MPSTensor d D)
-    (hA : Kraus.IsInjective A)
-    (u : Matrix (Fin d) (Fin d) ℂ)
-    (hu : u * uᴴ = 1)
-    (hNorm : Kraus.mapLM A 1 = 1)
-    (hGauge : GaugePhaseEquiv A (twistedMixedCompanion A u)) :
-    ∃ V : Matrix (Fin D) (Fin D) ℂ, ∃ μ : ℂ,
-      V * Vᴴ = 1 ∧ Vᴴ * V = 1 ∧ ‖μ‖ = 1 ∧
-      ∀ i : Fin d,
-        ∑ j : Fin d, u i j • A j = μ • (V * A i * Vᴴ) :=
-  virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
-    A (Kraus.injective_implies_irreducibleCP A hA) u hu hNorm hGauge
-
 /-- A phased virtual symmetry immediately produces a peripheral eigenvector of the
 twisted transfer map. -/
 theorem twistedTransfer_eigen_of_virtualUnitary
@@ -365,73 +333,6 @@ theorem twistedTransfer_eigen_of_virtualUnitary
     _ = μ • (V * Kraus.mapLM A 1) := by
           simp [hC1μ, Matrix.mul_assoc, Finset.smul_sum, Matrix.mul_sum, hV']
     _ = μ • V := by rw [hNorm, Matrix.mul_one]
-
-/-- A phased virtual symmetry of a tensor with irreducible transfer map preserves
-its stationary boundary state. This is the conclusion `V† Λ V = Λ` of
-arXiv:0802.0447, Lemma 1. -/
-theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
-    (A : MPSTensor d D)
-    (hIrrA : IsIrreducibleMap (Kraus.mapLM A))
-    (u : Matrix (Fin d) (Fin d) ℂ)
-    (hu : u * uᴴ = 1)
-    (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
-    (V : Matrix (Fin D) (Fin D) ℂ)
-    (μ : ℂ)
-    (hV : V * Vᴴ = 1) (hV' : Vᴴ * V = 1) (hμ : ‖μ‖ = 1)
-    (hC1μ : ∀ i : Fin d,
-      ∑ j : Fin d, u i j • A j = μ • (V * A i * Vᴴ)) :
-    Vᴴ * Λ * V = Λ := by
-  obtain rfl | hD := eq_or_ne D 0
-  · exact Subsingleton.elim _ _
-  have : NeZero D := ⟨hD⟩
-  -- The adjoint map is unchanged by the physical unitary, which acts as conjugation by `V`.
-  have hrot : Kraus.mapLM (fun i ↦ (μ • (V * A i * Vᴴ))ᴴ) = Kraus.mapLM fun i ↦ (A i)ᴴ := by
-    have h : (fun i ↦ μ • (V * A i * Vᴴ)) = twistedMixedCompanion A uᴴ := by
-      ext1 i; simp [← hC1μ, twistedMixedCompanion]
-    rw [← Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose, h,
-      LinearMap.ext (transferMap_twistedMixedCompanion_eq A uᴴ
-        (by simpa using mul_eq_one_comm.1 hu)),
-      Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]
-  have hfix : Kraus.mapLM (fun i ↦ (A i)ᴴ) (Vᴴ * Λ * V) = Vᴴ * Λ * V := by
-    have hμ2 : μ * starRingEnd ℂ μ = 1 := by simp [Complex.mul_conj', hμ]
-    have h : V * Kraus.mapLM (fun i ↦ (A i)ᴴ) (Vᴴ * Λ * V) * Vᴴ = Λ := by
-      rw [← hrot] at hΛfix
-      conv_rhs => rw [← hΛfix]
-      simp [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc, smul_smul, hμ2]
-    calc _ = Vᴴ * V * Kraus.mapLM (fun i ↦ (A i)ᴴ) (Vᴴ * Λ * V) * (Vᴴ * V) := by simp [hV']
-      _ = _ := by
-        conv_rhs => rw [← h]
-        simp only [Matrix.mul_assoc]
-  obtain ⟨c, hc⟩ := eigenvector_eq_smul_of_irreducible_positive _
-    (Kraus.isPositiveMap_mapLM (fun i => (A i)ᴴ))
-    (Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrrA)
-    (r := 1) zero_le_one hΛpos (by simpa using hΛfix) (by simpa using hfix)
-  have h1 : c = 1 := by
-    simpa [Matrix.trace_mul_cycle, hV, hΛtr] using (congrArg Matrix.trace hc).symm
-  rw [hc, h1, one_smul]
-
-/-- A phased virtual symmetry of an injective tensor preserves its stationary
-boundary state.
-Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
-theorem boundaryState_invariant_of_virtualUnitary
-    (A : MPSTensor d D)
-    (hA : Kraus.IsInjective A)
-    (u : Matrix (Fin d) (Fin d) ℂ)
-    (hu : u * uᴴ = 1)
-    (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
-    (V : Matrix (Fin D) (Fin D) ℂ)
-    (μ : ℂ)
-    (hV : V * Vᴴ = 1) (hV' : Vᴴ * V = 1) (hμ : ‖μ‖ = 1)
-    (hC1μ : ∀ i : Fin d,
-      ∑ j : Fin d, u i j • A j = μ • (V * A i * Vᴴ)) :
-    Vᴴ * Λ * V = Λ :=
-  boundaryState_invariant_of_virtualUnitary_of_irreducible
-    A (Kraus.injective_implies_irreducibleCP A hA) u hu Λ hΛpos hΛtr hΛfix
-    V μ hV hV' hμ hC1μ
 
 /-! ### Twisted-transfer eigenvalue bound and irreducible rigidity -/
 

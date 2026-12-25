@@ -17,8 +17,8 @@ import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Analysis.Norm.MatrixL2Contraction
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # Rate of convergence of the positive part
@@ -197,28 +197,13 @@ theorem exists_norm_transferMap_pow_sub_le (A : MPSTensor d D) (hN : Kraus.IsNor
       hfix hlam (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hz)
     rw [eNorm_lt_coe, ← NNReal.coe_lt_coe, coe_nnNorm]
     exact lt_exp_neg_div_correlationLength hγ0 hγ h1 h2
-  obtain ⟨C₀, hC₀, hgeom⟩ := geometric_apply_bound_of_spectralRadius_lt (Φ N) r hrad
-  let P' := Φ (fixedPointProj σ htr')
-  refine ⟨C₀ + (1 + ‖P'‖), by positivity, fun n X => ?_⟩
-  have hPX : fixedPointProj σ htr' X = X.trace • σ := by
-    change (X.trace / σ.trace) • σ = X.trace • σ
-    rw [htr, div_one]
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [pow_zero, pow_zero, mul_one, one_apply_eq_self, ← hPX]
-    calc ‖X - fixedPointProj σ htr' X‖ ≤ ‖X‖ + ‖P' X‖ := norm_sub_le _ _
-      _ ≤ ‖X‖ + ‖P'‖ * ‖X‖ := by gcongr; exact P'.le_opNorm X
-      _ ≤ (C₀ + (1 + ‖P'‖)) * ‖X‖ := by nlinarith [norm_nonneg X]
-  · have hpow := pow_eq_fixedPointProj_add_compl_pow (E := Kraus.mapLM A) htr' hCh.tp
-      hfix hn
-    calc ‖(Kraus.mapLM A ^ n) X - X.trace • σ‖ = ‖((Φ N) ^ n) X‖ := by
-          rw [hpow, ← hPX, LinearMap.add_apply, add_sub_cancel_left, ← map_pow]; rfl
-      _ ≤ C₀ * (r : ℝ) ^ n * ‖X‖ := hgeom n X
-      _ ≤ (C₀ + (1 + ‖P'‖)) * x ^ n * ‖X‖ := by
-          have : 0 ≤ ‖P'‖ := norm_nonneg _
-          have hr : (r : ℝ) = x := rfl
-          rw [hr]
-          gcongr
-          linarith
+  obtain ⟨C, hC, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt
+    (mul_fixedPointProj htr' hfix) (fixedPointProj_mul htr' hCh.tp)
+    (fixedPointProj_mul_self htr') r hrad
+  refine ⟨C, hC, fun n X => ?_⟩
+  have hPX : fixedPointProj σ htr' X = X.trace • σ := by simp [fixedPointProj, htr]
+  rw [← hPX]
+  exact ContinuousLinearMap.le_of_opNorm_le _ (hbound n) X
 
 /-! ### The positive part approaches the fixed point at rate `e^{-γ q/ξ}` -/
 

@@ -10,6 +10,7 @@ public import QICLean.Channel.Choi.Rectangular
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
+import QICLean.Channel.KrausMap.ChoiResidual
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferencePreparation
@@ -278,15 +279,10 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
         IsPreparedInDepth (Geometry.ring N) T (fun x => ψ x) ∧
         1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)⟫_ℂ‖ ≤ ε := by
   classical
-  obtain ⟨τ₀, hτ₀, hτ₀tr, _⟩ := hwindow s 0 (by omega)
+  obtain ⟨τ₀, -, hτ₀tr, hc₀⟩ := hwindow s 0 (by omega)
   have := Matrix.neZero_of_trace_eq_one hτ₀tr
-  have hη1 : η ≤ 1 := by
-    have hg := norm_gram_block_sub_transport_le_of_window_domination
-      (A s) s η (htp s) (hwindow s) τ₀ hτ₀ hτ₀tr
-    have hD : (0 : ℝ) < D := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne D))
-    have hp : 0 ≤ 2 * D * (1 - η) :=
-      (norm_nonneg _).trans (by simpa only [Nat.div_self hs, pow_one] using hg)
-    exact sub_nonneg.mp ((mul_nonneg_iff_of_pos_left (mul_pos two_pos hD)).mp hp)
+  have hη1 : η ≤ 1 := Matrix.le_one_of_choi_domination _
+    (MPSChainTensor.trace_transferMap_eval _ fun i => htp s _) τ₀ hτ₀tr η hc₀
   have hρhalf : 1 / 2 ≤ 1 - η / 2 := by linarith
   have hρ0 : 0 < 1 - η / 2 := by linarith
   have hρ1 : 1 - η / 2 < 1 := by linarith
@@ -299,15 +295,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
           (((η / 2 : ℝ) : ℂ) / D) • (τ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
     intro N a ha
     obtain ⟨τ, hτ, htr, hc⟩ := hwindow N a ha
-    refine ⟨τ, hτ, htr, le_trans ?_ hc⟩
-    apply Matrix.le_iff.mpr
-    rw [← sub_smul]
-    apply (hτ.kronecker Matrix.PosSemidef.one).smul
-    have heq : (η : ℂ) / D - ((η / 2 : ℝ) : ℂ) / D = ((η / (2 * D) : ℝ) : ℂ) := by
-      push_cast
-      ring
-    rw [heq]
-    exact Complex.zero_le_real.mpr (by positivity)
+    exact ⟨τ, hτ, htr, (Matrix.smul_kronecker_one_le_of_le hτ (by linarith)).trans hc⟩
   obtain ⟨K, hK, hmix⟩ := exists_norm_transferMatrix_interval_sub_le_of_window_domination D
   choose σ hσ hcyc hm using fun N => hmix (A N) s hs (η / 2) (htp N) (hweak N)
   have happrox := exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_varying_reference
@@ -321,10 +309,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
           (σ N (blockSite hN j ⟨0, hj⟩).val)))‖ ≤
         (2 * K) * Real.exp (-(r * ℓ j)) := by
     intro N _ M ℓ hN j hj
-    have hbound : blockOffset ℓ j.val + ℓ j ≤ N := by
-      have hb := blockOffset_mono ℓ j.isLt
-      rw [blockOffset_of_le ℓ le_rfl, hN, blockOffset_succ ℓ j] at hb
-      exact hb
+    have hbound := blockOffset_add_le hN j
     have h := hm N (blockOffset ℓ j.val) (ℓ j) hbound
     have hg := Real.pow_nat_div_le_two_mul_exp s (ℓ j) hs (1 - η / 2) hρhalf hρ1
     have hfinal := h.trans (mul_le_mul_of_nonneg_left hg hK.le)

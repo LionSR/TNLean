@@ -254,7 +254,7 @@ theorem pureCanonical_exists_physicalStringOrderWith_iff_peripheral_letter
         ‖μ‖ = 1 ∧ twistedTransferMap A u V = μ • V ∧
           Matrix.trace (V * Λ * A n * (A m)ᴴ) ≠ 0 := by
   have hSpect := pureCanonical_twistedTransfer_spectral_lemma
-    A Λ hΛpos hΛtr hΛfix hNorm hPure u hu
+    A Λ hΛpos hΛfix hNorm hPure u hu
   constructor
   · intro hSO
     obtain ⟨x, y, s, hs, hlim⟩ := hSO

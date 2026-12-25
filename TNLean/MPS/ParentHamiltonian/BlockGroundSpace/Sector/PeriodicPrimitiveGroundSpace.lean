@@ -150,23 +150,20 @@ theorem IsPeriodic.exists_cyclic_primitive_sector_resolution
         (∀ j i, (V j)ᴴ * Kraus.block A m i = B j i * (V j)ᴴ) := by
   classical
   let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-  obtain ⟨dim, B, P, φ, V, hTP, hMPV, hproj, hsum, hcycle, hComm, hTrace,
-    hTransfer, hMul, hStar, hdim, hLetter, hiso, hV, hEmbed⟩ :=
+  have : NeZero D := ⟨hA.bondDim_ne_zero⟩
+  obtain ⟨dim, B, P, φ, V, h, hLetter, hiso, hV, hEmbed⟩ :=
     exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic A hA
-  have hcycle' : ∀ k : Fin m,
-      Kraus.mapLM (fun i => (A i)ᴴ) (P (k + 1)) = P k := by
-    intro k
-    simpa [cyclicNextOfPos, Fin.add_def] using hcycle k
-  have hData : IsCyclicSectorDecomp A B :=
-    ⟨P, φ, hproj, hsum, hcycle', hComm, hTrace, hTransfer, hMul, hStar⟩
+  have hData : IsCyclicSectorDecomp A B := ⟨P, φ, h⟩
+  have hdim := hData.dim_ne_zero
+  have hTP := hData.isLeftCanonical_blocks hA.leftCanonical
   let : ∀ j, NeZero (dim j) := fun j => ⟨hdim j⟩
   have hPrim (j : Fin m) :=
     primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA B hData j
   have hOne (j : Fin m) : IsPeriodic 1 (B j) :=
     (IsPeriodic.one_iff_primitive (B j)).2 ⟨(hPrim j).2, hTP j, (hPrim j).1⟩
   have hDistinct : BlocksNotGaugePhaseEquiv B := fun j k hjk e =>
-    sectorBlocks_not_gaugePhaseEquiv_of_ne A hA B hTP hproj hsum hcycle'
-      hComm hTrace hTransfer hMul hStar hLetter hiso hV hEmbed hdim hjk e
+    sectorBlocks_not_gaugePhaseEquiv_of_ne A hA h hLetter hiso hV hEmbed hjk e
+  obtain ⟨hproj, hsum, hcycle', hComm, -⟩ := h
   have hShift : ∀ j i, P (j + 1) * A i = A i * P j :=
     offDiag_shift_of_adjoint_cyclic_shift A hA.leftCanonical hproj hcycle'
   choose ρ hP hρ using fun j => exists_hasComplementaryFixedPointGap_of_isPeriodic_one (hOne j)
