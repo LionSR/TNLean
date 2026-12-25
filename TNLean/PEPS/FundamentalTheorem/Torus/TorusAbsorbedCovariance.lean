@@ -49,34 +49,6 @@ namespace PEPS
 variable {width height d : ℕ} [NeZero width] [NeZero height]
   [Fact (1 < width)] [Fact (1 < height)]
 
-/-! ### Transport of an invertible matrix across a reflexive index equality -/
-
-/-- Transport of an invertible matrix across a reflexive index-size equality is the identity. -/
-theorem glReindex_self {m : ℕ} (h : m = m) (Z : GL (Fin m) ℂ) :
-    glReindex h Z = Z := by
-  ext : 1
-  rw [glReindex_coe]
-  simp
-
-/-- Packaged transposition commutes with index transport. -/
-theorem glTranspose_glReindex {m n : ℕ} (h : m = n) (Z : GL (Fin m) ℂ) :
-    glTranspose (glReindex h Z) = glReindex h (glTranspose Z) := by
-  ext : 1
-  rw [glTranspose_coe, glReindex_coe, glReindex_coe, glTranspose_coe]
-  exact Matrix.transpose_reindex _ _ _
-
-/-- The inverse of the packaged transpose is the packaged transpose of the inverse. -/
-theorem glTranspose_inv {m : ℕ} (Z : GL (Fin m) ℂ) :
-    (glTranspose Z)⁻¹ = glTranspose Z⁻¹ := by
-  ext : 1
-  rw [glTranspose_inv_coe, glTranspose_coe]
-
-/-- Packaged transposition is an involution. -/
-theorem glTranspose_glTranspose {m : ℕ} (Z : GL (Fin m) ℂ) :
-    glTranspose (glTranspose Z) = Z := by
-  ext : 1
-  rw [glTranspose_coe, glTranspose_coe, Matrix.transpose_transpose]
-
 /-! ### Composition of torus translations on edges -/
 
 /-- The edge action of two successive torus translations is the edge action of their composite
