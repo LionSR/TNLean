@@ -21,6 +21,8 @@ polynomial, counted with multiplicity. Two matrices, of any sizes, whose traces 
 from some exponent on have the same nonzero roots with the same multiplicities, hence the same
 trace.
 
+These statements concern matrices only. They belong in QICLean and move there with its next update.
+
 ## Main results
 
 * `Matrix.trace_pow_eq_sum_roots_charpoly`.
