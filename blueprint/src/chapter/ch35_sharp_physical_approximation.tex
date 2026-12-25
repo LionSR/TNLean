@@ -482,14 +482,11 @@ estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
 \end{lemma}
 \begin{proof}
     \leanok
-    Pick a nonzero vector $v\in G$ and a configuration $\sigma$ with
-    $v_\sigma\ne0$. Applying the single-site coordinate projections
-    $\ketbra{\sigma_j}{\sigma_j}$ sequentially for $j=0,\dots,L-1$ isolates
-    $v_\sigma\ket{\sigma}\in G$, hence $\ket{\sigma}\in G$. For any
-    configuration $\tau$, applying the single-site matrix units
-    $\ketbra{\tau_j}{\sigma_j}$ sequentially for $j=0,\dots,L-1$ carries
-    $\ket{\sigma}$ to $\ket{\tau}\in G$. Since every standard basis vector
-    lies in $G$, $G=(\C^q)^{\otimes L}$.
+    The operators preserving $G$ together with their adjoints commute with
+    the orthogonal projection $P$ onto $G$. The adjoint of a single-site
+    operator is again one, so $P$ commutes with every single-site operator.
+    An operator with this property has empty support, so $P$ is a scalar.
+    Since $P$ fixes a nonzero vector, $P=\Id$.
 \end{proof}
 
 \begin{theorem}[Sharp gap upper bound for frustration-free chains]
@@ -529,22 +526,20 @@ estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
     $\mu\in\operatorname{spec}(H)$) and proper (since an eigenvector at
     $\nu>\mu$ lies outside $G$).
 
-    For each site $j\in\{0,\dots,L-1\}$, define
-    $S_j=\bigcap_{j\notin\{i,i+1\}}\ker(h_i-e_i\Id)$.
-    Then $G\subseteq S_j$, and every single-site operator on $\{j\}$ commutes
-    with every term $h_i$ not touching $j$, hence maps $G$ into $S_j$.
-    If $S_j\subseteq G$ held for every site $j$, then $G$ would be invariant
-    under all single-site operators, forcing $G=(\C^q)^{\otimes L}$ by
-    Lemma~\ref{lem:invariant_single_site_place}, a contradiction.
-    Pick a site $j$ and a vector $u\in S_j\setminus G$, and let
-    $w=u-P_G u\in S_j\cap G^\perp\setminus\{0\}$.
-    By Lemma~\ref{lem:physical_dg_quadratic_window},
-    $\gamma\|w\|^2\le\langle w,(H-\mu\Id)w\rangle
-        =\sum_i\langle w,(h_i-e_i\Id)w\rangle$.
-    Terms with $j\notin\{i,i+1\}$ vanish on $w\in S_j$, while each of the at
-    most two terms with $j\in\{i,i+1\}$ satisfies
+    Suppose $\gamma>2$. Let $K$ be an operator on a single site $j$, let
+    $v\in G$, and let $w=Kv-P_GKv\in G^\perp$. If $j\notin\{i,i+1\}$, then
+    $K$ commutes with $h_i$, so $h_i-e_i\Id$ annihilates $Kv$, and it
+    annihilates $P_GKv\in G$; hence it annihilates $w$. Each of the at most
+    two terms with $j\in\{i,i+1\}$ satisfies
     $\langle w,(h_i-e_i\Id)w\rangle\le\|w\|^2$ because $h_i\le\Id$ and
-    $e_i\ge0$. Dividing by $\|w\|^2>0$ gives (\ref{eq:physical_dg_ff_gap_le_two}).
+    $e_i\ge0$. With Lemma~\ref{lem:physical_dg_quadratic_window},
+    \begin{align}
+        \gamma\|w\|^2\le\langle w,(H-\mu\Id)w\rangle
+        =\sum_i\langle w,(h_i-e_i\Id)w\rangle\le2\|w\|^2,\notag
+    \end{align}
+    so $w=0$ and $Kv\in G$. Thus $G$ is invariant under all single-site
+    operators, and $G=(\C^q)^{\otimes L}$ by
+    Lemma~\ref{lem:invariant_single_site_place}, a contradiction.
     Finally, on three qubits $h_0=h_1=\Id\otimes\ketbra{1}{1}\otimes\Id$ is
     diagonal in the computational basis with $H=2h_0$, spectrum $\{0,2\}$,
     and kernel spanned by the four basis states with middle bit $0$.
