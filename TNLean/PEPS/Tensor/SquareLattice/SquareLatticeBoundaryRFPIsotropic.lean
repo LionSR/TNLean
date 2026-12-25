@@ -625,7 +625,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint :
         rw [h2x l, h2x (u₁ + u₂), h2x (b₁ + b₂), h0] at hm; simpa using hm
       rw [ite_eq_right_iff.mpr (fun h ↦ (hne0 h).elim), zero_mul]
     · intro h; exact (h (Finset.mem_univ _)).elim
-  have hRFP : IsPEPSBoundaryRFP A U V B := ⟨hU, fin1_isometry, hB_tr, hblock⟩
+  have hRFP : IsPEPSBoundaryRFP A U V B := ⟨⟨hU, fin1_isometry, hblock⟩, hB_tr⟩
   have hfix := hswap.isRowTransferFixedPoint_of_isIdempotent hRFP hB_idem
   have hE0_entry (l l' r r' : Fin 2) :
       localBoundaryMPOTensor A (0, 0) (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) =
@@ -718,7 +718,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
         simp [h1, h2, h3]
     · intro m _ hne; simp [A, Ne.symm hne]
     · intro h; exact (h (Finset.mem_univ _)).elim
-  have hRFP : IsPEPSBoundaryRFP A U V B := ⟨by simp [U], fin1_isometry, hB_tr, hblock⟩
+  have hRFP : IsPEPSBoundaryRFP A U V B := ⟨⟨by simp [U], fin1_isometry, hblock⟩, hB_tr⟩
   have hscale (N : ℕ) :
       rowTransferOperator A N (MPOTensor.mpo (localBoundaryMPOTensor A) N) =
         (2 : ℂ) ^ (2 - (N : ℤ)) • MPOTensor.mpo (localBoundaryMPOTensor A) N := by
