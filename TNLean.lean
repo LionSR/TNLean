@@ -2134,6 +2134,7 @@ public import TNLean.MPS.Symmetry.OnSite.PositiveLengthSymmetryCharacter
 public import TNLean.MPS.Symmetry.OnSite.SpinHalfObstruction
 public import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
 public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+public import TNLean.MPS.Symmetry.OnSite.VirtualClassUniqueness
 public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
 public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
