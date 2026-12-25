@@ -15,9 +15,9 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | Quoted results and the one-dimensional case | 20 | 2 | 9 | 0 | 0 |
 | Injective tensors with a group symmetry in two dimensions | 9 | 0 | 0 | 0 | 0 |
 | Isometric tensors with a group symmetry | 9 | 0 | 0 | 0 | 0 |
-| Anyons | 9 | 3 | 1 | 0 | 0 |
+| Anyons | 10 | 3 | 0 | 0 | 0 |
 | Examples and outlook | 9 | 0 | 1 | 1 | 2 |
-| total | 56 | 5 | 11 | 1 | 2 |
+| total | 57 | 5 | 10 | 1 | 2 |
 
 ## Conventions of the comparison
 
@@ -100,7 +100,7 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | 2216–2268 | detection of fluxons | proved | `IsGIsometric.exists_torusLabelledDualFlux_clockwise_cutMeasurement` |
 | 2270–2302 | moving fluxons | proved | `IsGIsometric.exists_unitary_torusVacantPlaquetteMove` |
 | 2304–2339 | creating fluxon pairs | proved | `IsGIsometric.exists_unitary_torusTranslatedGlobalFluxCreation` |
-| 2310–2313 | footnote: other superpositions carry charge and cannot be created | missing (s) | |
+| 2310–2313 | footnote: other superpositions carry charge and cannot be created | proved | `IsGInjective.torusFluxPairSuperposition_conj_eq`, for operations whose coefficients do not depend on the bonds leaving the region |
 | 2341–2392 | braiding of fluxons | narrower | `IsGIsometric.exists_torusSweptPhysicalRoute_commutatorMeasurement`: one route of 12 steps, periods at least 8 and 7 |
 | 2392–2410 | joint flux of two neighbours | proved | `IsGIsometric.exists_torusJointFlux_physicalMeasurement` |
 | 2411–2413 | joint flux of any number of fluxes | narrower | two neighbouring plaquettes only |

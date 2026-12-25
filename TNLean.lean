@@ -3060,6 +3060,7 @@ public import TNLean.PEPS.Injectivity.Entropy.TorusRegionDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
 public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedRegionRank
 public import TNLean.PEPS.Injectivity.Entropy.TorusStripDensity
+public import TNLean.PEPS.Injectivity.Flux.FluxSuperpositionCharge
 public import TNLean.PEPS.Injectivity.Flux.RegularActualCyclePhysicalPermutation
 public import TNLean.PEPS.Injectivity.Flux.RegularActualCycleTransport
 public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
