@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
-import QICLean.Algebra.Cohomology.CocycleCommPhase
 
 /-!
 # Split-index MPS symmetry charge rigidity
@@ -25,12 +24,10 @@ uniformly boundary-spanning SIMPS and `O_L` carries a definite `∏ CZ` conjugat
 Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-Rubio
 (`arXiv:2502.20257`, lines 3970–4001).
 
-In the source, `S^{ab}` is a `χ^a × χ^b` matrix and the symmetry acts by matrices `V_a` depending on
-the physical bit. Both are described here on one space of dimension `D`: projections `P a` of rank
-`χ^a` satisfy `P a * S a b = S a b = S a b * P b`, and one representation `ρ` restricts to `V_a` on
-the image of `P a`. For the source's tensors take the direct sum of the two bond spaces, its
-coordinate projections, and `ρ = V_0 ⊕ V_1`; when `χ^0 = χ^1` and `V_0 = V_1` one can also take
-`P a = 1`.
+**Scope restriction (one bond dimension):** the matrices `S^{ab}` are square of one size `D`, as in
+most explicit examples of the source. `arXiv:2404.15883`, `eq:simps`, allows `χ^a × χ^b` matrices
+whose size depends on the physical bits. See
+`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## Main definitions
 
@@ -42,7 +39,7 @@ coordinate projections, and `ρ = V_0 ⊕ V_1`; when `χ^0 = χ^1` and `V_0 = V_
   `ControlledZGauging.simpsWordZSign`: matrix product and symmetry signs along an open word with
   fixed boundary bits.
 * `ControlledZGauging.IsUniformBoundarySpanning`: the open split-index words of one length span the
-  matrices of the bond spaces for all boundary bits.
+  matrix algebra for all boundary bits.
 * `ControlledZGauging.winUpd`, `ControlledZGauging.siteProd`: a configuration with the labels of one
   window replaced, and the matrix product over an interval of sites.
 
@@ -102,24 +99,12 @@ def simpsWordCZSign {m : ℕ} (a : Fin 2) (u : Fin m → Fin 2) (b : Fin 2) : �
 def simpsWordZSign {m : ℕ} (a : Fin 2) (u : Fin m → Fin 2) : ℂ :=
   ∏ k : Fin (m + 1), zSign (if h : k.val = 0 then a else u ⟨k.val - 1, by omega⟩)
 
-/-- A split-index tensor `S` with bond spaces given by projections `P 0` and `P 1` is **uniformly
-boundary-spanning** at length `ℓ` when `{simpsWordProd S a u b | u : Fin ℓ → Fin 2}` spans
-`P a * Mat_D(ℂ) * P b` for every pair of boundary bits `(a, b)`. On the images of the projections
-this says that the words span all `χ^a × χ^b` matrices, where `χ^a` is the rank of `P a`.
-Source: `arXiv:2404.15883`, Definition `def:normalsimps` (normal SIMPS). -/
-structure IsUniformBoundarySpanning {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ)
-    (P : Fin 2 → Matrix (Fin D) (Fin D) ℂ) (ℓ : ℕ) : Prop where
-  /-- Each `P a` is a projection. -/
-  proj_mul_self : ∀ a, P a * P a = P a
-  /-- The two bond spaces are not both zero. -/
-  exists_proj_ne_zero : ∃ a, P a ≠ 0
-  /-- The rows of `S a b` lie in the bond space of `a`. -/
-  proj_mul : ∀ a b, P a * S a b = S a b
-  /-- The columns of `S a b` lie in the bond space of `b`. -/
-  mul_proj : ∀ a b, S a b * P b = S a b
-  /-- The open words from `a` to `b` span all matrices between the two bond spaces. -/
-  mem_span : ∀ a b M, P a * M * P b ∈
-    Submodule.span ℂ (Set.range fun u : Fin ℓ → Fin 2 ↦ simpsWordProd S a u b)
+/-- A split-index tensor `S` is **uniformly boundary-spanning** at length `ℓ` when
+`{simpsWordProd S a u b | u : Fin ℓ → Fin 2}` spans `Mat_D(ℂ)` for every pair of boundary bits
+`(a, b)`. Source: `arXiv:2404.15883`, Definition `def:normalsimps` (normal SIMPS). -/
+def IsUniformBoundarySpanning {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ)
+    (ℓ : ℕ) : Prop :=
+  ∀ a b : Fin 2, Submodule.span ℂ (Set.range fun u : Fin ℓ → Fin 2 ↦ simpsWordProd S a u b) = ⊤
 
 theorem simpsWordProd_cons {D m : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ)
     (a c : Fin 2) (u : Fin m → Fin 2) (b : Fin 2) :
@@ -131,56 +116,35 @@ theorem simpsWordProd_cons {D m : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (
   · simp only [Fin.val_succ, Nat.add_lt_add_iff_right]
     rfl
 
-namespace IsUniformBoundarySpanning
-
-variable {D ℓ m : ℕ} {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
-  {P : Fin 2 → Matrix (Fin D) (Fin D) ℂ}
-
-theorem simpsWordProd_mul_proj (h : IsUniformBoundarySpanning S P ℓ) (a : Fin 2)
-    (u : Fin m → Fin 2) (b : Fin 2) : simpsWordProd S a u b * P b = simpsWordProd S a u b := by
-  induction m generalizing a with
-  | zero => simpa [simpsWordProd] using h.mul_proj a b
-  | succ m ih => rw [← Fin.cons_self_tail u, simpsWordProd_cons, Matrix.mul_assoc, ih]
-
-theorem proj_mul_simpsWordProd (h : IsUniformBoundarySpanning S P ℓ) (a : Fin 2)
-    (u : Fin m → Fin 2) (b : Fin 2) : P a * simpsWordProd S a u b = simpsWordProd S a u b := by
-  cases m with
-  | zero => simpa [simpsWordProd] using h.proj_mul a b
-  | succ m => rw [← Fin.cons_self_tail u, simpsWordProd_cons, ← Matrix.mul_assoc, h.proj_mul]
-
 /-- Spanning at one length implies spanning at every larger length.
 Source: `arXiv:2404.15883`, the paragraph after Definition `def:normalsimps`. -/
-theorem mono (h : IsUniformBoundarySpanning S P ℓ) (hm : ℓ ≤ m) :
-    IsUniformBoundarySpanning S P m := by
+theorem IsUniformBoundarySpanning.mono {D ℓ m : ℕ}
+    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} (h : IsUniformBoundarySpanning S ℓ)
+    (hm : ℓ ≤ m) : IsUniformBoundarySpanning S m := by
   induction m, hm using Nat.le_induction with
   | base => exact h
   | succ m _ ih =>
-    refine { h with mem_span := fun a b M ↦ ?_ }
-    refine Submodule.span_le.2 ?_ (ih.mem_span a b M)
+    intro a b
+    rw [eq_top_iff, ← ih a b, Submodule.span_le]
     rintro _ ⟨u, rfl⟩
     -- Every word starts with some `S a c`, and `S a c * Y` is a combination of longer words.
-    obtain ⟨c, Y, hY⟩ : ∃ c Y, simpsWordProd S a u b = S a c * (P c * Y * P b) := by
+    obtain ⟨c, Y, hY⟩ : ∃ c Y, simpsWordProd S a u b = S a c * Y := by
       cases m with
-      | zero =>
-        refine ⟨b, 1, ?_⟩
-        rw [Matrix.mul_one, h.proj_mul_self, h.mul_proj]
-        simp [simpsWordProd]
-      | succ m =>
-        refine ⟨u 0, simpsWordProd S (u 0) (Fin.tail u) b, ?_⟩
-        rw [h.proj_mul_simpsWordProd, h.simpsWordProd_mul_proj, ← simpsWordProd_cons,
-          Fin.cons_self_tail]
-    have hle : Submodule.span ℂ (Set.range fun v : Fin m → Fin 2 ↦ simpsWordProd S c v b) ≤
+      | zero => exact ⟨b, 1, by simp [simpsWordProd]⟩
+      | succ m => exact ⟨u 0, _, by rw [← simpsWordProd_cons, Fin.cons_self_tail]⟩
+    have hle : (⊤ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) ≤
         (Submodule.span ℂ (Set.range fun v : Fin (m + 1) → Fin 2 ↦ simpsWordProd S a v b)).comap
           (LinearMap.mulLeft ℂ (S a c)) := by
-      rw [Submodule.span_le]
+      rw [← ih c b, Submodule.span_le]
       rintro _ ⟨v, rfl⟩
       exact Submodule.subset_span ⟨Fin.cons c v, simpsWordProd_cons S a c v b⟩
     change simpsWordProd S a u b ∈ _
-    exact hY ▸ hle (ih.mem_span c b Y)
+    exact hY ▸ hle (Submodule.mem_top (x := Y))
 
-/-- A uniformly boundary-spanning tensor has nonzero open words of every length, since a nonzero
-long word contains nonzero words of all smaller lengths. -/
-theorem exists_simpsWordProd_ne_zero (h : IsUniformBoundarySpanning S P ℓ) (m : ℕ) :
+/-- A uniformly boundary-spanning tensor of positive bond dimension has nonzero open words of every
+length, since a nonzero long word contains nonzero words of all smaller lengths. -/
+theorem IsUniformBoundarySpanning.exists_simpsWordProd_ne_zero {D ℓ : ℕ} (hD : 0 < D)
+    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} (h : IsUniformBoundarySpanning S ℓ) (m : ℕ) :
     ∃ (a : Fin 2) (u : Fin m → Fin 2) (b : Fin 2), simpsWordProd S a u b ≠ 0 := by
   by_contra! h0
   have hall : ∀ n, m ≤ n → ∀ a (u : Fin n → Fin 2) b, simpsWordProd S a u b = 0 := by
@@ -190,24 +154,15 @@ theorem exists_simpsWordProd_ne_zero (h : IsUniformBoundarySpanning S P ℓ) (m 
     | succ n _ ih =>
       intro a u b
       rw [← Fin.cons_self_tail u, simpsWordProd_cons, ih, Matrix.mul_zero]
-  obtain ⟨a, ha⟩ := h.exists_proj_ne_zero
-  have hmem := (h.mono (le_max_left ℓ m)).mem_span a a 1
-  simp only [hall _ (le_max_right ℓ m), Set.range_const, Submodule.span_zero_singleton,
-    Submodule.mem_bot, Matrix.mul_one, h.proj_mul_self] at hmem
-  exact ha hmem
-
-end IsUniformBoundarySpanning
+  have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
+  have htop := h.mono (le_max_left ℓ m) 0 0
+  simp only [hall _ (le_max_right ℓ m), Set.range_const, Submodule.span_zero_singleton] at htop
+  exact bot_ne_top htop
 
 lemma simpsWordCZSign_mul_self {m : ℕ} (a : Fin 2) (u : Fin m → Fin 2) (b : Fin 2) :
     simpsWordCZSign a u b * simpsWordCZSign a u b = 1 := by
   rw [simpsWordCZSign, ← Finset.prod_mul_distrib]
   exact Finset.prod_eq_one fun _ _ ↦ czSign_mul_self _ _
-
-lemma simpsWordZSign_ne_zero {m : ℕ} (a : Fin 2) (u : Fin m → Fin 2) :
-    simpsWordZSign a u ≠ 0 :=
-  Finset.prod_ne_zero_iff.2 fun k _ ↦ by
-    generalize (if h : k.val = 0 then a else u ⟨k.val - 1, by omega⟩) = c
-    fin_cases c <;> simp [zSign]
 
 theorem list_prod_conj_of_step {D : ℕ} (V : Matrix (Fin D) (Fin D) ℂ)
     {n : ℕ} (M : Fin n → Matrix (Fin D) (Fin D) ℂ) (c : Fin n → ℂ)
@@ -246,45 +201,6 @@ theorem simpsWordProd_conj_Z {D : ℕ} {S : Fin 2 → Fin 2 → Matrix (Fin D) (
   refine list_prod_conj_of_step _ _ _ fun k ↦ ?_
   simpa only [splitLegPhase, zmod2SqGenZ, toAdd_ofAdd, ↓reduceIte, one_ne_zero, mul_one] using
     hS zmod2SqGenZ _ _
-
-/-- The virtual `∏ Z` matrix, multiplied to the right of an open word, preserves the bond space of
-its right end. -/
-theorem IsUniformBoundarySpanning.simpsWordProd_mul_Z_mul_proj {D ℓ m : ℕ}
-    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} {P : Fin 2 → Matrix (Fin D) (Fin D) ℂ}
-    {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
-    {ρ : ProjectiveRepresentation (D := D) ω} (h : IsUniformBoundarySpanning S P ℓ)
-    (hS : IsSplitIndexSymmetric S ρ) (a : Fin 2) (u : Fin m → Fin 2) (b : Fin 2) :
-    simpsWordProd S a u b * (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ) * P b =
-      simpsWordProd S a u b * (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ) := by
-  refine smul_right_injective _ (simpsWordZSign_ne_zero a u) ?_
-  change _ • (_ * _) = _ • (_ * _)
-  rw [← Matrix.smul_mul, ← simpsWordProd_conj_Z hS, Matrix.mul_assoc, h.simpsWordProd_mul_proj]
-
-/-- The inverse of the virtual `∏ Z` matrix, multiplied to the left of an open word, preserves the
-bond space of its left end. -/
-theorem IsUniformBoundarySpanning.proj_mul_Z_inv_mul_simpsWordProd {D ℓ m : ℕ}
-    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} {P : Fin 2 → Matrix (Fin D) (Fin D) ℂ}
-    {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
-    {ρ : ProjectiveRepresentation (D := D) ω} (h : IsUniformBoundarySpanning S P ℓ)
-    (hS : IsSplitIndexSymmetric S ρ) (a : Fin 2) (u : Fin m → Fin 2) (b : Fin 2) :
-    P a * ((((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
-        simpsWordProd S a u b) =
-      (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
-        simpsWordProd S a u b := by
-  have hw : (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
-      simpsWordProd S a u b = (simpsWordZSign a u)⁻¹ • (simpsWordProd S a u b *
-        (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-    have hinv : (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
-        (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ) = 1 := Units.inv_mul _
-    have hinv' : (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ) *
-        (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 := Units.mul_inv _
-    have h1 := congrArg (fun M ↦ (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
-      M * (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
-      (simpsWordProd_conj_Z hS a u b)
-    simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, hinv', Matrix.mul_one] at h1
-    rw [← Matrix.mul_assoc, hinv, Matrix.one_mul] at h1
-    rw [h1, inv_smul_smul₀ (simpsWordZSign_ne_zero a u)]
-  rw [hw, Matrix.mul_smul, ← Matrix.mul_assoc, h.proj_mul_simpsWordProd]
 
 /-- In any projective representation of `ℤ₂ × ℤ₂` with factor system `ω`, conjugating the virtual
 `∏ Z` matrix by the virtual `∏ CZ` matrix multiplies it by `commPhase ω (0, 1) (1, 0)`. -/
@@ -494,10 +410,6 @@ theorem siteProd_conj_Z {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     have := (Finset.mem_filter.1 hk).2
     exact ⟨⟨k.val - i, by omega⟩, Finset.mem_univ _, Fin.ext (by rw [hv]; dsimp only; omega)⟩
 
-lemma czPhase_mul_self (σ : Fin N → Fin 2) : czPhase σ * czPhase σ = 1 := by
-  rw [czPhase, ← Finset.prod_mul_distrib]
-  exact Finset.prod_eq_one fun _ _ ↦ czSign_mul_self _ _
-
 /-- Replacing the labels of a window changes the `∏ CZ` phase by the ratio of the signs of the two
 open words. -/
 theorem czPhase_winUpd_mul {s : ℕ} (hs : s + ℓ < N) (σ : Fin N → Fin 2) (u u' : Fin ℓ → Fin 2) :
@@ -522,7 +434,9 @@ theorem czPhase_winUpd_mul {s : ℕ} (hs : s + ℓ < N) (σ : Fin N → Fin 2) (
       siteProd_winUpd hs (.inl le_rfl), siteProd_winUpd hs (.inr ⟨le_rfl, le_rfl⟩),
       siteProd_winUpd_self S hs, simpsWordProd, simpsState, hprod, hprod] at h
     simpa [czPhase, simpsWordCZSign, Matrix.trace_smul, mul_comm] using h
-  have hsq := czPhase_mul_self (winUpd s σ u)
+  have hsq : czPhase (winUpd s σ u) * czPhase (winUpd s σ u) = 1 := by
+    rw [czPhase, ← Finset.prod_mul_distrib]
+    exact Finset.prod_eq_one fun _ _ ↦ czSign_mul_self _ _
   have hw := simpsWordCZSign_mul_self (σ (s : ℕ)) u (σ (s + ℓ + 1 : ℕ))
   rw [hc] at hsq
   rw [hc, hc]
@@ -534,41 +448,31 @@ end Window
 
 /-! ### Charge rigidity for truncated `∏ Z` endpoint operators -/
 
-private theorem trace_quad_eq_of_span {D : ℕ} {ι₁ ι₂ : Type*}
-    {M₁ : ι₁ → Matrix (Fin D) (Fin D) ℂ} {M₂ : ι₂ → Matrix (Fin D) (Fin D) ℂ}
-    {P Q : Matrix (Fin D) (Fin D) ℂ}
-    (h1 : ∀ M, Q * M * P ∈ Submodule.span ℂ (Set.range M₁))
-    (h2 : ∀ M, Q * M * P ∈ Submodule.span ℂ (Set.range M₂))
+private theorem trace_quad_eq_of_span {D : ℕ}
+    {ι₁ ι₂ : Type*} {M₁ : ι₁ → Matrix (Fin D) (Fin D) ℂ} {M₂ : ι₂ → Matrix (Fin D) (Fin D) ℂ}
+    (h1 : Submodule.span ℂ (Set.range M₁) = ⊤) (h2 : Submodule.span ℂ (Set.range M₂) = ⊤)
     {A₁ B₁ A₂ B₂ : Matrix (Fin D) (Fin D) ℂ}
-    (hA₁ : P * A₁ * Q = A₁) (hB₁ : P * B₁ * Q = B₁) (hA₂ : P * A₂ * Q = A₂) (hB₂ : P * B₂ * Q = B₂)
     (heq : ∀ x y, (A₁ * M₁ x * B₁ * M₂ y).trace = (A₂ * M₁ x * B₂ * M₂ y).trace)
     (i j k l : Fin D) : A₁ i j * B₁ k l = A₂ i j * B₂ k l := by
-  have hspan (X Y : Matrix (Fin D) (Fin D) ℂ) (hX : X ∈ Submodule.span ℂ (Set.range M₁))
-      (hY : Y ∈ Submodule.span ℂ (Set.range M₂)) :
-      (A₁ * X * B₁ * Y).trace = (A₂ * X * B₂ * Y).trace := by
-    induction hX using Submodule.span_induction with
-    | mem X hX =>
-      obtain ⟨x, rfl⟩ := hX
-      induction hY using Submodule.span_induction with
-      | mem Y hY => obtain ⟨y, rfl⟩ := hY; exact heq x y
-      | zero => simp
-      | add Y Y' _ _ h h' => simp only [Matrix.mul_add, Matrix.trace_add, h, h']
-      | smul c Y _ h => simp only [Matrix.mul_smul, Matrix.trace_smul, h]
-    | zero => simp
-    | add X X' _ _ h h' => simp only [Matrix.mul_add, Matrix.add_mul, Matrix.trace_add, h, h']
-    | smul c X _ h => simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, h]
-  -- The projections can be moved from `A` and `B` onto the matrices between them.
-  have hall (A B X Y : Matrix (Fin D) (Fin D) ℂ) (hA : P * A * Q = A) (hB : P * B * Q = B) :
-      (A * (Q * X * P) * B * (Q * Y * P)).trace = (A * X * B * Y).trace := by
-    conv_rhs => rw [← hA, ← hB, Matrix.mul_assoc P A Q, Matrix.mul_assoc P, Matrix.mul_assoc P,
-      Matrix.mul_assoc P, Matrix.trace_mul_comm]
-    simp only [Matrix.mul_assoc]
+  let φ (A B Y : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ :=
+    Matrix.traceLinearMap (Fin D) ℂ ℂ ∘ₗ LinearMap.mulRight ℂ (B * Y) ∘ₗ LinearMap.mulLeft ℂ A
+  let χ (A B X : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ℂ :=
+    Matrix.traceLinearMap (Fin D) ℂ ℂ ∘ₗ LinearMap.mulLeft ℂ (A * X * B)
+  have hX (X : Matrix (Fin D) (Fin D) ℂ) (y : ι₂) :
+      (A₁ * X * B₁ * M₂ y).trace = (A₂ * X * B₂ * M₂ y).trace := by
+    simpa [φ, Matrix.mul_assoc] using LinearMap.congr_fun
+      (LinearMap.ext_on_range (f := φ A₁ B₁ (M₂ y)) (g := φ A₂ B₂ (M₂ y)) h1
+        fun x ↦ by simpa [φ, Matrix.mul_assoc] using heq x y) X
+  have hY := LinearMap.congr_fun (LinearMap.ext_on_range (f := χ A₁ B₁ (Matrix.single j k 1))
+    (g := χ A₂ B₂ (Matrix.single j k 1)) h2 fun y ↦ hX _ y)
+    (Matrix.single l i 1)
   have htr (A B : Matrix (Fin D) (Fin D) ℂ) :
       (A * Matrix.single j k (1 : ℂ) * B * Matrix.single l i (1 : ℂ)).trace = A i j * B k l := by
     rw [Matrix.trace_mul_single, Matrix.mul_assoc, Matrix.mul_apply]
     simp [Matrix.mul_apply, Matrix.single_apply, ite_and]
-  rw [← htr, ← htr, ← hall _ _ _ _ hA₁ hB₁, ← hall _ _ _ _ hA₂ hB₂]
-  exact hspan _ _ (h1 _) (h2 _)
+  rw [← htr, ← htr]
+  simpa only [χ, LinearMap.comp_apply, LinearMap.mulLeft_apply,
+    Matrix.traceLinearMap_apply] using hY
 
 /-- **Split-index charge rigidity.** Let `S` be a split-index tensor, uniformly boundary-spanning at
 length `ℓ` and symmetric under `combinedFamily` with projective representation `ρ` of factor
@@ -579,12 +483,12 @@ the disjoint endpoint arcs `ringArc N 1 (2 * W + 1)` and
 definite `∏ CZ` conjugation charge `U₂ * O_L = β • (O_L * U₂)`. Then `β` is rigidly equal to
 the commutator phase `ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ`.
 Source: `arXiv:2404.15883`, Sections 3.4 and 3.4.4. -/
-theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N]
+theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD : 0 < D)
     (hN : 4 * W + 2 * ℓ + 6 ≤ N)
-    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} {E : Fin 2 → Matrix (Fin D) (Fin D) ℂ}
+    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D) ω}
-    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S E ℓ)
+    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S ℓ)
     {O_L O_R : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ} {β : ℂ}
     (hOL : O_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) (ringArc N 1 (2 * W + 1)))
     (hOR : O_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
@@ -595,7 +499,7 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N]
       truncZOp N (ringArc N (W + 1) (3 * W + 4 + ℓ)) *ᵥ simpsState S N) :
     β = (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) := by
   -- A nonzero word `(a, w, b)`, pinned on the two arcs and their boundary sites.
-  obtain ⟨a, w, b, hw⟩ := hspan.exists_simpsWordProd_ne_zero (2 * W + 1)
+  obtain ⟨a, w, b, hw⟩ := hspan.exists_simpsWordProd_ne_zero hD (2 * W + 1)
   let P (u : Fin (2 * W + 1) → Fin 2) : Matrix (Fin D) (Fin D) ℂ := simpsWordProd S a u b
   let M {m : ℕ} (v : Fin m → Fin 2) : Matrix (Fin D) (Fin D) ℂ := simpsWordProd S b v a
   let ζ : Fin N → Fin 2 := fun k ↦ if k.val = 0 ∨ k.val = 2 * W + 3 + ℓ then a else b
@@ -717,16 +621,7 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N]
     rw [truncZOp, Matrix.mulVec_diagonal, hψ, hsign, show ε • (P w * Z) * M v * (Zinv * P w) =
       ε • (P w * (Z * M v * Zinv) * P w) by simp only [Matrix.mul_assoc, Matrix.smul_mul], hpull]
     simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, mul_assoc]
-  have hP (u : Fin (2 * W + 1) → Fin 2) : E a * P u * E b = P u := by
-    rw [hspan.proj_mul_simpsWordProd, hspan.simpsWordProd_mul_proj]
-  have hentry := trace_quad_eq_of_span (P := E a) (Q := E b) (hspan.mem_span b a)
-      ((hspan.mono ht).mem_span b a)
-      (by simp only [Q_L, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul, hP])
-      (by simp only [Q_R, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul, hP])
-      (by rw [Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_assoc, hspan.proj_mul_simpsWordProd,
-        hspan.simpsWordProd_mul_Z_mul_proj hS])
-      (by rw [hspan.proj_mul_Z_inv_mul_simpsWordProd hS, Matrix.mul_assoc,
-        hspan.simpsWordProd_mul_proj]) fun v y ↦
+  have hentry := trace_quad_eq_of_span (hspan b a) (hspan.mono ht b a) fun v y ↦
     (hLHS v y).symm.trans ((congrFun hact (x v y)).trans (hRHS v y))
   -- So `Q_L` is a nonzero multiple of `P w * Z`.
   have hA : ε • (P w * Z) ≠ 0 :=
@@ -765,9 +660,11 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N]
       congr 1; funext σ; exact Finset.prod_congr rfl fun k _ ↦ by simp [splitLegPhase, zmod2SqGenCZ]
     have h := congrFun (congrFun hcharge η) (winUpd 0 η u)
     rw [hU2, Matrix.diagonal_mul, Matrix.smul_apply, Matrix.mul_diagonal, smul_eq_mul] at h
+    have hsq : czPhase (winUpd 0 η u) * czPhase (winUpd 0 η u) = 1 := by
+      rw [czPhase, ← Finset.prod_mul_distrib]
+      exact Finset.prod_eq_one fun _ _ ↦ czSign_mul_self _ _
     linear_combination -(χ u * czPhase (winUpd 0 η u)) * h +
-      O_L η (winUpd 0 η u) * χ u * hcz u -
-      β * O_L η (winUpd 0 η u) * χ u * czPhase_mul_self (winUpd 0 η u) +
+      O_L η (winUpd 0 η u) * χ u * hcz u - β * O_L η (winUpd 0 η u) * χ u * hsq +
       O_L η (winUpd 0 η u) * χ w * hχ u
   let c : ℂ := (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ)
   have hPZ : X * (P w * Z) * Xinv = (χ w * c) • (P w * Z) := by
@@ -783,7 +680,11 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N]
         _ = χ w • ((Zinv * P w) k l • ε • (P w * Z)) := by
             rw [← hprop, Matrix.mul_smul, Matrix.smul_mul, smul_comm, hQ, smul_comm]
     linear_combination χ w * hβχ + (1 - β * c) * hχ w
-  rw [ScalarCocycle.commPhase_swap, Units.val_inv_eq_inv_val]
-  exact eq_inv_of_mul_eq_one_left hβ
+  have hswap : c * (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) = 1 := by
+    simp only [c, ScalarCocycle.commPhase, Units.val_mul, Units.val_inv_eq_inv_val]
+    have h1 := (ω (zmod2SqGenZ, zmod2SqGenCZ)).ne_zero
+    have h2 := (ω (zmod2SqGenCZ, zmod2SqGenZ)).ne_zero
+    field_simp
+  linear_combination (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) * hβ - β * hswap
 
 end ControlledZGauging

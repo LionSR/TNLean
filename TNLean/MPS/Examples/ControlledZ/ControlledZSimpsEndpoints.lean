@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
-import QICLean.Algebra.Cohomology.CocycleCommPhase
 import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 
 /-!
@@ -123,10 +122,12 @@ theorem windowCondOp_cz_charge {N s ℓ : ℕ} [NeZero N] (h : s + ℓ + 1 < N)
       (fun j ↦ σ ⟨s + 1 + j.val, by omega⟩) (fun j ↦ τ ⟨s + 1 + j.val, by omega⟩)
     rw [winUpd_eq_of_forall (by omega) fun _ _ ↦ rfl, winUpd_eq_of_forall (by omega) hagree,
       natCast_eq_mk (by omega : s < N), natCast_eq_mk h, hcoeff _ _ _ _ hc0] at hratio
+    have hsq : czPhase τ * czPhase τ = 1 := by
+      rw [czPhase, ← Finset.prod_mul_distrib]
+      exact Finset.prod_eq_one fun _ _ ↦ czSign_mul_self _ _
     linear_combination
       coeff (σ ⟨s, by omega⟩) (σ ⟨s + ℓ + 1, h⟩) (fun j ↦ σ ⟨s + 1 + j.val, by omega⟩)
-        (fun j ↦ τ ⟨s + 1 + j.val, by omega⟩) *
-          (czPhase τ * hratio - czPhase σ * czPhase_mul_self τ)
+        (fun j ↦ τ ⟨s + 1 + j.val, by omega⟩) * (czPhase τ * hratio - czPhase σ * hsq)
   · simp
 
 /-- A window operator sums over the replacements of the labels inside the window. -/
@@ -164,10 +165,10 @@ private theorem windowCondOp_mulVec_trace {N ℓ D : ℕ} [NeZero N]
     smul_eq_mul]
 
 private theorem exists_charged_left_span_coeffs {D ℓ : ℕ} (hD : 0 < D)
-    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} {P : Fin 2 → Matrix (Fin D) (Fin D) ℂ}
+    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D) ω}
-    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S P ℓ)
+    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S ℓ)
     (a b : Fin 2) (u : Fin ℓ → Fin 2) :
     ∃ c : (Fin ℓ → Fin 2) → ℂ,
       (∑ u', c u' • simpsWordProd S a u' b =
@@ -180,18 +181,25 @@ private theorem exists_charged_left_span_coeffs {D ℓ : ℕ} (hD : 0 < D)
     rcases MPSTensor.MPOSymmetry.commPhase_klein_eq_one_or_neg_one hω with h | h <;>
       simp [β, h]
   have hβ_swap : (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) = β := by
-    rw [ScalarCocycle.commPhase_swap ω zmod2SqGenZ, Units.val_inv_eq_inv_val]
-    exact inv_eq_of_mul_eq_one_left (by rw [← sq, hβ_sq])
+    have hmul : (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) * β = 1 := by
+      dsimp only [β]
+      rw [ScalarCocycle.commPhase, ScalarCocycle.commPhase, Units.val_mul, Units.val_mul,
+        Units.val_inv_eq_inv_val, Units.val_inv_eq_inv_val]
+      have h1 := (ω (zmod2SqGenZ, zmod2SqGenCZ)).ne_zero
+      have h2 := (ω (zmod2SqGenCZ, zmod2SqGenZ)).ne_zero
+      field_simp
+    calc (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ)
+        = (ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) * (β * β) := by
+            rw [← sq, hβ_sq, mul_one]
+      _ = ((ScalarCocycle.commPhase ω zmod2SqGenCZ zmod2SqGenZ : ℂ) * β) * β := by ring
+      _ = β := by rw [hmul, one_mul]
   let X : Matrix (Fin D) (Fin D) ℂ := (ρ.X zmod2SqGenCZ : Matrix (Fin D) (Fin D) ℂ)
   let Xinv : Matrix (Fin D) (Fin D) ℂ :=
     (((ρ.X zmod2SqGenCZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
   let Z : Matrix (Fin D) (Fin D) ℂ := (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ)
   have hXXinv : X * Xinv = 1 := Units.mul_inv (ρ.X zmod2SqGenCZ)
-  have hmem := hspan.mem_span a b
-    (simpsWordProd S a u b * (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ))
-  rw [← Matrix.mul_assoc, hspan.proj_mul_simpsWordProd,
-    hspan.simpsWordProd_mul_Z_mul_proj hS] at hmem
-  obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hmem
+  obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1
+    ((hspan a b).ge (Submodule.mem_top (x := simpsWordProd S a u b * Z)))
   let lam : ℂ := simpsWordCZSign a u b * β
   have hlam_sq : lam * lam = 1 := by
     calc lam * lam = (simpsWordCZSign a u b * simpsWordCZSign a u b) * β ^ 2 := by ring
@@ -248,10 +256,10 @@ that `O_L` has `∏ CZ` charge `commPhase ω zmod2SqGenZ zmod2SqGenCZ` and
 Source: `arXiv:2404.15883`, Sections 3.4 and 3.4.4. -/
 theorem exists_charged_truncZ_endpoints_of_uniformBoundarySpanning {D N ℓ L R : ℕ} [NeZero N]
     (hD : 0 < D) (hL : ℓ + 1 ≤ L) (hLR : L ≤ R) (hR : R + ℓ + 2 < N)
-    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ} {P : Fin 2 → Matrix (Fin D) (Fin D) ℂ}
+    {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D) ω}
-    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S P ℓ) :
+    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S ℓ) :
     ∃ O_L O_R : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ,
       O_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) (ringArc N (L - ℓ - 1) L) ∧
       O_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) (ringArc N (R + 1) (R + ℓ + 2)) ∧
@@ -264,12 +272,8 @@ theorem exists_charged_truncZ_endpoints_of_uniformBoundarySpanning {D N ℓ L R 
     (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
   have hZZinv : Z * Zinv = 1 := Units.mul_inv (ρ.X zmod2SqGenZ)
   choose cL hcL_sum hcL_charge using exists_charged_left_span_coeffs hD hS hspan
-  have hmem (a b : Fin 2) (u : Fin ℓ → Fin 2) := hspan.mem_span a b
-    ((((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * simpsWordProd S a u b)
-  simp only [hspan.proj_mul_Z_inv_mul_simpsWordProd hS, Matrix.mul_assoc,
-    hspan.simpsWordProd_mul_proj] at hmem
-  choose cR hcR_sum using fun a b u ↦
-    (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hmem a b u)
+  choose cR hcR_sum using fun a b u ↦ (Submodule.mem_span_range_iff_exists_fun ℂ).1
+    ((hspan a b).ge (Submodule.mem_top (x := Zinv * simpsWordProd S a u b)))
   let sL := L - ℓ - 1
   have hsL_end : sL + ℓ + 1 = L := by omega
   have hsL_lt : sL + ℓ + 1 < N := by omega

@@ -851,64 +851,35 @@ boundary-spanning split-index state at sufficiently large ring size.
     For boundary bits $a,b\in\{0,1\}$ and an interior word
     $u=(u_0,\ldots,u_{\ell-1})\in\{0,1\}^\ell$, write
     $S(a,u,b)=S^{au_0}S^{u_0u_1}\cdots S^{u_{\ell-1}b}$. Call $S$
-    uniformly boundary-spanning at length $\ell$ with bond projections
-    $P_0,P_1\in\MN{D}$ if $P_a^2=P_a$ and $P_aS^{ab}=S^{ab}=S^{ab}P_b$ for all
-    $a,b\in\{0,1\}$, the matrices $P_0$ and $P_1$ are not both zero, and
-    \begin{align}
-        \spn_{\C}\{S(a,u,b)\mid u\in\{0,1\}^\ell\}
-         & =P_a\MN{D}P_b\qquad\text{for all }a,b\in\{0,1\}.
-        \label{eq:mpug_simps_spanning}
-    \end{align}
-    This is the notion of a normal split-index tensor of
-    \cite[Section~2]{Stephen2024SIMPS}. There $B^{ab}$ is a
-    $\chi^a\times\chi^b$ matrix, the words from $a$ to $b$ span all such
-    matrices, and the symmetry acts by matrices $V_0$ and $V_1$ on the two bond
-    spaces. On $\C^{\chi^0}\oplus\C^{\chi^1}$ let $P_0$ and $P_1$ be the
-    coordinate projections, $S^{ab}$ the matrix with block $B^{ab}$ in position
-    $(a,b)$ and zeros elsewhere, and $\rho=V_0\oplus V_1$. This changes neither
-    the state nor the symmetry relations, and $\chi^a$ is the rank of $P_a$. If
-    $\chi^0=\chi^1$ and $V_0=V_1$, then one may also keep $S^{ab}=B^{ab}$ and
-    take $P_0=P_1=\Id$.
+    uniformly boundary-spanning at length $\ell$ if
+    $\spn_{\C}\{S(a,u,b)\mid u\in\{0,1\}^\ell\}=\MN{D}$ for all
+    $a,b\in\{0,1\}$. A tensor with this property for some $\ell$ is called
+    normal in \cite[Section~2]{Stephen2024SIMPS}, where the matrices $S^{ab}$
+    may also be rectangular, of a size depending on $a$ and $b$; here they are
+    square of one size \cite{gap:fbc25_controlled_z_split_index_class_scope}.
 \end{definition}
 
 \begin{lemma}[Spanning at larger lengths]
     \label{lem:mpug_simps_spanning_mono}
     \lean{ControlledZGauging.simpsWordProd_cons,
-        ControlledZGauging.IsUniformBoundarySpanning.simpsWordProd_mul_proj,
-        ControlledZGauging.IsUniformBoundarySpanning.proj_mul_simpsWordProd,
         ControlledZGauging.IsUniformBoundarySpanning.mono,
-        ControlledZGauging.IsUniformBoundarySpanning.exists_simpsWordProd_ne_zero,
-        ControlledZGauging.simpsWordZSign_ne_zero,
-        ControlledZGauging.IsUniformBoundarySpanning.simpsWordProd_mul_Z_mul_proj,
-        ControlledZGauging.IsUniformBoundarySpanning.proj_mul_Z_inv_mul_simpsWordProd}
+        ControlledZGauging.IsUniformBoundarySpanning.exists_simpsWordProd_ne_zero}
     \leanok
     \uses{def:mpug_simps_symmetry_spanning}
-    Let $S$ be uniformly boundary-spanning at length $\ell$ with bond
-    projections $P_0,P_1$.
-    \begin{enumerate}
-        \item $P_aS(a,u,b)=S(a,u,b)=S(a,u,b)P_b$ for every word $u$.
-        \item $S$ is uniformly boundary-spanning at every length $m\geq\ell$ with
-              the same projections.
-        \item For every $m\geq0$ there are $a,b\in\{0,1\}$ and $w\in\{0,1\}^m$
-              with $S(a,w,b)\neq0$.
-        \item If $S$ is split-index symmetric under $\rho$, then
-              $S(a,u,b)\rho(g_1)P_b=S(a,u,b)\rho(g_1)$ and
-              $P_a\rho(g_1)^{-1}S(a,u,b)=\rho(g_1)^{-1}S(a,u,b)$.
-    \end{enumerate}
+    Let $S\in\MN{D}$ be uniformly boundary-spanning at length $\ell$. Then $S$
+    is uniformly boundary-spanning at every length $m\geq\ell$. If $D>0$, then
+    for every $m\geq0$ there are $a,b\in\{0,1\}$ and $w\in\{0,1\}^m$ with
+    $S(a,w,b)\neq0$.
 \end{lemma}
 \begin{proof}\leanok
-    The first item holds because the first factor of $S(a,u,b)$ is some $S^{ac}$
-    and the last some $S^{cb}$. For the second, suppose that $S$ is spanning at
-    length $m$. By the first item, every product $S(a,u,b)$ with
-    $u\in\{0,1\}^m$ has the form $S^{ac}Y$ with $c\in\{0,1\}$ and
-    $Y\in P_c\MN{D}P_b$. Then $Y$ is a combination of products $S(c,v,b)$ with
-    $v\in\{0,1\}^m$, so $S^{ac}Y$ is a combination of the products
+    Every product $S(a,u,b)$ with $u\in\{0,1\}^m$ has the form $S^{ac}Y$ with
+    $c\in\{0,1\}$ and $Y\in\MN{D}$. If $S$ is spanning at length $m$, then $Y$
+    is a combination of products $S(c,v,b)$ with $v\in\{0,1\}^m$, so
+    $S^{ac}Y$ is a combination of the products
     $S^{ac}S(c,v,b)=S(a,(c,v),b)$ of length $m+1$. Hence the products of length
-    $m+1$ span $P_a\MN{D}P_b$, and induction gives the claim. For the third, if
-    all products of length $m$ vanished, then so would all longer ones; at length
-    $\max(\ell,m)$ their span contains $P_a$ for $a\in\{0,1\}$, and one of these
-    is nonzero. The last item follows from the first, since $S(a,u,b)$ commutes
-    with $\rho(g_1)$ up to a sign.
+    $m+1$ span $\MN{D}$, and induction gives the first assertion. If all
+    products of length $m$ vanished, then so would all longer ones, and they
+    could not span $\MN{D}$ at length $\max(\ell,m)$.
 \end{proof}
 
 \begin{lemma}[Replacing the labels of a window]
@@ -925,7 +896,6 @@ boundary-spanning split-index state at sufficiently large ring size.
         ControlledZGauging.siteProd_winUpd,
         ControlledZGauging.siteProd_winUpd_self,
         ControlledZGauging.siteProd_conj_Z,
-        ControlledZGauging.czPhase_mul_self,
         ControlledZGauging.czPhase_winUpd_mul}
     \leanok
     \uses{def:mpug_simps_symmetry_spanning}
@@ -976,7 +946,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     \lean{ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action}
     \leanok
     \uses{def:mpug_locally_symmetric_circuit, def:mpug_simps_symmetry_spanning}
-    Let $S\in\MN{D}$ be uniformly boundary-spanning at length $\ell$ and
+    Let $S\in\MN{D}$ ($D>0$) be uniformly boundary-spanning at length $\ell$ and
     split-index symmetric under a projective representation $\rho$ with factor
     system $\omega$. For $N\geq 4W+2\ell+6$, set $L=W+1$,
     $R=3W+4+\ell$, $C_L=[1,2W+1]$, and $C_R=[2W+4+\ell,4W+4+\ell]$. Suppose
@@ -1009,13 +979,9 @@ boundary-spanning split-index state at sufficiently large ring size.
     $\varepsilon\tr(P\rho(g_1)S(b,v,a)\rho(g_1)^{-1}PS(b,y,a))$, where
     $\varepsilon=\pm1$ is the product of the signs of the labels of $\eta$ on
     $[L,2W+1]\cup[2W+3+\ell,R]$: the signs of the sites from $2W+2$ to
-    $2W+2+\ell$ arise from moving $\rho(g_1)$ through $S(b,v,a)$. Let
-    $P_0,P_1$ be the bond projections of $S$. Both families
-    $S(b,v,a)$ and $S(b,y,a)$ span $P_b\MN{D}P_a$, the second by
-    Lemma~\ref{lem:mpug_simps_spanning_mono}, and by the same lemma the matrices
-    $Q_L$, $Q_R$, $P\rho(g_1)$ and $\rho(g_1)^{-1}P$ are unchanged under
-    $X\mapsto P_aXP_b$. The two traces therefore agree with $S(b,v,a)$ and
-    $S(b,y,a)$ replaced by arbitrary elements of $\MN{D}$. Hence
+    $2W+2+\ell$ arise from moving $\rho(g_1)$ through $S(b,v,a)$. Both families
+    $S(b,v,a)$ and $S(b,y,a)$ span $\MN{D}$, the second by
+    Lemma~\ref{lem:mpug_simps_spanning_mono}. Hence
     $Q_L\otimes Q_R=\varepsilon P\rho(g_1)\otimes\rho(g_1)^{-1}P$. The right side
     is nonzero, so $Q_L$ is a nonzero multiple of $P\rho(g_1)$.
 
@@ -1044,12 +1010,11 @@ boundary-spanning split-index state at sufficiently large ring size.
     and $O_L O_R\ket{\psi_{\mathrm{SI}}(S,N)}=Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:mpug_simps_window, lem:mpug_simps_spanning_mono}
+    \uses{lem:mpug_simps_window}
     By Lemma~\ref{lem:mpo_sec6_klein_h2}, the commutator phase satisfies
     $\chi(\omega)^2=1$. For each pair of boundary bits $(a,b)$ expand
     $S(a,u,b)\rho(g_1)$ on the left window and $\rho(g_1)^{-1}S(a,u,b)$ on
-    the right window in the family $\{S(a,u',b)\}_{u'}$, which is possible by
-    Lemma~\ref{lem:mpug_simps_spanning_mono}, projecting
+    the right window in the spanning family $\{S(a,u',b)\}_{u'}$, projecting
     the left coefficients onto the $\pm 1$ controlled-$Z$ parity sector
     matching $\chi(\omega)$; the resulting
     window-conditional operators $O_L$ and $O_R$ have the required supports,
@@ -1134,8 +1099,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     \leanok
     \uses{thm:mpug_simps_fdlu_invariance, lem:mpug_controlled_z_combined_class}
     The split-index tensor $S^{ab}=X^a Z^{ab}$ of the controlled-$Z$ state
-    $\ket{\psi_N(A)}$ is uniformly boundary-spanning at length $\ell=4$, with
-    $P_0=P_1=\Id$.
+    $\ket{\psi_N(A)}$ is uniformly boundary-spanning at length $\ell=4$.
     Consequently, for any bounded-range geometry of range $r$ and any locally
     symmetric unitary circuit $C$ of depth at most $T$ under the combined $\Z_2\times\Z_2$ symmetry:
     \begin{enumerate}
