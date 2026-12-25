@@ -141,7 +141,7 @@ theorem isUnit_of_intertwines_of_isNBlkInjective {α : Type*} [Finite α]
 /-! ## The unitary gauge and the unit phase -/
 
 /-- Condition C1 at a length `L`, which may be zero, leaves no proper invariant subspace. -/
-theorem isIrreducibleAction_of_isNBlkInjective [NeZero D] {α : Type*} [Finite α]
+theorem isIrreducibleAction_of_isNBlkInjective {α : Type*} [Finite α]
     {B : MPTensor α (Fin D)} {L : ℕ} (hB : Kraus.IsNBlkInjective B L) :
     Matrix.IsIrreducibleAction B := by
   have := Fintype.ofFinite α

@@ -55,6 +55,7 @@ public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
 public import TNLean.MPS.AreaLaw.Entropy.BufferDiscount
 public import TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw
 public import TNLean.MPS.AreaLaw.Entropy.StripBufferDiscount
+public import TNLean.MPS.AreaLaw.Entropy.UniformShellDiscount
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyErrorAmplification
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyRegionEntropy
@@ -991,7 +992,6 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalance
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion

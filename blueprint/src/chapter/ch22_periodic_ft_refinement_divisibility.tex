@@ -1226,65 +1226,6 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $S$ into $S^p$.
 \end{proof}
 
-\begin{lemma}[Invertible squares of $(d-1,1)$-compressed irreducible subspaces]
-    \label{lem:periodic_single_block_subspace_product_expansion}
-    \lean{Matrix.exists_isUnit_mem_sq_of_compressed_pred_one}
-    \leanok
-    Let $d\ge 3$ and let $S_0\subseteq M_d(\C)$ be an irreducible
-    $(d-1,1)$-compressed complex matrix subspace, meaning there exist
-    subspaces $V,W\subseteq\C^d$ with $\dim V=d-1$, $\dim W=1$, and
-    $MV\subseteq W$ for all $M\in S_0$. Then $S_0^2$ contains an invertible
-    matrix.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances}
-    In a basis adapted to the compression, every element of $S_0$ has a
-    vanishing upper-left block, so a product of two elements has a rank-one
-    upper-left block, and these rank-one matrices span as much as
-    irreducibility allows. This gives the invertible element and the dimension
-    bound.
-
-    Write $d=m+1$ with $m\ge 2$. Irreducibility forces $V\cap W=\{0\}$
-    (otherwise $W\subseteq V$ makes $V$ a proper nonzero $S_0$-invariant
-    subspace), so choosing a basis of $V$ followed by a nonzero vector in $W$
-    conjugates $S_0$ by an invertible matrix to a standardized irreducible
-    subspace of matrices with vanishing upper-left $m\times m$ block:
-    \begin{align}
-        M = \begin{pmatrix} 0 & u(M) \\ v(M)^T & c(M) \end{pmatrix},
-        \qquad u(M),v(M)\in\C^m,\; c(M)\in\C. \notag
-    \end{align}
-    Irreducibility implies $u(S_0)=v(S_0)=\C^m$: if $u(S_0)\neq\C^m$ then
-    $\{x\in\C^{m+1}:(x_0,\ldots,x_{m-1})\in u(S_0)\}$ is a proper nonzero
-    invariant subspace, while if $v(S_0)\neq\C^m$ then a nonzero linear
-    functional vanishing on $v(S_0)$ produces a nonzero vector annihilated by
-    every element of $S_0$.
-
-    To exhibit an invertible matrix in $S_0^2$, pick $A_i,B_i\in S_0$ with
-    $u(A_i)=e_i$ and $v(B_i)=e_i$, set $\alpha_i=c(A_i)$, $\beta_i=c(B_i)$,
-    $H_0=\sum_i A_i B_i\in S_0^2$, and form the unit-determinant shear matrices
-    $L=\begin{pmatrix}I_m & 0 \\ -\alpha^T & 1\end{pmatrix}$ and
-    $R=\begin{pmatrix}I_m & -\beta \\ 0 & 1\end{pmatrix}$. Direct block
-    multiplication gives
-    \begin{align}
-        L(XY)R
-        = \operatorname{diag}(0,\ldots,0,v(X)^T u(Y))
-        + \begin{pmatrix} u(X) \\ p(X) \end{pmatrix}
-        \begin{pmatrix} v(Y)^T & q(Y) \end{pmatrix}, \notag
-    \end{align}
-    where $p(X)=c(X)-\alpha^T u(X)$ and $q(Y)=c(Y)-v(Y)^T\beta$. Assuming
-    towards a contradiction that every element of $S_0^2$ is singular,
-    $p(A_k)=q(B_k)=0$ implies $L H_0 R=\operatorname{diag}(1,\ldots,1,0)$. For
-    arbitrary $X,Y\in S_0$, writing $e_0=v(X)^T u(Y)$, $e=e_0+p(X)q(Y)$, and
-    $s=v(Y)^T u(X)$, the matrix $L(tH_0+XY)R$ equals
-    $\operatorname{diag}(t,\ldots,t,e_0)+\begin{pmatrix}u(X)\\p(X)\end{pmatrix}\begin{pmatrix}v(Y)^T&q(Y)\end{pmatrix}$,
-    which has trivial kernel whenever $t\neq 0$ and $te+se_0\neq 0$. Choosing
-    $t\in\{1,2\}$ forces $e=0$ for all $X,Y\in S_0$. Evaluating at
-    $(B_0,A_0)$, $(B_0,A_1)$, and $(B_1,A_1)$ using $m\ge 2$ yields
-    $1+p(B_0)q(A_0)=0$, $p(B_0)q(A_1)=0$, and $1+p(B_1)q(A_1)=0$, a
-    contradiction.
-\end{proof}
-
 \begin{lemma}[Refinement from a unital channel root]
     \label{lem:periodic_refinement_unital_root}
     \lean{MPSTensor.isPRefinable_of_unital_channel_root}
@@ -2770,22 +2711,22 @@ transposition exhaust all irreducible spaces.
 
 \begin{lemma}[Word expansion for irreducible subspaces of dimension at most four]
     \label{lem:periodic_quartic_word_expansion}
-    \lean{Matrix.hasWordExpansion_of_irreducible_fin_four,
-        Matrix.hasWordExpansion_of_irreducible_le_four}
+    \lean{Matrix.hasWordExpansion_of_irreducible_le_four}
     \leanok
     \uses{def:periodic_word_expand_and_has_word_expansion}
     Every irreducible subspace $S\subseteq M_d(\C)$ with $d\le 4$ is word-expanding.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_line_compression_word_expansion,thm:periodic_nondecreasing_word_expansion,lem:periodic_qutrit_and_rank_two_word_expansion}
-    For $d\le 3$ this is Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion}(1). Let
-    $d=4$. Irreducibility rules out nonzero common right and left kernels. By
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_line_compression_word_expansion,thm:periodic_nondecreasing_word_expansion,lem:periodic_low_dim_and_skew_word_expansion}
+    If $d\le 1$ then $\dim S\le 1$ and
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) applies. Let $2\le d\le 4$.
+    Irreducibility rules out nonzero common right and left kernels. By
     Lemma~\ref{thm:periodic_nondecreasing_word_expansion}, either $S$ is word-expanding, or there
-    are subspaces $V,W\subseteq\C^4$ with $MV\subseteq W$ for all $M\in S$ and
-    $1\le\dim W<\dim V\le 3$. If $\dim W=1$,
+    are subspaces $V,W\subseteq\C^d$ with $MV\subseteq W$ for all $M\in S$ and
+    $1\le\dim W<\dim V<d$. If $\dim W=1$, then $2\le\dim V$ and $d\le\dim V+2$, so
     Lemma~\ref{lem:periodic_line_compression_word_expansion} applies. Otherwise
-    $(\dim V,\dim W)=(3,2)$, and $S^T$ sends the annihilator of $W$, of dimension two, into the
+    $d=4$ and $(\dim V,\dim W)=(3,2)$, and $S^T$ sends the annihilator of $W$, of dimension two, into the
     annihilator of $V$, of dimension one. The same lemma applies to $S^T$, and
     Lemma~\ref{lem:periodic_word_expansion_criteria}(2) gives the claim for $S$.
 \end{proof}
@@ -3174,32 +3115,19 @@ transposition exhaust all irreducible spaces.
     Lemma~\ref{thm:periodic_nondecreasing_word_expansion} applies.
 \end{proof}
 
-\begin{lemma}[Word expansion for $d\le 3$ and arbitrary-dimension rank-at-most-two irreducible subspaces]
+\begin{lemma}[Word expansion for rank-at-most-two irreducible subspaces]
     \label{lem:periodic_qutrit_and_rank_two_word_expansion}
-    \lean{Matrix.hasWordExpansion_of_irreducible_le_three,
-        Matrix.hasWordExpansion_of_irreducible_rank_le_two}
+    \lean{Matrix.hasWordExpansion_of_irreducible_rank_le_two}
     \leanok
     \uses{def:periodic_word_expand_and_has_word_expansion}
-    Let $d\in\N$ and let $S\subseteq M_d(\C)$ be an irreducible complex linear subspace.
-    \begin{enumerate}
-        \item If $d\le 3$, then $S$ is word-expanding.
-        \item For arbitrary $d\in\N$, if every matrix in $S$ has rank at most $2$, then $S$
-              is word-expanding.
-    \end{enumerate}
+    Let $d\in\N$ and let $S\subseteq M_d(\C)$ be an irreducible complex linear subspace. If
+    every matrix in $S$ has rank at most $2$, then $S$ is word-expanding.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_rect_rank_two_compression,lem:periodic_low_dim_and_skew_word_expansion,thm:periodic_nondecreasing_word_expansion}
-    For~(1), if $d\le 1$ then $\dim S\le 1$ and
-    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) applies. If $2\le d\le 3$,
-    irreducibility rules out nonzero common right or left kernels
-    (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)). By
-    Lemma~\ref{thm:periodic_nondecreasing_word_expansion}, either $S$ is word-expanding or it
-    sends a subspace of dimension $a<d$ into one of dimension $b$ with $1\le b<a$. The
-    latter requires $d=3$, $a=2$, $b=1$, and
-    Lemma~\ref{lem:periodic_word_expansion_criteria}(3) applies.
-
-    For~(2), if $d\le 3$ then part~(1) applies; if $d\ge 4$, irreducibility yields trivial
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_rect_rank_two_compression,lem:periodic_quartic_word_expansion}
+    If $d\le 3$, Lemma~\ref{lem:periodic_quartic_word_expansion} applies. If $d\ge 4$,
+    irreducibility yields trivial
     right and left kernels (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)),
     Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) provides $(d-1,1)$-compression,
     and Lemma~\ref{lem:periodic_word_expansion_criteria}(3) concludes.
@@ -3249,7 +3177,7 @@ transposition exhaust all irreducible spaces.
     $X\in\spn\{K_i\}^n$ with $XV=VY$, whence $Y=V^\dagger XV$ lies in the linear image
     $V^\dagger(\spn\{K_i\}^n)V$ of dimension at most $\dim(\spn\{K_i\}^n)$.
 
-    For~(3), Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion}(2) shows that the
+    For~(3), Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion} shows that the
     operator span of $K$ is word-expanding, and
     Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(1) concludes.
 \end{proof}

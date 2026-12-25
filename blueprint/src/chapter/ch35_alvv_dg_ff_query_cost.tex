@@ -398,12 +398,31 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     degree~(\ref{eq:alvv_dg_cost_degree}).
 \end{proof}
 
+\begin{definition}[The algorithm for a gapped degenerate ground space]
+    \label{def:alvv_dg_algorithm}
+    \lean{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmConst,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmSampleSize,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmRounds,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmOutputBond}
+    \leanok
+    \uses{thm:alvv_dg_tree_program_spec}
+    The algorithm $\mathcal A_{\rm dg}$ has as inputs the interaction $\Phi$, the
+    gap $\gamma$, the accuracy $\delta$, the dimension $r$ of the ground space and
+    a multi-round Haar coordinate $U$. It is the program of
+    Theorem~\ref{thm:alvv_dg_tree_program_spec} at $\beta=1/L^2$, with $r_G$
+    replaced by the input $r$ and with $K'$ equal to one universal constant $K$
+    fixed once and for all. Thus $w$, $D$, $B_{\rm op}$, $c$, $s$, $\xi$, $\tau$,
+    $\xi_R$ and $B_{\rm out}$ are explicit functions of $(q,\gamma,L,r,\delta)$,
+    and $\Phi$ enters only through the queries.
+\end{definition}
+
 \begin{theorem}[Polynomial $n^{\widetilde O(\gamma^{-2})}$ query complexity for gapped degenerate ground spaces]
     \label{thm:alvv_dg_poly_cost}
     \lean{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm_inv_sq_beta_bounds,
         TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
     \leanok
-    \uses{thm:alvv_dg_tree_program_spec,lem:alvv_dg_poly_cost_envelopes}
+    \uses{def:alvv_dg_algorithm,thm:alvv_dg_tree_program_spec,lem:alvv_dg_poly_cost_envelopes}
     Fix local dimension $q\ge 2$, spectral gap $\gamma>0$, and polynomial
     envelopes $C_r,C_\delta\ge 1$, $p_r,p_\delta\in\mathbb N$. Put
     $w=\min\{1,\gamma/4\}$ and let $S$ be the fourth-order logarithmic scale
@@ -413,10 +432,12 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     that for every $L\ge 2$, every nearest-neighbour interaction
     $0\le h_i\le I$ with spectral gap $\gamma$ and ground-space dimension
     $r_G\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$ with
-    $1/\delta\le C_\delta(L+1)^{p_\delta}$, there exist $R\in\mathbb N$, a
-    certified output bond $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$,
-    and an oracle-independent deterministic query program family $\mathcal P(U)$
-    such that for every valid oracle $o$:
+    $1/\delta\le C_\delta(L+1)^{p_\delta}$, the output bond
+    of the algorithm $\mathcal A_{\rm dg}$ of
+    Definition~\ref{def:alvv_dg_algorithm} with input $r=r_G$ obeys
+    $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$, it uses at most
+    $L+r_G+10$ rounds of random choices at a merge, and for every valid
+    oracle $o$ its computation $\mathcal P(U)$ satisfies:
     \begin{enumerate}
         \item Every query issued by $\mathcal P(U)$ under $o$ is bond-bounded
               for every multi-round Haar coordinate $U$.

@@ -156,7 +156,7 @@ theorem assocInv_two_one_two :
 /-- The bond identification of `GroupFamily.castMat` is the permutation matrix of
 `finCongr`; for explicit bond dimensions it is the identity by
 `finCongr_toMatrix_eq_one`. -/
-theorem GroupFamily.castMat_eq_finCongr {G : Type*} [Group G] {α : Type*} (F : GroupFamily G α)
+theorem GroupFamily.castMat_eq_finCongr {G : Type*} {α : Type*} (F : GroupFamily G α)
     {a b : G} (e : a = b) :
     F.castMat e = (finCongr (congrArg F.bondDim e.symm)).toPEquiv.toMatrix := rfl
 

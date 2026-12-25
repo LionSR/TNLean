@@ -131,7 +131,7 @@ open Module Matrix Wielandt
 variable {α : Type*} {D : ℕ}
 
 /-- Under normality, the sharp rank-one conclusion holds at the exact word length. -/
-theorem vecMulVec_eigenvector_exact_wordSpan [NeZero D]
+theorem vecMulVec_eigenvector_exact_wordSpan
     (A : MPTensor α (Fin D)) (i₀ : α) (hN : Kraus.IsNormal A)
     (hNotInv : ¬ IsUnit (toLin' (A i₀))) {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : A i₀ *ᵥ φ = μ • φ) :

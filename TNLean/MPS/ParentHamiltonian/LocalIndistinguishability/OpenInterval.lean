@@ -166,7 +166,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 observable \(O\) inserted between \(m\) and \(m'\) sites is within \(Cr^l\|O\|\) of a multiple of
 the transfer map of the whole interval, for \(l\le m,m'\). The constants do not depend on the
 length of the observable. arXiv:1306.4003, Appendix "LTQO for injective MPS". -/
-theorem exists_norm_transfer_insertion_sub_le [NeZero D] {A : MPTensor α (Fin D)}
+theorem exists_norm_transfer_insertion_sub_le {A : MPTensor α (Fin D)}
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ l m n m' : ℕ, l ≤ m → l ≤ m' →
       ∀ X : Matrix (Fin n → α) (Fin n → α) ℂ,
