@@ -8,6 +8,11 @@ $r_g$ to $C_g\setminus\{r_g\}$ with virtual alphabet $\Xi_g\times\Xi_g$, and
 each unordered pair in $C_g$ has its source sample link with alphabet
 $[k]=\{0,\ldots,k-1\}$. For each tagged link $e$, let $g(e)\in G$ be its owner
 occurrence, $D_e$ its virtual alphabet, and $\partial e$ its incident party set.
+At one occurrence with participants $r_g,p,q$,
+\begin{tnmath}
+    \[ \graph[gap=2.8]{ r_g : node, gray \at (0,1) \\ p : node, gray \at (0,0) \\ q : node, gray \at (1.6,.5) \\
+            \wire r_g, p : red, heavy, bend=-20, name=\Xi_g\times\Xi_g \\ \wire r_g, q : red, heavy, bend=-20 \\ \wire r_g, p : red, bend=20, name={[k]} \\ \wire r_g, q : red, bend=20 \\ \wire p, q : red } \]
+\end{tnmath}
 
 \begin{lemma}[Exact dimensions of the original density links]
     \label{thm:peps_source_density_link_card}
@@ -125,13 +130,12 @@ on private register dimensions.
     Rescale each expansion by $(1+\delta_a)^{-1}$ to form $W$, and let $R$ be
     its source replacement with $N_R$ sources, stack length $m$,
     and sample size $k$ given by
-    \begin{align}
+    \begin{align*}
         \delta_e & =\frac{\varepsilon}{8\max\{1,M\}},                                            &
-        m        & =\left\lceil\left(\frac{rB}{\delta_e}\right)^2\right\rceil+1, \notag            \\
+        m        & =\left\lceil\left(\frac{rB}{\delta_e}\right)^2\right\rceil+1,            \\
         Q        & =B^{4\ell}D^4,                                                                &
         k        & =\left\lceil\left(\frac{8\max\{1,N_R\}Q}{\varepsilon}\right)^2\right\rceil+1.
-        \label{eq:peps_approximate_sampled_distributed_params}
-    \end{align}
+    \end{align*}
     In the configuration bases of the local source and discarded memories, there exist normalized
     Schmidt data and a Gaussian sample $\omega$ such that the distributed
     contraction $\mathcal C_R(\omega)$ of
@@ -141,11 +145,10 @@ on private register dimensions.
     as in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}
     (\texttt{04-compression.tex}, lines 17--19, 137--175, 199--229,
     342--381, 565--588 and 590--600),
-    \begin{align}
+    \begin{align*}
         \bigl\|\gamma_R\mathcal C_R(\omega)-\rho_G\bigr\|_1
         \leq\varepsilon,
-        \label{eq:peps_approximate_sampled_distributed_error}
-    \end{align}
+    \end{align*}
     where $\rho_G$ is the physical partial trace of the original circuit output
     on $\psi$.
 \end{lemma}
@@ -202,13 +205,12 @@ gate occurrences $G$, roots $r_g\in C_g$, and tagged star and sample links.
     Form the source replacement $R$ at tolerance
     $\delta=L^{-p}/(8\max\{1,N\})>0$ with sample count $k$ for $Q=B^{4\ell}D^4$
     and accuracy $L^{-p}$, and set
-    \begin{align}
+    \begin{align*}
         C_s & =\max\{1,C_N\tbinom b2\},                  &
-        C_b & =C_K\bigl(64C_N^2(rC_B)^2+2\bigr)^r,\notag   \\
+        C_b & =C_K\bigl(64C_N^2(rC_B)^2+2\bigr)^r,   \\
         C_k & =64C_s^2(C_B^{4\ell}C_D^4)^2+2,            &
         E   & =\max\{2(u+2r(n+s+p)),2(n+4\ell s+4d+p)\}.
-        \label{eq:peps_actual_density_power_constants}
-    \end{align}
+    \end{align*}
     Then in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}
     (\texttt{04-compression.tex}, lines 137--175, 199--229 and 565--588), every
     link alphabet $D_e$ of $R$ satisfies $|D_e|\leq(C_b^2+C_k)L^E$.

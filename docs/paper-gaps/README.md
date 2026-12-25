@@ -29,6 +29,7 @@ notes, are in the QICLean repository and are published at
 - [`pgvwc07_ti_canonical_form_positive_blocks`](pgvwc07_ti_canonical_form_positive_blocks.tex) (local correction, resolved): Positive Block Dimensions in the PGVWC07 Canonical Form
 - [`pgvwc07_ti_canonical_form_scope`](pgvwc07_ti_canonical_form_scope.tex) (scope restriction, resolved): Scope of the Formal Canonical-Form Reductions Relative to PGVWC07
 - [`pgvwc07_ti_uniqueness_scope`](pgvwc07_ti_uniqueness_scope.tex) (scope restriction, resolved): Scope of the Formal Block-Separation Lemmas Relative to PGVWC07 Uniqueness
+- [`pgvwc07_w_state_bond_dimension_two`](pgvwc07_w_state_bond_dimension_two.tex) (local correction, resolved): The W State and Translation-Invariant Matrices of Size Two
 
 ## Cirac, Pérez-García, Schuch, Verstraete, *Matrix product density operators: renormalization fixed points and boundary theories*, arXiv:1606.00608
 
@@ -92,7 +93,9 @@ notes, are in the QICLean repository and are published at
 
 - [`cpgsv21_block_diagonal_parent_ground_space`](cpgsv21_block_diagonal_parent_ground_space.tex) (open gap, resolved): Block-Diagonal Boundary Conditions in the Degenerate Parent-Hamiltonian Ground Space
 - [`cpgsv21_block_parent_interaction_range`](cpgsv21_block_parent_interaction_range.tex) (scope restriction, resolved): The Interaction Range in the Block-Injective Parent-Hamiltonian Gap
+- [`cpgsv21_boundary_partial_isometry`](cpgsv21_boundary_partial_isometry.tex) (local correction, resolved): The Boundary Isometry of a PEPS Region Is a Partial Isometry
 - [`cpgsv21_correlator_diagonalizable_expansion`](cpgsv21_correlator_diagonalizable_expansion.tex) (false source, resolved): Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21
+- [`cpgsv21_ghz_type_peps_injectivity`](cpgsv21_ghz_type_peps_injectivity.tex) (local correction, resolved): Injectivity of the Blocks of a GHZ-Type PEPS
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
 - [`cpgsv21_martingale_overlap`](cpgsv21_martingale_overlap.tex) (false source, resolved): The Martingale Principal-Angle Estimate for MPS Parent Hamiltonians
 - [`cpgsv21_matsui_pure_ground_state`](cpgsv21_matsui_pure_ground_state.tex) (local correction, resolved): Matsui's Theorem on Frustration-Free Ground States: Purity of the State
@@ -101,6 +104,7 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_physical_deformation_general_graph`](cpgsv21_physical_deformation_general_graph.tex) (clarification, resolved): Graph Physical Deformation and Its Periodic-Chain Comparison
 - [`cpgsv21_pvbs_threshold`](cpgsv21_pvbs_threshold.tex) (false source, resolved): Critical Parameters and Boundary Localization in the One-Species PVBS Chain
 - [`cpgsv21_short_range_parent_gap`](cpgsv21_short_range_parent_gap.tex) (false source, resolved): A Gapless Short-Range Parent Hamiltonian of a Canonical MPS
+- [`cpgsv21_tangent_space_dimension`](cpgsv21_tangent_space_dimension.tex) (local correction, resolved): The Dimension of the Tangent Space of the Matrix Product States
 - [`rmp_aklt_continuous_rotation_gap`](rmp_aklt_continuous_rotation_gap.tex) (scope restriction, resolved): Scope Note: Continuous $\mathrm{SO}(3)$ Lifting Obstruction of the AKLT State
 - [`rmp_aklt_pauli_basis_sign`](rmp_aklt_pauli_basis_sign.tex) (local correction, resolved): The Sign of $\sigma_y$ in the Pauli Form of the AKLT Tensor
 - [`rmp_chiral_gaussian_peps_bond_sign`](rmp_chiral_gaussian_peps_bond_sign.tex) (local correction, resolved): Chiral Gaussian Fermionic PEPS: Sign of the Momentum-Space Bond Covariance

@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Exterior replacement with prescribed winding]%
     \label{thm:peps_torus_complement_path_replacement}
     \lean{TNLean.PEPS.exists_complementWalk_of_integerExteriorCollarGraph_connected}
@@ -8,9 +12,11 @@
     its exterior collar projects outside the torus region.
     Every route which enters through one crossing bond, follows an
     interior path, and leaves through another crossing bond has a
-    complementary replacement with the same two seam crossing numbers.
-    This is a step of the geometric argument in
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
+    complementary replacement with the same two seam crossing numbers, as here $q$ for the route $p$ through the region $R$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (3,2)..(5,4) \\ \sites{7}{5} \\ R : text \at (3.5,2.5) \\ p : text, red \at (4.5,3.35) \\ q : text, orange \at (4.5,4.65) \\ \wire (2,3)--(3,3)--(4,3)--(5,3)--(5,2)--(6,2) : red, heavy \\ \wire (2,3)--(2,4)--(2,5)--(3,5)--(4,5)--(5,5)--(6,5)--(6,4)--(6,3)--(6,2) : orange, heavy } \]
+    \end{tnmath}
+    (\cite[proof of Theorem~6.9]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_integer_exterior_collar_paths,thm:peps_torus_region_boundary_lift,thm:peps_torus_exterior_path_approximation}
@@ -72,11 +78,10 @@
     Encode $p$ as a graph walk and use the complementary detour. Every
     native graph edge has a corresponding direction label, so decode
     the detour as $q$. For either path $r:a\to b$,
-    \begin{align}
+    \begin{align*}
         d(r)=\bigl(\bar b_1-\bar a_1+w\,\operatorname{wind}_1(r),
         \bar b_2-\bar a_2+h\,\operatorname{wind}_2(r)\bigr),
-        \label{eq:peps_dual_avoidance_displacement}
-    \end{align}
+    \end{align*}
     where $\bar a_i,\bar b_i$ are the representatives in $[0,w)$ or $[0,h)$.
     Equal seam crossing numbers therefore give $d(q)=d(p)$.
 \end{proof}
@@ -86,7 +91,10 @@
     \lean{TNLean.PEPS.torusIncidentDualPlaquettes}
     \leanok
     For a physical observation region $R$, let $B(R)$ consist of dual
-    plaquettes with at least one of their four physical corners in $R$.
+    plaquettes with at least one of their four physical corners in $R$ (red):
+    \begin{tnmath}
+        \[ \tn[lattice]{ : blue \face (x,y)..(x+1,y+1) \for x=2..4, y=1..3 \where x+y<7 \\ \sites{6}{4} \\ : site, dot, red, label=none \at (3,2), (4,2), (3,3) \\ {B(R)} : note, blue, right \on (4.5,1.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A detour with no incident physical bond crossings]%
@@ -103,11 +111,10 @@
 \begin{proof}\leanok
     \uses{lem:peps_simply_connected_dual_avoidance,
         def:peps_physical_forbidden_dual_plaquettes}
-    Apply the native detour lemma to the computed forbidden plaquettes.
+    Apply the preceding detour lemma to $B(R)$.
     All four physical corners of every visited plaquette lie outside $R$.
     Each step crosses a bond between two corners of one of its endpoint
-    plaquettes. Its contribution to every incident bond count therefore
-    vanishes, and addition of the step counts proves the claim.
+    plaquettes, hence no bond incident to $R$.
 \end{proof}
 
 \begin{lemma}[Identity insertions on incident physical bonds]%

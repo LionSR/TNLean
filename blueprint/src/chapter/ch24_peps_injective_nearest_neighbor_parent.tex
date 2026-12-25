@@ -1,6 +1,11 @@
 \section{Nearest-neighbor parents of injective PEPS}%
 \label{sec:peps_injective_nearest_neighbor_parent}
 
+\begin{tntensors}
+    \tndeclare{A_u,A_v}{block, gray}
+    \tndeclare{x}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Edge and isolated-site parent regions]%
     \label{def:peps_injective_nearest_neighbor_regions}
     \lean{TNLean.PEPS.edgePairRegion,TNLean.PEPS.edgeAndIsolatedRegion}
@@ -9,9 +14,12 @@
     $\mathcal R_{\mathrm{edge}}=\{R_e:e\in E\}$ with $R_e=\{u,v\}$ for
     $e=\{u,v\}$, and the augmented family
     $\mathcal R_{\mathrm{aug}}=\mathcal R_{\mathrm{edge}}\cup\{\{v\}:v\in V\text{ isolated}\}$,
-    each equipped with the open-boundary contraction range $\mathcal G_R(A)$.
-    Isolated-site conditions are needed to exclude
-    unused physical directions at vertices absent from every edge;
+    each equipped with the open-boundary contraction range $\mathcal G_R(A)$. For an edge, with $x$ on the other bonds
+    at $u$ and at~$v$,
+    \begin{tnmath}
+        \[ \mathcal G_{\{u,v\}}(A) = \Bigl\{\, \tn{ A_u : up, down[heavy] & - & A_v : up, down[heavy] \\ x : wide=3 }\ \Big|\ x \Bigr\}. \]
+    \end{tnmath}
+    The regions of the isolated sites exclude the unused physical directions there;
     see \cite{gap:cpgsv21_injective_parent_reconstruction}.
 \end{definition}
 
@@ -49,8 +57,7 @@
     If $A$ is an injective PEPS tensor (Definition~\ref{def:peps_injective_tensor},
     with all $D_e>0$), each space has dimension $1$; without $D_e>0$ the span
     equalities still hold and $\spn\{\Psi(A)\}$ may be $\{0\}$.
-    These are the nearest-neighbor and isolated-site forms of the
-    virtual-pair argument in
+    This is the virtual-pair argument of
     \cite[Section~IV.C.1]{Cirac2021Matrix}.
 \end{lemma}
 
@@ -79,4 +86,63 @@
 \begin{proof}\leanok
     Since $h_R\ge 0$, $\ker H_{\mathcal R}=\bigcap_{R\in\mathcal R}\ker h_R^{\mathrm{global}}=\mathcal P_{\mathcal R}(A)$,
     so Lemma~\ref{thm:peps_injective_nearest_neighbor_parent_space} applies.
+\end{proof}
+
+\subsection{Direct sums of injective PEPS}
+
+\begin{lemma}[Ground space of a coherent sum on a region]%
+    \label{lem:peps_coherent_sum_region}
+    \lean{TNLean.PEPS.Tensor.openRegionWeight_coherentSum,
+        TNLean.PEPS.Tensor.regionGroundSpace_coherentSum}
+    \leanok
+    \uses{thm:peps_coherent_sum_connected,def:peps_region_ground_space}
+    Let $T$ be the coherent sum of the PEPS tensors $A_1,\dots,A_g$ with nonzero amplitudes $c_k$
+    (Theorem~\ref{thm:peps_coherent_sum_connected}), and let $R$ be a nonempty connected region with
+    at least one bond crossing its boundary. Then
+    $\mathcal G_R(T)=\sum_k\mathcal G_R(A_k)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Since $R$ is connected, only the configurations in which all bonds of $R$ carry labels of the
+    same block contribute. If the labels of the crossing bonds belong to the block $k$, the
+    contraction is a nonzero multiple of that of $A_k$ with these labels; if they belong to different
+    blocks, it vanishes.
+\end{proof}
+
+\begin{theorem}[Parent Hamiltonian of a GHZ-type PEPS]%
+    \label{thm:peps_direct_sum_parent_ground_space}
+    \lean{TNLean.PEPS.iInf_comap_iSup_regionGroundSpace_eq_span,
+        TNLean.PEPS.regionParentGroundSpace_coherentSum_eq_span,
+        TNLean.PEPS.ker_hamiltonian_ofPlace_edgePairs_coherentSum_eq_span,
+        TNLean.PEPS.linearIndependent_stateCoeff_of_vertex,
+        TNLean.PEPS.finrank_span_stateCoeff_eq_card}
+    \leanok
+    \uses{lem:peps_coherent_sum_region,thm:peps_injective_covering_parent_ground_space,
+        lem:peps_injective_nearest_neighbor_cover}
+    Let $A_1,\dots,A_g$ be PEPS tensors on a connected graph with at least three vertices such that at
+    every vertex $v$ the vectors $(A_k)_v(\eta)$, for all $k$ and all virtual labels $\eta$ of the
+    block $k$, are linearly independent, and let $T$ be their coherent sum with nonzero amplitudes.
+    Let $h_e\ge0$ with $\ker h_e=\mathcal G_{R_e}(T)$ for every edge $e$. Then
+    \begin{align}
+        \ker\sum_e h_e & =\spn\{\Psi(A_1),\dots,\Psi(A_g)\}, \notag
+    \end{align}
+    and the dimension of this space is $g$ if no bond space is zero. The same holds for the terms on
+    any connected proper regions that cover the vertices and the edges.
+
+    This is the ground space of a PEPS with a GHZ-type structure
+    \cite[Section~IV.C.2]{Cirac2021Matrix}. The hypothesis on the vertices says that the direct sum
+    is injective on the block-diagonal virtual space. Injectivity of each block alone is not
+    enough: the product states of $\ket0$, $\ket1$ and $\ket+$ on a triangle give a ground space of
+    dimension four \cite{gap:cpgsv21_ghz_type_peps_injectivity}.
+\end{theorem}
+
+\begin{proof}\leanok
+    At every vertex $v$ there are operators $Q_{v,k}$ with
+    $Q_{v,k}(A_j)_v(\eta)=\delta_{jk}(A_k)_v(\eta)$. On $\sum_j\mathcal G_R(A_j)$ the operator
+    $Q_{v,k}$ is the projection onto the summand $k$, for every $v\in R$. So for a ground state $\psi$
+    the vector $\psi_k=Q_{v,k}\psi$ is the same for the two ends of every edge, hence for all $v$,
+    and $\psi=\sum_k\psi_k$. Each $\psi_k$ satisfies the conditions of $A_k$ on every region, so it is
+    a multiple of $\Psi(A_k)$ by Theorem~\ref{thm:peps_injective_covering_parent_ground_space}.
+    Applying $Q_{v,k}$ to a linear relation between the nonzero vectors $\Psi(A_j)$ shows that they
+    are linearly independent.
 \end{proof}

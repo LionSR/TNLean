@@ -1,10 +1,8 @@
 \section{Regional residuals with a commuting interior}
 \label{sec:regional_barrier_residual}
 
-The following two lemmas allow the interior Hamiltonian to contain
-functions of other regional Hamiltonians. Only the boundary interactions
-remain nearest-neighbour terms. The projection threshold and its lower
-energy bound are kept distinct.
+The interior Hamiltonian may contain functions of other regional Hamiltonians; only
+the boundary interactions remain nearest-neighbour terms.
 
 \begin{lemma}[A hard residual above a projection threshold]
     \label{lem:regional_barrier_hard_residual}
@@ -25,13 +23,13 @@ energy bound are kept distinct.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Apply the weighted restriction estimate to the same $A,B,Y$,
+    Apply the weighted restriction estimate to $A,B,Y$,
     with parameters $r=c-b$ and $u=b$; thus $r+u=c$.
-    The conjugation estimate uses only the original bonds in $I\cup J$.
-    Factoring the hard excess above $K$ through the resulting weighted
-    restriction gives the displayed bound. The weighted Sylvester
-    estimate is developed in
-    \cite[``The Sylvester equation between projection ranges'']{QICLean2026Blueprint}.
+    The conjugation estimate uses only the bonds in $I\cup J$.
+    Factoring the hard excess above $K$ through the weighted
+    restriction gives the bound. The weighted Sylvester
+    estimate is
+    in~\cite[``The Sylvester equation between projection ranges'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[A soft residual with the same interior]
@@ -55,9 +53,6 @@ energy bound are kept distinct.
     Lemma~\ref{lem:regional_barrier_hard_residual} at $K=p+T$.
 \end{proof}
 
-These are conditional auxiliary estimates for the regional soft
-truncation argument in
-\cite[lines 1195--1255 and 1373--1392]{Arad2016RigorousRG}.
-Their physical applications must derive the common interior,
-commutation, projection lower bound and denominator from the original
-Hamiltonian. No spectral gap is required here.
+These estimates serve the regional soft truncation in
+\cite[lines 1195--1255 and 1373--1392]{Arad2016RigorousRG}. No spectral gap is
+required.

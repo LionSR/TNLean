@@ -12,6 +12,9 @@ import Mathlib.LinearAlgebra.Matrix.Gershgorin
 /-!
 # Linear independence of almost orthonormal vectors
 
+The statements concern inner product spaces only. They belong in QICLean and move there with its
+next update.
+
 ## References
 
 * De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of Matrix Product States: Theory

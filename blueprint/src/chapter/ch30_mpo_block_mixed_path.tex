@@ -5,42 +5,25 @@
 \section{The block-injective interpolation}
 \label{sec:mpo_block_mixed_path}
 
-\cite[Section~5]{GarreRubio2023MPOSym} extends the interpolation to states
-with a degenerate ground space:
-\begin{quote}
-    ``We now deal with the case of systems with ground state degeneracy. We
-    want to connect two block-injective MPSs (with the same number of
-    blocks) that share the $L$-symbols under the action of two MPO algebras
-    with the same fusion category $\mathcal{C}$ and same $F$-symbols. For
-    this we first have to establish a correspondence between the blocks of
-    each MPS, $x:x_0 \to x_1$, and the degeneracies compatible with the
-    action of $\mathcal{C}$ to associate
-    $\left({L^0}_{abx_0}^{y_0} \right)_{c,k_0 \mu}^{z_0,i_0j_0} =
-        \left({L^01}_{abx_1}^{y_1} \right)_{c,k_1 \mu}^{z_1,i_1j_1}$.
-    The embedding MPS tensor has the block-diagonal form
-    $A(\gamma)=\bigoplus_x A_x(\gamma)$. For every block $x$ the bond
-    dimension is $D^0_x+D^1_x$ and it is defined by
-    $A_x(\gamma)= A_x \cdot W_x(\gamma)$, [\ldots] where
-    $B_x^{pq}= \mathbb{1}_{D^p_x}\otimes \mathbb{1}_{D_x^q}$ and
-    $W_x(\gamma) = (1-\gamma)\mathbb{1}_{D_x^0}\oplus
-        \gamma\mathbb{1}_{D_x^1}$.''
-\end{quote}
-The common operators are then described as follows:
-\begin{quote}
-    ``The MPO tensor $T_a$ is defined as in the injective case, with bond
-    dimension $\chi^0_a + \chi^1_a$ for every $a \in \mathcal{C}$, but now we
-    have to define the action on all blocks [\ldots] The previous MPO
-    tensors define an MPO representation of $\mathcal{C}$ if $L^0=L^1$ and
-    $F^0=F^1$, this can be seen as in the injective case. Also, it
-    corresponds to an MPO symmetry of $|\psi_{A(\gamma)}\rangle$ since it
-    satisfies [\ldots] which is the analogous version of
-    Eq.~(fusiontensors2) here, so that the action it is characterized by
-    $L^0 = L^1$. The injectivity of every block of $A(\gamma)$ and the
-    injectivity of $T_a$ is justified in the same way as in the previous
-    case. Moreover, $H(\gamma)$ is well-behaved in the whole path its ground
-    space is spanned by $\{ |\psi_{A_x(\gamma)}\rangle\}$.''
-\end{quote}
+\cite[Section~5]{GarreRubio2023MPOSym} extends the interpolation to two
+block-injective tensors with the same number of blocks, which share the
+$L$-symbols under two matrix product operator algebras with the same
+$F$-symbols. The path is $A(\gamma)=\bigoplus_xA_x(\gamma)$, where the block
+$x$ has bond dimension $D^0_x+D^1_x$ and interpolates between the endpoint
+blocks as in the injective case. The common operators $T_a$, of bond dimension
+$\chi^0_a+\chi^1_a$, are defined as in the injective case for every pair of
+blocks.
 
+\begin{tntensors}
+    \tndeclare{A^p_x,A^p_y,A_x(\gamma),A_y(\gamma)}{mps, gray}
+    \tndeclare{T_{p,a},T_{p,b},T_{p,c},T_a,T_b,T_c,W^A_p,V^A_q}{mpo, orange, bond[orange]}
+    \tndeclare{V^A_{p,a;xy,i},V_{a;xy,i}}{split, violet}
+    \tndeclare{W^A_{p,a;xy,i},W_{a;xy,i}}{fuse, violet}
+    \tndeclare{V^F_{ab;c\mu},V^F_{p,ab;c\mu}}{split, violet, bond[orange]}
+    \tndeclare{W^F_{ab;c\mu},W^F_{p,ab;c\mu}}{fuse, violet, bond[orange]}
+    \tndeclare{G_{a,z,y},G_{b,x,z},G_{c,x,y}^{-1}}{matrix, red}
+    \tndeclare{L_1}{fuse, green}
+\end{tntensors}
 Throughout, the blocks of both endpoints are labelled by one finite set
 $x,y,z\in X$, which records the correspondence $x_0\leftrightarrow x_1$,
 and the action multiplicities $M_{a,xy}$ are common to both endpoints,
@@ -59,12 +42,13 @@ $\mathcal H=\bigoplus_xF_x\otimes F_x$. The endpoint operators
 $T_{p,a}$ act on $\mathcal H_p$ and have bond spaces
 $K_{p,a}=\C^{\chi_{p,a}}$; write $T^{yx}_{p,a}$ for the part of $T_{p,a}$
 from the summand $x$ to the summand $y$. The action decompositions are
-\begin{align}
-    (T_{p,a}\cdot A^p_x)^\rho
-     & =\sum_{y\in X}\sum_{i=0}^{M_{a,xy}-1}
-    W^A_{p,a;xy,i}\,(A^p_y)^\rho\,V^A_{p,a;xy,i},
-    \label{eq:mpo_block_action_input}
-\end{align}
+\begin{tnmath}
+    \begin{equation}
+        \tn{ T_{p,a} : up=\rho \\ A^p_x } = \sum_{y\in X}\sum_{i=0}^{M_{a,xy}-1}\,
+        \tn{ W^A_{p,a;xy,i} : left_1[orange] & A^p_y : mid, up=\rho & V^A_{p,a;xy,i} : right_1[orange] \\ & & }
+        \label{eq:mpo_block_action_input}
+    \end{equation}
+\end{tnmath}
 with maps $V^A_{p,a;xy,i}:K_{p,a}\otimes E^p_x\to E^p_y$ and
 $W^A_{p,a;xy,i}:E^p_y\to K_{p,a}\otimes E^p_x$ satisfying
 $V^A_{p,a;xy,i}W^A_{p,a;xy',j}=\delta_{(y,i),(y',j)}\Id$. No synthesis
@@ -84,8 +68,9 @@ map is assumed to be an adjoint.
     interpolation of
     $A^0_x$ and $A^1_x$ of
     Definition~\ref{def:mpo_mixed_endpoint_tensor}, with physical space
-    $F_x\otimes F_x$ and bond space $F_x$, extended by zero on the other
-    summands of $\mathcal H$. The block-injective mixed tensor is
+    $F_x\otimes F_x$, bond space $F_x$ and weight
+    $W_x(\gamma)=(1-\gamma)\Id_{D^0_x}\oplus\gamma\Id_{D^1_x}$, extended by zero
+    on the other summands of $\mathcal H$. The block-injective mixed tensor is
     $A(\gamma)=\bigoplus_xA_x(\gamma)$, with bond space $\bigoplus_xF_x$.
 \end{definition}
 
@@ -134,17 +119,19 @@ map is assumed to be an adjoint.
     $F_x\otimes F_x$ to $F_y\otimes F_y$ has, for $r,k$ in the sector $p$
     of $F_y$ and $F_x$, $s,l$ in the sector $q$, $\alpha\in K_{p,a}$ and
     $\beta\in K_{q,a}$, the entries
-    \begin{align}
-        (T_a^{(r,s),(k,l)})_{\alpha\beta}
-         & =\begin{cases}
-                ((T^{yx}_{p,a})^{(r,s),(k,l)})_{\alpha\beta}, & p=q,    \\
-                \displaystyle\sum_{i=0}^{M_{a,xy}-1}
-                (W^A_{p,a;xy,i})_{(\alpha,k),r}
-                (V^A_{q,a;xy,i})_{s,(\beta,l)},               & p\ne q,
-            \end{cases}
-        \label{eq:mpo_block_mixed_operator}
-    \end{align}
-    and every entry with unmatched sectors vanishes. The analysis and
+    \begin{tnmath}
+        \begin{align}
+            \tn{ T_a : block, wide=2, left[orange]=\alpha, right[orange]=\beta, up*2={r,s}, down*2={k,l} & }
+             & = ((T^{yx}_{p,a})^{(r,s),(k,l)})_{\alpha\beta}, && p=q, \notag \\
+            \tn{ T_a : block, wide=2, left[orange]=\alpha, right[orange]=\beta, up*2={r,s}, down*2={k,l} & }
+             & = \tn{ W^A_p : violet, left=\alpha, right[black]=i, up=r, down=k & V^A_q : violet, right=\beta, up=s, down=l }, && p\ne q,
+            \label{eq:mpo_block_mixed_operator}
+        \end{align}
+    \end{tnmath}
+    and every entry with unmatched sectors vanishes. The two tensors for
+    $p\ne q$ are $(W^A_{p,a;xy,i})_{(\alpha,k),r}$ and
+    $(V^A_{q,a;xy,i})_{s,(\beta,l)}$, and the line between them carries
+    $i<M_{a,xy}$. The analysis and
     synthesis maps $V_{a;xy,i}$ and $W_{a;xy,i}$ are the direct sums of
     the endpoint maps on matching sectors and vanish on unmatched ones.
 \end{definition}
@@ -162,12 +149,10 @@ map is assumed to be an adjoint.
     \uses{def:mpo_block_mixed_operator,def:glm_boundary_decomposition}
     Assume (\ref{eq:mpo_block_action_input}). Then for every real $\gamma$,
     every label $a$ and every block $x$,
-    \begin{align}
-        (T_a\cdot A_x(\gamma))^\rho
-         & =\sum_{y\in X}\sum_{i=0}^{M_{a,xy}-1}
-        W_{a;xy,i}\,A_y(\gamma)^\rho\,V_{a;xy,i},
-        \label{eq:mpo_block_mixed_action}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ T_a : up=\rho \\ A_x(\gamma) } = \sum_{y\in X}\sum_{i=0}^{M_{a,xy}-1}\,
+            \tn{ W_{a;xy,i} : left_1[orange] & A_y(\gamma) : mid, up=\rho & V_{a;xy,i} : right_1[orange] \\ & & }, \]
+    \end{tnmath}
     and these maps are biorthogonal. Consequently, for every $N\geq1$, the
     periodic operator of $T_a$ maps
     $\ket{V^{(N)}(A_x(\gamma))}$ to
@@ -190,12 +175,13 @@ map is assumed to be an adjoint.
 
 For the fusion, fix a finite label set with fusion multiplicities
 $N_{ab}^c$, and fusion decompositions
-\begin{align}
-    (T_{p,a}T_{p,b})^{\rho\sigma}
-     & =\sum_{c}\sum_{\mu=0}^{N_{ab}^c-1}
-    W^F_{p,ab;c\mu}T_{p,c}^{\rho\sigma}V^F_{p,ab;c\mu}
-    \label{eq:mpo_block_fusion_input}
-\end{align}
+\begin{tnmath}
+    \begin{equation}
+        \tn{ T_{p,a} : up=\rho \\ T_{p,b} : down=\sigma } = \sum_c\sum_{\mu=0}^{N_{ab}^c-1}\,
+        \tn{ W^F_{p,ab;c\mu} & T_{p,c} : mid, up=\rho, down=\sigma & V^F_{p,ab;c\mu} \\ & & }
+        \label{eq:mpo_block_fusion_input}
+    \end{equation}
+\end{tnmath}
 with biorthogonal maps, as in Section~\ref{sec:mpo_mixed_fusion}. For
 blocks $x,y$, let $L_{p,ab;xy}$ be the comparison matrix of the
 sequential action paths $x\to z\to y$ with the fusion-then-action paths
@@ -253,12 +239,13 @@ Definition~\ref{def:glm_boundary_action_l_matrix}.
     (\ref{eq:mpo_block_fusion_input}), that every block $A^p_x$ is
     injective with $D^p_x>0$, and that $L_{0,ab;xy}=L_{1,ab;xy}$ for a pair
     of labels $a,b$ and all blocks $x,y$. Then
-    \begin{align}
-        (T_aT_b)^{\rho\sigma}
-         & =\sum_c\sum_{\mu=0}^{N_{ab}^c-1}
-        W^F_{ab;c\mu}T_c^{\rho\sigma}V^F_{ab;c\mu},
-        \label{eq:mpo_block_mixed_fusion}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ T_a : up=\rho \\ T_b : down=\sigma } = \sum_c\sum_{\mu=0}^{N_{ab}^c-1}\,
+            \tn{ W^F_{ab;c\mu} & T_c : mid, up=\rho, down=\sigma & V^F_{ab;c\mu} \\ & & }
+            \label{eq:mpo_block_mixed_fusion}
+        \end{equation}
+    \end{tnmath}
     with the biorthogonal direct sums $V^F_{ab;c\mu}$ and $W^F_{ab;c\mu}$
     of the endpoint fusion maps. If the comparison matrices agree for all
     labels and blocks, the periodic operators of the family $T_a$ satisfy
@@ -284,10 +271,8 @@ arbitrary shared alphabets in
 Lemma~\ref{lem:mpo_common_operator_normal} and
 Section~\ref{sec:mpo_crossing_metric}.
 
-To eliminate the separated-sector restriction for arbitrary shared physical
-alphabets $\C^{d_0},\C^{d_1}$---and establish exact closed-interval ground
-spaces, ground-projection continuity, and uniform periodic spectral gaps
-directly in that setting---consider simultaneously spanning families
+The separated-sector restriction is now removed for arbitrary shared physical
+alphabets $\C^{d_0},\C^{d_1}$. Consider simultaneously spanning families
 $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
     =\bigoplus_x\MN{D^p_x}$.
 
@@ -347,8 +332,7 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
         MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_jointMixedMPO_fusion}
     \leanok
     \uses{def:mpo_joint_mixed_family}
-    For arbitrary shared endpoint alphabets $\C^{d_0},\C^{d_1}$ with no
-    physical sector-separation hypothesis, define the common operator
+    For arbitrary shared endpoint alphabets $\C^{d_0},\C^{d_1}$, define the common operator
     $T^{\rm joint}_a$ on the four-summand physical space
     $\C^{d_0}\oplus\bigl(\bigoplus_x\C^{D^0_x}\otimes\C^{D^1_x}\bigr)
         \oplus\bigl(\bigoplus_x\C^{D^1_x}\otimes\C^{D^0_x}\bigr)\oplus\C^{d_1}$
@@ -568,13 +552,14 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
     block index set, and action multiplicities are \emph{gauge equivalent}
     if there exist invertible multiplicity-change matrices
     $G_{a,x,y}\in\mathrm{GL}(M_{a,x,y},\C)$ relating $L_0$ and $L_1$ by
-    \begin{align}
-        (L_0)^{a,b;x,y}_{(z,i,j),(c,k,\mu)}
-         & = \sum_{i',j',k'}
-        (G_{a,z,y})_{i,i'}(G_{b,x,z})_{j,j'}(G_{c,x,y}^{-1})_{k',k}
-        (L_1)^{a,b;x,y}_{(z,i',j'),(c,k',\mu)},
-        \label{eq:mpo_action_l_matrix_gauge_equiv}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            (L_0)^{a,b;x,y}_{(z,i,j),(c,k,\mu)}
+            = \tn{ G_{a,z,y} : left=i & L_1 & G_{c,x,y}^{-1} : right=k \\ G_{b,x,z} : left=j & & },
+            \qquad (L_1)_{(i',j'),k'}=(L_1)^{a,b;x,y}_{(z,i',j'),(c,k',\mu)},
+            \label{eq:mpo_action_l_matrix_gauge_equiv}
+        \end{equation}
+    \end{tnmath}
     and \emph{unitarily gauge equivalent} when every $G_{a,x,y}$ is unitary.
 \end{definition}
 
@@ -639,7 +624,7 @@ after blocking, as the definition of a phase in \cite[Section~3, lines
     $V_{p}W_{p}=\Id$ for one action channel forces nonzero entries in both
     crossed summands, so some letters have nonzero $(0,1)$ and $(1,0)$ virtual
     blocks. Sandwiching such a letter between matrix units,
-    \begin{align}
+    \begin{align*}
         \bigl(E_{\alpha,\alpha_0}\oplus 0\bigr)\,
         (T^{\mathrm{joint}}_a)^{p,q}\,
         \bigl(0\oplus E_{\beta_0,\beta}\bigr)
@@ -649,7 +634,7 @@ after blocking, as the definition of a phase in \cite[Section~3, lines
             0 & 0
         \end{pmatrix},
         \qquad c_{\alpha_0,\beta_0}\neq0,
-    \end{align}
+    \end{align*}
     gives every matrix unit of the $(0,1)$ block at length $2L+1$, and
     symmetrically of the $(1,0)$ block. The words of $RTR^{-1}$ are
     invertible linear combinations of the words of $T$ of the same length, so

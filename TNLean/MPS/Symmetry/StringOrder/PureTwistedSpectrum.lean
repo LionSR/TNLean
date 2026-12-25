@@ -497,7 +497,7 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
       (Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one _ _ hgap)
     have hsame N : stationaryBlockDensity (rotatePhysical u A) Λ N =
         stationaryBlockDensity A Λ N :=
-      (stationaryBlockDensity_rotatePhysical A Λ u N).trans (hsym N)
+      (chainBlockDensity_rotatePhysical A Λ 1 u N).trans (hsym N)
     have hp : Tendsto (fun N => (stationaryBlockDensity A Λ N ^ 2).trace.re)
         atTop (𝓝 0) := by
       simpa only [hsame, ← pow_two, Complex.zero_re, Function.comp_def] using
@@ -511,7 +511,7 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
       (twistedTransfer_spectralRadius_eq_one_iff_intertwiner A hIrr u hu hNorm).mp hrad
     have hΛ := boundaryState_invariant_of_virtualUnitary hIrr hu hΛpos hΛfix hV hμ hInter
     intro N
-    rw [← stationaryBlockDensity_rotatePhysical]
+    rw [← chainBlockDensity_rotatePhysical]
     exact stationaryBlockDensity_eq_of_unitary_gaugePhase A (rotatePhysical u A)
       Λ V μ hV hμ hΛ hInter N
 

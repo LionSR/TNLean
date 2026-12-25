@@ -4,11 +4,23 @@
 \section{Fusion by isometries}%
 \label{sec:asymex_fusion_isometries}
 
+\begin{tntensors}
+    \tndeclare{A_a,A_b,M_a,M_b,T_a,T_b}{mpo, gray}
+    \tntype{wideletter}{left, right, up!, down!}
+    \tndeclare{K}{mpo, gray}
+    \tndeclare{A_c,M_c,T_c}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{V}{fuse, blue, right[blue,heavy]}                          % isometries from P_c to P_a P_b
+    \tndeclare{V_x^\dagger,(V_{ab}^c)^\dagger}{split, blue, left[blue,heavy]}
+    \tndeclare{V_{ab}^c}{fuse, blue, right[blue,heavy]}
+    \tndeclare{J_c,J_c^\dagger}{gate, green}                              % inclusion of P_c in the physical space
+    \tndeclare{W_{abx}}{isometry, green}
+    \tndeclare{W_{abx}^\dagger}{coisometry, green}
+\end{tntensors}
 The operator tensors of a string-net model are built from $F$-symbols, and so
 are the isometries which decompose their products; the pentagon equation is the
-decomposition~\cite{Bultinck2017Anyons}. This section states the argument
-once, for fusion rules without multiplicities. The Fibonacci and the Ising
-operators are the two cases treated below.
+decomposition~\cite{Bultinck2017Anyons}. This section treats fusion rules without multiplicities; the
+Fibonacci and the Ising
+operators are the two cases below.
 
 \begin{definition}[Fusion by isometries]
     \label{def:asymex_fusion_isometries}
@@ -20,13 +32,14 @@ operators are the two cases treated below.
     $P_a$. A \emph{fusion by isometries} consists of finite sets
     $\mathcal C_{ab}^c$, weights $w_x>0$ and isometries
     $V_x\colon P_c\to P_a\otimes P_b$ for $x\in\mathcal C_{ab}^c$, such that
-    for fixed $a,b$ the ranges of the $V_x$ are pairwise orthogonal and
-    \begin{align}
-        \sum_jA_a^{hj}\otimes A_b^{jk}
-         & =\sum_c\sum_{x\in\mathcal C_{ab}^c}w_xV_xA_c^{hk}V_x^\dagger
-        \label{eq:asymex_fusion_isometries}
-    \end{align}
-    for all $h,k$.
+    for fixed $a,b$ the ranges of the $V_x$ are pairwise orthogonal and the stacked tensor decomposes:
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ V_x^\dagger & V_y \\ & } = \delta_{xy}\, \tn{ - : blue, heavy } \qquad (x\in\mathcal C_{ab}^c,\ y\in\mathcal C_{ab}^{c'}), \notag \\
+            \tn{ A_a \\ A_b } = \sum_c\sum_{x\in\mathcal C_{ab}^c} w_x\, \tn{ V_x & A_c : mid & V_x^\dagger \\ & & }\,.
+            \label{eq:asymex_fusion_isometries}
+        \end{gather}
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Periodic operators and channels from fusion isometries]
@@ -51,14 +64,22 @@ operators are the two cases treated below.
 
 \begin{proof}\leanok
     \uses{lem:channel_on_orthogonal_sectors}
-    The ranges of the $V_x$ are orthogonal, so a product of the matrices
-    (\ref{eq:asymex_fusion_isometries}) of length $L\ge1$ is the sum over $x$ of
-    $w_x^LV_x(\cdots)V_x^\dagger$; the trace gives the first assertion.
-    For the second, let $J_a$ be the inclusion of $P_a$. The one-site letters of
-    $K$ are $\sum_c\mu_cJ_cA_c^{hk}J_c^\dagger$, and the two-site letters are
-    $\sum_c\sum_{a,b,x}\mu_a\mu_bw_xW_{abx}A_c^{hk}W_{abx}^\dagger$ with the
-    isometries $W_{abx}=(J_a\otimes J_b)V_x$, whose ranges are pairwise
-    orthogonal. By Lemma~\ref{lem:channel_on_orthogonal_sectors} there is a
+    By (\ref{eq:asymex_fusion_isometries}) and the orthogonality of the $V_x$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A_a & A_a & \cdots & A_a \\ A_b & A_b & \cdots & A_b }
+            &= \sum_c\sum_{x\in\mathcal C_{ab}^c} w_x^L\, \tn[trace]{ V_x & A_c : mid & A_c : mid & \cdots : mid & A_c : mid & V_x^\dagger \\ & & & & & } \\
+            &= \sum_c\sum_{x\in\mathcal C_{ab}^c} w_x^L\, \tn[trace]{ A_c & A_c & \cdots & A_c }.
+        \end{align*}
+    \end{tnmath}
+    For the second, let $J_a$ be the inclusion of $P_a$. The
+    isometries $W_{abx}=(J_a\otimes J_b)V_x$ have pairwise
+    orthogonal ranges, and with the auxiliary spaces drawn vertically,
+    \begin{tnmath}
+        \[ \tn{ K : left=h, right=k } = \sum_c\mu_c\, \tn{ J_c \\ A_c : mpo, gray, left=h, right=k, bond[black], up[blue,heavy], down[blue,heavy] \\ J_c^\dagger }, \qquad
+            \tn{ K : left=h & K : right=k } = \sum_c\sum_{a,b,x}\mu_a\mu_bw_x\, \tn{ W_{abx} & \\ A_c : wideletter, wide=2, gray, left=h, right=k, up[blue,heavy], down[blue,heavy], bond[black] & \\ W_{abx}^\dagger & }. \]
+    \end{tnmath}
+    By Lemma~\ref{lem:channel_on_orthogonal_sectors} there is a
     trace-preserving completely positive map sending
     $J_cYJ_c^\dagger$ to
     $\mu_c^{-1}\sum_{a,b,x}\mu_a\mu_bw_xW_{abx}YW_{abx}^\dagger$, and one sending
@@ -136,6 +157,11 @@ operators are the two cases treated below.
               $F^{aby}_{x,cw}$ at $((x,w),(w,y))$ and $(x,y)$, and all its other
               entries vanish.
     \end{enumerate}
+    Beside the legs stand the labels at which the entries are found:
+    \begin{tnmath}
+        \[ \tn{ M_a : up={{(x,r,u)}}, down={{(w,r,w')}}, left={{(x,w)}}, right={{(u,w')}} } = F^{awr}_{u,xw'}, \qquad
+            \tn{ V_{ab}^c : left={{(x,w)},{(w,y)}}, right={{(x,y)}} \\ } = F^{aby}_{x,cw}. \]
+    \end{tnmath}
     The tensors $T_a$ are the form drawn
     in~\cite[Appendix~D.1]{Bultinck2017Anyons}, up to the closed-loop factors.
     % Source anchor: arXiv:1511.08090, lines 1262--1268.
@@ -150,12 +176,14 @@ operators are the two cases treated below.
     Let $F$ be multiplicity-free $F$-symbols. The maps $V_{ab}^c$ with
     $N_{ab}^c=1$ are isometries, for fixed $a,b$ their ranges are pairwise
     orthogonal, and
-    \begin{align}
-        \sum_jM_a^{hj}\otimes M_b^{jk}
-         & =\sum_cN_{ab}^c\,V_{ab}^cM_c^{hk}(V_{ab}^c)^\dagger
-        \label{eq:asymex_fsymbol_fusion}
-    \end{align}
-    for all triples $h,k$. The same holds when the horizontal labels are
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ (V_{ab}^c)^\dagger & V_{ab}^{c'} : fuse, blue, right[blue,heavy] \\ & } = \delta_{cc'}\, \tn{ - : blue, heavy }\,, \qquad
+            \tn{ M_a \\ M_b } = \sum_c N_{ab}^c\, \tn{ V_{ab}^c & M_c : mid & (V_{ab}^c)^\dagger \\ & & }\,.
+            \label{eq:asymex_fsymbol_fusion}
+        \end{equation}
+    \end{tnmath}
+    The same holds when the horizontal labels are
     restricted to a set of triples containing all $(x,r,u)$ with
     $N_{xr}^u=1$. Consequently
     $O_L(M_a)O_L(M_b)=\sum_cN_{ab}^cO_L(M_c)$ at every length $L\ge1$.
@@ -186,10 +214,12 @@ operators are the two cases treated below.
     $\hat\imath=((x_l,r_l,x_{l+1}))_l$. Then
     $\bra{i}O_L(T_a)\ket{j}=\bra{\hat\imath}O_L(M_a)\ket{\hat\jmath}$, and for
     multiplicity-free $F$-symbols
-    \begin{align}
-        O_L(T_a)O_L(T_b) & =\sum_cN_{ab}^cO_L(T_c).
-        \label{eq:asymex_fsymbol_pair_fusion}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            O_L(T_a)O_L(T_b) = \tn[trace]{ T_a & \cdots & T_a \\ T_b & \cdots & T_b } = \sum_c N_{ab}^c\, \tn[trace]{ T_c & \cdots & T_c }\,.
+            \label{eq:asymex_fsymbol_pair_fusion}
+        \end{equation}
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -205,6 +235,5 @@ operators are the two cases treated below.
     (\ref{eq:asymex_fsymbol_pair_fusion}).
 \end{proof}
 
-The letters of $T_a$ are not themselves decomposed exactly: in the stacked
-letters the right objects of the two factors need not agree, and the
-corresponding entries do not contribute to the trace.
+The stacked tensors $T_aT_b$ themselves do not decompose: the right objects of the two factors need not agree, and the
+corresponding entries only vanish in the trace.

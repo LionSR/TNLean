@@ -1,4 +1,10 @@
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X}{matrix, blue}
+    \tndeclare{U(g),U(g)^\dagger}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[C*-algebra tensors have a finite group symmetry]%
     \label{thm:peps_cstar_span_g_injective_mps}
     \lean{StarSubalgebra.exists_isGInjective_mpsSiteMap_of_span}
@@ -15,7 +21,10 @@
 \begin{proof}\leanok
     For the finite unitary representation with commutant $S$,
     each $A^i\in S$ commutes with $U(G)$, so its site map
-    $X\mapsto (\operatorname{tr}(A^iX))_i$ is invariant under conjugation.
+    $X\mapsto (\operatorname{tr}(A^iX))_i$ is invariant under conjugation:
+    \begin{tnmath}
+        \[ \tn[trace]{ U(g)^\dagger & A : up=i & U(g) & X } = \tn[trace]{ A : up=i & X }\,. \]
+    \end{tnmath}
     If $X\in S$ lies in the kernel, linearity gives
     $\operatorname{tr}(YX)=0$ for every $Y\in S$.
     Since $S$ is closed under adjoints, taking $Y=X^*$ yields

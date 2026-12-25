@@ -12,8 +12,7 @@ $N_l(a)=\{x\in I:d_G(a,x)\le l\}$.
 Let $R_a$ be the maximum distance from $a$ to a vertex in $C(a)$, or
 equivalently the maximum over all vertices after assigning zero to the
 distance from $a$ to an unreachable vertex.
-All distances are measured in $G$ itself; when $G$ is an induced-domain
-graph, no ambient distance is substituted.
+All distances are measured in $G$ itself, also when $G$ is an induced subgraph.
 
 \begin{lemma}[Stabilization of graph balls]
     \label{thm:qc_graph_ball_stabilization}
@@ -27,11 +26,8 @@ graph, no ambient distance is substituted.
 \end{lemma}
 \begin{proof}
     \leanok
-    The implication $d_G(a,x)\le m\le n\Rightarrow d_G(a,x)\le n$
-    gives monotonicity of $N_l(a)$. Membership in a finite ball implies finite
-    distance and hence reachability from $a$; conversely, every reachable
-    vertex $x\in C(a)$ satisfies $d_G(a,x)\le R_a\le n$, whereas an infinite
-    distance cannot be bounded by any natural number.
+    A vertex of a finite ball is at finite distance from $a$, and every
+    $x\in C(a)$ satisfies $d_G(a,x)\le R_a\le n$.
 \end{proof}
 
 Let $q>0$, $\mathcal H=(\C^q)^{\otimes I}$, and let

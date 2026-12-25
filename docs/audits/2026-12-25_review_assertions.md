@@ -13,13 +13,13 @@ the signature before starting work on one of them.
 
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
-| 90–643 | networks, area laws, approximation | 45 | 17 | 38 | 14 | 18 |
-| 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
+| 90–643 | networks, area laws, approximation | 55 | 15 | 30 | 14 | 18 |
+| 644–1069 | tangent space, boundary theory, fixed points | 40 | 8 | 17 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 60 | 11 | 15 | 6 | 12 |
-| 1425–1709 | symmetries in two dimensions | 33 | 23 | 27 | 12 | 19 |
-| 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
+| 1425–1709 | symmetries in two dimensions | 34 | 23 | 26 | 12 | 19 |
+| 1710–2320 | formal results | 53 | 8 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 259 | 73 | 127 | 62 | 86 |
+| | total | 278 | 68 | 113 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -85,11 +85,11 @@ square lattice on a torus and is counted as proved in that form.
   \(\ell/\epsilon\).
 - [637] The cited theorem on localization covers one disordered chain under a condition on level
   attraction.
-- [651, 657] The gauge directions span \(D^2-1\) dimensions, not \(D^2\), since \([1,A^i]=0\). The count
-  \((d-1)D^2\) is that of the tangent vectors modulo the state itself; on a ring they span
-  \((d-1)D^2+1\) dimensions (checked numerically for two random tensors).
-- [761–799] The adjoints of the boundary isometry are exchanged, and it is an isometry only if the
-  physical space is large enough.
+- [651, 657] (`cpgsv21_tangent_space_dimension.tex`) The gauge directions span \(D^2-1\)
+  dimensions, not \(D^2\), since \([1,A^i]=0\). The count \((d-1)D^2\) is that of the tangent
+  vectors modulo the state itself; on a ring they span \((d-1)D^2+1\) dimensions.
+- [761–799] The adjoints of the boundary isometry are exchanged, and it is an isometry only for an
+  injective region (`cpgsv21_boundary_partial_isometry.tex`).
 - [835] The vectors \(\varphi_r\) lie in the ground space; that they span it needs an intersection
   property.
 - [901] A saturated area law does not give a fixed point: two product blocks of unequal weight.
@@ -140,20 +140,17 @@ physical \(\sigma_y\); this depends on how \(\sigma_y\otimes1\) is read and is n
 ## Narrower in Lean
 
 **90–643.** [179] blocking to nearest neighbours (s); [236] the bound in \(\alpha^{-3}/\Delta\) (s)
-and \(\epsilon(D)\) (s); [240] corrections beyond finite groups; [300] fiducial states (s); [345]
-Gibbs distributions on general lattices (s); [400] cellular automata without translation
-covariance, evolutions as unitary operators (s); [403] pulling through between two networks (s);
-[430, 442] block spectrum on the infinite chain (s); [475] the two types of graded algebras (s);
-[525] MERA with disentanglers in every layer (s); [561, 603] dependence of the Gibbs operator on
-\(\beta\); [572] Rényi index below 1 (s); [606, 609] other approximation theorems; [612] degenerate
-infinite chains (s).
+and \(\epsilon(D)\) (s); [240] corrections beyond finite groups; [345] Gibbs distributions on
+general lattices (s); [400] cellular automata without translation covariance, evolutions as unitary
+operators (s); [403] pulling through between two networks (s); [475] the two types of graded
+algebras (s); [525] MERA with disentanglers in every layer are defined; their efficient contraction
+(s); [561, 603] dependence of the Gibbs operator on \(\beta\); [572] Rényi index below 1 (s); [606,
+609] other approximation theorems; [612] degenerate infinite chains (s).
 
-**644–1069.** [700, 761] boundary isometry for a general region (s); [817, 834] boundary states of
-operator-injective PEPS; [819] boundary symmetries of PEPS regions (s); [876] zero correlation
-length with the ground-space projector (s); [901] limit of the block entropy (s); [918] circuits and
-gapped paths, one direction (s); [1007] trees and MERA by unitaries (s); [1020] iterated
-quantum-double circuit (s); [1048] infinitely divisible channels,
-one direction.
+**644–1069.** [817, 834] boundary states of operator-injective PEPS; [876] zero correlation length
+with the ground-space projector (s); [918] circuits and gapped paths, one direction (s); [1007]
+trees and MERA by unitaries (s); [1020] iterated quantum-double circuit (s); [1048] infinitely
+divisible channels, one direction.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
 chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed,
@@ -189,12 +186,12 @@ The three groups say what separates the Lean statement from the one of the sourc
 **The existing lemmas suffice; the statement has to be changed or assembled.** None are left. The
 entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
-**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 430, 442, 475, 525, 572,
-612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100,
-2190, 2256, 2287, 2609], [1964] for spatial symmetries, and [918] from a circuit to a path. Long
-ones: [240, 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474,
-1488, 1543, 1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from a path to a circuit. The gap
-in [1458] is an open problem, `docs/open_problems.md`.
+**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 475, 525, 572, 612, 876, 1007,
+1020 (circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643,
+1652, 1666 (groups), 2042, 2100, 2190, 2256, 2287, 2609], [1964] for spatial symmetries, and [918]
+from a circuit to a path. Long ones: [240, 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322,
+1348, 1354, 1453, 1458, 1474, 1488, 1543, 1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from
+a path to a circuit. The gap in [1458] is an open problem, `docs/open_problems.md`.
 
 **A convention of the library.** [300] In the definition by fiducial states the pairing of the bonds
 is part of the network and not of the state. [2540] The correlation formula of a Gaussian state is
@@ -202,43 +199,42 @@ taken as its definition; deriving it by contraction needs the theory of Gaussian
 
 ## Missing
 
-**90–643.** [194] convexity of the marginals and the tangent Hamiltonian (s); [194, 336, 559]
-complexity; [199] frustration of the Heisenberg chain (s), de Finetti; [218, 230, 232] free fields,
-long range, volume law, integrable spectra; [290] entanglement swapping (s; teleportation circuits
-are in QICLean); [336] contraction cost (s); [375] two counterexamples on purifications; [401] zero
-index of circuits (s); [434] generic uniqueness (s); [443] squared Schmidt coefficients (s); [451,
-571] critical models; [480] the classification by 8; [482] fermionic unitaries; [489, 494]
-continuous matrix product states; [500, 504] vertex-operator states; [523] entropy of trees (s) and
-their contraction (s); [532] Kähler structure; [556, 602, 605, 607, 609] cited approximation
-theorems; [623, 624, 626] the translation-invariant operator (first part s).
+**90–643.** [194, 336, 559] complexity; [199] de Finetti; [218, 230, 232] free fields, long range,
+volume law, integrable spectra; [336] contraction cost (s); [375] two counterexamples on
+purifications; [451, 571] critical models; [480] the classification by 8; [482] fermionic
+unitaries; [489, 494] continuous matrix product states; [500, 504] vertex-operator states; [532]
+Kähler structure; [556, 602, 605, 607, 609] cited approximation theorems; [623, 624, 626] the
+translation-invariant operator (first part s).
 
-**644–1069.** [649] bundle and Kähler structure; [651] corrected tangent dimension (s); [657, 658]
-canonical gauges and the tangent projector; [677] conservation laws (s) and symplectic form; [686]
-excitation ansatz; [720] entropy of MERA in one dimension (s); [723, 731] higher and hyperbolic
-MERA; [815, 893] boundary Hamiltonians and gaps; [855] edge Hamiltonian and projector (s); [945]
-fast mixing; [1003] entropy (s) and correlations of trees; [1005] higher MERA; [1020] string nets,
-and projected product states (s); [1050] continuum limit.
+**644–1069.** [649] bundle and Kähler structure; [657, 658] canonical gauges and the tangent
+projector; [677] symplectic form; [686] excitation ansatz; [723, 731] higher and hyperbolic MERA;
+[815, 893] boundary Hamiltonians and gaps; [945] fast mixing; [1003] correlations of trees; [1005]
+higher MERA; [1020] string nets, and projected product states (s); [1050] continuum limit.
 
 **1070–1424.** [1095] Clebsch–Gordan form; [1140] paths without blocking; [1189] classes with
 trivial commutator phases; [1232] Mermin–Wagner; [1236, 1247] domain walls and spinons (s); [1256,
 1269] fermionic phases (partly s); [1320] Ocneanu rigidity; [1328, 1334, 1379, 1421] bimodule
 categories, tube algebra; [1393] the XY model (s) and criticality; [1419] MERA.
 
-**1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] universality of
-measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]
+**1425–1709.** [1443] Clebsch–Gordan form, and the blocked tensor for the classes under blocking
+(s; the tensor powers of the bond matrices are `TNLean.projectiveTensorPower`); [1451] universality
+of measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]
 bimodule, graded and Majorana tensors, order parameters; [1534, 1540, 1541] decay, edge modes and
-obstructions for chiral states; [1597, 1638] the states of the central idempotents of a group and
-their entanglement (s), idempotents from generic central elements (s); [1659, 1664] topological
-spin and the fermion (s); [1666, 1689] fusion of anyons, equivalences of models (partly s); [1699]
-confinement (s); [1701, 1703] the rules of anyon condensation, and all SET phases from
-condensation.
+obstructions for chiral states; [1597] the entanglement of the states of the central idempotents of
+a group (s); [1659, 1664] topological spin and the fermion (s); [1666, 1689] fusion of anyons,
+equivalences of models (partly s); [1699] confinement (s); [1701, 1703] the rules of anyon
+condensation, and all SET phases from condensation.
 
-**1710–2320.** [1939] quantum Wielandt bound in two dimensions; [1966] semi-injective PEPS and operator
-intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS, kagome; [2132]
-GHZ-type PEPS (s); [2182] converse of the martingale criterion (s in one dimension); [2190] critical
-Ising PEPS; [2192] gap near a commuting parent in two dimensions (s); [2196] Knabe's bound in two dimensions and
-the \(n^{-3/2}\) bound for open chains; [2243] smoothness of expectation values, gap part (s); [2287]
-uncle Hamiltonian of the toric code. Proved after the table was made: [2196] the improved threshold
+**1710–2320.** [1939] quantum Wielandt bound in two dimensions; [1966] semi-injective PEPS and
+operator intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS,
+kagome; [2182] converse of the martingale criterion (s in one dimension); [2190] critical Ising
+PEPS; [2192] gap near a commuting parent in two dimensions (s); [2196] Knabe's bound in two
+dimensions and the \(n^{-3/2}\) bound for open chains; [2243] smoothness of expectation values, gap
+part (s); [2287] uncle Hamiltonian of the toric code. Proved after the table was made: [2132]
+GHZ-type PEPS, whose parent Hamiltonian on pairs of neighbours has the ground space spanned by the
+blocks, `TNLean.PEPS.ker_hamiltonian_ofPlace_edgePairs_coherentSum_eq_span`, if all blocks together
+are injective (each block alone is not enough,
+`docs/paper-gaps/cpgsv21_ghz_type_peps_injectivity.tex`); [2196] the improved threshold
 \(6/(n(n+1))\), `ManyBody.Interaction.exists_isGapped_translationInvariant_of_six_div_lt` ✓.
 
 **2321–2630.** [2467, 2480] categorical reading of the quantum doubles; [2471] the string-net PEPS (s

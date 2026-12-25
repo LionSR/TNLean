@@ -18,8 +18,11 @@
     $(K(\varnothing)\Longrightarrow Q)\Longrightarrow(K(R)\Longrightarrow Q)$.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on $|R|$: for $R=S\cup\{j\}$ with $j\notin S$,
-    Definition~\ref{def:peps_finiteRegionKernelDescent} gives
-    $K(R)\Longrightarrow K(S)$ and the induction hypothesis gives
-    $K(S)\Longrightarrow K(\varnothing)$.
+    By Definition~\ref{def:peps_finiteRegionKernelDescent}, remove the vertices of $R=\{j_1,\ldots,j_m\}$ one by one; for $m=3$,
+    \begin{tnmath}
+        \[ K\Bigl( \graph[gap=1]{ : region, orange \on (1,1), (2,1), (2,2) \\ : point, size=.5 \at (x,y) \for x=1..3, y=1..2 } \Bigr)
+            \Longrightarrow K\Bigl( \graph[gap=1]{ : region, orange \on (1,1), (2,1) \\ : point, size=.5 \at (x,y) \for x=1..3, y=1..2 } \Bigr)
+            \Longrightarrow K\Bigl( \graph[gap=1]{ : region, orange \on (1,1) \\ : point, size=.5 \at (x,y) \for x=1..3, y=1..2 } \Bigr)
+            \Longrightarrow K\Bigl( \graph[gap=1]{ : point, size=.5 \at (x,y) \for x=1..3, y=1..2 } \Bigr) = K(\varnothing). \]
+    \end{tnmath}
 \end{proof}

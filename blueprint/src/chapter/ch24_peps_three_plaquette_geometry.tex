@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Ordered edges and pushforward subgraphs]%
     \label{thm:peps_edge_map_subgraph}
     \lean{ManyBody.Edge.comap_adj_map_iff}
@@ -8,7 +12,7 @@
     mapped endpoints to obtain $\varphi e$. Its endpoints are adjacent
     in the image graph $T\circ\varphi^{-1}$ if and only if $v,w$
     are adjacent in $T$. In particular, a non-tree bond remains outside
-    the image tree. This elementary assertion is used in the finite
+    the image tree. See the finite
     blocking and flux geometries of \cite{Schuch2010PEPS}.
 \end{lemma}
 
@@ -30,13 +34,12 @@
     \uses{def:peps_torus_geometry_translation,thm:peps_edge_map_subgraph}
     On a torus of horizontal period at least five and vertical period at
     least three, fix any position $v=(x,y)$. The strip $R_v$ consists of the
-    four columns $x,x+1,x+2,x+3$ in the two rows $y,y+1$.
-    Number its sites along the lower row from left to right, then along the
-    upper row from right to left. The corresponding path $T_v$ contains
-    the six horizontal bonds and the rightmost vertical bond.
-    Let $e_0,e_1,e_2$ be the remaining ordered vertical bonds from left to
-    right. These are non-tree internal bonds of $R_v$.
-    This eight-site geometry is auxiliary to the adjacent-flux construction
+    four columns $x,x+1,x+2,x+3$ in the two rows $y,y+1$, with its sites
+    numbered along the path $T_v$ (thick) and the other bonds $e_0,e_1,e_2$:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ \wire (0,0), (3,0), (3,1), (0,1) : heavy \\ e_0 : right \wire (0,0), (0,1) : red, heavy, > \\ e_1 : right \wire (1,0), (1,1) : red, heavy, > \\ e_2 : right \wire (2,0), (2,1) : red, heavy, > \\ 0 : dot, gray, label=below \at (0,0) \\ 1 : dot, gray, label=below \at (1,0) \\ 2 : dot, gray, label=below \at (2,0) \\ 3 : dot, gray, label=below \at (3,0) \\ 4 : dot, gray, label=above \at (3,1) \\ 5 : dot, gray, label=above \at (2,1) \\ 6 : dot, gray, label=above \at (1,1) \\ 7 : dot, gray, label=above \at (0,1) } \]
+    \end{tnmath}
+    See the adjacent-flux construction
     in \cite[braiding passage]{Schuch2010PEPS}.
 \end{definition}
 

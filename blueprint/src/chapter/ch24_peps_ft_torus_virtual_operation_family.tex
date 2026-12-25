@@ -1,7 +1,17 @@
 \paragraph{One virtual operation on every staircase window.}
 
-The construction below gives the forward virtual/physical-operation
-correspondence in the proof sketch of the two-dimensional corollary
+\begin{tntensors}
+    \tndeclare{T_{A,R},T_{A,V\setminus R}}{mps, gray, up[heavy], left[heavy], right[heavy]}
+    \tndeclare{T_{B,R},T_{B,V\setminus R}}{mps, blue, up[heavy], left[heavy], right[heavy]}
+    \tndeclare{T_{B,W_{\mathrm L}},T_{B,W_{\mathrm R}}}{mps, blue, up[heavy]}
+    \tndeclare{T_{A,W}}{mps, gray, up[heavy]}
+    \tndeclare{C}{mps, yellow, up[heavy], left=none, right[heavy]}
+    \tndeclare{O,O_C,O_1^A,O_3^A}{gate, green, up[heavy], down[heavy]}
+    \tndeclare{X,Y,Y_1,Y_2,M,N}{matrix, red}
+    \tndeclare{B}{site, dot, blue, label=none}
+\end{tntensors}
+
+This is the passage from virtual to physical operations in
 \cite[corollary after Lemma~5, lines~2297--2444]{Molnar2018NormalPEPS}.
 
 \begin{definition}[Partial state across a region cut]%
@@ -27,8 +37,7 @@ correspondence in the proof sketch of the two-dimensional corollary
 \end{lemma}
 \begin{proof}
     \leanok
-    By Definition~\ref{def:peps_region_partial_state},
-    $\psi^\tau_{A,R}(\sigma)=c_A(\omega_{R,\sigma,\tau})=c_B(\omega_{R,\sigma,\tau})=\psi^\tau_{B,R}(\sigma)$.
+    Both are values of the same function $c_A=c_B$ at $\omega_{R,\sigma,\tau}$.
 \end{proof}
 
 \begin{lemma}[Blocked-tensor expansion of a partial state]%
@@ -38,19 +47,14 @@ correspondence in the proof sketch of the two-dimensional corollary
     \uses{def:peps_region_partial_state,def:peps_regionComplementBoundaryConfig}
     With $P_A(R)=\prod_{e\notin\partial R}D_A(e)$, every complement
     configuration $\tau$ satisfies
-    \begin{align}
-        P_A(R)\psi^\tau_{A,R}
-         & =\sum_{\mu\in\partial R}
-        T_{A,V\setminus R}(\bar\mu)(\tau)T_{A,R}(\mu).
-        \label{eq:peps_partial_state_blocked_expansion}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} P_A(R)\,\psi^\tau_{A,R}(\sigma) = \tn[gap=1.3]{ T_{A,R} : up[heavy]=\sigma, left=none & T_{A,V\setminus R} : up[heavy]=\tau, right=none \\ \partial R : below \wire T_{A,R}, T_{A,V\setminus R} }\,. \label{eq:peps_partial_state_blocked_expansion} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    Since $\bar\mu=\bar\nu\iff\mu=\nu$ on $\partial R$, the double boundary sum
-    collapses to the diagonal $\mu=\nu$, and the non-boundary bonds contribute
-    $\prod_{e\notin\partial R}D_A(e)=P_A(R)$, giving
-    (\ref{eq:peps_partial_state_blocked_expansion}).
+    The two blocked tensors are sums over virtual configurations that agree on $\partial R$; the non-boundary bonds,
+    which are summed twice, contribute $\prod_{e\notin\partial R}D_A(e)=P_A(R)$.
 \end{proof}
 
 \begin{definition}[Physical operator of a region insert]%
@@ -73,14 +77,15 @@ correspondence in the proof sketch of the two-dimensional corollary
     \lean{TNLean.PEPS.physicalOpOfRegionInsert_realizes}
     \leanok
     \uses{def:peps_physical_operator_of_region_insert}
-    For every $\mu\in\partial R$, $O_C(T_{A,R}(\mu))=C(\mu)$.
+    For every $\mu\in\partial R$, $O_C(T_{A,R}(\mu))=C(\mu)$:
+    \begin{tnmath}
+        \[ \tn{ O_C \\ T_{A,R} : left=none, right[heavy]=\mu } = \tn{ C : right[heavy]=\mu }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    Since $L_{A,R}(T_{A,R}(\mu))=e_\mu$ by
-    Definition~\ref{def:peps_region_out_endpoint_block_inverse},
-    Definition~\ref{def:peps_physical_operator_of_region_insert} gives
-    $O_C(T_{A,R}(\mu))=C(\mu)$.
+    $L_{A,R}(T_{A,R}(\mu))=e_\mu$ by
+    Definition~\ref{def:peps_region_out_endpoint_block_inverse}.
 \end{proof}
 
 \begin{definition}[Region insert of a physical operator]%
@@ -97,16 +102,14 @@ correspondence in the proof sketch of the two-dimensional corollary
     \leanok
     \uses{def:peps_region_insert_of_physical_operator,thm:peps_region_partial_state_blocked_expansion}
     For every complement physical configuration $\tau$,
-    \begin{align}
-        \Psi_{A,R,C^O_{A,R}}(\sigma,\tau)
-         & =\bigl[O\bigl(P_A(R)\psi^\tau_{A,R}\bigr)\bigr](\sigma).
-        \label{eq:peps_physical_op_partial_state}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \Psi_{A,R,C^O_{A,R}}(\sigma,\tau) = \tn{ O : up[heavy]=\sigma & \\ T_{A,R} : left=none & T_{A,V\setminus R} : up[heavy]=\tau, right=none }
+            = \bigl[O\bigl(P_A(R)\psi^\tau_{A,R}\bigr)\bigr](\sigma). \label{eq:peps_physical_op_partial_state} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    Apply $O$ to (\ref{eq:peps_partial_state_blocked_expansion}) by linearity
-    and evaluate at $\sigma$.
+    Apply $O$ to (\ref{eq:peps_partial_state_blocked_expansion}).
 \end{proof}
 
 \begin{lemma}[Physical operator transferred between equal closed states]%
@@ -114,18 +117,15 @@ correspondence in the proof sketch of the two-dimensional corollary
     \lean{TNLean.PEPS.deformedRegionState_regionInsertOfPhysicalOp_sameState}
     \leanok
     \uses{thm:peps_closed_state_of_physical_operator,thm:peps_region_partial_state_same_state}
-    If $c_A=c_B$, then
-    \begin{align}
-        P_B(R)\Psi_{A,R,C^O_{A,R}}(\sigma,\tau)
-         & =P_A(R)\Psi_{B,R,C^O_{B,R}}(\sigma,\tau).
-        \label{eq:peps_physical_op_same_state}
-    \end{align}
+    If $c_A=c_B$, then $P_B(R)\Psi_{A,R,C^O_{A,R}}(\sigma,\tau)=P_A(R)\Psi_{B,R,C^O_{B,R}}(\sigma,\tau)$:
+    \begin{tnmath}
+        \begin{equation} P_B(R)\; \tn{ O & \\ T_{A,R} : left=none & T_{A,V\setminus R} : right=none } = P_A(R)\; \tn{ O & \\ T_{B,R} : left=none & T_{B,V\setminus R} : right=none }\,. \label{eq:peps_physical_op_same_state} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    By Lemma~\ref{thm:peps_region_partial_state_same_state},
-    $\psi^\tau_{A,R}=\psi^\tau_{B,R}$, so (\ref{eq:peps_physical_op_partial_state})
-    gives (\ref{eq:peps_physical_op_same_state}).
+    By~(\ref{eq:peps_physical_op_partial_state}) the two sides are $P_A(R)P_B(R)$ times $O\psi^\tau_{A,R}$ and
+    $O\psi^\tau_{B,R}$, which agree by Lemma~\ref{thm:peps_region_partial_state_same_state}.
 \end{proof}
 
 \begin{definition}[Interior-bond region insert]%
@@ -184,7 +184,13 @@ correspondence in the proof sketch of the two-dimensional corollary
     \end{align}
     Here $W_0$ contains only the right endpoint of $e$, $W_1,\ldots,W_{L-1}$
     contain both endpoints, and $W_L,\ldots,W_{L+K-1}$ contain only the left
-    endpoint.
+    endpoint. For $L=2$ and $K=3$, all of them give the network with $X$ on~$e$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1]{ W_0 : region, orange, label=right \on (3,3)..(4,5) \\ B \for x=1..4, y=1..5 \\ X : dot, label=below \at (2.5,3) } \quad
+            \tn[lattice, gap=1]{ W_1 : region, orange, inside \on (2,3)..(3,5) \\ B \for x=1..4, y=1..5 \\ X : dot, label=below \at (2.5,3) } \quad
+            \tn[lattice, gap=1]{ W_2 : region, orange, label=left \on (1,3)..(2,5) \\ B \for x=1..4, y=1..5 \\ X : dot, label=below \at (2.5,3) } \quad
+            \tn[lattice, gap=1]{ W_4 : region, orange, label=left \on (1,1)..(2,3) \\ B \for x=1..4, y=1..5 \\ X : dot, label=below \at (2.5,3) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Physical operators on the staircase windows]%
@@ -218,7 +224,7 @@ correspondence in the proof sketch of the two-dimensional corollary
     are
     \begin{align}
         C_0(X)       & =I_{B,W_0,e,X^{\mathsf T}},
-        \label{eq:peps_staircase_first}            \\
+        \notag            \\
         C_{L+K-1}(X) & =I_{B,W_{L+K-1},e,X}.
         \label{eq:peps_staircase_last}
     \end{align}
@@ -321,14 +327,12 @@ correspondence in the proof sketch of the two-dimensional corollary
     $L\times K$ window of $A$ and of $B$ is injective, and $D_A(g),D_B(g)>0$
     for all $g$. For each $X\in\MN{D_A(e)}$, there is a unique
     $Y\in\MN{D_B(e)}$ such that for all $\eta_{\mathrm L},\eta_{\mathrm R},k$,
-    \begin{align}
-        O_1^A(X)\bigl(T_{B,W_{\mathrm L}}(k,\eta_{\mathrm L})\bigr)
-         & =\sum_jY_{jk}T_{B,W_{\mathrm L}}(j,\eta_{\mathrm L}),
-        \label{eq:peps_staircase_o1_cross_tensor_relation}       \\
-        O_3^A(X)\bigl(T_{B,W_{\mathrm R}}(k,\eta_{\mathrm R})\bigr)
-         & =\sum_jY_{kj}T_{B,W_{\mathrm R}}(j,\eta_{\mathrm R}).
-        \label{eq:peps_staircase_o3_cross_tensor_relation}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \tn{ O_1^A(X) \\ T_{B,W_{\mathrm L}} : left[heavy]=\eta_{\mathrm L}, right=k } &= \tn{ T_{B,W_{\mathrm L}} : left[heavy]=\eta_{\mathrm L} & Y : right=k } \label{eq:peps_staircase_o1_cross_tensor_relation} \\
+            \tn{ O_3^A(X) \\ T_{B,W_{\mathrm R}} : left=k, right[heavy]=\eta_{\mathrm R} } &= \tn{ Y : left=k & T_{B,W_{\mathrm R}} : right[heavy]=\eta_{\mathrm R} } \label{eq:peps_staircase_o3_cross_tensor_relation}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -403,26 +407,12 @@ correspondence in the proof sketch of the two-dimensional corollary
     Set $Y_r=Y_{A\to B}(X_r)$ for $r=1,2$. Iterating
     (\ref{eq:peps_staircase_o1_cross_tensor_relation}) and
     (\ref{eq:peps_staircase_o3_cross_tensor_relation}) gives
-    \begin{align}
-        O_1^A(X_1)\Bigl(O_1^A(X_2)
-        \bigl(T_{B,W_{\mathrm L}}(k,\eta_{\mathrm L})\bigr)\Bigr)
-         & =\sum_i (Y_1Y_2)_{ik}\,
-        T_{B,W_{\mathrm L}}(i,\eta_{\mathrm L}),
-        \notag                     \\
-        O_3^A(X_2)\Bigl(O_3^A(X_1)
-        \bigl(T_{B,W_{\mathrm R}}(k,\eta_{\mathrm R})\bigr)\Bigr)
-         & =\sum_j (Y_1Y_2)_{kj}\,
-        T_{B,W_{\mathrm R}}(j,\eta_{\mathrm R}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ O_1^A(X_1) \\ O_1^A(X_2) \\ T_{B,W_{\mathrm L}} : left[heavy] } = \tn{ T_{B,W_{\mathrm L}} : left[heavy] & Y_1 & Y_2 }\,, \qquad
+            \tn{ O_3^A(X_2) \\ O_3^A(X_1) \\ T_{B,W_{\mathrm R}} : right[heavy] } = \tn{ Y_1 & Y_2 & T_{B,W_{\mathrm R}} : right[heavy] }\,. \]
+    \end{tnmath}
     By Lemma~\ref{thm:peps_staircase_end_physical_operation_multiplication},
-    the left-hand sides are
-    \begin{align*}
-        O_1^A(X_1X_2)(T_{B,W_{\mathrm L}}(k,\eta_{\mathrm L}))
-        \quad\text{and}\quad
-        O_3^A(X_1X_2)(T_{B,W_{\mathrm R}}(k,\eta_{\mathrm R})),
-    \end{align*}
-    so uniqueness
+    the operators on the left are $O_1^A(X_1X_2)$ and $O_3^A(X_1X_2)$, so uniqueness
     in Lemma~\ref{thm:peps_cross_tensor_virtual_operation_of_staircase} gives
     $Y_{A\to B}(X_1X_2)=Y_1Y_2$.
 \end{proof}
@@ -434,12 +424,11 @@ correspondence in the proof sketch of the two-dimensional corollary
     \lean{TNLean.PEPS.bondInsertedRegionInsert_splitAt}
     \leanok
     \uses{def:peps_boundary_split,def:peps_bond_inserted_region_insert}
-    For every exterior configuration $\eta$ and bond index $j$,
-    \begin{align}
-        I_{A,R,f,M}\bigl(E_f^{-1}(j,\eta)\bigr)
-         & =\sum_i M_{ij}T_{A,R}\bigl(E_f^{-1}(i,\eta)\bigr).
-        \label{eq:peps_bond_insert_split}
-    \end{align}
+    For every exterior configuration $\eta$ and bond index $j$, in the coordinates $E_f$ of
+    Definition~\ref{def:peps_boundary_split},
+    \begin{tnmath}
+        \begin{equation} \tn{ I_{A,R,f,M} : mps, yellow, up[heavy], left[heavy]=\eta, right=j } = \tn{ T_{A,R} : mps, gray, up[heavy], left[heavy]=\eta, right & M : right=j }\,. \label{eq:peps_bond_insert_split} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -589,7 +578,7 @@ correspondence in the proof sketch of the two-dimensional corollary
     \begin{align}
         P_B(W_{\mathrm L})C_A(W_{\mathrm L},e,X;\sigma,\tau)
          & =P_A(W_{\mathrm L})C_B(W_{\mathrm L},e,F_{AB}(X);\sigma,\tau).
-        \label{eq:peps_cross_tensor_normalized_coefficients}
+        \notag
     \end{align}
 \end{lemma}
 \begin{proof}
@@ -673,8 +662,6 @@ correspondence in the proof sketch of the two-dimensional corollary
 \begin{proof}
     \leanok
     \uses{def:peps_staircase_cross_tensor_algebra_isomorphism,thm:matrixAlgEquiv_fin_eq}
-    By Definition~\ref{def:peps_staircase_cross_tensor_algebra_isomorphism},
-    $D_A(e)^2=\dim_{\mathbb C}\MN{D_A(e)}=\dim_{\mathbb C}\MN{D_B(e)}=D_B(e)^2$,
-    so $D_A(e)=D_B(e)$.
+    Isomorphic algebras $\MN{D_A(e)}\simeq\MN{D_B(e)}$ have the same dimension.
 \end{proof}
 

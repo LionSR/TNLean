@@ -6,6 +6,10 @@ the finite domains of Definition~\ref{def:area_law_hamiltonian}. An integer rect
 of two finite nonempty integer intervals; its size is the maximum of its side
 lengths, and $Q^{+d}=Q+([-d,d]^2\cap\mathbb Z^2)$.
 
+\begin{tntensors}
+    \tndefine{\sites}[1]{ : point, size=.4 \at (x,y) \for x=1..#1, y=1..#1 \\ \wire (1,1)..(#1,#1) : gray }
+\end{tntensors}
+
 \begin{definition}[Safe rectangles with integer clearance]
     \label{def:area_law_safe_rectangle}
     \lean{ManyBody.IntRect,
@@ -51,10 +55,14 @@ lengths, and $Q^{+d}=Q+([-d,d]^2\cap\mathbb Z^2)$.
     $A\cap Q_0^{+d'}$, where $\mu_R=2^{2R(R+1)}$ bounds the number of admissible
     supports containing a site.
 
-    The picture shows the nested rectangles for range $R=1$, $d=1$ and
-    $d'=2$, with two admissible supports that are each split by exactly one
-    contour.
-    \input{figures/area_law_buffer_contours}
+    For $R=1$, $d=1$ and $d'=2$, an admissible support (violet) is split by at most one of the
+    two contours:
+    \begin{tnmath}
+        \[ \code[gap=1.4]{ \sites{8} \\ \wire (3.5,3.5)..(5.5,5.5) : red, heavy \\
+            \wire (2.5,2.5)..(6.5,6.5) : blue, heavy \\ \wire (1.5,1.5)..(7.5,7.5) : blue, heavy \\
+            Q_0 : note, right \on (5.5,4.5) \\ Q_0^{+d} : note, right \on (6.5,3.5) \\ Q_0^{+d'} : note, right \on (7.5,2.5) \\
+            Q : note, left \on (1,1)..(1,8) \\ : region, violet \on (4,6)..(4,7) \\ : region, violet \on (6,7)..(6,8) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:area_domain_graph_counts}
@@ -88,9 +96,9 @@ lengths, and $Q^{+d}=Q+([-d,d]^2\cap\mathbb Z^2)$.
     let $r\ge1$ be an integer, and let $Q_0$ be a rectangle of size at most $r$
     with $Q_0^{+C_{\mathrm{pad}}r}\subseteq Q$. For $X=A\cap Q_0$ and
     $T=(A\cap Q_0^{+C_{\mathrm{pad}}r})\setminus X$,
-    \begin{align}
+    \begin{align*}
         S_\Omega(X\mid T)\le\frac12S_\Omega(X)+C_{\mathrm{buf}}r.
-    \end{align}
+    \end{align*}
     This is~\cite[Lemma~3.2]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
@@ -106,10 +114,10 @@ lengths, and $Q^{+d}=Q+([-d,d]^2\cap\mathbb Z^2)$.
         Entropy.harmonic_weight_ratio_le,
         Entropy.le_tailRadius_of_le}
     Set $D=R+1$. Since $D<D_0$ and $\operatorname{size}(Q)\ge1$,
-    \begin{align}
+    \begin{align*}
         D\operatorname{size}(Q)<D_0\operatorname{size}(Q)
         <\operatorname{dist}_\infty(Q,Z).
-    \end{align}
+    \end{align*}
     Thus $Q$ is safe with integer parameter $D$, and
     Lemma~\ref{thm:area_law_buffer_contours} applies.
     Put $m=\lfloor(C_{\mathrm{pad}}-1)r/D\rfloor$ and

@@ -4,17 +4,18 @@
 Theorem~6.3 of~\cite{Arad2016RigorousRG} asserts that under Assumption~(LD)
 the low-density algorithm returns, with probability at least $1-1/n$, an
 orthonormal set of low-energy matrix product states in time
-$2^{\mathrm{polylog}(n)}$. This section lifts the query-computation,
-valid-oracle, and bond-certified declared-cost framework into the low-density
-algorithm, replaces the untrimmed raw Chebyshev root filter of
-Theorem~\ref{thm:soft_ld_printed_node_tree} by the iterated exact two-local
-affine filter-and-trim loop of~\cite[Figure~\texttt{fig:algo1}]{Arad2016RigorousRG},
-and proves simultaneous high-probability ($>1-1/L$) orthonormal open matrix
-product Ritz accuracy, unconditional matrix product state and matrix product
-operator bond certification at every query, and an unconditional
-quasipolynomial declared query cost for every valid oracle. The declared
-polynomial query costs, exact arithmetic, and valid-oracle scope are recorded
-in~\cite{gap:alvv16_cost_model}.
+$2^{\mathrm{polylog}(n)}$. Here the cost is counted in queries to an oracle for
+operations on tensor networks, each with a declared polynomial cost and exact
+arithmetic~\cite{gap:alvv16_cost_model}. At the root, the affine filter-and-trim loop
+of~\cite[Figure~\texttt{fig:algo1}]{Arad2016RigorousRG} replaces the Chebyshev filter of
+Theorem~\ref{thm:soft_ld_printed_node_tree}.
+
+\begin{tntensors}
+    \tndeclare{M_0,M_1,M_2,M_3}{mpo, yellow}
+    \tndeclare{A_0,A_1,A_2,A_3}{mps, gray}
+    \tndeclare{C_0,C_1,C_2,C_3}{mps, blue, bond[blue,heavy]}
+    \tndeclare{h_{k-1}}{gate, orange, wide=2}
+\end{tntensors}
 
 \begin{lemma}[Exact two-local affine filter, constant MPO bond, and spectral properties]
     \label{lem:alvv_affine_filter_core}
@@ -69,7 +70,13 @@ in~\cite{gap:alvv16_cost_model}.
     where $M_L$ groups $I$ with the bond terms strictly left of the cut, $M_R$
     sums the bond terms strictly right of the cut, and $M_C=-A^{-1}h_{k-1}$ is
     the unique crossing bond. Their operator Schmidt ranks across the cut are
-    at most $1$, $1$, and $q^2$, so
+    at most $1$, $1$, and $q^2$, for $L=9$ and $k=4$
+    \begin{tnmath}
+        \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..9 \\
+                M_L : region, blue, label=below \on (1,1)..(4,1) \\ M_R : region, blue, label=below \on (5,1)..(9,1) \\
+                h_{k-1} : span, orange, label=above \on (4,2)..(5,2) \\ k : cut \on (4.5,.4)..(4.5,1.25) }, \]
+    \end{tnmath}
+    so
     Lemma~\ref{lem:operator_mpo_open_bond_and_operations} yields open matrix
     product operator bond dimension at most $q^2+2$. Nonnegativity and
     $h_i\le I$ imply $0\le H\le(L-1)I\le LI$, giving $0\le\lambda\le L$ for
@@ -308,7 +315,10 @@ in~\cite{gap:alvv16_cost_model}.
     internal cut and have rank one across the join cut, operator composition
     multiplies operator Schmidt ranks across every cut, and applying a matrix
     product operator of bond $B_{\rm op}$ to a matrix product state of bond $b$
-    multiplies the bond bound by at most $B_{\rm op}$
+    multiplies the bond bound by at most $B_{\rm op}$,
+    \begin{tnmath}
+        \[ \tn[left=none, right=none]{ M_0 & M_1 & M_2 & M_3 \\ A_0 & A_1 & A_2 & A_3 } = \tn[left=none, right=none]{ C_0 & C_1 & C_2 & C_3 } \]
+    \end{tnmath}
     (Lemma~\ref{lem:lvv_operator_bond_growth}, transported on $[0,L)$ via
     Lemma~\ref{lem:full_interval_viability}).
 \end{proof}
@@ -494,7 +504,11 @@ in~\cite{gap:alvv16_cost_model}.
     $S_1,S_2$ to a query computation on $[p,r)$. Define the balanced recursive
     merge-tree computation on $[p,r)$ by querying the full leaf space when
     $r-p\le w_{\rm leaf}$ and otherwise recursing on $[p,k)$ and $[k,r)$ with
-    midpoint $k=p+\lfloor(r-p)/2\rfloor$ and applying the long-interval rule.
+    midpoint $k=p+\lfloor(r-p)/2\rfloor$ and applying the long-interval rule,
+    for $[p,r)=[0,5)$ and $w_{\rm leaf}=1$ with the sites as leaves
+    \begin{tnmath}
+        \[ \tree{ ((0 1) (2 (3 4)))_{[0,5)} }. \]
+    \end{tnmath}
     \begin{enumerate}
         \item \emph{Generic evaluation, bond certification, and cost.} Under
               every valid oracle, if the long-interval rule evaluates to an
@@ -930,11 +944,8 @@ in~\cite{gap:alvv16_cost_model}.
     there is a constant $K>0$ such that $\mu\ge a/\log(L+2)$ implies
     $Q\le K\log^6(L+2)\,(\log(\log(L+2)+2))^5$; so both bounds are
     $2^{\mathrm{polylog}(L)}$ for the margins $\mu=\Omega(1/\log n)$ of the
-    source. This formalizes the
-    high-probability accuracy and $2^{\mathrm{polylog}(L)}$ query-complexity
-    bound of~\cite[Theorem~6.3 (\texttt{t:alg2})]{Arad2016RigorousRG} in the
-    declared query-cost model~\cite{gap:alvv16_cost_model},
-    retaining the documented scope restrictions
+    source. This is~\cite[Theorem~6.3 (\texttt{t:alg2})]{Arad2016RigorousRG} in the
+    declared query-cost model~\cite{gap:alvv16_cost_model}, with the scope
     of~\cite{gap:alvv16_low_energy_family_scope,gap:alvv16_efficient_low_density_agsp}.
 \end{theorem}
 \begin{proof}\leanok

@@ -1,26 +1,19 @@
 \section{Polynomial query complexity for gapped degenerate and unique frustration-free ground spaces}
 \label{sec:alvv_dg_ff_query_cost}
 
-Theorems~6.1 (\texttt{t:alg1}) and~6.2 (\texttt{t:unique}) of
-Arad, Landau, Vazirani and Vidick~\cite{Arad2016RigorousRG} establish
-polynomial-time matrix product state algorithms for gapped nearest-neighbour
-chains with polynomially degenerate ground spaces (running time
-$n^{\widetilde O(\gamma^{-2})}$) and for frustration-free chains with a unique
-ground state (universal polynomial degree independent of $(q,\gamma)$). This
-section establishes both theorems in the valid-oracle bond-certified query
-model of Definition~\ref{def:alvv_query_model}. For gapped degenerate ground
-spaces, each internal node replaces sample-once interleaved trimming by
-$R=c+1$ sequential factor-$D$ sample--improve--trim macro-rounds using only
-length-$1$ words of the fourth-order soft-truncated \textsc{Generate} family;
-this circumvents the fourth-order soft-truncation versus interleaved-trimming
-obstruction at~\cite[lines~1801--1805]{Arad2016RigorousRG} recorded
-in~\cite{gap:alvv16_approximation_parameters} while keeping the polynomial
-degree $\widetilde O(\gamma^{-2})$. For unique frustration-free ground states,
-each internal node invokes the length-independent half-scale frustration-free
-\textsc{Generate} operation of Definition~\ref{def:alvv_query_model}, yielding
-nearly linear merge-tree bond dimension $O((L+2)^{1+\varepsilon})$, nearly
-quintic merge-tree cost $O((L+2)^{5+\varepsilon})$, and universal
-$(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
+Two theorems of Arad, Landau, Vazirani and Vidick~\cite{Arad2016RigorousRG} are proved
+here in the query model of Definition~\ref{def:alvv_query_model}. For gapped
+nearest-neighbour chains with polynomially degenerate ground spaces (Theorem~6.1,
+\texttt{t:alg1}) the cost is $n^{\widetilde O(\gamma^{-2})}$. Each node of the merge tree
+does $R=c+1$ rounds of sampling, one application of the soft-truncated
+\textsc{Generate} family, and trimming, in place of one sampling followed by interleaved
+trimming, whose obstruction
+at~\cite[lines~1801--1805]{Arad2016RigorousRG} is recorded
+in~\cite{gap:alvv16_approximation_parameters}. For frustration-free chains with a unique
+ground state (Theorem~6.2, \texttt{t:unique}) the family of
+Definition~\ref{def:alvv_query_model} does not depend on the length, and the degree of the
+polynomial, $6p_\delta+18$, depends neither on $q$ nor on
+$\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 
 \begin{theorem}[Gapped Step~3 affine filter-and-trim refinement and subpolynomial reference-bond envelope]
     \label{thm:alvv_dg_affine_filter_refinement}
@@ -154,9 +147,12 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     dimension caps $Q_j=D^2s_j$ ($0\le j\le c$). Starting from an interval
     subspace $W_0$ of dimension at most $Q_0=D^2\cdot D^c s$, each macro-round
     $j<R$ applies one independent Haar coordinate $u_j$ to sample $s_j$ vectors
-    from $W_j$, applies the length-$1$ operator family $F$ (producing dimension
-    at most $Ds_j$), and collectively trims at radius $\xi$ to obtain
-    $W_{j+1}$:
+    from $W_j$, applies the length-$1$ operator family $F$, and collectively trims at
+    radius $\xi$:
+    \begin{tnmath}
+        \[ \diagram[gap=4, rowgap=.2]{ W_j & Y_j & \sum_iF_iY_j & W_{j+1} \\ \dim\le D^2s_j & \dim\le s_j & \dim\le Ds_j & \dim\le Ds_j \\
+            u_j \wire (1,2), (2,2) : -> \\ F \wire (2,2), (3,2) : -> \\ \operatorname{Trim}_\xi \wire (3,2), (4,2) : -> } \]
+    \end{tnmath}
     \begin{enumerate}
         \item Every prefix of $m\le c$ macro-rounds produces a subspace $W_m$
               of dimension at most $Q_m=D^2s_m$, and after all $R=c+1$ rounds
@@ -452,11 +448,9 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \end{enumerate}
     The case $m=1$ is the probability in the statement of the source, and larger $m$ its
     footnote on the probability $1-1/\mathrm{poly}(n)$.
-    This formalizes the high-probability accuracy and $n^{\widetilde O(\gamma^{-2})}$
-    query-complexity bound of~\cite[Theorem~6.1 (\texttt{t:alg1})]{Arad2016RigorousRG}
+    This is~\cite[Theorem~6.1 (\texttt{t:alg1})]{Arad2016RigorousRG}
     in the declared query-cost model~\cite{gap:alvv16_cost_model}, with the
-    iterated factor-$D$ macro-round repair recorded
-    in~\cite{gap:alvv16_approximation_parameters}.
+    rounds of~\cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_ld_canonical_tree_output}
@@ -673,8 +667,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
               $|\langle z,\Gamma\rangle|\ge 1-\delta$, mutual $\delta/2$-closeness
               to $\mathbb C\Gamma$, and energy at most $\delta$.
     \end{enumerate}
-    This formalizes the high-probability accuracy and universal-degree
-    polynomial query-complexity bound of~\cite[Theorem~6.2 (\texttt{t:unique})]{Arad2016RigorousRG}
+    This is~\cite[Theorem~6.2 (\texttt{t:unique})]{Arad2016RigorousRG}
     in the declared query-cost
     model~\cite{gap:alvv16_cost_model,gap:alvv16_unique_ground_state_tree}.
 \end{theorem}

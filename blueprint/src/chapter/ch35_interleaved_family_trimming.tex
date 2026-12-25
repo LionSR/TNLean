@@ -1,13 +1,15 @@
 \section{Actual interleaved family applications and collective trims}
+\begin{tntensors}
+    \tndeclare{K}{gate, gray, wide=2}
+    \tndeclare{F_i}{gate, blue}
+    \tndeclare{R_i}{gate, green}
+    \tndeclare{s,\varphi}{state, gray}
+\end{tntensors}
 
-The lemmas below construct the current-space operation at every round and
-bound its viability, dimension and recorded ranks under explicit numerical
-budgets. Independent truncation and polynomial scales also construct actual
-physical families and a common reference at the required small accuracy.
-Section~\ref{sec:alvv_sample_once_ds2_tree} combines these ingredients into
-the single-base sample-once canonical product-Haar hierarchy, whose same
-successful root yields literal refinement, regional energy estimates, and the
-polynomial MPS Ritz conclusion.
+Each round applies an operator family to the current space and trims the result.
+Section~\ref{sec:alvv_sample_once_ds2_tree} uses such rounds, after one Haar
+sampling step at every node, to build a tree whose root gives the ground space,
+regional energy estimates and matrix product states of polynomial bond.
 
 \begin{lemma}[One actual family image and interval trim]
     \label{lem:interval_family_trim_step}
@@ -25,9 +27,8 @@ polynomial MPS Ritz conclusion.
     $U$ an MPS of bond at most $D\ge1$. Suppose $S$ is $\delta$-viable for
     $T$, where $0\le\delta<1$.
 
-    Apply the actual family to $S$, giving $V=\sum_iF_iS$, and collectively
-    trim an orthonormal basis of that actual space at threshold $\xi>0$.
-    Write $S'$ for the resulting space. It has dimension at most
+    Put $V=\sum_iF_iS$, collectively trim an orthonormal basis of $V$ at threshold
+    $\xi>0$, and write $S'$ for the resulting space. It has dimension at most
     $N\dim S$ and at most that many recorded spanning vectors, each with
     weighted internal-cut rank $\xi^2\operatorname{SR}(v)\le N\dim S$.
     For every $\theta>0$, put $m=\max\{r-p-1,0\}$ and
@@ -38,19 +39,21 @@ polynomial MPS Ritz conclusion.
         +(1+\theta^{-1})\varepsilon.
         \label{eq:interval_family_trim_error}
     \end{align}
-    The actual space $S'$ is $E(\delta)$-viable for that same $T$.
+    The space $S'$ is $E(\delta)$-viable for that same $T$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv-interval-reference-weighted,lem:interval_recorded_generator_bounds}
-    The exact tensor decomposition gives
-    $K(S\otimes\mathcal H_{\rm out})\subseteq
-        V\otimes\mathcal H_{\rm out}$.
-    Normalized projection error reduction therefore makes $V$
-    $f(\delta)$-viable. Apply the weighted target-relative reference
-    estimate to its actual orthonormal basis and actual trim. The reference
-    rank is $D^2$, since the whole exterior is retained. The image span
-    has dimension at most $N\dim S$, and trimming does not increase it.
-    The recorded-rank theorem applies to the actual trimmed basis vectors.
+    For $s\in S$ and $\varphi\in\mathcal H_{\rm out}$,
+    \begin{tnmath}
+        \[ \tn[up={{[p,r)},\text{out}}]{ K & \\ s & \varphi } = \sum_{i=1}^N \tn[up={{[p,r)},\text{out}}]{ F_i & R_i \\ s & \varphi }, \qquad F_is\in V, \]
+    \end{tnmath}
+    so $K(S\otimes\mathcal H_{\rm out})\subseteq
+        V\otimes\mathcal H_{\rm out}$, and normalized projection error reduction
+    makes $V$ $f(\delta)$-viable. Apply the weighted target-relative reference
+    estimate to the orthonormal basis of $V$ and its trim; the reference rank is
+    $D^2$, since the whole exterior is retained. The image span has dimension at
+    most $N\dim S$, trimming does not increase it, and the recorded-rank theorem
+    applies to the trimmed vectors.
 \end{proof}
 
 \begin{lemma}[Every round of the literal interleaved iteration]
@@ -63,7 +66,7 @@ polynomial MPS Ritz conclusion.
         TNLean.MPS.AreaLaw.isViable_intervalFamilyTrimIterate_of_tensor_decomposition}
     \leanok
     Retain one fixed target, reference, operator family and threshold as
-    in Lemma~\ref{lem:interval_family_trim_step}. Starting at the actual
+    in Lemma~\ref{lem:interval_family_trim_step}. Starting at the
     initial space $S_0$, define
     \begin{align}
         S_{j+1}=\operatorname{Trim}_{\xi}
@@ -72,24 +75,19 @@ polynomial MPS Ritz conclusion.
     \end{align}
     Then $\dim S_j\le N^j\dim S_0$. Every positive iterate has at most
     $N^j\dim S_0$ recorded spanning vectors, each satisfying the same
-    bound on its weighted internal-cut rank. These are bounds for the
-    recorded vectors, not for their entire span.
+    bound on its weighted internal-cut rank.
 
     Suppose $0\le\delta_j<1$ and $E(\delta_j)\le\delta_{j+1}$ for every
-    $j$, and suppose $S_0$ is $\delta_0$-viable for $T$. Then every actual
-    $S_j$ is $\delta_j$-viable for the same target.
-    The recursive assignment in (\ref{eq:interval_family_actual_iterates})
-    is the local correction documented in
-    \cite{gap:alvv16_approximation_parameters}; it does not reapply the
-    family to the unchanged initial sample.
+    $j$, and suppose $S_0$ is $\delta_0$-viable for $T$. Then every
+    $S_j$ is $\delta_j$-viable for $T$.
+    That each round acts on the current space, and not on the initial sample, is
+    the local correction in \cite{gap:alvv16_approximation_parameters}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:interval_family_trim_step}
-    Induct on $j$, applying the actual one-step theorem each time.
-    Dimension multiplies by at most $N$; the positive-iterate recorded
-    vectors are exactly the output of the last collective trim.
-    Viability follows from $E(\delta_j)\le\delta_{j+1}$ and monotonicity
-    in the allowed error.
+    Induct on $j$ with Lemma~\ref{lem:interval_family_trim_step}: the dimension
+    multiplies by at most $N$, and viability follows from
+    $E(\delta_j)\le\delta_{j+1}$ and monotonicity in the allowed error.
 \end{proof}
 
 \begin{lemma}[Reference budgets for every actual interleaved round]
@@ -106,13 +104,9 @@ polynomial MPS Ritz conclusion.
         \le\delta_{j+1}.
         \label{eq:interval_family_reference_envelope}
     \end{align}
-    Every literal iterate then has the viability and dimension bounds
-    of that lemma, with its actual weighted recorded ranks.
-
-    These are target-relative reference budgets. If $T$ is a clipped
-    low-energy space, its comparison with the original ground space is a
-    separate accuracy condition. No fixed constant comparison error is
-    silently absorbed into these small-overlap budgets.
+    Every iterate then has the viability, dimension and rank bounds of that lemma.
+    If $T$ is a clipped low-energy space, its closeness to the original ground
+    space is a separate condition.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:interval_family_trim_iterates}
@@ -181,7 +175,7 @@ polynomial MPS Ritz conclusion.
     local terms are positive contractions, with distinct lowest spectral
     values and gap lower bound $\gamma>0$. Put $r=\dim G$ and
     $g=\min\{\gamma,1\}$. For every $0<a\le1$, let $\tau=a^2/2^{20}$.
-    There is an actual space $U$ of dimension $r$, mutually $\tau$-close
+    There is a space $U$ of dimension $r$, mutually $\tau$-close
     to $G$, whose every vector is an MPS of bond $D_{\rm ref}=r^2B$.
     A universal $K_{\rm ref}>0$ bounds $B\ge1$ by
     \begin{align}
@@ -215,17 +209,14 @@ polynomial MPS Ritz conclusion.
     the parent property.
 
     There is one fixed merge operation whose value at every such pair of
-    children is an actual successful candidate. Its balanced interval
-    recursion has $P_{[p,r)}$ at every valid interval. The candidate index
-    and the equality with the chosen parent operation are retained.
-    No measurable dependence on the children is asserted.
+    children is a successful candidate. Its balanced interval recursion has
+    $P_{[p,r)}$ at every valid interval.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:balanced_interval_invariant}
-    Choose one successful candidate for every valid pair of children
-    satisfying $P$. Define the operation by that candidate on such pairs,
-    and arbitrarily outside them. The candidate identity and parent
-    property follow from the chosen witness. Apply the interval induction.
+    Choose one successful candidate for every valid pair of children satisfying
+    $P$, define the operation arbitrarily on other pairs, and apply the interval
+    induction.
 \end{proof}
 
 \subsection{Borel projections of the literal finite iteration}
@@ -238,24 +229,22 @@ polynomial MPS Ritz conclusion.
         TNLean.MPS.AreaLaw.measurableSet_isViable_intervalFamilyTrimIterate}
     \leanok
     Fix an interval, an operator family and the collective-trimming
-    threshold. The actual orthonormal-basis step of
+    threshold. The orthonormal-basis step of
     Lemma~\ref{lem:interval_family_trim_step} agrees with the canonical
-    range trim of its actual family-image projection. Hence a constructed
-    initial space with Borel actual projection has a Borel actual
-    projection after every finite number of literal rounds. Its true
+    range trim of its family-image projection. Hence a constructed
+    initial space with Borel projection has a Borel
+    projection after every finite number of rounds. Its true
     viability event is Borel for every fixed global target and real
     error, retaining the whole interval exterior. Empty families, zero
     spaces and zero rounds are included.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:interval_family_trim_step,lem:interval_family_trim_iterates}
-    The actual family-image projection is the joint support of the
+    The projection onto the family image is the joint support of the
     operators times the current projection, and is Borel. The canonical
-    range trim is Borel across rank changes. Basis invariance identifies
-    this trim with the original step using its chosen orthonormal basis.
-    Apply induction to the existing recursion, which uses the preceding
-    current space and trims at every successor. The true tensor-coordinate
-    viability test gives the final event assertion.
+    range trim is Borel across rank changes, and by basis invariance it is the
+    step with the chosen orthonormal basis. Induct on the rounds; the viability
+    test in tensor coordinates is Borel.
 \end{proof}
 
 \begin{definition}[Canonical sampling followed by the literal iteration]
@@ -265,11 +254,11 @@ polynomial MPS Ritz conclusion.
     \leanok
     Fix the interval configuration space $\C^C$, where $d=|C|$, and the
     prescribed coordinate equivalence $e:\{1,\ldots,d\}\simeq C$.
-    Let $\Omega_C=\prod_{j=0}^d U(j)$. For an actual candidate space $W$,
-    relabel its actual orthogonal projection to a matrix on $\C^d$ and
+    Let $\Omega_C=\prod_{j=0}^d U(j)$. For a candidate space $W$,
+    relabel its orthogonal projection to a matrix on $\C^d$ and
     take the canonical range-basis sample using the actual-rank coordinate
     of $\omega\in\Omega_C$. Retain its first $\min(s,\dim W)$ columns and
-    carry this sample back through $e$. Apply the existing literal
+    carry this sample back through $e$. Apply the existing
     interleaved iteration, with fixed family and threshold, for
     $\lceil\log_D(D^2s)\rceil$ rounds when $D\ge2$ and $s\ge1$.
     This retains the corrected integer count and current-space assignment
@@ -282,8 +271,8 @@ polynomial MPS Ritz conclusion.
         TNLean.MPS.AreaLaw.measurableSet_isViable_canonicalSampledIntervalInterleavedTrim}
     \leanok
     Fix the family, threshold, nominal sample bound and number of rounds
-    before the candidate and unitary variables. If the actual projection
-    of $W(x)$ is Borel, then the actual projection of the preceding
+    before the candidate and unitary variables. If the projection
+    of $W(x)$ is Borel, then the projection of the preceding
     canonical sampled parent is jointly Borel in $(x,\omega)$. For every
     fixed global target $G$ and real error $\delta$, the event that this
     exact parent is $\delta$-viable for $G$ is Borel, with the whole parent
@@ -291,17 +280,12 @@ polynomial MPS Ritz conclusion.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_sampled_interval_interleaved_parent,lem:borel_literal_interval_family_trim_iterates}
-    Fixed coordinate relabeling of the actual candidate projection is
-    continuous. The canonical sampled projection is jointly Borel across
-    rank changes, and its transport back to the interval is a fixed
-    coordinate isometry. Apply the preceding finite-iteration theorem
-    and the original viability test to the fixed global target.
+    Relabeling the coordinates of the projection of $W(x)$ is continuous, the
+    canonical sampled projection is jointly Borel across rank changes, and its
+    transport back to the interval is a fixed isometry. Apply
+    Lemma~\ref{lem:borel_literal_interval_family_trim_iterates}.
 \end{proof}
 
-These results prove measurability of the actual finite parent construction.
-They do not assume that an arbitrary varying orthonormal-basis selection
-is measurable, and do not assert an adaptive success probability or a
-running-time bound.
 
 \subsection{Unconditional output size and uniform true parent failure}
 
@@ -313,17 +297,15 @@ running-time bound.
     candidate $W$ and every seed, the canonical sampled interleaved parent
     has dimension at most $M=D^6s^3$. It has at most $M$ recorded generators,
     each with weighted internal-cut Schmidt rank at most $M$.
-    No viability assumption on $W$ or its sample is needed. This is a
-    bound on the recorded generators, not on the Schmidt rank of their
-    entire span.
+    No viability of $W$ or its sample is needed. The bound is on the recorded
+    generators, not on their span.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_sampled_interval_interleaved_parent,lem:interval_family_trim_iterates}
-    The transported sample has dimension at most $s$ for every seed.
-    At the fixed count $k=\lceil\log_D(D^2s)\rceil$, the numerical profile
-    gives $N^ks\le D^6s^3$. Apply the existing dimension and recorded-rank
-    bounds of the literal iteration. The count is positive, so the final
-    recorded family has undergone an actual collective trim.
+    The sample has dimension at most $s$, and at
+    $k=\lceil\log_D(D^2s)\rceil$ one has $N^ks\le D^6s^3$. Apply the dimension
+    and recorded-rank bounds of the iteration; $k$ is positive, so the final
+    family has been trimmed.
 \end{proof}
 
 \subsection{Unconditional profiles throughout the sampled tree}
@@ -358,10 +340,8 @@ running-time bound.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:canonical_interleaved_parent_unconditional_profile,lem:full_short_interval_dimension_rank_bounds}
-    Apply the existing balanced-recursion invariant. A short leaf is its
-    actual full space. Every long parent is its actual canonical sample
-    and literal interleaved trim, which has the unconditional profile for
-    arbitrary children. No separate tree recursion is introduced.
+    Apply the balanced-recursion invariant: a short leaf is its full space, and
+    every long parent has the profile for arbitrary children.
 \end{proof}
 
 \subsection{Joint success for the actual physical sampled tree}
@@ -371,10 +351,18 @@ running-time bound.
     \lean{TNLean.MPS.AreaLaw.canonicalIntervalSamplingTreeGood}
     \leanok
     For fixed families, radius, global target and root interval $[p,r)$,
-    let $\mathcal G$ be the event that the literal sampled retained space
+    let $\mathcal G$ be the event that the sampled retained space
     is $\delta$-viable at the root and at every internal interval of its
-    actual midpoint subdivision. No condition is imposed on other
+    midpoint subdivision. No condition is imposed on other
     overlapping intervals.
+    For a root of eight sites with leaves of two sites, $s=p+4$, the internal
+    intervals are
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..8 \\
+                {[p,r)} : span, label=above \on (1,3)..(8,3) \\
+                {[p,s)} : span, label=above \on (1,2)..(4,2) \\
+                {[s,r)} : span, label=above \on (5,2)..(8,2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Measurability of true joint success]
@@ -385,7 +373,7 @@ running-time bound.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_interval_sampling_tree_good,lem:independent_interval_tree_sections,lem:borel_canonical_sampled_interval_interleaved_parent}
-    Each actual retained-space viability event is Borel. Intersect the
+    Each retained-space viability event is Borel. Intersect the
     root event with those for the finite list of its internal intervals.
 \end{proof}
 
@@ -1029,7 +1017,7 @@ extraction.
     and the Borel $(L-1)\beta$ failure bound~(\ref{eq:ch35_so_tree_failure}) hold at $\xi$,
     and for every product Haar choice in the joint success event $\mathcal{G}$, letting
     $S_0$ be its root space on $[0, L)$, $W_0$ its native full-chain image,
-    $S$ the $n$-step literal raw-filter-and-trim iterate of $S_0$ under $K_{\mathrm{raw}}$
+    $S$ the $n$-step raw-filter-and-trim iterate of $S_0$ under $K_{\mathrm{raw}}$
     at radius $\xi$, $W$ the native image of $S$, and $R \le W$ the $r$-dimensional Ritz
     subspace of $H$ compressed to $W$, we have:
     \begin{enumerate}
@@ -1039,9 +1027,9 @@ extraction.
               $\dim R = r$, both directed errors between $G$ and $R$ are at most $\eta / 2$,
               and every vector of $R$ is an open MPS of bond at most $B_{\mathrm{out}}$.
     \end{enumerate}
-    This combines the sample-once interleaved $D s^2$ tree with the normalized final-filter
-    analysis of~\cite{gap:alvv16_final_filter_gain} under the scope recorded
-    in~\cite{gap:alvv16_approximation_parameters}.
+    The final filter is analysed with normalization, as
+    in~\cite{gap:alvv16_final_filter_gain}, under the scope
+    of~\cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:alvv_sample_once_ds2_tree_failure,lem:alvv_sample_once_scalar_bounds,lem:physical_dg_automatic_refinement,lem:full_interval_viability,lem:physical_dg_native_root_filter_trim,lem:full_interval_trim_native_mps}
@@ -1073,11 +1061,10 @@ extraction.
 \subsection{Uniform polynomial bond, recursive energy estimation, and printed final refinement}
 \label{sec:alvv_sample_once_output}
 
-We next combine the sample-once interleaved $D s^2$ tree with uniform polynomial bond
-scaling (including the universal $C_{\deg} U_0^{10}/g^2$ control on both degree and
-logarithmic prefactor), simultaneous recursive regional energy estimation using the same
-node families, and the literal printed iteration count for $\delta$-closeness in final
-refinement.
+The tree of the last section has polynomial bond dimension, with degree and
+logarithmic prefactor at most $C_{\deg} U_0^{10}/g^2$; the same node families
+estimate the regional energies; and the printed iteration count suffices for
+$\delta$-closeness.
 
 \begin{lemma}[Uniform polynomial bond for the single-base sample-once output]
     \label{lem:alvv_sample_once_scalar_polynomial_bound}
@@ -1182,8 +1169,8 @@ refinement.
         \item on every long interval $J = [l, r)$ in the balanced merge list with midpoint
               $\mathrm{mid} = l + \lfloor(r - l)/2\rfloor$, $e(l, r)$ has width $49/16$,
               any short child has exact width $0$, and $e(l, r)$ is realized from the child
-              estimates $e(l, \mathrm{mid})$, $e(\mathrm{mid}, r)$ and the actual sample-once
-              child spaces by the literal raw soft-compression update of the same family $F_J$
+              estimates $e(l, \mathrm{mid})$, $e(\mathrm{mid}, r)$ and the sample-once
+              child spaces by the raw soft-compression update of the same family $F_J$
               on collars of width $\ell$.
     \end{enumerate}
 \end{lemma}
@@ -1245,7 +1232,7 @@ refinement.
               conclusions of Lemma~\ref{lem:alvv_sample_once_root_energy};
         \item a $3/200$-close native root $W_0$ of all-span open-MPS bond at most
               $B_{\mathrm{out}}$;
-        \item the $n$-step literal raw-filter-and-trim iterate $S$ ($\dim S \le M \le D s^2$)
+        \item the $n$-step raw-filter-and-trim iterate $S$ ($\dim S \le M \le D s^2$)
               whose native image $W$ is $\rho$-close to $G$ and whose $r$-dimensional Ritz
               subspace $R \le W$ is mutually $\eta/2$-close to $G$ with all-span open-MPS
               bond at most $B_{\mathrm{out}}$.
@@ -1317,7 +1304,7 @@ refinement.
     \end{align}
     and $B_{\mathrm{out}} \le C((L + 1)(r + 1)(1 + \delta^{-1}))^{k_{\mathrm{poly}}}$ whenever
     $(L + 1)^{-2} \le \beta$. For every product-Haar choice in $\mathcal{G}$, letting
-    $S$ be the $n_{\mathrm{printed}}$-step literal raw-filter-and-trim iterate of the root
+    $S$ be the $n_{\mathrm{printed}}$-step raw-filter-and-trim iterate of the root
     $S_0$ under $K_{\mathrm{raw}} = I - \|H\|^{-1} H$ at radius $\xi$ and $W$ its native
     full-chain image, we have $n_{\mathrm{printed}} > 0$, $\dim S \le M \le D s^2$, $W$ is
     $\delta$-close to $G$ (equivalently $S$ is $\delta$-viable for $G$), and every vector of

@@ -1,21 +1,18 @@
 \section{Chebyshev improvement of physical viability}
 
-Use the supplied windows and core operator of
-Lemma~\ref{thm:physical_polynomial_tensor_family}. In particular,
-$a+2\ell\le b$, $b+2\ell\le L-1$, $\ell\ge1$, $q\ge2$ and $k\ge1$;
+In the setting of Lemma~\ref{thm:physical_polynomial_tensor_family},
+$a+2\ell\le b$, $b+2\ell\le L-1$, $\ell\ge1$, $q\ge2$ and $k\ge1$, and
 $W^L_r,W^R_r$ have the stated two-site supports. The core is an operator $M$ on
 $K=[a+2\ell,b+1)$ with paired open-boundary bond bound $B\ge0$, placed
-identically on the chain as $P_M$. Retain $J,D,\mathcal B,\mathcal H_M,
-    \mathcal H_E$ and $\mathcal U$ from (\ref{eq:physical_tensor_bounds}) and its
-context.
+identically on the chain as $P_M$. The notation $J,D,\mathcal B,\mathcal H_M,
+    \mathcal H_E$ and $\mathcal U$ is that of (\ref{eq:physical_tensor_bounds}).
 
 A subspace $S\subseteq\mathcal H_M$ is $\delta$-viable for
 $G\subseteq\mathcal H_M\otimes\mathcal H_E$ when
 $\|P_{S\otimes\mathcal H_E}g\|^2\ge(1-\delta)\|g\|^2$ for every $g\in G$.
-The closed spectral conditions and the requirement $\delta<1$ below are
-recorded in \cite{gap:alvv16_spectral_projector_boundary}.
-The norm estimate for the Chebyshev filter requires no positivity of its
-unsquared polynomial~\cite{gap:alvv16_chebyshev_filter_positivity}.
+The spectral conditions are closed, and $\delta<1$ is required,
+see \cite{gap:alvv16_spectral_projector_boundary}. The Chebyshev polynomial itself
+need not be positive~\cite{gap:alvv16_chebyshev_filter_positivity}.
 
 \begin{lemma}[A common family for Chebyshev viability improvement]
     \label{thm:physical_chebyshev_viability}
@@ -24,11 +21,10 @@ unsquared polynomial~\cite{gap:alvv16_chebyshev_filter_positivity}.
     \uses{thm:physical_aeval_fin_middle_family,thm:physical_polynomial_tensor_family}
     Let $W_0,\ldots,W_{N-1}$, $N\le D^2$, be the common family of
     Lemma~\ref{thm:physical_aeval_fin_middle_family} on $\mathcal C(J)$, each
-    member with natural open-boundary bond bound $\mathcal B$. It is chosen
-    before every supported exterior pair, every spectral choice and every input
-    subspace below.
-    After supplying $P_L,P_R$ supported on $\lbrack 0,a+1)$ and $\lbrack b+2\ell,L)$,
-    define the actual Hamiltonian $H$ by
+    member with natural open-boundary bond bound $\mathcal B$, chosen
+    before all of the following data.
+    For $P_L,P_R$ supported on $\lbrack 0,a+1)$ and $\lbrack b+2\ell,L)$,
+    define the Hamiltonian $H$ by
     (\ref{eq:physical_tensor_hamiltonian}) and put
     $H_m=\mathcal U H\mathcal U^*$.
     Suppose $H_m$ is self-adjoint and put
@@ -58,7 +54,7 @@ unsquared polynomial~\cite{gap:alvv16_chebyshev_filter_positivity}.
         V      & \text{ is }\frac{\Delta}{(1-\delta)^2}\text{-viable for }G.
         \label{eq:physical_chebyshev_conclusion}
     \end{align}
-    These are supporting consequences for the spectral filtering and
+    This is used for the spectral filtering and
     error-reduction arguments in \cite{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok

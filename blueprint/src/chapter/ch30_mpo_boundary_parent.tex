@@ -10,16 +10,22 @@
 \section{Canonical parents for adjoint-closed boundary ranges}
 \label{sec:glm_boundary_parent}
 
-For an operator tensor $T$ of bond dimension $\chi$, write
-$\mathcal R_L(T)=\{O^L_{T,X}:X\in\MN{\chi}\}$ and
-$\mathcal C(T)=\{X:XT^{ij}=T^{ij}X\text{ for every }i,j\}$.
-The coefficient convention is
-\begin{align}
-    O^L_{T,X}(\sigma,\tau)
-     & =\tr(XT^{\sigma_0\tau_0}\cdots T^{\sigma_{L-1}\tau_{L-1}}),
-    \notag
-\end{align}
-where the empty product is the virtual identity.
+\begin{tntensors}
+    \tndeclare{T,U,V,T_a}{mpo, orange, bond[orange]}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X,E_{ba}X,E_{ab},Q_a}{matrix, red}
+    \tndeclare{J_a^*}{matrix, taper-left, violet, bond[orange]}
+    \tndeclare{J_a}{matrix, taper-right, violet, bond[orange]}
+    \tndeclare{B}{gate, green}
+\end{tntensors}
+For an operator tensor $T$ of bond dimension $\chi$ and $X\in\MN{\chi}$, put
+\begin{tnmath}
+    \[ O^L_{T,X}(\sigma,\tau) = \tn[trace]{ X & T : up=\sigma_0, down=\tau_0 & \cdots & T : up=\sigma_{L-1}, down=\tau_{L-1} }, \]
+\end{tnmath}
+$\mathcal R_L(T)
+=\{O^L_{T,X}:X\in\MN{\chi}\}$ and
+$\mathcal C(T)=\{X:XT^{ij}=T^{ij}X\text{ for every }i,j\}$;
+the empty product of letters is the virtual identity.
 For a state tensor $A$ of bond dimension $D$, let $P_L$ be the
 orthogonal projection onto $\mathcal S_A^L$ and put $h_L=I-P_L$.
 Following \cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}, the
@@ -34,12 +40,15 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
     \leanok
     \uses{def:mpdo_commuting_boundary,def:mpdo_cyclic_window_complement_coordinates}
     In prefix--suffix coordinates of lengths $L,K$, every virtual boundary $X$
-    satisfies
-    \begin{align}
-        O^{L+K}_{T,X}
-         & =\sum_{a,b=0}^{\chi-1}O^L_{T,E_{ba}X}\otimes O^K_{T,E_{ab}}.
-        \label{eq:glm_parent_cut}
-    \end{align}
+    satisfies, with $U$ and $V$ the tensors of the words on the two intervals,
+    \begin{tnmath}
+        \begin{align}
+            O^{L+K}_{T,X}
+             & = \sum_{a,b=0}^{\chi-1}O^L_{T,E_{ba}X}\otimes O^K_{T,E_{ab}}, \label{eq:glm_parent_cut} \\
+            \tn[trace]{ X & U : up=\sigma_W, down=\tau_W & V : up=\sigma_C, down=\tau_C }
+             & = \sum_{a,b=0}^{\chi-1}\, \tn[trace]{ E_{ba}X & U : up=\sigma_W, down=\tau_W }\; \tn[trace]{ E_{ab} & V : up=\sigma_C, down=\tau_C }. \notag
+        \end{align}
+    \end{tnmath}
     Empty prefixes and suffixes are allowed. If $X\in\mathcal C(T)$,
     simultaneous cyclic rotation of two equal-length physical words leaves
     their boundary-weighted trace unchanged. Hence, for $0\leq L\leq N$
@@ -50,54 +59,18 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
 \begin{proof}
     \leanok
     \uses{lem:mpo_eval_word_append}
-    If $U,V$ are the virtual word matrices on the two intervals, then
-    \begin{align}
-        \tr(XUV)
-         & =\sum_{a,b}(XU)_{ab}V_{ba}
-        =\sum_{a,b}\tr(E_{ba}XU)\tr(E_{ab}V).
-        \label{eq:glm_parent_trace_cut}
-    \end{align}
-    Word evaluation factors over concatenation, giving
-    (\ref{eq:glm_parent_cut}). For a one-site cyclic rotation, let
-    $B$ be the first tensor letter and $V$ the remaining word matrix.
-    Then $\tr(XVB)=\tr(BXV)=\tr(XBV)$, since $BX=XB$.
+    The two bonds between the words are cut by
+    $\tr(XUV)=\sum_{a,b}(XU)_{ab}V_{ba}$, which is
+    (\ref{eq:glm_parent_cut}).
+    For a one-site cyclic rotation, let
+        $V$ be the word matrix of all letters but the first. Since $X$ commutes with every letter,
+        \begin{tnmath}
+            \[ \tn[trace]{ X & V & T } = \tn[trace]{ T & X & V } = \tn[trace]{ X & T & V }. \]
+        \end{tnmath}
     Induction on the number of rotations places any cyclic window first,
     including one that wraps around the end of the chain, and the same
     matrix-unit expansion applies.
 \end{proof}
-
-\begin{center}
-    \tenkzkernel
-    % Formula: (\ref{eq:glm_parent_trace_cut}), coefficientwise in the
-    % grouped physical indices (sigma_W,sigma_C;tau_W,tau_C).
-    % Ink-to-index map: a box M has west virtual row index p and east
-    % virtual column index q, hence coefficient M_{pq}. Adjacent east/west
-    % legs are contracted; the periodic closure contracts the final east
-    % leg with the first west leg. Thus left-to-right X,U,V gives tr(XUV).
-    % U=T^{sigma_W,tau_W} and V=T^{sigma_C,tau_C} are ordered products.
-    % North physical legs are output/row configurations sigma; south legs
-    % are input/column configurations tau. Each grouped leg has dimension
-    % d^L or d^K. The boundary boxes have virtual legs only.
-    % On the right, tr(E_{ba}XU)=(XU)_{ab} and tr(E_{ab}V)=V_{ba}.
-    % The two separate periodic rows are tensor factors, not composition.
-    % Boundary signature on both sides, with grouped physical indices:
-    % physical-north=2, physical-south=2, virtual-west=0, virtual-east=0.
-    \begin{tenkz}[rows={op}, cols=3, boundary=periodic]
-        \tn[skin=box,ports={180:virtual,0:virtual}]{X} &
-        \tn[skin=mpo,ports={180:virtual,0:virtual,90:physical:$\sigma_W$,270:physical:$\tau_W$}]{U} &
-        \tn[skin=mpo,ports={180:virtual,0:virtual,90:physical:$\sigma_C$,270:physical:$\tau_C$}]{V}
-    \end{tenkz}
-    \quad $=\displaystyle\sum_{a,b=0}^{\chi-1}$ \quad
-    \begin{tenkz}[rows={op}, cols=2, boundary=periodic]
-        \tn[skin=box,ports={180:virtual,0:virtual}]{E_{ba}X} &
-        \tn[skin=mpo,ports={180:virtual,0:virtual,90:physical:$\sigma_W$,270:physical:$\tau_W$}]{U}
-    \end{tenkz}
-    \quad $\otimes$ \quad
-    \begin{tenkz}[rows={op}, cols=2, boundary=periodic]
-        \tn[skin=box,ports={180:virtual,0:virtual}]{E_{ab}} &
-        \tn[skin=mpo,ports={180:virtual,0:virtual,90:physical:$\sigma_C$,270:physical:$\tau_C$}]{V}
-    \end{tenkz}
-\end{center}
 
 \begin{lemma}[Commutation from an invariant star algebra]
     \label{thm:glm_parent_invariant_star_algebra}
@@ -147,8 +120,6 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
     $h_LO^L_{T,Y}=O^L_{T,Y}h_L$. The same orthogonal reduction gives
     $P_LO^L_{T,Y}=O^L_{T,Y}P_L$. Identifying the configuration space
     with the orthonormal basis gives the stated coordinate forms.
-    Adjoining the ambient identity does not require a represented support
-    projection to equal the ambient identity.
 \end{proof}
 
 \begin{lemma}[Local commutation from an adjoint-closed family]
@@ -196,12 +167,13 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
     and $A$ is $L_0$-block injective. Let $U\in\MN{\chi}$ satisfy
     $O^{L_0}_{T,U}=I$. For every $n>0$, put $Q_n=O^n_{T,U}$.
     Then $Q_n\psi^n_{A,X}=\psi^n_{A,X}$ for every $X\in\MN{D}$,
+        \begin{tnmath}
+            \[ \tn[trace]{ U : matrix, red & T & \cdots & T \\ X & A & \cdots & A } = \tn[trace]{ X & A & \cdots & A }, \]
+        \end{tnmath}
     $Q_nv=v$ for every $v\in\mathcal S_A^n$, and $Q_nP_n=P_n$.
     In particular, one-site injectivity and $O^1_{T,U}=I$ suffice.
-    For the unit-support normalization of
-    \cite[Appendix~B]{GarreRubio2023MPOSym}, this condition requires neither
-    a comparison between $n$ and $L_0$ nor adjoint closure of the boundary
-    range.
+    This is the unit-support normalization of
+    \cite[Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -232,17 +204,17 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
     \leanok
     \uses{thm:glm_boundary_cut,thm:mpdo_cyclic_local_embedding_reindex}
     In window--complement coordinates, $B^{(i)}=B\otimes I$ by
-    Lemma~\ref{thm:mpdo_cyclic_local_embedding_reindex}. Each summand
-    of (\ref{eq:glm_parent_cut}) satisfies
-    \begin{align}
-        (B\otimes I)(O^L_{T,E_{ba}X}\otimes O^{N-L}_{T,E_{ab}})
-         & =(BO^L_{T,E_{ba}X})\otimes O^{N-L}_{T,E_{ab}} \notag      \\
-         & =(O^L_{T,E_{ba}X}B)\otimes O^{N-L}_{T,E_{ab}} \notag      \\
-         & =(O^L_{T,E_{ba}X}\otimes O^{N-L}_{T,E_{ab}})(B\otimes I).
-        \notag
-    \end{align}
-    Summing over the two virtual indices and returning to the chain
-    coordinates gives $[B^{(i)},O^N_{T,X}]=0$ without requiring any
+        Lemma~\ref{thm:mpdo_cyclic_local_embedding_reindex}, and $B$ commutes with the window factor of each summand
+        of (\ref{eq:glm_parent_cut}):
+    \begin{tnmath}
+        \begin{align*}
+            \sum_{a,b}\, \tn[trace]{ & B \\ E_{ba}X & U }\; \tn[trace]{ E_{ab} & V }
+            = \sum_{a,b}\, \tn[trace]{ E_{ba}X & U \\ & B }\; \tn[trace]{ E_{ab} & V }.
+        \end{align*}
+    \end{tnmath}
+    Returning to the chain
+        coordinates gives
+    $[B^{(i)},O^N_{T,X}]=0$ without requiring any
     commutation condition on the local boundaries $E_{ba}X$.
 \end{proof}
 
@@ -300,12 +272,9 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
     $T^{\sigma,\tau}=\bigoplus_bT_b^{\sigma,\tau}$, including the
     empty word. Also $Q_aT^{ij}=T^{ij}Q_a=J_aT_a^{ij}J_a^*$.
     Since $J_a^*J_a=I$, cyclicity of trace gives
-    \begin{align}
-        \tr(Q_aT^{\sigma,\tau})
-         & =\tr(J_a^*T^{\sigma,\tau}J_a)
-        =\tr(T_a^{\sigma,\tau}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ Q_a & T & \cdots & T } = \tn[trace]{ J_a^* & T & \cdots & T & J_a } = \tn[trace]{ T_a & \cdots & T_a }. \]
+    \end{tnmath}
     The asserted selector identity follows coefficientwise.
 \end{proof}
 
@@ -317,8 +286,6 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
     Let $T=\bigoplus_a T_a$ be an unweighted finite direct sum compatible
     with $A$. If $0<L\leq N$ and $\mathcal R_L(T)^*=\mathcal R_L(T)$,
     then $[H_{L,N},O^N_{T_a,I}]=0$ for every $a$.
-    Adjoint closure is required only of the full direct-sum boundary range;
-    taking adjoints may exchange summand labels.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -376,14 +343,12 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
     Define $E_n(B)=\sum_{j\in J}O^n_{T,X_j}BO^n_{T,Y_j}$.
     Then
     \begin{align}
-        E_n(P_n)   & =P_n, \label{eq:glm_boundary_support_average}    \\
+        E_n(P_n)   & =P_n, \notag \\
         E_n(h_n)   & =Q_n-P_n, \label{eq:glm_boundary_parent_average} \\
         I-E_n(P_n) & =h_n. \label{eq:glm_boundary_ambient_complement}
     \end{align}
-    For the boundary-operator product normalization of
-    \cite[Appendix~B]{GarreRubio2023MPOSym}, these identities hold even when
-    $J$ is empty or the physical and virtual dimensions vanish, and require
-    neither $Q_n=I$ nor $O^n_{T,Y_j}=(O^n_{T,X_j})^*$.
+    This is the boundary-operator product normalization of
+    \cite[Appendix~B]{GarreRubio2023MPOSym}; the index set $J$ may be empty.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -392,11 +357,11 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
     $P_nO^n_{T,Y_j}=O^n_{T,Y_j}P_n$, while
     Lemma~\ref{thm:glm_boundary_unit_support} gives $Q_nP_n=P_n$.
     Thus (\ref{eq:glm_boundary_average_unit}) implies
-    \begin{align}
+    \begin{align*}
         E_n(P_n)
          & =\sum_{j\in J}(O^n_{T,X_j}O^n_{T,Y_j})P_n
-        =Q_nP_n=P_n. \notag
-    \end{align}
+        =Q_nP_n=P_n.
+    \end{align*}
     Linearity and $h_n=I-P_n$ now give
     $E_n(h_n)=E_n(I)-E_n(P_n)=Q_n-P_n$, whereas
     $I-E_n(P_n)=I-P_n=h_n$.
@@ -425,22 +390,15 @@ For the two-site weak-Hopf average $E$ of
 \cite[Appendix~B]{GarreRubio2023MPOSym}, write
 $\rho=(\phi\otimes\phi)\circ\Delta$ and $Q=\rho(1)$.
 Its normalization is $E(I)=Q$, so for the two-site support projection $P_2$,
-\begin{align}
-    E(I-P_2) & =Q-E(P_2),
-    \label{eq:glm_parent_wha_average} \\
+\begin{align*}
+    E(I-P_2) & =Q-E(P_2), \\
     I-E(P_2) & =E(I-P_2)+(I-Q).
-    \label{eq:glm_parent_wha_complement}
-\end{align}
-Lemma~\ref{thm:glm_boundary_projection_average} gives $E(P_2)=P_2$
-when its positive-length identity, injectivity, adjoint closure, and
-finite-family normalization hypotheses hold for this representation.
-The ambient complement then equals $h_2$, whereas the averaged
-parent $E(I-P_2)$ is $Q-P_2$. The dimension inequality proves that $I-P_2$ is nonzero;
-it does not prove that $Q-P_2$ is nonzero. Compatibility alone gives
-invariance of $\mathcal S_A^2$. The additional identity and normalization
-hypotheses are not consequences of invariance alone
-\cite{gap:glm23_wha_parent_completion}. For the represented weak-Hopf unit
-and canonical integral, Section~\ref{sec:glm_wha_average} derives the
-normalization and adjoint closure, and derives unit support for any
-block-injective compatible tensor without the identity at the injectivity
-length.
+\end{align*}
+Under the hypotheses of Lemma~\ref{thm:glm_boundary_projection_average},
+$E(P_2)=P_2$. The ambient complement is then $h_2$, which the dimension
+inequality makes nonzero, whereas the averaged parent $E(I-P_2)=Q-P_2$ may
+vanish. The identity and normalization hypotheses do not follow from the
+invariance of $\mathcal S_A^2$~\cite{gap:glm23_wha_parent_completion}. For the
+represented weak-Hopf unit and canonical integral,
+Section~\ref{sec:glm_wha_average} derives the normalization, the adjoint
+closure, and unit support for any block-injective compatible tensor.

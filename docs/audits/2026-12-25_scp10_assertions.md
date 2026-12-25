@@ -12,12 +12,12 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| Quoted results and the one-dimensional case | 19 | 2 | 10 | 0 | 0 |
+| Quoted results and the one-dimensional case | 20 | 2 | 9 | 0 | 0 |
 | Injective tensors with a group symmetry in two dimensions | 9 | 0 | 0 | 0 | 0 |
 | Isometric tensors with a group symmetry | 9 | 0 | 0 | 0 | 0 |
-| Anyons | 9 | 3 | 1 | 0 | 0 |
-| Examples and outlook | 5 | 0 | 5 | 1 | 2 |
-| total | 51 | 5 | 16 | 1 | 2 |
+| Anyons | 10 | 3 | 0 | 0 | 0 |
+| Examples and outlook | 9 | 0 | 1 | 1 | 2 |
+| total | 57 | 5 | 10 | 1 | 2 |
 
 ## Conventions of the comparison
 
@@ -54,7 +54,7 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | 572–577 | blocks of more than \(2\log_dD\) sites are typically injective | missing | |
 | 581–588 | block-diagonal form of the remaining tensors | proved | `MPS/CanonicalForm/` |
 | 627–635 | injectivity is stable under concatenation | proved | `IsGInjective.mpsSiteMap_concatTensor`, trivial group |
-| 657–679 | reduced states of an injective state have full rank on \(\mathcal S_k\) | missing (s) | upper bounds only, `MPSTensor.rank_reducedPureBlockState_le` |
+| 657–679 | reduced states of an injective state have full rank on \(\mathcal S_k\) | proved | `MPSTensor.range_reducedPureBlockState_of_isInjective` |
 | 691–752 | intersection and closure, two tensors | proved | `IsGInjective.intersection_property`, `IsGInjective.closure_property`, trivial group |
 | 758–828 | unique ground state, also without translation invariance | proved | `MPSTensor.ker_hamiltonian_ringWindow_eq_span` |
 | 852–910 | span of the matrices as a commutant; \(G\)-injectivity and left inverses | proved | `StarSubalgebra.exists_isGInjective_mpsSiteMap_of_span`, `isGInjective_mpsSiteMap_iff` |
@@ -100,7 +100,7 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | 2216–2268 | detection of fluxons | proved | `IsGIsometric.exists_torusLabelledDualFlux_clockwise_cutMeasurement` |
 | 2270–2302 | moving fluxons | proved | `IsGIsometric.exists_unitary_torusVacantPlaquetteMove` |
 | 2304–2339 | creating fluxon pairs | proved | `IsGIsometric.exists_unitary_torusTranslatedGlobalFluxCreation` |
-| 2310–2313 | footnote: other superpositions carry charge and cannot be created | missing (s) | |
+| 2310–2313 | footnote: other superpositions carry charge and cannot be created | proved | `IsGInjective.torusFluxPairSuperposition_conj_eq`, for operations whose coefficients do not depend on the bonds leaving the region |
 | 2341–2392 | braiding of fluxons | narrower | `IsGIsometric.exists_torusSweptPhysicalRoute_commutatorMeasurement`: one route of 12 steps, periods at least 8 and 7 |
 | 2392–2410 | joint flux of two neighbours | proved | `IsGIsometric.exists_torusJointFlux_physicalMeasurement` |
 | 2411–2413 | joint flux of any number of fluxes | narrower | two neighbouring plaquettes only |
@@ -115,12 +115,12 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
 | 2625–2666 | Kitaev's Hamiltonian on the spins; its terms commute | proved | `ManyBody.ToricCode.commute_interaction_term` |
-| 2668–2748 | the PEPS is a ground state of this Hamiltonian | missing (s) | the network and the Hamiltonian exist separately |
-| 2750–2754 | the elementary tensor is invariant but not \(\mathbb Z_2\)-injective | missing (s) | |
+| 2668–2748 | the PEPS is a ground state of this Hamiltonian | proved | `TNLean.PEPS.hamiltonian_mulVec_kitaevNetworkState`, `TNLean.PEPS.kitaevNetworkState_ne_zero` |
+| 2750–2754 | the elementary tensor is invariant but not \(\mathbb Z_2\)-injective | proved | `TNLean.PEPS.not_isGInjective_kitaevElementaryMap` |
 | 2755–2827 | blocking, the CNOT gates and the tensor \(K\) | proved | `kitaevCheckerboardBlock_boundaryCNOT`, `KitaevGlobalPhysicalSupportTiling.lean` |
 | 2829–2855 | the parent Hamiltonian splits into three kinds of terms | proved | `ker_quantumDoubleKHamiltonianFin_eq_torusParentKernel`, with \(G=\mathbb Z_2\) |
-| 2858–2882 | Hamiltonian of the double models on the unblocked lattice | missing (s) | |
-| 2883–2894 | its ground state by projecting \(\ket{1,\dots,1}\) | missing (s) | only the resulting tensor |
+| 2858–2882 | Hamiltonian of the double models on the unblocked lattice | proved | `reindex_quantumDoubleSpinHamiltonian`, periods \(2w,2h\) with \(w,h\ge3\) |
+| 2883–2894 | its ground state by projecting \(\ket{1,\dots,1}\) | proved | `quantumDoubleSpinHamiltonian_mulVec_network`, for the network of the resulting tensors |
 | 2896–2935 | renormalized tensor and the blocked Hamiltonian | proved | `quantumDoubleRenorm_unitary`, `quantumDoubleKInteraction_commute`, `finrank_ker_quantumDoubleKHamiltonian` |
 | 2938–3016 | smaller bond dimension with a semi-regular representation | proved | `exists_isometric_multiplicityOneSemiRegular_torusState` |
 | 3038–3043 | three and more dimensions: degeneracy, entropy, indistinguishability, fixed points, commutation | missing | |
@@ -149,7 +149,5 @@ Without a note:
 
 ## Notes marked resolved while the printed assertion is wider
 
-- `scp10_quantum_double_local_hamiltonian.tex`: the note covers the blocked lattice with periods at
-  least 3. The Hamiltonian on the original spins [2858–2882] is not covered.
-
-No other note of this paper was found to be in this state.
+None was found. `scp10_quantum_double_local_hamiltonian.tex` was in this state until the Hamiltonian
+on the original spins [2858–2882] was added.
