@@ -48,8 +48,8 @@ noncomputable def ancillaryTrace
   let pair (p : Config X × Config K) : Config fun v ↦ X v × K v := fun v ↦ (p.1 v, p.2 v)
   Matrix.partialTraceRight (Φ.submatrix pair pair)
 
-omit [∀ v, DecidableEq (X v)] [∀ v, DecidableEq (K v)] in
-theorem ancillaryTrace_posSemidef
+omit [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, DecidableEq (K v)] in
+theorem ancillaryTrace_posSemidef [∀ v, Finite (X v)]
     {Φ : Matrix (Config fun v ↦ X v × K v) (Config fun v ↦ X v × K v) ℂ} (hΦ : Φ.PosSemidef) :
     (ancillaryTrace Φ).PosSemidef :=
   (hΦ.submatrix _).partialTraceRight

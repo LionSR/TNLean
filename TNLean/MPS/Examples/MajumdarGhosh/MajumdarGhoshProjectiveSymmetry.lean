@@ -58,7 +58,7 @@ theorem majumdarGhosh_mpv_rotatePhysical (u : GL (Fin 2) ℂ) :
       field_simp
     fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
       simp [X, rotatePhysical, Fin.sum_univ_two, Matrix.mul_apply, Fin.sum_univ_three] <;>
-      first | ring1 | linear_combination h0
+      grind
   refine ⟨c, fun {N} s ↦ ?_⟩
   have hgauge : GaugeEquiv majumdarGhoshTensor
       (fun i ↦ c⁻¹ • rotatePhysical M majumdarGhoshTensor i) := by

@@ -54,9 +54,11 @@ theorem conj_kronecker_mulVec_pairs {V : Matrix n n ℂ} (hV : V ∈ unitaryGrou
       Finset.sum_mul_sum, mul_assoc]
   · refine Eq.trans ?_ (congrArg₂ (· * ·) (h i l)
       ((h k j).trans (by simp only [Matrix.one_apply, eq_comm])))
-    simp [mulVec, dotProduct, nestedPairs, Fintype.sum_prod_type, Matrix.one_apply,
-      Finset.sum_mul_sum, mul_assoc]
-    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hswap : ∑ x, ∑ y, star (V i x) * V j y * (star (V k y) * V l x) =
+        ∑ x, ∑ y, star (V i x) * V l x * (star (V k y) * V j y) :=
+      Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    simpa [mulVec, dotProduct, nestedPairs, Fintype.sum_prod_type, Matrix.one_apply,
+      Finset.sum_mul_sum, mul_assoc] using hswap
 
 omit [Fintype n] in
 /-- The two pairings span a two-dimensional space when the bond dimension is at least two. Source:
