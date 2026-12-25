@@ -3,9 +3,10 @@
 **Date.** 2026-12-25.
 **Area.** `TNLean/MPS/ParentHamiltonian`.
 
-This note records the declarations removed or moved in #11464 and #11472, with what replaces
-them. The statements of the main theorems did not change. No use of a removed name remains in
-Lean, the blueprint, the paper-gap notes, the glossary or the scripts.
+This note records the declarations removed or moved in #11464, in #11472 and in the change that
+adds the last two sections below, with what replaces them. The statements of the main theorems did
+not change. No use of a removed name remains in Lean, the blueprint, the paper-gap notes, the
+glossary or the scripts.
 
 ## Block intersection (#11472)
 
