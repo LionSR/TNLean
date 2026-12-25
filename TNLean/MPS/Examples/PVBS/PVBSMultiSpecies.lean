@@ -976,4 +976,20 @@ theorem posSemidef_pvbsMultiOpenInteraction_term (q : Fin n → ℂ) (η : Fin n
     Interaction.ofPlaceAlong_term_nonneg _
       (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
 
+/-- Each nearest-neighbour bond term of the periodic `n`-species PVBS interaction (`N ≥ 2`) is an
+orthogonal projection. -/
+theorem isStarProjection_pvbsMultiRingInteraction_term (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {N : ℕ} (hN : 2 ≤ N) (k : Fin N) :
+    haveI : NeZero N := ⟨by omega⟩; IsStarProjection ((Hring q η N).term k) := by
+  let : NeZero N := ⟨by omega⟩
+  have hloc := isStarProjection_pvbsMultiLocalMatrix q η
+  rw [Interaction.translationInvariant_term_of_le _ hN k]
+  refine ⟨by
+      change placeAlong _ _ * placeAlong _ _ = _
+      rw [← placeAlong_mul, hloc.isIdempotentElem.eq],
+    by
+      change star (placeAlong _ _) = _
+      rw [Matrix.star_eq_conjTranspose, ← placeAlong_conjTranspose,
+        ← Matrix.star_eq_conjTranspose, hloc.isSelfAdjoint.star_eq]⟩
+
 end MPSTensor
