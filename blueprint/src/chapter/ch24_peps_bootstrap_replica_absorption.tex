@@ -3,7 +3,7 @@
 The proof of Proposition~9.5 in
 \cite[Section~9, lines~755--769]{OpenAI2026AreaLaw} takes the replica
 limit at each fixed physical scale before choosing the large-scale
-threshold. The following scalar statements express that order.
+threshold.
 
 \begin{lemma}[Absorption after the fixed-scale replica limit]
     \label{thm:area_law_bootstrap_replica_absorption}
@@ -26,10 +26,7 @@ threshold. The following scalar statements express that order.
     \begin{align*}
         S\le B_u+B_l.
     \end{align*}
-    The entropy $S$ and all fixed coefficients are independent of $k$.
-    The two bounds $B_u$ and $B_l$ include any substitutions of the typical entropy
-    and auxiliary dimension made before these scalar comparisons.
-\end{lemma}
+    \end{lemma}
 \begin{proof}
     \leanok
     Since $C,S\ge0$ and $\tau>0$, the defect bound gives
@@ -42,10 +39,7 @@ threshold. The following scalar statements express that order.
         \bigl(2-C(\tau+E/\tau)\bigr)S
          & \le B_u+B_l+r_u(k)+r_l(k)+(C/\tau)Sr_e(k).
     \end{align*}
-    The right-hand side tends to $B_u+B_l$, whereas the left-hand
-    side is constant. Passing to the limit gives the same inequality
-    without the three remainders. Finally,
-    $2-C(\tau+E/\tau)\ge1$ and $S\ge0$ imply the conclusion.
+    The right-hand side tends to $B_u+B_l$, and $2-C(\tau+E/\tau)\ge1$, $S\ge0$.
 \end{proof}
 
 \begin{lemma}[One threshold for the bootstrap coefficient loss]
@@ -64,10 +58,7 @@ threshold. The following scalar statements express that order.
     \begin{align*}
         0<\tau_n<\frac12,\qquad C(\tau_n+E_n/\tau_n)\le1.
     \end{align*}
-    This is the numerical threshold used after the fixed-scale
-    replica limit. It does not require a replica convergence rate
-    uniform in $n$.
-\end{lemma}
+    \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:area_law_bootstrap_margins}
@@ -77,12 +68,8 @@ threshold. The following scalar statements express that order.
         E_n/\tau_n           & =C_E n^{-\nu/4},     \\
         C(\tau_n+E_n/\tau_n) & =C(1+C_E)n^{-\nu/4}.
     \end{align*}
-    Both $\tau_n$ and the last expression tend to zero, so choosing
-    one threshold for the bounds $\tau_n<1/2$ and
-    $C(1+C_E)n^{-\nu/4}<1$ and enlarging it to at least one
-    gives $\tau_n>0$ and the asserted inequalities by positivity of $n$.
+    Both $\tau_n>0$ and the last expression tend to zero.
 \end{proof}
-
 
 \begin{lemma}[Typical-entropy substitution after the rough comparisons]
     \label{thm:area_law_rough_typical_entropy_absorption}

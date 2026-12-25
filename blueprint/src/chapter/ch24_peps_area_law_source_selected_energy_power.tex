@@ -5,8 +5,7 @@ Fix the final scanner exponents
 $\omega=1/20000$, $\ell=1/100000$, $\kappa=1/1000000$
 and $\nu=1/1000$ of \cite{OpenAI2026AreaLaw}.
 The charge-energy expression in Section~9, lines~492--511, contains
-the eighth root of a normalized entropy defect. Thus a density bound
-at rate $8\nu$ suffices to put that term at rate $\nu$.
+the eighth root of a normalized entropy defect, so a density bound at rate $8\nu$ puts it at rate $\nu$.
 
 \begin{definition}[Final-scale charge energy bound]
     \label{def:arealaw-final-selected-energy-cap}
@@ -44,9 +43,9 @@ at rate $8\nu$ suffices to put that term at rate $\nu$.
     The density bound gives $x^{1/8}\leq n^{-\nu}$, and
     $P\geq\nu$ gives $n^{-P}\leq n^{-\nu}$. Since $p\geq0$,
     multiplication by $1-p$ cannot increase either nonnegative term.
-    Consequently
+    Hence
     \begin{align*}
-        (1-p)x^{1/8}+(1-p)n^{-P}+p & \leq4n^{-\nu}.
+    (1-p)x^{1/8}+(1-p)n^{-P}+p & \leq4n^{-\nu}.
     \end{align*}
     Also $D\leq n^\kappa+1\leq2n^\kappa$ and
     $W^2\leq n^{2\omega}$. Substituting these inequalities into
@@ -65,26 +64,18 @@ at rate $8\nu$ suffices to put that term at rate $\nu$.
     \begin{align*}
         \frac{e+E_n(W,x,p)}{g/2} & \leq n^{-1/2000}.
     \end{align*}
-    The threshold is chosen before $n,W,x,p,e$.
-\end{lemma}
+    \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:arealaw-selected-energy-pointwise}
     Since $-111/125000<-1/2000$ with strict gap $97/250000$, every fixed
     coefficient and logarithmic power is absorbed. Thus, eventually,
-    \begin{align}
+    \begin{align*}
         16C n^{-111/125000}(\log n)^{C_\ell}
                   & \leq\frac g4 n^{-1/2000}, &
         n^{-1000} & \leq\frac g4 n^{-1/2000}.
-        \label{eq:selected_energy_absorption}
-    \end{align}
-    Both estimates depend only on the fixed data; applying
-    (\ref{eq:selected_energy_pointwise}), adding the inequalities in
-    (\ref{eq:selected_energy_absorption}), and dividing by $g/2>0$ gives the bound.
+    \end{align*}
+    Add these to (\ref{eq:selected_energy_pointwise}) and divide by $g/2$.
 \end{proof}
 
-These conclusions are numerical. Applying them to a physical scanner
-requires the normalized density and energy comparison at the same selected
-charge point. If $r=r_k$ tends to zero as the replica count $k$ tends to
-infinity, that limit is taken separately from the power estimate in $n$.

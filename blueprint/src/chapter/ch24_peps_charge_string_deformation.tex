@@ -42,13 +42,13 @@
     \leanok
     \uses{thm:peps_regular_weighted_gauge_transport,def:peps_torus_charge_string_edge,thm:peps_torus_swept_string_transport}
     On a torus with periods $w\ge 5$ and $H\ge 4$ and a regular $G$-isometric four-leg tensor, at every position $v$ (including across both seams) and for any scalar function $\chi$ and $j\in\{1,2\}$, the closed contraction with initial flux string $u^{(0)}_k$ and diagonal weight $\operatorname{diag}(\chi(pt))$ on $e_c$ equals the closed contraction with swept flux string $u^{(j)}_k$ and diagonal weight $\operatorname{diag}(\chi(pk^{-1}t))$ on $e_c$ (realizing the virtual gauge identity of \cite{Schuch2010PEPS}, lines 2560--2581, without identifying a physical braid or reunion protocol).
-    For $j=1,2$, with the flux string of $k$ in red, the diagonal weight in yellow, and $S_j$ in blue:
+    For $j=1,2$, with the yellow weight written below,
     \begin{tnmath}
-        \[ \underset{\chi(pt)}{\tn[lattice]{ \sites{4}{4} \\ k : red, label=none \along (.4,3.5), (4.6,3.5) \\ \charge }}
+        \[ \underset{\chi(pt)}{\tn[lattice]{ \sites{4}{4} \\ k : red, label=left \along (.4,3.5), (4.6,3.5) \\ \charge }}
             \;=\;
-            \underset{\chi(pk^{-1}t)}{\tn[lattice]{ : region, blue, label=none \on (2,3)..(3,3) \\ \sites{4}{4} \\ k : red, label=none \along (.4,3.5), (1.5,3.5), (1.5,2.5), (3.5,2.5), (3.5,3.5), (4.6,3.5) \\ \charge }}
+            \underset{\chi(pk^{-1}t)}{\tn[lattice]{ S_1 : region, blue, label=below \on (2,3)..(3,3) \\ \sites{4}{4} \\ k : red, label=left \along (.4,3.5), (1.5,3.5), (1.5,2.5), (3.5,2.5), (3.5,3.5), (4.6,3.5) \\ \charge }}
             \;=\;
-            \underset{\chi(pk^{-1}t)}{\tn[lattice]{ : region, blue, label=none \on (2,2)..(3,3) \\ \sites{4}{4} \\ k : red, label=none \along (.4,3.5), (1.5,3.5), (1.5,1.5), (3.5,1.5), (3.5,3.5), (4.6,3.5) \\ \charge }} \]
+            \underset{\chi(pk^{-1}t)}{\tn[lattice]{ S_2 : region, blue, label=below \on (2,2)..(3,3) \\ \sites{4}{4} \\ k : red, label=left \along (.4,3.5), (1.5,3.5), (1.5,1.5), (3.5,1.5), (3.5,3.5), (4.6,3.5) \\ \charge }} \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok

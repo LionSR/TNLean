@@ -1,5 +1,6 @@
 \begin{tntensors}
-    \tndeclare{X}{matrix, gray}
+    \tndeclare{X,U(g)}{matrix, gray}
+    \tndeclare{U'(g)}{matrix, orange}
     \tndeclare{Q,\bar Q,Q^\dagger}{matrix, yellow}
 \end{tntensors}
 
@@ -11,18 +12,16 @@
     \leanok
     Let $Q:\mathbb C^I\to\mathbb C^O$ be an isometry. On a physical
     bond, the matrix $Q\otimes\overline Q$ is an isometry and carries
-    the vector of entries of $X$ to the vector of entries of $QXQ^\dagger$.
+    the vector of entries of $X$ to that of $QXQ^\dagger$:
     \begin{tnmath}
-        \[ \tn{ Q : gate & & \bar Q : gate \\ \llcorner & X & \lrcorner } = \tn{ \llcorner & Q & X & Q^\dagger & \lrcorner } \]
+    \[ \tn{ Q : gate & & \bar Q : gate \\ \llcorner & X & \lrcorner } = \tn{ \llcorner & Q & X & Q^\dagger & \lrcorner } \]
     \end{tnmath}
-    This is the change of coordinates needed to express the irreducible
-    blocks of \cite[Section~7]{Schuch2010PEPS} in the original regular basis.
+    This expresses the irreducible blocks of \cite[Section~7]{Schuch2010PEPS} in the original regular basis.
 \end{lemma}
 
 \begin{proof}\leanok
-    Entrywise conjugation preserves the isometry identity. The Kronecker
-    product of the resulting two isometries is an isometry. Expanding one
-    matrix entry gives the stated action on the bond vector.
+    $\overline Q$ is an isometry with $Q$, and so is their Kronecker product. The line of $\overline Q$, pulled around the
+    corner, is $Q^\dagger$.
 \end{proof}
 
 \begin{lemma}[Change of bond coordinates on the averaging-site state]%
@@ -41,15 +40,14 @@
     \end{align*}
     In particular, for any two orthonormal bases of one representation,
     the corresponding change of coordinates gives this identity and an
-    isometric map on each physical bond. Both sides are the contracted
-    torus states; their equality is derived.
+    isometric map on each physical bond.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand each regrouped state as a coherent sum over the vertex
-    group labels. On every bond factor the preceding matrix-entry identity
-    gives $QU(g)Q^\dagger=U'(g)$. The product map acts independently on
-    the bond factors. For orthonormal bases, their change-of-basis matrix
-    is an isometry, its adjoint is the inverse change of coordinates, and
-    the representation matrices obey the displayed conjugation identity.
+    Expand each regrouped state as a coherent sum over the vertex group labels. The product map acts on each bond factor
+    alone, where by Lemma~\ref{lem:peps_bond_coordinate_transport}
+    \begin{tnmath}
+        \[ \tn{ Q : gate & & \bar Q : gate \\ \llcorner & U(g) & \lrcorner } = \tn{ \llcorner & Q & U(g) & Q^\dagger & \lrcorner } = \tn{ \llcorner & U'(g) & \lrcorner }\,. \]
+    \end{tnmath}
+    The change of basis between two orthonormal bases is an isometry $Q$ with $U'(g)=QU(g)Q^\dagger$.
 \end{proof}

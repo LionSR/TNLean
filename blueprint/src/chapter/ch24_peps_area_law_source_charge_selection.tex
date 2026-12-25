@@ -1,10 +1,8 @@
 \section{Charge selection with an arbitrary fixed weight}
 \label{sec:arealaw-source-charge-selection}
 
-The construction below is an auxiliary step in the proof of
-\cite[Proposition~9.2]{OpenAI2026AreaLaw}, retaining the physical
-state and label sequence while allowing any $W>0$ and
-fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
+This step in the proof of \cite[Proposition~9.2]{OpenAI2026AreaLaw} fixes one physical state and one label sequence for
+all $W>0$ and all interpolation intervals $[p_0,p_1]\subset(0,1)$.
 
 \begin{lemma}[Nonvanishing and the eigen-equation in augmented coordinates]
     \label{thm:arealaw-augmented-prevector-properties}
@@ -22,7 +20,7 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
 \begin{proof}
     \leanok
     \uses{thm:al_augmented_prevector_symmetry,thm:al_scan_global_replica_energy,thm:al_augmented_prevector_norm}
-    Follows from Lemmas~\ref{thm:al_augmented_prevector_norm}, \ref{thm:al_augmented_prevector_symmetry}, and~\ref{thm:al_scan_global_replica_energy} via $H_{\rm aug}\mathrm{pre}=UH_{\rm glob}v=e\,\mathrm{pre}$.
+    Use Lemmas~\ref{thm:al_augmented_prevector_norm}, \ref{thm:al_augmented_prevector_symmetry}, and~\ref{thm:al_scan_global_replica_energy}: $H_{\rm aug}\mathrm{pre}=UH_{\rm glob}v=e\,\mathrm{pre}$.
 \end{proof}
 
 \begin{lemma}[Selected density from the rough norm difference]
@@ -188,7 +186,7 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
          & =C_\delta\varepsilon^{-1}
         \left(n^{e_{\rm in}-\mu}+a^{1/4}(\log n)^{C_{l,\delta}}\right).
     \end{align*}
-    There exist $\rho_k,\rho_{E,k}\ge0$ tending to $0$ such that for all sufficiently large $k$, some $(s_k,p_k)\in\{0,\ldots,nm-1\}\times[\varepsilon/2,\varepsilon]$ satisfies $N_k^2>0$, the last bound of (\ref{eq:arealaw-charge-selection}) at $\eta=e_{\rm in}$, $\mathcal Q_k/(KnD)\leq\delta_n+\rho_k$, and
+    There exist $\rho_k,\rho_{E,k}\ge0$ tending to $0$ such that for all sufficiently large $k$, some $(s_k,p_k)\in\{0,\ldots,nm-1\}\times[\varepsilon/2,\varepsilon]$ satisfies $N_k^2>0$, the last bound of (\ref{eq:arealaw-charge-selection}) at $\eta=e_{\rm in}$, $\mathcal Q_k/(KnD)\leq\delta_n+\rho_k$, and (\cite[Proposition~9.2, lines~368--381 and 475--533]{OpenAI2026AreaLaw})
     \begin{align}
         \frac{\mu_k-e_t}{g/2}
          & \leq C_\delta W^2n^\ell D^2(\log n)^{C_{l,\delta}}
@@ -196,7 +194,6 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
         +C_\delta n^{-1000}+\rho_{E,k},
         \label{eq:arealaw-source-energy}
     \end{align}
-    matching \cite[Proposition~9.2, lines~368--381 and 475--533]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -252,7 +249,7 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
         L_b                            & =2S'+(1-\tau)\sum_jw_jG^-_{jb}
         -2\tau\log d-(3+1/a)h(\tau)-25C_0\mathcal B a,
     \end{align*}
-    with tree weights $w_j$ at $(s,p)$, there exist $c_U,c_L,C_{f,L}\geq0$ (fixed before $k,s,p,\tau$) such that $R_k^+=[\log4+(d^2+c_UK)\log(k+2)]/k\to0$, $R_k^-\to0$ (Definition~\ref{def:actual_sharp_lower_remainder}), and for all sufficiently large $k$, $s<nm$, $p\in\mathbb R$, and $0<\tau\leq1/2$,
+    with tree weights $w_j$ at $(s,p)$, there exist $c_U,c_L,C_{f,L}\geq0$ (fixed before $k,s,p,\tau$) such that $R_k^+=[\log4+(d^2+c_UK)\log(k+2)]/k\to0$, $R_k^-\to0$ (Definition~\ref{def:actual_sharp_lower_remainder}), and for all sufficiently large $k$, $s<nm$, $p\in\mathbb R$, and $0<\tau\leq1/2$ (\cite[Proposition~9.2, lines~386--395]{OpenAI2026AreaLaw}),
     \begin{align}
         -\frac{\log N_k^2}{k}
          & \leq2\log d-\log z+\frac a2\sum_b\sum_jw_jG^+_{jb}
@@ -262,7 +259,6 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
             -\frac{D_k}{\tau}\max\{0,2S'+G_*\}-R_k^-\right],
         \label{eq:arealaw-supplied-sharp-bounds}
     \end{align}
-    matching \cite[Proposition~9.2, lines~386--395]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}
     \leanok

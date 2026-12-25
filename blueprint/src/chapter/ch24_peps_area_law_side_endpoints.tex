@@ -2,9 +2,7 @@
 \label{sec:area_law_side_endpoints}
 
 The four sides of a dyadic square are traversed counterclockwise, starting
-with the right side. The resulting endpoint identities hold at every
-natural scale and every integer cell index; see
-\cite[Section~11]{OpenAI2026AreaLaw}.
+with the right side (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, lines 299--306, prop:two-families,
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
@@ -17,18 +15,10 @@ natural scale and every integer cell index; see
     \uses{def:area_law_cell_fan,def:area_law_cell_corner}
     Fix an origin $o\in\mathbb R^2$, natural exponent $\ell$ and
     integer cell index $z\in\mathbb Z^2$. Put $t=2^\ell$ and
-    $q=o+tz$. If $(a_s,b_s)$ is the ordered pair of endpoints of
-    the unsplit side $s\in\{0,1,2,3\}$, then
-    \begin{align*}
-        (a_0,b_0) & =((q_1+t,q_2),(q_1+t,q_2+t)), \\
-        (a_1,b_1) & =((q_1+t,q_2+t),(q_1,q_2+t)), \\
-        (a_2,b_2) & =((q_1,q_2+t),(q_1,q_2)),     \\
-        (a_3,b_3) & =((q_1,q_2),(q_1+t,q_2)).
-    \end{align*}
-    The arrow with the number $s$ goes from $a_s$ to $b_s$, and $\varepsilon$ stands at the corner $o+t(z+\varepsilon)$:
+    $q=o+tz$. The unsplit side $s\in\{0,1,2,3\}$ with its ordered pair of endpoints $(a_s,b_s)$ is the arrow $s$ from $a_s$ to $b_s$:
     \begin{tnmath}
         \[ \graph[gap=1]{ : face, blue \face (0,0)..(4,4) \\ \wire (4,0), (4,4) : > \\ \wire (4,4), (0,4) : > \\ \wire (0,4), (0,0) : > \\ \wire (0,0), (4,0) : > \\ : point \at (4*x,4*y) \for x=0..1, y=0..1 \\ 0 : text \at (3.4,2) \\ 1 : text \at (2,3.4) \\ 2 : text \at (.6,2) \\ 3 : text \at (2,.6) \\
-            {(1,1)} : text \at (5.4,4.3) \\ {(0,1)} : text \at (-1.4,4.3) \\ {(0,0)} : text \at (-1.4,-.3) \\ {(1,0)} : text \at (5.4,-.3) } \]
+            {q+t(1,1)} : note, right \on (4,4) \\ {q+t(0,1)} : note, left \on (0,4) \\ q : note, left \on (0,0) \\ {q+t(1,0)} : note, right \on (4,0) } \]
     \end{tnmath}
     In particular, for every $s$ there exist
     $\varepsilon_s,\eta_s\in\{0,1\}^2$ such that
@@ -36,13 +26,11 @@ natural scale and every integer cell index; see
         a_s=o+t(z+\varepsilon_s),\qquad
         b_s=o+t(z+\eta_s).
     \end{align*}
-    Thus both endpoints are corners of the same dyadic cell.
-\end{lemma}
+    \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan,def:area_law_cell_corner}
-    Substituting the four side indices into the affine parametrization
-    of the fan boundary produces the displayed coordinate pairs, with the
-    corner pairs $(\varepsilon_s,\eta_s)$ given in the same order by
+    Substitute the four side indices into the affine parametrization of the fan boundary. For $s=0,1,2,3$ the pairs
+    $(\varepsilon_s,\eta_s)$ are
     $((1,0),(1,1))$, $((1,1),(0,1))$,
     $((0,1),(0,0))$ and $((0,0),(1,0))$.
 \end{proof}
