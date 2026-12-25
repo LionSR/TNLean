@@ -614,26 +614,8 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
     fun γ δ hγ hδ ↦ ?_, exists_pos_smul_le_of_posSemidef_of_ker_eq hHren_psd hHplaq_psd hker_eq⟩
   have hPcProj : IsStarProjection (Gc.starProjectionMatrix) :=
     Gc.isStarProjection_starProjectionMatrix
-  have hPω_proj : IsStarProjection (Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp)) := by
-    have hdot : star (Ωanc ι).ofLp ⬝ᵥ (Ωanc ι).ofLp = 1 := by
-      have hsq : ‖Ωanc ι‖ ^ 2 = 1 := by rw [hω]; norm_num
-      rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
-        EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at hsq
-      refine Complex.ext hsq ?_
-      simp only [dotProduct, Pi.star_apply, Complex.im_sum, Complex.mul_im, Complex.star_def,
-        Complex.conj_re, Complex.conj_im, Complex.one_im]
-      exact Finset.sum_eq_zero fun _ _ ↦ by ring
-    refine ⟨?_, ?_⟩
-    · change Matrix.vecMulVec _ _ * Matrix.vecMulVec _ _ = _
-      ext r₁ r₂; rw [Matrix.mul_apply]; simp only [Matrix.vecMulVec_apply, Pi.star_apply]
-      calc ∑ r', (Ωanc ι).ofLp r₁ * star ((Ωanc ι).ofLp r') *
-              ((Ωanc ι).ofLp r' * star ((Ωanc ι).ofLp r₂)) =
-            (Ωanc ι).ofLp r₁ * (star (Ωanc ι).ofLp ⬝ᵥ (Ωanc ι).ofLp) *
-              star ((Ωanc ι).ofLp r₂) := by
-              simp only [dotProduct, Pi.star_apply, Finset.mul_sum, Finset.sum_mul]
-              exact Finset.sum_congr rfl fun _ _ ↦ by ring
-        _ = (Ωanc ι).ofLp r₁ * star ((Ωanc ι).ofLp r₂) := by rw [hdot, mul_one]
-    · ext r₁ r₂; simp [Matrix.vecMulVec_apply, mul_comm]
+  have hPω_proj : IsStarProjection (Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp)) :=
+    Matrix.isStarProjection_vecMulVec_of_norm_eq_one hω
   have hgapS := spectralGap_kronecker_tensorSum hHc_psd (hHanc ι).1 hPcProj hPω_proj hγ hδ
   rw [Matrix.le_iff] at hgapS ⊢
   have hpull : Hren - ((min γ δ : ℝ) : ℂ) •
