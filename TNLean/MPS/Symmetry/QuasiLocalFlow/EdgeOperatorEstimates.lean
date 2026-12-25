@@ -330,7 +330,8 @@ theorem mono (h : IsEdgeFamily φ S₁ S₂ u ω ε μ L R) (h₁ : S₁ ≤ T�
   ⟨fun g ↦ h₁ (h.left_mem g), fun g ↦ h₂ (h.right_mem g), h.norm_left_le, h.norm_right_le,
     h.norm_factor, fun g ↦ (h.apply_le g).trans hε, fun g k ↦ (h.mul_le g k).trans hμ⟩
 
-private theorem factorClose_aux (hφ : HasCorrelations φ S₁ S₂ δ) (hu : ∀ g, u g ∈ unitary (H →L[ℂ] H))
+private theorem factorClose_aux (hφ : HasCorrelations φ S₁ S₂ δ)
+    (hu : ∀ g, u g ∈ unitary (H →L[ℂ] H))
     (huS : ∀ g, ∀ P ∈ S₁, u g * P * star (u g) ∈ S₁) (h : IsEdgeFamily φ S₁ S₂ u ω ε μ L R)
     (h' : IsEdgeFamily φ S₁ S₂ u ω' ε μ L' R') :
     FactorClose (4 * μ + 4 * ε + 54 * √(δ + 2 * ε)) ω ω' := by

@@ -12,6 +12,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
 import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
 import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # The gap closes between the AKLT chain and the large-`D` chain
