@@ -1577,6 +1577,35 @@ dichotomy.
     forms an antitone nested sequence of symmetric projections on $\mathcal H_N$.
 \end{definition}
 
+\begin{lemma}[Energy of a sum of projections that keep amplitudes]
+    \label{lem:pvbs_projection_support_energy}
+    \lean{MPSTensor.sum_card_mul_norm_sq_le_re_inner,
+        MPSTensor.norm_sq_le_re_inner_of_support,
+        MPSTensor.one_le_of_norm_sq_le_re_inner}
+    \leanok
+    Let $h_k$ be finitely many orthogonal projections on $\ell^2(C)$ for a
+    finite set $C$, let $S_k\subseteq C$, and let $v\in\ell^2(C)$ satisfy
+    $(h_kv)(\sigma)=v(\sigma)$ whenever $\sigma\in S_k$. Then
+    \begin{align}
+        \operatorname{Re}\braket{v}{\textstyle\sum_kh_kv}
+         & \ge\sum_\sigma|\{k:\sigma\in S_k\}|\,|v(\sigma)|^2.
+        \label{eq:pvbs_projection_support_energy}
+    \end{align}
+    In particular the left side is at least $\|v\|^2$ if $v$ vanishes outside
+    $\bigcup_kS_k$. An eigenvalue $\mu$ of a positive semidefinite matrix $H$
+    with eigenvector $v\ne0$ satisfies $\mu\ge1$ whenever
+    $\operatorname{Re}\braket{v}{Hv}\ge\|v\|^2$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Since $h_k$ is an orthogonal projection,
+    $\braket{v}{h_kv}=\|h_kv\|^2\ge\sum_{\sigma\in S_k}|(h_kv)(\sigma)|^2
+        =\sum_{\sigma\in S_k}|v(\sigma)|^2$. Summing over $k$ gives
+    (\ref{eq:pvbs_projection_support_energy}), and the count is at least one on
+    the support of $v$ in the second case. For an eigenvector,
+    $\braket{v}{Hv}=\mu\|v\|^2$.
+\end{proof}
+
 \begin{theorem}[General multi-species open-chain uniform spectral gap and phase-diagram dichotomy]
     \label{thm:pvbs_multi_open_uniform_gap}
     \lean{MPSTensor.groundSpace_pvbsMultiOpenInteraction_ne_bot,
@@ -1622,7 +1651,7 @@ dichotomy.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:pvbs_multi_local_and_conservation,thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_sector_martingale,def:pvbs_multi_filtration,thm:nachtergaele_c1_c3_full_range_norm_gap}
+    \uses{lem:pvbs_multi_local_and_conservation,thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_sector_martingale,def:pvbs_multi_filtration,lem:pvbs_projection_support_energy,thm:nachtergaele_c1_c3_full_range_norm_gap}
     Part~(1) follows immediately from evaluating every nearest-neighbour term
     on $\ket{0\cdots0}$ via (\ref{eq:pvbs_multi_local_step}), and part~(2) is a
     direct substitution of $q_b=0$ or $q_a=0$ into
@@ -1650,32 +1679,27 @@ dichotomy.
 
     For part~(4), let $I_{\ne0}=\{i:q_i\ne0\}$ with restricted parameters
     $(\vec q',\eta')$, and let $\gamma'>0$ be the uniform gap supplied by
-    part~(3) for $(\vec q',\eta')$. Set $\gamma=\min(1,\gamma')>0$. By part~(2),
-    zero-parameter species never hop across any bond, so any configuration
-    subset $S$ closed under nearest-neighbour swaps of nonzero-parameter sites
-    defines an $H^{\mathrm{open}}_{\vec q,\eta,N}$-invariant coordinate
-    projection. Given an eigenvector $v\ne0$ with eigenvalue $\mu\ne0$, pick a
-    configuration $\sigma_0$ with $v(\sigma_0)\ne0$:
+    part~(3) for $(\vec q',\eta')$. Set $\gamma=\min(1,\gamma')>0$, and let
+    $v\ne0$ be an eigenvector with eigenvalue $\mu\ne0$. Two restrictions of $v$
+    are eigenvectors of nonzero-parameter chains with eigenvalue $\mu$, or
+    vanish:
     \begin{itemize}
-        \item If $q_{\sigma_0(k_0+1)}=0$ for some bond $k_0$, restricting $v$
-              to $\{\sigma:q_{\sigma(k_0+1)}=0\}$ produces a nonzero
-              $\mu$-eigenvector $w$ satisfying $h_{k_0}w=w$ by part~(2), whence
-              $\mu\|w\|^2=\braket{H^{\mathrm{open}}_{\vec q,\eta,N}w}{w}
-                  \ge\braket{h_{k_0}w}{w}=\|w\|^2$ and $\mu\ge1\ge\gamma$.
-        \item If $q_{\sigma_0(x)}\ne0$ for every site $x\in\{0,\ldots,N-1\}$,
-              restricting $v$ to all-nonzero-parameter configurations lifts
-              directly to a nonzero $\mu$-eigenvector of
-              $H^{\mathrm{open}}_{\vec q',\eta',N}$, giving
-              $\mu\ge\gamma'\ge\gamma$.
-        \item Otherwise $q_{\sigma_0(0)}=0$ while $q_{\sigma_0(x)}\ne0$ for all
-              $x\ge1$. Restricting $v$ to configurations fixing site~$0$ at
-              $\sigma_0(0)$ with nonzero parameters on $\{1,\ldots,N-1\}$ gives
-              a nonzero $\mu$-eigenvector $w$ annihilated by bond~$0$ (by
-              part~(2)), which lifts to a nonzero $\mu$-eigenvector of
-              $H^{\mathrm{open}}_{\vec q',\eta',N-1}$. This is impossible for
-              $N=2$ (where $H^{\mathrm{open}}_{\vec q',\eta',1}=0$) and yields
-              $\mu\ge\gamma'\ge\gamma$ for $N\ge3$.
+        \item The restriction to configurations with $q_{\sigma(x)}\ne0$ at
+              every site is acted on by
+              $H^{\mathrm{open}}_{\vec q',\eta',N}$, because each bond term
+              depends only on the two labels.
+        \item For a label $a$ with $q_a=0$, the restriction to configurations
+              with $\sigma(0)=a$ and $q_{\sigma(x)}\ne0$ for $x\ge1$ is acted on
+              by $H^{\mathrm{open}}_{\vec q',\eta',N-1}$ on the sites
+              $1,\ldots,N-1$, because bond~$0$ gives zero by part~(2). This
+              Hamiltonian is zero for $N=2$.
     \end{itemize}
+    If one of the restrictions is nonzero, then $\mu\ge\gamma'\ge\gamma$.
+    Otherwise $v$ is supported on configurations with $q_{\sigma(k+1)}=0$ for
+    some bond $k$. By part~(2) that bond term keeps the amplitude
+    $v(\sigma)$, and Lemma~\ref{lem:pvbs_projection_support_energy} gives
+    $\mu\ge1\ge\gamma$.
+
     Finally, part~(5) combines part~(4) with the single-species critical
     gaplessness of Theorem~\ref{thm:pvbs_multi_dispersions_and_critical}.
 \end{proof}
@@ -1752,29 +1776,33 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{lem:pvbs_projection_support_energy,thm:pvbs_multi_open_uniform_gap}
     Each periodic bond term embeds the orthogonal projection $h_{\vec q,\eta}$
     along $(k,k+1\bmod N)$, giving self-adjoint idempotence and positive
     semidefiniteness; isolating the closing bond $k=N-1$ yields
     (\ref{eq:pvbs_multi_ring_open_closing}), and evaluating each bond via
     (\ref{eq:pvbs_multi_local_step}) annihilates $\ket{0\cdots0}$.
 
-    For (\ref{eq:pvbs_multi_ring_zero_count}), fix a cyclic bond $k$ with right
-    endpoint $x_k=k+1\bmod N$ and decompose $v=v_1+v_2$ according to whether
-    $\tilde q_{\sigma_{x_k}}=0$. By Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(2),
-    $h_{k,x_k}v_1=v_1$ and $\braket{v_1}{h_{k,x_k}v_2}=0$, so positive
-    semidefiniteness of $h_{k,x_k}$ yields
-    $\operatorname{Re}\braket{v}{h_{k,x_k}v}\ge\|v_1\|^2
-        =\sum_{\tilde q_{\sigma_{x_k}}=0}|v(\sigma)|^2$. Summing over all $k$
-    and reindexing by the cyclic shift bijection $k\mapsto x_k$ gives
-    (\ref{eq:pvbs_multi_ring_zero_count}). For part~(3), splitting any vector
-    $v=v_{\mathrm{Z}}+v_{\mathrm{NZ}}$ into configurations with or without a
-    zero-parameter site gives an orthogonal direct sum preserved by
-    $H^{\mathrm{ring}}_{\vec q,\eta,N}$: on the $v_{\mathrm{Z}}$ summand
-    (\ref{eq:pvbs_multi_ring_zero_count}) forces energy at least
-    $\|v_{\mathrm{Z}}\|^2$, while on the $v_{\mathrm{NZ}}$ summand
-    $H^{\mathrm{ring}}_{\vec q,\eta,N}$ acts isometrically as
-    $H^{\mathrm{ring}}_{\vec q',\eta',N}$, yielding both kernel uniqueness and
-    the gap lower bound $\min(1,\gamma')$.
+    For (\ref{eq:pvbs_multi_ring_zero_count}), let $S_k$ be the set of
+    configurations with $\tilde q_{\sigma_{k+1\bmod N}}=0$. By
+    Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(2), the bond term
+    $h_{k,k+1\bmod N}$ keeps the amplitude of every $\sigma\in S_k$, so
+    Lemma~\ref{lem:pvbs_projection_support_energy} applies, and the cyclic shift
+    turns the count of bonds into a count of sites.
+
+    For part~(3), restrict $v$ to the configurations without a zero-parameter
+    species; write $Rv$ for the result, a vector of the ring with parameters
+    $(\vec q',\eta')$. Each bond term depends only on the two labels, so
+    $R\,H^{\mathrm{ring}}_{\vec q,\eta,N}=H^{\mathrm{ring}}_{\vec q',\eta',N}R$.
+    If $Rv=0$, then part~(2) gives
+    $\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}\ge\|v\|^2$.
+    Suppose the smaller ring has a unique ground state and
+    $H^{\mathrm{ring}}_{\vec q,\eta,N}v=0$. Then $Rv=c\ket{0\cdots0}$ for some
+    $c$, so $u=v-c\ket{0\cdots0}$ satisfies $Ru=0$ and
+    $H^{\mathrm{ring}}_{\vec q,\eta,N}u=0$, whence $u=0$. For the gap, let $v$
+    be an eigenvector with eigenvalue $\mu$. If $Rv\ne0$, then $\mu$ is an
+    eigenvalue of $H^{\mathrm{ring}}_{\vec q',\eta',N}$, so $\mu=0$ or
+    $\mu\ge\gamma'$. If $Rv=0$, then $\mu\ge1$.
 \end{proof}
 
 \begin{theorem}[Exact multi-species periodic vacuum uniqueness for $N>n$]
