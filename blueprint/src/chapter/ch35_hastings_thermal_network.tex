@@ -16,6 +16,9 @@ purification.
 
 \begin{tntensors}
     \tndeclare{\rho_1^k}{gate, blue}
+    \tndeclare{e^{-th_1},e^{-th_2},e^{-th_3}}{gate, yellow, wide=2}
+    \tndeclare{\varphi_1,\varphi_2,\varphi_3,\varphi_4}{state, gray}
+    \tndeclare{A_1,A_2,A_3,A_4}{mps, gray}
 \end{tntensors}
 
 \begin{definition}[Locality multigraph and product-form tensors]
@@ -207,7 +210,13 @@ purification.
     with these bonds. Contracting the input leg of each site with the factor of $\varphi$ at that
     site does not change the bonds.
 
-    Since the terms commute, $e^{-tH}=\prod_ke^{-th_k}$, and $e^{-th_k}$ is supported on $T_k$. If
+    Since the terms commute, $e^{-tH}=\prod_ke^{-th_k}$, and $e^{-th_k}$ is supported on $T_k$. For
+    nearest-neighbour terms on four sites
+    \begin{tnmath}
+        \[ e^{-tH}\varphi = \tn{ e^{-th_1} & & | & | \\ | & e^{-th_2} & & | \\ | & | & e^{-th_3} & \\ \varphi_1 & \varphi_2 & \varphi_3 & \varphi_4 }
+            = \tn{ A_1 : left=none & A_2 & A_3 & A_4 : right=none }. \]
+    \end{tnmath}
+    If
     $h_k\geq0$, let $P_k$ be the projection onto $\ker h_k$, which is supported on $T_k$ and
     commutes with every $h_l$. Then $h_l\prod_kP_k=0$ for every $l$, and $\prod_kP_k$ fixes every
     vector of $\ker H=\bigcap_k\ker h_k$. The vectors $\prod_kP_k\varphi$, with $\varphi$ a product of
