@@ -358,6 +358,105 @@ theorem log_ceil_exp_sharp_rate_le {K X c u x y : ℝ} (hK : 0 ≤ K) (hX : 1 �
       (le_add_of_nonneg_right (log_nonneg hx))
   exact ⟨hB, by linarith only [hlog, hprod, sharp_rate_le_four_mul hK hX0 hc hu hx hy hyx]⟩
 
+
+/-- **The low-density rate inside a gap.** With window and deficit `g / 2`, where
+`g = min γ 1`, the sharp low-density rate is at most a fixed multiple of the sharp rate of
+the gapped ground space: its local parameters exceed the gapped ones by additive constants.
+This lets the gapped approximation theorems of ALVV, arXiv:1602.08828v2, Theorem 4.9,
+lines 1048–1085, follow from the low-density ones, Theorem `thm:al-ld`, lines 1096–1105. -/
+theorem low_density_sharp_rate_le_of_gap {q : ℕ} (hq : 1 ≤ q) {g δ K : ℝ} (hg : 0 < g)
+    (hg1 : g ≤ 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hK : 0 ≤ K) :
+    let gL := min (min (g / 2) (g / 2 / 2) / 6) 1
+    let uL := 1 + log (q : ℝ) + log (1 / gL) + log (1 + g / 2)
+    let aL := 16 + log (1 / gL) + log (2 / δ) + log (1 + g / 2)
+    let u := 1 + log (q : ℝ) + log (1 / g)
+    let a := 16 + log (1 / g) + log (1 / δ)
+    K * (uL ^ 3 / gL + g / 2 * uL + (1 / gL) ^ (1 / 4 : ℝ) * aL ^ (3 / 4 : ℝ) * uL) *
+        (1 + log aL) ≤
+      32956 * K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) * (1 + log a) := by
+  intro gL uL aL u a
+  have hgL : gL = g / 24 := by
+    simp only [gL]
+    rw [min_eq_right (show g / 2 / 2 ≤ g / 2 by linarith only [hg]),
+      min_eq_left (show g / 2 / 2 / 6 ≤ 1 by linarith only [hg, hg1])]
+    ring
+  have hlog2 : log 2 ≤ 1 := (log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
+  have hlog2' : 0 ≤ log (2 : ℝ) := log_nonneg (by norm_num)
+  have hlog24 : log 24 ≤ 5 := by
+    have h32 : log (32 : ℝ) = 5 * log 2 := by
+      rw [show (32 : ℝ) = 2 ^ 5 by norm_num, log_pow]; push_cast; ring
+    linarith only [log_le_log (by norm_num : (0 : ℝ) < 24) (by norm_num : (24 : ℝ) ≤ 32), h32,
+      hlog2]
+  have hinvL : log (1 / gL) = log 24 + log (1 / g) := by
+    rw [hgL, show 1 / (g / 24) = 24 * (1 / g) by field_simp, log_mul (by norm_num) (by positivity)]
+  have hinv : 0 ≤ log (1 / g) := log_nonneg (by rw [le_div_iff₀ hg]; linarith only [hg1])
+  have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast hq)
+  have heta0 : 0 ≤ log (1 + g / 2) := log_nonneg (by linarith only [hg])
+  have heta1 : log (1 + g / 2) ≤ 1 :=
+    (log_le_sub_one_of_pos (by positivity)).trans (by linarith only [hg1])
+  have h2δ : log (2 / δ) = log 2 + log (1 / δ) := by
+    rw [show 2 / δ = 2 * (1 / δ) by ring, log_mul (by norm_num) (by positivity)]
+  have hδlog : 0 ≤ log (1 / δ) := log_nonneg (by rw [le_div_iff₀ hδ]; linarith only [hδ1])
+  have hlog24' : 0 ≤ log (24 : ℝ) := log_nonneg (by norm_num)
+  have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hinv]
+  have huL1 : 1 ≤ uL := by dsimp only [uL]; linarith only [hlogq, hinvL, hinv, hlog24', heta0]
+  have huL : uL ≤ 7 * u := by
+    dsimp only [uL, u]; rw [hinvL]; linarith only [hlog24, heta1, hlogq, hinv]
+  have ha : 16 ≤ a := by dsimp only [a]; linarith only [hinv, hδlog]
+  have haL1 : 1 ≤ aL := by
+    dsimp only [aL]; rw [hinvL, h2δ]; linarith only [hlog24', hinv, hlog2', hδlog, heta0]
+  have haL : aL ≤ 2 * a := by
+    dsimp only [aL, a]; rw [hinvL, h2δ]
+    linarith only [hlog24, hlog2, heta1, hinv, hδlog]
+  have hgL0 : 0 < gL := hgL ▸ by positivity
+  have hcL : (1 / gL) ^ (1 / 4 : ℝ) ≤ 24 * (1 / g) ^ (1 / 4 : ℝ) := by
+    rw [hgL, show 1 / (g / 24) = 24 * (1 / g) by field_simp,
+      mul_rpow (by norm_num) (by positivity)]
+    gcongr
+    calc (24 : ℝ) ^ (1 / 4 : ℝ) ≤ 24 ^ (1 : ℝ) :=
+          rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+      _ = 24 := rpow_one 24
+  have hu3 : u ≤ u ^ 3 / g := by
+    rw [le_div_iff₀ hg]
+    calc u * g ≤ u * 1 := mul_le_mul_of_nonneg_left hg1 (by linarith only [hu1])
+      _ ≤ u ^ 3 := by
+        simpa only [mul_one, pow_one] using pow_le_pow_right₀ hu1 (by norm_num : 1 ≤ 3)
+  have hX : uL ^ 3 / gL + g / 2 * uL ≤ 8239 * (u ^ 3 / g) := by
+    have hcube : uL ^ 3 ≤ (7 * u) ^ 3 := pow_le_pow_left₀ (by linarith only [huL1]) huL 3
+    have h1 : uL ^ 3 / gL ≤ 8232 * (u ^ 3 / g) := by
+      rw [hgL, show uL ^ 3 / (g / 24) = 24 * (uL ^ 3 / g) by field_simp]
+      calc 24 * (uL ^ 3 / g) ≤ 24 * ((7 * u) ^ 3 / g) := by gcongr
+        _ = 8232 * (u ^ 3 / g) := by ring
+    have h2 : g / 2 * uL ≤ 7 * (u ^ 3 / g) := by
+      have : g / 2 * uL ≤ uL := by nlinarith only [hg1, huL1, hg]
+      linarith only [this, huL, hu3]
+    linarith only [h1, h2]
+  have hcu : (1 / gL) ^ (1 / 4 : ℝ) * uL ≤ 168 * ((1 / g) ^ (1 / 4 : ℝ) * u) := by
+    have hc0 : 0 ≤ (1 / g) ^ (1 / 4 : ℝ) := by positivity
+    calc (1 / gL) ^ (1 / 4 : ℝ) * uL ≤ (24 * (1 / g) ^ (1 / 4 : ℝ)) * (7 * u) :=
+          mul_le_mul hcL huL (by linarith only [huL1]) (by positivity)
+      _ = 168 * ((1 / g) ^ (1 / 4 : ℝ) * u) := by ring
+  have hX0 : 0 ≤ uL ^ 3 / gL + g / 2 * uL := by
+    have : 0 ≤ uL := by linarith only [huL1]
+    positivity
+  have hfour := sharp_rate_le_four_mul (X := uL ^ 3 / gL + g / 2 * uL)
+    (c := (1 / gL) ^ (1 / 4 : ℝ)) (u := uL) (x := a) (y := aL) hK hX0 (by positivity)
+    (by linarith only [huL1]) (by linarith only [ha]) haL1 haL
+  have hlog : 0 ≤ 1 + log a := by linarith only [log_nonneg (by linarith only [ha] : (1 : ℝ) ≤ a)]
+  have ha34 : 0 ≤ a ^ (3 / 4 : ℝ) := by positivity
+  have hinner : uL ^ 3 / gL + g / 2 * uL + (1 / gL) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * uL ≤
+      8239 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) := by
+    have : (1 / gL) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * uL =
+        a ^ (3 / 4 : ℝ) * ((1 / gL) ^ (1 / 4 : ℝ) * uL) := by ring
+    rw [this]
+    nlinarith only [hX, mul_le_mul_of_nonneg_left hcu ha34, ha34,
+      mul_nonneg ha34 (by positivity : 0 ≤ (1 / g) ^ (1 / 4 : ℝ) * u)]
+  calc _ ≤ 4 * (K * (uL ^ 3 / gL + g / 2 * uL + (1 / gL) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * uL) *
+        (1 + log a)) := hfour
+    _ ≤ 4 * (K * (8239 * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u)) *
+        (1 + log a)) := by gcongr
+    _ = _ := by ring
+
 end Real
 
 end SharpRankCount

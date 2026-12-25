@@ -11,6 +11,8 @@ public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import QICLean.Analysis.TraceNorm.TraceDistance
 public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
+import TNLean.Algebra.SpectralGapWindow
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
@@ -244,67 +246,28 @@ theorem exists_physical_dg_interval_normalized_approximation :
           K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
             (1 + Real.log a) := by
   classical
-  with_reducible_and_instances
-    obtain ⟨A, C, hA, hC, hraw⟩ :=
-      exists_physical_dg_normalized_approximation_of_independent_scales
-  let cA : ℝ := 6 + 2 * Real.log (A + 1)
-  let K0 : ℝ := 22 * (A + 1) * cA
-  let b : ℝ := (7 * C) ^ (1 / 4 : ℝ) * (5 / 4 : ℝ) ^ (1 / 4 : ℝ)
-  have hlogA : 0 ≤ Real.log (A + 1) := Real.log_nonneg (by linarith only [hA])
-  have hK0 : 0 ≤ K0 := by dsimp only [K0, cA]; positivity
-  have hb : 0 ≤ b := by dsimp only [b]; positivity
-  have hlogb : 0 ≤ Real.log (11 + b) := Real.log_nonneg (by linarith only [hb])
-  let K := 24 * K0 + 88 * (1 + Real.log (11 + b)) * (11 + b)
-  have hK : 0 < K := by dsimp only [K]; positivity
-  refine ⟨K, hK, ?_⟩
+  obtain ⟨K, hK, hld⟩ := exists_uniform_bandwidth_low_density_fixed_cut_approximation
+  refine ⟨32956 * K, by positivity, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap
-    G g u J e
-  let ell0 : ℕ := ⌈A * u ^ 2 / g⌉₊
-  let D0 : ℕ := (q * ell0 ^ 2) ^ (22 * ell0)
-  obtain ⟨hD0, hlogD0, happrox⟩ :=
-    hraw L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  have hD02 : 2 ≤ D0 := hD0
-  have hbootstrap : Real.log (D0 : ℝ) ≤ K0 / g * u ^ 3 := hlogD0
+    G g u J e delta hdelta hdelta1 a ψ hψG hψ
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
   have hg : 0 < g := lt_min hgamma (by norm_num)
   have hg1 : g ≤ 1 := min_le_right gamma 1
-  have hGne : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
-  have hrG : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr hGne
-  intro delta hdelta hdelta1 a ψ hψG hψ
-  obtain ⟨ell1, hell1, hwindow, hvectors⟩ := happrox delta hdelta hdelta1
-  let D1 : ℕ := (q * ell1 ^ 2) ^ (22 * ell1)
-  obtain ⟨φ, hφ, hoverlap, hrank⟩ := hvectors ψ (by convert hψG using 0) hψ
-  have hfrac : 1 / (4 * g / 5) = (5 / 4 : ℝ) * (1 / g) := by field_simp
-  have hten : 8 / (4 * g / 5) = 10 / g := by
-    field_simp
-    norm_num
-  have hwindow' : (ell1 : ℝ) ≤
-      10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) := by
-    rw [hten, hfrac, Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 5 / 4)
-      (by positivity : (0 : ℝ) ≤ 1 / g)] at hwindow
-    simpa only [b, mul_assoc] using hwindow
-  have ha : 1 ≤ a := by
-    have hlogg := log_one_div_min_one_nonneg hgamma
-    have hlogdelta := Real.log_nonneg ((one_le_div hdelta).2 hdelta1)
-    dsimp only [a]
-    linarith only [hlogg, hlogdelta]
-  have hbudget : Real.log ((Module.finrank ℂ G * D0 ^ 24 * D1 ^ 2 : ℕ) : ℝ) ≤
-      Real.log (Module.finrank ℂ G : ℝ) +
-        K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
-          (1 + Real.log a) :=
-    Real.sharp_approximation_log_rank_budget (Module.finrank ℂ G) D0 q ell1 g a K0 b
-      hrG (by omega) (by omega) hell1 hg hg1 ha hK0 hb hwindow' hbootstrap
-  refine ⟨φ, hφ, hoverlap, ?_⟩
-  by_cases hzero : Matrix.schmidtRank (WithLp.ofLp (e φ)) = 0
-  · rw [hzero, Nat.cast_zero, Real.log_zero]
-    exact (Real.log_natCast_nonneg (Module.finrank ℂ G * D0 ^ 24 * D1 ^ 2)).trans hbudget
-  · have hpos : (0 : ℝ) < (Matrix.schmidtRank (WithLp.ofLp (e φ)) : ℝ) := by
-      exact_mod_cast Nat.pos_of_ne_zero hzero
-    have hrank' : Matrix.schmidtRank (WithLp.ofLp (e φ)) ≤
-        Module.finrank ℂ G * D0 ^ 24 * D1 ^ 2 := by
-      convert hrank using 0
-    exact (Real.log_le_log hpos (by exact_mod_cast hrank')).trans hbudget
+  let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
+  have hwin (c : ℝ) (hc0 : 0 ≤ c) (hc : c ≤ g / 2) :
+      Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH + c) = G :=
+    Submodule.spectralSpanLE_minEigenvalue_add_eq_of_gap hH hmu hgamma hc0
+      (by linarith only [hc, hg, min_le_left gamma 1]) hgap
+  have hψ' : ψ ∈ Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues
+      (minEigenvalue hH + (g / 2 - g / 2)) := by
+    rw [hwin _ (by rw [sub_self]) (by linarith only [hg])]; exact hψG
+  obtain ⟨φ, hφ, hoverlap, hrank⟩ := hld (g / 2) (by positivity) L q p r (g / 2) (by omega)
+    hpr hrL (by positivity) Φ h0 h1 delta hdelta hdelta1 ψ hψ' hψ
+  exact ⟨φ, hφ, hoverlap.le, hrank.trans (add_le_add
+    (congrArg (fun S : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)) ↦
+      Real.log (Module.finrank ℂ S : ℝ)) (hwin _ (by positivity) le_rfl)).le
+    (Real.low_density_sharp_rate_le_of_gap (by omega) hg hg1 hdelta hdelta1 hK.le))⟩
 
 end TNLean.MPS.AreaLaw
 
