@@ -1,23 +1,18 @@
 \section{The W state}\label{sec:w_state}
 %% ===================================================================
 
-The W state on $N$ sites is the single-excitation symmetric state
-\begin{align}
+The W state on $N$ sites~\cite{DurVidalCirac2000} is the superposition of all configurations with one excitation,
+\begin{align*}
     \ket{W_N}
-     & = \ket{10\cdots0} + \ket{010\cdots0} + \cdots + \ket{0\cdots01},
-    \notag
-\end{align}
-the equal-weight superposition of all configurations with exactly one
-excitation~\cite{DurVidalCirac2000}. Following
-\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}, it is presented with open
-boundary conditions, where the matrix product is closed by a left and a right
-boundary vector rather than by a trace. The tensor of
-Definition~\ref{def:w_tensor} is the one printed there, in the same basis and
-with the same boundary vectors, so the results below are stated for it
-directly.
+     & = \ket{10\cdots0} + \ket{010\cdots0} + \cdots + \ket{0\cdots01}.
+\end{align*}
+A matrix product with boundary vectors gives it with bond dimension two for every
+$N$~\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}; closed by a trace, its bond dimension grows with $N$.
 
 \begin{tntensors}
-    \tndeclare{A}{mps, gray}
+    \tndeclare{A,B}{mps, gray}
+    \tndeclare{W_N}{state, gray, wide=5}
+    \tndeclare{u}{state, blue, wide=2}                % exactly m excitations
 \end{tntensors}
 
 \begin{definition}[W tensor and boundary vectors]\label{def:w_tensor}
@@ -29,26 +24,16 @@ directly.
     \uses{def:mps_tensor}
     Following \cite[Appendix~A, ``The W state'']{Cirac2021Matrix}, for $d=D=2$,
     the W tensor is the site-independent family
-    \begin{align}
+    \begin{align*}
         A^0 & = \begin{pmatrix}1&0\\0&1\end{pmatrix},
-        \notag                                        \\
+                                        \\
         A^1 & = \begin{pmatrix}0&1\\0&0\end{pmatrix},
-        \notag
-    \end{align}
+    \end{align*}
     with left boundary covector $(l|=(0|$ and right boundary vector $|r)=|1)$.
-    Here $A^1$ is the single raising operator: it sends $|1)\mapsto|0)$ and
-    annihilates $|0)$, and squares to zero.
+    
 \end{definition}
 
-Lemma~\ref{thm:w_state_identification} proves the open-boundary state
-identity, whereas Lemma~\ref{thm:w_state_periodic_closure} shows that
-closing the same matrices by a trace gives the vacuum term instead. As
-summarized in Remark~\ref{rem:w_state_ti_bound} and
-\cite{gap:rmp_w_state_ti_bound}, the single-length periodic bond-dimension
-question is distinct, and Theorem~\ref{thm:w_state_polynomial_all_lengths_bound}
-establishes the unconditional cubic lower bound $N<36D^3$
-($D=\Omega(N^{1/3})$) for every positive length $N$, strictly sharpening
-the review's $D^3\log D=\Omega(N)$.
+
 
 \begin{definition}[Open-boundary contraction]\label{def:open_coeff}
     \lean{MPSTensor.openCoeff}
@@ -58,8 +43,7 @@ the review's $D^3\log D=\Omega(N)$.
     $v_L\in\C^D$, a right boundary vector $v_R\in\C^D$, and a word
     $w=(i_1,\ldots,i_k)$, the open-boundary contraction is the bilinear pairing
     \begin{tnmath}
-        \[ (v_L| A^{i_1}A^{i_2}\cdots A^{i_k}\,|v_R) = v_L^{\mathsf T}(A^{i_1}\cdots A^{i_k})v_R
-            = \tn{ v_L : end & A : up=i_1 & A : up=i_2 & \cdots & A : up=i_k & v_R : end }. \]
+        \[ (v_L| A^{i_1}A^{i_2}\cdots A^{i_k}\,|v_R) = \tn{ v_L : end & A : up=i_1 & A : up=i_2 & \cdots & A : up=i_k & v_R : end }. \]
     \end{tnmath}
 \end{definition}
 
@@ -77,15 +61,14 @@ the review's $D^3\log D=\Omega(N)$.
     \leanok
     For $N\geq 0$, the W-state amplitude is the indicator of the
     single-excitation configurations:
-    \begin{align}
+    \begin{align*}
         \ket{W_N}(\sigma_1,\ldots,\sigma_N)
          & =
         \begin{cases}
             1, & \text{exactly one } \sigma_j=1, \\
             0, & \text{otherwise}.
         \end{cases}
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[The open-boundary contraction is the W state]%
@@ -96,21 +79,15 @@ the review's $D^3\log D=\Omega(N)$.
     For every $N$, the open-boundary state of the W tensor with boundary
     vectors $(0|$ and $|1)$ equals the W state:
     \begin{tnmath}
-        \[ \ket{W_N} = \sum_{\sigma}(0| A^{\sigma_1}\cdots A^{\sigma_N}\,|1)\ket{\sigma} = \tn{ \langle 0| & A & A & \cdots & A & |1\rangle }. \]
+        \[ \ket{W_N} = \tn{ \langle 0| & A & A & \cdots & A & |1\rangle }. \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:w_tensor,def:open_state}
-    Because $A^0$ is the identity and $A^1$ is the raising operator with
-    $A^1A^1=0$, the ordered product
-    $A^{\sigma_1}\cdots A^{\sigma_N}$ depends only on the number of excitations
-    of $\sigma$: it is the identity with no excitation, the raising operator
-    with one excitation, and zero with two or more. Reading off the $(0,1)$
-    matrix element against the boundary vectors therefore gives $1$ on the
-    single-excitation configurations and $0$ elsewhere, which is the W-state
-    amplitude.
+    $A^0$ is the identity and $A^1=|0)(1|$ squares to zero, so
+    $A^{\sigma_1}\cdots A^{\sigma_N}$ is the identity for no excitation, $|0)(1|$ for one, and zero for more.
 \end{proof}
 
 \begin{lemma}[Three-site single excitations]%
@@ -129,14 +106,11 @@ the review's $D^3\log D=\Omega(N)$.
 \begin{proof}
     \leanok
     \uses{thm:w_state_identification}
-    By Lemma~\ref{thm:w_state_identification}, the excitation count is one in
-    the first three configurations and zero or two in the others.
+    Count the excitations in Lemma~\ref{thm:w_state_identification}.
 \end{proof}
 
-As noted in \cite[Appendix~A, ``The W state'']{Cirac2021Matrix}, the
-representation of Definition~\ref{def:w_tensor} is not translationally
-invariant because its boundary is not periodic; closing the same tensor with a
-trace illustrates this failure.
+The boundary vectors break translation invariance~\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}, and the trace of
+the same tensor is not the W state.
 
 \begin{lemma}[The periodic closure is not the W state]%
     \label{thm:w_state_periodic_closure}
@@ -146,27 +120,23 @@ trace illustrates this failure.
     \leanok
     \uses{def:w_tensor,def:mpv,def:w_indicator}
     Closing the tensor of Definition~\ref{def:w_tensor} with a trace gives
-    \begin{align}
+    \begin{align*}
         \operatorname{tr}\bigl(A^{\sigma_1}\cdots A^{\sigma_N}\bigr)
          & =
         \begin{cases}
             2, & \text{no } \sigma_j=1, \\
             0, & \text{otherwise}.
         \end{cases}
-        \notag
-    \end{align}
-    In particular the trace contraction vanishes on every single-excitation
+    \end{align*}
+    In particular it vanishes on every single-excitation
     configuration, and for $N\geq 1$ it is not $\ket{W_N}$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:w_tensor,def:mpv,def:w_indicator}
-    The ordered product is the identity, the raising operator, or zero according
-    to the number of excitations, as in the proof of
-    Lemma~\ref{thm:w_state_identification}. Their traces are $2$, $0$, and $0$.
-    For $N\geq1$ the configuration $\ket{10\cdots0}$ has W-state amplitude $1$
-    and trace contraction $0$.
+    The products are $\Id$, $|0)(1|$ and $0$, as in the proof of
+    Lemma~\ref{thm:w_state_identification}, with the traces $2$, $0$, and $0$.
 \end{proof}
 
 \begin{definition}[Periodic representation of the W state]%
@@ -175,9 +145,10 @@ trace illustrates this failure.
     \leanok
     \uses{def:mpv,def:w_indicator}
     A tensor $B$ with physical dimension $2$ and bond dimension $D$ is a periodic
-    representation of $\ket{W_N}$ when
-    $\operatorname{tr}(B^{\sigma_1}\cdots B^{\sigma_N})=\ket{W_N}(\sigma)$ for every
-    configuration $\sigma$ of $N$ sites.
+    representation of $\ket{W_N}$ when, on $N$ sites,
+    \begin{tnmath}
+        \[ \tn[trace]{ B & B & \cdots & B } = \ket{W_N}. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Bond dimension one]%
@@ -242,25 +213,21 @@ trace illustrates this failure.
         MPSTensor.finrank_span_wIndicator_append_le_two}
     \leanok
     \uses{def:weight_indicator}
-    For a bipartition of $N=R+R'$ sites into a first piece of $R$ sites and a
-    second piece of $R'$ sites, configurations $\sigma$ of the first piece and
-    $\tau$ of the second satisfy
-    \begin{align}
-        \braket{\sigma\tau}{W_N}
-         & =u^{(R)}_1(\sigma)\,u^{(R')}_0(\tau)+u^{(R)}_0(\sigma)\,u^{(R')}_1(\tau).
-        \label{eq:w_state_cut}
-    \end{align}
-    Hence for every $\tau$ the function $\sigma\mapsto\braket{\sigma\tau}{W_N}$
+    For a cut of the $N=R+R'$ sites into the first $R$ and the last $R'$,
+    \begin{tnmath}
+        \[ 
+            \tn{ W_N & & & & \\ R : brace, below \on (1,1)..(2,1) \\ R' : brace, below \on (3,1)..(5,1) }
+            = \tn{ u^{(R)}_1 & & u^{(R')}_0 : wide=3 & & } + \tn{ u^{(R)}_0 & & u^{(R')}_1 : wide=3 & & }.
+        \]
+    \end{tnmath}
+    Hence for every configuration $\tau$ of the last sites the function $\sigma\mapsto\braket{\sigma\tau}{W_N}$
     lies in the span of $u^{(R)}_0$ and $u^{(R)}_1$, and the reduced state of
-    $\ket{W_N}$ on the first piece has rank at most two.
+    $\ket{W_N}$ on the first $R$ sites has rank at most two.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The word $\sigma\tau$ has exactly one excitation if and only if one of the two
-    pieces has one excitation and the other has none, which
-    is~(\ref{eq:w_state_cut}). Fixing $\tau$, the right-hand side is
-    $u^{(R')}_0(\tau)\,u^{(R)}_1+u^{(R')}_1(\tau)\,u^{(R)}_0$.
+    The excitation is on one of the two sides.
 \end{proof}
 
 \begin{lemma}[Cut-rank lower bound]\label{lem:pgvwc07_cut_rank_lower_bound}
@@ -269,10 +236,11 @@ trace illustrates this failure.
     \uses{lem:pgvwc07_block_tuple_span}
     Let $A^1,\ldots,A^b$ be tensors of bond dimensions $D_1,\ldots,D_b$ whose word
     tuples span $\bigoplus_j\MN{D_j}$ at lengths $R$ and $R'$, and let
-    $c_1,\ldots,c_b$ be nonzero. If for every word $\tau$ of length $R'$ the
-    function $\sigma\mapsto\sum_j c_j\,\tr\bigl(A^j_{\sigma}A^j_{\tau}\bigr)$ of
-    words $\sigma$ of length $R$ lies in a subspace $V$, then
-    $\sum_jD_j^2\leq\dim V$.
+    $c_1,\ldots,c_b$ be nonzero. For a subspace $V$ of functions on words of length $R$,
+    \begin{tnmath}
+        \[ \sum_jc_j\,\tn[trace]{ A^j : up[heavy] & A^j : up[heavy]=\tau } \in V \quad\text{for all words } \tau \text{ of length } R'
+            \qquad\Longrightarrow\qquad \sum_jD_j^2\leq\dim V. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -349,27 +317,19 @@ trace illustrates this failure.
     enlarged by $L_0$ to cover a single block, the first item is the
     inequality of the proof in \cite{PerezGarcia2007Matrix}, under a
     distinctness hypothesis stricter than the source's pairwise-different
-    block states. By Shitov's quadratic quantum Wielandt
-    bound~\cite{Shitov2026Growth}, item~(3) achieves $D=\Omega(N^{1/3})$,
-    strictly sharper than the review's $D^3\log D=\Omega(N)$, and
-    Lemma~\ref{thm:w_state_no_small_divisor_bound} achieves the same
-    sharper-constant cubic bound for an arbitrary tensor when $N\geq2$ has no
-    divisor between $2$ and $D$. For arbitrary positive lengths $N\ge1$
-    (including smooth composite lengths with small divisors),
-    Theorem~\ref{thm:w_state_polynomial_all_lengths_bound} establishes the
-    unconditional cubic bound $N<36D^3$ ($D=\Omega(N^{1/3})$), resolving
-    \cite{gap:rmp_w_state_ti_bound}.
+    block states. Item~(3) uses Shitov's quadratic quantum Wielandt
+    bound~\cite{Shitov2026Growth}.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:w_state_cut_rank,lem:pgvwc07_block_tuple_span,lem:pgvwc07_cut_rank_lower_bound,thm:w_state_two_product_states,cor:shitov_quadratic_block_injectivity}
-    Bipartitioning the chain into two pieces of at least
-    $n_0=\max(L_0,3(b-1)(L_0+1))$ sites,
-    Lemmas~\ref{lem:pgvwc07_block_tuple_span}
-    and~\ref{lem:pgvwc07_cut_rank_lower_bound} show that the reduced state of
-    the first piece has rank at least $\sum_j D_j^2$, while
-    Lemma~\ref{lem:w_state_cut_rank} bounds it by two. Hence there are at
+    Cut the chain into two intervals of at least
+    $n_0=\max(L_0,3(b-1)(L_0+1))$ sites. The reduced state of
+    the first has rank at least $\sum_j D_j^2$
+    (Lemmas~\ref{lem:pgvwc07_block_tuple_span}
+    and~\ref{lem:pgvwc07_cut_rank_lower_bound}) and at most two
+    (Lemma~\ref{lem:w_state_cut_rank}). Hence there are at
     most two blocks, each of size one by one, with scalar letters $A^j_0=x_j$ and
     $A^j_1=y_j$, so that the amplitude of $1^m0^{N-m}$ is
     $\sum_jc_j\,y_j^mx_j^{N-m}$.
@@ -397,11 +357,11 @@ trace illustrates this failure.
     The cyclic sectors have positive dimensions $D_j$ and support isometries
     $V_j:\C^{D_j}\to\C^D$, with $V_j^\dagger V_j=\Id_{D_j}$,
     $V_jV_j^\dagger=P_j$, and $\sum_jP_j=\Id_D$. Taking traces gives
-    \begin{align}
+    \begin{align*}
         \tr P_j & =\tr(V_jV_j^\dagger)=\tr(V_j^\dagger V_j)=D_j, \\
         D       & =\tr\Id_D=\sum_{j=0}^{m-1}\tr P_j
         =\sum_{j=0}^{m-1}D_j\geq\sum_{j=0}^{m-1}1=m.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[The blocks of the canonical form are irreducible]%
@@ -458,9 +418,7 @@ trace illustrates this failure.
         N<2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr),
         \label{eq:w_state_no_small_divisor_bound}
     \end{align}
-    so $D=\Omega(N^{1/3})$, strictly sharper than the review's
-    $D^3\log D=\Omega(N)$. The admissible lengths include every $N$ whose prime
-    divisors exceed $D$, such as $N=p^2$ for a prime $p>D$.
+    so $D=\Omega(N^{1/3})$.
 \end{lemma}
 
 \begin{proof}
@@ -470,9 +428,9 @@ trace illustrates this failure.
     unital irreducible normal blocks $B_j$ of bond dimension at most $D$ with
     positive definite dual fixed points, no two of them related by a gauge
     transformation and a phase, and nonzero coefficients $c_j$ with
-    \begin{align}
+    \begin{align*}
         \sum_jc_j\ket{\phi_{B_j}} & =\ket{\phi_A}=c\ket{W_N}.
-    \end{align}
+    \end{align*}
     By Corollary~\ref{cor:shitov_quadratic_block_injectivity}, every $B_j$ is
     $L_D$-block injective at $L_D=\max\{1,D^2+2D-3\}$. The generalized first
     item of Lemma~\ref{thm:w_state_canonical_bound} with $L_0=L_D$ gives
@@ -504,26 +462,14 @@ trace illustrates this failure.
 \begin{remark}[Growth of the translation-invariant bond dimension]%
     \label{rem:w_state_ti_bound}
     \uses{def:w_state_periodic_rep}
-    Lemma~\ref{thm:w_state_periodic_bound} concerns one tensor representing
-    the W state on a range of lengths. In
-    \cite[Appendix~A, ``The W state'']{Cirac2021Matrix}, the review states the
-    stronger single-length bound: combining the representation theory of
-    translation-invariant matrix product states with a quantitative quantum
-    Wielandt inequality shows that a translation-invariant representation of
-    $\ket{W_N}$ with bond dimension $D$ requires $D^3\log D=\Omega(N)$, hence
-    $D=\Omega(N^{1/(3+\delta)})$ for every $\delta>0$. With Shitov's quadratic
+    A translation-invariant representation of $\ket{W_N}$ with bond dimension $D$ requires
+    $D^3\log D=\Omega(N)$~\cite[Appendix~A, ``The W state'']{Cirac2021Matrix}. Shitov's quadratic
     quantum Wielandt bound~\cite{Shitov2026Growth}
-    (Corollary~\ref{cor:shitov_quadratic_block_injectivity}),
-    Lemma~\ref{thm:w_state_canonical_bound} establishes $D=\Omega(N^{1/3})$ for
-    primitive canonical forms, Lemmas~\ref{thm:w_state_no_small_divisor_bound}
-    and~\ref{thm:w_state_prime_bound} establish $D=\Omega(N^{1/3})$
-    unconditionally at prime lengths and at all lengths with no divisor between
-    $2$ and $D$, and
-    Theorem~\ref{thm:w_state_polynomial_all_lengths_bound} establishes the
-    unconditional cubic bound $N<36D^3$ ($D=\Omega(N^{1/3})$) across every
-    positive length $N\ge1$, strictly sharpening the review's
-    $D^3\log D=\Omega(N)$ at all composite lengths and resolving
-    \cite{gap:rmp_w_state_ti_bound}.
+    (Corollary~\ref{cor:shitov_quadratic_block_injectivity}) sharpens this to $D=\Omega(N^{1/3})$: for
+    primitive canonical forms (Lemma~\ref{thm:w_state_canonical_bound}), for lengths without a divisor from $2$ to $D$
+    and for prime lengths, with smaller constants (Lemmas~\ref{thm:w_state_no_small_divisor_bound}
+    and~\ref{thm:w_state_prime_bound}), and for every length, with $N<36D^3$
+    (Theorem~\ref{thm:w_state_polynomial_all_lengths_bound}, \cite{gap:rmp_w_state_ti_bound}).
 \end{remark}
 
 %% ===================================================================
@@ -600,7 +546,7 @@ trace illustrates this failure.
     \begin{align}
         \mathcal C(Q,L)
          & = \bigl\{X\in\MN{d} : Q_u X = X Q_{u+L}\text{ for all }u\in\Z/m\Z\bigr\}.
-        \label{eq:periodic_cyclic_word_span}
+        \notag
     \end{align}
     Write $\mathcal C^*(Q,L)$ for the matrices of the opposite cyclic degree
     $L$ (Definition~\ref{def:cyclic_boundary_degree}). For
@@ -657,7 +603,7 @@ trace illustrates this failure.
     \begin{align}
         \operatorname{span}\bigl\{(B_{1,w},\ldots,B_{b,w}) : |w|=L\bigr\}
          & = \bigoplus_{j=1}^b \mathcal C(Q^{(j)},L).
-        \label{eq:periodic_multiblock_simultaneous_span}
+        \notag
     \end{align}
 \end{lemma}
 \begin{proof}
@@ -697,15 +643,12 @@ trace illustrates this failure.
     \uses{lem:periodic_block_separation,lem:w_state_cut_rank,thm:w_state_two_product_states}
     Let $N>0$, and let $A$ be any translation-invariant qubit tensor of bond
     dimension $D$ whose periodic vector on $N$ sites is $c\ket{W_N}$ with
-    $c\ne0$. Then without any primality, divisor, or squarefreeness
-    assumption,
+    $c\ne0$. Then
     \begin{align}
         N & < 2\bigl(6D^2+(D-1)(18D^2+D+1)\bigr) \le 36D^3.
-        \label{eq:w_state_polynomial_all_lengths_bound}
+        \notag
     \end{align}
-    In particular, $D=\Omega(N^{1/3})$ holds unconditionally across every
-    positive chain length $N$, strictly sharpening the review's
-    $D^3\log D=\Omega(N)$ bound and resolving \cite{gap:rmp_w_state_ti_bound}.
+    In particular $D=\Omega(N^{1/3})$ \cite{gap:rmp_w_state_ti_bound}.
 \end{theorem}
 \begin{proof}
     \leanok
