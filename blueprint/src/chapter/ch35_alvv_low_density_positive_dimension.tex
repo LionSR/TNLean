@@ -307,7 +307,7 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_probability_entropy}
     \leanok
     There exists a universal constant $K>0$ such that for all $\eta>0$, every
-    local dimension $q\ge2$, $0\le p\le r\le L$, $0<v\le\eta$ and
+    local dimension $q\ge2$, $0\le p\le r\le L$, $v>0$ and
     positive-contraction $H$ with $G(\eta-v)\ne\{0\}$, setting
     $V=1+\log q+\log(1+1/v)+\log(1+\eta)$, the following holds on $J=[p,r)$.
     Let $x_0,\ldots,x_{M-1}\ge0$, $M=\dim\mathcal H_J$, have sum one, and
@@ -322,6 +322,7 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_halved_buffer,thm:ld_unif_regional_family,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    Since $G(\eta-v)\ne\{0\}$, one has $v\le\eta$.
     Let $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$ and
     $u=1+\log q+\log(1/g)+\log(1+\eta)$. Apply
     Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$; by
@@ -361,8 +362,7 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:ld_unif_probability_entropy}
-    For $q=1$, $S(\psi_J)\le|J|\log 1=0$, and for $v>\eta$ no unit vector lies
-    in $G(\eta-v)=\{0\}$. For $q\ge2$ and $v\le\eta$, the eigenvalues of
+    For $q=1$, $S(\psi_J)\le|J|\log 1=0$. For $q\ge2$, the eigenvalues of
     $\psi_J$ in decreasing order satisfy the tail hypothesis of
     Lemma~\ref{lem:ld_unif_probability_entropy}, by
     \cite[``One spectral distribution for all viable approximations'']{QICLean2026Blueprint},

@@ -220,23 +220,23 @@ paper applies the equal-case periodic Fundamental Theorem. -/
 theorem pRefinementCanonicalization_pullback
     (B : MPSTensor d D) (p : ℕ)
     (hRefine : IsPRefinable B p) :
-    ∃ (A : MPSTensor d D)
+    ∃ (D' : ℕ) (A : MPSTensor d D')
       (W : Matrix (Fin p → Fin d) (Fin d) ℂ),
       Wᴴ * W = 1 ∧
       Kraus.mapLM (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ) =
         Kraus.mapLM B ∧
-      SameMPV (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
+      SameMPV₂Pos (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
         (Kraus.block A p) := by
-  rcases hRefine with ⟨A, W, hW, hCoeff⟩
-  refine ⟨A, W, hW, transferMap_kraus_isometry B W hW, ?_⟩
-  intro N τ
+  rcases hRefine with ⟨D', A, W, hW, hCoeff⟩
+  refine ⟨D', A, W, hW, transferMap_kraus_isometry B W hW, ?_⟩
+  intro N hN τ
   calc
     mpv (fun τ' : Fin p → Fin d => ∑ σ' : Fin d, W τ' σ' • B σ') τ =
         ∑ σ : Fin N → Fin d,
           (∏ k : Fin N, W (τ k) (σ k)) * coeff B (List.ofFn σ) := by
           simp [mpv_eq, coeff_eq, evalWord_sum_smul_ofFn, Matrix.trace_sum, Matrix.trace_smul]
     _ = mpv (Kraus.block A p) τ := by
-          simpa [mpv_eq] using (hCoeff N τ).symm
+          simpa [mpv_eq] using (hCoeff N hN τ).symm
 
 /-- **The tensor \(C\) is still in irreducible form II.**
 
@@ -249,18 +249,18 @@ index, is again in irreducible form II. -/
 theorem pRefinementCanonicalization_pullback_of_irreducibleForm
     (B : MPSTensor d D) (hB : IsIrreducibleForm B) (p : ℕ)
     (hRefine : IsPRefinable B p) :
-    ∃ (A : MPSTensor d D)
+    ∃ (D' : ℕ) (A : MPSTensor d D')
       (W : Matrix (Fin p → Fin d) (Fin d) ℂ)
       (_ : IsIrreducibleForm
         (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)),
       Wᴴ * W = 1 ∧
       Kraus.mapLM (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ) =
         Kraus.mapLM B ∧
-      SameMPV (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
+      SameMPV₂Pos (fun τ : Fin p → Fin d => ∑ σ : Fin d, W τ σ • B σ)
         (Kraus.block A p) := by
-  obtain ⟨A, W, hW, hTransfer, hSame⟩ :=
+  obtain ⟨D', A, W, hW, hTransfer, hSame⟩ :=
     pRefinementCanonicalization_pullback B p hRefine
-  exact ⟨A, W, isIrreducibleForm_kraus_isometry B W hW hB, hW, hTransfer, hSame⟩
+  exact ⟨D', A, W, isIrreducibleForm_kraus_isometry B W hW hB, hW, hTransfer, hSame⟩
 
 end Refinable
 

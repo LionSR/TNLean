@@ -108,7 +108,7 @@ unit vector $\Omega$ on the chain of $L$ sites.
     \lean{TNLean.MPS.AreaLaw.Hastings.exists_posSemidef_factorization}
     \leanok
     \uses{def:hastings_factorization_at}
-    If $\|\Omega\|=1$, $C_1\ge0$, $\xi'\in\R$, and there is an approximate
+    If $\|\Omega\|=1$, $C_1,\xi'\in\R$, and there is an approximate
     factorization at $(c,l)$ with error $C_1e^{-l/\xi'}$, then there is one at
     $(c,l)$ with $O_B\ge0$ and error
     \begin{align}
@@ -120,7 +120,8 @@ unit vector $\Omega$ on the chain of $L$ sites.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_positive_repair}
-    Apply Lemma~\ref{thm:hastings_positive_repair} with
+    The error bounds a norm, so $C_1\ge0$. Apply
+    Lemma~\ref{thm:hastings_positive_repair} with
     $\sqrt{C_1e^{-l/\xi'}}=\sqrt{C_1}\,e^{-l/(2\xi')}$.
 \end{proof}
 

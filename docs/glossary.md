@@ -3620,14 +3620,10 @@ involve no boundary.
 - **Source:** arXiv:1010.3732, Sections II.C.1–2, lines 407–453.
 - **Sanctioned constructions:** `MPSTensor.SymmetricGappedInteractionPath.reverse`,
   `MPSTensor.SymmetricGappedInteractionPath.trans`,
-  `normalizedBondFixedPointGappedPath` (the path between the direct-sum
-  fixed points built from the normalized interpolating bond),
-  `MPSTensor.canonicalInjectiveGappedPath`, and
-  `MPSTensor.polarGappedInteractionPath`.
-  `exists_symmetricGappedInteractionPath_of_cohomologous_fixedPoint`
-  supplies a path on a common physical space after rephasing unitary
-  virtual actions with cohomologous factor systems. The first fixed-point
-  physical action is preserved. The canonical construction uses a
+  `MPSTensor.canonicalInjectiveGappedPath`,
+  `MPSTensor.polarGappedInteractionPath`, and
+  `MPSTensor.commonPhysicalInjectiveGappedPath` (the path between two injective
+  tensors with the same virtual factor system). The canonical construction uses a
   continuous one-site injective tensor path with fixed unitary symmetry up to
   virtual gauge. The polar construction starts from an injective tensor whose
   covariance is expressed by unitary bond conjugation; it joins its canonical
@@ -3651,17 +3647,6 @@ involve no boundary.
   the smaller interaction has a uniform gap and the periodic zero modes
   are common. Endpoint commutation with the fixed on-site representation
   suffices for symmetry of the entire path.
-
-- **Weighted canonical endpoints:** `weightedMatrixUnitParentComparisonPath`
-  compares each fixed normalized-bond interaction with the canonical parent
-  of its weighted matrix-unit tensor. The local operator inequality and the
-  shared nonzero periodic ground line hold even when coefficients vanish.
-  `weightedCanonicalFixedPointGappedPath` concatenates the two endpoint
-  comparisons with the continuous bond path. It concerns unitary virtual
-  summands with a common factor system on the common direct-sum physical
-  space; arbitrary isometric tensors still require a separate endpoint
-  identification. Neither construction assumes continuity of the canonical
-  projections as the interpolation parameter varies.
 
 ### `MPSTensor.IsSameSymmetricGappedPhase`
 
@@ -3692,95 +3677,40 @@ involve no boundary.
   (`TNLean/MPS/Symmetry/QuasiLocalFlow/GroundStateCohomology.lean`). This class
   is defined along a sequence of rings and an ultrafilter; its independence of
   them is proved only for normal tensors.
+- **Common physical space:** `MPSTensor.RelatedInCommonPhysicalSpace R`
+  (`TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`) blocks a common
+  number of sites, includes the two physical representations, up to characters
+  of modulus one, as orthogonal subrepresentations of one representation, and
+  asks for the relation `R` between the two included tensors.
 
-### Independent symmetric phases within exact MPS families
+### `MPSTensor.IsSamePointwiseExactMPSGappedPhase`
 
-- **Declarations:** `MPSTensor.ExactMPSGroundPath`,
-  `MPSTensor.IsSameExactMPSGappedPhase`, and `MPSTensor.SamePositiveMpvRay`.
-- **Defined in:** `TNLean/MPS/Symmetry/GappedPath/ExactMPSGappedPhase.lean`.
-- **Meaning:** the endpoint tensors are blocked by one common positive length
-  and included isometrically, with their whole physical spaces as orthogonal
-  summands, into a common unitary representation. Each blocked endpoint
-  action may be multiplied by a
-  unit-modulus character. An independent symmetric gapped interaction path
-  joins their canonical two-site parents. A continuous finite-dimensional
-  tensor family represents the unique periodic ground lines for every
-  $N\ge2$, and has a positive-dimensional one-site injective representative
-  of its positive-length vector rays at every parameter. The representative's
-  bond dimension may vary; the ambient tensor dimension stays fixed.
-- **Source:** arXiv:1010.3732, Sections II.C.1–2, lines 407–453, and
-  Section II.F.2, lines 930–954. This is the continuous exact MPS regime;
-  it does not describe every symmetric gapped Hamiltonian path.
-- **Sanctioned bridges:** parameter reversal proves symmetry of the phase
-  condition. `MPSTensor.isSameExactMPSGappedPhase_of_isInjective_cohomologous`
-  constructs the phase condition for one-site injective tensors with exact
-  physical symmetries and cohomologous actual invertible virtual factors.
-  It derives orthogonal physical inclusions and an exact MPS ground
-  realization of the full polar and fixed-point path. Unitary virtual
-  actions are obtained by preparation rather than assumed.
-  `MPSTensor.RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv` preserves the
-  condition under nonzero scalar rescaling and invertible bond conjugation.
-  `MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath`
-  derives endpoint cohomology for a continuous one-site injective tensor path
-  of fixed positive bond dimension and exact symmetry, without a supplied
-  virtual path or a finiteness assumption on the group.
-  `ProjectiveRepresentation.exists_unitary_compression`
-  preserves the factor system on a supplied invariant nonzero bond subspace.
-  `MPSTensor.IsSameExactMPSGappedPhase.toPointwise` forgets the continuous
-  ambient tensor realization into `MPSTensor.IsSamePointwiseExactMPSGappedPhase`,
-  and `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo` delegates directly
-  to `MPSTensor.IsSamePointwiseExactMPSGappedPhase.cohomologousTo` without
-  passing through fixed-bond or continuous-realization stepping stones.
-  `MPSTensor.eventually_cohomologousTo_of_continuous_unital_supported_family`
-  proves local cohomology invariance for a supplied continuous unital ambient
-  tensor family with one-dimensional adjoint fixed space at the base parameter.
-  Its pointwise normalized stationary densities need no continuity assumption:
-  `MPSTensor.exists_open_continuousOn_stationaryDensity_of_unital` derives local
-  continuity and uniqueness. Actual virtual actions commute with the compressed
-  stationary density by uniqueness. Minimal support dimensions may vary;
-  support frames and virtual actions need no continuity, and no projective
-  action on the complementary bond space is required. Injectivity is required
-  only at the base parameter. The more general
-  `MPSTensor.eventually_cohomologousTo_of_continuousOn_unique_stationary_density`
-  uses supplied continuous locally unique stationary data without unitality.
-- **Caveat:** the relation contains no virtual representation, factor system,
-  or continuous canonical bond data. Its converse, the cohomology obstruction
-  `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo`, is proved through
-  changes of minimal bond dimension. The continuous-ambient-tensor hypothesis of
-  `MPSTensor.ExactMPSGroundPath` is now removed by the source-faithful pointwise
-  predicates `MPSTensor.PointwiseExactMPSGroundPath` and
-  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` in
-  `TNLean/MPS/Symmetry/SPTClassification/PointwiseExactMPSPhase.lean`, with full
-  classification `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous`
-  and `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character`
-  (resolving `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`);
-  the obstruction to using raw tensor continuity alone is documented in
-  `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
-
-### Symmetric gapped phases
-
-- **Declarations:** `MPSTensor.IsSameSymmetricGappedPhase`,
-  `MPSTensor.SymmetricGappedInteractionPath` and
-  `MPSTensor.RelatedInCommonPhysicalSpace`.
+- **Declarations:** `MPSTensor.IsSamePointwiseExactMPSGappedPhase`,
+  `MPSTensor.PointwiseExactMPSGroundPath`, `MPSTensor.ExactMPSGroundPath` and
+  `MPSTensor.SamePositiveMpvRay`.
 - **Defined in:**
-  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`,
-  `TNLean/MPS/Operator/Interaction/GappedInteractionPath.lean` and
-  `TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`.
-- **Meaning:** `RelatedInCommonPhysicalSpace R` blocks a common number of sites,
-  includes the two physical representations, up to characters of modulus one,
-  as orthogonal subrepresentations of one representation, and asks for the
-  relation `R` between the two included tensors. For the symmetric gapped
-  phase, `R` says that the two-site parent interactions are joined by a
-  continuous path of symmetric interactions with a gap on the
-  rings of `N ≥ 2` sites bounded below uniformly.
-- **Source:** arXiv:1010.3732, Section II.C, lines 407–466.
+  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean` and
+  `TNLean/MPS/Symmetry/GappedPath/ExactMPSGappedPhase.lean`.
+- **Meaning:** the relation of a common physical space in which the canonical
+  two-site parents are joined by a symmetric gapped path whose unique ground
+  lines, at every parameter and on every ring of at least two sites, are spanned
+  by the periodic vectors of one-site injective tensors of bounded bond
+  dimension (`PointwiseExactMPSGroundPath`). The tensors need not depend
+  continuously on the parameter. `ExactMPSGroundPath` is the stronger statement
+  that a continuous tensor family of fixed bond dimension represents the ground
+  lines; the constructed paths have it.
+- **Source:** arXiv:1010.3732, Sections II.C.1–2, lines 404–466, and
+  Section II.F.2, lines 923–991. The comparison clause by clause is in
+  `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`.
 - **Sanctioned bridges:**
-  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` classifies the phases
-  of injective tensors by the class in `H²(G, ℂˣ)`. The exact MPS relations
-  `MPSTensor.IsSameExactMPSGappedPhase` and
-  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` are the same construction with
-  other relations `R`.
-- **Caveat:** nothing is asked of the ground states inside the path.
+  `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous` is the
+  classification by the class in $H^2(G,\mathbb C^\times)$, for injective tensors
+  and characters of modulus one.
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase.isSameSymmetricGappedPhase`
+  forgets the ground states.
+- **Caveat:** the relation contains no virtual representation, factor system, or
+  continuous canonical bond data. For ground states that need not be matrix
+  product states use `MPSTensor.IsSameSymmetricGappedPhase`.
 
 ### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
 
@@ -4343,26 +4273,18 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `TNLean.PEPS.AreaLaw.Geometry.repairStage_exists_integerPoint_mem_birth_of_oldInclusion`, `repairStage_retained_exists_integerPoint_mem_birth` | If an identifier of some repair generation, retained to a later generation, has a current region there containing a site of the cut `A`, then its remembered birth contains a lattice point; births are unchanged under retention (`repairStage_birth_oldInclusion`) | Area-law Section 11, `10-geometry.tex` lines 776–779, with lines 398–409 and 558–561. This discharges the lattice-point premise of `initialBelt_exists_template` (generation zero) and `repairReplacement_exists_template` (the birth generation of the replacement) for every region the source uses. |
 | `ManyBody.NormComparison.ComparatorsStatement` | The upper and lower norm comparisons from an auxiliary pair for a positive Hamiltonian with unit ground vector, ground energy `E₀` and gap `g > 0` on a finite product of local spaces, a target `X` and a typical Schmidt set (`IsTypicalSchmidtSet`): one label sequence whose vectors `pre_k = π_R^{λ_k}(Ω ⊗ Bell_{CR})^{⊗k}` are nonzero, symmetric, of norm at most one, exact mean-energy eigenvectors and carry `λ_k` on both auxiliary systems; the entropy identity for every partition; and, for every nested status family (`IsStatusFamily`), `g^pre ≥ 0` and, for every `0 < a ≤ a₀` and mean tree with leaves `A_j = ∏_g A_{j,g}` (`meanRoot`), the rough upper bound under prefix data (`IsPrefixData`), the rough lower bound, and under moment data (`IsMarginalMomentData`) with `a ≤ c/√𝓑` the sharp upper and lower bounds. Each `o_k(1)` is one sequence uniform in the tree, its terminal probabilities and the symmetric coordinates; the lower bounds hold for every symmetric vector of norm at most one with label `λ_k` on both auxiliary systems. | Area-law Proposition 8.1 (`prop:comparators`), `07-comparators.tex` lines 125–214; proved by `comparatorsStatement` with `a₀ = 1/10`, rough constant `4`, sharp constant `4 + 25 C₀` and `c = c₀/10`. The hypotheses are those of the source; the labels are chosen before the statuses and the weight. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement` | The physical scanner conclusion: one truncated ground vector with its trace-distance bound to the original vector, typical Schmidt set of mass `0 < 1 - n⁻¹⁰⁰ ≤ z ≤ 1` and one label sequence whose positive-copy prevectors are nonzero with Euclidean norm at most one; the comparator budgets and terminal rough upper bound; and, for every sufficiently large copy count, one charge round and interpolation parameter giving the selected-density and defect-energy bounds and all four norm comparisons. The sharp comparisons retain their marginal smallness condition. | Area-law Proposition 9.2 (`prop:scanner`), `08-scanner.tex` lines 349–397; proved by `scannerStatement` from the Hamiltonian, geometric and entropy hypotheses, with the truncation coefficient chosen before the local dimension. The output coefficients may be enlarged after the input entropy coefficient is fixed, as recorded in `docs/paper-gaps/arealaw2d_scanner_inputs.tex`; this is a local fix. No supplied transport or norm-comparison hypothesis remains. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` | Definitional (`abbrev`) target typical-set bounds for a state `Ωt` on region `X` at width `w` and failure threshold `δ`: positive mass `1 - δ ≤ z ≤ 1`, nonemptiness of the typical set, and every typical eigenvalue in `[exp(-S(X) - w), exp(-S(X) + w)]`. | Area-law `07-comparators.tex` lines 37–53 and `08-scanner.tex` lines 400–414; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridge: `TNLean.PEPS.AreaLaw.Scan.CollarScan.target_typicalSet_bounds` proves it from the marginal concentration width; it is instantiated as the continuation of `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow` in `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt`, and unfolded inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness`. Caveat: describes spectral typicality of one supplied state `Ωt` on `X`, not truncated-Hamiltonian closeness or global scanner hypotheses; no equivalence with `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow` | Definitional (`abbrev`) continuation-passing predicate asserting compact collar geometry, truncated ground-state closeness, every-cut surprisal moment and tail bounds, and target cut-budget and tail bounds at collar depth `L`, extended by a continuation `P e Ωt`. | Area-law `08-scanner.tex` lines 400–414 and `07-comparators.tex` lines 37–53; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridges: instantiated with `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt` (proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit`) and with both `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` and the five-status sharp marginal moments inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt`. Caveat: depends on the supplied truncation data and continuation `P`; by itself it does not include target typical-window bounds, five-status marginal moments, or replica-label selection unless placed in `P`. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` | Definitional (`abbrev`) target typical-set bounds for a state `Ωt` on region `X` at width `w` and failure threshold `δ`: positive mass `1 - δ ≤ z ≤ 1`, nonemptiness of the typical set, and every typical eigenvalue in `[exp(-S(X) - w), exp(-S(X) + w)]`. | Area-law `07-comparators.tex` lines 37–53 and `08-scanner.tex` lines 400–414; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridge: `TNLean.PEPS.AreaLaw.Scan.CollarScan.target_typicalSet_bounds` proves it from the marginal concentration width; it occurs in `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceReplicaWitness`. Caveat: describes spectral typicality of one supplied state `Ωt` on `X`, not truncated-Hamiltonian closeness or global scanner hypotheses; no equivalence with `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt` | Definitional (`abbrev`) universal quantitative truncated ground-state and target typical-window statement at explicit size threshold `N` and target-budget constant `C_B`. | Area-law `08-scanner.tex` lines 400–414 and `07-comparators.tex` lines 37–53; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridges: proved at the explicit threshold by `TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit`. Caveat: fixes a specific threshold `N` and target-budget constant `C_B`; stronger thresholds imply weaker ones, not conversely, and it covers only the truncation/typical-window stage of `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness` | Definitional (`abbrev`) existential continuation-passing witness of one quantitative truncated ground vector `(e, Ωt)` at collar depth `L` with target cut-budget constant `Ctarget`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` at width `n^(3/5)` and failure `n^(-100)`, and continuation `P e Ωt E z`. | Area-law `08-scanner.tex` lines 400–414 and `07-comparators.tex` lines 37–53; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridge: shared witness prefix consumed by `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpSourceWitness`. Caveat: fixes the paper's `n^(3/5)` width and `n^(-100)` failure exponents and carries no five-status marginal moments, replica labels, or norm-comparison bounds until supplied through `P`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan` | Definitional (`abbrev`) universal quantifier wrapper over finite planar domains, admissible gapped local Hamiltonians, ground vectors, targets, and physical collar scans at exponents `F`, band-count scale `Kscale`, radius constant `Ctr`, charge constant `C₁`, target-volume coefficient `C_T`, anchor multiplicity `multiplicity`, and size threshold `N`. | Area-law `08-scanner.tex` lines 21–59 and 349–397; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridges: universal domain-and-scan header shared by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`. Caveat: encodes the scale-and-geometry premise layer (including `C₁` and `multiplicity`, which `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt` does not require) rather than the full source-entropy assumptions of `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses`, which are added downstream by `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`; no equivalence with `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt` | Definitional (`abbrev`) universal conclusion combining `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds`, five-status marginal-moment bounds, and sharp weight-smallness bounds at scanner exponents `F`, weight exponent `ω`, budget constants `Ctarget`, `CB`, and size threshold `N`. | Area-law `07-comparators.tex` lines 70–85, 383–418 and 550–651, and `08-scanner.tex` lines 32–58, 400–474 and 859–865; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/SourceTargetSharpMoments.lean`. Sanctioned bridges: proved explicitly by `TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_sharp_moments_explicit`. Caveat: fixes explicit constants `Ctarget`, `CB`, `ω`, and threshold `N`, quantifies directly over the rounded collar scales without requiring charge constant `C₁` or anchor multiplicity, and does not yet assert charge selection or norm-comparison inequalities. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness` | Definitional (`abbrev`) existential continuation-passing witness at arbitrary collar depth `L` asserting `0 < m`, `0 < M`, `8 ≤ K`, `8 K m ≤ L`, compact collar truncation geometry, `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness`, and one global Schmidt–Bell label sequence `ell` whose positive-copy prevectors are nonzero and unit-bounded. | Area-law `08-scanner.tex` lines 399–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridge: witness prefix of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan`. Caveat: requires `8 ≤ K` at arbitrary depth `L` and omits the budget-positivity clause and asymptotic label-dimension rate bundled in `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpSourceWitness` (as well as the five-status marginal-moment inequalities of `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt`); neither witness predicate implies the other in general. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceLabelMassAndDim` | Definitional (`abbrev`) projected-mass lower bound and asymptotic label-dimension rate for the compressed typical pure state of `Ωt` on `X` with typical set `E` and label sequence `ell`, extended by continuation `P`. | Area-law `07-comparators.tex` lines 130–166 and `08-scanner.tex` lines 399–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridge: embedded inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan`. Caveat: records only the target label-mass and dimension-rate layer for one supplied `(Ωt, E, ell)`, not transport or norm comparisons (and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt` records only the asymptotic label-dimension rate without the projected-mass lower bound). |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan` | Definitional (`abbrev`) universal quantifier wrapper over finite planar domains, admissible gapped local Hamiltonians, ground vectors, targets, and physical collar scans at exponents `F`, radius constant `Ctr`, charge constant `C₁`, target-volume coefficient `C_T`, anchor multiplicity `multiplicity`, and size threshold `N`. | Area-law `08-scanner.tex` lines 21–59 and 349–397; defined in `TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean`. Sanctioned bridges: universal domain-and-scan header shared by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedDensityEnergyAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`. Caveat: encodes the scale-and-geometry premise layer (including `C₁` and `multiplicity`) rather than the full source-entropy assumptions of `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses`, which are added downstream by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedDensityEnergyAt` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`; no equivalence with `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses`. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceReplicaWitness` | Definitional (`abbrev`) existential continuation-passing witness at arbitrary collar depth `L` asserting `0 < m`, `0 < M`, `8 K m ≤ L`, compact collar truncation geometry, one quantitative truncated ground vector `(e, Ωt)` with target cut-budget constant `Ctarget` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds` at width `n^(3/5)` and failure `n^(-100)`, and one global Schmidt–Bell label sequence `ell` whose positive-copy prevectors are nonzero and unit-bounded, with the projected-mass lower bound and the asymptotic label-dimension rate. | Area-law `08-scanner.tex` lines 399–533 and `07-comparators.tex` lines 37–53 and 130–166; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridge: witness prefix of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedDensityEnergyAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`. Caveat: fixes the paper's width and failure exponents, says nothing about the size of `K`, and does not contain marginal moments or norm comparisons, which enter through the continuation `P`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughIntervalPoints` | Definitional (`abbrev`) selected-point charge-entropy-defect density bound over every interval `[p₀, p₁] ⊂ (0, 1)`, passing each selected `(k, defect, normSq)` together with its energy-cap, positive-norm, and rough upper norm-comparison propositions to a postcondition `Post`. | Area-law `08-scanner.tex` lines 399–533 and 693–769; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridge: instantiated by conjoining the three passed propositions in `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt` and by adding `0 ≤ defect` and the rough lower norm comparison at weight `4` in `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`. Caveat: depends on the weight `W` and postcondition `Post`; the rough lower bound holds only in the weight-four specialization of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`, not for arbitrary `Post`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt` | Definitional (`abbrev`) general-weight physical charge-selection, density, energy-cap, and rough upper norm-comparison conclusion at scanner exponents `F`, size threshold `N`, target-budget constant `Ctarget`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law Proposition 9.2, `08-scanner.tex` lines 349–397 and 399–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_density_energy_explicit`. Caveat: omits the rough lower norm comparison (provided at weight four by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt`) and omits sharp comparisons and source-entropy input elimination. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt` | Definitional (`abbrev`) weight-four rough physical charge selection and two-sided rough norm-comparison conclusion at scanner exponents `F`, size threshold `N`, target-budget constant `Ctarget`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law `08-scanner.tex` lines 399–533 and 693–769; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_rough_comparison_explicit`. Caveat: fixes weight `4` and covers only rough norm comparisons, not the sharp comparisons of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt` or `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan` | Definitional (`abbrev`) universal setup extending `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan` with target and positive-depth prefix entropy premises at coefficient `Ce`, concluding radius separation (`2 r₀ ≤ D`, `1 ≤ D`, `4 D ≤ m`), `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceLabelMassAndDim`, and for every weight `W ≥ 1` with `a r₀² ≤ c` the rough-budget upper bound together with continuation `Q`. | Area-law Proposition 9.2, `08-scanner.tex` lines 349–397 and 475–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedEnergy.lean`. Sanctioned bridges: wrapper of `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density_energy`. Caveat: derives radius separation and the rough-replica witness at arbitrary scanner exponents `F` under `a r₀² ≤ c`; unlike `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`, it does not take radius separation as a premise or specialize to `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedDensityPoints` | Definitional (`abbrev`) selected-point density, cap-energy, and rough upper norm-comparison conclusion on the interval `[ε(n)/2, ε(n)]`, parameterized by a continuation `Extra k defect normRest` inserted between the energy cap and the rough upper norm comparison. | Area-law Proposition 9.2, `08-scanner.tex` lines 349–397 and 475–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedEnergy.lean`. Sanctioned bridges: instantiated without extra defect bound in `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density` and with the normalized energy-defect bound in `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density_energy`. Caveat: specializes the interpolation interval to `[ε(n)/2, ε(n)]` and carries only the rough upper bound, not two-sided or sharp norm comparisons. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpSourceWitness` | Definitional (`abbrev`) existential continuation-passing witness at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents` asserting `0 < m`, `0 < M`, `1 ≤ K`, `8 K m ≤ L`, `1 ≤ B` (for `B = CB * n * D * (log n)^12`), compact collar truncation geometry, `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness`, and a global Schmidt–Bell label sequence `ell` with nonzero unit-bounded prevectors and asymptotic label-dimension rate `log (ell k).dim - k * Sent = o(k)`. | Area-law `08-scanner.tex` lines 400–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpComparison.lean`. Sanctioned bridge: witness layer shared by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`. Caveat: bundles geometry, truncation, prevector bounds, and the label-dimension rate only — it does not expose the five-status marginal-moment inequalities (those live in `TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetSharpMomentsAt`), and it neither implies nor is implied by `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness` (the sharp witness requires only `1 ≤ K` at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents` while adding `1 ≤ B` and the label-dimension rate, whereas the rough witness requires `8 ≤ K` at arbitrary depth `L`). |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpReplicaRemainders` | Definitional (`abbrev`) existential continuation-passing predicate introducing the nonnegative logarithmic transport error `b`, vanishing energy remainder `rem`, and Bell-overlap, sharp-lower, and rough-endpoint remainder constants passed to a continuation `P`. | Area-law `08-scanner.tex` lines 400–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpComparison.lean`. Sanctioned bridge: remainder-quantifier layer shared by `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`. Caveat: asserts existence and asymptotic vanishing of the remainder sequences only; the actual comparison inequalities live in the continuation `P`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound` | Definitional (`abbrev`) sharp terminal-entropy comparison inequality at stage `s`, interpolation parameter `p`, smoothing parameter `τ`, and normalized energy-defect bound `u`, for the actual terminal partition of a collar scan and truncated state `Ωt` with typical set `E` and label sequence `ell`. | Area-law `08-scanner.tex` lines 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpComparison.lean`. Sanctioned bridge: conclusion clause inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`. Caveat: states a single-instance comparison inequality for supplied `(Ωt, E, ell, s, p, τ, u)`; it does not imply unconditional mutual-information bounds without the selected-density and energy-defect controls. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt` | Definitional (`abbrev`) selected actual sharp-comparison conclusion at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, target and status budget constants `Ctarget, CB`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law `08-scanner.tex` lines 400–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpComparison.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_comparison_explicit`. Caveat: parameterized by explicit transport/energy-cap constants `(ct, Cent, eent, C, Cl)` rather than discharging them from the source entropy coefficient `Ce` (which is done in `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`). |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt` | Definitional (`abbrev`) weight-four rough physical charge selection and two-sided rough norm-comparison conclusion at scanner exponents `F`, size threshold `N`, target-budget constant `Ctarget`, transport constants `ct, Cent, eent`, and energy-cap constants `C, Cl`. | Area-law `08-scanner.tex` lines 399–533 and 693–769; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughSelection.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_rough_comparison_explicit`. Caveat: fixes weight `4` and covers only rough norm comparisons, not the sharp comparisons of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt` or `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedDensityEnergyAt` | Definitional (`abbrev`) selected-density, energy-defect and rough upper norm-comparison conclusion on `[ε(n)/2, ε(n)]` at scanner exponents `F`, target and prefix entropy coefficient `Ce`, common constants `Cδ, Clδ`, radius smallness threshold `c` and size threshold `N`, together with the derived radius separation and `8 ≤ K`. | Area-law Proposition 9.2, `08-scanner.tex` lines 349–397 and 475–533; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedEnergy.lean`. Sanctioned bridge: proved for suitable constants by `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density_energy`. Caveat: carries only the rough upper norm comparison, not the lower or the sharp ones of `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`; unlike `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`, it derives radius separation instead of assuming it. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound` | Definitional (`abbrev`) sharp terminal-entropy comparison inequality at stage `s`, interpolation parameter `p`, smoothing parameter `τ`, and normalized energy-defect bound `u`, for the actual terminal partition of a collar scan and truncated state `Ωt` with typical set `E` and label sequence `ell`. | Area-law `08-scanner.tex` lines 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpEnergy.lean`. Sanctioned bridge: conclusion clause inside `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`. Caveat: states a single-instance comparison inequality for supplied `(Ωt, E, ell, s, p, τ, u)`; it does not imply unconditional mutual-information bounds without the selected-density and energy-defect controls. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan` | Definitional (`abbrev`) universal quantifier wrapper at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents` extending `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan` with target and positive-depth prefix entropy inputs at coefficient `Ce` and explicit radius-separation premises `2 r₀ ≤ D`, `1 ≤ D`, and `4 D ≤ m`. | Area-law `08-scanner.tex` lines 353–357, 399–533 and 839–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpEnergy.lean`. Sanctioned bridges: shared final-scale quantifier header of `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt`, `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`, and `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt`. Caveat: carries explicit radius-separation premises and fixes `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`; not identical to `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses`, which bundles the full source statement of Proposition 9.2. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt` | Definitional (`abbrev`) paper-rate selected density (`n^(-8 ν)`), normalized energy defect (`n^(-1/2000)` plus replica remainder), and strengthened `TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound` at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, transport threshold `ct`, cap constants `C, Cl`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 353–357, 399–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpEnergy.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_energy_explicit`. Caveat: fixes the literal final scales and explicit threshold `N`; downstream collar mutual-information bounds follow via `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`, not by a converse equivalence. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt` | Definitional (`abbrev`) conditional actual collar mutual-information bound at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, transport threshold `ct`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–911 and 936–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_actual_mutualInformation_bound_explicit`. Caveat: retains the truncated-state witness and transport threshold `ct`, whereas `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` transfers the bound to the original ground state `Ω` with one power constant `C`; no equivalence between them without the truncation-to-original transfer step. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpEnergyAt` | Definitional (`abbrev`) paper-rate selected density (`n^(-8 ν)`), normalized energy defect (`n^(-1/2000)` plus replica remainder), and strengthened `TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound` at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 353–357, 399–533 and 839–911; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpEnergy.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_energy_explicit`. Caveat: fixes the literal final scales and explicit threshold `N`; downstream collar mutual-information bounds follow via `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt`, not by a converse equivalence. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt` | Definitional (`abbrev`) conditional actual collar mutual-information bound at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, budget constants `Ctarget, CB`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–911 and 936–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_actual_mutualInformation_bound_explicit`. Caveat: retains the truncated-state witness and the transport smallness hypothesis, whereas `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` transfers the bound to the original ground state `Ω` with one power constant `C`; no equivalence between them without the truncation-to-original transfer step. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceFinalScaleMutualInformationAt` | Definitional (`abbrev`) final-scale original-state collar mutual-information power bounds at `TNLean.PEPS.AreaLaw.Scan.finalSharpScannerExponents`, size threshold `N`, information constant `C`, and source entropy coefficient `Ce`. | Area-law `08-scanner.tex` lines 868–941; defined in `TNLean/PEPS/AreaLaw/CollarEntropy/CollarInformation/SourceFinalInformation.lean`. Sanctioned bridges: proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_finalScale_mutualInformation_explicit`, feeding the final scanner assembly in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. Caveat: states the mutual-information conclusion at explicit `(N, C, Ce)` under `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallFinalSharpEntropyScan`, without asserting the other comparator clauses bundled in `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerStatement`. |
 
 ## Distributed PEPS compression: finite incidence and choice costs
@@ -4410,8 +4332,7 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
   [immutable manuscript](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/04-compression.tex#L565-L588).
 - **Sanctioned bridges:** `card_pairSampleLabels` gives `choose n 2` sample
   links at a gate of arity `n`; `card_gateLinkLabels` gives `n - 1 + choose n 2`
-  total labels when the star root participates. `card_distributedLinkParties`
-  proves two distinct endpoints. `distributedLinkParties_subset` and
+  total labels when the star root participates. `distributedLinkParties_subset` and
   `exists_common_gate_of_mem_distributedLinkParties` derive original-gate
   locality. `card_incidentDistributedLinks_le` gives degree at most
   `2 * b * (b - 1)` from gate arity at most `b` and whole-lifetime participation
@@ -4718,22 +4639,6 @@ source's Proposition 4.1.
   lemma itself permits arbitrary real C and e. The final shell theorem
   assumes the pointwise safe-box estimate and derives the selected squares'
   safety and covering; it does not prove the physical exponent improvement.
-
-## Initial-exponent entropy of safe rectangles
-
-- **Declaration:** `TNLean.PEPS.AreaLaw.exists_regionEntropy_safe_rect_le_rpow`.
-- **Meaning:** for fixed q ≥ 1, R, J ≥ 0 and Δ > 0, one nonnegative constant
-  C and one exponent 0 < e₀ < 1 bound the physical entropy of every safe
-  rectangle. These witnesses precede the safety parameter D₀ > 2R + 10, domain,
-  Hamiltonian, energy, ground vector, cut and rectangle.
-- **Source:** OpenAI, *A two-dimensional area law from a global spectral gap*,
-  Proposition 3.3, 02-initial.tex, lines 590–604, and the proof of
-  Proposition 9.5, 08-scanner.tex, lines 717–729, at
-  openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-- **Scope:** the safe-rectangle estimate is obtained from the original
-  gapped ground state. This is the initial existential-exponent consequence;
-  the arbitrary-exponent estimate and physical exponent improvement remain
-  separate results.
 
 ## Fixed-scale replica limit in the entropy bootstrap
 

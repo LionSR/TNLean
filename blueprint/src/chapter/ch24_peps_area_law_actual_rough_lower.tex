@@ -146,22 +146,5 @@ $0<a\leq1/2$ for $K\geq8$).
     Definition~\ref{def:actual_rough_lower_remainder}.
 \end{proof}
 
-\begin{lemma}[Vanishing rough remainder and a common threshold]
-    \label{thm:actual_rough_lower_remainder_limit}
-    \lean{TensorPower.tendsto_roughLowerRemainder_of_label_dimension,
-        TensorPower.exists_roughLowerRemainder_threshold}
-    \leanok
-    If $\log\dim\ell_k-kS'=o(k)$, then $R_k\to0$ for each fixed $K,c,C_f$, so
-    for every $\epsilon_{\rm rep}>0$ there is $k_0$ (independent of the round
-    and interpolation parameter) with $R_k<\epsilon_{\rm rep}$ for all
-    $k\geq k_0$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:actual_rough_weight_remainder_limit,def:actual_rough_lower_remainder}
-    Specialize Lemma~\ref{thm:actual_rough_weight_remainder_limit} to
-    $a=4/K$.
-\end{proof}
-
 In the physical application, $E$ and $\psi$ are chosen with $\widetilde\Omega$
 and $S'=S(\operatorname{Tr}_{\rm left}|\psi\rangle\langle\psi|)$.

@@ -151,9 +151,8 @@ open SpectralFilter
 for the supplied truncated ground vector. The geometric scale conditions
 are explicit here and follow from the rounded scales in the scanner theorem.
 Source: Proposition 9.2, `08-scanner.tex`, lines 386–391 and 400–414. -/
-theorem exists_suppliedTarget_statusMarginal_moment_bounds
+theorem suppliedTarget_statusMarginal_moment_bounds
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {Cr : ℝ} (hCr : 0 ≤ Cr) :
-    ∃ CB : ℝ, 0 < CB ∧
       ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)]
         (hT : T.Nonempty) (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
         S.graph = planeDomainGraph Λ →
@@ -166,7 +165,8 @@ theorem exists_suppliedTarget_statusMarginal_moment_bounds
           (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
         (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
           ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        let B := CB * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
+        let B := statusMarginalBudgetConstant q R Cr *
+          ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
         1 ≤ B ∧
           ∀ {J Δ : ℝ} (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
               (_ : ∀ X, ‖h.term X‖ ≤ J) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
@@ -181,7 +181,6 @@ theorem exists_suppliedTarget_statusMarginal_moment_bounds
               let c₀ := 1 / (32 * Real.sqrt (1 + 2 / g))
               0 < C₀ ∧ 0 < c₀ ∧
                 S.HasStatusMoments Ωt (C₀ * B) (c₀ / Real.sqrt B) := by
-  refine ⟨_, statusMarginalBudgetConstant_pos q R hCr, ?_⟩
   intro Λ T _ hT S hgraph hdepth hanchor L hn hradius hr hDpos hD hL hrows hclear
   obtain ⟨hB, hcut⟩ := statusMarginal_cutLogBudget_le_log hq R hCr Λ T hT S hgraph hdepth hanchor L
       hn hradius

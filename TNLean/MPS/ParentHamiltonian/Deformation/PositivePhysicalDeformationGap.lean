@@ -93,7 +93,7 @@ have a gap uniform in the parameter and every periodic length at least two.
 The initial simultaneous one-site span is supplied after the source's initial
 blocking. Source: arXiv:1010.3732, lines 589--594 and Appendix A. -/
 theorem exists_uniform_hamiltonian_parentRingInteraction_gap_positivePhysicalDeformation
-    [Nonempty α] [∀ j, NeZero (dim j)]
+    [∀ j, NeZero (dim j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1)
     (μ : Fin r → ℂ) (hμ : ∀ j, μ j ≠ 0)
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) :
@@ -173,7 +173,7 @@ parameter and every periodic length at least two. The positive factor is on
 the retained physical space, and the initial joint one-site span is supplied
 following blocking. Source: arXiv:1010.3732, Appendix A, lines 2475--2580. -/
 theorem exists_uniform_positiveDeformedParentInteraction_gap
-    [Nonempty α] [∀ j, NeZero (dim j)]
+    [∀ j, NeZero (dim j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1)
     (μ : Fin r → ℂ) (hμ : ∀ j, μ j ≠ 0)
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) :
