@@ -679,6 +679,28 @@ their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
     by its nonzero $N$th power. The zero-dimensional case is immediate.
 \end{proof}
 
+\begin{theorem}[The class is determined by the periodic states]
+    \label{thm:spt_periodic_ray_virtual_class}
+    \lean{MPSTensor.cohomologousTo_of_samePositiveMpvRay}
+    \leanok
+    \uses{def:cohomologous_to}
+    Let $A$ and $B$ be one-site injective tensors of positive bond
+    dimensions whose periodic vectors are proportional at every length
+    $N\geq1$, with nonzero constants. Then the bond dimensions agree, and
+    the virtual projective representations of one on-site symmetry on $A$ and
+    on $B$ have cohomologous factor systems. The on-site action need not be
+    unitary.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:spt_finite_ring_reconstruction}
+    By Lemma~\ref{thm:spt_finite_ring_reconstruction}, the bond dimensions
+    agree and $B$ is related to a nonzero multiple of $A$ by a bond
+    conjugation. This conjugation transports the virtual action on $A$ to one
+    on $B$ with the same factor system, and two virtual actions on an
+    injective tensor differ by scalars.
+\end{proof}
+
 \begin{lemma}[Cohomology along a fixed-dimension virtual path]
     \label{thm:spt_virtual_path_class_invariance}
     \lean{MPSTensor.continuous_rootOfUnity_path_const,

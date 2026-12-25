@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 import TNLean.MPS.CanonicalForm.TraceQuotient.FiniteRingTraceAlgebra
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 
 /-!
 # Reconstruction of injective tensors from two finite rings
@@ -26,6 +28,9 @@ proportionality constants give the tensor scalar `c₃ / c₂`. Zero-dimensional
 matrix spaces are permitted; no scalar consistency identity is asserted in
 that degenerate case.
 
+It follows that the class in `H²(G, ℂˣ)` of the virtual action of an injective tensor depends only on
+its periodic states (`MPSTensor.cohomologousTo_of_samePositiveMpvRay`).
+
 These are finite-data consequences relevant to the extraction of tensor data in arXiv:1010.3732,
 Section II.F.2, lines 953–993. The classification along paths does not use continuity of a
 canonical realization through a changing minimal bond dimension; see
@@ -36,7 +41,7 @@ canonical realization through a changing minimal bond dimension; see
 
 open MPTensor
 
-open scoped Matrix BigOperators
+open scoped Matrix BigOperators ScalarCohomology
 
 namespace MPSTensor
 
@@ -116,5 +121,41 @@ theorem samePositiveMpvRay_of_mpv_two_three_eq_smul
   · intro i j k
     simpa [mpv, coeff, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_assoc]
       using htriple ![i, j, k]
+
+/-- **The virtual class is determined by the periodic states.** Two injective tensors of positive
+bond dimensions whose periodic vectors are proportional at every length have the same bond
+dimension, and their virtual representations of one on-site symmetry have the same class in
+`H²(G, ℂˣ)`. The on-site action need not be unitary. Source: arXiv:1010.3732, Section II.F.2,
+lines 953–993. -/
+theorem cohomologousTo_of_samePositiveMpvRay
+    {G : Type} [Group G] {d D E : ℕ} [NeZero D] [NeZero E]
+    {A : MPSTensor d D} {B : MPSTensor d E}
+    (hA : Kraus.IsInjective A) (hB : Kraus.IsInjective B)
+    (hRay : SamePositiveMpvRay A B) (U : G →* Matrix (Fin d) (Fin d) ℂ)
+    {ω₀ ω₁ : ScalarCocycle G}
+    (ρ₀ : ProjectiveRepresentation (D := D) ω₀)
+    (ρ₁ : ProjectiveRepresentation (D := E) ω₁)
+    (hρ₀ : ∀ g i, twistedTensor A U g i =
+      (ρ₀.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ) * A i *
+        (((ρ₀.X (g⁻¹))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
+    (hρ₁ : ∀ g i, twistedTensor B U g i =
+      (ρ₁.X (g⁻¹) : Matrix (Fin E) (Fin E) ℂ) * B i *
+        (((ρ₁.X (g⁻¹))⁻¹ : GL (Fin E) ℂ) : Matrix (Fin E) (Fin E) ℂ)) :
+    D = E ∧ groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
+      (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos E))) =
+    groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
+      (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D))) := by
+  obtain ⟨c₂, h₂⟩ := Submodule.span_singleton_eq_span_singleton.mp (hRay 2 two_pos)
+  obtain ⟨c₃, h₃⟩ := Submodule.span_singleton_eq_span_singleton.mp (hRay 3 three_pos)
+  have hpair (i j : Fin d) : (B i * B j).trace = c₂ * (A i * A j).trace := by
+    simpa [mpv, coeff, Kraus.evalWord_cons, Kraus.evalWord_nil, Units.smul_def] using
+      (congrFun h₂ ![i, j]).symm
+  have htriple (i j k : Fin d) : (B i * B j * B k).trace = c₃ * (A i * A j * A k).trace := by
+    simpa [mpv, coeff, Kraus.evalWord_cons, Kraus.evalWord_nil, Units.smul_def,
+      Matrix.mul_assoc] using (congrFun h₃ ![i, j, k]).symm
+  obtain rfl := bondDimension_eq_of_twoSite_trace_eq hA hB c₂ c₂.ne_zero hpair
+  exact ⟨rfl, cohomologousTo_of_smul_gaugeEquiv hB U (c₃ / c₂)
+    (gaugeEquiv_smul_of_two_three_trace_eq hA hB c₂ c₃ c₂.ne_zero c₃.ne_zero hpair htriple)
+    ρ₀ ρ₁ hρ₀ hρ₁⟩
 
 end MPSTensor
