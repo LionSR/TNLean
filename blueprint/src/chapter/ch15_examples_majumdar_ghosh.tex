@@ -1223,7 +1223,9 @@ then cover an odd open chain or an even ring.
               \cite{Hastings2006Solving}, this fails for $\Psi_e$ and even $i$
               \cite{gap:hastings05_majumdar_ghosh_terms}.
         \item The expectation value of $H_i$ is $-\tfrac34$ in $\Psi_e$ and $0$ in $\Psi_o$ if $i$ is
-              even, and the other way round if $i$ is odd.
+              even, and the other way round if $i$ is odd. The matrix element between them is
+              $\langle\Psi_o,H_i\Psi_e\rangle=-\tfrac38\langle\Psi_o,\Psi_e\rangle$, so the two
+              coverings diagonalize $H_i$ in the ground space only up to their overlap.
         \item Let $\Psi_{S}=\Psi_e+\Psi_o$ and $\Psi_A=\Psi_e-\Psi_o$. Then
               $\langle\Psi_S,H_i\Psi_A\rangle=-(-1)^i\tfrac34\|\Psi_e\|^2\ne0$ and
               $\langle\Psi_S,(H_i+H_{i+1})\Psi_A\rangle=0$.
@@ -1236,7 +1238,9 @@ then cover an odd open chain or an even ring.
     expectation values of $P_{ac}$ and $P_{bc}$ are equal, so both are $\tfrac12$. An eigenvector of
     the printed term would be an eigenvector of $P_{ac}$ with eigenvalue $\tfrac12$, but
     $P_{ac}^2=\Id$. The second claim follows from the values $-1,\tfrac12,\tfrac12$ of the three
-    exchanges. The operators and the coverings are real, so the mixed terms cancel in
+    exchanges. Between the two coverings the exchanges of the two neighbouring pairs both give
+    $-\langle\Psi_o,\Psi_e\rangle$, so the third gives twice the overlap. The operators and the
+    coverings are real, so the mixed terms cancel in
     $\langle\Psi_S,H_i\Psi_A\rangle=\langle\Psi_e,H_i\Psi_e\rangle-\langle\Psi_o,H_i\Psi_o\rangle$.
     The two coverings have the same norm because a translation maps one to the other.
 \end{proof}

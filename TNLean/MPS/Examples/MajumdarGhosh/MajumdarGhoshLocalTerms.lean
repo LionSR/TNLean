@@ -12,10 +12,11 @@ public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
 
 The ground space on an even ring is spanned by the two coverings by singlets. They are eigenvectors
 of the three-spin terms `(1/2)(S_i · S_{i+1} + S_{i+1} · S_{i+2} + S_i · S_{i+2})`. For the terms
-`S_i · S_{i+1} + (1/2) S_i · S_{i+2}` they only diagonalize the matrix of the term in the ground
-space, with expectation values that alternate between `-3/4` and `0`. In the sum and the difference
-of the coverings, which are eigenvectors of the translation, these terms are not diagonal, but the
-sum of two consecutive ones is.
+`S_i · S_{i+1} + (1/2) S_i · S_{i+2}` they are not: the expectation values alternate between `-3/4`
+and `0`, and the matrix element between the two coverings is `-3/8` times their overlap. So the
+coverings diagonalize the term in the ground space only up to their overlap. In the sum and the
+difference of the coverings, which are eigenvectors of the translation, these terms are not
+diagonal, but the sum of two consecutive ones is.
 
 **Local fix (coefficient of the outer pair):** the source prints the three-spin term with the
 coefficient `1/2` in front of the product of the outer spins. The coverings are then not
@@ -303,9 +304,25 @@ theorem majumdarGhosh_printed_symmetric_term_ne_smul (hN : Even N) (hN4 : 4 ≤ 
   rw [mul_right_cancel₀ hne hhalf] at hμ2
   norm_num at hμ2
 
+/-- If the first two of the three sites form a singlet in `ψ` and the last two in `φ`, or the other
+way round, the matrix element of the site term is `-3/8` times the overlap. -/
+private lemma dotProduct_siteTerm_of_ne (hN3 : 3 ≤ N) {ψ φ : NSiteSpace (Fin 2) N}
+    (hφ : φ ∈ chainGroundSpace majumdarGhoshTensor 3 N) (i : Fin N)
+    (h12 : ψ ⬝ᵥ exch i (cyclicForwardSite i 1) φ = -(ψ ⬝ᵥ φ))
+    (h23 : ψ ⬝ᵥ exch (cyclicForwardSite i 1) (cyclicForwardSite i 2) φ = -(ψ ⬝ᵥ φ)) :
+    ψ ⬝ᵥ majumdarGhoshSiteTerm i φ = -(3 / 8) * (ψ ⬝ᵥ φ) := by
+  have h := congrArg (ψ ⬝ᵥ ·) (show exch i (cyclicForwardSite i 1) φ +
+      exch (cyclicForwardSite i 1) (cyclicForwardSite i 2) φ +
+        exch i (cyclicForwardSite i 2) φ = 0 from funext fun σ ↦
+    swap_add_swap_add_swap_eq_zero_of_mem_chainGroundSpace hN3 hφ i σ)
+  simp only [dotProduct_add, dotProduct_zero, h12, h23] at h
+  simp only [siteTerm_apply hN3, dotProduct_add, dotProduct_sub, dotProduct_smul, smul_eq_mul, h12]
+  linear_combination h / 4
+
 /-- **The local terms in the basis of singlet coverings.** On an even ring the expectation value of
 `S_i · S_{i+1} + (1/2) S_i · S_{i+2}` in each of the two singlet coverings alternates between `-3/4`
-and `0`. Source: arXiv:cond-mat/0508554, lines 412--417. -/
+and `0`, and the matrix element between them is `-3/8` times their overlap.
+Source: arXiv:cond-mat/0508554, lines 412--417. -/
 theorem majumdarGhosh_siteTerm_expectation (hN : Even N) (hN4 : 4 ≤ N) (i : Fin N) :
     star (pairCoveringEven majumdarGhoshSinglet : NSiteSpace (Fin 2) N) ⬝ᵥ
         majumdarGhoshSiteTerm i (pairCoveringEven majumdarGhoshSinglet) =
@@ -314,9 +331,26 @@ theorem majumdarGhosh_siteTerm_expectation (hN : Even N) (hN4 : 4 ≤ N) (i : Fi
     star (pairCoveringOdd majumdarGhoshSinglet : NSiteSpace (Fin 2) N) ⬝ᵥ
         majumdarGhoshSiteTerm i (pairCoveringOdd majumdarGhoshSinglet) =
       (if Even i.val then 0 else -(3 / 4) * (star (pairCoveringOdd majumdarGhoshSinglet :
-        NSiteSpace (Fin 2) N) ⬝ᵥ pairCoveringOdd majumdarGhoshSinglet)) := by
-  rw [star_pairCovering.1, star_pairCovering.2, dotProduct_odd (by omega)]
-  exact expectation hN hN4 i
+        NSiteSpace (Fin 2) N) ⬝ᵥ pairCoveringOdd majumdarGhoshSinglet)) ∧
+    star (pairCoveringOdd majumdarGhoshSinglet : NSiteSpace (Fin 2) N) ⬝ᵥ
+        majumdarGhoshSiteTerm i (pairCoveringEven majumdarGhoshSinglet) =
+      -(3 / 8) * (star (pairCoveringOdd majumdarGhoshSinglet : NSiteSpace (Fin 2) N) ⬝ᵥ
+        pairCoveringEven majumdarGhoshSinglet) := by
+  have hN3 : 3 ≤ N := by omega
+  rw [star_pairCovering.1, star_pairCovering.2, dotProduct_odd hN3]
+  obtain ⟨h1, h2⟩ := expectation hN hN4 i
+  refine ⟨h1, h2, dotProduct_siteTerm_of_ne hN3
+    (majumdarGhosh_pairCoveringEven_mem_chainGroundSpace hN (by omega) hN3) i ?_ ?_⟩
+  · by_cases hi : Even i.val
+    · rw [exch_pairCoveringEven hN hN3 hi, dotProduct_neg]
+    · rw [dotProduct_exch, exch_pairCoveringOdd hN hN3 (Nat.not_even_iff_odd.mp hi),
+        neg_dotProduct]
+  · rw [show cyclicForwardSite i 2 = cyclicForwardSite (cyclicForwardSite i 1) 1 by
+      rw [cyclicForwardSite_forwardSite]]
+    by_cases hi : Even i.val
+    · rw [dotProduct_exch, exch_pairCoveringOdd hN hN3
+        (Nat.not_even_iff_odd.mp fun h ↦ (even_val_succ hN i).mp h hi), neg_dotProduct]
+    · rw [exch_pairCoveringEven hN hN3 ((even_val_succ hN i).mpr hi), dotProduct_neg]
 
 /-- **The local terms are not diagonal in the translation eigenvectors.** For `Ψ_S = Ψ_e + Ψ_o` and
 `Ψ_A = Ψ_e - Ψ_o` the matrix element of the term at `i` is `∓(3/4)‖Ψ_e‖²`, which is not zero. The
