@@ -283,78 +283,40 @@ theorem initialRegionColor_ne_of_segment_subset_inter (o : ℝ × ℝ) (k₀ : �
   classical
   have hu := hsegment (left_mem_segment ℝ u v)
   have hv := hsegment (right_mem_segment ℝ u v)
-  rcases i with ⟨⟩ | (⟨k, J⟩ | ⟨k, z, R⟩) <;>
-    rcases j with ⟨⟩ | (⟨h, K⟩ | ⟨h, w, T⟩) <;>
+  rcases i with ⟨⟩ | (⟨⟨k, hk⟩, ⟨J, hJ⟩⟩ | ⟨⟨k, hk⟩, ⟨z, hz⟩, R⟩) <;>
+    rcases j with ⟨⟩ | (⟨⟨h, hh⟩, ⟨K, hK⟩⟩ | ⟨⟨h, hh⟩, ⟨w, hw⟩, T⟩) <;>
     simp only [initialBirthRegion] at hsegment hu hv
   · exact False.elim (hij rfl)
-  · exact dummy_primary_parities_ne o k₀ h.val Z C (a h.val) (b h.val) K.val
-      hC h₀ h.property u hu.1 hu.2
+  · exact dummy_primary_parities_ne o k₀ h Z C (a h) (b h) K hC h₀ hh u hu.1 hu.2
   · obtain ⟨t, ht⟩ := T.nonempty_supp
-    have hcolors := beltCellFanRun_dummy_interface o k₀ Z C a b h.val w.val
-      hC h₀ h.property w.property T u v huv
-      (by simpa only [Set.inter_comm] using hsegment)
-    rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ h.val w.val
-      h.property w.property T t ht]
-    exact (hcolors t ht).2.symm
-  · exact (dummy_primary_parities_ne o k₀ k.val Z C (a k.val) (b k.val) J.val
-      hC h₀ k.property u hu.2 hu.1).symm
-  · apply primary_contact_parities_ne o k.val h.val Z C a b J.val K.val
-      hC (h₀.trans k.property) ?_ u hu.1 hu.2
-    intro he
-    have hkh : k = h := Subtype.ext (congrArg Prod.fst he)
-    subst h
-    have hJK : J = K := Subtype.ext (congrArg Prod.snd he)
-    subst K
-    exact hij rfl
+    rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ h w hh hw T t ht]
+    exact (beltCellFanRun_dummy_interface o k₀ Z C a b h w hC h₀ hh hw T u v huv
+      (by simpa only [Set.inter_comm] using hsegment) t ht).2.symm
+  · exact (dummy_primary_parities_ne o k₀ k Z C (a k) (b k) J hC h₀ hk u hu.2 hu.1).symm
+  · exact primary_contact_parities_ne o k h Z C a b J K hC (h₀.trans hk)
+      (fun he ↦ hij (by cases he; rfl)) u hu.1 hu.2
   · obtain ⟨t, ht⟩ := T.nonempty_supp
-    have hcolors := beltCellFanRun_primary_interface o k₀ Z C a b h.val k.val
-      w.val J.val hC h₀ h.property k.property w.property T u v huv
-      (fun x hx ↦ ⟨(hsegment hx).2, (hsegment hx).1⟩)
-    rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ h.val w.val
-      h.property w.property T t ht]
-    exact (hcolors.2 t ht).2.symm
+    rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ h w hh hw T t ht]
+    exact ((beltCellFanRun_primary_interface o k₀ Z C a b h k w J hC h₀ hh hk hw T u v huv
+      (fun x hx ↦ ⟨(hsegment hx).2, (hsegment hx).1⟩)).2 t ht).2.symm
   · obtain ⟨r, hr⟩ := R.nonempty_supp
-    have hcolors := beltCellFanRun_dummy_interface o k₀ Z C a b k.val z.val
-      hC h₀ k.property z.property R u v huv hsegment
-    rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ k.val z.val
-      k.property z.property R r hr]
-    exact (hcolors r hr).2
+    rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ k z hk hz R r hr]
+    exact (beltCellFanRun_dummy_interface o k₀ Z C a b k z hC h₀ hk hz R u v huv hsegment r hr).2
   · obtain ⟨r, hr⟩ := R.nonempty_supp
-    have hcolors := beltCellFanRun_primary_interface o k₀ Z C a b k.val h.val
-      z.val K.val hC h₀ k.property h.property z.property R u v huv hsegment
-    rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ k.val z.val
-      k.property z.property R r hr]
-    exact (hcolors.2 r hr).2
-  · by_cases he : (k.val, z.val) = (h.val, w.val)
-    · have hkh : k = h := Subtype.ext (congrArg Prod.fst he)
-      subst h
-      have hzw : z = w := Subtype.ext (congrArg Prod.snd he)
-      subst w
-      have hRT : R ≠ T := by
-        intro hRT
-        subst T
-        exact hij rfl
-      have hcontact := Set.nontrivial_of_mem_mem_ne hu hv huv
-      have hcolors := cellFanRunRegions_contact_colors_ne o (fineScaleIndex k.val) z.val
-        (fineLayerSplitMask o k₀ k.val Z C z.val)
-        (beltCellFanColor o k₀ Z C a b k.val z.val hC h₀ k.property z.property)
-        R T hRT hcontact
-      obtain ⟨r, hr⟩ := R.nonempty_supp
-      obtain ⟨t, ht⟩ := T.nonempty_supp
-      rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ k.val z.val
-        k.property z.property R r hr,
-        initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ k.val z.val
-          k.property z.property T t ht]
-      exact hcolors r hr t ht
-    · have hcolors := beltCellFanRuns_interface_colors_ne o k₀ Z C a b k.val h.val
-        z.val w.val hC h₀ k.property h.property z.property w.property R T he u v huv hsegment
-      obtain ⟨r, hr⟩ := R.nonempty_supp
-      obtain ⟨t, ht⟩ := T.nonempty_supp
-      rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ k.val z.val
-        k.property z.property R r hr,
-        initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ h.val w.val
-          h.property w.property T t ht]
-      exact hcolors r hr t ht
+    rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ k z hk hz R r hr]
+    exact ((beltCellFanRun_primary_interface o k₀ Z C a b k h z K hC h₀ hk hh hz R u v huv
+      hsegment).2 r hr).2
+  · obtain ⟨r, hr⟩ := R.nonempty_supp
+    obtain ⟨t, ht⟩ := T.nonempty_supp
+    rw [initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ k z hk hz R r hr,
+      initialRegionColor_beltRun_eq o k₀ Z C a b hC h₀ h w hh hw T t ht]
+    by_cases he : (k, z) = (h, w)
+    · cases he
+      exact cellFanRunRegions_contact_colors_ne o (fineScaleIndex k) z
+        (fineLayerSplitMask o k₀ k Z C z) (beltCellFanColor o k₀ Z C a b k z hC h₀ hk hz)
+        R T (fun hRT ↦ hij (by rw [hRT])) (Set.nontrivial_of_mem_mem_ne hu hv huv) r hr t ht
+    · exact beltCellFanRuns_interface_colors_ne o k₀ Z C a b k h z w hC h₀ hk hh hz hw R T he
+        u v huv hsegment r hr t ht
 
 end TNLean.PEPS.AreaLaw.Geometry
 
