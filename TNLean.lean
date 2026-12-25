@@ -3241,6 +3241,7 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.NonIsometricGroundProject
 public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Gap.AnticommutatorBound
 public import TNLean.PEPS.ParentHamiltonian.Gap.TorusPlaquetteGap
+public import TNLean.PEPS.ParentHamiltonian.Injective.DirectSumParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveCoveringParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveNearestNeighborParent
@@ -3359,6 +3360,7 @@ public import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
 public import TNLean.PEPS.Tensor.Network.IsoTransport
 public import TNLean.PEPS.Tensor.Network.LabelledOpenCoefficient
 public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import TNLean.PEPS.Tensor.Region.CoherentSumRegion
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 public import TNLean.PEPS.Tensor.Region.CrossingEdge
 public import TNLean.PEPS.Tensor.Region.InsertSplit
