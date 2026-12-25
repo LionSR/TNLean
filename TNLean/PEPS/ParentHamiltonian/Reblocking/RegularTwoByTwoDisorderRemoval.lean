@@ -350,27 +350,8 @@ private theorem piKronecker_mul_torusLabelledPlaquetteProjectorHet_mul_conjTrans
     Wq * torusLabelledPlaquetteProjectorHet a q * Wqᴴ =
       torusLabelledPlaquetteProjector (fun t r d' l ↦ a₀ ![t, r, d', l]) q := by
   intro Wq
-  have hWq_ub : Wq.IsUnitaryBetween :=
-    isUnitaryBetween_of_mem_unitaryGroup
-      (Matrix.piKronecker_mem_unitaryGroup fun v : PR q ↦ (Wa v.val).property)
-  let Uq : EuclideanSpace ℂ (RP (PR q)) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (RP (PR q)) :=
-    { toLinearEquiv :=
-        { Matrix.toEuclideanLin Wq with
-          invFun := Matrix.toEuclideanLin Wqᴴ
-          left_inv := fun ψ ↦ by
-            change (Matrix.toEuclideanLin Wqᴴ ∘ₗ Matrix.toEuclideanLin Wq) ψ = ψ
-            rw [← Matrix.toLpLin_mul_same, hWq_ub.1, Matrix.toLpLin_one, LinearMap.id_apply]
-          right_inv := fun ψ ↦ by
-            change (Matrix.toEuclideanLin Wq ∘ₗ Matrix.toEuclideanLin Wqᴴ) ψ = ψ
-            rw [← Matrix.toLpLin_mul_same, hWq_ub.2, Matrix.toLpLin_one, LinearMap.id_apply] }
-      norm_map' := fun ψ ↦ (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
-        change ‖Matrix.toEuclideanLin Wq ψ‖ ^ 2 = ‖ψ‖ ^ 2
-        rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
-          InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ), ← LinearMap.adjoint_inner_right,
-          ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
-          show (Matrix.toEuclideanLin Wqᴴ) (Matrix.toEuclideanLin Wq ψ) = ψ by
-            change (Matrix.toEuclideanLin Wqᴴ ∘ₗ Matrix.toEuclideanLin Wq) ψ = ψ
-            rw [← Matrix.toLpLin_mul_same, hWq_ub.1, Matrix.toLpLin_one, LinearMap.id_apply]] }
+  let Uq := unitaryEquivOfMem Wq
+    (Matrix.piKronecker_mem_unitaryGroup fun v : PR q ↦ (Wa v.val).property)
   let r : ℝ := ∏ i : Fin 4, Real.sqrt (c (torusLabelledPlaquetteCorner q i).val / c₀)
   have hr_pos : 0 < r := Finset.prod_pos fun i _ ↦ Real.sqrt_pos.mpr (div_pos (hc _) hc₀)
   have hweight (θ : Fin 4 × Fin 2 → G) :
@@ -411,37 +392,16 @@ private theorem piKronecker_mul_torusLabelledPlaquetteProjectorHet_mul_conjTrans
           WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet t q θ)) := by
       rw [plaquetteGroundSpaceHetES, torusLabelledPlaquetteGroundSpaceHet, Submodule.map_span,
         ← Set.range_comp]; rfl
-    rw [hspan a, hspan (fun _ ↦ a₀), Submodule.map_span, ← Set.range_comp]
-    refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_le.mpr ?_)
-    · rintro _ ⟨θ, rfl⟩
-      have h1 : Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) =
-          (r : ℂ) • WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ) :=
-        WithLp.ofLp_injective 2 (hweight θ)
-      change Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) ∈ _
-      rw [h1]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨θ, rfl⟩)
-    · rintro _ ⟨θ, rfl⟩
-      have h1 : Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) =
-          (r : ℂ) • WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ) :=
-        WithLp.ofLp_injective 2 (hweight θ)
-      have hmem : (r : ℂ)⁻¹ • Uq (WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) ∈
-          Submodule.span ℂ (Set.range (Uq.toLinearMap ∘ fun θ' ↦
-            WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ'))) :=
-        Submodule.smul_mem _ (r : ℂ)⁻¹ (Submodule.subset_span ⟨θ, rfl⟩)
-      rw [h1, smul_smul, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hr_pos.ne'),
-        one_smul] at hmem
-      exact hmem
+    have hU : Uq.toLinearMap ∘ (fun θ ↦ WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) =
+        (fun x ↦ (r : ℂ) • x) ∘
+          fun θ ↦ WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ) :=
+      funext fun θ ↦ WithLp.ofLp_injective 2 (hweight θ)
+    rw [hspan a, hspan (fun _ ↦ a₀), Submodule.map_span, ← Set.range_comp, hU, Set.range_comp,
+      Set.image_smul, Submodule.span_smul_eq_of_isUnit _ _
+        (isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hr_pos.ne'))]
   have hsub_orth : Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q)ᗮ =
       (plaquetteGroundSpaceHetES (fun _ ↦ a₀) q)ᗮ := by
-    ext y; simp only [Submodule.mem_map, Submodule.mem_orthogonal]
-    constructor
-    · rintro ⟨x, hx, rfl⟩ z hz
-      rw [← hsub] at hz; rcases hz with ⟨w, hw, rfl⟩
-      have hin : ⟪Uq w, Uq x⟫_ℂ = ⟪w, x⟫_ℂ := Uq.inner_map_map w x
-      simpa [hin] using hx w hw
-    · intro hy; refine ⟨Uq.symm y, fun w hw ↦ ?_, Uq.apply_symm_apply y⟩
-      have h1 := hy (Uq w) (hsub ▸ ⟨w, hw, rfl⟩)
-      have hin : ⟪Uq w, Uq (Uq.symm y)⟫_ℂ = ⟪w, Uq.symm y⟫_ℂ := Uq.inner_map_map w (Uq.symm y)
-      rw [Uq.apply_symm_apply] at hin; rw [← hin]; exact h1
+    rw [← hsub]; exact Submodule.map_orthogonal_equiv _ Uq
   apply Matrix.toEuclideanLin.injective
   change Matrix.toEuclideanLin (Wq * torusLabelledPlaquetteProjectorHet a q * Wqᴴ) =
     Matrix.toEuclideanLin (torusLabelledPlaquetteProjectorHet (fun _ ↦ a₀) q)
@@ -529,118 +489,79 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
   have hterm_psd (t : TV → (Fin 4 → G) → Fin d → ℂ) (q : TV) :
       ((torusLabelledPlaquetteInteractionHet t).term q).PosSemidef :=
     torusLabelledPlaquetteInteractionHet_term_posSemidef t q
-  have hHa_psd : (torusLabelledPlaquetteHamiltonianHet a).PosSemidef := by
-    change (∑ q : TV, (torusLabelledPlaquetteInteractionHet a).term q).PosSemidef
-    have hsum : ∀ s : Finset TV,
-        (∑ q ∈ s, (torusLabelledPlaquetteInteractionHet a).term q).PosSemidef := by
-      intro s
-      refine Finset.induction_on s (by simpa using Matrix.PosSemidef.zero) fun q t hq ih ↦ ?_
-      rw [Finset.sum_insert hq]
-      exact (hterm_psd a q).add ih
-    exact hsum Finset.univ
+  have hHa_psd : (torusLabelledPlaquetteHamiltonianHet a).PosSemidef :=
+    Matrix.posSemidef_sum Finset.univ fun q _ ↦ hterm_psd a q
   have ha₀Inj := ha₀.torusLegRep_of_regularFourLeg.toIsGInjective
   have hH₀_eq : torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀) =
       (ManyBody.Interaction.ofPlace (X := fun _ : TV ↦ Fin d) PR
         (torusLabelledPlaquetteProjector (fun t r d' l ↦ a₀ ![t, r, d', l]))).hamiltonian := rfl
+  have h0 :
+      (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker =
+      Submodule.map (WithLp.linearEquiv 2 ℂ ((TV → Fin d) → ℂ)).symm.toLinearMap
+        (Matrix.mulVecLin (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker := by
+    ext ψ; exact ⟨fun h ↦ ⟨ψ.ofLp, congrArg WithLp.ofLp h, rfl⟩,
+      fun ⟨_, hx, hψ⟩ ↦ hψ ▸ congrArg (WithLp.toLp 2) hx⟩
   have hker0 :
       (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker =
       torusCommutingClosureSubspaceHet (fun _ : TV ↦ a₀) := by
-    have h0 :
-        (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker =
-        Submodule.map (WithLp.linearEquiv 2 ℂ ((TV → Fin d) → ℂ)).symm.toLinearMap
-          (Matrix.mulVecLin (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker := by
-      ext ψ; exact ⟨fun h ↦ ⟨ψ.ofLp, congrArg WithLp.ofLp h, rfl⟩,
-        fun ⟨_, hx, hψ⟩ ↦ hψ ▸ congrArg (WithLp.toLp 2) hx⟩
     rw [h0, hH₀_eq, ha₀Inj.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan
       (torusLabelledPlaquetteProjector (fun t r d' l ↦ a₀ ![t, r, d', l]))
       (fun q ↦ isTorusLabelledPlaquetteParent_projector _ q),
       Submodule.map_span, ← Set.range_comp]; rfl
   let Uf := onSiteUnitary Wa
+  have hmap_ker : Submodule.map Uf.toLinearMap
+      (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet a)).ker =
+      (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀))).ker := by
+    ext y; simp only [Submodule.mem_map, LinearMap.mem_ker]
+    constructor
+    · rintro ⟨x, hx, rfl⟩; apply WithLp.ofLp_injective 2
+      have hx' : torusLabelledPlaquetteHamiltonianHet a *ᵥ x.ofLp = 0 := congrArg WithLp.ofLp hx
+      change torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀) *ᵥ (Wf *ᵥ x.ofLp) = 0
+      rw [← hHam, Matrix.mulVec_mulVec, Matrix.mul_assoc (Wf * _), hWf_ub.1, Matrix.mul_one,
+        ← Matrix.mulVec_mulVec, hx', Matrix.mulVec_zero]
+    · intro hy; refine ⟨Uf.symm y, ?_, Uf.apply_symm_apply y⟩
+      apply WithLp.ofLp_injective 2
+      have hy' : torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀) *ᵥ y.ofLp = 0 :=
+        congrArg WithLp.ofLp hy
+      change torusLabelledPlaquetteHamiltonianHet a *ᵥ (Wfᴴ *ᵥ y.ofLp) = 0
+      rw [hHa_eq, Matrix.mulVec_mulVec, Matrix.mul_assoc (Wfᴴ * _), hWf_ub.2, Matrix.mul_one,
+        ← Matrix.mulVec_mulVec, hy', Matrix.mulVec_zero]
   have hker_a : (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet a)).ker =
       torusCommutingClosureSubspaceHet a := by
-    have hmap_ker : Submodule.map Uf.toLinearMap
-        (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet a)).ker =
-        (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀))).ker := by
-      ext y; simp only [Submodule.mem_map, LinearMap.mem_ker]
-      constructor
-      · rintro ⟨x, hx, rfl⟩; apply WithLp.ofLp_injective 2
-        have hx' : torusLabelledPlaquetteHamiltonianHet a *ᵥ x.ofLp = 0 := congrArg WithLp.ofLp hx
-        change torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀) *ᵥ (Wf *ᵥ x.ofLp) = 0
-        rw [← hHam, Matrix.mulVec_mulVec, Matrix.mul_assoc (Wf * _), hWf_ub.1, Matrix.mul_one,
-          ← Matrix.mulVec_mulVec, hx', Matrix.mulVec_zero]
-      · intro hy; refine ⟨Uf.symm y, ?_, Uf.apply_symm_apply y⟩
-        apply WithLp.ofLp_injective 2
-        have hy' : torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀) *ᵥ y.ofLp = 0 :=
-          congrArg WithLp.ofLp hy
-        change torusLabelledPlaquetteHamiltonianHet a *ᵥ (Wfᴴ *ᵥ y.ofLp) = 0
-        rw [hHa_eq, Matrix.mulVec_mulVec, Matrix.mul_assoc (Wfᴴ * _), hWf_ub.2, Matrix.mul_one,
-          ← Matrix.mulVec_mulVec, hy', Matrix.mulVec_zero]
     have hmap_cl : Submodule.map Uf.toLinearMap (torusCommutingClosureSubspaceHet a) =
         torusCommutingClosureSubspaceHet (fun _ ↦ a₀) := by
       let R : ℝ := ∏ v : TV, Real.sqrt (c v / c₀)
       have hR : 0 < R := Finset.prod_pos fun v _ ↦ Real.sqrt_pos.mpr (div_pos (hc v) hc₀)
-      unfold torusCommutingClosureSubspaceHet
-      rw [Submodule.map_span, ← Set.range_comp]
-      refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_le.mpr ?_)
-      · rintro _ ⟨p, rfl⟩
-        change Uf (torusGClosureHet a p.val.1 p.val.2) ∈ _
-        rw [onSiteUnitary_torusGClosureHet a a₀ Wa (fun v ↦ Real.sqrt (c v / c₀)) hWa]
-        exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, rfl⟩)
-      · rintro _ ⟨p, rfl⟩
-        have h1 := onSiteUnitary_torusGClosureHet a a₀ Wa (fun v ↦ Real.sqrt (c v / c₀)) hWa
+      have hU : Uf.toLinearMap ∘ (fun p : {p : G × G // Commute p.1 p.2} ↦
+            torusGClosureHet a p.val.1 p.val.2) =
+          (fun x ↦ (R : ℂ) • x) ∘ fun p : {p : G × G // Commute p.1 p.2} ↦
+            torusGClosureHet (fun _ : TV ↦ a₀) p.val.1 p.val.2 :=
+        funext fun p ↦ onSiteUnitary_torusGClosureHet a a₀ Wa (fun v ↦ Real.sqrt (c v / c₀)) hWa
           p.val.1 p.val.2
-        have hmem : (R : ℂ)⁻¹ • Uf (torusGClosureHet a p.val.1 p.val.2) ∈
-            Submodule.span ℂ (Set.range (Uf.toLinearMap ∘ fun p' : {p : G × G // Commute p.1 p.2} ↦
-              torusGClosureHet a p'.val.1 p'.val.2)) :=
-          Submodule.smul_mem _ (R : ℂ)⁻¹ (Submodule.subset_span ⟨p, rfl⟩)
-        rw [h1] at hmem
-        change (R : ℂ)⁻¹ • (R : ℂ) • _ ∈ _ at hmem
-        rw [smul_smul, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hR.ne'), one_smul] at hmem
-        exact hmem
-    ext x; have hx := SetLike.ext_iff.mp (hmap_ker.trans (hker0.trans hmap_cl.symm)) (Uf x)
-    simp only [Submodule.mem_map] at hx
-    exact ⟨fun h ↦ by obtain ⟨x', hx', hxx⟩ := hx.mp ⟨x, h, rfl⟩; exact Uf.injective hxx ▸ hx',
-      fun h ↦ by obtain ⟨x', hx', hxx⟩ := hx.mpr ⟨x, h, rfl⟩; exact Uf.injective hxx ▸ hx'⟩
+      unfold torusCommutingClosureSubspaceHet
+      rw [Submodule.map_span, ← Set.range_comp, hU, Set.range_comp, Set.image_smul,
+        Submodule.span_smul_eq_of_isUnit _ _
+          (isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hR.ne'))]
+    rw [← Submodule.map_injective_of_injective Uf.injective |>.eq_iff, hmap_ker, hker0, hmap_cl]
   have hff : (torusLabelledPlaquetteInteractionHet a).IsFrustrationFree := by
-    have hne : (torusLabelledPlaquetteInteractionHet a).zeroSpace ≠ ⊥ := by
-      have hfin0 : 0 < Module.finrank ℂ
-          (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker := by
-        rw [show
-            (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker =
-            Submodule.map (WithLp.linearEquiv 2 ℂ ((TV → Fin d) → ℂ)).symm.toLinearMap
-              (Matrix.mulVecLin (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker by
-            ext ψ; exact ⟨fun h ↦ ⟨ψ.ofLp, congrArg WithLp.ofLp h, rfl⟩,
-              fun ⟨_, hx, hψ⟩ ↦ hψ ▸ congrArg (WithLp.toLp 2) hx⟩,
-          LinearEquiv.finrank_map_eq, hH₀_eq,
-          ha₀Inj.finrank_torusLabelledPlaquetteParentKernel
-            (torusLabelledPlaquetteProjector (fun t r d' l ↦ a₀ ![t, r, d', l]))
-            (fun q ↦ isTorusLabelledPlaquetteParent_projector _ q)]
-        have : Nonempty (CommutingPairConjugacyClass G) :=
-          ⟨⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩⟩
-        exact Nat.card_pos
-      have hne0 : (Matrix.toEuclideanLin
-          (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker ≠ ⊥ := fun hbot ↦ by
-        rw [hbot, finrank_bot] at hfin0; exact lt_irrefl 0 hfin0
-      obtain ⟨ψ₀, hψ₀, hψ₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne0
-      have hψ₀' : torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀) *ᵥ ψ₀.ofLp = 0 :=
-        congrArg WithLp.ofLp hψ₀
-      have hψa_ker : torusLabelledPlaquetteHamiltonianHet a *ᵥ (Uf.symm ψ₀).ofLp = 0 := by
-        change torusLabelledPlaquetteHamiltonianHet a *ᵥ (Wfᴴ *ᵥ ψ₀.ofLp) = 0
-        rw [hHa_eq, Matrix.mulVec_mulVec, Matrix.mul_assoc (Wfᴴ * _), hWf_ub.2, Matrix.mul_one,
-          ← Matrix.mulVec_mulVec, hψ₀', Matrix.mulVec_zero]
-      rw [Submodule.ne_bot_iff]
-      refine ⟨Uf.symm ψ₀, ManyBody.Interaction.mem_zeroSpace_iff.mpr fun q ↦ ?_,
-        fun h0 ↦ hψ₀ne (Uf.symm.injective (h0.trans (map_zero Uf.symm).symm))⟩
-      have hsum0 : ∑ q' : TV, star (Uf.symm ψ₀).ofLp ⬝ᵥ
-          ((torusLabelledPlaquetteInteractionHet a).term q' *ᵥ (Uf.symm ψ₀).ofLp) = 0 := by
-        rw [← dotProduct_sum, ← Matrix.sum_mulVec]
-        change star (Uf.symm ψ₀).ofLp ⬝ᵥ
-          (torusLabelledPlaquetteHamiltonianHet a *ᵥ (Uf.symm ψ₀).ofLp) = 0
-        rw [hψa_ker, dotProduct_zero]
-      have hq0 := (Finset.sum_eq_zero_iff_of_nonneg fun q' _ ↦
-        (hterm_psd a q').dotProduct_mulVec_nonneg (Uf.symm ψ₀).ofLp).mp hsum0 q (Finset.mem_univ q)
-      exact (hterm_psd a q).dotProduct_mulVec_zero_iff.mp hq0
-    exact ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot (hterm_psd a) hne
+    refine ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot (hterm_psd a) ?_
+    have hfin0 : 0 < Module.finrank ℂ
+        (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet (fun _ : TV ↦ a₀))).ker := by
+      rw [h0, LinearEquiv.finrank_map_eq, hH₀_eq,
+        ha₀Inj.finrank_torusLabelledPlaquetteParentKernel
+          (torusLabelledPlaquetteProjector (fun t r d' l ↦ a₀ ![t, r, d', l]))
+          (fun q ↦ isTorusLabelledPlaquetteParent_projector _ q)]
+      have : Nonempty (CommutingPairConjugacyClass G) :=
+        ⟨⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩⟩
+      exact Nat.card_pos
+    have hne : (Matrix.toEuclideanLin (torusLabelledPlaquetteHamiltonianHet a)).ker ≠ ⊥ :=
+      fun hbot ↦ by
+        rw [← hmap_ker, hbot, Submodule.map_bot, finrank_bot] at hfin0
+        exact lt_irrefl 0 hfin0
+    obtain ⟨ψ, hψ, hψ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+    exact (Submodule.ne_bot_iff _).2 ⟨ψ,
+      (ManyBody.Interaction.mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero (hterm_psd a)).2
+        (congrArg WithLp.ofLp hψ), hψ0⟩
   exact ⟨Wa, hWf_mem, hloc, hterm, hHam,
     (charpoly_conj_of_isUnitaryBetween hWf_ub _).symm.trans (congrArg Matrix.charpoly hHam),
     (spectrum_conj_of_isUnitaryBetween hWf_ub _).symm.trans (congrArg (spectrum ℂ) hHam),
