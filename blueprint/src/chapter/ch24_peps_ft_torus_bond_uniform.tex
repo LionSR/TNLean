@@ -15,12 +15,7 @@ over the non-boundary edges of $R$.
 \end{lemma}
 \begin{proof}
     \leanok
-    An edge of $\phi(R)$ is non-boundary exactly when its preimage is
-    non-boundary for $R$:
-    $e'\notin\partial\phi(R)$ if and only if
-    $\phi^{-1}(e')\notin\partial R$.
-    Reindexing the product over non-boundary edges by the edge bijection
-    $e\mapsto\phi(e)$ gives the stated equality.
+    $e'\notin\partial\phi(R)$ if and only if $\phi^{-1}(e')\notin\partial R$; reindex the product by $e\mapsto\phi(e)$.
 \end{proof}
 
 \begin{lemma}[Translation invariance of the interior-bond product]%
@@ -49,8 +44,8 @@ over the non-boundary edges of $R$.
     Let $A$ be translation invariant on a torus whose periods $W,H$ satisfy
     $1<W$ and $1<H$. If $Q(s;x,y)$ denotes the cyclic $x\times y$ rectangle
     starting at $s$, then for any starts $s,s'$,
-    $P_A(Q(s;x,y))=P_A(Q(s';x,y))$. For a $3\times2$ rectangle, and its translate across the vertical seam, the product runs
-    over all bonds except the red ones:
+    $P_A(Q(s;x,y))=P_A(Q(s';x,y))$. For a $3\times2$ rectangle and its translate across the vertical seam, the product
+    leaves out the red bonds:
     \begin{tnmath}
         \[ \tn[lattice, periodic=xy, gap=1.1]{ : region, orange, label=none \on (2,2)..(4,3) \\ \sites{6}{4} \\ \wire (x,3)--(x,4) : red, heavy \for x=2..4 \\ \wire (x,1)--(x,2) : red, heavy \for x=2..4 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..3 }
             \qquad
@@ -59,11 +54,8 @@ over the non-boundary edges of $R$.
 \end{lemma}
 \begin{proof}
     \leanok
-    If $s=(s_x,s_y)$ and $s'=(s'_x,s'_y)$, then the translation by
-    $(s_x-s'_x,s_y-s'_y)$ carries one rectangle to the other:
-    $\tau_{s_x-s'_x,s_y-s'_y}(Q(s';x,y))=Q(s;x,y)$,
-    so Lemma~\ref{thm:peps_regionInteriorBondProd_translate} gives
-    $P_A(Q(s;x,y))=P_A(Q(s';x,y))$.
+    The translation by $s-s'$ takes $Q(s';x,y)$ to $Q(s;x,y)$; apply
+    Lemma~\ref{thm:peps_regionInteriorBondProd_translate}.
 \end{proof}
 
 \begin{lemma}[Uniform interior-bond product of the staircase windows]%
@@ -78,9 +70,7 @@ over the non-boundary edges of $R$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Each staircase window is an $L\times K$ cyclic rectangle:
-    $W_j=Q(s_j;L,K)$ and $W_{j'}=Q(s_{j'};L,K)$.
-    Lemma~\ref{thm:peps_regionInteriorBondProd_torusArcRectangle_eq}
-    gives $P_A(Q(s_j;L,K))=P_A(Q(s_{j'};L,K))$.
+    Each staircase window is an $L\times K$ cyclic rectangle, so
+    Lemma~\ref{thm:peps_regionInteriorBondProd_torusArcRectangle_eq} applies.
 \end{proof}
 

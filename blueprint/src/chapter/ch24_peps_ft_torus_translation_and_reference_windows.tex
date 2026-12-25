@@ -1,20 +1,12 @@
-A translationally invariant PEPS lives on a torus: a finite square lattice whose
-opposite boundaries are identified, so that the two coordinates are read modulo
-the periods $n$ and $m$.
+On a torus the two coordinates are read modulo the periods $n$ and $m$; on three by three sites
 \begin{tntensors}
     \tndeclare{A}{peps, gray}
     \tndeclare{B}{peps, blue}
     \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
 \end{tntensors}
-On three by three sites, with the opposite ends joined,
 \begin{tnmath}
     \[ \Coeff_A = \tn[peps, periodic=xy]{ A \for x=1..3, y=1..3 } \]
 \end{tnmath}
-Translations act on vertices and edges, and pulling $A$ back along a graph
-isomorphism $\phi$ satisfies $\Coeff_{A^\phi}(\sigma)=\Coeff_A(\sigma\circ\phi)$,
-preserving equality of states and specializing the normal Fundamental Theorem to
-a site-independent tensor with the global phase of
-\cite[Theorem~3]{Molnar2018NormalPEPS}.
 
 \begin{definition}[Torus geometry and translations]%
     \label{def:peps_torus_geometry_translation}
@@ -37,7 +29,7 @@ a site-independent tensor with the global phase of
     edges $\{(x,y),(x+1,y)\}$ and vertical edges $\{(x,y),(x,y+1)\}$.
     Translation $\tau_{a,b}(x,y)=(x+a,y+b)$ is a graph automorphism sending
     $\{u,v\}\mapsto\{\tau_{a,b}(u),\tau_{a,b}(v)\}$ and preserving horizontal
-    and vertical edge classes; the translation $\tau_{2,1}$ takes the red edge to the blue one,
+    and vertical edge classes; $\tau_{2,1}$ takes the red edge to the blue one,
     \begin{tnmath}
         \[ \tn[lattice, periodic=xy]{ \sites{6}{4} \\ \wire (2,2), (3,2) : red, heavy \\ \wire (4,3), (5,3) : blue, heavy } \]
     \end{tnmath}
@@ -71,9 +63,8 @@ a site-independent tensor with the global phase of
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Reindexing the virtual bond sum along $E(G)\simeq E(G')$ and the vertex
-    product along $\phi:V(G)\simeq V(G')$ in Definition~\ref{def:peps_stateCoeff}
-    yields~(\ref{eq:peps_stateCoeff_transport}).
+    Reindex the sum in Definition~\ref{def:peps_stateCoeff} along $E(G)\simeq E(G')$ and the product along
+    $\phi:V(G)\simeq V(G')$.
 \end{proof}
 
 \begin{lemma}[Graph isomorphisms preserve equality of PEPS states]%
@@ -85,14 +76,7 @@ a site-independent tensor with the global phase of
     $\Coeff_{A^\phi}=\Coeff_{B^\phi}$ on $G'$.
 \end{lemma}
 \begin{proof}\leanok
-    By~(\ref{eq:peps_stateCoeff_transport}) of Lemma~\ref{thm:peps_stateCoeff_transport},
-    \begin{align}
-        \Coeff_{A^\phi}(\sigma)
-         & =\Coeff_A(\sigma\circ\phi)
-        =\Coeff_B(\sigma\circ\phi)
-        =\Coeff_{B^\phi}(\sigma).
-        \notag
-    \end{align}
+    By~(\ref{eq:peps_stateCoeff_transport}) both sides at $\sigma$ are $\Coeff_A(\sigma\circ\phi)=\Coeff_B(\sigma\circ\phi)$.
 \end{proof}
 
 \begin{definition}[Translation-invariant torus tensor]%
@@ -113,13 +97,8 @@ a site-independent tensor with the global phase of
     $\Coeff_A(\sigma\circ\tau_{a,b})=\Coeff_A(\sigma)$ for all $(a,b)$ and $\sigma$.
 \end{lemma}
 \begin{proof}\leanok
-    By~(\ref{eq:peps_stateCoeff_transport}) and Definition~\ref{def:peps_torus_translation_invariant},
-    \begin{align}
-        \Coeff_A(\sigma\circ\tau_{a,b})
-         & =\Coeff_{A^{\tau_{a,b}}}(\sigma)
-        =\Coeff_A(\sigma).
-        \notag
-    \end{align}
+    By~(\ref{eq:peps_stateCoeff_transport}),
+    $\Coeff_A(\sigma\circ\tau_{a,b})=\Coeff_{A^{\tau_{a,b}}}(\sigma)=\Coeff_A(\sigma)$.
 \end{proof}
 
 \begin{definition}[Translation-invariant torus state]%
@@ -201,14 +180,8 @@ a site-independent tensor with the global phase of
     with $D_h=D_{e_h}$ and $D_v=D_{e_v}$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $A^{\tau_{a,b}}=A$ implies $D_A(\tau_{a,b}(e))=D_A(e)$ and every
-    horizontal (respectively vertical) edge has the form $f_h=\tau_{a,b}(e_h)$
-    (respectively $f_v=\tau_{a,b}(e_v)$), we have
-    \begin{align}
-        D_{f_h} & =D_A(\tau_{a,b}(e_h))=D_A(e_h)=D_h, &
-        D_{f_v} & =D_A(\tau_{a,b}(e_v))=D_A(e_v)=D_v.
-        \notag
-    \end{align}
+    $D_A(\tau_{a,b}(e))=D_A(e)$, and every horizontal (respectively vertical) edge is a translate of $e_h$
+    (respectively $e_v$).
 \end{proof}
 
 \paragraph{Staircase-window geometry for a reference edge.}
@@ -220,7 +193,7 @@ a site-independent tensor with the global phase of
     For $L,K>0$ and corner $s=(a,b)$ with $a+2L\le n$ and $2K\le m$, let
     $e=\{u,w\}$ with $u=(a+L-1,b+K-1)$ and $w=(a+L,b+K-1)$, and let $W_j$ be the
     $j$th staircase window based at $s$. Then $u\in W_j\iff 1\le j$.
-    For $L=2$ and $K=3$, with the edge $e$ red, the windows for $j=0$, $1$, $2$, $4$ are
+    For $L=2$ and $K=3$, with $e$ in red,
     \begin{tnmath}
         \begin{gather*}
             \tn[lattice]{ W_0 : region, orange, label=above \on (3,3)..(4,5) \\ \sites{4}{5} \\ \wire (2,3), (3,3) : red, heavy } \quad

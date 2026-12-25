@@ -1,7 +1,6 @@
 \subsection{Overlapping-window corner cancellation}
 \label{subsec:peps_torus_overlap_corner_cancellation}
 
-
 \begin{tntensors}
     \tndeclare{C}{mps, yellow, left=none, up[heavy], right[heavy]}
     \tndeclare{\Phi}{mps, gray, up[heavy], left[heavy], right[heavy]}
@@ -19,22 +18,14 @@
     $\partial R$ and $\partial S$, and the non-crossing bond-dimension product
     $P_{V\setminus S}$ of $V\setminus S$, define the bare and normalized corner
     extensions \cite[Section~4, proof of Theorem~3]{Molnar2018NormalPEPS} by
-    \begin{align}
-        \overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma}
-         & =
-        \sum_{\mu\in \partial R}
-        C_{\mu,\sigma|_R}
-        \Phi_{R,S}(\mu,\sigma|_{S\setminus R},\nu),
-        \label{eq:peps_bare_corner_extension} \\
-        \Ext_{R\subseteq S}(C)_{\nu,\sigma}
-         & =
-        P_{V\setminus S}^{-1}
-        \overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma}.
-        \label{eq:peps_norm_corner_extension}
-    \end{align}
-    The insert is contracted with the added block along~$\partial R$:
     \begin{tnmath}
-        \[ \overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma} = \tn{ C : up[heavy]=\sigma|_R & \Phi_{R,S} : up[heavy]=\sigma|_{S\setminus R}, right[heavy]=\nu } \]
+        \begin{align}
+            \overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma}
+             & = \tn[gap=1.3]{ C : up[heavy]=\sigma|_R & \Phi_{R,S} : up[heavy]=\sigma|_{S\setminus R}, right[heavy]=\nu \\
+                \partial R : below \wire C, \Phi_{R,S} } \label{eq:peps_bare_corner_extension} \\
+            \Ext_{R\subseteq S}(C)_{\nu,\sigma}
+             & = P_{V\setminus S}^{-1}\,\overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma} \label{eq:peps_norm_corner_extension}
+        \end{align}
     \end{tnmath}
 \end{definition}
 
@@ -47,17 +38,9 @@
     $\Psi_{A,R,C}=\Psi_{A,S,\Ext_{R\subseteq S}(C)}$.
 \end{lemma}
 \begin{proof}\leanok
-    Separating $S\setminus R$ from $V\setminus S$ and substituting~(\ref{eq:peps_norm_corner_extension})
-    gives, for every $\tau$,
-    \begin{align}
-        \Psi_{A,S,\Ext_{R\subseteq S}(C)}(\tau)
-         & =
-        P_{V\setminus S}^{-1}\,P_{V\setminus S}
-        \Psi_{A,R,C}(\tau)
-        =
-        \Psi_{A,R,C}(\tau).
-        \notag
-    \end{align}
+    Contracting $S\setminus R$ with $V\setminus S$ gives
+    $\Psi_{A,S,\overline{\Ext}_{R\subseteq S}(C)}=P_{V\setminus S}\Psi_{A,R,C}$, and~(\ref{eq:peps_norm_corner_extension})
+    cancels the factor.
 \end{proof}
 
 \input{chapter/ch24_peps_ft_torus_bond_uniform}
@@ -83,7 +66,7 @@
                 \eta|_{\partial(V\setminus K_1)}=c_1,
                 \eta|_{\partial H_2}=c_2}}
         F_1(\eta)F_2(\eta).
-        \label{eq:peps_two_block_merge_collapse}
+        \notag
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
@@ -99,24 +82,14 @@
     \uses{def:peps_corner_extension,lem:peps_two_block_merge_collapse}
     For nested regions $R\subseteq S\subseteq P$
     \cite[Section~4, proof of Theorem~3]{Molnar2018NormalPEPS},
-    \begin{align}
-        \sum_{\nu\in\partial S}
-        \Phi_{R,S}(\mu,\sigma|_{S\setminus R},\nu)
-        \Phi_{S,P}(\nu,\sigma|_{P\setminus S},\omega)
-         & =
-        P_{V\setminus S}
-        \Phi_{R,P}(\mu,\sigma|_{P\setminus R},\omega).
-        \label{eq:peps_corner_kernel_comp}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn[gap=1.4]{ \Phi_{R,S} : left[heavy]=\mu, up[heavy]=\sigma|_{S\setminus R} & \Phi_{S,P} : up[heavy]=\sigma|_{P\setminus S}, right[heavy]=\omega }
+            = P_{V\setminus S}\; \tn{ \Phi_{R,P} : left[heavy]=\mu, up[heavy]=\sigma|_{P\setminus R}, right[heavy]=\omega }\,. \label{eq:peps_corner_kernel_comp} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The identity is
-    \begin{tnmath}
-        \[ \tn[gap=1.4]{ \Phi_{R,S} : left[heavy]=\mu, up[heavy]=\sigma|_{S\setminus R} & \Phi_{S,P} : up[heavy]=\sigma|_{P\setminus S}, right[heavy]=\omega }
-            = P_{V\setminus S}\; \tn{ \Phi_{R,P} : left[heavy]=\mu, up[heavy]=\sigma|_{P\setminus R}, right[heavy]=\omega }\,. \]
-    \end{tnmath}
-    Expand both kernels as sums over virtual configurations. The sum over $\nu$ identifies the assignments at the common boundary.
+    Expand both kernels as sums over virtual configurations. The contraction over $\partial S$ identifies the assignments at the common boundary.
     Lemma~\ref{lem:peps_two_block_merge_collapse} merges them into a single
     configuration, with $P_{V\setminus S}$ preimages. The product of
     the two vertex factors contracts exactly the vertices in $P\setminus R$.
