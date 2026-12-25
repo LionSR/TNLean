@@ -2790,6 +2790,7 @@ public import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
 public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
+public import TNLean.PEPS.Examples.ValenceBondSolid
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalPhysicalSymmetry
