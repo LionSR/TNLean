@@ -144,12 +144,13 @@
     \uses{thm:cyclic_sector_decomp_after_blocking_isometry,def:periodic_tensor}
     If $A$ is periodic with period $m$, then the cyclic-sector decomposition of
     $A^{(m)}$ may be chosen with rectangular support isometries $V_k$ such that
-    \begin{align}
-        V_k^\dagger V_k & =\Id, \notag             \\
-        V_kV_k^\dagger  & =P_k, \notag             \\
-        \varphi_k(X)    & =V_kXV_k^\dagger. \notag
-    \end{align}
-    In particular, the same isometries realize the corner-letter identity
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_k^\dagger & V_k } = \tn[bond[green]]{ - } \qquad\qquad \tn{ V_k & V_k^\dagger } = \tn{ P_k } \\
+            \tn{ V_k & C_k & V_k^\dagger } = \tn{ P_k & A^{(m)} : up[heavy] & P_k }
+        \end{gather*}
+    \end{tnmath}
+    Here $\varphi_k(X)=V_kXV_k^\dagger$, and the last equation is the corner-letter identity
     $\varphi_k(C_k^i)=P_k(A^{(m)})^iP_k$.
     \begin{proof}
         \leanok
@@ -175,7 +176,12 @@
     For the projection families $P_u$ and $Q_v$ of the two cyclic sector
     decompositions, the single-site relations
     $P_{u+1}A^i=A^iP_u$ and $Q_{v+1}B^i=B^iQ_v$ give the following
-    trace-sum identity, where $T$ is the one-site rotation of physical words:
+    trace-sum identity, where $T$ is the one-site rotation of physical words. The projections move through one site of the
+    ring, which is then turned by one site:
+    \begin{tnmath}
+        \[ \tn[trace]{ P_{u+1} & A & A & \cdots & A \\ \bar Q_{v+1} & \bar B & \bar B & \cdots & \bar B }
+            = \tn[trace]{ A & P_u & A & \cdots & A \\ \bar B & \bar Q_v & \bar B & \cdots & \bar B } \]
+    \end{tnmath}
     \begin{align}
         O_{A_{u+1},B_{v+1}}(N)
          & =\sum_{\tau\in[d]^{Nm}}\tr(P_{u+1}A^\tau)
@@ -480,13 +486,9 @@
     \end{align}
     Assume the per-site proportionality of
     \cite[eq.~result]{DeLasCuevas2017Irreducible},
-    \begin{align}
-        P_uA^iP_{u+1}
-        =
-        \zeta\,U_{u+q}Q_{u+q}B^iQ_{u+q+1}U_{u+q+1}^\dagger,
-        \qquad
-        |\zeta|=1. \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ P_u & A & P_{u+1} } = \zeta\,\tn{ U_{u+q} & Q_{u+q} & B & Q_{u+q+1} & U_{u+q+1}^\dagger } \qquad |\zeta|=1 \]
+    \end{tnmath}
     Then the global gauge
     $U=\sum_uP_uU_{u+q}Q_{u+q}$ is unitary and satisfies
     $A^i=\zeta UB^iU^\dagger$ for every $i$, so $A$ and $B$ are repeated
@@ -509,14 +511,13 @@
     $w=v+1$, so
     $UB^iU^\dagger=\sum_vU_vQ_vB^iQ_{v+1}U_{v+1}^\dagger$. Summing the
     per-site proportionality over $u$ and reindexing by $v=u+q$ gives
-    \begin{align}
-        \zeta UB^iU^\dagger
-         & =
-        \sum_v\zeta\,U_vQ_vB^iQ_{v+1}U_{v+1}^\dagger
-        =
-        \sum_uP_uA^iP_{u+1}
-        =A^i. \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \zeta\,\tn{ U & B & U^\dagger }
+             & = \sum_v\zeta\,\tn{ U_v & Q_v & B & Q_{v+1} & U_{v+1}^\dagger } \\
+             & = \sum_u\tn{ P_u & A & P_{u+1} } = \tn{ A }
+        \end{align*}
+    \end{tnmath}
     The last equality is the off-diagonal structure of $A$. The unit-modulus
     scalar and the unitary $U$ exhibit $A$ and $B$ as repeated blocks.
 \end{proof}

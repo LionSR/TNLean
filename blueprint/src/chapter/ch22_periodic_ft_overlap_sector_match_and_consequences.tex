@@ -26,145 +26,48 @@
 
 \begin{proof}
     \leanok
-    The source obtains a phase-only product identity
-    after absorbing these sector gauges into the $B$-sectors: with $Q_v$ the
-    cyclic sector projectors of $B$, it writes
-    $\widetilde B_v^i
-        =U_v Q_v B^i Q_{v+1} U_{v+1}^{\dagger}$.
-    The contraction input is then, for every physical block
-    $(i_1,\ldots,i_m)$,
-    \begin{align}
-        A_u^{i_1}A_{u+1}^{i_2}\cdots A_{u+m-1}^{i_m}
-         & =
-        e^{i\lambda_{u+q}}
-        \widetilde B_{u+q}^{i_1}\widetilde B_{u+q+1}^{i_2}
-        \cdots\widetilde B_{u+q+m-1}^{i_m}.
-        \notag
-    \end{align}
-    % arXiv:1708.00029 Appendix A: eq:Fu, eq:Omegauprop, eq:resultprop.
-    Choose $N_0$ so that the $N_0$-fold repetition of each cyclic
-    $m$-site sector product is injective. For
-    $\mathbf i=(i_1,\ldots,i_{mN_0})$, form the repeated product
-    \begin{align}
-        F_u^{\mathbf i}
-         & =
-        (A_u^{i_1}\cdots A_{u+m-1}^{i_m})
-        \cdots
-        (A_u^{i_{m(N_0-1)+1}}\cdots A_{u+m-1}^{i_{mN_0}}),
-        \notag
-    \end{align}
-    and choose right inverses $\Omega_u$ satisfying
-    \begin{align}
-        \sum_{\mathbf i}(\Omega_u^{\mathbf i})_{\alpha,\beta}
-        (F_u^{\mathbf i})_{\alpha',\beta'}
-         & =
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
-    Let $\widetilde F_{u+q+r}^{\mathbf i}$ denote the same cyclic repeated
-    product formed from
-    $\widetilde B_{u+q+r},\ldots,\widetilde B_{u+q+r+m-1}$. For every
-    $r\in\mathbb Z_m$, the block identity gives
-    \begin{align}
-        F_{u+r}^{\mathbf i}
-         & =
-        e^{iN_0\lambda_{u+q+r}}\widetilde F_{u+q+r}^{\mathbf i},
-        \notag \\
-        \widetilde F_{u+q+r}^{\mathbf i}
-         & =
-        e^{-iN_0\lambda_{u+q+r}}F_{u+r}^{\mathbf i}.
-        \notag
-    \end{align}
-    % Local fix (docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex):
-    % arXiv:1708.00029, lines 1041--1060, displays $m-1$ inverses although the
-    % repetition count and phase formula require one inverse for each inserted product.
-    Let $\mathbf i_1,\ldots,\mathbf i_m$ be independent words of length $mN_0$,
-    one for each inserted repeated product. Sum each $\mathbf i_r$ in the
-    contraction by the right-inverse relation for $\Omega_{u+r}$:
-    \begin{align}
-         & A_u^{i_1}F_{u+1}^{\mathbf i_1}
-        A_{u+1}^{i_2}F_{u+2}^{\mathbf i_2}
-        \cdots
-        A_{u+m-1}^{i_m}F_u^{\mathbf i_m}
-        \notag                                                                \\
-         & \quad\xrightarrow{\ \Omega_{u+1}\otimes\cdots\otimes\Omega_{u+m-1}
-            \otimes\Omega_u\ }
-        A_u^{i_1}\otimes A_{u+1}^{i_2}\otimes\cdots\otimes A_{u+m-1}^{i_m}.
-        \notag
-    \end{align}
-    Expand the words $\mathbf i_1,\ldots,\mathbf i_m$, and write $j_{s,t}$ for
-    the physical index in the $t$th sector of the $s$th consecutive $m$-site
-    block of the expanded word, where $0\leq s\leq mN_0$ and $1\leq t\leq m$.
-    Since each inserted product $F_{u+r}^{\mathbf i_r}$ has length $mN_0$,
-    insertion shifts the cyclic sector position by $mN_0\equiv 0\pmod m$.
-    Hence every consecutive $m$-site block begins at the sector $u$, and the
-    interleaved word is
-    \begin{align}
-         & A_u^{i_1}F_{u+1}^{\mathbf i_1}
-        A_{u+1}^{i_2}F_{u+2}^{\mathbf i_2}
-        \cdots
-        A_{u+m-1}^{i_m}F_u^{\mathbf i_m}
-        \notag                            \\
-         & \quad=
-        (A_u^{j_{0,1}}\cdots A_{u+m-1}^{j_{0,m}})
-        \cdots
-        (A_u^{j_{mN_0,1}}\cdots A_{u+m-1}^{j_{mN_0,m}}).
-        \notag
-    \end{align}
-    Applying the block identity at the sector $u$ to each of these $m$-site
-    blocks gives
-    \begin{align}
-         & A_u^{i_1}F_{u+1}^{\mathbf i_1}
-        A_{u+1}^{i_2}F_{u+2}^{\mathbf i_2}
-        \cdots
-        A_{u+m-1}^{i_m}F_u^{\mathbf i_m}
-        \notag                            \\
-         & \quad=
-        e^{i\lambda_{u+q}(mN_0+1)}
-        \widetilde B_{u+q}^{i_1}\widetilde F_{u+q+1}^{\mathbf i_1}
-        \widetilde B_{u+q+1}^{i_2}\widetilde F_{u+q+2}^{\mathbf i_2}
-        \cdots
-        \widetilde B_{u+q+m-1}^{i_m}\widetilde F_{u+q}^{\mathbf i_m}.
-        \label{eq:pft_intermediate_block_identity}
-    \end{align}
-    For each $r\in\mathbb Z_m$, substituting $\mathbf i=\mathbf i_r$ in
-    (\ref{eq:pft_intermediate_block_identity}) gives
-    $\widetilde F_{u+q+r}^{\mathbf i_r}
-        =e^{-iN_0\lambda_{u+q+r}}F_{u+r}^{\mathbf i_r}$.
-    Therefore the right-inverse relation gives the per-sector contraction
-    identity
-    \begin{align}
-        \sum_{\mathbf i_r}
-        (\Omega_{u+r}^{\mathbf i_r})_{\alpha,\beta}
-        (\widetilde F_{u+q+r}^{\mathbf i_r})_{\alpha',\beta'}
-         & =
-        e^{-iN_0\lambda_{u+q+r}}
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
-    Since $r\mapsto u+q+r$ is a permutation of $\mathbb Z_m$,
-    $\sum_{r\in\mathbb Z_m}\lambda_{u+q+r}
-        =\sum_{r\in\mathbb Z_m}\lambda_r$.
-    Applying
-    $\Omega_{u+1}\otimes\cdots\otimes\Omega_{u+m-1}\otimes\Omega_u$ to both
-    sides of (\ref{eq:pft_intermediate_block_identity}) and collecting the
-    sector phases gives
+    Let $Q_v$ be the cyclic sector projections of $B$, and absorb the sector gauges into the sectors of~$B$,
+    $\tilde B_v^i=U_vQ_vB^iQ_{v+1}U_{v+1}^\dagger$. The matched sectors then differ by phases only: for every~$u$,
+    \begin{tnmath}
+        \[ \tn{ A_u & A_{u+1} & \cdots & A_{u+m-1} }
+            = e^{i\lambda_{u+q}}\,\tn{ \tilde B_{u+q} & \tilde B_{u+q+1} & \cdots & \tilde B_{u+q+m-1} } \]
+    \end{tnmath}
+    Choose $N_0$ so that the $N_0$-fold repetition of each cyclic $m$-site sector product is injective. Let $F_u$ be the
+    product of $mN_0$ letters that begins at the sector~$u$, and $\tilde F_v$ the same product for~$\tilde B$. The block
+    identity, used $N_0$ times, relates them, and $F_u$ has a right inverse $\Omega_u$:
+    \begin{tnmath}
+        \[ \tn{ F_u } = e^{iN_0\lambda_{u+q}}\,\tn{ \tilde F_{u+q} } \qquad\qquad \tn{ \Omega_u \\ F_u } = \tn{ ) & ( } \]
+    \end{tnmath}
+    Put such a product behind every letter of $A_uA_{u+1}\cdots A_{u+m-1}$. As $mN_0\equiv0\pmod m$, the sectors of the longer
+    word are still consecutive, so it consists of $mN_0+1$ blocks of $m$ letters that all begin at the sector~$u$, and the
+    block identity applies to each of them:
+    \begin{tnmath}
+        \begin{align*}
+             & \tn{ A_u & F_{u+1} & A_{u+1} & F_{u+2} & \cdots & A_{u+m-1} & F_u } \\
+             & \qquad = e^{i\lambda_{u+q}(mN_0+1)}\,
+                \tn{ \tilde B_{u+q} & \tilde F_{u+q+1} & \tilde B_{u+q+1} & \cdots & \tilde B_{u+q+m-1} & \tilde F_{u+q} }
+        \end{align*}
+    \end{tnmath}
+    Contract $\Omega_{u+1}\otimes\cdots\otimes\Omega_{u+m-1}\otimes\Omega_u$ with the inserted products. On the left the letters are then
+no longer contracted with each other,
+    \begin{tnmath}
+        \[ \tn{ & \Omega_{u+1} & & & & \Omega_u \\ A_u & F_{u+1} & A_{u+1} & \cdots & A_{u+m-1} & F_u }
+        = \tn{ A_u } \ \tn{ A_{u+1} } \ \cdots \ \tn{ A_{u+m-1} } \]
+    \end{tnmath}
+    and on the right too, with a factor $e^{-iN_0\lambda_{u+q+r}}$ for $\tilde F_{u+q+r}$. As $r\mapsto u+q+r$ is a
+    permutation of $\mathbb Z_m$, these factors multiply to $e^{-iN_0\sum_r\lambda_r}$. Hence
     \begin{align}
         A_u^{i_1}\otimes A_{u+1}^{i_2}\otimes\cdots\otimes A_{u+m-1}^{i_m}
          & =
-        e^{i\lambda_{u+q}(mN_0+1)-iN_0\sum_{r\in\mathbb Z_m}\lambda_r}
-        \widetilde B_{u+q}^{i_1}\otimes\widetilde B_{u+q+1}^{i_2}
-        \otimes\cdots\otimes\widetilde B_{u+q+m-1}^{i_m}
-        \notag \\
-         & =
         e^{i\eta_{u+q}}
-        \widetilde B_{u+q}^{i_1}\otimes\widetilde B_{u+q+1}^{i_2}
-        \otimes\cdots\otimes\widetilde B_{u+q+m-1}^{i_m}.
+        \tilde B_{u+q}^{i_1}\otimes\tilde B_{u+q+1}^{i_2}
+        \otimes\cdots\otimes\tilde B_{u+q+m-1}^{i_m},
+        \notag                                                       \\
+        \eta_{u+q}
+         & =\lambda_{u+q}(mN_0+1)
+        -N_0\sum_{r\in\mathbb Z_m}\lambda_r.
         \notag
     \end{align}
-    Here
-    $\eta_{u+q}=\lambda_{u+q}(mN_0+1)
-        -N_0\sum_{r\in\mathbb Z_m}\lambda_r$.
     Equality of these nonzero tensor products gives proportionality of
     each of their factors. Left-canonical normalization makes the individual
     multipliers unit phases. Dividing them by an $m$-th root of their product
@@ -374,10 +277,9 @@
     Two blocks $A$ and $B$ are repeated if and only if they are similar
     carrying a scalar $\zeta$ with $|\zeta|=1$. In this case, for every length
     $N$,
-    \begin{align}
-        \ket{V^{(N)}(A)}=\zeta^{N}\ket{V^{(N)}(B)}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \zeta^N\,\tn[trace]{ B & B & \cdots & B } \]
+    \end{tnmath}
     The proportionality scalar therefore depends on the length.  Already the
     one-dimensional blocks with a single physical index, $B^0=1$ and
     $A^0=\zeta$, satisfy $\ket{V^{(N)}(A)}=\zeta^{N}\ket{V^{(N)}(B)}$, so no
@@ -386,11 +288,12 @@
 \begin{proof}
     \uses{thm:gauge_phase_mpv_scaling}
     \leanok
-    Repeated blocks satisfy $A^i=\zeta YB^iY^{-1}$ with $|\zeta|=1$, and this
-    relation is the similarity carrying $\zeta$.  A closed chain of length
-    $N$ is the trace of a product of $N$ such factors.  The neighbouring
-    similarities cancel and the trace is invariant under the outer
-    conjugation, while each site contributes one factor $\zeta$.
+    Repeated blocks satisfy $A^i=\zeta YB^iY^{-1}$ with $|\zeta|=1$, and this relation is the similarity carrying $\zeta$. On
+    a ring the similarities cancel on every bond, and each site contributes one factor~$\zeta$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A } = \zeta^N\,\tn[trace]{ Y & B & Y^{-1} & \cdots & Y & B & Y^{-1} }
+            = \zeta^N\,\tn[trace]{ B & \cdots & B } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Unit-norm scaling preserves the transfer map]
@@ -553,10 +456,9 @@
     for every $j\in J$, one has $m_j=n_{\pi(j)}$ and there
     are a unit-modulus scalar $\xi_j$ and an invertible matrix $Y_j$ such that,
     for every physical index $i$,
-    \begin{align}
-        A_j^i & =\xi_jY_jB_{\pi(j)}^iY_j^{-1}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A_j } = \xi_j\,\tn{ Y_j & B_{\pi(j)} & Y_j^{-1} } \]
+    \end{tnmath}
     Each $B_k$ occurs for exactly one $j$. As in
     \cite[Theorem~3.4, lines~613--623]{DeLasCuevas2017Irreducible}, this
     matches the bases of periodic tensors while leaving the multiplicity
@@ -668,11 +570,9 @@
     left-canonical periodic tensors $A_1,\ldots,A_g$ and diagonal matrices
     $R_1,\ldots,R_g$ with nonzero entries and positive sizes $r_j$ such that
     $\sum_jr_jD_j\leq D$ and
-    \begin{align}
-        \ket{V^{(N)}(A)} & =\sum_{j=1}^{g}\tr(R_j^N)\ket{V^{(N)}(A_j)}
-        \qquad(N\geq1).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \sum_{j=1}^{g}\tr(R_j^N)\,\tn[trace]{ A_j & A_j & \cdots & A_j } \qquad(N\geq1) \]
+    \end{tnmath}
     This is the irreducible form of
     \cite[Proposition~2.1 and lines~286--305]{DeLasCuevas2017Irreducible}, with
     repeated blocks collected.

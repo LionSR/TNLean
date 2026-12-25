@@ -20,7 +20,7 @@ Lean and the blueprint tools.
 - `scripts/check_policies.sh`: `TNLean.lean` lists every module, imports respect the layers
   (`scripts/check_import_layers.py`), no Lean file has more than 1000 lines, and `docbuild/`
   pins the same dependencies. `scripts/check_policies.sh --fix` rewrites `TNLean.lean`.
-- `tenkz_lint.py` on the blueprint pictures.
+- `tenkz_lint.py` and `scripts/tenkz/check_pictures.py` on the blueprint pictures.
 - `scripts/blueprint_decls.py`: every declaration cited in the blueprint, a paper-gap note or
   the glossary occurs in the sources.
 - `scripts/build_changed.sh`: every changed module compiles without a warning and in less than
