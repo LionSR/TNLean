@@ -122,7 +122,11 @@ theorem zeroSpace_parentRingInteraction_eq_map_chainGroundSpace
 range \(L₀<L\le N\): the periodic MPS vector is nonzero and the ground space at energy \(0\)
 of the parent Hamiltonian on the ring is the line through it. This strengthens the finite-size
 assumption \(N\ge 2L₀\) printed in [PGVWC07] (quant-ph/0608197), Theorem `uniqueGS`,
-`MPSarchive.tex`, lines 1272--1274, to \(N\ge L₀+1\), together with \(N\ge2\). -/
+`MPSarchive.tex`, lines 1272--1274, to \(N\ge L₀+1\), together with \(N\ge2\).
+
+**Scope restriction (translation-invariant tensors):** the theorem `thm:4:unique-gs-L0_plus_1` of
+arXiv:2011.12127, lines 2087--2095, also allows tensors varying from site to site. Documented in
+`docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
 theorem parentHamiltonian_unique_gs {A : MPTensor α (Fin D)} [NeZero D]
     {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {L N : ℕ} (hL : L₀ < L) (hLN : L ≤ N) :

@@ -224,8 +224,7 @@ is recorded in
 
 \begin{lemma}[Compact families of several normal blocks]
     \label{thm:compact_block_parent_gap}
-    \lean{MPSTensor.eventually_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_strict_openGap,
-        MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_compact,
+    \lean{MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_compact,
         MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths,
         MPSTensor.exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_isNormalTensor}
     \leanok
@@ -245,11 +244,11 @@ is recorded in
 
 \begin{proof}
     \leanok
-    \uses{thm:block_ground_space_continuity,thm:block_word_span_propagation,thm:parent_hamiltonian_gap_from_open_knabe_block}
-    The open-chain multiblock gap gives a strict finite-range Knabe window
-    at each parameter. Continuity preserves the strict inequality in a
-    neighborhood. A finite subcover gives a common gap for all sufficiently
-    long rings. The fixed-volume gap of
+    \uses{thm:compact_block_open_gap,thm:block_ground_space_continuity,thm:block_word_span_propagation,thm:parent_hamiltonian_gap_from_open_knabe_block}
+    By Lemma~\ref{thm:compact_block_open_gap} the open chains have a common gap $\gamma>0$ on
+    the compact set. One window length $m\geq R$ with $(R-1)^2<m\gamma$ then
+    gives, by the finite-range Knabe comparison, a common gap for all rings of
+    length at least $2m$. The fixed-volume gap of
     Lemma~\ref{thm:block_ground_space_continuity} handles the finitely
     many remaining lengths, including $N=R$. For normalized normal blocks,
     the simultaneous word-span bound yields a common length
