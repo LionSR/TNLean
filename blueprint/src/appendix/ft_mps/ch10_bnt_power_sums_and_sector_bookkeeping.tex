@@ -4,7 +4,16 @@
 Geometric power-sum extrapolation and sector bookkeeping provide the tools for
 comparing alternative BNT decompositions. A sector has copy weights $\mu_{j,q}\ne0$, coefficient
 $c_{N,j}=\sum_q\mu_{j,q}^N$, representative bond dimension $D_j$, and total
-bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
+bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$. With the representatives $A_j$ and the tensor
+$A_{\mathrm{tot}}^i=\bigoplus_{j,q}\mu_{j,q}A_j^i$ formed from the decomposition,
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_j^{[p]},A_{\mathrm{tot}}^{[p]}}{mps, gray, up[heavy]}                % p sites are one
+\end{tntensors}
+\begin{tnmath}
+    \[ \tn[trace]{ A_{\mathrm{tot}} & \cdots & A_{\mathrm{tot}} }
+        = \sum_j\sum_q\mu_{j,q}^N\,\tn[trace]{ A_j & \cdots & A_j } = \sum_jc_{N,j}\,\tn[trace]{ A_j & \cdots & A_j } \]
+\end{tnmath}
 
 \begin{lemma}[Eventual vanishing of a finite geometric sum]
     \label{lem:finite_geometric_sum_eventual_vanishing}
@@ -58,7 +67,12 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
         \label{eq:bnt_sector_block_coeff}
     \end{align}
     In addition, blocking the tensor formed from $P$ gives the same MPV family
-    as the tensor formed from the blocked sector decomposition.
+    as the tensor formed from the blocked sector decomposition: with
+    $A_{\mathrm{tot}}^i=\bigoplus_{j,q}\mu_{j,q}A_j^i$, for every number $N$ of blocks,
+    \begin{tnmath}
+        \[ \tn[trace]{ A_{\mathrm{tot}}^{[p]} & \cdots & A_{\mathrm{tot}}^{[p]} }
+            = \sum_jc_{P^{[p]},j}^{(N)}\,\tn[trace]{ A_j^{[p]} & \cdots & A_j^{[p]} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
