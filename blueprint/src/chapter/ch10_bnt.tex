@@ -10,6 +10,16 @@ $B_k = e^{i\phi_k} X_k A_{j_k} X_k^{-1}$, and the sector coefficients
 $c_N^{(j)} = \sum_q \mu_{j,q}^N$ recover the per-copy weight multisets by
 Newton--Girard.
 
+\begin{tntensors}
+    \tndeclare{A,A_j,\tilde A_k}{mps, gray}
+    \tndeclare{U}{matrix, taper-left, right[blue]} \tndeclare{U^\dagger}{matrix, taper-right, left[blue]}
+    \tndeclare{B}{mps, blue}
+\end{tntensors}
+\begin{tnmath}
+    \[ \tn[trace]{ A & \cdots & A } = \sum_{j=1}^{g} c_N^{(j)}\,\tn[trace]{ A_j & \cdots & A_j }
+        \qquad \tn{ B_k } = e^{i\phi_k}\,\tn{ X_k & A_{j_k} & X_k^{-1} } \]
+\end{tnmath}
+
 \input{chapter/ch10_bnt_foundations}
 \input{chapter/ch10_bnt_permutation_and_power_sums}
 \input{chapter/ch10_bnt_sector_canonical_form}

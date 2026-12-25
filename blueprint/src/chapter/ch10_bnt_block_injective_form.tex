@@ -37,16 +37,19 @@ assumed.
     \label{def:pair_trace_separation_words}
     \lean{MPSTensor.PairTraceSeparatingAt}
     \leanok
-    Two tensors $A$ and $B$ of bond dimensions $D_A$ and $D_B$ are
-    \emph{separated by the pairs of words of length $S$} if the only matrices
-    $X\in\MN{D_A}$ and $Y\in\MN{D_B}$ with
+    Two tensors $A$ and $B$ of bond dimensions $D_A$ and $D_B$ are \emph{separated by the pairs of words of length $S$} if the
+    only matrices $X\in\MN{D_A}$ and $Y\in\MN{D_B}$ with
     \begin{align}
         \tr(XA^\omega)+\tr(YB^\omega) & =0
         \quad\text{for every word }\omega\text{ of length }S
         \label{eq:pair_trace_relation}
     \end{align}
-    are $X=0$ and $Y=0$. Since the trace pairing is nondegenerate, this says
-    that the pairs $(A^\omega,B^\omega)$ with $|\omega|=S$ span
+    are $X=0$ and $Y=0$:
+    \begin{tnmath}
+        \[ \tn[trace]{ X & A : up[heavy]=\omega } + \tn[trace, bond[blue]]{ Y & B : up[heavy]=\omega } = 0 \quad\text{for all }\omega
+            \qquad\Longrightarrow\qquad X=0,\ Y=0 \]
+    \end{tnmath}
+    Since the trace pairing is nondegenerate, this says that the pairs $(A^\omega,B^\omega)$ with $|\omega|=S$ span
     $\MN{D_A}\times\MN{D_B}$.
 \end{definition}
 
@@ -65,22 +68,18 @@ assumed.
 \begin{proof}
     \leanok
     \uses{def:ground_space_parent,thm:chain_ground_space_eq_mpv_normal,thm:normal_frequently_proportional_gauge_phase}
-    Put $L=L_0+1$ and suppose that (\ref{eq:pair_trace_relation}) holds at length
-    $3L$. If $X=0$, block injectivity of $B$ gives $Y=0$, and conversely. Suppose
-    that $X\neq0$ and $Y\neq0$. Splitting a word of length $3L$ into $v$, $t$ and
-    $u$ of length $L$ gives
-    \begin{align}
-        \tr\bigl(A^t(A^uXA^v)\bigr) & =-\tr\bigl(B^t(B^uYB^v)\bigr).
-        \notag
-    \end{align}
-    Since $X\neq0$ and $A$ is block injective at length $L$, the matrices
-    $A^uXA^v$ span $\MN{D_A}$. Hence the ground space of $A$ on $L$ sites is
-    contained in that of $B$; exchanging the tensors shows that the two ground
-    spaces are equal. Therefore the periodic ground spaces of $A$ and $B$ for the
-    interaction range $L$ agree on every ring of $N\geq L$ sites. Each of them is
-    spanned by the matrix product vector of its tensor, so $V^{(N)}(A)$ and
-    $V^{(N)}(B)$ are proportional for every $N\geq L$, and $A$ and $B$ are related
-    by a gauge and a scalar, a contradiction.
+    Put $L=L_0+1$ and suppose that (\ref{eq:pair_trace_relation}) holds at length $3L$. If $X=0$, block injectivity of $B$
+    gives $Y=0$, and conversely. Suppose that $X\neq0$ and $Y\neq0$. Split a word of length $3L$ into $v$, $t$ and $u$ of
+    length $L$:
+    \begin{tnmath}
+        \[ \tn[trace]{ X & A : up[heavy]=v & A : up[heavy]=t & A : up[heavy]=u }
+            = -\,\tn[trace, bond[blue]]{ Y & B : up[heavy]=v & B : up[heavy]=t & B : up[heavy]=u } \]
+    \end{tnmath}
+    Read this as a vector in $t$. Since $X\neq0$ and $A$ is block injective at length $L$, the matrices $A^uXA^v$ span
+    $\MN{D_A}$. Hence the ground space of $A$ on $L$ sites is contained in that of $B$, and exchanging the tensors shows that
+    the two are equal. Therefore the periodic ground spaces of $A$ and $B$ for the interaction range $L$ agree on every ring of
+    $N\geq L$ sites. Each of them is spanned by the matrix product vector of its tensor, so $V^{(N)}(A)$ and $V^{(N)}(B)$ are
+    proportional for every $N\geq L$, and $A$ and $B$ are related by a gauge and a scalar, a contradiction.
 \end{proof}
 
 \begin{lemma}[From pairs to families]
@@ -286,5 +285,7 @@ $X=\bigoplus_{j=1}^{g}\bigoplus_{q=1}^{r_j}X_{j,q}$,
     \mu_{j,q}X_{j,q}A_j^iX_{j,q}^{-1},
     \label{eq:bnt_found_canonical_decomp}
 \end{align}
-and the decomposition (\ref{eq:bnt_found_canonical_decomp}) separates the
-normal blocks below.
+with one term for every copy $q$ of every normal block $A_j$, as in
+\begin{tnmath}
+    \[ \tn[trace]{ A & A & \cdots & A } = \sum_{j=1}^{g}\sum_{q=1}^{r_j}\mu_{j,q}^N\,\tn[trace]{ A_j & A_j & \cdots & A_j } \]
+\end{tnmath}

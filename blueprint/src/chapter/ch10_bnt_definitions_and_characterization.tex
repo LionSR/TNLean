@@ -30,12 +30,13 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    At every sufficiently large length the matrix product vectors of the basis
-    members are linearly independent. A gauge-phase equivalence between two
-    distinct members would give
-    $\ket{V^{(N)}(A_k)}=\zeta^N\ket{V^{(N)}(A_j)}$ for a nonzero scalar
-    $\zeta$. Thus one vector would be a scalar multiple of the other,
-    contradicting linear independence.
+    A gauge-phase equivalence between two distinct members would give
+    \begin{tnmath}
+        \[ \tn{ A_k } = \zeta\,\tn{ X & A_j & X^{-1} } \qquad\Longrightarrow\qquad
+            \tn[trace]{ A_k & \cdots & A_k } = \zeta^N\,\tn[trace]{ A_j & \cdots & A_j } \]
+    \end{tnmath}
+    with a nonzero scalar $\zeta$, but at every sufficiently large length the matrix product vectors of the basis members are
+    linearly independent.
 \end{proof}
 
 % CPSV16 Proposition 2.7 (`prop:char-BNT`), lines 278--280 and its
@@ -66,7 +67,10 @@
         \item for every $k$ there are an index $j$, an
               invertible matrix $X_k$, and a phase $e^{i\phi_k}$ such that
               $\widetilde A_k^i=e^{i\phi_k}X_kA_j^iX_k^{-1}$ for every
-              physical index $i$;
+              physical index $i$,
+              \begin{tnmath}
+                  \[ \tn{ \tilde A_k } = e^{i\phi_k}\,\tn{ X_k & A_j & X_k^{-1} } \]
+              \end{tnmath}
         \item no two distinct tensors $A_j$ and $A_{j'}$ are related in this
               way.
     \end{enumerate}

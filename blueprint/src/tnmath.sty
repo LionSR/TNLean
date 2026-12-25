@@ -43,10 +43,12 @@
     \__tnm_write:n { \begin{tnmath} #1 \end{tnmath} }
     \[ \vcenter { \hbox:n { \__tnm_page: } } \]
   } { \ignorespacesafterend }
+\cs_new:Npn \__tnm_pages:                                                      % an older file has fewer pages
+  { \file_if_exist:nTF { \__tnm_name: .pdf } { \tex_XeTeXpdfpagecount:D " \__tnm_name: .pdf " ~ } { 0 } }
 \cs_new_protected:Npn \__tnm_page:
   {
-    \file_if_exist:nTF { \__tnm_name: .pdf }
-      { \includegraphics [ page = \int_use:N \g__tnm_page_int, width = \linewidth ] { \__tnm_name: .pdf } }
+    \int_compare:nNnTF { \__tnm_pages: } < \g__tnm_page_int
       { \iow_term:e { No~file~\__tnm_name: .pdf. } \fbox { ? } }                 % latexmk reads this line
+      { \includegraphics [ page = \int_use:N \g__tnm_page_int, width = \linewidth ] { \__tnm_name: .pdf } }
   }
 \AtEndDocument { \__tnm_close: }

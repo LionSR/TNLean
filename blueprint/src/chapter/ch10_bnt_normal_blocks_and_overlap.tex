@@ -24,26 +24,25 @@ blocks.
     \label{thm:pure_perron_tp_gauge}
     \lean{MPSTensor.exists_tpGauge_of_irreducible_spectralRadius_one}
     \leanok
-    Let $A$ be irreducible and suppose that the spectral radius of $\E_A$ is
-    one.  There is a positive definite matrix $\sigma$ satisfying
-    \begin{align}
-        \sum_i(A^i)^\dagger\sigma A^i & =\sigma.
-    \end{align}
-    The tensor
-    \begin{align}
-        B^i & =\sigma^{1/2}A^i\sigma^{-1/2}
-    \end{align}
-    is left-canonical and irreducible, and $A$ and $B$ are related by a pure
-    invertible similarity.
+    Let $A$ be irreducible and suppose that the spectral radius of $\E_A$ is one. There is a positive definite matrix $\sigma$
+    satisfying $\sum_i(A^i)^\dagger\sigma A^i=\sigma$, and with it a pure similarity
+    $B^i=\sigma^{1/2}A^i\sigma^{-1/2}$ to a left-canonical and irreducible tensor:
+    \begin{tnmath}
+        \[ \tn{ (\sigma & A \\ & \bar A } = \tn{ (\sigma \\ } \qquad\qquad
+            \tn{ B } = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} } \qquad\qquad
+            \tn{ ( & B \\ & \bar B } = \tn{ ( } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \uses{lem:trace_mul_transfer_map_adjoint,lem:irreducible_transfer_perron_pair,thm:posDef_adjoint_eigenvector,thm:tp_gauge_from_adjoint_fixed,lem:tp_gauge_equiv}
     \leanok
-    Positive-definite right and left Perron eigenvectors have the same positive
-    eigenvalue by the trace pairing.  The spectral-radius identity makes this
-    eigenvalue equal to one.  Thus the left Perron eigenvector is an adjoint
-    fixed point, so its square-root gauge is trace-preserving.  Similarity
-    preserves irreducibility.
+    Positive-definite right and left Perron eigenvectors have the same positive eigenvalue by the trace pairing, and it is one
+    since the spectral radius is one. Thus the left Perron eigenvector $\sigma$ is a fixed point of the adjoint map, and
+    \begin{tnmath}
+        \[ \tn{ ( & B \\ & \bar B } = \tn{ (\sigma & A & \sigma^{-1/2} \\ & \bar A & \bar\sigma^{-1/2} }
+            = \tn{ (\sigma & \sigma^{-1/2} \\ & \bar\sigma^{-1/2} } = \tn{ ( } \]
+    \end{tnmath}
+    A similarity preserves irreducibility.
 \end{proof}
 
 \begin{lemma}[Spectral normality gives a pure trace-preserving gauge]
@@ -149,9 +148,11 @@ blocks.
 \end{lemma}
 
 \begin{proof}\leanok
-    For $N>0$, $|O_{BB}(N)|=|\zeta|^{2N}|O_{AA}(N)|$. The quotient of the two
-    self-overlaps tends to one, so $(|\zeta|^2)^N\to1$, which forces
-    $|\zeta|^2=1$.
+    For $N>0$,
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B \\ \bar B & \cdots & \bar B } = |\zeta|^{2N}\,\tn[trace]{ A & \cdots & A \\ \bar A & \cdots & \bar A } \]
+    \end{tnmath}
+    The quotient of the two self-overlaps tends to one, so $(|\zeta|^2)^N\to1$, which forces $|\zeta|^2=1$.
 \end{proof}
 
 \begin{lemma}[Phase-equivalent normal tensors are gauge-phase equivalent]
@@ -190,38 +191,27 @@ blocks.
         MPTensor.IsNormalTensor.mpvOverlap_tendsto_zero}
     \leanok
     \uses{def:nt_cpsv,def:mpv_overlap,def:gauge_phase_equiv}
-    As in \cite[Lemma~A.2]{Cirac2016MPDO_arXiv}, let $A$ and $B$ be normal
-    tensors of positive, possibly different, bond dimensions. Their
-    self-overlaps satisfy
-    \begin{align}
-        O_{AA}(N) & \longrightarrow 1,
-        \notag                         \\
-        O_{BB}(N) & \longrightarrow 1.
-        \notag
-    \end{align}
-    In addition, either $O_{AB}(N)\longrightarrow 0$, or their bond dimensions
-    are equal; call the common value $D$. Then there are $X\in\GL_D(\C)$ and
-    $\zeta\in\C$, with $|\zeta|=1$, such that
-    $B^i=\zeta X A^iX^{-1}$ for every physical letter $i$, in which case
-    $|O_{AB}(N)|\to 1$.
+    As in \cite[Lemma~A.2]{Cirac2016MPDO_arXiv}, let $A$ and $B$ be normal tensors of positive, possibly different, bond
+    dimensions. Their self-overlaps satisfy $O_{AA}(N)\longrightarrow1$ and $O_{BB}(N)\longrightarrow1$. In addition, either
+    \begin{tnmath}
+        \[ O_{AB}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B } \longrightarrow 0, \]
+    \end{tnmath}
+    or their bond dimensions are equal, and there are $X\in\GL_D(\C)$ and $\zeta\in\C$, with $|\zeta|=1$, such that
+    \begin{tnmath}
+        \[ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } \]
+    \end{tnmath}
+    in which case $|O_{AB}(N)|\to 1$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_tp_gauge,thm:overlap_decay_rect_irr_tp,thm:overlap_decay_irr_tp,thm:gauge_invariance,thm:gauge_phase_mpv_scaling,thm:cpsv_normal_mpv_phase_gauge}
-    In their pure trace-preserving gauges, if the bond dimensions of $A$ and
-    $B$ differ, rectangular overlap decay gives $O_{AB}(N)\to0$. If
-    their dimensions agree but they are not gauge-phase equivalent, the
-    equal-dimension overlap-decay theorem gives the same conclusion. In the
-    remaining case, $B^i=\zeta X A^iX^{-1}$. By
-    Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}, $|\zeta|=1$. Hence
-    \begin{align}
-        O_{AB}(N)
-         & =\overline{\zeta}^{\,N}O_{AA}(N),
-        \notag                               \\
-        |O_{AB}(N)|
-         & =|O_{AA}(N)|\longrightarrow1.
-        \notag
-    \end{align}
+    In their pure trace-preserving gauges, $O_{AB}(N)\to0$ if the bond dimensions of $A$ and $B$ differ, by rectangular overlap
+    decay, and also if their dimensions agree but they are not gauge-phase equivalent. In the remaining case
+    $B^i=\zeta X A^iX^{-1}$, with $|\zeta|=1$ by Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge}, and
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A \\ \bar B & \cdots & \bar B } = \bar\zeta^N\,\tn[trace]{ A & \cdots & A \\ \bar A & \cdots & \bar A },
+            \qquad |O_{AB}(N)| = |O_{AA}(N)| \longrightarrow 1. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Exact phase alternative for normal tensors]

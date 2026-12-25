@@ -97,9 +97,12 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
 \end{lemma}
 
 \begin{proof}\leanok
-    The trace of a block-diagonal product is the sum of its block traces.
-    For each fixed $j$, the trace of the copy indexed by $q$ is multiplied
-    by $\mu_{j,q}^N$. Summing first over $q$ gives $c_N^{(j)}$.
+    The trace of a block-diagonal product is the sum of its block traces, and the copy $q$ of $A_j$ contributes $\mu_{j,q}^N$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A_{\mathrm{tot}} & \cdots & A_{\mathrm{tot}} }
+            = \sum_{j=1}^{g}\sum_{q=1}^{r_j}\mu_{j,q}^N\,\tn[trace]{ A_j & \cdots & A_j }
+            = \sum_{j=1}^{g}c_N^{(j)}\,\tn[trace]{ A_j & \cdots & A_j } \]
+    \end{tnmath}
 \end{proof}
 
 Two blocks are identified for canonical-form purposes when their MPV families
@@ -111,9 +114,11 @@ the phase classes of a single family.
     \lean{MPSTensor.MPVBlockPhaseEquiv}
     \leanok
     \uses{def:mpv}
-    Two blocks $A$ and $B$ are MPV-phase equivalent if there is a nonzero
-    scalar $\zeta$ such that, for every positive system size~$N$ and every
-    physical word, $V^{(N)}(B)_\sigma=\zeta^N V^{(N)}(A)_\sigma$.
+    Two blocks $A$ and $B$ are MPV-phase equivalent if there is a nonzero scalar $\zeta$ such that, for every positive system
+    size~$N$,
+    \begin{tnmath}
+        \[ \tn[trace]{ B & B & \cdots & B } = \zeta^N\,\tn[trace]{ A & A & \cdots & A } \]
+    \end{tnmath}
     The two bond dimensions are allowed to differ.
 \end{definition}
 
@@ -612,9 +617,11 @@ sectors gives the canonical form of Definition~\ref{def:sector_bnt_cf}.
 
 \begin{proof}\leanok
     \uses{def:mpv}
-    Multiplying the reconstruction identities around a positive-length cycle,
-    each adjacent pair $UU^\dagger$ cancels, and cyclicity of the trace removes
-    the remaining outer factors.
+    On a ring of positive length every $U$ meets a $U^\dagger$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A } = \tn[trace]{ U^\dagger & B & U & \cdots & U^\dagger & B & U }
+            = \tn[trace]{ B & \cdots & B } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Sector BNT form of CPSV canonical data]%
