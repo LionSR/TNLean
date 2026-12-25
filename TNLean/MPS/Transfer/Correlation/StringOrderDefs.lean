@@ -236,9 +236,7 @@ lemma stringOrderBoundaryParam_tendsto_zero_of_spectralRadius_lt_one
     (u : Matrix (Fin d) (Fin d) ℂ)
     (Λ X Y : Matrix (Fin D) (Fin D) ℂ)
     (hsr :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (twistedTransferMap A u)) < 1) :
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) < 1) :
     Filter.Tendsto (fun L => stringOrderBoundaryParam A u Λ X Y L)
       Filter.atTop (nhds 0) := by
   have hpow := pow_tendsto_zero_of_spectralRadius_lt_one

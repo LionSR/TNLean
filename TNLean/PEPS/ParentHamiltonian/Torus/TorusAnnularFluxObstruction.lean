@@ -12,6 +12,7 @@ import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
 
 /-!
 # Closed-walk holonomy and annular obstructions to vacuum reduced density
@@ -73,20 +74,6 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
 omit [DecidableEq G] in
-private theorem cut_ne_zero
-    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
-      (regularSiteMap (a v))) (R : Finset V) (u : Edge Γ → G) :
-    regularPhysicalCutMatrix (regularTwistedSite a u) R ≠ 0 := by
-  intro hz
-  apply stateCoeff_regularTwistedSite_ne_zero_of_isGInjective a
-    (fun v => (ha v).toIsGInjective) u
-  funext σ
-  have h := congrFun (congrFun hz (fun v => σ v.val)) (fun v => σ v.val)
-  simpa only [regularPhysicalCutMatrix, assembleRegionσ_restrict,
-    Matrix.zero_apply, Pi.zero_apply] using h
-
-omit [DecidableEq G] in
 /-- Different conjugacy classes of holonomy on an actual observed closed
 walk force different normalized observed densities of the actual regular
 PEPS cuts. Both cuts are derived nonzero. The region need only be connected;
@@ -118,8 +105,8 @@ theorem regularPhysicalCutMatrix_normalized_reduced_ne_of_closedWalk_holonomy
     have h := mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
       (regularTwistedSite a v) R (Q C) _ (fun θ => hQ v θ C)
     simpa only [C, Option.some.injEq, ite_eq_right hc] using h
-  exact ⟨cut_ne_zero a ha R u, cut_ne_zero a ha R v,
-    normalized_gram_ne_of_left_action _ _ (Q C) (cut_ne_zero a ha R u) hu hv⟩
+  have hne := fun w : Edge Γ → G => regularPhysicalCutMatrix_regularTwistedSite_ne_zero a ha w R
+  exact ⟨hne u, hne v, normalized_gram_ne_of_left_action _ _ (Q C) (hne u) hu hv⟩
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]

@@ -72,20 +72,19 @@
 
 \begin{lemma}[Horizontal reference data from equal normal states]%
     \label{thm:peps_horizontal_arc_window_witness}
-    \lean{TNLean.PEPS.exists_staircaseWindowEdgeCoeffIdentityWitness}
+    \lean{TNLean.PEPS.hasConjugateEdgeInsertion_horizontalStaircaseReferenceEdge}
     \leanok
+    \uses{def:peps_conjugate_edge_insertion}
     Under the horizontal staircase hypotheses of
-    Lemma~\ref{thm:peps_staircase_unscaled_coefficients}, the highlighted edge
-    $e$ admits reference coefficient-identity data on the left end window $W$
-    with $e_1\in W$.
+    Lemma~\ref{thm:peps_staircase_unscaled_coefficients}, the insertions in $A$ and $B$ are
+    conjugate at the highlighted edge $e$
+    (Definition~\ref{def:peps_conjugate_edge_insertion}), with the left end window $W$ as region.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_staircase_unscaled_gauge,def:peps_window_edge_coeff_identity_witness_of_hypotheses,thm:peps_regionInjectivityUnionClosure_of_overlap}
-    Combine (\ref{eq:peps_staircase_unscaled_gauge}) with normal-window
-    injectivity (Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap})
-    in Definition~\ref{def:peps_window_edge_coeff_identity_witness_of_hypotheses};
-    the non-wrapping right-edge endpoint formula gives $e_1\in W$.
+    \uses{thm:peps_staircase_unscaled_gauge}
+    The identity is (\ref{eq:peps_staircase_unscaled_gauge}); the non-wrapping right-edge endpoint
+    formula gives $e_-\in W$.
 \end{proof}
 
 \begin{lemma}[Existence of a translation-covariant normal-window gauge]%

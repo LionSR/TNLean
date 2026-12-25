@@ -98,25 +98,6 @@ namespace MPSPreparation
 
 section ProductToBasis
 
-private theorem vecMulVec_single_eq_single {α : Type*} [DecidableEq α] (x₀ : α) :
-    vecMulVec (Pi.single x₀ (1 : ℂ)) (star (Pi.single x₀ (1 : ℂ))) = Matrix.single x₀ x₀ 1 := by
-  have hstar : star (Pi.single x₀ (1 : ℂ) : α → ℂ) = Pi.single x₀ 1 := by
-    funext x
-    by_cases hx : x = x₀ <;> simp [hx]
-  rw [hstar, ← Matrix.single_eq_single_vecMulVec_single]
-
-private theorem pi_single_eq_prod_single {S : Type} [Fintype S]
-    {X : S → Type} [∀ s, DecidableEq (X s)] (x₀ : Config X) :
-    (Pi.single x₀ (1 : ℂ) : Config X → ℂ) =
-      fun σ ↦ ∏ s, (Pi.single (x₀ s) (1 : ℂ) : X s → ℂ) (σ s) := by
-  funext σ
-  by_cases h : σ = x₀
-  · subst h
-    simp
-  · rw [Pi.single_eq_of_ne h]
-    obtain ⟨s, hs⟩ := Function.ne_iff.mp h
-    exact (Finset.prod_eq_zero (Finset.mem_univ s) (by simp [Pi.single_eq_of_ne hs])).symm
-
 private theorem norm_toLp_pi_single {α : Type*} [Fintype α] [DecidableEq α] (x₀ : α) :
     ‖(WithLp.toLp 2 (Pi.single x₀ (1 : ℂ) : α → ℂ) : EuclideanSpace ℂ α)‖ = 1 := by
   rw [show (WithLp.toLp 2 (Pi.single x₀ (1 : ℂ) : α → ℂ) : EuclideanSpace ℂ α) =
@@ -138,7 +119,7 @@ theorem isOneRoundConversion_single_of_prod {S : Type} [Fintype S] [DecidableEq 
     IsOneRoundConversion Γ T₁ T₂ (Pi.single x₀ 1) ψ := by
   obtain ⟨hφ, U, U', M, V, hU, hU', hV, hact⟩ := h
   obtain ⟨u, hu, c, hc⟩ := exists_prod_eq_smul_piKronecker_mulVec x₀ hφ
-  rw [← pi_single_eq_prod_single x₀] at hc
+  rw [← Matrix.piSingle_eq_prod x₀] at hc
   have hc0 : c ≠ 0 := fun h0 ↦ hφ (by rw [hc, h0, zero_smul])
   have hx0 : (Pi.single x₀ (1 : ℂ) : Config X → ℂ) ≠ 0 := fun h0 ↦ by
     simpa using congrFun h0 x₀
@@ -241,7 +222,7 @@ theorem exists_isQCccBlock_reset_basis (Γ : Geometry S) (D : Finset S) (B : ℕ
         mul_one] using hX s hs, trivial, trivial, le_rfl, hnodup,
       hcLocc, rfl⟩
   refine ⟨Φ, hblock, fun ρ ↦ ?_⟩
-  rw [vecMulVec_single_eq_single]
+  rw [Matrix.vecMulVec_piSingle_star]
   let cTot := ((Circuit.ofLayer (qcccPrepareLayer (X := X) Γ fun _ ↦ ())).comp u).comp
     (cLocc.comp (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))))
   have hΦ_eq : Φ = cTot.map KrausGate.ev := by

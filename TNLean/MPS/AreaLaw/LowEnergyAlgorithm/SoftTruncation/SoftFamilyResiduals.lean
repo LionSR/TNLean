@@ -25,6 +25,7 @@ import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.LowEnergy.Coordinates
 import QICLean.Spectral.Perturbation.ClusterNormPerturbation
 import QICLean.Spectral.Perturbation.GroundEnergyResidual
+import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 
 /-!
 # Simultaneous residuals for actual regional soft replacements
@@ -194,9 +195,10 @@ theorem exists_five_region_soft_structure {L q k1 k2 k3 k4 : ℕ}
     abel
   have : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   obtain ⟨mu, w, hGw, hw, hGlow⟩ := exists_unit_eigenvector_minEigenvalue hG
-  have hmuD : -D ≤ mu := le_of_smul_one_le_of_mulVec_eq (le_iff.mpr (by
-    simpa only [Complex.ofReal_neg, neg_smul, sub_neg_eq_add] using hGshift)) hGw hw
-  have hmuE : mu ≤ E := le_of_smul_one_le_of_mulVec_eq ((le_iff.mpr hGlow).trans hGH) hHz' hz
+  have hmuD : -D ≤ mu := le_eigenvalue_of_posSemidef_shift G _ _ w (by
+    simpa only [Complex.ofReal_neg, neg_smul, sub_neg_eq_add] using hGshift) hGw hw
+  have hmuE : mu ≤ E := le_eigenvalue_of_posSemidef_shift _ _ _ z
+    (le_iff.mp ((le_iff.mpr hGlow).trans hGH)) hHz' hz
   exact ⟨mu, w, hG, hBpos, hGH, hw, hGw, hGlow, hmuD, hmuE, hmuE.trans hEC, hBA, hproj⟩
 
 end TNLean.MPS.AreaLaw.ALVV

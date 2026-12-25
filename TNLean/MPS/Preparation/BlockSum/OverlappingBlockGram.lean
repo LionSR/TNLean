@@ -18,7 +18,7 @@ import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.Channel.OperatorMean.PowerDerivative
+import QICLean.Analysis.Order.LoewnerInverse
 
 /-!
 # The positive part of a direct sum of blocks with overlapping states

@@ -122,11 +122,6 @@ private theorem re_inner_isSymmetricProjection {E : Type*} [NormedAddCommGroup E
   (inner_re_symm (𝕜 := ℂ) v (P v)).trans <|
     (hP.re_inner_apply_apply_self v).symm.trans (inner_self_eq_norm_sq (𝕜 := ℂ) _)
 
-private theorem toEuclideanLin_one {n : Type*} [Fintype n] [DecidableEq n] :
-    toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
-  ext x i
-  simp
-
 section Main
 
 variable (w : ι → W ↪ V) {h h' : Matrix (W → α) (W → α) ℂ} (sec : α → κ) (act : (W → κ) → Prop)
@@ -202,8 +197,8 @@ theorem forall_hasEigenvalue_sum_placeAlong_of_active
     · simpa [Finset.prod_ite_mem] using pow_le_pow_right₀ (le_max_left 1 ‖R‖) hS
   let e : EuclideanSpace ℂ (V → α) ≃ₗ[ℂ] EuclideanSpace ℂ (V → α) :=
     LinearEquiv.ofLinearMap (toEuclideanLin (K R)) (toEuclideanLin (K R'))
-      (by rw [← Matrix.toLpLin_mul_same, hKK hRR', toEuclideanLin_one])
-      (by rw [← Matrix.toLpLin_mul_same, hKK (mul_eq_one_comm.mp hRR'), toEuclideanLin_one])
+      (by rw [← Matrix.toLpLin_mul_same, hKK hRR', Matrix.toLpLin_one])
+      (by rw [← Matrix.toLpLin_mul_same, hKK (mul_eq_one_comm.mp hRR'), Matrix.toLpLin_one])
   have hproj {h : Matrix (W → α) (W → α) ℂ} (hh : h.IsHermitian) (hi : h * h = h) (i : ι) :
       (toEuclideanLin (placeAlong (X := fun _ ↦ α) (w i) h)).IsSymmetricProjection :=
     isSymmetricProjection_of_matrix (isHermitian_placeAlong _ hh) (by rw [← placeAlong_mul, hi])
@@ -325,7 +320,7 @@ private theorem complementMatrix_carry {U U' : Submodule ℂ (EuclideanSpace ℂ
     refine complementMatrix_mul_eq_zero fun v ↦ ?_
     rw [Matrix.toLpLin_mul_same]
     refine h _ ?_
-    rw [map_sub, toEuclideanLin_one, LinearMap.sub_apply, toEuclideanLin_complementMatrix]
+    rw [map_sub, Matrix.toLpLin_one, LinearMap.sub_apply, toEuclideanLin_complementMatrix]
     simp
   rw [mul_sub, mul_sub, mul_one, sub_eq_zero, ← mul_assoc] at h0
   exact h0

@@ -36,6 +36,10 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
         TNLean.MPS.AreaLaw.LocalSolution.periodicFilteredPair,
         TNLean.MPS.AreaLaw.LocalSolution.periodicTruncationShell,
         TNLean.MPS.AreaLaw.LocalSolution.periodicFilterError,
+        ManyBody.edist_le_two_mul_of_mem_graphBall,
+        TNLean.MPS.AreaLaw.LocalSolution.radius_interaction_budget,
+        TNLean.MPS.AreaLaw.LocalSolution.periodicLocalFilter_properties,
+        TNLean.MPS.AreaLaw.LocalSolution.periodicFilteredPair_locality,
         TNLean.MPS.AreaLaw.LocalSolution.periodicFilteredPair_properties}
     \leanok
     \uses{thm:hastings_regular_periodic_grouping}
@@ -62,6 +66,9 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
         e & =2S^2(2+4SJ e^{4\mu R})J^2A\frac\theta\Delta
         e^{v\theta/\Delta-\mu m}+2Je^{-\theta/2}.
     \end{align*}
+    Every $M_i$ is Hermitian, acts within distance $\ell$ of $i$, has norm at
+    most $J$, and differs by at most $e$ from the filter of $h_i$ under $H$;
+    this does not use the ground space.
     Every $M_j'$ is Hermitian, acts on the two adjacent blocks, and satisfies
     \begin{align*}
         \|M_j'\|                                   & \le2\ell J,                 \\

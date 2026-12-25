@@ -91,13 +91,6 @@ noncomputable def parityRightRankEquiv :
     Fin r[parityIdentityTensor] ≃ Fin r[parityNegativeIdentityTensor] :=
   finCongr (rightRank_parityIdentityTensor.trans rightRank_parityNegativeIdentityTensor.symm)
 
-/-- Multiplication of two reindexed matrices across a shared equivalence. -/
-private theorem reindex_mul_reindex_eq {l m n l' m' n' : Type*}
-    [Fintype m] [Fintype m'] (el : l ≃ l') (em : m ≃ m') (en : n ≃ n')
-    (A : Matrix l m ℂ) (B : Matrix m n ℂ) :
-    Matrix.reindex el em A * Matrix.reindex em en B = Matrix.reindex el en (A * B) :=
-  Matrix.reindexLinearEquiv_mul ℂ ℂ el em en A B
-
 /-- The source factors of `parityNegativeIdentityTensor` from
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex` (equation
 `eq:mpu_standard_form_parity_gap_3`): `X'₁ = X'₂ = -I₂` and
@@ -111,18 +104,18 @@ noncomputable def parityNegativeNoteSourceFactors :
   Y₂ := Matrix.reindex parityLeftRankEquiv (Equiv.refl _) parityIdentitySourceFactors.Y₂
   Z₂ := Matrix.reindex (Equiv.refl _) parityLeftRankEquiv parityIdentitySourceFactors.Z₂
   sourceCutM₁_eq := by
-    rw [Matrix.neg_mul, reindex_mul_reindex_eq, ← parityIdentitySourceFactors.sourceCutM₁_eq,
+    rw [Matrix.neg_mul, Matrix.reindex_mul_reindex, ← parityIdentitySourceFactors.sourceCutM₁_eq,
       sourceCutM₁_parityNegativeIdentityTensor, sourceCutM₁_parityIdentityTensor]
     ext ⟨i, β⟩ ⟨α, j⟩; rfl
   sourceCutM₂_eq := by
-    rw [Matrix.neg_mul, reindex_mul_reindex_eq, ← parityIdentitySourceFactors.sourceCutM₂_eq,
+    rw [Matrix.neg_mul, Matrix.reindex_mul_reindex, ← parityIdentitySourceFactors.sourceCutM₂_eq,
       sourceCutM₂_parityNegativeIdentityTensor, sourceCutM₂_parityIdentityTensor]
     ext ⟨α, i⟩ ⟨j, β⟩; rfl
   X₁_weighted_isometry := by
     rw [Matrix.conjTranspose_neg, Matrix.neg_mul, Matrix.neg_mul, Matrix.mul_neg, neg_neg,
       Matrix.conjTranspose_reindex,
       ← Matrix.reindex_refl_refl (sourceWeight (α := Fin 2) (1 : Matrix (Fin 1) (Fin 1) ℂ)),
-      reindex_mul_reindex_eq, reindex_mul_reindex_eq,
+      Matrix.reindex_mul_reindex, Matrix.reindex_mul_reindex,
       parityIdentitySourceFactors.X₁_weighted_isometry]
     simp
   X₂_isometry := by
@@ -130,9 +123,9 @@ noncomputable def parityNegativeNoteSourceFactors :
     exact Matrix.IsIsometry.reindex _ parityIdentitySourceFactors.X₂_isometry
       (Equiv.refl _) parityLeftRankEquiv
   Y₁_mul_Z₁ := by
-    rw [reindex_mul_reindex_eq, parityIdentitySourceFactors.Y₁_mul_Z₁]; simp
+    rw [Matrix.reindex_mul_reindex, parityIdentitySourceFactors.Y₁_mul_Z₁]; simp
   Y₂_mul_Z₂ := by
-    rw [reindex_mul_reindex_eq, parityIdentitySourceFactors.Y₂_mul_Z₂]; simp
+    rw [Matrix.reindex_mul_reindex, parityIdentitySourceFactors.Y₂_mul_Z₂]; simp
 
 /-- Reindexed identification of `sourceU` for `parityNegativeNoteSourceFactors`. -/
 private theorem sourceU_parityNegativeNote_eq_reindex :
@@ -494,15 +487,15 @@ noncomputable def chiralPhaseSourceFactors :
   Z₂ := Matrix.reindex (Equiv.refl _) (finCongr leftRank_chiralPhaseTensor.symm)
     (chiralConst _ _ chiralPhase⁻¹)
   sourceCutM₁_eq := by
-    rw [sourceCuts_chiralPhaseTensor.1, reindex_mul_reindex_eq,
+    rw [sourceCuts_chiralPhaseTensor.1, Matrix.reindex_mul_reindex,
       chiralConst_mul_chiralConst, one_mul]; rfl
   sourceCutM₂_eq := by
-    rw [sourceCuts_chiralPhaseTensor.2, reindex_mul_reindex_eq,
+    rw [sourceCuts_chiralPhaseTensor.2, Matrix.reindex_mul_reindex,
       chiralConst_mul_chiralConst, one_mul]; rfl
   X₁_weighted_isometry := by
     rw [Matrix.conjTranspose_reindex,
       ← Matrix.reindex_refl_refl (sourceWeight (α := Fin 1) (1 : Matrix (Fin 1) (Fin 1) ℂ)),
-      reindex_mul_reindex_eq, reindex_mul_reindex_eq,
+      Matrix.reindex_mul_reindex, Matrix.reindex_mul_reindex,
       show sourceWeight (α := Fin 1) (1 : Matrix (Fin 1) (Fin 1) ℂ) = 1 from
         Matrix.one_kronecker_one, Matrix.mul_one,
       show (chiralConst (Fin 1 × Fin 1) (Fin 1) 1)ᴴ = chiralConst _ _ 1 by
@@ -514,10 +507,10 @@ noncomputable def chiralPhaseSourceFactors :
     rw [show (chiralConst (Fin 1 × Fin 1) (Fin 1) 1)ᴴ = chiralConst _ _ 1 by
       ext a b; simp [chiralConst], chiralConst_mul_chiralConst_scalar, one_mul, one_smul]
   Y₁_mul_Z₁ := by
-    rw [reindex_mul_reindex_eq, chiralConst_mul_chiralConst_scalar,
+    rw [Matrix.reindex_mul_reindex, chiralConst_mul_chiralConst_scalar,
       mul_inv_cancel₀ chiralPhase_ne_zero, one_smul]; simp
   Y₂_mul_Z₂ := by
-    rw [reindex_mul_reindex_eq, chiralConst_mul_chiralConst_scalar,
+    rw [Matrix.reindex_mul_reindex, chiralConst_mul_chiralConst_scalar,
       mul_inv_cancel₀ chiralPhase_ne_zero, one_smul]; simp
 
 /-- The source gate `u` of `chiralPhaseSourceFactors` equals `i`
