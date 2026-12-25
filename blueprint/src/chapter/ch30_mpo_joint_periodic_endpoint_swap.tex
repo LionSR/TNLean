@@ -16,9 +16,7 @@
     \tndeclare{U_1,U_1^{-1}}{gate, violet}
 \end{tntensors}
 The second endpoint follows from the first by exchanging the two sector
-labels. This exchange acts on the shared endpoint alphabets and on every
-rectangular alphabet at once, so all overlaps between block columns are
-preserved.
+labels.
 
 \begin{definition}[Physical and virtual sector exchange]
     \label{def:mpo_joint_endpoint_swap}
@@ -34,8 +32,8 @@ preserved.
         01(x,a,b) & \longmapsto10(x,a,b), &
         10(x,a,b) & \longmapsto01(x,a,b).
     \end{align*}
-    Both rectangular indices retain their order. Let
-    $s_x:\mathbb C^{D_0^x}\oplus\mathbb C^{D_1^x}
+    Let $s_x:
+\mathbb C^{D_0^x}\oplus\mathbb C^{D_1^x}
         \longrightarrow\mathbb C^{D_1^x}\oplus\mathbb C^{D_0^x}$
     exchange the virtual summands, and put
     $\Phi_x(X)=s_xXs_x^{-1}$.
@@ -57,14 +55,8 @@ preserved.
         MPSTensor.MPOSymmetry.jointMixedEndpointParentInteraction_eq_conj_reflect_swap}
     \leanok
     \uses{def:mpo_joint_endpoint_swap,def:mpo_joint_mixed_support}
-    A tilde denotes the reversed pair. For every $\gamma\in\mathbb R$,
-    every block $x$, and every physical letter $\mu$,
-    \begin{align}
-        \widetilde C_x^{e(\mu)}           & =\Phi_x(C_x^\mu),         &
-        \widetilde W_x(1-\gamma)          & =\Phi_x(W_x(\gamma)),     &
-        \widetilde A_x^{e(\mu)}(1-\gamma) & =\Phi_x(A_x^\mu(\gamma)).
-        \label{eq:mpo_joint_endpoint_swap_letters}
-    \end{align}
+    A tilde denotes the reversed pair. For every $\gamma\in\mathbb R$ and
+    every block $x$,
     \begin{tnmath}
         \begin{gather*}
             \tn{ U_1 \\ \widetilde C_x } = \tn{ s_x & C_x & s_x^{-1} }, \qquad
@@ -72,18 +64,11 @@ preserved.
             \tn{ U_1 \\ \widetilde A_x(1{-}\gamma) } = \tn{ s_x & A_x(\gamma) & s_x^{-1} }.
         \end{gather*}
     \end{tnmath}
-    Consequently,
-    \begin{align}
-        U_2\widetilde\Gamma'_{2,1-\gamma}((\Phi_xX_x)_x)
-                   & =\Gamma'_{2,\gamma}(X),                \\
-        S_\gamma   & =U_2\widetilde S_{1-\gamma},         &
-        h'(\gamma) & =U_2\widetilde h'(1-\gamma)U_2^{-1}.
-        \label{eq:mpo_joint_endpoint_swap_support}
-    \end{align}
+    Consequently $U_2\widetilde\Gamma'_{2,1-\gamma}((\Phi_xX_x)_x)=\Gamma'_{2,\gamma}(X)$,
+    $S_\gamma=U_2\widetilde S_{1-\gamma}$, and
     \begin{tnmath}
         \[ \tn{ h'(\gamma) & } = \tn{ U_1 & U_1 \\ \widetilde h'(1{-}\gamma) & \\ U_1^{-1} & U_1^{-1} }. \]
     \end{tnmath}
-    These identities require no spanning or dimension assumptions.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -92,8 +77,7 @@ preserved.
     corresponding virtual corner after both labels are exchanged, while a
     rectangular matrix unit keeps its row and column indices. Exchanging
     the two diagonal weights replaces $\gamma$ by $1-\gamma$.
-    In each summand of the joint boundary trace, the whole product is
-    conjugated by $s_x$, so its trace is unchanged,
+    The gauge transformations $s_x$ cancel in the joint boundary trace,
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ U_1 & & U_1 & \\ \widetilde C_x & \widetilde W_x(1{-}\gamma) & \widetilde C_x & \Phi_xX_x : matrix, red }
@@ -131,11 +115,9 @@ preserved.
     \uses{thm:mpo_joint_endpoint_swap_support}
     Relabeling physical letters commutes with restriction to each cyclic
     window and with extension by the spectator identity. It therefore
-    conjugates every translated interaction, and summing gives the first
-    identity. This argument includes both oriented terms when $N=2$.
-    For a component MPS, induction on the word length conjugates its
-    complete matrix product by $s_x$. Trace invariance gives the second
-    identity, including the empty word:
+    conjugates every translated interaction, both oriented ones when $N=2$.
+    For a component MPS the gauge transformations $s_x$ cancel, also for the
+    empty word:
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ U_1 & \cdots & U_1 \\ \widetilde A_x(1{-}\gamma) & \cdots & \widetilde A_x(1{-}\gamma) }
@@ -143,8 +125,6 @@ preserved.
             &= \tn[trace]{ A_x(\gamma) & \cdots & A_x(\gamma) }.
         \end{align*}
     \end{tnmath}
-    Summing over $x$ retains every
-    cross-label overlap.
 \end{proof}
 
 \begin{lemma}[The second endpoint and a common bound for both endpoints]
@@ -164,7 +144,6 @@ preserved.
     \end{align}
     There is a $\delta_1>0$, independent of $N$, such that every nonzero
     eigenvalue of $H'_N(1)$ is at least $\delta_1$.
-    Positivity of the first endpoint dimensions is unnecessary here.
 
     If also $D_0^x>0$ for every block, the component-span identity
     holds at both endpoints, and one $\delta_*>0$ satisfies
@@ -174,22 +153,14 @@ preserved.
         \text{ and every nonzero eigenvalue }\lambda\text{ of }H'_N(\gamma).
         \label{eq:mpo_joint_both_periodic_gap}
     \end{align}
-    Empty block families and zero physical alphabets are permitted.
-    The statement concerns the two endpoints only.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_endpoint_swap_periodic, thm:mpo_joint_periodic_gap}
     For the reversed pair $(A_1,A_0)$, Lemma~\ref{thm:mpo_joint_periodic_gap}
     requires positive dimensions $D_1^x$.
-    Conjugacy sends the reversed kernel to the original kernel; it also
-    sends the reversed component span to the span in
-    (\ref{eq:mpo_joint_right_periodic_kernel}). If $v$ is orthogonal to the
-    original kernel, then $U_N^{-1}v$ is orthogonal to the reversed kernel:
-    for every reversed kernel vector $z$,
-    $\langle z,U_N^{-1}v\rangle=\langle U_Nz,v\rangle=0$.
-    The reversed gap bound and norm preservation under $U_N$ then give the bound at $\gamma=1$.
-    Finally, $\delta_*=\min(\delta_0,\delta_1)$ from the two
-    common joint-parent endpoint bounds serves as a common lower bound at both endpoints; no interior parameter enters
-    this argument.
+    The unitary $U_N$ sends its kernel to the original one, its component span
+    to that in (\ref{eq:mpo_joint_right_periodic_kernel}), and the complement of
+    the kernel to the complement, with the same norms. So its gap bound is one
+    at $\gamma=1$. At both endpoints take $\delta_*=\min(\delta_0,\delta_1)$.
 \end{proof}

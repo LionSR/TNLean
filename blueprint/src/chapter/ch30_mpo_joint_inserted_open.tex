@@ -23,19 +23,16 @@
     Let $\{A_x^i\}_{i=0}^{d-1}\subseteq\MN{D_x}$ be a finite family of
     tensor blocks indexed by $x$, all with the same physical alphabet,
     and let $W_x\in\MN{D_x}$. For $N\geq1$, define
-    \begin{align}
-        \Gamma'_{W,N}((X_x)_x)_{i_1\cdots i_N}
-                          & =\sum_x\tr(A_x^{i_1}W_xA_x^{i_2}\cdots W_xA_x^{i_N}X_x),
-        \label{eq:mpo_joint_inserted_map}                                            \\
-        \mathcal S'_{W,N} & =\operatorname{range}\Gamma'_{W,N}.
-    \end{align}
-    As a picture,
+    the map $\Gamma'_{W,N}$ on $\prod_x\MN{D_x}$ by
     \begin{tnmath}
-        \[ \Gamma'_{W,N}((X_x)_x) = \sum_x\, \tn[trace]{ A_x & W_x & A_x & W_x & \cdots & W_x & A_x & X_x }. \]
+        \begin{equation}
+            \Gamma'_{W,N}((X_x)_x)_{i_1\cdots i_N}
+            = \sum_x\, \tn[trace]{ A_x : up=i_1 & W_x & A_x : up=i_2 & W_x & \cdots & W_x & A_x : up=i_N & X_x }.
+            \label{eq:mpo_joint_inserted_map}
+        \end{equation}
     \end{tnmath}
-    The boundary domain is $\prod_x\MN{D_x}$, forming the joint extended
-    boundary space for the block construction of
-    \cite[Section~5]{GarreRubio2023MPOSym}.
+    Its range $\mathcal S'_{W,N}$ is the joint extended boundary space for the
+    block construction of \cite[Section~5]{GarreRubio2023MPOSym}.
 \end{definition}
 
 \begin{lemma}[Joint boundary injectivity]
@@ -52,7 +49,7 @@
     every $N\geq1$, the tuples of inserted products span
     $\prod_x\MN{D_x}$, and $\dim\mathcal S'_{W,N}=\sum_xD_x^2$.
     At fixed $N$, the boundary map varies continuously with the tensor
-    entries and insertions. The physical block columns need not be orthogonal.
+    entries and insertions.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -60,13 +57,15 @@
     Simultaneous spanning and the nondegenerate product trace pairing
     give injectivity at $N=1$. Each block is injective, so there are
     matrices $R_{x,j}$ satisfying $\sum_jR_{x,j}W_xA_x^j=I$.
-    If $\Gamma'_{W,N+1}(X)=0$, fixing the last letter and applying
-    injectivity at $N$ gives $W_xA_x^jX_x=0$ for every $j,x$.
-    Thus $X_x=\sum_jR_{x,j}W_xA_x^jX_x=0$.
-    Induction proves injectivity, and trace duality proves simultaneous
-    spanning by inserted products. The dimension follows from injectivity.
-    Each coefficient in~(\ref{eq:mpo_joint_inserted_map}) is a finite
-    sum of products of matrix entries, giving continuity.
+    If $\Gamma'_{W,N+1}(X)=0$, fix the last letter: injectivity at $N$ gives
+    \begin{tnmath}
+        \[ \tn{ W_x & A_x : up=j & X_x } = 0 \quad\text{for every }j,x, \qquad
+            \tn{ X_x } = \sum_j\, \tn{ R_{x,j} & W_x & A_x : up=j & X_x } = 0. \]
+    \end{tnmath}
+    By induction $\Gamma'_{W,N}$ is injective for every $N$, which gives the
+    dimension and, by trace duality, the span of the inserted products.
+    The coefficients~(\ref{eq:mpo_joint_inserted_map}) are polynomials in the
+    matrix entries, hence continuous.
 \end{proof}
 
 \begin{lemma}[Joint restriction intersection]
@@ -107,9 +106,8 @@
              & = \sum_j\, \tn{ R_{x,j} & Z_{j,x} & A_x : up=i & W_x } = \tn{ X_x & A_x : up=i & W_x },
         \end{align*}
     \end{tnmath}
-    reconstructing the vector as
-    $\Gamma'_{W,L+1}(X)$. Iterating the two endpoint restriction formulas
-    proves closure under contiguous restrictions.
+    so the vector is $\Gamma'_{W,L+1}(X)$. Iterating the two endpoint
+    restrictions gives closure under contiguous ones.
 \end{proof}
 
 \begin{lemma}[Exact joint open-chain kernel]
@@ -134,11 +132,9 @@
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_inserted_injective,thm:mpo_joint_inserted_intersection,thm:mpo_mixed_extended_open_kernel}
-    Positivity identifies the kernel of the sum with the simultaneous
-    local kernels. These are exactly the constraints that every two-site
-    contiguous restriction lies in $\mathcal S'_{W,2}$.
-    Iterating the joint restriction intersection proves equality with
-    $\mathcal S'_{W,N}$; closure under contiguous restrictions proves the
-    reverse inclusion. Injectivity gives the dimension, and the inverse-Gram
-    formula gives continuity of the orthogonal range projector.
+    By positivity a vector is in the kernel of the sum exactly if every
+    two-site contiguous restriction lies in $\mathcal S'_{W,2}$. By iterated
+    intersection such a vector lies in $\mathcal S'_{W,N}$, and the converse is
+    closure under contiguous restrictions. Injectivity gives the dimension, and
+    the inverse-Gram formula gives continuity of the orthogonal range projector.
 \end{proof}
