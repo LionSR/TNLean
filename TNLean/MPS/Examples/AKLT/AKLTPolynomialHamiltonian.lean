@@ -286,7 +286,7 @@ theorem akltHamiltonian_add_eq_parentHamiltonian {N : ℕ} (hN2 : 2 ≤ N) :
       (2 : ℂ) • Matrix.toLin' (parentRingInteraction akltTensor 2 N).hamiltonian := by
   have : NeZero N := ⟨by omega⟩
   refine LinearMap.ext fun ψ => funext fun σ => ?_
-  simp only [akltHamiltonian, ManyBody.Interaction.hamiltonian, map_sum, LinearMap.add_apply,
+  simp only [akltHamiltonian, ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.add_apply,
     LinearMap.smul_apply,
     LinearMap.id_apply, LinearMap.sum_apply, LinearMap.comp_apply, Finset.sum_apply,
     Pi.add_apply, Pi.smul_apply, smul_eq_mul, aklt_parentRingInteraction_term_two_apply hN2,

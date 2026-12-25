@@ -67,7 +67,7 @@ private theorem toLin'_hamiltonian_parentChainInteraction_aklt {N : ℕ} (hN : 2
     Matrix.toLin' (parentChainInteraction akltTensor 2 N).hamiltonian =
       ∑ i : NonwrappingStart 2 N,
         Matrix.toLin' ((parentRingInteraction akltTensor 2 N).term i.val) := by
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   refine Fintype.sum_equiv (twoSiteStartEquiv N) _ _ fun i ↦ ?_
   have hi : i.val + 2 ≤ N := by have := i.isLt; omega
   have hw : ManyBody.chainWindow i.val hi =

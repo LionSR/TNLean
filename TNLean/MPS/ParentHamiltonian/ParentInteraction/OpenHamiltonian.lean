@@ -246,7 +246,7 @@ theorem map_groundSpace_le_ker_hamiltonian_parentChainInteraction (A : MPTensor 
   rw [mem_map_groundSpace_iff, groundSpace, LinearMap.mem_range] at hv
   obtain ⟨X, hX⟩ := hv
   rw [LinearMap.mem_ker, Matrix.toLpLin_apply, WithLp.toLp_eq_zero,
-    ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+    ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
   refine Finset.sum_eq_zero fun i _ ↦ (parentChainInteraction_term_mulVec_eq_zero_iff A i _).mpr
     fun τ ↦ ?_
   have := contiguousRestrictₗ_groundSpaceMap_mem_groundSpace (A := A)

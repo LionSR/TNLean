@@ -236,7 +236,7 @@ private theorem sum_parityTerm
     (∑ k ∈ Finset.range (L - 1), parityTerm Φ 0 k) +
       (∑ k ∈ Finset.range (L - 1), parityTerm Φ 1 k) =
       Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Φ.hamiltonian := by
-  rw [← Finset.sum_add_distrib, Finset.sum_range, ManyBody.Interaction.hamiltonian, map_sum]
+  rw [← Finset.sum_add_distrib, Finset.sum_range, ManyBody.LocalInteraction.hamiltonian, map_sum]
   refine Finset.sum_congr rfl ?_
   intro i _
   by_cases hp : i.val % 2 = 0
@@ -393,7 +393,7 @@ private theorem bond_apply_eq_zero_of_sum
     (fun j ↦ (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (Φ.term j)).toLinearMap)
     (fun j ↦ ContinuousLinearMap.IsStarProjection.isSymmetricProjection
       ((hp j).map (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)))) ?_ i
-  simpa only [ManyBody.Interaction.hamiltonian, map_sum, _root_.sum_apply, LinearMap.sum_apply,
+  simpa only [ManyBody.LocalInteraction.hamiltonian, map_sum, _root_.sum_apply, LinearMap.sum_apply,
     ContinuousLinearMap.coe_coe] using hz
 
 /-- Each parity product fixes every vector in the actual Hamiltonian kernel.
