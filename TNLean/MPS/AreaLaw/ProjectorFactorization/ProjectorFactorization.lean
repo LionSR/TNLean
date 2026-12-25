@@ -417,8 +417,8 @@ theorem lemmaOneLength_div (R : ℕ) {J ΔE : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < ΔE
 /-- **Lemma 1 of Hastings' area law, in units of the gap.** Let `s ≥ 0` and `ξ' > 6ξ` with
 `ξ = lemmaOneLength R s 1`. There is a constant `C₁ ≥ 0`, depending only on `R`, `s` and `ξ'`,
 such that for all `J` and `ΔE > 0` with `J/ΔE = s`, every chain Hamiltonian `h` of range `R` and
-term norm at most `J` with a gapped ground state `Ω` and gap `ΔE`, every cut `c` and every length `l`,
-there are `O_B`, `O_L`, `O_R` as in Lemma 1 with `‖O_B O_L O_R − P₀‖ ≤ C₁ e^{-l/ξ'}`.
+term norm at most `J` with a gapped ground state `Ω` and gap `ΔE`, every cut `c` and every length
+`l`, there are `O_B`, `O_L`, `O_R` as in Lemma 1 with `‖O_B O_L O_R − P₀‖ ≤ C₁ e^{-l/ξ'}`.
 Hastings, arXiv:0705.2024v4, Lemma 1, lines 246–267, with the restrictions of the module
 docstring. -/
 theorem exists_projectorFactorization_div (R : ℕ) {s ξ' : ℝ} (hs : 0 ≤ s)
