@@ -160,9 +160,10 @@ private lemma pairVertex_isIsometry : pairVertex.IsIsometry := by
   simp only [mul_comm (pairVertex _ j), sum_pairVertex]
   simp only [pairVertex, Matrix.of_apply, pairIndex_injective, Fin.sum_univ_two]
   by_cases hij : i = j
-  · simp [hij, ← two_mul]
-    rw [← mul_assoc, mul_comm _ (2 : ℂ), mul_assoc, inv_sqrt_two_mul_self]
-    norm_num
+  · subst hij
+    have h : ((√2 : ℝ) : ℂ)⁻¹ * (((√2 : ℝ) : ℂ)⁻¹ + ((√2 : ℝ) : ℂ)⁻¹) = 1 := by
+      linear_combination 2 * inv_sqrt_two_mul_self
+    simpa using h
   · simp [hij, Ne.symm hij, eq_comm]
 
 /-- The number of leaves. -/
