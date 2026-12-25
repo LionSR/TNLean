@@ -61,7 +61,7 @@ section MainRect
 
 /-- The operator trace of the rectangular mixed transfer operator power encodes the MPV overlap. -/
 theorem trace_mixedMapLM_rect_pow_eq_mpvOverlap
-    {α : Type*} [Fintype α] {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
+    {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) (N : ℕ) :
     (LinearMap.trace ℂ (Matrix (Fin D₁) (Fin D₂) ℂ)) ((Kraus.mixedMapLM A B) ^ N)
       = mpvOverlap (α := α) A B N := by

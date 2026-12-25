@@ -61,7 +61,7 @@ arXiv:1010.3732, Appendix A,
 lines 2575--2578. -/
 theorem eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_fixed_volume
     {X : Type*} [TopologicalSpace X] {r : ℕ} {dim : Fin r → ℕ}
-    [Nonempty α] [∀ j, NeZero (dim j)]
+    [Nonempty α]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
     {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)

@@ -86,7 +86,7 @@ ground spaces below with the corresponding open-parent Hamiltonian kernels,
 and \(0<K\) excludes the undersized volume with no nonwrapping window. See
 arXiv:cond-mat/9410110, equation `(En)` and the identity following condition C3
 in equation (2.4). -/
-noncomputable def openChainMartingaleDifferenceES [NeZero D]
+noncomputable def openChainMartingaleDifferenceES
     (A : MPTensor α (Fin D)) (K l : ℕ) :
     EuclideanSpace ℂ (Fin (K + l + 1) → α) →L[ℂ]
       EuclideanSpace ℂ (Fin (K + l + 1) → α) :=

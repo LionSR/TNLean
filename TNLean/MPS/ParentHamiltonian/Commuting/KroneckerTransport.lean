@@ -34,7 +34,7 @@ namespace MPSTensor
 /-- A pair matrix on the first two factors, with a possibly different
 spectator type. -/
 noncomputable def appendixBLeftPairMatrixAux
-    {a b s : Type*} [Fintype s] [DecidableEq s]
+    {a b s : Type*} [DecidableEq s]
     (B : Matrix (a × a) (b × b) ℂ) :
     Matrix (a × (a × s)) (b × (b × s)) ℂ :=
   Matrix.reindex (Equiv.prodAssoc a a s) (Equiv.prodAssoc b b s)
@@ -43,7 +43,7 @@ noncomputable def appendixBLeftPairMatrixAux
 /-- A pair matrix on the final two factors, with a possibly different
 spectator type. -/
 noncomputable def appendixBRightPairMatrixAux
-    {s a b : Type*} [Fintype s] [DecidableEq s]
+    {s a b : Type*} [DecidableEq s]
     (B : Matrix (a × a) (b × b) ℂ) :
     Matrix (s × (a × a)) (s × (b × b)) ℂ :=
   (1 : Matrix s s ℂ) ⊗ₖ B

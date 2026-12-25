@@ -91,7 +91,7 @@ in the joint MPS space of each interval of length at least the interaction range
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and equation (3.12);
 CPGSV21, arXiv:2011.12127, lines 2114--2129. -/
 theorem quasiLocalState_groundSpaceProjection_eq_one_of_isParentInteraction_wordTupleSpanTop
-    {b : ℕ} {dim : Fin b → ℕ} [∀ i, NeZero (dim i)]
+    {b : ℕ} {dim : Fin b → ℕ}
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (dim i))) (hμ : ∀ i, μ i ≠ 0)
     {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)

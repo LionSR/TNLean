@@ -38,7 +38,7 @@ open PhysicalSectorFactorization
 /-- A trace-preserving completely positive extension of conjugation by the
 adjoint of a sitewise physical isometry. -/
 noncomputable def sitewisePhysicalRecovery
-    (V : Matrix (Fin e) (Fin d) ℂ) (N : ℕ) [NeZero d] :
+    (V : Matrix (Fin e) (Fin d) ℂ) (N : ℕ) :
     Matrix (Fin N → Fin e) (Fin N → Fin e) ℂ →ₗ[ℂ]
       Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
   let W := (Matrix.piKronecker fun _ : Fin N ↦ V)

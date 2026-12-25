@@ -88,7 +88,7 @@ theorem PeriodicCyclicSpanData.mul_eq_ite {α : Type*} [Fintype α] {D m L₀ : 
   · rw [← h, (C.proj u).2]
   · exact C.ortho u v h
 
-private theorem proj_shift_evalWord {α : Type*} {D m : ℕ} [NeZero m]
+private theorem proj_shift_evalWord {α : Type*} {D m : ℕ}
     (A : MPTensor α (Fin D)) (P : ZMod m → Matrix (Fin D) (Fin D) ℂ)
     (hShift : ∀ u i, P (u + 1) * A i = A i * P u)
     (u : ZMod m) (w : List α) :

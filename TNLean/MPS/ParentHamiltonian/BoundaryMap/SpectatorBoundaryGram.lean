@@ -50,7 +50,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 open scoped Matrix.Norms.Frobenius
 
 /-- Flattened Euclidean coordinates for a finite family of virtual matrices. -/
-abbrev BoundaryFamilySpace (S : Type*) [Fintype S] :=
+abbrev BoundaryFamilySpace (S : Type*) :=
   EuclideanSpace ℂ (S × (Fin D × Fin D))
 
 /-- The canonical linear equivalence between flattened Euclidean coordinates and a

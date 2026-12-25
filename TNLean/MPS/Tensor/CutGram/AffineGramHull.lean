@@ -72,7 +72,7 @@ theorem prefixInputGram_eq_sum_sandwich (F : o → i → Matrix Unit m ℂ)
 
 /-- Density-weighted prefix Grams are positive semidefinite. Source:
 Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
-theorem prefixInputGram_posSemidef [Finite m]
+theorem prefixInputGram_posSemidef
     (F : o → i → Matrix Unit m ℂ) {ρ : Matrix i i ℂ} (hρ : ρ.PosSemidef) :
     (prefixInputGram F ρ).PosSemidef := by
   rw [prefixInputGram_eq_sum_sandwich]

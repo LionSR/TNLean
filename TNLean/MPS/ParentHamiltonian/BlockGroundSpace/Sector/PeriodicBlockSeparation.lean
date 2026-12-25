@@ -72,7 +72,7 @@ private lemma ofFn_comp_finCongr {α : Type*} {n m : ℕ} (h : n = m) (f : Fin m
 
 /-- The sector-\(u\) open-chain ground space of \(A\) on length \(M\): all vectors
 \(w \mapsto \operatorname{tr}((Q_{u+M} Z Q_u) A(w))\). -/
-def sectorGroundSpace {α : Type*} {D m : ℕ} [NeZero m]
+def sectorGroundSpace {α : Type*} {D m : ℕ}
     (A : MPTensor α (Fin D)) (Q : ZMod m → Matrix (Fin D) (Fin D) ℂ) (u : ZMod m) (M : ℕ) :
     Submodule ℂ (NSiteSpace α M) :=
   Submodule.span ℂ (Set.range fun Z : Matrix (Fin D) (Fin D) ℂ ↦

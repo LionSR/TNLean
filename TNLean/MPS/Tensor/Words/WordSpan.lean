@@ -177,7 +177,7 @@ variable {α : Type*} {D : ℕ}
 
 /-- **Lemma 1, sharp span form** (arXiv:0909.5347): if `A` is normal, its cumulative
 word span is full by step `D² − dim(S₁(A)) + 1`. -/
-theorem cumulativeSpan_eq_top_of_isNormal_sharp [NeZero D]
+theorem cumulativeSpan_eq_top_of_isNormal_sharp
     (A : MPTensor α (Fin D)) (hN : Kraus.IsNormal A) :
     Kraus.cumulativeSpan A (D ^ 2 - Module.finrank ℂ (Kraus.wordSpan A 1) + 1) = ⊤ := by
   obtain ⟨N, _, hN⟩ := hN
