@@ -1896,6 +1896,7 @@ public import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
 public import TNLean.MPS.Preparation.Measurement.MPSQCccClassification
 public import TNLean.MPS.Preparation.Measurement.OverlappingLogLogPreparation
 public import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
+public import TNLean.MPS.Preparation.Measurement.SequentialTeleportation
 public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
 public import TNLean.MPS.Preparation.Normal.AllLengthPolynomialAccuracy
 public import TNLean.MPS.Preparation.Normal.BlockApproximationError
