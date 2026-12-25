@@ -22,11 +22,9 @@
     \label{def:mpdo_four_site_physical_closure}
     \lean{finFourArrowEquiv, MPOTensor.physClose4}
     \leanok
-    For a virtual matrix $X$, the four-site physical closure of $K$ is the
-    operator $K_4(X)$ whose matrix coefficients are
+    For a virtual matrix $X$, the four-site physical closure of $K$ is
     \begin{tnmath}
-        \[ K_4(X)_{(i_0,(i_1,(i_2,i_3))),(j_0,(j_1,(j_2,j_3)))} = \tr\!\left(K^{i_0j_0}K^{i_1j_1}K^{i_2j_2}K^{i_3j_3}X\right)
-            = \tn[trace]{ K : up=i_0, down=j_0 & K : up=i_1, down=j_1 & K : up=i_2, down=j_2 & K : up=i_3, down=j_3 & X } \]
+        \[ K_4(X)_{(i_0,(i_1,(i_2,i_3))),(j_0,(j_1,(j_2,j_3)))} = \tn[trace]{ K : up=i_0, down=j_0 & K : up=i_1, down=j_1 & K : up=i_2, down=j_2 & K : up=i_3, down=j_3 & X }. \]
     \end{tnmath}
 \end{definition}
 
@@ -45,8 +43,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the general four-site closure in the right-associated coordinates
-    gives the displayed trace.
+    This is Definition~\ref{def:mpdo_four_site_physical_closure}.
 \end{proof}
 
 \begin{lemma}[One-site closure of the two-site blocking]
@@ -60,7 +57,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Decode the two physical indices of the blocked tensor:
     \begin{tnmath}
         \[ \tn[trace]{ K^{[2]} & X } = \tn[trace]{ K & K & X } \]
     \end{tnmath}
@@ -76,7 +72,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Decode the physical indices of the two blocked tensors:
     \begin{tnmath}
         \[ \tn[trace]{ K^{[2]} & K^{[2]} & X } = \tn[trace]{ K & K & K & K & X } \]
     \end{tnmath}
@@ -104,8 +99,7 @@ tensors have the same normal tensors with the same total multiplicities.
     \begin{tnmath}
         \[ \tn{ N_{\sigma(\alpha)} \\ U_\alpha } = \tn{ U_\alpha \\ M_\alpha } \qquad\qquad \tr\mu_\alpha=\tr\nu_{\sigma(\alpha)} \]
     \end{tnmath}
-    for all $\alpha$, that is, $N_{\sigma(\alpha)}^{ab}U_\alpha=U_\alpha M_\alpha^{ab}$
-    for all bond indices $a,b$
+    for all $\alpha$
     \cite[Appendix~C.4, lines~1995--2010 and
         2048--2064]{Cirac2016MPDO_arXiv}. This relation is symmetric in the two
     decompositions.
@@ -152,7 +146,7 @@ tensors have the same normal tensors with the same total multiplicities.
     \begin{align}
         \widehat{\mathcal E}(X)
          & =\mathcal E(X)+\mathcal C_{P,\rho}(X)
-        \label{eq:matrix_support_completion}
+        \notag
     \end{align}
     is trace-preserving and completely positive.  It agrees with
     $\mathcal E$ on every matrix supported by $P$:
@@ -402,20 +396,21 @@ tensors have the same normal tensors with the same total multiplicities.
     of $M^{[2]}$ is the product $\widetilde M\widetilde M$ of two copies of
     $\widetilde M$, with the common bond index of the two sites contracted. For
     two normal tensors $M_\alpha$, $M_\beta$ of a vertical canonical
-    decomposition of $M$ there are an isometry $V$ and a number $c>0$ with
-    \begin{align}
-        \widetilde{M^{[2]}}\,V
-         & =V\,(c\,M_\alpha M_\beta)
-        \label{eq:mpdo_product_compression}
-    \end{align}
-    for every letter
-    \cite[Appendix~C.4, lines~2011--2025]{Cirac2016MPDO_arXiv}.
+    decomposition of $M$ there are,
+    by \cite[Appendix~C.4, lines~2011--2025]{Cirac2016MPDO_arXiv},
+    an isometry $V$ and a number $c>0$ with
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ \widetilde M & \widetilde M \\ V : gate, violet, wide=2, down[red] & } = c\;\tn{ V : gate, violet, wide=2, down[red] & \\ M_\alpha & M_\beta }.
+            \label{eq:mpdo_product_compression}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:vertical_decomposition_sectors}
-    The first assertion is the definition of the two-site blocking. For the
-    second one take $V=W_{\alpha,k}\otimes W_{\beta,l}$ with the isometries of
+    For the
+    second assertion take $V=W_{\alpha,k}\otimes W_{\beta,l}$ with the isometries of
     Lemma~\ref{lem:vertical_decomposition_sectors} for one copy $k$ of $M_\alpha$
     and one copy $l$ of $M_\beta$, and $c=\omega_{\alpha,k}\omega_{\beta,l}$:
     \begin{tnmath}
@@ -468,10 +463,8 @@ tensors have the same normal tensors with the same total multiplicities.
     that, for every letter,
     \begin{tnmath}
         \[ \tn{ M_\alpha & M_\beta }
-            = \tn{ U_{\alpha,\beta}^\dagger & \\ \bigoplus_\gamma\chi_{\alpha,\beta,\gamma}\otimes M_\gamma & \\ U_{\alpha,\beta} & } \]
+            = \tn{ U_{\alpha,\beta}^\dagger & \\ \bigoplus_\gamma\chi_{\alpha,\beta,\gamma}\otimes M_\gamma & \\ U_{\alpha,\beta} & }. \]
     \end{tnmath}
-    that is, $M_\alpha M_\beta=U_{\alpha,\beta}^\dagger
-        \bigl(\bigoplus_\gamma\chi_{\alpha,\beta,\gamma}\otimes M_\gamma\bigr)U_{\alpha,\beta}$.
     This is the decomposition of
     \cite[Appendix~C.4, lines~2009--2029]{Cirac2016MPDO_arXiv}; $U_{\alpha,\beta}$
     is a coisometry, and a product with no component is

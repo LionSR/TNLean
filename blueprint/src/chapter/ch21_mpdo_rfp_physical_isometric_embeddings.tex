@@ -57,8 +57,7 @@
     Let $\mathcal K=\{\mathcal K^{pq}\}_{p,q=0}^{d-1}$ be an MPO tensor and
     set
     \begin{tnmath}
-        \[ \mathcal K_V^{ij} = \sum_{p,q}V_{i,p}\overline{V_{j,q}}\mathcal K^{pq}, \qquad\quad
-            \tn{ \mathcal K_V } = \tn{ V \\ \mathcal K \\ V^\dagger } \]
+        \[ \tn{ \mathcal K_V } = \tn{ V \\ \mathcal K \\ V^\dagger }. \]
     \end{tnmath}
     Write $A^{(p,q)}=\mathcal K^{pq}$ and
     $A_V^{(i,j)}=\mathcal K_V^{ij}$ for the associated doubled-index MPS
@@ -104,22 +103,17 @@
     a Kraus family then yields (\ref{eq:mpdo_embedding_transfer}).  Conversely, each
     original matrix is recovered from the mixed family by
     $A^\sigma=\sum_\tau\overline{W_{\tau,\sigma}}A_V^\tau$; this proves the
-    injectivity equivalence.  The transfer-map identity and the equivalence
-    between irreducibility of a Kraus family and its transfer map preserve
-    normality without requiring a separate spectral argument.
+    injectivity equivalence. Normality depends only on the transfer map.
 
     At length $N$, the periodic operator of $\mathcal K_V$ is
-    $V^{\otimes N}\rho^{(N)}(\mathcal K)(V^{\otimes N})^\dagger$,
     \begin{tnmath}
         \[ \tn[trace]{ \mathcal K_V & \cdots & \mathcal K_V }
-            = \tn[trace]{ V & \cdots & V \\ \mathcal K & \cdots & \mathcal K \\ V^\dagger & \cdots & V^\dagger } \]
+            = \tn[trace]{ V & \cdots & V \\ \mathcal K & \cdots & \mathcal K \\ V^\dagger & \cdots & V^\dagger }. \]
     \end{tnmath}
     This proves positivity for arbitrary $V$.  Under the isometry hypothesis,
     traces and the mutual informations of every contiguous block agree in the
     two physical spaces, which gives the MPDO and area-law equivalences in
-    (\ref{eq:mpdo_embedding_trace_support}).  Contracting the two physical
-    indices and using $V^\dagger V=\Id$ gives the equality of the matrices
-    $\mathcal T$:
+    (\ref{eq:mpdo_embedding_trace_support}).  With $V^\dagger V=\Id$, the matrices $\mathcal T$ are equal:
     \begin{tnmath}
         \[ \tn{ \mathcal K_V : trace } = \tn[trace=y]{ V \\ \mathcal K \\ V^\dagger } = \tn{ \mathcal K : trace } \]
     \end{tnmath}

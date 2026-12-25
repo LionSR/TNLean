@@ -17,15 +17,13 @@
 
 \section{The vertical canonical form}
 
-Let $M$ be in canonical form and generate density operators. The vertical
-canonical form of \cite[Proposition~4.13]{Cirac2016MPDO_arXiv} is proved in
-three steps: invariant projectors of the vertically viewed tensor commute with
-it, there are no nontrivial periodic vectors, and two copies of the same normal
-tensor are related by a unitary. Each step uses the positivity of the slices
-$H_{\sigma\tau}$ and is transferred to the letters $\widetilde M_{ab}$ by
-Lemma~\ref{lem:vertical_letters_from_slices}. All three hold for compressions of
-$\widetilde M$, which is the form needed for the fusion identities of
-\cite[Appendix~C.4]{Cirac2016MPDO_arXiv}.
+Let $M$ be in canonical form and generate density operators. Its vertical
+canonical form~\cite[Proposition~4.13]{Cirac2016MPDO_arXiv} follows from the positivity of the slices
+$H_{\sigma\tau}$, which Lemma~\ref{lem:vertical_letters_from_slices} transfers to the letters
+$\widetilde M_{ab}$. The
+lemmas are about compressions of
+$\widetilde M$, as the fusion identities of
+\cite[Appendix~C.4]{Cirac2016MPDO_arXiv} need them.
 
 \begin{lemma}[Traceless letters of a periodic tensor]
     \label{lem:periodic_traceless_letters}
@@ -44,8 +42,8 @@ $\widetilde M$, which is the form needed for the fusion identities of
     \cite[Theorem~6.6]{Wolf2012Quantum} there is a unitary $U$ with
     $K^iU=\gamma UK^i$ for all $i$. Hence
     \begin{tnmath}
-        \[ \tr K^i = \tn[trace]{ U^\dagger : matrix, green, bond[ink] & K : up=i & U : matrix, green, bond[ink] }
-            = \gamma\;\tn[trace]{ U^\dagger : matrix, green, bond[ink] & U : matrix, green, bond[ink] & K : up=i } = \gamma\tr K^i, \]
+        \[ \tn[trace]{ K : up=i } = \tn[trace]{ U^\dagger : matrix, green, bond[ink] & K : up=i & U : matrix, green, bond[ink] }
+            = \gamma\;\tn[trace]{ U^\dagger : matrix, green, bond[ink] & U : matrix, green, bond[ink] & K : up=i } = \gamma\;\tn[trace]{ K : up=i }, \]
     \end{tnmath}
     and $\gamma\neq1$ gives $\tr K^i=0$. The trace of $B^i$ is $r^{1/2}\tr K^i$.
 \end{proof}
@@ -58,12 +56,12 @@ $\widetilde M$, which is the form needed for the fusion identities of
     \leanok
     \uses{def:vertical_tensor_mpdo}
     A tensor $T$ whose letters are the horizontal bond pairs of $M$ is a
-    \emph{vertical compression} of $M$ if $V^\dagger\widetilde MV=aT$ for a
-    matrix $V$ and a number $a>0$:
+    \emph{vertical compression} of $M$ if for a
+    matrix $V$, not necessarily an isometry, and a number $a>0$
     \begin{tnmath}
-        \[ \tn{ V^\dagger \\ \widetilde M \\ V } = a\;\tn{ T } \]
+        \[ \tn{ V^\dagger \\ \widetilde M \\ V } = a\;\tn{ T }. \]
     \end{tnmath}
-    The matrix $V$ need not be an isometry. A
+    A
     positive multiple of a compression of $T$ is again a vertical compression
     of $M$.
 \end{definition}
@@ -75,8 +73,7 @@ $\widetilde M$, which is the form needed for the fusion identities of
     \leanok
     \uses{def:vertical_compression,def:mpdo,def:cpsv_canonical_form,def:invariant_projector_closure,def:no_periodic_vectors}
     Let $M$ be in canonical form and generate matrix product density operators,
-    and let $T$ be a vertical compression of $M$. If an orthogonal projector
-    $P$ satisfies $PT=PTP$, then $TP=PTP$:
+    and let $T$ be a vertical compression of $M$. For an orthogonal projector $P$,
     \begin{tnmath}
         \[ \tn{ P \\ T } = \tn{ P \\ T \\ P } \qquad\Longrightarrow\qquad \tn{ T \\ P } = \tn{ P \\ T \\ P } \]
     \end{tnmath}
@@ -88,9 +85,8 @@ $\widetilde M$, which is the form needed for the fusion identities of
     \uses{lem:first_site_slice_letters,lem:first_site_slice_positivity,lem:vertical_letters_from_slices,lem:periodic_traceless_letters}
     Let $V^\dagger\widetilde MV=aT$ and write
     \begin{tnmath}
-        \[ S_{\sigma\tau} = V^\dagger H_{\sigma\tau}V
-            = \tn[trace]{ V^\dagger & & & \\ M & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N \\ V & & & }
-            = a\;\tn[trace]{ T & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N } \]
+        \[ S_{\sigma\tau} = \tn[trace]{ V^\dagger & & & \\ M & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N \\ V & & & }
+            = a\;\tn[trace]{ T & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N }. \]
     \end{tnmath}
     By
     Lemma~\ref{lem:first_site_slice_letters}, $PT=PTP$ gives
@@ -122,8 +118,7 @@ $\widetilde M$, which is the form needed for the fusion identities of
     Let $M$ be in canonical form and generate matrix product density operators,
     and let $T$ be a vertical compression of $M$. There are normal tensors
     $B_k$, numbers $\mu_k>0$ and isometries $V_k$ with pairwise orthogonal
-    ranges such that $TV_k=V_k(\mu_kB_k)$ and
-    $T=\sum_kV_k(\mu_kB_k)V_k^\dagger$,
+    ranges such that
     \begin{tnmath}
         \[ \tn{ T \\ V_k } = \mu_k\;\tn{ V_k \\ B_k } \qquad\qquad \tn{ T } = \sum_k\mu_k\;\tn{ V_k \\ B_k \\ V_k^\dagger } \]
     \end{tnmath}
@@ -170,8 +165,7 @@ $\widetilde M$, which is the form needed for the fusion identities of
     Let $T$ be a tensor whose letters are the horizontal bond pairs of $M$.
     Closing $N$ sites of $M$ with $T$ gives the operators
     \begin{tnmath}
-        \[ S_{\sigma\tau}(T) = \sum_{a,b}\bigl(M^{\sigma_1\tau_1}\cdots M^{\sigma_N\tau_N}\bigr)_{ba}\,T_{ab}
-            = \tn[trace]{ T & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N } \]
+        \[ S_{\sigma\tau}(T) = \tn[trace]{ T & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N } \]
     \end{tnmath}
     on the bond space of $T$; for $T=\widetilde M$ they are the slices
     $H_{\sigma\tau}$. The tensor $T$ is \emph{slice positive} for $M$ if for
@@ -213,7 +207,6 @@ $\widetilde M$, which is the form needed for the fusion identities of
     are slice positive for $M$ and generate the same matrix product vectors up
     to the powers of a scalar. If the letters of $A$ are the images of those of
     $\widetilde M$ under a linear map, then there is a unitary $U$ with
-    $B_{ab}U=UA_{ab}$ for all $a,b$:
     \begin{tnmath}
         \[ \tn{ B \\ U : box, green, physical[blue] } = \tn{ U : box, green, physical[blue] \\ A } \]
     \end{tnmath}
@@ -229,8 +222,7 @@ $\widetilde M$, which is the form needed for the fusion identities of
     By Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge},
     $B_{ab}=\zeta XA_{ab}X^{-1}$ with $|\zeta|=1$, and therefore
     \begin{tnmath}
-        \[ S_{\sigma\tau}(B) = \tn[trace]{ B & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N }
-            = \zeta\;\tn[trace]{ X & & & \\ A & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N \\ X^{-1} & & & }
+        \[ S_{\sigma\tau}(B) = \zeta\;\tn[trace]{ X & & & \\ A & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N \\ X^{-1} & & & }
             = \zeta XS_{\sigma\tau}(A)X^{-1}. \]
     \end{tnmath}
     The numbers
@@ -250,18 +242,14 @@ $\widetilde M$, which is the form needed for the fusion identities of
     multiple $U$ of $X$ is unitary.
 \end{proof}
 
-For two copies of the same vertical normal tensor $M_\alpha$, with gauges
+For two copies of $M_\alpha$ with gauges
 $X_\alpha=X_{\alpha,k}$ and $Y_\alpha=X_{\alpha,0}$, the comparison of the
 adjoints in \cite[Proposition~4.13, lines~1915--1921]{Cirac2016MPDO_arXiv} is
-the equality of the conjugations with the two Gram matrices:
 \begin{tnmath}
     \[ \tn{ X_\alpha^\dagger \\ X_\alpha \\ M_\alpha \\ X_\alpha^{-1} \\ X_\alpha^{-1\dagger} }
         = \tn{ Y_\alpha^\dagger \\ Y_\alpha \\ M_\alpha \\ Y_\alpha^{-1} \\ Y_\alpha^{-1\dagger} } \]
 \end{tnmath}
-In the proof of Lemma~\ref{thm:vertical_normal_compressions_unitary}
-one of the two copies is taken as the representative, so that
-$Y_\alpha=\Id$ and the Gram matrix $X_\alpha^\dagger X_\alpha$
-commutes with $M_\alpha$.
+In the proof above $Y_\alpha=\Id$, since one of the copies is the representative.
 
 % Source anchor: CPSV16 Proposition 4.13, statement and proof at lines 1863--1922.
 % Local fix (rectangular coisometry and reconstruction): the source calls U an
@@ -280,34 +268,21 @@ commutes with $M_\alpha$.
     $\widetilde M$, positive diagonal matrices $\mu_\alpha$ and a coisometry
     $U$ from the physical space onto the retained nonzero sectors such that,
     with $B=\bigoplus_\alpha\mu_\alpha\otimes M_\alpha$,
-    \begin{align}
-        UU^\dagger              & =\Id,
-        \label{eq:cpsv_prop_4_13_coisometry}    \\
-        U\widetilde M U^\dagger & =B,
-        \label{eq:cpsv_prop_4_13_vertical_form} \\
-        \widetilde M            & =U^\dagger BU.
-        \label{eq:cpsv_prop_4_13_reconstruction}
-    \end{align}
-    The last two identities are
     \begin{tnmath}
-        \[ \tn{ U \\ \widetilde M \\ U^\dagger } = \tn{ B }
-            \qquad\qquad \tn{ \widetilde M } = \tn{ U^\dagger \\ B \\ U } \]
+        \[ \tn{ U \\ U^\dagger } = \tn{ | : blue } \qquad\qquad
+            \tn{ U \\ \widetilde M \\ U^\dagger } = \tn{ B } \qquad\qquad
+            \tn{ \widetilde M } = \tn{ U^\dagger \\ B \\ U } \]
     \end{tnmath}
     In \cite[Proposition~4.13]{Cirac2016MPDO_arXiv}, $U$ is called an isometry
-    and (\ref{eq:cpsv_prop_4_13_vertical_form}) is displayed. In this rectangular
-    orientation, $U$ maps the physical space onto the retained sector space and
-    satisfies (\ref{eq:cpsv_prop_4_13_coisometry}), making $U$ a coisometry and
-    $U^\dagger$ an isometric embedding. The reverse identity
-    (\ref{eq:cpsv_prop_4_13_reconstruction}) gives the exact reconstruction
-    on the physical space \cite{gap:cpgsv17_vertical_isometry_zero_sector}.
+    and only the second identity is displayed
+    \cite{gap:cpgsv17_vertical_isometry_zero_sector}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:vertical_compression_normal_sectors,thm:vertical_normal_compressions_unitary,def:mpv_phase_class_data,lem:slice_positive_properties,lem:vertical_decomposition_sectors}
     Lemma~\ref{lem:vertical_compression_normal_sectors}, applied to
     $T=\widetilde M$, gives normal tensors $B_k$, numbers $\mu_k>0$ and
-    isometries $V_k$ with pairwise orthogonal ranges such that
-    $\widetilde M=\sum_kV_k(\mu_kB_k)V_k^\dagger$. Group the $B_k$ into classes
+    isometries $V_k$ with pairwise orthogonal ranges. Group the $B_k$ into classes
     according to their matrix product vectors up to the powers of a scalar, and
     let $M_\alpha$ be the representative of the class $\alpha$. By
     Lemma~\ref{thm:vertical_normal_compressions_unitary}, a member $B_k$ of the

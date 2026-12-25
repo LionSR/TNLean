@@ -25,22 +25,19 @@
     BNT $\{M_\alpha\}_\alpha$ with positive diagonal matrices
     $\chi_{\alpha,\beta,\gamma}$. For every terminal label $\gamma$, close the
     horizontal operator leg of $M_\gamma$ to obtain a positive semidefinite
-    bond matrix $K_\gamma$. Choose an orthonormal eigenbasis of each
-    $K_\gamma$. Its spectral indices are pairs $s=(\gamma,k)$; write
-    $\lambda_s$ for the corresponding eigenvalue and $E_s$ for the rank-one
-    orthogonal projection onto the chosen eigenvector. Recursively carry
+bond matrix $K_\gamma$, and choose an orthonormal eigenbasis of each
+$K_\gamma$, with spectral indices $s=(\gamma,k)$, eigenvalues $\lambda_s$ and
+rank-one orthogonal projections $E_s$ onto the eigenvectors:
+\begin{tnmath}
+\[ \tn{ M_\gamma : trace } = \tn{ K_\gamma } = \sum_{s=(\gamma,k)}\lambda_s\;\tn{ E_s } \]
+\end{tnmath}
+Recursively carry
     this family across every fusion history and the adjoint sequential
     coisometry. Taking the direct sum over all labels and multiplicities
     at positive length $N$ defines the operator $P_s^{(N)}$.
 \end{definition}
 
-Closing the horizontal operator leg of $M_\gamma$ produces the terminal bond
-matrix, and the chosen orthonormal eigenbasis expands it as a sum over the
-spectral indices $s=(\gamma,k)$ with first entry $\gamma$. With the bond of
-$M_\gamma$ drawn horizontally,
-\begin{tnmath}
-    \[ \tn{ M_\gamma : trace } = \tn{ K_\gamma } = \sum_{s=(\gamma,k)}\lambda_s\;\tn{ E_s } \]
-\end{tnmath}
+
 
 \begin{lemma}[Terminal spectral projectors from a fusion decomposition]%
     \label{thm:mpdo_fusion_clause_terminal_spectral_projector_refinement}
@@ -66,15 +63,12 @@ $M_\gamma$ drawn horizontally,
     positive lengths, with $\chi_{\alpha,\beta,\gamma}$ positive diagonal.
     Then every terminal eigenvalue $\lambda_s$ is non-negative. For every
     $N>0$, the operators $P_s^{(N)}$ are pairwise orthogonal projections and
-    \begin{align}
-        T_N          & =\sum_s\lambda_sP_s^{(N)},
-        \notag                                       \\
-        A_NP_s^{(N)} & =P_s^{(N)}A_N,
-        \notag                                       \\
-        R_N          & =\sum_s\lambda_sA_NP_s^{(N)}.
-        \notag
-    \end{align}
-    This establishes the terminal spectral decomposition of
+    \begin{align*}
+T_N          & =\sum_s\lambda_sP_s^{(N)}, \\
+A_NP_s^{(N)} & =P_s^{(N)}A_N, \\
+R_N          & =\sum_s\lambda_sA_NP_s^{(N)}.
+\end{align*}
+This is the terminal spectral decomposition of
     \cite[lines~1003--1012]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
@@ -109,8 +103,7 @@ $M_\gamma$ drawn horizontally,
     Let $M$ generate MPDOs, fix a fusion decomposition on the nonzero product
     sectors, and let $\mu$ be its strictly positive diagonal multiplicity
     matrix on the retained one-site space. Define
-    $h=(-\log\mu)\otimes\Id$ on two adjacent sites, where $\log\mu$ is the
-    diagonal matrix obtained by taking the logarithm of each diagonal entry.
+    $h=(-\log\mu)\otimes\Id$ on two adjacent sites.
     For a chain of length $L=N+2$, with $N\in\N$, let
     $H_L=\sum_{i=0}^{L-1}h_{i,i+1}$, with periodic indices.
 
@@ -119,13 +112,10 @@ $M_\gamma$ drawn horizontally,
     $\{0,\ldots,d-1\}$ and extend the eigenvalues and projectors by zero
     outside the image.
 
-    The Hamiltonian and projectors in this definition act on the retained
-    nonzero vertical sectors, with reconstruction onto the physical space
-    treated in \cite{gap:cpsv16_topological_gibbs_physical_complement}.
-
-    The local interaction is defined on two spins, so this definition applies
-    to lengths $L=N+2$. The length-one boundary is recorded in
-    \cite{gap:cpsv16_topological_gibbs_length_one}.
+    The Hamiltonian and projectors act on the retained
+nonzero vertical sectors; for the physical space see
+\cite{gap:cpsv16_topological_gibbs_physical_complement}, and for length one
+\cite{gap:cpsv16_topological_gibbs_length_one}.
 \end{definition}
 
 \begin{lemma}[Fusion decomposition gives a commuting Gibbs decomposition
@@ -158,21 +148,19 @@ $M_\gamma$ drawn horizontally,
     There are non-negative numbers $\lambda_0,\ldots,\lambda_{d-1}$,
     independent of the chain length. The two-site matrix $h$ is Hermitian,
     and for every $L\geq2$ its periodic translates commute pairwise and satisfy
-    \begin{align}
-        H_L
-         & =\sum_{j=0}^{L-1}h_{j,j+1},
-        \label{eq:rfp_gibbs_hamiltonian} \\
-        e^{-H_L}
-         & =\mu^{\otimes L}.
-        \label{eq:rfp_gibbs_factor}
-    \end{align}
-    There are orthogonal projections
-    $P_0^{(L)},\ldots,P_{d-1}^{(L)}$ such that
-    \begin{align}
-        [P_i^{(L)},e^{-H_L}]
-         & =0,
-        \label{eq:rfp_gibbs_projector_commutation}      \\
-        R_L
+    \begin{equation}
+H_L=\sum_{j=0}^{L-1}h_{j,j+1},
+\qquad
+e^{-H_L}=\mu^{\otimes L}.
+\label{eq:rfp_gibbs_factor}
+\end{equation}
+There are orthogonal projections
+$P_0^{(L)},\ldots,P_{d-1}^{(L)}$ such that
+\begin{align}
+[P_i^{(L)},e^{-H_L}]
+& =0,
+\notag      \\
+R_L
          & =\sum_{i=0}^{d-1}\lambda_iP_i^{(L)}e^{-H_L}.
         \label{eq:rfp_retained_gibbs_sum}
     \end{align}
@@ -180,14 +168,10 @@ $M_\gamma$ drawn horizontally,
     at every site reconstructs $\rho^{(L)}(M)$ from the right-hand side of
     (\ref{eq:rfp_retained_gibbs_sum}).
 
-    The formula holds for $R_L$ on the retained vertical space; the extension to
-    the physical space is analyzed in
-    \cite{gap:cpsv16_topological_gibbs_physical_complement}.
-
-    The conclusion holds for $L=N+2$, with $N\in\N$. The definition of the
-    local interaction in \cite{Cirac2016MPDO_arXiv} uses two spins but does
-    not state a length-one convention; see
-    \cite{gap:cpsv16_topological_gibbs_length_one}.
+    For the extension of (\ref{eq:rfp_retained_gibbs_sum}) to the physical space
+see \cite{gap:cpsv16_topological_gibbs_physical_complement}. The local
+interaction of \cite{Cirac2016MPDO_arXiv} uses two spins, without a
+length-one convention; see \cite{gap:cpsv16_topological_gibbs_length_one}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_fusion_clause_topological_density_decomposition,cor:mpdo_fusion_clause_topological_density_factor_commutator,thm:mpdo_fusion_clause_terminal_spectral_projector_refinement}
@@ -226,43 +210,31 @@ $M_\gamma$ drawn horizontally,
     $\widehat H_L=\sum_{j=0}^{L-1}\widehat h_{j,j+1}$, with periodic indices.
     The translates of $\widehat h$ commute pairwise, and there are orthogonal
     projections $\widehat P_0^{(L)},\ldots,\widehat P_{d-1}^{(L)}$ on the
-    physical chain such that
-    \begin{align}
-        [\widehat h_{j-1,j},\widehat h_{j,j+1}]
-         & =0,
-        \notag                                          \\
-        [\widehat P_i^{(L)},e^{-\widehat H_L}]
-         & =0,
-        \notag                                          \\
-        \rho^{(L)}(M)
-         & =\sum_{i=0}^{d-1}\lambda_i\widehat P_i^{(L)}
-        e^{-\widehat H_L}.
-        \label{eq:rfp_physical_gibbs_sum}
-    \end{align}
+    physical chain such that $[\widehat P_i^{(L)},e^{-\widehat H_L}]=0$ and
+\begin{equation}
+\rho^{(L)}(M)
+=\sum_{i=0}^{d-1}\lambda_i\widehat P_i^{(L)}
+e^{-\widehat H_L}.
+\label{eq:rfp_physical_gibbs_sum}
+\end{equation}
     This is the implication from the fusion decomposition in the proof of
     \cite[lines~999--1016]{Cirac2016MPDO_arXiv}.
 
-    To define the operators on the full physical space, conjugate the retained
-    one-site energy by the adjoint coisometry and extend it by zero
-    energy on the orthogonal complement. Conjugate the retained projectors
-    by the adjoint sitewise coisometry. This gives the physical
-    complement correction described in
-    \cite{gap:cpsv16_topological_gibbs_physical_complement}.
-
-    The conclusion holds for $L=N+2$, with $N\in\N$. The definition of the
-    local interaction in \cite{Cirac2016MPDO_arXiv} uses two spins but gives
-    no length-one convention. See
-    \cite{gap:cpsv16_topological_gibbs_length_one}.
+    One may take $\widehat h=K\otimes\Id$ with a one-site energy $K$ that vanishes on
+the orthogonal complement of the retained
+space \cite{gap:cpsv16_topological_gibbs_physical_complement}.
+The local interaction of \cite{Cirac2016MPDO_arXiv} uses two spins; for length
+one see \cite{gap:cpsv16_topological_gibbs_length_one}.
 \end{lemma}
 \begin{proof}\leanok
     Let $V$ be the coisometry restricted to the retained rows and let $k$ be
     the retained logarithmic multiplicity energy. The physical energy
     $K=V^\dagger kV$ is Hermitian and
-    \begin{align}
-        e^{-K}
-         & =V^\dagger e^{-k}V+(\Id-V^\dagger V).
-        \label{eq:rfp_physical_weight}
-    \end{align}
+    \begin{equation}
+e^{-K}
+=V^\dagger e^{-k}V+(\Id-V^\dagger V).
+\label{eq:rfp_physical_weight}
+\end{equation}
     Taking the fixed two-site term $K\otimes\Id$, its periodic translates act
     on separate one-site factors, hence commute, and their exponential is the
     tensor power of (\ref{eq:rfp_physical_weight}).
@@ -310,15 +282,9 @@ $M_\gamma$ drawn horizontally,
 
 \begin{remark}[Length-one boundary of the two-site construction]%
     \label{rem:mpdo_topological_gibbs_length_one_boundary}
-    The local-interaction definition in \cite{Cirac2016MPDO_arXiv} lets a
-    local operator act on the first two spins and translates it around the
-    periodic chain. Thus its construction has domain $L\geq2$. Periodic
-    identification of site labels provides neither a map from two-site
-    operators to one-site operators nor a multiplicity for the coincident
-    edge.
-
-    The source states its Gibbs-decomposition theorem without an explicit
-    lower bound on $L$, whereas the two-site interaction convention requires
-    $L\geq2$ (see \cite{gap:cpsv16_topological_gibbs_length_one}).
+    The local interaction of \cite{Cirac2016MPDO_arXiv} acts on two spins and is
+translated around the periodic chain, which requires $L\geq2$; the source
+states its Gibbs-decomposition theorem without a lower bound on $L$ (see
+\cite{gap:cpsv16_topological_gibbs_length_one}).
     % See also docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex.
 \end{remark}

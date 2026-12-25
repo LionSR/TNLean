@@ -20,12 +20,12 @@
 % The three examples after Theorem 4.9 are numbered 4.10--4.12; hence
 % `Prop:IV.12` is Proposition 4.13 in the arXiv source.
 
-In the horizontal direction the canonical form of the doubled tensor $K$, whose
-ket and bra index are drawn above and below, is
+In the horizontal direction the canonical form of the doubled tensor $K$, with the
+ket index above and the bra index below, is
 \begin{tnmath}
     \[ \tn{ K } = \tn{ X & \bigoplus_j\mathcal K_j : mpo, blue & X^{-1} } \]
 \end{tnmath}
-with a gauge transformation $X$ and the direct sum of the basis tensors
+with a gauge transformation $X$ and the basis tensors
 $\mathcal K_j$. In the specialized simple-biCF/ZCL display of
 \cite[Appendix~C.2, lines~1660--1665]{Cirac2016MPDO_arXiv}, the weights
 $\mu_j$ are independent of the copy index and absorbed into the basis tensors,
@@ -44,13 +44,12 @@ $X_{j,q}$ depend on both block indices.
     horizontal bond pair $(a,b)$, and each letter is the operator on the
     physical space with matrix elements
     \begin{tnmath}
-        \[ (\widetilde M_{ab})_{ij} = M^{ij}_{ab} = \tn{ \widetilde M : left=a, right=b, up=i, down=j } \]
+        \[ (\widetilde M_{ab})_{ij} = M^{ij}_{ab} = \tn{ \widetilde M : left=a, right=b, up=i, down=j }. \]
     \end{tnmath}
-    Concatenating $\widetilde M$ vertically generates the matrix product
-    vectors of the vertical direction:
+    The matrix product vectors of the vertical direction are
     \begin{tnmath}
         \[ \tr\bigl(\widetilde M_{a_1b_1}\cdots\widetilde M_{a_Nb_N}\bigr)
-            = \tn[trace=y]{ \widetilde M : left=a_1, right=b_1 \\ \vdots \\ \widetilde M : left=a_N, right=b_N } \]
+            = \tn[trace=y]{ \widetilde M : left=a_1, right=b_1 \\ \vdots \\ \widetilde M : left=a_N, right=b_N }. \]
     \end{tnmath}
 \end{definition}
 
@@ -66,37 +65,22 @@ $X_{j,q}$ depend on both block indices.
     $\mu_\alpha=\diag(\omega_{\alpha,0},\ldots,\omega_{\alpha,r_\alpha-1})$
     with $r_\alpha\geq1$,
     and a matrix $U$ from the physical space onto the retained nonzero sector
-    space such that $U\widetilde MU^\dagger=B$ and $\widetilde M=U^\dagger BU$
-    with $B=\bigoplus_\alpha\mu_\alpha\otimes M_\alpha$:
+    space such that
     \begin{tnmath}
         \[ \tn{ U \\ \widetilde M \\ U^\dagger } = \tn{ B } = \bigoplus_\alpha\,\tn{ \mu_\alpha } \otimes \tn{ M_\alpha }
-            \qquad\qquad \tn{ \widetilde M } = \tn{ U^\dagger \\ B \\ U } \]
+            \qquad\qquad \tn{ \widetilde M } = \tn{ U^\dagger \\ B \\ U }
+            \qquad\qquad \tn{ U \\ U^\dagger } = \tn{ | : blue } \]
     \end{tnmath}
-    Only $M_\alpha$ carries the horizontal legs, and $\mu_\alpha$ acts on the
-    multiplicity factor.
-    In the rectangular orientation of
-    \cite[Proposition~4.13, lines~1863--1870]{Cirac2016MPDO_arXiv},
-    $UU^\dagger=\Id$ on the retained space,
-    \begin{tnmath}
-        \[ \tn{ U \\ U^\dagger } = \tn{ | : blue } \]
-    \end{tnmath}
-    while $U^\dagger U$ is its support projection in the original physical space.
-    The reconstruction identity says that every letter of $\widetilde M$ is
-    supported on this projection, so the discarded orthogonal complement and
-    the off-diagonal corners vanish.
-    Because the general canonical-form construction of
-    \cite[lines~214--225]{Cirac2016MPDO_arXiv} explicitly permits the sum of the
-    nonzero block dimensions to be strictly smaller than the original dimension,
-    the orthogonal complement may be a zero sector.
-    Since each $\mu_\alpha$ is diagonal, the summand
-    $\mu_\alpha\otimes M_\alpha$ is the direct sum
+    in the rectangular orientation of
+    \cite[Proposition~4.13, lines~1863--1870]{Cirac2016MPDO_arXiv}. So
+    $U^\dagger U$ is a projection that supports every letter of $\widetilde M$, and on its
+    complement $\widetilde M$ is zero, as
+    \cite[lines~214--225]{Cirac2016MPDO_arXiv} permits.
+    Each $\mu_\alpha\otimes M_\alpha$ is the direct sum
     $\bigoplus_{k=0}^{r_\alpha-1}\omega_{\alpha,k}M_\alpha$ of weighted copies
-    of $M_\alpha$, so the right-hand side is a block-diagonal tensor over the
-    pairs $(\alpha,k)$ in which the multiplicities $r_\alpha$ and the diagonal
-    entries $\omega_{\alpha,k}$ stay explicit; the coefficients
-    $m_\alpha=\tr(\mu_\alpha)=\sum_{k=0}^{r_\alpha-1}\omega_{\alpha,k}$
-    appearing in the renormalization fixed-point characterization are
-    recovered from them. These data are called a \emph{vertical canonical
+    of $M_\alpha$. The coefficients of the renormalization fixed-point characterization are
+    $m_\alpha=\tr(\mu_\alpha)=\sum_{k=0}^{r_\alpha-1}\omega_{\alpha,k}$. These data are called a
+    \emph{vertical canonical
         decomposition} of $M$.
 \end{definition}
 
@@ -127,21 +111,18 @@ $X_{j,q}$ depend on both block indices.
               and a scalar, positive numbers $\omega_{\alpha,k}$ and
               isometries $W_{\alpha,k}$ into the physical space with pairwise
               orthogonal ranges such that
-              \begin{align}
-                  \widetilde M
-                   & =\sum_{\alpha,k}W_{\alpha,k}\,
-                  \omega_{\alpha,k}M_\alpha\,W_{\alpha,k}^\dagger.
-                  \label{eq:mpdo_vertical_sectors}
-              \end{align}
               \begin{tnmath}
-                  \[ \tn{ \widetilde M } = \sum_{\alpha,k}\omega_{\alpha,k}\;\tn{ W_{\alpha,k} \\ M_\alpha \\ W_{\alpha,k}^\dagger } \]
+                  \begin{equation}
+                      \tn{ \widetilde M } = \sum_{\alpha,k}\omega_{\alpha,k}\;\tn{ W_{\alpha,k} \\ M_\alpha \\ W_{\alpha,k}^\dagger }.
+                      \label{eq:mpdo_vertical_sectors}
+                  \end{equation}
               \end{tnmath}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cf_bnt_is_bnt_split}
     The first assertion is a multiplication by $U$ and $U^\dagger$. For the
-    second one, $UU^\dagger=\Id$ between any two letters,
+    second one,
     \begin{tnmath}
         \[ \tn{ \widetilde M \\ \widetilde M } = \tn{ U^\dagger \\ B \\ U \\ U^\dagger \\ B \\ U } = \tn{ U^\dagger \\ B \\ B \\ U } \]
     \end{tnmath}
@@ -157,18 +138,13 @@ $X_{j,q}$ depend on both block indices.
 
 The inverse tensor of a block-injective canonical form satisfies
 \begin{tnmath}
-    \[ \sum_p(\mathcal K_j^p)_{\alpha,\beta}(K^{-1,p}_{j'})_{\alpha',\beta'}
-        = \tn{ K_{j'}^{-1} : left=\alpha', right=\beta' \\ \mathcal K_j : down=none, left=\alpha, right=\beta }
-        = \delta_{j,j'}\;\tn[bond[blue], left={\alpha',\alpha}, right={\beta',\beta}]{ ) & ( \\ & }
-        = \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}\delta_{j,j'} \]
+    \[ \tn{ K_{j'}^{-1} : left=\alpha', right=\beta' \\ \mathcal K_j : down=none, left=\alpha, right=\beta }
+        = \delta_{j,j'}\;\tn[bond[blue], left={\alpha',\alpha}, right={\beta',\beta}]{ ) & ( \\ & } \]
 \end{tnmath}
-where $p$ is the doubled physical index. With
-$K=X(\bigoplus_j\mathcal K_j)X^{-1}$, a sum over the blocks $j$ and their copies
-$q$, this contraction places the gauges on the virtual legs of $K$ and
-identifies the block index of $\mathcal K_j$ with the label $j'$:
+with the doubled physical index as one leg. With the canonical form of $K$, summed over the blocks
+$j$ and their copies
+$q$, it gives $K^{-1}K=\bigoplus_j\Id_j$ \cite[Appendix~C.2, lines~1666--1670]{Cirac2016MPDO_arXiv}:
 \begin{tnmath}
     \[ \tn{ K_{j'}^{-1} \\ K : down=none } = \sum_{j,q}\;\tn{ - & K_{j'}^{-1} & - \\ X_{j,q} & \mathcal K_j : down=none & X_{j,q}^{-1} }
         = \sum_q\;\tn{ - : bond[blue] & ) : bond[blue] & ( : bond[blue] & - : bond[blue] \\ X_{j',q} & & & X_{j',q}^{-1} } \]
 \end{tnmath}
-As in \cite[Appendix~C.2, lines~1666--1670]{Cirac2016MPDO_arXiv}, this
-contraction yields the inverse identity $K^{-1}K=\bigoplus_j\Id_j$.

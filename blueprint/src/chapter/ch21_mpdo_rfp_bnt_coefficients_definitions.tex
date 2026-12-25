@@ -20,9 +20,7 @@
     $c^{(L)}_{\alpha,\beta,\gamma}
         = \tr(\chi_{\alpha,\beta,\gamma}^{L})
         = \sum_r\chi_{\alpha,\beta,\gamma,r}^{\,L}$.
-    The positive diagonal matrices constructed in
-    \cite[Appendix~C.4]{Cirac2016MPDO_arXiv} give coefficients of this form;
-    the definition for a general diagonal family does not require positivity.
+    In \cite[Appendix~C.4]{Cirac2016MPDO_arXiv} the entries are positive.
 \end{definition}
 
 \begin{definition}[Operators indexed by a BNT]%
@@ -32,23 +30,11 @@
     For each length $L$, let $O_L(M_\alpha)$ be operators indexed by
     the fixed BNT labels $\alpha$. Their ambient complex vector space,
     equipped with multiplication, may depend on $L$.
-    Write $\widehat M_\alpha^{ab}=M_\alpha^{(a,b)}$ for the vertical reading.
-    The vertical indices of the $L$ copies are contracted cyclically, while
-    the horizontal legs remain open, as in
-    \cite[lines~962--967]{Cirac2016MPDO_arXiv}.
-    For $\mathbf a=(a_1,\ldots,a_L)$ and $\mathbf b=(b_1,\ldots,b_L)$,
-    \begin{align}
-        [O_L(M_\alpha)]_{\mathbf a,\mathbf b}
-         & =
-        \tr\!\left(\widehat M_\alpha^{a_1b_1}\cdots
-        \widehat M_\alpha^{a_Lb_L}\right).
-        \notag
-    \end{align}
-    With the cyclically contracted matrix index of each copy of
-    $\widehat M_\alpha$ drawn horizontally, this is the ring
+    Write $\widehat M_\alpha^{ab}=M_\alpha^{(a,b)}$ for the vertical reading. As in
+    \cite[lines~962--967]{Cirac2016MPDO_arXiv},
     \begin{tnmath}
-        \[ O_L(M_\alpha) = \tn[trace]{ \widehat M_\alpha : up=a_1, down=b_1 & \widehat M_\alpha : up=a_2, down=b_2 & \cdots
-            & \widehat M_\alpha : up=a_L, down=b_L } \]
+        \[ [O_L(M_\alpha)]_{\mathbf a,\mathbf b} = \tn[trace]{ \widehat M_\alpha : up=a_1, down=b_1 & \widehat M_\alpha : up=a_2, down=b_2 & \cdots
+            & \widehat M_\alpha : up=a_L, down=b_L }. \]
     \end{tnmath}
 \end{definition}
 
@@ -61,24 +47,14 @@
     For a finite set of BNT labels, the operators $O_L(M_\alpha)$ satisfy
     the product identity with coefficients $c^{(L)}_{\alpha,\beta,\gamma}$
     when, for every positive length $L$ and all labels $\alpha,\beta$,
-    \begin{align}
-        O_L(M_\alpha)O_L(M_\beta)
-         & =
-        \sum_\gamma
-        c^{(L)}_{\alpha,\beta,\gamma} O_L(M_\gamma).
-        \notag
-    \end{align}
-    The product joins the lower legs of the first ring to the upper legs of the
-    second one:
     \begin{tnmath}
         \[ \tn[trace]{ \widehat M_\alpha : up=a_1 & \widehat M_\alpha : up=a_2 & \cdots & \widehat M_\alpha : up=a_L \\
                 \widehat M_\beta : down=b_1 & \widehat M_\beta : down=b_2 & \cdots & \widehat M_\beta : down=b_L }
             = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}\;
             \tn[trace]{ \widehat M_\gamma : up=a_1, down=b_1 & \widehat M_\gamma : up=a_2, down=b_2 & \cdots
-                & \widehat M_\gamma : up=a_L, down=b_L } \]
+                & \widehat M_\gamma : up=a_L, down=b_L }, \]
     \end{tnmath}
-    This is the product identity appearing in
-    \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}.
+    as in \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
 \begin{definition}[Scalars indexed by a BNT]%
@@ -109,8 +85,7 @@
         \notag
     \end{align}
     This is the idempotent condition in
-    \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}, stated separately from
-    the trace-power formula.
+    \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
 \begin{definition}[Trace-power formula at positive lengths]%
@@ -127,9 +102,8 @@
         \tr(\chi_{\alpha,\beta,\gamma}^{L}).
         \notag
     \end{align}
-    The same matrix $\chi_{\alpha,\beta,\gamma}$ is used for all positive
-    $L$. Its diagonal entries may be complex; positivity is not required
-    here.
+    The matrix $\chi_{\alpha,\beta,\gamma}$ does not depend on
+    $L$. Its diagonal entries may be complex.
 \end{definition}
 
 \begin{lemma}[Structure coefficient as a trace power at positive length]%
@@ -142,8 +116,7 @@
         = \tr(\chi_{\alpha,\beta,\gamma}^{L})$.
 \end{lemma}
 \begin{proof}\leanok
-    Combining the defining positive-length trace-power identity with the trace
-    formula for powers of a diagonal matrix gives the identity.
+    This is the definition with Lemma~\ref{thm:mpdo_trace_matrix_pow}.
 \end{proof}
 
 \begin{lemma}[Coefficients defined by traces of diagonal matrix powers]%
@@ -170,7 +143,7 @@
     matrices $\chi_{\alpha,\beta,\gamma}$, independent of $L$, with strictly
     positive diagonal entries, such that
     $c^{(L)}_{\alpha,\beta,\gamma}=\tr(\chi_{\alpha,\beta,\gamma}^{L})$
-    for every $L>0$ and all labels. This is the coefficient condition in
+    for every $L>0$ and all labels, as in
     \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}.
     If the coefficients are defined by these traces, positivity of the
     diagonal entries suffices.
@@ -188,8 +161,7 @@
         =\tr(\chi_{\alpha,\beta,\gamma}^{L})$.
 \end{lemma}
 \begin{proof}\leanok
-    The trace reformulation of the trace-power identity at positive lengths
-    gives the equality.
+    This is part of Definition~\ref{def:mpdo_positive_bnt_label_chi_trace_power_form}.
 \end{proof}
 
 \begin{lemma}[Product of BNT operators with trace-power coefficients]%
@@ -204,14 +176,11 @@
     \begin{tnmath}
         \[ \tn[trace]{ \widehat M_\alpha & \cdots & \widehat M_\alpha \\ \widehat M_\beta & \cdots & \widehat M_\beta }
             = \sum_\gamma\tr(\chi_{\alpha,\beta,\gamma}^{\,L})\;
-            \tn[trace]{ \widehat M_\gamma & \cdots & \widehat M_\gamma } \]
+            \tn[trace]{ \widehat M_\gamma & \cdots & \widehat M_\gamma }. \]
     \end{tnmath}
-    that is, $O_L(M_\alpha)O_L(M_\beta)
-        =\sum_\gamma\tr(\chi_{\alpha,\beta,\gamma}^{\,L})\,O_L(M_\gamma)$.
 \end{lemma}
 \begin{proof}\leanok
-    Substituting the positive-length trace-power formula into the same-length BNT
-    product expansion yields the displayed sum.
+    Insert $c^{(L)}_{\alpha,\beta,\gamma}=\tr(\chi_{\alpha,\beta,\gamma}^{L})$.
 \end{proof}
 
 \begin{lemma}[Product of BNT operators for coefficients defined by traces]%
@@ -232,8 +201,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Substituting the defining trace-power formula for the coefficients into the
-    same-length BNT product expansion yields the displayed sum.
+    Insert $c^{(L)}_{\alpha,\beta,\gamma}=\tr(\chi_{\alpha,\beta,\gamma}^{L})$.
 \end{proof}
 
 \begin{lemma}[Idempotent condition in terms of traces]%
@@ -254,8 +222,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Substituting the length-one trace-power formula into the idempotent
-    coefficient identity gives the result.
+    Insert $c^{(1)}_{\alpha,\beta,\gamma}=\tr(\chi_{\alpha,\beta,\gamma})$.
 \end{proof}
 
 \begin{lemma}[Idempotent condition for coefficients defined by traces]%
@@ -276,8 +243,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Substituting the defining length-one trace formula into the idempotent
-    coefficient identity gives the result.
+    Insert $c^{(1)}_{\alpha,\beta,\gamma}=\tr(\chi_{\alpha,\beta,\gamma})$.
 \end{proof}
 
 \begin{lemma}[Constant power sums have entries zero or one]%
@@ -341,16 +307,12 @@
     $c^{(L)}_{\alpha,\beta,\gamma}
         = r_{\alpha,\beta,\gamma} \in \N$, where
     $r_{\alpha,\beta,\gamma}$ is the size of the diagonal matrix.
-    The structure coefficient is this multiplicity, not necessarily one.
 \end{lemma}
 \begin{proof}\leanok
-    For fixed labels, the trace-power form turns length independence into
-    constancy of the power sums of the diagonal entries of
-    $\chi_{\alpha,\beta,\gamma}$, so by
+    The power sums of the entries of
+    $\chi_{\alpha,\beta,\gamma}$ are constant, so by
     Lemma~\ref{lem:constant_power_sum_dichotomy} every entry equals $0$ or
-    $1$, and positivity excludes $0$. The trace of
-    $\chi_{\alpha,\beta,\gamma}^{\,L}$ is then the number of diagonal
-    entries.
+    $1$, and positivity excludes $0$.
 \end{proof}
 
 \begin{lemma}[Unit entries give length independence]%
