@@ -430,37 +430,6 @@
     Lemma~\ref{thm:mpo_source_zcl_of_physical_trace_idempotent} applies.
 \end{proof}
 
-\begin{lemma}[Unscaled-ZCL specialization of the active trace relations]%
-    \label{thm:mpdo_active_trace_matrix_literal_zcl_relations}
-    \lean{MPOTensor.%
-        exists_activeTraceMatrix_relations_of_isSAL_of_literal_ZCL}
-    \leanok
-    \uses{def:injective,def:is_sal,def:mpo_physical_trace_transfer,def:mpdo_physical_sector_factorization,def:mpdo_active_sector_trace_matrix}
-    Let ${\cal K}$ be injective and satisfy SAL and the unscaled identity
-    \begin{align}
-        \mathcal T_{\cal K}^2 & =\mathcal T_{\cal K}. \notag
-    \end{align}
-    Then ${\cal K}$ admits a physical-sector factorization, nonnegative
-    weights of sum one, and positive semidefinite neighboring operators for
-    which the active trace matrix $T^*$ is primitive. For some
-    $\lambda>0$, the normalized matrix
-    $\widehat T^*=\lambda^{-1}T^*$ satisfies
-    $(\widehat T^*)^2=(\widehat T^*)^3$ and, for every positive integer $N$,
-    \begin{align}
-        \tr((\widehat T^*)^N) & =\tr(\widehat T^*). \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_sal_literal_idempotence_source_zcl,thm:mpdo_active_trace_matrix_zcl_relations}
-    SAL makes the one-site periodic trace nonzero, and hence
-    $\mathcal T_{\cal K}\ne0$;
-    Lemma~\ref{thm:mpdo_sal_literal_idempotence_source_zcl} therefore gives
-    source zero correlation length, and
-    Lemma~\ref{thm:mpdo_active_trace_matrix_zcl_relations} yields the
-    active-trace relations.
-\end{proof}
-
 % Project derivation preparing the Lemma C.5 route of the eta-local
 % structure note; no CPSV16 statement is claimed.  See
 % docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex.
@@ -558,24 +527,18 @@
     part is the sum of the squared absolute entries.
 \end{proof}
 
-\begin{lemma}[Trace factorization of the cyclic neighboring product]
+\begin{lemma}[Trace of the squared cyclic neighboring product]
     \label{thm:mpdo_cyclic_neighboring_trace_products}
     \lean{MPOTensor.PhysicalSectorFactorization.%
-        trace_cyclicNeighboringProduct_eq_prod_trace,
-        MPOTensor.PhysicalSectorFactorization.%
         trace_cyclicNeighboringProduct_sq_eq_prod_trace_sq}
     \leanok
     \uses{def:mpdo_physical_sector_chain_coordinates}
     Let $N\geq1$ and let $k=(k_0,\ldots,k_{N-1})$ be a cyclic sector
     configuration of a physical-sector factorization. In the
-    coefficient-extraction identities for the cyclic direct-sum form of
-    \cite[Appendix~C.2, lines~1580--1593]{Cirac2016MPDO_arXiv}, the trace of
-    the cyclic neighboring product factors into the product of the
-    neighboring traces, and so does the trace of its square:
+    cyclic direct-sum form of
+    \cite[Appendix~C.2, lines~1580--1593]{Cirac2016MPDO_arXiv}, the trace of the
+    square of the cyclic neighboring product is
     \begin{align}
-        \tr(\Omega_k)
-         & =\prod_{n=0}^{N-1}\tr\!\left(\eta_{k_n,k_{n+1}}\right),
-        \notag                                                     \\
         \tr\!\left(\Omega_k^2\right)
          & =\prod_{n=0}^{N-1}
         \tr\!\left(\eta_{k_n,k_{n+1}}^2\right),
@@ -586,23 +549,10 @@
 
 \begin{proof}
     \leanok
-    \uses{def:mpdo_physical_sector_chain_coordinates}
-    The fiber bijection of
-    Definition~\ref{def:mpdo_physical_sector_chain_coordinates}
-    identifies the diagonal entries of $\Omega_k$ with tuples of
-    diagonal entries of the neighboring factors. Hence
-    \begin{align}
-        \tr(\Omega_k)
-         & =\sum_x\prod_{n=0}^{N-1}
-        \eta_{k_n,k_{n+1}}(x_n,x_n)
-        =\prod_{n=0}^{N-1}\sum_{x_n}
-        \eta_{k_n,k_{n+1}}(x_n,x_n),
-        \notag
-    \end{align}
-    expanding the product of sums. For the square, writing
-    $\tr(\Omega_k^2)=\sum_{x,y}\Omega_k(x,y)\,\Omega_k(y,x)$ and applying the
-    same reindexing and expansion turns the inner sums into the diagonal
-    entries of $\eta_{k_n,k_{n+1}}^2$.
+    After the fiber bijection of
+    Definition~\ref{def:mpdo_physical_sector_chain_coordinates}, $\Omega_k$ is the
+    tensor product of the operators $\eta_{k_n,k_{n+1}}$. Squares and traces of
+    tensor products are taken factor by factor.
 \end{proof}
 
 \begin{lemma}[Trace-squared matrix of the neighboring operators]
@@ -643,81 +593,49 @@
     to $\eta_{k,h}$.
 \end{proof}
 
-\begin{lemma}[Unscaled zero correlation length stabilizes the active
-        trace matrix]
+\begin{lemma}[Square--cube relation of the active trace matrix]
     \label{thm:mpdo_active_trace_matrix_literal_zcl_powers}
-    \lean{MPOTensor.%
-        activeSectorTraceMatrix_pow_two_eq_pow_three_of_literal_ZCL,
-        MPOTensor.activeSectorTraceMatrix_pow_two_pos}
+    \lean{MPOTensor.PhysicalSectorFactorization.%
+        rightTrace_mul_leftTrace_eq_map_activeSectorTraceMatrix}
+    \lean{MPOTensor.PhysicalSectorFactorization.%
+        activeSectorTraceMatrix_smul_relations}
     \leanok
     \uses{def:mpdo_active_sector_trace_matrix, def:mpo_physical_trace_transfer}
     Let ${\cal K}$ be an MPO tensor with a physical-sector factorization
     and sector weights $p_k$. Suppose that every neighboring operator
-    is positive semidefinite, that the physical-trace transfer is
-    idempotent,
+    is positive semidefinite and that
+    $\tr((l_k)_\beta)\tr((r_k)_\alpha)=0$ for all $\alpha,\beta$ whenever
+    $p_k=0$. If $c\in\R$ and $c\,\mathcal T_{\cal K}$ is idempotent, then
     \begin{align}
-        \mathcal T_{\cal K}^2 & =\mathcal T_{\cal K},
+        (c\,T^*)^2 & =(c\,T^*)^3,
+        \notag                           \\
+        \tr\!\left((c\,T^*)^N\right)
+                   & =\tr(c\,T^*)
+        \qquad(N\geq1).
         \notag
     \end{align}
-    as in \cite[Definition~4.2, lines~735--741]{Cirac2016MPDO_arXiv},
-    and that the left tensor of every zero-weight sector vanishes. Then
-    the active trace matrix stabilizes after the second power:
-    \begin{align}
-        \left(T^*\right)^2 & =\left(T^*\right)^3.
-        \notag
-    \end{align}
-    If, in addition, the active one-site matrices span $\MN{D}$, each
-    active sector contains a nonzero such matrix, every nonzero
-    neighboring operator closes through a third active sector, and
-    there is at least one active sector, then $(T^*)^2$ is strictly
-    positive entrywise.
-
-    These are matrix-algebra components of the Case-I argument under
-    the assumptions of
-    \cite[Appendix~C.2, lines~1374--1381]{Cirac2016MPDO_arXiv}, for the
-    factorization given by
-    \cite[Appendix~C.2, Lemma~C.4, lines~1406--1471]{Cirac2016MPDO_arXiv}
-    and the zero-correlation-length step of
+    For $c=1$ this is the zero-correlation-length step of
     \cite[Appendix~C.2, Lemma~C.5, lines~1473--1499]{Cirac2016MPDO_arXiv}.
-    They are project derivations, not statements of that source.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{def:mpdo_active_sector_trace_matrix,thm:mpdo_active_sector_three_step_return_and_primitivity,thm:matrix_primitive_pow_two_rank_one}
-    On the active sectors, collecting the left and right sector-tensor
-    traces into rectangular matrices $L$ and $Q$ with
+    On the active sectors, put
     \begin{align}
         L_{\beta,h}  & =\tr\!\left((l_h)_\beta\right),
                      &
-        Q_{k,\alpha} & =\tr\!\left((r_k)_\alpha\right)
+        Q_{k,\alpha} & =\tr\!\left((r_k)_\alpha\right).
         \notag
     \end{align}
-    and using the vanishing of the left tensor on every zero-weight sector
-    shows that the rectangular product $LQ$ is the full physical-trace
-    transfer, which is idempotent by unscaled zero correlation length.
-    Associativity then gives
+    The other sectors do not contribute to the physical trace, so
+    $LQ=\mathcal T_{\cal K}$. Since the neighboring operators are positive,
+    their traces are real, and $QL=T^*$. Idempotence of $c\,LQ$ gives
     \begin{align}
-        (QL)^2 & =Q(LQ)L=Q(LQ)(LQ)L=(QL)^3.
+        (c\,QL)^2 & =c\,Q(c\,LQ)L=c\,Q(c\,LQ)(c\,LQ)L=(c\,QL)^3,
         \notag
     \end{align}
-    Positivity of the neighboring operators makes their traces real,
-    and expanding the products identifies $QL$ with the
-    complexification of $T^*$; injectivity of the real-to-complex
-    inclusion gives $(T^*)^2=(T^*)^3$.
-
-    Under the additional hypotheses,
-    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}
-    makes $T^*$ primitive: some power $m\geq1$ has strictly positive
-    entries. Stabilization gives $(T^*)^{2m}=(T^*)^2$, so
-    \begin{align}
-        \left((T^*)^2\right)_{k,h}
-         & =\sum_j\left((T^*)^m\right)_{k,j}
-        \left((T^*)^m\right)_{j,h}>0,
-        \notag
-    \end{align}
-    which is the positivity argument of
-    Lemma~\ref{thm:matrix_primitive_pow_two_rank_one}.
+    and cyclicity of the trace gives
+    $\tr((c\,QL)^N)=\tr((c\,LQ)^N)=\tr(c\,LQ)=\tr(c\,QL)$.
 \end{proof}
 
 \begin{lemma}[Indicator-path expansion of a matrix power]
@@ -910,243 +828,64 @@
     $S^*_{k,h}=\re\tr(\eta_{k,h}^2)$.
 \end{proof}
 
-\begin{lemma}[Trace invariance under squared diagonal similarity]
-    \label{thm:mpdo_trace_pow_similarity_squared_diagonal}
-    \lean{MPOTensor.trace_pow_similarity_squared_diagonal}
+\begin{lemma}[Trace powers below the entrywise square of a primitive matrix]
+    \label{thm:matrix_primitive_trace_pow_limit_one_singleton}
+    \lean{Matrix.IsPrimitive.subsingleton_of_trace_pow_tendsto_one}
     \leanok
-    Let $I$ be a finite index set, let $S\in\mathbb R^{I\times I}$, and
-    let $v\in\mathbb R^I$ satisfy $v_i>0$ for every $i\in I$. Put
-    \begin{align}
-        D & =\diag(v_i^2).
-        \notag
-    \end{align}
-    Then, for every $N\geq0$,
-    \begin{align}
-        \tr\!\left((D^{-1}SD)^N\right)
-         & =\tr(S^N).
-        \notag
-    \end{align}
-    This project lemma isolates the diagonal-conjugation calculation used in
-    the Case-I argument. It is not a separately stated result of
-    \cite{Cirac2016MPDO_arXiv}.
+    Let $T$ be a primitive real matrix on a nonempty finite index set $I$ with
+    $T^2=T^3$, and let $S$ be a real matrix on $I$ with
+    $0\leq S_{i,j}\leq T_{i,j}^2$ for all $i,j\in I$. If $\tr(S^N)\to1$ as
+    $N\to\infty$, then $|I|=1$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Every diagonal entry of $D$ is nonzero, so $D$ is invertible. Induction
-    on $N$ gives
+    \uses{thm:matrix_primitive_pow_two_rank_one}
+    By Lemma~\ref{thm:matrix_primitive_pow_two_rank_one} there are strictly
+    positive vectors $a,b$ with $T^2=a\,b^{\mathsf T}$ and
+    $\sum_ia_ib_i=1$, and $T^N=T^2$ for $N\geq2$. For nonnegative matrices the
+    diagonal entries of the $N$-th power of the entrywise square are at most
+    the squares of those of $T^N$, so for $N\geq2$
     \begin{align}
-        (D^{-1}SD)^N & =D^{-1}S^ND.
+        \tr(S^N)
+         & \leq\sum_i\left((T^N)_{i,i}\right)^2
+        =\sum_i(a_ib_i)^2.
         \notag
     \end{align}
-    Cyclicity of trace and $DD^{-1}=1$ then give the claimed equality.
+    Hence $\sum_i(a_ib_i)^2\geq1=\sum_ia_ib_i$. If $I$ had two elements, every
+    $a_ib_i$ would lie strictly between $0$ and $1$, and the sum of the squares
+    would be strictly smaller than one.
 \end{proof}
 
-\begin{lemma}[Trace-power decay below a stochastic Hadamard square]
-    \label{thm:matrix_trace_pow_tendsto_zero_of_nonneg_le_hadamard_self}
-    \lean{Matrix.trace_pow_tendsto_zero_of_nonneg_le_hadamard_self}
-    \leanok
-    Let $I$ be a finite set with at least two elements, and let
-    $P,S\in\mathbb R^{I\times I}$. Suppose that $P$ is primitive and
-    row-stochastic, and that, for all $i,j\in I$,
-    \begin{align}
-        0\leq S_{i,j} & \leq(P\odot P)_{i,j}=P_{i,j}^2.
-        \notag
-    \end{align}
-    Then, as $N\to\infty$,
-    \begin{align}
-        \tr(S^N) & \longrightarrow0.
-        \notag
-    \end{align}
-    This project matrix-theoretic lemma is used in the Case-I argument. It
-    is not a separately stated result of \cite{Cirac2016MPDO_arXiv}.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Entrywise non-negativity gives $\tr(S^N)\geq0$. Entrywise domination is
-    preserved by matrix powers, and hence
-    \begin{align}
-        \tr(S^N) & \leq\tr\!\left((P\odot P)^N\right).
-        \notag
-    \end{align}
-    Every power of $P\odot P$ has $L^\infty$ operator norm at most one.
-    Primitivity gives a positive power whose $L^\infty$ operator norm is
-    strictly below one; the
-    division algorithm then shows that $(P\odot P)^N\to0$. Thus its trace
-    tends to zero, and the squeeze theorem proves the result.
-\end{proof}
-
-\begin{lemma}[The active sector is unique]
+\begin{lemma}[A normal tensor has one active sector]
     \label{thm:mpdo_active_sector_singleton}
-    \lean{MPOTensor.card_activeSector_eq_one_of_literal_ZCL}
+    \lean{MPOTensor.activeSectorTraceMatrix_eq_one_of_literal_ZCL}
     \leanok
-    \uses{def:mpdo_active_sector_trace_matrix,def:nt_cpsv,thm:mpdo_active_trace_matrix_literal_zcl_powers,thm:mpdo_overlap_formula}
-    Let ${\cal K}$ be an MPO tensor of positive bond dimension $D$ with a
-    physical-sector factorization and sector weights $p_k$, and let
-    $I_*=\{k:p_k\ne0\}$. Suppose that every neighboring operator
-    $\eta_{k,h}$ is positive semidefinite,
-    \begin{align}
-        \spn_{\C}\{A_{k;x,y}:k\in I_*\} & =\MN{D},
-        \notag
-    \end{align}
-    and, for every $k\in I_*$, some virtual matrix $A_{k;x,y}$ is nonzero.
-    Suppose also that every nonzero $\eta_{k,h}$ with $k,h\in I_*$ admits
-    $j\in I_*$ such that $\eta_{h,j}\ne0$ and $\eta_{j,k}\ne0$, that the
-    physical-trace transfer is idempotent,
+    \uses{def:mpdo_active_sector_trace_matrix,def:nt_cpsv,def:mpo_physical_trace_transfer}
+    Let ${\cal K}$ be an MPO tensor with a physical-sector factorization and
+    sector weights $p_k$, and let $I_*=\{k:p_k\ne0\}$ be nonempty. Suppose that
+    every neighboring operator $\eta_{k,h}$ is positive semidefinite, that the
+    active trace matrix $T^*$ is primitive, that
     \begin{align}
         \mathcal T_{\cal K}^2 & =\mathcal T_{\cal K},
         \notag
     \end{align}
-    that $p_k=0$ implies that the left tensor of sector $k$ vanishes, that
+    that $p_k=0$ implies that the left tensor of sector $k$ vanishes, and that
     the underlying tensor is normal in the sense of
-    Definition~\ref{def:nt_cpsv}, and that $I_*$ is nonempty. Then
-    \begin{align}
-        \left|I_*\right| & =1.
-        \notag
-    \end{align}
-    This is a project derivation completing the Case-I route toward
-    \cite[Appendix~C.2, Lemma~C.5, lines~1473--1499]{Cirac2016MPDO_arXiv};
-    it is not a statement of that source.
+    Definition~\ref{def:nt_cpsv}. Then $|I_*|=1$ and the sole entry of $T^*$ is
+    one.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{def:mpdo_active_sector_trace_matrix,lem:mpdo_active_sector_trace_sq_matrix,thm:mpdo_active_trace_matrix_literal_zcl_powers,thm:mpdo_active_sector_three_step_return_and_primitivity,thm:mpdo_overlap_formula,thm:mpdo_trace_pow_similarity_squared_diagonal,thm:matrix_trace_pow_tendsto_zero_of_nonneg_le_hadamard_self}
-    By contradiction, suppose $|I_*|\geq2$. The overlap formula and the
-    normal self-overlap limit
+    \uses{lem:mpdo_active_sector_trace_sq_matrix,thm:mpdo_active_trace_matrix_literal_zcl_powers,thm:mpdo_overlap_formula,thm:matrix_primitive_trace_pow_limit_one_singleton,thm:matrix_primitive_pow_two_rank_one}
+    The overlap formula and the normal self-overlap limit
     (\cite[lines~1080--1100]{Cirac2016MPDO_arXiv}) give
-    $\tr((S^*)^N)\to1$. The relation $(T^*)^2=(T^*)^3$ and primitivity
-    yield a positive Perron eigenvector with eigenvalue $1$. Conjugating
-    by its diagonal gives a row-stochastic primitive matrix $P$. The
-    matching squared diagonal conjugate $\widehat S$ of $S^*$ is
-    entrywise non-negative and bounded by $P\odot P$. On the nontrivial
-    active-sector set, Lemma~\ref{thm:matrix_trace_pow_tendsto_zero_of_nonneg_le_hadamard_self}
-    gives $\tr(\widehat S^N)\to0$.
-    Lemma~\ref{thm:mpdo_trace_pow_similarity_squared_diagonal} then gives
-    $\tr((S^*)^N)\to0$, contradicting the limit $1$.
-\end{proof}
-
-\begin{lemma}[The Case-I relation $(T^*)^2=T^*$]
-    \label{thm:mpdo_active_trace_matrix_pow_two_eq}
-    \lean{MPOTensor.activeSectorTraceMatrix_pow_two_eq_of_literal_ZCL}
-    \leanok
-    \uses{thm:mpdo_active_sector_singleton,thm:mpdo_active_trace_matrix_literal_zcl_powers}
-    Let ${\cal K}$ be an MPO tensor of positive bond dimension $D$ with a
-    physical-sector factorization and sector weights $p_k$, and let
-    $I_*=\{k:p_k\ne0\}$. Suppose that every neighboring operator
-    $\eta_{k,h}$ is positive semidefinite,
-    \begin{align}
-        \spn_{\C}\{A_{k;x,y}:k\in I_*\} & =\MN{D},
-        \notag
-    \end{align}
-    and, for every $k\in I_*$, some virtual matrix $A_{k;x,y}$ is nonzero.
-    Suppose also that every nonzero $\eta_{k,h}$ with $k,h\in I_*$ admits
-    $j\in I_*$ such that $\eta_{h,j}\ne0$ and $\eta_{j,k}\ne0$, that the
-    physical-trace transfer is idempotent,
-    \begin{align}
-        \mathcal T_{\cal K}^2 & =\mathcal T_{\cal K},
-        \notag
-    \end{align}
-    that $p_k=0$ implies that the left tensor of sector $k$ vanishes, that
-    the underlying tensor is normal in the sense of
-    Definition~\ref{def:nt_cpsv}, and that $I_*$ is nonempty. Then the
-    Case-I input to the proof of Lemma~C.5
-    (\cite[Appendix~C.2, lines~1473--1499]{Cirac2016MPDO_arXiv}), as
-    distinct from the lemma's headline statement, holds:
-    \begin{align}
-        \left(T^*\right)^2 & =T^*.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_active_sector_singleton,thm:mpdo_active_trace_matrix_literal_zcl_powers}
-    On the singleton active sector set, $T^*$ is a scalar $t$. Stabilization
-    gives $t^2=t^3$, and positivity of $(T^*)^2$ gives $t^2>0$, hence
-    $t=1$ and $t^2=t$.
-\end{proof}
-
-\begin{lemma}[Normalized Case-I rank-one coefficients]
-    \label{thm:mpdo_casei_rank_one_coefficients}
-    \lean{MPOTensor.activeSectorTraceMatrix_rank_one_coefficients_of_literal_ZCL}
-    \leanok
-    \uses{thm:mpdo_active_trace_matrix_pow_two_eq}
-    Under the complete normal Case-I hypotheses of
-    Lemma~\ref{thm:mpdo_active_trace_matrix_pow_two_eq}, the normal Case-I
-    rank-one and normalization equations of
-    \cite[Appendix~C.2, lines~1394--1401 and 1484--1499]{Cirac2016MPDO_arXiv}
-    hold on the active sectors: there are real functions
-    $a,b:I_*\to\mathbb R$ such that, for all $k,h\in I_*$,
-    \begin{align}
-        T^*_{k,h} & =a_kb_h,
-        \notag
-    \end{align}
-    and
-    \begin{align}
-        \sum_{k\in I_*}a_kb_k & =1.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_active_sector_singleton,thm:mpdo_active_trace_matrix_pow_two_eq,thm:mpdo_active_trace_matrix_literal_zcl_powers}
-    For $I_*=\{k_0\}$, strict positivity of $(T^*)^2$ and
-    $(T^*)^2=T^*$ give
-    \begin{align}
-        0 & <(T^*_{k_0,k_0})^2=T^*_{k_0,k_0}.
-        \notag
-    \end{align}
-    Thus the sole entry is $T^*_{k_0,k_0}=1$. Taking $a_k=b_k=1$ gives
-    $T^*_{k,h}=a_kb_h$ and
-    $\sum_{k\in I_*}a_kb_k=1$.
-\end{proof}
-
-\begin{lemma}[Saturation-of-the-area-law form of the normalized Case-I coefficients]
-    \label{thm:mpdo_casei_rank_one_coefficients_of_is_sal}
-    \lean{MPOTensor.exists_activeSectorTraceMatrix_rank_one_coefficients_of_isSAL_of_literal_ZCL}
-    \leanok
-    \uses{def:mpdo,def:injective,def:is_sal,def:mpo_physical_trace_transfer,def:nt_cpsv}
-    Let ${\cal K}$ be an injective MPO tensor. Suppose
-    that ${\cal K}$ satisfies saturation of the area law, that its physical-trace
-    transfer is idempotent,
-    \begin{align}
-        \mathcal T_{\cal K}^2 & =\mathcal T_{\cal K},
-        \notag
-    \end{align}
-    and that the underlying tensor is normal in the sense of
-    Definition~\ref{def:nt_cpsv}. Then there is a physical-sector factorization
-    with sector weights $p_k\geq0$ satisfying $\sum_kp_k=1$, for which every
-    neighboring operator is positive semidefinite. There are real functions
-    $a,b$ on
-    $I_*=\{k:p_k\ne0\}$. For all $k,h\in I_*$,
-    \begin{align}
-        T^*_{k,h} & =a_kb_h,
-        \notag
-    \end{align}
-    and
-    \begin{align}
-        \sum_{k\in I_*}a_kb_k & =1.
-        \notag
-    \end{align}
-    This is the active-sector part of the normal Case-I conclusion of
-    \cite[Appendix~C.2, Case~I, lines~1374--1381]{Cirac2016MPDO_arXiv}.
-    The active Hayashi factorization comes from
-    \cite[Appendix~C.2, Lemma~C.4, lines~1406--1471]{Cirac2016MPDO_arXiv};
-    Theorem~\ref{thm:mpdo_casei_all_sector_rank_one_coefficients_of_is_sal}
-    extends these coefficients to every sector label, as in Lemma~C.5.
-    % Literal idempotence is essential here; the statement neither replaces it
-    % by a scale-invariant zero-correlation-length condition nor asserts a
-    % conclusion in Case~II.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_casei_rephased_inverse_map_coefficient_witness}
-    Lemma~\ref{thm:mpdo_casei_rephased_inverse_map_coefficient_witness}
-    yields the active coefficient functions and their defining equations.
+    $\tr((S^*)^N)\to1$. Moreover $0\leq S^*_{k,h}\leq(T^*_{k,h})^2$ and
+    $(T^*)^2=(T^*)^3$. Hence
+    Lemma~\ref{thm:matrix_primitive_trace_pow_limit_one_singleton} gives
+    $|I_*|=1$. The sole entry $t$ of $T^*$ satisfies $t^2=t^3$ and $t^2>0$, so
+    $t=1$.
 \end{proof}
 
 \begin{lemma}[Vanishing at a zero-weight incident sector]
@@ -1181,131 +920,40 @@
     \(p_h=0\), the left tensor vanishes and again \(\eta_{k,h}=0\).
 \end{proof}
 
-\begin{lemma}[Existence of normalized Case-I rank-one coefficients]
-    \label{thm:mpdo_casei_rephased_inverse_map_coefficient_witness}
-    \lean{MPOTensor.exists_rephased_inverseMap_caseI_rank_one_coefficients_witnesses}
-    \leanok
-    \uses{def:mpdo,def:injective,def:is_sal,def:mpo_physical_trace_transfer,def:nt_cpsv}
-    Let ${\cal K}$ be an injective MPO tensor satisfying saturation of the area law.
-    Suppose that its physical-trace transfer is idempotent and that
-    its underlying tensor is normal. Then one can choose a single coherently
-    rephased, zero-weight-reparameterized inverse-map factorization with
-    nonnegative weights $(p_k)_k$ satisfying $\sum_kp_k=1$, positive
-    semidefinite neighboring operators $\eta_{k,h}$, and real functions
-    $a,b$ on $I_*=\{k:p_k\ne0\}$. For all $k,h\in I_*$,
-    \begin{align}
-        T^*_{k,h} & =a_kb_h,
-        \notag
-    \end{align}
-    and
-    \begin{align}
-        \sum_{k\in I_*}a_kb_k & =1.
-        \notag
-    \end{align}
-    For all ambient sector labels $k,h$,
-    \begin{align}
-        p_k=0\ \text{or}\ p_h=0 & \implies \eta_{k,h}=0.
-        \notag
-    \end{align}
-    The incident-vanishing clause belongs to this chosen reparameterized and
-    rephased factorization, not to the unmodified inverse-map factors. This is the
-    normal Case-I construction from
-    \cite[Appendix~C.2, Case~I, Lemmas~C.4--C.5,
-        lines~1374--1505]{Cirac2016MPDO_arXiv}; the incident-vanishing clause is the
-    chosen zero-weight convention for inactive summands.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:cpsv_normal_bond_dim_pos,def:mpdo_normalized_four_site_tail,def:mpdo_zero_weight_reparameterized_inverse_map_factorization,thm:mpdo_four_site_sal_eta_structure,thm:mpdo_normalized_four_site_tail_entry_ne_zero,thm:mpdo_three_site_closure_reduced,thm:mpdo_inverse_map_active_sector_witnesses,thm:mpdo_casei_rank_one_coefficients,thm:mpdo_rephased_zero_weight_incident_vanish}
-    Normality makes the bond dimension positive. Saturation of the area law provides
-    the four-site Hayashi decomposition, while the normalized four-site tail
-    gives nonzero outer indices and the required three-site closure. For the
-    coherently rephased zero-weight-reparameterized inverse-map factorization,
-    the active trace matrix admits the normalized rank-one factorization, and
-    Lemma~\ref{thm:mpdo_rephased_zero_weight_incident_vanish} gives the final
-    incident-vanishing clause for the same factorization.
-\end{proof}
-
-\begin{theorem}[All-sector normalized Case-I rank-one coefficients]
+\begin{theorem}[Neighboring traces in the normal case]
     \label{thm:mpdo_casei_all_sector_rank_one_coefficients_of_is_sal}
-    \lean{MPOTensor.exists_neighboringOperator_trace_rank_one_coefficients_of_isSAL_of_literal_ZCL}
+    \lean{MPOTensor.exists_neighboringOperator_trace_eq_ite_of_isSAL_of_literal_ZCL}
     \leanok
-    \uses{def:mpdo,def:injective,def:is_sal,def:mpo_physical_trace_transfer,def:nt_cpsv}
+    \uses{def:mpdo,def:injective,def:is_sal,def:mpo_physical_trace_transfer,def:nt_cpsv,def:mpdo_physical_sector_factorization}
     Let ${\cal K}$ be an injective normal MPO tensor satisfying saturation of
     the area law and unscaled physical-trace idempotence,
     \begin{align}
         \mathcal T_{\cal K}^2 & =\mathcal T_{\cal K}.
         \notag
     \end{align}
-    Then there is a physical-sector factorization with nonnegative weights
-    $(p_k)_k$ satisfying $\sum_k p_k=1$, positive semidefinite neighboring
-    operators $\eta_{k,h}$, and real families $(a_k)_k,(b_k)_k$ indexed by all
-    sector labels. For all $k,h$,
+    Then there is a physical-sector factorization with positive semidefinite
+    neighboring operators $\eta_{k,h}$ and a sector $k_0$ such that
     \begin{align}
-        \operatorname{Re}\tr(\eta_{k,h}) & =a_kb_h, \notag \\
-        \sum_k a_kb_k                    & =1. \notag
+        \tr(\eta_{k,h}) & =\delta_{k,k_0}\delta_{h,k_0}.
+        \notag
     \end{align}
-    On the nonzero-weight sectors these are the coefficient families of
-    Lemma~\ref{thm:mpdo_casei_rephased_inverse_map_coefficient_witness}; if
-    $p_k=0$,
-    then $a_k=b_k=0$. This realizes the all-index coefficient statement of
+    In particular $\tr(\eta_{k,h})=a_kb_h$ with $a_k=b_k=\delta_{k,k_0}$ and
+    $\sum_ka_kb_k=1$, which is the coefficient statement of
     \cite[Appendix~C.2, Lemma~C.5, lines~1473--1499]{Cirac2016MPDO_arXiv}
-    for unscaled zero correlation length by extending the active-sector
-    coefficients to inactive sectors by zero.
+    for unscaled zero correlation length.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_casei_rephased_inverse_map_coefficient_witness}
-    Extending the active coefficient families of this factorization by zero on
-    the inactive sectors, $p_k=0$ makes
-    every neighboring operator incident to $k$ vanish in the chosen
-    zero-weight-reparameterized and rephased factorization. Therefore the trace
-    factorization is zero whenever either index is inactive, while it is the
-    active factorization otherwise. Filtering the full diagonal sum to the
-    nonzero-weight sectors gives
-    \begin{align}
-        \sum_k a_kb_k
-         & =\sum_{k:p_k\ne0}a_kb_k
-        =1.
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Rectangular form of the Case-I relation]
-    \label{thm:mpdo_casei_rectangular_remainder}
-    \lean{MPOTensor.caseI_rectangular_remainder_eq_zero_of_literal_ZCL}
-    \leanok
-    \uses{thm:mpdo_active_trace_matrix_pow_two_eq}
-    Under the hypotheses of
-    Lemma~\ref{thm:mpdo_active_trace_matrix_pow_two_eq}, define the
-    rectangular trace-pairing matrices
-    \begin{align}
-        L_{\beta,h} & =\tr\!\left((l_h)_\beta\right),
-                    & Q_{k,\alpha}                    & =\tr\!\left((r_k)_\alpha\right).
-        \notag
-    \end{align}
-    Then the operator identity corresponding to the $l_h,r_k$ factors in
-    \cite[Appendix~C.2, Lemma~C.5, lines~1473--1499]{Cirac2016MPDO_arXiv}
-    takes the rectangular form
-    \begin{align}
-        Q(1-LQ)L & =0.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_active_trace_matrix_pow_two_eq}
-    The trace pairing gives $QL=T^*$. Therefore
-    \begin{align}
-        Q(1-LQ)L
-         & =QL-(QL)^2
-        =T^*-(T^*)^2
-        =0,
-        \notag
-    \end{align}
-    where the last equality is
-    Lemma~\ref{thm:mpdo_active_trace_matrix_pow_two_eq}.
+    \uses{thm:mpdo_inverse_map_active_sector_witnesses,thm:mpdo_active_sector_three_step_return_and_primitivity,thm:mpdo_active_sector_singleton,thm:mpdo_rephased_zero_weight_incident_vanish,thm:mpdo_four_site_sal_eta_structure,thm:mpdo_normalized_four_site_tail_entry_ne_zero,thm:mpdo_three_site_closure_reduced}
+    Saturation of the area law provides the four-site Hayashi decomposition,
+    and Lemma~\ref{thm:mpdo_inverse_map_active_sector_witnesses} a rephased
+    factorization with positive neighboring operators, vanishing left tensors
+    on the zero-weight sectors, and at least one active sector; its active
+    trace matrix is primitive by
+    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}.
+    By Lemma~\ref{thm:mpdo_active_sector_singleton} there is exactly one active
+    sector $k_0$, and $\tr(\eta_{k_0,k_0})=1$. By
+    Lemma~\ref{thm:mpdo_rephased_zero_weight_incident_vanish} every
+    neighboring operator with another sector as an index vanishes.
 \end{proof}

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Flux.RegularFluxCreationState
-public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
 import QICLean.Algebra.Matrix.MonomialMatrix
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport

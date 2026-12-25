@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 public import QICLean.Analysis.Real.SoftTruncation
+import TNLean.Algebra.MinEigenvalueOrder
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 import QICLean.Spectral.Filter.SoftTruncationHighProjection
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
@@ -89,14 +90,9 @@ private theorem three_region_soft_order {L q l r : ℕ} (hlr : l ≤ r) (hrL : r
   have hA1 : (A 1).IsHermitian := by
     dsimp only [A, ManyBody.BondInteraction.threeRegionHamiltonians]
     exact (posSemidef_sum _ (fun i _ ↦ (h0 i).posSemidef)).isHermitian
-  have hf0 : 0 ≤ cfc (Real.softTruncation t m) X :=
-    cfc_nonneg fun u hu ↦ (Real.softTruncation_bounds t m u ht hm
-      (spectrum_nonneg_of_nonneg hX.nonneg hu)).1
-  have hfX : cfc (Real.softTruncation t m) X ≤ X := by
-    conv_rhs => rw [← cfc_id' ℝ X hX.isHermitian.isSelfAdjoint]
-    exact cfc_mono (fun u hu ↦ (Real.softTruncation_bounds t m u ht hm
-      (spectrum_nonneg_of_nonneg hX.nonneg hu)).2.1)
-      (X.finite_real_spectrum.continuousOn _) (X.finite_real_spectrum.continuousOn _)
+  have hfX := (hX.softTruncation_hard_bounds t m ht hm).2
+  have hf0 : 0 ≤ cfc (Real.softTruncation t m) X := cfc_nonneg fun u hu ↦
+    (Real.softTruncation_bounds t m u ht hm (spectrum_nonneg_of_nonneg hX.nonneg hu)).1
   have hB : B.PosSemidef := ((he 0).add hf0.posSemidef).add (he 2)
   have hY : Y.PosSemidef := posSemidef_sum _ (fun i _ ↦ (h0 i).posSemidef)
   have hsum : Φ.hamiltonian = (∑ j, A j) + Y :=
@@ -215,14 +211,7 @@ theorem exists_single_region_soft_truncation_residuals {L q l r : ℕ}
   have : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   obtain ⟨mu, w, hGw, hw, hGlow⟩ := exists_unit_eigenvector_minEigenvalue hG
   have hmu0 : 0 ≤ mu := hGpos.nonneg_of_normalized_eigenvector mu w hGw hw
-  have hmuE : mu ≤ E := by
-    have hpos : (H - (mu : ℂ) • 1).PosSemidef := by
-      have hp := hGlow.add (le_iff.mp hGH)
-      convert hp using 1
-      abel
-    have hv : (H - (mu : ℂ) • 1) *ᵥ z = ((E - mu : ℝ) : ℂ) • z := by
-      rw [sub_mulVec, smul_mulVec, one_mulVec, hHz, Complex.ofReal_sub, sub_smul]
-    exact sub_nonneg.mp (hpos.nonneg_of_normalized_eigenvector (E - mu) z hv hz)
+  have hmuE : mu ≤ E := le_of_smul_one_le_of_mulVec_eq ((le_iff.mpr hGlow).trans hGH) hHz hz
   have hmu2 : mu ≤ 2 := hmuE.trans hE2
   refine ⟨mu, w, hG, hGpos, hGH, hw, hGw, hGlow, hmu0, hmuE, hmu2, ?_, ?_⟩
   · intro eta T heta hT

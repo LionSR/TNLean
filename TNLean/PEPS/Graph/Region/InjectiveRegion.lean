@@ -58,7 +58,7 @@ This is the region-level injectivity hypothesis used in the normal PEPS
 blocking argument of arXiv:1804.04964, Section 3.  It is distinct from
 one-vertex injectivity, since the source proof applies injectivity to blocked
 regions such as \(R\), \(S\), \(T\), and their complements.
-Source: arXiv:1804.04964, Section 3, lines 1407--1545 of
+Source: arXiv:1804.04964, Section 4, lines 1407--1545 of
 `Papers/1804.04964/paper_normal.tex`. -/
 structure RegionInjectivityData (V : Type*) where
   /-- The assertion that a finite vertex region is injective after blocking. -/
@@ -70,7 +70,7 @@ This is the formal hypothesis supplied by the tensor-level
 union-of-injective-regions lemma.  It is recorded separately so later
 coordinate arguments may use the source lemma without repeating its proof.
 
-Source: arXiv:1804.04964, Section 3, Lemma lem:injective_union, lines
+Source: arXiv:1804.04964, Section 4, Lemma lem:injective_union, lines
 1322--1404 of `Papers/1804.04964/paper_normal.tex`. -/
 structure RegionInjectivityUnionClosure (κ : RegionInjectivityData V) : Prop where
   /-- The union of two injective finite vertex regions is injective. -/
@@ -83,7 +83,7 @@ This is the finite iteration of the source lemma used when the displayed
 regions \(R\), \(S\), and \(T\) are described as unions of smaller injective
 rectangles.
 
-Source: arXiv:1804.04964, Section 3, Lemma lem:injective_union and the
+Source: arXiv:1804.04964, Section 4, Lemma lem:injective_union and the
 examples following it, lines 1322--1430 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem RegionInjectivityUnionClosure.biUnion_injective
@@ -171,7 +171,7 @@ def regionUnionPart [Fintype V] (A B : Finset V) (i : Fin 4) : Finset V :=
 /-- Each vertex belongs to exactly one indexed part of the four-region
 decomposition.
 
-Source: arXiv:1804.04964, Section 3, Lemma lem:injective_union, lines
+Source: arXiv:1804.04964, Section 4, Lemma lem:injective_union, lines
 1322--1404: the proof blocks the tensor network into the four disjoint
 regions `A \ B`, `A ∩ B`, `B \ A`, and `(A ∪ B)ᶜ`. -/
 theorem regionUnionPart_exists_unique [Fintype V] (A B : Finset V) (v : V) :
@@ -271,7 +271,7 @@ omit [DecidableRel G.Adj] in
 /-- On a connected graph, a nonempty region different from the full vertex set
 has a boundary edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex` (the comparison regions are compared
 through their boundary bonds, which exist because the lattice is connected). -/
 theorem nonempty_regionBoundaryEdge_of_connected (hconn : G.Connected)

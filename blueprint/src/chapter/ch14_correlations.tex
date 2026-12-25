@@ -191,7 +191,7 @@ spectral decomposition, and quantitative decay bounds.
     \lean{MPSTensor.normalTensor_complement_spectralRadius_lt_one}
     \leanok
     \uses{def:nt_cpsv,def:transfer_map}
-    Let $A$ be normal in trace-preserving gauge, and let $\rho\succeq0$ satisfy
+    Let $A$ be normal in trace-preserving gauge, and let $\rho$ satisfy
     $\E_A(\rho)=\rho$ and $\tr\rho=1$. Then
     $\rho_{\spec}(\E_A-P)<1$, where $P(Z)=\tr(Z)\rho$.
 \end{lemma}
@@ -200,7 +200,7 @@ spectral decomposition, and quantitative decay bounds.
     Normality implies irreducibility and peripheral spectrum $\{1\}$.
     By the complementary transfer-map gap for primitive channels
     \cite[``Complementary transfer-map gap for primitive maps'']{QICLean2026Blueprint},
-    the nonzero positive fixed state $\rho$ satisfies $\rho_{\spec}(\E_A-P)<1$.
+    the trace-one fixed point $\rho$ satisfies $\rho_{\spec}(\E_A-P)<1$.
 \end{proof}
 
 \begin{lemma}[Physical correlation decay in trace-preserving gauge]%
@@ -216,8 +216,8 @@ spectral decomposition, and quantitative decay bounds.
         |C_{\mathrm{phys}}(X,Y;n)|\leq C_{XY}r^n.
         \label{eq:correlations_decay_bound}
     \end{align}
-    If $A$ is normal in trace-preserving gauge and $\rho\succeq0$ is a
-    normalized fixed state, one can choose a single rate
+    If $A$ is normal in trace-preserving gauge, $\E_A(\rho)=\rho$ and
+    $\tr\rho=1$, one can choose a single rate
     $\rho_{\spec}(\E_A-P)<r<1$ for every finite support and every pair of
     observables. Thus the fixed-point infinite-chain connected correlations
     decay exponentially, without a diagonalizability assumption.
@@ -300,8 +300,8 @@ for the transfer map $\E_A$.
     \lean{MPSTensor.exponential_convergence_of_primitive}
     \leanok
     \uses{thm:primitive_overlap}
-    Let $A$ be an injective, trace-preserving MPS tensor with positive
-    definite fixed point $\rho$, and let
+    Let $A$ be an injective, trace-preserving MPS tensor of positive bond
+    dimension with positive definite fixed point $\rho$, and let
     \begin{align}
         P(X)
          & = \frac{\tr(X)}{\tr(\rho)}\rho
@@ -335,8 +335,8 @@ for the transfer map $\E_A$.
     \lean{MPSTensor.correlation_length_bound}
     \leanok
     \uses{def:correlation_length,thm:exponential_convergence_primitive,def:injective}
-    For an injective trace-preserving MPS tensor, there exist
-    $C>0$ and $\xi>0$ such that, for all $n\ge 0$ and all
+    For an injective trace-preserving MPS tensor of positive bond dimension,
+    there exist $C>0$ and $\xi>0$ such that, for all $n\ge 0$ and all
     traceless $X\in\MN{D}$, i.e.\ $\tr(X)=0$,
     \begin{align}
         \|\E_A^n(X)\|
@@ -367,8 +367,8 @@ for the transfer map $\E_A$.
     \lean{MPSTensor.transfer_map_gap_of_injective}
     \leanok
     \uses{thm:transfer_operator_gap}
-    For an injective trace-preserving MPS tensor, there exists
-    $\delta>0$ such that every eigenvalue $\mu\ne 1$ of the
+    For an injective trace-preserving MPS tensor of positive bond dimension,
+    there exists $\delta>0$ such that every eigenvalue $\mu\ne 1$ of the
     transfer map satisfies $|\mu|\le 1-\delta$.
 \end{lemma}
 

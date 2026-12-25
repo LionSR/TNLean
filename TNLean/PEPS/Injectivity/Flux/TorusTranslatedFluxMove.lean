@@ -34,8 +34,8 @@ Source: SCP10, arXiv:1001.3807, Theorem 6.16, local source lines 2271–2305.
 **Scope restriction (finite-torus regular flux movement):** The horizontal
 period is at least four and the vertical period at least three, and the virtual
 action is regular. All starting positions, including both periodic seams, are
-allowed. No parent-Hamiltonian ground-space assertion is made. The remaining
-unrestricted lattice scope is recorded in
+allowed. No parent-Hamiltonian ground-space assertion is made. The operation
+on arbitrary finite graphs is `exists_unitary_regularTwoCyclePhysicalFluxMove`; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 

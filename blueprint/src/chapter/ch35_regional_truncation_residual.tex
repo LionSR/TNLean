@@ -35,3 +35,47 @@
     \cite[lines 909--960]{Arad2016RigorousRG}; the absolute clipping thresholds
     remain $e_j+u$ and $e_j+t$.
 \end{proof}
+
+\begin{lemma}[Truncating the sums on several consecutive regions]
+    \label{lem:consecutive_regional_truncation_residual}
+    \lean{TNLean.MPS.AreaLaw.exists_consecutive_regional_truncation_residual}
+    \leanok
+    \uses{thm:consecutive_regional_truncation_low}
+    Keep the cuts, the bond terms, the sums $A_j$ and the sum
+    $Y=\sum_{i\in J}h_i$ of
+    Lemma~\ref{thm:consecutive_regional_truncation_low}, on a chain with local
+    dimension $q\ge1$, and let $|J|\le C$. Let $e_j$ be the least eigenvalue of
+    $A_j$. One unit vector attains all the $e_j$. For $t\ge0$ and
+    $K\subseteq\{0,\ldots,m-1\}$ put
+    \begin{align}
+        B_K & =\sum_{j\in K}\bigl(\min(A_j,e_j+t)-e_j\Id\bigr)
+        +\sum_{j\notin K}(A_j-e_j\Id)+Y.
+        \label{eq:consecutive_truncated_sum}
+    \end{align}
+    Then $B_K\ge0$, its least eigenvalue lies in $[0,C]$, and
+    $\|B_K\|\le|K|t+\sum_{j\notin K}|I(k_j,k_{j+1})|+|J|$. If $E\le C$,
+    $\eta\ge0$ and $\eta+3C+1\le t$, then for all $K$ and $U$
+    \begin{align}
+        \bigl\|(B_\varnothing-B_K)|_{G_U}\bigr\|
+         & \le16\,C\,|K|\,e^{(3C-7)/8}e^{-(t-\eta)/8},
+         & G_U                                         & =\operatorname{ran}
+        \mathbf1_{(-\infty,E+\eta]}(B_U).
+        \label{eq:consecutive_truncation_residual}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:consecutive_regional_truncation_low}
+    The $A_j$ are supported on disjoint intervals, so the product of their
+    ground vectors attains all the minima. It is annihilated by $B_K-Y\ge0$, and
+    $0\le Y\le C\Id$. This gives the bounds on the least eigenvalue and the norm.
+
+    For the residual, $B_\varnothing-B_K=\sum_{j\in K}(A_j-\min(A_j,e_j+t))$.
+    Apply Lemma~\ref{thm:consecutive_regional_truncation_low} to each term with
+    $s=1/8$, $u=\eta+3C+1$ and $\varepsilon=E+\eta$. The denominator satisfies
+    $u-\varepsilon-2|J|=3C+1-E-2|J|\ge1$, so each term has norm at most
+    \begin{align*}
+        8e^{-(t-u)/8-1}\cdot2C
+         & =16\,C\,e^{(3C-7)/8}e^{-(t-\eta)/8}
+        \quad\text{on }G_U.
+    \end{align*}
+\end{proof}

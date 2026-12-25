@@ -87,14 +87,16 @@ pentagon locus of every fusion ring
               $l'\in\Fin{M_{e,x}^y}$, and all $\mu\in\Fin{N^f_{bc}}$,
               $\nu\in\Fin{N^e_{af}}$,
               \begin{align}
-                  \sum_{v,n,\eta,\chi'}
+                   & \sum_{v,n,\eta,\chi'}
                   L^{ab}_{wy,(z,i,j),(v,n,\eta)}\,L^{vc}_{xy,(w,n,k),(e,l',\chi')}\,
                   (F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}
-                   & = \sum_{l} L^{bc}_{xz,(w,j,k),(f,l,\mu)}\,L^{af}_{xy,(z,i,l),(e,l',\nu)}.
+                  \notag \\
+                   & \qquad = \sum_{l} L^{bc}_{xz,(w,j,k),(f,l,\mu)}\,L^{af}_{xy,(z,i,l),(e,l',\nu)}.
                   \label{eq:mpo_cap_mb_coupled_pentagon}
               \end{align}
               The \emph{multi-block coupled pentagon locus} is
-              $\mathcal P(F,M)=\{L\in\mathcal L(N,M)\mid L\text{ is invertible and solves }(\ref{eq:mpo_cap_mb_coupled_pentagon})\}$.
+              the set $\mathcal P(F,M)$ of all $L\in\mathcal L(N,M)$ that are
+              invertible and solve (\ref{eq:mpo_cap_mb_coupled_pentagon}).
         \item A gauge family $G\in\prod_{a,x,y}\GL_{M_{a,x}^y}(\C)$ acts on
               $L\in\mathcal L(N,M)$ by
               \begin{align}
@@ -327,7 +329,8 @@ pentagon locus of every fusion ring
               indices $(e,l',v,\eta,\chi')$ and $(e,l',f,\mu,\nu)$ by
               \begin{align}
                   (L_{\mathrm L}^{abc,xy})_{(z,w,i,j,k),(e,l',v,\eta,\chi')}
-                   & = \sum_n L^{ab}_{wy,(z,i,j),(v,n,\eta)}L^{vc}_{xy,(w,n,k),(e,l',\chi')}, &
+                   & = \sum_n L^{ab}_{wy,(z,i,j),(v,n,\eta)}L^{vc}_{xy,(w,n,k),(e,l',\chi')},
+                  \notag \\
                   (L_{\mathrm R}^{abc,xy})_{(z,w,i,j,k),(e,l',f,\mu,\nu)}
                    & = \sum_l L^{bc}_{xz,(w,j,k),(f,l,\mu)}L^{af}_{xy,(z,i,l),(e,l',\nu)},
                   \label{eq:mpo_cap_mb_tree_compositions}
@@ -500,12 +503,14 @@ pentagon locus of every fusion ring
                   T_{abc,w';(y,z,x,i,j,k),(y',z',x,i',j',k)},
                   \notag                                                               \\
                   \tau_z^w(Z)
-                   & = \sum_{f,x} w(f,x,z)\sum_{l} Z_{f,x;(z,l),(z,l)},              &
+                   & = \sum_{f,x} w(f,x,z)\sum_{l} Z_{f,x;(z,l),(z,l)},
+                  \notag                                                               \\
                   \tau_z^{(2),w}(P)
                    & = \tau_z^w\bigl(P_{\mathrm R}^w(P)\bigr),
                   \label{eq:mpo_cap_mb_weighted_block_trace}                           \\
                   \Phi^{v,w}(Z)
-                   & = \Bigl(\sum_u v_u^2\Bigr)^{-1}\sum_z v_z^2\,\tau_z^w(Z),       &
+                   & = \Bigl(\sum_u v_u^2\Bigr)^{-1}\sum_z v_z^2\,\tau_z^w(Z),
+                  \notag                                                               \\
                   \Phi^{(2),v,w}(P)
                    & = \Bigl(\sum_u v_u^2\Bigr)^{-1}\sum_z v_z^2\,\tau_z^{(2),w}(P).
                   \notag
@@ -592,8 +597,9 @@ pentagon locus of every fusion ring
     cyclicity. Under the weight-invariance condition, factoring the
     $t$-independent product $w(b,t,z)w(c,x,t)$ outside the $(t,j,k)$-trace sum
     collapses $\tau_z^{(2),w}(\widetilde\Delta_{L,K}(Z))$ to $\tau_z^w(Z)$.
-    Expanding $(P^\dagger P)_{bc,x;(z,t,j,k),(z,t,j,k)}=\sum|P_{bc,x;(z',t',j',k'),(z,t,j,k)}|^2$
-    with strictly positive active weights $v_z^2 w(b,t,z)w(c,x,t)>0$ gives
+    The diagonal entries of $P^\dagger P$ are the sums
+    $\sum|P_{bc,x;(z',t',j',k'),(z,t,j,k)}|^2$ over the primed indices, and the
+    active weights $v_z^2 w(b,t,z)w(c,x,t)$ are strictly positive; this gives
     faithfulness of $\Phi^{(2),v,w}$. For~(2), the six-step Kadison--Schwarz
     argument with $E(X)=P_{\mathrm R}^w(\widetilde\Delta_{L,L^\dagger}(X))$,
     $Z=E(X)$, and $D=\widetilde\Delta_{L,L^\dagger}(Z)-Z\otimes\mathbf 1$ yields
@@ -1030,9 +1036,11 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
     \begin{enumerate}
         \item $K(L)=K$, and the extended coproduct on the integral factorizes
               entrywise as
-              $(\widetilde\Delta_{L,K}(\Lambda))_{ab,x;(z,t,i,j),(z',t',i',j')}
-                  =\delta_{b,\bar a}\delta_{z,x}\delta_{z',x}
-                  (C_{a,x,t}(L))_{i,j}(B_{a,x,t'}(K))_{j',i'}$.
+              \begin{align*}
+                  (\widetilde\Delta_{L,K}(\Lambda))_{ab,x;(z,t,i,j),(z',t',i',j')}
+                   & =\delta_{b,\bar a}\delta_{z,x}\delta_{z',x}
+                  (C_{a,x,t}(L))_{i,j}(B_{a,x,t'}(K))_{j',i'}.
+              \end{align*}
         \item (\emph{Automatic Frobenius reciprocity}) For all $b\in\Fin{r}$ and
               $x,w\in\Fin{s}$,
               \begin{align}
@@ -1145,9 +1153,12 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
     \leanok
     \uses{thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mpo_cap_multi_block_coprod_props}
     For~(1), regauging $L\mapsto G\cdot L$ transforms the pairing blocks by
-    $C_{a,x,t}(G\cdot L)=(G_{e,x,x}^{-1})_{0,0}\,G_{a,t,x}\,C_{a,x,t}(L)\,G_{\bar a,x,t}^{\mathsf T}$
-    and
-    $B_{a,x,t}(K')=(G_{e,x,x})_{0,0}\,(G_{\bar a,x,t}^{-1})^{\mathsf T}\,B_{a,x,t}(K)\,G_{a,t,x}^{-1}$.
+    \begin{align*}
+        C_{a,x,t}(G\cdot L)
+         & =(G_{e,x,x}^{-1})_{0,0}\,G_{a,t,x}\,C_{a,x,t}(L)\,G_{\bar a,x,t}^{\mathsf T}, \\
+        B_{a,x,t}(K')
+         & =(G_{e,x,x})_{0,0}\,(G_{\bar a,x,t}^{-1})^{\mathsf T}\,B_{a,x,t}(K)\,G_{a,t,x}^{-1}.
+    \end{align*}
     In $B_{a,x,t}(K')C_{a,x,t}(G\cdot L)$, the unit-channel scalars
     $(G_{e,x,x})_{0,0}(G_{e,x,x}^{-1})_{0,0}=1$ and inner factor
     $G_{a,t,x}^{-1}G_{a,t,x}=\Id$ cancel identically, so transposing and
@@ -1172,11 +1183,19 @@ homotopy and full orbit clopenness inside the coupled-pentagon locus.
     to coassociativity of $\widetilde\Delta_{L,K}(\Lambda)$ gives
     $C_{a,y,z_1}(L)\,Q\,B_{a,y,z_2}(K)=\delta_{z_1,z_2}\delta_{j_1,j_2}\Id$ for
     the contraction kernel
-    $Q_{u_1,u_2}=\sum_{c,k_1,k_2}(\widetilde U_{c,y,x}(L))_{k_2,k_1}\sum_\mu
+    \begin{align*}
+        Q_{u_1,u_2}
+         & =\sum_{c,k_1,k_2}(\widetilde U_{c,y,x}(L))_{k_2,k_1}\sum_\mu
         L^{bc}_{yz_1}((x,j_1,k_1),(\bar a,u_1,\mu))\,
-        K^{bc}_{yz_2}((\bar a,u_2,\mu),(x,j_2,k_2))$.
+        K^{bc}_{yz_2}((\bar a,u_2,\mu),(x,j_2,k_2)).
+    \end{align*}
     Inverting $C_{a,y,z_1}(L)$ on the left and $B_{a,y,z_2}(K)$ on the right
-    yields $Q_{u_1,u_2}=\delta_{z_1,z_2}\delta_{j_1,j_2}(\widetilde U_{\bar a,y,z_1}(L))_{u_2,u_1}$,
+    yields
+    \begin{align*}
+        Q_{u_1,u_2}
+         & =\delta_{z_1,z_2}\delta_{j_1,j_2}
+        (\widetilde U_{\bar a,y,z_1}(L))_{u_2,u_1},
+    \end{align*}
     which expands directly into (\ref{eq:mpo_cap_mb_canonical_cointegral}).
     Evaluating (\ref{eq:mpo_cap_mb_canonical_cointegral}) at $X=\mathbf 1$ on an
     active entry $(b,t;z,j_0)$ with $M_{b,t}^z>0$ gives~(4).
@@ -1393,8 +1412,9 @@ rigidity and full $\GL$-orbit clopenness
         \item Define the \emph{weak-Hopf coproduct}
               $\Delta_{\mathcal H}:\mathcal H\to\mathcal H^{\otimes 2}$ by
               \begin{align}
-                  \Delta_{\mathcal H}(X)_{a,b;((z_1,y_1,i_1),(x_1,w_1,j_1)),((z_2,y_2,i_2),(x_2,w_2,j_2))}
-                   & = \delta_{z_1,w_1}\delta_{z_2,w_2}
+                   & \Delta_{\mathcal H}(X)_{a,b;((z_1,y_1,i_1),(x_1,w_1,j_1)),((z_2,y_2,i_2),(x_2,w_2,j_2))}
+                  \notag                                             \\
+                   & \quad = \delta_{z_1,w_1}\delta_{z_2,w_2}
                   \sum_{c,\mu,l_1,l_2}
                   L^{ab}_{x_1 y_1}((z_1,i_1,j_1),(c,l_1,\mu))
                   \notag                                             \\

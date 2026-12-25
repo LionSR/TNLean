@@ -8,13 +8,10 @@ module
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
-import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
+import TNLean.MPS.RFP.VirtualBondProjector
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
@@ -114,98 +111,6 @@ theorem AppendixBStructuralData.isInjective {A : MPTensor α (Fin D)}
   rw [← hAsum]
   exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
-private noncomputable def AppendixBStructuralData.reindexPhysical
-    {β : Type*} [Fintype β] [DecidableEq β]
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) (e : β ≃ α) :
-    AppendixBStructuralData (Kraus.reindexPhysical e A) where
-  X := hStruct.X
-  Λ := hStruct.Λ
-  U := Kraus.reindexPhysical e hStruct.U
-  hX_det := hStruct.hX_det
-  hΛ_pos := hStruct.hΛ_pos
-  hU_pair p q := by
-    simpa [Kraus.reindexPhysical] using
-      (e.sum_comp fun i ↦ star (hStruct.U i p.1 p.2) * hStruct.U i q.1 q.2).trans
-        (hStruct.hU_pair p q)
-  hA_eq i := hStruct.hA_eq (e i)
-
-private def reindexNSiteEquiv {β : Type*} (e : β ≃ α) (N : ℕ) :
-    NSiteSpace α N ≃ₗ[ℂ] NSiteSpace β N :=
-  LinearEquiv.funCongrLeft ℂ ℂ (Equiv.arrowCongr (Equiv.refl (Fin N)) e)
-
-omit [DecidableEq α] in
-private theorem parentInteraction_reindexPhysical_equiv
-    {β : Type*} [Fintype β] (e : β ≃ α) (A : MPTensor α (Fin D)) (N : ℕ) :
-    parentInteraction (Kraus.reindexPhysical e A) N =
-      (reindexNSiteEquiv e N).conj (parentInteraction A N) := by
-  classical
-  have hEuc := toEuclideanLin_toMatrix'_parentInteraction_reindexPhysical_equiv e A N
-  apply LinearMap.ext; intro ψ; funext σ
-  have hψ := congrArg (fun f : EuclideanSpace ℂ (Fin N → β) →ₗ[ℂ]
-      EuclideanSpace ℂ (Fin N → β) ↦ (f (WithLp.toLp 2 ψ)).ofLp σ) hEuc
-  simp only [toEuclideanLin_toMatrix'_parentInteraction, LinearEquiv.conj_apply_apply,
-    LinearIsometryEquiv.coe_toLinearEquiv, physicalReindexLinearIsometryEquiv_apply_apply] at hψ
-  have hsymm : (physicalReindexLinearIsometryEquiv e N).toLinearEquiv.symm (WithLp.toLp 2 ψ) =
-      WithLp.toLp 2 ((reindexNSiteEquiv e N).symm ψ) := by
-    apply PiLp.ext; intro τ
-    have h := congrArg (fun w : EuclideanSpace ℂ (Fin N → β) ↦ w.ofLp (fun j ↦ e.symm (τ j)))
-      ((physicalReindexLinearIsometryEquiv e N).toLinearEquiv.apply_symm_apply (WithLp.toLp 2 ψ))
-    change ((physicalReindexLinearIsometryEquiv e N).toLinearEquiv.symm (WithLp.toLp 2 ψ)).ofLp
-        (fun j ↦ e (e.symm (τ j))) = ψ (fun j ↦ e.symm (τ j)) at h
-    simp only [Equiv.apply_symm_apply] at h
-    exact h
-  rw [hsymm] at hψ
-  exact hψ
-
-omit [Fintype α] [DecidableEq α] in
-private theorem leftPairLift_conj_reindexNSiteEquiv
-    {β : Type*} (e : β ≃ α) (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
-    leftPairLift ((reindexNSiteEquiv e 2).conj Q) =
-      (reindexNSiteEquiv e 3).conj (leftPairLift Q) := by
-  apply LinearMap.ext; intro ψ; funext σ
-  change Q (fun ω ↦ ψ (replaceAXCfg σ (fun j ↦ e.symm (ω j)))) (fun j ↦ e (axPairCfg σ j)) =
-    Q (fun ω ↦ ψ (fun k ↦ e.symm (replaceAXCfg (fun j ↦ e (σ j)) ω k)))
-      (axPairCfg (fun j ↦ e (σ j)))
-  have harg : (fun ω ↦ ψ (replaceAXCfg σ (fun j ↦ e.symm (ω j)))) =
-      (fun ω ↦ ψ (fun k ↦ e.symm (replaceAXCfg (fun j ↦ e (σ j)) ω k))) := by
-    funext ω; congr 1; funext k
-    fin_cases k <;> simp [replaceAXCfg]
-  have hpt : (fun j ↦ e (axPairCfg σ j)) = axPairCfg (fun j ↦ e (σ j)) := rfl
-  rw [harg, hpt]
-
-omit [Fintype α] [DecidableEq α] in
-private theorem rightPairLift_conj_reindexNSiteEquiv
-    {β : Type*} (e : β ≃ α) (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
-    rightPairLift ((reindexNSiteEquiv e 2).conj Q) =
-      (reindexNSiteEquiv e 3).conj (rightPairLift Q) := by
-  apply LinearMap.ext; intro ψ; funext σ
-  change Q (fun β' ↦ ψ (replaceXBCfg σ (fun j ↦ e.symm (β' j)))) (fun j ↦ e (xbPairCfg σ j)) =
-    Q (fun β' ↦ ψ (fun k ↦ e.symm (replaceXBCfg (fun j ↦ e (σ j)) β' k)))
-      (xbPairCfg (fun j ↦ e (σ j)))
-  have harg : (fun β' ↦ ψ (replaceXBCfg σ (fun j ↦ e.symm (β' j)))) =
-      (fun β' ↦ ψ (fun k ↦ e.symm (replaceXBCfg (fun j ↦ e (σ j)) β' k))) := by
-    funext β'; congr 1; funext k
-    fin_cases k <;> simp [replaceXBCfg]
-  have hpt : (fun j ↦ e (xbPairCfg σ j)) = xbPairCfg (fun j ↦ e (σ j)) := rfl
-  rw [harg, hpt]
-
-omit [DecidableEq α] in
-/-- For any finite physical alphabet `α`, an Appendix B structural datum gives
-overlapping two-site commutation of the canonical parent interaction \(q_2(A)\).
-
-Source: arXiv:1606.00608, Theorem 3.11 and Appendix B, lines 543--578. -/
-theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    HasOverlappingTwoSiteCommutation (parentInteraction A 2) (parentInteraction A 2) := by
-  classical
-  refine ⟨parentInteraction_idempotent A 2, parentInteraction_idempotent A 2, ?_⟩
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  have hcomm' := (hStruct.reindexPhysical e).hasOverlappingTwoSiteCommutation.commute_lifts
-  rw [parentInteraction_reindexPhysical_equiv, leftPairLift_conj_reindexNSiteEquiv,
-    rightPairLift_conj_reindexNSiteEquiv, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-    ← LinearEquiv.conj_comp, ← LinearEquiv.conj_comp] at hcomm'
-  exact (reindexNSiteEquiv e 3).conj.injective hcomm'
-
 end MPSTensor
 
 end
@@ -215,25 +120,6 @@ section
 namespace MPSTensor
 
 variable {d D : ℕ}
-
-/-- The Appendix B structural datum gives commutation of adjacent translated
-length-two parent interactions on every periodic chain of length (N>2).
-
-Source: arXiv:1606.00608, Definition 3.9, source lines 517--524; Theorem 3.10,
-source lines 534--540; and the structural characterization and basic-vector
-form, source lines 543--578. -/
-theorem AppendixBStructuralData.adjacent_twoSite_parentRingInteraction_terms_commute
-    {A : MPSTensor d D} (hStruct : AppendixBStructuralData A)
-    {N : ℕ} (hN : 2 < N) (i : Fin N) :
-    haveI : NeZero N := ⟨by omega⟩;
-    Matrix.toLin' ((parentRingInteraction A 2 N).term i) *
-        Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) =
-      Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) *
-          Matrix.toLin' ((parentRingInteraction A 2 N).term i) :=
-  parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute
-    (term_two_three_zero_one_commute_of_overlapping_two_site_commutation A
-      hStruct.hasOverlappingTwoSiteCommutation)
-    (by omega) i
 
 /-- The Appendix B structural datum satisfies the nearest-neighbor commutation
 equations on every periodic chain of length (N>2).
@@ -245,8 +131,7 @@ theorem AppendixBStructuralData.isNNCPH
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A)
     {N : ℕ} (hN : 2 < N) :
     IsNNCPH A N :=
-  isNNCPH_of_adjacent_twoSite_commute (le_of_lt hN)
-    (hStruct.adjacent_twoSite_parentRingInteraction_terms_commute hN)
+  isNNCPH_of_hasOverlappingTwoSiteCommutation hStruct.hasOverlappingTwoSiteCommutation hN
 
 /-- A normal left-canonical renormalization fixed-point tensor has commuting
 length-two parent interactions on every periodic chain of length (N>2).

@@ -146,6 +146,16 @@ variable {d D : ℕ}
 
 /-! ### Expectations as traces of inserted transfer maps -/
 
+/-- The trace of a two-sided multiplication is the product of the two matrix traces,
+`tr(X ↦ M X K) = tr M · tr K`. -/
+theorem trace_mulLeft_comp_mulRight (M K : Matrix (Fin D) (Fin D) ℂ) :
+    LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
+      (LinearMap.mulLeft ℂ M ∘ₗ LinearMap.mulRight ℂ K) = Matrix.trace M * Matrix.trace K := by
+  rw [Matrix.linearMap_trace_eq_sum_apply_single]
+  simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
+    ← Matrix.mul_assoc, Matrix.entry_mul_single_mul, Matrix.trace, Finset.sum_mul_sum,
+    Matrix.diag_apply]
+
 /-- The expectation of an operator `O` on the chain in the vector `φ_N` is the
 trace of its inserted transfer map, `⟨φ_N|O|φ_N⟩ = tr E_O`. This is the trace
 formula for expectations in arXiv:2307.01696, Supplemental Material, proof of
@@ -155,18 +165,8 @@ theorem inner_mpvState_toEuclideanLin (A : MPSTensor d D) (N : ℕ)
     (O : Matrix (Cfg d N) (Cfg d N) ℂ) :
     ⟪mpvState A N, Matrix.toEuclideanLin O (mpvState A N)⟫_ℂ =
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) (physicalObservableTransfer A N O) := by
-  classical
-  have htr : ∀ M K : Matrix (Fin D) (Fin D) ℂ,
-      LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-        ((LinearMap.mulLeft ℂ M).comp (LinearMap.mulRight ℂ K)) =
-        Matrix.trace M * Matrix.trace K := by
-    intro M K
-    rw [Matrix.linearMap_trace_eq_sum_apply_single]
-    simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-      ← Matrix.mul_assoc, Matrix.entry_mul_single_mul, Matrix.trace, Finset.sum_mul_sum,
-      Matrix.diag_apply]
-  simp only [physicalObservableTransfer, map_sum, map_smul, htr, smul_eq_mul,
-    Matrix.trace_conjTranspose, RCLike.star_def]
+  simp only [physicalObservableTransfer, map_sum, map_smul, trace_mulLeft_comp_mulRight,
+    smul_eq_mul, Matrix.trace_conjTranspose, RCLike.star_def]
   simp only [PiLp.inner_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
     mpvState_apply, mpv_eq, coeff_eq, RCLike.inner_apply, Finset.sum_mul]
   rw [Finset.sum_comm]

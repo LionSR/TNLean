@@ -737,6 +737,11 @@ finite-range parent Hamiltonian of support size at most $16$.
 
 \begin{proof}\leanok
     \uses{lem:peps_two_by_two_plaquette_nogo_witness}
+    Compare the excitations of energy $4$. The fine Hamiltonian has too few of
+    them when $d\ge3$. For a circuit of depth one, single coarse excitations must
+    come from single fine excitations, and the energy of neighbouring pairs then
+    puts contradictory conditions on their positions in the block.
+
     Assume (\ref{eq:peps_plaquette_nogo_eq}). By
     Lemma~\ref{lem:peps_two_by_two_plaquette_nogo_witness}, both
     $H_f^{\mathrm{plaq}}$ and $H_c^{\mathrm{plaq}}$ are diagonal with entries
@@ -1143,8 +1148,8 @@ Theorems~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary},
 \ref{thm:peps_two_by_two_disorder_removal}, and
 \ref{thm:peps_two_by_two_excited_spectrum} eliminate the coarse-period,
 ambient-unitary, boundary-condition, homogeneous-tensor, and excited-spectrum
-parent-Hamiltonian restrictions. The only remaining qualifications to
-\cite[Observation~6.6]{Schuch2010PEPS} (nonregular representations and
-approximate renormalization schemes) are recorded in
+parent-Hamiltonian restrictions of
+\cite[Observation~6.6]{Schuch2010PEPS}. The comparison with the source is
+recorded in
 \cite{gap:scp10_two_by_two_regular_fixed_point} and
 \cite{gap:scp10_twisted_two_by_two_regular_fixed_point}.
