@@ -1,12 +1,10 @@
 \subsection{Fixed points with time reversal and reflection}
 \label{sec:spt_mixed_fixed_points}
 
-The two conjugation actions in the classification have different origins
-\cite[Section~III.A, local TeX lines~1120--1130]{Cirac2021Matrix}.
-With $t,r:G\to\mathbb Z_2$ denoting the time-reversal and reflection parities
-and $C_p$ denoting complex conjugation at odd parity and the identity at even
-parity, scalar phases transform with $\beta=t$, whereas virtual matrices
-transform with $\alpha=t+r$.
+Let $t,r:G\to\mathbb Z_2$ be the time-reversal and reflection parities,
+and let $C_p$ be complex conjugation at odd parity and the identity at even
+parity. Scalar phases transform with $\beta=t$, whereas virtual matrices
+transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cirac2021Matrix}.
 
 \begin{definition}[Mixed symmetry of tensor letters]
     \label{def:spt_mixed_tensor_symmetry}
@@ -79,10 +77,10 @@ transform with $\alpha=t+r$.
     when $t(g)=1$ and reversal of the physical site order when $r(g)=1$.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugation commutes with transpose. Transpose reverses the two outer
-    factors of $X^\dagger M X$, giving the additional virtual conjugation.
-    Expanding the finite physical sums proves the composition law. Applying
-    the ordered-product identity and taking the trace gives the chain action.
+    Conjugation commutes with transposition, which exchanges the two outer
+    factors of $X^\dagger M X$ and so conjugates them once more.
+    The physical sums are finite, which gives the composition law. For the chain, take
+    the trace of the reversed product.
 \end{proof}
 
 \begin{lemma}[Mixed-symmetry dimer fixed points]
@@ -109,10 +107,7 @@ transform with $\alpha=t+r$.
     $A^{(a,b)}=D^{-1/2}\ket a\bra b$ is injective and has a rank-one
     idempotent transfer map. Let $P$ swap the two physical dimer factors and
     define
-    \begin{align}
-        U(g) & =\phi(g)(\overline{X_g}\otimes X_g)P^{r(g)}.
-        \label{eq:spt_mixed_fixed_point_action}
-    \end{align}
+    $U(g)=\phi(g)(\overline{X_g}\otimes X_g)P^{r(g)}$.
     Then every $U(g)$ is unitary, $U(1)=\Id$, and
     $U(gh)=U(g)C_{t(g)}(U(h))$. The tensor has the mixed symmetry
     $S_g(A)^i=\phi(g)X_g^\dagger A^iX_g$. Its periodic $N$-site vector
@@ -123,9 +118,7 @@ transform with $\alpha=t+r$.
     character has the same class $[\omega]\in H^2_{t+r}(G,\mathrm U(1))$.
 \end{lemma}
 \begin{proof}\leanok
-    The coefficient of $E_{xy}$ in $X_g^\dagger E_{ab}X_g$ is
-    $\overline{(X_g)_{ax}}(X_g)_{by}$. Swapping the two column indices of
-    $U(g)$ compensates for transposition of the tensor letter: for $r(g)=1$ the lower
+    For $r(g)=1$ the lower
     crossing is the transposed letter, the upper one is $P$, and
     \begin{tnmath}
         \[ S_g(A) = \frac{\phi(g)}{\sqrt D}\,\tn{ \bar X_g : gate & X_g : gate \\ \times & \\ \times & \\ \lrcorner & \llcorner }
@@ -133,12 +126,11 @@ transform with $\alpha=t+r$.
             = \frac{\phi(g)}{\sqrt D}\,\tn{ X_g^\dagger & \lrcorner & \llcorner & X_g } \]
     \end{tnmath}
     For $r(g)=0$ both crossings are absent; the letters are real, so $C_{t(g)}$ does not change them.
-    This proves the local symmetry directly. The matrix-unit letters are linearly
-    independent, so composing local symmetries proves the physical group law:
+    The matrix-unit letters are linearly
+    independent, so the composition of the local symmetries gives the physical group law:
     the virtual factor $\omega(g,h)$ cancels with its conjugate.
-    Unitarity follows from the tensor product and permutation factors.
-    The gauges cancel around a periodic chain, leaving $\phi(g)^N$.
-    Finally injectivity makes two implementing gauges scalar multiples of
-    each other. Unitarity makes those scalars phases, and their twisted
-    coboundary identifies the circle-coefficient cohomology classes.
+    The factors of $U(g)$ are unitary, and
+    the gauges cancel around a periodic chain, leaving $\phi(g)^N$.
+    By injectivity two unitary implementing gauges differ by phases, whose twisted
+    coboundary relates their factor systems.
 \end{proof}

@@ -1,33 +1,31 @@
 \chapter{Parent Hamiltonians and the intersection property}\label{ch:parent_hamiltonian}
 
-Following~\cite{PerezGarcia2007Matrix,Cirac2021Matrix}, for a
-translation-invariant matrix product state with tensor $A$, the \emph{parent
-    Hamiltonian} is the translation-invariant sum of local terms, each the
-orthogonal projector onto the complement of the length-$L$ local space
-$G_L(A)=\operatorname{im}(\Gamma_L)$ with
-$\Gamma_L(X)(\sigma)=\tr(A^\sigma X)$. On $N$ sites, the state space is
-identified with functions $\{0,\ldots,d{-}1\}^N\to\C$ on the computational
-basis.
-
 \begin{tntensors}
     \tndeclare{A}{mps, gray}
     \tndeclare{h}{gate, green, wide=3}        % a term of the parent Hamiltonian, above the sites on which it acts
 \end{tntensors}
 
-In pictures, a vector of the local space has one boundary matrix on the bond that closes the ring, and a term $h$ of the
-Hamiltonian annihilates the state, because the tensors outside of its interval are such a boundary matrix:
+Following~\cite{PerezGarcia2007Matrix,Cirac2021Matrix}, the \emph{parent
+    Hamiltonian} of a translation-invariant matrix product state with tensor $A$
+is the translation-invariant sum of local terms $h$, each the
+orthogonal projector onto the complement of the length-$L$ local space
+$G_L(A)=\operatorname{im}(\Gamma_L)$. A vector of $G_L(A)$ has one boundary
+matrix on the bond that closes the ring, and $h$ annihilates the state, because
+the tensors outside of its interval are such a boundary matrix:
 \begin{tnmath}
     \[ \Gamma_L(X) = \tn[trace]{ A & A & \cdots & A & X } \qquad\qquad
         \tn[trace]{ & h & & & & \\ A & A & \cdots & A & A & \cdots } = 0 \]
 \end{tnmath}
+On $N$ sites, the state space is identified with functions
+$\{0,\ldots,d{-}1\}^N\to\C$ on the computational basis.
 
-This chapter defines the local ground spaces and the parent Hamiltonian. It
-proves the projector estimate of Fannes, Nachtergaele and
+This chapter proves the projector estimate of Fannes, Nachtergaele and
 Werner~\cite{Fannes1992Finitely} for the local ground spaces of primitive
 tensors, in the geometric form used by Nachtergaele~\cite{Nachtergaele1996Spectral}
 (Theorem~\ref{thm:primitive_fnw_projector_defect_geometric}), and the
 intersection property
 $G_L^{\mathrm{left}}\cap G_L^{\mathrm{right}}=G_{L+1}(A)$ for injective
-tensors (Theorem~\ref{thm:ground_space_iff}). The next chapter uses the intersection property to prove uniqueness of the periodic ground state.
+tensors (Theorem~\ref{thm:ground_space_iff}), from which the next chapter
+derives uniqueness of the periodic ground state.
 
 \input{chapter/ch13_parent_hamiltonian_injective_ground_spaces}

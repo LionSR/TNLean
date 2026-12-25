@@ -64,48 +64,31 @@ The last three are the pictures
 
 In canonical form, two translation-invariant tensors decompose into normal
 blocks as
-\begin{align}
-    A^i
-     & = \bigoplus_{j=1}^{g} \mu_j A_j^i,
-    \label{eq:intro_canonical_form_a}     \\
-    B^i
-     & = \bigoplus_{k=1}^{h} \nu_k B_k^i.
-    \label{eq:intro_canonical_form_b}
-\end{align}
-so that
 \begin{tnmath}
-    \begin{align*}
-        \tn[trace]{ A & A & \cdots & A } & = \sum_{j=1}^{g}\mu_j^N\,\tn[trace]{ A_j & A_j & \cdots & A_j } \\
+    \begin{align}
+        \tn{ A } & = \bigoplus_{j=1}^{g} \mu_j\,\tn{ A_j } &
+        \tn[trace]{ A & A & \cdots & A } & = \sum_{j=1}^{g}\mu_j^N\,\tn[trace]{ A_j & A_j & \cdots & A_j }
+        \label{eq:intro_canonical_form_a} \\
+        \tn{ B } & = \bigoplus_{k=1}^{h} \nu_k\,\tn{ B_k } &
         \tn[trace]{ B & B & \cdots & B } & = \sum_{k=1}^{h}\nu_k^N\,\tn[trace]{ B_k & B_k & \cdots & B_k }
-    \end{align*}
+        \label{eq:intro_canonical_form_b}
+    \end{align}
 \end{tnmath}
 If $\ket{V^{(N)}(A)}=\ket{V^{(N)}(B)}$ for every positive chain
 length~$N$, then the bases of normal tensors in
 (\ref{eq:intro_canonical_form_a}) and (\ref{eq:intro_canonical_form_b}) have
-the same size. After relabelling the
-blocks of $B$, each matched pair satisfies
-\begin{align}
-    B_j^i
-     & = \zeta_j X_j A_j^i X_j^{-1},
-    \label{eq:intro_matched_pair_gauge}
-\end{align}
-for some invertible matrix $X_j$ and nonzero scalar $\zeta_j$:
+the same size and, after relabelling the blocks of $B$, there are invertible matrices $X_j$ and nonzero scalars $\zeta_j$
+with
 \begin{tnmath}
-    \[ \tn[trace]{ A & \cdots & A } = \tn[trace]{ B & \cdots & B } \text{ for all } N
-        \quad\Longrightarrow\quad \tn{ B_j } = \zeta_j\,\tn{ X_j & A_j & X_j^{-1} }. \]
+    \begin{equation}
+        \tn{ B_j } = \zeta_j\,\tn{ X_j & A_j & X_j^{-1} } \label{eq:intro_matched_pair_gauge}
+    \end{equation}
 \end{tnmath}
 The equal
 case compares the coefficient power sums attached to the relabelled bases. The
 block gauges in (\ref{eq:intro_matched_pair_gauge}) and the weight
 comparison then combine into a single gauge conjugacy of the two weighted
-block-diagonal tensors in (\ref{eq:intro_canonical_form_a})
-and (\ref{eq:intro_canonical_form_b}). For a single injective block this
-reduces to the conclusion $B^i = X A^i X^{-1}$ for all physical
-indices $i$, the single-block specialization of
-(\ref{eq:intro_matched_pair_gauge}):
-\begin{tnmath}
-    \[ \tn{ B } = \tn{ X & A & X^{-1} } \]
-\end{tnmath}
+block-diagonal tensors. For a single injective block it is \tninline{ \tn{ B } = \tn{ X & A & X^{-1} } }.
 
 Chapters~\ref{ch:mps}--\ref{ch:ft_proof} carry out this argument.
 Chapter~\ref{ch:mps} fixes the matrix product vector notation, word
@@ -114,8 +97,7 @@ site-periodic tensor families. Chapter~\ref{ch:single} proves the
 single-block theorem by trace pairings, linear extension, simplicity of matrix
 algebras, and Skolem--Noether. Chapters~\ref{ch:qpf}
 and~\ref{ch:spectral} develop the Perron--Frobenius and
-overlap-decay tools used to control normal blocks. The general theory of
-Schwarz inequalities and multiplicative domains is developed in the companion
+overlap-decay tools used to control normal blocks; Schwarz inequalities and multiplicative domains are in the companion
 quantum-channel volume~\cite[Chapter ``Schwarz inequalities and multiplicative
     domains'']{QICLean2026Blueprint}. Chapters~\ref{ch:wielandt} and~\ref{ch:canonical}
 establish the blocking, primitivity, irreducibility, and canonical-form reductions.

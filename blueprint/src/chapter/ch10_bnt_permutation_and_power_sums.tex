@@ -1,10 +1,8 @@
 \section{Permutation rigidity for bases of normal tensors}
 
-When two bases of normal tensors generate the same MPV subspace for all
-sufficiently large positive lengths, the blocks must agree up to a permutation
-and per-block gauge phases. The argument compares the overlaps of one
-family with the other: a vector in the span of an asymptotically orthonormal
-family cannot be asymptotically orthogonal to all its members.
+A vector in the span of an asymptotically orthonormal
+family cannot be asymptotically orthogonal to all its members, so two bases of normal tensors that generate the same
+subspace at all large lengths agree up to a permutation and gauge phases.
 
 \begin{lemma}[Permutation rigidity for equal block counts]
     \label{thm:bnt_perm_same_card}
@@ -49,22 +47,19 @@ family cannot be asymptotically orthogonal to all its members.
     Let $(A_j)_{j=1}^{g_A}$ and $(B_k)_{k=1}^{g_B}$ be two
     families of injective tensors of positive bond dimension satisfying the TP normalization
     \begin{tnmath}
-        \[ \sum_i (A_j^i)^\dagger A_j^i = \tn{ ( & A_j \\ & \bar A_j } = \tn{ ( } \qquad\quad
-            \sum_i (B_k^i)^\dagger B_k^i = \tn{ ( & B_k \\ & \bar B_k } = \tn{ ( }\,, \]
+        \[ \tn{ ( & A_j \\ & \bar A_j } = \tn{ ( }, \qquad\qquad \tn{ ( & B_k \\ & \bar B_k } = \tn{ ( }\,, \]
     \end{tnmath}
-    whose self-overlaps
-    converge to~$1$ and whose cross-overlaps within each
-    family converge to~$0$:
+    whose overlaps satisfy
     \begin{tnmath}
-        \[ \tn[trace]{ A_j & \cdots & A_j \\ \bar A_\ell & \cdots & \bar A_\ell } \longrightarrow \delta_{j\ell} \qquad\qquad
+        \[ \tn[trace]{ A_j & \cdots & A_j \\ \bar A_\ell & \cdots & \bar A_\ell } \longrightarrow \delta_{j\ell}, \qquad\qquad
             \tn[trace]{ B_k & \cdots & B_k \\ \bar B_m & \cdots & \bar B_m } \longrightarrow \delta_{km}. \]
     \end{tnmath}
     If, for all sufficiently large system sizes~$N$,
-    \begin{align}
+    \begin{align*}
         \spn_{\C}\{\ket{V^{(N)}(A_j)} : 1 \le j \le g_A\}
          & =
-        \spn_{\C}\{\ket{V^{(N)}(B_k)} : 1 \le k \le g_B\}, \notag
-    \end{align}
+        \spn_{\C}\{\ket{V^{(N)}(B_k)} : 1 \le k \le g_B\},
+    \end{align*}
     then $g_A = g_B$, and there is a permutation $\pi$ of the common
     block index set such that $A_j$ and $B_{\pi(j)}$ have the same bond
     dimension and are gauge-phase equivalent for each~$j$.
@@ -72,39 +67,20 @@ family cannot be asymptotically orthogonal to all its members.
 
 \begin{proof}\leanok\uses{lem:bnt_finite_index_overlap_orthonormal_li,thm:bnt_perm_same_card}
     By Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li}, both families are
-    linearly independent for all sufficiently large $N$. For $N$ large
-    enough that both families are linearly independent and the assumed span
-    equality holds, the common span has the same dimension when computed
-    from the $A$-family or the $B$-family, so $g_A = g_B$. After identifying
-    the two index sets, Lemma~\ref{thm:bnt_perm_same_card} yields the
-    permutation conclusion.
+    linearly independent for all sufficiently large $N$, so $g_A$ and $g_B$ are both the dimension of the common span.
+    Apply Lemma~\ref{thm:bnt_perm_same_card}.
 \end{proof}
 
-The asymptotic orthonormality of overlaps matches the blocks up to a
-permutation and gauge phases. Section~\ref{sec:sector_bnt_strong_match}
+Section~\ref{sec:sector_bnt_strong_match}
 establishes the exact sector counterpart used in the Fundamental Theorem
 (Chapter~\ref{ch:ft_proof}).
 
-The overlap dichotomy also shows that the MPV states of distinct normal
-blocks are non-proportional at arbitrarily large lengths, which enters the
-exact sector matching.
-
 \section{Newton--Girard identities and power-sum recovery}
 
-The coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^N$ that appear in the
-two-layer BNT expansion are power sums of the copy weights. Recovering the
-individual weights from these sums is a Newton--Girard problem: equal power sums
-determine equal characteristic polynomials, hence equal multisets of roots.
-
-In the general matrix statement,
-the corresponding theorem in the companion quantum-channel volume~\cite[``Newton--Girard trace recursion'']{QICLean2026Blueprint} identifies a characteristic polynomial
-from the first $n$ power-sum traces.
-
-The matched-sector comparison below applies the power-sum identities to a single
-matched pair, after the BNT permutation and phase gauges have identified which
-basis tensors are compared: the coefficient $\sum_q \mu_{j,q}^N$ then equals
-$\sum_q (\nu_{j,q} e^{i\phi_j})^N$, and Newton--Girard recovers the weight
-multiset with multiplicity.
+The coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^N$ of the BNT expansion are power sums of the copy weights. Equal power sums
+determine equal characteristic polynomials, hence equal multisets of roots; for a matrix, the first $n$ power-sum traces
+determine the characteristic polynomial~\cite[``Newton--Girard trace recursion'']{QICLean2026Blueprint}. For a pair of
+matched sectors with phase $e^{i\phi_j}$ the identity is $\sum_q \mu_{j,q}^N=\sum_q (\nu_{j,q} e^{i\phi_j})^N$.
 
 % CPSV16 Lemma A.5 (`Lem:app_simple`), lines 1155--1163.
 % Applied to the nonzero coefficients of a canonical form; the nonzero
@@ -134,13 +110,13 @@ multiset with multiplicity.
 
 \begin{proof}
     \leanok
-    Applying the finite-range Newton--Girard theorem to $\diag(\alpha)$ and
-    $\diag(\beta)$ extracts the roots of $\prod_i (X - \alpha_i)$ and
-    $\prod_i (X - \beta_i)$. For unequal cardinalities, padding both lists with
-    zeros to length $\max(m,n)$ gives padded-zero counts $\max(m,n)-m$ and
-    $\max(m,n)-n$ under the nonzero hypothesis, forcing $m=n$. Without that
-    hypothesis, deleting the zero entries first leaves the positive-$N$ power
-    sums unchanged, and the equality at $N=0$ gives $x_a=x_b$.
+    Apply the finite-range Newton--Girard theorem to $\diag(\alpha)$ and
+    $\diag(\beta)$: the characteristic polynomials $\prod_i (X - \alpha_i)$ and
+    $\prod_i (X - \beta_i)$ are equal. For unequal cardinalities, pad both lists with
+    zeros to length $\max(m,n)$; without zero entries, the numbers $\max(m,n)-m$ and
+    $\max(m,n)-n$ of padded zeros agree, so $m=n$. Without that
+    hypothesis, delete the zero entries first, which leaves the power
+    sums with $N>0$ unchanged; the equality at $N=0$ gives $x_a=x_b$.
 \end{proof}
 
 \begin{corollary}[A nonzero finite family has a nonvanishing power sum]
@@ -159,8 +135,6 @@ multiset with multiplicity.
 \begin{proof}
     \leanok
     \uses{thm:bounded_power_sum_multiset}
-    Suppose that every power sum with $1\leq N\leq m$ vanishes. Comparing
-    $\lambda_0,\ldots,\lambda_{m-1}$ with the empty family in
-    Lemma~\ref{thm:bounded_power_sum_multiset} gives $m=0$, contradicting
-    $m\geq 1$.
+    If all these power sums vanished, Lemma~\ref{thm:bounded_power_sum_multiset}, for $\lambda_0,\ldots,\lambda_{m-1}$ and
+    the empty family, would give $m=0$.
 \end{proof}

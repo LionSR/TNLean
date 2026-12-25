@@ -7,17 +7,13 @@
     \uses{def:mps_tensor}
     Let $A$ be a tensor of bond dimension $D$ and let $\Lambda\in\MN{D}$.
     For words $s,t$ of length $N$, define the physical matrix
-    \begin{align}
-        (\varrho_N(A,\Lambda))_{s,t}
-         & :=\tr(\Lambda A_sA_t^\dagger),
-        \qquad A_s=A_{s_0}\cdots A_{s_{N-1}}.
-        \label{eq:stationary_density_entries}
-    \end{align}
-    The word $s$ stands above and $t$ below; the virtual indices are closed with $\Lambda$ on the left:
     \begin{tnmath}
-        \[ (\varrho_N(A,\Lambda))_{s,t} = \tn{ (\Lambda & A^{[N]} : up=s, down=none & ) \\ & \bar A^{[N]} : down=t, up=none & }
-            = \tn{ (\Lambda & A : up=s_0, down=none & \cdots & A : up=s_{N-1}, down=none & ) \\
-                & \bar A : down=t_0, up=none & \cdots & \bar A : down=t_{N-1}, up=none & } \]
+        \begin{align}
+            (\varrho_N(A,\Lambda))_{s,t} := \tr(\Lambda A_sA_t^\dagger)
+            & = \tn{ (\Lambda & A^{[N]} : up=s, down=none & ) \\ & \bar A^{[N]} : down=t, up=none & } \label{eq:stationary_density_entries} \\
+            & = \tn{ (\Lambda & A : up=s_0, down=none & \cdots & A : up=s_{N-1}, down=none & ) \\
+                & \bar A : down=t_0, up=none & \cdots & \bar A : down=t_{N-1}, up=none & } \notag
+        \end{align}
     \end{tnmath}
 \end{definition}
 
@@ -34,11 +30,8 @@
 
 \begin{proof}
     \leanok
-    For matrices $B,C$ indexed by the same letters, the entry $(s,t)$ of
-    $P_BP_C^\dagger$ is $\sum_{a,b}(B_s)_{ab}\overline{(C_t)_{ab}}
-        =\tr(B_sC_t^\dagger)$. Multiplying by $K$ on the right replaces each
-    $B_s$ by $\Lambda A_s$, so in (\ref{eq:stationary_density_entries}) the
-    entry $(s,t)$ of $P_NKP_N^\dagger$ equals $\tr(\Lambda A_sA_t^\dagger)$.
+    $(P_NKP_N^\dagger)_{s,t}=\sum_{a,b}(\Lambda A_s)_{ab}\overline{(A_t)_{ab}}=\tr(\Lambda A_sA_t^\dagger)$, which is
+    (\ref{eq:stationary_density_entries}).
 \end{proof}
 
 \begin{lemma}[Stationary density expectation of a physical observable]
@@ -47,27 +40,18 @@
     \leanok
     \uses{def:stationary_physical_block_density,def:physical_observable_transfer}
     For every physical block operator $O$, with no Hermitian assumption,
-    \begin{align}
-        \tr(\varrho_N(A,\Lambda)O)
-         & =\tr\!\left(\Lambda\,\E_O^{[N]}(\Id)\right),
-        \label{eq:stationary_density_observable}        \\
-        \E_O^{[N]}(X)
-         & =\sum_{s,t}O_{t,s}A_sXA_t^\dagger.
-        \notag
-    \end{align}
     \begin{tnmath}
-        \[ \tr(\varrho_N(A,\Lambda)O) = \tn{ (\Lambda : tall=3 & A^{[N]} & ) : tall=3 \\ & O & \\ & \bar A^{[N]} & } \qquad\qquad
-            \E_O^{[N]}(X) = \tn{ A^{[N]} & X) : tall=3 \\ O & \\ \bar A^{[N]} & } \]
+        \begin{equation}
+            \tr(\varrho_N(A,\Lambda)O) = \tn{ (\Lambda : tall=3 & A^{[N]} & ) : tall=3 \\ & O & \\ & \bar A^{[N]} & }
+            =\tr\!\left(\Lambda\,\E_O^{[N]}(\Id)\right), \qquad\quad
+            \E_O^{[N]}(X) = \tn{ A^{[N]} & X) : tall=3 \\ O & \\ \bar A^{[N]} & } \label{eq:stationary_density_observable}
+        \end{equation}
     \end{tnmath}
-    Thus the physical density represents the same block-observable
-    functional as the stationary transfer contraction.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Expanding $\tr(\varrho_NO)=\sum_{s,t}(\varrho_N)_{s,t}O_{t,s}$ and
-    substituting (\ref{eq:stationary_density_entries}) yields
-    (\ref{eq:stationary_density_observable}) by linearity of the trace.
+    Join the open legs of (\ref{eq:stationary_density_entries}) by $O$: $\tr(\varrho_NO)=\sum_{s,t}(\varrho_N)_{s,t}O_{t,s}$.
 \end{proof}
 
 \begin{lemma}[Normalization and consistency of stationary densities]
@@ -83,8 +67,7 @@
     Suppose $\Lambda\geq0$, $\tr\Lambda=1$, $\E_A(\Id)=\Id$, and
     $\E_A^*(\Lambda)=\Lambda$. Then each $\varrho_N(A,\Lambda)$ is positive
     semidefinite, has trace one, and has rank at most $D^2$.
-    For words $s,t$ of length $N$, tracing out either end gives
-    $\sum_i(\varrho_{N+1})_{si,ti}=(\varrho_N)_{s,t}$ and $\sum_i(\varrho_{N+1})_{is,it}=(\varrho_N)_{s,t}$:
+    Tracing out either end gives the density of one site less:
     \begin{tnmath}
         \[ \tn{ (\Lambda & A^{[N]} : up=s, down=none & A & ) \\ & \bar A^{[N]} : down=t, up=none & \bar A & }
             = \tn{ (\Lambda & A^{[N]} : up=s, down=none & ) \\ & \bar A^{[N]} : down=t, up=none & }
@@ -96,9 +79,8 @@
     \leanok
     \uses{lem:stationary_density_factorization}
     Positivity and the rank bound follow from $\varrho_N=P_NKP_N^\dagger$
-    with $K\geq0$ on the $D^2$-dimensional virtual pair space. Its trace is
-    $\tr(\Lambda\E_A^N(\Id))=1$. The sums over the last and over the first letter in
-    (\ref{eq:stationary_density_entries}) are $\sum_i A_iA_i^\dagger=\Id$ and $\sum_iA_i^\dagger\Lambda A_i=\Lambda$:
+    with $K\geq0$ on a space of dimension $D^2$. Its trace is
+    $\tr(\Lambda\E_A^N(\Id))=1$. The last and the first letter are summed with
     \begin{tnmath}
         \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \qquad\qquad \tn{ (\Lambda & A \\ & \bar A } = \tn{ (\Lambda \\ } \]
     \end{tnmath}
@@ -138,33 +120,25 @@
     $P_N^B(s,(a,b))=(B_s)_{ab}$,
     $G_N=(P_N^A)^\dagger P_N^B$, and
     $K=\Lambda^{\mathsf T}\otimes\Id_D$. Then
-    \begin{align}
-        \tr\!\left(\varrho_N(A,\Lambda)\varrho_N(B,\Lambda)\right)
-         & =\tr(KG_NKG_N^\dagger),
-        \label{eq:stationary_density_overlap}           \\
-        (G_N)_{(a,b),(c,e)}
-         & =\bigl[\E_{BA}^N(\ketbra{e}{b})\bigr]_{c,a},
-        \qquad \E_{BA}(X)=\sum_iB_iXA_i^\dagger.
-        \label{eq:stationary_density_mixed_gram}
-    \end{align}
-    In particular, if $\E_{BA}^N(X)\to0$ for every $X\in\MN{D}$,
-    then the overlap in (\ref{eq:stationary_density_overlap}) tends to zero.
-    The contraction has four factors on the fixed virtual pair space, whose index is drawn as a heavy line:
     \begin{tnmath}
-        \[ \tr\bigl(\varrho_N(A,\Lambda)\varrho_N(B,\Lambda)\bigr) = \tn[trace, bond[heavy]]{ K & G_N & K & G_N^\dagger } \qquad
-            (G_N)_{(a,b),(c,e)} = \tn{ B : left=c & \cdots & B : right=e \\ \bar A : left=a & \cdots & \bar A : right=b } \]
+        \begin{align}
+            \tr\bigl(\varrho_N(A,\Lambda)\varrho_N(B,\Lambda)\bigr) & =\tr(KG_NKG_N^\dagger)
+            = \tn[trace, bond[heavy]]{ K & G_N & K & G_N^\dagger } \label{eq:stationary_density_overlap} \\
+            (G_N)_{(a,b),(c,e)} & = \tn{ B : left=c & \cdots & B : right=e \\ \bar A : left=a & \cdots & \bar A : right=b }
+            =\bigl[\E_{BA}^N(\ketbra{e}{b})\bigr]_{c,a}, \label{eq:stationary_density_mixed_gram}
+        \end{align}
     \end{tnmath}
+    where $\E_{BA}(X)=\sum_iB_iXA_i^\dagger$ and the heavy line is the virtual pair $\C^D\otimes\C^D$.
+    In particular, if $\E_{BA}^N(X)\to0$ for every $X\in\MN{D}$,
+    then the overlap (\ref{eq:stationary_density_overlap}) tends to zero.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:stationary_density_factorization}
-    Cyclicity of the trace moves the physical factors in
-    $\tr(P_N^AK(P_N^A)^\dagger P_N^BK(P_N^B)^\dagger)$ onto the virtual
-    pair space. Expanding the mixed transfer iterate gives
-    (\ref{eq:stationary_density_mixed_gram}). Since all factors in
-    (\ref{eq:stationary_density_overlap}) have dimension $D^2$, entrywise
-    decay of $G_N$ forces the scalar overlap to vanish.
+    By cyclicity of the trace,
+    $\tr(P_N^AK(P_N^A)^\dagger P_N^BK(P_N^B)^\dagger)=\tr(KG_NKG_N^\dagger)$. All four factors have the fixed dimension
+    $D^2$, so $G_N\to0$ forces the overlap to vanish.
 \end{proof}
 
 \begin{lemma}[Physical density covariance]

@@ -1,7 +1,6 @@
 \chapter{Peripheral channel structure and transfer-operator gaps}\label{ch:spectral}
 
-The spectral theory of finite-dimensional quantum channels and MPS transfer maps
-rests on two principal structures, following Pérez-García et
+Two structures of finite-dimensional quantum channels and MPS transfer maps are used, following Pérez-García et
 al.~\cite{PerezGarcia2007Matrix} and Wolf~\cite{Wolf2012Quantum}: the peripheral
 spectrum and the mixed transfer operator.
 
@@ -52,15 +51,12 @@ subtracting its fixed-point projection $P$. The unqualified phrase \emph{spectra
 
 The algebraic mixed-transfer identities hold without normalization. The
 subsequent spectral-radius estimates assume the trace-preserving normalization
-\begin{align}
-    \sum_i (A^i)^\dagger A^i
-     & =\Id.
-    \label{eq:spec_tp_normalization}
-\end{align}
-Right-canonical (unital) and left-canonical (trace-preserving) gauges are
-distinct similarity transformations of a tensor (Remark~\ref{rem:gauge_conventions}),
-used according to whether the fixed point of the transfer map or that of its adjoint
-governs the transformation.
+\begin{tnmath}
+    \begin{equation}
+        \sum_i (A^i)^\dagger A^i = \tn{ ( & A \\ & \bar A } = \tn{ ( } = \Id \label{eq:spec_tp_normalization}
+    \end{equation}
+\end{tnmath}
+The unital and the trace-preserving gauges of a tensor differ (Remark~\ref{rem:gauge_conventions}).
 
 Supporting proofs for the mixed-transfer identities, operator-norm estimates,
 gauge intertwiners, and cyclic-decomposition details appear in

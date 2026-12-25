@@ -13,24 +13,12 @@ assumed.
     As in \cite[lines~2113--2117]{Cirac2021Matrix}, for a fixed blocked
     length $m$ the fixed-length form of the block-injective canonical-form
     condition is
-    \begin{align}
+    \begin{align*}
         \spn\{(A_1^\omega,\ldots,A_g^\omega):|\omega|=m\}
          & =
-        \prod_{j=1}^g \MN{D_j},
-        \notag
-    \end{align}
-    or equivalently
-    \begin{align}
-        \forall X=(X_j)_j\in\bigoplus_{j=1}^g \MN{D_j},
-        \quad
-        \exists (c_\omega(X))_{|\omega|=m},
-        \quad
-        (X_j)_{j=1}^g
-         & =
-        \sum_{|\omega|=m} c_\omega(X)
-        (A_1^\omega,\ldots,A_g^\omega).
-        \notag
-    \end{align}
+        \prod_{j=1}^g \MN{D_j}:
+    \end{align*}
+    every $(X_j)_j$ is $\sum_{|\omega|=m}c_\omega(X)(A_1^\omega,\ldots,A_g^\omega)$ for some coefficients $c_\omega(X)$.
 \end{definition}
 
 \begin{definition}[Separation of two tensors by words]
@@ -39,16 +27,13 @@ assumed.
     \leanok
     Two tensors $A$ and $B$ of bond dimensions $D_A$ and $D_B$ are \emph{separated by the pairs of words of length $S$} if the
     only matrices $X\in\MN{D_A}$ and $Y\in\MN{D_B}$ with
-    \begin{align}
-        \tr(XA^\omega)+\tr(YB^\omega) & =0
-        \quad\text{for every word }\omega\text{ of length }S
-        \label{eq:pair_trace_relation}
-    \end{align}
-    are $X=0$ and $Y=0$:
     \begin{tnmath}
-        \[ \tn[trace]{ X & A : up[heavy]=\omega } + \tn[trace, bond[blue]]{ Y & B : up[heavy]=\omega } = 0 \quad\text{for all }\omega
-            \qquad\Longrightarrow\qquad X=0,\ Y=0 \]
+        \begin{equation}
+            \tn[trace]{ X & A : up[heavy]=\omega } + \tn[trace, bond[blue]]{ Y & B : up[heavy]=\omega } = 0
+            \quad\text{for every word }\omega\text{ of length }S \label{eq:pair_trace_relation}
+        \end{equation}
     \end{tnmath}
+    are $X=0$ and $Y=0$.
     Since the trace pairing is nondegenerate, this says that the pairs $(A^\omega,B^\omega)$ with $|\omega|=S$ span
     $\MN{D_A}\times\MN{D_B}$.
 \end{definition}
@@ -95,24 +80,20 @@ assumed.
               $(M_jM'_j)_j$ is a combination of the word tuples of length $L+S$.
         \item If $g\geq2$ and every two of the tensors are separated by the pairs of
               words of length $S$, then
-              \begin{align}
-                  \spn\{(A_1^\omega,\ldots,A_g^\omega):|\omega|=(g-1)S\}
-                   & =\prod_{j=1}^{g}\MN{D_j}.
-                  \notag
-              \end{align}
+              $\spn\{(A_1^\omega,\ldots,A_g^\omega):|\omega|=(g-1)S\}=\prod_{j=1}^{g}\MN{D_j}$.
     \end{enumerate}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The product of a word of length $L$ and a word of length $S$ is a word of
-    length $L+S$, which gives the first claim. For the second, fix $k$ and
+    A word of length $L$ followed by one of length $S$ is a word of
+    length $L+S$. For the second claim, fix $k$ and
     $X\in\MN{D_k}$. For every $j\neq k$ there is a combination of the word tuples
-    of length $S$ whose component is $X$ at $k$ and zero at $j$, and there is one
+    of length $S$ whose component is $X$ at $k$ and zero at $j$, and one
     whose component is $\Id$ at $k$ and zero at $j$. The product of one
-    combination of the first kind with combinations of the second kind for the
+    combination of the first kind with those of the second kind for the
     remaining $g-2$ labels has length $(g-1)S$, component $X$ at $k$ and zero at
-    every other label. Summing over $k$ gives every element of the product.
+    every other label. Sum over $k$.
 \end{proof}
 
 \begin{lemma}[Propagation of a simultaneous word span]
@@ -208,13 +189,8 @@ although $A$ and $-A$ need not be related by a gauge.
     be a basis of normal tensors, with bond dimensions $D_j$. There is a
     positive integer $L$ at which the word tuples of $(A_j)_j$ span
     $\prod_j\MN{D_j}$. For every such $L$ the one-letter evaluations of the
-    blocked tensors span the same algebra:
-    \begin{align}
-        \spn_{\C}\left\{((A_1^{[L]})^i,\ldots,(A_g^{[L]})^i)
-        : 0\leq i<d^L\right\}
-         & = \prod_{j=1}^g \MN{D_j}.
-        \notag
-    \end{align}
+    blocked tensors span the same algebra, $\spn_{\C}\{((A_1^{[L]})^i,\ldots,(A_g^{[L]})^i): 0\leq i<d^L\}
+        = \prod_{j=1}^g \MN{D_j}$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -233,21 +209,14 @@ although $A$ and $-A$ need not be related by a gauge.
     \leanok
     \uses{def:cpsv_canonical_form,thm:cpsv_canonical_form_bnt_refinement}
     Let canonical-form data of ambient bond dimension $D$ have
-    phase classes $j$ and chosen representatives of dimensions $D_j$. Then
-    \begin{align}
-        \sum_jD_j & \leq D.
-        \notag
-    \end{align}
+    phase classes $j$ and chosen representatives of dimensions $D_j$. Then $\sum_jD_j\leq D$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:cpsv_canonical_form_bnt_refinement}
-    Selecting the first copy in every phase class, the class-copy
-    equivalence sends these choices to distinct displayed block indices, and
-    the first copy is the chosen representative. Thus the sum of the
-    representative dimensions is bounded by the sum over all displayed
-    blocks, which is at most $D$ by the canonical-form dimension bound.
+    The representatives are blocks of distinct displayed indices, and the dimensions of all displayed
+    blocks add up to at most $D$.
 \end{proof}
 
 % Source anchor: CPSV16 Proposition propblockinj, lines 342--345.
@@ -261,12 +230,7 @@ although $A$ and $-A$ need not be related by a gauge.
     $A$ be in CPSV canonical form with positive ambient bond dimension $D$.
     There is a basis of normal tensors $(A_j)_{j=1}^{g}$ and a positive integer
     $L\leq3D^5$ such that
-    \begin{align}
-        \spn_{\C}\left\{((A_1^{[L]})^i,\ldots,(A_g^{[L]})^i):
-        0\leq i<d^L\right\}
-         & =\prod_{j=1}^{g}\MN{D_j},
-        \notag
-    \end{align}
+    $\spn_{\C}\{((A_1^{[L]})^i,\ldots,(A_g^{[L]})^i): 0\leq i<d^L\}=\prod_{j=1}^{g}\MN{D_j}$,
     so $A$ is in block-injective canonical form after blocking at most $3D^5$
     sites.
 \end{lemma}
@@ -274,13 +238,11 @@ although $A$ and $-A$ need not be related by a gauge.
 \begin{proof}
     \leanok
     \uses{thm:cpsv_canonical_form_bnt_refinement,thm:cpsv_bnt_dimension_bound,thm:normal_blocks_simultaneous_span,thm:cpsv_bnt_blocked_simultaneous_span}
-    Selecting one representative from every matrix-product-vector phase class
-    produces a basis of normal tensors whose total bond dimension is at most
-    $D$ by Lemma~\ref{thm:cpsv_bnt_dimension_bound}.
-    Theorem~\ref{thm:normal_blocks_simultaneous_span} with $K=D$ gives the span
-    of the word tuples at a length $L\leq3D^5$, and
-    Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span} turns it into the asserted
-    one-letter span.
+    One representative from every phase class of matrix product vectors
+    gives a basis of normal tensors whose total bond dimension is at most
+    $D$ by Lemma~\ref{thm:cpsv_bnt_dimension_bound}. Apply
+    Theorem~\ref{thm:normal_blocks_simultaneous_span} with $K=D$ and
+    Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span}.
 \end{proof}
 
 As in \cite[Section~2.3, Equations~(20a)--(21)]{Cirac2016MPDO_arXiv}, if $A$
@@ -295,15 +257,10 @@ $X=\bigoplus_{j=1}^{g}\bigoplus_{q=1}^{r_j}X_{j,q}$,
 % source lines 304--313; it is rendered as Equation (23).
 % Index/type verdict: A^i_{alpha,beta} has physical index i and virtual indices
 % alpha,beta; j and q select direct-sum summands and are not contraction legs.
-\begin{align}
-    A^i
-     & =X\left[\bigoplus_{j=1}^{g}
-        \left(M_j\otimes A_j^i\right)\right]X^{-1}
-    =\bigoplus_{j=1}^{g}\bigoplus_{q=1}^{r_j}
-    \mu_{j,q}X_{j,q}A_j^iX_{j,q}^{-1},
-    \label{eq:bnt_found_canonical_decomp}
-\end{align}
-with one term for every copy $q$ of every normal block $A_j$, as in
 \begin{tnmath}
-    \[ \tn[trace]{ A & A & \cdots & A } = \sum_{j=1}^{g}\sum_{q=1}^{r_j}\mu_{j,q}^N\,\tn[trace]{ A_j & A_j & \cdots & A_j } \]
+    \begin{gather*}
+        A^i =X\left[\bigoplus_{j=1}^{g} \left(M_j\otimes A_j^i\right)\right]X^{-1}, \qquad
+        \tn{ A } = \bigoplus_{j=1}^{g}\bigoplus_{q=1}^{r_j} \mu_{j,q}\,\tn{ X_{j,q} & A_j & X_{j,q}^{-1} } \\
+        \tn[trace]{ A & A & \cdots & A } = \sum_{j=1}^{g}\sum_{q=1}^{r_j}\mu_{j,q}^N\,\tn[trace]{ A_j & A_j & \cdots & A_j }
+    \end{gather*}
 \end{tnmath}
