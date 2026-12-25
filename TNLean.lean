@@ -76,6 +76,7 @@ public import TNLean.MPS.AreaLaw.EntropyScaling.QutritEntropy
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritMiddleTail
 public import TNLean.MPS.AreaLaw.EntropyScaling.RenyiApproximation
+public import TNLean.MPS.AreaLaw.EntropyScaling.RenyiMonotonicity
 public import TNLean.MPS.AreaLaw.EntropyScaling.RenyiObstruction
 public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition

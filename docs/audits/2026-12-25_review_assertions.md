@@ -13,13 +13,13 @@ the signature before starting work on one of them.
 
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
-| 90–643 | networks, area laws, approximation | 44 | 18 | 38 | 14 | 18 |
+| 90–643 | networks, area laws, approximation | 45 | 17 | 38 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 58 | 12 | 16 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 33 | 23 | 27 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 256 | 75 | 128 | 62 | 86 |
+| | total | 257 | 74 | 128 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -139,14 +139,14 @@ physical \(\sigma_y\); this depends on how \(\sigma_y\otimes1\) is read and is n
 
 ## Narrower in Lean
 
-**90–643.** [179] blocking to nearest neighbours (s); [234] monotonicity of the Rényi entropies in
-\(\alpha\) (s); [236] the bound in \(\alpha^{-3}/\Delta\) (s) and \(\epsilon(D)\) (s); [240]
-corrections beyond finite groups; [300] fiducial states (s); [345] Gibbs distributions on general
-lattices (s); [400] cellular automata without translation covariance, evolutions as unitary
-operators (s); [403] pulling through between two networks (s); [430, 442] block spectrum on the
-infinite chain (s); [475] the two types of graded algebras (s); [525] MERA with disentanglers in
-every layer (s); [561, 603] dependence of the Gibbs operator on \(\beta\); [572] Rényi index below 1
-(s); [606, 609] other approximation theorems; [612] degenerate infinite chains (s).
+**90–643.** [179] blocking to nearest neighbours (s); [236] the bound in \(\alpha^{-3}/\Delta\) (s)
+and \(\epsilon(D)\) (s); [240] corrections beyond finite groups; [300] fiducial states (s); [345]
+Gibbs distributions on general lattices (s); [400] cellular automata without translation
+covariance, evolutions as unitary operators (s); [403] pulling through between two networks (s);
+[430, 442] block spectrum on the infinite chain (s); [475] the two types of graded algebras (s);
+[525] MERA with disentanglers in every layer (s); [561, 603] dependence of the Gibbs operator on
+\(\beta\); [572] Rényi index below 1 (s); [606, 609] other approximation theorems; [612] degenerate
+infinite chains (s).
 
 **644–1069.** [700, 761] boundary isometry for a general region (s); [817, 834] boundary states of
 operator-injective PEPS; [819] boundary symmetries of PEPS regions (s); [876] zero correlation
@@ -188,7 +188,7 @@ The three groups say what separates the Lean statement from the one of the sourc
 **The existing lemmas suffice; the statement has to be changed or assembled.** None are left. The
 entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
-**A new argument is needed.** Short ones: [179, 234, 236, 345, 400, 403, 430, 442, 475, 525, 572,
+**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 430, 442, 475, 525, 572,
 612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1161, 1208, 1212, 1224,
 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100,
 2190, 2256, 2287, 2609], [1964] for spatial symmetries, and [918] from a circuit to a path. Long
