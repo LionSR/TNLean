@@ -167,3 +167,52 @@ Read and left alone:
   `mulLeftLinearMap` and `mulRightLinearMap` instead of a map defined in each proof.
 - `torusBondNetwork_westSouthOperatorString_eq` proved one statement about the ends of an interval
   twice, for columns and for rows. It is now the private lemma `interval_gauge`.
+
+## Graph, tensor and the remaining area-law proofs
+
+No public declaration was removed or restated.
+
+Shortened:
+
+- `exists_elimination_list` ran the same induction step for the west and for the south elimination. It
+  now chooses the elimination first and has one induction step.
+- `connected_squareDualUncrossedGraph_compl` separates the corners of a plaquette by one computation in
+  each of its four cases.
+- `regularTwistedOpenRegionMatrix_crossGram_of_connected` restated the same filtered sum at each step.
+- `CellFanRun.exists_template` obtains the scale bound of the template by one chain of inequalities.
+
+Read and left alone:
+
+- `suppliedTarget_actualCharge_norm_bounds` is mostly its statement, and
+  `reset_localized_filter_of_supported_gaussian` combines two results proved elsewhere.
+- `angularPotential_vertical` and `torusNonseamGraph_compl_rectangle_connected` treat different cases.
+- `IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP`,
+  `rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul`, and the two examples
+  `exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint` and
+  `exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint` are computations with different
+  tensors.
+- `insertedArc_step` and `exists_insertion_image` compare words on different arcs, and
+  `component_eq_of_regionProportional` separates one linear combination.
+
+## Examples
+
+No public declaration was removed or restated.
+
+Shortened:
+
+- `quantumDoubleKLatticeBondTerm_right_eq_place` and the proof that the bond operators are supported on
+  their bond use one formula for the matrix entries of a bond operator. The two endpoints of a
+  horizontal bond are identified in one lemma instead of three times.
+- `quantumDoubleGlobalRenormMatrix_mulVec_elementaryClosure` evaluates the sum over the disentangled
+  bond colors directly, and `quantumDoublePeriodicBlockedCoeff_renormBonds` no longer restates its
+  summand.
+- `exists_regionGauge_eq` compares neighbouring gauge elements by one group identity in both
+  directions.
+- `twistedSection_iff_treeGauge` rewrites the two tree-gauge relations without restating them.
+- `torusBondNetwork_rightRegularMatrix_closure` expands a torus network closed by regular-representation
+  matrices. Four proofs about the quantum double each rewrote the closures by hand before.
+- `sum_prod_rvbSiteTensor` compares the horizontal and the vertical bond labels by one argument.
+- `honeycombMultigraphStabilizer_apply` no longer repeats its two products.
+
+Read and left alone: `regionParentGroundSpace_czxPEPS_plaquettes`, `exists_honeycombFacePartition_iff`
+and `stateCoeff_honeycombPlaquettePEPS`. Their steps are different from one another.
