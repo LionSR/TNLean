@@ -39,6 +39,8 @@ matrices of arXiv:1606.00608 is asserted here.
 * `rightTripleSynthesis_mul_printedFMatrix`: equation `Fmove`.
 * `printedFMatrix_mul_inversePrintedFMatrix`: the first inverse identity.
 * `inversePrintedFMatrix_mul_printedFMatrix`: the second inverse identity.
+* `Matrix.submatrix_blockDiagonal'_mul_eq_one`: reindexed block-diagonal matrices whose blocks
+  are inverse to each other.
 
 ## References
 
@@ -53,6 +55,17 @@ open Matrix
 namespace MPOTensor
 
 universe u v
+
+/-- Two reindexed block-diagonal matrices are inverse to each other when their blocks are. -/
+theorem _root_.Matrix.submatrix_blockDiagonal'_mul_eq_one {P Q K : Type*} {M N : K → Type*}
+    [Fintype Q] [DecidableEq P] [Finite K] [DecidableEq K] [∀ k, Fintype (N k)]
+    [∀ k, DecidableEq (M k)] (e₁ : P ≃ (k : K) × M k) (e₂ : Q ≃ (k : K) × N k)
+    {G : ∀ k, Matrix (M k) (N k) ℂ} {H : ∀ k, Matrix (N k) (M k) ℂ} (h : ∀ k, G k * H k = 1) :
+    (Matrix.blockDiagonal' G).submatrix e₁ e₂ * (Matrix.blockDiagonal' H).submatrix e₂ e₁ = 1 := by
+  have := Fintype.ofFinite K
+  rw [Matrix.submatrix_mul_equiv, ← Matrix.blockDiagonal'_mul, funext h]
+  change (Matrix.blockDiagonal' (1 : ∀ k, Matrix (M k) (M k) ℂ)).submatrix e₁ e₁ = 1
+  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
 
 /-- Complete zipper fusion tensors for a finite family of injective MPO blocks.
 
