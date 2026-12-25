@@ -16,18 +16,13 @@
     \uses{def:mixed_transfer_rect}
     Let $(B_k)_k$ be a family of tensors and let $\bigoplus_k B_k$ be their
     direct sum on the total bond space. For every bond matrix $X$ and every pair
-    of blocks, the $(j,j')$ bond block of the transfer sum
-    $\sum_i\left(\bigoplus_k B_k^i\right)X\left(\bigoplus_k B_k^i\right)^\dagger$
-    equals $\E_{j,j'}$ applied to the $(j,j')$ bond block of $X$: with
-    $B=\bigoplus_kB_k$,
+    of blocks, with $B=\bigoplus_kB_k$,
     \begin{tnmath}
         \[ \Bigl(\;\tn{ B & X) \\ \bar B & }\;\Bigr)_{j,j'} = \tn{ B_j & X_{j,j'}) \\ \bar B_{j'} & } = \E_{j,j'}(X_{j,j'}) \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    A block-diagonal factor connects only matching blocks, so the $(j,j')$ block
-    of the product is
-    $\sum_i B_j^i X_{j,j'}(B_{j'}^i)^\dagger$.
+    A block-diagonal factor connects only matching blocks.
 \end{proof}
 
 \begin{lemma}[Reindexing the direct-sum transfer map]%
@@ -38,28 +33,11 @@
     Let $(B_k)_k$ be a family of tensors, let $\Phi$ be the block-reindexing
     isomorphism from the block-labelled bond space to the total bond space,
     and let $\mathcal S_B$ be the block transfer sum. Then, for every block
-    matrix $Y$,
-    \begin{align}
-        \E_{\oplus_k B_k}(\Phi(Y)) & =\Phi(\mathcal S_B(Y)).
-        \notag
-    \end{align}
+    matrix $Y$, $\E_{\oplus_k B_k}(\Phi(Y))=\Phi(\mathcal S_B(Y))$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $\Phi$ preserves products and adjoints, expanding the transfer map
-    gives
-    \begin{align}
-        \E_{\oplus_k B_k}(\Phi(Y))
-         & =\sum_i\Phi\!\left(\bigoplus_k B_k^i\right)\Phi(Y)
-        \Phi\!\left(\bigoplus_k B_k^i\right)^\dagger
-        \notag                                                \\
-         & =\Phi\!\left(\sum_i
-        \left(\bigoplus_k B_k^i\right)Y
-        \left(\bigoplus_k B_k^i\right)^\dagger\right)
-        \notag                                                \\
-         & =\Phi(\mathcal S_B(Y)).
-        \notag
-    \end{align}
+    $\Phi$ preserves sums, products and adjoints.
 \end{proof}
 
 \begin{lemma}[Direct-sum quasi-idempotence on the block transfer sum]%
@@ -68,25 +46,14 @@
     \leanok
     \uses{def:transfer_map}
     Let $(B_k)_k$ be a family of tensors and let $c\in\C$. If
-    \begin{align}
-        \E_{\oplus_k B_k}^2 & =c\E_{\oplus_k B_k},
-        \notag
-    \end{align}
-    then the corresponding block transfer sum $\mathcal S_B$ satisfies, for
-    every bond matrix $Y$,
-    \begin{align}
-        \mathcal S_B(\mathcal S_B(Y)) & =c\mathcal S_B(Y).
-        \notag
-    \end{align}
+    $\E_{\oplus_k B_k}^2=c\E_{\oplus_k B_k}$,
+    then the corresponding block transfer sum $\mathcal S_B$ satisfies
+    $\mathcal S_B(\mathcal S_B(Y))=c\mathcal S_B(Y)$ for every bond matrix $Y$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:direct_sum_transfer_reindex}
-    Reindexing the total bond space by its block labels transforms the
-    direct-sum transfer map into $\mathcal S_B$
-    (Lemma~\ref{thm:direct_sum_transfer_reindex}), and conjugating the
-    assumed relation $\E_{\oplus_k B_k}^2 = c\E_{\oplus_k B_k}$ by this
-    isomorphism gives the displayed identity.
+    Conjugate the assumed relation by the isomorphism of Lemma~\ref{thm:direct_sum_transfer_reindex}.
 \end{proof}
 
 \begin{lemma}[Direct-sum quasi-idempotence on every mixed corner]%
@@ -96,9 +63,8 @@
     \leanok
     \uses{def:mixed_transfer_rect,def:transfer_map}
     Let $B=\bigoplus_kB_k$ be the direct sum of a family of tensors and let
-    $c\in\C$. If $\E_B^2=c\E_B$,
-    then, for every ordered pair of blocks $(j,j')$ whose two bond dimensions
-    are positive, $\E_{j,j'}^2=c\E_{j,j'}$:
+    $c\in\C$. For every ordered pair of blocks $(j,j')$ whose two bond dimensions
+    are positive,
     \begin{tnmath}
         \[ \tn{ B & B \\ \bar B & \bar B } = c\;\tn{ B \\ \bar B } \qquad\Longrightarrow\qquad
             \tn{ B_j & B_j \\ \bar B_{j'} & \bar B_{j'} } = c\;\tn{ B_j \\ \bar B_{j'} } \]
@@ -107,12 +73,9 @@
 
 \begin{proof}\leanok
     \uses{thm:block_transfer_sum_quasi_idempotent_of_direct_sum,lem:block_diagonal_transfer_sum_to_block}
-    Realizing an arbitrary rectangular matrix $Z$ as the $(j,j')$ block of a
-    matrix $Y$ on the total bond space gives
-    $[\mathcal S_B(Y)]_{j,j'}=\E_{j,j'}(Z)$ by
-    Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}.
-    Lemma~\ref{thm:block_transfer_sum_quasi_idempotent_of_direct_sum} gives
-    $\mathcal S_B^2=c\mathcal S_B$, and hence
+    Every rectangular matrix $Z$ is the $(j,j')$ block of a matrix $Y$ on the total bond space. By
+    Lemmas~\ref{lem:block_diagonal_transfer_sum_to_block}
+    and~\ref{thm:block_transfer_sum_quasi_idempotent_of_direct_sum},
     \begin{tnmath}
         \[ \tn{ B_j & B_j & Z) \\ \bar B_{j'} & \bar B_{j'} & }
             = \Bigl(\;\tn{ B & B & Y) \\ \bar B & \bar B & }\;\Bigr)_{j,j'}
@@ -131,17 +94,8 @@
     idempotent: $\mathcal S_B(\mathcal S_B(X))=\mathcal S_B(X)$.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}, the $(j,j')$
-    block satisfies
-    \begin{align}
-        (\mathcal S_B^2(X))_{j,j'}
-         & = \E_{j,j'}^2(X_{j,j'})
-        = \E_{j,j'}(X_{j,j'})
-        = (\mathcal S_B(X))_{j,j'}.
-        \notag
-    \end{align}
-    Equality on every block gives the asserted equality on the total bond
-    space.
+    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}, for every pair $(j,j')$,
+    $(\mathcal S_B^2(X))_{j,j'}=\E_{j,j'}^2(X_{j,j'})=\E_{j,j'}(X_{j,j'})=(\mathcal S_B(X))_{j,j'}$.
 \end{proof}
 
 \begin{lemma}[Pairwise mixed-transfer criterion for a direct sum]%
@@ -149,9 +103,7 @@
     \lean{MPSTensor.isTransferIdempotent_directSumTensor_iff_pairwise_mixedMapLM_isIdempotentElem}
     \leanok
     \uses{def:mps_transfer_idempotence,def:mixed_transfer_rect,lem:block_diagonal_transfer_sum_to_block,lem:block_transfer_sum_idempotent_of_pairwise_mixed}
-    Suppose every bond dimension is positive. The transfer map of
-    $B=\bigoplus_k B_k$ is idempotent if and only if, for every pair $j,j'$,
-    the mixed transfer operator is idempotent:
+    Suppose every bond dimension is positive, and let $B=\bigoplus_k B_k$. Then
     \begin{tnmath}
         \[ \tn{ B & B \\ \bar B & \bar B } = \tn{ B \\ \bar B } \qquad\Longleftrightarrow\qquad
             \tn{ B_j & B_j \\ \bar B_{j'} & \bar B_{j'} } = \tn{ B_j \\ \bar B_{j'} } \quad\text{for all } j,j' \]
@@ -159,30 +111,9 @@
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}, the $(j,j')$
-    block of the direct-sum transfer map depends only on the $(j,j')$ block of
-    its argument and is obtained by applying $\E_{j,j'}$. Thus pairwise
-    idempotence gives
-    \begin{align}
-        (\E_{\oplus_k B_k}^2(X))_{j,j'}
-         & = \E_{j,j'}^2(X_{j,j'})
-        = \E_{j,j'}(X_{j,j'})
-        = (\E_{\oplus_k B_k}(X))_{j,j'}
-        \notag
-    \end{align}
-    for every pair of blocks, and hence gives idempotence on the total bond
-    space, as in
+    block of $\E_B(X)$ is $\E_{j,j'}(X_{j,j'})$, and every rectangular matrix occurs as $X_{j,j'}$. Hence
+    $\E_B^2=\E_B$ if and only if $\E_{j,j'}^2=\E_{j,j'}$ for all $j,j'$; one direction is
     Lemma~\ref{lem:block_transfer_sum_idempotent_of_pairwise_mixed}.
-    Conversely, every matrix $M$ of the appropriate rectangular size occurs as
-    the $(j,j')$ block of some $Y$ on the total bond space. Applying
-    Lemma~\ref{lem:block_diagonal_transfer_sum_to_block} and whole-tensor
-    idempotence gives
-    \begin{align}
-        \E_{j,j'}^2(M)
-         & = (\E_{\oplus_k B_k}^2(Y))_{j,j'}
-        = (\E_{\oplus_k B_k}(Y))_{j,j'}
-        = \E_{j,j'}(M).
-        \notag
-    \end{align}
 \end{proof}
 
 \begin{lemma}[Scaling of a rectangular mixed transfer operator]%
@@ -194,9 +125,7 @@
     dimensions, $\E_{cA,eB}=c\overline e\,\E_{A,B}$.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugate transposition changes the second scalar to its complex conjugate,
-    $\sum_i(cA^i)X(eB^i)^\dagger
-        =c\overline e\sum_iA^iX(B^i)^\dagger$:
+    The second scalar is conjugated:
     \begin{tnmath}
         \[ \tn{ cA : mps, gray \\ \overline{eB} : mps, gray } = c\overline e\;\tn{ A \\ \bar B } \]
     \end{tnmath}
@@ -213,33 +142,10 @@
     $\mu_q=\mu_{q'}$ for every pair $q,q'$.
 \end{lemma}
 \begin{proof}\leanok
-    The pairwise criterion
-    (Lemma~\ref{thm:direct_sum_transfer_idempotent_iff_pairwise_mixed})
-    gives that $\E_{\mu_qA,\mu_{q'}A}$ is idempotent.
-    Lemma~\ref{lem:mixed_transfer_rect_smul} and
-    $\E_{A,A}=\E_A$ give
-    $\E_{\mu_qA,\mu_{q'}A}
-        =\mu_q\overline{\mu_{q'}}\E_{A,A}
-        =\mu_q\overline{\mu_{q'}}\E_A$.
-    Hence $(\mu_q\overline{\mu_{q'}})\E_A$ is idempotent. Since $\E_A$ is
-    nonzero and
-    $|\mu_q\overline{\mu_{q'}}|=|\mu_q||\mu_{q'}|=1$,
-    \begin{align}
-        (\mu_q\overline{\mu_{q'}})^2\E_A
-        =\mu_q\overline{\mu_{q'}}\E_A
-         & \quad\Longrightarrow\quad
-        \mu_q\overline{\mu_{q'}}
-        (\mu_q\overline{\mu_{q'}}-1)=0
-        \quad\Longrightarrow\quad
-        \mu_q\overline{\mu_{q'}}=1.
-        \notag
-    \end{align}
-    Since $|\mu_{q'}|=1$ gives
-    $\overline{\mu_{q'}}\mu_{q'}=1$, one has
-    $\mu_q
-        =\mu_q(\overline{\mu_{q'}}\mu_{q'})
-        =(\mu_q\overline{\mu_{q'}})\mu_{q'}
-        =\mu_{q'}$.
+    By Lemmas~\ref{thm:direct_sum_transfer_idempotent_iff_pairwise_mixed} and~\ref{lem:mixed_transfer_rect_smul},
+    $\E_{\mu_qA,\mu_{q'}A}=\mu_q\overline{\mu_{q'}}\E_A$ is idempotent. Since $\E_A$ is idempotent and nonzero,
+    $c=\mu_q\overline{\mu_{q'}}$ satisfies $c^2=c$, and $|c|=1$ gives $c=1$. Hence
+    $\mu_q=\mu_q\overline{\mu_{q'}}\mu_{q'}=\mu_{q'}$.
 
     % Scope note: this is the corrected literal-block conclusion from
     % \cite[Theorem~3.11, lines~543--563]{Cirac2016MPDO_arXiv}; the printed
@@ -257,7 +163,7 @@
     $\bigoplus_j A_j$ is a renormalization fixed point. Then for every pair of
     distinct components $j\ne j'$, the mixed transfer operator vanishes:
     \begin{tnmath}
-        \[ \E_{j,j'}=\sum_i A_j^i\otimes\overline{A_{j'}^i} = \tn{ A_j \\ \bar A_{j'} } = 0 \]
+        \[ \E_{j,j'} = \tn{ A_j \\ \bar A_{j'} } = 0 \]
     \end{tnmath}
     This cross-block orthogonality
     (\cite[Theorem~3.11 and Corollary~3.12]{Cirac2016MPDO_arXiv}) passes to
@@ -266,41 +172,26 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:block_diagonal_transfer_sum_to_block,thm:transfer_operator_gap_irr_tp,thm:transfer_operator_gap_rect_irr_tp,lem:idempotent_spectral_radius_zero}
-    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block} the $(j,j')$ bond
-    block of the direct-sum transfer map acts as $\E_{j,j'}$. Whole-tensor
-    idempotence $\E^2=\E$ therefore restricts to each block as
-    $\E_{j,j'}^2=\E_{j,j'}$. For distinct irreducible left-canonical blocks,
+    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}, $\E_{j,j'}^2=\E_{j,j'}$.
+    For distinct irreducible left-canonical blocks,
     Lemma~\ref{thm:transfer_operator_gap_irr_tp} gives
     $\rho_{\spec}(\E_{j,j'})<1$ when the bond dimensions agree, because the
     blocks are not gauge-phase equivalent;
     Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp} gives the same
-    inequality when the bond dimensions differ. Consequently,
-    Lemma~\ref{lem:idempotent_spectral_radius_zero} gives
-    \begin{align}
-        \E_{j,j'}^2=\E_{j,j'},\qquad
-        \rho_{\spec}(\E_{j,j'})<1
-        \quad\Longrightarrow\quad
-        \E_{j,j'}=0.
-        \notag
-    \end{align}
+    inequality when the bond dimensions differ. An idempotent of spectral radius less than one is zero
+    (Lemma~\ref{lem:idempotent_spectral_radius_zero}).
 \end{proof}
 
 \begin{definition}[Joint isometry condition]%
     \label{def:is_residual_isometry_family}
     \lean{MPSTensor.IsResidualIsometryFamily}
     \leanok
-    A family $(U_j)_j$ satisfies the \emph{joint isometry condition} if
-    contracting $U_j$ with the conjugate of $U_{j'}$ over
-    the physical index identifies the virtual legs pairwise:
+    A family $(U_j)_j$ satisfies the \emph{joint isometry condition}
+    \cite[Theorem~3.11]{Cirac2016MPDO_arXiv} if
     \begin{tnmath}
-        \[ \sum_i(U_j^i)_{\alpha,\beta}\overline{(U_{j'}^i)_{\alpha',\beta'}}
-            = \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ U_j \\ \bar U_{j'} }
-            = \delta_{j,j'}\;\tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ ) & ( \\ & }
-            = \delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'} \]
+        \[ \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ U_j \\ \bar U_{j'} }
+            = \delta_{j,j'}\;\tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ ) & ( \\ & } \]
     \end{tnmath}
-    As in \cite[Theorem~3.11]{Cirac2016MPDO_arXiv}, each block satisfies unit
-    pair-index orthonormality ($j=j'$), while the cross-block sums between
-    distinct blocks vanish ($j\ne j'$).
 \end{definition}
 
 \begin{lemma}[Covariance of the mixed transfer operator]%
@@ -308,10 +199,7 @@
     \lean{MPSTensor.mixedMapLM_conj_apply}
     \leanok
     \uses{def:mixed_transfer_rect}
-    For decompositions $A^i=X_AD_AU^iX_A^{-1}$ and
-    $B^i=X_BD_BV^iX_B^{-1}$, the mixed transfer operator of $A,B$ is the
-    mixed transfer operator of the tensors $U,V$ conjugated by the outer
-    factors:
+    For decompositions $A^i=X_AD_AU^iX_A^{-1}$ and $B^i=X_BD_BV^iX_B^{-1}$,
     \begin{tnmath}
         \begin{align*}
             \E_{A,B}(Y) & = \tn{ A & Y) \\ \bar B & }
@@ -321,9 +209,7 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Substitute the two decompositions into
-    $\E_{A,B}(Y)=\sum_iA^iY(B^i)^\dagger$. The outer factors do not depend on
-    the physical index.
+    The outer factors do not depend on the physical index.
 \end{proof}
 
 \begin{lemma}[Vanishing after removing the diagonal factors]%
@@ -337,9 +223,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mixed_transfer_conj_apply}
-    The covariance identity Lemma~\ref{lem:mixed_transfer_conj_apply} expresses
-    $\E_{A,B}$ as $\E_{U,V}$ conjugated by the invertible outer factors
-    $X_AD_A$ and $(X_BD_B)^\dagger$, so $\E_{A,B}=0$ forces $\E_{U,V}=0$.
+    In Lemma~\ref{lem:mixed_transfer_conj_apply} the outer factors are invertible.
 \end{proof}
 
 \begin{lemma}[Entrywise cross-block isometry sum]%
@@ -349,13 +233,11 @@
     \uses{def:mixed_transfer_rect}
     If $\E_{U,V}=0$, then, for all virtual indices,
     \begin{tnmath}
-        \[ \sum_i(U^i)_{\alpha,\beta}\overline{(V^i)_{\alpha',\beta'}}
-            = \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ U \\ \bar V } = 0 \]
+        \[ \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ U \\ \bar V } = 0 \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Applying $\E_{U,V}=0$ to the matrix unit supported at $(\beta,\beta')$ and
-    reading the $(\alpha,\alpha')$ entry gives the vanishing sum.
+    This is the $(\alpha,\alpha')$ entry of $\E_{U,V}$ at the matrix unit supported at $(\beta,\beta')$.
 \end{proof}
 
 \begin{lemma}[Each block of a direct-sum fixed point is a fixed point]%
@@ -369,9 +251,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:block_diagonal_transfer_sum_to_block}
-    The diagonal mixed transfer operator $\E_{j,j}$ is the transfer map of
-    $B_j$, and whole-tensor idempotence makes it idempotent, which is the
-    renormalization fixed-point condition for $B_j$.
+    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}, $\E_{j,j}=\E_{B_j}$ is idempotent with the whole.
 \end{proof}
 
 \begin{lemma}[Joint isometry condition for a direct-sum fixed point]%
@@ -385,7 +265,7 @@
     there exist invertible matrices $X_j$, trace-one positive diagonal
     matrices $\rho_j=\diag(\lambda_{j,\alpha})$, and tensors $U_j$ with
     \begin{tnmath}
-        \[ A_j^i = X_j\sqrt{\rho_j}\,U_j^iX_j^{-1}, \qquad\quad \tn{ A_j } = \tn{ X_j & \sqrt{\rho_j} & U_j & X_j^{-1} } \]
+        \[ \tn{ A_j } = \tn{ X_j & \sqrt{\rho_j} & U_j & X_j^{-1} } \]
     \end{tnmath}
     such that $(U_j)_j$ satisfies the joint isometry condition of
     \cite[Corollary~3.12]{Cirac2016MPDO_arXiv}
@@ -399,19 +279,11 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:bnt_locally_orthogonal_of_rfp_direct_sum,thm:isometry_canonical_form_of_rfp_nt,lem:mixed_transfer_conj_apply,lem:isrfp_block_of_rfp_direct_sum,lem:mixed_transfer_eq_zero_of_conj,lem:residual_isometry_entry}
-    Whole-tensor idempotence makes the diagonal mixed transfer operator of each
-    block its own transfer map, so each block is a renormalization fixed
-    point; the square-root fixed-point form
-    (Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}) gives the
-    decomposition $A_j^i=X_j\sqrt{\rho_j}U_j^iX_j^{-1}$ with the within-block
-    orthonormality, which is the $j=j'$ case. For $j\ne j'$,
+    Each block is a renormalization fixed point (Lemma~\ref{lem:isrfp_block_of_rfp_direct_sum}), and its square-root
+    form (Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}) gives the decomposition and the case $j=j'$. For $j\ne j'$,
     Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum} gives
-    $\E_{A_j,A_{j'}}=0$; by the covariance
-    Lemma~\ref{lem:mixed_transfer_conj_apply} and invertibility of the outer
-    factors $\E_{U_j,U_{j'}}=0$, and reading the entry of this operator at a
-    matrix unit yields the cross-block sum
-    $\sum_i(U_j^i)_{\alpha,\beta}
-        \overline{(U_{j'}^i)_{\alpha',\beta'}}=0$:
+    $\E_{A_j,A_{j'}}=0$, and the outer factors are invertible
+    (Lemmas~\ref{lem:mixed_transfer_eq_zero_of_conj} and~\ref{lem:residual_isometry_entry}):
     \begin{tnmath}
         \[ \tn{ A_j \\ \bar A_{j'} }
             = \tn{ X_j & \sqrt{\rho_j} & U_j & X_j^{-1} \\ \bar X_{j'} & \sqrt{\rho_{j'}} & \bar U_{j'} & \bar X_{j'}^{-1} } = 0
@@ -435,23 +307,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:is_rfp_of_isometry_canonical_form,lem:block_diagonal_transfer_sum_to_block}
-    The direct-sum transfer map decouples block by block: by
-    Lemma~\ref{lem:block_diagonal_transfer_sum_to_block} its $(j,j')$ bond block
-    acts as $\E_{j,j'}$ on the $(j,j')$ bond block of the argument. Each diagonal
-    block $\E_{j,j}$ is the transfer map of $B_j$, which is idempotent because
-    $B_j$ is a renormalization fixed point
-    (Lemma~\ref{thm:is_rfp_of_isometry_canonical_form}); each off-diagonal block
-    $\E_{j,j'}$ with $j\ne j'$ vanishes by hypothesis. Therefore, for every bond
-    block,
-    \begin{align}
-        [\E_{\bigoplus B}^2(Y)]_{j,j'}
-         & =\E_{j,j'}\!(\E_{j,j'}(Y_{j,j'}))
-        =\E_{j,j'}(Y_{j,j'})
-        =[\E_{\bigoplus B}(Y)]_{j,j'},
-        \notag
-    \end{align}
-    so $\E_{\bigoplus B}^2=\E_{\bigoplus B}$ and the direct
-    sum is a renormalization fixed point.
+    By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block} the $(j,j')$ block of $\E_{\bigoplus B}(Y)$ is
+    $\E_{j,j'}(Y_{j,j'})$. Every $\E_{j,j}=\E_{B_j}$ is idempotent
+    (Lemma~\ref{thm:is_rfp_of_isometry_canonical_form}), and $\E_{j,j'}=0$ for $j\ne j'$. Hence
+    $\E_{\bigoplus B}^2=\E_{\bigoplus B}$.
 \end{proof}
 
 \begin{lemma}[Distinct-block fixed-point characterization]%
@@ -464,16 +323,7 @@
     the distinct-block characterization of
     \cite[Theorem~3.11]{Cirac2016MPDO_arXiv}, the direct sum $\bigoplus_k B_k$
     is a renormalization fixed point if and only if each block has the
-    square-root fixed-point form and all cross-block mixed transfer operators
-    vanish:
-    \begin{align}
-        \left(\bigoplus_k B_k\text{ is an RFP}\right)
-         & \iff
-        \left(\forall k,\ B_k\text{ in square-root form}\right)
-        \wedge
-        \left(\forall j\ne j',\ \E_{j,j'}=0\right).
-        \notag
-    \end{align}
+    square-root fixed-point form and $\E_{j,j'}=0$ for all $j\ne j'$.
     % Scope restriction (multiplicity-one): the source canonical form
     % A^i = \oplus_j \oplus_q mu_{j,q} X_{j,q} Lambda_j U^i_j X_{j,q}^{-1} allows
     % each normal tensor to repeat with multiplicity r_j and a unit-modulus phase
@@ -482,16 +332,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:isometry_canonical_form_of_rfp_nt,lem:isrfp_block_of_rfp_direct_sum,thm:bnt_locally_orthogonal_of_rfp_direct_sum,thm:is_rfp_of_isometry_canonical_form_direct_sum}
-    For the forward direction, whole-tensor idempotence makes each diagonal mixed
-    transfer operator the transfer map of its block
-    (Lemma~\ref{lem:isrfp_block_of_rfp_direct_sum}), so each block is a
-    renormalization fixed point and hence in the square-root fixed-point form
-    (Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}), while the off-diagonal
-    operators vanish, $\E_{j,j'}=0$ for $j\ne j'$, by
-    Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum}. Conversely, a
-    direct sum of square-root fixed-point blocks whose cross-block operators
-    vanish is a renormalization fixed point
-    (Lemma~\ref{thm:is_rfp_of_isometry_canonical_form_direct_sum}).
+    If the direct sum is a fixed point, so is each block (Lemma~\ref{lem:isrfp_block_of_rfp_direct_sum}), which
+    therefore has the square-root form (Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}), and $\E_{j,j'}=0$ for
+    $j\ne j'$ by Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum}. The converse is
+    Lemma~\ref{thm:is_rfp_of_isometry_canonical_form_direct_sum}.
 \end{proof}
 
 \begin{corollary}[BNT basis direct-sum characterization]%
@@ -540,8 +384,7 @@
     \leanok
     \uses{def:mps_transfer_idempotence}
     Let $A$ and $B$ be tensors with bond dimensions $D$ and $R$. Suppose that
-    $U\in\C^{R\times D}$ satisfies $UU^\dagger=I_R$ and, for every physical
-    index $i$, $A^i=U^\dagger B^iU$:
+    $U\in\C^{R\times D}$ satisfies
     \begin{tnmath}
         \[ \tn{ U & U^\dagger } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ A } = \tn{ U^\dagger & B & U } \]
     \end{tnmath}
@@ -549,8 +392,7 @@
     renormalization fixed point.
 \end{lemma}
 \begin{proof}\leanok
-    For every bond matrix $X$, $\E_A(X)=U^\dagger\E_B(UXU^\dagger)U$, and the
-    identity $UU^\dagger=I_R$ gives $U(U^\dagger YU)U^\dagger=Y$:
+    Since $UU^\dagger=I_R$,
     \begin{tnmath}
         \begin{align*}
             \tn{ A \\ \bar A } & = \tn{ U^\dagger & B & U \\ \bar U^\dagger & \bar B & \bar U }
@@ -569,24 +411,14 @@
     \leanok
     \uses{def:nt_cpsv,def:mps_transfer_idempotence,thm:spectral_radius_smul,thm:idempotent_spectral_radius_one}
     Let $B$ be a normal tensor and let $c\in\C\setminus\{0\}$. If $cB$ is a
-    renormalization fixed point, then
-    \begin{align}
-        |c| & =1,
-            & \E_B^2 & =\E_B.
-        \notag
-    \end{align}
+    renormalization fixed point, then $|c|=1$ and $\E_B^2=\E_B$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spectral_radius_smul,thm:idempotent_spectral_radius_one}
     Normality gives $r(\E_B)=1$, while
     $\E_{cB}=|c|^2\E_B$. Since $c\ne0$, this operator is nonzero.
-    Lemma~\ref{thm:idempotent_spectral_radius_one} gives
-    $r(\E_{cB})=1$, and Lemma~\ref{thm:spectral_radius_smul} gives
-    \begin{align}
-        1=r(\E_{cB})=|c|^2r(\E_B)=|c|^2.
-        \notag
-    \end{align}
-    Thus $|c|=1$, so $\E_{cB}=\E_B$ and the idempotence of $\E_B$ follows.
+    Lemmas~\ref{thm:idempotent_spectral_radius_one} and~\ref{thm:spectral_radius_smul} give
+    $1=r(\E_{cB})=|c|^2r(\E_B)=|c|^2$. Hence $\E_{cB}=\E_B$ is idempotent.
 \end{proof}
 
 \begin{lemma}[Blocks of a CPSV fixed point]%
@@ -596,17 +428,11 @@
     \uses{def:cpsv_canonical_form,def:mps_transfer_idempotence,thm:rfp_coisometry_reconstruction_iff,thm:normal_scaled_rfp,lem:isrfp_block_of_rfp_direct_sum}
     Suppose $A$ has CPSV canonical-form data
     \begin{tnmath}
-        \[ A^i = U^\dagger\Bigl(\bigoplus_{k=1}^r\mu_kA_k^i\Bigr)U, \qquad
-            \tn{ A } = \tn{ U^\dagger & \bigoplus_k\mu_kA_k & U } \qquad\quad
+        \[ \tn{ A } = \tn{ U^\dagger & \bigoplus_k\mu_kA_k & U } \qquad\quad
             \tn{ U & U^\dagger } = \tn[bond[blue]]{ - } \]
     \end{tnmath}
     where every $A_k$ is normal. If $A$ is a renormalization fixed point, then
-    every block $k$ satisfies
-    \begin{align}
-        |\mu_k| & =1,
-                & \E_{A_k}^2 & =\E_{A_k}.
-        \notag
-    \end{align}
+    $|\mu_k|=1$ and $\E_{A_k}^2=\E_{A_k}$ for every block $k$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:rfp_coisometry_reconstruction_iff,lem:isrfp_block_of_rfp_direct_sum,thm:normal_scaled_rfp}
@@ -635,12 +461,8 @@
     $\sqrt{\rho_j}=\diag\left(\sqrt{\lambda_{j,\alpha}}\right)$,
     \begin{tnmath}
         \begin{align*}
-            C_j^i & = X_j\sqrt{\rho_j}\,U_j^iX_j^{-1}, &
-            \tn{ C_j } & = \tn{ X_j & \sqrt{\rho_j} & U_j & X_j^{-1} } \\
-            \sum_i(U_j^i)_{\alpha,\beta}\overline{(U_{j'}^i)_{\alpha',\beta'}}
-                & = \delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}, &
-            \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ U_j \\ \bar U_{j'} }
-                & = \delta_{j,j'}\;\tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ ) & ( \\ & }
+            \tn{ C_j } & = \tn{ X_j & \sqrt{\rho_j} & U_j & X_j^{-1} } &
+            \tn{ U_j \\ \bar U_{j'} } & = \delta_{j,j'}\;\tn{ ) & ( \\ & }
         \end{align*}
     \end{tnmath}
     If no classes are present, the statement holds vacuously.
@@ -657,19 +479,15 @@
     representative, Lemma~\ref{thm:cpsv_weight_norm_one_and_block_rfp}
     gives $|\mu_j|=1$ and $\E_{C_j}^2=\E_{C_j}$. By
     Lemma~\ref{thm:normal_rfp_iff_isometry_canonical_form}, each normal fixed
-    point $C_j$ admits the displayed square-root form. Putting the
-    representatives independently in left-canonical gauge, distinct phase-class
-    representatives are not gauge-phase equivalent. Since the direct sum is a
-    fixed point, Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum}
+    point $C_j$ has the square-root form, which is the case $j=j'$. Distinct
+    representatives, each in left-canonical gauge, are not gauge-phase equivalent, and their direct sum is a
+    fixed point, so Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum}
     gives
     \begin{tnmath}
         \[ \E_{\mu_jC_j,\mu_{j'}C_{j'}} = \mu_j\overline{\mu_{j'}}\;\tn{ C_j \\ \bar C_{j'} } = 0 \qquad (j\ne j') \]
     \end{tnmath}
-    Cancelling the unit-modulus scalars and gauge transformations yields
-    $\E_{C_j,C_{j'}}=0$. Removing the positive diagonal factors and evaluating
-    on matrix units gives the off-diagonal residual orthogonality. Combined
-    with the within-block orthonormality of each $U_j$, this yields the joint
-    isometry condition.
+    up to gauge transformations, hence $\E_{C_j,C_{j'}}=0$. The invertible factors go by
+    Lemmas~\ref{lem:mixed_transfer_eq_zero_of_conj} and~\ref{lem:residual_isometry_entry}, which is the case $j\ne j'$.
 \end{proof}
 
 % CPSV16 Theorem 3.11 (`thm:charact-MPS`), lines 543--562.
@@ -725,8 +543,7 @@
     \begin{enumerate}
         \item Every $w_{j,q}$ has modulus one.
         \item For each $j$, the product $w_{j,q}\zeta_{j,q}$ is independent of $q$.
-        \item The representatives have simultaneous decompositions
-              $B_j^i=X_j\sqrt{\rho_j}\,U_j^i X_j^{-1}$, with $\rho_j$ positive
+        \item The representatives have simultaneous decompositions with $\rho_j$ positive
               diagonal of trace one and with the joint residual-isometry
               equation over the representative labels $j$:
               \begin{tnmath}
@@ -755,9 +572,8 @@
     \cite{gap:cpsv16_rfp_isometry_scope}.
 \end{theorem}
 \begin{proof}\leanok
-    Exact coisometric reconstruction and the block gauges preserve transfer
-    idempotence. On the retained direct sum, transfer idempotence is equivalent
-    to idempotence of the mixed map of every pair of blocks. The diagonal maps
+    Coisometric reconstruction and the block gauges preserve transfer
+    idempotence, and a direct sum is idempotent if and only if the mixed map of every pair of blocks is. The diagonal maps
     force unit-modulus weights and idempotent representatives. For two copies
     of the same representative, their mixed map, in the coordinates of that
     representative, is
@@ -783,8 +599,7 @@
     Let $A$ be in canonical form with normal blocks $A_k$ and nonzero weights
     $\mu_k$. The following are equivalent:
     \begin{enumerate}
-        \item $|\mu_k|=1$ for all $k$, and
-              $A_k^i=X_k\sqrt{\rho_k}\,U_k^iX_k^{-1}$ with $X_k$ invertible,
+        \item $|\mu_k|=1$ for all $k$, and, with $X_k$ invertible,
               $\rho_k$ positive diagonal of trace one and $(U_k)_k$ jointly
               isometric over all blocks $k$,
               \begin{tnmath}
