@@ -175,12 +175,10 @@ space $G$ of dimension $r$.
 $q^m\le r$. Indeed, for $m\le L$ split the chain into its first $L-m$ sites
 and its last $m$ sites, and write $H=A\otimes\Id+N$, where $A$ collects the
 terms supported on the first $L-m$ sites and $N$ the at most $m$ terms that
-meet the last $m$ sites, so $0\le N\le m$. For a unit ground vector
-$\psi=\sum_y\psi_y\otimes\ket y$, positivity of $N$ gives
-$\sum_y\langle\psi_y,A\psi_y\rangle\le\mu\sum_y\|\psi_y\|^2$, so some slice
-$\varphi=\psi_y\ne0$ has $\langle\varphi,A\varphi\rangle\le\mu\|\varphi\|^2$.
-Every product $\varphi\otimes\chi$ then has energy at most $\mu+m$. These
-products form a space of dimension $q^m$. If $q^m>r$, it contains a nonzero
+meet the last $m$ sites, so $0\le N\le m$. Let $a$ be the least eigenvalue of
+$A$, with eigenvector $\varphi$. Since $a\Id\le A\otimes\Id\le H$, one has
+$a\le\mu$. Every product $\varphi\otimes\chi$ then has energy at most
+$a+m\le\mu+m$. These products form a space of dimension $q^m$. If $q^m>r$, it contains a nonzero
 vector orthogonal to $G$, whose energy is at least $\mu+\gamma>\mu+m$, a
 contradiction. Applied at $m=L$, the same argument contradicts $r<q^L$, so
 $m<L$. Taking $m=\lceil\gamma\rceil-1$ gives

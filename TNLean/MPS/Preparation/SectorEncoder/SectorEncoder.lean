@@ -270,7 +270,7 @@ namespace MPSPreparation
 /-- A square-root exponential block error and an exact whole-encoder branch imply uniform
 logarithmic-depth coherent conversion. All constants precede the length and accuracy. -/
 theorem exists_log_depth_sectorEncoder_conversion_of_block_approximation
-    {d b : ℕ} [NeZero d] {DA DB : Fin b → ℕ}
+    {d b : ℕ} {DA DB : Fin b → ℕ}
     (A : (j : Fin b) → MPSTensor d (DA j)) (B : (j : Fin b) → MPSTensor d (DB j))
     (L N₀ C : ℕ) (hN₀ : 2 ≤ N₀) (K r : ℝ) (hK : 1 ≤ K) (hr : 0 < r)
     (happrox : ∀ (N : ℕ) [NeZero N], N₀ ≤ N → ∀ q : ℕ, L ≤ q → q ≤ N →

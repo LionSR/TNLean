@@ -361,7 +361,8 @@ theorem not_forall_mpv_wignerTimeReversal_eq_smul_of_isInjective [NeZero D]
     ¬ ∀ N, 0 < N → ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ σ : Fin N → Fin 2,
       mpv (fun i => ∑ j : Fin 2, pauliY i j • (A j).map (starRingEnd ℂ)) σ = c * mpv A σ := by
   intro hinv
-  obtain ⟨X, ζ, -, hX⟩ := unitGaugePhaseEquiv_of_mpv_eq_smul_of_isInjective hA hinv
+  choose! c hc hinv using hinv
+  obtain ⟨X, ζ, -, hX, -⟩ := exists_gauge_phase_of_mpv_eq_smul_of_isInjective hA c hinv hc
   exact not_wignerTimeReversal_gauge hA.isNormal X⁻¹ ζ (fun i => by simpa using hX i)
 
 end MPSTensor

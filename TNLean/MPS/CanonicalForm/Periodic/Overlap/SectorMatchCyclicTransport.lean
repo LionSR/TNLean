@@ -732,8 +732,7 @@ lemma sectorTensor_proportional_of_blockedMatch
       Uglobᴴ * Uglob = 1 ∧
       ∀ i, A i = ξ • (Uglob * B i * Uglobᴴ) := by
   obtain ⟨L, hL_pos, Ω, hΩ⟩ :=
-    exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical
-      blocksA hA_blocks_lc hNondeg hNormal
+    exists_common_sectorDecompositionMaps_of_isNormal blocksA hNormal
   rcases hA_cyclic with
     ⟨hPA_proj, hPA_sum, hPA_shift, _, _, _, hφA_mul, hφA_star⟩
   rcases hB_cyclic with

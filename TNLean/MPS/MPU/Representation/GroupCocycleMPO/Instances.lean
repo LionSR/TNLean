@@ -177,7 +177,7 @@ theorem cyclic_operator_laws (m j : ℕ) :
       (∀ g N, 0 < N → (mpo ((family (residueEquiv m) (cyclicCocycle (m + 1) j)).tensor g) N)ᴴ =
           mpo ((family (residueEquiv m) (cyclicCocycle (m + 1) j)).tensor g⁻¹) N) :=
   family_operator_laws (residueEquiv m) (cyclicCocycle_isMulCocycle₃ (m + 1) j)
-    (cyclicCocycle_isNormalized₃ (m + 1) j) (cyclicCocycle_norm (m + 1) j)
+    (cyclicCocycle_norm (m + 1) j)
 
 /-- Project result: the identification of `ℤ₂ × ℤ₂` with `Fin 4`. -/
 def kleinEquiv : Multiplicative (ZMod 2 × ZMod 2) ≃ Fin 4 :=
@@ -215,7 +215,6 @@ theorem klein_operator_laws :
           mpo ((family kleinEquiv kleinCocycle).tensor (g * h)) N) ∧
       (∀ g N, 0 < N → (mpo ((family kleinEquiv kleinCocycle).tensor g) N)ᴴ =
           mpo ((family kleinEquiv kleinCocycle).tensor g⁻¹) N) :=
-  family_operator_laws kleinEquiv kleinCocycle_isMulCocycle₃ kleinCocycle_isNormalized₃
-    kleinCocycle_norm
+  family_operator_laws kleinEquiv kleinCocycle_isMulCocycle₃ kleinCocycle_norm
 
 end MPOTensor.GroupCocycle

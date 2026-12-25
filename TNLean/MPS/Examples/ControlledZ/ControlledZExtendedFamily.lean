@@ -45,7 +45,7 @@ attribute [-simp] Finset.univ_eq_empty
 
 /-- The operator `X` on the range of the isometry `E`, extended by the scalar `c` on the orthogonal
 complement. -/
-def extOp1 {m : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+def extOp1 {m : ℕ} {α : Type*} [Fintype α]
     (E : Matrix (Fin m) α ℂ) (X : Matrix α α ℂ) (c : ℂ) : Matrix (Fin m) (Fin m) ℂ :=
   E * X * Eᴴ + c • (1 - E * Eᴴ)
 
