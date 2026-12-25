@@ -11,6 +11,12 @@ $m<(\log2/2)\,t$ of \cite[lines 1262--1268]{Arad2016RigorousRG}.
 It uses the corrected label estimate of~\cite{gap:alvv16_cluster_approximation},
 and does not assert a running-time bound.
 
+\begin{tntensors}
+    \tndeclare{A_a}{mpo, gray}
+    \tndeclare{B}{mpo, blue}
+    \tndeclare{Q_a,Q}{matrix, red}
+\end{tntensors}
+
 
 \begin{lemma}[Weighted sums of operator chains]
     \label{lem:trace_chain_linear_combination}
@@ -46,7 +52,12 @@ and does not assert a running-time bound.
     Put the site tensors on diagonal blocks. Their ordered product
     has the corresponding products on its diagonal blocks. Put the
     coefficients in the same blocks of the closing matrix. Taking
-    the trace gives the required weighted sum. Reindex the virtual
+    the trace gives the required weighted sum. On three sites, with the site
+    index of the tensors left out and with $Q=\sum_a c_aC_a$,
+    \begin{tnmath}
+        \[ \sum_a c_a\,\tn[trace]{ Q_a & A_a & A_a & A_a } = \tn[trace]{ Q & B & B & B } . \]
+    \end{tnmath}
+    Reindex the virtual
     coordinates by a finite interval and absorb the closing matrix
     into the first site tensor when the chain is nonempty. Before this
     last absorption, diagonal caps with only one nonzero block give the

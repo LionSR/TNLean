@@ -10,6 +10,18 @@ decomposition gives the finite-ring lower bound for every complex $q$, and the
 Fourier dispersion shows that it is attained on finite rings at phase
 resonance and asymptotically for every phase.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{\psi,W,f,\Psi,\Psi^{\mathrm L}}{state, gray}
+    \tndeclare{V,g}{state, blue}
+    \tndeclare{s,t}{state, orange}                              % two or three particles side by side
+    \tndeclare{h}{gate, green, wide=2}                          % an interaction term, above the two sites on which it acts
+    \tndeclare{\iota_i}{gate, taper-up, yellow}                 % the levels 0 and i in a site with levels 0,...,n
+    \tndeclare{n_i}{gate, blue}                                 % the number of particles of species i at a site
+    \tndeclare{P_{\mathcal G_{K+\ell}},P_{\mathcal G_{\ell+1}}}{gate, red}
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % consecutive sites of a chain
+\end{tntensors}
+
 \begin{lemma}[Cyclic site and window permutations]
     \label{lem:pvbs_cyclic_geometry}
     \lean{MPSTensor.cyclicSuccessorEquiv,
@@ -57,7 +69,11 @@ resonance and asymptotically for every phase.
         \label{eq:pvbs_complex_ring_term}
     \end{align}
     where $c_q(0)=q$, $c_q(1)=\bar q$, and $\tau_{i,i+1}$ transposes sites $i$
-    and $i+1$ modulo $N$.
+    and $i+1$ modulo $N$. The two-site ground space $\mathcal G_2(q)=\ker h_q$ is spanned by the
+    contractions of two PVBS tensors with arbitrary boundary vectors, so
+    \begin{tnmath}
+        \[ \tn{ h_q & \\ A & A } = 0. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -141,11 +157,14 @@ resonance and asymptotically for every phase.
     \begin{align}
         \varepsilon_N(\mu,\theta;m) & =1-\frac{2\mu}{1+\mu^2}
         \cos\!\left(\frac{2\pi m}{N}+\theta\right),
-        \label{eq:pvbs_periodic_dispersion}                   \\
-        \psi_{N,m}                  & =\sum_{j=0}^{N-1}
-        e^{-\mathrm{i}(2\pi m/N)j}|0\cdots1_j\cdots0\rangle,
-        \label{eq:pvbs_periodic_fourier_mode}
+        \label{eq:pvbs_periodic_dispersion}
     \end{align}
+    \begin{tnmath}
+        \[ \psi_{N,m} = \sum_{j=0}^{N-1} e^{-\mathrm{i}(2\pi m/N)j}|0\cdots1_j\cdots0\rangle
+            = \sum_{j=0}^{N-1} e^{-\mathrm{i}(2\pi m/N)j}\;
+                \tn{ |0\rangle : up & \cdots & |0\rangle : up & |1\rangle : up & |0\rangle : up & \cdots & |0\rangle : up \\
+                    j : brace, below \on (1,1)..(3,1) \\ N-1-j : brace, below \on (5,1)..(7,1) }, \]
+    \end{tnmath}
     and set $\varepsilon_N^{\min}(\mu,\theta)=\min_{0\le m<N}\varepsilon_N(\mu,\theta;m)$
     for $N\ge1$ (with $\varepsilon_0^{\min}(\mu,\theta)=0$).
 \end{definition}
@@ -429,8 +448,10 @@ gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
     $\varepsilon_N^{\mathrm{open}}(|q|;m)>0$, establishing the first claim.
 
     Setting $v_m=B_q^\dagger u_m$ yields
-    $(B_q^\dagger B_q)v_m=\varepsilon_N^{\mathrm{open}}(|q|;m)v_m$ and
-    $\langle v_{m_1},v_{m_2}\rangle=\varepsilon_N^{\mathrm{open}}(|q|;m_1)\langle u_{m_1},u_{m_2}\rangle$,
+    \begin{align*}
+        (B_q^\dagger B_q)v_m               & =\varepsilon_N^{\mathrm{open}}(|q|;m)v_m, \\
+        \langle v_{m_1},v_{m_2}\rangle & =\varepsilon_N^{\mathrm{open}}(|q|;m_1)\langle u_{m_1},u_{m_2}\rangle,
+    \end{align*}
     so the $N-1$ vectors $v_m$ are nonzero and pairwise orthogonal. The
     geometric boundary vector $g_j=q^j$ satisfies $g_0=1$, $B_qg=0$, and
     $\langle g,v_m\rangle=\langle B_qg,u_m\rangle=0$. Together,
@@ -542,7 +563,11 @@ complete one-species uniform open-chain gap characterization $|q|\ne1$.
     (\ref{eq:pvbs_open_chain_term}) at parameter~$q$ on $(i,i+1)$ with the
     reversed configuration against parameter~$q^{-1}$ on $(j,j+1)$ reduces to
     the four binary cases for $(\sigma_j,\sigma_{j+1})$, each verified directly
-    from $q\bar q=|q|^2$ and $|q^{-1}|^2=|q|^{-2}$, establishing
+    from $q\bar q=|q|^2$ and $|q^{-1}|^2=|q|^{-2}$. On the two sites of a bond this is
+    \begin{tnmath}
+        \[ \tn{ \times & \\ h_q & \\ \times & } = \tn{ h_{q^{-1}} & }, \]
+    \end{tnmath}
+    establishing
     (\ref{eq:pvbs_open_site_reversal}). Because $U_{\mathrm{rev}}$ is a unitary
     equivalence, $H^{\mathrm{open}}_{q,N}$ and $H^{\mathrm{open}}_{q^{-1},N}$
     have identical eigenvalues, and both have two-dimensional kernel by
@@ -748,7 +773,12 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     via Lemma~\ref{lem:pvbs_cyclic_geometry} gives the bond-term formulas.
     Because a site transposition $\tau_{a,b}$ preserves the count of sites
     carrying label~$i$, every local step $S_{\vec q,\eta}$ commutes with
-    multiplication by $|\{x:\sigma_x=i\}|$, giving
+    multiplication by $|\{x:\sigma_x=i\}|$. With $n_i=\ketbra ii$ at one site,
+    \begin{tnmath}
+        \[ \tn{ h_{\vec q,\eta} & \\ n_i & | } + \tn{ h_{\vec q,\eta} & \\ | & n_i }
+            = \tn{ n_i & | \\ h_{\vec q,\eta} & } + \tn{ | & n_i \\ h_{\vec q,\eta} & }, \]
+    \end{tnmath}
+    giving
     (\ref{eq:pvbs_multi_ring_commute}) and (\ref{eq:pvbs_multi_open_commute}).
     When $n=1$ (or on configurations supported on $\{0,i\}$), $\tilde q_0=1$ and
     $\tilde\eta_{0,i}=\tilde\eta_{i,0}=1$ reduce (\ref{eq:pvbs_multi_local_step})
@@ -768,7 +798,13 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     single-species embedding
     $J_i:\ell^2(\{0,1\}^N)\to\ell^2(\{0,\ldots,n\}^N)$ maps a one-species state
     $v$ to the multi-species state supported on $\{0,i\}^N$ with amplitude
-    $v(\mathbf 1_{\tau=i})$ at $\tau\in\{0,i\}^N$ and $0$ elsewhere. For any
+    $v(\mathbf 1_{\tau=i})$ at $\tau\in\{0,i\}^N$ and $0$ elsewhere. It is the
+    power $J_i=\iota_i^{\otimes N}$ of the isometry
+    $\iota_i\colon\C^2\to\C^{n+1}$ with $\iota_i\ket0=\ket0$ and $\iota_i\ket1=\ket i$:
+    \begin{tnmath}
+        \[ J_i(v) = \tn{ \iota_i & \iota_i & \iota_i & \cdots & \iota_i \\ v : state, gray, wide=5 & & & & }. \]
+    \end{tnmath}
+    For any
     spatial profile $f:\{0,\ldots,N-1\}\to\mathbb C$, define the species-$i$
     one-particle state $W_i(f)=J_i(W(f))$, the periodic Fourier mode
     $\psi^{(i)}_{N,m}=J_i(\psi_{N,m})$ ($0\le m<N$), and the open-chain
@@ -843,7 +879,11 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     (\ref{eq:pvbs_multi_local_step}) reduces on every nearest-neighbour bond to
     the one-species bond formula of Lemma~\ref{lem:pvbs_local_projector}
     at $q=q_i$, while for $\sigma\notin\{0,i\}^N$ the swapped configuration also
-    lies outside $\{0,i\}^N$ and both sides vanish. Summing over cyclic or open
+    lies outside $\{0,i\}^N$ and both sides vanish:
+    \begin{tnmath}
+        \[ \tn{ h_{\vec q,\eta} & \\ \iota_i & \iota_i } = \tn{ \iota_i & \iota_i \\ h_{q_i} & }. \]
+    \end{tnmath}
+    Summing over cyclic or open
     bonds yields (\ref{eq:pvbs_multi_ring_intertwine}) and
     (\ref{eq:pvbs_multi_open_intertwine}). Since $J_i$ is injective, pulling
     the one-particle actions and eigenmodes of
@@ -1048,9 +1088,13 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     \begin{align}
         \varphi_{n,N}
          & =\frac{1}{\sqrt2}\bigl(\ket{1,2,0,\ldots,0}+\ket{2,1,0,\ldots,0}\bigr)
-        \in\ell^2(\{0,\ldots,n\}^N).
+        \in\ell^2(\{0,\ldots,n\}^N),
         \label{eq:pvbs_multi_bound_pair}
     \end{align}
+    that is, with $s=(\ket{1,2}+\ket{2,1})/\sqrt2$ on the sites $0,1$,
+    \begin{tnmath}
+        \[ \varphi_{n,N} = \tn{ s : wide=2 & & |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }. \]
+    \end{tnmath}
     \begin{enumerate}
         \item The state $\varphi_{n,N}$ satisfies exact normalization, particle
               number, and periodic energy:
@@ -1213,6 +1257,16 @@ dichotomy.
                   \Psi_L(S\setminus\{a\})\otimes\ket{a}.
                   \label{eq:pvbs_multi_snoc_decomp}
               \end{align}
+              In pictures,
+              \begin{tnmath}
+                  \begin{align*}
+                      \tn{ \Psi_{K+L}(S) : wide=6 & & & & & } & = \sum_{A\subseteq S}c_K(A,S\setminus A)\;
+                          \tn{ \Psi_K(A) : wide=3 & & & \Psi_L(S\setminus A) : wide=3 & & \\
+                              K : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) }, \\
+                      \tn{ \Psi_{L+1}(S) : wide=4 & & & } & = \tn{ \Psi_L(S) : wide=3 & & & |0\rangle : up }
+                          + \sum_{a\in S}c_L(S\setminus\{a\},\{a\})\; \tn{ \Psi_L(S\setminus\{a\}) : wide=3 & & & |a\rangle : up }.
+                  \end{align*}
+              \end{tnmath}
         \item $\|\Psi_N(S)\|^2=Z_N(S)\ge0$, with $Z_N(\varnothing)=1$ and
               $Z_N(S)>0$ whenever $|S|\le N$ and $\forall i,\,q_i\ne0$.
               Concatenation is multiplicative on norms,
@@ -1360,7 +1414,15 @@ dichotomy.
         \subseteq\mathcal H_{K+L},
         \label{eq:pvbs_multi_tail_space}
     \end{align}
-    denote the active-volume prefix and suffix ground subspaces. Set
+    denote the active-volume prefix and suffix ground subspaces. The projections
+    onto $\mathcal U_{K+\ell}$ and $\mathcal V_{K,\ell+1}$ in $\mathcal H_{K+\ell+1}$ act on the first
+    $K+\ell$ and on the last $\ell+1$ sites,
+    \begin{tnmath}
+        \[ P_{\mathcal U_{K+\ell}} = \tn{ P_{\mathcal G_{K+\ell}} : wide=5 & & & & & | \\ K+\ell : brace, below \on (1,1)..(5,1) } \qquad\qquad
+            P_{\mathcal V_{K,\ell+1}} = \tn{ | & | & | & P_{\mathcal G_{\ell+1}} : wide=3 & & \\
+                K : brace, below \on (1,1)..(3,1) \\ \ell+1 : brace, below \on (4,1)..(6,1) } \]
+    \end{tnmath}
+    where $P_{\mathcal G_m}$ projects onto $\ker H^{\mathrm{open}}_{\vec q,\eta,m}$. Set
     $C_{>}(\vec q)=D(\vec q)B(\vec q)$,
     $C_{\mathrm{dec}}(\vec q)=2n^2D(\vec q)B(\vec q)^2$,
     $C_{\mathrm{err}}(\vec q)=2^nC_{>}(\vec q)+2C_{\mathrm{dec}}(\vec q)$, and
@@ -1513,7 +1575,12 @@ dichotomy.
     interval ground-space projection $Q_m$ on $\mathcal H_N$ as the orthogonal
     projections onto the kernels of the restricted nearest-neighbour
     Hamiltonians supported on bonds $\{i:i+2\le m\}$ and
-    $\{i:m-\ell\le i\land i+2\le m+1\}$, respectively. The family $(G_m)_{m\ge0}$
+    $\{i:m-\ell\le i\land i+2\le m+1\}$, respectively, that is, on the sites
+    $0,\ldots,m-1$ and $m-\ell,\ldots,m$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ G_m : region, blue, label=above \on (1,1)..(7,1) \\ Q_m : region, orange, label=below \on (5,1)..(8,1) \\ \sites{11} } \]
+    \end{tnmath}
+    The family $(G_m)_{m\ge0}$
     forms an antitone nested sequence of symmetric projections on $\mathcal H_N$.
 \end{definition}
 
@@ -2012,7 +2079,11 @@ approaches~$1$.
     $\mathcal L_{\vec q,\eta}(b,a;x,y)
         =\mathcal L_{\vec q^{-1},\eta^\top}(a,b;x,y)$
     for all labels with $\tilde q_a,\tilde q_b\ne0$. Reindexing the open-chain
-    bond sum by $i\mapsto N-2-i$ yields
+    bond sum by $i\mapsto N-2-i$ and using
+    \begin{tnmath}
+        \[ \tn{ \times & \\ h_{\vec q,\eta} & \\ \times & } = \tn{ h_{\vec q^{-1},\eta^\top} & } \]
+    \end{tnmath}
+    on each bond yields
     (\ref{eq:pvbs_multi_open_site_reversal}), and unitary intertwining preserves
     all spectral gaps.
 \end{proof}
@@ -2042,6 +2113,12 @@ approaches~$1$.
         +\overline{u_{a,b}}\ket{a,a,b,0\cdots0},
         \label{eq:pvbs_multi_edge_triplet_left}
     \end{align}
+    that is, with
+    $t=2\ket{a,b,a}+u_{a,b}\ket{b,a,a}+\overline{u_{a,b}}\ket{a,a,b}$ on the
+    first three sites,
+    \begin{tnmath}
+        \[ \Psi^{\mathrm{L}}_{a,b} = \tn{ t : wide=3 & & & |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }, \]
+    \end{tnmath}
     and define the right-edge triplet state
     $\Psi^{\mathrm{R}}_{a,b}
         :=U_{\mathrm{rev}}\Psi^{\mathrm{L}}_{a,b}(\vec q^{-1},\eta^\top)$.
@@ -2134,7 +2211,16 @@ approaches~$1$.
     $7-8r_ar_b/(r_a^2+r_b^2)$. For $N\ge4$, bond $(2,3)$ swaps sites $2$ and~$3$
     out of the support and contributes diagonal energy
     $5r_a^2/(1+r_a^2)+r_b^2/(1+r_b^2)$, while all bonds $k\ge3$ act on
-    $\ket{0,0}$ and vanish, giving
+    $\ket{0,0}$ and vanish,
+    \begin{tnmath}
+        \begin{align*}
+            H^{\mathrm{open}}_{\vec q,\eta,N}\Psi^{\mathrm{L}}_{a,b}
+                = {} & \tn[upward]{ h & & | & | & & | \\ t : wide=3 & & & |0\rangle : up & \cdots & |0\rangle : up }
+                    + \tn[upward]{ | & h & & | & & | \\ t : wide=3 & & & |0\rangle : up & \cdots & |0\rangle : up } \\
+                & + \tn[upward]{ | & | & h & & & | \\ t : wide=3 & & & |0\rangle : up & \cdots & |0\rangle : up },
+        \end{align*}
+    \end{tnmath}
+    giving
     (\ref{eq:pvbs_multi_edge_triplet_left_rayleigh}). Site reversal on
     nonzero-parameter configurations equates the right-edge energy to the
     left-edge energy at $(\vec q^{-1},\eta^\top)$, yielding
@@ -2436,7 +2522,12 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 
     For (\ref{eq:pvbs_multi_zerovac_chop}), drop all inter-block bonds by
     positive semidefiniteness, keeping the $m$ disjoint contiguous
-    $(n+1)$-site blocks $[b(n+1),(b+1)(n+1))$ ($0\le b<m$). On each block,
+    $(n+1)$-site blocks $[b(n+1),(b+1)(n+1))$ ($0\le b<m$), here for $n=3$ and $m=3$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ b=0 : region, blue, label=above \on (1,1)..(4,1) \\ b=1 : region, blue, label=above \on (5,1)..(8,1) \\
+                b=2 : region, blue, label=above \on (9,1)..(12,1) \\ \sites{14} \\ N : brace, below \on (1,1)..(14,1) } \]
+    \end{tnmath}
+    On each block,
     slicing $v$ over the exterior configuration produces vectors on $n+1$ sites
     supported exclusively on zero-vacuum configurations. By the pigeonhole
     principle, every zero-vacuum configuration on $n+1$ sites carries a

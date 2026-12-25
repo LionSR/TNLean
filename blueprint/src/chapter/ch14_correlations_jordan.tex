@@ -36,7 +36,11 @@ the following all-separation expansions restore.
     \leanok
     \uses{def:physical_connected_correlator}
     Let $T=\E_A-P$ be the complementary transfer map used in the centered
-    physical correlator. There is a finite set $S$ of eigenvalues of $T$
+    physical correlator,
+    \begin{tnmath}
+        \[ T(Z) = \tn{ A & Z) \\ \bar A & } - \frac1{\tr\rho}\,\tn{ \rho) & ( & Z) \\ & & }. \]
+    \end{tnmath}
+    There is a finite set $S$ of eigenvalues of $T$
     and coefficients $c_{\mu j}$ such that, at every separation $n\ge0$,
     \begin{align}
         C_{\mathrm{phys}}(X,Y;n)
@@ -124,9 +128,21 @@ the following all-separation expansions restore.
     \uses{lem:ldp_normal_gauge_reduction,thm:physical_correlator_gauge}
     For a gauge transformation $B^i=UA^iU^{-1}$, the matrices
     $\rho^L=U^\dagger U$ and $\rho^R=U^{-1}\rho_B U^{-\dagger}$ are positive
-    and normalized by congruence and trace cyclicity, and gauge covariance
+    and normalized by congruence and trace cyclicity,
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ U & A & U^{-1} } \qquad\qquad
+            \tn{ (\rho^L \\ } = \tn{ ( & U \\ & \bar U } \qquad\qquad
+            \tn{ \rho^R) \\ } = \tn{ U^{-1} & \rho_B) \\ \bar U^{-1} & }, \]
+    \end{tnmath}
+    and gauge covariance
     equates the left-right connected contraction of $A$ with that of
-    $B,\Id,\rho_B$. This single gauge choice underpins both the exponential
+    $B,\Id,\rho_B$:
+    \begin{tnmath}
+        \[ \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & O & \\ & \bar A : up[heavy] & }
+            = \tn{ ( & U & A : down[heavy] & U^{-1} & \rho_B) \\ & & O & & \\ & \bar U & \bar A : up[heavy] & \bar U^{-1} & }
+            = \tn{ ( & B : down[heavy] & \rho_B) \\ & O & \\ & \bar B : up[heavy] & } \]
+    \end{tnmath}
+    for an operator $O$ on a finite block. This single gauge choice underpins both the exponential
     decay theorem and the Jordan spectral expansion.
 \end{proof}
 
@@ -180,11 +196,10 @@ remaining eigenvalues satisfy $|\mu|<1$.
     \leanok
     For $\ell,\rho\in\MD$, the left-right rank-one map
     $P_{\ell,\rho}\colon\MD\to\MD$ is defined by
-    \begin{align}
-        P_{\ell,\rho}(Z)
-         & =\tr(\ell Z)\,\rho.
-        \label{eq:corr_left_right_proj}
-    \end{align}
+    \begin{tnmath}
+        \[ P_{\ell,\rho}(Z) = \tr(\ell Z)\,\rho = \tn{ \rho) & (\ell & Z) \\ & & } \qquad\qquad
+            P_{\ell,\rho} = \tn{ \rho) & (\ell \\ & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Existence and uniqueness of a normalized left-right fixed pair]
@@ -203,7 +218,13 @@ remaining eigenvalues satisfy $|\mu|<1$.
         \label{eq:corr_simple_fixed_pair}
     \end{align}
     where $\E_A^*(Z)=\sum_i (A^i)^\dagger Z A^i$ is the trace-adjoint transfer
-    map. Any other pair $(\ell',\rho')$ satisfying
+    map:
+    \begin{tnmath}
+        \[ \tn{ (\ell & A \\ & \bar A } = \tn{ (\ell \\ } \qquad\qquad
+            \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \qquad\qquad
+            \tn{ (\ell & \rho) \\ & } = 1 \]
+    \end{tnmath}
+    Any other pair $(\ell',\rho')$ satisfying
     (\ref{eq:corr_simple_fixed_pair}) has the form
     $(\ell',\rho')=(c^{-1}\ell,c\rho)$ for a unique nonzero scalar $c\in\C$.
 \end{lemma}
@@ -225,11 +246,10 @@ remaining eigenvalues satisfy $|\mu|<1$.
     $\ell_{ij}=\pi(E_{ji})$ yields $\tr(\ell Z)=\pi(Z)$ for every $Z\in\MD$.
     In particular, $\tr(\ell\rho)=\pi(\rho)=1$. Because $Z-P(Z)\in W$ and
     $\E_A(W)\subseteq W$, we have $P(\E_A(Z))=P(P(Z)+\E_A(Z-P(Z)))=P(Z)$, so
-    \begin{align}
-        \tr(\E_A^*(\ell)Z)
-         & =\tr(\ell\,\E_A(Z))=\pi(\E_A(Z))=\pi(Z)=\tr(\ell Z)
-        \label{eq:corr_left_fixed_duality}
-    \end{align}
+    \begin{tnmath}
+        \[ \tr(\E_A^*(\ell)Z) = \tn{ (\ell & A & Z) \\ & \bar A & } = \tr(\ell\,\E_A(Z)) = \pi(\E_A(Z)) = \pi(Z)
+            = \tn{ (\ell & Z) \\ & } = \tr(\ell Z) \]
+    \end{tnmath}
     for all $Z\in\MD$, whence $\E_A^*(\ell)=\ell$.
 
     For uniqueness, any fixed pair $(\ell',\rho')$ satisfying
@@ -258,11 +278,25 @@ remaining eigenvalues satisfy $|\mu|<1$.
         (\Phi_Y(\rho)-P(\Phi_Y(\rho)))\bigr)\Bigr).
         \label{eq:corr_sub_proj_pow}
     \end{align}
+    In pictures the right-hand side is
+    \begin{tnmath}
+        \[ \tn{ (\ell & A : down[heavy] \\ & X \\ & \bar A : up[heavy] }\;
+            \biggl(\ \tn{ A \\ \bar A } - \tn{ \rho) & (\ell \\ & }\ \biggr)^{\!n}\;
+            \biggl(\ \tn{ A : down[heavy] & \rho) \\ Y & \\ \bar A : up[heavy] & }
+                - \tn{ \rho) & (\ell & A : down[heavy] & \rho) \\ & & Y & \\ & & \bar A : up[heavy] & }\ \biggr). \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     From (\ref{eq:corr_simple_fixed_pair}) and trace duality,
-    $P^2=P$, $\E_A P=P$, and $P\E_A=P$, whence $P\E_A^m=P$ for all $m\ge 0$.
+    $P^2=P$, $\E_A P=P$, and $P\E_A=P$,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ \rho) & (\ell & \rho) & (\ell \\ & & & } = \tn{ \rho) & (\ell \\ & } \\
+            \tn{ A & \rho) & (\ell \\ \bar A & & } = \tn{ \rho) & (\ell \\ & } = \tn{ \rho) & (\ell & A \\ & & \bar A }
+        \end{gather*}
+    \end{tnmath}
+    whence $P\E_A^m=P$ for all $m\ge 0$.
     Induction on $n$ gives
     \begin{align}
         (\E_A-P)^n(Z-P(Z))
@@ -384,8 +418,11 @@ remaining eigenvalues satisfy $|\mu|<1$.
     \leanok
     \uses{lem:simple_dominant_correlator_binomial,lem:correlation_binomial_to_polynomial}
     Starting from (\ref{eq:corr_simple_binomial}), separate the $\mu=0$ term
-    into $t(n)=\sum_{j=0}^{k_0(\E_A)-1}\binom nj 0^{\max(n-j,0)}c_{0j}$ (when
-    $0\in S$, and $t(n)=0$ otherwise). For $n\ge k_0(\E_A)$, every $j<k_0(\E_A)$
+    $t(n)$, which is $0$ when $0\notin S$ and otherwise
+    \begin{align*}
+        t(n)=\sum_{j=0}^{k_0(\E_A)-1}\binom nj 0^{\max(n-j,0)}c_{0j}.
+    \end{align*}
+    For $n\ge k_0(\E_A)$, every $j<k_0(\E_A)$
     satisfies $n-j>0$, so $0^{n-j}=0$ and $t(n)=0$; since
     $k_0(\E_A)\le\dim_{\C}\MD=D^2$, this also yields $t(n)=0$ for $n\ge D^2$.
     For each nonzero $\mu\in S$, defining
@@ -481,6 +518,12 @@ subleading eigenvalue modulus $|\lambda_2|=1/4$.
          & =v_a.
         \label{eq:corr_ce_obs}
     \end{align}
+    With $(\sqrt P)_{ab}=\sqrt{P_{ab}}$ and a dot for the tensor that is one if all its indices agree and zero otherwise,
+    \begin{tnmath}
+        \[ \tn{ A : up[heavy]={(a,b)} } = \tn{ \bullet : up=a & \sqrt P : gray & \bullet : up=b } \qquad\qquad
+            \tn{ X } = \tn[up={a,b}, down={a,b}]{ | & \diag(u) : gate, orange } \qquad\qquad
+            \tn{ Y } = \tn[up={a,b}, down={a,b}]{ \diag(v) : gate, orange & | } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Injectivity, normality, and one-step positivity improvement]

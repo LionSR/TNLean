@@ -14,6 +14,11 @@ answer. An oracle assigns an answer to every operation; running a computation
 with an oracle produces its value, and the cost of the run is the sum of the
 declared costs of the operations performed along the way.
 
+\begin{tntensors}
+    \tndeclare{M}{mps, gray}
+    \tndeclare{A}{mpo, blue}
+    \tndeclare{k}{state, orange}
+\end{tntensors}
 \begin{definition}[The linear-algebra operations]
     \label{def:lvv_linear_algebra_query}
     \lean{TNLean.MPS.AreaLaw.LinearAlgebraQuery,
@@ -74,6 +79,14 @@ declared costs of the operations performed along the way.
     operation performed along the run is bond-bounded.
 \end{definition}
 
+For a vector $v$ with the tensors $M$, of bond dimension $b$, and a left factor
+$F$ with the tensors $A$, of bond dimension $r$, operations~1 and~7 are
+\begin{tnmath}
+    \[ v\otimes|k\rangle = \tn[left=none, right=none]{ M & M & \cdots & M & k : left=none }, \qquad
+        Fv = \tn[left=none, right=none]{ A & A & \cdots & A \\ M & M & \cdots & M } . \]
+\end{tnmath}
+The cost of the second counts at each site the $r^2b^2$ entries on its bonds,
+the $q$ values of its open leg and the $q$ terms of its contracted leg.
 \begin{definition}[The solution of the final convex program]
     \label{def:lvv_energy_minimizer}
     \lean{Matrix.exists_energy_minimizer,

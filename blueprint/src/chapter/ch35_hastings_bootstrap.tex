@@ -12,6 +12,14 @@ the Schmidt tail, and the entropy under geometric tail constraints is
 maximized. Combining these steps with \cite[Lemma~1]{Hastings2007AreaLaw} yields
 the chain bootstrap bound.
 
+\begin{tntensors}
+    \tndeclare{X}{gate, orange, wide=5}
+    \tndeclare{\psi}{state, gray, wide=8}
+    \tndeclare{O_B}{gate, orange, wide=6}
+    \tndeclare{O_L}{gate, blue, wide=4}
+    \tndeclare{O_R}{gate, blue, wide=5}
+    \tndeclare{\psi_i}{state, gray, wide=9}
+\end{tntensors}
 \begin{lemma}[Gibbs' inequality]
     \label{thm:hastings_gibbs_inequality}
     \lean{Entropy.probabilityEntropy_le_sum_mul_neg_log}
@@ -168,7 +176,12 @@ the chain bootstrap bound.
     \end{align}
     one-sided operators do not increase rank. By
     Lemma~\ref{thm:chain_cut_rank_growth}, shifting a cut by $m$ sites changes
-    $r_k$ by at most $q^m$, and $X$ is one-sided across cut $k+m$, so
+    $r_k$ by at most $q^m$, and $X$ is one-sided across cut $k+m$, as for
+    $k=3$ and $m=2$ on eight sites in
+    \begin{tnmath}
+        \[ X\psi = \tn{ X & & & & & | & | & | \\ \psi & & & & & & & \\ k : cut \on (3.5,.4)..(3.5,2.6) \\ k+m : cut \on (5.5,.4)..(5.5,2.6) } , \]
+    \end{tnmath}
+    so
     \begin{align}
         r_k(X\psi)\le q^m\,r_{k+m}(X\psi)\le q^m\,r_{k+m}(\psi)
         \le q^{2m}\,r_k(\psi).
@@ -297,7 +310,12 @@ the chain bootstrap bound.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_bootstrap_overlap,thm:hastings_supported_cut_rank,thm:hastings_terminal_cut_rank}
-    For $j+s\le L$, set $O=O_BO_LO_R$ at $m=s$: each $O\psi_i$ has Schmidt rank
+    For $j+s\le L$, set $O=O_BO_LO_R$ at $m=s$. Of the three factors only $O_B$
+    acts across the cut, as for $j=4$ and $s=2$ on nine sites in
+    \begin{tnmath}
+        \[ O\psi_i = \tn{ O_B & & & & & & | & | & | \\ O_L & & & & O_R & & & & \\ \psi_i & & & & & & & & \\ j : cut \on (4.5,.4)..(4.5,3.6) } . \]
+    \end{tnmath}
+    Each $O\psi_i$ has Schmidt rank
     at most $kq^{2s}$ by Lemma~\ref{thm:hastings_supported_cut_rank}, and
     Lemma~\ref{thm:hastings_bootstrap_overlap} with
     $\epsilon=C_1e^{-s/\xi'}<\sqrt P$ gives the overlap for

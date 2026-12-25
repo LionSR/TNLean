@@ -1,5 +1,9 @@
 \section{A supported Gaussian integral}
 
+\begin{tntensors}
+    \tndefine{\points}[2]{ : point, gray, size=.35 \at (x,y) \for x=1..#1, y=1..#2 }   % sites of the square lattice
+\end{tntensors}
+
 \begin{lemma}[Supported Gaussian approximation]
     \label{thm:area_supported_gaussian_integral}
     \lean{ManyBody.PlaneInteraction.exists_supported_gaussian_integral,
@@ -15,7 +19,12 @@
     let $H$ be any Hermitian operator on the same space.
     Suppose that $W$ acts on $Q\subseteq\Lambda$ and that $D=H'-H$
     acts on $Z\subseteq\Lambda$. For each integer $l\geq0$, put
-    $B=N_l(Q\cup Z)$, where distance is measured in the induced graph.
+    $B=N_l(Q\cup Z)$, where distance is measured in the induced graph; for $l=1$,
+    \begin{tnmath}
+        \[ \graph[gap=.6]{ : blue \face (1.5,4),(3,5.5),(4,5.5),(5.5,4),(6,4.5),(7,4.5),(8.5,3),(7,1.5),(6,1.5),(4.5,3),(4,2.5),(3,2.5) \\ \points{9}{6} \\
+            : point, red, size=.6 \at (3,4), (4,4) \\ : point, orange, size=.6 \at (6,3), (7,3) } \]
+    \end{tnmath}
+    where $Q$ is red, $Z$ is orange and $B$ is the blue region.
     There is a differentiable path $U$ such that
     \begin{align*}
         U(0)  & =1,                            \\

@@ -26,16 +26,16 @@ Section~\ref{sec:app_wielandt_identity_in_span}.
 \begin{proof}\leanok\uses{lem:word_span_mul}
     If $S_n(A)=\MN{D}$, then for every $X\in\MN{D}$,
     substituting (\ref{eq:wielandt_unital_normalization}) gives
-    \begin{align}
-        X
-         & =\left(\sum_i A^i(A^i)^\dagger\right)X
-        =\sum_i A^i((A^i)^\dagger X)
-        \in S_1(A)S_n(A)
-        \subseteq S_{n+1}(A).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            X = \sum_i A^i\bigl((A^i)^\dagger X\bigr)
+             & = \sum_i \tn{ A : up=i & (A^i)^\dagger X }
+                = \sum_i \tn{ & c_i : wide=3 & & \\ A : up=i & A & \cdots & A \\ n : brace, below \on (2,1)..(4,1) } \\
+             & \in S_1(A)S_n(A)\subseteq S_{n+1}(A).
+        \end{align*}
+    \end{tnmath}
     Indeed, $(A^i)^\dagger X\in S_n(A)$ because
-    $S_n(A)=\MN{D}$.
+    $S_n(A)=\MN{D}$, so it is a combination of words of length $n$ with some coefficients~$c_i$.
     Thus $S_{n+1}(A)=\MN{D}$.
     Iterating this implication gives the result for every $m\ge L$.
 \end{proof}
@@ -91,7 +91,9 @@ Section~\ref{sec:app_wielandt_identity_in_span}.
     a contradiction.
     Thus $L>0$, and the blocked-chain equivalence identifies this
     $L$-block injectivity with one-site injectivity of the blocked tensor
-    $A^{[L]}$.
+    \begin{tnmath}
+        \[ \tn{ A^{[L]} : up[heavy] } = \tn{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_L } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{remark}

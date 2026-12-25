@@ -4,6 +4,11 @@
 Example~3.4 of \cite{Cirac2016MPDO_arXiv,Cirac2017MPDO_AnnPhys} demonstrates
 physical correlation independence without satisfying the renormalization
 fixed-point condition.
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X}{gate, orange}
+    \tndeclare{P_0,P_1}{matrix, red}                      % the projections onto the two values of the bond
+\end{tntensors}
 
 \begin{definition}[The tensor of CPSV16 Example 3.4]
     \label{def:cpsv16_example_34_tensor}
@@ -20,7 +25,10 @@ fixed-point condition.
         \notag
     \end{align}
     The first and second virtual diagonal entries define the bond-dimension-one
-    product tensors for $\ket0$ and $\ket+$, respectively.
+    product tensors for $\ket0$ and $\ket+$, respectively: with $P_0=\diag(1,0)$ and $P_1=\diag(0,1)$ on the bond,
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ |0\rangle : up \\ P_0 } + \tn{ |+\rangle : up \\ P_1 }. \]
+    \end{tnmath}
 \end{definition}
 
 Closing the virtual indices by the trace produces a periodic vector that
@@ -48,7 +56,11 @@ overlap between the two product-state blocks.
     \end{align}
     Hence the generated MPV is
     $\ket{0}^{\otimes N}+\ket{+}^{\otimes N}$, where
-    $\ket{+}=(\ket0+\ket1)/\sqrt2$.
+    $\ket{+}=(\ket0+\ket1)/\sqrt2$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \tn{ |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }
+            + \tn{ |+\rangle : up & |+\rangle : up & \cdots & |+\rangle : up }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -73,7 +85,12 @@ overlap between the two product-state blocks.
     \leanok
     Every word matrix is diagonal. Consequently every observable-inserted
     transfer operator and the ordinary transfer operator act entrywise on bond
-    matrices, so they commute. The two-region expectation therefore depends on
+    matrices, so they commute:
+    \begin{tnmath}
+        \[ \tn{ A : down[heavy] & A \\ X : physical[heavy] & | \\ \bar A : up[heavy] & \bar A }
+            = \tn{ A & A : down[heavy] \\ | & X : physical[heavy] \\ \bar A & \bar A : up[heavy] }. \]
+    \end{tnmath}
+    The two-region expectation therefore depends on
     the two complementary gap lengths only through their sum.
 \end{proof}
 
@@ -90,12 +107,10 @@ overlap between the two product-state blocks.
     \leanok
     \uses{thm:kraus_isometry_iff_transfer_idempotence}
     On the matrix unit $E_{01}=\ketbra0{1}$, the transfer map satisfies
-    \begin{align}
-        \E_A(E_{01})   & =\frac{1}{\sqrt2}E_{01},
-                       &
-        \E_A^2(E_{01}) & =\frac12E_{01}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_A(E_{01}) = \tn{ A & |0\rangle \\ \bar A & |1\rangle } = \frac1{\sqrt2}\,\tn{ - & |0\rangle \\ - & |1\rangle }
+            = \frac{1}{\sqrt2}E_{01}, \qquad\qquad \E_A^2(E_{01}) = \frac12E_{01}. \]
+    \end{tnmath}
     Hence $\E_A^2\ne\E_A$, and Lemma~\ref{thm:kraus_isometry_iff_transfer_idempotence}
     rules out any physical blocking isometry.
 \end{proof}
@@ -108,11 +123,10 @@ overlap between the two product-state blocks.
     Let $A_0$ and $A_+$ be the bond-dimension-one product tensors obtained
     from the first and second virtual diagonal entries of $A$. Their formal MPV
     overlap at length $n$ is
-    \begin{align}
-        O_{A_0A_+}(n)
-         & =\left(\frac{1}{\sqrt2}\right)^n.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ O_{A_0A_+}(n) = \tn{ \langle{+}| : down & \langle{+}| : down & \cdots & \langle{+}| : down \\ |0\rangle : up & |0\rangle : up & \cdots & |0\rangle : up }
+            = \braket{+}{0}^n = \left(\frac{1}{\sqrt2}\right)^n. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

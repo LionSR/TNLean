@@ -28,6 +28,10 @@ $d_y$ for the site oscillation at $y\in I$
 $\mathcal H\otimes\mathcal K$ are arbitrary complex matrices with the
 Euclidean operator norm.
 
+\begin{tntensors}
+    \tndefine{\points}[2]{ : point, gray, size=.35 \at (x,y) \for x=1..#1, y=1..#2 }   % sites of the square lattice
+\end{tntensors}
+
 \subsection{Coefficients from the localization errors}
 
 \begin{definition}[Shell coefficients from localization errors]
@@ -230,6 +234,12 @@ In the graph notation of Section~\ref{sec:qc_component_channel}, let $G$ be a
 simple graph on $I$, $a\in I$ an anchor with connected component $C(a)$,
 $N_l(a)=\{z\in I:d_G(a,z)\le l\}$, $R_a=\max_{z\in C(a)}d_G(a,z)$, and
 $\mathcal E_k$ the full root channel~(\ref{eq:qc_component_root_channel}).
+The regions of the shells are now balls. In the square lattice, with $d_G(a,y)=2$, the site $y$ lies in $N_l(a)$
+for $l\ge2$, and only the shells $\Delta_2,\Delta_3,\ldots$ enter the bound for $d_y$:
+\begin{tnmath}
+    \[ N_1(a)\subseteq N_2(a)\subseteq N_3(a):\qquad \graph[gap=.6]{ : violet \face (.5,4),(4,7.5),(7.5,4),(4,.5) \\ : blue \face (1.5,4),(4,6.5),(6.5,4),(4,1.5) \\
+        : orange \face (2.5,4),(4,5.5),(5.5,4),(4,2.5) \\ \points{7}{7} \\ a : point, red, size=.6, label=below left \at (4,4) \\ y : point, blue, size=.6, label=above right \at (5,5) } \]
+\end{tnmath}
 
 \begin{lemma}[Full-channel increment with an explicit finite cutoff]
     \label{thm:al_graph_channel_exp_increment}
@@ -265,6 +275,12 @@ $l\in\N$ and $y,z\in I$, set
     \label{eq:al_propagation_ball_count}
     m_l(y,z) & =\bigl|\{i\in F:y,z\in N_l(a_i)\}\bigr|.
 \end{align}
+For three anchors in the square lattice and $l=2$, two of the balls contain both $y$ and $z$, and $m_2(y,z)=2$:
+\begin{tnmath}
+    \[ \graph[gap=.6]{ : blue \face (.5,3),(3,5.5),(5.5,3),(3,.5) \\ : orange \face (3.5,4),(6,6.5),(8.5,4),(6,1.5) \\ : violet \face (6.5,3),(9,5.5),(11.5,3),(9,.5) \\ \points{11}{6} \\
+        {a_1} : point, red, size=.6, label=below left \at (3,3) \\ {a_2} : point, red, size=.6, label=above right \at (6,4) \\ {a_3} : point, red, size=.6, label=below right \at (9,3) \\
+        y : point, blue, size=.6, label=above left \at (4,4) \\ z : point, blue, size=.6, label=below left \at (5,3) } \]
+\end{tnmath}
 
 \begin{lemma}[Finite shell sums as counts of labels]
     \label{thm:al_graph_shell_sum_cardinality}

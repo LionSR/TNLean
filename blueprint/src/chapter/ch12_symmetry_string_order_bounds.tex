@@ -13,7 +13,12 @@
 \end{lemma}
 \begin{proof}\leanok
     With $Y=\E_y(\Id)$ and $\ell(X)=\tr(\Lambda\E_x(X))$, the correlator
-    takes the form $S_N=\ell(\E_u^N(Y))$.
+    takes the form $S_N=\ell(\E_u^N(Y))$:
+    \begin{tnmath}
+        \[ \tn{ Y) : tall=3 \\ & \\ & } = \tn{ A & ) : tall=3 \\ y & \\ \bar A & } \qquad\qquad
+            S_N = \tn{ (\Lambda : tall=3 & A & A & A & \cdots & A & Y) : tall=3 \\ & x & u & u & \cdots & u & \\
+                & \bar A & \bar A & \bar A & \cdots & \bar A & \\ N : brace, below \on (3,3)..(6,3) } \]
+    \end{tnmath}
     Gelfand's formula gives $\|\E_u^N\|\leq Mr^N$ for a constant $M>0$.
     Thus $|S_N|\leq\|\ell\|M\|Y\|r^N$, including $N=0$.
 \end{proof}
@@ -21,7 +26,11 @@
 Assume $D>0$, $\E_A(\Id)=\Id$, $\Lambda>0$,
 $\tr\Lambda=1$, and $\E_A^*(\Lambda)=\Lambda$, with
 $\E_A$ irreducible and peripheral-primitive, and let
-$P(X)=\tr(\Lambda X)\Id$.
+$P(X)=\tr(\Lambda X)\Id$:
+\begin{tnmath}
+    \[ \tn{ A & ) \\ \bar A & } = \tn{ ) } \qquad\qquad \tn{ (\Lambda & A \\ & \bar A } = \tn{ (\Lambda \\ } \qquad\qquad
+        P(X) = \tn{ ) & (\Lambda & X) \\ & & } \]
+\end{tnmath}
 
 \begin{lemma}[Canonical geometric remainder]
     \label{thm:canonical_string_geometric_remainder}
@@ -30,7 +39,10 @@ $P(X)=\tr(\Lambda X)\Id$.
     \leanok
     \uses{lem:canonical_fixed_space_irreducible}
     There are $C>0$ and $0<r<1$ such that
-    $\|\E_A^N-P\|\leq Cr^N$ for every $N\geq1$.
+    \begin{tnmath}
+        \[ \|\E_A^N-P\| = \Biggl\|\ \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } - \tn{ ) & (\Lambda \\ & }\ \Biggr\|
+            \leq Cr^N \qquad\text{for every } N\geq1. \]
+    \end{tnmath}
     The norm is the operator norm induced by the row-sum matrix norm.
     The same rate satisfies the following assertion: for every linear
     insertion $F$ there is $C_F>0$ such that every $N\geq1$ obeys
@@ -56,7 +68,10 @@ $P(X)=\tr(\Lambda X)\Id$.
     \leanok
     \uses{thm:canonical_string_geometric_remainder,thm:physical_string_phase_retaining_asymptotics}
     Under the preceding canonical assumptions, let a unitary $V$ and
-    $|\mu|=1$ satisfy $\sum_j u_{ij}A_j=\mu V A_iV^\dagger$.
+    $|\mu|=1$ satisfy
+    \begin{tnmath}
+        \[ \sum_j u_{ij}A_j = \tn{ u : up=i \\ A } = \mu\,\tn{ V & A : up=i & V^\dagger } = \mu V A_iV^\dagger. \]
+    \end{tnmath}
     In the quantitative, phase-retaining form of
     \cite[lines~249--255]{PerezGarcia2008StringOrder}, there is $0<r<1$ such
     that, for every pair of fixed physical endpoints $x,y$, some $C_{x,y}>0$
@@ -68,6 +83,10 @@ $P(X)=\tr(\Lambda X)\Id$.
         \beta_x  & =\tr(\Lambda\E_x(V)).
         \label{eq:string_geometric_phase_error}
     \end{align}
+    \begin{tnmath}
+        \[ \alpha_y = \tn{ (\Lambda : tall=3 & V^\dagger & A & ) : tall=3 \\ & & y & \\ & - & \bar A & } \qquad\qquad
+            \beta_x = \tn{ (\Lambda : tall=3 & A & V) : tall=3 \\ & x & \\ & \bar A & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The exact identity $\mu^{-N}\E_u^N(Y)=V\E_A^N(V^\dagger Y)$
@@ -96,6 +115,12 @@ $P(X)=\tr(\Lambda X)\Id$.
          & \leq C_O r^n.
         \label{eq:periodic_string_geometric_error}
     \end{align}
+    In pictures, with $n$ sites beside the support of $O$,
+    \begin{tnmath}
+        \[ \frac1{Z_{k+n}}\;\tn[trace]{ A^{[k]} & A & \cdots & A \\ O & | & & | \\ \bar A^{[k]} & \bar A & \cdots & \bar A }
+            \longrightarrow \tn{ (\Lambda : tall=3 & A^{[k]} & ) : tall=3 \\ & O & \\ & \bar A^{[k]} & }
+            \qquad (n\to\infty). \]
+    \end{tnmath}
     In addition, for every $q>\rho(\E_u)$ there are $C_u>0$ and
     $L_0$ such that $|\langle u^{\otimes L}\rangle_L|\leq C_u q^L$
     whenever $L\geq L_0$; it decays when $q<1$.

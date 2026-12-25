@@ -355,6 +355,16 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
         R=\sum_{i>b}h_i-yI,\notag      \\
         A & =h_a+h_b,\qquad H=L+N+R+A.
     \end{align}
+    Bond $i$ joins the sites $i$ and $i+1$. For $a=2$ and $b=7$ on eleven
+    sites the supports are
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..11 \\
+                L : region, blue, label=below \on (1,1)..(3,1) \\
+                N : region, orange, label=below \on (4,1)..(8,1) \\
+                R : region, blue, label=below \on (9,1)..(11,1) \\
+                h_a : span, label=above \on (3,1)..(4,1) \\
+                h_b : span, label=above \on (8,1)..(9,1) } \]
+    \end{tnmath}
     The three regional operators commute by their disjoint supports, and
     $H=\sum_i h_i-(x+m+y)I$.
     The normalization in \cite[Section~6.1]{Arad2013AreaLaw} makes
@@ -442,7 +452,20 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     They are supported on the disjoint site intervals
     $\lbrack 0,a)$, $\lbrack a+2,b)$, and $\lbrack b+2,L)$, respectively. Let $J$ be the
     complement of their union in the set of original bonds and put
-    $C_j=\sum_{i\in I_j}h_i$ and $B=\sum_{i\in J}h_i$.
+    $C_j=\sum_{i\in I_j}h_i$ and $B=\sum_{i\in J}h_i$. For $a=3$, $b=8$
+    and $L=13$ the cores and the six terms of $B$ are
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..13 \\
+                C_0 : region, blue, label=below \on (1,1)..(3,1) \\
+                C_1 : region, orange, label=below \on (6,1)..(8,1) \\
+                C_2 : region, blue, label=below \on (11,1)..(13,1) \\
+                h_{a-1} : span, label=above \on (3,1)..(4,1) \\
+                h_a : span, label=above \on (4,2)..(5,2) \\
+                h_{a+1} : span, label=above \on (5,1)..(6,1) \\
+                h_{b-1} : span, label=above \on (8,1)..(9,1) \\
+                h_b : span, label=above \on (9,2)..(10,2) \\
+                h_{b+1} : span, label=above \on (10,1)..(11,1) } \]
+    \end{tnmath}
     These are the three regional cores of
     \cite[Section~6.1]{Arad2013AreaLaw}, with the boundary terms unchanged.
 \end{definition}

@@ -1,6 +1,13 @@
 \subsection{The prescribed bounded open-boundary window}
 \label{sec:quadratic_prescribed_obc_window}
 
+\begin{tntensors}                             % the space of dimension D^2 is a pair of lines
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A^{[j]}}{mps, gray, tall=2}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X,X^{-1},R}{matrix, red}
+    \tndeclare{Y_j,Z_j,\widehat Y_j,\widehat Z_j,G_a,H_b,H_a,G_{a+1},H_{a+1},G_0,G_1,H_\ell,H_{\ell-1}}{matrix, red, box, tall=2}
+\end{tntensors}
 \begin{lemma}[Physical prefix bases of the prescribed minimal representation]
     \label{lem:quadratic_prescribed_prefix_basis}
     \lean{OBCChainTensor.linearIndependent_physicalPrefixMatrix,
@@ -18,7 +25,12 @@
 \begin{proof}
     \leanok
     The actual coefficient matrix factors through the prescribed
-    prefix and suffix factors. Its rank equals the bond dimension,
+    prefix and suffix factors,
+    \begin{tnmath}
+        \[ \tn[left=none, right=none]{ [ B^{[0]} : mps, blue & \cdots & B^{[k-1]} : mps, blue ] & [ B^{[k]} : mps, blue & \cdots & B^{[N-1]} : mps, blue ] \\
+                k : cut \on (3.5,.4)..(3.5,1.6) }. \]
+    \end{tnmath}
+    Its rank equals the bond dimension,
     so the prefix columns are independent. The physical column
     space is contained in their span, and equality of dimensions
     gives equality of spaces. The original adjacent-prefix recursion
@@ -35,7 +47,11 @@
     \uses{lem:quadratic_virtual_cut_slicing,lem:quadratic_actual_physical_window_solution}
     Let $A$ satisfy C1 at length $L_0$ and have a nonzero letter.
     There are an invertible $X$ and a scalar $\zeta\ne0$ such that
-    $B_i=\zeta X A_iX^{-1}$ is row normalized. C1 holds for the
+    $B_i=\zeta X A_iX^{-1}$ is row normalized:
+    \begin{tnmath}
+        \[ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } \qquad\qquad \tn{ B & ) \\ \bar B & } = \tn{ ) } \]
+    \end{tnmath}
+    C1 holds for the
     original tensor at every length at least $L_0$. Every actual
     physical cut-basis window therefore admits a normalized quadratic
     solution, retaining its original physical coefficient spaces and
@@ -49,12 +65,17 @@
     $\zeta$. Transport C1 to $B$, extend it by row normalization,
     and transport it back to $A$. If $Y_j,Z_j$ are the derived
     physical basis comparison matrices, use
-    \begin{align}
-        \widehat Y_j=\zeta^{-j}(X\otimes I)Y_j,\qquad
-        \widehat Z_j=\zeta^{j+1}Z_j(X^{-1}\otimes I).
-    \end{align}
+    \begin{tnmath}
+        \[ \widehat Y_j=\zeta^{-j}(X\otimes I)Y_j = \zeta^{-j}\,\tn{ X & Y_j \\ - & } \qquad\qquad
+        \widehat Z_j=\zeta^{j+1}Z_j(X^{-1}\otimes I) = \zeta^{j+1}\,\tn{ Z_j & X^{-1} \\ & - } \]
+    \end{tnmath}
     The scalar factor at a site is $\zeta$ and the amplified
-    conjugation gives $B_i\otimes I$; at an internal inverse equation
+    conjugation gives $B_i\otimes I$:
+    \begin{tnmath}
+        \[ \tn{ \widehat Y_j & A^{[j]} & \widehat Z_j \\ & & } = \zeta\;\tn{ X & Y_j & A^{[j]} & Z_j & X^{-1} \\ - & & & & - }
+            = \zeta\;\tn{ X & A & X^{-1} \\ - & - & - } = \tn{ B \\ - } \]
+    \end{tnmath}
+    At an internal inverse equation
     both cancel. No canonical form of $A$ is assumed.
 \end{proof}
 
@@ -115,7 +136,12 @@
         \sum_i B_i^{[j]}B_i^{[j]\dagger}=I,\qquad
         \sum_i B_i^{[j]\dagger}\Lambda_j B_i^{[j]}=\Lambda_{j+1},
         \qquad\Lambda_0=I,\quad\Lambda_j>0.
+        \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ B^{[j]} : mps, blue & ) \\ \bar B^{[j]} : mps, blue & } = \tn{ ) } \qquad\qquad
+            \tn{ (\Lambda_j & B^{[j]} : mps, blue \\ & \bar B^{[j]} : mps, blue } = \tn{ (\Lambda_{j+1} \\ } \]
+    \end{tnmath}
     At every cut, its actual prefix Gram is $\Lambda_j$ and its
     actual suffix Gram is the identity. Its original bond dimension
     is therefore exactly the physical cut rank. The represented
@@ -204,18 +230,31 @@
         \label{eq:quadratic_gauged_endpoint_inverse}
     \end{align}
     A nonempty word $w$ placed at the sites $a,\ldots,a+|w|-1$ of the
-    window satisfies $B_w\otimes\Id=G_a(A_w\otimes\Id)H_{a+|w|-1}$. If the
+    window satisfies $B_w\otimes\Id=G_a(A_w\otimes\Id)H_{a+|w|-1}$:
+    \begin{tnmath}
+        \[ \tn{ B & B & \cdots & B \\ - & - & - & - } = \tn{ G_a & A & A & \cdots & A & H_b \\ & - & - & - & - & }
+            \qquad (b=a+|w|-1) \]
+    \end{tnmath}
+    If the
     words of some length $1\le\ell\le m-2$ in $A$ span $\MN{D}$, then $G_0$
     is invertible.
 \end{lemma}
 \begin{proof}
     \leanok
     The word identity follows by induction on the word, cancelling
-    $H_aG_{a+1}=\Id$ between consecutive letters. Choose $c_w$ with
+    $H_aG_{a+1}=\Id$ between consecutive letters:
+    \begin{tnmath}
+        \[ \tn{ B & B \\ - & - } = \tn{ G_a & A & H_a & G_{a+1} & A & H_{a+1} \\ & - & & & - & }
+            = \tn{ G_a & A & A & H_{a+1} \\ & - & - & } \]
+    \end{tnmath}
+    Choose $c_w$ with
     $\sum_wc_wA_w=\Id$ over the words of length $\ell$ and put
     $X=\sum_wc_wB_w$. Placing these words at the sites $1,\ldots,\ell$ and
     at the sites $0,\ldots,\ell-1$ gives
-    $X\otimes\Id=G_1H_\ell=G_0H_{\ell-1}$. Both $G_1$ and $H_\ell$ have
+    \begin{tnmath}
+        \[ X\otimes\Id = \tn{ X \\ - } = \tn{ G_1 & H_\ell \\ & } = \tn{ G_0 & H_{\ell-1} \\ & } \]
+    \end{tnmath}
+    Both $G_1$ and $H_\ell$ have
     one-sided inverses by (\ref{eq:quadratic_gauged_endpoint_inverse}),
     since $\ell+1\le m-1$, so $G_0H_{\ell-1}$ is invertible and so is $G_0$.
 \end{proof}
@@ -229,7 +268,10 @@
     In the setting of Lemma~\ref{lem:quadratic_gauged_endpoint} with
     $m=D^4$, let $G_0$ be invertible and let some $B_i$ be nonzero. Then
     there are a nonzero $R\in\MN{D}$ and a scalar $x\ne0$ with
-    $RB_i=\tfrac1xA_iR$ for every $i$. In particular, let $A$ be a canonical
+    \begin{tnmath}
+        \[ RB_i = \tn{ R & B : up=i } = \tfrac1x\;\tn{ A : up=i & R } = \tfrac1xA_iR \qquad\text{for every } i. \]
+    \end{tnmath}
+    In particular, let $A$ be a canonical
     tensor satisfying condition C1 at $L_0$, let $N>2L_0+D^4$, and let the
     window consist of the physical slicing matrices in any bases of the
     actual cut spaces of the length-$N$ state. Then every solution of the

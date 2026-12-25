@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{L}{mps, orange, left[blue]}
+    \tndeclare{W_R}{mps, orange, right[blue]}               % one wall somewhere in a word
+    \tndeclare{W_L}{mps, orange, left[blue]}
+\end{tntensors}
+
 \section{Linear energy of the finite uncle trial}
 \label{sec:uncle_pinned_trial_linear_norm}
 
@@ -17,13 +26,16 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    By Lemma~\ref{lem:uncle_trial_norm_transfer},
-    \begin{align}
+    By Lemma~\ref{lem:uncle_trial_norm_transfer}, the first segment with a wall having length one,
+    \begin{tnmath}
+        \begin{align*}
         \|\varphi_{p,1,q,s,t}\|^2
-        =\operatorname{Re}\operatorname{Tr}\bigl(E_A^p\circ\mathcal G_R^{(1)}
-        \circ E_B^q\circ\mathcal G_L^{(s)}\circ E_A^t\bigr).
-        \label{eq:uncle_pinned_trial_norm_trace}
-    \end{align}
+                & = \operatorname{Re}\operatorname{Tr}\bigl(E_A^p\circ\mathcal G_R^{(1)}\circ E_B^q\circ\mathcal G_L^{(s)}\circ E_A^t\bigr) \\
+                & = \operatorname{Re}\;\tn[trace]{ A : down[heavy] & R & B : down[heavy] & W_L : down[heavy] & A : down[heavy] \\
+                    \bar A : up[heavy] & \bar R & \bar B : up[heavy] & \bar W_L : up[heavy] & \bar A : up[heavy] \\
+                    "$p$" : below \on (1,1) \\ "$1$" : below \on (2,1) \\ "$q$" : below \on (3,1) \\ "$s$" : below \on (4,1) \\ "$t$" : below \on (5,1) }.
+        \end{align*}
+    \end{tnmath}
     The moving wall map satisfies $\|\mathcal G_L^{(s)}(X)\|\le Cs\|X\|$,
     the pinned wall map satisfies $\|\mathcal G_R^{(1)}(X)\|\le K\|X\|$,
     and unital complete positivity gives $\|E_A^n(X)\|\le\|X\|$ and
@@ -59,6 +71,15 @@
     \begin{align}
         (N,N+1,2N-1,1,2N),\quad(N,N+1,3N-1,1,N).
     \end{align}
+    One wall stays at a site of the endpoint bond and the other one is summed over its $N+1$ sites:
+    \begin{tnmath}
+        \begin{align*}
+            \Phi_{N-1} & = \sum_{k=4N}^{5N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=N & B & \cdots & B & L : note=k & A & \cdots & A : note=6N } \\
+            \Phi_{2N} & = \sum_{k=4N}^{5N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=2N & B & \cdots & B & L : note=k & A & \cdots & A : note=6N } \\
+            \Phi_{4N-1} & = \sum_{j=N}^{2N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=j & B & \cdots & B & L : note=4N & A & \cdots & A : note=6N } \\
+            \Phi_{5N} & = \sum_{j=N}^{2N}\;\tn[trace]{ A : note=0 & \cdots & A & R : note=j & B & \cdots & B & L : note=5N & A & \cdots & A : note=6N }
+        \end{align*}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Restrictions of the pinned endpoint trials]

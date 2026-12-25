@@ -8,6 +8,10 @@ reason, and the published form of the estimate, are recorded
 in~\cite{gap:lvv13_runtime_ground_energy}. The construction of
 Section~\ref{sec:lvv_successive_construction} does not need this bound.
 
+\begin{tntensors}
+    \tndeclare{A_j}{gate, blue, wide=3}
+    \tndeclare{\operatorname{trim}_{b_L}(v)}{state, gray, wide=3}
+\end{tntensors}
 \begin{lemma}[Simultaneous bounds for sampled factors]
     \label{thm:lvv_sampled_cut_decomposition}
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_bondComplementWord_le_all,
@@ -70,12 +74,12 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
         D(T)\le(\ell Ds)\max\{1,D\max\{1,b\}\}.
     \]
     The family $T$ is $\delta$-viable. More precisely, put
-    \[
-        b'=|V|\max\{1,D\max\{1,b\}\},\quad
-        \theta=\frac{\delta}{4(|V|+1)},\quad
-        K=q^i\max\{1,b'\}^{i+1}(i+1)2^i,\quad
+    \begin{gather*}
+        b'=|V|\max\{1,D\max\{1,b\}\},\qquad
+        \theta=\frac{\delta}{4(|V|+1)}, \\
+        K=q^i\max\{1,b'\}^{i+1}(i+1)2^i,\qquad
         t=\left\lceil\log_2\max\{1,\lceil K/\theta\rceil\}\right\rceil.
-    \]
+    \end{gather*}
     Every member of $T$ has Gaussian-rational tensor parameters of
     common height at most $2^{2t+5}$.
 \end{lemma}
@@ -240,9 +244,11 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     $S$. Independently trim the members of $U$ at the corrected radius
     $b_L=(48L)^2r_{\rm ref}(L)$, where $r_{\rm ref}$ is the reference
     bond bound of Lemma~\ref{lem:lvv_bond_trimming_reference}, and put
-    \begin{align*}
-        V & =\{A_j\operatorname{trim}_{b_L}(v):0\le j<N,\ v\in U\}.
-    \end{align*}
+    $V=\{A_j\operatorname{trim}_{b_L}(v):0\le j<N,\ v\in U\}$; at the cut
+    $i=3$,
+    \begin{tnmath}
+        \[ V = \Biggl\{ \tn{ A_j & & \\ \operatorname{trim}_{b_L}(v) & & } : 0\le j<N,\ v\in U \Biggr\} . \]
+    \end{tnmath}
     There is a finite family $T$ of left-block vectors such that
     \begin{align*}
         |T| & \le |V|, & |T| & \le CL^p, & D(T) & \le DL^r.

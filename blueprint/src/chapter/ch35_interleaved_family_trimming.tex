@@ -1,4 +1,10 @@
 \section{Actual interleaved family applications and collective trims}
+\begin{tntensors}
+    \tndeclare{K}{gate, gray, wide=2}
+    \tndeclare{F_i}{gate, blue}
+    \tndeclare{R_i}{gate, green}
+    \tndeclare{s,\varphi}{state, gray}
+\end{tntensors}
 
 The lemmas below construct the current-space operation at every round and
 bound its viability, dimension and recorded ranks under explicit numerical
@@ -42,8 +48,12 @@ polynomial MPS Ritz conclusion.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv-interval-reference-weighted,lem:interval_recorded_generator_bounds}
-    The exact tensor decomposition gives
-    $K(S\otimes\mathcal H_{\rm out})\subseteq
+    For $s\in S$ and $\varphi\in\mathcal H_{\rm out}$, the exact tensor
+    decomposition gives
+    \begin{tnmath}
+        \[ \tn[up={{[p,r)},\text{out}}]{ K & \\ s & \varphi } = \sum_{i=1}^N \tn[up={{[p,r)},\text{out}}]{ F_i & R_i \\ s & \varphi }, \qquad F_is\in V, \]
+    \end{tnmath}
+    so $K(S\otimes\mathcal H_{\rm out})\subseteq
         V\otimes\mathcal H_{\rm out}$.
     Normalized projection error reduction therefore makes $V$
     $f(\delta)$-viable. Apply the weighted target-relative reference
@@ -374,6 +384,14 @@ running-time bound.
     is $\delta$-viable at the root and at every internal interval of its
     actual midpoint subdivision. No condition is imposed on other
     overlapping intervals.
+    For a root of eight sites with leaves of two sites, $s=p+4$, the internal
+    intervals are
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..8 \\
+                {[p,r)} : span, label=above \on (1,3)..(8,3) \\
+                {[p,s)} : span, label=above \on (1,2)..(4,2) \\
+                {[s,r)} : span, label=above \on (5,2)..(8,2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Measurability of true joint success]

@@ -1,4 +1,10 @@
 \section{The fourth-root rank bound and sequential approximation}
+\begin{tntensors}
+    \tndeclare{P_1}{gate, yellow}
+    \tndeclare{P_2}{gate, yellow, wide=2}
+    \tndeclare{P_3}{gate, yellow, wide=3}
+    \tndeclare{\Omega}{state, gray, wide=4}
+\end{tntensors}
 
 \begin{definition}[Uniform logarithmic coefficients]
     \label{def:aklv_accuracy_log_coefficients}
@@ -286,7 +292,10 @@
     \leanok
     Let $P_k$ be the projection onto the $D$ leading eigenvectors of
     the left marginal of $\Omega$. Apply their lifted projections in
-    the order $L-1,L-2,\ldots,1$, obtaining $\Phi_0$.
+    the order $L-1,L-2,\ldots,1$, obtaining $\Phi_0$. For $L=4$,
+    \begin{tnmath}
+        \[ \Phi_0 = \tn[upward]{ P_1 & & & \\ P_2 & & & \\ P_3 & & & \\ \Omega & & & } . \]
+    \end{tnmath}
     Put $\Phi=\Phi_0/\|\Phi_0\|$ when $\Phi_0\ne0$.
 \end{definition}
 

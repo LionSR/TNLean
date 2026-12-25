@@ -141,7 +141,18 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     \end{align}
     Moreover, $[H,H_L]$ is supported on
     $S_L=\{j-m-2R,\dots,j-m+R-1\}\cap\{0,\dots,L-1\}$ and $[H,H_R]$ on
-    $S_R=\{j+m-R,\dots,j+m+2R-1\}\cap\{0,\dots,L-1\}$. The factor $c_R$
+    $S_R=\{j+m-R,\dots,j+m+2R-1\}\cap\{0,\dots,L-1\}$. For $R=1$, $m=3$ and
+    $j=6$ on twelve sites, with the supports of the three parts above,
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ : point, gray \at (x,1) \for x=1..12 \\
+                S_L : region, orange, label=below \on (2,1)..(4,1) \\
+                S_R : region, orange, label=below \on (9,1)..(11,1) \\
+                H_L : span, label=above \on (1,2)..(3,2) \\
+                H_R : span, label=above \on (10,2)..(12,2) \\
+                H_B : span, label=above \on (3,3)..(10,3) \\
+                j : cut \on (6.5,.4)..(6.5,1.6) } \]
+    \end{tnmath}
+    The factor $c_R$
     corrects the printed bound $\|[H,H_L]\|\le J^2$ of
     \cite[line 794]{Hastings2007AreaLaw}; see
     \cite{gap:hastings07_commutator_constant}.

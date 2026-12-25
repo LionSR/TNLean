@@ -19,6 +19,11 @@ not stay inside a single interaction support.
 
 \section{Walks through overlapping supports}
 
+\begin{tntensors}
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % sites on a path of the graph
+    \tndefine{\points}[2]{ : point, gray, size=.35 \at (x,y) \for x=1..#1, y=1..#2 }   % sites of the square lattice
+\end{tntensors}
+
 \begin{lemma}[Interaction-chain walk]
     \label{thm:area_chain_walk}
     \lean{SimpleGraph.exists_walk_length_le_sum_of_isChain,
@@ -29,7 +34,11 @@ not stay inside a single interaction support.
     any two sites of $X_j$ can be joined by a walk in $G$ of length at most $r(X_j)$.
     If $x\in X_0$ and $y\in X_m$, there is a walk from $x$ to $y$ of length
     at most $\sum_{j=0}^m r(X_j)$. For the common range $R$, this is
-    $(m+1)R$.
+    $(m+1)R$. For $m=2$ and three intervals of a path, with a site $z_j\in X_{j-1}\cap X_j$,
+    \begin{tnmath}
+        \[ \tn[gap=.9]{ X_0 : region, blue, label=above \on (1,1)..(4,1) \\ X_1 : region, orange, label=above \on (4,1)..(8,1) \\ X_2 : region, blue, label=above \on (7,1)..(11,1) \\
+            \sites{11} \\ x : dot, red, label=below \at (2,1) \\ {z_1} : dot, red, label=below \at (4,1) \\ {z_2} : dot, red, label=below \at (7,1) \\ y : dot, red, label=below \at (10,1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -71,7 +80,10 @@ not stay inside a single interaction support.
         ManyBody.latticeL1Distance_self}
     \leanok
     For $a,b\in\Z^2$, set
-    $\ell(a,b)=|a_1-b_1|+|a_2-b_2|$. In particular, $\ell(a,a)=0$.
+    $\ell(a,b)=|a_1-b_1|+|a_2-b_2|$. In particular, $\ell(a,a)=0$. Here $\ell(a,b)=4+2$:
+    \begin{tnmath}
+        \[ \graph[gap=.7]{ : band, blue \on (2,1)--(6,1)--(6,3) \\ \points{7}{3} \\ a : point, red, size=.6, label=above left \at (2,1) \\ b : point, red, size=.6, label=below right \at (6,3) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Walk displacement]

@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{L}{mps, orange, left[blue]}
+\end{tntensors}
+
 \section{Generic finite-volume uncle gaplessness}
 \label{sec:uncle_finite_gaplessness}
 
@@ -53,12 +60,11 @@
     Let $A,B$ be two blocks whose transfer maps are unital and whose
     dual transfer maps have faithful stationary density matrices of
     trace one. For almost every pair of walls $(R,L)$, if
-    \begin{align}
-        \operatorname{span}\left\{
-        \begin{pmatrix}A_i&R_i\\L_i&B_i\end{pmatrix}:i
-        \right\}
-        =\operatorname{Mat}_{a+b}(\mathbb C),
-    \end{align}
+    \begin{tnmath}
+        \[ \operatorname{span}\left\{ \begin{pmatrix}A_i&R_i\\L_i&B_i\end{pmatrix}
+            = \begin{pmatrix} \tn{ A : up=i } & \tn{ R : up=i } \\[1ex] \tn{ L : up=i } & \tn{ B : up=i } \end{pmatrix} : i \right\}
+            = \operatorname{Mat}_{a+b}(\mathbb C), \]
+    \end{tnmath}
     then, for every $\varepsilon>0$, the actual periodic uncle
     Hamiltonian on $6N+1$ sites eventually has an eigenvalue
     $0<\lambda<\varepsilon$.

@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A,X}{gate, gray}                            % observables of a region; a bare line is the identity of a site
+    \tndeclare{\rho_\Lambda,\rho_\Gamma}{gate, blue}
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % consecutive sites of the chain
+\end{tntensors}
+
 \section{Finite regions and their algebras}
 
 \begin{definition}[Finite-region local algebra]
@@ -14,6 +20,12 @@
          & =M_{\operatorname{Config}_d(\Lambda)}(\mathbb C)
         \cong M_d^{\otimes\Lambda}.
     \end{align}
+    An observable $A\in\mathcal A_\Lambda$ is drawn with one leg above and one
+    leg below for every site of $\Lambda$, and its entries are
+    \begin{tnmath}
+        \[ A(x,y) = \tn{ A : wide=4, up_1=x_1, up_2=x_2, up_4=x_{|\Lambda|}, down_1=y_1, down_2=y_2, down_4=y_{|\Lambda|} & & & },
+            \qquad x,y\in\operatorname{Config}_d(\Lambda). \]
+    \end{tnmath}
     The algebra $\mathcal A_\Lambda$ carries its operator norm.  This is the
     finite-region construction used in the QCA appendix of
     \cite{Cirac2017MPU}; no completion is taken here.
@@ -25,12 +37,13 @@
     \leanok
     \uses{def:qca_local_algebra}
     If $\Lambda\subseteq\Gamma$ are finite regions, define
-    \begin{align}
-        \iota_{\Lambda,\Gamma} & \colon\mathcal A_\Lambda\longrightarrow
-        \mathcal A_\Gamma,                                                      \\
-        \iota_{\Lambda,\Gamma}(A)
-                               & = A\otimes \mathbf 1_{\Gamma\setminus\Lambda}.
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+        \iota_{\Lambda,\Gamma}\colon\mathcal A_\Lambda\longrightarrow\mathcal A_\Gamma, \\
+        \iota_{\Lambda,\Gamma}(A) = A\otimes \mathbf 1_{\Gamma\setminus\Lambda}
+                = \tn{ | & | & A : wide=3 & & & | \\ \Gamma : brace, above \on (1,1)..(6,1) \\ \Lambda : brace, below \on (3,1)..(5,1) }.
+        \end{gather*}
+    \end{tnmath}
     Here product configurations are identified with configurations on
     $\Gamma$.  This is a unital star-algebra homomorphism.
 \end{definition}
@@ -46,11 +59,10 @@
 \begin{proof}\leanok
     Since $d>0$, choose a configuration $c$ on
     $\Gamma\setminus\Lambda$.  For configurations $x,y$ on $\Lambda$,
-    \begin{align}
-        \iota_{\Lambda,\Gamma}(A)((x,c),(y,c))
-         & =A(x,y)\cdot\mathbf 1_{\Gamma\setminus\Lambda}(c,c)
-        =A(x,y).
-    \end{align}
+    \begin{tnmath}
+        \[ \iota_{\Lambda,\Gamma}(A)((x,c),(y,c)) = \tn{ A : up=x, down=y & | : up=c, down=c }
+            = A(x,y)\cdot\mathbf 1_{\Gamma\setminus\Lambda}(c,c) = A(x,y). \]
+    \end{tnmath}
     Hence $\iota_{\Lambda,\Gamma}(A)=\iota_{\Lambda,\Gamma}(B)$ implies
     $A=B$.
 \end{proof}
@@ -127,13 +139,14 @@
         \otimes\mathbf 1_{\Delta\setminus\Gamma}.
     \end{align}
     Therefore
-    \begin{align}
+    \begin{tnmath}
+        \begin{align*}
         \iota_{\Gamma,\Delta}(\iota_{\Lambda,\Gamma}(A))
-         & =(A\otimes\mathbf 1_{\Gamma\setminus\Lambda})
-        \otimes\mathbf 1_{\Delta\setminus\Gamma}         \\
-         & =A\otimes\mathbf 1_{\Delta\setminus\Lambda}   \\
-         & =\iota_{\Lambda,\Delta}(A).
-    \end{align}
+                & = (A\otimes\mathbf 1_{\Gamma\setminus\Lambda})\otimes\mathbf 1_{\Delta\setminus\Gamma}
+                  = \tn{ [ A : wide=2 & & | ]_{\iota_{\Lambda,\Gamma}(A)} & | & | } \\
+                & = A\otimes\mathbf 1_{\Delta\setminus\Lambda} = \tn{ A : wide=2 & & | & | & | } = \iota_{\Lambda,\Delta}(A).
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \section{Translations of finite regions}
@@ -173,6 +186,11 @@
         \Lambda+\mathcal N
          & =\{i+a\mid i\in\Lambda,\ a\in\mathcal N\}.
     \end{align}
+    For an interval $\Lambda$ of five sites and $\mathcal N=\{-1,0,1,2\}$ this is
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ \Lambda : region, orange, label=above \on (4,1)..(8,1) \\ \sites{12} \\
+                \Lambda+\mathcal N : brace, below \on (3,1)..(10,1) } \]
+    \end{tnmath}
     Hence $j\in\Lambda+\mathcal N$ exactly when $j=i+a$ for some
     $i\in\Lambda$ and $a\in\mathcal N$. The sumset is monotone in both
     arguments, and the singleton $\{0\}$ is an identity. A singleton
@@ -220,7 +238,12 @@
                          & =A(T_{a,\Lambda}^{-1}x,T_{a,\Lambda}^{-1}y).
     \end{align}
     This is the finite-region translation associated with the lattice
-    translation $i\mapsto i+a$.
+    translation $i\mapsto i+a$:
+    \begin{tnmath}
+        \[ \tn{ | & A : wide=3 & & & | & | & | \\ \Lambda : brace, below \on (2,1)..(4,1) }
+            \quad\longmapsto\quad
+            \tn{ | & | & | & A : wide=3 & & & | \\ \Lambda+a : brace, below \on (4,1)..(6,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Norm preservation of finite-region translation]
@@ -291,11 +314,11 @@
     $(\Gamma+a)\setminus(\Lambda+a)$. Hence relabelling configurations
     carries the identity on the first complement to the identity on the
     second complement, and
-    \begin{align}
-        \tau_{a,\Gamma}(A\otimes\mathbf 1_{\Gamma\setminus\Lambda})
-         & =\tau_{a,\Lambda}(A)
-        \otimes\mathbf 1_{(\Gamma+a)\setminus(\Lambda+a)}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tau_{a,\Gamma}(A\otimes\mathbf 1_{\Gamma\setminus\Lambda})
+            = \tn{ | & A : wide=3 & & & | & | \\ \Lambda+a : brace, below \on (2,1)..(4,1) \\ \Gamma+a : brace, above \on (1,1)..(6,1) }
+            = \tau_{a,\Lambda}(A)\otimes\mathbf 1_{(\Gamma+a)\setminus(\Lambda+a)}. \]
+    \end{tnmath}
 \end{proof}
 
 \section{The local and quasi-local algebras}
@@ -883,6 +906,11 @@ algebra.
         \widehat\Lambda_L
          & =\{Lx+r:x\in\Lambda,\ 0\leq r<L\}.
     \end{align}
+    For $L=3$ and $\Lambda=\{0,1,2\}$ this is
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ x=0 : region, blue, label=above \on (1,1)..(3,1) \\ x=1 : region, blue, label=above \on (4,1)..(6,1) \\
+                x=2 : region, blue, label=above \on (7,1)..(9,1) \\ \sites{9} \\ \widehat\Lambda_3 : brace, below \on (1,1)..(9,1) } \]
+    \end{tnmath}
     Every $z\in\widehat\Lambda_L$ has unique block coordinates $(x,r)$ with
     $x\in\Lambda$ and $0\leq r<L$.  Increasing $r$ gives the consecutive-site
     order within the block, matching in \cite[lines~2308 and 2313--2320]{Cirac2017MPU} the finite-region site
@@ -950,10 +978,13 @@ algebra.
     \uses{def:qca_local_algebra,def:qca_configuration_blocking}
     Reindexing matrix rows and columns by the configuration blocking
     equivalence gives a star-algebra equivalence
-    \begin{align}
-        \mathcal A^{(d^L)}_\Lambda
-         & \simeq \mathcal A^{(d)}_{\widehat\Lambda_L}.
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal A^{(d^L)}_\Lambda \simeq \mathcal A^{(d)}_{\widehat\Lambda_L}, \qquad\qquad
+            \tn{ A : wide=2, up_{1,2}[heavy], down_{1,2}[heavy] & \\ \Lambda : brace, below \on (1,1)..(2,1) }
+            \quad\longmapsto\quad
+            \tn{ A : wide=6 & & & & & \\ L : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) } \]
+    \end{tnmath}
+    A heavy leg has $d^L$ values, a thin one $d$.
     This is the finite-region equivalence underlying the algebraic-local
     blocking construction below.  No quasi-local completion, compatibility
     with translations, propagation statement, circuit representation, or
@@ -987,7 +1018,12 @@ algebra.
         \operatorname{Hull}_L(\Delta)
          & =\{\lfloor z/L\rfloor:z\in\Delta\}.
     \end{align}
-    This is the finite set of length-$L$ blocks that meet $\Delta$.
+    This is the finite set of length-$L$ blocks that meet $\Delta$. For $L=3$ and
+    $\Delta=\{2,3,4\}$ it is $\{0,1\}$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ 0 : region, blue, label=above \on (1,1)..(3,1) \\ 1 : region, blue, label=above \on (4,1)..(6,1) \\ \sites{9} \\
+                \Delta : brace, below \on (3,1)..(5,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Block-hull containment and monotonicity]
@@ -1029,11 +1065,13 @@ algebra.
     Let $L>0$.  For finite blocked regions $\Lambda\subseteq\Gamma$, the
     square formed by finite blocking and the two canonical local inclusions
     commutes:
-    \begin{align}
-        \mathcal B_{L,\Gamma}\,\iota_{\Lambda,\Gamma}
-         & =\iota_{\widehat\Lambda_L,\widehat\Gamma_L}\,
-        \mathcal B_{L,\Lambda}.
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+        \mathcal B_{L,\Gamma}\,\iota_{\Lambda,\Gamma} = \iota_{\widehat\Lambda_L,\widehat\Gamma_L}\,\mathcal B_{L,\Lambda} \\
+            \tn{ A : up[heavy], down[heavy] & | : heavy } \quad\longmapsto\quad
+            \tn{ A : wide=3 & & & | & | & | \\ L : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) }
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1306,6 +1344,12 @@ algebra.
         \widehat{\Lambda+a}_L
          & =\widehat\Lambda_L+aL.
     \end{align}
+    For $L=3$, $a=1$ and $\Lambda=\{0,1\}$ both sides are
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ 0 : region, gray, label=above \on (1,1)..(3,1) \\ 1 : region, blue, label=above \on (4,1)..(6,1) \\
+                2 : region, blue, label=above \on (7,1)..(9,1) \\ \sites{9} \\ \widehat\Lambda_3 : brace, below \on (1,1)..(6,1) \\
+                \widehat\Lambda_3+3 : span, below \on (4,0)..(9,0) } \]
+    \end{tnmath}
     In \cite[lines~2308 and 2313--2320]{Cirac2017MPU}, this identity is the translation rule for the site
     grouping.
 \end{lemma}
@@ -1334,7 +1378,12 @@ algebra.
     The full reference block is included because the block reached after a
     displacement can depend on the starting residue; in \cite[lines~2308 and 2313--2320]{Cirac2017MPU}, this set captures the finite-region
     geometry implicit in the grouping of
-    sites.
+    sites. For $L=3$ and $\mathcal N=\{1\}$ the reference block is moved onto the sites
+    $1,2,3$, which meet the blocks $0$ and $1$, so $\mathcal C_3(\mathcal N)=\{0,1\}$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ 0 : region, blue, label=above \on (1,1)..(3,1) \\ 1 : region, blue, label=above \on (4,1)..(6,1) \\ \sites{6} \\
+                \widehat{\{0\}}_3+\mathcal N : brace, below \on (2,1)..(4,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Residue description of the blocked neighborhood]
@@ -1501,7 +1550,11 @@ algebra.
         \prod_{i\notin M}\delta_{\sigma_i,\tau_i},
     \end{align}
     where $M=\{b,b+1,\ldots,b+N-1\}$ and $\sigma|_M$ denotes the
-    configuration $i\mapsto\sigma_{b+i}$ on $N$ sites.
+    configuration $i\mapsto\sigma_{b+i}$ on $N$ sites:
+    \begin{tnmath}
+        \[ \tn{ | : up=\sigma_0, down=\tau_0 & \cdots & | & X : wide=3 & & & | & \cdots & | : up=\sigma_{b+N+c-1}, down=\tau_{b+N+c-1} \\
+                b : brace, below \on (1,1)..(3,1) \\ N : brace, below \on (4,1)..(6,1) \\ c : brace, below \on (7,1)..(9,1) } \]
+    \end{tnmath}
     In \cite[Appendix]{Cirac2017MPU}, this formula is the identity-tensor inclusion
     expressed in increasing integer-site coordinates.
 \end{lemma}
@@ -1551,6 +1604,13 @@ algebra.
         f_\Lambda(I)                        & =1,
                                             & f_\Lambda(X^\dagger X) & \geq0.
     \end{align}
+    With $f_\Lambda(X)=\tr(\rho_\Lambda X)$, the first equation says that
+    $\rho_\Lambda$ is the partial trace of $\rho_\Gamma$ over the sites of
+    $\Gamma\setminus\Lambda$:
+    \begin{tnmath}
+        \[ \tn[trace=y]{ \rho_\Gamma : wide=4 & & & \\ X : wide=2 & & | & | } = \tn[trace=y]{ \rho_\Lambda : wide=2 & \\ X : wide=2 & }
+            \quad\text{for all } X\in\mathcal A_\Lambda. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Algebraic extension of compatible states]
@@ -1763,6 +1823,12 @@ algebra.
         \bigl((C^{(d^L)}_{a,N})^{-1}(X)\bigr)
         =\mathcal R_{N,L}(X).
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ X : wide=3, up_{1,2,3}[heavy], down_{1,2,3}[heavy] & & \\ N : brace, below \on (1,1)..(3,1) }
+            \quad\longmapsto\quad
+            \mathcal R_{N,L}(X) = \tn{ X : wide=9 & & & & & & & & \\ L : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) \\
+                L : brace, below \on (7,1)..(9,1) } \]
+    \end{tnmath}
     Here the target region is identified using
     $\widehat{I(a,N)}_L=I(aL,NL)$, expressing the site grouping of \cite[Appendix, lines~2308 and 2313--2320]{Cirac2017MPU}
     in consecutive interval

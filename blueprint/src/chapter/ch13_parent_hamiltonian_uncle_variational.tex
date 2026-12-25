@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+\end{tntensors}
+
 \section{The finite variational spectral step}
 \label{sec:uncle_variational_spectral_step}
 
@@ -57,7 +62,12 @@ finite spectral argument of
     \lean{MPSTensor.norm_mpv_span_projection_sq_le}
     \leanok
     Let $u,v$ be the periodic states of the two blocks at the same
-    length. If $\|u\|^2,\|v\|^2\ge1/2$ and
+    length,
+    \begin{tnmath}
+        \[ u = \tn[trace]{ A & \cdots & A }, \qquad v = \tn[trace]{ B & \cdots & B }, \qquad
+            \langle u,v\rangle = \tn[trace]{ B & \cdots & B \\ \bar A & \cdots & \bar A }. \]
+    \end{tnmath}
+    If $\|u\|^2,\|v\|^2\ge1/2$ and
     $|\langle u,v\rangle|\le1/4$, then for every trial vector $\varphi$
     and the orthogonal projection $P$ onto their span,
     \begin{align}

@@ -1,3 +1,15 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue, bond[blue]}
+    \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
+    \tndeclare{L}{mps, orange, left[blue]}
+    \tndeclare{X_{11}}{matrix}                              % the blocks of a boundary matrix
+    \tndeclare{X_{22}}{matrix, bond[blue]}
+    \tndeclare{X_{12}}{matrix, right[blue]}
+    \tndeclare{X_{21}}{matrix, left[blue]}
+    \tndeclare{h'_P}{gate, green, wide=2}                   % the local uncle projector
+\end{tntensors}
+
 \subsection{Periodic closure of the single-wall spaces}
 
 \begin{lemma}[Cyclic boundary trace coefficients]
@@ -31,7 +43,12 @@
     way.
     On either diagonal sector, cyclicity says
     $\operatorname{tr}(PQX)=\operatorname{tr}(QPX)$. Trace
-    nondegeneracy makes $X$ commute with every sector matrix, so each
+    nondegeneracy makes $X$ commute with every sector matrix,
+    \begin{tnmath}
+        \[ \tn[trace]{ P & Q & X } = \tn[trace]{ Q & P & X } \quad\text{for all } Q
+            \qquad\Longrightarrow\qquad \tn{ X & P } = \tn{ P & X }, \]
+    \end{tnmath}
+    so each
     diagonal block is scalar.
 \end{proof}
 
@@ -42,14 +59,26 @@
     \uses{def:two_block_uncle_tensor,def:uncle_boundary_space,def:mpv}
     For the single-wall boundary map $\Gamma_N$, the boundary
     $\operatorname{diag}(\alpha I,\beta I)$ gives
-    $\Gamma_N(\operatorname{diag}(\alpha I,\beta I))
-        =\alpha\ket{V^{(N)}(A)}+\beta\ket{V^{(N)}(B)}$.
+    \begin{tnmath}
+        \begin{align*}
+            \Gamma_N(\operatorname{diag}(\alpha I,\beta I)) & = \alpha\,\tn[trace]{ A & A & \cdots & A } + \beta\,\tn[trace]{ B & B & \cdots & B } \\
+                & = \alpha\ket{V^{(N)}(A)}+\beta\ket{V^{(N)}(B)}.
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     The diagonal blocks of the single-wall coefficient word are the
-    pure $A$ and $B$ words. Scalar diagonal boundaries remove the two
+    pure $A$ and $B$ words, so that
+    \begin{tnmath}
+        \begin{align*}
+            \Gamma_N(X) = {} & \tn[trace]{ A & A & \cdots & A & X_{11} } + \tn[trace]{ B & B & \cdots & B & X_{22} } \\
+                & + \sum_{k=1}^N\;\tn[trace]{ A & \cdots & A & R : note=k & B & \cdots & B & X_{21} } \\
+                & + \sum_{k=1}^N\;\tn[trace]{ B & \cdots & B & L : note=k & A & \cdots & A & X_{12} }.
+        \end{align*}
+    \end{tnmath}
+    Scalar diagonal boundaries remove the two
     off-diagonal contributions, leaving their two traces.
 \end{proof}
 
@@ -98,10 +127,12 @@
     $R,L$. Suppose the full letter family
     $\left(\begin{smallmatrix}A&R\\L&B\end{smallmatrix}\right)$ is injective.
     Then at every periodic length $N\ge2$,
-    \begin{align}
-        \ker H'_P
-         & =\operatorname{span}\{\ket{V^{(N)}(A)},\ket{V^{(N)}(B)}\}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \ker H'_P & = \operatorname{span}\{\ket{V^{(N)}(A)},\ket{V^{(N)}(B)}\} \\
+                & = \operatorname{span}\Bigl\{\;\tn[trace]{ A & A & \cdots & A }\,,\;\tn[trace]{ B & B & \cdots & B }\;\Bigr\}.
+        \end{align*}
+    \end{tnmath}
     This is the finite periodic ground-space theorem
     of~\cite{FernandezGonzalez2015Uncle}; no intersection or closure identity
     is imposed as an additional hypothesis.

@@ -13,6 +13,10 @@ deficiencies are measured in norm rather than expectation so that the
 next-level normalization bound holds
 \cite{gap:hastings05_hierarchical_projection}. The full $h$-level hierarchy is
 in Section~\ref{sec:hastings05_hierarchy_levels}.
+\begin{tntensors}
+    \tndeclare{P_{2k}^1,P_{2k+1}^1}{gate, yellow, wide=2}
+    \tndeclare{M_k^1}{gate, orange, wide=2}
+\end{tntensors}
 
 \begin{definition}[Window projection]
     \label{def:hastings05_window_projection}
@@ -205,6 +209,13 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \uses{def:hastings05_window_projection}
     For an orthogonal projection $Q$, $M=M^\dagger$, and $c,x\in\mathbb R$, set
     $P=QP_x(QMQ,c)$ \cite[lines 673--685]{Hastings2006Solving}.
+    In the hierarchy of Section~\ref{sec:hastings05_hierarchy_levels} the
+    projection $Q=P_{2k}^mP_{2k+1}^m$ is the product of the preceding
+    projections on the two halves of a block, and $M=M_k^m$ joins the halves.
+    For $m=1$, a block of four supersites,
+    \begin{tnmath}
+        \[ QMQ = \tn{ P_{2k}^1 & & P_{2k+1}^1 & \\ | & M_k^1 & & | \\ P_{2k}^1 & & P_{2k+1}^1 & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Restriction to the preceding subspace]

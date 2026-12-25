@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{B,B^j}{mps, blue}
+    \tndeclare{W_N}{state, gray, wide=7}
+    \tndeclare{a}{state, down, yellow}                     % the coefficients of a combination of words
+\end{tntensors}
 \begin{lemma}[Trace pairings across a cut]%
     \label{thm:w_state_one_sided_cut_rank}
     \lean{MPSTensor.blockTracePairing_range_le_of_forall_mem,
@@ -9,7 +14,11 @@
     $c_j\ne0$. If each function
     $\sigma\mapsto\sum_jc_j\tr(B^j_\sigma B^j_\tau)$ lies in a subspace $V$
     of functions on words of length $R$, then every function
-    $\sigma\mapsto\sum_j\tr(X_jB^j_\sigma)$ also lies in $V$.
+    $\sigma\mapsto\sum_j\tr(X_jB^j_\sigma)$ also lies in $V$:
+    \begin{tnmath}
+        \[ \sum_jc_j\,\tn[trace]{ B^j : up[heavy] & B^j : up[heavy]=\tau } \in V \quad\text{for all } \tau
+            \qquad\Longrightarrow\qquad \sum_j\tn[trace]{ X_j & B^j : up[heavy] } \in V \quad\text{for all } X_1,\ldots,X_b. \]
+    \end{tnmath}
     If the specified block $B^j$ is $R$-block injective, then $D_j^2\le\dim V$.
 \end{lemma}
 
@@ -23,6 +32,12 @@
         =\sum_j\tr(X_jB^j_\sigma).
         \label{eq:w_state_trace_range}
     \end{align}
+    \begin{tnmath}
+        \[ c_j\,\tn{ a : up=none, down[heavy] \\ B^j : up[heavy] } = \tn{ X_j } \quad\text{for all } j
+            \qquad\Longrightarrow\qquad
+            \sum_jc_j\,\tn[trace]{ & a : up=none, down[heavy] \\ B^j : up[heavy]=\sigma & B^j : up[heavy] }
+            = \sum_j\tn[trace]{ X_j & B^j : up[heavy]=\sigma } \]
+    \end{tnmath}
     Setting $X_k=0$ for $k\ne j$ yields the linear map
     $X_j\mapsto(\tr(X_jB^j_\sigma))_\sigma$, which is injective because
     $R$-block injectivity and vanishing trace pairings against all matrix
@@ -55,9 +70,14 @@
 \begin{proof}
     \leanok
     \uses{thm:w_state_one_sided_cut_rank,lem:w_state_cut_rank,lem:pgvwc07_block_tuple_span,thm:w_state_canonical_bound}
-    If $N\ge\max\{L_0+F,12(b-1)\}$, cutting the chain at $L_0$ leaves a second
-    piece of length $N-L_0\ge F$, whose word tuples span the product algebra
-    by Lemma~\ref{lem:pgvwc07_block_tuple_span}.
+    If $N\ge\max\{L_0+F,12(b-1)\}$, the cut of the chain at $L_0$ leaves a second
+    interval of length $N-L_0\ge F$, whose word tuples span the product algebra
+    by Lemma~\ref{lem:pgvwc07_block_tuple_span}:
+    \begin{tnmath}
+        \[ \sum_jc_j\,\tn[trace]{ B^j & \cdots & B^j & B^j & B^j & \cdots & B^j \\ : cut \on (3.5,.6)..(3.5,2.1) \\
+                L_0 : brace, below \on (1,1)..(3,1) \\ N-L_0 : brace, below \on (4,1)..(7,1) }
+            = c\,\tn{ W_N & & & & & & \\ : cut \on (3.5,.4)..(3.5,1.6) } \]
+    \end{tnmath}
     Individual injectivity on the first side and
     Lemma~\ref{thm:w_state_one_sided_cut_rank} give $D_j^2\le2$, since
     the W-state cut rank is at most two. Thus every $D_j=1$.
@@ -99,7 +119,11 @@
     word span at length $D^2-D+1$. The vectors obtained from $\phi$ by
     words of length $D-1$ span the bond space. Multiplying the rank-one
     matrices on the left by these words gives the full matrix span at
-    length $D^2$.
+    length $D^2$:
+    \begin{tnmath}
+        \[ \spn_{\C}\Bigl\{\ \tn{ B : up[heavy]=w & |\phi\rangle & \langle\bar\psi| }\ :\ |w|=D-1,\ \psi\in\C^D\ \Bigr\} = \MN{D},
+            \qquad (D-1)+(D^2-D+1)=D^2. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Cubic bound from a nonzero one-step eigenvalue]%

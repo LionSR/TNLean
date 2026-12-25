@@ -11,6 +11,11 @@ companion volume~\cite[``Zero-indexed Ces\`aro convergence'', ``Irreducibility g
 Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
 
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{P}{matrix, red}
+\end{tntensors}
 \section{Existence and the Perron--Frobenius theorem}
 
 \begin{lemma}[Existence of PSD fixed point]\label{thm:psd_fp_exists}
@@ -28,7 +33,11 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
     provides the fixed point. In particular, under the left-canonical
     normalization $\sum_i (A^i)^\dagger A^i = \Id$, the transfer map $\E_A$ is
     a quantum channel (Theorem~\cite[``Transfer map is a channel'']{QICLean2026Blueprint}) and hence admits a
-    nonzero positive semidefinite fixed point.
+    nonzero positive semidefinite fixed point:
+    \begin{tnmath}
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( }
+            \qquad\Longrightarrow\qquad \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \quad\text{for some } \rho\ge0,\ \rho\neq0. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Quantum Perron--Frobenius]\label{thm:qpf}
@@ -56,11 +65,9 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
     \lean{MPTensor.IsLeftCanonical}
     \leanok
     An MPS tensor $A=(A^i)_i$ is left-canonical when
-    \begin{align}
-        \sum_i (A^i)^\dagger A^i
-         & =\Id.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_i (A^i)^\dagger A^i = \tn{ ( & A \\ & \bar A } = \tn{ ( } = \Id. \]
+    \end{tnmath}
     Equivalently, its Kraus map is trace-preserving.
 \end{definition}
 
@@ -78,7 +85,12 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
         \label{eq:qpf_tp_gauge}
     \end{align}
     Then $B$ is trace-preserving:
-    $\sum_i (B^i)^\dagger B^i = \Id$.
+    $\sum_i (B^i)^\dagger B^i = \Id$. In pictures,
+    \begin{tnmath}
+        \[ \tn{ (\sigma & A \\ & \bar A } = \tn{ (\sigma \\ }, \qquad
+            \tn{ B } = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} }
+            \qquad\Longrightarrow\qquad \tn{ ( & B \\ & \bar B } = \tn{ ( } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -88,8 +100,12 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
     $(B^i)^\dagger B^i
         =\sigma^{-1/2}(A^i)^\dagger\sigma A^i\sigma^{-1/2}$.
     Substituting $\sum_i(A^i)^\dagger\sigma A^i=\sigma$ and cancelling
-    the outer inverse square roots gives $\Id$, as calculated in full in
-    Section~\ref{sec:app_qpf_gauge}.
+    the outer inverse square roots gives $\Id$:
+    \begin{tnmath}
+        \[ \tn{ ( & B \\ & \bar B } = \tn{ (\sigma & A & \sigma^{-1/2} \\ & \bar A & \bar\sigma^{-1/2} }
+            = \tn{ (\sigma & \sigma^{-1/2} \\ & \bar\sigma^{-1/2} } = \tn{ ( } \]
+    \end{tnmath}
+    The calculation is given in full in Section~\ref{sec:app_qpf_gauge}.
 \end{proof}
 
 \begin{lemma}[Square-root trace-preserving gauge from an adjoint eigenvector]%
@@ -100,11 +116,10 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
     Let $\sigma$ be positive definite and satisfy
     $\sum_i (A^i)^\dagger \sigma A^i = r\sigma$ for $r>0$.
     Define
-    \begin{align}
-        B^i
-         & = \sigma^{1/2}(r^{-1/2}A^i)\sigma^{-1/2}.
-        \label{eq:qpf_tp_gauge_eigenvector}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B } = r^{-1/2}\,\tn{ \sigma^{1/2} & A & \sigma^{-1/2} }, \qquad\text{that is,}\qquad
+            B^i = \sigma^{1/2}(r^{-1/2}A^i)\sigma^{-1/2}. \]
+    \end{tnmath}
     Then $B$ is trace-preserving:
     $\sum_i (B^i)^\dagger B^i = \Id$.
 \end{lemma}
@@ -112,8 +127,12 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
 \begin{proof}\leanok
     Rescaling $A$ by $r^{-1/2}$ turns the eigenvector equation into a
     fixed-point equation because the adjoint transfer map is quadratic in
-    the tensor, and Lemma~\ref{thm:tp_gauge_from_adjoint_fixed} then gives
-    the result.
+    the tensor,
+    \begin{tnmath}
+        \[ \tn{ (\sigma & A \\ & \bar A } = r\,\tn{ (\sigma \\ } \qquad\Longrightarrow\qquad
+            \tn{ (\sigma & A' \\ & \bar A' } = \tn{ (\sigma \\ } \quad\text{for } A'=r^{-1/2}A, \]
+    \end{tnmath}
+    and Lemma~\ref{thm:tp_gauge_from_adjoint_fixed} then gives the result.
 \end{proof}
 
 
@@ -121,7 +140,16 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
     The right-canonical (unital) gauge and the left-canonical (trace-preserving)
     gauge arise from different similarity transformations: the former uses a fixed
     point of the transfer map $\E_A$, whereas the latter uses a fixed point of the
-    adjoint map $\E_A^\dagger$. In general, a transfer map cannot be brought into
+    adjoint map $\E_A^\dagger$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ },\quad \tn{ B } = \tn{ \rho^{-1/2} & A & \rho^{1/2} }
+            \qquad\Longrightarrow\qquad \tn{ B & ) \\ \bar B & } = \tn{ ) } \\
+            \tn{ (\sigma & A \\ & \bar A } = \tn{ (\sigma \\ },\quad \tn{ B } = \tn{ \sigma^{1/2} & A & \sigma^{-1/2} }
+            \qquad\Longrightarrow\qquad \tn{ ( & B \\ & \bar B } = \tn{ ( }
+        \end{gather*}
+    \end{tnmath}
+    In general, a transfer map cannot be brought into
     simultaneously unital and trace-preserving form by a single similarity transform.
 \end{remark}
 
@@ -147,13 +175,11 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    If $P$ is a nontrivial invariant projection for $\E_A$, then
-    \begin{align}
-        (\Id-P)A^iP
-         & = 0
-        \notag
-    \end{align}
-    for every $i$, which is exactly a nontrivial invariant projection for
+    If $P$ is a nontrivial invariant projection for $\E_A$ and $P^\perp=\Id-P$, then
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & P } = 0, \qquad\text{that is,}\qquad (\Id-P)A^iP=0 \text{ for every } i, \]
+    \end{tnmath}
+    which is exactly a nontrivial invariant projection for
     the family $\{A^i\}$, contradicting irreducibility of $A$.
 \end{proof}
 
@@ -169,7 +195,9 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     $A$ be an irreducible MPS tensor with $D > 0$ and some $A^i \neq 0$.
     Then there exist a positive definite matrix~$\sigma$
     and a positive real $r > 0$ such that
-    $\E_A^\dagger(\sigma) = r\sigma$.
+    \begin{tnmath}
+        \[ \E_A^\dagger(\sigma) = \tn{ (\sigma & A \\ & \bar A } = r\,\tn{ (\sigma \\ } = r\sigma. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -197,7 +225,10 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
          & = \sigma^{1/2}(r^{-1/2}A^i)\sigma^{-1/2},
         \label{eq:qpf_irred_tp_gauge}
     \end{align}
-    and $\sum_i (B^i)^\dagger B^i = \Id$.
+    and $\sum_i (B^i)^\dagger B^i = \Id$:
+    \begin{tnmath}
+        \[ \tn{ B } = r^{-1/2}\,\tn{ \sigma^{1/2} & A & \sigma^{-1/2} } \qquad\qquad \tn{ ( & B \\ & \bar B } = \tn{ ( } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -227,7 +258,10 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
          & = r^{-1/2}\rho^{-1/2}A^i\rho^{1/2},
         \label{eq:qpf_irred_unital_gauge}
     \end{align}
-    and $\sum_i B^i(B^i)^\dagger = \Id$.
+    and $\sum_i B^i(B^i)^\dagger = \Id$:
+    \begin{tnmath}
+        \[ \tn{ B } = r^{-1/2}\,\tn{ \rho^{-1/2} & A & \rho^{1/2} } \qquad\qquad \tn{ B & ) \\ \bar B & } = \tn{ ) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -237,6 +271,11 @@ Cirac et al.~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     Kraus hypothesis transfer) and translating the resulting adjoint eigenvector
     equation back gives $\E_A(\rho)=r\rho$ with $\rho$ positive definite and
     $r>0$. The unital gauge theorem then gives the representative
-    (\ref{eq:qpf_irred_unital_gauge}), and the same square-root similarity
+    (\ref{eq:qpf_irred_unital_gauge}),
+    \begin{tnmath}
+        \[ \tn{ B & ) \\ \bar B & } = \frac1r\,\tn{ \rho^{-1/2} & A & \rho) \\ \bar\rho^{-1/2} & \bar A & }
+            = \tn{ \rho^{-1/2} & \rho) \\ \bar\rho^{-1/2} & } = \tn{ ) } \]
+    \end{tnmath}
+    and the same square-root similarity
     gives gauge equivalence to $r^{-1/2}A$.
 \end{proof}

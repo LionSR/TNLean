@@ -23,21 +23,25 @@ the overlaps.
 
 \begin{proof}\leanok\uses{lem:bnt_eventual_change_basis,thm:overlap_decay,thm:overlap_decay_rect}
     For large $N$, Lemma~\ref{lem:bnt_eventual_change_basis} gives an
-    invertible matrix $U_N$ relating the two MPV families. For a fixed $j$,
-    expanding $\ket{V^{(N)}(B_j)}=\sum_i u_{ij}^{(N)}\ket{V^{(N)}(A_i)}$ with
-    $G_A(N)=(O_{A_iA_\ell}(N))_{i,\ell}$ and
-    $b_j(N)=(O_{A_iB_j}(N))_i$ gives
-    \begin{align}
-        G_A(N)\overline{u_j(N)}
-         & =b_j(N).
-        \notag
-    \end{align}
+    invertible matrix $U_N$ relating the two MPV families. For a fixed $j$, expand
+    \begin{tnmath}
+        \[ \tn[trace]{ B_j & \cdots & B_j } = \sum_i u_{ij}^{(N)}\,\tn[trace]{ A_i & \cdots & A_i } \]
+    \end{tnmath}
+    With $G_A(N)=(O_{A_iA_\ell}(N))_{i,\ell}$ and
+    $b_j(N)=(O_{A_iB_j}(N))_i$, contracting with the ring of $A_i$ gives
+    \begin{tnmath}
+        \[ b_j(N)_i = \tn[trace]{ A_i & \cdots & A_i \\ \bar B_j & \cdots & \bar B_j }
+            = \sum_\ell \overline{u_{\ell j}^{(N)}}\,\tn[trace]{ A_i & \cdots & A_i \\ \bar A_\ell & \cdots & \bar A_\ell }
+            = \bigl(G_A(N)\overline{u_j(N)}\bigr)_i. \]
+    \end{tnmath}
     In addition,
-    \begin{align}
-        O_{B_jB_j}(N)
-         & =u_j(N)^{\top}G_A(N)\overline{u_j(N)}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            O_{B_jB_j}(N) & = \tn[trace]{ B_j & \cdots & B_j \\ \bar B_j & \cdots & \bar B_j }
+                = \sum_{i,\ell} u_{ij}^{(N)}\,\overline{u_{\ell j}^{(N)}}\,\tn[trace]{ A_i & \cdots & A_i \\ \bar A_\ell & \cdots & \bar A_\ell } \\
+             & = u_j(N)^{\top}G_A(N)\overline{u_j(N)}.
+        \end{align*}
+    \end{tnmath}
     If all mixed overlaps $O_{A_iB_j}(N)$ tended to $0$, then
     $b_j(N)\to0$; since $G_A(N)\to\Id$, one obtains
     $\overline{u_j(N)}\to0$ and hence $u_j(N)\to0$. Thus
@@ -56,10 +60,17 @@ the overlaps.
     \uses{def:injective,def:mpv,def:mpv_overlap,def:gauge_phase_equiv}
     Let $(A_j)_{j=1}^{g_A}$ and $(B_k)_{k=1}^{g_B}$ be two
     families of injective tensors of positive bond dimension satisfying the TP normalization
-    $\sum_i (A_j^i)^\dagger A_j^i = \Id$ and
-    $\sum_i (B_k^i)^\dagger B_k^i = \Id$, whose self-overlaps
+    \begin{tnmath}
+        \[ \sum_i (A_j^i)^\dagger A_j^i = \tn{ ( & A_j \\ & \bar A_j } = \tn{ ( } \qquad\quad
+            \sum_i (B_k^i)^\dagger B_k^i = \tn{ ( & B_k \\ & \bar B_k } = \tn{ ( }\,, \]
+    \end{tnmath}
+    whose self-overlaps
     converge to~$1$ and whose cross-overlaps within each
-    family converge to~$0$.
+    family converge to~$0$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A_j & \cdots & A_j \\ \bar A_\ell & \cdots & \bar A_\ell } \longrightarrow \delta_{j\ell} \qquad\qquad
+            \tn[trace]{ B_k & \cdots & B_k \\ \bar B_m & \cdots & \bar B_m } \longrightarrow \delta_{km}. \]
+    \end{tnmath}
     If, for all sufficiently large system sizes~$N$,
     \begin{align}
         \spn_{\C}\{\ket{V^{(N)}(A_j)} : 1 \le j \le g_A\}

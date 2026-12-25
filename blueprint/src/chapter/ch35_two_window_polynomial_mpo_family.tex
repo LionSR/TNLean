@@ -1,4 +1,9 @@
 \section{A common physical middle family for every polynomial}
+\begin{tntensors}
+    \tndeclare{\Pi}{mpo, red}
+    \tndeclare{C}{mpo, blue}
+    \tndeclare{G}{mpo, orange}
+\end{tntensors}
 
 Let the chain have $L$ sites and local space $\C^q$.
 For a region $S$, write $\mathcal C(S)=\{0,\ldots,q-1\}^S$.
@@ -24,6 +29,20 @@ canonical full-chain placement. Put
     \mathcal B & =(B+2)^k.
     \label{eq:physical_polynomial_two_bounds}
 \end{align}
+For $\ell=1$, $a=1$, $b=5$ and $L=9$ the regions of these operators, and those
+of the exterior operators $P_L$ and $P_R$
+of~(\ref{eq:physical_polynomial_hamiltonian}), are
+\begin{tnmath}
+    \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..9 \\
+            J : region, blue, label=below \on (3,1)..(7,1) \\
+            P_L : span, label=above \on (1,2)..(2,2) \\
+            W^L_0 : span, label=above \on (2,3)..(3,3) \\
+            W^L_1 : span, label=above \on (3,2)..(4,2) \\
+            P_M : span, label=above \on (4,3)..(6,3) \\
+            W^R_0 : span, label=above \on (6,2)..(7,2) \\
+            W^R_1 : span, label=above \on (7,3)..(8,3) \\
+            P_R : span, label=above \on (8,2)..(9,2) } \]
+\end{tnmath}
 The count parameter $D$ and the open-boundary bond bound $\mathcal B$
 have distinct roles.
 
@@ -306,7 +325,15 @@ the interleaving positions of two single-site window projections.
 \begin{proof}\leanok
     \uses{lem:ping_pong_word_algebra,lem:operator_mpo_open_bond_and_operations}
     Each summand of~(\ref{eq:ping_pong_core_mpo}) is a tensor product of
-    positive semidefinite single-site matrices, so $H_M\succeq0$. Every
+    positive semidefinite single-site matrices, so $H_M\succeq0$. Let the
+    bonds carry the labels $\alpha$, $b$ and $\beta$. The tensors $C$ at the
+    sites of $L$ and $R$ and $G$ at those of $M$ and $M'$ have the entry $A_c$
+    when all their bonds carry the label $c$, and zero otherwise; $\Pi$ has
+    the entry $\ketbra{c}{c}$. With two sites in each of the four blocks,
+    \begin{tnmath}
+        \[ H_M = \tn[left=none, right=none]{ \Pi & C & C : right=none & G : left=none & G & G & G : right=none & C : left=none & C & \Pi \\ : cut \on (5.5,.4)..(5.5,1.6) } , \]
+    \end{tnmath}
+    where the cut is the midpoint $c_{\mathrm{core}}$. Every
     internal cut separates at most two clock labels or $B$ bulk labels,
     giving operator Schmidt rank at most $\max(2,B)=B$. Conversely, for
     $k\ge1$, fixing all sites outside $M\cup M'$ to the $\ket{0}\!\bra{0}$
