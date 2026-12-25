@@ -3,12 +3,9 @@
 This section treats Definition~6.1 and the first assertion of
 Lemma~6.3 of \cite{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{05-frames.tex}, lines 11--97 and 182--252, the registers of a frame
-with one register per site and per tag, together with the steps of the proof
-of the second assertion listed below. The expansion of the branches into
-allowed monomials on these registers is in
-Section~\ref{sec:peps_small_rewrite_monomials}, and the second assertion with
-its polynomial count is
-Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}.
+with one register per site and per tag, and the second assertion with its polynomial count
+(Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}), whose expansion into allowed monomials is in
+Section~\ref{sec:peps_small_rewrite_monomials}.
 
 Throughout, $\Lambda$ is a finite set of sites with positions in the plane,
 each site carries a site register $\C^q$ with $q\ge1$, and
@@ -58,11 +55,8 @@ norm of matrices, rectangular ones included.
         \label{eq:peps_frame_patch_proj}
     \end{align}
     Every $D_j$ satisfies $Q^-(c,h)\cap\Lambda\subseteq D_j\subseteq Q^+(c,h)\cap\Lambda$. If $Q^+(c,h)\cap\Lambda=\emptyset$, then $P_{c,h}=\id$, whatever the
-    cylinder data. In \texttt{05-frames.tex}, lines 26--48,
-    with the cylinder data of \cite[Proposition~4.1]{OpenAI2026PolynomialPEPS},
-    the accuracy $\lVert(\id-P_{c,h})\Omega\rVert\le\varepsilon$ enters as
-    a hypothesis where it is used, while the count of branches below takes a uniform bound on the number
-    of cylinder terms of each patch rather than recording a polynomial bound on $\sum_jd_j$.
+    cylinder data (\texttt{05-frames.tex}, lines 26--48,
+    with the cylinder data of \cite[Proposition~4.1]{OpenAI2026PolynomialPEPS}).
 \end{definition}
 
 \begin{definition}[Hole encoder]
@@ -76,27 +70,20 @@ norm of matrices, rectangular ones included.
     \uses{def:peps_frame_square_patch}
     Let $\mathcal J_{c,h}$ be a tag register with orthonormal basis
     $\{\ket{j,\ell}\}$ and let $\ket0$ be a fixed one-site unit vector. The
-    hole encoder is
-    \begin{align}
-        K_{c,h}=\sum_{j,\ell}\ket{j,\ell}\otimes
-        \bigl[\bigl(\ket0^{\otimes D_j}\bra{v_{j\ell}}\bigr)_{D_j}
-            \otimes\id\bigr]
-        \colon\mathcal H_\Lambda\to\mathcal J_{c,h}\otimes\mathcal H_\Lambda .
-        \label{eq:peps_frame_hole_encoder}
-    \end{align}
+    hole encoder $K_{c,h}\colon\mathcal H_\Lambda\to\mathcal J_{c,h}\otimes\mathcal H_\Lambda$ is
+    \begin{tnmath}
+        \begin{equation}
+            K_{c,h}=\sum_{j,\ell}\; \tn{ |j,\ell\rangle : left=\mathcal J_{c,h} & \\ |0\rangle^{\otimes D_j} : left=D_j, right=none & \langle v_{j\ell}| : left=none, right=D_j \\ - : left=\Lambda\setminus D_j & - : right=\Lambda\setminus D_j }\,.
+            \label{eq:peps_frame_hole_encoder}
+        \end{equation}
+    \end{tnmath}
     It keeps a site register at every site, inside the hole as well. If the
     outer sample is empty, $\dim\mathcal J_{c,h}=1$ and $K_{c,h}$
     is the identity encoding, as in \texttt{05-frames.tex}, lines 67--69.
-    In a picture, read from right to left,
-    \begin{tnmath}
-        \[ K_{c,h}=\sum_{j,\ell}\; \tn{ |j,\ell\rangle : left=\mathcal J_{c,h} & \\ |0\rangle^{\otimes D_j} : left=D_j, right=none & \langle v_{j\ell}| : left=none, right=D_j \\ - : left=\Lambda\setminus D_j & - : right=\Lambda\setminus D_j } \]
-    \end{tnmath}
-    On a square grid of unit spacing with $c$ a site and $h=3/2$, the inner
-    sample is given by the filled square $Q^-(c,h)$, one sample $D_j$ of radius $r_j=2$ by the blue
-    square, and the outer sample by the dashed square $Q^+(c,h)$:
+    On a square grid of unit spacing with $c$ a site, $h=3/2$ and $r_j=2$,
     \begin{tnmath}
         \[ \graph[gap=1.3]{ : point, size=.4 \at (x,y) \for x=-3..3, y=-3..3 \\ : face, red \face (-1.5,-1.5)..(1.5,1.5) \\ \wire (-2,-2)..(2,2) : blue, heavy \\ \wire (-3,-3)..(3,3) : dashes \\
-            c : point, red, size=.7, label=left \at (0,0) \\
+            c : point, red, size=.7, label=left \at (0,0) \\ Q^- : text \at (.55,-.5) \\ D_j : text, blue \at (2.5,.5) \\ Q^+ : text \at (3.6,.5) \\
             h : arrow, <->, above \on (0,3.4)..(1.5,3.4) \\ r_j : arrow, <->, below \on (0,-3.4)..(2,-3.4) \\ 2h : arrow, <->, below \on (0,-4.2)..(3,-4.2) } \]
     \end{tnmath}
 \end{definition}
@@ -146,9 +133,7 @@ norm of matrices, rectangular ones included.
     encoding $K_{\mathcal F}$ is the product of the hole encoders $K_{c_a,h_a}$, with the
     tags appended in that order, and the reference vector is
     $\Omega_{\mathcal F}=K_{\mathcal F}\Omega$; a frame with $r=0$ is an unencoded
-    sheet. While the source requires the outer
-    squares $Q^+(c_a,h_a)$ to be disjoint in $\R^2$, only the resulting disjointness of their
-    physical samples is used.
+    sheet. The source requires the outer squares $Q^+(c_a,h_a)$ themselves to be disjoint in $\R^2$.
 \end{definition}
 
 \begin{lemma}[Disjoint encodings commute]
@@ -224,10 +209,9 @@ norm of matrices, rectangular ones included.
     As in \texttt{05-frames.tex}, equation (frame-norm), lines 86--94, a frame $\mathcal F$ with $r$ holes satisfies $\lVert\Omega_{\mathcal F}\rVert
         =\lVert P_1\cdots P_r\Omega\rVert$. If $\lVert\Omega\rVert=1$ and
     $\lVert(\id-P_a)\Omega\rVert\le\varepsilon$ for $1\le a\le r$, then
-    \begin{align}
+    \begin{align*}
         1-r\varepsilon\le\lVert\Omega_{\mathcal F}\rVert\le1 .
-        \label{eq:peps_frame_norm}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -257,10 +241,9 @@ norm of matrices, rectangular ones included.
     The registers of a frame $\mathcal F$ are one tag register $\C^{\mathcal
             J_a}$ for each hole $a$, held by its tag owner and listed in
     the hole order, followed by one site register $\C^q$ for each
-    $x\in\Lambda$, held by the site owner of $x$ and listed in a fixed site order. Since each $x\in\Lambda$ appears once, the site map is a bijection from site-register positions to $\Lambda$; if all sites in a list $\ell$ have site owner $p$, every site
-    register of $\ell$ has owner $p$. Matching the
-    sheet of \texttt{05-frames.tex}, lines 13--20, and Definition~6.1, lines 71--82, the tensor product of the registers of $\mathcal F$
-    is its memory in the sense of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    $x\in\Lambda$, held by the site owner of $x$ and listed in a fixed site order
+    (\texttt{05-frames.tex}, lines 13--20, and Definition~6.1, lines 71--82). Their tensor product
+    is the memory of $\mathcal F$ in the sense of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
 \end{definition}
 
 \begin{lemma}[Canonical coordinates of site registers]
@@ -299,12 +282,10 @@ norm of matrices, rectangular ones included.
     hole read at its tag owner, together with a configuration
     $c\in[q]^\Lambda$, the configuration at a site $x$ read at its owner.
     This identifies the tensor product of the registers, by a unitary, with
-    $\C^{\mathcal J\times[q]^\Lambda}$, the space of the tags and the sheet on
+    $\C^{\mathcal J\times[q]^\Lambda}$, the space on
     which the encoding $K_{\mathcal F}$ and its operators act: the product
-    basis vector of a configuration is sent to $\ket{\tau,c}$. These are the
-    canonical site and sheet coordinates of \texttt{05-frames.tex}, lines
-    94--96, in which vectors are compared while the owners of their
-    registers are specified separately.
+    basis vector of a configuration is sent to $\ket{\tau,c}$ (the
+    canonical site and sheet coordinates of \texttt{05-frames.tex}, lines 94--96).
 \end{lemma}
 
 \begin{proof}\leanok
@@ -332,7 +313,14 @@ norm of matrices, rectangular ones included.
     $(c_i,u_i)$ with cylinder data, and a specified finite list of parties (entering the polynomial count of
     Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}).
     Write $H^\mp(\mathcal F)$ for the unions of the physical samples of the
-    inner and outer hole squares of $\mathcal F$. The four conditions of
+    inner and outer hole squares of $\mathcal F$. For two patches, one affected and one untouched hole, with inner squares filled and outer squares dashed,
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, blue \face (1,1)..(5,5) \\ : face, blue \face (5,1)..(9,5) \\ \wire (-1,-1)..(7,7) : dashes, blue \\ \wire (3,-1.25)..(11,7.25) : dashes, blue \\
+            : face, red \face (4.25,2.25)..(5.75,3.75) \\ \wire (3.5,1.5)..(6.5,4.5) : dashes, red \\ : face, gray \face (13,2)..(15,4) \\ \wire (12,1)..(16,5) : dashes \\
+            {Q^-(c_1,u_1)} : text, scale=.75 \at (2.1,3) \\ {Q^-(c_2,u_2)} : text, scale=.75 \at (7.9,3) \\ {Q^+(c_1,u_1)} : text, scale=.8 \at (1,6) \\ {Q^+(c_2,u_2)} : text, scale=.8 \at (9,6) \\
+            "affected hole" : note, below \on (5,1.5) \\ "untouched hole" : note, below \on (14,1) } \]
+    \end{tnmath}
+    The four conditions of
     \cite[Lemma~6.3]{OpenAI2026PolynomialPEPS}
     (\texttt{05-frames.tex}, lines 193--207) are:
     \begin{enumerate}
@@ -363,16 +351,14 @@ norm of matrices, rectangular ones included.
     With $K_{\rm old}$ and $K_{\rm new}$ the encodings of the affected old
     and new holes alone and $P_1,\dots,P_m$ the patch projectors in a fixed
     order, define
-    \begin{align}
-        M=K_{\rm new}P_m\cdots P_1K_{\rm old}^\dagger ,
-        \label{eq:peps_frame_rewrite_map}
-    \end{align}
-    extended by the identity on the tags of the untouched holes, from the register layout of $\mathcal F_{\rm old}$ to that of
-    $\mathcal F_{\rm new}$ (\texttt{05-frames.tex}, lines 222--232). With the sites on the upper
-    line and the affected tags on the lower one,
     \begin{tnmath}
-        \[ M = \tn{ K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger \\ & & }\,. \]
+        \begin{equation}
+            M = \tn[left={\Lambda,\mathcal J_{\rm new}}, right={\Lambda,\mathcal J_{\rm old}}]{ K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger \\ & & }\,,
+            \label{eq:peps_frame_rewrite_map}
+        \end{equation}
     \end{tnmath}
+    extended by the identity on the tags of the untouched holes, from the register layout of $\mathcal F_{\rm old}$ to that of
+    $\mathcal F_{\rm new}$ (\texttt{05-frames.tex}, lines 222--232).
 \end{definition}
 
 \begin{lemma}[Tensoring with an identity is a contraction]
@@ -418,14 +404,13 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $U$ be the encoding of the untouched holes, whose tags are the upper line below; the
-    middle line is the sites and the lower line the affected tags. By
+    Let $U$ be the encoding of the untouched holes, with tags in $\mathcal J$. By
     condition~(1) and Lemma~\ref{lem:peps_frame_commute}, the site parts of $U$ commute with
     those of $K_{\rm old}^\dagger$ and $K_{\rm new}$, with $P_i$ and with $Q_t$, so $U$ moves to the left, and
     $K_{\rm old}^\dagger K_{\rm old}=Q_1\cdots Q_{r_{\rm old}}$ by Lemma~\ref{lem:peps_frame_gram}:
     \begin{tnmath}
         \begin{align*}
-            MK_{\mathcal F_{\rm old}} & = \tn{ - & - & - & U & \\ K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger & & K_{\rm old} \\ & & & - & } \\
+            MK_{\mathcal F_{\rm old}} & = \tn[left={\mathcal J,\Lambda,\mathcal J_{\rm new}}, right=\Lambda]{ - & - & - & U & \\ K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger & & K_{\rm old} \\ & & & - & } \\
              & = \tn{ U & & & & \\ & K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger & K_{\rm old} \\ - & & & & } \\
              & = \tn{ U & & & \\ & K_{\rm new} & P_m\cdots P_1 & Q_1\cdots Q_{r_{\rm old}} \\ - & & & }
             = K_{\mathcal F_{\rm new}}P_m\cdots P_1Q_1\cdots Q_{r_{\rm old}}\,.
@@ -711,8 +696,7 @@ norm of matrices, rectangular ones included.
 The third assumption of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}
 bounds, by one constant $r$, the numbers of pair sources, pair effects and
 messages in every monomial of every gate expansion
-(\texttt{04-compression.tex}, lines 143--147). This subsection forms the rewrite gates with the same constant for pair
-sources and pair effects.
+(\texttt{04-compression.tex}, lines 143--147).
 
 \begin{definition}[Pair-source bound of an original circuit]
     \label{def:peps_circuit_source_bound}

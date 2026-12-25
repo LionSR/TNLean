@@ -7,18 +7,13 @@
 % charge_rootPath_one_eq_actualFillData_zero.
 % The notation h \frown c below is extendHistory h c in the source.
 
-Write $T_k$ for the recursive history tree and $C$ for the fixed charge-choice
-tree of Definition~\ref{def:al_scan_history_mean_tree}. Fix positive local
-dimensions, a replica count, and $t\ge0$. Let $A_h$ be the completed-history metric and
-$\widetilde A_h$ its pre-charge metric. Write $h\frown c$ for the history
-obtained by appending charge $c$, and $T[A]$ for a tree evaluated at its
-terminal metrics. The endpoint substitutions are
-\begin{align}
-    T_k[A_h] & \xrightarrow{\mathrm{fill}} T_k[\widetilde A_h]
-    \xrightarrow{\mathrm{charge}} T_k\bigl[{C[A_{h\frown c}]}\bigr]
-    =T_{k+1}[A_{h\frown c}].
-    \label{eq:al_scan_recursive_substitution}
-\end{align}
+Let $T_k$ be the history tree and $C$ the charge-choice tree of Definition~\ref{def:al_scan_history_mean_tree}. Fix
+positive local dimensions, a replica count, and $t\ge0$. Let $A_h$ be the metric of the completed history $h$,
+$\widetilde A_h$ its pre-charge metric, and $h\frown c$ the history $h$ followed by the charge $c$. A trapezoid is a tree,
+evaluated from its leaves below to its root above. A fill changes the metrics at the leaves of $T_k$; a charge hangs $C$
+on every leaf, which gives $T_{k+1}$. Every geometric mean keeps its weight and its place in the tree
+(Lemma~\ref{thm:al_scan_actual_fill_endpoints}). For two histories $h_i$ and two charges $c_j$, with $A_i=A_{h_i}$ and
+$A_{ij}=A_{h_i\frown c_j}$,
 
 \begin{tntensors}
     \tndeclare{T_k}{coisometry, gray, wide=2}
@@ -27,26 +22,9 @@ terminal metrics. The endpoint substitutions are
     \tndeclare{A_0,A_1,A_{00},A_{01},A_{10},A_{11}}{state, blue}
     \tndeclare{\widetilde A_0,\widetilde A_1}{state, orange}
 \end{tntensors}
-\begin{figure}[ht]
-    \centering
-    \begin{tnmath}
-        \begin{gather*}
-            \tn{ T_k & \\ A_0 & A_1 } \quad\xrightarrow{\ \mathrm{fill}\ }\quad \tn{ T_k & \\ \widetilde A_0 & \widetilde A_1 } \\
-            \tn{ T_k & \\ \widetilde A_0 & \widetilde A_1 } \quad\xrightarrow{\ \mathrm{charge}\ }\quad
-            \tn{ T_k : wide=4 & & & \\ C & & C & \\ A_{00} & A_{01} & A_{10} & A_{11} } = \tn{ T_{k+1} & & & \\ A_{00} & A_{01} & A_{10} & A_{11} }
-        \end{gather*}
-    \end{tnmath}
-    \caption{Schematic of the recursive scan trees in
-        (\ref{eq:al_scan_recursive_substitution}). Here $A_i=A_{h_i}$,
-        $\widetilde A_i=\widetilde A_{h_i}$, and
-        $A_{ij}=A_{h_i\frown c_j}$. Each trapezoid is a whole fixed tree, evaluated from its leaves below to its root above;
-        only two histories and two choices per history are shown.
-        The deterministic fill changes terminal metrics on the same tree.
-        The charge attaches the same fixed choice tree at every history leaf
-        and relabels $(h,c)$ by $h\frown c$, giving $T_{k+1}$.
-        Every internal geometric mean retains its specified weight and
-        parenthesization. No reassociation or replacement by an independent
-        uniform average is used; the endpoint identities are those of
-        Lemma~\ref{thm:al_scan_actual_fill_endpoints}.}
-    \label{fig:al_scan_recursive_transport}
-\end{figure}
+\begin{tnmath}
+    \begin{align*}
+        \tn{ T_k & \\ A_0 & A_1 } &\xrightarrow{\ \mathrm{fill}\ } \tn{ T_k & \\ \widetilde A_0 & \widetilde A_1 } \\
+        &\xrightarrow{\ \mathrm{charge}\ } \tn{ T_k : wide=4 & & & \\ C & & C & \\ A_{00} & A_{01} & A_{10} & A_{11} } = \tn{ T_{k+1} & & & \\ A_{00} & A_{01} & A_{10} & A_{11} }\,.
+    \end{align*}
+\end{tnmath}

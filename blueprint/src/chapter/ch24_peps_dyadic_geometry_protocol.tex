@@ -1,12 +1,11 @@
 \section{The distribution protocol of Proposition 7.1}
 \label{sec:peps_dyadic_protocol}
 
-The following definition states the clauses
-of~\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS} (\texttt{06-geometry.tex},
-lines 12--53) as a statement about distributed constructions in the sense of
+The clauses of~\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS} (\texttt{06-geometry.tex},
+lines 12--53) concern distributed constructions in the sense of
 Definition~\ref{def:peps_distributed_construction} whose chronology is cut into
-changes; see~\cite{gap:polypeps_prop71_consequences_interface}. The existence
-of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
+changes; see~\cite{gap:polypeps_prop71_consequences_interface}. Such a protocol exists by
+Lemma~\ref{prop:peps_dyadic_protocol}.
 
 \begin{definition}[Dyadic distribution protocols and the Section 8 bounds]
     \label{def:peps_dyadic_protocol}
@@ -43,9 +42,10 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
     $r_0=\bigotimes_px_p$. The protocol assigns a party to each aligned square of
     the padded hierarchy, and records for each change the square of the
     repainting it belongs to, if any, and a list of encoded frames at each stage,
-    the encoded copies of $\Omega$. The circuit vector is
-    $\Psi_0=r_0$ and
-    $\Psi_{t+1}=W_t\Psi_t$.
+    the encoded copies of $\Omega$. The circuit vectors are $\Psi_0=r_0$ and $\Psi_{t+1}=W_t\Psi_t$; for three parties,
+    \begin{tnmath}
+        \[ \Psi_n = \tn{ W_{n-1} : gate, blue, wide=4, up_1=d_{p_1}, up_2=d_{p_2}, up_3=d_{p_3}, up_4[heavy]="private" & & & \\ \vdots & \vdots & \vdots & \vdots \\ W_0 : gate, blue, wide=4, down_4=none & & & \\ x_{p_1} : state, gray & x_{p_2} : state, gray & x_{p_3} : state, gray & }\,. \]
+    \end{tnmath}
 
     For a count constant $C_N$, an expansion constant $C_K$, an error constant
     $C_E$, constants $b$, $k$, $r$ and a unit vector $\Omega$, the protocol
@@ -78,9 +78,9 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
         \item Two parties of a nonprivate gate have equal or adjacent scales,
               and their addresses differ in each coordinate by at most $b$
               times the side of the square of either party.
-              For instance, if one party has the square of side $4$ with the address $(10,10)$ (blue) and $b$ were $1$, the other party would have one of the
-              addresses $\{6,10,14\}^2$ (black) at the same scale, one of $\{9,11\}^2$ (red) at the scale of side $2$, or $(12,12)$ (the square with
-              heavy sides) at the scale of side $8$:
+              For $b=1$ and a party at $(10,10)$ in the blue square of side $4$, the other party has one of the
+              black addresses in a square of side $4$, one of the red ones in a square of side $2$, or $(12,12)$ in the heavy square of
+              side $8$:
               \begin{tnmath}
         \[ \graph[gap=.7]{ : face, blue \face (8,8)..(12,12) \\ \wire (x,4), (x,16) : gray \for x=4..16..4 \\ \wire (4,y), (16,y) : gray \for y=4..16..4 \\ \wire (10,8), (10,12) : gray, dashes \\ \wire (8,10), (12,10) : gray, dashes \\ \wire (8,8), (16,8), (16,16), (8,16), (8,8) : heavy \\ : point, size=.55 \at (x,y) \for x=6..14..4, y=6..14..4 \\ : point, red, size=.35 \at (x,y) \for x=9..11..2, y=9..11..2 } \]
               \end{tnmath}
@@ -104,27 +104,18 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
     with these bounds at $C_N=C_K=C_E=C$, the single constant of the source. The
     same requirement at given constants and a given threshold is stated for any
     family of states, consisting for each side $L$ of some vectors on the
-    square of side $L$; the existence assertion concerns the family of ground
-    vectors of the model. Every
-    bound is monotone in each of the three constants, so this assertion is
-    equivalent to the one with separate constants $C_N$, $C_K$, $C_E$: given
-    those, take $C=\max\{C_N,C_K,C_E\}$.
+    square of side $L$. Every bound is monotone in each of the three constants, so separate constants $C_N$, $C_K$, $C_E$
+    give the assertion with $C=\max\{C_N,C_K,C_E\}$.
 
-    These bounds are the items
+    These are the items
     of~\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}, with the last reference
     vector written in physical and private coordinates
-    (\texttt{06-geometry.tex}, lines 12--53). The pair-source bound
+    (\texttt{06-geometry.tex}, lines 12--53). The pair-source bound in item~2 is that
     of~\cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, item~3
-    (\texttt{04-compression.tex}, lines 143--147), is part of item~2 above, with
-    the same constant $r$ as the pair effects; the recorded monomials contain no
-    messages, since messages are expanded before a gate is recorded
-    (\texttt{04-compression.tex}, lines 42--45). The gates $W_t$ are the
-    selected contractions, as in Section~8 (\texttt{07-assembly.tex}, lines
-    29--34). Each nonprivate gate $G$ of $W_t$ equals its recorded expansion,
-    $G=\sum_\xi c_\xi M_\xi$, so
-    $\lVert G-\sum_\xi c_\xi M_\xi\rVert=0\le L^{-a}$ for every $a$, as
-    required of expansions accurate to every fixed inverse power of $L$
-    (\texttt{06-geometry.tex}, lines 29--30).
+    (\texttt{04-compression.tex}, lines 143--147); messages are expanded before a gate is recorded
+    (\texttt{04-compression.tex}, lines 42--45). The gates of $W_t$ are the
+    selected contractions (\texttt{07-assembly.tex}, lines 29--34), each equal to its recorded expansion, as is more than
+    the accuracy $L^{-a}$ for every $a$ asked for in \texttt{06-geometry.tex}, lines 29--30.
 \end{definition}
 
 \begin{lemma}[Distribution through a dyadic hierarchy]
@@ -197,15 +188,15 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
     scale $D\ge1$, constants $C,c>0$ with which Proposition~4.1 supplies
     adaptive patches at the radius constant $B_0=20D$ and power $60$, and a
     threshold $L_1$, with the following property. Let
-    \begin{align}
+    \begin{align*}
         b=\max\{18,\lceil((4+8\epsilon_0+2\nu)/\nu+1)^2\rceil\}
         =2400160003^2=5760768040000960009,
-    \end{align}
+    \end{align*}
     $C'=\lceil C\rceil$ and $c'=\lceil c\rceil$, and put
-    \begin{align}
+    \begin{align*}
         G   & =(C'+1)^{3b}\bigl(16b^2(C'+1)^{6b}+1\bigr)^{2b}, &
         k_K & =3bc'+4b(3bc'+30).
-    \end{align}
+    \end{align*}
     For every count constant $C_N\ge5042$, expansion constant $C_K\ge G$ and
     error constant $C_E\ge\max\{10080,2b+1\}$, every $L\ge\max\{2,L_1\}$ and
     every $(H,E_0,\Omega)\in\mathcal G_{q,J,\Delta}(L)$, there is a protocol with

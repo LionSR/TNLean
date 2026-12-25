@@ -3,8 +3,8 @@
 
 Fix an origin, a finite endpoint set, and valid pitch residues
 for the initial region construction, with $C\ge2$ and
-$k_0\ge50{,}000{,}000$. The theorem below establishes the local boundary
-direction constraint from the mesh argument of \cite[Section~11]{OpenAI2026AreaLaw}.
+$k_0\ge50{,}000{,}000$. The directions of the boundaries near a mark follow from the mesh argument of
+\cite[Section~11]{OpenAI2026AreaLaw}.
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 333--370,
 % especially 352--359; prop:two-families, lines 154--177, 212--218
@@ -24,8 +24,7 @@ direction constraint from the mesh argument of \cite[Section~11]{OpenAI2026AreaL
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_primary_fine_cell_cover,def:area_law_fan_runs,thm:area_law_belt_marks_quarter_mesh,thm:area_law_square_frontier_side,thm:area_law_fan_frontier_primitives,thm:area_law_near_mark_quarter_mesh,thm:area_law_dummy_fine_scale_separation,thm:area_law_affine_mesh_line_clearance}
-    The boundary of a finite union is contained in the union of the boundaries
-    of its pieces. For a primary region, $x$ lies on a side of one of its
+    The boundary of a finite union is contained in the union of the boundaries. For a primary region, $x$ lies on a side of one of its
     closed fine cells; for a fan run, $x$ lies on an outer square side or a
     radial segment of one of its triangles. In either case, $x$ lies on a
     segment whose endpoints are cell marks and whose supporting line has one of

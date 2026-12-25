@@ -16,16 +16,15 @@ index set $I_k$ from Definition~\ref{def:area_law_dyadic_layers}.
     \leanok
     For every refinement depth $d$ and fine index $u\in\mathbb Z^2$, define
     its coarse ancestor by
-    \begin{align}
+    \begin{align*}
         A_d(u) & =\left(\left\lfloor\frac{u_1}{2^d}\right\rfloor,
         \left\lfloor\frac{u_2}{2^d}\right\rfloor\right).
-    \end{align}
+    \end{align*}
     For every finite set $P\subset\mathbb Z^2$, define its refinement by
-    \begin{align}
+    \begin{align*}
         R_d(P) & =\{2^d z+a:z\in P,\ a\in\{0,\ldots,2^d-1\}^2\}.
-    \end{align}
-    For $d=2$ and $P=\{(0,0),(1,0),(1,1)\}$, the cells with indices in $R_2(P)$ are blue, and the
-    ancestor of $u=(6,1)$ is $A_2(u)=(1,0)$:
+    \end{align*}
+    For $P=\{(0,0),(1,0),(1,1)\}$ the set $R_2(P)$ is blue, and $u=(6,1)$ has the ancestor $A_2(u)=(1,0)$:
     \begin{tnmath}
         \[ \graph[gap=1]{ : face, blue \face (0,0)..(4,4) \\ : face, blue \face (4,0)..(8,8) \\ : face, red \face (6,1)..(7,2) \\ \mesh{8}{8} \\ \wire (4*x,4*y)..(4*x+4,4*y+4) : heavy \for x=0..1, y=0..1 \\
             u : text \at (6.5,1.5) \\ {k} : text, scale=.7 \at (k+.5,-.5) \for k=0..7 \\ {k} : text, scale=.7 \at (-.5,k+.5) \for k=0..7 \\ {(0,0)} : note, left \on (-.9,2) \\ {(1,0)} : note, right \on (8,2) \\ {(1,1)} : note, right \on (8,6) } \]
@@ -40,14 +39,14 @@ index set $I_k$ from Definition~\ref{def:area_law_dyadic_layers}.
     \leanok
     \uses{def:area_law_dyadic_refinement,def:area_law_dyadic_cells}
     For every finite $P$, depth $d$, and index $u\in\mathbb Z^2$,
-    \begin{align}
+    \begin{align*}
         u\in R_d(P) & \quad\Longleftrightarrow\quad A_d(u)\in P, \\
         |R_d(P)|    & =4^d|P|.
-    \end{align}
+    \end{align*}
     For every pair of scales $\ell\le k$ and every $x\in\mathbb R^2$,
-    \begin{align}
+    \begin{align*}
         A_{k-\ell}(c_\ell(x)) & =c_k(x).
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Euclidean division by $2^d$ gives a unique integer quotient and a
@@ -63,9 +62,9 @@ index set $I_k$ from Definition~\ref{def:area_law_dyadic_layers}.
     \leanok
     \uses{def:area_law_dyadic_refinement,def:area_law_dyadic_layers}
     For every fine scale $\ell\le k$, set
-    \begin{align}
+    \begin{align*}
         F_{k,\ell} & =R_{k-\ell}(I_k).
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Exact fine-cell layer union]
@@ -77,27 +76,24 @@ index set $I_k$ from Definition~\ref{def:area_law_dyadic_layers}.
     \leanok
     \uses{def:area_law_fine_layer_indices,def:area_law_dyadic_cells}
     For every $\ell\le k$, the layer and its fine-cell count satisfy
-    \begin{align}
+    \begin{align*}
         D_k          & =\bigcup_{u\in F_{k,\ell}} C_{\ell,u}, \\
         |F_{k,\ell}| & =4^{k-\ell}|I_k|,                      \\
         |F_{k,\ell}| & \le4(2C_0+1)^2|Z|\,4^{k-\ell}.
-    \end{align}
+    \end{align*}
     If $Z$ is the set of endpoints of the crossing edges of a cut in a
     finite induced domain and $b$ is the number of those edges, then
-    \begin{align}
+    \begin{align*}
         |F_{k,\ell}| & \le8(2C_0+1)^2b\,4^{k-\ell}.
-    \end{align}
-    Because the half-open fine cells are disjoint and nonempty, $F_{k,\ell}$
-    is the set of fine indices whose cells meet $D_k$, matching the
-    cell count of \cite[Section~11]{OpenAI2026AreaLaw}.
+    \end{align*}
+    Since the half-open fine cells are disjoint and nonempty, $F_{k,\ell}$
+    is the set of fine indices whose cells meet $D_k$ (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_refinement,thm:area_law_dyadic_indices,thm:area_law_dyadic_nesting,thm:area_law_dyadic_layer_count}
     A point's fine index belongs to $R_{k-\ell}(I_k)$ if and only if its
-    coarse index belongs to $I_k$. The cell-membership criterion therefore
-    proves the decomposition of $D_k$. Multiplying the coarse-cell count by
-    $4^{k-\ell}$ and applying the endpoint and crossing-edge bounds gives
-    the cardinality estimates.
+    coarse index belongs to $I_k$, which gives the decomposition of $D_k$. The counts are those of the coarse cells times
+    $4^{k-\ell}$.
 \end{proof}
 
 \begin{definition}[Fine scale and belt pitch]
@@ -108,13 +104,13 @@ index set $I_k$ from Definition~\ref{def:area_law_dyadic_layers}.
     \uses{thm:area_law_exponent_gaps}
     With the fixed exponents $\delta_0$ and $\zeta=1-\delta_0/2$, define,
     for every scale $k$,
-    \begin{align}
+    \begin{align*}
         \ell_k & =\lfloor\zeta k\rfloor,       \\
         p_k    & =\lfloor(1+\delta_0)k\rfloor, \\
         r_k    & =2^k,                         \\
         t_k    & =2^{\ell_k},                  \\
         s_k    & =2^{p_k}.
-    \end{align}
+    \end{align*}
     The fine cells have side $t_k$, while $s_k$ is the belt pitch, as in
     \cite[Section~11]{OpenAI2026AreaLaw}.
 \end{definition}
@@ -129,12 +125,12 @@ index set $I_k$ from Definition~\ref{def:area_law_dyadic_layers}.
     \leanok
     \uses{def:area_law_fine_belt_scales}
     For every scale $k$,
-    \begin{align}
+    \begin{align*}
         \ell_k        & \le k\le p_k,              \\
         t_k           & \mid r_k,                  \\
         r_k           & \mid s_k,                  \\
         2k-p_k-\ell_k & \le2-\frac{\delta_0 k}{2}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_exponent_gaps}
@@ -158,14 +154,14 @@ modulus $m=2^{p-\ell}$, the ratio of pitch to fine-cell side.
     and every pitch exponent $p\ge0$, put $F=F_{k,\ell}$ and
     $m=2^{\max(p-\ell,0)}$.
     There are residues $a,b'\in\{0,\ldots,m-1\}$ such that
-    \begin{align}
+    \begin{align*}
         m\,|B(F;m,a,b')| & \le16(2C_0+1)^2b\,4^{k-\ell}.
-    \end{align}
+    \end{align*}
     When $p\ge\ell$, put $r=2^k$, $t=2^\ell$, and $s=2^p$; then $m=s/t$
     and
-    \begin{align}
+    \begin{align*}
         |B(F;m,a,b')| & \le16(2C_0+1)^2b\,\frac{r^2}{st}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_sparse_belt_shift,thm:area_law_fine_layer_count}
@@ -181,9 +177,9 @@ modulus $m=2^{p-\ell}$, the ratio of pitch to fine-cell side.
     \leanok
     \uses{def:area_law_fine_belt_scales}
     For every scale $k$,
-    \begin{align}
+    \begin{align*}
         \frac{r_k^2}{s_k t_k} & \le4\,2^{-\delta_0 k/2}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fine_belt_scales}
@@ -203,9 +199,9 @@ modulus $m=2^{p-\ell}$, the ratio of pitch to fine-cell side.
     estimate of \cite[Section~11]{OpenAI2026AreaLaw}, there are residues
     $a,b'\in\{0,\ldots,m-1\}$, chosen independently in each layer and with a
     constant depending only on $C_0$, such that
-    \begin{align}
+    \begin{align*}
         |B(F;m,a,b')| & \le64(2C_0+1)^2b\,2^{-\delta_0 k/2}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fine_belt_shift,thm:area_law_fine_belt_scales,thm:area_law_fine_belt_ratio}

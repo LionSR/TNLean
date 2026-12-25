@@ -3,6 +3,7 @@
 
 \begin{tntensors}
     \tndeclare{F_m}{gate, yellow, wide=2}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
 \end{tntensors}
 
 Fix a finite group $G$, a finite ordered simple graph, and a finite family of matrix representations $D_i:G\to\operatorname{Mat}_{d_i}(\C)$ (not necessarily irreducible). Write $X=\coprod_i\{0,\ldots,d_i-1\}$ and $X_m=\coprod_i(\{0,\ldots,d_i-1\}\times\{0,\ldots,m_i-1\})$. Each edge is written $f=(t,h)$ with physical bond coordinates ordered head--tail, extending \cite[Section~7]{Schuch2010PEPS} to arbitrary multiplicities $m_i>0$.
@@ -47,13 +48,18 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
         TNLean.PEPS.numberedRegionCopyMatrix,
         TNLean.PEPS.regionOperatorBlock_fullMultiplicityBondMap_eq_smul}
     \leanok
-    Let $F_m:\C^{X\times X}\to\C^{X_m\times X_m}$ be the supported normalized copy map. For $y=(i,a,c)\in X_m$, write $\pi y=(i,a)\in X$, set $\alpha_m(y,z)=m_i^{-1/2}$ if $y,z$ share sector $i$ and copy label $c$ (and $0$ otherwise), and define the one-ended map $B_z(y,x)=\alpha_m(y,z)\delta_{\pi y,x}$ for $z\in X_m$. For a region $R$ with internal edges $E_R$, crossing edges $\partial E_R$, and $\gamma:\partial E_R\to X_m$, define
-    \begin{align}
+    Let $F_m:\C^{X\times X}\to\C^{X_m\times X_m}$ be the supported normalized copy map. For $y=(i,a,c)\in X_m$, write $\pi y=(i,a)\in X$, set $\alpha_m(y,z)=m_i^{-1/2}$ if $y,z$ share sector $i$ and copy label $c$ (and $0$ otherwise), and define the one-ended map $B_z(y,x)=\alpha_m(y,z)\delta_{\pi y,x}$ for $z\in X_m$. For a region $R$ with internal edges $E_R$, crossing edges $\partial E_R$, and $\gamma:\partial E_R\to X_m$,
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, gray, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ \wire (2,y)--(3,y)--(4,y) : blue, heavy \for y=2..3 \\ \wire (x,2)--(x,3) : blue, heavy \for x=2..4 \\
+            \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..3 \\ \wire (x,1)--(x,2) : red, heavy \for x=2..4 \\ \wire (x,3)--(x,4) : red, heavy \for x=2..4 \\
+            E_R : text, blue \at (2.5,2.5) \\ {\partial E_R} : note, red, right \on (5,2.5) \\ R : text \at (3.5,2.5) } \]
+    \end{tnmath}
+    define
+    \begin{align*}
         M_{R,\gamma}
         =\bigotimes_{f\in\partial E_R}B_{\gamma_f}
         \otimes\bigotimes_{f\in E_R}F_m,
-        \label{eq:peps_copy_regional_matrix}
-    \end{align}
+    \end{align*}
     and obtain the numbered regional matrix by regrouping site labels into $\partial E_R$ and $E_R$ (specializing at $m=d$ to dimension multiplicity).
     With the retained end on the left, the one-ended map fixes the labels of $F_m$ at the other end:
     \begin{tnmath}
@@ -74,7 +80,7 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
     When $m_i>0$, define the invertible diagonal matrix $C_v=\operatorname{diag}(c_v)$ in the numbered site coordinates and $C=\bigotimes_vC_v$.
 \end{definition}
 
-The open-contraction, local-range, global-inverse, positive-multiplicity, and parent-kernel equivalences are established in full native edge-orientation generality in Section~\ref{sec:peps_oriented_copy_parent_transport}, specializing at $o_e=0$ to the ordered orientation and at $m_i=d_i$ to dimension multiplicity.
+Section~\ref{sec:peps_oriented_copy_parent_transport} proves the equivalences of open contractions, local ranges and parent kernels for every edge orientation; $o_e=0$ is the ordered orientation, and $m_i=d_i$ the dimension multiplicity.
 
 % These results compare full kernels, not only chosen closed-state spans.
 % Their hypotheses do not include a local-range equality, global-kernel

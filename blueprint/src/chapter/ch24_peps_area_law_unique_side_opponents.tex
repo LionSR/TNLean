@@ -1,10 +1,7 @@
 \section{Uniqueness of the opposing region}
 \label{sec:area_law_unique_side_opponents}
 
-The preceding existence assertion can be sharpened to uniqueness of the
-opposing fine cell or dummy neighborhood. This identifies the region
-containing an elementary side, before assigning primary or fan-run labels;
-see \cite[Section~11]{OpenAI2026AreaLaw}.
+Exactly one fine cell or dummy neighborhood lies opposite an elementary side (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, lines 299--310 for elementary geometry and
 % lines 299--316 for the opposing region; prop:two-families,
@@ -21,16 +18,8 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     Fix an origin $o\in\mathbb R^2$, a natural exponent $\ell$, a signed
     cell index $z\in\mathbb Z^2$, and any optional midpoint subdivision
     of the sides of $Q_\ell(z)$. Put $t=2^\ell$, $p=o+tz$ and
-    $q=p+(t,t)$. For the ordered endpoints $a,b$ of every elementary
-    segment, one has $a\ne b$ and either
-    \begin{align}
-        a_1=b_1\in\{p_1,q_1\},
-    \end{align}
-    or
-    \begin{align}
-        a_2=b_2\in\{p_2,q_2\}.
-    \end{align}
-    No layer-membership or late-scale assumption is required.
+    $q=p+(t,t)$. The ordered endpoints $a,b$ of every elementary
+    segment satisfy $a\ne b$ and either $a_1=b_1\in\{p_1,q_1\}$ or $a_2=b_2\in\{p_2,q_2\}$.
     Here only the right side is divided, and $e=[a,b]$ is its first half:
     \begin{tnmath}
         \[ \graph[gap=1]{ : face, blue \face (0,0)..(4,4) \\ \wire (4,2), (4,4), (0,4), (0,0), (4,0) \\ \wire (4,0), (4,2) : red, heavy \\ : point \at p \for p={(0,0),(4,0),(4,2),(4,4),(0,4)} \\ p : text \at (-.5,-.5) \\ q : text \at (4.5,4.5) \\ a : text \at (4.7,0) \\ b : text \at (4.7,2) \\ e : text, red \at (3.4,1) \\ t : span, below, pad=0 \on (0,-.6)..(4,-.6) } \]
@@ -38,11 +27,8 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unsplit_side_endpoints,thm:area_law_elementary_side_geometry}
-    Each whole side has length $t>0$ and a constant coordinate equal
-    to a boundary coordinate of the square. An elementary segment is
-    either this whole side or one of its two midpoint halves. Its
-    endpoints retain that constant coordinate and differ in the other
-    coordinate by $t$ or $t/2$.
+    A side has a constant coordinate, equal to a boundary coordinate of the square. An elementary segment is the side or one
+    of its halves, so its endpoints differ in the other coordinate by $t$ or $t/2$.
 \end{proof}
 
 \begin{lemma}[Unique opposing fine cell or dummy neighborhood]
@@ -56,29 +42,25 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     cell. For any elementary segment $e=[a_i,b_i]$ of this cell under
     its midpoint subdivision relative to $k_0$, consider the
     identifiers
-    \begin{align}
+    \begin{align*}
         \mathcal I=\{\star\}\sqcup
         \{(h,w):h\ge k_0,\ w\in F_{h,\ell_h},\ (h,w)\ne(k,z)\}.
-    \end{align}
+    \end{align*}
     Associate to them the closed regions
-    \begin{align}
+    \begin{align*}
         R_\star=\overline{N_{k_0}},\qquad
         R_{(h,w)}=\overline{Q_{\ell_h}(w)}.
-    \end{align}
+    \end{align*}
     There is exactly one $P\in\mathcal I$ such that $e\subseteq R_P$.
-    For a cell $z$ of the layer $k_0$ beside two coarse cells of $N_{k_0}$ (orange), with undivided sides, the four sides have
-    $P=\star$ on the left and $P=(k_0,w_1)$, $(k_0,w_2)$, $(k_0,w_3)$ on the right, above and below:
+    For a cell $z$ of the layer $k_0$ beside two coarse cells of $N_{k_0}$, with undivided sides, $P=\star$ on the left and
+    $P=(k_0,w_i)$ on the other sides:
     \begin{tnmath}
         \[ \graph[gap=.8]{ : face, orange \face (-8,-4)..(0,4) \\ : face, orange \face (-8,4)..(0,12) \\ \cell{blue}{(0,0)}{(4,4)} \\ \wire (0,-4)..(4,0) \\ \wire (0,4)..(4,8) \\ \wire (4,0)..(8,4) \\ \wire (-8,4), (0,4) : gray, dashes \\ \wire (0,8), (0,12) : gray \\ z : text \at (2,2) \\ w_1 : text \at (6,2) \\ w_2 : text \at (2,6) \\ w_3 : text \at (2,-2) \\ R_\star : text \at (-4,2.6) \\ R_\star : text \at (-4,5.4) } \]
     \end{tnmath}
-    The dummy neighborhood is a single region even when several coarse
-    cells contribute to it. No further lower bound on the opposing
-    layer index is imposed beyond $h\ge k_0$.
-\end{lemma}
+    \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_elementary_side_opponent,thm:area_law_elementary_side_boundary_geometry,thm:area_law_fine_cells_disjoint,thm:area_law_dummy_layer_disjoint,thm:area_law_fine_cell_containment,thm:area_law_dyadic_closures,thm:area_law_elementary_corner_endpoint,thm:area_law_dummy_corner_elementary_side,thm:area_law_cell_fan_mark_vertices,thm:area_law_belt_marks_closed_cell}
-    Existence follows from the preceding opposing-region theorem.
-    To prove uniqueness, put $x=(a_i+b_i)/2$. The segment is
+    Lemma~\ref{thm:area_law_elementary_side_opponent} gives existence. For uniqueness, put $x=(a_i+b_i)/2$. The segment is
     nondegenerate and lies on one side of the reference square, so
     $x$ is interior to that side in its tangential coordinate.
 
@@ -93,10 +75,10 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     Write $x=(\xi,\eta)$ in tangential and normal coordinates, and
     write the closures of the reference square and the two opposing
     squares as $[u_j,v_j]\times[u'_j,v'_j]$ for $j=0,1,2$. Then
-    \begin{align}
+    \begin{align*}
         \xi  & \in(u_0,v_0)\cap(u_1,v_1)\cap(u_2,v_2),       \\
         \eta & \in[u'_0,v'_0]\cap[u'_1,v'_1]\cap[u'_2,v'_2].
-    \end{align}
+    \end{align*}
     Since the tangential open intervals overlap, pairwise disjoint
     interiors force the normal open intervals $(u'_j,v'_j)$ to be
     pairwise disjoint. Each of them has positive length and contains

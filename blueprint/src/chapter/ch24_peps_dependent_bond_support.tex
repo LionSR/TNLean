@@ -1,9 +1,9 @@
 \subsection{Coherent coefficients forced by complementary cuts}
 \label{sec:peps_dependent_bond_support}
 
-
 \begin{tntensors}
     \tndeclare{B_e}{matrix, red}
+    \tndeclare{U_e(q_{h(e)}),U_e(q_{t(e)}^{-1})}{matrix, yellow}
 \end{tntensors}
 
 Retaining the independent incidence spaces and incident representations of
@@ -65,11 +65,11 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
     \uses{def:peps_dependent_bond_coefficient,def:peps_semiregular}
     For arbitrary $K_e$ and $B_e$, $K(b_B)=\prod_eK_e(B_e)$.
     If every $U_e$ is semi-regular, then
-    \begin{align}
+    \begin{align*}
         c_p(b_q)                      & =\delta_{p,q},
-        \label{eq:peps_dependent_coefficient_delta}    \\
-        c_p\left(\sum_q a_qb_q\right) & =a_p.\nonumber
-    \end{align}
+    \\
+        c_p\left(\sum_q a_qb_q\right) & =a_p.
+    \end{align*}
     Thus two coherent sums in the $b_p$ are equal if and only if their
     complete coefficient functions are equal.
 \end{lemma}
@@ -95,7 +95,10 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
     a vector in $\operatorname{im}F_e$.
     The slice at bond $e$ and remaining configuration $\tau$ is
     $S_{e,\tau}\psi(s)=(\mathcal R\psi)(\tau[e\leftarrow s])$.
-    Put $B_e(q)=U_e(q_{h(e)})B_eU_e(q_{t(e)}^{-1})$.
+    Put
+    \begin{tnmath}
+    \[ B_e(q) = \tn{ U_e(q_{h(e)}) & B_e & U_e(q_{t(e)}^{-1}) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Canonical products, slices, and extracted sums]%
@@ -117,7 +120,7 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
         c_p(\mathcal N_{A^0}(B))
                             & =|G|^{-n}\sum_q\prod_e\ell_{e,p_e}(B_e(q)).\nonumber
     \end{align}
-    These identities require neither semi-regularity nor restrictions on $B$.
+    
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_projector_expansion,thm:peps_dependent_coefficient_extraction}
@@ -161,10 +164,9 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
     then $\mathcal R\psi\in\operatorname{im}(\bigotimes_eF_e)$.
     In particular there are coefficients $a_p$ with $\psi=\sum_pa_pb_p$.
     If all $U_e$ are semi-regular, this becomes
-    \begin{align}
+    \begin{align*}
         \psi=\sum_{p:\mathcal E\to G}c_p(\psi)b_p.
-        \label{eq:peps_dependent_extracted_expansion}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_uncut_support,thm:peps_dependent_product_range,thm:peps_dependent_coefficient_extraction}
@@ -187,13 +189,12 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
     $p_e=q_{h(e)}q_{t(e)}^{-1}$ simultaneously for all $e\notin C$, then
     $c_p(\mathcal N_{A^0}(B))=0$. The same vanishing holds for every
     $\psi\in\mathcal S_{A^0,C}$. Equivalently,
-    \begin{align}
+    \begin{align*}
         \psi\in\mathcal S_{A^0,C},\quad c_p(\psi)\ne0
         \quad\Longrightarrow\quad
         \exists q:\mathcal V\to G,\quad
         \forall e\notin C,\quad p_e=q_{h(e)}q_{t(e)}^{-1}.
-        \label{eq:peps_dependent_uncut_coefficients}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_canonical_bond_sum,thm:peps_dependent_coefficient_extraction,thm:peps_dependent_cut_basis}

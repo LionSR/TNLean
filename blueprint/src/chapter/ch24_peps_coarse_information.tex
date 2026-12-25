@@ -5,7 +5,7 @@ bounds the mutual information of the lattice sample $T$ of a bounded union of
 rectangles by reading $T$ as a template on the cut $\Lambda$ and applying the
 sublinear collar bound (\cite[Proposition~9.6]{OpenAI2026AreaLaw}) and its
 amplification.
-For a union $T$ of two rectangles, the collar around $T$ is white and $E$ lies in the green part:
+For a union $T$ of two rectangles,
 \begin{tnmath}
     \[ \graph[gap=.8]{ : face, green \face (-3.1,-2.4)..(7.4,5.9) \\ : face, white \face (-1.5,-1.5)..(5.5,2.9) \\ : face, white \face (1.3,-1.5)..(5.5,4.7) \\ : face, blue \face (0,0)..(4,1.4) \\ : face, blue \face (2.8,0)..(4,3.2) \\ T : text \at (1.5,.7) \\ E : text \at (-1.7,4.2) \\ u^\beta : arrow, <->, below \on (4,2.2)..(5.5,2.2) } \]
 \end{tnmath}
@@ -37,7 +37,7 @@ For a union $T$ of two rectangles, the collar around $T$ is white and $E$ lies i
         TNLean.PEPS.Approximation.IsBoxUnion.exists_template}
     \leanok
     \uses{def:peps_box_union,def:area_law_template}
-    If $T$ is a union of at most $N_0$ boxes, so is $T+d$ for any $d\in\mathbb Z^2$. If $T\ne\varnothing$ has $\operatorname{diam}_\infty T\le D$ with $D+1\le s_0$, $D\le n$, and $\max(C_{\rm tpl},0)N_0(s_0+1)\le n$, then $T$ is an $(n,s_0)$-template (Definition~\ref{def:area_law_template}) with closed-rectangle pieces.
+    If $T$ is a union of at most $N_0$ boxes, so is $T+d$ for any $d\in\mathbb Z^2$. If $T\ne\varnothing$ has $\operatorname{diam}_\infty T\le D$ with $D+1\le s_0$, $D\le n$, and $\max(C_{\rm tpl},0)N_0(s_0+1)\le n$, then $T$ is an $(n,s_0)$-template (Definition~\ref{def:area_law_template}) made of closed rectangles.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -80,9 +80,9 @@ For a union $T$ of two rectangles, the collar around $T$ is white and $E$ lies i
     \leanok
     \uses{def:peps_box_union,def:area_law_collar_bound,def:area_law_amplification_bound,def:peps_coarse_information_constants}
     Suppose the sublinear collar bound (Definition~\ref{def:area_law_collar_bound}) holds at $(q,R,J,\Delta,D_0,C_{\rm tpl})$ with $(C,N)$, and the amplification bound (Definition~\ref{def:area_law_amplification_bound}) holds at $(\max\{C,1\},1)$ with $(C_a,N_a)$. For $u\ge u_0(C_{\rm tpl},N_0,A_0,N,C_a,N_a)$ from (\ref{eq:peps_coarse_information_constants}), any unit ground vector $\Omega$ with gap $\Delta$ of an admissible range-$R$, bound-$J$ Hamiltonian on a finite induced domain $\Lambda$, any union $T$ of at most $N_0$ boxes with $\operatorname{diam}_\infty T\le A_0u$, any $X\subseteq\Lambda\cap T$, and any $E\subseteq\Lambda$ with $\operatorname{dist}_\infty(E,T)>u^{\beta_0}$,
-    \begin{align}
-        I_\Omega(X:E) & \le \max\{C_a,0\}. \notag
-    \end{align}
+    \begin{align*}
+        I_\Omega(X:E) & \le \max\{C_a,0\}.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok

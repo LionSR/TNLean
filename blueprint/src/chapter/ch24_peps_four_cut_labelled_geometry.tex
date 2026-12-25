@@ -17,11 +17,10 @@
         TNLean.PEPS.torusLabelledBondHead}
     \leanok
     Let $w,\ell\ge0$ and $\Lambda=\mathbb Z_w\times\mathbb Z_\ell$. A bond is a pair $e=(v,d)\in\Lambda\times\{\mathrm H,\mathrm V\}$ with tail $s(e)$ and head $t(e)$ given by
-    \begin{align}
-        s((x,y),\mathrm H) & =(x,y),   & t((x,y),\mathrm H) & =(x+1,y),\nonumber \\
+    \begin{align*}
+        s((x,y),\mathrm H) & =(x,y),   & t((x,y),\mathrm H) & =(x+1,y), \\
         s((x,y),\mathrm V) & =(x,y+1), & t((x,y),\mathrm V) & =(x,y).
-        \label{eq:peps_labelled_endpoints}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Cuts along two seams]%
@@ -38,7 +37,11 @@
         \cup\{((x,y),\mathrm V):y+1=r\},
         \label{eq:peps_labelled_cut}
     \end{align}
-    and let $E_{c,r}\times\{-,+\}$ be its set of cut endpoints (tail $-$ and head $+$).
+    and let $E_{c,r}\times\{-,+\}$ be its set of cut endpoints (tail $-$ and head $+$). For $w=5$ and $\ell=4$ the cut
+    bonds are red:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \sites{5}{4} \\ : red, dashes, label=none \along (2.5,.45), (2.5,4.55) \\ : red, dashes, label=none \along (.45,2.5), (5.55,2.5) \\ c : text \at (3,0) \\ {c-1} : text \at (2,0) \\ r : text \at (0,3) \\ {r-1} : text \at (-.35,2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The four cuts retain every labelled bond]%
@@ -62,14 +65,11 @@
         TNLean.PEPS.card_torusIncidentEndpoint}
     \leanok
     \uses{def:peps_labelled_bonds}
-    For $w,\ell>0$, the incidences at $v=(x,y)\in\Lambda$ are in bijection with $\{\mathrm H,\mathrm V\}\times\{-,+\}$ via the inverse map
-    \begin{align}
-        (\mathrm H,-) & \longmapsto(((x,y),\mathrm H),-),            &
-        (\mathrm H,+) & \longmapsto(((x-1,y),\mathrm H),+),\nonumber   \\
-        (\mathrm V,-) & \longmapsto(((x,y-1),\mathrm V),-),          &
-        (\mathrm V,+) & \longmapsto(((x,y),\mathrm V),+).
-        \label{eq:peps_labelled_incidence}
-    \end{align}
+    For $w,\ell>0$, the incidences at $v=(x,y)\in\Lambda$ are in bijection with $\{\mathrm H,\mathrm V\}\times\{-,+\}$, the
+    sign being $-$ at a tail and $+$ at a head:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.6]{ v : site, gray, right[>]={(((x,y),\mathrm H),-)}, left[<]={(((x-1,y),\mathrm H),+)}, front[>]={(((x,y-1),\mathrm V),-)}, back[<]={(((x,y),\mathrm V),+)} } \]
+    \end{tnmath}
 \end{definition}
 
 \subsection{Flat group labels on the bonds}
@@ -111,8 +111,7 @@
         b_{x+1,y}a_{x,y+1} & =a_{x,y}b_{x,y}.
         \label{eq:peps_bond_flat}
     \end{align}
-    The two sides are the two ways around a plaquette from $(x,y+1)$ to $(x+1,y)$, a product being read from right to
-    left:
+    These are the two ways around a plaquette from $(x,y+1)$ to $(x+1,y)$, read from right to left:
     \begin{tnmath}
         \[ \graph[gap=2.2]{ a_{x,y+1} : above, blue, > \wire (0,1), (1,1) \\ b_{x+1,y} : right, blue, > \wire (1,1), (1,0) \\ b_{x,y} : left, red, > \wire (0,1), (0,0) \\ a_{x,y} : below, red, > \wire (0,0), (1,0) \\ : dot, gray \at (x,y) \for x=0..1, y=0..1 } \]
     \end{tnmath}
@@ -250,9 +249,9 @@
     \end{align}
     In the first line the gauge transformation is $h^{-1}$ on the orange columns $x<c$ and $1$ elsewhere:
     \begin{tnmath}
-        \[ \tn[lattice, periodic=xy]{ : region, orange, label=none \on (1,1)..(2,4) \\ \sites{5}{4} \\ g : red, label=none \along (.45,2.5), (5.55,2.5) \\ h : blue, label=none \along (.5,.45), (.5,4.55) }
+        \[ \tn[lattice, periodic=xy]{ : region, orange, label=none \on (1,1)..(2,4) \\ \sites{5}{4} \\ g : red, label=right \along (.45,2.5), (5.55,2.5) \\ h : blue, label=below \along (.5,.45), (.5,4.55) }
             \ \longmapsto\
-            \tn[lattice, periodic=xy]{ \sites{5}{4} \\ g : red, label=none \along (.45,2.5), (5.55,2.5) \\ h : blue, label=none \along (2.5,.45), (2.5,4.55) } \]
+            \tn[lattice, periodic=xy]{ \sites{5}{4} \\ g : red, label=right \along (.45,2.5), (5.55,2.5) \\ h : blue, label=below \along (2.5,.45), (2.5,4.55) } \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -324,15 +323,6 @@
     Let $w=\ell=2$. If $p_e=q_{t(e)}q_{s(e)}^{-1}$ for every $e\notin E_{c,r}$, then $b_{c+1,r}a_{c,r+1}=a_{c,r}b_{c,r}$.
 \end{lemma}
 \begin{proof}\leanok
-    All four bonds in the plaquette at $(c,r)$ lie outside $E_{c,r}$, so
-    \begin{align}
-        b_{c+1,r}a_{c,r+1}
-         & =q_{c+1,r}q_{c+1,r+1}^{-1}
-        q_{c+1,r+1}q_{c,r+1}^{-1}
-        =q_{c+1,r}q_{c,r+1}^{-1},\nonumber             \\
-        a_{c,r}b_{c,r}
-         & =q_{c+1,r}q_{c,r}^{-1}q_{c,r}q_{c,r+1}^{-1}
-        =q_{c+1,r}q_{c,r+1}^{-1}.
-        \label{eq:peps_labelled_uncut_flat}
-    \end{align}
+    All four bonds in the plaquette at $(c,r)$ lie outside $E_{c,r}$, and both products telescope to
+    $q_{c+1,r}q_{c,r+1}^{-1}$.
 \end{proof}

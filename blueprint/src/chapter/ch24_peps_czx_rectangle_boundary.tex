@@ -1,7 +1,6 @@
 \section{The physical boundary symmetry of a CZX rectangle}%
 \label{sec:peps_czx_rectangle_boundary}
 
-
 \begin{tntensors}
     \tndeclare{A}{peps, gray}
     \tndeclare{V}{matrix, red}
@@ -29,7 +28,12 @@ spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
     \uses{def:peps_torus_rectangular_grid}
     Number the crossing bonds of $R$ clockwise (top, right, bottom, left),
     with first plaquette corners $(i,h)$, $(w,h-j)$, $(w-k,0)$, and $(0,\ell)$
-    on the four sides, and reverse the native pair order on the bottom and left.
+    on the four sides, and reverse the native pair order on the bottom and left. For $w=3$ and $h=2$ the bonds are numbered
+    \begin{tnmath}
+        \[ \tn[lattice, gap=2]{ : region, gray, label=none \on (2,2)..(4,3) \\ : site, dot, gray, label=none \for x=1..5, y=1..4 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..3 \\
+            \wire (x,1)--(x,2) : red, heavy \for x=2..4 \\ \wire (x,3)--(x,4) : red, heavy \for x=2..4 \\ {x-2} : text \at (x+.25,3.55) \for x=2..4 \\ {6-y} : text \at (4.55,y+.27) \for y=2..3 \\ {9-x} : text \at (x+.25,1.45) \for x=2..4 \\ {6+y} : text \at (1.45,y+.27) \for y=2..3 \\
+            R : text \at (3.5,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Native perimeter and distinct plaquette corners]%
@@ -140,15 +144,9 @@ spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
     For any finite region $R$, let $U_R$ apply the CZX on-site symmetry
     (Definition~\ref{def:peps_czx_on_site}) at each site of $R$. Then reversal
     of a native bond pair preserves its phase and commutes with simultaneous
-    bit flip, and
-    \begin{align}
-        U_RA_R|\mu\rangle & =\phi_R(\mu)A_R|f_R\mu\rangle.
-        \label{eq:czx_region_physical_pullthrough}
-    \end{align}
-    In a picture, with the operator $V$ of Definition~\ref{def:peps_czx_leg_operator} on every crossing bond as a red
-    dot,
+    bit flip, and with the operator $V$ of Definition~\ref{def:peps_czx_leg_operator} on every crossing bond (red)
     \begin{tnmath}
-        \[ U_RA_R = \tn[lattice]{ A : label=none \for x=1..4, y=1..3 \\ V : red, label=none \around (1,1)..(4,3) }\;. \]
+    \begin{equation} U_RA_R|\mu\rangle = \phi_R(\mu)A_R|f_R\mu\rangle, \qquad U_RA_R = \tn[lattice]{ A : label=none \for x=1..4, y=1..3 \\ V : red, label=none \around (1,1)..(4,3) }\;. \label{eq:czx_region_physical_pullthrough} \end{equation}
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -171,17 +169,14 @@ spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
     dual boundary (Definition~\ref{def:czx_simple_dual_boundary}) of perimeter
     $P=2w+2h$, whose general orientation-reversal flag coincides with
     bottom/left pair reversal. Let $F_R$ denote the resulting effective
-    boundary map. For $w=3$ and $h=2$ the map $F_R$ is the following network. The four black dots in a box are the
-    qubits of one site, black and red dots are copy tensors, and the $P=10$ red dots are the boundary spins $c$; the
-    lines from box to box are the interior bonds, two lines for each, and those to the red dots are the crossing
-    bonds.
+    boundary map. For $w=3$ and $h=2$ the map $F_R$ is the following network of copy tensors, with two lines for each bond.
     \begin{tnmath}
         \[ \graph[gap=.62, dot=.32]{ : region, gray, pad=.3 \on (3*x,3*y)..(3*x+1,3*y+1) \for x=0..2, y=0..1
             \\ \wire (3*x+1,1), (3*x+3,1), (3*x+3,3), (3*x+1,3), cycle \for x=0..1
             \\ \wire (3*x+1,4), (3*x+3,4), (3*x+3,5.4), (3*x+1,5.4), cycle \for x=0..1 \\ \wire (3*x+1,0), (3*x+3,0), (3*x+3,-1.4), (3*x+1,-1.4), cycle \for x=0..1
             \\ \wire (0,1), (-1.4,1), (-1.4,3), (0,3), cycle \\ \wire (7,1), (8.4,1), (8.4,3), (7,3), cycle
             \\ \wire (0,4), (-1.4,4), (-1.4,5.4), (0,5.4), cycle \\ \wire (7,4), (8.4,4), (8.4,5.4), (7,5.4), cycle \\ \wire (0,0), (-1.4,0), (-1.4,-1.4), (0,-1.4), cycle \\ \wire (7,0), (8.4,0), (8.4,-1.4), (7,-1.4), cycle
-            \\ : dot, black \at (3*x+s,3*y+t) \for x=0..2, y=0..1, s=0..1, t=0..1
+            \\ "one site, four qubits" : note, right \on (7,3.5) \\ "$P=10$ boundary spins $c$" : note, red, right \on (8.4,-1.4) \\ : dot, black \at (3*x+s,3*y+t) \for x=0..2, y=0..1, s=0..1, t=0..1
             \\ : dot, red \at (2,5.4), (5,5.4), (2,-1.4), (5,-1.4), (-1.4,2), (8.4,2), (-1.4,5.4), (8.4,5.4), (-1.4,-1.4), (8.4,-1.4) } \]
     \end{tnmath}
 \end{definition}
@@ -227,12 +222,11 @@ spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
     \uses{def:czx_rectangle_simple_dual_boundary,def:peps_region_reduced_density}
     The unnormalized reduced density $\rho_R$ of
     Definition~\ref{def:peps_region_reduced_density} satisfies
-    \begin{align}
+    \begin{align*}
         \operatorname{ran}\rho_R
          & =\operatorname{im}A_R,
          & \operatorname{rank}\rho_R & =2^P.
-        \label{eq:czx_rectangle_density_support}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:czx_rectangle_simple_dual_boundary,lem:czx_simple_region_boundary}

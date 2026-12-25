@@ -39,9 +39,7 @@ identifier even when disconnected.
         R_j     & =\overline{D_k\cap U_j}.
         \label{eq:area_law_primary_regions}
     \end{align}
-    With $s=4t$, $r=2t$ and $j'=j+(1,0)$, each cell of the layer (dashed) contributes one closed fragment
-    (blue) to the primary region of each pitch interior (red) it meets; strips of width $t$ (gray)
-    separate the pitch interiors:
+    For $s=4t$, $r=2t$ and $j'=j+(1,0)$, with the cells of the layer dashed and the fragments $F_{j,z}$ blue:
     \begin{tnmath}
         \[ \graph[gap=1.5]{ \belts \\ : face, blue \face (2,2)..(4,4) \\ : face, blue \face (2,1)..(4,2) \\ : face, blue \face (5,2)..(6,4) \\
             \wire (2,2)..(4,4) : dashes \\ \wire (2,0)..(4,2) : dashes \\ \wire (4,2)..(6,4) : dashes \\
@@ -154,11 +152,10 @@ identifier even when disconnected.
     \leanok
     \uses{def:area_law_primary_regions}
     If $k\le p$, then for every $j\in\Z^2$ (independently of $Z,C_0,o,a,b$),
-    \begin{align}
+    \begin{align*}
         |J_j| & \le\bigl(2^{p-k}+2\bigr)^2
         =\bigl(s/r+2\bigr)^2.
-        \label{eq:area_law_primary_fragment_count}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_primary_regions}

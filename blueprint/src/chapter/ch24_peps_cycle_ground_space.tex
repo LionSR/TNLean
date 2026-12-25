@@ -1,7 +1,6 @@
 \section{The one-dimensional specialization}%
 \label{sec:peps_cycle_ground_space}
 
-
 \begin{tntensors}
     \tndeclare{A}{mps, gray}
     \tndeclare{X}{matrix, yellow}
@@ -18,10 +17,11 @@
     \uses{def:cycleTensorOfMPS}
     Let $n\geq3$ and $0<L<n$. Enumerate an arc $R$ of $L$ sites in
     cyclic order. A physical configuration on $R$ is then a word
-    $\sigma=(i_1,\ldots,i_L)$. There are exactly two crossing bonds,
-    entering and leaving the arc. If a boundary coefficient is
-    $x(a,b)$ on their ordered bond values, its boundary matrix is
-    $X_{ba}=x(a,b)$. Write $E_R$ for the corresponding ordering of
+    $\sigma=(i_1,\ldots,i_L)$, and two bonds cross, with values $a$ and $b$:
+    \begin{tnmath}
+        \[ \tn{ A : up=i_1, left=a & A : up=i_2 & \cdots & A : up=i_L, right=b }\,. \]
+    \end{tnmath}
+    If a boundary coefficient is $x(a,b)$, its boundary matrix is $X_{ba}=x(a,b)$. Write $E_R$ for the corresponding ordering of
     physical coefficients.
 \end{definition}
 
@@ -35,12 +35,10 @@
     let $\Gamma_R$ be its open contraction on $R$. Let $m$ be the
     number of assignments to the cycle bonds wholly outside $R$.
     Then
-    \begin{align}
-        m\,E_R\Gamma_R(x)(\sigma)
-         & =D^{n-L-1}\operatorname{tr}
-        (A^{i_1}\cdots A^{i_L}X).
-        \label{eq:peps_cycle_arc_boundary_matrix}
-    \end{align}
+    \begin{tnmath}
+    \begin{equation} m\,E_R\Gamma_R(x)(\sigma)
+        = D^{n-L-1}\; \tn[trace]{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_L & X }\,. \label{eq:peps_cycle_arc_boundary_matrix} \end{equation}
+    \end{tnmath}
     If $D>0$, both scalar factors are nonzero, so the regional
     boundary map differs from the MPS boundary map only by an
     invertible scalar change of boundary coordinates.
@@ -64,21 +62,13 @@
     \leanok
     \uses{def:peps_region_ground_space,def:ground_space_parent,def:peps_cycle_arc_coordinates}
     For a matrix product tensor $A$ on a cycle of $n\geq3$ sites,
-    and every arc $R$ of length $0<L<n$,
-    \begin{align}
-        E_R\mathcal G_R
-         & =\{\sigma\mapsto
-        \operatorname{tr}(A^{i_1}\cdots A^{i_L}X):X\}
-        =\mathcal G_L(A).
-        \label{eq:peps_cycle_ground_space}
-    \end{align}
-    with $L$ tensors in the ring
+    and every arc $R$ of length $0<L<n$, with $L$ tensors in the ring,
     \begin{tnmath}
-        \[ \tn[trace]{ A & A & \dots & A & X }\,. \]
+    \[ E_R\mathcal G_R = \Bigl\{\; \tn[trace]{ A & A & \cdots & A & X } \;:\; X \Bigr\} = \mathcal G_L(A). \]
     \end{tnmath}
     Equivalently, $\phi\in\mathcal G_R$ if and only if
     $E_R\phi\in\mathcal G_L(A)$.
-    No injectivity assumption is needed. This identifies the
+    This identifies the
     one-dimensional and graph definitions in
     \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines
     1987--2011.
@@ -120,9 +110,9 @@
 \begin{proof}\leanok
     A site $v$ belongs to $R_s$ exactly when its cyclic offset
     satisfies
-    \begin{align}
+    \begin{align*}
         (v-s)\bmod n=(v+n-s)\bmod n<L,
-    \end{align}
+    \end{align*}
     and then it carries the letter $\sigma_{(v-s)\bmod n}$ in both
     assemblies. Outside $R_s$ both assemblies read $\tau_v$. Hence
     the regional assembly of $\sigma$ with $\tau|_{R_s^c}$ is
@@ -142,10 +132,10 @@
     matrix product family $A$. Write $\mathcal G(T_A)$ for the common
     regional parent ground space of $T_A$ over the arcs
     $R_s$, $s\in\{0,\ldots,n-1\}$. Then
-    \begin{align}
+    \begin{align*}
         \mathcal G(T_A) & =\mathcal G_{n,L}(A).
-    \end{align}
-    No injectivity or positive physical or bond dimension is required.
+    \end{align*}
+    
 \end{lemma}
 
 \begin{proof}\leanok
@@ -153,16 +143,15 @@
     By (\ref{eq:peps_parent_common_kernel}),
     Lemma~\ref{thm:peps_cycle_region_ground_space} and
     (\ref{eq:peps_cycle_slice_restriction}),
-    \begin{align}
+    \begin{align*}
         \psi\in\mathcal G(T_A)
          & \iff\forall s,\ \forall\kappa\text{ on }R_s^c:\
         E_{R_s}\bigl(\psi(\cdot,\kappa)\bigr)\in\mathcal G_L(A)
-        \notag                                             \\
+                                             \\
          & \iff\forall s,\ \forall\tau:\
         \psi|_{[s,s+L-1]}\text{ at }\tau\in\mathcal G_L(A)
         \iff\psi\in\mathcal G_{n,L}(A).
-        \notag
-    \end{align}
+    \end{align*}
     The second equivalence uses that a full background $\tau$
     restricts to $\kappa=\tau|_{R_s^c}$, and that every $\kappa$ is
     such a restriction.
@@ -194,13 +183,11 @@
     Let $n\ge3$, $0<L<n$, and let $\Lambda$ be an invertible
     $d\times d$ matrix. Then the graph parent-space correspondence
     specializes to
-    \begin{align}
+    \begin{align*}
         \Lambda^{\otimes n}\mathcal G_{n,L}(A)
          & =\mathcal G_{n,L}(\Lambda A).
-    \end{align}
-    This is the identity of
-    Lemma~\ref{thm:chain_ground_space_physical_rotation}, which holds
-    for all $n$ and $L$; here it is derived from the graph theorem.
+    \end{align*}
+    (Lemma~\ref{thm:chain_ground_space_physical_rotation} has it for all $n$ and $L$.)
 \end{lemma}
 
 \begin{proof}\leanok
@@ -211,12 +198,11 @@
     $T_A^F=T_{\Lambda A}$ and $F_V=\Lambda^{\otimes n}$, and
     Lemma~\ref{thm:peps_cycle_parent_ground_space} identifies both
     common parent spaces:
-    \begin{align}
+    \begin{align*}
         \mathcal G_{n,L}(\Lambda A)
          & =\mathcal G(T_{\Lambda A})
         =\mathcal G(T_A^F)
         =\Lambda^{\otimes n}\mathcal G(T_A)
         =\Lambda^{\otimes n}\mathcal G_{n,L}(A).
-        \notag
-    \end{align}
+    \end{align*}
 \end{proof}

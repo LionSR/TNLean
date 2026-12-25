@@ -1,5 +1,5 @@
 \begin{tntensors}
-    \tndeclare{X,Y,Z_e}{matrix, red}
+    \tndeclare{Y,Z_e,\phi_{h_e}(X)}{matrix, red}
 \end{tntensors}
 \begin{lemma}[Matrix-algebra isomorphisms preserve size]%
     \label{thm:matrixAlgEquiv_fin_eq}
@@ -27,10 +27,9 @@
     \lean{TNLean.PEPS.edgeGaugeFromInsertionAlgebraIsomorphism}
     \leanok
     \uses{thm:matrixAlgEquiv_inner_of_fin}
-    In \cite[Section~3]{Molnar2018NormalPEPS}, if the edge insertion correspondence on $e$ is a $\C$-algebra isomorphism $\MN{D_A(e)}\simeq_{\mathrm{alg}}\MN{D_B(e)}$, then $h_e:D_A(e)=D_B(e)$ and there exists $Z_e\in\GL(D_B(e))$ such that, with the induced isomorphism $\phi_{h_e}:\MN{D_A(e)}\to\MN{D_B(e)}$, the correspondence takes the form
-    $Y=Z_e\phi_{h_e}(X)Z_e^{-1}$. With the two bond spaces identified,
+    In \cite[Section~3]{Molnar2018NormalPEPS}, if the edge insertion correspondence on $e$ is a $\C$-algebra isomorphism $\MN{D_A(e)}\simeq_{\mathrm{alg}}\MN{D_B(e)}$, then $h_e:D_A(e)=D_B(e)$ and there exists $Z_e\in\GL(D_B(e))$ such that, with the induced isomorphism $\phi_{h_e}:\MN{D_A(e)}\to\MN{D_B(e)}$, the correspondence $X\mapsto Y$ is
     \begin{tnmath}
-        \[ \tn{ Y } = \tn{ Z_e & X & Z_e^{-1} } \]
+        \[ \tn{ Y } = \tn{ Z_e & \phi_{h_e}(X) & Z_e^{-1} }\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok

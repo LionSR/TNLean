@@ -43,19 +43,17 @@ The two separated contractions in \cite[proof of Theorem~5.2]{OpenAI2026Polynomi
     \leanok
     \uses{thm:peps_partial_fixed_layout,thm:peps_source_preparation}
     For an allowed chronological composition and every partial choice $\xi\in\Xi_{\mathcal A}$, there exist unit vectors
-    \begin{align}
+    \begin{align*}
         \eta_{\xi,i}\in
         \C^{u_{e_i}}\otimes\C^{v_{e_i}},
         \qquad 0\leq i<r,
-        \label{eq:peps_partial_fixed_unit_vectors}
-    \end{align}
-    and a source-free allowed composition $V_\xi$ (whose input and output register layouts are independent of $\xi$) such that, with $P_{\eta_\xi}$ preparing $(\eta_{\xi,i})_{i=0}^{r-1}$,
-    \begin{align}
-        W_\xi=V_\xi P_{\eta_\xi}.
-        \label{eq:peps_partial_fixed_preparation}
-    \end{align}
+    \end{align*}
+    and a source-free allowed composition $V_\xi$ (whose input and output register layouts are independent of $\xi$) such that
     \begin{tnmath}
-        \[ \tn{ W_\xi : gate, gray } = \tn{ V_\xi : gate, orange, wide=6, up_{2,3,4,5,6}=none & & & & & \\ | & \eta_{\xi,0} : state, blue, wide=2 & & \cdots & \eta_{\xi,r-1} : state, blue, wide=2 & }\,. \]
+        \begin{equation}
+            \tn{ W_\xi : gate, gray } = \tn{ V_\xi : gate, orange, wide=6, up_{2,3,4,5,6}=none & & & & & \\ | & \eta_{\xi,0} : state, blue, wide=2 & & \cdots & \eta_{\xi,r-1} : state, blue, wide=2 & }\,.
+            \label{eq:peps_partial_fixed_preparation}
+        \end{equation}
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -175,7 +173,7 @@ The two separated contractions in \cite[proof of Theorem~5.2]{OpenAI2026Polynomi
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_chronological_coefficients}
-    Multiply (\ref{eq:peps_chronological_coefficients}) for $\xi$ by the complex conjugate of (\ref{eq:peps_chronological_coefficients}) for $\zeta$.
+    Multiply (\ref{eq:peps_chronological_coefficients}) for $\xi$ by its complex conjugate for $\zeta$.
 \end{proof}
 
 \begin{lemma}[Reindexing the mixed expansion by gate labels]
@@ -184,15 +182,14 @@ The two separated contractions in \cite[proof of Theorem~5.2]{OpenAI2026Polynomi
     \leanok
     \uses{def:peps_touched_labels}
     With $L=\prod_{g\in\mathcal G^+}\Xi_g$, the bijection $e\colon\Xi_P\to L$ of Definition~\ref{def:peps_touched_labels}, and any $K\colon\Xi_P\times\Xi_P\to\C^{I\times J}$,
-    \begin{align}
+    \begin{align*}
         \sum_{\xi\in\Xi_P}\sum_{\zeta\in\Xi_P}
         c_\xi\overline{c_\zeta}\,K(\xi,\zeta)
          & =\sum_{\eta\in L}\sum_{\theta\in L}
         \left(\prod_{g\in\mathcal G^+}
         c_{g,\eta_g}\overline{c_{g,\theta_g}}\right)
         K(e^{-1}\eta,e^{-1}\theta)
-        \label{eq:peps_mixed_gate_label_sum}
-    \end{align}
+    \end{align*}
     (\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, \texttt{04-compression.tex}, lines 351--381 and 565--573).
 \end{lemma}
 \begin{proof}\leanok

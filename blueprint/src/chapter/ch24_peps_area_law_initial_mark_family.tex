@@ -1,11 +1,8 @@
 \section{The finite family of initial marks}
 \label{sec:area_law_initial_mark_family}
 
-The sparse shifts may be chosen in every distance layer. Their cell counts
-have a summable geometric bound, so only finitely many layers contribute
-belt cells. We can therefore form the finite union of their marked
-points and assign to each point its smallest incident cell side; see
-\cite[Section~11]{OpenAI2026AreaLaw}.
+With sparse shifts in every distance layer only finitely many layers contribute belt cells. Each of their finitely many
+marks gets its smallest incident cell side (\cite[Section~11]{OpenAI2026AreaLaw}).
 \begin{tntensors}
     \tndefine{\cells}{ : face, blue \face (0,0)..(4,4) \\ : face, orange \face (4,2)..(6,4) \\ \wire (0,0), (4,0), (4,4), (0,4), (0,0) \\ \wire (4,2), (6,2), (6,4), (4,4) }
 \end{tntensors}
@@ -24,19 +21,16 @@ points and assign to each point its smallest incident cell side; see
     nonnegative integer $C_0$, there are coordinate residues $a_k,b_k$
     at every scale. Write $F_k$ for their belt-cell index set.
     These choices satisfy
-    \begin{align}
+    \begin{align*}
         |F_k| & \le64(2C_0+1)^2|\partial_\Lambda A|\,2^{-\delta_0 k/2}
         \qquad(k\ge0),
-    \end{align}
+    \end{align*}
     and the set $\{k:F_k\ne\varnothing\}$ is finite.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_sparse_dyadic_belts,thm:area_law_polynomial_summability}
-    Under a sparse pair of residues at each scale, the integer counts
-    $|F_k|$ are dominated by a fixed multiple of a summable geometric
-    sequence. Their real-valued series is therefore summable, so its
-    terms tend to zero and $|F_k|<1$ eventually, forcing $F_k$ to be
-    empty outside finitely many indices.
+    A sparse pair of residues at each scale gives the bound, whose right side is less than $1$ for large $k$; then $F_k$ is
+    empty.
 \end{proof}
 
 \begin{lemma}[Uniform count of all initial marks]
@@ -48,12 +42,12 @@ points and assign to each point its smallest incident cell side; see
     cut, origin, nonnegative integer $C_0$ and lower index $k_0$, one can
     choose residues as in Lemma~\ref{thm:area_law_finite_sparse_belt_family} and a
     finite set $M$ of marks with
-    \begin{align}
+    \begin{align*}
         x\in M
             & \quad\Longleftrightarrow\quad
         \exists k\ge k_0,\ x\in M_{\ell_k}(F_k),   \\
         |M| & \le B(2C_0+1)^2|\partial_\Lambda A|.
-    \end{align}
+    \end{align*}
 
 \end{lemma}
 \begin{proof}\leanok
@@ -64,15 +58,14 @@ points and assign to each point its smallest incident cell side; see
     membership condition. Since a finite union has at most the sum of
     the individual cardinalities and each cell contributes at most
     nine marks, its count is at most
-    \begin{align}
+    \begin{align*}
         9\sum_{k\ge k_0}|F_k|
          & \le576(2C_0+1)^2|\partial_\Lambda A|
         \sum_{k\in H}2^{-\delta_0 k/2}
         \le B(2C_0+1)^2|\partial_\Lambda A|,
-    \end{align}
+    \end{align*}
     where $H=\{k\ge k_0:F_k\ne\varnothing\}$.
 \end{proof}
-
 
 \begin{lemma}[Separation of fine-layer marks]
     \label{thm:area_law_fine_layer_mark_separation}
@@ -83,12 +76,10 @@ points and assign to each point its smallest incident cell side; see
     from these data with $C_0\ge2$. Let $k,h\ge50{,}000{,}000$. If $x$ and $y$ are
     distinct marks of fine-layer cells in layers $k$ and $h$,
     respectively, then
-    \begin{align}
+    \begin{align*}
         \operatorname{dist}_\infty(x,y)\ge\frac14\max(t_k,t_h),
         \qquad t_j=2^{\ell_j}.
-    \end{align}
-    Cell-boundary marks are included, and the estimate applies to every
-    fine-layer cell, hence to every selected belt cell.
+    \end{align*}
     For two cells in contact with sides $t_k=2t_h$, all marks lie on a mesh of spacing $t_k/4=t_h/2$,
     and this distance is attained:
     \begin{tnmath}
@@ -113,17 +104,15 @@ points and assign to each point its smallest incident cell side; see
     \uses{def:area_law_belt_marks,def:area_law_fine_belt_scales}
     Fix an origin $o$, a lower index $k_0$, and a finite set $F_k$ of
     cell indices at each layer. Let
-    \begin{align}
+    \begin{align*}
         M=\bigcup_{k\ge k_0}M_{\ell_k}(F_k).
-    \end{align}
+    \end{align*}
     There is a positive side $s(v)$ for every $v\in M$, realized by a
     cell indexed by $F_k$ in some layer $k\ge k_0$ that marks $v$.
     Every cell indexed by $F_h$ in a layer $h\ge k_0$ that marks $v$
-    has side at least $s(v)$. Neither $M$ nor the set of nonempty layers
-    is required to be finite.
-    At the two cells above, now both selected and $t=t_h$, $s(v)=t$ at the marks drawn red and $s(v)=2t$ at the blue ones:
+    has side at least $s(v)$. If the two cells above are the selected ones,
     \begin{tnmath}
-        \[ \graph[gap=1.1]{ \cells \\ : point, blue, size=.35 \at (2*x,2*y) \for x=0..2, y=0..2 \where x<2 or y<1 \\ : point, red, size=.35 \at (x,y) \for x=4..6, y=2..4 \\ 2t : span, below, pad=0 \on (0,0)..(4,0) \\ t : span, below, pad=0 \on (4,2)..(6,2) } \]
+        \[ \graph[gap=1.1]{ \cells \\ : point, blue, size=.35 \at (2*x,2*y) \for x=0..2, y=0..2 \where x<2 or y<1 \\ : point, red, size=.35 \at (x,y) \for x=4..6, y=2..4 \\ 2t : span, below, pad=0 \on (0,0)..(4,0) \\ t : span, below, pad=0 \on (4,2)..(6,2) \\ {s(v)=2t} : note, blue, left \on (0,2) \\ {s(v)=t} : note, red, right \on (6,3) } \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -144,11 +133,11 @@ points and assign to each point its smallest incident cell side; see
     sparse residues with the per-layer estimates and finite support,
     the finite union $M$ of their marks above $k_0$, and a
     positive side $s(v)$ for each $v\in M$, satisfying
-    \begin{align}
+    \begin{align*}
         |M| & \le B(2C_0+1)^2|\partial_\Lambda A|,     \\
         \operatorname{dist}_\infty(v,w)
             & \ge\frac14\max(s(v),s(w))\qquad(v\ne w).
-    \end{align}
+    \end{align*}
     For each $v$, some selected belt cell in a layer $k\ge k_0$ has $v$
     as a mark and side $s(v)=t_k$. Every selected belt cell in a layer $h\ge k_0$ that has $v$ as one
     of its marks has side at least $s(v)$.

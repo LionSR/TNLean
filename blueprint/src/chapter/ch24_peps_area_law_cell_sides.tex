@@ -1,10 +1,9 @@
 \section{Whole sides of a dyadic square}
 \label{sec:area_law_cell_sides}
 
-The boundary analysis in \cite[Section~11]{OpenAI2026AreaLaw}
-uses whole square sides. Let $Q$ be a translated half-open dyadic
+Let $Q$ be a translated half-open dyadic
 square, with arbitrary origin, exponent and integer index, and let
-$S_0,S_1,S_2,S_3$ be its four closed whole sides.
+$S_0,S_1,S_2,S_3$ be its four closed whole sides (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, prop:two-families, lines 299--323,
 % and geometry:initial-stars, lines 333--370, especially 352--359;
@@ -26,10 +25,5 @@ $S_0,S_1,S_2,S_3$ be its four closed whole sides.
 \begin{proof}\leanok
     \uses{thm:area_law_unsplit_side_endpoints}
     Write $Q=\lbrack A,A')\times\lbrack B,B')$, where $A<A'$ and $B<B'$.
-    The boundary of the product of intervals is
-    \begin{align}
-        \partial Q & =([A,A']\times\{B,B'\})
-        \cup(\{A,A'\}\times[B,B']).
-    \end{align}
-    These four closed segments are the four whole sides $S_0,S_1,S_2,S_3$.
+    The boundary $([A,A']\times\{B,B'\})\cup(\{A,A'\}\times[B,B'])$ of the product is the union of the four sides.
 \end{proof}

@@ -53,11 +53,7 @@ Definition~\ref{def:area_law_hamiltonian}.
     \lean{ManyBody.regionState_eq_partialTraceRight_cutVector}
     \leanok
     \uses{def:area_law_ground_entropy}
-    Writing $\Omega$ in the coordinates of $\mathcal H_A\otimes\mathcal H_{A^c}$,
-    \begin{align}
-        \rho_A & =\operatorname{Tr}_{A^c}|\Omega\rangle\langle\Omega|.
-    \end{align}
-    With the line of $A$ above the line of $A^c$,
+    In the coordinates of $\mathcal H_A\otimes\mathcal H_{A^c}$, with the line of $A$ above the line of $A^c$,
     \begin{tnmath}
         \[ \rho_A = \tn[left={A,}, right={A,}, trace=x_2]{ \Omega & \Omega^\dagger \\ & }\,. \]
     \end{tnmath}
@@ -164,15 +160,15 @@ Definition~\ref{def:area_law_hamiltonian}.
     Under the hypotheses and notation of
     Lemma~\ref{thm:area_law_marginal_tails}, let $q\ge1$, let $n\ge0$ be
     an integer and $M\ge0$, and put
-    \begin{align}
+    \begin{align*}
         C_M & =32\sqrt{(1+\vartheta)C}\,
         \Bigl(M+\frac{\mathrm e/2+\log2}{\log2}\Bigr)
-    \end{align}
+    \end{align*}
     with $C$ as in Lemma~\ref{thm:area_law_tail_parameter}. The positive
     eigenvalues $p_j$ of $\rho_A$ with
-    \begin{align}
+    \begin{align*}
         |-\log p_j-S_\Omega(A)| & \le C_M\sqrt{1+|\partial_\Lambda A|}\,\log(n+2)
-    \end{align}
+    \end{align*}
     carry total mass at least $1-(n+2)^{-M}$. This is the concentration
     statement following Lemma~3.1 of \cite{OpenAI2026AreaLaw}, which is
     stated there for $n\ge1$ and $M>0$.
@@ -180,10 +176,10 @@ Definition~\ref{def:area_law_hamiltonian}.
 \begin{proof}\leanok
     \uses{thm:area_law_typical_spectrum,thm:area_law_tail_parameter}
     Since $\log(n+2)\ge\log2$,
-    \begin{align}
+    \begin{align*}
         M\log(n+2)+\mathrm e/2+\log2
          & \le\Bigl(M+\frac{\mathrm e/2+\log2}{\log2}\Bigr)\log(n+2),
-    \end{align}
+    \end{align*}
     and (\ref{eq:area_law_tail_parameter}) gives
     $\sqrt{(1+\vartheta)\mathcal B_A}\le\sqrt{(1+\vartheta)C(1+|\partial_\Lambda A|)}$.
     Both factors being nonnegative, the width of

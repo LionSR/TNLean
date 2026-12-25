@@ -15,7 +15,8 @@ Lemma~\ref{lem:czx_simple_region_boundary}. For $W=6$, $H=5$, $w=3$, $h=2$, a re
 crossing bonds are
     \begin{tnmath}
         \[ \tn[lattice, periodic=xy, gap=1.2]{ : region, blue, label=none \on (6,5) \\ : region, blue, label=none \on (1,5)..(2,5) \\ : region, blue, label=none \on (6,1) \\ : region, blue, label=none \on (1,1)..(2,1) \\ \sites{6}{5} \\ \wire (2,y)--(3,y) : red, heavy \for y=1..5 \where y<2 or y>4 \\ \wire (5,y)--(6,y) : red, heavy \for y=1..5 \where y<2 or y>4 \\ \wire (x,1)--(x,2) : red, heavy \for x=1..6 \where x<3 or x>5 \\ \wire (x,4)--(x,5) : red, heavy \for x=1..6 \where x<3 or x>5 } \]
-    \end{tnmath} The tensor and printed boundary
+    \end{tnmath}
+    The tensor and printed boundary
 matrices are those of \cite[Appendix~A]{Cirac2021Matrix}, with the bond and
 normalization corrections recorded in Section~\ref{sec:peps_czx_rectangle_boundary}.
 
@@ -47,10 +48,9 @@ normalization corrections recorded in Section~\ref{sec:peps_czx_rectangle_bounda
     $\operatorname{im}A_{R_s}$, whose dimension is $2^P$. If
     $U_{R_s}=\bigotimes_{v\in R_s}U_{CZX}$ and $O_P(A)$ is the printed
     CZX matrix product operator, then
-    \begin{align}
+    \begin{align*}
         U_{R_s}F_s & =F_sO_P(A)=F_sO_{w+h}(B),
-        \label{eq:czx_wrapping_intertwiner}
-    \end{align}
+    \end{align*}
     where $O_{w+h}(B)$ is the two-site-blocked generator of the anomalous
     $\mathbb Z_2$ boundary family of Lemma~\ref{thm:czx_boundary_anomaly}.
 \end{lemma}
@@ -82,5 +82,3 @@ normalization corrections recorded in Section~\ref{sec:peps_czx_rectangle_bounda
     Definition~\ref{def:czx_wrapping_boundary}.
 \end{proof}
 
-Full-width cylinders, nonrectangular regions, flat entanglement spectra, and
-parent completeness are treated in Section~\ref{sec:czx_boundary_anomaly}.

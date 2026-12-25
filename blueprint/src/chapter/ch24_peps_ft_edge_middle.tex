@@ -8,8 +8,7 @@
         \wire q_{k}, q_{mod(k,5)+1} \for k=1..5 }
 \end{tntensors}
 
-Two networks that generate the same state are compared by inserting a matrix on
-one bond. The coefficient with an inserted matrix, as a linear function of that
+The coefficient with a matrix inserted on one bond, as a linear function of that
 matrix, records everything the rest of the network sees of the bond.
 
 \begin{definition}[Edge insertion coefficient]%
@@ -19,19 +18,10 @@ matrix, records everything the rest of the network sees of the bond.
     \lean{TNLean.PEPS.edgeInsertedCoeff}
     \leanok
     \uses{def:peps_tensor,def:peps_stateCoeff}
-    Let $e=(u,v)$ be an edge and $X\in\MN{D_e}$. For indices $i,k$ of $e$ and an
-    assignment $\zeta$ of virtual indices to the other edges, let
-    $\zeta^{i,k}$ be the family of local configurations that reads $i$ at the end
-    $u$ of $e$, $k$ at the end $v$ of $e$, and $\zeta$ on every other edge. The
-    edge insertion coefficient is \cite[Section~3]{Molnar2018NormalPEPS}
-    \begin{align}
-        C_A(e,X;\sigma)
-         & =
-        \sum_{i,k,\zeta}X_{ik}\prod_{w\in V}A_w(\zeta^{i,k}|_w,\sigma_w).
-        \notag
-    \end{align}
-    For $X=\Id$ it is $\Coeff_A(\sigma)$. On the five-site graph of the source it
-    is
+    Let $e=(u,v)$ be an edge and $X\in\MN{D_e}$. The edge insertion coefficient $C_A(e,X;\sigma)$
+    \cite[Section~3]{Molnar2018NormalPEPS} is the contraction of $A$ at the physical configuration $\sigma$ with $X$ on the
+    bond $e$, its first index at $u$ and its second at $v$. For $X=\Id$ it is $\Coeff_A(\sigma)$. On the five-site graph of
+    the source,
     \begin{tnmath}
         \[ C_A(e,X;\sigma) = \tn{ \five{A} \\ X \at q_2--q_5 \\ \wire q_2, q_5 }, \qquad e=(2,5). \]
     \end{tnmath}

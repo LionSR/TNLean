@@ -4,8 +4,7 @@
 Fix an arbitrary origin $o$, a finite endpoint set $Z\subset\mathbb Z^2$,
 and width $C\ge 2$. Let $\ell_k$ be the fine exponent and
 $M_{k,z}$ the nine marks of the fine cell indexed by $z$ at
-layer $k$. The estimates below establish the local mesh and scale bounds in
-\cite[Section~11]{OpenAI2026AreaLaw}.
+layer $k$ (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 352--359;
 % geometry:layer-distance, lines 179--191; scale comparison, lines 200--207;
@@ -24,29 +23,24 @@ layer $k$. The estimates below establish the local mesh and scale bounds in
     in layers $k,h$, respectively. Suppose $v\in M_{k,z}$ and the closed
     cell indexed by $w$ meets the closed square of sup radius $10t$
     about $v$, where $t=2^{\ell_k}$. Then
-    \begin{align}
+    \begin{align*}
         h                   & \le k+1,                                  & k & \le h+1, \\
         \ell_h              & =\ell_k\quad\text{or}\quad\ell_h+1=\ell_k
         \quad\text{or}\quad\ell_h=\ell_k+1,                                            \\
         M_{k,z}\cup M_{h,w} & \subseteq o+(t/4)\mathbb Z^2.
-    \end{align}
-    The marks of $z$ (blue) and of $w$ (orange) in the mesh of width $t/4$, for $\ell_h+1=\ell_k$ and for $\ell_h=\ell_k+1$:
+    \end{align*}
+    In the mesh of width $t/4$, for $\ell_h+1=\ell_k$ and for $\ell_h=\ell_k+1$:
     \begin{tnmath}
-        \[ \graph[gap=1]{ \wire (x,-1), (x,5) : gray \for x=-1..7 \\ \wire (-1,y), (7,y) : gray \for y=-1..5 \\ \cell{blue}{0}{0} \\ : face, orange \face (4,2)..(6,4) \\ \wire (4,2), (6,2), (6,4), (4,4) \\ \marks{0}{0}{2} \\ \marks{4}{2}{1} \\ v : text, red \at (3.5,3.5) \\ : point, red, size=.45 \at (4,4) \\ t : span, below, pad=0 \on (0,-1)..(4,-1) } \qquad\qquad
-        \graph[gap=1]{ \wire (x,-1), (x,9) : gray \for x=-1..13 \\ \wire (-1,y), (13,y) : gray \for y=-1..9 \\ \cell{blue}{0}{4} \\ : face, orange \face (4,0)..(12,8) \\ \wire (4,4), (4,0), (12,0), (12,8), (4,8) \\ \marks{0}{4}{2} \\ \marks{4}{0}{4} \\ v : text, red \at (3.5,7.5) \\ : point, red, size=.45 \at (4,8) \\ t : span, below, pad=0 \on (0,-1)..(4,-1) } \]
+        \[ \graph[gap=1]{ \wire (x,-1), (x,5) : gray \for x=-1..7 \\ \wire (-1,y), (7,y) : gray \for y=-1..5 \\ \cell{blue}{0}{0} \\ : face, orange \face (4,2)..(6,4) \\ \wire (4,2), (6,2), (6,4), (4,4) \\ \marks{0}{0}{2} \\ \marks{4}{2}{1} \\ z : text \at (1.5,1.5) \\ w : text \at (5.5,2.5) \\ v : text, red \at (3.5,3.5) \\ : point, red, size=.45 \at (4,4) \\ t : span, below, pad=0 \on (0,-1)..(4,-1) } \qquad\qquad
+        \graph[gap=1]{ \wire (x,-1), (x,9) : gray \for x=-1..13 \\ \wire (-1,y), (13,y) : gray \for y=-1..9 \\ \cell{blue}{0}{4} \\ : face, orange \face (4,0)..(12,8) \\ \wire (4,4), (4,0), (12,0), (12,8), (4,8) \\ \marks{0}{4}{2} \\ \marks{4}{0}{4} \\ z : text \at (1.5,5.5) \\ w : text \at (9.5,2.5) \\ v : text, red \at (3.5,7.5) \\ : point, red, size=.45 \at (4,8) \\ t : span, below, pad=0 \on (0,-1)..(4,-1) } \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_local_layer_exclusion,thm:area_law_fine_cell_containment,thm:area_law_adjacent_fine_meshes,thm:area_law_belt_marks_quarter_mesh}
-    The reference mark and a contact point belong to their respective
-    closed layers, and their distance is at most $10t$.
-    Nonadjacent layers are separated by at least $16t$, so their
-    indices differ by at most one. Monotonicity of the fine exponent
-    and its successor increment give the three alternatives, so both
-    exponents are at least $\ell_k-1$.
-    The quarter-mesh containment of belt marks and the nesting of
-    adjacent fine meshes therefore place both
-    nine-point sets in the same quarter mesh.
+    The mark $v$ and a contact point lie in the closed layers $k$ and $h$ at distance at most $10t$, whereas
+    nonadjacent layers are at distance at least $16t$; so $|k-h|\le1$. The fine exponent is nondecreasing with increments at
+    most one, which gives the three alternatives. Hence both exponents are at least $\ell_k-1$, and
+    the quarter-mesh containment of belt marks applies to both cells.
 \end{proof}
 
 \begin{lemma}[Fine-scale separation from the dummy neighborhood]
@@ -56,9 +50,9 @@ layer $k$. The estimates below establish the local mesh and scale bounds in
     \uses{def:area_law_dyadic_layers}
     Suppose $k\ge 50{,}000{,}000$ and $k_0+1\le k$. If
     $x\in\overline{N_{k_0}}$ and $y\in\overline{D_k}$, then
-    \begin{align}
+    \begin{align*}
         \|x-y\|_\infty & \ge 16\,2^{\ell_k}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_neighborhood_endpoint_distance,thm:area_law_dyadic_layer_distance,thm:area_law_scale_side_ratios}
@@ -66,9 +60,9 @@ layer $k$. The estimates below establish the local mesh and scale bounds in
     $\|x-u\|_\infty\le(C+1)2^{k_0}$, while
     $\|y-u\|_\infty\ge C2^k$. The triangle inequality and
     $2\,2^{k_0}\le2^k$ give
-    \begin{align}
+    \begin{align*}
         2\|x-y\|_\infty & \ge(C-1)2^k\ge2^k.
-    \end{align}
+    \end{align*}
     The scale-ratio inequality gives
     $32\,2^{\ell_k}\le2^k$, proving the result.
 \end{proof}

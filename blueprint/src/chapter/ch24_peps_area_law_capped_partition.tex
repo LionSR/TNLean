@@ -19,9 +19,7 @@
         ManyBody.latticeDyadicCell_subset_parent}
     \leanok
     \uses{def:area_law_lattice_dyadic_square,def:area_law_dyadic_cells}
-    Membership is given by coordinatewise integer division:
-    $x\in C_{k,z}$ if and only if $\lfloor x/2^k\rfloor=z$.
-    Equivalently, $C_{k,z}=\Z^2\cap 2^k\bigl(z+[0,1)^2\bigr)$ consists of
+    One has $x\in C_{k,z}$ if and only if $\lfloor x/2^k\rfloor=z$, and $C_{k,z}=\Z^2\cap 2^k\bigl(z+[0,1)^2\bigr)$ consists of
     the integer points of the half-open cell of
     Definition~\ref{def:area_law_dyadic_cells} with origin $o=0$.
     Thus $|C_{k,z}|=4^k$ and $C_{0,z}=\{z\}$.
@@ -52,7 +50,7 @@
             : face, gray \face (1,1)..(5,3) \\ \wire p..p+(4,4) \for p={(-4,-4),(-4,0),(-4,4),(0,-4),(0,4),(4,-4),(4,4)} \\ \wire p..p+(2,2) \for p={(6,0),(6,2),(8,-4),(8,-2),(8,0),(8,2),(8,4),(8,6)} \\
             \wire p..p+(1,1) \for p={(0,0),(0,1),(0,2),(0,3),(1,0),(1,3),(2,0),(2,3),(3,0),(3,3),(4,0),(4,3),(5,0),(5,1),(5,2),(5,3)} \\ Q : text \at (3,2) } \]
     \end{tnmath}
-    Those of side $4$ are blue, those of side $2$ orange and those of side $1$ white.
+    
 \end{definition}
 
 \begin{lemma}[Exact capped partition]
@@ -68,11 +66,11 @@
     \leanok
     \uses{def:area_law_capped_dyadic_partition}
     The squares selected by $\mathcal P_K(S)$ partition $S$. In particular,
-    \begin{align}
+    \begin{align*}
         \sum_{(k,z)\in\mathcal P_K(S)}|C_{k,z}|
                                                        & =\sum_{(k,z)\in\mathcal P_K(S)}4^k=|S|, \\
         4^K\bigl|\{(k,z)\in\mathcal P_K(S):k=K\}\bigr| & \le |S|.
-    \end{align}
+    \end{align*}
     The empty set has an empty partition, and
     $\mathcal P_0(S)=\{(0,x):x\in S\}$.
 \end{lemma}
@@ -80,17 +78,17 @@
     \uses{thm:area_law_lattice_dyadic_nesting,def:area_law_capped_dyadic_partition}
     For each $x\in S$, the unit square $C_{0,x}=\{x\}$ is contained in $S$.
     With
-    \begin{align}
+    \begin{align*}
         k & =\max\bigl\{j\le K:C_{j,\lfloor x/2^j\rfloor}\subseteq S\bigr\},
-    \end{align}
+    \end{align*}
     if $k<K$, maximality shows that the parent
     $C_{k+1,\lfloor x/2^{k+1}\rfloor}$ is not contained in $S$, so
     $(k,\lfloor x/2^k\rfloor)\in\mathcal P_K(S)$. Conversely, every
     selected square is contained in $S$. For $(k,u),(l,v)\in\mathcal P_K(S)$
     with $k<l$ and $C_{k,u}\cap C_{l,v}\neq\varnothing$, nesting gives
-    \begin{align}
+    \begin{align*}
         C_{k+1,\lfloor u/2\rfloor}\subseteq C_{l,v}\subseteq S,
-    \end{align}
+    \end{align*}
     and $k<l\le K$, contradicting the selection of $(k,u)$, while at equal scales the common site forces equal indices.
     Counting the disjoint union gives the sum identity, and restricting its
     nonnegative summands to scale $K$ gives the cap bound.
@@ -110,10 +108,10 @@
     \lean{ManyBody.quotient_interval_card}
     \leanok
     Let $a,b,u\in\mathbb Z$ with $a\le b$ and $u>0$. Then
-    \begin{align}
+    \begin{align*}
         u\,\#\bigl([\lfloor a/u\rfloor,\lfloor b/u\rfloor]\cap\mathbb Z\bigr)
         \le b-a+2u.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     The interval contains $\lfloor b/u\rfloor-\lfloor a/u\rfloor+1$ integers,
@@ -132,9 +130,13 @@
     rectangle, and put $u=2^k$ for $k\in\mathbb N$.
     If $M_k(Q)$ is the set of indices of dyadic squares meeting both $Q$
     and its complement, then
-    \begin{align}
+    \begin{align*}
         u\,\#M_k(Q)\le4\operatorname{size}(Q)+8u.
-    \end{align}
+        \end{align*}
+        The mixed squares lie along the sides of $Q$:
+        \begin{tnmath}
+            \[ \graph[gap=.9]{ : face, orange, pale \face (0,0)..(10,8) \\ : face, blue \face (2,2)..(8,6) \\ \wire (2*x,0), (2*x,8) : gray \for x=0..5 \\ \wire (0,2*y), (10,2*y) : gray \for y=0..4 \\ \wire (1,1)..(9,7) : heavy \\ Q : text \at (5,3) \\ u : span, below, pad=0 \on (0,-.2)..(2,-.2) } \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_safe_rectangle,thm:area_law_lattice_dyadic_nesting,thm:area_law_capped_mixed_parents,thm:area_law_quotient_interval_count}
@@ -144,9 +146,9 @@
     an outside point in the same square crosses one of the four sides of $Q$.
     Monotonicity of integer division then forces the corresponding index
     coordinate to equal an endpoint of $X$ or $Y$. Consequently
-    \begin{align}
+    \begin{align*}
         \#M_k(Q)\le2\#X+2\#Y,
-    \end{align}
+    \end{align*}
     and the quotient-interval estimate gives
     $u\,\#M_k(Q)\le2(x_1-x_0)+2(y_1-y_0)+8u\le4\operatorname{size}(Q)+8u$.
 \end{proof}
@@ -161,9 +163,9 @@
     \uses{def:area_law_mixed_dyadic_square,def:area_law_capped_dyadic_partition}
     If $(k,z)\in\mathcal P_K(S)$ and $k<K$, then
     $\lfloor z/2\rfloor\in M_{k+1}(S)$. Consequently,
-    \begin{align}
+    \begin{align*}
         \bigl|\{(l,z)\in\mathcal P_K(S):l=k\}\bigr|\le4|M_{k+1}(S)|.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_lattice_dyadic_nesting,def:area_law_capped_dyadic_partition,thm:area_law_dyadic_refinement}

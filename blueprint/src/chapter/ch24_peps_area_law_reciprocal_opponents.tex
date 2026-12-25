@@ -1,16 +1,12 @@
 \section{Contact and reciprocal selection of opposing regions}
 \label{sec:area_law_reciprocal_opponents}
 
-The unique opposing region determines a selection for each
-elementary side, characterized by contact with a fine cell.
-When the initial layer index is sufficiently large, the corresponding
-elementary segments select each other; see
-\cite[Section~11]{OpenAI2026AreaLaw}.
+Each elementary side selects its unique opposing region, and matching elementary segments select each other
+(\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, prop:two-families, lines 299--316 for
 % choice/contact and lines 299--323 for reciprocal selection,
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% Scoped statements only; all three released declarations independently reviewed.
 
 \begin{tntensors}
     \tndefine{\cell}[3]{ : face, #1 \face #2..#3 \\ \wire #2..#3 }
@@ -41,15 +37,14 @@ elementary segments select each other; see
     In the same notation,
     let $w\in F_{h,\ell_h}$ be a candidate fine-cell index
     at a layer $h\ge k_0$. Then
-    \begin{align}
+    \begin{align*}
         P_{k,z}(i)=(h,w)
         \quad\Longleftrightarrow\quad
         (k,z)\ne(h,w)\ \text{and}\
         e_i\cap\overline{Q_{\ell_h}(w)}
         \text{ contains two distinct points}.
-    \end{align}
-    Here $P_{k,z}(i)=(h,w)$, and $e_i$ with its opposite direction is the half side $e_j$ of $w$ with $P_{h,w}(j)=(k,z)$. The cell
-    $(k,w')$ has two points in common with the upper side of $z$ and is selected there, while $(h,w)$ meets that side in one point only:
+    \end{align*}
+    Below $P_{k,z}(i)=(h,w)$ and $P_{h,w}(j)=(k,z)$. The upper side of $z$ selects $(k,w')$; it meets $(h,w)$ in one point only:
     \begin{tnmath}
         \[ \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ : face, orange \face (4,-4)..(12,4) \\ : face, gray \face (0,4)..(4,8) \\ \wire (4,0), (4,-4), (12,-4), (12,4), (4,4) \\ \wire (0,4), (0,8), (4,8), (4,4) \\ \wire (3.7,.4), (3.7,3.6) : red, > \\ \wire (4.3,3.6), (4.3,.4) : red, > \\ e_i : text, red \at (3,2) \\ e_j : text, red \at (5.1,2) \\
             {(k,z)} : text \at (1.4,2) \\ {(h,w)} : text \at (8.5,0) \\ {(k,w')} : text \at (2,6) \\ : point \at (4,0) \\ : point \at (4,4) } \]
@@ -57,19 +52,9 @@ elementary segments select each other; see
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unique_elementary_side_opponent,thm:area_law_elementary_side_boundary_geometry,thm:area_law_actual_elementary_side_matching,thm:area_law_cell_fan_mark_vertices,thm:area_law_belt_marks_closed_cell,thm:area_law_dyadic_closures}
-    If the candidate is selected, its indexed cell differs from the
-    reference and its closure contains the whole segment. The two
-    elementary endpoints are distinct, so both belong to the contact.
-
-    Conversely, distinct indexed cells with two-point contact have
-    matching elementary segments with reversed endpoints.
-    The candidate segment lies in the closed candidate square:
-    its endpoints belong to that square and the square is convex.
-    Thus the whole reference segment lies in the same closed square.
-    Uniqueness of the opposing region index makes the candidate the
-    selected opponent.
+    If $(h,w)$ is selected, it differs from $(k,z)$ and its closure contains $e_i$, hence two distinct points.
+    Conversely, distinct cells with two-point contact have
+    matching elementary segments with reversed endpoints, so $e_i\subseteq\overline{Q_{\ell_h}(w)}$, and
+    the opposing region index is unique.
 \end{proof}
 
-These results establish reciprocal selection of fine-cell
-opponents; assigning primary indices and colors, constructing the isolated
-stars, and completing the two-family partition are treated separately.

@@ -7,16 +7,15 @@
     \leanok
     At the final scanner parameters, (\ref{eq:density_scale_margins}) holds
     with $r=8\nu=1/125$; the differences of the two sides are
-    \begin{align}
-        -8\nu-(e-\mu+\nu) & =\frac{120499}{500000},\nonumber \\
+    \begin{align*}
+        -8\nu-(e-\mu+\nu) & =\frac{120499}{500000}, \\
         -8\nu-\left(\frac{\omega-(1-\ell-\mu)}4+\nu\right)
                           & =\frac{35697}{200000}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
-    Direct substitution of the exact rational final exponents gives both
-    displayed values.
+    Substitute the final exponents.
 \end{proof}
 
 \begin{lemma}[The selected density at the final parameters]
@@ -30,17 +29,17 @@
     Let $1\leq W\leq n^\omega$ and $a=W/K$, let $z>0$, $d$, $S_t$ and
     $B_{\rm sh}$ satisfy (\ref{eq:rough_budget_hyp}) with
     $e=2\cdot10^{-6}$, let $G\leq C_t(\log n)^{C_l}$, and put
-    \begin{align}
+    \begin{align*}
         B_{\rm rough}
          & =2\log d-\log z+
-        W\left(\frac{B_{\rm sh}}z+1+3nD\log q\right).\notag
-    \end{align}
+        W\left(\frac{B_{\rm sh}}z+1+3nD\log q\right).
+    \end{align*}
     For every real sequence $R_k\to0$ and all sufficiently large $k$,
-    \begin{align}
+    \begin{align*}
         \frac{2(C_1+1)}{Wnm\varepsilon}
         \bigl(B_{\rm rough}+2nm\,GWa^{1/4}+R_k\bigr)
-         & \leq n^{-8\nu}.\notag
-    \end{align}
+         & \leq n^{-8\nu}.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -72,11 +71,11 @@
     physical instance, as follows. Let $n\geq N$, assume the geometric
     hypotheses and scales of Lemma~\ref{thm:arealaw-source-charge-selection},
     in particular $2r_0\leq D$, $1\leq D$ and $4D\leq m$, and
-    \begin{align}
+    \begin{align*}
         S(\Omega_X) & \leq C_en^{1+e_{\mathrm{box}}},                        &
         S(\Omega_{\{0<\mathrm{depth}\leq j\}\cap A})
                     & \leq C_e(nL^{e_{\mathrm{box}}}+n)\quad(0\leq j\leq L).
-    \end{align}
+    \end{align*}
     Then $K\geq1$, and the truncated vector $\widetilde\Omega$ with energy
     $e_t$, its typical set $E$ with $d=|E|$ and mass $z$, and the labels
     $\lambda_k$ of Lemma~\ref{thm:arealaw-source-charge-selection} are fixed
@@ -129,6 +128,5 @@
     $\delta_k$ may be replaced by its upper bound.
 \end{proof}
 
-The manuscript averages over $[\epsilon/2,\epsilon]$ and finally takes
-$\epsilon=n^{-\nu}$. The interval $[n^{-\nu},2n^{-\nu}]$ used here corresponds
-to $\epsilon=2n^{-\nu}$, and the threshold ensures $2n^{-\nu}<1$.
+The source averages over $[\epsilon/2,\epsilon]$ with $\epsilon=n^{-\nu}$; here $\epsilon=2n^{-\nu}$, which is below $1$ above the
+threshold.

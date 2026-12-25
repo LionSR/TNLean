@@ -2,10 +2,7 @@
 \label{sec:area_law_actual_side_matching}
 
 When two fine cells share a side segment, their midpoint subdivisions
-agree on that segment. The theorem below establishes this matching for
-every elementary segment under the subdivision determined by all cell
-corners at or above a fixed layer index $k_0$; see
-\cite[Section~11]{OpenAI2026AreaLaw}.
+agree on it (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, lines 299--306 and 352--356,
 % prop:two-families and geometry:initial-stars,
@@ -29,10 +26,10 @@ corners at or above a fixed layer index $k_0$; see
     Then there is an elementary segment $[a_j,b_j]$ of $Q_{h,w}$
     under its midpoint subdivision relative to $k_0$
     such that
-    \begin{align}
+    \begin{align*}
         s(j) & =s(i)+2\pmod4,       \\
         a_i  & =b_j,\qquad b_i=a_j,
-    \end{align}
+    \end{align*}
     where $s(i)$ and $s(j)$ are their counterclockwise side indices.
     For $s(i)=0$, with $Q_{k,z}$ on the left and the fan triangles over the two segments shaded, the cells have
     equal sides, or one side is divided:
@@ -47,35 +44,18 @@ corners at or above a fixed layer index $k_0$; see
     \uses{thm:area_law_fine_cell_contact,thm:area_law_elementary_side_geometry,def:area_law_actual_side_mask,thm:area_law_elementary_corner_endpoint,thm:area_law_unsplit_side_endpoints,thm:area_law_adjacent_fine_meshes}
     The intersection $\overline{Q_{k,z}}\cap\overline{Q_{h,w}}$ is either
     a full side of each cell or a full side of the smaller cell equal to
-    one half of a side of the larger cell. Because the contact contains
-    two distinct points and two distinct sides of a square meet in at most
-    one point, it determines the facing side of $Q_{k,z}$.
-
-    When the two sides have equal length, they share the same midpoint
-    and therefore the same incident corners at layers $\ge k_0$. If
-    neither is subdivided, the whole sides match; if both are subdivided,
-    the first half of one side matches the second half of the opposite
-    side, and conversely.
-
-    When the cells have unequal sizes, a corner of the smaller cell lies
-    at the midpoint of the larger side. Since the smaller cell belongs to
-    a layer $\ge k_0$, this corner forces the larger side to be subdivided.
+    one half of a side of the larger cell, and it contains two distinct points of only one side of $Q_{k,z}$.
+    If the two sides have equal length, they have the same midpoint, so both are subdivided or neither is: the whole sides
+    match, or the first half of each matches the second half of the other.
+    If the cells have unequal sizes, a corner of the smaller cell lies
+    at the midpoint of the larger side, which is therefore subdivided, since the smaller cell belongs to a layer $\ge k_0$.
     The smaller side is undivided: a corner at its midpoint would lie
     strictly inside the corresponding half of the larger side,
     contradicting the elementary-endpoint bound
     applied to the larger cell (whose layer index is at least $\min(k,h)$
     and whose scale is at least $t_k$, so the late-layer bound holds).
 
-    Hence the whole smaller side matches the corresponding half of the
-    larger side. When $Q_{k,z}$ is the larger cell, contact in two
-    distinct points selects that half, since the two halves meet only at
-    their midpoint. Counterclockwise orientation along opposite facing
-    sides reverses the endpoints, giving $a_i=b_j$ and $b_i=a_j$.
+    Hence the whole smaller side matches a half of the larger one, the half that contains the two distinct points if
+    $Q_{k,z}$ is the larger cell. Facing sides are oriented oppositely, so $a_i=b_j$ and $b_i=a_j$.
 \end{proof}
 
-Lemma~\ref{thm:area_law_elementary_side_opponent} gives an opposing
-closed region for every elementary segment, and
-Lemma~\ref{thm:area_law_unique_elementary_side_opponent} proves that its
-fine-cell or exterior identifier is unique. Consistent region labels
-and the isolated-star construction are established separately in the
-two-family argument.

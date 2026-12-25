@@ -1,8 +1,7 @@
 \section{Separation on the translated quarter mesh}
 \label{sec:area_law_quarter_mesh}
 
-The numerical estimates used in the initial-star argument come from a
-common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
+Near a mark all marks lie on one translated lattice \cite[Section~11]{OpenAI2026AreaLaw}.
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 352--359.
 
@@ -14,9 +13,9 @@ common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
     Let $C_0\ge2$ and $k\ge50{,}000{,}000$, and put $t_k=2^{\ell_k}$.
     If $x\in\overline{D_k}$, $y\in\overline{D_h}$, and the layer
     indices differ by at least two, then
-    \begin{align}
+    \begin{align*}
         \|x-y\|_\infty & \ge16t_k.
-    \end{align}
+    \end{align*}
     The threshold is uniform in the finite endpoint set and origin.
 \end{lemma}
 \begin{proof}\leanok
@@ -34,9 +33,9 @@ common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
     Let $C_0\ge2$ and $k\ge50{,}000{,}000$. If
     $x\in\overline{D_k}$, $y\in\overline{D_h}$ and
     $\|x-y\|_\infty<10t_k$, then
-    \begin{align}
+    \begin{align*}
         h & \le k+1, & k & \le h+1.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_local_layer_exclusion}
@@ -49,9 +48,9 @@ common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
     \lean{TNLean.PEPS.AreaLaw.Geometry.affineMesh}
     \leanok
     For $o\in\mathbb R^2$ and $q\in\mathbb R$, define
-    \begin{align}
+    \begin{align*}
         \mathcal M(o,q) & =\{o+qz:z\in\mathbb Z^2\}.
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Belt marks lie on the quarter mesh]
@@ -61,12 +60,17 @@ common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
     \uses{def:area_law_affine_mesh,def:area_law_belt_marks}
     Let $j,\ell$ be nonnegative integers with $\ell\le j+1$.
     For every finite cell-index set $F$,
-    \begin{align}
+    \begin{align*}
         M_j(F) & \subseteq\mathcal M(o,2^\ell/4).
-    \end{align}
+    \end{align*}
     In particular, cells of sides $t/2$, $t$ and $2t$, where
     $t=2^\ell$ and $\ell\ge1$, have all their marks on the same
-    mesh $\mathcal M(o,t/4)$.
+    mesh $\mathcal M(o,t/4)$:
+    \begin{tnmath}
+    \[ \graph[gap=.9]{ : face, blue \face (0,0)..(8,8) \\ : face, orange \face (8,4)..(12,8) \\ : face, green \face (8,2)..(10,4) \\ \wire (x,-1), (x,9) : gray \for x=-1..13 \\ \wire (-1,y), (13,y) : gray \for y=-1..9 \\
+    \wire (0,0)..(8,8) \\ \wire (8,4), (12,4), (12,8), (8,8) \\ \wire (8,2), (10,2), (10,4) \\ : point, size=.3 \at (4*x,4*y) \for x=0..2, y=0..2 \\ : point, size=.3 \at (8+2*x,4+2*y) \for x=1..2, y=0..2 \\ : point, size=.3 \at (8,6) \\ : point, size=.3 \at (8+x,2+y) \for x=0..2, y=0..1 \\ : point, size=.3 \at (9,4) \\
+    : point, red, size=.4 \at (0,0) \\ o : text, red \at (-.5,-.5) \\ 2t : span, above, pad=0 \on (0,9)..(8,9) \\ t : span, above, pad=0 \on (8,9)..(12,9) \\ t/2 : span, below, pad=0 \on (8,-1)..(10,-1) \\ t/4 : span, below, pad=0 \on (1,-1)..(2,-1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     A mark of a cell of side $2^j$ is $o+2^j(z+e/2)$, where
@@ -81,15 +85,12 @@ common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
     \leanok
     \uses{def:area_law_affine_mesh}
     If $q>0$ and $x,y\in\mathcal M(o,q)$ are distinct, then
-    \begin{align}
+    \begin{align*}
         \|x-y\|_\infty & \ge q.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    At least one coordinate of the integer vectors indexing $x$ and
-    $y$ differs. Its difference has absolute value at least one, so
-    the corresponding coordinate difference of $x$ and $y$ has
-    absolute value at least $q$.
+    The integer vectors of $x$ and $y$ differ by at least one in some coordinate.
 \end{proof}
 
 \begin{lemma}[Clearance from a nonincident allowed line]
@@ -100,18 +101,15 @@ common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
     Suppose $q>0$ and $u,v,x\in\mathcal M(o,q)$. Let $L$ be the
     affine span of $u,v$. Suppose either $u=v$, or $L$ has slope
     $0$, $\infty$, $1$ or $-1$. If $x\notin L$, then
-    \begin{align}
+    \begin{align*}
         \|x-y\|_\infty & \ge q/2\qquad(y\in L).
-    \end{align}
+    \end{align*}
     Thus on a quarter mesh the clearance is at least $t/8$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_affine_mesh_point_separation}
-    If $u=v$, use the point-separation bound. Otherwise, the supporting
-    line has a constant coordinate, coordinate sum or coordinate
-    difference. Its value at a missing mesh point differs from the
-    line's value by a nonzero integer multiple of $q$. A coordinate
-    difference is bounded by the sup distance; a difference of sums
-    or differences is bounded by twice that distance. The result follows.
+    If $u=v$, use the point-separation bound. Otherwise $f=x_1$, $x_2$, $x_1+x_2$ or $x_1-x_2$ is constant on $L$, and
+    $f(x)$ differs from this value by a nonzero integer multiple of $q$, while
+    $|f(x)-f(y)|\le2\|x-y\|_\infty$.
 \end{proof}
 

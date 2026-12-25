@@ -2,9 +2,7 @@
 \label{sec:area_law_dummy_run_interfaces}
 
 The initial dummy region has label $k_0-1$ modulo two in
-\cite[Section~11]{OpenAI2026AreaLaw}. The results below pass from
-a contact with this region to the elementary perimeter assignment and
-then to the label of an entire belt run. Write $N_0=N_{k_0}$ for the
+\cite[Section~11]{OpenAI2026AreaLaw}, so every belt run that touches it has label $k_0$. Write $N_0=N_{k_0}$ for the
 half-open initial neighborhood and $\ell_k$ for the fine exponent at
 layer $k$.
 
@@ -46,11 +44,10 @@ layer $k$.
     Let $k\ge k_0$ and let $z\in F_{k,\ell_k}$ be a fine-cell index.
     Choose any optional midpoint subdivision of its sides. Every resulting
     fan triangle $P_i$, with elementary base $e_i$, satisfies
-    \begin{align}
+    \begin{align*}
         P_i\cap\overline{N_0}=e_i\cap\overline{N_0}.
-    \end{align}
-    For a cell to the right of $N_0$ (red), a triangle over the left side has its whole base in common with
-    $\overline{N_0}$, and one over the upper side only a corner:
+    \end{align*}
+    The base meets $\overline{N_0}$ in all its points or in a corner:
     \begin{tnmath}
         \[ \graph[gap=1.1]{ : face, red \face (-2,-1)..(0,4) \\ : face, blue \face (0,0), (0,3), (1.5,1.5) \\ \wire (0,-1), (0,0) \\ \wire (0,3), (0,4) \\ \wire (0,0), (3,0), (3,3), (0,3) \\ \wire (0,0), (3,3) \\ \wire (0,3), (3,0) \\ \wire (0,0), (0,3) : red, heavy \\ : point, red \at (0,3*y) \for y=0..1 \\
             N_0 : text \at (-1.2,1.5) \\ P_i : text \at (.6,1.5) \\ e_i : text, red \at (-.4,2) } \qquad\qquad
@@ -60,13 +57,9 @@ layer $k$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dummy_layer_disjoint,thm:area_law_cell_fan_cover,thm:area_law_fan_own_side_contact,thm:area_law_unsplit_side_endpoints}
-    The open interior
-    of the reference fine cell is disjoint from $N_0$ and hence from
-    $\overline{N_0}$. Any point of $P_i\cap\overline{N_0}$ belongs to the
-    closed reference square and therefore lies on its boundary, which is
-    the union of its four sides; the own-side contact identity
-    then places the point on $e_i$. The reverse inclusion follows from
-    $e_i\subseteq P_i$.
+    The interior of the fine cell is disjoint from $N_0$ and hence from
+    $\overline{N_0}$. So a point of $P_i\cap\overline{N_0}$ lies on one of the four sides of the cell, and by the own-side
+    contact identity on $e_i$.
 \end{proof}
 
 \begin{lemma}[Opposite dummy parity along a belt-run contact]
@@ -80,8 +73,7 @@ layer $k$.
     a closed segment with distinct endpoints lies in both the run region
     and $\overline{N_0}$, then every constituent triangle of $R$ has label
     $k_0\ne k_0-1$ modulo two.
-    For even $k_0$, label $0$ blue and label $1$ orange, a belt cell in a corner of $N_0$, with a primary region of label $0$
-    above and the next belt cell on the right, has a run $R$ of three triangles with label $k_0$:
+    For even $k_0$ and a belt cell in a corner of $N_0$, with label $0$ blue and label $1$ orange,
     \begin{tnmath}
         \[ \graph[gap=1.4]{ : face, orange, pale \face (-2,-2), (4.5,-2), (4.5,0), (0,0), (0,4.5), (-2,4.5) \\ : face, blue, pale \face (0,3)..(4.5,4.5) \\ : face, blue \face (0,0), (3,0), (3,3), (1.5,1.5), (0,3) \\ : face, orange \face (0,3), (3,3), (1.5,1.5) \\
             \wire (0,4.5), (0,2.4) \\ \wire (0,.6), (0,0), (4.5,0) \\ \wire (4.5,3), (0,3), (1.5,1.5), (3,3), (3,0) \\ \wire (0,0), (1.5,1.5), (3,0) : dashes, gray \\ \wire (0,.6), (0,2.4) : red, heavy \\ : point, size=.3, red \at (0,1.5+.9*s) \for s=-1,1 \\
@@ -90,13 +82,9 @@ layer $k$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_fan_dummy_contact,thm:area_law_elementary_open_dummy_contact,thm:area_law_belt_fan_dummy_color,thm:area_law_fan_run_color}
-    Since the shared segment has infinitely many points and the fan has
-    finitely many elementary endpoints, the shared segment contains a point $x$
-    that is not an elementary endpoint and lies in some constituent
-    triangle $P_i$ of $R$. Because $P_i\cap\overline{N_0}=e_i\cap\overline{N_0}$,
+    The shared segment is infinite, so it contains a point $x$ of some triangle $P_i$ of $R$ that is not an elementary
+    endpoint. Because $P_i\cap\overline{N_0}=e_i\cap\overline{N_0}$,
     $x$ lies on the open base
-    segment $(a_i,b_i)$ of $P_i$, which gives $e_i\subseteq\overline{N_0}$.
-    The dummy-contact color rule assigns $P_i$ label $k_0$
-    modulo two, and constancy of color along a run extends this
-    label to every triangle in $R$.
+    segment $(a_i,b_i)$, which gives $e_i\subseteq\overline{N_0}$.
+    The dummy-contact color rule gives $P_i$ the label $k_0$, which is constant along $R$.
 \end{proof}

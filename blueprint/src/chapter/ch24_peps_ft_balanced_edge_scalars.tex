@@ -9,18 +9,14 @@
         \\ #2_1 \at #1.(190:3.2) \\ #2_2 \at #1.(235:3.2) \\ #2_n \at #1.(350:3.2) }
 \end{tntensors}
 
-The edge gauges are determined only up to a scalar on each edge. The residual
-freedom is the balanced edge scalars: a nonzero scalar $c_e$ on every edge,
-whose endpoint readings $c_{v,e}$ multiply to one around each vertex,
-$\prod_{e\ni v}c_{v,e}=1$. With $c_k=c_{v,e_k}$ on the incident edges $e_1,\ldots,e_n$,
+The edge gauges are determined only up to balanced edge scalars: a nonzero scalar $c_e$ on every edge,
+whose endpoint readings $c_{v,e}$ multiply to one around each vertex. With $c_k=c_{v,e_k}$ on the incident edges
+$e_1,\ldots,e_n$,
 \begin{tnmath}
     \[ \tn{ \dressed{A_v}{c} } = \tn{ A_v : node, (0,1.2)=\sigma, (190:1.4)=e_1, (235:1.4)=e_2, (350:1.4)=e_n \\ "$\cdots$" \at (1.35,.2) }\,,
         \qquad \prod_{e\ni v}c_{v,e}=1. \]
 \end{tnmath}
-Two gauge families related by such an assignment give the same gauge
-equivalence, which is the precise sense in which the gauges of the Fundamental
-Theorem are unique: modulo balanced edge scalars, not modulo a single global
-constant.
+The gauges of the Fundamental Theorem are unique modulo these scalars, not modulo a single global constant.
 
 \begin{definition}[Gauge equivalence modulo balanced edge scalars]%
     \label{def:GaugeEquivModEdgeScalars}
@@ -103,12 +99,10 @@ constant.
     \leanok
     \uses{def:GaugeEquivModEdgeScalars}
     For every edge-gauge family $X$, $X\sim_{\mathrm{bal}}X$ via $c_e=1$.
-
-\end{lemma}
-\begin{proof}\leanok
-    With $c_e=1$, $c_{v,e}=1$, $X_{v,e}=c_{v,e}X_{v,e}$, and
-    $\prod_{e\ni v}c_{v,e}=1$.
-\end{proof}
+    \end{lemma}
+    \begin{proof}\leanok
+    Here $c_{v,e}=1$ for all $v\in e$.
+    \end{proof}
 
 \begin{lemma}[Symmetry of balanced edge-scalar equivalence]%
     \label{thm:GaugeEquivModEdgeScalars_symm}
@@ -221,11 +215,7 @@ constant.
 \end{proof}
 
 \begin{remark}
-    The local left inverse $\Psi_v$, the realization map $T \mapsto O_T$,
-    the split at one incident edge, and the partition
-    $V = \{u\} \sqcup (V \setminus \{u,v\}) \sqcup \{v\}$ provide the local
-    structure for the edge-centered reduction of
-    \cite[Section~3]{Molnar2018NormalPEPS}. The local gauge then follows from
-    comparison with the corresponding three-site injective chain, with uniqueness
-    determined modulo balanced edge scalars.
+    The edge-centered reduction of \cite[Section~3]{Molnar2018NormalPEPS} compares the network with the three-site injective
+    chain of the partition $V = \{u\} \sqcup (V \setminus \{u,v\}) \sqcup \{v\}$, by the local left inverse $\Psi_v$ and the
+    realization map $T \mapsto O_T$. It gives the local gauge, unique modulo balanced edge scalars.
 \end{remark}
