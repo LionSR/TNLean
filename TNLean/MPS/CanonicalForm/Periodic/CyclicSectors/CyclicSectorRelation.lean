@@ -12,12 +12,12 @@ public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import QICLean.Channel.Irreducible.Basic
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Kraus.BlockingTransfer
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Basic
 import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Channel.Irreducible.AdjointFamily
 
 /-!
 # Cyclic-sector relations for blocked tensors
@@ -128,51 +128,15 @@ lemma adjointTransferMap_pow_fixes_cyclic_projection
 adjoint transfer map:
 `Kraus.mapLM (fun j => (Kraus.block A m j)ᴴ) X = ((Kraus.mapLM (fun i => (A i)ᴴ))^m) X`
 
-This is proved by passing to Frobenius adjoints. First,
-`Kraus.mapLM (fun i => (A i)ᴴ) = (Kraus.mapLM A).adjoint`, and likewise for the blocked
-family `Kraus.block A m`. Second, `Kraus.mapLM (Kraus.block A m) = (Kraus.mapLM A)^m` by
-`Kraus.transferMap_block`. Finally, adjoint commutes with powers, so
-`((Kraus.mapLM A)^m).adjoint = ((Kraus.mapLM A).adjoint)^m`. -/
+This is the trace adjoint of `Kraus.transferMap_block`. -/
 theorem transferMap_adjoint_blocked_eq_pow
     {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (m : ℕ) (X : MatrixAlg D) :
     Kraus.mapLM (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) X =
       ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X := by
-  classical
-  have hM : (1 : Matrix (Fin D) (Fin D) ℂ).PosDef := Matrix.PosDef.one
-  let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM
-  let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
-  let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (Fin D) (n := Fin D) (𝕜 := ℂ) 1 hM.posSemidef
-  have hBlockedAdj :
-      Kraus.mapLM (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) =
-        (Kraus.mapLM (Kraus.block A m)).adjoint := by
-    simpa using
-      (Kraus.mapLM_conjTranspose_eq_adjoint (K := Kraus.block A m))
-  have hAdj :
-      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) =
-        (Kraus.mapLM (ι := α) (n := Fin D) A).adjoint := by
-    simpa using
-      (Kraus.mapLM_conjTranspose_eq_adjoint (K := A))
-  have hPowAdj :
-      ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) =
-        (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m).adjoint) := by
-    rw [hAdj]
-    have hpow : (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m).adjoint) =
-        ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) ^ m := by
-      simpa only [LinearMap.star_eq_adjoint] using
-        (star_pow (x := Kraus.mapLM (ι := α) (n := Fin D) A) (n := m))
-    simpa using hpow.symm
-  calc
-    Kraus.mapLM (ι := (Fin m → α)) (n := Fin D) (fun j => (Kraus.block A m j)ᴴ) X
-        = ((Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-            (Kraus.block A m)).adjoint) X := by
-            rw [hBlockedAdj]
-    _ = (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m).adjoint) X := by
-          rw [Kraus.transferMap_block]
-    _ = ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X := by
-          rw [← hPowAdj]
+  have h := congrArg Matrix.traceAdjointMap (Kraus.transferMap_block A m)
+  simp only [Matrix.traceAdjointMap_pow,
+    Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose] at h
+  exact LinearMap.congr_fun h X
 
 /-- **Cyclic sector decomposition for a blocked periodic tensor.**
 
