@@ -92,6 +92,29 @@ tactic once it lands), `exists_long_interval_fourthOrder_soft_ld_word_family`,
 `exists_five_region_independent_low_energy_targets_of_residual_budget_at_error` (already factored;
 its two perturbation calls take different arguments).
 
+## `EnergyEstimate`
+
+The cost files are left to the rewrite of the cost estimates. No statement and no conclusion
+changes; the counterexample files keep their statements.
+
+| Proof | Change |
+|---|---|
+| `exists_soft_parent_structure` | the unit-vector norm is QICLean `EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct`; the eigenvector equation is `congrArg (WithLp.toLp 2)`; the final product bound is `gcongr` |
+| `exists_native_soft_parent_energy_bound` | one private `mulVec_eq_add_smul_of_sub_smul_one` for two identical shifts; one membership term for the support chain |
+| `exists_native_soft_word_compressed_energy_estimate_of_precision` | transports become `▸` and `rwa` |
+| `exists_native_regional_compressed_energy_estimate` | the placed lower bound is QICLean `ManyBody.posSemidef_place` and `ManyBody.place_apply_cutEquiv_symm` |
+| `eigenvalues_last_eq_leastCompressedEnergy`, `regionalEnergyChain_norm_gt` | `re ⟪y, A y⟫ ≤ ‖A‖ ‖y‖²` is QICLean `ContinuousLinearMap.re_inner_apply_le_mul_norm_sq` |
+| `exists_soft_word_node_energy_update_of_precision` | an unused hypothesis and two inlined steps |
+| `restrictedEnergyCounterexample_soft_gt_half`, `_spectral_properties`, `_approx_gt_half` | the diagonal operator norm is Mathlib's `Matrix.l2_opNorm_diagonal`; shorter `calc` and diagonal rewriting |
+| `IsRegionalEnergyOperator.exists_compressed_energy` | `norm_sub_le` and one closing term |
+
+Read and not shortened: `middle_soft_parent_cap` (compact), the `change` steps of
+`exists_soft_parent_structure` (the unfolded forms do not unify), the explicit constants such as
+`768 (1 + log 12) + 4 ell + 14 ≤ D` (for the polynomial-growth tactic),
+`regionalEnergyChain_spectral_properties` (case analysis), the recursion proofs in
+`BalancedRegionalEnergy` and the wrapper `exists_native_soft_word_compressed_energy_estimate`. The
+same unit-vector step recurs in `SoftTruncation/SoftFamilyResiduals.lean`, outside this pass.
+
 ## Left for later
 
 - `affine_diagonal_spectral_properties` would follow from QICLean

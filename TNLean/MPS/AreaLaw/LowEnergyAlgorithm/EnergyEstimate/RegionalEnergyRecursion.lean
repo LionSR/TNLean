@@ -284,13 +284,9 @@ theorem IsRegionalEnergyOperator.exists_compressed_energy {hlr : l ≤ r} {hrL :
   have hCnorm : ‖C‖ ≤ 288 := by
     have hz : |z| ≤ 144 := hZ.isHermitian.abs_minEigenvalue_le_norm.trans hnorm
     have hPn : ‖P‖ ≤ 144 := (ManyBody.norm_placeAlong _ _).trans_le hnorm
-    calc ‖C‖ ≤ ‖P‖ + ‖(z : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)‖ :=
-          _root_.norm_sub_le _ _
-      _ ≤ 144 + 144 := by
-          refine add_le_add hPn ?_
-          rw [norm_smul, norm_one, mul_one, Complex.norm_real, Real.norm_eq_abs]
-          exact hz
-      _ = 288 := by norm_num
+    refine (_root_.norm_sub_le _ _).trans ?_
+    rw [norm_smul, norm_one, mul_one, Complex.norm_real, Real.norm_eq_abs]
+    linarith only [hz, hPn]
   have hGne : G ≠ ⊥ := by
     simpa only [add_zero] using hH.spectralSpanLE_minEigenvalue_add_ne_bot le_rfl
   have hZi : (onInterval hlr hrL Z).IsHermitian :=
@@ -305,11 +301,7 @@ theorem IsRegionalEnergyOperator.exists_compressed_energy {hlr : l ≤ r} {hrL :
     (by linarith only [hen.1]) (by rw [hplace]; exact hC) (by rw [hplace]; exact hCnorm)
     (by rw [hplace]; exact hGenergy) hdelta0 (by linarith only [hdelta]) S hS
   have hcb := compressed_energy_budget hen.1 hen.2 hdelta
-  refine ⟨n, hn, ?_, ?_⟩
-  · change eM - 1 / 2 < p + _
-    linarith only [hlo, hen.2]
-  · change p + _ < eM + 9 / 2
-    linarith only [hhi, hcb]
+  exact ⟨n, hn, by linarith only [hlo, hen.2], by linarith only [hhi, hcb]⟩
 
 /-- The energies of two adjacent intervals add up to that of their union, up to the one bond
 between them. ALVV, arXiv:1602.08828v2, proof of `t:alg1`, lines 1805–1807. -/
