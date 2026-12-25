@@ -131,6 +131,30 @@ theorem commute_regionOp (h : IsSymmetricCutFactorization u a b r r' ε U U' K�
 
 end IsSymmetricCutFactorization
 
+open groupCohomology ScalarCohomology in
+/-- Two projective representations whose factor systems satisfy the coboundary relation have the
+same class in `H²(G, ℂˣ)`. -/
+theorem H2π_eq_of_exists_factor_eq {G : Type} [Group G] (hD : 0 < D) (hD' : 0 < D')
+    {ω ω' : ScalarCocycle G} (ρ : ProjectiveRepresentation (D := D) ω)
+    (ρ' : ProjectiveRepresentation (D := D') ω')
+    (h : ∃ c : G → ℂ, (∀ g, c g ≠ 0) ∧ ∀ g k, c g * c k * (ω (k⁻¹, g⁻¹) : ℂ) =
+      (ω' (k⁻¹, g⁻¹) : ℂ) * c (g * k)) :
+    H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)) =
+      H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ' hD')) := by
+  obtain ⟨c, hc, hcω⟩ := h
+  apply (H2π_eq_iff_isMulCoboundary₂_div _ _).mpr
+  apply (isMulCoboundary₂_div_iff _ _).mpr
+  refine ⟨fun g ↦ (Units.mk0 (c g⁻¹) (hc _))⁻¹, fun g k ↦ ?_⟩
+  have e := hcω k⁻¹ g⁻¹
+  simp only [inv_inv, ← _root_.mul_inv_rev] at e
+  have h1 := hc g⁻¹
+  have h2 := hc k⁻¹
+  have h3 := hc (g * k)⁻¹
+  apply Units.val_injective
+  simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.val_mk0]
+  field_simp
+  linear_combination e
+
 namespace IsSymmetricQuasiLocalTransform
 
 /-- **The coboundary relation of two states related by symmetric quasi-local unitaries.** Let `A`
@@ -291,23 +315,11 @@ theorem cohomologousTo {G : Type} [Group G] {A : MPSTensor d D} {B : MPSTensor d
       H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ' hD')) := by
   have : NeZero D := ⟨hD.ne'⟩
   have : NeZero D' := ⟨hD'.ne'⟩
-  obtain ⟨c, hc, hcω⟩ := exists_factor_eq hA hB huu (χ := χ) (χ' := χ') (V := fun g ↦ ρ.X g⁻¹)
-    (W := fun g ↦ ρ'.X g⁻¹) (ω := fun g k ↦ (ω (k⁻¹, g⁻¹) : ℂ))
+  exact H2π_eq_of_exists_factor_eq hD hD' ρ ρ' (exists_factor_eq hA hB huu (χ := χ) (χ' := χ')
+    (V := fun g ↦ ρ.X g⁻¹) (W := fun g ↦ ρ'.X g⁻¹) (ω := fun g k ↦ (ω (k⁻¹, g⁻¹) : ℂ))
     (ω' := fun g k ↦ (ω' (k⁻¹, g⁻¹) : ℂ)) (fun g ↦ funext (hρ g))
     (fun g k ↦ by rw [_root_.mul_inv_rev]; exact ρ.map_mul _ _) (fun g ↦ funext (hρ' g))
-    (fun g k ↦ by rw [_root_.mul_inv_rev]; exact ρ'.map_mul _ _) h
-  apply (H2π_eq_iff_isMulCoboundary₂_div _ _).mpr
-  apply (isMulCoboundary₂_div_iff _ _).mpr
-  refine ⟨fun g ↦ (Units.mk0 (c g⁻¹) (hc _))⁻¹, fun g k ↦ ?_⟩
-  have e := hcω k⁻¹ g⁻¹
-  simp only [inv_inv, ← _root_.mul_inv_rev] at e
-  have h1 := hc g⁻¹
-  have h2 := hc k⁻¹
-  have h3 := hc (g * k)⁻¹
-  apply Units.val_injective
-  simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.val_mk0]
-  field_simp
-  linear_combination e
+    (fun g k ↦ by rw [_root_.mul_inv_rev]; exact ρ'.map_mul _ _) h)
 
 end IsSymmetricQuasiLocalTransform
 

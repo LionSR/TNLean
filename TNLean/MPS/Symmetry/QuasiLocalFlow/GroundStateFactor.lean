@@ -10,6 +10,7 @@ public import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeOperatorEstimates
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateFlow
 import QICLean.Analysis.Metric.ShortChains
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateEdgeOperators
 
 /-!
@@ -23,10 +24,10 @@ neighbourhoods. No matrix product form of `ψ` is assumed.
 
 Along a continuous path of gapped symmetric interactions these factor systems change by a
 coboundary, up to an error that is a stretched exponential in the radius times a power of the length
-of the ring. The path may have infinite length. On a ring of `N` sites it is replaced by a chain of points
-with consecutive distances of order `1 / N`; the number of points is bounded by a power of `N`, and
-the spectral flow of each short segment carries the edge operators of one ground state to those of
-the next.
+of the ring. The path may have infinite length. On a ring of `N` sites it is replaced by a chain of
+points with consecutive distances of order `1 / N`; the number of points is bounded by a power of
+`N`, and the spectral flow of each short segment carries the edge operators of one ground state to
+those of the next.
 
 ## Main definitions
 
@@ -109,6 +110,40 @@ theorem IsGappedRingState.exists_symmetry_apply_eq_smul [NeZero N] {J δ : ℝ}
   rw [hline] at h2
   obtain ⟨χ, hχ⟩ := Submodule.mem_span_singleton.mp h2
   exact ⟨χ, hχ.symm⟩
+
+/-- The unit vectors that span the ground space of the same Hamiltonian differ by a phase. -/
+theorem IsGappedRingState.exists_eq_smul [NeZero N] {J δ : ℝ} (hδ : 0 ≤ δ)
+    {h : MPOTensor.ChainOperator d 2} {ψ φ : EuclideanSpace ℂ (Fin N → Fin d)}
+    (hψ : IsGappedRingState J δ h ψ) (hφ : IsGappedRingState J δ h φ) :
+    ∃ θ : ℂ, ‖θ‖ = 1 ∧ ψ = θ • φ := by
+  obtain ⟨E, hE, hline⟩ := hψ.gapped
+  obtain ⟨E', hE', hline'⟩ := hφ.gapped
+  have hH := Interaction.isHermitian_hamiltonian
+    (Interaction.isHermitian_translationInvariant_term (N := N) hψ.isHermitian)
+  have h1 := abs_sub_le_of_isGapped hH hH hδ hE hE'
+  rw [sub_self, norm_zero] at h1
+  have h2 : E = E' := by linarith [abs_nonpos_iff.mp h1]
+  have h3 : ψ ∈ Submodule.span ℂ {φ} := by
+    rw [← hline', ← h2, hline]
+    exact Submodule.mem_span_singleton_self ψ
+  obtain ⟨θ, hθ⟩ := Submodule.mem_span_singleton.mp h3
+  refine ⟨θ, ?_, hθ.symm⟩
+  have h4 := hψ.norm_eq_one
+  rwa [← hθ, norm_smul, hφ.norm_eq_one, mul_one] at h4
+
+/-- A factor system does not depend on the phase of the state. -/
+private theorem IsEdgeFactor.smul {u : G →* unitaryGroup (Fin d) ℂ} {ψ : MPVSpace (Fin d) N}
+    {a b : Fin N} {r : ℕ} {ε : ℝ} {ω : G → G → ℂ} {θ : ℂ} (hθ : ‖θ‖ = 1)
+    (h : IsEdgeFactor u ψ a b r ε ω) : IsEdgeFactor u (θ • ψ) a b r ε ω := by
+  obtain ⟨L, R, h⟩ := h
+  refine ⟨L, R, h.left_mem, h.right_mem, h.norm_left_le, h.norm_right_le, h.norm_factor,
+    fun g ↦ ?_, fun g k ↦ ?_⟩
+  · simp only [map_smul]
+    rw [← smul_sub, norm_smul, hθ, one_mul]
+    exact h.apply_le g
+  · simp only [map_smul]
+    rw [smul_comm (ω g k), ← smul_sub, norm_smul, hθ, one_mul]
+    exact h.mul_le g k
 
 /-- **Correlations between the two ends of an arc.** -/
 theorem exists_hasCorrelations_ballAlgebra (d : ℕ) {J δ : ℝ} (hδ : 0 < δ) :
@@ -296,7 +331,8 @@ private theorem IsEdgeFactor.factorClose {u : G →* unitaryGroup (Fin d) ℂ}
   exact IsEdgeFamily.factorClose hψ (arcSymmetry_mem_unitary u a b)
     (fun g P hP ↦ arcSymmetry_conj_mem_ballAlgebra u a b a r g hP) hL hL'
 
-private theorem IsEdgeFactor.mono {u : G →* unitaryGroup (Fin d) ℂ}
+/-- A factor system for larger balls and a larger error. -/
+theorem IsEdgeFactor.mono {u : G →* unitaryGroup (Fin d) ℂ}
     {ψ : MPVSpace (Fin d) N} {a b : Fin N} {r r' : ℕ} {ε ε' : ℝ} {ω : G → G → ℂ}
     (h : IsEdgeFactor u ψ a b r ε ω) (hr : r ≤ r') (hε : ε ≤ ε') :
     IsEdgeFactor u ψ a b r' ε' ω :=
@@ -358,10 +394,10 @@ private theorem exists_factorClose_step (d : ℕ) {J δ : ℝ} (hδ : 0 < δ) :
 /-- **Factor systems of ground states along a continuous gapped symmetric path.** On an even ring of
 `N` sites let `h s`, `0 ≤ s ≤ 1`, be a continuous path of two-site interactions of norm at most `J`
 whose Hamiltonians have a gap at least `δ`, and let `ψ` be the unique ground state at `s = 0`. Then
-the ground state `ψ'` at `s = 1` is unique, and for every on-site symmetry of the path the factor
-systems of the edge operators of `ψ` and `ψ'` on balls of radius `r` differ by a coboundary up to
-`C (N + 1)^m √(ε + e^{-c r^α})`, if the edge operators are given up to the error `ε`. The constants
-depend only on `d`, `J` and `δ`, and not on the path or on its length.
+the ground state at `s = 1` is unique. If it is `ψ'`, then for every on-site symmetry of the path
+the factor systems of the edge operators of `ψ` and `ψ'` on balls of radius `r` differ by a
+coboundary up to `C (N + 1)^m √(ε + e^{-c r^α})`, if the edge operators are given up to the error
+`ε`. The constants depend only on `d`, `J` and `δ`, and not on the path or on its length.
 
 This is a quantitative form, on a finite ring, of the invariance stated in arXiv:1010.3732,
 Section II.F, for the paths of Section II.C.1. -/
@@ -373,8 +409,9 @@ theorem exists_factorClose_of_continuousOn (d : ℕ) [NeZero d] {J δ : ℝ} (hJ
       (∀ s ∈ Icc (0 : ℝ) 1, ∃ E,
         IsGapped (Interaction.translationInvariant N (h s)).hamiltonian E δ) →
       ∀ {ψ : EuclideanSpace ℂ (Fin N → Fin d)}, IsGappedRingState J δ (h 0) ψ →
-      ∃ ψ' : EuclideanSpace ℂ (Fin N → Fin d), IsGappedRingState J δ (h 1) ψ' ∧
-        ∀ {G : Type w} [Group G] {u : G →* unitaryGroup (Fin d) ℂ},
+      (∃ ψ' : EuclideanSpace ℂ (Fin N → Fin d), IsGappedRingState J δ (h 1) ψ') ∧
+        ∀ {ψ' : EuclideanSpace ℂ (Fin N → Fin d)}, IsGappedRingState J δ (h 1) ψ' →
+          ∀ {G : Type w} [Group G] {u : G →* unitaryGroup (Fin d) ℂ},
           (∀ s ∈ Icc (0 : ℝ) 1, IsSymmetricInteraction u (h s)) → ∀ (a b : Fin N) (r : ℕ),
           a.val + K * (r + 1) ≤ b.val → b.val + K * (r + 1) ≤ a.val + N → b.val + r < N →
           ∀ {ω ω' : G → G → ℂ} {ε : ℝ}, IsEdgeFactor u ψ a b r ε ω →
@@ -450,7 +487,9 @@ theorem exists_factorClose_of_continuousOn (d : ℕ) [NeZero d] {J δ : ℝ} (hJ
       linarith
   obtain ⟨φ, hφ, hfin⟩ := hind k le_rfl
   rw [htk] at hφ
-  refine ⟨φ, hφ, fun {G _ u} hu a b r hab hba hb {ω ω' ε} hω hω' ↦ ?_⟩
+  refine ⟨⟨φ, hφ⟩, fun {ψ'} hψ' {G _ u} hu a b r hab hba hb {ω ω' ε} hω hω'' ↦ ?_⟩
+  obtain ⟨θ, hθ, rfl⟩ := hφ.exists_eq_smul hδ.le hψ'
+  have hω' := hω''.smul hθ
   have hε : 0 ≤ ε := by
     obtain ⟨L, R, hLR⟩ := hω
     exact (norm_nonneg _).trans (hLR.apply_le 1)
