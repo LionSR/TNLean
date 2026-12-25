@@ -14,6 +14,14 @@ different constants. Each such argument is now stated once and cited.
   compression to a regional subspace. A regional subspace that is viable for the ground space
   gives a subspace of the chain close to it. Three energy estimates wrote out this transport in
   the tensor coordinates of the region.
+- `trimRadius_budget_le` and `isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound`
+  (`LowDensity/AffineFilterTrimConvergence.lean`). The trimming radius `ζ / (D √(L + 1))`
+  keeps the per-step leakage within `2 ζ`. A rank-bounded full-interval span consists of open
+  matrix product states of bond `count ⌈count / ξ²⌉`. Both the low-density and the
+  degenerate-ground filter-and-trim refinements proved both steps; the second lemma was private
+  to the degenerate-ground file and the private `sqrt_trim_count_le` went into the first.
+- The Ritz energy step of the degenerate-ground refinement cites the QICLean scalar-shift
+  identity `Matrix.re_inner_toEuclideanCLM_sub_real_smul_one` instead of reproving it.
 
 The hypothesis `2 ≤ D` of `exists_native_soft_word_compressed_energy_estimate_of_precision` and
 `exists_soft_word_node_energy_update_of_precision` follows from `50 ℓ² ≤ D` and `21 ≤ ℓ`. It is
