@@ -2045,14 +2045,16 @@ $A$ along $w$.
 
     \emph{Conclusions.} Squaring (\ref{eq:ldp_depth_contradiction}) gives
     $N\le C_1\Delta\,e^{2(s'-1)/\xi}$, and
-    $e^{2(s'-1)/\xi}\le e^{2(s_0+L+1)/\xi}e^{4T/\xi}$, which is (1). For (2),
-    with $b=4/\xi$, the bound $T_N\le\log N/(2(b+1))$ for large $N$ gives
-    $C(T_N+1)e^{b(T_N+1)}\le Ce^{b+1}\sqrt N<N$ and $B(T_N+1)\le N$, so
-    $\lvert\braket{\phi_N}{\psi_N}\rvert<1/2$ by (1). For (3), taking
+    $e^{2(s'-1)/\xi}\le e^{2(s_0+L+1)/\xi}e^{4T/\xi}$, which is (1). For (3), taking
     logarithms in (1) when $N\ge B(T+1)$ and using
     $\ln N\le\ln(B+1)+\ln(T+1)$ otherwise gives
     $\ln N\le\lvert\ln C\rvert+\ln(B+1)+\ln(T+1)+4T/\xi$ in both cases;
-    multiplying by $\xi/4$ yields (3).
+    multiplying by $\xi/4$ yields (3). For (2), let $x=\xi/4$. Since
+    $\ln(T_N+1)\le T_N$ and $T_N=o(\ln N)$, for all large $N$
+    \begin{align}
+        T_N+x\ln(T_N+1)+C'\le(1+x)T_N+C'<x\ln N,
+    \end{align}
+    so $\varepsilon(\phi_N,\psi_N)>1/2$ by (3).
 
     The same argument with the overlap bound $1/2$ replaced by $\eta\in(0,1]$
     multiplies $C_2$ and $C_3$ by at most a constant times $\eta^{-1}$, and shows
