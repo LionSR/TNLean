@@ -56,8 +56,9 @@ spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-inte
 - [2185] Gap of parent Hamiltonians: false at short range, proved from range \(S+1\) on
   (`cpgsv21_short_range_parent_gap.tex`).
 - [2237] Stability under local topological order: proved in QICLean.
-- [2248] Stability for normal tensors: narrower; only the canonical parent interaction, not every
-  positive one with the same kernel (s).
+- [2248] Stability for normal tensors: proved for every positive interaction with the same kernel,
+  `MPSTensor.IsParentInteraction.exists_gap_stability`. The table above was made before this
+  statement existed. ✓
 
 ## False or imprecise in the source, without a note ✓
 
@@ -168,8 +169,9 @@ place of its classes (s) and the toric-code projectors (s); [1695] stability of 
 
 **1710–2320.** Besides the numbered statements: [1964] spatial symmetries of normal PEPS on a torus
 (s); [2100] deformations of a general unique ground state (s); [2190] clustering on general graphs
-(s); [2196] Knabe's bound for an arbitrary projection (s); [2256] stability of isometric PEPS (s);
-[2287] uncle Hamiltonians, all lengths (s).
+(s); [2256] stability of isometric PEPS (s); [2287] uncle Hamiltonians, all lengths (s). Proved after
+the table was made: [2196] Knabe's bound for an arbitrary projection,
+`ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor` ✓.
 
 **2321–2630.** [2452] coefficients of the primal quantum-double network for general groups (s);
 [2540] the correlation formula is a definition; [2609] the shift and time-dependent
@@ -238,9 +240,10 @@ quotient s).
 **1710–2320.** [1939] quantum Wielandt bound in two dimensions; [1966] semi-injective PEPS and operator
 intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS, kagome; [2132]
 GHZ-type PEPS (s); [2182] converse of the martingale criterion (s in one dimension); [2190] critical
-Ising PEPS; [2192] gap near a commuting parent in two dimensions (s); [2196] three improvements of
-Knabe's bound (the first s); [2243] smoothness of
-expectation values, gap part (s); [2287] uncle Hamiltonian of the toric code.
+Ising PEPS; [2192] gap near a commuting parent in two dimensions (s); [2196] Knabe's bound in two dimensions and
+the \(n^{-3/2}\) bound for open chains; [2243] smoothness of expectation values, gap part (s); [2287]
+uncle Hamiltonian of the toric code. Proved after the table was made: [2196] the improved threshold
+\(6/(n(n+1))\), `ManyBody.Interaction.exists_isGapped_translationInvariant_of_six_div_lt` ✓.
 
 **2321–2630.** [2467, 2480] categorical reading of the quantum doubles; [2471] the string-net PEPS (s
 without multiplicities); [2494] critical classical PEPS; [2538] Wick's theorem; [2553] rational

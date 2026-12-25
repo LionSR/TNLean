@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateProductVectors
+import QICLean.Analysis.Exponential.HermitianUnitaryPath
 
 /-!
 # Families of approximate edge operators and their factor systems
@@ -149,24 +150,12 @@ theorem exists_eventually_lt_norm_mul (h : IsClusteringFamily l φ S₁ S₂)
     exact this.eventually (gt_mem_nhds (by positivity))
   refine ⟨m * m' / 2, by positivity, ?_⟩
   filter_upwards [h₁, h₂, hsmall] with n h1 h2 h3
-  have hC : 0 ≤ C := (norm_nonneg _).trans (nP n)
-  have key := norm_inner_mul_apply_sub_le_of_clustering (h.commute n) (hcl n) (hδ0 n)
-    (hP n) (hP n) (hQ n) (hQ n)
-  have key' : δ n * (‖P n‖ * ‖P n‖) * (‖Q n‖ * ‖Q n‖) ≤ δ n * C ^ 4 := by
-    calc _ ≤ δ n * (C * C) * (C * C) := by
-          have := hδ0 n
-          gcongr <;> first | exact nP n | exact nQ n
-      _ = δ n * C ^ 4 := by ring
-  have e : P n (Q n (φ n)) = Q n (P n (φ n)) :=
-    congrArg (· (φ n)) (h.commute n _ (hP n) _ (hQ n)).eq
-  simp only [e, inner_self_eq_norm_sq_to_K, Complex.coe_algebraMap] at key
-  have key2 : ‖((‖Q n (P n (φ n))‖ ^ 2 - ‖P n (φ n)‖ ^ 2 * ‖Q n (φ n)‖ ^ 2 : ℝ) : ℂ)‖ ≤
-      δ n * C ^ 4 := by push_cast; exact key.trans key'
-  rw [Complex.norm_real, Real.norm_eq_abs] at key2
+  have key := abs_norm_apply_apply_sq_sub_le_of_clustering (h.commute n) (hcl n) (hδ0 n)
+    (hP n) (hQ n) (nP n) (nQ n)
   have h4 : (m * m') ^ 2 ≤ ‖P n (φ n)‖ ^ 2 * ‖Q n (φ n)‖ ^ 2 := by
     rw [mul_pow]; gcongr
   refine lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) ?_
-  nlinarith [neg_le_of_abs_le key2, sq_nonneg (m * m'), mul_pos hm hm']
+  nlinarith [neg_le_of_abs_le key, sq_nonneg (m * m'), mul_pos hm hm']
 
 /-- **Uniqueness of approximate edge operators.** If `L R φ` and `L' R' φ` are both approximately
 equal to the same unit vectors, then `L' φ` is approximately a nonzero multiple of `L φ`. The
@@ -275,23 +264,11 @@ private theorem apply_conj_approxEq (hφ : IsClusteringFamily l φ S₁ S₂)
     {C : ℝ} (nT : ∀ n, ‖T n‖ ≤ C) (g : G) :
     ApproxEq l (fun n ↦ u g n (T n (φ n)))
       fun n ↦ R g n ((u g n * T n * star (u g n)) (L g n (φ n))) := by
-  have hnu : ∀ {v : ∀ n, H n →L[ℂ] H n}, (∀ n, v n ∈ unitary (H n →L[ℂ] H n)) → ∀ n, ‖v n‖ ≤ 1 :=
-    fun hv n ↦ ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ by
-      rw [ContinuousLinearMap.norm_map_of_mem_unitary (hv n), one_mul]
-  have nconj : ∀ n, ‖u g n * T n * star (u g n)‖ ≤ C := fun n ↦ by
-    have hC : 0 ≤ C := (norm_nonneg _).trans (nT n)
-    calc _ ≤ ‖u g n‖ * ‖T n‖ * ‖star (u g n)‖ :=
-          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-      _ ≤ 1 * C * 1 := mul_le_mul (mul_le_mul (hnu (hu g) n) (nT n) (norm_nonneg _) zero_le_one)
-          (hnu (fun n ↦ Unitary.star_mem (hu g n)) n) (norm_nonneg _) (by linarith)
-      _ = C := by ring
-  refine ((ApproxEq.of_eq fun n ↦ ?_).trans ((h.apply_approxEq g).map nconj)).trans
-    (ApproxEq.of_eq fun n ↦ ?_)
-  · have := congrArg (fun S : H n →L[ℂ] H n ↦ u g n (T n (S (φ n))))
-      (Unitary.mem_iff.mp (hu g n)).1
-    simpa using this.symm
-  · have := hφ.commute n _ (mul_mem (huS g n _ (hT n)) (h.left_mem g n)) _ (h.right_mem g n)
-    simpa only [mul_apply_eq_comp] using congrArg (· (φ n)) this.eq
+  refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun n ↦
+    (norm_apply_sub_apply_conj_le (hu g n) (hφ.commute n _ (mul_mem (huS g n _ (hT n))
+      (h.left_mem g n)) _ (h.right_mem g n)) (φ n)).trans
+        (mul_le_mul_of_nonneg_right (nT n) (norm_nonneg _))) ?_
+  simpa using Tendsto.const_mul C (h.apply_approxEq g)
 
 /-- The vectors `R g L k φ` do not tend to zero. -/
 private theorem eq_of_smul_approxEq [l.NeBot] (hφ : IsClusteringFamily l φ S₁ S₂)
@@ -336,11 +313,9 @@ theorem exists_factor_eq [l.NeBot] (hφ : IsClusteringFamily l φ S₁ S₂)
   choose CR hCR using h.norm_right_le
   choose CL' hCL' using h'.norm_left_le
   choose CR' hCR' using h'.norm_right_le
-  have hiso : ∀ g n (v : H n), ‖u g n v‖ = ‖v‖ := fun g n v ↦
-    ContinuousLinearMap.norm_map_of_mem_unitary (hu g n) v
-  have hnu : ∀ g n, ‖u g n‖ ≤ 1 := fun g n ↦
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by rw [hiso, one_mul]
-  have hw : ∀ g n, ‖u g n (φ n)‖ = 1 := fun g n ↦ (hiso g n _).trans (hφ.norm_eq_one n)
+  have hnu := fun g n ↦ CStarRing.norm_le_one_of_mem_unitary (hu g n)
+  have hw : ∀ g n, ‖u g n (φ n)‖ = 1 := fun g n ↦
+    (ContinuousLinearMap.norm_map_of_mem_unitary (hu g n) _).trans (hφ.norm_eq_one n)
   -- the edge operators of the two families are proportional on `φ`
   choose c hc0 hc using fun g ↦ hφ.exists_approxEq_smul (hw g) (h.left_mem g) (h.right_mem g)
     (h'.left_mem g) (h'.right_mem g)
@@ -380,9 +355,7 @@ theorem IsApproxEdgeFamily.factor_mul_eq [Semigroup G] {l : Filter ι} [l.NeBot]
   obtain ⟨Ck, hCk⟩ := h.norm_left_le k
   obtain ⟨Cj, hCj⟩ := h.norm_left_le j
   obtain ⟨Ckj, hCkj⟩ := h.norm_left_le (k * j)
-  have hnu : ∀ g n, ‖u g n‖ ≤ 1 := fun g n ↦
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by
-      rw [ContinuousLinearMap.norm_map_of_mem_unitary (hu g n), one_mul]
+  have hnu := fun g n ↦ CStarRing.norm_le_one_of_mem_unitary (hu g n)
   have nconj : ∀ i n, ‖u i n * L j n * star (u i n)‖ ≤ Cj := fun i n ↦ by
     rw [CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (hu i n)),
       CStarRing.norm_mem_unitary_mul _ (hu i n)]
