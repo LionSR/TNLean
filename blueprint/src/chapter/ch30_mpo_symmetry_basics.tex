@@ -49,7 +49,7 @@ Chapter~\ref{ch:mpo_algebras} treats the virtual bond spaces in general.
     \tndeclare{A,A_x,A_y,A_z,A_{g\cdot x}}{mps, gray}
     \tndeclare{B}{mps, blue}
     \tndeclare{F^>_{g,h},X_{ab,\mu}^c}{fuse, violet, bond[orange]}
-    \tndeclare{F^<_{g,h},X_{ab,\mu}^{c+}}{split, violet, bond[orange]}
+    \tndeclare{F^<_{g,h},X_{ab,\mu}^{c+},X_{ab,\nu}^{d+}}{split, violet, bond[orange]}
     \tndeclare{P,Q}{block, tall=2, left*2, right*2, bond[orange]}
 \end{tntensors}
 Throughout, $T_a$ denotes a matrix product operator tensor
@@ -1708,7 +1708,7 @@ fusion ring.
         \begin{gather*}
             \tn{ T_a & X_{ab,\mu}^c \\ T_b & } = \tn{ X_{ab,\mu}^c & T_c : mid \\ & }, \qquad
             \tn{ X_{ab,\mu}^{c+} & T_a \\ & T_b } = \tn{ T_c : mid & X_{ab,\mu}^{c+} \\ & }, \\
-            \tn[bond[orange]]{ X_{ab,\nu}^{d+} : split & X_{ab,\mu}^c \\ & } = \delta_{cd}\delta_{\mu\nu}\, \tn{ - : orange }.
+            \tn[bond[orange]]{ X_{ab,\nu}^{d+} & X_{ab,\mu}^c \\ & } = \delta_{cd}\delta_{\mu\nu}\, \tn{ - : orange }.
         \end{gather*}
     \end{tnmath}
     A fusion tensor then slides through the product of two operators one site at a time,

@@ -106,7 +106,7 @@
     are one; in that case they are $F^<=(1\;0\;0\;0)$ and
     $F^>=(1\;1\;1\;1)^T$,
     \begin{tnmath}
-        \[ \tn{ F^<_{g,h} \\ } = \tn{ 0 : right \\ 0 : right }, \qquad\qquad \tn{ F^>_{g,h} \\ } = \tn{ \bullet : left \\ \bullet : left }, \]
+        \[ \tn{ F^<_{g,h} \\ } = \tn{ 0 : right \\ 0 : right }, \qquad\qquad \tn{ F^>_{g,h} \\ } = \tn{ \bullet : left, right=none \\ \bullet : left, right=none }, \]
     \end{tnmath}
     where $0$ stands for the vector $(1\;0)$ and a dot with one line for
     $(1\;1)^T$.
@@ -130,7 +130,7 @@
     second is
     \begin{tnmath}
         \[ \tn{ F^<_{g,h} & T_g & F^>_{g,h} \\ & T_h & }
-            = \tn{ 0 & s & \bullet : left, right, up, down & \bullet : left \\ & & Z^p & \\ 0 & s & \bullet : left, right, up, down & \bullet : left \\ & & Z^{p'} & }
+            = \tn{ 0 & s & \bullet : left, right, up, down & \bullet : left, right=none \\ & & Z^p & \\ 0 & s & \bullet : left, right, up, down & \bullet : left, right=none \\ & & Z^{p'} & }
             = \tn{ Z^p \\ Z^{p'} } = \tn{ T_{gh} : gate }. \]
     \end{tnmath}
     Apply
