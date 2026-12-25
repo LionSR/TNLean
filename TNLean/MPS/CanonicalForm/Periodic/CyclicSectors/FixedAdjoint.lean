@@ -24,7 +24,6 @@ the adjoint transfer map.
 * `orbitSumProjection`
 * `exists_compressedTensor_of_supported_projection_with_letter_and_isometry`
 * `commutes_letters_of_adjoint_fixed_projection`
-* `exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry`
 * `offDiag_shift_of_adjoint_cyclic_shift`
 * `eq_sum_offDiag_of_adjoint_cyclic_shift`
 * `offDiag_shift_evalWord_of_adjoint_cyclic_shift`
@@ -360,46 +359,6 @@ theorem commutes_letters_of_adjoint_fixed_projection
   have hComm := Kraus.kraus_commute_of_ks_equality (K := K) hUnitalK P hEq i
   rw [hKFix] at hComm
   simpa [K] using hComm
-
-/-- Adjoint-fixed projections give compressed blocks, corner-letter identities, and support
-isometries realizing the compression maps. -/
-theorem exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry
-    {m : ℕ}
-    (A : MPTensor α (Fin D))
-    (P : Fin m → MatrixAlg D)
-    (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hLeft : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hFix : ∀ k : Fin m,
-      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) = P k) :
-    ∃ (dim : Fin m → ℕ) (blocks : (k : Fin m) → MPTensor α (Fin (dim k)))
-      (φ : (k : Fin m) →
-        Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k))
-      (V : (k : Fin m) → Matrix (Fin D) (Fin (dim k)) ℂ),
-      (∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1) ∧
-      SameMPV A (toTensorFromBlocks (α := α) (μ := fun _ : Fin m => (1 : ℂ)) blocks) ∧
-      (∀ k (N : ℕ) (σ : Fin N → α),
-        mpv (blocks k) σ = (P k * Kraus.evalWord A (List.ofFn σ)).trace) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.mapLM (ι := α) (n := Fin (dim k))
-            (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.mapLM (ι := α) (n := Fin D)
-            (fun i => (P k * A i)ᴴ) ((φ k X).val)) ∧
-      (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k Xᴴ).val = ((φ k X).val)ᴴ) ∧
-      (∀ k (i : α), (φ k (blocks k i)).val = P k * A i * P k) ∧
-      (∀ k, (V k)ᴴ * V k = 1) ∧
-      (∀ k, V k * (V k)ᴴ = P k) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k X).val = V k * X * (V k)ᴴ) := by
-  have hComm : ∀ k : Fin m, ∀ i : α, P k * A i = A i * P k := by
-    intro k i
-    exact commutes_letters_of_adjoint_fixed_projection
-        (A := A) hLeft (hP := hPproj k) (hFix := hFix k) i
-  exact exists_blockDecomp_of_commuting_projections_with_letter_and_isometry
-    A P hPproj hPsum hLeft hComm
 
 end FixedAdjointProjection
 
