@@ -10,7 +10,10 @@ public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.RingTheory.MvPolynomial.Basic
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.Tactic.FieldSimp
@@ -45,6 +48,96 @@ noncomputable def topSpinProjector (m n : ℕ) :
     (√(m.choose i.1) : ℂ) * √(n.choose i.2) * (√(m.choose j.1) * √(n.choose j.2)) /
       (m + n).choose (i.1 + i.2) else 0
 
+/-- The unnormalized weight vector `∑_{i + j = k} √(C(m, i) C(n, j)) |i, j⟩` of the highest total
+spin of a spin `m / 2` and a spin `n / 2`. -/
+noncomputable def topSpinVector (m n k : ℕ) : Fin (m + 1) × Fin (n + 1) → ℂ :=
+  fun i ↦ if i.1.val + i.2.val = k then (√(m.choose i.1) : ℂ) * √(n.choose i.2) else 0
+
+/-- The weight vector of weight `k` has squared norm `C(m + n, k)`. -/
+theorem topSpinVector_dotProduct_self (m n k : ℕ) :
+    topSpinVector m n k ⬝ᵥ topSpinVector m n k = (m + n).choose k := by
+  have h (a : ℕ) : (√(a : ℝ) : ℂ) * √(a : ℝ) = a := by
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt a.cast_nonneg, Complex.ofReal_natCast]
+  rw [Nat.add_choose_eq, Nat.cast_sum, dotProduct]
+  simp only [topSpinVector, mul_ite, ite_mul, zero_mul, mul_zero]
+  rw [← Finset.sum_filter]
+  refine Finset.sum_of_injOn (fun i ↦ (i.1.val, i.2.val)) ?_ ?_ ?_ ?_
+  · exact fun i _ j _ hij ↦ by simpa [Prod.ext_iff, Fin.ext_iff] using hij
+  · exact fun i hi ↦ by simpa using hi
+  · intro p hp hp'
+    by_contra h0
+    have h1 : p.1 ≤ m ∧ p.2 ≤ n := by
+      constructor <;> by_contra hlt <;> simp [Nat.choose_eq_zero_of_lt (not_le.mp hlt)] at h0
+    exact hp' ⟨(⟨p.1, by omega⟩, ⟨p.2, by omega⟩), by simpa using hp, rfl⟩
+  · intro i hi
+    rw [ite_eq_left (Finset.mem_filter.mp hi).2, mul_mul_mul_comm, h, h, Nat.cast_mul]
+
+/-- The highest-spin projector maps `ψ` to the sum of its components along the weight vectors. -/
+theorem topSpinProjector_mulVec_apply (m n : ℕ) (ψ : Fin (m + 1) × Fin (n + 1) → ℂ)
+    (i : Fin (m + 1) × Fin (n + 1)) :
+    (topSpinProjector m n *ᵥ ψ) i = topSpinVector m n (i.1 + i.2) i *
+      ((topSpinVector m n (i.1 + i.2) ⬝ᵥ ψ) / (m + n).choose (i.1 + i.2)) := by
+  rw [mulVec, dotProduct, dotProduct, Finset.sum_div, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp only [topSpinProjector, of_apply, topSpinVector, eq_comm (a := j.1.val + j.2.val)]
+  split_ifs
+  · ring
+  · simp
+
+/-- The highest-spin projector fixes every weight vector. -/
+theorem topSpinProjector_mulVec_topSpinVector {m n k : ℕ} (hk : k ≤ m + n) :
+    topSpinProjector m n *ᵥ topSpinVector m n k = topSpinVector m n k := by
+  ext i
+  rw [topSpinProjector_mulVec_apply]
+  by_cases h : i.1.val + i.2.val = k
+  · rw [h, topSpinVector_dotProduct_self, div_self, mul_one]
+    exact_mod_cast (Nat.choose_pos hk).ne'
+  · have h0 : topSpinVector m n (i.1 + i.2) ⬝ᵥ topSpinVector m n k = 0 :=
+      Finset.sum_eq_zero fun j _ ↦ by simp only [topSpinVector]; split_ifs <;> simp_all
+    rw [h0, zero_div, mul_zero, topSpinVector, ite_eq_right h]
+
+/-- The highest-spin projector is Hermitian. -/
+theorem topSpinProjector_isHermitian (m n : ℕ) : (topSpinProjector m n).IsHermitian := by
+  ext i j
+  simp only [conjTranspose_apply, topSpinProjector, of_apply, eq_comm (a := j.1.val + j.2.val)]
+  split_ifs with h
+  · simp [h, Complex.conj_ofReal, mul_comm]
+  · simp
+
+/-- The range of the highest-spin projector is spanned by the weight vectors. -/
+theorem range_topSpinProjector (m n : ℕ) : LinearMap.range (topSpinProjector m n).mulVecLin =
+    Submodule.span ℂ (Set.range fun k : Fin (m + n + 1) ↦ topSpinVector m n k) := by
+  apply le_antisymm
+  · rintro _ ⟨ψ, rfl⟩
+    have : (topSpinProjector m n).mulVecLin ψ = ∑ k : Fin (m + n + 1),
+        ((topSpinVector m n k ⬝ᵥ ψ) / (m + n).choose k) • topSpinVector m n k := by
+      ext i
+      have hi : i.1.val + i.2.val < m + n + 1 := by omega
+      rw [mulVecLin_apply, topSpinProjector_mulVec_apply, Finset.sum_apply,
+        Finset.sum_eq_single ⟨_, hi⟩ (fun k _ hk ↦ ?_) (by simp)]
+      · exact mul_comm _ _
+      · rw [Pi.smul_apply, topSpinVector, ite_eq_right fun h ↦ hk (Fin.ext h.symm), smul_zero]
+    rw [this]
+    exact Submodule.sum_mem _ fun k _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
+  · rw [Submodule.span_le]
+    rintro _ ⟨k, rfl⟩
+    exact ⟨_, topSpinProjector_mulVec_topSpinVector (Nat.lt_succ_iff.mp k.isLt)⟩
+
+/-- The highest-spin projector is idempotent. -/
+theorem topSpinProjector_mul_self (m n : ℕ) :
+    topSpinProjector m n * topSpinProjector m n = topSpinProjector m n := by
+  refine mulVec_injective (funext fun ψ ↦ ?_)
+  rw [← mulVec_mulVec]
+  have h : topSpinProjector m n *ᵥ ψ ∈ LinearMap.range (topSpinProjector m n).mulVecLin := ⟨ψ, rfl⟩
+  rw [range_topSpinProjector] at h
+  refine Submodule.span_induction ?_ (mulVec_zero _) ?_ ?_ h
+  · rintro _ ⟨k, rfl⟩
+    exact topSpinProjector_mulVec_topSpinVector (Nat.lt_succ_iff.mp k.isLt)
+  · intro x y _ _ hx hy
+    rw [mulVec_add, hx, hy]
+  · intro c x _ hx
+    rw [mulVec_smul, hx]
+
 variable {V : Type*} [Fintype V] [LinearOrder V] (n : V → ℕ)
 
 /-- The projector onto the highest total spin of the vertices `u` and `v`, on all spins. -/
@@ -64,7 +157,8 @@ noncomputable def polynomial : ((∀ v, Fin (n v + 1)) → ℂ) →ₗ[ℂ] MvPo
 
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- The product of the factors `X u - X v` over the edges `uv` of the graph, with `u < v`. -/
+/-- The product of the factors `X u - X v` over the edges `uv` of the graph, with `u < v`. Another
+order of the vertices changes only its sign. -/
 noncomputable def edgeProduct : MvPolynomial V ℂ := ∏ e : Edge G, (X e.val.1 - X e.val.2)
 
 omit [Fintype V] in
@@ -146,7 +240,7 @@ theorem bondProjector_mulVec_eq_zero_iff {u v : V} (huv : u ≠ v) (ψ : (∀ v,
         simp only [r, h.1 w hw.2.1 hw.1]
       have hS0 : ∏ w ∈ S, r τ w ≠ 0 := Finset.prod_ne_zero_iff.mpr fun w _ ↦ hr τ w
       rw [ite_eq_left (hiff.mpr h), bondProjector, of_apply, ite_eq_left h.1, topSpinProjector,
-        of_apply,        ite_eq_left h.2, hprod, hS]
+        of_apply, ite_eq_left h.2, hprod, hS]
       change r σ u * r σ v * (r τ u * r τ v) / _ * _ = _
       field_simp
     · rw [ite_eq_right (mt hiff.mp h), mul_zero, bondProjector, of_apply]

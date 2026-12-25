@@ -1400,7 +1400,8 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $(U^{\otimes 4}\otimes U^{\otimes 4})\Pi_{\mathrm{sym}}^{(8)}$.
 
     Inserting $VV^\dagger=\Pi_{\mathrm{sym}}$ (Lemma~\ref{lem:peps_aklt_spin2_isometry})
-    together with the absorption identities yields Hermiticity, idempotency $P_{S=4}^2=P_{S=4}$ (hence positive semidefiniteness
+    together with the absorption identities yields Hermiticity, idempotency
+    $P_{S=4}^2=P_{S=4}$ (hence positive semidefiniteness
     $P_{S=4}=P_{S=4}^\dagger P_{S=4}$), and
     $\dim\operatorname{im}P_{S=4}=\tr P_{S=4}=\tr\Pi_{\mathrm{sym}}^{(8)}=9$.
     Finally, writing $D^{(2)}(U)\otimes D^{(2)}(U)=(V\otimes V)^\dagger(U^{\otimes 4}\otimes U^{\otimes 4})(V\otimes V)$
@@ -1411,6 +1412,7 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
 \begin{definition}[Valence-bond ground space of a graph]%
     \label{def:peps_vb_ground_space}
     \lean{TNLean.PEPS.ValenceBond.topSpinProjector,
+        TNLean.PEPS.ValenceBond.topSpinVector,
         TNLean.PEPS.ValenceBond.bondProjector,
         TNLean.PEPS.ValenceBond.groundSpace,
         TNLean.PEPS.ValenceBond.polynomial,
@@ -1419,12 +1421,13 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     Let $G$ be a finite simple graph and put a spin $n_v/2$, with basis
     $\ket0,\dots,\ket{n_v}$, at every vertex $v$. For $u\ne v$ let $P_{uv}$ be the
     projector onto the highest total spin $(n_u+n_v)/2$ of $u$ and $v$, whose range
-    is spanned by
+    is spanned by the weight vectors
     \begin{align}
-        \sum_{i+j=k}\sqrt{\tbinom{n_u}{i}\tbinom{n_v}{j}}\,\ket{i,j},
-        \qquad 0\le k\le n_u+n_v.
+        w_k=\sum_{i+j=k}\sqrt{\tbinom{n_u}{i}\tbinom{n_v}{j}}\,\ket{i,j},
+        \qquad 0\le k\le n_u+n_v,
         \notag
     \end{align}
+    namely $P_{uv}=\sum_k\binom{n_u+n_v}{k}^{-1}\ket{w_k}\bra{w_k}$.
     The ground space is $\bigcap_{uv\in E(G)}\ker P_{uv}$. The polynomial of a
     vector $\psi$ and the edge product of $G$ are
     \begin{align}
@@ -1435,6 +1438,26 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
         \notag
     \end{align}
 \end{definition}
+
+\begin{lemma}[The highest-spin projector]%
+    \label{lem:peps_vb_projector}
+    \lean{TNLean.PEPS.ValenceBond.topSpinVector_dotProduct_self,
+        TNLean.PEPS.ValenceBond.topSpinProjector_mulVec_apply,
+        TNLean.PEPS.ValenceBond.topSpinProjector_mulVec_topSpinVector,
+        TNLean.PEPS.ValenceBond.topSpinProjector_isHermitian,
+        TNLean.PEPS.ValenceBond.topSpinProjector_mul_self,
+        TNLean.PEPS.ValenceBond.range_topSpinProjector}
+    \leanok
+    \uses{def:peps_vb_ground_space}
+    The weight vectors satisfy $\|w_k\|^2=\binom{n_u+n_v}{k}$, and $P_{uv}$ is the
+    orthogonal projector onto their span.
+\end{lemma}
+\begin{proof}\leanok
+    The norm is Vandermonde's identity
+    $\sum_{i+j=k}\binom{n_u}{i}\binom{n_v}{j}=\binom{n_u+n_v}{k}$. The $w_k$ are
+    pairwise orthogonal since their supports are disjoint. Hence $P_{uv}w_k=w_k$,
+    and the range of $P_{uv}$ is the span of the $w_k$.
+\end{proof}
 
 \begin{lemma}[One edge]%
     \label{lem:peps_vb_bond}
