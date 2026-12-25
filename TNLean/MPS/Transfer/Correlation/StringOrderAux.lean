@@ -21,7 +21,6 @@ import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
 import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # String order: trace-preserving gauge reduction and auxiliary proofs
@@ -288,29 +287,10 @@ lemma unitary_mix_inverse
         ∑ i : Fin d, (starRingEnd ℂ) (u i k) * u i j = if k = j then 1 else 0 := by
     intro j
     exact Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one u hu k j
-  calc
-    ∑ i : Fin d, (starRingEnd ℂ) (u i k) • (∑ j : Fin d, u i j • A j)
-        = ∑ i : Fin d, ∑ j : Fin d,
-            ((starRingEnd ℂ) (u i k) * u i j) • A j := by
-              apply Finset.sum_congr rfl
-              intro i _
-              rw [Finset.smul_sum]
-              apply Finset.sum_congr rfl
-              intro j _
-              simp [smul_smul]
-    _ = ∑ j : Fin d, ∑ i : Fin d,
-          ((starRingEnd ℂ) (u i k) * u i j) • A j := by
-            rw [Finset.sum_comm]
-    _ = ∑ j : Fin d,
-          (∑ i : Fin d, (starRingEnd ℂ) (u i k) * u i j) • A j := by
-            apply Finset.sum_congr rfl
-            intro j _
-            rw [Finset.sum_smul]
-    _ = ∑ j : Fin d, (if k = j then (1 : ℂ) else 0) • A j := by
-          apply Finset.sum_congr rfl
-          intro j _
-          rw [hcoeff j]
-    _ = A k := by simp
+  simp_rw [Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.sum_smul, hcoeff]
+  simp
 
 /-- If the twisted companion family is gauge-phase equivalent to a tensor with
 irreducible transfer map, its gauge can be normalized to a unitary. This gives
@@ -380,28 +360,13 @@ theorem twistedTransfer_eigen_of_virtualUnitary
       ∑ j : Fin d, u i j • A j = μ • (V * A i * Vᴴ)) :
     twistedTransferMap A u V = μ • V := by
   have hV' : Vᴴ * V = 1 := mul_eq_one_comm.mp hV
-  calc
-    twistedTransferMap A u V
-        = ∑ i : Fin d, (∑ j : Fin d, u i j • A j) * V * (A i)ᴴ := by
-            rw [twistedTransferMap_apply, Finset.sum_comm]
-            apply Finset.sum_congr rfl
-            intro i _
-            simp [Finset.sum_mul, Matrix.mul_assoc]
-    _ = ∑ i : Fin d, (μ • (V * A i * Vᴴ)) * V * (A i)ᴴ := by
-          apply Finset.sum_congr rfl
-          intro i _
-          rw [hC1μ i]
-    _ = μ • ∑ i : Fin d, V * A i * (A i)ᴴ := by
-          rw [Finset.smul_sum]
-          apply Finset.sum_congr rfl
-          intro i _
-          simp [Matrix.mul_assoc, hV']
-    _ = μ • (V * ∑ i : Fin d, A i * (A i)ᴴ) := by
-          simp [Matrix.mul_assoc, Matrix.mul_sum]
+  calc twistedTransferMap A u V
+      = ∑ i : Fin d, (∑ j : Fin d, u i j • A j) * V * (A i)ᴴ := by
+          rw [twistedTransferMap_apply, Finset.sum_comm]
+          simp [Finset.sum_mul, Matrix.mul_assoc]
     _ = μ • (V * Kraus.mapLM A 1) := by
-          simp
-    _ = μ • V := by
-          simp [hNorm]
+          simp [hC1μ, Matrix.mul_assoc, Finset.smul_sum, Matrix.mul_sum, hV']
+    _ = μ • V := by rw [hNorm, Matrix.mul_one]
 
 /-- A phased virtual symmetry of a tensor with irreducible transfer map preserves
 its stationary boundary state. This is the conclusion `V† Λ V = Λ` of
@@ -420,95 +385,34 @@ theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
     (hC1μ : ∀ i : Fin d,
       ∑ j : Fin d, u i j • A j = μ • (V * A i * Vᴴ)) :
     Vᴴ * Λ * V = Λ := by
-  rcases eq_or_ne D 0 with hD | hD
-  · subst hD
-    simp at hΛtr
+  obtain rfl | hD := eq_or_ne D 0
+  · exact Subsingleton.elim _ _
   have : NeZero D := ⟨hD⟩
-  let B : MPSTensor d D := twistedMixedCompanion A u
-  have hμ_sq : star μ * μ = 1 := by
-    rw [← starRingEnd_apply, Complex.conj_mul', hμ]; simp
-  have huc : uᴴ * u = 1 := mul_eq_one_comm.mp hu
-  have hA_from_B :
-      ∀ k : Fin d, A k = μ • (V * B k * Vᴴ) := by
-    intro k
-    calc
-      A k = ∑ i : Fin d, (starRingEnd ℂ) (u i k) •
-          (∑ j : Fin d, u i j • A j) := (unitary_mix_inverse A u huc k).symm
-      _ = ∑ i : Fin d, (starRingEnd ℂ) (u i k) • (μ • (V * A i * Vᴴ)) := by
-            apply Finset.sum_congr rfl
-            intro i _
-            rw [hC1μ i]
-      _ = μ • (V * B k * Vᴴ) := by
-            simp only [mul_assoc, smul_smul, mul_comm, twistedMixedCompanion,
-              Finset.mul_sum, Algebra.mul_smul_comm, Finset.sum_mul,
-              Algebra.smul_mul_assoc, Finset.smul_sum, B]
-  have hB_eq :
-      ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.mapLM B X = Kraus.mapLM A X := by
-    intro X
-    simpa [B] using transferMap_twistedMixedCompanion_eq (A := A) (u := u) hu X
-  have hBfix : Kraus.mapLM (fun i => (B i)ᴴ) Λ = Λ := by
-    calc
-      Kraus.mapLM (fun i => (B i)ᴴ) Λ
-          = Kraus.mapLM (fun i => (A i)ᴴ) Λ := by
-              simpa [Matrix.mul_assoc] using
-                kraus_dual_eq_of_map_eq B A
-                  (fun X => by simpa using hB_eq X) Λ
-      _ = Λ := hΛfix
-  let ρ : Matrix (Fin D) (Fin D) ℂ := V * Λ * Vᴴ
-  have hρ_fix : Kraus.mapLM (fun i => (A i)ᴴ) ρ = ρ := by
-    calc
-      Kraus.mapLM (fun i => (A i)ᴴ) ρ
-          = ∑ i : Fin d, (A i)ᴴ * ρ * A i := by
-              simp
-      _ = ∑ i : Fin d, V * ((B i)ᴴ * Λ * B i) * Vᴴ := by
-            apply Finset.sum_congr rfl
-            intro i _
-            calc
-              (A i)ᴴ * ρ * A i
-                  = ((μ • (V * B i * Vᴴ))ᴴ) * ρ * (μ • (V * B i * Vᴴ)) := by
-                      rw [hA_from_B i]
-              _ = (star μ * μ) • (((V * B i * Vᴴ)ᴴ) * ρ * (V * B i * Vᴴ)) := by
-                    simp [Matrix.conjTranspose_smul, smul_smul, Matrix.mul_assoc, mul_comm]
-              _ = (star μ * μ) • (V * ((B i)ᴴ * Λ * B i) * Vᴴ) := by
-                    refine congrArg ((star μ * μ) • ·) ?_
-                    calc
-                      ((V * B i * Vᴴ)ᴴ) * ρ * (V * B i * Vᴴ)
-                          = (V * (B i)ᴴ * Vᴴ) * (V * Λ * Vᴴ) * (V * B i * Vᴴ) := by
-                              simp [ρ, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-                      _ = V * (B i)ᴴ * (Vᴴ * V) * Λ * (Vᴴ * V) * B i * Vᴴ := by
-                            simp [Matrix.mul_assoc]
-                      _ = V * (B i)ᴴ * Λ * B i * Vᴴ := by simp [hV', Matrix.mul_assoc]
-                      _ = V * ((B i)ᴴ * Λ * B i) * Vᴴ := by simp [Matrix.mul_assoc]
-              _ = V * ((B i)ᴴ * Λ * B i) * Vᴴ := by
-                    rw [hμ_sq, one_smul]
-      _ = V * (∑ i : Fin d, (B i)ᴴ * Λ * B i) * Vᴴ := by
-            simp only [← Matrix.sum_mul, ← Matrix.mul_sum]
-      _ = V * Kraus.mapLM (fun i => (B i)ᴴ) Λ * Vᴴ := by
-            simp
-      _ = ρ := by simp [ρ, hBfix, Matrix.mul_assoc]
-  have hρ_tr : Matrix.trace ρ = 1 := by
-    have hρ_unf : ρ = V * Λ * Vᴴ := rfl
-    rw [hρ_unf, Matrix.trace_mul_cycle, hV', Matrix.one_mul, hΛtr]
-  have hIrrTensor : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A hIrrA
-  have hIrrAdj :
-      IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
-    Kraus.isIrreducibleMap_mapLM_conjTranspose A
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrrTensor)
-  rcases eigenvector_eq_smul_of_irreducible_positive
-      (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ)
-      (Kraus.isPositiveMap_mapLM (fun i => (A i)ᴴ)) hIrrAdj
-      (r := 1) zero_le_one hΛpos (by simpa using hΛfix) (by simpa using hρ_fix) with
-    ⟨c, hρ_scalar⟩
-  have hc : c = 1 := by
-    rw [hρ_scalar, Matrix.trace_smul, hΛtr] at hρ_tr
-    simpa using hρ_tr
-  have hρ_eq : ρ = Λ := by simpa [hc] using hρ_scalar
-  calc Vᴴ * Λ * V
-      = Vᴴ * ρ * V := by rw [← hρ_eq]
-    _ = (Vᴴ * V) * Λ * (Vᴴ * V) := by
-          simp [show ρ = V * Λ * Vᴴ from rfl, Matrix.mul_assoc]
-    _ = Λ := by simp [hV']
+  -- The adjoint map is unchanged by the physical unitary, which acts as conjugation by `V`.
+  have hrot : Kraus.mapLM (fun i ↦ (μ • (V * A i * Vᴴ))ᴴ) = Kraus.mapLM fun i ↦ (A i)ᴴ := by
+    have h : (fun i ↦ μ • (V * A i * Vᴴ)) = twistedMixedCompanion A uᴴ := by
+      ext1 i; simp [← hC1μ, twistedMixedCompanion]
+    rw [← Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose, h,
+      LinearMap.ext (transferMap_twistedMixedCompanion_eq A uᴴ
+        (by simpa using mul_eq_one_comm.1 hu)),
+      Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]
+  have hfix : Kraus.mapLM (fun i ↦ (A i)ᴴ) (Vᴴ * Λ * V) = Vᴴ * Λ * V := by
+    have hμ2 : μ * starRingEnd ℂ μ = 1 := by simp [Complex.mul_conj', hμ]
+    have h : V * Kraus.mapLM (fun i ↦ (A i)ᴴ) (Vᴴ * Λ * V) * Vᴴ = Λ := by
+      rw [← hrot] at hΛfix
+      conv_rhs => rw [← hΛfix]
+      simp [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc, smul_smul, hμ2]
+    calc _ = Vᴴ * V * Kraus.mapLM (fun i ↦ (A i)ᴴ) (Vᴴ * Λ * V) * (Vᴴ * V) := by simp [hV']
+      _ = _ := by
+        conv_rhs => rw [← h]
+        simp only [Matrix.mul_assoc]
+  obtain ⟨c, hc⟩ := eigenvector_eq_smul_of_irreducible_positive _
+    (Kraus.isPositiveMap_mapLM (fun i => (A i)ᴴ))
+    (Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrrA)
+    (r := 1) zero_le_one hΛpos (by simpa using hΛfix) (by simpa using hfix)
+  have h1 : c = 1 := by
+    simpa [Matrix.trace_mul_cycle, hV, hΛtr] using (congrArg Matrix.trace hc).symm
+  rw [hc, h1, one_smul]
 
 /-- A phased virtual symmetry of an injective tensor preserves its stationary
 boundary state.
@@ -533,12 +437,43 @@ theorem boundaryState_invariant_of_virtualUnitary
 
 /-! ### Twisted-transfer eigenvalue bound and irreducible rigidity -/
 
-open scoped Matrix.Norms.L2Operator in
+/-- The trace adjoint of the mixed transfer map of `A` and `B` is the mixed transfer map of the
+conjugate-transposed families, in the opposite order. -/
+private theorem traceAdjointMap_mixedMapLM (A B : MPSTensor d D) :
+    Matrix.traceAdjointMap (Kraus.mixedMapLM A B) =
+      Kraus.mixedMapLM (fun i ↦ (B i)ᴴ) (fun i ↦ (A i)ᴴ) := by
+  refine LinearMap.ext fun Y ↦ Matrix.ext_iff_trace_mul_right.2 fun X ↦ ?_
+  rw [Matrix.trace_traceAdjointMap_mul]
+  simp only [Kraus.mixedMapLM_apply, Matrix.mul_sum, Matrix.sum_mul, Matrix.trace_sum,
+    Matrix.conjTranspose_conjTranspose]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [← Matrix.mul_assoc, Matrix.trace_mul_comm]
+  simp only [Matrix.mul_assoc]
+
+/-- The conjugate transpose of a unital family is trace preserving. -/
+private theorem isTP_conjTranspose {A : MPSTensor d D} (h : Kraus.mapLM A 1 = 1) :
+    Kraus.IsTP fun i ↦ (A i)ᴴ := by
+  simpa [Kraus.IsTP] using h
+
+/-- An eigenvalue of the twisted transfer map of `A` is an eigenvalue of the mixed transfer map of
+the conjugate-transposed companion and the conjugate transpose of `A`. For unital `A` both
+families are trace preserving. -/
+private theorem exists_conjTranspose_eigenvector_of_twistedTransfer (A : MPSTensor d D)
+    (u : Matrix (Fin d) (Fin d) ℂ) (ev : ℂ) (V : Matrix (Fin D) (Fin D) ℂ) (hV : V ≠ 0)
+    (hEig : twistedTransferMap A u V = ev • V) :
+    ∃ Y : Matrix (Fin D) (Fin D) ℂ, Y ≠ 0 ∧
+      Kraus.mixedMapLM (fun i ↦ (twistedMixedCompanion A u i)ᴴ) (fun i ↦ (A i)ᴴ) Y = ev • Y := by
+  rw [twistedTransferMap_eq_mixedTransfer] at hEig
+  have h := (Matrix.traceAdjointMap_hasEigenvalue_iff _ ev).2
+    (Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.2 hEig, hV⟩)
+  rw [traceAdjointMap_mixedMapLM] at h
+  obtain ⟨Y, hY, hY0⟩ := h.exists_hasEigenvector
+  exact ⟨Y, hY0, Module.End.mem_eigenspace_iff.1 hY⟩
+
 /-- Every eigenvalue of a unital tensor's twisted transfer map has modulus at most one
 (arXiv:0802.0447, Lemma 1; neither injectivity nor irreducibility is needed). The twisted
-companion is unital as well, so the block-diagonal sum of the two Kraus families defines a unital
-completely positive map, a contraction for the operator norm, and its off-diagonal corner is the
-twisted transfer map. -/
+companion is unital as well, so the trace adjoint of the twisted transfer map is the mixed
+transfer map of two trace-preserving families, whose eigenvalues have modulus at most one. -/
 theorem twistedTransfer_eigenvalue_norm_le_one
     (A : MPSTensor d D)
     (u : Matrix (Fin d) (Fin d) ℂ)
@@ -548,28 +483,11 @@ theorem twistedTransfer_eigenvalue_norm_le_one
     (hV : V ≠ 0)
     (hEig : twistedTransferMap A u V = ev • V) :
     ‖ev‖ ≤ 1 := by
-  let B := twistedMixedCompanion A u
-  let C : Fin d → Matrix (Fin D ⊕ Fin D) (Fin D ⊕ Fin D) ℂ := fun i ↦
-    Matrix.fromBlocks (A i) 0 0 (B i)
-  let W : Matrix (Fin D ⊕ Fin D) (Fin D ⊕ Fin D) ℂ := Matrix.fromBlocks 0 V 0 0
-  have hB : Kraus.mapLM B 1 = 1 := (transferMap_twistedMixedCompanion_eq A u hu 1).trans hNorm
-  have hC (P Q R S : Matrix (Fin D) (Fin D) ℂ) :
-      Kraus.mapLM C (Matrix.fromBlocks P Q R S) =
-        Matrix.fromBlocks (Kraus.mapLM A P) (Kraus.mixedMapLM A B Q)
-          (Kraus.mixedMapLM B A R) (Kraus.mapLM B S) := by
-    simp only [Kraus.mapLM_apply, Kraus.map_apply, Kraus.mixedMapLM_apply, C,
-      Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply]
-    ext (i | i) (j | j) <;> simp [Matrix.sum_apply]
-  have hC1 : Kraus.mapLM C 1 = 1 := by
-    rw [← Matrix.fromBlocks_one, hC, hNorm, hB, map_zero, map_zero]
-  have hW : Kraus.mapLM C W = ev • W := by
-    rw [hC, ← twistedTransferMap_eq_mixedTransfer, hEig, Matrix.fromBlocks_smul]
-    simp
-  have hW0 : 0 < ‖W‖ := norm_pos_iff.mpr fun h ↦ hV (Matrix.fromBlocks_inj.mp
-    (h.trans Matrix.fromBlocks_zero.symm)).2.1
-  have h := (Kraus.isCPMap_mapLM C).norm_apply_le_of_map_one_eq_one hC1 W
-  rw [hW, norm_smul] at h
-  exact le_of_mul_le_mul_right (h.trans_eq (one_mul _).symm) hW0
+  obtain ⟨Y, hY0, hY⟩ := exists_conjTranspose_eigenvector_of_twistedTransfer A u ev V hV hEig
+  exact Kraus.eigenvalue_norm_le_one_mixedMapLM_of_isTP _ _
+    (isTP_conjTranspose ((transferMap_twistedMixedCompanion_eq A u hu 1).trans hNorm))
+    (isTP_conjTranspose hNorm) ev
+    (Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.2 hY, hY0⟩)
 
 open scoped Kraus in
 /-- For a unital irreducible tensor, a modulus-one twisted-transfer eigenvalue
