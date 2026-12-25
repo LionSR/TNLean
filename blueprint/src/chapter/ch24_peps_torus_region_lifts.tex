@@ -1,13 +1,12 @@
 \section{Lifting torus regions to the plane}%
 \label{sec:peps_torus_region_lifts}
 
-
 \begin{tntensors}
     \tndefine{\cells}{: gray \face (x-.5,y-.5)..(x+.5,y+.5) \for x=1..3, y=1..3 \where y=1 or x+y=5}
 \end{tntensors}
 
-This section lifts a region of the torus to a union of closed unit squares in
-the plane. For a simply connected region the lift has no holes, and walks in
+A simply connected region of the torus lifts to a union of closed unit squares in
+the plane without holes, and walks in
 the complement can be chosen with prescribed crossing numbers of the two
 seams.
 
@@ -24,10 +23,8 @@ seams.
 
     For any real period $p$, let $f:[0,1]\to\mathbb R$ be continuous.
     If its image in the additive circle satisfies $[f(t)]=[f(0)]+[td]$
-    for every $t\in[0,1]$, then $f(t)=f(0)+td$ throughout the interval.
-    These are auxiliary
-    arithmetic and covering-space identities used for the cell and
-    edge paths of the block domains in \cite[\S6.3]{Schuch2010PEPS}.
+    for every $t\in[0,1]$, then $f(t)=f(0)+td$ throughout the interval
+ (for the block domains in \cite[\S6.3]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     The first equality means that $x-\bar z$ is an integer multiple
@@ -101,12 +98,9 @@ seams.
     and a site $o\in R$ is fixed, such a continuous lift and such
     integer coordinates exist.
 
-    This closed-cell convention is an auxiliary geometric realization
-    of the block domains drawn in \cite[\S6.3]{Schuch2010PEPS}.
-    Simple connectedness is the ordinary topological hypothesis on
-    the cell union; no disk predicate, group flatness assumption,
-    or entropy conclusion is introduced. Theorem~\ref{thm:peps_torus_topological_entropy}
-    uses it for the blocks of Theorem~6.9 \cite{gap:rmp_peps_quantum_double_g_isometry}.
+    The regions $X_R$ realize the block domains drawn in \cite[\S6.3]{Schuch2010PEPS};
+ Theorem~\ref{thm:peps_torus_topological_entropy}
+ uses them for the blocks of Theorem~6.9 \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_additive_circle_lift_coordinates,thm:peps_finite_compact_cell_images}
@@ -150,12 +144,8 @@ seams.
         \bigl(L(v)+[-1/2,1/2]^2\bigr).
     \end{align*}
     Thus $F$ induces a homeomorphism from the torus cell union
-    to this finite planar cell union.
-
-    This is an auxiliary geometric consequence of the covering lift,
-    supporting the block domains of \cite[\S6.3]{Schuch2010PEPS}.
-    The homeomorphism transfers simple connectedness to the planar
-    union, which is the domain of the exterior contour argument below.
+ to this finite planar cell union (for the block domains of \cite[\S6.3]{Schuch2010PEPS}),
+ which is simply connected when $X_R$ is.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_additive_circle_lift_coordinates}
@@ -197,15 +187,19 @@ seams.
         F(X_R)\cap\bigl(F(X_R)+\delta_j\bigr) & =\varnothing, \\
         P_L\cap(P_L+\delta_j)                 & =\varnothing.
     \end{align*}
-    In particular, individual closed cells in distinct period copies
-    cannot meet, even along a side or at a corner. If the cell
+    In particular, closed cells in distinct period copies
+ do not meet, even along a side or at a corner:
+ \begin{tnmath}
+     \[ \graph[gap=2]{ : gray \face (x+4*i-.5,y+3*j-.5)..(x+4*i+.5,y+3*j+.5) \for x=0..2, y=0..1, i=0..2, j=0..1 \where y=0 or x=2
+         \\ : orange \face (x+3.5,y-.5)..(x+4.5,y+.5) \for x=0..2, y=0..1 \where y=0 or x=2
+         \\ \wire (4*i-.5,-.5), (4*i-.5,5.5) : dashed \for i=0..3 \\ \wire (-.5,3*j-.5), (11.5,3*j-.5) : dashed \for j=0..2
+         \\ "$P_L$" \at (5,0) \\ "$P_L+\delta_{(1,0)}$" \at (9,0) \\ "$P_L+\delta_{(0,1)}$" \at (5,3) } \]
+ \end{tnmath}
+ If the cell
     union $X_R$ is simply connected and a site in $R$ is fixed, there
     exists an integer unit-step lift $L$ satisfying this separation
-    for every nonzero $j$.
-
-    This is an auxiliary geometric statement for the block domains of
-    \cite[\S6.3]{Schuch2010PEPS}. The exterior paths are constructed in
-    Lemma~\ref{lem:peps_simply_connected_walk_avoidance}.
+    for every nonzero $j$ (for the block domains of
+ \cite[\S6.3]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     The additive-circle fibers are integer multiples of the two periods.
@@ -281,9 +275,7 @@ seams.
     Join two such centers by an edge precisely when they are horizontal
     or vertical neighbors and one common occupied center $a\in A$
     satisfies both $\|q-a\|_\infty\leq1$ and $\|r-a\|_\infty\leq1$.
-    The common-center requirement controls the whole segment, rather
-    than its endpoints alone. For five occupied cells (gray), two of which meet in a corner only, the collar $E_A$ is
-    blue and the graph is drawn in it:
+    For five occupied cells (gray), two of which meet in a corner only, the collar $E_A$ (blue) and the graph are
     \begin{tnmath}
         \[ \graph[gap=1.3]{ : region, blue, sharp, pad=0, label=none \on (-.25,-.25)..(4.25,2.25), (1.75,.75)..(4.25,3.25), (.75,1.75)..(3.25,4.25)
             \\ \cells
@@ -321,10 +313,8 @@ seams.
     \uses{def:peps_integer_exterior_collar_graph}
     Every edge of the safe exterior graph has its entire straight
     segment inside $E_A$. Hence any graph walk between two band centers
-    gives a continuous path between them contained in $E_A$.
-    This is an auxiliary geometric assertion for
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}. The contour theorem below derives connectivity of the safe graph
-    from simple connectedness of the occupied closed-cell union.
+    gives a continuous path between them contained in $E_A$ (for the
+ \cite[proof of Theorem~6.9]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_integer_exterior_collar_centers}
@@ -346,11 +336,11 @@ seams.
     $a-(1/2,1/2)$, with horizontal edges pointing east and vertical
     edges pointing north. For a finitely supported signed vertical
     flow $V:\mathbb Z^2\to\mathbb Z$, define its ray potential at the
-    cell center $q$ by
-    \begin{align*}
-        W(q)=\sum_{\substack{a_2=q_2 \\q_1<a_1}}V(a).
-    \end{align*}
-    The sum is finite because $V$ is finitely supported.
+    cell center $q$ by the finite sum
+ \begin{tnmath}
+     \[ W(q)=\sum_{\substack{a_2=q_2 \\q_1<a_1}}V(a) = \graph[gap=2.6]{ \wire (x-.5,-.5), (x-.5,1.5) \for x=0..4 \\ \wire (-1,y-.5), (4,y-.5) \for y=0..2 \\ : dot, blue \at (0,0) \\ \wire (0,0), (4,0) : blue, heavy, ->
+         \\ \wire (x-.5,-.5), (x-.5,.5) : red, heavy, > \for x=1..4 \\ "$q$" \at (-.2,-.2) \\ "$V(q+e)$" : red \at (.5,-.72) \\ "$\cdots$" : red \at (1.6,-.72) }\,, \qquad e=(1,0). \]
+ \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Discrete gradients of the contour ray potential]%
@@ -369,11 +359,8 @@ seams.
         H(a)+V(a)-H(a-e)-V(a-n)=0
         \qquad(a\in\mathbb Z^2),
     \end{align*}
-    then also $W(q+n)-W(q)=H(q+n)$.
-    These are auxiliary winding-potential identities for the contour
-    argument associated with \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
-    Identification of the flow with an exposed contour and
-    connectivity of that contour are separate geometric assertions.
+    then also $W(q+n)-W(q)=H(q+n)$ (for the contour
+ argument in \cite[proof of Theorem~6.9]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     Moving the ray one cell east removes exactly the vertical edge
@@ -397,11 +384,10 @@ seams.
     Consequently, a simply connected torus region admits an
     integer unit-step lift whose entire missing-cell lattice is connected.
 
-    These are plane-complement walks. They need not stay in the exterior collar, so
-    their torus projections can meet period copies of the region. The following contour
-    theorem restricts the walks to the genuine
-    exterior collar, as required in
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
+    The walks need not stay in the exterior collar, so
+ their torus projections can meet period copies of the region; the following contour
+ theorem keeps them in the collar, as required in
+ \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     Enclosing $A$ in a finite integer box allows all vertices outside that box
@@ -434,12 +420,8 @@ seams.
     \end{align*}
     Here addition of sets is Minkowski addition. If $X_R$ is simply
     connected and contains a native site, there is an integer unit-step
-    lift $L$ with this exterior-collar property; no covering lift is
-    assumed as input in that conclusion.
-
-    This is auxiliary exterior geometry for
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}. Collar paths between exterior integer centers follow from the
-    connected safe exterior graph established above.
+    lift $L$ with this exterior-collar property (for the
+ \cite[proof of Theorem~6.9]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     Disjoint closed unit squares with integer centers differ by at
@@ -488,11 +470,8 @@ seams.
         k_tk_s^{-1} & =u_e,\qquad k_t^{-1}u_ek_s=1,
     \end{align*}
     where the native closure assignment is $h^{-1}$ on a horizontal
-    seam edge, $g$ on a vertical seam edge, and the identity elsewhere.
-
-    This is an auxiliary consequence of the given arithmetic lift,
-    supporting the seam and disentangling arguments in
-    \cite[\S5.3 and Theorem~6.9]{Schuch2010PEPS}. Regions with simply connected cell
+    seam edge, $g$ on a vertical seam edge, and the identity elsewhere (for
+ \cite[\S5.3 and Theorem~6.9]{Schuch2010PEPS}). Regions with simply connected cell
     realization have such lifts by Lemma~\ref{thm:peps_torus_region_realization}.
 \end{lemma}
 \begin{proof}\leanok
@@ -546,11 +525,8 @@ seams.
         -\left\lfloor\frac{a_2}{H}\right\rfloor
         \right).
     \end{align*}
-    Thus the lattice walk has the prescribed lifted endpoint displacement.
-    This is an auxiliary path approximation for the complement argument
-    in \cite[proof of Theorem~6.9]{Schuch2010PEPS}. The path $\gamma$ is taken as given in this approximation theorem;
-    the preceding contour construction provides such paths for the
-    required exterior centers of simply connected regions.
+    For the complement argument
+ in \cite[proof of Theorem~6.9]{Schuch2010PEPS} the path $\gamma$ comes from the preceding contour construction.
 \end{lemma}
 \begin{proof}\leanok
     An exterior point belongs to an open rectangle containing one cell,
@@ -592,9 +568,9 @@ seams.
     \begin{align*}
         N([t_0,v_0]*p*[v,t]) & =D(b)-D(b_0).
     \end{align*}
-    Concatenation is written in traversal order. This gives the
-    endpoints and winding pair required in the complement argument of
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}; the connected safe exterior graph gives a collar path between them.
+    Concatenation is written in traversal order. The connected safe exterior graph gives a collar path between
+ $b_0$ and $b$, as required in the complement argument of
+ \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_region_walk_winding}
@@ -672,10 +648,8 @@ seams.
     \end{align*}
     When the boundary has $b>0$ bonds,
     $\operatorname{rank}M_R^{g,h}=|G|^{b-1}$.
-    These conclusions follow from the given arithmetic lift, without
-    any separate flatness or block Gram hypothesis. They support the
-    seam-deformation argument of \cite[Theorem~6.9]{Schuch2010PEPS};
-    superpositions of distinct closures are treated in
+    This is the seam deformation of \cite[Theorem~6.9]{Schuch2010PEPS};
+ superpositions of distinct closures are treated in
     Lemma~\ref{thm:peps_torus_closure_common_density}.
 \end{lemma}
 
@@ -702,12 +676,9 @@ seams.
     \begin{align*}
         \operatorname{rank}M_R^{g,h} & =|G|^{b-1}.
     \end{align*}
-    No arithmetic lift, residual-flatness condition, or block Gram
-    identity is assumed. Geometric simple connectedness and native
-    graph connectivity are separate assumptions: closed cells may
-    meet at diagonal points. This is an auxiliary open-region rank
-    consequence of the boundary calculation in
-    \cite[Theorem~6.9]{Schuch2010PEPS}. Coherent superpositions are treated in
+    Simple connectedness does not imply connectivity of the graph, since closed cells may
+ meet at diagonal points (compare
+ \cite[Theorem~6.9]{Schuch2010PEPS}). Coherent superpositions are treated in
     Lemma~\ref{thm:peps_torus_closure_common_density}.
 \end{lemma}
 

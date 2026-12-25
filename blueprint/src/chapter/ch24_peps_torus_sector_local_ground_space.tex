@@ -36,20 +36,17 @@
     $\Psi(\cdot,\tau)\in\mathcal G_R(A)$ and
     $h_R^{\mathrm{global}}\Psi=0$ for every regional parent interaction $h_R$
     (Definition~\ref{def:peps_region_parent_interaction}).
-    No isometry, $G$-injectivity, or commutativity of $g_i,h_i$ is
-    assumed. This is an interior local constraint; it does not assert
-    the full torus ground-space classification of
-    \cite[Theorem~5.5]{Schuch2010PEPS}.
+    The full torus ground space is classified in
+ \cite[Theorem~5.5]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:peps_regular_complementary_twists_region_space,thm:peps_region_ground_space_slice}
     The closure $\Psi_{g,h}=\Psi(A^{u_{g,h}})$ inserts $g,h$ only on seam
-    bonds, none of which is incident to the strict interior rectangle $R$.
-    The seams are red and blue, and $R$ is the region in the middle:
-    \begin{tnmath}
-        \[ \tn[lattice, periodic=xy]{ : region, orange, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ g : red, label=none \along (.45,4.5), (5.55,4.5) \\ h : blue, label=none \along (5.5,.45), (5.5,4.55) } \]
-    \end{tnmath}
+    bonds, none of which is incident to the strict interior rectangle $R$:
+ \begin{tnmath}
+     \[ \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,2)..(4,3) \\ \sites{5}{4} \\ g : red \along (.45,4.5), (5.55,4.5) \\ h : blue \along (5.5,.45), (5.5,4.55) } \]
+ \end{tnmath}
     Lemma~\ref{lem:peps_regular_complementary_twists_region_space} gives $\mathcal G_R(A^{u_{g,h}})=\mathcal G_R(A)$,
     so
     Lemma~\ref{thm:peps_region_ground_space_slice} places every slice

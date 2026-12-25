@@ -17,21 +17,12 @@ tensors in Chapter~\ref{ch:peps_quantum_double}.
 \section{Torus PEPS of a four-leg tensor}%
 \label{sec:peps_torus_site_tensor}
 
-
 \begin{tntensors}
     \tndeclare{a,A}{peps, gray}
     \tndefine{\copyfive}{: peps, dot, black, label=none}
     \tndeclare{H}{matrix, green}
     \tndeclare{X,V}{matrix, red}
 \end{tntensors}
-
-Two-dimensional PEPS on the discrete torus are defined by a four-leg tensor
-$A^i_{\alpha\beta\gamma\delta}$ placed at every site of a square lattice, with
-virtual indices ordered top, right, down, left
-\cite[Appendix~A, ``Two dimensions: PEPS'']{Cirac2021Matrix}. On a torus, the
-four legs of site $v=(x,y)$ correspond to the edges from $v$ to $(x,y+1)$
-(top), from $v$ to $(x+1,y)$ (right), from $(x,y-1)$ to $v$ (down), and from
-$(x-1,y)$ to $v$ (left).
 
 \begin{definition}[Torus PEPS of a four-leg tensor]%
     \label{def:peps_torus_site_tensor}
@@ -49,7 +40,7 @@ $(x-1,y)$ to $v$ (left).
     and left legs of $v$
     \cite[Appendix~A, ``Two dimensions: PEPS'']{Cirac2021Matrix}, where
     $\mathrm{right}(v)=\mathrm{left}(v+(1,0))$ and
-    $\mathrm{top}(v)=\mathrm{down}(v+(0,1))$. At one site, and on three by three sites,
+    $\mathrm{top}(v)=\mathrm{down}(v+(0,1))$:
     \begin{tnmath}
         \[ a^i_{\alpha\beta\gamma\delta} = \tn[lattice]{ a : up=i, back=\alpha, right=\beta, front=\gamma, left=\delta }\,, \qquad \Coeff(\sigma) = \tn[lattice, periodic=xy]{ a \for x=1..3, y=1..3 } \]
     \end{tnmath}
@@ -270,7 +261,7 @@ Definition~\ref{def:peps_ghz_tensor} for $d=2$, the cluster tensor and the state
     In (\ref{eq:peps_torus_site_contraction}) of
     Lemma~\ref{lem:peps_torus_site_tensor_contraction}, $\delta_{s,\alpha}\delta_{s,\beta}$
     pins $v_v=h_v=\sigma_v$, leaving
-    $\prod_v\tfrac12(-1)^{\sigma_v\sigma_{v-(0,1)}+\sigma_v\sigma_{v-(1,0)}}$;
+ \[ \prod_v\tfrac12(-1)^{\sigma_v\sigma_{v-(0,1)}+\sigma_v\sigma_{v-(1,0)}}; \]
     reindexing $v$ gives (\ref{eq:peps_cluster_coeff}).
 \end{proof}
 
@@ -388,20 +379,16 @@ honeycomb lattice:
     $=\frac{1}{\sqrt{2}}\left(\begin{smallmatrix} 1 & 1\\ 1 &
                 -1\end{smallmatrix}\right)$.''
 \end{quote}
-The printed Hamiltonian has the wrong sign for this claim: its unique ground
+The printed Hamiltonian has the wrong sign: its unique ground
 state is the common $-1$ eigenvector of the stabilizers, the product of $Z$
-over all sites applied to the cluster state. The parent Hamiltonian below is
-$-\sum_iX_iZ_jZ_kZ_l$ \cite{gap:rmp_honeycomb_cluster_peps}. The claim that the PEPS is injective is false as printed: the vertex tensor
+over all sites applied to the cluster state. The parent Hamiltonian is
+$-\sum_iX_iZ_jZ_kZ_l$ \cite{gap:rmp_honeycomb_cluster_peps}. Nor is the PEPS injective as printed: the vertex tensor
 maps a virtual space of dimension eight to a qubit, and the tensor of two
 blocked sites maps a space of dimension sixteen to one of dimension four.
-Lemma~\ref{lem:peps_honeycomb_general_partition} characterizes all compatible
-torus dimensions ($6\mid w$, $2\mid h$, $w\ge 6$, $h\ge 4$) and proves
-open-region and blocked-region injectivity for every hexagonal face and every
-parity-aligned $(2a+3)\times(2b+2)$ brick; and
-Theorem~\ref{thm:peps_honeycomb_plaquette_fundamental} constructs the
-vertex-injective plaquette-blocked PEPS on the quotient triangular torus
-($w=6m\ge 12$, $h=2n\ge 6$) and applies the Fundamental Theorem for injective
-PEPS \cite{gap:rmp_honeycomb_cluster_injectivity}.
+It becomes injective when the six sites of a hexagon are blocked
+(Lemma~\ref{lem:peps_honeycomb_general_partition} and
+Theorem~\ref{thm:peps_honeycomb_plaquette_fundamental})
+\cite{gap:rmp_honeycomb_cluster_injectivity}.
 The brick wall is the honeycomb on tori of even width and height
 \cite{gap:rmp_peps_examples_small_torus}.
 
@@ -421,8 +408,7 @@ The brick wall is the honeycomb on tori of even width and height
     has bond dimension two on every edge and the copy tensor
     $\ket{0\ldots0}+\ket{1\ldots1}$ at every vertex, with the matrix
     $H=\frac1{\sqrt2}\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$
-    applied to the leg of each edge at its smaller endpoint; this is the
-    network of a copy tensor at each vertex and $H$ on each bond. The
+    applied to the leg of each edge at its smaller endpoint. The
     brick-wall honeycomb on the $w\times h$ torus joins $(x,y)$ to
     $(x\pm1,y)$, and to $(x,y+1)$ when $x+y$ is even. The honeycomb cluster
     PEPS is the graph-state PEPS of this graph, and its stabilizers and
@@ -555,8 +541,8 @@ The brick wall is the honeycomb on tori of even width and height
               $(2a+3)\times(2b+2)$ brick $\mathcal R(s;2a+3,2b+2)$ is
               blocked-region injective.
     \end{enumerate}
-    A brick wall with the faces $R(s)$ of the partition for $w=6$, $h=6$ on the left, and on the right the brick
-    $\mathcal R(s;5,4)$ as a union of overlapping faces:
+    The faces $R(s)$ of the partition for $w=h=6$, and the brick
+ $\mathcal R(s;5,4)$ as a union of overlapping faces:
     \begin{tnmath}
         \[ \graph[gap=.9, dot=.3]{ : region, orange \on (3*a,2*b+mod(a,2))..(3*a+2,2*b+mod(a,2)+1) \for a=0..1, b=0..2 \\ : dot, black \at (x,y) \for x=0..5, y=0..6 \\ \wire (-.5,y), (5.5,y) \for y=0..6 \\ \wire (x,y), (x,y+1) \for x=0..5, y=0..5 \where mod(x+y,2)=0 }
             \qquad\qquad
@@ -696,9 +682,8 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix}. The CZX PEPS places
     this tensor at every site with the down and left bond pairs reversed
     ($(a,b)\leftrightarrow(b,a)$) so that each bond matches the two corner
-    qubits of its shared side \cite{gap:rmp_peps_czx_bond_orientation}. Every corner qubit is a dot, a copy tensor
-    whose open index is written beside it; at one site, and on two by two sites, where each square of four dots is
-    $\ket{0000}+\ket{1111}$ around a plaquette,
+    qubits of its shared side \cite{gap:rmp_peps_czx_bond_orientation}. With a copy tensor for every corner qubit,
+ one site and two by two sites are
     \begin{tnmath}
         \[ \graph[gap=2]{ : region, gray, pad=.45 \on (0,0)..(1,1) \\ : dot, black \at (0,0), (0,1), (1,0), (1,1) \\ "$i$" \at (.25,.75) \\ "$j$" \at (.75,.75) \\ "$k$" \at (.75,.25) \\ "$l$" \at (.25,.25) \\ \wire (-1,1), (0,1), (0,2) \\ \wire (2,1), (1,1), (1,2) \\ \wire (2,0), (1,0), (1,-1) \\ \wire (-1,0), (0,0), (0,-1) }
             \qquad\qquad
@@ -815,16 +800,14 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     equal-label CZX PEPS of Definitions~\ref{def:peps_czx_tensor} and
     \ref{def:peps_czx_literal_printed}. For all $w,h\ge 3$,
     \begin{align}
-        \Coeff(A_{w,h})(\sigma_0)
-         & =\Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_0)=1,
-        \notag                                          \\
-        \Coeff(A_{w,h})(\sigma_{\square})
-         & =1,
-        \notag                                          \\
-        \Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_{\square})
-         & =0,
-        \label{eq:peps_czx_literal_sep}
-    \end{align}
+     \Coeff(A_{w,h})(\sigma_0)
+      & =\Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_0)=1, &
+     \Coeff(A_{w,h})(\sigma_{\square})
+      & =1, &
+     \Coeff(A^{\mathrm{lit}}_{w,h})(\sigma_{\square})
+      & =0,
+     \label{eq:peps_czx_literal_sep}
+ \end{align}
     so $\Coeff(A^{\mathrm{lit}}_{w,h})\neq c\,\Coeff(A_{w,h})$ for every
     $c\in\C$ (in particular $\Coeff(A^{\mathrm{lit}}_{w,h})\neq\Coeff(A_{w,h})$).
     On every square torus with $n\ge 3$,
@@ -916,13 +899,9 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     \uses{def:peps_czx_on_site,def:peps_czx_leg_operator}
     For the CZX site tensor $A^s_{trbl}$
     \cite[Section~III.B, ``Non-injective PEPS: SPT phases'']{Cirac2021Matrix},
-    \begin{align*}
-        \sum_s(U_{CZX})_{s's}\,A^s_{trbl}
-         & =\sum_{t',r',b',l'}A^{s'}_{t'r'b'l'}\,V_{t't}V_{r'r}V_{b'b}V_{l'l}.
-    \end{align*}
     \begin{tnmath}
-        \[ \tn[lattice]{ A : up=s', back=t, right=r, front=b, left=l } = \tn[lattice]{ & V : back=t & \\ V : left=l & A : up=s' & V : right=r \\ & V : front=b & } \]
-    \end{tnmath}
+     \[ \tn[lattice, gap=1.6]{ A : up=s', back=t, right=r, front=b, left=l \\ U_{CZX} : matrix, orange \at A.up } = \tn[lattice]{ & V : back=t & \\ V : left=l & A : up=s' & V : right=r \\ & V : front=b & }\,. \]
+ \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -977,10 +956,9 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     Lemma~\ref{thm:asymex_czx_review_kernel}.
 \end{proof}
 
-The boundary MPU 3-cocycle anomaly is formalized in
+The anomaly 3-cocycle of the boundary MPU is the subject of
 Theorem~\ref{thm:mpug_anomaly_three_cocycle}, Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge}, and Lemma~\ref{thm:asymex_czx_decorated_anomaly_class};
-the physical boundary action of the CZX PEPS is connected to it in
-Section~\ref{sec:czx_boundary_anomaly}.
+Section~\ref{sec:czx_boundary_anomaly} relates it to the physical boundary action of the CZX PEPS.
 
 \input{chapter/ch24_peps_czx_rectangle_boundary}
 \input{chapter/ch24_peps_czx_wrapping_rectangle}
@@ -1090,9 +1068,6 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \uses{def:peps_aklt_tensor,lem:peps_aklt_sym_projector}
     For every $U\in\MN{2}$ and $V=(\operatorname{adj}U)^T$ (with $V=\bar U$ when
     $U\in SU(2)$),
-    \begin{align*}
-        U^{\otimes 4}A=A\,(U\otimes U\otimes V\otimes V).
-    \end{align*}
     \begin{tnmath}
         \[ U^{\otimes 4}A = \tn[lattice]{ & U & \\ V & A : up[heavy] & U \\ & V & } \]
     \end{tnmath}
@@ -1112,14 +1087,10 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \leanok
     \uses{def:peps_aklt_tensor,lem:peps_torus_site_tensor_contraction}
     For $w,h\ge 3$, the AKLT PEPS (Definition~\ref{def:peps_aklt_tensor}) has
-    coefficient
-    \begin{align*}
-        \Coeff(\sigma)=\sum_{\tau:V\to\{0,1\}^4}\prod_{v}(\Pi_{\mathrm{sym}})_{\sigma_v,\tau_v}
-        \prod_{v}Y_{\tau_{v+(1,0),3},\,\tau_{v,1}}\,Y_{\tau_{v+(0,1),2},\,\tau_{v,0}},
-    \end{align*}
-    representing $\bigotimes_v\Pi_{\mathrm{sym}}$ applied to a singlet
-    $\ket{01}-\ket{10}$ on every edge
-    \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}.
+    coefficient $\bigotimes_v\Pi_{\mathrm{sym}}$ applied to a singlet
+ $\ket{01}-\ket{10}$ on every edge
+ \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}, where the first index of each $Y$ is the one at the site to
+ the right or above:
     \begin{tnmath}
         \[ \Coeff = \tn[lattice, periodic=xy, gap=2]{ \Pi_{\mathrm{sym}} : up[heavy] \for x=1..3, y=1..3 \\ Y \at (x+.5,y) \for x=1..3, y=1..3 \\ Y \at (x,y+.5) \for x=1..3, y=1..3 } \]
     \end{tnmath}
@@ -1132,7 +1103,7 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $A=\Pi_{\mathrm{sym}}L$ over $\tau_v\in\{0,1\}^4$ pins $v_v=\tau_{v,0}$ and
     $h_v=\tau_{v,1}$, leaving
     $Y_{\tau_{v,2},\tau_{v-(0,1),0}}Y_{\tau_{v,3},\tau_{v-(1,0),1}}$; shifting
-    $v$ gives the result.
+    $v$ gives $\prod_vY_{\tau_{v+(1,0),3},\,\tau_{v,1}}\,Y_{\tau_{v+(0,1),2},\,\tau_{v,0}}$.
 \end{proof}
 
 \begin{definition}[Spin-2 isometry and compressed AKLT PEPS]%
@@ -1488,7 +1459,6 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
         H_{\mathrm{AKLT}}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}     & =0
     \end{align*}
     for every site $u$ \cite{AKLT1987Rigorous,AKLT1988ValenceBond,Cirac2021Matrix}.
-    Uniqueness of the zero-energy ground state on the torus is not claimed here.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1644,14 +1614,12 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     \end{align}
     In particular, for every $U\in SU(2)$, $V(U)Y = Y V(\bar U)$,
     $V(U)Y V(U)^T = Y$, and
-    \begin{align}
-        U A_{\mathrm{mat}} & = A_{\mathrm{mat}}\bigl(
-        V(U)\otimes V(U)\otimes V(\bar U)\otimes V(\bar U)\bigr)
-        \label{eq:peps_rvb_local_su2}
-    \end{align}
     \begin{tnmath}
-        \[ U A_{\mathrm{mat}} = \tn[lattice]{ & V(U) & \\ V(\bar U) & A : up & V(U) \\ & V(\bar U) & } \]
-    \end{tnmath}
+     \begin{equation}
+         U A_{\mathrm{mat}} = \tn[lattice]{ & V(U) & \\ V(\bar U) & A : up & V(U) \\ & V(\bar U) & }
+         \label{eq:peps_rvb_local_su2}
+     \end{equation}
+ \end{tnmath}
     \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}.
 \end{lemma}
 
@@ -1699,17 +1667,13 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     The parity operator $Z_{\mathrm{virt}}$ satisfies $Z_{\mathrm{virt}}^2=\mathbb{1}$
     and $Z_{\mathrm{virt}}V(U)=V(U)Z_{\mathrm{virt}}$ for every $U\in M_2(\C)$.
     The RVB tensor has odd virtual parity:
-    \begin{align}
-        z_u z_r z_d z_l A^s_{urdl}                        & = -A^s_{urdl},
-                                                          &
-        A_{\mathrm{mat}} Z_{\mathrm{virt}}^{\otimes 4}    & = -A_{\mathrm{mat}},
-                                                          &
-        \mathcal{P}(A)\circ Z_{\mathrm{virt}}^{\otimes 4} & = -\mathcal{P}(A).
-        \label{eq:peps_rvb_odd_parity}
-    \end{align}
     \begin{tnmath}
-        \[ \tn[lattice]{ A : up \\ Z_{\mathrm{virt}} : red, label=none \around A } = -\; \tn[lattice]{ A : up } \]
-    \end{tnmath}
+     \begin{equation}
+         \tn[lattice]{ A : up \\ Z_{\mathrm{virt}} : red \around A } = -\; \tn[lattice]{ A : up }\,,
+         \qquad \mathcal{P}(A)\circ Z_{\mathrm{virt}}^{\otimes 4} = -\mathcal{P}(A).
+         \label{eq:peps_rvb_odd_parity}
+     \end{equation}
+ \end{tnmath}
     Consequently every $+1$-eigenvector $x$ of $Z_{\mathrm{virt}}^{\otimes 4}$
     lies in $\ker\mathcal{P}(A)$, the site map
     $\mathcal{P}(A)\colon(\C^3)^{\otimes 4}\to\C^2$ is not injective, and on
@@ -1723,9 +1687,8 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     follow by $3\times 3$ entrywise multiplication. By
     Lemma~\ref{lem:peps_rvb_local}, whenever $A^s_{urdl}\neq 0$ exactly one of
     $(u,r,d,l)$ lies in $\{0,1\}$ and the other three equal $2$, so
-    $z_u z_r z_d z_l=(-1)\cdot 1^3=-1$. This gives the first identity of
-    (\ref{eq:peps_rvb_odd_parity}), and assembling over $(u,r,d,l)$ gives the
-    matrix and linear-map forms. If $Z_{\mathrm{virt}}^{\otimes 4}x=x$, then
+    $z_u z_r z_d z_l=(-1)\cdot 1^3=-1$, which is
+ (\ref{eq:peps_rvb_odd_parity}). If $Z_{\mathrm{virt}}^{\otimes 4}x=x$, then
     $\mathcal{P}(A)x=-\mathcal{P}(A)x$, hence $\mathcal{P}(A)x=0$. Since
     $A^s_{2222}=0$ for all $s\in\{0,1\}$, the nonzero all-vacuum vector
     $\ket{2222}$ lies in $\ker\mathcal{P}(A)$, refuting injectivity of
@@ -2009,17 +1972,12 @@ Let $q\ge 1$, $h\colon\{0,\ldots,q-1\}^{2}\to\mathbb{R}$, and $\beta\in\mathbb{R
         TNLean.PEPS.classicalPEPS}
     \leanok
     \uses{def:peps_torus_site_tensor}
-    With $M=\sum_{i,j}e^{-\beta h(i,j)/2}|i)(j|$, the classical-model tensor is
-    \begin{align*}
-        A=\Bigl[\sum_{i}\ket{i}(i\,i\,i\,i|\Bigr]
-        (\mathbb{1}\otimes\mathbb{1}\otimes M\otimes M),
-        \qquad
-        A^s_{\alpha\beta\gamma\delta}=\delta_{s,\alpha}\delta_{s,\beta}M_{s\gamma}M_{s\delta}
-    \end{align*}
-    \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix}.
-    \begin{tnmath}
-        \[ A^s_{\alpha\beta\gamma\delta} = \tn[lattice]{ M : left=\delta & \copyfive : up=s, back=\alpha, right=\beta \\ & M : front=\gamma } \]
-    \end{tnmath}
+    With $M=\sum_{i,j}e^{-\beta h(i,j)/2}|i)(j|$, the classical-model tensor
+ \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix} is
+ \begin{tnmath}
+     \[ A^s_{\alpha\beta\gamma\delta} = \tn[lattice]{ M : left=\delta & \copyfive : up=s, back=\alpha, right=\beta \\ & M : front=\gamma }
+         = \delta_{s,\alpha}\delta_{s,\beta}M_{s\gamma}M_{s\delta}\,. \]
+ \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coefficients of the classical-model PEPS]%
@@ -2041,7 +1999,7 @@ Let $q\ge 1$, $h\colon\{0,\ldots,q-1\}^{2}\to\mathbb{R}$, and $\beta\in\mathbb{R
     In (\ref{eq:peps_torus_site_contraction}) of
     Lemma~\ref{lem:peps_torus_site_tensor_contraction},
     $\delta_{s,\alpha}\delta_{s,\beta}$ pins $v_v=h_v=\sigma_v$, leaving
-    $\prod_v M_{\sigma_v\sigma_{v-(0,1)}}M_{\sigma_v\sigma_{v-(1,0)}}=e^{-\beta H(\sigma)/2}$
+ \[ \prod_v M_{\sigma_v\sigma_{v-(0,1)}}M_{\sigma_v\sigma_{v-(1,0)}}=e^{-\beta H(\sigma)/2} \]
     by (\ref{eq:peps_classical_energy_def}).
 \end{proof}
 
@@ -2076,15 +2034,10 @@ gapless \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix},
 \section{Multigraph PEPS on arbitrary finite tori and the brick-wall honeycomb}%
 \label{sec:peps_multigraph_small_torus}
 
-Replacing the simple lattice graph by a finite directed multigraph retains
-distinct parallel bonds at period $2$ and both incidences of each self-loop at
-period $1$. Every Appendix~A square-lattice example of
-\cite{Cirac2021Matrix} therefore holds for all positive periods $w,h\ge 1$,
-and the brick-wall honeycomb cluster state of
-\cite[Section~IV]{Cirac2021Matrix} retains three incident bond endpoints per
-site for every positive $w$ and even $h\ge 2$ (three distinct bonds for
-$w\ge 2$)
-\cite{gap:rmp_peps_examples_small_torus}.
+A finite directed multigraph keeps the two parallel bonds at period $2$ and both ends of the loops at
+period $1$, so the square-lattice examples of \cite[Appendix~A]{Cirac2021Matrix} hold for all periods $w,h\ge 1$,
+and the brick-wall honeycomb of \cite[Section~IV]{Cirac2021Matrix} has three bond ends per
+site for every $w\ge1$ and even $h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
 
 \begin{definition}[Four-leg site tensors on the labelled torus multigraph]%
     \label{def:peps_multigraph_torus_contraction}

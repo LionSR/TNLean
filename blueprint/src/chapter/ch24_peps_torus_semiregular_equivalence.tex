@@ -13,17 +13,11 @@
     $V'=\bigoplus_i(\mathbb C^{d_i}\otimes\mathbb C^{d_i})$.
     Let $F:V\otimes V\to V'\otimes V'$ be the full endpoint
     multiplicity-restoring map. For $Q:V'\to\mathbb C^G$, put
-    $C_Q=Q\otimes\overline Q$. On the physical bond spaces of a torus
-    with positive periods, define
-    \begin{align*}
-        \mathcal T_Q=
-        \left(\bigotimes_{e\in\mathcal B}C_Q\right)
-        \left(\bigotimes_{e\in\mathcal B}F\right).
-    \end{align*}
-    On every bond this is
-    \begin{tnmath}
-        \[ \tn{ Q & \bar Q \\ F : wide=2 }\,. \]
-    \end{tnmath}
+ $C_Q=Q\otimes\overline Q$. On the physical bond spaces of a torus
+ with positive periods, define
+ \begin{tnmath}
+     \[ \mathcal T_Q=\bigotimes_{e\in\mathcal B}\ \tn{ Q & \bar Q \\ F : wide=2 }\,. \]
+ \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Supported overlaps under the composed bond transformation]%
@@ -65,9 +59,8 @@
         \mathcal T_Q\mathcal R\Psi_{U,W}
          & =\mathcal R\Psi_{\mathrm{reg}}.
     \end{align*}
-    The representation matrices and Fourier intertwiner are explicit
-    hypotheses of this auxiliary statement of the physical transformation
-    in \cite[Section~7]{Schuch2010PEPS}.
+    This is the physical transformation
+ in \cite[Section~7]{Schuch2010PEPS} for given $D_i$ and $Q$.
 \end{lemma}
 \begin{proof}\leanok
     The weighted contraction has matching-sector support, and
@@ -124,9 +117,8 @@
                                        & =\langle\psi,\phi\rangle.
     \end{align*}
     The latter identity holds for all vectors in the original physical space.
-    This is the finite-torus realization of the local physical equivalence
-    in \cite[Section~7]{Schuch2010PEPS}; the representation and Fourier data
-    are conclusions rather than additional hypotheses.
+    This is the local physical equivalence
+ in \cite[Section~7]{Schuch2010PEPS} on finite tori.
 \end{theorem}
 \begin{proof}\leanok
     From the orthonormal Fourier basis of the regular representation, with
