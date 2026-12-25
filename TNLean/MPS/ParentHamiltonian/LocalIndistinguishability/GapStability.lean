@@ -19,11 +19,11 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 The parent Hamiltonian of an injective matrix product state on a ring keeps a nondegenerate ground
 state and a gap independent of the length of the ring under every sufficiently weak quasi-local
-perturbation of stretched-exponential decay. The perturbation need not be frustration-free or
+perturbation that decays faster than every power. The perturbation need not be frustration-free or
 translation-invariant, and its ground state need not be a matrix product state.
 
 **Scope restriction (decay of the perturbation):** the norms of the terms on balls of radius `r` are
-assumed to decay like a stretched exponential in `r`. The corollary of arXiv:1306.4003 is stated for
+assumed to decay faster than every power of `r`. The corollary of arXiv:1306.4003 is stated for
 arbitrary quasi-local perturbations, and arXiv:1109.1588 remarks that a sufficiently fast power law
 is enough; power laws are not covered. See
 https://sirui-lu.com/QICLean/paper-gaps/mz11_perturbation_decay_rate.pdf.
