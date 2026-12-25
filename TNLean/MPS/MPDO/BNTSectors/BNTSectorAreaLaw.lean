@@ -89,7 +89,7 @@ theorem commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos
       by simpa using mpo_eq_sum_copies_smul_commonWeightAbsorbedBasis M S hM hWeight hN⟩)
     (fun t n _ ↦ firstSiteMatrix_mul_mpo_of_ketLeftMul_eq _ _
       (ketLeftMul_bntSectorProjection_commonWeightAbsorbedBasis
-        S hWeight W.hC W.hρ W.hη W.hR t) n)
+        S W.hC W.hρ W.hη W.hR t) n)
     (commonWeightAbsorbedBasis_isMPDO_of_sameMPV₂Pos_isSAL M S hM hWeight hnonNil hSpan hSAL)
     fun t N hN ↦ (trace_mpo_commonWeightAbsorbedBasis_pos
       M S hTotal X hEq hM hZCL hWeight hnonNil hSpan hSAL t hN).ne').mp hSAL s
