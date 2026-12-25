@@ -1007,9 +1007,9 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_rect_rank_two_compression,lem:periodic_quartic_algebraic_preliminaries}
+    \uses{lem:periodic_rank_one_dichotomy,lem:periodic_rect_rank_two_compression,lem:periodic_quartic_algebraic_preliminaries}
     If every $M\in S$ has rank at most one,
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) yields either a
+    Lemma~\ref{lem:periodic_rank_one_dichotomy} yields either a
     nonzero $a\in\C^3$ with $\range B\subseteq\C a$ for all $B\in S$ (whence
     any nonzero $y\in\C^3$ orthogonal to $a$ under the bilinear pairing
     satisfies $B^{\mathsf T}y=0$ for all $B\in S$), or a two-dimensional
@@ -1017,7 +1017,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     common right kernel vector $x\in V$).
 
     Otherwise choose $A\in S$ of rank two;
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) gives invertible
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) gives invertible
     $P,Q\in M_3(\C)$ with $PAQ=E=\diag(1,1,0)$, and we pass to $S'=PSQ$. For
     every $B\in S'$, expanding $\det(tE+B)=0$ at $t=0,\pm 1$ gives $B_{22}=0$,
     $v(B)^{\mathsf T}u(B)=0$, and
@@ -2426,26 +2426,118 @@ transposition exhaust all irreducible spaces.
     dimension $d-1$.
 \end{proof}
 
+\begin{lemma}[Spaces of maps of rank at most one]
+    \label{lem:periodic_rank_one_dichotomy}
+    \lean{Matrix.rank_le_one_dichotomy_linearMap,
+        Matrix.rank_le_one_dichotomy_rect}
+    \leanok
+    Let $U,W$ be finite-dimensional complex vector
+    spaces, and let $S\subseteq\operatorname{Hom}_{\C}(U,W)$ be a linear subspace
+    whose elements all have rank at most $1$. Then either there exists a nonzero
+    vector $a\in W$ such that $\operatorname{im} f\subseteq\C a$ for all $f\in S$,
+    or there exists a subspace $V\subseteq U$ of dimension $\max(\dim U-1,0)$
+    (taking $V=\{0\}$ when $\dim U=0$) such that $f(v)=0$ for all $f\in S$ and
+    $v\in V$. In particular, the same dichotomy
+    holds for any subspace $S\subseteq M_{p\times q}(\C)$ ($p,q\in\N$) of
+    rank-$\le 1$ matrices.
+\end{lemma}
+
+\begin{proof}\leanok
+    If $S=\{0\}$ choose any hyperplane of $U$ (or $\{0\}$ when $\dim U=0$).
+    Otherwise choose $A\in S$ and $w\in U$ with $a=Aw\neq 0$. If not every $B\in S$ maps
+    into $\C a$, pick $B_0\in S$ with $\operatorname{im} B_0\not\subseteq\C a$. Whenever
+    $B\in S$ satisfies $\operatorname{im} B\not\subseteq\C a$ and $x\in\ker A$, comparing
+    the rank-$\le 1$ images of $B$ and $A+B$ on $x$ and $w$ forces $Bx=0$, so
+    $\ker A\subseteq\ker B$; for any $C\in S$ with $\operatorname{im} C\subseteq\C a$,
+    applying this to $B_0$ and $B_0+C$ gives $\ker A\subseteq\ker C$ as well, yielding
+    $V=\ker A$ of dimension $\dim U-1$. The matrix form follows via the identification
+    $M_{p\times q}(\C)\cong\operatorname{Hom}_{\C}(\C^q,\C^p)$.
+\end{proof}
+
+\begin{lemma}[Spaces of bounded rank sending a large subspace into a line]
+    \label{lem:periodic_bounded_rank_line_compression}
+    \lean{Matrix.finrank_map_ker_add_finrank_sup_le,
+        Matrix.exists_line_of_finrank_map_ker_le_one,
+        Matrix.exists_line_of_le_finrank_range_sup,
+        Matrix.exists_range_le_or_line_of_finrank_range_le_two,
+        Matrix.exists_compressed_of_hyperplane}
+    \leanok
+    Let $E,F$ be finite-dimensional complex vector spaces and $r\in\N$ with
+    $\dim E\ge r+2$. Let $S\subseteq\operatorname{Hom}(E,F)$ be a linear subspace whose
+    elements have rank at most $r$ and have no common nonzero kernel vector.
+    \begin{enumerate}
+        \item If $X\in S$ has rank $r$ and $M\in S$, then
+              $\dim M(\ker X)+\dim(\operatorname{im}X+\operatorname{im}M)\le 2r$.
+        \item Suppose that $S$ contains an element of rank $r$ and that $\dim M(\ker X)\le 1$
+              for all $X,M\in S$ with $\operatorname{rank}X=r$. Then there are a subspace
+              $V\subseteq E$ of codimension $r-1$ and a line $L\subseteq F$ with
+              $MV\subseteq L$ for all $M\in S$.
+        \item The conclusion of~(2) also holds if there are $X_0,M_0\in S$ with
+              $\operatorname{rank}X_0=r$ and
+              $\dim(\operatorname{im}X_0+\operatorname{im}M_0)\ge 2r-1$.
+        \item Let $r=2$. Then the ranges of all elements of $S$ lie in one subspace of
+              dimension at most two, or $S$ maps a hyperplane into a line.
+        \item Let $r=3$, and let $S$ map a hyperplane $H\subseteq E$ into a subspace
+              $I\subseteq F$ that does not contain the range of some $M_0\in S$. Then $S$
+              maps $H$ into a subspace of dimension at most two, or a subspace of codimension
+              two into a line.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_rank_one_dichotomy}
+    The rank of $A+tB$ is at least the rank of $A$ for all but finitely many $t$. Hence if
+    $z\in\operatorname{im}(X+tM)$ for all $t\ne0$, then $z\in\operatorname{im}X$: otherwise
+    $\operatorname{im}(X+tM)+\C z=\operatorname{im}(X+tM)$ would have dimension at least $r+1$
+    for some $t\neq0$.
+
+    For~(1), let $n\in\ker X$. Then $(X+tM)n=tMn$, so $Mn\in\operatorname{im}X$. If
+    $Mn=Xw$, then $(X+tM)(tw-n)=t^2Mw$, so $Mw\in\operatorname{im}X$. Thus $M$ maps
+    $W=X^{-1}(M(\ker X))$ into $\operatorname{im}X$. As
+    $\dim W=\dim M(\ker X)+\dim E-r$, the space
+    $\operatorname{im}X+\operatorname{im}M$ has dimension at most
+    $r+(r-\dim M(\ker X))$.
+
+    For~(2), let $X\in S$ have rank $r$. The restrictions of $S$ to $\ker X$ have rank at most
+    one and no common kernel vector, and $\dim\ker X\ge2$. By
+    Lemma~\ref{lem:periodic_rank_one_dichotomy}, $S$ maps $\ker X$ into a line
+    $L_X$. Let $X'\in S$ also have rank $r$. Since $X'$ has rank at most one on $\ker X$, there
+    is a nonzero $v\in\ker X\cap\ker X'$. Some $M\in S$ has $Mv\ne0$, and
+    $Mv\in L_X\cap L_{X'}$, so $L_X=L_{X'}$. Call this line $L$ and let $V$ be the space of all
+    $v$ with $Sv\subseteq L$. It contains $\ker X$. If $V=\ker X$, then for every $M\in S$ and
+    all but finitely many $t$ the element $X+tM$ has rank $r$ and kernel contained in $V$, hence
+    equal to $\ker X$. Then $M$ vanishes on $\ker X$ for every $M\in S$, a contradiction. So
+    $\dim V\ge\dim E-r+1$.
+
+    For~(3), let $X\in S$. For all but finitely many $t$, $Z=X_0+tX$ has rank $r$ and
+    $\dim(\operatorname{im}Z+\operatorname{im}M_0)\ge2r-1$. For $M\in S$ and all but finitely
+    many $s$, the element $N=M_0+sM$ satisfies
+    $\dim(\operatorname{im}Z+\operatorname{im}N)\ge2r-1$ and
+    $\dim N(\ker Z)\ge\dim M(\ker Z)$. By~(1), $\dim M(\ker Z)\le1$. The argument for~(2) uses
+    only elements $Z$ of this kind.
+
+    For~(4), if all elements have rank at most one, Lemma~\ref{lem:periodic_rank_one_dichotomy}
+    gives a common line containing all ranges, since a common kernel of codimension one is
+    excluded. Otherwise let $A\in S$ have rank $2$. Either all ranges lie in
+    $\operatorname{im}A$, or some $B\in S$ has
+    $\dim(\operatorname{im}A+\operatorname{im}B)\ge3$ and~(3) applies.
+
+    For~(5), let $M\in S$. For all $t$ except at most one, $N=M_0+tM$ has range not contained in
+    $I$, so $N(H)\subseteq I\cap\operatorname{im}N$ has dimension at most two. Since the rank of
+    $(M_0+tM)|_H$ is at least that of $M|_H$ for all but finitely many $t$, every element of $S$
+    has rank at most two on $H$. The restrictions to $H$ have no common kernel vector and
+    $\dim H\ge4$, so~(4) applies to them.
+\end{proof}
+
 \begin{lemma}[Rectangular rank-at-most-two compression]
     \label{lem:periodic_rect_rank_two_compression}
-    \lean{Matrix.rank_le_one_dichotomy_linearMap,
-        Matrix.rank_le_one_dichotomy_rect,
-        Matrix.exists_units_mul_eq_diag_rect,
+    \lean{Matrix.exists_units_mul_eq_diag_rect,
         Matrix.exists_units_mul_eq_diag11_rect,
         Matrix.submatrix_three_det_eq_zero_of_rank_le_two_rect,
         Matrix.rank_le_two_compressed_pred_one_rect,
         Matrix.allSingular_rank_le_two_compressed_pred_one}
     \leanok
     \begin{enumerate}
-        \item \emph{Rank-$\le 1$ dichotomy:} Let $U,W$ be finite-dimensional complex vector
-              spaces, and let $S\subseteq\operatorname{Hom}_{\C}(U,W)$ be a linear subspace
-              whose elements all have rank at most $1$. Then either there exists a nonzero
-              vector $a\in W$ such that $\operatorname{im} f\subseteq\C a$ for all $f\in S$,
-              or there exists a subspace $V\subseteq U$ of dimension $\max(\dim U-1,0)$
-              (taking $V=\{0\}$ when $\dim U=0$) such that $f(v)=0$ for all $f\in S$ and
-              $v\in V$. In particular, the same dichotomy
-              holds for any subspace $S\subseteq M_{p\times q}(\C)$ ($p,q\in\N$) of
-              rank-$\le 1$ matrices.
         \item \emph{Left-right normal form and $3\times 3$ minors:} Every matrix
               $A\in M_{m\times n}(\C)$ of rank $r$ satisfies
               $PAQ=\operatorname{diag}(I_r,0)$ for invertible matrices $P\in M_m(\C)$ and
@@ -2464,54 +2556,16 @@ transposition exhaust all irreducible spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_quartic_algebraic_preliminaries}
-    For~(1), if $S=\{0\}$ choose any hyperplane of $U$ (or $\{0\}$ when $\dim U=0$).
-    Otherwise choose $A\in S$ and $w\in U$ with $a=Aw\neq 0$. If not every $B\in S$ maps
-    into $\C a$, pick $B_0\in S$ with $\operatorname{im} B_0\not\subseteq\C a$. Whenever
-    $B\in S$ satisfies $\operatorname{im} B\not\subseteq\C a$ and $x\in\ker A$, comparing
-    the rank-$\le 1$ images of $B$ and $A+B$ on $x$ and $w$ forces $Bx=0$, so
-    $\ker A\subseteq\ker B$; for any $C\in S$ with $\operatorname{im} C\subseteq\C a$,
-    applying this to $B_0$ and $B_0+C$ gives $\ker A\subseteq\ker C$ as well, yielding
-    $V=\ker A$ of dimension $\dim U-1$. The matrix form follows via the identification
-    $M_{p\times q}(\C)\cong\operatorname{Hom}_{\C}(\C^q,\C^p)$.
-
-    For~(2), choosing complementary bases for $\ker A$ in $\C^n$ and for
+    \uses{lem:periodic_bounded_rank_line_compression,lem:periodic_word_expansion_invariances}
+    For~(1), choosing complementary bases for $\ker A$ in $\C^n$ and for
     $\operatorname{im} A$ in $\C^m$ produces invertible $P,Q$ with
     $PAQ=\operatorname{diag}(I_r,0)$, and a nonzero $3\times 3$ minor of $M$ would yield
     three linearly independent columns in $\operatorname{im} M$, contradicting
     $\operatorname{rank} M\le 2$.
 
-    For~(3), part~(1) and kernel-freeness force $S$ to contain a rank-$2$ matrix $A$.
-    Applying part~(2) replaces $S$ by a left-right equivalent subspace $S'$ containing
-    $E_2=\operatorname{diag}(1,1,0,\ldots)$ while preserving rank bounds and trivial
-    kernels. Partitioning each $B\in S'$ after the first two rows and columns as
-    \begin{align}
-        B = \begin{pmatrix} X(B) & U(B) \\ V(B) & Y(B) \end{pmatrix}, \notag
-    \end{align}
-    evaluating the $3\times 3$ minor on rows $(0,1,a)$ and columns $(0,1,b)$ ($a,b\ge 2$)
-    at $B$, $E_2+B$, and $-E_2+B$ yields $Y(B)=0$ and $V(B)U(B)=0$. Trivial left and right
-    kernels then imply that row~$0$ of $V$ is not identically zero and that $U(S')$ has
-    trivial common right kernel in $\C^{n-2}$. For any columns $j_1,j_2$ of $U$ and any
-    nonzero entry $(0,c)$ of $V$, the $3\times 3$ minor on rows $(0,1,2)$ and columns
-    $(c,2+j_1,2+j_2)$ factors as $V_{0,c}(B)\det U(B)_{\{0,1\},\{j_1,j_2\}}=0$, so
-    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) forces
-    $\operatorname{rank} U(B)\le 1$ for every $B\in S'$. Part~(1) applied to
-    $U(S')\subseteq M_{2\times(n-2)}(\C)$ with $n-2\ge 2$ and trivial right kernel yields
-    nonzero $a\in\C^2$ and $s\in\C^2$ with $s^T a=1$ such that $U(B)=a\,p(B)^T$ where
-    $p(B)=U(B)^T s$. Since $p_0\not\equiv 0$, $V(B)U(B)=0$ gives $V(B)a=0$, hence
-    $V(B)=q(B)(-a_1,a_0)$ where $q(B)=V(B)(-s_1,s_0)^T$ and $q_0\not\equiv 0$.
-    Applying the left-right equivalence
-    $M(B)=\operatorname{diag}(T_2,I_{m-2})\,B\,\operatorname{diag}(T_2^{-1},I_{n-2})$
-    with the invertible matrix
-    $T_2=\begin{pmatrix} s_0 & s_1 \\ -a_1 & a_0 \end{pmatrix}$ sends the $U$-block into
-    row~$0$ (with $M(B)_{0,2+j}=p_j(B)$) and the $V$-block into column~$1$ (with
-    $M(B)_{2+i,1}=q_i(B)$), while zeroing all other entries outside the top-left
-    $2\times 2$ block. The $3\times 3$ minor of $M(B)$ on rows $(0,1,2)$ and columns
-    $(0,1,2)$ then reduces to $p_0(B)q_0(B)M(B)_{1,0}=0$, so
-    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) forces $M(B)_{1,0}=0$ for
-    all $B\in S'$.
-    Consequently the hyperplane $\{v\in\C^n : v_1=0\}$ maps into $\C e_0$, and pulling
-    back through the left-right equivalences gives the desired $(n-1,1)$-compression.
+    For~(2), Lemma~\ref{lem:periodic_bounded_rank_line_compression}(4) applies. The ranges of
+    the elements of $S$ do not lie in a subspace of dimension two, since $m\ge3$ and $S$ has no
+    common left kernel vector.
 \end{proof}
 
 \begin{lemma}[Codimension-two compressed normal form, outer-product bound, and step-two expansion]
@@ -2668,7 +2722,7 @@ transposition exhaust all irreducible spaces.
     Assume $S$ has no nonzero common right or left kernel. If $S$ contains no
     rank-$3$ element, Lemma~\ref{lem:periodic_quartic_all_singular_branches}(2) forces every
     matrix in $S$ to have rank at most $2$, and
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) at $d=4$ yields $(3,1)$-compression.
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) at $d=4$ yields $(3,1)$-compression.
     Otherwise normalize a rank-$3$ element $E\in S$ to
     $\operatorname{diag}(1,1,1,0)$, and write each $M\in S$ in block form with top-left
     $3\times 3$ block $X$, border column $u\in\C^3$, border row $v^T$, and $(3,3)$-entry
@@ -3017,7 +3071,7 @@ transposition exhaust all irreducible spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_rect_rank_two_compression,thm:periodic_nondecreasing_word_expansion}
+    \uses{lem:periodic_rank_one_dichotomy,def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_rect_rank_two_compression,thm:periodic_nondecreasing_word_expansion}
     For~(1), in $W_{p+1}(S,K)=\sum_{i+j=p} S^i K S^j$
     (Definition~\ref{def:periodic_word_expand_and_has_word_expansion}), splitting the left
     exponent $i\in\{0,\ldots,p\}$ into $i=0$ (where
@@ -3036,7 +3090,7 @@ transposition exhaust all irreducible spaces.
     has a nonzero kernel element $Y$, and picking $Z\in S$ with $ZY\neq 0$ places
     $ZY\in T$ in the kernel of right multiplication by $X$ on $T$, so right multiplication
     by $X$ on $T$ has rank at most $1$. Applying
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) (ruling out a common kernel via
+    Lemma~\ref{lem:periodic_rank_one_dichotomy} (ruling out a common kernel via
     part~(1)) yields nonzero $D_R\in M_d(\C)$ with $TS\subseteq\C D_R$, and symmetrically
     nonzero $D_L\in M_d(\C)$ with $ST\subseteq\C D_L$. Picking $X_2\in S$ with
     $D_L X_2\neq 0$, rank-nullity on $C\mapsto CX_2\in\C D_R$ yields nonzero $C_0\in T$
@@ -3054,7 +3108,7 @@ transposition exhaust all irreducible spaces.
     $S^{q+2}=TS=(XM)S=X(MS)=XT$ then has dimension at most $2$ by
     Lemma~\ref{lem:periodic_word_expansion_invariances}(1), contradicting part~(2).
     Hence every matrix in $\Phi(S)$ has rank at most $2$, so
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields a hyperplane
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) yields a hyperplane
     $V\subseteq M$ ($\dim V=n-1\ge 3$) and a nonzero $C\in T$ with $SV\subseteq\C C$.
     Choosing a linear functional $\eta$ with $\eta(C)=1$, the evaluation map
     $X\mapsto(\eta(X b_i))_{i=0}^{n-2}$ on a basis $\{b_i\}$ of $V$ is surjective by
@@ -3106,7 +3160,7 @@ transposition exhaust all irreducible spaces.
 
     For~(2), if $d\le 3$ then part~(1) applies; if $d\ge 4$, irreducibility yields trivial
     right and left kernels (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)),
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) provides $(d-1,1)$-compression,
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) provides $(d-1,1)$-compression,
     and Lemma~\ref{lem:periodic_word_expansion_criteria}(3) concludes.
 \end{proof}
 
@@ -3169,7 +3223,6 @@ transposition exhaust all irreducible spaces.
         Matrix.blockDiag3Id_conj_lt_ge,
         Matrix.blockDiag3Id_conj_ge_lt,
         Matrix.exists_unit_fin_three_map_zero,
-        Matrix.exists_unit_fin_three_fix_zero_col1,
         Matrix.isRectCompressed_of_map_lrMap,
         Matrix.map_lrMap_kernel_rank_finrank,
         Matrix.rank_le_three_compressed_rect,
@@ -3207,7 +3260,7 @@ transposition exhaust all irreducible spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_rect_rank_two_compression,lem:periodic_quartic_algebraic_preliminaries}
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_rect_rank_two_compression,lem:periodic_bounded_rank_line_compression}
     For~(1), a nonzero $4\times 4$ minor would produce four linearly independent columns in
     $\operatorname{im} M$, contradicting $\operatorname{rank} M\le 3$. For~(2), taking the
     bilinear dot-product annihilators $W^\perp\subseteq\C^m$ and $V^\perp\subseteq\C^n$
@@ -3218,39 +3271,17 @@ transposition exhaust all irreducible spaces.
     transport of kernels, ranges, and $(a,b)$-compression subspaces along $P$ and $Q$.
 
     For~(3), if every element of $S$ has rank at most $2$, then
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields $(n-1,1)$-compression and
-    hence $(n-2,1)$-compression by passing to a codimension-$1$ subspace of $V$. Otherwise
-    normalize a rank-$3$ element of $S$ to $E_3=\operatorname{diag}(I_3,0)$ via
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) and block-partition each
-    $B\in S'$ after the first three rows and columns as
-    \begin{align}
-        B = \begin{pmatrix} X(B) & U(B) \\ V(B) & Y(B) \end{pmatrix}. \notag
-    \end{align}
-    Expanding the $4\times 4$ minors of $tE_3+B$ in $t$ yields $Y(B)=0$, $V(B)U(B)=0$, and
-    $V(B)X(B)U(B)=0$ identically on $S'$. Because $m-3\ge 2$ and $n-3\ge 2$, the $4\times 4$
-    minors of $B$ supported on two top and two bottom rows and columns factor as products of
-    $2\times 2$ minors of $U(B)$ and $V(B)$; polynomial cancellation
-    (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1)) forces either
-    $\operatorname{rank} U(B)\le 1$ for all $B\in S'$ or $\operatorname{rank} V(B)\le 1$
-    for all $B\in S'$. By part~(2) it suffices to treat $\operatorname{rank} U\le 1$.
-    Applying Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) to $U(S')$ with trivial
-    right kernel places the columns of $U$ inside a common line $\C a\subseteq\C^3$.
-    Conjugating the top-left $3\times 3$ block puts $a=e_0$, so $U(B)=e_0 p(B)^T$ with
-    $p_0\not\equiv 0$, and $V(B)U(B)=0$ together with $V(B)X(B)U(B)=0$ force
-    $V(B)_{\cdot,0}=0$ and $V(B)X(B)e_0=0$. The $4\times 4$ minor on rows
-    $(0,r,3+i_1,3+i_2)$ ($r\in\{1,2\}$) and columns $(0,1,2,3)$ factors as
-    $-p_0(B)X(B)_{r,0}\det V(B)_{\{i_1,i_2\},\{1,2\}}=0$. If some $2\times 2$ minor of
-    $V_{\cdot,\{1,2\}}$ does not vanish identically, then $X_{1,0}\equiv X_{2,0}\equiv 0$,
-    giving $(n-2,1)$-compression on $\{v : v_1=v_2=0\}\to\C e_0$. Otherwise
-    $\operatorname{rank} V_{\cdot,\{1,2\}}\le 1$ on $S'$; trivial left kernel and
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) yield a common right kernel vector
-    in $\spn_{\C}\{e_1,e_2\}$, which a $2\times 2$ conjugation places at $e_1$, so
-    $V_{\cdot,1}\equiv 0$ and $V_{i_0,2}\not\equiv 0$ for some $i_0$. Then
-    $V(B)X(B)e_0=0$ gives $X_{2,0}\equiv 0$, and the $4\times 4$ minor on rows
-    $(0,1,2,3+i_0)$ and columns $(0,1,2,3)$ reduces to
-    $-p_0(B)V_{i_0,2}(B)X_{1,0}(B)X_{2,1}(B)=0$, yielding either $X_{1,0}\equiv 0$
-    ($(n-2,1)$-compression) or $X_{2,1}\equiv 0$ ($(n-1,2)$-compression on
-    $\{v : v_2=0\}\to\spn_{\C}\{e_0,e_1\}$).
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) yields $(n-1,1)$-compression and
+    hence $(n-2,1)$-compression by passing to a codimension-$1$ subspace of $V$. Now let $S$
+    contain an element of rank $3$. If $\dim M(\ker X)\le1$ for all $X\in S$ of rank $3$ and
+    all $M\in S$, then
+    Lemma~\ref{lem:periodic_bounded_rank_line_compression}(2) with $r=3$ gives
+    $(n-2,1)$-compression. Otherwise choose $X,M\in S$ with $\operatorname{rank}X=3$ and
+    $\dim M(\ker X)\ge 2$. Then $\dim(\ker X\cap\ker M)\le n-5$. The space
+    $\operatorname{im}X^T+\operatorname{im}M^T$ is the annihilator of
+    $\ker X\cap\ker M$, so its dimension is at least $5$. Since $m\ge 5$,
+    Lemma~\ref{lem:periodic_bounded_rank_line_compression}(3) with $r=3$ shows that $S^T$ is
+    $(m-2,1)$-compressed, and part~(2) gives $(n-1,2)$-compression of $S$.
 
     For~(4), apply part~(3) with $m=n=d$ and convert $(d-1,2)$-compression of $S$ to
     $(d-2,1)$-compression of $S^T$ via part~(2).
@@ -3281,7 +3312,7 @@ transposition exhaust all irreducible spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_rect_rank_two_compression,lem:periodic_codim_two_step_two,lem:periodic_single_block_subspace_product_expansion}
+    \uses{lem:periodic_rank_one_dichotomy,lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_codim_two_step_two,lem:periodic_single_block_subspace_product_expansion}
     For~(1), when $\dim\hat a(S')=m$, a shear and a similarity inside $\C^m$ (preserving
     irreducibility and word expansion by
     Lemma~\ref{lem:periodic_word_expansion_invariances}(2)--(3)) normalize $a_0\equiv 0$,
@@ -3316,7 +3347,7 @@ transposition exhaust all irreducible spaces.
     left elimination operator $L$ clearing the bottom rows of $Y_1$ reduces $S'^3$
     invertibility via Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) to finding
     a nonsingular $2\times 2$ bottom-right block, achieved using $m\ge 3$ and
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1).
+    Lemma~\ref{lem:periodic_rank_one_dichotomy}.
     Lemma~\ref{lem:periodic_codim_two_step_two}(3), step-three expansion, similarity
     invariance (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)), and
     Lemma~\ref{lem:periodic_word_expansion_criteria}(1) at $q=3$ conclude.
@@ -3512,9 +3543,6 @@ transposition exhaust all irreducible spaces.
         Matrix.skew_three_colSpan_eq_top_of_finrank_ge_two,
         Matrix.diag3_block_identities_four_rect,
         Matrix.skew_intertwine_pair_eq_smul_one,
-        Matrix.finrank_range_le_one_of_two_minor,
-        Matrix.rank_le_three_four_by_ge_five_dim_v_one_of_u02_zero,
-        Matrix.rank_le_three_four_by_ge_five_dim_v_one,
         Matrix.rank_le_three_four_by_ge_five_dim_v_two,
         Matrix.rank_le_three_four_by_ge_five_dim_v_three_false,
         Matrix.rank_le_three_four_by_ge_five_classification}
@@ -3543,7 +3571,7 @@ transposition exhaust all irreducible spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_all_singular_branches,lem:periodic_rect_rank_two_compression,lem:periodic_rect_rank_three_compression}
+    \uses{lem:periodic_bounded_rank_line_compression,lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_all_singular_branches,lem:periodic_rect_rank_two_compression,lem:periodic_rect_rank_three_compression}
     For~(1), left-right invariance follows by composing $(P,Q)$ with $(P_0,Q_0)$. For
     two-plane column surjectivity, any nonzero linear functional
     $\alpha=(\alpha_0,\alpha_1,\alpha_2)^T$ annihilating all three column vectors for every
@@ -3560,9 +3588,9 @@ transposition exhaust all irreducible spaces.
     $X=\lambda I_3$.
 
     For~(3), if every element of $L$ has rank at most $2$, then
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields $(n-1,1)$-compression.
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) yields $(n-1,1)$-compression.
     Otherwise pick $A\in L$ of rank $3$ and reduce $A$ by an invertible left-right
-    equivalence (Lemma~\ref{lem:periodic_rect_rank_two_compression}(2)) to
+    equivalence (Lemma~\ref{lem:periodic_rect_rank_two_compression}(1)) to
     $E_3=\mathrm{diag}(1,1,1,0)\in L$. Write $X(B)=(B_{i,j})_{0\le i,j\le 2}$,
     $v(B)=(B_{3,0},B_{3,1},B_{3,2})$, and $u_b(B)=(B_{0,b},B_{1,b},B_{2,b})^T$ for
     $b\ge 3$. Since every $4\times 4$ minor of $tE_3+B$ vanishes by
@@ -3572,19 +3600,12 @@ transposition exhaust all irreducible spaces.
     $v(B)\cdot u_b(B)=0$, and $v(B)X(B)u_b(B)=0$. Trivial left kernel forces
     $1\le\dim v(L)\le 3$.
     \begin{itemize}
-        \item \emph{Case $\dim v(L)=1$:} Conjugating the top-left $3\times 3$ block sets
-              $v(B)=(B_{3,0},0,0)$, forcing $B_{0,b}=0$ for all $b\ge 3$. If the
-              $2\times(n-3)$ block $(B_{i,b})_{i\in\{1,2\},\,b\ge 3}$ attains rank $2$,
-              vanishing $4\times 4$ minors
-              (Lemma~\ref{lem:periodic_rect_rank_three_compression}(1)) and polynomial
-              cancellation (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1))
-              force $B_{0,1}=B_{0,2}=0$, giving $(n-1,2)$-compression. Otherwise every such
-              block has vanishing $2\times 2$ minors, hence rank at most $1$; by
-              Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) and trivial right kernel
-              it has a common $1$-dimensional image, which a $3\times 3$ similarity fixing
-              $e_0$ aligns to $e_1$. Then $B_{0,b}=B_{2,b}=0$ ($b\ge 3$), the cubic
-              identity forces $B_{0,1}=0$, and the $\{0,1,2,3\}$ minor gives
-              $B_{0,2}B_{2,1}=0$, yielding either $(n-1,2)$- or $(n-2,1)$-compression.
+        \item \emph{Case $\dim v(L)=1$:} Since $B_{3,b}=0$ for $b\ge 3$, the last rows of
+              all $B\in L$ are multiples of the last row $\psi\ne0$ of one element $M_0$.
+              So $L$ maps the hyperplane $\ker\psi$ into $\{y : y_3=0\}$, which does not
+              contain the range of $M_0$.
+              Lemma~\ref{lem:periodic_bounded_rank_line_compression}(5) gives
+              $(n-1,2)$- or $(n-2,1)$-compression.
         \item \emph{Case $\dim v(L)=2$:} Choosing a $3\times 3$ similarity via the
               dot-product annihilator
               (Lemma~\ref{lem:periodic_word_expansion_invariances}(4)) sets
@@ -3651,7 +3672,7 @@ transposition exhaust all irreducible spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:periodic_row_bordered_skew_three_rect,lem:periodic_word_expansion_invariances,lem:periodic_rect_rank_two_compression,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_rect_rank_three_four_by_ge_five_classification}
+    \uses{lem:periodic_rank_one_dichotomy,def:periodic_row_bordered_skew_three_rect,lem:periodic_word_expansion_invariances,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_rect_rank_three_four_by_ge_five_classification}
     For~(1), the identity $(S^T)^k=(S^k)^T$ follows by induction on $k$ from
     $(AB)^T=B^T A^T$.
 
@@ -3693,7 +3714,7 @@ transposition exhaust all irreducible spaces.
               injective (else $VX=T$ and $S^{q+2}=ST=(SV)X\subseteq WX$, contradicting
               $4\le 2$), so there exists $Y_0\in V\setminus\{0\}$ with $Y_0 X=0$; choosing
               $Z\in S$ with $ZY_0\neq 0$ gives $ZY_0\in W\cap\ker(\cdot X)$ and hence
-              $\dim(WX)\le 1$. By Lemma~\ref{lem:periodic_rect_rank_two_compression}(1)
+              $\dim(WX)\le 1$. By Lemma~\ref{lem:periodic_rank_one_dichotomy}
               and irreducibility, $WS\subseteq\C D$ for some $D\neq 0$. Thus
               $S_0=\{X\in S : WX=0\}$ has $\dim S_0\ge\dim S-2\ge 3$ and obeys
               $V S_0=0$. If $S^{q-1}S_0\subseteq V$, picking $Y_1\in M\setminus V$ makes

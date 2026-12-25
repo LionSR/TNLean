@@ -304,7 +304,10 @@ private theorem finrank_le_of_line {T K Q : Submodule F (End F V)} {U Y : Submod
 end Core
 
 /-- Let `S ⊆ M_d(ℂ)` be irreducible and let `V ⊊ ℂ^d` have dimension at least `2` and
-codimension at most `2`. If `S` sends `V` into a line, then `S` has symmetric word expansion. -/
+codimension at most `2`. If `S` sends `V` into a line, then `S` has symmetric word expansion.
+
+For `2 ≤ dim V` the bound on the codimension cannot be relaxed, except possibly for `dim V = 2` and
+`d = 5`; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem hasWordExpansion_of_compressed_line {d : ℕ} (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ U : Submodule ℂ (Fin d → ℂ), (∀ M ∈ S, ∀ v ∈ U, M *ᵥ v ∈ U) → U = ⊥ ∨ U = ⊤)
     (V W : Submodule ℂ (Fin d → ℂ)) (hV : 2 ≤ finrank ℂ V) (hVd : finrank ℂ V < d)

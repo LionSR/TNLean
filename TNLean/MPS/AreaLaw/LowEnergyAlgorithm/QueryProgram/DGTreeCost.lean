@@ -147,12 +147,11 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
       hRaw.eigenvectorBasis.orthonormal.ne_zero i0
     exact Submodule.one_le_finrank_iff.mpr fun h ↦ hne ((Submodule.eq_bot_iff G).mp h _ hmem)
   obtain ⟨hbeta0, hbeta1, hlogb⟩ := dgAlgorithm_inv_sq_beta_bounds hL
-  obtain ⟨hwidth, _, hall⟩ := hspec K le_rfl L q hL hq Φ h0 h1 γ hγ hgap
+  obtain ⟨_, hall⟩ := hspec K le_rfl L q hL hq Φ h0 h1 γ hγ hgap
     (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hlogb hδ hδ1
   obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ G) δ hL hrG1 hrG hδ hδ1 hδ_hi
   let rG := Module.finrank ℂ G
   let etaLD := 3 * w
-  let width := 4 * ell
   let D := softLDGenerateCount q w etaLD
   let Bop := softLDGenerateMPOBond L q w etaLD
   let Dref := dgReferenceBond K L q rG γ (1 / 10000)
@@ -166,7 +165,7 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
   let xiR := dgAffineRefinementTrimRadius K L q rG γ δ
   let Bout := dgAffineRefinementOutputBond K L q (D * s) rG γ δ
   let prog := fun U : MultiRoundIntervalSamplingChoices L q (c + 1) ↦
-    dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi
+    dgAlgorithmProgram hq Φ h0 w etaLD 1 le_rfl D Bop c s xi
       (affineFilterScale L γ) τ Bout rG xiR U
   refine ⟨c + 1, Bout, prog, hBout_le, ?_⟩
   intro o ho

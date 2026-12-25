@@ -23,7 +23,7 @@ The merge-tree algorithms of Arad, Landau, Vazirani, and Vidick (ALVV, arXiv:160
 `fig:algo1`, `fig:merge-prime`, Theorem `t:aisgaplessefficient`, Theorem `t:aisff`, Theorem 6.1
 `t:alg1`, Theorem 6.2 `t:unique`, and Theorem 6.3 `t:alg2`) execute a sequence of
 matrix-product-state and matrix-product-operator operations on subintervals of a chain of length
-`L`: initializing short leaves, constructing fourth-order soft-truncated `Generate` MPO families
+`L`: initializing short leaves, constructing viability-improving `Generate` MPO families
 or half-scale frustration-free improving MPO families, tensor-merging adjacent child subspaces,
 Haar-sampling a merged subspace, applying word products of an MPO family, collectively trimming an
 interval subspace, applying the exact 2-local affine filter `K = 1 - A⁻¹ • H`, and extracting an
@@ -192,8 +192,8 @@ inductive ALVVQuery (L q : ℕ) : Type → Type
   /-- Initialize the full local Hilbert space on a short leaf `[p, r)` (`r - p ≤ width`). -/
   | leafSpace (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (width : ℕ) :
       ALVVQuery L q (Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-  /-- Construct a `Generate` MPO word family on an interval `[p, r)`, fourth-order soft-truncated
-  beyond `4 ℓ` sites, with declared cardinality bound `Dmax` and open-MPO bond bound `Bop`. -/
+  /-- Construct a viability-improving `Generate` MPO word family on an interval `[p, r)`, with
+  declared cardinality bound `Dmax` and open-MPO bond bound `Bop`. -/
   | generateMPOFamily (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (hq : 2 ≤ q)
       (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (w etaLD : ℝ)
       (Dmax Bop : ℕ) :
@@ -426,11 +426,11 @@ def ALVVQuery.IsBondBounded {L q : ℕ} : {ι : Type} → ALVVQuery L q ι → P
       Module.finrank ℂ R ≤ d ∧ (∀ v ∈ R, IsIntervalOpenMPS (Nat.zero_le L) le_rfl b v)
 
 /-- **A valid oracle** answers the deterministic MPS/MPO primitives exactly, returns on
-every interval any viability-improving `Generate` MPO family, a fourth-order soft-truncated one
-beyond `4 ℓ` sites, within the declared cardinality and open-MPO bond budgets for
-`generateMPOFamily`, returns any valid half-scale frustration-free improving MPO family
-within the declared cardinality and open-MPO bond budgets for `generateFFMPOFamily`, and returns
-any orthonormal basis of the compressed `k`-dimensional Ritz subspace for `ritzExtract`. -/
+every interval any viability-improving `Generate` MPO family within the declared cardinality and
+open-MPO bond budgets for `generateMPOFamily`, returns any valid half-scale frustration-free
+improving MPO family within the declared cardinality and open-MPO bond budgets for
+`generateFFMPOFamily`, and returns any orthonormal basis of the compressed `k`-dimensional Ritz
+subspace for `ritzExtract`. -/
 structure ALVVQuery.IsValidOracle {L q : ℕ} (o : {ι : Type} → ALVVQuery L q ι → ι) : Prop where
   leafSpace : ∀ p r hpr hrL width,
     o (ALVVQuery.leafSpace p r hpr hrL width) = ⊤
@@ -439,9 +439,7 @@ structure ALVVQuery.IsValidOracle {L q : ℕ} (o : {ι : Type} → ALVVQuery L q
     softLDGenerateCount q w etaLD ≤ Dmax → softLDGenerateMPOBond L q w etaLD ≤ Bop →
     let res := o (ALVVQuery.generateMPOFamily p r hpr hrL hq Φ h0 w etaLD Dmax Bop)
     res.1 ≤ Dmax ∧ (∀ i, IsIntervalOpenMPO hpr hrL Bop (res.2 i)) ∧
-      IsSoftLDIntervalWordFamily hq w etaLD p r Φ h0 res.2 ∧
-      (4 * softLDTreeEll q w etaLD < r - p →
-        IsSoftLDLongIntervalWordFamily hq w etaLD p r Φ h0 res.2)
+      IsSoftLDIntervalWordFamily hq w etaLD p r Φ h0 res.2
   generateFFMPOFamily : ∀ p r hpr hrL hq Φ h0 γ Dmax Bop,
     0 < γ → 4 * ffHalfScaleEll q γ < r - p → (∀ i, Φ.term i ≤ 1) →
     (∃ Γ : EuclideanSpace ℂ (Fin L → Fin q), Γ ≠ 0 ∧ Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0 ∧
@@ -484,7 +482,7 @@ theorem ALVVQuery.isValidOracle_honestOracle (L q : ℕ) :
     rw [dite_eq_left_of_eq_true (eq_true hcond)]
     have hspec := Classical.choose_spec
       (Classical.choose_spec (exists_softLDGenerate_interval_family hq hw heta hpr hrL Φ h0 h1))
-    exact ⟨hspec.1.trans hD, fun i ↦ IsOpenMPS.mono (hspec.2.1 i) hB, hspec.2.2⟩
+    exact ⟨hspec.1.trans hD, fun i ↦ IsOpenMPS.mono (hspec.2.1 i) hB, hspec.2.2.1⟩
   generateFFMPOFamily p r hpr hrL hq Φ h0 γ Dmax Bop hγ hlong h1 hff hD hB := by
     have hcond : 0 < γ ∧ 4 * ffHalfScaleEll q γ < r - p ∧ (∀ i, Φ.term i ≤ 1) ∧
         ∃ Γ : EuclideanSpace ℂ (Fin L → Fin q), Γ ≠ 0 ∧ Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0 ∧
