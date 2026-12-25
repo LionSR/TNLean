@@ -3141,6 +3141,16 @@ chosen honest construction. The cost model is recorded in
 - **Caveat:** `P t` is arbitrary. That it is the projection onto the tangent space of the matrix
   product states at `ψ t` is not part of the predicate.
 
+### `MPSTensor.IsVariationalEvolution`
+
+- **Declaration:** `MPSTensor.IsVariationalEvolution H A : Prop`, for a bounded operator `H` on the
+  states of `N` sites and a curve `A : ℝ → MPSTensor d D`.
+- **Defined in:** `TNLean/MPS/Tensor/VariationalEvolution.lean`.
+- **Meaning:** the periodic state `ψ` of `A t` satisfies $i\psi'(t)=P(t)H\psi(t)$, where $P(t)$ is the
+  orthogonal projection onto the tangent space `MPSTensor.tangentSpace (A t) N`.
+- **Source:** arXiv:2011.12127, line 677 (the time-dependent variational principle).
+- **Bridge:** `IsVariationalEvolution.isSolution` gives `ProjectedSchrodinger.IsSolution`.
+
 ## Worked examples
 
 ### `MPSTensor.IsPeriodicWState`
