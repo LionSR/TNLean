@@ -171,7 +171,8 @@ theorem regionEntropy_le_of_collar_amplification_twoFamilies_at
         CollarEstimate Ω A T.points n C₁)
     (hamp : ∀ n : ℕ, 2 ≤ n → N₂ ≤ n → ∀ T : Finset (ℤ × ℤ),
       CollarEstimate Ω A T n (max C₁ 1) → AmplifiedEstimate Ω A T n 100 C₂)
-    (htwo : IsTwoFamilyDecompositionConstant D₀ Ctpl (uniformAreaLawScale N₁ N₂ C₂) C₃) :
+    (htwo : 0 < (edgeBoundary (planeDomainGraph Λ) A).card →
+      HasTwoFamilyPartition D₀ Ctpl (uniformAreaLawScale N₁ N₂ C₂) C₃ A) :
     ManyBody.regionEntropy Ω A ≤
       uniformAreaLawConstantOf q C₂ C₃ * (edgeBoundary (planeDomainGraph Λ) A).card := by
   classical
@@ -188,7 +189,7 @@ theorem regionEntropy_le_of_collar_amplification_twoFamilies_at
   · rw [regionEntropy_eq_zero_of_edgeBoundary_eq_empty h hh hΔ hΩ hgap hspan
       (Finset.card_eq_zero.mp hb), hb]
     simp
-  obtain ⟨P, n, s, T, hD, -, hsub, hsep, hL, hn, hcut, hord, hsum⟩ := htwo Λ A hb
+  obtain ⟨P, n, s, T, hD, -, hsub, hsep, hL, hn, hcut, hord, hsum⟩ := htwo hb
   have hell : (Exponents.geometryEll : ℝ) = Exponents.amplificationEpsilon := by
     norm_num [Exponents.geometryEll, Exponents.amplificationEpsilon]
   have hpiece : ∀ i, ManyBody.regionMutualInformation Ω
@@ -254,6 +255,6 @@ theorem regionEntropy_le_of_collar_amplification_twoFamilies_constants
     ManyBody.regionEntropy Ω A ≤
       uniformAreaLawConstantOf q C₂ C₃ * (edgeBoundary (planeDomainGraph Λ) A).card :=
   regionEntropy_le_of_collar_amplification_twoFamilies_at hq hΔ hgs A
-    (fun n s₀ hn ↦ hcol n s₀ hn Λ Ω hgs A) (fun n hn2 hn ↦ hamp n hn2 hn Λ Ω hgs A) htwo
+    (fun n s₀ hn ↦ hcol n s₀ hn Λ Ω hgs A) (fun n hn2 hn ↦ hamp n hn2 hn Λ Ω hgs A) (htwo Λ A)
 
 end TNLean.PEPS.AreaLaw
