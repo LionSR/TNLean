@@ -8,12 +8,15 @@ module
 public import QICLean.Analysis.Real.SoftTruncation
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.UniformPhysicalSoftImprovingFamily
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
 import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # The soft polynomial family on a five-region chain

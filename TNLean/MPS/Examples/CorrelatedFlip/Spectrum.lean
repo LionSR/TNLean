@@ -12,6 +12,7 @@ import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Reduced states of corrected CPSV16 Example 4.10

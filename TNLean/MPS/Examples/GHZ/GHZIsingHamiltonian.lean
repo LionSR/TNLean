@@ -13,6 +13,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
 import TNLean.Algebra.CyclicSuccessor
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # GHZ state: the ferromagnetic Ising parent Hamiltonian and spectral gap
