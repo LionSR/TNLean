@@ -97,6 +97,30 @@ theorem IsCrossingMetric.mul_inv (hR : IsCrossingMetric R) : R * R⁻¹ = 1 :=
 theorem IsCrossingMetric.inv_mul (hR : IsCrossingMetric R) : R⁻¹ * R = 1 :=
   Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hR.isUnit)
 
+theorem IsCrossingMetric.inv (hR : IsCrossingMetric R) : IsCrossingMetric R⁻¹ := by
+  classical
+  refine ⟨⟨⟨R⁻¹, R, hR.inv_mul, hR.mul_inv⟩, rfl⟩, fun p q hpq ↦ ?_, fun b p q hq ↦ ?_⟩
+  · let T := Matrix.diagonal fun u : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) ↦
+      if physSector u = physSector q then (1 : ℂ) else 0
+    have hT : R * T = T * R := by
+      ext u v
+      simp only [T, Matrix.mul_diagonal, Matrix.diagonal_mul]
+      by_cases huv : physSector u = physSector v
+      · rw [huv, mul_comm]
+      · rw [hR.sector u v huv, zero_mul, mul_zero]
+    have hT' : R⁻¹ * T = T * R⁻¹ := by
+      calc R⁻¹ * T = R⁻¹ * (T * R) * R⁻¹ := by
+            rw [Matrix.mul_assoc, Matrix.mul_assoc, hR.mul_inv, Matrix.mul_one]
+        _ = _ := by rw [← hT, ← Matrix.mul_assoc, hR.inv_mul, Matrix.one_mul]
+    simpa [T, Matrix.mul_diagonal, Matrix.diagonal_mul, hpq] using congrFun (congrFun hT' p) q
+  · have h : R *ᵥ Pi.single q 1 = Pi.single q 1 := by
+      ext u
+      simp [hR.endpoint b u q hq, Pi.single_apply]
+    have h' : R⁻¹ *ᵥ Pi.single q 1 = Pi.single q 1 := by
+      conv_lhs => rw [← h]
+      rw [Matrix.mulVec_mulVec, hR.inv_mul, Matrix.one_mulVec]
+    simpa [Pi.single_apply] using congrFun h' p
+
 /-! ### The rotated tensors -/
 
 section Definitions

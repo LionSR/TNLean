@@ -22,9 +22,8 @@ were read for a general lemma that shortens them.
 - `Fusion/CompleteZipperFusionMixedOrientation.lean`. `printedFMatrix_mixed_pentagon` reads the
   entries of the five lifted matrices directly. It wrote them out a second time.
 
-| Removed | Replacement |
-|---------|-------------|
-| `MPSTensor.MPOSymmetry.IsCrossingMetric.inv` | none; it supplied the two hypotheses removed above and has no other use |
+`MPSTensor.MPOSymmetry.IsCrossingMetric.inv` supplied the two hypotheses removed above and has no
+other use. It is kept here because the files on mixed paths are being revised separately.
 
 ## Read and left as it is
 
