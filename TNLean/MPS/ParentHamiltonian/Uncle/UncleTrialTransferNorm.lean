@@ -15,6 +15,7 @@ import TNLean.Algebra.InstanceShortcuts
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.RussoDye
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 
 /-!
 # The exact finite transfer contraction of a two-wall trial
@@ -305,7 +306,7 @@ contractions gives an error bounded by a quadratic length factor times a
 geometric sequence. The leading term is the product of the two
 finite wall Gram weights. Source: arXiv:1210.6613, proof of Lemma
 lowenergystates, lines 1230–1265. -/
-theorem uncleTwoWallTransfer_factorization_bound [NeZero a] [NeZero b]
+theorem uncleTwoWallTransfer_factorization_bound
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -314,14 +315,16 @@ theorem uncleTwoWallTransfer_factorization_bound [NeZero a] [NeZero b]
     (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef) (htrA : Matrix.trace ρA = 1)
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef) (htrB : Matrix.trace ρB = 1)
     (hFA : Kraus.adjointMap A ρA = ρA) (hFB : Kraus.adjointMap B ρB = ρB)
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C z : ℝ, 0 < C ∧ 0 < z ∧ z < 1 ∧ ∀ N : ℕ, 0 < N →
       ‖LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
           (uncleTwoWallTransfer A B R L (2 * N) (N + 1) (2 * N - 1) (N + 1) 0) -
         uncleWallGramWeight A B R ρA (N + 1) * uncleWallGramWeight B A L ρB (N + 1)‖ ≤
         C * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N := by
   classical
+  have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
+  have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
+  have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   obtain ⟨cA, rA, hcA, hrA, hrA1, hdecA⟩ :=
     uncleTransfer_pow_sub_projection_bound A hIA hUA ρA htrA hFA
   obtain ⟨cB, rB, hcB, hrB, hrB1, hdecB⟩ :=
@@ -413,7 +416,7 @@ omit [DecidableEq α] in
 moving-window length, converges to the product of the limiting
 wall coefficients. No positive-slope or norm-growth premise is required.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates. -/
-theorem uncleTwoWallTrialSource_normalized_norm_sq_tendsto [NeZero a] [NeZero b]
+theorem uncleTwoWallTrialSource_normalized_norm_sq_tendsto
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -422,15 +425,17 @@ theorem uncleTwoWallTrialSource_normalized_norm_sq_tendsto [NeZero a] [NeZero b]
     (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef) (htrA : Matrix.trace ρA = 1)
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef) (htrB : Matrix.trace ρB = 1)
     (hFA : Kraus.adjointMap A ρA = ρA) (hFB : Kraus.adjointMap B ρB = ρB)
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     Tendsto (fun N : ℕ ↦
       ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
         (uncleTwoWallTrialSource A B R L N)‖ ^ 2 / ((N + 1 : ℕ) : ℝ) ^ 2) atTop
       (𝓝 ((uncleWallNormSlope A B R ρA * uncleWallNormSlope B A L ρB).re)) := by
   classical
+  have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
+  have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
+  have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   obtain ⟨C, z, _, hz, hz1, hbound⟩ := uncleTwoWallTransfer_factorization_bound
-    A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB hBA
+    A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB
   let m := fun N : ℕ ↦ ((N + 1 : ℕ) : ℝ)
   let s := fun N : ℕ ↦
     ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm

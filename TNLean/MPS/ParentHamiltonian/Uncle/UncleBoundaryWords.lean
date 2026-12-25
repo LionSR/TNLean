@@ -34,8 +34,8 @@ identity coefficients, which prove full word span at every positive length.
 It also contains the following results.
 
 * `MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_lt_one`,
-  `MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one`: mixed damping from full
-  source perturbation span.
+  `MPSTensor.mixedMapSpectralRadius_comm`: mixed damping from full source perturbation span, and
+  equality of the spectral radii of the two mixed transfer maps.
 * `MPSTensor.uncleBoundaryMap_scalar_blocks`, `MPSTensor.uncleBoundarySpace_inf_cyclicTranslate`:
   periodic closure of the actual single-domain-wall boundary space.
 -/
@@ -465,24 +465,6 @@ theorem mixedMapSpectralRadius_comm (A : MPTensor α (Fin a)) (B : MPTensor α (
       ‖k‖ₑ) (star μ) hmem
     simpa only [eNorm_eq_nnNorm, nnNorm_star] using h
   exact le_antisymm (key A B) (key B A)
-
-omit [DecidableEq α] in
-/-- Full source perturbation span also gives strict mixed damping in the
-reverse orientation.
-Source: arXiv:1210.6613, Lemma exptransferoperator. -/
-theorem uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one
-    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (R : α → Matrix (Fin a) (Fin b) ℂ)
-    (L : α → Matrix (Fin b) (Fin a) ℂ)
-    (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R L))
-    (hUA : Kraus.mapLM A 1 = 1) (hUB : Kraus.mapLM B 1 = 1)
-    (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef)
-    (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef)
-    (hFA : Kraus.adjointMap A ρA = ρA) (hFB : Kraus.adjointMap B ρB = ρB) :
-    Kraus.mixedMapSpectralRadius B A < 1 := by
-  rw [mixedMapSpectralRadius_comm]
-  exact uncleBoundaryLetter_mixedMapSpectralRadius_lt_one A B R L hPert hUA hUB
-    ρA hρA ρB hρB hFA hFB
 
 end MPSTensor
 
