@@ -600,6 +600,35 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
     $2$-cocycle $\omega$ is its image in this quotient.
 \end{definition}
 
+\begin{theorem}[Finitely many classes for a finite group]\label{thm:finite_cohomology_finite_group}
+    \lean{TNLean.isMulCoboundary₁_pow_card, TNLean.isMulCoboundary₂_pow_card,
+        TNLean.exists_torsion_isMulCocycle₁, TNLean.exists_torsion_isMulCocycle₂,
+        TNLean.finite_H1_of_finite_torsion, TNLean.finite_H2_of_finite_torsion,
+        TNLean.finite_H1_circle, TNLean.finite_H2_circle}
+    \leanok
+    \uses{def:h2_cx}
+    Let a finite group $G$ act on $U(1)$ by automorphisms. Then $H^1(G,U(1))$ and
+    $H^2(G,U(1))$ are finite. The action may be complex conjugation for some elements, as
+    for time reversal and reflection \cite[Section~III.A]{Cirac2021Matrix}. The same holds for a
+    commutative group $M$ in place of $U(1)$ if each element of $M$ has a root of order $|G|$
+    and only finitely many $m\in M$ satisfy $m^{|G|}=1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    For a $2$-cocycle $\omega$ set $\varphi(g)=\prod_{k\in G}\omega(g,k)$. Taking the
+    product over $k$ of the cocycle equation
+    $\omega(gh,k)\,\omega(g,h)={}^g\omega(h,k)\,\omega(g,hk)$ gives
+    \begin{align}
+        \omega(g,h)^{|G|} & ={}^g\varphi(h)\,\varphi(gh)^{-1}\varphi(g).
+        \notag
+    \end{align}
+    Choose $\psi$ with $\psi(g)^{|G|}=\varphi(g)$. Dividing $\omega$ by the coboundary of
+    $\psi$ gives a cocycle in the same class whose values satisfy $m^{|G|}=1$. There are finitely
+    many functions from $G\times G$ to this finite set, hence finitely many classes. For a
+    $1$-cocycle $f$ the same argument applies, since $f^{|G|}$ is the coboundary of
+    $\prod_k f(k)^{-1}$.
+\end{proof}
+
 \subsection{Non-triviality via the commutator phase}
 
 For an abelian symmetry group, the antisymmetric commutator phase is invariant
