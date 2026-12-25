@@ -116,8 +116,9 @@
     \leanok
     \uses{def:mps_tensor,def:blocked_tensor}
     Given a tensor $B$, the family $\mc V(B)$ can be \emph{$p$-refined} if
-    there exist another tensor $A$ and an isometry
-    $W : \C^d \to (\C^d)^{\otimes p}$ such that, for every $N$,
+    there exist another tensor $A$, of any bond dimension, and an isometry
+    $W : \C^d \to (\C^d)^{\otimes p}$ such that, for every chain length
+    $N\ge1$,
     \begin{align}
         \ket{V^{(pN)}(A)}
          & = W^{\otimes N}\ket{V^{(N)}(B)}.
@@ -133,8 +134,12 @@
         V^{(N)}(B)_\sigma,
         \notag
     \end{align}
-    for every $N \in \N$ and every
-    $\tau \in \{0,\ldots,d^p-1\}^N$.
+    for every $N\ge1$ and every
+    $\tau \in \{0,\ldots,d^p-1\}^N$. The length $N=0$ is excluded: both
+    sides are then the traces of identity matrices, and including it would
+    force $A$ to have the bond dimension of $B$. Adjoining to $A$ a block with
+    strictly upper triangular letters changes no vector of positive length,
+    so refinements of larger bond dimension always exist when one exists.
 \end{definition}
 
 \begin{lemma}[The one-site boundary of refinement and divisibility]
@@ -2223,13 +2228,36 @@ a common linear family. The reason is a dimension count in the positive cone.
     Each $C_k$ is left-canonical periodic with the period of $B_k$, since
     $\E_{C_k}=\E_{B_k}$, and $\sum_iW^{\tau,i}B^i=\bigoplus_k\mu_kC_k^\tau$.
     The refinement identity says that $A^{[p]}$ and $\bigoplus_k\mu_kC_k$
-    generate the same vectors, so
+    generate the same vectors at every positive length, whatever the bond
+    dimension of $A$, so
     Lemma~\ref{thm:periodic_trace_preserving_root} gives a left-canonical
     $R$ with $R^{[p]}=\bigoplus_k\mu_kC_k$. Hence
     $\E_B=\E_{\bigoplus_k\mu_kC_k}=\E_{R^{[p]}}=\E_R^p$, and $\E_R$ is a
     channel. The single-block statement embeds $B$ as a one-block unit-weight
     direct sum and conjugates the resulting root back by the unitary block
     inclusion.
+\end{proof}
+
+\begin{corollary}[Refinement by a tensor of the same bond dimension]
+    \label{cor:thm_4_1_refinement_same_bond}
+    \lean{MPSTensor.isPRefinable_toTensorFromBlocks_iff_exists_isLeftCanonical}
+    \leanok
+    \uses{thm:thm_4_1_p_refinement_forward_unit_weights,thm:periodic_refinement_from_blocked_transfer}
+    Let $B=\bigoplus_k\mu_kB_k$ on $\C^D$, where the $B_k$ are left-canonical
+    periodic tensors and $|\mu_k|=1$, and let $p>0$. Then $B$ is
+    $p$-refinable if and only if $\E_B=\E_R^p$ for a left-canonical tensor $R$
+    on $\C^D$. In that case $R$ itself refines $B$. Hence a refinement by a
+    tensor of any bond dimension can be replaced by one of bond dimension $D$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thm_4_1_p_refinement_forward_unit_weights,thm:periodic_refinement_from_blocked_transfer}
+    The forward direction is the root $R$ constructed in
+    Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights}. Conversely,
+    $\E_R^p=\E_{R^{[p]}}$, so
+    Lemma~\ref{thm:periodic_refinement_from_blocked_transfer} shows that $R$
+    refines $B$.
 \end{proof}
 
 \begin{lemma}[Positive-definite fixed point of periodic tensors and unit-weight periodic block sums]

@@ -141,7 +141,7 @@ theorem isPRefinable_of_transferMap_eq_block
   obtain ⟨V, hV, hBA⟩ :=
     (kraus_isometry_freedom_iff (Kraus.block A p) B hCard).mp hKraus
   refine ⟨D, A, V, hV, ?_⟩
-  intro N τ
+  intro N _ τ
   simp only [coeff_eq]
   -- Pointwise rewrite `Kraus.block A p` as the `V`-mixing of `B`.
   have hAeq : (Kraus.block A p : MPTensor (Fin p → Fin d) (Fin D)) =
