@@ -24,7 +24,7 @@ fine cell only along its elementary base.
     \begin{align*}
         P_i\cap E=e_i\cap E.
     \end{align*}
-    In red, $P_i\cap E$ for the side $E$ that contains $e_i$, for a neighboring side and for the opposite one, where it is empty:
+    For the side $E$ that contains $e_i$, for a neighboring side and for the opposite one, where it is empty, $P_i\cap E$ is
     \begin{tnmath}
         \[ \graph[gap=.8]{ \cell \\ \wire (4,0), (4,4) \\ \wire (0,4), (4,4) : red, heavy \\ {E\supseteq e_i} : text \at (2,4.8) } \qquad\qquad
         \graph[gap=.8]{ \cell \\ \wire (0,4), (4,4) \\ \wire (4,0), (4,4) : heavy \\ : point, red \at (4,4) \\ E : text \at (4.7,2) } \qquad\qquad
@@ -55,7 +55,7 @@ fine cell only along its elementary base.
         P_i\cap\overline{Q_{\ell_h}(w)}
         =e_i\cap\overline{Q_{\ell_h}(w)}.
     \end{align*}
-    When the upper side is kept whole and $w$ is one of two cells of half the side above it, this is half of $e_i$ (red):
+    For a cell $w$ of half the side, this is half of $e_i$:
     \begin{tnmath}
         \[ \graph[gap=.9]{ \cell \\ : face, orange \face (2,4)..(4,6) \\ \wire (0,4), (2,4) \\ \wire (4,0), (4,4) \\ \wire (2,4), (2,6), (4,6), (4,4) \\ \wire (2,4), (0,4), (0,6), (2,6) \\ \wire (2,4), (4,4) : red, heavy \\ w : text \at (3,5) } \]
     \end{tnmath}

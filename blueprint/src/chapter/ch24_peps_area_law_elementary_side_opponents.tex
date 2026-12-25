@@ -1,10 +1,8 @@
 \section{An opposing closed region for every elementary side}
 \label{sec:area_law_elementary_side_opponents}
 
-The plane cover gives an opposing rectangle at the midpoint of
-each elementary segment. Corner exclusion extends this contact to
-containment of the whole segment; see
-\cite[Section~11]{OpenAI2026AreaLaw}.
+Since no corner lies inside an elementary segment, the region opposite its midpoint contains all of it
+(\cite[Section~11]{OpenAI2026AreaLaw}).
 \begin{tntensors}
     \tndefine{\cell}[3]{ : face, #1 \face #2..#3 \\ \wire #2..#3 }
 \end{tntensors}
@@ -32,11 +30,10 @@ containment of the whole segment; see
         (k,z)\ne(h,w),\qquad
         e\subseteq\overline{Q_{\ell_h}(w)}.
     \end{align*}
-    The two alternatives for the right side of $Q_{k,z}$ (blue), with $e$ red and its midpoint $x$; in the second
-    picture the side is divided:
+    For the right side of $Q_{k,z}$ these are
     \begin{tnmath}
-        \[ \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ \cell{orange}{(4,-2)}{(12,6)} \\ \wire (4,0), (4,4), cycle : red, heavy \\ : point \at (4,2) \\ x : text \at (3.3,2) \\ z : text \at (1.5,2) \\ N_{k_0} : text \at (8,2) } \qquad\qquad
-        \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ \cell{orange}{(4,2)}{(6,4)} \\ \cell{gray}{(4,0)}{(6,2)} \\ \wire (4,2), (4,4), cycle : red, heavy \\ : point \at (4,3) \\ x : text \at (3.3,3) \\ z : text \at (1.5,2) \\ w : text \at (5.2,3) } \]
+        \[ \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ \cell{orange}{(4,-2)}{(12,6)} \\ \wire (4,0), (4,4), cycle : red, heavy \\ : point \at (4,2) \\ x : text \at (3.3,2) \\ e : text, red \at (3.3,.8) \\ z : text \at (1.5,2) \\ N_{k_0} : text \at (8,2) } \qquad\qquad
+        \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ \cell{orange}{(4,2)}{(6,4)} \\ \cell{gray}{(4,0)}{(6,2)} \\ \wire (4,2), (4,4), cycle : red, heavy \\ : point \at (4,3) \\ x : text \at (3.3,3) \\ e : text, red \at (4,4.7) \\ z : text \at (1.5,2) \\ w : text \at (5.2,3) } \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -62,14 +59,9 @@ containment of the whole segment; see
     belongs to the selected rectangle, its normal coordinate is
     a boundary coordinate of that rectangle. If the rectangle
     failed to contain either end of $e$, a rectangle corner
-    would lie strictly inside $e$. The corresponding dummy-corner
-    or fine-corner endpoint theorem excludes this.
-    The excluded position is
+    would lie strictly inside $e$, which the dummy-corner or the fine-corner endpoint theorem excludes:
     \begin{tnmath}
         \[ \graph[gap=.8]{ \cell{blue}{(0,0)}{(4,4)} \\ \cell{gray}{(4,1)}{(9,6)} \\ \wire (4,0), (4,4), cycle : red, heavy \\ : point \at (4,2) \\ : point, red \at (4,1) \\ x : text \at (3.3,2) \\ z : text \at (1.5,2) \\ "corner inside $e$" : note, right \on (4,1) } \]
     \end{tnmath}
-    Thus the selected closed rectangle contains the whole segment.
-    A contributing dummy rectangle belongs to $\overline{N_{k_0}}$,
-    yielding the first alternative; a distinct fine cell
-    yields the second.
+    Thus the selected rectangle contains $e$; it lies in $\overline{N_{k_0}}$ or is a distinct fine cell.
 \end{proof}

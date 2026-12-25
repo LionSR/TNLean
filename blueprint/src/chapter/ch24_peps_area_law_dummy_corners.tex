@@ -3,8 +3,7 @@
 
 Fix an origin $o\in\mathbb R^2$, a finite endpoint set $Z$, an integer width
 $C_0$, and a lower layer index $k_0$. Let $P_{k_0}$ be the set of indices of
-the coarse cells forming $N_{k_0}$. The results below apply to each coarse
-cell individually; see \cite[Section~11]{OpenAI2026AreaLaw}.
+the coarse cells forming $N_{k_0}$ (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 % Source: 10-geometry.tex, lines 160--191, 200--207 and 299--310.
 
@@ -17,8 +16,7 @@ cell individually; see \cite[Section~11]{OpenAI2026AreaLaw}.
     $w\in P_{k_0}$. For $\varepsilon\in\{0,1\}^2$, set
     $x=o+2^{k_0}(w+\varepsilon)$. If $x$ lies on the side $S_{\ell_k,z,s}$,
     then $x=a_{\ell_k,z,s}$ or $x=b_{\ell_k,z,s}$.
-    With $2^{k_0}$ four times the side of the fine cells (in the application the ratio is much larger), a corner of the
-    coarse cell $w$, and the left side $[a,b]$, $s=2$, of the fine cell $z$ (blue) of $D_{k_0}$, which begins at $x=a$:
+    For $s=2$ and $2^{k_0}=4\cdot2^{\ell_{k_0}}$, for example,
     \begin{tnmath}
         \[ \graph[gap=1.1]{ : face, red \face (0,0)..(4,4) \\ : face, blue \face (4,3)..(5,4) \\ \wire (0,0)..(4,4) : heavy \\ \wire (x,4), (x,6) : gray \for x=0..6 \\ \wire (0,y), (6,y) : gray \for y=5..6 \\ \wire (4,4), (6,4) : gray \\ \wire (4,y), (6,y) : gray \for y=0..3 \\ \wire (x,0), (x,4) : gray \for x=5..6 \\
             : point, red \at (4,4) \\ : point, size=.3 \at (4,3) \\ {x=a} : text \at (3,3.6) \\ b : text \at (3.6,3) \\ z : text \at (4.5,3.5) \\ w : text \at (1.7,1.7) \\ N_{k_0} : note, left \on (0,2) \\ D_{k_0} : note, right \on (6,5) \\ 2^{k_0} : span, below, pad=0 \on (0,0)..(4,0) } \]

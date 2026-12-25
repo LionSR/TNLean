@@ -1,10 +1,8 @@
 \section{The fan of a belt cell}
 \label{sec:area_law_cell_fans}
 
-The local fan is constructed before its triangles are colored. Each side
-may remain whole or be divided at its midpoint, according to the corners
-of the opposing cells. The following construction permits every such
-choice of subdivisions; see \cite[Section~11]{OpenAI2026AreaLaw}.
+Each side of a belt cell may remain whole or be divided at its midpoint, according to the corners
+of the opposing cells (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 \begin{tntensors}
     \tndefine{\ninemarks}{ : point, red \at (3*x,3*y) \for x=0..2, y=0..2 }
@@ -116,8 +114,7 @@ choice of subdivisions; see \cite[Section~11]{OpenAI2026AreaLaw}.
         P_e\cap P_{e'}
         =\{c\}\cup\bigcup_{u\in e\cap e'}[c,u].
     \end{align*}
-    Thus a shared perimeter endpoint gives a shared radial segment,
-    while disjoint elementary segments intersect only at $c$.
+    
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan}
@@ -126,7 +123,6 @@ choice of subdivisions; see \cite[Section~11]{OpenAI2026AreaLaw}.
     that perimeter point lies in $e\cap e'$. The center $c$
     belongs to every triangle.
 \end{proof}
-
 
 \subsection{The primary containing a non-belt fine cell}
 
@@ -141,7 +137,7 @@ choice of subdivisions; see \cite[Section~11]{OpenAI2026AreaLaw}.
         j(z)=\left(\left\lfloor\frac{z_1-a}{m}\right\rfloor,
         \left\lfloor\frac{z_2-b}{m}\right\rfloor\right).
     \end{align*}
-    These are the coordinate indices of the shifted pitch square.
+    
 \end{definition}
 
 \begin{lemma}[Closed-cell containment in a primary birth region]
@@ -202,8 +198,7 @@ choice of subdivisions; see \cite[Section~11]{OpenAI2026AreaLaw}.
     \begin{align*}
         \|x-c\|_\infty & =\frac{2^\ell}{2}.
     \end{align*}
-    This is the base-radius identity in the fan construction
-    of \cite[Section~11]{OpenAI2026AreaLaw}.
+    (\cite[Section~11]{OpenAI2026AreaLaw}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan}

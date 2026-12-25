@@ -16,8 +16,7 @@ keep a spectral gap and whose tails decay rapidly in the graph distance. This
 chapter constructs these constraints and proves the two conditional operator
 estimates of \cite[Section~5]{OpenAI2026AreaLaw}.
 
-This chapter follows Section~4 of the two-dimensional area-law manuscript
-(Propositions~4.3 and~4.5 and Lemma~4.4), first on a general finite graph $G$
+It follows Section~4 there (Propositions~4.3 and~4.5 and Lemma~4.4), first on a general finite graph $G$
 and then, in Section~\ref{sec:al_lattice_constraints}, on induced lattice
 domains. Let $H=\sum_i h_i$ with $h_i=h_i^*$ acting on $X_i\ni a_i$, where
 $\operatorname{diam}_G(X_i)\le R$, $|X_i|\le v_R$,
@@ -332,9 +331,7 @@ in Definition~\ref{def:area_law_hamiltonian}, with one term for every nonempty
 support of induced-graph diameter at most $R$. Choose an anchor $a_i\in X_i$
 for every support, and let $\Omega$ be a unit vector with $H\Omega=E_0\Omega$
 and $H-E_0I\ge\Delta(I-P_\Omega)$, $\Delta>0$. Put $v_R=1+2R(R+1)$ and
-$\mu_R=2^{v_R-1}$. In this setting the counting hypotheses of the previous
-sections are consequences of the lattice geometry, and the constants depend
-only on the parameters named below.
+$\mu_R=2^{v_R-1}$.
 
 \begin{lemma}[Counting on an induced lattice domain]
     \label{thm:al_lattice_counts}
@@ -428,11 +425,7 @@ only on the parameters named below.
 \begin{proof}\leanok
     Apply Lemma~\ref{thm:al_truncation} with $v_R$, $b_0=\mu_RJ$, and sphere
     growth $2(d+1)^2$ (Lemma~\ref{lem:area_domain_graph_counts}), and
-    $K_b=2,\mu=\mu_R$ (Lemma~\ref{thm:al_lattice_counts}). If
-    $\widetilde H\psi=e_0\psi$ and
-    $\varphi=\psi-\langle\widetilde\Omega,\psi\rangle\widetilde\Omega$, then
-    $0=\langle\varphi,(\widetilde H-e_0I)\varphi\rangle\ge(g/2)\|\varphi\|^2$,
-    so $\psi\in\operatorname{span}\{\widetilde\Omega\}$ by
+    $K_b=2,\mu=\mu_R$ (Lemma~\ref{thm:al_lattice_counts}). The kernel is found as there, with
     Lemma~\ref{thm:area_law_ground_eigenspace}.
 \end{proof}
 

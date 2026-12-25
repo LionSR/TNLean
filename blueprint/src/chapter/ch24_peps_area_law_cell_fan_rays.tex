@@ -13,7 +13,6 @@ For nonzero vectors $u,w\in\R^2$, write $u\sim w$ if
 $w=\lambda u$ for some $\lambda>0$. Let
 $\mathcal R=(\R^2\setminus\{0\})/{\sim}$ be the set of directed rays,
 and write $[u]$ for the class of $u$.
-Thus opposite nonzero vectors represent distinct directed rays.
 These are the directions from a cell center in the fan construction of
 \cite[Section~11]{OpenAI2026AreaLaw}.
 
@@ -45,10 +44,7 @@ These are the directions from a cell center in the fan construction of
         [c,b_s]\cap\overline B_\infty(c,r)
          & =R_s\cap\overline B_\infty(c,r).
     \end{align*}
-    This is the local restriction of a radial direction used in the
-    initial-star construction of \cite[Section~11]{OpenAI2026AreaLaw}.
-    For whole sides, with $s$ the right one and $s'$ the left one, $R_s$ and $R_{s'}$ are opposite
-    directed rays, and $[c,b_s]$, $[c,b_{s'}]$ (heavy) are what $\overline B_\infty(c,r)=Q$ contains of them:
+    (\cite[Section~11]{OpenAI2026AreaLaw}). For whole sides, with $s$ the right one and $s'$ the left one,
     \begin{tnmath}
         \[ \graph[gap=1.1]{ : face, gray \face (-2,-2)..(2,2) \\ \wire (-2,-2)..(2,2) \\ \wire (-2,2), (2,-2) : gray \\ \wire (2,2), (3.4,3.4) : red, dashes, -> \\ \wire (-2,-2), (-3.4,-3.4) : blue, dashes, -> \\
             \wire (0,0), (2,2) : red, heavy \\ \wire (0,0), (-2,-2) : blue, heavy \\ : point \at (0,0) \\ : point \at (2*s,2*s) \for s=-1,1 \\ c : text \at (0,.7) \\ b_s : text \at (2.6,1.8) \\ b_{s'} : text \at (-2.7,-1.8) \\

@@ -69,8 +69,7 @@
         D_k          & =N_{k+1}\setminus N_k,                       \\
         I_k          & =\operatorname{Ch}(P_{k+1})\setminus P_k.
     \end{align*}
-    For one endpoint $z$ and $C_0=1$, the layer $D_k$ (blue) is
-    the ring of scale-$k$ cells in $N_{k+1}\setminus N_k$:
+    For one endpoint $z$ and $C_0=1$,
     \begin{tnmath}
         \[ \graph[gap=1.2]{ : face, blue \face (0,0)..(6,6) \\ : face, red \face (2,1)..(5,4) \\ \cells{6} \\
             \wire (x,y)..(x+2,y+2) : heavy, gray \for x=0..4..2, y=0..4..2 \\ z : point, size=.4, label=right \at (3.3,2.5) \\
@@ -131,7 +130,6 @@
     most two endpoints to $Z$, so $|Z|\le 2b$.
 \end{proof}
 
-
 \begin{lemma}[Exhaustion of the plane]
     \label{thm:area_law_dyadic_exhaustion}
     \lean{ManyBody.exists_mem_dyadicNeighborhood,
@@ -152,7 +150,6 @@
     belong to $\{-1,0\}$ and $\|c_k(x)-c_k(z)\|_\infty\le1\le C_0$. Since
     $c_k(z)\in\mathcal Z_k$, it follows that $c_k(x)\in P_k$ and $x\in N_k$.
 \end{proof}
-
 
 \begin{lemma}[Closures of cells and layers]
     \label{thm:area_law_dyadic_closures}

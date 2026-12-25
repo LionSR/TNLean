@@ -2,9 +2,8 @@
 \label{sec:area_law_fan_run_contacts}
 
 The merging of triangles in \cite[Section~11]{OpenAI2026AreaLaw} uses their
-geometric contacts. The following local assertions hold for every origin,
+geometric contacts, for every origin,
 dyadic exponent, signed cell index and optional side-midpoint subdivision.
-They require no assignment of labels outside the cell.
 \begin{tntensors}
     \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
 \end{tntensors}
@@ -26,9 +25,7 @@ They require no assignment of labels outside the cell.
         b_i & =a_j, & P_i\cap P_j & =[c,b_i], \\
         b_j & =a_i, & P_i\cap P_j & =[c,b_j].
     \end{align*}
-    Thus geometric contact determines consecutive perimeter segments and
-    identifies the complete common radial edge.
-    Consecutive triangles share the edge $[c,b_i]$ (red), all others only $c$:
+    Consecutive triangles share an edge, all others only $c$:
     \begin{tnmath}
         \[ \graph[gap=1.1]{ : face, blue \face (0,0), 2*u(0), 2*u(1) \\ : face, orange \face (0,0), 2*u(1), 2*u(3) \\ \wire (2,0), (2,2), (-2,2), (-2,-2), (2,-2), (2,0) \\ \wire (0,0), 2*u(k) \for k=0,3,5,7 \\ \wire (0,0), (2,2) : red, heavy \\
             : point, size=.35 \at (0,0) \\ c : text \at (0,-.6) \\ P_i : text \at (1.4,.6) \\ P_j : text \at (0,1.3) \\ {b_i=a_j} : text \at (2.1,2.5) } \qquad\qquad

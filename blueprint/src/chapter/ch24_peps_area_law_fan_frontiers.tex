@@ -1,8 +1,7 @@
 \section{Primitive boundaries of cell fans}
 \label{sec:area_law_fan_frontiers}
 
-The local mesh argument of \cite[Section~11]{OpenAI2026AreaLaw} tracks the
-endpoints of boundary segments. Fix an origin, a dyadic exponent, an
+The boundary segments of a fan are those of \cite[Section~11]{OpenAI2026AreaLaw}. Fix an origin, a dyadic exponent, an
 integer cell index, and optional midpoint subdivisions. Write $Q$ for the
 half-open square, $c$ for its center, $\mathcal E$ for its cyclic fan slots,
 $P_e$ for the corresponding closed triangle, and $v_e$ for its final base
@@ -25,8 +24,7 @@ endpoint.
     Let $Q\subseteq\mathbb R^2$, let $\mathcal E$ be a finite index set,
     and let $P_e$ be closed sets satisfying
     $\bigcup_{e\in\mathcal E}P_e=\overline Q$.
-    In the finite-cover inclusion entering the local geometric argument
-    of \cite[Section~11]{OpenAI2026AreaLaw}, every $e\in\mathcal E$ satisfies
+    Every $e\in\mathcal E$ satisfies (\cite[Section~11]{OpenAI2026AreaLaw})
     \begin{align*}
         \partial P_e
          & \subseteq\partial Q\cup
@@ -54,8 +52,7 @@ endpoint.
         \partial P_e & \subseteq\partial Q\cup
         \bigcup_{f\in\mathcal E}[c,v_f].
     \end{align*}
-    When the right side alone is divided, $\partial P_e$ for its upper half $e$ consists of $e\subset\partial Q$ (blue) and the
-    segments $[c,v_e]$ and $[c,v_f]$ (red), where $f$ is the lower half:
+    When the right side alone is divided, for its upper half $e$ and its lower half $f$,
     \begin{tnmath}
         \[ \graph[gap=1.1]{ : face, gray \face (0,0), (3,0), (3,3) \\ \wire (3,0), (3,-3), (-3,-3), (-3,3), (3,3) \\ \wire (0,0), 3*u(k) : dashes \for k=3,5,7 \\ \wire (0,0), (3,0) : red, heavy \\ \wire (0,0), (3,3) : red, heavy \\ \wire (3,0), (3,3) : blue, heavy \\
             : point \at 3*u(k) \for k=0,1,3,5,7 \\ : point \at (0,0) \\ c : text \at (-.5,0) \\ P_e : text \at (2.1,.9) \\ P_f : text \at (2.1,-.9) \\ v_e : text \at (3.5,3) \\ v_f : text \at (3.6,0) \\ Q : note, left \on (-3,0) } \]
@@ -71,7 +68,4 @@ endpoint.
     triangle-contact classification places it on a radial segment $[c,v_f]$,
     while $c$ itself belongs to every such segment.
 \end{proof}
-
-The inclusion retains all radial edges of the fan, including seams that
-disappear when neighboring triangles of the same region are merged.
 
