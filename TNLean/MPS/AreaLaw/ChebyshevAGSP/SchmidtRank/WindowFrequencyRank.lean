@@ -562,98 +562,21 @@ theorem exists_aklv_subwindow_regrouping {L q a s b m : ℕ} (hsub : b + m ≤ s
       (∀ j, ManyBody.IsSupportedOn (H' j)
         (interval L (a + b + j.val) (a + b + j.val + 2))) ∧
       HL + (∑ j, H j) + HR = HL' + (∑ j, H' j) + HR' := by
-  classical
   intro H'
-  let left : Finset (Fin s ⊕ Fin 2) := Finset.univ.filter
-    (Sum.elim (fun j ↦ j.val < b) (fun t ↦ t.val = 0))
-  let right : Finset (Fin s ⊕ Fin 2) := Finset.univ.filter
-    (Sum.elim (fun j ↦ b + m ≤ j.val) (fun t ↦ t.val = 1))
-  let HL' := ∑ t ∈ left, aklvWindowFamily H HL HR t
-  let HR' := ∑ t ∈ right, aklvWindowFamily H HL HR t
-  have hleft : ManyBody.IsSupportedOn HL' (interval L 0 (a + b + 1)) := by
-    change _ ∈ ManyBody.supportedOperators _ _
-    apply sum_mem
-    intro t ht
-    have hp := (Finset.mem_filter.mp ht).2
-    cases t with
-    | inl j =>
-      apply (hH j).mono
-      intro v hv
-      rw [mem_interval] at hv ⊢
-      change j.val < b at hp
-      omega
-    | inr t =>
-      fin_cases t
-      · exact hL.mono (interval_mono (by omega) (by omega))
-      · simp only [Sum.elim_inr] at hp
-        contradiction
-  have hright : ManyBody.IsSupportedOn HR' (interval L (a + b + m) L) := by
-    change _ ∈ ManyBody.supportedOperators _ _
-    apply sum_mem
-    intro t ht
-    have hp := (Finset.mem_filter.mp ht).2
-    cases t with
-    | inl j =>
-      apply (hH j).mono
-      intro v hv
-      rw [mem_interval] at hv ⊢
-      change b + m ≤ j.val at hp
-      omega
-    | inr t =>
-      fin_cases t
-      · simp only [Sum.elim_inr] at hp
-        contradiction
-      · exact hR.mono (interval_mono (by omega) le_rfl)
-  have hHL' : HL' = HL + ∑ j ∈ Finset.univ.filter (fun j : Fin s ↦ j.val < b), H j := by
-    simp only [Finset.sum_filter, Fin.val_eq_zero_iff, Fin.isValue, aklvWindowFamily,
-      Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fin.sum_univ_two, ↓reduceIte,
-      cons_val_zero, one_ne_zero, add_zero, add_comm, add_right_inj, HL', left]
-    apply Finset.sum_congr rfl
-    intro j _
-    split_ifs with hj
-    · exact ite_eq_left hj
-    · exact ite_eq_right hj
-  have hHR' : HR' = HR + ∑ j ∈ Finset.univ.filter (fun j : Fin s ↦ b + m ≤ j.val), H j := by
-    simp only [Finset.sum_filter, aklvWindowFamily, Fintype.sum_sum_type, Sum.elim_inl,
-      Sum.elim_inr, Fin.sum_univ_two, Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.zero_mod,
-      zero_ne_one, ↓reduceIte, Nat.mod_succ, cons_val_one, cons_val_fin_one, add_comm,
-      add_zero, add_right_inj, HR', right]
-    apply Finset.sum_congr rfl
-    intro j _
-    split_ifs with hj
-    · exact ite_eq_left hj
-    · exact ite_eq_right hj
-  have hmiddle : (∑ j, H' j) =
-      ∑ j ∈ Finset.univ.filter (fun j : Fin s ↦ b ≤ j.val ∧ j.val < b + m), H j := by
-    refine Finset.sum_bij (fun j _ ↦ (⟨b + j.val, by omega⟩ : Fin s)) ?_ ?_ ?_ ?_
-    · intro j _
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      omega
-    · intro i _ j _ hij
-      apply Fin.ext
-      have hval := congrArg Fin.val hij
-      change b + i.val = b + j.val at hval
-      omega
-    · intro j hj
-      have hp := (Finset.mem_filter.mp hj).2
-      refine ⟨⟨j.val - b, by omega⟩, Finset.mem_univ _, Fin.ext ?_⟩
-      change b + (j.val - b) = j.val
-      omega
-    · intro j _
-      rfl
-  have hsplit : (∑ j, H j) =
-      (∑ j ∈ Finset.univ.filter (fun j : Fin s ↦ j.val < b), H j) +
-        (∑ j ∈ Finset.univ.filter (fun j : Fin s ↦ b ≤ j.val ∧ j.val < b + m), H j) +
-        (∑ j ∈ Finset.univ.filter (fun j : Fin s ↦ b + m ≤ j.val), H j) := by
-    simp only [Finset.sum_filter]
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro j _
-    split_ifs <;> simp_all <;> omega
-  refine ⟨HL', HR', hleft, hright, ?_, ?_⟩
-  · intro j
-    simpa only [H', Nat.add_assoc] using hH ⟨b + j.val, by omega⟩
-  · rw [hHL', hHR', hmiddle, hsplit]
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hsub
+  refine ⟨HL + ∑ i : Fin b, H (Fin.castAdd r (Fin.castAdd m i)),
+    HR + ∑ i : Fin r, H (Fin.natAdd (b + m) i),
+    ?_, ?_, fun j ↦ by simpa only [H', Nat.add_assoc] using hH ⟨b + j.val, by omega⟩, ?_⟩
+  · refine (ManyBody.supportedOperators _ _).add_mem
+      (hL.mono (interval_mono le_rfl (by omega))) (sum_mem fun i _ ↦ (hH _).mono fun v hv ↦ ?_)
+    simp only [mem_interval, Fin.val_castAdd] at hv ⊢
+    omega
+  · refine (ManyBody.supportedOperators _ _).add_mem
+      (hR.mono (interval_mono (by omega) le_rfl)) (sum_mem fun i _ ↦ (hH _).mono fun v hv ↦ ?_)
+    simp only [mem_interval, Fin.val_natAdd] at hv ⊢
+    omega
+  · rw [Fin.sum_univ_add, Fin.sum_univ_add]
+    change _ + (_ + ∑ j, H' j + _) + _ = _
     abel
 
 end TNLean.MPS.AreaLaw

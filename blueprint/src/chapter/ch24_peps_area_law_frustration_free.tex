@@ -204,9 +204,9 @@ localization errors of the amplification stage.
 
 \begin{lemma}[Amplification with the frustration-free terms]
     \label{thm:frustration_free_area_law_amplification}
-    \lean{TNLean.PEPS.AreaLaw.FrustrationFree.frustrationFreeAmplificationConstant, TNLean.PEPS.AreaLaw.FrustrationFree.frustrationFreeAmplificationThreshold, TNLean.PEPS.AreaLaw.FrustrationFree.frustrationFreeAmplificationBound, TNLean.PEPS.AreaLaw.norm_toLp_single_eq_one, TNLean.PEPS.AreaLaw.sqrt_inv_pow_eq_rpow, TNLean.PEPS.AreaLaw.unitary_error_le}
+    \lean{TNLean.PEPS.AreaLaw.FrustrationFree.frustrationFreeAmplificationConstant, TNLean.PEPS.AreaLaw.FrustrationFree.frustrationFreeAmplificationThreshold, TNLean.PEPS.AreaLaw.FrustrationFree.frustrationFreeAmplificationBound}
     \leanok
-    \uses{def:frustration_free_area_law_model,thm:frustration_free_area_law_model_gapped,thm:frustration_free_area_law_sweep,thm:frustration_free_area_law_spectator,thm:frustration_free_area_law_radius,thm:al_amp_enlarged_steps,thm:area_law_amplification_cut_clearance}
+    \uses{def:frustration_free_area_law_model,thm:frustration_free_area_law_model_gapped,thm:frustration_free_area_law_sweep,thm:frustration_free_area_law_spectator,thm:frustration_free_area_law_radius,thm:al_amp_local_approximation}
     Let $q\ge1$ and $J,\Delta>0$, and fix $C_0>0$ and an integer $M$. There are $C$ and $N$, depending only on
     $q,R,J,\Delta,C_0,M$, with the following property for every instance of
     Definition~\ref{def:frustration_free_area_law_model}, every ambient set $T$ and every
@@ -223,22 +223,17 @@ localization errors of the amplification stage.
 \end{lemma}
 
 \begin{proof}\leanok
-    Take the typical projections, the restoring operator $R_0$ with
-    $\|R_0\|\le M_0$, and the vectors $\varphi,\eta$ of the general proof, and
-    $K=4(M+2)$. With $t$ as in Lemma~\ref{thm:frustration_free_area_law_radius} and the
-    sweep $D$ of Lemma~\ref{thm:frustration_free_area_law_sweep}, the ground part of
-    $R_0\varphi$ is fixed by $D^t$ and the excited part is at most
+    We find the operator $L$ of Lemma~\ref{thm:al_amp_local_approximation} for a given
+    $\zeta=B(\Omega\otimes\xi)$, with $K=4(M+2)$. Take $t$ as in
+    Lemma~\ref{thm:frustration_free_area_law_radius}, $r=R\chi t$, and the
+    sweep $D$ of Lemma~\ref{thm:frustration_free_area_law_sweep}. The ground part of
+    $\zeta$ is fixed by $D^t$ and the excited part is at most
     $\theta^tM_0\le n^{-K}$ after $D^t$, by
-    Lemma~\ref{thm:frustration_free_area_law_spectator}. Since $R_0\varphi$ is a column
-    operator acting on $S_0$ applied to $\Omega\otimes\xi$, the light cone
-    gives $D^tR_0\varphi=L_tR_0\varphi$ exactly, with $L_t$ acting on
-    $N_{R\chi t}(S_0)\subseteq N_{2r}(S_0)$ for $r=R\chi t$, and
-    $L_t^\dagger\Omega=\Omega$. So the omission and truncation errors of the
-    general polar correction vanish, it gives a unitary $U$ on $N_{2r}(S_0)$
-    and the copy register with $\|U\varphi-\eta\|\le9n^{-K/2}$, and the
-    entropy comparison gives the information bound
-    (Lemma~\ref{thm:al_amp_enlarged_steps}). The inclusion in $A$ is the
-    collar clearance of Lemma~\ref{thm:area_law_amplification_cut_clearance}.
+    Lemma~\ref{thm:frustration_free_area_law_spectator}. Since $B$ acts on $S_0$,
+    the light cone gives $D^t\zeta=L\zeta$ exactly, with $L$ acting on
+    $N_{R\chi t}(S_0)\subseteq N_{2r}(S_0)$ and $L^\dagger\Omega=\Omega$. So $L\zeta$
+    is within $n^{-K}$ of the ground part of $\zeta$, and
+    Lemma~\ref{thm:al_amp_local_approximation} applies.
 \end{proof}
 
 \begin{lemma}[The area law at one Hamiltonian and one cut]
@@ -250,13 +245,15 @@ localization errors of the amplification stage.
     gapped ground vector $\Omega$, and $A\subseteq\Lambda$. Suppose the
     hypotheses of Lemma~\ref{thm:area_law_conditional_assembly_constants} hold,
     except that the collar and amplification bounds are assumed only for this
-    $\Omega$ and this $A$. Then
+    $\Omega$ and this $A$, and the two-family partition only for this $A$, when
+    $|\partial_\Lambda A|>0$. Then
     $S_\Omega(A)\le C(q,C_2,C_3)\,|\partial_\Lambda A|$.
 \end{lemma}
 
 \begin{proof}\leanok
     The proof of Lemma~\ref{thm:area_law_conditional_assembly_constants} uses the
-    collar and amplification bounds only for $\Omega$ and $A$.
+    collar and amplification bounds only for $\Omega$ and $A$, and the two-family
+    decomposition only at $A$.
 \end{proof}
 
 \begin{lemma}[The frustration-free area law by the sweep]

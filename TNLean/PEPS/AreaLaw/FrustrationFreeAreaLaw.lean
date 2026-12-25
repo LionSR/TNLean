@@ -15,8 +15,7 @@ public import QICLean.ManyBody.Entropy.RegionEntropy
 import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
 import TNLean.PEPS.AreaLaw.AreaLawTheorem
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
-import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+import TNLean.PEPS.AreaLaw.AmplificationFromLocalApproximation
 import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Channel.Dilation.RestoringNorm
 
@@ -216,22 +215,19 @@ noncomputable def frustrationFreeAmplificationThreshold (q R : ℕ) (J Δ C₀ :
 
 private lemma norm_sweepOp_kronecker_excited_le {q R : ℕ} {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ)
     {Λ : Finset (ℤ × ℤ)} {h : PlaneInteraction Λ q R} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)}
-    (hff : IsFrustrationFreeGapped h J Δ Ω) (c : ManyBody.SupportColouring Λ R) {X : Finset ↥Λ}
-    (ζ : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ)
+    (hff : IsFrustrationFreeGapped h J Δ Ω) (c : ManyBody.SupportColouring Λ R) {S : Type}
+    [Fintype S] [DecidableEq S] (ζ : (↥Λ → Fin q) × S → ℂ)
     {M₀ : ℝ} (hM₀ : 0 < M₀) (hζn : ‖WithLp.toLp 2 ζ‖ ≤ M₀) {n K : ℕ} (hn1 : 1 ≤ n) :
     let Pg := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
-    let I₂ := (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
-      (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)
+    let I₂ := (1 : Matrix S S ℂ)
     let θ := sweepContraction R J Δ
     let t := ⌈(Real.log M₀ + K * Real.log n) / (-Real.log θ)⌉₊
     ‖WithLp.toLp 2 (((hff.sweepOp c ^ t) ⊗ₖ I₂) *ᵥ (ζ - (Pg ⊗ₖ I₂) *ᵥ ζ))‖ ≤ ((n : ℝ) ^ K)⁻¹ := by
   intro Pg I₂ θ t
   have hΩ := hff.norm_eq_one
   have hPg : IsStarProjection Pg := Entropy.blankOuterProduct_isStarProjection _ (by simpa using hΩ)
-  have hsubk : ((1 - Pg) ⊗ₖ I₂) = (1 : Matrix _ _ ℂ) ⊗ₖ I₂ - Pg ⊗ₖ I₂ := by
-    ext i j; simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
   have hsub : ζ - (Pg ⊗ₖ I₂) *ᵥ ζ = ((1 - Pg) ⊗ₖ I₂) *ᵥ ζ := by
-    rw [hsubk, sub_mulVec, one_kronecker_one, one_mulVec]
+    rw [sub_kronecker, sub_mulVec, one_kronecker_one, one_mulVec]
   have hξen : ‖WithLp.toLp 2 (((1 - Pg) ⊗ₖ I₂) *ᵥ ζ)‖ ≤ M₀ := by
     have h1 : ‖(1 - Pg) ⊗ₖ I₂‖ ≤ 1 := (l2_opNorm_kronecker_one_le _).trans hPg.one_sub.norm_le
     exact (((1 - Pg) ⊗ₖ I₂).l2_opNorm_mulVec (WithLp.toLp 2 ζ)).trans
@@ -277,152 +273,31 @@ theorem frustrationFreeAmplificationBound {q R : ℕ} (hq : 1 ≤ q) {J Δ C₀ 
         IsFrustrationFreeGapped h J Δ Ω → ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
           CollarEstimate Ω A T n C₀ →
             AmplifiedEstimate Ω A T n M (frustrationFreeAmplificationConstant q R J Δ C₀ M) := by
-  intro n hn2 hnN Λ h Ω hff A T ⟨hI, hXcut, hScut, hYcut, hcard⟩
-  have hh := fun X ↦ (hff.posSemidef X).1
-  have hhJ := hff.norm_term_le hJ.le
-  have hgap := hff.isGapped
-  have hspan := hff.groundSpace_eq
-  have hΩ := hff.norm_eq_one
-  set C := frustrationFreeAmplificationConstant q R J Δ C₀ M with hCdef
-  have hcolr := fun r hr ↦ graphNeighborhood_collar_subset_of_threshold_le C
-    ((le_max_right _ _).trans hnN) r hr Λ A T
-  have hNt : typicalProjectionThreshold q R J Δ C₀ (4 * (M + 2)) ≤ n :=
-    (le_max_left _ _).trans hnN
-  have : NeZero q := ⟨by omega⟩
-  set K := 4 * (M + 2) with hKdef
+  intro n hn2 hnN Λ h Ω hff A T hcol
   have hn1 : 1 ≤ n := by omega
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
-  -- The regions.
-  set X := A.filter fun x ↦ x.val ∈ T with hXdef
-  set S₀ := collarPart A T n with hS₀def
-  set Y := S₀ \ X with hYdef
-  have hXS : X ⊆ S₀ := by
-    intro x hx
-    simp only [hXdef, hS₀def, Finset.mem_filter] at hx ⊢
-    refine ⟨hx.1, mem_ambientDilation_iff.mpr ⟨x.val, hx.2, ?_, ?_, ?_, ?_⟩⟩ <;> omega
-  have hXY : Disjoint X Y := Finset.disjoint_sdiff
-  have hXYS : X ∪ Y = S₀ := Finset.union_sdiff_of_subset hXS
-  -- The scales `w = n^{3/5}`, `M₀ = e^{(𝓘 + 3w)/2}`, the number of sweeps `t` and `r = R χ t`.
-  set w : ℝ := (n : ℝ) ^ ((3 : ℝ) / 5) with hwdef
-  have hw0 : 0 ≤ w := Real.rpow_nonneg hn0.le _
-  set I := ManyBody.regionMutualInformation Ω X (X ∪ Y)ᶜ with hIdef
-  have hII : I ≤ C₀ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) := by
-    rw [hIdef, hXYS]
-    exact hI
-  have hI0 : 0 ≤ I := ManyBody.regionMutualInformation_nonneg _ Ω hΩ _ _
-    (disjoint_compl_right.mono_left Finset.subset_union_left)
-  set M₀ := Real.exp ((I + 3 * w) / 2) with hM₀def
-  have hM₀ : 1 ≤ M₀ := Real.one_le_exp (by positivity)
-  set θ := sweepContraction R J Δ
-  set t := ⌈(Real.log M₀ + K * Real.log n) / (-Real.log θ)⌉₊ with htdef
-  set r := R * (overlapDegreeBound R + 1) * t with hrdef
-  have hr : (r : ℝ) ≤ C * (n : ℝ) ^ (Exponents.radiusExponent : ℝ) :=
-    (radius_le_frustrationFreeRadiusConstant hJ hΔ hC₀.le K hn1 hI0 hII).trans
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
-  refine ⟨r, hr, ?_, hcolr r hr⟩
-  intro X' hX' Jset hJset
-  -- The typical projections and the restoring operator, with the ancillas as spectators.
-  have hfail := typicalProjectors_three_cuts_of_threshold_le hq R hJ.le hΔ hC₀.le K n hNt
-      Λ h hh hhJ 0 Ω hΩ hgap hspan X Y (X ∪ Y) hXcut hYcut (by rw [hXYS]; exact hScut)
-  let x₀ : RegionalConfiguration q X := fun _ => 0
-  let blank : RegionalConfiguration q X → ℂ := fun x => if x = x₀ then 1 else 0
-  have hblank : ‖WithLp.toLp 2 blank‖ = 1 := norm_toLp_single_eq_one x₀
-  let U := restoringEigenbasis Ω X
-  obtain ⟨hU, hU'⟩ := restoringEigenbasis_unitary Ω X
-  let 𝒲 := restoringTransport Ω X Y hXY
-  let p := (ManyBody.regionState_isHermitian X Ω).eigenvalues
-  let E := Entropy.typicalSet p (ManyBody.regionEntropy Ω X) w
-  let Tq := typicalProjection Λ q Ω Y w
-  let Q := restoringCutProjection Ω X Y hXY w
-  let ψ := restoringVector Ω X Y hXY
-  let Rp := (𝒲 * Entropy.restoringGlobal E p blank blank Q Tq : Matrix _ _ ℂ) * 𝒲ᴴ
-  let Bp := (𝒲 * Entropy.restoringColumnGlobal E p blank blank Q Tq : Matrix _ _ ℂ) * 𝒲ᴴ
-  let φ := 𝒲 *ᵥ (Entropy.restoringCopy blank blank ψ).ofLp
-  let η := 𝒲 *ᵥ (Entropy.restoringRestored p ψ).ofLp
-  let ξb : RegionalConfiguration q X × RegionalConfiguration q X → ℂ :=
-    fun c => blank c.1 * (U *ᵥ blank) c.2
-  obtain ⟨hφ1, hη1, hRn, -, hcol, hgr, hadj⟩ := restoringTransport_estimates Ω hΩ X Y hXY w
-    ((n : ℝ) ^ (-(2 * K : ℝ))) (hfail X (by simp)).2.2.2 (hfail Y (by simp)).2.2.2
-    (hfail (X ∪ Y) (by simp)).2.2.2 blank blank blank hblank hblank hblank
-  have hφ1 : ‖WithLp.toLp 2 φ‖ = 1 := hφ1
-  have hη1 : ‖WithLp.toLp 2 η‖ = 1 := hη1
-  have hRn : ‖Rp‖ ≤ M₀ := hRn
-  have hcol : Rp *ᵥ φ = Bp *ᵥ fun c => Ω c.1 * ξb c.2 := hcol
-  rw [sqrt_rpow_neg_two_mul] at hadj
-  -- The supports of `B₀` and `R₀`.
-  obtain ⟨PB, AB, hPB, hBsum⟩ :=
-    restoringTransport_restoringColumnGlobal_eq_sum Ω X Y hXY E p blank blank Q Tq
-  have hBsum : Bp = ∑ i ∈ E ×ˢ Finset.univ, PB i ⊗ₖ AB i := hBsum
-  have hBblocks : ∀ a b, Bp.submatrix (fun σ ↦ (σ, a)) (fun τ ↦ (τ, b)) ∈
-      ManyBody.supportedOperators (fun _ : ↥Λ ↦ Fin q) S₀ := by
-    intro x y
-    have h := block_mem_supportedOperators_of_eq_sum (E ×ˢ Finset.univ) hPB AB x y
-    rw [← hBsum, hXYS] at h
-    exact h
-  obtain ⟨PR, hPR, hRsum⟩ :=
-    restoringTransport_restoringGlobal_eq_sum Ω X Y hXY E p blank blank Q Tq
-  have hRsum : Rp = ∑ x ∈ E, PR x ⊗ₖ (Entropy.basisColumn x blank ⊗ₖ
-      (1 : Matrix (RegionalConfiguration q X) (RegionalConfiguration q X) ℂ)) := hRsum
-  -- The sweep and its light cone.
+  set K := 4 * (M + 2) with hKdef
+  -- The scales `M₀ = e^{(𝓘 + 3w)/2}`, `w = n^{3/5}`, the number of sweeps `t` and `r = R χ t`.
+  set I := ManyBody.regionMutualInformation Ω (A.filter fun x ↦ x.val ∈ T) (collarPart A T n)ᶜ
+  have hI0 : 0 ≤ I := ManyBody.regionMutualInformation_nonneg _ Ω hff.norm_eq_one _ _
+    (disjoint_compl_right.mono_left (filter_mem_subset_collarPart A T n))
+  set M₀ := Real.exp ((I + 3 * (n : ℝ) ^ ((3 : ℝ) / 5)) / 2) with hM₀def
+  set t := ⌈(Real.log M₀ + K * Real.log n) / (-Real.log (sweepContraction R J Δ))⌉₊
   obtain ⟨c⟩ := exists_overlapColoring (Λ := Λ) (R := R)
-  set D := hff.sweepOp c ^ t
-  obtain ⟨Lt, hLsupp, -, hLadj, hcone⟩ := hff.exists_sweepOp_pow_lightCone c t hBblocks ξb
-  let N := graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r)
-  have hLN : Lt ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) N :=
-    ManyBody.supportedOperators_mono (ManyBody.graphNeighborhood_mono _ _ (by omega)) hLsupp
-  have hS₀N : S₀ ⊆ N := ManyBody.subset_graphNeighborhood
-  -- The vector `ζ = R₀ φ` and its excited component.
-  let ζ : (↥Λ → Fin q) × (RegionalConfiguration q X × RegionalConfiguration q X) → ℂ :=
-    Rp *ᵥ φ
-  let Pg := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
-  let I₂ := (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
-    (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)
-  have hsubk (A B : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ) :
-      (A - B) ⊗ₖ I₂ = A ⊗ₖ I₂ - B ⊗ₖ I₂ := by
-    ext i j
-    simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
-  have hζn : ‖WithLp.toLp 2 ζ‖ ≤ M₀ := by
-    have h := Rp.l2_opNorm_mulVec (WithLp.toLp 2 φ); rw [hφ1, mul_one] at h; exact h.trans hRn
-  set ε : ℝ := ((n : ℝ) ^ K)⁻¹ with hεdef
-  have hε0 : 0 ≤ ε := by positivity
-  have hε1 : ε ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast hn1))
-  have hexc : ‖WithLp.toLp 2 ((D ⊗ₖ I₂) *ᵥ (ζ - (Pg ⊗ₖ I₂) *ᵥ ζ))‖ ≤ ε :=
-    norm_sweepOp_kronecker_excited_le hJ hΔ hff c ζ (by positivity) hζn hn1
-  have hret : ‖WithLp.toLp 2 (((D - Lt) ⊗ₖ I₂) *ᵥ ζ)‖ ≤ ε := by
-    rw [hsubk, sub_mulVec]
-    have : (D ⊗ₖ I₂) *ᵥ ζ = (Lt ⊗ₖ I₂) *ᵥ ζ := by
-      change (D ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ) = (Lt ⊗ₖ I₂) *ᵥ (Rp *ᵥ φ); rw [hcol]; exact hcone
-    rw [this, sub_self, WithLp.toLp_zero, norm_zero]; exact hε0
-  obtain ⟨U₁, hU₁supp, hU₁unit, hU₁err⟩ := exists_ancilla_unitary_of_good_realization
-    (ManyBody.supportedOperators_mono (Finset.coe_subset.mpr
-      (Finset.disjSum_mono (hXYS ▸ hS₀N) le_rfl))
-      (hRsum ▸ sum_kronecker_submatrix_ancillaSplit_mem_supportedOperators E hPR _))
-    hLN (D := D) (Dret := Lt) (g := (Pg ⊗ₖ I₂) *ᵥ ζ) (M₀ := M₀) (ε := ε)
-    (a := 3 * ε + ε) hφ1 hη1 hζn
-    (by
-      rw [mulVec_mulVec, ← mul_kronecker_mul, Matrix.one_mul, mul_vecMulVec,
-        hff.sweepOp_pow_mulVec_self])
-    hgr hexc hret
-    (by rw [sub_self, norm_zero, mul_zero]; exact hε0)
-    (by
-      have h := hadj Lt
-      rw [hLadj, WithLp.toLp_ofLp, sub_self, norm_zero, add_zero] at h
-      exact h.trans (by linarith only [hε0]))
-  -- The entropy comparison on the enlarged sites.
-  have hδ : ‖WithLp.toLp 2 (U₁ *ᵥ (φ ∘ ancillaSplit q X)) -
-      WithLp.toLp 2 (η ∘ ancillaSplit q X)‖ ≤ 9 * (n : ℝ) ^ (-(K : ℝ) / 2) := by
-    rw [← sqrt_inv_pow_eq_rpow]
-    exact hU₁err.trans (unitary_error_le hε0 hε1)
-  have hdim : (X.card : ℝ) * Real.log q ≤ C₀ * Real.log q * (n : ℝ) ^ 2 := by
-    have hX : (X.card : ℝ) ≤ C₀ * (n : ℝ) ^ 2 :=
-      (Nat.cast_le.mpr (Finset.card_le_card hXS)).trans hcard
-    have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-    calc (X.card : ℝ) * Real.log q ≤ C₀ * (n : ℝ) ^ 2 * Real.log q :=
-          mul_le_mul_of_nonneg_right hX hlogq
-      _ = C₀ * Real.log q * (n : ℝ) ^ 2 := by ring
-  refine (mutualInformation_le_of_ancilla_unitary hΩ hXY (hXS.trans hS₀N) hJset hblank hblank
-    hφ1 hη1 hU₁supp hU₁unit hn1 le_rfl hδ hdim X' hX').trans ?_
-  exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+  refine amplifiedEstimate_of_approximate_groundProjection (r := R * (overlapDegreeBound R + 1) * t)
+    hq hJ.le hΔ hC₀.le hn1 ((le_max_left _ _).trans hnN) ((le_max_right _ _).trans hnN)
+    (le_max_right _ _) (fun X ↦ (hff.posSemidef X).1) (hff.norm_term_le hJ.le) hff.norm_eq_one
+    hff.isGapped hff.groundSpace_eq hcol
+    ((radius_le_frustrationFreeRadiusConstant hJ hΔ hC₀.le K hn1 hI0 hcol.information).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))) fun S _ _ B ξ hB _ _ hζ ↦ ?_
+  -- The sweep and its light cone.
+  obtain ⟨L, hLsupp, -, hLadj, hcone⟩ := hff.exists_sweepOp_pow_lightCone c t hB ξ
+  refine ⟨L, ManyBody.supportedOperators_mono (ManyBody.graphNeighborhood_mono _ _ (by omega))
+    hLsupp, ?_, by rw [hLadj, WithLp.toLp_ofLp, sub_self, norm_zero]; positivity⟩
+  have hexc := norm_sweepOp_kronecker_excited_le hJ hΔ hff c _ (Real.exp_pos _) hζ (K := K) hn1
+  dsimp only at hexc
+  rw [mulVec_sub, hcone, mulVec_mulVec _ (_ ⊗ₖ _) (_ ⊗ₖ _), ← mul_kronecker_mul, Matrix.one_mul,
+    mul_vecMulVec, hff.sweepOp_pow_mulVec_self] at hexc
+  exact hexc.trans (le_mul_of_one_le_left (by positivity) (by norm_num))
 
 end TNLean.PEPS.AreaLaw.FrustrationFree
 
@@ -453,7 +328,7 @@ theorem frustrationFreeAreaLaw : FrustrationFreeAreaLaw := by
   exact regionEntropy_le_of_collar_amplification_twoFamilies_at hq hΔ hgs A
     (fun n s₀ hn ↦ hcol n s₀ hn Λ Ω hgs A)
     (fun n hn2 hn ↦ frustrationFreeAmplificationBound hq hJ hΔ (lt_max_of_lt_right one_pos) 100
-      n hn2 hn Λ h Ω hff A) hdec
+      n hn2 hn Λ h Ω hff A) (hdec Λ A)
 
 end TNLean.PEPS.AreaLaw.FrustrationFree
 

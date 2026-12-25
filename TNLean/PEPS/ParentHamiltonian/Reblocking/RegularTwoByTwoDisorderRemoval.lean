@@ -321,14 +321,9 @@ def torusLabelledPlaquetteHamiltonianHet (a : TV → (Fin 4 → G) → Fin d →
 omit [Group G] [DecidableEq G] in
 private theorem torusLabelledPlaquetteProjectorHet_posSemidef
     (a : TV → (Fin 4 → G) → Fin d → ℂ) (q : TV) :
-    (torusLabelledPlaquetteProjectorHet a q).PosSemidef := by
-  have hp := (plaquetteGroundSpaceHetES a q)ᗮ.isStarProjection_starProjectionMatrix
-  have hmul : torusLabelledPlaquetteProjectorHet a q =
-      (torusLabelledPlaquetteProjectorHet a q)ᴴ * torusLabelledPlaquetteProjectorHet a q := by
-    rw [show (torusLabelledPlaquetteProjectorHet a q)ᴴ =
-        torusLabelledPlaquetteProjectorHet a q from hp.isSelfAdjoint]
-    exact hp.isIdempotentElem.symm
-  rw [hmul]; exact Matrix.posSemidef_conjTranspose_mul_self _
+    (torusLabelledPlaquetteProjectorHet a q).PosSemidef :=
+  Matrix.nonneg_iff_posSemidef.mp
+    (plaquetteGroundSpaceHetES a q)ᗮ.isStarProjection_starProjectionMatrix.nonneg
 
 omit [Group G] [DecidableEq G] in
 private theorem torusLabelledPlaquetteInteractionHet_term

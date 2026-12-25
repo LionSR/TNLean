@@ -35,12 +35,12 @@ reference state. Neither uses the clocks or the spectral estimates.
 
 \begin{lemma}[Truncated products on a good realization]
     \label{thm:area_law_amplification_before_polar}
-    \lean{TNLean.PEPS.AreaLaw.norm_truncated_restoring_le,
+    \lean{TNLean.PEPS.AreaLaw.norm_truncated_restoring_sub_le,
         TNLean.PEPS.AreaLaw.norm_truncated_adjoint_sub_le}
     \leanok
     Let $D$, $D_{\rm ret}$ and $L'$ be square matrices on one finite-dimensional
     Hilbert space, let $\zeta$ and $g$ be vectors, and let $M_0,\varepsilon$ be
-    real. Suppose that $Dg=g$, $\|g\|\le1$, $\|\zeta\|\le M_0$,
+    real. Suppose that $Dg=g$, $\|\zeta\|\le M_0$,
     \begin{align*}
         \|D(\zeta-g)\| & \le\varepsilon,
         \qquad
@@ -48,10 +48,12 @@ reference state. Neither uses the clocks or the spectral estimates.
         \qquad
         M_0\|D_{\rm ret}-L'\|\le\varepsilon.
     \end{align*}
-    With $g$ denoting the ground component of the
-    restoring vector in the proof of Proposition~10.2 of \cite{OpenAI2026AreaLaw}, the two estimates preceding the polar decomposition hold: $\|L'\zeta\|\le1+3\varepsilon$, and if in addition $M_0\ge1$ and
+    Then $\|L'\zeta-g\|\le3\varepsilon$, and if in addition $M_0\ge1$ and
     $D_{\rm ret}^\dagger w=w$ for a vector with $\|w\|\le1$, then
-    $\|(L')^\dagger w-w\|\le\varepsilon$.
+    $\|(L')^\dagger w-w\|\le\varepsilon$. When $g$ is the ground component of the
+    restoring vector $\zeta$ in the proof of Proposition~10.2 of
+    \cite{OpenAI2026AreaLaw}, $\|g\|\le1$ and the first bound gives
+    $\|L'\zeta\|\le1+3\varepsilon$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -88,30 +90,4 @@ reference state. Neither uses the clocks or the spectral estimates.
     factor $U$ of $R'$ with $R'=UH_+$ and $H_+\ge0$, $I+H_+\otimes I$
     does not decrease norms, so the distance from $(U\otimes I)\phi$ to $\eta$ is at
     most the sum of the direct and adjoint errors.
-\end{proof}
-
-\begin{lemma}[A local unitary from a good realization]
-    \label{thm:area_law_amplification_unitary_of_good_realization}
-    \lean{TNLean.PEPS.AreaLaw.exists_unitary_kronecker_sub_le_of_good_realization}
-    \leanok
-    Let $R_0$ and $L'$ be square matrices on a finite-dimensional space
-    $\mathcal H$, and let $D$, $D_{\rm ret}$ act on $\mathcal H\otimes\mathcal K$.
-    Let $\phi,\eta$ be unit vectors, put $\zeta=(R_0\otimes I)\phi$, and suppose
-    that $\|\zeta\|\le M_0$, that $D$ fixes a vector $g$ with $\|g\|\le1$, that
-    \begin{align*}
-        \|D(\zeta-g)\| & \le\varepsilon,
-        \qquad
-        \|(D-D_{\rm ret})\zeta\|\le\varepsilon,
-        \qquad
-        M_0\|D_{\rm ret}-L'\otimes I\|\le\varepsilon,
-    \end{align*}
-    and that $\|((L'R_0)\otimes I)^\dagger\eta-\phi\|\le a$. Then some unitary
-    $U$ on $\mathcal H$ satisfies
-    $\|(U\otimes I)\phi-\eta\|\le a+\sqrt{2a+6\varepsilon+9\varepsilon^2}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_amplification_before_polar,thm:area_law_amplification_unitary_error}
-    The first truncation estimate gives $\|(L'R_0\otimes I)\phi\|\le1+3\varepsilon$,
-    so Lemma~\ref{thm:area_law_amplification_unitary_error} with $b=3\varepsilon$ yields $U$.
 \end{proof}
