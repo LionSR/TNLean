@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Tree.TreeEntropy
-import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Entropy.Renyi.VonNeumannBound
 
@@ -316,7 +316,7 @@ theorem exists_log_le_vonNeumannEntropy (m : ℕ) :
     refine le_trans (le_of_eq ?_) (renyiEntropy_le_vonNeumannEntropy_of_one_lt hpos.isHermitian
       hpos.eigenvalues_nonneg ?_ one_lt_two)
     · have h3 : (hpos.isHermitian.cfc fun x ↦ x ^ (2 : ℝ)).trace.re = (4 : ℝ)⁻¹ ^ m := by
-        have h4 := hpos.isHermitian.trace_sq_eq_sum_eigenvalues_sq
+        have h4 := hpos.isHermitian.trace_pow_eq_sum_eigenvalues_pow 2
         rw [pow_two, h2] at h4
         change RCLike.re (hpos.isHermitian.cfc fun x ↦ x ^ (2 : ℝ)).trace = _
         rw [hpos.isHermitian.trace_cfc_eq_sum_re]

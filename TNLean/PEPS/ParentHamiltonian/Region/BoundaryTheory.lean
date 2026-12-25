@@ -255,7 +255,7 @@ private lemma stateMatrix_eq :
         ℂ) =
       openRegionCoefficientMatrix A R * (complementCoefficientMatrix A R)ᵀ := by
   ext σ τ
-  rw [stateCoeff_eq_openRegionComplement_unconditional]
+  rw [stateCoeff_eq_openRegionComplement]
   rfl
 
 private lemma regionReducedDensity_eq_cut :
