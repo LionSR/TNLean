@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
 public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Product.OperatorProduct
 public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
@@ -400,7 +401,7 @@ theorem nonempty_actionTensors_of_mpo_mulVec_eq_sum {K : Type*} [Fintype K] {χ 
 omit [Fintype L] in
 /-- **Existence of action tensors for a symmetric family** (Garre-Rubio--Lootens--Molnár,
 arXiv:2203.12563, lines 459--460 and 1065--1091).  Let the family of normal tensors `A_x` of
-positive bond dimension, with linearly independent periodic vectors at one length `L₀`, be
+positive bond dimension, pairwise not gauge related, be
 symmetric under the periodic operators `O_a` with complex coefficients `M_{a,x}^y`.  Then the
 coefficients are nonnegative integers `N_{a,x}^y`, and every pair `(a, x)` has action tensors
 reducing `T_a · A_x` onto `N_{a,x}^y` copies of each `A_y`.
@@ -410,9 +411,10 @@ multiplicity of the block $y$ after the action of $a$ on the block $x$".  Here t
 is derived rather than assumed: integrality is
 `MPOTensor.exists_nat_eq_of_isMPOSymmetricFamily`, and the action tensors are
 `MPOTensor.nonempty_actionTensors_of_mpo_mulVec_eq_sum`.  The hypotheses are those of
-`MPOTensor.exists_nat_eq_of_isMPOSymmetricFamily`; linear independence at one length follows
-from the source's standing assumption of injective blocks orthogonal to each other in the
-thermodynamic limit (line 317).
+`MPOTensor.exists_nat_eq_of_isMPOSymmetricFamily`; that the blocks are pairwise not gauge related
+follows from the source's standing assumption of injective blocks orthogonal to each other in the
+thermodynamic limit (line 317), and from linear independence of their periodic vectors at one
+length (`MPSTensor.pairwise_not_isGaugeRelated_of_linearIndependent`).
 
 **Scope restriction (periodic boundary):** the symmetry hypothesis is the periodic-boundary
 form `MPOTensor.IsMPOSymmetricFamily` (lines 567--568) of the source's arbitrary-boundary
@@ -421,13 +423,12 @@ invariance (lines 431--434), which implies it; documented in
 theorem IsMPOSymmetricFamily.exists_nat_actionTensors {K : Type*} [Fintype K] {χ : L → ℕ}
     {D : K → ℕ} {O : ∀ a, MPOTensor d (χ a)} {A : ∀ x, MPSTensor d (D x)}
     {M : L → K → K → ℂ} (hsym : IsMPOSymmetricFamily O A M) (hA : ∀ x, Kraus.IsNormal (A x))
-    (hD : ∀ x, 0 < D x) {L₀ : ℕ}
-    (hli : LinearIndependent ℂ fun x => fun σ : Fin L₀ → Fin d => MPTensor.mpv (A x) σ) :
+    (hD : ∀ x, 0 < D x)
+    (hne : Pairwise fun x y => ¬ MPSTensor.IsGaugeRelated (A x) (A y)) :
     ∃ N : L → K → K → ℕ, (∀ a x y, M a x y = N a x y) ∧
       ∀ a x, Nonempty (ActionTensors O A N a x) := by
   choose N hN using exists_nat_eq_of_isMPOSymmetricFamily O A M hsym
-    (fun x => .of_isNormal (hA x) (hD x))
-    (MPSTensor.pairwise_not_isGaugeRelated_of_linearIndependent hli)
+    (fun x => .of_isNormal (hA x) (hD x)) hne
   refine ⟨N, hN, fun a x => nonempty_actionTensors_of_mpo_mulVec_eq_sum O A N hA hD a x
     fun n hn => ?_⟩
   rw [hsym a x n hn]
