@@ -908,11 +908,10 @@ $\mathcal U^\dagger$.
     \discussion{7569}
     \uses{def:mpug_placed_gauss_operator,def:mpug_placed_gauss_projector,def:mpug_completion_class,def:mpug_gauged_vector,def:mpug_defect_state_hypotheses}
     Assume local defect support and exact defect
-    covariance~(\ref{eq:mpug_exact_defect_covariance}); for locally orthogonal
-    matrix product state blocks these hypotheses are
-    Lemma~\ref{lem:mpug_concrete_defect_support_covariance} below, resolving
-    the scope restriction~\cite{gap:fbc25_state_level_gauging_covariance}. For
-    every
+    covariance~(\ref{eq:mpug_exact_defect_covariance}); these hypotheses are
+    proved for locally orthogonal matrix product state blocks in
+    Lemma~\ref{lem:mpug_concrete_defect_support_covariance}
+    below~\cite{gap:fbc25_state_level_gauging_covariance}. For every
     $R\in\mathfrak C(D)$, every window $(j,j+1)$, and every $g\in G$, with one leg
     for the matter index and the gauge label of a site,
     \begin{tnmath}
@@ -1730,10 +1729,9 @@ Write $M_g$ for the tensor with the letters $M(g,i)$ of the next definition.
     \end{enumerate}
     % Source: Proposition 6 of FrancoRubio2025MPUGauging (lines 3602--3655) and
     % Seifnashri's adjacent-projector analysis (arXiv:2308.05151v3, §3.2) for N >= 3
-    % from an abstract three-defect associator; the wrapped N = 2 periodic chain is
-    % analyzed below, while deriving F = omega from raw MPU fusion tensors
-    % (Appendix app:associativity) is left to QCALean per docs/related_libraries.md
-    % and recorded in docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex.
+    % from an abstract three-defect associator. For the fusion operators of a
+    % matrix product unitary representation see
+    % thm:mpug_commuting_gauss_projectors_mpu; the wrapped N = 2 chain is below.
 \end{theorem}
 
 \begin{proof}\leanok

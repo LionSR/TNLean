@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
 public import QICLean.Probability.Sampling.RankUnitaryProductHaar
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimming
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.CanonicalSampledIntervalInterleaved
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 import QICLean.Analysis.Projection.MatrixStarProjection
@@ -61,19 +61,6 @@ theorem iSup_map_wordFamily {N : ℕ} (F : Fin N → E →L[ℂ] E) (power : ℕ
   finFunctionFinEquiv.symm.iSup_comp
     (g := fun w : Fin power → Fin N ↦ S.map (List.ofFn (fun j ↦ F (w j))).prod.toLinearMap)
 
-/-- The canonical range sample of an interval subspace: the orthogonal projection is written in
-one fixed finite chart, its range is sampled through the coordinate of its rank, and the sample is
-carried back to the interval's coordinates. Supporting ALVV, arXiv:1602.08828v2, Lemma `l:rs`,
-lines 530–558. -/
-noncomputable def canonicalIntervalRangeSample (L q p r s : ℕ)
-    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (U : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))) :
-    Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) :=
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := (Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm W.starProjection
-  (Matrix.randomRangeSubspace (P.reindex e.symm e.symm) s U).map
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap
-
 /-- The canonical sampled parent: the canonical range sample, its image under all words of length
 `power` in the family, and one collective trim of that image. Supporting ALVV,
 arXiv:1602.08828v2, `l:rs`, lines 530–558, `l:er`, lines 597–622, `lem:trimming`,
@@ -107,33 +94,6 @@ theorem canonicalSampledIntervalWordTrim_zero (L q p r : ℕ) {N : ℕ}
   change Submodule.span ℂ (Set.range (V.subtype ∘ stdOrthonormalBasis ℂ V)) = V
   rw [Set.range_comp, Submodule.span_image, hspan, Submodule.map_top, Submodule.range_subtype]
 
-/-- The canonical range sample has a jointly Borel orthogonal projection whenever the sampled
-subspace does. -/
-theorem measurable_projectionMatrix_canonicalIntervalRangeSample
-    {X : Type*} [MeasurableSpace X] {L q p r : ℕ} (s : ℕ)
-    (W : X → Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (hW : Measurable (fun x ↦ (Matrix.toEuclideanCLM
-      (n := interval L p r → Fin q) (𝕜 := ℂ)).symm (W x).starProjection)) :
-    Measurable (fun x : X × Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)) ↦
-      (Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-        (canonicalIntervalRangeSample L q p r s (W x.1) x.2).starProjection) := by
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := fun x ↦ ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-    (W x).starProjection).reindex e.symm e.symm
-  have hP : Measurable P := by
-    have hc : Continuous (fun M : Matrix (interval L p r → Fin q)
-        (interval L p r → Fin q) ℂ ↦ M.reindex e.symm e.symm) := by
-      change Continuous (fun M : Matrix (interval L p r → Fin q)
-        (interval L p r → Fin q) ℂ ↦ fun i j ↦ M (e i) (e j))
-      fun_prop
-    exact hc.measurable.comp hW
-  have hsample0 := (Matrix.measurable_randomRangeSubspace_projection s).comp
-    ((hP.comp measurable_fst).prodMk measurable_snd)
-  convert Submodule.measurable_projectionMatrix_map_piLpCongrLeft e
-    (fun x : X × Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)) ↦
-      Matrix.randomRangeSubspace (P x.1) s x.2) (by convert hsample0; rfl)
-  rfl
-
 /-- The canonical sampled parent has a jointly Borel orthogonal projection whenever the merged
 subspace does. -/
 theorem measurable_projectionMatrix_canonicalSampledIntervalWordTrim
@@ -153,16 +113,6 @@ theorem measurable_projectionMatrix_canonicalSampledIntervalWordTrim
       canonicalIntervalRangeSample L q p r s (W x.1) x.2) hS
   unfold canonicalSampledIntervalWordTrim
   exact h
-
-/-- The canonical range sample has dimension at most the sample size `s`, for every coordinate. -/
-theorem finrank_canonicalIntervalRangeSample (L q p r s : ℕ)
-    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (U : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))) :
-    Module.finrank ℂ (canonicalIntervalRangeSample L q p r s W U) ≤ s := by
-  unfold canonicalIntervalRangeSample
-  refine (Submodule.finrank_map_le _ _).trans ?_
-  rw [Matrix.finrank_randomRangeSubspace]
-  exact min_le_left _ _
 
 /-- For every coordinate, the canonical parent has dimension at most the number of words times
 the sample size. -/

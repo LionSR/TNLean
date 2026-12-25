@@ -1852,8 +1852,8 @@ $\mathcal A^X$ for the norm completion of their union.
     $\langle\psi,H\psi\rangle$ is constant. If $K$ is bounded, self-adjoint, commutes with $H$, and
     $K\psi(t)$ lies in the range of $P(t)$ for all $t$, then $\langle\psi,K\psi\rangle$ is constant. In
     particular the norm is constant if $\psi(t)$ lies in the range of $P(t)$
-    \cite[Section~III]{Cirac2021Matrix}. The projection onto the tangent space of the matrix
-    product states of Theorem~\ref{thm:mps_tangent_space_dimension} is not constructed.
+    \cite[Section~III]{Cirac2021Matrix}. Theorem~\ref{thm:tdvp_mps} is the case of matrix product
+    states.
 \end{theorem}
 \begin{proof}\leanok
     The derivative of $\langle\psi,K\psi\rangle$ is $2\operatorname{Im}\langle PK\psi,H\psi\rangle$. For
@@ -1904,4 +1904,25 @@ $\mathcal A^X$ for the norm completion of their union.
 
     The kernel of $K\mapsto[K,A]$ consists of the scalars, so the gauge directions have dimension
     $D^2-1$, and $dD^2-(D^2-1)=(d-1)D^2+1$.
+\end{proof}
+
+\begin{theorem}[Variational evolution of matrix product states]
+    \label{thm:tdvp_mps}
+    \lean{MPSTensor.tangentSpace, MPSTensor.mpvState_mem_tangentSpace,
+        MPSTensor.IsVariationalEvolution, MPSTensor.IsVariationalEvolution.isSolution,
+        MPSTensor.IsVariationalEvolution.energy_eq, MPSTensor.IsVariationalEvolution.expectation_eq,
+        MPSTensor.IsVariationalEvolution.norm_eq}
+    \leanok
+    \uses{thm:tdvp_conservation,thm:mps_tangent_space_dimension}
+    Let $H$ be a self-adjoint operator on a ring of $N$ sites, let $A(t)$ be a curve of tensors, and
+    let $\psi(t)=\psi_N(A(t))$ satisfy $i\psi'=PH\psi$ with the orthogonal projection $P$ onto the
+    space of the derivatives $\mathrm d_{A(t)}(B)$. Then $\langle\psi,H\psi\rangle$ is constant, and
+    so is $\langle\psi,K\psi\rangle$ for every self-adjoint $K$ that commutes with $H$ and for which
+    $K\psi(t)$ is a derivative $\mathrm d_{A(t)}(B)$ for all $t$. If $N\ge1$, the norm of $\psi$ is
+    constant \cite[Section~III]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:tdvp_conservation,thm:mps_tangent_space_dimension}
+    This is Theorem~\ref{thm:tdvp_conservation}. For the norm,
+    $\psi_N(A)=N^{-1}\mathrm d_A(A)$ lies in the range of $P$.
 \end{proof}

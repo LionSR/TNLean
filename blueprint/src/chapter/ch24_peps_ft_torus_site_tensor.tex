@@ -166,3 +166,19 @@
     $\varphi(gh)=\varphi(g)\varphi(h)$ and the multiplication law of $Z$ and $W$
     up to scalars. Put $X=Z^{-1}$ and $Y=W^{-1}$.
 \end{proof}
+
+\begin{lemma}[Tensor powers of projective representations]%
+    \label{lem:projective_tensor_power}
+    \lean{TNLean.projectiveTensorPower, TNLean.projectiveTensorPower_mk}
+    \leanok
+    Let $m\ge0$. The map $X\mapsto(\det X)^{-m}X^{\otimes mD}$ is a homomorphism from
+    $\operatorname{PGL}_D(\C)$ to the matrices on $(\C^D)^{\otimes mD}$. So for every homomorphism
+    $G\to\operatorname{PGL}_D(\C)$ the action on $mD$ parallel bonds is a linear representation up to
+    scalars. In particular two projective representations of dimensions $D$ and $D'$, whatever their
+    classes, both become linear on $DD'$ parallel bonds. This is the remark on blocking in
+    \cite[Section~III.B]{Cirac2021Matrix}.
+\end{lemma}
+\begin{proof}\leanok
+    The determinant and the tensor power are multiplicative, and for a scalar $u$ the value is
+    $(u^D)^{-m}u^{mD}=1$.
+\end{proof}

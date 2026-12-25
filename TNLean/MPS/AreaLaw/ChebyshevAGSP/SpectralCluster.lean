@@ -276,7 +276,7 @@ theorem exists_aklv_two_block_scaled_low_cluster {L q a s : ℕ} (hq : 0 < q)
               ∃ θ : ℝ, ‖v j0 - Complex.exp (θ * Complex.I) • Ω‖ ^ 2 ≤ tau / 100 :=
   exists_aklv_cut_scaled_low_cluster hq (by omega) ha (by omega) (by omega) Φ h0 h1
     mu g Ω hΩ hground hgap hg
-    (fun e he ↦ aklv_normalization_le_two_block_regions hs Φ h0 e he)
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 open Classical in
 /-- The reference arrangement, clipping the two reference sums at the cuts `a+1`
@@ -318,6 +318,7 @@ theorem exists_aklv_reference_scaled_low_cluster {L q a s : ℕ} (hq : 0 < q)
               (∀ j, j ≠ j0 → lam j0 + 9 * g / 10 ≤ lam j) ∧
               ∃ θ : ℝ, ‖v j0 - Complex.exp (θ * Complex.I) • Ω‖ ^ 2 ≤ tau / 100 :=
   exists_aklv_cut_scaled_low_cluster hq hs ha (by omega) (by omega) Φ h0 h1
-    mu g Ω hΩ hground hgap hg (fun e he ↦ aklv_normalization_le_reference_regions Φ h0 e he)
+    mu g Ω hΩ hground hgap hg
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 end TNLean.MPS.AreaLaw

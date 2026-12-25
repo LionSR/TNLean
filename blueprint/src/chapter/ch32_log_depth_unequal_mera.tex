@@ -62,20 +62,46 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     \end{tnmath}
 \end{proof}
 
+\begin{theorem}[Rules for the cut rank]
+    \label{thm:state_cut_rank}
+    \lean{ManyBody.cutRank_le_iff_exists_factor, ManyBody.cutRank_le_card_of_factor,
+        ManyBody.vonNeumannEntropy_regionMatrix_le_log_cutRank,
+        ManyBody.cutRank_le_card_mul_of_forall_ne, ManyBody.cutRank_layer_le}
+    \leanok
+    \uses{def:seqanc_cut_matrix}
+    Let $\psi$ be a vector on the sites $V$ with local dimension $q$, and let $S\subseteq V$.
+    \begin{enumerate}
+        \item The cut rank of $\psi$ at $S$ is at most $r$ if and only if
+              $\psi(x)=\sum_{m=1}^rF_m(x)G_m(x)$, where $F_m$ depends only on the indices of the
+              sites in $S$ and $G_m$ only on those of the sites outside $S$.
+        \item If $\psi$ is a unit vector, the entropy of its reduced density matrix on $S$ is at most
+              the logarithm of the cut rank at $S$.
+        \item If $S'$ differs from $S$ in at most one site, the cut rank at $S'$ is at most $q$ times
+              the cut rank at $S$.
+        \item Let $\psi'=\bigl(\bigotimes_wK_w\bigr)\psi$, where each $K_w$ maps the sites of a block
+              $w$ to the sites of a new block $w$. If $S$ and $S'$ are the unions of the old and of
+              the new blocks with $w$ in a fixed set, the cut rank of $\psi'$ at $S'$ is at most the
+              cut rank of $\psi$ at $S$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    (1) This is a factorization of the cut matrix through $\C^r$. (2) The reduced density matrix is the
+    cut matrix times its adjoint, so its rank is the cut rank. (3) Add the index of the site that
+    changes sides to the summation index of (1). (4) The matrices $K_w$ of the blocks in $S'$
+    act on the factors $F_m$ and the others on $G_m$.
+\end{proof}
+
 \begin{theorem}[Entropy and contraction of a tree]
     \label{thm:tree_interval_entropy}
     \lean{MPSPreparation.IsometryTree.cutLinks,
         MPSPreparation.IsometryTree.cutLinks_interval_le,
-        MPSPreparation.IsometryTree.regionMatrix,
-        MPSPreparation.IsometryTree.regionDensity,
-        MPSPreparation.IsometryTree.regionDensity_posSemidef,
-        MPSPreparation.IsometryTree.trace_regionDensity,
-        MPSPreparation.IsometryTree.rank_regionDensity_le,
+        MPSPreparation.IsometryTree.cutRank_mulVec_le,
+        MPSPreparation.IsometryTree.star_mulVec_dotProduct_mulVec,
         MPSPreparation.IsometryTree.vonNeumannEntropy_interval_le,
         MPSPreparation.IsometryTree.productCompression,
         MPSPreparation.IsometryTree.productCompression_fork}
     \leanok
-    \uses{def:ldp_bounded_isometry_tree}
+    \uses{def:ldp_bounded_isometry_tree,def:seqanc_cut_matrix}
     Let $T$ be a tree of isometries with one site at each leaf and virtual dimension $\chi$, and
     let $v\in\C^\chi$ be a unit vector. If a set of leaves is the union of the leaves of $c$
     disjoint subtrees, its reduced density matrix in the state $Tv$ has rank at most $\chi^c$. For
@@ -99,7 +125,7 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     \cite[Sections~II.F and III]{Cirac2021Matrix}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:ldp_bounded_tree_isometry}
+    \uses{thm:ldp_bounded_tree_isometry,thm:state_cut_rank}
     By induction on the tree the amplitudes factor through a space of dimension $\chi^c$: a subtree
     with all leaves in the set contributes the factor $\C^\chi$ of its link, one with no leaves in
     the set contributes nothing, and at any other vertex the factors multiply. For an initial
@@ -136,6 +162,47 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     satisfies a recursion along these subtrees and is multiplied by $\frac12$ at every vertex. So
     $\operatorname{tr}\rho^2=4^{-m}$, and the entropy is at least $-\log\operatorname{tr}\rho^2$.
 \end{proof}
+
+\begin{definition}[MERA with disentanglers in every layer]
+    \label{def:ring_mera}
+    \lean{MPSPreparation.evenPairs, MPSPreparation.oddPairs, MPSPreparation.MERA,
+        MPSPreparation.MERA.isometryLayer, MPSPreparation.MERA.disentanglerLayer,
+        MPSPreparation.MERA.state}
+    \leanok
+    A \emph{MERA} on a ring starts from a unit vector in $(\C^\chi)^{\otimes N_0}$. A layer maps
+    states of $N$ sites to states of $2N$ sites: first an isometry $w_i\colon\C^\chi\to
+    \C^\chi\otimes\C^\chi$ is applied at every site $i$, with output at the sites $2i$ and $2i+1$,
+    and then a unitary $u_i$ at every pair of sites $2i+1$, $2i+2$ of the ring. All matrices may
+    differ \cite[Section~II.F]{Cirac2021Matrix}.
+\end{definition}
+
+\begin{theorem}[Entropy of an interval in a MERA]
+    \label{thm:ring_mera_interval_entropy}
+    \lean{MPSPreparation.MERA.star_state_dotProduct_state,
+        MPSPreparation.MERA.cutRank_interval_le,
+        MPSPreparation.MERA.vonNeumannEntropy_interval_le}
+    \leanok
+    \uses{def:ring_mera,def:seqanc_cut_matrix}
+    The state of a MERA is a unit vector. The entropy of $L\ge1$ consecutive sites of the ring is at
+    most $(4\lceil\log_2L\rceil+N_0)\log\chi$, whatever the number of sites
+    \cite[Section~III]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:state_cut_rank}
+    Products of isometries preserve the norm. Let $L\ge2$ and consider the last layer. The sites
+    $a,\dots,b-1$ with $b=a+L$ become a union of the pairs of the unitaries when at most one site at
+    each end changes sides. This costs a factor $\chi^2$ in the cut rank, and the unitaries cost
+    nothing. To get from there to the outputs of the isometries
+    $\lfloor a/2\rfloor,\dots,\lfloor b/2\rfloor-1$, one more site at each end changes sides, for
+    another factor $\chi^2$, and the isometries cost nothing. There remain at least one and at most
+    $\lceil L/2\rceil$ sites of the previous layer. After at most $\lceil\log_2L\rceil$ layers
+    there is one site, whose cut rank is at most $\chi\le\chi^{N_0}$, or the initial state, whose cut
+    rank is at most $\chi^{N_0}$. If the interval contains the last and the first site of the
+    labelling, its complement is $a,\dots,b-1$ with $a<b$, and the cut ranks of the two are equal. The
+    same step then takes the $L$ sites outside $a,\dots,b-1$ to at least one and at most
+    $\lceil L/2\rceil$ sites.
+\end{proof}
+
 
 \begin{lemma}[Halving a chain down to bounded leaves]
     \label{lem:ldp_halving_tree}

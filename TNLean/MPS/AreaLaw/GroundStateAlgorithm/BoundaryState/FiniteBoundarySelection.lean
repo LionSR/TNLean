@@ -363,37 +363,6 @@ noncomputable def boundaryLeadingValue (S : Set (LeftBlockVector L q k))
         (a := CutLeft L q k) (s := CutSite L q k) (b := Fin m) _ HL X η hX)))
   else 0
 
-/-- At a feasible boundary point, the chosen minimizer is feasible and minimizes the left
-energy over the feasible densities, and the chosen leading vector is a unit eigenvector of
-its largest eigenvalue, which is positive, fixed by the span projection. LVV13,
-`algo53.tex`, equation `eq:conv` and Lemma `l:leading`, lines 472–505. -/
-theorem boundaryMinimizer_spec (S : Set (LeftBlockVector L q k))
-    (HL : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ)
-    (m : ℕ) (η : ℝ) {X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
-    (hX : (feasibleBoundaryDensities S m η X).Nonempty) :
-    let P := cutSpanProjection S
-    let σ := boundaryMinimizer S HL m η X
-    let u := boundaryLeadingVector S HL m η X
-    let μ := boundaryLeadingValue S HL m η X
-    σ.PosSemidef ∧ σ.trace = 1 ∧ (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * σ = σ ∧
-      traceNorm (partialTraceFirst σ - X) ≤ η ∧
-      (∀ ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
-          ((CutLeft L q k × CutSite L q k) × Fin m) ℂ,
-        ρ.PosSemidef → ρ.trace = 1 → (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ →
-        traceNorm (partialTraceFirst ρ - X) ≤ η →
-        (σ * (HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
-          (ρ * (HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re) ∧
-      ‖u‖ = 1 ∧ 0 < μ ∧ σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u ∧
-      (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ WithLp.ofLp u = WithLp.ofLp u ∧
-      ∀ (ν : ℝ) (w : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)),
-        w ≠ 0 → σ *ᵥ WithLp.ofLp w = (ν : ℂ) • WithLp.ofLp w → ν ≤ μ := by
-  intro P σ u μ
-  simp only [σ, u, μ, boundaryMinimizer, boundaryLeadingVector, boundaryLeadingValue, hX,
-    ↓reduceDIte]
-  exact Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
-    (exists_boundary_density_minimizer_max_eigenvector
-      (a := CutLeft L q k) (s := CutSite L q k) (b := Fin m) P HL X η hX)))
-
 /-- **A solution of the size-trimming convex program** at the boundary point `X`: a feasible
 density `σ` of least left energy among the feasible densities, a unit eigenvector `u` of its
 largest eigenvalue `μ > 0`, fixed by the span projection. Every solver returning such data
@@ -419,15 +388,20 @@ def IsBoundaryProgramSolution (S : Set (LeftBlockVector L q k))
     ∀ (ν : ℝ) (w : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)),
       w ≠ 0 → σ *ᵥ WithLp.ofLp w = (ν : ℂ) • WithLp.ofLp w → ν ≤ μ
 
-/-- The chosen minimizer, leading vector and leading value form a solution at every feasible
-point. -/
+/-- At a feasible boundary point, the chosen minimizer, leading vector and leading value form a
+solution of the program. LVV13, `algo53.tex`, equation `eq:conv` and Lemma `l:leading`,
+lines 472–505. -/
 theorem isBoundaryProgramSolution_boundaryMinimizer (S : Set (LeftBlockVector L q k))
     (HL : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ)
     (m : ℕ) (η : ℝ) {X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
     (hX : (feasibleBoundaryDensities S m η X).Nonempty) :
     IsBoundaryProgramSolution S HL m η X (boundaryMinimizer S HL m η X)
-      (boundaryLeadingVector S HL m η X) (boundaryLeadingValue S HL m η X) :=
-  boundaryMinimizer_spec S HL m η hX
+      (boundaryLeadingVector S HL m η X) (boundaryLeadingValue S HL m η X) := by
+  simp only [IsBoundaryProgramSolution, boundaryMinimizer, boundaryLeadingVector,
+    boundaryLeadingValue, hX, ↓reduceDIte]
+  exact Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
+    (exists_boundary_density_minimizer_max_eigenvector
+      (a := CutLeft L q k) (s := CutSite L q k) (b := Fin m) _ HL X η hX)))
 
 /-- **An admissible leading-vector assignment**: at every feasible boundary point it returns
 the leading vector of some solution of the convex program. This is what a solver of the
@@ -522,7 +496,7 @@ theorem norm_le_one_of_mem_boundaryMinimizerFamily
   classical
   obtain ⟨⟨X, a⟩, hXa, rfl⟩ := Finset.mem_image.mp hv
   have hX := (mem_feasibleBoundaryPoints.mp (Finset.mem_product.mp hXa).1).2
-  have hunit := (boundaryMinimizer_spec S HL m η hX).2.2.2.2.2.1
+  have hunit := (isBoundaryProgramSolution_boundaryMinimizer S HL m η hX).2.2.2.2.2.1
   exact (norm_euclidean_prod_slice_le
     (gluingLeftCoordinates L q k m (boundaryLeadingVector S HL m η X)) a).trans_eq
       (((gluingLeftCoordinates L q k m).norm_map _).trans hunit)

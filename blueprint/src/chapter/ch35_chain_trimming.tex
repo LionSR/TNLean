@@ -162,6 +162,7 @@ smaller trimming error recovers the energy bound of the source's corollary.
         ManyBody.ChainInteraction.re_inner_normalized_chainTrim_le,
         TNLean.MPS.AreaLaw.rank_cutMatrix_normalized_chainTrim_le,
         TNLean.MPS.AreaLaw.norm_normalized_chainTrim_eq_one,
+        TNLean.MPS.AreaLaw.exists_cutOperator_eq_kronecker_add_kronecker,
         ManyBody.IsGapped.posSemidef_sub_ground
     }
     \leanok
@@ -169,6 +170,8 @@ smaller trimming error recovers the energy bound of the source's corollary.
     Let $H=H_L+H_R+K$ on a chain, with $H_L$ supported on the first $k$
     sites, $H_R$ on the remaining sites and $0\le K\le1$, and let $\Omega$
     be a gapped ground vector of $H$ with energy $E_0$ and gap $\Delta>0$.
+    In the coordinates of the cut $k$, $H$ has the form
+    $A\otimes1+1\otimes B'+K'$ with $K'\le1$, and is still bounded below by $E_0$.
     Let $B$ be a bond dimension and $P_\Omega$ a trimming projection of
     $\Omega$ at $B$ across the cut $k$ whose normalized trimmed vector $u$
     satisfies $\operatorname{Re}\langle u,\Omega\rangle\ge1-\delta_B$. Let
