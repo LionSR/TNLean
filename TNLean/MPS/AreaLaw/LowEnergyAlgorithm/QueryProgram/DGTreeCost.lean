@@ -122,8 +122,8 @@ theorem dgAlgorithm_beta_bounds {L m : ℕ} (hL : 2 ≤ L) (hm : 1 ≤ m) :
 `γ > 0`, exponent `m ≥ 1` of the failure probability, upper bound `r ≤ C_r (L + 1)^{p_r}` of the
 ground-space dimension `k`, and accuracy `1 / δ ≤ C_δ (L + 1)^{p_δ}`, there are one
 polynomial degree `P_cost ≤ 7 × 10²⁹ * ((1 + 4 / γ)² * log q * S⁴ + p_r + p_δ + 1)` and
-constants `C_out, C_cost > 0`, independent of `(L, Φ, δ, o)`, such that for every `L ≥ 2` and **every valid oracle `o`** the
-program `dgAlgorithm hq γ δ m r k Φ h0 U`
+constants `C_out, C_cost > 0`, independent of `(L, Φ, δ, o)`, such that for every `L ≥ 2` and
+**every valid oracle `o`** the program `dgAlgorithm hq γ δ m r k Φ h0 U`
 - uses at most `m (L + r + 10)` rounds of random choices at a merge;
 - makes only bond-bounded queries, for every `U`;
 - has declared query cost `countQueries ≤ cost ≤ C_cost * (L + 2)^{P_cost}`, for every `U`; and

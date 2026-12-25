@@ -343,3 +343,32 @@ of~\cite{Arad2016RigorousRG}.
 \end{proof}
 
 These are the forms of the trade-off in~\cite[lines 705 and 1891]{Arad2016RigorousRG}.
+
+\begin{proposition}[Amplification to the square root of the dimension and half the error]
+    \label{prop:alvv_square_root_amplification}
+    \lean{Submodule.exists_isViable_finrank_sq_le}
+    \leanok
+    Let $A_1,\ldots,A_{D^2}$, with $D\ge1$, be operators for which the images of every
+    $\delta'$-viable set for $T$ with $\delta'<1$ span a $\Delta/(1-\delta')^2$-viable set
+    for $T$. Let $W$ be $\delta$-viable for $T$ with $\delta<1$ and of dimension $n$, and let $s\ge1$
+    satisfy
+    \begin{align}
+        (D^2s)^2                                                       & \le n, \notag \\
+        128\,n^2\Delta                                                  & \le \delta(1-\delta)^2s^2, \notag \\
+        16\Bigl(2\dim T\,\log\bigl(1+2\sqrt{8n/(1-\delta)}\bigr)+\log n\Bigr) & <s. \notag
+    \end{align}
+    Then there is a $\delta/2$-viable set for $T$ of dimension at most $\sqrt n$.
+\end{proposition}
+\begin{proof}\leanok
+    A random subspace of $W$ of dimension $s$ is $(1-\delta'')$-viable with
+    $\delta''=(1-\delta)s/(8n)$, outside probability
+    $(1+2/\sqrt{\delta''})^{2\dim T}\,n\,e^{-s/16}$~\cite{QICLean2026Blueprint}. As $s\ge1$, the third
+    condition makes this less than one. The images of such a subspace under the operators span a
+    space of dimension at most $D^2s\le\sqrt n$, which is viable with error
+    $\Delta/\delta''^2=64n^2\Delta/((1-\delta)^2s^2)\le\delta/2$.
+\end{proof}
+
+The source states this step in its overview~\cite[line~732]{Arad2016RigorousRG} under an unspecified
+``slightly more stringent'' trade-off. With $s$ close to $\sqrt n/D^2$ the second condition reads
+$128\,nD^4\Delta\le\delta(1-\delta)^2$ up to rounding, so for a fixed family of operators it covers
+only dimensions $n$ up to about $\delta(1-\delta)^2/(128D^4\Delta)$.

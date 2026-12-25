@@ -61,7 +61,8 @@ the declaration is the corrected statement or the refutation.
    `alvv16_cost_model` and, for frustration-free chains, `alvv16_unique_ground_state_tree`. The
    second also covers the exponent n^{1+o(1)}M(n), the accuracy beyond polynomial and the start of
    the tree from blocks instead of single sites.
-3. **Not covered by a note:** [732] and [351].
+3. **Conditions the source does not state:** [732] (`alvv16_approximation_parameters`) and [351]
+   (no note).
 
 ## Refutations proved only on paper
 
@@ -112,7 +113,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 705 | a trade-off D^cΔ < 1/2 with c large suffices | proved | c = 29 | `Submodule.exists_isViable_finrank_lt_of_pow_mul_lt_half` |
 | 722 | amplification: smaller dimension at the same viability | proved |  | `Submodule.exists_isViable_finrank_le_half` |
 | 724 | hence a viable set of dimension q₀, and approximation of every vector of T with Schmidt rank ≤ q₀ | proved |  | `Submodule.exists_isViable_finrank_lt_of_bootstrap`, `Submodule.IsViable.exists_unit_mem_prodExt_schmidtRank_le` |
-| 732 | amplification from (q, δ) to (√q, δ/2) | narrower | (s) proved with fixed numbers inside the merge step, not as this statement |  |
+| 732 | amplification from (q, δ) to (√q, δ/2) | narrower | under explicit conditions, where the source names none; a fixed operator covers only q ≲ δ(1−δ)²/(128 D⁴Δ) | `Submodule.exists_isViable_finrank_sq_le` |
 
 ## Chebyshev operator and hard truncation [776–1008]
 

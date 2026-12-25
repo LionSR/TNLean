@@ -1181,6 +1181,19 @@ $1 - 1/L^m$; the constants, but not the bound of the degree, depend on $m$.\foot
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
 in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost}.}
 
+\paragraph{Amplification to the square root of the dimension.}
+The overview states that viable set amplification can reduce the dimension from $q$ to $\sqrt q$ and
+the error from $\delta$ to $\delta/2$ under a ``slightly more stringent condition'' on $D$ and
+$\Delta$, which it does not give \cite[line~732]{Arad2016RigorousRG}. The formalized step has
+explicit conditions on the sample size
+$s$.\footnote{\leanid{Submodule.exists_isViable_finrank_sq_le} in
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/RankContractionTradeoff}.}
+Its trade-off is $128\,q^2\Delta\le\delta(1-\delta)^2s^2$ with $(D^2s)^2\le q$. At
+$s\approx\sqrt q/D^2$ this reads $128\,qD^4\Delta\le\delta(1-\delta)^2$, so fixed operators cover only
+dimensions up to about $\delta(1-\delta)^2/(128D^4\Delta)$. For larger $q$ one would replace the
+operators by their products, which is not formalized. No theorem of the source or of the
+formalization uses this step.
+
 \paragraph{What the algorithm is told about the dimension.}
 The input list of the source algorithm is $(H,\delta,(\eta,\mu))$, with a lower
 estimate of the gap added in a
