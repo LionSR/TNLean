@@ -13,14 +13,8 @@ public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 import TNLean.Algebra.SpectralGapWindow
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
-import QICLean.Probability.Sampling.ViableSubspaceMinimum
-import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
-import QICLean.Spectral.LowEnergy.Coordinates
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The explicit sharp logarithmic-rank estimate
