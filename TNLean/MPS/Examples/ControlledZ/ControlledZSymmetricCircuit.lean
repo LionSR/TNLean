@@ -512,7 +512,7 @@ private theorem straddling_cell_subset_endpoints [NeZero N] {L R r : ℕ} (hLR :
   · exact .inr (hend _ (by omega))
 
 /-- Conjugation by a circuit of depth at most `T` enlarges the radius of a ball by `T * r`. -/
-theorem IsBoundedRangeGeometry.mul_mul_conjTranspose_mem_supportedOperators [NeZero N]
+theorem IsBoundedRangeGeometry.mul_mul_conjTranspose_mem_supportedOperators
     {Γ : Geometry (Fin N)} [Finite Γ.Cell] {r T m n : ℕ} (hΓ : IsBoundedRangeGeometry Γ r)
     (c : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)) (hcT : c.depth ≤ T) (hmn : m + T * r ≤ n)
     {x : Fin N} {A : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
@@ -561,7 +561,7 @@ private theorem truncZ_conj_mem_supportedOperators (I D : Finset (Fin N))
   exact (supportedOperators _ D).mul_mem ((supportedOperators _ D).mul_mem hID hA) hID
 
 /-- The unitaries supported on `D` that commute with the combined symmetry operators. -/
-private def symmetricOps [NeZero N] (D : Finset (Fin N)) :
+private def symmetricOps (D : Finset (Fin N)) :
     Submonoid (Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) where
   carrier := {K | K ∈ unitaryGroup (Fin N → Fin 2) ℂ ∧
     K ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) D ∧
@@ -569,11 +569,11 @@ private def symmetricOps [NeZero N] (D : Finset (Fin N)) :
   one_mem' := ⟨one_mem _, one_mem _, fun _ ↦ Commute.one_left _⟩
   mul_mem' h h' := ⟨mul_mem h.1 h'.1, mul_mem h.2.1 h'.2.1, fun g ↦ (h.2.2 g).mul_left (h'.2.2 g)⟩
 
-private theorem symmetricOps_mono [NeZero N] {D D' : Finset (Fin N)} (h : D ⊆ D') :
+private theorem symmetricOps_mono {D D' : Finset (Fin N)} (h : D ⊆ D') :
     symmetricOps D ≤ symmetricOps D' :=
   fun _ hK ↦ ⟨hK.1, supportedOperators_mono h hK.2.1, hK.2.2⟩
 
-private theorem commute_of_mem_symmetricOps [NeZero N] {D D' : Finset (Fin N)} (h : Disjoint D D')
+private theorem commute_of_mem_symmetricOps {D D' : Finset (Fin N)} (h : Disjoint D D')
     {A B : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ} (hA : A ∈ symmetricOps D)
     (hB : B ∈ symmetricOps D') : Commute A B :=
   commute_of_mem_supportedOperators_of_disjoint hA.2.1 hB.2.1 h

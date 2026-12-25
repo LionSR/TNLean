@@ -294,7 +294,7 @@ theorem pureCanonical_mpvExpectation_fullRing_dichotomy
         atTop (nhds (0 : ℂ))) := by
   obtain ⟨hIrr, _⟩ := pureCanonical_isIrreducibleMap_and_isPrimitive
     A Λ hΛpos hΛfix hNorm hPure
-  have hle := twistedTransfer_spectralRadius_le_one_of_irreducible A hIrr u hu hNorm
+  have hle := twistedTransfer_spectralRadius_le_one A u hu hNorm
   rcases eq_or_lt_of_le hle with hEq | hLt
   · obtain ⟨V, μ, hV, hμ, hInter⟩ :=
       (twistedTransfer_spectralRadius_eq_one_iff_intertwiner A hIrr u hu hNorm).mp hEq
