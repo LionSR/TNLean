@@ -14,30 +14,22 @@ Section~\ref{sec:app_wielandt_identity_in_span}.
     Suppose
     \begin{align}
         \sum_i A^i(A^i)^\dagger
-         & =\Id,
+         & =\Id
         \label{eq:wielandt_unital_normalization}
     \end{align}
     and $S_L(A)=\MN{D}$.
     Then $S_m(A)=\MN{D}$ for every $m\ge L$.
-    Equivalently, $L$-block injectivity propagates to every larger
-    homogeneous length.
 \end{lemma}
 
 \begin{proof}\leanok\uses{lem:word_span_mul}
-    If $S_n(A)=\MN{D}$, then for every $X\in\MN{D}$,
-    substituting (\ref{eq:wielandt_unital_normalization}) gives
+    Let $S_n(A)=\MN{D}$ and $X\in\MN{D}$. Then $(A^i)^\dagger X$ is a combination of words of length $n$, with some
+    coefficients~$c_i$, and by (\ref{eq:wielandt_unital_normalization})
     \begin{tnmath}
-        \begin{align*}
-            X = \sum_i A^i\bigl((A^i)^\dagger X\bigr)
-             & = \sum_i \tn{ A : up=i & (A^i)^\dagger X }
-                = \sum_i \tn{ & c_i : wide=3 & & \\ A : up=i & A & \cdots & A \\ n : brace, below \on (2,1)..(4,1) } \\
-             & \in S_1(A)S_n(A)\subseteq S_{n+1}(A).
-        \end{align*}
+        \[ X = \sum_i \tn{ A : up=i & (A^i)^\dagger X }
+            = \sum_i \tn{ & c_i : wide=3 & & \\ A : up=i & A & \cdots & A \\ n : brace, below \on (2,1)..(4,1) }
+            \in S_{n+1}(A). \]
     \end{tnmath}
-    Indeed, $(A^i)^\dagger X\in S_n(A)$ because
-    $S_n(A)=\MN{D}$, so it is a combination of words of length $n$ with some coefficients~$c_i$.
-    Thus $S_{n+1}(A)=\MN{D}$.
-    Iterating this implication gives the result for every $m\ge L$.
+    So $S_{n+1}(A)=\MN{D}$, and by iteration $S_m(A)=\MN{D}$ for every $m\ge L$.
 \end{proof}
 
 \begin{lemma}[Algebra span plus one-step padding implies normality]%
@@ -49,9 +41,8 @@ Section~\ref{sec:app_wielandt_identity_in_span}.
 \end{lemma}
 
 \begin{proof}\leanok\uses{thm:cumspan_to_normal}
-    Since $\algspn(A)=\MN{D}$, the ascending chain condition for
-    finite-dimensional subspaces gives an $N$ such that $T_N(A)=\MN{D}$, and
-    Lemma~\ref{thm:cumspan_to_normal} then implies that $A$ is normal.
+    By the ascending chain condition there is $N$ with $T_N(A)=\algspn(A)=\MN{D}$. Apply
+    Lemma~\ref{thm:cumspan_to_normal}.
 \end{proof}
 
 \begin{remark}[Normal canonical form and blocked primitivity]\label{rem:d1_bypasses_aperiodicity}
@@ -79,21 +70,12 @@ Section~\ref{sec:app_wielandt_identity_in_span}.
 
 \begin{proof}\leanok
     \uses{thm:normal_tp_primitive_irred,lem:one_block_injective_of_injective,cor:blk_inj_zero_dim_one}
-    If $D=1$, trace preservation gives a nonzero one-site Kraus matrix, and
-    every nonzero scalar matrix spans $\MN{1}$.
-    Hence $A$ is one-site injective, so
-    Lemma~\ref{lem:one_block_injective_of_injective} gives the positive
-    blocking length $L=1$.
-    Suppose now that $D\ge2$.
+    If $D=1$, trace preservation gives a nonzero $A^i$, which spans $\MN{1}$, and
+    Lemma~\ref{lem:one_block_injective_of_injective} gives $L=1$.
+    If $D\ge2$,
     Lemma~\ref{thm:normal_tp_primitive_irred} gives a
-    block-injectivity length~$L$.
-    If $L=0$, Lemma~\ref{cor:blk_inj_zero_dim_one} would force $D=1$,
-    a contradiction.
-    Thus $L>0$, and the blocked-chain equivalence identifies this
-    $L$-block injectivity with one-site injectivity of the blocked tensor
-    \begin{tnmath}
-        \[ \tn{ A^{[L]} : up[heavy] } = \tn{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_L } \]
-    \end{tnmath}
+    block-injectivity length~$L$, and $L>0$ by Lemma~\ref{cor:blk_inj_zero_dim_one}. The matrices of
+    \tninline{ \tn{ A^{[L]} : up[heavy] } = \tn{ A & A & \cdots & A } } are the words of length~$L$.
 \end{proof}
 
 \begin{remark}

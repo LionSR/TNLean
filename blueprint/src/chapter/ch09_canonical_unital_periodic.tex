@@ -11,23 +11,18 @@
             \tn{ (\Lambda & A \\ & \bar A } = \tn{ (\Lambda \\ } \qquad\qquad \Lambda>0 \]
     \end{tnmath}
     and every fixed matrix of $\E_A$ is a scalar multiple of $\Id$.
-    Diagonality of $\Lambda$ is unnecessary for the conclusions below.
     Then $\E_A$ is irreducible. If its peripheral spectrum has cardinality
     $p$, then $p>0$ and it is precisely
-    $\{\gamma^k:0\leq k<p\}$ for a primitive $p$-th root $\gamma$.
-    Each peripheral maximal generalized eigenspace has dimension one.
-    Thus counting distinct peripheral eigenvalues also counts their
-    algebraic multiplicities.
+    $\{\gamma^k:0\leq k<p\}$ for a primitive $p$-th root $\gamma$, and
+    each peripheral maximal generalized eigenspace has dimension one.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Unitality fixes $\Id$ and gives spectral radius one. Together with the
+    The fixed matrix $\Id$ gives spectral radius one. Together with the
     faithful adjoint fixed point $\Lambda$ and uniqueness of positive fixed
-    matrices up to scalars, these are the spectral characterization of
-    irreducibility. The irreducible unital peripheral spectrum is cyclic.
-    Its primitive-root powers are distinct, so its cardinality identifies
-    the cyclic order with $p$. As used in
+    matrices up to scalars, this is the spectral characterization of
+    irreducibility. The peripheral spectrum of an irreducible unital map is cyclic, of order $p$. As in
     \cite[proof of Theorem~5]{PerezGarcia2007Matrix}, positivity and unitality
     exclude nontrivial peripheral Jordan blocks, so the irreducible peripheral
     eigenspaces are one-dimensional.
@@ -43,21 +38,21 @@
     and only scalar multiples of $\Id$ as fixed matrices of $\E_A$.
     Let $p$ count its peripheral eigenvalues. There are nonzero orthogonal projections
     $(Q_u)_{u\in\mathbb Z/p\mathbb Z}$ satisfying
-    \begin{align}
-        \sum_uQ_u & =\Id, & Q_uA^i & =A^iQ_{u+1}.
-        \label{eq:pgvwc07_unital_projector_shift}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ Q_u & A } = \tn{ A & Q_{u+1} } \]
+        \begin{equation}
+            \sum_u\,\tn{ Q_u } = \tn{ - }, \qquad\qquad \tn{ Q_u & A } = \tn{ A & Q_{u+1} }
+            \label{eq:pgvwc07_unital_projector_shift}
+        \end{equation}
     \end{tnmath}
-    For every positive ring length $N$, define the component chains by
-    $B_{u,j}^i=Q_{u+j}A^iQ_{u+j+1}$. Each chain repeats a $p$-site pattern
+    For every positive ring length $N$, let \tninline{ \tn{ B_{u,j} } = \tn{ Q_{u+j} & A & Q_{u+j+1} } }. Each of these
+    chains repeats a $p$-site pattern
     and has bond dimension $D$, and
-    \begin{align}
-        \ket{V^{(N)}(A)} & =\sum_{u\in\mathbb Z/p\mathbb Z}
-        \ket{V^{(N)}(B_u)}.
-        \label{eq:pgvwc07_unital_periodic_decomposition}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ A & A & \cdots & A } = \sum_{u\in\mathbb Z/p\mathbb Z} \tn[trace]{ B_{u,0} & B_{u,1} & \cdots & B_{u,N-1} }
+            \label{eq:pgvwc07_unital_periodic_decomposition}
+        \end{equation}
+    \end{tnmath}
     In the unital orientation of \cite[Theorem~5]{PerezGarcia2007Matrix}, if
     $p\nmid N$, every component vector is zero, and hence so is the original
     vector.
@@ -68,15 +63,12 @@
     \uses{thm:pgvwc07_unital_canonical_spectrum,lem:kraus_cyclic_shift,thm:pgvwc07_component_sum_and_vanishing}
     The cyclic decomposition theorem for irreducible finite Kraus maps
     \cite[``Cyclic decomposition for irreducible finite Kraus maps]{QICLean2026Blueprint}
-    gives orthogonal projectors with
-    $\E_A(Q_{u+1})=Q_u$. Their sum is the identity, and cyclicity makes each
-    nonzero. The Kraus shift gives
-    (\ref{eq:pgvwc07_unital_projector_shift}) for the original matrices
-    $A^i$. Inserting the resolution of the identity into the ring and moving one factor of
-    $Q_u=Q_uQ_u$ through all tensors proves~(\ref{eq:pgvwc07_unital_periodic_decomposition}):
+    gives orthogonal projections with
+    $\E_A(Q_{u+1})=Q_u$ and sum $\Id$. By cyclicity none is zero. The Kraus shift gives
+    (\ref{eq:pgvwc07_unital_projector_shift}). As $Q_u=Q_uQ_u$,
     \begin{tnmath}
         \[ \tn[trace]{ A & \cdots & A } = \sum_u\,\tn[trace]{ Q_u & A & \cdots & A }
-            = \sum_u\,\tn[trace]{ Q_u & A & \cdots & A & Q_{u+N} } \]
+            = \sum_u\,\tn[trace]{ Q_u & A & \cdots & A & Q_{u+N} }, \]
     \end{tnmath}
-    If $p\nmid N$, then $Q_{u+N}Q_u=0$ and every term vanishes.
+    and if $p\nmid N$, then $Q_{u+N}Q_u=0$ and every term vanishes.
 \end{proof}
