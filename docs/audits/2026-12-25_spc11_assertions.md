@@ -107,31 +107,16 @@ finite family of matrix product operators.
 | 2285–2300 | a continuous symmetry is not broken by matrix product states | missing (s) | |
 | 2410–2430 | hierarchy of cohomology groups with the dimension | not an assertion | |
 
-## Wrong in the source, without a note
+## Wrong in the source
 
-**The isometric parent Hamiltonian of a semi-regular representation need not commute**
-[1389–1392, 1503–1510]. Take \(G=\mathbb Z_2\) and let the trivial and the sign representation occur
-with multiplicities \(D_0=1\) and \(D_1=2\) on every bond. The tensor projects onto even parity of
-its four legs. With fixed outer legs, the supported vectors of a \(2\times2\) block are spanned by
-\(\omega_{s_1}\omega_{s_2}\omega_{s_3}\omega_{s_4}+
-\omega_{s_1+1}\omega_{s_2+1}\omega_{s_3+1}\omega_{s_4+1}\), where \(s_i\) is the sector of an inner
-bond and \(\omega_s\) is the unnormalized maximally entangled vector with
-\(\|\omega_s\|^2=D_s\). In the normalized vectors \(\hat\omega_s\) the projector has the
-off-diagonal entry \(f(s)=\sqrt{w\bar w}/(w+\bar w)\) with \(w=\prod_iD_{s_i}\) and
-\(\bar w=\prod_iD_{s_i+1}\).
-
-Two neighbouring plaquettes share one bond. Let its sector be 0, the other three bonds of the
-first plaquette be in sector 0 and those of the second in sector 1. Applying both flips in one
-order gives the entry \((4/17)^2\), in the other order \((2/5)^2\). The two projectors do not
-commute. A numerical check of the two projectors in the sector labels gives a commutator of norm
-0.286, and zero for multiplicities \((1,1)\) and \((2,2)\).
-
-No other choice of positive terms with the same \(2\times2\) kernels helps: if two Hermitian
-operators commute, so do the projectors onto their kernels. The argument in [1503–1537], which
-changes multiplicities within commuting Hamiltonians with these kernels, therefore fails. The
-conclusion that these states are in one phase is not refuted by this. This computation is by hand
-and numerical; it is not formalized. arXiv:1001.3807 is not affected, since its isometric tensors
-carry the regular representation.
+**The isometric parent Hamiltonian need not commute when the multiplicities differ**
+[1389–1392, 1503–1510]. For \(\mathbb Z_2\) with multiplicities \(D_0\ne D_1\), both positive, no
+positive terms on two adjacent \(2\times2\) blocks with the block ground spaces as kernels commute:
+`TNLean.PEPS.not_commute_place_torusLabelledPlaquetteParent_of_card_ne`,
+`spc11_unequal_multiplicity_parent_commutation.tex`. The argument in [1503–1537], which changes
+multiplicities within commuting Hamiltonians, fails. The conclusion that these states are in one
+phase is not refuted. arXiv:1001.3807 is not affected, since its isometric tensors carry the
+regular representation.
 
 Smaller points:
 
