@@ -61,8 +61,8 @@ arbitrarily close to one.
 This supports the reference argument in ALVV, arXiv:1602.08828v2,
 proof of `t:alg1`, lines 1801–1813.
 
-**Local fix (collective trimming constant):** The increment is the proved
-`2 ξ √(m b)`; see
+**Local fix (collective trimming constant):** The reference bounds with factor-two losses use the
+proved increment `ξ √(m b)`, the weighted bound uses `2 ξ √(m b)`; see
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf.
 -/
 
@@ -187,7 +187,7 @@ theorem isCloseTo_prodExt_intervalTrimSubspace_of_reference
       (Submodule.prodExt S ({v // v ∉ interval L p r} → Fin q))
       (G.map (Entropy.regionConfigurationSplit q (interval L p r)).toLinearEquiv.toLinearMap)) :
     Submodule.IsCloseTo
-      (4 * delta + 6 * epsilon + 4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
+      (4 * delta + 6 * epsilon + 2 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
       (Submodule.prodExt
         (intervalTrimSubspace L q p r xi
           (fun k ↦ (u k : EuclideanSpace ℂ (interval L p r → Fin q))))
@@ -211,14 +211,9 @@ theorem isCloseTo_prodExt_intervalTrimSubspace_of_reference
   have htrim := Entropy.isCloseTo_prodExt_trimSubspace
     (intervalTrimCut_mono L p r) hxi u hSU hrank
   have hback := htrim.trans hUGmap (by positivity)
-  have herror :
-      2 * (2 * (delta + epsilon) +
-        2 * (xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ))) + epsilon) ≤
-      4 * delta + 6 * epsilon +
-        4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D : ℝ) ^ 2) := by
-    push_cast
-    exact le_of_eq (by ring)
-  exact hback.of_le herror
+  refine hback.of_le (le_of_eq ?_)
+  push_cast
+  ring
 
 /-- The reference-space interval trimming bound in the actual tensor
 coordinates. Supporting ALVV, arXiv:1602.08828v2, `t:alg1`, lines 1801–1805. -/
@@ -234,7 +229,7 @@ theorem isViable_intervalTrimSubspace_of_reference
       delta S
       (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap)) :
     Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ interval L p r} → Fin q))
-      (4 * delta + 6 * epsilon + 4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
+      (4 * delta + 6 * epsilon + 2 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * D ^ 2))
       (intervalTrimSubspace L q p r xi
         (fun k ↦ (u k : EuclideanSpace ℂ (interval L p r → Fin q))))
       (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) := by

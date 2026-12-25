@@ -208,13 +208,11 @@ four-dimensional open-boundary ground space.
 \end{proof}
 
 \begin{lemma}[AKLT tensor is normal]\label{thm:aklt_normal}
-    \lean{MPSTensor.aklt_isNormal}
+    \lean{MPSTensor.aklt_isNBlkInjective_two,MPSTensor.aklt_isNormal}
     \leanok
-    \uses{def:aklt_tensor,def:transfer_map}
-    The transfer map of the AKLT tensor has a unique eigenvalue of
-    maximal modulus (a simple spectral-radius eigenvalue); in
-    particular the AKLT tensor is normal. Concretely, the
-    length-$2$ blocked tensor is injective.
+    \uses{def:aklt_tensor,def:l_blk_injective,def:normal}
+    The products of two AKLT letters span $\MN{2}$, so the length-$2$ blocked
+    tensor is injective. In particular the AKLT tensor is normal.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -222,8 +220,7 @@ four-dimensional open-boundary ground space.
     multiples of the two diagonal matrix units. Multiplying either
     off-diagonal letter by the diagonal letter gives a nonzero multiple
     of the same off-diagonal unit. Thus length-two products span the
-    full matrix algebra, and normality gives the claimed peripheral
-    spectral property.
+    full matrix algebra.
 \end{proof}
 
 \begin{lemma}[$\Z_2 \times \Z_2$ on-site symmetry of the AKLT tensor]\label{thm:aklt_z2z2_symmetric}
@@ -304,7 +301,7 @@ four-dimensional open-boundary ground space.
     anticommuting gauges $i\sigma_y$ and $\sigma_z$
     (Lemma~\ref{thm:aklt_gauge_anticomm}), is not a coboundary: its commutator
     phase on the two generators is $-1$. Its class in
-    $H^2(\Z_2 \times \Z_2, \mathrm{U}(1)) \cong \Z_2$ is therefore non-trivial,
+    $H^2(\Z_2 \times \Z_2, \mathrm{U}(1))$ is therefore non-trivial,
     so the AKLT chain realizes a non-trivial SPT phase rather than a trivial
     product state.
 \end{lemma}
@@ -313,6 +310,115 @@ four-dimensional open-boundary ground space.
     A coboundary on this abelian group is symmetric in its two arguments
     and has commutator phase one. Lemma~\ref{lem:aklt_comm_phase_neg_one}
     gives commutator phase $-1$ for the AKLT factor system.
+\end{proof}
+
+\begin{corollary}[Symmetric circuits do not prepare the AKLT state]
+    \label{cor:aklt_no_symmetric_preparation}
+    \lean{MPSTensor.aklt_not_prepared_of_isSymmetricCircuit,
+        MPSTensor.aklt_not_prepared_of_unitaryCircuit,
+        MPSTensor.aklt_twistedTensor}
+    \leanok
+    \uses{def:spt_symmetric_circuit,def:aklt_tensor,thm:aklt_z2z2_symmetric}
+    Let $u$ be the on-site $\Z_2\times\Z_2$ action of
+    Lemma~\ref{thm:aklt_z2z2_symmetric}. For every unit vector $v\in\C^3$ and
+    every $s$ there are $\varepsilon>0$ and $N_0$ such that for all
+    $N\geq N_0$, all circuits $M$ of $u$-symmetric gates of range $s$ on the
+    ring of $N$ spins, and all phases $\theta$, the distance from
+    $Mv^{\otimes N}$ to $\theta$ times the normalized AKLT state is more than
+    $\varepsilon$. In particular, symmetric circuits of bounded depth and gates
+    of bounded diameter do not prepare the AKLT state from a product state.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{cor:spt_no_symmetric_preparation,thm:aklt_nontrivial_spt,thm:aklt_normal}
+    The AKLT tensor is normal by Lemma~\ref{thm:aklt_normal} and symmetric with
+    the virtual representation of Definition~\ref{def:aklt_omega} and the
+    trivial character. Its class is nontrivial by
+    Lemma~\ref{thm:aklt_nontrivial_spt}, so
+    Corollary~\ref{cor:spt_no_symmetric_preparation} applies.
+\end{proof}
+
+\begin{corollary}[The symmetric gapped phase of the AKLT state]
+    \label{cor:aklt_symmetric_gapped_phase}
+    \lean{MPSTensor.aklt_not_isSameSymmetricGappedPhase_productTensor,
+        MPSTensor.aklt_isSameSymmetricGappedPhase_clusterBlocked,
+        MPSTensor.H2π_akltOmega_eq_clusterOmega,
+        MPSTensor.akltZ2Z2Unitary, MPSTensor.clusterZ2Z2Unitary}
+    \leanok
+    \uses{def:spt_symmetric_gapped_phase,def:aklt_tensor,def:cluster_tensor,thm:aklt_z2z2_symmetric,thm:cluster_z2z2_symmetric}
+    Let $\Z_2\times\Z_2$ act on the spin $1$ as in
+    Lemma~\ref{thm:aklt_z2z2_symmetric}. The AKLT state is not in the same
+    symmetric gapped phase as the product state of a nonzero vector that is
+    multiplied by a character of modulus one under a unitary representation of
+    $\Z_2\times\Z_2$. It is in the same symmetric gapped phase as the
+    length-$2$ blocked cluster state with the action of
+    Lemma~\ref{thm:cluster_z2z2_symmetric}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{cor:spt_not_product_phase,thm:spt_gapped_phase_classification,thm:aklt_nontrivial_spt,thm:aklt_normal,def:cluster_omega,thm:cluster_twist_intertwine}
+    The first claim is Corollary~\ref{cor:spt_not_product_phase} with
+    Lemma~\ref{thm:aklt_nontrivial_spt}. The factor systems of the two states
+    are $(-1)^{(g_1+g_2)h_1}$ and $(-1)^{g_2h_1}$. Their quotient
+    $(-1)^{g_1h_1}$ is the coboundary of the function $g\mapsto i^{g_1}$, with
+    $g_1\in\{0,1\}$, so the classes agree and
+    Theorem~\ref{thm:spt_gapped_phase_classification} gives the second claim.
+\end{proof}
+
+\begin{corollary}[The gap closes between the AKLT state and a product state]
+    \label{cor:aklt_gap_closes}
+    \lean{MPSTensor.aklt_exists_not_isGapped_of_path}
+    \leanok
+    \uses{def:aklt_tensor,thm:aklt_z2z2_symmetric}
+    Let $h:[0,1]\to M_9(\C)$ be a continuous path of Hermitian two-site
+    interactions of spins $1$ whose Hamiltonians on the rings of at
+    least two sites commute with the $\Z_2\times\Z_2$ of
+    Lemma~\ref{thm:aklt_z2z2_symmetric}. Suppose that on sufficiently long rings
+    the ground space of $h_1$ is spanned by the AKLT state and that of $h_0$ by
+    the product state of a common eigenvector $v\neq0$ of the two rotations.
+    Then for every $\delta>0$ and every $N_0$ there are $s\in[0,1]$ and a ring
+    of $N\ge N_0$ sites on which the Hamiltonian of $h_s$ has no gap $\delta$
+    above its lowest eigenvalue. Thus no gap is uniform in $s$ and $N$; the
+    point $s$ may depend on $N_0$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:spt_gapped_path_class,thm:aklt_nontrivial_spt,thm:aklt_normal}
+    If some $\delta>0$ were a gap for all $s$ on all long rings, then by
+    Theorem~\ref{thm:spt_gapped_path_class} the AKLT state and the product state
+    would have the same class. The class of the product state is trivial and
+    that of the AKLT state is not, by Lemma~\ref{thm:aklt_nontrivial_spt}.
+\end{proof}
+
+\begin{corollary}[The AKLT chain and the large-$D$ chain]
+    \label{cor:aklt_large_d}
+    \lean{MPSTensor.exists_not_isGapped_akltLargeDHamiltonian,
+        MPSTensor.akltLargeDHamiltonian,
+        MPSTensor.isEventuallyUniqueGroundLine_largeDInteraction,
+        MPSTensor.isEventuallyUniqueGroundLine_akltBondTerm}
+    \leanok
+    \uses{def:aklt_tensor}
+    For $0\le s\le1$ let
+    \[
+        H_s^{(N)}=s\sum_{i=1}^{N}\Bigl(\mathbf S_i\cdot\mathbf S_{i+1}
+            +\tfrac13(\mathbf S_i\cdot\mathbf S_{i+1})^2\Bigr)
+            +(1-s)\sum_{i=1}^{N}(S_i^z)^2
+    \]
+    on the ring of $N$ spins $1$. For every $\delta>0$ and every $N_0$ there are
+    $s\in[0,1]$ and $N\ge N_0$ such that $H_s^{(N)}$ has no gap $\delta$ above
+    its lowest eigenvalue. The existence of a phase transition along $H_s$ on the
+    infinite chain is due to Tasaki~\cite{Tasaki2018TopologicalPhase}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{cor:aklt_gap_closes,thm:aklt_polynomial_ground_state}
+    In the basis of $S^z$ the energy of $\sum_i(S_i^z)^2$ is the number of spins
+    with $S^z\neq0$, so its ground space is spanned by the product state of the
+    vector with $S^z=0$. The two rotations multiply this vector by $-1$ and $1$.
+    At $s=1$ the Hamiltonian is, up to a factor and an additive constant, the
+    parent Hamiltonian of the AKLT state, whose ground space is spanned by that
+    state. Both terms commute with the two rotations, so
+    Corollary~\ref{cor:aklt_gap_closes} applies.
 \end{proof}
 
 \begin{remark}\label{rem:aklt_z2z2_spt}

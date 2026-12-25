@@ -369,14 +369,14 @@ abbrev ForallSourceChargeScan (q R : ℕ) (J Δ C_T C₁ Ctr : ℝ) (multiplicit
 `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on `R, J, Δ, C_T`.
 Source: `08-scanner.tex`, lines 400–414, and `07-comparators.tex`, lines 37–53. -/
 theorem truncated_target_typical_window_explicit (R : ℕ)
-    {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T)
+    {J Δ C_T : ℝ} (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ (q : ℕ) [NeZero q], 1 ≤ q →
       TargetTypicalWindowAt q R J Δ C_T Ctr (targetBudgetConstant q R Ctr)
         (targetTypicalWindowThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)) := by
   classical
   have hC : (0 : ℝ) ≤ C_T + 1 := by positivity
-  have htr := @truncated_regionState_moment_tail_bounds_explicit R J Δ (C_T + 1) hJ hΔ hC
+  have htr := @truncated_regionState_moment_tail_bounds_explicit R J Δ (C_T + 1) hΔ hC
   rw [← hCtrEq] at htr
   have hCtr : 0 < Ctr := by rw [hCtrEq]; exact latticeTruncationRadiusConstant_pos R hΔ hC
   intro q _ hq
@@ -472,28 +472,6 @@ theorem regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le
   have hdiff := hcont Λ Ω Ωt hΩ hΩt R hcardR hdist
   have habs := le_abs_self (ManyBody.regionEntropy Ωt R - ManyBody.regionEntropy Ω R)
   linarith [hentropy j hj, hdiff, habs]
-
-/-- A single large-scale threshold transfers the original entropy bound to every positive-depth
-prefix in the same truncated vector. Source: `08-scanner.tex`, lines 353--357 and 399--404. -/
-theorem eventually_regionEntropy_positiveDepthPrefix_le
-    (q : ℕ) (hq : 1 ≤ q) (g Cvol : ℝ) (hg : 0 < g) :
-    ∀ᶠ n : ℕ in atTop,
-      ∀ (Λ : Finset (ℤ × ℤ)) (Ω Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
-      ‖Ω‖ = 1 → ‖Ωt‖ = 1 →
-      ∀ (A : Finset ↥Λ) (depth : ↥Λ → ℤ) (L : ℕ),
-      ((depthPrefix A depth (L : ℤ)).card : ℝ) ≤ Cvol * (n : ℝ) ^ 2 →
-      Matrix.traceDistance (Matrix.vecMulVec Ωt (star Ωt))
-          (Matrix.vecMulVec Ω (star Ω)) ≤
-        Real.sqrt (2 * min ((n : ℝ) ^ (-1000 : ℝ)) (g / 4) / g) →
-      ∀ Ce e : ℝ,
-      (∀ j : ℕ, j ≤ L →
-        ManyBody.regionEntropy Ω (positiveDepthPrefix A depth (j : ℤ)) ≤
-          Ce * ((n : ℝ) * (L : ℝ) ^ e + n)) →
-      ∀ j : ℕ, j ≤ L →
-        ManyBody.regionEntropy Ωt (positiveDepthPrefix A depth (j : ℤ)) ≤
-          Ce * ((n : ℝ) * (L : ℝ) ^ e + n) + (n : ℝ) ^ (-247 : ℝ) :=
-  eventually_atTop.2 ⟨_, fun _ =>
-    regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le q hq g Cvol hg⟩
 
 end TNLean.PEPS.AreaLaw.Scan
 

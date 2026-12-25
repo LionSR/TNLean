@@ -130,10 +130,10 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
     and for every $0<p_0<p_1<1$ and all sufficiently large $k$, some charge
     round $s_k<nm$ and $p_k\in[p_0,p_1]$ with entropy defect $\mathcal Q_k$ and root metric $\mathcal M_k$, setting
     \begin{align}
-        N_k^2 & =\|\mathcal M_k^{-1/4}\mathrm{pre}_k\|^2, &
-        v_k   & =\mathcal M_k^{-1/4}\mathrm{pre}_k/N_k,   &
+        N_k^2 & =\|\mathcal M_k^{-1/4}\mathrm{pre}_k\|^2,
+        \qquad v_k=\mathcal M_k^{-1/4}\mathrm{pre}_k/N_k,\notag \\
         \mu_k & =\operatorname{Re}\langle v_k,
-        \overline{\widetilde H}_k v_k\rangle,\notag         \\
+        \overline{\widetilde H}_k v_k\rangle,\notag             \\
         \operatorname{cap}_k
               & =CW^2n^\ell D^2(\log n)^{C_l}
         \left[(1-p_k)\left(\frac{\mathcal Q_k}{KnD}\right)^{1/8}
@@ -272,7 +272,7 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
         -S_{\widetilde\Omega}(Y_{jb}),\notag                                               \\
         G^+_{jb}                       & =S_{\widetilde\Omega}(U_{jb})
         +S_{\widetilde\Omega}(U_{jb}\cup Y_{jb})
-        -S_{\widetilde\Omega}(Y_{jb}), &
+        -S_{\widetilde\Omega}(Y_{jb}),\notag                                               \\
         G_*                            & =\max\bigl(\{0\}\cup\{G^-_{jb}:j,b\}\bigr),\notag \\
         L_b                            & =2S'+(1-\tau)\sum_jw_jG^-_{jb}
         -2\tau\log d-(3+1/a)h(\tau)-25C_0\mathcal B a,\notag
@@ -282,9 +282,9 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
         -\frac{\log N_k^2}{k}
          & \leq2\log d-\log z+\frac a2\sum_b\sum_jw_jG^+_{jb}
         +6KC_0\mathcal B a^2-\frac K2\log z+R_k^+,\notag      \\
-        \frac a2\sum_b\left[L_b
-            -\frac{D_k}{\tau}\max\{0,2S'+G_*\}-R_k^-\right]
-         & \leq-\frac{\log N_k^2}{k},
+        -\frac{\log N_k^2}{k}
+         & \geq\frac a2\sum_b\left[L_b
+            -\frac{D_k}{\tau}\max\{0,2S'+G_*\}-R_k^-\right],
         \label{eq:arealaw-supplied-sharp-bounds}
     \end{align}
     matching \cite[Proposition~9.2, lines~386--395]{OpenAI2026AreaLaw}.

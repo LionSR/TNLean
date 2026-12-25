@@ -306,7 +306,7 @@ theorem _root_.MPTensor.IsNormalTensor.exists_physicalLeftRightCorrelation_decay
   obtain ⟨B, ρB, ℓ, ρ, -, hNormalB, hTP, hρB, hFix, hTr,
     hℓ, hρ, hLeft, hRight, hPair, hCorr⟩ := hNormal.exists_physicalCorrelation_normalGauge
   obtain ⟨rate, hRate, hRate1, hBound⟩ :=
-    exists_rate_physicalConnectedCorrelator_le_geometric hNormalB hTP hρB.posSemidef hTr hFix
+    exists_rate_physicalConnectedCorrelator_le_geometric hNormalB hTP hTr hFix
   have hRate0 : 0 < rate := by
     have h : (0 : ℝ≥0∞) < (rate : ℝ≥0∞) := lt_of_le_of_lt bot_le hRate
     exact_mod_cast h

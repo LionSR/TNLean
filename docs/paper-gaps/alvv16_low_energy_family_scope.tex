@@ -420,8 +420,8 @@ and
 For the independent sharp approximation scales, choosing $t=Ca+\eta_{\rm LD}$
 with a universal constant $C\ge21$ and
 $a=16+\log(1/g)+\log(c/\delta)+\log(1+\eta_{\rm LD})$ yields an integer window
-obeying $\ell\le10/g+((7C)^{1/4}+2)g^{-1/4}a^{3/4}+2\eta_{\rm LD}$ (via the
-absorption $\eta_{\rm LD}^{1/4}g^{-1/4}a^{1/2}\le\eta_{\rm LD}+g^{-1/4}a^{3/4}+1/g$).
+obeying $\ell\le10/g+((7C)^{1/4}+2)g^{-1/4}a^{3/4}+2\eta_{\rm LD}$ (via
+$\eta_{\rm LD}a^2/g\le(\eta_{\rm LD}+g^{-1/4}a^{3/4}+1/g)^4$).
 Setting $u=1+\log q+\log(1/g)+\log(1+\eta_{\rm LD})$ and
 $F_{\eta_{\rm LD}}(x)=(u^3/g+\eta_{\rm LD}u+g^{-1/4}x^{3/4}u)(1+\log x)$,
 a single universal constant $K>0$ before $\eta_{\rm LD}$ controls the strict
@@ -641,19 +641,20 @@ two the midpoint intervals are the dyadic intervals of the source.
 The differences from the printed algorithm that are left add no hypothesis. The number of output states is
 $\dim G(\eta_{\rm LD}-\mu)$; the printed number is refuted above. The final step
 uses one Chebyshev polynomial of $H$ and one trim, where the source applies
-$\Id-H/\|H\|$ repeatedly with a trim after each application. The energies of the
-regions are estimated in a separate recursion, and the operator families do not
-depend on them. The program whose cost is bounded in~\cite{gap:alvv16_cost_model}
+$\Id-H/\|H\|$ repeatedly with a trim after each application. In
+the construction of the tree the operator families do not depend on the energies of
+the regions. The program whose cost is bounded in~\cite{gap:alvv16_cost_model}
 is the tree begun at single sites, with an improving family requested at every
-interval of two or more sites, followed by the source's loop of filter and trim, with
+interval of two or more sites and an energy estimate computed at every merge and
+passed on to the next, followed by the source's loop of filter and trim, with
 $\Id-H/A$ for an upper bound $A$ of the norm in place of
 $\Id-H/\|H\|$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_valid_oracle_spec}
 and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost}.}
 The bit-level
 running time is the subject of~\cite{gap:alvv16_cost_model}, where a
-quasipolynomial bound on the declared cost is proved for every valid oracle and a
-margin $\mu$ that does not depend on the length; the source's
-$\mu=\Omega(1/\log n)$ is recorded there as open.
+quasipolynomial bound on the declared cost is proved for every valid oracle, with a
+constant that does not depend on the margin, so that the source's
+$\mu=\Omega(1/\log n)$ is included.
 Closed spectral
 cutoffs and the absence of a positivity claim for the Chebyshev polynomial
 follow the companion spectral-projector and positivity notes.

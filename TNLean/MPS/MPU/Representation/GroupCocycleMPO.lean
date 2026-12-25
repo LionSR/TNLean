@@ -65,7 +65,8 @@ requires injectivity, is not claimed; the four operator laws are stated directly
 * `MPOTensor.GroupCocycle.mpo_tensor_apply_eq_leftShift_wGate`: its entries are those of
   `(⨂_i L_g) · ∏_i W_g^{i,i+1}`.
 * `MPOTensor.GroupCocycle.mpo_tensor_mul`: `U_g U_h = U_{gh}`.
-* `MPOTensor.GroupCocycle.mpo_tensor_one`: `U_e = 1`.
+* `MPOTensor.GroupCocycle.mpo_tensor_one`, `MPOTensor.GroupCocycle.mpo_tensor_one_of_isMulCocycle₃`:
+  `U_e = 1`, for a normalized `ω` and for a three-cocycle.
 * `MPOTensor.GroupCocycle.isMPUPos`: `U_g` is unitary on every nonempty chain.
 * `MPOTensor.GroupCocycle.mpo_tensor_conjTranspose`: `U_g† = U_{g⁻¹}`.
 * `MPOTensor.GroupCocycle.isMPOFusionAlgebra`, `MPOTensor.GroupCocycle.sum_mpo_mul_sum_mpo`: group
@@ -274,6 +275,17 @@ theorem mpo_tensor_one {ω : G × G × G → ℂˣ} (hω : ScalarCohomology.IsNo
   funext t
   simp [phase, hω.1]
 
+/-- **Identity law for a three-cocycle** `U_e = 1` on every nonempty periodic chain, with no
+normalization: the multiplication law of the phases at `g = h = e` makes `φ_e` idempotent. -/
+theorem mpo_tensor_one_of_isMulCocycle₃ {ω : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) : mpo (tensor e ω 1) N = 1 := by
+  rw [mpo_tensor, shift_one, ← Matrix.monomial_one]
+  congr 1
+  funext t
+  have h := phase_mul e hω 1 1 t
+  rw [shift_one, Equiv.Perm.one_apply, mul_one, mul_eq_left] at h
+  rw [h, Units.val_one]
+
 /-- The phase has unit modulus when every value of `ω` does. -/
 theorem star_phase_mul_phase {ω : G × G × G → ℂˣ} (hω : ∀ a b c, ‖(ω (a, b, c) : ℂ)‖ = 1)
     (g : G) (t : Fin N → Fin n) :
@@ -291,21 +303,22 @@ theorem mpo_tensor_mem_unitaryGroup {ω : G × G × G → ℂˣ}
   rw [mpo_tensor]
   exact Matrix.monomial_mem_unitaryGroup _ _ (star_phase_mul_phase e hω g)
 
-/-- **Adjoint law** `U_g† = U_{g⁻¹}` on every nonempty periodic chain, for a normalized
+/-- **Adjoint law** `U_g† = U_{g⁻¹}` on every nonempty periodic chain, for a
 three-cocycle with unit-modulus values.
 
 Source: arXiv:2203.12563, line 2096, where `O_g† = O_{g⁻¹}` is stated for the
 arbitrary-boundary operators; the periodic passage (lines 2204–2205) does not restate it.
 Here it is carried over to `U_g` as a consequence of unitarity and the group laws. -/
 theorem mpo_tensor_conjTranspose {ω : G × G × G → ℂˣ}
-    (hc : groupCohomology.IsMulCocycle₃ ω) (hn : ScalarCohomology.IsNormalized₃ ω)
+    (hc : groupCohomology.IsMulCocycle₃ ω)
     (hω : ∀ a b c, ‖(ω (a, b, c) : ℂ)‖ = 1) (g : G) :
     (mpo (tensor e ω g) N)ᴴ = mpo (tensor e ω g⁻¹) N := by
   have hu := mpo_tensor_mem_unitaryGroup e hω g (N := N)
   rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose] at hu
   calc
     _ = (mpo (tensor e ω g) N)ᴴ * (mpo (tensor e ω g) N * mpo (tensor e ω g⁻¹) N) := by
-      rw [mpo_tensor_mul e hc, mul_inv_cancel, mpo_tensor_one e hn, Matrix.mul_one]
+      rw [mpo_tensor_mul e hc, mul_inv_cancel, mpo_tensor_one_of_isMulCocycle₃ e hc,
+        Matrix.mul_one]
     _ = _ := by rw [← Matrix.mul_assoc, hu, Matrix.one_mul]
 
 end MPOTensor.GroupCocycle
@@ -331,7 +344,7 @@ Project result: unitarity and `U_g† = U_{g⁻¹}` for unit-modulus `ω`, which
 passage does not state (`O_g† = O_{g⁻¹}` is printed at line 2096 only for the
 arbitrary-boundary operators). -/
 theorem family_operator_laws {ω : G × G × G → ℂˣ}
-    (hc : groupCohomology.IsMulCocycle₃ ω) (hn : ScalarCohomology.IsNormalized₃ ω)
+    (hc : groupCohomology.IsMulCocycle₃ ω)
     (hω : ∀ a b c, ‖(ω (a, b, c) : ℂ)‖ = 1) :
     (∀ g, IsMPUPos ((family e ω).tensor g)) ∧
       (∀ N, 0 < N → mpo ((family e ω).tensor 1) N = 1) ∧
@@ -340,9 +353,9 @@ theorem family_operator_laws {ω : G × G × G → ℂˣ}
           mpo ((family e ω).tensor (g * h)) N) ∧
       (∀ g N, 0 < N → (mpo ((family e ω).tensor g) N)ᴴ = mpo ((family e ω).tensor g⁻¹) N) :=
   ⟨isMPUPos e hω,
-    fun N hN ↦ have : NeZero N := ⟨by omega⟩; mpo_tensor_one e hn,
+    fun N hN ↦ have : NeZero N := ⟨by omega⟩; mpo_tensor_one_of_isMulCocycle₃ e hc,
     fun g h N hN ↦ have : NeZero N := ⟨by omega⟩; mpo_tensor_mul e hc g h,
-    fun g N hN ↦ have : NeZero N := ⟨by omega⟩; mpo_tensor_conjTranspose e hc hn hω g⟩
+    fun g N hN ↦ have : NeZero N := ⟨by omega⟩; mpo_tensor_conjTranspose e hc hω g⟩
 
 end MPOTensor.GroupCocycle
 

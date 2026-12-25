@@ -171,12 +171,40 @@ theorem gram_eq_smul_choi_transpose {α : Type*} [Fintype α] {D : ℕ} [NeZero 
   ext a b
   rw [conjTranspose_physicalMatrix_mul_apply, Matrix.smul_apply, Matrix.transpose_apply,
     ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (Nat.pos_of_ne_zero (NeZero.ne D))]
+    MaximallyEntangled.omegaCoeff_eq_inv]
   rw [show Matrix.single b.2 a.2 (1 / (D : ℂ)) =
       (1 / (D : ℂ)) • Matrix.single b.2 a.2 1 by simp,
     map_smul, Matrix.smul_apply]
   simp only [smul_eq_mul]
   field_simp [NeZero.ne D]
+
+/-- An ordered product of trace-preserving maps `E_i` whose residuals `E_i - e_i Tr(·) τ_i` are
+completely positive differs from a completely positive map scaling the trace by `∏ (1 - e_i)` by
+a single trace-and-prepare map. -/
+private theorem exists_isCPMap_prod_eq_add_trace_smul {D : ℕ} : ∀ {M : ℕ}
+    (E : Fin M → Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (e : Fin M → ℝ)
+    (τ : Fin M → Matrix (Fin D) (Fin D) ℂ), (∀ i, IsTracePreservingMap (E i)) →
+    (∀ i, (τ i).trace = 1) →
+    (∀ i, IsCPMap (E i - (e i : ℂ) • Matrix.tracePrepareMap (α := Fin D) (τ i))) →
+    ∃ (Q : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (ω : Matrix (Fin D) (Fin D) ℂ), IsCPMap Q ∧
+      (∀ X, (Q X).trace = ((∏ i, (1 - e i) : ℝ) : ℂ) * X.trace) ∧
+      ∀ X, (List.ofFn E).prod X = Q X + X.trace • ω
+  | 0, _, _, _, _, _, _ => ⟨1, 0, isCPMap_id, by simp, by simp⟩
+  | M + 1, E, e, τ, hE, hτ, hcp => by
+    obtain ⟨Q, ω, hQ, hQtr, hQω⟩ := exists_isCPMap_prod_eq_add_trace_smul
+      (fun i => E i.succ) (fun i => e i.succ) (fun i => τ i.succ)
+      (fun i => hE i.succ) (fun i => hτ i.succ) (fun i => hcp i.succ)
+    refine ⟨_, E 0 ω + ((e 0 : ℂ) * (∏ i : Fin M, (1 - e i.succ) : ℝ)) • τ 0,
+      (hcp 0).comp hQ, fun X => ?_, fun X => ?_⟩
+    · rw [LinearMap.comp_apply, Matrix.trace_sub_smul_tracePrepareMap _ (hE 0) _ (hτ 0), hQtr,
+        Fin.prod_univ_succ]
+      push_cast
+      ring
+    · rw [List.ofFn_succ, List.prod_cons, mul_apply_eq_comp, hQω, map_add, map_smul]
+      simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.smul_apply,
+        Matrix.tracePrepareMap_apply, hQtr, smul_add, smul_smul]
+      rw [mul_comm X.trace, mul_assoc]
+      abel
 
 /-- Actual blockwise Choi minorization gives a Gram bound relative to the transported
 input density. The factors `1-ε_j` multiply. Only trace one is required of the minorizing matrices
@@ -206,108 +234,36 @@ theorem norm_gram_block_sub_transport_le_of_choi_domination
       (List.ofFn fun j => Kraus.mapLM (chainBlockTensor A hN j)).prod
     simp only [chainBlockTensor, MPSChainTensor.transferMap_eval]
     exact prod_ofFn_blockSite ℓ hN (fun i => Kraus.mapLM (A i))
-  let R (B : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (e : ℝ)
-      (ω : Matrix (Fin D) (Fin D) ℂ) := B - (e : ℂ) • Matrix.tracePrepareMap (α := Fin D) ω
-  have hRtr (B : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
-      (hB : IsTracePreservingMap B) (e : ℝ) (ω : Matrix (Fin D) (Fin D) ℂ)
-      (hω : ω.trace = 1) (X : Matrix (Fin D) (Fin D) ℂ) :
-      (R B e ω X).trace = ((1 - e : ℝ) : ℂ) * X.trace := by
-    exact Matrix.trace_sub_smul_tracePrepareMap B hB ω hω e X
-  have hprodtr : ∀ m (B : Fin m → Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
-      (∀ i, IsTracePreservingMap (B i)) → ∀ X,
-        (((List.ofFn B).prod) X).trace = X.trace := by
-    intro m
-    induction m with
-    | zero => intro B hB X; simp
-    | succ m ih =>
-      intro B hB X
-      rw [List.ofFn_succ, List.prod_cons]
-      exact (hB 0 _).trans (ih _ (fun i => hB i.succ) X)
-  have hRprodtr : ∀ m (B : Fin m → Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
-      (e : Fin m → ℝ) (ω : Fin m → Matrix (Fin D) (Fin D) ℂ),
-      (∀ i, IsTracePreservingMap (B i)) → (∀ i, (ω i).trace = 1) → ∀ X,
-      (((List.ofFn fun i => R (B i) (e i) (ω i)).prod) X).trace =
-        ((∏ i, (1 - e i) : ℝ) : ℂ) * X.trace := by
-    intro m
-    induction m with
-    | zero => intro B e ω hB hω X; simp
-    | succ m ih =>
-      intro B e ω hB hω X
-      rw [List.ofFn_succ, List.prod_cons]
-      change (R (B 0) (e 0) (ω 0)
-        (((List.ofFn fun i => R (B i.succ) (e i.succ) (ω i.succ)).prod) X)).trace = _
-      rw [hRtr _ (hB 0) _ _ (hω 0), ih _ _ _ (fun i => hB i.succ) (fun i => hω i.succ),
-        Fin.prod_univ_succ]
-      push_cast
-      ring
-  have hzero : ∀ m (B : Fin m → Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
-      (e : Fin m → ℝ) (ω : Fin m → Matrix (Fin D) (Fin D) ℂ),
-      (∀ i, IsTracePreservingMap (B i)) → ∀ X, X.trace = 0 →
-      ((List.ofFn fun i => R (B i) (e i) (ω i)).prod) X = ((List.ofFn B).prod) X := by
-    intro m
-    induction m with
-    | zero => intro B e ω hB X hX; simp
-    | succ m ih =>
-      intro B e ω hB X hX
-      rw [List.ofFn_succ, List.ofFn_succ, List.prod_cons, List.prod_cons]
-      change R (B 0) (e 0) (ω 0)
-          (((List.ofFn fun i => R (B i.succ) (e i.succ) (ω i.succ)).prod) X) =
-        B 0 (((List.ofFn fun i => B i.succ).prod) X)
-      rw [ih _ _ _ (fun i => hB i.succ) X hX]
-      simp [R, Matrix.tracePrepareMap_apply, hprodtr _ _ (fun i => hB i.succ), hX]
-  let Q := (List.ofFn fun i => R (E i) (ε i) (τ i)).prod
-  have hRcp : ∀ i, IsCPMap (R (E i) (ε i) (τ i)) := by
-    intro i
-    exact Matrix.isCPMap_sub_smul_tracePrepareMap_of_choi_domination
+  obtain ⟨Q, ω, hQcp, hQtr, hQω⟩ := exists_isCPMap_prod_eq_add_trace_smul E ε τ htp hτtr
+    fun i => Matrix.isCPMap_sub_smul_tracePrepareMap_of_choi_domination
       (E i) (τ i) (ε i) (hchoi i)
-  have hprodcp : ∀ Ts : List (Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
-      (∀ T ∈ Ts, IsCPMap T) → IsCPMap Ts.prod := by
-    intro Ts
-    induction Ts with
-    | nil => intro h; exact isCPMap_id
-    | cons T Ts ih =>
-      intro h
-      exact (h T (by simp)).comp (ih fun S hS => h S (by simp [hS]))
-  have hQcp : IsCPMap Q := hprodcp _ fun T hT => by
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hT
-    exact hRcp i
-  let t : ℝ := ∏ j, (1 - ε j)
-  have hQtr : ∀ X, (Q X).trace = (t : ℂ) * X.trace := hRprodtr M E ε τ htp hτtr
+  rw [← hwhole] at hQω
+  set t : ℝ := ∏ j, (1 - ε j)
   let P := Matrix.tracePrepareMap (α := Fin D) (Q ρ)
   have hmaps : Kraus.mapLM (MPSChainTensor.eval A) -
       Matrix.tracePrepareMap (α := Fin D) (Kraus.mapLM (MPSChainTensor.eval A) ρ) =
         Q - P := by
     ext X : 1
-    have hX : (X - X.trace • ρ).trace = 0 := by simp [hρtr]
-    have h := hzero M E ε τ htp (X - X.trace • ρ) hX
-    rw [← hwhole] at h
-    simpa only [map_sub, map_smul, LinearMap.sub_apply, Matrix.tracePrepareMap_apply, P]
-      using h.symm
-  have htc : ∀ (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (c : ℂ),
-      (∀ X, (T X).trace = c * X.trace) → (ChoiRectangular.choiMatrix T).trace = c := by
-    intro T c hT
-    rw [ChoiRectangular.trace_choiMatrix]
+    simp only [LinearMap.sub_apply, Matrix.tracePrepareMap_apply, P, hQω, hρtr, one_smul, smul_add]
+    abel
+  have hnorm (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
+      (hT : (ChoiRectangular.choiMatrix T).PosSemidef)
+      (htT : ∀ X, (T X).trace = (t : ℂ) * X.trace) :
+      ‖(ChoiRectangular.choiMatrix T).transpose‖ ≤ t := by
     have ht := Matrix.trace_traceAdjointMap_mul T 1 1
     simp only [Matrix.mul_one, Matrix.one_mul] at ht
-    rw [ht, hT, Matrix.trace_one, Fintype.card_fin]
-    field_simp [NeZero.ne D]
-  have hQctr : (ChoiRectangular.choiMatrix Q).trace = (t : ℂ) := htc Q _ hQtr
-  have hPctr : (ChoiRectangular.choiMatrix P).trace = (t : ℂ) := by
-    apply htc P
-    intro X
-    simp [P, hQtr, hρtr, mul_comm]
-  have hPcpos : (ChoiRectangular.choiMatrix P).PosSemidef := by
+    have htc : (ChoiRectangular.choiMatrix T).trace = (t : ℂ) := by
+      rw [ChoiRectangular.trace_choiMatrix, ht, htT, Matrix.trace_one, Fintype.card_fin]
+      field_simp [NeZero.ne D]
+    simpa only [Matrix.trace_transpose, htc, Complex.ofReal_re] using
+      hT.transpose.l2_opNorm_le_trace_re
+  have hQnorm := hnorm Q ((ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef Q).1 hQcp) hQtr
+  have hPnorm := hnorm P (by
     dsimp only [P]
     rw [Matrix.choiMatrix_tracePrepareMap]
-    exact ((hQcp.isPositiveMap ρ hρ).kronecker Matrix.PosSemidef.one).smul (by positivity)
-  have hQcpos : (ChoiRectangular.choiMatrix Q).PosSemidef :=
-    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef Q).1 hQcp
-  have hQnorm : ‖(ChoiRectangular.choiMatrix Q).transpose‖ ≤ t := by
-    simpa only [Matrix.trace_transpose, hQctr, Complex.ofReal_re] using
-      hQcpos.transpose.l2_opNorm_le_trace_re
-  have hPnorm : ‖(ChoiRectangular.choiMatrix P).transpose‖ ≤ t := by
-    simpa only [Matrix.trace_transpose, hPctr, Complex.ofReal_re] using
-      hPcpos.transpose.l2_opNorm_le_trace_re
+    exact ((hQcp.isPositiveMap ρ hρ).kronecker Matrix.PosSemidef.one).smul (by positivity))
+    fun X => by simp only [P, Matrix.tracePrepareMap_apply, Matrix.trace_smul, hQtr, hρtr,
+      smul_eq_mul, mul_one, mul_comm X.trace]
   have hlim (ω : Matrix (Fin D) (Fin D) ℂ) :
       (D : ℂ) • (ChoiRectangular.choiMatrix (Matrix.tracePrepareMap (α := Fin D) ω)).transpose =
         ωᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) := by
@@ -328,7 +284,6 @@ theorem norm_gram_block_sub_transport_le_of_choi_domination
   rw [hgram, norm_smul, Complex.norm_natCast]
   have hb := norm_sub_le (ChoiRectangular.choiMatrix Q).transpose
     (ChoiRectangular.choiMatrix P).transpose
-  dsimp only [t] at hQnorm hPnorm
   nlinarith [Nat.cast_nonneg (α := ℝ) D]
 
 end MPSPreparation

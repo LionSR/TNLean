@@ -401,7 +401,6 @@ lemma log_uniform_bandwidth_filter_count_half_step {A eta g h : ℝ} {m : ℕ}
   have hell0 : 0 < (ell : ℝ) := by linarith only [hell]
   have hell'0 : 0 < (ell' : ℝ) := by linarith only [hell']
   have hm_nat : m ≠ 0 := by rintro rfl; norm_num at hm
-  have hm0 : 0 < (m : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hm_nat
   let B := log (m : ℝ) + 2 * log (ell : ℝ)
   let B' := log (m : ℝ) + 2 * log (ell' : ℝ)
   have hB : 100 ≤ B := by
@@ -415,13 +414,8 @@ lemma log_uniform_bandwidth_filter_count_half_step {A eta g h : ℝ} {m : ℕ}
         log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 21 / 10)
     linarith only [hb, hr]
   have hBscale : B' ≤ (511 / 500) * B := by dsimp only [B, B'] at *; linarith only [hB, hlogscale]
-  have hcountLog (n : ℕ) (hn : 0 < (n : ℝ)) :
-      log ((((m * n ^ 2) ^ (22 * n)) : ℕ) : ℝ) =
-        22 * (n : ℝ) * (log (m : ℝ) + 2 * log (n : ℝ)) := by
-    simp only [Nat.cast_pow, Nat.cast_mul, log_pow,
-      log_mul hm0.ne' (pow_ne_zero 2 hn.ne')]
-    push_cast; ring
-  rw [hcountLog ell hell0, hcountLog ell' hell'0]
+  rw [log_polynomial_family_count (Nat.pos_of_ne_zero hm_nat) (by exact_mod_cast hell0),
+    log_polynomial_family_count (Nat.pos_of_ne_zero hm_nat) (by exact_mod_cast hell'0)]
   refine ⟨by nlinarith only [hB, hell], ?_⟩
   calc
     22 * (ell' : ℝ) * B' ≤ 22 * ((21 / 10) * (ell : ℝ)) * ((511 / 500) * B) :=
@@ -495,76 +489,46 @@ end AdditiveBandwidthFilterParameters
 
 section UniformSharpParameters
 
-/-- Subadditivity of the fourth root on nonnegative reals. -/
-private lemma rpow_quarter_add_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    (x + y) ^ (1 / 4 : ℝ) ≤ x ^ (1 / 4 : ℝ) + y ^ (1 / 4 : ℝ) := by
-  have hx4 : (x ^ (1 / 4 : ℝ)) ^ 4 = x := by
-    simpa only [Nat.cast_ofNat, one_div] using rpow_inv_natCast_pow hx (by decide : 4 ≠ 0)
-  have hy4 : (y ^ (1 / 4 : ℝ)) ^ 4 = y := by
-    simpa only [Nat.cast_ofNat, one_div] using rpow_inv_natCast_pow hy (by decide : 4 ≠ 0)
-  have hxy4 : ((x + y) ^ (1 / 4 : ℝ)) ^ 4 = x + y := by
-    simpa only [Nat.cast_ofNat, one_div] using
-      rpow_inv_natCast_pow (add_nonneg hx hy) (by decide : 4 ≠ 0)
-  apply le_of_pow_le_pow_left₀ (by decide : 4 ≠ 0) (by positivity)
-  rw [hxy4]
-  have hp : 0 ≤ x ^ (1 / 4 : ℝ) := rpow_nonneg hx _
-  have hq : 0 ≤ y ^ (1 / 4 : ℝ) := rpow_nonneg hy _
-  have hexp : (x ^ (1 / 4 : ℝ) + y ^ (1 / 4 : ℝ)) ^ 4 =
-      (x ^ (1 / 4 : ℝ)) ^ 4 + (y ^ (1 / 4 : ℝ)) ^ 4 +
-        (4 * (x ^ (1 / 4 : ℝ)) ^ 3 * y ^ (1 / 4 : ℝ) +
-          6 * (x ^ (1 / 4 : ℝ)) ^ 2 * (y ^ (1 / 4 : ℝ)) ^ 2 +
-          4 * x ^ (1 / 4 : ℝ) * (y ^ (1 / 4 : ℝ)) ^ 3) := by ring
-  rw [hexp, hx4, hy4]
-  have hrest : 0 ≤ 4 * (x ^ (1 / 4 : ℝ)) ^ 3 * y ^ (1 / 4 : ℝ) +
-      6 * (x ^ (1 / 4 : ℝ)) ^ 2 * (y ^ (1 / 4 : ℝ)) ^ 2 +
-      4 * x ^ (1 / 4 : ℝ) * (y ^ (1 / 4 : ℝ)) ^ 3 := by positivity
-  linarith only [hrest]
-
-/-- Absorption of the mixed fourth-root term `etaLD^(1/4) * g^(-1/4) * a^(1/2)` into the three
-principal terms `etaLD + g^(-1/4) * a^(3/4) + 1 / g`. -/
-private lemma rpow_quarter_bandwidth_absorb {eta g a : ℝ}
-    (heta : 0 < eta) (hg : 0 < g) (ha : 0 ≤ a) :
-    eta ^ (1 / 4 : ℝ) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (1 / 2 : ℝ) ≤
-      eta + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) + 1 / g := by
-  let X : ℝ := eta
-  let Y : ℝ := (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)
-  let Z : ℝ := 1 / g
-  let M : ℝ := max X (max Y Z)
-  have hX : 0 ≤ X := heta.le
-  have hY : 0 ≤ Y := by dsimp only [Y]; positivity
-  have hZ : 0 ≤ Z := by dsimp only [Z]; positivity
-  have hM : 0 < M := lt_of_lt_of_le heta (le_max_left _ _)
-  have hXM : X ≤ M := le_max_left _ _
-  have hYM : Y ≤ M := (le_max_left _ _).trans (le_max_right _ _)
-  have hZM : Z ≤ M := (le_max_right _ _).trans (le_max_right _ _)
-  have hprod : eta ^ (1 / 4 : ℝ) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (1 / 2 : ℝ) =
-      X ^ (1 / 4 : ℝ) * Y ^ (2 / 3 : ℝ) * Z ^ (1 / 12 : ℝ) := by
-    dsimp only [X, Y, Z]
-    rw [mul_rpow (by positivity) (by positivity), ← rpow_mul (by positivity),
-      ← rpow_mul ha]
-    norm_num only
-    have hsplit : (1 / g) ^ (1 / 6 : ℝ) * (1 / g) ^ (1 / 12 : ℝ) = (1 / g) ^ (1 / 4 : ℝ) := by
-      rw [← rpow_add (by positivity)]
-      norm_num
-    rw [← hsplit]
-    ring
-  have hbound : X ^ (1 / 4 : ℝ) * Y ^ (2 / 3 : ℝ) * Z ^ (1 / 12 : ℝ) ≤ M := by
-    have h1 : X ^ (1 / 4 : ℝ) ≤ M ^ (1 / 4 : ℝ) := rpow_le_rpow hX hXM (by norm_num)
-    have h2 : Y ^ (2 / 3 : ℝ) ≤ M ^ (2 / 3 : ℝ) := rpow_le_rpow hY hYM (by norm_num)
-    have h3 : Z ^ (1 / 12 : ℝ) ≤ M ^ (1 / 12 : ℝ) := rpow_le_rpow hZ hZM (by norm_num)
-    calc
-      X ^ (1 / 4 : ℝ) * Y ^ (2 / 3 : ℝ) * Z ^ (1 / 12 : ℝ) ≤
-          M ^ (1 / 4 : ℝ) * M ^ (2 / 3 : ℝ) * M ^ (1 / 12 : ℝ) :=
-        mul_le_mul (mul_le_mul h1 h2 (by positivity) (by positivity)) h3
-          (by positivity) (by positivity)
-      _ = M ^ ((1 / 4 : ℝ) + 2 / 3 + 1 / 12) := by rw [← rpow_add hM, ← rpow_add hM]
-      _ = M := by norm_num
-  have hMsum : M ≤ X + Y + Z := by
-    dsimp only [M]
-    exact max_le (by linarith only [hY, hZ]) (max_le (by linarith only [hX, hZ])
-      (by linarith only [hX, hY]))
-  rw [hprod]
-  exact hbound.trans hMsum
+/-- The fourth-root window at the additive scale `t = C * a + eta`. Compare fourth powers: with
+`x = (1 / g)^(1/4) * a^(3/4)` and `s = eta + x + 1 / g`, one has `C * a^3 / g = C * x^4`, and
+`eta * a^2 / g ≤ s^4` whether `a ≤ eta` or `eta ≤ a`. -/
+private lemma rpow_quarter_additive_window_le {C eta g a : ℝ} (hC : 0 ≤ C) (heta : 0 ≤ eta)
+    (hg : 0 < g) (ha : 0 ≤ a) :
+    (7 * (C * a + eta) * a ^ 2 / g) ^ (1 / 4 : ℝ) ≤
+      2 / g + ((7 * C) ^ (1 / 4 : ℝ) + 2) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) +
+        2 * eta := by
+  have hroot {z : ℝ} (hz : 0 ≤ z) : (z ^ (1 / 4 : ℝ)) ^ 4 = z := by
+    simpa only [Nat.cast_ofNat, one_div] using rpow_inv_natCast_pow hz (by decide : 4 ≠ 0)
+  have hk : 0 ≤ 1 / g := by positivity
+  set x := (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) with hxdef
+  have hx : 0 ≤ x := by positivity
+  have hx4 : x ^ 4 = 1 / g * a ^ 3 := by
+    rw [hxdef, mul_pow, hroot hk, ← rpow_natCast (a ^ (3 / 4 : ℝ)), ← rpow_mul ha,
+      ← rpow_natCast a 3]
+    norm_num
+  let s := eta + x + 1 / g
+  have hs : 0 ≤ s := by positivity
+  have hmixed : eta * a ^ 2 * (1 / g) ≤ s ^ 4 := by
+    rcases le_total a eta with h | h
+    · calc eta * a ^ 2 * (1 / g) ≤ eta * eta ^ 2 * (1 / g) := by gcongr
+        _ = eta ^ 3 * (1 / g) := by ring
+        _ ≤ s ^ 3 * s := by gcongr <;> dsimp only [s] <;> linarith only [hx, hk, heta]
+        _ = s ^ 4 := by ring
+    · calc eta * a ^ 2 * (1 / g) ≤ a * a ^ 2 * (1 / g) := by gcongr
+        _ = x ^ 4 := by rw [hx4]; ring
+        _ ≤ s ^ 4 := by gcongr; dsimp only [s]; linarith only [hk, heta]
+  have hp : 0 ≤ (7 * C) ^ (1 / 4 : ℝ) := by positivity
+  have hsum : 0 ≤ (7 * C) ^ (1 / 4 : ℝ) * x + 2 * s := by positivity
+  have h4 : 7 * (C * a + eta) * a ^ 2 / g ≤ ((7 * C) ^ (1 / 4 : ℝ) * x + 2 * s) ^ 4 := by
+    refine le_trans ?_ (pow_add_pow_le (mul_nonneg hp hx) (by positivity) (by decide))
+    rw [mul_pow, hroot (by positivity), hx4, mul_pow,
+      show 7 * (C * a + eta) * a ^ 2 / g =
+        7 * C * (1 / g * a ^ 3) + 7 * (eta * a ^ 2 * (1 / g)) by ring]
+    linarith only [hmixed, pow_nonneg hs 4]
+  calc (7 * (C * a + eta) * a ^ 2 / g) ^ (1 / 4 : ℝ)
+      ≤ (7 * C) ^ (1 / 4 : ℝ) * x + 2 * s :=
+        le_of_pow_le_pow_left₀ (by decide : 4 ≠ 0) hsum (by rwa [hroot (by positivity)])
+    _ = _ := by dsimp only [s, x]; ring
 
 /-- One universal constant, quantified before `etaLD > 0`, supplies independent sharp
 approximation scales `(t, ell)` with `t = C * a + etaLD` and
@@ -647,46 +611,7 @@ lemma exists_uniform_bandwidth_sharp_approximation_parameters :
   have hat : a ≤ t := by dsimp only [t]; nlinarith only [hC, ha16, hLD]
   obtain ⟨ell, hell, hbound, hfilter⟩ :=
     exists_independent_truncation_filter_scale t g a hg hg1 ha0 hat
-  have h7le2 : (7 : ℝ) ^ (1 / 4 : ℝ) ≤ 2 := by
-    apply le_of_pow_le_pow_left₀ (by decide : 4 ≠ 0) (by norm_num)
-    have h7 : ((7 : ℝ) ^ (1 / 4 : ℝ)) ^ 4 = 7 := by
-      simpa only [Nat.cast_ofNat, one_div] using
-        rpow_inv_natCast_pow (by norm_num : (0 : ℝ) ≤ 7) (by decide : 4 ≠ 0)
-    rw [h7]; norm_num
-  have hroot : (7 * t * a ^ 2 / g) ^ (1 / 4 : ℝ) ≤
-      2 / g + ((7 * C) ^ (1 / 4 : ℝ) + 2) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) +
-        2 * etaLD := by
-    have hsplit : 7 * t * a ^ 2 / g = (7 * (C * a) * a ^ 2 / g) + (7 * etaLD * a ^ 2 / g) := by
-      dsimp only [t]; ring
-    have hterm1 : (7 * (C * a) * a ^ 2 / g) ^ (1 / 4 : ℝ) =
-        (7 * C) ^ (1 / 4 : ℝ) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) := by
-      have hb : 7 * (C * a) * a ^ 2 / g = ((7 * C) * (1 / g)) * a ^ 3 := by ring
-      have hp : (a ^ 3) ^ (1 / 4 : ℝ) = a ^ (3 / 4 : ℝ) := by
-        rw [← rpow_natCast a 3, ← rpow_mul ha0]; norm_num
-      rw [hb, mul_rpow (by positivity) (pow_nonneg ha0 3),
-        mul_rpow (by positivity) (by positivity), hp]
-    have hterm2 : (7 * etaLD * a ^ 2 / g) ^ (1 / 4 : ℝ) =
-        (7 : ℝ) ^ (1 / 4 : ℝ) *
-          (etaLD ^ (1 / 4 : ℝ) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (1 / 2 : ℝ)) := by
-      have hb : 7 * etaLD * a ^ 2 / g = 7 * ((etaLD * (1 / g)) * a ^ 2) := by ring
-      have hp : (a ^ 2) ^ (1 / 4 : ℝ) = a ^ (1 / 2 : ℝ) := by
-        rw [← rpow_natCast a 2, ← rpow_mul ha0]; norm_num
-      rw [hb, mul_rpow (by norm_num) (by positivity),
-        mul_rpow (by positivity) (pow_nonneg ha0 2),
-        mul_rpow hLD.le (by positivity), hp]
-    have habs := rpow_quarter_bandwidth_absorb hLD hg ha0
-    have h2bound : (7 * etaLD * a ^ 2 / g) ^ (1 / 4 : ℝ) ≤
-        2 * (etaLD + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) + 1 / g) := by
-      rw [hterm2]
-      exact mul_le_mul h7le2 habs (by positivity) (by norm_num)
-    calc
-      (7 * t * a ^ 2 / g) ^ (1 / 4 : ℝ) ≤
-          (7 * (C * a) * a ^ 2 / g) ^ (1 / 4 : ℝ) + (7 * etaLD * a ^ 2 / g) ^ (1 / 4 : ℝ) := by
-        rw [hsplit]; exact rpow_quarter_add_le (by positivity) (by positivity)
-      _ ≤ (7 * C) ^ (1 / 4 : ℝ) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) +
-          2 * (etaLD + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) + 1 / g) := by
-        rw [hterm1]; linarith only [h2bound]
-      _ = _ := by ring
+  have hroot := rpow_quarter_additive_window_le (by linarith only [hC] : 0 ≤ C) hLD.le hg ha0
   have hbound' : (ell : ℝ) ≤ 10 / g +
       ((7 * C) ^ (1 / 4 : ℝ) + 2) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) + 2 * etaLD := by
     have h10 : 8 / g + 2 / g = 10 / g := by ring
@@ -711,8 +636,6 @@ lemma sharp_uniform_bandwidth_log_count
         (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
         (1 + log a) := by
   intro u
-  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
-  have hellpos : (0 : ℝ) < (ell : ℝ) := by exact_mod_cast (by omega : 0 < ell)
   have hapos : 0 < a := zero_lt_one.trans_le ha
   have hinv : 1 ≤ 1 / g := (one_le_div hg).mpr hg1
   have hinvpos : 0 < 1 / g := one_div_pos.mpr hg
@@ -725,7 +648,7 @@ lemma sharp_uniform_bandwidth_log_count
   have hprod : (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) ≤ (1 / g) * a :=
     mul_le_mul hrootg hroota (rpow_nonneg hapos.le _) hinvpos.le
   have hinv_a : 1 ≤ (1 / g) * a := one_le_mul_of_one_le_of_one_le hinv ha
-  have hcoarse : (ell : ℝ) ≤ (12 + b) * (1 / g) * a * (1 + etaLD) := by
+  have hcoarse : (ell : ℝ) ≤ (12 + b) * (1 / g * (1 + etaLD)) * a := by
     have h1 : 10 / g ≤ 10 * ((1 / g) * a * (1 + etaLD)) := by
       have hae : 1 ≤ a * (1 + etaLD) := one_le_mul_of_one_le_of_one_le ha h1eta
       have hm := mul_le_mul_of_nonneg_left hae (show 0 ≤ 10 * (1 / g) by positivity)
@@ -744,39 +667,17 @@ lemma sharp_uniform_bandwidth_log_count
           (le_mul_of_one_le_left h1etapos.le hinv_a)
       linarith only [h1']
     linarith only [hwindow, h1, h2, h3]
-  have hKpos : 0 < 12 + b := by linarith only [hb]
   have hlogK : 0 ≤ log (12 + b) := log_nonneg (by linarith only [hb])
-  have hlogell : log (ell : ℝ) ≤ log (12 + b) + log (1 / g) + log a + log (1 + etaLD) := by
-    calc
-      log (ell : ℝ) ≤ log ((12 + b) * (1 / g) * a * (1 + etaLD)) := log_le_log hellpos hcoarse
-      _ = log (12 + b) + log (1 / g) + log a + log (1 + etaLD) := by
-        rw [log_mul (mul_pos (mul_pos hKpos hinvpos) hapos).ne' h1etapos.ne',
-          log_mul (mul_pos hKpos hinvpos).ne' hapos.ne',
-          log_mul hKpos.ne' hinvpos.ne']
   have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast hq)
   have hlogg : 0 ≤ log (1 / g) := log_nonneg hinv
   have hlogeta : 0 ≤ log (1 + etaLD) := log_nonneg h1eta
   have hloga : 0 ≤ log a := log_nonneg ha
   have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg, hlogeta]
   have hu0 : 0 ≤ u := zero_le_one.trans hu1
-  have hlogbase : log (q : ℝ) + 2 * log (ell : ℝ) ≤
-      2 * (1 + log (12 + b)) * u * (1 + log a) := by
-    have hfirst : log (q : ℝ) + 2 * log (ell : ℝ) ≤ 2 * (1 + log (12 + b)) * (u + log a) := by
-      have huEq : u = 1 + log (q : ℝ) + log (1 / g) + log (1 + etaLD) := rfl
-      linarith only [hlogell, huEq, hlogq,
-        mul_nonneg hlogK (sub_nonneg.mpr hu1), mul_nonneg hlogK hloga]
-    have hlast : u + log a ≤ u * (1 + log a) := by
-      linarith only [mul_nonneg (sub_nonneg.mpr hu1) hloga, hloga, hu1]
-    calc
-      _ ≤ 2 * (1 + log (12 + b)) * (u + log a) := hfirst
-      _ ≤ 2 * (1 + log (12 + b)) * (u * (1 + log a)) :=
-        mul_le_mul_of_nonneg_left hlast (by positivity)
-      _ = _ := by ring
-  have hidentity : log (((q * ell ^ 2) ^ (22 * ell) : ℕ) : ℝ) =
-      22 * (ell : ℝ) * (log (q : ℝ) + 2 * log (ell : ℝ)) := by
-    simp only [Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat, log_pow]
-    rw [log_mul hqpos.ne' (pow_pos hellpos 2).ne', log_pow]
-    norm_num only [Nat.cast_ofNat]
+  have hcount := log_polynomial_family_count_le_of_window hq hell
+    (by linarith only [hb] : 1 ≤ 12 + b) (one_le_mul_of_one_le_of_one_le hinv h1eta) ha
+    hcoarse hwindow
+  rw [log_mul hinvpos.ne' h1etapos.ne', ← add_assoc] at hcount
   have hucube : u ≤ u ^ 3 := by
     have hsq : 1 ≤ u ^ 2 := one_le_pow₀ hu1
     linarith only [mul_le_mul_of_nonneg_left hsq hu0, hu0, hsq]
@@ -791,22 +692,14 @@ lemma sharp_uniform_bandwidth_log_count
       ring
     rw [hrew]
     linarith only [hux, hX, hE, hY, mul_nonneg hb hX, mul_nonneg hb hE]
-  rw [hidentity]
   calc
-    _ ≤ 22 * (ell : ℝ) * (2 * (1 + log (12 + b)) * u * (1 + log a)) :=
-      mul_le_mul_of_nonneg_left hlogbase (by positivity)
-    _ = 44 * (1 + log (12 + b)) * ((ell : ℝ) * u) * (1 + log a) := by ring
     _ ≤ 44 * (1 + log (12 + b)) *
         ((10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) + 2 * etaLD) * u) *
         (1 + log a) := by
-      have hm1 := mul_le_mul_of_nonneg_right hwindow hu0
-      have hm2 := mul_le_mul_of_nonneg_left hm1 (by positivity : 0 ≤ 44 * (1 + log (12 + b)))
-      exact mul_le_mul_of_nonneg_right hm2 (by positivity)
+      simpa only [mul_assoc] using hcount
     _ ≤ 44 * (1 + log (12 + b)) *
         ((12 + b) * (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u)) *
-        (1 + log a) := by
-      have hm := mul_le_mul_of_nonneg_left hpoly (by positivity : 0 ≤ 44 * (1 + log (12 + b)))
-      exact mul_le_mul_of_nonneg_right hm (by positivity)
+        (1 + log a) := by gcongr
     _ = _ := by ring
 
 end UniformSharpParameters

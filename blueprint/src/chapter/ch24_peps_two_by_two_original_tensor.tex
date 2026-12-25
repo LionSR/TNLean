@@ -737,6 +737,11 @@ finite-range parent Hamiltonian of support size at most $16$.
 
 \begin{proof}\leanok
     \uses{lem:peps_two_by_two_plaquette_nogo_witness}
+    Compare the excitations of energy $4$. The fine Hamiltonian has too few of
+    them when $d\ge3$. For a circuit of depth one, single coarse excitations must
+    come from single fine excitations, and the energy of neighbouring pairs then
+    puts contradictory conditions on their positions in the block.
+
     Assume (\ref{eq:peps_plaquette_nogo_eq}). By
     Lemma~\ref{lem:peps_two_by_two_plaquette_nogo_witness}, both
     $H_f^{\mathrm{plaq}}$ and $H_c^{\mathrm{plaq}}$ are diagonal with entries
@@ -804,6 +809,7 @@ finite-range parent Hamiltonian of support size at most $16$.
     \label{lem:peps_two_by_two_spectral_helpers}
     \lean{TNLean.PEPS.charpoly_conj_of_isUnitaryBetween,
         TNLean.PEPS.spectrum_conj_of_isUnitaryBetween,
+        TNLean.PEPS.ker_toEuclideanLin_conjTranspose_mul_mul,
         TNLean.PEPS.spectrum_kronecker_tensorSum_of_isHermitian,
         TNLean.PEPS.exists_pos_smul_le_of_posSemidef_of_ker_eq,
         TNLean.PEPS.spectralGap_kronecker_tensorSum}
@@ -814,6 +820,7 @@ finite-range parent Hamiltonian of support size at most $16$.
               preserves characteristic polynomials and complex spectra under
               conjugation: $\chi_{M A M^\dagger}=\chi_A$ and
               $\operatorname{spec}_{\C}(M A M^\dagger)=\operatorname{spec}_{\C}(A)$.
+              For every matrix $S$, $\ker(M^\dagger S M)=M^{-1}(\ker S)$.
         \item For Hermitian matrices $A,B$, the spectrum of the Kronecker sum
               $A\otimes I+I\otimes B$ equals the Minkowski sum
               $\operatorname{spec}_{\C}(A)+\operatorname{spec}_{\C}(B)$.
@@ -834,12 +841,13 @@ finite-range parent Hamiltonian of support size at most $16$.
 \begin{proof}\leanok
     Part~(1) follows from linear equivalence of $A$ and $M A M^\dagger$ and
     the ring-automorphism conjugation $X\mapsto M X M^\dagger$ on matrix
-    algebras. Part~(2) follows by diagonalizing $A=U D_A U^\dagger$ and
+    algebras. The kernel identity holds because $M^\dagger$ is injective. Part~(2) follows by diagonalizing $A=U D_A U^\dagger$ and
     $B=V D_B V^\dagger$ via the spectral theorem so that
     $(U\otimes V)^\dagger(A\otimes I+I\otimes B)(U\otimes V)$ is diagonal with
-    entries $\lambda_i+\mu_j$. Part~(3) restricts $A$ and $B$ to their common
-    orthogonal complement $(\ker A)^\perp$ and extracts the positive minimum
-    and maximum nonzero eigenvalues from the spectral theorem. Part~(4) follows
+    entries $\lambda_i+\mu_j$. Part~(3) holds because $B\le rA$ for some $r>0$ whenever
+    $\ker A\subseteq\ker B$: on $(\ker A)^\perp$ the matrix $A$ is invertible,
+    so one may take $r$ larger than the norm of $A^{-1/2}BA^{-1/2}$ there.
+    Applying this in both directions gives $\kappa$ and $C$. Part~(4) follows
     from the identity
     $(I-\Pi_c)\otimes I + I\otimes(I-P_\Omega)
         = (I-\Pi_c\otimes P_\Omega) + (I-\Pi_c)\otimes(I-P_\Omega)$
@@ -1140,8 +1148,8 @@ Theorems~\ref{thm:peps_two_by_two_inhomogeneous_ambient_unitary},
 \ref{thm:peps_two_by_two_disorder_removal}, and
 \ref{thm:peps_two_by_two_excited_spectrum} eliminate the coarse-period,
 ambient-unitary, boundary-condition, homogeneous-tensor, and excited-spectrum
-parent-Hamiltonian restrictions. The only remaining qualifications to
-\cite[Observation~6.6]{Schuch2010PEPS} (nonregular representations and
-approximate renormalization schemes) are recorded in
+parent-Hamiltonian restrictions of
+\cite[Observation~6.6]{Schuch2010PEPS}. The comparison with the source is
+recorded in
 \cite{gap:scp10_two_by_two_regular_fixed_point} and
 \cite{gap:scp10_twisted_two_by_two_regular_fixed_point}.

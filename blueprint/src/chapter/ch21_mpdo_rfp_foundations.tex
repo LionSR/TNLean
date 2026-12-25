@@ -111,7 +111,8 @@
     of the ring length at fixed observable separation, including adjacent
     marked sites ($g_{\mathrm{mid}}=0$), in the setting of
     \cite[Definition~4.2, lines~735--742]{Cirac2016MPDO_arXiv}. The restriction
-    to strictly positive wrapping gaps is documented in
+    to strictly positive wrapping gaps is necessary
+    (Lemma~\ref{thm:cpsv_example410_correlation_length_dependence}); see
     \cite{gap:cpsv16_mpdo_zcl_correlation_length_boundary}.
 \end{lemma}
 
@@ -382,6 +383,31 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     $\mathcal S[K_2(X_*)]=K_1(X_*)$. This is a contradiction.
 \end{proof}
 
+\begin{lemma}[Marginals of combinations of the identity and the Pauli $Z$ string]
+    \label{lem:identity_plus_z_string_marginals}
+    \lean{MPOTensor.reducedBlockState_eq_smul_one_of_mpo_eq_diagonal,
+        MPOTensor.isSAL_of_mpo_eq_diagonal}
+    \leanok
+    \uses{def:mpdo,def:is_sal}
+    Let $K$ be an MPO tensor with two physical levels, let $N\geq1$, and
+    suppose that
+    \begin{align}
+        \rho^{(N)}(K) & =a_N\,I^{\otimes N}+b_N\,\sigma_z^{\otimes N},
+        \qquad a_N,b_N\in\C,\ a_N\neq0.
+        \notag
+    \end{align}
+    Then for every $L<N$ the normalized reduced state of $L$ consecutive
+    sites is $2^{-L}I^{\otimes L}$. If $K$ generates an MPDO and its operators
+    have this form at every length $N\geq0$, then $K$ saturates the area law.
+\end{lemma}
+\begin{proof}\leanok
+    Since $\tr\sigma_z=0$, the trace of $\rho^{(N)}(K)$ is $2^Na_N$, and tracing
+    out the $N-L\geq1$ remaining sites leaves $2^{N-L}a_N\,I^{\otimes L}$. Their
+    quotient is $2^{-L}I^{\otimes L}$, of entropy $L\log2$. For $1\leq L<N$ the
+    entropies of the blocks of lengths $L$ and $N-L$ therefore add to $N\log2$,
+    so the mutual information does not depend on $L$.
+\end{proof}
+
 \begin{lemma}[A canonical-form, area-law-saturating MPDO without
         fixed-tensor renormalization maps]
     \label{thm:kato_deformed_mpdo_cf_sal_capstone}
@@ -431,7 +457,7 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 
 \begin{proof}
     \leanok
-    \uses{thm:kato_deformed_mpdo_fixed_tensor_obstruction,def:cpsv_canonical_form,def:is_sal,lem:bond_dimension_one_identity_transfer_normal}
+    \uses{lem:identity_plus_z_string_marginals,thm:kato_deformed_mpdo_fixed_tensor_obstruction,def:cpsv_canonical_form,def:is_sal,lem:bond_dimension_one_identity_transfer_normal}
     Every letter of $A_K$ is diagonal and the block letters are scalars, so
     the weighted direct sum is the entrywise check
     \begin{align}
@@ -447,17 +473,10 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     weighted direct sum of positive-dimensional normal blocks is in
     CPSV canonical form by Definition~\ref{def:cpsv_canonical_form}.
 
-    Since $\tr\rho_N(K)=1$, the normalized state is $\rho_N(K)$ itself.
-    For $1\leq L<N$, the partial trace over the complementary $N-L$ sites
-    annihilates the summand $4^{-N}Z^{\otimes N}$ of
-    $\rho_N(K)=2^{-N}I+4^{-N}Z^{\otimes N}$, since $\tr Z=0$, and
-    contracts the remaining summand to $2^{-L}I$. Hence
-    $\rho_L^{(N)}(K)=2^{-L}I$ and $S_L^{(N)}(K)=L\log2$. Substitution in
-    $I_L^{(N)}=S_L^{(N)}(K)+S_{N-L}^{(N)}(K)-S_N^{(N)}(K)$ gives
-    $I_L^{(N)}=N\log2-S_N^{(N)}(K)$, which is independent of
-    $L$; in particular $I_L=I_{L+1}$ whenever
-    $1\leq L<\lfloor N/2\rfloor$, so $K$ saturates the area law by
-    Definition~\ref{def:is_sal}.
+    Since $\rho_N(K)=2^{-N}I+4^{-N}Z^{\otimes N}$,
+    Lemma~\ref{lem:identity_plus_z_string_marginals} gives
+    $\rho_L^{(N)}(K)=2^{-L}I$ and $S_L^{(N)}(K)=L\log2$ for $1\leq L<N$, and
+    saturation of the area law.
 
     Lemma~\ref{thm:kato_deformed_mpdo_fixed_tensor_obstruction} establishes
     the remaining three properties: $K$ generates an MPDO, its
@@ -927,28 +946,22 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 % CPSV16 Theorem 4.4, the unlabeled theorem environment at lines 777--784.
 % Gaps: docs/paper-gaps/cpsv16_purification_rfp_definition.tex and
 % docs/paper-gaps/cpsv16_rfp_isometry_scope.tex.
-\begin{lemma}[Purification fixed-point equivalence]
-    \label{thm:cpsv_theorem44_printed_status}
-    \discussion{7298}
-    \uses{def:mpdo_is_prfp,def:mpo_physical_trace_idempotence}
-    \notready
+\begin{remark}[The three conditions on a purification]
+    \label{rem:cpsv_theorem44}
     For an MPO tensor with the one-site purification presentation of
-    \cite[lines~744--763]{Cirac2016MPDO_arXiv}, Theorem~4.4 asserts the
-    equivalence of three conditions: the purifying tensor is a pure-state
-    renormalization fixed point, the physical-trace transfer is idempotent, and
-    the generated density operators have the repeated-copy form of
-    \cite[lines~765--773]{Cirac2016MPDO_arXiv}.
-
-    The equivalence between the first two conditions is
-    Lemma~\ref{thm:prfp_iff_lpdo_physical_trace_idempotent}, and
-    Lemma~\ref{thm:prfp_has_purification_rfp_witness} yields the global
-    purification equation. Lemma~\ref{lem:cpsv_prfp_repeated_virtual_density}
-    gives the repeated-copy density formula for a canonical purification
-    using literal virtual copies. The implication from the density formula
-    to physical-trace idempotence fails even under the one-site purification
-    presentation, by Lemma~\ref{lem:cpsv_prfp_product_state_counterexample}.
-    See also \cite{gap:cpsv16_purification_rfp_definition}.
-\end{lemma}
+    \cite[lines~744--763]{Cirac2016MPDO_arXiv}, Theorem~4.4 there asserts the
+    equivalence of three conditions: (i) the purifying tensor is a pure-state
+    renormalization fixed point, (ii) the physical-trace transfer is idempotent,
+    and (iii) the generated density operators have the repeated-copy form of
+    \cite[lines~765--773]{Cirac2016MPDO_arXiv}. Conditions (i) and (ii) are
+    equivalent by Lemma~\ref{thm:prfp_iff_lpdo_physical_trace_idempotent}, and
+    (i) implies (iii) by Lemma~\ref{lem:cpsv_prfp_repeated_virtual_density} for a
+    purification in canonical form. The remaining implication is false:
+    Lemma~\ref{lem:cpsv_prfp_product_state_counterexample} gives a locally
+    purified tensor with (iii) and without (ii), because (iii) constrains only
+    the generated operators and not the tensor; see
+    \cite{gap:cpsv16_purification_rfp_definition}.
+\end{remark}
 
 \begin{lemma}[Density formula for a canonical purification fixed point]
     \label{lem:cpsv_prfp_repeated_virtual_density}

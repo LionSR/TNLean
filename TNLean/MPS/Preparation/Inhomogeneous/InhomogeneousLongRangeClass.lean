@@ -341,7 +341,7 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
       {K r : ℝ}, 0 < K → 0 < r → ∀ {q : ℕ}, 0 < q → (∀ m, q ≤ ℓ m) →
       chainState A ≠ 0 →
       IsInhomogeneousLongRangeSectorMixing A K r c₀ →
-      ∃ b : ℕ, IsCoherentPairApproximable b A hN
+      ∃ b ≤ D, IsCoherentPairApproximable b A hN
         (C * Real.sqrt K * ((N : ℝ) ^ 1 * Real.exp (-((r / 2) * q)))) := by
   obtain ⟨C₁, hC₁, hover⟩ := exists_norm_sector_overlap_sub_weight_le D
   let C : ℝ := ((D : ℝ) / c₀) * C₁ * Real.exp C₁ + (D : ℝ) ^ 4 / c₀ + 1
@@ -368,7 +368,7 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
   have hω : ∀ m j j', ∑ p, star (ω j m p) * ω j' m p = if j = j' then 1 else 0 :=
     fun _ => sum_star_fixedPointPair_embeddedBlockState hι hdisj (fun j => hσ j _) fun j => htr j _
   have hα : ∑ j, star (α j) * α j = 1 := sum_star_normalized_mul_self R rfl hS_pos
-  refine ⟨b, hAne, ω, hω, α, hα, ?_⟩
+  refine ⟨b, hbD, hAne, ω, hω, α, hα, ?_⟩
   let δ : ℝ := K * Real.exp (-(r * q))
   have hδ : 0 ≤ δ := by positivity
   have hsqrtδ : Real.sqrt δ = Real.sqrt K * Real.exp (-((r / 2) * q)) := by
@@ -489,15 +489,7 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
         _ ≤ ((D : ℝ) ^ 4 / c₀) * (M * Real.sqrt δ) :=
             mul_le_mul_of_nonneg_left
               (hδs.trans (le_mul_of_one_le_left (Real.sqrt_nonneg _) hM1)) (by positivity)
-    have hcomb := one_sub_norm_div_le_of_norm_sub_le
-      (div_nonneg (norm_nonneg v) (Real.sqrt_nonneg S)) hS_err ht_err
-    have hratio : ‖⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ)‖ / (‖v‖ / Real.sqrt S) =
-        ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ := by
-      rw [inner_smul_right, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.sqrt_pos.mpr hS_pos),
-        div_div_div_cancel_right₀ (Real.sqrt_pos.mpr hS_pos).ne', div_eq_inv_mul]
-    rw [hratio] at hcomb
-    refine hcomb.trans ?_
+    refine (one_sub_norm_inner_normalized_le Ω v (Real.sqrt_pos.mpr hS_pos) hS_err ht_err).trans ?_
     have hnn : 0 ≤ M * Real.sqrt δ := by positivity
     dsimp [C]
     linarith only [hnn]
@@ -524,8 +516,8 @@ theorem exists_uniform_coherentPair_rate_of_isInhomogeneousLongRangeSectorMixing
     exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixing D hc₀
   refine ⟨Cp * Real.sqrt K, by positivity, fun N _ q hq hqN => ?_⟩
   obtain ⟨m, ℓ, _, hsum, hℓq, hℓ2q⟩ := exists_remainderBlocks hq hqN
-  exact ⟨m + 1, Nat.succ_pos m, ℓ, hsum, hℓq, hℓ2q,
-    happ (A N) ℓ hsum hK hr hq hℓq (hne N) (hmix N)⟩
+  obtain ⟨b, _, hb⟩ := happ (A N) ℓ hsum hK hr hq hℓq (hne N) (hmix N)
+  exact ⟨m + 1, Nat.succ_pos m, ℓ, hsum, hℓq, hℓ2q, b, hb⟩
 
 end IntrinsicClass
 

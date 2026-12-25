@@ -103,14 +103,14 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     \lean{MPSTensor.exists_hasComplementaryFixedPointGap_family_of_isNormal}
     \leanok
     \uses{def:normal,def:primitive_mps,def:ground_space_parent,def:gauge_phase_equiv}
-    Let $(A^i)_{i\in I}$ be normal tensors with positive bond dimensions.
-    Suppose that no two distinct blocks are related by a virtual gauge
-    and a nonzero complex scalar. Then there are tensors $(B^i)_{i\in I}$
-    of the same respective bond dimensions and positive definite matrices
-    $\rho_i$ such that each $B^i$ is primitive and trace preserving,
-    $\rho_i$ is its fixed point, and $G_L(A^i)=G_L(B^i)$ for every
-    $i$ and every length $L$. The tensors $B^i$ remain pairwise inequivalent
-    under a virtual gauge and a nonzero scalar.
+    Let $(A^i)_{i\in I}$ be tensors with positive bond dimensions, normal in
+    the sense of Definition~\ref{def:normal}. Then there are tensors
+    $(B^i)_{i\in I}$ of the same respective bond dimensions and positive
+    definite matrices $\rho_i$ such that each $B^i$ is primitive and trace
+    preserving, $\rho_i$ is its fixed point, $B^i$ is related to $A^i$ by a
+    virtual gauge and a nonzero scalar, and $G_L(A^i)=G_L(B^i)$ for every $i$
+    and every length $L$. In particular, if no two of the $A^i$ are related by
+    a virtual gauge and a nonzero scalar, then no two of the $B^i$ are.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -118,9 +118,10 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     Lemma~\ref{thm:normalized_primitive_gauge} normalizes each block
     independently via a nonzero rescaling and virtual gauge that leave its local
     ground spaces unchanged. Thus $B^{i,a}=\zeta_iX_iA^{i,a}X_i^{-1}$ for every
-    physical index $a$, with $\zeta_i\ne0$ and $X_i$ invertible. A relation
-    $B^{i,a}=\zeta YB^{j,a}Y^{-1}$ with $\zeta\ne0$ and $Y$ invertible would give a
-    relation of the same kind between $A^i$ and $A^j$, contrary to the hypothesis.
+    physical index $a$, with $\zeta_i\ne0$ and $X_i$ invertible. For $i\ne j$,
+    a relation $B^{i,a}=\zeta YB^{j,a}Y^{-1}$ with $\zeta\ne0$ and $Y$
+    invertible would give a relation of the same kind between $A^i$ and $A^j$,
+    which gives the last claim.
 \end{proof}
 
 \begin{lemma}[Block sums with equal block ground spaces]
@@ -163,7 +164,9 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     This is the gap assertion of
     \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix}, at the interaction
     ranges of the intersection argument; shorter ranges are discussed in
-    \cite{gap:cpgsv21_short_range_parent_gap}.
+    \cite{gap:cpgsv21_short_range_parent_gap}. For every other positive
+    interaction with the same kernel the uniform gap follows by
+    Lemma~\ref{thm:positive-parent-interaction-uniform-gap}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:block_strict_open_windows,lem:pgvwc07_block_tuple_span,thm:normal_blocks_simultaneous_span}
@@ -228,19 +231,24 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     blocks.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:pgvwc07_trace_decompositions_from_block_restrictions,lem:blockwise_boundary_compatibility_from_traces,lem:left_boundary_summands_mem_block_ground_spaces,thm:block_injective_of_word_tuple_span}
-    A vector $\psi$ in the intersection is
+    \uses{thm:joint_ground_space_intersection_middle_independence,lem:product_span_block_image_direct_sum,thm:block_injective_of_word_tuple_span}
+    The spaces $G_n(A^j)$ are independent by
+    Lemma~\ref{lem:product_span_block_image_direct_sum}. By
+    Lemma~\ref{thm:joint_ground_space_intersection_middle_independence} it suffices to
+    treat one block $A=A^j$, whose words of length $n$ span the full matrix algebra. A
+    vector $\psi$ in the intersection for this block is
     \begin{align}
-        \psi(a\,w\,b) & =\sum_j\tr(A^{j,w}A^{j,b}C^j_a)
-        =\sum_j\tr(A^{j,w}D^j_bA^{j,a}) \notag
+        \psi(a\,w\,b) & =\tr(A^wA^bC_a)
+        =\tr(A^wD_bA^a) \notag
     \end{align}
-    for letters $a,b$, words $w$ of length $n$ and matrices $C^j_a,D^j_b$. The word
-    tuples of length $n$ separate the blocks, so $A^{j,b}C^j_a=D^j_bA^{j,a}$. The
-    words of length $n$ in $A^j$ span the full matrix algebra, so there are $R^j_b$
-    with $\sum_bR^j_bA^{j,b}=\Id$. Put $X^j=\sum_bR^j_bD^j_b$. Then
-    $C^j_a=\sum_bR^j_bA^{j,b}C^j_a=X^jA^{j,a}$, and
-    $\psi(a\,w\,b)=\sum_j\tr(A^{j,a}A^{j,w}A^{j,b}X^j)$ lies in $\mathcal S_{n+2}$.
-    The other inclusion is immediate.
+    for letters $a,b$, words $w$ of length $n$ and matrices $C_a,D_b$, so
+    $A^bC_a=D_bA^a$. There are matrices $R_b$ with $\sum_bR_bA^b=\Id$. Put
+    $X=\sum_bR_bD_b$. Then $C_a=\sum_bR_bA^bC_a=XA^a$, and
+    $\psi(a\,w\,b)=\tr(A^aA^wA^bX)$ lies in $G_{n+2}(A)$. The other inclusion is
+    immediate.
+
+    The proof of \cite[Theorem~12]{PerezGarcia2007Matrix} compares the boundary matrices of
+    all blocks at once; here the blocks are separated first.
 \end{proof}
 
 \begin{lemma}[Periodic ground space at simultaneous block injectivity]

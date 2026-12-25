@@ -596,163 +596,99 @@ theorem clusterPrefixSegmentSum_succ {N q r : ℕ}
       refine Finset.sum_eq_zero fun F hF ↦ ?_
       dsimp only [term]
       exact ite_eq_right fun hcond ↦ hστ (hcond v₀ (Nat.lt_succ_self m) (hnotMemSm F hF))
-  · let segAt (ℓ : ℕ) (hℓ : 2 ≤ ℓ ∧ ℓ ≤ r ∧ ℓ ≤ m + 1) : ClusterSegment N r :=
-      ⟨m + 1 - ℓ, ℓ, hℓ.1, hℓ.2.1, by omega⟩
-    let L := (Finset.Icc 2 r).filter fun ℓ ↦ ℓ ≤ m + 1
-    have hL : (∑ ℓ ∈ Finset.Icc 2 r,
-        if hℓ : 2 ≤ ℓ ∧ ℓ ≤ r ∧ ℓ ≤ m + 1 then
-          clusterPrefixSegmentSum (r := r) h hs β σ τ (m + 1 - ℓ) *
-            clusterSegmentReducedOp h hs (segAt ℓ hℓ) β
-              (σ ∘ (segAt ℓ hℓ).window) (τ ∘ (segAt ℓ hℓ).window)
-        else 0) =
-        ∑ t ∈ L.sigma (fun ℓ ↦ S (m + 1 - ℓ)),
-          if hℓ : 2 ≤ t.1 ∧ t.1 ≤ r ∧ t.1 ≤ m + 1 then
-            term (m + 1 - t.1) t.2 *
-              clusterSegmentReducedOp h hs (segAt t.1 hℓ) β
-                (σ ∘ (segAt t.1 hℓ).window) (τ ∘ (segAt t.1 hℓ).window)
-          else 0 := by
-      have hsig := Finset.sum_sigma' L (fun ℓ ↦ S (m + 1 - ℓ))
-        (fun ℓ F' ↦ if hℓ : 2 ≤ ℓ ∧ ℓ ≤ r ∧ ℓ ≤ m + 1 then
-          term (m + 1 - ℓ) F' *
-            clusterSegmentReducedOp h hs (segAt ℓ hℓ) β
-              (σ ∘ (segAt ℓ hℓ).window) (τ ∘ (segAt ℓ hℓ).window)
-        else 0)
-      rw [← hsig]
-      rw [← Finset.sum_subset (Finset.filter_subset (fun ℓ ↦ ℓ ≤ m + 1) (Finset.Icc 2 r))]
-      · refine Finset.sum_congr rfl fun ℓ hℓmem ↦ ?_
-        have hℓ : 2 ≤ ℓ ∧ ℓ ≤ r ∧ ℓ ≤ m + 1 :=
-          ⟨(Finset.mem_Icc.mp (Finset.mem_filter.mp hℓmem).1).1,
-           (Finset.mem_Icc.mp (Finset.mem_filter.mp hℓmem).1).2,
-           (Finset.mem_filter.mp hℓmem).2⟩
-        rw [dite_eq_left hℓ, clusterPrefixSegmentSum, Finset.sum_mul]
-        exact Finset.sum_congr rfl fun F' _ ↦ by rw [dite_eq_left hℓ]
-      · intro ℓ hℓmem hnot
-        exact dite_eq_right fun h' ↦ hnot (Finset.mem_filter.mpr ⟨hℓmem, h'.2.2⟩)
-    rw [hL]
-    have hLmem : ∀ {ℓ F'}, Sigma.mk ℓ F' ∈ L.sigma (fun ℓ ↦ S (m + 1 - ℓ)) →
-        (2 ≤ ℓ ∧ ℓ ≤ r ∧ ℓ ≤ m + 1) ∧ IsDisjointSegmentFamily F' ∧
-          ∀ I ∈ F', I.start + I.width ≤ m + 1 - ℓ := by
-      intro ℓ F' ht
-      obtain ⟨hℓmem, hF'mem⟩ := Finset.mem_sigma.mp ht
-      dsimp only at hℓmem hF'mem
-      exact ⟨⟨(Finset.mem_Icc.mp (Finset.mem_filter.mp hℓmem).1).1,
-        (Finset.mem_Icc.mp (Finset.mem_filter.mp hℓmem).1).2, (Finset.mem_filter.mp hℓmem).2⟩,
-        (Finset.mem_filter.mp hF'mem).2⟩
-    have hEndOf : ∀ {F} (_hF : F ∈ S (m + 1)) {I} (_hIF : I ∈ F) (_hv : v₀ ∈ I.sites),
-        I.start + I.width = m + 1 := fun {_} hF {I} hIF hv ↦ by
-      have := (Finset.mem_filter.mp hF).2.2 I hIF
-      have := (ClusterSegment.mem_sites.mp hv).2
-      dsimp [v₀] at this; omega
-    symm
-    refine Finset.sum_nbij'
-      (fun t : (ℓ : ℕ) × Finset (ClusterSegment N r) ↦
-        if hℓ : 2 ≤ t.1 ∧ t.1 ≤ r ∧ t.1 ≤ m + 1 then insert (segAt t.1 hℓ) t.2 else ∅)
-      (fun F ↦
-        if hex : ∃ I ∈ F, v₀ ∈ I.sites then
-          Sigma.mk hex.choose.width (F.erase hex.choose)
-        else Sigma.mk 0 ∅) ?_ ?_ ?_ ?_ ?_
-    · rintro ⟨ℓ, F'⟩ ht
-      obtain ⟨hℓ, hF'disj, hF'le⟩ := hLmem ht
-      rw [dite_eq_left hℓ]
-      have hIdisj : ∀ J ∈ F', Disjoint (segAt ℓ hℓ).sites J.sites := fun J hJ ↦
-        Finset.disjoint_left.mpr fun v hvI hvJ ↦ by
+  · -- A family covering the last site contains exactly one segment that ends there.
+    let E : Finset (ClusterSegment N r) := Finset.univ.filter fun I ↦ I.start + I.width = m + 1
+    have hv₀ {I : ClusterSegment N r} (hI : I ∈ E) : v₀ ∈ I.sites := by
+      have := (Finset.mem_filter.mp hI).2
+      have := I.two_le_width
+      exact ClusterSegment.mem_sites.mpr (by dsimp [v₀]; omega)
+    have hone {F} (hF : F ∈ (S (m + 1)).filter fun F ↦ ¬ v₀ ∉ F.biUnion ClusterSegment.sites) :
+        term (m + 1) F = ∑ I ∈ E.filter (· ∈ F), term (m + 1) F := by
+      obtain ⟨hFS, hF⟩ := Finset.mem_filter.mp hF
+      obtain ⟨hdisj, hle⟩ := (Finset.mem_filter.mp hFS).2
+      obtain ⟨I, hI, hvI⟩ := Finset.mem_biUnion.mp (not_not.mp hF)
+      have hIE : I ∈ E := by
+        have := hle I hI
+        have := (ClusterSegment.mem_sites.mp hvI).2
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp [v₀] at this; omega⟩
+      have hsing : E.filter (· ∈ F) = {I} := by
+        refine Finset.eq_singleton_iff_unique_mem.mpr ⟨Finset.mem_filter.mpr ⟨hIE, hI⟩,
+          fun J hJ ↦ ?_⟩
+        obtain ⟨hJE, hJ⟩ := Finset.mem_filter.mp hJ
+        by_contra hne
+        exact Finset.disjoint_left.mp (hdisj hJ hI hne) (hv₀ hJE) hvI
+      rw [hsing, Finset.sum_singleton]
+    -- Removing that segment leaves a family below its first site.
+    have herase (I : ClusterSegment N r) (hI : I ∈ E) :
+        ∑ F ∈ (S (m + 1)).filter (I ∈ ·), term (m + 1) F =
+          clusterPrefixSegmentSum (r := r) h hs β σ τ I.start *
+            clusterSegmentReducedOp h hs I β (σ ∘ I.window) (τ ∘ I.window) := by
+      have hend := (Finset.mem_filter.mp hI).2
+      have hnot {F} (hF : F ∈ S I.start) : I ∉ F := fun hmem ↦ by
+        have := (Finset.mem_filter.mp hF).2.2 I hmem
+        have := I.two_le_width
+        omega
+      rw [clusterPrefixSegmentSum, Finset.sum_mul]
+      refine Finset.sum_nbij' (Finset.erase · I) (insert I) (fun F hF ↦ ?_) (fun F hF ↦ ?_)
+        (fun F hF ↦ Finset.insert_erase (Finset.mem_filter.mp hF).2)
+        (fun F hF ↦ Finset.erase_insert (hnot hF)) fun F hF ↦ ?_
+      · obtain ⟨hFS, hIF⟩ := Finset.mem_filter.mp hF
+        obtain ⟨hdisj, hle⟩ := (Finset.mem_filter.mp hFS).2
+        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, hdisj.mono (Finset.erase_subset _ _),
+          fun J hJ ↦ ?_⟩
+        obtain ⟨hne, hJ⟩ := Finset.mem_erase.mp hJ
+        have := hle J hJ
+        have := J.two_le_width
+        by_contra hgt
+        obtain ⟨v, hv⟩ : ∃ v : Fin (N + 1), v.val = J.start + J.width - 1 := ⟨⟨_, by omega⟩, rfl⟩
+        exact Finset.disjoint_left.mp (hdisj hJ hIF hne) (ClusterSegment.mem_sites.mpr
+          (by omega)) (ClusterSegment.mem_sites.mpr (by omega : I.start ≤ v.val ∧ _))
+      · obtain ⟨hdisj, hle⟩ := (Finset.mem_filter.mp hF).2
+        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_,
+          Finset.forall_mem_insert _ _ _ |>.mpr ⟨hend.le, fun J hJ ↦ ?_⟩⟩,
+          Finset.mem_insert_self _ _⟩
+        · rw [IsDisjointSegmentFamily, Finset.coe_insert]
+          have : Std.Symm fun I J : ClusterSegment N r ↦ Disjoint I.sites J.sites :=
+            ⟨fun _ _ h ↦ h.symm⟩
+          refine hdisj.insert_of_symm fun J hJ _ ↦ Finset.disjoint_left.mpr fun v hvI hvJ ↦ ?_
+          have := hle J hJ
           have := (ClusterSegment.mem_sites.mp hvI).1
           have := (ClusterSegment.mem_sites.mp hvJ).2
-          have := hF'le J hJ; dsimp [segAt] at *; omega
-      refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩, ?_⟩
-      · intro I hI J hJ hne
-        simp only [Finset.mem_coe, Finset.mem_insert] at hI hJ
-        rcases hI with rfl | hI <;> rcases hJ with rfl | hJ
-        · exact absurd rfl hne
-        · exact hIdisj J hJ
-        · exact (hIdisj I hI).symm
-        · exact hF'disj hI hJ hne
-      · intro J hJ
-        rcases Finset.mem_insert.mp hJ with rfl | hJ
-        · dsimp [segAt]; omega
-        · exact (hF'le J hJ).trans (by omega)
-      · rw [not_not]
-        exact Finset.mem_biUnion.mpr ⟨segAt ℓ hℓ, Finset.mem_insert_self _ _,
-          ClusterSegment.mem_sites.mpr (by dsimp [segAt, v₀]; omega)⟩
-    · intro F hF
-      have hFmem := Finset.mem_filter.mp hF
-      have hF' := (Finset.mem_filter.mp hFmem.1).2
-      have hex : ∃ I ∈ F, v₀ ∈ I.sites := Finset.mem_biUnion.mp (not_not.mp hFmem.2)
-      rw [dite_eq_left hex]
-      set I := hex.choose
-      have hIF : I ∈ F := hex.choose_spec.1
-      have hIend : I.start + I.width = m + 1 := hEndOf hFmem.1 hIF hex.choose_spec.2
-      refine Finset.mem_sigma.mpr ⟨by
-        dsimp only
-        exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨I.two_le_width, I.width_le⟩, by omega⟩,
-        by
-        dsimp only
-        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-          hF'.1.mono (Finset.coe_subset.mpr (Finset.erase_subset _ _)), fun J hJ ↦ ?_⟩
-        have hJF := Finset.mem_of_mem_erase hJ
-        have hdisj := hF'.1 hIF hJF (Finset.ne_of_mem_erase hJ).symm
-        have hJle := hF'.2 J hJF
-        by_contra hgt; push Not at hgt
-        have hJlast : ⟨J.start + J.width - 1, by omega⟩ ∈ I.sites ∩ J.sites := by
-          rw [Finset.mem_inter, ClusterSegment.mem_sites, ClusterSegment.mem_sites]
-          dsimp only; have := J.two_le_width; omega
-        exact Finset.notMem_empty _ (Finset.disjoint_iff_inter_eq_empty.mp hdisj ▸ hJlast)⟩
-    · rintro ⟨ℓ, F'⟩ ht
-      obtain ⟨hℓ, _, hF'le⟩ := hLmem ht
-      dsimp only
-      rw [dite_eq_left hℓ]
-      have hex : ∃ I ∈ insert (segAt ℓ hℓ) F', v₀ ∈ I.sites :=
-        ⟨segAt ℓ hℓ, Finset.mem_insert_self _ _,
-          ClusterSegment.mem_sites.mpr (by dsimp [segAt, v₀]; omega)⟩
-      rw [dite_eq_left hex]
-      have hnotMem : segAt ℓ hℓ ∉ F' := fun hmem ↦ by
-        have := hF'le _ hmem; dsimp [segAt] at this; omega
-      have hchoose : hex.choose = segAt ℓ hℓ := by
-        rcases Finset.mem_insert.mp hex.choose_spec.1 with h1 | h2
-        · exact h1
-        · have := hF'le _ h2; have := (ClusterSegment.mem_sites.mp hex.choose_spec.2).2
-          dsimp [v₀] at this; omega
-      rw [hchoose, Finset.erase_insert hnotMem]
-    · intro F hF
-      have hFmem := Finset.mem_filter.mp hF
-      have hex : ∃ I ∈ F, v₀ ∈ I.sites := Finset.mem_biUnion.mp (not_not.mp hFmem.2)
-      rw [dite_eq_left hex]
-      set I := hex.choose
-      have hIF : I ∈ F := hex.choose_spec.1
-      have hIend : I.start + I.width = m + 1 := hEndOf hFmem.1 hIF hex.choose_spec.2
-      have hℓ : 2 ≤ I.width ∧ I.width ≤ r ∧ I.width ≤ m + 1 :=
-        ⟨I.two_le_width, I.width_le, by omega⟩
-      dsimp only
-      have hIeq : segAt I.width hℓ = I := ClusterSegment.ext (by dsimp [segAt]; omega) rfl
-      rw [dite_eq_left hℓ, hIeq, Finset.insert_erase hIF]
-    · rintro ⟨ℓ, F'⟩ ht
-      obtain ⟨hℓ, _, hF'le⟩ := hLmem ht
-      have hnotMem : segAt ℓ hℓ ∉ F' := fun hmem ↦ by
-        have := hF'le _ hmem; dsimp [segAt] at this; omega
-      dsimp only
-      rw [dite_eq_left hℓ, dite_eq_left hℓ]
-      have hiff :
-          (∀ v : Fin (N + 1), v.val < m + 1 - ℓ →
-              v ∉ F'.biUnion ClusterSegment.sites → σ v = τ v) ↔
-          (∀ v : Fin (N + 1), v.val < m + 1 →
-              v ∉ (insert (segAt ℓ hℓ) F').biUnion ClusterSegment.sites → σ v = τ v) := by
-        refine ⟨fun hcond v hv hnot ↦ hcond v ?_
-          (fun hmem ↦ hnot (by rw [Finset.biUnion_insert]; exact Finset.mem_union_right _ hmem)),
-          fun hcond v hv hnot ↦ hcond v (by omega) ?_⟩
-        · by_contra hge; push Not at hge
-          apply hnot
-          rw [Finset.biUnion_insert]
-          exact Finset.mem_union_left _ (ClusterSegment.mem_sites.mpr (by dsimp [segAt]; omega))
-        · rw [Finset.biUnion_insert, Finset.mem_union]
-          rintro (hvI | hvF')
-          · have := (ClusterSegment.mem_sites.mp hvI).1; dsimp [segAt] at this; omega
-          · exact hnot hvF'
-      dsimp only [term]
-      rw [Finset.prod_insert hnotMem]
-      by_cases hcond : ∀ v : Fin (N + 1), v.val < m + 1 - ℓ →
-          v ∉ F'.biUnion ClusterSegment.sites → σ v = τ v
-      · rw [ite_eq_left hcond, ite_eq_left (hiff.mp hcond), mul_comm]
-      · rw [ite_eq_right hcond, ite_eq_right (mt hiff.mpr hcond), zero_mul]
+          omega
+        · have := hle J hJ
+          omega
+      · have hIF := (Finset.mem_filter.mp hF).2
+        dsimp only [term]
+        rw [← Finset.mul_prod_erase F _ hIF, ite_mul, zero_mul, mul_comm (Finset.prod _ _)]
+        refine if_congr ⟨fun h v hv hvn ↦ h v (by omega) fun hmem ↦ ?_,
+          fun h v hv hvn ↦ h v ?_ fun hmem ↦ hvn ?_⟩ rfl rfl
+        · obtain ⟨J, hJ, hvJ⟩ := Finset.mem_biUnion.mp hmem
+          refine hvn (Finset.mem_biUnion.mpr ⟨J, Finset.mem_erase.mpr ⟨?_, hJ⟩, hvJ⟩)
+          rintro rfl
+          have := (ClusterSegment.mem_sites.mp hvJ).1
+          omega
+        · by_contra hge
+          exact hvn (Finset.mem_biUnion.mpr ⟨I, hIF, ClusterSegment.mem_sites.mpr (by omega)⟩)
+        · exact Finset.biUnion_subset_biUnion_of_subset_left _ (Finset.erase_subset _ _) hmem
+    rw [Finset.sum_congr rfl fun F hF ↦ hone hF, Finset.sum_comm' (t' := E)
+      (s' := fun I ↦ (S (m + 1)).filter (I ∈ ·)) fun F I ↦ by
+        simp only [Finset.mem_filter]
+        exact ⟨fun ⟨⟨hF, _⟩, hI, hIF⟩ ↦ ⟨⟨hF, hIF⟩, hI⟩, fun ⟨⟨hF, hIF⟩, hI⟩ ↦
+          ⟨⟨hF, not_not.mpr (Finset.mem_biUnion.mpr ⟨I, hIF, hv₀ hI⟩)⟩, hI, hIF⟩⟩,
+      Finset.sum_congr rfl herase, ← Finset.sum_fiberwise_of_maps_to (g := ClusterSegment.width)
+        (t := Finset.Icc 2 r) fun I _ ↦ Finset.mem_Icc.mpr ⟨I.two_le_width, I.width_le⟩]
+    refine Finset.sum_congr rfl fun ℓ _ ↦ ?_
+    split_ifs with hℓ
+    · rw [Finset.sum_eq_single_of_mem ⟨m + 1 - ℓ, ℓ, hℓ.1, hℓ.2.1, by omega⟩
+        (by simp only [E, Finset.mem_filter, Finset.mem_univ, true_and, and_true]; omega)]
+      intro I hI hne
+      obtain ⟨hI, hw⟩ := Finset.mem_filter.mp hI
+      have := (Finset.mem_filter.mp hI).2
+      exact absurd (ClusterSegment.ext (by dsimp only; omega) hw) hne
+    · refine Finset.sum_eq_zero fun I hI ↦ absurd ?_ hℓ
+      obtain ⟨hIE, rfl⟩ := Finset.mem_filter.mp hI
+      have hend : I.start + I.width = m + 1 := (Finset.mem_filter.mp hIE).2
+      exact ⟨I.two_le_width, I.width_le, by omega⟩
 
 theorem clusterPrefixSegmentSum_eq_truncatedExp_apply {N q r : ℕ}
     (h : Fin N → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ)

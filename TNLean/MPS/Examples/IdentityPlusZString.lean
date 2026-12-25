@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 public import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
 public import TNLean.MPS.Examples.IdentityPlusZString.IdentityPlusZString
 public import TNLean.MPS.Examples.IdentityPlusZString.Literal
+public import TNLean.MPS.Examples.IdentityPlusZString.MaximallyMixedMarginals
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedSummary
 

@@ -54,8 +54,8 @@ Proposition 9.5:
 * `C₁ = sublinearCollarConstant q J Δ Cbox` and
   `N₁ = sublinearCollarThreshold q R J Δ Cbox (latticeTruncationRadiusConstant R J Δ 10)`
   (Proposition 9.6);
-* `C₂ = amplificationConstantExplicit q R J Δ C₀ 100` and
-  `N₂ = max (amplificationThresholdExplicit q R J Δ C₀ 100) (Exponents.collarRadiusThreshold C₂
+* `C₂ = amplificationConstant q R J Δ C₀ 100` and
+  `N₂ = max (amplificationThreshold q R J Δ C₀ 100) (Exponents.collarRadiusThreshold C₂
   1)` with `C₀ = max C₁ 1` (Proposition 10.2);
 * `C₃ = twoFamilyDecompositionConstant (2R + 11) 24 n_* c₁` at the lower scale
   `n_* = uniformAreaLawScale N₁ N₂ C₂` and the birth-separation constant
@@ -67,8 +67,8 @@ Source: proof of Theorem 1.1, `10-geometry.tex`, lines 803–857; the constant i
 noncomputable def uniformAreaLawConstantAt (q R : ℕ) (J Δ Cbox : ℝ) : ℝ :=
   let C₀ := max (sublinearCollarConstant q J Δ Cbox) 1
   let N₁ := sublinearCollarThreshold q R J Δ Cbox (latticeTruncationRadiusConstant R J Δ 10)
-  let C₂ := amplificationConstantExplicit q R J Δ C₀ 100
-  let N₂ := max (amplificationThresholdExplicit q R J Δ C₀ 100)
+  let C₂ := amplificationConstant q R J Δ C₀ 100
+  let N₂ := max (amplificationThreshold q R J Δ C₀ 100)
     (Exponents.collarRadiusThreshold C₂ 1)
   uniformAreaLawConstantOf q C₂ (twoFamilyDecompositionConstant (2 * (R : ℝ) + 11) 24
     (uniformAreaLawScale N₁ N₂ C₂) Geometry.birthTemplateSeparationConstant)
@@ -105,7 +105,7 @@ theorem uniformAreaLaw_explicit_of_le (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (h
   refine ⟨uniformAreaLawConstantOf_nonneg hq _ _, fun Λ H hH hHJ E₀ Ω hΩ hgap hspan ↦ ?_⟩
   exact regionEntropy_le_of_collar_amplification_twoFamilies_constants hq hΔ
     (sublinearCollarBound_real_of_boxEntropy_explicit (D₀ := 2 * (R : ℝ) + 11) (Ctpl := 24) q R
-      hq hJ hΔ (by linarith) le_rfl hB₀ hbox)
+      hq hΔ (by linarith) le_rfl hB₀ hbox)
     (amplificationBoundAt_explicit (J := J) (C₀ := max (sublinearCollarConstant q J Δ B) 1)
       q R hΔ (lt_max_of_lt_right one_pos) 100)
     (isTwoFamilyDecompositionConstant_twoFamilyDecompositionConstant _ _ _

@@ -127,8 +127,9 @@ supply the required positive quadratic growth.
         MPSTensor.exists_uncleWallNormSlope_pos_of_injective_perturbation}
     \leanok
     \uses{thm:uncle_wall_gram_linear_limit}
-    For a positive semidefinite stationary density, the limiting wall
-    slope is nonnegative. If $C=0$, $R\ne0$, and $\rho$ is positive
+    Under the hypotheses of Lemma~\ref{thm:uncle_wall_gram_linear_limit}, if
+    the stationary density $\rho$ is positive semidefinite, then the limiting
+    wall slope is nonnegative. If $C=0$, $R\ne0$, and $\rho$ is positive
     definite, then
     \begin{align}
         \kappa_R=c_0=\operatorname{tr}\!\left(\rho\sum_iR_iR_i^*\right)>0.
@@ -263,8 +264,7 @@ to the norm of the two-wall trial remains a further step.
 \end{lemma}
 \begin{proof}
     \leanok
-    Convergence of $\eta_n/n$ bounds the tail; increasing the constant
-    handles the finite initial segment, and $\eta_0=0$. A faithful
+    The convergent sequence $\eta_n/n$ is bounded, and $\eta_0=0$. A faithful
     density satisfies $\rho\ge cI$ for some $c>0$. Positivity of $Y_n$
     gives $\eta_n\ge c\operatorname{Re}\operatorname{tr}(Y_n)$.
     Finally, the operator norm of a positive semidefinite matrix is at

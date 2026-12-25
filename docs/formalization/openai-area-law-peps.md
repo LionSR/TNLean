@@ -30,7 +30,7 @@ Source: [Theorem 1.1 and Corollary 1.2](https://github.com/openai/math/blob/adc7
 | One term per nonempty support of graph diameter at most `R` | `AdmissibleSupport Λ R` and `ManyBody.PlaneInteraction.term` | The index is a subtype of finite supports, not a family with unrestricted multiplicity. Zero terms are allowed. |
 | Support on `X` | `ManyBody.supportedOperators (fun _ ↦ Fin q) X` | The QICLean site-operator algebra; local terms are placed with `ManyBody.place`. |
 | `h_X = h_X*` and `‖h_X‖ ≤ J` | The hypotheses `∀ X, (h.term X).IsHermitian` and `∀ X, ‖h.term X‖ ≤ J` | The norm is the Euclidean induced operator norm. |
-| `H = ∑_X h_X` | `ManyBody.Interaction.hamiltonian` | The sum is Hermitian by `ManyBody.Interaction.isHermitian_hamiltonian`. |
+| `H = ∑_X h_X` | `ManyBody.LocalInteraction.hamiltonian` | The sum is Hermitian by `ManyBody.Interaction.isHermitian_hamiltonian`. |
 | A unit ground vector at real energy `E₀` | `‖Ω‖ = 1` and `groundSpace h.hamiltonian E₀ = span {Ω}` | For `Δ > 0`, `ManyBody.isGapped_and_groundSpace_eq_span_iff` identifies these hypotheses with the printed eigen-equation and projector-gap inequality. |
 | Unique ground vector up to phase and `H − E₀I ≥ Δ(I − |Ω⟩⟨Ω|)` | `ManyBody.IsGapped h.hamiltonian E₀ Δ` with `groundSpace h.hamiltonian E₀ = span {Ω}` | For `Δ > 0` the QICLean theorem `ManyBody.isGapped_and_groundSpace_eq_span_iff` is the equivalence with the printed inequality. No gap for a restriction is assumed. |
 | Any `A ⊆ Λ` | `A : Finset (Site Λ)` after all physical data | Includes empty, full, and disconnected cuts. |
@@ -194,7 +194,7 @@ modules with prefix `Range` extend steps 1 and 2, and the theorem, to interactio
 | Area-law `eq:hamiltonian` | Model defined | None. |
 | Area-law `sec:prelim` | Proved: regional positivity, trace, purity and relabelling of the entropy (`ManyBody.regionEntropy`, QICLean) | None. |
 | Area-law `thm:area` | Proved (`uniformAreaLaw`), with the source hypotheses `q ≥ 1`, `R ≥ 0`, `J > 0`, `Δ > 0` and no assumption on the domain | None. |
-| Area-law `prop:positive` | Proved on induced lattice domains (`exists_latticePositiveConstraints`), with anchor multiplicity bounded by `card_anchor_fiber_le` | None. |
+| Area-law `prop:positive` | Proved on induced lattice domains (`latticePositiveConstraints`), with anchor multiplicity bounded by `card_anchor_fiber_le` | None. |
 | Area-law `prop:collar` | Proved (`sublinearCollarBound_real`) for every real `D₀ > 2R + 10` and `C_tpl ≥ 24`, the source's standing choices | None. |
 | Area-law `prop:amplification` | Proved (`amplificationBound`) for every gap `Δ > 0`, with `α = p/(p+1)`, `p = 10⁶` | None. |
 | Area-law `cor:rectangles` | Proved (`uniformAreaLaw_vertex_boundary_bounds`, `rectangularEntropyAreaLaw`) | None. |
@@ -222,7 +222,7 @@ hypothesis to the printed one.
 | Model: domain, range-`R` Hermitian terms, unit ground vector with projector gap, natural logarithms | `ManyBody.PlaneInteraction`, `ManyBody.IsGapped` with `groundSpace = span {Ω}`, `ManyBody.regionEntropy`; equivalence with the projector gap by `ManyBody.isGapped_and_groundSpace_eq_span_iff` | Definitions; equivalence proved. |
 | Area-law Theorem 1.1 and Corollary 1.2 | `UniformAreaLaw`, `RectangularEntropyAreaLaw` | Proved (`uniformAreaLaw`, `rectangularEntropyAreaLaw`, `uniformAreaLaw_vertex_boundary_bounds`). |
 | Proposition 2.1 at `Γ = Λ_L`, `R = 1` | `SquareEntropyAreaLaw`, `RectangularEntropyAreaLaw.squareEntropyAreaLaw`, `ManyBody.Interaction.hamiltonian_hermitianPart` | Proved (`AreaLaw.squareEntropyAreaLaw`). |
-| Positive replacement (area-law Proposition 4.3) | `exists_latticePositiveConstraints`, `card_anchor_fiber_le` | Proved; constants depend on `p, R, J, Δ` only, and `J ≥ 0` suffices. |
+| Positive replacement (area-law Proposition 4.3) | `latticePositiveConstraints`, `card_anchor_fiber_le` | Proved; constants depend on `p, R, J, Δ` only. |
 | Template (Definition 9.3) | `ManyBody.Template`, `Template.IsSeparated` (QICLean) | Definition. Polygons are read as nondegenerate ([paper-gap note](https://sirui-lu.com/QICLean/paper-gaps/oai26_nondegenerate_templates.pdf)). |
 | Sublinear collar bound (Proposition 9.6) | `SublinearCollarBound`, `sublinearCollarBound_real` | Proved for every real `D₀ > 2R + 10` and `C_tpl ≥ 24`. |
 | Amplification (Proposition 10.2) | `AmplificationBound`, `amplificationBound` | Proved. `L + 2r = o(n^β)` follows from the radius bound. The PEPS use with `A = Λ`, `M = 1` is `coarse_mutualInformation_le`. |

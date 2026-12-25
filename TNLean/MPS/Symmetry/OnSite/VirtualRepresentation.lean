@@ -196,9 +196,9 @@ gauge uniqueness gives `X₂(g⁻¹) = f(g) · X₁(g⁻¹)` for some scalar
 `f(g) ∈ ℂˣ`. Substituting into the projective multiplication law gives
 `ω₂(g,h) = f(g) * f(h) * f(g*h)⁻¹ * ω₁(g,h)`. -/
 theorem cohomologousTo_of_isInjective
-    (A : MPSTensor d D)
+    {α : Type*} [Fintype α] [DecidableEq α] (A : MPTensor α (Fin D))
     (hA : Kraus.IsInjective A)
-    (U : G →* Matrix (Fin d) (Fin d) ℂ)
+    (U : G →* Matrix α α ℂ)
     (hD : 0 < D)
     {ω₁ ω₂ : ScalarCocycle G}
     {ρ₁ : ProjectiveRepresentation (D := D) ω₁}

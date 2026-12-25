@@ -19,32 +19,27 @@ the resulting splitting decomposes any tensor into irreducible blocks.
 
 \begin{proof}
     \leanok
-    \uses{thm:samempv_unitary}
-    A unitary $U$ diagonalizes $P$; since $P^2=P$, the diagonal form of $P$
-    has only $0$- and $1$-eigenvalues, splitting the basis as $n+m=D$.
-    By Lemma~\ref{thm:samempv_unitary}, conjugating $A$ by $U$ preserves the
-    MPV family, and in this basis the relation $(\Id-P)A^iP=0$ puts each
-    conjugated letter in the upper block-triangular form
+    Let $V:\C^n\to\C^D$ and $W:\C^m\to\C^D$ be isometries with
+    $VV^\dagger=P$ and $WW^\dagger=\Id-P$; taking traces gives $n+m=D$. Put
+    $A_1^i=V^\dagger A^iV$ and $A_2^i=W^\dagger A^iW$. The relation
+    $(\Id-P)A^iP=0$ gives
     \begin{align}
-        B^i
-         & =
-        \begin{pmatrix}
-            A_1^i & *     \\
-            0     & A_2^i
-        \end{pmatrix}.
+        A^iV & =VA_1^i, & W^\dagger A^i & =A_2^iW^\dagger,
         \notag
     \end{align}
-    Since $B^{i_1}\cdots B^{i_N}$ is again upper block triangular, its trace
-    satisfies
+    and both relations pass to products. Hence
     \begin{align}
-        \tr(B^{i_1}\cdots B^{i_N})
+        \tr(A^{i_1}\cdots A^{i_N})
+         & =
+        \tr(V^\dagger A^{i_1}\cdots A^{i_N}V)
+        +\tr(W^\dagger A^{i_1}\cdots A^{i_N}W)
+        \notag \\
          & =
         \tr(A_1^{i_1}\cdots A_1^{i_N})
-        +\tr(A_2^{i_1}\cdots A_2^{i_N}).
+        +\tr(A_2^{i_1}\cdots A_2^{i_N}),
         \label{eq:canonical_two_block_trace}
     \end{align}
-    Hence the block-diagonal tensor $A_1\oplus A_2$ has the same MPV
-    coefficients as the conjugated tensor.
+    which is the MPV coefficient of $A_1\oplus A_2$.
 \end{proof}
 
 \begin{definition}[Invariant projection condition]\label{def:has_inv_proj}
@@ -98,15 +93,11 @@ the resulting splitting decomposes any tensor into irreducible blocks.
 
 \begin{proof}
     \leanok
-    \uses{thm:fp_inv_proj,thm:samempv_unitary}
+    \uses{thm:fp_inv_proj,thm:lowerzero_two_block_strict}
     The support projection $P$ of $\rho$ is neither $0$ nor $\Id$, since
     $\rho\neq0$ and $\rho$ is not positive definite.
-    Lemma~\ref{thm:fp_inv_proj} gives $(\Id-P)A^iP=0$, so a unitary
-    change of basis diagonalizing $P$ puts $A^i$ in upper-triangular block
-    form with diagonal blocks $B_{11}^i,B_{22}^i$.
-    Lemma~\ref{thm:samempv_unitary} preserves the MPV under the conjugation,
-    and the trace identity (\ref{eq:canonical_two_block_trace}) shows that
-    deleting the off-diagonal blocks preserves all MPV coefficients.
+    Lemma~\ref{thm:fp_inv_proj} gives $(\Id-P)A^iP=0$, and
+    Lemma~\ref{thm:lowerzero_two_block_strict} applies to $P$.
 \end{proof}
 
 \subsection{Iterated reduction to irreducible blocks}
@@ -134,12 +125,12 @@ of strictly smaller bond dimensions.
 
 \begin{proof}
     \leanok
-    \uses{thm:two_block_decomp}
+    \uses{thm:lowerzero_two_block_strict}
     By strong induction on $D$, if $A$ is irreducible, $r=1$ suffices. Otherwise a
-    nontrivial invariant projection $P$ gives the upper-triangular splitting of
-    Lemma~\ref{thm:two_block_decomp}; deleting the off-diagonal part preserves
-    the MPV family and yields two blocks of strictly smaller bond dimension, to
-    which the induction hypothesis applies.
+    nontrivial invariant projection $P$ gives, by
+    Lemma~\ref{thm:lowerzero_two_block_strict}, two tensors of strictly smaller
+    bond dimension whose direct sum has the same MPV family as $A$. The
+    induction hypothesis applies to both.
 
     Both~\cite[Theorem~4]{PerezGarcia2007Matrix}
     and~\cite[Section~IV.A.1]{Cirac2021Matrix} obtain the block decomposition by
@@ -252,8 +243,8 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \lean{MPSTensor.exists_cyclic_sector_decomp_after_blocking_of_TP_of_isIrreducibleFamily}
     \leanok
     \uses{def:blocked_tensor,def:same_mpv,def:transfer_map,def:left_canonical_tensor,def:irreducible_tensor}
-    Let $A$ be a left-canonical irreducible tensor. Then there is a
-    period-removing length $m\ge1$ such that $A^{[m]}$ admits:
+    Let $A$ be a left-canonical irreducible tensor of positive bond dimension.
+    Then there is a period-removing length $m\ge1$ such that $A^{[m]}$ admits:
     \begin{enumerate}
         \item left-canonical sector tensors $(C_k)_{k=1}^m$ of nonzero bond
               dimension,
@@ -294,7 +285,7 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     stated sector tensors and compression maps.
 \end{proof}
 
-\begin{lemma}[Unconditional primitive blocked sectors]%
+\begin{lemma}[Primitivity and irreducibility of the blocked sectors]%
     \label{thm:blocked_sector_unconditional}
     \lean{MPSTensor.primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking}
     \leanok
@@ -355,10 +346,11 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \lean{MPSTensor.exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducibleFamily}
     \leanok
     \uses{thm:cyclic_sector_decomp_after_blocking,thm:blocked_sector_unconditional}
-    Let $A$ be a left-canonical irreducible tensor. Then there is a period
-    $m\ge1$ and a unit-weight decomposition of $A^{[m]}$ into sector blocks
-    $(C_k)_{k=1}^m$, each of which is left-canonical, has primitive transfer map,
-    is tensor-irreducible, and has nonzero bond dimension.
+    Let $A$ be a left-canonical irreducible tensor of positive bond dimension.
+    Then there is a period $m\ge1$ and a unit-weight decomposition of $A^{[m]}$
+    into sector blocks $(C_k)_{k=1}^m$, each of which is left-canonical, has
+    primitive transfer map, is tensor-irreducible, and has nonzero bond
+    dimension.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -377,10 +369,13 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \lean{MPSTensor.afterBlocking_commonLengthCommonSectorData_of_sameMPV₂Pos}
     \leanok
     \uses{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks,def:same_mpv2_pos,thm:exists_common_blocked_cyclic_sector_family_common_multiple,thm:same_mpv2_pos_block_tensor_to_tensor_from_blocks,thm:same_mpv2_pos_to_tensor_from_blocks_block_power,thm:common_blocked_cyclic_sector_derived_properties}
-    If two tensors generate the same MPV family at every positive length, then
-    the cyclic-sector decompositions on the two sides can be expressed at one
-    common positive blocking length $p$. For every $N\ge1$ and every blocked
-    $\sigma$, each blocked tensor equals its powered nonzero part:
+    Let $A$ and $B$ generate the same MPV family at every positive length. Then
+    there are nonzero weights $\mu_j^A,\mu_k^B$, tensors $A_j,B_k$, and one
+    blocking length $p\ge1$ with the following properties. Each of $A_j^{[p]}$
+    and $B_k^{[p]}$ generates the same MPV family as a unit-weight direct sum of
+    tensors on the $p$-blocked alphabet which are left-canonical and
+    tensor-irreducible and have primitive transfer map and positive bond
+    dimension. For every $N\ge1$ and every blocked $\sigma$,
     \begin{align}
         V^{(N)}(A^{[p]})_\sigma
          & =
@@ -391,7 +386,7 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
         V^{(N)}\!\left(\bigoplus_k(\mu_k^B)^p(B_k)^{[p]}\right)_\sigma.
         \label{eq:canonical_powered_part_b}
     \end{align}
-    The two powered nonzero parts agree:
+    The two weighted direct sums agree:
     \begin{align}
         V^{(N)}\!\left(\bigoplus_j(\mu_j^A)^p(A_j)^{[p]}\right)_\sigma
          & =
@@ -449,31 +444,26 @@ sector families are placed over a common blocked alphabet.
     zero. Since $\rho>0$, the difference vanishes.
 \end{proof}
 
-\begin{lemma}[Fixed-point algebra rigidity on cyclic sectors]%
-    \label{thm:sector_fixed_point_algebra_rigidity}
-    \lean{MPSTensor.sectorFixedPointAlgebraRigidity_of_irreducible_tp}
+\begin{lemma}[Fixed points of the period power on a cyclic sector]%
+    \label{thm:sector_fixed_point_scalar}
+    \lean{MPSTensor.sector_supported_pow_fixed_eq_smul_projection}
     \leanok
-    \uses{def:irreducible_tensor,def:transfer_map}
-    Let $A$ be an irreducible MPS tensor with positive bond dimension and
-    $\sum_i(A^i)^\dagger A^i=\Id$. Let $(P_k)_{k\in\Z/m\Z}$ be orthogonal
-    projections such that
+    \uses{def:transfer_map}
+    Let $A$ be an MPS tensor with positive bond dimension,
+    $\sum_i(A^i)^\dagger A^i=\Id$, and $\E_{A^\dagger}$ irreducible. Let
+    $(P_k)_{k\in\Z/m\Z}$ be orthogonal projections such that
     \begin{align}
         \sum_kP_k & =\Id,
                   & \E_{A^\dagger}(P_{k+1}) & =P_k.
         \notag
     \end{align}
-    If $X,Y\in P_k\MN{D}P_k$ are fixed by $(\E_{A^\dagger})^m$, then
-    \begin{align}
-        \E_{A^\dagger}(XY)
-         & =\E_{A^\dagger}(X)\E_{A^\dagger}(Y).
-        \notag
-    \end{align}
+    If $X\in P_k\MN{D}P_k$ is fixed by $(\E_{A^\dagger})^m$, then $X=cP_k$ for
+    some $c\in\C$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:irreducible_unital_scalar_fixed_point}
-    Irreducibility passes to the adjoint transfer map. The cyclic relation
-    gives equality in both Kadison--Schwarz inequalities:
+    The cyclic relation gives equality in both Kadison--Schwarz inequalities:
     \begin{align}
         \E_{A^\dagger}(P_k^\dagger P_k)
          & =\E_{A^\dagger}(P_k)^\dagger\E_{A^\dagger}(P_k),
@@ -491,18 +481,16 @@ sector families are placed over a common blocked alphabet.
          & =\E_{A^\dagger}(Z)\E_{A^\dagger}(P_k).
         \notag
     \end{align}
-    If $X\in P_k\MN{D}P_k$ is fixed by
-    $(\E_{A^\dagger})^m$, then its orbit sum
+    Let $X\in P_k\MN{D}P_k$ be fixed by $(\E_{A^\dagger})^m$. Its orbit sum
     \begin{align}
         R_X & =\sum_{\ell=0}^{m-1}(\E_{A^\dagger})^\ell(X)
         \notag
     \end{align}
     is fixed by $\E_{A^\dagger}$. By
-    Lemma~\ref{thm:irreducible_unital_scalar_fixed_point}, $R_X=c\Id$.
-    Orthogonality of the cyclic sectors and the multiplicative-domain
-    identities give $X=P_kR_XP_k=cP_k$. Similarly, $Y=c'P_k$. Since
-    $\E_{A^\dagger}(P_k)=P_{k-1}$, both sides of the required identity equal
-    $cc'P_{k-1}$.
+    Lemma~\ref{thm:irreducible_unital_scalar_fixed_point}, $R_X=c\Id$. By the
+    identities above, $(\E_{A^\dagger})^\ell(X)$ is supported on the sector
+    $k-\ell$, so the compression to $P_k$ keeps only the term $\ell=0$, and
+    $X=P_kR_XP_k=cP_k$.
 \end{proof}
 
 \begin{lemma}[Sector irreducibility for the adjoint blocked map]%
@@ -517,14 +505,13 @@ sector families are placed over a common blocked alphabet.
     of $(\E_{A^\dagger})^m$ to each corner $P_u\MN{D}P_u$ is irreducible.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The unital adjoint transfer permutes the cyclic projections, so each
-    lies in its multiplicative domain. A fixed subprojection of the $m$-step
-    map in one corner lies in the corner fixed-point algebra. Its cyclic
-    translates give mutually orthogonal projections whose sum is fixed by
-    the one-step map. Irreducibility forces the sum to be zero or the
-    identity. Compression to the original corner gives the conclusion.
+\begin{proof}\leanok
+    \uses{thm:adjoint_corner_fixed_of_preserved,thm:sector_fixed_point_scalar}
+    Let $Q\le P_u$ be an orthogonal projection whose corner is preserved by
+    $(\E_{A^\dagger})^m$. By
+    Lemma~\ref{thm:adjoint_corner_fixed_of_preserved}, $Q$ is fixed by this
+    map, so $Q=cP_u$ by Lemma~\ref{thm:sector_fixed_point_scalar}. Since
+    $Q^2=Q$, either $Q=0$ or $Q=P_u$.
 \end{proof}
 
 \begin{definition}[Primitive irreducible cyclic-sector decomposition]%

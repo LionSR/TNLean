@@ -262,14 +262,15 @@ outer sample.
         \item Resize (lines 529--541): $g_{\rm old}=g_{\rm new}$ is a reading of a guide
               uniform on $N$-blocks, only the hole at one grid corner
               changes, all hole radii are at most $R$, and $4R+3u<N$.
-        \item Local rewrite, such as a point treatment (lines 481--505):
-              $g_{\rm old}=g_{\rm new}$ outside a closed sup ball of radius $\rho_0$ about $Q_0$, the affected
-              holes lie within $\rho_1$ of $Q_0$ and the untouched ones at
-              distance at least $\rho_2$, with
-              $\max(\rho_0,\rho_1+2r)+3u+4r<\rho_2$. For the point treatment or its removal at
+        \item Local rewrite near a bounded set $B$ (lines 481--541):
+              $g_{\rm old}=g_{\rm new}$ at distance more than $\rho$ from $B$, the hole
+              radii are at most $R$, the affected
+              holes lie within $\rho_1$ of $B$ and the untouched ones, the same in the two frames, at
+              distance at least $\rho_2$ from $B$, with $\rho_1+2R\le\rho$ and
+              $\rho+3u+2R<\rho_2$. For the point treatment or its removal at
               a grid corner $Q_0$ of a repainted block of side $n$, every true vertex of
               a treated guide lies within $t$ of $Q_0$ or at distance at least $n-t$
-              from $Q_0$, so $(\rho_0,\rho_1,\rho_2)=(t,t,n-t)$ applies whenever
+              from $Q_0$, so $B=\{Q_0\}$, $R=r$ and $(\rho,\rho_1,\rho_2)=(t+2r,t,n-t)$ apply whenever
               $2t+6r+3u<n$.
     \end{enumerate}
     In each case the two-owner condition for footprints of
@@ -280,9 +281,11 @@ outer sample.
 
 \begin{proof}\leanok
     By Lemma~\ref{lem:peps_dyadic_sampled_guides}, readings of two guides differ only in the closure of the set where the
-    guides differ, so the owner changes only on the closed block $S$ or the closed ball of radius $\rho_0$. The net covers that set and the affected
-    outer holes. Each outer patch square lies within $3u$ of the covered set,
-    while every untouched hole is at distance at least $n$, $N$ or $\rho_2$, ensuring disjointness from untouched outer holes. The two-owner condition applies because
+    guides differ, so the owner changes only on the closed block $S$ in item~1, and only within $t$ of $Q_0$ for a point treatment; it does not change in item~2.
+    All three items are local rewrites: item~1 has $B=S$ and $(\rho,\rho_1,\rho_2)=(2r,0,n)$, and item~2 has $B$ the resized corner and
+    $(\rho,\rho_1,\rho_2)=(2R,0,N)$. For a local rewrite the net covers the points within $\rho$ of $B$, which contain the
+    outer squares of the affected holes. Each outer patch square lies within $\rho+3u$ of $B$,
+    while every untouched hole is at distance at least $\rho_2$, ensuring disjointness from untouched outer holes. The two-owner condition applies because
     every hole center near the event belongs to the frame, and any
     point within $n$ of $S$ lies in one of the nine surrounding blocks by Lemma~\ref{thm:peps_dyadic_block_index_near}.
 \end{proof}
@@ -299,7 +302,7 @@ outer sample.
     Fix the constants in the order of~\cite[Section~7]{OpenAI2026PolynomialPEPS},
     \texttt{06-geometry.tex}, lines 559--570: given the clearance constant $a_0$, choose $K_0\ge20$, then $\epsilon_0>0$ with
     $2\epsilon_0(a_0+1)\le a_0/2$, then $\nu>0$ with $2\epsilon_0+3\nu<1$, then
-    $0<a\le a_0/2$, then $D>0$, and finally $B_0\ge K_0D$; any further bounds on each constant depending only on earlier constants in this chain can be satisfied simultaneously.
+    $0<a\le a_0/2$, then $D>0$, and finally $B_0\ge K_0D$.
 
     Let $t=D\log L$ with $L\ge2$, $r=h_n=\epsilon_0\min(n,t)$, $u=\nu s/2$ (so $2u=\nu s$), and
     $b=\max\bigl(18,\lceil((4+8\epsilon_0+2\nu)/\nu+1)^2\rceil\bigr)$. Then
@@ -317,7 +320,7 @@ outer sample.
 \end{lemma}
 
 \begin{proof}\leanok
-    Taking $K_0,B_0$ as the maxima of the prescribed lower bounds and $\epsilon_0,\nu,a$ as the minima of the prescribed upper bounds satisfies the chain. Since $h_n\le\epsilon_0n$,
+    Since $h_n\le\epsilon_0n$,
     $h_n\le\epsilon_0t$, and $2\epsilon_0+3\nu<1$, we have
     $3u+4r\le(3\nu/2+4\epsilon_0)n<n$ and $4R+3u\le(4\epsilon_0+3\nu/2)N<N$. For $n>K_0t\ge20t$, $(2+6\epsilon_0+3\nu/2)t<20t<n$. Each patch count is at most $((4+8\epsilon_0+2\nu)/\nu+1)^2\le b$, and $2h_n\le t\le K_0t\le B_0\log L$ as well as $\nu s\le K_0t\le B_0\log L$.
 \end{proof}

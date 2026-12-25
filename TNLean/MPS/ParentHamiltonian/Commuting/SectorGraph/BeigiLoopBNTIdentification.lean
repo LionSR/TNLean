@@ -397,7 +397,7 @@ private theorem BeigiSectorGraphData.eventually_mpvState_mem_span_normalizedMini
     rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_ker, Submodule.mem_map]
     refine ⟨(mpv B : NSiteSpace (Fin d) N), ?_, rfl⟩
     rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
-      ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+      ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
     apply Finset.sum_eq_zero
     intro i _hi
     exact parentRingInteraction_term_mulVec_mpv B 2 N i
@@ -476,9 +476,9 @@ one-sector case \(g=1\), for which a source-level proof need not use Beigi's
 finite-degeneracy classification. The present formal proof nevertheless uses the finite
 sector graph and its loop-span theorem as an intermediate route to the gauge-phase match.
 The familywise theorem below proves the multi-sector case for the
-multiplicity-one, unit-weight basis direct sum. The unrestricted repeated-copy
-and raw-weight canonical-form case remains unproved.
-This restriction is documented in `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
+multiplicity-one, unit-weight basis direct sum, and
+`IsBNTSectorPresentation.hasNNCPHGroundSpaces_iff_isTransferIdempotent` the case of repeated
+copies and arbitrary weights; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 -/
 theorem nncph_implies_rfp
     (B : MPSTensor d D) [NeZero D]
@@ -532,8 +532,9 @@ at line 1307; Beigi, J. Phys. A 45 (2012) 025306, Sections III--IV.
 
 **Scope restriction (multiplicity-one unit-weight representative):** This
 proves the reverse implication for `directSumTensor P.basis`, containing one
-unit-weight copy of each distinct BNT basis sector. It does not prove the
-printed theorem for arbitrary raw weights or repeated copies. Documented in
+unit-weight copy of each distinct BNT basis sector. Arbitrary weights and
+repeated copies reduce to this case, since they do not change the parent
+ground spaces; see
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
 theorem isTransferIdempotent_basisDirectSum_of_hasNNCPHGroundSpaces
     (hCF : IsLeftCanonicalBNTPresentation P)

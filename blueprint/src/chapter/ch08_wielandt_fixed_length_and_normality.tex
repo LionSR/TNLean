@@ -133,12 +133,70 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
     positive-length propagation at each step gives $S_{L+k}(A)=\MN{D}$.
 \end{proof}
 
+\begin{lemma}[Rescaling invariance of block injectivity and normality]
+    \label{thm:normality_rescaling_invariance}
+    \lean{MPSTensor.wordSpan_smul_eq, MPSTensor.isNBlkInjective_smul_iff,
+        MPSTensor.isNormal_smul_iff}
+    \leanok
+    \uses{def:word_span,def:l_blk_injective,def:normal}
+    Let $\zeta\neq0$ and let $A$ be a tensor.  For every $N$ the length-$N$
+    word spans of $A$ and of $\zeta A$ agree, so $\zeta A$ is $N$-block
+    injective exactly when $A$ is, and $\zeta A$ is normal exactly when $A$ is.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:eval_word_smul}
+    Every length-$N$ word of $\zeta A$ is the corresponding word of $A$
+    multiplied by $\zeta^{N}$, and $\zeta^{N}$ is invertible, so each span
+    contains the other.
+\end{proof}
+
+\begin{lemma}[A normal tensor has a nonzero matrix]
+    \label{thm:normal_tensor_nonzero_matrix}
+    \lean{MPSTensor.exists_apply_ne_zero_of_isNormal}
+    \leanok
+    \uses{def:normal}
+    Let $D>0$ and let $A$ be a normal tensor.  Then $A^i\neq0$ for at least
+    one $i$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:l_blk_injective}
+    If every $A^i$ vanished, then every word of positive length would vanish,
+    so the span of the length-$N$ words would be $\{0\}$ for the length $N>0$
+    at which $A$ is block injective.  That span is $\MN{D}$, which contains
+    $\Id\neq0$ because $D>0$.
+\end{proof}
+
+\begin{lemma}[Normality alone gives an irreducible tensor]
+    \label{thm:normal_irreducible_tensor}
+    \lean{MPSTensor.isIrreducibleFamily_of_isNormal}
+    \leanok
+    \uses{def:normal,def:has_inv_proj,def:irreducible_tensor}
+    Let $A$ be a normal tensor, with no normalization imposed on $A$.  Then
+    $A$ has no nontrivial invariant projection, so $A$ is
+    irreducible in the sense of Definition~\ref{def:irreducible_tensor}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:paper_primitive_of_full_kraus_rank}
+    By Lemma~\ref{thm:paper_primitive_of_full_kraus_rank}, the words of one
+    positive length $N$ applied to a nonzero $\varphi$ span $\C^D$.
+    A subspace invariant under all matrices
+    of $A$ and containing a nonzero vector therefore contains the span of the
+    images of that vector, namely all of $\C^D$; so no invariant projection is
+    nontrivial.
+\end{proof}
+
 \begin{theorem}[Equivalent forms of normality]
     \label{thm:normality_equivalent_forms}
     \lean{MPSTensor.isNBlkInjective_pow_four_of_isNormal,
         MPSTensor.normality_tfae}
     \leanok
-    \uses{def:normal,def:l_blk_injective,thm:normalized_primitive_gauge,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:normality_rescaling_invariance,lem:gauge_invariance_block_injective,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    \uses{def:normal,def:l_blk_injective,thm:normal_irreducible_tensor,thm:normal_tensor_nonzero_matrix,thm:tp_data_irreducible,thm:gauge_invariance_normal,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:normality_rescaling_invariance,lem:gauge_invariance_block_injective,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
     Let $A$ be an MPS tensor with bond dimension $D>0$; no normalization is
     assumed. The following are equivalent:
     \begin{enumerate}
@@ -151,10 +209,13 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}
     \leanok
-    \uses{thm:normalized_primitive_gauge,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:normality_rescaling_invariance,lem:gauge_invariance_block_injective,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    For (1)$\Rightarrow$(3), a nonzero rescaling of $A$ is gauge equivalent to a
-    left-canonical normal tensor (Lemma~\ref{thm:normalized_primitive_gauge}),
-    which is $D^4$-block injective by
+    \uses{thm:normal_irreducible_tensor,thm:normal_tensor_nonzero_matrix,thm:tp_data_irreducible,thm:gauge_invariance_normal,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:normality_rescaling_invariance,lem:gauge_invariance_block_injective,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    For (1)$\Rightarrow$(3), $A$ is irreducible by
+    Lemma~\ref{thm:normal_irreducible_tensor} and has a nonzero matrix by
+    Lemma~\ref{thm:normal_tensor_nonzero_matrix}, so
+    Lemma~\ref{thm:tp_data_irreducible} makes a nonzero multiple of $A$ gauge
+    equivalent to a left-canonical tensor $B$. Rescaling and gauging preserve
+    normality, so $B$ is normal, hence $D^4$-block injective by
     Theorem~\ref{thm:exact_pow_four_block_injectivity_normal_left_canonical};
     block injectivity is invariant under the gauge and the rescaling.
     Positive-length propagation gives (3)$\Rightarrow$(2), and (2)$\Rightarrow$(1)
@@ -177,26 +238,6 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
     By induction on $m$, Lemma~\ref{thm:word_span_add_exact} gives
     $S_{mN+N}(A)=S_{mN}(A)S_N(A)$, and the product of the full matrix
     algebra with itself is again the full matrix algebra.
-\end{proof}
-
-\begin{lemma}[Common exact block-injectivity length]
-    \label{thm:common_exact_block_injectivity_normal_left_canonical}
-    \lean{MPSTensor.%
-        exists_common_isNBlkInjective_of_isNormal_leftCanonical}
-    \leanok
-    \uses{def:l_blk_injective,def:normal,thm:bounded_injective_blocking_normal_left_canonical,thm:exact_block_injectivity_positive_multiple}
-    Let $(A_j)_{j=1}^g$ be a finite family of positive-bond-dimension,
-    left-canonical normal tensors. There is a positive integer $L$ such that
-    every $A_j$ is $L$-block injective.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:exact_block_injectivity_positive_multiple}
-    Applying
-    Lemma~\ref{thm:bounded_injective_blocking_normal_left_canonical} to each
-    block yields a positive block-injectivity length per block; the product of
-    these finitely many positive lengths is a common positive multiple, and
-    exact block injectivity persists under positive multiples.
 \end{proof}
 
 \begin{corollary}[Uniform injective blocking for finite normal families]%
@@ -672,8 +713,7 @@ to the fixed-point projection, without requiring an identity element in $S_1(A)$
     Corresponding to \cite[Proposition~3(c)]{Sanz2010Quantum}, with
     irreducibility recorded explicitly, if $A$ is a primitive MPS
     tensor with positive-definite fixed point~$\rho$, then $\E_A$ is
-    irreducible, the fixed point $\rho$ is positive definite, and the
-    peripheral spectrum of $\E_A$ is $\{1\}$.
+    irreducible and the peripheral spectrum of $\E_A$ is $\{1\}$.
 \end{lemma}
 
 \begin{proof}

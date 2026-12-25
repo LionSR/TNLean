@@ -459,12 +459,11 @@ theorem mpo_boundaryTensor_one_mulVec_cosetMPSTensor {ω : G × G × G → ℂˣ
     (N : ℕ) [NeZero N] :
     mpo (boundaryTensor e ω 1) N *ᵥ (fun τ ↦ MPTensor.mpv (cosetMPSTensor e L x) τ) =
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
-  funext σ; simp only [Matrix.mulVec, dotProduct, mpo_boundaryTensor_one_apply e hn,
-    ← exists_eq_halfSiteConfig_iff, ite_mul, one_mul, zero_mul]
-  rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by simp [Ne.symm hτ])]
-  by_cases h : ∃ b, σ = halfSiteConfig b
-  · simp [h]
-  · rw [ite_eq_right (by simp [h]), mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h]
+  funext σ
+  rw [mpo_boundaryTensor_one e hn, halfSiteEmbedding_mul_conjTranspose_mulVec]
+  split_ifs with h
+  · rfl
+  · exact (mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h).symm
 
 /-- **Exact action-tree proportionality**: `actV = (L^x_{g,h})⁻¹ • fuseV`. -/
 theorem cosetBlockActionData_actV {ω : G × G × G → ℂˣ}
@@ -510,9 +509,7 @@ section SubgroupSpecialization
 theorem exists_d₂₃_eq_constCochain_quotient {ω : G × G × G → ℂˣ}
     (hω : groupCohomology.IsMulCocycle₃ ω) (H : Subgroup G)
     (htriv : groupCohomology.IsMulCoboundary₃
-      (ω ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype)))
-    (ψ : ScalarCocycle (MulAction.stabilizer G ((1 : G) : G ⧸ H)))
-    (hψ : groupCohomology.IsMulCocycle₂ ψ) :
+      (ω ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype))) :
     ∃ L : G × G → representation G (G ⧸ H) ℂˣ,
       groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
         constCochain (G := G) (X := G ⧸ H) ω := by
@@ -521,8 +518,9 @@ theorem exists_d₂₃_eq_constCochain_quotient {ω : G × G × G → ℂˣ}
     (SetLike.ext_iff.mp (MulAction.stabilizer_quotient H) (a : G)).mp a.property
   let K : StabilizerRepresentatives G (G ⧸ H) ((1 : G) : G ⧸ H) :=
     StabilizerRepresentatives.ofPretransitive ((1 : G) : G ⧸ H)
-  exact ⟨_, K.gauge_reconstructedLSymbol_d₂₃ hω β
-    (fun a b c ↦ hβ ⟨a, hstab a⟩ ⟨b, hstab b⟩ ⟨c, hstab c⟩) hψ⟩
+  exact ⟨_, K.gauge_reconstructedLSymbol_d₂₃ (ψ := 1) hω β
+    (fun a b c ↦ hβ ⟨a, hstab a⟩ ⟨b, hstab b⟩ ⟨c, hstab c⟩)
+    ((ScalarCohomology.isMulCocycle₂_iff _).mpr fun _ _ _ ↦ by simp)⟩
 
 /-- Every element of `H` fixes the identity-coset block `((1 : G) : G ⧸ H)` under `O_h`. -/
 theorem carriesMPV_boundaryTensor_cosetMPSTensor_quotient_one {ω : G × G × G → ℂˣ}
@@ -553,8 +551,7 @@ theorem exists_cosetMPS_of_isMulCoboundary₃_comap {ω : G × G × G → ℂˣ}
       (∀ h ∈ H, CarriesMPV (boundaryTensor e ω h)
         (cosetMPSTensor e L ((1 : G) : G ⧸ H)) (cosetMPSTensor e L ((1 : G) : G ⧸ H))) ∧
       (cosetBlockActionData e hL).lSymbol (boundaryFusionData e hω) = -L := by
-  obtain ⟨L, hL⟩ := exists_d₂₃_eq_constCochain_quotient hω H htriv 1
-    ((ScalarCohomology.isMulCocycle₂_iff _).mpr fun _ _ _ ↦ by simp)
+  obtain ⟨L, hL⟩ := exists_d₂₃_eq_constCochain_quotient hω H htriv
   exact ⟨L, hL, isInjective_cosetMPSTensor e L, carriesMPV_boundaryTensor_cosetMPSTensor e hL,
     fun _ hh ↦ carriesMPV_boundaryTensor_cosetMPSTensor_quotient_one e hL hh,
     cosetBlockActionData_lSymbol e hω hL⟩
@@ -627,6 +624,19 @@ theorem mpv_printedCosetMPSTensor_halfSiteConfig {N : ℕ} [NeZero N] (x : X) (b
 
 end Explicit
 
+/-- `Γ† Γ |ψ_x^{printed}⟩ = |ψ_x⟩` for every `G`-set `X` and every `N > 0`. -/
+private theorem halfSiteEmbedding_mulVec_printedCosetMPSTensor
+    (L : G × G → representation G X ℂˣ) (x : X) (N : ℕ) [NeZero N] :
+    (halfSiteEmbedding n N * (halfSiteEmbedding n N)ᴴ) *ᵥ
+        (fun τ ↦ MPTensor.mpv (printedCosetMPSTensor e eX L x) τ) =
+      fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
+  funext σ
+  rw [halfSiteEmbedding_mul_conjTranspose_mulVec]
+  split_ifs with h
+  · obtain ⟨b, rfl⟩ := h
+    exact mpv_printedCosetMPSTensor_halfSiteConfig e eX L x b
+  · exact (mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h).symm
+
 /-- **Projection onto the range of `O_e`**: `O_e |ψ_x^{printed}⟩ = |ψ_x⟩` for every normalized
 `ω`, every `G`-set `X`, and every `N > 0`. -/
 theorem mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor {ω : G × G × G → ℂˣ}
@@ -635,18 +645,11 @@ theorem mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor {ω : G × G × G �
     mpo (boundaryTensor e ω 1) N *ᵥ
         (fun τ ↦ MPTensor.mpv (printedCosetMPSTensor e eX L x) τ) =
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
-  funext σ; simp only [Matrix.mulVec, dotProduct, mpo_boundaryTensor_one_apply e hn,
-    ← exists_eq_halfSiteConfig_iff, ite_mul, one_mul, zero_mul]
-  rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by simp [Ne.symm hτ])]
-  by_cases h : ∃ b, σ = halfSiteConfig b
-  · rcases h with ⟨b, rfl⟩
-    rw [ite_eq_left ⟨rfl, ⟨b, rfl⟩⟩, mpv_printedCosetMPSTensor_halfSiteConfig]
-  · rw [ite_eq_right (by simp [h]), mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h]
+  rw [mpo_boundaryTensor_one e hn, halfSiteEmbedding_mulVec_printedCosetMPSTensor]
 
 /-- **Action of `O_g` on the printed state**: `O_g |ψ_x^{printed}⟩ = |ψ_{g • x}⟩` for every
-normalized three-cocycle `ω`, compatible `L`, and `N > 0`. -/
+`ω`, compatible `L`, and `N > 0`. -/
 theorem mpo_boundaryTensor_mulVec_printedCosetMPSTensor {ω : G × G × G → ℂˣ}
-    (hω : groupCohomology.IsMulCocycle₃ ω) (hn : ScalarCohomology.IsNormalized₃ ω)
     {L : G × G → representation G X ℂˣ}
     (hL : groupCohomology.d₂₃ (representation G X ℂˣ) L = constCochain (G := G) (X := X) ω)
     (g : G) (x : X) (N : ℕ) [NeZero N] :
@@ -654,9 +657,10 @@ theorem mpo_boundaryTensor_mulVec_printedCosetMPSTensor {ω : G × G × G → �
         (fun τ ↦ MPTensor.mpv (printedCosetMPSTensor e eX L x) τ) =
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L (g • x)) σ := by
   rw [show mpo (boundaryTensor e ω g) N =
-      mpo (boundaryTensor e ω g) N * mpo (boundaryTensor e ω 1) N by
-      rw [mpo_boundaryTensor_mul e hω, mul_one],
-    ← Matrix.mulVec_mulVec, mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor e eX hn L x N]
+      mpo (boundaryTensor e ω g) N * (halfSiteEmbedding n N * (halfSiteEmbedding n N)ᴴ) by
+      rw [mpo_boundaryTensor, Matrix.mul_assoc _ _ (_ * _), ← Matrix.mul_assoc _ᴴ,
+        conjTranspose_halfSiteEmbedding_mul, Matrix.one_mul],
+    ← Matrix.mulVec_mulVec, halfSiteEmbedding_mulVec_printedCosetMPSTensor]
   exact carriesMPV_boundaryTensor_cosetMPSTensor e hL g x N (NeZero.pos N)
 
 end PrintedCosetMPS

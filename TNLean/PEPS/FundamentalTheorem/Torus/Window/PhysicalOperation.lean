@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.DeformedWindow
 
 /-!
 # Physical realization of a region insert

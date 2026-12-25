@@ -354,7 +354,7 @@ private theorem registerSite_mul_right {K M r₁ g : ℕ} {ℓ : Fin K → ℕ} 
   simp only [finProdFinEquiv_apply_val]; rw [Nat.mul_add, Nat.mul_comm g (ℓ k - r₁), hsub]; omega
 
 private theorem windowGHZState_groupCfgEquiv {d g n K M r₁ : ℕ}
-    [NeZero d] [NeZero g] [NeZero n] [NeZero K] [NeZero M] (e : Fin n ≃ Cfg d g) (he0 : e 0 = 0)
+    [NeZero d] [NeZero n] [NeZero K] (e : Fin n ≃ Cfg d g) (he0 : e 0 = 0)
     {ℓ : Fin K → ℕ} (hM : ∑ k, ℓ k = M) (hr : ∀ k, r₁ + r₁ ≤ ℓ k)
     (hN : ∑ k, ℓ k * g = M * g) (hr' : ∀ k, r₁ * g + r₁ * g ≤ ℓ k * g)
     (α' : Cfg n r₁ → ℂ) (s : Cfg d (M * g)) :
@@ -493,134 +493,6 @@ private theorem blockInputCfg_eq_placeCfg_of_le_add {d s g D h n : ℕ} [NeZero 
   · exact hdig r ⟨y.val - (n - s), by omega⟩ (by have := y.isLt; simp only; omega)
   · rfl
 
-private theorem treeBlockOp_apply_of_dvd {d g s χ h n : ℕ} [NeZero d] [NeZero s]
-    {w : ℕ → ℕ} (hT : IsTreeLayout h s n w)
-    (hdiv : ∀ j ≤ h + 1, ∀ p < 2 ^ j, g ∣ nodeLen h n w j p)
-    {V : (m : ℕ) → Matrix (Cfg d m) (Fin χ) ℂ} {W : ℕ → ℕ → Matrix (Fin 2 → Fin χ) (Fin χ) ℂ}
-    (hV : ∀ m, s ≤ m → g ∣ m → (V m).IsIsometry)
-    (hW : ∀ m₁ m₂, s ≤ m₁ → s ≤ m₂ → g ∣ m₁ → g ∣ m₂ → (W m₁ m₂).IsIsometry)
-    (hsplit : ∀ {m₁ m₂ m : ℕ}, s ≤ m₁ → s ≤ m₂ → g ∣ m₁ → g ∣ m₂ → (hm : m₁ + m₂ = m) →
-      ∀ (τ : Cfg d m) (x : Fin χ), V m τ x =
-        ∑ e, V m₁ (fun i ↦ τ ⟨i.val, by omega⟩) (e 0) *
-          V m₂ (fun i ↦ τ ⟨m₁ + i.val, by omega⟩) (e 1) * W m₁ m₂ e x)
-    {ι₀ : Fin χ → Cfg d (s + s)} {enc : Fin χ → Cfg d s}
-    (hι₀ : Function.Injective ι₀) (henc : Function.Injective enc) (x : Fin χ) (τ : Cfg d n) :
-    treeBlockOp hT V W ι₀ enc τ
-      (placeCfg (fun p : Fin (2 ^ 0) ↦ nodeWindow hT 0 p) fun _ ↦ ι₀ x) = V n τ x := by
-  classical
-  have hcongr : ∀ {L L' : ℕ} (hL : L = L') (σ : Cfg d L) (σ' : Cfg d L'),
-      (∀ i : Fin L, σ i = σ' (Fin.cast hL i)) → ∀ z, V L σ z = V L' σ' z := by
-    intro _ _ hL _ _ hσ _; subst hL; congr 1; funext i; exact hσ i
-  have hleaf : ∀ (y : Fin (2 ^ (h + 1)) → Fin χ),
-      treeLeafOp hT (treeLeafGate hT V ι₀ enc) τ (nodeCfg hT ι₀ enc (h + 1) y) =
-        ∏ p : Fin (2 ^ (h + 1)), V (leafLen h n w p) (τ ∘ leafWindow hT p) (y p) := fun y ↦ by
-    have hcomm : ((List.finRange (2 ^ (h + 1))).toFinset : Set (Fin (2 ^ (h + 1)))).Pairwise
-        (Function.onFun Commute fun p : Fin (2 ^ (h + 1)) ↦ placeAlong (X := fun _ : Fin n ↦ Fin d)
-          ⟨leafWindow hT p, leafWindow_injective hT p.isLt⟩ (treeLeafGate hT V ι₀ enc p)) :=
-      fun p _ p' _ hne ↦ commute_placeAlong_of_disjoint _ (Finset.disjoint_coe.mp (by
-        simpa using disjoint_range_leafWindow hT p.isLt p'.isLt fun h' ↦ hne (Fin.ext h'))) _ _
-    rw [treeLeafOp, ← Finset.noncommProd_toFinset (List.finRange _) _ hcomm (List.nodup_finRange _),
-      noncommProd_placeAlong_apply (fun p : Fin (2 ^ (h + 1)) ↦ leafWindow hT p)
-        (fun p ↦ leafWindow_injective hT p.isLt) _ _
-        (fun p _ p' _ hne ↦ disjoint_range_leafWindow hT p.isLt p'.isLt fun h' ↦ hne (Fin.ext h')),
-      ite_eq_left fun i hi ↦ absurd hi (by
-        obtain ⟨p, hp, i', hi'⟩ := exists_leafWindow_eq hT i
-        simpa only [List.toFinset_finRange, Finset.mem_univ, true_implies, not_forall, not_not]
-          using ⟨⟨p, hp⟩, i', hi'⟩)]
-    simp only [List.toFinset_finRange]; refine Finset.prod_congr rfl fun p _ ↦ ?_
-    have hne : leafLen h n w p = nodeLen h n w (h + 1) p := by
-      rw [leafLen_eq]; simp only [nodeLen, nodeStart, nodeStop, nodeLeaves, Nat.sub_self, pow_zero,
-        mul_one, leafOffset_succ]; split_ifs <;> omega
-    rw [nodeCfg_comp_leafWindow, treeLeafGate, extUnitary_apply
-      (hV _ (by have := two_mul_le_leafLen hT p.isLt; omega) (hne ▸ hdiv (h + 1) le_rfl p p.isLt))
-      (leafInput_injective hT hι₀ henc p) Function.injective_id]
-    exact Function.injective_id.extend_apply _ _ _
-  have hlevels : ∀ k j, j + k = h + 1 → ∀ (y : Fin (2 ^ j) → Fin χ),
-      (treeLeafOp hT (treeLeafGate hT V ι₀ enc) *
-          treeLevelsOp hT (treeNodeGate (h := h) (n := n) (w := w) W ι₀ enc) j k) τ
-        (nodeCfg hT ι₀ enc j y) =
-      ∏ p : Fin (2 ^ j), V (nodeLen h n w j p) (segCfg hT j p τ) (y p) := by
-    intro k; induction k with
-    | zero =>
-      intro j hj y; obtain rfl : j = h + 1 := by omega
-      rw [treeLevelsOp, Matrix.mul_one, hleaf]
-      exact Finset.prod_congr rfl fun p _ ↦ hcongr rfl _ _ (fun i ↦ by
-        simp only [Function.comp_apply, segCfg, Fin.cast_eq_self]; congr 1; apply Fin.ext
-        rw [leafWindow_val hT p.isLt]
-        simp only [nodeStart, nodeLeaves, Nat.sub_self, pow_zero, mul_one]
-        have := leafOffset_add_leafLen hT p.isLt; have := i.isLt
-        exact (Nat.mod_eq_of_lt (by omega)).symm) _
-    | succ k ih =>
-      intro j hj y; have hjh : j ≤ h := by omega
-      rw [treeLevelsOp_succ', ← Matrix.mul_assoc, Matrix.mul_apply]
-      have hlayer : ∀ c : Cfg d n, treeLevelOp hT (treeNodeGate W ι₀ enc) j c
-          (nodeCfg hT ι₀ enc j y) = Function.extend (fun e : Fin (2 ^ j) → (Fin 2 → Fin χ) ↦
-            placeCfg (fun p : Fin (2 ^ j) ↦ nodeWindow hT j p) fun p ↦ coarseOutput enc (e p))
-            (fun e ↦ ∏ p : Fin (2 ^ j), W (nodeLen h n w (j + 1) (2 * p))
-              (nodeLen h n w (j + 1) (2 * p + 1)) (e p) (y p)) 0 c := fun c ↦ by
-        rw [treeLevelOp, dite_eq_left (by omega)]
-        exact list_prod_placeAlong_placeCfg (nodeWindow_injective₂ hT (by omega)) _
-          (fun p ↦ treeInput ι₀ enc j p) (fun _ ↦ coarseOutput enc)
-          (fun _ ↦ coarseOutput_injective henc) _ (fun p c z ↦ by
-            have hp1 : 2 * p.val < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-            have hp2 : 2 * p.val + 1 < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-            exact extUnitary_apply (hW _ _ (by have := two_mul_le_nodeLen hT (by omega) hp1; omega)
-              (by have := two_mul_le_nodeLen hT (by omega) hp2; omega)
-              (hdiv _ (by omega) _ hp1) (hdiv _ (by omega) _ hp2))
-              (treeInput_injective hι₀ henc j p) (coarseOutput_injective henc) c z) y c
-      simp_rw [hlayer]
-      rw [sum_extend_zero (s := fun e : Fin (2 ^ j) → (Fin 2 → Fin χ) ↦
-          placeCfg (d := d) (fun p : Fin (2 ^ j) ↦ nodeWindow hT j p) fun p ↦
-            coarseOutput enc (e p))
-        (fun _ _ he ↦ funext fun p ↦ coarseOutput_injective henc
-          (congrFun (placeCfg_injective (nodeWindow_injective₂ hT (by omega)) he) p)) _
-        (fun c v ↦ (treeLeafOp hT (treeLeafGate hT V ι₀ enc) *
-          treeLevelsOp hT (treeNodeGate W ι₀ enc) (j + 1) k) τ c * v) fun _ ↦ mul_zero _]
-      have hprod2 : ∀ f : Fin (2 ^ (j + 1)) → ℂ, ∏ p', f p' = ∏ p : Fin (2 ^ j),
-          f ⟨2 * p.val, by have := p.isLt; rw [pow_succ]; omega⟩ *
-            f ⟨2 * p.val + 1, by have := p.isLt; rw [pow_succ]; omega⟩ := fun f ↦ by
-        let eqv := finProdFinEquiv.trans (finCongr (pow_succ 2 j).symm)
-        rw [← eqv.prod_comp, Fintype.prod_prod_type]
-        exact Finset.prod_congr rfl fun p _ ↦ by
-          rw [Fin.prod_univ_two]; congr 1 <;> congr 1 <;> ext <;>
-            simp [eqv, finProdFinEquiv, Nat.add_comm]
-      simp_rw [placeCfg_coarseOutput_eq_nodeCfg hT ι₀ enc hjh, ih (j + 1) (by omega), hprod2,
-        ← Finset.prod_mul_distrib,
-        show ∀ (e : Fin (2 ^ j) → Fin 2 → Fin χ) (p : Fin (2 ^ j)) (hp : 2 * p.val < 2 ^ (j + 1)),
-          unpair e ⟨2 * p.val, hp⟩ = (e p) 0 from fun e p _ ↦ unpair_apply e p 0,
-        show ∀ (e : Fin (2 ^ j) → Fin 2 → Fin χ) (p : Fin (2 ^ j))
-          (hp : 2 * p.val + 1 < 2 ^ (j + 1)), unpair e ⟨2 * p.val + 1, hp⟩ = (e p) 1 from
-          fun e p _ ↦ unpair_apply e p 1]
-      rw [← Fintype.prod_sum (fun (p : Fin (2 ^ j)) (b : Fin 2 → Fin χ) ↦
-        V (nodeLen h n w (j + 1) (2 * p)) (segCfg hT (j + 1) (2 * p) τ) (b 0) *
-          V (nodeLen h n w (j + 1) (2 * p + 1)) (segCfg hT (j + 1) (2 * p + 1) τ) (b 1) *
-          W (nodeLen h n w (j + 1) (2 * p)) (nodeLen h n w (j + 1) (2 * p + 1)) b (y p))]
-      refine Finset.prod_congr rfl fun p _ ↦ ?_
-      have hp1 : 2 * p.val < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-      have hp2 : 2 * p.val + 1 < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-      rw [hsplit (by have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1) hp1; omega)
-        (by have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1) hp2; omega)
-        (hdiv _ (by omega) _ hp1) (hdiv _ (by omega) _ hp2) (nodeLen_two_mul_add hT hjh p.isLt)]
-      refine Finset.sum_congr rfl fun e _ ↦ ?_
-      have e1 := nodeStart_two_mul (w := w) hjh p.val
-      have e3 := nodeStop_two_mul (h := h) (w := w) j p.val
-      have c1 := nodeStart_add_le hT (by omega : j + 1 ≤ h + 1) hp1
-      have hn1 : nodeLen h n w (j + 1) (2 * p) =
-          nodeStart h w (j + 1) (2 * p + 1) - nodeStart h w j p := by
-        simp only [nodeLen, show ¬ (2 * p.val + 1 = 2 ^ (j + 1)) by rw [pow_succ]; omega,
-          ↓reduceIte, e1, e3]
-      exact congrArg₂ _ (congrArg₂ _ (congrArg (fun z ↦ V _ z _) (funext fun i ↦ by
-          simp only [segCfg]; congr 1; exact Fin.ext (by simp only [e1])))
-        (congrArg (fun z ↦ V _ z _) (funext fun i ↦ by
-          simp only [segCfg]; congr 1; apply Fin.ext; simp only; rw [hn1]; congr 1; omega))) rfl
-  rw [treeBlockOp, show placeCfg (fun p : Fin (2 ^ 0) ↦ nodeWindow hT 0 p) (fun _ ↦ ι₀ x) =
-      nodeCfg hT ι₀ enc 0 (fun _ ↦ x) by simp only [nodeCfg, treeInput, ↓reduceIte],
-    hlevels (h + 1) 0 (by omega) (fun _ ↦ x), Finset.prod_eq_single (0 : Fin (2 ^ 0))
-      (fun b _ hb ↦ absurd (Fin.ext (by have := b.isLt; simp at this; omega)) hb) (by simp)]
-  exact hcongr (by simp [nodeLen, nodeStart, leafOffset]) _ _ (fun i ↦ by
-    have hi : i.val < n := by have := i.isLt; simp [nodeLen, nodeStart, leafOffset] at this; omega
-    simp only [segCfg]; congr 1; apply Fin.ext; simp [nodeStart, leafOffset, Nat.mod_eq_of_lt hi]) x
-
 private noncomputable def groupSupportedPolarIso {d g n D χ : ℕ}
     (e : Fin n ≃ Cfg d g) (A : MPSTensor n D) (eS : Fin χ ↪ Fin (D * D)) (m : ℕ) :
     Matrix (Cfg d m) (Fin χ) ℂ :=
@@ -639,7 +511,7 @@ private theorem groupSupportedPolarIso_mul_right {d g n D χ : ℕ} [NeZero g]
     Matrix.submatrix_apply, id_eq]
   generalize_proofs hcast; revert hcast; rw [hdiv]; intro _; rfl
 
-private theorem isIsometry_groupSupportedPolarIso {d g n D χ : ℕ} [NeZero g]
+private theorem isIsometry_groupSupportedPolarIso {d g n D χ : ℕ}
     (e : Fin n ≃ Cfg d g) (A : MPSTensor n D) (eS : Fin χ ↪ Fin (D * D)) {m : ℕ} (hm : g ∣ m)
     (hinj : IsInjectiveOn (Kraus.block A (m / g)) (Set.range (virtualPairEquiv D ∘ eS))) :
     (groupSupportedPolarIso e A eS m).IsIsometry := by
@@ -722,7 +594,7 @@ private theorem groupSupportedPolarTree_apply {d g n D χ s h L : ℕ}
   obtain ⟨x, hx⟩ : ∃ x, virtualPairEquiv D (eS x) = (l, r) := by
     have : (l, r) ∈ Set.range (virtualPairEquiv D ∘ eS) := by rw [heS]; exact hp
     simpa only [Set.mem_range, Function.comp_apply] using this
-  have hu := treeBlockOp_apply_of_dvd hT
+  have hu := treeBlockOp_apply_of_forall_nodeLen hT (P := (g ∣ ·))
     (fun j _ p _ ↦ by rw [nodeLen_mul_right]; exact dvd_mul_left g _)
     (fun m hm hdm ↦ isIsometry_groupSupportedPolarIso e A eS hdm (hinj' m hm))
     (fun m₁ m₂ hm₁ hm₂ _ _ ↦ isIsometry_supportedMergeIso (hinj' m₁ hm₁) (hinj' m₂ hm₂)
@@ -736,7 +608,7 @@ private theorem groupSupportedPolarTree_apply {d g n D χ s h L : ℕ}
     (virtualPairEquiv D).injective (by simpa [virtualPairEquiv] using hx)
   rw [← hex, ← groupSupportedPolarIso_mul_right e A eS L τ x]; simpa only [hx] using hu
 
-private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZero K] [NeZero N]
+private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZero K]
     {ℓ : Fin K → ℕ} (hN : ∑ k, ℓ k = N) (hr : ∀ k, s + s ≤ ℓ k) {dig₀ : Fin b → Cfg d s}
     (hdig₀ : Function.Injective dig₀) (α : Fin b → ℂ) :
     windowGHZState hN hr (Function.extend dig₀ α 0) =
@@ -746,7 +618,7 @@ private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZer
   simp [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
 
 private theorem blockLayerOp_pairLayerOp_mulVec_windowGHZ_blockMatVector
-    {d D b r₁ K N : ℕ} [NeZero d] [NeZero K] [NeZero N] {ℓ : Fin K → ℕ}
+    {d D b r₁ K N : ℕ} [NeZero d] [NeZero K] {ℓ : Fin K → ℕ}
     (hN : ∑ k, ℓ k = N) (hr : ∀ k, r₁ + r₁ ≤ ℓ k) {dig : Fin D → Cfg d r₁}
     (hdig : Function.Injective dig) {dig₀ : Fin b → Cfg d r₁} (hdig₀ : Function.Injective dig₀)
     (X : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ) (S : Finset (Fin D × Fin D))

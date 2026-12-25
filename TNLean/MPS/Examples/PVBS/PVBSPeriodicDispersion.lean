@@ -81,7 +81,7 @@ theorem toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_oneMagnon (q : ℂ
   let : NeZero N := ⟨by omega⟩
   have he := cyclicSuccessorEquiv_ne hN
   have hd : (1 + (‖q‖ : ℂ) ^ 2) ≠ 0 := by exact_mod_cast (by positivity : (0 : ℝ) < 1 + ‖q‖ ^ 2).ne'
-  rw [ManyBody.Interaction.hamiltonian, map_sum]; ext σ
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]; ext σ
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
     toEuclideanLin_parentRingInteraction_term_pvbs_apply q hN]
   by_cases hσ : ∃ j, σ = SpinChain.singleDown j

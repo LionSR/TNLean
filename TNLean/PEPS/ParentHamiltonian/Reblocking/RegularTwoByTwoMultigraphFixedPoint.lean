@@ -32,6 +32,14 @@ positive coarse periods `width, height ≥ 1`**, including self-loop periods
   original-tensor fixed-point renormalization with explicit scalar and unit
   normalization.
 
+**Relation to the ambient unitary.** `exists_regularTwoByTwoInhomogeneousUnitary_torus`
+(module `RegularTwoByTwoInhomogeneousUnitary`) gives, for site-dependent tensors, a product of
+block unitaries on the whole physical space, with the surplus Bell pairs embedded in the three
+remaining physical sites of each block. The isometries here are defined only on the product of the
+block supports and carry the Bell pairs on separate registers indexed by the bond ends, so neither
+form of the conclusion contains the other as stated. The first theorem moreover has the canonical
+coarse tensor as its target and does not return to the physical alphabet `P`.
+
 Source: SCP10, arXiv:1001.3807, Definition 5.6, Theorem 5.9, and
 Observations 6.4–6.6, `Papers/1001.3807/paper_v3.tex`, lines 1515–1525,
 1582–1621, and 1765–1915.
@@ -416,7 +424,8 @@ alphabet `P`, any homogeneous regular `G`-isometric four-leg tensor `a`, and
 closure-independent Hilbert-space isometry `I` on the full block physical
 support transports every native closure `(g, h)` and every coherent
 superposition to the same original coarse tensor `a` tensored with the fixed
-unit Bell product `Ω_TB` on all `2 w h` coarse bonds.
+unit Bell product `Ω_TB` on all `2 w h` coarse bonds. The version with a unitary on the whole
+physical space is `exists_regularTwoByTwoInhomogeneousUnitary_torus`.
 Source: SCP10, Definition 5.6, Theorem 5.9, and Observation 6.6. -/
 theorem exists_regularTwoByTwoMultigraphTwistedTensorIsometry
     (a : (Fin 4 → G) → P → ℂ)

@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
@@ -18,7 +21,9 @@ scalar shifts, perturbations in norm, and monotone functional calculus.
 
 ## Main results
 
+* `Matrix.le_of_smul_one_le_of_mulVec_eq`: a scalar lower bound is at most each eigenvalue.
 * `Matrix.IsHermitian.smul_one_le_iff_le_minEigenvalue`: the characterization.
+* `Matrix.IsHermitian.minEigenvalue_mono`: a larger matrix has a larger least eigenvalue.
 * `Matrix.IsHermitian.minEigenvalue_sub_smul_one`: a scalar shift.
 * `Matrix.IsHermitian.abs_minEigenvalue_sub_le`: `|λ₁(A) - λ₁(B)| ≤ ‖A - B‖`.
 * `Matrix.IsHermitian.minEigenvalue_cfc`: `λ₁(f(A)) = f(λ₁(A))` for `f` increasing above `λ₁(A)`.
@@ -26,7 +31,15 @@ scalar shifts, perturbations in norm, and monotone functional calculus.
 
 @[expose] public section
 
-open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
+open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
+
+/-- A scalar lower bound of a matrix is at most each of its eigenvalues. -/
+theorem Matrix.le_of_smul_one_le_of_mulVec_eq {n : Type*} [Fintype n] [DecidableEq n]
+    {A : Matrix n n ℂ} {a b : ℝ} {v : n → ℂ} (hA : (a : ℂ) • (1 : Matrix n n ℂ) ≤ A)
+    (hv : A *ᵥ v = (b : ℂ) • v) (hunit : star v ⬝ᵥ v = 1) : a ≤ b :=
+  sub_nonneg.mp <| (Matrix.le_iff.mp hA).nonneg_of_normalized_eigenvector (b - a) v
+    (by rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, hv, Complex.ofReal_sub,
+      sub_smul]) hunit
 
 namespace Matrix.IsHermitian
 
@@ -47,6 +60,12 @@ theorem smul_one_le_iff_le_minEigenvalue (hA : A.IsHermitian) {c : ℝ} :
     refine le_trans ?_ hmin
     rw [Matrix.le_iff, ← sub_smul, ← Complex.ofReal_sub]
     exact PosSemidef.one.smul (by exact_mod_cast sub_nonneg.mpr h)
+
+/-- The least eigenvalue is monotone in the matrix order. -/
+theorem minEigenvalue_mono (hA : A.IsHermitian) (hB : B.IsHermitian) (hAB : A ≤ B) :
+    minEigenvalue hA ≤ minEigenvalue hB :=
+  hB.smul_one_le_iff_le_minEigenvalue.mp <|
+    (hA.smul_one_le_iff_le_minEigenvalue.mpr le_rfl).trans hAB
 
 /-- Subtracting a scalar from a Hermitian matrix shifts its least eigenvalue. -/
 theorem minEigenvalue_sub_smul_one (hA : A.IsHermitian) {p : ℝ}

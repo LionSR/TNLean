@@ -7,43 +7,6 @@ positive fixed point~\cite{Nachtergaele1996Spectral,PerezGarcia2007Matrix}. This
 gauge reduction extends the finite-range spectral gap to arbitrary normal
 tensors.
 
-\begin{lemma}[Rescaling invariance of block injectivity and normality]
-    \label{thm:normality_rescaling_invariance}
-    \lean{MPSTensor.wordSpan_smul_eq, MPSTensor.isNBlkInjective_smul_iff,
-        MPSTensor.isNormal_smul_iff}
-    \leanok
-    \uses{def:word_span,def:l_blk_injective,def:normal}
-    Let $\zeta\neq0$ and let $A$ be a tensor.  For every $N$ the length-$N$
-    word spans of $A$ and of $\zeta A$ agree, so $\zeta A$ is $N$-block
-    injective exactly when $A$ is, and $\zeta A$ is normal exactly when $A$ is.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:eval_word_smul}
-    Every length-$N$ word of $\zeta A$ is the corresponding word of $A$
-    multiplied by $\zeta^{N}$, and $\zeta^{N}$ is invertible, so each span
-    contains the other.
-\end{proof}
-
-\begin{lemma}[A normal tensor has a nonzero matrix]
-    \label{thm:normal_tensor_nonzero_matrix}
-    \lean{MPSTensor.exists_apply_ne_zero_of_isNormal}
-    \leanok
-    \uses{def:normal}
-    Let $D>0$ and let $A$ be a normal tensor.  Then $A^i\neq0$ for at least
-    one $i$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:l_blk_injective}
-    If every $A^i$ vanished, then every word of positive length would vanish,
-    so the span of the length-$N$ words would be $\{0\}$ for the length $N>0$
-    at which $A$ is block injective.  That span is $\MN{D}$, which contains
-    $\Id\neq0$ because $D>0$.
-\end{proof}
-
 \begin{lemma}[Trace pairing of a conjugated word against a boundary matrix]
     \label{lem:trace_gauge_boundary}
     \lean{MPSTensor.trace_gauge_boundary}
@@ -119,27 +82,6 @@ tensors.
     $G_L(A)^\perp$, so it depends on $G_L(A)$ alone.  Every translated local
     term is built from that single projector, and the parent Hamiltonian is
     their sum.
-\end{proof}
-
-\begin{lemma}[Normality alone gives an irreducible tensor]
-    \label{thm:normal_irreducible_tensor}
-    \lean{MPSTensor.isIrreducibleFamily_of_isNormal}
-    \leanok
-    \uses{def:normal,def:has_inv_proj,def:irreducible_tensor}
-    Let $A$ be a normal tensor, with no normalization imposed on $A$.  Then
-    $A$ has no nontrivial invariant projection, so $A$ is
-    irreducible in the sense of Definition~\ref{def:irreducible_tensor}.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:paper_primitive_of_full_kraus_rank}
-    By Lemma~\ref{thm:paper_primitive_of_full_kraus_rank}, the words of one
-    positive length $N$ applied to a nonzero $\varphi$ span $\C^D$.
-    A subspace invariant under all matrices
-    of $A$ and containing a nonzero vector therefore contains the span of the
-    images of that vector, namely all of $\C^D$; so no invariant projection is
-    nontrivial.
 \end{proof}
 
 \begin{lemma}[Normalized primitive gauge of a normal tensor]
@@ -435,58 +377,12 @@ tensors.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:grouped_open_ground_projection_locality,thm:nachtergaele_c1_c3_full_range_norm_gap,thm:grouped_open_parent_c1,thm:grouped_open_suffix_c2,lem:open_parent_hamiltonian_es_positive,thm:fixed-volume-c3-boundary-indices,thm:fixed-volume-c3-projector-conjugacy}
-    Applying the full-range martingale estimate to the grouped filtration with
-    window width one, where each local window Hamiltonian is the projection
-    $I-Q_n$, yields the result: Lemma~\ref{thm:grouped_open_suffix_c2} gives
-    condition C2 with constant one, Lemma~\ref{thm:grouped_open_parent_c1}
-    gives condition C1 with constant one because the nonzero local window terms
-    are distinct summands of $H_N$, and
-    Lemma~\ref{lem:open_parent_hamiltonian_es_positive} gives positivity of
-    $H_N$. The locality lemma provides the commutation condition, the assumed
-    norm bound provides C3, and the terminal projection is the projection onto
-    $\ker H_N$.
-\end{proof}
-
-\begin{lemma}[Energy counting for grouped open windows]
-    \label{thm:grouped_open_parent_c1}
-    \lean{MPSTensor.grouped_hamiltonian_parentChainInteraction_C1}
-    \leanok
-    \uses{def:open_parent_hamiltonian_es}
-    Let $p\geq1$, $M\geq0$, and $N=pM$. For every vector $v$ on the
-    $N$-site chain,
-    \begin{align}
-        0 & \leq \sum_{n=0}^{M-1}
-        \re\langle H^{\mathrm{suffix}}_{N,2p;2p,p(n+1)}(A)v,v\rangle
-        \leq \re\langle H^{\mathrm{open}}_{N,2p}(A)v,v\rangle.
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:open_parent_hamiltonian_c1_full_range,lem:fixed-volume-hamiltonians-positive}
-    The indices $p(n+1)-1$, for $0\leq n<M$, are distinct and belong to
-    $\{0,\ldots,pM-1\}$. Positivity bounds the sum over these indices by
-    the full sum, which is bounded by the open-chain energy.
-\end{proof}
-
-\begin{lemma}[Unit local gap for grouped open windows]
-    \label{thm:grouped_open_suffix_c2}
-    \lean{MPSTensor.grouped_hamiltonian_restrict_parentChainInteraction_C2}
-    \leanok
-        Let $p\geq1$, $0\leq n<M$, and $N=pM$. Write $Q_n$ for the
-    orthogonal projection onto the kernel of
-    $H^{\mathrm{suffix}}_{N,2p;2p,p(n+1)}(A)$. Then
-    \begin{align}
-        \lVert(I-Q_n)v\rVert^2
-         & \leq\re\langle H^{\mathrm{suffix}}_{N,2p;2p,p(n+1)}(A)v,v\rangle
-    \end{align}
-    for every vector $v$ on the $N$-site chain.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:open_suffix_parent_hamiltonian_c2_full_range}
-    Applying the full-range local gap bound with $l=2p-1$ and index
-    $p(n+1)-1<N$ yields the inequality.
+    \uses{thm:sparse_grouped_open_energy_gap}
+    Apply Lemma~\ref{thm:sparse_grouped_open_energy_gap} with no residual
+    sites. The sampled interaction $H_{\mathrm{sp}}$ is a sum of some of the
+    positive terms of $H_N$, so $H_{\mathrm{sp}}\leq H_N$, and the prefix of
+    length $pM$ is the whole chain, so $U=\ker H_N$. Hence
+    $H_N\geq(1-\epsilon\sqrt2)^2(I-P_{\ker H_N})$.
 \end{proof}
 
 \begin{lemma}[Prefix ground spaces with free right sites]
@@ -502,7 +398,7 @@ tensors.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:open-hamiltonian-right-spectator-conjugacy,thm:fixed-volume-c3-projector-conjugacy,lem:right-spectator-kernel-projection,thm:left_boundary_map_range_eq}
+    \uses{thm:open-hamiltonian-right-spectator-conjugacy,lem:right-spectator-extension,thm:left_boundary_map_range_eq}
     Decomposing a vector $v$ on $n+r$ sites according to the last $r$
     physical coordinates, with $v_s$ denoting the vector on $n$ sites
     obtained by fixing these coordinates to $s\in\{0,\ldots,d-1\}^r$, shows
@@ -650,7 +546,7 @@ tensors.
         \|F_K-P_KT_K\|\leq\epsilon.
         \notag
     \end{align}
-    Then on every chain of length $pM$ with $M\geq2$, the grouped
+    Then on every chain of length $N\geq pM$ with $M\geq2$, the grouped
     martingale projections satisfy
     \begin{align}
         \|Q_nE_n\|\leq\epsilon
@@ -666,7 +562,7 @@ tensors.
     $n\geq2$. For such $n$, setting $K=p(n-1)$ gives an active interval of
     length $p(n+1)$ whose preceding prefix has length $pn$. The kernel
     hypothesis and the active projector identity yield the desired bound on
-    this interval, and adjoining the remaining $pM-p(n+1)$ sites does not
+    this interval, and adjoining the remaining $N-p(n+1)$ sites does not
     increase the operator norm.
 \end{proof}
 
@@ -1246,23 +1142,6 @@ tensors.
     $A^j$ span $\MN{D_j}$.
 \end{proof}
 
-\begin{lemma}[Propagation of a simultaneous word span]
-    \label{thm:block_word_span_propagation}
-    \lean{MPSTensor.wordTupleSpanTop_of_ge}
-    \leanok
-    \uses{def:blockwise_product_word_span}
-    If the word tuples of length $S>0$ of a finite family of tensors
-    $A^0,\ldots,A^{r-1}$ span the product matrix algebra, then so do its word
-    tuples of every length $n\geq S$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Let the span be full at a length $n\geq1$. A tuple which is a combination of
-    words of length $n$ is $\sum_i(A^{0,i}Y^0_i,\ldots,A^{r-1,i}Y^{r-1}_i)$ for
-    some tuples $Y_i$. Each $Y_i$ is a combination of words of length $n$, so the
-    given tuple is a combination of words of length $n+1$.
-\end{proof}
-
 \begin{lemma}[Open-chain gaps at a simultaneous injectivity length]
     \label{thm:block_open_gap_all_lengths_simultaneous_injectivity}
     \lean{MPSTensor.%
@@ -1635,6 +1514,7 @@ tensors.
     \label{def:periodic-fixed-interaction}
     \lean{ManyBody.Interaction.translationInvariant}
     \leanok
+    \uses{def:local_term_parent}
     Let $h$ be a matrix on the physical space of $R$ consecutive sites, and let $N\ge1$. For
     $R\leq N$, let $U_i$ be the unitary which places the cyclic interval
     of length $R$ starting at $i$ first and the remaining sites second.
@@ -1644,7 +1524,10 @@ tensors.
         H_N(h) & =\sum_{i=0}^{N-1}h_i.\notag
     \end{align}
     When $R>N$, set each translated interaction, and hence their sum, to
-    zero. This agrees with the convention for the canonical parent Hamiltonian.
+    zero. For the canonical parent projection $h_R=I-P_{G_R(A)}$ of a tensor
+    $A$, the terms $h_i$ are the translated local terms of
+    Definition~\ref{def:local_term_parent}, so $H_N(h_R)$ is the canonical
+    periodic parent Hamiltonian $H_{R,N}(A)$.
 \end{definition}
 
 \begin{lemma}[Order and positivity of periodic interaction sums]
@@ -1670,25 +1553,6 @@ tensors.
     these relations. Positivity is the comparison with zero.
 \end{proof}
 
-\begin{lemma}[Canonical parent projections give the canonical Hamiltonian]
-    \label{thm:periodic-fixed-interaction-canonical}
-    \leanok
-    \uses{def:periodic-fixed-interaction,def:local_term_parent}
-    For a tensor $A$ and a positive interaction range $R$, the periodic
-    sum of the canonical parent projection $h_R=I-P_{G_R(A)}$ is exactly the
-    canonical parent Hamiltonian, term by term and at every volume $N\ge1$:
-    \begin{align}
-        H_N(h_R)=H_{R,N}(A).\notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:periodic-fixed-interaction,thm:cyclic_active_block_local_conjugacy}
-    In cyclic active-interval coordinates, each translated canonical term
-    is the parent projection on the active interval extended by the
-    identity on the spectator sites. Conjugating back identifies the terms
-    individually. When $R>N$, both definitions give zero.
-\end{proof}
-
 \begin{lemma}[Uniform comparison of periodic parent Hamiltonians]
     \label{thm:positive-parent-interaction-periodic-comparison}
     \lean{MPSTensor.IsParentInteraction.exists_pos_periodic_comparison}
@@ -1702,7 +1566,7 @@ tensors.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:parent-interaction-comparison,thm:periodic-fixed-interaction-order,thm:periodic-fixed-interaction-canonical}
+    \uses{thm:parent-interaction-comparison,thm:periodic-fixed-interaction-order,def:periodic-fixed-interaction}
     Lemma~\ref{thm:parent-interaction-comparison} gives $\kappa,C>0$ with
     $\kappa h_R\leq h\leq Ch_R$. Each translated term $h_i$ is $h$ extended by
     the identity and conjugated by the unitary $U_i$, so these inequalities
@@ -1712,8 +1576,8 @@ tensors.
     \begin{align}
         \kappa H_N(h_R)\leq H_N(h)\leq CH_N(h_R).\notag
     \end{align}
-    Lemma~\ref{thm:periodic-fixed-interaction-canonical} identifies
-    $H_N(h_R)$ with $H_{R,N}(A)$.
+    Here $H_N(h_R)=H_{R,N}(A)$ by
+    Definition~\ref{def:periodic-fixed-interaction}.
 \end{proof}
 
 \begin{lemma}[Uniform gap for a fixed positive parent interaction]
@@ -2261,7 +2125,6 @@ shorter interaction range.
 \begin{lemma}[Sparse grouped open-chain energy bound]
     \label{thm:sparse_grouped_open_energy_gap}
     \lean{MPSTensor.sum_range_hamiltonian_restrict_parentChainInteraction_grouped,
-        MPSTensor.grouped_martingaleDifference_norm_le_of_projector_defect_of_le,
         MPSTensor.sparseGrouped_energy_bound_of_grouped_c3,
         MPSTensor.sparseGrouped_projection_bound_of_grouped_c3,
         MPSTensor.sparseGrouped_add_terminal_le}
@@ -2280,19 +2143,18 @@ shorter interaction range.
         \qquad
         H_{\mathrm{sp}}\geq(1-\sqrt2\epsilon)^2(I-P_U).
     \]
-    The grouped projector estimate remains valid after adjoining free
-    sites on the right. If $N=pM+q$ with $q>0$, adjoining the terminal
+    If $N=pM+q$ with $q>0$, adjoining the terminal
     range-$2p$ parent projection $T$ gives
     $H_{\mathrm{sp}}+T\leq H^{\mathrm{open}}_{N,2p}$.
     This is a consequence of
     \cite[Theorem~2.1(ii)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:grouped_c3_from_projector_defect,thm:grouped_spectator_norm,thm:nachtergaele_c1_c3_full_range_energy_estimate}
+    \uses{lem:grouped_open_ground_projection_locality,thm:open_suffix_parent_hamiltonian_c2_full_range,lem:open_parent_hamiltonian_es_positive,thm:nachtergaele_c1_c3_full_range_energy_estimate}
     Apply the grouped martingale energy inequality directly to the sampled
-    interaction sum. Every sampled term annihilates $U$, so decomposition
-    into $U$ and $U^\perp$ gives the operator inequality. Free-site extension
-    does not increase the projector norm. When $q>0$, the terminal start
+    interaction sum: the sum of the grouped window Hamiltonians is
+    $H_{\mathrm{sp}}$, and each window has local gap one. Every sampled term annihilates $U$, so decomposition
+    into $U$ and $U^\perp$ gives the operator inequality. When $q>0$, the terminal start
     $N-2p=p(M-2)+q$ is strictly larger than all sampled starts. Thus the
     sampled terms and the terminal term form a subfamily of the full
     positive interaction sum, each counted once.
@@ -2312,7 +2174,7 @@ shorter interaction range.
     $(1-\sqrt2\epsilon)^2(1-\epsilon)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:sparse_grouped_open_energy_gap, thm:ph_terminal_interval_kernel,
+    \uses{thm:sparse_grouped_open_energy_gap, thm:grouped_c3_from_projector_defect, thm:ph_terminal_interval_kernel,
         thm:ph_prefix_kernel_free_right_sites}
     Let $U$ be the prefix ground space at length $pM$, and let $V$ be
     the terminal ground space on $2p$ sites. Their overlap contains

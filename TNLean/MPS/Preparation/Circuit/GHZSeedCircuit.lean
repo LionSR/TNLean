@@ -96,7 +96,7 @@ theorem pairLayerOp_mulVec_registerCfg_eq {D r₁ M N : ℕ}
 /-- The pair-window layer followed by supported block maps implements one GHZ label.
 Only the pair-product support of the actual ring size `M` is required. -/
 theorem blockLayerOp_pairLayerOp_mulVec_registerCfg {D r₁ M N : ℕ}
-    [NeZero M] [NeZero N] {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N)
+    {ℓ : Fin M → ℕ} (hN : ∑ k, ℓ k = N)
     (hr : ∀ k, r₁ + r₁ ≤ ℓ k) {dig : Fin D → Cfg d r₁}
     (hdig : Function.Injective dig) (A : MPSTensor d D) (S : Finset (Fin D × Fin D))
     (ω : Fin D × Fin D → ℂ) (hω : ∑ p, star (ω p) * ω p = 1)
@@ -222,7 +222,7 @@ theorem exists_isUnitaryCircuit_registerCfg_of_isInjectiveOn
 superposition with the same amplitudes. No normalization hypothesis is needed.
 Source: arXiv:2307.01696, the GHZ expression of the non-normal fixed point. -/
 theorem mulVec_windowGHZState_of_registerCfg
-    {b r₁ M N : ℕ} [NeZero M] [NeZero N] {ℓ : Fin M → ℕ}
+    {b r₁ M N : ℕ} [NeZero M] {ℓ : Fin M → ℕ}
     {hN : ∑ k, ℓ k = N} {hr : ∀ k, r₁ + r₁ ≤ ℓ k}
     {dig₀ : Fin b → Cfg d r₁} (hdig₀ : Function.Injective dig₀)
     {v : Fin b → Cfg d N → ℂ}

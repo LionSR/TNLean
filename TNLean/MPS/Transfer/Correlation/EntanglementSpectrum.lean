@@ -12,8 +12,10 @@ public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Kraus.Transfer
 import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 import QICLean.Spectral.Eigenvalue.KramersDegeneracy
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.Tactic.Attr
@@ -110,74 +112,41 @@ theorem exists_unitary_gauge_of_symmetry
   · exact ⟨1, by simp, by simp, Subsingleton.elim _ _, 1, one_ne_zero, Subsingleton.elim _ _⟩
   have : NeZero D := ⟨hD⟩
   have hIrr := Kraus.injective_implies_irreducibleCP A hA
-  set S : Matrix (Fin D) (Fin D) ℂ := (X : Matrix (Fin D) (Fin D) ℂ)
-  -- The rotated tensor `B` has the transfer map of `A` and satisfies `B i * S = ζ • (S * A i)`.
+  -- The rotated tensor `B` has the transfer map of `A`.
   let B : MPTensor α (Fin D) := fun i ↦ ∑ j, u i j • A j
-  have hBS i : B i * S = ζ • (S * A i) := by
-    simp [B, hX, S, Matrix.mul_assoc]
   have hBA : Kraus.mapLM B = Kraus.mapLM A := LinearMap.ext fun Y ↦ by
     simpa using kraus_same_map_of_isometry_combination B A u (mul_eq_one_comm.mp hu)
       (fun _ ↦ rfl) Y
   have hBA' : Kraus.mapLM (fun i ↦ (B i)ᴴ) = Kraus.mapLM fun i ↦ (A i)ᴴ := by
     rw [← Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose, hBA,
       Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]
-  have hSpos : (S * Sᴴ).PosDef := Matrix.PosDef.mul_conjTranspose_self S
-    (Matrix.vecMul_injective_of_isUnit X.isUnit)
-  -- `S * Sᴴ` is an eigenvector of the transfer map, hence a multiple of the identity.
-  have hQ : Kraus.mapLM A (S * Sᴴ) = ((Complex.normSq ζ : ℝ) : ℂ) • (S * Sᴴ) := by
-    have h i : B i * (S * Sᴴ) * (B i)ᴴ =
-        ((Complex.normSq ζ : ℝ) : ℂ) • (S * (A i * 1 * (A i)ᴴ) * Sᴴ) := by
-      rw [show B i * (S * Sᴴ) * (B i)ᴴ = B i * S * (B i * S)ᴴ by
-        simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc], hBS]
-      simp [Matrix.mul_assoc, smul_smul, Complex.normSq_eq_conj_mul_self]
-    rw [← hBA, Kraus.transferMap_apply]
-    simp only [h, ← Finset.smul_sum, ← Finset.sum_mul, ← Finset.mul_sum]
-    rw [← Kraus.transferMap_apply, hNorm, Matrix.mul_one]
-  have hζ1 : Complex.normSq ζ = 1 := positive_eigenvalue_eq_perron_of_irreducible_positive
-    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) hIrr one_pos Matrix.PosDef.one
-    (by simpa using hNorm) (Complex.normSq_pos.2 hζ) hSpos.posSemidef hSpos.isUnit.ne_zero hQ
-  obtain ⟨q, hq⟩ := eigenvector_eq_smul_of_irreducible_positive (Kraus.mapLM A)
-    (Kraus.isPositiveMap_mapLM A) hIrr (r := 1) zero_le_one Matrix.PosDef.one
-    (by simpa using hNorm) (by simpa [hζ1] using hQ)
-  -- `Sᴴ * Λ * S` is a fixed point of the adjoint transfer map, hence a multiple of `Λ`.
-  have hR : Kraus.mapLM (fun i ↦ (A i)ᴴ) (Sᴴ * Λ * S) = Sᴴ * Λ * S := by
-    have h i : (A i)ᴴ * (Sᴴ * Λ * S) * (A i)ᴴᴴ = Sᴴ * ((B i)ᴴ * Λ * (B i)ᴴᴴ) * S := by
-      rw [show Sᴴ * ((B i)ᴴ * Λ * (B i)ᴴᴴ) * S = (B i * S)ᴴ * Λ * (B i * S) by
-        simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-          Matrix.mul_assoc], hBS]
-      have : ζ * (starRingEnd ℂ) ζ = 1 := by simpa [hζ1] using Complex.mul_conj ζ
-      simp [Matrix.mul_assoc, smul_smul, this]
-    rw [Kraus.transferMap_apply]
+  obtain ⟨U, c, hc, hXU, hζ1, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible
+    (B := B) X ζ hζ hX hNorm (hBA ▸ hNorm) (hBA ▸ hIrr)
+  set W : Matrix (Fin D) (Fin D) ℂ := (U : Matrix (Fin D) (Fin D) ℂ)
+  have hW'W : Wᴴ * W = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
+  refine ⟨W, mul_eq_one_comm.mp hW'W, hW'W, ?_, c, hc, hXU⟩
+  -- `W * Λ * Wᴴ` is a fixed point of the adjoint transfer map, hence a multiple of `Λ`.
+  have hR : Kraus.mapLM (fun i ↦ (A i)ᴴ) (W * Λ * Wᴴ) = W * Λ * Wᴴ := by
+    have h i : (B i)ᴴ * (W * Λ * Wᴴ) * (B i)ᴴᴴ = W * ((A i)ᴴ * Λ * (A i)ᴴᴴ) * Wᴴ := by
+      have hζ' : star ζ * ζ = 1 := by simp [Complex.conj_mul', hζ1]
+      rw [hU i]
+      simp only [Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_smul,
+        Matrix.conjTranspose_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, star_star]
+      rw [mul_comm, hζ', one_smul]
+      calc _ = W * ((A i)ᴴ * (Wᴴ * W) * Λ * (Wᴴ * W) * A i) * Wᴴ := by
+            simp only [Matrix.mul_assoc]
+        _ = _ := by simp only [hW'W, Matrix.mul_one]
+    rw [← hBA', Kraus.transferMap_apply]
     simp only [h, ← Finset.sum_mul, ← Finset.mul_sum]
-    rw [← Kraus.transferMap_apply (fun i ↦ (B i)ᴴ), hBA', hΛfix]
+    rw [← Kraus.transferMap_apply (fun i ↦ (A i)ᴴ), hΛfix]
   obtain ⟨a, ha⟩ := eigenvector_eq_smul_of_irreducible_positive (Kraus.mapLM fun i ↦ (A i)ᴴ)
     (Kraus.isPositiveMap_mapLM _) (Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrr) (r := 1)
     zero_le_one hΛpos (by simpa using hΛfix) (by simpa using hR)
-  -- Comparing traces identifies the two multiples.
-  have haq : a = q := by
-    have h : a * Λ.trace = q * Λ.trace := by
-      rw [← smul_eq_mul, ← Matrix.trace_smul, ← ha, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hq]
-      simp
-    exact mul_right_cancel₀ hΛpos.trace_pos.ne' h
-  have hqpos : 0 < q := by simpa [hq] using hSpos.diag_pos (i := 0)
-  obtain ⟨s, hs, rfl⟩ : ∃ s : ℝ, 0 < s ∧ q = (s : ℂ) ^ 2 := by
-    obtain ⟨hre, him⟩ := Complex.pos_iff.mp hqpos
-    refine ⟨√q.re, Real.sqrt_pos.2 hre, ?_⟩
-    rw [← Complex.ofReal_pow, Real.sq_sqrt hre.le]
-    exact Complex.ext rfl him.symm
-  have hs0 : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs.ne'
-  have hsq : (s : ℂ)⁻¹ * ((s : ℂ)⁻¹ * (s : ℂ) ^ 2) = 1 := by field_simp
-  have hWW : ((s : ℂ)⁻¹ • S) * ((s : ℂ)⁻¹ • S)ᴴ = 1 := by
-    simp [hq, smul_smul, hsq]
-  have hW'W := mul_eq_one_comm.mp hWW
-  refine ⟨(s : ℂ)⁻¹ • S, hWW, hW'W, ?_, s, hs0, by simp [smul_smul, hs0]⟩
-  have hfix : ((s : ℂ)⁻¹ • S)ᴴ * Λ * ((s : ℂ)⁻¹ • S) = Λ := by
-    simp [ha, haq, smul_smul, hsq]
-  set W := (s : ℂ)⁻¹ • S
-  calc W * Λ * Wᴴ = (W * Wᴴ) * Λ * (W * Wᴴ) := by
-        conv_lhs => rw [← hfix]
-        simp only [Matrix.mul_assoc]
-    _ = Λ := by rw [hWW, Matrix.one_mul, Matrix.mul_one]
+  -- Comparing traces shows that the multiple is one.
+  have htr : a * Λ.trace = 1 * Λ.trace := by
+    rw [← smul_eq_mul, ← Matrix.trace_smul, ← ha, Matrix.trace_mul_cycle, hW'W, Matrix.one_mul,
+      one_mul]
+  rw [ha, mul_right_cancel₀ hΛpos.trace_pos.ne' htr, one_smul]
 
 /-- **The virtual gauges commute with the boundary state.**
 Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`

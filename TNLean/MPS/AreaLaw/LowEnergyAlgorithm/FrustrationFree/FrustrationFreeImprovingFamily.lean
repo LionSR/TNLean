@@ -84,18 +84,6 @@ section Cuts
 
 variable {L q m : ℕ}
 
-/-- An operator supported on `[x, y)` lies on one side of the cut after the first `c` sites
-when the interval ends by `c` or starts at or after `c`. -/
-private theorem mem_supportedOperators_side {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
-    {c x y : ℕ}
-    (hX : X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L x y : Finset (Fin L)))
-    (hxy : y ≤ c ∨ c ≤ x) :
-    X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L 0 c : Finset (Fin L)) ∨
-      X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        ((interval L 0 c)ᶜ : Finset (Fin L)) :=
-  hxy.imp (fun h ↦ ManyBody.supportedOperators_mono (coe_interval_subset_left h) hX)
-    fun h ↦ ManyBody.supportedOperators_mono (coe_interval_subset_compl h) hX
-
 /-- A nearest-neighbour bond has operator Schmidt rank at most `q²` at every cut. -/
 private theorem rank_bond_le {h : Fin m → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
     (hq : 1 ≤ q)
@@ -121,39 +109,27 @@ private theorem rank_window_cut_le {h : Fin m → Matrix (Fin L → Fin q) (Fin 
             (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤
       (q ^ 2 + 2) ^ (k + 1) := by
   obtain ⟨hWL, hWR, hPL, hPM, hPR⟩ := threeRegionFamily_supported hsupp a b ℓ
-  rcases hwin with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have hB : operatorSchmidtRank ((threeRegionFamily h a b ℓ
-        (Sum.inl (Sum.inl ⟨c - 1 - a, by omega⟩))).reindex
-            (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
-        (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤ q ^ 2 := rank_bond_le hq hsupp
-            (a + (c - 1 - a)) c
-    refine operatorSchmidtRank_aeval_sum_le_pow_of_bulk (interval L 0 c)
-      (threeRegionFamily h a b ℓ) (Sum.inl (Sum.inl ⟨c - 1 - a, by omega⟩)) ?_ hB k P hdeg
-    rintro ((r | r) | j) hr
-    · have hne : r.val ≠ c - 1 - a := fun h ↦
-        hr (congrArg (fun x ↦ Sum.inl (Sum.inl x)) (Fin.ext h))
-      exact mem_supportedOperators_side (hWL r) (by omega)
-    · exact mem_supportedOperators_side (hWR r) (by omega)
-    · fin_cases j
-      · exact mem_supportedOperators_side hPL (by omega)
-      · exact mem_supportedOperators_side hPM (by omega)
-      · exact mem_supportedOperators_side hPR (by omega)
-  · have hB : operatorSchmidtRank ((threeRegionFamily h a b ℓ
-        (Sum.inl (Sum.inr ⟨c - 1 - b, by omega⟩))).reindex
-            (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
-        (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤ q ^ 2 := rank_bond_le hq hsupp
-            (b + (c - 1 - b)) c
-    refine operatorSchmidtRank_aeval_sum_le_pow_of_bulk (interval L 0 c)
-      (threeRegionFamily h a b ℓ) (Sum.inl (Sum.inr ⟨c - 1 - b, by omega⟩)) ?_ hB k P hdeg
-    rintro ((r | r) | j) hr
-    · exact mem_supportedOperators_side (hWL r) (by have := r.isLt; omega)
-    · have hne : r.val ≠ c - 1 - b := fun h ↦
-        hr (congrArg (fun x ↦ Sum.inl (Sum.inr x)) (Fin.ext h))
-      exact mem_supportedOperators_side (hWR r) (by omega)
-    · fin_cases j
-      · exact mem_supportedOperators_side hPL (by omega)
-      · exact mem_supportedOperators_side hPM (by omega)
-      · exact mem_supportedOperators_side hPR (by omega)
+  obtain ⟨r₀, i, hi, hr₀⟩ : ∃ (r₀ : Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) (i : ℕ),
+      threeRegionFamily h a b ℓ (Sum.inl r₀) = bondTermExtension h i ∧
+      ∀ r, r ≠ r₀ → Sum.elim (fun s : Fin (2 * ℓ) ↦ a + s.val) (fun s ↦ b + s.val) r ≠ c - 1 := by
+    rcases hwin with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · refine ⟨Sum.inl ⟨c - 1 - a, by omega⟩, _, rfl, ?_⟩
+      rintro (r | r) hr <;> simp only [ne_eq, Sum.inl.injEq, Fin.ext_iff, Sum.elim_inl,
+        Sum.elim_inr] at hr ⊢ <;> omega
+    · refine ⟨Sum.inr ⟨c - 1 - b, by omega⟩, _, rfl, ?_⟩
+      rintro (r | r) hr <;> simp only [ne_eq, Sum.inr.injEq, Fin.ext_iff, Sum.elim_inl,
+        Sum.elim_inr] at hr ⊢ <;> omega
+  refine operatorSchmidtRank_aeval_sum_le_pow_of_bulk (interval L 0 c) (threeRegionFamily h a b ℓ)
+    (Sum.inl r₀) ?_ (hi ▸ rank_bond_le hq hsupp i c) k P hdeg
+  rintro ((r | r) | j) hr
+  · have := hr₀ (Sum.inl r) (fun h ↦ hr (congrArg Sum.inl h))
+    exact mem_supportedOperators_side (hWL r) (by simp only [Sum.elim_inl] at this; omega)
+  · have := hr₀ (Sum.inr r) (fun h ↦ hr (congrArg Sum.inl h))
+    exact mem_supportedOperators_side (hWR r) (by simp only [Sum.elim_inr] at this; omega)
+  · fin_cases j
+    · exact mem_supportedOperators_side hPL (by omega)
+    · exact mem_supportedOperators_side hPM (by omega)
+    · exact mem_supportedOperators_side hPR (by omega)
 
 /-- **Rank of the filter at every cut.** Every polynomial of degree at most `k` in the
 three-region replacement has operator Schmidt rank at most `(q² + 4)^{k+1}` at every cut of the
@@ -169,25 +145,20 @@ theorem operatorSchmidtRank_aeval_threeRegion_cut_le
         (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))
             (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 c))) ≤
       (q ^ 2 + 4) ^ (k + 1) := by
-  classical
-  obtain ⟨hWL, hWR, hPL, hPM, hPR⟩ := threeRegionFamily_supported hsupp a b ℓ
   have hreg (x y : ℕ) := rank_regionTermMatrix_le hq (bondTermExtension_supported hsupp) x y m c
-  have hmono : ∀ B, B ≤ q ^ 2 + 2 → (B + 2) ^ (k + 1) ≤ (q ^ 2 + 4) ^ (k + 1) :=
-    fun B hB ↦ Nat.pow_le_pow_left (by omega) _
+  have hbulk := operatorSchmidtRank_aeval_two_window_bulk_cut_le (c := c) (B := q ^ 2 + 2)
+    (threeRegionFamily_supported hsupp a b ℓ) (by omega)
   by_cases h1 : c ≤ a
-  · convert (operatorSchmidtRank_aeval_two_window_left_cut_le _ hWL hWR hPM hPR (by omega) h1
-      (hreg 0 a) k P hdeg).trans (hmono _ le_rfl)
+  · exact hbulk (Or.inl ⟨h1, hreg 0 a⟩) k P hdeg
   by_cases h2 : c ≤ a + 2 * ℓ
   · exact (rank_window_cut_le hq hsupp hab (Or.inl ⟨by omega, h2⟩) k P hdeg).trans
       (Nat.pow_le_pow_left (by omega) _)
   by_cases h3 : c ≤ b
-  · convert (operatorSchmidtRank_aeval_two_window_middle_cut_le _ hWL hWR hPL hPR (by omega) h3
-      (hreg (a + 2 * ℓ) b) k P hdeg).trans (hmono _ le_rfl)
+  · exact hbulk (Or.inr (Or.inl ⟨by omega, h3, hreg (a + 2 * ℓ) b⟩)) k P hdeg
   by_cases h4 : c ≤ b + 2 * ℓ
   · exact (rank_window_cut_le hq hsupp hab (Or.inr ⟨by omega, h4⟩) k P hdeg).trans
       (Nat.pow_le_pow_left (by omega) _)
-  · convert (operatorSchmidtRank_aeval_two_window_right_cut_le _ hWL hWR hPL hPM (by omega)
-      (by omega) (hreg (b + 2 * ℓ) m) k P hdeg).trans (hmono _ le_rfl)
+  · exact hbulk (Or.inr (Or.inr ⟨by omega, hreg (b + 2 * ℓ) m⟩)) k P hdeg
 
 /-- **Rank of the filter across the prescribed interval.** For `k = ℓ²`, the filter has
 operator Schmidt rank at most `D² = (q ℓ²)^{44ℓ}` across `(J, Jᶜ)`, for every set of sites `J`
@@ -205,11 +176,10 @@ theorem operatorSchmidtRank_aeval_threeRegion_region_le
         (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (ManyBody.cutEquiv (fun _ ↦ Fin q) J)) ≤
             ((q * ℓ ^ 2) ^ (22 * ℓ)) ^ 2 := by
   classical
-  obtain ⟨hWL, hWR, hPL, hPM, hPR⟩ := threeRegionFamily_supported hsupp a b ℓ
   set J0 := interval L (a + ℓ) (b + ℓ + 1) with hJ0
   have hk : 1 ≤ ℓ ^ 2 := Nat.one_le_pow _ _ hℓ
-  have htwo := operatorSchmidtRank_aeval_two_window_le_pow _ hWL hWR hPL hPM hPR hab hb hℓ
-    (ℓ ^ 2) hk P hdeg 0
+  have htwo := operatorSchmidtRank_aeval_two_window_le_pow
+    (threeRegionFamily_supported hsupp a b ℓ) hab hb hℓ (ℓ ^ 2) hk P hdeg 0
   have hchange := Matrix.operatorSchmidtRank_reindex_piEquivPiSubtypeProd_finset_le q J0 J
     (Polynomial.aeval (∑ α, threeRegionFamily h a b ℓ α) P)
   have hsymm : symmDiff J0 J = J \ J0 := by
@@ -253,7 +223,7 @@ private theorem sq_pow_le_bond (q ℓ : ℕ) (hℓ : 4 ≤ ℓ) :
 
 /-- The logarithm of the bond-dimension bound is `O(u⁵ / g²)`, the form `2^{Õ(γ⁻² log⁵ d)}` of
 ALVV, arXiv:1602.08828v2, Theorem `t:aisff`, line 1586. -/
-private theorem log_bond_le (A : ℝ) (hA : 1 ≤ A) (d : ℕ) (hd : 2 ≤ d) (g : ℝ) (hg : 0 < g)
+theorem log_bond_le (A : ℝ) (hA : 1 ≤ A) (d : ℕ) (hd : 2 ≤ d) (g : ℝ) (hg : 0 < g)
     (hg1 : g ≤ 1) (ℓ : ℕ) (hℓ : 1 ≤ ℓ)
     (hupper : (ℓ : ℝ) ≤ (A + 1) * (1 + Real.log d + Real.log (1 / g)) ^ 2 / g) :
     Real.log (((d ^ 2 + 4) ^ (ℓ ^ 2 + 1) : ℕ) : ℝ) ≤

@@ -229,7 +229,7 @@ the selected density, actual energy cap, and rough upper norm comparison for eve
 `W / K * ℓ ≤ transportThreshold`. Source: `08-scanner.tex`, Proposition 9.2, lines 349--397 and
 399--533. -/
 theorem sourceTarget_selected_actualCharge_density_energy_explicit
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
@@ -240,7 +240,7 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
           multiplicity P) F := by
   classical
   have hCtr : 0 < Ctr := hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have htarget := truncated_target_typical_window_explicit R hJ hΔ hC_T hCtrEq q hq
+  have htarget := truncated_target_typical_window_explicit R hΔ hC_T hCtrEq q hq
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
   intro F Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
@@ -264,9 +264,9 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
   obtain ⟨hcard, hX, _, e, Ωt, htrgs, he0, he, _, htrace, _, _, hBX, htail, hwindow⟩ :=
     htarget Λ h hh hhJ S E₀ Ω F T hT hΩ hgap hspan hgraph hanchor hnT hr hsize hdepth hrows hclear
   obtain ⟨_, _, hcoefficient⟩ := F.actualCharge_energy_coefficients_of_threshold_le q hCtr hC₁
-    hC_T multiplicity P hnC Λ T hT R S rfl hmScale
-    (by simpa only [ScannerExponents.K, ScannerExponents.L, ← hmScale] using hKScale) hDScale hr
-    hCeq hsize hgraph hdepth hclear hrows hmult
+    hC_T multiplicity P hnC Λ T hT R S
+    ⟨rfl, hmScale, by simpa only [ScannerExponents.K, ScannerExponents.L, ← hmScale] using hKScale,
+      hDScale, hr, hCeq, hsize, hgraph, hdepth, hclear, hrows, hmult⟩
   refine ⟨hm, hM, hK8, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, ?_⟩
   let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
     (ManyBody.regionEntropy Ωt X) w
@@ -294,12 +294,13 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
     simpa only using regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le q hq g
       (C_T + 1) hg hnE Λ Ω Ωt hΩ htrgs.1 S.A S.depth L hcard htrace Ce η hsource j.val
       (Nat.le_of_lt_succ j.isLt)
-  obtain ⟨cU, hcU, hlimU, hupper⟩ := eventually_actualScan_suppliedPrevector_rough_upper hT S hgraph
-    hdepth hm hM a ha (show 0 < S.n by omega) (show S.r₀ ≤ S.D by omega) hDpos hDm L hKL hrows
-    Ωt htrgs.1 E ell Bsh hsh hz hmass
+  have hgeom : S.PrefixGeometry hT L :=
+    ⟨hgraph, hdepth, by omega, by omega, hDpos, hDm, hKL, hrows⟩
+  obtain ⟨cU, hcU, hlimU, hupper⟩ := eventually_actualScan_suppliedPrevector_rough_upper hT S hm hM
+      a
+    ha L hgeom Ωt htrgs.1 E ell Bsh hsh hz hmass
   obtain ⟨cR, Ci, hcR, hCi, _, hend⟩ := eventually_actualScan_suppliedPrevector_endpoint_budget
-    hT S hgraph hdepth hm hM a ha (show 0 < S.n by omega) (show S.r₀ ≤ S.D by omega) hDpos hDm
-    L hKL hrows Ωt htrgs.1 E ell Bsh hsh hz (fun k hk ↦ (hpre k hk).2) hmass
+    hT S hm hM a ha L hgeom Ωt htrgs.1 E ell Bsh hsh hz (fun k hk ↦ (hpre k hk).2) hmass
   simp only [hWa] at hupper hend
   obtain ⟨b, rem, Cb, hCb, hb0, hb, hrem0, hrem, hselect⟩ :=
     actualCharges_selection_energy_planeDomainGraph
@@ -333,7 +334,7 @@ comparison, at the named truncation constant `Ctr = latticeTruncationRadiusConst
 1)`, which depends only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
 theorem sourceTarget_selected_actualCharge_rough_comparison_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
@@ -343,7 +344,7 @@ theorem sourceTarget_selected_actualCharge_rough_comparison_explicit
         (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T
           multiplicity P) F := by
   classical
-  have hcore := sourceTarget_selected_actualCharge_density_energy_explicit hq R hJ hΔ hC_T hC₁
+  have hcore := sourceTarget_selected_actualCharge_density_energy_explicit hq R hΔ hC_T hC₁
     multiplicity hmultiplicity P hCtrEq
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
@@ -365,12 +366,16 @@ theorem sourceTarget_selected_actualCharge_rough_comparison_explicit
       hpoints⟩ := hweights 4 (by norm_num) hasmall
   have htrP := htrgs.2.1.posSemidef_sub_smul_one
     (S.isHermitian_sum_truncatedEnergyTerm h hh hhJ Ω hΔ hΩ (F.L S.n)) htrgs.1 htrgs.2.2
+  have hKpos : (0 : ℝ) < S.K := by exact_mod_cast (show 0 < S.K by omega)
   obtain ⟨cL, Cf, hcL, hCf, hlower⟩ :=
-    exists_actualScan_suppliedPrevector_rough_lower (Λ := Λ) (q := q) (d := d) (R := R) (J := J)
-      S.K hK8
+    exists_actualScan_suppliedPrevector_rough_lower_of_weight (Λ := Λ) (q := q) (d := d) (R := R)
+      (J := J) S.K (4 / (S.K : ℝ)) (div_pos (by norm_num) hKpos)
+      ((div_le_iff₀ hKpos).mpr (by linarith only [show (8 : ℝ) ≤ S.K from mod_cast hK8]))
   obtain ⟨hlimL, hlower⟩ := hlower S rfl hm hM h hh hhJ Ω Δ (F.L S.n) Ωt e
     (Δ / positiveNormalization 1 (Δ / 2) J / 2) htrgs.1 htrP
     (half_pos hg) ell _ hpre hdim
+  simp only [div_mul_cancel₀ (4 : ℝ) hKpos.ne', div_self (four_ne_zero (α := ℝ)),
+    _root_.one_mul] at hlower
   refine ⟨b, rem, Cb, cU, cR, Ci, cL, Cf, hCb, hcU, hcR, hCi, hcL, hCf,
     hb0, hb, hrem0, hrem, hlimU, hlimR, hlimL, ?_⟩
   intro p₀ p₁ hp₀ hp₀₁ hp₁

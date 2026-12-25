@@ -133,7 +133,7 @@ private theorem cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_eq_i
   beta_reduce
   rw [← map_sum]
   refine congrArg _ ?_
-  simp only [ManyBody.Interaction.hamiltonian, ManyBody.Interaction.restrict_term]
+  simp only [ManyBody.LocalInteraction.hamiltonian, ManyBody.Interaction.restrict_term]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hi := i.isLt
@@ -301,7 +301,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_finite_open_gaps
         (commute_hamiltonian_restrict_parentChainInteraction_of_oriented_separation
           (N := N) A (by omega) heR heP s).eq
       simpa only [Matrix.toEuclideanLin_mul, LinearMap.comp_apply] using h)
-    (γ := γ) rfl hnum
+    (γ := γ) rfl
     (cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_quadraticForm_gap A (by omega)
       hm hRN hγ hOpenGap) x
   rwa [← map_sum, sum_hamiltonian_restrict_parentChainInteraction_val_eq A (by omega) (by omega)]

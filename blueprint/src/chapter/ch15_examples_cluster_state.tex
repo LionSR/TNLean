@@ -336,7 +336,7 @@ representative.
     built from the anticommuting gauges $\sigma_z$ and $\sigma_x$
     (Lemma~\ref{thm:cluster_gauge_anticomm}), is not a coboundary: its
     commutator phase on the two generators is $-1$. Its class in
-    $H^2(\Z_2 \times \Z_2, \mathrm{U}(1)) \cong \Z_2$ is therefore non-trivial, so
+    $H^2(\Z_2 \times \Z_2, \mathrm{U}(1))$ is therefore non-trivial, so
     the cluster state realizes a non-trivial SPT phase.
 \end{lemma}
 
@@ -368,6 +368,33 @@ representative.
     direct computation on the four blocked letters gives
     $\sum_ju(g)_{ij}A^j=X_gA^iX_g^{-1}$; multiplying on the right by $X_g$ gives
     (\ref{eq:cluster_twist_intertwine}).
+\end{proof}
+
+\begin{corollary}[Symmetric circuits do not prepare the cluster state]
+    \label{cor:cluster_no_symmetric_preparation}
+    \lean{MPSTensor.clusterBlocked_not_prepared_of_isSymmetricCircuit,
+        MPSTensor.clusterBlocked_not_prepared_of_unitaryCircuit,
+        MPSTensor.clusterBlocked_twistedTensor}
+    \leanok
+    \uses{def:spt_symmetric_circuit,def:cluster_tensor,thm:cluster_z2z2_symmetric}
+    Let $A$ be the length-$2$ blocked cluster-state tensor and let $u$ be the
+    on-site $\Z_2\times\Z_2$ action of Lemma~\ref{thm:cluster_z2z2_symmetric}.
+    For every unit vector $v\in\C^4$ and every $s$ there are $\varepsilon>0$ and
+    $N_0$ such that for all $N\geq N_0$, all circuits $M$ of $u$-symmetric gates
+    of range $s$ on the ring of $N$ pairs of qubits, and all phases $\theta$,
+    the distance from $Mv^{\otimes N}$ to $\theta$ times the normalized cluster
+    state is more than $\varepsilon$. In particular, symmetric circuits of
+    bounded depth and gates of bounded diameter do not prepare the cluster state
+    from a product state of the pairs.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{cor:spt_no_symmetric_preparation,thm:cluster_nontrivial_spt,thm:cluster_twist_intertwine}
+    By (\ref{eq:cluster_twist_intertwine}) and $g^{-1}=g$, the tensor $A$ is
+    symmetric with the virtual representation of
+    Definition~\ref{def:cluster_omega} and the trivial character. Its class is
+    nontrivial by Lemma~\ref{thm:cluster_nontrivial_spt}, so
+    Corollary~\ref{cor:spt_no_symmetric_preparation} applies.
 \end{proof}
 
 \begin{lemma}[The cluster state is the $\Z_2\times\Z_2$ SPT fixed point]
@@ -430,8 +457,8 @@ representative.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:has_string_order_of_symmetric_injective,thm:cluster_z2z2_symmetric,rem:cluster_injective_blocked}
-    The blocked tensor is injective (Remark~\ref{rem:cluster_injective_blocked})
+    \uses{thm:has_string_order_of_symmetric_injective,thm:cluster_z2z2_symmetric,thm:cluster_normal}
+    The blocked tensor is injective (Lemma~\ref{thm:cluster_normal})
     and on-site symmetric under $\Z_2 \times \Z_2$
     (Lemma~\ref{thm:cluster_z2z2_symmetric}), and each group element acts by a
     real symmetric involutive permutation matrix, hence unitarily. The

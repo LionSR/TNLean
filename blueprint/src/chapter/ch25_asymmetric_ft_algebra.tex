@@ -257,8 +257,7 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
         WordAlgebra.nonempty_linearEquiv_zeroModule_iff}
     \leanok
     \uses{def:asym_word_algebra,def:asym_zero_module}
-    Any finite-dimensional simple $F$-module on which every generator acts as
-    zero has dimension one and is isomorphic to the zero module $\mathbf0$ of
+    Any simple $F$-module on which every generator acts as zero has dimension one and is isomorphic to the zero module $\mathbf0$ of
     Definition~\ref{def:asym_zero_module}.
 \end{lemma}
 
@@ -595,8 +594,8 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     \leanok
     \uses{def:same_mpv2_pos,def:normal}
     Let $A=\bigoplus_{k=1}^g\bigoplus_{q=1}^{n_k}\mu_kA_{(k)}$ be a
-    canonical target with each $A_{(k)}$ normal of bond dimension $D_k$
-    and $\mu_k\in\C^\times$, and suppose
+    canonical target with each $A_{(k)}$ normal of bond dimension
+    $D_k\geq1$ and $\mu_k\in\C^\times$, and suppose
     $\ket{V^{(N)}(B)}=\ket{V^{(N)}(A)}$ for every $N>0$. Then by
     Theorem~\ref{thm:asym_multiblock}, for every block label $k$ and copy
     $q\in\{1,\ldots,n_k\}$, there are maps

@@ -719,7 +719,7 @@ theorem inner_domainWallState_hamiltonian_eq_add {d k₁ k₂ : ℕ}
     rw [hT_adj, ← LinearMap.comp_apply, ← LinearMap.comp_apply, Matrix.toEuclideanLin,
       ← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
     dsimp only [T, Φ]; rw [hTH]
-  simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, halfRingEnergy]
+  simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, halfRingEnergy]
   rw [Fintype.sum_equiv finSumFinEquiv.symm _
     (fun i : Fin m ⊕ Fin m ↦ ⟪Φ, Matrix.toEuclideanLin
       ((Interaction.translationInvariant (m + m) h).term (finSumFinEquiv i)) Φ⟫_ℂ)

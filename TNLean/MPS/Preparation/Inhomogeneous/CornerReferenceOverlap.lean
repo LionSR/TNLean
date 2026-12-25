@@ -7,7 +7,6 @@ module
 
 public import QICLean.Channel.Choi.RectangularChoi
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
 import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Analysis.Norm.UnitNormalizationDistance
@@ -114,6 +113,19 @@ theorem exists_norm_polarPos_sub_le_sqrt_cornerReferenceMap (D : ℕ) :
     simp [Matrix.kroneckerMap_apply, Matrix.transpose_apply, Matrix.trace_mul_single,
       mul_comm]
 
+/-- The positive-polar error has a uniform square-root bound over all positive semidefinite
+references, including singular ones. The constant depends only on the bond dimension. -/
+theorem exists_norm_polarPos_sub_le_sqrt_transferMatrix (D : ℕ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {α : Type} [Fintype α] (A : MPTensor α (Fin D))
+      (σ : Matrix (Fin D) (Fin D) ℂ), σ.PosSemidef →
+      ‖Matrix.polarPos (physicalMatrix A) -
+          (CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤
+        K * Real.sqrt ‖transferMatrix (Kraus.mapLM A) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
+  obtain ⟨K, hK, h⟩ := exists_norm_polarPos_sub_le_sqrt_cornerReferenceMap D
+  refine ⟨K, hK, fun A σ hσ => ?_⟩
+  simpa only [cornerReferenceMap_full hσ, cornerProjection_full] using h A σ D hσ
+
 /-- The positive reference, reshaped as a tensor, is the usual fixed-point tensor followed
 by the outgoing corner projection. -/
 theorem ofPhysicalMatrix_sqrt_transpose_kronecker_corner {D : ℕ}
@@ -208,7 +220,7 @@ theorem prod_range_transferMatrix_cornerReferenceMap {D : ℕ}
       (by simpa only [Nat.add_assoc] using hsupp (a + (n + 1))) (htr _)
 
 /-- The matrix trace of a corner reset is the corner trace of its density. -/
-theorem trace_transferMatrix_cornerReferenceMap {D : ℕ} [NeZero D]
+theorem trace_transferMatrix_cornerReferenceMap {D : ℕ}
     (σ : Matrix (Fin D) (Fin D) ℂ) (b : ℕ) :
     Matrix.trace (transferMatrix (cornerReferenceMap σ b)) =
       (cornerProjection D b * σ).trace := by
@@ -233,85 +245,58 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_corner_reference (D : ℕ) :
   obtain ⟨Kp, hKp, hp⟩ := exists_norm_polarPos_sub_le_sqrt_cornerReferenceMap D
   obtain ⟨c, hc, hb⟩ := exists_uniform_reference_bounds D
   have hc0 : 0 ≤ c := by linarith
-  obtain ⟨C, hC, hbound⟩ := exists_norm_trace_prod_sub_one_le_of_reference_bounds D c
+  obtain ⟨C, hC, hbound⟩ := exists_norm_trace_prod_sub_trace_prod_le_of_reference_bounds D c
     (c * Kp) hc (mul_nonneg hc0 hKp)
   refine ⟨C, hC, fun {M} _ d _ A σ b hσ htr hsupp δ hδ hA => ?_⟩
   have := Matrix.neZero_of_trace_eq_one (htr 0)
-  let ι : ℕ → Fin M := fun j => ⟨j % M, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne M))⟩
-  have hi (j : ℕ) (hj : j < M) : ι j = ⟨j, hj⟩ := by
-    apply Fin.ext
-    simp [ι, Nat.mod_eq_of_lt hj]
-  have hsucc (j : ℕ) : ι (j + 1) = finRotate M (ι j) := by
-    apply Fin.ext
-    rw [coe_finRotate_mod]
-    change (j + 1) % M = (j % M + 1) % M
-    exact (Nat.mod_add_mod _ _ _).symm
-  let ρ : ℕ → Matrix (Fin D) (Fin D) ℂ := fun j => σ (ι j)
-  let β : ℕ → ℕ := fun j => b (ι j)
-  let Y : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
-    transferMatrix (cornerReferenceMap (ρ j) (β (j + 1)))
-  let X : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
-    if h : j < M then transferMatrix
-      (Kraus.mixedMapLM (polarPosTensor (A ⟨j, h⟩)) (fixedPointTensor (σ ⟨j, h⟩))) else Y j
-  have hY (a n : ℕ) : ‖((List.range n).map (fun j => Y (a + j))).prod‖ ≤ c := by
-    cases n with
+  let ρ : ℕ → Matrix (Fin D) (Fin D) ℂ := fun j => σ (Fin.ofNat M j)
+  let β : ℕ → ℕ := fun j => b (Fin.ofNat M j)
+  have hprod := prod_range_transferMatrix_cornerReferenceMap ρ β
+    (fun _ => hsupp _) (fun _ => htr _)
+  have h := hbound
+    (fun j => transferMatrix (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor (σ j))))
+    (fun j => transferMatrix (cornerReferenceMap (ρ j) (β (j + 1)))) (Real.sqrt_nonneg δ)
+    (fun a n => ?_) (fun j => ?_)
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne M)
+    have h0 := hprod 0 m
+    simp only [Nat.zero_add] at h0
+    have hβ : β (m + 1) = b 0 := congrArg b (Fin.ext (by simp))
+    rw [h0, trace_transferMatrix_cornerReferenceMap, hβ] at h
+    change ‖_ - (cornerProjection D (b 0) * σ 0).trace‖ ≤ _ at h
+    rwa [hsupp, htr] at h
+  · cases n with
     | zero => simpa using hc
     | succ n =>
-      change ‖((List.range (n + 1)).map (fun j =>
-        transferMatrix (cornerReferenceMap (ρ (a + j)) (β (a + j + 1))))).prod‖ ≤ c
-      rw [prod_range_transferMatrix_cornerReferenceMap ρ β
-        (fun j => hsupp (ι j)) (fun j => htr (ι j))]
-      exact (norm_transferMatrix_cornerReferenceMap_le (hσ _) _).trans (hb _ (hσ _) (htr _)).1
-  have hXY : ∀ j, ‖X j - Y j‖ ≤ c * Kp * Real.sqrt δ := by
-    intro j
-    dsimp only [X]
-    split_ifs with hj
-    · let Ψ := LinearMap.toContinuousLinearMap
-        (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor (σ ⟨j, hj⟩)) ∘ₗ
-          (ofPhysicalMatrixLM (D := D)))
-      have heq : transferMatrix
-          (Kraus.mixedMapLM (polarPosTensor (A ⟨j, hj⟩)) (fixedPointTensor (σ ⟨j, hj⟩))) - Y j =
-          Ψ (Matrix.polarPos (physicalMatrix (A ⟨j, hj⟩)) -
-            (CFC.sqrt (σ ⟨j, hj⟩))ᵀ ⊗ₖ cornerProjection D (b (finRotate M ⟨j, hj⟩))) := by
-        rw [map_sub]
-        congr 1
-        change Y j = transferMatrix (Kraus.mixedMapLM
-          (ofPhysicalMatrixLM ((CFC.sqrt (σ ⟨j, hj⟩))ᵀ ⊗ₖ
-            cornerProjection D (b (finRotate M ⟨j, hj⟩)))) (fixedPointTensor (σ ⟨j, hj⟩)))
-        rw [mixedMapLM_sqrt_transpose_kronecker_corner (hσ _)]
-        simp [Y, ρ, β, hsucc, hi j hj]
-      rw [heq, mul_assoc]
-      exact (Ψ.le_opNorm _).trans (mul_le_mul (hb _ (hσ _) (htr _)).2
-        ((hp _ _ _ (hσ _)).trans (mul_le_mul_of_nonneg_left
-          (Real.sqrt_le_sqrt (hA _)) hKp)) (norm_nonneg _) hc0)
-    · rw [sub_self, norm_zero]; positivity
-  have htrace : Matrix.trace ((List.range M).map Y).prod = 1 := by
-    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne M)
-    have hYeq : Y = fun j =>
-        transferMatrix (cornerReferenceMap (ρ (0 + j)) (β (0 + j + 1))) := by
-      funext j
-      simp only [Y, Nat.zero_add]
-    rw [hYeq]
-    rw [hm, prod_range_transferMatrix_cornerReferenceMap ρ β
-      (fun j => hsupp (ι j)) (fun j => htr (ι j)), trace_transferMatrix_cornerReferenceMap]
-    have hperiod : β (0 + m + 1) = b (ι 0) := by
-      apply congrArg b
-      apply Fin.ext
-      change (0 + m + 1) % M = 0 % M
-      rw [show 0 + m + 1 = M from by omega, Nat.mod_self, Nat.zero_mod]
-    rw [hperiod]
-    change (cornerProjection D (b (ι 0)) * σ (ι 0)).trace = 1
-    rw [hsupp, htr]
-  have hprod : (List.ofFn fun j => transferMatrix
-      (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor (σ j)))) =
-      (List.range M).map X := by
-    refine List.ext_getElem (by simp) fun j hj _ => ?_
-    have hjM : j < M := by simpa using hj
-    simp only [List.getElem_ofFn, List.getElem_map, List.getElem_range]
-    dsimp [X]
-    rw [dite_eq_left hjM]
-  rw [hprod]
-  exact hbound X Y hδ hY hXY M htrace
+      exact (congrArg norm (hprod a n)).trans_le
+        ((norm_transferMatrix_cornerReferenceMap_le (hσ _) _).trans (hb _ (hσ _) (htr _)).1)
+  · have hj : Fin.ofNat M (j + 1) = finRotate M j := Fin.ext (by
+      rw [coe_finRotate_mod]; rfl)
+    simp only [ρ, β, hj, Fin.ofNat_val_eq_self]
+    let Ψ := LinearMap.toContinuousLinearMap
+      (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor (σ j)) ∘ₗ
+        (ofPhysicalMatrixLM (D := D)))
+    rw [← mixedMapLM_sqrt_transpose_kronecker_corner (hσ j), mul_assoc]
+    change ‖Ψ (Matrix.polarPos (physicalMatrix (A j))) - Ψ _‖ ≤ _
+    rw [← map_sub]
+    exact (Ψ.le_opNorm _).trans (mul_le_mul (hb _ (hσ _) (htr _)).2
+      ((hp _ _ _ (hσ _)).trans (mul_le_mul_of_nonneg_left
+        (Real.sqrt_le_sqrt (hA _)) hKp)) (norm_nonneg _) hc0)
+
+/-- Uniform overlap control for singular, site-dependent density references. The square-root
+loss comes from the global Hölder estimate; no minimum eigenvalue is assumed. -/
+theorem exists_norm_trace_prod_polarPos_sub_one_le_varying_reference (D : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {M : ℕ} [NeZero M] (α : Fin M → Type) [∀ j, Fintype (α j)]
+      (A : ∀ j, MPTensor (α j) (Fin D)) (σ : Fin M → Matrix (Fin D) (Fin D) ℂ),
+      (∀ j, (σ j).PosSemidef) → (∀ j, (σ j).trace = 1) → ∀ {δ : ℝ}, 0 ≤ δ →
+      (∀ j, ‖transferMatrix (Kraus.mapLM (A j)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor (σ j)))‖ ≤ δ) →
+      ‖Matrix.trace (List.ofFn fun j => transferMatrix
+          (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor (σ j)))).prod - 1‖ ≤
+        C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
+  obtain ⟨C, hC, h⟩ := exists_norm_trace_prod_polarPos_sub_one_le_corner_reference D
+  refine ⟨C, hC, fun α _ A σ hσ htr δ hδ hA => ?_⟩
+  exact h α A σ (fun _ => D) hσ htr (fun j => by simp) hδ
+    fun j => by simpa only [cornerReferenceMap_full (hσ j)] using hA j
 
 end MPSPreparation
 

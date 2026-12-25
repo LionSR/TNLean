@@ -11,7 +11,7 @@
         MPSTensor.GVBSData.finiteChainExpectation,
         MPSTensor.IsGVBSBoundaryLimit}
     \leanok
-    Fix physical dimension $d$ and auxiliary dimension $k$. A raw
+    Fix a physical dimension $d\geq1$ and an auxiliary dimension $k$. A raw
     \emph{generalized valence bond solid (GVBS) datum} $G=(W,\phi)$ consists of
     a linear map $W:\mathbb{C}^d\to\mathbb{C}^k\otimes\mathbb{C}^k$ (with matrix
     slices $(W_s)_{ab}=W_{(a,b),s}\in M_k(\mathbb{C})$) and a bond vector
@@ -248,7 +248,7 @@
     \end{itemize}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:powered_cyclic_primitive_resolution,thm:stationary_support_quasi_local_state_equality,thm:faithful_periodic_ground_space_presentation,thm:gvbs_boundary_limit_normalization}
+    \uses{thm:powered_cyclic_primitive_resolution,thm:mps_quasi_local_translation_invariance,thm:mps_support_projection_expectation_one,lem:upper_triangular_diagonal_periodic_support,thm:gvbs_boundary_limit_normalization}
     Inducting on word length with matrix units $X=E_{st}$ identifies the
     iterated insertions with the span of equal-length products $A_w^*A_{w'}$.
     If $e_1,\dots,e_D\in\mathcal{A}(A)$ are pairwise orthogonal nonzero
@@ -260,8 +260,12 @@
     span produces both $I$ and the $D'$ rank-one diagonal matrix units of the
     sectors in the span of length-$qL$ words of $A'$; multiplying by $I^*$
     places all $D'$ orthogonal idempotents in $\mathcal{A}(A')$. For an
-    arbitrary left-canonical stationary triple $(A,\rho)$, compressing to the
-    support of $\rho$, decomposing into periodic corners, and applying
+    arbitrary left-canonical stationary triple $(A,\rho)$, the state
+    $\omega_{A,\rho}$ is translation invariant and supported in the local
+    spaces of $A$ on every interval. By
+    Lemma~\ref{lem:upper_triangular_diagonal_periodic_support} it is therefore
+    supported in those of a direct sum of left-canonical periodic tensors of
+    total dimension at most $D$, and
     Theorem~\ref{thm:gvbs_boundary_limit_normalization} yields the minimal
     faithful reduction.
 \end{proof}
@@ -307,7 +311,8 @@
         Section~3, and Section~4, lines~1703--1738]{Nachtergaele1996Spectral}.
     Then $\omega$ admits faithful left-canonical stationary generating data
     $(D',A',\rho')$ with $0<D'\le k$, minimal auxiliary dimension, and
-    normalized GVBS representation $G'$ such that:
+    normalized GVBS representation $G'$. Each of the following holds for
+    suitable such data:
     \begin{itemize}
         \item For every interval length $n$, the finite-interval restriction of
               $\omega$ is represented on every translate $[a,a+n)$ by a density

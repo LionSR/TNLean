@@ -239,12 +239,7 @@ def ScannerStatement (X : ScannerExponents) (R : ℕ) (J Δ CT : ℝ) : Prop :=
                 Real.log (Entropy.surprisalMoment
                   (ManyBody.regionState_isHermitian Y Ωt).eigenvalues u) ≤
                   u * ManyBody.regionEntropy Ωt Y + 512 * Real.exp 1 * (2 / g) * B Y * u ^ 2) ∧
-              (∀ (k : ℕ) (hist : History S.K S.m S.M k) (band : Fin S.K),
-                (k ≤ S.n * S.m →
-                  ∀ Q ∈ statusMarginalRegions S.depth (S.state hist band), B Q ≤ Bmarg) ∧
-                (k + 1 ≤ S.n * S.m →
-                  ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist band),
-                    B Q ≤ Bmarg)) ∧
+              S.ForallStatusMarginal (fun Q ↦ B Q ≤ Bmarg) ∧
               (∃ ρ : ℕ → ℝ, Tendsto ρ atTop (𝓝 0) ∧ ∀ᶠ k : ℕ in atTop,
                 ∀ r : Fin (X.rounds n), r.val + 1 = X.rounds n →
                   -(round r).logNormSq k 1 / k ≤
@@ -376,9 +371,9 @@ Source: Proposition 9.2 (`prop:scanner`), `08-scanner.tex`, lines 349–397 and 
 and Proposition 8.1 (`prop:comparators`), `07-comparators.tex`, lines 125–214,
 at revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
 theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hCT : 0 ≤ CT) : ScannerStatement X R J Δ CT := by
+    (hΔ : 0 < Δ) (hCT : 0 ≤ CT) : ScannerStatement X R J Δ CT := by
   obtain ⟨Ctr, hCtr, henergy⟩ :=
-    exists_sourceTarget_selected_actualCharge_source_density_energy R hJ hΔ hCT
+    exists_sourceTarget_selected_actualCharge_source_density_energy R hΔ hCT
   refine ⟨Ctr, hCtr, fun q _ hq Ce ↦ ?_⟩
   let μ : ℕ := 2 ^ ((1 + 2 * R * (R + 1)) - 1)
   have hC₁ : 0 < 3 * (μ : ℝ) + 1 := by positivity
@@ -390,14 +385,12 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
     henergy (max Ce 1) (le_trans zero_le_one (le_max_right Ce 1))
   obtain ⟨CBnorm, hCBnorm, hnorm⟩ :=
     exists_suppliedTarget_actualCharge_norm_bounds (q := q) (by omega) R hCtr
-  obtain ⟨CBcut, hCBcut, hbudget⟩ :=
-    exists_statusMarginal_cutLogBudget_le_log (q := q) (by omega) R hCtr.le
+  let CBcut := statusMarginalBudgetConstant q R Ctr
+  have hbudget := statusMarginal_cutLogBudget_le_log (q := q) (by omega) R hCtr.le
   let Cb := max (max CBcut CBnorm) (max (max Ce 1 + 1) (1 + 3 * Real.log q))
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
-  obtain ⟨Ne, hprefix⟩ := eventually_atTop.mp
-    (eventually_regionEntropy_positiveDepthPrefix_le q (by omega)
-      (Δ / positiveNormalization 1 (Δ / 2) J) (CT + 1) hg)
+  let Ne := truncationEntropyThreshold q (Δ / positiveNormalization 1 (Δ / 2) J) (CT + 1)
   refine ⟨3 * (μ : ℝ) + 1, Cb, 12, Cδ, Clδ, Cδ, Clδ, c, hC₁, hCδ, hCδ, hc, ?_⟩
   filter_upwards [eventually_ge_atTop (max N Ne)] with n hn
   intro Λ T _ hT h hh hhJ S E₀ Ω hyp g C₀ c₀ B
@@ -468,11 +461,7 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
     hbudget Λ T hT S hyp.graph_eq hyp.depth_eq hyp.anchor_mem
       (X.L S.n) (by omega) hyp.r₀_eq (by omega)
       hDpos hDm hKL hyp.rows_le hyp.clearance
-  have hstatus : ∀ (k : ℕ) (hist : History S.K S.m S.M k) (band : Fin S.K),
-      (k ≤ S.n * S.m →
-        ∀ Q ∈ statusMarginalRegions S.depth (S.state hist band), B Q ≤ Bmarg) ∧
-      (k + 1 ≤ S.n * S.m →
-        ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist band), B Q ≤ Bmarg) :=
+  have hstatus : S.ForallStatusMarginal fun Q ↦ B Q ≤ Bmarg :=
     fun k hist band ↦
       ⟨fun hk Q hQ ↦ ((hcut k hist band).1 hk Q hQ).trans hBcut_le,
         fun hk Q hQ ↦ ((hcut k hist band).2 hk Q hQ).trans hBcut_le⟩
@@ -490,12 +479,14 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
     rw [ha_eq, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr (show S.K ≠ 0 by omega))]
   have hsh : ∀ j : Fin (X.L S.n + 1),
       ManyBody.regionEntropy Ωt (positiveDepthPrefix S.A S.depth (j.val : ℤ)) ≤ Bsh := fun j ↦ by
-    simpa only using hprefix S.n ((le_max_right N Ne).trans hn) Λ Ω Ωt hyp.norm_eq_one htrgs.1
+    simpa only using
+      regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le q (by omega) _ (CT + 1)
+        hg ((le_max_right N Ne).trans hn) Λ Ω Ωt hyp.norm_eq_one htrgs.1
       S.A S.depth (X.L S.n) hcard htrace (max Ce 1) X.e hsource j.val (Nat.le_of_lt_succ j.isLt)
   obtain ⟨cEnd, hcEnd, hlimEnd, hupperEnd⟩ :=
-    eventually_actualScan_suppliedPrevector_rough_upper hT S hyp.graph_eq hyp.depth_eq hm hM a ha
-      (show 0 < S.n by omega) (show S.r₀ ≤ S.D by omega) hDpos hDm (X.L S.n) hKL hyp.rows_le
-      Ωt htrgs.1 E ell Bsh hsh hz hmass
+    eventually_actualScan_suppliedPrevector_rough_upper hT S hm hM a ha (X.L S.n)
+      ⟨hyp.graph_eq, hyp.depth_eq, by omega, by omega, hDpos, hDm, hKL, hyp.rows_le⟩ Ωt htrgs.1 E
+          ell Bsh hsh hz hmass
   simp only [hWa] at hupperEnd
   let Bnorm : ℝ := CBnorm * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
   obtain ⟨cSU, cSL, CfSL, hcSU, hcSL, hCfSL, hSULimit, hSLLimit, hSharpAll⟩ :=

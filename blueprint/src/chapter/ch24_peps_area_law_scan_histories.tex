@@ -220,7 +220,6 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.good_split_anchor_bounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.existsUnique_selected_of_bounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.selected_split_sampling,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_depth_bounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.good_split_sampling_planeDomainGraph}
     \leanok
     \uses{thm:al_scan_history_weights,thm:al_scan_ambient_rows,thm:al_scan_charge_capacity}
@@ -240,14 +239,26 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     Lemma~\ref{thm:al_scan_charge_capacity}.
 \end{proof}
 
+\begin{lemma}[Compact containment outside the far side]
+    \label{thm:al_scan_nonfar_compact}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncationSet,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.mem_truncationSet}
+    \leanok
+    \uses{def:al_scan_actual_histories}
+    If $8Km\le L$, then $V^c\subseteq S_0=\{x\in A:d(x)\le L\}$ at every
+    completed and pre-charge status.
+\end{lemma}
+\begin{proof}\leanok
+    Initial far assignments persist by Lemma~\ref{thm:al_scan_consumed_slots},
+    and every other site lies in $A$ with depth $\le 8gm+5m+r\le 8Km\le L$.
+\end{proof}
+
 \begin{lemma}[Sampling of truncated designated supports]
     \label{thm:al_scan_designated_sampling}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.middle_subset_truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_eq_ball_of_split,
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.designatedSupport_eq_ball,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.good_designated_split_sampling_planeDomainGraph}
     \leanok
-    \uses{thm:al_crossing_budget,thm:al_scan_good_ball_sampling}
+    \uses{thm:al_crossing_budget,thm:al_scan_good_ball_sampling,thm:al_scan_nonfar_compact}
     Set $S_0=A\cap T_L$ and retain the hypotheses of
     Lemma~\ref{thm:al_scan_good_ball_sampling}. Every truncated designated
     support $D_i$ meeting a receiving side $s$ and the pre-charge middle $Y$
@@ -255,7 +266,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $1/(2M)\ge c/(nD)$, and has $D_i\cap Y$ removed from $Y$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $Y\subseteq S_0$ and $s\cap Y=\varnothing$, $D_i$ crosses $Y\subseteq S_0$,
+    Since $Y\subseteq S_0$ by Lemma~\ref{thm:al_scan_nonfar_compact} and $s\cap Y=\varnothing$, $D_i$ crosses $Y\subseteq S_0$,
     so Lemma~\ref{thm:al_crossing_budget} reduces $D_i$ to its $r_0$-ball and
     Lemma~\ref{thm:al_scan_good_ball_sampling} applies.
 \end{proof}
@@ -308,6 +319,20 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     Lemma~\ref{thm:al_scan_expected_move_cost}.
 \end{proof}
 
+\begin{definition}[Status of one band]
+    \label{def:al_scan_band_status}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus}
+    \leanok
+    \uses{def:al_scan_physical_partition,def:al_scan_actual_histories}
+    Fix a band $g$, an offset $r$, a number $t$ of consumed fills, and the nominal
+    fronts $j$ after these fills. A partition $(P_0,Y,V)$ is a \emph{status} of
+    the band if the initial assignments persist in it; if, when $n>0$, every site
+    of $Y$ whose row has at most $n$ sites has oriented depth at least $j$ on each
+    side; and if, when the depth varies by at most $r_0$ on the graph $r_0$-balls,
+    every site of $A$ assigned to a side has oriented depth at most $j+D+r_0$ on
+    that side.
+\end{definition}
+
 \begin{lemma}[Unconditional assigned-site lead and split intervals]
     \label{thm:al_scan_unconditional_split_interval}
     \lean{TNLean.PEPS.AreaLaw.Scan.fillSlot_depth,
@@ -315,16 +340,15 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.selected_anchor_bounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.bandState_assigned_lead,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_assigned_lead,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.bandState_front_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_split_anchor_bounds,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_split_anchor_bounds,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_depth_bounds,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_split_anchor_bounds_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_split_anchor_bounds_planeDomainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.isBandStatus_state,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.isBandStatus_oldChargeState,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.split_anchor_bounds,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.depth_bounds}
     \leanok
-    \uses{def:al_scan_actual_histories,thm:al_scan_consumed_slots,thm:al_scan_ambient_rows}
-    At every completed or pre-charge history, every assigned site in $A$ has
-    oriented depth at most $j+D+r_0$ on its side. Under the row, $8Km\le L$,
+    \uses{def:al_scan_band_status,def:al_scan_actual_histories,thm:al_scan_consumed_slots,thm:al_scan_ambient_rows}
+    Every completed and every pre-charge partition of a band is a status of it;
+    in particular every assigned site in $A$ has oriented depth at most
+    $j+D+r_0$ on its side. Under the row, $8Km\le L$,
     and cut-clearance hypotheses of Lemma~\ref{thm:al_scan_ambient_rows}, any
     $r_0$-ball meeting a receiving side and $Y$ has oriented anchor depth $d_a$
     satisfying
@@ -376,9 +400,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Designated-support dilution]
     \label{thm:al_scan_designated_dilution}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_eq_ball_of_state_split,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designated_split_dilution_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designated_split_dilution_planeDomainGraph,
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.incidence_anchor_bounds,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.designated_split_dilution_planeDomainGraph,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.designated_split_mixture_dilution_planeDomainGraph,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.fill_split_mixture_dilution_planeDomainGraph}
     \leanok
@@ -401,11 +424,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Physical nesting across bands]
     \label{thm:al_scan_band_nesting}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_of_initial_assigned,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_near_middle_subset_later_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_near_middle_subset_later_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_near_middle_subset_later_old_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_near_middle_subset_later_state_near}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.mem_and_depth_le_upper,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.near_middle_subset_later_near}
     \leanok
     \uses{def:al_scan_actual_histories,def:al_scan_physical_partition}
     Initial side assignments persist through all steps, and for $g<g'$ any
@@ -445,12 +465,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Incidence is a unique terminal split]
     \label{thm:al_scan_terminal_split}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designatedSplitIncidence_unique_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designatedSplitIncidence_unique_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_ball_other_band_initial_part,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_ball_other_band_initial_part,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designatedSplitIncidence_isTerminalSplit_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designatedSplitIncidence_isTerminalSplit_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSplitIncidence_unique_planeDomainGraph,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.ball_other_band_initial_part,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSplitIncidence_isTerminalSplit_planeDomainGraph}
     \leanok
     \uses{def:al_scan_terminal_split,def:al_scan_designated_incidence,thm:al_scan_front_separation,thm:al_scan_band_nesting,thm:al_scan_designated_sampling,thm:al_scan_unconditional_split_interval}
     Under the row and clearance bounds of Lemma~\ref{thm:al_scan_ambient_rows}
@@ -469,8 +486,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Number of labelled terminal split occurrences]
     \label{thm:al_scan_split_count}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_state_designatedSplitIncidence_le_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_old_designatedSplitIncidence_le_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_designatedSplitIncidence_le_planeDomainGraph}
     \leanok
     \uses{thm:al_scan_unconditional_split_interval,thm:al_scan_terminal_split,def:al_scan_designated_incidence}
     Under the hypotheses of Lemma~\ref{thm:al_scan_terminal_split} with
@@ -669,7 +685,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     For finite nonempty $T$ and $d(x)=\operatorname{dist}_\infty(x,T)$, set
     \begin{align}
         R_j & =\{x\in A:d(x)\le j\},   &
-        Q_j & =\{x\in A:0<d(x)\le j\}, &
+        Q_j & =\{x\in A:0<d(x)\le j\}, \notag \\
         U   & =P_0\cap\{d>0\},         &
         UY  & =(P_0\cup Y)\cap\{d>0\}.
         \label{eq:al_scan_comparison_prefixes}
@@ -680,10 +696,8 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{lemma}[Target and positive-depth receiving regions]
     \label{thm:al_scan_receiving_regions}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_target_subset_receiving_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_target_subset_receiving_near,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_receiving_regions,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_receiving_regions}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.target_subset_receiving_near,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.receiving_regions}
     \leanok
     \uses{def:al_scan_actual_histories,def:al_scan_comparison_prefixes}
     With $X=A\cap T$ and $U,UY$ as in~(\ref{eq:al_scan_comparison_prefixes}),
@@ -786,8 +800,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Statuses between deterministic prefixes]
     \label{thm:al_scan_prefix_sandwich}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_prefix_sandwich,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_prefix_sandwich}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.prefix_sandwich}
     \leanok
     \uses{lem:al_scan_prefix_family}
     Under the hypotheses of Lemma~\ref{lem:al_scan_prefix_family}, row-padding
@@ -828,8 +841,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Physical deterministic-prefix approximation]
     \label{thm:al_scan_physical_prefix_approximation}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_prefix_approximation_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_prefix_approximation_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.prefix_approximation}
     \leanok
     \uses{lem:al_scan_prefix_counting}
     Under the hypotheses of Lemma~\ref{lem:al_scan_prefix_family} with
@@ -866,8 +878,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[All five physical status cuts]
     \label{thm:al_scan_status_cuts}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_cut_bounds_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_cut_bounds_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.cut_bounds}
     \leanok
     \uses{thm:al_scan_physical_prefix_approximation,thm:al_scan_prefix_boundary,thm:al_physical_cut_calculus,lem:al_scan_status_differences}
     Under the hypotheses of Lemma~\ref{thm:al_scan_physical_prefix_approximation}
@@ -997,19 +1008,16 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Separation of the receiving sides]
     \label{thm:al_scan_receiving_separation}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_near_subset_truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_near_subset_truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designatedSupport_not_near_far_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designatedSupport_not_near_far_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.designatedSupport_not_near_far}
     \leanok
-    \uses{def:al_scan_actual_histories}
-    At any completed or pre-charge status with $8Km\le L$, $P_0\subseteq A\cap T_L$.
+    \uses{def:al_scan_band_status,thm:al_scan_nonfar_compact,thm:al_scan_unconditional_split_interval}
+    Consider a completed or pre-charge status with $8Km\le L$.
     If $\operatorname{dist}_\infty(T,Z)>2L+10r_0$, at most $nm$ fills are
     consumed, $n>0$, $1\le D$, $r_0\le D$, and $4D\le m$, no designated support
     $D_i$ meets both $P_0$ and $V$.
 \end{lemma}
 \begin{proof}\leanok
-    Initial far assignments persist, so $P_0\subseteq A\cap T_L$. A support
+    By Lemma~\ref{thm:al_scan_nonfar_compact}, $P_0\subseteq A\cap T_L$. A support
     $D_i$ meeting $P_0$ and $V$ crosses $P_0\subseteq A\cap T_L$, so it is an
     $r_0$-ball in $A$. For $x\in D_i\cap P_0$ and $y\in D_i\cap V$,
     Lemma~\ref{thm:al_scan_unconditional_split_interval} gives
@@ -1020,8 +1028,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \begin{lemma}[Classification of designated supports]
     \label{thm:al_scan_support_classification}
     \lean{TNLean.PEPS.AreaLaw.Scan.contained_or_middle_side,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_designatedSupport_classification_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.old_designatedSupport_classification_planeDomainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_classification_planeDomainGraph}
     \leanok
     \uses{def:al_scan_actual_histories}
     Under the hypotheses of Lemma~\ref{thm:al_scan_receiving_separation} and
@@ -1304,26 +1311,21 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.card_planeDomainGraph_ball_le,
         TNLean.PEPS.AreaLaw.Scan.card_fill_moved_le_one,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.card_ball_le_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.card_chargeStep_moved_le_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.card_designatedSupport_le_of_state_split_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.card_designatedSupport_le_of_old_split_planeDomainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.card_chargeStep_moved_le_planeDomainGraph}
     \leanok
     \uses{def:al_scan_actual_histories}
     Every $d_\Lambda$-ball of radius $r_0$ has cardinality at most $(2r_0+1)^2$.
-    Each fill moves at most $1$ site, each charge moves at most $(2r_0+1)^2$
-    sites, and for $8Km\le L$ every splitting designated support has cardinality
-    at most $(2r_0+1)^2$.
+    Each fill moves at most $1$ site and each charge moves at most $(2r_0+1)^2$
+    sites.
 \end{lemma}
 \begin{proof}\leanok
     Each $r_0$-ball injects into a $(2r_0+1)\times(2r_0+1)$ integer square, and
-    by Lemma~\ref{thm:al_scan_designated_sampling} every splitting designated
-    support is an $r_0$-ball.
+    a charge moves the middle sites of one such ball.
 \end{proof}
 
 \begin{lemma}[Radius of a non-contained support]
     \label{thm:al_scan_noncontained_support_radius}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_eq_ball_of_state_not_constant,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSupport_eq_ball_of_old_not_constant}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.designatedSupport_eq_ball_of_not_constant}
     \leanok
     \uses{def:al_scan_actual_histories}
     If $8Km\le L$, any designated support not contained in a single physical
@@ -1351,10 +1353,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.prod_physical_subsystem_dimension,
         TNLean.PEPS.AreaLaw.Scan.log_fill_moved_dimension_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.log_chargeStep_moved_dimension_le_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.log_designatedSupport_dimension_le_of_state_split_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.log_designatedSupport_dimension_le_of_old_split_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.log_designatedSupport_dimension_le_of_state_not_constant_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.log_designatedSupport_dimension_le_of_old_not_constant_planeDomainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus.log_designatedSupport_dimension_le}
     \leanok
     \uses{thm:al_scan_physical_subsystem_size,thm:al_scan_noncontained_support_radius,def:al_scan_physical_dimension_cap}
     For any physical region $B\subseteq\Lambda$,
@@ -1902,21 +1901,6 @@ The finite-leaf estimates below follow the charge-energy argument in
 % lines 70--85.
 \subsection{A common marginal moment bound for physical statuses}
 
-\begin{lemma}[Compact containment outside the far side]
-    \label{thm:al_scan_nonfar_compact}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.mem_truncationSet_of_not_far,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.state_far_compl_subset_truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_far_compl_subset_truncationSet}
-    \leanok
-    \uses{def:al_scan_actual_histories}
-    If $8Km\le L$, then $V^c\subseteq S_0=\{x\in A:d(x)\le L\}$ at every
-    completed and pre-charge status.
-\end{lemma}
-\begin{proof}\leanok
-    Initial far assignments persist by Lemma~\ref{thm:al_scan_consumed_slots},
-    and every other site lies in $A$ with depth $\le 8gm+5m+r\le 8Km\le L$.
-\end{proof}
-
 \begin{definition}[Physical status marginal regions]
     \label{def:al_scan_status_marginals}
     \lean{TNLean.PEPS.AreaLaw.Scan.statusMarginalRegions}
@@ -1928,7 +1912,8 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[One cut bound for every physical status]
     \label{thm:al_scan_common_status_budget}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_statusMarginal_cutLogBudget_le_log}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.statusMarginalBudgetConstant_pos,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.statusMarginal_cutLogBudget_le_log}
     \leanok
     \uses{thm:al_scan_nonfar_compact,def:al_scan_status_marginals,thm:al_scan_status_cuts,thm:al_lattice_crossing_budget,thm:al_exact_cut_budget}
     Fix $q\ge1$, interaction range $R$, and $C_r\ge0$. There exists $C_B>0$

@@ -220,7 +220,7 @@ physical label sequence produce an actual selected charge with the sharp termina
 the named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which
 depends only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
 theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
@@ -230,7 +230,7 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
       (sourceSelectedSharpThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T
         multiplicity P) := by
   classical
-  have ht := truncated_target_sharp_moments_explicit hq R hJ hΔ hC_T hCtrEq
+  have ht := truncated_target_sharp_moments_explicit hq R hΔ hC_T hCtrEq
     finalSharpScannerExponents (Exponents.scannerOmega : ℝ) finalSharpScannerExponents_margin
   intro Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
     hCeq hsize hdepth hrows hmult hclear Ce η hsource hrD hDpos hDm
@@ -250,8 +250,9 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
   obtain ⟨_, _, hcoefficient⟩ :=
     finalSharpScannerExponents.actualCharge_energy_coefficients_of_threshold_le q
       (hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)) hC₁ hC_T multiplicity P
-      hnC Λ T hT R S rfl hmScale hKScale hDScale hr hCeq hsize hgraph hdepth hclear hrows
-      hmult
+      hnC Λ T hT R S ⟨rfl, hmScale, hKScale, hDScale, hr, hCeq, hsize, hgraph, hdepth, hclear,
+          hrows,
+        hmult⟩
   refine ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, ?_⟩
   let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
     (ManyBody.regionEntropy Ωt X) w
@@ -294,8 +295,9 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
       hmass hdim
   obtain ⟨cR, Ci, hcR, hCi, _, hend⟩ :=
     source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le hq g (C_T + 1)
-      (div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)) hT S (max_le hnE hn2) hgraph hdepth hm
-      hM a ha (by omega) hDpos hDm L hKL hrows Ω Ωt hΩ htrgs.1 hcard htrace Ce η hsource E ell
+      (div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)) hT S (max_le hnE hn2) hm hM a ha
+      L ⟨hgraph, hdepth, by omega, by omega, hDpos, hDm, hKL, hrows⟩ Ω Ωt hΩ htrgs.1 hcard htrace
+          Ce η hsource E ell
       hwindow.2.2.1 (fun k hk ↦ (hpre k hk).2) hmass
   simp only [hWa] at hsharp hend
   refine ⟨b, rem, Cb, cU, cL, Cf, cR, Ci, hCb, hcU, hcL, hCf, hcR, hCi, hb0, hb, hrem0, hrem,

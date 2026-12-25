@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
@@ -35,9 +37,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
    `(n - 1, 1)`-compression at `m = 3`, `n ≥ 4`.
 4. `Matrix.hasWordExpansion_of_irreducible_finrank_le_four` (all `d ∈ ℕ`): every irreducible
    subspace `S ≤ M_d(ℂ)` with `dim S ≤ 4` satisfies `HasWordExpansion S`.
-5. `Matrix.mul_self_eq_top_of_equiv_skew`, `Matrix.finrank_le_mul_of_le_equiv_skew_of_rank_pred`,
-   and `Matrix.hasWordExpansion_of_equiv_skew` (`d ≥ 3`): square surjectivity, rank-`(d - 1)`
-   left-multiplication injectivity, and full `HasWordExpansion` for `P⁻¹ * Skew_d(ℂ) * Q⁻¹`.
+5. `Matrix.hasWordExpansion_of_equiv_skew` (`d ≥ 3`): full `HasWordExpansion` for
+   `P⁻¹ * Skew_d(ℂ) * Q⁻¹`, which decreases the dimension of no subspace.
 
 **Scope restriction (low-dimensional and skew-symmetric word expansion):** Establishes arbitrary-`d`
 `HasWordExpansion` for irreducible subspaces of dimension `≤ 4` and left-right `Skew_d(ℂ)`
@@ -598,276 +599,68 @@ theorem hasWordExpansion_of_irreducible_finrank_le_four {d : ℕ}
 
 /-! ## Section 4: Arbitrary-dimension skew-symmetric word expansion (`d ≥ 3`) -/
 
-/-- **Arbitrary-dimension skew-symmetric square surjectivity (`d ≥ 3`).**
-If `S ≤ M_d(ℂ)` (`d ≥ 3`) is left-right equivalent to `Skew_d(ℂ)`, then `S * S = ⊤`.
-Source context: arXiv:1708.00029, Theorem 4.1. -/
-theorem mul_self_eq_top_of_equiv_skew {d : ℕ} (hd : 3 ≤ d)
-    {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
-    {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : IsUnit P) (hQ : IsUnit Q)
-    (hSkew : ∀ K : Matrix (Fin d) (Fin d) ℂ, Kᵀ = -K ↔ ∃ M ∈ S, P * M * Q = K) :
-    (S * S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) = ⊤ := by
-  obtain ⟨⟨P, Pinv, hPPi, hPiP⟩, rfl⟩ := hP; obtain ⟨⟨Q, Qinv, hQQi, hQiQ⟩, rfl⟩ := hQ
-  change ∀ K, Kᵀ = -K ↔ ∃ M ∈ S, P * M * Q = K at hSkew; by_contra hne
-  obtain ⟨φ, hφne, hKer⟩ := (S * S).exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
-  let C₀ : Matrix (Fin d) (Fin d) ℂ := Matrix.of fun i j => φ (Matrix.single j i 1)
-  have hφeq (X : Matrix (Fin d) (Fin d) ℂ) : φ X = (C₀ * X).trace := by
-    conv_lhs => rw [Matrix.matrix_eq_sum_single X]
-    have hsmul (i j : Fin d) : Matrix.single i j (X i j) = X i j • Matrix.single i j (1 : ℂ) := by
-      ext a b; simp [Matrix.single_apply]
-    simp only [hsmul, map_sum, map_smul, smul_eq_mul, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-      C₀, Matrix.of_apply]; rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_comm _ _
-  have hSkewSingle (a b : Fin d) : (Matrix.single a b (1 : ℂ) - Matrix.single b a 1)ᵀ =
-      -(Matrix.single a b 1 - Matrix.single b a 1) := by
-    ext x y; simp only [Matrix.transpose_apply, Matrix.neg_apply, Matrix.sub_apply,
-      Matrix.single_apply, and_comm]; ring
-  let R := Qinv * Pinv; let Ri := P * Q; let C := Qinv * C₀ * Pinv
-  have hRRi : R * Ri = 1 := by
-    rw [show R * Ri = Qinv * (Pinv * P) * Q by simp [R, Ri, Matrix.mul_assoc], hPiP,
-      Matrix.mul_one, hQiQ]
-  have hRiR : Ri * R = 1 := by
-    rw [show Ri * R = P * (Q * Qinv) * Pinv by simp [R, Ri, Matrix.mul_assoc], hQQi,
-      Matrix.mul_one, hPPi]
-  have hMemS {K : Matrix (Fin d) (Fin d) ℂ} (hK : Kᵀ = -K) : Pinv * K * Qinv ∈ S := by
-    obtain ⟨M, hMS, hEq⟩ := (hSkew K).mp hK
-    rwa [show Pinv * K * Qinv = M by rw [← hEq, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hPiP,
-      Matrix.one_mul, Matrix.mul_assoc, hQQi, Matrix.mul_one]]
-  let D := C * Riᵀ
-  have hAnti (B : Matrix (Fin d) (Fin d) ℂ) (hB : Bᵀ = -B) : B * D + Dᵀ * B = 0 := by
-    have hs : (R * B * C)ᵀ = R * B * C := by
-      ext i j; let A : Matrix (Fin d) (Fin d) ℂ := Matrix.single j i 1 - Matrix.single i j 1
-      have h0 : (C₀ * ((Pinv * A * Qinv) * (Pinv * B * Qinv))).trace = 0 := by
-        rw [← hφeq]; exact mem_ker.mp (hKer (mul_mem_mul (hMemS (hSkewSingle j i)) (hMemS hB)))
-      rw [show (C₀ * ((Pinv * A * Qinv) * (Pinv * B * Qinv))).trace = ((R * B * C) * A).trace by
-            rw [show C₀ * ((Pinv * A * Qinv) * (Pinv * B * Qinv)) =
-                (C₀ * Pinv * A) * (Qinv * Pinv * B * Qinv) by simp [Matrix.mul_assoc],
-              Matrix.trace_mul_comm]; simp [R, C, Matrix.mul_assoc],
-        show ((R * B * C) * A).trace = (R * B * C) i j - (R * B * C) j i by
-          rw [Matrix.mul_sub, Matrix.trace_sub, Matrix.trace_mul_single, Matrix.trace_mul_single]
-          simp] at h0
-      simpa [Matrix.transpose_apply] using (sub_eq_zero.mp h0).symm
-    simp only [Matrix.transpose_mul, hB, Matrix.mul_neg, Matrix.neg_mul, ← Matrix.mul_assoc] at hs
-    have h1 := congrArg (fun M => Ri * M * Riᵀ) hs
-    have hRT : Rᵀ * Riᵀ = 1 := by rw [← Matrix.transpose_mul, hRiR, Matrix.transpose_one]
-    rw [show Ri * -(Cᵀ * B * Rᵀ) * Riᵀ = -(Dᵀ * B) by
-          simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc, hRT, Matrix.mul_one, D,
-            Matrix.transpose_mul, Matrix.transpose_transpose],
-        show Ri * (R * B * C) * Riᵀ = B * D by
-          rw [show Ri * (R * B * C) * Riᵀ = (Ri * R) * B * (C * Riᵀ) by simp [Matrix.mul_assoc],
-            hRiR, Matrix.one_mul]] at h1
-    exact add_eq_zero_iff_eq_neg.mpr h1.symm
-  have hE (a b r s : Fin d) :
-      ((if r = a then D b s else 0) - (if r = b then D a s else 0)) +
-      ((if s = b then D a r else 0) - (if s = a then D b r else 0)) = 0 := by
-    have hmul1 (u v : Fin d) : (Matrix.single u v (1 : ℂ) * D) r s =
-        if r = u then D v s else 0 := by
-      rw [Matrix.mul_apply]; simp only [Matrix.single_apply]
-      by_cases hru : r = u <;> simp [hru, Ne.symm]
-    have hmul2 (u v : Fin d) : (Dᵀ * Matrix.single u v (1 : ℂ)) r s =
-        if s = v then D u r else 0 := by
-      rw [Matrix.mul_apply]; simp only [Matrix.single_apply, Matrix.transpose_apply]
-      by_cases hsv : s = v <;> simp [hsv, Ne.symm]
-    simpa [Matrix.sub_mul, Matrix.mul_sub, hmul1, hmul2] using
-      congrFun (congrFun (hAnti _ (hSkewSingle a b)) r) s
-  have hD0 : D = 0 := Matrix.ext fun i j => by
-    have hex3 (a b : Fin d) (hab : a ≠ b) : ∃ k : Fin d, k ≠ a ∧ k ≠ b := by
-      have hc : 0 < ((Finset.univ.erase a).erase b).card := by
-        rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩),
-          Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ, Fintype.card_fin]; omega
-      obtain ⟨k, hk⟩ := Finset.card_pos.mp hc
-      exact ⟨k, (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1, (Finset.mem_erase.mp hk).1⟩
-    by_cases hij : i = j
-    · subst hij
-      obtain ⟨j, hj⟩ := Finset.card_pos.mp (show 0 < (Finset.univ.erase i).card by
-        rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-        omega)
-      have hji : j ≠ i := (Finset.mem_erase.mp hj).1
-      obtain ⟨k, hki, hkj⟩ := hex3 i j hji.symm
-      have e1 := hE i j i j; have e2 := hE i k i k; have e3 := hE j k j k
-      simp only [↓reduceIte, hji.symm, hji, hki.symm, hki, hkj.symm, hkj, sub_zero] at e1 e2 e3
-      exact (mul_eq_zero.mp (show (2 : ℂ) * D i i = 0 by
-        linear_combination e1 + e2 - e3)).resolve_left two_ne_zero
-    · obtain ⟨k, hki, hkj⟩ := hex3 i j hij; have hji : j ≠ i := Ne.symm hij
-      have ek := hE k i k j
-      simp only [↓reduceIte, hki, hji, hkj.symm, sub_zero, add_zero] at ek; exact ek
-  have hC0 : C = 0 := by
-    simpa [D, Matrix.mul_assoc, ← Matrix.transpose_mul, hRRi] using congrArg (· * Rᵀ) hD0
-  have hC₀0 : C₀ = 0 := by
-    simpa only [C, Matrix.mul_assoc, ← Matrix.mul_assoc Q Qinv, hQQi, Matrix.one_mul, hPiP,
-      Matrix.mul_one, Matrix.mul_zero, Matrix.zero_mul] using congrArg (fun M => Q * M * P) hC0
-  exact hφne <| LinearMap.ext fun X => by rw [hφeq X, hC₀0, Matrix.zero_mul, Matrix.trace_zero]; rfl
-
-/-- **Rank-`(d - 1)` left-multiplication expansion for skew-equivalent subspaces.**
-If `S ≤ P⁻¹ * Skew_d(ℂ) * Q⁻¹` contains a matrix `A` of rank `d - 1`, then `dim K ≤ dim (S * K)`
-for every `K ≤ S` (via left-multiplication injectivity of `A` on `K`). Source context:
-arXiv:1708.00029, Theorem 4.1. -/
-theorem finrank_le_mul_of_le_equiv_skew_of_rank_pred {d : ℕ}
-    {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
-    {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : IsUnit P) (hQ : IsUnit Q)
-    (hSkew : ∀ M ∈ S, (P * M * Q)ᵀ = -(P * M * Q))
-    {A : Matrix (Fin d) (Fin d) ℂ} (hAS : A ∈ S)
-    (hRank : finrank ℂ (range A.mulVecLin) = d - 1)
-    {K : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hKS : K ≤ S) :
-    finrank ℂ K ≤ finrank ℂ (S * K : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) := by
-  by_cases hd0 : d = 0
-  · subst hd0; simp [Module.finrank_zero_of_subsingleton]
-  have hXrank : finrank ℂ (range (P * A * Q).mulVecLin) = d - 1 := by
-    rw [Matrix.finrank_range_mulVecLin]
-    rw [Matrix.rank_mul_eq_left_of_isUnit_det Q (P * A) ((Matrix.isUnit_iff_isUnit_det Q).mp hQ),
-      Matrix.rank_mul_eq_right_of_isUnit_det P A ((Matrix.isUnit_iff_isUnit_det P).mp hP),
-      ← Matrix.finrank_range_mulVecLin]
-    exact hRank
-  obtain ⟨⟨P, Pinv, hPPi, hPiP⟩, rfl⟩ := hP; obtain ⟨⟨Q, Qinv, hQQi, hQiQ⟩, rfl⟩ := hQ
-  let X := P * A * Q
-  have hKerDim : finrank ℂ (ker X.mulVecLin) = 1 := by
-    have hr := LinearMap.finrank_range_add_finrank_ker X.mulVecLin
-    rw [hXrank, Module.finrank_fin_fun] at hr; omega
-  obtain ⟨v, hvKer, hvNe⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := ker X.mulVecLin)
-    fun hbot => by rw [hbot, finrank_bot] at hKerDim; omega
-  have hKerEq : ℂ ∙ v = ker X.mulVecLin := Submodule.eq_of_le_of_finrank_eq
-    (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hvKer))
-    (by rw [finrank_span_singleton hvNe, hKerDim])
-  let f : K →ₗ[ℂ] (S * K : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) :=
-    ⟨⟨fun Y => ⟨A * Y.val, mul_mem_mul hAS Y.property⟩,
-        fun _ _ => Subtype.ext (Matrix.mul_add _ _ _)⟩,
-      fun _ _ => Subtype.ext (Matrix.mul_smul _ _ _)⟩
-  refine LinearMap.finrank_le_finrank_of_injective (f := f) fun Y₁ Y₂ hEq => ?_
-  have hAY : A * (Y₁.val - Y₂.val) = 0 := by
-    rw [Matrix.mul_sub, sub_eq_zero]; exact congrArg (·.val) hEq
-  let B := P * (Y₁.val - Y₂.val) * Q
-  have hBsk : Bᵀ = -B := hSkew (Y₁.val - Y₂.val) (S.sub_mem (hKS Y₁.property) (hKS Y₂.property))
-  have hdiag (i : Fin d) : B i i = 0 := (mul_eq_zero.mp (show (2 : ℂ) * B i i = 0 by
-    have h := congrFun (congrFun hBsk i) i; simp only [Matrix.transpose_apply, Matrix.neg_apply]
-      at h; linear_combination h)).resolve_left two_ne_zero
-  let R := Qinv * Pinv
-  have hXRB : X * (R * B) = 0 := by
-    rw [show X * (R * B) = P * (A * (Y₁.val - Y₂.val)) * Q by
-      simp only [X, R, B, Matrix.mul_assoc, ← Matrix.mul_assoc Q Qinv, hQQi, Matrix.one_mul,
-        ← Matrix.mul_assoc Pinv P, hPiP], hAY, Matrix.mul_zero, Matrix.zero_mul]
-  have hCol (c : Fin d) : ∃ lam : ℂ, (R * B) *ᵥ Pi.single c 1 = lam • v := by
-    obtain ⟨lam, hlam⟩ := Submodule.mem_span_singleton.mp <| hKerEq.symm ▸ (mem_ker.mpr <| by
-      change X *ᵥ ((R * B) *ᵥ Pi.single c 1) = 0
-      rw [Matrix.mulVec_mulVec, hXRB, Matrix.zero_mulVec])
-    exact ⟨lam, hlam.symm⟩
-  choose lam hlam using hCol
-  have hBrc (r c : Fin d) : B r c = lam c * ((P * Q) *ᵥ v) r := by
-    have hPQ : (P * Q) * (R * B) = B := by
-      simp only [R, Matrix.mul_assoc, ← Matrix.mul_assoc Q Qinv, hQQi, Matrix.one_mul,
-        ← Matrix.mul_assoc P Pinv, hPPi]
-    have h1 := congrFun (congrArg ((P * Q) *ᵥ ·) (hlam c)) r
-    rw [Matrix.mulVec_mulVec, hPQ, Matrix.mulVec_single_one, Matrix.col_apply, Matrix.mulVec_smul,
-      Pi.smul_apply, smul_eq_mul] at h1; exact h1
-  have hoff (i j : Fin d) : B j i = -B i j := congrFun (congrFun hBsk i) j
-  have hB0 : B = 0 := Matrix.ext fun i j => mul_self_eq_zero.mp <| by
-    rw [show B i j * B i j = -(B i j * B j i) by rw [hoff i j]; ring,
-      show -(B i j * B j i) = -(B i i * B j j) by simp only [hBrc]; ring,
-      hdiag i, zero_mul, neg_zero]
-  have hsub0 : Y₁.val - Y₂.val = 0 := by
-    have h1 := congrArg (fun M => Pinv * M * Qinv) hB0
-    simpa only [B, Matrix.mul_assoc, ← Matrix.mul_assoc Pinv P, hPiP, Matrix.one_mul, hQQi,
-      Matrix.mul_one, Matrix.mul_zero, Matrix.zero_mul] using h1
-  exact Subtype.ext (sub_eq_zero.mp hsub0)
-
-private def skewPairMat (d : ℕ) : Matrix (Fin d) (Fin d) ℂ :=
-  Matrix.of fun i j =>
-    if (i : ℕ) + 1 = (j : ℕ) ∧ Even (i : ℕ) then (1 : ℂ)
-    else if (j : ℕ) + 1 = (i : ℕ) ∧ Even (j : ℕ) then -1 else 0
-
-private theorem skewPairMat_transpose (d : ℕ) : (skewPairMat d)ᵀ = -skewPairMat d := by
-  ext i j; simp only [Matrix.transpose_apply, Matrix.neg_apply, skewPairMat, Matrix.of_apply]
-  by_cases h1 : (j : ℕ) + 1 = (i : ℕ) ∧ Even (j : ℕ)
-  · simp [h1, show ¬ ((i : ℕ) + 1 = (j : ℕ) ∧ Even (i : ℕ)) from fun h => by omega]
-  · by_cases h2 : (i : ℕ) + 1 = (j : ℕ) ∧ Even (i : ℕ) <;> simp [h1, h2]
-
-private theorem skewPairMat_mulVec_eq_zero_coord {d : ℕ} {v : Fin d → ℂ}
-    (hv : skewPairMat d *ᵥ v = 0) (i : Fin d) (hi : Even (i : ℕ) → (i : ℕ) + 1 < d) :
-    v i = 0 := by
-  by_cases he : Even (i : ℕ)
-  · let j : Fin d := ⟨i.val + 1, hi he⟩; have hrow := congrFun hv j
-    simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at hrow
-    rw [Finset.sum_eq_single i (fun k _ hki => by
-      have hk1 : ¬ ((j : ℕ) + 1 = (k : ℕ) ∧ Even (j : ℕ)) := fun ⟨_, hje⟩ => by
-        obtain ⟨m, hm⟩ := he; obtain ⟨n, hn⟩ := hje; dsimp [j] at hn; omega
-      have hk2 : ¬ ((k : ℕ) + 1 = (j : ℕ) ∧ Even (k : ℕ)) := fun ⟨hke, _⟩ =>
-        hki (Fin.ext (by dsimp [j] at hke; omega))
-      simp [skewPairMat, hk1, hk2]) (fun h => absurd (Finset.mem_univ i) h)] at hrow
-    have hnot : ¬ ((j : ℕ) + 1 = (i : ℕ) ∧ Even (j : ℕ)) := fun ⟨h, _⟩ => by dsimp [j] at h; omega
-    have hyes : (i : ℕ) + 1 = (j : ℕ) ∧ Even (i : ℕ) := ⟨rfl, he⟩
-    simp only [skewPairMat, Matrix.of_apply, hnot, hyes.1, hyes.2, and_self, ↓reduceIte,
-      neg_mul, one_mul, neg_eq_zero] at hrow; exact hrow
-  · have hi0 : 0 < (i : ℕ) := by_contra fun h0 =>
-      he (by rw [show (i : ℕ) = 0 by omega]; exact ⟨0, rfl⟩)
-    let j : Fin d := ⟨i.val - 1, by omega⟩
-    have hje : Even (j : ℕ) := by
-      obtain ⟨m, hm⟩ := Nat.not_even_iff_odd.mp he; exact ⟨m, by dsimp [j]; omega⟩
-    have hrow := congrFun hv j; simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at hrow
-    rw [Finset.sum_eq_single i (fun k _ hki => by
-      have hk1 : ¬ ((j : ℕ) + 1 = (k : ℕ) ∧ Even (j : ℕ)) := fun ⟨hke, _⟩ =>
-        hki (Fin.ext (by dsimp [j] at hke; omega))
-      have hk2 : ¬ ((k : ℕ) + 1 = (j : ℕ) ∧ Even (k : ℕ)) := fun ⟨hke, hke'⟩ => by
-        obtain ⟨m, hm⟩ := hje; obtain ⟨n, hn⟩ := hke'; omega
-      simp [skewPairMat, hk1, hk2]) (fun h => absurd (Finset.mem_univ i) h)] at hrow
-    have hyes : (j : ℕ) + 1 = (i : ℕ) ∧ Even (j : ℕ) := ⟨by dsimp [j]; omega, hje⟩
-    simp only [skewPairMat, Matrix.of_apply, hyes.1, hyes.2, and_self, ↓reduceIte, one_mul] at hrow
-    exact hrow
-
 /-- **Arbitrary-dimension word expansion for left-right skew-symmetric subspaces (`d ≥ 3`).**
 For any invertible `P, Q ∈ M_d(ℂ)` (`d ≥ 3`), the subspace `S = P⁻¹ * Skew_d(ℂ) * Q⁻¹` satisfies
-`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1. -/
+`HasWordExpansion S`: a subspace `U` with `S U ≠ ℂ^d` has dimension at most one.
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_equiv_skew {d : ℕ} (hd : 3 ≤ d)
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
     {P Q : Matrix (Fin d) (Fin d) ℂ} (hP : IsUnit P) (hQ : IsUnit Q)
     (hSkew : ∀ K : Matrix (Fin d) (Fin d) ℂ, Kᵀ = -K ↔ ∃ M ∈ S, P * M * Q = K) :
     HasWordExpansion S := by
-  obtain ⟨A, hAS, hPAQ⟩ := (hSkew (skewPairMat d)).mp (skewPairMat_transpose d)
-  by_cases hdE : Even d
-  · have hJunit : IsUnit (skewPairMat d) := Matrix.mulVec_injective_iff_isUnit.mp fun x y hxy =>
-      sub_eq_zero.mp <| funext fun i => skewPairMat_mulVec_eq_zero_coord
-        (by rw [Matrix.mulVec_sub, hxy, sub_self]) i fun he => by
-          obtain ⟨m, hm⟩ := hdE; obtain ⟨k, hk⟩ := he; omega
-    obtain ⟨⟨P', Pinv, hPPi, hPiP⟩, rfl⟩ := hP; obtain ⟨⟨Q', Qinv, hQQi, hQiQ⟩, rfl⟩ := hQ
-    have hAunit : IsUnit A := by
-      rw [show A = Pinv * skewPairMat d * Qinv by rw [← hPAQ, ← Matrix.mul_assoc,
-        ← Matrix.mul_assoc, hPiP, Matrix.one_mul, Matrix.mul_assoc, hQQi, Matrix.mul_one]]
-      exact IsUnit.mul (IsUnit.mul ⟨⟨Pinv, P', hPiP, hPPi⟩, rfl⟩ hJunit)
-        ⟨⟨Qinv, Q', hQiQ, hQQi⟩, rfl⟩
-    exact hasWordExpansion_of_unit_mem hAS hAunit
-  · have hOdd : Odd d := Nat.not_even_iff_odd.mp hdE
-    let ilast : Fin d := ⟨d - 1, by omega⟩
-    have hKerEq : ker (skewPairMat d).mulVecLin = ℂ ∙ (Pi.single ilast 1 : Fin d → ℂ) := by
-      ext v; simp only [mem_ker, Matrix.mulVecLin_apply, Submodule.mem_span_singleton]
-      constructor
-      · intro hv; refine ⟨v ilast, funext fun i => ?_⟩
-        by_cases hi : i = ilast
-        · subst hi; simp
-        · simp only [Pi.smul_apply, Pi.single_eq_of_ne hi, smul_zero]; symm
-          exact skewPairMat_mulVec_eq_zero_coord hv i fun _ => by
-            have : (i : ℕ) ≠ d - 1 := fun h => hi (Fin.ext h); omega
-      · rintro ⟨c, rfl⟩; rw [Matrix.mulVec_smul]; simp only [smul_eq_zero]; right
-        ext i; rw [Matrix.mulVec_single_one, Matrix.col_apply, Pi.zero_apply]
-        have h1 : ¬ ((i : ℕ) + 1 = (ilast : ℕ) ∧ Even (i : ℕ)) := fun ⟨heq, he⟩ => by
-          obtain ⟨m, hm⟩ := hOdd; obtain ⟨k, hk⟩ := he; dsimp [ilast] at heq; omega
-        have h2 : ¬ ((ilast : ℕ) + 1 = (i : ℕ) ∧ Even (ilast : ℕ)) := fun ⟨heq, _⟩ => by
-          dsimp [ilast] at heq; omega
-        simp [skewPairMat, h1, h2]
-    have hArank : finrank ℂ (range A.mulVecLin) = d - 1 := by
-      have hEq : (P * A * Q).rank = A.rank := by
-        rw [Matrix.rank_mul_eq_left_of_isUnit_det Q (P * A)
-            ((Matrix.isUnit_iff_isUnit_det Q).mp hQ),
-          Matrix.rank_mul_eq_right_of_isUnit_det P A ((Matrix.isUnit_iff_isUnit_det P).mp hP)]
-      rw [Matrix.finrank_range_mulVecLin, ← hEq, hPAQ]
-      have hr := LinearMap.finrank_range_add_finrank_ker (skewPairMat d).mulVecLin
-      rw [hKerEq, finrank_span_singleton fun h => (one_ne_zero : (1 : ℂ) ≠ 0)
-        (by simpa using congrFun h ilast), Module.finrank_fin_fun] at hr
-      rw [← Matrix.finrank_range_mulVecLin]; omega
-    refine hasWordExpansion_of_unit_mem_pow (q := 2) (by norm_num)
-      (by rw [pow_two, mul_self_eq_top_of_equiv_skew hd hP hQ hSkew]; exact Submodule.mem_top)
-      isUnit_one fun m hm hle K hKS => ?_
-    rcases (by omega : m = 1 ∨ m = 2) with rfl | rfl
-    · rw [wordExpand_one]
-    · rw [wordExpand_two]
-      exact (finrank_le_mul_of_le_equiv_skew_of_rank_pred hP hQ
-        (fun M hM => (hSkew (P * M * Q)).mpr ⟨M, hM, rfl⟩) hAS hArank hKS).trans
-        (finrank_mono le_sup_left)
+  obtain ⟨⟨P, P', hPP', hP'P⟩, rfl⟩ := hP
+  obtain ⟨⟨Q, Q', hQQ', hQ'Q⟩, rfl⟩ := hQ
+  change ∀ K, Kᵀ = -K ↔ ∃ M ∈ S, P * M * Q = K at hSkew
+  -- The matrices `P⁻¹ (E_ab - E_ba) Q⁻¹` belong to `S`.
+  have hmem (a b : Fin d) :
+      P' * (single a b 1 - single b a 1) * Q' ∈ S := by
+    obtain ⟨M, hM, hK⟩ := (hSkew (single a b 1 - single b a 1)).mp (by
+      rw [transpose_sub, transpose_single, transpose_single, neg_sub])
+    rwa [← hK, show P' * (P * M * Q) * Q' = (P' * P) * M * (Q * Q') by
+      simp only [Matrix.mul_assoc], hP'P, hQQ', Matrix.one_mul, Matrix.mul_one]
+  have hact (a b : Fin d) (w : Fin d → ℂ) :
+      (single a b (1 : ℂ) - single b a 1) *ᵥ w = Pi.single a (w b) - Pi.single b (w a) := by
+    rw [sub_mulVec]
+    ext i
+    simp [single_mulVec, Function.update_apply, Pi.single_apply]
+  refine hasWordExpansion_of_nondecreasing S fun U ↦ ?_
+  by_contra! hlt
+  set W := Submodule.map₂ (mulVecBilin ℂ ℂ) S U
+  have hUd : finrank ℂ U ≤ d := by simpa using U.finrank_le
+  obtain ⟨y, hy0, hy⟩ := exists_dotProduct_eq_zero_of_finrank_lt W (hlt.trans_le hUd)
+  let z : Fin d → ℂ := y ᵥ* P'
+  have hz0 : z ≠ 0 := fun h ↦ hy0 (by
+    simpa [z, vecMul_vecMul, hP'P] using congrArg (· ᵥ* P) h)
+  obtain ⟨a, ha⟩ := Function.ne_iff.mp hz0
+  -- Every vector of `Q⁻¹ U` is proportional to `z`.
+  have hprop (u : Fin d → ℂ) (hu : u ∈ U) (b : Fin d) :
+      z a * (Q' *ᵥ u) b = z b * (Q' *ᵥ u) a := by
+    have h := hy _ (Submodule.apply_mem_map₂ (mulVecBilin ℂ ℂ) (hmem a b) hu)
+    rw [mulVecBilin_apply, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec, hact,
+      dotProduct_sub, dotProduct_single, dotProduct_single] at h
+    exact sub_eq_zero.mp h
+  have hUle : U ≤ ℂ ∙ (Q *ᵥ z) := fun u hu ↦ by
+    refine Submodule.mem_span_singleton.mpr ⟨(Q' *ᵥ u) a / z a, ?_⟩
+    have h : ((Q' *ᵥ u) a / z a) • z = Q' *ᵥ u := by
+      ext b
+      rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, div_eq_iff ha]
+      linear_combination -hprop u hu b
+    rw [← mulVec_smul, h, mulVec_mulVec, hQQ', one_mulVec]
+  have hU1 : finrank ℂ U ≤ 1 := (finrank_mono hUle).trans ((finrank_span_le_card _).trans (by simp))
+  have hWbot : W = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
+  obtain ⟨u, hu, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := U) fun h ↦ by
+    rw [h, finrank_bot] at hlt; omega
+  -- A nonzero vector is not annihilated by all skew-symmetric matrices.
+  refine hu0 ?_
+  have hu' : Q' *ᵥ u = 0 := by
+    ext b
+    obtain ⟨c, hc⟩ : ∃ c : Fin d, c ≠ b :=
+      Fintype.exists_ne_of_one_lt_card (by rw [Fintype.card_fin]; omega) b
+    have h : _ ∈ W := Submodule.apply_mem_map₂ (mulVecBilin ℂ ℂ) (hmem c b) hu
+    rw [hWbot, Submodule.mem_bot, mulVecBilin_apply, ← mulVec_mulVec, ← mulVec_mulVec, hact] at h
+    have h' := congrArg (P *ᵥ ·) h
+    simp only [mulVec_mulVec, hPP', one_mulVec, mulVec_zero] at h'
+    simpa [hc, hc.symm] using congrFun h' c
+  simpa [mulVec_mulVec, hQQ'] using congrArg (Q *ᵥ ·) hu'
 
 end Matrix

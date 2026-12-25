@@ -37,22 +37,18 @@ isometry, `|φ_N⟩ = (⊗ₖ W_k) |φ_pos⟩` and the isometries preserve the o
 `MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable`). Since `W_k Π_k = V_k`,
 `(⊗ₖ W_k)(⊗ₖ Π_k)|Ω⟩ = (⊗ₖ V_k)|Ω⟩`.
 
-**Scope restriction (blocks of length at least `3D`):** the preparation theorems
-`MPSPreparation.exists_isPreparedInDepth_blockMatVector`,
-`MPSPreparation.exists_isPreparedInDepth_inhomogeneous_isometricExtension` and
-`MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable` assume blocks of at least `3D`
-sites, which the circuit needs to hold the two bond indices of a block in registers of `D` sites
-and route them together. The first two also assume `D² ≤ d^{3D}`, which the source's requirement
-`d^q ≥ D²` for its polar decompositions (footnote to the paragraph "Approximation through the
-fixed-point state") implies for blocks of `q ≥ 3D ≥ 1` sites, and which holds for every `D` when
-`d ≥ 2`. The source holds the legs `R_i`, `L_{i+1}` of dimension `D` on the sites of the blocks
-(eq. `eq:phi_tilde`), but states no bound `3D`. Documented in
-`docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
+The blocks have at least `2 ⌈log_d D⌉` sites, so that they hold the two bond indices of a block in
+disjoint registers of `⌈log_d D⌉` sites, as in the source's circuit (eq. (10)). This implies the
+source's requirement `d^q ≥ D²` for its polar decompositions. For `D = 1` the blocks are arbitrary
+and the state is a product vector. See `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 
 ## Main results
 
 * `MPSPreparation.inner_blockMatVector_chainState_normalize` — isometric extensions preserve the
   overlap.
+* `MPSPreparation.exists_isPreparedInDepth_blockMatVector_of_bondDim_one` — depth `0` for `D = 1`.
+* `MPSPreparation.exists_isPreparedInDepth_blockMatVector` — preparation in depth `O(L)` for chains
+  of bond dimension `D`.
 * `MPSPreparation.exists_isPreparedInDepth_inhomogeneous_isometricExtension` — preparation in
   depth `O(L)` with error exactly `ε(Ω, φ_pos)`, for chains with bond dimensions at most `D`.
 * `MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable` — the same with error at most
@@ -105,8 +101,6 @@ open MPSChainTensor (eval)
 open scoped BigOperators ComplexOrder
 open QuantumCircuit
 
-/-! ### A basis adapted to a projector -/
-
 /-! ### The isometric factor on the support projector -/
 
 namespace MPSTensor
@@ -140,7 +134,7 @@ variable {d D : ℕ}
 
 /-- **The unitary of a block implementing an isometric extension of the partial isometry.** Let
 `D ≥ 1` and `dig` encode the bond indices injectively in `r₁ ≥ 1` sites. There is `C` such that
-for every chain `A₀, …, A_{q-1}` of tensors of bond dimension `D`, `q ≥ 3r₁`, there are a unitary
+for every chain `A₀, …, A_{q-1}` of tensors of bond dimension `D`, `q ≥ 2r₁`, there are a unitary
 `U` on the `q` sites, a product of at most `C q` gates on neighbouring sites, and an isometry
 `W : ℂ^{D²} → ℂ^{d^q}` with `W Π = V` for the polar decomposition `B = V P`, `V†V = Π`, of the
 blocked tensor, such that `U |l, 0 ⋯ 0, r⟩ = W |l, r⟩`. No injectivity is assumed.
@@ -148,10 +142,10 @@ blocked tensor, such that `U |l, 0 ⋯ 0, r⟩ = W |l, r⟩`. No injectivity is 
 arXiv:2307.01696, paragraph "The sequential-RG circuit" and its footnote: the derivation of the
 staircase "remains valid also for non-injective tensors `B`", with `P⁻¹` the pseudo-inverse; and
 Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors", `V†V = Π`. -/
-theorem exists_blockUnitary_isometricExtension_of_encoding (hd : 0 < d)
+theorem exists_blockUnitary_isometricExtension (hd : 0 < d)
     {r₁ : ℕ} (hr₁ : 1 ≤ r₁) {dig : Fin D → Cfg d r₁}
     (hdig : Function.Injective dig) (hD : 0 < D) :
-    ∃ C : ℕ, ∀ q, 3 * r₁ ≤ q → ∀ A : MPSChainTensor (Fin d) (Fin D) q,
+    ∃ C : ℕ, ∀ q, 2 * r₁ ≤ q → ∀ A : MPSChainTensor (Fin d) (Fin D) q,
       ∃ (U : Matrix (Cfg d q) (Cfg d q) ℂ)
         (W : Matrix (Fin q → Fin d) (Fin (D * D)) ℂ),
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph q)) (C * q) U ∧ W.IsIsometry ∧
@@ -215,20 +209,6 @@ theorem exists_blockUnitary_isometricExtension_of_encoding (hd : 0 < d)
     rw [hWZ, Matrix.mul_assoc, hTE, ← Matrix.mul_assoc, hZΛ, Matrix.mul_assoc,
       Unitary.mul_star_self_of_mem hT, Matrix.mul_one]
   · simp only [W, of_apply, virtualPairEquiv, Equiv.symm_apply_apply]
-
-/-- Isometric extension with each bond index encoded in `D` sites. This is the register size
-used in the sequential construction of arXiv:2307.01696, "The sequential-RG circuit". -/
-theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg d D}
-    (hdig : Function.Injective dig) (hD : 0 < D) :
-    ∃ C : ℕ, ∀ q, 3 * D ≤ q → ∀ A : MPSChainTensor (Fin d) (Fin D) q,
-      ∃ (U : Matrix (Cfg d q) (Cfg d q) ℂ)
-        (W : Matrix (Fin q → Fin d) (Fin (D * D)) ℂ),
-        IsGateProduct (Geometry.graph (SimpleGraph.pathGraph q)) (C * q) U ∧ W.IsIsometry ∧
-        W * polarSupportMatrix (MPSChainTensor.eval A) =
-          polarIsoMatrix (MPSChainTensor.eval A) ∧
-        ∀ (l r : Fin D) τ, U τ (blockInputCfg hd q dig l r) =
-          W τ (finProdFinEquiv (l, r)) :=
-  exists_blockUnitary_isometricExtension_of_encoding hd hD hdig hD
 
 end MPSPreparation
 
@@ -319,44 +299,169 @@ theorem inner_blockMatVector_chainState_normalize {A : MPSChainTensor (Fin d) (F
   rw [norm_chainState_eq A hN, chainState_eq_blockMatVector hN hW, ← blockMatVector_smul,
     inner_blockMatVector hN hWi]
 
-/-! ### The preparation -/
+/-! ### Bond-dimension-one product-state isometric extensions -/
 
-/-- If `D² ≤ d^{3D}` and `D ≥ 1`, then `d ≥ 1` and `D ≤ d^D`: for `d = 1` the hypothesis forces
-`D = 1`, and for `d ≥ 2` the bound `D < 2^D` gives it. -/
-private theorem pos_and_le_pow_of_mul_le_pow {d D : ℕ} (hD : 0 < D) (hdD : D * D ≤ d ^ (3 * D)) :
-    0 < d ∧ D ≤ d ^ D := by
-  rcases Nat.lt_trichotomy d 1 with h | rfl | h
-  · obtain rfl : d = 0 := by omega
-    rw [zero_pow (by omega)] at hdD
-    have := Nat.mul_pos hD hD
-    omega
-  · refine ⟨one_pos, ?_⟩
-    rw [one_pow] at hdD ⊢
-    nlinarith
-  · exact ⟨by omega, Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left h D)⟩
+/-- A chain of `1 × 1` matrices evaluates to the scalar product of its site entries. -/
+private theorem eval_bondDim_one {q : ℕ} (A : MPSChainTensor (Fin d) (Fin 1) q)
+    (s : Fin q → Fin d) :
+    eval A s 0 0 = ∏ j : Fin q, A j (s j) 0 0 := by
+  induction q with
+  | zero =>
+      simp [eval, Kraus.Chain.eval]
+  | succ q ih =>
+      rw [MPSChainTensor.eval_succ', Matrix.mul_apply, Fin.sum_univ_one, ih, Fin.prod_univ_castSucc]
 
-/-- For `d ≥ 2`, `D² ≤ d^{3D}`. -/
-private theorem mul_le_pow_of_two_le {d : ℕ} (hd : 2 ≤ d) (D : ℕ) : D * D ≤ d ^ (3 * D) := by
-  have h : D ≤ d ^ D := Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left hd D)
-  calc D * D ≤ d ^ D * d ^ D := Nat.mul_le_mul h h
-    _ = d ^ (2 * D) := by rw [← pow_add]; ring_nf
-    _ ≤ d ^ (3 * D) := Nat.pow_le_pow_right (by omega) (by omega)
+/-- For bond dimension `D = 1` and `d ≥ 1`, every block admits an isometric extension of its polar
+partial isometry whose single column is a scalar multiple of a product vector across the block. -/
+private theorem exists_product_isometricExtension_of_bondDim_one (hd : 0 < d) {q : ℕ}
+    (A : MPSChainTensor (Fin d) (Fin 1) q) :
+    ∃ (W : Matrix (Fin q → Fin d) (Fin (1 * 1)) ℂ) (c : ℂ) (f : Fin q → Fin d → ℂ),
+      W.IsIsometry ∧
+      W * polarSupportMatrix (eval A) = polarIsoMatrix (eval A) ∧
+      ∀ s, W s 0 = c * ∏ j : Fin q, f j (s j) := by
+  classical
+  have h1 : ∀ x : Fin (1 * 1), x = 0 := fun x => Fin.ext (by omega)
+  set B := eval A
+  set E := polarSupportMatrix B with hEdef
+  have hEE : E 0 0 * E 0 0 = E 0 0 := by
+    have h := congrFun (congrFun (polarSupportMatrix_mul_self B) 0) 0
+    rw [← hEdef, Matrix.mul_apply, Finset.sum_eq_single (0 : Fin (1 * 1))] at h
+    · exact h
+    · intro j _ hj; exact absurd (h1 j) hj
+    · simp
+  have h01 : E 0 0 = 0 ∨ E 0 0 = 1 := by
+    have hfac : E 0 0 * (E 0 0 - 1) = 0 := by linear_combination hEE
+    rcases mul_eq_zero.mp hfac with h | h
+    · exact Or.inl h
+    · exact Or.inr (sub_eq_zero.mp h)
+  rcases h01 with hE0 | hE1
+  · have hEzero : E = 0 := by
+      ext i j
+      rw [h1 i, h1 j]
+      exact hE0
+    let W : Matrix (Fin q → Fin d) (Fin (1 * 1)) ℂ :=
+      Matrix.of fun s _ => ∏ j : Fin q, (Pi.single (⟨0, hd⟩ : Fin d) (1 : ℂ) : Fin d → ℂ) (s j)
+    refine ⟨W, 1, fun _ => Pi.single ⟨0, hd⟩ 1, ?_, ?_, fun s => by simp [W]⟩
+    · ext i j
+      rw [h1 i, h1 j, Matrix.mul_apply, Matrix.one_apply_eq]
+      simp only [W, conjTranspose_apply, of_apply, prod_single_zero_apply hd]
+      simp [Finset.sum_ite_eq']
+    · rw [hEzero, Matrix.mul_zero, ← polarIsoMatrix_mul_polarSupportMatrix B, ← hEdef,
+        hEzero, Matrix.mul_zero]
+  · have hEone : E = 1 := by
+      ext i j
+      rw [h1 i, h1 j, Matrix.one_apply_eq]
+      exact hE1
+    set M := physicalMatrix B
+    have hMsupp : Matrix.polarSupport M (0, 0) (0, 0) = 1 := by
+      have hv : virtualPairEquiv 1 (0 : Fin (1 * 1)) = (0, 0) := Subsingleton.elim _ _
+      simpa [hEdef, polarSupportMatrix, M, hv] using hE1
+    have hmem : (fun _ : Fin 1 × Fin 1 => (1 : ℂ)) ∈
+        LinearMap.range (Matrix.polarPos M).mulVecLin := by
+      rw [← Matrix.range_polarSupport M]
+      refine ⟨fun _ => 1, funext fun p => ?_⟩
+      rw [Subsingleton.elim p (0, 0)]
+      simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, hMsupp]
+    obtain ⟨x, hx⟩ := hmem
+    have hpx : Matrix.polarPos M (0, 0) (0, 0) * x (0, 0) = 1 := by
+      have h0 := congrFun hx (0, 0)
+      simpa [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_one] using h0
+    refine ⟨polarIsoMatrix B, x (0, 0), fun j a => A j a 0 0, ?_, ?_, fun s => ?_⟩
+    · rw [IsIsometry, conjTranspose_polarIsoMatrix_mul_polarIsoMatrix, ← hEdef, hEone]
+    · rw [hEone, Matrix.mul_one]
+    · have hvp : Matrix.polarIso M s (0, 0) * Matrix.polarPos M (0, 0) (0, 0) = eval A s 0 0 := by
+        have h := congrFun (congrFun (Matrix.polarIso_mul_polarPos M) s) (0, 0)
+        simpa [B, M, physicalMatrix, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_one]
+          using h
+      have hv : virtualPairEquiv 1 (0 : Fin (1 * 1)) = (0, 0) := Subsingleton.elim _ _
+      have hiso : polarIsoMatrix B s 0 = Matrix.polarIso M s (0, 0) := by
+        simp [polarIsoMatrix, M, hv]
+      calc polarIsoMatrix B s 0
+          = Matrix.polarIso M s (0, 0) * (Matrix.polarPos M (0, 0) (0, 0) * x (0, 0)) := by
+            rw [hiso, hpx, mul_one]
+        _ = (Matrix.polarIso M s (0, 0) * Matrix.polarPos M (0, 0) (0, 0)) * x (0, 0) := by
+            ring
+        _ = x (0, 0) * ∏ j : Fin q, A j (s j) 0 0 := by
+            rw [hvp, eval_bondDim_one A s, mul_comm]
 
-/-- **Preparation in depth `O(L)` with isometric extensions.** Let `D² ≤ d^{3D}`. There is `C`,
-depending only on `d` and `D`, such that the following holds. Cut a ring of `N ≥ 1` sites into
-`M ≥ 1` blocks of lengths `3D ≤ ℓ k ≤ L`, let `A` be a chain of site-dependent tensors of bond
-dimension `D`, and let `ω^k` be unit vectors on the pair space. Then there are isometries
-`W_k : ℂ^{D²} → ℂ^{d^{ℓ k}}` with `W_k Π_k = V_k` for the polar decompositions `B_k = V_k P_k` of
-the blocked tensors such that `(⊗ₖ W_k) ⊗ₖ |ω^k⟩_{R_k L_{k+1}}` is prepared in depth at most `C L`
-from a product state. No injectivity is assumed.
+/-- **Depth-0 product-state isometric extensions for `D = 1`.** For every physical dimension
+`d ≥ 1` and every partition of a positive ring into blocks of arbitrary lengths, a bond-dimension-1
+chain admits isometric extensions `W_k` with `W_k Π_k = V_k` such that `(⊗_k W_k) |Ω⟩` is a
+product vector prepared in depth `0`.
 
-arXiv:2307.01696, paragraph "The sequential-RG circuit", its footnote (the derivation holds "also
-for non-injective tensors `B`") and Fig. 1, and the paragraph "Inhomogeneous short-range
-correlated MPS". -/
-theorem exists_isPreparedInDepth_blockMatVector (d D : ℕ) (hdD : D * D ≤ d ^ (3 * D)) :
+arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": bond dimension `D = 1`
+yields `2 ⌈log_d 1⌉ = 0` and requires no entangling gates. -/
+theorem exists_isPreparedInDepth_blockMatVector_of_bondDim_one (hd : 0 < d)
+    {M : ℕ} (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
+    (A : MPSChainTensor (Fin d) (Fin 1) N) (ω : Fin M → Fin 1 × Fin 1 → ℂ) :
+    ∃ W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (1 * 1)) ℂ,
+      (∀ k, (W k).IsIsometry) ∧
+      (∀ k, W k * polarSupportMatrix (chainBlockTensor A hN k) =
+        polarIsoMatrix (chainBlockTensor A hN k)) ∧
+      IsPreparedInDepth (Geometry.ring N) 0
+        fun s => blockMatVector W hN (pairFamilyVector ω) s := by
+  classical
+  choose W c f hWi hWE hWf using fun k =>
+    exists_product_isometricExtension_of_bondDim_one hd (fun j => A (blockSite hN k j))
+  refine ⟨W, hWi, hWE, 1, IsUnitaryCircuit.one _ _ 0, ?_⟩
+  let e := blockSigmaEquiv hN
+  let α : ℂ := (∏ k, c k) * pairFamilyVector ω (fun _ => 0)
+  let i₀ : Fin N := ⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩
+  let v : Fin N → Fin d → ℂ := fun i a =>
+    (if i = i₀ then α else 1) * f (e.symm i).1 (e.symm i).2 a
+  refine ⟨v, funext fun s => ?_⟩
+  rw [Matrix.one_mulVec, blockMatVector_apply]
+  have hsum :
+      ∑ τ : Cfg (1 * 1) M,
+          (∏ k, W k (blockCfgEquiv d hN s k) (τ k)) * pairFamilyVector ω τ =
+        (∏ k, W k (blockCfgEquiv d hN s k) 0) * pairFamilyVector ω (fun _ => 0) := by
+    rw [Finset.sum_eq_single (fun _ => (0 : Fin (1 * 1)))]
+    · intro τ _ hτ
+      exact absurd (funext fun k => Fin.ext (by omega)) hτ
+    · simp
+  rw [hsum]
+  have hprod :
+      ∏ i : Fin N, v i (s i) =
+        α * ∏ k : Fin M, ∏ j : Fin (ℓ k), f k j (s (blockSite hN k j)) := by
+    calc ∏ i : Fin N, v i (s i)
+        = (∏ i : Fin N, if i = i₀ then α else 1) *
+            ∏ i : Fin N, f (e.symm i).1 (e.symm i).2 (s i) := by
+          simp only [v, Finset.prod_mul_distrib]
+      _ = α * ∏ p : Σ k, Fin (ℓ k), f p.1 p.2 (s (blockSite hN p.1 p.2)) := by
+          rw [Finset.prod_ite_eq' Finset.univ i₀ (fun _ => α), ite_eq_left (Finset.mem_univ i₀)]
+          congr 1
+          rw [← e.prod_comp (fun i => f (e.symm i).1 (e.symm i).2 (s i))]
+          refine Finset.prod_congr rfl fun p _ => ?_
+          rw [e.symm_apply_apply]
+          rfl
+      _ = α * ∏ k : Fin M, ∏ j : Fin (ℓ k), f k j (s (blockSite hN k j)) := by
+          rw [Fintype.prod_sigma]
+  rw [hprod]
+  have hWprod :
+      ∏ k : Fin M, W k (blockCfgEquiv d hN s k) 0 =
+        (∏ k : Fin M, c k) * ∏ k : Fin M, ∏ j : Fin (ℓ k), f k j (s (blockSite hN k j)) := by
+    rw [← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun k _ => ?_
+    simpa [blockCfgEquiv_apply] using hWf k (s ∘ blockSite hN k)
+  rw [hWprod]
+  dsimp only [α]
+  ring
+
+/-! ### Preparation on blocks of at least `2 ⌈log_d D⌉` sites -/
+
+/-- **Single-ring preparation with isometric extensions at the optimal threshold `2 ⌈log_d D⌉`.**
+For `d ≥ 2` and any bond dimension `D`, there is `C` depending only on `d` and `D` such that
+cutting a positive ring into blocks of lengths `2 ⌈log_d D⌉ ≤ ℓ k ≤ L` yields isometric extensions
+`W_k` with `W_k Π_k = V_k` preparing `(⊗_k W_k) |Ω⟩` in depth at most `C L`. No injectivity of the
+blocked tensors and no auxiliary `D² ≤ d^{3 D}` condition are assumed.
+
+arXiv:2307.01696, eq. (10), paragraphs "Preparing the approximate state", "The sequential-RG
+circuit" (with its footnote), and "Inhomogeneous short-range correlated MPS". -/
+theorem exists_isPreparedInDepth_blockMatVector (d D : ℕ) (hd : 2 ≤ d) :
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
       (A : MPSChainTensor (Fin d) (Fin D) N) (ω : Fin M → Fin D × Fin D → ℂ),
-      (∀ k, ∑ p, star (ω k p) * ω k p = 1) → ∀ L : ℕ, (∀ k, 3 * D ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
+      (∀ k, ∑ p, star (ω k p) * ω k p = 1) → ∀ L : ℕ,
+        (∀ k, 2 * Nat.clog d D ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
         ∃ W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ,
           (∀ k, (W k).IsIsometry) ∧
           (∀ k, W k * polarSupportMatrix (chainBlockTensor A hN k) =
@@ -364,64 +469,63 @@ theorem exists_isPreparedInDepth_blockMatVector (d D : ℕ) (hdD : D * D ≤ d ^
           IsPreparedInDepth (Geometry.ring N) (C * L)
             fun s => blockMatVector W hN (pairFamilyVector ω) s := by
   classical
-  rcases Nat.eq_zero_or_pos D with rfl | hD
-  · -- no unit pair on the zero space
-    refine ⟨0, fun {M} _ ℓ N _ hN A ω hω L _ _ =>
+  have hd0 : 0 < d := by omega
+  rcases D with _ | _ | D'
+  · refine ⟨0, fun {M} _ ℓ N _ hN A ω hω L _ _ =>
       absurd (hω ⟨0, Nat.pos_of_ne_zero (NeZero.ne M)⟩) ?_⟩
     simp
-  obtain ⟨hd0, hDd⟩ := pos_and_le_pow_of_mul_le_pow hD hdD
-  obtain ⟨dig⟩ : Nonempty (Fin D ↪ Cfg d D) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using hDd)
-  have hdig : Function.Injective dig := dig.injective
-  obtain ⟨Cb, hCb⟩ := exists_blockUnitary_isometricExtension hd0 hdig hD
-  have : NeZero (D + D) := ⟨by omega⟩
-  obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (D + D)) (Cfg d (D + D)) ℂ,
-      X ∈ unitary (Matrix (Cfg d (D + D)) (Cfg d (D + D)) ℂ) →
-        IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (D + D))) Kw X :=
-    ⟨_, fun X hX ↦ isGateProduct_pathGraph_unitaryGateCount hX⟩
-  refine ⟨Cb + Kw, fun {M} _ ℓ N _ hN A ω hω L hℓ hL => ?_⟩
-  choose Wp hWu hWp using fun k => exists_pairUnitary hd0 hdig (ω k) (hω k)
-  have hr : ∀ k, D + D ≤ ℓ k := fun k => by have := hℓ k; omega
-  choose U X hUpp hX hXE hUX using fun k => hCb (ℓ k) (hℓ k) fun j => A (blockSite hN k j)
-  have hL1 : 1 ≤ L := by
-    have := hℓ ⟨0, Nat.pos_of_ne_zero (NeZero.ne M)⟩
-    have := hL ⟨0, Nat.pos_of_ne_zero (NeZero.ne M)⟩
-    omega
-  refine ⟨X, hX, hXE, blockLayerOp hN U * pairLayerOp hN hr Wp, ?_,
-    fun _ => Pi.single ⟨0, hd0⟩ 1, funext fun s => ?_⟩
-  · have hc := (isUnitaryCircuitOn_blockLayerOp hN fun k =>
-        (hUpp k).mono (Nat.mul_le_mul_left Cb (hL k))).mul
-      (isUnitaryCircuitOn_pairLayerOp hN hr fun k => hKw (Wp k) (hWu k))
-    refine (hc.mono ?_).isUnitaryCircuit
-    have : Kw ≤ Kw * L := Nat.le_mul_of_pos_right _ hL1
-    linarith
-  · exact blockMatVector_pairFamilyVector_eq_mulVec hd0 hN hr hdig X ω
-      (fun c _ k τ => hUX k _ _ τ) hWp s
+  · refine ⟨0, fun {M} _ ℓ N _ hN A ω _ L _ _ => ?_⟩
+    rw [zero_mul]
+    exact exists_isPreparedInDepth_blockMatVector_of_bondDim_one hd0 ℓ hN A ω
+  · set D := D' + 2
+    set r₁ := Nat.clog d D
+    have hr₁ : 1 ≤ r₁ := Nat.clog_pos (by omega) (by omega)
+    have hDd : D ≤ d ^ r₁ := Nat.le_pow_clog (by omega) D
+    obtain ⟨dig⟩ : Nonempty (Fin D ↪ Cfg d r₁) :=
+      Function.Embedding.nonempty_of_card_le (by simpa using hDd)
+    have hdig : Function.Injective dig := dig.injective
+    obtain ⟨Cb, hCb⟩ :=
+      exists_blockUnitary_isometricExtension hd0 hr₁ hdig (by omega : 0 < D)
+    have : NeZero (r₁ + r₁) := ⟨by omega⟩
+    obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
+        X ∈ unitary (Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ) →
+          IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (r₁ + r₁))) Kw X :=
+      ⟨_, fun X hX ↦ isGateProduct_pathGraph_unitaryGateCount hX⟩
+    refine ⟨Cb + Kw, fun {M} _ ℓ N _ hN A ω hω L hℓ hL => ?_⟩
+    choose Wp hWu hWp using fun k => exists_pairUnitary hd0 hdig (ω k) (hω k)
+    have hr : ∀ k, r₁ + r₁ ≤ ℓ k := fun k => by have := hℓ k; omega
+    choose U X hUpp hX hXE hUX using fun k => hCb (ℓ k) (hℓ k) fun j => A (blockSite hN k j)
+    have hL1 : 1 ≤ L := by
+      have := hℓ ⟨0, Nat.pos_of_ne_zero (NeZero.ne M)⟩
+      have := hL ⟨0, Nat.pos_of_ne_zero (NeZero.ne M)⟩
+      omega
+    refine ⟨X, hX, hXE, blockLayerOp hN U * pairLayerOp hN hr Wp, ?_,
+      fun _ => Pi.single ⟨0, hd0⟩ 1, funext fun s => ?_⟩
+    · have hc := (isUnitaryCircuitOn_blockLayerOp hN fun k =>
+            (hUpp k).mono (Nat.mul_le_mul_left Cb (hL k))).mul
+          (isUnitaryCircuitOn_pairLayerOp hN hr fun k => hKw (Wp k) (hWu k))
+      refine (hc.mono ?_).isUnitaryCircuit
+      have : Kw ≤ Kw * L := Nat.le_mul_of_pos_right _ hL1
+      linarith
+    · exact blockMatVector_pairFamilyVector_eq_mulVec hd0 hN hr hdig X ω
+        (fun c _ k τ => hUX k _ _ τ) hWp s
 
 open VaryingBondChain in
-/-- **Preparation of an inhomogeneous matrix product state without injectivity.** Let `D² ≤ d^{3D}`.
-There is `C`, depending only on `d` and `D`, such that the following holds. Cut a ring of `N ≥ 1`
-sites into `M ≥ 1` blocks of lengths `3D ≤ ℓ k ≤ L`, let `A` be a chain of site-dependent tensors
-with bond dimensions `D_0, …, D_{N-1}` at most `D`, and let `ω^k` be unit vectors on
-`ℂ^{D_j} ⊗ ℂ^{D_j}`, `j` the bond joining block `k` to block `k + 1`. Then there are isometries
-`W_k` with `W_k Π_k = V_k` for the polar decompositions `B_k = V_k P_k` of the blocked tensors such
-that `|ψ⟩ = (⊗ₖ W_k) ⊗ₖ |ω^k⟩_{R_k L_{k+1}}` is a unit vector prepared in depth at most `C L`, with
-error against the normalized state `|φ_N⟩` of the chain equal to the error of `|Ω⟩` against
-`|φ_pos⟩`: `ε(ψ, φ_N) = ε(Ω, φ_pos)` when `φ_pos ≠ 0`. The identity of the overlaps holds for every
-chain, with the convention `0⁻¹ = 0`. The blocked tensors, their polar factors and the pairs are
-those of the zero-padded chain.
+/-- **Inhomogeneous preparation with exact error at the optimal threshold `2 ⌈log_d D⌉`.** For
+`d ≥ 2` and any bond bound `D`, there is `C` depending only on `d` and `D` such that on any ring
+cut into blocks of lengths `2 ⌈log_d D⌉ ≤ ℓ k ≤ L`, any chain with bond dimensions at most `D`
+and unit pairs `ω^k` admits isometric extensions `W_k` with `W_k Π_k = V_k` such that
+`|ψ⟩ = (⊗_k W_k) |Ω⟩` is a unit vector prepared in depth at most `C L` with exact error
+`ε(ψ, φ_N) = ε(Ω, φ_pos)`.
 
-arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": "the preparation scheme
-consists of preparing `|Ω⟩` and implementing the isometry", with "error `ε(Ω, φ_pos)`", and
-"the resulting total depth is again `O(log (N/ε))`". The bound `C L` gives this depth when
-`L = O(log(N/ε))`; the choice of `L` is not made here. The hypothesis `D² ≤ d^{3D}` follows from
-the source's requirement `d^q ≥ D²` (footnote to the paragraph "Approximation through the
-fixed-point state") for blocks of `q ≥ 3D ≥ 1` sites. -/
+arXiv:2307.01696, eq. (10) and paragraph "Inhomogeneous short-range correlated MPS". -/
 theorem exists_isPreparedInDepth_inhomogeneous_isometricExtension (d D : ℕ)
-    (hdD : D * D ≤ d ^ (3 * D)) :
+    (hd : 2 ≤ d) :
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
-      (A : VaryingBondChain d D N) (ω : ∀ k, Fin (rightBond A ℓ k) × Fin (rightBond A ℓ k) → ℂ),
-      (∀ k, ∑ p, star (ω k p) * ω k p = 1) → ∀ L : ℕ, (∀ k, 3 * D ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
+      (A : VaryingBondChain d D N)
+      (ω : ∀ k, Fin (rightBond A ℓ k) × Fin (rightBond A ℓ k) → ℂ),
+      (∀ k, ∑ p, star (ω k p) * ω k p = 1) → ∀ L : ℕ,
+        (∀ k, 2 * Nat.clog d D ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
         ∃ W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ,
           (∀ k, (W k).IsIsometry) ∧
           (∀ k, W k * polarSupportMatrix (chainBlockTensor (zeroPad A) hN k) =
@@ -433,7 +537,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_isometricExtension (d D : ℕ)
               (‖state A‖ : ℂ)⁻¹ • state A⟫_ℂ‖ =
             1 - ‖⟪pairFamilyVector (padPairs A ℓ ω),
               (‖chainPosState (zeroPad A) hN‖ : ℂ)⁻¹ • chainPosState (zeroPad A) hN⟫_ℂ‖ := by
-  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_blockMatVector d D hdD
+  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_blockMatVector d D hd
   refine ⟨C, fun {M} _ ℓ N _ hN A ω hω L hℓ hL => ?_⟩
   obtain ⟨W, hWi, hW, hprep⟩ := hC ℓ hN (zeroPad A) (padPairs A ℓ ω)
     (sum_star_padPairs_mul_self A ℓ hω) L hℓ hL
@@ -442,45 +546,51 @@ theorem exists_isPreparedInDepth_inhomogeneous_isometricExtension (d D : ℕ)
   · rw [state_eq_chainState, inner_blockMatVector_chainState_normalize hN hWi hW]
 
 open VaryingBondChain in
-/-- **Preparation under the approximation hypothesis.** There is `C`, depending only on `d` and
-`D`, such that if a ring of `N ≥ 1` sites is cut into `M ≥ 1` blocks of lengths `3D ≤ ℓ k ≤ L`
-and the positive parts of a chain `A` with bond dimensions at most `D` are approximated by pairs
-with error at most `δ`, then some unit vector `|ψ⟩` prepared in depth at most `C L` has error
-`ε(ψ, φ_N) ≤ δ` against the normalized state of the chain. No injectivity is assumed.
+/-- From pair approximability with error `δ`, the normalized state of the chain has unit norm and
+zero self-error at most `δ`. -/
+theorem normalizedState_of_isPairApproximable {M N : ℕ} [NeZero N] {ℓ : Fin M → ℕ}
+    {hN : ∑ k, ℓ k = N} {A : VaryingBondChain d D N} {δ : ℝ} (hA : IsPairApproximable A hN δ) :
+    ‖(‖state A‖ : ℂ)⁻¹ • state A‖ = 1 ∧
+      1 - ‖⟪(‖state A‖ : ℂ)⁻¹ • state A, (‖state A‖ : ℂ)⁻¹ • state A⟫_ℂ‖ ≤ δ := by
+  obtain ⟨hne, ω, hω, hδ⟩ := hA
+  have hn : ‖state A‖ ≠ 0 := by
+    rw [state_eq_chainState, norm_chainState_eq _ hN]
+    exact norm_ne_zero_iff.mpr hne
+  have hunit : ‖(‖state A‖ : ℂ)⁻¹ • state A‖ = 1 := by
+    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm, inv_mul_cancel₀ hn]
+  refine ⟨hunit, ?_⟩
+  have hu : ‖(‖chainPosState (zeroPad A) hN‖ : ℂ)⁻¹ • chainPosState (zeroPad A) hN‖ = 1 := by
+    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
+      inv_mul_cancel₀ (norm_ne_zero_iff.mpr hne)]
+  have hle := norm_inner_le_norm (𝕜 := ℂ) (pairFamilyVector (padPairs A ℓ ω))
+    ((‖chainPosState (zeroPad A) hN‖ : ℂ)⁻¹ • chainPosState (zeroPad A) hN)
+  rw [hu, norm_pairFamilyVector (sum_star_padPairs_mul_self A ℓ hω), mul_one] at hle
+  rw [inner_self_eq_norm_sq_to_K, hunit]
+  norm_num
+  linarith
 
-arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": "If the finite
-correlation assumption is satisfied, then the preparation scheme consists of preparing `|Ω⟩`
-and implementing the isometry". For `d ≥ 2` the state is
-`MPSPreparation.exists_isPreparedInDepth_inhomogeneous_isometricExtension`; for `d ≤ 1` the ring
-has at most one configuration and the normalized state itself is prepared in depth `0`. -/
+open VaryingBondChain in
+/-- **Single-ring preparation under pair approximation at the optimal threshold `2 ⌈log_d D⌉`.**
+For every physical dimension `d` and bond bound `D`, there is `C` depending only on `d` and `D`
+such that on any positive ring cut into blocks of lengths `2 ⌈log_d D⌉ ≤ ℓ k ≤ L`, pair
+approximability with error `δ` gives a unit state prepared in depth at most `C L` with error at
+most `δ`. Handles `d ≤ 1` (depth `0`), `D = 1` (product state, depth `0`), and `d, D ≥ 2`
+(optimal register width `⌈log_d D⌉`) uniformly.
+
+arXiv:2307.01696, eq. (10) and paragraph "Inhomogeneous short-range correlated MPS". -/
 theorem exists_isPreparedInDepth_of_isPairApproximable (d D : ℕ) :
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
       (A : VaryingBondChain d D N) (L : ℕ) (δ : ℝ),
-        (∀ k, 3 * D ≤ ℓ k) → (∀ k, ℓ k ≤ L) → IsPairApproximable A hN δ →
+        (∀ k, 2 * Nat.clog d D ≤ ℓ k) → (∀ k, ℓ k ≤ L) → IsPairApproximable A hN δ →
           ∃ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 ∧
             IsPreparedInDepth (Geometry.ring N) (C * L) (fun s => ψ s) ∧
             1 - ‖⟪ψ, (‖state A‖ : ℂ)⁻¹ • state A⟫_ℂ‖ ≤ δ := by
   rcases Nat.lt_or_ge d 2 with hd1 | hd2
-  · refine ⟨0, fun ℓ N _ hN A L δ _ _ ⟨hne, ω, hω, hδ⟩ => ?_⟩
-    have hn : ‖state A‖ ≠ 0 := by
-      rw [state_eq_chainState, norm_chainState_eq _ hN]
-      exact norm_ne_zero_iff.mpr hne
-    have hunit : ‖(‖state A‖ : ℂ)⁻¹ • state A‖ = 1 := by
-      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        inv_mul_cancel₀ hn]
-    refine ⟨(‖state A‖ : ℂ)⁻¹ • state A, hunit, by
-      rw [zero_mul]; exact isPreparedInDepth_zero_of_le_one (by omega) _, ?_⟩
-    rw [inner_self_eq_norm_sq_to_K, hunit]
-    have hle := norm_inner_le_norm (𝕜 := ℂ) (pairFamilyVector (padPairs A ℓ ω))
-      ((‖chainPosState (zeroPad A) hN‖ : ℂ)⁻¹ • chainPosState (zeroPad A) hN)
-    have hu : ‖(‖chainPosState (zeroPad A) hN‖ : ℂ)⁻¹ • chainPosState (zeroPad A) hN‖ = 1 := by
-      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        inv_mul_cancel₀ (norm_ne_zero_iff.mpr hne)]
-    rw [hu, norm_pairFamilyVector (sum_star_padPairs_mul_self A ℓ hω), mul_one] at hle
-    norm_num
-    linarith
-  · obtain ⟨C, hC⟩ := exists_isPreparedInDepth_inhomogeneous_isometricExtension d D
-      (mul_le_pow_of_two_le hd2 D)
+  · refine ⟨0, fun ℓ N _ hN A L δ _ _ hA => ?_⟩
+    obtain ⟨hunit, herr⟩ := normalizedState_of_isPairApproximable hA
+    exact ⟨(‖state A‖ : ℂ)⁻¹ • state A, hunit,
+      by rw [zero_mul]; exact isPreparedInDepth_zero_of_le_one (by omega) _, herr⟩
+  · obtain ⟨C, hC⟩ := exists_isPreparedInDepth_inhomogeneous_isometricExtension d D hd2
     refine ⟨C, fun ℓ N _ hN A L δ hℓ hL ⟨_, ω, hω, hδ⟩ => ?_⟩
     obtain ⟨W, -, -, hn, hprep, herr⟩ := hC ℓ hN A ω hω L hℓ hL
     exact ⟨_, hn, hprep, herr ▸ hδ⟩

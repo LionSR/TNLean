@@ -16,7 +16,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
 
 The final comparison of the normal PEPS Fundamental Theorem on the torus produces, at every
 comparison region, a scalar proportionality between the blocked weights of the first tensor and
-of the gauge-absorbed second tensor (arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+of the gauge-absorbed second tensor (arXiv:1804.04964, Section 4, proof of Theorem 3, lines
 1544--1571 of `Papers/1804.04964/paper_normal.tex`).  The single scalar `λ` of the theorem
 requires those proportionality scalars to be the *same at every translate* of the comparison
 region.  This file proves the covariance that delivers it: for a translation-invariant second
@@ -35,7 +35,7 @@ the orientation flips of the translation and of the region membership cancel exa
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1571
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1571
   of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 
 ## Translating a one-site scalar comparison
@@ -153,7 +153,7 @@ theorem tiBoundaryConfigMap_boundaryEdgeMap (T : Tensor (torusGraph width height
 The blocked weight at the translated region, read at the transported boundary and physical
 configurations, is the blocked weight at the original region.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_tiBoundaryConfigMap (T : Tensor (torusGraph width height) d)
     (hT : IsTorusTranslationInvariant T) (a : ZMod width) (b : ZMod height)
@@ -179,7 +179,7 @@ at the translated boundary edge is the surviving boundary gauge of the original 
 across the bond-dimension equality: the endpoint-order flip of the translation and the membership
 flip of the translated region cancel.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBoundaryGauge_translate {B : Tensor (torusGraph width height) d}
     {X : (e : Edge (torusGraph width height)) → GL (Fin (B.bondDim e)) ℂ}
@@ -264,7 +264,7 @@ factorization (`regionBlockedWeight_applyGauge`) reduces both sides to the bound
 against the blocked weights of the bare second tensor; the coupling is covariant edgewise
 (`regionBoundaryGauge_translate`) and the bare weights are covariant by translation invariance.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_applyGauge_translate {B : Tensor (torusGraph width height) d}
     (hB : IsTorusTranslationInvariant B)
@@ -309,7 +309,7 @@ The blocked weight of the gauge-absorbed second tensor, transported to the first
 bonds, at the translated region and the transported configurations, equals the blocked weight
 at the original region.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_reindexTensor_translate {A B : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)
@@ -352,7 +352,7 @@ transports to the translated region `Region.map (translate a b) R` with the *sam
 This is the translation step pinning the single `λ` of Theorem 3: the comparison scalar read at
 any translate of the comparison region is the scalar at the reference position.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem twoBlockScalarProportional_translate {A B : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)

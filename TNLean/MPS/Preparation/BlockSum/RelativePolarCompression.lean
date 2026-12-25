@@ -9,7 +9,6 @@ public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverla
 public import TNLean.MPS.Preparation.BlockSum.RelativePositivePart
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
-import TNLean.MPS.Preparation.Polar.PolarCompression
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
@@ -91,7 +90,7 @@ private theorem column_gram (L : (k : Fin b) → Matrix n (κ k) ℂ)
 
 omit [∀ k, Fintype (κ k)] in
 /-- A positive diagonal block remains positive after division by a positive weight. -/
-private theorem diagonal_posSemidef (j : Fin b) [Finite (κ j)]
+private theorem diagonal_posSemidef (j : Fin b)
     (L : Matrix n (κ j) ℂ) {P : Matrix n n ℂ}
     (hP : P.PosSemidef) {c : ℝ} (hc : 0 < c) :
     (((c : ℂ)⁻¹) • (Lᴴ * P * L)).PosSemidef := by

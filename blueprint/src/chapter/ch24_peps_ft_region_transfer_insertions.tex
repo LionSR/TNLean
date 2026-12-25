@@ -145,7 +145,8 @@ $\omega_{R,\sigma,\tau}|_{V\setminus R}=\tau$.
         N_{\xi_{R,f}^{(1)},\xi_{R,f}^{(2)}}
         \prod_{v\in V}
         B_v(\xi_v,\omega_{R,\sigma,\tau}(v))
-        =p_B(R)E_B(f,\omega_{R,\sigma,\tau},\mathcal O_{R,f}(N))
+        \notag                                                     \\
+         & =p_B(R)E_B(f,\omega_{R,\sigma,\tau},\mathcal O_{R,f}(N))
         \notag
     \end{align}
     by Definition~\ref{def:peps_edgeInsertedCoeff}.
@@ -189,9 +190,11 @@ $\omega_{R,\sigma,\tau}|_{V\setminus R}=\tau$.
     \uses{thm:peps_twoBlockInsertedCoeff_eq_regionInsertedCoeff,thm:peps_regionInsertedCoeff_reindexTensor}
     Let $B^h$ be $B$ reindexed along $h:D_A=D_B$ with induced bond isomorphism
     $\phi_f$. If $C_A(R,f,N;\sigma,\tau)=C_B(R,f,\phi_f(N);\sigma,\tau)$ for all
-    $f\in\partial R,N,\sigma,\tau$, then
-    $C_{B_{A,R},B_{A,R^c}}(f,N;*,*,\sigma,\tau)
-        =C_{B_{B^h,R},B_{B^h,R^c}}(f,N;*,*,\sigma,\tau)$.
+    $f\in\partial R$ and all $N,\sigma,\tau$, then
+    \begin{align*}
+        C_{B_{A,R},B_{A,R^c}}(f,N;*,*,\sigma,\tau)
+         & =C_{B_{B^h,R},B_{B^h,R^c}}(f,N;*,*,\sigma,\tau).
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     By Lemmas~\ref{thm:peps_twoBlockInsertedCoeff_eq_regionInsertedCoeff}

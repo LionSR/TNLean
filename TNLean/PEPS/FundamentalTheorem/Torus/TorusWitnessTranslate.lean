@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
@@ -31,7 +31,7 @@ identity with the required conjugation form.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 
 ## The translated coefficient-identity witness on the torus
@@ -54,7 +54,7 @@ with the translated ones.
 ### References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -87,7 +87,7 @@ identity with its transfer map; specializing the transfer to the conjugation
 and using multiplicativity of the matrix reindexing equivalence identifies the transported map
 with conjugation by `glReindex hbond Z`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_translate_coeffIdentity_conj
     {A B : Tensor (torusGraph width height) d}

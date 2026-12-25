@@ -110,15 +110,7 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
           ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
             A (R := 3) (n := 2 * r + 4) (r := 1)
             (majumdarGhosh_ker_parentChainInteraction_eq_map_groundSpace (by omega) (by omega))]
-        ext v; rw [mem_range_leftBoundaryMapES_iff_rightFiber, mem_openChainLeftGroundSpaceES_iff]
-        refine ⟨fun hv j => ?_, fun hv s => by
-          rw [mem_map_groundSpace_iff, rightFiber_rightSpectatorConfigLinearIsometryEquiv_one]
-          exact hv (s 0)⟩
-        have hs := (mem_map_groundSpace_iff _ _ _).mp (hv (fun _ => j))
-        change WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 2) (2 * r + 4))
-            (ContinuousLinearMap.rightFiber
-              (rightSpectatorConfigLinearIsometryEquiv (2 * r + 4) 1 v) (fun _ => j)) ∈ _ at hs
-        rwa [rightFiber_rightSpectatorConfigLinearIsometryEquiv_one] at hs
+        exact range_leftBoundaryMapES_one A _
       have hV_eq : LinearMap.ker HR = openChainTailGroundSpaceES A (2 * r + 1) 4 :=
         (ker_hamiltonian_restrict_parentChainInteraction_eq_of_local_kernel A
           (R := 3) (W := 4) (N := 2 * r + 5) (n := 2 * r + 5) (by omega) (by omega) (by omega)
@@ -281,7 +273,7 @@ private lemma cyclicShiftTwoEquiv_conj_ring {N : ℕ} (hN : 3 ≤ N) [NeZero N] 
       · simp [Equiv.swap_apply_of_ne_of_ne h1 h2,
           Equiv.swap_apply_of_ne_of_ne (fun h => h1 (eq_add_of_sub_eq h))
             (fun h => h2 (eq_add_of_sub_eq h))]
-  simp only [ManyBody.Interaction.hamiltonian, map_sum]
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum]
   refine Fintype.sum_equiv (Equiv.addRight (2 : Fin N)) _ _ fun i =>
     LinearMap.ext fun v => PiLp.ext fun σ => ?_
   change Matrix.toEuclideanLin ((parentRingInteraction majumdarGhoshTensor 3 N).term i)

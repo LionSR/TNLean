@@ -1086,13 +1086,17 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
         \item For $N\ge 2$, the states $\ket{\psi_\pm}$ of~(\ref{eq:kitaev_ground_states})
               are orthonormal and satisfy
               \begin{align}
-                  H_{\mathrm{open},N}\ket{\psi_\pm} = -(N-1)\ket{\psi_\pm},
-                  \qquad
-                  P_F\ket{\psi_\pm} = \pm\ket{\psi_\pm},
-                  \qquad
-                  \gamma_0\ket{\psi_+} = \ket{\psi_-},
-                  \qquad
-                  \gamma_{2N-1}\ket{\psi_+} = i\ket{\psi_-}.
+                  H_{\mathrm{open},N}\ket{\psi_\pm}
+                   & = -(N-1)\ket{\psi_\pm},
+                   &
+                  P_F\ket{\psi_\pm}
+                   & = \pm\ket{\psi_\pm},
+                  \notag                     \\
+                  \gamma_0\ket{\psi_+}
+                   & = \ket{\psi_-},
+                   &
+                  \gamma_{2N-1}\ket{\psi_+}
+                   & = i\ket{\psi_-}.
                   \notag
               \end{align}
         \item For $N\ge 2$, the ground space equals
@@ -1108,9 +1112,12 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
 
 \begin{proof}
     \leanok
-    Direct evaluation of $(H^{\otimes N})^2$ factors over the $N$ sites into
-    $\prod_{j=0}^{N-1}\frac{1}{2}\sum_{b\in\{0,1\}}(-1)^{b(\sigma_j+\tau_j)}
-        = \delta_{\sigma,\tau}$; symmetry of the real entries gives Hermiticity and
+    The $(\sigma,\tau)$ entry of $(H^{\otimes N})^2$ factors over the $N$ sites into
+    \begin{align*}
+        \prod_{j=0}^{N-1}\frac{1}{2}\sum_{b\in\{0,1\}}(-1)^{b(\sigma_j+\tau_j)}
+         & = \delta_{\sigma,\tau};
+    \end{align*}
+    symmetry of the real entries gives Hermiticity and
     unitarity. Flipping bit $j$ multiplies $(-1)^{\sigma_j s_j}$ by
     $(-1)^{s_j}$, giving $X_j H^{\otimes N} = H^{\otimes N} Z_j$, hence
     $H^{\otimes N}(\Id - X_j X_{j+1})H^{\otimes N} = \Id - Z_j Z_{j+1}$, whose

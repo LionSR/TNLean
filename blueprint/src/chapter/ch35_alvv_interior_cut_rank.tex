@@ -40,9 +40,7 @@ operator on each side plus the bulk operator.
 
 \begin{lemma}[Rank at cuts inside the three bulk regions]
     \label{thm:alvv_two_window_interior_cut_rank}
-    \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_aeval_two_window_middle_cut_le,
-        TNLean.MPS.AreaLaw.operatorSchmidtRank_aeval_two_window_left_cut_le,
-        TNLean.MPS.AreaLaw.operatorSchmidtRank_aeval_two_window_right_cut_le}
+    \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_aeval_two_window_bulk_cut_le}
     \leanok
     \uses{thm:alvv_bulk_cut_polynomial_rank}
     Let $L,q,\ell,a,b$ be natural numbers with $a\le b$, and let $F_\alpha$,
@@ -171,13 +169,56 @@ of~\cite{Arad2016RigorousRG}.
     Lemma~\ref{thm:alvv_two_window_interior_cut_rank} gives the last item.
 \end{proof}
 
-\begin{lemma}[Hard truncation of three bulks]
-    \label{lem:alvv_three_bulk_hard_truncation_spectral_comparison}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_three_bulk_hard_truncation_spectral_comparison}
+\begin{lemma}[A good projector after hard truncation]
+    \label{cor:alvv_good_projector_hard_truncation}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_two_window_chebyshev_projector_degree_sq}
+    \leanok
+    \uses{thm:alvv_two_window_chebyshev_projector}
+    Let $H$ be a Hermitian Hamiltonian of the two-window form of
+    Lemma~\ref{thm:alvv_two_window_chebyshev_projector}, with $q\ge1$,
+    $\|H\|\le u$ and $\eta_0<\eta_1\le u$. There is a real polynomial $p$ of
+    degree $\ell^2$ with $p(\eta_0)=1$ such that $K=p(H)$:
+    \begin{itemize}
+        \item satisfies the first two items of
+              Lemma~\ref{thm:alvv_two_window_chebyshev_projector} with
+              $k=\ell^2$, that is with
+              $\Delta=4\exp\bigl(-4\ell^2\sqrt{(\eta_1-\eta_0)/(u-\eta_0)}\bigr)$;
+        \item has operator Schmidt rank at most
+              $(q\ell^2)^{17(\ell+\lfloor\ell/2\rfloor)}\le(q\ell)^{68\ell}$ across
+              both middle cuts.
+    \end{itemize}
+    The truncated Hamiltonian of
+    Lemma~\ref{cor:alvv_good_projector_hard_truncation_combined} has
+    this form with $u=3t+4\ell$. For it, therefore,
+    \[
+        D=(q\ell)^{O(\ell)}
+        \quad\text{and}\quad
+        \Delta=e^{-\Omega(\ell^2\sqrt{\eta_1-\eta_0}/\sqrt{t+\ell})}
+    \]
+    whenever $\eta_0\ge0$. Together with that lemma, this is Corollary~4.6
+    of~\cite{Arad2016RigorousRG}, with explicit constants. The spectral
+    conditions, the slope near $\eta_0$ and the word count are those of
+    Lemma~\ref{thm:alvv_two_window_chebyshev_projector}
+    \cite{gap:alvv16_spectral_projector_boundary,
+        gap:alvv16_chebyshev_filter_positivity,
+        gap:alvv16_chebyshev_near_ground_slope,
+        gap:aklv13_interpolation_and_word_count}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:alvv_two_window_chebyshev_projector}
+    Every eigenvalue of $H$ is at most $\|H\|\le u$. Apply
+    Lemma~\ref{thm:alvv_two_window_chebyshev_projector} with $k=\ell^2$.
+    Since $q\ell^2\le(q\ell)^2$ and $\lfloor\ell^2/(2\ell)\rfloor\le\ell$, the
+    rank bound is at most $((q\ell)^2)^{34\ell}$.
+\end{proof}
+
+\begin{lemma}[Corollary 4.6 with the corrected cutoff, as one statement]
+    \label{cor:alvv_good_projector_hard_truncation_combined}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_three_bulk_hard_truncation_good_projector}
     \leanok
     \uses{lem:five_region_independent_residual}
     Let $0\le h_i\le1$ be the nearest-neighbour terms of a chain of $L$ sites
-    of dimension $q$, let $\ell\ge1$, $a+2\ell\le b$, $b+2\ell\le L-1$ and
+    of dimension $q\ge1$, let $\ell\ge1$, $a+2\ell\le b$, $b+2\ell\le L-1$ and
     $t\ge0$.
     \begin{itemize}
         \item Cut the chain into three bulks and two windows: the window
@@ -212,8 +253,19 @@ of~\cite{Arad2016RigorousRG}.
               most $E_0+\eta$; and the span for $H$ at $E_0+\eta'$ is
               $\delta$-close to that for $\tilde H$ at $E_0'+\eta$.
     \end{itemize}
-    This is the spectral part of Corollary~4.6 of~\cite{Arad2016RigorousRG},
-    with explicit constants.
+    Moreover, for every $\eta_0<\eta_1$ there is a real polynomial $p$ of
+    degree $\ell^2$ with $p(\eta_0)=1$ such that $p(\tilde H)$ is a spectral
+    projector for $(\tilde H,\eta_0,\eta_1)$ with
+    \[
+        \Delta=4\exp\Bigl(-4\ell^2\sqrt{(\eta_1-\eta_0)/(3t+4\ell-\eta_0)}\Bigr)
+    \]
+    and operator Schmidt rank at most $(q\ell)^{68\ell}$ across both middle
+    cuts.
+
+    This is Corollary~4.6 of~\cite{Arad2016RigorousRG} for one and the same
+    truncated Hamiltonian, with explicit constants. The spectral conditions,
+    the slope near $\eta_0$ and the word count are those of
+    Lemma~\ref{thm:alvv_two_window_chebyshev_projector}.
     \begin{itemize}
         \item The cutoff $19+\eta\le t$ replaces the asymptotic conditions.
               This corrects the printed condition rather than adding a
@@ -225,7 +277,7 @@ of~\cite{Arad2016RigorousRG}.
     \end{itemize}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:five_region_independent_residual}
+    \uses{lem:five_region_independent_residual,cor:alvv_good_projector_hard_truncation}
     \begin{itemize}
         \item Truncating a bulk lowers it, so $\tilde H\le H$.
         \item The three-bulk residual bounds the restricted error by $\xi$ on
@@ -241,78 +293,8 @@ of~\cite{Arad2016RigorousRG}.
         \item Grouping the bonds of each window with the two crossing bonds
               at its ends gives the two-window form.
     \end{itemize}
-\end{proof}
 
-\begin{lemma}[A good projector after hard truncation]
-    \label{cor:alvv_good_projector_hard_truncation}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_two_window_chebyshev_projector_degree_sq}
-    \leanok
-    \uses{thm:alvv_two_window_chebyshev_projector,lem:alvv_three_bulk_hard_truncation_spectral_comparison}
-    Let $H$ be a Hermitian Hamiltonian of the two-window form of
-    Lemma~\ref{thm:alvv_two_window_chebyshev_projector}, with $q\ge1$,
-    $\|H\|\le u$ and $\eta_0<\eta_1\le u$. There is a real polynomial $p$ of
-    degree $\ell^2$ with $p(\eta_0)=1$ such that $K=p(H)$:
-    \begin{itemize}
-        \item satisfies the first two items of
-              Lemma~\ref{thm:alvv_two_window_chebyshev_projector} with
-              $k=\ell^2$, that is with
-              $\Delta=4\exp\bigl(-4\ell^2\sqrt{(\eta_1-\eta_0)/(u-\eta_0)}\bigr)$;
-        \item has operator Schmidt rank at most
-              $(q\ell^2)^{17(\ell+\lfloor\ell/2\rfloor)}\le(q\ell)^{68\ell}$ across
-              both middle cuts.
-    \end{itemize}
-    The truncated Hamiltonian of
-    Lemma~\ref{lem:alvv_three_bulk_hard_truncation_spectral_comparison} has
-    this form with $u=3t+4\ell$. For it, therefore,
-    \[
-        D=(q\ell)^{O(\ell)}
-        \quad\text{and}\quad
-        \Delta=e^{-\Omega(\ell^2\sqrt{\eta_1-\eta_0}/\sqrt{t+\ell})}
-    \]
-    whenever $\eta_0\ge0$. Together with that lemma, this is Corollary~4.6
-    of~\cite{Arad2016RigorousRG}, with explicit constants. The spectral
-    conditions, the slope near $\eta_0$ and the word count are those of
-    Lemma~\ref{thm:alvv_two_window_chebyshev_projector}
-    \cite{gap:alvv16_spectral_projector_boundary,
-        gap:alvv16_chebyshev_filter_positivity,
-        gap:alvv16_chebyshev_near_ground_slope,
-        gap:aklv13_interpolation_and_word_count}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:alvv_two_window_chebyshev_projector}
-    Every eigenvalue of $H$ is at most $\|H\|\le u$. Apply
-    Lemma~\ref{thm:alvv_two_window_chebyshev_projector} with $k=\ell^2$.
-    Since $q\ell^2\le(q\ell)^2$ and $\lfloor\ell^2/(2\ell)\rfloor\le\ell$, the
-    rank bound is at most $((q\ell)^2)^{34\ell}$.
-\end{proof}
-
-\begin{lemma}[Corollary 4.6 with the corrected cutoff, as one statement]
-    \label{cor:alvv_good_projector_hard_truncation_combined}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_three_bulk_hard_truncation_good_projector}
-    \leanok
-    \uses{lem:alvv_three_bulk_hard_truncation_spectral_comparison,cor:alvv_good_projector_hard_truncation}
-    Under the hypotheses of
-    Lemma~\ref{lem:alvv_three_bulk_hard_truncation_spectral_comparison}, the
-    truncated Hamiltonian $\tilde H$ of that lemma has all of its properties,
-    and in addition, for every $\eta_0<\eta_1$, there is a real
-    polynomial $p$ of degree $\ell^2$ with $p(\eta_0)=1$ such that
-    $p(\tilde H)$ is a spectral projector for $(\tilde H,\eta_0,\eta_1)$ with
-    \[
-        \Delta=4\exp\Bigl(-4\ell^2\sqrt{(\eta_1-\eta_0)/(3t+4\ell-\eta_0)}\Bigr)
-    \]
-    and operator Schmidt rank at most $(q\ell)^{68\ell}$ across both middle
-    cuts. This is Corollary~4.6 of~\cite{Arad2016RigorousRG} for one and the
-    same truncated Hamiltonian, in the corrected form of the two lemmas it
-    joins: the cutoff $19+\eta\le t$ replaces the printed condition $t>\eta$,
-    under which the truncated-side estimate is false
-    \cite{gap:alvv16_hard_truncation_windows}, the constants are explicit,
-    and the spectral conditions, the slope near $\eta_0$ and the word count
-    are those of Lemma~\ref{thm:alvv_two_window_chebyshev_projector}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:alvv_three_bulk_hard_truncation_spectral_comparison,cor:alvv_good_projector_hard_truncation}
-    Lemma~\ref{lem:alvv_three_bulk_hard_truncation_spectral_comparison} writes
-    $\tilde H$ in the two-window form with $\|\tilde H\|\le3t+4\ell$, so
+    Since $\tilde H$ has the two-window form with $\|\tilde H\|\le3t+4\ell$,
     Lemma~\ref{cor:alvv_good_projector_hard_truncation} applies to it with
     $u=3t+4\ell$ when $\eta_1\le u$. When $\eta_1>u$, no eigenvalue of
     $\tilde H$ is at least $\eta_1$, so the contraction condition is vacuous;

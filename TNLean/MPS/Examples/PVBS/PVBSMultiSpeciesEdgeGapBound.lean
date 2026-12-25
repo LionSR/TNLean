@@ -246,7 +246,8 @@ private theorem pvbsMultiSiteReverseEquiv_conj_hamiltonian_apply {q : Fin n → 
         (toEuclideanLin (Hopen q η N).hamiltonian) v) σ =
       toEuclideanLin (Hopen (fun i => (q i)⁻¹) (fun i j => η j i) N).hamiltonian v σ := by
   by_cases hN : 2 ≤ N
-  · rw [pvbsMultiSiteReverseEquiv_conj_apply, Interaction.hamiltonian, Interaction.hamiltonian,
+  · rw [pvbsMultiSiteReverseEquiv_conj_apply, LocalInteraction.hamiltonian,
+      LocalInteraction.hamiltonian,
       map_sum, map_sum]
     simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
       toEuclideanLin_pvbsMultiOpenInteraction_term_apply _ hη hN,
@@ -261,7 +262,8 @@ private theorem pvbsMultiSiteReverseEquiv_conj_hamiltonian_apply {q : Fin n → 
       Fin.revPerm_apply]
     exact pvbsLocalStep_rev_eq q η (hnz _) (hnz _) _ _
   · have hH (q' : Fin n → ℂ) (η' : Fin n → Fin n → ℂ) : (Hopen q' η' N).hamiltonian = 0 := by
-      rw [Interaction.hamiltonian]; exact Finset.sum_eq_zero fun i _ => absurd i.isLt (by omega)
+      rw [LocalInteraction.hamiltonian];
+        exact Finset.sum_eq_zero fun i _ => absurd i.isLt (by omega)
     simp [hH]
 
 private theorem inner_pvbsMultiOpen_siteReverse_eq {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
@@ -589,7 +591,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_three (hη : IsPVBSExchangePhase 
     (⟪Ψ, toEuclideanLin (Hopen q η 3).hamiltonian Ψ⟫_ℂ).re =
       7 - 8 * ‖q a‖ * ‖q b‖ / (‖q a‖ ^ 2 + ‖q b‖ ^ 2) := by
   intro Ψ
-  rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
+  rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
     show (∑ k : Fin (3 + 1 - 2), ⟪Ψ, toEuclideanLin ((Hopen q η 3).term k) Ψ⟫_ℂ) =
       ⟪Ψ, toEuclideanLin ((Hopen q η 3).term ⟨0, by omega⟩) Ψ⟫_ℂ +
         ⟪Ψ, toEuclideanLin ((Hopen q η 3).term ⟨1, by omega⟩) Ψ⟫_ℂ by
@@ -620,7 +622,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_of_four_le (hη : IsPVBSExchangeP
     rw [Finset.sum_insert (by simp [k0, k1, k2, Fin.ext_iff]),
       Finset.sum_insert (by simp [k1, k2, Fin.ext_iff]), Finset.sum_singleton]; ring
   have hd : ‖q a‖ ^ 2 + ‖q b‖ ^ 2 ≠ 0 := by have := norm_pos_iff.mpr hqa; positivity
-  rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, hsum, Complex.add_re,
+  rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, hsum, Complex.add_re,
     inner_leftEdgeTriplet_bond_zero_add_one hη (by omega) hab hqa hqb,
     inner_leftEdgeTriplet_bond_two hη hN hab hqa hqb,
     norm_sq_pvbsMultiLeftEdgeTriplet hη (by omega) hab hqa hqb]
