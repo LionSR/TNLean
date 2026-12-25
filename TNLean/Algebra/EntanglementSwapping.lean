@@ -82,8 +82,8 @@ theorem swappedPair_apply (n : ℕ) (v : Fin n → Fin d × Fin d → ℂ) (a b 
     rw [ih, omegaVec_apply, ite_eq_left rfl, Matrix.of_apply]
     ring
 
-/-- Projecting on maximally entangled vectors leaves the end particles maximally entangled: the
-result is `d^{-n}` times the maximally entangled vector. Source: arXiv:2011.12127, line 290. -/
+/-- Projecting on the vector `omegaVec d` of the pairs leaves the end particles in the same vector,
+times `d^{-n}`. Source: arXiv:2011.12127, line 290. -/
 theorem swappedPair_omegaVec (n : ℕ) :
     swappedPair n (fun _ => omegaVec d) = (1 / (d : ℂ)) ^ n • omegaVec d := by
   have h : (Matrix.of fun i j => star (omegaVec d (i, j))) =
