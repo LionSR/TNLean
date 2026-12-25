@@ -690,6 +690,25 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     This follows from Lemma~\ref{thm:wielandt_case3_one_step_span}.
 \end{proof}
 
+\begin{corollary}[A Hermitian matrix in a normal tensor]%
+    \label{cor:wielandt_hermitian_letter}
+    \lean{MPSTensor.iIndex_le_sq_of_isHermitian}
+    \leanok
+    \uses{def:normal,def:wielandt_i_index}
+    Let $A$ be a normal MPS tensor with bond dimension $D\ge1$. If one of the
+    matrices $A_i$ is Hermitian and nonzero, then $\iota(A)\le D^2$. This is
+    the case treated in \cite[lines~2134--2143]{PerezGarcia2007Matrix}, where two
+    sites are blocked first; the argument there needs all matrices to be
+    Hermitian \cite{gap:pgvwc07_printed_statements}.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{cor:wielandt_case3_one_step_index}
+    A nonzero Hermitian matrix has a nonzero eigenvalue, so
+    Corollary~\ref{cor:wielandt_case3_one_step_index} applies.
+\end{proof}
+
 \begin{theorem}[Wielandt's inequality --- general bound]%
     \label{thm:wielandt_general}
     \lean{MPSTensor.iIndex_le_general_of_isNormal}
