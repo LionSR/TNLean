@@ -135,3 +135,45 @@ transform with $\alpha=t+r$.
     each other. Unitarity makes those scalars phases, and their twisted
     coboundary identifies the circle-coefficient cohomology classes.
 \end{proof}
+
+\begin{theorem}[Cohomology of elementary abelian 2-groups with a parity]
+    \label{thm:parity_cohomology_elementary_abelian}
+    \lean{ParityCohomology.nonempty_H2_addEquiv,
+        ParityCohomology.nonempty_H1_addEquiv,
+        ParityCohomology.card_H2_mul_card_H1_eq}
+    \leanok
+    Let $G$ be a group of order $2^n$ in which every element squares to one, and let
+    $\varepsilon\colon G\to\Z_2$ be a nontrivial homomorphism. Let $g$ act on $\mathrm U(1)$ by complex
+    conjugation if $\varepsilon(g)=1$ and trivially otherwise. Then
+    \begin{align}
+        H^2_\varepsilon(G,\mathrm U(1)) & \cong\Z_2^{\,n(n-1)/2+1}, &
+        H^1_\varepsilon(G,\mathrm U(1)) & \cong\Z_2^{\,n-1}.\notag
+    \end{align}
+    For $G=\Z_2\times\Z_2\times\Z_2^T\times\Z_2^R$ these are
+    $H^2_{t+r}(G,\mathrm U(1))\cong\Z_2^{7}$ and $H^1_t(G,\mathrm U(1))\cong\Z_2^{3}$, which gives the
+    $1024$ pairs of classes in \cite[Section~III.A]{Cirac2021Matrix}. For
+    $G=\Z_2\times\Z_2^T$ they are $\Z_2^2$ and $\Z_2$. By
+    Lemma~\ref{thm:spt_mixed_fixed_point} every pair of classes is realized by a dimer fixed point.
+\end{theorem}
+
+\begin{proof}\leanok
+    Let $\omega$ be a two-cocycle and $\varepsilon(g)=1$. The cocycle equation at $(g,g,g)$ shows that
+    $q(g)=\omega(g,g)\,\omega(1,1)$ equals its complex conjugate, so $q(g)=\pm1$. Multiplication of
+    $\omega$ by a coboundary does not change $q(g)$. In the extension of $G$ by $\mathrm U(1)$ with
+    factor system $\omega$, every element above $g$ has square $q(g)$.
+
+    Choose $t$ with $\varepsilon(t)=1$ and a basis $e_1,\dots,e_{n-1}$ of $\ker\varepsilon$, and
+    suppose that $q=1$ at $t$, at $te_i$ and at $te_ie_j$ for $i<j$. Let $T$ lie above $t$, and choose
+    $V_i$ above $e_i$ with $V_i^2=1$, which is possible because $\mathrm U(1)$ has square roots. From
+    $T^2=V_i^2=(TV_i)^2=1$ it follows that $T$ commutes with $V_i$. Then
+    $1=(TV_iV_j)^2=(V_iV_j)^2$, so $V_i$ commutes with $V_j$. The commuting involutions
+    $T,V_1,\dots,V_{n-1}$ split the extension, and $\omega$ is a coboundary.
+
+    There are $1+(n-1)+\binom{n-1}2=1+\binom n2$ such elements. For a bilinear form $b$ on
+    $G\cong\Z_2^n$, the function $(-1)^{b(g,h)}$ is a cocycle with $q(g)=(-1)^{b(g,g)}$, and a suitable
+    triangular $b$ takes prescribed values at these elements. This proves the first isomorphism.
+
+    A one-cocycle $\varphi$ has $\varphi(e_i)=\pm1$, and these signs do not change under coboundaries.
+    Every choice of signs occurs, for a character of $G$. If all of them are $1$, let $y^2=\overline{\varphi(t)}$; then
+    $\varphi$ and the coboundary of $y$ agree at $t$ and at every $e_i$, hence on $G$.
+\end{proof}
