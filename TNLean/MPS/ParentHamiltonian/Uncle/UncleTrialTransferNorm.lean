@@ -531,10 +531,41 @@ private theorem norm_linearMap_trace_le_entry_bound
       ring
 
 omit [DecidableEq α] in
-/-- An actual one-site R interval and one moving L interval have a uniform
-linear squared-norm bound, independently of every uniform padding length.
-The stationary faithful density and mixed damping are the source normalized
-block assumptions used for the actual L-wall Gram estimate.
+private theorem uncleWallGram_trace_re_nonneg (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ) (n : ℕ) :
+    0 ≤ (Matrix.trace (uncleWallGram A B R n)).re :=
+  (Complex.nonneg_iff.mp (uncleWallGram_posSemidef A B R n).trace_nonneg).1
+
+omit [DecidableEq α] in
+/-- The squared norm of a two-wall trial is at most \(a^2\) times the product of the traces of
+its two wall Gram matrices, whatever the lengths of the three uniform segments: the unital block
+transfers contract the operator norm.
+Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296. -/
+theorem norm_uncleTwoWallTrial_sq_le_trace_mul_trace
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
+    (L : α → Matrix (Fin b) (Fin a) ℂ)
+    (hA : Kraus.mapLM A 1 = 1) (hB : Kraus.mapLM B 1 = 1) (p r q s t : ℕ) :
+    ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (p + r + q + s + t))).symm
+        (uncleTwoWallTrial A B R L p r q s t)‖ ^ 2 ≤
+      (a : ℝ) ^ 2 * ((Matrix.trace (uncleWallGram A B R r)).re *
+        (Matrix.trace (uncleWallGram B A L s)).re) := by
+  rw [norm_uncleTwoWallTrial_sq_eq_trace_transfer]
+  refine (Complex.re_le_norm _).trans (norm_linearMap_trace_le_entry_bound _ _ fun X ↦ ?_)
+  change ‖((Kraus.mapLM A) ^ p) (uncleWallGramMap A B R r (((Kraus.mapLM B) ^ q)
+    (uncleWallGramMap B A L s (((Kraus.mapLM A) ^ t) X))))‖ ≤ _
+  have hr := uncleWallGram_trace_re_nonneg A B R r
+  have hs := uncleWallGram_trace_re_nonneg B A L s
+  rw [mul_assoc]
+  exact (norm_mapLM_pow_apply_le_of_mapLM_one A hA p _).trans <|
+    (uncleWallGramMap_apply_l2_opNorm_le_trace A B R r _).trans <|
+    mul_le_mul_of_nonneg_left ((norm_mapLM_pow_apply_le_of_mapLM_one B hB q _).trans <|
+      (uncleWallGramMap_apply_l2_opNorm_le_trace B A L s _).trans <|
+      mul_le_mul_of_nonneg_left (norm_mapLM_pow_apply_le_of_mapLM_one A hA t X) hs) hr
+
+omit [DecidableEq α] in
+/-- A trial whose first wall is confined to one site has squared norm at most linear in the
+length over which the second wall moves, uniformly in the three uniform segments.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296. -/
 theorem norm_uncleTwoWallTrial_one_wall_sq_le_mul
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -547,56 +578,16 @@ theorem norm_uncleTwoWallTrial_one_wall_sq_le_mul
     ∃ C : ℝ, 0 < C ∧ ∀ p q s t : ℕ,
       ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (p + 1 + q + s + t))).symm
           (uncleTwoWallTrial A B R L p 1 q s t)‖ ^ 2 ≤ C * s := by
-  classical
-  obtain ⟨C, hC, hL⟩ := uncleWallGramMap_apply_l2_opNorm_le_mul B A L ρ hρ hρB hA hSpect
-  let S := (Matrix.trace (uncleWallGram A B R 1)).re
-  have hS : 0 ≤ S :=
-    (Complex.nonneg_iff.mp (uncleWallGram_posSemidef A B R 1).trace_nonneg).1
-  let K := S + 1
-  have hK : 0 < K := by dsimp [K]; linarith
-  have hR (X : Matrix (Fin b) (Fin b) ℂ) :
-      ‖uncleWallGramMap A B R 1 X‖ ≤ K * ‖X‖ := by
-    change ‖Kraus.mapLM
-      (fun σ : (Fin 1 → α) ↦ uncleDomainWallWord A B R (List.ofFn σ)) X‖ ≤ _
-    exact (uncleWallGramMap_apply_l2_opNorm_le_trace A B R 1 X).trans
-      (mul_le_mul_of_nonneg_right (by dsimp [K]; linarith) (norm_nonneg X))
-  have hLbound (s : ℕ) (X : Matrix (Fin a) (Fin a) ℂ) :
-      ‖uncleWallGramMap B A L s X‖ ≤ C * s * ‖X‖ := by
-    exact hL s X
-  have hTotal (p q s t : ℕ) (X : Matrix (Fin a) (Fin a) ℂ) :
-      ‖uncleTwoWallTransfer A B R L p 1 q s t X‖ ≤ (K * C * s) * ‖X‖ := by
-    change ‖((Kraus.mapLM A) ^ p)
-      (uncleWallGramMap A B R 1 (((Kraus.mapLM B) ^ q)
-        (uncleWallGramMap B A L s (((Kraus.mapLM A) ^ t) X))))‖ ≤ _
-    calc
-      _ ≤ ‖uncleWallGramMap A B R 1 (((Kraus.mapLM B) ^ q)
-          (uncleWallGramMap B A L s (((Kraus.mapLM A) ^ t) X)))‖ :=
-        norm_mapLM_pow_apply_le_of_mapLM_one A hA p _
-      _ ≤ K * ‖((Kraus.mapLM B) ^ q)
-          (uncleWallGramMap B A L s (((Kraus.mapLM A) ^ t) X))‖ := hR _
-      _ ≤ K * ‖uncleWallGramMap B A L s (((Kraus.mapLM A) ^ t) X)‖ :=
-        mul_le_mul_of_nonneg_left (norm_mapLM_pow_apply_le_of_mapLM_one B hB q _) hK.le
-      _ ≤ K * (C * s * ‖((Kraus.mapLM A) ^ t) X‖) :=
-        mul_le_mul_of_nonneg_left (hLbound s _) hK.le
-      _ ≤ K * (C * s * ‖X‖) := mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left (norm_mapLM_pow_apply_le_of_mapLM_one A hA t X)
-          (mul_nonneg hC.le (Nat.cast_nonneg s))) hK.le
-      _ = _ := by ring
-  let D := (a : ℝ) ^ 2 * K * C + 1
-  have hD : 0 < D := by dsimp [D]; positivity
-  refine ⟨D, hD, fun p q s t ↦ ?_⟩
-  rw [norm_uncleTwoWallTrial_sq_eq_trace_transfer]
-  calc
-    _ ≤ ‖LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
-        (uncleTwoWallTransfer A B R L p 1 q s t)‖ := Complex.re_le_norm _
-    _ ≤ (a : ℝ) ^ 2 * (K * C * s) :=
-      norm_linearMap_trace_le_entry_bound _ _ (hTotal p q s t)
-    _ = ((a : ℝ) ^ 2 * K * C) * s := by ring
-    _ ≤ D * s := mul_le_mul_of_nonneg_right (by dsimp [D]; linarith) (Nat.cast_nonneg s)
+  obtain ⟨C, hC, hL⟩ := uncleWallGram_trace_re_le_mul B A L ρ hρ hρB hA hSpect
+  have hS := uncleWallGram_trace_re_nonneg A B R 1
+  refine ⟨(a : ℝ) ^ 2 * ((Matrix.trace (uncleWallGram A B R 1)).re * C) + 1, by positivity,
+    fun p q s t ↦ (norm_uncleTwoWallTrial_sq_le_trace_mul_trace A B R L hA hB p 1 q s t).trans ?_⟩
+  have h := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hL s) hS) (sq_nonneg (a : ℝ))
+  linarith [(Nat.cast_nonneg s : (0 : ℝ) ≤ s)]
 
 omit [DecidableEq α] in
-/-- The complementary actual trial with its second wall interval pinned
-also has a uniform linear squared-norm bound in the first moving interval.
+/-- A trial whose second wall is confined to one site has squared norm at most linear in the
+length over which the first wall moves.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296. -/
 theorem norm_uncleTwoWallTrial_second_wall_sq_le_mul
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -609,48 +600,12 @@ theorem norm_uncleTwoWallTrial_second_wall_sq_le_mul
     ∃ C : ℝ, 0 < C ∧ ∀ p r q t : ℕ,
       ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (p + r + q + 1 + t))).symm
           (uncleTwoWallTrial A B R L p r q 1 t)‖ ^ 2 ≤ C * r := by
-  classical
-  obtain ⟨C, hC, hR⟩ := uncleWallGramMap_apply_l2_opNorm_le_mul A B R ρ hρ hρA hB hSpect
-  let S := (Matrix.trace (uncleWallGram B A L 1)).re
-  have hS : 0 ≤ S :=
-    (Complex.nonneg_iff.mp (uncleWallGram_posSemidef B A L 1).trace_nonneg).1
-  let K := S + 1
-  have hK : 0 < K := by dsimp [K]; linarith
-  have hL (X : Matrix (Fin a) (Fin a) ℂ) :
-      ‖uncleWallGramMap B A L 1 X‖ ≤ K * ‖X‖ := by
-    exact (uncleWallGramMap_apply_l2_opNorm_le_trace B A L 1 X).trans
-      (mul_le_mul_of_nonneg_right (by dsimp [K]; linarith) (norm_nonneg X))
-  have hTotal (p r q t : ℕ) (X : Matrix (Fin a) (Fin a) ℂ) :
-      ‖uncleTwoWallTransfer A B R L p r q 1 t X‖ ≤ (C * K * r) * ‖X‖ := by
-    change ‖((Kraus.mapLM A) ^ p)
-      (uncleWallGramMap A B R r (((Kraus.mapLM B) ^ q)
-        (uncleWallGramMap B A L 1 (((Kraus.mapLM A) ^ t) X))))‖ ≤ _
-    calc
-      _ ≤ ‖uncleWallGramMap A B R r (((Kraus.mapLM B) ^ q)
-          (uncleWallGramMap B A L 1 (((Kraus.mapLM A) ^ t) X)))‖ :=
-        norm_mapLM_pow_apply_le_of_mapLM_one A hA p _
-      _ ≤ C * r * ‖((Kraus.mapLM B) ^ q)
-          (uncleWallGramMap B A L 1 (((Kraus.mapLM A) ^ t) X))‖ := hR r _
-      _ ≤ C * r * ‖uncleWallGramMap B A L 1 (((Kraus.mapLM A) ^ t) X)‖ :=
-        mul_le_mul_of_nonneg_left (norm_mapLM_pow_apply_le_of_mapLM_one B hB q _)
-          (mul_nonneg hC.le (Nat.cast_nonneg r))
-      _ ≤ C * r * (K * ‖((Kraus.mapLM A) ^ t) X‖) :=
-        mul_le_mul_of_nonneg_left (hL _) (mul_nonneg hC.le (Nat.cast_nonneg r))
-      _ ≤ C * r * (K * ‖X‖) := mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left (norm_mapLM_pow_apply_le_of_mapLM_one A hA t X) hK.le)
-          (mul_nonneg hC.le (Nat.cast_nonneg r))
-      _ = _ := by ring
-  let D := (a : ℝ) ^ 2 * C * K + 1
-  have hD : 0 < D := by dsimp [D]; positivity
-  refine ⟨D, hD, fun p r q t ↦ ?_⟩
-  rw [norm_uncleTwoWallTrial_sq_eq_trace_transfer]
-  calc
-    _ ≤ ‖LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
-        (uncleTwoWallTransfer A B R L p r q 1 t)‖ := Complex.re_le_norm _
-    _ ≤ (a : ℝ) ^ 2 * (C * K * r) :=
-      norm_linearMap_trace_le_entry_bound _ _ (hTotal p r q t)
-    _ = ((a : ℝ) ^ 2 * C * K) * r := by ring
-    _ ≤ D * r := mul_le_mul_of_nonneg_right (by dsimp [D]; linarith) (Nat.cast_nonneg r)
+  obtain ⟨C, hC, hR⟩ := uncleWallGram_trace_re_le_mul A B R ρ hρ hρA hB hSpect
+  have hS := uncleWallGram_trace_re_nonneg B A L 1
+  refine ⟨(a : ℝ) ^ 2 * (C * (Matrix.trace (uncleWallGram B A L 1)).re) + 1, by positivity,
+    fun p r q t ↦ (norm_uncleTwoWallTrial_sq_le_trace_mul_trace A B R L hA hB p r q 1 t).trans ?_⟩
+  have h := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hR r) hS) (sq_nonneg (a : ℝ))
+  linarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)]
 
 end MPSTensor
 
