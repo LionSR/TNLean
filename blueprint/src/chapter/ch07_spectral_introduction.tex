@@ -15,6 +15,13 @@ cyclic-sector decomposition (Theorem~\cite[``Cyclic decomposition for
     irreducible Schwarz maps'']{QICLean2026Blueprint}) used in the
 canonical-form reduction of Chapter~\ref{ch:canonical}.
 
+\begin{tntensors}
+    \tndeclare{A,A'}{mps, gray}
+    \tndeclare{B,B'}{mps, blue, bond[blue]}
+    \tndeclare{P,P_k^\perp}{matrix, red}
+    \tndeclare{K}{mps, gray}
+\end{tntensors}
+
 Second, the \emph{mixed transfer operator} $F_{AB}$ of two MPS tensors $A$ and
 $B$ governs the asymptotic overlap of matrix product vectors. Under
 trace-preserving normalization, the spectral radius satisfies
@@ -23,9 +30,13 @@ $\rho_{\spec}(F_{AB})\leq1$ (Lemma~\ref{thm:eigenvalue_bound}); for injective
 forces $A$ and $B$ to be gauge-phase equivalent
 (Theorem~\ref{thm:modulus_one_gauge}), while unequal bond dimensions force a
 strict gap $\rho_{\spec}(F_{AB})<1$
-(Lemma~\ref{thm:transfer_operator_gap_rect}). Because the MPV overlap
-$O_{AB}(N)$ equals the operator trace $\Tr(F_{AB}^N)$
-(Lemma~\ref{thm:overlap_trace}), these spectral gaps imply the overlap-decay
+(Lemma~\ref{thm:transfer_operator_gap_rect}). The MPV overlap
+equals an operator trace (Lemma~\ref{thm:overlap_trace}),
+\begin{tnmath}
+    \[ F_{AB}(X) = \tn{ A & X) \\ \bar B & } \qquad\qquad
+        O_{AB}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B } = \Tr\bigl(F_{AB}^N\bigr) \]
+\end{tnmath}
+so these spectral gaps imply the overlap-decay
 theorems (Theorem~\ref{thm:overlap_decay} and its rectangular and
 irreducible-trace-preserving variants). For a single primitive tensor whose
 transfer map has trivial peripheral spectrum away from the fixed-point

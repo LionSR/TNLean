@@ -19,10 +19,9 @@
     normal tensors of $P$ by a bijection $\beta:J(Q)\simeq J(P)$, there are
     scalars $\zeta_k\in\C$ with $|\zeta_k|=1$ and invertible matrices $Y_k$
     such that, for every $k$ and every physical index~$i$,
-    \begin{align}
-        Q_k^i
-         & =\zeta_k\,Y_k\,P_{\beta(k)}^i\,Y_k^{-1}. \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_k } = \zeta_k\,\tn{ Y_k & P_{\beta(k)} & Y_k^{-1} } \]
+    \end{tnmath}
     Thus the paired normal tensors have the same bond dimension
     ($\dim P_{\beta(k)}=\dim Q_k$) and the same gauge-phase class.
 \end{theorem}
@@ -52,11 +51,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-
-    Let $\rho$ be a nonzero positive fixed point of $\E_A$ and set
-    $\sigma=X\rho X^\dagger$. Then $\sigma$ is nonzero and positive, and
-    $\E_B(\sigma)=|\zeta|^2\sigma$. The map $\E_B$ also has a nonzero positive
-    fixed point. Its irreducibility therefore forces $|\zeta|^2=1$.
+    Let $\rho$ be a nonzero positive fixed point of $\E_A$. Then $\sigma=X\rho X^\dagger$ is nonzero and positive, and
+    \begin{tnmath}
+        \[ \tn{ B & \sigma) \\ \bar B & } = |\zeta|^2\,\tn{ X & A & \rho) \\ \bar X & \bar A & }
+            = |\zeta|^2\,\tn{ X & \rho) \\ \bar X & } = |\zeta|^2\,\tn{ \sigma) \\ } \]
+    \end{tnmath}
+    The map $\E_B$ also has a nonzero positive fixed point. Its irreducibility therefore forces $|\zeta|^2=1$.
 \end{proof}
 
 \begin{lemma}[Unitary replacement with the same phase]
@@ -73,19 +73,13 @@
 
 \begin{proof}\leanok
     \uses{lem:left_canonical_irreducible_phase_norm}
-    Lemma~\ref{lem:left_canonical_irreducible_phase_norm} gives
-    $|\zeta|=1$. Substitution into the left-canonical identities gives
-    \begin{align}
-        \sum_i A^{i\dagger}(X^\dagger X)A^i & =X^\dagger X. \notag
-    \end{align}
-    Thus $X^\dagger X$ is a positive-semidefinite fixed point of the adjoint
-    transfer map of $A$. Irreducibility gives $X^\dagger X=c\Id$ for some
-    $c>0$, so $X^{-1}=c^{-1}X^\dagger$ and $U=c^{-1/2}X$ is unitary. In addition,
-    \begin{align}
-        UA^iU^\dagger
-         & =c^{-1}XA^iX^\dagger
-        =XA^iX^{-1}. \notag
-    \end{align}
+    Lemma~\ref{lem:left_canonical_irreducible_phase_norm} gives $|\zeta|=1$. Since $\zeta XA^i=B^iX$ and $B$ is left-canonical,
+    \begin{tnmath}
+        \[ \tn{ ( & X & A \\ & \bar X & \bar A } = \tn{ ( & B & X \\ & \bar B & \bar X } = \tn{ ( & X \\ & \bar X } \]
+    \end{tnmath}
+    Thus $X^\dagger X$ is a positive-semidefinite fixed point of the adjoint transfer map of $A$. Irreducibility gives
+    $X^\dagger X=c\Id$ for some $c>0$, so $X^{-1}=c^{-1}X^\dagger$ and $U=c^{-1/2}X$ is unitary. In addition,
+    $UA^iU^\dagger=c^{-1}XA^iX^\dagger=XA^iX^{-1}$.
 \end{proof}
 
 \begin{lemma}[Unitary gauge for left-canonical irreducible tensors]
@@ -96,10 +90,10 @@
     Let $A$ and $B$ be left-canonical irreducible tensors of common positive bond
     dimension that are gauge-phase equivalent. Then the gauge can be taken
     unitary: there are a unitary matrix $U$ and a scalar $\zeta$ with
-    $|\zeta|=1$ such that, for every physical index~$i$,
-    \begin{align}
-        B^i & =\zeta\,UA^iU^\dagger. \notag
-    \end{align}
+    $|\zeta|=1$ such that
+    \begin{tnmath}
+        \[ \tn{ B } = \zeta\,\tn{ U & A & U^\dagger } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -127,10 +121,9 @@
     proportional MPV families. There are a bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$,
     unitary matrices $U_k\in\mathrm{U}(\dim Q_k)$, and phases $\zeta_k$ with
     $|\zeta_k|=1$ such that, for every $k$ and every physical index~$i$,
-    \begin{align}
-        Q_k^i
-         & =\zeta_k\,U_k\,P_{\beta(k)}^i\,U_k^\dagger. \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_k } = \zeta_k\,\tn{ U_k & P_{\beta(k)} & U_k^\dagger } \]
+    \end{tnmath}
     Moreover $V^{(N)}(Q_k)=\zeta_k^NV^{(N)}(P_{\beta(k)})$ for every $N$, and
     there is a sequence $c_N$, nonzero for all sufficiently large $N$, with
     $c_N^{(\beta(k))}(P)=c_N\,\zeta_k^N\,c_N^{(k)}(Q)$ for every $k$ and all
@@ -171,10 +164,9 @@
     total tensors $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$ then have the same bond
     dimension $D$, and there is one invertible matrix $X\in\GL_D(\C)$ such that,
     for every physical index~$i$,
-    \begin{align}
-        Q_{\mathrm{tot}}^i
-         & =X\,P_{\mathrm{tot}}^i\,X^{-1}. \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_{\mathrm{tot}} } = \tn{ X & P_{\mathrm{tot}} & X^{-1} } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -201,11 +193,9 @@
     Theorem~\ref{thm:cpgsv_equal_case_source} can be chosen unitary, the total bond dimensions have a common value $D$, and there
     is a unitary matrix $U\in\mathrm{U}(D)$ such that, for every physical
     index~$i$,
-    \begin{align}
-        Q_{\mathrm{tot}}^i
-         & = U P_{\mathrm{tot}}^i U^\dagger.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_{\mathrm{tot}} } = \tn{ U & P_{\mathrm{tot}} & U^\dagger } \]
+    \end{tnmath}
 \end{corollary}
 
 \begin{proof}\leanok
@@ -229,14 +219,12 @@
     \lean{MPSTensor.block_matrices_eq_zero_of_wordTupleSpanTop_trace}
     \leanok
     \uses{def:blockwise_product_word_span}
-    Let $A_1,\ldots,A_r$ be tensors on a common physical alphabet~$\alpha$ with
-    bond dimensions $D_1,\ldots,D_r$ whose length-$L$ simultaneous word-tuple
-    evaluations span $\bigoplus_{k=1}^r M_{D_k}(\C)$. If matrices
-    $\Delta_k\in M_{D_k}(\C)$ satisfy
-    \begin{align*}
-        \sum_{k=1}^r \operatorname{Tr}\bigl(\Delta_k\,A_k^{w}\bigr) & =0
-    \end{align*}
-    for every word $w\in\alpha^L$, then $\Delta_k=0$ for every $k$.
+    Let $A_1,\ldots,A_r$ be tensors on a common physical alphabet with bond dimensions $D_1,\ldots,D_r$ whose length-$L$
+    simultaneous word-tuple evaluations span $\bigoplus_{k=1}^r M_{D_k}(\C)$, and let $\Delta_k\in M_{D_k}(\C)$. Then
+    \begin{tnmath}
+        \[ \sum_{k=1}^r\tn[trace]{ \Delta_k & A_k : up[heavy]=w } = 0 \ \text{ for every word }w\text{ of length }L
+            \qquad\Longrightarrow\qquad \Delta_k = 0 \ \text{ for every }k. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -304,11 +292,9 @@
     $\zeta_k$ with $|\zeta_k|=1$, and unitary matrices
     $U_k\in\mathrm{U}(\dim Q_k)$ such that, for every $k$ and blocked physical
     index~$i$,
-    \begin{align}
-        Q_k^i
-         & =\zeta_k\,U_k\,P_{\beta(k)}^i\,U_k^\dagger,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_k } = \zeta_k\,\tn{ U_k & P_{\beta(k)} & U_k^\dagger } \]
+    \end{tnmath}
     and for all sufficiently large~$N$ there is $c_N\ne0$ with
     $c_N^{(\beta(k))}(P)=c_N\,\zeta_k^N\,c_N^{(k)}(Q)$ for every $k$.
 \end{theorem}
@@ -344,17 +330,11 @@
     total bond dimensions of $P$ and $Q$ have a common value $D$, and there is a
     unitary matrix $U\in\mathrm{U}(D)$. For every $k$, copy~$q$, and blocked
     physical index~$i$,
-    \begin{align}
-        Q_k^i
-         & =\zeta_k\,U_k\,P_{\beta(k)}^i\,U_k^\dagger,
-        \notag                                         \\
-        \nu_{k,q}
-         & =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)},
-        \notag                                         \\
-        Q_{\mathrm{tot}}^i
-         & =U\,P_{\mathrm{tot}}^i\,U^\dagger.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_k } = \zeta_k\,\tn{ U_k & P_{\beta(k)} & U_k^\dagger } \quad\ \
+            \nu_{k,q} = \zeta_k^{-1}\mu_{\beta(k),\tau_k(q)} \quad\ \
+            \tn{ Q_{\mathrm{tot}} } = \tn{ U & P_{\mathrm{tot}} & U^\dagger } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok

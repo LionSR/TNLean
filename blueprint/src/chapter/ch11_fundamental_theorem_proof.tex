@@ -5,11 +5,13 @@ normal-tensor sectors $P^i=\bigoplus_{j,q}\mu_{j,q}P_j^i$ and
 $Q^i=\bigoplus_{k,q}\nu_{k,q}Q_k^i$, when the generated matrix product vectors
 are proportional the normal sectors are matched by a bijection $\beta$, unit
 phases $\zeta_k$, and invertible matrices $X_k$ satisfying
-\begin{align}
-    Q_k^i
-     & =\zeta_kX_kP_{\beta(k)}^iX_k^{-1}.
-    \notag
-\end{align}
+\begin{tntensors}
+    \tndeclare{P_j,P_{\beta(k)},P_{\mathrm{tot}},A,A_k}{mps, blue}
+    \tndeclare{Q_k,Q_{\mathrm{tot}},B}{mps, gray}
+\end{tntensors}
+\begin{tnmath}
+    \[ \tn{ Q_k } = \zeta_k\,\tn{ X_k & P_{\beta(k)} & X_k^{-1} } \]
+\end{tnmath}
 In the equal-MPV case, eventual linear independence yields the coefficient
 identities
 \begin{align}
