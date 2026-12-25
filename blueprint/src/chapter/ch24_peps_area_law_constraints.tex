@@ -118,7 +118,12 @@ Fix a site set $S_0$ and an integer $r_0\ge0$. For each label $i$ with
 $d_i^0=d(a_i,S_0)<\infty$, set $r_i=\max\{r_0,\lfloor d_i^0/2\rfloor\}$,
 $\widetilde h_i=k_{i,r_i}$, and $\widetilde X_i=N_{r_i}(a_i)$; if
 $d_i^0=\infty$, set $\widetilde h_i=k_i$ and let $\widetilde X_i$ be the
-connected component of $a_i$. Assume $|N_d(x)|\le K_b(d+1)^2$ for all $x,d$ and
+connected component of $a_i$. So a support meets $S_0$ only if its radius is $r_0$:
+\begin{tnmath}
+    \[ \graph[gap=1.1]{ : face, ellipse, blue \face (2.8,-.2)..(5.2,2.2) \\ : face, ellipse, orange \face (6,-2)..(12,4) \\ \wire (0,0)..(3,2) : heavy \\ : point, size=.35 \at (4,1) \\ : point, size=.35 \at (9,1) \\ \wire (4,1), (4.85,1.85) : gray \\ S_0 : text \at (1.5,1) \\ a_1 : text \at (4.5,.7) \\ a_2 : text \at (9.5,.6) \\
+        \widetilde X_1 : note, above \on (4,2.2) \\ \widetilde X_2 : text \at (9,2.7) \\ r_0 : span, below, pad=0 \on (4,-.4)..(5.2,-.4) \\ {r_2=\lfloor d_2^0/2\rfloor} : span, below, pad=0 \on (6,-2.2)..(9,-2.2) } \]
+\end{tnmath}
+Assume $|N_d(x)|\le K_b(d+1)^2$ for all $x,d$ and
 at most $\mu$ labels share any anchor.
 
 \begin{lemma}[Volume-free truncation error]

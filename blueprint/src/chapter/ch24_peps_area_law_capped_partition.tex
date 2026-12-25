@@ -132,7 +132,11 @@
     and its complement, then
     \begin{align*}
         u\,\#M_k(Q)\le4\operatorname{size}(Q)+8u.
-    \end{align*}
+        \end{align*}
+        The mixed squares lie along the sides of $Q$:
+        \begin{tnmath}
+            \[ \graph[gap=.9]{ : face, orange, pale \face (0,0)..(10,8) \\ : face, blue \face (2,2)..(8,6) \\ \wire (2*x,0), (2*x,8) : gray \for x=0..5 \\ \wire (0,2*y), (10,2*y) : gray \for y=0..4 \\ \wire (1,1)..(9,7) : heavy \\ Q : text \at (5,3) \\ u : span, below, pad=0 \on (0,-.2)..(2,-.2) } \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:area_law_safe_rectangle,thm:area_law_lattice_dyadic_nesting,thm:area_law_capped_mixed_parents,thm:area_law_quotient_interval_count}

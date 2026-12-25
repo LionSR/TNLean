@@ -4,9 +4,12 @@
 The rough comparison of \cite{OpenAI2026AreaLaw} uses a fixed per-band
 weight $0<a\leq1/2$, total weight $W=aK$, and inverse exponent $s=1/4$.
 Its terminal family consists of the completed histories through a fixed
-horizon together with the pre-charge histories before that horizon;
-writing $Q_{jg}$ and $Y_{jg}$ for the near and middle regions of terminal
-$j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
+horizon together with the pre-charge histories before that horizon. Terminal
+$j$ has in band $g$ a near, a middle and a far region; along the depth, for $g<h$ and any terminals $j,j'$,
+\begin{tnmath}
+    \[ \graph[gap=1.5]{ : face, blue \face (0,2)..(3,3) \\ : face, gray \face (3,2)..(5,3) \\ : face, violet, pale \face (5,2)..(14,3) \\ : face, blue \face (0,0)..(7,1) \\ : face, gray \face (7,0)..(9,1) \\ : face, violet, pale \face (9,0)..(14,1) \\
+        \wire (5,-.3), (5,3.3) : dashes \\ Q_{jg} : text \at (1.5,2.5) \\ Y_{jg} : text \at (4,2.5) \\ {(Q_{jg}\cup Y_{jg})^c} : text \at (9.5,2.5) \\ Q_{j'h} : text \at (3,.5) \\ Y_{j'h} : text \at (8,.5) \\ {(Q_{j'h}\cup Y_{j'h})^c} : text \at (11.5,.5) } \]
+\end{tnmath}
 
 \begin{lemma}[Scanner-root rough lower estimate at arbitrary weight]
     \label{thm:actual_scan_rough_lower_weight}

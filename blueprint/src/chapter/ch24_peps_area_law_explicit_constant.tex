@@ -43,7 +43,12 @@ The proof of \cite[Theorem~1.1]{OpenAI2026AreaLaw} produces the area-law constan
 \begin{proof}
     \leanok
     \uses{thm:area_law_zero_boundary,thm:area_law_boundary_assembly,thm:area_law_uniform_collar_threshold}
-    If $|\partial_\Lambda A|=0$, $S_\Omega(A)=0$ by Lemma~\ref{thm:area_law_zero_boundary}. Otherwise apply the two-family decomposition with $(C_3,n_*)$. By Lemma~\ref{thm:area_law_uniform_collar_threshold}, $N_3\ge2$ and $L_n+2r<n^\beta$ for $n\ge N_3$ and $r\le C_2n^{(1-\varepsilon)/\alpha}$. Since $n_i\ge n_*\ge\max\{2,N_1,N_2,N_3\}$, the collar bound applies to $T_i$, and $\operatorname{dist}_\infty(T_i,Z)>2n_i^\beta>L_{n_i}$ implies $N_{2r_i}^\Lambda(S_i)\subseteq A$ and $\operatorname{dist}_\infty(N_{2r_i}^\Lambda(S_i),T_i)\le L_{n_i}+2r_i<n_i^\beta$. Thus $J_i=(\Lambda\setminus A)\cup\bigcup_{j<i,\,f_j=f_i}X_j$ is disjoint from $N_{2r_i}^\Lambda(S_i)$, amplification yields $I_\Omega(X_i:J_i)\le c_Mn_i^{-100}$, and Lemma~\ref{thm:area_law_boundary_assembly} with $|D|\le c_Db$ and $\sum_i c_Mn_i^{-100}\le c_Mc_Db$ gives (\ref{eq:area_law_conditional_assembly}).
+    If $|\partial_\Lambda A|=0$, $S_\Omega(A)=0$ by Lemma~\ref{thm:area_law_zero_boundary}. Otherwise apply the two-family decomposition with $(C_3,n_*)$. By Lemma~\ref{thm:area_law_uniform_collar_threshold}, $N_3\ge2$ and $L_n+2r<n^\beta$ for $n\ge N_3$ and $r\le C_2n^{(1-\varepsilon)/\alpha}$. Since $n_i\ge n_*\ge\max\{2,N_1,N_2,N_3\}$, the collar bound applies to $T_i$, and $\operatorname{dist}_\infty(T_i,Z)>2n_i^\beta>L_{n_i}$ implies $N_{2r_i}^\Lambda(S_i)\subseteq A$ and $\operatorname{dist}_\infty(N_{2r_i}^\Lambda(S_i),T_i)\le L_{n_i}+2r_i<n_i^\beta$. Thus $J_i=(\Lambda\setminus A)\cup\bigcup_{j<i,\,f_j=f_i}X_j$ is disjoint from $N_{2r_i}^\Lambda(S_i)$; along the distance from $T_i$,
+    \begin{tnmath}
+        \[ \graph[gap=1.5]{ : face, red \face (-3,0)..(0,1) \\ : face, blue \face (0,0)..(3,1) \\ : face, violet \face (3,0)..(5,1) \\ : face, orange \face (12,0)..(15,1) \\ \wire (-3,0), (15,0) \\ T_i : text \at (-1.5,.5) \\ S_i : text \at (1.5,.5) \\ J_i : text \at (13.5,.5) \\
+            L_{n_i} : span, above, pad=0 \on (0,1.2)..(3,1.2) \\ {2r_i} : span, above, pad=0 \on (3,1.2)..(5,1.2) \\ n_i^\beta : span, above, pad=0 \on (0,2.8)..(6,2.8) \\ {>2n_i^\beta} : span, below, pad=0 \on (0,-.2)..(12,-.2) } \]
+    \end{tnmath}
+    So amplification yields $I_\Omega(X_i:J_i)\le c_Mn_i^{-100}$, and Lemma~\ref{thm:area_law_boundary_assembly} with $|D|\le c_Db$ and $\sum_i c_Mn_i^{-100}\le c_Mc_Db$ gives (\ref{eq:area_law_conditional_assembly}).
 \end{proof}
 
 The constants of Lemma~\ref{thm:area_law_conditional_assembly_constants}
