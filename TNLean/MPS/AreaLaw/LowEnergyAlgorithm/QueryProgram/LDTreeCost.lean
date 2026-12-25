@@ -11,8 +11,6 @@ public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyEstimateCostBounds
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
@@ -134,41 +132,6 @@ theorem exists_marginScale_exponent_le_log_pow {c : ℝ} (hc : 0 < c) :
       ≤ (m * LL ^ 2) ^ 3 * ((Real.log m + 2) * Real.log (LL + 2)) ^ 5 := by gcongr
     _ = m ^ 3 * (Real.log m + 2) ^ 5 * (LL ^ 6 * (Real.log (LL + 2)) ^ 5) := by ring
 
-/-- The cost of the merge tree from single sites with its energy estimates, and of the refinement,
-has the same quasipolynomial order as `ldAlgorithmCostBound` at the short-interval width `4 ℓ`.
-Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`). -/
-private theorem exists_total_cost_le_exp {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 0 < C) :
-    ∃ C' : ℝ, C ≤ C' ∧ ∀ (L rG power τ Bout : ℕ) (w etaLD Λ xi : ℝ), 2 ≤ L → 0 < w → 0 ≤ etaLD →
-      1 ≤ rG → Real.log ((L : ℝ) + 2) ≤ Λ →
-      let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
-      let D := softLDGenerateCount q w etaLD
-      let Bop := softLDGenerateMPOBond L q w etaLD
-      let s := Nat.ceil (4096 * (rG : ℝ) *
-        (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
-      let count := D ^ power * s
-      (ldAlgorithmCostBound L q (4 * softLDTreeEll q w etaLD) D Bop power s count τ xi Bout : ℝ) ≤
-        Real.exp (C * Q) →
-      ((max 1 L * energyEstimateCost L q D Bop count (ldTreeNodeBond q 1 count xi) +
-        ldAlgorithmCostBound L q 1 D Bop power s count τ xi Bout : ℕ) : ℝ) ≤
-          Real.exp (C' * Q) := by
-  obtain ⟨C', hCC', h⟩ := exists_energyEstimateCost_add_ldAlgorithmCostBound_le_exp q hC
-  refine ⟨C', hCC', ?_⟩
-  intro L rG power τ Bout w etaLD Λ xi hL hw heta hrG hΛ Q D Bop s count hT
-  have hell := (softLDTree_parameter_summary (L := L) hq hw heta).1
-  have hD : 2 ≤ D := (softLDTree_parameter_summary (L := L) hq hw heta).2.2.1
-  obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
-  have hs : 2 ≤ s := two_le_uniform_sample_size (by omega) hrG hbeta0 hbeta1.le
-  have hcount : 1 ≤ count := Nat.mul_pos (pow_pos (by omega) _) (by omega)
-  have hΛ1 : 1 ≤ Λ := (one_le_log_add_two hL).trans hΛ
-  have hΛQ : Λ ≤ Q := calc
-    Λ ≤ Λ ^ 3 := le_self_pow₀ hΛ1 (by decide)
-    _ ≤ Q := le_mul_of_one_le_right (by positivity)
-      (one_le_pow₀ (one_le_log_add_two_of_one_le hΛ1))
-  exact h L 1 D Bop power s count τ Bout xi Q (by omega) (by omega) (by omega)
-    (Nat.one_le_pow _ _ (Nat.succ_pos _)) hcount (hΛ1.trans hΛQ) (hΛ.trans hΛQ)
-    ((Nat.cast_le.mpr (ldAlgorithmCostBound_mono_width (by omega) (by omega) _ _ _ _ _ _ _ _
-      _)).trans hT)
-
 end ScheduleBounds
 
 section NamedAlgorithm
@@ -232,7 +195,7 @@ and cutoff `x = η_LD - 3 w (⌈log₂ L⌉ + 1) ≥ 0`. The two theorems below 
 Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`, lines 1869–1878). -/
 private theorem exists_ldAlgorithmProgram_success_of_buffer
     (q p_r p_δ : ℕ) (etaLD C_r C_δ : ℝ)
-    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (L : ℕ) (hL : 2 ≤ L) (μ w x : ℝ), 0 < μ → μ ≤ 3 * w * ((Nat.clog 2 L : ℝ) + 1) →
         w ≤ μ / (3 * Real.log (L : ℝ)) → 0 ≤ x → x + 3 * w * ((Nat.clog 2 L : ℝ) + 1) = etaLD →
@@ -268,11 +231,8 @@ private theorem exists_ldAlgorithmProgram_success_of_buffer
   let K := ldAlgorithmConst
   obtain ⟨hK, hspec⟩ : 0 < K ∧ _ :=
     Classical.choose_spec exists_ldAlgorithmProgram_valid_oracle_spec
-  obtain ⟨C, hC, hcostBound⟩ := ldAlgorithmCostBound_le_quasipoly (K' := K) (etaLD := etaLD)
-    (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
-    hK hq hLD hCr hCδ
-  obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
-  refine ⟨C', hC.trans_le hCC', ?_⟩
+  obtain ⟨C, hC, hcostBound⟩ := ldAlgorithm_cost_le_quasipoly K C_r C_δ p_r p_δ hq hLD
+  refine ⟨C, hC, ?_⟩
   rintro L hL μ w x hμ hμw hw_hi hx hxw Φ h0 h1 δ hδ config hRaw G r _ hGr rfl hrG hδ_hi Λ Q Bout
     prog
   set LL := Real.log ((L : ℝ) + 2)
@@ -302,29 +262,15 @@ private theorem exists_ldAlgorithmProgram_success_of_buffer
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
   obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 x hx
     hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ r _ hGr rfl
-  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r μ w x c₁ δ Λ hL hμ
-    hμLD hΛ hΛμ hrG1 hrG hw hw_lo hw_hi hx hx_lt hc₁_lt hsep htop hδ hδ_hi
-  let D := softLDGenerateCount q w etaLD
-  let Dref := r ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q r etaLD (3 * w) (1 / 10000))⌋₊
-  let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-  let s := Nat.ceil (4096 * (r : ℝ) *
-    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
-  let power := Nat.clog D s
-  let delta' := ldOutputAccuracy x (L : ℝ) δ
-  let τ := ldAffineRefinementSteps L etaLD x c₁ delta'
-  have hQ0 : 0 ≤ Q := by
-    have hΛ0 : 0 ≤ Λ := (zero_le_one.trans (one_le_log_add_two hL)).trans hΛ
-    have := Real.log_nonneg (show (1 : ℝ) ≤ Λ + 2 by linarith only [hΛ0])
-    positivity
-  refine ⟨hBout_le.trans (Real.exp_le_exp.mpr
-    (mul_le_mul_of_nonneg_right hCC' hQ0)), ?_⟩
-  have htot := htotal L r power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ hCost_le
+  obtain ⟨hBout_le, hCost_le⟩ := hcostBound ⟨L, r, μ, w, x, c₁, δ, Λ, hL, hμ, hμLD, hΛ, hΛμ, hrG1,
+    hrG, hw, hw_lo, hw_hi, hx, hx_lt, hc₁_lt, hsep, htop, hδ, hδ_hi⟩
+  refine ⟨hBout_le, ?_⟩
   intro o ho
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
     one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
   refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
-  exact ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans htot
+  exact ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans hCost_le
 
 /-- **Theorem 6.3 (`t:alg2`) for the algorithm `ldAlgorithm`, at every margin.** At fixed `q ≥ 2`
 and `η_LD > 0`, let the number of eigenvalues within `η_LD` of the least one be at most
@@ -346,7 +292,7 @@ ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, Theorem `t:aisgaplessefficient`, a
 (`t:alg2`, lines 1869–1878). -/
 theorem exists_ldAlgorithmProgram_success_quasipoly_cost
     (q p_r p_δ : ℕ) (etaLD C_r C_δ : ℝ)
-    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (L : ℕ) (hL : 2 ≤ L) (μ : ℝ), 0 < μ → μ ≤ etaLD →
         ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
@@ -380,7 +326,7 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
               ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
                 minEigenvalue hRaw + (etaLD - μ) + δ := by
   obtain ⟨C, hC, h⟩ := exists_ldAlgorithmProgram_success_of_buffer q p_r p_δ etaLD C_r C_δ
-    hq hLD hCr hCδ
+    hq hLD
   refine ⟨C, hC, fun L hL μ hμ hμLD ↦ ?_⟩
   have hlogL : 0 < Real.log (L : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
   have hw : 3 * (μ / (3 * ((Nat.clog 2 L : ℝ) + 1))) * ((Nat.clog 2 L : ℝ) + 1) = μ := by
@@ -398,7 +344,7 @@ ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, Theorem `t:aisgaplessefficient`, a
 (`t:alg2`, lines 1869–1878). -/
 theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
     (q p_r p_δ : ℕ) (etaLD C_r C_δ : ℝ)
-    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (L : ℕ) (hL : 2 ≤ L) (μ : ℝ), 0 < μ →
         μ * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD * Real.log (L : ℝ) →
@@ -434,7 +380,7 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
               ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
                 minEigenvalue hRaw + (etaLD - μ) + δ := by
   obtain ⟨C, hC, h⟩ := exists_ldAlgorithmProgram_success_of_buffer q p_r p_δ etaLD C_r C_δ
-    hq hLD hCr hCδ
+    hq hLD
   refine ⟨C, hC, fun L hL μ hμ hbuf Φ h0 h1 δ hδ ↦ ?_⟩
   intro config hRaw G x r k hr hk hrC hδC Λ Q w Bout prog
   have hlogL : 0 < Real.log (L : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < L))

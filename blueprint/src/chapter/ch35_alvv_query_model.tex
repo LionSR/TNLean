@@ -622,8 +622,7 @@ in~\cite{gap:alvv16_cost_model}.
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_ldAlgorithmProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.cost_ldMergeTreeProgram_le,
         TNLean.MPS.AreaLaw.ALVV.cost_ldFilterTrimLoopProgram_eq,
-        TNLean.MPS.AreaLaw.ALVV.cost_ldAlgorithmProgram_le,
-        TNLean.MPS.AreaLaw.ALVV.ldAlgorithmCostBound_mono_width}
+        TNLean.MPS.AreaLaw.ALVV.cost_ldAlgorithmProgram_le}
     \leanok
     \uses{def:alvv_query_model,lem:alvv_affine_filter_core,lem:alvv_generic_merge_tree_program,lem:alvv_energy_merge_tree}
     Fix chain length $L$, local dimension $q\ge 2$, nearest-neighbour
@@ -668,7 +667,7 @@ in~\cite{gap:alvv16_cost_model}.
         \item Under every oracle $o$, the total declared cost of the full
               computation is at most $\max\{1,L\}\,C_E+C_{\rm alg}$, with $C_E$
               as in~(\ref{eq:alvv_energy_estimate_cost}) at $d=M_0$ and
-              $b=B_{\rm node}$; and $C_{\rm alg}$ does not decrease when $w_{\rm leaf}$ increases.
+              $b=B_{\rm node}$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
@@ -748,93 +747,86 @@ in~\cite{gap:alvv16_cost_model}.
     Lemma~\ref{lem:alvv_ld_tree_program}.
 \end{proof}
 
-\begin{lemma}[Constant word-length power and quasipolynomial parameter and cost envelopes]
+\begin{lemma}[Bounded word length and quasipolynomial cost]
     \label{lem:alvv_quasipoly_cost_envelopes}
-    \lean{TNLean.MPS.AreaLaw.ALVV.one_le_log_add_two,
-        TNLean.MPS.AreaLaw.ALVV.one_le_log_add_two_of_one_le,
-        TNLean.MPS.AreaLaw.ALVV.add_le_exp_of_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.mul_le_exp_of_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.pow_le_exp_of_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.ceil_le_exp_of_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.clog_softLDGenerateCount_s_le,
-        TNLean.MPS.AreaLaw.ALVV.uniformLDBasisLogBound_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.fourthOrderLogScale_le_mul_log_log,
+    \lean{TNLean.MPS.AreaLaw.ALVV.IsExpBigO,
+        TNLean.MPS.AreaLaw.ALVV.uniformLDBasisLogBound_isBigO,
+        TNLean.MPS.AreaLaw.ALVV.isExpBigO_sampleSize,
         TNLean.MPS.AreaLaw.ALVV.softLDGenerate_leaf_width_le_count,
-        TNLean.MPS.AreaLaw.ALVV.softLDGenerate_count_pow_s_le,
-        TNLean.MPS.AreaLaw.ALVV.ldTree_softGenerate_and_sampling_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.ldOutputAccuracy_inv_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.ldAffineRefinementSteps_and_amp_le_exp,
-        TNLean.MPS.AreaLaw.ALVV.ldTree_step3_parameters_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.ldTree_node_bonds_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.ldMergeNodeCost_le_mul_pow,
-        TNLean.MPS.AreaLaw.ALVV.ldAlgorithmCostBound_le_quasipoly,
-        TNLean.MPS.AreaLaw.ALVV.max_mul_energyEstimateCost_le_mul_pow,
-        TNLean.MPS.AreaLaw.ALVV.exists_energyEstimateCost_add_ldAlgorithmCostBound_le_exp}
+        TNLean.MPS.AreaLaw.ALVV.clog_softLDGenerateCount_s_le,
+        TNLean.MPS.AreaLaw.ALVV.LDCostData,
+        TNLean.MPS.AreaLaw.ALVV.LDCostData.isExpBigO_generate,
+        TNLean.MPS.AreaLaw.ALVV.LDCostData.isExpBigO_refinement,
+        TNLean.MPS.AreaLaw.ALVV.isExpBigO_ldAlgorithm_cost,
+        TNLean.MPS.AreaLaw.ALVV.ldAlgorithm_cost_le_quasipoly}
     \leanok
     \uses{lem:alvv_ld_tree_program,thm:alvv_affine_filter_refinement}
-    Fix $K'>0$, $q\ge 2$, $\eta_{\rm LD}>0$, $C_r,C_\delta\ge 1$, and
+    Fix $K',C_r,C_\delta\in\mathbb R$, $q\ge 2$, $\eta_{\rm LD}>0$, and
     $p_r,p_\delta\in\mathbb N$. Write $\lambda=\log(L+2)$ and
-    $Q(\Lambda)=\Lambda^3(\log(\Lambda+2))^5$. There exists a constant $C>0$,
-    independent of $(L,r_G,\mu,w,c_0,c_1,\delta,\Lambda)$, such that for every
+    $Q(\Lambda)=\Lambda^3(\log(\Lambda+2))^5$. There are constants $C>0$ and
+    $P\in\mathbb N$, independent of
+    $(L,r_G,\mu,w,c_0,c_1,\delta,\Lambda)$, such that for every
     $L\ge 2$, $0<\mu\le\eta_{\rm LD}$,
     $\Lambda\ge\max(\lambda,\lambda/\mu)$,
-    $1\le r_G\le C_r(L+1)^{p_r}$, leaf width $w_{\rm leaf}=4\ell$, buffer
-    $\mu/(12\lambda)\le w\le\mu/(3\log L)$, cutoffs
+    $1\le r_G\le C_r(L+1)^{p_r}$, leaf width $w_{\rm leaf}=1$, buffer
+    $w>0$ with $\mu/(12\lambda)\le w\le\mu/(3\log L)$, cutoffs
     $0\le c_0<c_1<\eta_{\rm LD}$ with $\mu/(8\lambda)\le c_1-c_0$ and
     $\mu/2\le\eta_{\rm LD}-c_1$, precision $\delta>0$ with
     $1/\delta\le C_\delta(L+1)^{p_\delta}$, and failure parameter
     $\beta=1/L^2$:
     \begin{enumerate}
-        \item The word-length power $c=\lceil\log_D s\rceil$ is bounded by an
-              explicit constant
-              $P=\lceil(12+2\log C_r+2p_r)(\eta_{\rm LD}/54)+2\rceil$
-              independent of $L$ and $\mu$.
-        \item Both the Step~3 certified output MPS bond $B_{\rm out}$ and the
-              total declared query cost bound $C_{\rm alg}$ satisfy
+        \item The word length satisfies $c=\lceil\log_D s\rceil\le P$.
+        \item The bond dimension $B_{\rm out}$ of the output of Step~3, and the
+              declared cost bound $C_{\rm alg}$ together with the energy
+              estimates, whose cost $C_E$ is taken at $d=M_0$ and
+              $b=B_{\rm node}$, satisfy
               \begin{align}
                   B_{\rm out} & \le\exp\bigl(C\,Q(\Lambda)\bigr),
                   \label{eq:alvv_quasipoly_cost_bound}      \\
-                  C_{\rm alg} & \le\exp\bigl(C\,Q(\Lambda)\bigr).
+                  L\,C_E+C_{\rm alg} & \le\exp\bigl(C\,Q(\Lambda)\bigr).
               \end{align}
-        \item The energy estimates do not change the order: there is a constant
-              $C'$ depending only on $C$ and $q$ with
-              $L\,C_E+C_{\rm alg}\le\exp(C'Q(\Lambda))$, with $C_E$ taken at
-              $d=M_0$ and $b=B_{\rm node}$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:soft_ld_tree_word_family,lem:soft_ld_tree_calibration,thm:precenter_collar_count}
-    Write $Q=Q(\Lambda)$; all implied constants are independent of $L$ and $\mu$.
-    Since $w\le\mu/(3\log L)\le\eta_{\rm LD}/(3\log L)$ and
-    $\lambda/2\le\log L$, the soft scale of
-    Lemma~\ref{lem:soft_ld_tree_calibration} satisfies
-    $\ell\ge 1/w\ge 3\lambda/(2\eta_{\rm LD})$ and $D\ge 2^{72\ell}$, so
-    $\log D\ge 54\lambda/\eta_{\rm LD}$. Meanwhile $\log s$ grows at most
-    linearly in $\lambda$ plus $\log D$, which forces $s\le D^P$ and hence
-    $c\le P$. From $\Lambda\ge\lambda/\mu$ we get $w\ge 1/(12\Lambda)$,
-    $c_1-c_0\ge 1/(8\Lambda)$ and, as $\lambda\ge 1$,
-    $\eta_{\rm LD}-c_1\ge 1/(2\Lambda)$. By
-    Theorem~\ref{thm:soft_ld_tree_word_family}(3), the fourth-order logarithmic
-    scale satisfies $S=O(\log(\Lambda+2))$, so
-    $\log D=O((\lambda/\mu)S^3)=O(Q)$,
-    $\log B_{\rm op}=O((\lambda^3/\mu^2)S^5)=O(\Lambda^3S^5)=O(Q)$,
-    and since $c\le P$ is constant, $\log(B_{\rm op}^c)=O(Q)$. By
-    Lemma~\ref{thm:precenter_collar_count}, $q^{4\ell}\le D$, and $D^cs\le Ds^2$,
-    so $q^{4\ell},D,B_{\rm op},B_{\rm op}^c,s,M_0$ are all bounded by
-    $\exp(C_s Q)$. For the uniform reference log-bound, the hypothesis
-    $1/v=O(\Lambda)$ and $\log(1/\epsilon)=O(\Lambda^2)$ gives
-    $E_{\rm basis}=O(\Lambda^2(\log(\Lambda+2))^4)=O(Q)$, covering both the
-    merge-tree reference bond $D_{\rm ref}$ and the Step~3 reference bond
-    $D_{\rm ref,1}$ (where $\log(1/\delta')$ and $\log\tau$ are $O(\Lambda)$, the
-    amplification $M_{\rm amp}=\exp(2c_0\tau/A)$ is bounded by
-    $\exp(O(\Lambda^2))$, and hence $\log(1/\zeta^2)=O(\Lambda^2)$). Combining
-    the envelopes yields a common bound $E=\exp(C_0 Q)$ dominating every
-    dimension, bond, and iteration count in $C_{\rm alg}$; each internal node
-    cost is then at most $11E^{10}$ and the total bound satisfies
-    $C_{\rm alg}\le 19E^{12}\le\exp((3+12C_0)Q)$. For item~3, each of
-    $L,q,D,B_{\rm op},M_0,B_{\rm node}$ is at most $C_{\rm alg}$, and
-    $B_E^2\le\exp(380\,Q\log q)$ because $Q\ge\lambda$. If $E'\ge1$ bounds
-    all these numbers, then $L\,C_E\le5E'^{38}$.
+    All implied constants are uniform in the data
+    $(L,r_G,\mu,w,c_0,c_1,\delta,\Lambda)$. For a function $R\ge1$ of the data,
+    the functions bounded by $\exp(O(R))$ are closed under sums, products, fixed
+    powers, maxima and rounding, and the logarithm of such a function with values
+    at least $1$ is $O(R)$.
+
+    \emph{Word length.} The soft scale of
+    Lemma~\ref{lem:soft_ld_tree_calibration} satisfies $\ell\ge1/w$, and
+    $q^{4\ell}\le D$ by Lemma~\ref{thm:precenter_collar_count}. Hence
+    $\log D\ge2\ell\ge2/w\ge6\log L/\eta_{\rm LD}$, so $L$, $r_G$ and $s$ are
+    bounded by $\exp(O(\log D))$, that is, $s\le D^P$ with a constant $P$, and
+    $c\le P$.
+
+    \emph{Merge tree.} From $\Lambda\ge\lambda/\mu$ we get $1/w=O(\Lambda)$,
+    $1/(c_1-c_0)=O(\Lambda)$ and, as $\lambda\ge1$,
+    $1/(\eta_{\rm LD}-c_1)=O(\Lambda)$; and $L,r_G,1/\delta\le\exp(O(\Lambda))$.
+    The logarithmic scale of $\textsc{Generate}$ is $S=O(\log(\Lambda+2))$, so
+    Theorem~\ref{thm:soft_ld_tree_word_family}(3) gives
+    $\log D=O((\lambda/\mu)S^3)=O(Q)$ and
+    $\log B_{\rm op}=O((\lambda^3/\mu^2)S^5)=O(\Lambda^3S^5)=O(Q)$. Since
+    $c\le P$, also $D^c$ and $B_{\rm op}^c$, and hence $s$ and $M_0=D^cs$, are
+    bounded by $\exp(O(Q))$. The exponent of the reference bond dimension at
+    deficit $v$ and closeness $\epsilon$ is
+    $E_{\rm basis}=O(\Lambda^2(\log(\Lambda+2))^4)=O(Q)$ whenever
+    $1/v=O(\Lambda)$ and $\log(1/\epsilon)=O(\Lambda^2)$. With $v=3w$ and
+    constant $\epsilon$ this bounds $D_{\rm ref}$ and $1/\xi$.
+
+    \emph{Step~3.} Here $1/\delta'$ and $\tau$ are bounded by
+    $\exp(O(\Lambda))$. The amplification is $M_{\rm amp}=\exp(2c_0\tau/A)$ with
+    $2c_0\tau/A=O(\Lambda\log(4/\delta'))+O(1)=O(\Lambda^2)$, so the error
+    $\zeta$ per step satisfies $\log(1/\zeta)=O(\Lambda^2)$. With
+    $v=\eta_{\rm LD}-c_1$ and $\epsilon=\zeta^2$ the estimate of
+    $E_{\rm basis}$ bounds $D_{\rm ref,1}$ and $1/\xi_R$, hence $B_{\rm out}$, by
+    $\exp(O(Q))$.
+
+    \emph{Cost.} The bond dimension of the energy operators is
+    $B_E\le\exp((30\lambda+160)\log q)\le\exp(O(Q))$. All other bond dimensions,
+    and $L\,C_E+C_{\rm alg}$, are polynomials in the numbers bounded so far.
 \end{proof}
 
 \begin{definition}[The algorithm under Assumption (LD)]
@@ -867,8 +859,8 @@ in~\cite{gap:alvv16_cost_model}.
     \leanok
     \uses{def:alvv_ld_algorithm,thm:alvv_ld_tree_program_spec,lem:alvv_quasipoly_cost_envelopes}
     Fix local dimension $q\ge 2$, low-density bandwidth $\eta_{\rm LD}>0$,
-    and polynomial envelopes
-    $C_r,C_\delta\ge 1$, $p_r,p_\delta\in\mathbb N$. For a margin
+    and polynomial envelopes given by
+    $C_r,C_\delta\in\mathbb R$ and $p_r,p_\delta\in\mathbb N$. For a margin
     $0<\mu\le\eta_{\rm LD}$ put
     $\Lambda=\log(L+2)\max(1,1/\mu)$
     and $Q=\Lambda^3(\log(\Lambda+2))^5$. There exists a constant $C>0$,
@@ -924,11 +916,9 @@ in~\cite{gap:alvv16_cost_model}.
     Lemma~\ref{lem:alvv_quasipoly_cost_envelopes} at $\beta=1/L^2$ on both the
     exact-margin schedule $w=\mu/(3(\lceil\log_2 L\rceil+1))$,
     $c_0=\eta_{\rm LD}-\mu$, and the source-buffer schedule
-    $w=\mu/(3\log L)$, $c_0=x$. The cost envelope is proved for leaves of $4\ell$ sites,
-    and $C_{\rm alg}$ is no larger for single sites
-    (Lemma~\ref{lem:alvv_ld_tree_program}). Applying
+    $w=\mu/(3\log L)$, $c_0=x$. Applying
     Theorem~\ref{thm:alvv_ld_tree_program_spec} yields unconditional bond certification, declared
-    cost at most $C_{\rm alg}\le\exp(C\,Q)$, and a Borel event $\mathcal G$
+    cost at most $L\,C_E+C_{\rm alg}\le\exp(C\,Q)$, and a Borel event $\mathcal G$
     with $\mathbb P(\mathcal G^c)\le(L-1)/L^2$; by
     Theorem~\ref{thm:physical_ld_canonical_tree_output}, this gives
     $\mathbb P(\mathcal G)>1-1/L$, and on the source-buffer schedule

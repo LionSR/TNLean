@@ -780,20 +780,6 @@ theorem cost_ldAlgorithmProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L 
   · dsimp only [ldAlgorithmCostBound]
     ring
 
-/-- The declared cost bound is monotone in the width of the leaves. -/
-theorem ldAlgorithmCostBound_mono_width {width width' : ℕ} (hq : 1 ≤ q) (h : width ≤ width')
-    (L Dmax Bop power s count τ : ℕ) (xi : ℝ) (Bout : ℕ) :
-    ldAlgorithmCostBound L q width Dmax Bop power s count τ xi Bout ≤
-      ldAlgorithmCostBound L q width' Dmax Bop power s count τ xi Bout := by
-  have hnode : ldTreeNodeBond q width count xi ≤ ldTreeNodeBond q width' count xi :=
-    max_le_max (Nat.pow_le_pow_right hq h) le_rfl
-  have hleaf : leafSpaceCost q width ≤ leafSpaceCost q width' :=
-    Nat.add_le_add_left (Nat.pow_le_pow_right hq (Nat.mul_le_mul_left 2 h)) 1
-  dsimp only [ldAlgorithmCostBound, ldMergeNodeCost, ldTreeWordImageBond, ldTreeMergeBond,
-    mergeSubspacesCost, sampleSubspaceCost, applyWordFamilyCost, collectiveTrimCost,
-    applyAffineFilterCost]
-  gcongr
-
 end ValidOracleEvaluationAndBonds
 
 end TNLean.MPS.AreaLaw.ALVV
