@@ -453,7 +453,7 @@ theorem frustrationFreeAreaLaw : FrustrationFreeAreaLaw := by
   exact regionEntropy_le_of_collar_amplification_twoFamilies_at hq hΔ hgs A
     (fun n s₀ hn ↦ hcol n s₀ hn Λ Ω hgs A)
     (fun n hn2 hn ↦ frustrationFreeAmplificationBound hq hJ hΔ (lt_max_of_lt_right one_pos) 100
-      n hn2 hn Λ h Ω hff A) hdec
+      n hn2 hn Λ h Ω hff A) (hdec Λ A)
 
 end TNLean.PEPS.AreaLaw.FrustrationFree
 
