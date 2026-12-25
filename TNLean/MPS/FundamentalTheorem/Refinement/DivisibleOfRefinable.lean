@@ -568,7 +568,7 @@ theorem exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
     ∃ R : MPSTensor d (∑ k, dim k), IsLeftCanonical R ∧
       Kraus.mapLM (toTensorFromBlocks μ B) = Kraus.mapLM R ^ p := by
   classical
-  obtain ⟨A, W, hW, hTransfer, hSame⟩ :=
+  obtain ⟨D', A, W, hW, hTransfer, hSame⟩ :=
     pRefinementCanonicalization_pullback (toTensorFromBlocks μ B) p hRefine
   let C : (k : Fin r) → MPTensor (Fin p → Fin d) (Fin (dim k)) :=
     fun k τ ↦ ∑ σ, W τ σ • B k σ
@@ -576,7 +576,7 @@ theorem exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
     funext (toTensorFromBlocks_sum_smul μ B W)
   have hTarget : SameMPV₂Pos (Kraus.block A p) (toTensorFromBlocks μ C) := by
     rw [← hLetters]
-    exact fun N _ σ ↦ (hSame N σ).symm
+    exact fun N hN σ ↦ (hSame N hN σ).symm
   obtain ⟨R, hR, hRoot⟩ := exists_isLeftCanonical_block_eq_toTensorFromBlocks A hp C μ hμ
     period (fun k ↦ isPeriodic_kraus_isometry (B k) W hW (hPer k)) hTarget
   refine ⟨R, hR, ?_⟩
@@ -597,6 +597,25 @@ theorem isPDivisibleChannel_of_isPRefinable_toTensorFromBlocks
     exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable B μ hμ period hPer hp hRefine
   exact ⟨Kraus.mapLM R, Kraus.isChannel_mapLM R hR, hRoot⟩
 
+/-- **Refinement by a left-canonical tensor of the same bond dimension.** A direct sum of
+left-canonical periodic blocks with unit-modulus weights is `p`-refinable exactly when its
+transfer map is the `p`-th power of the transfer map of a left-canonical tensor `R` with the
+same bond dimension. Such an `R` is itself a refining tensor, by
+`isPRefinable_of_transferMap_eq_block`. Thus a refinement of any bond dimension can be
+replaced by one of the bond dimension of the target, and the converse direction of
+Theorem 4.1 is unchanged by allowing refinements of other bond dimensions.
+Source: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
+theorem isPRefinable_toTensorFromBlocks_iff_exists_isLeftCanonical
+    {d r p : ℕ} {dim : Fin r → ℕ}
+    (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
+    (period : Fin r → ℕ) (hPer : ∀ k, IsPeriodic (period k) (B k)) (hp : 0 < p) :
+    IsPRefinable (toTensorFromBlocks μ B) p ↔
+      ∃ R : MPSTensor d (∑ k, dim k), IsLeftCanonical R ∧
+        Kraus.mapLM (toTensorFromBlocks μ B) = Kraus.mapLM R ^ p :=
+  ⟨exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable B μ hμ period hPer hp,
+    fun ⟨R, _, hR⟩ ↦ isPRefinable_of_transferMap_eq_block _ R hp
+      (by rw [Kraus.transferMap_block]; exact hR)⟩
+
 /-- **Single-block forward direction of Theorem 4.1 for periodic tensors.**
 If a left-canonical periodic tensor `B` is `p`-refinable (`p > 0`), then its transfer map is a
 `p`-divisible channel. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
@@ -609,8 +628,9 @@ theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
   obtain ⟨R', hR'LC, hR'pow⟩ := exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
     (fun _ : Fin 1 => B) (fun _ : Fin 1 => (1 : ℂ)) (fun _ => by simp)
     (fun _ : Fin 1 => m) (fun _ => hPer) hp (by
-      obtain ⟨A, W, hW, hcoeff⟩ := hRef
-      refine ⟨A, W, hW, fun N τ => (hcoeff N τ).trans (Finset.sum_congr rfl fun σ _ => ?_)⟩
+      obtain ⟨D', A, W, hW, hcoeff⟩ := hRef
+      refine ⟨D', A, W, hW, fun N hN τ =>
+        (hcoeff N hN τ).trans (Finset.sum_congr rfl fun σ _ => ?_)⟩
       congr 1; change mpv B σ = mpv B₁ σ
       rw [show mpv B₁ σ = ∑ _ : Fin 1, (1 : ℂ) ^ N * mpv B σ from
         mpv_toTensorFromBlocks_eq_sum _ _ σ]; simp)

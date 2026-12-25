@@ -126,8 +126,9 @@ The cross overlap built from projector-weighted traces is invariant under the
 simultaneous one-step shift `(u, v) → (u+1, v+1)`, for any positive length
 (arXiv:1708.00029 lines 985--1002, translation operator `T`). -/
 private lemma sum_trace_proj_overlap_shift {L' m : ℕ} [NeZero m]
-    (A B : MPTensor α (Fin D))
-    (P Q : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    {D' : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin D'))
+    (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (Q : Fin m → Matrix (Fin D') (Fin D') ℂ)
     (hShiftA : ∀ (k : Fin m) (i : α), P (k + 1) * A i = A i * P k)
     (hShiftB : ∀ (k : Fin m) (i : α), Q (k + 1) * B i = B i * Q k)
     (u v : Fin m) :
@@ -148,11 +149,12 @@ private lemma sum_trace_proj_overlap_shift {L' m : ℕ} [NeZero m]
 `IsCyclicSectorDecomp` trace formula and reindexed to physical configurations
 of length `N * m`. -/
 private lemma sectorOverlap_eq_physical_sum {m : ℕ} [NeZero m]
-    (A B : MPTensor α (Fin D))
+    {D' : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin D'))
     {dimA dimB : Fin m → ℕ}
     (blocksA : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (PA PB : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (PA : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (PB : Fin m → Matrix (Fin D') (Fin D') ℂ)
     (hTraceA : ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
       mpv (blocksA k) σ = (PA k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
     (hTraceB : ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
@@ -177,18 +179,19 @@ arXiv:1708.00029 lines 985--1002).  For `N ≥ 1`, the cross overlap of compress
 cyclic sectors is invariant under the simultaneous index shift
 `(u, v) → (u+1, v+1)`. -/
 private lemma sectorOverlap_succ_eq {m : ℕ} [NeZero m]
-    (A B : MPTensor α (Fin D))
+    {D' : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin D'))
     (hA_lc : ∑ i : α, (A i)ᴴ * A i = 1)
     (hB_lc : ∑ i : α, (B i)ᴴ * B i = 1)
     {dimA dimB : Fin m → ℕ}
     (blocksA : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (PA PB : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (PA : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (PB : Fin m → Matrix (Fin D') (Fin D') ℂ)
     (hPAproj : ∀ k, IsOrthogonalProjection (PA k))
     (hPBproj : ∀ k, IsOrthogonalProjection (PB k))
     (hShiftA : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (PA (k + 1)) =
       PA k)
-    (hShiftB : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (B i)ᴴ) (PB (k + 1)) =
+    (hShiftB : ∀ k, Kraus.mapLM (ι := α) (n := Fin D') (fun i => (B i)ᴴ) (PB (k + 1)) =
       PB k)
     (hTraceA : ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
       mpv (blocksA k) σ = (PA k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
@@ -213,7 +216,7 @@ invariant under the simultaneous index shift (u, v) ↦ (u + 1, v + 1).
 This is the formal overlap version of the translation-operator step in
 arXiv:1708.00029, lines 985--1002. -/
 lemma sectorOverlap_succ_eq_of_cyclicSectorDecomp {m : ℕ} [NeZero m]
-    (A B : MPTensor α (Fin D))
+    {D' : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin D'))
     (hA_lc : IsLeftCanonical A) (hB_lc : IsLeftCanonical B)
     {dimA dimB : Fin m → ℕ}
     (blocksA : (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
