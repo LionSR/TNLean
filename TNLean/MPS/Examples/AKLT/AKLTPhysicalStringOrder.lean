@@ -95,11 +95,9 @@ Supporting calculation for arXiv:0802.0447, Example 1, lines 392–399. -/
 theorem akltSpinRotationZ_eq_exp :
     akltSpinRotationZ =
       NormedSpace.exp ((Complex.I * (Real.pi : ℂ)) • spinOneOperator 2) := by
-  rw [spinOneOperator_z_diagonal, ← Matrix.diagonal_smul, Matrix.exp_diagonal, akltSpinRotationZ]
-  have hpi : Complex.I * (Real.pi : ℂ) = (Real.pi : ℂ) * Complex.I := mul_comm _ _
-  congr 1
-  ext i
-  fin_cases i <;> simp [Pi.coe_exp, ← Complex.exp_eq_exp_ℂ, hpi]
+  rw [exp_spinOneOperator_two, akltSpinRotationZ]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
 
 /-- The pi rotation is a nontrivial unitary physical operator.
 Supporting calculation for arXiv:0802.0447, Example 1, lines 392–399. -/

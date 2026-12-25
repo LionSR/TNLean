@@ -1110,6 +1110,119 @@ correlation length is $\xi = 1/\log 3$, first evaluated in
     implies $\xi > 0$.
 \end{proof}
 
+\begin{definition}[AKLT state with a helical twist]\label{def:helical_aklt}
+    \lean{MPSTensor.helicalAkltTensor,MPSTensor.helicalAkltState}
+    \leanok
+    \uses{def:aklt_tensor}
+    For $\alpha\in\R$ let $A_\alpha^i=A^i\operatorname{diag}(1,e^{i\alpha})$, where $A^i$ are the
+    matrices of the AKLT tensor, and let $\omega_\alpha$ be the state of the infinite chain given by
+    $A_\alpha$ and the invariant matrix $\frac12\Id$
+    \cite[Example~3]{Nachtergaele1996Spectral}.
+\end{definition}
+
+\begin{theorem}[Twist and reflection of the helical states]\label{thm:helical_aklt_twist}
+    \lean{MPSTensor.evalWord_helicalAkltTensor,MPSTensor.mpv_helicalAkltTensor_comp_rev,
+        MPSTensor.helicalAkltTensor_isNBlkInjective,MPSTensor.helicalAkltState_eq_iff,
+        MPSTensor.helicalAkltState_reflection_iff}
+    \leanok
+    \uses{def:helical_aklt}
+    \begin{enumerate}
+        \item Let $m_x\in\{0,1,-1\}$ be the $z$-component of the spin $i_x$. Then
+              $A_\alpha^{i_0}\cdots A_\alpha^{i_{N-1}}
+                  =e^{-i\alpha\sum_xxm_x}A^{i_0}\cdots A^{i_{N-1}}\operatorname{diag}(1,e^{i\alpha})^N$.
+              So on every interval $\omega_\alpha$ is the AKLT state with the site $x$ rotated about
+              the $z$-axis by an angle proportional to $x\alpha$.
+        \item The products of two of the matrices $A_\alpha^i$ span all $2\times2$ matrices.
+        \item $\omega_\alpha=\omega_\beta$ if and only if $e^{i\alpha}=e^{i\beta}$.
+        \item On a ring of $N$ sites the reflected vector of $A_\alpha$ is $(-e^{i\alpha})^N$ times the
+              vector of $A_{-\alpha}$. The state $\omega_\alpha$ is invariant under reflection if and
+              only if $\alpha\in\pi\Z$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:aklt_normal,thm:same_state_gauge,thm:reflection_invariant_state}
+    The matrix $\operatorname{diag}(1,e^{i\alpha})^x$ commutes with $A^i$ up to the phase
+    $e^{-i\alpha xm}$. This gives (1), and (2) follows from the same property of the AKLT tensor. Let
+    $A_\beta$ and $A_\alpha$ be related by a gauge and a scalar $\zeta$. The amplitudes of the
+    configuration $(1,-1)$ on two sites and of $(0,1,-1)$ on three sites are nonzero multiples of
+    $e^{i\alpha}$, so $e^{i\beta}=\zeta^2e^{i\alpha}=\zeta^3e^{i\alpha}$, and $\zeta=1$. This gives
+    (3). The matrices $(A_\alpha^i)^{\mathsf T}$ are related to $-e^{i\alpha}A_{-\alpha}^i$ by a
+    gauge. With Theorem~\ref{thm:reflection_invariant_state} and the argument for (3) this gives (4).
+\end{proof}
+
+\begin{theorem}[Correlations of the helical states]\label{thm:helical_aklt_correlation}
+    \lean{MPSTensor.helicalAklt_magnetization,MPSTensor.helicalAklt_correlation,
+        MPSTensor.helicalAklt_helicity}
+    \leanok
+    \uses{def:helical_aklt}
+    The expectations of $S^x$, $S^y$ and $S^z$ in $\omega_\alpha$ vanish. For $r\ge1$ the correlations
+    $\omega_\alpha(S^a_0S^b_r)$ are
+    \begin{align}
+        \frac43\Bigl(-\frac13\Bigr)^r
+        \begin{pmatrix}
+            \cos r\alpha  & \sin r\alpha & 0 \\
+            -\sin r\alpha & \cos r\alpha & 0 \\
+            0             & 0            & 1
+        \end{pmatrix}_{ab},
+        \notag
+    \end{align}
+    and $\omega_\alpha(S^x_0S^y_r-S^y_0S^x_r)=\frac83(-\frac13)^r\sin r\alpha$. The source prints the
+    second and the last value with other constants \cite{gap:nachtergaele96_helical_states}.
+\end{theorem}
+\begin{proof}\leanok
+    The transfer map with $S^x$ or $S^y$ takes diagonal matrices to off-diagonal ones and conversely,
+    and with $S^z$ it preserves the diagonal matrices. The transfer map of $A_\alpha$ multiplies
+    $\operatorname{diag}(1,-1)$ by $-\frac13$, and the two off-diagonal entries by
+    $-\frac13e^{\mp i\alpha}$.
+\end{proof}
+
+\begin{theorem}[String order of the helical states]\label{thm:helical_aklt_string_order}
+    \lean{MPSTensor.exp_I_mul_smul_of_pow_three_eq,MPSTensor.exp_spinOneOperator_eq,
+        MPSTensor.exp_spinOneOperator_mul_conjTranspose,MPSTensor.helicalAklt_stringOrder_z,
+        MPSTensor.helicalAklt_stringOrder_of_sin_eq_zero,
+        MPSTensor.helicalAklt_stringOrder_tendsto_zero}
+    \leanok
+    \uses{def:helical_aklt}
+    For $r\ge1$ let
+    $O^a(r)=\omega_\alpha(S^a_0\prod_{0<x<r}e^{i\pi S^a_x}S^a_r)$. Then $O^z(r)=-\frac49$ for all
+    $\alpha$ and $r$. If $\alpha\in\pi\Z$, then $O^x(r)=O^y(r)=-\frac49(\cos\alpha)^r$. If
+    $\alpha\notin\pi\Z$, then $O^x(r)$ and $O^y(r)$ tend to zero for $r\to\infty$. The source prints
+    $\frac19$ for the nonzero values \cite{gap:nachtergaele96_helical_states}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:helical_aklt_twist,thm:irreducible_twisted_spectral_radius}
+    If $S^3=S$, then $e^{itS}=\Id+i\sin t\,S+(\cos t-1)S^2$. For spin one this gives
+    $e^{i\pi S}=\Id-2S^2$. The transfer map with $e^{i\pi S^z}$ fixes $\operatorname{diag}(1,-1)$. If
+    $\alpha\in\pi\Z$, the off-diagonal matrices to which $S^x$ and $S^y$ lead are eigenvectors of the
+    transfer map with the half turn, with eigenvalue $\cos\alpha$. For every $\alpha$ the half turns
+    about the $x$- and $y$-axes take $A_\alpha$ to $A_{-\alpha}$ up to a gauge and a phase. If the
+    transfer map with such a half turn has spectral radius one, the half turn is a symmetry of
+    $\omega_\alpha$. Then $A_\alpha$ and $A_{-\alpha}$ are related by a gauge and a phase, and
+    $\alpha\in\pi\Z$ by Theorem~\ref{thm:helical_aklt_twist}. Otherwise the spectral radius is less
+    than one.
+\end{proof}
+
+\begin{theorem}[Two ground states of opposite helicity]\label{thm:helical_aklt_ground_states}
+    \lean{MPSTensor.exists_interaction_helicalAkltState}
+    \leanok
+    \uses{def:helical_aklt}
+    Let $\alpha\notin\pi\Z$. Then $\omega_\alpha\ne\omega_{-\alpha}$, and there is a positive
+    interaction $h$ of ten neighbouring sites such that the pure states of the infinite chain on
+    which every translate of $h$ has expectation zero are exactly $\omega_\alpha$ and
+    $\omega_{-\alpha}$. The Hamiltonians $\sum_xh_x$ of all finite open chains have a common gap
+    $\gamma>0$ above their kernels.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:helical_aklt_twist,lem:pgvwc07_block_tuple_span,thm:ph_tp_block_open_ground_space,
+        thm:eventual_kernel_ground_state_support_iff,
+        thm:primitive_joint_mps_supported_state_classification,thm:eventual_kernel_sector_local_gap}
+    By Theorem~\ref{thm:helical_aklt_twist} the tensors $A_\alpha$ and $A_{-\alpha}$ are injective on
+    two sites and not related by a gauge and a scalar. So the pairs of words of nine letters span
+    $M_2(\C)\oplus M_2(\C)$. The parent interaction of $A_\alpha\oplus A_{-\alpha}$ on ten sites has
+    on every longer interval the ground space of this tensor as its kernel, and the general theorems
+    on several normal tensors give the pure ground states and the gap.
+\end{proof}
+
 \begin{theorem}[The AKLT chain cannot be fine-grained]\label{thm:aklt_indivisible}
     \lean{MPSTensor.channelDet_aklt, MPSTensor.aklt_transferMap_ne_pow,
         MPSTensor.not_isPDivisibleChannel_aklt, MPSTensor.not_isPRefinable_aklt,
