@@ -1899,6 +1899,7 @@ public import TNLean.MPS.RFP.FlowLimit
 public import TNLean.MPS.RFP.GaugeBlockingCounterexample
 public import TNLean.MPS.RFP.MainTheorem
 public import TNLean.MPS.RFP.NNCPHMultiSector
+public import TNLean.MPS.RFP.NormalPairState
 public import TNLean.MPS.RFP.PhaseOscillation
 public import TNLean.MPS.RFP.PurificationRepeatedCopies
 public import TNLean.MPS.RFP.ResidualFamilyCommutation
@@ -2121,6 +2122,7 @@ public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
 public import TNLean.MPS.Symmetry.OnSite.PositiveLengthSymmetryCharacter
 public import TNLean.MPS.Symmetry.OnSite.SpinHalfObstruction
 public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+public import TNLean.MPS.Symmetry.OnSite.TimeReversalDegeneracy
 public import TNLean.MPS.Symmetry.OnSite.VirtualClassUniqueness
 public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction

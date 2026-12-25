@@ -2145,6 +2145,27 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     $(X^{-1})^\dagger$.
 \end{proof}
 
+\begin{lemma}[Kramers' theorem for spin systems]
+    \label{thm:kramers_spin_chain}
+    \lean{Matrix.IsHermitian.two_le_finrank_eigenspace_of_timeReversal,
+        Matrix.IsHermitian.two_le_finrank_eigenspace_of_odd_spinHalf}
+    \leanok
+    Let $v_1,\dots,v_N$ be unitary with $v_k^{T}=\varepsilon_kv_k$ and
+    $\prod_k\varepsilon_k=-1$. If a Hamiltonian on $\bigotimes_k\C^{d_k}$
+    commutes with $\ket\psi\mapsto(v_1\otimes\cdots\otimes v_N)\ket{\bar\psi}$,
+    then each of its eigenvalues has multiplicity at least two. In particular
+    this holds for the time reversal $\sigma_y^{\otimes N}$ of an odd number $N$
+    of spins $\tfrac12$ \cite[Section~III.A]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    The matrix $V=v_1\otimes\cdots\otimes v_N$ is unitary and
+    $V^{T}=\prod_k\varepsilon_k\,V=-V$. The symmetry says $HV=VH^{T}$, so
+    $V\bar\psi$ is an eigenvector with the eigenvalue of $\psi$. It is
+    orthogonal to $\psi$ because $V$ is antisymmetric
+    \cite{QICLean2026Blueprint}.
+\end{proof}
+
 \begin{lemma}[Kramers obstruction]
     \label{thm:kramers_obstruction}
     \lean{MPSTensor.not_timeReversal_gauge_of_mul_map_star_eq_neg_one, MPSTensor.pauliY_mul_map_star, MPSTensor.not_wignerTimeReversal_gauge}
