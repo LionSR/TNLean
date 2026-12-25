@@ -11,7 +11,7 @@ public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSect
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorCoefficientPositivity
-import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
+public import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
@@ -727,6 +727,55 @@ theorem nonempty_orthogonalCommutingSectorFamily_uncompressed
          rw [Complex.ofReal_one, one_smul]
          exact (F s).mpo_eq_product_supportedPhysicalBond (hInjective s) (hη s) hN⟩ }⟩
 
+/-- Compression-free form of CPSV16 Proposition `prop3to4` with the sector data
+in the conclusion: under the five BNT physical-sector identities there is one
+orthogonal commuting sector family for the basis tensors such that, at every
+length `N ≥ 2`, the sector coefficients `∑ q, μ_{s,q} ^ N` are nonnegative real
+numbers and the family, with the copy numbers of `S` as multiplicities `n_s`
+and its bonds rescaled by these coefficients, gives the operator
+of `M` exactly.
+
+Source: arXiv:1606.00608, Appendix C.2, Case II and equation `biCFK`, lines
+1626--1639 and 1666--1676; Proposition `prop3to4`, lines 1786--1797. -/
+theorem exists_orthogonalCommutingSectorFamily_mpo_eq_of_bntLayerOrthogonal
+    {d D : ℕ} (M : MPOTensor d D) (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
+    (hM : MPTensor.SameMPV₂Pos M S.toTensor) (hMPDO : IsMPDO M)
+    (hBasisDim : ∀ s, 0 < S.basisDim s) (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
+    (hLayer : IsBNTLayerOrthogonal (fun s ↦ S.basis s))
+    (F : (s : Fin S.basisCount) → PhysicalSectorFactorization (S.basis s))
+    (hTrace : ∀ s, PhysicalSectorFactorization.NeighboringTraceFactorization (F s)) :
+    ∃ family : OrthogonalCommutingSectorFamily (fun s ↦ (S.basis s : MPOTensor d (S.basisDim s))),
+      ∀ (N : ℕ) (hN : 2 ≤ N), ∃ (c : Fin S.basisCount → ℝ) (hc : ∀ s, 0 ≤ c s),
+        (∀ s, S.coeff N s = (c s : ℂ)) ∧
+          mpo M N = (family.toCoefficientRescaledGSNNCHData
+            S.copies S.copies_pos c hc N hN).unnormalizedState := by
+  let K : (s : Fin S.basisCount) → MPOTensor d (S.basisDim s) := fun s ↦ S.basis s
+  have hInjective : ∀ s, Kraus.IsInjective (K s) := fun s ↦ hSpan.isInjective_one s
+  have hSectorMPDO : ∀ s, IsMPDO (K s) := fun s ↦
+    (F s).isMPDO_of_neighboringOperator_pos fun k h ↦ (hTrace s).neighboringOperator_pos k h
+  obtain ⟨P, hP, hPorth, hSupport⟩ :=
+    exists_pairwise_orthogonal_twoSided_physicalSupport K hInjective hSectorMPDO hLayer
+  obtain ⟨family⟩ := nonempty_orthogonalCommutingSectorFamily_uncompressed
+    K P hP hPorth hInjective hSupport F fun s k h ↦ (hTrace s).neighboringOperator_pos k h
+  refine ⟨family, fun N hN ↦ ?_⟩
+  have hsum : mpo M N = ∑ s : Fin S.basisCount, S.coeff N s • mpo (K s) N := by
+    ext u v; rw [Matrix.sum_apply]; simp only [Matrix.smul_apply, smul_eq_mul, K]
+    exact S.mpo_eq_sum_coeff_basis M hM (by omega) u v
+  have hSectorNe : ∀ s, mpo (K s) N ≠ 0 := fun s hzero ↦ by
+    let : NeZero (S.basisDim s) := ⟨Nat.ne_of_gt (hBasisDim s)⟩
+    exact MPSTensor.mpv_ne_zero_of_isNBlkInjective
+      (Kraus.isNBlkInjective_one_of_isInjective (hInjective s)) Nat.one_pos (by omega)
+      (funext fun ρ ↦ by rw [MPOTensor.mpv_eq_mpo, hzero]; rfl)
+  obtain ⟨coefficient, hCoefficient, hCoefficientEq⟩ :=
+    exists_nonnegative_real_eq_sectorCoefficient_of_orthogonalSupport
+      K P hP hPorth hSupport (S.coeff N) (mpo M N)
+      (hMPDO N (by omega)) (fun s ↦ hSectorMPDO s N (by omega)) hSectorNe hsum (by omega)
+  refine ⟨coefficient, hCoefficient, fun s ↦ (hCoefficientEq s).symm, ?_⟩
+  rw [hsum,
+    Finset.sum_congr rfl fun s _ ↦ by rw [← hCoefficientEq s]]
+  exact (family.toCoefficientRescaledGSNNCHData_unnormalizedState
+    S.copies S.copies_pos coefficient hCoefficient N hN).symm
+
 /-- Compression-free proof of CPSV16 Proposition `prop3to4`: the five BNT
 physical-sector identities imply the GSNNCH form directly in the original
 uncompressed sector spaces, without choosing factor-support isometries or
@@ -742,32 +791,10 @@ theorem hasGSNNCHForm_of_bntLayerOrthogonal_uncompressed
     (F : (s : Fin S.basisCount) → PhysicalSectorFactorization (S.basis s))
     (hTrace : ∀ s, PhysicalSectorFactorization.NeighboringTraceFactorization (F s)) :
     HasGSNNCHForm M := by
-  let K : (s : Fin S.basisCount) → MPOTensor d (S.basisDim s) := fun s ↦ S.basis s
-  have hInjective : ∀ s, Kraus.IsInjective (K s) := fun s ↦ hSpan.isInjective_one s
-  have hSectorMPDO : ∀ s, IsMPDO (K s) := fun s ↦
-    (F s).isMPDO_of_neighboringOperator_pos fun k h ↦ (hTrace s).neighboringOperator_pos k h
-  obtain ⟨P, hP, hPorth, hSupport⟩ :=
-    exists_pairwise_orthogonal_twoSided_physicalSupport K hInjective hSectorMPDO hLayer
-  obtain ⟨family⟩ := nonempty_orthogonalCommutingSectorFamily_uncompressed
-    K P hP hPorth hInjective hSupport F fun s k h ↦ (hTrace s).neighboringOperator_pos k h
+  obtain ⟨_, h⟩ := exists_orthogonalCommutingSectorFamily_mpo_eq_of_bntLayerOrthogonal
+    M S hM hMPDO hBasisDim hSpan hLayer F hTrace
   intro N hN
-  have hsum : mpo M N = ∑ s : Fin S.basisCount, S.coeff N s • mpo (K s) N := by
-    ext u v; rw [Matrix.sum_apply]; simp only [Matrix.smul_apply, smul_eq_mul, K]
-    exact S.mpo_eq_sum_coeff_basis M hM (by omega) u v
-  have hSectorNe : ∀ s, mpo (K s) N ≠ 0 := fun s hzero ↦ by
-    let : NeZero (S.basisDim s) := ⟨Nat.ne_of_gt (hBasisDim s)⟩
-    exact MPSTensor.mpv_ne_zero_of_isNBlkInjective
-      (Kraus.isNBlkInjective_one_of_isInjective (hInjective s)) Nat.one_pos (by omega)
-      (funext fun ρ ↦ by rw [MPOTensor.mpv_eq_mpo, hzero]; rfl)
-  obtain ⟨coefficient, hCoefficient, hCoefficientEq⟩ :=
-    exists_nonnegative_real_eq_sectorCoefficient_of_orthogonalSupport
-      K P hP hPorth hSupport (S.coeff N) (mpo M N)
-      (hMPDO N (by omega)) (fun s ↦ hSectorMPDO s N (by omega)) hSectorNe hsum (by omega)
-  refine ⟨family.toCoefficientRescaledGSNNCHData
-    S.copies S.copies_pos coefficient hCoefficient N hN, 1, by norm_num, ?_⟩
-  rw [show ((1 : ℝ) : ℂ) = 1 by norm_num, one_smul, hsum,
-    Finset.sum_congr rfl fun s _ ↦ by rw [← hCoefficientEq s]]
-  exact (family.toCoefficientRescaledGSNNCHData_unnormalizedState
-    S.copies S.copies_pos coefficient hCoefficient N hN).symm
+  obtain ⟨_, _, _, h⟩ := h N hN
+  exact ⟨_, 1, one_pos, by rw [Complex.ofReal_one, one_smul]; exact h⟩
 
 end MPOTensor

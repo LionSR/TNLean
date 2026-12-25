@@ -156,8 +156,11 @@ exactly.
 Proposition~\texttt{prop3to4} holds under the five identities and the standing
 assumptions above. The theorem is
 \leanid{MPOTensor.hasGSNNCHForm_of_bntLayerOrthogonal_uncompressed} in
-\path{TNLean/MPS/MPDO/BNTSectors/UncompressedSupportedBond.lean}. It proves
-neither Lemma~\texttt{lemmus} nor equality of the copy weights.
+\path{TNLean/MPS/MPDO/BNTSectors/UncompressedSupportedBond.lean}. The sector
+family, the coefficients and the multiplicities $n_s$ are part of the conclusion
+of \leanid{MPOTensor.exists_orthogonalCommutingSectorFamily_mpo_eq_of_bntLayerOrthogonal}
+in the same file. Neither theorem proves
+Lemma~\texttt{lemmus} or equality of the copy weights.
 
 \bibliographystyle{alpha}
 \bibliography{references}

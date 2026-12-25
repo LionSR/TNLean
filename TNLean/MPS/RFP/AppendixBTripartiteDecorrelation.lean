@@ -271,7 +271,11 @@ theorem zeroSpace_threeSiteParentInteraction {A : MPTensor α (Fin D)}
 
 /-! ### Explicit tripartite commuting parent Hamiltonian and decorrelation -/
 
-private theorem commute_threeSiteParentInteraction_term {A : MPTensor α (Fin D)}
+/-- If the overlapping two-site parent interactions commute, so do the two
+explicit terms \(h_{AX}\) and \(h_{XB}\) of `threeSiteParentInteraction`.
+
+Source: arXiv:1606.00608, Appendix D.2, Definition D.2, lines 2205--2218. -/
+theorem commute_threeSiteParentInteraction_term {A : MPTensor α (Fin D)}
     (hComm : HasOverlappingTwoSiteCommutation (parentInteraction A 2) (parentInteraction A 2)) :
     Commute ((threeSiteParentInteraction A).term 0) ((threeSiteParentInteraction A).term 1) := by
   rw [Commute, SemiconjBy, term_zero_eq_placeAlong, term_one_eq_placeAlong,
@@ -402,9 +406,11 @@ theorem inner_groundSpace_placeAt_zero_two_eq_zero_of_overlapping
 
 /-! ### Appendix B structural data and RFP applications -/
 
-/-- An Appendix B structural datum directly supplies an explicit self-adjoint
-tripartite commuting parent Hamiltonian (`ManyBody.HasCommutingParentHamiltonian`)
-for \(P_{G_3(A)}\) on any finite alphabet `α`.
+/-- An Appendix B structural datum supplies a self-adjoint tripartite commuting
+parent Hamiltonian (`ManyBody.HasCommutingParentHamiltonian`) for \(P_{G_3(A)}\)
+on any finite alphabet `α`. The terms are those of `threeSiteParentInteraction A`,
+which commute by `AppendixBStructuralData.hasOverlappingTwoSiteCommutation` and
+`commute_threeSiteParentInteraction_term`.
 
 Source: arXiv:1606.00608, Theorem 3.11 and Definition D.2, lines 543--578
 and 2205--2218. -/
@@ -428,27 +434,38 @@ private theorem isTransferIdempotent_of_gaugeEquiv {A B : MPTensor α (Fin D)}
   simpa only [IsTransferIdempotent, Kraus.transferMap_reindexPhysical_equiv] using
     hGauge'.isTransferIdempotent_iff.mp hRFP'
 
+omit [DecidableEq α] in
+/-- A normal RFP tensor, in any gauge and on any finite alphabet `α`, is
+one-site injective, and its overlapping two-site parent interactions commute.
+Both properties are invariant under gauge transformations, so they follow from
+the Appendix B structural form in the left-canonical gauge.
+
+Source: arXiv:1606.00608, Theorem 3.10 and Theorem 3.11, lines 534--578. -/
+theorem isInjective_and_hasOverlappingTwoSiteCommutation_of_rfp
+    (A : MPTensor α (Fin D)) (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :
+    Kraus.IsInjective A ∧
+      HasOverlappingTwoSiteCommutation (parentInteraction A 2) (parentInteraction A 2) := by
+  have : NeZero D := ⟨hNT.bondDim_ne_zero⟩
+  obtain ⟨σ, _, _, hLeft, hGauge, _, _⟩ := hNT.exists_tpGauge
+  have hStruct := AppendixBStructuralData.ofRFP _
+    (isNormal_of_gaugeEquiv hNT.isNormal hGauge) (isTransferIdempotent_of_gaugeEquiv hGauge hRFP)
+    hLeft
+  refine ⟨isInjective_of_gaugeEquiv hStruct.isInjective hGauge.symm, ?_⟩
+  rw [hGauge.parentInteraction_eq 2]
+  exact hStruct.hasOverlappingTwoSiteCommutation
+
 /-- Any normal RFP tensor (without left-canonical gauge restriction, on any
-finite alphabet `α`) admits an explicit self-adjoint tripartite commuting
-parent Hamiltonian for \(P_{G_3(A)}\).
+finite alphabet `α`) admits a self-adjoint tripartite commuting parent
+Hamiltonian for \(P_{G_3(A)}\), with the terms of `threeSiteParentInteraction A`.
 
 Source: arXiv:1606.00608, Theorem 3.10, Theorem 3.11, and Definition D.2,
 lines 534--578 and 2205--2218. -/
 theorem hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp
     (A : MPTensor α (Fin D)) (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :
     ManyBody.HasCommutingParentHamiltonian ({0} : Finset (Fin 3)) {2}
-      (threeSiteGroundSpaceProjection A) := by
-  have : NeZero D := ⟨hNT.bondDim_ne_zero⟩
-  obtain ⟨σ, _hσ, _hσfix, hLeft, hGauge, _hPrim, _hIrr⟩ := hNT.exists_tpGauge
-  have hRFP' := isTransferIdempotent_of_gaugeEquiv hGauge hRFP
-  have hNormal' := isNormal_of_gaugeEquiv hNT.isNormal hGauge
-  have hP : threeSiteGroundSpaceProjection (Kraus.tpGauge (ι := α) (D := D) A σ) =
-      threeSiteGroundSpaceProjection A := by
-    rw [threeSiteGroundSpaceProjection_eq_one_sub_parentInteraction,
-      threeSiteGroundSpaceProjection_eq_one_sub_parentInteraction,
-      hGauge.parentInteraction_eq 3]
-  rw [← hP]
-  exact (AppendixBStructuralData.ofRFP _ hNormal' hRFP' hLeft).hasCommutingParentHamiltonian
+      (threeSiteGroundSpaceProjection A) :=
+  have h := isInjective_and_hasOverlappingTwoSiteCommutation_of_rfp A hRFP hNT
+  hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping h.1 h.2
 
 /-- Any normal RFP tensor has decorrelated outer sites `{0}` and `{2}` in
 \(P_{G_3(A)}\) (Proposition D.3).

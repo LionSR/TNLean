@@ -48,7 +48,7 @@
     % The two outer virtual and three upper physical indices remain free.
     % Boundary signature: (virtual-west, virtual-east, physical-up,
     % physical-down)=(1,1,3,0).  Regions are annotations, not contractions.
-    % Source verdict: Equation (3.18) and II_RFP_MPS.png supply the local
+    % Source verdict: Equation (47) and II_RFP_MPS.png supply the local
     % isometric bond geometry.  Lines 1305--1307 state only that RFP implies a
     % nearest-neighbor commuting parent Hamiltonian immediately from the
     % structure; the explicit adjacent-projector transport is a blueprint
@@ -278,7 +278,8 @@
 
 \begin{lemma}[Explicit tripartite commuting parent Hamiltonian and decorrelation from overlapping commutation]
     \label{lem:three_site_tripartite_commuting_parent_decorrelation}
-    \lean{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping,
+    \lean{MPSTensor.commute_threeSiteParentInteraction_term,
+        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping,
         MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_isNNCPH,
         MPSTensor.threeSiteGroundSpaceProjection_eq_mul_of_overlapping,
         MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_overlapping,
@@ -329,16 +330,19 @@
 
 \begin{theorem}[Tripartite commuting parent Hamiltonian and decorrelation for Appendix B and RFP tensors]
     \label{thm:appendixB_rfp_tripartite_commuting_parent_decorrelation}
-    \lean{MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian,
+    \lean{MPSTensor.isInjective_and_hasOverlappingTwoSiteCommutation_of_rfp,
+        MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian,
         MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp,
         MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp}
     \leanok
-    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,lem:appendixB_injective,thm:appendixB_overlapping_two_site_commutation,thm:tripartite_parent_iff_decorrelated}
+    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,def:three_site_tripartite_parent_interaction,lem:appendixB_injective,thm:appendixB_overlapping_two_site_commutation,thm:tripartite_parent_iff_decorrelated}
     Let $A$ be a matrix product tensor over any finite physical alphabet
     $\alpha$ admitting an Appendix~B structural decomposition
     $A^i=X\Lambda U^iX^{-1}$ with invertible $X$, strictly positive diagonal
-    $\Lambda$, and pair-index isometry $U$. Then $P_{G_3(A)}$ has a
-    self-adjoint tripartite commuting parent Hamiltonian; equivalently, by
+    $\Lambda$, and pair-index isometry $U$. Then $A$ is
+    injective, $h_{AX}$ and $h_{XB}$ commute, and $(h_{AX},h_{XB})$ is a
+    self-adjoint tripartite commuting parent Hamiltonian for $P_{G_3(A)}$;
+    equivalently, by
     Theorem~\ref{thm:tripartite_parent_iff_decorrelated}, the outer sites $\{0\}$
     and $\{2\}$ are decorrelated in $P_{G_3(A)}$. The same holds for every normal
     renormalization fixed-point tensor, instantiating
@@ -361,11 +365,11 @@
     trace-preserving Perron gauge $A'=\sigma^{1/2}A\sigma^{-1/2}$ (via the
     invertible gauge equivalence $A'\sim A$ induced by the positive-definite
     fixed point $\sigma>0$) preserves transfer idempotence and normality while
-    leaving the three-site parent projector invariant:
+    leaving injectivity and the canonical parent interaction invariant:
     \begin{align*}
         \mathcal E_{A'}^2 & =\mathcal E_{A'},
-                          & q_3(A')           & =q_3(A),
-                          & P_{G_3(A')}       & =\Id-q_3(A')=\Id-q_3(A)=P_{G_3(A)},
+                          & q_2(A')           & =q_2(A).
     \end{align*}
+    Hence $A$ is injective and its overlapping two-site terms commute,
     reducing the general normal case directly to the left-canonical case.
 \end{proof}
