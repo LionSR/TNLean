@@ -1,11 +1,9 @@
 \section{Physical collar information from the selected source point}
 \label{sec:source-actual-information}
 
-The preceding source-selected comparison now bounds physical mutual
-information for the original state.  The terminal entropy estimates
-eliminate its selected-point-dependent terms before taking the replica
-limit.  The source target and positive-prefix entropy hypotheses,
-scanner geometry and round-step smallness remain explicit.
+The sharp comparison at one charge point bounds the mutual information of the
+ground vector across the collar. The terminal entropy bounds remove the terms
+that depend on the charge point, and the replica limit is taken afterwards.
 The source is \emph{A two-dimensional area law from a global spectral gap},
 \texttt{08-scanner.tex}, lines 868--911 and 936--941, at revision
 \texttt{adc7f1241b42e322a6451854ab7e4b4c146bf78a}.
@@ -77,11 +75,10 @@ The source is \emph{A two-dimensional area law from a global spectral gap},
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceActualMutualInformationAt,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_actual_mutualInformation_bound_explicit}
     \leanok
-    Under the complete hypotheses of the stronger source-selected sharp
-    energy theorem, enlarge its size threshold to include the uniform
-    positive-prefix continuity threshold.  Retain its same truncated vector
-    $\Omega_t$, typical spectral set $E$, mass $z$, selected dimension $d$ and
-    physical label sequence.  Put
+    Assume the hypotheses of Lemma~\ref{thm:arealaw-source-selected-sharp-energy},
+    with the same threshold on $n$, and let $\Omega_t$ be the truncated ground
+    vector, $E$ its typical spectral set, $z$ the mass and $d$ the cardinality of
+    $E$ given there. Put
     \begin{align*}
         S_t         & =S_{\Omega_t}(X),                     & c & =n^{3/5}-\log z, \\
         B_{\rm sh}  & =C_e(nL^{e_{\rm box}}+n)+n^{-247},    &
@@ -89,39 +86,34 @@ The source is \emph{A two-dimensional area law from a global spectral gap},
         C_{\rm MI}  & =16\sqrt{d_{\rm tr}(\Omega_t,\Omega)}
         \log(e\dim\mathcal H_X).
     \end{align*}
-    For every $1\leq W\leq n^\omega$ satisfying the original round-step
-    smallness with $a=W/K$, and every $0<\tau\leq1/2$, define
+    For every $1\leq W\leq n^\omega$ with $a=W/K$ and $a\ell_{\dim}\leq c_t$,
+    and every $0<\tau\leq1/2$, define
     \[
         A=(3+1/a)h(\tau)+37(C_0B)a-\frac{\log z}{a}.
     \]
-    Then the original-state collar information satisfies
+    Then the information of $\Omega$ across the collar satisfies
     \[
         2I_\Omega(X:S_0^c)
         \leq F(S_t,c,B_{\rm pre},\log z,W,\tau,n^{-1/2000},A,C_{\rm MI}).
     \]
-    The fixed physical and round-step constants precede $C_e$; $C_e$ precedes
-    the size threshold and the finite physical system.  The state, spectral
-    set and labels precede $W$.
+    The vector $\Omega_t$ and the set $E$ do not depend on $W$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:arealaw-source-selected-sharp-energy,thm:source-actual-terminal-pre-entropy,thm:actual-selected-collar-information,thm:sharp-information-scalar,thm:sharp-information-replica-limit,thm:area_law_selected_schmidt_entropy_bounds}
-    Invoking the stronger source energy theorem once and transferring the original
-    positive-prefix entropy input to its same vector, the scanner geometry
-    gives $0\leq G_{\rm pre}\leq B_{\rm pre}$ and
-    $g_{\max}\leq B_{\rm pre}$ from $B_{\rm pre}\geq0$, while
-    the same selected spectrum gives
-    $\log d,S'\leq S_t+c$ and $c\geq0$.
-
-    For each sufficiently large replica count, using the very same selected
-    stage and parameter that satisfy the sharp and stronger energy bounds
-    keeps the parameter in the source consumer's interval
-    $[n^{-\nu},2n^{-\nu}]$, where it is never selected again.
-    Applying the information bridge and the scalar substitution with
-    defect bound $n^{-1/2000}+r_k/(g/2)$ leaves precisely
-    the same upper and lower sharp remainders, and sending all three remainders
-    to zero with the physical system, $W$, and $\tau$ fixed gives the bound.
+    Lemma~\ref{thm:source-actual-terminal-pre-entropy} transfers the entropy
+    bounds on the positive prefixes to $\Omega_t$ and gives
+    $0\leq G_{\rm pre}\leq B_{\rm pre}$ and $g_{\max}\leq B_{\rm pre}$, and
+    Lemma~\ref{thm:area_law_selected_schmidt_entropy_bounds} gives
+    $\log d,S'\leq S_t+c$ and $c\geq0$. For each sufficiently large $k$, take the
+    charge point of Lemma~\ref{thm:arealaw-source-selected-sharp-energy}, where the
+    normalized energy defect is at most $n^{-1/2000}+r_k/(g/2)$. There
+    Lemmas~\ref{thm:actual-selected-collar-information}
+    and~\ref{thm:sharp-information-scalar} bound $2I_\Omega(X:S_0^c)$ by $F$ at this
+    defect plus the remainders of the sharp comparison. These bounds no longer
+    involve the charge point, and Lemma~\ref{thm:sharp-information-replica-limit}
+    lets $k\to\infty$.
 \end{proof}
 
 The final size-power estimate and its geometric application are separate.

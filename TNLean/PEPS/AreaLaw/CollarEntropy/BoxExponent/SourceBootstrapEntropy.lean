@@ -210,13 +210,14 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
     have hclosure := F.rough_selectedDensity_principal_of_threshold_le hq Ce C₁ Ct Clt hCe hC₁
       hCt hnD
     simp only [← hmScale, ← hDScale, ← hKScale] at hclosure
-    apply hclosure η hκη (ManyBody.regionEntropy Ωt X) (Real.log (E.card : ℝ)) z Bsh G
+    have hbudget := hclosure η hκη (ManyBody.regionEntropy Ωt X) (Real.log (E.card : ℝ)) z Bsh G
       hzPos hzLower hSt hlogd le_rfl hG rR hrR
-    filter_upwards [hpoints epsilon (2 * epsilon) hε (by linarith only [hε]) hε2] with k hk
+    filter_upwards [hpoints epsilon (2 * epsilon) hε (by linarith only [hε]) hε2, hbudget]
+      with k hk hbudgetK
     obtain ⟨s, p, hp, hQ, hkeep⟩ := hk
-    refine ⟨s, p, hp, ?_, hkeep⟩
-    simpa only [epsilon, Brough, a, show 2 * epsilon - epsilon = epsilon by ring,
-      _root_.mul_assoc] using hQ
+    refine ⟨s, p, hp, hQ.trans ?_, hkeep⟩
+    simpa only [epsilon, Brough, a, delta, show 2 * epsilon - epsilon = epsilon by ring,
+      _root_.mul_assoc] using hbudgetK
   have hDExplicit : D = Nat.ceil ((n : ℝ) ^ BootstrapParameters.kappa e₀) := hDScale
   have hKExplicit : K =
       Nat.floor ((n : ℝ) ^ (1 - BootstrapParameters.ell e₀)) /
