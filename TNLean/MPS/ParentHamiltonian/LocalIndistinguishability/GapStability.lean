@@ -106,7 +106,7 @@ theorem IsParentInteraction.exists_gap_stability [NeZero D] {A : MPTensor α (Fi
           (Interaction.translationInvariant N h).partialHamiltonian s ∧
         (Interaction.translationInvariant N h).partialHamiltonian s ≤
           (c : ℂ) • (parentRingInteraction A R N).partialHamiltonian s := by
-    simp only [Interaction.partialHamiltonian, Finset.smul_sum, ← hsmul]
+    simp only [LocalInteraction.partialHamiltonian, Finset.smul_sum, ← hsmul]
     exact ⟨Finset.sum_le_sum fun i _ ↦ Interaction.translationInvariant_term_mono hlow i,
       Finset.sum_le_sum fun i _ ↦ Interaction.translationInvariant_term_mono hup i⟩
   have hPsd {B : Matrix (Fin R → α) (Fin R → α) ℂ} (hB : B.PosSemidef) (s : Finset (Fin N)) :

@@ -133,7 +133,7 @@ private theorem cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_eq_i
   beta_reduce
   rw [← map_sum]
   refine congrArg _ ?_
-  simp only [ManyBody.LocalInteraction.hamiltonian, ManyBody.Interaction.restrict_term]
+  simp only [ManyBody.LocalInteraction.hamiltonian, ManyBody.LocalInteraction.restrict_term]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hi := i.isLt

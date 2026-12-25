@@ -54,8 +54,8 @@ theorem hamiltonian_restrict_parentChainInteraction_eq_term (A : MPTensor α (Fi
     ext j
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Fin.ext_iff]
     omega
-  rw [ManyBody.Interaction.hamiltonian_restrict, ManyBody.Interaction.partialHamiltonian, hfilter,
-    Finset.sum_singleton]
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict, ManyBody.LocalInteraction.partialHamiltonian,
+    hfilter, Finset.sum_singleton]
 
 /-- The Hamiltonian of the single window inside an interval of length \(L\) is an orthogonal
 projection. -/

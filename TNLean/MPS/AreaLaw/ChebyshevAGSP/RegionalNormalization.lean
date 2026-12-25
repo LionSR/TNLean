@@ -154,7 +154,7 @@ theorem normalizationCoreBonds_sum {L q : ℕ}
       Finset.mem_univ, true_and, Finset.mem_sdiff, Finset.mem_union]
     split_ifs <;> simp_all <;> omega
   have hh := Finset.sum_congr (s₁ := Finset.univ) rfl (fun i _ => hp i)
-  simpa only [ManyBody.Interaction.partialHamiltonian, ManyBody.LocalInteraction.hamiltonian,
+  simpa only [ManyBody.LocalInteraction.partialHamiltonian, ManyBody.LocalInteraction.hamiltonian,
     Fin.sum_univ_three, Finset.sum_add_distrib, ← Finset.sum_filter,
     Finset.filter_mem_eq_inter, Finset.univ_inter] using hh
 
@@ -170,7 +170,7 @@ private theorem shifted_sum_posSemidef_of_subset {L q : ℕ}
   have hs := Finset.sum_sdiff hST (f := Φ.term)
   have heq : Φ.partialHamiltonian T - (z : ℂ) • 1 =
       (Φ.partialHamiltonian S - (z : ℂ) • 1) + ∑ i ∈ T \ S, Φ.term i := by
-    unfold ManyBody.Interaction.partialHamiltonian
+    unfold ManyBody.LocalInteraction.partialHamiltonian
     rw [← hs]
     abel
   rw [heq]
@@ -233,7 +233,7 @@ theorem exists_normalized_chain_data {L q : ℕ} [NeZero q]
     (normalizationBoundaryBonds a b) Φ.term (fun i _ => h0 i) (fun i _ => h1 i)
   have hBcap' : B ≤ ((normalizationBoundaryBonds a b).card : ℂ) •
       (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) := by
-    simpa only [B, ManyBody.Interaction.partialHamiltonian, Nat.cast_smul_eq_nsmul] using hBcap
+    simpa only [B, ManyBody.LocalInteraction.partialHamiltonian, Nat.cast_smul_eq_nsmul] using hBcap
   have hB6 : B ≤ (6 : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) := by
     refine hBcap'.trans ?_
     rw [← sub_nonneg]
