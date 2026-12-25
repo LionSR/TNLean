@@ -3461,6 +3461,7 @@ public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 public import TNLean.QCA.QuasiLocal.SiteQuasiLocal
 public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+public import TNLean.QCA.State.AncillaRestriction
 public import TNLean.QCA.State.BlockingStateTransport
 public import TNLean.QCA.State.CompatibleLocalState
 public import TNLean.QCA.State.StateSpace
