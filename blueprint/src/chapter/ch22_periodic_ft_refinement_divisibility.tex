@@ -41,6 +41,39 @@
     and $(n^2-r+1)n^2\le(D^2+1)D^2\le(D^2+1)^2$.
 \end{proof}
 
+\begin{lemma}[Primitive sectors after blocking]
+    \label{lem:primitive_blocks_of_gcd}
+    \lean{MPSTensor.exists_primitive_blocks_of_gcd_factorial_eq}
+    \leanok
+    \uses{def:periodic_tensor, def:blocked_tensor, def:mpv}
+    Let $A$ have bond dimension $D$, and let $g\ge1$. There are period-one
+    left-canonical tensors $B_j$ on the alphabet of $g$-letter words, of
+    positive bond dimensions $D_j$ with $\sum_jD_j\le D$, and weights
+    $\nu_j\ne0$ such that
+    \begin{align}
+        V^{(M)}(A^{[g]}) & =\sum_j\nu_j^M\,V^{(M)}(B_j)
+        \label{eq:primitive_blocks_of_gcd}
+    \end{align}
+    for every $M\ge1$ with $\gcd(Mg,D!)=g$. The $B_j$ and $\nu_j$ do not
+    depend on $M$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:periodic_positive_decomposition, thm:periodic_period_le_bondDim,
+        thm:pgvwc07_normalized_periodic_state_vector_decomposition,
+        lem:periodic_family_blocking, thm:periodic_weighted_block_refinement}
+    By Lemma~\ref{thm:periodic_positive_decomposition},
+    $V^{(N)}(A)=\sum_k\mu_k^NV^{(N)}(A_k)$ for $N\ge1$, with $A_k$ of period
+    $m_k$ and $\sum_kD_k\le D$. Since $m_k\le D_k\le D$, one has $m_k\mid D!$.
+    If $m_k\mid Mg$, then $m_k\mid\gcd(Mg,D!)=g$. Hence for $m_k\nmid g$ the
+    $k$th vector vanishes at length $Mg$ by
+    Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}.
+    For $m_k\mid g$, Lemma~\ref{lem:periodic_family_blocking} splits
+    $A_k^{[g]}$ into sectors of period $m_k/\gcd(m_k,g)=1$ whose dimensions sum
+    to $D_k$. Collect them by
+    Lemma~\ref{thm:periodic_weighted_block_refinement}, with weights
+    $\mu_k^g\ne0$.
+\end{proof}
+
 \begin{lemma}[Primitive sectors at a fixed chain length]
     \label{lem:finite_length_primitive_blocks}
     \lean{MPSTensor.exists_primitive_blocks_at_gcd_factorial}
@@ -60,21 +93,12 @@
     is asserted at the specified length $M$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:periodic_positive_decomposition, thm:periodic_period_le_bondDim,
-        thm:pgvwc07_normalized_periodic_state_vector_decomposition,
-        lem:periodic_family_blocking, thm:periodic_weighted_block_refinement,
-        lem:period_one_injectivity_length}
-    Write $V^{(N)}(A)=\sum_k\mu_k^NV^{(N)}(A_k)$ with
-    $\sum_kD_k\le D$ using Lemma~\ref{thm:periodic_positive_decomposition}.
-    If the period $m_k$ does not divide $N$, the $k$th vector vanishes by
-    Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}.
-    For each remaining block, $m_k\le D_k\le D$, so $m_k\mid D!$ and
-    $m_k\mid p$. Lemma~\ref{lem:periodic_family_blocking} splits
-    $A_k^{[p]}$ into sectors of period $m_k/\gcd(m_k,p)=1$ whose
-    dimensions sum to $D_k$. Collect these sectors using
-    Lemma~\ref{thm:periodic_weighted_block_refinement}. Their coefficients
-    are $(\mu_k^p)^M\ne0$. Their total dimension is at most $D$, and
-    Lemma~\ref{lem:period_one_injectivity_length} gives the common injectivity length.
+    \uses{lem:primitive_blocks_of_gcd, lem:period_one_injectivity_length}
+    Since $Mp=N$ and $\gcd(N,D!)=p$, apply
+    Lemma~\ref{lem:primitive_blocks_of_gcd} with $g=p$ at the length $M$, and
+    put $c_j=\nu_j^M$. Each $D_j$ is at most $D$, so
+    Lemma~\ref{lem:period_one_injectivity_length} gives the common injectivity
+    length.
 \end{proof}
 
 \begin{definition}[$p$-divisible CP map]

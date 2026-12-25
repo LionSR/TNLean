@@ -158,28 +158,13 @@ theorem initialRegion_isIsolatedStar
   · exact initialRegion_sector_assignment_adjacent_colors_eq_iff
       o k₀ Z C a b hC h₀ k z v hk₀ hz hv s (cellFanNext s)
       (Or.inl ((cellFanEnd_eq_cellFanStart_iff _ _ _ s (cellFanNext s)).mpr rfl))
-  · have hadj (s t : CellFanSlot (fun _ : Fin 4 ↦ true))
-        (_ : cellFanEnd (v.1 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2,
-              v.2 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2) (fineScaleIndex k - 5) (0, 0)
-              (fun _ ↦ true) s =
-            cellFanStart (v.1 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2,
-              v.2 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2) (fineScaleIndex k - 5) (0, 0)
-              (fun _ ↦ true) t ∨
-          cellFanEnd (v.1 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2,
-              v.2 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2) (fineScaleIndex k - 5) (0, 0)
-              (fun _ ↦ true) t =
-            cellFanStart (v.1 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2,
-              v.2 - (2 : ℝ) ^ (fineScaleIndex k - 5) / 2) (fineScaleIndex k - 5) (0, 0)
-              (fun _ ↦ true) s) :
-        σ s = σ t := by
-      rename_i h
-      rcases h with h | h
-      · rw [(cellFanEnd_eq_cellFanStart_iff _ _ _ s t).mp h]
-        exact hn s
-      · rw [(cellFanEnd_eq_cellFanStart_iff _ _ _ t s).mp h]
-        exact (hn t).symm
-    obtain ⟨i, hi, -⟩ := exists_unique_initialRegion_of_no_active_sector
-      o k₀ Z C a b hC h₀ k z v hk₀ hz hv hadj
+  · obtain ⟨i, hi, -⟩ := exists_unique_initialRegion_of_no_active_sector
+      o k₀ Z C a b hC h₀ k z v hk₀ hz hv fun s t h ↦ by
+        rcases h with h | h
+        · rw [(cellFanEnd_eq_cellFanStart_iff _ _ _ s t).mp h]
+          exact hn s
+        · rw [(cellFanEnd_eq_cellFanStart_iff _ _ _ t s).mp h]
+          exact (hn t).symm
     exact ⟨i, (Metric.closedBall_subset_closedBall hρr).trans hi⟩
 
 /-- **Isolated stars of the initial mesh**, for arbitrary belt residues. Let

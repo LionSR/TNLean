@@ -312,7 +312,7 @@ comparison treats the two copies as additional sites.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:al_amp_restoring_transport,thm:al_amp_constraint_word_lists,thm:al_lattice_excited_decay,thm:al_lattice_constraint_omission,thm:al_lattice_product_truncation,thm:area_law_amplification_scale_bounds,thm:al_amp_typical_projectors,thm:al_amp_ancilla_sites,thm:al_amp_supported_polar,thm:al_amp_enlarged_steps,thm:al_amp_radius_bound}
+    \uses{thm:al_amp_restoring_transport,thm:al_amp_constraint_word_lists,thm:al_lattice_excited_decay,thm:al_lattice_positive_replacement,thm:al_lattice_counts,thm:al_domain_constraint_omission,thm:al_domain_product_truncation,thm:area_law_amplification_scale_bounds,thm:al_amp_typical_projectors,thm:al_amp_ancilla_sites,thm:al_amp_supported_polar,thm:al_amp_enlarged_steps,thm:al_amp_radius_bound}
     If $q=0$ or $J<0$, a gapped ground vector exists only on $\Lambda=\varnothing$.
     Otherwise fix $p=10^6$, $\alpha=p/(p+1)$, and $K=4(M+2)$. At scale $n$, set
     $w=n^{3/5}$, $\mathcal I=I_\Omega(X:\Lambda\setminus S_0)$, and $\delta=n^{-2K}$,
@@ -322,11 +322,15 @@ comparison treats the two copies as additional sites.
     Lemma~\ref{thm:al_amp_typical_projectors} and
     Lemma~\ref{thm:al_amp_restoring_transport} provide $R_0,B_0,\varphi,\eta$
     satisfying (\ref{eq:al_amp_restoring_transport_norms}) and
-    (\ref{eq:al_amp_restoring_transport_adj}). On clock words at time $t_*$,
+    (\ref{eq:al_amp_restoring_transport_adj}). The positive constraints of
+    Theorem~\ref{thm:al_lattice_positive_replacement} satisfy the hypotheses of
+    Lemmas~\ref{thm:al_domain_constraint_omission}
+    and~\ref{thm:al_domain_product_truncation} with $\mu=\mu_R$ of
+    Lemma~\ref{thm:al_lattice_counts}. On clock words at time $t_*$,
     Lemma~\ref{thm:al_lattice_excited_decay} bounds the excited component of
-    $\zeta=R_0\varphi$, Lemma~\ref{thm:al_lattice_constraint_omission} applied
+    $\zeta=R_0\varphi$, Lemma~\ref{thm:al_domain_constraint_omission} applied
     via $R_0\varphi=B_0(\Omega\otimes\xi)$ bounds the omitted events,
-    Lemma~\ref{thm:al_lattice_product_truncation} bounds the radius-$r$
+    Lemma~\ref{thm:al_domain_product_truncation} bounds the radius-$r$
     truncation $L'$ supported on $N_{2r}^\Lambda(S_0)$, and
     Lemma~\ref{thm:al_amp_constraint_word_lists} matches the filtered clock
     products. By Lemma~\ref{thm:area_law_amplification_scale_bounds}, a good
@@ -360,4 +364,3 @@ comparison treats the two copies as additional sites.
     Unfold the constant $C_2$ and threshold $\max\{N_2,N_{\rm rad}(C_2)\}$
     constructed in the proof of Theorem~\ref{thm:area_law_amplification}.
 \end{proof}
-

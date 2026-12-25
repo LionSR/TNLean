@@ -170,52 +170,6 @@ Lemma~\cite[``Initial oscillation bounded by the support indicator'']{QICLean202
     d_y(B_{\varnothing}) & =d_y(B_0)\le2\|B_0\|\mathbf1_S(y).
 \end{align}
 
-\begin{lemma}[Summed append increments of the current observable]
-    \label{thm:al_channel_word_kernel_increment}
-    \uses{def:al_channel_word,def:qc_site_oscillation,def:al_graph_event_kernel,def:qc_local_circuit}
-    \lean{ManyBody.sum_siteOscillation_spectatorRootChannelWord_append_sub_le_graphChannelEventKernel}
-    \leanok
-    Suppose $q>0$, $F$ is finite, $G$ is a simple graph on $I$, and
-    $0\le k_i\le\mathbb 1$ is supported on $C(a_i)$ ($a_i\in I$, $i\in F$).
-    Let $C\ge0$, $c>0$, $0<\alpha\le1$, and $N\ge\max_{i\in F}R_{a_i}$. If
-    every $i\in F$ and $0\le l\le N$ satisfy
-    \begin{align}
-        \label{eq:al_word_localization_error}
-        \|k_i-E_{N_l(a_i)}(k_i)\| & \le C\exp(-cl^\alpha),
-    \end{align}
-    then for the kernel $\mathsf A^{(N)}$ of
-    (\ref{eq:al_propagation_event_kernel}) with
-    $D=2(2+8\sqrt C\exp(c/2))$ and $b=c/2$, every finite word $w$, $y\in I$,
-    and $B_0$ satisfy
-    \begin{align}
-        \label{eq:al_word_kernel_increment}
-        \sum_{i\in F}\bigl(d_y(B_{wi})-d_y(B_w)\bigr)
-         & \le\sum_{z\in I}\mathsf A^{(N)}_{yz}d_z(B_w).
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_actual_channel_kernel_domination,thm:al_channel_word_append}
-    Apply Lemma~\ref{thm:al_actual_channel_kernel_domination} to $B=B_w$ and
-    use $\mathcal E_i(B_w)=B_{wi}$ from~(\ref{eq:al_word_append}).
-\end{proof}
-
-For $F_P=\{i\in F:P(i)\}$ with inclusion $j:F_P\hookrightarrow F$, let
-$\mathcal E_w^P$ be the word composition for $k\circ j$. By
-Lemma~\ref{thm:al_channel_word_relabel},
-$\mathcal E_w^P(B_0)=B_{j(w)}$, so
-(\ref{eq:al_word_kernel_increment}) on $F_P$ gives
-\begin{align}
-    \label{eq:al_word_retained_increment}
-    \sum_{i\in F_P}\bigl(d_y(B_{j(wi)})-d_y(B_{j(w)})\bigr)
-     & \le\sum_{z\in I}\mathsf A^{(N,P)}_{yz}d_z(B_{j(w)}).
-\end{align}
-For the lattice constraints of
-Lemma~\ref{thm:al_lattice_channel_uniform_bounds}, applying
-(\ref{eq:al_propagation_lattice_increment}) to $\mathcal E_w^P(B_0)$ via
-(\ref{eq:al_word_relabel}) and~(\ref{eq:al_word_append}) yields
-(\ref{eq:al_word_retained_increment}) with the same $C,c,v$ chosen before $P$.
-
 \section{Expected spatial oscillation of channel words}
 \label{sec:al_channel_poisson_growth}
 
@@ -288,53 +242,38 @@ so $H_{\varnothing}=0$.
 
 \begin{lemma}[Localization tails give expected spatial decay]
     \label{thm:al_channel_poisson_graph_growth}
-    \uses{thm:al_channel_word_kernel_increment,thm:al_channel_poisson_kernel_growth}
-    \lean{ManyBody.integrable_and_integral_siteOscillation_le_graphChannelEventKernel}
+    \uses{def:al_channel_word,def:qc_site_oscillation,def:al_graph_extended_metric}
+    \lean{ManyBody.integrable_and_integral_siteOscillation_le_of_forall_tail}
     \leanok
-    Under the hypotheses of Lemma~\ref{thm:al_channel_word_kernel_increment},
-    if $\mathsf A^{(N)}$ satisfies~(\ref{eq:al_poisson_weighted_rows}) with
-    $\beta=c/(4\cdot2^\alpha)$ and $v\ge0$, then every $B$ with
-    $B_{ab}\in\mathcal A_S$ satisfies all conclusions of
-    Lemma~\ref{thm:al_channel_poisson_kernel_growth}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_actual_channel_kernel_domination,thm:al_graph_event_kernel_nonneg,thm:al_graph_kernel_disconnected,thm:al_channel_poisson_kernel_growth}
-    Combine Lemma~\ref{thm:al_actual_channel_kernel_domination},
-    Lemma~\ref{thm:al_graph_event_kernel_nonneg}, and
-    Lemma~\ref{thm:al_graph_kernel_disconnected} with
-    Lemma~\ref{thm:al_channel_poisson_kernel_growth}.
-\end{proof}
-
-\begin{lemma}[Uniform expected spatial decay on lattice domains]
-    \label{thm:al_channel_poisson_lattice_growth}
-    \uses{thm:al_lattice_channel_uniform_bounds,thm:al_channel_poisson_kernel_growth}
-    \lean{ManyBody.exists_latticeChannelWord_spatial_growth}
-    \leanok
-    For every $p\ge1$, $R\in\N$, $J\ge0$, and $\Delta>0$, there exist $c>0$
-    and $v\ge0$ (depending only on $p,R,J,\Delta$) such that under the lattice
-    hypotheses of Lemma~\ref{thm:al_lattice_channel_uniform_bounds}, for any
-    retained family $F_P$, $\alpha=p/(p+1)$, $\beta=c/(4\cdot2^\alpha)$,
-    $S\subseteq\Lambda$, operator $B$ with $B_{ab}\in\mathcal A_S$, and
-    $t\ge0$, the retained word $B_w=\mathcal E_w^P(B)$ is
-    $\nu_t^{F_P}$-integrable and satisfies
+    Let $C,K,\mu\ge0$, $c>0$, and $0<\alpha\le1$. There exists $v\ge0$,
+    depending only on $C,K,\mu,c,\alpha$, with the following property. Let $G$
+    be a simple graph on $I$ with $|N_l(x)|\le K(l+1)^2$ for all $x\in I$ and
+    $l\ge0$, and let $0\le k_i\le\mathbb 1$ ($i\in F$) be anchored at $a_i$
+    with at most $\mu$ labels per site and
     \begin{align}
-        \label{eq:al_poisson_lattice_decay}
-        \mathbb E_{\nu_t^{F_P}}d_y(B_w)
-         & \le e^{vt}\,2\|B\|\,H_S(y),
+        \label{eq:al_word_localization_error}
+        \|k_i-E_{N_l(a_i)}(k_i)\| & \le C\exp(-cl^\alpha)
+        \qquad(l\ge0).
     \end{align}
-    with $d_y(B_w)=0$ for all $w$ when $d_{G_\Lambda}(y,S)=\infty$.
+    If $B_{ab}\in\mathcal A_S$ for all $a,b\in J$, then $w\mapsto d_y(B_w)$ is
+    $\nu_t$-integrable for all $t\ge0$ and $y\in I$, the bound
+    (\ref{eq:al_poisson_physical_decay}) holds with
+    $\beta=c/(4\cdot2^\alpha)$ and this $v$, and $d_y(B_w)=0$ for all $w$
+    whenever $d_G(y,S)=\infty$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_lattice_channel_uniform_bounds,thm:al_graph_event_kernel_nonneg,thm:al_graph_kernel_disconnected,thm:al_channel_poisson_kernel_growth}
-    Take $C,c,v$ from Lemma~\ref{thm:al_lattice_channel_uniform_bounds} and
-    $N=\max_{X\in F_P}R_{a_X}$ (or $0$ if $F_P=\varnothing$), and apply
-    Lemma~\ref{thm:al_channel_poisson_kernel_growth} to $\mathsf A^{(N,P)}$
-    via~(\ref{eq:al_propagation_lattice_row}),
-    (\ref{eq:al_propagation_lattice_increment}),
-    Lemma~\ref{thm:al_graph_event_kernel_nonneg}, and
-    Lemma~\ref{thm:al_graph_kernel_disconnected}.
+    \uses{thm:al_component_support_of_tail,thm:al_actual_channel_kernel_domination,thm:al_actual_channel_uniform_bounds,thm:al_graph_event_kernel_nonneg,thm:al_graph_kernel_disconnected,thm:al_channel_poisson_kernel_growth}
+    By Lemma~\ref{thm:al_component_support_of_tail} each $k_i$ is supported on
+    $C(a_i)$. For $N\ge\max_{i\in F}R_{a_i}$, the kernel $\mathsf A^{(N)}$ of
+    (\ref{eq:al_propagation_event_kernel}) with $D=2(2+8\sqrt C\exp(c/2))$ and
+    $b=c/2$ satisfies~(\ref{eq:al_poisson_physical_increment}) by
+    Lemma~\ref{thm:al_actual_channel_kernel_domination}
+    and~(\ref{eq:al_poisson_weighted_rows}) by
+    Lemma~\ref{thm:al_actual_channel_uniform_bounds}. Apply
+    Lemma~\ref{thm:al_channel_poisson_kernel_growth}, using
+    Lemmas~\ref{thm:al_graph_event_kernel_nonneg}
+    and~\ref{thm:al_graph_kernel_disconnected}.
 \end{proof}
 
 \begin{lemma}[Chronological restriction of a full word]
@@ -356,76 +295,4 @@ so $H_{\varnothing}=0$.
     \uses{thm:al_channel_word_relabel}
     Apply Lemma~\ref{thm:al_channel_word_relabel} to the inclusion
     $j:F_P\hookrightarrow F$, since $j(\pi_P(w))=w|_P$.
-\end{proof}
-
-\begin{lemma}[Expectations of retained physical words]
-    \label{thm:al_channel_word_filter_expectation}
-    \uses{def:al_channel_word}
-    \lean{ManyBody.integrable_spectatorRootChannelWord_filter_iff,
-        ManyBody.integral_spectatorRootChannelWord_filter}
-    \leanok
-    Let $F$ be finite, $t\ge0$, and $\nu_{F,t}$ the measure
-    (\ref{eq:al_poisson_word_mass}). For any predicate $P$ on $F$ and map
-    $\Phi$ from operators on $\mathcal H\otimes\mathcal K$ to a normed real
-    vector space, $w\mapsto\Phi(\mathcal E_{w|_P}(B_0))$ is
-    $\nu_{F,t}$-integrable if and only if $u\mapsto\Phi(\mathcal E^P_u(B_0))$
-    is $\nu_{F_P,t}$-integrable, and
-    \begin{align}
-        \label{eq:al_channel_word_filter_expectation}
-        \int\Phi(\mathcal E_{w|_P}(B_0))\,d\nu_{F,t}(w)
-         & =\int\Phi(\mathcal E^P_u(B_0))\,d\nu_{F_P,t}(u).
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_channel_word_filter}
-    Since $(\pi_P)_*\nu_{F,t}=\nu_{F_P,t}$ on discrete countable word spaces,
-    substituting~(\ref{eq:al_channel_word_filter}) and changing variables along
-    $\pi_P$ yields the equivalence and
-    (\ref{eq:al_channel_word_filter_expectation}).
-\end{proof}
-
-\begin{lemma}[Retained oscillation bounds under the full word law]
-    \label{thm:al_channel_word_filter_oscillation}
-    \uses{thm:al_channel_word_filter_expectation,def:qc_site_oscillation}
-    \lean{ManyBody.integrable_and_integral_siteOscillation_filter_le}
-    \leanok
-    For $y\in I$ and $R\in\R$, if $u\mapsto d_y(\mathcal E^P_u(B_0))$ is
-    $\nu_{F_P,t}$-integrable with $\int d_y(\mathcal E^P_u(B_0))\,d\nu_{F_P,t}(u)\le R$,
-    then $w\mapsto d_y(\mathcal E_{w|_P}(B_0))$ is $\nu_{F,t}$-integrable and
-    \begin{align}
-        \int d_y(\mathcal E_{w|_P}(B_0))\,d\nu_{F,t}(w)
-         & \leq R. \notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_channel_word_filter_expectation}
-    Apply Lemma~\ref{thm:al_channel_word_filter_expectation} with
-    $\Phi(B)=d_y(B)$.
-\end{proof}
-
-\begin{lemma}[Filtered full lattice words satisfy spatial decay]
-    \label{thm:al_channel_poisson_lattice_filter_growth}
-    \uses{thm:al_channel_poisson_lattice_growth,thm:al_channel_word_filter}
-    \lean{ManyBody.exists_latticeChannelWord_filter_spatial_growth}
-    \leanok
-    Under the hypotheses of
-    Lemma~\ref{thm:al_channel_poisson_lattice_growth},
-    $w\mapsto d_y(\mathcal E_{w|_P}(B))$ is $\nu_{F,t}$-integrable, the same
-    constants $c>0$, $v\ge0$ satisfy
-    \begin{align}
-        \label{eq:al_poisson_lattice_filtered_decay}
-        \mathbb E_{\nu_{F,t}}d_y(\mathcal E_{w|_P}(B))
-         & \le e^{vt}\,2\|B\|\,H_S(y),
-    \end{align}
-    and $d_y(\mathcal E_{w|_P}(B))=0$ for all $w$ when
-    $d_{G_\Lambda}(y,S)=\infty$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_channel_poisson_lattice_growth,thm:al_channel_word_filter_oscillation,thm:al_channel_word_filter}
-    Combine Lemma~\ref{thm:al_channel_poisson_lattice_growth} with
-    Lemma~\ref{thm:al_channel_word_filter_oscillation} and
-    (\ref{eq:al_channel_word_filter}).
 \end{proof}
