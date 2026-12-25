@@ -46,12 +46,36 @@ Each was read in full. No shorter argument was found.
 - `exists_norm_transferMatrix_zeroPad_sub_cornerReferenceMap_le`: reindexing would save a few
   lines at the cost of a less direct sum.
 
-## Left for later
+## Second pass: ordered products as rectangular intervals
 
-- `norm_gram_block_sub_transport_le_of_window_domination` and
-  `norm_gram_block_sub_transport_le_of_choi_domination` share their Gram residual estimate. QICLean
-  `Matrix.exists_channelInterval_residual_of_window_domination` would let the window version drop
-  its own partition. That needs a bridge between ordered products of site maps and
-  `Matrix.channelInterval`, which does not exist yet. Expected saving: about 40 lines.
-- The constant-bond window preparation could be derived from the rectangular one through
-  `ofChain`, with the same bridge. Expected saving: about 45 lines.
+The bridge `MPSChainTensor.transferMap_interval_eq_channelInterval`
+(`MPS/Tensor/Chain/Interval.lean`) identifies the transfer map of a chain interval with QICLean's `Matrix.channelInterval` of the site maps. Two supporting
+lemmas come with it: `Matrix.channelInterval_congr`, which says an interval depends only on its
+own sites, and `VaryingBondChain.channelInterval_siteTransferAt_ofChain`
+(`MPS/Tensor/VaryingBond/RectangularIntervals.lean`). With them:
+
+| Proof | Change |
+|---|---|
+| `exists_compatible_density_family` | QICLean `Matrix.exists_compatible_channelInterval_densities`, instead of its own fixed-point and list-product argument |
+| `norm_gram_block_sub_transport_le_of_window_domination` | QICLean `Matrix.exists_channelInterval_residual_of_window_domination` supplies the residual, instead of its own partition into windows |
+| `norm_gram_block_sub_transport_le_of_choi_domination` | its Gram estimate is now the new `norm_gram_sub_transport_le_of_residual` (`InhomogeneousDoeblin`), shared with the window version |
+| `exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domination` | the special case `ofChain` of `exists_isPreparedInDepth_le_log_eventually_of_rectangular_window_domination` |
+
+## Not a special case: the gapped filter-and-trim output
+
+`exists_dg_affine_filter_trim_ritz_output` (`DegenerateGround/DGAffineFilterRefinement.lean`) is
+not a special case of `exists_affine_filter_trim_root_refinement_orthonormal_ritz_output`
+(`LowDensity/LDFilterTrimRefinement.lean`), for three reasons:
+
+1. Its statement fixes the gapped parameters (`dgStep3TargetCloseness` and the
+   `dgAffineRefinement*` bonds and radius), not the low-density ones.
+2. Its filter is scaled to the gap `γ`. The low-density theorem with `etaLD = γ` would need a
+   bound on `dim G(γ)`, and `G(γ)` also contains the eigenvectors at `μ + γ`. A bound on the
+   ground dimension does not supply that.
+3. It also concludes that the Ritz span and the ground space are mutually `δ/2`-close. The
+   low-density theorem bounds only the energies.
+
+The two proofs share about 20 lines: the reference, the per-step budget, the convergence of the
+iterate and its bond. Extracting them saves only 5 to 10 lines net, so they stay as they are.
+`exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output` uses a different
+filter and iteration and shares only the parameter positivity and the low-density basis.

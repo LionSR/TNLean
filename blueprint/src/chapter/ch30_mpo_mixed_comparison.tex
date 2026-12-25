@@ -140,6 +140,24 @@
     the last line of (\ref{eq:glm_fusion_comparison_traces}).
 \end{proof}
 
+\begin{lemma}[Invertibility of the fusion coefficients]
+    \label{lem:glm_fusion_f_invertible}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.exists_fusionFMatrix_inverse_of_isNormal_separated}
+    \uses{def:glm_boundary_fusion_f_matrix,def:glm_boundary_zipper_family}
+    Let the operator blocks be individually normal, have positive bond
+    dimensions, and have no scalar-gauge duplicates. For every choice of exact
+    fusion maps and all $a,b,c,d$, the matrix $F_{abc}^{d}$
+    of~(\ref{eq:glm_boundary_fusion_f_matrix}) has a two-sided inverse.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:glm_source_fusion_comparison}
+    After a common physical blocking the exact maps form a complete zipper
+    family with the same virtual maps, and $F_{abc}^{d}$ is the inverse of its
+    printed $F$-matrix.
+\end{proof}
+
 \begin{lemma}[Identification of the auxiliary action comparison]
     \leanok
     \label{thm:glm_auxiliary_action_comparison}

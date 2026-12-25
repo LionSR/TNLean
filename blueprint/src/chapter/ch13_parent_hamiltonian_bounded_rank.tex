@@ -1,0 +1,167 @@
+\section{Frustration-free ground states as matrix product states}
+\label{sec:parent_hamiltonian_bounded_rank}
+
+Every matrix product state is the ground state of a frustration-free
+Hamiltonian. This section proves the converse due to Matsui, quoted in
+\cite[Section~IV.C]{Cirac2021Matrix}: if the open-chain kernels of a positive
+interaction have bounded dimension, its pure translation-invariant zero-energy
+states are matrix product states of normal tensors. The interaction enters only
+through the ranks of the local density matrices, so the main statements concern
+pure translation-invariant states with local densities of bounded rank. The
+construction of the matrices follows the theory of finitely correlated states
+\cite{Fannes1992Finitely}.
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X}{gate, yellow}                       % an observable
+\end{tntensors}
+
+\begin{lemma}[Compression to a finite-dimensional corner]
+    \label{lem:bounded_rank_matrix_corner}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_matrix_corner_of_irreducible}
+    \leanok
+    Let $\mathcal B$ be a unital $*$-algebra of bounded operators on a Hilbert
+    space and let $p\ne0$ be an orthogonal projection in the weak closure of
+    $\mathcal B$. Let $\mathcal A$ be a set of operators commuting with
+    $\mathcal B$ such that a vector $v$ and a bounded operator $x$ with
+    $xabv=0$ for all $a\in\mathcal A$ and $b\in\mathcal B$ satisfy $v=0$ or
+    $x=0$. If $p\mathcal Bp$ is contained in a finite-dimensional space, then
+    there are $k\ge1$ and an injective $*$-homomorphism $j$ from
+    $M_k(\mathbb C)$ to the bounded operators with $j(I)=p$ and
+    $j(M_k(\mathbb C))=p\mathcal Bp$.
+\end{lemma}
+\begin{proof}\leanok
+    A finite-dimensional space of operators is weakly closed, and $p$ is a weak
+    limit of elements of $\mathcal B$, so $p\mathcal Bp$ is closed under
+    products. It is a finite-dimensional $C^*$-algebra with unit $p$. The
+    hypothesis on $\mathcal A$ excludes a nontrivial central projection, hence
+    $p\mathcal Bp$ is a full matrix algebra.
+\end{proof}
+
+\begin{lemma}[Letters of a corner]
+    \label{lem:bounded_rank_letters}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_letters_of_matrix_corner}
+    \leanok
+    Let $F$ be a unital representation of $M_d(\mathbb C)$ on a Hilbert space,
+    and let $j,j'$ be injective $*$-homomorphisms of $M_k(\mathbb C)$, $k\ge1$,
+    into the bounded operators, with $F(X)j'(x)=j'(x)F(X)$ and
+    $j'(I)j(I)=j(I)$. Suppose that the range of $j$ is contained in the span of
+    the products $F(X)j'(x)$, and that $j(I)F(X)j'(x)j(I)$ belongs to the range
+    of $j$ for all $X$ and $x$. Then there are matrices
+    $A_1,\dots,A_d\in M_k(\mathbb C)$ with $\sum_sA_s^\dagger A_s=I$ and
+    \begin{tnmath}
+        \[ j(I)\,F(|s\rangle\langle t|)\,j'(x)\,j(I) = j(A_s^\dagger xA_t) = j\Bigl(\,\tn{ (x & A : up=t, down=none \\ & \bar A : down=s, up=none }\,\Bigr). \]
+    \end{tnmath}
+\end{lemma}
+\begin{proof}\leanok
+    The map $X\otimes x\mapsto F(X)j'(x)$ is an injective $*$-homomorphism of
+    $M_d(\mathbb C)\otimes M_k(\mathbb C)$, and $j(I)$ is the image of a
+    projection $e$. The compression to $j(I)$ identifies the corner
+    $e\bigl(M_d(\mathbb C)\otimes M_k(\mathbb C)\bigr)e$ with $M_k(\mathbb C)$.
+    A unit vector in the range of $e$ and the matrix units of $M_k(\mathbb C)$
+    give an isometry
+    $V:\mathbb C^k\to\mathbb C^d\otimes\mathbb C^k$ with $VV^\dagger=e$ that
+    implements this identification. The components of $V$ along the basis of
+    $\mathbb C^d$ are the matrices $A_s$.
+\end{proof}
+
+\begin{theorem}[Matrix product form of pure states with bounded local ranks]
+    \label{thm:bounded_rank_left_canonical_generators}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_leftCanonical_generators_of_isPure}
+    \leanok
+    Let $d\ge1$ and let $\omega$ be a pure state of the quasi-local algebra of
+    the infinite chain, invariant under translations. Suppose that for
+    infinitely many $n$ the density matrix of $\omega$ on $n$ consecutive sites
+    has rank at most $C$. Then there are $D\ge1$, matrices
+    $A_1,\dots,A_d\in M_D(\mathbb C)$ and a density matrix $\rho$ with
+    \begin{tnmath}
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( \\ }, \qquad \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ }, \]
+    \end{tnmath}
+    and $\omega=\omega_{A,\rho}$: for every observable $X$ of consecutive sites
+    \begin{tnmath}
+        \[ \omega(X) = \tn{ ( : tall=3 & A & \cdots & A & \rho) : tall=3 \\ & X : wide=3 & & & \\ & \bar A & \cdots & \bar A & }. \]
+    \end{tnmath}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:bounded_rank_matrix_corner,lem:bounded_rank_letters,def:mps_quasi_local_expectation,def:qca_quasi_local_translation}
+    Represent $\omega$ by a cyclic unit vector $\Omega$, and let $U$ be the
+    unitary with $U\Omega=\Omega$ that implements the translation by one site
+    to the left. Let $\mathcal B$ be the algebra of the local observables of
+    the sites $i<0$, and let $p_n\in\mathcal B$ be the support projection of
+    the density matrix on $[-n,0)$. The projections $p_n$ decrease, and
+    $Up_nU^\dagger p_{n+1}=p_{n+1}$. Their strong limit $p$ satisfies
+    $p\Omega=\Omega$ and $UpU^\dagger p=p$. The compression to $p$ of the
+    observables on $[-n,0)$ depends only on their compression to $p_n$, so it
+    is a space of dimension at most $C^2$ for infinitely many $n$. These spaces
+    increase with $n$, hence $p\mathcal Bp$ is finite-dimensional.
+
+    Purity gives the irreducibility required in
+    Lemma~\ref{lem:bounded_rank_matrix_corner}, where $\mathcal A$ is the
+    algebra of the local observables of the sites $i\ge0$. Therefore
+    $p\mathcal Bp=j(M_D(\mathbb C))$. Apply
+    Lemma~\ref{lem:bounded_rank_letters} to the observables $F$ of the site
+    $-1$ and to $j'(x)=Uj(x)U^\dagger$. By induction on $n$,
+    \begin{tnmath}
+        \[ p\,|\sigma\rangle\langle\tau|\,p = j\bigl(A_\sigma^\dagger A_\tau\bigr)
+            = j\Bigl(\,\tn{ ( & A : up[heavy]=\tau, down=none \\ & \bar A : down[heavy]=\sigma, up=none }\,\Bigr) \]
+    \end{tnmath}
+    for the matrix units of $[-n,0)$, where $A_\sigma$ is the product of the
+    letters along $\sigma$. The functional
+    $x\mapsto\langle\Omega,j(x)\Omega\rangle$ is given by a density matrix
+    $\rho$. It is stationary because $U\Omega=\Omega$, and the displayed
+    identity shows that $\omega$ and $\omega_{A,\rho}$ agree on every interval.
+\end{proof}
+
+\begin{theorem}[Pure states with bounded local ranks have normal tensors]
+    \label{thm:bounded_rank_normal_generators}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_normal_generators_of_isPure}
+    \leanok
+    Under the hypotheses of
+    Theorem~\ref{thm:bounded_rank_left_canonical_generators}, the matrices
+    $A_1,\dots,A_d\in M_D(\mathbb C)$ and the density matrix $\rho$ can be
+    chosen such that, in addition, $A$ is a normal tensor
+    (Definition~\ref{def:nt_cpsv}), $\rho$ is positive definite, and
+    $D^2\le C$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:bounded_rank_left_canonical_generators,lem:observable_algebra_minimality,thm:purity_iff_primitive_of_minimal_dim,thm:faithful_quasi_local_state_density_support,def:nt_cpsv}
+    By Lemma~\ref{lem:observable_algebra_minimality} the data of
+    Theorem~\ref{thm:bounded_rank_left_canonical_generators} can be replaced by
+    data with minimal auxiliary dimension and $\rho>0$. Since $\omega$ is pure,
+    Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim} shows that $(A,\rho)$
+    is primitive, so $A$ is normal. For large $n$ the map
+    \begin{tnmath}
+        \[ X \mapsto \tn[trace]{ A & A & \cdots & A & X : matrix } \]
+    \end{tnmath}
+    is injective on $M_D(\mathbb C)$, and by
+    Lemma~\ref{thm:faithful_quasi_local_state_density_support} its range is the
+    range of the density matrix on $n$ sites. Hence that density matrix has
+    rank $D^2$ for all large $n$, and $D^2\le C$.
+\end{proof}
+
+\begin{theorem}[Matsui's theorem]
+    \label{thm:matsui_frustration_free}
+    \lean{TNLean.MPS.ParentHamiltonian.exists_normal_generators_of_frustrationFree}
+    \leanok
+    Let $h\ge0$ act on $R$ consecutive sites, and let
+    $H_N=\sum_{i=1}^{N-R+1}h_i$ be the open-boundary Hamiltonian on $N$ sites.
+    Suppose that $\dim\ker H_N\le C$ for all $N\ge R$. Then every pure
+    translation-invariant state $\omega$ of the infinite chain with
+    $\omega(h_i)=0$ for all $i$ is the state $\omega_{A,\rho}$ of a normal
+    tensor $A$ of bond dimension $D$ with $D^2\le C$, where
+    $\sum_sA_s^\dagger A_s=I$ and $\rho>0$ is its stationary density matrix.
+
+    The source \cite[Section~IV.C]{Cirac2021Matrix} states the theorem for
+    every translation-invariant frustration-free ground state. Purity is
+    necessary: an equal mixture of two product states satisfies the remaining
+    hypotheses and is not the state of a normal tensor
+    \cite{gap:cpgsv21_matsui_pure_ground_state}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:bounded_rank_normal_generators,def:quasi_local_parent_ground_state_face,thm:quasi_local_open_interaction_zero_expectation}
+    Let $\sigma_N$ be the density matrix of $\omega$ on $N\ge R$ consecutive
+    sites. By Lemma~\ref{thm:quasi_local_open_interaction_zero_expectation},
+    $\operatorname{tr}(\sigma_NH_N)=0$. Both matrices are positive
+    semidefinite, so $H_N\sigma_N=0$ and the rank of $\sigma_N$ is at most
+    $\dim\ker H_N\le C$. Apply Theorem~\ref{thm:bounded_rank_normal_generators}.
+\end{proof}

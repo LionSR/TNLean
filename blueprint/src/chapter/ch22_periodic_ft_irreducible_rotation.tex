@@ -214,6 +214,29 @@
     $1$ on $\Id$ and $-1$ on $\diag(1,-1)$.
 \end{remark}
 
+\begin{lemma}[The period need not divide the bond dimension]
+    \label{lem:period_not_dvd_bond_dimension}
+    \lean{MPSTensor.alternatingThreeTensor_isPeriodic}
+    \leanok
+    \uses{def:periodic_tensor}
+    The tensor of bond dimension three with the four letters
+    \begin{tnmath}
+        \[ \diagram[gap=1.8]{ 1 & 0 & 2 \\ {\ketbra{1}{0}/\sqrt2} \wire (2,1), (1,1) \\ {\ketbra{0}{1}} \wire (1,1), (2,1) \\
+                {\ketbra{2}{0}/\sqrt2} \wire (2,1), (3,1) \\ {\ketbra{0}{2}} \wire (3,1), (2,1) } \]
+    \end{tnmath}
+    is periodic of period~$2$. Hence the period of an irreducible transfer map need not divide
+    the bond dimension, contrary
+    to~\cite[line~1817]{Cirac2021Matrix}~\cite{gap:cpgsv21_period_divides_bond_dimension}.
+\end{lemma}
+
+\begin{proof}\leanok
+    The letters are left-canonical and
+    $\E(X)=\operatorname{diag}(X_{11}+X_{22},X_{00}/2,X_{00}/2)$. The fixed points
+    are the multiples of $\operatorname{diag}(2,1,1)$, so $\E$ is irreducible.
+    Since $\E^3=\E$ and $\E(\operatorname{diag}(2,-1,-1))=-\operatorname{diag}(2,-1,-1)$,
+    the eigenvalues of modulus one are $1$ and $-1$.
+\end{proof}
+
 \begin{lemma}[Transfer map preserved by physical rotation]%
     \label{thm:transfer_map_rotate_physical}
     \lean{MPSTensor.transferMap_rotatePhysical}
