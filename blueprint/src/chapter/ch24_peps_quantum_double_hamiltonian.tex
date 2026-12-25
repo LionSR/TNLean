@@ -168,12 +168,13 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
         \[ \tn[lattice, periodic=xy]{ \sites{6}{5} \\ \wire (.4,1), (6.6,1) : red, heavy, > \\ \wire (1,.4), (1,5.6) : blue, heavy, > } \]
     \end{tnmath}
     For a flat configuration $x$, let $[x]\in\mathcal K_G$ be the simultaneous
-    conjugacy class of $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$. For any
+    conjugacy class of the pair $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$. For any
     commuting pair $(g,h)\in G^2$, set $h_v=h$ if $v_x+1=0$ (modulo $W$) and
     $h_v=1$ otherwise, and $g_v=g$ if $v_y+1=0$ (modulo $H$) and $g_v=1$
     otherwise; define the explicit twisted sector witness $x^{(g,h)}$ by
     applying the per-site corner-difference map
-    $(p,q,r,s)\mapsto(pq^{-1},qr^{-1},rs^{-1},sp^{-1})$ to the sitewise
+    \[ (p,q,r,s)\mapsto(pq^{-1},qr^{-1},rs^{-1},sp^{-1}) \]
+    to the sitewise
     twisted tuple $(1,h_v,g_{v-(0,1)},1)$ at each $v\in V$ (whose seam entries
     differ across the two ends of a seam bond rather than coming from a
     globally shared edge coloring).

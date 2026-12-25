@@ -228,7 +228,9 @@
     If $V$ is a partial isometry with initial projection $V^\dagger V=JJ^\dagger$ for an isometry $J$, then conjugation by $V$ preserves Hermiticity and positive semidefiniteness, contracts the Euclidean operator norm ($\|V^\dagger O V\|\le\|O\|$, and $\|V^\dagger U V\|\le 1$ for unitary $U$), preserves idempotence of pushforward projections $VP V^\dagger$ whenever $V^\dagger V=I$, and pulls any complete positive binary measurement $\{E_1,E_0\}$ back to a complete positive binary measurement $\{V^\dagger E_1 V, I-V^\dagger E_1 V\}$.
     For a sitewise product map $V=\bigotimes_e m_e$ and a regional operator $O=B_S\otimes I_{S^c}$ on a finite region $S$:
     \begin{enumerate}
-        \item if $m_e^\dagger m_e=J_eJ_e^\dagger$ with $J_e$ isometric for every $e\notin S$, then $(V^\dagger O V)\ket{\psi}=\bigl(((\bigotimes_{e\in S} m_e)^\dagger B_S (\bigotimes_{e\in S} m_e))\otimes I_{S^c}\bigr)\ket{\psi}$ for every $\ket{\psi}\in\operatorname{ran}(\bigotimes_e J_e)$;
+        \item if $m_e^\dagger m_e=J_eJ_e^\dagger$ with $J_e$ isometric for every $e\notin S$, then
+              \[ (V^\dagger O V)\ket{\psi}=\Bigl(\bigl(\bigotimes_{e\in S} m_e\bigr)^\dagger B_S \bigl(\bigotimes_{e\in S} m_e\bigr)\otimes I_{S^c}\Bigr)\ket{\psi} \]
+              for every $\ket{\psi}\in\operatorname{ran}(\bigotimes_e J_e)$;
         \item if $m_e$ is isometric for every $e\notin S$, the same identity holds globally as an operator equality;
         \item in particular, for the torus semi-regular bond map of Definition~\ref{def:peps_torus_semiregular_bond_map} and every isometric extension $\mathcal{T}$ of Lemma~\ref{thm:peps_torus_semiregular_isometric_extension}, regional operator pullback preserves operator norms, Hermiticity, positivity, unitary contraction, pushforward projections, exact overlaps, and regional locality (\cite{Schuch2010PEPS}, Section~7, lines 2977--3019).
     \end{enumerate}
