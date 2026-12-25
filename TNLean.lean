@@ -1682,6 +1682,7 @@ public import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
 public import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
 public import TNLean.MPS.ParentHamiltonian.Deformation.BlockIsometricDeformationSymmetry
+public import TNLean.MPS.ParentHamiltonian.Deformation.ContinuousSymmetryUnbroken
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
@@ -2836,6 +2837,7 @@ public import TNLean.PEPS.Examples.Multigraph
 public import TNLean.PEPS.Examples.Multigraph.HoneycombBrickWall
 public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
 public import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
+public import TNLean.PEPS.Examples.MultiplicityInterpolation
 public import TNLean.PEPS.Examples.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
