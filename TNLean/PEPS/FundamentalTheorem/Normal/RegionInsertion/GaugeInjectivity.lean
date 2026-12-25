@@ -13,7 +13,7 @@ public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoef
 # Region-blocked injectivity is preserved by a gauge
 
 This file begins the gauge-absorbed analogue of the rectangle injectivity used in the final
-comparison of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, proof of Theorem 3,
+comparison of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 4, proof of Theorem 3,
 lines 1519--1571 of `Papers/1804.04964/paper_normal.tex`).
 
 The region comparison `regionComplement_comparison` consumes blocked-tensor injectivity of the
@@ -33,7 +33,7 @@ factor (a boundary edge); an edge with no endpoint in `R` contributes nothing.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -61,7 +61,7 @@ analogue of the vertex-wise local configurations used in the closed-state cancel
 edge incident to `w`.  The two endpoints of an interior edge of `R` may carry different
 indices; the per-edge gauge contraction glues them.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 abbrev RegionLocalConfig (B : Tensor G d) (R : Finset V) : Type _ :=
   (w : {w : V // w ∈ R}) → (ie : IncidentEdge G w.val) → Fin (B.bondDim ie.val)
@@ -140,7 +140,7 @@ and `(X_f⁻¹)ᵀ` when it is the right one (per the orientation convention of 
 
 /-- The surviving gauge matrix on a boundary edge of `R`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 noncomputable def regionBoundaryGauge (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
@@ -181,7 +181,7 @@ gauge-matrix factor on each half-edge of the region.
 This is the region-restricted analogue of the vertex-wise expansion used in the closed-state
 gauge cancellation.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 lemma prod_gaugeVertex_region_eq_sum_local (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
@@ -227,7 +227,7 @@ noncomputable def regionGaugeFactor (B : Tensor G d)
 vertices of `R` of the gauge factors on their incident half-edges is the product over all
 edges of the two endpoint contributions `regionGaugeFactor`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 lemma prod_region_edgeGauge_eq_prod_factor (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
@@ -294,7 +294,7 @@ global virtual configurations pinned to `bdry` on the boundary edges of `R` fact
 the pinned boundary factors times, for each non-boundary edge, the sum of its factor over
 the free label.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem sum_boundaryFiber_prod_edge (B : Tensor G d) (R : Finset V)
     (bdry : RegionBoundaryConfig (G := G) B R)
@@ -375,7 +375,7 @@ omit [Fintype V] in
 /-- On a boundary edge of `R`, the per-edge gauge factor is the surviving boundary gauge
 entry coupling the outer label to the in-region boundary reading.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionGaugeFactor_boundary (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
@@ -448,7 +448,7 @@ open scoped Classical in
 an interior edge of `R` the gauge and its inverse contract to the gluing delta of the two
 endpoint readings, on an edge disjoint from `R` the sum counts the bond dimension.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem sum_regionGaugeFactor_nonboundary (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
@@ -525,7 +525,7 @@ open scoped Classical in
 per-edge contractions multiply to the bond-dimension product over the edges not incident to
 `R` when the region-local configuration is consistent, and to zero otherwise.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem prod_regionEdgeContraction (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R) :
@@ -707,7 +707,7 @@ global virtual configuration over all global configurations equals the bond-dime
 product over the edges not incident to `R` times the sum over consistent region-local
 configurations.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem sum_regionLocalOfGlobal_fiber_collapse (B : Tensor G d) (R : Finset V)
     (g : RegionLocalConfig (G := G) B R → ℂ) :
@@ -750,7 +750,7 @@ open scoped Classical in
 weight of `applyGauge B X` is the sum, over global virtual configurations of `B`, of the
 surviving boundary gauge entries times the region vertex product of `B`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_applyGauge_eq_globalSum (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)

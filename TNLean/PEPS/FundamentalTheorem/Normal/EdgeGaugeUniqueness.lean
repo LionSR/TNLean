@@ -14,7 +14,7 @@ import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
 # Uniqueness of the gauge on an edge up to a scalar
 
 This file proves that the edge gauges in the normal PEPS Fundamental Theorem are unique up to a
-multiplicative constant (arXiv:1804.04964, Section 3, Theorem 3, line 1471, and the theorem
+multiplicative constant (arXiv:1804.04964, Section 4, Theorem 3, line 1471, and the theorem
 labelled `normal`, lines 1576--1583 of `Papers/1804.04964/paper_normal.tex`), on an arbitrary
 finite simple graph.
 
@@ -57,7 +57,7 @@ attribute [local irreducible] gaugeVertex
 if `W' = c · W` entrywise, then `W'⁻¹ = c⁻¹ · W⁻¹` entrywise.  The candidate
 `c⁻¹ · W⁻¹` is a two-sided inverse of `W'`, and the matrix inverse is unique.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3 (the scalar bookkeeping behind the
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3 (the scalar bookkeeping behind the
 uniqueness clause, line 1471 of `Papers/1804.04964/paper_normal.tex`). -/
 theorem gl_inv_coe_smul {n : ℕ} {W W' : GL (Fin n) ℂ} {c : ℂˣ}
     (h : (W' : Matrix (Fin n) (Fin n) ℂ) = (c : ℂ) • (W : Matrix (Fin n) (Fin n) ℂ)) :
@@ -128,7 +128,7 @@ omit [Fintype V] in
 /-- The orientation-adapted absorbing gauge is an involution: absorbing twice returns the
 original gauge.  Both branches are involutions — the packaged transpose and the group inverse.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem absorbedBoundaryGauge_absorbedBoundaryGauge (B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
@@ -153,7 +153,7 @@ bridge `regionInsertedCoeff_applyGauge` exposes the boundary conjugation, and th
 reconciliation `regionEdgeOrient_absorbedBoundaryGauge`, read through the involution of the
 absorbing adaptation, rewrites it as conjugation by `absorbedBoundaryGauge B R f (X f.1)`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionConjIdentity_of_edgeAbsorbed (A B : Tensor G d) (hbd : A.bondDim = B.bondDim)
     (X : (g : Edge G) → GL (Fin (B.bondDim g)) ℂ)
@@ -303,7 +303,7 @@ open scoped Classical in
 If `A_v = c_v · (gauge action of B at v)` at every vertex with `∏ v, c v = 1`, then inserting
 `N` on an edge of `A` matches inserting the reindexed `N` on the same edge of `applyGauge B X`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1471 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1471 of
 `Papers/1804.04964/paper_normal.tex` (the relation `B = λ · (X, Y)A` with `λ^{n·m} = 1`). -/
 theorem edgeAbsorbed_of_perVertex
     (A B : Tensor G d) (hbond : A.bondDim = B.bondDim)

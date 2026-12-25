@@ -13,7 +13,7 @@ public import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
 This file completes `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup`: from the blue
 and complement fiber-collapse factorizations over a bare `ThreeBlockGeometry`, it
 re-derives the source's two-step inverse application of Lemma `injective_union`
-(arXiv:1804.04964, Section 3, lines 1324--1400 of
+(arXiv:1804.04964, Section 4, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`) and specializes it to the disjoint two-region
 union lemma `regionBlockedTensorInjective_union_disjoint`, the source-faithful
 statement assuming injectivity of the two unioned regions only.
@@ -21,7 +21,7 @@ statement assuming injectivity of the two unioned regions only.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -110,7 +110,7 @@ This is the structural identity isolating the host residual configuration from t
 blue and complement coupling data: a global configuration's host residual is determined
 by its blue and complement residuals.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.regionBoundaryLabel_host_eq_hostLabelFrom
     (q : VirtualConfig A) :
@@ -148,7 +148,7 @@ and applying the blue smul-factorization
 the complement-coupling combination of the blue blocked-region weights; the blue
 block's chosen left inverse then reads off the complement coupling row.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.complCoeff_combination_eq_zero
     (hblue : RegionBlockedTensorInjective (G := G) A g.blue)
@@ -475,7 +475,7 @@ collapsing each group through the per-fiber identity
 combination of complement blocked-region weights with the prescribed indicator
 coefficients.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq
     (bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red))
@@ -545,7 +545,7 @@ open scoped Classical in
 host boundary configuration `bdry` is the host boundary label of some global virtual
 configuration: read `bdry` on the host boundary edges and an arbitrary index elsewhere.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.exists_regionBoundaryLabel_host_eq
     (bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red))
@@ -580,7 +580,7 @@ boundary configuration realized by a global configuration, the host residual coe
 reconstructed from them to vanish. Surjectivity of the host boundary label
 (`exists_regionBoundaryLabel_host_eq`) makes every host residual realized, so `c = 0`.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.regionBlockedTensorInjective_union
     (hblue : RegionBlockedTensorInjective (G := G) A g.blue)
@@ -644,7 +644,7 @@ the other two, is blocked-tensor injective. This applies
 `regionBlockedTensorInjective_union` to the geometry and to its two cyclic
 rotations.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.regionBlockedTensorInjective_compl
     (hred : RegionBlockedTensorInjective (G := G) A g.red)
@@ -668,7 +668,7 @@ disjoint regions, with neither the red block's injectivity nor a distinguished e
 /-- The three-block geometry of two disjoint regions `S`, `T`: the blue block is `S`,
 the complement block is `T`, and the red block is the set complement of their union.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def twoRegionGeometry (S T : Finset V) (hST : Disjoint S T) : ThreeBlockGeometry V where
   red := Finset.univ \ (S ∪ T)
@@ -715,7 +715,7 @@ source-faithful statement of Lemma `injective_union`: it assumes injectivity of 
 two unioned regions only, with no injectivity hypothesis on the complement and no
 distinguished edge.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_union_disjoint
     {S T : Finset V} (hST : Disjoint S T)

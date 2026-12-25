@@ -32,7 +32,7 @@ external indices.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Theorem 3
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Theorem 3
   and the theorem labelled `normal`, lines 1407--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -61,7 +61,7 @@ physical leg. -/
 crossing the boundary of `R`, with a one-point external boundary and the region
 physical configuration as physical leg.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`, where each blocked region is compared as
 an injective block. -/
 noncomputable def regionTwoBlock (A : Tensor G d) (R : Finset V) :

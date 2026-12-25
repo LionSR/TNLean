@@ -19,7 +19,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 # The unconditional normal PEPS Fundamental Theorem on the open square lattice
 
 This file assembles the unconditional interior form of the normal PEPS Fundamental Theorem on
-the finite **open** `width × height` square lattice (arXiv:1804.04964, Section 3, Theorem 3,
+the finite **open** `width × height` square lattice (arXiv:1804.04964, Section 4, Theorem 3,
 lines 1449--1571 of `Papers/1804.04964/paper_normal.tex`): from the source hypotheses alone ---
 two normal tensors with the rectangular-injectivity hypotheses
 (`IsNormalSquareLatticeRectanglePEPS`), matched bond dimensions, and the same state --- it
@@ -76,7 +76,7 @@ margins.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, Theorem 3, lines 1449--1571 of
+  generating the same state*, arXiv:1804.04964, Section 4, Theorem 3, lines 1449--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -112,7 +112,7 @@ tensor.
 
 The field `bondDim_pos` is the nonzero virtual-space convention of the module docstring.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1453--1454 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1453--1454 of
 `Papers/1804.04964/paper_normal.tex` ("two normal 2D PEPS tensors such that every `2 × 3`
 and `3 × 2` region is injective"), with normality as defined at line 1318. -/
 structure IsNormalSquareLatticeRectanglePEPS (A : Tensor (squareLatticeGraph width height) d) :
@@ -128,7 +128,7 @@ region-injectivity predicate that is closed under unions and holds on the source
 admits three injective regions partitioning the lattice, whose first two meet along that edge
 only. The horizontal frame has offset `(x-1, y-2)` and the vertical frame `(x-2, y-1)`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem exists_blockingData_of_normalSquareInteriorEdge
     {κ : RegionInjectivityData (SquareLatticeVertex width height)}
@@ -242,7 +242,7 @@ distinct vertices are not asserted equal (no `λ^{n·m} = 1`); see the module do
 The source's Theorem 3 obtains the single `λ` from translation invariance, which
 the open coordinate lattice does not encode.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1449--1571 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1449--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalSquarePEPS_unconditional
     (A B : Tensor (squareLatticeGraph width height) d)

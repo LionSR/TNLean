@@ -11,7 +11,7 @@ public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 # The general union-of-injective-regions lemma for normal PEPS
 
 This file proves the union lemma of the normal PEPS Fundamental Theorem
-(arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+(arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`) in its source-faithful generality: for two
 disjoint finite regions whose blocked tensors are injective, the blocked tensor of
 their union is injective. The earlier
@@ -38,7 +38,7 @@ boundary label (positive bond dimensions) makes every residual realized.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -57,7 +57,7 @@ variable {A : Tensor G d}
 /-- A geometry of three pairwise-disjoint finite regions covering the vertex set.
 
 This carries only the set-theoretic data of the four-region decomposition used by
-the source union-of-injective-regions lemma (arXiv:1804.04964, Section 3, Lemma
+the source union-of-injective-regions lemma (arXiv:1804.04964, Section 4, Lemma
 `injective_union`, lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`): the
 blocks `red`, `blue`, `complement` are disjoint and cover `V`. There is no
 injectivity hypothesis on any block and no distinguished edge; the host block
@@ -83,7 +83,7 @@ variable (g : ThreeBlockGeometry V)
 
 omit [LinearOrder V] in
 /-- A vertex outside the red and blue blocks lies in the complementary block.
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400. -/
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400. -/
 theorem ThreeBlockGeometry.mem_complement_of_notMem {w : V} (hr : w ∉ g.red)
     (hb : w ∉ g.blue) : w ∈ g.complement := by
   have hw : w ∈ g.red ∪ g.blue ∪ g.complement := g.cover_univ ▸ Finset.mem_univ w
@@ -92,7 +92,7 @@ theorem ThreeBlockGeometry.mem_complement_of_notMem {w : V} (hr : w ∉ g.red)
 omit [LinearOrder V] in
 /-- A vertex lies in the complementary block exactly when it lies outside the red and
 blue blocks.
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400. -/
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400. -/
 theorem ThreeBlockGeometry.mem_complement_iff {w : V} :
     w ∈ g.complement ↔ w ∉ g.red ∧ w ∉ g.blue :=
   ⟨fun hc => ⟨fun hr => Finset.disjoint_left.mp g.red_disjoint_complement hr hc,
@@ -103,7 +103,7 @@ omit [LinearOrder V] in
 /-- The set complement of the red block is the disjoint union of the blue and
 complement blocks.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.sdiff_red_eq_blue_union_complement :
     Finset.univ \ g.red = g.blue ∪ g.complement := by
@@ -122,7 +122,7 @@ theorem ThreeBlockGeometry.sdiff_red_eq_blue_union_complement :
 a complement physical leg: a vertex `w ∉ red` lies in `blue` (read `σblue`) or in
 `complement` (read `σcompl`).
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def ThreeBlockGeometry.complPhysical
     (σblue : RegionPhysicalConfig (V := V) (d := d) g.blue)
@@ -152,7 +152,7 @@ omit [LinearOrder V] in
 blue/complement physical leg, factors as the blue product times the complement
 product.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.prod_sdiff_red_eq_blue_mul_complement
     (σblue : RegionPhysicalConfig (V := V) (d := d) g.blue)
@@ -217,7 +217,7 @@ theorem ThreeBlockGeometry.prod_sdiff_red_eq_blue_mul_complement
 leg unfolds to the single constrained sum of the blue product times the complement
 product.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem ThreeBlockGeometry.regionBlockedWeight_complPhysical_eq
     (bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red))

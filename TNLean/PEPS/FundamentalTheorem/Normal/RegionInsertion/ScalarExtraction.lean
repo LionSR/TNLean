@@ -14,7 +14,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 # The inserted-site scalar extraction for the normal PEPS Fundamental Theorem
 
 This file performs the scalar-extraction step of the normal PEPS Fundamental
-Theorem's final comparison (arXiv:1804.04964, Section 3, proof of Theorem 3,
+Theorem's final comparison (arXiv:1804.04964, Section 4, proof of Theorem 3,
 lines 1544--1571 of `Papers/1804.04964/paper_normal.tex`).
 
 Throughout, `B'` abbreviates the gauged tensor, which the source writes with a
@@ -40,7 +40,7 @@ not.  Linear independence of `B'`'s `R`-blocked family therefore separates the
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1544--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -132,7 +132,7 @@ the inserted-site tensor against the multiplicity-scaled residual) with
 `insertOuterBondProd_smul_insertResidual_eq` (which collapses that scaled residual to
 the bridge-label blocked weight on consistent configurations).
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem insertOuterBondProd_smul_regionBlockedWeight_insert_eq_bridge (A : Tensor G d)
     (R : Finset V) {v : V} (hv : v ∉ R)
@@ -205,7 +205,7 @@ the consistent `η`.  The consistent local configurations inject into their brid
 labels (`localConfig_eq_of_insertConsistent`), so linear independence separates the
 combination to a single term, forcing `c_R · A_v(η) = c_S · C_v(η)`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem component_eq_of_regionProportional (A Btilde : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R) (hbd : A.bondDim = Btilde.bondDim)
@@ -307,7 +307,7 @@ The proportionalities are fed to `component_eq_of_regionProportional`; the reind
 inserted-site tensor of `applyGauge B X` is the gauge action `gaugeVertex B X v` at
 `v` by `reindexTensor_component` and `applyGauge`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1544--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1544--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem component_eq_gaugeVertex_of_twoBlockProportional (A B : Tensor G d) (R : Finset V)
     {v : V} (hv : v ∉ R) (hbd : A.bondDim = B.bondDim)

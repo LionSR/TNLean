@@ -12,7 +12,7 @@ public import TNLean.PEPS.Injectivity.Region.DisjointUnion
 # The overlapping union lemma: the P₀-outer bridge and the closure
 
 This file supplies the final sub-step of the source's overlapping union-of-injective-regions
-lemma of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, Lemma
+lemma of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 4, Lemma
 `injective_union`, lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`) and assembles
 the full overlapping union theorem `regionBlockedTensorInjective_union_overlap`.
 
@@ -34,7 +34,7 @@ the same weights, so it vanishes by `overlap_firstStrip`.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
