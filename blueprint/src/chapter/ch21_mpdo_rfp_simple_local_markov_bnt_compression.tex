@@ -18,11 +18,11 @@ strong subadditivity for a normalized three-site reduced state.
     \leanok
     For a three-site density operator $\rho_{ABC}$, the local $\eta$-structure
     is the quantum Markov decomposition on the middle subsystem $B$ produced by
-    equality in strong subadditivity. Concretely, after a unitary change of
-    basis on $B$, one has a finite direct-sum decomposition
+    equality in strong subadditivity: after a unitary change of basis on $B$, one
+    has a finite direct-sum decomposition
     \begin{tnmath}
         \[ B = \bigoplus_k(b_1^{(k)}\otimes b_2^{(k)}), \qquad
-            \rho_{ABC} = \bigoplus_k \rho_{A b_1}^{(k)}\otimes\rho_{b_2 C}^{(k)}
+            \rho_{ABC}
             = \bigoplus_k\;\tn[gap=1.4]{ \rho_{A b_1}^{(k)} : up_1=A, up_2=b_1 & & \rho_{b_2 C}^{(k)} : up_1=b_2, up_2=C & }. \]
     \end{tnmath}
 \end{definition}
@@ -38,9 +38,8 @@ strong subadditivity for a normalized three-site reduced state.
     its $k$-th summand. Following
     \cite[Appendix~C.2, lines~1364--1368]{Cirac2016MPDO_arXiv}, where the
     unitary $U_B$ implements the basis change of
-    \cite[Appendix~C.2, lines~1437--1440]{Cirac2016MPDO_arXiv}, define the
-    sector projectors in the original physical basis by
-    $Q_k=U_B^*E_kU_B$.
+    \cite[Appendix~C.2, lines~1437--1440]{Cirac2016MPDO_arXiv}, the sector
+    projectors in the original physical basis are $Q_k=U_B^*E_kU_B$.
 \end{definition}
 
 \begin{lemma}[Resolution of the identity by Hayashi-sector projections]
@@ -56,40 +55,14 @@ strong subadditivity for a normalized three-site reduced state.
     \cite[Appendix~C.2, lines~1693--1697]{Cirac2016MPDO_arXiv}, each $Q_k$ is
     an orthogonal projection, distinct summands are mutually orthogonal, and
     the family resolves the identity:
-    \begin{align}
-        Q_kQ_\ell  & =0 \quad\text{if } k\ne\ell,
-        \notag                                    \\
-        \sum_k Q_k & =\Id.
-        \notag
-    \end{align}
+    \[ Q_kQ_\ell=0 \quad\text{if } k\ne\ell, \qquad \sum_k Q_k=\Id. \]
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:mpdo_hayashi_sector_projection}
-    The coordinate projections satisfy
-    \begin{align}
-        E_k^*      & =E_k,
-        \notag             \\
-        E_k^2      & =E_k,
-        \notag             \\
-        \sum_k E_k & =\Id.
-        \notag
-    \end{align}
-    Reindexing the direct sum and conjugating by $U_B$ preserve these
-    identities. Hence each $Q_k=U_B^*E_kU_B$ is a star projection and
-    therefore an orthogonal projection, while
-    $\sum_k Q_k=U_B^*(\sum_kE_k)U_B=\Id$. Finally, multiplying the resolution
-    on both sides by $Q_k$ gives
-    \begin{align}
-        \sum_\ell Q_kQ_\ell Q_k & =Q_k,
-        \notag                                                      \\
-        Q_kQ_\ell Q_k           & =(Q_\ell Q_k)^*(Q_\ell Q_k)\geq0.
-        \notag
-    \end{align}
-    The $\ell=k$ term already equals $Q_k$, so every term with $\ell\ne k$
-    vanishes. Thus $(Q_\ell Q_k)^*(Q_\ell Q_k)=0$, hence
-    $Q_\ell Q_k=0$. Taking adjoints gives $Q_kQ_\ell=0$ for $\ell\ne k$.
+    The coordinate projections satisfy these identities, and conjugation by the
+    unitary $U_B$ preserves them.
 \end{proof}
 
 \begin{definition}[Markov factors of a simultaneous inverse]
@@ -101,18 +74,16 @@ strong subadditivity for a normalized three-site reduced state.
     Let $C_x$ and $C_y$ be two rows of a simultaneous left inverse, and
     choose a Hayashi decomposition of the three-site operator. Following the
     projected contraction of~\cite[Appendix~C.2, lines~1719--1725]{Cirac2016MPDO_arXiv},
-    in its $k$-th Markov sector set
+    let, in its $k$-th Markov sector and with a heavy leg for a pair of a ket and a
+    bra index,
     \begin{tnmath}
-        \begin{align*}
+        \[
             A_x^{(k)}(l,l')
-             & = \sum_{i_1,j_1} C_{x,(i_1,j_1)} \rho_{A b_1;(i_1,l),(j_1,l')}^{(k)}
-            = \tn[gap=1.8]{ C_x & \\ \rho_{A b_1}^{(k)} : up[heavy], down=none, up_2=(l{,}l') & }, \\
+            = \tn[gap=1.8]{ C_x & \\ \rho_{A b_1}^{(k)} : up[heavy], down=none, up_2=(l{,}l') & }, \qquad
             B_y^{(k)}(r,r')
-             & = \sum_{i_3,j_3} C_{y,(i_3,j_3)} \rho_{b_2 C;(r,i_3),(r',j_3)}^{(k)}
             = \tn[gap=1.8]{ & C_y \\ \rho_{b_2 C}^{(k)} : up[heavy], down=none, up_1=(r{,}r') & }.
-        \end{align*}
+        \]
     \end{tnmath}
-    A heavy leg stands for a pair of a ket and a bra index.
 \end{definition}
 
 \begin{lemma}[Outer inverse contraction in Markov coordinates]
@@ -136,19 +107,15 @@ strong subadditivity for a normalized three-site reduced state.
         \end{cases}
         \notag
     \end{align}
-    In particular, the probability $p_k$ remains explicit. This identity
-    requires neither a nonvanishing condition on $p_k$ nor assumptions of
-    saturated area law or zero correlation length.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the two matrix products and the outer inverse contraction, the
-    Hayashi block decomposition makes the middle-site contraction zero for
-    $k\ne k'$. For $k=k'$, the remaining four outer sums separate into the
-    product defining $A_x^{(k)}$ and $B_y^{(k)}$, with the common factor $p_k$:
+    Expand $\Gamma_{x,y}$ by the Hayashi block decomposition. For $k\ne k'$ the
+    middle site gives zero, and for $k=k'$ the two inverse rows meet different
+    factors:
     \begin{tnmath}
-        \[ {[U_B\Gamma_{x,y}U_B^\dagger]}_{(k,l,r),(k,l',r')}
-            = p_k\;\tn[gap=1.8]{ C_x & \\ \rho_{A b_1}^{(k)} : up[heavy], down=none, up_2=(l{,}l') & }\;\tn[gap=1.8]{ & C_y \\ \rho_{b_2 C}^{(k)} : up[heavy], down=none, up_1=(r{,}r') & } \]
+        \[ p_k\;\tn[gap=1.8]{ C_x & \\ \rho_{A b_1}^{(k)} : up[heavy], down=none, up_2=(l{,}l') & }\;\tn[gap=1.8]{ & C_y \\ \rho_{b_2 C}^{(k)} : up[heavy], down=none, up_1=(r{,}r') & }
+            = p_kA_x^{(k)}(l,l')B_y^{(k)}(r,r') \]
     \end{tnmath}
 \end{proof}
 
@@ -158,9 +125,8 @@ strong subadditivity for a normalized three-site reduced state.
     \leanok
     \uses{thm:mpdo_bnt_three_site_outer_inverse_collapse,thm:mpdo_bnt_outer_inverse_markov_block}
     Let $x=(s,\alpha_1,\beta_1)$ and
-    $y=(t,\alpha_3,\beta_3)$. Comparing the two expressions for the same
-    outer inverse contraction gives the entrywise identity of~\cite[Appendix~C.2, lines~1719--1732]{Cirac2016MPDO_arXiv}
-    (retaining both the normal-sector and Markov-sector off-diagonal entries):
+    $y=(t,\alpha_3,\beta_3)$. As in
+    \cite[Appendix~C.2, lines~1719--1732]{Cirac2016MPDO_arXiv},
     \begin{align}
          &
         \begin{cases}
@@ -187,12 +153,9 @@ strong subadditivity for a normalized three-site reduced state.
 \end{lemma}
 
 \begin{proof}\leanok
-    The preceding theorem identifies the left side with the transformed outer
-    inverse contraction. The collapse theorem identifies the contraction
-    with zero when $s\ne t$ and with
-    ${(R_s)}_{\beta_3,\alpha_1}
-        \kappa^{(s)}_{\beta_1,\alpha_3}$ when $s=t$.
-    Conjugating this matrix by $U_B$ gives the right side.
+    Both sides are the entries of $U_B\Gamma_{x,y}U_B^\dagger$: the left by
+    Lemma~\ref{thm:mpdo_bnt_outer_inverse_markov_block}, the right by
+    Lemma~\ref{thm:mpdo_bnt_three_site_outer_inverse_collapse}.
 \end{proof}
 
 \begin{lemma}[Off-diagonal Markov blocks of a BNT sector]
@@ -207,19 +170,12 @@ strong subadditivity for a normalized three-site reduced state.
     {Cirac2016MPDO_arXiv}, each physical slice of the $s$-th normal tensor is
     block diagonal in the Markov decomposition: for every $\beta_1,\alpha_3$
     and every pair of distinct Markov sectors $k\ne k'$,
-    \begin{align}
-        [U_B\kappa^{(s)}_{\beta_1,\alpha_3}U_B^\dagger]_
-        {(k,l,r),(k',l',r')}
-         & =0.
-        \notag
-    \end{align}
+    \[ [U_B\kappa^{(s)}_{\beta_1,\alpha_3}U_B^\dagger]_ {(k,l,r),(k',l',r')} =0. \]
 \end{lemma}
 
 \begin{proof}\leanok
-    Evaluating the entrywise BNT--Markov identity at equal normal-sector
-    labels and distinct Markov-sector labels makes the left side vanish while
-    the right side equals the selected closing entry times the displayed
-    block; cancelling the nonzero closing entry gives the claim.
+    In Lemma~\ref{thm:mpdo_bnt_markov_key_formula} with $s=t$ and $k\ne k'$ the
+    left side vanishes; divide the right side by the nonzero closing entry.
 \end{proof}
 
 \begin{definition}[Diagonal BNT block in a Markov sector]
@@ -229,7 +185,7 @@ strong subadditivity for a normalized three-site reduced state.
     \leanok
     For a normal sector $s$ and a Markov sector $k$, let
     \begin{tnmath}
-        \[ O_s^{(k)}(\beta,\alpha) = [U_B\kappa^{(s)}_{\beta,\alpha}U_B^\dagger]_{k,k}
+        \[ O_s^{(k)}(\beta,\alpha)
             = \Bigl[\;\tn{ U_B \\ \mathcal K_s : left=\beta, right=\alpha \\ U_B^\dagger }\;\Bigr]_{k,k}. \]
     \end{tnmath}
     The assertion $O_s^{(k)}\ne0$ means that this block is nonzero for at
@@ -249,11 +205,10 @@ strong subadditivity for a normalized three-site reduced state.
 \end{lemma}
 
 \begin{proof}\leanok
-    For nonzero diagonal entries of the trace-one left and right states in
-    sector $k$, the corresponding diagonal entry of the Hayashi
-    decomposition is nonzero because $p_k\ne0$. Expanding the same entry by
-    the three-site normal-sector family therefore leaves at least one nonzero
-    summand, whose middle tensor has $O_s^{(k)}\ne0$.
+    Take nonzero diagonal entries of the trace-one left and right states in sector
+    $k$. The corresponding diagonal entry of the Hayashi decomposition is nonzero
+    because $p_k\ne0$. In its expansion by the three-site normal-sector family some
+    summand is nonzero, and its middle tensor has $O_s^{(k)}\ne0$.
 \end{proof}
 
 \begin{lemma}[Uniqueness from nonzero closing matrices]
@@ -266,20 +221,18 @@ strong subadditivity for a normalized three-site reduced state.
     $p_k\ne0$, there is a unique normal sector $j_k$ for which
     $O_{j_k}^{(k)}\ne0$.
 
-    This is the cancellation argument in equation~\textup{QkKjs}. The
-    stated nonzero-closing-matrix condition isolates the step obtained in the
-    source from simplicity and the common-weight choice at
-    \cite[Appendix~C.2, lines~1714--1718]{Cirac2016MPDO_arXiv}. Its derivation
-    from those preceding hypotheses is
+    This is the cancellation argument in equation~\textup{QkKjs}. The closing
+    matrices are nonzero under the hypotheses of
+    \cite[Appendix~C.2, lines~1714--1718]{Cirac2016MPDO_arXiv} by
     Lemma~\ref{thm:mpdo_normalized_three_site_bnt_family_closure}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Assume that sectors $s\ne t$ both have nonzero $k$-blocks. A diagonal
-    instance of the BNT--Markov identity for $s$ gives a nonzero left factor.
-    A mixed instance with normal-sector labels $s,t$ forces the right factor
-    selected from $t$ to vanish. A diagonal instance for $t$ then has zero
-    left-hand side and a nonzero right-hand side, a contradiction.
+    Suppose sectors $s\ne t$ both have nonzero $k$-blocks, and use
+    Lemma~\ref{thm:mpdo_bnt_markov_key_formula}. Its diagonal instance for $s$ gives
+    a nonzero left factor $A_x^{(k)}(l,l')$. The mixed instance for $s,t$ then
+    forces the right factor $B_y^{(k)}(r,r')$ selected from $t$ to vanish, so the
+    diagonal instance for $t$ has left-hand side zero and right-hand side nonzero.
 \end{proof}
 
 \begin{definition}[Normal-sector projections on the active support]
@@ -292,14 +245,10 @@ strong subadditivity for a normalized three-site reduced state.
     Lemma~\ref{thm:mpdo_bnt_markov_label_unique_nonzero_closing}, restricting
     equation~\textup{Pis} to the positive-weight Markov support retained here
     defines
-    \begin{align}
-        P_s
-         & =\sum_{\substack{k:p_k\ne0 \\j_k=s}}Q_k,
-        \notag                        \\
-        P_{\mathrm{act}}
-         & =\sum_{k:p_k\ne0}Q_k.
-        \notag
-    \end{align}
+    \[
+        P_s=\sum_{\substack{k:p_k\ne0 \\j_k=s}}Q_k,
+        \qquad P_{\mathrm{act}}=\sum_{k:p_k\ne0}Q_k.
+    \]
 \end{definition}
 
 \begin{lemma}[Orthogonality and resolution on the active support]
@@ -314,9 +263,8 @@ strong subadditivity for a normalized three-site reduced state.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each $P_s$ is a sum of mutually orthogonal Markov-sector projections.
-    Distinct labels have disjoint sums. Finally, summing over $s$ counts each
-    positive-weight Markov sector exactly once.
+    The $Q_k$ are mutually orthogonal projections, and each positive-weight Markov
+    sector has exactly one label $s$.
 \end{proof}
 
 \begin{lemma}[SAL and arbitrary-cut equality in strong subadditivity]
@@ -332,10 +280,9 @@ strong subadditivity for a normalized three-site reduced state.
     Let $1\leq m\leq\lfloor N/2\rfloor$, and divide the chain into four
     consecutive regions $A,B,C,D$ of lengths $m-1,1,N-m-1,1$. If the tensor
     saturates the area law, then its marginal on $ABC$ satisfies
-    $S(ABC)+S(B)=S(AB)+S(BC)$. Indeed, this is the entropy form of
-    $I_1=I_m$. Taking $m=2$ gives the regions of lengths $1,1,N-3$, and then
-    taking $N=4$ shows that the three-site reduced state of the four-site
-    chain satisfies equality in strong subadditivity.
+    $S(ABC)+S(B)=S(AB)+S(BC)$, which is $I_1=I_m$. For $m=2$ the regions have
+    lengths $1,1,N-3$; for $N=4$ this is equality in strong subadditivity for the
+    three-site reduced state of the four-site chain.
 
     Conversely, suppose the tensor generates positive semidefinite periodic
     operators and their traces are nonzero at every positive chain length.
@@ -378,11 +325,9 @@ strong subadditivity for a normalized three-site reduced state.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_sal_ssa_equality}
-    The quantum Markov decomposition gives equality in strong subadditivity
-    at every admissible cut:
-    $S(\rho_{ABC})+S(\rho_B)=S(\rho_{AB})+S(\rho_{BC})$.
-    These equalities at every admissible cut imply saturation of the area law
-    by Lemma~\ref{thm:mpdo_sal_ssa_equality}.
+    The decomposition gives
+    $S(\rho_{ABC})+S(\rho_B)=S(\rho_{AB})+S(\rho_{BC})$ at every admissible cut;
+    apply Lemma~\ref{thm:mpdo_sal_ssa_equality}.
 \end{proof}
 
 \begin{lemma}[SAL implies local $\eta$-structure]
@@ -398,11 +343,10 @@ strong subadditivity for a normalized three-site reduced state.
 
 \begin{proof}
     \leanok
-    This follows from the characterization of states saturating strong
-    subadditivity~\cite{Hayden2004Structure}. Petz recovery with a product
-    reference and the Koashi--Imoto decomposition yield the direct-sum
-    decomposition into tensor products on the middle system, giving the local
-    $\eta$-structure of Definition~\ref{def:mpdo_eta_structure}.
+    This is the characterization of states saturating strong
+    subadditivity~\cite{Hayden2004Structure}: Petz recovery with a product
+    reference and the Koashi--Imoto decomposition yield the direct sum of tensor
+    products on the middle system.
 \end{proof}
 
 \begin{lemma}[Partial trace along a right tensor factor]
@@ -414,20 +358,13 @@ strong subadditivity for a normalized three-site reduced state.
     \leanok
     Suppose that $C\simeq C'\otimes E$. The partial trace over $E$ is given
     entrywise by
-    \begin{align}
-        (\tr_E X)_{(a,c'),(a',d')}
-         & =\sum_e X_{(a,c',e),(a',d',e)}.
-        \notag
-    \end{align}
+    \[ (\tr_E X)_{(a,c'),(a',d')} =\sum_e X_{(a,c',e),(a',d',e)}. \]
     It preserves positivity and trace.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Reindexing $C$ as $C'\otimes E$ and applying the ordinary right partial
-    trace gives the displayed entry sum. Positivity follows by tracing a
-    positive matrix, and invariance of the full trace under reindexing gives
-    trace preservation.
+    This is the ordinary right partial trace after reindexing $C$ as $C'\otimes E$.
 \end{proof}
 
 \begin{lemma}[Right marginals preserve a quantum Markov decomposition]
@@ -437,32 +374,22 @@ strong subadditivity for a normalized three-site reduced state.
     \leanok
     \uses{lem:partial_trace_right_along}
     Suppose that $C\simeq C'\otimes E$ and
-    \begin{align}
-        \rho_{ABC}
-         & =\bigoplus_k p_k\rho_{A b_1}^{(k)}
-        \otimes\rho_{b_2 C}^{(k)}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \rho_{ABC} = \bigoplus_k p_k\;\tn[gap=1.4]{ \rho_{A b_1}^{(k)} : up_1=A, up_2=b_1 & & \rho_{b_2 C}^{(k)} : wide=3, up_1=b_2, up_2=C', up_3=E & & } \]
+    \end{tnmath}
     is a quantum Markov decomposition on $B$. Then the marginal
     $\rho_{ABC'}=\tr_E(\rho_{ABC})$ has the decomposition
-    \begin{align}
-        \rho_{ABC'}
-         & =\bigoplus_k p_k\rho_{A b_1}^{(k)}
-        \otimes\tr_E\!\left(\rho_{b_2 C}^{(k)}\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \rho_{ABC'} = \bigoplus_k p_k\;\tn[gap=1.4]{ \rho_{A b_1}^{(k)} : up_1=A, up_2=b_1 & & \rho_{b_2 C}^{(k)} : wide=3, up_1=b_2, up_2=C', up_3=@e, down_3=@e & & }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:partial_trace_right_along}
-    The middle-system decomposition, its unitary change of basis, and the
-    probabilities $p_k$ are unchanged. Partial trace preserves positivity and
-    trace, so each $\tr_E(\rho_{b_2 C}^{(k)})$ is a density operator. Applying
-    $\tr_E$ to the block-diagonal identity gives the displayed formula:
-    \begin{tnmath}
-        \[ \rho_{ABC'} = \bigoplus_k p_k\;\tn[gap=1.4]{ \rho_{A b_1}^{(k)} : up_1=A, up_2=b_1 & & \rho_{b_2 C}^{(k)} : wide=3, up_1=b_2, up_2=C', up_3=@e, down_3=@e & & } \]
-    \end{tnmath}
+    The unitary change of basis on $B$ and the probabilities $p_k$ are unchanged,
+    and partial trace preserves positivity and trace, so each
+    $\tr_E(\rho_{b_2 C}^{(k)})$ is a density operator.
 \end{proof}
 
 \begin{lemma}[Tracing a terminal block]
@@ -471,22 +398,19 @@ strong subadditivity for a normalized three-site reduced state.
     \leanok
     Let $a,b,c,N\in\mathbb N$ satisfy $a+b+c\leq N$. For configurations
     $u,v$ on the first $a+b$ sites,
-    \begin{align}
+    \[
         \sum_y \sigma_{a+b+c}^{(N)}(K)_
         {u\mathbin\Vert y,\,v\mathbin\Vert y}
-         & =\sigma_{a+b}^{(N)}(K)_{u,v},
-        \notag
-    \end{align}
+        =\sigma_{a+b}^{(N)}(K)_{u,v},
+    \]
     where the sum ranges over configurations on the last $c$ sites. The same
     identity holds after reindexing along an arithmetically equal block length.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Expanding both reduced states as partial traces of the normalized periodic
-    state, the left-hand side first traces the complement of the
-    $(a+b+c)$-site block and then its last $c$ sites; combining the two sums
-    gives the partial trace onto the first $a+b$ sites. Up to the normalization,
+    Tracing the complement of the first $a+b+c$ sites and then the last $c$ of them
+    is tracing the complement of the first $a+b$ sites. Up to the normalization,
     both sides are
     \begin{tnmath}
         \[ \tn[trace]{ K & \cdots & K & K : trace & \cdots & K : trace & K : trace & \cdots & K : trace \\
@@ -510,32 +434,15 @@ strong subadditivity for a normalized three-site reduced state.
 \begin{proof}
     \leanok
     \uses{thm:mpdo_sal_ssa_equality,thm:sal_implies_eta_structure,thm:quantum_markov_right_marginal,lem:mpdo_reduced_state_collapse_last}
-    Dividing the first $N-1$ sites into consecutive regions of lengths $1$,
-    $1$, and $N-3$, let $\rho^{\mathrm{flat}}_{ABC}$ denote this marginal in
-    the corresponding index set
-    $\Fin{d^1}\times\Fin{d^1}\times\Fin{d^{N-3}}$.
-    By Lemma~\ref{thm:mpdo_sal_ssa_equality},
-    \begin{align}
-        S(\rho^{\mathrm{flat}}_{ABC})+S(\rho^{\mathrm{flat}}_B)
-         & =S(\rho^{\mathrm{flat}}_{AB})+S(\rho^{\mathrm{flat}}_{BC}).
-        \notag
-    \end{align}
-    The first two singleton blocks are identified with single sites via
-    $e_{\mathrm{site}}:\Fin{d}\simeq\Fin{d^1}$, and reindexing these factors
-    preserves the displayed equality. Positivity and unit trace follow from
-    the normalized reduced state, so the Hayashi characterization gives a
-    quantum Markov decomposition of the $(N-1)$-site marginal. Splitting
-    the third region as $C\simeq c\otimes E$, where $c$ is its first site and
-    $E$ contains the remaining $N-4$ sites,
-    Lemma~\ref{thm:quantum_markov_right_marginal} gives the same middle-site
-    direct sum after tracing out $E$. The contiguous-block reduction gives
-    \begin{align}
-        \sigma_3^{(N)}(K)
-         & =\tr_{4,\ldots,N-1}\
-        \left[\sigma_{N-1}^{(N)}(K)\right],
-        \notag
-    \end{align}
-    which identifies the resulting operator with $\sigma_3^{(N)}(K)$.
+    Divide the first $N-1$ sites into consecutive regions $A,B,C$ of lengths $1$,
+    $1$, and $N-3$. By Lemma~\ref{thm:mpdo_sal_ssa_equality} their marginal
+    satisfies
+    \[ S(\rho_{ABC})+S(\rho_B)=S(\rho_{AB})+S(\rho_{BC}), \]
+    so the Hayashi characterization gives a quantum Markov decomposition of
+    $\sigma_{N-1}^{(N)}(K)$ on $B$. Write $C\simeq c\otimes E$, where $c$ is the
+    first site of $C$ and $E$ contains the remaining $N-4$ sites. By
+    Lemma~\ref{thm:quantum_markov_right_marginal} the middle-site direct sum
+    survives the partial trace over $E$, which leaves $\sigma_3^{(N)}(K)$.
 \end{proof}
 
 \begin{lemma}[Four-site SAL marginals have Hayashi decompositions]
@@ -574,27 +481,21 @@ strong subadditivity for a normalized three-site reduced state.
     the normalized three-site marginal $\sigma_3^{(4)}$ admits a simultaneous
     inverse $C$ and a Hayashi decomposition (via the forward equality
     characterization of strong subadditivity in the companion quantum-channel
-    volume~\cite[``Hayashi SSA-equality characterization'']{QICLean2026Blueprint},
-    with no independent nonzero-closing-matrix hypothesis) such that every Markov sector $k$ with
+    volume~\cite[``Hayashi SSA-equality characterization'']{QICLean2026Blueprint})
+    such that every Markov sector $k$ with
     $p_k\ne0$ has a unique BNT label $j_k$. Consequently, the orthogonal
     projections
-    \begin{align}
-        P_s
-         & =\sum_{\substack{k:p_k\ne0 \\j_k=s}}Q_k
-        \notag
-    \end{align}
+    \[ P_s=\sum_{\substack{k:p_k\ne0 \\j_k=s}}Q_k \]
     satisfy $P_sP_t=0$ for $s\ne t$ and $\sum_sP_s=P_{\mathrm{act}}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The canonical ordered-triple reindexing is the submatrix convention of
-    the SAL-to-Hayashi theorem. Taking the simultaneous inverse from the
-    one-letter span and the Hayashi decomposition from SAL,
-    Lemma~\ref{thm:mpdo_normalized_three_site_bnt_family_closure} shows that
-    the same marginal is a BNT family closure whose closing matrices are all
-    nonzero. The generic uniqueness and projector theorems now give the unique
-    labels, orthogonality, mutual disjointness, and resolution of the active
-    support.
+    Take the simultaneous inverse from the one-letter span and the Hayashi
+    decomposition from SAL. By
+    Lemma~\ref{thm:mpdo_normalized_three_site_bnt_family_closure} the same marginal
+    is a BNT family closure whose closing matrices are all nonzero, so
+    Lemmas~\ref{thm:mpdo_bnt_markov_label_unique_nonzero_closing}
+    and~\ref{thm:mpdo_bnt_sector_projection_resolution} apply.
 \end{proof}
 
 \begin{lemma}[Products and adjoints of tensor powers]
@@ -610,14 +511,8 @@ strong subadditivity for a normalized three-site reduced state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_kronecker_product}
-    Distributing finite products over sums gives
-    \begin{align}
-        \sum_{r\in J^N}\prod_{n=1}^{N}X_{s_n,r_n}Y_{r_n,t_n}
-         & =\prod_{n=1}^{N}\sum_{j\in J}X_{s_n,j}Y_{j,t_n}.
-        \notag
-    \end{align}
-    Conjugation distributes over the finite product, and
-    $\prod_n\delta_{s_n,t_n}=\delta_{s,t}$ gives the identity formula.
+    Finite products distribute over sums and commute with conjugation, and
+    $\prod_n\delta_{s_n,t_n}=\delta_{s,t}$.
 \end{proof}
 
 \begin{lemma}[Local selection by the BNT projectors]
@@ -633,28 +528,21 @@ strong subadditivity for a normalized three-site reduced state.
     Lemma~\ref{thm:mpdo_four_site_sal_bnt_sector_projectors}, the resulting
     projectors satisfy the local projection relation of
     \cite[Appendix~C.2, lines~1680--1755]{Cirac2016MPDO_arXiv}:
-    $P_sA_iP_t=0$ whenever $s\ne t$ or $i\ne s$, and $P_iA_iP_i=A_i$ for the
-    matching label, yielding the local diagonal decomposition
-    $\sum_sP_sA_iP_s=A_i$ required for the sector entropy argument.
-    Equivalently, compressing the physical legs of $A_i$ by $P_s$ retains
-    $A_i$ for $s=i$ and gives the zero local tensor otherwise:
     \begin{tnmath}
-        \[ \tn{ P_s \\ A_i \\ P_t } = \delta_{st}\delta_{si}\;\tn{ A_i } \]
+        \[ \tn{ P_s \\ A_i \\ P_t } = \delta_{st}\delta_{si}\;\tn{ A_i }. \]
     \end{tnmath}
+    Hence $\sum_sP_sA_iP_s=A_i$, as required for the sector entropy argument.
 
-    The Markov summands of zero Hayashi weight are retained in the ambient
-    decomposition. They annihilate every normal-sector physical slice, so
-    the displayed local identities do not require the stronger assertion
-    $\sum_sP_s=\Id$ outside the active support.
+    The Markov summands of zero Hayashi weight annihilate every normal-sector
+    physical slice, so $\sum_sP_s=\Id$ is not needed outside the active support.
 \end{lemma}
 
 \begin{proof}\leanok
-    Distinct Hayashi sectors give zero off-diagonal corners. On an active
-    diagonal sector, uniqueness of the BNT label kills every normal tensor
-    except the matching one. A zero-weight diagonal sector also kills every
-    physical slice: otherwise the nonzero closing matrix would make the
-    corresponding three-site Markov block nonzero. Summing these statements
-    over the Hayashi sectors gives the asserted $P_sA_iP_t$ identities.
+    Distinct Hayashi sectors give zero off-diagonal corners. In an active diagonal
+    sector, uniqueness of the BNT label kills every normal tensor except the
+    matching one. A zero-weight diagonal sector kills every physical slice, since
+    otherwise the nonzero closing matrix would make the corresponding three-site
+    Markov block nonzero. Sum over the Hayashi sectors.
 \end{proof}
 
 \begin{lemma}[Completion of pairwise orthogonal projections]
@@ -665,11 +553,7 @@ strong subadditivity for a normalized three-site reduced state.
     $\C^d$. There are pairwise orthogonal projections
     $\widehat P_1,\ldots,\widehat P_g$ with $\sum_s\widehat P_s=\Id$ such that,
     whenever $P_iA=A=AP_i$ for a label $i$ and a matrix $A$,
-    \begin{align}
-        \widehat P_sA\widehat P_t & =0
-        \quad\text{if }s\ne t\text{ or }i\ne s.
-        \notag
-    \end{align}
+    \[ \widehat P_sA\widehat P_t =0 \quad\text{if }s\ne t\text{ or }i\ne s. \]
 \end{lemma}
 
 \begin{proof}
@@ -696,7 +580,7 @@ strong subadditivity for a normalized three-site reduced state.
     orthogonal projectors $P_s$ such that
     \begin{tnmath}
         \[ \sum_sP_s = \Id, \qquad
-            P_sK_i^{\beta\alpha}P_t = \tn{ P_s \\ K_i : left=\beta, right=\alpha \\ P_t } = 0
+            \tn{ P_s \\ \mathcal K_i : left=\beta, right=\alpha \\ P_t } = 0
             \quad\text{whenever }s\ne t\text{ or }i\ne s. \]
     \end{tnmath}
 \end{lemma}
@@ -704,15 +588,13 @@ strong subadditivity for a normalized three-site reduced state.
 \begin{proof}
     \leanok
     \uses{thm:mpdo_scale_invariant_weight_copy_independent,thm:mpdo_four_site_sal_bnt_sector_projectors,thm:mpdo_bnt_projector_local_selection,thm:pairwise_orthogonal_projections_resolution}
-    Writing the horizontal canonical form as
-    $K=G(\bigoplus_{j,q}\mu_{j,q}\mathcal K_j)G^{-1}$, restricting the ZCL
-    equation to the $(j,q)$-th block and using the non-nilpotence given by
-    simplicity gives $\mu_{j,q}=\mu_{j,q'}$ for all $j,q,q'$.
-    The block-diagonal gauge preserves every positive-length periodic state,
-    so the canonical-form tensor and $K$ generate the same such states. Since
-    the weights are copy independent, saturation of the area law gives the BNT
-    projectors on the positive-weight Markov support, and the projector of
-    label $i$ absorbs every $K_i^{\beta\alpha}$ on both sides.
+    Write the horizontal canonical form as
+    $K=G(\bigoplus_{j,q}\mu_{j,q}\mathcal K_j)G^{-1}$. The $(j,q)$-th block of the
+    ZCL equation and the non-nilpotence given by simplicity yield
+    $\mu_{j,q}=\mu_{j,q'}$. The gauge preserves every positive-length periodic
+    state, so saturation of the area law gives the BNT projectors on the
+    positive-weight Markov support, and the projector of label $i$ absorbs
+    $\mathcal K_i$ on both sides.
     Lemma~\ref{thm:pairwise_orthogonal_projections_resolution} completes them
     to a resolution of the identity.
 \end{proof}
@@ -742,17 +624,13 @@ strong subadditivity for a normalized three-site reduced state.
 
 \begin{proof}\leanok
     \uses{thm:mpdo_bnt_projector_local_selection,thm:mpdo_four_site_sal_bnt_sector_projectors}
-    Sitewise multiplication by $P_s$ is the periodic MPO obtained by changing
-    every local physical matrix by $P_s$. The preceding theorem replaces
-    each normal representative by itself when its label is $s$ and by the
-    zero tensor otherwise. For $N\geq1$, the latter has zero periodic MPO:
+    By Lemma~\ref{thm:mpdo_bnt_projector_local_selection}, for $N\geq1$,
     \begin{tnmath}
         \[ \tn[trace]{ P_s & \cdots & P_s \\ \mathcal K_j & \cdots & \mathcal K_j \\ P_s & \cdots & P_s }
-            = \delta_{sj}\;\tn[trace]{ \mathcal K_s & \cdots & \mathcal K_s } \]
+            = \delta_{sj}\;\tn[trace]{ \mathcal K_s & \cdots & \mathcal K_s }. \]
     \end{tnmath}
-    The surviving coefficient is
-    $n_s\mu_s^N$, which is precisely $n_s$ times the MPO of the representative
-    with $\mu_s$ absorbed locally.
+    The surviving coefficient is $n_s\mu_s^N$, and $\mu_s^N$ is absorbed into the
+    $N$ tensors $\mathcal K_s$.
 \end{proof}
 
 \begin{lemma}[Each absorbed BNT element generates MPDOs]
@@ -766,17 +644,13 @@ strong subadditivity for a normalized three-site reduced state.
     Under the hypotheses of
     Lemma~\ref{thm:mpdo_bnt_projector_positive_length_compression}, every
     absorbed BNT element $\mathcal K_s$ generates positive semidefinite
-    operators on all nonempty periodic chains, establishing the first
-    positivity conclusion in~\cite[Appendix~C.2, lines~1753--1759]{Cirac2016MPDO_arXiv}:
-    since $P_s^{\otimes N}\sigma^{(N)}(K)P_s^{\otimes N}\geq0$ and $n_s>0$,
-    (\ref{eq:rfp_positive_compression}) gives
-    $\sigma^{(N)}(\mathcal K_s)\geq0$.
+    operators on all nonempty periodic chains, the first positivity conclusion
+    in~\cite[Appendix~C.2, lines~1753--1759]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Congruence by the Hermitian projection $P_s^{\otimes N}$ preserves
-    positive semidefiniteness. Multiplication by the inverse of the positive
-    integer $n_s$ then gives positivity of the sector operator.
+    The left side of (\ref{eq:rfp_positive_compression}) is a congruence of
+    $\sigma^{(N)}(K)\geq0$, and $n_s>0$.
 \end{proof}
 
 % Source: arXiv:1606.00608, Appendix C.2, lines 1660--1665 and 1753--1759.
@@ -786,19 +660,13 @@ strong subadditivity for a normalized three-site reduced state.
     \leanok
     \uses{def:mpo_physical_trace_transfer,def:mpdo_common_sector_weight_absorption}
     For $\mathcal K_s=\mu_sA_s$, with $\mu_s$ the weight of the first copy
-    over $s$, and
-    $\mathcal B_s=\mathcal T_{A_s}$, one has
-    \begin{align}
-        \mathcal T_{\mathcal K_s} & =\mu_s\mathcal B_s.
-        \notag
-    \end{align}
+    over $s$, and $\mathcal B_s=\mathcal T_{A_s}$, one has
+    $\mathcal T_{\mathcal K_s}=\mu_s\mathcal B_s$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpo_physical_trace_transfer}
-    Substituting $\mathcal K_s=\mu_sA_s$ into the defining diagonal sum for the
-    physical-trace transfer and factoring out the scalar $\mu_s$ gives the
-    claim.
+    The defining diagonal sum is linear in the tensor.
 \end{proof}
 
 % Source: arXiv:1606.00608, Appendix C.2, lines 1745--1782.
@@ -811,31 +679,16 @@ strong subadditivity for a normalized three-site reduced state.
     Let $K$ be gauge equivalent to the weighted direct sum of BNT
     representatives $A_s$, with copy weights $\mu_{s,q}$. If its
     physical-trace transfer is idempotent, then every weighted copy
-    satisfies
-    \begin{align}
-        \mathcal T_{\mu_{s,q}A_s}^{2}
-         & =\mathcal T_{\mu_{s,q}A_s}.
-        \notag
-    \end{align}
-    If the copy weights over $A_s$ agree and
-    $\mathcal K_s=\mu_sA_s$, then
-    \begin{align}
-        \mathcal T_{\mathcal K_s}^{2}
-         & =\mathcal T_{\mathcal K_s}.
-        \notag
-    \end{align}
+    satisfies $\mathcal T_{\mu_{s,q}A_s}^{2}=\mathcal T_{\mu_{s,q}A_s}$. If the copy
+    weights over $A_s$ agree and $\mathcal K_s=\mu_sA_s$, then
+    $\mathcal T_{\mathcal K_s}^{2}=\mathcal T_{\mathcal K_s}$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:global_gauge_of_blocks,lem:mpdo_phys_trace_transfer_blockwise,lem:mpdo_copy_weight_eq_common_weight,thm:mpdo_absorbed_bnt_sector_phys_trace_transfer,lem:mpdo_simple_blockwise_zcl_equation}
-    Conjugating $\mathcal T_K^2=\mathcal T_K$ by the block-diagonal gauge
-    gives the same identity for the weighted direct sum. Its diagonal block
-    indexed by $(s,q)$ is
-    $\mathcal T_{\mu_{s,q}A_s}^{2}
-        =\mathcal T_{\mu_{s,q}A_s}$.
-    When the weights are copy-independent,
-    $\mathcal T_{\mathcal K_s}=\mu_s\mathcal T_{A_s}$ is that block for any
-    copy over $s$.
+    Conjugate $\mathcal T_K^2=\mathcal T_K$ by the block-diagonal gauge and take
+    the diagonal block $(s,q)$. When the weights are copy-independent,
+    $\mathcal T_{\mathcal K_s}$ is this block for any copy over $s$.
 \end{proof}
 
 % Source: arXiv:1606.00608, Appendix C.2, Lemma `lemmus`, lines
@@ -857,21 +710,15 @@ strong subadditivity for a normalized three-site reduced state.
     representative $\mathcal K_s$ has scale-invariant source zero correlation
     length, with $\mathcal T_{\mathcal K_s}=\mu_s\mathcal B_s\ne0$ and, for
     some $\lambda>0$,
-    \begin{align}
-        \mathcal T_{\mathcal K_s}^{2}
-         & =\lambda\mathcal T_{\mathcal K_s}.
-        \notag
-    \end{align}
+    \[ \mathcal T_{\mathcal K_s}^{2} =\lambda\mathcal T_{\mathcal K_s}. \]
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent,lem:mpdo_scale_invariant_blockwise_zcl_equation,thm:mpdo_absorbed_bnt_sector_phys_trace_transfer}
     Corollary~\ref{cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent}
-    gives the common weight on every copy.
-    Lemma~\ref{lem:mpdo_scale_invariant_blockwise_zcl_equation} then gives
-    the displayed quadratic identity. The common weight is nonzero, and
-    nonnilpotence of $\mathcal B_s$ implies $\mathcal B_s\ne0$, so the
-    absorbed transfer is nonzero.
+    gives the common weight, and
+    Lemma~\ref{lem:mpdo_scale_invariant_blockwise_zcl_equation} the quadratic
+    identity. The weight is nonzero, and so is the non-nilpotent $\mathcal B_s$.
 \end{proof}
 
 \begin{lemma}[Strict normalization at positive length]
@@ -896,16 +743,14 @@ strong subadditivity for a normalized three-site reduced state.
 \end{lemma}
 
 \begin{proof}\leanok
-    Writing the physical-trace transfer as $\mathcal T_M=\lambda E$, where
-    $\lambda>0$ and $E$ is a nonzero idempotent, a nonzero idempotent on a
-    finite-dimensional complex vector space has nonzero trace while
-    $E^N=E$ for $N\geq1$. Hence
+    Write the physical-trace transfer as $\mathcal T_M=\lambda E$, where
+    $\lambda>0$ and $E$ is a nonzero idempotent. Then $\tr(E)\ne0$, and
+    $E^N=E$ for $N\geq1$, so
     \begin{tnmath}
         \[ \tr(\sigma^{(N)}(M)) = \tn[trace]{ M : trace & \cdots & M : trace }
             = \tr(\mathcal T_M^N) = \lambda^N\tr(E) \ne0. \]
     \end{tnmath}
-    Positivity of the density operator then makes this trace strictly
-    positive.
+    The density operator is positive, so its trace is strictly positive.
 \end{proof}
 
 \begin{lemma}[Saturated area law for the absorbed BNT elements]
@@ -961,22 +806,16 @@ strong subadditivity for a normalized three-site reduced state.
     $\mathcal K_s$ is one-site injective, generates positive semidefinite
     operators on every nonempty periodic chain, saturates the area law, and
     satisfies
-    \begin{align}
-        \mathcal T_{\mathcal K_s}^{2}
-         & =\mathcal T_{\mathcal K_s}.
-        \notag
-    \end{align}
+    \[ \mathcal T_{\mathcal K_s}^{2} =\mathcal T_{\mathcal K_s}. \]
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:global_gauge_of_blocks,def:gauge_equiv,thm:gauge_invariance,lem:mpdo_trace_loop_chain,thm:mpo_source_zcl_of_physical_trace_idempotent,thm:mpdo_bnt_representatives_on_projectors,cor:mpdo_absorbed_bnt_sector_is_mpdo,thm:mpdo_absorbed_bnt_sector_sal,thm:mpdo_absorbed_bnt_sector_literal_zcl}
     The block-diagonal gauge identifies the MPV families of $K$ and its
-    weighted BNT direct sum. Saturation gives $\tr(\sigma^{(1)}(K))>0$. Since
-    $\tr(\sigma^{(1)}(K))=\tr(\mathcal T_K)$, one has
-    $\mathcal T_K\ne0$. Together with $\mathcal T_K^2=\mathcal T_K$, this
-    gives scale-invariant source zero correlation length with scalar $1$.
-    The one-letter BNT span gives injectivity, the sector compression gives
-    positivity, and the sector entropy decomposition gives saturation of the
-    area law. Lemma~\ref{thm:mpdo_absorbed_bnt_sector_literal_zcl} gives
-    the final idempotence identity.
+    weighted BNT direct sum. Saturation gives
+    $\tr(\mathcal T_K)=\tr(\sigma^{(1)}(K))>0$, so $\mathcal T_K\ne0$, and $K$ has
+    scale-invariant source zero correlation length with scalar $1$.
+    The one-letter BNT span gives injectivity, the sector compression positivity,
+    and the sector entropy decomposition saturation of the area law. The
+    idempotence is Lemma~\ref{thm:mpdo_absorbed_bnt_sector_literal_zcl}.
 \end{proof}

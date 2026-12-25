@@ -24,10 +24,9 @@
 \begin{proof}
     \leanok
     \uses{def:mpdo_twisted_dimer_bond_tensor}
-    Each matrix unit $E_{(l,l'),(r,r')}$ is a nonzero scalar multiple
-    of $Q^{(l,r),(l',r')}$, since every entry of $C$ is nonzero.
-    Summing the adjoint squares gives the stated scalar identity:
-    the coefficient at each diagonal matrix unit is
+    Every entry of $C$ is nonzero, so each matrix unit $E_{(l,l'),(r,r')}$ is a
+    nonzero scalar multiple of $Q^{(l,r),(l',r')}$. The coefficient of the
+    adjoint-square sum at each diagonal matrix unit is
     $2(1/2)^2+2(3/8)^2=25/32$.
 \end{proof}
 
@@ -45,16 +44,15 @@
 \begin{proof}
     \leanok
     \uses{def:mpdo_dimer_bond_normal_rep,thm:mpdo_dimer_bond_injective,thm:mpdo_twisted_dimer_bond_product,thm:is_normal_tensor_of_is_normal_left_canonical}
-    The adjoint-square sum of $A$ is
+    By Lemma~\ref{thm:mpdo_dimer_bond_injective},
     \begin{tnmath}
         \[ \tn{ ( & A : mps, blue \\ & \bar A : mps, blue } = c^2\sum_{i,j}(Q^{ij})^\dagger Q^{ij} = c^2\,\tfrac{25}{32}\Id = \tn{ ( \\ }. \]
     \end{tnmath}
-    Nonzero scalar multiplication preserves injectivity, so
+    The tensor $A$ is injective with $Q$, so
     Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}
-    gives normality. The one-site density operator of $Q$ has trace one;
-    hence
+    gives normality. The one-site density operator of $Q$ has trace one, so
     \begin{tnmath}
-        \[ \tr\mathcal B_A = c\tr\mathcal B_Q = c\; \tn[trace]{ Q : trace } = c. \]
+        \[ \tr\mathcal B_A = c\; \tn[trace]{ Q : trace } = c. \]
     \end{tnmath}
 \end{proof}
 
@@ -69,12 +67,10 @@
 \begin{proof}
     \leanok
     \uses{def:mpdo_dimer_bond_normal_rep,lem:mpdo_dimer_bond_normal_rep,thm:mpdo_twisted_dimer_bond_product}
-    After one-site blocking, relabeling the ket-bra alphabet with the
-    single representative $A$ and one copy of weight $c^{-1}$ recovers the
-    positive-length matrix product vectors of $Q$ via the scalar word law.
+    After one-site blocking, the single representative $A$ with one copy of weight
+    $c^{-1}$ generates the positive-length matrix product vectors of $Q$.
     The singleton normal family is eventually linearly independent by
     Theorem~\ref{thm:cpsv_normal_separated_eventually_li}.
-    A nilpotent complex matrix has zero trace, whereas
-    $\tr\mathcal B_A=c\ne0$, so the only representative has
-    nonnilpotent physical-trace transfer, as required.
+    A nilpotent matrix has zero trace, whereas
+    $\tr\mathcal B_A=c\ne0$, so the physical-trace transfer of $A$ is not nilpotent.
 \end{proof}

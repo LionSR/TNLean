@@ -1,7 +1,7 @@
 \section{Cell and angular information from the original spectral gap}
 \label{sec:peps_angular_information_from_gap}
 
-The multi-scale argument uses the Hamiltonian only through the cell bound and the information reset. It is therefore stated for any family of states with these two estimates, which hold for the gapped ground vectors at every interaction range.
+The multi-scale argument uses the Hamiltonian only through the cell bound and the information reset, which hold for the gapped ground vectors at every interaction range. It is stated for any family of states with these two estimates.
 
 \begin{definition}[Closed-form cell and angular constants]
     \label{def:peps_closed_information_constants}
@@ -11,15 +11,14 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
     \leanok
     \uses{def:peps_closed_collar_constants,def:peps_cell_information_constants,def:peps_angular_information_constants,def:peps_angular_single_scale_constants,def:peps_angular_cell_reset_constants,def:peps_reset_width,def:peps_collar_amplification_constants}
     For $q,R\in\mathbb N$ and $J,\Delta\in\mathbb R$, let $(C,N)=(C(q,R,J,\Delta),N(q,R,J,\Delta))$ from Definition~\ref{def:peps_closed_collar_constants} and $(C_a,N_a)=(C_a(q,R,J,\Delta,C),N_a(q,R,J,\Delta,C))$ from Definition~\ref{def:peps_collar_amplification_constants}. Let $C_{\rm cell}(q,R,J,\Delta,c)$ and $K_{\rm cell}(q,R,J,\Delta,c)$ be the cell constants of Definition~\ref{def:peps_cell_information_constants} at $(24,N,C_a,N_a)$. With $a'=a'(a)$, $d=d(a)$, $c=c_{\rm ang}(a,a',d)$ and $C_p=C_p(J,\Delta,p)$, set
-    \begin{align}
+    \begin{align*}
         L_{\rm ang}(q,J,\Delta,a,A_0,m_0,p)
          & =\max\bigl\{L_{\rm cell}\bigl(a',d,C_p,
         C_{\rm cell}(q,1,J,\Delta,c),N_{\rm cell}(a,A_0,m_0),
-        \notag                                                  \\
+                                                  \\
          & \qquad
         K_{\rm cell}(q,1,J,\Delta,c)\bigr),L_0(q,J,\Delta,p)\bigr\}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Cell information at range $R$ and closed-form constants]
@@ -33,7 +32,7 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_sublinear_collar_explicit,thm:peps_collar_amplification_bound,thm:peps_cell_information_constants_pos,thm:peps_cell_conditional_information_of_collar_explicit}
-    Positivity follows from Lemma~\ref{thm:peps_cell_information_constants_pos}. Applying Lemma~\ref{thm:area_law_sublinear_collar_explicit} at $D_0=2R+11$ and $C_{\rm tpl}=24$, Lemma~\ref{thm:peps_collar_amplification_bound} at $(\max\{C,1\},1)$, and Lemma~\ref{thm:peps_cell_conditional_information_of_collar_explicit} gives the bound.
+    The constants are positive by Lemma~\ref{thm:peps_cell_information_constants_pos}. Apply Lemma~\ref{thm:area_law_sublinear_collar_explicit} at $D_0=2R+11$ and $C_{\rm tpl}=24$, Lemma~\ref{thm:peps_collar_amplification_bound} at $(\max\{C,1\},1)$, and Lemma~\ref{thm:peps_cell_conditional_information_of_collar_explicit}.
 \end{proof}
 
 \begin{definition}[The cell and reset estimates for a family of states]
@@ -68,7 +67,7 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
 \begin{proof}
     \leanok
     \uses{thm:finite_product_entropy_relabel}
-    The translation $x\mapsto x+(1,1)$ is a site bijection preserving $\ell_\infty$-distances, cells, and regional entropies by Lemma~\ref{thm:finite_product_entropy_relabel}.
+    The translation is a site bijection preserving $\ell_\infty$-distances and cells, and regional entropies by Lemma~\ref{thm:finite_product_entropy_relabel}.
 \end{proof}
 
 \begin{lemma}[The two estimates at range $R$]
@@ -96,7 +95,7 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_range_cell_reset_bounds,thm:peps_cell_information_range_closed}
-    Take $R=1$ in Lemma~\ref{thm:peps_range_cell_reset_bounds}, with $C_1=C_{\rm cell}(q,1,J,\Delta,c)$ and $K=K_{\rm cell}(q,1,J,\Delta,c)$, which are positive by Lemma~\ref{thm:peps_cell_information_range_closed}.
+    Take $R=1$ in Lemma~\ref{thm:peps_range_cell_reset_bounds}; the constants are positive by Lemma~\ref{thm:peps_cell_information_range_closed}.
 \end{proof}
 
 \begin{lemma}[Angular information for a family with the two estimates]
@@ -108,23 +107,19 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
     \leanok
     \uses{def:peps_family_cell_reset_bounds,def:peps_angular_scale,def:peps_angular_information_constants,def:peps_angular_cell_reset_constants,def:peps_angular_single_scale_constants}
     Let $q\in\mathbb N$, $a>0$, $A_0\in\mathbb R$, $m_0\in\mathbb N$, and integer $p>0$. With $a'=a'(a)$, $d=d(a)$, and $N_{\rm cell}(a,A_0,m_0)$ from Definition~\ref{def:peps_angular_information_constants}, $c_{\rm ang}(a,a',d)$ from Definition~\ref{def:peps_angular_single_scale_constants}, and $(D_{\rm cell},L_{\rm cell})$ from Definition~\ref{def:peps_angular_cell_reset_constants}, if a family $\mathcal G$ of unit vectors satisfies the cell bound with $(c_{\rm ang}(a,a',d),C_1,K)$ ($C_1>0,K\ge0$) and the reset bound with $(C_p,L_0)$ ($C_p>0$), then every $D\ge D_{\rm cell}(C_p,a',d)$ and
-    \begin{align}
-        L_1 & \ge \max\bigl\{L_{\rm cell}\bigl(a',d,C_p,C_1,N_{\rm cell}(a,A_0,m_0),K\bigr),
+    \[
+        L_1 \ge \max\bigl\{L_{\rm cell}\bigl(a',d,C_p,C_1,N_{\rm cell}(a,A_0,m_0),K\bigr),
         L_0\bigr\}
-        \label{eq:peps_angular_family_threshold}
-    \end{align}
+    \]
     form an angular scale for $\mathcal G$ (Definition~\ref{def:peps_angular_scale}), extending \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS}.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:peps_scaled_cell_clearance,thm:peps_annular_information_induction,thm:peps_annular_cutoff,thm:peps_annular_separation,thm:peps_annular_cell_clearance,thm:peps_selected_region_information_of_cell_bounds,thm:peps_angular_reset_width_of_cell_information_explicit,lem:peps_angular_scale_of_site_position,def:peps_angular_single_scale_constants}
-    Set $M=N_{\rm cell}(a,A_0,m_0)$; for $D\ge D_{\rm cell}(C_p,a',d)\ge1$ and $L\ge L_1\ge e$, $t=D\log L\in[1,n]$ gives dyadic scales $s_j=2^{-j}n\ge t$ ($0\le j\le m$) with $t\le s_m<2t$ (Lemma~\ref{thm:peps_annular_cutoff}). At scale $s_j$, the cumulative processed set $A_j$ adds at most $M$ cells with $\operatorname{dist}_\infty(A_j,E)\ge as_j/2$ (Lemma~\ref{thm:peps_annular_separation}), and combining the cell bound at $c_{\rm ang}(a,a',d)$ (Lemma~\ref{thm:peps_selected_region_information_of_cell_bounds}) with the reset bound of width $C_p$ (Lemma~\ref{thm:peps_angular_reset_width_of_cell_information_explicit}) restores
-    \begin{align}
-        I_\Omega\bigl(\Lambda_L\cap A_j^{+a's_j}:
-        \Lambda_L\cap E^{+a's_j}\bigr) & \le L^{-p}
-        \notag
-    \end{align}
-    inductively by Lemma~\ref{thm:peps_annular_information_induction}. At $j=m$, $A_m=X$, and monotonicity of mutual information gives $I_\Omega(X:E)\le L^{-p}$; Lemma~\ref{lem:peps_angular_scale_of_site_position} extends this to arbitrary common translations of $\Lambda_L$.
+    Set $M=N_{\rm cell}(a,A_0,m_0)$. For $D\ge D_{\rm cell}(C_p,a',d)\ge1$ and $L\ge L_1\ge e$, $t=D\log L\in[1,n]$ gives dyadic scales $s_j=2^{-j}n\ge t$ ($0\le j\le m$) with $t\le s_m<2t$ (Lemma~\ref{thm:peps_annular_cutoff}). At scale $s_j$, the cumulative set $A_j$ adds at most $M$ cells with $\operatorname{dist}_\infty(A_j,E)\ge as_j/2$ (Lemma~\ref{thm:peps_annular_separation}). The cell bound at $c_{\rm ang}(a,a',d)$ (Lemma~\ref{thm:peps_selected_region_information_of_cell_bounds}) bounds the information they add, and the reset bound of width $C_p$ (Lemma~\ref{thm:peps_angular_reset_width_of_cell_information_explicit}) restores
+    \[ I_\Omega\bigl(\Lambda_L\cap A_j^{+a's_j}:
+        \Lambda_L\cap E^{+a's_j}\bigr)\le L^{-p}. \]
+    Lemma~\ref{thm:peps_annular_information_induction} is the induction; at $j=m$, $A_m=X$, and monotonicity of mutual information gives $I_\Omega(X:E)\le L^{-p}$. Lemma~\ref{lem:peps_angular_scale_of_site_position} extends this to arbitrary common translations of $\Lambda_L$.
 \end{proof}
 
 \begin{theorem}[Information under angular separation]
@@ -159,12 +154,12 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_angular_information_of_bounds,thm:peps_range_cell_reset_bounds,thm:peps_cell_information_range_closed,thm:peps_information_reset_explicit}
-    The ground vectors of the model satisfy the cell bound and the reset bound with the constants from which $D_{\rm ang}$ and $L_{\rm ang}$ are formed, as in the proof of Theorem~\ref{thm:peps_angular_information_from_gap}. Lemma~\ref{thm:peps_angular_information_of_bounds} then gives an angular scale for every larger $D$ and $L_0$.
+    By the proof of Theorem~\ref{thm:peps_angular_information_from_gap}, the ground vectors satisfy the cell bound and the reset bound with the constants from which $D_{\rm ang}$ and $L_{\rm ang}$ are formed. Apply Lemma~\ref{thm:peps_angular_information_of_bounds}.
 \end{proof}
 
 \subsection{Angular information at interaction range $R$}
 
-The following extends \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} from $R=1$ to general interaction range $R$.
+\cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} is the case $R=1$ of the following.
 
 \begin{definition}[The angular constants at range $R$]
     \label{def:peps_angular_constants_range}
@@ -173,17 +168,15 @@ The following extends \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} from $R=1
     \leanok
     \uses{def:peps_reset_width_range,def:peps_closed_information_constants,def:peps_angular_information_constants,def:peps_angular_cell_reset_constants,def:peps_angular_single_scale_constants}
     For $q,R,m_0\in\mathbb N$ and $J,\Delta,a,A_0,p\in\mathbb R$, with $a'=a'(a)$, $d=d(a)$, $N_{\rm cell}(a,A_0,m_0)$ from Definition~\ref{def:peps_angular_information_constants}, $c=c_{\rm ang}(a,a',d)$ from Definition~\ref{def:peps_angular_single_scale_constants}, $C_{p,R}=C_{p,R}(J,\Delta,p)$ from Definition~\ref{def:peps_reset_width_range}, and $(D_{\rm cell},L_{\rm cell})$ from Definition~\ref{def:peps_angular_cell_reset_constants}, set
-    \begin{align}
-        D_R(J,\Delta,a,p)           & =D_{\rm cell}(C_{p,R},a',d), \notag         \\
+    \begin{align*}
+        D_R(J,\Delta,a,p)           & =D_{\rm cell}(C_{p,R},a',d),         \\
         L_R(q,J,\Delta,a,A_0,m_0,p) & =\max\bigl\{L_{\rm cell},L_{0,R}(q,J,\Delta,p)\bigr\}
-        \quad\text{with}                                                             \notag \\
+        \quad\text{with} \\
         L_{\rm cell}                & =L_{\rm cell}\bigl(a',d,C_{p,R},
         C_{\rm cell}(q,R,J,\Delta,c),N_{\rm cell}(a,A_0,m_0),
-        \notag                                                                      \\
-                                    & \qquad
-        K_{\rm cell}(q,R,J,\Delta,c)\bigr),L_{0,R}(q,J,\Delta,p)\bigr\}.
-        \label{eq:peps_angular_constants_range}
-    \end{align}
+                                                                      \\
+                                    & \qquad K_{\rm cell}(q,R,J,\Delta,c)\bigr).
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Angular information at range $R$, at closed-form constants]
@@ -196,5 +189,5 @@ The following extends \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} from $R=1
 \begin{proof}
     \leanok
     \uses{thm:peps_angular_information_of_bounds,thm:peps_range_cell_reset_bounds,thm:peps_cell_information_range_closed,def:peps_reset_width_range}
-    Lemma~\ref{thm:peps_range_cell_reset_bounds}, at the cell ratio $c_{\rm ang}(a,a',d)$ and the exponent $p$, gives the cell bound and the reset bound for these ground vectors. The constants $D_R$ and $L_R$ are those of Lemma~\ref{thm:peps_angular_information_of_bounds} for these two bounds, so that lemma applies.
+    Lemma~\ref{thm:peps_range_cell_reset_bounds}, at the cell ratio $c_{\rm ang}(a,a',d)$ and the exponent $p$, gives the two bounds from which $D_R$ and $L_R$ are formed. Apply Lemma~\ref{thm:peps_angular_information_of_bounds}.
 \end{proof}

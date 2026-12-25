@@ -1,8 +1,8 @@
 \begin{tntensors}
     \tndeclare{\mathcal K,\widetilde{\mathcal K}}{mpo, gray}
-    \tndeclare{l_k,l_h,l_q,l_{k_0},l_{k_1},l_{k_{N-1}}}{mpo, blue, right=none}    % the left tensor of a sector
-    \tndeclare{r_k,r_q,r_{k_0},r_{k_1},r_{k_{N-1}}}{mpo, green, left=none}    % the right one; between the two there is no bond
-    \tndeclare{\eta_{k,h}}{gate, wide=2, yellow}
+    \tndeclare{l}{mpo, blue, right=none}                    % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                    % the right one; between the two there is no bond
+    \tndeclare{\eta}{gate, wide=2, yellow}
     \tndeclare{U,U_B}{gate, violet}
     \tndeclare{U^\dagger,U_B^\dagger}{gate, violet}
 \end{tntensors}
@@ -15,11 +15,10 @@
     \leanok
     \uses{def:mpdo_sector_tensors}
     Following \cite[Appendix~C.2, lines~1473--1477]{Cirac2016MPDO_arXiv},
-    tracing the two physical legs of a sector tensor leaves a closed vector over
-    the virtual bond:
+    tracing the two physical legs of a sector tensor leaves a vector on the
+    virtual bond:
     \begin{tnmath}
-        \[ |l_k)_{\gamma} := \tr\left[(l_k)_{\gamma}\right] = \tn{ l_k : trace, left=\gamma }, \qquad\quad
-            (r_k|_{\gamma} := \tr\left[(r_k)_{\gamma}\right] = \tn{ r_k : trace, right=\gamma } \]
+        \[ |l_k)_{\gamma} := \tn{ l_k : trace, left=\gamma }, \qquad\quad (r_k|_{\gamma} := \tn{ r_k : trace, right=\gamma } \]
     \end{tnmath}
 \end{definition}
 
@@ -42,18 +41,15 @@
     \leanok
     \uses{def:mpdo_sector_eta,def:mpdo_closed_sector_tensors}
     As in \cite[Appendix~C.2, lines~1452--1455
-        and~1478--1481]{Cirac2016MPDO_arXiv}, for all sectors $k,h$, the trace
-    of the neighboring operator is the pairing of the closed sector tensors:
+        and~1478--1481]{Cirac2016MPDO_arXiv}, for all sectors $k,h$,
     $T_{k,h}=\tr(\eta_{k,h})=(r_k|l_h)$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Closing the physical legs of $\eta_{k,h}$ closes those of its two factors,
-    since $\tr(A\otimes B)=\tr(A)\tr(B)$:
+    Closing the physical legs of $\eta_{k,h}$ closes those of its two factors:
     \begin{tnmath}
-        \[ \tr(\eta_{k,h}) = \tn{ r_k : trace & l_h : trace }
-            = \sum_{\gamma}\tr[(r_k)_{\gamma}]\,\tr[(l_h)_{\gamma}] = (r_k|l_h) \]
+        \[ \tr(\eta_{k,h}) = \tn{ r_k : trace & l_h : trace } = (r_k|l_h) \]
     \end{tnmath}
 \end{proof}
 
@@ -73,28 +69,25 @@
     \lean{MPOTensor.physTraceTransfer_eq_sum_closedSector}
     \leanok
     \uses{def:mpo_physical_trace_transfer,def:mpdo_closed_sector_pairing_operator}
-    More generally, any sector factorization
+    For any sector factorization
     $U_B\kappa_{\beta,\alpha}U_B^\dagger
-        =\bigoplus_k(l_k)_\beta\otimes(r_k)_\alpha$ identifies the transfer
-    matrix of Definition~\ref{def:mpo_physical_trace_transfer} with the
-    closed-sector pairing operator on the left-hand side of the
-    zero-correlation-length identity in
+        =\bigoplus_k(l_k)_\beta\otimes(r_k)_\alpha$, the transfer matrix of
+    Definition~\ref{def:mpo_physical_trace_transfer} is the closed-sector pairing
+    operator on the left-hand side of the zero-correlation-length identity in
     \cite[Appendix~C.2, lines~1489--1493]{Cirac2016MPDO_arXiv}:
-    \begin{align}
-        \mathcal T_{\cal K} & =\sum_k |l_k)(r_k|. \label{eq:rfp_trace_transfer}
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal T_{\cal K} = \tn{ \mathcal K : trace } = \sum_k\;\tn{ l_k : trace & r_k : trace } = \sum_k |l_k)(r_k|. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Trace the sector factorization over the physical index. The trace is
-    invariant under the unitary $U_B$, and that of a block-diagonal matrix is
-    the sum of the traces of its blocks:
+    The trace is invariant under the unitary $U_B$, and that of a block-diagonal
+    matrix is the sum of the traces of its blocks:
     \begin{tnmath}
-        \[ \mathcal T_{\cal K} = \tn{ \mathcal K : trace } = \tn[trace=y]{ U_B \\ \mathcal K \\ U_B^\dagger }
-            = \sum_k\;\tn{ l_k : trace & r_k : trace } = \sum_k |l_k)(r_k| \]
+        \[ \tn{ \mathcal K : trace } = \tn[trace=y]{ U_B \\ \mathcal K \\ U_B^\dagger }
+            = \sum_k\;\tn{ l_k : trace & r_k : trace } \]
     \end{tnmath}
-    This is (\ref{eq:rfp_trace_transfer}).
 \end{proof}
 
 \begin{lemma}[Physical-trace transfer from the inverse-map sectors]
@@ -112,10 +105,8 @@
 \begin{proof}
     \leanok
     \uses{thm:mpdo_sector_factorization,thm:mpdo_closed_sector_physical_trace_transfer}
-    Since the inverse-map sector tensors satisfy the sector factorization of
-    Lemma~\ref{thm:mpdo_sector_factorization},
-    Lemma~\ref{thm:mpdo_closed_sector_physical_trace_transfer} gives the
-    stated sum.
+    Apply Lemma~\ref{thm:mpdo_closed_sector_physical_trace_transfer} to the
+    sector factorization of Lemma~\ref{thm:mpdo_sector_factorization}.
 \end{proof}
 
 \begin{lemma}[Normalized closed-sector pairing operator]
@@ -132,30 +123,23 @@
     tensors $|l_k)$ and $(r_k|$. If ${\cal K}$ satisfies the positive-real
     up-to-scalar physical-trace relation, set
     $S:=\sum_k |l_k)(r_k|$. Then there is a real number $\lambda>0$ such that
-    \begin{align}
-        S^2               & =\lambda S, \label{eq:rfp_pairing_quasi_idempotent} \\
-        (\lambda^{-1}S)^2 & =\lambda^{-1}S. \notag
-    \end{align}
-    Identity~(\ref{eq:rfp_pairing_quasi_idempotent}) records the broader
-    relation invariant under positive real rescaling; when ${\cal K}$ satisfies
-    the unscaled source zero-correlation-length identity
-    $\mathcal T_{\cal K}^2=\mathcal T_{\cal K}$ (\(\lambda=1\)), the
-    unnormalized pairing operator itself satisfies the display
-    $S^2=S$ preceding
+    \begin{align*}
+        S^2               & =\lambda S, \\
+        (\lambda^{-1}S)^2 & =\lambda^{-1}S.
+    \end{align*}
+    When ${\cal K}$ satisfies the unscaled source zero-correlation-length identity
+    $\mathcal T_{\cal K}^2=\mathcal T_{\cal K}$, one can take $\lambda=1$: this is
+    the display $S^2=S$ preceding
     \cite[Appendix~C.2, Lemma~C.5]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{cor:mpdo_concrete_closed_sector_physical_trace_transfer,lem:mpo_source_zcl_normalized_idempotent}
-    Substituting
-    $S=\mathcal T_{\cal K}$ from
-    Lemma~\ref{cor:mpdo_concrete_closed_sector_physical_trace_transfer}
-    into the defining relation
-    $\mathcal T_{\cal K}^2=\lambda\mathcal T_{\cal K}$ and applying
-    Lemma~\ref{lem:mpo_source_zcl_normalized_idempotent} yields
-    (\ref{eq:rfp_pairing_quasi_idempotent}) and its normalized form. Under
-    unscaled idempotence, the same substitution gives $S^2=S$ directly.
+    By Lemma~\ref{cor:mpdo_concrete_closed_sector_physical_trace_transfer},
+    $S=\mathcal T_{\cal K}$. Substitute this into
+    $\mathcal T_{\cal K}^2=\lambda\mathcal T_{\cal K}$ and apply
+    Lemma~\ref{lem:mpo_source_zcl_normalized_idempotent}.
 \end{proof}
 
 \begin{lemma}[Normalized closed-sector trace relations]
@@ -182,23 +166,17 @@
 \begin{proof}
     \leanok
     \uses{thm:mpdo_closed_sector_pairing_normalized_idempotent}
-    Let $L$ be the matrix whose $h$th column is $|l_h)$, and let $Q$ be the
-    matrix whose $k$th row is $(r_k|$. Then $S=LQ$ and $T=QL$. Placing the
-    normalization scalar on $L$ makes $\lambda^{-1}LQ$ idempotent, so
-    associativity gives
-    \begin{align}
-        (Q\lambda^{-1}L)^2
-         & =Q(\lambda^{-1}LQ)\lambda^{-1}L
+    Let $L$ have the columns $|l_h)$ and let $Q$ have the rows $(r_k|$, so that
+    $S=LQ$ and $T=QL$. Then $\lambda^{-1}LQ$ is idempotent, and hence
+    \begin{align*}
+        \widehat T^2 & =Q(\lambda^{-1}LQ)\lambda^{-1}L
         =Q(\lambda^{-1}LQ)^2\lambda^{-1}L
-        =(Q\lambda^{-1}L)^3. \notag
-    \end{align}
-    Cyclicity of trace and the idempotence of $\lambda^{-1}LQ$ give
-    \begin{align}
-        \tr(Q\lambda^{-1}L)
-         & =\tr(\lambda^{-1}LQ)
+        =\widehat T^3, \\
+        \tr(\widehat T)
+                     & =\tr(\lambda^{-1}LQ)
         =\tr((\lambda^{-1}LQ)^2)
-        =\tr((Q\lambda^{-1}L)^2). \notag
-    \end{align}
+        =\tr(\widehat T^2).
+    \end{align*}
     By (\ref{eq:rfp_trace_square_cube}),
     $\widehat T^N=\widehat T^2$ for every $N\geq2$, which proves
     (\ref{eq:rfp_trace_powers}).
@@ -220,17 +198,16 @@
     \leanok
     \uses{def:mpdo_sector_tensors,def:mpdo_explicit_eta_operators}
     Let $(l_k)_a$ and $(r_k)_a$ be sector tensors indexed by the horizontal
-    virtual index $a$. For neighboring sectors $k,h$, define an operator on
-    $B_k^R\otimes B_h^L$ by
-    \begin{align}
-        \eta_{k,h}((x_R,x_L),(y_R,y_L))
-         & =\sum_a (r_k)_a(x_R,y_R)(l_h)_a(x_L,y_L).
-        \label{eq:rfp_eta_entries}
-    \end{align}
-    Thus $\eta_{k,h}=r_k l_h$ is the contraction over the shared horizontal
-    index in
-    \cite[Appendix~C.2, equation~\textup{(etarl)}]{Cirac2016MPDO_arXiv}.
-    Positivity is not part of this definition.
+    virtual index $a$. For neighboring sectors $k,h$, the operator
+    $\eta_{k,h}=r_k l_h$ on $B_k^R\otimes B_h^L$ is the contraction over $a$ in
+    \cite[Appendix~C.2, equation~\textup{(etarl)} and
+        lines~1441--1445]{Cirac2016MPDO_arXiv}:
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ \eta_{k,h} : up_1=x_R, up_2=x_L, down_1=y_R, down_2=y_L & }
+            = \tn{ r_k : up=x_R, down=y_R, right=a & l_h : up=x_L, down=y_L }. \label{eq:rfp_eta_entries}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Entries of the neighboring operators]
@@ -245,54 +222,34 @@
 
 \begin{proof}
     \leanok
-    This is immediate from the definition of $\eta_{k,h}$.
+    This is the definition of $\eta_{k,h}$.
 \end{proof}
-
-As in \cite[Appendix~C.2, lines~1441--1445]{Cirac2016MPDO_arXiv},
-neighboring right and left sector tensors meet in the bond operator
-$\eta_{k,h}=r_k l_h$:
-\begin{tnmath}
-    \[ \tn{ \eta_{k,h} : up_1=x_R, up_2=x_L, down_1=y_R, down_2=y_L & }
-        = \tn{ r_k : up=x_R, down=y_R, right=a & l_h : up=x_L, down=y_L } \]
-\end{tnmath}
 
 \begin{lemma}[Cyclic contraction of the sector tensors]
     \label{thm:mpdo_cyclic_sector_contraction}
     \lean{MPOTensor.sum_cyclic_sectorTensor_eq_prod_etaOfSectorTensors}
     \leanok
     \uses{def:mpdo_eta_of_sector_tensors}
-    Let $N\geq1$ and let $k_0,\ldots,k_{N-1}$ be a cyclic sequence of
-    sectors. Fix matrix indices in the left and right factor of every sector,
-    and abbreviate
-    \begin{align}
-        L_n(a) & =(l_{k_n})_a(x_n^L,y_n^L), \notag \\
-        R_n(a) & =(r_{k_n})_a(x_n^R,y_n^R). \notag
-    \end{align}
-    As in \cite[Appendix~C.2, lines~1446--1450]{Cirac2016MPDO_arXiv}, reading
-    all site labels modulo $N$ yields the entrywise cyclic contraction
-    \begin{align}
-        \sum_{g_0,\ldots,g_{N-1}}
-        \prod_{n=0}^{N-1}L_n(g_n)R_n(g_{n+1})
-         & =\prod_{n=0}^{N-1}
-        \eta_{k_n,k_{n+1}}
-        ((x_n^R,x_{n+1}^L),(y_n^R,y_{n+1}^L)).
-        \label{eq:rfp_cyclic_contraction}
-    \end{align}
+    Let $N\geq1$ and let $k_0,\ldots,k_{N-1}$ be a cyclic sequence of sectors.
+    As in \cite[Appendix~C.2, lines~1446--1450]{Cirac2016MPDO_arXiv}, for all
+    matrix indices $x_n^L,y_n^L$ and $x_n^R,y_n^R$ of the left and right factors,
+    with $n$ read modulo $N$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ l_{k_0} : up=x_0^L, down=y_0^L & r_{k_0} : up=x_0^R, down=y_0^R & l_{k_1} : up=x_1^L, down=y_1^L & r_{k_1} : up=x_1^R, down=y_1^R & \cdots & r_{k_{N-1}} : up=x_{N-1}^R, down=y_{N-1}^R }
+            = \prod_{n=0}^{N-1}\;\tn{ \eta_{k_n,k_{n+1}} : wide=2, size=2, up_1=x_n^R, up_2=x_{n+1}^L, down_1=y_n^R, down_2=y_{n+1}^L & }. \label{eq:rfp_cyclic_contraction}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:mpdo_eta_of_sector_tensors_apply}
-    Read $x_n^L,x_n^R$ on the upper legs and $y_n^L,y_n^R$ on the lower ones.
-    The left-hand side is a closed row, in which $g_{n+1}$ joins
-    $r_{k_n}$ to $l_{k_{n+1}}$, while no index joins $l_{k_n}$ to $r_{k_n}$.
-    The row is therefore a product over its bonds,
+    No bond joins $l_{k_n}$ to $r_{k_n}$, so the ring is a product over its bonds:
     \begin{tnmath}
         \[ \tn[trace]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} }
             = \tn{ r_{k_0} & l_{k_1} }\otimes\cdots\otimes\tn{ r_{k_{N-1}} & l_{k_0} } \]
     \end{tnmath}
-    and its factors are the entries of $\eta_{k_n,k_{n+1}}$, as in
-    (\ref{eq:rfp_cyclic_contraction}).
 \end{proof}
 
 \begin{lemma}[Closed sector word as neighboring contractions]
@@ -300,8 +257,11 @@ $\eta_{k,h}=r_k l_h$:
     \lean{MPOTensor.trace_sector_word_eq_prod_etaOfSectorTensors}
     \leanok
     \uses{def:mpdo_eta_of_sector_tensors}
-    Under the hypotheses of the preceding theorem, define
-    $M_n(a,b)=L_n(a)R_n(b)$. Then
+    Under the hypotheses of Lemma~\ref{thm:mpdo_cyclic_sector_contraction}, let
+    \begin{tnmath}
+        \[ M_n(a,b) = \tn{ l_{k_n} : left=a, up=x_n^L, down=y_n^L & r_{k_n} : right=b, up=x_n^R, down=y_n^R }. \]
+    \end{tnmath}
+    Then
     \begin{align}
         \tr(M_0M_1\cdots M_{N-1})
          & =\prod_{n=0}^{N-1}
@@ -311,29 +271,10 @@ $\eta_{k,h}=r_k l_h$:
     \end{align}
 \end{lemma}
 
-Closing the horizontal indices of the factorized sector tensors pairs each
-right factor with the left factor at the next site, so that the cycle becomes
-the product of the neighboring operators $\eta_{k_n,k_{n+1}}$; compare
-\cite[Appendix~C.2, lines~1446--1450]{Cirac2016MPDO_arXiv}. When the physical
-indices are closed as well, $M_k=|l_k)(r_k|$ and
-\begin{tnmath}
-    \[ \tr(M_{k_0}\cdots M_{k_{N-1}})
-        = \tn[trace]{ l_{k_0} : trace & r_{k_0} : trace & \cdots & l_{k_{N-1}} : trace & r_{k_{N-1}} : trace }
-        = \tr(\eta_{k_0,k_1}\otimes\cdots\otimes\eta_{k_{N-1},k_0}) \]
-\end{tnmath}
-
 \begin{proof}
     \leanok
     \uses{thm:mpdo_cyclic_sector_contraction}
-    Expanding the trace of the matrix word gives
-    \begin{align}
-        \tr(M_0M_1\cdots M_{N-1})
-         & =\sum_{g_0,\ldots,g_{N-1}}
-        \prod_{n=0}^{N-1}M_n(g_n,g_{n+1}). \notag
-    \end{align}
-    Substituting $M_n(a,b)=L_n(a)R_n(b)$ gives the cyclic sum
-    in (\ref{eq:rfp_cyclic_contraction}); applying that identity yields
-    (\ref{eq:rfp_sector_word}).
+    The trace of the word is the ring in (\ref{eq:rfp_cyclic_contraction}).
 \end{proof}
 
 \begin{definition}[Sector-adapted chain coordinates]
@@ -344,18 +285,14 @@ indices are closed as well, $M_k=|l_k)(r_k|$ and
     \leanok
     \uses{def:mpdo_eta_structure}
     For a sector configuration $k=(k_0,\ldots,k_{N-1})$, let
-    \begin{align}
-        I_k & =\prod_{n=0}^{N-1}
+    \[
+        I_k =\prod_{n=0}^{N-1}
         \bigl(\{0,\ldots,d_L(k_n)-1\}\times
-        \{0,\ldots,d_R(k_n)-1\}\bigr). \notag
-    \end{align}
+        \{0,\ldots,d_R(k_n)-1\}\bigr).
+    \]
     Applying the one-site Hayashi decomposition at every site gives a
     bijection
-    \begin{align}
-        \Phi_N:\{0,\ldots,d-1\}^N
-         & \longrightarrow
-        \coprod_{k_0,\ldots,k_{N-1}} I_k. \notag
-    \end{align}
+    \[ \Phi_N:\{0,\ldots,d-1\}^N \longrightarrow \coprod_{k_0,\ldots,k_{N-1}} I_k.  \]
     We write $\reindex_{\Phi_N}(M)$ for the matrix obtained by
     reindexing both indices of $M$ along this bijection.
 \end{definition}
@@ -366,10 +303,10 @@ indices are closed as well, $M_k=|l_k)(r_k|$ and
     \leanok
     \uses{def:mpo_tensor}
     Let $U$ be a matrix on the physical space. The physical conjugation of
-    ${\cal K}$ by $U$ is the tensor $\widetilde{\cal K}$ defined by
+    ${\cal K}$ by $U$ is the tensor $\widetilde{\cal K}$ with
+    $\widetilde\kappa_{\beta,\alpha}=U\kappa_{\beta,\alpha}U^\dagger$:
     \begin{tnmath}
-        \[ \widetilde\kappa_{\beta,\alpha}^{\,ij} = (U\kappa_{\beta,\alpha}U^\dagger)_{ij}, \qquad\quad
-            \tn{ \widetilde{\mathcal K} : left=\beta, right=\alpha, up=i, down=j }
+        \[ \tn{ \widetilde{\mathcal K} : left=\beta, right=\alpha, up=i, down=j }
             = \tn{ U : up=i \\ \mathcal K : left=\beta, right=\alpha \\ U^\dagger : down=j } \]
     \end{tnmath}
     Its horizontal bond indices are unchanged. When $U$ is unitary, this is
@@ -387,13 +324,11 @@ indices are closed as well, $M_k=|l_k)(r_k|$ and
         \Omega_k(x,y)
          & =\prod_{n=0}^{N-1}
         \eta_{k_n,k_{n+1}}
-        ((x_n^R,x_{n+1}^L),(y_n^R,y_{n+1}^L)).
+        ((x_n^R,x_{n+1}^L),(y_n^R,y_{n+1}^L)),
         \label{eq:rfp_cyclic_eta_product}
     \end{align}
-    Thus
-    $\Omega_k=\eta_{k_0,k_1}\otimes\cdots\otimes
-        \eta_{k_{N-1},k_0}$ after the neighboring tensor factors are ordered
-    cyclically.
+    so $\Omega_k=\eta_{k_0,k_1}\otimes\cdots\otimes\eta_{k_{N-1},k_0}$ with the
+    tensor factors ordered cyclically.
 \end{definition}
 
 \begin{lemma}[A fixed sector block is the cyclic neighboring product]
@@ -403,9 +338,8 @@ indices are closed as well, $M_k=|l_k)(r_k|$ and
     \uses{def:mpdo_conjugate_physical,def:mpdo_cyclic_eta_tensor_product,def:mpdo_eta_of_sector_tensors}
     Suppose that the physical slices in the Hayashi basis satisfy
     \begin{tnmath}
-        \[ U_B\kappa_{\beta,\alpha}U_B^\dagger = \bigoplus_q(l_q)_\beta\otimes(r_q)_\alpha, \qquad\quad
-            \tn{ U_B : up*2 \\ \mathcal K : left=\beta, right=\alpha \\ U_B^\dagger : down*2 }
-            = \bigoplus_q\;\tn{ l_q : left=\beta & r_q : right=\alpha } \]
+        \[ \tn{ U_B : up*2 \\ \mathcal K : left=\beta, right=\alpha \\ U_B^\dagger : down*2 }
+            = \bigoplus_q\;\tn{ l_q : left=\beta & r_q : right=\alpha }. \]
     \end{tnmath}
     Let $\eta_{q,h}=r_q l_h$. For every $N\geq1$ and every sector
     configuration $k$, the corresponding diagonal block of
@@ -415,27 +349,14 @@ indices are closed as well, $M_k=|l_k)(r_k|$ and
 \begin{proof}
     \leanok
     \uses{thm:mpdo_sector_word_eta_contraction}
-    For fixed $x,y\in I_k$, the sector factorization expresses each local entry
-    in the closed horizontal trace of the MPO word as a product of entries of
-    $l_{k_n}$ and $r_{k_n}$. Setting
-    \begin{align}
-        M_n(\beta,\alpha)
-         & =(l_{k_n})_\beta(x_n^L,y_n^L)
-        (r_{k_n})_\alpha(x_n^R,y_n^R), \notag
-    \end{align}
-    gives
-    \begin{align}
+    For fixed $x,y\in I_k$, the $n$-th tensor of the ring is the matrix $M_n$ of
+    Lemma~\ref{thm:mpdo_sector_word_eta_contraction}. Hence
+    \[
         \bigl[\reindex_{\Phi_N}
             (M_N(\widetilde{\cal K}))\bigr]_{(k,x),(k,y)}
-         & =\tr(M_0M_1\cdots M_{N-1}) \notag    \\
-         & =\prod_{n=0}^{N-1}\eta_{k_n,k_{n+1}}
-        ((x_n^R,x_{n+1}^L),(y_n^R,y_{n+1}^L))
-        \label{eq:mpdo_m_trace_to_eta_prod}     \\
-         & =\Omega_k(x,y), \notag
-    \end{align}
-    where (\ref{eq:mpdo_m_trace_to_eta_prod}) is
-    Lemma~\ref{thm:mpdo_sector_word_eta_contraction} and the final identification is
-    (\ref{eq:rfp_cyclic_eta_product}).
+        =\tr(M_0M_1\cdots M_{N-1})=\Omega_k(x,y)
+    \]
+    by (\ref{eq:rfp_sector_word}) and (\ref{eq:rfp_cyclic_eta_product}).
 \end{proof}
 
 \begin{lemma}[Sector-adapted MPO decomposition]
@@ -447,33 +368,28 @@ indices are closed as well, $M_k=|l_k)(r_k|$ and
     algebraic sector decomposition in
     \cite[Appendix~C.2, lines~1446--1450]{Cirac2016MPDO_arXiv} holds without
     requiring the individual neighboring operators to be positive:
-    \begin{align}
+    \[
         \reindex_{\Phi_N}
         (M_N(\widetilde{\cal K}))
-         & =\bigoplus_{k_0,\ldots,k_{N-1}}
+        =\bigoplus_{k_0,\ldots,k_{N-1}}
         \eta_{k_0,k_1}\otimes\eta_{k_1,k_2}\otimes\cdots\otimes
         \eta_{k_{N-1},k_0}.
-        \label{eq:rfp_sector_decomposition}
-    \end{align}
+    \]
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mpdo_fixed_sector_cyclic_eta}
-    If the row and column sector configurations coincide, the corresponding
-    block is Lemma~\ref{thm:mpdo_fixed_sector_cyclic_eta}. If they differ,
-    there is a site $n$ at which their labels $k_n$ and $h_n$ are unequal, and
-    block diagonality gives
-    $[U_B\kappa_{\beta,\alpha}U_B^\dagger]
-        _{(k_n, \cdot),(h_n, \cdot)}=0$ for every pair of horizontal indices.
-    This local factor occurs in every cyclic horizontal-index product, so
-    every summand in the closed trace is zero. Hence
+    If the row and column configurations coincide, the block is
+    Lemma~\ref{thm:mpdo_fixed_sector_cyclic_eta}. If they differ at a site $n$,
+    the block-diagonal matrix $U_B\kappa_{\beta,\alpha}U_B^\dagger$ gives a factor
+    zero there in every summand of the closed trace. Hence, in the coordinates
+    $\Phi_N$,
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ \widetilde{\mathcal K} & \widetilde{\mathcal K} & \cdots & \widetilde{\mathcal K} }
              & = \bigoplus_{k_0,\ldots,k_{N-1}}\;\tn[trace]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} } \\
-             & = \bigoplus_{k_0,\ldots,k_{N-1}}\;\tn{ r_{k_0} & l_{k_1} }\otimes\cdots\otimes\tn{ r_{k_{N-1}} & l_{k_0} }
+             & = \bigoplus_{k_0,\ldots,k_{N-1}}\;\tn{ r_{k_0} & l_{k_1} }\otimes\cdots\otimes\tn{ r_{k_{N-1}} & l_{k_0} }.
         \end{align*}
     \end{tnmath}
-    in the coordinates $\Phi_N$, which is (\ref{eq:rfp_sector_decomposition}).
 \end{proof}

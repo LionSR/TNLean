@@ -1,5 +1,6 @@
 \begin{tntensors}
     \tndefine{\sixvertices}{ v_0 : dot, gray, label=below \at (0,0) \\ v_1 : dot, gray, label=below \at (1,0) \\ v_2 : dot, gray, label=below \at (2,0) \\ v_3 : dot, gray, label=above \at (2,1) \\ v_4 : dot, gray, label=above \at (1,1) \\ v_5 : dot, gray, label=above \at (0,1) }
+    \tndefine{\corners}{ : dot, gray \at (x,y) \for x=0..1, y=0..1 }
 \end{tntensors}
 
 \begin{lemma}[Cycle operations and their inverses]
@@ -15,12 +16,12 @@
     Following SCP10, lines 1765--1920 and Theorem~6.16, lines 2271--2305
     (with the spanning tree $T\subset R$ and root $v_0\in R$ explicit), let $\phi$ be a cycle
     permutation commuting with simultaneous conjugation and suppose the site maps are regular $G$-isometric.
-    There exists a single regional unitary $W_\phi$ acting on every bond assignment $u$ via its derived coordinates $(k_u,\omega_u)$ so that $W_\phi$ implements $\omega_u\mapsto\phi(\omega_u)$ and $W_\phi^*$ implements $\omega_u\mapsto\phi^{-1}(\omega_u)$, retaining $k_u$ and all exterior/crossing bonds on both open columns $\Psi_R(u,\theta)$ and closed states $\Psi(u)$.
+    A single regional unitary $W_\phi$ implements $\omega_u\mapsto\phi(\omega_u)$, and $W_\phi^*$ implements $\omega_u\mapsto\phi^{-1}(\omega_u)$, for every bond assignment $u$ with its derived coordinates $(k_u,\omega_u)$, keeping $k_u$ and all exterior and crossing bonds, on the open columns $\Psi_R(u,\theta)$ and the closed states $\Psi(u)$.
     For a controlled two-chord permutation $(c_0,c_1)\mapsto(c_0,c_0c_1)$ or $(c_0,c_0^{-1}c_1)$, every ordered bond $e\neq e_1$ is unchanged.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_actual_cycle_physical_permutation}, reconstructing $u$ from $(k_u,\omega_u)$ yields a fixed unitary $W_\phi$ for $\phi$, while $W_\phi^*$ implements $\phi^{-1}$.
-    Directed bond transport satisfies $D_{ij}=k_i\omega_{ij}k_j^{-1}$, and the controlled permutation modifies only the second chord residual $\omega_{e_1}$.
+    Lemma~\ref{thm:peps_actual_cycle_physical_permutation} gives $W_\phi$, and $W_\phi^*$ implements $\phi^{-1}$.
+    Since $D_{ij}=k_i\omega_{ij}k_j^{-1}$, the controlled permutation, which modifies only the residual $\omega_{e_1}$, changes no other bond.
 \end{proof}
 
 \begin{lemma}[Two-chord update from plaquette vacancy]
@@ -36,8 +37,8 @@
         H(v_1v_2v_3v_4v_1)=1 & \implies D'_{14}=D_{45}^{-1}D_{05}D_{01}^{-1} \quad (+), \label{eq:two_chord_fwd} \\
         H(v_0v_1v_4v_5v_0)=1 & \implies D'_{14}=D_{34}D_{23}D_{12} \quad (-), \label{eq:two_chord_rev}
     \end{align}
-    with no prior gauge, residual, coefficient, or state-equality assumption. Of the two plaquettes the vacant one is
-    white. The new value on $v_1\to v_4$ is that of the red way around the other one:
+    where the vacant plaquette is
+    white and the new value on $v_1\to v_4$ is that of the red way around the other one:
     \begin{tnmath}
         \[ (+)\ \graph[gap=2]{ : face, orange \face (0,0)..(1,1) \\ \wire (1,0), (2,0), (2,1), (1,1), (1,0) \\ \wire (1,0), (0,0) : red, heavy, > \\ \wire (0,0), (0,1) : red, heavy, > \\ \wire (0,1), (1,1) : red, heavy, > \\ \sixvertices }
             \qquad\qquad
@@ -45,8 +46,8 @@
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_tree_gauge_transport}, vacancy fixes the target chord residual in terms of the tree gauge $k_u$.
-    Applying Lemma~\ref{thm:peps_actual_bidirectional_cycle_operation} updates the middle residual $\omega_{14}$, and cancelling the tree gradients $D_{i,i+1}=k_{i+1}k_i^{-1}$ yields (\ref{eq:two_chord_fwd})--(\ref{eq:two_chord_rev}).
+    By Lemma~\ref{thm:peps_tree_gauge_transport}, vacancy fixes the residual of the target chord in the tree gauge $k_u$.
+    Lemma~\ref{thm:peps_actual_bidirectional_cycle_operation} updates the middle residual $\omega_{14}$, and the tree gradients $D_{i,i+1}=k_{i+1}k_i^{-1}$ cancel to (\ref{eq:two_chord_fwd})--(\ref{eq:two_chord_rev}).
 \end{proof}
 
 \begin{lemma}[Fixed native operations in both axes and both directions]
@@ -64,20 +65,19 @@
     \uses{thm:peps_actual_two_chord_transport}
     On a finite $\mathbb{Z}_{L_x}\times\mathbb{Z}_{L_y}$ torus with $L_x,L_y\ge 4$, for any position and axis, the translated six-site tile defines its spanning path, root, and two chords.
     A single six-spin unitary $W$ (chosen before all bond assignments $u$, directions, boundary labels $\theta$, and vacancy proofs) and its adjoint $W^*$ implement the forward and inverse cycle permutations on $\Psi_R(u,\theta)$ and $\Psi(u)$.
-    If the target plaquette is vacant ($H_{\mathrm{target}}(u)=1$) and $(B,V,T,L)$ are the bottom rightward, right upward, top rightward, and left upward directed bond elements of the source plaquette, the shared directed bond is updated via
-    \begin{align}
-        \begin{array}{ccc}
-            \text{direction} & \text{shared bond} & \text{updated element} \\
-            \text{right}     & V                  & T L B^{-1}             \\
-            \text{up}        & T                  & V B L^{-1}             \\
-            \text{left}      & L                  & T^{-1} V B             \\
-            \text{down}      & B                  & V^{-1} T L
-        \end{array}
-        \label{eq:route_flux_updates}
-    \end{align}
-    while all other ordered coefficients (including exterior and crossing bonds) are unchanged, and ordered coefficients at periodic seams invert exactly when the positive step reverses the sorted edge.
-    This is a finite-torus specialization of the elementary movement in SCP10,
-    Theorem~6.16, lines 2271--2305.
+    Let the target plaquette be vacant ($H_{\mathrm{target}}(u)=1$), and let $B,V,T,L$ be the directed bond elements of the source plaquette, $B$ and $T$ rightward, $V$ and $L$ upward. The bond shared with the target takes the value of the red way around the source:
+    \begin{tnmath}
+        \begin{equation}
+            \graph[gap=2]{ \corners \\ V : right \wire (1,0), (1,1) : > \\ B^{-1} : below \wire (1,0), (0,0) : red, heavy, > \\ L : left \wire (0,0), (0,1) : red, heavy, > \\ T : above \wire (0,1), (1,1) : red, heavy, > \\ "right: $V\mapsto TLB^{-1}$" \at (.5,-.75) } \quad
+            \graph[gap=2]{ \corners \\ T : above \wire (0,1), (1,1) : > \\ L^{-1} : left \wire (0,1), (0,0) : red, heavy, > \\ B : below \wire (0,0), (1,0) : red, heavy, > \\ V : right \wire (1,0), (1,1) : red, heavy, > \\ "up: $T\mapsto VBL^{-1}$" \at (.5,-.75) } \quad
+            \graph[gap=2]{ \corners \\ L : left \wire (0,0), (0,1) : > \\ B : below \wire (0,0), (1,0) : red, heavy, > \\ V : right \wire (1,0), (1,1) : red, heavy, > \\ T^{-1} : above \wire (1,1), (0,1) : red, heavy, > \\ "left: $L\mapsto T^{-1}VB$" \at (.5,-.75) } \quad
+            \graph[gap=2]{ \corners \\ B : below \wire (0,0), (1,0) : > \\ L : left \wire (0,0), (0,1) : red, heavy, > \\ T : above \wire (0,1), (1,1) : red, heavy, > \\ V^{-1} : right \wire (1,1), (1,0) : red, heavy, > \\ "down: $B\mapsto V^{-1}TL$" \at (.5,-.75) }
+            \label{eq:route_flux_updates}
+        \end{equation}
+    \end{tnmath}
+    All other ordered coefficients (including exterior and crossing bonds) are unchanged, and ordered coefficients at periodic seams invert exactly when the positive step reverses the sorted edge.
+    This is the elementary movement in SCP10,
+    Theorem~6.16, lines 2271--2305, on a finite torus.
 \end{lemma}
 \begin{proof}\leanok
     Mapping $v_0,\ldots,v_5$ to the six-site tile in either axis gives two parallel chords with identical seam-sorting comparison.
@@ -91,11 +91,11 @@
         TNLean.PEPS.IsGIsometric.exists_unitary_torusVacantPlaquetteMove}
     \leanok
     \uses{thm:peps_actual_route_flux_operation}
-    On a finite torus with $L_x\ge 8$ and $L_y\ge 7$, indexing right, up, left, and down by $d\in\{0,1,2,3\}$, at every source position $v$ and direction $d$ there is a six-spin unitary $W_{v,d}$ (with global identity extension $\widehat W_{v,d}=W_{v,d}\otimes I$, chosen before $u$, $\theta$, and the vacancy proof) that implements the update (\ref{eq:route_flux_updates}) whenever the clockwise target holonomy satisfies $H_{\mathrm{target}}(u)=1$.
-    This is the elementary-operation consequence used in SCP10, Section~6.6, lines
-    2340--2423. The braid of two fluxes on the torus is
+    On a finite torus with $L_x\ge 8$ and $L_y\ge 7$, number right, up, left, and down by $d\in\{0,1,2,3\}$. At every source position $v$ and direction $d$ there is a six-spin unitary $W_{v,d}$ (with global identity extension $\widehat W_{v,d}=W_{v,d}\otimes I$, chosen before $u$, $\theta$, and the vacancy proof) that implements the update (\ref{eq:route_flux_updates}) whenever the clockwise target holonomy satisfies $H_{\mathrm{target}}(u)=1$.
+    This is the elementary operation of SCP10, Section~6.6, lines
+    2340--2423, for the braid of two fluxes on the torus in
     Lemma~\ref{thm:peps_torus_swept_physical_route_measurement}.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_actual_route_flux_operation}, shifting the tile left ($d=2$) or down ($d=3$) and taking $W^*$ reverses the vacancy loop and substitutes the corresponding update from (\ref{eq:route_flux_updates}); adjoints and identity extensions preserve unitarity.
+    Use Lemma~\ref{thm:peps_actual_route_flux_operation}; for left ($d=2$) and down ($d=3$) shift the tile and take $W^*$. Reversing a loop preserves vacancy, and adjoints and identity extensions preserve unitarity.
 \end{proof}

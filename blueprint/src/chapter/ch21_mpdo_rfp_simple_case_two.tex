@@ -24,11 +24,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $\mathcal T_M=G\mathcal T_SG^{-1}$, where $G$ is the induced
-    block-diagonal gauge. The equation $\mathcal T_M^2=\mathcal T_M$ therefore
-    becomes $\mathcal T_S^2=\mathcal T_S$ after conjugation by $G^{-1}$.
-    Restriction to the $(j,q)$-th diagonal block gives
-    (\ref{eq:rfp_block_zcl}).
+    Conjugating $\mathcal T_M^2=\mathcal T_M$ by the induced block-diagonal
+    gauge gives $\mathcal T_S^2=\mathcal T_S$, and the $(j,q)$-th diagonal block
+    of this equation is (\ref{eq:rfp_block_zcl}).
 \end{proof}
 
 \begin{theorem}[Copy independence for a non-nilpotent sector decomposition]
@@ -45,26 +43,16 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Unscaled zero correlation length states
-    $\mathcal T_M^{2}=\mathcal T_M$. If
-    $\mathcal T_M=X\mathcal T_SX^{-1}$ is the block-diagonal gauge to the
-    transfer of the sector decomposition, then conjugation gives
-    $\mathcal T_S^{2}=\mathcal T_S$.
-    By
-    Lemma~\ref{lem:mpdo_phys_trace_transfer_blockwise}, the identity
-    descends to every copy:
-    \begin{align}
-        \mu_{j,q}^{2}\mathcal T_{A_j}^{2}
-         & =\mu_{j,q}\mathcal T_{A_j},
-        \notag                                   \\
-        \mathcal T_{A_j}^{2}
-         & =\frac{1}{\mu_{j,q}}\mathcal T_{A_j}.
-        \notag
-    \end{align}
-    The left side does not depend on $q$, and
-    $\mathcal T_{A_j}\ne0$ because it is not nilpotent, so
-    $1/\mu_{j,q}$ is independent of $q$, which gives
-    $\mu_{j,q}=\mu_{j,q'}$.
+    The gauge conjugates $\mathcal T_M^{2}=\mathcal T_M$ to
+    $\mathcal T_S^{2}=\mathcal T_S$, which by
+    Lemma~\ref{lem:mpdo_phys_trace_transfer_blockwise} descends to every copy:
+    \[
+        \mu_{j,q}^{2}\mathcal T_{A_j}^{2}=\mu_{j,q}\mathcal T_{A_j},
+        \qquad\text{so}\qquad
+        \mathcal T_{A_j}^{2}=\mu_{j,q}^{-1}\mathcal T_{A_j}.
+    \]
+    The left side does not depend on $q$, and $\mathcal T_{A_j}\ne0$ because it
+    is not nilpotent. Hence $\mu_{j,q}=\mu_{j,q'}$.
 \end{proof}
 
 \begin{corollary}[Simple canonical-form tensors with zero correlation length]
@@ -80,9 +68,8 @@
 \end{corollary}
 
 \begin{proof}\leanok
-    Applying Theorem~\ref{thm:mpdo_simple_weight_copy_independent} to the
-    sector decomposition given by the simple canonical-form condition yields
-    the claim.
+    This is Theorem~\ref{thm:mpdo_simple_weight_copy_independent} for the sector
+    decomposition of the simple canonical form.
 \end{proof}
 
 \begin{lemma}[Scale-invariant blockwise zero-correlation-length equation]
@@ -95,17 +82,12 @@
     gauge equivalent, through block-diagonal copy gauges, to a sector
     decomposition. There is a scalar $\lambda>0$ such that every copy
     satisfies
-    \begin{align}
-        (\mu_{j,q}\mathcal T_{A_j})^2
-         & =\lambda\mu_{j,q}\mathcal T_{A_j}.
-        \notag
-    \end{align}
+    \[ (\mu_{j,q}\mathcal T_{A_j})^2=\lambda\mu_{j,q}\mathcal T_{A_j}. \]
 \end{lemma}
 
 \begin{proof}\leanok
-    Conjugating the scale-invariant physical-trace equation through the induced
-    block-diagonal gauge and restricting to the $(j,q)$-th diagonal block gives
-    the block relation.
+    Conjugate $\mathcal T_M^2=\lambda\mathcal T_M$ by the induced block-diagonal
+    gauge and take the $(j,q)$-th diagonal block.
 \end{proof}
 
 \begin{lemma}[Scale-invariant copy-independence generalization]
@@ -113,15 +95,10 @@
     \lean{MPOTensor.weight_copy_independent_of_isSourceZCL}
     \leanok
     \uses{def:mpo_source_zcl,lem:mpdo_scale_invariant_blockwise_zcl_equation}
-    More generally, suppose that, for some $\lambda>0$, the nonzero
-    physical-trace transfer satisfies
-    \begin{align}
-        \mathcal T_M^2 & =\lambda\mathcal T_M.
-        \notag
-    \end{align}
-    Under the same canonical-form and non-nilpotency conditions, the weights
-    remain independent of the copy index for every positive scaling factor
-    $\lambda$.
+    Suppose that, for some $\lambda>0$, the nonzero physical-trace transfer
+    satisfies $\mathcal T_M^2=\lambda\mathcal T_M$. Under the same
+    canonical-form and non-nilpotency conditions, the weights are independent of
+    the copy index.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -144,9 +121,8 @@
 \end{corollary}
 
 \begin{proof}\leanok
-    Applying Lemma~\ref{thm:mpdo_scale_invariant_weight_copy_independent} to the
-    sector decomposition given by the simple canonical-form condition yields the
-    claim.
+    This is Lemma~\ref{thm:mpdo_scale_invariant_weight_copy_independent} for the
+    sector decomposition of the simple canonical form.
 \end{proof}
 
 \begin{definition}[Common sector weight and absorbed representative]
@@ -159,12 +135,8 @@
     \cite[Appendix~C.2, equation~CFK, lines~1660--1665]
     {Cirac2016MPDO_arXiv}, let $\mu_j$ be the weight of the first copy over
     $j$; when the weights over each representative do not depend on the copy
-    index, it is their common weight. Absorbing it into the representative
-    defines
-    \begin{align}
-        \mathcal K_j & =\mu_j A_j.
-        \notag
-    \end{align}
+    index, it is their common weight. The absorbed representative is
+    $\mathcal K_j=\mu_j A_j$.
 \end{definition}
 
 \begin{lemma}[Every copy has the common weight]
@@ -177,8 +149,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Comparing the $q$-th copy with the distinguished copy used to define
-    $\mu_j$ gives $\mu_{j,q}=\mu_j$.
+    The weight $\mu_j$ is that of one of these copies.
 \end{proof}
 
 \begin{lemma}[Coefficient after common-weight absorption]
@@ -189,15 +160,11 @@
     Let $r_j$ be the number of horizontal copies of representative $j$, and
     suppose that the weights over each representative do not depend on the copy
     index. Then its coefficient on a chain of length $N$ is
-    \begin{align}
-        \sum_q\mu_{j,q}^{N} & =r_j\mu_j^{N}.
-        \notag
-    \end{align}
-    Thus the natural multiplicity is the horizontal copy count $r_j$.
+    \[ \sum_q\mu_{j,q}^{N}=r_j\mu_j^{N}. \]
 \end{lemma}
 
 \begin{proof}\leanok
-    Every term in the copy sum equals $\mu_j^N$, and there are $r_j$ terms.
+    There are $r_j$ terms, all equal to $\mu_j^N$.
 \end{proof}
 
 \begin{lemma}[Nonvanishing of the common-weight coefficient]
@@ -206,20 +173,15 @@
     \lean{MPSTensor.SectorDecomposition.coeff_ne_zero_of_weight_copy_independent}
     \leanok
     \uses{def:sector_weight_data,thm:mpdo_common_weight_coefficient}
-    Establishing the coefficient nonvanishing used for the factorization
-    $m_j=q_j\widetilde m_j$ in
-    \cite[Appendix~C.2, lines~1714--1718]{Cirac2016MPDO_arXiv}, the weight
-    $\mu_j$ is nonzero. If the weights over each representative do not depend
-    on the copy index, then for every chain length $N$,
-    \begin{align}
-        q_j=\sum_q\mu_{j,q}^{N} & =r_j\mu_j^{N}\ne0.
-        \notag
-    \end{align}
+    The weight $\mu_j$ is nonzero. If the weights over each representative do
+    not depend on the copy index, then for every chain length $N$,
+    \[ q_j=\sum_q\mu_{j,q}^{N}=r_j\mu_j^{N}\ne0, \]
+    as used for the factorization $m_j=q_j\widetilde m_j$ in
+    \cite[Appendix~C.2, lines~1714--1718]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The distinguished copy weight is nonzero by the sector data. Since
-    $r_j>0$, both factors in $r_j\mu_j^N$ are nonzero.
+    Copy weights are nonzero by the sector data, and $r_j>0$.
 \end{proof}
 
 \begin{lemma}[Common nonzero BNT tail selection]
@@ -242,21 +204,13 @@
     $q_j=\sum_q\mu_{j,q}^{L+3}\ne0$, so as in the traced-tail selection of
     \cite[Appendix~C.2, lines~1714--1718]{Cirac2016MPDO_arXiv}, the three-site
     closing matrix satisfies
-    \begin{align}
-        R_j & =q_j\mathcal B_j^L,
-        \notag                        \\
-        (R_j)_{\alpha,\beta}
-            & =q_j\widetilde m_j\ne0.
-        \notag
-    \end{align}
+    \[ R_j=q_j\mathcal B_j^L,\qquad (R_j)_{\alpha,\beta}=q_j\widetilde m_j\ne0. \]
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $\mathcal B_j$ is not nilpotent, every positive power of
-    $\mathcal B_j$ is nonzero; in particular, one common positive power has a
-    nonzero entry for every $j$. The preceding theorem gives the nonzero
-    coefficient at length $L+3$. Therefore its product with the selected
-    entry of $\mathcal B_j^L$ is nonzero.
+    No power of a non-nilpotent $\mathcal B_j$ vanishes, so $L=1$ already gives
+    a nonzero entry for every $j$, and $q_j\ne0$ by
+    Lemma~\ref{thm:mpdo_common_weight_coefficient_ne_zero}.
 \end{proof}
 
 \begin{lemma}[Canonical form with natural multiplicities]
@@ -271,17 +225,13 @@
     the weights over each representative do not depend on the copy index. After
     absorbing the common weight, the matrix product vector of the direct-sum
     tensor is
-    \begin{align}
-        \mathcal V_N(S) & =\sum_j r_j\mathcal V_N(\mathcal K_j).
-        \notag
-    \end{align}
+    \[ \mathcal V_N(S)=\sum_j r_j\mathcal V_N(\mathcal K_j). \]
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the direct-sum tensor by representatives, using
-    Lemma~\ref{thm:mpdo_common_weight_coefficient}, and absorbing
-    $\mu_j^N$ into the length-$N$ matrix product vector of $A_j$ yields the
-    sum.
+    The representative $A_j$ occurs with coefficient $r_j\mu_j^N$
+    (Lemma~\ref{thm:mpdo_common_weight_coefficient}), and $\mu_j^N$ is absorbed
+    into its $N$ tensors.
 \end{proof}
 
 \begin{definition}[Simultaneous MPO block left inverse]
@@ -292,16 +242,14 @@
     \cite[Appendix~C.2, lines~1666--1676]{Cirac2016MPDO_arXiv} and
     \cite[lines~269--277]{Bultinck2017Anyons}, for a finite family of MPO
     tensors $M_c^{il}\in \MN{D_c}$, a simultaneous block left inverse
-    consists of coefficients $C_{(c,x,y),(i,l)}$ such that
+    consists of coefficients $C_{(c,x,y),(i,l)}$ such that, with a heavy leg for
+    the pair $(i,l)$ of a ket and a bra index,
     \begin{tnmath}
-        \begin{align*}
-            \sum_{i,l}C_{(c,x,y),(i,l)}(M_d^{il})_{x'y'}
-             & = \tn{ C_c : left=x, right=y \\ M_d : up[heavy], down=none, left=x', right=y' }
-            = \delta_{cd}\delta_{xx'}\delta_{yy'}
+        \[
+            \tn{ C_c : left=x, right=y \\ M_d : up[heavy], down=none, left=x', right=y' }
             = \delta_{cd}\;\tn[left={x,x'}, right={y,y'}]{ ) & ( \\ & }.
-        \end{align*}
+        \]
     \end{tnmath}
-    A heavy leg stands for the pair $(i,l)$ of a ket and a bra index.
 \end{definition}
 
 \begin{lemma}[Simultaneous inverse from a one-letter product-algebra span]%
@@ -313,13 +261,14 @@
     \uses{def:mpdo_block_left_inverse,thm:cpsv_bnt_blocked_simultaneous_span}
     Let $A_c^q\in \MN{D_c}$ be a finite family of tensors. If
     the one-letter tuples $(A_c^q)_c$, indexed by $q$, span the full product
-    algebra $\prod_c \MN{D_c}$, then there are coefficients
+    algebra $\prod_c \MN{D_c}$, then there are, with the letter $q$ on the heavy leg, coefficients
     $C_{(c,x,y),q}$ such that
-    \begin{align}
-        \sum_q C_{(c,x,y),q}(A_d^q)_{x'y'}
-         & =\delta_{cd}\delta_{xx'}\delta_{yy'}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[
+            \tn{ C_c : left=x, right=y \\ A_d : up[heavy], down=none, left=x', right=y' }
+            = \delta_{cd}\;\tn[left={x,x'}, right={y,y'}]{ ) & ( \\ & }.
+        \]
+    \end{tnmath}
     For an MPO tensor the letter is the ket--bra pair $q=(i,k)$, so the same
     coefficients form the simultaneous block left inverse used in
     \cite[lines~269--277]{Bultinck2017Anyons}. For a BNT, the full
@@ -328,14 +277,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Fix $(c,x,y)$ and consider the product-algebra element which is the matrix
-    unit $E_{xy}$ in block $c$ and zero in every other block. By the spanning
-    hypothesis it is a linear combination of the one-letter tuples. Reading
-    its $(x',y')$ entry in block $d$ gives
-    $\sum_q C_{(c,x,y),q}(A_d^q)_{x'y'}
-        =\delta_{cd}\delta_{xx'}\delta_{yy'}$.
-    Reindexing the doubled physical letter by the ket--bra pair gives the
-    MPO form.
+    The product-algebra element with the matrix unit $E_{xy}$ in block $c$ and
+    zero in every other block is a combination
+    $\sum_q C_{(c,x,y),q}(A_d^q)_d$ of the one-letter tuples. Its $(x',y')$ entry
+    in block $d$ is the stated identity.
 \end{proof}
 
 \begin{definition}[Three-site family closure and outer inverse contraction]
@@ -347,20 +292,15 @@
     $\mathcal K_s^{ij}\in\MN{D_s}$, and let $R_s\in\MN{D_s}$.
     A three-site operator is a family closure when
     \begin{tnmath}
-        \[ \rho_{i_1i_2i_3,j_1j_2j_3}
-            = \sum_s\tr\!\left(\mathcal K_s^{i_1j_1}\mathcal K_s^{i_2j_2}\mathcal K_s^{i_3j_3}R_s\right)
-            = \sum_s\;\tn[trace]{ \mathcal K_s : up=i_1, down=j_1 & \mathcal K_s : up=i_2, down=j_2 & \mathcal K_s : up=i_3, down=j_3 & R_s }. \]
+        \[ \rho = \sum_s\;\tn[trace]{ \mathcal K_s : up=i_1, down=j_1 & \mathcal K_s : up=i_2, down=j_2 & \mathcal K_s : up=i_3, down=j_3 & R_s }. \]
     \end{tnmath}
     Given a simultaneous left inverse $C$ as in
-    Lemma~\ref{thm:mpdo_one_letter_simultaneous_inverse}, contracting $C$
-    against the first and third physical sites of $\rho$ defines the outer
-    inverse contraction
+    Lemma~\ref{thm:mpdo_one_letter_simultaneous_inverse}, the outer inverse
+    contraction for $x=(s,\alpha_1,\beta_1)$ and $y=(t,\alpha_3,\beta_3)$ is
     \begin{tnmath}
         \[ (\Gamma_{x,y})_{i_2j_2}
-            = \sum_{i_1,j_1,i_3,j_3} C_{x,(i_1,j_1)}C_{y,(i_3,j_3)} \rho_{(i_1,i_2,i_3),(j_1,j_2,j_3)}
-            = \tn[gap=1.8]{ C_s : left=\alpha_1, right=\beta_1 & & C_t : left=\alpha_3, right=\beta_3 \\ \rho : up_2=(i_2{,}j_2) & & } \]
+            = \tn[gap=1.8]{ C_s : left=\alpha_1, right=\beta_1 & & C_t : left=\alpha_3, right=\beta_3 \\ \rho : up_2=(i_2{,}j_2) & & }. \]
     \end{tnmath}
-    for $x=(s,\alpha_1,\beta_1)$ and $y=(t,\alpha_3,\beta_3)$.
     The closure is the sector-sum form of the displayed equation for
     $\sigma_3^{(N)}$ in
     \cite[Appendix~C.2, lines~1343--1348]{Cirac2016MPDO_arXiv}, used with the
@@ -388,20 +328,14 @@
     ordered triples, the normalized three-site marginal of the four-site
     state is the family closure
     \begin{tnmath}
-        \begin{align*}
-            (\sigma^{(4)}_3)_{i_1i_2i_3,j_1j_2j_3}
-             & = \sum_j\tr\!\left(A_j^{i_1j_1}A_j^{i_2j_2}A_j^{i_3j_3}\widehat R_j\right) \\
-             & = \sum_j\;\tn[trace]{ A_j : up=i_1, down=j_1 & A_j : up=i_2, down=j_2 & A_j : up=i_3, down=j_3 & \widehat R_j },
-        \end{align*}
+        \[ \sigma^{(4)}_3
+            = \sum_j\;\tn[trace]{ A_j : up=i_1, down=j_1 & A_j : up=i_2, down=j_2 & A_j : up=i_3, down=j_3 & \widehat R_j }, \]
     \end{tnmath}
     where
-    \begin{align}
-        \widehat R_j
-            & =\tr(\rho^{(4)})^{-1}q_j\mathcal B_j,
-        \notag                                      \\
-        q_j & =\sum_q\mu_{j,q}^{4}.
-        \notag
-    \end{align}
+    \[
+        \widehat R_j=\tr(\rho^{(4)})^{-1}q_j\mathcal B_j,
+        \qquad q_j=\sum_q\mu_{j,q}^{4}.
+    \]
     Every $\widehat R_j$ is nonzero; more generally, in the normalized
     traced-tail expansion of
     \cite[Appendix~C.2, lines~1714--1732]{Cirac2016MPDO_arXiv}, a tail of length
@@ -416,10 +350,9 @@
     \begin{tnmath}
         \[ \sum_j q_j\;\tn[trace]{ A_j & A_j & A_j & A_j : trace } = \sum_j q_j\;\tn[trace]{ A_j & A_j & A_j & \mathcal B_j : matrix, red } \]
     \end{tnmath}
-    The global normalization multiplies every
-    closing matrix by $\tr(\rho^{(L+3)})^{-1}$. At $L=1$, SAL makes this
-    scalar nonzero, copy independence makes $q_j$ nonzero, and
-    nonnilpotence makes $\mathcal B_j$ nonzero.
+    Normalization multiplies every closing matrix by $\tr(\rho^{(L+3)})^{-1}$. At
+    $L=1$, SAL makes this scalar nonzero, copy independence makes $q_j$ nonzero,
+    and nonnilpotence makes $\mathcal B_j$ nonzero.
 \end{proof}
 
 \begin{lemma}[Collapse of the outer inverse contraction]
@@ -430,13 +363,11 @@
     \uses{def:mpdo_three_site_family_closure,def:mpdo_block_left_inverse}
     Let $x=(s,\alpha_1,\beta_1)$ and
     $y=(t,\alpha_3,\beta_3)$. For a three-site family closure and a
-    simultaneous left inverse, the outer inverse contraction vanishes when
-    $s\ne t$. When $s=t$, it is
-    $(\mathcal K_s^{i_2j_2})_{\beta_1,\alpha_3}
-        (R_s)_{\beta_3,\alpha_1}$.
-    In particular, the contraction retains precisely one entry of the middle
-    physical slice and one entry of the closing matrix, with the orientation
-    shown above. This is the sector-family form of the Case I contraction in
+    simultaneous left inverse,
+    \begin{tnmath}
+        \[ \Gamma_{x,y} = \delta_{st}\;\tn{ \mathcal K_s : left=\beta_1, up[heavy]=(i_2{,}j_2), down=none, right=\alpha_3 }\;\tn{ R_s : left=\beta_3, right=\alpha_1 }. \]
+    \end{tnmath}
+    This is the sector-family form of the Case I contraction in
     \cite[Appendix~C.2, lines~1415--1438]{Cirac2016MPDO_arXiv}. The
     basis-of-normal-tensors inverse is constructed at lines~1666--1676 and the
     resulting contraction is used in the Case II calculation at
@@ -447,26 +378,13 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the family closure and interchanging the finite sector and physical
-    sums, for $x=(x_s,x_\alpha,x_\beta)$ the inverse identity is
-    \begin{align}
-        \sum_{i,j} C_{x,(i,j)}\mathcal K_s^{ij}
-         & =
-        \begin{cases}
-            E_{x_\alpha,x_\beta}, & x_s=s,    \\
-            0,                    & x_s\ne s.
-        \end{cases}
-        \notag
-    \end{align}
-    Hence distinct labels give zero, and for equal labels the ring falls into the
-    middle tensor and the closing matrix:
+    The inverse identity of Definition~\ref{def:mpdo_block_left_inverse} opens the
+    ring at the first and third sites and keeps only $u=s=t$:
     \begin{tnmath}
         \begin{align*}
-             & \sum_u\;\tn[trace, gap=1.8]{ C_s : left=\alpha_1, right=\beta_1 & & C_t : left=\alpha_3, right=\beta_3 & \\
+            \Gamma_{x,y} & = \sum_u\;\tn[trace, gap=1.8]{ C_s : left=\alpha_1, right=\beta_1 & & C_t : left=\alpha_3, right=\beta_3 & \\
                 \mathcal K_u : up[heavy], down=none & \mathcal K_u : up[heavy]=(i_2{,}j_2), down=none & \mathcal K_u : up[heavy], down=none & R_u } \\
-             & \qquad = \delta_{st}\tr\!\left(E_{\alpha_1,\beta_1}\mathcal K_s^{i_2j_2} E_{\alpha_3,\beta_3}R_s\right) \\
-             & \qquad = \delta_{st}\;\tn{ \mathcal K_s : left=\beta_1, up[heavy]=(i_2{,}j_2), down=none, right=\alpha_3 }\;\tn{ R_s : left=\beta_3, right=\alpha_1 }
-            = \delta_{st}(\mathcal K_s^{i_2j_2})_{\beta_1,\alpha_3} (R_s)_{\beta_3,\alpha_1}.
+            & = \delta_{st}\;\tn{ \mathcal K_s : left=\beta_1, up[heavy]=(i_2{,}j_2), down=none, right=\alpha_3 }\;\tn{ R_s : left=\beta_3, right=\alpha_1 }.
         \end{align*}
     \end{tnmath}
 \end{proof}
@@ -484,8 +402,6 @@
 \end{corollary}
 
 \begin{proof}\leanok
-    Choosing the simultaneous left inverse from
-    Lemma~\ref{thm:mpdo_one_letter_simultaneous_inverse} and applying
-    Lemma~\ref{thm:mpdo_bnt_three_site_outer_inverse_collapse} yields the
-    collapse.
+    Apply Lemma~\ref{thm:mpdo_bnt_three_site_outer_inverse_collapse} to the
+    inverse of Lemma~\ref{thm:mpdo_one_letter_simultaneous_inverse}.
 \end{proof}
