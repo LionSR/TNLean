@@ -153,15 +153,18 @@ algebras (s); [525] MERA with disentanglers in every layer are defined; their ef
 609] other approximation theorems; [612] degenerate infinite chains (s).
 
 **644–1069.** [817, 834] boundary states of operator-injective PEPS; [918] circuits and gapped
-paths, one direction (s); [1007] trees and MERA by unitaries (s); [1020] iterated quantum-double
-circuit (s); [1048] infinitely divisible channels, one direction. Proved after the table was made:
-[876] zero correlation length with the ground-space projector for commuting terms,
+paths, one direction (s); [1020] iterated quantum-double circuit (s); [1048] infinitely divisible
+channels, one direction. Proved after the table was made: [876] zero correlation length with the
+ground-space projector for commuting terms,
 `ManyBody.Interaction.dotProduct_mul_mulVec_eq_of_commute` and
 `MPSTensor.IsCommutingParentHam.dotProduct_mul_mulVec_eq` ✓; [1020] \(\langle AB\rangle=\langle
 A\rangle\langle B\rangle\) in the ground states of commuting terms if \(PAP=zP\),
 `ManyBody.Interaction.dotProduct_mul_mulVec_eq_mul_of_commute` ✓, which covers the models of the
 source only where this condition is known: the quantum doubles
-(`TNLean.PEPS.exists_compression_quantumDoubleKInteraction`), not the string nets.
+(`TNLean.PEPS.exists_compression_quantumDoubleKInteraction`), not the string nets; [1020] ground
+states of commuting projections as projected product states,
+`ManyBody.Interaction.span_range_regionGroundProjection_mulVec_productVector` ✓; [1007] trees and
+MERA from a product state by unitaries, `MPSPreparation.MERA.exists_unitary_isometryLayer_eq` ✓.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
 chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed,
@@ -204,7 +207,7 @@ The three groups say what separates the Lean statement from the one of the sourc
 **The existing lemmas suffice; the statement has to be changed or assembled.** None are left. The
 entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
-**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 475, 525, 572, 612, 1007, 1020
+**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 475, 525, 572, 612, 1020
 (circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643,
 1652, 1666 (groups), 2042, 2190, 2287, 2609], [1964] for spatial symmetries, and [918] from a
 circuit to a path. Long ones: [240, 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348,
@@ -227,7 +230,7 @@ translation-invariant operator (first part s).
 **644–1069.** [649] bundle and Kähler structure; [657, 658] canonical gauges and the tangent
 projector; [677] symplectic form; [686] excitation ansatz; [723, 731] higher and hyperbolic MERA;
 [815, 893] boundary Hamiltonians and gaps; [945] fast mixing; [1003] correlations of trees; [1005]
-higher MERA; [1020] string nets, and projected product states (s); [1050] continuum limit.
+higher MERA; [1020] string nets; [1050] continuum limit.
 
 **1070–1424.** [1095] Clebsch–Gordan form; [1140] paths without blocking; [1189] classes with
 trivial commutator phases; [1232] Mermin–Wagner; [1236, 1247] domain walls and spinons (s); [1256,
@@ -240,12 +243,13 @@ of measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 151
 bimodule, graded and Majorana tensors, order parameters; [1534, 1540, 1541] decay, edge modes and
 obstructions for chiral states; [1597] that the sector of a torus state can be measured in either
 of two cylinders (s; given this, the states of definite sector have minimal entanglement,
-`TNLean.sum_mul_vonNeumannEntropy_le_superposition`,
-`cpgsv21_minimally_entangled_states.tex`); [1659, 1664] topological spin and the fermion
-(s); [1666, 1689] fusion of anyons, equivalences of models (partly s); [1699] confinement (s);
-[1701] the rules of anyon condensation beyond abelian groups (for abelian groups
-`TNLean.PEPS.AbelianAnyon.restrict_eq_iff` and the results beside it); [1703] all SET phases from
-condensation.
+`TNLean.sum_mul_vonNeumannEntropy_le_superposition`, `cpgsv21_minimally_entangled_states.tex`);
+[1659, 1664] topological spin and the fermion (s); [1666, 1689] fusion of anyons, equivalences of
+models (partly s); [1699] confinement: powers of a map of spectral radius below one decay
+exponentially, `geometric_bound_of_spectralRadius_lt_one` in QICLean ✓, but the norm of a PEPS with
+two anyons is not written as such a power; [1701] the rules of anyon condensation beyond abelian
+groups (for abelian groups `TNLean.PEPS.AbelianAnyon.restrict_eq_iff` and the results beside it);
+[1703] all SET phases from condensation.
 
 **1710–2320.** [1939] quantum Wielandt bound in two dimensions; [1966] semi-injective PEPS and
 operator intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS,
