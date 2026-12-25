@@ -15,6 +15,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensi
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Whole-chain raw Chebyshev root refinement with zero generator blowup
@@ -404,8 +405,9 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
       (Φ.hamiltonian - (minEigenvalue hRaw : ℂ) • 1))) hδ
   change 0 < delta' at hd0; change delta' < 1 at hd1
   have hrInner : 1 ≤ rInner :=
-    Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hc₀)
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hc₀)
+  have hrG : 1 ≤ rG :=
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)
   obtain ⟨hBref, hlogBref⟩ := one_le_floor_exp_and_log_le (show 0 ≤ Eref from
     uniformLDBasisLogBound_nonneg (lt_of_lt_of_le hK hKK') hLD hv hq
       (by positivity) (by linarith only [hd1]))

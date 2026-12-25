@@ -32,8 +32,10 @@ specialize this unified layer.
 * `SpinSystem.localInclusion` — canonical identity-tensor inclusion `Λ ⊆ Γ`.
 * `SpinSystem.bipartiteLocalAlgebraEquiv`, `SpinSystem.tripartiteLocalAlgebraEquiv` — ordered
   matrix coordinates on disjoint unions of two or three regions.
-* `SpinSystem.relabelLocalEquiv`, `SpinSystem.siteBijectionLocalEquiv` — finite-region
-  equivalences induced by on-site alphabet relabelings and site bijections.
+* `SpinSystem.fiberLocalEquiv` — the observables of `Λ` as those of its preimage under a map of
+  sites, when each alphabet is the product of the alphabets over the fibre.
+* `SpinSystem.relabelLocalEquiv` — finite-region equivalences induced by on-site alphabet
+  relabelings.
 
 ## References
 
@@ -374,84 +376,56 @@ theorem tripartiteLocalAlgebraEquiv_localInclusion_right {Λ Γ Δ : Finset V}
 
 end Inclusion
 
-/-! ### On-site alphabet relabeling and site-bijection equivalences -/
+/-! ### Sites whose alphabets are products over the fibres of a map -/
+
+section Fibers
+
+variable {V W : Type*} [DecidableEq V] [DecidableEq W] {X : V → Type*} {Y : W → Type*}
+  {π : W → V} (e : ∀ v, X v ≃ ((w : {w // π w = v}) → Y w))
+
+/-- If the alphabet of every site `v` is the product of the alphabets of the sites `w` with
+`π w = v`, the configurations of `Λ` are the configurations of its preimage `Λ'`. -/
+def fiberConfigEquiv {Λ : Finset V} {Λ' : Finset W} (h : ∀ w, w ∈ Λ' ↔ π w ∈ Λ) :
+    ManyBody.RegionConfig X Λ ≃ ManyBody.RegionConfig Y Λ' where
+  toFun x w := e (π w) (x ⟨π w, (h w).mp w.property⟩) ⟨w, rfl⟩
+  invFun y v := (e v).symm fun w ↦ y ⟨w, (h w).mpr (by rw [w.property]; exact v.property)⟩
+  left_inv x := by
+    have key (v) (hv : v ∈ Λ) (w) (hw : π w = v) :
+        e (π w) (x ⟨π w, hw ▸ hv⟩) ⟨w, rfl⟩ = e v (x ⟨v, hv⟩) ⟨w, hw⟩ := by subst hw; rfl
+    funext v
+    exact (e v).symm_apply_eq.mpr (funext fun w ↦ key v v.property w w.property)
+  right_inv y := by funext w; simp only [Equiv.apply_symm_apply]
+
+variable [∀ v, Fintype (X v)] [∀ w, Fintype (Y w)]
+
+/-- The observables of `Λ` are the observables of its preimage `Λ'`. -/
+noncomputable def fiberLocalEquiv {Λ : Finset V} {Λ' : Finset W} (h : ∀ w, w ∈ Λ' ↔ π w ∈ Λ) :
+    LocalAlgebra X Λ ≃⋆ₐ[ℂ] LocalAlgebra Y Λ' :=
+  CStarMatrix.reindexₐ ℂ ℂ (fiberConfigEquiv e h)
+
+/-- Passing to the sites of the fibres commutes with the inclusions of local algebras. -/
+theorem fiberLocalEquiv_localInclusion [∀ v, DecidableEq (X v)] [∀ w, DecidableEq (Y w)]
+    {Λ Γ : Finset V} {Λ' Γ' : Finset W} (h : ∀ w, w ∈ Λ' ↔ π w ∈ Λ) (k : ∀ w, w ∈ Γ' ↔ π w ∈ Γ)
+    (hΛΓ : Λ ⊆ Γ) (hΛΓ' : Λ' ⊆ Γ') (A : LocalAlgebra X Λ) :
+    fiberLocalEquiv e k (localInclusion hΛΓ A) = localInclusion hΛΓ' (fiberLocalEquiv e h A) := by
+  apply CStarMatrix.ext
+  intro x y
+  change CStarMatrix.ofMatrix.symm (localInclusion hΛΓ A) ((fiberConfigEquiv e k).symm x)
+      ((fiberConfigEquiv e k).symm y) =
+    CStarMatrix.ofMatrix.symm (localInclusion hΛΓ' (fiberLocalEquiv e h A)) x y
+  rw [localInclusion_apply, localInclusion_apply]
+  refine if_congr ⟨fun hxy w hw ↦ ?_, fun hxy v hv ↦ congrArg (e v).symm (funext fun w ↦
+    hxy _ fun hw ↦ hv (by have := (h w).mp hw; rwa [w.property] at this))⟩ rfl rfl
+  exact congrFun ((e _).symm.injective (hxy ⟨π w, (k w).mp w.property⟩
+    fun hm ↦ hw ((h w).mpr hm))) ⟨w, rfl⟩
+
+end Fibers
+
+/-! ### On-site alphabet relabeling -/
 
 section Relabel
 
-variable {V W : Type*} [DecidableEq V] [DecidableEq W]
-  {X : V → Type*} {Y : W → Type*}
-
-/-- Configuration equivalence induced by a site bijection `σ : V ≃ W` and local equivalences
-`e v : X v ≃ Y (σ v)`. -/
-def siteBijectionConfigEquiv (σ : V ≃ W) (e : ∀ v, X v ≃ Y (σ v)) (Λ : Finset V) :
-    ManyBody.RegionConfig X Λ ≃ ManyBody.RegionConfig Y (Λ.map σ.toEmbedding) where
-  toFun cfg t :=
-    let s : {v // v ∈ Λ} := ⟨σ.symm t.val, by
-      obtain ⟨v, hv, hvt⟩ := Finset.mem_map.mp t.property
-      rwa [← hvt, Equiv.coe_toEmbedding, σ.symm_apply_apply]⟩
-    cast (congrArg Y (σ.apply_symm_apply t.val)) (e s.val (cfg s))
-  invFun cfg s := (e s.val).symm (cfg ⟨σ s.val, Finset.mem_map.mpr ⟨s.val, s.property, rfl⟩⟩)
-  left_inv cfg := by
-    funext s
-    dsimp only
-    have hs :
-        (⟨σ.symm (σ s.val), by rw [σ.symm_apply_apply]; exact s.property⟩ : {v // v ∈ Λ}) = s :=
-      Subtype.ext (σ.symm_apply_apply s.val)
-    have hcast : ∀ (v : V) (hv : v = s.val) (x : X v),
-        (e s.val).symm (cast (congrArg Y (by rw [hv])) (e v x)) = cast (congrArg X hv) x := by
-      rintro _ rfl x
-      exact (e s.val).symm_apply_apply x
-    rw [hcast (σ.symm (σ s.val)) (σ.symm_apply_apply s.val)
-      (cfg ⟨σ.symm (σ s.val), by rw [σ.symm_apply_apply]; exact s.property⟩)]
-    have h2 : ∀ (a b : {v // v ∈ Λ}) (hab : a = b),
-        cast (congrArg X (congrArg Subtype.val hab)) (cfg a) = cfg b := by
-      rintro _ _ rfl; rfl
-    exact h2 _ s hs
-  right_inv cfg := by
-    funext t
-    dsimp only
-    have ht : (⟨σ (σ.symm t.val), by rw [σ.apply_symm_apply]; exact t.property⟩ :
-        {w // w ∈ Λ.map σ.toEmbedding}) = t :=
-      Subtype.ext (σ.apply_symm_apply t.val)
-    have h2 : ∀ (a b : {w // w ∈ Λ.map σ.toEmbedding}) (hab : a = b),
-        cast (congrArg Y (congrArg Subtype.val hab)) (cfg a) = cfg b := by
-      rintro _ _ rfl; rfl
-    exact (congrArg (cast (congrArg Y (σ.apply_symm_apply t.val)))
-      ((e (σ.symm t.val)).apply_symm_apply _)).trans (h2 _ t ht)
-
-/-- Finite-region local-algebra equivalence induced by a site bijection and local alphabet
-equivalences. -/
-noncomputable def siteBijectionLocalEquiv [∀ v, Fintype (X v)] [∀ w, Fintype (Y w)]
-    (σ : V ≃ W) (e : ∀ v, X v ≃ Y (σ v)) (Λ : Finset V) :
-    LocalAlgebra X Λ ≃⋆ₐ[ℂ] LocalAlgebra Y (Λ.map σ.toEmbedding) :=
-  CStarMatrix.reindexₐ ℂ ℂ (siteBijectionConfigEquiv σ e Λ)
-
-/-- Site-bijection local equivalences commute with canonical local inclusions. -/
-theorem siteBijectionLocalEquiv_localInclusion
-    [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ w, Fintype (Y w)] [∀ w, DecidableEq (Y w)]
-    (σ : V ≃ W) (e : ∀ v, X v ≃ Y (σ v)) {Λ Γ : Finset V} (hΛΓ : Λ ⊆ Γ) (A : LocalAlgebra X Λ) :
-    siteBijectionLocalEquiv σ e Γ (localInclusion hΛΓ A) =
-      localInclusion (Finset.map_subset_map.mpr hΛΓ) (siteBijectionLocalEquiv σ e Λ A) := by
-  apply CStarMatrix.ext
-  intro x y
-  change CStarMatrix.ofMatrix.symm (localInclusion hΛΓ A)
-      ((siteBijectionConfigEquiv σ e Γ).symm x) ((siteBijectionConfigEquiv σ e Γ).symm y) =
-    CStarMatrix.ofMatrix.symm
-      (localInclusion (Finset.map_subset_map.mpr hΛΓ) (siteBijectionLocalEquiv σ e Λ A)) x y
-  rw [localInclusion_apply, localInclusion_apply]
-  refine if_congr ⟨fun hxy t ht ↦ ?_, fun hxy s hs ↦ ?_⟩
-    (congrArg₂ (CStarMatrix.ofMatrix.symm A) (funext fun _ ↦ rfl) (funext fun _ ↦ rfl)) rfl
-  · obtain ⟨s, hsΓ, hst⟩ := Finset.mem_map.mp t.property
-    have hsΛ : s ∉ Λ := fun hm ↦ ht (Finset.mem_map.mpr ⟨s, hm, hst⟩)
-    have htEq : t = ⟨σ s, Finset.mem_map.mpr ⟨s, hsΓ, rfl⟩⟩ := Subtype.ext hst.symm
-    subst htEq
-    exact (e s).symm.injective (hxy ⟨s, hsΓ⟩ hsΛ)
-  · have ht : σ s.val ∉ Λ.map σ.toEmbedding := by
-      intro hm
-      obtain ⟨s', hs', hss'⟩ := Finset.mem_map.mp hm
-      exact hs (σ.injective hss' ▸ hs')
-    exact congrArg (e s.val).symm
-      (hxy ⟨σ s.val, Finset.mem_map.mpr ⟨s.val, s.property, rfl⟩⟩ ht)
+variable {V : Type*} [DecidableEq V] {X : V → Type*}
 
 /-- Configuration equivalence induced by sitewise alphabet relabelings `e v : X v ≃ Y' v`. -/
 def relabelConfigEquiv {Y' : V → Type*} (e : ∀ v, X v ≃ Y' v) (Λ : Finset V) :

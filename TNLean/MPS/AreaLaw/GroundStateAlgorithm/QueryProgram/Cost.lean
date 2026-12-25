@@ -249,19 +249,8 @@ theorem isNatPolynomialBounded_stepCostBound (q : ℕ) (Δ : ℝ) {ℓ D b s : �
     ⟨(2 * ⌈2 * ((q * D' : ℕ) : ℝ) ^ 2 / c⌉₊ + 1) ^ (2 * (q * D') ^ 2), 2 * (q * D') ^ 2,
       fun L hL ↦ (boundaryNet_card_bound_le_polynomial (q := q) (D := D') hL).trans
         (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_succ L) _))⟩
-  have hsize : IsNatPolynomialBounded fun L ↦
-      lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ :=
-    ⟨lvvSizeTrimmingCoefficient q Δ, lvvSizeTrimmingDegree q Δ, fun L _ ↦
-      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_succ L) _)⟩
-  have hm : IsNatPolynomialBounded fun L ↦
-      max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L)) := by
-    obtain ⟨M, r, -, hrad⟩ := exists_bondTrimmingRadius_lvvReferenceBond_polynomial q Δ
-    refine IsNatPolynomialBounded.max_one ⟨⌈M⌉₊, r, fun L hL ↦ ?_⟩
-    have h2 : (M : ℝ) * (L : ℝ) ^ r ≤ (⌈M⌉₊ : ℝ) * ((L + 1 : ℕ) : ℝ) ^ r := by
-      gcongr
-      · exact Nat.le_ceil M
-      · exact_mod_cast Nat.le_succ L
-    exact_mod_cast (hrad L hL).trans h2
+  have hsize := isNatPolynomialBounded_lvvSizeTrimming q Δ
+  have hm := isNatPolynomialBounded_max_one_bondTrimmingRadius q Δ
   have hL : IsNatPolynomialBounded fun L ↦ L := IsNatPolynomialBounded.id
   have hone := IsNatPolynomialBounded.const 1
   have hq := IsNatPolynomialBounded.const q

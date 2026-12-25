@@ -464,6 +464,29 @@ perturbations by the theorem of Bravyi, Hastings and Michalakis
     the complement of $A$.
 \end{proof}
 
+\begin{corollary}[Zero correlation length]%
+    \label{cor:peps_qd_zero_correlation_length}
+    \lean{TNLean.PEPS.quantumDoubleK_correlation_eq_mul}
+    \leanok
+    \uses{def:peps_qd_lattice_hamiltonian}
+    Let $2r+6\le\min(W,H)$ and let $\psi$ be a normalized vector annihilated by
+    (\ref{eq:qd_lattice_hamiltonian}). If $O$ is supported on $\Lambda_x(r)$ and $Y$ on a set that
+    does not meet $\Lambda_x(r+2)$, then
+    \begin{align}
+        \langle\psi,OY\psi\rangle=\langle\psi,O\psi\rangle\langle\psi,Y\psi\rangle .
+    \end{align}
+    The quantum double models thus ``have zero correlation length''
+    \cite[Section~II.E]{Cirac2021Matrix}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_qd_local_order}
+    Put $B=\Lambda_x(r+2)$. Then $P_B\psi=\psi$, and $P_B$ commutes with $Y$. By
+    Theorem~\ref{thm:peps_qd_local_order} there is $z$ with $P_BOP_B=zP_B$, so
+    $\langle\psi,OY\psi\rangle=\langle\psi,P_BOP_BY\psi\rangle=z\langle\psi,Y\psi\rangle$. For $Y=1$
+    this gives $z=\langle\psi,O\psi\rangle$.
+\end{proof}
+
 \begin{lemma}[Uniform locality]%
     \label{lem:peps_qd_uniformly_local}
     \lean{TNLean.PEPS.isUniformlyLocal_quantumDoubleKInteraction,

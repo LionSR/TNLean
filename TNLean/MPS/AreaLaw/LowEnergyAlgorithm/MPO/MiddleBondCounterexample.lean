@@ -223,109 +223,35 @@ private theorem coreRank_le_middleFamily_mul {q : ℕ} (hq : 2 ≤ q) (B k ell N
   ext σ τ
   simp [ManyBody.cutOperator, Matrix.sum_apply]
 
-private theorem sq_lt_two_mul_two_pow (t : ℕ) (ht : 4 ≤ t) : t * t < 2 * 2 ^ t := by
-  induction t with
-  | zero => omega
-  | succ t ih =>
-    by_cases ht4 : 4 ≤ t
-    · have ih' := ih ht4
-      have hlin : 2 * t + 1 < t * t := by nlinarith
-      calc
-        (t + 1) * (t + 1) = t * t + (2 * t + 1) := by ring
-        _ < t * t + t * t := Nat.add_lt_add_left hlin _
-        _ = 2 * (t * t) := by ring
-        _ < 2 * (2 * 2 ^ t) := Nat.mul_lt_mul_of_pos_left ih' (by omega)
-        _ = 2 * 2 ^ (t + 1) := by rw [pow_succ]; ring
-    · have ht3 : t = 3 := by omega
-      subst ht3; decide
-
-private theorem bound_lt_four_pow {B q : ℕ} (hB : 2 ≤ B) (C : ℕ) :
-    let A := 4 * B ^ 2 + 4
-    let t := 4 * C * A * (q * A + 2) + 4
-    let m := 2 ^ (2 * t)
-    let k := A * m
-    let ell := max 3 (Nat.sqrt k)
-    ((q * k) ^ (C * (ell + k / ell))) ^ 2 < 4 ^ m := by
-  intro A t m k ell
-  have hA : 20 ≤ A := by
-    have hB2 : 4 ≤ B ^ 2 := by nlinarith
-    dsimp [A]; omega
-  have ht4 : 4 ≤ t := by omega
-  have h2t_le_sqrt : 2 ^ t ≤ Nat.sqrt k := by
-    rw [Nat.le_sqrt]
-    have hsq : 2 ^ t * 2 ^ t = m := by dsimp [m]; rw [← pow_add, ← two_mul]
-    rw [hsq]
-    exact Nat.le_mul_of_pos_left m (by omega)
-  have h2t_le_ell : 2 ^ t ≤ ell := h2t_le_sqrt.trans (le_max_right 3 _)
-  have hsqrt_le : Nat.sqrt k ≤ A * 2 ^ t := by
-    by_contra hlt
-    push Not at hlt
-    have hsq : (A * 2 ^ t) * (A * 2 ^ t) = (A * A) * m := by
-      dsimp [m]; rw [show 2 * t = t + t by omega, pow_add]; ring
-    have hkle : k ≤ (A * 2 ^ t) * (A * 2 ^ t) := by
-      rw [hsq]; exact Nat.mul_le_mul_right m (Nat.le_mul_of_pos_left A (by omega))
-    have hlt2 : (A * 2 ^ t) * (A * 2 ^ t) < Nat.sqrt k * Nat.sqrt k :=
-      Nat.mul_lt_mul'' hlt hlt
-    exact not_lt_of_ge (Nat.sqrt_le k) (lt_of_le_of_lt hkle hlt2)
-  have hell_le : ell ≤ A * 2 ^ t := by
-    refine max_le ?_ hsqrt_le
-    have h1 : 1 ≤ 2 ^ t := Nat.one_le_pow _ _ (by omega)
-    exact (show 3 ≤ A by omega).trans (Nat.le_mul_of_pos_right A (by omega))
-  have hk_div_le : k / ell ≤ A * 2 ^ t := by
-    refine Nat.div_le_of_le_mul ?_
-    have hsq : (A * 2 ^ t) * 2 ^ t = k := by
-      dsimp [k, m]; rw [show 2 * t = t + t by omega, pow_add]; ring
-    calc
-      k = (A * 2 ^ t) * 2 ^ t := hsq.symm
-      _ ≤ (A * 2 ^ t) * ell := Nat.mul_le_mul_left _ h2t_le_ell
-      _ = ell * (A * 2 ^ t) := mul_comm _ _
-  have hsum_le : ell + k / ell ≤ 2 * A * 2 ^ t := by
-    calc
-      ell + k / ell ≤ A * 2 ^ t + A * 2 ^ t := Nat.add_le_add hell_le hk_div_le
-      _ = 2 * A * 2 ^ t := by ring
-  have hqk_le : q * k ≤ 2 ^ (q * A + 2 * t) := by
-    have hqA : q * A ≤ 2 ^ (q * A) := Nat.lt_two_pow_self.le
-    calc
-      q * k = (q * A) * 2 ^ (2 * t) := by dsimp [k, m]; ring
-      _ ≤ 2 ^ (q * A) * 2 ^ (2 * t) := Nat.mul_le_mul_right _ hqA
-      _ = 2 ^ (q * A + 2 * t) := (pow_add 2 _ _).symm
-  have hexp_lt : (q * A + 2 * t) * (4 * C * A * 2 ^ t) < 2 * m := by
-    have hlin : q * A + 2 * t ≤ (q * A + 2) * t := by
-      have h1 : q * A ≤ q * A * t := Nat.le_mul_of_pos_right _ (by omega)
-      calc
-        q * A + 2 * t ≤ q * A * t + 2 * t := Nat.add_le_add_right h1 _
-        _ = (q * A + 2) * t := by ring
-    have hprod : (q * A + 2 * t) * (4 * C * A) ≤ t * t := by
-      calc
-        (q * A + 2 * t) * (4 * C * A) ≤ (q * A + 2) * t * (4 * C * A) :=
-          Nat.mul_le_mul_right _ hlin
-        _ = (4 * C * A * (q * A + 2)) * t := by ring
-        _ ≤ t * t := Nat.mul_le_mul_right _ (by dsimp [t]; omega)
-    have hsq_lt : (q * A + 2 * t) * (4 * C * A) < 2 * 2 ^ t :=
-      lt_of_le_of_lt hprod (sq_lt_two_mul_two_pow t ht4)
-    have h2t_pos : 0 < 2 ^ t := Nat.pos_of_ne_zero (pow_ne_zero t (by omega))
-    calc
-      (q * A + 2 * t) * (4 * C * A * 2 ^ t)
-          = ((q * A + 2 * t) * (4 * C * A)) * 2 ^ t := by ring
-      _ < (2 * 2 ^ t) * 2 ^ t := Nat.mul_lt_mul_of_pos_right hsq_lt h2t_pos
-      _ = 2 * m := by dsimp [m]; rw [show 2 * t = t + t by omega, pow_add]; ring
-  have h4eq : 4 ^ m = 2 ^ (2 * m) := by rw [show (4 : ℕ) = 2 ^ 2 by decide, ← pow_mul]
-  have h2C : 2 * (C * (ell + k / ell)) ≤ 4 * C * A * 2 ^ t := by
-    calc
-      2 * (C * (ell + k / ell)) ≤ 2 * (C * (2 * A * 2 ^ t)) :=
-        Nat.mul_le_mul_left 2 (Nat.mul_le_mul_left C hsum_le)
-      _ = 4 * C * A * 2 ^ t := by ring
-  calc
-    ((q * k) ^ (C * (ell + k / ell))) ^ 2
-        = (q * k) ^ (2 * (C * (ell + k / ell))) := by
-          rw [← pow_mul, mul_comm (C * (ell + k / ell)) 2]
-    _ ≤ (2 ^ (q * A + 2 * t)) ^ (2 * (C * (ell + k / ell))) :=
-          Nat.pow_le_pow_left hqk_le _
-    _ = 2 ^ ((q * A + 2 * t) * (2 * (C * (ell + k / ell)))) := (pow_mul 2 _ _).symm
-    _ ≤ 2 ^ ((q * A + 2 * t) * (4 * C * A * 2 ^ t)) :=
-          Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul_left _ h2C)
-    _ < 2 ^ (2 * m) := Nat.pow_lt_pow_right (by omega) hexp_lt
-    _ = 4 ^ m := h4eq.symm
+/-- At degrees `k = A * m` and window lengths `max 3 (Nat.sqrt k)`, the admitted family size is
+smaller than `4 ^ m` for some `m`. Taking `m = A * n ^ 2` makes `k` a square, and the inequality
+is the `A * n`-th power of `(q * (A * n) ^ 2) ^ (4 * C) < 4 ^ n`. -/
+private theorem exists_family_bound_lt_four_pow {A : ℕ} (hA : 3 ≤ A) (q C : ℕ) :
+    ∃ m : ℕ, 1 ≤ m ∧
+      ((q * (A * m)) ^ (C * (max 3 (Nat.sqrt (A * m)) +
+        A * m / max 3 (Nat.sqrt (A * m))))) ^ 2 < 4 ^ m := by
+  have hlim := (tendsto_pow_const_div_const_pow_of_one_lt (8 * C)
+    (by norm_num : (1 : ℝ) < 4)).const_mul (((q : ℝ) * A ^ 2) ^ (4 * C))
+  rw [mul_zero] at hlim
+  obtain ⟨n, hn, hn1⟩ := ((hlim.eventually (gt_mem_nhds one_pos)).and
+    (Filter.eventually_ge_atTop 1)).exists
+  have hbase : (q * (A * n) ^ 2) ^ (4 * C) < 4 ^ n := by
+    rw [← mul_div_assoc, div_lt_one (by positivity)] at hn
+    have h : (((q * (A * n) ^ 2) ^ (4 * C) : ℕ) : ℝ) < ((4 ^ n : ℕ) : ℝ) := by
+      push_cast
+      convert hn using 1
+      rw [show 8 * C = 2 * (4 * C) by ring, pow_mul (n : ℝ), ← mul_pow]
+      ring
+    exact_mod_cast h
+  have hAn : 3 ≤ A * n := hA.trans (Nat.le_mul_of_pos_right A hn1)
+  refine ⟨A * n ^ 2, Nat.mul_pos (by omega) (by positivity), ?_⟩
+  rw [show A * (A * n ^ 2) = A * n * (A * n) by ring, Nat.sqrt_eq, max_eq_right hAn,
+    Nat.mul_div_cancel _ (by omega)]
+  calc ((q * (A * n * (A * n))) ^ (C * (A * n + A * n))) ^ 2
+      = ((q * (A * n) ^ 2) ^ (4 * C)) ^ (A * n) := by
+        rw [← pow_mul, ← pow_mul]; ring_nf
+    _ < (4 ^ n) ^ (A * n) := Nat.pow_lt_pow_left hbase (by omega)
+    _ = 4 ^ (A * n ^ 2) := by rw [← pow_mul]; ring_nf
 
 private theorem isOpenMPS_cast_len {N₁ N₂ q D : ℕ} (h : N₁ = N₂)
     (M : Matrix (Fin N₂ → Fin q) (Fin N₂ → Fin q) ℂ)
@@ -403,9 +329,7 @@ theorem not_alvv_prop57_middle_bond_pow_for_bond_ge_two
   have hA : 20 ≤ A := by
     have hB2 : 4 ≤ B ^ 2 := by nlinarith
     dsimp [A]; omega
-  let t := 4 * C * A * (q * A + 2) + 4
-  let m := 2 ^ (2 * t)
-  have hm_pos : 1 ≤ m := Nat.one_le_pow _ _ (by omega)
+  obtain ⟨m, hm_pos, hbound⟩ := exists_family_bound_lt_four_pow (by omega : 3 ≤ A) q C
   let k := A * m
   have hk1 : 1 ≤ k := Nat.mul_pos (by omega) hm_pos
   let ell := max 3 (Nat.sqrt k)
@@ -435,9 +359,7 @@ theorem not_alvv_prop57_middle_bond_pow_for_bond_ge_two
   have h4m_mul : 4 ^ m * B ^ k ≤ N * B ^ k := (hlow_core.1.trans hlow_core.2).trans hup
   have hBk_pos : 0 < B ^ k := Nat.pos_of_ne_zero (pow_ne_zero k (by omega))
   have h4m_le_N : 4 ^ m ≤ N := Nat.le_of_mul_le_mul_right h4m_mul hBk_pos
-  have hbound_lt : ((q * k) ^ (C * (ell + k / ell))) ^ 2 < 4 ^ m :=
-    bound_lt_four_pow hB C
-  exact not_lt_of_ge (h4m_le_N.trans hNle) hbound_lt
+  exact not_lt_of_ge (h4m_le_N.trans hNle) hbound
 
 end TNLean.MPS.AreaLaw
 

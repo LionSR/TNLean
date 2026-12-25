@@ -15,6 +15,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptoti
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
 import Mathlib.Analysis.Complex.ExponentialBounds
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Quasipolynomial query-complexity and accuracy theorem for the ALVV low-density algorithm
@@ -239,7 +240,8 @@ private theorem exists_ldAlgorithmProgram_success_of_buffer
   obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
   let : Nonempty (Fin L → Fin q) := config
   have hrG1 : 1 ≤ r :=
-    (Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)).trans hGr
+    (Submodule.one_le_finrank_iff.mpr
+      (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)).trans hGr
   have hclogR : (1 : ℝ) ≤ (Nat.clog 2 L : ℝ) := by
     exact_mod_cast (Nat.clog_pos (by decide) (by omega) : 0 < Nat.clog 2 L)
   have hw : 0 < w := by
