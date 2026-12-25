@@ -129,33 +129,6 @@ private theorem aklt_sum_mul_conjTranspose :
   rw [Kraus.transferMap_apply] at h
   simpa only [Matrix.mul_one] using h
 
-/-- The single-site AKLT tensor is left-canonical: `∑ Aᵢ† Aᵢ = 1`.  Together with
-right-canonicity this makes the channel both trace preserving and unital. -/
-private theorem aklt_sum_conjTranspose_mul :
-    ∑ i : Fin 3, (akltTensor i)ᴴ * akltTensor i = 1 := by
-  rw [Fin.sum_univ_three]
-  simp only [akltTensor_conjTranspose]
-  ext a b
-  simp only [akltTensor, Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two,
-    Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one, smul_eq_mul,
-    mul_neg, neg_mul, neg_neg, Matrix.one_apply]
-  have hdiag : (↑(1 / Real.sqrt 3) : ℂ) * ↑(1 / Real.sqrt 3) +
-      (↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) * ↑(Real.sqrt 2 / Real.sqrt 3) = 1 := by
-    have hr : (1 / Real.sqrt 3) * (1 / Real.sqrt 3) +
-        (Real.sqrt 2 / Real.sqrt 3) * (Real.sqrt 2 / Real.sqrt 3) = 1 := by
-      rw [div_mul_div_comm, div_mul_div_comm, one_mul,
-        Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 3),
-        Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-      norm_num
-    rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add, hr,
-      Complex.ofReal_one]
-  fin_cases a <;> fin_cases b <;>
-    simp only [Fin.isValue, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero,
-      Matrix.cons_val_one, one_ne_zero, zero_ne_one, ite_true, ite_false, mul_zero,
-      zero_mul, mul_one, add_zero, zero_add, neg_zero, mul_neg, neg_mul, neg_neg] <;>
-    exact hdiag
-
 /-- The blocked AKLT transfer map is unital: `∑ Bᵢ Bᵢ† = 1`.  Right-canonicity of
 the single-site letters propagates to length-`2` words. -/
 theorem akltBlocked_transferMap_one : Kraus.mapLM akltBlocked 1 = 1 := by

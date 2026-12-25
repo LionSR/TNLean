@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Algebra.ActiveConfigurationGap
+public import TNLean.Algebra.CharacterFourier
 public import TNLean.Algebra.ClassicalMutualInformation
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.ConvexGap
@@ -13,6 +14,7 @@ public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.GInjective
+public import TNLean.Algebra.GroupTubeAlgebra
 public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
@@ -496,6 +498,7 @@ public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 public import TNLean.MPS.Examples.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLTCorrelation
+public import TNLean.MPS.Examples.AKLT.AKLTIndivisible
 public import TNLean.MPS.Examples.AKLT.AKLTLargeD
 public import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
 public import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
@@ -2775,6 +2778,7 @@ public import TNLean.PEPS.Examples.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondParent
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleCorrelations
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalization
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
@@ -2782,6 +2786,7 @@ public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalOrder
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePrimalState
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleStability
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
@@ -2802,6 +2807,7 @@ public import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
 public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeTubeProjectors
 public import TNLean.PEPS.Examples.ValenceBondSolid
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
@@ -3143,6 +3149,7 @@ public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterfe
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairReadout
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusTwoColumnChargeMotion
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorBasis
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
 public import TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus
