@@ -28,13 +28,28 @@ the site `0` to `j`. At the site `0` the ancilla is in the state `φ_F`, and the
 measurement only contributes the overlap of `φ_F` with a vector. Every branch thus ends in the
 encoded state `ψ`.
 
+## Boundary conditions and length
+
+The state `ψ` has open boundary conditions: it is a deterministically generated state, the
+ancilla starting in `φ_I` and decoupling in `φ_F`. The ring of Bell pairs is periodic, and the
+closing bond, between the sites `0` and `N - 1`, carries the extra outcome `j` of the first
+step: its pair is broken by the measurement of `l` at the site `N - 1`, and the register `r` of
+the site `0` keeps `j` until the last Bell measurement, which uses it in place of a partner.
+
+The chain has at least one site, `[NeZero N]`: the first step acts at the site `N - 1`, and the
+ring of Bell pairs is defined from it. For `N = 1` the ring is one Bell pair between the
+registers `r` and `l` of the single site, and the first step is also the last one: measuring `l`
+with outcome `j` fixes `r` to `j`, and the Bell measurement of the produced ancilla state with
+`r` contributes the overlap with `φ_F`. The theorems below cover this case without change.
+
 ## Main definitions
 
 * `bellRingVec` — the ring of Bell pairs.
 * `stageVec` — the state when the sites above `m` have been produced.
 * `encodeVec` — a state of the chain encoded at every site in `Y`.
-* `stepKraus`, `stepFamily`, `control` — the operators of one step, its Kraus family, and the
-  classically controlled map of the steps at the sites `n - 1, …, 0`.
+* `stepKraus`, `stepFamily`, `stepOp`, `control` — the operators of one step, its Kraus family,
+  its operators on the chain, and the classically controlled map of the steps at the sites
+  `n - 1, …, 0`.
 
 ## Main results
 
@@ -44,6 +59,10 @@ encoded state `ψ`.
 * `stepFamily_mulVec_stageVec_succ` — a step teleports the ancilla state to the next site, up
   to the Weyl operator of the outcome.
 * `stepFamily_mulVec_stageVec_zero` — the last step leaves the encoded state `ψ`.
+* `control_stageVec` — the steps at the sites `m, …, 0` send a stage vector to the encoded
+  state `ψ`.
+* `control_bellRingVec` — the steps at all sites send the ring of Bell pairs to the encoded
+  state `ψ`.
 
 ## References
 
@@ -197,6 +216,11 @@ noncomputable def stepFamily (m : Fin N) (Cs : Fin D → Matrix (Fin D) (Fin D) 
   op o := o.elim (1 - basisInclusion ι₁ * (basisInclusion ι₁)ᴴ) fun jg ↦
     basisInclusion ι₂ * stepKraus U m (Cs jg.1) jg.2 * (basisInclusion ι₁)ᴴ
 
+/-- The operator `o` of the step at the site `m`, acting on the whole chain. -/
+noncomputable def stepOp (m : Fin N) (Cs : Fin D → Matrix (Fin D) (Fin D) ℂ)
+    (o : Option (Fin D × (Fin D × Fin D))) : Matrix (Fin N → Y) (Fin N → Y) ℂ :=
+  placeSingleSite (X := fun _ ↦ Y) m ((stepFamily U ι₁ ι₂ m Cs).op o)
+
 omit [NeZero D] in
 theorem stepMatrix_isometry {V : Matrix (Fin D × Fin d) (Fin D × Fin d) ℂ}
     (hV : V ∈ unitaryGroup (Fin D × Fin d) ℂ) :
@@ -306,7 +330,7 @@ theorem sum_initCorr (hφI : star φI ⬝ᵥ φI = 1) : ∑ j, (initCorr φI j)�
 
 /-! ### The stage vectors under one step -/
 
-variable {U φI ι₁ ι₂}
+variable {U φI φF ι₁ ι₂}
 
 omit [NeZero d] [Fintype Y] [DecidableEq Y] in
 theorem leftLabel_update {j : Fin D} {y : Fin N → Y} {m p : Fin N} {x : Y}
@@ -357,13 +381,12 @@ theorem stepFamily_mulVec_stageVec (m : Fin N) {Cs : Fin D → Matrix (Fin D) (F
     {W : Matrix (Fin D) (Fin D) ℂ} (j : Fin D) {z : Fin D → ℂ}
     (hz : ∀ j' τ, Cs j' *ᵥ (W *ᵥ bondVec U φI τ (m + 1)) = z j' • bondVec U φI τ (m + 1))
     (j' : Fin D) (g : Fin D × Fin D) (y : Fin N → Y) :
-    (placeSingleSite (X := fun _ ↦ Y) m ((stepFamily U ι₁ ι₂ m Cs).op (some (j', g))) *ᵥ
-      stageVec U φI ι₁ ι₂ m W j) y =
+    (stepOp U ι₁ ι₂ m Cs (some (j', g)) *ᵥ stageVec U φI ι₁ ι₂ m W j) y =
       if ∀ p, siteCond ι₁ ι₂ m j y p then invSqrt D ^ (m : ℕ) * z j' *
         ∑ v, bellMeas D g (v, leftLabel ι₁ j y m) * bondVec U φI (invFun ι₂ ∘ y) m v
       else 0 := by
   classical
-  rw [placeSingleSite_mulVec_apply]
+  rw [stepOp, placeSingleSite_mulVec_apply]
   change ((basisInclusion ι₂ * stepKraus U m (Cs j') g * (basisInclusion ι₁)ᴴ) *ᵥ
     fun x ↦ stageVec U φI ι₁ ι₂ m W j (update y m x)) (y m) = _
   rw [← mulVec_mulVec, ← mulVec_mulVec, basisInclusion_mulVec_apply]
@@ -402,10 +425,9 @@ theorem stepFamily_mulVec_stageVec (m : Fin N) {Cs : Fin D → Matrix (Fin D) (F
 /-- The step at the site `m` annihilates the stage vector off the encoding of `ℂ^D ⊗ ℂ^D`. -/
 theorem stepFamily_none_mulVec_stageVec (m : Fin N) (Cs : Fin D → Matrix (Fin D) (Fin D) ℂ)
     (W : Matrix (Fin D) (Fin D) ℂ) (j : Fin D) :
-    placeSingleSite (X := fun _ ↦ Y) m ((stepFamily U ι₁ ι₂ m Cs).op none) *ᵥ
-      stageVec U φI ι₁ ι₂ m W j = 0 := by
+    stepOp U ι₁ ι₂ m Cs none *ᵥ stageVec U φI ι₁ ι₂ m W j = 0 := by
   funext y
-  rw [placeSingleSite_mulVec_apply]
+  rw [stepOp, placeSingleSite_mulVec_apply]
   change ((1 - basisInclusion ι₁ * (basisInclusion ι₁)ᴴ) *ᵥ
     fun x ↦ stageVec U φI ι₁ ι₂ m W j (update y m x)) (y m) = 0
   rw [sub_mulVec, one_mulVec, ← mulVec_mulVec, Pi.sub_apply, basisInclusion_mulVec_apply]
@@ -437,9 +459,7 @@ theorem stepFamily_mulVec_stageVec_succ (m : ℕ) (hm : m + 1 < N)
     {z : Fin D → ℂ}
     (hz : ∀ j' τ, Cs j' *ᵥ (W *ᵥ bondVec U φI τ (m + 1 + 1)) = z j' • bondVec U φI τ (m + 1 + 1))
     (j' : Fin D) (g : Fin D × Fin D) :
-    placeSingleSite (X := fun _ ↦ Y) ⟨m + 1, hm⟩
-        ((stepFamily U ι₁ ι₂ ⟨m + 1, hm⟩ Cs).op (some (j', g))) *ᵥ
-      stageVec U φI ι₁ ι₂ ⟨m + 1, hm⟩ W j =
+    stepOp U ι₁ ι₂ ⟨m + 1, hm⟩ Cs (some (j', g)) *ᵥ stageVec U φI ι₁ ι₂ ⟨m + 1, hm⟩ W j =
       (z j' * (D : ℂ)⁻¹) • stageVec U φI ι₁ ι₂ ⟨m, by omega⟩ (bellFrame D g.1 g.2) j := by
   funext y
   rw [stepFamily_mulVec_stageVec (⟨m + 1, hm⟩ : Fin N) j hz, Pi.smul_apply, smul_eq_mul, stageVec]
@@ -467,8 +487,7 @@ theorem stepFamily_mulVec_stageVec_zero (hN : 0 < N) {ψ : (Fin N → Fin d) →
     {W : Matrix (Fin D) (Fin D) ℂ} (j : Fin D) {z : Fin D → ℂ}
     (hz : ∀ j' τ, Cs j' *ᵥ (W *ᵥ bondVec U φI τ 1) = z j' • bondVec U φI τ 1)
     (j' : Fin D) (g : Fin D × Fin D) :
-    placeSingleSite (X := fun _ ↦ Y) ⟨0, hN⟩
-        ((stepFamily U ι₁ ι₂ ⟨0, hN⟩ Cs).op (some (j', g))) *ᵥ stageVec U φI ι₁ ι₂ ⟨0, hN⟩ W j =
+    stepOp U ι₁ ι₂ ⟨0, hN⟩ Cs (some (j', g)) *ᵥ stageVec U φI ι₁ ι₂ ⟨0, hN⟩ W j =
       (z j' * ∑ v, bellMeas D g (v, j) * φF v) • encodeVec ι₂ ψ := by
   funext y
   rw [stepFamily_mulVec_stageVec (⟨0, hN⟩ : Fin N) j hz, Pi.smul_apply, smul_eq_mul,
@@ -507,8 +526,7 @@ noncomputable def control : (n : ℕ) → n ≤ N → (Fin D → Matrix (Fin D) 
     Matrix (Fin N → Y) (Fin N → Y) ℂ →ₗ[ℂ] Matrix (Fin N → Y) (Fin N → Y) ℂ
   | 0, _, _ => LinearMap.id
   | n + 1, h, Cs => ∑ o, control n (Nat.le_of_succ_le h) (nextCorr o) ∘ₗ
-      singleKrausMap (placeSingleSite (X := fun _ ↦ Y) (⟨n, h⟩ : Fin N)
-        ((stepFamily U ι₁ ι₂ ⟨n, h⟩ Cs).op o))
+      singleKrausMap (stepOp U ι₁ ι₂ ⟨n, h⟩ Cs o)
 
 theorem isOrderedBoundedSequentialControl_control
     (hU : ∀ k, U k ∈ unitaryGroup (Fin D × Fin d) ℂ) :
@@ -522,5 +540,176 @@ theorem isOrderedBoundedSequentialControl_control
       (stepFamily_isTP U ι₁ ι₂ hU _ hCs)
       (fun _ ↦ ⟨Nat.card_pos_iff.mpr ⟨⟨ι₂ 0⟩, inferInstance⟩, (Nat.card_eq_fintype_card).le⟩) _
       fun o ↦ isOrderedBoundedSequentialControl_control hU n _ _ (sum_nextCorr o)
+
+/-! ### The induction along the chain -/
+
+variable {U φI ι₁ ι₂}
+
+omit [NeZero d] [NeZero D] in
+theorem vecMulVec_smul_star {ι : Type*} (a : ℂ) (v : ι → ℂ) :
+    vecMulVec (a • v) (star (a • v)) = (star a * a) • vecMulVec v (star v) := by
+  rw [star_smul, smul_vecMulVec, vecMulVec_smul, smul_smul, mul_comm]
+
+/-- One step of `control` on a rank-one operator whose vector is annihilated by the operator
+off the encoding of `ℂ^D ⊗ ℂ^D`. -/
+theorem control_succ_vecMulVec (n : ℕ) (h : n + 1 ≤ N) (Cs : Fin D → Matrix (Fin D) (Fin D) ℂ)
+    (v : (Fin N → Y) → ℂ) (hv : stepOp U ι₁ ι₂ ⟨n, h⟩ Cs none *ᵥ v = 0) :
+    control U ι₁ ι₂ (n + 1) h Cs (vecMulVec v (star v)) =
+      ∑ j', ∑ g, control U ι₁ ι₂ n (Nat.le_of_succ_le h) (nextCorr (some (j', g)))
+        (vecMulVec (stepOp U ι₁ ι₂ ⟨n, h⟩ Cs (some (j', g)) *ᵥ v)
+          (star (stepOp U ι₁ ι₂ ⟨n, h⟩ Cs (some (j', g)) *ᵥ v))) := by
+  rw [control, LinearMap.sum_apply]
+  change ∑ o : Option (Fin D × (Fin D × Fin D)), _ = _
+  simp only [Fintype.sum_option, Fintype.sum_prod_type, LinearMap.comp_apply, singleKrausMap_apply,
+    Matrix.mul_vecMulVec_mul_conjTranspose, hv, star_zero, vecMulVec_zero, map_zero, zero_add]
+
+/-- The squared overlaps of `φ_F` with the vectors of the last Bell measurement sum to `1`. -/
+theorem sum_star_overlap_mul (hφF : star φF ⬝ᵥ φF = 1) (j : Fin D) :
+    ∑ g, star (∑ v, bellMeas D g (v, j) * φF v) * (∑ v, bellMeas D g (v, j) * φF v) = 1 := by
+  have h1 (g : Fin D × Fin D) :
+      star (∑ v, bellMeas D g (v, j) * φF v) * (∑ v, bellMeas D g (v, j) * φF v) =
+        ∑ v, ∑ v', star (φF v) * φF v' * (star (bellMeas D g (v, j)) * bellMeas D g (v', j)) := by
+    rw [star_sum, Finset.sum_mul_sum]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [star_mul']; ring
+  have h2 (v : Fin D) : ∑ g : Fin D × Fin D, ∑ v', star (φF v) * φF v' *
+      (star (bellMeas D g (v, j)) * bellMeas D g (v', j)) = star (φF v) * φF v := by
+    rw [Finset.sum_comm]
+    simp only [← Finset.mul_sum, sum_star_bellMeas_mul, Prod.mk.injEq, and_true, mul_ite, mul_one,
+      mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  rw [Finset.sum_congr rfl fun g _ ↦ h1 g, Finset.sum_comm, Finset.sum_congr rfl fun v _ ↦ h2 v]
+  exact hφF
+
+/-- After the outcome `o` of a Bell measurement, the next correction undoes its Weyl
+operator. -/
+theorem nextCorr_mulVec (a b : Fin D) (j'' : Fin D) (w : Fin D → ℂ) :
+    nextCorr (some (j', (a, b))) j'' *ᵥ (bellFrame D a b *ᵥ w) =
+      (if j'' = 0 then 1 else 0 : ℂ) • w := by
+  unfold nextCorr
+  split_ifs
+  · rw [Option.elim, mulVec_mulVec, ← star_eq_conjTranspose,
+      mem_unitaryGroup_iff'.mp (bellFrame_mem_unitaryGroup D a b), one_mulVec, one_smul]
+  · rw [zero_mulVec, zero_smul]
+
+/-- **The induction along the chain.** If the corrections `Cs` send the ancilla state
+`W |χ⟩` carried by the site `m` to `z j' |χ⟩`, the steps at the sites `m, …, 0` send the
+stage vector to the encoded state `ψ`, with weight `∑ |z j'|²`. -/
+theorem control_stageVec {ψ : (Fin N → Fin d) → ℂ} (hψ : ∀ τ, jointState U φI τ = ψ τ • φF)
+    (hφF : star φF ⬝ᵥ φF = 1) (m : ℕ) :
+    ∀ (hm : m < N) (Cs : Fin D → Matrix (Fin D) (Fin D) ℂ) (W : Matrix (Fin D) (Fin D) ℂ)
+      (j : Fin D) (z : Fin D → ℂ),
+      (∀ j' τ, Cs j' *ᵥ (W *ᵥ bondVec U φI τ (m + 1)) = z j' • bondVec U φI τ (m + 1)) →
+      control U ι₁ ι₂ (m + 1) hm Cs (vecMulVec (stageVec U φI ι₁ ι₂ ⟨m, hm⟩ W j)
+        (star (stageVec U φI ι₁ ι₂ ⟨m, hm⟩ W j))) =
+        (∑ j', star (z j') * z j') •
+          vecMulVec (encodeVec ι₂ ψ) (star (encodeVec ι₂ ψ)) := by
+  induction m with
+  | zero =>
+    intro hm Cs W j z hz
+    rw [control_succ_vecMulVec _ _ _ _ (stepFamily_none_mulVec_stageVec _ _ _ _)]
+    simp only [stepFamily_mulVec_stageVec_zero hm hψ j hz, vecMulVec_smul_star, control,
+      LinearMap.id_apply, ← Finset.sum_smul]
+    congr 1
+    refine Finset.sum_congr rfl fun j' _ ↦ ?_
+    simp only [star_mul', mul_mul_mul_comm, ← Finset.mul_sum, sum_star_overlap_mul hφF, mul_one]
+  | succ m ih =>
+    intro hm Cs W j z hz
+    rw [control_succ_vecMulVec _ _ _ _ (stepFamily_none_mulVec_stageVec _ _ _ _)]
+    have hstep (j' : Fin D) (g : Fin D × Fin D) :=
+      stepFamily_mulVec_stageVec_succ (ι₁ := ι₁) (ι₂ := ι₂) m hm j hz j' g
+    simp only [hstep, vecMulVec_smul_star, map_smul]
+    have hnext (j' : Fin D) (g : Fin D × Fin D) :=
+      ih (Nat.lt_of_succ_lt hm) (nextCorr (some (j', g))) (bellFrame D g.1 g.2) j
+        (fun j'' ↦ if j'' = 0 then 1 else 0) fun j'' τ ↦ nextCorr_mulVec g.1 g.2 j'' _
+    have h1 : ∑ j'' : Fin D, star (if j'' = 0 then (1 : ℂ) else 0) * (if j'' = 0 then 1 else 0)
+        = 1 := by
+      rw [Finset.sum_eq_single 0 (fun b _ hb ↦ by simp [hb]) (by simp)]; simp
+    simp only [hnext, h1, one_smul, ← Finset.sum_smul]
+    congr 1
+    refine Finset.sum_congr rfl fun j' _ ↦ ?_
+    have hD : (D : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne D)
+    simp only [star_mul', star_inv₀, Complex.star_def, Complex.conj_natCast, Finset.sum_const,
+      Finset.card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul]
+    field_simp
+
+/-! ### The ring of Bell pairs -/
+
+omit [NeZero D] in
+theorem bondVec_of_le (τ : Fin N → Fin d) {n : ℕ} (h : N ≤ n) : bondVec U φI τ n = φI := by
+  rw [bondVec, List.drop_of_length_le (by simp [h]), List.prod_nil, one_mulVec]
+
+omit [Fintype Y] [DecidableEq Y] in
+/-- The ring of Bell pairs is a superposition over the outcome `j` of the stage vectors at the
+site `N - 1` with the ancilla state `|j⟩` (arXiv:2103.13367, Supplemental Material, the
+teleportation chain). -/
+theorem bellRingVec_eq_sum [NeZero N] (hφI : star φI ⬝ᵥ φI = 1) :
+    bellRingVec ι₁ ι₂ = ∑ j, invSqrt D • stageVec U φI ι₁ ι₂ (Fin.rev 0)
+      (vecMulVec (Pi.single j 1) (star φI)) j := by
+  classical
+  have hN : ((Fin.rev (0 : Fin N)) : ℕ) + 1 = N := by
+    rw [Fin.val_rev, Fin.val_zero]; have := NeZero.pos N; omega
+  funext y
+  have hW (j : Fin D) (τ : Fin N → Fin d) :
+      vecMulVec (Pi.single j 1) (star φI) *ᵥ bondVec U φI τ N = Pi.single j 1 := by
+    rw [bondVec_of_le _ le_rfl, vecMulVec_mulVec, hφI]; simp
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, stageVec, hN, hW]
+  rw [Finset.sum_eq_single (invFun ι₁ (y (Fin.rev 0))).1 (fun j _ hj ↦ by
+    split_ifs <;> simp [Ne.symm hj]) (by simp)]
+  simp only [bellRingVec, Pi.single_eq_same, mul_one]
+  split_ifs
+  · rw [← pow_succ', Fin.val_rev, Fin.val_zero]
+    congr 1; have := NeZero.pos N; omega
+  · rw [mul_zero]
+
+/-- **The steps at all sites send the ring of Bell pairs to the encoded state `ψ`.** -/
+theorem control_bellRingVec [NeZero N] {ψ : (Fin N → Fin d) → ℂ}
+    (hψ : ∀ τ, jointState U φI τ = ψ τ • φF) (hφI : star φI ⬝ᵥ φI = 1)
+    (hφF : star φF ⬝ᵥ φF = 1) :
+    control U ι₁ ι₂ N le_rfl (initCorr φI)
+        (vecMulVec (bellRingVec ι₁ ι₂) (star (bellRingVec ι₁ ι₂))) =
+      vecMulVec (encodeVec ι₂ ψ) (star (encodeVec ι₂ ψ)) := by
+  classical
+  obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by have := NeZero.pos N; omega⟩
+  set W : Fin D → Matrix (Fin D) (Fin D) ℂ := fun j ↦ vecMulVec (Pi.single j 1) (star φI)
+  have hm : n < n + 1 := Nat.lt_succ_self n
+  have hz (j : Fin D) : ∀ j' τ, initCorr φI j' *ᵥ (W j *ᵥ bondVec U φI τ (n + 1)) =
+      (if j' = j then 1 else 0 : ℂ) • bondVec U φI τ (n + 1) := fun j' τ ↦ by
+    rw [bondVec_of_le _ le_rfl, vecMulVec_mulVec, hφI, initCorr, MulOpposite.op_one, one_smul,
+      vecMulVec_mulVec, single_dotProduct, one_mul, Pi.single_apply]
+    split_ifs <;> simp
+  have hring : bellRingVec ι₁ ι₂ = ∑ j, invSqrt D • stageVec U φI ι₁ ι₂ ⟨n, hm⟩ (W j) j := by
+    rw [bellRingVec_eq_sum (U := U) hφI, show Fin.rev (0 : Fin (n + 1)) = ⟨n, hm⟩ by
+      ext; simp]
+  have hzero {j j' : Fin D} (hj : j ≠ j') (g : Fin D × Fin D) :
+      stepOp U ι₁ ι₂ ⟨n, hm⟩ (initCorr φI) (some (j', g)) *ᵥ
+        stageVec U φI ι₁ ι₂ ⟨n, hm⟩ (W j) j = 0 :=
+    funext fun y ↦ by rw [stepFamily_mulVec_stageVec ⟨n, hm⟩ j (hz j)]; simp [Ne.symm hj]
+  have hnone : stepOp U ι₁ ι₂ ⟨n, hm⟩ (initCorr φI) none *ᵥ bellRingVec ι₁ ι₂ = 0 := by
+    simp only [hring, mulVec_sum, mulVec_smul, stepFamily_none_mulVec_stageVec, smul_zero,
+      Finset.sum_const_zero]
+  have hsome (j' : Fin D) (g : Fin D × Fin D) :
+      stepOp U ι₁ ι₂ ⟨n, hm⟩ (initCorr φI) (some (j', g)) *ᵥ bellRingVec ι₁ ι₂ =
+        invSqrt D • (stepOp U ι₁ ι₂ ⟨n, hm⟩ (initCorr φI) (some (j', g)) *ᵥ
+          stageVec U φI ι₁ ι₂ ⟨n, hm⟩ (W j') j') := by
+    rw [hring, mulVec_sum, Finset.sum_eq_single j' (fun j _ hj ↦ by
+      rw [mulVec_smul, hzero hj, smul_zero]) (by simp), mulVec_smul]
+  have hbranch (j' : Fin D) : ∑ g, control U ι₁ ι₂ n (by omega) (nextCorr (some (j', g)))
+      (vecMulVec (stepOp U ι₁ ι₂ ⟨n, hm⟩ (initCorr φI) (some (j', g)) *ᵥ
+        stageVec U φI ι₁ ι₂ ⟨n, hm⟩ (W j') j')
+        (star (stepOp U ι₁ ι₂ ⟨n, hm⟩ (initCorr φI) (some (j', g)) *ᵥ
+          stageVec U φI ι₁ ι₂ ⟨n, hm⟩ (W j') j'))) =
+      vecMulVec (encodeVec ι₂ ψ) (star (encodeVec ι₂ ψ)) := by
+    have h := control_stageVec (ι₁ := ι₁) (ι₂ := ι₂) hψ hφF n (by omega) (initCorr φI) (W j') j'
+      _ (hz j')
+    rw [control_succ_vecMulVec n le_rfl _ _ (stepFamily_none_mulVec_stageVec _ _ _ _),
+      Finset.sum_eq_single j' (fun j _ hj ↦ by simp [hzero (Ne.symm hj)]) (by simp)] at h
+    rw [h, Finset.sum_eq_single j' (fun j _ hj ↦ by simp [hj]) (by simp)]
+    simp
+  have hc : star (invSqrt D) * invSqrt D = (D : ℂ)⁻¹ := by
+    rw [show star (invSqrt D) = invSqrt D by simp [invSqrt],
+      invSqrt_mul_self (Nat.cast_nonneg D), Complex.ofReal_natCast]
+  rw [control_succ_vecMulVec n le_rfl _ _ hnone]
+  simp only [hsome, vecMulVec_smul_star, map_smul, ← Finset.smul_sum, hbranch, hc]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
+    inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne D)), one_smul]
 
 end MPSPreparation.SequentialTeleportation
