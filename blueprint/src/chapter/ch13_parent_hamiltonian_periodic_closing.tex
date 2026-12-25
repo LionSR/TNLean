@@ -271,7 +271,7 @@ of length $N-1$, which suffices on every ring with $N\ge L_0+1$; see
 \begin{definition}[Matrix product states with site-dependent tensors]
     \label{def:site_dependent_ring}
     \lean{MPSTensor.ringWord, MPSTensor.ringState,
-        MPSTensor.ringWindowGroundSpace}
+        MPSTensor.ringWindowGroundSpace, MPSTensor.ringState_const}
     \leanok
     On a ring of $N$ sites let the site $k\in\Z/N\Z$ carry a finite alphabet
     $X_k$, a bond dimension $D_k$ and matrices
@@ -285,6 +285,7 @@ of length $N-1$, which suffices on every ring with $N\ge L_0+1$; see
     ground space of the window $c,\ldots,c+n-1$ consists of the vectors
     $\sigma\mapsto\tr\bigl(Y\,W_{c,n}(\sigma)\bigr)$ with
     $Y\in\MN{D_{c+n}\times D_c}$.
+    If every site carries the same tensor $A$, then $\Psi=V^{(N)}(A)$.
 \end{definition}
 
 \begin{theorem}[Unique ground state for site-dependent tensors]

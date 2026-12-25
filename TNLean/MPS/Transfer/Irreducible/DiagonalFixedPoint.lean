@@ -45,11 +45,6 @@ to channel / QPF normalization, following:
 
 This file develops dual fixed-point diagonalization for conjugate-transposed
 Kraus families. Generic irreducibility transport is supplied by QICLean.
-
-## Shared Kraus-adjoint setup for cyclic-sector arguments
-
-This file collects the common conversion from an irreducible TP MPS tensor to
-the conjugate-transposed Kraus family used in cyclic-sector decompositions.
 -/
 
 @[expose] public section
@@ -179,40 +174,6 @@ theorem exists_unitary_diag_posDef_adjointFixedPoint_of_unital_of_isIrreducibleF
   exact ⟨U, Λ, fun N σ => sameMPV_conj_unitary A U N σ, hΛ, hdiag,
     by simpa [Matrix.conjTranspose_mul, Matrix.mul_assoc] using hTP,
     by simpa [Matrix.conjTranspose_mul, Matrix.mul_assoc] using hfix⟩
-
-end MPSTensor
-
-end
-
-section
-
-open scoped Matrix BigOperators ComplexOrder
-
-namespace MPSTensor
-
-
-/-- From an irreducible TP tensor, derive the conjugate-transposed Kraus family `K`,
-its unitality and irreducibility, and a `PosDef` fixed point `ρ` of `Kraus.adjointMap K`.
-
-This bundles the common setup shared by cyclic-sector decomposition arguments. -/
-theorem conjTranspose_kraus_setup
-    {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
-    (A : MPTensor α (Fin D))
-    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hIrr : Kraus.IsIrreducibleFamily A) :
-    ∃ (K : MPTensor α (Fin D))
-      (_ : Kraus.IsUnital (ι := α) (n := Fin D) K)
-      (_ : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) K))
-      (ρ : Matrix (Fin D) (Fin D) ℂ)
-      (_ : ρ.PosDef)
-      (_ : Kraus.adjointMap K ρ = ρ),
-      K = fun i => (A i)ᴴ := by
-  have hIrrA := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
-  obtain ⟨ρ, -, hρ, hfix, -⟩ := IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible _
-    (Kraus.isPositiveMap_mapLM A) (Kraus.isTracePreservingMap_mapLM_of_isTP A hTP) hIrrA
-  exact ⟨fun i => (A i)ᴴ, Kraus.isUnital_conjTranspose hTP,
-    Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrrA, ρ, hρ,
-    by simpa [Kraus.adjointMap, Kraus.transferMap_apply, Matrix.mul_assoc] using hfix, rfl⟩
 
 end MPSTensor
 

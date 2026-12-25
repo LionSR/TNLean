@@ -7,10 +7,7 @@ module
 
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
-public import QICLean.Kraus.Blocking
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
 import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
@@ -219,32 +216,13 @@ theorem primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
     (hperiph :
       peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
         Set.range (fun j : Fin m => γ ^ (j : ℕ)))
-    {dim : Fin m → ℕ}
-    (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (P : Fin m → MatrixAlg D)
-    (φ : (k : Fin m) →
-      Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k))
-    (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hcyclic :
-      ∀ k : Fin m,
-        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
-    (hIntertwine :
-      ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
-            (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-            (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
-    (hMul :
-      ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
-    (hStar :
-      ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k Xᴴ).val = ((φ k X).val)ᴴ)
-    (hNondeg : ∀ k, dim k ≠ 0) :
+    {dim : Fin m → ℕ} {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
+    (h : IsCyclicSectorDecomp A blocks) :
     ∀ u : Fin m,
       _root_.IsPrimitive (Kraus.mapLM (blocks u)) ∧
         Kraus.IsIrreducibleFamily (blocks u) := by
+  have hNondeg := h.dim_ne_zero
+  obtain ⟨P, φ, hPproj, hPsum, hcyclic, -, -, hIntertwine, hMul, hStar⟩ := h
   let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
   have hIrrAdjA : IsIrreducibleMap T :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose A
@@ -312,42 +290,20 @@ theorem exists_cyclic_sector_decomp_after_blocking_of_TP_of_isIrreducibleFamily
     (A : MPTensor α (Fin D))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (hIrr : Kraus.IsIrreducibleFamily A) :
-    ∃ (m : ℕ) (_ : NeZero m) (_ : 0 < m)
-      (dim : Fin m → ℕ)
-      (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-      (P : Fin m → MatrixAlg D)
-      (φ : (k : Fin m) →
-        Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)),
-      (∀ k, ∑ i : (Fin m → α), (blocks k i)ᴴ * blocks k i = 1) ∧
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (α := (Fin m → α)) (μ := fun _ : Fin m => (1 : ℂ))
-          blocks) ∧
-      (∀ k, IsOrthogonalProjection (P k)) ∧
-      (∑ k : Fin m, P k = 1) ∧
-      (∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
-      (∀ k (i : Fin m → α),
-        P k * (Kraus.block A m) i = (Kraus.block A m) i * P k) ∧
-      (∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
-        mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
-            (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-            (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val)) ∧
-      (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
-      (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k Xᴴ).val = ((φ k X).val)ᴴ) ∧
+    ∃ (m : ℕ) (_ : NeZero m) (dim : Fin m → ℕ)
+      (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))),
+      (∀ k, IsLeftCanonical (blocks k)) ∧
+      SameMPV (Kraus.block A m) (toTensorFromBlocks (μ := fun _ => 1) blocks) ∧
+      IsCyclicSectorDecomp A blocks ∧
       (∀ k, dim k ≠ 0) := by
   have hIrrAdj := Kraus.isIrreducibleMap_mapLM_conjTranspose A
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
   obtain ⟨m, hne, γ, hγ_prim, hperiph⟩ := exists_period_of_TP_of_irreducible A hTP hIrrAdj
-  obtain ⟨dim, blocks, P, φ, _V, hTP_blocks, hSame, hPproj, hPsum, hcyclic, hComm,
-      hTrace, hIntertwine, hMul, hStar, _hLetter, _hV_iso, _hV_range, _hEmbed, hNondeg⟩ :=
+  obtain ⟨dim, blocks, P, φ, -, h, -⟩ :=
     exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry A hTP
       hIrrAdj hγ_prim hperiph
-  exact ⟨m, hne, NeZero.pos m, dim, blocks, P, φ, hTP_blocks, hSame, hPproj, hPsum, hcyclic,
-    hComm, hTrace, hIntertwine, hMul, hStar, hNondeg⟩
+  have h : IsCyclicSectorDecomp A blocks := ⟨P, φ, h⟩
+  exact ⟨m, hne, dim, blocks, h.isLeftCanonical_blocks hTP, h.sameMPV, h, h.dim_ne_zero⟩
 
 /-- **Period removal with primitive, irreducible sectors.**
 
@@ -378,23 +334,14 @@ theorem exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducible
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
   obtain ⟨m, hne, γ, hγ_prim, hperiph_range⟩ :=
     exists_period_of_TP_of_irreducible A hTP hIrrAdj
-  obtain ⟨dim, blocks, P, φ, _V, hTP_blocks, hSame, hPproj, hPsum, hcyclic, _hComm,
-      _hTrace, hIntertwine, hMul, hStar, _hLetter, _hV_iso, _hV_range, _hEmbed, hNondeg⟩ :=
+  obtain ⟨dim, blocks, P, φ, -, h, -⟩ :=
     exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry A hTP
       hIrrAdj hγ_prim hperiph_range
-  have hPrimIrr : ∀ u : Fin m,
-      _root_.IsPrimitive (Kraus.mapLM (blocks u)) ∧
-        Kraus.IsIrreducibleFamily (blocks u) :=
-    primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
-      A hTP hIrr hγ_prim hperiph_range blocks P φ hPproj hPsum hcyclic hIntertwine hMul hStar
-      hNondeg
-  refine ⟨m, NeZero.pos m, dim, blocks, hTP_blocks, hSame, ?_, ?_, ?_⟩
-  · intro k
-    exact (hPrimIrr k).1
-  · intro k
-    exact (hPrimIrr k).2
-  · intro k
-    exact Nat.pos_of_ne_zero (hNondeg k)
+  have h : IsCyclicSectorDecomp A blocks := ⟨P, φ, h⟩
+  have hPrimIrr := primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
+    A hTP hIrr hγ_prim hperiph_range h
+  exact ⟨m, NeZero.pos m, dim, blocks, h.isLeftCanonical_blocks hTP, h.sameMPV,
+    fun k => (hPrimIrr k).1, fun k => (hPrimIrr k).2, fun k => Nat.pos_of_ne_zero (h.dim_ne_zero k)⟩
 
 end SectorOrbitLift
 

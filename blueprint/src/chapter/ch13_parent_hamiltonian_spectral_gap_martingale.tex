@@ -2773,6 +2773,25 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     yields the inequality.
 \end{proof}
 
+\begin{lemma}[Nearly orthogonal ground spaces are not nested]
+    \label{lem:nearly_orthogonal_ground_spaces_not_nested}
+    \lean{MPSTensor.not_groundSpace_le_of_forall_norm_inner_le}
+    \leanok
+    \uses{def:ground_space_es}
+    Let $A$ be a trace-preserving tensor of positive bond dimension and let
+    $\varepsilon<1$. If $|\langle x,y\rangle|\le\varepsilon\lVert x\rVert\lVert y\rVert$
+    for all $x\in G_n(A)$ and $y\in G_n(B)$, then $G_n(A)\not\subseteq G_n(B)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    If $G_n(A)\subseteq G_n(B)$, then $x=y$ gives
+    $\lVert x\rVert^2\le\varepsilon\lVert x\rVert^2$ for $x\in G_n(A)$, so
+    $G_n(A)=0$. Hence $\tr(A^wY)=0$ for every word $w$ of length $n$ and every
+    matrix $Y$, and all $A^w$ vanish. This contradicts
+    $\sum_{|w|=n}(A^w)^*A^w=\Id$.
+\end{proof}
+
 \begin{lemma}[Asymptotic orthogonality of inequivalent blocks]
     \label{thm:inequivalent_block_ground_space_overlap_decay}
     \lean{Kraus.HasComplementaryFixedPointGap.eventually_norm_inner_map_groundSpace_le_of_inequivalent}
