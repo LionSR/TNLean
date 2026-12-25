@@ -508,9 +508,8 @@ private theorem plaquetteHalfAvgSite_cut_eq_exposed
         Ψ (assembleRegionσ (PR q) σ τ) =
           ∑ θ : Fin 4 × Fin 2 → V, c θ * torusLabelledPlaquetteOpenWeight a q θ σ := by
     intro τ
-    obtain ⟨f, hf⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp (hslice τ)
-    rw [Finsupp.sum_fintype f _ (by intro _; simp)] at hf
-    refine ⟨fun θ ↦ f θ, fun σ ↦ ?_⟩
+    obtain ⟨c, hf⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp (hslice τ)
+    refine ⟨c, fun σ ↦ ?_⟩
     simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using congrFun hf.symm σ
   choose c hc using hcoeff
   let eCut := plaquetteCutEndpointEquiv (width := width) (height := height) q
