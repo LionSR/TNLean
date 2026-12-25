@@ -664,107 +664,30 @@ theorem regionInsertedCoeff_eq_smul_edgeInsertedCoeff (B : Tensor G d) (R : Fins
           (regionEdgeOrient (G := G) B R f N) := by
   classical
   rw [regionInsertedCoeff_eq_doubleSum_vertex B R f N σ τ]
-  -- Recognise the summand as `g (pairOuter p)` and collapse the fiber.
-  rw [show (∑ p ∈ Finset.univ.filter
-        (fun p : VirtualConfig B × VirtualConfig B =>
-          ∀ c : {c : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R c}, c ≠ f →
-            p.1 c.val = p.2 c.val),
-      N (p.1 f.val) (p.2 f.val) *
-        ∏ v : V, B.component v (pairOuter (G := G) B R p v)
-          (assembleRegionσ (V := V) (d := d) R σ τ v)) =
-      ∑ p ∈ Finset.univ.filter
-        (fun p : VirtualConfig B × VirtualConfig B =>
-          ∀ c : {c : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R c}, c ≠ f →
-            p.1 c.val = p.2 c.val),
-        (fun ξ : OpenLocalConfig (G := G) B =>
-          N (pairOuterReadFst (G := G) B R ξ f.val) (pairOuterReadSnd (G := G) B R ξ f.val) *
-            ∏ v : V, B.component v (ξ v)
-              (assembleRegionσ (V := V) (d := d) R σ τ v)) (pairOuter (G := G) B R p) from ?_]
-  · refine (sum_pairOuter_fiber_collapse B R f
-      (fun ξ : OpenLocalConfig (G := G) B =>
-        N (pairOuterReadFst (G := G) B R ξ f.val) (pairOuterReadSnd (G := G) B R ξ f.val) *
-          ∏ v : V, B.component v (ξ v)
-            (assembleRegionσ (V := V) (d := d) R σ τ v))).trans ?_
-    congr 1
-    set H : OpenLocalConfig (G := G) B → ℂ := fun ξ =>
-      (regionEdgeOrient (G := G) B R f N)
-          (ξ f.val.val.1 (edgeLeftIncident (G := G) f.val))
-          (ξ f.val.val.2 (edgeRightIncident (G := G) f.val)) *
-        ∏ v : V, B.component v (ξ v)
-          (assembleRegionσ (V := V) (d := d) R σ τ v) with hH
-    have hcollapse :
-        edgeInsertedCoeff (G := G) B f.val
-            (assembleRegionσ (V := V) (d := d) R σ τ)
-            (regionEdgeOrient (G := G) B R f N) =
-          ∑ ξ : {ξ : OpenLocalConfig (G := G) B //
-            IsConsistentOff (G := G) B f.val ξ}, H ξ.val :=
-      (edgeInsertedCoeff_eq_sum_local B f.val (assembleRegionσ (V := V) (d := d) R σ τ)
-          (regionEdgeOrient (G := G) B R f N)).trans
-        (sum_off_delta_eq_sum_consistentOff B f.val (regionEdgeOrient (G := G) B R f N)
-          (fun ξ => ∏ v : V, B.component v (ξ v)
-            (assembleRegionσ (V := V) (d := d) R σ τ v)))
-    rw [hcollapse]
-    have hHfilter :
-        (∑ ξ ∈ Finset.univ.filter
-            (fun ξ : OpenLocalConfig (G := G) B =>
-              IsConsistentOff (G := G) B f.val ξ), H ξ) =
-          ∑ ξ : {ξ : OpenLocalConfig (G := G) B //
-            IsConsistentOff (G := G) B f.val ξ}, H ξ.val := by
-      rw [← Finset.sum_subtype_eq_sum_filter
-        (s := (Finset.univ : Finset (OpenLocalConfig (G := G) B)))
-        (f := H) (p := IsConsistentOff (G := G) B f.val)]
-      simp
-    refine Eq.trans ?_ hHfilter
-    refine Finset.sum_congr rfl (fun ξ hξmem => ?_)
-    have hξ : IsConsistentOff (G := G) B f.val ξ := (Finset.mem_filter.mp hξmem).2
-    simp only [H]
-    congr 1
+  let T : OpenLocalConfig (G := G) B → ℂ := fun ξ =>
+    ∏ v : V, B.component v (ξ v) (assembleRegionσ (V := V) (d := d) R σ τ v)
+  -- Write the summand through `pairOuter p` and collapse the fiber.
+  refine (Finset.sum_congr rfl fun p _ => ?_).trans
+    ((sum_pairOuter_fiber_collapse B R f fun ξ =>
+      N (pairOuterReadFst (G := G) B R ξ f.val) (pairOuterReadSnd (G := G) B R ξ f.val) *
+        T ξ).trans (congrArg _ ?_))
+  · refine congrArg (· * T (pairOuter (G := G) B R p)) (congrArg₂ N ?_ ?_)
+    · by_cases h1 : f.val.val.1 ∈ R
+      · simp [pairOuterReadFst, pairOuter, edgeLeftIncident, h1]
+      · simp [pairOuterReadFst, pairOuter, edgeRightIncident, h1,
+          boundary_right_mem (G := G) R f.property h1]
+    · by_cases h1 : f.val.val.1 ∈ R
+      · simp [pairOuterReadSnd, pairOuter, edgeRightIncident, h1,
+          boundary_right_not_mem (G := G) R f.property h1]
+      · simp [pairOuterReadSnd, pairOuter, edgeLeftIncident, h1]
+  · rw [edgeInsertedCoeff_eq_sum_local, sum_off_delta_eq_sum_consistentOff B f.val _ T,
+      Finset.sum_subtype _ (p := IsConsistentOff (G := G) B f.val) fun ξ => by simp]
+    refine Finset.sum_congr rfl fun ξ _ => congrArg (· * T ξ.val) ?_
     by_cases h1 : f.val.val.1 ∈ R
-    · have h2 : f.val.val.2 ∉ R := boundary_right_not_mem (G := G) R f.property h1
-      have hf := pairOuterReadFst_eq B R f ξ hξ h1 (edgeLeftIncident f.val)
-      have hs := pairOuterReadSnd_eq B R f ξ hξ h2 (edgeRightIncident f.val)
-      have hN := congrArg₂ N hf hs
-      have horient : regionEdgeOrient (G := G) B R f N = N := ite_eq_left h1
-      exact hN.trans (congrArg (fun M => M
-        (ξ f.val.val.1 (edgeLeftIncident f.val))
-        (ξ f.val.val.2 (edgeRightIncident f.val))) horient).symm
-    · have h2 : f.val.val.2 ∈ R := boundary_right_mem (G := G) R f.property h1
-      have hf := pairOuterReadFst_eq B R f ξ hξ h2 (edgeRightIncident f.val)
-      have hs := pairOuterReadSnd_eq B R f ξ hξ h1 (edgeLeftIncident f.val)
-      have hN := congrArg₂ N hf hs
-      have horient : regionEdgeOrient (G := G) B R f N = Nᵀ := ite_eq_right h1
-      exact hN.trans ((Matrix.transpose_apply N
-        (ξ f.val.val.1 (edgeLeftIncident f.val))
-        (ξ f.val.val.2 (edgeRightIncident f.val))).symm.trans
-          (congrArg (fun M => M
-            (ξ f.val.val.1 (edgeLeftIncident f.val))
-            (ξ f.val.val.2 (edgeRightIncident f.val))) horient).symm)
-  · -- The summand rewrite: `N (p.1 f)(p.2 f) = N (readFst (pairOuter p))(readSnd (pairOuter p))`.
-    refine Finset.sum_congr rfl (fun p hp => ?_)
-    rw [Finset.mem_filter] at hp
-    have hcons := pairOuter_isConsistentOff (G := G) B R f p hp.2
-    simp only
-    congr 2
-    · -- `pairOuterReadFst (pairOuter p) f = p.1 f`.
-      by_cases h1 : f.val.val.1 ∈ R
-      · exact (ite_eq_left h1).symm.trans
-          (pairOuterReadFst_eq B R f (pairOuter B R p) hcons h1
-            (edgeLeftIncident f.val)).symm
-      · -- f.1.1 ∉ R, boundary ⇒ f.1.2 ∈ R; readFst reads the right (in-region) endpoint = p.1 f.
-        have h2 : f.val.val.2 ∈ R := boundary_right_mem (G := G) R f.property h1
-        exact (ite_eq_left h2).symm.trans
-          (pairOuterReadFst_eq B R f (pairOuter B R p) hcons h2
-            (edgeRightIncident f.val)).symm
-    · -- `pairOuterReadSnd (pairOuter p) f = p.2 f`.
-      by_cases h1 : f.val.val.1 ∈ R
-      · -- f.1.1 ∈ R, boundary ⇒ f.1.2 ∉ R; readSnd reads the right (complement) endpoint = p.2 f.
-        have h2 : f.val.val.2 ∉ R := boundary_right_not_mem (G := G) R f.property h1
-        exact (ite_eq_right h2).symm.trans
-          (pairOuterReadSnd_eq B R f (pairOuter B R p) hcons h2
-            (edgeRightIncident f.val)).symm
-      · exact (ite_eq_right h1).symm.trans
-          (pairOuterReadSnd_eq B R f (pairOuter B R p) hcons h1
-            (edgeLeftIncident f.val)).symm
+    · rw [regionEdgeOrient, ite_eq_left h1]
+      exact congrArg₂ N (dite_eq_left h1) (dite_eq_left h1)
+    · rw [regionEdgeOrient, ite_eq_right h1]
+      exact congrArg₂ N (dite_eq_right h1) (dite_eq_right h1)
 
 /-- `regionEdgeOrient` does not depend on the tensor's components, only on the region and the
 boundary edge. -/

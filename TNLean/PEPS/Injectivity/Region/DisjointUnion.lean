@@ -406,111 +406,61 @@ theorem ThreeBlockGeometry.regionBlockedWeight_complement_eq_smul_constrained
           ∏ w : {w : V // w ∈ g.complement},
             A.component w.val (fun ie => q ie.val) (σcompl w) := by
   classical
-  -- `ζ` agrees with `q₀` on every red boundary edge whose far endpoint avoids the blue
-  -- block: those are complement boundary edges (`isComplBoundary`), pinned by `bc'`.
-  have hagree_compl : ∀ ζ : VirtualConfig A,
-      regionBoundaryLabel (G := G) A g.complement ζ = bc' →
-      ∀ eg : Edge G, ManyBody.IsRegionBoundaryEdge (G := G) g.complement eg → ζ eg = q₀ eg := by
+  -- Overwrite the red/blue crossing indices of `ζ` with those of `q₀`.
+  let proj : VirtualConfig A → VirtualConfig A :=
+    fun ζ eg => if g.IsBlueRedCrossingEdge A eg then q₀ eg else ζ eg
+  -- The result agrees with `q₀` on the crossing edges and on the complement boundary.
+  have hproj : ∀ ζ : VirtualConfig A, regionBoundaryLabel (G := G) A g.complement ζ = bc' →
+      ∀ eg : Edge G, (¬ g.IsBlueRedCrossingEdge A eg →
+        ManyBody.IsRegionBoundaryEdge (G := G) g.complement eg) → proj ζ eg = q₀ eg := by
     intro ζ hζ eg hg
-    have h1 := congrFun hζ ⟨eg, hg⟩
-    have h2 := congrFun hq0compl ⟨eg, hg⟩
-    rw [regionBoundaryLabel_apply] at h1 h2
-    rw [h1, h2]
-  -- Expand the complement weight and group its configurations by the projection.
-  rw [regionBlockedWeight]
-  set proj : VirtualConfig A → VirtualConfig A :=
-    fun ζ eg => if g.IsBlueRedCrossingEdge A eg then q₀ eg else ζ eg with hproj
-  set Sζ := Finset.univ.filter
-    (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A g.complement ζ = bc') with hSζ
-  set Sq := Finset.univ.filter
-    (fun q : VirtualConfig A =>
-      regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q = bdry ∧
-        regionBoundaryLabel (G := G) A g.blue q = bβ ∧
-          regionBoundaryLabel (G := G) A g.complement q = bc') with hSq
-  -- The projection maps `Sζ` into `Sq`.
-  have hmaps : ∀ ζ ∈ Sζ, proj ζ ∈ Sq := by
+    by_cases hcross : g.IsBlueRedCrossingEdge A eg
+    · exact ite_eq_left hcross
+    · exact (ite_eq_right hcross).trans (congrFun (hζ.trans hq0compl.symm) ⟨eg, hg hcross⟩)
+  have hmaps : ∀ ζ ∈ Finset.univ.filter
+      (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A g.complement ζ = bc'),
+      proj ζ ∈ Finset.univ.filter (fun q : VirtualConfig A =>
+        regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q = bdry ∧
+          regionBoundaryLabel (G := G) A g.blue q = bβ ∧
+            regionBoundaryLabel (G := G) A g.complement q = bc') := by
     intro ζ hζ
-    rw [hSζ, Finset.mem_filter] at hζ
-    rw [hSq, Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_, ?_, ?_⟩
-    · -- Host label.
-      funext f
-      rw [regionBoundaryLabel_apply, hproj]
-      simp only
-      by_cases hcross : g.IsBlueRedCrossingEdge A f.val
-      · rw [ite_eq_left hcross]; exact congrFun hq0host f
-      · rw [ite_eq_right hcross]
-        -- `f` is a host boundary edge, not crossing, so a complement boundary edge.
-        have hcompl := g.isComplBoundary_of_hostBoundary_not_crossing f.property hcross
-        rw [hagree_compl ζ hζ.2 f.val hcompl]
-        exact congrFun hq0host f
-    · -- Blue label.
-      funext f
-      rw [regionBoundaryLabel_apply, hproj]
-      simp only
-      by_cases hcross : g.IsBlueRedCrossingEdge A f.val
-      · rw [ite_eq_left hcross]; exact congrFun hq0blue f
-      · rw [ite_eq_right hcross]
-        -- A blue boundary edge that is not a crossing edge is a complement boundary edge:
-        -- its blue-side endpoint's neighbour lies in the complement, not red.
-        have hred : ¬ ManyBody.IsRegionBoundaryEdge (G := G) g.red f.val :=
-            fun hr => hcross ⟨hr, f.property⟩
-        have hcompl : ManyBody.IsRegionBoundaryEdge (G := G) g.complement f.val := by
-          have h2 := f.property
-          have := @Finset.disjoint_left.mp g.red_disjoint_blue
-          unfold ManyBody.IsRegionBoundaryEdge at h2 hred ⊢
-          grind [g.mem_complement_iff]
-        rw [hagree_compl ζ hζ.2 f.val hcompl]
-        exact congrFun hq0blue f
-    · -- Complement label unchanged.
-      funext f
-      rw [regionBoundaryLabel_apply, hproj]
-      simp only
-      by_cases hcross : g.IsBlueRedCrossingEdge A f.val
-      · exact absurd (ManyBody.isRegionBoundaryEdge_touches (G := G) g.complement f.property)
-          (g.not_isRegionIncidentEdge_complement_of_blueRedCrossing hcross)
-      · rw [ite_eq_right hcross]
-        have := congrFun hζ.2 f; rwa [regionBoundaryLabel_apply] at this
+    have hζ' := (Finset.mem_filter.mp hζ).2
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_, ?_⟩
+    · rw [← hq0host]
+      exact funext fun f => hproj ζ hζ' f.val fun hcross =>
+        g.isComplBoundary_of_hostBoundary_not_crossing f.property hcross
+    · rw [← hq0blue]
+      -- A blue boundary edge that is not a crossing edge is a complement boundary edge:
+      -- its blue-side endpoint's neighbour lies in the complement, not red.
+      refine funext fun f => hproj ζ hζ' f.val fun hcross => ?_
+      have hred : ¬ ManyBody.IsRegionBoundaryEdge (G := G) g.red f.val :=
+        fun hr => hcross ⟨hr, f.property⟩
+      have h2 := f.property
+      have := @Finset.disjoint_left.mp g.red_disjoint_blue
+      unfold ManyBody.IsRegionBoundaryEdge at h2 hred ⊢
+      grind [g.mem_complement_iff]
+    · rw [← hq0compl]
+      exact funext fun f => hproj ζ hζ' f.val fun _ => f.property
   -- Group the complement-labelled sum fiberwise over the projection.
-  rw [← Finset.sum_fiberwise_of_maps_to hmaps
-    (fun ζ => ∏ w : {w : V // w ∈ g.complement},
-      A.component w.val (fun ie => ζ ie.val) (σcompl w))]
-  rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl (fun q hq => ?_)
-  rw [hSq, Finset.mem_filter] at hq
-  -- On the fiber over `q`, the complement product is constant `∏compl(q)`.
+  rw [regionBlockedWeight, ← Finset.sum_fiberwise_of_maps_to hmaps, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun q hq => ?_
+  obtain ⟨-, hqhost, -, hqcompl⟩ := Finset.mem_filter.mp hq
+  -- On the fiber over `q`, the complement product is the one of `q`.
   rw [Finset.sum_congr rfl (g := fun _ => ∏ w : {w : V // w ∈ g.complement},
-        A.component w.val (fun ie => q ie.val) (σcompl w))
-    (fun ζ hζ => by
-      rw [Finset.mem_filter] at hζ
-      rw [hSζ, Finset.mem_filter] at hζ
-      refine g.complProd_overwrite_blueRedCrossing_eq σcompl ζ q
-        (fun eg hg => ?_)
-      have := congrFun hζ.2 eg
-      rw [hproj] at this; simp only at this; rwa [ite_eq_right hg] at this)]
-  rw [Finset.sum_const]
-  -- `q` and `q₀` agree on the red/blue crossing edges, which are host boundary edges
-  -- where both carry the host label `bdry`.
+      A.component w.val (fun ie => q ie.val) (σcompl w)) fun ζ hζ =>
+        g.complProd_overwrite_blueRedCrossing_eq σcompl ζ q fun eg hg =>
+          (ite_eq_right hg).symm.trans (congrFun (Finset.mem_filter.mp hζ).2 eg),
+    Finset.sum_const, Finset.filter_filter]
+  -- `q` and `q₀` agree on the crossing edges, which are host boundary edges.
   have hqcross : ∀ eg : Edge G, g.IsBlueRedCrossingEdge A eg → q eg = q₀ eg := by
     intro eg hg
-    -- A crossing edge is a red boundary edge, hence a host boundary edge.
     have hhost : ManyBody.IsRegionBoundaryEdge (G := G) (Finset.univ \ g.red) eg := by
-      rcases hg.1 with ⟨h1red, h2notred⟩ | ⟨h1notred, h2red⟩
-      · exact Or.inr ⟨by rw [Finset.mem_sdiff]; push Not; exact fun _ => h1red,
-          by rw [Finset.mem_sdiff]; exact ⟨Finset.mem_univ _, h2notred⟩⟩
-      · exact Or.inl ⟨by rw [Finset.mem_sdiff]; exact ⟨Finset.mem_univ _, h1notred⟩,
-          by rw [Finset.mem_sdiff]; push Not; exact fun _ => h2red⟩
-    have h1 := congrFun hq.2.1 ⟨eg, hhost⟩
-    have h2 := congrFun hq0host ⟨eg, hhost⟩
-    rw [regionBoundaryLabel_apply] at h1 h2
-    rw [h1, ← h2]
-  -- The fiber cardinality is the red/blue crossing bond product.
-  rw [show (Finset.filter (fun ζ => proj ζ = q) Sζ) =
-        Finset.univ.filter (fun ζ : VirtualConfig A =>
-          regionBoundaryLabel (G := G) A g.complement ζ = bc' ∧
-            (fun eg => if g.IsBlueRedCrossingEdge A eg then q₀ eg else ζ eg) = q)
-      from by rw [hSζ, hproj, Finset.filter_filter],
-    g.blueRedCrossing_fiber_card bc' q₀ q hq.2.2.2 hqcross]
+      have := hg.1
+      unfold ManyBody.IsRegionBoundaryEdge at this ⊢
+      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and]
+      tauto
+    exact congrFun (hqhost.trans hq0host.symm) ⟨eg, hhost⟩
+  exact congrArg (· • _) (g.blueRedCrossing_fiber_card bc' q₀ q hqcompl hqcross)
 
 open scoped Classical in
 /-- **The complement coupling collapse.** The red/blue crossing bond multiple of the
