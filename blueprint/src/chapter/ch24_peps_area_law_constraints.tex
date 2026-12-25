@@ -261,15 +261,18 @@ at most $\mu$ labels share any anchor.
     parameter $t$, and any iterated weighted geometric mean $T$, setting
     \begin{align}
         A_{jg}    & =(W_{L_{jg}}^{-1}W_{F_{jg}}^{-1}W_{Y_{jg}})^2,
-                  & B_{jg}                                         & =Z^*A_{jg}Z,
-                  & M_k                                            & =\prod_{g=0}^{K-1}T(B_{\cdot g}),
-                  & w_k                                            & =M_k^{-1/4}Z^*\xi_k,
-        \label{eq:al_rough_lower_ops}                                                                                                  \\
+        \qquad B_{jg}=Z^*A_{jg}Z,
+        \notag                                                              \\
+        M_k       & =\prod_{g=0}^{K-1}T(B_{\cdot g}),
+        \qquad w_k=M_k^{-1/4}Z^*\xi_k,
+        \label{eq:al_rough_lower_ops}                                       \\
         \varphi_k & =\frac{w_k}{\|w_k\|},\qquad v_k=Z\varphi_k,
-                  & \delta_k                                       & =\frac{\langle v_k,(\overline H_k\otimes I)v_k\rangle-E}{\gamma},
-        \notag                                                                                                                         \\
+        \qquad\delta_k
+        =\frac{\langle v_k,(\overline H_k\otimes I)v_k\rangle-E}{\gamma},
+        \notag                                                              \\
         r_k       & =\log(k+1)+c\log(k+2)+a\varepsilon_k,
-                  & R_k                                            & =\frac K{2k}\bigl(2|r_k|+C_f\log(k+2)+2\log2+\log(3/2)\bigr),
+        \notag                                                              \\
+        R_k       & =\frac K{2k}\bigl(2|r_k|+C_f\log(k+2)+2\log2+\log(3/2)\bigr),
         \label{eq:al_rough_lower_remainder}
     \end{align}
     gives $R_k\to0$ (independently of $Z,Q_{jg},Y_{jg},T$), and for every $k>0$

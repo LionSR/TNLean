@@ -180,19 +180,10 @@ Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp}.
     gauge-phase equivalence.
 \end{proof}
 
-Combining these two lemmas proves Lemma~\ref{thm:modulus_one_gauge_irr_tp}:
-Lemma~\ref{thm:gauged_intertwining_core} gives the intertwining relations
-(\ref{eq:spectral_gauged_intertwining}) for the separately gauged, unital
-families. The Kadison--Schwarz equality used inside its own proof makes
-$X'X'^\dagger$ and $X'^\dagger X'$ nonzero positive semidefinite fixed points
-of the gauged transfer maps; under irreducibility,
-Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} upgrades these to positive definite
-matrices, so the transformed intertwiner $X'$ is invertible.
-Lemma~\ref{thm:gauged_intertwining_gauge_phase} then converts the invertible
-intertwiner, together with the two gauge matrices, into a single invertible
-matrix realizing the gauge-phase relation
-$B^i=\overline\mu XA^iX^{-1}$ via the Skolem--Noether theorem
-(Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}).
+These two lemmas are the core of the proof of
+Lemma~\ref{thm:modulus_one_gauge_irr_tp}: the first gives the intertwining
+relations, irreducibility makes the intertwiner invertible, and the second
+combines it with the two gauges into a single gauge-phase relation.
 
 Lemma~\ref{thm:rectangular_intertwining_dim_eq} gives the companion
 kernel-invariance argument, independent of irreducibility: if a modulus-one

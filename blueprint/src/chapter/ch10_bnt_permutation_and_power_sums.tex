@@ -2,9 +2,9 @@
 
 When two bases of normal tensors generate the same MPV subspace for all
 sufficiently large positive lengths, the blocks must agree up to a permutation
-and per-block gauge phases. The argument turns the eventual equality of spans
-into an invertible change-of-basis matrix, then analyses its asymptotics through
-the overlaps.
+and per-block gauge phases. The argument compares the overlaps of one
+family with the other: a vector in the span of an asymptotically orthonormal
+family cannot be asymptotically orthogonal to all its members.
 
 \begin{lemma}[Permutation rigidity for equal block counts]
     \label{thm:bnt_perm_same_card}
@@ -21,33 +21,21 @@ the overlaps.
     $B_{\pi(j)}$ have the same bond dimension and are gauge-phase equivalent.
 \end{lemma}
 
-\begin{proof}\leanok\uses{lem:bnt_eventual_change_basis,thm:overlap_decay,thm:overlap_decay_rect}
-    For large $N$, Lemma~\ref{lem:bnt_eventual_change_basis} gives an
-    invertible matrix $U_N$ relating the two MPV families. For a fixed $j$,
-    expanding $\ket{V^{(N)}(B_j)}=\sum_i u_{ij}^{(N)}\ket{V^{(N)}(A_i)}$ with
-    $G_A(N)=(O_{A_iA_\ell}(N))_{i,\ell}$ and
-    $b_j(N)=(O_{A_iB_j}(N))_i$ gives
-    \begin{align}
-        G_A(N)\overline{u_j(N)}
-         & =b_j(N).
-        \notag
-    \end{align}
-    In addition,
-    \begin{align}
-        O_{B_jB_j}(N)
-         & =u_j(N)^{\top}G_A(N)\overline{u_j(N)}.
-        \notag
-    \end{align}
-    If all mixed overlaps $O_{A_iB_j}(N)$ tended to $0$, then
-    $b_j(N)\to0$; since $G_A(N)\to\Id$, one obtains
-    $\overline{u_j(N)}\to0$ and hence $u_j(N)\to0$. Thus
-    $O_{B_jB_j}(N)\to0$, contradicting $O_{B_jB_j}(N)\to1$.
+\begin{proof}\leanok\uses{lem:bnt_finite_index_overlap_orthonormal_li,lem:bnt_two_family_overlap_orthonormal_li,thm:overlap_decay,thm:overlap_decay_rect}
+    Fix $j$. If all mixed overlaps $O_{A_iB_j}(N)$ tended to~$0$, then by
+    Lemma~\ref{lem:bnt_two_family_overlap_orthonormal_li} the vectors
+    $\ket{V^{(N)}(A_1)},\ldots,\ket{V^{(N)}(A_g)},\ket{V^{(N)}(B_j)}$ would be
+    linearly independent for all sufficiently large~$N$, whereas the last one
+    lies in the span of the others.
     Thus each $B_j$ has a matched block $A_{f(j)}$ with non-decaying mixed
     overlap. Lemma~\ref{thm:overlap_decay_rect}
     and Theorem~\ref{thm:overlap_decay} then force equal bond dimension and
-    gauge-phase equivalence for each match. Off-diagonal decay within the
-    $B$-family makes $f$ injective, hence bijective, and its inverse is the
-    required permutation.
+    gauge-phase equivalence for each match. If $f(j)=f(j')$ with $j\ne j'$, then
+    $\ket{V^{(N)}(B_j)}$ and $\ket{V^{(N)}(B_{j'})}$ are proportional for
+    every~$N$, contradicting
+    Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li} for the
+    $B$-family. Hence $f$ is injective, therefore bijective, and its inverse
+    is the required permutation.
 \end{proof}
 
 \begin{lemma}[Permutation rigidity with asymptotically orthonormal overlaps]\label{lem:bnt_perm_simple}
