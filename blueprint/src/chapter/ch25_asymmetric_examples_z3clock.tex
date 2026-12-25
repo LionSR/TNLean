@@ -27,10 +27,10 @@ As in Section~\ref{sec:asymex_z3anomalous}, let
 $\omega=\exp(2\pi\mathrm{i}/3)$, let $X\ket{s}=\ket{s+1}$ on a qutrit, and
 let $CZ\ket{a,b}=\omega^{ab}\ket{a,b}$ and $Z\ket{a}=\omega^a\ket{a}$. On a
 periodic chain of $N>0$ qutrits the clock operators are
-\begin{align}
+\begin{align*}
     U_N & =X^{\otimes N}\prod_{k}CZ_{k,k+1},                    &
     V_N & =(X^{2})^{\otimes N}\prod_{k}CZ^{2}_{k,k+1}Z^{2}_{k}.
-\end{align}
+\end{align*}
 
 \begin{tntensors}
     \tndeclare{T,U,V}{mpo, blue}                                          % the clock tensors
@@ -43,13 +43,13 @@ periodic chain of $N>0$ qutrits the clock operators are
     \leanok
     For $g\in\Z_3$ and a weight $f\colon\Z_3\times\Z_3\to\Z_3$, the clock
     tensor of bond dimension three has the entries
-    \begin{align}
+    \begin{align*}
         \bigl(T_{g,f}^{o,i}\bigr)_{l,r} & =
         \begin{cases}
             \omega^{f(l,i)} & \text{if } o=i+g \text{ and } r=i, \\
             0               & \text{otherwise},
         \end{cases}
-    \end{align}
+    \end{align*}
     with output label $o$, input label $i$ and bond labels $l,r$. The
     tensor $U$ is $T_{1,f_U}$ with $f_U(l,i)=li$, and the tensor $V$ is
     $T_{2,f_V}$ with $f_V(l,i)=2li+2i$.
@@ -122,12 +122,12 @@ follows on a ring of $N$ sites.
     \leanok
     \uses{thm:asymex_z3clock_kernels}
     On every periodic chain of $N>0$ qutrits,
-    \begin{align}
+    \begin{align*}
         U_N^2  & =\omega^N V_N,       &
         U_NV_N & =V_NU_N=\omega^N\Id, &
         V_N^2  & =U_N,                &
         U_N^3  & =\omega^{2N}\Id.
-    \end{align}
+    \end{align*}
     When $3\mid N$ these are the relations of $\Z_3$; otherwise the
     representatives multiply only up to the phases $\omega^N$.
 \end{lemma}
@@ -137,9 +137,9 @@ follows on a ring of $N$ sites.
     The product of $O_N(T_{g,f})$ and $O_N(T_{h,f'})$ is the shift by
     $g+h$ with phase $\omega^s$, where
     $s=\sum_k (f(t_k+h,t_{k+1}+h)+f'(t_k,t_{k+1}))$. If
-    \begin{align*}
-        f(a+h,b+h)+f'(a,b) & =f''(a,b)+c+\kappa(a)-\kappa(b)
-    \end{align*}
+    \[
+        f(a+h,b+h)+f'(a,b) =f''(a,b)+c+\kappa(a)-\kappa(b)
+    \]
     for all $a,b$, the
     terms $\kappa(t_k)-\kappa(t_{k+1})$ cancel around the chain and the
     product is $\omega^{cN}O_N(T_{g+h,f''})$. For $U\cdot U$ one has
@@ -188,9 +188,9 @@ follows on a ring of $N$ sites.
     \leanok
     \uses{def:asymex_z3clock_defect,thm:asymex_z3clock_table}
     On every periodic chain of length $N>0$,
-    \begin{align}
-        O_N(A)^2 & =(1+2\omega^N)\,\Id+3\,U_N+(2+\omega^N)\,V_N,
-    \end{align}
+    \[
+        O_N(A)^2 =(1+2\omega^N)\,\Id+3\,U_N+(2+\omega^N)\,V_N,
+    \]
     and the operators $\Id$, $U_N$ and $V_N$ are linearly independent, so
     these coefficients are the unique ones. The coefficients are the power
     sums of the weight multisets $\{1,\omega,\omega\}$, $\{1,1,1\}$ and
@@ -249,10 +249,10 @@ follows on a ring of $N$ sites.
     of the identity tensor of bond dimension one and the tensors $\alpha U$
     and $\alpha^2\omega V$ of Definition~\ref{def:asymex_z3clock_tensors},
     attached to the residues $0$, $1$ and $2$ of $\Z_3$. Let
-    \begin{equation}
+    \[
         p=\begin{pmatrix}0&0&1\\0&0&0\\1&0&1\end{pmatrix},
         \qquad a(l,s)=\alpha^{s}\omega^{p(l,s)},
-    \end{equation}
+    \]
     with $s\in\{0,1,2\}$ read as an integer in the exponent of $\alpha$. The
     invariant state is the bond-three tensor whose letter $s$ has the single
     nonzero column $s$, with entries $a(l,s)$; its amplitude on a periodic
@@ -278,11 +278,11 @@ follows on a ring of $N$ sites.
     \uses{def:asymex_z3clock_rescaled,thm:asymex_z3clock_table,thm:mpug_anomaly_obstruction,def:mpug_anomaly_class,def:mpug_cyclic_invariant}
     For every cube root $\alpha$ of $\omega$ the rescaled clock operators
     $U'_N=\alpha^NU_N$ and $V'_N=(\alpha^2\omega)^NV_N$ satisfy
-    \begin{align}
+    \begin{align*}
         U_N'^2   & =V'_N,         &
         U'_NV'_N & =V'_NU'_N=\Id, &
         V_N'^2   & =U'_N
-    \end{align}
+    \end{align*}
     on every periodic chain of $N>0$ qutrits, and the three tensors of the
     rescaled representation are normal. The invariant state of
     Definition~\ref{def:asymex_z3clock_rescaled} is normal and fixed by

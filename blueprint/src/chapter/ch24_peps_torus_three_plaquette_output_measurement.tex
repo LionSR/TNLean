@@ -15,33 +15,30 @@
     for the regular action. On a torus of horizontal period at least five
     and vertical period at least three, fix any translated eight-site strip
     $R_v$. For directed bond values $t$, write
-    \begin{align}
+    \begin{align*}
         (a,b,c) & =(t_0^{-1}t_1,t_1^{-1}t_2,t_2^{-1}), \\
         k(t)    & =aba^{-1}c.
-    \end{align}
+    \end{align*}
     There is one complete projective measurement
     $(Q_C)_{C\in\operatorname{Conj}(G)\cup\{\bot\}}$ on the original spins
     of $R_v$, chosen before every $t$, common exterior and crossing
     assignment $u$, and boundary configuration $\theta$.
     Each $Q_C$ is positive and self-adjoint, with
-    \begin{align}
+    \begin{align*}
         Q_CQ_D & =\delta_{C,D}Q_C, & \sum_C Q_C & =I.
-    \end{align}
+    \end{align*}
     On the output bond values
     $t'=(t_0,t_2t_0^{-1}t_1t_2^{-1}t_0,t_2)$, this family satisfies
-    \begin{align}
+    \begin{align*}
         Q_C\Psi_{R_v}(t',u,\theta)
                    & =\mathbf1_{C=[k(t)]}\Psi_{R_v}(t',u,\theta), \\
         Q_CM(t',u) & =\mathbf1_{C=[k(t)]}M(t',u),
-    \end{align}
-    where $M$ is the global physical cut matrix.
-    The class $[k(t)]$ is that of the red walk around the plaquettes with holonomies $aba^{-1}$ and $c$:
+    \end{align*}
+    where $M$ is the global physical cut matrix. The unused outcome $\bot$ annihilates every such column and cut.
+    All positions and both seams are included. The class $[k(t)]$ is that of the outer walk:
     \begin{tnmath}
-        \[ \graph[gap=2.6]{ : face, orange \face (1,0)..(3,1) \\ \wire (1,0), (0,0), (0,1), (1,1) \\ \wire (2,0), (2,1) \\ \wire (1,1), (1,0) : red, heavy, > \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (3,0) : red, heavy, > \\ \wire (3,0), (3,1) : red, heavy, > \\ \wire (3,1), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \eightsites \\ "$aba^{-1}$" \at (1.5,.5) \\ "$c$" \at (2.5,.5) } \]
+        \[ \graph[gap=2.6]{ : face, orange \face (1,0)..(3,1) \\ \wire (1,0), (0,0), (0,1), (1,1) \\ \wire (2,0), (2,1) \\ \wire (1,1), (1,0) : red, heavy, > \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (3,0) : red, heavy, > \\ \wire (3,0), (3,1) : red, heavy, > \\ \wire (3,1), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \eightsites \\ "$aba^{-1}$" \at (1.5,.5) \\ "$c$" \at (2.5,.5) \\ "$k(t)$" : red, right \on (3,0)--(3,1) } \]
     \end{tnmath}
-    The unused outcome $\bot$ annihilates every such column and cut.
-    All positions and both seams are included, with no auxiliary tree,
-    holonomy, Gram or state hypothesis.
     This is the joint-measurement step for the constructed auxiliary
     double exchange in \cite[braiding passage]{Schuch2010PEPS}, using
     \cite[Theorem 6.15]{Schuch2010PEPS}. The braid of two fluxes on the torus is
@@ -49,12 +46,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The outer walk surrounding the middle and right plaquettes lies
-    in $R_v$, whose induced graph is connected. Inducing this closed walk
-    in the region and applying the common closed-walk measurement theorem,
-    internal restriction removes every common exterior and crossing
-    operator from its holonomy, while the output formula gives $k(t)$.
-    The uniform boundary-column action then passes to the global cut by its
+    The outer walk lies in $R_v$, whose induced graph is connected, so the
+    closed-walk measurement theorem applies to it. Its holonomy involves no
+    exterior or crossing operator and equals $k(t)$ by the output formula.
+    The action on boundary columns passes to the global cut by its
     open-region contraction identity.
 \end{proof}
 
@@ -65,31 +60,28 @@
     \uses{thm:peps_torus_three_plaquette_output_measurement,thm:peps_torus_three_plaquette_double_exchange_physical}
     Under the preceding hypotheses, the measurement $Q$ can be chosen
     together with one unitary $W$ implementing the double exchange.
-    Both operators are chosen before every $t,u,\theta$. The same $W$ satisfies
-    \begin{align}
-        W\Psi_{R_v}(t,\theta)         & =\Psi_{R_v}(t',\theta),                    \\
-        (W\otimes I_{R_v^c})\Psi(t,u) & =\Psi(t',u),                               \\
-        Q_CW\Psi_{R_v}(t,\theta)
-                                      & =\mathbf1_{C=[k(t)]}W\Psi_{R_v}(t,\theta), \\
-        Q_CWM(t,u)                    & =\mathbf1_{C=[k(t)]}WM(t,u).
-    \end{align}
+    Both operators are chosen before every $t,u,\theta$, and
     \begin{tnmath}
-        \[ \tn{ Q_C : up[heavy] \\ W : up[heavy], down[heavy] \\ \Psi_{R_v}(t) : up[heavy], down[heavy]=\theta }
-            = \tn{ Q_C : up[heavy] \\ \Psi_{R_v}(t') : up[heavy], down[heavy]=\theta }
-            = \mathbf1_{C=[k(t)]}\ \tn{ \Psi_{R_v}(t') : up[heavy], down[heavy]=\theta } \]
+        \begin{gather*}
+            \tn{ W : up[heavy], down[heavy] \\ \Psi_{R_v}(t) : up[heavy], down[heavy]=\theta }
+            = \tn{ \Psi_{R_v}(t') : up[heavy], down[heavy]=\theta }\,, \qquad
+            \tn{ Q_C : up[heavy] \\ W : up[heavy], down[heavy] \\ \Psi_{R_v}(t) : up[heavy], down[heavy]=\theta }
+            = \mathbf1_{C=[k(t)]}\ \tn{ W : up[heavy], down[heavy] \\ \Psi_{R_v}(t) : up[heavy], down[heavy]=\theta }
+        \end{gather*}
     \end{tnmath}
-    Its identity extension is unitary. In particular, input plaquette
+    The same operators act on the global states and cuts,
+    \[
+        (W\otimes I_{R_v^c})\Psi(t,u) =\Psi(t',u),\qquad
+        Q_CWM(t,u) =\mathbf1_{C=[k(t)]}WM(t,u),
+    \]
+    and the identity extension of $W$ is unitary. In particular, input plaquette
     holonomies $(g,h,h^{-1})$ give the joint eigenspace
-    $[ghg^{-1}h^{-1}]$ after this constructed operation.
-    The scope is the same auxiliary double exchange, without a
-    prescribed string-crossing or parent-Hamiltonian assertion.
+    $[ghg^{-1}h^{-1}]$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Choosing $W$ from the double-exchange theorem and $Q$ from the
-    output measurement theorem, their uniform quantifiers allow both
-    choices before the bond values and boundary data. Substituting the local
-    column identity into the measurement action gives the column equation, and
-    evaluating the global identity on every combined cut configuration yields
-    $WM(t,u)=M(t',u)$, which substitutes into the output cut measurement.
+    Take $W$ from the double-exchange theorem and $Q$ from the
+    output measurement theorem; both are chosen before the bond values and
+    boundary data. The local column identity and the measurement action give the column equation. The global identity at
+    every cut configuration is $WM(t,u)=M(t',u)$, and the output cut measurement gives the last equation.
 \end{proof}

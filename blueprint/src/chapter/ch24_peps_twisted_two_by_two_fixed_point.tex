@@ -37,23 +37,22 @@
     contraction with the crossing permutations of
     Definition~\ref{def:peps_twisted_two_by_two_coordinates} equals the coarse
     contraction of the four-site tensors with paired permutations, with no
-    scalar factor. In particular, a native closure $(g_0,h_0)$ (without
-    assuming symmetry or $g_0h_0=h_0g_0$) becomes the closure $(g_0,h_0)$ for
+    scalar factor:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \blocks{3}{2} \\ \sites{6}{4} \\ s_h : red, label=none \along (6.55,.4), (6.55,4.6) \\ s_v : orange, label=none \along (.4,4.55), (6.6,4.55) \\ "$s_h$" : red \at (6.55,.05) \\ "$s_v$" : orange \at (-.1,4.55) }
+            \;=\;
+            \tn[lattice, periodic=xy, gap=1.6, bond[heavy]]{ : site, dot, blue, label=none \for x=1..3, y=1..2 \\ s_h : red, label=none \along (3.5,.4), (3.5,2.6) \\ s_v : orange, label=none \along (.4,2.5), (3.6,2.5) \\ "$s_h\otimes s_h$" : red \at (3.5,.05) \\ "$s_v\otimes s_v$" : orange \at (-.35,2.5) } \]
+    \end{tnmath}
+    In particular, a native closure $(g_0,h_0)$, also with $g_0h_0\ne h_0g_0$, becomes the closure $(g_0,h_0)$ for
     $L^{(2)}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_twisted_two_by_two_coordinates}
-    Reindexing the fine bonds of Definition~\ref{def:peps_twisted_two_by_two_coordinates}
-    into four internal bonds per $2\times2$ block and two labels per coarse
-    crossing bond, summing the internal labels gives the four-site tensor. For
+    Each $2\times2$ block has four internal bonds, whose labels are summed in the four-site tensor, and
+    each coarse bond consists of two fine ones. For
     a doubled periodic coordinate $2x+b$, the outgoing bond crosses the seam
     iff $b=1$ and $x$ is the final coarse coordinate, so exactly the two
     crossing bonds receive each seam insertion.
-    \begin{tnmath}
-        \[ \tn[lattice, periodic=xy]{ \blocks{3}{2} \\ \sites{6}{4} \\ s_h : red, label=none \along (6.55,.4), (6.55,4.6) \\ s_v : orange, label=none \along (.4,4.55), (6.6,4.55) }
-            \;=\;
-            \tn[lattice, periodic=xy, gap=1.6, bond[heavy]]{ : site, dot, blue, label=none \for x=1..3, y=1..2 \\ s_h : red, label=none \along (3.5,.4), (3.5,2.6) \\ s_v : orange, label=none \along (.4,2.5), (3.6,2.5) } \]
-    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Nonvanishing of all four-leg regular native closures]%
@@ -69,10 +68,9 @@
 \begin{proof}\leanok
     \uses{thm:peps_g_isometry_coordinate_equiv,thm:peps_regular_torus_closure_independence}
     Reindexing the four regular labels transfers $G$-isometry to the native
-    four-leg site map, and the closure self-overlap equals a positive site
+    four-leg site map, and the closure self-overlap is a positive site
     factor times a positive power of $|G|$ times
-    $|\{k\in G:kg_0=g_0k,\ kh_0=h_0k\}|\ge1$, so every native closure is
-    nonzero.
+    $|\{k\in G:kg_0=g_0k,\ kh_0=h_0k\}|\ge1$.
 \end{proof}
 
 \begin{lemma}[Coherent superpositions under physical tensor-product isometries]%
@@ -112,9 +110,8 @@
     $w=1$ or $h=1$ and parallel-bond periods $w=2$ or $h=2$), four-leg regular
     $G$-isometry transfers to both the single-bond original site tensors and the
     bundled $2\times2$ blocked site tensors on the labelled torus multigraph
-    $\mathcal T_{w,h}$. Because every edge of $\mathcal T_{w,h}$ carries its
-    native torus orientation, no orientation reversal or inverse label is
-    needed: every untwisted fine state (for heterogeneous fine tensors) and
+    $\mathcal T_{w,h}$. Every edge of $\mathcal T_{w,h}$ carries its
+    native torus orientation. Every untwisted fine state (for heterogeneous fine tensors) and
     every native fine closure $\Psi_f(g,h)$ equals the corresponding bundled
     contraction on $\mathcal T_{w,h}$ after four-site physical grouping, every
     native coarse closure $\Psi_c(g,h)$ equals the corresponding single-bond
@@ -126,11 +123,9 @@
     \uses{thm:peps_two_by_two_isometry,thm:peps_twisted_two_by_two_geometry,lem:peps_multigraph_g_isometric_transport,lem:peps_regular_multigraph_support_tools}
     The four-leg and eight-leg incidence bijections intertwine simultaneous left
     translation with the regular incident actions on $\mathcal T_{w,h}$,
-    transferring local $G$-isometry. Combining the all-period geometric blocking
-    identities of Lemma~\ref{thm:peps_twisted_two_by_two_geometry} with the
-    native-to-labelled torus contraction identity and virtual alphabet
-    reindexing from Lemma~\ref{lem:peps_multigraph_g_isometric_transport}
-    identifies both untwisted and twisted contractions, and
+    which gives local $G$-isometry. The contractions are equal by
+    Lemmas~\ref{thm:peps_twisted_two_by_two_geometry}
+    and~\ref{lem:peps_multigraph_g_isometric_transport}, and
     Lemma~\ref{lem:peps_regular_multigraph_support_tools} places every grouped
     contraction in $\operatorname{ran}(\bigotimes_vT_{B,v})$.
 \end{proof}
@@ -159,9 +154,7 @@
     $x=\sum_{g,h}z_{g,h}\Psi_f(g,h)\in S^{\mathrm{mg}}_A$ and
     $y=\sum_{g,h}z_{g,h}\Psi_c(g,h)$ yields
     $Ix=R_{w,h}\,y\otimes\Omega_{\mathcal T_{w,h}}$, $x\neq0\iff y\neq0$, and
-    $I\widehat x=\widehat y\otimes\Omega_{\mathcal T_{w,h}}$ whenever $x\neq0$
-    (in particular for arbitrary coherent superpositions in the
-    commuting-closure span $gh=hg$).
+    $I\widehat x=\widehat y\otimes\Omega_{\mathcal T_{w,h}}$ whenever $x\neq0$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -169,32 +162,16 @@
     Apply Lemma~\ref{lem:peps_regular_multigraph_surplus_transport} on
     $\mathcal T_{w,h}$ with the single-bond original tensors and bundled
     $2\times2$ tensors from Lemma~\ref{lem:peps_two_by_two_multigraph_support},
-    and compose with the restricted physical grouping unitary. Nonvanishing of
-    every fine and coarse native closure from
-    Lemma~\ref{thm:peps_twisted_two_by_two_support} (which already holds for all
-    positive periods) and normalization from
-    Lemma~\ref{thm:peps_physical_state_normalization} yield
-    (\ref{eq:peps_twisted_multigraph_fixed_point_pair}), and linearity gives the
-    coherent-superposition statement with the same isometry $I$ and positive
-    scale $R_{w,h}$.
+    and compose with the restricted physical grouping unitary. The closures are nonzero by
+    Lemma~\ref{thm:peps_twisted_two_by_two_support}; normalize by
+    Lemma~\ref{thm:peps_physical_state_normalization}. Superpositions are
+    Lemma~\ref{thm:peps_twisted_two_by_two_fixed_point}.
 \end{proof}
 
-In the native periodic, physical-support specialization of
-\cite[Observation~6.6]{Schuch2010PEPS},
-Theorem~\ref{thm:peps_twisted_two_by_two_multigraph_fixed_point} removes the
-$w,h\ge3$ coarse-period restriction completely, establishing
-(\ref{eq:peps_twisted_multigraph_fixed_point_pair}) and coherent-superposition
-transport for all positive coarse periods $w,h\ge1$ (including self-loop
-periods $1$ and parallel-bond periods $2$); the all-pairs algebraic identity
-includes noncommuting labels while the parent-ground-space interpretation uses
-commuting closures $gh=hg$.
+This is the periodic case of \cite[Observation~6.6]{Schuch2010PEPS} on the physical support. The
+parent ground space uses only the commuting closures $gh=hg$.
 
-We next record the representation-independent Hilbert-space projector, depth-$1$
-unitary, and four-valent tiling infrastructure shared across all $2\times2$
-ambient unitary renormalization theorems, including closed twisted tori,
-parent ground spaces, open-boundary rectangles, and twisted cylinders for
-every faithful fixed point $L_G^{\oplus r}$ ($r\ge1$, specializing to the
-regular representation at $r=1$) in
+The next lemma and definition serve all $2\times2$ renormalization theorems of
 Section~\ref{sec:peps_nonregular_two_by_two_rg}.
 
 \begin{lemma}[Orthogonal projector on a tensored subspace and subspace products]%
@@ -309,28 +286,17 @@ Section~\ref{sec:peps_nonregular_two_by_two_rg}.
     $2w+2h$ open boundary legs), and the periodic-horizontal / open-vertical
     $w\times h$ cylinder ($2wh-w$ interior bonds with horizontal seam twist $g$,
     $2w$ open boundary legs) supplies the tiling, incidence, fine-bond, and
-    boundary-pairing bijections across all positive periods $w,h\ge1$. The three geometries, the torus, the open
-    rectangle and the cylinder:
+    boundary-pairing bijections across all positive periods $w,h\ge1$:
     \begin{tnmath}
-        \[ \tn[lattice, periodic=xy]{ \sites{4}{3} \\ h : red, label=none \along (4.55,.4), (4.55,3.6) \\ g : orange, label=none \along (.4,3.55), (4.6,3.55) }
+        \[ \tn[lattice, periodic=xy]{ \sites{4}{3} \\ h' : red, label=none \along (4.55,.4), (4.55,3.6) \\ g : orange, label=none \along (.4,3.55), (4.6,3.55) \\ "$h'$" : red \at (4.55,.1) \\ "$g$" : orange \at (.1,3.55) \\ "torus" \at (2.5,4.4) }
             \qquad
-            \tn[lattice]{ \sites{4}{3} }
+            \tn[lattice]{ \sites{4}{3} \\ "open rectangle" \at (2.5,4.4) }
             \qquad
-            \tn[lattice, periodic=x]{ \sites{4}{3} \\ g : red, label=none \along (4.55,.6), (4.55,3.4) } \]
+            \tn[lattice, periodic=x]{ \sites{4}{3} \\ g : red, label=none \along (4.55,.6), (4.55,3.4) \\ "$g$" : red \at (4.55,.3) \\ "cylinder" \at (2.5,4.4) } \]
     \end{tnmath}
 \end{definition}
 
-The ambient depth-$1$ unitary renormalization theorems across closed twisted
-tori ($w,h\ge1$), labelled plaquette parent ground spaces and orthogonal
-projectors ($w,h\ge2$), open-boundary rectangles ($w,h\ge1$), and horizontally
-twisted cylinders with non-abelian centralizer dimension laws ($w,h\ge1$) are
-established uniformly for every faithful fixed point $L_G^{\oplus r}$
-($r\ge1$, specializing to the regular fixed point at $r=1$) in
-Section~\ref{sec:peps_nonregular_two_by_two_rg}
-(Theorem~\ref{thm:peps_mult_reg_two_by_two_geometries}), alongside character
-rigidity of exact virtual fixed points
-(Theorem~\ref{thm:peps_virtual_rg_character_rigidity}) and exact three-layer
-constant-depth local renormalization for arbitrary unitary semi-regular
-representations (Theorem~\ref{thm:peps_semireg_two_by_two_rg}). The relation of these
-statements to the source is recorded in
+The renormalization theorems for all these geometries are Theorem~\ref{thm:peps_mult_reg_two_by_two_geometries},
+for semi-regular representations Theorem~\ref{thm:peps_semireg_two_by_two_rg}; virtual fixed points are treated in
+Theorem~\ref{thm:peps_virtual_rg_character_rigidity}. The relation to the source is recorded in
 \cite{gap:scp10_twisted_two_by_two_regular_fixed_point}.

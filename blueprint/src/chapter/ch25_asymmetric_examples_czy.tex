@@ -42,14 +42,12 @@ denotes the product of the matrices of $B$ along $w$.
     \uses{def:mpo_tensor,def:mpo_to_mps,def:mpdo_operator_product}
     The CZY tensor $A_1$ has bond dimension two and the only nonzero
     matrices
-    \begin{align}
+    \begin{align*}
         A_1^{01} & =\begin{pmatrix}1&1\\0&0\end{pmatrix}.
-        \notag
-    \end{align}
-    \begin{align}
+    \end{align*}
+    \begin{align*}
         A_1^{10} & =\begin{pmatrix}0&0\\-1&1\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
     Its stacked square is the bond-four tensor
     $\widetilde A_0^{ik}=\sum_jA_1^{ij}\otimes A_1^{jk}$, so that
     $\widetilde A_0^{00}=A_1^{01}\otimes A_1^{10}$,
@@ -96,11 +94,10 @@ of its virtual space and the nontrivial associator of its fusion maps.
 \begin{proof}
     \leanok
     The periodic operator is the cyclic trace
-    \begin{align}
-        U_N(s,t) & =\sum_{\alpha\in\{0,1\}^N}\prod_{n=0}^{N-1}
+    \[
+        U_N(s,t) =\sum_{\alpha\in\{0,1\}^N}\prod_{n=0}^{N-1}
         (A_1^{s_nt_n})_{\alpha_n\alpha_{n+1}},
-        \notag
-    \end{align}
+    \]
     with $\alpha_N=\alpha_0$. The entry $(A_1^{ij})_{\alpha\beta}$ vanishes
     unless $i=1-j$ and $\alpha=i$, and then equals $(-1)^{i(1-\beta)}$. The
     incoming bond at every site is therefore forced to equal the output bit,
@@ -140,11 +137,10 @@ of its virtual space and the nontrivial associator of its fusion maps.
     $\widetilde A_0^{00}=e_1u^{\mathsf T}$ and
     $\widetilde A_0^{11}=e_2v^{\mathsf T}$ with $u=(-1,1,-1,1)$ and
     $v=(-1,-1,1,1)$. In the basis
-    \begin{align}
-        f_0 & =(0,1,1,0)^{\mathsf T},\quad f_1=(0,1,0,0)^{\mathsf T},\quad
+    \[
+        f_0 =(0,1,1,0)^{\mathsf T},\quad f_1=(0,1,0,0)^{\mathsf T},\quad
         f_2=(1,0,0,0)^{\mathsf T},\quad f_3=(0,0,0,1)^{\mathsf T}
-        \notag
-    \end{align}
+    \]
     both letters annihilate $f_0$, have image in $\spn\{f_0,f_1\}$, and
     satisfy $\widetilde A_0^{00}f_1=f_1$ and
     $\widetilde A_0^{11}f_1=f_1-f_0$.    Hence every letter is upper
@@ -219,14 +215,12 @@ of its virtual space and the nontrivial associator of its fusion maps.
     \uses{def:mpo_tensor,def:mpo_to_mps}
     The tensor $A_0$ of~\cite[Section~II]{Liu2025Bialgebraic} has bond
     dimension three, vanishing mixed matrices, and
-    \begin{align}
+    \begin{align*}
         A_0^{00} & =\begin{pmatrix}0&-1&1\\0&1&-1\\0&0&0\end{pmatrix}.
-        \notag
-    \end{align}
-    \begin{align}
+    \end{align*}
+    \begin{align*}
         A_0^{11} & =\begin{pmatrix}0&1&1\\0&1&1\\0&0&0\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[The printed change of basis]
@@ -236,15 +230,14 @@ of its virtual space and the nontrivial associator of its fusion maps.
     \leanok
     \uses{def:asymex_czy_tensors,def:asymex_czy_reduced}
     The matrix
-    \begin{align}
+    \begin{align*}
         X_{1,1} & =\frac{1}{\sqrt2}\begin{pmatrix}
-                                       0  & 1  & 1 & 0  \\
-                                       0  & -1 & 1 & 0  \\
-                                       -1 & 0  & 0 & 1  \\
+                                       0  & 1  & 1 & 0 \\
+                                       0  & -1 & 1 & 0 \\
+                                       -1 & 0  & 0 & 1 \\
                                        -1 & 0  & 0 & -1
                                    \end{pmatrix}
-        \notag
-    \end{align}
+    \end{align*}
     of~\cite[Appendix~B]{Liu2025Bialgebraic} is orthogonal, and
     $X_{1,1}\widetilde A_0^{ij}X_{1,1}^{-1}=A_0^{ij}\oplus0$ for every
     index pair, exactly as printed:
@@ -358,14 +351,13 @@ of its virtual space and the nontrivial associator of its fusion maps.
     \uses{def:asymex_czy_reduced}
     Let $Y_{0,0}$ be the first three rows of the matrix $X_{0,0}$
     of~\cite[Appendix~B]{Liu2025Bialgebraic}:
-    \begin{align}
+    \begin{align*}
         Y_{0,0} & =\begin{pmatrix}
                        0 & 1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
                        0 & 0 & 0 & 0 & 2 & 0 & 0 & 0 & 2 \\
                        0 & 0 & 0 & 0 & 0 & 2 & 0 & 2 & 0
                    \end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
     Then $Y_{0,0}\sum_jA_0^{ij}\otimes A_0^{jk}=A_0^{ik}Y_{0,0}$ for all
     $i,k$:
     \begin{tnmath}
@@ -387,11 +379,10 @@ of its virtual space and the nontrivial associator of its fusion maps.
     \uses{def:asymex_czy_reduced,thm:asymex_czy_printed_reduction}
     As in~\cite[Appendix~B]{Liu2025Bialgebraic}, $Y_{1,1}$ is the first
     three rows of $X_{1,1}$, and
-    \begin{align}
+    \begin{align*}
         Y_{0,1} & =\begin{pmatrix}0&0&1&0&0&-1\\0&0&0&1&-1&0\end{pmatrix}, &
         Y_{1,0} & =\begin{pmatrix}0&1&0&0&0&1\\0&0&1&0&1&0\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Local fusion and the nontrivial triple]

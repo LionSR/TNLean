@@ -15,12 +15,11 @@ selection of matrix entries is required.
     \lean{MPOTensor.registerFusionEquiv}
     \leanok
     For index sets $V,I,K$, let
-    \begin{align}
+    \begin{align*}
         e:(V\times I)\times(K\times I)
-                       & \longrightarrow (V\times(I\times K))\times I, \notag \\
+                       & \longrightarrow (V\times(I\times K))\times I, \\
         e((v,a),(i,b)) & =((v,(a,i)),b).
-        \label{eq:asymex_matrix_unit_register_reassociation}
-    \end{align}
+    \end{align*}
     This is a bijection,
     \begin{tnmath}
         \[ \tree{ ((v a) (i b)) } \longmapsto \tree{ ((v (a i)) b) }. \]
@@ -38,14 +37,13 @@ selection of matrix entries is required.
     sets, and let $V,K$ be index sets. For each $h\in H$, let $X_h$
     be a matrix indexed by $V$ and let $Z_h$ be a matrix indexed by
     $I\times K$. For every $c,d\in I$,
-    \begin{align}
+    \[
         \mathcal R\left(
         \sum_{h\in H}\sum_{a,b\in I}
             (X_h\otimes E_{ab})\otimes({(Z_h)}_{ab}\otimes E_{cd})
         \right)
-         & =\left(\sum_{h\in H}X_h\otimes Z_h\right)\otimes E_{cd}.
-        \label{eq:asymex_matrix_unit_register_contraction}
-    \end{align}
+        =\left(\sum_{h\in H}X_h\otimes Z_h\right)\otimes E_{cd}.
+    \]
     With the lines $V$, $I$, $K$ and $I$ from top to bottom,
     \begin{tnmath}
         \[ \sum_{h\in H}\sum_{a,b\in I}\; \tn{ X_h & & \\ |a\rangle : left & | & \langle b| : right \\ Z_h : left={a,}, right={b,} & & \\ |c\rangle : left & & \langle d| : right }
@@ -57,10 +55,10 @@ selection of matrix entries is required.
     \uses{def:asymex_matrix_unit_register_reassociation}
     At the entry $(((v,(a,i)),c'),((w,(b,j)),d'))$ of the left-hand side,
     the intermediate matrix unit leaves precisely
-    \begin{align}
+    \[
         \sum_{h\in H}X_h(v,w)Z_h((a,i),(b,j))E_{cd}(c',d'),
         \notag
-    \end{align}
+    \]
     which is the corresponding entry of the right-hand side.
 \end{proof}
 

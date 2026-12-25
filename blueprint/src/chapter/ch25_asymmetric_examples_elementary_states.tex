@@ -5,11 +5,10 @@ The Greenberger--Horne--Zeilinger (GHZ)
 state~\cite{GreenbergerHorneZeilinger1989,Greenberger1990Bell} is the
 equal superposition of the two constant product configurations; for
 $N>0$ sites, its unnormalized form on $(\C^2)^{\otimes N}$ is
-\begin{align}
+\[
     \ket{\mathrm{GHZ}_N}
-     & =\ket{0}^{\otimes N}+\ket{1}^{\otimes N}.
-    \notag
-\end{align}
+        =\ket{0}^{\otimes N}+\ket{1}^{\otimes N}.
+\]
 In the product-state and GHZ conventions of
 Ref.~\cite[Appendix~A]{Cirac2021Matrix}, $\ket{0},\ket{1}$ form the
 orthonormal local basis, and as in
@@ -57,15 +56,14 @@ $T^w=T^{i_1}\cdots T^{i_{|w|}}$, with $T^\varnothing=\Id_D$.
     \uses{def:mps_tensor}
     On the alphabet $\{0,1\}$, define the scalar tensors $C_0,C_1$ and
     the standard GHZ tensor $G$ by
-    \begin{align}
-        C_0^0 & =(1),        & C_0^1 & =(0), \notag \\
-        C_1^0 & =(0),        & C_1^1 & =(1), \notag \\
+    \begin{align*}
+        C_0^0 & =(1),        & C_0^1 & =(0), \\
+        C_1^0 & =(0),        & C_1^1 & =(1), \\
         G^0   & =\diag(1,0), & G^1   & =\diag(0,1).
-        \notag
-    \end{align}
+    \end{align*}
     Thus $G^i=C_0^i\oplus C_1^i$, and both scalar tensors are normal.
     The constructed source is the bond-dimension-four tensor
-    \begin{align}
+    \begin{align*}
         B^0
          & =\begin{pmatrix}
                 0 & 1 & 2 & 0 \\
@@ -81,8 +79,7 @@ $T^w=T^{i_1}\cdots T^{i_{|w|}}$, with $T^\varnothing=\Id_D$.
                 0 & 0 & 0 & 1 \\
                 0 & 0 & 0 & 0
             \end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 Under the periodic trace boundary~(\ref{eq:asymex_periodic_amplitude}),
@@ -113,17 +110,15 @@ their bond dimensions.
     For $x\in\{0,1\}$, $C_x$ is the standard scalar GHZ sector,
     with $C_x^i=(\delta_{i,x})$. For every $N\geq0$ and configuration
     $\sigma:\Fin{N}\to\{0,1\}$,
-    \begin{align}
+    \begin{align*}
         V^{(N)}(C_x)_\sigma
          & =\begin{cases}
                 1, & \sigma(n)=x\text{ for every }n\in\Fin{N}, \\
                 0, & \text{otherwise},
-            \end{cases}
-        \notag                                             \\
+            \end{cases} \\
         V^{(N)}(G)_\sigma
          & =V^{(N)}(C_0)_\sigma+V^{(N)}(C_1)_\sigma.
-        \notag
-    \end{align}
+    \end{align*}
     For $N>0$, the source has the same amplitudes and vector:
     \begin{align}
         V^{(N)}(B)_\sigma
@@ -145,12 +140,11 @@ their bond dimensions.
     $V^{(N)}(T)_\sigma=\prod_{n=0}^{N-1}t_{\sigma(n)}$.
     Applying this to $C_x$ gives $\prod_n\delta_{\sigma(n),x}$.
     For $G$, induction on $N$ gives
-    \begin{align}
+    \[
         G^{\sigma(0)}\cdots G^{\sigma(N-1)}
-         & =\diag\left(\prod_n\delta_{\sigma(n),0},
+        =\diag\left(\prod_n\delta_{\sigma(n),0},
         \prod_n\delta_{\sigma(n),1}\right).
-        \notag
-    \end{align}
+    \]
     Taking the trace proves the formula for $G$. For $N>0$, the
     compression datum in Lemma~\ref{thm:asymex_ghz_compression} gives
     $V^{(N)}(B)_\sigma=\sum_{x=0}^1V^{(N)}(C_x)_\sigma$.
@@ -164,10 +158,9 @@ their bond dimensions.
     \leanok
     \uses{def:asymex_ghz}
     For every $N>0$,
-    \begin{align}
-        \left\|\ket{V^{(N)}(B)}\right\|^2 & =2.
-        \notag
-    \end{align}
+    \[
+        \left\|\ket{V^{(N)}(B)}\right\|^2 =2.
+    \]
     Thus the normalized vector is
     $2^{-1/2}(\ket{0}^{\otimes N}+\ket{1}^{\otimes N})$.
     The source and standard GHZ tensor do not generate equal vectors at
@@ -180,13 +173,12 @@ their bond dimensions.
     \uses{thm:asymex_ghz_state}
     For $N>0$, the configurations $0^N$ and $1^N$ are distinct.
     By~(\ref{eq:asymex_ghz_amplitude}),
-    \begin{align}
+    \[
         \left\|\ket{V^{(N)}(B)}\right\|^2
-         & =\sum_\sigma\left|V^{(N)}(B)_\sigma\right|^2
+        =\sum_\sigma\left|V^{(N)}(B)_\sigma\right|^2
         =\sum_\sigma(\delta_{\sigma,0^N}+\delta_{\sigma,1^N})
         =2.
-        \notag
-    \end{align}
+    \]
     At length zero, the traces are $\tr(\Id_4)=4$ and
     $\tr(\Id_2)=2$, which rules out equality at every length.
 \end{proof}
@@ -307,14 +299,13 @@ even though the two generate equal periodic vectors at every length.
     \uses{def:mps_tensor}
     The target is the scalar normal tensor $A^0=(1)$, $A^1=(2)$, taken
     twice as $C_s=A$ for $s\in\{0,1\}$, and the source is
-    \begin{align}
+    \begin{align*}
         B^0
          & =\begin{pmatrix}1&1\\0&1\end{pmatrix},
          &
         B^1
          & =\begin{pmatrix}2&0\\0&2\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 Under the ordinary trace boundary,
@@ -346,12 +337,12 @@ of $A$ and rule out any simultaneous similarity to the split tensor.
         \label{eq:asymex_repeated_amplitude}
     \end{align}
     Consequently,
-    \begin{align}
+    \begin{align*}
         \ket{V^{(N)}(A)}
-         & =(\ket{0}+2\ket{1})^{\otimes N}, \label{eq:asymex_repeated_A_state} \\
+         & =(\ket{0}+2\ket{1})^{\otimes N}, \\
         \ket{V^{(N)}(B)}
-         & =2\ket{V^{(N)}(A)}. \label{eq:asymex_repeated_B_state}
-    \end{align}
+         & =2\ket{V^{(N)}(A)}.
+    \end{align*}
     The factor two also holds at $N=0$, where the coefficients of $A$
     and $B$ are $1$ and $2$, respectively.
 \end{lemma}
@@ -374,11 +365,10 @@ of $A$ and rule out any simultaneous similarity to the split tensor.
     \leanok
     \uses{def:asymex_repeated}
     For every $N\geq0$,
-    \begin{align}
-        \left\|\ket{V^{(N)}(A)}\right\|^2 & =5^N, \notag \\
+    \begin{align*}
+        \left\|\ket{V^{(N)}(A)}\right\|^2 & =5^N, \\
         \left\|\ket{V^{(N)}(B)}\right\|^2 & =4\,5^N.
-        \notag
-    \end{align}
+    \end{align*}
     Both tensors therefore give the same normalized product vector,
     $((\ket{0}+2\ket{1})/\sqrt{5})^{\otimes N}$.
 \end{lemma}
@@ -389,13 +379,12 @@ of $A$ and rule out any simultaneous similarity to the split tensor.
     Substituting the amplitudes $a_0=1$ and $a_1=2$
     from~(\ref{eq:asymex_repeated_amplitude}) and factoring the sum over
     the configuration basis gives
-    \begin{align}
+    \[
         \left\|\ket{V^{(N)}(A)}\right\|^2
-         & =\sum_\sigma\prod_{n=0}^{N-1}|a_{\sigma(n)}|^2
+        =\sum_\sigma\prod_{n=0}^{N-1}|a_{\sigma(n)}|^2
         =\prod_{n=0}^{N-1}(|a_0|^2+|a_1|^2)
         =5^N.
-        \notag
-    \end{align}
+    \]
     The vector identity in Lemma~\ref{thm:asymex_repeated_state}
     multiplies the squared norm by $|2|^2=4$.
 \end{proof}
@@ -475,11 +464,11 @@ single boundary matrix $Q$ detects it:
     \leanok
     Let $A=\{A^i\}_{i=0}^{d-1}$ be any tensor with $A^i\in\MN{D}$.
     In the standard two-block coordinates on $\C^{D+D}$, set
-    \begin{align}
+    \begin{align*}
         B^i & =\begin{pmatrix}A^i&A^i\\0&A^i\end{pmatrix}, \\
-        C^i & =\begin{pmatrix}A^i&0\\0&A^i\end{pmatrix},   \\
+        C^i & =\begin{pmatrix}A^i&0\\0&A^i\end{pmatrix}, \\
         Q   & =\begin{pmatrix}0&0\\\Id&0\end{pmatrix}.
-    \end{align}
+    \end{align*}
     Thus $C=A\oplus A$. For any word $w$, write $A^w$ for its
     ordered matrix product, with $A^\varnothing=\Id$.
 \end{definition}
@@ -501,10 +490,10 @@ $B$ from $C$ despite their identical periodic traces.
     \leanok
     \uses{def:asymex_jordan}
     Every word $w$, including the empty word, satisfies
-    \begin{align}
+    \begin{align*}
         B^w       & =\begin{pmatrix}A^w&|w|A^w\\0&A^w\end{pmatrix}, \\
         C^w       & =\begin{pmatrix}A^w&0\\0&A^w\end{pmatrix},
-    \end{align}
+    \end{align*}
     \begin{tnmath}
         \begin{align*}
             \tr(B^w) &= \tn[trace]{ B & \cdots & B } = \tn[trace]{ C & \cdots & C } = 2\, \tn[trace]{ A & \cdots & A } = 2\tr(A^w), \\

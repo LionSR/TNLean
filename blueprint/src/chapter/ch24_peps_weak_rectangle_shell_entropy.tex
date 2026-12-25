@@ -6,10 +6,10 @@
     \leanok
     \uses{def:area_law_safe_rectangle,def:area_law_lattice_dyadic_square}
     For $k\in\N$ and $z\in\Z^2$, let
-    \begin{align}
+    \[
         R_{k,z}
-         & =\prod_{i=1}^{2}\bigl([2^kz_i,2^kz_i+2^k-1]\cap\Z\bigr).
-    \end{align}
+        =\prod_{i=1}^{2}\bigl([2^kz_i,2^kz_i+2^k-1]\cap\Z\bigr).
+    \]
     This is the integer rectangle underlying the dyadic square in the
     covering argument of \cite[Lemma~9.4, lines~641--649]{OpenAI2026AreaLaw}.
 \end{definition}
@@ -47,10 +47,10 @@
     $A\cap R_{k,z}$ for $(k,z)\in\mathcal P_K(S)$ are pairwise disjoint,
     and their union is $A\cap S$. For a unit physical vector $\Omega$
     on $\Lambda$ with local dimension $q\in\N$, one has
-    \begin{align}
+    \[
         S_\Omega(A\cap S)
-         & \le\sum_{(k,z)\in\mathcal P_K(S)}S_\Omega(A\cap R_{k,z}).
-    \end{align}
+ \le\sum_{(k,z)\in\mathcal P_K(S)}S_\Omega(A\cap R_{k,z}).
+    \]
     Each site is a unit square. For $S=Q^{+2}\setminus Q$ with $Q$ of $4\times2$ sites and $K=1$ there are ten squares $R_{1,z}$, of which $A$ (to the left of
     the red line) meets six. The regions $A\cap R_{1,z}$ are blue:
     \begin{tnmath}
@@ -77,9 +77,9 @@
     $D_0\in\N$. Let $Q$ be a safe integer rectangle and put
     $s=\operatorname{size}(Q)$. Suppose $j,L,K\in\N$ satisfy
     $j\le L$, $2^K\le L$, and
-    \begin{align}
-        D_0L+L & \le D_0s.
-    \end{align}
+    \[
+        D_0L+L \le D_0s.
+    \]
     Then each selected square of $\mathcal P_K(Q^{+j}\setminus Q)$,
     interpreted as its integer rectangle, is safe.
     This is a sufficient clearance condition for the covering argument in
@@ -94,10 +94,10 @@
     \uses{thm:area_law_capped_dyadic_partition,thm:area_template_dyadic_rectangle,thm:area_law_safe_rectangle_dilation}
     A selected square $R_{k,z}$ is contained in $Q^{+j}$ and has
     $k\le K$ and $\operatorname{size}(R_{k,z})=2^k\le L$. Hence
-    \begin{align}
+    \[
         D_0\operatorname{size}(R_{k,z})+j
-         & \le D_0L+L\le D_0s.
-    \end{align}
+ \le D_0L+L\le D_0s.
+    \]
     Safety inside a dilated parent rectangle gives the result.
 \end{proof}
 
@@ -111,14 +111,14 @@
     Let $S$ be a finite set of lattice sites, let $K\in\N$, and let
     $e,C\in\R$. Suppose that every square $R_{k,z}$ selected by
     $\mathcal P_K(S)$ satisfies
-    \begin{align}
-        S_\Omega(A\cap R_{k,z}) & \le C\operatorname{size}(R_{k,z})^{1+e}.
-    \end{align}
+    \[
+        S_\Omega(A\cap R_{k,z}) \le C\operatorname{size}(R_{k,z})^{1+e}.
+    \]
     Then
-    \begin{align}
+    \[
         S_\Omega(A\cap S)
-         & \le C\sum_{(k,z)\in\mathcal P_K(S)}(2^k)^{1+e}.
-    \end{align}
+ \le C\sum_{(k,z)\in\mathcal P_K(S)}(2^k)^{1+e}.
+    \]
     This is the conditional summation step in
     \cite[proof of Lemma~9.4, lines~651--664]{OpenAI2026AreaLaw}.
 \end{lemma}
@@ -128,12 +128,12 @@
     The physical regions $A\cap R_{k,z}$ are pairwise disjoint and
     have union $A\cap S$. Each $R_{k,z}$ is an integer rectangle
     of size $2^k$. Subadditivity and the assumed estimate give
-    \begin{align}
+    \begin{align*}
         S_\Omega(A\cap S)
          & \le\sum_{(k,z)\in\mathcal P_K(S)}S_\Omega(A\cap R_{k,z}) \\
          & \le\sum_{(k,z)\in\mathcal P_K(S)}C(2^k)^{1+e}
         =C\sum_{(k,z)\in\mathcal P_K(S)}(2^k)^{1+e}.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Entropy from safe selected squares]
@@ -146,14 +146,14 @@
     Let $S$ be a finite set of lattice sites, let $K\in\N$, and let
     $e,C\in\R$. Suppose that each square selected by $\mathcal P_K(S)$
     is safe, and that every safe integer rectangle $R$ satisfies
-    \begin{align}
-        S_\Omega(A\cap R) & \le C\operatorname{size}(R)^{1+e}.
-    \end{align}
+    \[
+        S_\Omega(A\cap R) \le C\operatorname{size}(R)^{1+e}.
+    \]
     Then
-    \begin{align}
+    \[
         S_\Omega(A\cap S)
-         & \le C\sum_{(k,z)\in\mathcal P_K(S)}(2^k)^{1+e}.
-    \end{align}
+ \le C\sum_{(k,z)\in\mathcal P_K(S)}(2^k)^{1+e}.
+    \]
     This is the conditional summation step in
     \cite[proof of Lemma~9.4, lines~651--664]{OpenAI2026AreaLaw}.
 \end{lemma}
@@ -173,16 +173,16 @@
     a unit physical vector $\Omega$, a region $A$, and $D_0\in\N$.
     Let $e>0$ and $C\ge0$, and assume that every safe integer
     rectangle $R$ satisfies
-    \begin{align}
-        S_\Omega(A\cap R) & \le C\operatorname{size}(R)^{1+e}.
-    \end{align}
+    \[
+        S_\Omega(A\cap R) \le C\operatorname{size}(R)^{1+e}.
+    \]
     Let $Q$ be safe and put $s=\operatorname{size}(Q)$. For $j,L,K\in\N$
     with $j\le L\le s$, $2^K\le L<2^{K+1}$, and $D_0L+L\le D_0s$,
     one has
-    \begin{align}
+    \[
         S_\Omega\bigl(A\cap(Q^{+j}\setminus Q)\bigr)
-         & \le C\left(24+\frac{64}{2^e-1}\right)sL^e.
-    \end{align}
+ \le C\left(24+\frac{64}{2^e-1}\right)sL^e.
+    \]
     This is the conditional shell entropy estimate used in
     \cite[proof of Proposition~9.5, lines~717--729]{OpenAI2026AreaLaw}.
 \end{lemma}
@@ -192,10 +192,10 @@
     The selected squares give disjoint physical rectangle regions
     whose union is $A\cap(Q^{+j}\setminus Q)$. Each is safe.
     Subadditivity and the assumed safe-box estimate give
-    \begin{align}
+    \begin{align*}
         S_\Omega\bigl(A\cap(Q^{+j}\setminus Q)\bigr)
          & \le C\sum_{(k,z)\in\mathcal P_K(Q^{+j}\setminus Q)}(2^k)^{1+e} \\
          & \le C\left(24+\frac{64}{2^e-1}\right)sL^e.
-    \end{align}
+    \end{align*}
     The last step multiplies the weighted covering estimate by $C\ge0$.
 \end{proof}

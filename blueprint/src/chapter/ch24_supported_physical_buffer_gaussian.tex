@@ -38,9 +38,9 @@
     $P=[|\mathcal X_R|]\times[|\mathcal X_{C_0}|]$. Fixed enumerations of
     $\mathcal X_R,\mathcal X_{C_0}$ induce a bijection
     $s:\mathcal X_{\mathcal V}\to P\times\mathcal X_Q$ and doubled regrouping
-    \begin{align}
-        g(x,y) & =((s(x)_1,s(y)_1),(s(x)_2,s(y)_2)). \notag
-    \end{align}
+    \[
+        g(x,y) =((s(x)_1,s(y)_1),(s(x)_2,s(y)_2)).
+    \]
     With $p$ pairing the two copy values per site and $a:\mathcal V\to\Lambda$
     the bijection to the integer rectangle, put $u=a_*\circ p$ and write
     $\mathcal R_b(A)(x,y)=A(b^{-1}x,b^{-1}y)$. Let $F_R$ swap the two copies
@@ -68,22 +68,20 @@
     \end{align}
     For every $\eta,T\ge0$, with $\gamma_\eta$ the centered Gaussian measure of
     variance $\eta$, the operators
-    \begin{align}
+    \begin{align*}
         M_{\eta,T}
          & =\int_{[-T,T]}E_B(e^{itK'}Ve^{-itK'})U(t)\,d\gamma_\eta(t), &
         \widetilde M_{\eta,T}
          & =\int_{[-T,T]}e^{itK'}Ve^{-itK}\,d\gamma_\eta(t)
-        \label{eq:peps_supported_buffer_integrals}
-    \end{align}
+    \end{align*}
     satisfy $\operatorname{supp}(M_{\eta,T})\subseteq B$ and, including empty
     grids or regions and $\eta=0$ or $T=0$
     (\cite{OpenAI2026PolynomialPEPS}),
-    \begin{align}
+    \begin{align*}
         \|M_{\eta,T}\| & \le\|W\|,                           &
         \|M_{\eta,T}-\widetilde M_{\eta,T}\|
                        & \le\|W\|CL^2(1+8JL^2T)e^{vT-c\ell}.
-        \label{eq:peps_supported_buffer_bounds}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -99,11 +97,11 @@
     and the constants (\ref{eq:peps_square_localization_constants}) yields $U$
     solving (\ref{eq:peps_supported_buffer_unitary_ode}) independently of
     $\eta,T$, the bound $\|M_{\eta,T}\|\le\|V\|\le\|W\|$, and
-    \begin{align}
+    \[
         \|M_{\eta,T}-\widetilde M_{\eta,T}\|
-         & \le\|V\|CL^2(1+\|K'-K\|T)e^{vT-c\ell}
-        \le\|W\|CL^2(1+8JL^2T)e^{vT-c\ell}. \notag
-    \end{align}
+ \le\|V\|CL^2(1+\|K'-K\|T)e^{vT-c\ell}
+        \le\|W\|CL^2(1+8JL^2T)e^{vT-c\ell}.
+    \]
 \end{proof}
 
 \subsection{The partially swapped Hamiltonian at interaction range $R$}
@@ -189,11 +187,10 @@ on a finite domain $\Lambda$.
     (\ref{eq:peps_supported_buffer_operators}) in $\Lambda$-coordinates, and
     set $B=N_\ell(Q\cup Z_R(A))$ for $\ell\ge0$. Then the conclusions of
     Lemma~\ref{thm:peps_supported_physical_buffer_gaussian} hold with
-    \begin{align}
+    \[
         \|M_{\eta,T}-\widetilde M_{\eta,T}\|
-         & \le\|W\|\,2C_0(R)|\Lambda|(1+c_RJ|\Lambda|T)e^{v(R,2J)T-\ell/2}.
-        \label{eq:peps_supported_buffer_range_bound}
-    \end{align}
+ \le\|W\|\,2C_0(R)|\Lambda|(1+c_RJ|\Lambda|T)e^{v(R,2J)T-\ell/2}.
+    \]
 \end{lemma}
 \begin{proof}
     \leanok

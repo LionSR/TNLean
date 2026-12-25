@@ -43,13 +43,13 @@ coordinate vectors.
     The only common invariant
     subspaces are $0$ and $\C^2$. For every positive length $n$, the span of the
     words of length $n$ is
-    \begin{align}
+    \begin{align*}
         \spn_{\C}\{C^w:|w|=n\}
          & =\begin{cases}
                 \spn_{\C}\{E_{00},E_{11}\}, & n\text{ even}, \\
                 \spn_{\C}\{E_{01},E_{10}\}, & n\text{ odd}.
             \end{cases}
-    \end{align}
+    \end{align*}
     Each span has dimension $2$, so $C$ is irreducible but not normal.
 \end{lemma}
 
@@ -145,11 +145,11 @@ coordinate vectors.
     slots and has one of the two flags $0\subset\C e_0\subset\C^2$ and
     $0\subset\C e_1\subset\C^2$. In bond coordinates ordered by the flag, its
     gauge is respectively
-    \begin{align}
+    \begin{align*}
         G            & =\begin{pmatrix}\alpha&\beta\\0&\delta\end{pmatrix}, &
         \widetilde G & =\begin{pmatrix}\beta&\alpha\\\delta&0\end{pmatrix},
                      & \alpha\delta\neq0.
-    \end{align}
+    \end{align*}
     Every such matrix defines a compression. For $G$, the reading rows are
     $W_0=(\alpha,\beta)$ and $W_1=(0,\delta)$, and the embedding columns are
     $V_0=(\alpha^{-1},0)^{\mathsf T}$ and
@@ -212,18 +212,18 @@ coordinate vectors.
     and lower sum are $U_0=\C e_0$ and $\mathcal N_0=\C e_1$; for $C_1$ they
     are $U_1=\C e_1$ and $\mathcal N_1=\C e_0$. The reading comparisons have
     scalars $\lambda_0=\delta$ and $\lambda_1=\alpha$, and
-    \begin{align}
+    \begin{align*}
         \widetilde V_0-\delta^{-1}V_0
                        & =\begin{pmatrix}0\\-\beta/(\alpha\delta)\end{pmatrix}, &
         \widetilde V_1 & =\alpha^{-1}V_1.
-    \end{align}
+    \end{align*}
     With $L_0=\C e_0$, $L_1=\C e_1$, the adapted coordinates are $\Gamma=1$,
     and the factorization is
-    \begin{align}
+    \begin{align*}
         \widetilde G G^{-1}
          & =\begin{pmatrix}1&\beta/\delta\\0&1\end{pmatrix}
         \begin{pmatrix}0&\alpha\\\delta&0\end{pmatrix}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -415,12 +415,12 @@ coordinate vectors.
         MultiBlockExamples.Worked.gtInt}
     \leanok
     In Example~6.16, put
-    \begin{align}
+    \begin{align*}
         B^0          & =\begin{pmatrix}-2&-2&-1&0\\2&3&1&0\\-2&-4&-1&0\\2&2&1&1\end{pmatrix}, &
-        B^1          & =\begin{pmatrix}2&0&1&3\\0&2&0&-2\\-2&-2&-1&-1\\0&0&0&0\end{pmatrix},    \\
+        B^1          & =\begin{pmatrix}2&0&1&3\\0&2&0&-2\\-2&-2&-1&-1\\0&0&0&0\end{pmatrix}, \\
         G            & =\begin{pmatrix}2&2&1&1\\0&0&0&1\\1&1&1&1\\0&-1&0&1\end{pmatrix},      &
         \widetilde G & =\begin{pmatrix}3&2&2&3\\-2&-3&-1&1\\2&2&1&2\\0&0&0&1\end{pmatrix}.
-    \end{align}
+    \end{align*}
     Let $C_0=(\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right),E_{00})$,
     $C_1=((1),(2))$,
     $T=(\left(\begin{smallmatrix}0&1\\0&1\end{smallmatrix}\right),
@@ -447,12 +447,12 @@ coordinate vectors.
     The gauge $G$ gives $GB^iG^{-1}=C_0^i\oplus T^i$ and is a compression
     in the order $(C_0,0,C_1)$. The gauge $\widetilde G$ gives a compression
     in the order $(0,C'_1,C'_0)$, with conjugated letters
-    \begin{align}
+    \begin{align*}
         \widetilde GB^0\widetilde G^{-1}
          & =\begin{pmatrix}0&2&2&-3\\0&1&2&-4\\0&0&1&0\\0&0&1&-1\end{pmatrix}, &
         \widetilde GB^1\widetilde G^{-1}
          & =\begin{pmatrix}0&2&3&-5\\0&2&1&-3\\0&0&1&-1\\0&0&0&0\end{pmatrix}.
-    \end{align}
+    \end{align*}
     For every nonempty word $w$,
     $\tr(B^w)=\tr(C_0^w)+\tr(C_1^w)$; the trace at the empty word is $4$.
 \end{lemma}
@@ -481,10 +481,10 @@ coordinate vectors.
     $M_1=\spn_{\C}\{a,b\}$, $M_2=\spn_{\C}\{a,b,c\}$,
     $\widetilde M_1=\C c$, $\widetilde M_2=\spn_{\C}\{c,d\}$, and
     $M_3=\widetilde M_3=\C^4$. Their intersection dimensions are
-    \begin{align}
+    \begin{align*}
         \bigl(\dim(M_k\cap\widetilde M_{k'})\bigr)_{1\leq k,k'\leq3}
          & =\begin{pmatrix}0&0&2\\1&1&3\\1&2&4\end{pmatrix}.
-    \end{align}
+    \end{align*}
     The matching sends the positions $(1,2,3)$ to $(3,1,2)$.
     For the $C_0$ pair, $U=\spn_{\C}\{a,(-2,1,0,1)^{\mathsf T}\}$,
     $K=0$, and $\mathcal N=\spn_{\C}\{c,d\}$; its reading comparison is
@@ -518,18 +518,18 @@ coordinate vectors.
     In Example~6.16, with the notation of Lemma~\ref{lem:asym_example_worked_flags}, choose
     $L_1=M_1$, $L_2=\C c$ and $L_3=\C(0,-1,2,0)^{\mathsf T}$.
     The adapted coordinates and factors are
-    \begin{align}
+    \begin{align*}
         \Gamma                & =\begin{pmatrix}
                                      2 & 2  & 1 & 1 \\
                                      0 & 0  & 0 & 1 \\
                                      1 & 2  & 1 & 0 \\
                                      0 & -1 & 0 & 1
                                  \end{pmatrix},  &
-        \mathsf A             & =1+E_{23},         \\
+        \mathsf A             & =1+E_{23}, \\
         \widetilde{\mathsf A} & =\begin{pmatrix}
                                      1 & 2 & 1  & -1 \\
-                                     0 & 1 & -1 & 2  \\
-                                     0 & 0 & 1  & 0  \\
+                                     0 & 1 & -1 & 2 \\
+                                     0 & 0 & 1  & 0 \\
                                      0 & 0 & 0  & 1
                                  \end{pmatrix}, &
         P_X                   & =\begin{pmatrix}
@@ -538,7 +538,7 @@ coordinate vectors.
                                      1 & 1 & 0 & 0 \\
                                      0 & 1 & 0 & 0
                                  \end{pmatrix}.
-    \end{align}
+    \end{align*}
     Here $X_{C_0}=Y$ and $X_0=X_{C_1}=1$. The factors $\mathsf A$ and
     $\widetilde{\mathsf A}$ are block upper triangular with identity diagonal
     blocks in the two flag orders, and

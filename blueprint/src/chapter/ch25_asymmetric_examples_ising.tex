@@ -69,12 +69,11 @@ point can depend on the chain length~\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}.
     plaquettes $b$ upper left, $a$ upper right, $c$ lower left and $d$
     lower right. On the fusion-tree labels $k=(b,e,a)$ and $h=(c,e',d)$ its
     entries are
-    \begin{align}
+    \[
         \bigl(S_f^{kh}\bigr)_{p,q}
-         & =\delta_{ee'}\,\delta_{p,(b,c)}\,\delta_{q,(a,d)}\,
+        =\delta_{ee'}\,\delta_{p,(b,c)}\,\delta_{q,(a,d)}\,
         G^{abc}_{def}\sqrt{v_av_bv_cv_d}.
-        \label{eq:asymex_ising_gsymbol_tensor}
-    \end{align}
+    \]
     \begin{tnmath}
         \[ \tn{ b : text & | : up=e & a : text \\ - : left=f & S_f & - : right=f \\ c : text & | : down=e & d : text } \]
     \end{tnmath}
@@ -108,19 +107,19 @@ respectively; they are the Perron--Frobenius dimensions of the fusion rules
 below (Example~\ref{ex:mposym_ising_dimension}). For every simple object
 $a$, the vacuum satisfies $1\otimes a=a\otimes1=a$. The remaining fusion
 rules are
-\begin{align}
-    \psi\otimes\psi     & =1,                        \\
+\begin{align*}
+    \psi\otimes\psi     & =1, \\
     \sigma\otimes\psi   & =\psi\otimes\sigma=\sigma, \\
     \sigma\otimes\sigma & =1\oplus\psi.
-\end{align}
+\end{align*}
 With rows and columns ordered as $(1,\psi)$, the nontrivial F-symbols are
-\begin{align}
+\begin{align*}
     F^{\sigma\sigma\sigma}_{\sigma}
                                                     & =\frac{1}{\sqrt2}
-    \begin{pmatrix}1&1\\1&-1\end{pmatrix},                              \\
-    [F^{\psi\sigma\psi}_{\sigma}]_{\sigma}^{\sigma} & =-1,              \\
+    \begin{pmatrix}1&1\\1&-1\end{pmatrix}, \\
+    [F^{\psi\sigma\psi}_{\sigma}]_{\sigma}^{\sigma} & =-1, \\
     [F^{\sigma\psi\sigma}_{\psi}]_{\sigma}^{\sigma} & =-1.
-\end{align}
+\end{align*}
 All other allowed components are one, and forbidden components vanish.
 
 The physical site is $\C^{10}$, with orthonormal basis $\ket{h}$,
@@ -290,13 +289,11 @@ Local admissibility does not impose compatibility between neighboring
 vertices. A word $h$ is a closed path when
 $r(h_v)=\ell(h_{v+1})$ at every site, including the last-to-first bond.
 Define its closure indicator and sign by
-\begin{align}
-    q_N(h)    & =\prod_{v=0}^{N-1}\delta_{r(h_v),\ell(h_{v+1})},
-    \label{eq:asymex_ising_closure}                              \\
+\begin{align*}
+    q_N(h)    & =\prod_{v=0}^{N-1}\delta_{r(h_v),\ell(h_{v+1})}, \\
     \eta_N(h) & =\prod_{v=0}^{N-1}\epsilon(h_v)
     =(-1)^{\#\{v:h_v=7\}}.
-    \label{eq:asymex_ising_path_sign}
-\end{align}
+\end{align*}
 The map $f$ acts on words site by site.
 The closed-path subspace is
 $\mathcal K_N=\spn_{\C}\{\ket{h}:q_N(h)=1\}$.
@@ -339,20 +336,18 @@ $\mathcal K_N=\spn_{\C}\{\ket{h}:q_N(h)=1\}$.
     \leanok
     \uses{def:asymex_ising_tensors,lem:asymex_ising_unit_loop}
     Set $Q_N=O_N(A_1)$ and $S_N=O_N(A_\psi)$. For $N\geq1$,
-    \begin{align}
-        \bra{k}Q_N\ket{h} & =\delta_{kh}q_N(h),
-        \label{eq:asymex_ising_vacuum_kernel}                \\
+    \begin{align*}
+        \bra{k}Q_N\ket{h} & =\delta_{kh}q_N(h), \\
         \bra{k}S_N\ket{h} & =\delta_{k,f(h)}\eta_N(h)q_N(h).
-        \label{eq:asymex_ising_fermion_kernel}
-    \end{align}
+    \end{align*}
     The operator $Q_N$ is the orthogonal projection onto $\mathcal K_N$,
     and
-    \begin{align}
+    \begin{align*}
         Q_N^2       & =Q_N=Q_N^\dagger, \\
-        S_N^2       & =Q_N,             \\
-        Q_NS_N      & =S_NQ_N=S_N,      \\
+        S_N^2       & =Q_N, \\
+        Q_NS_N      & =S_NQ_N=S_N, \\
         S_N^\dagger & =S_N.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -369,18 +364,18 @@ $\mathcal K_N=\spn_{\C}\{\ket{h}:q_N(h)=1\}$.
     Since $j$ is bijective, closure is preserved:
     $q_N(f(h))=q_N(h)$. Also,
     $\eta_N(f(h))=\eta_N(h)$ and $f^2(h)=h$. Therefore
-    \begin{align}
+    \[
         S_N^2\ket{h}
-         & =q_N(h)q_N(f(h))\eta_N(h)\eta_N(f(h))\ket{f^2(h)}
+        =q_N(h)q_N(f(h))\eta_N(h)\eta_N(f(h))\ket{f^2(h)}
         =q_N(h)\ket{h}.
-    \end{align}
+    \]
     Closure invariance also gives $Q_NS_N=S_NQ_N=S_N$.
     The real signs and the involution imply
-    \begin{align}
+    \[
         \bra{k}S_N^\dagger\ket{h}
-         & =\overline{\delta_{h,f(k)}\eta_N(k)q_N(k)}
+        =\overline{\delta_{h,f(k)}\eta_N(k)q_N(k)}
         =\delta_{k,f(h)}\eta_N(h)q_N(h).
-    \end{align}
+    \]
     Thus $S_N^\dagger=S_N$.
 \end{proof}
 
@@ -411,10 +406,10 @@ $S_N$ is a self-adjoint signed permutation involution.
 \end{proof}
 At one site, the only closed labels are $0,3,6,7$. Using physical
 matrix units in $\MN{10}$,
-\begin{align}
+\begin{align*}
     Q_1 & =E_{00}+E_{33}+E_{66}+E_{77}, \\
     S_1 & =E_{30}+E_{03}+E_{66}-E_{77}.
-\end{align}
+\end{align*}
 Thus the vacuum label acts as the identity on closed paths, not on
 the entire physical space. These identities follow from the concrete
 tensor letters rather than from the abstract fusion rules alone.
@@ -615,14 +610,14 @@ include the fusion channels in the auxiliary space of the product tensor.
     \leanok
     \uses{thm:asymex_ising_sigma_fusion,thm:mpdo_mpo_scalar_scaling}
     For $N\geq1$,
-    \begin{align}
+    \begin{align*}
         O_N(A_1)\,O_N(A_\sigma)
          & =O_N(A_\sigma)\,O_N(A_1)
-        =O_N(A_\sigma),                \\
+        =O_N(A_\sigma), \\
         O_N(A_\psi)\,O_N(A_\sigma)
          & =O_N(A_\sigma)\,O_N(A_\psi)
         =O_N(A_\sigma).
-    \end{align}
+    \end{align*}
     For the tensors of Definition~\ref{def:asymex_ising_tensors}, these
     relations realize the fusion rules $1\times\sigma=\sigma\times1=\sigma$
     and $\psi\times\sigma=\sigma\times\psi=\sigma$
@@ -834,10 +829,10 @@ negative sign is the F-symbol $[F^{\psi\sigma\psi}_\sigma]=-1$.
     \leanok
     \uses{lem:asymex_fusion_tensors,thm:asymex_zsqrt2_ring}
     Take the matrices with columns
-    \begin{align}
+    \begin{align*}
         V_0 & :\ e_8,\,e_9,\,e_2,\,e_7, &
         V_1 & :\ e_{20},\,-e_{21},\,e_{19},\,e_{14},
-    \end{align}
+    \end{align*}
     and $W_s=V_s^{\mathsf T}$. All eight columns are orthonormal. Each matrix
     of $B$ is a sum of at most a few multiples of matrix units, and comparing
     entries over $\Z[\sqrt2]$ gives, for every pair $(h,h')$,
@@ -963,12 +958,12 @@ chain length that the surrounding prose calls $N$.
     Let the labels be $1,\psi,\sigma$, and let $N_{ab}^{c}\in\N$
     be the multiplicity of $c$ in the Ising fusion rules. For each
     label $a$, these rules are
-    \begin{align}
-        1\times a          & =a\times 1=a,             \\
-        \psi\times\psi     & =1,                       \\
+    \begin{align*}
+        1\times a          & =a\times 1=a, \\
+        \psi\times\psi     & =1, \\
         \psi\times\sigma   & =\sigma\times\psi=\sigma, \\
         \sigma\times\sigma & =1+\psi.
-    \end{align}
+    \end{align*}
     For arbitrary weights $w_a\in\C$ and $L\in\N$, define
     \begin{align}
         c_{a,b,c}^{(L)}
@@ -989,11 +984,11 @@ chain length that the surrounding prose calls $N$.
     \leanok
     \uses{def:asymex_ising_coefficients}
     For every choice of complex weights and every $L\in\N$,
-    \begin{align}
+    \begin{align*}
         c_{\sigma,\sigma,1}^{(L)}      & =w_1^L+w_\psi^L, \\
         c_{\sigma,\sigma,\psi}^{(L)}   & =w_1^L+w_\psi^L, \\
         c_{\sigma,\sigma,\sigma}^{(L)} & =2w_\sigma^L.
-    \end{align}
+    \end{align*}
     In contrast, the base fusion multiplicity is
     $N_{\sigma\sigma}^{\sigma}=0$.
 \end{lemma}
@@ -1014,10 +1009,10 @@ chain length that the surrounding prose calls $N$.
     \uses{def:asymex_ising_coefficients}
     For arbitrary complex weights, every $L\in\N$, and all labels
     $a,b,c,d$,
-    \begin{align}
+    \[
         \sum_e c_{a,b,e}^{(L)}c_{e,c,d}^{(L)}
-         & =\sum_f c_{b,c,f}^{(L)}c_{a,f,d}^{(L)}.
-    \end{align}
+        =\sum_f c_{b,c,f}^{(L)}c_{a,f,d}^{(L)}.
+    \]
 \end{lemma}
 \begin{proof}
     \leanok
@@ -1067,10 +1062,10 @@ Corollary~\ref{cor:asym_action_tensors} describes its local compression.
 Both $Q_N$ and $S_N$ fix $\ket{6}^{\otimes N}$: label $6$ is closed,
 fixed by $f$, and has positive sign. The sigma contribution follows
 from~(\ref{eq:asymex_ising_sigma_product}):
-\begin{align}
+\[
     O_N(\sqrt2\widehat A_\sigma)\ket{6}^{\otimes N}
-     & =2^N\left(\ket{0}^{\otimes N}+\ket{3}^{\otimes N}\right).
-\end{align}
+        =2^N\left(\ket{0}^{\otimes N}+\ket{3}^{\otimes N}\right).
+\]
 The factor $2^N$ comes from two factors of $\sqrt2$ at each site,
 not from a length-independent normalization.
 
@@ -1096,12 +1091,11 @@ not from a length-independent normalization.
     \uses{def:asymex_ising_action,cor:asym_action_tensors}
     Let $C=\Theta_3\cdot\psi_{\sigma1\sigma}$ be the action tensor.
     Its only nonzero one-site matrices are
-    \begin{align}
-        C^0 & =2E_{88},         \\
-        C^3 & =2E_{99},         \\
+    \begin{align*}
+        C^0 & =2E_{88}, \\
+        C^3 & =2E_{99}, \\
         C^6 & =5E_{22}+3E_{55}.
-        \label{eq:asymex_ising_action_six}
-    \end{align}
+    \end{align*}
     Here $E_{ij}$ denotes the matrix unit in $\MN{10}$, with
     indices starting at zero.
 \end{lemma}
@@ -1163,10 +1157,10 @@ not from a length-independent normalization.
     \uses{thm:asymex_ising_action_compression}
     The remainder $R$ of the compression of
     Lemma~\ref{thm:asymex_ising_action_compression} vanishes identically:
-    \begin{align}
+    \[
         R = 0.
         \notag
-    \end{align}
+    \]
 \end{lemma}
 
 \begin{proof}
@@ -1181,12 +1175,12 @@ not from a length-independent normalization.
     \leanok
     \uses{thm:asymex_ising_action_compression,prop:asym_compression_trace}
     For every nonempty word $w$ over the ten fusion-tree labels,
-    \begin{align}
+    \begin{align*}
         \tr((\Theta_3\cdot\psi_{\sigma1\sigma})^w)
-         & =(5^{|w|}+3^{|w|})\tr((\psi_{\sigma1\sigma})^w) \notag \\
+         & =(5^{|w|}+3^{|w|})\tr((\psi_{\sigma1\sigma})^w) \\
          & \quad+2^{|w|}\left(\tr((\psi_{111})^w)
         +\tr((\psi_{\psi1\psi})^w)\right).
-    \end{align}
+    \end{align*}
     Equivalently, at every positive system size $N$,
     \begin{align}
         O_N(\Theta_3)\ket{\sigma1\sigma}^{\otimes N}

@@ -55,12 +55,11 @@ states reduce to finite matrix computations.
         \[ \tn{ S_f } = \tn{ b : text & | : up=e' & q' : text \\ - & + & - : right=f \\ c : text & | : down=e & q'' : text }; \]
     \end{tnmath}
     its entries are
-    \begin{align}
+    \[
         \bigl(S_f^{(b,e'),(c,e)}\bigr)_{p,(q',q'')}
-         & =\delta_{e'e}\,\delta_{p,(b,c)}\,
+        =\delta_{e'e}\,\delta_{p,(b,c)}\,
         G^{q'bc}_{q''ef}\sqrt{v_{q'}v_bv_cv_{q''}},
-        \label{eq:asymex_fib_gsymbol_tensor}
-    \end{align}
+    \]
     and its letters at edge label $\tau$ are
     $S_f^{x'x}=S_f^{(x',\tau),(x,\tau)}$. The periodic operators of $S_f$
     act on $(\C^4)^{\otimes N}$, one plaquette label and one edge label
@@ -212,22 +211,20 @@ $\varphi^{\pm1/4}$; those identities are proved over $\C$.
         \label{eq:asymex_fib_vertex}
     \end{align}
     The $\tau$ tensor $B_\tau$ has bond dimension three and letters
-    \begin{align}
-        B_\tau^{00} & =0.
-        \label{eq:asymex_fib_tau_zero}
-    \end{align}
+    \[
+        B_\tau^{00} =0.
+    \]
     \begin{align}
         B_\tau^{01} & =\begin{pmatrix}
                            0 & \sigma^2 & \sigma \\0&0&0\\0&0&0
                        \end{pmatrix}.
         \label{eq:asymex_fib_tau_01}
     \end{align}
-    \begin{align}
+    \begin{align*}
         B_\tau^{10} & =\begin{pmatrix}
                            0 & 0 & 0 \\1&0&1\\0&0&0
                        \end{pmatrix}.
-        \label{eq:asymex_fib_tau_10}
-    \end{align}
+    \end{align*}
     \begin{align}
         B_\tau^{11} & =\begin{pmatrix}
                            0 & 0 & 0 \\0&0&0\\1&\sigma&-\sigma^2
@@ -237,18 +234,15 @@ $\varphi^{\pm1/4}$; those identities are proved over $\C$.
     Thus each nonzero letter carries one row of
     (\ref{eq:asymex_fib_vertex}), with the other rows zero.
     The vacuum tensor $B_1$ has bond dimension two and letters
-    \begin{align}
+    \begin{align*}
         B_1^{00} & =\begin{pmatrix}0&1\\0&0\end{pmatrix}.
-        \label{eq:asymex_fib_one_00}
-    \end{align}
-    \begin{align}
+    \end{align*}
+    \begin{align*}
         B_1^{11} & =\begin{pmatrix}0&0\\1&1\end{pmatrix}.
-        \label{eq:asymex_fib_one_11}
-    \end{align}
-    \begin{align}
-        B_1^{01} & =B_1^{10}=0.
-        \label{eq:asymex_fib_one_off}
-    \end{align}
+    \end{align*}
+    \[
+        B_1^{01} =B_1^{10}=0.
+    \]
     The stacked square has bond dimension nine:
     \begin{align}
         B^{x'x} & =\sum_{m=0}^1 B_\tau^{x'm}\otimes B_\tau^{mx}.
@@ -395,14 +389,13 @@ that tensor on both edge labels.
     letters $(1,\tau)$, $(\tau,1)$, $(\tau,\tau)$, in this order. For
     every physical letter $(x',x)$, every incoming bond letter $p$ and
     every outgoing bond letter $q=(q',q'')$,
-    \begin{align}
+    \begin{align*}
         (B_\tau^{x'x})_{pq}
          & =\begin{cases}
                 [F^{\tau x\tau}_{q'}]_{x'}^{q''} & \text{if } p=(x',x), \\
                 0                                & \text{otherwise},
             \end{cases}
-        \label{eq:asymex_fib_tau_fsymbol}
-    \end{align}
+    \end{align*}
     both in $\Z[\sigma]$ and, after the entrywise embedding, over $\C$.
 \end{lemma}
 
@@ -569,10 +562,10 @@ upon composing $O_N(R_f)$ with the diagonal weight matrix $W$.
     (\ref{eq:asymex_fib_vertex}). In this proof, superscripts
     $0,1,2,3$ enumerate the ordered pair alphabet. Thus
     $B_\tau^{i+1}=e_i f_i$ for $i\in\{0,1,2\}$, and
-    \begin{align}
+    \[
         B_\tau^{i+1}B_\tau^3B_\tau^{k+1}
-         & =F_{i2}F_{2k}\,e_i f_k.
-    \end{align}
+        =F_{i2}F_{2k}\,e_i f_k.
+    \]
     All factors $F_{i2}F_{2k}$ are nonzero, and the rows $f_k$
     form a basis. Each of the nine matrix units is an explicit
     combination over $\Z[\sigma]$ of these nine words.
@@ -586,10 +579,9 @@ upon composing $O_N(R_f)$ with the diagonal weight matrix $W$.
 
 Define the adjacency matrix $K=\begin{pmatrix}0&1\\1&1\end{pmatrix}$
 and, for a cyclic word $x\in\{0,1\}^N$, set
-\begin{align}
-    p_N(x) & =\prod_{v=0}^{N-1}K_{x_vx_{v+1}}.
-    \label{eq:asymex_fib_admissibility}
-\end{align}
+\[
+    p_N(x) =\prod_{v=0}^{N-1}K_{x_vx_{v+1}}.
+\]
 A cyclic word $x$ is admissible if $p_N(x)=1$, equivalently if it contains no
 cyclic neighboring pair $00$.
 
@@ -606,20 +598,17 @@ cyclic neighboring pair $00$.
     \leanok
     \uses{def:asymex_fib,def:mpo_family}
     For $N\geq1$, the vacuum operator $P_N=O_N(B_1)$ has matrix elements
-    \begin{align}
-        \bra{y}P_N\ket{x} & =\delta_{yx}p_N(x).
-        \label{eq:asymex_fib_vacuum_kernel}
-    \end{align}
+    \[
+        \bra{y}P_N\ket{x} =\delta_{yx}p_N(x).
+    \]
     Thus $P_N\ket{x}=p_N(x)\ket{x}$. It is the orthogonal projection
     onto the admissible subspace:
-    \begin{align}
-        \ran P_N & =\spn_{\C}\{\ket{x}:p_N(x)=1\}.
-        \label{eq:asymex_fib_vacuum_range}
-    \end{align}
-    \begin{align}
-        \ker P_N & =\spn_{\C}\{\ket{x}:p_N(x)=0\}.
-        \label{eq:asymex_fib_vacuum_null}
-    \end{align}
+    \[
+        \ran P_N =\spn_{\C}\{\ket{x}:p_N(x)=1\}.
+    \]
+    \[
+        \ker P_N =\spn_{\C}\{\ket{x}:p_N(x)=0\}.
+    \]
     In particular, $P_N^2=P_N=P_N^\dagger$, but $P_N\neq\Id_{\mc H_N}$.
 \end{lemma}
 
@@ -655,10 +644,9 @@ cyclic neighboring pair $00$.
     \leanok
     \uses{def:asymex_fib,def:mpo_family}
     For every $N\geq1$, the periodic operators satisfy
-    \begin{align}
-        O_N(B_1)^2 & =O_N(B_1).
-        \label{eq:asymex_fib_unit_square}
-    \end{align}
+    \[
+        O_N(B_1)^2 =O_N(B_1).
+    \]
     \begin{align}
         O_N(B_1)O_N(B_\tau) & =O_N(B_\tau).
         \label{eq:asymex_fib_unit_left}
@@ -721,11 +709,10 @@ $w_\tau=\varphi/(1+\varphi^2)$.
     $\Delta=w_1\Id_2\oplus w_\tau\Id_3$. At every system size $N$,
     following~\cite[Sections~3.1 and~3.2 and Appendix~D.1]{Bultinck2017Anyons},
     the weighted projector is
-    \begin{align}
-        \Pi_N & =w_1O_N(B_1)+w_\tau O_N(B_\tau)
+    \[
+        \Pi_N =w_1O_N(B_1)+w_\tau O_N(B_\tau)
         =\frac{O_N(B_1)+\varphi\,O_N(B_\tau)}{1+\varphi^2}.
-        \label{eq:asymex_fib_projector}
-    \end{align}
+    \]
 \end{definition}
 
 \begin{lemma}[The weight relation]
@@ -843,13 +830,12 @@ operators~\cite{Cirac2021Matrix}.
     The local term $p_i$ is the projector onto $\ket{1\tau1}$ between two
     trivial neighbours, it vanishes between a trivial and a $\tau$ neighbour,
     and between two $\tau$ neighbours it is
-    \begin{align}
+    \begin{align*}
         \begin{pmatrix}
             \varphi^{-2}   & \varphi^{-3/2} \\
             \varphi^{-3/2} & \varphi^{-1}
         \end{pmatrix}
-        \notag
-    \end{align}
+    \end{align*}
     in the basis $1,\tau$ of~$x_i$.
 \end{lemma}
 
@@ -869,11 +855,10 @@ operators~\cite{Cirac2021Matrix}.
     $\bra{s}K\ket{t}=\prod_nf(s_n,s_{n+1},t_n,t_{n+1})$, and let $p_i$ change
     only the state at site $i$, with amplitude $h(t_{i-1},t_{i+1},s_i,t_i)$.
     If
-    \begin{align}
+    \[
         \sum_yh(a',c',b',y)f(a',y,a,b)f(y,c',b,c)
-         & =\sum_yf(a',b',a,y)f(b',c',y,c)h(a,c,y,b)
-        \notag
-    \end{align}
+        =\sum_yf(a',b',a,y)f(b',c',y,c)h(a,c,y,b)
+    \]
     for all labels, then $p_iK=Kp_i$.
 \end{lemma}
 
@@ -883,16 +868,14 @@ operators~\cite{Cirac2021Matrix}.
     factors of $K$ away from the two bonds at site $i$; it does not depend
     on $s_i$ or $t_i$. Summing over the label $y$ at site $i$ of the
     intermediate configuration,
-    \begin{align}
+    \begin{align*}
         \bra{s}p_iK\ket{t}
          & =R(s,t)\sum_yh(s_{i-1},s_{i+1},s_i,y)
-        f(s_{i-1},y,t_{i-1},t_i)f(y,s_{i+1},t_i,t_{i+1}),
-        \notag                                   \\
+        f(s_{i-1},y,t_{i-1},t_i)f(y,s_{i+1},t_i,t_{i+1}), \\
         \bra{s}Kp_i\ket{t}
          & =R(s,t)\sum_yf(s_{i-1},s_i,t_{i-1},y)
         f(s_i,s_{i+1},y,t_{i+1})h(t_{i-1},t_{i+1},y,t_i).
-        \notag
-    \end{align}
+    \end{align*}
     The hypothesis with $(a',b',c')=(s_{i-1},s_i,s_{i+1})$ and
     $(a,b,c)=(t_{i-1},t_i,t_{i+1})$ equates the two sums.
 \end{proof}
@@ -952,19 +935,16 @@ These vectors are not normalized unless this is stated explicitly.
     \leanok
     The all-$\tau$ tensor $A$ has bond dimension one, with
     $A^0=(0)$ and
-    \begin{align}
-        A^1 & =(1).
-        \label{eq:asymex_fib_product_tensor}
-    \end{align}
+    \[
+        A^1 =(1).
+    \]
     The chain tensor $C$ has bond dimension two:
-    \begin{align}
+    \begin{align*}
         C^0 & =\begin{pmatrix}0&\sigma\\0&0\end{pmatrix}.
-        \label{eq:asymex_fib_chain_zero}
-    \end{align}
-    \begin{align}
+    \end{align*}
+    \begin{align*}
         C^1 & =\begin{pmatrix}0&0\\1&-\sigma^2\end{pmatrix}.
-        \label{eq:asymex_fib_chain_one}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Amplitudes and norms]
@@ -1043,18 +1023,18 @@ length.
     \leanok
     The letter $A^1$ spans $\MN{1}$. For $C$, write $E_{ab}$ for
     the matrix units of $\MN{2}$. Direct multiplication gives
-    \begin{align}
-        C^0C^1C^0 & =\sigma^2E_{01}.
-    \end{align}
-    \begin{align}
-        C^0C^1C^1 & =-\sigma^3E_{00}+\sigma^5E_{01}.
-    \end{align}
-    \begin{align}
-        C^1C^0C^1 & =\sigma C^1.
-    \end{align}
-    \begin{align}
-        C^1C^1C^0 & =-\sigma^3E_{11}.
-    \end{align}
+    \[
+        C^0C^1C^0 =\sigma^2E_{01}.
+    \]
+    \[
+        C^0C^1C^1 =-\sigma^3E_{00}+\sigma^5E_{01}.
+    \]
+    \[
+        C^1C^0C^1 =\sigma C^1.
+    \]
+    \[
+        C^1C^1C^0 =-\sigma^3E_{11}.
+    \]
     These four words span all four matrix units, since $\sigma\neq0$.
     The coefficients expressing the units in their span can all be
     chosen in $\Z[\sigma]$, using
@@ -1109,22 +1089,22 @@ length.
     \end{align}
     In lexicographic order on the product bond indices, matrices whose
     columns give these adapted bases are respectively
-    \begin{align}
+    \begin{align*}
         Q_2 & =\begin{pmatrix}0&1\\1&-1\end{pmatrix}.
-    \end{align}
-    \begin{align}
+    \end{align*}
+    \begin{align*}
         Q_3 & =\begin{pmatrix}1&0&1\\0&0&-\sigma\\0&1&\sigma^2\end{pmatrix}.
-    \end{align}
-    \begin{align}
+    \end{align*}
+    \begin{align*}
         Q_6 & =\begin{pmatrix}
-                   0               & 0 & 0         & 0          & 1        & 1         \\
-                   0               & 1 & 0         & 0          & 0        & \sigma^2  \\
+                   0               & 0 & 0         & 0          & 1        & 1 \\
+                   0               & 1 & 0         & 0          & 0        & \sigma^2 \\
                    1               & 0 & \sigma    & 1          & -\sigma  & -\sigma^3 \\
-                   0               & 0 & 0         & 1+\sigma^2 & 0        & 0         \\
-                   0               & 0 & 0         & 0          & \sigma^2 & 0         \\
+                   0               & 0 & 0         & 1+\sigma^2 & 0        & 0 \\
+                   0               & 0 & 0         & 0          & \sigma^2 & 0 \\
                    \sigma+\sigma^3 & 0 & -\sigma^2 & 0          & 0        & -\sigma^2
                \end{pmatrix}.
-    \end{align}
+    \end{align*}
     They are invertible, with inverses over $\Z[\sigma]$.
     For each action tensor, let $D_{\mathrm{blk}}$ denote the
     corresponding block tensor in

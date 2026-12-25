@@ -20,9 +20,9 @@
     On a finite torus of width at least three and height at least four, the
     translated two-by-three induced region at any vertex $v$ has six distinct
     vertices. It has a spanning path with relative coordinates
-    \begin{align}
+    \[
         (0,0),(0,1),(0,2),(1,2),(1,1),(1,0).
-    \end{align}
+    \]
     Its two remaining bonds are the distinct rightward steps at rows zero and
     one.
     \begin{tnmath}
@@ -55,9 +55,9 @@
     $u_1(g)$ to have weight $g$ on both chords. All other bonds are trivial.
     The ordered bond operator is $g^{-1}$ at the horizontal seam. The
     counterclockwise plaquette holonomies, ordered from lower to upper, are
-    \begin{align}
+    \[
         (g,1)\quad\longrightarrow\quad(1,g).
-    \end{align}
+    \]
     The plaquette with the flux is orange:
     \begin{tnmath}
         \[ \graph[gap=1.7]{ : face, orange \face (0,0)..(1,1) \\ \wire (0,0), (0,2), (1,2), (1,0) \\ \wire (0,1), (1,1) \\ g : below, blue \wire (0,0), (1,0) : blue, heavy, > \\ \sixsites }
@@ -67,12 +67,12 @@
     There is one unitary $W$ on these six original spins, chosen before $g$,
     every boundary configuration $\theta$, and every common exterior and crossing
     assignment $u$, for which
-    \begin{align}
+    \begin{align*}
         W\Psi_R(u_0(g),\theta)       & =\Psi_R(u_1(g),\theta), \\
         W^*\Psi_R(u_1(g),\theta)     & =\Psi_R(u_0(g),\theta), \\
-        (W\otimes I)\Psi(u_0(g),u)   & =\Psi(u_1(g),u),        \\
+        (W\otimes I)\Psi(u_0(g),u)   & =\Psi(u_1(g),u), \\
         (W^*\otimes I)\Psi(u_1(g),u) & =\Psi(u_0(g),u).
-    \end{align}
+    \end{align*}
     Thus the adjoint gives downward movement. The global identities concern the
     contracted coefficients with internal operators overridden by
     $u_b(g)$; the displayed holonomies concern the identity-background

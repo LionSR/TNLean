@@ -29,10 +29,9 @@ Thus $\omega^2+\omega+1=0$, $\omega^3=1$, and
 $\overline{\omega}=\omega^{-1}=\omega^2$. On a periodic chain of $N>0$
 qutrits, use basis vectors $\ket{t}$ indexed by
 $t=(t_0,\ldots,t_{N-1})\in\{0,1,2\}^N$. Set $\chi(a)=[a\neq0]$ and
-\begin{align}
-    F(t) & =\sum_{j=0}^{N-1}\chi(t_j)t_{j+1},
-    \label{eq:asymex_z3_phase}
-\end{align}
+\[
+    F(t) =\sum_{j=0}^{N-1}\chi(t_j)t_{j+1},
+\]
 where $t_N=t_0$ and the exponent uses the integer representatives
 $0,1,2$. Write $X\ket{a}=\ket{a+1}$, with addition modulo three, and
 $(Xt)_j=t_j+1$. The phase-decorated shift acts by
@@ -65,20 +64,18 @@ Sun~\cite{Sun2025Anomalous}.
     \leanok
     \uses{def:mpo_tensor,def:mpo_to_mps,def:mpo_family}
     The tensor $M$ has bond dimension two, with
-    \begin{align}
+    \begin{align*}
         M^{1,0} & =\begin{pmatrix}1&0\\1&0\end{pmatrix},        &
         M^{2,1} & =\begin{pmatrix}0&1\\0&\omega\end{pmatrix},   &
         M^{0,2} & =\begin{pmatrix}0&1\\0&\omega^2\end{pmatrix},
-        \notag
-    \end{align}
+    \end{align*}
     and all other matrices zero. The independently specified tensor
     denoted by $M^\dagger$ has bond dimension two, with
-    \begin{align}
+    \begin{align*}
         (M^\dagger)^{0,1} & =\begin{pmatrix}1&0\\1&0\end{pmatrix},        &
         (M^\dagger)^{1,2} & =\begin{pmatrix}0&1\\0&\omega^2\end{pmatrix}, &
         (M^\dagger)^{2,0} & =\begin{pmatrix}0&1\\0&\omega\end{pmatrix},
-        \notag
-    \end{align}
+    \end{align*}
     and all other matrices zero. The first physical index is the output
     and the second is the input. The identity tensor $\delta$ has bond
     dimension one and scalar matrices $\delta^{o,i}=\delta_{o,i}$,
@@ -156,12 +153,11 @@ operator satisfies $\mathcal C_N^2=3\mathcal C_N$ for every $N>0$
     matrix $\chi$ has the entries $\delta_{\beta,\chi(a)}$.
     The physical equalities in the Kronecker deltas are modulo three.
     Expanding the trace in~(\ref{eq:asymex_z3_periodic_kernel}) gives
-    \begin{align}
+    \[
         U_N(s,t)
-         & =\sum_{g_0,\ldots,g_{N-1}\in\{0,1\}}
+        =\sum_{g_0,\ldots,g_{N-1}\in\{0,1\}}
         \prod_{j=0}^{N-1}M^{s_j,t_j}_{g_j,g_{j+1}},
-        \label{eq:asymex_z3_cyclic_trace}
-    \end{align}
+    \]
     with $g_N=g_0$. A nonzero summand requires $s=Xt$.
     The bond constraints then force $g_{j+1}=\chi(t_j)$, so there is
     exactly one surviving bond configuration. Its weight is
@@ -176,13 +172,13 @@ operator satisfies $\mathcal C_N^2=3\mathcal C_N$ for every $N>0$
     Since $X$ permutes configurations and $|\omega|=1$, $U_N$ maps an
     orthonormal basis to an orthonormal basis. The same argument applies
     to $V_N$. Conjugate transposition of the physical kernel yields
-    \begin{align}
+    \[
         U_N^\dagger(s,t)
-         & =\overline{U_N(t,s)}
+        =\overline{U_N(t,s)}
         =\delta_{t,Xs}\omega^{-F(s)}
         =\delta_{s,X^{-1}t}\omega^{-F(X^{-1}t)}
         =V_N(s,t).
-    \end{align}
+    \]
     Thus $V_N$ is also the inverse of $U_N$.
 \end{proof}
 
@@ -205,10 +201,10 @@ operator satisfies $\mathcal C_N^2=3\mathcal C_N$ for every $N>0$
     \label{rem:asymex_z3_physical_cube_direct}
     The cube law also follows from the kernel formula alone.
     For $a,b\in\{0,1,2\}$, direct evaluation gives
-    \begin{align}
+    \begin{align*}
         \left[\sum_{r=0}^{2}\chi(a+r\bmod3)(b+r\bmod3)\right]_{a,b=0}^{2}
          & =\begin{pmatrix}3&2&1\\1&3&2\\2&1&3\end{pmatrix}.
-    \end{align}
+    \end{align*}
     The $(a,b)$ entry is congruent to $a-b$ modulo three.
     Summing over cyclic bonds therefore gives
     \begin{align}
@@ -318,11 +314,10 @@ fusion rules follow from them.
     The stacked tensor $B=M\cdot M$ has the block triangular form of
     Theorem~\ref{thm:asym_multiblock} for the single target $M^\dagger$ with $z=2$
     one-dimensional zero diagonal blocks, $4=2+2$. The compression pair is
-    \begin{align}
+    \begin{align*}
         V & =\begin{pmatrix}0&0\\0&-\omega\\0&1+\omega\\-1&0\end{pmatrix}, &
         W & =\begin{pmatrix}0&0&0&-1\\0&0&-\omega&0\end{pmatrix},
-        \notag
-    \end{align}
+    \end{align*}
     with $WV=\Id$ and $WB^wV=(M^\dagger)^w$ for every word:
     \begin{tnmath}
         \[ \tn{ W & V \\ & } = \tn{ - : blue, heavy } \qquad\qquad
@@ -338,10 +333,10 @@ fusion rules follow from them.
     triangular form for the single target $M$, again with $z=2$
     one-dimensional zero diagonal blocks and a remainder of order exactly three.
     Its compression pair is
-    \begin{align}
+    \begin{align*}
         V_{22} & =\begin{pmatrix}0&0\\0&-1\\0&-\omega\\1+\omega&0\end{pmatrix}, &
         W_{22} & =\begin{pmatrix}0&0&0&-\omega\\0&0&1+\omega&0\end{pmatrix}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -409,10 +404,10 @@ $U_L^2=O_L(M^\dagger)$:
     Here $|S|=1$ is the number of target slots.
     The stacked tensor $M^\dagger\cdot M$ has the analogous block triangular
     form for the same target $\delta$. Both products use the compression pair
-    \begin{align}
+    \begin{align*}
         V & =\begin{pmatrix}1\\0\\0\\1\end{pmatrix}, &
         W & =\begin{pmatrix}0&0&0&1\end{pmatrix}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -518,12 +513,11 @@ operator laws; injectivity holds after blocking two sites.
     Set $T_0=\delta$, $T_1=M$ and $T_2=M^\dagger$, with indices in $\Z_3$.
     Every $T_g$ is a matrix product unitary on nonempty chains, and for
     every $N>0$ and all $g,h\in\Z_3$,
-    \begin{align}
+    \begin{align*}
         O_N(T_0)         & =\Id,          &
         O_N(T_g)O_N(T_h) & =O_N(T_{g+h}), &
         O_N(T_g)^\dagger & =O_N(T_{-g}).
-        \notag
-    \end{align}
+    \end{align*}
     The family is not an unblocked matrix product unitary representation in the
     sense of Definition~\ref{def:mpug_raw_group_representation}, since
     $M$ is not injective. After common blocking of two sites it is one.
@@ -586,14 +580,13 @@ conjugate by one diagonal unitary built from on-site and two-site gates
     with $t_N=t_0$. Let $U^{\omega_1}_g$ be the operators of the cocycle
     construction of Lemma~\ref{thm:asymex_z3anomalous_cocycle_family}.
     Then for every $g\in\Z_3$ and every $N>0$,
-    \begin{align}
+    \begin{align*}
         O_N(T_g)\,V_N
          & =V_N\,U^{\omega_1}_g,
          &
         O_N(T_g)
          & =V_N\,U^{\omega_1}_g\,V_N^\dagger.
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -661,12 +654,11 @@ proved here.
     Then the two fusion trees of $(g,g,g)$ differ by the factor $\omega^2$
     and those of $(g,g^2,g)$ and $(g,e,g)$ agree, against every
     sufficiently long word, so that
-    \begin{align}
+    \[
         \omega_{\mathrm{an}}(g,e,g)\,\omega_{\mathrm{an}}(g,g,g)\,
         \omega_{\mathrm{an}}(g,g^2,g)
-         & =\omega^2,
-        \notag
-    \end{align}
+        =\omega^2,
+    \]
     where $\omega_{\mathrm{an}}$ is the anomaly three-cochain. The same
     product equals $\omega^2$ for every choice of fusion tensors, and the
     anomaly three-cocycle is not a three-coboundary:
@@ -860,11 +852,11 @@ pair blocks, each compressing onto one group tensor.
     For $L>0$, the operator
     $P_L=O_L(A)/3=(\Id+U_L+U_L^2)/3$ is the orthogonal projector onto
     $\{\psi:U_L\psi=\psi\}$. Its basis action is
-    \begin{align}
+    \[
         P_L\ket{t}
-         & =\frac{1}{3}\left(\ket{t}+\omega^{F(t)}\ket{Xt}
+        =\frac{1}{3}\left(\ket{t}+\omega^{F(t)}\ket{Xt}
         +\omega^{-F(X^{-1}t)}\ket{X^{-1}t}\right).
-    \end{align}
+    \]
     In particular, $O_L(A)^2=3O_L(A)$ and $\rank P_L=3^{L-1}$.
 \end{lemma}
 
@@ -915,21 +907,20 @@ targets separately.
     twenty-five block diagonal over the nine pairs
     $(g,h)\in\{0,1,2\}^2$, with $(g,h)$ block $M_g\cdot M_h$.
     In these coordinates, for every letter $a$,
-    \begin{align}
+    \begin{align*}
         (A\cdot A)^{a} & =
         \begin{pmatrix}
-            B_{00}                                                                   \\
-             & B_{01}                                                                \\
-             &        & B_{02}                                                       \\
-             &        &        & B_{10}                                              \\
-             &        &        &        & B_{11}                                     \\
-             &        &        &        &        & B_{12}                            \\
-             &        &        &        &        &        & B_{20}                   \\
-             &        &        &        &        &        &        & B_{21}          \\
+            B_{00} \\
+             & B_{01} \\
+             &        & B_{02} \\
+             &        &        & B_{10} \\
+             &        &        &        & B_{11} \\
+             &        &        &        &        & B_{12} \\
+             &        &        &        &        &        & B_{20} \\
+             &        &        &        &        &        &        & B_{21} \\
              &        &        &        &        &        &        &        & B_{22}
         \end{pmatrix},
-        \label{eq:asymex_z3anomalous_defect_square_blocks}
-    \end{align}
+    \end{align*}
     with all off-diagonal blocks zero.
 \end{lemma}
 
@@ -966,11 +957,11 @@ targets separately.
     pairs. For $g=0$ or $h=0$, the pair block equals the target under
     the natural bond identification.
     Each group element occurs as $g+h$ exactly three times, so
-    \begin{align}
+    \[
         \tr((A\cdot A)^w)
-         & =\sum_{g,h=0}^{2}\tr(M_{g+h}^w)
+        =\sum_{g,h=0}^{2}\tr(M_{g+h}^w)
         =3\sum_{k=0}^{2}\tr(M_k^w).
-    \end{align}
+    \]
     Theorem~\ref{thm:asym_mpo_product} converts this trace identity into
     the periodic operator identity.
 \end{proof}
@@ -997,9 +988,9 @@ targets separately.
             \tn{ W_s & V_t \\ & } = 0 \quad (s\neq t) \]
     \end{tnmath}
     The remainder is
-    \begin{align}
-        R^a & =(A\cdot A)^a-\sum_s V_sC_s^aW_s,
-    \end{align}
+    \[
+        R^a =(A\cdot A)^a-\sum_s V_sC_s^aW_s,
+    \]
     and $R^w=0$ whenever $|w|\geq3$, while $R^1R^5\neq0$.
 \end{lemma}
 

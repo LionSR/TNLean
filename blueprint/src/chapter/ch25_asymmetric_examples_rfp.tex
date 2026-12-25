@@ -66,11 +66,10 @@ $\mathcal H_R=\C^2_L\otimes\C^2_R$, with basis index $2l+r$.
 On the incoming bond $(R_{n-1},L_n)$, put
 $\beta_R=(25/32)P_++(7/32)P_-$.
 Let $Q_N$ regroup sites into incoming bonds:
-\begin{align}
+\[
     Q_N\bigotimes_{n=0}^{N-1}\ket{l_n,r_n}
-     & =\bigotimes_{n=0}^{N-1}\ket{r_{n-1},l_n}.
-    \label{eq:asymex_R_regroup}
-\end{align}
+        =\bigotimes_{n=0}^{N-1}\ket{r_{n-1},l_n}.
+\]
 \begin{tnmath}
     \[ Q_N^\dagger\beta_R^{\otimes N}Q_N = \tn{ \cdots & \beta_R : up_1=r_{n-1}, up_2=l_n & & \beta_R : up_1=r_n, up_2=l_{n+1} & & \cdots
         \\ "site $n$" : region, below \on (3,1)..(4,1) } \]
@@ -119,10 +118,9 @@ Distinct bit strings have distinct images, so $B_N^\dagger B_N=\Id$.
 Set $h=(25/32)w=
     \left(\begin{smallmatrix}1/2&9/32\\9/32&1/2\end{smallmatrix}\right)$.
 Formula~(\ref{eq:asymex_R_entries}) becomes
-\begin{align}
-    \rho^{(N)}(R) & =B_Nh^{\otimes N}B_N^\dagger.
-    \label{eq:asymex_R_isometry}
-\end{align}
+\[
+    \rho^{(N)}(R) =B_Nh^{\otimes N}B_N^\dagger.
+\]
 The eigenvectors of $h$ are $(1,\pm1)/\sqrt2$, with eigenvalues $25/32$
 and $7/32$. For $J\ket a=\ket{a,a}$, one has
 $JhJ^\dagger=\beta_R$ and $Q_NB_N=J^{\otimes N}$. Hence
@@ -147,24 +145,22 @@ The second model has local space
 $\mathcal H_T=\C^2_L\otimes\C^2_R\otimes\C^2_F$, with basis index
 $4l+2r+f$. Put $x=7/8$, $y=1/8$, and define the bond state
 $\sigma=xP_++yP_-$. The flag state is the classical even-parity mixture
-\begin{align}
+\begin{align*}
     \eta_N
      & =2^{-N}(\Id_2^{\otimes N}+Z^{\otimes N})
     =2^{1-N}\sum_{\substack{\boldsymbol f\in\{0,1\}^N \\
             \sum_n f_n\equiv0\pmod2}}
     \ketbra{\boldsymbol f}{\boldsymbol f},
-    \label{eq:asymex_even_flags}
-\end{align}
+\end{align*}
 where $Z=E_{00}-E_{11}$. There are $2^{N-1}$ even strings, so
 $\eta_N$ is positive and has trace one. For $N\ge2$ its rank is
 $2^{N-1}$; it is not a pure GHZ state. At $N=1$ it is $\ketbra{0}{0}$.
 
 A cell consists of the incoming bond and its receiving flag. With
 $X_F=E_{01}+E_{10}$ on the flag, define
-\begin{align}
-    V & =(\Id_4-P_-)\otimes\Id_2+P_-\otimes X_F.
-    \label{eq:asymex_flag_gate}
-\end{align}
+\[
+    V =(\Id_4-P_-)\otimes\Id_2+P_-\otimes X_F.
+\]
 This gate fixes the flag outside the minus Bell sector and flips it
 inside that sector. Orthogonality of $P_-$ and $\Id_4-P_-$ gives
 $V^\dagger=V$ and $V^2=\Id_8$, including on the complement of the two
@@ -259,11 +255,10 @@ full physical matrix spaces, by
 Lemmas~\ref{thm:mpdo_bnt_label_rescaling_stable_is_rfp_via_ts}
 and~\ref{thm:mpdo_twisted_dimer_is_rfp_via_ts}. For $R$, contraction
 of~(\ref{eq:asymex_R_tensor}) gives, for every boundary matrix $X$,
-\begin{align}
+\[
     R_2(X)_{(l,b),(c,r);(l',b'),(c',r')}
-     & =\delta_{bc}\delta_{b'c'}h_{bb'}R_1(X)_{(l,r),(l',r')}.
-    \label{eq:asymex_R_boundary}
-\end{align}
+        =\delta_{bc}\delta_{b'c'}h_{bb'}R_1(X)_{(l,r),(l',r')}.
+\]
 \begin{tnmath}
     \begin{align*}
         R_2(X) = \tn[trace]{ R & R & X }
@@ -362,11 +357,10 @@ It satisfies $D_f=\nu\widehat K_f$, where $\widehat K_f$ is the
 normalized flag component, $\nu=5/8$, and
 $\nu^2=(x^2+y^2)/2=25/64$.
 For $a=(p,p',k)$ and $b=(q,q',k')$, its normalized letter is
-\begin{align}
-    \widehat K_f^{ab} & =\frac{\delta_{kk'}C_k(p,p')\tau_k(f)}{2\nu}
+\[
+    \widehat K_f^{ab} =\frac{\delta_{kk'}C_k(p,p')\tau_k(f)}{2\nu}
     (E_{pp'}\otimes E_{qq'}).
-    \notag
-\end{align}
+\]
 The nonzero coefficient magnitudes of $D_f$ are $1/4,3/16$,
 whereas those of $\widehat K_f$ are $2/5,3/10$.
 Neither component is the physical tensor $T$.
@@ -449,8 +443,7 @@ and trace scalars $m_\alpha$ of
     \begin{align}
         \chi'_{\alpha,\beta,\gamma,k}
                   & =\frac{s_\alpha s_\beta}{s_\gamma}
-        \chi_{\alpha,\beta,\gamma,k},
-        \label{eq:asymex_chi_rescale}                                 \\
+        \chi_{\alpha,\beta,\gamma,k},                                 \\
         c'{}_{\alpha,\beta,\gamma}^{(L)}
                   & =\left(\frac{s_\alpha s_\beta}{s_\gamma}\right)^L
         c_{\alpha,\beta,\gamma}^{(L)},
@@ -471,12 +464,12 @@ and trace scalars $m_\alpha$ of
     \uses{def:asymex_rescaling}
     Taking trace-power coefficients commutes with rescaling: for every
     $L\in\N$, including $L=0$,
-    \begin{align}
+    \[
         \tr((\chi'_{\alpha,\beta,\gamma})^L)
-         & =
+        =
         \left(\frac{s_\alpha s_\beta}{s_\gamma}\right)^L
         \tr(\chi_{\alpha,\beta,\gamma}^L).
-    \end{align}
+    \]
     If the original diagonal entries are positive real numbers and
     every $s_\alpha$ is positive real, the rescaled entries are positive.
 \end{lemma}
@@ -499,15 +492,15 @@ and trace scalars $m_\alpha$ of
     Suppose $\Lambda$ is finite and every $s_\alpha$ is nonzero.
     The vector $m'$ is idempotent for $c'{}^{(1)}$ if and only if
     $m$ is idempotent for $c^{(1)}$. Explicitly, the equations
-    \begin{align}
+    \begin{align*}
         m'_\gamma
          & =\sum_{\alpha,\beta}
         c'{}_{\alpha,\beta,\gamma}^{(1)}m'_\alpha m'_\beta,
-        \\
+ \\
         m_\gamma
          & =\sum_{\alpha,\beta}
         c_{\alpha,\beta,\gamma}^{(1)}m_\alpha m_\beta
-    \end{align}
+    \end{align*}
     are equivalent when imposed for every $\gamma\in\Lambda$.
 \end{lemma}
 \begin{proof}
@@ -516,14 +509,14 @@ and trace scalars $m_\alpha$ of
     Substituting~(\ref{eq:asymex_c_rescale})
     and~(\ref{eq:asymex_m_rescale}) and cancelling the nonzero
     scales in each summand gives
-    \begin{align}
+    \[
         \sum_{\alpha,\beta}
         c'{}_{\alpha,\beta,\gamma}^{(1)}m'_\alpha m'_\beta
-         & =
+        =
         \frac{1}{s_\gamma}
         \sum_{\alpha,\beta}
         c_{\alpha,\beta,\gamma}^{(1)}m_\alpha m_\beta.
-    \end{align}
+    \]
     The left side of the idempotent equation is
     $m'_\gamma=m_\gamma/s_\gamma$. Cancellation of $s_\gamma$
     proves both implications.
@@ -713,14 +706,12 @@ The exact reordered letter identity is
 \end{tnmath}
 
 For fixed $f,f'$, define matrices on the full inner--outer bond space by
-\begin{align}
-    \mathcal M^a & =\sum_{s=0}^1\Pi_s\otimes M_{f+f'+s}^a.
-    \notag
-\end{align}
-\begin{align}
-    \Sigma & =\left(\frac7{16}\Pi_0+\frac1{16}\Pi_1\right)\otimes\Id_4.
-    \notag
-\end{align}
+\[
+    \mathcal M^a =\sum_{s=0}^1\Pi_s\otimes M_{f+f'+s}^a.
+\]
+\[
+    \Sigma =\left(\frac7{16}\Pi_0+\frac1{16}\Pi_1\right)\otimes\Id_4.
+\]
 Orthogonality of the idempotents gives
 $B_{f,f'}^a=\mathcal M^a\Sigma=\Sigma\mathcal M^a$.
 The periodic contraction of the stacked letters is therefore an alternating ring:
@@ -774,12 +765,11 @@ Its spectral factor $\Sigma$ is not the physical Bell density $\sigma$ in~(\ref{
     \leanok
     \uses{def:asymex_dimer}
     Write $\widetilde M_f=16M_f$ for the integer sector tensor and
-    \begin{align}
+    \[
         \widetilde B_{f,f'}^{ab}
-         & =\sum_c\widetilde M_f^{ac}\otimes\widetilde M_{f'}^{cb}
+        =\sum_c\widetilde M_f^{ac}\otimes\widetilde M_{f'}^{cb}
         =256\,B_{f,f'}^{ab}
-        \notag
-    \end{align}
+    \]
     for the integer stacked product. For all sectors $f,f'$,
     $\widetilde B_{f,f'}=\widetilde B_{0,f+f'}$, and the two integer target
     tensors $\widetilde M_{f+f'}$ and $\widetilde M_{f+f'+1}$ of the pair

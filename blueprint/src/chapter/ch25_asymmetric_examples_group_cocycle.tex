@@ -59,11 +59,10 @@ tensor by applying one left shift per site.
     Let $G$ be a finite group and let
     $\omega\colon G^3\to\C^\times$ be a scalar three-cochain. On
     $\C[G]\otimes\C[G]$ define the diagonal gate and the left shift by
-    \begin{align}
+    \begin{align*}
         W_g\ket{k,l} & =\omega(g,l,l^{-1}k)\ket{k,l}, &
         L_g\ket{k}   & =\ket{gk}.
-        \notag
-    \end{align}
+    \end{align*}
     The tensor $\hat T_g$ has physical and bond indices in $G$, with
     \begin{align}
         (\hat T_g^{\,a,b})_{l,r}
@@ -74,11 +73,10 @@ tensor by applying one left shift per site.
     outgoing bonds. For a configuration $t=(t_0,\ldots,t_{N-1})\in G^N$
     on a periodic chain of $N>0$ sites, with $t_N=t_0$, write
     $gt=(gt_0,\ldots,gt_{N-1})$ and
-    \begin{align}
+    \[
         \phi_g(t)
-         & =\prod_{i=0}^{N-1}\omega(g,t_{i+1},t_{i+1}^{-1}t_i).
-        \label{eq:asymex_group_cocycle_phase}
-    \end{align}
+        =\prod_{i=0}^{N-1}\omega(g,t_{i+1},t_{i+1}^{-1}t_i).
+    \]
     The group elements are identified with the basis labels
     $\{0,\ldots,|G|-1\}$ by a fixed bijection, and $U_g=O_N(\hat T_g)$
     denotes the periodic operator.
@@ -116,10 +114,9 @@ nontrivial group and a normalized cocycle the identity tensor is not normal.
     \uses{def:asymex_group_cocycle_tensor}
     For every scalar three-cochain $\omega$, every $g\in G$, every $N>0$,
     and all $s,t\in G^N$,
-    \begin{align}
-        U_g(s,t) & =\delta_{s,gt}\,\phi_g(t).
-        \notag
-    \end{align}
+    \[
+        U_g(s,t) =\delta_{s,gt}\,\phi_g(t).
+    \]
     Equivalently,
     $U_g=\bigl(\bigotimes_iL_g\bigr)\prod_iW_g^{i,i+1}$, the gates acting on
     the neighboring pairs $(t_i,t_{i+1})$ before the shifts.
@@ -165,12 +162,11 @@ $U_g$ applied after $U_h$.
     $\phi_g(ht)\phi_h(t)=\phi_{gh}(t)$. The cocycle
     equation~(\ref{eq:mpug_three_cocycle}) at $(g,h,a,a^{-1}x)$ gives, at
     each site,
-    \begin{align}
+    \[
         \omega(g,ha,a^{-1}x)\,\omega(h,a,a^{-1}x)
-         & =\omega(gh,a,a^{-1}x)\,
+        =\omega(gh,a,a^{-1}x)\,
         \frac{\omega(g,h,x)}{\omega(g,h,a)}.
-        \notag
-    \end{align}
+    \]
     With $a=t_{i+1}$ and $x=t_i$ the correction factors telescope around
     the ring.
 \end{proof}
@@ -527,7 +523,7 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     For each $g\in G$ and $x\in X$, the left and right action tensors
     $V_{g,x}\colon\C[G]\otimes\C[G]\to\C[G]$ and
     $W_{g,x}\colon\C[G]\to\C[G]\otimes\C[G]$ are given by
-    \begin{align}
+    \begin{align*}
         (V_{g,x})_{a,(k_1,k_2)}
          & =\delta_{k_1,k_2}\delta_{a,gk_1}\,
         \bigl(L^{k_1^{-1}\cdot x}_{g,k_1}\bigr)^{-1},
@@ -535,8 +531,7 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
         (W_{g,x})_{(k_1,k_2),a}
          & =\delta_{k_1,k_2}\delta_{a,gk_1}\,
         L^{k_1^{-1}\cdot x}_{g,k_1}.
-        \label{eq:asymex_coset_action_tensors}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Local symmetry, periodic invariance and $L$-symbol of the coset blocks]
@@ -713,14 +708,13 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     For a subgroup $H\le G$ and a permutation two-cochain $L$ on $G/H$ with
     label coordinates $L^z_{g,h}$, define the permutation one-cochain $c$ in
     label coordinates $\gamma\colon G\times(G/H)\to\C^\times$ by
-    \begin{align}
+    \begin{align*}
         \gamma(g,z)
          & =L^z_{e,e}\cdot\begin{cases}
-                              2 & \text{if }z=eH,     \\
+                              2 & \text{if }z=eH, \\
                               1 & \text{if }z\neq eH,
                           \end{cases}
-        \label{eq:asymex_separating_gauge}
-    \end{align}
+    \end{align*}
     and set $L'=L-d^1c$.
 \end{definition}
 
@@ -809,14 +803,13 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     For a finite left $G$-set $X$ of size $m$, the printed tensor
     $A_x^{\mathrm{pr}}$ of~\cite{GarreRubio2023MPOSym} has virtual bond space
     $\C[X]$ and entries
-    \begin{align}
+    \[
         \bigl(A_x^{\mathrm{pr},(k,l)}\bigr)_{a,b}
-         & =\delta_{a,k^{-1}\cdot x}\delta_{b,l^{-1}\cdot x}\,
+        =\delta_{a,k^{-1}\cdot x}\delta_{b,l^{-1}\cdot x}\,
         \bigl(L^{k^{-1}\cdot x}_{l,\,l^{-1}k}\bigr)^{-1},
-        \label{eq:asymex_printed_coset_mps_tensor}
-    \end{align}
+    \]
     with printed left and right action tensors
-    \begin{align}
+    \begin{align*}
         (V_{g,x}^{\mathrm{pr}})_{a,(k,a')}
          & =\delta_{a,a'}\delta_{a,k^{-1}\cdot x}\,
         \bigl(L^{k^{-1}\cdot x}_{g,k}\bigr)^{-1},
@@ -824,8 +817,7 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
         (W_{g,x}^{\mathrm{pr}})_{(k,a'),a}
          & =\delta_{a,a'}\delta_{a,k^{-1}\cdot x}\,
         L^{k^{-1}\cdot x}_{g,k}.
-        \label{eq:asymex_printed_coset_action_tensors}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Projection, free-action equivalence, and $|H|>1$ counterexample]
@@ -911,10 +903,9 @@ complement of $t\in\{0,1\}^N$ and $q(s)=\sum_is_is_{i+1}$.
     For $\omega=\omega_1$ and $g=s$, the gate is
     $W_s\ket{k,l}=(-1)^{kl+l}\ket{k,l}$, which is $CZ(1\otimes Z)$. For
     every $N>0$,
-    \begin{align}
-        U_s(u,t) & =\delta_{u,\bar t}\,(-1)^{q(u)+\sum_iu_i},
-        \notag
-    \end{align}
+    \[
+        U_s(u,t) =\delta_{u,\bar t}\,(-1)^{q(u)+\sum_iu_i},
+    \]
     so that $U_s=\prod_iCZ_{i,i+1}Z_i\prod_iX_i$.
 \end{lemma}
 
@@ -1038,11 +1029,10 @@ labelling the cohomology classes.
     \uses{def:mpug_scalar_cochains}
     Represent residues of $\Z_n$ by $\{0,\ldots,n-1\}$ and write
     $[b+c]$ for the representative of $b+c$. Define
-    \begin{align}
+    \[
         \omega_j(a,b,c)
-         & =\exp\Bigl\{\frac{2\pi\mathrm{i}\,j}{n^2}\,a\bigl(b+c-[b+c]\bigr)\Bigr\},
-        \notag
-    \end{align}
+        =\exp\Bigl\{\frac{2\pi\mathrm{i}\,j}{n^2}\,a\bigl(b+c-[b+c]\bigr)\Bigr\},
+    \]
     and let $\zeta=e^{2\pi\mathrm{i}/n}$.
 \end{definition}
 
@@ -1060,12 +1050,11 @@ labelling the cohomology classes.
     $\omega_j(a,b,c)=\zeta^{ja\lfloor(b+c)/n\rfloor}$, and $\omega_j$ is a
     normalized three-cocycle of $\Z_n$ with values of modulus one. For every
     $g\in\Z_n$, every $N>0$ and all $s,t\in\Z_n^N$,
-    \begin{align}
+    \[
         U_g(s,t)
-         & =\delta_{s,g+t}\prod_{i=0}^{N-1}
+        =\delta_{s,g+t}\prod_{i=0}^{N-1}
         \zeta^{jg\lfloor(t_{i+1}+[t_i-t_{i+1}])/n\rfloor}.
-        \notag
-    \end{align}
+    \]
     Every $\hat T_g$ is a matrix product unitary on nonempty chains, and
     $U_0=1$, $U_gU_h=U_{g+h}$ and $U_g^\dagger=U_{-g}$ for every $N>0$.
 \end{lemma}
@@ -1075,13 +1064,12 @@ labelling the cohomology classes.
     Since $b+c-[b+c]=n\lfloor(b+c)/n\rfloor$, the exponential is the stated
     power of $\zeta$. The cocycle equation reduces modulo $n$ to the carry
     identity
-    \begin{align}
+    \[
         \Bigl\lfloor\frac{k+l}{n}\Bigr\rfloor
         +\Bigl\lfloor\frac{h+[k+l]}{n}\Bigr\rfloor
-         & =\Bigl\lfloor\frac{h+k}{n}\Bigr\rfloor
+        =\Bigl\lfloor\frac{h+k}{n}\Bigr\rfloor
         +\Bigl\lfloor\frac{[h+k]+l}{n}\Bigr\rfloor,
-        \notag
-    \end{align}
+    \]
     both sides counting the multiples of $n$ in $h+k+l$. An identity
     argument makes the exponent zero, and every power of $\zeta$ has
     modulus one. Evaluating
@@ -1108,11 +1096,10 @@ class of $\omega$.
     \uses{def:mpug_cyclic_invariant}
     For a scalar three-cochain $\omega$ of a group $G$ and $g\in G$ of order
     $o(g)$, set
-    \begin{align}
-        P_g(\omega) & =\prod_{k=1}^{o(g)}\omega(g,g^k,g)^{-1}
+    \[
+        P_g(\omega) =\prod_{k=1}^{o(g)}\omega(g,g^k,g)^{-1}
         =I_{g,o(g)}(\omega)^{-1}.
-        \notag
-    \end{align}
+    \]
     This is~\cite[``The domain-wall phase'']{QICLean2026Blueprint}.
 \end{definition}
 
@@ -1148,12 +1135,11 @@ $b=(0,1)$. That source does not apply the periodic construction to it.
     The function $\omega$ is a normalized three-cocycle with values $\pm1$.
     Write $t_i=(x_{i,1},x_{i,2})$. For every $g\in\Z_2\times\Z_2$, every
     $N>0$ and all $s,t$,
-    \begin{align}
+    \[
         U_g(s,t)
-         & =\delta_{s,g+t}\,
+        =\delta_{s,g+t}\,
         (-1)^{\sum_ig_1x_{i+1,2}(x_{i,2}-x_{i+1,2})}.
-        \notag
-    \end{align}
+    \]
     Every $\hat T_g$ is a matrix product unitary on nonempty chains, and
     $U_0=1$, $U_gU_h=U_{g+h}$ and $U_g^\dagger=U_{-g}$ for every $N>0$.
 \end{lemma}
