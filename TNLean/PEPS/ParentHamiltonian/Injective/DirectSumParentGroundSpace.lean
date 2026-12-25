@@ -24,6 +24,11 @@ The site matrices that select the block `k` at `v` act on the ground space of a 
 way for all vertices `v` of the region. By connectivity they split a ground state into parts that
 are ground states of the single blocks, and each block has one ground state.
 
+**Local fix (injectivity of all blocks):** the source asks for "injectivity of all block". If each
+block is injective separately, the statement fails: for the product states of `|0⟩`, `|1⟩` and
+`|+⟩` on a triangle the ground space has dimension four. The hypothesis here is injectivity of all
+blocks together. Documented in `docs/paper-gaps/cpgsv21_ghz_type_peps_injectivity.tex`.
+
 The regions must have a crossing bond. A region without one, such as a whole graph of two vertices,
 only sees the sum of the blocks.
 

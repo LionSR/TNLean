@@ -232,9 +232,10 @@ PEPS; [2192] gap near a commuting parent in two dimensions (s); [2196] Knabe's b
 dimensions and the \(n^{-3/2}\) bound for open chains; [2243] smoothness of expectation values, gap
 part (s); [2287] uncle Hamiltonian of the toric code. Proved after the table was made: [2132]
 GHZ-type PEPS, whose parent Hamiltonian on pairs of neighbours has the ground space spanned by the
-blocks, `TNLean.PEPS.ker_hamiltonian_ofPlace_edgePairs_coherentSum_eq_span`; [2196] the improved
-threshold \(6/(n(n+1))\), `ManyBody.Interaction.exists_isGapped_translationInvariant_of_six_div_lt`
-✓.
+blocks, `TNLean.PEPS.ker_hamiltonian_ofPlace_edgePairs_coherentSum_eq_span`, if all blocks together
+are injective (each block alone is not enough,
+`docs/paper-gaps/cpgsv21_ghz_type_peps_injectivity.tex`); [2196] the improved threshold
+\(6/(n(n+1))\), `ManyBody.Interaction.exists_isGapped_translationInvariant_of_six_div_lt` ✓.
 
 **2321–2630.** [2467, 2480] categorical reading of the quantum doubles; [2471] the string-net PEPS (s
 without multiplicities); [2494] critical classical PEPS; [2538] Wick's theorem; [2553] rational
