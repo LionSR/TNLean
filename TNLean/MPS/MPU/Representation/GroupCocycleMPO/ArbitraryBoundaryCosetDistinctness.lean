@@ -553,8 +553,7 @@ theorem exists_distinct_cosetMPS_of_isMulCoboundary₃_comap {ω : G × G × G �
             (fun s ↦ MPTensor.mpv (cosetMPSTensor e L ((1 : G) : G ⧸ H)) s) =
           c • (fun s ↦ MPTensor.mpv (cosetMPSTensor e L ((1 : G) : G ⧸ H)) s)) ∧
       (cosetBlockActionData e hL).lSymbol (boundaryFusionData e hω) = -L := by
-  obtain ⟨L₀, hL₀⟩ := exists_d₂₃_eq_constCochain_quotient hω H htriv 1
-    ((ScalarCohomology.isMulCocycle₂_iff _).mpr fun _ _ _ ↦ by simp)
+  obtain ⟨L₀, hL₀⟩ := exists_d₂₃_eq_constCochain_quotient hω H htriv
   let L := separatingLSymbol H L₀
   have hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
       constCochain (G := G) (X := G ⧸ H) ω :=

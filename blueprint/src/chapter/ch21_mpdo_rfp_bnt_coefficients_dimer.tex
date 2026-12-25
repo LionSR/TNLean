@@ -40,7 +40,8 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_bond_two_singleton_ambient_ghz,thm:mpdo_bond_two_singleton_cpsv_form,thm:mpdo_bond_two_singleton_normalized_algebra,thm:mpdo_bond_two_singleton_tensor_clause,thm:mpdo_bnt_algebra_tensor_to_rfp}
-    The bond-dimension-two tensor with a one-element vertical basis of normal tensors
+    The tensor $M$ has bond dimension four, and its vertical basis of normal
+    tensors has one element, of bond dimension two. It
     generates positive operators on every nonempty chain, is in canonical form, and
     satisfies the displayed multiplication law and the corresponding
     tensor decomposition. The reverse implication of
@@ -55,7 +56,9 @@
     \lean{MPOTensor.RescalingStableLengthDependentRFP.R}
     \lean{MPOTensor.RescalingStableLengthDependentRFP.%
         physTraceTransfer_R_idempotent}
+    \lean{MPOTensor.RescalingStableLengthDependentRFP.physTraceTransfer_R_entry}
     \lean{MPOTensor.RescalingStableLengthDependentRFP.oneLabelChi}
+    \lean{MPOTensor.RescalingStableLengthDependentRFP.oneLabelChi_posEntries}
     \lean{MPOTensor.RescalingStableLengthDependentRFP.oneLabelCoeffs}
     \lean{MPOTensor.RescalingStableLengthDependentRFP.oneLabelCoeffs_coeff}
     \lean{MPOTensor.RescalingStableLengthDependentRFP.%

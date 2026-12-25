@@ -35,7 +35,7 @@ operator.
     \lean{MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap}
     \leanok
     \uses{def:mixed_transfer_rect,def:mpv_overlap}
-    For tensors $A$ and $B$ of bond dimension $D\geq1$,
+    For tensors $A$ and $B$ of bond dimension $D$,
     \begin{align}
         O_{AB}(N)
          & =\Tr(F_{AB}^N).
@@ -54,8 +54,8 @@ operator.
     \lean{MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap}
     \leanok
     \uses{def:mixed_transfer_rect,def:mpv_overlap}
-    For tensors $A$ of bond dimension $D_1\geq1$ and $B$ of bond
-    dimension $D_2\geq1$,
+    For tensors $A$ of bond dimension $D_1$ and $B$ of bond
+    dimension $D_2$,
     \begin{align}
         O_{AB}(N)
          & =\Tr((F_{AB}^{\mathrm{rect}})^N).
@@ -89,7 +89,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
     \leanok
     \uses{def:mixed_transfer_rect}
     Let $A$ and $B$ be normalized MPS tensors of bond dimensions
-    $D_1\geq1$ and $D_2\geq1$ (in particular $D_1=D_2=D$). Every eigenvalue
+    $D_1$ and $D_2$ (in particular $D_1=D_2=D$). Every eigenvalue
     $\mu$ of $F_{AB}^{\mathrm{rect}}$ satisfies $|\mu|\leq1$.
 \end{lemma}
 
@@ -260,14 +260,14 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 
 \section{MPV overlap decay}
 
-The spectral radius on complex Banach algebras satisfies two standard
+The spectral radius on complex normed algebras satisfies two standard
 identities used in the overlap and fixed-point analysis.
 
-\begin{lemma}[Spectral radius under nonzero scaling]%
+\begin{lemma}[Spectral radius under scaling]%
     \label{thm:spectral_radius_smul}
     \lean{spectralRadius_smul}
     \leanok
-    Let $a$ belong to a complex Banach algebra and let $c\in\C\setminus\{0\}$.
+    Let $a$ belong to a complex normed algebra and let $c\in\C$.
     Then
     \begin{align}
         \rho_{\spec}(ca) & =|c|\,\rho_{\spec}(a).
@@ -278,7 +278,7 @@ identities used in the overlap and fixed-point analysis.
 \begin{proof}\leanok
     Multiplication by $c$ sends the spectrum of $a$ onto the spectrum of
     $ca$. Taking the supremum of the moduli of the spectral values gives the
-    formula.
+    formula; for $c=0$ both sides vanish.
 \end{proof}
 
 \begin{lemma}[Spectral radius of a nonzero idempotent]%
@@ -299,23 +299,19 @@ identities used in the overlap and fixed-point analysis.
     contained in $\{0,1\}$.
 \end{proof}
 
-The Banach-algebra fact that powers below unit spectral radius vanish is
-proved in Section~\ref{sec:app_spectral_decay}.
-
 \begin{lemma}[An idempotent below unit spectral radius vanishes]%
     \label{lem:idempotent_spectral_radius_zero}
     \lean{IsIdempotentElem.eq_zero_of_spectralRadius_lt_one}
     \leanok
-    Let $a$ be an element of a complex Banach algebra with $a^2=a$ and
+    Let $a$ be an element of a complex normed algebra with $a^2=a$ and
     $\rho_{\spec}(a)<1$. Then $a=0$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-
-    Lemma~\cite[``Powers vanish below unit spectral radius'']{QICLean2026Blueprint} gives $a^n\to0$.
-    Idempotence gives $a^{n+1}=a$ for every $n$, so uniqueness of limits
-    yields $a=0$.
+    \uses{thm:idempotent_spectral_radius_one}
+    A nonzero idempotent has spectral radius one by
+    Lemma~\ref{thm:idempotent_spectral_radius_one}.
 \end{proof}
 
 \begin{lemma}[Transfer powers converge to zero]\label{thm:transfer_pow_zero}

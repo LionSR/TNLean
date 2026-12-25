@@ -146,6 +146,8 @@ combinations of nonempty words.
         CoveringMatching.step_sup_eq_of_lt',
         CoveringMatching.step_inf_eq_of_lt,
         CoveringMatching.step_lt_symm,
+        Submodule.subquotInfEquivOfLt,
+        Submodule.subquotInfEquivOfLt',
         MPSTensor.MultiBlockCompression.subquotEquivMatching}
     \leanok
     In a modular lattice let $P\lessdot Q$ and $P'\lessdot Q'$ be covering pairs and put
@@ -175,6 +177,7 @@ combinations of nonempty words.
     \lean{CoveringMatching.CoveringChain,
         CoveringMatching.CoveringChain.jump,
         CoveringMatching.CoveringChain.jump_spec,
+        CoveringMatching.CoveringChain.jump_unique,
         CoveringMatching.CoveringChain.jump_jump,
         CoveringMatching.CoveringChain.jumpEquiv,
         CoveringMatching.CoveringChain.length_eq,
@@ -596,7 +599,7 @@ combinations of nonempty words.
         MultiBlockExamples.SharpnessOneBlock.exists_rowOnes_mul_pow_eq_smul_iff,
         MultiBlockExamples.SharpnessOneBlock.exists_length_eq_sub_one_not_exists_smul}
     \leanok
-    \uses{thm:asym_uniq_different_flags,lem:asym_uniq_long_words,thm:asym_uniq_blocks}
+    \uses{thm:asym_uniq_different_flags,lem:asym_uniq_long_words,thm:asym_uniq_blocks,lem:asym_example_sharp_bound}
     Let $C_s$ occur once in the family up to gauge. If $s$ is the last slot of both compressions
     then $\widetilde W_s=\lambda W_s$ as matrices, for a nonzero scalar $\lambda$; if first in both,
     $\widetilde V_s=\lambda^{-1}V_s$. If $s$ is the last block slot of both, then
@@ -635,7 +638,9 @@ combinations of nonempty words.
         MPSTensor.classCoeff,
         MPSTensor.blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq,
         MPSTensor.classIntertwinerInv_mul_blockProj_mul,
+        MPSTensor.classCoeff_mul,
         MPSTensor.classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq,
+        MPSTensor.zeroSlotBlock_mul_of_mul_blockDiagonal'_eq,
         MPSTensor.zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq}
     \leanok
     \uses{lem:asym_normal_intertwiner}
@@ -649,8 +654,9 @@ combinations of nonempty words.
     $\mu(X)$; for any matrix $N$, projecting $XN$ onto slot $t'$ and applying
     $Y_{t'}^{-1}$ expands as
     $\sum_{s}\mu_{t's}(X)\,Y_s^{-1}P_s N$ over the gauge class of $s_0$; and
-    both $\mu(\cdot)$ and the zero-slot block respect composition of
-    intertwiners.
+    both $\mu(\cdot)$ and the zero-slot block are multiplicative on
+    composable intertwiners, and are inverse to each other for two mutually
+    inverse intertwiners.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:asym_normal_intertwiner}

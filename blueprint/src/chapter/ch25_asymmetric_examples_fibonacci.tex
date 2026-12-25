@@ -557,14 +557,13 @@ upon composing $O_N(R_f)$ with the diagonal weight matrix $W$.
         FibonacciCompression.fibTauMPS_isNormal}
     \leanok
     \uses{def:asymex_fib,def:normal}
-    Both blocks $B_1$ and $B_\tau$ are normal: their length-three words
-    satisfy $\spn_{\C}\{B_1^w : |w|=3\} = \MN{2}$ and
-    $\spn_{\C}\{B_\tau^w : |w|=3\} = \MN{3}$.
+    Both blocks $B_1$ and $B_\tau$ are normal.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asymex_golden_ring}
+    In both cases the words of length three span the matrix algebra.
     For the $\tau$ block, let $e_i$ be the $i$-th coordinate column
     vector and $f_i$ the $i$-th row of
     (\ref{eq:asymex_fib_vertex}). In this proof, superscripts
@@ -1037,8 +1036,7 @@ length.
         FibonacciCompression.fibChain_isNormal}
     \leanok
     \uses{def:asymex_fib_states,def:normal}
-    The length-one words of $A$ span $\MN{1}$, and the length-three
-    words of $C$ span $\MN{2}$. Thus both tensors are normal.
+    Both tensors $A$ and $C$ are normal.
 \end{lemma}
 
 \begin{proof}

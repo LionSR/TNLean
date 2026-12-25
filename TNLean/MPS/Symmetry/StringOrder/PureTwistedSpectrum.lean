@@ -69,10 +69,10 @@ theorem isIrreducibleMap_of_canonical_fixedSpace
 
 
 /-- The actual spectral radius of a physical-unitary twisted transfer map is at
-most one for an irreducible canonical tensor. One-site injectivity is unnecessary.
+most one for a unital tensor. Neither injectivity nor irreducibility is needed.
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
-theorem twistedTransfer_spectralRadius_le_one_of_irreducible
-    (A : MPSTensor d D) (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+theorem twistedTransfer_spectralRadius_le_one
+    (A : MPSTensor d D)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (hNorm : Kraus.mapLM A 1 = 1) :
     spectralRadius ℂ
@@ -81,7 +81,7 @@ theorem twistedTransfer_spectralRadius_le_one_of_irreducible
   apply spectralRadius_le_one_of_forall_eigenvalue_norm_le_one
   intro μ hμ
   obtain ⟨X, hX⟩ := hμ.exists_hasEigenvector
-  exact twistedTransfer_eigenvalue_norm_le_one_of_irreducible A hIrr u hu hNorm μ X
+  exact twistedTransfer_eigenvalue_norm_le_one A u hu hNorm μ X
     hX.2 hX.apply_eq_smul
 
 /-- Equality in the twisted spectral-radius bound is equivalent to a unitary
@@ -127,7 +127,7 @@ theorem twistedTransfer_spectralRadius_eq_one_iff_intertwiner
           (twistedTransfer_eigen_of_virtualUnitary A u V μ hNorm hV hInter), hVne⟩
     have hμspec : μ ∈ spectrum ℂ F :=
       hSpec.symm ▸ Module.End.hasEigenvalue_iff_mem_spectrum.mp hEig
-    apply le_antisymm (twistedTransfer_spectralRadius_le_one_of_irreducible A hIrr u hu hNorm)
+    apply le_antisymm (twistedTransfer_spectralRadius_le_one A u hu hNorm)
     change 1 ≤ spectralRadius ℂ F
     rw [spectralRadius_eq_of_unital]
     have h := le_iSup₂ (f := fun z (_ : z ∈ spectrum ℂ F) => ‖z‖ₑ) μ hμspec
@@ -306,7 +306,7 @@ theorem pureCanonical_twistedTransfer_spectral_lemma
       ev = ν ∧ ∃ c : ℂ, c ≠ 0 ∧ X = c • Y := by
   obtain ⟨hIrr, hPrim⟩ :=
     pureCanonical_isIrreducibleMap_and_isPrimitive A Λ hΛpos hΛfix hNorm hPure
-  exact ⟨twistedTransfer_spectralRadius_le_one_of_irreducible A hIrr u hu hNorm,
+  exact ⟨twistedTransfer_spectralRadius_le_one A u hu hNorm,
     pureCanonical_spectralRadius_eq_one_iff_localSymmetry
       A hIrr u hu Λ hΛpos hΛtr hΛfix hNorm,
     twistedTransfer_peripheral_unique A hIrr hPrim hNorm u hu⟩
@@ -496,7 +496,7 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
   · intro hsym
     by_contra hne
     have hlt := lt_of_le_of_ne
-      (twistedTransfer_spectralRadius_le_one_of_irreducible A hIrr u hu hNorm) hne
+      (twistedTransfer_spectralRadius_le_one A u hu hNorm) hne
     have hgap : Kraus.mixedMapSpectralRadius (rotatePhysical u A) A < 1 := by
       simpa only [Kraus.mixedMapSpectralRadius,
         mixedMapLM_rotatePhysical_eq_twistedTransferMap] using hlt

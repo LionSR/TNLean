@@ -225,7 +225,7 @@ invertible matrix by the Skolem--Noether theorem.
 \end{proof}
 
 \begin{theorem}[Single-block Fundamental Theorem up to a phase]\label{thm:ft_single_phase}
-    \lean{MPSTensor.exists_eq_pow_of_mpv_eq_smul, MPSTensor.unitGaugePhaseEquiv_of_mpv_eq_smul_of_isInjective}
+    \lean{MPSTensor.exists_eq_pow_of_mpv_eq_smul, MPSTensor.exists_gauge_phase_of_mpv_eq_smul_of_isInjective}
     \leanok
     \uses{thm:ft_single,def:gauge_phase_equiv}
     As the single-block case of the Fundamental Theorem of matrix product
@@ -235,7 +235,7 @@ invertible matrix by the Skolem--Noether theorem.
     there is $c_N\in\C$ with $|c_N|=1$ and
     $\ket{V^{(N)}(B)}=c_N\ket{V^{(N)}(A)}$. Then there are $\lambda\in\C$ with
     $|\lambda|=1$ and $X\in\GL_D(\C)$ with $B^i=\lambda\,XA^iX^{-1}$ for
-    all~$i$, and $c_N=\lambda^N$.
+    all~$i$, and $c_N=\lambda^N$ for every $N\ge1$.
 \end{theorem}
 
 \begin{proof}

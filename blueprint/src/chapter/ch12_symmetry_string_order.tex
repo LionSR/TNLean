@@ -472,10 +472,10 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{lemma}[Twisted-transfer eigenvalues have modulus at most one]%
     \label{thm:twisted_transfer_spectral_radius_le_one}
-    \lean{MPSTensor.twistedTransfer_spectralRadius_le_one}
+    \lean{MPSTensor.twistedTransfer_eigenvalue_norm_le_one}
     \leanok
-    \uses{def:twisted_transfer_map,def:injective}
-    Let $A$ be an injective MPS tensor with $\E_A(\Id)=\Id$, and let $u$
+    \uses{def:twisted_transfer_map}
+    Let $A$ be an MPS tensor with $\E_A(\Id)=\Id$, and let $u$
     satisfy $u u^\dagger = \Id$.
     If $\E_u(X) = \lambda X$ for some nonzero $X \in \MN{D}$, then
     $|\lambda| \le 1$.
@@ -483,17 +483,17 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{proof}
     \leanok
-    \uses{lem:unitary_kraus_mixing, lem:twisted_transfer_eq_mixed_transfer, thm:eigenvalue_bound}
+    \uses{lem:unitary_kraus_mixing, lem:twisted_transfer_eq_mixed_transfer}
     By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer} and
     (\ref{eq:symmetry_twisted_mixed_transfer}), the twisted transfer
     map is the mixed transfer operator $F_{A,B_u}$.
     Because $B_u$ is obtained from $A$ by unitary mixing of the Kraus operators,
-    the transfer maps of $A$ and $B_u$ coincide, so the two adjoint channels
-    share a common positive definite fixed point.
-    Gauging both families by that fixed point puts them in a common
-    trace-preserving gauge.
-    Lemma~\ref{thm:eigenvalue_bound} then applies to the mixed transfer
-    operator in that gauge, and similarity preserves the eigenvalue $\lambda$.
+    the transfer maps of $A$ and $B_u$ coincide, so both are unital.
+    Hence the completely positive map with Kraus operators $A^i\oplus B_u^i$
+    is unital, and by the Russo--Dye theorem it is a contraction for the
+    operator norm. It sends the block matrix with the single block $X$ in the
+    upper right corner to the one with the block $\E_u(X)=\lambda X$ there.
+    Since $X\neq0$, $|\lambda|\le1$.
 \end{proof}
 
 \begin{lemma}[Modulus-one twisted eigenvalue implies gauge-phase equivalence]%
