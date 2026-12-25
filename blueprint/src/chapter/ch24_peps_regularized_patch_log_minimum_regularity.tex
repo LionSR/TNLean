@@ -14,7 +14,7 @@ Definition~\ref{def:peps_regularized_patch_objective}, write
     N(r)   & =\min_{x\in\mathcal D}F_x(r),
     \qquad \kappa=\sum_{j=0}^{m-1}a_j.
 \end{align*}
-The minimum is positive and attained. No nesting or commutation is required.
+The minimum is positive and attained.
 The \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L433-L451}{common Lipschitz estimate}
 applies before taking the minimum.
 
@@ -30,7 +30,6 @@ applies before taking the minimum.
     \begin{align*}
         |\log N(s)-\log N(t)|\le K|s-t|.
     \end{align*}
-    Zero weights, repeated regions and the empty product are included.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_patch_uniform_log_radius_derivative,thm:peps_regularized_patch_log_minimum}
@@ -39,6 +38,5 @@ applies before taking the minimum.
     The mean value theorem makes every such branch $K$-Lipschitz.
     The logarithmic minimum is attained. Choosing a minimizing tuple at $t$
     gives $\log N(s)-\log N(t)\le K|s-t|$; interchanging $s$ and $t$
-    gives the reverse inequality. No regularity of the minimizing tuples
-    is needed.
+    gives the reverse inequality.
 \end{proof}

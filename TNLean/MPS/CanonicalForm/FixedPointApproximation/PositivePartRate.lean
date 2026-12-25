@@ -17,7 +17,10 @@ import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import TNLean.Algebra.PowerConvergence
+import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Rate of convergence of the positive part
@@ -106,6 +109,31 @@ theorem exp_neg_div_correlationLength_le_one {γ : ℝ} (hγ0 : 0 ≤ γ) {lam�
   rw [neg_div_correlationLength, Real.exp_le_one_iff]
   exact mul_nonpos_of_nonneg_of_nonpos hγ0 (Real.log_nonpos (norm_nonneg _) hl)
 
+/-- **Blocking divides the correlation length.** `ξ(λ₂ᴸ) = ξ(λ₂)/L`; with
+`norm_le_of_hasEigenvalue_mapLM_block`, blocking `L` sites divides the correlation length by `L`.
+
+arXiv:2307.01696, paragraph "The tree-RG circuit" (line 772): blocking two neighbouring sites
+"halves the correlation length". -/
+theorem correlationLength_pow (lam₂ : ℂ) (L : ℕ) :
+    correlationLength (lam₂ ^ L) = correlationLength lam₂ / L := by
+  simp only [correlationLength, norm_pow, Real.log_pow]
+  rw [div_div, mul_comm]
+
+/-- If `λ₂` bounds the moduli of the eigenvalues of `E_A` other than `1`, then `λ₂ᴸ` bounds
+those of the transfer map `E_Aᴸ` of the tensor blocked over `L ≥ 1` sites. -/
+theorem norm_le_of_hasEigenvalue_mapLM_block (A : MPSTensor d D) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    {L : ℕ} (hL : 0 < L) (μ : ℂ)
+    (hμ : Module.End.HasEigenvalue (Kraus.mapLM (Kraus.block A L)) μ) (hμ1 : μ ≠ 1) :
+    ‖μ‖ ≤ ‖lam₂ ^ L‖ := by
+  rw [Kraus.transferMap_block, Module.End.hasEigenvalue_iff_mem_spectrum,
+    spectrum.map_pow_of_pos _ hL] at hμ
+  obtain ⟨w, hw, rfl⟩ := hμ
+  have hw1 : w ≠ 1 := by rintro rfl; exact hμ1 (one_pow L)
+  rw [norm_pow, norm_pow]
+  exact pow_le_pow_left₀ (norm_nonneg w)
+    (hlam w (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hw) hw1) L
+
 /-- For `0 < γ < 1`, the rate `e^{-γ/ξ} = |λ₂|^γ` strictly exceeds every `a < 1` with
 `a ≤ |λ₂|`. This is where `γ < 1` enters: `|λ₂|^γ > |λ₂|` for `|λ₂| < 1`. -/
 theorem lt_exp_neg_div_correlationLength {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1)
@@ -122,6 +150,24 @@ theorem lt_exp_neg_div_correlationLength {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 
     calc a ≤ ‖lam₂‖ := ha
       _ = Real.exp (Real.log ‖lam₂‖) := (Real.exp_log ht).symm
       _ < Real.exp (γ * Real.log ‖lam₂‖) := Real.exp_lt_exp.2 (by nlinarith)
+
+/-- **Nonzero eigenvalues of `E - |σ⟩⟨1|`.** For a trace-preserving `E`, an eigenvector `X` of
+`E - |σ⟩⟨1|` with eigenvalue `μ ≠ 0` has trace zero and is an eigenvector of `E` with eigenvalue
+`μ`: the traces of the two sides of `(E - |σ⟩⟨1|) X = μ X` give `μ tr X = 0`. -/
+theorem trace_eq_zero_and_eq_smul_of_sub_fixedPointProj_eq_smul
+    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} (hE : IsTracePreservingMap E)
+    {σ : Matrix (Fin D) (Fin D) ℂ} (htr : σ.trace ≠ 0) {μ : ℂ} (hμ : μ ≠ 0)
+    {X : Matrix (Fin D) (Fin D) ℂ} (hX : (E - fixedPointProj σ htr) X = μ • X) :
+    X.trace = 0 ∧ E X = μ • X := by
+  have hP : (fixedPointProj σ htr X).trace = X.trace := by
+    change ((X.trace / σ.trace) • σ).trace = X.trace
+    rw [Matrix.trace_smul, smul_eq_mul, div_mul_cancel₀ _ htr]
+  have ht := congrArg Matrix.trace hX
+  rw [LinearMap.sub_apply, Matrix.trace_sub, hE X, hP, sub_self, Matrix.trace_smul,
+    smul_eq_mul] at ht
+  have h0 : X.trace = 0 := (mul_eq_zero.mp ht.symm).resolve_left hμ
+  have hPX : fixedPointProj σ htr X = 0 := by simp [fixedPointProj, h0]
+  exact ⟨h0, by simpa [hPX] using hX⟩
 
 /-- The eigenvalues of `E_A - |σ⟩⟨1|` for a normal tensor: each has modulus `< 1` and at most
 `|λ₂|` when `λ₂` bounds the moduli of the eigenvalues of `E_A` other than `1`.
@@ -142,24 +188,14 @@ theorem norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj (A : MPSTensor d
   refine ⟨compl_eigenvalue_norm_lt_one_of_primitive_of_irreducible_channel _ hCh hIrr σ hfix hσ0
     htr hN.primitive_transfer z hz, ?_⟩
   obtain ⟨X, hX⟩ := hz.exists_hasEigenvector
-  have hNX := Module.End.mem_eigenspace_iff.mp hX.1
-  have hEX : Kraus.mapLM A X = z • X + fixedPointProj σ htr X := by
-    rw [← sub_eq_iff_eq_add]; exact hNX
-  by_cases htrX : X.trace = 0
-  · have hPX : fixedPointProj σ htr X = 0 := by simp [fixedPointProj, htrX]
-    rw [hPX, add_zero] at hEX
-    refine hlam z (hasEigenvalue_of_eigenvector_eq _ z X hEX hX.2) fun hz1 => hX.2 ?_
-    rw [hz1, one_smul] at hEX
-    exact IsPositiveMap.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
-      hCh.pos hCh.tp hIrr X hEX htrX
-  · have htp := hCh.tp X
-    rw [hEX, Matrix.trace_add, Matrix.trace_smul] at htp
-    have hPtr : (fixedPointProj σ htr X).trace = X.trace := by
-      change ((X.trace / σ.trace) • σ).trace = X.trace
-      rw [Matrix.trace_smul, smul_eq_mul, div_mul_cancel₀ _ htr]
-    rw [hPtr, smul_eq_mul, add_eq_right, mul_eq_zero] at htp
-    rw [htp.resolve_right htrX, norm_zero]
-    exact norm_nonneg _
+  rcases eq_or_ne z 0 with rfl | hz0
+  · rw [norm_zero]; exact norm_nonneg _
+  obtain ⟨htrX, hEX⟩ := trace_eq_zero_and_eq_smul_of_sub_fixedPointProj_eq_smul hCh.tp htr hz0
+    (Module.End.mem_eigenspace_iff.mp hX.1)
+  refine hlam z (hasEigenvalue_of_eigenvector_eq _ z X hEX hX.2) fun hz1 => hX.2 ?_
+  rw [hz1, one_smul] at hEX
+  exact IsPositiveMap.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
+    hCh.pos hCh.tp hIrr X hEX htrX
 
 open scoped Matrix.Norms.L2Operator in
 /-- **Transfer-map gap.** Let `A` be normal in the gauge `∑ᵢ (Aⁱ)† Aⁱ = 1`, `E_A(σ) = σ`,
@@ -196,28 +232,13 @@ theorem exists_norm_transferMap_pow_sub_le (A : MPSTensor d D) (hN : Kraus.IsNor
       hfix hlam (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hz)
     rw [eNorm_lt_coe, ← NNReal.coe_lt_coe, coe_nnNorm]
     exact lt_exp_neg_div_correlationLength hγ0 hγ h1 h2
-  obtain ⟨C₀, hC₀, hgeom⟩ := geometric_apply_bound_of_spectralRadius_lt (Φ N) r hrad
-  let P' := Φ (fixedPointProj σ htr')
-  refine ⟨C₀ + (1 + ‖P'‖), by positivity, fun n X => ?_⟩
-  have hPX : fixedPointProj σ htr' X = X.trace • σ := by
-    change (X.trace / σ.trace) • σ = X.trace • σ
-    rw [htr, div_one]
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [pow_zero, pow_zero, mul_one, one_apply_eq_self, ← hPX]
-    calc ‖X - fixedPointProj σ htr' X‖ ≤ ‖X‖ + ‖P' X‖ := norm_sub_le _ _
-      _ ≤ ‖X‖ + ‖P'‖ * ‖X‖ := by gcongr; exact P'.le_opNorm X
-      _ ≤ (C₀ + (1 + ‖P'‖)) * ‖X‖ := by nlinarith [norm_nonneg X]
-  · have hpow := pow_eq_fixedPointProj_add_compl_pow (E := Kraus.mapLM A) htr' hCh.tp
-      hfix hn
-    calc ‖(Kraus.mapLM A ^ n) X - X.trace • σ‖ = ‖((Φ N) ^ n) X‖ := by
-          rw [hpow, ← hPX, LinearMap.add_apply, add_sub_cancel_left, ← map_pow]; rfl
-      _ ≤ C₀ * (r : ℝ) ^ n * ‖X‖ := hgeom n X
-      _ ≤ (C₀ + (1 + ‖P'‖)) * x ^ n * ‖X‖ := by
-          have : 0 ≤ ‖P'‖ := norm_nonneg _
-          have hr : (r : ℝ) = x := rfl
-          rw [hr]
-          gcongr
-          linarith
+  obtain ⟨C, hC, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt
+    (mul_fixedPointProj htr' hfix) (fixedPointProj_mul htr' hCh.tp)
+    (fixedPointProj_mul_self htr') r hrad
+  refine ⟨C, hC, fun n X => ?_⟩
+  have hPX : fixedPointProj σ htr' X = X.trace • σ := by simp [fixedPointProj, htr]
+  rw [← hPX]
+  exact ContinuousLinearMap.le_of_opNorm_le _ (hbound n) X
 
 /-! ### The positive part approaches the fixed point at rate `e^{-γ q/ξ}` -/
 
@@ -236,21 +257,16 @@ theorem exists_norm_le_of_entry_eq_pow_sub {ι κ : Type*} [Fintype ι] [Fintype
       (∀ a b, G a b = ((E ^ n) (Y a b) - (Y a b).trace • σ) (i a b) (j a b)) →
         ‖G‖ ≤ K * r ^ n := by
   classical
-  obtain ⟨K₂, hK₂, hent⟩ := Matrix.exists_norm_entry_le_mul_l2_opNorm (m := Fin D) (n := Fin D)
-  refine ⟨∑ a, ∑ b, K₂ * C * ‖Y a b‖ * ‖(Matrix.single a b 1 : Matrix ι κ ℂ)‖,
-    by positivity, fun n G hG => ?_⟩
+  refine ⟨∑ a, ∑ b, C * ‖Y a b‖, by positivity, fun n G hG => ?_⟩
   refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun a _ => ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun b _ => ?_
   rw [hG]
-  calc ‖((E ^ n) (Y a b) - (Y a b).trace • σ) (i a b) (j a b)‖ *
-        ‖(Matrix.single a b 1 : Matrix ι κ ℂ)‖
-      ≤ (K₂ * (C * r ^ n * ‖Y a b‖)) * ‖(Matrix.single a b 1 : Matrix ι κ ℂ)‖ := by
-        gcongr
-        exact (hent _ _ _).trans (by gcongr; exact hgap n _)
-    _ = K₂ * C * ‖Y a b‖ * ‖(Matrix.single a b 1 : Matrix ι κ ℂ)‖ * r ^ n := by ring
+  calc ‖((E ^ n) (Y a b) - (Y a b).trace • σ) (i a b) (j a b)‖
+      ≤ C * r ^ n * ‖Y a b‖ := (Matrix.norm_apply_le_l2_opNorm _ _ _).trans (hgap n _)
+    _ = C * ‖Y a b‖ * r ^ n := by ring
 
 /-- The entries of `σᵀ ⊗ 1` are those of the rank-one map `X ↦ Tr(X) σ`, rearranged as in
 `conjTranspose_physicalMatrix_mul_apply`. -/

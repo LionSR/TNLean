@@ -66,7 +66,7 @@ theorem good_sum_splitEta_le_choiceEntropySymbol_planeDomainGraph
     (S : CollarScan ↥Λ I) {k L μ : ℕ}
     (hS : S.SamplingGeometry hT L μ)
     (hm0 : 0 < S.m) (hM : 0 < S.M) (h : History S.K S.m S.M k)
-    (n : ↥Λ ⊕ Bool → ℕ) [∀ v, NeZero (n v)]
+    (n : ↥Λ ⊕ Bool → ℕ)
     (E : EnergyTerms (↥Λ ⊕ Bool) n I)
     (hsupport : ∀ i, E.support i =
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).map

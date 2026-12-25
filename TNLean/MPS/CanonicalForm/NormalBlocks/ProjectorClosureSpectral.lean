@@ -151,54 +151,22 @@ theorem projectorClosure_and_noPeriodicVectors_block_of_reindex_eq_blockDiagonal
       Matrix.submatrix_mul_equiv _ _ _ e _,
       Matrix.sigmaBlockInclusion_isometry,
       Matrix.submatrix_one_equiv]
-  have hint : ∀ i, A i * V = V * B k i := by
-    intro i
-    let C := fun l ↦ Matrix.reindex (blockEquiv l) (blockEquiv l) (B l i)
-    have h := Matrix.blockDiagonal'_mul_sigmaBlockInclusion C k
-    have hleft : A i * V =
-        (Matrix.reindex e e (A i) * E).submatrix e (blockEquiv k) := by
-      simpa only [V, E, Matrix.reindex_apply, Matrix.submatrix_submatrix,
-        Equiv.symm_comp_self, Matrix.submatrix_id_id] using
-        (Matrix.submatrix_mul_equiv (Matrix.reindex e e (A i)) E
-          e e (blockEquiv k))
-    have hright : V * B k i =
-        (E * C k).submatrix e (blockEquiv k) := by
-      simpa only [V, E, C, Matrix.reindex_apply,
-        Matrix.submatrix_submatrix, Equiv.symm_comp_self,
-        Matrix.submatrix_id_id] using
-        (Matrix.submatrix_mul_equiv E (C k) e (blockEquiv k) (blockEquiv k))
-    rw [← hblock i] at h
-    have hpull := congrArg (fun M ↦ M.submatrix e (blockEquiv k)) h
-    exact hleft.trans (hpull.trans hright.symm)
-  have hintStar : ∀ i, Vᴴ * A i = B k i * Vᴴ := by
-    intro i
-    let C := fun l ↦ Matrix.reindex (blockEquiv l) (blockEquiv l) (B l i)
-    have h := Matrix.sigmaBlockInclusion_conjTranspose_mul_blockDiagonal' C k
-    have hleft : Vᴴ * A i =
-        (Eᴴ * Matrix.reindex e e (A i)).submatrix (blockEquiv k) e := by
-      simpa only [V, E, Matrix.reindex_apply, Matrix.conjTranspose_submatrix,
-        Matrix.submatrix_submatrix, Equiv.symm_comp_self,
-        Matrix.submatrix_id_id] using
-        (Matrix.submatrix_mul_equiv Eᴴ (Matrix.reindex e e (A i))
-          (blockEquiv k) e e)
-    have hright : B k i * Vᴴ =
-        (C k * Eᴴ).submatrix (blockEquiv k) e := by
-      simpa only [V, E, C, Matrix.reindex_apply,
-        Matrix.conjTranspose_submatrix, Matrix.submatrix_submatrix,
-        Equiv.symm_comp_self, Matrix.submatrix_id_id] using
-        (Matrix.submatrix_mul_equiv (C k) Eᴴ
-          (blockEquiv k) (blockEquiv k) e)
-    rw [← hblock i] at h
-    have hpull := congrArg (fun M ↦ M.submatrix (blockEquiv k) e) h
-    exact hleft.trans (hpull.trans hright.symm)
-  have hComm : ∀ i, A i * (V * Vᴴ) = (V * Vᴴ) * A i := by
-    intro i
-    calc
-      A i * (V * Vᴴ) = (A i * V) * Vᴴ := (Matrix.mul_assoc _ _ _).symm
-      _ = (V * B k i) * Vᴴ := by rw [hint i]
-      _ = V * (B k i * Vᴴ) := Matrix.mul_assoc _ _ _
-      _ = V * (Vᴴ * A i) := by rw [hintStar i]
-      _ = (V * Vᴴ) * A i := (Matrix.mul_assoc _ _ _).symm
+  have key (M : Matrix (Fin D) (Fin D) ℂ) (N : (l : ι) → Matrix (Fin (dim l)) (Fin (dim l)) ℂ)
+      (h : Matrix.reindex e e M = Matrix.blockDiagonal' fun l ↦
+        Matrix.reindex (blockEquiv l) (blockEquiv l) (N l)) : M * V = V * N k := by
+    have h' := congrArg (fun P ↦ P.submatrix e (blockEquiv k))
+      (Matrix.blockDiagonal'_mul_sigmaBlockInclusion
+        (fun l ↦ Matrix.reindex (blockEquiv l) (blockEquiv l) (N l)) k)
+    rw [← h] at h'
+    simpa [V, E, ← Matrix.submatrix_mul_equiv _ _ _ e _,
+      ← Matrix.submatrix_mul_equiv _ _ _ (blockEquiv k) _, Matrix.submatrix_submatrix] using h'
+  have hint (i : α) : A i * V = V * B k i := key _ (fun l ↦ B l i) (hblock i)
+  have hintStar (i : α) : Vᴴ * A i = B k i * Vᴴ := by
+    simpa using congrArg Matrix.conjTranspose (key (A i)ᴴ (fun l ↦ (B l i)ᴴ) (by
+      simpa [Matrix.blockDiagonal'_conjTranspose] using
+        congrArg Matrix.conjTranspose (hblock i)))
+  have hComm (i : α) : A i * (V * Vᴴ) = (V * Vᴴ) * A i := by
+    rw [← Matrix.mul_assoc, hint, Matrix.mul_assoc, ← hintStar, Matrix.mul_assoc]
   have hcompress : (fun i ↦ Vᴴ * A i * V) = B k := by
     funext i
     rw [Matrix.mul_assoc, hint i, ← Matrix.mul_assoc, hV, Matrix.one_mul]

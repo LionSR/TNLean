@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{A}{mps, blue}
+    \tndeclare{\bar A}{mps, down, blue}
+\end{tntensors}
 \begin{lemma}[Rank of diagonal coefficients across a periodic cut]
     \label{thm:mpo_diagonal_cut_rank}
     \lean{MPOTensor.diagonalCutMatrix,
@@ -7,28 +12,26 @@
     Split a periodic chain into consecutive blocks of lengths $L$ and $R$.
     For words $x\in\{0,\ldots,d-1\}^L$ and
     $y\in\{0,\ldots,d-1\}^R$, set
-    \begin{align}
-        P_{x,y}
-         & =
-        \tr\!\left(M^{x_0x_0}\cdots M^{x_{L-1}x_{L-1}}
-        M^{y_0y_0}\cdots M^{y_{R-1}y_{R-1}}\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[
+P_{x,y}
+= \tn[trace, gap=1.6]{ M : up=x_0, down=x_0 & \cdots & M : up=x_{L-1}, down=x_{L-1} & M : up=y_0, down=y_0 & \cdots & M : up=y_{R-1}, down=y_{R-1} }.
+\]
+    \end{tnmath}
     Then the ordinary complex rank of $P$ satisfies
     $\rank_{\C}P\le D^2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpo_eval_word_append}
-    For each word, write
-    $A_x=M^{x_0x_0}\cdots M^{x_{L-1}x_{L-1}}$ and
-    $B_y=M^{y_0y_0}\cdots M^{y_{R-1}y_{R-1}}$. The identity
-    \begin{align}
-        P_{x,y}
-         & =\tr(A_xB_y)
-        =\sum_{a,b=0}^{D-1}(A_x)_{ab}(B_y)_{ba}
-        \notag
-    \end{align}
-    factors $P$ through the $D^2$-dimensional space indexed by pairs $(a,b)$.
+    Cutting the two bonds between the blocks,
+\begin{tnmath}
+\[
+P_{x,y} = \sum_{a,b=0}^{D-1}\;
+\tn[gap=1.6]{ M : left=a, up=x_0, down=x_0 & \cdots & M : right=b, up=x_{L-1}, down=x_{L-1} }\;
+\tn[gap=1.6]{ M : left=b, up=y_0, down=y_0 & \cdots & M : right=a, up=y_{R-1}, down=y_{R-1} },
+\]
+\end{tnmath}
+which factors $P$ through the $D^2$-dimensional space of pairs $(a,b)$.
 \end{proof}
 
 \begin{lemma}[Rank under scalar extension]
@@ -41,10 +44,8 @@
     $\rank_{L}\!\left((\iota(A_{ij}))_{ij}\right)=\rank_{K}A$.
 \end{lemma}
 \begin{proof}\leanok
-    For every finite selection of columns, the selected columns are linearly
-    independent over $K$ if and only if their scalar extensions are linearly
-    independent over $L$. Selecting a basis from each column space proves the
-    two rank inequalities.
+    A finite selection of columns is linearly independent over $K$ if and only if
+its scalar extension is linearly independent over $L$.
 \end{proof}
 
 The classical mutual information of a joint probability distribution is at most
@@ -64,14 +65,11 @@ the logarithm of the ordinary rank of its matrix of probabilities
     $I(X:Y)_P\leq2\log D$.
 \end{lemma}
 \begin{proof}\leanok
-    Normalization by the nonzero scalar $Z^{-1}$ does not change real rank.
-    Scalar extension does not change rank by
-    Lemma~\ref{thm:matrix_rank_scalar_extension}; hence
-    Lemma~\ref{thm:mpo_diagonal_cut_rank} gives
-    $\rank_{\R}P\leq D^2$.
-    Applying \cite[``Classical mutual information is bounded by ordinary rank'']{QICLean2026Blueprint} gives
-    $I(X:Y)_P\leq\log\rank_{\R}P$, and monotonicity of the
-    logarithm gives the result.
+    Neither the nonzero scalar $Z^{-1}$ nor scalar extension
+(Lemma~\ref{thm:matrix_rank_scalar_extension}) changes the rank, so
+Lemma~\ref{thm:mpo_diagonal_cut_rank} gives $\rank_{\R}P\leq D^2$, and
+$I(X:Y)_P\leq\log\rank_{\R}P$ by
+\cite[``Classical mutual information is bounded by ordinary rank'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{definition}[Normalized diagonal distribution at fixed length]
@@ -102,22 +100,14 @@ the logarithm of the ordinary rank of its matrix of probabilities
     \lean{MPOTensor.diagonalCutMass_eq_trace_re}
     \leanok
     \uses{def:mpo_normalized_diagonal_cut_distribution}
-    For every MPO tensor $M$ and cut lengths $L,R$, the sum of the real parts
-    of the diagonal coefficients satisfies $Z=\re\tr\rho^{(L+R)}(M)$.
+    For every MPO tensor $M$ and cut lengths $L,R$,
+$Z=\re\tr\rho^{(L+R)}(M)$.
 \end{lemma}
 \begin{proof}\leanok
-    Pairing each configuration $\sigma$ on $L+R$ sites with its unique block
-    split $(x,y)$ on $L$ and $R$ sites gives
-    \begin{align}
-        Z
-         & =\sum_{x,y}W_{x,y}
-        =\sum_\sigma\re\rho^{(L+R)}(M)_{\sigma,\sigma}
-        =\re\tr\rho^{(L+R)}(M).
-        \notag
-    \end{align}
+    Each configuration on $L+R$ sites has a unique block split $(x,y)$.
 \end{proof}
 
-\begin{lemma}[Classical estimate for a positive diagonal finite-chain operator]
+\begin{lemma}[Classical estimate for the diagonal of a positive finite-chain operator]
     \label{thm:mpo_diagonal_finite_chain_classical_mutual_information}
     \lean{MPOTensor.diagonalCutMatrix_apply_eq_mpo,
         MPOTensor.diagonalCutRealMatrix_map_ofReal_of_posSemidef,
@@ -126,8 +116,8 @@ the logarithm of the ordinary rank of its matrix of probabilities
         MPOTensor.diagonalFiniteChain_classicalMutualInformation_le_two_log}
     \leanok
     \uses{def:mpo_normalized_diagonal_cut_distribution,thm:mpo_diagonal_cut_rank}
-    Suppose that $\rho^{(L+R)}(M)$ is diagonal and positive
-    semidefinite, and that $Z>0$. Then $W_{x,y}\geq0$, the scalar extension of
+    Suppose that $\rho^{(L+R)}(M)$ is positive semidefinite and
+    that $Z>0$. Then $W_{x,y}\geq0$, the scalar extension of
     $W$ to $\C$ is the diagonal cut matrix of
     Lemma~\ref{thm:mpo_diagonal_cut_rank}, and $\widehat P$ is a joint
     probability distribution. Its classical mutual information satisfies
@@ -136,37 +126,27 @@ the logarithm of the ordinary rank of its matrix of probabilities
 \begin{proof}\leanok
     \uses{thm:mpo_diagonal_cut_classical_mutual_information}
     Positive semidefiniteness makes every diagonal entry real and non-negative,
-    so $W_{x,y}\geq0$ and its scalar extension recovers the complex diagonal
-    cut matrix. Since $Z$ is the sum of the entries of $W$,
-    $\sum_{x,y}\widehat P_{x,y}
-        =Z^{-1}\sum_{x,y}W_{x,y}=1$.
-    Thus $\widehat P$ is a joint probability distribution. Diagonality says
-    that these coefficients constitute the full classical finite-chain state,
-    and Lemma~\ref{thm:mpo_diagonal_cut_classical_mutual_information} gives
-    the bound.
+    so $W_{x,y}\geq0$ and its scalar extension is the complex diagonal
+cut matrix. The entries of $\widehat P$ sum to $Z^{-1}Z=1$, and
+    Lemma~\ref{thm:mpo_diagonal_cut_classical_mutual_information} gives the
+    bound.
 \end{proof}
 
-\begin{corollary}[Classical estimate for a diagonal matrix product density operator]
+\begin{corollary}[Classical estimate for the diagonal of a matrix product density operator]
     \label{cor:mpo_diagonal_classical_mutual_information}
     \lean{MPOTensor.diagonalMPDO_classicalMutualInformation_le_two_log}
     \leanok
-    Let $M$ generate diagonal positive semidefinite operators
-    at every positive chain length. If $L+R>0$ and the trace at length $L+R$
-    is positive, then the classical mutual information of its normalized
-    diagonal coefficients satisfies $I(X:Y)\leq2\log D$.
+    Let $M$ generate positive semidefinite operators at every
+    positive chain length. If $L+R>0$ and the trace at length $L+R$ is
+    positive, then the classical mutual information of its normalized diagonal
+    coefficients satisfies $I(X:Y)\leq2\log D$. If $M$ is globally diagonal,
+    these coefficients are the whole chain state.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:mpo_diagonal_finite_chain_classical_mutual_information,lem:mpo_diagonal_cut_mass_trace}
-    Global diagonality and positivity give the fixed-length hypotheses of
-    Lemma~\ref{thm:mpo_diagonal_finite_chain_classical_mutual_information}.
-    Since the chain operator is diagonal,
-    \begin{align}
-        Z
-         & =\sum_{x,y}W_{x,y}
-        =\re\tr\rho^{(L+R)}(M),
-        \notag
-    \end{align}
-    so the trace positivity hypothesis gives the required normalization.
+    Global positivity gives the fixed-length positivity hypothesis of
+    Lemma~\ref{thm:mpo_diagonal_finite_chain_classical_mutual_information}, and
+$Z=\re\tr\rho^{(L+R)}(M)>0$ by Lemma~\ref{lem:mpo_diagonal_cut_mass_trace}.
 \end{proof}
 
 
@@ -181,40 +161,19 @@ the logarithm of the ordinary rank of its matrix of probabilities
     \uses{def:mutual_info_chain}
     Let $M$ be an MPO tensor of operator bond dimension $D$, and let
     $N=L+K$. Opening the two virtual bonds at the consecutive cut gives
-    \begin{align}
-        \sigma^{(N)}_{L:K}
-         & =\sum_{a,b=0}^{D-1} X_{ab}\otimes Y_{ab},
-        \notag
-    \end{align}
-    and
-    \begin{align}
-        \operatorname{OSR}(\sigma^{(N)}_{L:K}) & \leq D^2.
-        \notag
-    \end{align}
-    For left-block words $x,x'$ and right-block words $y,y'$, the factors are
-    \begin{align}
-        (X_{ab})_{x,x'}
-         & =\tr[\rho^{(N)}(M)]^{-1}
-        \bigl(M^{x_0x'_0}\cdots M^{x_{L-1}x'_{L-1}}\bigr)_{ab},
-        \notag
-    \end{align}
-    and
-    \begin{align}
-        (Y_{ab})_{y,y'}
-         & =\bigl(M^{y_0y'_0}\cdots M^{y_{K-1}y'_{K-1}}\bigr)_{ba}.
-        \notag
-    \end{align}
-    This decomposes $\sigma^{(N)}_{L:K}$ via the trace identity
-    $\tr(AB)=\sum_{a,b}A_{ab}B_{ba}$ with the normalization scalar absorbed into
-    the left factor, formalizing the two-virtual-boundary factorization in
-    \cite[Proposition~4.5]{Cirac2016MPDO_arXiv}.
+    \begin{tnmath}
+        \[ \sigma^{(N)}_{L:K} = \sum_{a,b=0}^{D-1} X_{ab}\otimes Y_{ab}
+            = \frac1{\tr[\rho^{(N)}(M)]}\sum_{a,b=0}^{D-1}\;\tn{ M : left=a & \cdots & M : right=b }\otimes\tn{ M : left=b & \cdots & M : right=a } \]
+    \end{tnmath}
+with $X_{ab}$ on the first $L$ sites, the scalar included, and $Y_{ab}$ on
+the last $K$. Hence $\operatorname{OSR}(\sigma^{(N)}_{L:K})\leq D^2$. This is
+the two-virtual-boundary factorization in
+\cite[Proposition~4.5]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Split each closed virtual word into its left and right products. Expanding
-    the trace over the two exposed virtual indices gives the displayed sum of
-    $D^2$ product matrices. The minimality property of the operator-Schmidt
-    rank then bounds it by the number of displayed terms.
+    The sum has $D^2$ product terms, and the operator-Schmidt rank is the minimal
+number of such terms.
 \end{proof}
 
 The mutual information of a bipartite density operator is at most the logarithm
@@ -238,28 +197,19 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     Let $M$ be an MPO tensor of operator bond dimension $D$. Fix a chain of
     length $N$ and a cut with $0\leq L\leq N$. If the corresponding
     finite-chain operator is positive semidefinite and has nonzero trace, then
-    \begin{align}
-        I_L^{(N)} & \leq 2\log D.
-        \notag
-    \end{align}
-    The bound holds for all cuts $0\leq L\leq N$ without assuming local
-    purification or canonical form.
+$I_L^{(N)}\leq 2\log D$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mutual_info_chain,thm:mpdo_periodic_cut_operator_schmidt_rank}
-    Reindexing the normalized chain operator across the consecutive cut preserves
-    its unit trace and positivity, yielding
-    \begin{align}
-        I_L^{(N)}
-         & \leq \log\operatorname{OSR}(\sigma^{(N)}_{L:N-L})
-        \leq \log D^2
-        =2\log D.
-        \notag
-    \end{align}
-    Nonzero trace makes the normalized operator nonzero, so its
-    operator-Schmidt rank is positive. If $D=0$, then every finite-chain trace
-    vanishes. Hence $D>0$, which justifies the last logarithmic identity.
+    The normalized operator is nonzero, so its operator-Schmidt rank is positive,
+and $D>0$ since for $D=0$ every finite-chain trace vanishes. Hence
+\[
+I_L^{(N)}
+\leq \log\operatorname{OSR}(\sigma^{(N)}_{L:N-L})
+\leq \log D^2
+=2\log D.
+\]
 \end{proof}
 
 \begin{lemma}[Finite-chain mutual-information estimate for matrix product density operators]
@@ -270,19 +220,14 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     As invoked in \cite[Proposition~4.5]{Cirac2016MPDO_arXiv}, let $M$ be a
     matrix product density operator of operator bond dimension $D$. For every
     positive chain length $N$, every cut $0\leq L\leq N$, and every nonzero
-    finite-chain trace,
-    \begin{align}
-        I_L^{(N)} & \leq 4\log D.
-        \notag
-    \end{align}
+    finite-chain trace, $I_L^{(N)}\leq 4\log D$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpdo,thm:mpdo_finite_chain_mutual_information_two_log}
-    Global positivity gives positivity at the chosen positive chain
-    length, so Lemma~\ref{thm:mpdo_finite_chain_mutual_information_two_log}
-    gives $I_L^{(N)}\leq 2\log D$, and the same nonzero-trace argument gives
-    $D>0$, hence $0\leq\log D$ and $2\log D\leq4\log D$.
+    Lemma~\ref{thm:mpdo_finite_chain_mutual_information_two_log}
+gives $I_L^{(N)}\leq 2\log D$, and $D>0$ by the nonzero trace, so
+$2\log D\leq4\log D$.
 \end{proof}
 
 \begin{remark}[Boundedness of mutual information]
@@ -290,35 +235,23 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     uniform estimate $I_L\leq4\log D$ for every MPDO, referencing the
     purification of local completely positive maps \cite{Wolf2008AreaLaws}.
     For such maps, data processing and the pure-state boundary estimate yield
-    \begin{align}
-        I(A:B)_{\rho}
-         & \leq I(A:B)_{\ketbra{\Psi}{\Psi}}
-        =2S(A)_{\ketbra{\Psi}{\Psi}}
-        \leq2\lvert\partial A\rvert\log D = 4\log D.
-        \notag
-    \end{align}
-    General positive MPOs need not admit such a local purification.
-
-    The two virtual bonds bound the operator-Schmidt rank by $D^2$
-    \cite[``Coefficient-space characterization of operator-Schmidt rank'']{QICLean2026Blueprint},
-    even though the ordinary rank of a marginal can grow exponentially (for
-    instance, a product of full-rank single-site density matrices has
-    $\rank(\rho_L)=(\rank q)^L$ while $I_L=0$).
-
-    Lemma~\ref{thm:mpdo_finite_chain_mutual_information_two_log} provides the
-    uniform bound $I_L^{(N)}\leq2\log D$ whenever the finite-chain operator is
-    positive semidefinite with positive trace. For diagonal states,
-    Lemma~\ref{thm:mpo_diagonal_finite_chain_classical_mutual_information}
-    gives an independent verification.
-
-    While the finite-chain bound $I_L^{(N)}\leq 2\log D$ holds uniformly, the
-    iterated thermodynamic limit in \cite[Proposition~4.5]{Cirac2016MPDO_arXiv}
-    can fail, as demonstrated by Lemma~\ref{thm:parity_mpdo_no_thermodynamic_limit}
-    and documented in \cite{gap:cpgsv17_mpdo_mutual_information_bound}.
-    The channel-image case is treated in
-    Lemma~\ref{thm:local_channel_image_mutual_info_bound}, pure states in
-    Lemma~\ref{prop:pure_mutual_info_bound}, and locally purified states
-    in Lemma~\ref{thm:lpdo_mutual_info_bound}.
+    \[
+I(A:B)_{\rho}
+\leq I(A:B)_{\ketbra{\Psi}{\Psi}}
+=2S(A)_{\ketbra{\Psi}{\Psi}}
+\leq2\lvert\partial A\rvert\log D = 4\log D
+\]
+(Lemmas~\ref{thm:local_channel_image_mutual_info_bound},
+\ref{prop:pure_mutual_info_bound} and~\ref{thm:lpdo_mutual_info_bound}).
+General positive MPOs need not admit such a local purification, but their
+two virtual bonds bound the operator-Schmidt rank by $D^2$
+\cite[``Coefficient-space characterization of operator-Schmidt rank'']{QICLean2026Blueprint}.
+The ordinary rank of a marginal can grow exponentially: a product of
+full-rank single-site density matrices $q$ has
+$\rank(\rho_L)=(\rank q)^L$ while $I_L=0$.
+The iterated thermodynamic limit in \cite[Proposition~4.5]{Cirac2016MPDO_arXiv}
+can fail (Lemma~\ref{thm:parity_mpdo_no_thermodynamic_limit} and
+\cite{gap:cpgsv17_mpdo_mutual_information_bound}).
 \end{remark}
 
 \begin{definition}[Block entropy and area-law saturation for pure states]
@@ -327,15 +260,16 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     \leanok
     \uses{def:mps_tensor}
     For an MPS tensor $A$, a system size $N$, and a block length $L\le N$, let
-    \begin{align}
-        \sigma^{(N)}(A)
-         & =
-        \frac{\ketbra{V^{(N)}(A)}{V^{(N)}(A)}}{\|V^{(N)}(A)\|^2},
-        \notag                                    \\
-        \rho_L^{(N)}(A)
-         & =\tr_{N\setminus L}\![\sigma^{(N)}(A)]
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \sigma^{(N)}(A)
+             & = \frac{\ketbra{V^{(N)}(A)}{V^{(N)}(A)}}{\|V^{(N)}(A)\|^2}, \\
+            \rho_L^{(N)}(A)
+             & = \tr_{N\setminus L}\![\sigma^{(N)}(A)]
+            = \frac1{\|V^{(N)}(A)\|^2}\;\tn[trace]{ A & \cdots & A & A : up=none, down & \cdots & A : up=none, down \\ \bar A & \cdots & \bar A & \bar A : down=none, up & \cdots & \bar A : down=none, up \\
+                "$L$" : brace, below \on (1,1)..(3,1) \\ "$N-L$" : brace, below \on (4,1)..(6,1) }
+        \end{align*}
+    \end{tnmath}
     denote the normalized state and the reduced state of the first $L$ spins,
     with $\sigma^{(N)}(A)=0$ if $V^{(N)}(A)=0$.
     With the $L$-block entropy $S_L^{(N)}(A)=S(\rho_L^{(N)}(A))$, the tensor
@@ -359,28 +293,21 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     \lean{mpo_doubledTensor}
     \leanok
     \uses{def:mps_tensor,def:mpo_family,def:doubled_tensor}
-    In the single-ancilla case of the purification picture of
-    \cite{Cirac2016MPDO_arXiv}, which lets the MPDO block-entropy theory apply
-    to pure-state block entropies, the pure-state operator
-    $\ketbra{V^{(N)}(A)}{V^{(N)}(A)}$ of an MPS tensor $A$ equals the MPDO
-    generated by $M^{ij}=A^i\otimes\overline{A^j}$ on a bond space of
-    dimension $D^2$:
-    \begin{align}
-        \rho^{(N)}(A\otimes\bar A)
-         & =\ketbra{V^{(N)}(A)}{V^{(N)}(A)}.
-        \notag
-    \end{align}
+    In the single-ancilla case of the purifications of
+\cite{Cirac2016MPDO_arXiv}, the pure state of an MPS tensor $A$ is the MPDO
+generated by $M^{ij}=A^i\otimes\overline{A^j}$ on a bond space of
+dimension $D^2$:
+    \begin{tnmath}
+        \[ \rho^{(N)}(A\otimes\bar A)
+            = \tn[trace]{ M & \cdots & M }
+            = \tn[trace]{ A & \cdots & A \\ \bar A & \cdots & \bar A }
+            = \ketbra{V^{(N)}(A)}{V^{(N)}(A)}. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The word evaluation of the doubled tensor is the Kronecker product of the
-    word evaluation of $A$ and its conjugate,
-    $M^{\sigma,\tau}=A^\sigma\otimes\overline{A^\tau}$,
-    so its trace factors as
-    $\tr(M^{\sigma,\tau})
-        =\tr(A^\sigma) \overline{\tr(A^\tau)}
-        =\overline{V^{(N)}(A)_\tau}\,V^{(N)}(A)_\sigma$,
-    the corresponding matrix element of
-    $\ketbra{V^{(N)}(A)}{V^{(N)}(A)}$.
+    The two rows of the ring are disjoint:
+$\tr(M^{\sigma,\tau})
+=\tr(A^\sigma)\,\overline{\tr(A^\tau)}$.
 \end{proof}
 
 \begin{lemma}[Block entropy of the purification tensor]
@@ -395,33 +322,9 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
 \end{lemma}
 \begin{proof}\leanok
     Lemma~\ref{lem:mpo_doubled} gives
-    $\rho^{(N)}(M)=\ketbra{V^{(N)}(A)}{V^{(N)}(A)}$, hence
-    \begin{align}
-        \sigma^{(N)}(M)
-         & =
-        \frac{\rho^{(N)}(M)}{\tr[\rho^{(N)}(M)]}
-        =
-        \frac{\ketbra{V^{(N)}(A)}{V^{(N)}(A)}}{\|V^{(N)}(A)\|^2}
-        =
-        \sigma^{(N)}(A).
-        \notag
-    \end{align}
-    Therefore the reduced block states agree:
-    \begin{align}
-        \rho_L^{(N)}(M)
-         & =
-        \tr_{N\setminus L}\![\sigma^{(N)}(M)]
-        =
-        \tr_{N\setminus L}\![\sigma^{(N)}(A)]
-        =
-        \rho_L^{(N)}(A).
-        \notag
-    \end{align}
-    Thus
-    $S_L^{(N)}(M)
-        =S(\rho_L^{(N)}(M))
-        =S(\rho_L^{(N)}(A))
-        =S_L^{(N)}(A)$.
+    $\rho^{(N)}(M)=\ketbra{V^{(N)}(A)}{V^{(N)}(A)}$, whose trace is
+$\|V^{(N)}(A)\|^2$. Hence $\sigma^{(N)}(M)=\sigma^{(N)}(A)$ and the reduced
+block states agree.
 \end{proof}
 
 \begin{lemma}[Schmidt symmetry of the block entropy]\label{lem:schmidt_symmetry}
@@ -471,67 +374,27 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     \leanok
     \uses{def:transfer_map}
     Let $A$ be an MPS tensor of bond dimension $D$. For a length-$\ell$
-    configuration $\sigma$ and a length-$m$ configuration $\tau$, write the
-    operator-Schmidt factors as
-    \begin{align}
-        (L_\ell)_{\sigma,(a_1,a_2)}
-         & =(A^\sigma)_{a_1a_2},
-        \notag                   \\
-        (R_m)_{(p_1,p_2),\tau}
-         & =(A^\tau)_{p_2p_1}.
-        \notag
-    \end{align}
-    The $D^2\times D^2$ Gram matrix of the left factor equals the $\ell$-fold
-    transfer map evaluated on a matrix unit:
-    \begin{align}
-        (L_\ell^\dagger L_\ell)_{(a_1,a_2),(b_1,b_2)}
-         & =
-        \sum_{\sigma}\overline{(A^\sigma)_{a_1a_2}}
-        (A^\sigma)_{b_1b_2}
-        \notag \\
-         & =
-        (\E_A^{\,\ell}(\ketbra{b_2}{a_2}))_{b_1,a_1},
-        \notag
-    \end{align}
-    where the sum runs over length-$\ell$ configurations $\sigma$. The Gram of
-    the right factor $R_m$ of an $m$-spin complement satisfies the bond-swapped
-    identity
-    \begin{align}
-        (R_mR_m^\dagger)_{(p_1,p_2),(q_1,q_2)}
-         & =
-        \sum_{\tau}(A^\tau)_{p_2p_1}
-        \overline{(A^\tau)_{q_2q_1}}
-        \notag \\
-         & =
-        (\E_A^{\,m}(\ketbra{p_1}{q_1}))_{p_2,q_2},
-        \notag
-    \end{align}
-    where the sum runs over length-$m$ configurations $\tau$.
+    configuration $\sigma$ and a length-$m$ configuration $\tau$, put
+$(L_\ell)_{\sigma,(a_1,a_2)}=(A^\sigma)_{a_1a_2}$ and
+$(R_m)_{(p_1,p_2),\tau}=(A^\tau)_{p_2p_1}$.
+The Gram matrices of the two factors are transfer-map powers:
+\begin{tnmath}
+\begin{align*}
+(L_\ell^\dagger L_\ell)_{(a_1,a_2),(b_1,b_2)}
+& = \tn{ A : left=b_1, up=none, down & \cdots & A : right=b_2, up=none, down \\ \bar A : left=a_1, down=none, up & \cdots & \bar A : right=a_2, down=none, up }
+= (\E_A^{\,\ell}(\ketbra{b_2}{a_2}))_{b_1,a_1}, \\
+(R_mR_m^\dagger)_{(p_1,p_2),(q_1,q_2)}
+& = \tn{ A : left=p_2, up=none, down & \cdots & A : right=p_1, up=none, down \\ \bar A : left=q_2, down=none, up & \cdots & \bar A : right=q_1, down=none, up }
+= (\E_A^{\,m}(\ketbra{p_1}{q_1}))_{p_2,q_2}.
+\end{align*}
+\end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The left Gram entry is
-    $\sum_\sigma\overline{(A^\sigma)_{a_1a_2}}(A^\sigma)_{b_1b_2}$
-    by definition of $L_\ell$. Expanding
-    \begin{align}
-        \E_A^{\,\ell}(\ketbra{b_2}{a_2})
-         & =
-        \sum_\sigma
-        A^\sigma\ketbra{b_2}{a_2}(A^\sigma)^\dagger
-        \notag
-    \end{align}
-    and reading off the $(b_1,a_1)$ entry gives the same sum, since
-    \begin{align}
-        \bigl(      A^\sigma\ketbra{b_2}{a_2}(A^\sigma)^\dagger
-        \bigr)_{b_1,a_1}
-         & =
-        (A^\sigma)_{b_1b_2}
-        \overline{(A^\sigma)_{a_1a_2}}.
-        \notag
-    \end{align}
-    The right-factor formula is the same expansion with the two boundary bonds
-    interchanged: the $(p,q)$ entry of $R_mR_m^\dagger$ is
-    $\sum_\tau(A^\tau)_{p_2p_1}\overline{(A^\tau)_{q_2q_1}}$, which is the
-    $(p_2,q_2)$ entry of $\E_A^{\,m}(\ketbra{p_1}{q_1})$.
+    The wires between the rows are the sums
+$\sum_\sigma(A^\sigma)_{b_1b_2}\overline{(A^\sigma)_{a_1a_2}}$ and
+$\sum_\tau(A^\tau)_{p_2p_1}\overline{(A^\tau)_{q_2q_1}}$ of the Gram matrices.
+Read from the right, each column applies $\E_A$ once to the matrix unit that
+the right ends fix.
 \end{proof}
 
 \begin{lemma}[RFP collapse of the operator-Schmidt Grams]
@@ -541,20 +404,17 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     \leanok
     \uses{def:mps_transfer_idempotence,lem:schmidt_gram_transfer_power}
     Let $A$ be a renormalization fixed point. For every $L\ge1$ and
-    $m\ge1$, the operator-Schmidt Grams of the $L$-block and of the
-    $m$-site complement are the one-site Grams:
-    \begin{align}
-        L_L^\dagger L_L & =L_1^\dagger L_1,
-        \notag                              \\
-        R_mR_m^\dagger  & =R_1R_1^\dagger.
-        \notag
-    \end{align}
+    $m\ge1$, $L_L^\dagger L_L=L_1^\dagger L_1$ and
+$R_mR_m^\dagger=R_1R_1^\dagger$.
 \end{lemma}
 \begin{proof}\leanok
-    By definition, a renormalization fixed point satisfies
-    $\E_A^{\,2}=\E_A$, so $\E_A^{\,k}=\E_A$ for
-    every $k\ge1$. Applying Lemma~\ref{lem:schmidt_gram_transfer_power} to the
-    left and right Gram entries gives the two displayed identities.
+    A renormalization fixed point satisfies $\E_A^{\,2}=\E_A$, so for every
+number of columns
+\begin{tnmath}
+        \[ \tn{ A : up=none, down & \cdots & A : up=none, down \\ \bar A : down=none, up & \cdots & \bar A : down=none, up }
+            = \tn{ A : up=none, down \\ \bar A : down=none, up } \]
+    \end{tnmath}
+    and Lemma~\ref{lem:schmidt_gram_transfer_power} applies.
 \end{proof}
 
 \begin{lemma}[Pure block entropy as a bond-environment charpoly sum]
@@ -576,21 +436,11 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     The roots are counted with algebraic multiplicity.
 \end{lemma}
 \begin{proof}\leanok
-    The reduced block state has the exact factorization
-    \begin{align}
-        \rho_L^{(N)}(A)
-         & =
-        c\,L_L(R_mR_m^\dagger)L_L^\dagger.
-        \notag
-    \end{align}
-    Cyclic invariance of the charpoly-root entropy sum gives
-    \begin{align}
-        S(c\,L_L(R_mR_m^\dagger)L_L^\dagger)
-         & =
-        S(c\,(R_mR_m^\dagger)(L_L^\dagger L_L)),
-        \notag
-    \end{align}
-    which is the displayed formula.
+    Opening the two bonds at the ends of the block in the picture of
+    $\rho_L^{(N)}(A)$ gives
+$\rho_L^{(N)}(A)=c\,L_L(R_mR_m^\dagger)L_L^\dagger$, whose charpoly-root
+entropy sum is that of $c\,(R_mR_m^\dagger)(L_L^\dagger L_L)$ by cyclic
+invariance.
 \end{proof}
 
 \begin{theorem}[A renormalization fixed point saturates the area law]
@@ -602,53 +452,25 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     area law: for every chain length $N$ and every block length
     $1\le L<\lfloor N/2\rfloor$, the pure-state block entropy is constant in the
     block size, $S_L^{(N)}(A)=S_{L+1}^{(N)}(A)$.
-    This strengthens \cite[Proposition~3.14, lines~606--608]{Cirac2016MPDO_arXiv}
-    by deducing area-law saturation from transfer-map idempotence alone, without
-    assuming canonical form.
+    This strengthens \cite[Proposition~3.14, lines~606--608]{Cirac2016MPDO_arXiv}, which assumes
+canonical form.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:pure_block_entropy_env_charpoly,lem:rfp_schmidt_gram_collapse}
-    Write $c=(\tr\rho^{(N)})^{-1}$. Lemma~\ref{lem:pure_block_entropy_env_charpoly}
-    computes the entropy from the bond environment:
-    \begin{align}
-        S_L^{(N)}(A)
-         & =
-        \sum_{\lambda\in
-            \operatorname{roots}\chi_{c\,(R_{N-L}R_{N-L}^\dagger)
-                (L_L^\dagger L_L)}}
-        -\re(\lambda)\log\re(\lambda).
-        \notag
-    \end{align}
-    Since $1\le L<\lfloor N/2\rfloor$, the four lengths
+    By Lemma~\ref{lem:pure_block_entropy_env_charpoly}, $S_L^{(N)}(A)$ is
+determined by the bond environment
+$(R_{N-L}R_{N-L}^\dagger)(L_L^\dagger L_L)$ and a scalar that depends only on
+$N$. Since $1\le L<\lfloor N/2\rfloor$, the four lengths
     $L$, $L+1$, $N-L$, and $N-(L+1)$ are positive.
     Lemma~\ref{lem:rfp_schmidt_gram_collapse} gives
-    \begin{align}
-        L_L^\dagger L_L
-         & =L_1^\dagger L_1,
-        \notag               \\
-        L_{L+1}^\dagger L_{L+1}
-         & =L_1^\dagger L_1,
-        \notag               \\
-        R_{N-L}R_{N-L}^\dagger
-         & =R_1R_1^\dagger,
-        \notag               \\
-        R_{N-(L+1)}R_{N-(L+1)}^\dagger
-         & =R_1R_1^\dagger.
-        \notag
-    \end{align}
-    Therefore the two bond environments agree:
-    \begin{align}
-        (R_{N-L}R_{N-L}^\dagger)(L_L^\dagger L_L)
-         & =
-        (R_1R_1^\dagger)(L_1^\dagger L_1)
-        \notag \\
-         & =
-        (R_{N-(L+1)}R_{N-(L+1)}^\dagger)
-        (L_{L+1}^\dagger L_{L+1}).
-        \notag
-    \end{align}
-    The scalar $c$ depends only on $N$, so the two charpoly-root entropy sums
-    are equal. Hence $S_L^{(N)}(A)=S_{L+1}^{(N)}(A)$.
+\[
+(R_{N-L}R_{N-L}^\dagger)(L_L^\dagger L_L)
+=
+(R_1R_1^\dagger)(L_1^\dagger L_1)
+=
+(R_{N-(L+1)}R_{N-(L+1)}^\dagger)
+(L_{L+1}^\dagger L_{L+1}).
+\]
 \end{proof}
 
 \begin{corollary}[A renormalization fixed point has a constant block-entropy chain]
@@ -656,25 +478,17 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     \lean{MPSTensor.pureBlockEntropy_eq_of_isTransferIdempotent}
     \leanok
     \uses{thm:rfp-saturates-area-law,lem:pure_sal_const}
-    As the constant-entropy consequence of area-law saturation
-    \cite[Definition~3.13, line~600]{Cirac2016MPDO_arXiv} for fixed points, if an
-    MPS tensor $A$ is a renormalization fixed point, then all block entropies
-    in the range $1\le L\le\lfloor N/2\rfloor$ coincide:
-    \begin{align}
-        S_1^{(N)}(A)
-         & =S_2^{(N)}(A)
-        =\cdots
-        =S_{\lfloor N/2\rfloor}^{(N)}(A).
-        \notag
-    \end{align}
+    If an MPS tensor $A$ is a renormalization fixed point, then
+\cite[Definition~3.13, line~600]{Cirac2016MPDO_arXiv}
+\[
+S_1^{(N)}(A)=S_2^{(N)}(A)=\cdots
+=S_{\lfloor N/2\rfloor}^{(N)}(A).
+\]
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:rfp-saturates-area-law,lem:pure_sal_const}
-    The fixed point saturates the area law
-    (Theorem~\ref{thm:rfp-saturates-area-law}), so by the telescoping of
-    saturation (Lemma~\ref{lem:pure_sal_const}) the block entropies at any two
-    lengths $1\le L,L'\le\lfloor N/2\rfloor$ agree:
-    $S_L^{(N)}(A)=S_{L'}^{(N)}(A)$.
+    Theorem~\ref{thm:rfp-saturates-area-law} and
+Lemma~\ref{lem:pure_sal_const}.
 \end{proof}
 
 \begin{lemma}[Operator-Schmidt rank bound]\label{lem:operator_schmidt_rank}
@@ -685,20 +499,42 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
 \end{lemma}
 \begin{proof}\leanok
     The reduced state is $\rho_L\propto WW^\dagger$, where the amplitude matrix
+    \begin{tnmath}
+        \begin{align*}
+            W(u,w)
+             & = \bra{u\,w}V^{(N)}(A)\rangle
+= \tn[trace]{ A : up=u_1 & \cdots & A : up=u_L & A : up=w_1 & \cdots & A : up=w_{N-L} } \\
+             & = \sum_{a,b=1}^{D}\;\tn{ A : left=a, up=u_1 & \cdots & A : right=b, up=u_L }\;\tn{ A : left=b, up=w_1 & \cdots & A : right=a, up=w_{N-L} }
+        \end{align*}
+    \end{tnmath}
+    factors through the $D^2$ pairs $(a,b)$, so
+$\rank\rho_L\leq\rank W\leq D^2$.
+\end{proof}
+
+\begin{theorem}[Support of the reduced states of an injective tensor]%
+    \label{thm:reduced_pure_block_state_support}
+    \lean{MPSTensor.range_reducedPureBlockState,
+        MPSTensor.range_reducedPureBlockState_of_isInjective}
+    \leanok
+    \uses{def:pure_sal,def:ground_space_parent,def:injective}
+    Let $L\leq N$ and suppose that the products of $N-L$ matrices of $A$ span
+    $\MN{D}$. This holds for injective $A$ and $L<N$. Then the range of the reduced
+    state $\rho_L^{(N)}(A)$ is the whole space
     \begin{align}
-        W(u,w)
-         & =
-        \bra{u\,w}V^{(N)}(A)\rangle
-        =
-        \tr\!\bigl(      A^{u_1}\cdots A^{u_L}
-        A^{w_1}\cdots A^{w_{N-L}}
-        \bigr)
+        \mathcal S_L=\Bigl\{\sum_{i_1,\ldots,i_L}
+        \tr(A^{i_1}\cdots A^{i_L}X)\ket{i_1\cdots i_L}:X\in\MN{D}\Bigr\}
         \notag
     \end{align}
-    factors through the two bond pairs cut by the block boundary. Writing the
-    trace as a sum over the bond index pair
-    $(a,b)\in\{1,\ldots,D\}^2$ exhibits $W=L'R'$ with $L'$ having $D^2$
-    columns, so $\rank\rho_L\leq\rank W\leq D^2$.
+    \cite[Section~3]{Schuch2010PEPS}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:operator_schmidt_rank}
+    Let $W$ be the amplitude matrix of Lemma~\ref{lem:operator_schmidt_rank}. It
+    maps $w$ to the vector of $\mathcal S_L$ with $X=\sum_\tau w_\tau A^{\tau}$,
+    and by hypothesis every $X$ is of this form, so the range of $W$ is
+    $\mathcal S_L$. The ranges of $WW^\dagger$ and $W$ agree, and
+    $\rho_L^{(N)}(A)$ is a nonzero multiple of $WW^\dagger$ unless $W=0$, when
+    both spaces are zero.
 \end{proof}
 
 \begin{lemma}[The reduced pure block state is a density matrix]
@@ -711,9 +547,8 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     semidefinite and has unit trace.
 \end{lemma}
 \begin{proof}\leanok
-    Positive semidefiniteness is preserved by the partial trace of the positive
-    semidefinite normalized pure state, and the partial trace preserves the trace,
-    which the normalization fixes to one.
+    The partial trace preserves positive semidefiniteness and the trace, which the
+normalization fixes to one.
 \end{proof}
 
 \begin{lemma}[Pure-state area-law upper bound]\label{prop:pure_area_upper}
@@ -724,8 +559,7 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     Let $A$ be an MPS tensor of bond dimension $D$ with
     $V^{(N)}(A)\neq0$; in particular $D\geq1$. For every block length $L\le N$,
     $S_L^{(N)}(A)\leq2\log D$, uniformly in $L$ and $N$. This is the area law of
-    \cite[Section~3, line~599]{Cirac2016MPDO_arXiv}: the block entropy is bounded
-    by a constant independent of the block size.
+    \cite[Section~3, line~599]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:operator_schmidt_rank,lem:trace_one_positive_rank,lem:reduced_pure_block_state_density}
@@ -761,14 +595,8 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     vanishes: $S_N^{(N)}(A)=0$.
 \end{lemma}
 \begin{proof}\leanok
-    After reindexing the full block, the normalized operator is the rank-one
-    pure state
-    \begin{align}
-        \frac{\ketbra{V^{(N)}(A)}{V^{(N)}(A)}}
-        {\braket{V^{(N)}(A)}{V^{(N)}(A)}}.
-        \notag
-    \end{align}
-    A pure state has von Neumann entropy zero.
+    The reduced state of the full block is the normalized pure state, whose von
+Neumann entropy is zero.
 \end{proof}
 
 \begin{lemma}[Empty-block pure-state entropy vanishes]
@@ -781,9 +609,8 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:pure_entropy_full,lem:schmidt_symmetry}
-    By the Schmidt symmetry $S_0^{(N)}(A)=S_N^{(N)}(A)$, and the entropy of the
-    full system vanishes for a pure state
-    (Lemma~\ref{lem:pure_entropy_full}).
+    By the Schmidt symmetry $S_0^{(N)}(A)=S_N^{(N)}(A)$, which is zero by
+Lemma~\ref{lem:pure_entropy_full}.
 \end{proof}
 
 \begin{lemma}[Saturation telescopes to a constant block entropy]
@@ -797,10 +624,8 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:pure_sal}
-    Because the defining condition gives
-    $S_m^{(N)}(A)=S_{m+1}^{(N)}(A)$ throughout the interval
-    $1\le m<\lfloor N/2\rfloor$, Lemma~\cite[``Constancy on a finite interval'']{QICLean2026Blueprint}
-    yields $S_L^{(N)}(A)=S_{L'}^{(N)}(A)$.
+    Consecutive values agree on $1\le m<\lfloor N/2\rfloor$; apply
+\cite[``Constancy on a finite interval'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Pure-state mutual information is twice the block entropy]
@@ -813,10 +638,9 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     $I_L=2S_L^{(N)}(A)$.
 \end{lemma}
 \begin{proof}\leanok
-    By definition, $I_L=S_L+S_{N-L}-S_N$ for the generated state. The global
-    entropy of the pure state vanishes (Lemma~\ref{lem:pure_entropy_full}), and
-    the Schmidt symmetry (Lemma~\ref{lem:schmidt_symmetry}) gives
-    $S_{N-L}=S_L$, so $I_L=2S_L$.
+    In $I_L=S_L+S_{N-L}-S_N$, one has $S_N=0$
+(Lemma~\ref{lem:pure_entropy_full}) and $S_{N-L}=S_L$
+(Lemma~\ref{lem:schmidt_symmetry}).
 \end{proof}
 
 \begin{lemma}[Pure-state mutual-information bound]\label{prop:pure_mutual_info_bound}
@@ -831,8 +655,7 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     $N$.
 \end{lemma}
 \begin{proof}\leanok
-    For a pure state, $I_L=2S_L^{(N)}(A)$, since the global entropy $S_N$
-    vanishes and a block and its complement share the same Schmidt spectrum.
-    The block-entropy bound $S_L^{(N)}(A)\leq2\log D$
-    (Lemma~\ref{prop:pure_area_upper}) then gives $I_L\leq4\log D$.
+    $I_L=2S_L^{(N)}(A)$, since $S_N=0$ and a block and its complement share the
+same Schmidt spectrum, and $S_L^{(N)}(A)\leq2\log D$
+(Lemma~\ref{prop:pure_area_upper}).
 \end{proof}

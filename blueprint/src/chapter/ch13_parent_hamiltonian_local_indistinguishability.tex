@@ -17,6 +17,11 @@ Throughout, $\|\cdot\|$ is the operator norm, $G_N(A)$ is the space of
 open-chain vectors of $A$ on $N$ sites, and the kernel projection of a
 Hermitian matrix is the orthogonal projection onto its kernel.
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{O}{gate, orange}                       % an observable
+\end{tntensors}
+
 \section{Open intervals}
 
 \begin{lemma}[Trace coefficient of a compression]
@@ -92,8 +97,11 @@ Hermitian matrix is the orthogonal projection onto its kernel.
     A gauge and a scalar make $A$ a normalized primitive tensor with positive
     definite invariant matrix and leave $G_N(A)$ unchanged. Let $\Gamma_N$ be the
     boundary map, $N=m+n+m'$. Then $\Gamma_N^*\Gamma_N=\mathcal R(E^N)$ and
-    $\Gamma_N^*O\Gamma_N=\mathcal R(E^mE_OE^{m'})$, where the reshuffling
-    $\mathcal R$ satisfies $\|\mathcal R(\Phi)\|\leq D^{3/2}\|\Phi\|$. There is
+    $\Gamma_N^*O\Gamma_N=\mathcal R(E^mE_OE^{m'})$,
+    \begin{tnmath}
+        \[ E^mE_OE^{m'} = \tn{ A : down & \cdots & A : down & A : down & \cdots & A : down & A : down & \cdots & A : down \\ | & & | & O : wide=3 & & & | & & | \\ \bar A : up & \cdots & \bar A : up & \bar A : up & \cdots & \bar A : up & \bar A : up & \cdots & \bar A : up \\ m : brace, below \on (1,1)..(3,1) \\ n : brace, below \on (4,1)..(6,1) \\ m' : brace, below \on (7,1)..(9,1) }, \]
+    \end{tnmath}
+    where the reshuffling $\mathcal R$ satisfies $\|\mathcal R(\Phi)\|\leq D^{3/2}\|\Phi\|$. There is
     $N_0$ such that for $N\geq N_0$ the map $\Gamma_N$ is injective and
     $\|(\Gamma_N^*\Gamma_N)^{-1}\|\leq\kappa$, with $\kappa$ independent of $N$,
     so that
@@ -210,22 +218,27 @@ written $B_u(s)$.
     among $x+d$ and $x-d$.
 \end{proof}
 
-\begin{theorem}[Stability of the gap of the parent Hamiltonian]
+\begin{theorem}[Stability of the gap of a parent Hamiltonian]
     \label{thm:parent_ring_gap_stability}
-    \lean{MPSTensor.exists_parentRingInteraction_gap_stability}
+    \lean{MPSTensor.IsParentInteraction.exists_gap_stability,
+        MPSTensor.exists_parentRingInteraction_gap_stability}
     \leanok
     \uses{def:parent_hamiltonian,def:l_blk_injective}
     Let $A$ have bond dimension $D\geq1$ and be injective after blocking $S\geq1$
-    sites, let $R\geq S+1$, and let $f:\N\to[0,\infty)$ decay faster than every
+    sites, let $R\geq S+1$, and let $h$ be a parent interaction, that is, a
+    positive semidefinite operator on $R$ sites with kernel $G_R(A)$. Let
+    $f:\N\to[0,\infty)$ decay faster than every
     power, that is, $\sup_r(r+1)^qf(r)<\infty$ for every $q\in\N$. There are
-    $J_0,\delta>0$ with the following
-    property. Let $H$ be the parent Hamiltonian of range $R$ on the
+    $J_0,\delta>0$, depending on $A$, $R$, $h$ and $f$, with the following
+    property. Let $H$ be the sum of the translates of $h$ on the
     ring of $N\geq R$ sites, and let $W=\sum_{u,r}W_{u,r}$ with Hermitian
     operators $W_{u,r}$ on $B_u(r)$ of norm at most $Jf(r)$, where
     $0\leq J\leq J_0$. Then $H+W$ has a nondegenerate ground state and a gap at
     least $\delta$ above it.
 
-    For rapidly decaying perturbations, this is the corollary to the theorem on
+    This is the statement of \cite[lines~2247--2250]{Cirac2021Matrix}, where the
+    kernel of the local terms is $G_R(A)$ and the terms are otherwise arbitrary.
+    For rapidly decaying perturbations, it is the corollary to the theorem on
     LTQO for injective MPS in the appendix of~\cite{Cirac2013Robustness}. That
     corollary is stated for arbitrary
     quasi-local perturbations, and the stability theorem
@@ -235,12 +248,21 @@ written $B_u(s)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:parent_ring_stability_hypotheses,thm:parent_hamiltonian_unique_gs}
-    By Theorem~\ref{thm:parent_ring_stability_hypotheses}, $H$ satisfies the
+    Let $\Pi$ be the orthogonal projection onto $G_R(A)^\perp$, the canonical
+    parent interaction. Since $h$ is positive with the same kernel, there are
+    $\kappa,c>0$ with $\kappa\Pi\leq h\leq c\Pi$. Summing translates gives
+    $\kappa H^{\Pi}_B\leq H_B\leq cH^{\Pi}_B$ for the Hamiltonians of the two
+    interactions on every region $B$, so $H_B$ and $H^{\Pi}_B$ have the same kernel
+    and the same kernel projection. Hence
+    Theorem~\ref{thm:parent_ring_stability_hypotheses} gives the same local
+    topological order for $h$, and the local gaps and the gap on the ring with
+    $\kappa g_0$ in place of $g_0$. The norms of the terms at one site sum to at
+    most $R\|h\|$. Thus $H$ satisfies the
     hypotheses of the stability theorem of~\cite{Michalakis2013Stability} with
     constants independent of $N$, and its kernel is the line spanned by
     $V^{(N)}(A)$. The stability theorem for a nondegenerate ground
     state~\cite[``Stability of a unique gapped ground
-    state'']{QICLean2026Blueprint} gives the claim with $\delta=g_0/4$.
+    state'']{QICLean2026Blueprint} gives the claim with $\delta=\kappa g_0/4$.
 \end{proof}
 
 \section{Several blocks}

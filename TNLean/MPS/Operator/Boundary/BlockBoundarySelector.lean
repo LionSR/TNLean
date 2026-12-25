@@ -68,17 +68,8 @@ theorem blockBoundarySelector_mem_commutingBoundaryAlgebra
     blockBoundarySelector dim a ∈ commutingBoundaryAlgebra (blockSum O) := by
   rw [mem_commutingBoundaryAlgebra_iff]
   intro i j
-  let e : ((b : Fin r) × Fin (dim b)) ≃ Fin (∑ b : Fin r, dim b) :=
-    finSigmaFinEquiv
-  let E := Matrix.sigmaBlockInclusion (fun b ↦ Fin (dim b)) a
-  let B := fun b ↦ O b (i, j)
-  change Matrix.reindexLinearEquiv ℂ ℂ e e (E * Eᴴ) *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (Matrix.blockDiagonal' B) =
-    Matrix.reindexLinearEquiv ℂ ℂ e e (Matrix.blockDiagonal' B) *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (E * Eᴴ)
-  simp only [Matrix.reindexLinearEquiv_mul]
-  exact congrArg (Matrix.reindex e e)
-    (Matrix.blockDiagonal'_commute_sigmaBlockInclusion_rangeProjection B a).symm
+  rw [blockBoundarySelector, blockSum, commute_iff_eq, ← Matrix.reindex_mul, ← Matrix.reindex_mul,
+    Matrix.blockDiagonal'_commute_sigmaBlockInclusion_rangeProjection]
 
 /-- Closing an unweighted finite MPO direct sum with a summand selector
 recovers the periodic operator of that summand, including at length zero. -/
@@ -90,14 +81,7 @@ recovers the periodic operator of that summand, including at length zero. -/
       evalWord (blockSum O) (List.ofFn σ) (List.ofFn τ)) =
     Matrix.trace (evalWord (O a) (List.ofFn σ) (List.ofFn τ))
   rw [evalWord_blockSum]
-  let e : ((b : Fin r) × Fin (dim b)) ≃ Fin (∑ b : Fin r, dim b) :=
-    finSigmaFinEquiv
-  let E := Matrix.sigmaBlockInclusion (fun b ↦ Fin (dim b)) a
-  let B := fun b ↦ evalWord (O b) (List.ofFn σ) (List.ofFn τ)
-  change Matrix.trace (Matrix.reindexLinearEquiv ℂ ℂ e e (E * Eᴴ) *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (Matrix.blockDiagonal' B)) = Matrix.trace (B a)
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
-  simp only [Matrix.coe_reindexLinearEquiv, Matrix.trace_reindex]
-  rw [Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.sigmaBlockInclusion_compression]
+  rw [blockBoundarySelector, ← Matrix.reindex_mul, Matrix.trace_reindex,
+    Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.sigmaBlockInclusion_compression]
 
 end MPOTensor

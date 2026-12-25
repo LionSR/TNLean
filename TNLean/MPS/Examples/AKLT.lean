@@ -57,7 +57,7 @@ symmetries (arXiv:2011.12127, §III.A, line 1159).
   of the polynomial Hamiltonian.
 * `MPSTensor.groundSpaceMap_injective_of_isNBlkInjective` (boundary map of an injective block):
   the singlet and triplet sectors as images of scalar and traceless boundary matrices.
-* `MPSTensor.hasStringOrder_of_symmetric_injective` (string order of symmetric injective
+* `MPSTensor.hasStringOrder_of_symmetric_normal` (string order of symmetric normal
   tensors): virtual-boundary nondecay for every `Z₂ × Z₂` twist of the two-site blocked tensor.
 * `MPSTensor.exists_lt_norm_sub_of_unitaryCircuit` (states of nontrivial class cannot be prepared
   by symmetric circuits): no symmetric circuits of bounded depth prepare the AKLT state from a

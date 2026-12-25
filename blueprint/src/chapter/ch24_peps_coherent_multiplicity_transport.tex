@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{T}{gate, yellow, wide=3, up_2=none, down_2=none}
+\end{tntensors}
+
 \begin{lemma}[Coherent multiplicity restoration]
     \label{thm:peps_coherent_multiplicity_transport}
     \lean{TNLean.PEPS.coherentWeightedBlocks_support_restore,
@@ -13,14 +17,15 @@
     with another matrix family, one fixed full-domain product isometry
     gives the corresponding identity for every choice of coefficients
     and bond labels, and preserves all inner products.
-    These are auxiliary matrix statements for the construction in
-    Section~7 of \cite{Schuch2010PEPS}; an explicit contraction formula is still
-    required when applying them to a tensor-network state.
+    These matrix statements serve the construction in Section~7 of \cite{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     Embed the weighted block entries into matching-sector endpoint pairs.
-    The normalized multiplicity map cancels the factor $\sqrt{d_i}$ on
-    each bond. Linearity and the product formula prove the coherent identity.
+    The normalized multiplicity map $T$ cancels the factor $\sqrt{d_i}$ on
+    each bond: for bond labels $a_{q,e}$ and coefficients $w_q$,
+    \begin{tnmath}
+        \[ \sum_qw_q\bigotimes_e\ \tn{ T & & \\ \llcorner & M(a_{q,e}) : matrix, gray & \lrcorner } = \sum_qw_q\bigotimes_e\ \tn{ \llcorner & \textstyle\bigoplus_iD_i(a_{q,e})\otimes I_{d_i} : matrix, blue & \lrcorner }\,. \]
+    \end{tnmath}
     Extend the supported bond maps to full-domain isometries and then apply
     the isometric coordinate change on every bond.
 \end{proof}

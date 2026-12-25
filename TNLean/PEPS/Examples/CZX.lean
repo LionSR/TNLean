@@ -51,7 +51,7 @@ nonrectangular regions, entropies and normalized spectra are not covered.
   symmetry passes into the internal-bond sum of an open-region contraction, where its
   controlled-phase factors cancel on internal bonds; SCP10, arXiv:1001.3807, Observation
   `obs:iso:accessible-virt`.
-* `TNLean.PEPS.stateCoeff_eq_openRegionComplement_unconditional`,
+* `TNLean.PEPS.stateCoeff_eq_openRegionComplement`,
   `TNLean.PEPS.range_regionReducedDensity_eq_cutRange` and
   `TNLean.PEPS.regionReducedDensity_posSemidef` (regional reduced densities): the reduced
   density of a rectangle has the open-region image as its support, with rank the dimension of

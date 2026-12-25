@@ -2,11 +2,22 @@
 \label{ch:one_dimensional_open_mps}
 
 A vector on a chain is an open-boundary matrix product state of bond
-dimension at most $D$ exactly when the Schmidt rank across every cut of
-the chain is at most $D$. This chapter proves that characterization and
-bounds the error made by truncating the Schmidt decompositions across
-the cuts one after another. Chapter~\ref{ch:one_dimensional_chain} combines
-this bound with the area law to prove Theorem~B.
+dimension at most $D$ exactly when its Schmidt rank across every cut is at most
+$D$. Truncating the Schmidt decompositions cut by cut has an error bounded by the
+discarded weights; with the area law this proves Theorem~B in
+Chapter~\ref{ch:one_dimensional_chain}.
+
+\begin{tntensors}
+    \tndeclare{A_0,A_1,A_{L-1},A_k}{mps, gray}
+    \tndeclare{\psi}{state, gray}
+    \tndeclare{f_0,f_1,f_{L-1}}{state, blue}
+    \tndeclare{M_0,M_1,M_{L-1}}{gate, blue}
+    \tndeclare{U_k,u_k,u_{k+1}}{mps, blue}
+    \tndeclare{V_k}{mps, green}
+    \tndeclare{C}{mps, gray}
+    \tndeclare{C^\dagger}{mps, gray, down}
+    \tndeclare{P_1,P_2,P_3,P_4}{gate, yellow}
+\end{tntensors}
 
 \section{Cut ranks of matrix product states}
 
@@ -28,19 +39,31 @@ this bound with the area law to prove Theorem~B.
         dimension at most $D$} when there are natural numbers $r_0,\ldots,r_L$
     with $r_0=r_L=1$ and $r_k\leq D$ for $0<k<L$, a scalar $c\in\mathbb C$,
     and matrices $A_i(s)\in\mathbb C^{r_i\times r_{i+1}}$ such that
-    \begin{align}
-        \psi(x_0,\ldots,x_{L-1})
-         & =c\bigl(A_0(x_0)\cdots A_{L-1}(x_{L-1})\bigr)_{0,0}. \notag
-    \end{align}
-    The empty product is the identity on $\mathbb C$, so at $L=0$ this
-    condition reads $\psi(\varnothing)=c$. Only the internal bond dimensions
+    \begin{tnmath}
+        \[ \psi = c\;\tn[left=none, right=none, up={x_0,x_1,x_{L-1}}]{ A_0 & A_1 & \cdots & A_{L-1} } . \]
+    \end{tnmath}
+    At $L=0$ this reads $\psi(\varnothing)=c$. Only the internal bond dimensions
     are bounded by $D$. Scaling $\psi$ scales $c$.
     The \emph{left block} of $k$ sites is the interval $[0,k)$, and the
     \emph{cut matrix} at $k$ has the configurations of the left block as rows
     and those of the remaining sites as columns; its rank is the Schmidt
     rank across the cut.
-    \input{figures/chain_mps}
 \end{definition}
+
+\begin{lemma}[Normalization of an approximation]
+    \label{lem:chain_open_mps_normalization}
+    \lean{TNLean.MPS.AreaLaw.IsOpenMPS.exists_norm_eq_one}
+    \leanok
+    \uses{def:chain_open_mps}
+    Let $\varepsilon\le1$, let $\psi$ be a unit vector on the chain, and let $\Phi$ be an
+    open-boundary matrix product state of bond dimension at most $D$ with
+    $\|\psi-\Phi\|\le\varepsilon/2$. Then there is a unit open-boundary matrix product state
+    $\chi$ of bond dimension at most $D$ with $\|\chi-\psi\|\le\varepsilon$.
+\end{lemma}
+\begin{proof}\leanok
+    The vector $\Phi$ is nonzero, and $\chi=\Phi/\|\Phi\|$ satisfies
+    $\|\chi-\psi\|\le2\|\Phi-\psi\|$.
+\end{proof}
 
 \begin{lemma}[Products of one-site coefficients]
     \label{thm:chain_site_product_mps}
@@ -51,32 +74,25 @@ this bound with the area law to prove Theorem~B.
     \leanok
     \uses{def:chain_open_mps,def:qc_local_circuit}
     Let $L,q$ be natural numbers and let $Q$ be an alphabet with
-    $q$ elements. Given complex functions $f_i$ on $Q$, one at each site, the vector
-    $\phi(w)=\prod_{i=0}^{L-1}f_i(w_i)$ has internal bond bound one.
-    For a complex operator $M$, regard its entries as a vector on the
-    paired local alphabet by putting
-    \begin{align}
-        v_M\bigl((x_0,y_0),\ldots,(x_{L-1},y_{L-1})\bigr)
-         & =M_{x,y}. \notag
-    \end{align}
-    If $M=M_0\otimes\cdots\otimes M_{L-1}$ for one-site matrices
-    $M_i$, then $v_M$ has internal bond bound one. The same is true
-    for every operator supported on a single site, including the
-    placement of an arbitrary one-site matrix with the identity at
-    all other sites. Empty products and zero local dimension are
-    included; a single-site placement presupposes a site in the chain.
-    These identities give the bond-one ingredients for
-    \cite[Proposition~5.7]{Arad2016RigorousRG}.
+    $q$ elements. For complex functions $f_i$ on $Q$, one at each site, the vector
+    \begin{tnmath}
+        \[ \phi = \tn[up={w_0,w_1,w_{L-1}}]{ f_0 & f_1 & \cdots & f_{L-1} } \]
+    \end{tnmath}
+    has internal bond bound one. Regard a complex operator $M$ as the vector $v_M$ on the
+    paired local alphabet with $v_M\bigl((x_i,y_i)_i\bigr)=M_{x,y}$. For one-site matrices $M_i$ and
+    \begin{tnmath}
+        \[ M = \tn[up={x_0,x_1,x_{L-1}}, down={y_0,y_1,y_{L-1}}]{ M_0 & M_1 & \cdots & M_{L-1} } \]
+    \end{tnmath}
+    the vector $v_M$ has internal bond bound one, and so has that of every operator
+    supported on a single site. Empty products and zero local dimension are
+    included. The lemma is used for \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_open_mps}
-    For a site product take the scalar multiplying the contraction
-    to be one, all virtual dimensions to be one, and
-    $A_i(s)_{0,0}=f_i(s)$. The unique virtual path gives $\phi(w)$.
-    For tensor products of operators apply this construction to
-    $f_i(x_i,y_i)=(M_i)_{x_i,y_i}$. An operator supported on one site
-    is the placement of a one-site matrix; its other one-site factors
-    are identities, so the same construction applies.
+    Take the scalar and all virtual dimensions to be one, and
+    $A_i(s)_{0,0}=f_i(s)$. For tensor products of operators take
+    $f_i(x_i,y_i)=(M_i)_{x_i,y_i}$; an operator supported on one site has
+    identities at the other sites.
 \end{proof}
 
 \begin{lemma}[Bond-one states are scalar multiples of site products]
@@ -90,33 +106,26 @@ this bound with the area law to prove Theorem~B.
     open-boundary matrix product representation with internal bond
     bound one if and only if there are a scalar $c\in\mathbb C$ and
     one-site functions $f_i$ such that
-    \begin{align}
-        \psi(w) & =c\prod_{i=0}^{L-1}f_i(w_i). \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \psi = c\;\tn[up={w_0,w_1,w_{L-1}}]{ f_0 & f_1 & \cdots & f_{L-1} } . \]
+    \end{tnmath}
     In particular, if the paired entries of a complex operator $M$
-    have bond bound one, then there are one-site matrices $A_i$ and
+    have bond bound one, then there are one-site matrices $M_i$ and
     a scalar $c$ such that
-    \begin{align}
-        M_{x,y} & =c\prod_{i=0}^{L-1}(A_i)_{x_i,y_i}. \notag
-    \end{align}
-    The statements include the zero vector, empty alphabets and the
-    empty chain. For the empty chain the product is one and the
-    scalar $c$ is unrestricted.
-    These identities give the bond-one ingredients for
+    \begin{tnmath}
+        \[ M = c\;\tn[up={x_0,x_1,x_{L-1}}, down={y_0,y_1,y_{L-1}}]{ M_0 & M_1 & \cdots & M_{L-1} } . \]
+    \end{tnmath}
+    The zero vector, empty alphabets and the empty chain, where the product is
+    one, are included. The lemma is used for
     \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_open_mps,thm:chain_site_product_mps}
     Choose an open-boundary representation. If one virtual bond has
-    dimension zero, there is no virtual path and $\psi=0$; take
-    $c=0$ and all $f_i=1$. Otherwise every virtual dimension is one.
-    Put $f_i(s)=A_i(s)_{0,0}$. The unique virtual path gives
-    $\psi(w)=c\prod_{i=0}^{L-1}f_i(w_i)$. The converse follows from
-    Lemma~\ref{thm:chain_site_product_mps}, followed by multiplication
-    by $c$. For the operator assertion, pair the two physical labels
-    at each site and take $(A_i)_{a,b}=f_i(a,b)$. The pairing and
-    unpairing are inverse bijections, so the row and column labels
-    are recovered without conjugation.
+    dimension zero, then $\psi=0$; take $c=0$ and all $f_i=1$. Otherwise every
+    virtual dimension is one, and $f_i(s)=A_i(s)_{0,0}$. The converse is
+    Lemma~\ref{thm:chain_site_product_mps}. For operators, pair the two physical
+    labels at each site and take $(M_i)_{a,b}=f_i(a,b)$.
 \end{proof}
 
 \begin{lemma}[Bounded internal cut ranks give a matrix product state]
@@ -148,8 +157,12 @@ this bound with the area law to prove Theorem~B.
     have rank at most $1\leq D$. Let $V_k$ be the column space of the cut
     matrix at $k$, and choose a spanning family $u_k$ of $D$ vectors.
     Slicing at a fixed value of site $k$ maps $V_{k+1}$ into $V_k$.
-    Expressing these slices in the chosen spanning families gives square
-    matrices $A_k(s)$ and boundary vectors $v_L,v_R$ with
+    Expressing these slices in the chosen spanning families, with the bond
+    labelling the members of a family,
+    \begin{tnmath}
+        \[ \tn[left=none]{ u_{k+1} : wide=3 & & } = \tn[left=none]{ u_k : wide=2 & & A_k } \]
+    \end{tnmath}
+    gives square matrices $A_k(s)$ and boundary vectors $v_L,v_R$ with
     $\psi(x)=v_L^{\mathsf T}A_0(x_0)\cdots A_{L-1}(x_{L-1})v_R$.
     Absorb $v_L^{\mathsf T}$ into the first matrix and $v_R$ into the last;
     these are distinct matrices because $L\geq2$. Their rectangular
@@ -187,15 +200,12 @@ this bound with the area law to prove Theorem~B.
 \begin{proof}
     \leanok
     \uses{def:chain_open_mps,thm:chain_mps_of_cut_rank}
-    Split a virtual path at bond $k$. For each fixed
-    bond index $\alpha\in\{0,\ldots,d_k-1\}$, the sums over the remaining
-    virtual indices on the two sides are independent. Hence
-    \begin{align}
-        M_k(a,b)=c\sum_{\alpha=0}^{d_k-1}U_k(a,\alpha)V_k(\alpha,b).
-    \end{align}
-    Absorbing $c$ into $U_k$ factors $M_k$ through $\mathbb C^{d_k}$,
-    so its rank is at most $d_k$. This remains valid when $d_k=0$:
-    the sum is empty and the cut matrix vanishes. At the endpoints,
+    Split the contraction at bond $k$, which has $d_k$ values:
+    \begin{tnmath}
+        \[ \psi = c\;\tn[left=none, right=none, gap=1.2, up={0,\ldots,k-1,k,\ldots,L-1}]{ U_k : wide=3 & & & V_k : wide=3 & & } . \]
+    \end{tnmath}
+    So $M_k=c\,U_kV_k$ factors through $\mathbb C^{d_k}$, also when $d_k=0$, and
+    its rank is at most $d_k$. At the endpoints,
     $d_0=d_L=1$. The converse is
     Lemma~\ref{thm:chain_mps_of_cut_rank}, which includes empty and
     one-site chains.
@@ -204,7 +214,7 @@ this bound with the area law to prove Theorem~B.
 \begin{lemma}[Reduced states at a chain cut]
     \label{thm:chain_reduced_state_rank_error}
     \lean{TNLean.MPS.AreaLaw.IsOpenMPS.rank_regionState_interval_le,
-        TNLean.MPS.AreaLaw.traceNorm_regionState_interval_sub_le}
+        Entropy.traceNorm_regionState_sub_le}
     \leanok
     For vectors $\psi,\phi$ on a finite chain, write
     $\rho_k=\operatorname{Tr}_{k+1,\ldots,L}|\psi\rangle\langle\psi|$ and
@@ -220,10 +230,13 @@ this bound with the area law to prove Theorem~B.
 \begin{proof}\leanok
     \uses{thm:chain_cut_rank_of_mps}
     In cut coordinates the reduced state is $CC^\dagger$, where $C$ is
-    the coefficient matrix of $\phi$. Thus
+    the coefficient matrix of $\phi$, with the sites after the cut as columns:
+    \begin{tnmath}
+        \[ \sigma_k = \tn[left=none, gap=1.2, up={1,\ldots,k}, down={1,\ldots,k}]{ C : wide=3 & & & \urcorner \\ C^\dagger : wide=3 & & & \lrcorner } = CC^\dagger \]
+    \end{tnmath}
+    Hence
     $\operatorname{rank}\sigma_k=\operatorname{rank}C\le D$.
-    Reindexing configurations preserves the full trace norm, and partial
-    trace contracts it. Apply these two facts to
+    Partial trace contracts the trace norm of
     $|\psi\rangle\langle\psi|-|\phi\rangle\langle\phi|$.
 \end{proof}
 
@@ -334,13 +347,9 @@ this bound with the area law to prove Theorem~B.
     without a choice of basis at a boundary cut. If $D\ge N_k$, then
     $\Pi_k=1$.
 
-    This statement holds for every choice of ordered orthonormal bases.
-    Proposition~7.1 of \cite[Part~IIa]{TNLean2026OneDimensional} is the
-    instance in which $\psi$ is a unit vector and each basis is an
-    eigenbasis of the reduced state at its cut, ordered by nonincreasing
-    eigenvalue, with any choice of eigenvectors in a repeated-eigenvalue
-    space. That instance, with $\epsilon_k$ identified as the sum of the
-    discarded eigenvalues, is Lemma~\ref{thm:chain_sequential_truncation_eigen}.
+    Proposition~7.1 of \cite[Part~IIa]{TNLean2026OneDimensional} is the case of
+    eigenbases of the reduced states of a unit vector
+    (Lemma~\ref{thm:chain_sequential_truncation_eigen}).
 \end{lemma}
 \begin{proof}
     \leanok
@@ -377,8 +386,11 @@ this bound with the area law to prove Theorem~B.
     This is Proposition~7.1 of \cite[Part~IIa]{TNLean2026OneDimensional}.
     Within a repeated eigenvalue the eigenvectors are taken from one fixed
     orthonormal eigenbasis; every other choice is covered by
-    Lemma~\ref{thm:chain_sequential_truncation_full}.
-    \input{figures/chain_truncation_sequence}
+    Lemma~\ref{thm:chain_sequential_truncation_full}. For $L=5$, where the
+    projection on the longest prefix acts first,
+    \begin{tnmath}
+        \[ \Phi = \tn[upward, up={0,1,2,3,4}]{ P_1 & & & & \\ P_2 : wide=2 & & & & \\ P_3 : wide=3 & & & & \\ P_4 : wide=4 & & & & \\ \psi : wide=5 & & & & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -395,9 +407,7 @@ this bound with the area law to prove Theorem~B.
     because $\|(1-P_k)\psi\|^2=\operatorname{tr}((1-\Pi_k)\rho_k)$.
     Lemma~\ref{thm:chain_mps_of_cut_rank} turns the rank bound into the
     stated representation, and substituting $\epsilon_k(D)$ for each trace
-    gives the error bound. The argument is the proof of
-    Lemma~\ref{thm:chain_sequential_truncation_full}, applied to the
-    eigenprojections directly.
+    gives the error bound.
 \end{proof}
 
 \begin{theorem}[Squared error of sequential truncation]
@@ -432,13 +442,42 @@ this bound with the area law to prove Theorem~B.
     Summing over the steps gives the bound.
 \end{proof}
 
+\begin{theorem}[Fidelity of a matrix product approximation]
+    \label{thm:chain_truncation_fidelity}
+    \lean{TNLean.MPS.AreaLaw.exists_isOpenMPS_one_sub_le_norm_inner_sq}
+    \leanok
+    \uses{def:chain_open_mps}
+    Let $\psi$ be a unit vector on $L$ sites, let $D\ge1$, and let
+    $\epsilon(D)=\sum_{k=1}^{L-1}\epsilon_k(D)$, where $\epsilon_k(D)$ is the sum
+    of all but the $D$ largest eigenvalues of the reduced state of the first $k$
+    sites. There is an open-boundary matrix product state $\chi$ of bond
+    dimension at most $D$ with
+    \begin{align}
+        \|\chi\|=1,\qquad|\langle\chi,\psi\rangle|^2\ge1-\epsilon(D). \notag
+    \end{align}
+    In particular $|\langle\chi,\psi\rangle|\ge1-\epsilon(D)$
+    \cite[Section~II.C]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:chain_sequential_truncation_eigen,thm:chain_sequential_truncation_sq,thm:chain_mps_of_cut_rank}
+    If $\epsilon(D)\ge1$, any product vector will do. Otherwise let $\Phi$ be the
+    truncated vector of Theorem~\ref{thm:chain_sequential_truncation_sq}. Then
+    $\Phi\ne0$, and $\|\Phi-\psi\|^2\le\epsilon(D)$ gives
+    \begin{align}
+        |\langle\Phi,\psi\rangle|
+         & \ge\tfrac12\bigl(\|\Phi\|^2+1-\epsilon(D)\bigr)
+        \ge\|\Phi\|\sqrt{1-\epsilon(D)}. \notag
+    \end{align}
+    Take $\chi=\Phi/\|\Phi\|$.
+\end{proof}
+
 \begin{lemma}[Sequential truncation at an entropy threshold]
     \label{lem:chain_sequential_truncation}
     \lean{
         Matrix.schmidtCoeffMatrix_kronecker_one_mulVec,
         Matrix.toEuclideanLin_one_apply,
         Matrix.toEuclideanLin_mul_apply,
-        Entropy.exists_localLift_eq_localLift_of_subset,
         Entropy.norm_sq_toEuclideanLin_localLift_eq_trace,
         Entropy.norm_toEuclideanLin_localLift_le,
         Matrix.PosSemidef.trace_complement_spectralProjectionGE_le_surprisalTail,
@@ -472,13 +511,11 @@ this bound with the area law to prove Theorem~B.
     \begin{align}
         \|\psi-\Phi\|\le\sum_{k=1}^{L-1}\sqrt{\text{tail}_k(w)} .
     \end{align}
-    This is the entropy-threshold form used in the proof of Theorem~B
-    of \cite{TNLean2026OneDimensional}. The prescribed-dimension statement,
-    with the actual discarded masses, is stated separately in
-    Lemma~\ref{thm:chain_sequential_truncation_full}.
-    A common entropy slack and a prescribed number of retained eigenvectors
-    need not give the same projectors; see
-    \cite{gap:tnlean_one_dimensional_threshold_truncation}.
+    This is the form used in the proof of Theorem~B
+    of \cite{TNLean2026OneDimensional}. A common entropy slack and a prescribed
+    number of retained eigenvectors, as in
+    Lemma~\ref{thm:chain_sequential_truncation_full}, need not give the same
+    projectors; see \cite{gap:tnlean_one_dimensional_threshold_truncation}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -490,10 +527,8 @@ this bound with the area law to prove Theorem~B.
     \begin{align}
         M_k\bigl((\Pi\otimes1)\psi\bigr)=\Pi\,M_k(\psi),
     \end{align}
-    so the cut rank of $(\Pi\otimes1)\psi$ is at most the rank of $\Pi$; the
-    rank of the extended operator itself, which is the rank of $\Pi$ times the
-    dimension of the remaining sites, plays no role. The projector on the
-    smallest block is
+    so the cut rank of $(\Pi\otimes1)\psi$ is at most the rank of $\Pi$. The
+    projector on the smallest block is
     applied last, and the product of the projectors on blocks of size at most
     $k$ is one extension of an operator on the first $k$ sites ending in
     $\Pi_k$. The distance follows by induction from

@@ -64,8 +64,7 @@ theorem hasNNCPHGroundSpaces_congr {α : Type*} [Fintype α] [DecidableEq α] {D
     (hA : groundSpace A 2 = groundSpace A' 2)
     (hB : ∀ N, 2 < N → bntMPSVectorSpan B N = bntMPSVectorSpan B' N) :
     HasNNCPHGroundSpaces A B ↔ HasNNCPHGroundSpaces A' B' := by
-  refine forall₂_congr fun N hN ↦ ?_
-  have : NeZero N := ⟨by omega⟩
+  refine forall₃_congr fun N _ hN ↦ ?_
   simp only [HasNNCPHGroundSpace, IsNNCPH, IsCommutingParentHam,
     parentRingInteraction_eq_of_groundSpace_eq hA, hB N hN]
 

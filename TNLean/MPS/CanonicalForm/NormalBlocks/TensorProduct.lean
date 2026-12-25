@@ -9,6 +9,8 @@ public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Tensor.Physical.TensorProduct
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Tensor.Physical.TensorProductSpan
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Channel.Entanglement.Separable
 import QICLean.Kraus.Transfer
 
 /-!
@@ -106,47 +108,10 @@ theorem transferMap_tensorProduct_kronecker (A : MPTensor α (Fin D))
         (Matrix.reindex finProdFinEquiv finProdFinEquiv (X ⊗ₖ Y)) =
       Matrix.reindex finProdFinEquiv finProdFinEquiv
         (Kraus.mapLM A X ⊗ₖ Kraus.mapLM B Y) := by
-  classical
-  have hterm (i : α) (k : β) :
-      tensorProduct A B (i, k) *
-            Matrix.reindex finProdFinEquiv finProdFinEquiv (X ⊗ₖ Y) *
-            (tensorProduct A B (i, k))ᴴ =
-        Matrix.reindex finProdFinEquiv finProdFinEquiv
-          ((A i * X * (A i)ᴴ) ⊗ₖ (B k * Y * (B k)ᴴ)) := by
-    simp only [tensorProduct]
-    rw [Matrix.conjTranspose_reindex]
-    change
-      (Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv (A i ⊗ₖ B k) *
-          Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv (X ⊗ₖ Y)) *
-          Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
-            ((A i ⊗ₖ B k)ᴴ) = _
-    rw [Matrix.reindexLinearEquiv_mul ℂ ℂ finProdFinEquiv finProdFinEquiv
-        finProdFinEquiv,
-      Matrix.reindexLinearEquiv_mul ℂ ℂ finProdFinEquiv finProdFinEquiv
-        finProdFinEquiv,
-      Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-      ← Matrix.mul_kronecker_mul]
-    rfl
-  rw [Kraus.transferMap_apply, Fintype.sum_prod_type]
-  simp_rw [hterm]
-  change
-    ∑ i : α, ∑ k : β,
-        Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
-          ((A i * X * (A i)ᴴ) ⊗ₖ (B k * Y * (B k)ᴴ)) =
-      Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
-        (Kraus.mapLM A X ⊗ₖ Kraus.mapLM B Y)
-  apply (Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv).symm.injective
-  simp only [map_sum, LinearEquiv.symm_apply_apply]
-  rw [Kraus.transferMap_apply, Kraus.transferMap_apply]
-  symm
-  change Matrix.kroneckerBilinear (R := ℂ) (α := ℂ)
-      (∑ i : α, A i * X * (A i)ᴴ)
-      (∑ k : β, B k * Y * (B k)ᴴ) = _
-  rw [map_sum]
-  simp_rw [map_sum]
-  rw [Finset.sum_comm]
-  simp only [LinearMap.sum_apply]
-  rfl
+  simp only [Kraus.transferMap_apply, tensorProduct, Matrix.reindex_apply,
+    Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, Matrix.conjTranspose_kronecker,
+    ← Matrix.mul_kronecker_mul]
+  rw [← Matrix.submatrix_sum, Fintype.sum_prod_type, Matrix.sum_kronecker_sum]
 
 namespace CanonicalFormIIData
 
@@ -326,18 +291,9 @@ private theorem tensorProductAmbientCoisometry_coisometric
     (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B) :
     tensorProductAmbientCoisometry dataA dataB *
         (tensorProductAmbientCoisometry dataA dataB)ᴴ = 1 := by
-  rw [tensorProductAmbientCoisometry, Matrix.conjTranspose_reindex]
-  change
-    Matrix.reindexLinearEquiv ℂ ℂ (tensorProductRetainedEquiv dataA dataB)
-        finProdFinEquiv (dataA.ambient_coisometry ⊗ₖ dataB.ambient_coisometry) *
-      Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv
-        (tensorProductRetainedEquiv dataA dataB)
-        ((dataA.ambient_coisometry ⊗ₖ dataB.ambient_coisometry)ᴴ) = 1
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ (tensorProductRetainedEquiv dataA dataB)
-      finProdFinEquiv (tensorProductRetainedEquiv dataA dataB),
-    Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-    dataA.coisometric, dataB.coisometric, Matrix.one_kronecker_one,
-    Matrix.reindexLinearEquiv_one]
+  rw [tensorProductAmbientCoisometry, Matrix.reindex_apply, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
+    dataA.coisometric, dataB.coisometric, Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
 
 private theorem sum_tensorProductDim
     (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B) :
@@ -358,34 +314,10 @@ private theorem tensorProduct_reconstruct
         tensorProductAmbientCoisometry dataA dataB := by
   obtain ⟨i, k⟩ := q
   rw [toTensorFromBlocks_tensorProduct]
-  simp only [MPSTensor.tensorProduct]
+  simp only [MPSTensor.tensorProduct, tensorProductAmbientCoisometry, Matrix.reindex_apply,
+    Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, Matrix.conjTranspose_kronecker,
+    ← Matrix.mul_kronecker_mul]
   rw [dataA.reconstruct i, dataB.reconstruct k]
-  rw [tensorProductAmbientCoisometry, Matrix.conjTranspose_reindex]
-  change
-    Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv finProdFinEquiv
-        (((dataA.ambient_coisometryᴴ *
-              toTensorFromBlocks dataA.weights dataA.blocks i) *
-            dataA.ambient_coisometry) ⊗ₖ
-          ((dataB.ambient_coisometryᴴ *
-              toTensorFromBlocks dataB.weights dataB.blocks k) *
-            dataB.ambient_coisometry)) =
-      (Matrix.reindexLinearEquiv ℂ ℂ finProdFinEquiv
-          (tensorProductRetainedEquiv dataA dataB)
-          ((dataA.ambient_coisometry ⊗ₖ dataB.ambient_coisometry)ᴴ) *
-        Matrix.reindexLinearEquiv ℂ ℂ (tensorProductRetainedEquiv dataA dataB)
-          (tensorProductRetainedEquiv dataA dataB)
-          (toTensorFromBlocks dataA.weights dataA.blocks i ⊗ₖ
-            toTensorFromBlocks dataB.weights dataB.blocks k)) *
-        Matrix.reindexLinearEquiv ℂ ℂ (tensorProductRetainedEquiv dataA dataB)
-          finProdFinEquiv
-          (dataA.ambient_coisometry ⊗ₖ dataB.ambient_coisometry)
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ finProdFinEquiv
-      (tensorProductRetainedEquiv dataA dataB)
-      (tensorProductRetainedEquiv dataA dataB),
-    Matrix.reindexLinearEquiv_mul ℂ ℂ finProdFinEquiv
-      (tensorProductRetainedEquiv dataA dataB) finProdFinEquiv]
-  rw [Matrix.conjTranspose_kronecker, Matrix.mul_kronecker_mul,
-    Matrix.mul_kronecker_mul]
 
 /-- Assemble canonical-form-II data for the independent tensor product.
 

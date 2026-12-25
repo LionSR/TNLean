@@ -157,15 +157,7 @@ theorem mem_aklt_groundSpace_two_iff (v : NSiteSpace (Fin 3) 2) :
           Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_fin_two, Matrix.trace_smul,
           Matrix.trace_fin_two_of, smul_eq_mul, Pi.smul_apply, mul_zero, zero_mul, add_zero,
           zero_add, one_mul, neg_mul, neg_neg]
-      · linear_combination (-(c * c * (c * c))) * h00 - (v ![0, 0] * c * c) * hb
-      · linear_combination
-      · linear_combination
-      · linear_combination (-(c * c * (b * b))) * h01
-      · linear_combination (-(c * c * (b * b))) * h11
-      · linear_combination
-      · linear_combination (-(c * c * (b * b))) * h02
-      · linear_combination
-      · linear_combination (-(c * c * (b * b))) * h22
+      all_goals grind
     refine ⟨(c * c * (b * b))⁻¹ • X, ?_⟩
     rw [map_smul, key, smul_smul, inv_mul_cancel₀ hK, one_smul]
 
@@ -205,22 +197,8 @@ theorem aklt_mem_groundSpace_three_of_inLeftGround_of_inRightGround
     {ψ : NSiteSpace (Fin 3) 3} (hLeft : InLeftGround akltTensor 2 ψ)
     (hRight : InRightGround akltTensor 2 ψ) :
     ψ ∈ groundSpace akltTensor 3 := by
-  have R1 : ∀ i : Fin 3, ψ ![i, 1, 1] = 0 := fun i => (aklt_right_constraints ψ i (hRight i)).1
-  have R2 : ∀ i : Fin 3, ψ ![i, 2, 2] = 0 := fun i => (aklt_right_constraints ψ i (hRight i)).2.1
-  have R3 : ∀ i : Fin 3, ψ ![i, 0, 1] + ψ ![i, 1, 0] = 0 :=
-    fun i => (aklt_right_constraints ψ i (hRight i)).2.2.1
-  have R4 : ∀ i : Fin 3, ψ ![i, 0, 2] + ψ ![i, 2, 0] = 0 :=
-    fun i => (aklt_right_constraints ψ i (hRight i)).2.2.2.1
-  have R5 : ∀ i : Fin 3, 2 * ψ ![i, 0, 0] + ψ ![i, 1, 2] + ψ ![i, 2, 1] = 0 :=
-    fun i => (aklt_right_constraints ψ i (hRight i)).2.2.2.2
-  have L1 : ∀ k : Fin 3, ψ ![1, 1, k] = 0 := fun k => (aklt_left_constraints ψ k (hLeft k)).1
-  have L2 : ∀ k : Fin 3, ψ ![2, 2, k] = 0 := fun k => (aklt_left_constraints ψ k (hLeft k)).2.1
-  have L3 : ∀ k : Fin 3, ψ ![0, 1, k] + ψ ![1, 0, k] = 0 :=
-    fun k => (aklt_left_constraints ψ k (hLeft k)).2.2.1
-  have L4 : ∀ k : Fin 3, ψ ![0, 2, k] + ψ ![2, 0, k] = 0 :=
-    fun k => (aklt_left_constraints ψ k (hLeft k)).2.2.2.1
-  have L5 : ∀ k : Fin 3, 2 * ψ ![0, 0, k] + ψ ![1, 2, k] + ψ ![2, 1, k] = 0 :=
-    fun k => (aklt_left_constraints ψ k (hLeft k)).2.2.2.2
+  have hR := fun i ↦ aklt_right_constraints ψ i (hRight i)
+  have hL := fun k ↦ aklt_left_constraints ψ k (hLeft k)
   have hb := akltCoeffPM_mul_self
   set c := akltCoeffZ
   set b := akltCoeffPM
@@ -241,36 +219,7 @@ theorem aklt_mem_groundSpace_three_of_inLeftGround_of_inRightGround
         Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_fin_two, Matrix.trace_smul,
         Matrix.trace_fin_two_of, smul_eq_mul, Pi.smul_apply, mul_zero, zero_mul, add_zero,
         zero_add, one_mul, neg_mul, neg_neg]
-    · linear_combination (-(c * c * c * c)) * L5 0 + (c * c * c * c) * R4 1
-        - (c * c * ψ ![0, 0, 0]) * hb
-    · linear_combination
-    · linear_combination
-    · linear_combination (-(c * c * (b * b))) * R3 0
-    · linear_combination (-(c * c * (b * b))) * R1 0
-    · linear_combination (-(c * c * (b * b))) * L3 2
-    · linear_combination (-(c * c * (b * b))) * R4 0
-    · linear_combination (-(c * c * (b * b))) * (R5 0 - L5 0 - L3 2 + R4 1)
-    · linear_combination (-(c * c * (b * b))) * R2 0
-    · linear_combination (-(c * c * (b * b))) * (L3 0 - R3 0)
-    · linear_combination (-(c * c * (b * b))) * (R3 1 - L1 0)
-    · linear_combination
-    · linear_combination (-(c * c * (b * b))) * L1 0
-    · linear_combination (-(c * c * (b * b))) * R1 1
-    · linear_combination (-(c * c * (b * b))) * L1 2
-    · linear_combination (-(c * c * (b * b))) * R4 1
-    · linear_combination (-(c * c * (b * b))) * (R5 1 - L1 2 - 2 * L3 0 + 2 * R3 0)
-        - (b * b * ψ ![0, 0, 1]) * hb
-    · linear_combination (-(c * c * (b * b))) * R2 1
-    · linear_combination (-(c * c * (b * b))) * (L4 0 - R4 0)
-    · linear_combination (-(c * c * (b * b))) * R3 2
-    · linear_combination (-(c * c * (b * b))) * (R4 2 - L2 0)
-    · linear_combination
-    · linear_combination (-(c * c * (b * b))) * R1 2
-    · linear_combination (-(c * c * (b * b))) * (R5 2 - L2 1 - 2 * L4 0 + 2 * R4 0)
-        - (b * b * ψ ![0, 0, 2]) * hb
-    · linear_combination (-(c * c * (b * b))) * L2 0
-    · linear_combination (-(c * c * (b * b))) * L2 1
-    · linear_combination (-(c * c * (b * b))) * R2 2
+    all_goals grind
   refine ⟨(c * c * (b * b))⁻¹ • X, ?_⟩
   rw [map_smul, key, smul_smul, inv_mul_cancel₀ hK, one_smul]
 
@@ -347,10 +296,11 @@ theorem aklt_parentHamiltonian_two_unique_gs {N : ℕ} (hN : 3 ≤ N) :
     ManyBody.groundSpace (parentRingInteraction akltTensor 2 N).hamiltonian 0 =
         ℂ ∙ mpvState akltTensor N ∧
       mpvState akltTensor N ≠ 0 := by
+  have : NeZero N := ⟨by omega⟩
   refine ⟨?_, mpvState_ne_zero_of_isNBlkInjective aklt_isNBlkInjective_two (by norm_num)
     (show 2 + 1 ≤ N by omega)⟩
-  rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace _ (by omega)
-      (by omega), aklt_chainGroundSpace_two_eq_mpvSubmodule hN, mpvSubmodule,
+  rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace _ (by omega),
+    aklt_chainGroundSpace_two_eq_mpvSubmodule hN, mpvSubmodule,
     Submodule.map_span, Set.image_singleton]
   rfl
 

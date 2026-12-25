@@ -14,6 +14,7 @@ import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # General Multi-Species PVBS Periodic Uniform Spectral Gap and Phase-Diagram Dichotomy
@@ -74,7 +75,7 @@ private theorem re_inner_and_norm_le_of_isStarProjection {ι : Type*} [Fintype �
     (⟪v, toEuclideanLin P v⟫_ℂ).re = ‖toEuclideanLin P v‖ ^ 2 ∧ ‖toEuclideanLin P v‖ ≤ ‖v‖ := by
   have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr hP.isSelfAdjoint
   have hid : toEuclideanLin P (toEuclideanLin P v) = toEuclideanLin P v := by
-    rw [← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, hP.isIdempotentElem.eq]
+    rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hP.isIdempotentElem.eq]
   have hinner : ⟪v, toEuclideanLin P v⟫_ℂ = ⟪toEuclideanLin P v, toEuclideanLin P v⟫_ℂ :=
     (by rw [hid] : ⟪v, toEuclideanLin P v⟫_ℂ =
       ⟪v, toEuclideanLin P (toEuclideanLin P v)⟫_ℂ).trans (hsym v _).symm
@@ -683,71 +684,51 @@ theorem exists_pos_isGapped_pvbsMultiRing_of_ne_zero {q : Fin n → ℂ} {η : F
     refine ⟨groundSpace_pvbsMultiRingInteraction_ne_bot q hη hN, fun v hv => ?_⟩
     let K := ker (toEuclideanLin (Hopen q η N).hamiltonian)
     let u := K.starProjection v
-    let w := v - u
+    let w := Kᗮ.starProjection v
     have huK : u ∈ K := Submodule.starProjection_apply_mem K v
-    have hwK : w ∈ Kᗮ := Submodule.sub_starProjection_mem_orthogonal v
-    have hv_eq : v = u + w := (add_sub_cancel u v).symm
-    have hpy : ‖v‖ ^ 2 = ‖u‖ ^ 2 + ‖w‖ ^ 2 := by
-      have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) u w
-        ((Submodule.mem_orthogonal (𝕜 := ℂ) _ _).mp hwK u huK)
-      rw [← hv_eq, ← sq, ← sq, ← sq] at h; exact h
-    have hvac_v : ⟪single (0 : Cfg (n + 1) N) (1 : ℂ), v⟫_ℂ = 0 :=
-      (Submodule.mem_orthogonal (𝕜 := ℂ) _ _).mp hv _
-        (vacuum_mem_ker_pvbsMultiRingInteraction q hη hN)
+    have hwK : w ∈ Kᗮ := Submodule.starProjection_apply_mem Kᗮ v
+    have hv_eq : v = u + w := (K.starProjection_add_starProjection_orthogonal v).symm
+    have hpy : ‖v‖ ^ 2 = ‖u‖ ^ 2 + ‖w‖ ^ 2 := K.norm_sq_eq_add_norm_sq_starProjection v
     have hvac_u : ⟪single (0 : Cfg (n + 1) N) (1 : ℂ), u⟫_ℂ = 0 := by
       have hvac_K : single (0 : Cfg (n + 1) N) (1 : ℂ) ∈ K := by
         rw [← pvbsMultiOpenGroundState_empty_eq_vacuum q η N]
         exact pvbsMultiOpenGroundState_mem_ker hq0 hη N ∅
-      have hvac_w : ⟪single (0 : Cfg (n + 1) N) (1 : ℂ), w⟫_ℂ = 0 :=
-        (Submodule.mem_orthogonal (𝕜 := ℂ) _ _).mp hwK _ hvac_K
-      have hadd : ⟪single (0 : Cfg (n + 1) N) (1 : ℂ), u + w⟫_ℂ =
-          ⟪single (0 : Cfg (n + 1) N) (1 : ℂ), u⟫_ℂ + ⟪single (0 : Cfg (n + 1) N) (1 : ℂ), w⟫_ℂ :=
-        inner_add_right _ _ _
-      rw [← hv_eq, hvac_v, hvac_w, add_zero] at hadd; exact hadd.symm
+      rw [← K.inner_starProjection_left_eq_right, K.starProjection_eq_self_iff.mpr hvac_K]
+      exact (Submodule.mem_orthogonal (𝕜 := ℂ) _ _).mp hv _
+        (vacuum_mem_ker_pvbsMultiRingInteraction q hη hN)
     let eL : Fin N := ⟨N - 1, by omega⟩
     let P := toEuclideanLin ((Hring q η N).term eL)
     have hPstar := isStarProjection_pvbsMultiRingInteraction_term q η hN eL
     have hPu_lb : δ * ‖u‖ ^ 2 ≤ ‖P u‖ ^ 2 := by
-      let c (S : Finset (Fin n)) : ℂ := ⟪ψOpen q η N S, u⟫_ℂ / (pvbsPartitionFn q N S : ℂ)
-      have hc0 : c ∅ = 0 := by simp [c, pvbsMultiOpenGroundState_empty_eq_vacuum, hvac_u]
-      have hu_exp : u = ∑ S ∈ univ.erase ∅, c S • ψOpen q η N S := by
-        have h1 : u = ∑ S : Finset (Fin n), c S • ψOpen q η N S :=
-          ker_pvbsMultiOpenInteraction_expand hq0 hη (by omega) huK
-        rw [h1, ← Finset.add_sum_erase _ _ (Finset.mem_univ (∅ : Finset (Fin n))), hc0,
-          zero_smul, zero_add]
-      have hu_norm : ‖u‖ ^ 2 = ∑ S ∈ univ.erase ∅, ‖c S‖ ^ 2 * pvbsPartitionFn q N S := by
-        conv_lhs => rw [hu_exp]
-        rw [norm_sq_sum_of_inner_eq_zero fun S₁ _ S₂ _ hne => by
+      obtain ⟨c, hc0, hu_exp⟩ : ∃ c : Finset (Fin n) → ℂ, c ∅ = 0 ∧
+          u = ∑ S, c S • ψOpen q η N S :=
+        ⟨_, by simp [pvbsMultiOpenGroundState_empty_eq_vacuum, hvac_u],
+          ker_pvbsMultiOpenInteraction_expand hq0 hη (by omega) huK⟩
+      rw [hu_exp, map_sum, norm_sq_sum_of_inner_eq_zero fun S₁ _ S₂ _ hne => by
           rw [inner_smul_left, inner_smul_right,
-            inner_pvbsMultiOpenGroundState_eq_zero q η N hne, mul_zero, mul_zero]]
-        exact Finset.sum_congr rfl fun S _ => by
-          rw [norm_smul, mul_pow, norm_sq_pvbsMultiOpenGroundState q hη]
-      have hPu_norm : ‖P u‖ ^ 2 =
-          ∑ S ∈ univ.erase ∅, ‖c S‖ ^ 2 * ‖P (ψOpen q η N S)‖ ^ 2 := by
-        have hPu_exp : P u = ∑ S ∈ univ.erase ∅, c S • P (ψOpen q η N S) := by
-          conv_lhs => rw [hu_exp]
-          rw [map_sum]; exact Finset.sum_congr rfl fun S _ => map_smul P (c S) _
-        rw [hPu_exp, norm_sq_sum_of_inner_eq_zero fun S₁ _ S₂ _ hne => by
-          rw [inner_smul_left, inner_smul_right,
-            inner_closingBond_pvbsMultiOpenGroundState_eq_zero q hη hN hne,
-            mul_zero, mul_zero]]
-        exact Finset.sum_congr rfl fun S _ => by rw [norm_smul, mul_pow]
-      rw [hu_norm, hPu_norm, Finset.mul_sum]
-      refine Finset.sum_le_sum fun S hS => ?_
-      have hlb := hclose_lb N hN hNN₀ S
-        (Finset.ne_empty_iff_nonempty.mp (Finset.mem_erase.mp hS).1)
+            inner_pvbsMultiOpenGroundState_eq_zero q η N hne, mul_zero, mul_zero],
+        norm_sq_sum_of_inner_eq_zero fun S₁ _ S₂ _ hne => by
+          rw [map_smul, map_smul, inner_smul_left, inner_smul_right,
+            inner_closingBond_pvbsMultiOpenGroundState_eq_zero q hη hN hne, mul_zero, mul_zero],
+        Finset.mul_sum]
+      refine Finset.sum_le_sum fun S _ => ?_
+      obtain rfl | hS := S.eq_empty_or_nonempty
+      · simp [hc0]
+      have hlb := hclose_lb N hN hNN₀ S hS
       rw [(re_inner_and_norm_le_of_isStarProjection hPstar _).1] at hlb
-      rw [mul_left_comm]; exact mul_le_mul_of_nonneg_left hlb (sq_nonneg _)
+      rw [map_smul, norm_smul, norm_smul, mul_pow, mul_pow, norm_sq_pvbsMultiOpenGroundState q hη,
+        mul_left_comm]
+      exact mul_le_mul_of_nonneg_left hlb (sq_nonneg _)
     have hHopen_psd := Interaction.posSemidef_hamiltonian_chainTranslates
       (posSemidef_pvbsMultiLocalMatrix q η) N
     have hopen_w := ((ManyBody.isGapped_zero_iff_inner hHopen_psd).mp (hγ_open hN)).2 w hwK
     have hopen_v : (⟪v, toEuclideanLin (Hopen q η N).hamiltonian v⟫_ℂ).re =
         (⟪w, toEuclideanLin (Hopen q η N).hamiltonian w⟫_ℂ).re := by
-      have hHu : toEuclideanLin (Hopen q η N).hamiltonian u = 0 := LinearMap.mem_ker.mp huK
-      have huw : ⟪u, toEuclideanLin (Hopen q η N).hamiltonian w⟫_ℂ = 0 := by
-        rw [← (Matrix.isPositive_toEuclideanLin_iff.mpr hHopen_psd).isSymmetric, hHu,
-          inner_zero_left]
-      conv_lhs => rw [hv_eq, map_add, hHu, zero_add, inner_add_left, huw, zero_add]
+      have hsym := (Matrix.isPositive_toEuclideanLin_iff.mpr hHopen_psd).isSymmetric
+      have hHv : toEuclideanLin (Hopen q η N).hamiltonian v =
+          toEuclideanLin (Hopen q η N).hamiltonian w := by
+        rw [hv_eq, map_add, LinearMap.mem_ker.mp huK, zero_add]
+      rw [hHv, ← hsym, hHv, hsym]
     have hclose_v : (‖P u‖ - ‖P w‖) ^ 2 ≤ (⟪v, P v⟫_ℂ).re := by
       rw [(re_inner_and_norm_le_of_isStarProjection hPstar _).1, hv_eq, map_add]
       have habs : |‖P u‖ - ‖P w‖| ≤ ‖P u + P w‖ := by
@@ -760,33 +741,20 @@ theorem exists_pos_isGapped_pvbsMultiRing_of_ne_zero {q : Fin n → ℂ} {η : F
     have hcomb := two_term_lower_bound hγ_open_pos hδ1 (norm_nonneg (P w))
       (re_inner_and_norm_le_of_isStarProjection hPstar w).2 hPu_lb
     rw [hpy, hring_v, hopen_v]; linarith
-  have hsmall (N : ℕ) : ∃ κ : ℝ, 0 < κ ∧ (∀ (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ManyBody.IsGapped (Hring q η N).hamiltonian 0 κ) := by
-    by_cases hN : 2 ≤ N
-    · let : NeZero N := ⟨by omega⟩
-      obtain ⟨κ, hκpos, hκ⟩ := ManyBody.exists_pos_forall_hasEigenvalue
-        (posSemidef_pvbsMultiRingInteraction_hamiltonian q η (N := N))
-      exact ⟨κ, hκpos, fun _ =>
-        ManyBody.isGapped_zero_iff.mpr
+  obtain ⟨γ, hγ, hgap⟩ := Nat.exists_pos_forall_of_eventually
+    (P := fun N γ => ∀ hN : 2 ≤ N, haveI : NeZero N := ⟨by omega⟩;
+      ManyBody.IsGapped (Hring q η N).hamiltonian 0 γ)
+    (fun _ _ _ hle h hN => (h hN).mono hle)
+    (fun N => by
+      by_cases hN : 2 ≤ N
+      · let : NeZero N := ⟨by omega⟩
+        obtain ⟨κ, hκpos, hκ⟩ := ManyBody.exists_pos_forall_hasEigenvalue
+          (posSemidef_pvbsMultiRingInteraction_hamiltonian q η (N := N))
+        exact ⟨κ, hκpos, fun _ => ManyBody.isGapped_zero_iff.mpr
           ⟨groundSpace_pvbsMultiRingInteraction_ne_bot q hη hN, hκ⟩⟩
-    · exact ⟨1, zero_lt_one, fun h => absurd h hN⟩
-  choose κ hκpos hκgap using hsmall
-  let S_fin : Finset ℕ := insert N₀ (Finset.Ico 2 N₀)
-  let γ : ℝ := S_fin.inf' (Finset.insert_nonempty _ _) fun N => if N < N₀ then κ N else γ_tail
-  refine ⟨γ, (Finset.lt_inf'_iff _).mpr fun N _ => by split_ifs; exacts [hκpos N, hγ_tail_pos],
-    fun N hN => ?_⟩
-  let : NeZero N := ⟨by omega⟩
-  by_cases hlt : N < N₀
-  · have hle : γ ≤ κ N := by
-      have hmem : N ∈ S_fin := Finset.mem_insert_of_mem (Finset.mem_Ico.mpr ⟨hN, hlt⟩)
-      have h1 := Finset.inf'_le (f := fun M => if M < N₀ then κ M else γ_tail) hmem
-      simpa [hlt] using h1
-    exact (hκgap N hN).mono hle
-  · have hle : γ ≤ γ_tail := by
-      have hmem : N₀ ∈ S_fin := Finset.mem_insert_self N₀ (Finset.Ico 2 N₀)
-      have h1 := Finset.inf'_le (f := fun M => if M < N₀ then κ M else γ_tail) hmem
-      simpa [lt_irrefl] using h1
-    exact (htail_gap N hN (not_lt.mp hlt)).mono hle
+      · exact ⟨1, one_pos, fun h => absurd h hN⟩)
+    hγ_tail_pos fun N hNN₀ hN => htail_gap N hN hNN₀
+  exact ⟨γ, hγ, hgap⟩
 
 /-- **Full general `n`-species multi-particle periodic uniform spectral gap theorem.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every complex parameter vector

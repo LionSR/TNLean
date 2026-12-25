@@ -111,7 +111,7 @@ private lemma majumdarGhoshTerm_shift_idem (v : NSiteSpace (Fin 2) 3) :
   ext σ
   rw [Matrix.eq_vecCons_fin_three σ]
   generalize σ 0 = a, σ 1 = b, σ 2 = c
-  simp only [majumdarGhoshTerm_shift_apply, Matrix.vec3_comp_swap_zero_one,
+  simp only [majumdarGhoshTerm_shift_apply, Matrix.cons_cons_comp_swap_zero_one,
     Matrix.vec3_comp_swap_one_two, Matrix.vec3_comp_swap_zero_two]
   fin_cases a <;> fin_cases b <;> fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one] <;> ring
 
@@ -241,8 +241,9 @@ eigenvalue of the review's Hamiltonian, so there the bound of
 `majumdarGhoshHamiltonian_eigenvalue_ge` is strict. -/
 theorem majumdarGhoshHamiltonian_not_hasEigenvalue_of_odd {N : ℕ} (hN : Odd N) (hN5 : 5 ≤ N) :
     ¬ Module.End.HasEigenvalue (majumdarGhoshHamiltonian N) (-(3 * N / 8) : ℂ) := by
+  have : NeZero N := ⟨by omega⟩
   rw [Module.End.hasEigenvalue_iff, majumdarGhoshHamiltonian_eigenspace_eq_ker (by omega),
-    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
+    ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega),
     majumdarGhosh_chainGroundSpace_eq_bot_of_odd hN hN5, not_not]
 
 end MPSTensor

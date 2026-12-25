@@ -180,34 +180,6 @@ open SiteDependentChain (complHom complHom_eq mem_starRange_iff starRange_comp s
   propagatesWithin_homogConjugate gnvwIndex_homogConjugate_eq gnvwIndex_eq_of_regionPreservingEquiv
   doubleSite strictMono_doubleSite)
 
-private lemma map_symm_map {A B : Type*} [Semiring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
-    [Semiring B] [Algebra ℂ B] [StarRing B] [StarModule ℂ B] (e : A ≃⋆ₐ[ℂ] B)
-    (S : StarSubalgebra ℂ A) : (S.map e.toStarAlgHom).map e.symm.toStarAlgHom = S := by
-  rw [StarSubalgebra.map_map, show e.symm.toStarAlgHom.comp e.toStarAlgHom = StarAlgHom.id ℂ A
-    from StarAlgHom.ext e.symm_apply_apply, StarSubalgebra.map_id]
-
-/-- The image of a star-subalgebra along a zigzag of five isomorphisms. -/
-private lemma range_comp_zigzag {R A B C D E F : Type*} [Semiring R] [Algebra ℂ R] [StarRing R]
-    [StarModule ℂ R] [Semiring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
-    [Semiring B] [Algebra ℂ B] [StarRing B] [StarModule ℂ B]
-    [Semiring C] [Algebra ℂ C] [StarRing C] [StarModule ℂ C]
-    [Semiring D] [Algebra ℂ D] [StarRing D] [StarModule ℂ D]
-    [Semiring E] [Algebra ℂ E] [StarRing E] [StarModule ℂ E]
-    [Semiring F] [Algebra ℂ F] [StarRing F] [StarModule ℂ F]
-    (f : R →⋆ₐ[ℂ] A) (e₁ : A ≃⋆ₐ[ℂ] B) (e₂ : C ≃⋆ₐ[ℂ] B) (e₃ : C ≃⋆ₐ[ℂ] D) (e₄ : E ≃⋆ₐ[ℂ] D)
-    (e₅ : E ≃⋆ₐ[ℂ] F) {SB : StarSubalgebra ℂ B} {SC : StarSubalgebra ℂ C}
-    {SD : StarSubalgebra ℂ D} {SE : StarSubalgebra ℂ E} {SF : StarSubalgebra ℂ F}
-    (h₁ : f.range.map e₁.toStarAlgHom = SB) (h₂ : SC.map e₂.toStarAlgHom = SB)
-    (h₃ : SC.map e₃.toStarAlgHom = SD) (h₄ : SE.map e₄.toStarAlgHom = SD)
-    (h₅ : SE.map e₅.toStarAlgHom = SF) :
-    (((((e₁.trans e₂.symm).trans e₃).trans e₄.symm).trans e₅).toStarAlgHom.comp f).range = SF := by
-  have hchain : ((((f.range.map e₁.toStarAlgHom).map e₂.symm.toStarAlgHom).map
-      e₃.toStarAlgHom).map e₄.symm.toStarAlgHom).map e₅.toStarAlgHom = SF := by
-    rw [h₁, ← h₂, map_symm_map, h₃, ← h₄, map_symm_map, h₅]
-  rw [← hchain, StarSubalgebra.map_map, StarSubalgebra.map_map, StarSubalgebra.map_map,
-    StarSubalgebra.map_map, starRange_comp]
-  rfl
-
 lemma homogQuasiLocalEquiv_symm_map (γ : Type*) [Fintype γ] [DecidableEq γ] [Nonempty γ]
     (Δ : Finset ℤ) :
     ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ) Δ).range).map
@@ -290,11 +262,12 @@ theorem HasFinitePropagation.gnvwIndex_trans (hω₁ : HasFinitePropagation ω�
           show SiteDependentChain.regroupCell doubleSite 0 = {0, 1} by
             ext y; simp [SiteDependentChain.regroupCell, doubleSite]; omega,
           Finset.prod_pair (by omega)]; simp [← pow_add, two_mul])
-    (fun Λ ↦ range_comp_zigzag _ Φ HB KB K2B H2B
-      (regroupQuasiLocalEquiv_map _ strictMono_doubleSite Λ)
-      (homogQuasiLocalEquiv_range (Fin B → α) _)
-      ((quasiLocalBlocking_range α B _).trans (by rw [hexp Λ]))
-      (quasiLocalBlocking_range α (2 * B) Λ) (homogQuasiLocalEquiv_range (Fin (2 * B) → α) Λ))
+    (fun Λ ↦ by
+      rw [starRange_trans _ H2B, starRange_trans _ K2B.symm, starRange_trans _ KB,
+        starRange_trans _ HB.symm, starRange_comp, regroupQuasiLocalEquiv_map,
+        homogQuasiLocalEquiv_symm_map, complHom_eq KB, quasiLocalBlocking_range, hexp,
+        ← quasiLocalBlocking_range α (2 * B), ← complHom_eq K2B, map_complHom_symm_map K2B,
+        complHom_eq H2B, homogQuasiLocalEquiv_range])
     fun x ↦ by simp only [Φ, HB, H2B, KB, K2B, regroupAut, blockedAutomorphism, trans_apply,
       apply_symm_apply, symm_apply_apply]
   rw [HasFinitePropagation.gnvwIndex_eq_blocked (hω₁.trans hω₂) (2 * B) hb₁₂,

@@ -75,6 +75,21 @@ theorem torusBondNetwork_rightRegularMatrix (A : TV → G × G × G × G → ℂ
   · intro p
     simp [hR]
 
+omit [Fact (2 < width)] [Fact (2 < height)] in
+/-- The torus network closed by two regular-representation matrices, as a sum over one group element
+on every horizontal and every vertical bond. -/
+theorem torusBondNetwork_rightRegularMatrix_closure (A : TV → G × G × G × G → ℂ) (h g : G) :
+    torusBondNetwork A (torusHorizontalClosure (rightRegularMatrix G) h)
+        (torusVerticalClosure (rightRegularMatrix G) g) =
+      ∑ hb : TV → G, ∑ vb : TV → G,
+        ∏ v, A v (vb v, hb v * torusHorizontalClosureElement h v,
+          vb (v.1, v.2 - 1) * torusVerticalClosureElement g (v.1, v.2 - 1),
+          hb (v.1 - 1, v.2)) := by
+  rw [← torusBondNetwork_rightRegularMatrix]
+  congr 1 <;> funext v
+  · exact torusHorizontalClosure_eq_map_element _ h v
+  · exact torusVerticalClosure_eq_map_element _ g v
+
 open Classical in
 /-- The topological sector indicator vector on the full ambient physical space:
 `1` on flat configurations in holonomy class `C` and `0` elsewhere. -/
@@ -170,30 +185,22 @@ private theorem twistedSection_iff_treeGauge
       have := congrArg Inv.inv hBinv
       simpa [mul_inv_rev, mul_assoc] using this
     refine ⟨hx.1, fun v => ⟨?_, ?_⟩⟩
-    · have hr : (torusTreeGauge (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x)
-          (v.1 + 1, v.2))⁻¹ * quantumDoubleKRowTransport x v *
-          torusTreeGauge (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x) v =
-          if v.1 + 1 = 0 then quantumDoubleKHorizHolonomy x else 1 := hflatT.torusTreeGauge_right v
-      have hr' : quantumDoubleKRowTransport x v *
+    · have hr' : quantumDoubleKRowTransport x v *
           torusTreeGauge (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x) v =
           torusTreeGauge (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x)
-            (v.1 + 1, v.2) * (if v.1 + 1 = 0 then quantumDoubleKHorizHolonomy x else 1) := by
-        rw [← hr]; group
+            (v.1 + 1, v.2) * (if v.1 + 1 = 0 then quantumDoubleKHorizHolonomy x else 1) :=
+        inv_mul_eq_iff_eq_mul.mp ((mul_assoc _ _ _).symm.trans (hflatT.torusTreeGauge_right v))
       conv_lhs => rw [hl]
       conv_rhs => rw [hl]
       simp only [← mul_assoc, hr', torusHorizontalClosureElement]
       split_ifs
       · rw [hA]; group
       · simp
-    · have hu : (torusTreeGauge (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x)
-          (v.1, v.2 + 1))⁻¹ * quantumDoubleKColTransport x v *
-          torusTreeGauge (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x) v =
-          if v.2 + 1 = 0 then quantumDoubleKVertHolonomy x else 1 := hflatT.torusTreeGauge_up v
-      have hu' : quantumDoubleKColTransport x v *
+    · have hu' : quantumDoubleKColTransport x v *
           torusTreeGauge (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x) v =
           torusTreeGauge (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x)
-            (v.1, v.2 + 1) * (if v.2 + 1 = 0 then quantumDoubleKVertHolonomy x else 1) := by
-        rw [← hu]; group
+            (v.1, v.2 + 1) * (if v.2 + 1 = 0 then quantumDoubleKVertHolonomy x else 1) :=
+        inv_mul_eq_iff_eq_mul.mp ((mul_assoc _ _ _).symm.trans (hflatT.torusTreeGauge_up v))
       conv_lhs => rw [hl]
       conv_rhs => rw [hl]
       simp only [← mul_assoc, hu', torusVerticalClosureElement]
@@ -214,13 +221,7 @@ theorem torusGClosure_quantumDoubleKTensor_eq {g h : G} (hgh : Commute g h) :
   classical
   funext x
   unfold torusGClosure
-  rw [show torusHorizontalClosure (width := width) (height := height) (rightRegularMatrix G) h =
-      fun v => rightRegularMatrix G (torusHorizontalClosureElement h v) from
-        funext fun v => torusHorizontalClosure_eq_map_element _ h v,
-    show torusVerticalClosure (width := width) (height := height) (rightRegularMatrix G) g =
-      fun v => rightRegularMatrix G (torusVerticalClosureElement g v) from
-        funext fun v => torusVerticalClosure_eq_map_element _ g v]
-  rw [torusBondNetwork_rightRegularMatrix]
+  rw [torusBondNetwork_rightRegularMatrix_closure]
   let eL : (TV → G) ≃ (TV → G) :=
     Equiv.arrowCongr (Equiv.addRight ((1, 0) : TV)).symm (Equiv.refl G)
   rw [← Equiv.sum_comp eL]

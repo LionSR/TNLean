@@ -12,6 +12,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Peripheral spectrum after prescribed blocking
@@ -49,6 +50,25 @@ open MPTensor
 open scoped Matrix BigOperators
 open Fin.NatCast
 
+/-- The `p`-th powers of the `m`-th roots of unity are the roots of unity of order dividing
+`m / gcd m p`. Source: arXiv:1708.00029, line 451, with the exponent corrected as in
+`docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex`. -/
+theorem Complex.image_pow_setOf_pow_eq_one {m p : ℕ} (hm : 0 < m) :
+    (fun z : ℂ ↦ z ^ p) '' {z | z ^ m = 1} = {z | z ^ (m / m.gcd p) = 1} := by
+  ext z
+  simp only [Set.mem_image, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨w, hw, rfl⟩
+    rw [← pow_mul, ← Nat.mul_div_assoc p (Nat.gcd_dvd_left m p), Nat.mul_comm p m,
+      Nat.mul_div_assoc m (Nat.gcd_dvd_right m p), pow_mul, hw, one_pow]
+  · intro hz
+    have hw := Complex.isPrimitiveRoot_exp m hm.ne'
+    have hpw := hw.pow_div_gcd p (Nat.gcd_pos_of_pos_left p hm).ne'
+    let : NeZero (m / m.gcd p) := ⟨(Nat.div_gcd_pos_of_pos_left p hm).ne'⟩
+    obtain ⟨k, -, hzk⟩ := hpw.eq_pow_of_pow_eq_one hz
+    exact ⟨_, by rw [← pow_mul, Nat.mul_comm k m, pow_mul, hw.pow_eq_one, one_pow],
+      by simpa only [← pow_mul, Nat.mul_comm k p] using hzk⟩
+
 namespace MPSTensor
 
 section Spectrum
@@ -80,21 +100,8 @@ theorem IsPeriodic.peripheral_block {α : Type*} [Fintype α] {D m : ℕ} {A : M
     (hA : IsPeriodic m A) {p : ℕ} (hp : 0 < p) :
     peripheralEigenvalues (Kraus.mapLM (Kraus.block A p)) =
       {z : ℂ | z ^ (m / m.gcd p) = 1} := by
-  rw [peripheralEigenvalues_block A hp, hA.peripheral_eq]
-  ext z
-  simp only [Set.mem_image, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [← pow_mul, ← Nat.mul_div_assoc p (Nat.gcd_dvd_left m p), Nat.mul_comm p m,
-      Nat.mul_div_assoc m (Nat.gcd_dvd_right m p), pow_mul, hw, one_pow]
-  · intro hz
-    obtain ⟨w, hw⟩ := hA.primitiveRoot
-    have hpw := hw.pow_div_gcd p (Nat.ne_of_gt (Nat.gcd_pos_of_pos_left p hA.period_pos))
-    let : NeZero (m / m.gcd p) := ⟨Nat.ne_of_gt (Nat.div_gcd_pos_of_pos_left p hA.period_pos)⟩
-    obtain ⟨k, hk, hzk⟩ := hpw.eq_pow_of_pow_eq_one hz
-    refine ⟨w ^ k, ?_, ?_⟩
-    · rw [← pow_mul, Nat.mul_comm k m, pow_mul, hw.pow_eq_one, one_pow]
-    · simpa only [← pow_mul, Nat.mul_comm k p] using hzk
+  rw [peripheralEigenvalues_block A hp, hA.peripheral_eq,
+    Complex.image_pow_setOf_pow_eq_one hA.period_pos]
 
 /-- A compressed invariant block cannot introduce additional peripheral roots.
 Source: arXiv:1708.00029, Lemma `lem:blocking-arbitrary`, peripheral-spectrum argument. -/

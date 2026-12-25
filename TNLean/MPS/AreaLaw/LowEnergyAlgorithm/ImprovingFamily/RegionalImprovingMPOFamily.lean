@@ -17,6 +17,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSProduct
 import Mathlib.Analysis.Complex.ExponentialBounds
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Viability-improving matrix product operators on an arbitrary interval
@@ -245,32 +246,8 @@ theorem isViable_iSup_map_words_of_spanning
       (Delta ^ pow / (1 - delta) ^ 2)
       (⨆ u : Fin pow → Fin K, S.map ((List.ofFn fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
         (n := interval L p r → Fin q) (W (u j))).prod : _ →ₗ[ℂ] _))
-      (T.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) := by
-  by_cases hT : T.map
-      (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap = ⊥
-  · rw [hT]
-    refine Submodule.isCloseTo_iff.mpr fun v hv ↦ ?_
-    rw [Submodule.mem_bot] at hv
-    simp [hv]
-  have hS0 : S ≠ ⊥ := Submodule.isViable_ne_bot_of_target_ne_bot hS hdelta hT
-  cases pow with
-  | zero =>
-    have hSup : (⨆ u : Fin 0 → Fin K, S.map ((List.ofFn fun j ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
-        (n := interval L p r → Fin q) (W (u j))).prod : _ →ₗ[ℂ] _)) = S := by
-      simp only [List.ofFn_zero, List.prod_nil, ciSup_unique]
-      exact Submodule.map_id S
-    rw [hSup]
-    refine Submodule.IsCloseTo.of_le hS ?_
-    rw [pow_zero, le_div_iff₀ (pow_pos (by linarith only [hdelta]) 2)]
-    rcases le_or_gt 0 delta with h | h
-    · nlinarith only [h, hdelta, mul_nonneg h (sub_nonneg.mpr hdelta.le)]
-    · nlinarith only [h, sq_nonneg (1 - delta)]
-  | succ k =>
-    have hne : (⊤ : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) ≠ ⊥ :=
-      fun h ↦ hS0 (eq_bot_iff.mpr (h ▸ le_top))
-    rw [Submodule.iSup_map_word_eq_top (fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
-      (n := interval L p r → Fin q) (W i)) S (hW S hS0) (hW ⊤ hne) k]
-    exact Submodule.isViable_top _ (div_nonneg (pow_nonneg hDelta _) (sq_nonneg _)) _
+      (T.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) :=
+  Submodule.isViable_iSup_map_words_of_spanning hW _ hDelta pow S hS hdelta
 
 /-- The matrix units on an interval improve every space viable for a nonzero target, for ordered
 words of every length and for one normalized application. They serve the intervals of at most
@@ -444,7 +421,7 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
     · rw [h]; exact hUB j
   · rcases lt_or_ge eta 0 with hneg | hpos
     · have hbot (c : ℝ) (hc : c < 0) : G c = ⊥ :=
-        spectralSpanLE_eq_bot_of_lt_minEigenvalue hH (by linarith only [hc])
+        hH.spectralSpanLE_eq_bot_of_lt_minEigenvalue (by linarith only [hc])
       obtain ⟨Delta, hDelta, -, hDD⟩ :=
         exists_pos_contraction (one_le_two.trans hDc2) le_rfl (by norm_num)
       exact ⟨⊥, ⊥, Delta, le_rfl, Submodule.isCloseTo_of_le (by norm_num) bot_le,

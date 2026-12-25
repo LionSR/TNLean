@@ -85,7 +85,7 @@ theorem exists_chebyshev_ground_filter
     simp [Matrix.toEuclideanLin_vecMulVec_star_self_apply,
       inner_self_eq_norm_sq_to_K, hΩ]
   have hfix : Matrix.toEuclideanLin (Polynomial.aeval H p) Ω = Ω := by
-    simpa only [Matrix.toEuclideanLin_mul, LinearMap.comp_apply, hPΩ] using
+    simpa only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, hPΩ] using
       congrArg (fun T : Matrix n n ℂ ↦ Matrix.toEuclideanLin T Ω) hKP
   have hsub : e + g - e = g := by ring
   rw [hsub] at herr
@@ -215,22 +215,13 @@ theorem exists_frustrationFree_chain_chebyshev_filter {L q : ℕ}
     rw [ManyBody.Interaction.zeroSpace_eq_groundSpace
       (fun i ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i)), ManyBody.groundSpace_zero] at heig
     exact LinearMap.mem_ker.mp heig
-  have hX : (leftCutBlock Φ a 0).PosSemidef := by
-    simpa only [leftCutBlock, ManyBody.Interaction.partialHamiltonian, Complex.ofReal_zero,
-      zero_smul, sub_zero] using
-      Matrix.posSemidef_sum (Finset.univ.filter fun i : Fin (L - 1) ↦ i.val < a.val)
-        (fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i))
-  have hN : (middleCutBlock Φ a b 0).PosSemidef := by
-    simpa only [middleCutBlock, ManyBody.Interaction.partialHamiltonian, Complex.ofReal_zero,
-      zero_smul, sub_zero] using
-      Matrix.posSemidef_sum
-        (Finset.univ.filter fun i : Fin (L - 1) ↦ a.val < i.val ∧ i.val < b.val)
-        (fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i))
-  have hY : (rightCutBlock Φ b 0).PosSemidef := by
-    simpa only [rightCutBlock, ManyBody.Interaction.partialHamiltonian, Complex.ofReal_zero,
-      zero_smul, sub_zero] using
-      Matrix.posSemidef_sum (Finset.univ.filter fun i : Fin (L - 1) ↦ b.val < i.val)
-        (fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i))
+  have hS (S : Finset (Fin (L - 1))) :
+      (Φ.partialHamiltonian S - ((0 : ℝ) : ℂ) • 1).PosSemidef := by
+    simpa only [ManyBody.Interaction.partialHamiltonian, Complex.ofReal_zero, zero_smul,
+      sub_zero] using Matrix.posSemidef_sum S fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i)
+  have hX : (leftCutBlock Φ a 0).PosSemidef := hS _
+  have hN : (middleCutBlock Φ a b 0).PosSemidef := hS _
+  have hY : (rightCutBlock Φ b 0).PosSemidef := hS _
   have ht0 : 0 ≤ t := (by positivity : 0 < (32768 : ℝ) / g).le.trans ht
   obtain ⟨e', φ, hφ, heig', he'0, he'e, hgap', _hphase⟩ :=
     normalized_chain_robustness_of_inverse_gap_cutoff Φ h0 h1 a b hab 0 0 0 0 g t
@@ -282,9 +273,8 @@ theorem exists_frustrationFree_chain_chebyshev_filter {L q : ℕ}
       (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef := by
     rw [hproj]
     exact hgap'
-  have hlarge : 32768 ≤ t := by
-    have htg := (div_le_iff₀ hg).mp ht
-    exact htg.trans (mul_le_of_le_one_right ht0 hg1)
+  have hlarge : 32768 ≤ t :=
+    ((div_le_iff₀ hg).mp ht).trans (mul_le_of_le_one_right ht0 hg1)
   have hendpoint : 0 + g / 2 ≤ u := by
     have hbudget : 0 ≤ middleCutBudget a b 0 := by
       unfold middleCutBudget

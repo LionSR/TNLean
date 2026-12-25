@@ -590,9 +590,9 @@ on the fixed physical parameters and universal reference constants.
 
 The consolidated formal statement (with explicit universal constants on both
 the polynomial degree and logarithmic prefactor) is
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants}.
-Its proof extracts the actual operation, balanced root, final literal
-iterates and compressed Ritz space from the explicit parent theorem.
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy},
+about the actual operation, balanced root, final literal
+iterates and compressed Ritz space.
 It does not replace that output by an independent MPS approximation.
 The same space has dimension $r$, mutual error parameter $\eta/2$ and
 one MPS bound for its entire span. This is a polynomial bound on the
@@ -800,8 +800,10 @@ truncated Hamiltonian, the projector is the Chebyshev polynomial of degree
 $\ell^2$. For $\eta_1>3t+4\ell$ no eigenvalue of $\tilde H$ is at least
 $\eta_1$, so the contraction condition of a spectral AGSP is vacuous, and the
 polynomial $p(x)=(\eta_0+1-x)^{\ell^2}$, with $p(\eta_0)=1$ and $p\ge1$ on
-$(-\infty,\eta_0]$, serves; its image has the two-cut rank bound of every
-polynomial of degree $\ell^2$ in a Hamiltonian of the two-window form. The
+$(-\infty,\eta_0]$, serves; its image has the rank bound of every polynomial
+of degree $\ell^2$. The decomposition into three contiguous regions is
+arbitrary, as in the source: regions close to an end of the chain, short
+regions and empty regions are included. The
 remaining deviations are the explicit constants and the corrected cutoff of
 the hard-truncation note.
 
@@ -1026,15 +1028,13 @@ $\Delta / (3/4)^2 \le [100(D_{\mathrm{inner}} + 1)]^{-1}$, so every successful
 product-Haar choice simultaneously carries a single recursive regional lower
 energy assignment of width $49/16$ at $[0, L)$ with exact attained minima on
 short leaves and literal raw soft-compression updates from the same physical
-families $F_J$ on every listed long node.\footnote{Unified output, compact
-polynomial bound, and high-probability specialization:
+families $F_J$ on every listed long node.\footnote{Scalar bounds, energy
+assignment, and unified output with its high-probability case:
 \leanid{Real.exists_interleaved_single_base_output_polynomial_bound_with_constants},
 \leanid{TNLean.MPS.AreaLaw.sampleOnce_soft_regional_filter_precision_bounds},
 \leanid{TNLean.MPS.AreaLaw.exists_sampleOnce_root_energy_of_calibrated_words},
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy},
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants},
 and
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob}.}
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}.}
 
 Third, for any target closeness $\delta \in (0, 1/2]$, the literal printed
 final-refinement step count
@@ -1132,8 +1132,6 @@ using \emph{length-$1$ words only}.\footnote{Implemented in
 \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/DGAffineFilterRefinement},
 \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeProgram},
 \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeProgramSpec},
-\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeParameterEnvelopes},
-\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeNodeCostBounds},
 \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCostBounds},
 and \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost}.}
 Specifically, with sub-failure budget $\beta' = \beta/(L + r_G + 10)$,
@@ -1162,8 +1160,9 @@ input caps $Q_j = D^2 s_j$ ($0 \le j \le c$):
 \end{enumerate}
 For every fixed $q \ge 2$, $\gamma > 0$, and polynomial bounds
 $r_G \le C_r(L+1)^{p_r}$ and $1/\delta \le C_\delta(L+1)^{p_\delta}$, the
-algorithm with inputs $L$, $q$, $\Phi$, $\gamma$, $\delta$ and $r=r_G$, all other parameters being
-explicit functions of $(q,\gamma,L,r,\delta)$, has an output MPS bond that obeys
+algorithm with inputs $L$, $q$, $\Phi$, $\gamma$, $\delta$, an upper bound $r$ with
+$r_G\le r\le C_r(L+1)^{p_r}$ and the number $k=r_G$ of states to return, all
+other parameters being explicit functions of $(q,\gamma,L,r,\delta)$, has an output MPS bond that obeys
 $B_{\mathrm{out}} \le C_{\mathrm{out}}(L+2)^{6 p_r + 2 p_\delta + 12}$ and
 whose declared query cost obeys
 $C_{\mathrm{dg}} \le C_{\mathrm{cost}}(L+2)^{P_{\mathrm{cost}}}$ with
@@ -1180,6 +1179,22 @@ probability strictly greater than
 $1 - 1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm} and
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
 in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost}.}
+
+\paragraph{What the algorithm is told about the dimension.}
+The input list of the source algorithm is $(H,\delta,(\eta,\mu))$, with a lower
+estimate of the gap added in a
+footnote \cite[lines~1618--1623]{Arad2016RigorousRG}. The dimension $r$ of the
+target space is not in the list, although the number $s$ of samples depends on it
+and the algorithm returns ``the smallest $r$ eigenvectors''
+(line~1643). The formalized programs for Theorems~6.1 and~6.3 make this input
+explicit. All sampling numbers, dimensions, bonds and trimming radii are computed
+from an upper bound $r$ of the dimension, which may be any polynomially large
+number. The exact number $k$ of states to return ($\dim G$ in Theorem~6.1, and the
+number of eigenvalues below the output cutoff in Theorem~6.3) is used only in the
+last extraction.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm} and
+\leanid{TNLean.MPS.AreaLaw.ALVV.ldAlgorithm}, in
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost} and
+\doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeCost}.}
 
 \paragraph{The energy estimates along the tree.}
 The procedure \textsc{Generate} of the source takes as an input an estimate

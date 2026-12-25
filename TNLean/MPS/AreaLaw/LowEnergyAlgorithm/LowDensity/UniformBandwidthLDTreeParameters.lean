@@ -11,6 +11,7 @@ public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Bandwidth-uniform reference bonds and scalar helpers for low-density trees
@@ -58,15 +59,6 @@ noncomputable def uniformLDBasisLogBound (K : ℝ) (L q rInner : ℕ) (etaLD v e
 end UniformRefinementDefinitions
 
 section ScalarHelpers
-
-/-- For any Hermitian matrix `A` and `c ≥ 0`, the spectral span below `minEigenvalue A + c` is
-nontrivial. -/
-theorem spectralSpanLE_ne_bot_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) {c : ℝ} (hc : 0 ≤ c) :
-    Submodule.spectralSpanLE hA.eigenvectorBasis hA.eigenvalues (minEigenvalue hA + c) ≠ ⊥ := by
-  obtain ⟨i, hi⟩ := minEigenvalue_achieved hA
-  exact hA.spectralSpanLE_ne_bot_of_mem_spectrum
-    (by simpa only [hi] using hA.eigenvalues_mem_spectrum_real i) (by linarith only [hc])
 
 /-- For `E ≥ 0`, `⌊exp E⌋₊` is positive and its logarithm is at most `E`. -/
 theorem one_le_floor_exp_and_log_le {E : ℝ} (hE : 0 ≤ E) :
@@ -257,7 +249,8 @@ theorem exists_uniform_bandwidth_ld_tree_reference_bond_log_bound :
   refine ⟨K, hK, ?_⟩
   intro K' hKK' etaLD hLD L q w hq hw Φ h0 h1 config hRaw G rG Etree Btree Dref
   let : Nonempty (Fin L → Fin q) := config
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  have hrG : 1 ≤ rG :=
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)
   obtain ⟨hBtree, hlogBtree⟩ := one_le_floor_exp_and_log_le (show 0 ≤ Etree from
     uniformLDBasisLogBound_nonneg (lt_of_lt_of_le hK hKK') hLD (by positivity) hq
       (by norm_num) (by norm_num))

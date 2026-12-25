@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Network.DependentBond.DependentDiagonalContraction
-public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
 
 /-!
 # Actual graph tensors in dependent endpoint coordinates
@@ -20,6 +20,9 @@ A region cuts precisely the bonds that are not internal to it. Closing the
 extra cut endpoints by identities relates this literal cut boundary to the
 existing genuine open-region contraction, with its explicitly accounted
 exterior multiplicity.
+
+Matrices on bonds that are not internal to a region change only its boundary
+condition: every physical slice stays in the ground space of the region.
 -/
 
 @[expose] public section
@@ -27,7 +30,7 @@ exterior multiplicity.
 open ManyBody (Edge)
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Matrix
 namespace TNLean.PEPS
 open TNLean.Network.DependentBondNetwork
 
@@ -128,5 +131,69 @@ theorem sum_regionBoundaryLabel_mul_eq_openRegionMap (A : Tensor Γ d) (R : Fins
       apply Finset.sum_congr rfl
       intro μ _
       ring
+
+/-- Independently sized matrices on crossing and exterior edges only change the
+virtual boundary. Every such edge has an endpoint outside the region, whose site
+tensor may absorb the matrix; the region then sees an ordinary network vector
+with unchanged tensors.
+Source: SCP10, Theorem 5.7, local sufficiency of commuting closures. -/
+theorem graphDependentNetwork_slice_mem_regionGroundSpace_of_internal_eq_one
+    (A : Tensor Γ d)
+    (K : (e : Edge Γ) → Matrix (graphBondAlphabet A e) (graphBondAlphabet A e) ℂ)
+    (R : Finset V)
+    (hK : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → K e = 1)
+    (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
+    (fun σ => network graphEdgeTail graphEdgeHead (graphBondAlphabet A)
+      (graphDependentTensor A) K (assembleRegionσ R σ τ)) ∈ regionGroundSpace A R := by
+  classical
+  let M (p : Endpoint (Edge Γ)) : Matrix (graphBondAlphabet A p.1) (graphBondAlphabet A p.1) ℂ :=
+    if endpointVertex graphEdgeTail graphEdgeHead p ∈ R then 1
+    else if p.2 then (if p.1.val.1 ∈ R then (K p.1)ᵀ else 1) else K p.1
+  let A' : Tensor Γ d :=
+    { bondDim := A.bondDim
+      component := fun v η s ↦
+        ∑ ζ : LocalConfig graphEdgeTail graphEdgeHead (graphBondAlphabet A) v,
+          (∏ p, M p.val (η ⟨p.val.1, by
+            obtain ⟨⟨e, b⟩, hp⟩ := p; cases b
+            · exact Or.inl hp
+            · exact Or.inr hp⟩) (ζ p)) * graphDependentTensor A v ζ s }
+  have hnet (σ : V → Fin d) : stateCoeff A' σ =
+      network graphEdgeTail graphEdgeHead (graphBondAlphabet A) (graphDependentTensor A) K σ := by
+    have hA' : graphDependentTensor A' = fun v η s ↦
+        ∑ ζ : LocalConfig graphEdgeTail graphEdgeHead (graphBondAlphabet A) v,
+          (∏ p, M p.val (η p) (ζ p)) * graphDependentTensor A v ζ s := by
+      funext v η s
+      refine Finset.sum_congr rfl fun ζ _ ↦ congrArg (· * _) (Finset.prod_congr rfl fun p _ ↦ ?_)
+      congr 1
+      obtain ⟨⟨e, b⟩, rfl⟩ := p
+      have hne : e.val.1 ≠ e.val.2 := ne_of_lt e.property.1
+      have hη : ∀ (b' : Bool) (_ : b' = b)
+          (h : endpointVertex graphEdgeTail graphEdgeHead (e, b') =
+            endpointVertex graphEdgeTail graphEdgeHead (e, b)),
+          η ⟨(e, b'), h⟩ = η ⟨(e, b), rfl⟩ := by
+        rintro _ rfl _; rfl
+      exact hη _ (by cases b <;> simp [endpointVertex, graphEdgeTail, graphEdgeHead, hne]) _
+    rw [← network_graphDependentTensor_one, hA']
+    refine (network_endpointMatrix _ _ _ M _ _ σ).trans ?_
+    congr 1
+    funext e
+    by_cases ht : e.val.1 ∈ R <;> by_cases hh : e.val.2 ∈ R <;>
+      simp [M, endpointVertex, graphEdgeTail, graphEdgeHead, ht, hh, hK e]
+  have hcomp (v : V) (hv : v ∈ R) : A'.component v = A.component v := by
+    funext η s
+    have hM (p : IncidentEndpoint (graphEdgeTail (Γ := Γ)) graphEdgeHead v) : M p.val = 1 :=
+      ite_eq_left (p.property.symm ▸ hv)
+    simp only [A', hM, Matrix.one_apply, Fintype.prod_boole, ← funext_iff, ite_mul, one_mul,
+      zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    rfl
+  have hspace : regionGroundSpace A' R = regionGroundSpace A R := by
+    have : openRegionWeight A' R = openRegionWeight A R := by
+      funext μ σ
+      refine Finset.sum_congr rfl fun η _ ↦ if_congr Iff.rfl
+        (Finset.prod_congr rfl fun w _ ↦ ?_) rfl
+      rw [hcomp w.val w.property]
+    rw [regionGroundSpace_eq_span, regionGroundSpace_eq_span, this]
+  rw [← hspace]
+  simpa only [hnet] using stateCoeff_slice_mem_regionGroundSpace A' R τ
 
 end TNLean.PEPS

@@ -153,7 +153,7 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 local notation "X" => TorusVertex width height
 
 private theorem cut_rank_relabel_physical {Phys Out : Type*}
-    [Finite Phys] [Finite Out] (e : Phys ≃ Out)
+    (e : Phys ≃ Out)
     (a : G → G → G → G → Phys → ℂ)
     (R : Finset X) {I : Type*} [Fintype I] (pairs : I → G × G) (μ : I → ℂ) :
     (ManyBody.cutMatrix R

@@ -113,112 +113,6 @@ private theorem separation_of_owner_window (F : Sheet (Fin L) Party) (P : Party)
   intro hywindow
   exact (Sheet.mem_birthEnv F).mp hy (howner y hywindow)
 
-omit [DecidableEq Party] in
-/-- The actual after-death owner windows. No exterior owner is prescribed.
-Source: Part II, Lemma lem:band, the after-exchange ownership calculation. -/
-private theorem after_death_owner_windows
-    (own : Fin L → Party) (A B C : Party) (a w : ℕ)
-    (hw : 1 ≤ w) (hleft : 8 * w ≤ a)
-    (hA : ∀ x ∈ interval L a (a + w), own x = A)
-    (hB : ∀ x ∈ interval L (a + w) (a + 2 * w), own x = B) :
-    (∀ x ∈ interval L (a - 5 * w) (a + w),
-      (main₅ own A B C a w).owner x = A) ∧
-    (∀ x ∈ interval L (a - 6 * w) (a + 2 * w),
-      (main₆ own A B C a w).owner x = B) := by
-  have hwpos : (0 : ℝ) < w := by exact_mod_cast (show 0 < w by omega)
-  have h6 : 6 * w ≤ a := by omega
-  have h4 : 4 * w ≤ a := by omega
-  have hc6 : ((a - 6 * w : ℕ) : ℝ) = (a : ℝ) - 6 * w := by
-    simp only [Nat.cast_sub h6, Nat.cast_mul, Nat.cast_ofNat]
-  have hc4 : ((a - 4 * w : ℕ) : ℝ) = (a : ℝ) - 4 * w := by
-    simp only [Nat.cast_sub h4, Nat.cast_mul, Nat.cast_ofNat]
-  have hin (x : Fin L) (hlo : a - 6 * w ≤ x.val) (hhi : x.val < a - 4 * w) :
-      x ∈ exchangeRegion L a w := by
-    have hloR : ((a - 6 * w : ℕ) : ℝ) ≤ x.val := by exact_mod_cast hlo
-    have hhiR : (x.val : ℝ) < ((a - 4 * w : ℕ) : ℝ) := by exact_mod_cast hhi
-    rw [hc6] at hloR
-    rw [hc4] at hhiR
-    simp only [exchangeRegion, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor <;> linarith only [hloR, hhiR, hwpos]
-  have hout (x : Fin L) (hx : a ≤ x.val) : x ∉ exchangeRegion L a w := by
-    intro hy
-    simp only [exchangeRegion, Finset.mem_filter, Finset.mem_univ, true_and] at hy
-    have hxR : (a : ℝ) ≤ x.val := by exact_mod_cast hx
-    linarith only [hy.2, hxR, hwpos]
-  constructor
-  · intro x hx
-    have hx' : a - 5 * w ≤ x.val ∧ x.val < a + w := by
-      simpa only [mem_interval] using hx
-    by_cases hdeath : x ∈ interval L (a - 4 * w) a
-    · simp only [main₅, Sheet.changeOwner, ite_eq_left hdeath]
-    · by_cases hxa : x.val < a
-      · have hxhi : x.val < a - 4 * w := by
-          simp only [mem_interval] at hdeath
-          omega
-        have hY : x ∈ exchangeRegion L a w := hin x (by omega) hxhi
-        have h₂ : x ∈ interval L (a - 5 * w) (a - 2 * w) := by
-          simp only [mem_interval]
-          omega
-        have h₃ : x ∉ interval L (a - 4 * w) (a - 3 * w) := by
-          simp only [mem_interval]
-          omega
-        have haux : (aux₃ A B C a w).owner x = A := by
-          simp only [aux₃, aux₂, Sheet.changeOwner, ite_eq_right h₃, ite_eq_left h₂]
-        change (if x ∈ interval L (a - 4 * w) a then A else
-          if x ∈ exchangeRegion L a w then
-            (aux₃ A B C a w).owner x else own x) = A
-        simpa only [hdeath, hY, ite_false, ite_true] using haux
-      · have hxA : x ∈ interval L a (a + w) := by
-          simp only [mem_interval]
-          omega
-        have hY : x ∉ exchangeRegion L a w := hout x (by omega)
-        change (if x ∈ interval L (a - 4 * w) a then A else
-          if x ∈ exchangeRegion L a w then
-            (aux₃ A B C a w).owner x else own x) = A
-        simpa only [hdeath, hY, ite_false] using hA x hxA
-  · intro x hx
-    have hx' : a - 6 * w ≤ x.val ∧ x.val < a + 2 * w := by
-      simpa only [mem_interval] using hx
-    by_cases hdeath : x ∈ interval L (a - 5 * w) (a + w)
-    · simp only [main₆, Sheet.changeOwner, ite_eq_left hdeath]
-    · by_cases hxa : x.val < a
-      · have hxhi : x.val < a - 5 * w := by
-          simp only [mem_interval] at hdeath
-          omega
-        have hY : x ∈ exchangeRegion L a w := hin x hx'.1 (by omega)
-        have h₁ : x ∈ interval L (a - 6 * w) (a - w) := by
-          simp only [mem_interval]
-          omega
-        have h₂ : x ∉ interval L (a - 5 * w) (a - 2 * w) := by
-          simp only [mem_interval]
-          omega
-        have h₃ : x ∉ interval L (a - 4 * w) (a - 3 * w) := by
-          simp only [mem_interval]
-          omega
-        have h₄ : x ∉ interval L (a - 4 * w) a := by
-          simp only [mem_interval]
-          omega
-        have haux : (aux₃ A B C a w).owner x = B := by
-          simp only [aux₃, aux₂, aux₁, Sheet.changeOwner, ite_eq_right h₃,
-            ite_eq_right h₂, ite_eq_left h₁]
-        change (if x ∈ interval L (a - 5 * w) (a + w) then B else
-          if x ∈ interval L (a - 4 * w) a then A else
-          if x ∈ exchangeRegion L a w then
-            (aux₃ A B C a w).owner x else own x) = B
-        simpa only [hdeath, h₄, hY, ite_false, ite_true] using haux
-      · have hxB : x ∈ interval L (a + w) (a + 2 * w) := by
-          simp only [mem_interval] at hdeath ⊢
-          omega
-        have h₄ : x ∉ interval L (a - 4 * w) a := by
-          simp only [mem_interval]
-          omega
-        have hY : x ∉ exchangeRegion L a w := hout x (by omega)
-        change (if x ∈ interval L (a - 5 * w) (a + w) then B else
-          if x ∈ interval L (a - 4 * w) a then A else
-          if x ∈ exchangeRegion L a w then
-            (aux₃ A B C a w).owner x else own x) = B
-        simpa only [hdeath, h₄, hY, ite_false] using hB x hxB
-
 /-- The eight exact geometric margins for the existing primitive information sets.
 The exchange environment is Z minus Y, rather than the complement of Y.
 Source: Part II, Lemma lem:band, lines 300–318. -/
@@ -232,8 +126,8 @@ theorem primitive_separation
     ∀ j, ∀ x ∈ primitiveTarget own A B C a w j, ∀ y ∈ primitiveEnv own A B C a w j,
       w ≤ Nat.dist x.val y.val := by
   classical
-  obtain ⟨hownerA, hownerB⟩ :=
-    after_death_owner_windows own A B C a w hw hleft hA hB
+  have hownerA := main₅_owner_eq own A B C a w hw hleft hC hA
+  have hownerB := main₆_owner_eq own A B C a w hw hleft hC hB
   intro j
   fin_cases j
   · intro x hx y hy
@@ -582,7 +476,7 @@ theorem local_stage_circuits_of_primitive_information
       (stageBoundaryFrames L w k (j.val + 2 + 1))
       (OneBand.participants (Sum.inl k.castSucc) (Sum.inr k)
         (Sum.inr ⟨k.val - 1, by omega⟩) j) 1 1 1 (4 * (L : ℝ) ^ (-12 : ℤ)) := by
-    obtain ⟨hC, hA, -⟩ := left_band_owners hw k hk
+    obtain ⟨hC, hA, -⟩ := left_band_owners k hk
     have hb := band_changes (afterBlockBirth L w k).owner
       (Sum.inl k.castSucc) (Sum.inr k) (Sum.inr ⟨k.val - 1, by omega⟩)
       (k.val * (20 * w)) hw (stage_left_margin w k.val (by omega)) hC hA hΩ
@@ -720,7 +614,7 @@ theorem local_stage_circuits_of_logarithmic_separation
     (Nat.le_div_iff_mul_le (by omega : 0 < 20 * w)).1 hdiv
   obtain ⟨hRem, hBlock, hBoundary⟩ :=
     hstage L hLs h hh hhJ Ω E₀ hΩ hgap hspan w hw hwidthStage k
-  have hleftOwners := left_band_owners hw k
+  have hleftOwners := left_band_owners k
   have hleft (hk : 0 < k.val) :=
     hband L hLb h hh hhJ Ω E₀ hΩ hgap hspan (Party L w)
       (afterBlockBirth L w k).owner

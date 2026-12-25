@@ -12,6 +12,7 @@ public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Spectral.LowEnergy.WindowExtraction
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Bandwidth-uniform Step 3 affine filter-and-trim root refinement and Ritz extraction
@@ -71,7 +72,8 @@ section AffineRefinementHeadline
 
 /-- **Bandwidth-uniform Step 3 affine filter-and-trim root refinement and Ritz extraction.**
 One universal constant `K > 0`, quantified before `etaLD > 0`, supplies for every `K' ≥ K`,
-`etaLD > 0`, `q ≥ 1`, `0 ≤ c₀ < c₁ < etaLD`, `count ≥ 1`, and `0 < δ < 1`:
+`etaLD > 0`, `q ≥ 1`, `0 ≤ c₀ < c₁ < etaLD`, `count ≥ 1`, `0 < δ`, and every upper bound `rG`
+of `dim G(etaLD)`:
 1. positivity and finiteness of the deterministic parameters `delta' = ldOutputAccuracy c₀ L δ`,
    `τ = ldAffineRefinementSteps`, `Dref1 = ldAffineRefinementRefBond`,
    `xiR = ldAffineRefinementTrimRadius`, and `Bout = ldAffineRefinementOutputBond`;
@@ -97,8 +99,8 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
       ∀ (c₀ c₁ : ℝ), 0 ≤ c₀ → c₀ < c₁ → c₁ < etaLD →
-      ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ → δ < 1 →
-      let rG := Module.finrank ℂ (G etaLD)
+      ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ →
+      ∀ rG : ℕ, Module.finrank ℂ (G etaLD) ≤ rG →
       let delta' := ldOutputAccuracy c₀ (L : ℝ) δ
       let A := affineFilterScale L etaLD
       let τ := ldAffineRefinementSteps L etaLD c₀ c₁ delta'
@@ -124,8 +126,8 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
   classical
   obtain ⟨K, hK, hbasis⟩ := exists_uniform_bandwidth_low_density_orthonormal_mps_basis
   refine ⟨K, hK, ?_⟩
-  intro K' hKK' etaLD hLD L q hq Φ h0 h1 config hRaw G c₀ c₁ hc₀ hsep hc₁ count hcount δ hδ _hδ1
-    rG delta' A τ Dref1 xiR Bout
+  intro K' hKK' etaLD hLD L q hq Φ h0 h1 config hRaw G c₀ c₁ hc₀ hsep hc₁ count hcount δ hδ
+    rG hrG_le delta' A τ Dref1 xiR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hv1 : 0 < etaLD - c₁ := sub_pos.mpr hc₁
   obtain ⟨_, hd0, hd1, _⟩ := Matrix.low_density_output_accuracy hc₀ (Nat.cast_nonneg L) hδ
@@ -146,7 +148,9 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
     exact (div_lt_one hζden).mpr (by nlinarith only [hd1, hτR, hMub1])
   have hζsq0 : 0 < ζ ^ 2 := sq_pos_of_pos hζ0
   have hζsq1 : ζ ^ 2 < 1 := by nlinarith only [hζ0, hζ1]
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  have hrG : 1 ≤ rG :=
+    (Submodule.one_le_finrank_iff.mpr
+      (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)).trans hrG_le
   have hEref1_nn : 0 ≤ uniformLDBasisLogBound K' L q rG etaLD (etaLD - c₁) (ζ ^ 2) :=
     uniformLDBasisLogBound_nonneg (lt_of_lt_of_le hK hKK') hLD hv1 hq hζsq0 hζsq1.le
   obtain ⟨hBref1, _⟩ := one_le_floor_exp_and_log_le hEref1_nn
@@ -167,13 +171,14 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
     have hr1_eq : Module.finrank ℂ (G (etaLD - (etaLD - c₁))) = Module.finrank ℂ (G c₁) := by
       rw [hGeq]
     have hr1_le : Module.finrank ℂ (G (etaLD - (etaLD - c₁))) ≤ rG := hr1_eq.trans_le
-      (Submodule.finrank_mono (Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis
-        hRaw.eigenvalues (by linarith only [hc₁])))
+      ((Submodule.finrank_mono (Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis
+        hRaw.eigenvalues (by linarith only [hc₁]))).trans hrG_le)
     have hB_le : B ≤ ⌊Real.exp (uniformLDBasisLogBound K' L q rG etaLD (etaLD - c₁) (ζ ^ 2))⌋₊ :=
       le_floor_exp_of_log_le hB (hlogB.trans (uniformLDBasisLogBound_mono hK hKK' hLD hv1 le_rfl
         hq (by with_reducible exact hr1_le) hζsq0 hζsq1.le))
-    have hbd : Module.finrank ℂ (G (etaLD - (etaLD - c₁))) * rG * B ≤ Dref1 :=
-      (Nat.mul_le_mul (Nat.mul_le_mul_right rG hr1_le) hB_le).trans_eq
+    have hbd : Module.finrank ℂ (G (etaLD - (etaLD - c₁))) * Module.finrank ℂ (G etaLD) * B ≤
+        Dref1 :=
+      (Nat.mul_le_mul (Nat.mul_le_mul hr1_le hrG_le) hB_le).trans_eq
         (by dsimp only [Dref1, ldAffineRefinementRefBond]; ring)
     refine ⟨_, ?_, fun y hy ↦ (hMPS0 y hy).mono (by with_reducible exact hbd)⟩
     rw [← hGeq]

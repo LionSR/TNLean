@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A,X}{gate, gray}                            % observables of a region; a bare line is the identity of a site
+    \tndeclare{\rho_\Lambda,\rho_\Gamma}{gate, blue}
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % consecutive sites of the chain
+\end{tntensors}
+
 \section{Finite regions and their algebras}
 
 \begin{definition}[Finite-region local algebra]
@@ -14,9 +20,14 @@
          & =M_{\operatorname{Config}_d(\Lambda)}(\mathbb C)
         \cong M_d^{\otimes\Lambda}.
     \end{align}
-    The algebra $\mathcal A_\Lambda$ carries its operator norm.  This is the
-    finite-region construction used in the QCA appendix of
-    \cite{Cirac2017MPU}; no completion is taken here.
+    An observable $A\in\mathcal A_\Lambda$ is drawn with one leg above and one
+    leg below for every site of $\Lambda$, and its entries are
+    \begin{tnmath}
+        \[ A(x,y) = \tn{ A : wide=4, up_1=x_1, up_2=x_2, up_4=x_{|\Lambda|}, down_1=y_1, down_2=y_2, down_4=y_{|\Lambda|} & & & },
+            \qquad x,y\in\operatorname{Config}_d(\Lambda). \]
+    \end{tnmath}
+    The algebra $\mathcal A_\Lambda$ carries its operator norm. See the QCA
+    appendix of \cite{Cirac2017MPU}.
 \end{definition}
 
 \begin{definition}[Canonical inclusion of finite-region observables]
@@ -25,12 +36,13 @@
     \leanok
     \uses{def:qca_local_algebra}
     If $\Lambda\subseteq\Gamma$ are finite regions, define
-    \begin{align}
-        \iota_{\Lambda,\Gamma} & \colon\mathcal A_\Lambda\longrightarrow
-        \mathcal A_\Gamma,                                                      \\
-        \iota_{\Lambda,\Gamma}(A)
-                               & = A\otimes \mathbf 1_{\Gamma\setminus\Lambda}.
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+        \iota_{\Lambda,\Gamma}\colon\mathcal A_\Lambda\longrightarrow\mathcal A_\Gamma, \\
+        \iota_{\Lambda,\Gamma}(A) = A\otimes \mathbf 1_{\Gamma\setminus\Lambda}
+                = \tn{ | & | & A : wide=3 & & & | \\ \Gamma : brace, above \on (1,1)..(6,1) \\ \Lambda : brace, below \on (3,1)..(5,1) }.
+        \end{gather*}
+    \end{tnmath}
     Here product configurations are identified with configurations on
     $\Gamma$.  This is a unital star-algebra homomorphism.
 \end{definition}
@@ -46,11 +58,9 @@
 \begin{proof}\leanok
     Since $d>0$, choose a configuration $c$ on
     $\Gamma\setminus\Lambda$.  For configurations $x,y$ on $\Lambda$,
-    \begin{align}
-        \iota_{\Lambda,\Gamma}(A)((x,c),(y,c))
-         & =A(x,y)\cdot\mathbf 1_{\Gamma\setminus\Lambda}(c,c)
-        =A(x,y).
-    \end{align}
+    \begin{tnmath}
+        \[ \iota_{\Lambda,\Gamma}(A)((x,c),(y,c)) = \tn{ A : up=x, down=y & | : up=c, down=c } = A(x,y). \]
+    \end{tnmath}
     Hence $\iota_{\Lambda,\Gamma}(A)=\iota_{\Lambda,\Gamma}(B)$ implies
     $A=B$.
 \end{proof}
@@ -96,13 +106,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    When the two regions agree, their complement is empty.  Hence
-    \begin{align}
-        \iota_{\Lambda,\Lambda}(A)
-         & =A\otimes\mathbf 1_{\varnothing}
-        =A\otimes 1
-        =A.
-    \end{align}
+    The complement is empty, so $\iota_{\Lambda,\Lambda}(A)=A\otimes1=A$.
 \end{proof}
 
 \begin{lemma}[Composition of finite-region inclusions]
@@ -118,22 +122,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The complement decomposes as the disjoint union
-    \begin{align}
-        \Delta\setminus\Lambda
-         & =(\Gamma\setminus\Lambda)\sqcup(\Delta\setminus\Gamma), \\
-        \mathbf 1_{\Delta\setminus\Lambda}
-         & =\mathbf 1_{\Gamma\setminus\Lambda}
-        \otimes\mathbf 1_{\Delta\setminus\Gamma}.
-    \end{align}
-    Therefore
-    \begin{align}
-        \iota_{\Gamma,\Delta}(\iota_{\Lambda,\Gamma}(A))
-         & =(A\otimes\mathbf 1_{\Gamma\setminus\Lambda})
-        \otimes\mathbf 1_{\Delta\setminus\Gamma}         \\
-         & =A\otimes\mathbf 1_{\Delta\setminus\Lambda}   \\
-         & =\iota_{\Lambda,\Delta}(A).
-    \end{align}
+    The added sites of the two steps are together those of $\Delta\setminus\Lambda$:
+    \begin{tnmath}
+        \[ \iota_{\Gamma,\Delta}(\iota_{\Lambda,\Gamma}(A))
+            = \tn{ [ A : wide=2 & & | ]_{\iota_{\Lambda,\Gamma}(A)} & | & | }
+            = \tn{ A : wide=2 & & | & | & | } = \iota_{\Lambda,\Delta}(A). \]
+    \end{tnmath}
 \end{proof}
 
 \section{Translations of finite regions}
@@ -173,6 +167,11 @@
         \Lambda+\mathcal N
          & =\{i+a\mid i\in\Lambda,\ a\in\mathcal N\}.
     \end{align}
+    For an interval $\Lambda$ of five sites and $\mathcal N=\{-1,0,1,2\}$ this is
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ \Lambda : region, orange, label=above \on (4,1)..(8,1) \\ \sites{12} \\
+                \Lambda+\mathcal N : brace, below \on (3,1)..(10,1) } \]
+    \end{tnmath}
     Hence $j\in\Lambda+\mathcal N$ exactly when $j=i+a$ for some
     $i\in\Lambda$ and $a\in\mathcal N$. The sumset is monotone in both
     arguments, and the singleton $\{0\}$ is an identity. A singleton
@@ -220,7 +219,12 @@
                          & =A(T_{a,\Lambda}^{-1}x,T_{a,\Lambda}^{-1}y).
     \end{align}
     This is the finite-region translation associated with the lattice
-    translation $i\mapsto i+a$.
+    translation $i\mapsto i+a$:
+    \begin{tnmath}
+        \[ \tn{ | & A : wide=3 & & & | & | & | \\ \Lambda : brace, below \on (2,1)..(4,1) }
+            \quad\longmapsto\quad
+            \tn{ | & | & | & A : wide=3 & & & | \\ \Lambda+a : brace, below \on (4,1)..(6,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Norm preservation of finite-region translation]
@@ -240,15 +244,9 @@
 
 \begin{proof}\leanok
     \uses{def:qca_finite_local_translation}
-    Translation bijectively relabels the configuration basis. The resulting
-    star-algebra equivalence between the two finite matrix algebras preserves
-    the operator norm. Applying this identity to $A-B$ and using linearity gives
-    \begin{align}
-        \lVert\tau_{a,\Lambda}(A)-\tau_{a,\Lambda}(B)\rVert
-         & =\lVert\tau_{a,\Lambda}(A-B)\rVert
-        =\lVert A-B\rVert,
-    \end{align}
-    so distances are preserved.
+    Translation relabels the configuration basis bijectively, and a star-algebra
+    equivalence of finite matrix algebras preserves the operator norm. Linearity
+    gives the isometry.
 \end{proof}
 
 \begin{lemma}[Finite-region translation action laws]
@@ -287,15 +285,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The lattice translation identifies $\Gamma\setminus\Lambda$ with
-    $(\Gamma+a)\setminus(\Lambda+a)$. Hence relabelling configurations
-    carries the identity on the first complement to the identity on the
-    second complement, and
-    \begin{align}
-        \tau_{a,\Gamma}(A\otimes\mathbf 1_{\Gamma\setminus\Lambda})
-         & =\tau_{a,\Lambda}(A)
-        \otimes\mathbf 1_{(\Gamma+a)\setminus(\Lambda+a)}.
-    \end{align}
+    Translation carries $\Gamma\setminus\Lambda$ to
+    $(\Gamma+a)\setminus(\Lambda+a)$, hence the identity on the first complement
+    to the identity on the second:
+    \begin{tnmath}
+        \[ \tau_{a,\Gamma}(A\otimes\mathbf 1_{\Gamma\setminus\Lambda})
+            = \tn{ | & A : wide=3 & & & | & | \\ \Lambda+a : brace, below \on (2,1)..(4,1) \\ \Gamma+a : brace, above \on (1,1)..(6,1) }
+            = \tau_{a,\Lambda}(A)\otimes\mathbf 1_{(\Gamma+a)\setminus(\Lambda+a)}. \]
+    \end{tnmath}
 \end{proof}
 
 \section{The local and quasi-local algebras}
@@ -323,7 +320,7 @@
     \end{align}
     This is the union
     $\bigcup_{\Lambda\Subset\mathbb Z}\mathcal A_\Lambda$ in the Appendix of
-    \cite{Cirac2017MPU}.  No norm completion is taken.
+    \cite{Cirac2017MPU}.
 \end{definition}
 
 \begin{definition}[Operator norm on the local algebra]
@@ -365,7 +362,7 @@
     \leanok
     \uses{def:qca_algebraic_local_operator_norm}
     For $d>0$, the local algebra with the operator norm is a normed complex
-    star algebra.  No completeness assertion is made.
+    star algebra.
 \end{definition}
 
 \begin{proof}\leanok
@@ -388,14 +385,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    For a finite region $\Lambda$ and a representative
-    $A_\Lambda\in\mathcal A_\Lambda$,
-    \begin{align}
-        \lVert A^*A\rVert
-         & =\lVert A_\Lambda^*A_\Lambda\rVert
-        =\lVert A_\Lambda\rVert^2
-        =\lVert A\rVert^2.
-    \end{align}
+    For a representative $A_\Lambda$,
+    $\lVert A^*A\rVert=\lVert A_\Lambda^*A_\Lambda\rVert=\lVert A_\Lambda\rVert^2=\lVert A\rVert^2$.
 \end{proof}
 
 \begin{definition}[C-star axiom structure on local observables]
@@ -579,13 +570,9 @@
 
 \begin{proof}\leanok
     \uses{def:qca_algebraic_local_translation_hom,lem:qca_algebraic_local_translation_hom_action}
-    The homomorphism action laws give
-    \begin{align}
-        \tau_{-a}\circ\tau_a & =\tau_0=\operatorname{id}, \\
-        \tau_a\circ\tau_{-a} & =\tau_0=\operatorname{id}.
-    \end{align}
-    Thus $\tau_a$ is bijective with inverse $\tau_{-a}$. The formula on
-    finite-region representatives is the defining formula for the homomorphism.
+    The action laws give $\tau_{-a}\circ\tau_a=\tau_0=\operatorname{id}$ and
+    $\tau_a\circ\tau_{-a}=\operatorname{id}$, so $\tau_a$ is bijective with
+    inverse $\tau_{-a}$.
 \end{proof}
 
 \begin{lemma}[Algebraic-local translation action laws]
@@ -605,14 +592,8 @@
 
 \begin{proof}\leanok
     \uses{def:qca_algebraic_local_translation,lem:qca_algebraic_local_translation_hom_action}
-    The first two identities are the homomorphism action laws expressed as
-    identities of star-algebra automorphisms. Taking $b=-a$ in the composition
-    law gives
-    \begin{align}
-        \tau_{-a}\circ\tau_a & =\tau_0=\operatorname{id}, \\
-        \tau_a\circ\tau_{-a} & =\tau_0=\operatorname{id},
-    \end{align}
-    which is the inverse identity.
+    The first two identities are the homomorphism action laws; $b=-a$ in the
+    second gives the third.
 \end{proof}
 
 \begin{lemma}[Exact translation of algebraic-local supports]
@@ -628,14 +609,9 @@
 \begin{proof}\leanok
     \uses{def:qca_translate_region,def:qca_algebraic_local_translation,lem:qca_algebraic_local_translation_hom_action}
     If $A=\iota_\Lambda(A_\Lambda)$, then
-    \begin{align}
-        \tau_a(A)
-         & =\iota_{\Lambda+a}(\tau_{a,\Lambda}(A_\Lambda)),
-    \end{align}
-    which proves the forward implication. Applying the same argument to
-    $\tau_a(A)$ with displacement $-a$ and using
-    $\tau_{-a}\tau_a=\operatorname{id}$ and
-    $(\Lambda+a)-a=\Lambda$, for the reverse implication.
+    $\tau_a(A)=\iota_{\Lambda+a}(\tau_{a,\Lambda}(A_\Lambda))$ is supported in
+    $\Lambda+a$. The displacement $-a$ gives the converse, since
+    $\tau_{-a}\tau_a=\operatorname{id}$ and $(\Lambda+a)-a=\Lambda$.
 \end{proof}
 
 \begin{lemma}[Norm isometry of algebraic-local translation]
@@ -653,15 +629,10 @@
 
 \begin{proof}\leanok
     \uses{def:qca_algebraic_local_operator_norm,def:qca_algebraic_local_translation,lem:qca_finite_local_translation_norm,thm:qca_local_observable_finite_support}
-    For $A_\Lambda\in\mathcal A_\Lambda$ with
-    $A=\iota_\Lambda(A_\Lambda)$, finite-region translation is a star-algebra
-    equivalence of matrix algebras, hence preserves the operator norm. Therefore
-    \begin{align}
-        \lVert\tau_a(A)\rVert
-         & =\lVert\tau_{a,\Lambda}(A_\Lambda)\rVert
-        =\lVert A_\Lambda\rVert
-        =\lVert A\rVert.
-    \end{align}
+    For $A=\iota_\Lambda(A_\Lambda)$, finite-region translation is a star-algebra
+    equivalence of matrix algebras, hence
+    $\lVert\tau_a(A)\rVert=\lVert\tau_{a,\Lambda}(A_\Lambda)\rVert
+        =\lVert A_\Lambda\rVert=\lVert A\rVert$.
     Applying this equality to $A-B$ gives distance preservation.
 \end{proof}
 
@@ -788,18 +759,10 @@
 
 \begin{proof}\leanok
     \uses{thm:qca_local_observable_finite_support}
-    Density of $j(\mathcal A_{\mathrm{loc}})$ is the defining density property
-    of the completion.  Every algebraic local observable has a representative
-    in some finite region, so
-    \begin{align}
-        j(\mathcal A_{\mathrm{loc}})
-         & =\bigcup_{\Lambda\Subset\mathbb Z}j_\Lambda(\mathcal A_\Lambda),
-    \end{align}
-    and taking closures yields
-    \begin{align}
-        \overline{\bigcup_{\Lambda\Subset\mathbb Z} j_\Lambda(\mathcal A_\Lambda)}
-         & = \overline{j(\mathcal A_{\mathrm{loc}})} = \mathcal A.
-    \end{align}
+    The completion map has dense range, and every algebraic local observable has a
+    representative in some finite region, so
+    $j(\mathcal A_{\mathrm{loc}})=\bigcup_{\Lambda\Subset\mathbb Z}j_\Lambda(\mathcal A_\Lambda)$.
+    Take closures.
 \end{proof}
 
 In the setting of \cite[lines~2292--2306]{Cirac2017MPU}, lattice translation acts covariantly on the quasi-local
@@ -873,6 +836,82 @@ algebra.
 
 \section{Grouping sites into blocks}
 
+Relabelling the on-site alphabets, moving the sites, and collecting sites into
+cells are all given by a map between two sets of sites. For a finite region
+$\Lambda$ of a set of sites $V$ with finite nonempty alphabets
+$(X_v)_{v\in V}$, write $\mathcal A^X_\Lambda$ for the algebra of matrices
+indexed by $\prod_{v\in\Lambda}X_v$, with the inclusions
+$\iota_{\Lambda,\Gamma}(A)=A\otimes\mathbf 1_{\Gamma\setminus\Lambda}$, and
+$\mathcal A^X$ for the norm completion of their union.
+
+\begin{lemma}[Quasi-local algebras and compatible local isomorphisms]
+    \label{lem:qca_equiv_of_local}
+    \lean{SpinSystem.algebraicEquivOfLocal,
+        SpinSystem.quasiLocalEquivOfLocal,
+        SpinSystem.quasiLocalEquivOfLocal_quasiLocalObservable,
+        SpinSystem.quasiLocalEquivOfLocal_range}
+    \leanok
+    \uses{def:completion_star_alg_equiv}
+    Let $R$ be a monotone map from the finite regions of $V$ to those of $W$
+    such that every finite region of $W$ lies in some $R(\Lambda)$. Let
+    $e_\Lambda\colon\mathcal A^X_\Lambda\to\mathcal A^Y_{R(\Lambda)}$ be
+    star-algebra isomorphisms such that for $\Lambda\subseteq\Gamma$ the diagram
+    \begin{tnmath}
+        \[ \diagram{ \mathcal A^X_\Lambda & \mathcal A^X_\Gamma \\ \mathcal A^Y_{R(\Lambda)} & \mathcal A^Y_{R(\Gamma)} \\
+            \iota_{\Lambda,\Gamma} : above \wire \mathcal A^X_\Lambda, \mathcal A^X_\Gamma \\ \iota_{R(\Lambda),R(\Gamma)} : below \wire \mathcal A^Y_{R(\Lambda)}, \mathcal A^Y_{R(\Gamma)} \\
+            e_\Lambda : left \wire \mathcal A^X_\Lambda, \mathcal A^Y_{R(\Lambda)} \\ e_\Gamma : right \wire \mathcal A^X_\Gamma, \mathcal A^Y_{R(\Gamma)} } \]
+    \end{tnmath}
+    commutes. Then there is a star-algebra isomorphism
+    $\Phi\colon\mathcal A^X\to\mathcal A^Y$ which restricts to $e_\Lambda$ on
+    the observables of every finite region $\Lambda$. It restricts to an
+    isomorphism of the algebras of local observables, and maps the observables
+    of $\Lambda$ onto those of $R(\Lambda)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:completion_star_alg_equiv}
+    By compatibility, the $e_\Lambda$ define a star homomorphism on the union
+    of the local algebras. It is isometric, since each $e_\Lambda$ is, and
+    surjective, since every finite region of $W$ lies in some $R(\Lambda)$ and
+    $e_\Lambda$ is onto. Both it and its inverse are continuous, so it extends
+    to the completions.
+\end{proof}
+
+\begin{lemma}[Sites as fibres of a map]
+    \label{lem:qca_equiv_of_fibers}
+    \lean{SpinSystem.fiberConfigEquiv,
+        SpinSystem.fiberLocalEquiv,
+        SpinSystem.fiberLocalEquiv_localInclusion,
+        SpinSystem.quasiLocalEquivOfFibers,
+        SpinSystem.quasiLocalEquivOfFibers_range}
+    \leanok
+    \uses{lem:qca_equiv_of_local}
+    Let $\pi\colon W\to V$ be a map with finite fibres,
+    \begin{tnmath}
+        \[ \tn[gap=1.4, rowgap=2]{ : region, gray, label=none \on (1,2)..(2,2) \\ : region, gray, label=none \on (3,2) \\ : region, gray, label=none \on (4,2)..(6,2) \\ : point, blue \at (x,2) \for x=1..6 \\ : point \at (1.5,1) \\ : point \at (3,1) \\ : point \at (5,1) \\
+            \wire (1.5,1.75), (1.5,1.1) : -> \\ \wire (3,1.75), (3,1.1) : -> \\ \wire (5,1.75), (5,1.1) : -> \\ "$W$" \at (0,2) \\ "$V$" \at (0,1) \\ "$\pi$" \at (0,1.45) } \]
+    \end{tnmath}
+    and let $X_v\cong\prod_{w\in\pi^{-1}(v)}Y_w$ for every $v\in V$. For every finite
+    region $\Lambda$ of $V$ the induced bijection of configurations gives a
+    star-algebra isomorphism
+    $\mathcal A^X_\Lambda\cong\mathcal A^Y_{\pi^{-1}(\Lambda)}$, and these
+    isomorphisms commute with the inclusions of finite regions. They extend to
+    a star-algebra isomorphism $\mathcal A^X\cong\mathcal A^Y$ which maps the
+    observables of $\Lambda$ onto those of $\pi^{-1}(\Lambda)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:qca_equiv_of_local}
+    A configuration on $\Lambda$ is a choice of an element of
+    $\prod_{w\in\pi^{-1}(v)}Y_w$ for every $v\in\Lambda$, that is, a
+    configuration on $\pi^{-1}(\Lambda)$. Two configurations on $\Gamma$ agree
+    outside $\Lambda$ exactly when the corresponding ones on
+    $\pi^{-1}(\Gamma)$ agree outside $\pi^{-1}(\Lambda)$, which gives the
+    compatibility with inclusions. Every finite region $\Delta$ of $W$ lies in
+    $\pi^{-1}(\pi(\Delta))$, so
+    Lemma~\ref{lem:qca_equiv_of_local} applies.
+\end{proof}
+
 \begin{definition}[Expansion of a blocked region]
     \label{def:qca_expanded_region}
     \lean{SpinChain.expandedRegion,SpinChain.blockSiteEquiv}
@@ -883,6 +922,11 @@ algebra.
         \widehat\Lambda_L
          & =\{Lx+r:x\in\Lambda,\ 0\leq r<L\}.
     \end{align}
+    For $L=3$ and $\Lambda=\{0,1,2\}$ this is
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ x=0 : region, blue, label=above \on (1,1)..(3,1) \\ x=1 : region, blue, label=above \on (4,1)..(6,1) \\
+                x=2 : region, blue, label=above \on (7,1)..(9,1) \\ \sites{9} \\ \widehat\Lambda_3 : brace, below \on (1,1)..(9,1) } \]
+    \end{tnmath}
     Every $z\in\widehat\Lambda_L$ has unique block coordinates $(x,r)$ with
     $x\in\Lambda$ and $0\leq r<L$.  Increasing $r$ gives the consecutive-site
     order within the block, matching in \cite[lines~2308 and 2313--2320]{Cirac2017MPU} the finite-region site
@@ -950,14 +994,13 @@ algebra.
     \uses{def:qca_local_algebra,def:qca_configuration_blocking}
     Reindexing matrix rows and columns by the configuration blocking
     equivalence gives a star-algebra equivalence
-    \begin{align}
-        \mathcal A^{(d^L)}_\Lambda
-         & \simeq \mathcal A^{(d)}_{\widehat\Lambda_L}.
-    \end{align}
-    This is the finite-region equivalence underlying the algebraic-local
-    blocking construction below.  No quasi-local completion, compatibility
-    with translations, propagation statement, circuit representation, or
-    conjugation of quantum cellular automata is asserted here.
+    \begin{tnmath}
+        \[ \mathcal A^{(d^L)}_\Lambda \simeq \mathcal A^{(d)}_{\widehat\Lambda_L}, \qquad\qquad
+            \tn{ A : wide=2, up_{1,2}[heavy], down_{1,2}[heavy] & \\ \Lambda : brace, below \on (1,1)..(2,1) }
+            \quad\longmapsto\quad
+            \tn{ A : wide=6 & & & & & \\ L : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) } \]
+    \end{tnmath}
+    A heavy leg has $d^L$ values, a thin one $d$.
 \end{definition}
 
 \begin{lemma}[Finite local-algebra blocking formulas]
@@ -987,7 +1030,12 @@ algebra.
         \operatorname{Hull}_L(\Delta)
          & =\{\lfloor z/L\rfloor:z\in\Delta\}.
     \end{align}
-    This is the finite set of length-$L$ blocks that meet $\Delta$.
+    This is the finite set of length-$L$ blocks that meet $\Delta$. For $L=3$ and
+    $\Delta=\{2,3,4\}$ it is $\{0,1\}$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ 0 : region, blue, label=above \on (1,1)..(3,1) \\ 1 : region, blue, label=above \on (4,1)..(6,1) \\ \sites{9} \\
+                \Delta : brace, below \on (3,1)..(5,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Block-hull containment and monotonicity]
@@ -1029,153 +1077,56 @@ algebra.
     Let $L>0$.  For finite blocked regions $\Lambda\subseteq\Gamma$, the
     square formed by finite blocking and the two canonical local inclusions
     commutes:
-    \begin{align}
-        \mathcal B_{L,\Gamma}\,\iota_{\Lambda,\Gamma}
-         & =\iota_{\widehat\Lambda_L,\widehat\Gamma_L}\,
-        \mathcal B_{L,\Lambda}.
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+        \mathcal B_{L,\Gamma}\,\iota_{\Lambda,\Gamma} = \iota_{\widehat\Lambda_L,\widehat\Gamma_L}\,\mathcal B_{L,\Lambda} \\
+            \tn{ A : up[heavy], down[heavy] & | : heavy } \quad\longmapsto\quad
+            \tn{ A : wide=3 & & & | & | & | \\ L : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) }
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:qca_local_blocking_formulas,thm:qca_configuration_blocking_formulas}
-    For configurations $x,y$ on $\widehat\Gamma_L$, let $\widetilde x$ and
-    $\widetilde y$ be their block encodings on $\Gamma$.  The two matrix
-    entries in the commuting square are
-    \begin{align}
-        \bigl[\mathcal B_{L,\Gamma}
-            (\iota_{\Lambda,\Gamma}(A))\bigr]_{x,y}
-         & =A_{\widetilde x|_\Lambda,\widetilde y|_\Lambda}
-        \mathbf 1_{\{\widetilde x|_{\Gamma\setminus\Lambda}
-        =\widetilde y|_{\Gamma\setminus\Lambda}\}},         \\
-        \bigl[\iota_{\widehat\Lambda_L,\widehat\Gamma_L}
-            (\mathcal B_{L,\Lambda}(A))\bigr]_{x,y}
-         & =A_{\widetilde x|_\Lambda,\widetilde y|_\Lambda}
-        \mathbf 1_{\{x|_{\widehat\Gamma_L\setminus\widehat\Lambda_L}
-                =y|_{\widehat\Gamma_L\setminus\widehat\Lambda_L}\}}.
-    \end{align}
-    Restriction commutes with block encoding, and decoding identifies
-    $\Gamma\setminus\Lambda$ with the original sites in
-    $\widehat\Gamma_L\setminus\widehat\Lambda_L$.  Hence the two indicator
-    conditions are equivalent and the entries agree.
-\end{proof}
-
-\begin{definition}[Forward and reverse algebraic-local blocking maps]
-    \label{def:qca_algebraic_blocking_maps}
-    \lean{SpinChain.algebraicLocalBlockingHom,
-        SpinChain.algebraicLocalUnblockingHom}
-    \leanok
-    \uses{def:qca_algebraic_local_algebra,def:qca_local_blocking,def:qca_block_hull}
-    Let $L>0$.  The compatible finite blocking maps induce a star-algebra
-    homomorphism
-    \begin{align}
-        \mathcal B_L:\mathcal A_{\mathrm{loc}}^{(d^L)}
-        \longrightarrow\mathcal A_{\mathrm{loc}}^{(d)}.
-    \end{align}
-    In the reverse direction there is a star-algebra homomorphism
-    \begin{align}
-        \mathcal U_L:\mathcal A_{\mathrm{loc}}^{(d)}
-        \longrightarrow\mathcal A_{\mathrm{loc}}^{(d^L)}.
-    \end{align}
-    A representative on an arbitrary original region $\Delta$ is included into
-    $\widehat{\operatorname{Hull}_L(\Delta)}_L$ before inverting the finite
-    blocking.
-\end{definition}
-
-\begin{proof}\leanok
-    \uses{lem:qca_block_hull_properties,lem:qca_local_blocking_inclusion,thm:qca_algebraic_local_algebra_universal}
-    For $\Lambda\subseteq\Gamma$, the finite commuting square gives
-    \begin{align}
-        \iota_{\widehat\Gamma_L}
-        \mathcal B_{L,\Gamma}(\iota_{\Lambda,\Gamma}(A))
-         & =\iota_{\widehat\Lambda_L}\mathcal B_{L,\Lambda}(A),
-    \end{align}
-    so the forward finite-region maps form a compatible family.  For the
-    reverse family, block-hull monotonicity sends $\Delta\subseteq\Theta$ to
-    $\operatorname{Hull}_L(\Delta)\subseteq
-        \operatorname{Hull}_L(\Theta)$.  Transitivity of the canonical inclusions
-    and the inverse commuting square then give
-    \begin{align}
-        \iota_{\operatorname{Hull}_L(\Theta)}
-        \mathcal U_{L,\Theta}(\iota_{\Delta,\Theta}(A))
-         & =\iota_{\operatorname{Hull}_L(\Delta)}
-        \mathcal U_{L,\Delta}(A).
-    \end{align}
-    The universal property of the algebraic direct limit therefore induces
-    both star-algebra homomorphisms.
-\end{proof}
-
-\begin{lemma}[Evaluation of the algebraic-local blocking maps]
-    \label{lem:qca_algebraic_blocking_maps_evaluation}
-    \lean{SpinChain.algebraicLocalBlockingHom_localObservable,
-        SpinChain.algebraicLocalUnblockingHom_localObservable,
-        SpinChain.algebraicLocalBlockingHom_comp_unblockingHom}
-    \leanok
-    \uses{def:qca_algebraic_blocking_maps,lem:qca_block_hull_properties}
-    Let $L>0$.  The forward map applies finite blocking to a representative on
-    $\Lambda$ and regards the result as supported on $\widehat\Lambda_L$.  The
-    reverse map enlarges a representative on $\Delta$ to the expansion of its
-    block hull, applies the inverse finite blocking equivalence, and regards
-    the result as supported on $\operatorname{Hull}_L(\Delta)$.  The forward
-    composite is the identity,
-    \begin{align}
-        \mathcal B_L\mathcal U_L
-         & =\operatorname{id}_{\mathcal A_{\mathrm{loc}}^{(d)}}.
-    \end{align}
-    This holds for every on-site dimension $d$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:qca_local_blocking_inclusion,lem:qca_block_hull_properties}
-    These are the evaluation formulas for the two compatible-family lifts.
-    Forward compatibility is the commuting square.  Reverse compatibility
-    follows by monotonicity of block hulls, composition of local inclusions,
-    and the same square applied in the inverse direction.  Forward blocking
-    after the reverse map reduces to the canonical inclusion of $\Delta$ into
-    its expanded block hull.
+    Decoding commutes with restriction and identifies $\Gamma\setminus\Lambda$ with
+    the original sites in $\widehat\Gamma_L\setminus\widehat\Lambda_L$. Both sides
+    are therefore $A$ on the sites of $\widehat\Lambda_L$ and the identity on the
+    added sites.
 \end{proof}
 
 \begin{definition}[Algebraic-local site-blocking equivalence]
     \label{def:qca_algebraic_blocking}
     \lean{SpinChain.algebraicLocalBlocking}
     \leanok
-    \uses{def:qca_algebraic_blocking_maps}
-    For $d>0$ and $L>0$, forward blocking gives a star-algebra equivalence
+    \uses{def:qca_algebraic_local_algebra,def:qca_local_blocking,def:qca_block_hull}
+    For $d>0$ and $L>0$, the finite blocking maps induce a star-algebra
+    equivalence
     \begin{align}
-        \mathcal A_{\mathrm{loc}}^{(d^L)}
+        \mathcal B_L:\mathcal A_{\mathrm{loc}}^{(d^L)}
          & \simeq \mathcal A_{\mathrm{loc}}^{(d)}.
     \end{align}
-    In \cite[lines~2308 and 2313--2320]{Cirac2017MPU}, this equivalence is the algebraic-local change of site
-    grouping.
+    See \cite[lines~2308 and 2313--2320]{Cirac2017MPU}.
 \end{definition}
 
 \begin{proof}\leanok
-    \uses{lem:qca_algebraic_blocking_maps_evaluation,thm:qca_local_observable_finite_support,lem:qca_local_blocking_inclusion}
-    The identity $\mathcal B_L\mathcal U_L=\operatorname{id}$ makes
-    $\mathcal B_L$ surjective.  For injectivity, represent two blocked
-    observables on finite regions $\Lambda$ and $\Gamma$, enlarge both to
-    $\Omega=\Lambda\cup\Gamma$, and suppose their images under
-    $\mathcal B_L$ agree.  Injectivity of the canonical map from the finite
-    algebra on $\widehat\Omega_L$, followed by injectivity of
-    $\mathcal B_{L,\Omega}$ and the finite commuting square, gives equality of
-    the two representatives in the algebra on $\Omega$.  Thus
-    $\mathcal B_L$ is bijective, with inverse $\mathcal U_L$, and defines the
-    stated star-algebra equivalence.
+    \uses{lem:qca_equiv_of_local,lem:qca_block_hull_properties,lem:qca_local_blocking_inclusion}
+    The finite blocking maps commute with the inclusions, and every finite
+    region $\Delta$ lies in the expansion of its block hull.
+    Lemma~\ref{lem:qca_equiv_of_local} with $R(\Lambda)=\widehat\Lambda_L$
+    gives $\mathcal B_L$.
 \end{proof}
 
 \begin{lemma}[Algebraic-local blocking formulas and norm]
     \label{lem:qca_algebraic_blocking_formulas}
-    \lean{SpinChain.algebraicLocalBlocking_apply,
-        SpinChain.algebraicLocalBlocking_localObservable,
-        SpinChain.algebraicLocalBlocking_symm_apply,
+    \lean{SpinChain.algebraicLocalBlocking_localObservable,
         SpinChain.algebraicLocalBlocking_symm_localObservable,
         SpinChain.algebraicLocalBlocking_symm_localObservable_expandedRegion,
         SpinChain.algebraicLocalBlocking_norm,
         SpinChain.algebraicLocalBlocking_isometry,
         SpinChain.algebraicLocalBlocking_symm_isometry}
     \leanok
-    \uses{def:qca_algebraic_blocking,lem:qca_algebraic_blocking_maps_evaluation}
-    Let $d>0$ and $L>0$.  The equivalence agrees with the forward lift, and
-    its inverse agrees with the block-hull unblocking map.  For
+    \uses{def:qca_algebraic_blocking}
+    Let $d>0$ and $L>0$.  For
     $A\in\mathcal A^{(d^L)}_\Lambda$ and
     $C\in\mathcal A^{(d)}_\Delta$,
     \begin{align}
@@ -1198,15 +1149,15 @@ algebra.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:qca_algebraic_blocking_maps_evaluation,lem:qca_block_hull_properties,thm:qca_local_blocking_formulas,def:qca_algebraic_local_operator_norm}
-    The first two formulas are the evaluation identities for the forward and
-    reverse maps.  For an expanded region, the block-hull identity removes the
-    enlargement and leaves the inverse finite blocking equivalence.  On a
+    \uses{lem:qca_block_hull_properties,thm:qca_local_blocking_formulas,def:qca_algebraic_local_operator_norm}
+    The first formula is the definition of the map induced on the direct limit.
+    Applying $\mathcal B_L$ to the right-hand sides of the other two and using
+    the first formula gives the representative $C$, enlarged to
+    $\widehat{\operatorname{Hull}_L(\Delta)}_L$ in the second.  On a
     finite representative, forward norm preservation reduces to norm
     preservation by finite blocking and by the canonical local inclusion;
     distance preservation follows by applying the norm identity to
-    differences.  The inverse isometry follows from the forward isometry and
-    the right-inverse identity, rather than repeating the norm calculation.
+    differences.  The inverse of an isometry is an isometry.
 \end{proof}
 
 \begin{definition}[Quasi-local site-blocking equivalence]
@@ -1220,8 +1171,7 @@ algebra.
         \overline{\mathcal B}_L:
         \mathcal A^{(d^L)} & \simeq\mathcal A^{(d)}.
     \end{align}
-    In \cite[lines~2308 and 2313--2320]{Cirac2017MPU}, this extension completes the change of site
-    grouping.
+    See \cite[lines~2308 and 2313--2320]{Cirac2017MPU}.
 \end{definition}
 
 \begin{proof}\leanok
@@ -1306,8 +1256,13 @@ algebra.
         \widehat{\Lambda+a}_L
          & =\widehat\Lambda_L+aL.
     \end{align}
-    In \cite[lines~2308 and 2313--2320]{Cirac2017MPU}, this identity is the translation rule for the site
-    grouping.
+    For $L=3$, $a=1$ and $\Lambda=\{0,1\}$ both sides are
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ 0 : region, gray, label=above \on (1,1)..(3,1) \\ 1 : region, blue, label=above \on (4,1)..(6,1) \\
+                2 : region, blue, label=above \on (7,1)..(9,1) \\ \sites{9} \\ \widehat\Lambda_3 : brace, below \on (1,1)..(6,1) \\
+                \widehat\Lambda_3+3 : span, below \on (4,0)..(9,0) } \]
+    \end{tnmath}
+    Compare \cite[lines~2308 and 2313--2320]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1332,9 +1287,13 @@ algebra.
         \bigl(\widehat{\{0\}}_L+\mathcal N\bigr).
     \end{align}
     The full reference block is included because the block reached after a
-    displacement can depend on the starting residue; in \cite[lines~2308 and 2313--2320]{Cirac2017MPU}, this set captures the finite-region
-    geometry implicit in the grouping of
-    sites.
+    displacement can depend on the starting residue; compare
+    \cite[lines~2308 and 2313--2320]{Cirac2017MPU}. For $L=3$ and $\mathcal N=\{1\}$
+    the reference block moves onto the sites $1,2,3$, so $\mathcal C_3(\mathcal N)=\{0,1\}$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ 0 : region, blue, label=above \on (1,1)..(3,1) \\ 1 : region, blue, label=above \on (4,1)..(6,1) \\ \sites{6} \\
+                \widehat{\{0\}}_3+\mathcal N : brace, below \on (2,1)..(4,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Residue description of the blocked neighborhood]
@@ -1354,12 +1313,10 @@ algebra.
          & \exists r,s\in\{0,\ldots,L-1\},\ \exists n\in\mathcal N,
         \quad r+n=bL+s.
     \end{align}
-    The quotient is the Euclidean quotient by the positive integer $L$.
-    Consequently these formulas include negative displacements and both
-    positive and negative block carries.  In general,
-    $\operatorname{Hull}_L(\mathcal N)$ alone omits some carries caused by the
-    starting residue, making explicit for \cite[lines~2313--2320]{Cirac2017MPU} the implicit boundary
-    geometry.
+    The quotient is the Euclidean quotient by the positive integer $L$, also for
+    negative displacements. In general
+    $\operatorname{Hull}_L(\mathcal N)$ alone omits the carries caused by the
+    starting residue; compare \cite[lines~2313--2320]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1383,8 +1340,7 @@ algebra.
         \bigl(\widehat\Lambda_L+\mathcal N\bigr)
          & =\Lambda+\mathcal C_L(\mathcal N).
     \end{align}
-    In \cite[lines~2313--2320]{Cirac2017MPU}, this equality is the exact finite-region carry identity associated with the site
-    grouping.
+    Compare the site grouping in \cite[lines~2313--2320]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1433,20 +1389,15 @@ algebra.
         \mathcal B_L\,\tau^{(d^L)}_a
          & =\tau^{(d)}_{aL}\,\mathcal B_L.
     \end{align}
-    In \cite[lines~2308 and 2313--2320]{Cirac2017MPU}, this intertwining identity is the translation rule induced by the blocking of
-    sites.
+    Compare \cite[lines~2308 and 2313--2320]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:qca_expanded_region_translation,lem:qca_algebraic_blocking_formulas,def:qca_algebraic_local_translation}
     On a representative supported in a finite blocked region $\Lambda$, both
-    sides apply the same matrix reindexing.  Their supports agree because
-    \begin{align}
-        \widehat{\Lambda+a}_L
-         & =\widehat\Lambda_L+aL.
-    \end{align}
-    Equality on all finite-region representatives proves the identity on the
-    algebraic direct limit.
+    sides apply the same matrix reindexing, on the equal regions
+    $\widehat{\Lambda+a}_L=\widehat\Lambda_L+aL$. Equality on all representatives
+    proves the identity on the algebraic direct limit.
 \end{proof}
 
 \begin{lemma}[Quasi-local blocking intertwines scaled translations]
@@ -1460,8 +1411,7 @@ algebra.
         \overline{\mathcal B}_L\,\overline\tau^{(d^L)}_a
          & =\overline\tau^{(d)}_{aL}\,\overline{\mathcal B}_L.
     \end{align}
-    In \cite[lines~2308 and 2313--2320]{Cirac2017MPU}, this identity is the completed translation rule induced by the site
-    grouping.
+    Compare \cite[lines~2308 and 2313--2320]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1501,9 +1451,12 @@ algebra.
         \prod_{i\notin M}\delta_{\sigma_i,\tau_i},
     \end{align}
     where $M=\{b,b+1,\ldots,b+N-1\}$ and $\sigma|_M$ denotes the
-    configuration $i\mapsto\sigma_{b+i}$ on $N$ sites.
-    In \cite[Appendix]{Cirac2017MPU}, this formula is the identity-tensor inclusion
-    expressed in increasing integer-site coordinates.
+    configuration $i\mapsto\sigma_{b+i}$ on $N$ sites:
+    \begin{tnmath}
+        \[ \tn{ | : up=\sigma_0, down=\tau_0 & \cdots & | & X : wide=3 & & & | & \cdots & | : up=\sigma_{b+N+c-1}, down=\tau_{b+N+c-1} \\
+                b : brace, below \on (1,1)..(3,1) \\ N : brace, below \on (4,1)..(6,1) \\ c : brace, below \on (7,1)..(9,1) } \]
+    \end{tnmath}
+    See \cite[Appendix]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:local_interval_coordinates,def:qca_local_inclusion}
@@ -1522,8 +1475,7 @@ algebra.
     inclusion give a star-algebra inclusion
     $j_{a,k}:M_{d^k}(\mathbb C)\to\mathcal A$, including $k=0$.
     It preserves the matrix operator norm: $\|j_{a,k}(X)\|=\|X\|$.
-    In \cite[Section~3]{Nachtergaele1996Spectral}, this embedding is the interval observable
-    convention.
+    This is the interval observable of \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:local_interval_coordinates,def:qca_quasi_local_observable}
@@ -1551,6 +1503,13 @@ algebra.
         f_\Lambda(I)                        & =1,
                                             & f_\Lambda(X^\dagger X) & \geq0.
     \end{align}
+    With $f_\Lambda(X)=\tr(\rho_\Lambda X)$, the first equation says that
+    $\rho_\Lambda$ is the partial trace of $\rho_\Gamma$ over the sites of
+    $\Gamma\setminus\Lambda$:
+    \begin{tnmath}
+        \[ \tn[trace=y]{ \rho_\Gamma : wide=4 & & & \\ X : wide=2 & & | & | } = \tn[trace=y]{ \rho_\Lambda : wide=2 & \\ X : wide=2 & }
+            \quad\text{for all } X\in\mathcal A_\Lambda. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Algebraic extension of compatible states]
@@ -1629,7 +1588,6 @@ algebra.
     with the prescribed finite-region values. It satisfies
     $\omega(I)=1$, $\lVert\omega\rVert=1$, and, for every $A\in\mathcal A$,
     $|\omega(A)|\leq\lVert A\rVert$ and $\omega(A^\dagger A)\geq0$.
-    Compatibility of the finite-region functionals is an explicit hypothesis.
 \end{lemma}
 
 \begin{proof}
@@ -1654,9 +1612,8 @@ algebra.
     $\omega$ such that $\|\omega\|=1$, $\omega(I)=1$, and
     $\omega(X^*X)\ge0$ for every $X\in\mathcal A_d$.
     A state is pure if it is an extreme point of this set, viewed as a real
-    convex set. Translation invariance is not required of these functionals.
-    In \cite[Section~1 and Section~3]{Nachtergaele1996Spectral}, these conditions define states and
-    purity.
+    convex set. Translation invariance is not required. See
+    \cite[Section~1 and Section~3]{Nachtergaele1996Spectral}.
 \end{definition}
 
 \begin{lemma}[Support in convex constituents]
@@ -1712,6 +1669,31 @@ algebra.
     nonnegative values on adjoint squares.
 \end{proof}
 
+\begin{theorem}[Extremal marginals belong to ground states]
+    \label{thm:translation_invariant_marginals}
+    \lean{SpinChain.translationInvariantStateSpace, SpinChain.marginal, SpinChain.marginal_apply,
+        SpinChain.convex_marginal_image_translationInvariantStateSpace,
+        SpinChain.exists_hamiltonian_of_marginal_mem_extremePoints}
+    \leanok
+    \uses{def:qca_state_space_purity}
+    Let $\Lambda$ be a finite region. The marginals on $\Lambda$ of the translation-invariant states
+    form a convex set $K_\Lambda$. Let $\omega$ be a translation-invariant state whose marginal is an
+    extreme point of $K_\Lambda$, and let $K_\Lambda$ have another point. Then there is a self-adjoint
+    observable $h$ of $\Lambda$ with $\omega(h)\le\varphi(h)$ for all translation-invariant states
+    $\varphi$, and with strict inequality for one of them. So $\omega$ is a ground state of the
+    Hamiltonian $\sum_{x}\tau_x(h)$, which is not trivial \cite[Section~II]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:quasi_local_state_space_convex}
+    The marginal is linear, and the translation-invariant states form a convex set. An extreme point
+    of a convex set with another point is not in the interior relative to the affine span, so there is
+    a tangent plane at this point that does not contain the set: a real linear functional $f$ on the
+    dual of the algebra $\mathcal A_\Lambda$, minimal on $K_\Lambda$ at the marginal of $\omega$ and
+    not constant on $K_\Lambda$. The algebra has finite dimension, so
+    $f(\varphi)=\operatorname{Re}\varphi(a)$ for some $a\in\mathcal A_\Lambda$, and for a state this is
+    $\varphi(h)$ with $h=\tfrac12(a+a^*)$; the factor is irrelevant.
+\end{proof}
+
 \begin{lemma}[Pure states in finite convex decompositions]
     \label{thm:finite_pure_state_decomposition}
     \lean{SpinChain.exists_eq_of_isPureQuasiLocalState_of_finite_decomposition}
@@ -1720,7 +1702,6 @@ algebra.
     Suppose that $\omega_i$ are states indexed by a finite set, that
     $w_i\geq0$ and $\sum_iw_i=1$, and that
     $\varphi=\sum_iw_i\omega_i$. Then $\varphi=\omega_i$ for some $i$.
-    No translation-invariance condition is imposed on these states.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:quasi_local_state_space_convex,def:qca_state_space_purity}
@@ -1754,19 +1735,20 @@ algebra.
     Let $L>0$, $d\geq0$, $a\in\mathbb Z$ and $N\geq0$.
     Let $e_{N,L}$ decode the $N$ blocked spins into $NL$ consecutive
     spins, placing residue $r$ of blocked site $i$ at site $Li+r$.
-    Define the matrix reindexing
-    $\mathcal R_{N,L}(X)_{\sigma\tau}
-        =X_{e_{N,L}^{-1}(\sigma),e_{N,L}^{-1}(\tau)}$.
-    Then
+    Let $\mathcal R_{N,L}$ relabel both matrix indices by $e_{N,L}$:
+    \begin{tnmath}
+        \[ \tn{ X : wide=3, up_{1,2,3}[heavy], down_{1,2,3}[heavy] & & \\ N : brace, below \on (1,1)..(3,1) }
+            \quad\longmapsto\quad
+            \mathcal R_{N,L}(X) = \tn{ X : wide=9 & & & & & & & & \\ L : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) \\
+                L : brace, below \on (7,1)..(9,1) } \]
+    \end{tnmath}
+    Then, since $\widehat{I(a,N)}_L=I(aL,NL)$,
     \begin{align}
         C^{(d)}_{aL,NL}\,\mathcal B_L
         \bigl((C^{(d^L)}_{a,N})^{-1}(X)\bigr)
         =\mathcal R_{N,L}(X).
     \end{align}
-    Here the target region is identified using
-    $\widehat{I(a,N)}_L=I(aL,NL)$, expressing the site grouping of \cite[Appendix, lines~2308 and 2313--2320]{Cirac2017MPU}
-    in consecutive interval
-    coordinates.
+    See \cite[Appendix, lines~2308 and 2313--2320]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qca_blocking_interval_region,def:local_interval_coordinates,def:qca_configuration_blocking,thm:qca_local_blocking_formulas}
@@ -1815,9 +1797,8 @@ algebra.
     Under the preceding hypotheses, $\|T_e\omega\|=\|\omega\|$.
     In addition, $T_e$ maps the entire state space of $\mathcal A_{d_1}$ onto
     the entire state space of $\mathcal A_{d_2}$, and $T_e\omega$ is pure
-    if and only if $\omega$ is pure. No translation invariance is assumed.
-    Here purity follows the extreme-point convention of
-    \cite[Section~3, lines~1469--1482]{Nachtergaele1996Spectral} on the state space.
+    if and only if $\omega$ is pure. The convention is that of
+    \cite[Section~3, lines~1469--1482]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:qca_functional_star_equivalence,def:qca_state_space_purity}
@@ -1839,8 +1820,7 @@ algebra.
     isomorphism. A continuous functional $\omega$ on the blocked chain
     defines the original-lattice functional
     $T_L\omega=\omega\circ\mathcal B_L^{-1}$.
-    In \cite[lines~825--836]{Nachtergaele1996Spectral}, this pullback is the state transformation associated with the regrouping of
-    sites.
+    See \cite[lines~825--836]{Nachtergaele1996Spectral}.
     \uses{def:qca_functional_star_equivalence,def:qca_quasi_local_blocking}
 \end{definition}
 
@@ -1852,10 +1832,68 @@ algebra.
     \leanok
     The functional $T_L\omega$ has the same norm as $\omega$, is a state
     exactly when $\omega$ is a state, and is pure exactly when $\omega$ is
-    pure. This applies to all state functionals, without an invariance
-    condition under translations.
+    pure.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:qca_blocking_functional,thm:qca_state_purity_star_equivalence}
     The star-algebra equivalence theorem applied to $\mathcal B_L$ gives all stated properties.
+\end{proof}
+
+\section{The projected Schr\"odinger equation}
+
+\begin{theorem}[Conservation laws of the time-dependent variational principle]
+    \label{thm:tdvp_conservation}
+    \lean{ProjectedSchrodinger.IsSolution, ProjectedSchrodinger.IsSolution.energy_eq,
+        ProjectedSchrodinger.IsSolution.expectation_eq, ProjectedSchrodinger.IsSolution.norm_eq}
+    \leanok
+    Let $H$ be a bounded self-adjoint operator, let $P(t)$ be orthogonal projections, and let
+    $\psi$ be a differentiable curve with $i\psi'(t)=P(t)H\psi(t)$. This is the equation of motion on a
+    manifold of states, with the projection $P(t)$ onto the tangent space at $\psi(t)$. Then
+    $\langle\psi,H\psi\rangle$ is constant. If $K$ is bounded, self-adjoint, commutes with $H$, and
+    $K\psi(t)$ lies in the range of $P(t)$ for all $t$, then $\langle\psi,K\psi\rangle$ is constant. In
+    particular the norm is constant if $\psi(t)$ lies in the range of $P(t)$
+    \cite[Section~III]{Cirac2021Matrix}. The projection onto the tangent space of the matrix
+    product states of Theorem~\ref{thm:mps_tangent_space_dimension} is not constructed.
+\end{theorem}
+\begin{proof}\leanok
+    The derivative of $\langle\psi,K\psi\rangle$ is $2\operatorname{Im}\langle PK\psi,H\psi\rangle$. For
+    $K=H$ this vanishes since $P$ is self-adjoint. If $PK\psi=K\psi$, it is
+    $2\operatorname{Im}\langle\psi,KH\psi\rangle$, which vanishes since $KH$ is self-adjoint.
+\end{proof}
+
+\begin{theorem}[Dimension of the tangent space of the matrix product states]
+    \label{thm:mps_tangent_space_dimension}
+    \lean{MPSTensor.wordDerivative, MPSTensor.wordDerivative_append, MPSTensor.tangentMap,
+        MPSTensor.tangentMap_apply, MPSTensor.hasDerivAt_mpv, MPSTensor.tangentMap_self,
+        MPSTensor.gaugeDirection, MPSTensor.tangentMap_gaugeDirection,
+        MPSTensor.ker_tangentMap, MPSTensor.finrank_range_tangentMap}
+    \leanok
+    \uses{def:mpv,def:l_blk_injective}
+    Let $\psi_N(A)$ be the periodic state of a tensor $A$ of bond dimension $D\ge1$ on $N$ sites,
+    and let $\mathrm d_A(B)$ be its derivative at $A$ in the direction $B$. Then
+    $\mathrm d_A(A)=N\psi_N(A)$. If $A$ is $L$-block injective with $L\ge1$ and $N\ge3L$, then
+    $\mathrm d_A(B)=0$ if and only if there is a matrix $K$ with $B^i=KA^i-A^iK$ for all $i$. So
+    the tangent vectors span a space of dimension $(d-1)D^2+1$, and modulo the state itself of
+    dimension $(d-1)D^2$ \cite[Section~III]{Cirac2021Matrix}, \cite{gap:cpgsv21_tangent_space_dimension}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:eval_word_append}
+    Let $\delta(w)$ be the derivative of $A^w$ in the direction $B$, so
+    $\delta(uv)=\delta(u)A^v+A^u\delta(v)$, and suppose $\operatorname{tr}\delta(w)=0$ for all $w$
+    of length $N$. If $\sum_uc_uA^u=0$ over words of length $L$, then
+    $\operatorname{tr}\bigl(\sum_uc_u\delta(u)A^v\bigr)=0$ for all $v$ of length $N-L$, so
+    $\sum_uc_u\delta(u)=0$. Hence $\delta(u)=\Delta(A^u)$ for a linear map $\Delta$ on $\MN{D}$. In
+    the same way the remaining $N-2L\ge L$ sites show that $\Delta(X)Y+X\Delta(Y)$ depends only on
+    $XY$, so
+    \begin{align*}
+        \Delta(X)Y+X\Delta(Y) & =\Delta(XY)+XY\Delta(1).
+    \end{align*}
+    With $X=1$, $\Delta(1)$ is central, $\Delta(1)=c$, and $\Delta-c$ is a derivation, so
+    $\Delta(X)=cX+KX-XK$ for some $K$. Replace $B$ by $B-[K,A]$, which does not change the
+    hypothesis. Now $\delta(u)=cA^u$ for $|u|=L$ and $\delta(u)=2cA^u$ for $|u|=2L$. Computing
+    $\delta(iqj)$ for $|q|=2L-1$ in two ways gives $B^iA^qA^j=A^iA^qB^j$, so $B^iA^j=A^iB^j$ for
+    all $i,j$, and $B=eA$. Then $0=\mathrm d_A(B)=eN\psi_N(A)$ and $e=0$.
+
+    The kernel of $K\mapsto[K,A]$ consists of the scalars, so the gauge directions have dimension
+    $D^2-1$, and $dD^2-(D^2-1)=(d-1)D^2+1$.
 \end{proof}

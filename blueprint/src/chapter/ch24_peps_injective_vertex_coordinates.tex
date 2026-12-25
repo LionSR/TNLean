@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tntype{sitemap}{up!, down}
+    \tndeclare{A_1,A_2}{sitemap, gray, wide=2}
+\end{tntensors}
+
 \begin{definition}[Independent virtual coordinates of a region]%
     \label{def:peps_injective_vertex_coordinates}
     \lean{TNLean.PEPS.RegionVertexVirtualConfig,
@@ -13,8 +18,10 @@
     For injective sites let $L_R$ be the product of their left inverses.
     Let $B_R$ denote the virtual region map that pairs the two endpoint
     labels of every internal edge and leaves the crossing labels open.
-    Its coefficients are sums of basis vectors indexed by the
-    incident-edge assignments, with the boundary labels fixed.
+    For two sites joined by one edge, with crossing labels $\theta_1$ and $\theta_2$, the open-region map is
+    \begin{tnmath}
+        \[ T_R(\theta)=\tn{ A_1 & & A_2 & \\ | : down=\theta_1 & \llcorner & \lrcorner & | : down=\theta_2 \\ F_R : note, right \on (4,2) \\ B_R : note, right \on (4,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact virtual reconstruction of a region]%
@@ -36,9 +43,7 @@
         L_RF_R=I,\qquad L_RT_R=B_R,\qquad
         F_R^{-1}(\mathcal G_R)=\operatorname{ran}B_R.
     \]
-    No nonzero-bond hypothesis is needed for these identities.
-    These are the finite-graph virtual-coordinate identities underlying
-    the parent argument in \cite[Section IV.C.1]{Cirac2021Matrix}.
+    These identities underlie the parent argument in \cite[Section IV.C.1]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok

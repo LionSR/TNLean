@@ -14,7 +14,6 @@ import QICLean.Analysis.Projection.OverlapMatrix
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
@@ -43,7 +42,7 @@ asserted here.
 
 It also contains the following results.
 
-* `MPSTensor.map_groundSpace_le_of_isometric_cointertwiner`,
+* `MPSTensor.groundSpace_le_of_isometric_cointertwiner`,
   `MPSTensor.IsPeriodic.not_gaugePhaseEquiv_of_primitive_corners`: separation of corners belonging
   to distinct periodic tensors.
 -/
@@ -203,11 +202,10 @@ omit [Fintype α] in
 /-- An isometric virtual embedding with the adjoint letter intertwiner
 places every sector boundary vector in the original boundary space.
 Source: arXiv:1708.00029, Lemma bdcf and equation Aoffdiag. -/
-theorem map_groundSpace_le_of_isometric_cointertwiner [Finite α]
+theorem groundSpace_le_of_isometric_cointertwiner [Finite α]
     (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E)) (V : Matrix (Fin D) (Fin E) ℂ)
     (hV : Vᴴ * V = 1) (hInt : ∀ i, Vᴴ * A i = B i * Vᴴ) (N : ℕ) :
-    ((groundSpace B N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ ((groundSpace A N).map
-        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+    groundSpace B N ≤ groundSpace A N := by
   have : Fintype α := Fintype.ofFinite α
   have hEmbed (Y : Matrix (Fin E) (Fin E) ℂ) :
       groundSpaceMap A N (V * Y * Vᴴ) = groundSpaceMap B N Y := by
@@ -222,14 +220,8 @@ theorem map_groundSpace_le_of_isometric_cointertwiner [Finite α]
         rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← hWord, Matrix.mul_assoc,
           Matrix.mul_assoc (Kraus.evalWord B (List.ofFn σ)) Vᴴ (V * Y),
           ← Matrix.mul_assoc Vᴴ V Y, hV, Matrix.one_mul]
-  rw [← range_groundSpaceMapES, ← range_groundSpaceMapES]
-  rintro _ ⟨u, rfl⟩
-  obtain ⟨Y, rfl⟩ := (Matrix.frobeniusEquivEuclidean (Fin E) (Fin E)).surjective u
-  refine ⟨Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (V * Y * Vᴴ), ?_⟩
-  change groundSpaceMapES A N (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-    (V * Y * Vᴴ)) = groundSpaceMapES B N (Matrix.frobeniusEquivEuclidean (Fin E) (Fin E) Y)
-  rw [groundSpaceMapES_frobeniusEquivEuclidean_apply,
-    groundSpaceMapES_frobeniusEquivEuclidean_apply, hEmbed]
+  rintro _ ⟨Y, rfl⟩
+  exact ⟨V * Y * Vᴴ, hEmbed Y⟩
 
 /-- Primitive corners of gauge-phase inequivalent normalized periodic
 original tensors cannot be gauge-phase equivalent at a common positive
@@ -282,12 +274,12 @@ theorem IsPeriodic.not_gaugePhaseEquiv_of_primitive_corners
   let U := blockedConfigLinearIsometryEquiv (α := α) N L
   have hxA : U x ∈ ((groundSpace A (N * L)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
     rw [← map_groundSpace_blockTensor_map A L N]
-    exact ⟨x, map_groundSpace_le_of_isometric_cointertwiner
-      (Kraus.block A L) B V hV hInt N hx, rfl⟩
+    exact ⟨x, Submodule.map_mono (groundSpace_le_of_isometric_cointertwiner
+      (Kraus.block A L) B V hV hInt N) hx, rfl⟩
   have hxA' : U x ∈ ((groundSpace A' (N * L)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
     rw [← map_groundSpace_blockTensor_map A' L N]
-    exact ⟨x, map_groundSpace_le_of_isometric_cointertwiner
-      (Kraus.block A' L) C W hW hInt' N hxC, rfl⟩
+    exact ⟨x, Submodule.map_mono (groundSpace_le_of_isometric_cointertwiner
+      (Kraus.block A' L) C W hW hInt' N) hxC, rfl⟩
   have h := hN (U x) hxA (U x) hxA'
   rw [U.inner_map_map, U.norm_map] at h
   simp only [inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal,

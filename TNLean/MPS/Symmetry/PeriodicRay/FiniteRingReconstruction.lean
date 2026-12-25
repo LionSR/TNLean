@@ -154,7 +154,7 @@ theorem cohomologousTo_of_samePositiveMpvRay
     simpa [mpv, coeff, Kraus.evalWord_cons, Kraus.evalWord_nil, Units.smul_def,
       Matrix.mul_assoc] using (congrFun h₃ ![i, j, k]).symm
   obtain rfl := bondDimension_eq_of_twoSite_trace_eq hA hB c₂ c₂.ne_zero hpair
-  exact ⟨rfl, cohomologousTo_of_smul_gaugeEquiv hB U (c₃ / c₂)
+  exact ⟨rfl, cohomologousTo_of_smul_gaugeEquiv hB.isNormal U (c₃ / c₂)
     (gaugeEquiv_smul_of_two_three_trace_eq hA hB c₂ c₃ c₂.ne_zero c₃.ne_zero hpair htriple)
     ρ₀ ρ₁ hρ₀ hρ₁⟩
 

@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{U}{gate, red}
+    \tndeclare{v,v_k^x}{state, yellow, wide=2}
+\end{tntensors}
+
 \begin{definition}[The flux-inserted charge pair and return measurement]
     \label{def:peps_regular_charge_pair_interference}
     \lean{TNLean.PEPS.regularBraidedChargePairCoefficient,
@@ -8,18 +13,15 @@
     \uses{def:peps_regular_charge_pair}
     Let $G$ be a finite group, let $\chi$ be a unitary irreducible character
     of dimension $d$, and let $p,k,x\in G$. On two group registers put
-    \[
-        v(g,h)=|G|^{-1}\chi(ph^{-1}g),\qquad
-        v_k^x(g,h)=|G|^{-1}\chi(ph^{-1}xk^{-1}x^{-1}g).
-    \]
+    $v(g,h)=|G|^{-1}\chi(ph^{-1}g)$ and, with $U_z$ the left-regular matrices,
+    \begin{tnmath}
+        \[ \tn{ v_k^x : up={g,h} & } = \tn[up={g,h}]{ U_{xkx^{-1}} & | \\ v & } = |G|^{-1}\chi(ph^{-1}xk^{-1}x^{-1}g)\,. \]
+    \end{tnmath}
     Here $x$ is the common translation arising in the accessible coordinates.
     Define $D=|v\rangle\langle v|$, with measurement outcomes $D$ and $1-D$.
     These are the coefficient vectors and measurement in
-    \cite[interference calculation]{Schuch2010PEPS}, lines 2582--2615.
-    The statements below concern these two registers. Their realization on
-    the six original spins and the geometric braid require the corresponding
-    contraction identities and physical operations; see
-    \cite{gap:rmp_peps_quantum_double_g_isometry}.
+    \cite[interference calculation]{Schuch2010PEPS}, lines 2582--2615; for the
+    original spins see \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{definition}
 
 \begin{lemma}[The normalized interference amplitude]
@@ -30,13 +32,10 @@
     \leanok
     \uses{def:peps_regular_charge_pair_interference}
     For every $p,k,x\in G$,
-    \[
-        \langle v,v_k^x\rangle=\frac{\chi(k^{-1})}{d},
-        \qquad \|v_k^x\|^2=1.
-    \]
-    Equivalently, the overlap before normalization is
-    $|G|^2\chi(k^{-1})/d$. In particular, the amplitude is independent of
-    the internal parameter $p$ and common translation $x$.
+    \begin{tnmath}
+        \[ \langle v,v_k^x\rangle = \tn{ \bar v : down & \\ U_{xkx^{-1}} & | \\ v & } = \frac{\chi(k^{-1})}{d}\,,\qquad \|v_k^x\|^2=1, \]
+    \end{tnmath}
+    independently of $p$ and $x$.
 \end{lemma}
 
 \begin{proof}\leanok

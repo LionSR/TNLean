@@ -72,8 +72,7 @@ translation invariance is assumed. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 825--836 and Section 3. -/
 theorem groundSpace_support_blocked_representation_iff {D' : ℕ}
     (A : MPTensor α (Fin D)) (C : MPTensor (Fin L → α) (Fin D'))
-    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) = ((groundSpace C N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
+    (hJoint : ∀ N, groundSpace (Kraus.block A L) N = groundSpace C N)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α) :
     (∀ (a : ℤ) (N : ℕ), 0 < N → φ (quasiLocalIntervalObservable α a N
       (groundSpaceProjectionMatrix A N)) = 1) ↔
@@ -96,10 +95,7 @@ theorem groundSpace_supported_iff_convex_combination_of_blocked_primitive_family
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : BlocksNotGaugePhaseEquiv B)
-    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) =
-      ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap))
+    (hJoint : ∀ N, groundSpace (Kraus.block A L) N = groundSpace (toTensorFromBlocks (μ := μ) B) N)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α) :
     (∀ (a : ℤ) (N : ℕ), 0 < N → φ (quasiLocalIntervalObservable α a N
       (groundSpaceProjectionMatrix A N)) = 1) ↔
@@ -130,10 +126,7 @@ theorem isPure_groundSpace_supported_iff_sector_of_blocked_primitive_family
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : BlocksNotGaugePhaseEquiv B)
-    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) =
-      ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap))
+    (hJoint : ∀ N, groundSpace (Kraus.block A L) N = groundSpace (toTensorFromBlocks (μ := μ) B) N)
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α) :
     ((∀ (a : ℤ) (N : ℕ), 0 < N → φ (quasiLocalIntervalObservable α a N
       (groundSpaceProjectionMatrix A N)) = 1) ∧ IsPureQuasiLocalState α φ) ↔

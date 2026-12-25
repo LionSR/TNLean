@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{\widehat M_\alpha,\widehat M_\beta,\widehat M_\gamma}{mpo, red, bond[red]}   % the elements of the algebra
+\end{tntensors}
+
 \subsection{From the algebra conditions to a renormalization fixed point}
 
 \begin{lemma}[Idempotence in terms of the diagonal matrices]%
@@ -18,14 +22,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The trace-power representation at length one gives
     $c^{(1)}_{\alpha,\beta,\gamma}
-        =\tr(\chi_{\alpha,\beta,\gamma})$.
-    Substitution into the idempotent law
-    $m_\gamma
-        =\sum_{\alpha,\beta}
-        c^{(1)}_{\alpha,\beta,\gamma}m_\alpha m_\beta$
-    gives the stated identity.
+        =\tr(\chi_{\alpha,\beta,\gamma})$ in the idempotent law.
 \end{proof}
 
 \begin{lemma}[Closed operators of two blocked sites]
@@ -49,13 +47,13 @@
         O_L(\widetilde{M^{[2]}})
          & =O_L(\widetilde M)^2
         =\sum_\gamma C_L(\gamma)\,O_L(M_\gamma),
-        \label{eq:mpdo_blocked_vertical_op_product}      \\
+        \notag      \\
         C_L(\gamma)
          & =\sum_{\alpha,\beta}\tr(\chi_{\alpha,\beta,\gamma}^L)
         \tr(\mu_\alpha^L)\tr(\mu_\beta^L).
         \notag
     \end{align}
-    Thus $C_L(\gamma)$ is the sum of the $L$-th powers of all products of one
+    So $C_L(\gamma)$ is a sum of $L$-th powers, of all products of one
     diagonal entry each of $\mu_\alpha$, $\mu_\beta$ and
     $\chi_{\alpha,\beta,\gamma}$
     \cite[Appendix~C.4, lines~2011--2018 and 2030--2042]{Cirac2016MPDO_arXiv}.
@@ -65,9 +63,12 @@
     \uses{lem:vertical_decomposition_sectors,thm:mpdo_blocked_vertical_operator_representations,thm:mpdo_operator_product_mpo}
     The first identity is (\ref{eq:mpdo_vertical_vectors}). By
     Lemma~\ref{thm:mpdo_blocked_vertical_operator_representations} the vertical
-    tensor of $M^{[2]}$ is the product of two copies of $\widetilde M$, so its
-    closed operators are the squares of those of $\widetilde M$. Expand and
-    insert the product law.
+    tensor of $M^{[2]}$ is the product of two copies of $\widetilde M$, so by the product law
+    \begin{tnmath}
+        \[ O_L(\widetilde M)^2 = \sum_{\alpha,\beta}\tr(\mu_\alpha^L)\tr(\mu_\beta^L)\;
+            \tn[trace]{ \widehat M_\alpha & \cdots & \widehat M_\alpha \\ \widehat M_\beta & \cdots & \widehat M_\beta }
+            = \sum_\gamma C_L(\gamma)\;\tn[trace]{ \widehat M_\gamma & \cdots & \widehat M_\gamma } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The algebra conditions give a matching]

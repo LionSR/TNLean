@@ -61,7 +61,7 @@ localization errors of the amplification stage.
 
 \begin{theorem}[The frustration-free area law]
     \label{thm:frustration_free_area_law}
-    \lean{TNLean.PEPS.AreaLaw.FrustrationFree.FrustrationFreeAreaLaw, TNLean.PEPS.AreaLaw.UniformAreaLaw.frustrationFreeAreaLaw, TNLean.PEPS.AreaLaw.FrustrationFree.frustrationFreeAreaLaw_of_uniformAreaLaw}
+    \lean{TNLean.PEPS.AreaLaw.FrustrationFree.FrustrationFreeAreaLaw, TNLean.PEPS.AreaLaw.UniformAreaLaw.frustrationFreeAreaLaw}
     \leanok
     \uses{def:frustration_free_area_law_model}
     For $q\ge1$, $R\ge0$ and $J,\Delta>0$ there is a constant
@@ -75,8 +75,7 @@ localization errors of the amplification stage.
     \uses{thm:frustration_free_area_law_model_gapped,thm:openai_uniform_area_law}
     By Lemma~\ref{thm:frustration_free_area_law_model_gapped} every instance satisfies the
     hypotheses of the general area law \cite[Theorem~1.1]{OpenAI2026AreaLaw}
-    at energy zero. This proof passes through the general amplification stage;
-    the shorter proof of the note is assembled in the following sections.
+    at energy zero. The following sections give the shorter proof of the note.
 \end{proof}
 
 \section{The exact light cone of the sweep}
@@ -99,6 +98,13 @@ localization errors of the amplification stage.
     supports. Apply Lemma~\cite[``Greedy colouring'']{QICLean2026Blueprint}.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{f}{gate, orange}
+    \tndeclare{B}{gate, blue, wide=2}
+    \tndeclare{\Omega}{state, gray, wide=2}
+    \tndeclare{\xi}{state, green}
+\end{tntensors}
+
 \begin{lemma}[The light cone of a word of local factors]
     \label{thm:frustration_free_area_law_light_cone}
     \lean{ManyBody.sweepProd, ManyBody.retainedProd, ManyBody.retainedSet, ManyBody.kronecker_one_mulVec_eq_self, ManyBody.kronecker_one_mulVec_sweep_eq_retained, ManyBody.subset_retainedSet, ManyBody.retainedSet_append, ManyBody.retainedProd_mem_supportedOperators, ManyBody.retainedProd_mulVec_eq_self, ManyBody.conjTranspose_retainedProd_mulVec_eq_self, ManyBody.retainedSet_subset_of_pairwise_disjoint, ManyBody.mulVec_prod_apply, ManyBody.submatrix_kronecker_one_mul}
@@ -116,8 +122,11 @@ localization errors of the amplification stage.
 \end{lemma}
 
 \begin{proof}\leanok
-    A factor acting away from $U$ commutes with every block of $B$ and fixes
-    $\Omega$, so it fixes $\zeta$; the blocks of $(f_k\otimes I)B$ are
+    A factor $f$ that acts away from $U$ fixes $\zeta$, since $f\Omega=\Omega$:
+    \begin{tnmath}
+        \[ \tn{ f & | & | \\ | & B & \\ \Omega & & \xi } = \tn{ | & B & \\ f & | & | \\ \Omega & & \xi } = \tn{ | & B & \\ \Omega & & \xi } \]
+    \end{tnmath}
+    The blocks of $(f_k\otimes I)B$ are
     $f_kB_{ab}$, which act on $T_k\cup U$. Induct on the word. For the second
     claim, a factor of a disjoint layer that meets the current region meets
     $U$, because it is disjoint from the other kept factors.
@@ -131,6 +140,12 @@ localization errors of the amplification stage.
     For the word of $t$ sweeps of the supports, colour by colour, the final
     region of Lemma~\ref{thm:frustration_free_area_law_light_cone} started from $U$ lies in
     the graph neighbourhood $N_{R\chi t}(U)$.
+    For the pairs of neighbours in a row of twelve sites, $R=1$ and $\chi=2$. With $t=2$, $U=\{6\}$ and the kept factors in
+    blue, the final region lies in $N_4(U)=\{2,\dots,10\}$:
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ : face, gray, pale \face (i-.3,y-.3)..(i+1.3,y+.3) \for i=1..11..2, y=1..3..2 \where i+y<6 or i-y>4 \\ : face, gray, pale \face (i-.3,y-.3)..(i+1.3,y+.3) \for i=2..10..2, y=2..4..2 \where i+y<6 or i-y>4 \\ : face, blue \face (i-.3,y-.3)..(i+1.3,y+.3) \for i=1..11..2, y=1..3..2 \where i+y>5 and i-y<5 \\ : face, blue \face (i-.3,y-.3)..(i+1.3,y+.3) \for i=2..10..2, y=2..4..2 \where i+y>5 and i-y<5 \\
+            \wire (i,0), (i,4.8) : gray \for i=1..12 \\ : point, size=.35 \at (i,0) \for i=1..12 \where i!=6 \\ : point, red, size=.5 \at (6,0) \\ U : note, below \on (6,-.1) \\ "colour $1$" : note, left \on (.7,y) \for y=1..3..2 \\ "colour $2$" : note, left \on (.7,y) \for y=2..4..2 \\ "final region" : brace, above, pad=0 \on (1.7,4.8)..(9.3,4.8) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -270,9 +285,6 @@ localization errors of the amplification stage.
     Combine the sublinear collar bound, which holds for every gapped instance
     and in particular for the frustration-free model, with
     Lemma~\ref{thm:frustration_free_area_law_amplification} at $M=100$ and the two-family
-    decomposition in Lemma~\ref{thm:frustration_free_area_law_assembly_at}; the two-family
-    entropy identity cancels the tile entropies. The collar bound is still the
-    general one; the replacement of its scanner input by the terms
-    themselves \cite[eq.~(identity)]{TNLean2026FrustrationFreeNote} is not
-    used.
+    decomposition in Lemma~\ref{thm:frustration_free_area_law_assembly_at}. The collar bound is the
+    general one, not that of \cite[eq.~(identity)]{TNLean2026FrustrationFreeNote}.
 \end{proof}

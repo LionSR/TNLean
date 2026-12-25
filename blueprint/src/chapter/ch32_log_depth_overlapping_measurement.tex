@@ -17,19 +17,25 @@
 \subsection{Overlapping blocks with measurements, for every chain length}
 \label{sec:ldp_overlapping_measurements}
 
-Applying the isometry of each block's blocked tensor separately would require
-the $q$-site states of distinct blocks to be orthogonal and equal block lengths
-dividing $N$. This subsection avoids both restrictions. It applies, on every
-block, the isometric factor $V$ of the polar decomposition of the blocked map of
-the direct sum $\bigoplus_jA_j$ with weights one and one copy of each block. For
-large block lengths this map is injective on the bond pairs of the blocks even
-when their states overlap, so $V$ is an isometry there, and the weights of the
-canonical form enter only through the amplitudes of the GHZ-type state. The
-chain is cut into blocks ``all of the same size, $q_N$, except for the last one,
-which may be larger'', as in the proof of Theorem~1 of
+\begin{tntensors}
+    \tndeclare{V^{(\ell_1)},V^{(\ell_2)},V^{(\ell_M)},V^{(N)}}{gate, yellow, up[heavy]}
+    \tndeclare{P^{(\ell_1)},P^{(\ell_2)},P^{(\ell_M)},P^{(N)}}{mps, red}
+    \tndeclare{P_\infty}{mps, orange}
+    \tndeclare{F_j}{mps, orange}                   % the fixed-point tensor of the block j
+    \tndeclare{\omega_j,\tilde\rho_j}{matrix, orange}
+    \tndeclare{\Pi_j,\Pi_{j'}}{matrix, yellow}
+\end{tntensors}
+
+Here the $q$-site states of distinct blocks need not be orthogonal, and $N$ need
+not be a multiple of the block length. On every block of sites one applies the
+isometric factor $V$ of the blocked map of the direct sum $\bigoplus_jA_j$, with
+weights one and one copy of each $A_j$. For large lengths this map is injective on
+the bond pairs of the $A_j$ even when their states overlap, so $V$ is an isometry
+there, and the weights of the canonical form enter only through the amplitudes of
+the GHZ-type state. The chain is cut into blocks ``all of the same size, $q_N$,
+except for the last one, which may be larger'', as in the proof of Theorem~1 of
 \cite{Malz2024Preparation}. The bound on the error is relative to the norm of
-the weights, so no factor $\min(1,\sum_j\lvert\beta_j\rvert^2)^{-1/2}$ enters
-\cite{gap:mswc24_measurement_preparation_scope}.
+the weights \cite{gap:mswc24_measurement_preparation_scope}.
 
 Throughout, $A_1,\dots,A_b$ are normal tensors in the gauge
 (\ref{eq:ldp_normal_gauge}) with positive definite fixed points $\rho_j$ of trace
@@ -95,24 +101,32 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \leanok
     \uses{lem:ldp_overlapping_block_injectivity,def:ldp_block_isometry_state,def:ldp_chain_pos_state,thm:ldp_chain_block_iso_inner,lem:ldp_overlapping_overlaps}
     Cut a ring of $N\geq1$ sites into $M\geq1$ blocks of lengths $\ell_k\geq1$,
-    and let $\omega_j$ be the pair of $\rho_j$ placed along $E_j$.
+    let $\omega_j$ be the pair of $\rho_j$ placed along $E_j$, and let
+    $\Pi_j=E_jE_j^\dagger$.
     \begin{enumerate}
         \item The $\ell$-site blocked map of $A_j$, placed along $E_j$, is
               $V^{(\ell)}P^{(\ell)}K_jK_j^\dagger$, so
-              $\ket{\phi_N(A_j)}=\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
-                  \ket{\phi_M(P^{(\ell_k)}K_jK_j^\dagger)}$, where the second
-              factor is the periodic state of the family of tensors
-              $P^{(\ell_k)}K_jK_j^\dagger$ on the blocks.
+              \begin{tnmath}
+                  \[ \ket{\phi_N(A_j)}
+                      = \tn[trace]{ V^{(\ell_1)} & & V^{(\ell_2)} & & & V^{(\ell_M)} & \\
+                          P^{(\ell_1)} & \Pi_j & P^{(\ell_2)} & \Pi_j & \cdots & P^{(\ell_M)} & \Pi_j }. \]
+              \end{tnmath}
         \item If every blocked map $\mathcal B^{(\ell_k)}$ is injective on the
               bond pairs of the blocks, then the states
-              $\ket{\psi_j}=\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
-                  \bigotimes_k\ket{\omega_j}$ are orthonormal, so
+              \begin{tnmath}
+                  \[ \ket{\psi_j}=\bigl(\textstyle\bigotimes_kV^{(\ell_k)}\bigr)\textstyle\bigotimes_k\ket{\omega_j}
+                      = \tn[trace]{ & V^{(\ell_1)} : wide=2, up=none, up[heavy] & & & V^{(\ell_2)} : wide=2, up=none, up[heavy] & & & & V^{(\ell_M)} : wide=2, up=none, up[heavy] & \\
+                          \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner } \]
+              \end{tnmath}
+              are orthonormal, so
               $\sum_j\alpha_j\ket{\psi_j}$ is a unit vector for every unit vector
               $\alpha$, and
-              $z_{jj'}=\braket{\psi_j}{\phi_N(A_{j'})}$ is the trace of the
-              ordered product over the blocks of the mixed transfer matrices of
-              $P^{(\ell_k)}K_{j'}K_{j'}^\dagger$ against the fixed-point tensor
-              of $E_j\rho_jE_j^\dagger$.
+              $z_{jj'}=\braket{\psi_j}{\phi_N(A_{j'})}$ is, with the fixed-point
+              tensor $F_j$ of $E_j\rho_jE_j^\dagger$,
+              \begin{tnmath}
+                  \[ z_{jj'} = \tn[trace]{ P^{(\ell_1)} & \Pi_{j'} & P^{(\ell_2)} & \Pi_{j'} & \cdots & P^{(\ell_M)} & \Pi_{j'} \\
+                          \bar F_j & - & \bar F_j & - & \cdots & \bar F_j & - }. \]
+              \end{tnmath}
     \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -126,10 +140,11 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     configuration of bond pairs leaving the pairs of the blocks, and on these
     $V^{(\ell_k)}$ is an isometry, so the inner products are those of the
     products of pairs, which are $\delta_{jj'}$ because the $\omega_j$ are unit
-    vectors on disjoint coordinates. The same isometry property and part~(1)
-    give $z_{jj'}$ as the overlap of $\bigotimes_k\ket{\omega_j}$ with the
-    periodic state of the family $P^{(\ell_k)}K_{j'}K_{j'}^\dagger$, which is the
-    stated trace by Lemma~\ref{lem:ldp_overlapping_overlaps}(1).
+    vectors on disjoint coordinates. The same isometry property removes the
+    $V^{(\ell_k)}$ from $\braket{\psi_j}{\phi_N(A_{j'})}$, with
+    $\ket{\phi_N(A_{j'})}$ as in part~(1), and leaves the pairs $\omega_j$
+    against the lower row, which is the stated trace by
+    Lemma~\ref{lem:ldp_overlapping_overlaps}(1).
 \end{proof}
 
 \begin{lemma}[The overlaps of the blocks near the limit]
@@ -145,10 +160,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
               $X_0,\dots,X_{M-1}$ within $\delta$ of $E$,
               $\lvert\Tr(X_0\cdots X_{M-1})-\Tr E^M\rvert\leq Kc^2(M\delta)
                   e^{cM\delta}$.
-        \item The mixed transfer map of $P_\infty K_{j'}K_{j'}^\dagger$ against
-              the fixed-point tensor of $E_j\rho_jE_j^\dagger$ is
-              $X\mapsto\Tr(E_jE_j^\dagger X)\,E_j\rho_jE_j^\dagger$ for $j=j'$
-              and zero for $j\neq j'$.
+        \item With $\Pi_j=E_jE_j^\dagger$, $\tilde\rho_j=E_j\rho_jE_j^\dagger$ and
+              $F_j$ the fixed-point tensor of $\tilde\rho_j$,
+              \begin{tnmath}
+                  \[ \tn{ \Pi_{j'} & P_\infty & \Pi_{j'} \\ - & \bar F_j & - }
+                      = \delta_{jj'}\;\tn{ \tilde\rho_j) & (\Pi_j \\ & }. \]
+              \end{tnmath}
         \item With $|\lambda_2|<1$ and $0<\gamma<1$, for all $j,j'$ there is
               $C>0$ such that for every cut into $M\geq1$ blocks of lengths
               $\ell_k\geq q\geq1$, with $y=Me^{-\gamma q/\xi}$, the trace
@@ -189,8 +206,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
         \leq CMe^{-\gamma q/\xi}.
     \end{align*}
     Here $-\gamma q/\xi$ is read as $0$ when $\xi=0$, that is when
-    $\lambda_2=0$; the bound then gives no decay in $q$. The constant does not
-    depend on the weights. For the canonical form
+    $\lambda_2=0$. For the canonical form
     $A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})\otimes A_j^i$
     of \cite[eq.~(S2)]{Malz2024Preparation}, $\ket{\phi_N(A)}$ is $\ket\phi$
     with $\beta_j=\sum_k\mu_{j,k}^N$, so this bounds the error for every
@@ -276,8 +292,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \begin{proof}
     \leanok
     By Lemma~\ref{lem:ldp_overlapping_block_states}(1) with one block,
-    $\ket\phi=V^{(N)}\ket Y$ with
-    $Y=\sum_j\beta_j\Tr\bigl(P^{(N)}K_jK_j^\dagger\bigr)$, and the rows of
+    \begin{tnmath}
+        \[ \ket\phi = \sum_j\beta_j\;\tn[trace]{ V^{(N)} & \\ P^{(N)} & \Pi_j }
+            = V^{(N)}\ket Y, \qquad
+            \ket Y = \sum_j\beta_j\;\tn[trace]{ P^{(N)} & \Pi_j }, \]
+    \end{tnmath}
+    with $\Pi_j=E_jE_j^\dagger$, and the rows of
     $P^{(N)}$ at bond pairs outside the blocks vanish by
     Lemma~\ref{thm:ldpolar_tensor_injective_on}, so $Y$ is supported on the
     bond pairs of the blocks. There $V^{(N)}$ is an isometry, so
@@ -359,7 +379,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     tensors of $A$ are injective on $S$ for $m\geq L$, and such that for every
     $\ket\phi=\sum_j\beta_j\ket{\phi_N(A_j)}\neq0$ the following holds.
     \begin{enumerate}
-        \item There is a unit vector $\alpha$ such that, for every cutting of
+        \item There is a unit vector $\alpha$ such that, for every partition of
             the ring into $M$ blocks of at least $q\geq L$ sites, the state
             $\sum_j\alpha_j\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
                 \bigotimes_k\ket{\omega_j}$ has norm one and error at most
@@ -482,11 +502,9 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     weights $\beta_j=\sum_k\mu_{j,k}^N$ are not all zero, so the same holds for
     these $N$. Under the readings recorded in
     \cite{gap:mswc24_measurement_preparation_scope,gap:mswc24_block_form_mixed_overlap,gap:mswc24_depth_upper_bound_nonzero_state},
-    this establishes the depth $O(\log(N/\varepsilon))$ of the paragraph
+    this is the depth $O(\log(N/\varepsilon))$ of the paragraph
     ``Long-range MPS using measurements'' of \cite{Malz2024Preparation}, with
-    measurements used only for the GHZ-type state, for blocks whose $q$-site
-    states may overlap, every multiplicity, every nonzero complex weight and
-    every chain length.
+    measurements used only for the GHZ-type state.
 \end{lemma}
 \begin{proof}
     \leanok

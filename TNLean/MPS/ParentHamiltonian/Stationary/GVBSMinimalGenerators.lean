@@ -15,18 +15,16 @@ import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.Algebra.OrthogonalSectors
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 import TNLean.Tactic.MatrixReciprocalSmul
-import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Exact purity characterization and minimal GVBS generators
@@ -190,9 +188,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
     (hρflat : ∀ i, (ρflat i).PosDef)
     (hBsep : BlocksNotGaugePhaseEquiv Bflat)
     (hJointA : ∀ N : ℕ,
-      ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
+      groundSpace (Kraus.block A L) N = groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N)
     {i₀ : Fin sCard}
     (hi₀ : quasiLocalExpectation A hTP hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero) =
       quasiLocalBlockingFunctional (Fin d) L
@@ -203,9 +199,9 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
   have hSub : ∀ i₁ : Fin sCard, i₁ = i₀ := by
     intro i₁
     by_contra hne
-    have hLeGS (N : ℕ) :
-        ((groundSpace (Bflat i₁) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
-        ((groundSpace (Bflat i₀) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+    have hLeGS (N : ℕ) : groundSpace (Bflat i₁) N ≤ groundSpace (Bflat i₀) N := by
+      refine (Submodule.map_le_map_iff_of_injective
+        (WithLp.linearEquiv 2 ℂ _).symm.injective _ _).1 ?_
       let X := 1 - groundSpaceProjectionMatrix (Bflat i₀) N
       have hXproj : IsStarProjection X :=
         (isStarProjection_groundSpaceProjectionMatrix (Bflat i₀) N).one_sub
@@ -240,215 +236,116 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
         rw [← observableInsertionExpectation_conjTranspose_mul_self_eq_zero_iff
           (Kraus.block A L) hρ X, hXsq, hExpEq, hExp0]
       have hI1LeBlk :
-          ((groundSpace (Bflat i₁) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
-          ((groundSpace (Kraus.block A L) N).map
-              (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-        rw [hJointA N, map_groundSpace_toTensorFromBlocks_eq_iSup _ Bflat (fun _ => one_ne_zero)]
-        exact le_iSup (fun j => (groundSpace (Bflat j) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) i₁
+          groundSpace (Bflat i₁) N ≤ groundSpace (Kraus.block A L) N := by
+        rw [hJointA N]
+        exact groundSpace_block_le_toTensorFromBlocks _ Bflat one_ne_zero N
       exact fun v hv =>
         (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff (Bflat i₀) N v).mp
-          (hBlkLeKer (hI1LeBlk hv))
+          (hBlkLeKer (Submodule.map_mono hI1LeBlk hv))
     have hEv := (hPflat i₁).eventually_norm_inner_map_groundSpace_le_of_inequivalent
       (hPflat i₀) (hρflat i₁) (hρflat i₀) (hBsep.forall_ne_transport i₁ i₀ hne)
       (by norm_num : (0 : ℝ) < 1 / 2)
     obtain ⟨N, hN⟩ := hEv.exists
-    obtain ⟨σ, _hσpsd, hσtr, _hσrep, hσrange⟩ :=
-      exists_local_density_range_eq_map_groundSpace (Bflat i₁) (hPflat i₁).norm (hρflat i₁) N
-    have hNonBot : ((groundSpace (Bflat i₁) N).map
-        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≠ ⊥ := by
-      intro hbot
-      rw [← hσrange] at hbot
-      have hσ0 : σ = 0 := by
-        apply (Matrix.toEuclideanLin (n := Fin N → Fin L → Fin d) (𝕜 := ℂ)).injective
-        apply LinearMap.ext; intro x
-        have hx : Matrix.toEuclideanLin σ x ∈ LinearMap.range (Matrix.toEuclideanLin σ) := ⟨x, rfl⟩
-        rw [hbot] at hx
-        simpa only [map_zero, LinearMap.zero_apply, Submodule.mem_bot] using hx
-      rw [hσ0, Matrix.trace_zero] at hσtr
-      exact zero_ne_one hσtr
-    obtain ⟨v, hvMem, hvNe⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hNonBot
-    have hbound := hN v hvMem v (hLeGS N hvMem)
-    have hnormPos : 0 < ‖v‖ := norm_pos_iff.mpr hvNe
-    have hinnerEq : ‖inner ℂ v v‖ = ‖v‖ * ‖v‖ := by simp [inner_self_eq_norm_sq_to_K, sq]
-    rw [hinnerEq] at hbound
-    nlinarith only [hbound, hnormPos]
+    exact not_groundSpace_le_of_forall_norm_inner_le (hPflat i₁).norm (by norm_num) hN (hLeGS N)
   simpa using Fintype.card_eq_one_iff.mpr ⟨i₀, hSub⟩
 
+/-- A tensor of minimal auxiliary dimension does not split into several copies of one tensor
+`B₀`, up to phases: the observable algebra acts on the copies by one and the same matrix `X`, so
+`M ↦ X` represents it faithfully on the bond space of a single copy. -/
 private theorem single_block_proj_eq_one_of_common_isometries
-    {r D₀ : ℕ} (hr : 0 < r) (hD₀pos : 0 < D₀)
-    (A : MPSTensor d D) (B₀ : MPSTensor d D₀)
-    {dim : Fin r → ℕ} (B : ∀ j : Fin r, MPSTensor d (dim j))
-    (V : ∀ j : Fin r, Matrix (Fin D) (Fin (dim j)) ℂ)
-    (hSum : (∑ j : Fin r, V j * (V j)ᴴ) = 1)
-    (hInt : ∀ j s, A s * V j = V j * B j s)
-    (hCoInt : ∀ j s, (V j)ᴴ * A s = B j s * (V j)ᴴ)
+    {r D₀ : ℕ} (hD₀pos : 0 < D₀) (A : MPSTensor d D) (B₀ : MPSTensor d D₀)
     (s₀ : Fin r) (W : Fin r → Matrix (Fin D) (Fin D₀) ℂ) (ζ : Fin r → ℂ)
-    (hWiso : ∀ j, (W j)ᴴ * W j = 1) (hWproj : ∀ j, W j * (W j)ᴴ = V j * (V j)ᴴ)
+    (hWiso : ∀ j, (W j)ᴴ * W j = 1) (hWsum : (∑ j, W j * (W j)ᴴ) = 1)
     (hζ : ∀ j, ‖ζ j‖ = 1) (hWint : ∀ j s, A s * W j = ζ j • (W j * B₀ s))
     (hMin : IsMinimalAuxiliaryDim A) :
-    V s₀ * (V s₀)ᴴ = 1 := by
-  have hWsum : (∑ j : Fin r, W j * (W j)ᴴ) = 1 := by simp_rw [hWproj]; exact hSum
-  have hWorth (i j : Fin r) (hij : i ≠ j) : (W i)ᴴ * W j = 0 :=
-    Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one hWiso hWsum hij
-  let Φ : Matrix (Fin D₀) (Fin D₀) ℂ →⋆ₐ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-    { toFun := fun X => ∑ j : Fin r, W j * X * (W j)ᴴ
-      map_one' := by simp [hWsum]
-      map_mul' := fun X Y => by
-        symm
-        rw [Matrix.sum_mul]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [Matrix.mul_sum, Finset.sum_eq_single i]
-        · calc
-            W i * X * (W i)ᴴ * (W i * Y * (W i)ᴴ)
-                = W i * X * ((W i)ᴴ * W i) * Y * (W i)ᴴ := by simp only [Matrix.mul_assoc]
-            _ = W i * (X * Y) * (W i)ᴴ := by
-                rw [hWiso i, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        · intro j _ hji
-          calc
-            W i * X * (W i)ᴴ * (W j * Y * (W j)ᴴ)
-                = W i * X * ((W i)ᴴ * W j) * Y * (W j)ᴴ := by simp only [Matrix.mul_assoc]
-            _ = 0 := by
-                rw [hWorth i j hji.symm, Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_mul]
-        · intro h; exact absurd (Finset.mem_univ i) h
-      map_zero' := by simp
-      map_add' := fun X Y => by
-        simp only [Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
-      commutes' := fun c => by
-        simp only [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul,
-          Matrix.mul_one, ← Finset.smul_sum, hWsum]
-      map_star' := fun X => by
-        change (∑ j : Fin r, W j * Xᴴ * (W j)ᴴ) = (∑ j : Fin r, W j * X * (W j)ᴴ)ᴴ
-        rw [Matrix.conjTranspose_sum]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc] }
-  have hAlgLe : observableGeneratedAlgebra A ≤ Φ.range := by
-    rw [observableGeneratedAlgebra_eq_adjoin_word_products, StarAlgebra.adjoin_le_iff]
-    rintro M ⟨n, w, w', rfl⟩
-    refine ⟨(Kraus.evalWord B₀ (List.ofFn w))ᴴ * Kraus.evalWord B₀ (List.ofFn w'), ?_⟩
-    have hWordW (j : Fin r) (u : List (Fin d)) :
-        Kraus.evalWord A u * W j = (ζ j) ^ u.length • (W j * Kraus.evalWord B₀ u) := by
-      induction u with
-      | nil => simp [Kraus.evalWord_nil]
-      | cons s u ih =>
-        rw [Kraus.evalWord_cons, Kraus.evalWord_cons, List.length_cons, pow_succ,
-          Matrix.mul_assoc, ih, Matrix.mul_smul, ← Matrix.mul_assoc, hWint j s,
-          Matrix.smul_mul, smul_smul, Matrix.mul_assoc]
-    have hStarMul (j : Fin r) : star (ζ j) * ζ j = 1 := by
-      have h := Complex.mul_conj (ζ j)
-      rw [mul_comm, Complex.normSq_eq_norm_sq, hζ j, one_pow] at h
-      simpa [Complex.star_def] using h
-    have hGenW (j : Fin r) :
-        (Kraus.evalWord A (List.ofFn w))ᴴ * Kraus.evalWord A (List.ofFn w') * W j =
-          W j * ((Kraus.evalWord B₀ (List.ofFn w))ᴴ * Kraus.evalWord B₀ (List.ofFn w')) := by
-      have hCommW (s : Fin d) : (A s)ᴴ * W j = star (ζ j) • (W j * (B₀ s)ᴴ) := by
-        have h1 : (V j * (V j)ᴴ) * A s = A s * (V j * (V j)ᴴ) := by
-          rw [Matrix.mul_assoc, hCoInt j s, ← Matrix.mul_assoc, ← hInt j s, Matrix.mul_assoc]
-        have h2 : (W j)ᴴ * A s = ζ j • (B₀ s * (W j)ᴴ) := by
-          have h3 := congrArg (fun M => (W j)ᴴ * M) h1.symm
-          rw [← hWproj j] at h3
-          have h4 : (W j)ᴴ * A s * (W j * (W j)ᴴ) = (W j)ᴴ * A s := by
-            calc
-              (W j)ᴴ * A s * (W j * (W j)ᴴ)
-                  = ((W j)ᴴ * W j) * (W j)ᴴ * A s := by simpa only [Matrix.mul_assoc] using h3
-              _ = (W j)ᴴ * A s := by rw [hWiso j, Matrix.one_mul]
-          calc
-            (W j)ᴴ * A s = (W j)ᴴ * (A s * W j) * (W j)ᴴ := by
-              rw [← h4]; simp only [Matrix.mul_assoc]
-            _ = ζ j • (B₀ s * (W j)ᴴ) := by
-              rw [hWint j s, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_assoc,
-                hWiso j, Matrix.one_mul]
-        simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-          Matrix.conjTranspose_smul] using congrArg Matrix.conjTranspose h2
-      have hAdjWord (u : List (Fin d)) :
-          (Kraus.evalWord A u)ᴴ * W j =
-            (star (ζ j)) ^ u.length • (W j * (Kraus.evalWord B₀ u)ᴴ) := by
-        induction u with
-        | nil => simp [Kraus.evalWord_nil]
-        | cons s u ih =>
-          rw [Kraus.evalWord_cons, Kraus.evalWord_cons, List.length_cons, pow_succ',
-            Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc,
-            hCommW s, Matrix.mul_smul, ← Matrix.mul_assoc, ih, Matrix.smul_mul,
-            smul_smul, Matrix.mul_assoc]
-      calc
-        (Kraus.evalWord A (List.ofFn w))ᴴ * Kraus.evalWord A (List.ofFn w') * W j
-            = (Kraus.evalWord A (List.ofFn w))ᴴ * (Kraus.evalWord A (List.ofFn w') * W j) :=
-              Matrix.mul_assoc _ _ _
-        _ = (ζ j) ^ n • ((Kraus.evalWord A (List.ofFn w))ᴴ * W j *
+    W s₀ * (W s₀)ᴴ = 1 := by
+  have hW (i j : Fin r) : (W i)ᴴ * W j = if i = j then 1 else 0 := by
+    split_ifs with h
+    · rw [h, hWiso]
+    · exact Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one hWiso hWsum h
+  have hins (M N : Matrix (Fin D) (Fin D) ℂ) (i j : Fin r) :
+      (W i)ᴴ * (M * N) * W j = ∑ l, (W i)ᴴ * M * W l * ((W l)ᴴ * N * W j) := by
+    calc _ = (W i)ᴴ * M * (∑ l, W l * (W l)ᴴ) * N * W j := by
+          rw [hWsum, Matrix.mul_one, ← Matrix.mul_assoc]
+      _ = _ := by simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
+  -- in the coordinates of the copies, every observable is block diagonal with equal blocks
+  have hdiag : ∀ M ∈ observableGeneratedAlgebra A, ∃ X : Matrix (Fin D₀) (Fin D₀) ℂ,
+      ∀ i j, (W i)ᴴ * M * W j = if i = j then X else 0 := by
+    intro M hM
+    rw [observableGeneratedAlgebra_eq_adjoin_word_products] at hM
+    induction hM using StarAlgebra.adjoin_induction with
+    | mem M hM =>
+      obtain ⟨n, w, w', rfl⟩ := hM
+      have hword (j : Fin r) (u : Fin n → Fin d) : Kraus.evalWord A (List.ofFn u) * W j =
+          ζ j ^ n • (W j * Kraus.evalWord B₀ (List.ofFn u)) := by
+        have h := Kraus.evalWord_intertwine A (fun s ↦ ζ j • B₀ s) (W j)
+          (fun s ↦ by rw [hWint, Matrix.mul_smul]) (List.ofFn u)
+        rw [h, Kraus.evalWord_smul, List.length_ofFn, Matrix.mul_smul]
+      refine ⟨(Kraus.evalWord B₀ (List.ofFn w))ᴴ * Kraus.evalWord B₀ (List.ofFn w'), fun i j ↦ ?_⟩
+      calc _ = (Kraus.evalWord A (List.ofFn w) * W i)ᴴ * (Kraus.evalWord A (List.ofFn w') * W j) :=
+            by simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+        _ = (star (ζ i ^ n) * ζ j ^ n) • ((Kraus.evalWord B₀ (List.ofFn w))ᴴ * ((W i)ᴴ * W j) *
               Kraus.evalWord B₀ (List.ofFn w')) := by
-              rw [hWordW j (List.ofFn w'), List.length_ofFn, Matrix.mul_smul, Matrix.mul_assoc]
-        _ = ((star (ζ j) * ζ j) ^ n) •
-              (W j * ((Kraus.evalWord B₀ (List.ofFn w))ᴴ * Kraus.evalWord B₀ (List.ofFn w'))) := by
-              rw [hAdjWord (List.ofFn w), List.length_ofFn, Matrix.smul_mul, smul_smul,
-                mul_comm ((ζ j) ^ n), ← mul_pow, Matrix.mul_assoc]
-        _ = W j * ((Kraus.evalWord B₀ (List.ofFn w))ᴴ * Kraus.evalWord B₀ (List.ofFn w')) := by
-              rw [hStarMul j, one_pow, one_smul]
-    change (∑ j : Fin r, W j * ((Kraus.evalWord B₀ (List.ofFn w))ᴴ *
-      Kraus.evalWord B₀ (List.ofFn w')) * (W j)ᴴ) =
-      (Kraus.evalWord A (List.ofFn w))ᴴ * Kraus.evalWord A (List.ofFn w')
-    calc
-      _ = ∑ j : Fin r,
-            ((Kraus.evalWord A (List.ofFn w))ᴴ * Kraus.evalWord A (List.ofFn w') * W j) *
-              (W j)ᴴ := Finset.sum_congr rfl fun j _ => by rw [← hGenW j]
-      _ = (Kraus.evalWord A (List.ofFn w))ᴴ * Kraus.evalWord A (List.ofFn w') *
-            (∑ j : Fin r, W j * (W j)ᴴ) := by
-            rw [Matrix.mul_sum]; exact Finset.sum_congr rfl fun j _ => Matrix.mul_assoc _ _ _
-      _ = (Kraus.evalWord A (List.ofFn w))ᴴ * Kraus.evalWord A (List.ofFn w') := by
-            rw [hWsum, Matrix.mul_one]
-  have hLeftInv (X : Matrix (Fin D₀) (Fin D₀) ℂ) : (W s₀)ᴴ * Φ X * W s₀ = X := by
-    change (W s₀)ᴴ * (∑ j : Fin r, W j * X * (W j)ᴴ) * W s₀ = X
-    rw [Matrix.mul_sum, Matrix.sum_mul, Finset.sum_eq_single s₀]
-    · calc
-        (W s₀)ᴴ * (W s₀ * X * (W s₀)ᴴ) * W s₀
-            = ((W s₀)ᴴ * W s₀) * X * ((W s₀)ᴴ * W s₀) := by simp only [Matrix.mul_assoc]
-        _ = X := by rw [hWiso s₀, Matrix.one_mul, Matrix.mul_one]
-    · intro j _ hjs
-      calc
-        (W s₀)ᴴ * (W j * X * (W j)ᴴ) * W s₀
-            = ((W s₀)ᴴ * W j) * X * ((W j)ᴴ * W s₀) := by simp only [Matrix.mul_assoc]
-        _ = 0 := by rw [hWorth s₀ j hjs.symm, Matrix.zero_mul, Matrix.zero_mul]
-    · intro h; exact absurd (Finset.mem_univ s₀) h
-  have hΦrecon (M : observableGeneratedAlgebra A) : Φ ((W s₀)ᴴ * M.val * W s₀) = M.val := by
-    obtain ⟨X, hX⟩ := hAlgLe M.property
-    have hX' : Φ X = M.val := hX
-    rw [← hX', hLeftInv X]
+            rw [hword, hword]
+            simp only [Matrix.conjTranspose_smul, Matrix.conjTranspose_mul, Matrix.smul_mul,
+              Matrix.mul_smul, smul_smul, Matrix.mul_assoc, mul_comm]
+        _ = _ := by
+            rw [hW]
+            split_ifs with h
+            · subst h
+              rw [Complex.star_def, Complex.conj_mul', norm_pow, hζ]
+              simp
+            · simp
+    | algebraMap c =>
+      exact ⟨c • 1, fun i j ↦ by simp [Algebra.algebraMap_eq_smul_one, hW]⟩
+    | add M N _ _ hM hN =>
+      obtain ⟨X, hX⟩ := hM
+      obtain ⟨Y, hY⟩ := hN
+      exact ⟨X + Y, fun i j ↦ by
+        rw [Matrix.mul_add, Matrix.add_mul, hX, hY]; split_ifs <;> simp⟩
+    | mul M N _ _ hM hN =>
+      obtain ⟨X, hX⟩ := hM
+      obtain ⟨Y, hY⟩ := hN
+      exact ⟨X * Y, fun i j ↦ by simp [hins, hX, hY]⟩
+    | star M _ hM =>
+      obtain ⟨X, hX⟩ := hM
+      refine ⟨Xᴴ, fun i j ↦ ?_⟩
+      have h := congrArg Matrix.conjTranspose (hX j i)
+      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+        ← Matrix.mul_assoc] at h
+      rw [Matrix.star_eq_conjTranspose, h]
+      simp only [eq_comm (a := j), apply_ite Matrix.conjTranspose, Matrix.conjTranspose_zero]
   let π : observableGeneratedAlgebra A →ₐ[ℂ] Matrix (Fin D₀) (Fin D₀) ℂ :=
-    { toFun := fun M => (W s₀)ᴴ * M.val * W s₀
-      map_one' := by change (W s₀)ᴴ * 1 * W s₀ = 1; rw [Matrix.mul_one, hWiso s₀]
-      map_mul' := fun M N => by
-        have hM := hΦrecon M
-        have hN := hΦrecon N
-        calc
-          (W s₀)ᴴ * (M.val * N.val) * W s₀
-              = (W s₀)ᴴ * (Φ ((W s₀)ᴴ * M.val * W s₀) * Φ ((W s₀)ᴴ * N.val * W s₀)) * W s₀ := by
-                rw [hM, hN]
-          _ = (W s₀)ᴴ * Φ (((W s₀)ᴴ * M.val * W s₀) * ((W s₀)ᴴ * N.val * W s₀)) * W s₀ := by
-                rw [map_mul]
-          _ = ((W s₀)ᴴ * M.val * W s₀) * ((W s₀)ᴴ * N.val * W s₀) := hLeftInv _
-      map_zero' := by simp
-      map_add' := fun M N => by
-        change (W s₀)ᴴ * (M.val + N.val) * W s₀ = _
-        simp only [Matrix.mul_add, Matrix.add_mul]
-      commutes' := fun c => by
-        change (W s₀)ᴴ * (algebraMap ℂ (Matrix (Fin D) (Fin D) ℂ) c) * W s₀ = _
-        simp only [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul,
-          Matrix.mul_one, hWiso s₀] }
-  have hπInj : Function.Injective π := fun M N h => Subtype.ext <| by
-    rw [← hΦrecon M, ← hΦrecon N]
-    exact congrArg Φ h
-  have hDleD₀ : D ≤ D₀ := hMin D₀ π hπInj
+    AlgHom.ofLinearMap
+      { toFun := fun M ↦ (W s₀)ᴴ * M.val * W s₀
+        map_add' := fun M N ↦ by simp [Matrix.mul_add, Matrix.add_mul]
+        map_smul' := fun c M ↦ by simp }
+      (by simp [hWiso])
+      (fun M N ↦ by
+        obtain ⟨X, hX⟩ := hdiag _ M.property
+        obtain ⟨Y, hY⟩ := hdiag _ N.property
+        change (W s₀)ᴴ * (M.val * N.val) * W s₀ = (W s₀)ᴴ * M.val * W s₀ * ((W s₀)ᴴ * N.val * W s₀)
+        simp [hins, hX, hY])
+  have hπInj : Function.Injective π := by
+    rw [injective_iff_map_eq_zero]
+    intro M hM
+    obtain ⟨X, hX⟩ := hdiag _ M.property
+    have hX0 : X = 0 := by simpa [hX] using show (W s₀)ᴴ * M.val * W s₀ = 0 from hM
+    refine Subtype.ext ?_
+    calc M.val = (∑ i, W i * (W i)ᴴ) * M.val * ∑ j, W j * (W j)ᴴ := by simp [hWsum]
+      _ = ∑ i, ∑ j, W i * ((W i)ᴴ * M.val * W j) * (W j)ᴴ := by
+          simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
+          exact Finset.sum_comm
+      _ = 0 := by simp [hX, hX0]
   have hDeq : r * D₀ = D := by
     have htr := congrArg Matrix.trace hWsum
-    rw [Matrix.trace_sum, Matrix.trace_one, Fintype.card_fin] at htr
-    have hterm (j : Fin r) : Matrix.trace (W j * (W j)ᴴ) = (D₀ : ℂ) := by
-      rw [Matrix.trace_mul_comm, hWiso j, Matrix.trace_one, Fintype.card_fin]
-    simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at htr
-    exact Nat.cast_injective (R := ℂ) (by simpa [Nat.cast_mul] using htr)
-  have hr1 : r = 1 :=
-    le_antisymm (Nat.le_of_mul_le_mul_right (by rw [hDeq, one_mul]; exact hDleD₀) hD₀pos) hr
-  have huniq : ∀ j : Fin r, j = s₀ := fun j => Fin.ext (by omega)
-  simpa [Finset.sum_eq_single s₀ (fun j _ hj => absurd (huniq j) hj)
-    (fun h => absurd (Finset.mem_univ s₀) h)] using hSum
+    simp only [Matrix.trace_sum, Matrix.trace_mul_comm (W _), hWiso, Matrix.trace_one,
+      Fintype.card_fin, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at htr
+    exact_mod_cast htr
+  have hr1 : r ≤ 1 :=
+    Nat.le_of_mul_le_mul_right (by rw [hDeq, one_mul]; exact hMin D₀ π hπInj) hD₀pos
+  have : Subsingleton (Fin r) := Fin.subsingleton_iff_le_one.mpr hr1
+  rwa [Fintype.sum_subsingleton _ s₀] at hWsum
 
 /-- **Exact purity characterization under minimal auxiliary dimension
 (Nachtergaele96 §3 lines 1469--1484; FNW92 Prop 5.9).** Let $(D, A, \rho)$ be
@@ -479,10 +376,6 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
     let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => B (sel j)
     let per₀ : Fin g₀ → ℕ := fun j => perB (sel j)
     let A₀ : MPSTensor d (∑ j, dim₀ j) := toTensorFromBlocks (μ := fun _ => 1) E₀
-    have hGS_AE (N : ℕ) :
-        ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace A₀ N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-      (hGS_AB N).trans (hGS_BE N)
     obtain ⟨hLpos, sCard, sdim, hsdim, hCardEq, _hDimSum, Bflat, ρflat, _Vflat, hPflat, hρflat,
       hBsep, _hVflatIso, _hVflatSum, _hVflatOrth, _hVflatInt, hJoint₀⟩ :=
       exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic
@@ -491,16 +384,9 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
     let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
     let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
     have hJointA (N : ℕ) :
-        ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-      have hBlkEq :
-          ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (Kraus.block A₀ L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-        apply Submodule.map_injective_of_injective
-          (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective
-        rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS_AE (N * L)]
-      exact hBlkEq.trans (hJoint₀ N)
+        groundSpace (Kraus.block A L) N =
+          groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N :=
+      (groundSpace_block_congr ((hGS_AB _).trans (hGS_BE _))).trans (hJoint₀ N)
     have hState : ω ∈ quasiLocalStateSpace (Fin d) :=
       quasiLocalExpectation_isState A hTP hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero)
     obtain ⟨i₀, hi₀⟩ :=
@@ -545,8 +431,8 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
         (V j) (hIso j) (hInt j) e hG
     choose W ζ hWiso hWproj hζ hWint using hEquivAll
     have hV0sum : V s₀ * (V s₀)ᴴ = 1 :=
-      single_block_proj_eq_one_of_common_isometries hr hD₀pos A (B s₀) B V hSum hInt hCoInt s₀
-        W ζ hWiso hWproj hζ hWint hMin
+      (hWproj s₀).symm.trans (single_block_proj_eq_one_of_common_isometries hD₀pos A (B s₀) s₀
+        W ζ hWiso (by simpa only [hWproj] using hSum) hζ hWint hMin)
     have hAper1 : IsPeriodic 1 A :=
       isPeriodic_one_of_unitary_intertwine hTP hB₀per1 (V s₀) (hIso s₀) hV0sum (hInt s₀)
     obtain ⟨σ, hPσ, hσpd⟩ := exists_hasComplementaryFixedPointGap_of_isPeriodic_one hAper1

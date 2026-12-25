@@ -140,22 +140,11 @@ def kitaevBlockCrossing (v : TV) (i : Fin 4) (second : Bool) : Edge Γₜ :=
     torusUpEdge (v.1 + (if second then 0 else 1),v.2 - 1),
     torusRightEdge (v.1 - 1,v.2 + (if second then 1 else 0))] i
 
-private theorem two_step_ne {n : ℕ} [Fact (2 < n)] (x : ZMod n) : x + 1 + 1 ≠ x := by
-  intro h
-  exact zmod_not_add_one_eq_and_add_one_eq (x + 1) x ⟨rfl,h⟩
-
-private theorem minus_one_ne_plus {n : ℕ} [Fact (2 < n)] (x : ZMod n) :
-    x - 1 ≠ x + 1 := by
-  intro h
-  have hc := congrArg (fun t => t + 1) h
-  simp only [sub_add_cancel] at hc
-  exact two_step_ne x hc.symm
-
 private theorem outside_vertical (v : TV) (x : ZMod width) (upper : Bool) :
     (x,if upper then v.2 + 1 + 1 else v.2 - 1) ∉ torusPlaquetteRegion v := by
   rcases v with ⟨vx,vy⟩
-  have h₂ : (1 : ZMod height) + 1 ≠ 0 := by simpa using two_step_ne (0 : ZMod height)
-  have hm := minus_one_ne_plus vy
+  have h₂ : (1 : ZMod height) + 1 ≠ 0 := by simpa using zmod_add_one_add_one_ne (0 : ZMod height)
+  have hm := zmod_sub_one_ne_add_one vy
   cases upper <;>
     simp [torusPlaquetteRegion, torusPlaquetteWalk, SimpleGraph.Walk.support,
       Prod.mk.injEq, h₂, hm, add_assoc]
@@ -163,8 +152,8 @@ private theorem outside_vertical (v : TV) (x : ZMod width) (upper : Bool) :
 private theorem outside_horizontal (v : TV) (y : ZMod height) (right : Bool) :
     (if right then v.1 + 1 + 1 else v.1 - 1,y) ∉ torusPlaquetteRegion v := by
   rcases v with ⟨vx,vy⟩
-  have h₂ : (1 : ZMod width) + 1 ≠ 0 := by simpa using two_step_ne (0 : ZMod width)
-  have hm := minus_one_ne_plus vx
+  have h₂ : (1 : ZMod width) + 1 ≠ 0 := by simpa using zmod_add_one_add_one_ne (0 : ZMod width)
+  have hm := zmod_sub_one_ne_add_one vx
   cases right <;>
     simp [torusPlaquetteRegion, torusPlaquetteWalk, SimpleGraph.Walk.support,
       Prod.mk.injEq, h₂, hm, add_assoc]

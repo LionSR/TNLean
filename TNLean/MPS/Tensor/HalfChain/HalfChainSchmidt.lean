@@ -11,7 +11,8 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.Kraus.Transfer
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # Half-chain Schmidt reduction for a translation-invariant MPS ring
@@ -255,41 +256,13 @@ theorem exists_geometric_bound_halfChainGram_sub_fixedPointProj
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ L, 1 ≤ L → ∀ p q : Fin D × Fin D,
       ‖halfChainGram A L p q -
         fixedPointProj Λ htr (Matrix.single q.2 p.2 1) q.1 p.1‖ ≤ C * r ^ L := by
-  set N := Kraus.mapLM (ι := Fin d) (n := Fin D) A - fixedPointProj Λ htr with hN
-  set T := (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) N with hT
-  obtain ⟨C, r, hC, hr0, hr1, hbound⟩ :=
-    geometric_bound_of_spectralRadius_lt_one T (by simpa [hT, hN] using hgap)
-  refine ⟨C, r, hC, hr0, hr1, fun L hL p q => ?_⟩
-  have hpow : (Kraus.mapLM (ι := Fin d) (n := Fin D) A) ^ L = fixedPointProj Λ htr + N ^ L :=
-    pow_eq_fixedPointProj_add_compl_pow (E := Kraus.mapLM A) (ρ := Λ) htr hTP hΛ hL
-  have hentry : halfChainGram A L p q -
-      fixedPointProj Λ htr (Matrix.single q.2 p.2 1) q.1 p.1 =
-      ((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1 := by
-    rw [halfChainGram_apply_eq_transferMap_pow, hpow]
-    simp [Matrix.add_apply]
-  rw [hentry]
-  have hentry_le : ‖((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1‖ ≤
-      ‖(N ^ L) (Matrix.single q.2 p.2 1)‖ := by
-    have hsum := Matrix.sum_column_norm_sq_le_norm_sq ((N ^ L) (Matrix.single q.2 p.2 1)) p.1
-    have hterm : ‖((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1‖ ^ 2 ≤
-        ∑ k, ‖((N ^ L) (Matrix.single q.2 p.2 1)) k p.1‖ ^ 2 :=
-      Finset.single_le_sum
-        (f := fun k => ‖((N ^ L) (Matrix.single q.2 p.2 1)) k p.1‖ ^ 2)
-        (fun k _ => sq_nonneg _) (Finset.mem_univ q.1)
-    nlinarith only [hsum, hterm, norm_nonneg ((N ^ L) (Matrix.single q.2 p.2 1))]
-  have hop : ‖(N ^ L) (Matrix.single q.2 p.2 1)‖ ≤ ‖T ^ L‖ := by
-    have happly : (N ^ L) (Matrix.single q.2 p.2 1) = (T ^ L) (Matrix.single q.2 p.2 1) := by
-      rw [hT, ← map_pow]
-      rfl
-    calc ‖(N ^ L) (Matrix.single q.2 p.2 1)‖
-        = ‖(T ^ L) (Matrix.single q.2 p.2 1)‖ := by rw [happly]
-      _ ≤ ‖T ^ L‖ * ‖(Matrix.single q.2 p.2 1 : Matrix (Fin D) (Fin D) ℂ)‖ :=
-          (T ^ L).le_opNorm _
-      _ = ‖T ^ L‖ := by rw [Matrix.l2_opNorm_single_one, mul_one]
-  calc ‖((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1‖
-      ≤ ‖(N ^ L) (Matrix.single q.2 p.2 1)‖ := hentry_le
-    _ ≤ ‖T ^ L‖ := hop
-    _ ≤ C * r ^ L := hbound L
+  obtain ⟨C, r, hC, hr0, hr1, hbound⟩ := exists_norm_pow_sub_le_of_spectralRadius_lt_one
+    (mul_fixedPointProj htr hΛ) (fixedPointProj_mul htr hTP) (fixedPointProj_mul_self htr) hgap
+  refine ⟨C, r, hC, hr0, hr1, fun L _ p q => ?_⟩
+  rw [halfChainGram_apply_eq_transferMap_pow, ← Matrix.sub_apply, ← LinearMap.sub_apply]
+  refine (Matrix.norm_apply_le_l2_opNorm _ _ _).trans ((ContinuousLinearMap.le_of_opNorm_le _
+    (hbound L) (Matrix.single q.2 p.2 1)).trans_eq ?_)
+  rw [Matrix.l2_opNorm_single_one, mul_one]
 
 /-- For a diagonal fixed point
 \(\Lambda = \mathrm{diag}(\lambda_1, \ldots, \lambda_D)\) the limiting Gram
@@ -387,82 +360,41 @@ theorem exists_geometric_bound_halfChainComparison_sub_diagonal
   classical
   obtain ⟨C, r, hC, hr0, hr1, hbound⟩ :=
     exists_geometric_bound_halfChainGram_sub_fixedPointProj A (Matrix.diagonal lam) htr hTP hΛ hgap
-  set t : ℂ := Matrix.trace (Matrix.diagonal lam) with ht_def
-  set B : ℝ := (∑ a, ‖lam a‖) / ‖t‖ with hB_def
-  have hB : 0 ≤ B := div_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _) (norm_nonneg _)
-  have htpos : 0 < ‖t‖ := norm_pos_iff.mpr htr
-  have hentryB : ∀ i : Fin D, ‖lam i / t‖ ≤ B := by
-    intro i
-    rw [norm_div, hB_def]
-    have hsum : ‖lam i‖ ≤ ∑ a, ‖lam a‖ :=
-      Finset.single_le_sum (f := fun a => ‖lam a‖) (fun a _ => norm_nonneg _)
-        (Finset.mem_univ i)
-    gcongr
+  set t : ℂ := Matrix.trace (Matrix.diagonal lam)
+  -- The limit of the Gram matrix; the limit of the first factor is its transpose after a swap.
   set Ginf : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
     Matrix.diagonal (fun x : Fin D × Fin D => lam x.1 / t) with hGinf_def
-  set Winf : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
-    Matrix.diagonal (fun x : Fin D × Fin D => lam x.2 / t) with hWinf_def
-  have hGinfB : ∀ p q : Fin D × Fin D, ‖Ginf p q‖ ≤ B := by
-    intro p q
-    by_cases h : p = q
-    · subst h
-      rw [hGinf_def, Matrix.diagonal_apply_eq]
-      exact hentryB p.1
-    · rw [hGinf_def, Matrix.diagonal_apply_ne _ h]
-      simpa using hB
-  have hWinfB : ∀ p q : Fin D × Fin D, ‖Winf p q‖ ≤ B := by
-    intro p q
-    by_cases h : p = q
-    · subst h
-      rw [hWinf_def, Matrix.diagonal_apply_eq]
-      exact hentryB p.2
-    · rw [hWinf_def, Matrix.diagonal_apply_ne _ h]
-      simpa using hB
-  have hGL : ∀ L, 1 ≤ L → ∀ p q : Fin D × Fin D,
+  set B : ℝ := (∑ a, ‖lam a‖) / ‖t‖
+  have hB : 0 ≤ B := by positivity
+  have hGinfB (p q : Fin D × Fin D) : ‖Ginf p q‖ ≤ B := by
+    rw [hGinf_def, Matrix.diagonal_apply]
+    split_ifs
+    · rw [norm_div]
+      exact div_le_div_of_nonneg_right (Finset.single_le_sum (f := fun a => ‖lam a‖)
+        (fun a _ => norm_nonneg _) (Finset.mem_univ p.1)) (norm_nonneg t)
+    · simpa using hB
+  have hGL (L : ℕ) (hL : 1 ≤ L) (p q : Fin D × Fin D) :
       ‖halfChainGram A L p q - Ginf p q‖ ≤ C * r ^ L := by
-    intro L hL p q
-    have h := hbound L hL p q
-    rwa [fixedPointProj_single_entry_diagonal lam htr p q] at h
-  have hWL : ∀ L, 1 ≤ L → ∀ p q : Fin D × Fin D,
-      ‖((halfChainGram A L).submatrix Prod.swap Prod.swap)ᵀ p q - Winf p q‖ ≤ C * r ^ L := by
-    intro L hL p q
-    have h := hGL L hL q.swap p.swap
-    have hentry : ((halfChainGram A L).submatrix Prod.swap Prod.swap)ᵀ p q =
-        halfChainGram A L q.swap p.swap := rfl
-    have hlim : Winf p q = Ginf q.swap p.swap := by
-      by_cases hpq : p = q
-      · subst hpq
-        rw [hWinf_def, hGinf_def, Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq,
-          Prod.fst_swap]
-      · rw [hWinf_def, hGinf_def, Matrix.diagonal_apply_ne _ hpq,
-          Matrix.diagonal_apply_ne _ (fun hc => hpq (Prod.swap_injective hc).symm)]
-    rw [hentry, hlim]
-    exact h
-  have hprod : Winf * Ginf =
+    simpa only [fixedPointProj_single_entry_diagonal lam htr p q] using hbound L hL p q
+  have hprod : (Ginf.submatrix Prod.swap Prod.swap)ᵀ * Ginf =
       Matrix.diagonal (fun x : Fin D × Fin D => lam x.1 * lam x.2 / t ^ 2) := by
-    rw [hWinf_def, hGinf_def, Matrix.diagonal_mul_diagonal]
+    rw [hGinf_def, Matrix.submatrix_diagonal _ _ Prod.swap_injective, Matrix.diagonal_transpose,
+      Matrix.diagonal_mul_diagonal]
     congr 1
     funext x
+    simp only [Function.comp_apply, Prod.fst_swap]
     ring
-  have hDD : (0 : ℝ) ≤ (D * D : ℝ) := by positivity
-  have hK : (0 : ℝ) < (D * D : ℝ) * (C * (B + C) + B * C) + 1 := by
-    have h2 : (0 : ℝ) ≤ C * (B + C) + B * C := by
-      linarith [mul_nonneg hB hC.le, mul_nonneg hC.le hC.le]
-    linarith [mul_nonneg hDD h2]
-  refine ⟨(D * D : ℝ) * (C * (B + C) + B * C) + 1, r, hK, hr0, hr1, ?_⟩
+  refine ⟨(D * D : ℝ) * (C * (B + C) + B * C) + 1, r, by positivity, hr0, hr1, ?_⟩
   intro L hL p q
-  have hrL0 : 0 < r ^ L := pow_pos hr0 L
   have hrL1 : r ^ L ≤ 1 := pow_le_one₀ hr0.le hr1.le
   have hmul := entrywise_mul_bound
-    (((halfChainGram A L).submatrix Prod.swap Prod.swap)ᵀ) Winf (halfChainGram A L) Ginf
-    (mul_nonneg hC.le (pow_nonneg hr0.le L)) hB (hWL L hL) (hGL L hL) hWinfB hGinfB p q
-  rw [hprod] at hmul
-  have hcard : (Fintype.card (Fin D × Fin D) : ℝ) = (D * D : ℝ) := by
-    simp [Fintype.card_prod]
-  rw [hcard] at hmul
-  refine hmul.trans ?_
-  linarith [mul_nonneg (mul_nonneg (mul_nonneg hDD (mul_nonneg hC.le hC.le)) hrL0.le)
-    (sub_nonneg.mpr hrL1), hrL0.le]
+    (((halfChainGram A L).submatrix Prod.swap Prod.swap)ᵀ) (Ginf.submatrix Prod.swap Prod.swap)ᵀ
+    (halfChainGram A L) Ginf (by positivity) hB (fun p q => hGL L hL q.swap p.swap) (hGL L hL)
+    (fun p q => hGinfB q.swap p.swap) hGinfB p q
+  rw [hprod, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul] at hmul
+  calc _ ≤ (D * D : ℝ) * (C * r ^ L * (B + C * r ^ L) + B * (C * r ^ L)) := hmul
+    _ ≤ (D * D : ℝ) * (C * r ^ L * (B + C * 1) + B * (C * r ^ L)) := by gcongr
+    _ ≤ _ := by linarith [pow_pos hr0 L]
 
 end Convergence
 

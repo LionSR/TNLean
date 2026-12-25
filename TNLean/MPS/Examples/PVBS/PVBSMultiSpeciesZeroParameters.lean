@@ -116,7 +116,7 @@ theorem sum_card_mul_norm_sq_le_re_inner {ι C : Type*} [Fintype ι] [Fintype C]
     have h1 : ⟪v, toEuclideanLin (h k) v⟫_ℂ =
         ⟪toEuclideanLin (h k) v, toEuclideanLin (h k) v⟫_ℂ := by
       rw [(Matrix.isSymmetric_toEuclideanLin_iff.mpr (hh k).isSelfAdjoint) v,
-        ← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, (hh k).isIdempotentElem.eq]
+        ← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, (hh k).isIdempotentElem.eq]
     rw [h1, ← RCLike.re_eq_complex_re, inner_self_eq_norm_sq, PiLp.norm_sq_eq_of_L2]
     refine Finset.sum_le_sum fun σ _ => ?_
     split_ifs with hσ

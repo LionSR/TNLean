@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
@@ -239,6 +238,18 @@ theorem one_lt_tailPrefactorRoot : 1 < tailPrefactorRoot := by
   have h1 : 1 ≤ Real.exp (Real.exp 1 / 2) := Real.one_le_exp (by positivity)
   linarith
 
+/-- The root of the tail bound at the width `64 s log y`. -/
+private theorem sqrt_tailPrefactor_mul_exp {s y : ℝ} (hs : 0 < s) (hy : 0 < y) :
+    Real.sqrt (2 * Real.exp (Real.exp 1 / 2) * Real.exp (-(64 * s * Real.log y / (32 * s)))) =
+      tailPrefactorRoot / y := by
+  have h : -(64 * s * Real.log y / (32 * s)) = Real.log (y⁻¹ ^ 2) := by
+    rw [Real.log_pow, Real.log_inv]
+    field_simp
+    ring
+  have hroot := tailPrefactorRoot_pos
+  rw [h, Real.exp_log (by positivity), ← tailPrefactorRoot_sq, ← mul_pow,
+    Real.sqrt_sq (by positivity), div_eq_mul_inv]
+
 /-- Sequential truncation and normalization from uniform prefix entropy bounds and the
 two-sided surprisal tail at the chosen width. Source: the one-dimensional note,
 Section 7, proof of Theorem B, with abstract entropy and concentration constants. -/
@@ -261,81 +272,34 @@ theorem exists_isOpenMPS_norm_sub_le_of_prefix_bounds
       IsOpenMPS L q
         ⌊Real.exp (C + 64 * s * Real.log (2 * (L : ℝ) * tailPrefactorRoot / ε))⌋₊
         (fun x ↦ Φ x) ∧ ‖Φ - Ω‖ ≤ ε := by
-  classical
   have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
   have hLpos : (0 : ℝ) < L := by linarith
   set y : ℝ := 2 * (L : ℝ) * tailPrefactorRoot / ε
-  have hy : 1 < y := by
-    dsimp [y]
-    apply (lt_div_iff₀ hε).2
-    have hroot := one_lt_tailPrefactorRoot
-    have := mul_le_mul_of_nonneg_right hL' tailPrefactorRoot_pos.le
-    linarith
+  have hy : 1 < y := (lt_div_iff₀ hε).2 (by
+    nlinarith only [one_lt_tailPrefactorRoot, hL', hε1])
   set w : ℝ := 64 * s * Real.log y
-  have hw0 : 0 ≤ w := by
-    dsimp [w]
-    exact mul_nonneg (by positivity) (Real.log_nonneg hy.le)
-  -- the sequential truncation
+  have hw0 : 0 ≤ w := mul_nonneg (by positivity) (Real.log_nonneg hy.le)
   obtain ⟨Φ₀, hrank, hdist⟩ := exists_sequentialTruncation Ω hΩ w
-  -- the distance
-  have hsum : ∑ k ∈ Finset.Ico 1 L, Real.sqrt (Entropy.surprisalTail
+  -- Every cut contributes at most `ε / (2 L)`.
+  have hterm : ∀ k ∈ Finset.Ico 1 L, Real.sqrt (Entropy.surprisalTail
       (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k) Ω).eigenvalues
       (ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k)) w) ≤
-      ((L : ℝ) - 1) * (ε / (2 * (L : ℝ))) := by
-    have hone : Real.sqrt (2 * Real.exp (Real.exp 1 / 2) * Real.exp (-(w / (32 * s)))) =
-        ε / (2 * (L : ℝ)) := by
-      have hexp : Real.exp (-(w / (32 * s))) = y⁻¹ ^ 2 := by
-        have hw : w / (32 * s) = 2 * Real.log y := by
-          dsimp [w]
-          field_simp
-          ring
-        rw [hw, show -(2 * Real.log y) = Real.log (y⁻¹ ^ 2) by
-          rw [Real.log_pow, Real.log_inv]; push_cast; ring,
-          Real.exp_log (by positivity)]
-      rw [hexp, ← tailPrefactorRoot_sq]
-      have hroot := tailPrefactorRoot_pos
-      have : tailPrefactorRoot ^ 2 * y⁻¹ ^ 2 = (ε / (2 * (L : ℝ))) ^ 2 := by
-        dsimp [y]
-        field_simp
-      rw [this, Real.sqrt_sq (by positivity)]
-    have hterm : ∀ k ∈ Finset.Ico 1 L, Real.sqrt (Entropy.surprisalTail
-        (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 k) Ω).eigenvalues
-        (ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 k)) w) ≤
-        ε / (2 * (L : ℝ)) := fun k hk ↦ by
-      rw [← hone]
-      exact Real.sqrt_le_sqrt (htail hw0 k hk)
-    refine (Finset.sum_le_card_nsmul _ _ _ hterm).trans ?_
-    rw [Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hL, Nat.cast_one]
+      ε / (2 * (L : ℝ)) := fun k hk ↦ by
+    refine (Real.sqrt_le_sqrt (htail hw0 k hk)).trans_eq
+      ((sqrt_tailPrefactor_mul_exp hs (by linarith)).trans ?_)
+    have hroot := tailPrefactorRoot_pos
+    dsimp [y]
+    field_simp
   have hδ : ‖Ω - Φ₀‖ ≤ ε / 2 := by
-    refine hdist.trans (hsum.trans ?_)
-    rw [show ((L : ℝ) - 1) * (ε / (2 * (L : ℝ))) =
-        ((L : ℝ) - 1) * ε / (2 * (L : ℝ)) by ring,
-      div_le_iff₀ (by positivity)]
-    linarith
-  have hδ' : ε / 2 ≤ 1 / 2 := by linarith
-  -- normalization
-  have hΦ₀norm : 1 - ε / 2 ≤ ‖Φ₀‖ := by
-    have := norm_sub_norm_le Ω Φ₀
-    linarith
-  have hΦ₀pos : 0 < ‖Φ₀‖ := by linarith
-  set Φ₁ : EuclideanSpace ℂ (Fin L → Fin q) := (‖Φ₀‖ : ℂ)⁻¹ • Φ₀ with hΦ₁def
-  have hΦ₁norm : ‖Φ₁‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) (norm_pos_iff.mp hΦ₀pos)
-  have hΦ₁dist : ‖Φ₁ - Ω‖ ≤ ε := by
-    have h := norm_inv_norm_smul_sub_le_two_mul hΩ (norm_pos_iff.mp hΦ₀pos)
-    rw [← hΦ₁def, norm_sub_rev Φ₀ Ω] at h
-    linarith
-  -- the matrix product structure
-  have hD : ∀ k, (ManyBody.cutMatrix (interval L 0 k) Φ₀).rank ≤ ⌊Real.exp (C + w)⌋₊ := by
-    intro k
-    apply Nat.le_floor
-    refine (hrank k).trans (max_le ?_ ?_)
-    · exact Real.one_le_exp (by linarith)
-    · exact Real.exp_le_exp.mpr (by linarith [hS k])
-  have hmps₀ := isOpenMPS_of_cutMatrix_rank_le Φ₀ hD
-  refine ⟨Φ₁, hΦ₁norm, ?_, hΦ₁dist⟩
-  have := hmps₀.smul (‖Φ₀‖ : ℂ)⁻¹
-  convert this using 2 with x
-  simp [hΦ₁def]
+    refine (hdist.trans (Finset.sum_le_card_nsmul _ _ _ hterm)).trans ?_
+    rw [Nat.card_Ico, nsmul_eq_mul]
+    refine (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.sub_le L 1))
+      (by positivity)).trans_eq ?_
+    field_simp
+  have hD : ∀ k, (ManyBody.cutMatrix (interval L 0 k) Φ₀).rank ≤ ⌊Real.exp (C + w)⌋₊ := fun k ↦
+    Nat.le_floor ((hrank k).trans (max_le (Real.one_le_exp (by linarith))
+      (Real.exp_le_exp.mpr (by linarith [hS k]))))
+  exact (isOpenMPS_of_cutMatrix_rank_le Φ₀ hD).exists_norm_eq_one hΩ hε1 hδ
 
 /-- An accuracy-dependent form of the chain MPS approximation argument. For
 `0 < ε ≤ 1`, the normalized approximant has error at most `ε` and the displayed

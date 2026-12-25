@@ -1,27 +1,19 @@
 \section{Fundamental Theorem for normal matrix product states}%
 \label{sec:peps_normal_mps}
 
-The closed chain is the one-dimensional PEPS: the cycle graph on $n$ vertices
-carrying one tensor of $D \times D$ matrices per site, so that a physical
-configuration $\sigma = (i_1, \ldots, i_n)$ receives the amplitude
-$\tr(A^{i_1} \cdots A^{i_n})$. The Fundamental Theorem for normal PEPS
-therefore specializes to matrix product states once its blocking hypotheses are
-read off the chain, yielding the matrix-product-state corollaries of
-\cite[Section~4]{Molnar2018NormalPEPS} and the sharper system-size bound in its
-closing part \emph{Normal MPS: alternative proof}.
+\begin{tntensors}
+    \tndeclare{A,A_i}{mps, gray}
+    \tndeclare{B,B_i}{mps, blue}
+    \tndeclare{Z}{matrix, red}
+    \tndeclare{X,Y}{matrix, yellow}
+\end{tntensors}
 
-The closed chain is first identified with a cycle of tensors, and the normal
-blocking hypotheses are obtained from the injectivity of every arc of $L$
-consecutive sites. This gives the Fundamental Theorem for normal matrix product
-states on a ring of $n \ge 3L$ sites, with one invertible gauge per bond.
-
-For the sharper bound, \cite[Lemma~5]{Molnar2018NormalPEPS} compares the
-$L + 1$ overlapping windows of $L$ sites around a fixed bond. It is proved for
-site-dependent chains, which is the setting of the source, and lowers the
-system size from $n \ge 3L$ to $n \ge 2L + 1$. The gauges are unique up to one
-constant. For a repeated tensor this uniqueness compares the gauges with their
-translates and collapses them to one gauge $Z$ and one scalar $\lambda$ with
-$\lambda^n = 1$.
+On the cycle graph with $n$ vertices the Fundamental Theorem for normal PEPS becomes that for normal matrix product
+states on a ring of $n\ge3L$ sites \cite[Section~4]{Molnar2018NormalPEPS}: its blocking hypotheses follow from the
+injectivity of every arc of $L$ consecutive sites. Comparing the $L+1$ overlapping windows of $L$ sites around one
+bond \cite[Lemma~5]{Molnar2018NormalPEPS} lowers the bound to $n\ge2L+1$, for site-dependent chains too. The gauges
+are unique up to one constant, so for a repeated tensor they reduce to one gauge $Z$ and one scalar $\lambda$ with
+$\lambda^n=1$.
 
 \subsection{Matrix product states on the closed chain}
 
@@ -49,6 +41,12 @@ $\lambda^n = 1$.
               $T_v=A(v+1,L)$ satisfy $T_v\subseteq S_v$, $S_v\setminus T_v=\{v\}$,
               and $\inj(S_v),\inj(T_v),\inj(S_v^c),\inj(T_v^c)$.
     \end{enumerate}
+    For $L=2$ and $n=7$,
+    \begin{tnmath}
+        \[ \tn[trace]{ R : region, red, below \on (1,1)..(2,1) \\ B : region, blue, below \on (3,1)..(4,1) \\ C : region, green, below \on (5,1)..(7,1) \\ A : dot, label=none \for x=1..7, y=1 \\ e \wire (2,1), (3,1) : red, heavy, above }
+            \qquad
+            \tn[trace]{ S_v : region, blue, above \on (3,1)..(5,1) \\ T_v : region, orange, below \on (4,1)..(5,1) \\ A : dot, label=none \for x=1..7, y=1 \\ : mps, dot, red, label=none \at (3,1) \\ "$v$" : red \at (2.75,1.35) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Disjointness, covering, and $\partial(R,B)=\{e\}$ follow from cyclic-distance
@@ -81,12 +79,10 @@ $\lambda^n = 1$.
     $A$ and $B$ are related by a scalar-free local gauge
     (Definition~\ref{def:GaugeEquivPEPS}): there exist invertible bond matrices
     $(Z_i)_{i=1}^n$ ($Z_{n+1}\equiv Z_1$) such that
-    \begin{align}
-        B_i = Z_i^{-1} A_i Z_{i+1}
-        \qquad (1\le i\le n),
-        \label{eq:peps_normal_mps_cycle_gauge}
-    \end{align}
-    giving the first corollary of \cite[Section~4]{Molnar2018NormalPEPS}.
+    \begin{tnmath}
+        \begin{equation} \tn{ B_i } = \tn{ Z_i^{-1} & A_i & Z_{i+1} } \qquad (1\le i\le n), \label{eq:peps_normal_mps_cycle_gauge} \end{equation}
+    \end{tnmath}
+    the first corollary of \cite[Section~4]{Molnar2018NormalPEPS}.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:peps_cycleNormalPEPSBlockingHypotheses,thm:fundamentalTheorem_normalPEPS,lem:peps_injectiveRegion_union_pos}
@@ -124,11 +120,9 @@ $\lambda^n = 1$.
     \lean{TNLean.PEPS.cycleTensorOfMPS}
     \leanok
     \uses{def:peps_tensor,def:mps_tensor}
-    On the $n$-site cycle ($n\ge 3$), each site $v$ has incident bonds
-    $e_{v-1}=(v-1,v)$ and $e_v=(v,v+1)$. The \emph{cycle tensor} of an MPS
-    tensor $A=(A^i)_{i=0}^{d-1}\in\MN{D}^d$ places $A$ at every site $v$ with
-    bond dimension $D$ on every edge, reading the row index of $A^i$ on
-    $e_{v-1}$ and the column index on $e_v$.
+    Let $n\ge3$ and $e_v=(v,v+1)$. The \emph{cycle tensor} of an MPS
+    tensor $A=(A^i)_{i=0}^{d-1}\in\MN{D}^d$ has bond dimension $D$ on every edge of the $n$-site cycle and
+    \tninline{\tn{ A : up=i, left=e_{v-1}, right=e_v }} at every site~$v$.
 \end{definition}
 
 \begin{lemma}[State coefficients of the cycle tensor]%
@@ -139,17 +133,14 @@ $\lambda^n = 1$.
     \uses{def:cycleTensorOfMPS,def:peps_stateCoeff,def:mpv}
     For $n \ge 3$ and $\sigma = (i_1, \ldots, i_n)$, the state coefficient of
     the cycle tensor of $A$ (Definition~\ref{def:cycleTensorOfMPS}) is
-    \begin{align}
-        \Coeff_A(\sigma) = V^{(n)}(A)_\sigma = \tr\!(A^{i_1} \cdots A^{i_n}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \Coeff_A(\sigma) = V^{(n)}(A)_\sigma = \tn[trace]{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_n }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:trace_eval_word_eq_sum_cyclic}
-    By Lemma~\ref{thm:trace_eval_word_eq_sum_cyclic},
-    $\tr(A^{i_1}\cdots A^{i_n})=\sum_{\alpha}\prod_{v=1}^n (A^{i_v})_{\alpha_{v-1},\alpha_v}$,
-    which matches the cycle contraction after identifying $\alpha_v$ with the
-    bond label on $e_v$.
+    In the expansion of the trace (Lemma~\ref{thm:trace_eval_word_eq_sum_cyclic}) the summation index between the sites
+    $v$ and $v+1$ is the bond label on $e_v$.
 \end{proof}
 
 \begin{lemma}[Vertex injectivity of the cycle tensor]%
@@ -161,10 +152,8 @@ $\lambda^n = 1$.
     $A$ is injective.
 \end{lemma}
 \begin{proof}\leanok
-    At each site $v$ the local tensor of the cycle tensor, read through the two
-    incident bond labels, is the family
-    $(\alpha,\beta)\mapsto\bigl((A^i)_{\alpha\beta}\bigr)_i$. Its linear independence is equivalent to
-    $\spn\{A^i\}=\MN{D}$, the same condition at every site.
+    At every site the vectors $\bigl((A^i)_{\alpha\beta}\bigr)_i$ are linearly independent if and only if
+    $\spn\{A^i\}=\MN{D}$.
 \end{proof}
 
 \begin{lemma}[Arc injectivity of the cycle tensor from block injectivity]%
@@ -183,8 +172,11 @@ $\lambda^n = 1$.
     The arc $A(v,L)$ has boundary $\partial A(v,L)=\{e_{v-1},e_{v+L-1}\}$ and
     $n-(L+1)$ exterior bonds, so its blocked weight at boundary indices $(a,b)$
     and word $x\in\{0,\ldots,d-1\}^L$ is
-    $T_{A,A(v,L)}^{(a,b)}(x)=D^{\,n-(L+1)}(A^{x_1}\cdots A^{x_L})_{ab}$.
-    If $\sum_{a,b}C_{ab}T_{A,A(v,L)}^{(a,b)}(x)=0$ for all $x$, then
-    $\tr(C^{\mathsf T}A^{x_1}\cdots A^{x_L})=0$; since $\{A^{x_1}\cdots A^{x_L}\}$
-    spans $\MN{D}$, nondegeneracy of the trace gives $C=0$.
+    \begin{tnmath}
+        \begin{gather*}
+            T_{A,A(v,L)}^{(a,b)}(x) = D^{\,n-(L+1)}\; \tn{ A : left=a, up=x_1 & \cdots & A : right=b, up=x_L }\,, \\
+            \sum_{a,b}C_{ab}T_{A,A(v,L)}^{(a,b)}(x) = D^{\,n-(L+1)}\; \tn[trace]{ C^{\mathsf T} : matrix, green & A : up=x_1 & \cdots & A : up=x_L }\,.
+        \end{gather*}
+    \end{tnmath}
+    If the second one vanishes for all $x$, then $C=0$, since the words $A^{x_1}\cdots A^{x_L}$ span $\MN{D}$.
 \end{proof}

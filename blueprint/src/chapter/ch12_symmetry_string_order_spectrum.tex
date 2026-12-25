@@ -1,12 +1,9 @@
 \subsection{Pure canonical tensors and the twisted peripheral spectrum}
 
-The spectral part of the string-order argument does not require one-site
-injectivity; instead, it relies on a canonical spectral-purity hypothesis under
-which every nonzero peripheral eigenmatrix of $\E_A$ is a scalar multiple of
-$\Id$ with eigenvalue $1$.  This hypothesis explicitly includes the
-one-dimensional fixed space used in the source proof, whereas merely requiring
-the set of peripheral eigenvalues to equal $\{1\}$ would fail on the identity
-channel, whose fixed space is multidimensional.
+The spectral part of the string-order argument needs no one-site
+injectivity, only that every nonzero peripheral eigenmatrix of $\E_A$ is a scalar multiple of
+$\Id$ with eigenvalue $1$. That the only peripheral eigenvalue is $1$ would not be enough: the identity
+channel has a multidimensional fixed space.
 
 \begin{lemma}[Canonical fixed-space simplicity implies irreducibility]
     \label{lem:canonical_fixed_space_irreducible}
@@ -19,64 +16,9 @@ channel, whose fixed space is multidimensional.
 \end{lemma}
 
 \begin{proof}\leanok
-    Positivity and unitality give spectral radius $1$, and fixed-space
-    simplicity gives the uniqueness required by the channel library's
-    spectral characterization of irreducibility with right Perron matrix
-    $\Id$, left Perron matrix $\Lambda$, and Perron value $1$.
-\end{proof}
-
-\begin{lemma}[Irreducible twisted-transfer reduction]
-    \label{lem:irreducible_twisted_transfer_reduction}
-    \lean{MPSTensor.twistedTPGaugeSetup_of_irreducible,
-        MPSTensor.twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible,
-        MPSTensor.virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible,
-        MPSTensor.boundaryState_invariant_of_virtualUnitary_of_irreducible}
-    \leanok
-    \uses{def:twisted_transfer_map,def:local_symmetry}
-    Let $A$ be unital and irreducible, and let $u$ be a physical unitary.
-    Extending the earlier injective interfaces, a common positive gauge puts
-    $A$ and its unitary-mixed companion in trace-preserving form.  Any
-    modulus-one eigenvalue of $\E_u$ induces a gauge-phase equivalence whose gauge matrix normalizes to a
-    unitary $V$ satisfying $V^\dagger\Lambda V=\Lambda$ for a faithful
-    normalized stationary dual density $\Lambda$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:unital_irreducible_unitary_gauge}
-    The faithful stationary dual matrix yields a common positive similarity
-    putting both families in trace-preserving form. The equality relations
-    of the mixed transfer bound give the virtual intertwiner. In the unital gauge
-    Lemma~\ref{lem:unital_irreducible_unitary_gauge} makes the intertwiner
-    unitary up to a scalar. Conjugation by it preserves the stationary
-    dual density by uniqueness and trace normalization.
-\end{proof}
-
-\begin{lemma}[Twisted spectral radius and covariance]
-    \label{thm:irreducible_twisted_spectral_radius}
-    \lean{MPSTensor.twistedTransfer_spectralRadius_le_one,
-        MPSTensor.twistedTransfer_spectralRadius_eq_one_iff_intertwiner,
-        MPSTensor.pureCanonical_spectralRadius_eq_one_iff_localSymmetry}
-    \leanok
-    \uses{def:twisted_transfer_map,def:local_symmetry}
-    For a unital tensor $A$ and a physical unitary $u$, the spectral radius
-    satisfies $\rho(\E_u)\leq1$. If $A$ is moreover irreducible, equality
-    holds if and only if there exist a unitary $V$ and a phase
-    $\mu$ with $|\mu|=1$ such that
-    \begin{align}
-        \sum_j u_{ij}A_j & =\mu V A_i V^\dagger,
-        \notag
-    \end{align}
-    which for the canonical dual density coincides with virtual local
-    covariance including boundary invariance.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:twisted_transfer_spectral_radius_le_one,lem:irreducible_twisted_transfer_reduction}
-    In finite dimensions the spectral radius is attained at an eigenvalue,
-    and Lemma~\ref{thm:twisted_transfer_spectral_radius_le_one} bounds it.
-    Apply Lemma~\ref{lem:irreducible_twisted_transfer_reduction} when its
-    modulus is one. Conversely, substitute the covariance relation into
-    the twisted transfer to obtain $\E_u(V)=\mu V$ using unitality.
+    Positivity and unitality give spectral radius $1$, with right Perron matrix
+    $\Id$ and left Perron matrix $\Lambda$. Together with the simple fixed space this is the
+    spectral characterization of irreducibility.
 \end{proof}
 
 \begin{lemma}[Phase-retaining transfer conjugation]
@@ -84,17 +26,15 @@ channel, whose fixed space is multidimensional.
     \lean{MPSTensor.twistedTransfer_eq_phase_mul_transfer}
     \leanok
     \uses{def:twisted_transfer_map}
-    Retaining the peripheral phase $\mu$, the local intertwining equation gives,
-    for every matrix $X$,
-    \begin{align}
-        \E_u(X) & =\mu V\E_A(V^\dagger X).
-        \notag
-    \end{align}
+    With the local intertwining equation, for every matrix $X$,
+    \begin{tnmath}
+        \[ \E_u(X) = \tn{ A & X) : tall=3 \\ u & \\ \bar A & } = \mu\,\tn{ V & A & V^\dagger & X) \\ - & \bar A & - & }
+            = \mu V\E_A(V^\dagger X). \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Substitute the covariance relation in the left letter of each term
-    of the twisted transfer sum and collect $\mu V$ on the left.
+    Substitute the covariance relation in the upper row.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the twisted peripheral eigendirection]
@@ -103,22 +43,20 @@ channel, whose fixed space is multidimensional.
         MPSTensor.twistedTransfer_peripheral_unique}
     \leanok
     \uses{lem:twisted_transfer_phase_conjugation,thm:irreducible_twisted_spectral_radius}
-    Under the preceding irreducible unital hypotheses, assume that $1$ is
+    Let $\E_A$ be irreducible and unital, let $u$ be a physical unitary, and assume that $1$ is
     the only peripheral eigenvalue of $\E_A$. Whenever a virtual
     intertwiner $V$ and phase $\mu$ exist as above, every nonzero peripheral
     eigenmatrix of $\E_u$ is a
     nonzero scalar multiple of the unitary intertwiner $V$, and its
-    eigenvalue is $\mu$.  Thus any two such eigenpairs have equal
-    eigenvalues and proportional eigenmatrices.
+    eigenvalue is $\mu$.
 \end{lemma}
 
 \begin{proof}\leanok
-    For any nonzero peripheral eigenmatrix satisfying $\E_u(X)=\lambda X$,
-    phase-retaining conjugation gives
-    $\E_A(V^\dagger X)=\mu^{-1}\lambda V^\dagger X$ with $V^\dagger X\neq 0$.
-    Peripheral primitivity then forces $\mu^{-1}\lambda=1$, and irreducibility
-    makes the fixed matrix $V^\dagger X$ a scalar multiple of the identity, so
-    left-multiplying by $V$ recovers the claimed direction.
+    If $\E_u(X)=\lambda X$, then
+    $\E_A(V^\dagger X)=\mu^{-1}\lambda V^\dagger X$ by Lemma~\ref{lem:twisted_transfer_phase_conjugation}, with
+    $V^\dagger X\neq 0$.
+    Peripheral primitivity gives $\mu^{-1}\lambda=1$, and irreducibility
+    makes $V^\dagger X$ a scalar.
 \end{proof}
 
 \begin{lemma}[The source physical eigenbasis equation]
@@ -131,21 +69,18 @@ channel, whose fixed space is multidimensional.
     Let $W$ contain physical eigenbasis bras so that
     $Wu=\operatorname{diag}(\zeta_j)W$, and set
     $\widetilde A_j=\sum_k W_{jk}A_k$.
-    The basis-independent covariance equation is equivalent to
-    \begin{align}
-        V^\dagger\widetilde A_j
-         & =\frac{\mu}{\zeta_j}\widetilde A_jV^\dagger.
-        \notag
-    \end{align}
-    Writing $\mu=e^{i\theta}$ and $\zeta_j=e^{i\theta_j}$ produces the source
-    factor $e^{i(\theta-\theta_j)}$ with a unique representative
-    $0\leq\theta<2\pi$, while the phases themselves determine the identity
-    independently of the choice of representatives modulo $2\pi$.
+    The covariance equation is equivalent to
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & \tilde A : up=j } = \frac{\mu}{\zeta_j}\,\tn{ \tilde A : up=j & V^\dagger } \qquad\text{for every } j. \]
+    \end{tnmath}
+    With $\mu=e^{i\theta}$ and $\zeta_j=e^{i\theta_j}$ the factor is that of the source,
+    $e^{i(\theta-\theta_j)}$, with a unique representative
+    $0\leq\theta<2\pi$; it does not depend on the choice of the phases modulo $2\pi$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Multiply the physical-index covariance equation by $W$ and use
-    $Wu=\operatorname{diag}(\zeta_j)W$. Its $j$th row reads
-    $\zeta_j\widetilde A_j=\mu V\widetilde A_jV^\dagger$, giving the
-    displayed equation. Invertibility of $W$ reverses the calculation.
+    Multiply the covariance equation by $W$, which is invertible:
+    \begin{tnmath}
+        \[ \zeta_j\,\tn{ \tilde A : up=j } = \tn{ W : up=j \\ u \\ A } = \mu\,\tn{ & W : up=j & \\ V & A & V^\dagger } = \mu\,\tn{ V & \tilde A : up=j & V^\dagger } \]
+    \end{tnmath}
 \end{proof}

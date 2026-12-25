@@ -622,40 +622,10 @@ theorem exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint :
     · intro h; exact (h (Finset.mem_univ _)).elim
   have hRFP : IsPEPSBoundaryRFP A U V B := ⟨⟨hU, fin1_isometry, hblock⟩, hB_tr⟩
   have hfix := hswap.isRowTransferFixedPoint_of_isIdempotent hRFP hB_idem
-  have hE0_entry (l l' r r' : Fin 2) :
-      localBoundaryMPOTensor A (0, 0) (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) =
-        if l + l' = r + r' then (1 / 4 : ℂ) else 0 := by
-    rw [localBoundaryMPOTensor_finProdFinEquiv_apply]
-    simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, hA2]
-    fin_cases l <;> fin_cases l' <;> fin_cases r <;> fin_cases r' <;>
-      simp [Fin.sum_univ_two, map_ofNat] <;> norm_num
-  have hE0_sq : localBoundaryMPOTensor A (0, 0) * localBoundaryMPOTensor A (0, 0) =
-      (1 / 2 : ℂ) • localBoundaryMPOTensor A (0, 0) := by
-    refine Matrix.ext fun i j ↦ ?_
-    obtain ⟨⟨l, l'⟩, rfl⟩ := finProdFinEquiv.surjective i
-    obtain ⟨⟨r, r'⟩, rfl⟩ := finProdFinEquiv.surjective j
-    rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Matrix.smul_apply,
-      smul_eq_mul]
-    simp_rw [hE0_entry]
-    fin_cases l <;> fin_cases l' <;> fin_cases r <;> fin_cases r' <;>
-      simp [Fin.sum_univ_two] <;> norm_num
-  have hE0_tr : (localBoundaryMPOTensor A (0, 0)).trace = 1 := by
-    simp only [Matrix.trace, Matrix.diag_apply]
-    rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-    simp_rw [hE0_entry, ite_true, Fin.sum_univ_two]; norm_num
-  have hE0_pow (k : ℕ) : localBoundaryMPOTensor A (0, 0) ^ (k + 1) =
-      ((1 / 2 : ℂ) ^ k) • localBoundaryMPOTensor A (0, 0) := by
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, ih, Matrix.smul_mul, hE0_sq, smul_smul, pow_succ]
-  have hmpo_ne (N : ℕ) (hN : 0 < N) : MPOTensor.mpo (localBoundaryMPOTensor A) N ≠ 0 := by
-    intro h0
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hN)
-    have hdiag := congrFun (congrFun h0 (fun _ ↦ 0)) (fun _ ↦ 0)
-    rw [MPOTensor.mpo_apply, MPOTensor.mpoMatrixEntry, MPOTensor.evalWord_ofFn,
-      list_ofFn_prod_const, hE0_pow, Matrix.trace_smul, smul_eq_mul, hE0_tr, mul_one] at hdiag
-    exact pow_ne_zero k (by norm_num : (1 / 2 : ℂ) ≠ 0) hdiag
-  exact ⟨A, U, V, B, hswap, hRFP, hB_idem, fun N hN ↦ ⟨hfix.1 N hN, hmpo_ne N hN⟩, hfix.2⟩
+  have hA : A ≠ 0 := fun h ↦ by
+    simpa [A] using congr($h 0 0 0 0 0)
+  exact ⟨A, U, V, B, hswap, hRFP, hB_idem, fun N hN ↦
+    ⟨hfix.1 N hN, hRFP.mpo_localBoundaryMPOTensor_ne_zero hA hN⟩, hfix.2⟩
 
 /-- **Sharp isotropic non-unit-eigenvalue witness:** the 2D double-line PEPS tensor
 (`d = 1`, `D = 2`, `A l r u b _ = if l = r ∧ u = b then (√2)⁻¹ else 0`) with
@@ -685,7 +655,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
   let B : Matrix (Fin 2) (Fin 2) ℂ := Complex.invSqrtTwo • (1 : Matrix (Fin 2) (Fin 2) ℂ)
   have hswap : IsAxisSwapInvariantPEPS A := fun l r u b _ ↦ by simp [A, and_comm]
   have hB_tr : (B * Bᴴ).trace = 1 := by
-    simp only [B, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_invSqrtTwo,
+    simp only [B, Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_invSqrt,
       Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, Complex.invSqrtTwo_mul_self,
       Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]; norm_num
   have hblock : ∀ (l r u₁ u₂ b₁ b₂ : Fin 2) (s₁ s₂ : Fin 1),
@@ -730,25 +700,14 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
       norm_num
     rw [hns, zpow_sub₀ (by norm_num : (2 : ℂ) ≠ 0), zpow_natCast]
     push_cast; rw [div_eq_mul_inv, one_mul, inv_pow, ← div_eq_mul_inv]; norm_num
-  have hE0 : localBoundaryMPOTensor A (0, 0) =
-      (1 / 2 : ℂ) • (1 : Matrix (Fin (2 * 2)) (Fin (2 * 2)) ℂ) := by
-    refine Matrix.ext fun i j ↦ ?_
-    obtain ⟨⟨l, l'⟩, rfl⟩ := finProdFinEquiv.surjective i
-    obtain ⟨⟨r, r'⟩, rfl⟩ := finProdFinEquiv.surjective j
-    simp only [localBoundaryMPOTensor_finProdFinEquiv_apply, Matrix.smul_apply, smul_eq_mul,
-      Matrix.one_apply, finProdFinEquiv.apply_eq_iff_eq, Prod.mk.injEq, Finset.univ_unique,
-      Fin.default_eq_zero, Finset.sum_singleton, Fin.sum_univ_two, A, and_true,
-      show (0 : Fin 2) ≠ 1 by decide, and_false, ↓reduceIte]
-    by_cases h1 : l = r <;> by_cases h2 : l' = r' <;>
-      simp [h1, h2, Complex.invSqrtTwo_mul_self, one_div]
+  have hA : A ≠ 0 := fun h ↦ by
+    simpa [A, Complex.invSqrtTwo_ne_zero] using congr($h 0 0 0 0 0)
   have hmpo_ne (N : ℕ) : MPOTensor.mpo (localBoundaryMPOTensor A) N ≠ 0 := by
-    intro h0
-    have hdiag := congrFun (congrFun h0 (fun _ ↦ 0)) (fun _ ↦ 0)
-    rw [MPOTensor.mpo_apply, MPOTensor.mpoMatrixEntry, MPOTensor.evalWord_ofFn,
-      list_ofFn_prod_const, hE0, smul_pow, one_pow, Matrix.trace_smul, Matrix.trace_one,
-      Fintype.card_fin, smul_eq_mul] at hdiag
-    exact mul_ne_zero (pow_ne_zero N (by norm_num : (1 / 2 : ℂ) ≠ 0))
-      (by norm_num : ((4 : ℕ) : ℂ) ≠ 0) hdiag
+    rcases N.eq_zero_or_pos with rfl | hN
+    · intro h0
+      simpa [MPOTensor.mpo_apply, MPOTensor.mpoMatrixEntry] using
+        congrFun (congrFun h0 default) default
+    · exact hRFP.mpo_localBoundaryMPOTensor_ne_zero hA hN
   refine ⟨A, U, V, B, hswap, hRFP, localBoundaryMPOTensor_isRFPViaTS hRFP, hscale, ?_, ?_⟩
   · rw [IsRowTransferFixedPoint, hscale 2]; norm_num
   · intro N hN hfix

@@ -1,6 +1,16 @@
 \section{Bounded physical leaves and arbitrary chain lengths}
 \label{sec:ldp_unequal_mera}
 
+\begin{tntensors}
+    \tndeclare{T,T_0,T_1,T_2}{gate, yellow, up[heavy]}  % whole trees of isometries
+    \tndeclare{T^\dagger,T_1^\dagger,T_2^\dagger}{gate, yellow, down[heavy]}
+    \tndeclare{V_1,V_2,V_3,V_4}{gate, yellow, up[heavy]}                   % their physical leaves
+    \tndeclare{W,W_1,W_2,W_3,\widehat W_{l,r}}{isometry, yellow}
+    \tndeclare{W^\dagger}{coisometry, yellow}
+    \tndeclare{\widehat V_l,\widehat V_r}{gate, yellow, up[heavy]}
+    \tndeclare{\widehat V_{l+r}}{isometry, yellow}
+    \tndeclare{\omega}{matrix, orange}
+\end{tntensors}
 The paragraph ``Connection to MERA'' of~\cite{Malz2024Preparation} reads the
 tree circuit of Lemma~\ref{thm:ldp_tree_factorization} as a finite-range
 multiscale entanglement renormalization ansatz with $O(\log\log N)$ layers,
@@ -24,11 +34,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     coarse depth $h$, on $n_1,n_2$ sites, and an isometry
     $W\colon\C^\chi\to\C^\chi\otimes\C^\chi$.
     Its contraction is
-    \begin{align}
-        T & =(T_1\otimes T_2)W
-        \colon\C^\chi\longrightarrow(\C^d)^{\otimes(n_1+n_2)}.
-        \label{eq:ldp_unequal_tree_contraction}
-    \end{align}
+    on the left, and a tree of coarse depth $2$ on the right:
+    \begin{tnmath}
+        \[ \tn{ T : down=\C^\chi } = \tn{ T_1 & T_2 \\ W : down=\C^\chi & } \qquad\qquad
+            \tn{ V_1 & V_2 & V_3 & V_4 \\ W_1 & & W_2 & \\ \coarse{2} W_3 & } \]
+    \end{tnmath}
     The physical sites keep their order under concatenation.
     A tree of coarse depth $h$ has $2^h$ leaves and $h+1$ isometry
     layers, counting the finest layer.
@@ -45,8 +55,94 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
 \begin{proof}
     \leanok
     By induction on the tree, at a binary vertex one has
-    $T^\dagger T=W^\dagger(T_1^\dagger T_1\otimes T_2^\dagger T_2)W
-        =W^\dagger W=\Id$.
+    \begin{tnmath}
+        \[ T^\dagger T = \tn{ W^\dagger & \\ T_1^\dagger & T_2^\dagger \\ T_1 & T_2 \\ W & }
+            = \tn{ W^\dagger & \\ W & } = \Id . \]
+    \end{tnmath}
+\end{proof}
+
+\begin{theorem}[Entropy and contraction of a tree]
+    \label{thm:tree_interval_entropy}
+    \lean{MPSPreparation.IsometryTree.cutLinks,
+        MPSPreparation.IsometryTree.cutLinks_interval_le,
+        MPSPreparation.IsometryTree.regionMatrix,
+        MPSPreparation.IsometryTree.regionDensity,
+        MPSPreparation.IsometryTree.regionDensity_posSemidef,
+        MPSPreparation.IsometryTree.trace_regionDensity,
+        MPSPreparation.IsometryTree.rank_regionDensity_le,
+        MPSPreparation.IsometryTree.vonNeumannEntropy_interval_le,
+        MPSPreparation.IsometryTree.productCompression,
+        MPSPreparation.IsometryTree.productCompression_fork}
+    \leanok
+    \uses{def:ldp_bounded_isometry_tree}
+    Let $T$ be a tree of isometries with one site at each leaf and virtual dimension $\chi$, and
+    let $v\in\C^\chi$ be a unit vector. If a set of leaves is the union of the leaves of $c$
+    disjoint subtrees, its reduced density matrix in the state $Tv$ has rank at most $\chi^c$. For
+    $L$ consecutive sites $c\le2\lfloor\log_2L\rfloor+2$, so their entropy is at most
+    $(2\lfloor\log_2L\rfloor+2)\log\chi$, whatever the number of sites. For a product
+    $O=\bigotimes_iO_i$ of one-site operators and $T=(T_1\otimes T_2)W$,
+    \begin{align*}
+        T^\dagger OT & =W^\dagger\bigl(T_1^\dagger O^{(1)}T_1\otimes T_2^\dagger O^{(2)}T_2\bigr)W,
+    \end{align*}
+    so expectation values are computed from the leaves to the root with matrices of size $\chi$
+    \cite[Sections~II.F and III]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ldp_bounded_tree_isometry}
+    By induction on the tree the amplitudes factor through a space of dimension $\chi^c$: a subtree
+    with all leaves in the set contributes the factor $\C^\chi$ of its link, one with no leaves in
+    the set contributes nothing, and at any other vertex the factors multiply. For an initial
+    interval of $\ell$ leaves one gets $c\le\lfloor\log_2\ell\rfloor+1$: if it is longer than the
+    left subtree, that subtree costs one link, and the rest is shorter than half of the tree. The
+    same holds for a final interval. Any interval is, at the lowest vertex above all its leaves, a
+    final interval of the left subtree and an initial interval of the right one. The entropy is at
+    most the logarithm of the rank. The last identity is the multiplicativity of the tensor
+    product.
+\end{proof}
+
+\begin{theorem}[Logarithmic growth is attained]
+    \label{thm:tree_interval_entropy_growth}
+    \lean{MPSPreparation.IsometryTree.openPurity,
+        MPSPreparation.IsometryTree.exists_log_le_vonNeumannEntropy}
+    \leanok
+    \uses{def:ldp_bounded_isometry_tree,thm:tree_interval_entropy}
+    For every $m$ there are a tree of isometries with $\chi=4$ on $4^m$ sites, a unit vector at its
+    root and a length $1\le L\le4^m$ such that the entropy of the first $L$ sites is at least
+    $m\log4\ge\log L$. So the logarithmic growth of Theorem~\ref{thm:tree_interval_entropy} cannot
+    be improved to a constant \cite[Sections~II.F and III]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ldp_bounded_tree_isometry}
+    Write $\C^4=\C^2\otimes\C^2$ and use at every vertex the isometry
+    \begin{align*}
+        W\ket{a,b} & =\frac1{\sqrt2}\sum_{c}\ket{a,c}\otimes\ket{b,c}.
+    \end{align*}
+    Each vertex creates one maximally entangled pair, whose halves end in the first and the third
+    quarter of its sites. Put the cut of a tree of depth $2m+2$ into its right subtree, whose cut
+    lies in its own left subtree, which has depth $2m$; for depth zero the cut is after the only
+    site. The purity of the sites before the cut, with the four indices at the root left open,
+    satisfies a recursion along these subtrees and is multiplied by $\frac12$ at every vertex. So
+    $\operatorname{tr}\rho^2=4^{-m}$, and the entropy is at least $-\log\operatorname{tr}\rho^2$.
+\end{proof}
+
+\begin{lemma}[Halving a chain down to bounded leaves]
+    \label{lem:ldp_halving_tree}
+    \lean{MPSPreparation.IsometryTree.exists_matrix_eq}
+    \leanok
+    \uses{def:ldp_bounded_isometry_tree}
+    Let $s\ge1$, and let $V_n\colon\C^\chi\to(\C^d)^{\otimes n}$ be isometries for
+    $n\ge s$. Suppose that for all $n_1,n_2\ge s$ there is an isometry $W$ with
+    $V_{n_1+n_2}=(V_{n_1}\otimes V_{n_2})W$. If $2^h s\le n\le2^h c$, then $V_n$
+    is the contraction of a tree of coarse depth $h$ whose physical leaves
+    contain at most $c$ sites.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Splitting $n$ into $n_1=\lfloor n/2\rfloor$ and $n_2=n-n_1$ gives
+    $2^h s\le n_i\le2^h c$ at a successor depth, with no rounding error
+    added to the upper bound because its endpoint is even. Induction gives the
+    trees of $V_{n_1}$ and $V_{n_2}$, which $W$ joins; at depth zero $V_n$
+    is itself the bounded leaf.
 \end{proof}
 
 \begin{lemma}[Polar trees for unequal block lengths]
@@ -61,14 +157,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:ldp_polar_merge}
-    Splitting $n$ into $n_1=\lfloor n/2\rfloor$ and $n_2=n-n_1$ gives
-    $2^h s\le n_i\le2^h c$ at a successor depth, with no rounding error
-    added to the upper bound because its endpoint is even. The polar-merge
+    \uses{lem:ldp_polar_merge,lem:ldp_halving_tree}
+    The polar-merge
     identity gives $V_{n_1+n_2}=(V_{n_1}\otimes V_{n_2})W_{n_1,n_2}$,
-    where injectivity makes $W_{n_1,n_2}$ an isometry. Induction then
-    gives the two descendants, and at depth zero the polar isometry is
-    itself the bounded leaf.
+    where injectivity makes $W_{n_1,n_2}$ an isometry, so
+    Lemma~\ref{lem:ldp_halving_tree} applies.
 \end{proof}
 
 \begin{lemma}[Polar trees on a common supported space]
@@ -89,48 +182,21 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     vanish outside $S$ and span every matrix unit indexed by $S$.
     For $A^{[m]}=V_mP_m$ and $\widehat V_m=V_mJ$, one has
     $\widehat V_m^\dagger\widehat V_m=I_\chi$.
-    For $l,r\ge s$, the polar merge $W_{l,r}$ restricts to
-    $\widehat W_{l,r}=(J^\dagger\otimes J^\dagger)W_{l,r}J$, and
-    \begin{align}
-        \widehat V_{l+r}
-         & =(\widehat V_l\otimes\widehat V_r)\widehat W_{l,r},
-         & \widehat W_{l,r}^\dagger\widehat W_{l,r}            & =I_\chi.
-        \label{eq:ldp_supported_polar_merge}
-    \end{align}
+    For $l,r\ge s$, the polar merge $W_{l,r}$ restricts to the isometry
+    $\widehat W_{l,r}=(J^\dagger\otimes J^\dagger)W_{l,r}J$, and, with
+    $\mathcal H_m=(\C^d)^{\otimes m}$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ \widehat V_{l+r} : up={\mathcal H_l,\mathcal H_r}, up[heavy], down=\C^\chi & }
+            = \tn{ \widehat V_l : up=\mathcal H_l & \widehat V_r : up=\mathcal H_r \\ \widehat W_{l,r} : down=\C^\chi & }
+            \label{eq:ldp_supported_polar_merge}
+        \end{equation}
+    \end{tnmath}
     Consequently, in the supported-space form of the tree in
     \cite[eq.~(16), Long-range MPS using measurements]{Malz2024Preparation},
     if $2^h s\le n\le2^h c$, then $\widehat V_n$ is a tree of coarse depth $h$
     with at most $c$ sites per physical leaf, and the same maps act on every
     superposition of the pairs in $S$.
-
-    % Formula: Vhat_(l+r) = (Vhat_l tensor Vhat_r) What_(l,r).
-    % Source: MSWC24 eq. (16), restricted to the common support S.
-    % Ink-to-index map: virtual wires have dimension chi, not D^2.
-    % Boundary signature on both sides: one C^chi input and ordered H_l,H_r outputs.
-    % Internal contractions: the two C^chi outputs of What and the inputs of Vhat_l,Vhat_r.
-    % No projection, normalization scalar, discarded environment or postselection is suppressed.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkzequation}
-            \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-                \tn[skin=box, ports={135:physical:$\mathcal H_l$,
-                            45:physical:$\mathcal H_r$,270:virtual:$\C^\chi$}]{\widehat V_{l+r}}
-            \end{tenkz}
-            =
-            \begin{tenkz}[rows={wire,wire}, cols=3, bonds=none]
-                \tn[at=(1,1), skin=box, name=vl,
-                    ports={90:physical:$\mathcal H_l$,270:virtual}]{\widehat V_l}
-                \tn[at=(1,3), skin=box, name=vr,
-                    ports={90:physical:$\mathcal H_r$,270:virtual}]{\widehat V_r}
-                \tn[at=(2,2), skin=box, name=w,
-                    ports={135:virtual,45:virtual,270:virtual:$\C^\chi$}]{\widehat W_{l,r}}
-                \tnwire{w.135}{vl.270}
-                \tnwire{w.45}{vr.270}
-            \end{tenkz}
-        \end{tenkzequation}
-    \end{center}
-    Here $\mathcal H_m=(\C^d)^{\otimes m}$.
-    The boxes $\widehat V_m$ denote entire subtrees, not free gates on $m$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -160,13 +226,14 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     physical leaf bound $R$, on their respective blocks of $\ell_k$
     sites. A unitary $u$ on $\C^D\otimes\C^D$ prepares a pair
     $\ket\omega=u\ket{0,0}$. The network state is
-    \begin{align}
-        \ket\psi
-         & =\left(\bigotimes_{k=0}^{M-1}T_k\right)
-        \bigotimes_{k=0}^{M-1}\ket\omega_{R_kL_{k+1}},
-        \label{eq:ldp_unequal_mera_state}
-    \end{align}
-    with cyclic indexing of the pair legs. All lower disentanglers
+    \begin{tnmath}
+        \begin{equation}
+            \ket\psi = \tn[trace]{ & T_0 : wide=2, up=none, up[heavy] & & & T_1 : wide=2, up=none, up[heavy] & & & & T_{M-1} : wide=2, up=none, up[heavy] & \\
+            \omega & \lrcorner & \llcorner & \omega & \lrcorner & \llcorner & \cdots & \omega & \lrcorner & \llcorner }.
+            \label{eq:ldp_unequal_mera_state}
+        \end{equation}
+    \end{tnmath}
+    All lower disentanglers
     are identities. The network has $h+2$ layers, including the finest
     isometries and the top unitary layer. Internal tree legs have
     dimension $D^2$; every physical leaf has dimension at most $d^R$.
@@ -200,17 +267,14 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     \leanok
     \uses{def:ldp_unequal_mera,def:ldp_block_isometry_state}
     If $T_k=V_{\ell_k}$ and the top unitary prepares $\ket\omega$,
-    the network state equals
-    $(\bigotimes_k V_{\ell_k})\bigotimes_k\ket\omega_{R_kL_{k+1}}$.
+    the network state is the block-isometry state~(\ref{eq:ldp_block_isometry_state}).
     In particular, every normalized top pair and every forest of
-    these polar trees give a network representing this block-isometry state.
+    these polar trees give a network representing this state.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:ldp_unequal_mera,def:ldp_block_isometry_state,thm:ldp_unequal_mera_norm}
-    Substituting the tree contractions into
-    (\ref{eq:ldp_unequal_mera_state}) regroups the physical
-    configurations according to the prescribed block partition.
+    Put $T_k=V_{\ell_k}$ in (\ref{eq:ldp_unequal_mera_state}).
 \end{proof}
 
 \begin{lemma}[Bounded single leaves and product states]
@@ -236,7 +300,6 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
 \begin{lemma}[Uniform finite-range networks at every positive length]
     \label{thm:ldp_every_length_mera}
     \lean{MPSPreparation.exists_power_mul_bounds,
-        MPSPreparation.tree_height_bound,
         MPSPreparation.exists_polarForest,
         MPSPreparation.exists_unequalMERA_every_length}
     \leanok
@@ -288,10 +351,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     Lemma~\ref{thm:ldp_unequal_mera_caps} gives the state exactly,
     with $D'=1$.
 
-    In the nontrivial branches $2^h\le q\le a\log(N/\varepsilon)+b+1$.
-    Taking logarithms and adding the finest and top layers gives
-    (\ref{eq:ldp_every_length_mera_layers}). The regularized expression
-    also covers $N=1$ and $\varepsilon\ge1$.
+    In the nontrivial branches $2^h\le q\le a\log(N/\varepsilon)+b+1$, so
+    $h\le c\log(1+\log(N/\varepsilon))$ for $N\ge2$, with $c$ independent of
+    $N$ and $\varepsilon$; on one site and for $\varepsilon>1$ one takes
+    $h=0$. Adding the finest and top layers gives
+    (\ref{eq:ldp_every_length_mera_layers}) with $C=c+2$.
 \end{proof}
 
 \begin{lemma}[Normal states at every sufficiently large length]

@@ -1,21 +1,18 @@
 \section{Virtual Local Covariance and Projective Bond Actions}
 \label{sec:injective_symmetry_cocycle}
 
-When an MPS is invariant under an on-site group action, the resulting virtual
-gauge transformations form a projective representation on the bond space.
-
 \begin{definition}[Twisted tensor]\label{def:twisted_tensor}
     \lean{MPSTensor.twistedTensor}
     \leanok
     \uses{def:mps_tensor}
     Given a group representation $U : G \to \GL_{d}(\C)$ on the physical
-    index, the \emph{$g$-twisted tensor} is defined, for each
-    $i \in \{0,\ldots,d{-}1\}$, by
-    \begin{align}
-        \widetilde{A}_g^i
-         & :=\sum_{j=0}^{d-1}U(g)_{ij}\,A^j.
-        \label{eq:symmetry_twisted_tensor}
-    \end{align}
+    index, the \emph{$g$-twisted tensor} is
+    \begin{tnmath}
+        \begin{equation}
+            \widetilde A_g = \tn{ U(g) \\ A }, \qquad
+            \widetilde{A}_g^i =\sum_{j=0}^{d-1}U(g)_{ij}\,A^j. \label{eq:symmetry_twisted_tensor}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[MPV-family invariance under physical twists]\label{def:on_site_symmetric}
@@ -23,9 +20,11 @@ gauge transformations form a projective representation on the bond space.
     \leanok
     \uses{def:twisted_tensor,def:same_mpv}
     An MPS tensor $A$ has \emph{on-site symmetry} under a representation
-    $U:G\to\GL_d(\C)$ if $\mc{V}(A)=\mc{V}(\widetilde A_g)$ for every $g\in G$.
-    This equality of periodic MPV families provides the condition for constructing
-    virtual symmetry gauges.
+    $U:G\to\GL_d(\C)$ if $\mc{V}(A)=\mc{V}(\widetilde A_g)$ for every $g\in G$:
+    at every length
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \tn[trace]{ U(g) & U(g) & \cdots & U(g) \\ A & A & \cdots & A } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[On-site symmetry under rescaling and gauge]\label{lem:on_site_symmetric_smul_gauge}
@@ -38,11 +37,11 @@ gauge transformations form a projective representation on the bond space.
 
 \begin{proof}\leanok
     \uses{def:twisted_tensor,thm:gauge_invariance}
-    Twisting commutes with rescaling, $\widetilde{(cA)}_g=c\,\widetilde A_g$, and
-    the $N$-site coefficients of $cB$ are $c^N$ times those of $B$. If
-    $B^i=XA^iX^{-1}$, then
-    $(\widetilde B_g)^i=\sum_j U(g)_{ij}XA^jX^{-1}=X(\widetilde A_g)^iX^{-1}$, so
-    $\widetilde B_g$ is gauge equivalent to $\widetilde A_g$, and
+    Twisting commutes with rescaling, $\widetilde{(cA)}_g=c\,\widetilde A_g$, and with a gauge transformation,
+    \begin{tnmath}
+        \[ \tn{ U(g) \\ B } = \tn{ & U(g) & \\ X & A & X^{-1} }, \]
+    \end{tnmath}
+    so $\widetilde B_g$ is gauge equivalent to $\widetilde A_g$, and
     Theorem~\ref{thm:gauge_invariance} gives
     $\mc{V}(B)=\mc{V}(A)=\mc{V}(\widetilde A_g)=\mc{V}(\widetilde B_g)$.
 \end{proof}
@@ -51,20 +50,18 @@ gauge transformations form a projective representation on the bond space.
     \lean{MPSTensor.twistedTensor_mul}
     \leanok
     \uses{def:twisted_tensor}
-    The twisted tensor satisfies the composition law
-    \begin{align}
-        \widetilde{A}_{gh}
-         & =\widetilde{(\widetilde{A}_h)}_g,
-        \label{eq:symmetry_twist_composition}
-    \end{align}
-    i.e.\ twisting by $gh$ is the same as first twisting by~$h$
-    and then by~$g$.
+    Twisting by $gh$ is twisting by~$h$
+    and then by~$g$:
+    \begin{tnmath}
+        \begin{equation}
+            \widetilde{A}_{gh} = \tn{ U(gh) \\ A } = \tn{ U(g) \\ U(h) \\ A } = \widetilde{(\widetilde{A}_h)}_g
+            \label{eq:symmetry_twist_composition}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok\uses{def:twisted_tensor}
-    Expanding both sides of (\ref{eq:symmetry_twist_composition}) via
-    (\ref{eq:symmetry_twisted_tensor}) and $U(gh)=U(g)\,U(h)$ and swapping
-    the summation order yields the identity.
+    This holds since $U(gh)=U(g)\,U(h)$.
 \end{proof}
 
 \begin{lemma}[Twisting and virtual conjugation]\label{lem:twisted_tensor_gauge_conjugation}
@@ -78,32 +75,33 @@ gauge transformations form a projective representation on the bond space.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:twisted_tensor}
-    Expanding the finite sum gives
-    \begin{align*}
-        Y\widetilde A_g^iY^{-1}
-         & =Y\Bigl(\sum_j U(g)_{ij}A^j\Bigr)Y^{-1} \\
-         & =\sum_j U(g)_{ij}(YA^jY^{-1})
-        =\widetilde{(YAY^{-1})}_g^i.
-    \end{align*}
+    $U(g)$ acts on the physical index and $Y$ on the virtual ones:
+    \begin{tnmath}
+        \[ \widetilde{(YAY^{-1})}_g = \tn{ & U(g) & \\ Y & A & Y^{-1} } = Y\,\widetilde A_g\,Y^{-1} \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Products of chosen virtual gauges]\label{lem:symmetry_gauge_product_intertwines}
     \lean{MPSTensor.gauge_product_intertwines}\leanok
     \uses{def:twisted_tensor}
-    With $G,U,A$ as above, let $X:G\to\GL_D(\C)$ satisfy
-    $\widetilde A_g^i=X(g)A^iX(g)^{-1}$ for every $g$ and $i$. Then
-    $\widetilde A_{gh}^i=(X(h)X(g))A^i(X(h)X(g))^{-1}$ for every $g,h,i$.
+    With $G,U,A$ as above, let $X:G\to\GL_D(\C)$ satisfy the first relation for every $g$. Then the second one holds for
+    every $g,h$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ U(g) \\ A } = \tn{ X(g) & A & X(g)^{-1} } \\
+            \tn{ U(gh) \\ A } = \tn{ X(h) & X(g) & A & X(g)^{-1} & X(h)^{-1} }
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:twisted_tensor_mul,lem:twisted_tensor_gauge_conjugation}
-    Twist composition and conjugation give
-    \begin{align*}
-        \widetilde A_{gh}^i
-         & =\widetilde{(\widetilde A_h)}_g^i
-        =\widetilde{(X(h)AX(h)^{-1})}_g^i    \\
-         & =X(h)\widetilde A_g^iX(h)^{-1}
-        =(X(h)X(g))A^i(X(h)X(g))^{-1}.
-    \end{align*}
+    The gauge relation for $h$, and then the one for $g$, give
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ U(gh) \\ A } = \tn{ U(g) \\ U(h) \\ A } & = \tn{ & U(g) & \\ X(h) & A & X(h)^{-1} } \\
+             & = \tn{ X(h) & X(g) & A & X(g)^{-1} & X(h)^{-1} }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Identity twist]\label{lem:twisted_tensor_one}
@@ -115,9 +113,7 @@ gauge transformations form a projective representation on the bond space.
 \end{lemma}
 
 \begin{proof}\leanok\uses{def:twisted_tensor}
-    Since $U(1)=\Id_d$, each component in
-    (\ref{eq:symmetry_twisted_tensor}) reduces to
-    $\sum_j\delta_{ij}\,A^j=A^i$.
+    This holds since $U(1)=\Id_d$.
 \end{proof}
 
 \begin{definition}[Blocked on-site action]
@@ -126,12 +122,10 @@ gauge transformations form a projective representation on the bond space.
     \leanok
     \uses{def:twisted_tensor}
     For a block of $L$ physical sites, the induced action is the
-    Kronecker-power representation
-    \begin{align}
-        U^{[L]}(g) & :=U(g)^{\otimes L}
-        \in\GL_{d^L}(\C).
-        \notag
-    \end{align}
+    Kronecker-power representation $U^{[L]}(g):=U(g)^{\otimes L}\in\GL_{d^L}(\C)$:
+    \begin{tnmath}
+        \[ \tn{ U^{[L]}(g) \\ A^{[L]} } = \tn{ U(g) & U(g) & \cdots & U(g) \\ A & A & \cdots & A } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Twisting commutes with blocking]
@@ -140,19 +134,18 @@ gauge transformations form a projective representation on the bond space.
     \leanok
     \uses{def:block_kron_action,def:blocked_tensor,def:twisted_tensor}
     For every $g\in G$ and $L\ge0$,
-    \begin{align}
-        \widetilde{(A^{[L]})}^{\,U^{[L]}}_g
-         & =(\widetilde A_g)^{[L]}.
-        \label{eq:symmetry_twist_block_comm}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \widetilde{(A^{[L]})}^{\,U^{[L]}}_g = \tn{ U(g) & U(g) & \cdots & U(g) \\ A & A & \cdots & A }
+            =(\widetilde A_g)^{[L]}. \label{eq:symmetry_twist_block_comm}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:block_tensor_rotate_physical}
-    The twisted tensor $\widetilde A_g$ is the physical rotation of $A$ by
-    $U(g)$, and $U^{[L]}(g)=U(g)^{\otimes L}$; specializing
-    Lemma~\ref{thm:block_tensor_rotate_physical} to $W=U(g)$ and $C=A$
-    therefore gives (\ref{eq:symmetry_twist_block_comm}).
+    This is
+    Lemma~\ref{thm:block_tensor_rotate_physical} for $W=U(g)$ and $C=A$.
 \end{proof}
 
 \begin{lemma}[MPV-family symmetry is preserved by blocking]
@@ -165,125 +158,76 @@ gauge transformations form a projective representation on the bond space.
 \end{lemma}
 
 \begin{proof}\leanok
-    Equation~(\ref{eq:symmetry_twist_block_comm}) identifies the twisted
-    blocked tensor with the blocking of the twisted tensor.  Equality of MPV
-    families is preserved by blocking, so the defining equality for $A$
-    yields the defining equality for $A^{[L]}$.
+    Blocking preserves equality of MPV families, and by (\ref{eq:symmetry_twist_block_comm}) the twisted
+    blocked tensor is the blocking of the twisted tensor.
 \end{proof}
 
 \begin{lemma}[Virtual gauges survive blocking]
     \label{lem:twisted_tensor_block_gauge}
     \lean{MPSTensor.twistedTensor_block_eq_gauge}
     \leanok
-    If $R\in\GL_{D}(\C)$ satisfies $(\widetilde A_g)^i=R\,A^i\,R^{-1}$ for all
-    $i$, then $(\widetilde{(A^{[L]})}^{\,U^{[L]}}_g)^I=R\,(A^{[L]})^I\,R^{-1}$
-    for every blocked index $I$.
+    For $R\in\GL_{D}(\C)$,
+    \begin{tnmath}
+        \[ \tn{ U(g) \\ A } = \tn{ R & A & R^{-1} } \qquad\Longrightarrow\qquad
+            \tn{ U^{[L]}(g) \\ A^{[L]} } = \tn{ R & A^{[L]} & R^{-1} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:twisted_tensor_block_comm,lem:eval_word_gauge}
-    By (\ref{eq:symmetry_twist_block_comm}) the left side is a product of $L$
-    matrices $(\widetilde A_g)^{i_k}=R\,A^{i_k}R^{-1}$, and the inner factors
-    $R^{-1}R$ cancel.
+    By (\ref{eq:symmetry_twist_block_comm}),
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ U(g) & \cdots & U(g) \\ A & \cdots & A }
+             & = \tn{ R & A & R^{-1} & R & A & R^{-1} & \cdots & R & A & R^{-1} } \\
+             & = \tn{ R & A & A & \cdots & A & R^{-1} }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Symmetric twists are gauge equivalent]%
     \label{lem:gauge_equiv_twisted}
-    \lean{MPSTensor.gaugeEquiv_twistedTensor_of_injective}
+    \lean{MPSTensor.gaugeEquiv_twistedTensor_of_isNormal}
     \leanok
-    \uses{def:injective,def:on_site_symmetric}
-    If $A$ is injective and on-site symmetric under $U$, then
+    \uses{def:normal,def:on_site_symmetric}
+    If $A$ is normal and on-site symmetric under $U$, then
     for every $g \in G$ the twisted tensor $\widetilde{A}_g$ is
     gauge equivalent to~$A$.
 \end{lemma}
 
-\begin{proof}\leanok\uses{def:on_site_symmetric,thm:ft_single}
-    On-site symmetry gives
-    $\mc{V}(A)=\mc{V}(\widetilde{A}_g)$, and the single-block
-    Fundamental Theorem turns this equality of MPV families into gauge
-    equivalence.
+\begin{proof}\leanok\uses{def:on_site_symmetric,thm:ft_single_phase}
+    Apply Theorem~\ref{thm:ft_single_phase} to $\mc{V}(A)=\mc{V}(\widetilde{A}_g)$.
 \end{proof}
-
-\begin{remark}[Virtual representation via the Fundamental Theorem]%
-    \label{rem:injective_symmetry_ft_route}
-    \uses{thm:ft_single,lem:gauge_equiv_twisted,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul,thm:virtual_rep_injective}
-    On-site symmetry identifies $A$ and $\widetilde{A}_g$ as defining the same MPV
-    family. The single-block Fundamental Theorem yields the gauge matrices in
-    Lemma~\ref{lem:gauge_equiv_twisted}; gauge uniqueness and twist functoriality
-    then establish the projective representation of
-    Theorem~\ref{thm:virtual_rep_injective}.
-\end{remark}
 
 \begin{lemma}[Virtual symmetry equation]\label{thm:virtual_symmetry_eq}
-    \lean{MPSTensor.virtual_symmetry_eq}
+    \lean{MPSTensor.IsOnSiteSymmetricUpToPhase.exists_isOnSiteSymmetricUpToCharacter, MPSTensor.mpv_twistedTensor}
     \leanok
-    \uses{def:injective,def:on_site_symmetric,lem:gauge_equiv_twisted}
-    If $A$ is injective and on-site symmetric under $U$, then
-    for every $g \in G$ there exist an invertible matrix
-    $X(g) \in \GL_{D}(\C)$ and a nonzero scalar
-    $\varphi(g) \in \C^{\times}$ (in fact $\varphi=1$
-    in the single-block case) such that, for every physical index~$i$,
-    \begin{align}
-        \widetilde{A}_g^{\,i}
-         & =\varphi(g)\,X(g)\,A^i\,X(g)^{-1}.
-        \label{eq:symmetry_virtual_equation}
-    \end{align}
+    \uses{def:normal,def:twisted_tensor}
+    As in \cite[Section~III.A]{Cirac2021Matrix}, let $A$ be a normal tensor with
+    $D\ge1$ such that for every $g\in G$ and every length $N$, with some $c_N(g)\in\C$,
+    \begin{tnmath}
+        \[ \tn[trace]{ U(g) & U(g) & \cdots & U(g) \\ A & A & \cdots & A } = c_N(g)\,\tn[trace]{ A & A & \cdots & A } \]
+    \end{tnmath}
+    Then there are a character $\varphi:G\to\C^{\times}$ and invertible matrices
+    $X(g) \in \GL_{D}(\C)$ such that, for every $g\in G$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ U(g) \\ A } = \varphi(g)\,\tn{ X(g) & A & X(g)^{-1} } \label{eq:symmetry_virtual_equation}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
-\begin{proof}\leanok\uses{lem:gauge_equiv_twisted}
-    The physical action is transferred to the virtual level by the same
-    local move that replaces the twisted tensor by a gauge-conjugated one:
-    % Formula: (\widetilde A_g^i)_{ab}=\sum_j U(g)_{ij}(A^j)_{ab}.
-    % Source verdict: U(g) acts only on the physical index of A and has
-    % no virtual indices.
-    % Index map: i is the free upper physical index, j is the unique
-    % contracted index, and a,b are the free west/east virtual indices.
-    % Boundary: virtual-west=1 | virtual-east=1 | physical-up=1 |
-    % physical-down=0.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={op,ket}, cols=1, west=none, east=none]
-            \tn[species=operator, label pos=w, ports={90:physical:$i$}]{U(g)} \\
-            \tn[label pos=s, ports={180:virtual, 0:virtual}]{A}
-        \end{tenkz}
-        \(\qquad \leadsto \qquad\)
-        % Formula/source: Papers/0802.0447/StringOrder-v10.tex,
-        % lines 328--349, especially Condition C1, gives the unitary u,V
-        % specialization (V^\dagger = V^{-1}); the surrounding fundamental
-        % theorem supplies the analogous general GL gauge relation displayed here.
-        % Ink-to-index map: i is the free upper physical index; the two
-        % horizontal wires are the free virtual indices.
-        % Contraction set: only X(g)--A and A--X(g)^{-1} are summed.
-        % Type verdict: a rank-three twisted local tensor.
-        % Boundary signature: virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0.
-        \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-            \tn[skin=ring]{X(g)} & \tn[label pos=s, ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{X(g)^{-1}}
-        \end{tenkz}.
-    \end{tenkzequation}
-    Lemma~\ref{lem:gauge_equiv_twisted} provides $X(g)$, and setting
-    $\varphi(g)=1$ yields (\ref{eq:symmetry_virtual_equation}).
-\end{proof}
-
-\begin{lemma}[Gauge uniqueness up to scalar]\label{lem:gauge_unique_up_to_scalar}
-    \lean{MPSTensor.gauge_unique_up_to_scalar}
-    \leanok
-    \uses{def:injective,def:gauge_equiv,lem:center_scalar}
-    Let $A$ be an injective tensor.
-    If $X,Y \in \GL_{D}(\C)$ both satisfy
-    $B^i=X\,A^i\,X^{-1}=Y\,A^i\,Y^{-1}$
-    for all~$i$, then there exists a nonzero scalar
-    $u \in \C^{\times}$ such that $Y=u\cdot X$.
-\end{lemma}
-
-\begin{proof}\leanok\uses{def:injective,lem:center_scalar}
-    The matrix $Z=Y^{-1}X$ commutes with every $A^i$.
-    Since $A$ is injective, $\{A^i\}$ spans $\MN{D}$, so $Z$
-    lies in the centre of $\MN{D}$.
-    By Lemma~\ref{lem:center_scalar}, $Z$ is a scalar matrix.
-    Since $Z$ is invertible, that scalar is nonzero, and
-    $Y=u\cdot X$.
+\begin{proof}\leanok\uses{thm:ft_single_phase,lem:gauge_phase_unique_normal,lem:twisted_tensor_mul,lem:twisted_tensor_gauge_conjugation}
+    The operators $U(g)^{\otimes N}$ are invertible, so the vectors of $\widetilde A_g$ do not all vanish, and
+    Theorem~\ref{thm:ft_single_phase} gives (\ref{eq:symmetry_virtual_equation})
+    for some $X(g)$ and $\varphi(g)\neq0$. Twisting by $h$ and then by $g$,
+    \begin{tnmath}
+        \begin{align*}
+            \varphi(gh)\,\tn{ X(gh) & A & X(gh)^{-1} } & = \tn{ U(g) \\ U(h) \\ A } \\
+             & = \varphi(g)\varphi(h)\,\tn{ X(h) & X(g) & A & X(g)^{-1} & X(h)^{-1} }
+        \end{align*}
+    \end{tnmath}
+    and Lemma~\ref{lem:gauge_phase_unique_normal} gives $\varphi(gh)=\varphi(g)\varphi(h)$.
 \end{proof}
 
 \begin{lemma}[Gauge-phase uniqueness]\label{lem:gauge_phase_unique}
@@ -298,10 +242,17 @@ gauge transformations form a projective representation on the bond space.
 
 \begin{proof}\leanok
     \uses{lem:center_scalar}
-    The matrix $Z=YX^{-1}$ satisfies $ZA^i=c\,A^iZ$ for every $i$, hence
-    $ZM=c\,MZ$ for every matrix $M$ by linearity.  Taking $M=\Id$ gives
-    $(1-c)Z=0$, so $c=1$ because $Z$ is invertible.  Then $Z$ commutes with
-    $\MN{D}$, so by Lemma~\ref{lem:center_scalar} it is a nonzero scalar.
+    The matrix $Z=YX^{-1}$ satisfies
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ X^{-1} & A & X } = c\,\tn{ Y^{-1} & A & Y } \\
+            \Longrightarrow\qquad \tn{ Y & X^{-1} & A } = c\,\tn{ A & Y & X^{-1} }
+        \end{gather*}
+    \end{tnmath}
+    that is $ZA^i=c\,A^iZ$, hence
+    $ZM=c\,MZ$ for every matrix $M$.  For $M=\Id$ this gives
+    $c=1$, because $Z$ is invertible.  Then $Z$ commutes with
+    $\MN{D}$ and is a nonzero scalar by Lemma~\ref{lem:center_scalar}.
 \end{proof}
 
 \begin{lemma}[Gauge phases on words]\label{lem:gauge_phase_words}
@@ -309,15 +260,20 @@ gauge transformations form a projective representation on the bond space.
     \leanok
     If $X,Y\in\GL_{D}(\C)$ and $c\in\C$ satisfy $X^{-1}A^iX=c\,Y^{-1}A^iY$
     for all $i$, then for every word $w$,
-    \begin{align}
-        X^{-1}A^wX & =c^{\lvert w\rvert}\,Y^{-1}A^wY.
-        \label{eq:gauge_phase_words}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ X^{-1} & A : up[heavy]=w & X } = c^{\lvert w\rvert}\,\tn{ Y^{-1} & A : up[heavy]=w & Y } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on $w$: inserting $XX^{-1}$ and $YY^{-1}$ between the letters
-    gives $X^{-1}A^{iw}X=(X^{-1}A^iX)(X^{-1}A^wX)$, and likewise for $Y$.
+    For a word $iw$, by induction,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ X^{-1} & A : up=i & A : up[heavy]=w & X }
+            & = \tn{ X^{-1} & A : up=i & X & X^{-1} & A : up[heavy]=w & X } \\
+            & = c^{1+\lvert w\rvert}\,\tn{ Y^{-1} & A : up=i & Y & Y^{-1} & A : up[heavy]=w & Y }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Gauge-phase uniqueness for normal tensors]\label{lem:gauge_phase_unique_normal}
@@ -332,12 +288,26 @@ gauge transformations form a projective representation on the bond space.
 
 \begin{proof}\leanok
     \uses{lem:gauge_phase_words,lem:gauge_phase_unique,thm:normal_tensor_nonzero_matrix,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    By Lemma~\ref{lem:gauge_phase_words} the relation propagates to words of
+    By Lemma~\ref{lem:gauge_phase_words} the relation holds for words of
     length $N$ with the scalar $c^N$.  For an
-    injective blocking length $N$, Lemma~\ref{lem:gauge_phase_unique} applied to
-    the blocked tensor gives $X=u\,Y$.  Substituting back,
-    $(1-c)\,Y^{-1}A^iY=0$ for every $i$, and some $A^i$ is nonzero because the
-    words of length $N$ span the full matrix algebra; hence $c=1$.
+    injective blocking length $N$, Lemma~\ref{lem:gauge_phase_unique} for
+    the blocked tensor gives $X=u\,Y$.  Hence
+    $(1-c)\,Y^{-1}A^iY=0$ for every $i$, and some $A^i$ is nonzero, so $c=1$.
+\end{proof}
+
+\begin{lemma}[Gauge uniqueness up to scalar]\label{lem:gauge_unique_up_to_scalar}
+    \lean{MPSTensor.gauge_unique_up_to_scalar}
+    \leanok
+    \uses{def:normal,def:gauge_equiv}
+    Let $A$ be a normal tensor.
+    If $X,Y \in \GL_{D}(\C)$ satisfy \tninline{ \tn{ X & A & X^{-1} } = \tn{ Y & A & Y^{-1} } }, then
+    $Y=u\cdot X$ for a nonzero scalar
+    $u \in \C^{\times}$.
+\end{lemma}
+
+\begin{proof}\leanok\uses{lem:gauge_phase_unique_normal}
+    This is Lemma~\ref{lem:gauge_phase_unique_normal} with $c=1$, applied to
+    $X^{-1}$ and $Y^{-1}$.
 \end{proof}
 
 \begin{definition}[Scalar 2-cochain]\label{def:scalar_cocycle}
@@ -380,129 +350,64 @@ gauge transformations form a projective representation on the bond space.
 \begin{proof}\leanok\uses{def:projective_rep}
     This is~\cite[``Associativity forces the cocycle
         condition'']{QICLean2026Blueprint}.
-    Expanding $\rho(g)\,(\rho(h)\rho(k))$ and
-    $(\rho(g)\rho(h))\rho(k)$ with the projective multiplication law
-    (\ref{eq:symmetry_projective_law}) and equating the results by matrix
-    associativity relates the scalar factors; since $D > 0$, cancelling the
-    invertible matrix factor gives (\ref{eq:symmetry_cocycle_identity}).
+    The law (\ref{eq:symmetry_projective_law}) gives
+    $\omega(g,hk)\omega(h,k)\,\rho(ghk)=\rho(g)\rho(h)\rho(k)=\omega(g,h)\omega(gh,k)\,\rho(ghk)$, and $\rho(ghk)$ is
+    invertible with $D>0$.
 \end{proof}
 
 \begin{lemma}[Projective representation from chosen virtual covariance]
     \label{lem:projective_rep_from_virtual_covariance}
     \lean{MPSTensor.exists_projectiveRepresentation_of_virtual_covariance}
     \leanok
-    \uses{def:injective,def:projective_rep,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
-    As in \cite[Section~II.F.2]{Schuch2011Phases}, let $A$ be injective and
+    \uses{def:normal,def:projective_rep,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
+    As in \cite[Section~II.F.2]{Schuch2011Phases}, let $A$ be normal and
     let invertible matrices $X_g$ implement the physical twists,
-    $U_g(A)=X_g A X_g^{-1}$. Then $\rho(g)=X_{g^{-1}}$ is a projective
+    \begin{tnmath}
+        \[ \tn{ U_g \\ A } = \tn{ X_g & A & X_g^{-1} }. \]
+    \end{tnmath}
+    Then $\rho(g)=X_{g^{-1}}$ is a projective
     representation for some scalar factor system $\omega$, so chosen unitary
     matrices give a unitary projective representation.
 \end{lemma}
 
 \begin{proof}\leanok
-    The twist composition law makes $X_hX_g$ and $X_{gh}$ implement the same
-    twist, so gauge uniqueness gives a nonzero scalar relating them, and
-    reindexing by inversion yields the projective multiplication law.
+    \uses{lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
+    By Lemma~\ref{lem:twisted_tensor_mul}, $X_hX_g$ and $X_{gh}$ implement the same
+    twist, so they differ by a nonzero scalar (Lemma~\ref{lem:gauge_unique_up_to_scalar}). Replace $g,h$ by their
+    inverses.
 \end{proof}
 
-\begin{theorem}[Virtual representation theorem for injective MPS]%
+\begin{theorem}[Virtual representation theorem]%
     \label{thm:virtual_rep_injective}
-    \lean{MPSTensor.virtual_rep_of_symmetric_injective}
+    \lean{MPSTensor.exists_projectiveRepresentation_of_isOnSiteSymmetricUpToPhase, MPSTensor.exists_projectiveRepresentation_of_isOnSiteSymmetric}
     \leanok
-    \uses{def:injective,def:on_site_symmetric,def:projective_rep,def:scalar_cocycle,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
-    Let $A$ be an injective MPS tensor that is on-site symmetric
-    under a group representation $U : G \to \GL_{d}(\C)$.
-    Then there exist:
-    \begin{enumerate}
-        \item a scalar 2-cochain
-              $\omega : G \times G \to \C^{\times}$, and
-        \item a map $\rho : G \to \GL_{D}(\C)$ satisfying, for all $g,h \in G$,
-              \begin{align}
-                  \rho(g) \rho(h)
-                   & =\omega(g,h) \rho(gh).
-                  \notag
-              \end{align}
-    \end{enumerate}
-    such that, defining the gauge matrices $X(g):=\rho(g^{-1})$,
-    one has, for every $g \in G$ and $i \in \{0,\ldots,d{-}1\}$,
-    \begin{align}
-        \widetilde{A}_g^i
-         & =X(g)\,A^i\,X(g)^{-1}.
-        \label{eq:symmetry_virtual_gauge}
-    \end{align}
-    In tensor-network notation, for each fixed~$g$ this is the local gauge
-    relation
-    \begin{center}
-        \tenkzkernel
-        % Formula/source: Papers/0802.0447/StringOrder-v10.tex,
-        % lines 328--349, gives the unitary u,V specialization
-        % (V^\dagger = V^{-1}); the surrounding fundamental theorem supplies
-        % the analogous general GL gauge relation displayed here.
-        % Ink-to-index map: i labels the free physical leg and the west/east
-        % wires carry the local tensor's two virtual indices.
-        % Contraction set: the two internal horizontal gauge bonds are summed.
-        % Type verdict: a rank-three local tensor for each fixed g.
-        % Boundary signature: virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0.
-        \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-            \tn[skin=ring]{X(g)} & \tn[label pos=s, ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{X(g)^{-1}}
-        \end{tenkz}
-    \end{center}
-    with the black node denoting the tensor named in the surrounding
-    formula and the two red side nodes acting on the virtual legs.
-    In particular, $\rho$ is a projective representation of $G$ on the
-    bond space $\C^D$.
+    \uses{def:normal,def:on_site_symmetric,def:projective_rep,def:scalar_cocycle}
+    As in \cite[Section~III.A]{Cirac2021Matrix}, let $A$ be a normal tensor with $D\ge1$ and
+    $U : G \to \GL_{d}(\C)$ a representation such that
+    $U(g)^{\otimes N}\ket{V^{(N)}(A)}$ is a multiple of $\ket{V^{(N)}(A)}$ for every $g$ and $N$.
+    Then there are a character $\varphi:G\to\C^{\times}$, a scalar 2-cochain
+    $\omega : G \times G \to \C^{\times}$ and a projective representation
+    $\rho : G \to \GL_{D}(\C)$ on the bond space,
+    $\rho(g) \rho(h)=\omega(g,h) \rho(gh)$, such that with $X(g):=\rho(g^{-1})$, for every $g \in G$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ U(g) \\ A } = \varphi(g)\,\tn{ X(g) & A & X(g)^{-1} } \label{eq:symmetry_virtual_gauge}
+        \end{equation}
+    \end{tnmath}
+    If $A$ is on-site symmetric, so that the vectors are preserved exactly, one
+    can take $\varphi=1$, also for $D=0$.
+    For $D\ge1$ the factor system $\omega$ satisfies the 2-cocycle identity
+    (Lemma~\ref{lem:cocycle_of_assoc}).
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{def:on_site_symmetric,lem:gauge_equiv_twisted,lem:gauge_unique_up_to_scalar,lem:twisted_tensor_mul}
-    Since $A$ is injective and on-site symmetric,
-    Lemma~\ref{lem:gauge_equiv_twisted} ensures that each twisted tensor
-    $\widetilde{A}_g$ is gauge equivalent to~$A$, yielding an invertible
-    matrix $X(g) \in \GL_{D}(\C)$ that satisfies
-    (\ref{eq:symmetry_virtual_gauge}) for all~$i$.
-
-    By functoriality (Lemma~\ref{lem:twisted_tensor_mul}), the product
-    $X(h)\,X(g)$ also intertwines $A$ with $\widetilde{A}_{gh}$.
-    Since $X(gh)$ does the same, gauge uniqueness
-    (Lemma~\ref{lem:gauge_unique_up_to_scalar}) gives a nonzero scalar
-    $\omega'(h,g)$ such that
-    \begin{align}
-        X(h)\,X(g)
-         & =\omega'(h,g)\,X(gh).
-        \label{eq:symmetry_gauge_factor}
-    \end{align}
-
-    Defining $\rho(g):=X(g^{-1})$ converts
-    (\ref{eq:symmetry_gauge_factor}) to the standard law
-    (\ref{eq:symmetry_projective_law}), where
-    $\omega(g,h):=\omega'(g^{-1},h^{-1})$.
-\end{proof}
-
-\begin{corollary}[2-cocycle identity for the factor system]%
-    \label{cor:virtual_rep_cocycle}
-    \lean{MPSTensor.virtual_rep_of_symmetric_injective_cocycle}
-    \leanok
-    \uses{thm:virtual_rep_injective,lem:cocycle_of_assoc}
-    If $D > 0$, the factor system $\omega$ from
-    Theorem~\ref{thm:virtual_rep_injective} satisfies the
-    2-cocycle identity for all $g,h,k \in G$:
-    \begin{align}
-        \omega(g,h) \omega(gh,k)
-         & =\omega(g,hk) \omega(h,k).
-        \notag
-    \end{align}
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    \uses{thm:virtual_rep_injective,lem:cocycle_of_assoc}
-    Theorem~\ref{thm:virtual_rep_injective} gives $\rho$ and $\omega$.
-    By Lemma~\ref{lem:cocycle_of_assoc}, the cocycle identity
-    (\ref{eq:symmetry_cocycle_identity}) follows from associativity of
-    matrix multiplication and invertibility of the representation matrices.
+    \uses{thm:virtual_symmetry_eq,lem:gauge_equiv_twisted,lem:projective_rep_from_virtual_covariance}
+    Lemma~\ref{thm:virtual_symmetry_eq} gives the character $\varphi$ and invertible
+    matrices $X(g)$ that satisfy (\ref{eq:symmetry_virtual_gauge}). Replacing $U$ by
+    $\varphi^{-1}U$, one can assume $\varphi=1$; for an on-site symmetric tensor this
+    case is Lemma~\ref{lem:gauge_equiv_twisted}. Then
+    Lemma~\ref{lem:projective_rep_from_virtual_covariance} gives $\rho$ and $\omega$.
 \end{proof}
 
 \section{Cohomology Classes of Virtual Symmetry Cocycles}
@@ -515,12 +420,8 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
     \uses{def:scalar_cocycle}
     Let $G$ act trivially on $\C^{\times}$.
     A scalar 2-cocycle $\omega$ is a \emph{coboundary} if there exists
-    $\varphi \colon G \to \C^{\times}$ such that, for all $g,h \in G$,
-    \begin{align}
-        \omega(g,h)
-         & =\varphi(g)\varphi(h)\varphi(gh)^{-1}.
-        \label{eq:symmetry_coboundary}
-    \end{align}
+    $\varphi \colon G \to \C^{\times}$ such that
+    $\omega(g,h)=\varphi(g)\varphi(h)\varphi(gh)^{-1}$ for all $g,h \in G$.
 \end{definition}
 
 \begin{definition}[Cohomologous cochains]\label{def:cohomologous_to}
@@ -540,75 +441,30 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
 
 \begin{lemma}[Gauge independence of the cocycle class]%
     \label{thm:cocycle_gauge_independence}
-    \lean{MPSTensor.cohomologousTo_of_isInjective}
+    \lean{MPSTensor.cohomologousTo_of_isNormal}
     \leanok
     \uses{thm:virtual_rep_injective,lem:gauge_unique_up_to_scalar,def:cohomologous_to}
     If the bond dimension satisfies $D \ge 1$ and two projective
     representations $\rho_1,\rho_2$ (with cocycles
     $\omega_1,\omega_2$) both arise as virtual representations of the
-    same injective MPS tensor $A$ under an on-site symmetry~$U$, then
+    same normal MPS tensor $A$ under an on-site symmetry~$U$, then
     $\omega_2\sim\omega_1$, and hence also $\omega_1\sim\omega_2$ by symmetry.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:virtual_rep_injective,lem:gauge_unique_up_to_scalar,def:cohomologous_to}
-    Gauge uniqueness gives nonzero scalars $f(k)$ with
-    $X_2(k)=f(k)\,X_1(k)$ for every physical twist $k$.  Since the
-    projective representation is $\rho_a(g)=X_a(g^{-1})$, setting
-    $k=g^{-1}$ gives
-    $\rho_2(g)=f(g^{-1})\rho_1(g)$.
-    Equivalently, for each fixed $g$ the two local gauges
-    \begin{tenkzequation}
-        \tenkzkernel
-        % Formula/source: Papers/0802.0447/StringOrder-v10.tex,
-        % lines 328--349, gives the unitary u,V specialization
-        % (V^\dagger = V^{-1}); the surrounding fundamental theorem supplies
-        % the analogous general GL gauge relation used here.
-        % Ink-to-index map: i is free and the outer horizontal wires carry
-        % the west/east virtual indices for the first gauge choice.
-        % Contraction set: the two internal horizontal bonds are summed.
-        % Type verdict: a rank-three local tensor.
-        % Boundary signature: virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0.
-        \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-            \tn[skin=ring]{X_1(g^{-1})} &
-            \tn[label pos=s, ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{X_1(g^{-1})^{-1}}
-        \end{tenkz}
-        \qquad \text{and} \qquad
-        % Formula/source: the same source passage, with the second virtual
-        % gauge X_2(g^{-1}) in place of X_1(g^{-1}).
-        % Ink-to-index map: i is free; the outer wires are the two virtual
-        % indices for the second gauge choice.
-        % Contraction set: the two internal horizontal bonds are summed.
-        % Type verdict: a rank-three local tensor, comparable to the left picture.
-        % Boundary signature: virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0.
-        \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-            \tn[skin=ring]{X_2(g^{-1})} &
-            \tn[label pos=s, ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{X_2(g^{-1})^{-1}}
-        \end{tenkz}
-    \end{tenkzequation}
-    describe the same twisted tensor, so they differ by a scalar. With
-    $\alpha(g):=f(g^{-1})$, substituting
-    $\rho_2(g)=\alpha(g)\rho_1(g)$ into the projective law
-    (\ref{eq:symmetry_projective_law}) and cancelling the invertible matrix
-    $X_1((gh)^{-1})=\rho_1(gh)$ yields
-    \begin{align}
+    For each fixed $g$ the two local gauges describe the same twisted tensor,
+    \begin{tnmath}
+        \[ \tn{ X_1(g^{-1}) & A & X_1(g^{-1})^{-1} } = \tn{ U(g^{-1}) \\ A } = \tn{ X_2(g^{-1}) & A & X_2(g^{-1})^{-1} } \]
+    \end{tnmath}
+    so gauge uniqueness gives nonzero scalars $\alpha(g)$ with $\rho_2(g)=\alpha(g)\rho_1(g)$, where
+    $\rho_a(g)=X_a(g^{-1})$. The projective law
+    (\ref{eq:symmetry_projective_law}) then gives
+    \begin{align*}
         \omega_2(g,h)
-         & =\alpha(g)\alpha(h)\alpha(gh)^{-1}\omega_1(g,h).
-        \label{eq:symmetry_gauge_coboundary}
-    \end{align}
-    Thus $\omega_2$ is the coboundary multiple of $\omega_1$ with cochain
-    $\alpha$, matching the orientation in
-    (\ref{eq:symmetry_cohomologous}) for $\omega_2\sim\omega_1$. Equivalently,
-    \begin{align}
-        \omega_1(g,h)
-         & =\alpha(g)^{-1}\alpha(h)^{-1}\alpha(gh)\omega_2(g,h),
-        \notag
-    \end{align}
-    so the inverse cochain also gives the symmetric conclusion
+         & =\alpha(g)\alpha(h)\alpha(gh)^{-1}\omega_1(g,h),
+    \end{align*}
+    which is (\ref{eq:symmetry_cohomologous}) for $\omega_2\sim\omega_1$. The inverse cochain gives
     $\omega_1\sim\omega_2$.
 \end{proof}
 
@@ -616,12 +472,8 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
     \lean{groupCohomology.IsMulCocycle₂}
     \leanok
     A scalar 2-cochain $\omega \colon G \times G \to \C^{\times}$ is a
-    \emph{2-cocycle} if it satisfies, for all $g,h,k \in G$,
-    \begin{align}
-        \omega(g,h) \omega(gh,k)
-         & =\omega(g,hk) \omega(h,k).
-        \notag
-    \end{align}
+    \emph{2-cocycle} if
+    $\omega(g,h) \omega(gh,k)=\omega(g,hk) \omega(h,k)$ for all $g,h,k \in G$.
     This is~\cite[``Multiplicative 2-cocycle condition'']{QICLean2026Blueprint}.
 \end{definition}
 
@@ -631,15 +483,40 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
     % TNLean.Algebra.ScalarCohomology.trivialMulDistribMulAction.
     \uses{def:cohomologous_to,def:is_cocycle}
     Let $G$ act trivially on $\C^{\times}$. The second cohomology group
+    $H^2(G,\C^{\times}):=Z^2(G,\C^{\times})/B^2(G,\C^{\times})$
     is the quotient
-    \begin{align}
-        H^2(G,\C^{\times})
-         & :=Z^2(G,\C^{\times})/B^2(G,\C^{\times})
-        \label{eq:symmetry_h2_quotient}
-    \end{align}
     of $2$-cocycles by coboundaries. The \emph{class} $[\omega]$ of a
     $2$-cocycle $\omega$ is its image in this quotient.
 \end{definition}
+
+\begin{theorem}[Finitely many classes for a finite group]\label{thm:finite_cohomology_finite_group}
+    \lean{TNLean.isMulCoboundary₁_pow_card, TNLean.isMulCoboundary₂_pow_card,
+        TNLean.exists_torsion_isMulCocycle₁, TNLean.exists_torsion_isMulCocycle₂,
+        TNLean.finite_H1_of_finite_torsion, TNLean.finite_H2_of_finite_torsion,
+        TNLean.finite_H1_circle, TNLean.finite_H2_circle}
+    \leanok
+    \uses{def:h2_cx}
+    Let a finite group $G$ act on $U(1)$ by automorphisms. Then $H^1(G,U(1))$ and
+    $H^2(G,U(1))$ are finite. The action may be complex conjugation for some elements, as
+    for time reversal and reflection \cite[Section~III.A]{Cirac2021Matrix}. The same holds for a
+    commutative group $M$ in place of $U(1)$ if each element of $M$ has a root of order $|G|$
+    and only finitely many $m\in M$ satisfy $m^{|G|}=1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    For a $2$-cocycle $\omega$ set $\varphi(g)=\prod_{k\in G}\omega(g,k)$. Taking the
+    product over $k$ of the cocycle equation
+    $\omega(gh,k)\,\omega(g,h)={}^g\omega(h,k)\,\omega(g,hk)$ gives
+    \begin{align}
+        \omega(g,h)^{|G|} & ={}^g\varphi(h)\,\varphi(gh)^{-1}\varphi(g).
+        \notag
+    \end{align}
+    Choose $\psi$ with $\psi(g)^{|G|}=\varphi(g)$. Dividing $\omega$ by the coboundary of
+    $\psi$ gives a cocycle in the same class whose values satisfy $m^{|G|}=1$. There are finitely
+    many functions from $G\times G$ to this finite set, hence finitely many classes. For a
+    $1$-cocycle $f$ the same argument applies, since $f^{|G|}$ is the coboundary of
+    $\prod_k f(k)^{-1}$.
+\end{proof}
 
 \subsection{Non-triviality via the commutator phase}
 
@@ -657,6 +534,21 @@ establishes non-triviality of the class.
     This is~\cite[``Commutator phase'']{QICLean2026Blueprint}.
 \end{definition}
 
+\begin{lemma}[The commutator phase as a trace]\label{lem:comm_phase_trace}
+    \lean{ProjectiveRepresentation.trace_commutator}
+    \leanok
+    \uses{def:comm_phase,def:projective_rep}
+    Let $X$ be a projective representation of dimension $D$ with factor system
+    $\omega$, and let $gh=hg$. Then \cite[Section~III.A]{Cirac2021Matrix}
+    \begin{tnmath}
+        \[ \tn[trace]{ X_g & X_h & X_g^{-1} & X_h^{-1} } = D\,\beta_\omega(g,h). \]
+    \end{tnmath}
+\end{lemma}
+\begin{proof}\leanok
+    Both $\omega(g,h)^{-1}X_gX_h$ and $\omega(h,g)^{-1}X_hX_g$ equal $X_{gh}$, so
+    $X_gX_h=\beta_\omega(g,h)X_hX_g$.
+\end{proof}
+
 \begin{definition}[Non-trivial cohomology class]\label{def:nontrivial_class}
     \mathlibok % Mathlib: groupCohomology.H2π applied to the cocycle is nonzero.
     \uses{def:cohomologous_to,def:h2_cx}
@@ -664,3 +556,64 @@ establishes non-triviality of the class.
         class} when $[\omega]\neq 0$ in $H^2(G,\C^{\times})$.
 \end{definition}
 
+
+\subsection{The gauge field tensor}
+
+\begin{definition}[Gauge field tensor]\label{def:gauge_field_tensor}
+    \lean{MPSTensor.gaugeFieldTensor, MPSTensor.gaugeFieldTensor_apply,
+        MPSTensor.gaugedTensor}
+    \leanok
+    \uses{def:mps_tensor,def:twisted_tensor}
+    Let $G$ be a finite group. The gauge field tensor $E$ has physical and bond indices in $G$
+    \cite[Section~III.A, ``Gauge symmetries'']{Cirac2021Matrix}. Let $U$ be a representation of $G$ on
+    the physical space of a tensor $A$. In the coupled tensor $K$ the bond of the gauge field, on
+    top, controls the matter: if it carries $a$, then $U_{a^{-1}}$ acts on $A$.
+    \begin{tnmath}
+        \[ \tn{ E : mps, green, left=a, right=b, up=h } = \delta_{b,\,ah}, \qquad\qquad
+            K = \tn{ + & \bullet : up=none & E : mps, green \\ U^{-1} : gate, yellow, right & \lrcorner & \\ A & - & - } \]
+    \end{tnmath}
+    As matrices, $E^h=\sum_a\ketbra{a}{ah}$ and
+    $K^{(i,h)}=\sum_a\bigl(\sum_jU_{a^{-1}}^{ij}A^j\bigr)\otimes\ketbra{a}{ah}$.
+\end{definition}
+
+\begin{theorem}[Lifting a global symmetry to a local one]\label{thm:gauge_field_tensor}
+    \lean{MPSTensor.gaugeFieldTensor_one, MPSTensor.gaugeFieldTensor_mul,
+        MPSTensor.coeff_gaugeFieldTensor, MPSTensor.mpv_gaugeFieldTensor_eq_sum_addChar,
+        MPSTensor.gaugedTensor_mul_right, MPSTensor.sum_smul_gaugedTensor,
+        MPSTensor.sum_mul_coeff_gaugedTensor, MPSTensor.IsOnSiteSymmetric.mpv_gaugedTensor_one}
+    \leanok
+    \uses{def:gauge_field_tensor,def:on_site_symmetric}
+    \begin{enumerate}
+        \item $E^{gh}=E^gE^h$ and $E^1=\Id$. Hence the left and right translations of the physical
+              index are right translations of the left and right bond index:
+              \begin{tnmath}
+                  \[ \tn{ E : mps, green, up=gh } = \tn{ E^g : matrix, green & E : mps, green, up=h }, \qquad \tn{ E : mps, green, up=hg } = \tn{ E : mps, green, up=h & E^g : matrix, green }. \]
+              \end{tnmath}
+        \item On a ring
+              \begin{tnmath}
+                  \[ \tn[trace]{ E : mps, green, up=h_1 & E : mps, green, up=h_2 & \cdots & E : mps, green, up=h_N } = |G|\,\delta_{h_1\cdots h_N,\,1}. \]
+              \end{tnmath}
+              If $G$ is Abelian, the left-hand side is
+              $\sum_\chi\prod_{n}\chi(h_n)$, with the sum over the characters of $G$: this is the
+              GHZ state in the basis of characters.
+        \item The coupled state is invariant under the action of $U_g$ on the matter of any site after
+              the first, together with $h\mapsto g^{-1}h$ on the gauge field after this site and
+              $h\mapsto hg$ on the gauge field before it. No symmetry of $A$ is required.
+        \item If the state of $A$ is invariant under $U_g^{\otimes N}$ for all $g$, the coupled state
+              with all $h_n=1$ is $|G|$ times the state of $A$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    The first item is $(ag)h=a(gh)$. It gives $E^{h_1}\cdots E^{h_N}=E^{h_1\cdots h_N}$, whose trace
+    is the number of $a$ with $a=ah_1\cdots h_N$; the Abelian formula is the orthogonality of
+    characters. For the third item,
+    \begin{align}
+        K^{(i,hg)}                       & =K^{(i,h)}(\Id\otimes E^g),       &
+        \sum_{j'}U_g^{jj'}K^{(j',g^{-1}k)} & =(\Id\otimes E^{g^{-1}})K^{(j,k)},
+        \notag
+    \end{align}
+    because $U_gU_{a^{-1}}=U_{(ag^{-1})^{-1}}$. The two factors on the common bond cancel. For $h=1$
+    the matrices of the coupled tensor are block diagonal with blocks $\sum_jU_{a^{-1}}^{ij}A^j$, and
+    the state of each block is the state of $A$.
+\end{proof}

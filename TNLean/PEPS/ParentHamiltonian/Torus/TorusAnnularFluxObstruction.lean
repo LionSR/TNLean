@@ -8,10 +8,12 @@ module
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
 
 /-!
 # Closed-walk holonomy and annular obstructions to vacuum reduced density
@@ -53,38 +55,9 @@ namespace TNLean.PEPS
 
 section WilsonDensityObstruction
 
-private theorem normalized_gram_ne_of_left_action
-    {P Q : Type*} [Fintype P] [Fintype Q]
-    (M N : Matrix P Q ℂ) (L : Matrix P P ℂ)
-    (hM : M ≠ 0) (hLM : L * M = M) (hLN : L * N = 0) :
-    (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) ≠
-      (N * N.conjTranspose).trace⁻¹ • (N * N.conjTranspose) := by
-  have ht : (M * M.conjTranspose).trace ≠ 0 :=
-    mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM
-  intro he
-  have h := congrArg (fun K => L * K) he
-  rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc,
-    ← Matrix.mul_assoc, hLM, hLN, Matrix.zero_mul, smul_zero] at h
-  have hz := (smul_eq_zero.mp h).resolve_left (inv_ne_zero ht)
-  exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp hz)
-
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-
-omit [DecidableEq G] in
-private theorem cut_ne_zero
-    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
-      (regularSiteMap (a v))) (R : Finset V) (u : Edge Γ → G) :
-    regularPhysicalCutMatrix (regularTwistedSite a u) R ≠ 0 := by
-  intro hz
-  apply stateCoeff_regularTwistedSite_ne_zero_of_isGInjective a
-    (fun v => (ha v).toIsGInjective) u
-  funext σ
-  have h := congrFun (congrFun hz (fun v => σ v.val)) (fun v => σ v.val)
-  simpa only [regularPhysicalCutMatrix, assembleRegionσ_restrict,
-    Matrix.zero_apply, Pi.zero_apply] using h
 
 omit [DecidableEq G] in
 /-- Different conjugacy classes of holonomy on an actual observed closed
@@ -118,8 +91,8 @@ theorem regularPhysicalCutMatrix_normalized_reduced_ne_of_closedWalk_holonomy
     have h := mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
       (regularTwistedSite a v) R (Q C) _ (fun θ => hQ v θ C)
     simpa only [C, Option.some.injEq, ite_eq_right hc] using h
-  exact ⟨cut_ne_zero a ha R u, cut_ne_zero a ha R v,
-    normalized_gram_ne_of_left_action _ _ (Q C) (cut_ne_zero a ha R u) hu hv⟩
+  have hne := fun w : Edge Γ → G => regularPhysicalCutMatrix_regularTwistedSite_ne_zero a ha w R
+  exact ⟨hne u, hne v, normalized_gram_ne_of_left_action _ _ (Q C) (hne u) hu hv⟩
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]

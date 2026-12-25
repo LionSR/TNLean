@@ -105,21 +105,10 @@ private theorem leftFirstAnalysis_mul_synthesis (a b c : Λ) :
     Fus.analysis_mul_synthesis, Matrix.one_mul, Matrix.one_kronecker_one]
 
 private theorem leftSecondAnalysis_mul_synthesis (a b c : Λ) :
-    Fus.leftSecondAnalysis a b c * Fus.leftSecondSynthesis a b c = 1 := by
-  unfold leftSecondSynthesis leftSecondAnalysis
-  rw [Matrix.submatrix_mul_equiv _ _ _ (Fus.leftFirstStageEquiv a b c) _,
-    ← Matrix.blockDiagonal'_mul]
-  simp_rw [← Matrix.mul_kronecker_mul, Fus.analysis_mul_synthesis, Matrix.one_mul,
-    Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (e : Λ) → Matrix
-      (Fin (Fus.fusionMultiplicity a b e) ×
-        ((d : Λ) × (Fin (Fus.fusionMultiplicity e c d) × Fin (Fus.bondDim d))))
-      (Fin (Fus.fusionMultiplicity a b e) ×
-        ((d : Λ) × (Fin (Fus.fusionMultiplicity e c d) × Fin (Fus.bondDim d)))) ℂ)).submatrix
-          (Fus.leftFinalFlattenEquiv a b c).symm
-          (Fus.leftFinalFlattenEquiv a b c).symm = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+    Fus.leftSecondAnalysis a b c * Fus.leftSecondSynthesis a b c = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Fus.analysis_mul_synthesis, Matrix.one_mul,
+      Matrix.one_kronecker_one]
 
 private abbrev RightFirstStage (a b c : Λ) : Type u :=
   Fin (Fus.bondDim a) ×
@@ -206,18 +195,10 @@ private theorem rightFirstAnalysis_mul_synthesis (a b c : Λ) :
   rfl
 
 private theorem rightSecondAnalysis_mul_synthesis (a b c : Λ) :
-    Fus.rightSecondAnalysis a b c * Fus.rightSecondSynthesis a b c = 1 := by
-  unfold rightSecondSynthesis rightSecondAnalysis
-  rw [Matrix.submatrix_mul_equiv _ _ _ (Fus.rightFirstStageEquiv a b c) _,
-    ← Matrix.blockDiagonal'_mul]
-  simp_rw [← Matrix.mul_kronecker_mul, Fus.analysis_mul_synthesis, Matrix.one_mul,
-    Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal' (1 : (f : Λ) → Matrix
-    (Fin (Fus.fusionMultiplicity b c f) × ((d : Λ) ×
-      (Fin (Fus.fusionMultiplicity a f d) × Fin (Fus.bondDim d)))) _ ℂ)).submatrix
-        (Fus.rightFinalFlattenEquiv a b c).symm
-        (Fus.rightFinalFlattenEquiv a b c).symm = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+    Fus.rightSecondAnalysis a b c * Fus.rightSecondSynthesis a b c = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Fus.analysis_mul_synthesis, Matrix.one_mul,
+      Matrix.one_kronecker_one]
 
 private noncomputable def leftIntermediateLetter (a b c : Λ) (i l : α) :
     Matrix (Fus.LeftFirstStage a b c) (Fus.LeftFirstStage a b c) ℂ :=
@@ -245,16 +226,10 @@ private theorem leftIntermediateLetter_eq_sum (a b c : Λ) (i l : α) :
             Fus.tensor c (k, l) := by
   classical
   funext ⟨⟨e, μ, z⟩, x⟩ ⟨⟨e', μ', z'⟩, x'⟩
-  by_cases he : e = e'
-  · subst e'
-    by_cases hμ : μ = μ'
-    · subst μ'
-      simp [leftIntermediateLetter, leftFirstStageEquiv,
-        Matrix.blockDiagonal'_apply, Matrix.sum_apply]
-    · simp [leftIntermediateLetter, leftFirstStageEquiv,
-        Matrix.blockDiagonal'_apply, Matrix.sum_apply, hμ]
-  · simp [leftIntermediateLetter, leftFirstStageEquiv,
-      Matrix.blockDiagonal'_apply, Matrix.sum_apply, he]
+  obtain rfl | he := eq_or_ne e e'
+  · simp [leftIntermediateLetter, leftFirstStageEquiv, Matrix.sum_apply, Matrix.one_apply]
+  · simp [leftIntermediateLetter, leftFirstStageEquiv, Matrix.blockDiagonal'_apply_ne,
+      Matrix.sum_apply, he]
 
 private theorem leftTripleDirectSumLetter_eq_submatrix (a b c : Λ) (i l : α) :
     Fus.leftTripleDirectSumLetter a b c i l =
@@ -263,28 +238,9 @@ private theorem leftTripleDirectSumLetter_eq_submatrix (a b c : Λ) (i l : α) :
         (Fus.leftFinalFlattenEquiv a b c).symm := by
   classical
   funext ⟨d, ⟨⟨e, μ, ν⟩, z⟩⟩ ⟨d', ⟨⟨e', μ', ν'⟩, z'⟩⟩
-  by_cases hd : d = d'
-  · subst d'
-    by_cases he : e = e'
-    · subst e'
-      by_cases hμ : μ = μ'
-      · subst μ'
-        by_cases hν : ν = ν'
-        · subst ν'
-          simp [leftTripleDirectSumLetter, leftNaturalDirectSumLetter,
-            leftFinalFlattenEquiv, Matrix.blockDiagonal'_apply]
-        · simp [leftTripleDirectSumLetter, leftNaturalDirectSumLetter,
-            leftFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hν]
-      · simp [leftTripleDirectSumLetter, leftNaturalDirectSumLetter,
-          leftFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hμ]
-    · simp [leftTripleDirectSumLetter, leftNaturalDirectSumLetter,
-        leftFinalFlattenEquiv, Matrix.blockDiagonal'_apply, he]
-  · by_cases he : e = e'
-    · subst e'
-      simp [leftTripleDirectSumLetter, leftNaturalDirectSumLetter,
-        leftFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hd]
-    · simp [leftTripleDirectSumLetter, leftNaturalDirectSumLetter,
-        leftFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hd, he]
+  obtain rfl | hd := eq_or_ne d d' <;> obtain rfl | he := eq_or_ne e e' <;>
+    simp [leftTripleDirectSumLetter, leftNaturalDirectSumLetter, leftFinalFlattenEquiv,
+      Matrix.blockDiagonal'_apply, Matrix.one_apply, ← ite_and, and_comm, *]
 
 private noncomputable def rightIntermediateLetter (a b c : Λ) (i l : α) :
     Matrix (Fus.RightFirstStage a b c) (Fus.RightFirstStage a b c) ℂ :=
@@ -311,28 +267,9 @@ private theorem rightTripleDirectSumLetter_eq_submatrix (a b c : Λ) (i l : α) 
         (Fus.rightFinalFlattenEquiv a b c).symm := by
   classical
   funext ⟨d, ⟨⟨f, m, n⟩, z⟩⟩ ⟨d', ⟨⟨f', m', n'⟩, z'⟩⟩
-  by_cases hd : d = d'
-  · subst d'
-    by_cases hf : f = f'
-    · subst f'
-      by_cases hm : m = m'
-      · subst m'
-        by_cases hn : n = n'
-        · subst n'
-          simp [rightTripleDirectSumLetter, rightNaturalDirectSumLetter,
-            rightFinalFlattenEquiv, Matrix.blockDiagonal'_apply]
-        · simp [rightTripleDirectSumLetter, rightNaturalDirectSumLetter,
-            rightFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hn]
-      · simp [rightTripleDirectSumLetter, rightNaturalDirectSumLetter,
-          rightFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hm]
-    · simp [rightTripleDirectSumLetter, rightNaturalDirectSumLetter,
-        rightFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hf]
-  · by_cases hf : f = f'
-    · subst f'
-      simp [rightTripleDirectSumLetter, rightNaturalDirectSumLetter,
-        rightFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hd]
-    · simp [rightTripleDirectSumLetter, rightNaturalDirectSumLetter,
-        rightFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hd, hf]
+  obtain rfl | hd := eq_or_ne d d' <;> obtain rfl | hf := eq_or_ne f f' <;>
+    simp [rightTripleDirectSumLetter, rightNaturalDirectSumLetter, rightFinalFlattenEquiv,
+      Matrix.blockDiagonal'_apply, Matrix.one_apply, ← ite_and, and_comm, *]
 
 /-- The left-associated triple analysis followed by its synthesis is the
 identity on the full left fusion-coordinate space.
@@ -374,25 +311,13 @@ theorem finalBlockSelector_apply (d e : Λ) (x y : Fin (Fus.bondDim e)) :
       if h : d = e then if _ : h ▸ x = y then 1 else 0 else 0 := by
   classical
   simp only [finalBlockSelector, Finset.sum_mul]
-  calc
-    (∑ i : α, ∑ l : α, ∑ z : Fin (Fus.bondDim d),
-        Fus.blockLeftInverse ⟨d, z, z⟩ (i, l) * Fus.tensor e (i, l) x y) =
-        ∑ z : Fin (Fus.bondDim d), ∑ i : α, ∑ l : α,
-          Fus.blockLeftInverse ⟨d, z, z⟩ (i, l) * Fus.tensor e (i, l) x y := by
-      calc
-        _ = ∑ i : α, ∑ z : Fin (Fus.bondDim d), ∑ l : α,
-            Fus.blockLeftInverse ⟨d, z, z⟩ (i, l) * Fus.tensor e (i, l) x y := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          exact Finset.sum_comm
-        _ = _ := Finset.sum_comm
-    _ = if h : d = e then if _ : h ▸ x = y then 1 else 0 else 0 := by
-      by_cases h : d = e
-      · subst e
-        simp_rw [Fus.blockLeftInverse_apply d d]
-        simp
-      · simp_rw [Fus.blockLeftInverse_apply d e]
-        simp [h]
+  rw [Finset.sum_comm_cycle]
+  by_cases h : d = e
+  · subst e
+    simp_rw [Fus.blockLeftInverse_apply d d]
+    simp
+  · simp_rw [Fus.blockLeftInverse_apply d e]
+    simp [h]
 
 /-- Contracting a fixed-final-block selector with a labelled tensor gives the identity on the
 selected block and zero on every other block. -/
@@ -429,22 +354,8 @@ private theorem totalBlockSelector_sum (e : Λ) :
           (Fin (Fus.bondDim e)) ℂ)) = 1 := by
   classical
   simp only [totalBlockSelector, Finset.sum_smul]
-  calc
-    (∑ i : α, ∑ l : α, ∑ d : Λ,
-        Fus.finalBlockSelector d (i, l) • Fus.tensor e (i, l)) =
-        ∑ i : α, ∑ d : Λ, ∑ l : α,
-          Fus.finalBlockSelector d (i, l) • Fus.tensor e (i, l) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      exact Finset.sum_comm
-    _ = ∑ d : Λ, ∑ i : α, ∑ l : α,
-          Fus.finalBlockSelector d (i, l) • Fus.tensor e (i, l) :=
-      Finset.sum_comm
-    _ = ∑ d : Λ, if d = e then 1 else 0 := by
-      apply Finset.sum_congr rfl
-      intro d hd
-      exact Fus.finalBlockSelector_sum d e
-    _ = 1 := by simp
+  rw [Finset.sum_comm_cycle]
+  simp [Fus.finalBlockSelector_sum]
 
 /-- Contracting final-block letters with the total selector gives the identity, whatever the
 multiplicity spaces of the final blocks are. -/
@@ -462,6 +373,23 @@ private theorem totalBlockSelector_directSum {M : Λ → Type*} [∀ d, Decidabl
           (fun M => M x y) (Fus.totalBlockSelector_sum d)
     · simp [Matrix.blockDiagonal'_apply_eq, hmn]
   · simp [Matrix.blockDiagonal'_apply_ne, hde]
+
+/-- A factorization `T k = X k * S k * Y k` of all blocks passes to the reindexed block-diagonal
+matrices of the blocks `1 ⊗ T k`. -/
+private theorem submatrix_blockDiagonal'_one_kronecker_eq {P Q K : Type*} [Fintype Q]
+    [Finite K] [DecidableEq K] {L M N : K → Type*} [∀ k, Finite (L k)] [∀ k, DecidableEq (L k)]
+    [∀ k, Fintype (N k)] (e : P ≃ (k : K) × (L k × M k)) (f : Q ≃ (k : K) × (L k × N k))
+    {T : ∀ k, Matrix (M k) (M k) ℂ} {X : ∀ k, Matrix (M k) (N k) ℂ}
+    {S : ∀ k, Matrix (N k) (N k) ℂ} {Y : ∀ k, Matrix (N k) (M k) ℂ}
+    (h : ∀ k, T k = X k * S k * Y k) :
+    (Matrix.blockDiagonal' fun k => (1 : Matrix (L k) (L k) ℂ) ⊗ₖ T k).submatrix e e =
+      (Matrix.blockDiagonal' fun k => (1 : Matrix (L k) (L k) ℂ) ⊗ₖ X k).submatrix e f *
+        (Matrix.blockDiagonal' fun k => (1 : Matrix (L k) (L k) ℂ) ⊗ₖ S k).submatrix f f *
+          (Matrix.blockDiagonal' fun k => (1 : Matrix (L k) (L k) ℂ) ⊗ₖ Y k).submatrix f e := by
+  have := Fintype.ofFinite K
+  have := fun k ↦ Fintype.ofFinite (L k)
+  simp only [Matrix.submatrix_mul_equiv, ← Matrix.blockDiagonal'_mul, ← Matrix.mul_kronecker_mul,
+    Matrix.one_mul, h]
 
 /-- Every triple-product letter is reconstructed through the left-associated
 fusion support.
@@ -499,28 +427,9 @@ theorem tripleProductLetter_eq_left_reconstruction
   have hSecond : Fus.leftIntermediateLetter a b c i l =
       Fus.leftSecondSynthesis a b c * Fus.leftTripleDirectSumLetter a b c i l *
         Fus.leftSecondAnalysis a b c := by
-    have hBlock :
-        (Matrix.blockDiagonal' fun e =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity a b e))
-            (Fin (Fus.fusionMultiplicity a b e)) ℂ) ⊗ₖ
-              (∑ k : α, Fus.tensor e (i, k) ⊗ₖ Fus.tensor c (k, l))) =
-        (Matrix.blockDiagonal' fun e =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity a b e))
-            (Fin (Fus.fusionMultiplicity a b e)) ℂ) ⊗ₖ Fus.fusionSynthesis e c) *
-        Fus.leftNaturalDirectSumLetter a b c i l *
-        (Matrix.blockDiagonal' fun e =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity a b e))
-            (Fin (Fus.fusionMultiplicity a b e)) ℂ) ⊗ₖ Fus.fusionAnalysis e c) := by
-      unfold leftNaturalDirectSumLetter
-      rw [← Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_mul]
-      congr 1
-      funext e
-      rw [← Matrix.mul_kronecker_mul, Matrix.one_mul,
-        Fus.pairLetter_eq_synthesis_mul_directSum_mul_analysis e c i l,
-        ← Matrix.mul_kronecker_mul, Matrix.one_mul]
-    have hFinal := Fus.leftTripleDirectSumLetter_eq_submatrix a b c i l
-    unfold leftIntermediateLetter leftSecondSynthesis leftSecondAnalysis
-    rw [hFinal, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, ← hBlock]
+    rw [Fus.leftTripleDirectSumLetter_eq_submatrix]
+    exact submatrix_blockDiagonal'_one_kronecker_eq _ _ fun x =>
+      Fus.pairLetter_eq_synthesis_mul_directSum_mul_analysis x c i l
   rw [Fus.leftSynthesisFull_eq_stages, Fus.leftAnalysisFull_eq_stages,
     hFirst, hSecond]
   simp only [Matrix.mul_assoc]
@@ -558,16 +467,10 @@ theorem tripleProductLetter_eq_right_reconstruction
       ring_nf
     have hE : Fus.rightIntermediateLetter a b c i l = E := by
       funext ⟨x, ⟨f, m, z⟩⟩ ⟨x', ⟨f', m', z'⟩⟩
-      by_cases hf : f = f'
-      · subst f'
-        by_cases hm : m = m'
-        · subst m'
-          simp [E, rightIntermediateLetter, rightFirstStageEquiv,
-            Matrix.blockDiagonal'_apply, Matrix.sum_apply]
-        · simp [E, rightIntermediateLetter, rightFirstStageEquiv,
-            Matrix.blockDiagonal'_apply, Matrix.sum_apply, hm]
-      · simp [E, rightIntermediateLetter, rightFirstStageEquiv,
-          Matrix.blockDiagonal'_apply, Matrix.sum_apply, hf]
+      obtain rfl | hf := eq_or_ne f f'
+      · simp [E, rightIntermediateLetter, rightFirstStageEquiv, Matrix.sum_apply, Matrix.one_apply]
+      · simp [E, rightIntermediateLetter, rightFirstStageEquiv, Matrix.blockDiagonal'_apply_ne,
+          Matrix.sum_apply, hf]
     have hCore : P =
         ((1 : Matrix (Fin (Fus.bondDim a)) (Fin (Fus.bondDim a)) ℂ) ⊗ₖ
           Fus.fusionSynthesis b c) * E *
@@ -596,28 +499,9 @@ theorem tripleProductLetter_eq_right_reconstruction
   have hSecond : Fus.rightIntermediateLetter a b c i l =
       Fus.rightSecondSynthesis a b c * Fus.rightTripleDirectSumLetter a b c i l *
         Fus.rightSecondAnalysis a b c := by
-    have hBlock :
-        (Matrix.blockDiagonal' fun f =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity b c f))
-            (Fin (Fus.fusionMultiplicity b c f)) ℂ) ⊗ₖ
-              (∑ j : α, Fus.tensor a (i, j) ⊗ₖ Fus.tensor f (j, l))) =
-        (Matrix.blockDiagonal' fun f =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity b c f))
-            (Fin (Fus.fusionMultiplicity b c f)) ℂ) ⊗ₖ Fus.fusionSynthesis a f) *
-        Fus.rightNaturalDirectSumLetter a b c i l *
-        (Matrix.blockDiagonal' fun f =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity b c f))
-            (Fin (Fus.fusionMultiplicity b c f)) ℂ) ⊗ₖ Fus.fusionAnalysis a f) := by
-      unfold rightNaturalDirectSumLetter
-      rw [← Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_mul]
-      congr 1
-      funext f
-      rw [← Matrix.mul_kronecker_mul, Matrix.one_mul,
-        Fus.pairLetter_eq_synthesis_mul_directSum_mul_analysis a f i l,
-        ← Matrix.mul_kronecker_mul, Matrix.one_mul]
-    have hFinal := Fus.rightTripleDirectSumLetter_eq_submatrix a b c i l
-    unfold rightIntermediateLetter rightSecondSynthesis rightSecondAnalysis
-    rw [hFinal, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, ← hBlock]
+    rw [Fus.rightTripleDirectSumLetter_eq_submatrix]
+    exact submatrix_blockDiagonal'_one_kronecker_eq _ _ fun x =>
+      Fus.pairLetter_eq_synthesis_mul_directSum_mul_analysis a x i l
   rw [Fus.rightSynthesisFull_eq_stages, Fus.rightAnalysisFull_eq_stages,
     hFirst, hSecond]
   simp only [Matrix.mul_assoc]

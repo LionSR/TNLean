@@ -89,7 +89,7 @@ theorem weakHopfAverage_eq_sum {ι : Type*} (𝓡 : Coalgebra.Repr ℂ W.integra
         Matrix.toEuclideanLin (W.rep n (W.pullThrough (𝓡.right i))) := by
   rw [weakHopfAverage, W.averageMatrix_eq_sum 𝓡, map_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [Matrix.toEuclideanLin_mul, LinearEquiv.apply_symm_apply]
+  simp only [Matrix.toLpLin_mul_same, LinearEquiv.apply_symm_apply]
   rfl
 
 /-- The average of the identity is the represented unit,
@@ -472,7 +472,7 @@ theorem isSymmetricProjection_weakHopfAverage_starProjection {A : MPSTensor d D�
   rw [W.weakHopfAverage_starProjection_eq_rep_one_mul h hn]
   have hQ : (Matrix.toEuclideanLin (W.rep n 1)).IsSymmetricProjection :=
     ⟨by
-      rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul,
+      rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.toLpLin_mul_same,
         W.rep_one_mul_self hn],
       Matrix.isSymmetric_toEuclideanLin_iff.mpr (W.rep_one_isHermitian n)⟩
   have hP := Submodule.isSymmetricProjection_starProjection
@@ -559,7 +559,7 @@ theorem commute_one_sub_weakHopfAverage_mpoWithBoundary {A : MPSTensor d Dₐ}
     W.weakHopfAverage_starProjection_eq_rep_one_mul h hn]
   refine (Commute.one_left _).sub_left (Commute.mul_left ?_ (W.commute_starProjection_rep h hn x))
   rw [commute_iff_eq, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-    ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul, ← W.rep_mul hn, ← W.rep_mul hn,
+    ← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same, ← W.rep_mul hn, ← W.rep_mul hn,
     one_mul, mul_one]
 
 end MPOTensor.WeakHopfRepresentation

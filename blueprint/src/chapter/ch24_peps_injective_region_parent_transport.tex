@@ -1,21 +1,29 @@
+\begin{tntensors}
+    \tndeclare{F_1,F_n}{gate, yellow, down[heavy]}
+    \tndeclare{L_1,L_n}{gate, blue, up[heavy]}
+    \tndeclare{L_1^\dagger,L_n^\dagger}{gate, blue, down[heavy]}
+    \tndeclare{H}{gate, orange, wide=3, up[heavy], down[heavy]}
+\end{tntensors}
+
 \begin{definition}[Positive pullback through an injective region map]%
     \label{def:peps_injective_region_parent_transport}
     \lean{TNLean.PEPS.injectiveRegionParentTransport}
     \leanok
     \uses{def:peps_injective_vertex_coordinates}
-    Let $F_R$ be the product of injective site maps and let $L_R$ be the
-    product of their left inverses. For a positive virtual interaction $H$,
-    define
-    \[
-        \widetilde H_R=L_R^\dagger H L_R
-        +(I-F_RL_R)^\dagger(I-F_RL_R).
-    \]
+    Let $F_R$ be the product of the injective site maps $F_1,\ldots,F_n$ of a region~$R$, and let $L_R$ be the
+    product of their left inverses:
+    \begin{tnmath}
+        \[ L_RF_R=\tn{ L_1 & \cdots & L_n \\ F_1 & \cdots & F_n } = \tn{ | : heavy & \cdots & | : heavy } = I. \]
+    \end{tnmath}
+    For a positive virtual interaction $H$, define
+    \begin{tnmath}
+        \[ \widetilde H_R = \tn{ L_1^\dagger & \cdots & L_n^\dagger \\ H & & \\ L_1 & \cdots & L_n }
+            + (I-F_RL_R)^\dagger(I-F_RL_R), \qquad F_RL_R=\tn{ F_1 & \cdots & F_n \\ L_1 & \cdots & L_n }\,. \]
+    \end{tnmath}
     The second summand constrains a physical ground vector to the image
-    of the product site map. This is a regional consequence of the
-    inverse-adjoint deformation argument in
-    \cite[Section IV.C.1]{Cirac2021Matrix}. For rectangular site maps,
-    the bare printed interaction leaves unused physical directions in
-    its kernel; the correction is recorded in
+    of $F_R$. It is missing in the inverse-adjoint deformation of
+    \cite[Section IV.C.1]{Cirac2021Matrix}, which for rectangular site maps leaves
+    unused physical directions in the kernel
     \cite{gap:cpgsv21_injective_parent_reconstruction}.
 \end{definition}
 
@@ -35,9 +43,8 @@
     $HL_R\psi=0$ and $F_RL_R\psi=\psi$.
     In particular, if $\ker H$ is the genuine virtual regional bond
     space, then $\widetilde H_R$ is a parent interaction with kernel
-    $\mathcal G_R$. The site maps may be rectangular. The reconstruction
-    penalty acts on the entire region $R$; the assertion does not
-    establish locality of a sum of edge interactions.
+    $\mathcal G_R$. The site maps may be rectangular. The second summand
+    acts on the entire region~$R$.
 \end{lemma}
 
 \begin{proof}\leanok

@@ -81,6 +81,13 @@ $S_l$ satisfies $0\le S_l\le l\log q$ and $S_{2l}\le 2S_l$.
     The window $[i,i+l_0)$ consists of the $l_0$ sites between cuts $i$ and
     $i+l_0$, all of which satisfy~(\ref{eq:hastings_window_cut_entropy}) (omitting
     site $i-1$ of~\cite{Hastings2007AreaLaw}).
+    An interval of length $2l$ in the window and its two halves:
+    \begin{tnmath}
+        \[ \code[gap=.85]{ "$[i,i+l_0)$" : region, blue, label=below, pad=.6 \on (5,1)..(15,1) \\ : region, orange, label=none \on (7,1)..(9,1) \\
+                : region, orange, label=none \on (10,1)..(12,1) \\ \wire (1,1), (17,1) : gray \\ : point \at (x,1) \for x=1..17 \\
+                l : span, label=above \on (7,2)..(9,2) \\ l : span, label=above \on (10,2)..(12,2) \\
+                i : cut \on (4.5,.4)..(4.5,1.6) \\ a : cut \on (6.5,.4)..(6.5,1.6) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Bounds on the window entropy]

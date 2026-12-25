@@ -1,6 +1,13 @@
 \subsection{Finite prefixes and exact cyclic momentum}
 \label{sec:ground_state_finite_prefix}
 
+\begin{tntensors}
+    \tndeclare{A,\widetilde A}{mps, gray}
+    \tndeclare{B}{state, gray}                                      % a tensor of bond dimension one
+    \tndeclare{\iota}{matrix, taper-right}                          % the inclusion of a bond of dimension D in one of dimension K
+    \tndeclare{\iota^\dagger}{matrix, taper-left}
+\end{tntensors}
+
 \begin{lemma}[Periodic representation of an exactly invariant finite vector]
     \label{lem:periodic_finite_cyclic_representation}
     \lean{MPSTensor.exists_mpv_eq_of_cyclic_invariant,
@@ -37,19 +44,16 @@
         V^{(N)}(\widetilde A) & =V^{(N)}(A).
         \label{eq:periodic_uniform_bond_padding}
     \end{align}
-    The assertion excludes the empty word, whose trace is the
-    bond dimension.
+    At $N=0$ the traces are the bond dimensions.
 \end{lemma}
 \begin{proof}\leanok
-    For matrices $X,Y$ of dimension $D$,
-    $(X\oplus0_{K-D})(Y\oplus0_{K-D})=XY\oplus0_{K-D}$. Induction on
-    nonempty words gives
-    $\widetilde A^{\sigma_0}\cdots\widetilde A^{\sigma_{N-1}}
-        =A^{\sigma_0}\cdots A^{\sigma_{N-1}}\oplus0_{K-D}$, so
-    \begin{align}
-        \tr\bigl(\widetilde A^{\sigma_0}\cdots\widetilde A^{\sigma_{N-1}}\bigr)
-         & =\tr\bigl(A^{\sigma_0}\cdots A^{\sigma_{N-1}}\bigr).
-    \end{align}
+    Let $\iota:\C^D\to\C^K$ be the inclusion of the first $D$ coordinates. As $N>0$, every $\iota$ meets an
+    $\iota^\dagger$ on the ring, and $\iota^\dagger\iota=\Id$:
+    \begin{tnmath}
+        \[ \tn[trace]{ \widetilde A & \widetilde A & \cdots }
+            = \tn[trace]{ \iota & A & \iota^\dagger & \iota & A & \iota^\dagger & \cdots }
+            = \tn[trace]{ A & A & \cdots } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[One common bond size on the exact cyclic ground sector]
@@ -87,19 +91,14 @@
               ground space contains a nonzero vector fixed exactly by
               every cyclic translation.
     \end{enumerate}
-    An invariant ground line alone does not state the second condition:
-    translation can act on a line by a nontrivial root of unity.
-    Lemma~\ref{lem:seven_sector_concrete_interaction} shows that the second
-    condition does not follow from positive frustration-free uniqueness on
-    all permitted volumes $M\ge7$. The relation to the source's volume and
-    representation conventions is recorded in
+    The second condition is more than an invariant ground line, on which translation can act by a nontrivial
+    root of unity. By Lemma~\ref{lem:seven_sector_concrete_interaction} it does not follow from positive
+    frustration-free uniqueness on all permitted volumes $M\ge7$. For the conventions of the source see
     \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
 \end{lemma}
 \begin{proof}\leanok
-    The first condition supplies nonzero periodic trace vectors, and
-    trace cyclicity proves the second. Conversely use the preceding
-    common-size construction at the short volumes and the already
-    supplied eventual tensor at the long volumes.
+    The first condition gives nonzero periodic trace vectors, which are cyclic. Conversely use the common-size
+    construction at the short volumes and the eventual tensor at the long ones.
 \end{proof}
 
 \subsection{The normal product-state branch}
@@ -111,19 +110,18 @@
         MPSTensor.exists_mpv_ne_zero_of_bondOne,
         MPSTensor.mpvState_ne_zero_of_normal_bondOne}
     \leanok
-    For a bond-one tensor,
-    \begin{align}
-        V^{(M)}(B)_\sigma & =\prod_{j=1}^M B_{\sigma_j}.
-        \label{eq:spwc_bond_one_product_vector}
-    \end{align}
-    If one letter is nonzero, this vector is nonzero at every positive
-    length. In particular this holds for every normal bond-one tensor;
-    no finite-volume nonvanishing hypothesis is needed.
+    The periodic vector of a bond-one tensor is a product vector,
+    \begin{tnmath}
+        \begin{equation}
+            V^{(M)}(B) = \tn{ B & B & \cdots & B }. \label{eq:spwc_bond_one_product_vector}
+        \end{equation}
+    \end{tnmath}
+    If one letter is nonzero, it is nonzero at every positive
+    length. In particular this holds for every normal bond-one tensor.
 \end{lemma}
 \begin{proof}\leanok
-    The unique virtual index leaves one product in the trace expansion.
-    Choose the same nonzero letter at every physical site. Its product
-    is nonzero. Normality supplies such a letter.
+    The coefficient of the word that repeats a nonzero letter is a power of this letter. A normal tensor has a
+    nonzero letter.
 \end{proof}
 
 \begin{lemma}[Short ground vectors in the product-state branch]
@@ -133,29 +131,21 @@
     \leanok
     \uses{lem:spwc_bond_one_all_volume_nonvanishing,lem:local_mps_kernel_all_volumes,lem:periodic_finite_cyclic_representation}
     Suppose the normal tensor in the eventual fixed-state construction
-    has bond dimension one. Retain the derived inclusion of its
-    length-$L$ local MPS space in $\ker h$. Then its periodic
+    has bond dimension one, with its length-$L$ local MPS space contained in $\ker h$. Then its periodic
     vector is a nonzero zero-momentum ground vector at every positive
-    $M\geq L$, including the whole finite prefix. If each such
+    $M\geq L$. If each such
     Hamiltonian has a one-dimensional zero-energy space, the same
     bond-one tensor generates every one of these ground spaces.
-    No short representation or zero-momentum premise is supplied.
-    This treats the product-state branch only. In general the short
+    For larger bond dimension the short
     volumes need not have such a vector, by
     Lemma~\ref{lem:seven_sector_concrete_interaction}; see
     \cite{gap:spwc10_ground_state_dichotomy_quantifiers}.
 \end{lemma}
 \begin{proof}\leanok
-    The preceding lemma gives $V^{(M)}(B)\ne0$ for every $M>0$. Since
+    By the preceding lemma $V^{(M)}(B)\ne0$ for every $M>0$. Since
     $G_L(B)\subseteq\ker h$, Lemma~\ref{lem:local_mps_kernel_all_volumes}
-    gives $h_iV^{(M)}(B)=0$ for every cyclic translate, so
-    \begin{align}
-        H_MV^{(M)}(B) & =\sum_{i=0}^{M-1}h_iV^{(M)}(B)=0.
-    \end{align}
-    Cyclicity of the trace gives
-    $V^{(M)}(B)_{\sigma(\cdot+s)}=V^{(M)}(B)_\sigma$ for every shift $s$.
-    When $\dim\ker H_M=1$, the nonzero vector $V^{(M)}(B)$ spans the
-    kernel.
+    gives $h_iV^{(M)}(B)=0$ for every cyclic translate, so $H_MV^{(M)}(B)=0$. The vector is cyclic, and it spans
+    $\ker H_M$ if this space has dimension one.
 \end{proof}
 
 \begin{lemma}[Product-state completion from one prime-length ground vector]
@@ -167,9 +157,7 @@
     assume every permitted periodic Hamiltonian has a one-dimensional
     zero-energy space. If one prime $N\geq L+4$ has a nonzero
     bond-one MPS ground representation, then one bond-one tensor
-    generates all permitted positive-volume ground spaces, including
-    the entire finite prefix. The normal tensor and local-kernel
-    inclusion are derived rather than supplied.
+    generates all permitted positive-volume ground spaces.
 \end{lemma}
 \begin{proof}\leanok
     Apply the prime-length extraction, retaining its normality
@@ -227,9 +215,7 @@
     nonzero scalar multiple of the matrix indexed by its charge.
 \end{lemma}
 \begin{proof}\leanok
-    Each matrix row has one retained intermediate index.
-    Multiplying its two character values gives the displayed cocycle.
-    Induction on physical words records the accumulated exponent.
+    Each matrix row has one nonzero intermediate index, which gives the cocycle. Induct on words.
 \end{proof}
 
 \begin{lemma}[Full span at degree eight and vanishing trace at degree seven]
@@ -278,12 +264,9 @@
     word phase times an arbitrary function of the total charge.
 \end{lemma}
 \begin{proof}\leanok
-    Multiply the charged matrices and use the vanishing trace
-    at every nonzero charge. The two central phases cancel.
-    Given a function $g$ of the charge, the boundary matrix
-    $\sum_p g(p)D_p$ represents the asserted coefficient family.
-    Conversely every boundary matrix defines such a function by
-    its trace pairing with the charged matrices.
+    Multiply the charged matrices: the trace vanishes at every nonzero charge, and the two central phases cancel.
+    A function $g$ of the charge is represented by the boundary matrix $\sum_p g(p)D_p$. Conversely every
+    boundary matrix defines such a function by its trace pairing with the charged matrices.
 \end{proof}
 
 \begin{lemma}[Charge comparison across a cyclic cut]
@@ -405,29 +388,19 @@
     Weyl tensor. Its periodic Hamiltonian has zero kernel at
     length seven. At every length $N\ge8$, its kernel is exactly the
     line generated by its periodic trace vector, which is nonzero.
-    No open-chain intersection or global-space premise is supplied.
-    This statement concerns the main physical sector alone.
 \end{lemma}
 \begin{proof}\leanok
-    Contiguous-window induction over the one-step open intersections yields global boundary membership.
-    Cyclic translation preserves the local constraints, so the
-    translated vector also lies in the global boundary space. Apply
-    the cyclic closure theorem: at every length at least seven the constraint
-    space is the span of the periodic trace vector, which vanishes at length
-    seven because every word of seven letters is traceless. Finally transport the existing
-    equality between cyclic constraints and the parent-Hamiltonian kernel
-    to the Euclidean realization. The explicit central words prove
-    nonvanishing at every length at least eight.
+    By induction over the one-step open intersections a vector in the kernel lies in the boundary space of the
+    whole chain. So does its cyclic translate, which satisfies the same local constraints. By the cyclic closure
+    theorem the kernel is the span of the periodic trace vector. This vector vanishes at length seven, where
+    every word is traceless, and the central words show that it is nonzero at every length at least eight.
 \end{proof}
 
 \subsection{A fixed interaction with an exceptional short ground line}
 
-The following statements concern the permitted volumes $M\ge7$ and the
-ordinary site-independent periodic trace convention. They distinguish an
-all-volume representation from the eventual fixed-tensor conclusion in
-\cite[Theorem~5]{Sanz2010Quantum}. They make no assertion about a convention
-for interactions on fewer than seven sites or about general site-dependent
-matrix product representations.
+    The following statements concern the permitted volumes $M\ge7$ and
+    site-independent periodic trace vectors. They separate a representation at every volume from the eventual
+    one with a fixed tensor in \cite[Theorem~5]{Sanz2010Quantum}.
 
 \begin{definition}[The seven-site two-sector interaction]
     \label{def:seven_sector_interaction}
@@ -551,13 +524,8 @@ matrix product representations.
 \end{lemma}
 \begin{proof}
     \leanok
-    Choose $\zeta=\exp(2\pi i/5)$ and $q=\exp(2\pi i/7)$ and use the
-    two-sector interaction. The preceding kernel identities give the unique
-    nonzero lines. For the positive local terms,
-    \begin{align}
-        \sum_ih_iv=0 & \quad\Longleftrightarrow\quad h_iv=0\ \text{for every }i,
-    \end{align}
-    so each ground vector is killed by every local term. The seventh root has nontrivial
-    cyclic phase, while physical extension gives the eventual
-    bond-five tensor.
+    Take the two-sector interaction with $\zeta=\exp(2\pi i/5)$ and $q=\exp(2\pi i/7)$. The preceding kernel
+    identities give the unique nonzero lines, and for positive terms $\sum_ih_iv=0$ if and only if $h_iv=0$ for
+    every $i$. The seventh root has a nontrivial cyclic phase, and the Weyl tensor extended by zero is the
+    eventual bond-five tensor.
 \end{proof}

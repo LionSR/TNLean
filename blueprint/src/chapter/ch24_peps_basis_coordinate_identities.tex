@@ -2,6 +2,19 @@
 
 \subsection{Physical configurations and tensor coordinates}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3}{gate, gray}
+    \tndeclare{X_1,X_2,X_3}{gate, orange}
+    \tndeclare{B_1^\dagger,B_2^\dagger,B_3^\dagger}{gate, blue}
+    \tndeclare{A_n}{gate, gray}
+    \tndeclare{X_n}{gate, orange}
+    \tndeclare{B_n^\dagger}{gate, blue}
+    \tndeclare{M_W}{gate, gray, wide=4}
+    \tndeclare{M_U}{gate, orange, wide=4}
+    \tndeclare{M_V^\dagger}{gate, blue, wide=4}
+    \tndeclare{W}{gate, gray, wide=4}
+\end{tntensors}
+
 For $d\in\N$, write $[d]=\{0,\ldots,d-1\}$ (with $[0]=\varnothing$). With local dimensions $d_p\in\N$, the physical space $\bigotimes_{p\in P}\C^{d_p}$ of Definition~\ref{def:peps_family_physical_output} has the standard orthonormal basis indexed by the physical configurations $\mathcal X=\prod_{p\in P}[d_p]$.
 
 \begin{definition}[Physical configurations of a region]
@@ -19,39 +32,36 @@ For $d\in\N$, write $[d]=\{0,\ldots,d-1\}$ (with $[0]=\varnothing$). With local 
     \lean{Matrix.piKronecker_apply}
     \leanok
     For finite $P$, finite sets $I_p,J_p$, and matrices $A_p\in\C^{J_p\times I_p}$, the Kronecker product $A_P:=\bigotimes_{p\in P}A_p\in\C^{\prod_pJ_p\times\prod_pI_p}$ has matrix entries
-    \begin{align}
+    \begin{align*}
         (A_P)_{x,y}
          & =\prod_{p\in P}(A_p)_{x_p,y_p}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    This is the definition of the Kronecker product of a finite family of matrices.
+    This defines the Kronecker product of a finite family of matrices.
 \end{proof}
 
 These are the tensor-coordinate identities used in
-\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
-\texttt{04-compression.tex}, lines 137--151, 233--267, 383--450 and
-565--588.
+\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, in lines 137--151,
+233--267, 383--450 and 565--588 of \texttt{04-compression.tex}.
 
 \begin{lemma}[Matrix entries of party restrictions]
     \label{thm:peps_actual_party_word_entries}
     \lean{QuantumCircuit.Party.PartyCircuit.op_eq_piKronecker_partyOp}
     \leanok
     \uses{thm:peps_party_restriction}
-    Let $P$ be finite, and let $W:\mathcal H_a\to\mathcal H_z$ be a source-free composition from a system with configurations $y\in\prod_{p\in P}I_p$ to a system with configurations $x\in\prod_{p\in P}J_p$. In configuration coordinates,
-    \begin{align}
-        W_{x,y}
-         & =\prod_{p\in P}
-        \bigl(W|_{\{p\}}\bigr)_{x_p,y_p}.
-        \label{eq:peps_actual_party_word_entries}
-    \end{align}
+    Let $P$ be finite, and let $W:\mathcal H_a\to\mathcal H_z$ be a source-free composition from a system with configurations $y\in\prod_{p\in P}I_p$ to a system with configurations $x\in\prod_{p\in P}J_p$. In configuration coordinates, with $P=\{1,\dots,n\}$,
+    \begin{tnmath}
+        \begin{equation} \tn{ W : up={x_1,x_2,,x_n}, down={y_1,y_2,,y_n} & & & } = \tn{ W|_{\{1\}} : gate, gray, wide=1, up=x_1, down=y_1 & W|_{\{2\}} : gate, gray, wide=1, up=x_2, down=y_2 & \cdots & W|_{\{n\}} : gate, gray, wide=1, up=x_n, down=y_n }\,.
+            \label{eq:peps_actual_party_word_entries} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_basis_party_map_entries}
-    Since $W$ has no sources, it is the Kronecker product of its party restrictions $W|_{\{p\}}$, and Lemma~\ref{thm:peps_basis_party_map_entries} yields~(\ref{eq:peps_actual_party_word_entries}).
+    Without sources nothing joins the parties, so $W$ is the Kronecker product of its restrictions $W|_{\{p\}}$; use Lemma~\ref{thm:peps_basis_party_map_entries}.
 \end{proof}
 
 \begin{lemma}[Mixed matrices of three source-free compositions]
@@ -60,16 +70,15 @@ These are the tensor-coordinate identities used in
     \leanok
     \uses{def:peps_dependent_physical_product,thm:peps_party_restriction}
     In the setting of Lemma~\ref{thm:peps_actual_party_word_entries}, let $W,V:\mathcal H_a\to\mathcal H_z$ and $U:\mathcal H_a\to\mathcal H_a$ be source-free compositions with matrices $M_W,M_V,M_U$ in configuration coordinates, and let $A_p,B_p,X_p$ be the matrices of $W|_{\{p\}},V|_{\{p\}},U|_{\{p\}}$. Then
-    \begin{align}
-        M_W M_U M_V^\dagger
-         & =\bigotimes_{p\in P}(A_pX_pB_p^\dagger).
-        \label{eq:peps_actual_party_mixed_matrix}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ M_W & & & \\ M_U & & & \\ M_V^\dagger & & & } = \tn{ A_1 & A_2 & \cdots & A_n \\ X_1 & X_2 & \cdots & X_n \\ B_1^\dagger & B_2^\dagger & \cdots & B_n^\dagger }\,.
+            \label{eq:peps_actual_party_mixed_matrix} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_actual_party_word_entries,thm:peps_party_product_conjugation}
-    Combining~(\ref{eq:peps_actual_party_word_entries}) for $W,U,V$ with Lemma~\ref{thm:peps_party_product_conjugation} gives~(\ref{eq:peps_actual_party_mixed_matrix}).
+    Use~(\ref{eq:peps_actual_party_word_entries}) for $W$, $U$, $V$ and Lemma~\ref{thm:peps_party_product_conjugation}.
 \end{proof}
 
 These are auxiliary identities for

@@ -1,4 +1,10 @@
 \section{The fourth-root rank bound and sequential approximation}
+\begin{tntensors}
+    \tndeclare{P_1}{gate, yellow}
+    \tndeclare{P_2}{gate, yellow, wide=2}
+    \tndeclare{P_3}{gate, yellow, wide=3}
+    \tndeclare{\Omega}{state, gray, wide=4}
+\end{tntensors}
 
 \begin{definition}[Uniform logarithmic coefficients]
     \label{def:aklv_accuracy_log_coefficients}
@@ -95,7 +101,7 @@
     \uses{thm:aklv_accuracy_rank_log,thm:aklv_accuracy_two_degree_regimes,thm:aklv_quadratic_degree_log_rank,thm:aklv_initial_log_rank_scale}
     In the accuracy-dependent argument of \cite[Section~7]{Arad2013AreaLaw},
     for $q\ge2$, $A\ge1$, $0<g\le1$ and $0<\rho\le1$, use
-    $s_0=\lceil Au^2/g\rceil$ and the actual common rank budget $B$.
+    $s_0=\lceil Au^2/g\rceil$ and the common rank budget $B$.
     Then
     \begin{align*}
         \log B & \le10001\log D_0+
@@ -144,8 +150,8 @@
         (v+\log(z+1))\right],\notag                      \\
         \log B   & \le 11C(A)\frac{v^3+v^2w}{g}z.
     \end{align*}
-    These are numerical rank estimates.  They do not assert that the AGSP
-    shrinking--rank inequality holds at the smaller width $s_0$.
+    These estimates are numerical; the shrinking--rank inequality of the
+    projectors is not claimed at the smaller width $s_0$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -199,7 +205,7 @@
     its base and hence larger than $x$.
 \end{proof}
 
-\begin{lemma}[Sharp actual approximants at every physical cut]
+\begin{lemma}[Sharp approximants at every physical cut]
     \label{thm:aklv_sharp_physical_per_cut}
     \lean{TNLean.MPS.AreaLaw.aklv_chain_dimension_and_gap_bounds,
         TNLean.MPS.AreaLaw.exists_aklv_sharp_physical_per_cut_approximation}
@@ -210,10 +216,9 @@
     supported positive contractions, at energy $\mu$, with positive
     rank-one projector gap $g$ and $\mu+g$ in its spectrum.
     Then $q\ge2$ and $g\le1$. For every $0<\rho\le1$ and every cut,
-    the actual filter image or exact boundary alternative has squared
+    the filter image or exact boundary alternative has squared
     error at most $\rho$, overlap with $\Omega$ at least $1-\rho/2$,
-    rank at most $B$, and the preceding logarithmic rank bound. No fitting
-    window or upper-gap bound is assumed. In particular,
+    rank at most $B$, and the preceding logarithmic rank bound. In particular,
     \begin{align*}
         \log B\le 11C(A)\frac{u^3}{g}\log\frac{128}{\rho}.
     \end{align*}
@@ -223,7 +228,7 @@
     The two distinct spectral values force $q\ge2$ and a nonempty chain.
     An endpoint unitary orthogonalizes the unique ground vector while
     changing the energy by at most one, giving $g\le1$.
-    Apply the actual accuracy-window construction and its uniform rank
+    Apply the accuracy-window construction and its uniform rank
     comparison. The failed-window case retains the ground vector itself.
     For unit vectors,
     $1-\operatorname{Re}\langle y,\Omega\rangle
@@ -254,7 +259,7 @@
     \end{align*}
     Here $D$ is the same explicit AKLV rank budget as in
     Lemma~\ref{thm:aklv_sharp_physical_per_cut}; in particular, $y$ is
-    either the exact ground vector or an actual filtered output.
+    either the exact ground vector or a filtered output.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -281,14 +286,17 @@
     marginal dimension, its discarded mass is zero.
 \end{proof}
 
-\begin{definition}[The actual sequential spectral approximant]
+\begin{definition}[The sequential spectral approximant]
     \label{def:aklv_sequential_spectral_approximant}
     \lean{TNLean.MPS.AreaLaw.aklvSpectralTruncation,
         TNLean.MPS.AreaLaw.aklvNormalizedSpectralTruncation}
     \leanok
     Let $P_k$ be the projection onto the $D$ leading eigenvectors of
     the left marginal of $\Omega$. Apply their lifted projections in
-    the order $L-1,L-2,\ldots,1$, obtaining $\Phi_0$.
+    the order $L-1,L-2,\ldots,1$, obtaining $\Phi_0$. For $L=4$,
+    \begin{tnmath}
+        \[ \Phi_0 = \tn[upward]{ P_1 & & & \\ P_2 & & & \\ P_3 & & & \\ \Omega & & & } . \]
+    \end{tnmath}
     Put $\Phi=\Phi_0/\|\Phi_0\|$ when $\Phi_0\ne0$.
 \end{definition}
 
@@ -304,7 +312,7 @@
         \rho & =\frac{\epsilon^2}{16(L+1)},       &
         z    & =\log\frac{2048(L+1)}{\epsilon^2}, & D & =B.
     \end{align*}
-    The actual vector $\Phi_0$ is nonzero, and its normalization is an
+    The vector $\Phi_0$ is nonzero, and its normalization is an
     open-boundary matrix product state of bond dimension at most $D$,
     with $\|\Phi-\Omega\|\le\epsilon$. Moreover
     \begin{align*}
@@ -314,8 +322,7 @@
         \log D\le 11C\frac{u^3}{g}z
         =11C\frac{u^3}{g}\log\frac{2048(L+1)}{\epsilon^2}.
     \end{align*}
-    The constants precede the chain, gap and accuracy. The actual
-    excited spectral value is retained among the physical hypotheses.
+    The constants do not depend on the chain, the gap or the accuracy.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -324,7 +331,7 @@
     $\|\Phi_0-\Omega\|^2\le(L-1)\rho\le\epsilon^2/16$.
     Thus $\Phi_0\ne0$, and normalization at most doubles its distance
     to the unit vector $\Omega$. The same ordered product has every
-    internal cut rank at most $D$ and hence an actual matrix product
+    internal cut rank at most $D$ and hence a matrix product
     representation. Its scalar normalization preserves that bound.
 \end{proof}
 

@@ -166,56 +166,35 @@ theorem exists_species_eq_pvbsMultiConjecturedGap (q : Fin n → ℂ) (hn : 0 < 
 
 /-! ### Section 2: Exact pair-projector Cauchy--Schwarz bound and cyclic transitions -/
 
-private theorem norm_sub_sq_complex (u v : ℂ) :
-    ‖u - v‖ ^ 2 = ‖u‖ ^ 2 - 2 * (star u * v).re + ‖v‖ ^ 2 := by
-  have h := norm_sub_sq_real u v
-  have hin : @inner ℝ ℂ _ u v = (star u * v).re := by rw [Complex.inner, mul_comm]; rfl
-  linarith only [h, hin]
-
 /-- Exact pair-projector Cauchy--Schwarz lower bound: for `0 ≤ l < 1`, `‖z‖ ≤ l`, and `x, y : ℂ`,
 `((1 - l) / (1 + l²)) ‖x‖² - (l(1 - l) / (1 + l²)) ‖y‖² ≤ ‖x - z y‖² / (1 + ‖z‖²)`. -/
 theorem pvbsPair_cauchySchwarz_le {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l < 1) {z : ℂ} (hz : ‖z‖ ≤ l)
     (x y : ℂ) :
     ((1 - l) / (1 + l ^ 2)) * ‖x‖ ^ 2 - (l * (1 - l) / (1 + l ^ 2)) * ‖y‖ ^ 2 ≤
       ‖x - z * y‖ ^ 2 / (1 + ‖z‖ ^ 2) := by
-  set r : ℝ := ‖z‖; have hr0 : 0 ≤ r := norm_nonneg z
-  have h1r : 0 < 1 + r ^ 2 := by positivity
-  have h1l : 0 < 1 + l ^ 2 := by positivity
-  by_cases hlz : l = 0
-  · subst hlz; have hz0 : z = 0 := norm_eq_zero.mp (le_antisymm hz hr0); simp [hz0, r]
-  · have hlp : 0 < l := lt_of_le_of_ne hl0 (Ne.symm hlz)
-    set A : ℝ := (1 - l) / (1 + l ^ 2); set B : ℝ := l * (1 - l) / (1 + l ^ 2)
-    set c₁ : ℝ := 1 - (1 + r ^ 2) * A; set c₂ : ℝ := r ^ 2 + (1 + r ^ 2) * B
-    have hc₁_eq : (1 + l ^ 2) * c₁ = l * (1 + r ^ 2) + (l ^ 2 - r ^ 2) := by
-      dsimp only [c₁, A]; field_simp [h1l.ne']; ring
-    have hc₁_pos : 0 < c₁ := by
-      have : 0 < (1 + l ^ 2) * c₁ := by rw [hc₁_eq]; nlinarith only [hl0, hz, hr0, hlp]
-      nlinarith only [this]
-    have hdisc_eq : (1 + l ^ 2) ^ 2 * (c₁ * c₂ - r ^ 2) =
-        (1 - l ^ 2) * (l ^ 2 - r ^ 2) * (1 + r ^ 2) := by
-      dsimp only [c₁, c₂, A, B]; field_simp [h1l.ne']; ring
-    have hdisc : 0 ≤ c₁ * c₂ - r ^ 2 := by
-      have : 0 ≤ (1 + l ^ 2) ^ 2 * (c₁ * c₂ - r ^ 2) := by
-        rw [hdisc_eq]; exact mul_nonneg (mul_nonneg (by nlinarith only [hl0,
-          hl1]) (by nlinarith only [hl0, hz, hr0])) h1r.le
-      nlinarith only [sq_pos_of_pos h1l, h1l, this]
-    have hsq : 0 ≤ ‖(c₁ : ℂ) * x - z * y‖ ^ 2 + (c₁ * c₂ - r ^ 2) * ‖y‖ ^ 2 :=
-      add_nonneg (sq_nonneg _) (mul_nonneg hdisc (sq_nonneg _))
-    have hexp : ‖(c₁ : ℂ) * x - z * y‖ ^ 2 + (c₁ * c₂ - r ^ 2) * ‖y‖ ^ 2 =
-        c₁ * (c₁ * ‖x‖ ^ 2 - 2 * (star x * (z * y)).re + c₂ * ‖y‖ ^ 2) := by
-      have hre : (star ((c₁ : ℂ) * x) * (z * y)).re = c₁ * (star x * (z * y)).re := by
-        rw [star_mul, RCLike.star_def, Complex.conj_ofReal, mul_comm (starRingEnd ℂ x),
-          mul_assoc, Complex.re_ofReal_mul]
-      rw [norm_sub_sq_complex, norm_mul, Complex.norm_real, Real.norm_of_nonneg hc₁_pos.le,
-        norm_mul, hre]
-      change (c₁ * ‖x‖) ^ 2 - 2 * (c₁ * (star x * (z * y)).re) + (r * ‖y‖) ^ 2 +
-        (c₁ * c₂ - r ^ 2) * ‖y‖ ^ 2 = _; ring
-    have hquad : 0 ≤ c₁ * ‖x‖ ^ 2 - 2 * (star x * (z * y)).re + c₂ * ‖y‖ ^ 2 := by
-      rw [hexp] at hsq; nlinarith only [hc₁_pos, hsq]
-    rw [le_div_iff₀ h1r, norm_sub_sq_complex, norm_mul]
-    change (A * ‖x‖ ^ 2 - B * ‖y‖ ^ 2) * (1 + r ^ 2) ≤
-      ‖x‖ ^ 2 - 2 * (star x * (z * y)).re + (r * ‖y‖) ^ 2
-    dsimp only [c₁, c₂] at hquad; nlinarith only [hquad]
+  have hr0 := norm_nonneg z
+  have htri : (‖x‖ - ‖z‖ * ‖y‖) ^ 2 ≤ ‖x - z * y‖ ^ 2 := by
+    rw [← norm_mul]
+    exact sq_le_sq.mpr ((abs_norm_sub_norm_le x _).trans_eq (abs_norm _).symm)
+  refine le_trans ?_ (div_le_div_of_nonneg_right htri (by positivity))
+  rw [show ((1 - l) / (1 + l ^ 2)) * ‖x‖ ^ 2 - (l * (1 - l) / (1 + l ^ 2)) * ‖y‖ ^ 2 =
+    (1 - l) * (‖x‖ ^ 2 - l * ‖y‖ ^ 2) / (1 + l ^ 2) by ring,
+    div_le_div_iff₀ (by positivity) (by positivity)]
+  generalize ‖z‖ = r at *
+  generalize ‖x‖ = X at *
+  generalize ‖y‖ = Y at *
+  obtain rfl | hlp := hl0.eq_or_lt
+  · obtain rfl := le_antisymm hz hr0; simp
+  -- The difference of the two sides, times its coefficient `a` of `X²`, is a sum of squares.
+  set a : ℝ := l * (1 + r ^ 2) + (l ^ 2 - r ^ 2) with ha
+  have hrl : 0 ≤ l ^ 2 - r ^ 2 := by nlinarith only [hz, hr0]
+  have hapos : 0 < a := by positivity
+  have hl2 : 0 ≤ 1 - l ^ 2 := by nlinarith only [hl0, hl1]
+  have hsum : a * ((X - r * Y) ^ 2 * (1 + l ^ 2) - (1 - l) * (X ^ 2 - l * Y ^ 2) * (1 + r ^ 2)) =
+      (a * X - (1 + l ^ 2) * r * Y) ^ 2 +
+        (1 - l ^ 2) * (l ^ 2 - r ^ 2) * (1 + r ^ 2) * Y ^ 2 := by
+    rw [ha]; ring
+  exact sub_nonneg.mp (nonneg_of_mul_nonneg_right (hsum ▸ by positivity) hapos)
 
 /-- On any cyclic Boolean word `f : Fin N → Bool` (`N ≥ 1`), the number of `false → true` cyclic
 transitions equals the number of `true → false` cyclic transitions. -/
@@ -317,7 +296,7 @@ private theorem re_inner_ring_term_eq_norm_sq {q : Fin n → ℂ} {η : Fin n �
   have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr hP.isSelfAdjoint
   have hid : toEuclideanLin ((Hring q η N).term k) (toEuclideanLin ((Hring q η N).term k) v) =
       toEuclideanLin ((Hring q η N).term k) v := by
-    rw [← LinearMap.comp_apply, ← Matrix.toEuclideanLin_mul, hP.isIdempotentElem.eq]
+    rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hP.isIdempotentElem.eq]
   have hinner : ⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ =
       ⟪toEuclideanLin ((Hring q η N).term k) v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ :=
     (by rw [hid] : ⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ =

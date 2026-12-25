@@ -1,0 +1,69 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\input{command}
+
+\title{The Two-Dimensional Gap Bound of Schuch--P\'erez-Garc{\'\i}a--Cirac: Unstated Conditions}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The source statements}
+
+arXiv:1010.3732 (\path{Papers/1010.3732/paper_v3.tex}, lines~1412--1437 and
+2923--2950) considers a Hamiltonian $H=\sum_ih_i$ of $2\times2$ plaquette terms
+on the square lattice with ``$h_i\ge\mathbf 1$'' and
+\begin{align}
+    h_ih_j+h_jh_i\ge-\tfrac18(1-\Delta_{ij})(h_i+h_j),
+    \label{eq:spc11_anticommutator}
+\end{align}
+where $\Delta_{ij}$ is $\Delta_a$ for direct and $\Delta_d$ for diagonal
+neighbours, and concludes a gap $(\Delta_a+\Delta_d)/2$. Lines~2951--3022 show
+that for projections (\ref{eq:spc11_anticommutator}) survives the deformation by
+$Q^{-1}\otimes\cdots\otimes Q^{-1}$ with $\Delta_{ij}$ replaced by
+\begin{align}
+    \mu^a\Delta_{ij}+1+7\mu^a-8\mu^{a+b},
+    \qquad \mu=\lambda_{\min}(Q)^{-2},
+    \label{eq:spc11_deformed_constant}
+\end{align}
+where $b$ is the number of common sites and $a$ the number of remaining sites
+of each term.
+
+\section{Two conditions to add}
+
+\textbf{The terms.} The terms have a nonzero kernel, so $h_i\ge\mathbf 1$ is
+meant on the orthogonal complement of the kernel. The condition used in the
+proof is $h_i^2\ge h_i$.
+
+\textbf{The constants.} The first step for (\ref{eq:spc11_deformed_constant})
+replaces $\Lambda_C^{-2}$ by $\mu^{-a}\mathbf 1$ in a term with the coefficient
+$1-\Delta_{ij}+8(\mu^b-1)$. This needs a nonnegative coefficient, which
+$\Delta_{ij}\le1$ ensures. Without a condition the bound fails. Let $h_i=h_j$ be
+the projection onto $\ket0$ at the one common site of two diagonal neighbours.
+Then (\ref{eq:spc11_anticommutator}) holds with $\Delta_{ij}=9$. Let
+$Q=\operatorname{diag}(1,\mu^{-1/2})$. In the state $\ket0$ at every site the
+left side of the deformed inequality is $2$, and the bound asserts that it is at
+least $2\mu^3(2-\mu)$. This is false for $\mu=1.1$. Nothing is lost by the
+condition, because (\ref{eq:spc11_anticommutator}) with $\Delta_{ij}>1$ implies
+the same inequality with $\Delta_{ij}=1$.
+
+\section{Verdict}
+
+With $h_i^2\ge h_i$ and $\Delta_a,\Delta_d\le1$ the assertions hold on every
+torus of width and height at least three, where a plaquette has four direct and
+four diagonal neighbours. For commuting projections the gap bound is
+$1+4\mu^2(1+\mu-2\mu^2)$, and it is positive for $\lambda_{\min}(Q)\ge0.967$ and
+$Q\le\mathbf 1$, as printed.\footnote{Results:
+    \leanid{TNLean.PEPS.torusPlaquette_gap_of_anticommutator},
+    \leanid{TNLean.PEPS.anticommutator_place_deform_nonneg},
+    \leanid{TNLean.PEPS.torusPlaquette_gap_deform},
+    \leanid{TNLean.PEPS.commutingPlaquetteGap_pos} and
+    \leanid{TNLean.PEPS.torusParent_deform_gap}.}
+
+\end{document}

@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.ManyBody.Entropy.Filter.OutputCovariance
-import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Natural coordinates for physical interval operators
@@ -681,7 +681,7 @@ theorem exists_native_interval_slice_of_mpo_approximation {N q l r D : ℕ}
         from hread).injective
     rw [← hcore]
     change ‖(P - MPOTensor.traceChainOperator Aglobal 1).submatrix insert insert‖ ≤ xi
-    exact (Matrix.l2_opNorm_principal_submatrix_le _ _ hinj).trans herr
+    exact (Matrix.l2_opNorm_submatrix_le_of_injective _ hinj hinj).trans herr
   exact
     let Z := MPOTensor.traceChainOperator Acore C0
     let hZ : Z.IsHermitian :=

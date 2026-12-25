@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.KitaevChain.Bosonic
 public import TNLean.MPS.Examples.KitaevChain.GradedMPS
 public import TNLean.MPS.Examples.KitaevChain.KitaevOpenMajorana
+public import TNLean.MPS.Examples.KitaevChain.KitaevRing
 
 /-!
 # Kitaev chain
@@ -33,4 +34,6 @@ settings:
   edge modes inducing parity-switching ground-space isomorphisms, Hadamard diagonalization,
   the two-dimensional parity-split ground space, the unitary open-boundary MPS bridge to
   `kitaevTensor`, and the exact uniform spectral gap `Δ = 2`.
+* `TNLean.MPS.Examples.KitaevChain.KitaevRing` : the paired state on a ring and the order of the
+  fermions.
 -/

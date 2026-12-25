@@ -1,8 +1,20 @@
 \section{Transfer under physical blocking}\label{sec:blocking_transport}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A^{[p]}}{mps, gray, up[heavy]}
+    \tndeclare{C}{mps, blue, bond[blue]}
+    \tndeclare{U}{matrix, taper-left, left[blue]}               % a coisometry, from D to n
+    \tndeclare{U^\dagger}{matrix, taper-right, right[blue]}
+\end{tntensors}
+
 For a tensor $A=(A^i)_{i=0}^{d-1}$ and a block length $p$, write
 $A^{[p]}$ for the tensor whose physical matrices are the consecutive products
-$A^{i_1}\cdots A^{i_p}$. We distinguish the number $N$ of blocked sites from
+$A^{i_1}\cdots A^{i_p}$:
+\begin{tnmath}
+    \[ \tn{ A^{[p]} } = \tn{ A & A & \cdots & A \\ "$p$ sites" : brace, below \on (1,1)..(4,1) } \]
+\end{tnmath}
+We distinguish the number $N$ of blocked sites from
 the number $Np$ of original sites.
 
 \begin{definition}[Blocked configuration isometry]
@@ -11,15 +23,14 @@ the number $Np$ of original sites.
     \lean{MPSTensor.blockedConfigLinearIsometryEquiv_apply_apply}
     \lean{MPSTensor.blockedConfigLinearIsometryEquiv_symm_apply_apply}
     \leanok
-    Grouping each consecutive $p$-tuple of physical indices defines a canonical
-    computational-basis unitary satisfying
+    Reading $J_k=(i_{(k-1)p+1},\ldots,i_{kp})$ as $p$ consecutive physical indices defines the
+    unitary
     \begin{align}
         W_{N,p} & :\ell^2\!\left(\Fin{d^p}^{N}\right)
-        \longrightarrow\ell^2\!\left(\Fin{d}^{Np}\right).
+        \longrightarrow\ell^2\!\left(\Fin{d}^{Np}\right),
+        \qquad W_{N,p}\ket{J_1,\ldots,J_N}=\ket{i_1,\ldots,i_{Np}}.
         \label{eq:blocked_configuration_isometry}
     \end{align}
-    Its forward and inverse coordinate formulas are the corresponding
-    reindexings by the blocked-configuration equivalence and its inverse.
 \end{definition}
 
 \begin{lemma}[Boundary-map transfer under blocking]
@@ -28,8 +39,7 @@ the number $Np$ of original sites.
     \lean{MPSTensor.blockedConfigLinearIsometryEquiv_groundSpaceMapES}
     \leanok
     \uses{def:blocked_configuration_isometry,def:blocked_tensor,def:ground_space_map,def:ground_space_map_es}
-    For every $x\in\ell^2(\Fin{D}\times\Fin{D})$, the Euclidean boundary maps
-    intertwine with the blocked-configuration isometry:
+    For every $x\in\ell^2(\Fin{D}\times\Fin{D})$,
     \begin{align}
         W_{N,p}\Gamma_N^{\mathrm{ES},A^{[p]}}(x)
          & =\Gamma_{Np}^{\mathrm{ES},A}(x).
@@ -41,17 +51,13 @@ the number $Np$ of original sites.
     \leanok
     \uses{lem:eval_word_block,lem:ground_space_map_apply,thm:ground_space_map_es_frobenius}
     For a blocked configuration $J=(J_1,\ldots,J_N)$, its flattened word
-    $\sigma$, and a boundary matrix $X\in\MN{D}$, blocked-word evaluation gives
-    \begin{align}
-        (A^{[p]})^{J}
-         & =A^{\sigma_1}\cdots A^{\sigma_{Np}},
-        \label{eq:blocked_word_flattening}                        \\
-        \Gamma_N^{A^{[p]}}(X)(J)
-         & =\tr\!\left(A^{\sigma_1}\cdots A^{\sigma_{Np}}X\right)
-        =\Gamma_{Np}^{A}(X)(\sigma).
-        \label{eq:blocked_boundary_map_transport_coefficients}
-    \end{align}
-    Applying the Frobenius correspondence formula to the coefficient identity yields
+    $\sigma$, and a boundary matrix $X\in\MN{D}$,
+    \begin{tnmath}
+        \[ \Gamma_N^{A^{[p]}}(X)(J) = \tn[trace]{ A^{[p]} : up=J_1 & \cdots & A^{[p]} : up=J_N & X }
+            = \tn[trace]{ A : up=\sigma_1 & A : up=\sigma_2 & \cdots & A : up=\sigma_{Np} & X }
+            = \Gamma_{Np}^{A}(X)(\sigma). \]
+    \end{tnmath}
+    The Frobenius correspondence turns this into
     (\ref{eq:blocked_boundary_map_transport}).
 \end{proof}
 
@@ -61,32 +67,29 @@ the number $Np$ of original sites.
     \leanok
     \uses{def:ground_space_parent}
     Let $A=(A^i)$ and $C=(C^i)$ have the same physical alphabet, and suppose
-    there is a coisometry $U:\C^D\to\C^n$ such that
-    $UU^\dagger=I_n$ and $A^i=U^\dagger C^iU$ for every $i$. Then, for every
-    $L\geq1$,
+    that a coisometry $U:\C^D\to\C^n$ satisfies
+    \begin{tnmath}
+        \[ \tn{ U & U^\dagger } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ A } = \tn{ U^\dagger & C & U } \]
+    \end{tnmath}
+    Then, for every $L\geq1$,
     \begin{align}
         G_L(A) & =G_L(C).
         \label{eq:coisometric_reconstruction_local_space}
     \end{align}
-    Identity~(\ref{eq:coisometric_reconstruction_local_space}) is a derived trace identity for an exact coisometric
-    reconstruction. It is not the direct-sum canonical-form equation
-    of CPSV16.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    For every word $w$ of positive length,
-    $A^w=U^\dagger C^wU$. Cyclicity of the trace gives
-    \begin{align}
-        \Gamma_L^A(X)
-         & =\Gamma_L^C(UXU^\dagger),
-        \notag                        \\
-        \Gamma_L^C(Y)
-         & =\Gamma_L^A(U^\dagger YU),
-        \label{eq:gamma_lc_from_u_adj}
-    \end{align}
-    where (\ref{eq:gamma_lc_from_u_adj}) uses $UU^\dagger=I_n$, proving
-    (\ref{eq:coisometric_reconstruction_local_space}).
+    Since $L\geq1$, every pair $U$, $U^\dagger$ between two tensors cancels:
+    \begin{tnmath}
+        \begin{align*}
+            \Gamma_L^A(X) & = \tn[trace]{ A & \cdots & A & X } = \tn[trace]{ C & \cdots & C & U & X & U^\dagger } = \Gamma_L^C(UXU^\dagger), \\
+            \Gamma_L^C(Y) & = \tn[trace]{ \cdots & C & Y : bond[blue] }
+                = \tn[trace]{ \cdots & C & U & U^\dagger & Y : bond[blue] }
+                = \Gamma_L^A(U^\dagger YU).
+        \end{align*}
+    \end{tnmath}
+    This proves (\ref{eq:coisometric_reconstruction_local_space}).
 \end{proof}
 
 \begin{lemma}[Blocked local spaces of canonical representatives]
@@ -187,11 +190,9 @@ the number $Np$ of original sites.
          & =\spn\left\{\ket{V^{(N)}(A_j)}:1\leq j\leq g\right\}.
         \label{eq:cpsv_original_lattice_parent_hamiltonian_range}
     \end{align}
-    In the construction of
-    \cite[Definition~3.9 and line~527]{Cirac2016MPDO_arXiv} with its
-    condition $d^L>D^2$ made explicit, the orthogonal complement of the local
-    MPS space is therefore nonzero, and the corresponding bounded-range
-    interaction is a parent Hamiltonian.
+    This is the parent Hamiltonian of
+    \cite[Definition~3.9 and line~527]{Cirac2016MPDO_arXiv}, with its condition $d^L>D^2$
+    made explicit: the orthogonal complement of the local MPS space is nonzero.
 \end{lemma}
 
 \begin{proof}
@@ -225,14 +226,8 @@ the number $Np$ of original sites.
         1\leq j\leq g\right\}.
         \label{eq:cpsv_blocked_nearest_neighbor_parent_hamiltonian}
     \end{align}
-    Thus the blocked tensor has a nearest-neighbor parent Hamiltonian
-    on the blocked lattice. As recorded in
-    \cite{gap:cpsv16_parent_hamiltonian_range_short_ring} alongside the
-    argument closing the short-ring window, this blocked-lattice statement is
-    distinct from
-    Lemma~\ref{thm:cpsv_original_lattice_parent_hamiltonian_range}, which
-    gives a nonzero bounded-range interaction and the parent-Hamiltonian
-    spanning identity on every sufficiently long original chain.
+    Thus the blocked tensor has a nearest-neighbor parent Hamiltonian; the short rings are
+    treated in \cite{gap:cpsv16_parent_hamiltonian_range_short_ring}.
 \end{lemma}
 
 \begin{proof}
@@ -268,28 +263,26 @@ the number $Np$ of original sites.
 \begin{lemma}[Local ground-space transfer under blocking]
     \label{thm:blocked_local_ground_space_transport}
     \lean{MPSTensor.map_groundSpace_blockTensor_map}
+    \lean{MPSTensor.groundSpace_block_congr}
     \lean{MPSTensor.starProjection_map_groundSpace_blockTensor_map_apply}
     \lean{MPSTensor.starProjection_map_groundSpace_blockTensor_conj}
     \lean{MPSTensor.starProjection_map_groundSpace_three_blockTensor_conj}
     \leanok
     \uses{def:blocked_configuration_isometry,def:blocked_tensor,def:ground_space_es,lem:blocked_boundary_map_transport}
-    The Euclidean local space of the blocked tensor is carried exactly to the
-    original Euclidean local space:
+    The isometry carries one Euclidean local space onto the other:
     \begin{align}
         W_{N,p}G_N^{\mathrm{ES}}(A^{[p]})
          & =G_{Np}^{\mathrm{ES}}(A).
         \label{eq:blocked_local_ground_space_transport}
     \end{align}
-    Hence their orthogonal projectors satisfy
+    In particular, if $G_{Np}(A)=G_{Np}(B)$, then $G_N(A^{[p]})=G_N(B^{[p]})$.
+    Moreover, the orthogonal projectors satisfy
     \begin{align}
         P_{G_{Np}^{\mathrm{ES}}(A)}
          & =W_{N,p}P_{G_N^{\mathrm{ES}}(A^{[p]})}W_{N,p}^{*}.
         \label{eq:blocked_ground_projector_conjugacy}
     \end{align}
-    These full local ground-space and projector identities include $N=0$ or
-    $p=0$, where the same explicit configuration isometry and boundary-map
-    calculation apply, and in particular the projector identity holds for three
-    blocked sites and $3p$ original sites.
+    Both identities also hold for $N=0$ or $p=0$.
     % Scope: this theorem does not identify the left or tail open-chain spectator
     % spaces needed by a three-block estimate and does not compare the blocked and
     % original parent Hamiltonians.
@@ -298,19 +291,9 @@ the number $Np$ of original sites.
 \begin{proof}
     \leanok
     \uses{lem:blocked_boundary_map_transport,thm:range_ground_space_map_es}
-    The exact range identification for the Euclidean boundary map and
-    (\ref{eq:blocked_boundary_map_transport}) give
-    \begin{align}
-        W_{N,p}\operatorname{range}\!\left(\Gamma_N^{\mathrm{ES},A^{[p]}}\right)
-         & =\operatorname{range}\!\left(\Gamma_{Np}^{\mathrm{ES},A}\right),
-        \label{eq:blocked_boundary_map_range_transport}
-    \end{align}
-    which is (\ref{eq:blocked_local_ground_space_transport}). For every
-    subspace $K$, orthogonal projection under the unitary $W_{N,p}$ satisfies
-    \begin{align}
-        P_{W_{N,p}(K)} & =W_{N,p}P_KW_{N,p}^{*}.
-        \label{eq:projection_under_blocked_isometry}
-    \end{align}
-    Evaluating at $K=G_N^{\mathrm{ES}}(A^{[p]})$ gives
-    (\ref{eq:blocked_ground_projector_conjugacy}).
+    By (\ref{eq:blocked_boundary_map_transport}), $W_{N,p}$ carries the range of
+    $\Gamma_N^{\mathrm{ES},A^{[p]}}$ onto that of $\Gamma_{Np}^{\mathrm{ES},A}$, and these ranges are the
+    local spaces. This is (\ref{eq:blocked_local_ground_space_transport}). Since $W_{N,p}$ is unitary,
+    $P_{W_{N,p}(K)}=W_{N,p}P_KW_{N,p}^{*}$ for every subspace $K$, and
+    $K=G_N^{\mathrm{ES}}(A^{[p]})$ gives (\ref{eq:blocked_ground_projector_conjugacy}).
 \end{proof}

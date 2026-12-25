@@ -351,22 +351,6 @@ private theorem mul_norm_sq_sub_starProjection_ker_le {E : Type*} [NormedAddComm
     Complex.re_ofReal_mul, hnorm, hx] at hpos
   exact sub_nonneg.mp hpos
 
-private theorem projection_succ_comp_martingaleDifference {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E]
-    (G : FrustrationFree.NestedGroundProjections (E := E)) (m : ℕ) :
-    (G.projection (m + 1)).comp (G.martingaleDifference m) = 0 := by
-  have hsym := G.isSymmetricProjection (m + 1)
-  have h1 : (G.projection (m + 1)).comp (G.projection m) = G.projection (m + 1) := by
-    refine LinearMap.ext fun y => ext_inner_left ℂ fun z => ?_
-    obtain ⟨w, hw⟩ := G.antitone_range (Nat.le_succ m) ⟨z, rfl⟩
-    have hidem : G.projection m (G.projection m w) = G.projection m w :=
-      congrArg (fun f : E →ₗ[ℂ] E => f w) (G.isSymmetricProjection m).isIdempotentElem.eq
-    rw [LinearMap.comp_apply, ← hsym.isSymmetric, ← (G.isSymmetricProjection m).isSymmetric,
-      ← hw, hidem, hw, hsym.isSymmetric]
-  rw [FrustrationFree.NestedGroundProjections.martingaleDifference, LinearMap.comp_sub, h1,
-    show (G.projection (m + 1)).comp (G.projection (m + 1)) = G.projection (m + 1) from
-      hsym.isIdempotentElem.eq, sub_self]
-
 private theorem norm_toContinuousLinearMap_comp_le_of_comp_eq_zero {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {f g : E →ₗ[ℂ] E}
     (h : f.comp g = 0) {ε : ℝ} (hε : 0 ≤ ε) :
@@ -423,16 +407,15 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
     (hq0 : ∀ i, q i ≠ 0) (hq1 : ∀ i, ‖q i‖ ≠ 1) (hη : IsPVBSExchangePhase η) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ {N : ℕ}, 2 ≤ N → ManyBody.IsGapped (Hopen q η N).hamiltonian 0 γ := by
   obtain ⟨l, ε, hl1, hε0, hεlt, hC3active⟩ := exists_pvbsMulti_martingale_overlap hq0 hq1 hη
-  have hfinGap (W : ℕ) : ∃ κ : ℝ, 0 < κ ∧
+  -- One gap serves the finitely many windows of at most `l + 1` sites.
+  obtain ⟨γ_loc, hγ_loc_pos, hwindow⟩ := Nat.exists_pos_forall_of_eventually
+    (P := fun W γ => W ≤ l + 1 →
       ∀ μ : ℂ, Module.End.HasEigenvalue (toEuclideanLin (Hopen q η W).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ :=
-    ManyBody.exists_pos_forall_hasEigenvalue (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η W)
-  choose κ hκpos hκgap using hfinGap
-  let S_win : Finset ℕ := Finset.Icc 2 (l + 1)
-  have hS_ne : S_win.Nonempty := ⟨2, Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩⟩
-  let γ_loc : ℝ := S_win.inf' hS_ne κ
-  have hγ_loc_pos : 0 < γ_loc := (Finset.lt_inf'_iff hS_ne).mpr fun W _ => hκpos W
-  have hγ_loc_le : ∀ W ∈ S_win, γ_loc ≤ κ W := fun W hW => Finset.inf'_le κ hW
+        μ = 0 ∨ (γ : ℂ) ≤ μ)
+    (fun _ _ _ hle h hW => ManyBody.forall_hasEigenvalue_mono hle (h hW))
+    (fun W => (ManyBody.exists_pos_forall_hasEigenvalue
+      (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η W)).imp fun _ h => ⟨h.1, fun _ => h.2⟩)
+    (M := l + 2) one_pos fun W hW hW' => absurd hW' (by omega)
   have hl_pos : (0 : ℝ) < (l : ℝ) := Nat.cast_pos.mpr (by omega)
   let gap : ℝ := (γ_loc / (l : ℝ)) * (1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2
   have hsqrt_pos : 0 < Real.sqrt ((l + 1 : ℕ) : ℝ) := Real.sqrt_pos.mpr (by positivity)
@@ -468,7 +451,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
       apply LinearMap.IsSymmetric.kernelProjection_commute_of_commute
         (Matrix.isPositive_toEuclideanLin_iff.mpr
           (posSemidef_pvbsMultiOpenInteraction_restrict q η N _)).isSymmetric
-      rw [← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul]
+      rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
       exact congrArg _ (Interaction.commute_hamiltonian_restrict _ _ fun i j hi hj =>
         commute_pvbsMultiOpenInteraction_term_of_add_le q η (by omega)).eq
     have hpref_comm_gt (p k : ℕ) (hkp : k < p) :
@@ -493,44 +476,34 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
         (⟪localH m x, x⟫_ℂ).re := by
     intro m hm x
     have hmN : m < N := Finset.mem_range.mp hm
-    by_cases hm0 : m = 0
-    · subst hm0
-      have hloc0 : localH 0 = 0 := by
-        simp only [localH]
-        rw [pvbsMultiOpen_restrict_eq_zero q η fun i => by omega, map_zero]
-      have hQ0 : Q 0 x = x :=
-        Submodule.starProjection_eq_self_iff.mpr (by
-          change x ∈ ker (localH 0); rw [hloc0]; trivial)
-      simp [hloc0, hQ0]
-    · let a := m - l; let W := m + 1 - a; let b := N - (a + W)
-      have hW_mem : W ∈ S_win := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-      have hN_eq : a + W + b = N := by omega
-      let U := pvbsIntervalSplitIsometryOfEq (n := n) hN_eq
-      have hH_loc_le :
-          (γ_loc : ℂ) •
-              (ker (toEuclideanLin (Hopen q η W).hamiltonian))ᗮ.starProjection.toLinearMap ≤
-            toEuclideanLin (Hopen q η W).hamiltonian :=
-        LinearMap.IsPositive.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue
-          (Matrix.isPositive_toEuclideanLin_iff.mpr
-            (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η W))
-          (ManyBody.forall_hasEigenvalue_mono (hγ_loc_le W hW_mem) (hκgap W))
-      have hConj : U.toLinearEquiv.conj (localH m) =
-          (ContinuousLinearMap.rightFiberwiseMap (S := Cfg (n + 1) a × Cfg (n + 1) b)
-            (toEuclideanLin (Hopen q η W).hamiltonian).toContinuousLinearMap).toLinearMap := by
-        have hPred : (fun i : Fin (N + 1 - 2) => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1) =
-            fun i => a ≤ i.val ∧ i.val + 2 ≤ a + W := by
-          funext i; exact propext (by dsimp [a, W]; omega)
-        have hRestr :
-            ((Hopen q η W).restrict fun j => a ≤ a + j.val ∧ a + j.val + 2 ≤ a + W).hamiltonian =
-            (Hopen q η W).hamiltonian :=
-          pvbsMultiOpen_restrict_eq_of_forall q η fun j => by omega
-        simpa only [localH, hPred, hRestr] using
-          toEuclideanLin_pvbsMultiOpen_restrict_conj_intervalSplitOfEq q hη hN_eq
-            (fun k => a ≤ k ∧ k + 2 ≤ a + W) (fun _ h => h)
-      have hOp : (γ_loc : ℂ) • (ker (localH m))ᗮ.starProjection.toLinearMap ≤ localH m :=
-        ContinuousLinearMap.smul_orthogonal_ker_projection_le_of_conj_rightFiberwiseMap U
-          (localH m) (toEuclideanLin (Hopen q η W).hamiltonian) hConj hH_loc_le
-      exact mul_norm_sq_sub_starProjection_ker_le hOp x
+    let a := m - l; let W := m + 1 - a; let b := N - (a + W)
+    have hN_eq : a + W + b = N := by omega
+    let U := pvbsIntervalSplitIsometryOfEq (n := n) hN_eq
+    have hH_loc_le :
+        (γ_loc : ℂ) •
+            (ker (toEuclideanLin (Hopen q η W).hamiltonian))ᗮ.starProjection.toLinearMap ≤
+          toEuclideanLin (Hopen q η W).hamiltonian :=
+      LinearMap.IsPositive.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue
+        (Matrix.isPositive_toEuclideanLin_iff.mpr
+          (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η W))
+        (hwindow W (by omega))
+    have hConj : U.toLinearEquiv.conj (localH m) =
+        (ContinuousLinearMap.rightFiberwiseMap (S := Cfg (n + 1) a × Cfg (n + 1) b)
+          (toEuclideanLin (Hopen q η W).hamiltonian).toContinuousLinearMap).toLinearMap := by
+      have hPred : (fun i : Fin (N + 1 - 2) => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1) =
+          fun i => a ≤ i.val ∧ i.val + 2 ≤ a + W := by
+        funext i; exact propext (by dsimp [a, W]; omega)
+      have hRestr :
+          ((Hopen q η W).restrict fun j => a ≤ a + j.val ∧ a + j.val + 2 ≤ a + W).hamiltonian =
+          (Hopen q η W).hamiltonian :=
+        pvbsMultiOpen_restrict_eq_of_forall q η fun j => by omega
+      simpa only [localH, hPred, hRestr] using
+        toEuclideanLin_pvbsMultiOpen_restrict_conj_intervalSplitOfEq q hη hN_eq
+          (fun k => a ≤ k ∧ k + 2 ≤ a + W) (fun _ h => h)
+    have hOp : (γ_loc : ℂ) • (ker (localH m))ᗮ.starProjection.toLinearMap ≤ localH m :=
+      ContinuousLinearMap.smul_orthogonal_ker_projection_le_of_conj_rightFiberwiseMap U
+        (localH m) (toEuclideanLin (Hopen q η W).hamiltonian) hConj hH_loc_le
+    exact mul_norm_sq_sub_starProjection_ker_le hOp x
   have hC3 : ∀ m ∈ Finset.range N,
       ‖(Q m).toContinuousLinearMap.comp (G.martingaleDifference m).toContinuousLinearMap‖ ≤ ε := by
     intro m hm
@@ -542,7 +515,17 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
               fun i => i.val + 2 ≤ m + 1 := funext fun i => propext (by omega)
           simp only [Q, pvbsMultiOpenIntervalProj, G, pvbsMultiOpenNestedProjections,
             pvbsMultiOpenPrefixProj, hp]
-        rw [hQm]; exact projection_succ_comp_martingaleDifference G m
+        rw [hQm]; refine LinearMap.ext fun x => ?_
+        have hle : G.projection (m + 1) (G.projection m x) = G.projection (m + 1) x := by
+          have h := G.antitone_range (Nat.le_succ m)
+          simp only [G, pvbsMultiOpenNestedProjections, pvbsMultiOpenPrefixProj,
+            Submodule.range_starProjection] at h ⊢
+          exact congrArg (· x) (Submodule.starProjection_comp_starProjection_of_le h)
+        simp only [FrustrationFree.NestedGroundProjections.martingaleDifference,
+          LinearMap.comp_apply, LinearMap.sub_apply, map_sub, hle, LinearMap.zero_apply]
+        rw [sub_eq_zero]
+        exact (congrArg (fun f : MSpace n N →ₗ[ℂ] MSpace n N => f x)
+          (G.isSymmetricProjection (m + 1)).isIdempotentElem.eq).symm
       exact norm_toContinuousLinearMap_comp_le_of_comp_eq_zero hzero_prod hε0
     · let K := m - l; let W := K + (l + 1); let r := N - W
       have hK1 : 1 ≤ K := by omega

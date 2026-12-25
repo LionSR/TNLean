@@ -1,6 +1,6 @@
 \section{Finite incidence in distributed PEPS compression}
 \label{sec:peps_compression_incidence}
-The finite counting statements below are those used in the proof of
+These counts are used in the proof of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{04-compression.tex}, lines 342--381 and 565--588.
 
@@ -49,6 +49,16 @@ The finite counting statements below are those used in the proof of
     \lean{TNLean.Network.mem_distributedLinks}
     \leanok
     Set $\mathcal L=\bigcup_{g\in G}\mathcal L_g=\{(g,t):g\in G,\ t\in T(P_g,r_g)\}$.
+    For two gates with $P_g=\{p_1,\ldots,p_4\}$, $r_g=p_1$ and $P_h=\{p_4,p_5,p_6\}$, $r_h=p_4$, with heavy star links and thin sample links,
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ p_1 : node, gray \at (0,2) \\ p_2 : node, gray \at (0,0) \\ p_3 : node, gray \at (2,0) \\ p_4 : node, gray \at (2,2) \\
+                p_5 : node, gray \at (4,2) \\ p_6 : node, gray \at (3,.4) \\ \mathcal L_g : text \at (-.7,1) \\ \mathcal L_h : text \at (4.5,1.1) \\
+                \wire p_1, p_2 : red, heavy, bend=15 \\ \wire p_1, p_3 : red, heavy, bend=12 \\ \wire p_1, p_4 : red, heavy, bend=15 \\
+                \wire p_1, p_2 : red, bend=-15 \\ \wire p_1, p_3 : red, bend=-12 \\ \wire p_1, p_4 : red, bend=-15 \\
+                \wire p_2, p_3 : red \\ \wire p_2, p_4 : red \\ \wire p_3, p_4 : red \\
+                \wire p_4, p_5 : blue, heavy, bend=15 \\ \wire p_4, p_6 : blue, heavy, bend=15 \\
+                \wire p_4, p_5 : blue, bend=-15 \\ \wire p_4, p_6 : blue, bend=-15 \\ \wire p_5, p_6 : blue } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Tagged link endpoints]

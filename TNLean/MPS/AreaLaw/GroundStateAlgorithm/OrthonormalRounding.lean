@@ -205,7 +205,7 @@ theorem exists_rational_leftFamily_approximation_of_orthonormalization
     have hT : (T : Set (LeftBlockVector L q (n + 1))) = Set.range w := by
       simp only [T, Finset.coe_image, Finset.coe_univ, Set.image_univ]
     rw [hT]
-    exact hwviable.mono_error (by linarith)
+    exact hwviable.mono (by linarith)
 
 end TNLean.MPS.AreaLaw
 

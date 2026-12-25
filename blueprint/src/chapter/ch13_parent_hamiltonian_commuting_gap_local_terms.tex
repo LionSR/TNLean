@@ -2,18 +2,19 @@
     \label{def:three_coordinate_identification}
     \lean{finThreeArrowEquiv}
     \leanok
-    For every type $\alpha$, evaluation at the three coordinates gives the
-    canonical equivalence
+    A configuration $x\in\alpha^3$ of three sites is read as
     \begin{align}
-        (\Fin 3\to\alpha) & \simeq\alpha\times(\alpha\times\alpha).
+        (\Fin 3\to\alpha) & \simeq\alpha\times(\alpha\times\alpha),
+        \qquad x\longmapsto\bigl(x(0),(x(1),x(2))\bigr).
         \label{eq:ph_three_coordinate_equiv}
     \end{align}
-    Its forward map is
-    \begin{align}
-        x & \longmapsto\bigl(x(0),(x(1),x(2))\bigr).
-        \label{eq:ph_three_coordinate_forward}
-    \end{align}
 \end{definition}
+
+\begin{tntensors}
+    \tndeclare{Q_{AX},Q_{XB},q(A)}{gate, green, wide=2}     % the parent interaction on two neighbouring sites
+    \tndeclare{h_L(A)}{gate, green, wide=3}
+    \tndeclare{\psi}{state, gray, wide=5}
+\end{tntensors}
 
 \begin{definition}[Overlapping two-site supports]\label{def:overlapping_two_site_supports}
     \lean{MPSTensor.axPairCfg}
@@ -33,53 +34,21 @@
     \lean{MPSTensor.HasOverlappingTwoSiteCommutation.complement}
     \leanok
     \uses{def:nsite_space_parent}
-    On a three-site space
-    $\mc H_A\otimes\mc H_X\otimes\mc H_B$, let $Q_{AX}$ and $Q_{XB}$ be
-    two-site projectors. Their local actions on the three-site space are the
-    operators
-    \begin{align}
-        (Q_{AX}\psi)(a,x,b)
-         & =
-        Q_{AX}(\alpha,\xi\mapsto\psi(\alpha,\xi,b))(a,x),
-        \notag \\
-        (Q_{XB}\psi)(a,x,b)
-         & =
-        Q_{XB}(\xi,\beta\mapsto\psi(a,\xi,\beta))(x,b).
-        \notag
-    \end{align}
-    The algebraic part of the overlapping nearest-neighbor commutation
-    condition is
-    \begin{align}
-        Q_{AX}^2     & =Q_{AX},
-        \notag                        \\
-        Q_{XB}^2     & =Q_{XB},
-        \notag                        \\
-        Q_{AX}Q_{XB} & =Q_{XB}Q_{AX},
-        \notag
-    \end{align}
-    after these two local actions are viewed on the common three-site space.
-    This is the local-support part of the parent commuting Hamiltonian condition
-    in \cite[Definition~D.2]{Cirac2016MPDO_arXiv}. The full source condition,
+    Let $Q_{AX}$ and $Q_{XB}$ be two-site projectors. On the three-site space
+    $\mc H_A\otimes\mc H_X\otimes\mc H_B$ they act as
+    \begin{tnmath}
+        \[ \tn[up={a,x,b}]{ Q_{AX} & & | } \qquad\text{and}\qquad \tn[up={a,x,b}]{ | & Q_{XB} & }. \]
+    \end{tnmath}
+    The algebraic part of the overlapping nearest-neighbor commutation condition is $Q_{AX}^2=Q_{AX}$,
+    $Q_{XB}^2=Q_{XB}$ and
+    \begin{tnmath}
+        \[ \tn{ Q_{AX} & & | \\ | & Q_{XB} & } = \tn{ | & Q_{XB} & \\ Q_{AX} & & | }. \]
+    \end{tnmath}
+    This is the local-support part of \cite[Definition~D.2]{Cirac2016MPDO_arXiv}. The full condition,
     with self-adjoint terms and the kernel-intersection equation, is
-    Definition~\ref{def:tripartite_parent_commuting_hamiltonian}.
-
-    The two lift maps also distribute over complementary projectors:
-    \begin{align}
-        (1-Q_{AX})_{AX} & =1-(Q_{AX})_{AX},
-        \notag                              \\
-        (1-Q_{XB})_{XB} & =1-(Q_{XB})_{XB}.
-        \notag
-    \end{align}
-    Consequently, if the projectors $Q_{AX}$ and $Q_{XB}$ commute on the
-    three-site space, then their complementary projectors
-    $P_{AX}=1-Q_{AX}$ and $P_{XB}=1-Q_{XB}$ commute after the same lifts.
-    This is the elementary algebraic passage used when one moves between the
-    $Q$-projectors of
-    \cite[Appendix~D.2]{Cirac2016MPDO_arXiv} and the complementary ground-space
-    projectors $P$. Since the original two projectors are idempotent, the
-    complementary projectors are idempotent as well; hence the pair
-    $P_{AX},P_{XB}$ satisfies the same idempotent-and-commutation condition on
-    the three-site space.
+    Definition~\ref{def:tripartite_parent_commuting_hamiltonian}. The complementary ground-space projectors
+    $P_{AX}=1-Q_{AX}$ and $P_{XB}=1-Q_{XB}$ of \cite[Appendix~D.2]{Cirac2016MPDO_arXiv} satisfy the same condition
+    if $Q_{AX}$ and $Q_{XB}$ do.
 \end{definition}
 
 \begin{lemma}[Matrices of the two adjacent factor actions]
@@ -92,33 +61,18 @@
     $\mc H\otimes\mc H$. Under the coordinate identifications of two- and
     three-site configurations with pairs and right-associated triples, the
     matrices of its two adjacent actions are
-    \begin{align}
-        [Q_{AX}] & =[Q]\otimes I_d,
-        \notag                      \\
-        [Q_{XB}] & =I_d\otimes[Q].
-        \notag
-    \end{align}
-    Equivalently, for all $a,x,b,a',x',b'\in\Fin d$,
-    \begin{align}
-        [Q_{AX}]_{(a,x,b),(a',x',b')}
-         & =[Q]_{(a,x),(a',x')}\delta_{b,b'},
-        \notag                                \\
-        [Q_{XB}]_{(a,x,b),(a',x',b')}
-         & =\delta_{a,a'}[Q]_{(x,b),(x',b')}.
-        \notag
-    \end{align}
-    This is the homogeneous three-single-site specialization of the factor
-    actions on $\mc H_A\otimes\mc H_X\otimes\mc H_B$ in
-    \cite[Definition~D.2]{Cirac2016MPDO_arXiv}; here
-    $\mc H_A=\mc H_X=\mc H_B=\mc H$. No assertion is made for unequal factor
-    spaces.
+    \begin{tnmath}
+        \[ [Q_{AX}] = \tn[up={a,x,b}, down={a',x',b'}]{ Q : green, gate, wide=2 & & | } \qquad\quad
+            [Q_{XB}] = \tn[up={a,x,b}, down={a',x',b'}]{ | & Q : green, gate, wide=2 & } \]
+    \end{tnmath}
+    for all $a,x,b,a',x',b'\in\Fin d$.
+    These are the factor actions of \cite[Definition~D.2]{Cirac2016MPDO_arXiv} for
+    $\mc H_A=\mc H_X=\mc H_B=\mc H$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    On the first pair, the final coordinate is unchanged, which contributes
-    $\delta_{b,b'}$ to the matrix coefficient. On the final pair, the first
-    coordinate is unchanged, which contributes $\delta_{a,a'}$.
+    The coordinate that an action does not touch contributes $\delta_{b,b'}$ or $\delta_{a,a'}$.
 \end{proof}
 
 \begin{lemma}[Three-site translated local terms]
@@ -133,37 +87,14 @@
     $A,X,B$, the two adjacent translated length-two parent interactions
     coincide with the local actions of
     \cite[Definition~D.2]{Cirac2016MPDO_arXiv}:
-    \begin{align}
-        h^{(3)}_0(A,2) & =q(A)_{AX},
-        \notag                       \\
-        h^{(3)}_1(A,2) & =q(A)_{XB}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ h^{(3)}_0(A,2) = \tn{ q(A) & & | } \qquad\quad h^{(3)}_1(A,2) = \tn{ | & q(A) & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\sigma=(a,x,b)$ be a three-site configuration. For the first
-    translated term, the length-two window and the corresponding replacement
-    satisfy
-    \begin{align}
-        \sigma_{\{0,1\}} & =(a,x)=\sigma_{AX},
-        \notag                                 \\
-        \sigma^{\{0,1\}\leftarrow(\alpha,\xi)}
-                         & =(\alpha,\xi,b)
-        =\sigma^{AX\leftarrow(\alpha,\xi)}.
-        \notag
-    \end{align}
-    For the second translated term,
-    \begin{align}
-        \sigma_{\{1,2\}} & =(x,b)=\sigma_{XB},
-        \notag                                 \\
-        \sigma^{\{1,2\}\leftarrow(\xi,\beta)}
-                         & =(a,\xi,\beta)
-        =\sigma^{XB\leftarrow(\xi,\beta)}.
-        \notag
-    \end{align}
-    Substituting these two pairs of identities into the definition of the
-    translated parent term gives the two displayed equations.
+    In a configuration $(a,x,b)$ the window $\{0,1\}$ reads $(a,x)$, and replacing it by $(\alpha,\xi)$ gives
+    $(\alpha,\xi,b)$. The window $\{1,2\}$ reads $(x,b)$, and replacing it by $(\xi,\beta)$ gives $(a,\xi,\beta)$.
 \end{proof}
 
 \begin{lemma}[Three-site commutation from overlapping supports]
@@ -179,9 +110,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:local_term_two_three_ax_xb_lifts}, the two translated
-    local terms are $q(A)_{AX}$ and $q(A)_{XB}$. The assumed overlapping
-    support condition says exactly that these two lifted endomorphisms commute.
+    By Lemma~\ref{thm:local_term_two_three_ax_xb_lifts}, the two terms are the two placements of $q(A)$, which
+    commute by assumption.
 \end{proof}
 
 \begin{definition}[Commuting local terms for a parent Hamiltonian]\label{def:is_commuting_parent_ham}
@@ -190,22 +120,17 @@
     \uses{def:local_term_parent}
     The parent Hamiltonian with block length~$L$ on $N$ sites has
     \emph{commuting} local terms if $h_i h_j=h_j h_i$ for all
-    $i,j\in\Fin N$. This records the translated commutation equation
-    $[\tau_j(P_L),P_L]=0$ from
-    \cite[Definition~3.9]{Cirac2016MPDO_arXiv}; the same source definition
-    also requires the ground space to be spanned, for $N>L$, by the periodic
-    MPS vectors of the BNT components.
+    $i,j\in\Fin N$. This is the commutation equation
+    $[\tau_j(P_L),P_L]=0$ of \cite[Definition~3.9]{Cirac2016MPDO_arXiv}, where the ground space is also
+    required to be spanned, for $N>L$, by the periodic MPS vectors of the BNT components.
 \end{definition}
 
 \begin{definition}[Nearest-neighbor commuting parent Hamiltonian]\label{def:is_nncph}
     \lean{MPSTensor.IsNNCPH}
     \leanok
     \uses{def:is_commuting_parent_ham}
-    The nearest-neighbor commuting condition is the length-$2$ specialization
-    of the preceding commutation equation. For every $i,j\in\Fin N$, one has
-    $h_i h_j=h_j h_i$. The source definition
-    \cite[Definition~3.9]{Cirac2016MPDO_arXiv} also requires the corresponding
-    parent Hamiltonian to have $L=2$ and to have the prescribed ground-space
+    This is the condition of Definition~\ref{def:is_commuting_parent_ham} for $L=2$: $h_i h_j=h_j h_i$ for all
+    $i,j\in\Fin N$. The definition of \cite[Definition~3.9]{Cirac2016MPDO_arXiv} also requires the ground-space
     spanning property for $N>2$.
 \end{definition}
 
@@ -223,9 +148,7 @@
 
 \begin{proof}\leanok
     \uses{lem:cyclic_window_nonoverlap_positive,lem:transported_es_nonoverlap_positive}
-    If the two cyclic supports meet, the hypothesis gives the commutation
-    relation. If they are disjoint, the corresponding local terms commute by
-    locality.
+    Terms with disjoint supports commute by locality.
 \end{proof}
 
 \begin{lemma}[Length-two cyclic-overlap alternatives]
@@ -247,11 +170,8 @@
 
 \begin{proof}
     \leanok
-    Expanding each length-two cyclic support gives shifts
-    $r_i,r_j\in\{0,1\}$ and an equality of sites
-    $i+r_i\equiv j+r_j\pmod N$. The four possible pairs $(r_i,r_j)$ give
-    exactly the three alternatives in
-    (\ref{eq:parent_two_site_overlap_cases}).
+    The supports meet if $i+r_i\equiv j+r_j\pmod N$ for some $r_i,r_j\in\{0,1\}$, and the four pairs
+    $(r_i,r_j)$ give the three alternatives.
 \end{proof}
 
 \begin{lemma}[Adjacent two-site translates suffice for nearest-neighbor commutation]
@@ -272,12 +192,9 @@
 
 \begin{proof}
     \leanok
-    By Lemma~\ref{lem:two_site_cyclic_window_overlap_cases}, overlapping
-    length-two cyclic supports force the three alternatives in
-    (\ref{eq:parent_two_site_overlap_cases}). The equal-start case gives
-    $h_i(A,2)=h_j(A,2)$. The two nearest-neighbor cases are
-    (\ref{eq:parent_adjacent_two_site_commutation}) and its transpose. The
-    overlap-reduction lemma gives the remaining disjoint pairs by locality.
+    In the first case of (\ref{eq:parent_two_site_overlap_cases}) the two terms are equal, and the two others are
+    (\ref{eq:parent_adjacent_two_site_commutation}). Lemma~\ref{lem:commuting_parent_ham_overlap_reduction} gives
+    the disjoint pairs.
 \end{proof}
 
 \begin{definition}[Parent-Hamiltonian ground-space spanning condition]%
@@ -289,10 +206,7 @@
     $A_1,\ldots,A_g$. The source parent-Hamiltonian spanning condition is that,
     for every $N>L$,
     $\ker H_L^{(N)}(B)=\spn\{V^{(N)}(A_j):j=1,\ldots,g\}$.
-    This is the ground-space clause in
-    \cite[Definition~3.9]{Cirac2016MPDO_arXiv}. It is separate from the
-    commutation equation $[\tau_j(P_L),P_L]=0$ and from the zero-energy
-    equation for a single periodic MPS vector.
+    This is the ground-space clause of \cite[Definition~3.9]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
 \begin{definition}[Nearest-neighbor commuting parent-Hamiltonian ground-space condition]%
@@ -300,10 +214,8 @@
     \lean{MPSTensor.HasNNCPHGroundSpace}
     \leanok
     \uses{def:is_nncph,def:parent_hamiltonian_ground_space_spanning}
-    For a fixed chain length $N$, the nearest-neighbor commuting
-    parent-Hamiltonian ground-space condition is the conjunction of the
-    nearest-neighbor commutation equation and the ground-space spanning
-    equation:
+    For a fixed chain length $N$, the condition consists of the commutation equation and the ground-space
+    spanning equation:
     \begin{align}
         h_i h_j & =h_j h_i,
         \notag              \\
@@ -313,10 +225,8 @@
         \notag
     \end{align}
     The zero-energy equation $h_iV^{(N)}(B)=0$ of the source holds for every
-    tensor by Lemma~\ref{lem:parent_hamiltonian_ff} and is not part of the
-    condition. The source statement in
-    \cite[Theorem~3.10(iii)]{Cirac2016MPDO_arXiv} quantifies this condition
-    over all $N>2$.
+    tensor by Lemma~\ref{lem:parent_hamiltonian_ff}. The source,
+    \cite[Theorem~3.10(iii)]{Cirac2016MPDO_arXiv}, requires the condition for all $N>2$.
 \end{definition}
 
 \begin{definition}[All-chain nearest-neighbor commuting parent-Hamiltonian ground-space condition]%
@@ -324,19 +234,8 @@
     \lean{MPSTensor.HasNNCPHGroundSpaces}
     \leanok
     \uses{def:has_nncph_ground_space}
-    In the source quantification of
-    \cite[Theorem~3.10(iii)]{Cirac2016MPDO_arXiv}, the fixed-chain condition
-    of Definition~\ref{def:has_nncph_ground_space} holds for every $N>2$:
-    \begin{align}
-        h_i h_j & =h_j h_i,
-        \notag              \\
-        \ker H_2^{(N)}(B)
-                & =
-        \spn\{V^{(N)}(A_j):j=1,\ldots,g\}.
-        \notag
-    \end{align}
-    This condition records the ground-space spanning equation, but does not
-    prove it for a concrete canonical-form tensor.
+    As in \cite[Theorem~3.10(iii)]{Cirac2016MPDO_arXiv}, the condition
+    of Definition~\ref{def:has_nncph_ground_space} holds for every $N>2$.
 \end{definition}
 
 \begin{remark}[Elementary consequences of the commuting definition]
@@ -350,40 +249,10 @@
     \lean{MPSTensor.IsCommutingParentHam.ham_comm_parentRingInteraction_term}
     \leanok
     \uses{lem:parent_hamiltonian_ff,def:has_nncph_ground_space}
-    The nearest-neighbor condition is the length-$2$ specialization of the
-    general commuting condition. By Lemma~\ref{lem:parent_hamiltonian_ff}
-    with $L=2$, the zero-energy equation $h_iV^{(N)}(A)=0$ holds for every
-    site $i$ and every tensor, so it is not a separate condition. The
-    fixed-chain ground-space condition contains the commutation equation and
-    $\ker H_2^{(N)}(B) = \spn\{V^{(N)}(A_j):j=1,\ldots,g\}$,
-    and quantifying this condition over all $N>2$ gives the nearest-neighbor
-    case of the spanning condition above.
-    Conversely, the all-chain condition in
-    Definition~\ref{def:has_nncph_ground_spaces} is the conjunction of the
-    all-chain commutation equations and the nearest-neighbor instance of the
-    spanning condition above:
-    \begin{align}
-         & \forall N>2,\quad
-        \left[\begin{array}{l}
-                      \forall\, i,j,\quad
-                      h_i^{(N)}h_j^{(N)}=h_j^{(N)}h_i^{(N)}, \\
-                      \ker H_2^{(N)}(B)
-                      =
-                      \spn\{V^{(N)}(A_j):j=1,\ldots,g\}
-                  \end{array}\right]
-        \notag                             \\
-         & \qquad\Longleftrightarrow\qquad
-        \left[\begin{array}{l}
-                      \forall N>2,\quad
-                      \forall\, i,j,\quad
-                      h_i^{(N)}h_j^{(N)}=h_j^{(N)}h_i^{(N)}, \\
-                      \forall N>2,\quad
-                      \ker H_2^{(N)}(B)
-                      =
-                      \spn\{V^{(N)}(A_j):j=1,\ldots,g\}.
-                  \end{array}\right].
-        \notag
-    \end{align}
+    The all-chain condition of Definition~\ref{def:has_nncph_ground_spaces} is the conjunction of the
+    nearest-neighbor commutation equations for all $N>2$ and the case $L=2$ of the spanning condition of
+    Definition~\ref{def:parent_hamiltonian_ground_space_spanning}. The zero-energy equation
+    $h_iV^{(N)}(A)=0$ holds for every site $i$ and every tensor by Lemma~\ref{lem:parent_hamiltonian_ff}.
 \end{remark}
 
 \begin{lemma}[Chain ground-space vectors are frustration-free]
@@ -398,18 +267,12 @@
 
 \begin{proof}
     \leanok
-    For the cyclic length-$L$ restriction $R_{i,\eta}\psi$ of $\psi$ at
-    site $i$ with the outside configuration fixed by $\eta$, membership in
-    $G_L^{(N)}(A)$ gives
+    Let $R_{i,\eta}\psi$ be the cyclic length-$L$ restriction of $\psi$ at
+    site $i$ with the outside configuration fixed by $\eta$. Membership in
+    $G_L^{(N)}(A)$ means
     $R_{i,\eta}\psi\in G_L(A)=\ker h_L(A)$ for every $i$ and $\eta$. Hence
-    $h_L(A)R_{i,\eta}\psi=0$. For a full configuration $\sigma$, taking
-    $\eta=\sigma|_{\{i,\ldots,i+L-1\}^c}$ gives
-    \begin{align}
-        (h_i(A,L)\psi)(\sigma)
-         & =
-        (h_L(A)R_{i,\eta}\psi)
-        (\sigma|_{\{i,\ldots,i+L-1\}}) =0.
-        \notag
-    \end{align}
-    Thus $h_i(A,L)\psi=0$ for every $i$.
+    \begin{tnmath}
+        \[ h_L(A)\,R_{i,\eta}\psi = \tn{ \langle\eta_1| & h_L(A) & & & \langle\eta_2| \\ \psi & & & & } = 0 \]
+    \end{tnmath}
+    for every $\eta$, which is $h_i(A,L)\psi=0$.
 \end{proof}

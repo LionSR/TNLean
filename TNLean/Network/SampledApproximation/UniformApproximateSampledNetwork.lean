@@ -172,78 +172,49 @@ theorem uniform_approximate_sampled_network_of_sum_le
     ∀ L, (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) a b n d C_N C_D (hN₀ L) r p C_p
       α := by
   classical
-  let countC := 1 + max C_N 0
-  let C_K := max C_K₀ 0
-  have hCK : 0 ≤ C_K := le_max_right _ _
-  let C_B := 1 + max C_S₀ 0
-  have hCB : 0 ≤ C_B := add_nonneg zero_le_one (le_max_right _ _)
-  have hfamily :=
-    EffectCircuit.uniform_sampled_approximate_network_bounds_of_le
-      r a b n d hab countC (1 + max C_D 0) (by dsimp [countC]; linarith [le_max_right C_N 0])
-      C_K C_B u s hCK hCB p hC hα
   intro L
   let C := C₀ L
-  let ref := C.circuit
-  let Goriginal := C.gateMaps
   have hL : 2 ≤ size L := hsize L
-  let D : ℝ≥0 := ⟨(1 + max C_D 0) * (size L) ^ d, by positivity⟩
-  have hLone : 1 ≤ (size L) := le_trans (by norm_num) hL
+  have hLone : 1 ≤ size L := one_le_two.trans hL
   obtain ⟨lists, K, hsum₀, hmonomial, hK₀, happrox⟩ := hLists L
-  have hL0 : 0 ≤ size L := zero_le_one.trans hLone
-  have hK : (K : ℝ) ≤ C_K * (size L) ^ u :=
-    hK₀.trans (mul_pow_le_max_zero_mul_pow C_K₀ hL0 u)
-  let w := ref.reexpand lists
-  let G := ref.reexpandGateMaps lists Goriginal
-  have hB1 : (1 : ℝ) ≤ C_B * (size L) ^ s :=
-    one_le_mul_of_one_le_of_one_le (le_add_of_nonneg_right (le_max_right _ _))
-      (one_le_pow₀ hLone)
-  let B : ℝ≥0 := ⟨C_B * (size L) ^ s, zero_le_one.trans hB1⟩
-  have hB : 1 ≤ B := by exact_mod_cast hB1
-  have hb : w.IsExpansionBounded r (B : ℝ) :=
-    hsum₀.mono le_rfl (mul_le_mul_of_nonneg_right
-      ((le_max_left _ _).trans (le_add_of_nonneg_left zero_le_one)) (by positivity))
-  have hBB : (B : ℝ) ≤ C_B * (size L) ^ s := le_rfl
-  have hNre : (w.numGates : ℝ) ≤ countC * (size L) ^ n := by
-    rw [ref.numGates_reexpand lists]
-    exact (hN₀ L).trans (mul_le_mul_of_nonneg_right
-      ((le_max_left _ _).trans (le_add_of_nonneg_left zero_le_one)) (by positivity))
-  have harity : ∀ g, (w.participants g).card ≤ a := by
-    intro g
-    rw [ref.participants_reexpand lists g]
-    exact harity₀ L _
-  have hlifetime : ∀ j, w.participationCount j ≤ b := by
-    intro j
-    rw [ref.participationCount_reexpand lists j]
-    exact hlifetime₀ L j
-  have hD : 1 ≤ D := by
-    change (1 : ℝ) ≤ (1 + max C_D 0) * (size L) ^ d
-    exact one_le_mul_of_one_le_of_one_le
-      (le_add_of_nonneg_right (le_max_right _ _)) (one_le_pow₀ hLone)
-  have hphysical : ∀ j, (physicalDim L j : ℝ≥0) ≤ D := by
-    intro j
-    change (physicalDim L j : ℝ) ≤ (D : ℝ)
-    exact (hphysical₀ L j).trans (mul_le_mul_of_nonneg_right
-      ((le_max_left _ _).trans (le_add_of_nonneg_left zero_le_one)) (by positivity))
-  obtain ⟨T, herror, hdim, hinc, hlocal⟩ := hfamily (size L) hL (P L) (X L)
-    C.initialVector C.norm_initialVector (physicalDim L) (V L) w G K B D hB hD
-    hb hmonomial harity hlifetime hphysical hK hNre hBB le_rfl happrox
+  let w := C.circuit.reexpand lists
+  -- Every printed constant `c` is at most `1 + max c 0`, and `1 ≤ (1 + max c 0) * L ^ m`.
+  have hle (c : ℝ) (m : ℕ) : c * size L ^ m ≤ (1 + max c 0) * size L ^ m := by
+    gcongr
+    exact (le_max_left _ _).trans (le_add_of_nonneg_left zero_le_one)
+  have hone (c : ℝ) (m : ℕ) : 1 ≤ (1 + max c 0) * size L ^ m :=
+    one_le_mul_of_one_le_of_one_le (le_add_of_nonneg_right (le_max_right _ _)) (one_le_pow₀ hLone)
+  let D : ℝ≥0 := ⟨(1 + max C_D 0) * size L ^ d, zero_le_one.trans (hone C_D d)⟩
+  let B : ℝ≥0 := ⟨(1 + max C_S₀ 0) * size L ^ s, zero_le_one.trans (hone C_S₀ s)⟩
+  have hB : 1 ≤ B := hone C_S₀ s
+  have hb : w.IsExpansionBounded r (B : ℝ) := hsum₀.mono le_rfl (hle C_S₀ s)
+  obtain ⟨T, herror, hdim, hinc, hlocal⟩ :=
+    EffectCircuit.uniform_sampled_approximate_network_bounds_of_le r a b n d hab (1 + max C_N 0)
+      (1 + max C_D 0) (le_add_of_nonneg_right (le_max_right _ _)) (max C_K₀ 0) (1 + max C_S₀ 0)
+      u s (le_max_right _ _) (add_nonneg zero_le_one (le_max_right _ _)) p hC hα
+      (size L) hL (P L) (X L) C.initialVector C.norm_initialVector (physicalDim L) (V L) w
+      (C.circuit.reexpandGateMaps lists C.gateMaps) K B D hB (hone C_D d) hb hmonomial
+      (fun g ↦ (C.circuit.participants_reexpand lists g) ▸ harity₀ L _)
+      (fun j ↦ (C.circuit.participationCount_reexpand lists j) ▸ hlifetime₀ L j)
+      (fun j ↦ (hphysical₀ L j).trans (hle C_D d))
+      (hK₀.trans (mul_pow_le_max_zero_mul_pow C_K₀ (zero_le_one.trans hLone) u))
+      (by rw [C.circuit.numGates_reexpand lists]; exact (hN₀ L).trans (hle C_N n))
+      le_rfl le_rfl happrox
   refine ⟨lists, B, hB, hb, happrox, ?_⟩
   let p₀ := Classical.choice C.nonemptyParties
-  have hρ : w.physicalDensityWithGateMaps G (physicalReadout (physicalDim L) (V L))
-      C.input = C.physicalDensity := by
+  have hρ : w.physicalDensityWithGateMaps (C.circuit.reexpandGateMaps lists C.gateMaps)
+      (physicalReadout (physicalDim L) (V L)) C.input = C.physicalDensity := by
     simp only [EffectCircuit.physicalDensityWithGateMaps, GateMapConstruction.physicalDensity]
-    rw [show w.evalWithGateMaps G = ref.evalWithGateMaps Goriginal from
-      ref.evalWithGateMaps_reexpand lists Goriginal]
+    rw [show w.evalWithGateMaps _ = C.circuit.evalWithGateMaps C.gateMaps from
+      C.circuit.evalWithGateMaps_reexpand lists C.gateMaps]
   dsimp only at herror
   rw [show WithLp.toLp 2 (productVector fun j x ↦ C.initialVector j x) = C.input from rfl,
     hρ, ← DistributedOperatorContraction.contractedOperator_smul_at_party _ _ _ _ _ _ _ T p₀]
     at herror
-  refine ⟨_, herror, hdim, hinc, ?_⟩
-  · intro e j l hj hl
-    obtain ⟨g, hjg, hlg⟩ := hlocal e j l hj hl
-    refine ⟨ref.reexpandLocationsEquiv lists g, ?_⟩
-    have hpart := ref.participants_reexpand lists g
-    exact ⟨hpart ▸ hjg, hpart ▸ hlg⟩
+  refine ⟨_, herror, hdim, hinc, fun e j l hj hl ↦ ?_⟩
+  obtain ⟨g, hjg, hlg⟩ := hlocal e j l hj hl
+  have hpart := C.circuit.participants_reexpand lists g
+  exact ⟨C.circuit.reexpandLocationsEquiv lists g, hpart ▸ hjg, hpart ▸ hlg⟩
 
 /-- Expansions available at each fixed inverse-power precision yield literal
 operator tensor networks approximating the original density uniformly in size.

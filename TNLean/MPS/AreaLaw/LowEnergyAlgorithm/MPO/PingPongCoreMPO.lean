@@ -53,9 +53,9 @@ def pingPongCoreFactor {q : ℕ} (hq : 2 ≤ q) (B k : ℕ)
   let NL := wordSiteCount 2 k
   let NM := wordSiteCount B k
   if v.val = 0 then pinProj hq α
-  else if v.val < 1 + NL then coneMat hq α.val
-  else if v.val < 1 + NL + 2 * NM then coneMat hq b.val
-  else if v.val < 1 + 2 * NL + 2 * NM then coneMat hq β.val
+  else if v.val < 1 + NL then coneMat q α.val
+  else if v.val < 1 + NL + 2 * NM then coneMat q b.val
+  else if v.val < 1 + 2 * NL + 2 * NM then coneMat q β.val
   else pinProj hq β
 
 /-- The core Hermitian positive semidefinite Ping-Pong MPO `H_M` on `pingPongCoreLen B k` sites. -/
@@ -67,14 +67,14 @@ def pingPongCoreMPO {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) :
 /-- The core Ping-Pong MPO is Hermitian positive semidefinite. -/
 theorem pingPongCoreMPO_posSemidef {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) :
     (pingPongCoreMPO hq B k).PosSemidef := by
-  have hcone (b : ℕ) : (coneMat hq b).PosSemidef := by
-    rw [coneMat_eq_factor_mul_conjTranspose]
+  have hcone (b : ℕ) : (coneMat q b).PosSemidef := by
+    rw [coneMat_eq_factor_mul_conjTranspose hq]
     exact Matrix.posSemidef_self_mul_conjTranspose _
   have hpin (a : Fin 2) : (pinProj hq a).PosSemidef := by
     rw [pinProj_eq_mul_conjTranspose]
     exact Matrix.posSemidef_self_mul_conjTranspose _
   refine Matrix.posSemidef_sum _ fun α _ ↦ Matrix.posSemidef_sum _ fun b _ ↦
-    Matrix.posSemidef_sum _ fun β _ ↦ Matrix.piKronecker_posSemidef _ fun v ↦ ?_
+    Matrix.posSemidef_sum _ fun β _ ↦ Matrix.PosSemidef.piKronecker fun v ↦ ?_
   simp only [pingPongCoreFactor]
   split_ifs
   exacts [hpin _, hcone _, hcone _, hcone _, hpin _]
@@ -161,21 +161,21 @@ theorem pingPongCoreMPO_isOpenMPS {q B : ℕ} (hq : 2 ≤ q) (hB : 2 ≤ B) (k :
         (fun (x : Fin 2 × Fin B) β ↦ L x.1 x.2 β) fun β (_ : Unit) ↦ R 0 b₀ β
 
 /-- Left endpoint single-site projection on the core Ping-Pong chain. -/
-def pingPongLeftPin {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) :
+def pingPongLeftPin (q : ℕ) (B k : ℕ) :
     Matrix (Fin (pingPongCoreLen B k) → Fin q) (Fin (pingPongCoreLen B k) → Fin q) ℂ :=
   singleSiteProductOp fun v : Fin (pingPongCoreLen B k) ↦
-    if v.val = 0 then pinWindowOp hq else 1
+    if v.val = 0 then pinWindowOp q else 1
 
 /-- Right endpoint single-site projection on the core Ping-Pong chain. -/
-def pingPongRightPin {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) :
+def pingPongRightPin (q : ℕ) (B k : ℕ) :
     Matrix (Fin (pingPongCoreLen B k) → Fin q) (Fin (pingPongCoreLen B k) → Fin q) ℂ :=
   singleSiteProductOp fun v : Fin (pingPongCoreLen B k) ↦
-    if v.val = pingPongCoreLen B k - 1 then pinWindowOp hq else 1
+    if v.val = pingPongCoreLen B k - 1 then pinWindowOp q else 1
 
 /-- The core Ping-Pong Hamiltonian `H_core = H_M + h_L + h_R`. -/
 def pingPongCoreHam {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) :
     Matrix (Fin (pingPongCoreLen B k) → Fin q) (Fin (pingPongCoreLen B k) → Fin q) ℂ :=
-  pingPongCoreMPO hq B k + pingPongLeftPin hq B k + pingPongRightPin hq B k
+  pingPongCoreMPO hq B k + pingPongLeftPin q B k + pingPongRightPin q B k
 
 end TNLean.MPS.AreaLaw
 

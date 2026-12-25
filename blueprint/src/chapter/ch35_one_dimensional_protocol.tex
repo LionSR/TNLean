@@ -1,19 +1,38 @@
 \chapter{Matrix product state approximation by sequential preparation}
 \label{ch:one_dimensional_protocol}
 
-This chapter gives the proof of Theorem~B in
-\cite[Part~II]{TNLean2026OneDimensional}, which specializes the preparation
-argument of \cite{OpenAI2026PolynomialPEPS} for two-dimensional lattices,
-formalized in
-Chapters~\ref{ch:peps_approximation}--\ref{ch:peps_dyadic_protocol}, to the
+This is the proof of Theorem~B in
+\cite[Part~II]{TNLean2026OneDimensional}, the preparation
+argument of \cite{OpenAI2026PolynomialPEPS} for two-dimensional lattices
+(Chapters~\ref{ch:peps_approximation}--\ref{ch:peps_dyadic_protocol}) on a
 chain. Local circuits sweep across the chain in stages and prepare the
 ground state block by block. The information estimates of
-Chapter~\ref{ch:one_dimensional_chain} bound the error made at each stage,
-and the structure of the circuits bounds the Schmidt rank across every cut.
-Theorem~\ref{thm:chain_protocol_mps_approximation} is the resulting
-approximation, within distance $1/L$ of the ground state up to a global
-phase. Chapter~\ref{ch:one_dimensional_chain} proves Theorem~B by sequential
+Chapter~\ref{ch:one_dimensional_chain} bound the error of each stage,
+and the structure of the circuits bounds the Schmidt rank across every cut
+(Theorem~\ref{thm:chain_protocol_mps_approximation}).
+Chapter~\ref{ch:one_dimensional_chain} proves Theorem~B by sequential
 truncation instead.
+
+\begin{tntensors}
+    \tndeclare{V}{isometry, green}
+    \tndeclare{V^\dagger}{coisometry, green}
+    \tndeclare{s}{state, green, wide=2}
+    \tndeclare{\bar s}{state, down, green, wide=2}
+    \tndeclare{A_1,A_2,A_3}{mpo, gray}
+    \tndeclare{A_{1,z},A_{2,z},A_{3,z}}{mps, blue}
+    \tndeclare{z_1,z_2,z_3}{state, blue}
+    \tndeclare{\eta}{state, blue, wide=2}
+    \tndeclare{\bar\zeta}{state, down, blue, wide=2}
+    \tndeclare{U_j,V_j}{mpo, green}
+    \tndeclare{B_i}{mps, gray, wide=4}
+    \tndeclare{a_1,a_2,a_3,a_4}{mps, blue}
+    \tndeclare[circuit]{c_0,c_1}{op, yellow, tall=2}
+    \tndeclare[circuit]{\lambda,\rho}{op, green, tall=3}
+    % the owner of a band of sites
+    \tndefine{\A}{ "$A$" : box, orange }
+    \tndefine{\B}{ "$B$" : box, blue }
+    \tndefine{\C}{ "$C$" : box, gray }
+\end{tntensors}
 
 \section{Physical coordinates of the terminal chain registers}
 
@@ -49,9 +68,8 @@ truncation instead.
     $\mathcal A_p\subseteq\mathcal A$ for the main and auxiliary labels
     at party $p$.
     The physical factor at $p$ has dimension $d_p=q^{|M_p|}$, whereas
-    every auxiliary factor remains private at its specified owner.
-    The distinction between these factors follows the corrected terminal
-    assertion in \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
+    every auxiliary factor remains private at its owner, as corrected
+    in \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
 \end{definition}
 
 \begin{lemma}[Terminal block sizes and party counts]
@@ -122,21 +140,18 @@ truncation instead.
     registers of the copies it holds. There are unit vectors $\phi_p$
     in the memory of each party $p$, the product of the reference
     vectors of the copies held by $p$, whose product over all parties is
-    the stacked reference vector of the copies. The initial vector is
-    therefore a product vector across parties, and no operation is
-    needed to prepare it.
+    the stacked reference vector of the copies. So the initial vector is
+    a product across parties, and no operation is needed to prepare it.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:chain_terminal_registers,thm:lattice_sheet_initialization}
-    Each right copy at stage $k$ is held by $P_{k+1}$, and each left
-    copy at stage $k+1$ is held by $P_{k+1}$. The copies remain
-    distinct even when their holders coincide. Grouping the copies
+    The copies at $P_{k+1}$ are the right copy of stage $k$ and the left
+    copy of stage $k+1$. Grouping the copies
     by their holders gives, by
     Lemma~\ref{thm:lattice_sheet_initialization}, a product across
     parties whose factor at $p$ is the product of the reference vectors
-    of the copies held by $p$; its norm is the product of the copy
-    norms, hence one.
+    of its copies, of norm one.
 \end{proof}
 
 \begin{definition}[Block coordinates]
@@ -187,14 +202,12 @@ truncation instead.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_terminal_coordinates}
-    Restriction to an owner fibre commutes with the main block
+    Restriction to the sites of an owner commutes with the main block
     identification and leaves every auxiliary coordinate unchanged.
-    In product orthonormal bases, the density transforms by the
-    tensor product of the physical and private changes of basis.
-    If $V$ is the private change of orthonormal basis, then
-    $V^*V=1$ and $\operatorname{Tr}_{\rm private}((U_\chi\otimes V)
-        \rho(U_\chi\otimes V)^*)=U_\chi(\operatorname{Tr}_{\mathcal A}\rho)U_\chi^*$.
-    Applying this identity to $\rho=|\Psi\rangle\langle\Psi|$ gives the assertion.
+    For a private change $V$ of orthonormal basis, $V^*V=1$ gives
+    $\operatorname{Tr}_{\rm private}((U_\chi\otimes V)
+        \rho(U_\chi\otimes V)^*)=U_\chi(\operatorname{Tr}_{\mathcal A}\rho)U_\chi^*$;
+    take $\rho=|\Psi\rangle\langle\Psi|$.
 \end{proof}
 
 \begin{lemma}[Realization by private operations]
@@ -210,13 +223,9 @@ truncation instead.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_terminal_coordinates,lem:lattice_site_register_coordinates}
-    First place the main owner fibres in the prescribed party order,
-    followed by the complete auxiliary list. These are precisely the
-    original labels, each occurring once. At each party apply the local
-    main-block identification, leaving all other factors fixed.
-    An empty main fibre produces its one-dimensional physical factor.
-    The resulting map agrees with $T$ on every raw product-basis
-    vector and therefore on the whole memory space by linearity.
+    Order the main sites by parties, followed by the auxiliary list, and
+    apply the main-block identification at each party. The result agrees with $T$
+    on every raw product-basis vector.
 \end{proof}
 
 \begin{definition}[The terminal reference vector]
@@ -265,12 +274,9 @@ truncation instead.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_terminal_reference,lem:lattice_site_register_coordinates}
-    In the raw site basis, a copy has coefficient $\Omega(b)$ at the
-    configuration $b$. The tensor product over the labelled copies
-    therefore has coefficient $\Omega(b)\prod_{c\in\mathcal C}\Omega(a_c)$
-    at $(b,a)$ after flattening. The specified sheet readout sends that
-    raw basis vector to the basis vector at $(b,a)$. Its coefficient
-    is consequently $\Omega(b)\Xi(a)$, as asserted.
+    In the raw site basis, the coefficient of the product of the copies at $(b,a)$ is
+    $\Omega(b)\prod_{c\in\mathcal C}\Omega(a_c)=\Omega(b)\Xi(a)$, and the sheet
+    readout sends this basis vector to the one at $(b,a)$.
 \end{proof}
 
 \begin{lemma}[Normalization and the main reference density]
@@ -353,7 +359,6 @@ truncation instead.
     The information condition for the death is evaluated in its
     after-death assignment $o$. In particular, every fixed $p>0$ gives
     the birth and death estimates of \cite[Part~II]{TNLean2026OneDimensional}.
-    \input{figures/chain_qc_birth}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -362,7 +367,17 @@ truncation instead.
     $L$ sites, with the real parameter $L\ge0$ and the exponent $p$. The
     environment of a sheet is exactly $E$. The reversed construction uses
     the information environment after the death.
-    \input{figures/chain_qc_death}
+
+    Both maps are one operator on $T$, $U=\{0,\ldots,L-1\}\setminus(T\cup E)$ and
+    $E$, read upward: an isometry $V:\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$ and a
+    unit vector $s\in\mathcal H_T\otimes\mathcal B_T$ give
+    \begin{tnmath}
+        \[ \mathcal B = \mathcal D = \tn[upward, up={T,U,E}, down={T,U,E}]{ | & V^\dagger & & | \\ s & & | & | \\
+                \bar s & & | & | \\ | & V & & | } \]
+    \end{tnmath}
+    In a birth $P$ holds $T$ below $\bar s$, and $s$ is the pair source shared by
+    $Q$, which receives $T$, and $P$, which keeps $\mathcal B_T$. In a death $Q$
+    holds $T$ below $\bar s$, which is the pair effect, and $s$ is private at $P$.
 \end{proof}
 
 \begin{lemma}[Exchange of two plain sheets]
@@ -392,7 +407,6 @@ truncation instead.
     reordering. The two copies remain distinct even when their owner
     assignments agree. For $p>0$, this includes the interval exchange of
     \cite[Part~II]{TNLean2026OneDimensional}.
-    \input{figures/chain_qc_exchange}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -401,6 +415,13 @@ truncation instead.
     $L$ sites, with the real parameter $L\ge0$ and the exponent $p$. Its
     splitting regions are $T,E$. The returned monomial consists of the register
     reordering and the private correction at $P$, and uses no pair resource.
+    With $V$ as in the birth, for $U$ the complement of $T\cup E$, it is
+    \begin{tnmath}
+        \[ \mathcal X = \tn[up={T,U,T,U}, down={T,U,T,U}]{ | & V^\dagger & & | & V^\dagger & \\
+                \times : perm={4,5,3,1,2,6} & & & & & \\ | & V & & | & V & } \]
+    \end{tnmath}
+    on the two sheets side by side, the identity on both copies of $E$: the legs
+    $T$ are exchanged by the reordering, and the two copies of $\mathcal B_T$ at $P$.
 \end{proof}
 
 \section{One-band dissolution}
@@ -455,8 +476,6 @@ truncation instead.
     Thus the eight transitions are
     three auxiliary births, one exchange, two main deaths, one main birth,
     and one main death. The auxiliary copy remains unchanged after the exchange.
-    Every copy is a distinct occurrence in the list of sheets, including
-    copies with the same geometric centre.
     These are the half-open integer bands of
     \cite[Part~II, Construction~\texttt{con:band}]{TNLean2026OneDimensional},
     with the endpoint and retained-register corrections of
@@ -482,8 +501,8 @@ truncation instead.
     \end{align}
     Moreover $M_8=M_0[\lbrack a,a+w)_L\to B]$, with no assumption on the
     original owners in $\lbrack a,a+2w)_L$.
-    Thus the original main ownership is restored outside the initial band;
-    this assertion concerns the main sheet, not the retained auxiliary registers.
+    So the main ownership is restored outside the initial band, while the
+    auxiliary copy is retained.
 
     For the exchange identities, assume only $w\ge1$, $8w\le a$,
     $o(x)=C$ on $[a-8w,a)_L$, $A\ne C$ and $B\ne C$, and put
@@ -493,13 +512,25 @@ truncation instead.
         T & =[a-6w,a-4w)_L,                   &
         E & =[a-3w,a-w)_L\cup E(M_0,C).\notag
     \end{align}
-    The endpoint assertions do not require the three parties to be distinct;
-    the two inequalities just stated are required for the exchange-region identities.
+    The endpoint assertions do not require the three parties to be distinct.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_one_band_assignments,def:lattice_sheet}
     Before the exchange, the auxiliary owners are $B,A,C,A,B$ on the
     consecutive bands with endpoints $a-6w,a-5w,\ldots,a-w$, and $C$ elsewhere.
+    On the nine bands of $w$ sites from $a-8w$ to $a+w$, the auxiliary sheets are
+    \begin{tnmath}
+        \[ \tn[closed, gap=.8]{ "$U_0$" & \C & \C & \C & \C & \C & \C & \C & \C & \C \\
+                "$U_1$" & \C & \C & \B & \B & \B & \B & \B & \C & \C \\ "$U_2$" & \C & \C & \B & \A & \A & \A & \B & \C & \C \\
+                "$U_3$" & \C & \C & \B & \A & \C & \A & \B & \C & \C \\ "$U_4$" & \C & \C & \C & \C & \C & \A & \B & \C & \C } \]
+    \end{tnmath}
+    and the main sheets, with the original owner $o$ in the last band,
+    \begin{tnmath}
+        \[ \tn[closed, gap=.8]{ "$M_0$" & \C & \C & \C & \C & \C & \C & \C & \C & "$o$" : box, pale \\
+                "$M_4$" & \C & \C & \B & \A & \C & \C & \C & \C & "$o$" : box, pale \\ "$M_5$" & \C & \C & \B & \A & \A & \A & \A & \A & "$o$" : box, pale \\
+                "$M_6$" & \C & \C & \B & \B & \B & \B & \B & \B & \B \\ "$M_7$" & \C & \C & \B & \B & \B & \C & \C & \C & \B \\
+                "$M_8$" & \C & \C & \C & \C & \C & \C & \C & \C & \B } \]
+    \end{tnmath}
     The open window contains $[a-6w,a-4w)_L$ and is contained in
     $[a-7w,a-3w)_L$, where the original main owner is $C$.
     It therefore transfers precisely the two left auxiliary bands to the main
@@ -540,8 +571,8 @@ truncation instead.
     are evaluated after the corresponding death; row $6$ uses the sheet
     before the birth.
     The \emph{primitive information bounds} for a vector $\Omega$ on the
-    chain are $I_\Omega(T_j:E_j)\le L^{-24}$ for all $j$. They all concern the same
-    $\Omega$, not an evolving approximate vector.
+    chain are $I_\Omega(T_j:E_j)\le L^{-24}$ for all $j$, all for the same
+    $\Omega$.
 \end{definition}
 
 \begin{lemma}[One-band changes under primitive information bounds]
@@ -571,9 +602,8 @@ truncation instead.
         \lVert c_j\Psi_j-\Psi_{j+1}\rVert
          & \le\begin{cases}4\delta,&j=3,\\ \delta,&j\ne3.\end{cases}\notag
     \end{align}
-    The exchange circuit $c_3$ has no nonprivate gate. All spectator
-    occurrences, the retired auxiliary and the further registers are
-    retained at the stated stages and owners.
+    The exchange circuit $c_3$ has no nonprivate gate. All spectators, the retired
+    auxiliary and the further registers keep their owners.
 
     At the left boundary there is also a single-death version, for arbitrary
     natural $L,w$ and parties $A,B$. Suppose $M$ is a sheet whose
@@ -582,34 +612,25 @@ truncation instead.
     $I_\Omega(T_0:E(M',B))\le L^{-24}$, there is a circuit from $M$ to $M'$
     with nonprivate participants in $\{A,B\}$ and the same bounds one on
     gates, monomials, coefficient sum, pair effects and pair sources, with
-    reference error at most $L^{-12}$. It may be placed among the same
-    arbitrary spectator sheets and further registers. This boundary assertion
-    imposes neither the interior margin hypotheses nor distinctness of $A,B$,
-    and introduces no left auxiliary copy.
+    reference error at most $L^{-12}$, also among such spectator sheets and further
+    registers. Here $a$ and $w$ need not satisfy the margins above, $A,B$ need not be
+    distinct, and there is no left auxiliary copy.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_plain_birth_death,thm:chain_plain_exchange,thm:lattice_bounded_change_closure,thm:peps_original_produced_resource_bounds,def:lattice_sheet_stack}
-    Apply the birth and death estimates at $p=12$.
-    Every modified band is owned by the departing party in its sheet.
-    Apply the birth estimate to rows $0,1,2,6$ and its reversed
-    death estimate to rows $4,5,7$, with the environments displayed in the
-    table. For a death, changing the owner back in its after-death sheet
-    recovers the original sheet. The exchange estimate applies to row $3$,
-    giving a private circuit with error $4\delta$.
-    The register realizations use at most one pair source and at most one
-    pair effect per monomial; the exchange uses neither. Placing these circuits beside spectator
-    sheets and further registers does not increase their resource bounds or
-    their errors: the spectator references and $\xi$ have norm at most one.
-    The same death argument gives the boundary version.
+    Apply the birth and death estimates at $p=12$: the birth estimate to rows
+    $0,1,2,6$ and the reversed death estimate to rows $4,5,7$, with the environments
+    of the table. The exchange estimate applies to row $3$ and gives a private
+    circuit with error $4\delta$. Spectator references and $\xi$ have norm at most
+    one, so they increase neither the resource bounds nor the errors. The same death
+    argument gives the boundary version.
 \end{proof}
 
 \section{Ownership and labelled copies during the chain sweep}
 
 The assignments follow the sweep construction in
-\cite[Part~II]{TNLean2026OneDimensional}, with the interval and
-retained-register correction of
+\cite[Part~II]{TNLean2026OneDimensional}, corrected as in
 \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
-The objects below are owner assignments and ordered lists of sheets.
 
 \begin{definition}[Main-sheet assignments at a stage]
     \label{def:chain_sweep_stage_assignments}
@@ -659,6 +680,16 @@ The objects below are owner assignments and ordered lists of sheets.
     $(A,B,C)=(R_k,R_{k+1},P_{k+1})$ by the same one-band assignments.
     All integer-ended intervals are half-open, with the correction of
     \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
+    On $\lbrack0,a)_L$, $H_k^-$, $T_k^P$, $H_k^+$ and $T_k^R$, in this order, where
+    $\ast$ stands for the completed blocks $P_1,\ldots,P_k$,
+    \begin{tnmath}
+        \[ \tn[closed, gap=.8]{
+                "$M_k$" & "$\ast$" : box, pale, wide=2 & & "$R_k$" : box, blue, wide=7 & & & & & & \\
+                "$M_k^{(1)}$" & "$\ast$" : box, pale, wide=2 & & "$R_k$" : box, blue, wide=5 & & & & & "$R_{k+1}$" : box, orange, wide=2 & \\
+                "$M_k^{(2)}$" & "$\ast$" : box, pale, wide=2 & & "$R_k$" : box, blue & "$P_{k+1}$" : box, gray, wide=3 & & & "$R_k$" : box, blue & "$R_{k+1}$" : box, orange, wide=2 & \\
+                "$M_k^{(L)}$" & "$\ast$" : box, pale, wide=2 & & "$P_{k+1}$" : box, gray, wide=4 & & & & "$R_k$" : box, blue & "$R_{k+1}$" : box, orange, wide=2 & \\
+                "$M_k^{(R)}$" & "$\ast$" : box, pale, wide=2 & & "$P_{k+1}$" : box, gray, wide=4 & & & & "$R_{k+1}$" : box, orange, wide=3 & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Birth environments, band flanks and main endpoints]
@@ -733,18 +764,15 @@ The objects below are owner assignments and ordered lists of sheets.
     $M_{j+1}^{(2)}$ and has centre $c=(j+1)t$.
     It assigns $[c-3w,c-2w)_L$ to $R_{j+1}$,
     $[c-2w,c-w)_L$ to $P_{j+2}$, and the remaining sites to $P_{j+1}$.
-    These are exactly the auxiliary owner functions of
-    Definition~\ref{def:chain_terminal_registers}, at the same original
-    copy labels. In particular $\rho_j$ and $\lambda_j$ remain distinct
+    These are the auxiliary owners of
+    Definition~\ref{def:chain_terminal_registers}, at the same copy labels; in
+    particular $\rho_j$ and $\lambda_j$ remain distinct
     when their centres coincide.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_sweep_stage_owners,thm:chain_stage_margins,thm:chain_one_band_geometry}
-    Use the derived flanks for the right band and for the positive-stage
-    left band. The one-band auxiliary endpoint retains its two right-hand
-    strips. The left margins ensure that natural subtraction in these
-    intervals equals integer subtraction, giving the stated owner
-    functions without changing either copy label.
+    Use the derived flanks for the right band and for the left band at $k>0$. The
+    one-band auxiliary endpoint retains its two right-hand strips.
 \end{proof}
 
 \begin{definition}[The labelled sheet history]
@@ -799,7 +827,6 @@ The objects below are owner assignments and ordered lists of sheets.
         TNLean.MPS.AreaLaw.ChainSweep.leftAuxiliaryFrame_eq_update,
         TNLean.MPS.AreaLaw.ChainSweep.leftAuxiliaryFrame_spectator,
         TNLean.MPS.AreaLaw.ChainSweep.rightAuxiliaryUpdate_eq_next,
-        TNLean.MPS.AreaLaw.ChainSweep.rightAuxiliaryUpdate_spectator,
         TNLean.MPS.AreaLaw.ChainSweep.afterRightFrames_eq_sweepFrames,
         TNLean.MPS.AreaLaw.ChainSweep.sweepFrames_select_auxiliary
     }
@@ -822,16 +849,13 @@ The objects below are owner assignments and ordered lists of sheets.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_sweep_labelled_history,thm:chain_sweep_retired_copies,thm:chain_sweep_stage_owners}
-    Initially no activation stage is negative. Before the last boundary
-    every copy's activation stage has been passed, so the retired-sheet
-    identities give the terminal auxiliary list. Comparing the two
-    activation times $j$ and $j+1$ shows that the left update changes
-    precisely $\lambda_{k-1}$ and that the right update changes precisely
-    $\rho_k$. The main endpoint identity and these single-label updates
-    give the next entire list. For any stage or copy, $m>0$
-    implies $w\ge1$ and $L\ge3t$; thus the endpoint comparisons require
-    no extra hypothesis here. Removing a selected label from the fixed
-    list and placing it first preserves all other occurrences and their order.
+    Initially no activation stage is negative, and before the last boundary
+    every copy's activation stage has been passed. The
+    activation times $j$ and $j+1$ show that the left update changes
+    only $\lambda_{k-1}$ and the right update only
+    $\rho_k$. With the main endpoint identity these updates
+    give the next list. For any stage or copy, $m>0$
+    implies $w\ge1$ and $L\ge3t$.
 \end{proof}
 
 \begin{definition}[Local boundaries and the chronological sheet sequence]
@@ -903,8 +927,7 @@ The objects below are owner assignments and ordered lists of sheets.
     Likewise $\mathcal B_{k,10}$ is a permutation of $\mathcal R_{k,0}$,
     and $\mathcal R_{k,8}$ is a permutation of
     $\mathcal F_k^R=\mathcal B_{k,18}$.
-    These permutations select the original copy label and preserve the
-    order of all spectator labels; no distinctness of sheet values is required.
+    These permutations preserve the order of all spectator labels.
     At $k=0$ the transition from boundary $2$ to boundary $3$ changes
     the main owner on $[0,w)_L$ from $R_0$ to $P_1$ and changes no
     auxiliary. Boundaries $3,\ldots,10$ are equal.
@@ -913,15 +936,11 @@ The objects below are owner assignments and ordered lists of sheets.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_sweep_frame_path,thm:chain_sweep_labelled_history,thm:chain_sweep_stage_owners}
-    The interior boundaries are the specified one-band sheets.
-    Before its activation the selected label still carries its initial
-    constant-owner sheet. Selecting that label therefore gives the
-    correct band entrance. At its exit, replacing that one label by
-    its retired sheet and restoring the original order gives
-    the stated permutation. For the first left transfer the defining
-    direct death replaces the entire eight-step band, with seven
-    repeated boundaries afterwards. The next-stage identity identifies
-    the eighteenth boundary.
+    The interior boundaries are the one-band sheets. Before its activation the
+    selected label carries its initial constant-owner sheet, which is the
+    band entrance; at the exit, replacing it by its retired sheet and restoring the
+    order gives the stated permutation. For $k=0$ the direct
+    death replaces the eight-step band, with seven repeated boundaries.
 \end{proof}
 
 \begin{lemma}[Division into stages and the stationary terminal tail]
@@ -941,37 +960,25 @@ The objects below are owner assignments and ordered lists of sheets.
     \begin{align}
         \mathcal G_{18k+j} & =\mathcal B_{k,j}.\notag
     \end{align}
-    In particular the two consecutive lists at step $j<18$ are
-    $\mathcal B_{k,j}$ and $\mathcal B_{k,j+1}$, including the last
-    step of every stage. The sequence starts at the original initial
-    list and equals the terminal list for every $n\ge18m$.
-    If $m=0$, the initial and terminal lists coincide and the entire
-    sequence is constant. If $m=1$, there is one eighteen-step stage,
-    with its direct first left death, seven unchanged-sheet steps and
-    one right auxiliary copy, followed by the stationary terminal tail.
+    The sequence starts at the initial list and equals the terminal list for every
+    $n\ge18m$; for $m=0$ it is constant.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_sweep_frame_path,thm:chain_sweep_local_boundaries,thm:chain_sweep_labelled_history}
     For $j<18$, division of $18k+j$ by $18$ gives quotient $k$ and
-    remainder $j$. At $j=18$, the eighteenth local boundary is
-    $\mathcal F_{k+1}$; the next quotient and zero remainder give that
-    same list, or the terminal branch if $k+1=m$.
-    This also identifies every complete stage boundary. Beyond $18m$
-    the sequence is constant by definition. If $m=0$, the initial and
-    terminal identities apply to the same boundary.
+    remainder $j$. For $j=18$, $\mathcal B_{k,18}=\mathcal F_{k+1}$ is the first list
+    of the next stage, or the terminal list if $k+1=m$.
 \end{proof}
 
 \section{Participants and conditional circuits of the chain stages}
 
-Use the parties, labelled copies and ordered lists of
+With the parties, copies and lists of
 Definitions~\ref{def:chain_terminal_registers},
-\ref{def:chain_sweep_labelled_history} and~\ref{def:chain_sweep_frame_path}.
-Thus $t=20w$, there are $m$ stages, and stage $k$ has boundaries
-$\mathcal B_{k,0},\ldots,\mathcal B_{k,18}$.
-These are the prescribed stages of
+\ref{def:chain_sweep_labelled_history} and~\ref{def:chain_sweep_frame_path},
+$t=20w$, there are $m$ stages, and stage $k$ has the boundaries
+$\mathcal B_{k,0},\ldots,\mathcal B_{k,18}$. These are the stages of
 \cite[Part~II, the sweep construction]{TNLean2026OneDimensional},
-with the retained-copy correction of
-\cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
+corrected as in \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
 
 \begin{definition}[Prescribed participants and position counts]
     \label{def:chain_stage_participants}
@@ -1002,8 +1009,14 @@ with the retained-copy correction of
     $N_{\rm pos}(p)=|\mathrm{Occ}(p)|$.
     Define $\mathcal A(R_r)=\{\max\{r-1,0\},r\}$ and
     $\mathcal A(P_{r+1})=\{r,r+1\}$.
-    The number $N_{\rm pos}(p)$ counts prescribed positions, including
-    positions whose realized operation may be private.
+    The number $N_{\rm pos}(p)$ also counts positions whose operation is private.
+    For $k>0$ the participants of stage $k$ are those of the gates in
+    \begin{tnmath}
+        \[ \circuit{ P_k : qubit & & & \lambda & & \\ P_{k+1} : qubit & & c_1 & & \rho & \\
+                R_k : qubit & c_0 & & & & \\ R_{k+1} : qubit & & & & & } \]
+    \end{tnmath}
+    where $c_0,c_1$ are the positions $0,1$, and $\lambda$ and $\rho$ stand for the
+    eight positions of the left and of the right band.
 \end{definition}
 
 \begin{lemma}[Incidence in two adjacent stages]
@@ -1078,10 +1091,8 @@ with the retained-copy correction of
         \label{eq:chain_stage_right_information}
     \end{align}
     In each table the auxiliary starts entirely at its specified party $C$.
-    All nineteen premises concern the original $\Omega$: the boundary
-    premise is conditional on $k=0$, and the eight left premises on $k>0$.
-    In particular rows $4,5,7$ use their after-death environments,
-    and row $6$ uses its before-birth environment.
+    All these bounds concern the original $\Omega$; rows $4,5,7$ have their
+    after-death environments and row $6$ its before-birth environment.
 
     Let $\psi(\mathcal F)$ denote the tensor product of the sheet references
     formed from $\Omega$ in the order of the list $\mathcal F$.
@@ -1097,30 +1108,24 @@ with the retained-copy correction of
     Each original nonprivate gate has at most one recorded monomial,
     absolute coefficient sum at most one, and at most one normalized
     pair source and one normalized pair effect per monomial.
-    At stage zero, position $2$ joins the boundaries of the direct
-    death into $P_1$; positions $3,\ldots,9$ are circuits without gates,
-    consisting of private operations only, with zero error and no
-    nonprivate gate. Every original auxiliary label and the order
-    of all spectator occurrences are retained.
+    At stage zero, position $2$ is the direct
+    death into $P_1$, and positions $3,\ldots,9$ are circuits without gates,
+    with zero error. The auxiliary labels and the order
+    of the spectators are retained.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_sweep_stage_owners,thm:chain_stage_margins,thm:chain_one_band_conditional_changes,thm:chain_sweep_local_boundaries,thm:chain_plain_birth_death,thm:lattice_bounded_change_closure}
     The two birth targets are held by $R_k$ in their before-birth
     sheets. Apply the birth estimate with
     (\ref{eq:chain_stage_remainder_information}) and
-    (\ref{eq:chain_stage_block_information}). The derived band flanks and
-    margins permit the two substitutions
-    (\ref{eq:chain_stage_left_information}) and
-    (\ref{eq:chain_stage_right_information}) in the one-band theorem.
-    Select the original copy $\lambda_{k-1}$ only for $k>0$, and select
-    $\rho_k$ on the right. The entrance and exit permutations identify
-    these band circuits with the prescribed boundaries, restoring the
-    original spectator order within the same operation position.
+    (\ref{eq:chain_stage_block_information}), and
+    Lemma~\ref{thm:chain_one_band_conditional_changes} with
+    (\ref{eq:chain_stage_left_information}), for $k>0$, and
+    (\ref{eq:chain_stage_right_information}); the band flanks and margins permit
+    this. The entrance and exit permutations restore the spectator order.
     At $k=0$, the boundary death uses
-    (\ref{eq:chain_stage_boundary_information}); the seven subsequent
-    boundaries agree. Tensoring with spectator references preserves the
-    bounds, since their norms are at most one. Widening each ordinary
-    error $\delta$ to $4\delta$ gives (\ref{eq:chain_stage_local_error}).
+    (\ref{eq:chain_stage_boundary_information}). Spectator references have norm
+    at most one.
 \end{proof}
 
 \begin{definition}[The conditional chronological middle circuit]
@@ -1148,10 +1153,9 @@ with the retained-copy correction of
             & C & =d_{N-1}\cdots d_0.
         \label{eq:chain_conditional_middle}
     \end{align}
-    The boundary identities of Lemma~\ref{thm:chain_sweep_frame_path}
-    identify the displayed source and target spaces. For $N=0$, take
-    $C$ to be the identity. It maps the memory of the initial list
-    $\mathcal F_0$ to that of the exact terminal list $\mathcal F_m$.
+    The spaces match by Lemma~\ref{thm:chain_sweep_frame_path}, and
+    $C$ maps the memory of $\mathcal F_0$ to that of $\mathcal F_m$. For $N=0$ it is
+    the identity.
 \end{definition}
 
 \begin{lemma}[Counts, expansions and error of the middle circuit]
@@ -1179,22 +1183,14 @@ with the retained-copy correction of
         \|\Psi-\psi(\mathcal F_m)\| & \le4(18m)\delta_L.
         \label{eq:chain_middle_circuit_error}
     \end{align}
-    The tail $d_n$ for $n\ge18m$ is the identity. When a first stage
-    exists, its positions $3,\ldots,9$ have no gates. If $m=0$, the
-    middle is the identity on the common initial and terminal list.
-    If $m=1$, it has one eighteen-position stage with the direct
-    left-death boundaries, seven positions without gates and one right
-    auxiliary copy.
+    For $m=0$ the middle circuit is the identity.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_stage_incidence,thm:peps_original_chronology_composition,lem:peps_protocol_telescoping,thm:chain_initial_copies}
-    The count identities for chronological composition sum the
-    position counts. There is at most one nonprivate occurrence per position,
+    There is at most one nonprivate occurrence per position,
     and an occurrence involving $p$ lies in a position counted by
-    $N_{\rm pos}(p)$. Thus Lemma~\ref{thm:chain_stage_incidence} gives
-    (\ref{eq:chain_middle_circuit_counts}). The recorded expansion at
-    each occurrence is unchanged by composition or by the boundary
-    identifications, preserving its four bounds one.
+    $N_{\rm pos}(p)$, so Lemma~\ref{thm:chain_stage_incidence} gives
+    (\ref{eq:chain_middle_circuit_counts}). Composition does not change the gates.
     Put $x_0=\psi(\mathcal G_0)$ and $x_{n+1}=d_nx_n$.
     The circuits are contractions, so $\|x_N\|\le\|x_0\|=1$ and
     \begin{align}
@@ -1202,9 +1198,8 @@ with the retained-copy correction of
          & \le\sum_{n<N}\|d_n\psi(\mathcal G_n)-\psi(\mathcal G_{n+1})\|
         \le4N\delta_L.\notag
     \end{align}
-    The initial and terminal boundary identities give
-    (\ref{eq:chain_middle_circuit_error}). The remaining assertions use
-    the specified identity slots and stationary terminal lists.
+    With $\mathcal G_0=\mathcal F_0$ and $\mathcal G_N=\mathcal F_m$ this is
+    (\ref{eq:chain_middle_circuit_error}).
 \end{proof}
 
 \begin{definition}[Party placement and tagged prefix crossings]
@@ -1250,12 +1245,7 @@ with the retained-copy correction of
     They lie in a window of at most four levels,
     $[\max\{k-1,0\},k+3)$, with at most one remainder party and one
     completed party at each level, giving the coarse bound eight.
-    Each local gate has the required stage support. Transporting its
-    participant set through the boundary identifications and
-    chronological composition gives (\ref{eq:chain_middle_gate_support}).
-    Apply the two stage bounds to this same support witness, and use
-    $8\le40$. When $m=0$, there is no nonprivate gate to which a stage
-    need be assigned.
+    Apply the two bounds to the stage and position of $g$.
 \end{proof}
 
 \begin{lemma}[Congestion of the tagged links]
@@ -1287,9 +1277,8 @@ with the retained-copy correction of
     \end{align}
     Here $3120=2\cdot40\cdot39$ is the degree bound in
     Lemma~\ref{thm:peps_distributed_construction_compression} at $b=40$,
-    from \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
-    This gives a coarse bound for the routing argument of
-    \cite[Part~II, proof of Theorem~B]{TNLean2026OneDimensional}.
+    from \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, used in the routing argument
+    of \cite[Part~II, proof of Theorem~B]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_middle_gate_support,def:compression_operator_endpoints}
@@ -1304,11 +1293,9 @@ with the retained-copy correction of
         |\partial_r| & \le\sum_{p\in\mathcal N_r}
         |\{e:p\text{ is an endpoint of }e\}|\le8d.\notag
     \end{align}
-    This counts the full link tags; parallel links stay distinct and
-    a loop never crosses a prefix. Every party level is at most $m$,
-    proving the endpoint assertions. For $C$, apply
-    Lemma~\ref{thm:chain_middle_gate_support} to the common original
-    gate and substitute $d=3120$.
+    Parallel links are counted separately, and a loop never crosses a prefix. Every
+    party level is at most $m$. For $C$, use
+    Lemma~\ref{thm:chain_middle_gate_support} and $d=3120$.
 \end{proof}
 
 \section{Conditional preparation and ranks in the original chain coordinates}
@@ -1330,13 +1317,8 @@ Definition~\ref{def:chain_open_mps}.
     \leanok
     \uses{def:chain_conditional_middle_circuit,def:chain_terminal_reference,def:chain_terminal_coordinates}
     Let $L,w,q$ be natural numbers with $L>0$ and $q\ge1$, and let
-    $\Omega$ be a unit vector on the original chain. Suppose the circuits $c_{k,j}$ satisfy exactly
-    the local conditions in Definition~\ref{def:chain_conditional_middle_circuit}:
-    they are bounded changes between the prescribed boundary references,
-    with participants in $\mathcal S_{k,j}$, bounds $r=K=1$, error
-    $4L^{-12}$ and pair-source bound one; the seven first-stage padding
-    positions have no gates (private operations only), zero error and
-    zero nonprivate count.
+    $\Omega$ be a unit vector on the original chain. Suppose the circuits $c_{k,j}$
+    satisfy the conditions of Definition~\ref{def:chain_conditional_middle_circuit}.
     Put $N=18m$ and $\varepsilon=4NL^{-12}$.
 
     Let $\mathcal F_0$ be the original ordered initial sheet list.
@@ -1374,9 +1356,8 @@ Definition~\ref{def:chain_open_mps}.
         \|\mathcal RY-\Omega\otimes\Xi\| & \le\varepsilon.
         \label{eq:chain_preparation_sheet_error}
     \end{align}
-    The prescribed owner-grouping isometry $A_{\rm aux}$ identifies the
-    private memory with the Euclidean space of the original auxiliary
-    copy-site configurations, so that memory is finite-dimensional.
+    The owner-grouping isometry $A_{\rm aux}$ identifies the
+    private memory with the space of the auxiliary copy-site configurations.
     Write $V$ for the readout of $\Psi$ in the prescribed physical
     coordinates and the fixed standard private orthonormal basis, and put
     $\rho=\operatorname{Tr}_{\rm private}|V\rangle\langle V|$.
@@ -1386,31 +1367,24 @@ Definition~\ref{def:chain_open_mps}.
          & \le2\varepsilon.
         \label{eq:chain_preparation_physical_error}
     \end{align}
-    All auxiliary copy-site labels remain at their specified private
-    owners. The vector $\Xi$ is the product over original copies,
-    including the scalar $1$ for an empty copy family; it need not
-    factor over its final parties. This is the conditional preparation
+    The auxiliary sites remain at their private owners, and $\Xi$ need not
+    factor over the parties. This is the preparation
     step in \cite[Part~II]{TNLean2026OneDimensional}, with
     \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_initial_copies,thm:chain_conditional_middle_bounds,thm:chain_middle_gate_support,thm:chain_terminal_private_operations,thm:chain_terminal_reference_density,thm:chain_terminal_reference_error,thm:chain_terminal_coordinates}
-    Compose the constructed private initialization, the given family's
-    chronological middle, and the private terminal regrouping.
-    The two ends have no nonprivate occurrence; each such occurrence
-    of the composite is the same occurrence of the middle with the same
-    participant set. Its support and bounds therefore give
+    Compose the private initialization, the
+    middle circuit, and the private terminal regrouping.
+    The two ends have no nonprivate gates, so the bounds and supports of the middle
+    circuit give
     (\ref{eq:chain_preparation_counts}) and
     (\ref{eq:chain_preparation_support}). The initialization is exact
-    and the terminal regrouping is an isometry, so pulling back by
-    $J^{-1}T^{-1}$ gives the middle output. The terminal reference
-    identity and its derived auxiliary norm give
-    (\ref{eq:chain_preparation_sheet_error}). The private layout
-    is finite-dimensional through the grouping by auxiliary
-    owner. The physical marginal theorem is invariant under the choice
-    of private orthonormal basis, so the terminal density-error estimate
-    gives (\ref{eq:chain_preparation_physical_error}) in the stated
-    physical coordinates.
+    and the regrouping is an isometry, so the terminal reference
+    identity and $\|\Xi\|=1$ give
+    (\ref{eq:chain_preparation_sheet_error}). The physical marginal does not depend
+    on the private orthonormal basis, and the terminal density-error estimate
+    gives (\ref{eq:chain_preparation_physical_error}).
 \end{proof}
 
 \begin{lemma}[Three-party bound at a stage position]
@@ -1425,11 +1399,9 @@ Definition~\ref{def:chain_open_mps}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:chain_stage_participants,thm:chain_conditional_preparation}
-    The two births and first boundary death have at most two parties,
+    The two births and the boundary death have at most two parties,
     the padding sets are empty, and every band row uses a subset of
-    its three designated roles. Coincident roles decrease the count.
-    Applying this finite-set bound to
-    (\ref{eq:chain_preparation_support}) gives the last assertion.
+    three roles. Apply this to (\ref{eq:chain_preparation_support}).
 \end{proof}
 
 \begin{lemma}[One useful column and all its cut ranks]
@@ -1459,21 +1431,21 @@ Definition~\ref{def:chain_open_mps}.
          & =\operatorname{rank}F_S(v).
         \label{eq:compression_useful_column_ranks}
     \end{align}
-    The cut product contains one alphabet for each tagged crossing
-    edge, retaining parallel links and allowing empty alphabets.
-    The column selection is that of
+    The cut product has one factor for each tagged crossing
+    edge. The column selection is that of
     \cite[Lemma~8.1]{OpenAI2026PolynomialPEPS}.
-    \input{figures/chain_column}
+    For three parties in a row,
+    \begin{tnmath}
+        \[ v = \sigma|z\rangle = \tn[closed]{ A_1 & A_2 & A_3 \\ z_1 & z_2 & z_3 }
+            = \tn[closed]{ A_{1,z} & A_{2,z} & A_{3,z} } . \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_ket_column_dependent,thm:compression_operator_column_cut_rank}
     Apply column selection to the endpoint tensors
-    of $\sigma$. Fixing $z_a$ locally gives this same column on the
-    same graph and alphabets. The identity-bond factorization therefore
-    bounds its rank at every cut. Since $v\ne0$, multiplication by the
-    nonzero scalar $\|v\|^{-1}$ preserves each matrix rank, giving
-    (\ref{eq:compression_useful_column_ranks}). The vector statement
-    gives the unit norm and phase-error bound.
+    of $\sigma$. Fixing $z_a$ changes neither the graph nor the alphabets, so the
+    identity-bond factorization bounds the rank at every cut. Multiplication by
+    $\|v\|^{-1}\ne0$ preserves ranks.
 \end{proof}
 
 \begin{lemma}[Uniform compression and useful block columns]
@@ -1551,16 +1523,22 @@ Definition~\ref{def:chain_open_mps}.
          & =\operatorname{rank}F_{S_t}(v_i)\le B_i^{\chi}.
         \label{eq:chain_uniform_normalized_rank}
     \end{align}
-    The constants precede every family member, its network, the
-    member's condition $\epsilon_i<1$, the useful column and all cuts.
-    This is the conditional compression and column step of
+    The constants precede every family member. This is the compression and column
+    step of
     \cite[Theorem~5.2, Remark~5.3 and Lemma~8.1]{OpenAI2026PolynomialPEPS}.
-    \input{figures/chain_source_sampling}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_separate_arity_compression,thm:chain_tagged_link_congestion,thm:compression_useful_column_all_cuts}
     Apply Theorem~\ref{thm:peps_separate_arity_compression} to the
     whole family, retaining its sampled tensors and tagged alphabets.
+    There a source operator $|\eta\rangle\langle\zeta|$ on two registers is
+    replaced by an average of $K$ random product operators, of which it is the
+    expectation, and the label $j$ of the sample becomes a bond:
+    \begin{tnmath}
+        \[ \tn[up={1,2}, down={1,2}]{ \eta & \\ \bar\zeta & }
+            = \mathbb E\,\frac1K\sum_{j=1}^K U_j\otimes V_j
+            = \mathbb E\,\frac1K\;\tn[closed, up={1,2}, down={1,2}]{ U_j & V_j } \]
+    \end{tnmath}
     Its density estimates and trace bounds give
     (\ref{eq:chain_uniform_compression_error}) and
     (\ref{eq:chain_uniform_compression_dimensions}).
@@ -1622,8 +1600,7 @@ Definition~\ref{def:chain_open_mps}.
     is $F_{S_a}(\psi)$ with its rows and columns separately reindexed
     by these bijections, giving (\ref{eq:chain_party_prefix_rank}).
     Every party level is less than $m+1$, so the same argument for all
-    sites gives (\ref{eq:chain_party_last_rank}). No auxiliary coordinate
-    is changed by these physical configuration bijections.
+    sites gives (\ref{eq:chain_party_last_rank}).
 \end{proof}
 
 \begin{lemma}[Rank bounds at every original-site cut]
@@ -1661,23 +1638,22 @@ Definition~\ref{def:chain_open_mps}.
 
 \section{Physical information estimates and the chain preparation}
 
-Use the chain Hamiltonians and gapped ground vectors of
-Definition~\ref{def:chain_model}, the corrected one-band assignments of
-Definition~\ref{def:chain_one_band_assignments}, and the labelled stage
-history of Definition~\ref{def:chain_sweep_frame_path}.
-All intervals below are half-open lattice intervals; the real exchange
-window remains open. The copy labels, their order and their retained
-owners are those of
+The chain Hamiltonians and gapped ground vectors are those of
+Definition~\ref{def:chain_model}, the assignments those of
+Definition~\ref{def:chain_one_band_assignments}, and the stages those of
+Definition~\ref{def:chain_sweep_frame_path}, with the corrections of
 \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
-Write $I_\Omega(T:E)$ for mutual information in the same original
-chain vector $\Omega$ throughout. For a circuit $C$, write $N(C)$ for
+Write $I_\Omega(T:E)$ for mutual information in the
+chain vector $\Omega$. For a circuit $C$, write $N(C)$ for
 its number of nonprivate occurrences, $n_p(C)$ for the number involving
 $p$, and $\operatorname{part}(g)$ for a gate's participant set.
-The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
+The levels are $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
 
 \begin{lemma}[Information regions of an interior band]
     \label{thm:chain_band_physical_information}
-    \lean{TNLean.MPS.AreaLaw.OneBand.primitive_separation,
+    \lean{TNLean.MPS.AreaLaw.OneBand.main₅_owner_eq,
+        TNLean.MPS.AreaLaw.OneBand.main₆_owner_eq,
+        TNLean.MPS.AreaLaw.OneBand.primitive_separation,
         TNLean.MPS.AreaLaw.OneBand.primitive_information_of_logarithmic_separation}
     \leanok
     \uses{def:chain_one_band_assignments,def:chain_model}
@@ -1692,8 +1668,8 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
         x\in T_j,\ y\in E_j & \quad\Longrightarrow\quad |x-y|\ge w.
         \label{eq:chain_band_separation}
     \end{align}
-    In particular the exchange uses $E=Z\setminus Y$ and not the
-    complement of $Y$; the death rows use their after-death sheets.
+    After the first main death the owner is $A$ on $[a-5w,a+w)_L$, and after
+    the second it is $B$ on $[a-6w,a+2w)_L$.
 
     Fix $q\ge1$, $R\in\mathbb N$, $J\in\mathbb R$ and $\Delta>0$.
     There are $D_{24}>0$ and $L_0\ge1$, depending only on these fixed
@@ -1706,10 +1682,9 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
         I_\Omega(T_j:E_j) & \le L^{-24},\qquad 0\le j<8.
         \label{eq:chain_band_information}
     \end{align}
-    The choice of $D_{24},L_0$ precedes all chain, vector, width and
-    ownership data. This is the logarithmic-separation argument for
-    \cite[Part~II, the band dissolution lemma]{TNLean2026OneDimensional},
-    with the stated lattice convention and exponent $24$.
+    This is the logarithmic-separation argument for
+    \cite[Part~II, the band dissolution lemma]{TNLean2026OneDimensional}
+    with exponent $24$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -1726,12 +1701,9 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     Lemma~\ref{thm:chain_one_band_geometry} give its margin; the main
     endpoint gives the last margin. This proves
     (\ref{eq:chain_band_separation}).
-    Each $T_j$ is one lattice interval, including the exchange
-    target. Apply the logarithmic-separation estimate of
+    Each $T_j$ is one lattice interval. Apply the logarithmic-separation estimate of
     \cite[Part~II, the lemma on information at logarithmic separation]{TNLean2026OneDimensional}
-    with exponent $24$ and one interval. It chooses uniform constants
-    before any of the remaining data and proves
-    (\ref{eq:chain_band_information}) for the original $\Omega$.
+    with exponent $24$ and one interval.
 \end{proof}
 
 \begin{lemma}[Information for the two births and the first death]
@@ -1769,11 +1741,9 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     \leanok
     \uses{thm:chain_sweep_stage_owners,thm:chain_logarithmic_separation}
     The stage ownership gives (\ref{eq:chain_birth_regions})
-    and the first after-death environment. Their interval endpoints
-    give $|x-y|\ge w$ directly. Apply the same physical
-    logarithmic-separation estimate with exponent $24$ and one
-    interval to each target. No estimate is applied to a vector
-    produced during the sweep.
+    and the first after-death environment, and their endpoints
+    give $|x-y|\ge w$. Apply the logarithmic-separation estimate with exponent $24$
+    and one interval to each target.
 \end{proof}
 
 \begin{lemma}[Local circuits from physical logarithmic separation]
@@ -1791,32 +1761,22 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     $\mathcal S_{k,j}$ with bounds $r=K=1$, pair-source bound one,
     at most one nonprivate occurrence, and reference error at most
     $4L^{-12}$. At $k=0$ the positions $3,\ldots,9$ are circuits
-    without gates, consisting of private operations only; they have zero
-    error and no nonprivate occurrence.
-    Thus these circuits satisfy the entire local conclusion of
-    Lemma~\ref{thm:chain_conditional_local_circuits}, including the
-    original copy labels and spectator order. No information estimate
-    or circuit is an additional physical premise. This gives the local
+    without gates, with zero error.
+    So these circuits satisfy the conclusion of
+    Lemma~\ref{thm:chain_conditional_local_circuits}. This gives the local
     circuits of \cite[Part~II, the sweep construction
         and the sweep proposition]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:chain_band_physical_information,thm:chain_stage_physical_information,thm:chain_stage_margins,thm:chain_sweep_stage_owners,thm:chain_conditional_local_circuits}
-    Take the maximum of the two information constants and the maximum
-    of their length cutoffs. Since $\log L\ge0$, this common width
-    meets both original conditions. The existence of $k<m$ forces
-    $4t\le L$ and hence the required margin $3t\le L$.
+    Take the larger of the two information constants and of the two length cutoffs.
+    A stage $k<m$ exists only if $4t\le L$, which gives the margin $3t\le L$.
     The flanks permit the band estimate at
-    $(a,A,B,C)=(kt,R_k,P_{k+1},P_k)$ only for $k>0$, and at
-    $((k+1)t,R_k,R_{k+1},P_{k+1})$ at every stage.
-    Rewrite the right band's main entrance by its endpoint
-    identity. Together with the two births and the exceptional first
-    death, these supply precisely the nineteen information
-    hypotheses of Lemma~\ref{thm:chain_conditional_local_circuits}.
-    The ground-state hypothesis supplies $\|\Omega\|=1$.
-    The resulting circuits retain the seven positions without gates; no
-    predecessor $P_0$ or left copy is introduced at stage zero.
+    $(a,A,B,C)=(kt,R_k,P_{k+1},P_k)$ for $k>0$, and at
+    $((k+1)t,R_k,R_{k+1},P_{k+1})$ at every stage. With the two births and the first
+    death, these are the information hypotheses of
+    Lemma~\ref{thm:chain_conditional_local_circuits}.
 \end{proof}
 
 \begin{lemma}[Uniform physical preparation by the sweep]
@@ -1866,10 +1826,8 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
                                          & \le2\varepsilon\le52L^{-11}.
         \label{eq:chain_physical_errors}
     \end{align}
-    The vector $\Xi$ is the product over the distinct original copies,
-    including the empty product. It need not be a product over parties.
-    Only the main factors have dimensions $d_p$; all auxiliary registers
-    remain private at their owners. This is the preparation
+    The auxiliary registers remain private at their owners, and $\Xi$ need not be a
+    product over parties. This is the preparation
     assertion of \cite[Part~II, the sweep proposition and
         the density estimate in the proof of Theorem~B]{TNLean2026OneDimensional},
     with \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
@@ -1887,16 +1845,13 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
         q^{80w} & \le q^{80}L^{80D\log q}\le KL^s.
         \label{eq:chain_physical_ceiling}
     \end{align}
-    This retains the ceiling correction also at $q=1$.
-    Choose the physical local circuits at every stage and apply
-    Lemma~\ref{thm:chain_conditional_preparation}. This constructs
-    the private initialization, chronological middle and final private
-    regrouping with the same output and marginal. Its derived stage
-    support, together with Lemma~\ref{thm:chain_stage_arity_three},
-    gives arity three. The block geometry gives the party, count and
-    dimension bounds. Since $18m\le L$,
-    $\varepsilon\le4L^{-11}\le26L^{-11}$; the marginal bound
-    is at most $2\varepsilon$. No normalization of $\Psi$ is made.
+    The ceiling is kept also at $q=1$.
+    Choose the local circuits at every stage and apply
+    Lemma~\ref{thm:chain_conditional_preparation};
+    Lemma~\ref{thm:chain_stage_arity_three} gives arity three, and the block
+    geometry the party, count and dimension bounds. Since $18m\le L$,
+    $\varepsilon\le4L^{-11}\le26L^{-11}$, and the marginal error
+    is at most $2\varepsilon$. The vector $\Psi$ is not normalized.
 \end{proof}
 
 \begin{definition}[The distributed construction with its original input]
@@ -1914,9 +1869,7 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     the full private auxiliary layout.
     The input is exactly $X=\bigotimes_p x_p$ and its physical density
     is the standard readout of $CX$ followed by the partial trace.
-    The party $R_0$ exists even if $m=0$; parties with scalar main
-    outputs and the final remainder $R_m$ are retained.
-    The definition imposes no resource or approximation bound on $C$.
+    The party $R_0$ exists even if $m=0$.
     The input and output factors follow
     \cite[Part~II, the sweep proposition]{TNLean2026OneDimensional},
     with \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
@@ -1959,20 +1912,13 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     $r=1$, $u=v=0$, $C_K=C_S=1$ and $\eta_i=52L_i^{-11}$,
     using the uniform compression theorem of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
-    No one Hamiltonian or ground vector is selected to represent a length.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_physical_preparation,def:chain_physical_construction,def:peps_distributed_construction_density}
-    Enlarge the physical cutoff to $\max\{L_0,2\}$ and choose the
-    preparation witnesses over the entire admissible tuple set.
-    Retain the derived arity-three bound of these same circuits.
-    Record them without changing the circuit, input, private layout
-    or standard marginal. The pair-effect and coefficient-sum bounds
-    are the expansion bound $(1,1)$ of the preparation. The main-coordinate map is an isometry,
-    and its pure density equals the reindexing entry by entry.
-    Hence the physical preparation estimates give
-    (\ref{eq:chain_uniform_physical_family}) and every stated
-    compression premise for this same family.
+    Enlarge the cutoff to $\max\{L_0,2\}$, choose the
+    preparation of Lemma~\ref{thm:chain_physical_preparation} for every tuple, and use
+    its arity-three bound and expansion bounds. The main-coordinate map is an
+    isometry, and its pure density is the reindexed one.
 \end{proof}
 
 \section{Polynomial bounds and the physical approximation}
@@ -2003,9 +1949,9 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     Raise the alphabet estimate to the natural power $\chi$,
     multiply the bounds and increase the exponent to $n$.
     If $\chi=0$, the alphabet factor is $1$ and $n\ge1$ still holds.
-    No division by $\log q$ occurs. This is the polynomial estimate
+    This is the estimate
     in \cite[Part~II, end of the proof of Theorem~B]{TNLean2026OneDimensional},
-    retaining both additive ceiling corrections.
+    with both ceilings kept.
 \end{proof}
 
 \begin{lemma}[An MPS of the same physical vector in site coordinates]
@@ -2026,26 +1972,27 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     satisfies $\operatorname{rank}M_k(\Phi)\le B$, and $\Phi$
     is an open-boundary MPS of bond $B$. The polynomial bound
     (\ref{eq:chain_protocol_polynomial_bond}) holds and $n\ge1$.
-    The prefix-rank bounds are hypotheses here; for the protocol vector
-    they are proved in Theorem~\ref{thm:chain_protocol_mps_approximation}.
-    It is the block-to-site passage in
-    \cite[Part~II, end of the proof of Theorem~B]{TNLean2026OneDimensional}.
-    In the schematic below, $C_1L^r$ denotes the single-link bond bound $A_L$
-    of~\cite{TNLean2026OneDimensional} and $t=20w$ is the nominal block width,
-    so $q^{2t}(C_1L^r)^\chi=q^{40w}A_L^\chi=B$:
-    \input{figures/chain_block_to_sites}
+    For the protocol vector the prefix-rank bounds are proved in
+    Theorem~\ref{thm:chain_protocol_mps_approximation}.
+    This is the passage from blocks to sites in
+    \cite[Part~II, end of the proof of Theorem~B]{TNLean2026OneDimensional}, where
+    $A_L$ is written $C_1L^r$ and $t=20w$, so that
+    $q^{2t}(C_1L^r)^\chi=B$. The tensor of a block, here of
+    four sites, becomes
+    \begin{tnmath}
+        \[ \tn{ B_i } = \tn{ a_1 & a_2 & a_3 & a_4 } \]
+    \end{tnmath}
+    with outer bonds of dimension at most $A_L^\chi$ and inner bonds of dimension
+    at most $B$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_site_ranks_of_party_prefixes,thm:chain_mps_of_cut_rank,thm:chain_protocol_polynomial_bond}
     Positivity of $D\log L$ gives $w\ge1$, and $A_L^{\chi}\ge1$.
     The coordinate equivalence preserves the norm.
-    Apply Lemma~\ref{thm:chain_site_ranks_of_party_prefixes} with
-    $R=A_L^{\chi}$. It retains scalar physical parties and the
-    nonempty final remainder, and bounds every original-site cut by
-    $q^{40w}R$, including when $m=0$.
-    Lemma~\ref{thm:chain_mps_of_cut_rank} constructs an MPS
-    representation of this very $\Phi$. Apply
-    Lemma~\ref{thm:chain_protocol_polynomial_bond} to its bond.
+    Lemma~\ref{thm:chain_site_ranks_of_party_prefixes} with
+    $R=A_L^{\chi}$ bounds every cut rank by $B$, and
+    Lemma~\ref{thm:chain_mps_of_cut_rank} gives the MPS; its bond is bounded by
+    Lemma~\ref{thm:chain_protocol_polynomial_bond}.
 \end{proof}
 
 \begin{theorem}[Polynomial MPS approximation by the physical protocol]
@@ -2072,17 +2019,14 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
         \label{eq:chain_protocol_headline_error}
     \end{align}
     This is \cite[Theorem~B]{TNLean2026OneDimensional}, with a unit
-    approximant and a positive natural polynomial exponent. Neither
-    information estimates, circuit data nor rank bounds are hypotheses
-    of this theorem.
+    approximant and a positive natural exponent.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chain_uniform_physical_family,thm:chain_uniform_compressed_block_column,thm:chain_protocol_mps_of_prefix_ranks,thm:chain_mps_of_cut_rank}
-    The physical protocol yields an operator network close to
-    $|\Omega\rangle\langle\Omega|$ with links of polynomial dimension, of which
-    only boundedly many cross any cut of the chain. One product-basis column of
-    this network, normalized, is a vector close to $\Omega$ whose Schmidt ranks are
-    polynomial at every cut, and hence an MPS of polynomial bond dimension.
+    The protocol gives an operator network close to
+    $|\Omega\rangle\langle\Omega|$ with links of polynomial dimension, boundedly many
+    of them across any cut. One normalized column of it is a vector close to $\Omega$
+    with polynomial Schmidt ranks.
 
     Take the family of Lemma~\ref{thm:chain_uniform_physical_family}, whose gates
     act on at most three parties, and apply
@@ -2180,9 +2124,7 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     There are at most four levels and two party types at each level.
     Lemma~\ref{thm:chain_tagged_link_congestion} therefore gives
     $|\partial_r|\le8\cdot160=1280$.
-    This counts the original tags, including parallel links, and
-    retains scalar-output parties and the final remainder $R_m$.
-    The empty endpoint prefixes and zero-stage cases are included.
+    Parallel links are counted separately.
 \end{proof}
 
 \begin{lemma}[The sharper network bound from physical chain data]
@@ -2200,11 +2142,8 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     Set $w_i=\lceil D\log L_i\rceil_+$.
     There are unit initial party vectors and circuits $C_i$ for
     all $i\in\iota$ giving the constructions of
-    Definition~\ref{def:chain_physical_construction} and retaining
-    every resource, target-density and width conclusion of
-    Lemma~\ref{thm:chain_uniform_physical_family}.
-    Their arity is at most three.
-    In particular, for the same original circuits,
+    Definition~\ref{def:chain_physical_construction} with the conclusions of
+    Lemma~\ref{thm:chain_uniform_physical_family}, in particular
     \begin{align}
         N(C_i)                                        & \le2L_i,        & d_{i,j} & \le KL_i^s, & n_j(C_i) & \le40,\notag \\
         |\operatorname{part}(g)|                      & \le3,           &
@@ -2228,30 +2167,19 @@ The prescribed placement is $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
         |\partial_r|          & \le1280\le1600.
         \label{eq:chain_sharp_physical_outputs}
     \end{align}
-    The incidence and prefix bounds hold at every party and every
-    natural prefix index of this same network. Every link's
-    endpoints participate in a common original gate of $C_i$.
-    The input, circuit, physical coordinate map and unnormalized
-    density are those of the constructed preparation.
-    Only the main registers are physical: every auxiliary copy
-    remains private at its specified retained copy-site owner, as in
+    These bounds hold at every party and every
+    natural prefix index, and the
+    endpoints of every link participate in a common gate of $C_i$.
+    Every auxiliary copy remains private at its owner, as in
     \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
-    No information, circuit, arity or crossing bound is an additional
-    physical premise. This supplies the sampled-network crossing
+    This is the crossing
     estimate in \cite[Part~II, proof of Theorem~B]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_uniform_physical_family,thm:chain_sharp_sampled_crossings}
-    In the physical preparation family retain the derived arity-three
-    bound of the same chosen circuits. The arity follows from their
-    stage support and the participant table; it is independent
-    of the lifetime bound. All members are present before sampling
-    constants are selected.
-    Apply Lemma~\ref{thm:chain_sharp_sampled_crossings} at $p=5$,
+    Take the preparation family with its arity-three bound, and
+    apply Lemma~\ref{thm:chain_sharp_sampled_crossings} at $p=5$,
     with count parameters $(n,C_N)=(1,2)$, physical-dimension
     parameters $(d,C_D)=(s,K)$, $r=1$, $u=v=0$,
     $C_K=C_S=1$ and $\eta_i=52L_i^{-11}$.
-    Retain its witnesses and all original preparation conclusions.
-    This gives (\ref{eq:chain_sharp_physical_outputs}) on the same
-    tensor entries and tagged alphabets.
 \end{proof}

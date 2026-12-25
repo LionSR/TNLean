@@ -77,25 +77,9 @@ theorem mpoWithBoundary_blockSum_embedBlockBoundary
   change Matrix.trace (embedBlockBoundary dim a X *
       evalWord (blockSum A) (List.ofFn σ) (List.ofFn τ)) =
     Matrix.trace (X * evalWord (A a) (List.ofFn σ) (List.ofFn τ))
-  rw [evalWord_blockSum]
-  let e : ((b : Fin r) × Fin (dim b)) ≃ Fin (∑ b, dim b) := finSigmaFinEquiv
-  let E := Matrix.sigmaBlockInclusion (fun b ↦ Fin (dim b)) a
-  let B := fun b ↦ evalWord (A b) (List.ofFn σ) (List.ofFn τ)
-  change Matrix.trace (Matrix.reindexLinearEquiv ℂ ℂ e e (E * X * Eᴴ) *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (Matrix.blockDiagonal' B)) =
-    Matrix.trace (X * B a)
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
-  simp only [Matrix.coe_reindexLinearEquiv, Matrix.trace_reindex]
-  calc
-    Matrix.trace ((E * X * Eᴴ) * Matrix.blockDiagonal' B) =
-        Matrix.trace (E * (X * Eᴴ * Matrix.blockDiagonal' B)) := by
-          simp only [Matrix.mul_assoc]
-    _ = Matrix.trace ((X * Eᴴ * Matrix.blockDiagonal' B) * E) :=
-      Matrix.trace_mul_comm _ _
-    _ = Matrix.trace (X * (Eᴴ * Matrix.blockDiagonal' B * E)) := by
-      simp only [Matrix.mul_assoc]
-    _ = Matrix.trace (X * B a) := by
-      rw [Matrix.sigmaBlockInclusion_compression]
+  rw [evalWord_blockSum, embedBlockBoundary, ← Matrix.reindex_mul, Matrix.trace_reindex,
+    Matrix.mul_assoc, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc,
+    Matrix.sigmaBlockInclusion_compression]
 
 /-- Conjugate each input diagonal block, transport it by the corresponding
 bond similarity, and insert the result into its dual summand. This is one

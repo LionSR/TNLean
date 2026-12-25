@@ -13,6 +13,20 @@ integer arithmetic certificates, adapted bases and scaled matrix units for
 normality certificates, and a sign-weighted pair testing the sharpness of the
 remainder bound.
 
+\begin{tntensors}
+    \tndeclare{A,B}{mps, gray}
+    \tndeclare{C,\widetilde B}{mps, blue, bond[blue,heavy]}               % targets
+    \tndeclare{R}{mps, violet}                                            % the remainder
+    \tndeclare{M,M\cdot N}{mpo, gray}
+    \tndeclare{N}{mpo, blue}
+    \tndeclare{G}{matrix}
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}           % from D_s to D_B
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}             % from D_B to D_s
+    \tndeclare{\iota}{matrix, taper-right, right[blue,heavy]}
+    \tndeclare{\pi}{matrix, taper-left, left[blue,heavy]}
+    \tndeclare{\Pi}{matrix, red}
+    \tndeclare{U,U^{-1}}{matrix}
+\end{tntensors}
 \section{Explicit gauges and exact arithmetic}%
 \label{sec:asymex_explicit_gauge}
 
@@ -34,7 +48,10 @@ map is given by an invertible matrix and a labelling of coordinates by slots.
     matrix $X$, its \emph{entrywise coercion} is the complex matrix with the
     same entries; for integer matrix product operator tensors $M$ and $N$,
     their integer bond-space product is
-    $(M\mathbin{\cdot}N)^{ik}=\sum_jM^{ij}\otimes N^{jk}$.
+    $(M\mathbin{\cdot}N)^{ik}=\sum_jM^{ij}\otimes N^{jk}$:
+    \begin{tnmath}
+        \[ \tn{ M\cdot N : up=i, down=k, bond[heavy] } = \tn{ M : up=i \\ N : down=k } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Conjugation, coercion and the compression pairs of a slot]
@@ -55,7 +72,10 @@ map is given by an invertible matrix and a labelling of coordinates by slots.
     If a compression datum uses the explicit gauge $(\tau,G)$, then the
     compression maps for slot $s$ are given in coordinates by
     $W_s = \pi_s G$ and $V_s = G^{-1} \iota_s$, where $\pi_s$ selects the rows
-    and $\iota_s$ embeds the columns belonging to slot $s$.
+    and $\iota_s$ embeds the columns belonging to slot $s$:
+    \begin{tnmath}
+        \[ \tn{ W_s } = \tn{ \pi_s & G } \qquad\qquad \tn{ V_s } = \tn{ G^{-1} & \iota_s } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -93,7 +113,12 @@ map is given by an invertible matrix and a labelling of coordinates by slots.
     for a four-dimensional $B$ and a one-dimensional $C$, an integer gauge
     sending every letter to a matrix with $C$ at the third diagonal
     position of a four-step flag and zero at the other three gives such a
-    datum with three zero slots ($z=3$).
+    datum with three zero slots ($z=3$):
+    \begin{tnmath}
+        \[ \tn{ G : left[blue,heavy] & B & G^{-1} : right[blue,heavy] } = \tn{ C } \qquad\text{and}\qquad
+            \tn{ G : left[blue,heavy] & B & G^{-1} : right[blue,heavy] }
+            = \begin{pmatrix} 0 & * & * & * \\ & 0 & * & * \\ & & \tn{ C } & * \\ & & & 0 \end{pmatrix} \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The remainder of a conjugate datum vanishes; word traces
@@ -109,11 +134,13 @@ map is given by an invertible matrix and a labelling of coordinates by slots.
     The remainder of a conjugate one-slot datum vanishes identically: the
     compression is an exact change of coordinates. For every one-slot
     datum with target tensor $C$ and nonempty word $w \ne \emptyset$,
-    \begin{align}
-        \tr(B^w) = \tr(C^w), \notag
-    \end{align}
+    $\tr(B^w) = \tr(C^w)$,
     or $\tr(B^w) = c^{|w|}\tr(C^w)$ when the target is carried with scalar
-    weight $c$.
+    weight $c$. With $N=|w|\ge1$ sites, the two cases are
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B } = \tn[trace]{ C & \cdots & C } \qquad\qquad
+            \tn[trace]{ B & \cdots & B } = c^N\,\tn[trace]{ C & \cdots & C } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -139,7 +166,12 @@ map is given by an invertible matrix and a labelling of coordinates by slots.
     $M_k$ and $N_l$. Then every letter of the stacked product
     $M\mathbin{\cdot}N$ is, after a relabelling of its bond coordinates,
     block diagonal over the pairs $(k,l)$, with the block
-    $(M_k\mathbin{\cdot}N_l)^{ij}$ at the pair $(k,l)$. The bond coordinates
+    $(M_k\mathbin{\cdot}N_l)^{ij}$ at the pair $(k,l)$:
+    \begin{tnmath}
+        \[ \tn{ M } = \bigoplus_k\,\tn{ M_k } \qquad \tn{ N } = \bigoplus_l\,\tn{ N_l } \qquad\Longrightarrow\qquad
+            \tn{ M \\ N } = \bigoplus_{k,l}\,\tn{ M_k \\ N_l } \]
+    \end{tnmath}
+    The bond coordinates
     of the block $(k,l)$ are the pairs of a bond coordinate of $M_k$ and a
     bond coordinate of $N_l$.
 \end{lemma}
@@ -187,11 +219,13 @@ map is given by an invertible matrix and a labelling of coordinates by slots.
     $C_k$ with $z_k$ zero slots and remainder $R_k$. Then the direct sum of
     the gauges of the blocks is a compression datum of $B$ onto the family
     $(C_k)_{k\in K}$ in the sense of Theorem~\ref{thm:asym_multiblock}, with
-    $z=\sum_kz_k$ zero slots, and its remainder is
-    \begin{align}
-        R^a & =\bigoplus_{k\in K}R_k^a,
-    \end{align}
-    relabelled in the same way. Consequently a word $w$ satisfies $R^w=0$ if
+    $z=\sum_kz_k$ zero slots, and its remainder is $R^a=\bigoplus_{k\in K}R_k^a$,
+    relabelled in the same way:
+    \begin{tnmath}
+        \[ \tn{ B } = \bigoplus_{k\in K}\,\tn{ B_k } \qquad \tn{ B_k } = \tn{ V_k & C_k & W_k } + \tn{ R_k } \qquad
+            \tn{ R } = \bigoplus_{k\in K}\,\tn{ R_k } \]
+    \end{tnmath}
+    Consequently a word $w$ satisfies $R^w=0$ if
     and only if $R_k^w=0$ for every $k$: the nilpotency order of the
     remainder of $B$ is the largest nilpotency order of the remainders of the
     blocks.
@@ -218,11 +252,12 @@ map is given by an invertible matrix and a labelling of coordinates by slots.
     \uses{def:normal}
     Let $A \in (\MN{D})^d$ have integer entries $A_i \in \mathrm{M}_D(\Z)$.
     If there exist index pairs $(a_k, b_k)$, integer coefficients
-    $T_{xyk} \in \Z$, and a nonzero integer $m \ne 0$ such that for all matrix
-    units $E_{xy}$,
-    \begin{align}
-        \sum_k T_{xyk} A_{a_k} A_{b_k} = m E_{xy}, \notag
-    \end{align}
+    $T_{xyk} \in \Z$, and a nonzero integer $m \ne 0$ such that
+    $\sum_k T_{xyk} A_{a_k} A_{b_k} = m E_{xy}$ for all matrix
+    units $E_{xy}=\ketbra{x}{y}$,
+    \begin{tnmath}
+        \[ \sum_k T_{xyk}\,\tn{ A : up=a_k & A : up=b_k } = m\,\tn{ - & |x\rangle }\ \tn{ \langle y| & - } \]
+    \end{tnmath}
     then $\spn_{\C}\{A_i A_j : i,j \in \{0,\dots,d-1\}\} = \MN{D}$.
     Similarly, let $B \in (\mathrm{M}_D(\Z))^d$ and $c \in (\mathrm{M}_1(\Z))^d$.
     If a selection of rows from the matrices $B_i - c_i \Id_D$ forms an
@@ -263,12 +298,15 @@ and the following lemma shows that it preserves every nonempty word.
     Let $B^0,\ldots,B^{d-1}\in\MN{D}$, $W\in\mathrm{M}_{k\times D}(\C)$ and
     $V\in\mathrm{M}_{D\times k}(\C)$, and write $\widetilde B^i=WB^iV$.
     If $VWB^i=B^i$ for every $i$, then every nonempty word $w$ satisfies
-    $VWB^w=B^w$,
-    \begin{align}
-        \widetilde B^w & =WB^wV,
-        \notag
-    \end{align}
-    and $\tr(\widetilde B^w)=\tr(B^w)$. The same conclusions hold, with
+    $VWB^w=B^w$, $\widetilde B^w=WB^wV$,
+    and $\tr(\widetilde B^w)=\tr(B^w)$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ \widetilde B } = \tn{ W & B & V } \qquad\qquad \tn{ V & W & B } = \tn{ B } \\
+            \Longrightarrow\qquad \tn{ \widetilde B & \cdots & \widetilde B } = \tn{ W & B & \cdots & B & V }
+        \end{gather*}
+    \end{tnmath}
+    The same conclusions hold, with
     $B^wVW=B^w$ in place of $VWB^w=B^w$, if $B^iVW=B^i$ for every $i$.
 \end{lemma}
 
@@ -276,13 +314,22 @@ and the following lemma shows that it preserves every nonempty word.
     \leanok
     For the left condition, $VWB^w=B^w$ follows from the first letter of
     $w$. By induction on the length, for $w=aw'$ with $w'$ nonempty,
-    \begin{align}
-        \widetilde B^a\widetilde B^{w'}
-         & =WB^a(VWB^{w'})V=WB^aB^{w'}V.
-        \notag
-    \end{align}
+    $\widetilde B^a\widetilde B^{w'}=WB^a(VWB^{w'})V=WB^aB^{w'}V$, so that
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ \widetilde B & \widetilde B & \cdots & \widetilde B } & = \tn{ W & B & V & W & B & V & \cdots & W & B & V } \\
+             & = \tn{ W & B & B & \cdots & B & V }
+        \end{align*}
+    \end{tnmath}
     Cyclicity of the trace then gives
-    $\tr(WB^wV)=\tr(VWB^w)=\tr(B^w)$. The right condition is symmetric:
+    $\tr(WB^wV)=\tr(VWB^w)=\tr(B^w)$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ \widetilde B & \cdots & \widetilde B } & = \tn[trace]{ W & B & \cdots & B & V } \\
+             & = \tn[trace]{ V & W & B & \cdots & B } = \tn[trace]{ B & \cdots & B }
+        \end{align*}
+    \end{tnmath}
+    The right condition is symmetric:
     $B^wVW=B^w$ follows from the last letter, the induction step uses
     $B^aVW=B^a$, and $\tr(WB^wV)=\tr(B^wVW)=\tr(B^w)$.
 \end{proof}
@@ -310,7 +357,10 @@ for those examples.
     \uses{prop:asym_projector_weighted_sum}
     For mutually inverse matrices $U$ and $U^{-1}$, define
     $\Pi_j=U^{-1}E_{jj}U$, the product of the $j$-th column of $U^{-1}$
-    with the $j$-th row of $U$.
+    with the $j$-th row of $U$:
+    \begin{tnmath}
+        \[ \tn{ \Pi_j } = \tn{ U^{-1} & |j\rangle }\ \tn{ \langle j| & U } \]
+    \end{tnmath}
     Reorder a stacked bond quadruple into its two middle bits and its
     two outer bits. On the inner bond choose the adapted basis with
     first two vectors $(1,0,0,\pm1)$ and last two vectors the remaining
@@ -331,7 +381,13 @@ for those examples.
 \begin{proof}
     \leanok
     Conjugation by $U$ returns $E_{jj}$, and products reduce to
-    $E_{jj}E_{kk}=\delta_{jk}E_{jj}$.
+    $E_{jj}E_{kk}=\delta_{jk}E_{jj}$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ \Pi_j & \Pi_k } & = \tn{ U^{-1} & |j\rangle }\ \tn{ \langle j| & U & U^{-1} & |k\rangle }\ \tn{ \langle k| & U } \\
+             & = \delta_{jk}\,\tn{ U^{-1} & |j\rangle }\ \tn{ \langle j| & U } = \delta_{jk}\,\tn{ \Pi_j }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[From an integer matrix identity to a weighted direct sum]
@@ -356,7 +412,10 @@ for those examples.
     Corollary~\ref{prop:asym_projector_weighted_sum}, the source letters
     decompose as $B^a=\sum_s\mu_s(\Pi_s\otimes C_s^a)$, where $\mu_s$
     denotes a scalar fusion weight rather than a vertical multiplicity
-    matrix.
+    matrix:
+    \begin{tnmath}
+        \[ \tn{ B : down=a, up=none } = \sum_s \mu_s\,\tn{ \Pi_s \\ C_s : down=a, up=none } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -400,6 +459,18 @@ acts as an even-length filter (Lemma~\ref{thm:asymex_parity_trace}), and a
 word-level compression need not arise from sitewise intertwiners
 ($B^iV=V(-A^i)\implies V=0$, Lemma~\ref{thm:asymex_parity_no_intertwiner}).
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}                                              % the source
+    \tndeclare{A,C}{mps, blue, bond[blue,heavy]}                          % the targets
+    \tndeclare{R}{mps, violet}                                            % the remainder
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}
+    \tndeclare{G}{matrix}
+    \tndeclare{P}{matrix, blue, bond[blue,heavy]}                         % the two letters of A
+    \tndeclare{X}{matrix, green, bond[blue,heavy]}
+    \tndeclare{Z}{matrix, red, bond[blue,heavy]}
+    \tndeclare{z}{gate, red}
+\end{tntensors}
 Consider a two-state physical site with basis $\{\ket{0},\ket{1}\}$.
 Define the bond-two MPS tensor by
 \begin{align}
@@ -408,19 +479,21 @@ Define the bond-two MPS tensor by
     A^1=X=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
     \label{eq:asymex_parity_letters}
 \end{align}
-For $N\geq1$, write its periodic amplitudes as
-\begin{align}
-    a_N(x)=\tr(A^{x_0}\cdots A^{x_{N-1}})
-    \qquad (x\in\{0,1\}^N).
-    \label{eq:asymex_parity_amplitudes}
-\end{align}
+For $N\geq1$ and $x\in\{0,1\}^N$, write its periodic amplitudes as
+\begin{tnmath}
+    \[ a_N(x) = \tr(A^{x_0}\cdots A^{x_{N-1}}) = \tn[trace]{ A : up=x_0 & \cdots & A : up=x_{N-1} }, \qquad
+        \tn{ A : up=0 } = \tn{ P }, \quad \tn{ A : up=1 } = \tn{ X }. \]
+\end{tnmath}
 The associated unnormalized state is
 \begin{align}
     \ket{V^{(N)}(A)}
     =\sum_{x\in\{0,1\}^N}a_N(x)\ket{x},
     \label{eq:asymex_parity_state}
 \end{align}
-where $\ket{x}=\ket{x_0}\otimes\cdots\otimes\ket{x_{N-1}}$.
+where $\ket{x}=\ket{x_0}\otimes\cdots\otimes\ket{x_{N-1}}$, that is, the ring with open physical legs:
+\begin{tnmath}
+    \[ \ket{V^{(N)}(A)} = \tn[trace]{ A & A & \cdots & A } \]
+\end{tnmath}
 As in the elementary MPS examples of
 Refs.~\cite[Section~II]{PerezGarcia2008StringOrder} and~\cite[Appendix~A]{Cirac2021Matrix},
 the state can be understood directly from its tensor letters, with an on-site
@@ -478,31 +551,18 @@ being a direct sum in its displayed coordinates.
 Neither source letter has a zero row or a zero column. Nevertheless,
 a simultaneous change of bond coordinates reveals diagonal blocks
 $A$, $-A$, and a one-dimensional zero block. The latter contributes
-nothing to positive-length traces.
+nothing to positive-length traces. With the matrix $G$ in the proof of
+Lemma~\ref{thm:asymex_parity_compression},
 
-\begin{center}
-    % Formula: the periodic trace tr(B^w)=(1+(-1)^{|w|})tr(A^w) of
-    % Lemma~\ref{thm:asymex_parity_trace}; the source is not presented
-    % as a literal stack of $A$ and $-A$, so the ring carries $B$ with
-    % its coefficient, not a two-row stack.
-    % Source: Definition~\ref{def:asymex_parity}.
-    % Ink-to-index map: each node is the bond-dimension-five source
-    % tensor $B$; the upper legs carry the letters of the word.
-    % Contraction set: the horizontal virtual legs, closed around the
-    % ring by the trace; no leg is left open.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=0) for the finite schematic shown.
-    % The physical legs remain open for the state; fixing their labels
-    % gives the scalar coefficient tr(B^w). No virtual leg remains open.
-    \tenkzkernel
-    \begin{tenkz}[cols=4, boundary=periodic, physical=up]
-        \tn[label pos=135, ports={90:physical:$i_1$}]{B} &
-        \tn[label pos=135]{B} & \tn[skin=dots]{} &
-        \tn[label pos=135, ports={90:physical:$i_N$}]{B}
-    \end{tenkz}
-    \qquad $\tr(B^w)$, computed in
-    Lemma~\ref{thm:asymex_parity_trace}
-\end{center}
+\begin{tnmath}
+    \[ \tn{ G : left[blue,heavy] & B & G^{-1} : right[blue,heavy] } = \begin{pmatrix} \tn{ A } & * & * \\ & -\,\tn{ A } & * \\ & & 0 \end{pmatrix} \]
+\end{tnmath}
+For $w=(i_1,\ldots,i_N)$ with $N\geq1$ the trace, computed in
+Lemma~\ref{thm:asymex_parity_trace}, is therefore
+\begin{tnmath}
+    \[ \tr(B^w) = \tn[trace]{ B : up=i_1 & B : up=i_2 & \cdots & B : up=i_N }
+        = \bigl(1+(-1)^N\bigr)\,\tn[trace]{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_N } \]
+\end{tnmath}
 
 \begin{lemma}[Normality of the graded block]
     \label{thm:asymex_parity_normal}
@@ -516,9 +576,13 @@ nothing to positive-length traces.
     \leanok
     Let $E_{ab}$ denote the matrix unit with its sole nonzero entry
     equal to one in row $a$, column $b$. Direct multiplication gives
-    $E_{00}=A^0A^0$, $E_{01}=A^0A^1$, and $E_{10}=A^1A^0$.
-    The remaining unit is $E_{11}=A^1A^1-A^0A^0$, so all four
-    matrix units lie in the length-two word span.
+    \begin{tnmath}
+        \begin{gather*}
+            E_{00} = \tn{ A : up=0 & A : up=0 } \qquad E_{01} = \tn{ A : up=0 & A : up=1 } \qquad E_{10} = \tn{ A : up=1 & A : up=0 } \\
+            E_{11} = \tn{ A : up=1 & A : up=1 } - \tn{ A : up=0 & A : up=0 }
+        \end{gather*}
+    \end{tnmath}
+    so all four matrix units lie in the length-two word span.
 \end{proof}
 
 \subsection{Occupation parity and periodic amplitudes}
@@ -545,6 +609,10 @@ operator has basis action
         ZA^iZ=(-1)^iA^i.
         \label{eq:asymex_parity_covariance}
     \end{align}
+    The physical sign passes to the bonds:
+    \begin{tnmath}
+        \[ \tn{ z \\ A } = \tn{ Z & A & Z } \]
+    \end{tnmath}
     Consequently, $a_N(x)=0$ whenever $n_1(x)$ is odd, and
     \begin{align}
         z^{\otimes N}\ket{V^{(N)}(A)}=\ket{V^{(N)}(A)}.
@@ -566,7 +634,13 @@ operator has basis action
     $a_N(x)=(-1)^{n_1(x)}a_N(x)$. Thus odd occupation forces
     $a_N(x)=0$. Applying~(\ref{eq:asymex_parity_basis}) to the
     expansion~(\ref{eq:asymex_parity_state}) proves
-    (\ref{eq:asymex_parity_invariance}).
+    (\ref{eq:asymex_parity_invariance}). In pictures, with $Z^2=\Id_2$ on every bond,
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ z & z & \cdots & z \\ A & A & \cdots & A } & = \tn[trace]{ Z & A & Z & Z & A & Z & \cdots & Z & A & Z } \\
+             & = \tn[trace]{ A & A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 The support of the state is further constrained by the relative positions of the
@@ -597,16 +671,19 @@ zeros.
 \begin{proof}
     \leanok
     The identities $X^2=\Id_2$ and $PXP=0$ imply
-    $PX^rP=b(r)P$ and $\tr(PX^r)=b(r)$. By cyclicity of the trace,
+    $PX^rP=b(r)P$ and $\tr(PX^r)=b(r)$:
+    \begin{tnmath}
+        \[ \tn{ P & X^r & P } = b(r)\,\tn{ P } \qquad\qquad \tn[trace]{ P & X^r } = b(r) \]
+    \end{tnmath}
+    By cyclicity of the trace,
     rotating the word to start at a zero leaves $a_N(x)$ unchanged, and
     successive contractions give
-    \begin{align}
-        a_N(x)
-         & =\tr(PX^{r_1}PX^{r_2}\cdots PX^{r_m}) \notag       \\
-         & =\left(\prod_{j=1}^{m-1}b(r_j)\right)\tr(PX^{r_m})
-        =\prod_{j=1}^{m}b(r_j).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            a_N(x) & = \tn[trace]{ P & X^{r_1} & P & X^{r_2} & \cdots & P & X^{r_m} } \\
+             & = \Bigl(\prod_{j=1}^{m-1}b(r_j)\Bigr)\,\tn[trace]{ P & X^{r_m} } = \prod_{j=1}^{m}b(r_j).
+        \end{align*}
+    \end{tnmath}
     For the all-one word, $X^N=\Id_2$ when $N$ is even and
     $X^N=X$ when $N$ is odd. Their traces are $2$ and $0$,
     respectively, which proves~(\ref{eq:asymex_parity_all_one}).
@@ -649,7 +726,16 @@ $\ket{V^{(N)}(A)}$ is always nonzero in the specified computational basis.
         \label{eq:asymex_parity_remainder}
     \end{align}
     Every product $R^w$ with $|w|\geq3$ vanishes, whereas
-    $R^0R^0\neq0$. Thus the bound $|S|+z=3$ in clause (vi) of
+    $R^0R^0\neq0$. In pictures,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ W_s & V_t } = \delta_{st}\,\tn{ - : blue, heavy } \qquad\qquad
+            \tn{ W_s & B & \cdots & B & V_s } = \tn{ C_s & \cdots & C_s } \\
+            \tn{ B } = \tn{ V_+ & A & W_+ } - \tn{ V_- & A & W_- } + \tn{ R } \\
+            \tn{ R & R & R } = 0 \qquad\qquad \tn{ R : up=0 & R : up=0 } \neq 0
+        \end{gather*}
+    \end{tnmath}
+    Thus the bound $|S|+z=3$ in clause (vi) of
     Theorem~\ref{thm:asym_multiblock} is attained.
 \end{lemma}
 
@@ -750,18 +836,19 @@ $\ket{V^{(N)}(A)}$ is always nonzero in the specified computational basis.
     Lemma~\ref{thm:asymex_parity_compression} gives
     $\tr(B^w)=\tr(A^w)+\tr((-A)^w)$. By
     (\ref{eq:asymex_parity_weight}), the second summand is
-    $(-1)^{|w|}\tr(A^w)$, proving~(\ref{eq:asymex_parity_trace}).
+    $(-1)^{|w|}\tr(A^w)$, proving~(\ref{eq:asymex_parity_trace}): with $N=|w|$,
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B } = \tn[trace]{ A & \cdots & A } + (-1)^N\,\tn[trace]{ A & \cdots & A } \]
+    \end{tnmath}
 \end{proof}
 
 Define $\ket{V^{(N)}(B)}$ by the same periodic contraction as
 in~(\ref{eq:asymex_parity_state}), with $A$ replaced by $B$.
 Applying~(\ref{eq:asymex_parity_trace}) to each basis coefficient
 gives, for $N\geq1$,
-\begin{align}
-    \ket{V^{(N)}(B)}
-    =(1+(-1)^N)\ket{V^{(N)}(A)}.
-    \label{eq:asymex_parity_length}
-\end{align}
+\begin{tnmath}
+    \[ \ket{V^{(N)}(B)} = \tn[trace]{ B & \cdots & B } = \bigl(1+(-1)^N\bigr)\,\tn[trace]{ A & \cdots & A } = \bigl(1+(-1)^N\bigr)\ket{V^{(N)}(A)}. \]
+\end{tnmath}
 The source acts as a length filter: at odd length the periodic vector
 vanishes, while at even length every amplitude of $A$ is doubled.
 For instance, at odd length the all-zero amplitude of $A$ is one but its
@@ -783,7 +870,10 @@ at positive length.
     \uses{def:asymex_parity}
     If $V\in\C^{5\times2}$ satisfies $B^iV=V(-A^i)$ for both letters, then
     $V=0$; if $W\in\C^{2\times5}$ satisfies $WB^i=(-A^i)W$ for both
-    letters, then $W=0$.
+    letters, then $W=0$:
+    \begin{tnmath}
+        \[ \tn{ B & V } = -\,\tn{ V & A } \ \Longrightarrow\ V=0 \qquad\qquad \tn{ W & B } = -\,\tn{ A & W } \ \Longrightarrow\ W=0 \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

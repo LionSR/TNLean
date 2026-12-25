@@ -1,4 +1,4 @@
-\section{The actual clipped Chebyshev filter}
+\section{The clipped Chebyshev filter}
 
 \begin{lemma}[Spatial decomposition and norm of the clipped Hamiltonian]
     \label{lem:aklv_clipped_hamiltonian_data}
@@ -9,7 +9,7 @@
     Let $s\ge3$, $a+s+1\le L$, and let $0\le h_i\le\Id$ act on
     $\{i,i+1\}$. Let $e_0,e_1,e_2$ be lower bounds for the three reference
     Hamiltonians, with $e_1\ge0$, and let $t\ge0$.
-    The actual two-exterior truncation $B$ satisfies
+    The two-exterior truncation $B$ satisfies
     \begin{align*}
         0\le B,\qquad \|B\|\le2t+s.
     \end{align*}
@@ -17,7 +17,15 @@
     \begin{align*}
         B=H'_L+\sum_{j=0}^{s-3}h_{a+1+j}+H'_R,
     \end{align*}
-    where $H'_L$ acts on $[0,a+2)$ and $H'_R$ acts on ${[a+s-1,L)}$.
+    where $H'_L$ acts on $[0,a+2)$ and $H'_R$ acts on ${[a+s-1,L)}$, for $s=6$
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ : point, gray \at (x,1) \for x=1..12 \\
+                H'_L : region, blue, label=below \on (1,1)..(4,1) \\ H'_R : region, blue, label=below \on (8,1)..(12,1) \\
+                h_{a+1} : span, label=above \on (4,1)..(5,1) \\ h_{a+2} : span, label=above \on (5,2)..(6,2) \\
+                h_{a+3} : span, label=above \on (6,1)..(7,1) \\ h_{a+4} : span, label=above \on (7,2)..(8,2) \\
+                s-2 : span, label=above \on (4,3)..(8,3) \\ s : span, label=above \on (3,4)..(9,4) \\
+                a+3 : cut \on (5.5,.4)..(5.5,1.25) } \]
+    \end{tnmath}
     This window has width $s-2$ and the same central cut, since
     \begin{align*}
         a+1+\left\lfloor\frac{s-2}{2}\right\rfloor
@@ -43,13 +51,13 @@
     \leanok
     \uses{thm:aklv_physical_robustness,lem:aklv_clipped_hamiltonian_data}
     Under the physical hypotheses of
-    Lemma~\ref{thm:aklv_physical_robustness}, assume $s\ge6$, and choose the three actual
+    Lemma~\ref{thm:aklv_physical_robustness}, assume $s\ge6$, and choose the three
     reference minima and the normalized original ground energy $E_0$.
     For every
     \begin{align*}
         t\ge\frac{1024}{g}\left(\frac{E_0}{g}+1\right),
     \end{align*}
-    the actual two-exterior truncation $B$ has a unit ground vector $\phi$
+    the two-exterior truncation $B$ has a unit ground vector $\phi$
     with energy $E\ge0$, gap at least $9g/10$, and
     \begin{align*}
         \|\phi-\Omega\|^2\le e^{-t/16}/100.
@@ -67,14 +75,13 @@
     Moreover, $K$ preserves $\phi^\perp$ and
     $\|K\psi\|^2\le A^2$ for every unit $\psi\perp\phi$.
     The vector $\phi$ and its energy are chosen before $\ell$.
-    This constructs the physical filter used after
-    \cite[Theorem~6.1]{Arad2013AreaLaw}, for the stated window range;
-    it does not assert the later varying-truncation entropy construction.
+    This is the filter used after
+    \cite[Theorem~6.1]{Arad2013AreaLaw}, for the stated window range.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:aklv_physical_chebyshev_filter}
-    The actual canonical eigenvalues obey a gap of $9g/10$ above the
+    The canonical eigenvalues obey a gap of $9g/10$ above the
     distinguished ground index. Their complete orthonormal basis therefore
     gives
     \begin{align*}
@@ -103,14 +110,12 @@
     \begin{align*}
         t\ge T(g)=1024+16\log(1/g).
     \end{align*}
-    In particular, the actual ground vector, projector gap, spectral ceiling,
-    and same-cut polynomial rank bound require no supplied auxiliary data.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:aklv_logarithmic_robustness,lem:aklv_clipped_hamiltonian_data,thm:aklv_physical_chebyshev_filter}
     Use the stronger logarithmic robustness theorem to construct the
-    actual ground vector. The norm, spatial decomposition and Chebyshev
+    ground vector. The norm, spatial decomposition and Chebyshev
     argument of Lemma~\ref{thm:aklv_clipped_physical_filter} then apply
     unchanged to the same clipped matrix. The polynomial-threshold
     version follows from $T(g)\le1024/g$ and $E_0\ge0$.

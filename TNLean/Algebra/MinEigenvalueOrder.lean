@@ -11,6 +11,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The least eigenvalue as the largest scalar lower bound
@@ -21,25 +22,19 @@ scalar shifts, perturbations in norm, and monotone functional calculus.
 
 ## Main results
 
-* `Matrix.le_of_smul_one_le_of_mulVec_eq`: a scalar lower bound is at most each eigenvalue.
 * `Matrix.IsHermitian.smul_one_le_iff_le_minEigenvalue`: the characterization.
 * `Matrix.IsHermitian.minEigenvalue_mono`: a larger matrix has a larger least eigenvalue.
 * `Matrix.IsHermitian.minEigenvalue_sub_smul_one`: a scalar shift.
 * `Matrix.IsHermitian.abs_minEigenvalue_sub_le`: `|λ₁(A) - λ₁(B)| ≤ ‖A - B‖`.
 * `Matrix.IsHermitian.minEigenvalue_cfc`: `λ₁(f(A)) = f(λ₁(A))` for `f` increasing above `λ₁(A)`.
+* `Matrix.IsHermitian.spectralSpanLE_minEigenvalue_add_ne_bot`,
+  `Matrix.IsHermitian.spectralSpanLE_eq_bot_of_lt_minEigenvalue`: the spectral span below a cutoff
+  is nonzero from `λ₁(A)` on and zero below it.
 -/
 
 @[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
-
-/-- A scalar lower bound of a matrix is at most each of its eigenvalues. -/
-theorem Matrix.le_of_smul_one_le_of_mulVec_eq {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℂ} {a b : ℝ} {v : n → ℂ} (hA : (a : ℂ) • (1 : Matrix n n ℂ) ≤ A)
-    (hv : A *ᵥ v = (b : ℂ) • v) (hunit : star v ⬝ᵥ v = 1) : a ≤ b :=
-  sub_nonneg.mp <| (Matrix.le_iff.mp hA).nonneg_of_normalized_eigenvector (b - a) v
-    (by rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, hv, Complex.ofReal_sub,
-      sub_smul]) hunit
 
 namespace Matrix.IsHermitian
 
@@ -113,5 +108,22 @@ theorem minEigenvalue_cfc (hA : A.IsHermitian) {f : ℝ → ℝ}
   · rw [hspec]
     rintro _ ⟨x, hx, rfl⟩
     exact hf Set.self_mem_Ici (hle x hx) (hle x hx)
+
+/-- The spectral span below `λ₁(A) + c` is nonzero for `c ≥ 0`. -/
+theorem spectralSpanLE_minEigenvalue_add_ne_bot (hA : A.IsHermitian) {c : ℝ}
+    (hc : 0 ≤ c) :
+    Submodule.spectralSpanLE hA.eigenvectorBasis hA.eigenvalues (minEigenvalue hA + c) ≠ ⊥ := by
+  obtain ⟨i, hi⟩ := minEigenvalue_achieved hA
+  exact hA.spectralSpanLE_ne_bot_of_mem_spectrum
+    (by simpa only [hi] using hA.eigenvalues_mem_spectrum_real i) (by linarith only [hc])
+
+/-- The spectral span below a cutoff smaller than `λ₁(A)` is zero. -/
+theorem spectralSpanLE_eq_bot_of_lt_minEigenvalue (hA : A.IsHermitian) {c : ℝ}
+    (hc : c < minEigenvalue hA) :
+    Submodule.spectralSpanLE hA.eigenvectorBasis hA.eigenvalues c = ⊥ := by
+  unfold Submodule.spectralSpanLE
+  rw [Submodule.span_eq_bot]
+  rintro x ⟨v, hv, rfl⟩
+  exact absurd (hv.trans_lt hc) (not_lt.mpr (minEigenvalue_le hA v))
 
 end Matrix.IsHermitian

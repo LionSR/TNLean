@@ -18,6 +18,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptoti
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Low-density `D s²`-bounded merge tree with fourth-order soft-truncated `Generate` MPO families
@@ -204,7 +205,7 @@ theorem HasSoftLDPrintedNodeTree.mono {L q : ℕ} {K etaLD w : ℝ} (hLD : 0 < e
     let D := ((4 * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))) ^ 2
     have hD1 : 1 ≤ D := Nat.le_of_lt (lt_of_lt_of_le (by decide : 1 < 2) hD2)
     have hrG1 : 1 ≤ rG :=
-      Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+      Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)
     have hs1 : 1 ≤ Nat.ceil (4096 * (rG : ℝ) *
         (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta))) := by
       have h1 : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG1)
@@ -254,7 +255,7 @@ theorem rankUnitaryHaar_soft_ld_node_failure_le {L q : ℕ} {etaLD w beta xi : �
       (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
     let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
       hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-    let rG := Module.finrank ℂ (G etaLD)
+    ∀ rG : ℕ, Module.finrank ℂ (G etaLD) ≤ rG →
     let ell := softLDTreeEll q w etaLD
     let D : ℕ := ((4 * ell ^ 2 + 1) * (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell))) ^ 2
     let s := Nat.ceil (4096 * (rG : ℝ) *
@@ -277,11 +278,13 @@ theorem rankUnitaryHaar_soft_ld_node_failure_le {L q : ℕ} {etaLD w beta xi : �
             (Entropy.regionTensorCoordinates q (interval L _ _)).toLinearEquiv.toLinearMap)} ≤
         ENNReal.ofReal beta := by
   classical
-  intro config hRaw G rG ell D s power target F' S1 S2 hS1 hS2 hd1 hd2
+  intro config hRaw G rG hrG_le ell D s power target F' S1 S2 hS1 hS2 hd1 hd2
   let : Nonempty (Fin L → Fin q) := config
   obtain ⟨-, -, hD2, -⟩ := softLDTree_parameter_summary (L := L) hq hw hLD.le
   change 2 ≤ D at hD2
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  have hrG : 1 ≤ rG :=
+    (Submodule.one_le_finrank_iff.mpr
+      (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)).trans hrG_le
   obtain ⟨hs, _, htail, hfailure⟩ := Real.viable_node_uniform_sampling_size hD2 hrG hbeta hbeta1.le
   have hs2 : 2 ≤ s := two_le_uniform_sample_size (by omega) hrG hbeta hbeta1.le
   obtain ⟨hc1, hsc, -, hcountsq⟩ := merge_single_base_printed_node_bounds hD2 hs2
@@ -316,7 +319,7 @@ theorem rankUnitaryHaar_soft_ld_node_failure_le {L q : ℕ} {etaLD w beta xi : �
   let RC := Entropy.regionTensorCoordinates q (interval L p r)
   have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base
     hpk hkr hD2 hs hc1 hsc (G etaJ) (G (etaJ - 3 * w)) Thi Tlo
-    (spectralSpanLE_ne_bot_nonneg hRaw (by linarith only [hbuffer, hw]))
+    (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot (by linarith only [hbuffer, hw]))
     le_rfl hupper hlower hDelta htrade.le F'
     himprove S1 S2 hS1' hS2' hd1 hd2
   have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
@@ -324,7 +327,7 @@ theorem rankUnitaryHaar_soft_ld_node_failure_le {L q : ℕ} {etaLD w beta xi : �
     have hThi := hupper.finrank_le (by norm_num)
     replace hThi : Module.finrank ℂ Thi ≤ Module.finrank ℂ (G etaJ) := by
       with_reducible exact hThi
-    exact hThi.trans (Submodule.finrank_mono (hGmono hetaLD))
+    exact (hThi.trans (Submodule.finrank_mono (hGmono hetaLD))).trans hrG_le
   have hQ : Module.finrank ℂ (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) ≤
       D ^ 12 * s ^ 6 :=
     ((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
@@ -445,7 +448,8 @@ theorem soft_ld_tree_good_of_word_families {L q width : ℕ} {etaLD w beta xi : 
   classical
   intro config hRaw G rG ell D s power count F target Good
   let : Nonempty (Fin L → Fin q) := config
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  have hrG : 1 ≤ rG :=
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)
   obtain ⟨hcount1, hcountPrinted, hleaf⟩ :=
     soft_ld_node_count_bounds hLD.le hq hw hrG hbeta hbeta1 hwidth4
   have hxi1 : xi ≤ 1 := hxi.trans (treeTrimRadius_le_one hDref)
@@ -459,6 +463,7 @@ theorem soft_ld_tree_good_of_word_families {L q width : ℕ} {etaLD w beta xi : 
     intro J
     exact fun hpk hkr ↦ rankUnitaryHaar_soft_ld_node_failure_le hLD hq hw hdepth hbeta hbeta1 Φ h0
       hDref hUref hxi0 hxi J.property.2.1 (by have := J.property; omega) (W J) (hpre J) hpk hkr
+      rG le_rfl
   exact ⟨⟨hcount1, hcountPrinted, hleaf⟩, hGoodMeas, hGoodCompl,
     finrank_balancedIntervalSpace_canonicalWordTrimOperation_le_of_bound hwidth (by omega)
       N F hN hxi0 hxi1 hleaf le_rfl⟩
@@ -505,7 +510,8 @@ theorem exists_soft_ld_printed_node_tree_failure_le :
   choose N W hN hWbond hpre hlong using hfam
   refine ⟨N, W, hN, hWbond, hpre, hlong, ?_⟩
   intro F Etree Btree Dref
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  have hrG : 1 ≤ rG :=
+    Submodule.one_le_finrank_iff.mpr (hRaw.spectralSpanLE_minEigenvalue_add_ne_bot hLD.le)
   obtain ⟨hBtree, hlogBtree, hDref, hlogDref, hUref⟩ :=
     htreeRef K' hKK' etaLD hLD L q w (by omega) hw Φ h0 h1
   with_reducible refine ⟨hBtree, hlogBtree, hDref, hlogDref, ?_⟩

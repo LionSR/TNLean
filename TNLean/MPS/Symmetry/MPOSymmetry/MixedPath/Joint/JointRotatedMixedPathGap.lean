@@ -81,7 +81,7 @@ theorem rotatedJointMixedInteraction_norm_le_one (R)
   let S := (blockInsertedBoundaryMap (rotatedJointMixedBase R A₀ A₁)
     (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2).range
   have h := (Submodule.isSymmetricProjection_starProjection S).isIdempotentElem.one_sub
-  rw [Matrix.toEuclideanLin_mul, toEuclideanLin_rotatedJointMixedInteraction]
+  rw [Matrix.toLpLin_mul_same, toEuclideanLin_rotatedJointMixedInteraction]
   exact h
 
 variable (A₀ : (x : Fin s) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin s) → MPSTensor d₁ (D₁ x))

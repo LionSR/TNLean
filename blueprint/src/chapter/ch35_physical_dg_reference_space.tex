@@ -16,42 +16,6 @@
 \end{proof}
 
 
-\begin{lemma}[A reference span from approximants to a basis]
-    \label{thm:mps_basis_reference_subspace}
-    \lean{TNLean.MPS.AreaLaw.exists_reference_subspace_of_isOpenMPS_basis_approximations}
-    \leanok
-    Let $T\subseteq(\C^q)^{\otimes N}$ have dimension $r$, and let
-    $(u_i)_{i=1}^r$ be an orthonormal basis of $T$.
-    Let $0\le\varepsilon\le1$ and suppose that vectors $\phi_i$ have matrix
-    product bond dimension at most $D$ and satisfy
-    \begin{align}
-        \sum_{i=1}^r\|\phi_i-u_i\|^2\le\varepsilon/4.
-        \label{eq:basis_reference_total_error}
-    \end{align}
-    There is a fixed subspace $U$ of dimension $r$, mutually
-    $\varepsilon$-close to $T$, such that every vector of $U$ has exact
-    matrix product bond dimension at most $rD$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:open_mps_finite_span,thm:open_mps_bond_mono}
-    Define $F:T\to(\C^q)^{\otimes N}$ by $Fu_i=\phi_i$ and put $U=FT$.
-    The coefficient Cauchy--Schwarz inequality gives
-    \begin{align}
-        \|Fx-x\|^2\le\frac{\varepsilon}{4}\|x\|^2\qquad(x\in T).
-        \label{eq:basis_reference_operator_error}
-    \end{align}
-    Since $\varepsilon\le1$, the triangle inequality implies
-    $\|Fx\|\ge\|x\|/2$, so $F$ is injective and $\dim U=r$.
-    Best approximation by orthogonal projection and
-    (\ref{eq:basis_reference_operator_error}) give the closeness of $U$ to $T$.
-    For the reverse direction, write $y=Fx$ and use
-    $\|x\|\le2\|y\|$. Its squared distance from $T$ is at most
-    $\|Fx-x\|^2\le\varepsilon\|y\|^2$.
-    The finite-span matrix product estimate gives the exact bond bound $rD$
-    throughout this one space $U$. No orthogonality of the $\phi_i$ is needed.
-\end{proof}
-
 \begin{lemma}[A physical ground-space reference for trimming]
     \label{thm:physical_dg_mps_reference_subspace}
     \lean{TNLean.MPS.AreaLaw.exists_physical_dg_isOpenMPS_reference_subspace}
@@ -73,32 +37,17 @@
     $\dim U=r$, the spaces $U$ and $G$ are mutually $\varepsilon$-close,
     and every vector in $U$ has an exact matrix product representation of
     bond dimension at most $r^2B$.
-    The capped gap is as described in
-    \cite{gap:alvv16_approximation_parameters}.
-
-    This is a reference space for the trimming analysis in
+    The gap enters as in
+    \cite{gap:alvv16_approximation_parameters}. The space is the reference for the
+    trimming analysis in
     \cite[proof for degenerate ground spaces, lines 1801--1805]{Arad2016RigorousRG}.
-    The viable spaces of the merge tree remain to be constructed by
-    tensoring, sampling, filtering and trimming. The coefficient-one
-    entropy theorem remains a statement about the original space $G$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_normalized_mps_approximation,thm:mps_basis_reference_subspace}
-    Choose an actual orthonormal basis $u_1,\ldots,u_r$ of $G$.
-    Apply the global approximation theorem at
-    $\delta_{\mathrm{basis}}=\varepsilon/(2r)$.
-    Its integer $B$ is chosen before the basis vector, so every $u_i$ has
-    an approximant $\phi_i$ with bond at most $rB$ and
-    \begin{align*}
-        \|\phi_i-u_i\|^2\le\delta_{\mathrm{basis}}/2
-        =\varepsilon/(4r).
-    \end{align*}
-    Their total squared error is at most $\varepsilon/4$.
-    The preceding theorem gives $U$ with bond bound $r(rB)=r^2B$.
-    Substitution of $\delta_{\mathrm{basis}}$ into the global logarithmic
-    bound gives (\ref{eq:physical_reference_accuracy}) and
-    (\ref{eq:physical_reference_bond}).
+    \uses{lem:original_ground_reference}
+    The spectral values $\mu<\nu$ give $q\ge2$. Apply
+    Lemma~\ref{lem:original_ground_reference}, which needs neither $\nu$ nor
+    a bound on $q$ beyond $q\ge1$.
 \end{proof}
 
 
@@ -120,7 +69,7 @@
     $G,U\subseteq\mathcal H_V$ are mutually $\varepsilon$-close, and
     every vector of $U$ is an open matrix product state of bond at most
     $D$. If $S\subseteq\mathcal H_J$ is $\delta$-viable for $G$, then
-    its actual collective trim at threshold $\xi>0$ is
+    its collective trim at threshold $\xi>0$ is
     \begin{align}
         4\delta+6\varepsilon+2\xi\sqrt{mD^2}
         \label{eq:interval_reference_trimming_error}
@@ -138,7 +87,7 @@
     whole exterior kept. Transfer from $G$ to $U$, apply collective
     trimming with this rank bound, and transfer back. The resulting error
     is $2\bigl(2(\delta+\varepsilon)+\xi\sqrt{mD^2}+\varepsilon\bigr)$.
-    The actual projections also give the dimension and recorded-vector
+    The projections also give the dimension and recorded-vector
     rank bounds.
 \end{proof}
 
@@ -156,8 +105,7 @@
     basis of $S$ is
     $4\delta+6\varepsilon+2\xi\sqrt{\max\{|J|-1,0\}D_{\rm ref}^2}$-viable
     for $G$.
-    The capped-gap dependence is unchanged. This two-boundary estimate
-    does not identify the trimming radius with the printed tree parameters
+    The radius need not be that of the printed tree
     in~\cite[lines 1801--1805]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
@@ -176,22 +124,19 @@
     $G\subseteq\mathcal H_{[0,N)}$. Suppose that
     $S_1\subseteq\mathcal H_{[p,k)}$ and
     $S_2\subseteq\mathcal H_{[k,r)}$ are respectively
-    $\delta_1$-viable and $\delta_2$-viable for $G$ in their actual
+    $\delta_1$-viable and $\delta_2$-viable for $G$ in their
     interval/exterior splits. The tensor product of $S_1,S_2$, carried
     back to the parent configuration space $\mathcal H_{[p,r)}$, is
     $(\delta_1+\delta_2)$-viable for the same $G$ and has dimension at
     most $(\dim S_1)(\dim S_2)$.
-    Empty child intervals are included, and no product structure of $G$
-    is assumed. This is the specialization to adjacent intervals of
-    \cite[Lemma on tensoring, lines 500--523]{Arad2016RigorousRG}.
+    Child intervals may be empty. This is
+    \cite[Lemma on tensoring, lines 500--523]{Arad2016RigorousRG} for adjacent
+    intervals.
 \end{lemma}
 \begin{proof}\leanok
-    The actual restrictions to the two disjoint intervals and their full
-    common exterior give one three-factor image of $G$. Tensoring the
-    two child viability inequalities in this image gives the sum of
-    errors. The union of the two adjacent intervals is $[p,r)$, so the
-    canonical configuration identification carries the constructed
-    candidate to the stated parent interval and preserves dimension.
+    The restrictions to the two disjoint intervals and their common exterior give a
+    three-factor image of $G$, in which the viability inequalities of the children
+    are tensored and their errors add. The union of the intervals is $[p,r)$.
 \end{proof}
 
 
@@ -205,7 +150,7 @@
     on adjacent intervals. On $[p,r)$, retain the full local space if
     $r-p\le w$. Otherwise put $k=p+\lfloor(r-p)/2\rfloor$, recursively
     construct the spaces on $[p,k)$ and $[k,r)$, and apply the fixed
-    operation to these actual child spaces. A long interval is a valid
+    operation to these child spaces. A long interval is a valid
     interval of length greater than $w$.
 \end{definition}
 
@@ -216,7 +161,7 @@
     \leanok
     \uses{def:balanced_interval_spaces}
     Any property of interval spaces that holds at the short leaves and
-    is preserved by the chosen parent operation holds at every actual
+    is preserved by the chosen parent operation holds at every
     recursively constructed space.
 \end{lemma}
 \begin{proof}\leanok
@@ -234,7 +179,12 @@
     Definition~\ref{def:balanced_interval_spaces}. A short interval
     contributes the empty list. Otherwise, with
     $k=p+\lfloor(r-p)/2\rfloor$, concatenate the lists for $[p,k)$ and
-    $[k,r)$, followed by the single parent $[p,r)$.
+    $[k,r)$, followed by the single parent $[p,r)$. For $w=2$ and the root
+    $J=[0,8)$, with the leaves $I_j=[2j-2,2j)$ and the children $J_1=[0,4)$,
+    $J_2=[4,8)$,
+    \begin{tnmath}
+        \[ \tree{ ((I_1 I_2)_{J_1} (I_3 I_4)_{J_2})_J } , \qquad \mathcal I_2(0,8)=(J_1,J_2,J) . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Number of merges below one root]
@@ -314,7 +264,7 @@
         \bigl(S_\omega(p,k)\otimes S_\omega(k,r),\omega_{(p,r)}\bigr),
         \label{eq:independent_interval_parent}
     \end{align}
-    where the child tensor product is identified with the actual adjacent
+    where the child tensor product is identified with the adjacent
     interval space. At short leaves retain $\mathcal H_J$. This is the
     balanced recursion of Definition~\ref{def:balanced_interval_spaces}.
     Coordinates of invalid or unused intervals remain unused. Each
@@ -335,7 +285,7 @@
     Then every valid $S_\omega(p,r)$ has measurable orthogonal projection and
     depends only on coordinates $I=(a,b)$ with $b-a\le r-p$.
     Its viability event for any fixed global target and the full exterior
-    is measurable, as is the guarded failure event of its two actual children
+    is measurable, as is the guarded failure event of its two children
     and parent.
 
     If $J=[p,r)$ is long, changing only $\omega_J$ leaves both shorter
@@ -349,7 +299,7 @@
 \begin{proof}\leanok
     \uses{def:independent_interval_operation,lem:borel_actual_adjacent_interval_merge}
     Induct on the interval length. A short interval is the constant full
-    space. For a long interval, the actual adjacent child merge has measurable
+    space. For a long interval, the adjacent child merge has measurable
     projection by induction. Apply the parent hypothesis and compose with
     coordinate evaluation. Both child lengths are smaller than the
     parent length, so equality on all no longer coordinates fixes both
@@ -367,7 +317,7 @@
     number of rounds. Given $\omega\in\Omega$, the operation at a valid
     long parent $[p,r)$ first forms the tensor merge of its adjacent
     children. It samples that merge using the coordinate $\omega_{(p,r)}$
-    and applies the specified family's literal interleaved iteration.
+    and applies the specified family's interleaved iteration.
     At short or out-of-range parents set the operation to the full
     space. Apply the balanced recursion of
     Definition~\ref{def:balanced_interval_spaces} to this operation.
@@ -379,7 +329,7 @@
     \lean{TNLean.MPS.AreaLaw.guardedIntervalFailure}
     \leanok
     Let a choice $\omega\in\Omega$ determine a merge operation, and write
-    $S_\omega(p,r)$ for its actual balanced interval space with fixed
+    $S_\omega(p,r)$ for its balanced interval space with fixed
     positive leaf width $w$. Fix an arbitrary property $P_{p,r}$ of
     interval spaces. For $J=(p,r)$ and $k=p+\lfloor(r-p)/2\rfloor$, define
     \begin{align}
@@ -387,8 +337,7 @@
         P_{k,r}(S_\omega(k,r)),\nonumber                 \\
                         & \neg P_{p,r}(S_\omega(p,r))\}.
     \end{align}
-    Thus both actual children satisfy the property, while the same actual
-    parent fails it. No probability measure is involved in this definition.
+    Thus both children satisfy the property, and the parent fails it.
 \end{definition}
 
 \begin{lemma}[A failed root has a guarded failed descendant]
@@ -401,19 +350,16 @@
         \{\omega:\neg P_{p,r}(S_\omega(p,r))\}
         \subseteq\bigcup_{J\in\mathcal I_w(p,r)}E_J.
     \end{align}
-    In particular every failed root has a guarded failed descendant in
-    the actual root merge list. There is no hypothesis on long-node success,
+    There is no hypothesis on long nodes,
     the law of the choices, or measurability.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:balanced_interval_spaces,def:balanced_interval_merge_list,def:guarded_interval_failure}
     Fix $\omega$ and induct on the root length. A short root is the full
-    local space and therefore cannot fail. At a long root, if either
-    midpoint child fails, apply the induction to that child. Its merge
+    local space and cannot fail. At a long root, if a
+    midpoint child fails, apply the induction to that child, whose merge
     list is contained in the root list. If both children satisfy the
-    property, the failed root itself lies in its guarded failure set and
-    is the last member of the root list. This gives the witness and hence
-    the set inclusion. Only descendants of the specified root are used.
+    property, the failed root lies in its own guarded failure set.
 \end{proof}
 
 
@@ -486,9 +432,7 @@ finite product of samples; the same estimate applies.
                                  & \forall J\in\mathcal I_w(p,r),\ P_J(S_\omega(J))\bigr)\bigr\}
         \subseteq\bigcup_{J\in\mathcal I_w(p,r)}E_J.
     \end{align}
-    The covering family is the same actual root merge list as before.
-    Only the short-leaf property is assumed; no probability or
-    long-node success estimate enters this assertion.
+    Only the short-leaf property is assumed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:balanced_interval_failure_ancestry,def:balanced_interval_merge_list,def:guarded_interval_failure}
@@ -518,7 +462,7 @@ finite product of samples; the same estimate applies.
     operation with balanced spaces $S_\omega$, and let $E_J$ be the guarded
     event from Definition~\ref{def:guarded_interval_failure}. If the full
     local space satisfies the property at every valid short leaf, then the
-    outer measure of simultaneous failure at the root or one of its actual
+    outer measure of simultaneous failure at the root or one of its
     listed internal intervals is at most $\max\{r-p-1,0\}\beta$:
     \begin{align*}
         \mu^*\bigl\{\omega:\neg\bigl( & P_{p,r}(S_\omega(p,r))\ \land                                 \\
@@ -544,7 +488,7 @@ finite product of samples; the same estimate applies.
     Lemma~\ref{lem:independent_interval_tree_sections}. Fix a global target
     $T(a,b)$ for each interval, in particular one target for all of them,
     a nonnegative viability error $\delta$, and coordinate probability
-    laws $\mu_J$. Suppose that whenever the two actual child spaces of a
+    laws $\mu_J$. Suppose that whenever the two child spaces of a
     long $J$ are $\delta$-viable, its true fixed-child parent failure has
     $\mu_J$-measure at most $\beta$.
     Then the guarded own-coordinate failure section of $J$ has measure
@@ -552,7 +496,7 @@ finite product of samples; the same estimate applies.
     coordinate measures.
 
     Under the independent product probability law $\mu=\bigotimes_J\mu_J$,
-    the same root and its actual internal merge list satisfy
+    the same root and its internal merge list satisfy
     \begin{align}
         \mu^*\bigl\{\omega:\neg\bigl( & S_\omega(p,r)\text{ is $\delta$-viable}\ \land\nonumber \\
                                       & \forall J\in\mathcal I_w(p,r),\ S_\omega(J)
@@ -563,14 +507,14 @@ finite product of samples; the same estimate applies.
 \begin{proof}\leanok
     \uses{lem:independent_interval_tree_sections,lem:independent_interval_joint_failure_probability}
     By (\ref{eq:independent_interval_section}), fixing the other coordinates
-    gives the actual prescribed parent of the unchanged children.
+    gives the prescribed parent of the unchanged children.
     If both children are viable, the guarded section is contained in
     that parent's true failure event. Otherwise the guarded section is
     empty. Its measure is therefore at most $\beta$ in either case.
     All guarded events are measurable by
     Lemma~\ref{lem:independent_interval_tree_sections}, and full short leaves
     are viable because $\delta\ge0$. Apply the independent-coordinate
-    joint failure estimate to the actual root merge list.
+    joint failure estimate to the root merge list.
 \end{proof}
 
 \input{chapter/ch35_balanced_interval_histories}
@@ -579,14 +523,14 @@ finite product of samples; the same estimate applies.
     \label{thm:canonical_interval_joint_probability}
     \lean{TNLean.MPS.AreaLaw.intervalSamplingMeasure_canonical_tree_joint_failure_le}
     \leanok
-    Fix the actual canonical sampled operation, all its interval families
+    Fix the canonical sampled operation, all its interval families
     and parameters, one original global target $G$, a nonnegative
     error $\delta$, and $\beta\in[0,\infty]$. Suppose that for every valid long parent and every
-    fixed whole seed, viability of its actual baseline children implies
+    fixed whole seed, viability of its baseline children implies
     a true failure bound $\beta$ for their same canonical sampled parent
     under its own fresh seed.
 
-    Write $S_U(a,b)$ for the actual balanced spaces and $V_U(a,b)$ for
+    Write $S_U(a,b)$ for the balanced spaces and $V_U(a,b)$ for
     their $\delta$-viability for $G$, in the original regional coordinates
     with the whole complement retained. For every $p\le r\le L$,
     \begin{align}
@@ -596,9 +540,7 @@ finite product of samples; the same estimate applies.
         \right)\right\}
         \le\max\{r-p-1,0\}\beta.
     \end{align}
-    This is a conditional analytic implication. The fixed-child bound
-    remains an explicit premise, while event measurability, freshness,
-    and short-leaf viability are derived.
+    Only the fixed-child bound is a premise.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:independent_interval_parent_probability,lem:borel_canonical_sampled_interval_interleaved_parent,def:canonical_interval_sampling_operation}
@@ -623,11 +565,10 @@ finite product of samples; the same estimate applies.
     $\xi^2\operatorname{SR}(u_i)\le M$ at every internal interval cut.
     The full local space also admits this bound whenever its dimension
     is at most $M$ and $0\le\xi\le1$.
-    These rank bounds concern the recorded vectors; the same bound is
-    not asserted for every vector in their span.
+    These bounds concern the recorded vectors, not every vector in their span.
 \end{lemma}
 \begin{proof}\leanok
-    Use the actual trimmed orthonormal basis as the recorded spanning
+    Use the trimmed orthonormal basis as the recorded spanning
     family and apply the collective rank estimate at each cut.
     For the full local space, every vector has rank at most its local
     dimension, and an orthonormal basis spans it.
@@ -652,11 +593,9 @@ finite product of samples; the same estimate applies.
     at most $nR$.
 \end{lemma}
 \begin{proof}\leanok
-    Identify the full interval with the full left block and apply the
-    existing left-block cut identity. The internal-cut characterization
-    gives the generator representation. Apply the finite-span theorem to
-    the actual finite image of the recorded generators; its cardinality
-    is at most $n$, including repeated or zero generators.
+    Identify the full interval with the full left block. The characterization by
+    internal cut ranks gives the generators, and the finite-span theorem the vectors
+    in their span.
 \end{proof}
 
 
@@ -676,20 +615,15 @@ finite product of samples; the same estimate applies.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:full_interval_mps_span}
-    The full interval has empty exterior, so its exterior configuration
-    space has one element. Under the coefficient-reading isometry the
-    extended interval subspace is exactly the image of $S_{\rm nat}$.
-    Transport the orthogonal-projection inequality through that isometry.
+    The exterior of the full interval has one configuration, so the extended
+    subspace is the image of $S_{\rm nat}$ under the coefficient-reading isometry.
 \end{proof}
 
 \paragraph{The final refinement.}
-The final stage requires normalized error reduction and compressed
-spectral extraction from the repeatedly trimmed space. The intermediate
-multiplicative fidelity gain printed at line 1813 has an exact two-qubit
-counterexample. The corrected normalized error, trimming budgets and
-variational trial-space comparison are recorded in
-\cite{gap:alvv16_final_filter_gain}. Their composition with the actual
-recursive root remains a separate step.
+The final stage reduces the error with normalization and extracts the ground space
+from the trimmed space by compression. The multiplicative gain printed at line 1813
+has a two-qubit counterexample; the normalized error, the trimming budgets and the
+variational comparison are those of~\cite{gap:alvv16_final_filter_gain}.
 
 \begin{lemma}[A weighted reference bound for the actual interval trim]
     \label{lem:alvv-interval-reference-weighted}
@@ -699,7 +633,7 @@ recursive root remains a separate step.
     Let $G$ and $U$ be subspaces of the full-chain Hilbert space that are mutually
     $\varepsilon$-close. Suppose every vector of $U$ has an open-boundary matrix
     product representation of bond dimension at most $D\geq 1$. Let $S$ be a
-    $\delta$-viable subspace on an interval $[p,r)$, and let $S'$ be its actual
+    $\delta$-viable subspace on an interval $[p,r)$, and let $S'$ be its
     collective trim at threshold $\xi>0$. For every $\theta>0$, the subspace $S'$
     is viable for the same global target with error at most
     \[
@@ -714,7 +648,7 @@ recursive root remains a separate step.
     Use the interval/exterior coefficient isometry. A whole-chain matrix product
     vector has Schmidt rank at most $D^2$ across each internal interval cut
     with the exterior retained. Apply the weighted reference estimate for the
-    actual collective trimming projections.
+    collective trimming projections.
 \end{proof}
 
 \begin{lemma}[One actual filter and trim at the native root]
@@ -737,27 +671,22 @@ recursive root remains a separate step.
         \varepsilon\leq\frac{c^2\eta}{1024},\qquad
         \xi\sqrt{\max\{L-1,0\}D^2}\leq\frac{c\eta}{48},\qquad \xi>0.
     \]
-    Conjugate $K$ to the full-interval coordinates, apply it to $S$, choose the
-    standard orthonormal basis of this actual image, and collectively trim that
-    basis at threshold $\xi$. The native image of the resulting actual space
-    is close to the same $G$ with error at most
+    Conjugate $K$ to the full-interval coordinates, apply it to $S$, and collectively
+    trim the standard orthonormal basis of the image at threshold $\xi$. The native
+    image of the result is close to $G$ with error at most
     \[
         (1-c/4)\delta+c\eta/8.
     \]
     Its dimension does not exceed $\dim S$. It has at most $\dim S$ recorded
     spanning vectors, each with internal Schmidt rank at most $\dim S/\xi^2$.
-    This statement is an auxiliary with explicit normalized-filter premises;
-    it does not supply the physical filter or the complete algorithm.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:full_interval_viability,lem:alvv-interval-reference-weighted}
-    The full-interval coordinate isometry identifies the literal image with
-    $K(S)$ and leaves the full global target fixed up to this same isometry.
-    Apply sharp normalized error reduction followed by the weighted-reference
-    collective trimming estimate with $\theta=c/16$. The stated budgets give
-    the displayed stable recurrence. Linear images and the span of the actual
-    trimmed basis do not increase dimension; the collective trimming theorem
-    gives the recorded-vector rank bound.
+    In full-interval coordinates,
+    apply sharp normalized error reduction followed by the weighted-reference
+    collective trimming estimate with $\theta=c/16$. The budgets give
+    the recurrence. Linear images and trimming do not increase the dimension, and the
+    collective trimming theorem gives the rank bound.
 \end{proof}
 
 
@@ -767,7 +696,7 @@ recursive root remains a separate step.
         TNLean.MPS.AreaLaw.physical_dg_normalized_ground_filter_spec,
         TNLean.MPS.AreaLaw.isCloseTo_nativeFullIntervalSpace_filterTrimStep_of_physical_dg}
     \leanok
-    Let $H=\sum_i h_i$ be the actual positive chain Hamiltonian. Suppose
+    Let $H=\sum_i h_i$ be the positive chain Hamiltonian. Suppose
     $\mu,\nu\in\operatorname{spec}(H)$, $\mu<\nu$, $\gamma>0$, and every
     spectral value is either $\mu$ or at least $\mu+\gamma$. Let $G$ be
     the full original ground space. Put
@@ -780,31 +709,27 @@ recursive root remains a separate step.
     every vector of $U$ having MPS bond at most $D\ge1$. Assume the
     reference and threshold budgets of
     Lemma~\ref{lem:alvv-native-root-filter-trim}.
-    For any actual full-interval candidate $S$ whose native image is
-    $\delta$-close to $G$, $0\le\delta\le\tfrac12$, apply $K_{\rm raw}$,
-    choose the orthonormal basis of its actual image, and collectively
-    trim at threshold $\xi$. The native image of this actual next space
-    is close to the same $G$ with error at most
+    For any full-interval candidate $S$ whose native image is
+    $\delta$-close to $G$, $0\le\delta\le\tfrac12$, apply $K_{\rm raw}$ and
+    collectively trim the orthonormal basis of the image
+    at threshold $\xi$. The native image of this next space
+    is close to $G$ with error at most
     \[
         (1-c/4)\delta+c\eta/8.
     \]
-    No simple ground state or gap cap is assumed. The reference and
-    threshold budgets remain explicit; an automatic repeated refinement
-    and final spectral extraction are separate results.
+    The ground state may be degenerate, and the gap need not be capped.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv-native-root-filter-trim}
-    Positivity and the actual second spectral value give $M>\mu\ge0$.
-    The actual gap gives $\mu+\gamma\le\nu\le M$.
+    Positivity and the second spectral value give $M>\mu\ge0$.
+    The gap gives $\mu+\gamma\le\nu\le M$.
     The normalized affine filter
     $B=(M1-H)/(M-\mu)$ fixes the full $G$ and contracts squared norms
     on $G^\perp$ by at most $1-c$. It is the nonzero scalar multiple
-    $(1-\mu/M)^{-1}K_{\rm raw}$. Scalar normalization leaves each image
-    subspace unchanged, hence leaves its chosen orthonormal basis and
-    the actual collective trim unchanged. Apply
+    $(1-\mu/M)^{-1}K_{\rm raw}$, so both have the same images, bases and trims. Apply
     Lemma~\ref{lem:alvv-native-root-filter-trim} to $B$.
     The normalized recurrence replaces the printed multiplicative overlap
-    gain as described in~\cite{gap:alvv16_final_filter_gain}.
+    gain, see~\cite{gap:alvv16_final_filter_gain}.
 \end{proof}
 
 
@@ -818,18 +743,15 @@ recursive root remains a separate step.
     \leanok
     Fix a full-interval candidate $S_0$, a native operator $K$ and a
     threshold $\xi>0$. Define $S_{n+1}$ by applying $K$ to $S_n$ and
-    collectively trimming the orthonormal basis of that actual image.
+    collectively trimming the orthonormal basis of that image.
     Then $\dim S_n\le\dim S_0$ for every $n$. For every $n\ge1$,
     $S_n$ has at most $\dim S_0$ recorded spanning vectors, each of whose
     internal Schmidt ranks, multiplied by $\xi^2$, is at most $\dim S_0$.
-    The latter is a bound for each recorded vector, not for the entire span.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv-native-root-filter-trim}
-    Induct on the actual repeated operation. A linear image does not
-    increase dimension, and collective trimming retains the span of at
-    most that many actual trimmed basis vectors. At every positive
-    iterate the collective-trimming rank theorem applies to those vectors.
+    Neither a linear image nor a trim increases the dimension, and the
+    collective-trimming rank theorem applies to the vectors of every trim.
 \end{proof}
 
 \begin{lemma}[Finite refinement of the same physical candidate]
@@ -842,20 +764,18 @@ recursive root remains a separate step.
     and one common reference and threshold satisfying its budgets with
     $\eta=\rho$. Suppose the native initial candidate is
     $\delta_0$-close to $G$, where $0\le\delta_0\le\tfrac12$.
-    The literal iterate with
+    The iterate with
     $n=\lceil(4/c)\log(1/\rho)\rceil+1$ is $\rho$-close
-    to the same original full ground space. Its dimension and recorded
-    generators satisfy Lemma~\ref{lem:full_interval_filter_trim_iterates}.
-    The reference and threshold remain explicit; this lemma does not
-    identify the threshold with one previously used to build the initial
-    candidate, choose the physical reference, or give the iteration
-    count printed in the source.
+    to $G$. Its dimension and recorded
+    generators satisfy Lemma~\ref{lem:full_interval_filter_trim_iterates}. The
+    printed iteration count is
+    Lemma~\ref{lem:physical_dg_printed_refinement_steps}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:physical_dg_native_root_filter_trim,lem:full_interval_filter_trim_iterates}
     Set $u_0=\delta_0$ and
     $u_{n+1}=(1-c/4)u_n+c\rho/8$. The sequence is nonnegative, stays
-    at most one half, and controls the closeness of every actual iterate.
+    at most one half, and controls the closeness of every iterate.
     Moreover $u_n\le(1-c/4)^nu_0+\rho/2$, so eventually $u_n\le\rho$.
     More precisely, $(1-c/4)^n\le e^{-cn/4}$, so the positive integer
     $n=\lceil(4/c)\log(1/\rho)\rceil+1$ suffices. At this same iterate,
@@ -963,32 +883,31 @@ recursive root remains a separate step.
         \label{eq:physical_dg_refinement_threshold_bounds}
     \end{align}
     Let the native initial candidate $S_0$ be $3/200$-close to $G$, with
-    $\dim S_0\le M$. Apply the literal raw filter and collective trim
+    $\dim S_0\le M$. Apply the raw filter and collective trim
     $n$ times with this same $\xi$, and let $W$ be the terminal native
-    space. Its actual $r$-dimensional compressed Ritz space $R$ satisfies
+    space. Its $r$-dimensional compressed Ritz space $R$ satisfies
     $R\subseteq W$, and $R,G$ are mutually $\eta/2$-close.
     Every vector of $R$ has matrix product bond dimension at most
     $10^6(D_*N_*)^2(L+1)M^2$.
 
     The reference estimate uses $g=\min(\gamma,1)$, as in
     \cite{gap:alvv16_approximation_parameters}. The count in
-    (\ref{eq:physical_dg_refinement_accuracy}) is an internal
-    projection-accuracy count; it is not the iteration count printed in
-    \cite[lines 1809--1817]{Arad2016RigorousRG}. The corrected filter
-    recurrence is recorded in~\cite{gap:alvv16_final_filter_gain}.
+    (\ref{eq:physical_dg_refinement_accuracy}) is not the printed one of
+    \cite[lines 1809--1817]{Arad2016RigorousRG}, and the filter
+    recurrence is that of~\cite{gap:alvv16_final_filter_gain}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_dg_mps_reference_subspace,lem:physical_dg_finite_filter_trim,lem:full_interval_trim_native_mps}
     The chosen reference and threshold give
     $\varepsilon_{\rm ref}\le c^2\rho/1024$ and
-    $\xi\sqrt{(L-1)b^2}\le c\rho/48$. The actual normalized filter
+    $\xi\sqrt{(L-1)b^2}\le c\rho/48$. The normalized filter
     recurrence therefore makes $W$ $\rho$-close to $G$ at the stated
     positive integer $n$. Its dimension stays at most $M$, and its
     recorded trimming vectors give the stated bond bound.
     Orthogonally project $G$ into $W$. This has dimension $r$ and trial
     energy at most $A\rho/(1-\rho)=\eta\gamma/2$ above $\mu$.
     The compressed min--max principle and the original spectral gap give
-    mutual error at most $\eta/2$ for the actual Ritz space.
+    mutual error at most $\eta/2$ for the Ritz space.
 \end{proof}
 
 \begin{lemma}[Borel actual adjacent-interval merge and its true viability event]
@@ -997,26 +916,22 @@ recursive root remains a separate step.
         TNLean.MPS.AreaLaw.measurableSet_isViable_adjacentIntervalMerge}
     \leanok
     Fix $p\le k\le r$ and an arbitrary global target
-    $G\subseteq\mathcal H_{[0,N)}$. Suppose that the actual orthogonal
+    $G\subseteq\mathcal H_{[0,N)}$. Suppose that the orthogonal
     projections of constructed child spaces
     $S_1(x)\subseteq\mathcal H_{[p,k)}$ and
-    $S_2(x)\subseteq\mathcal H_{[k,r)}$ are Borel in $x$. Then the actual
+    $S_2(x)\subseteq\mathcal H_{[k,r)}$ are Borel in $x$. Then the
     adjacent-interval merge has a Borel orthogonal projection in the parent
-    configuration space. For every real $\delta$, the event that this same
-    parent is $\delta$-viable for $G$ is Borel. Its target is expressed in
-    the original parent/exterior coordinates, with the whole complement of
-    $[p,r)$ retained. Empty child intervals and zero-dimensional spaces are
-    included. This is a measurability auxiliary to the tensoring step in
-    \cite[lines 500--523]{Arad2016RigorousRG}, not an adaptive probability
-    assertion.
+    configuration space. For every real $\delta$, the event that this
+    parent is $\delta$-viable for $G$ is Borel, with the whole complement of
+    $[p,r)$ retained. Child intervals may be empty and spaces zero-dimensional. This
+    concerns the tensoring step in
+    \cite[lines 500--523]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:actual_adjacent_interval_merge}
-    The actual regional tensor merge has a Borel projection, and the fixed
-    union-configuration equivalence relabels this projection continuously.
-    The tensor-coordinate projection test then makes the original viability
-    event Borel for the same fixed global target. No measurable comparison
-    target or separately chosen measurable hull is used.
+    The tensor merge has a Borel projection, and the union of configurations
+    relabels it continuously. The projection test in tensor coordinates makes the
+    viability event Borel.
 \end{proof}
 
 \begin{lemma}[Collective trimming through a common reference space]
@@ -1038,10 +953,9 @@ recursive root remains a separate step.
     $u=1+\log q+\log(1/g)$ and
     $b=16+\log(1/g)+\log(32r(L+1)/\varepsilon)$ with $r=\dim G$; the
     bound above then holds with $D=r^2B$.
-    This makes explicit the reference-space trimming step of
-    \cite{Arad2016RigorousRG} in the proof of its algorithmic theorem, with the corrected
-    collective trimming constant; it does not construct the sampled viable
-    spaces of the merge tree. The rate uses $\min\{\gamma,1\}$, see
+    This is the reference-space trimming step in the proof of the algorithmic theorem
+    of \cite{Arad2016RigorousRG}, with the corrected
+    collective trimming constant. The rate uses $\min\{\gamma,1\}$, see
     \cite{gap:alvv16_approximation_parameters}.
 \end{lemma}
 \begin{proof}\leanok
@@ -1147,35 +1061,6 @@ samples through the coordinate of the rank of its merged space.
     the parent is not is therefore at most $\beta$. There are at most $L-1$
     internal nodes, and the root or an internal node fails only if one of
     these events occurs.
-\end{proof}
-
-\begin{lemma}[Single-base canonical parent word-image failure]
-    \label{lem:physical_dg_canonical_node_failure}
-    \lean{TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_base}
-    \leanok
-    \uses{lem:canonical_sampled_parent,lem:merge_single_base_rounds,thm:actual_adjacent_interval_merge}
-    Let $0\le p\le j\le r\le L$, $B\ge 2$, $s\ge 1$, and $k\ge 1$ with
-    $s\le B^k$. Let $G,T$ be subspaces of the chain with $G\neq 0$ and
-    mutually $\varepsilon$-close ($\varepsilon\le 10^{-4}$), and let $F$ be an
-    improving family on $[p,r)$ carrying $\delta$-viability for $T$
-    ($\delta<1$) to $\Delta^a/(1-\delta)^2$-viability for $T$ under all words
-    of length $a$, with $\Delta\ge 0$ and $B^6\Delta\le 10^{-5}$. For any
-    adjacent children $S_1$ on $[p,j)$ and $S_2$ on $[j,r)$ that are
-    $3/200$-viable for $G$ with $\dim S_1,\dim S_2\le B^k s$, the image of the
-    canonical range sample of their tensor merge $W$ (of dimension
-    $Q=\dim W\le(B^ks)^2$) under all words of length $k$ in $F$ fails to be
-    $2\bigl((1024/9)\cdot 10^{-5}+\varepsilon\bigr)$-viable for $G$ on a
-    rank-independent Haar set of measure at most $\eta$, where $\eta=0$ if
-    $Q\le s$ and otherwise
-    $\eta=(1+2/\sqrt{3s/(32Q)})^{2\dim T}Qe^{-s/16}$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:canonical_sampled_parent,lem:merge_single_base_rounds,thm:actual_adjacent_interval_merge}
-    Specialize the nested-target single-base canonical failure bound to
-    $G_{\rm out}=G$ and $T_{\rm hi}=T_{\rm lo}=T$, using
-    Lemma~\ref{lem:merge_single_base_rounds} for the overlap-to-error bound
-    and Lemma~\ref{lem:canonical_sampled_parent} for the Haar measure of the
-    failure event.
 \end{proof}
 
 \begin{lemma}[Single-base merge rounds and error propagation]

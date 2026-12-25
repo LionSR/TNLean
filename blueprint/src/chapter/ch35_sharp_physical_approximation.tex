@@ -62,31 +62,6 @@
     Hence $4e^{-4a}=(4e^{-3a})e^{-a}\le\delta/8$.
 \end{proof}
 
-\begin{lemma}[One scalar choice for physical approximation]
-    \label{thm:sharp_approximation_scalar_parameters}
-    \lean{Real.exists_sharp_approximation_scalar_parameters}
-    \leanok
-    There is a universal constant $C\ge21$ such that, for every
-    $0<g\le1$ and $0<\delta\le1$, putting
-    $a=16+\log(1/g)+\log(1/\delta)$ and $t=Ca$, there is an integer
-    $\ell\ge1$ with
-    \begin{align}
-        \ell & \le\frac{8}{4g/5}+(7C)^{1/4}(4g/5)^{-1/4}a^{3/4},
-        \label{eq:sharp_approximation_window}
-    \end{align}
-    such that $t\ge21$, $288e^{11/8}e^{-(t-g)/8}\le\delta g/10^6$,
-    and $(2e^{-2\ell^2\sqrt{(4g/5)/R}})^2\le\delta/8$ for every
-    $0<R\le3t+4\ell$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:independent_truncation_threshold_constant,thm:quarter_power_truncation_filter_scale,thm:squared_chebyshev_error_le_accuracy}
-    Use the universal threshold constant. Increasing its logarithmic
-    variable from $1+\log(1/g)+\log(1/\delta)$ to $a$ decreases the tail.
-    Apply the quarter-power window choice with gap $4g/5$ and exponent $a$,
-    then the preceding squared-error estimate.
-\end{proof}
-
 \begin{lemma}[The logarithm of a polynomial-family count]
     \label{lem:polynomial_family_log_count_window}
     \lean{Real.log_polynomial_family_count,
@@ -106,51 +81,6 @@
     $\log\ell\le\log K+\log s+\log a$ and the nonnegativity of the four
     logarithms, $\log q+2\log\ell\le2(1+\log K)(1+\log q+\log s)(1+\log a)$.
     Multiply by $22\ell\le22W$.
-\end{proof}
-
-\begin{lemma}[The logarithm of the independent family count]
-    \label{thm:sharp_polynomial_family_log_count}
-    \lean{Real.sharp_polynomial_family_log_count}
-    \leanok
-    Let $q,\ell\ge1$, $0<g\le1$, $a\ge1$, $b\ge0$ and
-    $\ell\le10/g+bg^{-1/4}a^{3/4}$.
-    Put $u=1+\log q+\log(1/g)$ and $D_1=(q\ell^2)^{22\ell}$.
-    Then
-    \begin{align}
-        \log D_1\le44(1+\log(11+b))
-        (10/g+bg^{-1/4}a^{3/4})u(1+\log a).
-        \label{eq:sharp_polynomial_log_count}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:polynomial_family_log_count_window}
-    The window bound implies $\ell\le(11+b)a/g$. Apply
-    Lemma~\ref{lem:polynomial_family_log_count_window} with $K=11+b$,
-    $s=1/g$ and $W=10/g+bg^{-1/4}a^{3/4}$.
-\end{proof}
-
-\begin{lemma}[A rank budget with one ground-space factor]
-    \label{thm:sharp_approximation_log_rank_budget}
-    \lean{Real.sharp_approximation_log_rank_budget}
-    \leanok
-    Under the hypotheses of Lemma~\ref{thm:sharp_polynomial_family_log_count},
-    let $r,D_0\ge1$, $K_0\ge0$ and $\log D_0\le K_0u^3/g$.
-    Then
-    \begin{align}
-        \log(rD_0^{24}D_1^2)
-         & \le\log r+
-        \bigl(24K_0+88(1+\log(11+b))(11+b)\bigr)
-        \bigl(u^3/g+g^{-1/4}a^{3/4}u\bigr)(1+\log a).
-        \label{eq:sharp_log_rank_budget}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:sharp_polynomial_family_log_count}
-    Expand the left side as $\log r+24\log D_0+2\log D_1$.
-    Since $u\ge1$, one has $u/g\le u^3/g$.
-    Apply the two logarithmic count bounds and use $1+\log a\ge1$.
 \end{proof}
 
 \begin{lemma}[The logarithmic rank rate]
@@ -179,45 +109,6 @@
     $(X+cx^{3/4}u)(1+\log x)\ge1$ when $X\ge1$.
 \end{proof}
 
-\begin{lemma}[Normalized physical approximation with an integer rank budget]
-    \label{thm:physical_dg_normalized_approximation_independent}
-    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_normalized_approximation_of_independent_scales}
-    \leanok
-    There are universal constants $A\ge1$ and $C\ge21$ with the following
-    property. Let $H,q,\mu,\nu,\gamma,G,J$ satisfy the physical hypotheses
-    of Lemma~\ref{thm:physical_interval_bootstrap}, and put
-    \begin{align}
-        g      & =\min(\gamma,1),      & u   & =1+\log q+\log(1/g),\notag \\
-        \ell_0 & =\lceil Au^2/g\rceil, & D_0 & =(q\ell_0^2)^{22\ell_0}.
-    \end{align}
-    Then $D_0\ge2$ and
-    $\log D_0\le22(A+1)(6+2\log(A+1))u^3/g$.
-    For every $0<\delta\le1$, put $a=16+\log(1/g)+\log(1/\delta)$.
-    There is an integer $\ell_1\ge1$ satisfying
-    (\ref{eq:sharp_approximation_window}), chosen before the vector below.
-    Put $D_1=(q\ell_1^2)^{22\ell_1}$.
-    Every unit $\psi\in G$ has a unit approximant $\phi$ in the original
-    Hilbert space with
-    $|\langle\phi,\psi\rangle|\ge1-\delta$ and Schmidt rank at most
-    $(\dim G)D_0^{24}D_1^2$ across $J,J^c$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:physical_interval_all_accuracy_family,thm:sharp_approximation_scalar_parameters,thm:independent_long_middle_actual_dg_family,lem:short_region_configuration_count}
-    The bootstrap gives a fixed $0.015$-viable $W_0$ with
-    $\dim W_0<(\dim G)D_0^{24}$ before the accuracy or vector is chosen.
-    If $|J|\le4\ell_1$, use $\phi=\psi$; the full regional dimension
-    is at most $D_1^2$ by Lemma~\ref{lem:short_region_configuration_count}.
-    Otherwise apply the independent family. Transfer $W_0$ to its target
-    with viability error $0.05$, improve to error at most $\delta/5$,
-    and transfer back to $G$ with error at most $\delta/2$.
-    The enlarged space has dimension at most $D_1^2\dim W_0$.
-    Its normalized projection witness, transported back by the actual
-    cut isometry, has squared overlap at least $1-\delta/2$ and the stated
-    rank bound. Since $0<\delta\le1$, its absolute overlap is at least
-    $1-\delta$.
-\end{proof}
-
 \begin{lemma}[Normalized approximation with the sharp logarithmic rank bound]
     \label{thm:physical_dg_interval_normalized_approximation}
     \lean{TNLean.MPS.AreaLaw.exists_physical_dg_interval_normalized_approximation}
@@ -234,22 +125,63 @@
          & \le\log r+K\bigl(u^3/g+g^{-1/4}a^{3/4}u\bigr)(1+\log a).
         \label{eq:physical_sharp_log_rank}
     \end{align}
-    Taking $J$ to be a prefix gives the fixed-cut conclusion of
+    With $J$ a prefix this is the fixed-cut conclusion of
     \cite[Theorem~4.9]{Arad2016RigorousRG} for $0<\gamma\le1$,
-    with explicit logarithmic factors.
-    For larger supplied gaps, this assertion uses $g=1$.
-    The normalization and the independent parameter choice are recorded in
+    with explicit logarithmic factors; for larger gaps it uses $g=1$. For the
+    normalization and the parameters see
     \cite{gap:alvv16_approximation_parameters}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_normalized_approximation_independent,thm:sharp_approximation_log_rank_budget}
-    Use the integer rank budget and set
-    $K_0=22(A+1)(6+2\log(A+1))$ and
-    $b=(7C)^{1/4}(5/4)^{1/4}$.
-    The window bound becomes $\ell_1\le10/g+bg^{-1/4}a^{3/4}$.
-    Apply (\ref{eq:sharp_log_rank_budget}) and monotonicity of the logarithm
-    to the actual Schmidt rank of the normalized vector.
+    \uses{lem:ld_unif_fixed_cut,lem:spectral_gap_window,lem:low_density_rate_in_gap}
+    Put $\eta=v=g/2$. Since $\mu$ is an eigenvalue and every eigenvalue is
+    $\mu$ or at least $\mu+\gamma$, $\mu$ is the least eigenvalue, and by
+    Lemma~\ref{lem:spectral_gap_window} the low-energy spans $G(0)$ and $G(\eta)$
+    of Lemma~\ref{lem:ld_unif_fixed_cut} both equal $G$. The two distinct
+    eigenvalues force $q\ge2$. Apply Lemma~\ref{lem:ld_unif_fixed_cut} with
+    window $\eta$ and deficit $v$. Its accuracy parameter is at most $2a$, and
+    Lemma~\ref{lem:low_density_rate_in_gap} bounds its rate by a fixed multiple of
+    the rate in (\ref{eq:physical_sharp_log_rank}). The source proves Theorem~4.9
+    directly; this proof derives it from the low-density theorem instead.
+\end{proof}
+
+\begin{lemma}[Low-energy spans inside a spectral gap]
+    \label{lem:spectral_gap_window}
+    \lean{Submodule.spectralSpanLE_add_eq_of_gap,
+        Submodule.spectralSpanLE_minEigenvalue_add_eq_of_gap}
+    \leanok
+    Let $H$ be Hermitian, and let every eigenvalue of $H$ be $\mu$ or at
+    least $\mu+\gamma$. For $0\le c<\gamma$ the span of the eigenvectors with
+    eigenvalue at most $\mu+c$ is the eigenspace of $\mu$. If $\mu$ is an
+    eigenvalue, it is the least one, so the same holds with $\mu$ replaced by
+    $\lambda_{\min}(H)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    An eigenvalue at most $\mu+c<\mu+\gamma$ equals $\mu$.
+\end{proof}
+
+\begin{lemma}[The low-density rate inside a gap]
+    \label{lem:low_density_rate_in_gap}
+    \lean{Real.log_one_div_low_density_gap_param,
+        Real.low_density_sharp_rate_le_of_gap}
+    \leanok
+    Let $0<g\le1$, $q\ge1$ and $K\ge0$. With window and deficit $g/2$, the
+    low-density local parameter is $g_L=g/24$; put
+    $u_L=1+\log q+\log(1/g_L)+\log(1+g/2)$ and $u=1+\log q+\log(1/g)$. If
+    $1\le a_L\le2a$, then
+    \[
+        K\bigl(u_L^3/g_L+(g/2)u_L+g_L^{-1/4}a_L^{3/4}u_L\bigr)(1+\log a_L)
+        \le 32956\,K\bigl(u^3/g+g^{-1/4}a^{3/4}u\bigr)(1+\log a).
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:sharp_log_rank_rate}
+    Here $\log(1/g_L)=\log24+\log(1/g)$ with $\log24\le5$, so
+    $u_L\le7u$. Then $u_L^3/g_L\le8232u^3/g$, $(g/2)u_L\le7u^3/g$ and
+    $g_L^{-1/4}u_L\le168g^{-1/4}u$. Doubling the accuracy parameter at most
+    quadruples the rate.
 \end{proof}
 
 \begin{theorem}[One matrix product state with a sharper designated cut]
@@ -279,36 +211,26 @@
     such that $|\langle\Phi,\psi\rangle|>1-\delta$,
     $\|\Phi-\psi\|^2\le\delta/2$, and
     $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\delta$.
-    This supplies the simultaneous fixed-cut and global matrix product
-    witness reading of \cite[Theorem~4.9]{Arad2016RigorousRG} for
-    $0<\gamma\le1$; the capped gap for larger supplied gaps is recorded in
+    This is \cite[Theorem~4.9]{Arad2016RigorousRG} for
+    $0<\gamma\le1$, at a fixed cut and globally with one state; for larger gaps see
     \cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_interval_normalized_approximation,lem:sharp_log_rank_rate,lem:mps_of_prefix_log_rank}
-    Let $K_0>0$ be the universal constant of
-    Lemma~\ref{thm:physical_dg_interval_normalized_approximation} and write
-    $F(x)=K_0(u^3/g+g^{-1/4}x^{3/4}u)(1+\log x)$.
-    Apply the variable-rank sequential truncation at accuracy $\delta^2$.
-    The corresponding logarithmic accuracy variables
-    $a'=16+\log(1/g)+\log(64/\delta^2)$ and
-    $b'=16+\log(1/g)+\log(64(N+1)/\delta^2)$ satisfy $a'\le2a$ and
-    $b'\le2b$.
-    Set $B_s=\lceil e^{F(a')}\rceil$ and $B_g=\lceil e^{F(b')}\rceil$.
-    Since $a'\le b'$, Lemma~\ref{lem:sharp_log_rank_rate} yields
-    $1\le B_s\le B_g$ and (\ref{eq:physical_dg_designated_bonds})
-    with $K=4K_0+1$.
-    Lemma~\ref{thm:physical_dg_interval_normalized_approximation} supplies
-    the hypothesis of Lemma~\ref{lem:mps_of_prefix_log_rank} with
-    $E(\epsilon)=F\bigl(16+\log(1/g)+\log(1/\epsilon)\bigr)$. At accuracy
-    $\delta^2$ the latter lemma produces one unit
-    open-boundary matrix product state $\Phi$ with the stated cut ranks,
-    $|\langle\Phi,\psi\rangle|>1-\delta^2\ge1-\delta$, and
-    $\|\Phi-\psi\|^2\le\delta^2/2\le\delta/2$.
-    Hence $\|\Phi-\psi\|\le\delta$, and the pure-state trace-distance bound
-    gives $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1
-        \le\|\Phi-\psi\|\le\delta$.
+    \uses{thm:ld_unif_single_vector,lem:spectral_gap_window,lem:low_density_rate_in_gap}
+    The spectral assumptions imply $q\ge2$. Put $\eta=v=g/2$. By
+    Lemma~\ref{lem:spectral_gap_window} the low-energy spans $G(0)$ and $G(\eta)$
+    both equal $G$. Apply Theorem~\ref{thm:ld_unif_single_vector} at window $\eta$,
+    deficit $v$ and accuracy $\delta^2$. Its logarithmic accuracy variables are at
+    most $2a$ and $2b$, so Lemma~\ref{lem:low_density_rate_in_gap} turns its bounds
+    on $B_s$ and $B_g$ into (\ref{eq:physical_dg_designated_bonds}). The resulting
+    unit open-boundary matrix product state $\Phi$ has
+    $|\langle\Phi,\psi\rangle|>1-\delta^2\ge1-\delta$ and
+    $\|\Phi-\psi\|^2\le\delta^2/2\le\delta/2$. Hence $\|\Phi-\psi\|\le\delta$, and
+    the pure-state trace-distance bound gives
+    $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\|\Phi-\psi\|\le\delta$.
+    The source proves Theorem~4.9 directly; this proof derives it from the
+    low-density theorem instead.
 \end{proof}
 
 \begin{theorem}[One normalized matrix product state at all cuts]
@@ -333,10 +255,10 @@
     $\Phi$ of bond dimension at most $rB$ such that
     $|\langle\Phi,\psi\rangle|\ge1-\delta$ and
     $\|\Phi-\psi\|^2\le\delta/2$.
-    This gives the global approximation conclusion of
+    This is the global approximation of
     \cite[Theorem~4.9]{Arad2016RigorousRG} for $0<\gamma\le1$, with
-    explicit logarithmic factors. The capped gap for larger supplied gaps
-    is as described in \cite{gap:alvv16_approximation_parameters}.
+    explicit logarithmic factors; for larger gaps see
+    \cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -354,10 +276,10 @@
 \subsection{Gaps above one}
 \label{sec:physical_dg_large_gap}
 
-The estimates above use the capped gap $g=\min(\gamma,1)$. The local
-normalization $0\le h_i\le\Id$ does not force $\gamma\le1$, but it bounds
+The estimates above use $g=\min(\gamma,1)$. The normalization $0\le h_i\le\Id$ allows
+$\gamma>1$, but it bounds
 the gap by the logarithm of the ground-space dimension. This compares the
-capped estimates with the uncapped exponent printed in
+estimates with the exponent printed in
 \cite[Theorem~4.9]{Arad2016RigorousRG}; see
 \cite{gap:alvv16_approximation_parameters}.
 
@@ -399,12 +321,17 @@ capped estimates with the uncapped exponent printed in
 \begin{proof}
     \leanok
     \uses{lem:physical_dg_quadratic_window}
-    For $m\le L$, split the chain into its first $L-m$ and last $m$ sites.
-    The terms supported on the first part act as $M\otimes\Id$, and the at
-    most $m$ remaining terms form $N$ with $0\le N\le m$. Let $a$ be the least
-    eigenvalue of $M$, with eigenvector $\varphi$. Since
-    $a\Id\le M\otimes\Id\le H$, one has $a\le\mu$. The products
-    $\varphi\otimes\chi$ therefore form a space of dimension $q^m$ on which
+    For $m\le L$, let $M\otimes\Id$ be the sum of the terms on the first $L-m$ sites
+    and $N$ that of the at most $m$ others, so $0\le N\le m$. Let $\varphi$ be an
+    eigenvector of $M$ at its least eigenvalue $a$, and $\chi$ any vector on the last $m$ sites.
+    For $L=8$ and $m=3$,
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..8 \\
+            \varphi : region, blue, label=below \on (1,1)..(5,1) \\ \chi : region, orange, label=below \on (6,1)..(8,1) \\
+            M : span, label=above \on (1,2)..(5,2) \\ N : span, label=above \on (5,3)..(8,3) } . \]
+    \end{tnmath}
+    Since $a\Id\le M\otimes\Id\le H$, one has $a\le\mu$. The products
+    $\varphi\otimes\chi$ form a space of dimension $q^m$ on which
     $\langle v,Hv\rangle\le(a+m)\|v\|^2\le(\mu+m)\|v\|^2$, and $m<\gamma$, so
     Lemma~\ref{lem:physical_dg_quadratic_window} gives $q^m\le r$.
     Applied with $m=L$ this contradicts $r<q^L$, which holds because an
@@ -480,9 +407,9 @@ capped estimates with the uncapped exponent printed in
 \subsection{Frustration-free chains}
 \label{sec:physical_dg_frustration_free}
 
-For frustration-free nearest-neighbour chains with local contractions
-$0\le h_i\le\Id$, the gap satisfies a sharp, rank-independent upper bound
-$\gamma\le2$. This removes the factor $\max\{\gamma,1\}$ from the uncapped
+For frustration-free chains with
+$0\le h_i\le\Id$ one has
+$\gamma\le2$, whatever the rank. This removes the factor $\max\{\gamma,1\}$ from the
 estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
 \cite{gap:alvv16_approximation_parameters}.
 
@@ -621,13 +548,10 @@ estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
 \subsection{Mixed-state regional entropy and mutual information}
 \label{sec:physical_dg_mixed_entropy}
 
-A density matrix supported on a target subspace $G$ diagonalizes into a
+A density matrix supported on $G$ is a
 convex combination of pure states in $G$, so every viable regional subspace
-for $G$ controls the reduced-state spectral tails via Ky Fan's principle.
-This lifts both the gapped degenerate-ground-space and bandwidth-uniform
-low-density regional entropy area laws from pure vectors to arbitrary
-mixed states, and gives sharp mutual-information area laws for maximally
-mixed spectral projectors.
+for $G$ controls the spectral tails of its reduced states by Ky Fan's principle.
+The entropy bounds therefore pass from vectors to mixed states.
 
 \begin{lemma}[Mixed-state viable-subspace spectral tails]
     \label{lem:mixed_cut_spectral_probability}
@@ -749,7 +673,7 @@ mixed spectral projectors.
 \begin{proof}
     \leanok
     \uses{lem:mixed_cut_spectral_probability,lem:physical_dg_probability_entropy,thm:physical_dg_ff_gap_le_two}
-    By Lemma~\ref{lem:mixed_cut_spectral_probability}, applied to the actual
+    By Lemma~\ref{lem:mixed_cut_spectral_probability}, applied to the
     regional cut isometry, the eigenvalues of $\rho_J$ in decreasing order have
     tail mass at most $\delta$ beyond the dimension of every subspace which is
     $\delta$-viable for $G$. Lemma~\ref{lem:physical_dg_probability_entropy}
@@ -864,11 +788,9 @@ mixed spectral projectors.
 \subsection{A single orthonormal matrix product basis for the ground space}
 \label{sec:physical_dg_mps_basis}
 
-Applying the global matrix product state approximation to the standard
-orthonormal basis of $G$ produces a single $r$-dimensional subspace $V$ of
-open-boundary matrix product states approximating $G$ in both directions,
-yielding an orthonormal matrix product basis completely independent of any
-target ground vector.
+The global approximation, applied to the standard
+orthonormal basis of $G$, gives one $r$-dimensional space $V$ of
+open-boundary matrix product states close to $G$ in both directions.
 
 \begin{theorem}[Single orthonormal matrix product basis for a degenerate ground space]
     \label{thm:physical_dg_orthonormal_mps_basis}

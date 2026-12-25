@@ -86,20 +86,8 @@ private theorem restored_entropy_le_of_selected_rough_comparisons
         6 * Real.binEntropy τ / a + cont := by
   classical
   intro Sent z hselected
-  let P := fun (k : ℕ) (v δ : ℝ) ↦
-    δ ≤ Edef + rE k ∧
-    v ≤ 2 * Real.log (E.card : ℝ) - Real.log z + 4 * Bsh / z + 4 * Bexc + rU k ∧
-    4 * Sent - 6 * (τ * Real.log (E.card : ℝ) + Real.binEntropy τ / a) -
-      3 * (δ / τ) * max 0 (2 * Sent) - rL k ≤ v
-  have hchoice : ∀ k : ℕ, ∃ v δ : ℝ, (∃ v δ : ℝ, P k v δ) → P k v δ := by
-    intro k
-    by_cases hk : ∃ v δ : ℝ, P k v δ
-    · obtain ⟨v, δ, hv⟩ := hk
-      exact ⟨v, δ, fun _ ↦ hv⟩
-    · exact ⟨0, 0, fun h ↦ False.elim (hk h)⟩
-  choose values defects hchoice using hchoice
-  have hpicked : ∀ᶠ k : ℕ in atTop, P k (values k) (defects k) :=
-    hselected.mono fun k hk ↦ hchoice k hk
+  obtain ⟨values, hvalues⟩ := Filter.skolem.mp hselected
+  obtain ⟨defects, hpicked⟩ := Filter.skolem.mp hvalues
   have htyp := regionEntropy_le_of_rough_typical_comparisons
     Ωt hΩt X E w hz hE (C := 3) (τ := τ) (a := a) (Edef := Edef)
     (Bsh := Bsh) (Bexc := Bexc) (F := values) (d := defects)

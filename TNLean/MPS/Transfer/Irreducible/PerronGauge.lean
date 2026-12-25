@@ -10,7 +10,6 @@ public import TNLean.MPS.Tensor.Defs
 public import Mathlib.Analysis.Matrix.Order
 import TNLean.MPS.Tensor.Gauge.TPGauge
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Kraus.Transfer
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.KrausMap.KrausMap
@@ -156,39 +155,17 @@ theorem exists_unital_data_of_irreducible
       (∑ i : Fin d, B i * (B i)ᴴ = 1) ∧
       GaugeEquiv (α := Fin d) (β := Fin D)
         (fun i => (↑((Real.sqrt r)⁻¹) : ℂ) • A i) B := by
-  classical
-  let Aadj : MPSTensor d D := fun i => (A i)ᴴ
-  have hIrrAdjMap :
-      IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) Aadj) := by
-    simpa [Aadj] using
-      Kraus.isIrreducibleMap_mapLM_conjTranspose A
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
-  have hIrrAdj : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) Aadj :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM Aadj hIrrAdjMap
-  have hAadj : ∃ i, Aadj i ≠ 0 := by
-    rcases hA with ⟨i, hi⟩
-    refine ⟨i, ?_⟩
-    intro h
-    exact hi (Matrix.conjTranspose_eq_zero.mp (by simpa [Aadj] using h))
-  obtain ⟨ρ, r, hρ, hr, hρ_eig_adj⟩ :=
-    exists_posDef_adjoint_eigenvector (D := D) Aadj hIrrAdj hAadj
-  have hρ_eig : Kraus.mapLM (ι := Fin d) (n := Fin D) A ρ = (r : ℂ) • ρ := by
-    simpa [Aadj, Matrix.conjTranspose_conjTranspose] using hρ_eig_adj
-  let B : MPSTensor d D := Kraus.spectralUnitalGauge (ι := Fin d) (D := D) A r ρ
-  have hB_unital : ∑ i : Fin d, B i * (B i)ᴴ = 1 := by
-    simpa [B, Kraus.IsUnital] using
-      Kraus.spectralUnitalGauge_isUnital_of_map_eigenvector
-        (ι := Fin d) (D := D) A ρ r hρ hr hρ_eig
-  have hGauge : GaugeEquiv (α := Fin d) (β := Fin D)
-      (fun i => (↑((Real.sqrt r)⁻¹) : ℂ) • A i) B := by
-    convert
-      gaugeEquiv_unitalGauge (α := Fin d) (D := D)
-        (fun i => (↑((Real.sqrt r)⁻¹) : ℂ) • A i) ρ hρ using 1
-    ext i
-    simp [B, Kraus.spectralUnitalGauge, Kraus.unitalGauge]
-  refine ⟨B, r, ρ, hρ, hr, ?_, hB_unital, hGauge⟩
-  intro i
-  rfl
+  obtain ⟨ρ, r, hρ, hr, hρ_eig⟩ := exists_posDef_adjoint_eigenvector (fun i => (A i)ᴴ)
+    (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
+      (Kraus.isIrreducibleMap_mapLM_conjTranspose A
+        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)))
+    (hA.imp fun i => mt Matrix.conjTranspose_eq_zero.mp)
+  simp only [Matrix.conjTranspose_conjTranspose] at hρ_eig
+  refine ⟨Kraus.spectralUnitalGauge A r ρ, r, ρ, hρ, hr, fun i => rfl,
+    Kraus.spectralUnitalGauge_isUnital_of_map_eigenvector A ρ r hρ hr hρ_eig, ?_⟩
+  convert gaugeEquiv_unitalGauge (fun i => (↑((Real.sqrt r)⁻¹) : ℂ) • A i) ρ hρ using 1
+  ext i
+  simp [Kraus.spectralUnitalGauge, Kraus.unitalGauge]
 
 end MPSTensor
 
@@ -221,16 +198,9 @@ theorem fixed_eq_scalar_of_isIrreducibleFamily_unital
   rcases Nat.eq_zero_or_pos D with rfl | hD
   · exact ⟨0, Subsingleton.elim _ _⟩
   have : NeZero D := ⟨hD.ne'⟩
-  have hUnitalKraus : Kraus.IsUnital (ι := Fin d) (n := Fin D) A := by
-    simpa [Kraus.transferMap_apply, Matrix.mul_one, Kraus.IsUnital]
-      using hUnital
-  have hIrrMap : IsIrreducibleMap (Kraus.mapLM A) :=
-    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
-  have hfix_map : Kraus.mapLM A X = X := hfix
   exact SchwarzMap.fixed_eq_scalar_of_irreducible_unital (Kraus.mapLM A)
-    (Kraus.isPositiveMap_mapLM A)
-    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital A hUnitalKraus)
-    hIrrMap hfix_map
+    (Kraus.isPositiveMap_mapLM A) hUnital
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr) hfix
 
 end MPSTensor
 

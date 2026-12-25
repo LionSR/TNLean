@@ -116,8 +116,7 @@ structure IsNormalTensor {α : Type u} {β : Type v} [Fintype α] [Fintype β] [
   /-- (ii-a) the associated CPM has spectral radius one, as required after the
   rescaling of arXiv:1606.00608, lines 224--225 and 233--235. -/
   spectral_radius_one :
-    spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix β β ℂ)) (Kraus.mapLM A)) = 1
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1
   /-- (ii-b) the associated CPM has no unit-modulus eigenvalue other than one. -/
   primitive_transfer : _root_.IsPrimitive (Kraus.mapLM A)
 

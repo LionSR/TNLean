@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.FreeModule.PID
 public import QICLean.Kraus.MixedMap.Basic
 public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.Algebra.TracePowers
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
@@ -112,8 +113,8 @@ theorem forall_norm_lt_one_of_trace_pow_tendsto_zero {n : Type*} [Fintype n] [De
         ∑ z ∈ Slt, (M.charpoly.rootMultiplicity z : ℂ) * (z / (R : ℂ)) ^ N) atTop (𝓝 0) := by
       simpa only [sub_zero] using hTrDiv.sub hLtZero
     refine hsub.congr' ((eventually_ge_atTop 1).mono fun N hN ↦ ?_)
-    rw [TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_charpoly_roots M (by omega),
-      TNLean.MPS.MixedTransferSpectrum.multiset_map_sum_eq_sum_toFinset_count]
+    rw [Matrix.trace_pow_eq_sum_roots_charpoly, Finset.sum_multiset_map_count]
+    simp only [nsmul_eq_mul]
     have hcnt : ∀ z ∈ S₀, (M.charpoly.roots.count z : ℂ) * z ^ N / (R : ℂ) ^ N =
         (M.charpoly.rootMultiplicity z : ℂ) * (z / (R : ℂ)) ^ N := fun z _ ↦ by
       rw [Polynomial.count_roots, div_pow, mul_div_assoc]
@@ -281,8 +282,7 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
     rw [hσ, Finset.sum_mul]
     exact Finset.sum_congr rfl fun w _ ↦ by ring
   have hMult :=
-    TNLean.MPS.MixedTransferSpectrum.charpoly_rootMultiplicity_eq_of_forall_trace_pow_eq_ge_two
-      A B hTrEq 1 one_ne_zero
+    Matrix.rootMultiplicity_charpoly_eq_of_forall_le_trace_pow_eq A B 2 hTrEq one_ne_zero
   have hcharA : (Kraus.mixedMapLM (actTensor O (b x)) (b y)).charpoly = A.charpoly :=
     (LinearMap.charpoly_toMatrix _ bA).symm
   rw [hcharA, hMult, charpoly_blockDiagonal',

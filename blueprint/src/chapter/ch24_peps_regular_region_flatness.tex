@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndefine{\walk}{ \wire (2,2)--(4,2) : red, heavy, > \\ \wire (4,2)--(4,3) : red, heavy, > \\ \wire (4,3)--(2,3) : red, heavy, > \\ \wire (2,3)--(2,2) : red, heavy, > }
+    \tndeclare{g}{matrix, green}
+    \tndeclare{u_e}{matrix, orange}
+\end{tntensors}
+
 \begin{theorem}[Local regular parent constraints force trivial holonomy]%
     \label{thm:peps_regular_region_parent_flatness}
     \lean{TNLean.PEPS.regionGroundSpace_regularTwisted_eq_of_internalGaugeFlat,
@@ -19,7 +26,10 @@
     (Definition~\ref{def:peps_region_ground_space}). If an internal closed
     walk $w$ in $R$ has holonomy $\operatorname{hol}_u(w)\ne 1$---or more
     generally if a spanning-tree cycle residual satisfies $r_c(u)\ne 1$---then
-    $\mathcal G_R\cap\mathcal G_R^u=\{0\}$.
+    $\mathcal G_R\cap\mathcal G_R^u=\{0\}$. With $u_e$ on the points and $w$ in red,
+    \begin{tnmath}
+        \[ \tn[lattice, closed, gap=1.9]{ R : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ \walk \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..4, y=1..4 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..5, y=1..3 } \]
+    \end{tnmath}
 
     Let $F_R=\bigotimes_{v\in R}F_v$ be a product of local $G$-injective
     inverses exposing the regular half-edge coordinates. Every
@@ -28,20 +38,15 @@
     global vector $\Psi$ annihilated by an original regional parent interaction
     $h_R^{\mathrm{global}}\Psi=0$ (Definition~\ref{def:peps_region_parent_interaction})
     and any exterior configuration $\tau$, the slice $\Psi(\cdot,\tau)\in\mathcal G_R$
-    obeys $(F_R\Psi(\cdot,\tau))(\alpha)=0$ at every such $\alpha$, without
-    assuming an inserted-bond representation of $\Psi$.
+    obeys $(F_R\Psi(\cdot,\tau))(\alpha)=0$ at every such $\alpha$.
 
     Consequently, if $0\ne\Psi(A^u)\in\ker h_R^{\mathrm{global}}$, then
     $\operatorname{hol}_u(w)=1$ for every internal closed walk $w$ in $R$.
     If a vertex gauge $g:R\to G$ trivializes all internal insertions
-    ($g_{h(e)}u_eg_{t(e)}^{-1}=1$ for all $e\in E_R$), then
+    (\tninline{\tn{ g_{h(e)} & u_e & g_{t(e)}^{-1} } = \tn{ - }} for all $e\in E_R$), then
     $\mathcal G_R^u=\mathcal G_R$: crossing operators only relabel the boundary
-    condition, using only coefficient invariance.
-    No $G$-isometry is assumed. This is a necessary local implication
-    in the closure argument of \cite[Theorem~5.5]{Schuch2010PEPS};
-    it does not assert that every parent-kernel vector admits an
-    inserted-bond description.
-    This necessary local holonomy condition does not give a global closure representation; see
+    condition. This is a necessary local condition
+    in the closure argument of \cite[Theorem~5.5]{Schuch2010PEPS}; see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{theorem}
 

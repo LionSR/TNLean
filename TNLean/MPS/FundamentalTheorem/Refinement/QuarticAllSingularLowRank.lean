@@ -388,4 +388,42 @@ theorem blockDiag31One_conj_diag1110 {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT
       Finset.sum_const_zero, Fin.castSucc_inj, Fin.castSucc_ne_last, ite_true, ite_false,
       (Fin.castSucc_ne_last _).symm]
 
+/-- Right multiplication by `diag(B, 1)` keeps the last column. -/
+theorem mul_blockDiag31One_apply_three (M : Matrix (Fin 4) (Fin 4) ℂ)
+    (B : Matrix (Fin 3) (Fin 3) ℂ) (i : Fin 4) :
+    (M * blockDiag31One B) i 3 = M i 3 := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  change M i 0 * 0 + M i 1 * 0 + M i 2 * 0 + M i 3 * 1 = _; ring
+
+/-- Left multiplication by `diag(A, 1)` keeps the last row. -/
+theorem blockDiag31One_mul_apply_three (A : Matrix (Fin 3) (Fin 3) ℂ)
+    (M : Matrix (Fin 4) (Fin 4) ℂ) (j : Fin 4) :
+    (blockDiag31One A * M) 3 j = M 3 j := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  change 0 * M 0 j + 0 * M 1 j + 0 * M 2 j + 1 * M 3 j = _; ring
+
+/-- `diag(A, 1) * M * diag(B, 1)` has the border column `A u`, for the border column `u` of `M`. -/
+theorem blockDiag31One_conj_col (A B : Matrix (Fin 3) (Fin 3) ℂ)
+    (M : Matrix (Fin 4) (Fin 4) ℂ) (i : Fin 3) :
+    (blockDiag31One A * M * blockDiag31One B) i.castSucc 3 =
+      (A *ᵥ fun k : Fin 3 => M k.castSucc 3) i := by
+  rw [mul_blockDiag31One_apply_three, Matrix.mul_apply, Fin.sum_univ_four, Matrix.mulVec,
+    dotProduct, Fin.sum_univ_three]
+  match i with
+  | 0 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
+  | 1 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
+  | 2 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
+
+/-- `diag(A, 1) * M * diag(B, 1)` has the border row `Bᵀ v`, for the border row `v` of `M`. -/
+theorem blockDiag31One_conj_row (A B : Matrix (Fin 3) (Fin 3) ℂ)
+    (M : Matrix (Fin 4) (Fin 4) ℂ) (j : Fin 3) :
+    (blockDiag31One A * M * blockDiag31One B) 3 j.castSucc =
+      (Bᵀ *ᵥ fun k : Fin 3 => M 3 k.castSucc) j := by
+  rw [Matrix.mul_assoc, blockDiag31One_mul_apply_three, Matrix.mul_apply, Fin.sum_univ_four,
+    Matrix.mulVec_transpose, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
+  match j with
+  | 0 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
+  | 1 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
+  | 2 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
+
 end Matrix

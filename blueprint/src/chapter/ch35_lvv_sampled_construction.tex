@@ -8,6 +8,10 @@ reason, and the published form of the estimate, are recorded
 in~\cite{gap:lvv13_runtime_ground_energy}. The construction of
 Section~\ref{sec:lvv_successive_construction} does not need this bound.
 
+\begin{tntensors}
+    \tndeclare{A_j}{gate, blue, wide=3}
+    \tndeclare{\operatorname{trim}_{b_L}(v)}{state, gray, wide=3}
+\end{tntensors}
 \begin{lemma}[Simultaneous bounds for sampled factors]
     \label{thm:lvv_sampled_cut_decomposition}
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_bondComplementWord_le_all,
@@ -23,9 +27,8 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     \uses{thm:lvv_cut_decomposition}
     Every internal cut of a word has rank at most $q^{2\kappa}$; the
     endpoint ranks are at most one. Apply Lemma~\ref{thm:lvv_cut_decomposition}
-    to each word separately. Concatenate their decompositions and absorb
-    the common sampling scalar into the left factors. Scalar multiplication
-    does not increase operator Schmidt rank.
+    to each word, concatenate the decompositions and absorb the sampling scalar
+    into the left factors.
 \end{proof}
 
 \begin{lemma}[Sampled error reduction]
@@ -47,9 +50,8 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
 \begin{proof}
     \leanok
     \uses{thm:lvv_sampled_cut_decomposition,thm:lvv_mps_error_reduction}
-    The power error is at most $\eta$ and the sampling error is less than
-    $\eta$. Their sum is less than $\delta/4$. The simultaneous bounds of
-    Lemma~\ref{thm:lvv_sampled_cut_decomposition} supply the hypotheses
+    The power error is at most $\eta$ and the sampling error less than
+    $\eta$. Lemma~\ref{thm:lvv_sampled_cut_decomposition} supplies the hypotheses
     of Lemma~\ref{thm:lvv_mps_error_reduction}.
 \end{proof}
 
@@ -72,10 +74,10 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     The family $T$ is $\delta$-viable. More precisely, put
     \[
         \begin{gathered}
-            b'=|V|\max\{1,D\max\{1,b\}\},\qquad
-            \theta=\frac{\delta}{4(|V|+1)},\\
-            K=q^i\max\{1,b'\}^{i+1}(i+1)2^i,\qquad
-            t=\left\lceil\log_2\max\{1,\lceil K/\theta\rceil\}\right\rceil.
+        b'=|V|\max\{1,D\max\{1,b\}\},\qquad
+        \theta=\frac{\delta}{4(|V|+1)},\\
+        K=q^i\max\{1,b'\}^{i+1}(i+1)2^i,\qquad
+        t=\left\lceil\log_2\max\{1,\lceil K/\theta\rceil\}\right\rceil.
         \end{gathered}
     \]
     Every member of $T$ has Gaussian-rational tensor parameters of
@@ -175,7 +177,7 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,thm:lvv_size_trimmed_family_bond_trim_set,lem:lvv_bond_trimming_radius_polynomial}
+    \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,lem:lvv_half_viable_trimming,lem:lvv_bond_trimming_radius_polynomial}
     Extension preserves viability. Since $\alpha\le(\Delta/169)^2$ and $L^a\ge L$,
     the trimmed size-trimming selection of the extended family is
     half-viable, of polynomial cardinality and individual bond
@@ -201,8 +203,8 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     \begin{align*}
         \sum_{i=0}^{L}|S_i|\le CL^{p+1}.
     \end{align*}
-    This counts all retained candidates; it does not include the arithmetic
-    cost of the convex minimizations or spectral computations.
+    The arithmetic of the convex minimizations and spectral computations is not
+    counted.
     Moreover, each successor is the step of
     Definition~\ref{def:lvv_successive_step}, applied to the size-trimming
     selection of the extended preceding family, with a sampled projector
@@ -211,12 +213,9 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
 \begin{proof}
     \leanok
     \uses{thm:lvv_sampled_successor,lem:lvv_initial_scalar_family}
-    The scalar singleton is exactly viable. Choose, for every family at a
-    cut, the sampled projector and the step of
-    Lemma~\ref{thm:lvv_sampled_successor}, and apply this choice
-    inductively at the successive cuts. The same size and bond bounds
-    apply at each step.
-    Summing the $L+1$ cardinality bounds and using $L+1\le2L$ gives the total count.
+    The scalar singleton is viable. Apply Lemma~\ref{thm:lvv_sampled_successor} at
+    the successive cuts, with the same bounds at each step, and sum the $L+1$
+    cardinality bounds, with $L+1\le2L$.
 \end{proof}
 
 \begin{lemma}[A rational sampled step with uniform parameter height]
@@ -242,9 +241,11 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
     $S$. Independently trim the members of $U$ at the corrected radius
     $b_L=(48L)^2r_{\rm ref}(L)$, where $r_{\rm ref}$ is the reference
     bond bound of Lemma~\ref{lem:lvv_bond_trimming_reference}, and put
-    \begin{align*}
-        V & =\{A_j\operatorname{trim}_{b_L}(v):0\le j<N,\ v\in U\}.
-    \end{align*}
+    $V=\{A_j\operatorname{trim}_{b_L}(v):0\le j<N,\ v\in U\}$; at the cut
+    $i=3$,
+    \begin{tnmath}
+        \[ V = \Biggl\{ \tn{ A_j & & \\ \operatorname{trim}_{b_L}(v) & & } : 0\le j<N,\ v\in U \Biggr\} . \]
+    \end{tnmath}
     There is a finite family $T$ of left-block vectors such that
     \begin{align*}
         |T| & \le |V|, & |T| & \le CL^p, & D(T) & \le DL^r.
@@ -259,7 +260,7 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,thm:lvv_size_trimmed_family_bond_trim_set,lem:lvv_bond_trimming_radius_polynomial,thm:lvv_rational_orthonormal_family,lem:lvv_uniform_tensor_precision}
+    \uses{thm:lvv_sampled_error_reduction,thm:lvv_sampled_polynomial_bounds,lem:lvv_half_viable_trimming,lem:lvv_bond_trimming_radius_polynomial,thm:lvv_rational_orthonormal_family,lem:lvv_uniform_tensor_precision}
     The extension is $(\Delta/169)^2/L$-viable, so its size selection
     followed by bond trimming is half-viable. Choose the sampled
     projector at precision $\delta/16$ and apply error reduction with
@@ -306,11 +307,7 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
 \begin{proof}
     \leanok
     \uses{lem:lvv_rational_sampled_successor,lem:lvv_initial_scalar_family}
-    The scalar singleton has exact rational tensor data of height one.
-    Enlarge its height and bond bounds to the common bounds above.
-    At each positive cut, apply
-    Lemma~\ref{lem:lvv_rational_sampled_successor} to the preceding
-    rational family, retaining its sampled decomposition and approximation
-    property. The same constants apply at every cut. Induction gives
-    all the families, their viable witnesses and their rational tensor data.
+    The scalar singleton has rational tensor data of height one. Apply
+    Lemma~\ref{lem:lvv_rational_sampled_successor} at every positive cut, with the
+    same constants.
 \end{proof}

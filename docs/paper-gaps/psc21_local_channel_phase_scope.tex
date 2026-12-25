@@ -1,145 +1,22 @@
 \documentclass{article}
-\usepackage{amsmath,amssymb}
+
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\setlength{\emergencystretch}{2em}
+
 \input{command}
+
 \title{Asymptotic Local Channel Conversion without Classical Feedforward}
 \author{}
-\date{2026-12-01, revised 2026-12-02}
+\date{2026-12-01, moved 2026-12-25}
+
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{resolved}
 
-\section{The source relation}
-In the paragraph ``Phases of matter'' of~\cite{Piroli2021LOCC}, a sequence
-$\{\ket{\psi_N}\}$ is convertible into $\{\ket{\varphi_N}\}$ if there is a
-fixed number $k$ of compositions of channels assisted by measurements and
-classical communication, each of depth $f(N)$, whose outputs $\sigma_N$
-satisfy
-\begin{align}
-    \lVert\sigma_N-\ket{\varphi_N}\bra{\varphi_N}\rVert_1 & \longrightarrow 0.
-    \label{eq:psc21_local_channel_convergence}
-\end{align}
-Here $f$ is polylogarithmic. Mutual convertibility defines the source's
-phase equivalence. The fixed number of compositions and the polylogarithmic
-depth bound are allowed to depend on the pair of sequences, but not on $N$.
+The note is maintained in QICLean:
+\url{https://sirui-lu.com/QICLean/paper-gaps/psc21_local_channel_phase_scope.pdf}.
+The simulation in the source's convention, with intersite gates on the physical
+qudits only, is recorded in
+\path{docs/paper-gaps/psc21_physical_port_simulation_scope.tex}.
 
-\section{The enlarged-site local-channel model}
-The available local protocols alternate onsite channels with layers of
-channels on disjoint nearest-neighbor pairs. They act on arbitrary input
-operators and allow changes of local dimension. A layer of two-site channels
-on the resulting enlarged sites costs one depth unit, regardless of that
-dimension. Intermediate dimensions may depend on the system size without a
-uniform bound. The model has no classical feedforward between separated
-sites. For this class, approximate conversion
-means $\lVert\Psi(\rho)-\sigma\rVert_1\le\varepsilon$, with protocol depth at
-most $T$.\footnote{Formal declaration:
-    \leanid{QuantumCircuit.IsApproxConversion} in
-    QICLean's \path{QICLean/Circuit/Model/Approximate}.}
-For Hermitian input operators, composition adds the depths and errors:
-\begin{align}
-    \lVert\Psi_2(\Psi_1(\rho))-\tau\rVert_1
-     & \le \lVert\Psi_2(\Psi_1(\rho)-\sigma)\rVert_1
-    +\lVert\Psi_2(\sigma)-\tau\rVert_1
-    \label{eq:psc21_local_channel_triangle} \\
-     & \le \lVert\Psi_1(\rho)-\sigma\rVert_1
-    +\lVert\Psi_2(\sigma)-\tau\rVert_1
-    \le\varepsilon_1+\varepsilon_2.
-    \label{eq:psc21_local_channel_errors}
-\end{align}
-The middle inequality is trace-norm contractivity for trace-preserving
-positive maps on Hermitian operators.
-
-For families, the error tends to zero and the depth is eventually bounded
-by $C(1+\log(N+1))^p$, for a nonnegative constant $C$ and integer $p\ge0$.
-Mutual conversion is an equivalence relation on eventually Hermitian
-families, and in particular on families of density matrices.\footnote{Formal
-    declarations: \leanid{QuantumCircuit.IsAsymptoticConversion} and
-    \leanid{QuantumCircuit.isPhaseEquivalent_equivalence} in
-    QICLean's \path{QICLean/Circuit/Model/Approximate}.}
-The shift in the logarithm only affects the bound at small system sizes.
-Finite compositions are already included: their depths add, and a finite sum
-of polylogarithmic bounds is polylogarithmic. No bound on the dimension of
-onsite ancillas is imposed.
-
-This gate convention differs from the source. In the Supplement's proof of
-Proposition~2 (p.~8), the intersite gates act only on the physical qudits;
-the entanglement bound across a cut depends on their fixed dimension $d$,
-not on the number of onsite ancillas. A protocol whose local dimensions have a
-bound independent of the system size is simulated in the source's convention with
-constant overhead; without such a bound there is no simulation of uniform depth.
-Both statements are in~\path{docs/paper-gaps/psc21_physical_port_simulation_scope.tex}. The
-source's relation, with measurements and a fixed number of blocks, is formalized
-as described in~\cite{gap:psc21_adaptive_channel_round_scope}.
-
-\section{Blocking sites}
-In the proof of its classification theorem for matrix product states, the
-source groups $q$ neighbouring sites of a chain of $N$ sites into one site of
-dimension $d^q$~\cite[Supplemental Material;
-    \texttt{main.tex} of arXiv:2103.13367v3, line 287]{Piroli2021LOCC}, and states
-that each one- or two-site gate on the blocked chain is realized by fewer than
-$2q^2$ sequential two-site gates on the original chain
-\cite[\texttt{main.tex}, line 289]{Piroli2021LOCC}.
-
-Blocking itself is a relabelling of the basis and has depth zero. The blocking
-factor is part of the relation: blocking the whole chain into one site and
-applying a replacement channel would convert every density matrix into every
-other one at depth zero.
-
-\paragraph{Gates on enlarged sites.}
-Let $M\ge2$ and $q\ge1$. A trace-preserving gate on one or two blocks of the ring
-of $M$ blocks is a circuit on the ring of $Mq$ sites of depth at most
-$2q-1<2q^2$ with at most $4q-3<2q^2$ gates. A protocol of depth $T$ on the blocks
-is one of depth at most $\max(2(q-1),\,qT+(q-1))$ on the sites. Unitarity and a
-bound on the local dimensions of the blocks are preserved.\footnote{In QICLean's
-    \path{QICLean/Circuit/Compile/BlockedGateCompile}:
-    \leanid{QuantumCircuit.exists_unblock_ring_twoBlock_gate},
-    \leanid{QuantumCircuit.exists_unblock_ring_oneBlock_gate} and
-    \leanid{QuantumCircuit.IsProtocol.unblock_ring}.}
-
-\paragraph{Gates on physical ports.}
-Now let every site have $2q+1$ qudits of dimension $d$ and let the intersite gates
-act on the ports only. A one-block gate has intersite depth and gate count at most
-$q(q-1)$. A two-block gate has intersite depth at most $q^2+q$, which is less than
-$2q^2$ for $q\ge2$, and at most $2q^2$ gates; for $q=1$ a unitary layer has depth
-$1$. A protocol of depth $T$ on the blocks with local dimensions at most $d^q$
-becomes one of intersite depth at most
-$\max(q(q-1),(q^2+q)T)$.\footnote{In QICLean's
-    \path{QICLean/Circuit/Compile/UnblockPort} and
-    \path{QICLean/Circuit/Compile/UnblockPortGate}:
-    \leanid{QuantumCircuit.exists_unblock_portRing_oneBlock_gate},
-    \leanid{QuantumCircuit.exists_unblock_portRing_twoBlock_gate},
-    \leanid{QuantumCircuit.exists_unblock_portRing_twoBlock_unitary_one} and
-    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_direct}.}
-
-\paragraph{The count $2q^2$.}
-Bringing $2q$ adjacent physical qudits to one site by nearest-neighbour port swaps
-takes at least $q^2$ swaps, and bringing them there and back takes at least
-$2q^2$. So if the source's sentence is read as swapping the qudits to one site and
-back, its strict inequality is off by one: the least number of sequential swaps is
-$2q^2$. The inequality $<2q^2$ holds for the intersite depth, and for the number of
-gates on enlarged sites. The polylogarithmic depth of the source is
-unaffected.\footnote{In QICLean's
-    \path{QICLean/Circuit/Compile/UnblockPortLowerBound}:
-    \leanid{QuantumCircuit.gather_portSwapCount_ge_sq} and
-    \leanid{QuantumCircuit.gatherScatter_portSwapCount_ge_two_mul_sq}.}
-
-\section{Regrouping a protocol into blocks}
-For $M,k,d\ge1$ a depth-$T$ protocol on $Mk$ sites is a protocol on $M$ blocks of
-depth at most $2T$ for even $M$ and at most $3T$ in general. The gates whose left
-sites belong to one block are composed into one channel on that block and its
-successor. Two colours of bonds suffice on an even ring; an odd ring uses a third
-for its closing bond. For $M=3$, $k=2$ the disjoint bonds $(1,2),(3,4),(5,0)$
-become a triangle, so this partition cannot use only two layers there. If the
-local dimensions are at most $B$, those of the blocks are at most $B^k$. An
-unblocked conversion of depth $T$ followed by a blocked one of depth $U$ has depth
-at most $2T+U$ for even $M$ and $3T+U$ in general.\footnote{In QICLean's
-    \path{QICLean/Circuit/Compile/Block}:
-    \leanid{QuantumCircuit.IsProtocol.block},
-    \leanid{QuantumCircuit.IsBoundedProtocol.block} and
-    \leanid{QuantumCircuit.IsConversion.block_trans}.}
-
-\bibliographystyle{alpha}
-\bibliography{references}
 \end{document}

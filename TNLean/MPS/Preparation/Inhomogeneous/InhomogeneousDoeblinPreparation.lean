@@ -13,10 +13,12 @@ import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Channel.Choi.JamiolkowskiSpectrum
 import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.ChoiResidual
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 import TNLean.MPS.Tensor.Chain.BlockTensor
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Physical preparation from actual-site Choi domination
@@ -106,24 +108,9 @@ theorem le_norm_chainState_sq_of_choi_domination
   let S := Kraus.mapLM (MPSChainTensor.eval B)
   let P := Matrix.tracePrepareMap (α := Fin D) σ
   let R := Kraus.mapLM (A 0) - (η : ℂ) • P
-  have hRcp : IsCPMap R := by
-    apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
-    have heq : ChoiRectangular.choiMatrix R =
-        ChoiRectangular.choiMatrix (Kraus.mapLM (A 0)) -
-          ((η : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
-      have hsub := (ChoiRectangular.choiMatrixLinearMap (d := D) (d' := D)).map_sub
-        (Kraus.mapLM (A 0)) ((η : ℂ) • P)
-      change ChoiRectangular.choiMatrix R =
-        ChoiRectangular.choiMatrix (Kraus.mapLM (A 0)) -
-          ChoiRectangular.choiMatrix ((η : ℂ) • P) at hsub
-      rw [hsub, ChoiRectangular.choiMatrix_smul]
-      dsimp only [P]
-      rw [Matrix.choiMatrix_tracePrepareMap, smul_smul]
-      congr 2
-      ring
-    rw [heq]
-    exact Matrix.le_iff.mp (hchoi 0)
-  have hScp : IsCPMap S := isCPMap_of_krausMapLM (MPSChainTensor.eval B)
+  have hRcp : IsCPMap R :=
+    Matrix.isCPMap_sub_smul_tracePrepareMap_of_choi_domination _ σ η (hchoi 0)
+  have hScp : IsCPMap S := Kraus.isCPMap_mapLM (MPSChainTensor.eval B)
   have hStr : ∀ X, (S X).trace = X.trace :=
     MPSChainTensor.trace_transferMap_eval B (fun j => htp j.succ)
   have hwhole : Kraus.mapLM (MPSChainTensor.eval A) =
@@ -199,15 +186,8 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_choi_domination
   have hρ0 : 0 < 1 - η / 2 := by linarith
   have hρ1 : 1 - η / 2 < 1 := by linarith
   have hdom : (((η / 2 : ℝ) : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) ≤
-      ((η : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
-    apply Matrix.le_iff.mpr
-    rw [← sub_smul]
-    apply (hσ.posSemidef.kronecker Matrix.PosSemidef.one).smul
-    have heq : (η : ℂ) / D - ((η / 2 : ℝ) : ℂ) / D = ((η / (2 * D) : ℝ) : ℂ) := by
-      push_cast
-      ring
-    rw [heq]
-    exact Complex.zero_le_real.mpr (by positivity)
+      ((η : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) :=
+    Matrix.smul_kronecker_one_le_of_le hσ.posSemidef (by linarith)
   apply exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing d D hd A hσ htr
     K (-Real.log (1 - η / 2)) hK (neg_pos.mpr (Real.log_neg hρ0 hρ1)) hne
   intro N _ M ℓ hN j _

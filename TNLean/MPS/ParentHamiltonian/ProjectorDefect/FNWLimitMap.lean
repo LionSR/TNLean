@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferConvention
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+import TNLean.Algebra.PowerConvergence
 
 /-!
 # FNW limiting rank-one map
@@ -126,28 +127,9 @@ theorem fnwTransferMap_sub_fnwLimitMap_pow (A : MPTensor α (Fin D)) (ρ : Mat)
     (htr : Matrix.trace ρ ≠ 0) (hA : IsLeftCanonical A)
     (hρ : Kraus.mapLM A ρ = ρ) {n : ℕ} (hn : 1 ≤ n) :
     (fnwTransferMap A - fnwLimitMap ρ) ^ n =
-      fnwTransferMap A ^ n - fnwLimitMap ρ := by
-  classical
-  let E := fnwTransferMap A
-  let P := fnwLimitMap ρ
-  have hEP : E * P = P := fnwTransferMap_mul_fnwLimitMap A ρ hA
-  have hPE : P * E = P := fnwLimitMap_mul_fnwTransferMap A ρ hρ
-  have hPP : P * P = P := fnwLimitMap_mul_self ρ htr
-  have hpowP : ∀ k : ℕ, E ^ k * P = P := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, mul_assoc, hEP, ih]
-  change (E - P) ^ n = E ^ n - P
-  cases n with
-  | zero => omega
-  | succ n =>
-      induction n with
-      | zero => simp
-      | succ n ih =>
-          rw [pow_succ, ih (by omega), pow_succ]
-          simp only [sub_mul, mul_sub, ← pow_succ, hpowP, hPE, hPP]
-          abel
+      fnwTransferMap A ^ n - fnwLimitMap ρ :=
+  sub_pow_eq_pow_sub_of_ne_zero (fnwTransferMap_mul_fnwLimitMap A ρ hA)
+    (fnwLimitMap_mul_fnwTransferMap A ρ hρ) (fnwLimitMap_mul_self ρ htr) (by omega)
 
 omit [DecidableEq α] in
 /-- A primitive MPS tensor supplies the trace nonvanishing, left-canonical

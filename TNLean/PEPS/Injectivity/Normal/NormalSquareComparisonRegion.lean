@@ -223,38 +223,6 @@ theorem compl_comparisonRegion_injective
 
 end NormalSquareLatticeRectangleInjectivityHypotheses
 
-/-! ### Boundary edges of the comparison regions -/
-
-/-- The up edge of the corner vertex is a boundary edge of the comparison region: the corner
-`(a, b)` lies outside, its upper neighbour `(a, b + 1)` inside. -/
-theorem isRegionBoundaryEdge_normalSquareComparisonRegion {a b : ℕ}
-    (ha : a < width) (hb : b + 2 < height) :
-    ManyBody.IsRegionBoundaryEdge (G := squareLatticeGraph width height)
-      (normalSquareComparisonRegion a b)
-      (squareLatticeUpEdge a b ha (by omega)) := by
-  refine Or.inr ⟨?_, ?_⟩
-  · rw [mem_normalSquareComparisonRegion]
-    simp only [squareLatticeUpEdge]
-    omega
-  · rw [mem_normalSquareComparisonRegion]
-    simp only [squareLatticeUpEdge]
-    omega
-
-/-- The up edge of the vertex below the corner is a boundary edge of the comparison square:
-`(a, b - 1)` lies outside, its upper neighbour `(a, b)` inside. -/
-theorem isRegionBoundaryEdge_normalSquareComparisonSquare {a b : ℕ}
-    (hb1 : 1 ≤ b) (ha : a < width) (hb : b + 2 < height) :
-    ManyBody.IsRegionBoundaryEdge (G := squareLatticeGraph width height)
-      (normalSquareComparisonSquare a b)
-      (squareLatticeUpEdge a (b - 1) ha (by omega)) := by
-  refine Or.inr ⟨?_, ?_⟩
-  · rw [normalSquareComparisonSquare, mem_squareLatticeContiguousRectangle]
-    simp only [squareLatticeUpEdge]
-    omega
-  · rw [normalSquareComparisonSquare, mem_squareLatticeContiguousRectangle]
-    simp only [squareLatticeUpEdge]
-    omega
-
 /-! ### Boundary edges of the comparison regions are interior edges
 
 With the offset in the interior window, every boundary edge of the comparison square and the

@@ -4,8 +4,6 @@
 The bootstrap in \cite{OpenAI2026AreaLaw} fixes its geometric exponents
 once, before improving the current entropy exponent.
 The total metric weight is four.
-All collars, windows, separations and band counts below retain their
-original floor, ceiling and integer-division operations.
 
 \begin{definition}[The fixed bootstrap scanner exponents]
     \label{def:bootstrap_scanner_exponents}
@@ -21,31 +19,25 @@ original floor, ceiling and integer-division operations.
              & W                 & =4.
         \label{eq:bootstrap_scanner_exponents}
     \end{align}
-    Then $0<\ell<1$, $0<\kappa<\mu<1-\ell$, and $\nu>0$.
-    The entropy exponent of this tuple is set to $\mu$; the exponent improved by the iteration is a separate variable.
+    Then $0<\ell<1$, $0<\kappa<\mu<1-\ell$, and $\nu>0$. The entropy exponent of this tuple is $\mu$, not the one that the
+    iteration improves.
 \end{definition}
 \begin{proof}
     \leanok
     Since $0<g_0<1/2$ and
     $0<\kappa\leq\ell=g_0/100000<g_0$, one has
     $0<\kappa<\mu=1-g_0<1-\ell<1$.
-    Positivity of $\nu$ is immediate.
-    Thus $\mu$ also satisfies the auxiliary entropy-exponent conditions.
 \end{proof}
 
 For any scanner exponent tuple, write
-\begin{align}
+\begin{align*}
     L_n & =\lfloor n^{1-\ell}\rfloor,
         & m_n                                         & =\lfloor n^\mu\rfloor,
-        & D_n                                         & =\lceil n^\kappa\rceil,\nonumber \\
+        & D_n                                         & =\lceil n^\kappa\rceil, \\
     K_n & =\left\lfloor\frac{L_n}{8m_n}\right\rfloor,
         & a_n                                         & =\frac4{K_n},
         & r_n                                         & =\lceil C_r\log^2 n\rceil.
-    \label{eq:bootstrap_scanner_rounded_scales}
-\end{align}
-The integer quotient defining $K_n$ is used even at small sizes;
-the conclusions below only concern the sufficiently large regime where
-its denominator is positive.
+\end{align*}
 Let $\ell_q(r)$ be the physical logarithmic-dimension bound.
 
 \begin{lemma}[Fixed weight satisfies the smallness condition]
@@ -56,10 +48,9 @@ Let $\ell_q(r)$ be the physical logarithmic-dimension bound.
     $C_r\geq0$ and a threshold $c_t>0$.
     There is $N\geq2$, depending only on these data, such that every $n\geq N$ satisfies
     $K_n\geq8$, $a_n>0$ and
-    \begin{align}
+    \begin{align*}
         a_n\ell_q(r_n) & \leq c_t.
-        \label{eq:fixed_weight_four_transport_smallness}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -70,32 +61,28 @@ Let $\ell_q(r)$ be the physical logarithmic-dimension bound.
     $n^\alpha\leq C_KK_n$ and
     $\ell_q(r_n)\leq C_d\log^4n$ for large $n$.
     Therefore
-    \begin{align}
+    \begin{align*}
         a_n\ell_q(r_n)
          & \leq4C_KC_d\frac{\log^4n}{n^\alpha}
         \longrightarrow0.
-        \label{eq:fixed_weight_four_transport_decay}
-    \end{align}
-    The band count tends beyond every fixed integer, so one common
-    threshold also ensures $K_n\geq8$, and convergence at the given
-    positive $c_t$ completes the proof.
+    \end{align*}
+    Since $K_n\to\infty$, one threshold gives this and $K_n\geq8$.
 \end{proof}
 
 \begin{lemma}[Admissibility of the rounded scales]
     \label{thm:scanner_rounded_admissibility}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.exists_rounded_admissibility}
+    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.rounded_admissibility_of_threshold_le}
     \leanok
     Fix any scanner exponent tuple and $C_r\geq0$.
     There is $N\geq2$ such that every
     $n\geq N$ satisfies
-    \begin{align}
+    \begin{align*}
         2r_n & \leq D_n,
              & 1         & \leq D_n,
-             & 4D_n      & \leq m_n,\nonumber \\
+             & 4D_n      & \leq m_n, \\
         8    & \leq K_n,
              & 8K_nm_n   & \leq L_n.
-        \label{eq:scanner_rounded_admissibility}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -104,10 +91,6 @@ Let $\ell_q(r)$ be the physical logarithmic-dimension bound.
     Since $0<\kappa<\mu$, the rounded power scales eventually satisfy
     $1\leq D_n$ and $4D_n\leq m_n$.
     Since $\mu<1-\ell$, the rounded band count eventually exceeds seven.
-    Finally, integer division gives $8K_nm_n\leq L_n$ at every size, and
-    taking a common threshold combines these estimates.
+    Integer division gives $8K_nm_n\leq L_n$ at every size.
 \end{proof}
 
-Specializing these two theorems to
-(\ref{eq:bootstrap_scanner_exponents}) yields the rough bootstrap's
-numerical scale and scanner prerequisites.
