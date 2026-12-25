@@ -443,7 +443,7 @@ theorem exists_pos_forall_endpoint_gap (hR : IsCrossingMetric R) {δ : ℝ} (hδ
           (rotatedJointMixedInteraction R A₀ A₁ (endpointParam b)))) μ →
           μ = 0 ∨ (η : ℂ) ≤ μ := by
   classical
-  refine ⟨min (δ / ((max 1 ‖R⁻¹‖ ^ 2 + 1) ^ 2 * (max 1 ‖R‖ ^ 2 + 1) ^ 2)) 1, by positivity,
+  refine ⟨min (δ / ((max 1 ‖R⁻¹‖ ^ 2) ^ 2 * (max 1 ‖R‖ ^ 2) ^ 2)) 1, by positivity,
     fun b N ι _ w hw hGap ↦ ?_⟩
   rw [← rotatedJointMixedInteraction_one] at hGap
   refine forall_hasEigenvalue_sum_placeAlong_complementMatrix physSector (ActivePair b) w
@@ -451,7 +451,7 @@ theorem exists_pos_forall_endpoint_gap (hR : IsCrossingMetric R) {δ : ℝ} (hδ
     (fun v hv ↦ rotatedJointMixedLocalSpace_graded A₀ A₁ .one b hv)
     (fun v hv ↦ rotatedJointMixedLocalSpace_graded A₀ A₁ hR b hv)
     (fun v hv σ hσ ↦ rotatedJointMixedLocalSpace_apply_eq_zero A₀ A₁ hR b hv σ hσ)
-    hR.mul_inv hR.sector hR.inv.sector (hR.endpoint b) (hR.inv.endpoint b)
+    hR.mul_inv hR.sector (hR.endpoint b)
     (fun v hv ↦ by simpa using piKronecker_mem_rotatedJointMixedLocalSpace A₀ A₁ _ (R' := R) hv)
     (fun v hv ↦ by
       simpa [hR.inv_mul] using
