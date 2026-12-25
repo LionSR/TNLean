@@ -55,8 +55,10 @@ namespace MPSTensor
 differentiable path of Hermitian two-site interactions of spins one whose Hamiltonians on the rings
 commute with the `π`-rotations about two orthogonal axes. Let the ground spaces on long rings be
 spanned by the AKLT state at one end, and at the other end by the product state of a vector `v`
-that is an eigenvector of the rotations. Then for every `δ > 0` there are a point of the path
-and arbitrarily long rings on which the Hamiltonian has no gap `δ` above its lowest eigenvalue. -/
+that is an eigenvector of the rotations. Then for every `δ > 0` and every `N₀` there are a point of
+the path and a ring of at least `N₀` sites on which the Hamiltonian has no gap `δ` above its lowest
+eigenvalue: no gap is uniform in the point of the path and the length. The point may depend on
+`N₀`. -/
 theorem aklt_exists_not_isGapped_of_path {h : ℝ → MPOTensor.ChainOperator 3 2}
     (hh : ContDiffOn ℝ 1 h (Icc 0 1)) (hherm : ∀ s ∈ Icc (0 : ℝ) 1, (h s).IsHermitian)
     (hsymm : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (g : Multiplicative (ZMod 2 × ZMod 2)) (N : ℕ) [NeZero N],
@@ -277,8 +279,8 @@ private theorem exists_mulVec_single_zero (g : Multiplicative (ZMod 2 × ZMod 2)
   · refine ⟨-1, ?_⟩
     rw [akltZ2Z2Action_11, ← mulVec_mulVec, h2, one_smul, h1]
 
-/-- **The gap closes between the AKLT chain and the large-`D` chain.** For every `δ > 0` there are
-a parameter `0 ≤ s ≤ 1` and arbitrarily long rings on which
+/-- **The gap closes between the AKLT chain and the large-`D` chain.** For every `δ > 0` and every
+`N₀` there are a parameter `0 ≤ s ≤ 1` and a ring of at least `N₀` sites on which
 `s ∑ᵢ (𝐒ᵢ·𝐒ᵢ₊₁ + (𝐒ᵢ·𝐒ᵢ₊₁)² / 3) + (1 - s) ∑ᵢ (Sᶻᵢ)²` has no gap `δ` above its lowest eigenvalue. -/
 theorem exists_not_isGapped_akltLargeDHamiltonian {δ : ℝ} (hδ : 0 < δ) (N₀ : ℕ) :
     ∃ s ∈ Icc (0 : ℝ) 1, ∃ N, N₀ ≤ N ∧ ∀ E, ¬ IsGapped (akltLargeDHamiltonian N s) E δ := by
