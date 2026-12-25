@@ -282,9 +282,10 @@
     \lean{MPOTensor.IsSimpleCanonicalForm}
     \leanok
     \uses{def:mpdo,def:mpo_physical_trace_transfer}
-    A tensor generating MPDOs satisfies this predicate if it has a
-    horizontal basis-of-normal-tensors decomposition whose basis elements all
-    have non-nilpotent physical-trace transfer. This records the
+    A tensor generating MPDOs satisfies this predicate if, up to a
+    block-diagonal gauge, it equals a weighted direct sum of copies of a basis
+    of normal tensors, where every basis tensor is left-canonical and has a
+    non-nilpotent physical-trace transfer. This records the
     horizontal-canonical-form data of the already-blocked tensor $K$ fixed
     in~\cite[Appendix~C.2, line~1628]{Cirac2016MPDO_arXiv}.
 
@@ -298,12 +299,12 @@
 % condition is not used by the copy-independence argument and is introduced
 % separately when the inverse tensor is needed.
 
-\begin{lemma}[Normalized simple canonical forms are simple]
+\begin{lemma}[Simple canonical forms are simple]
     \label{thm:mpdo_simple_cf_is_simple}
     \lean{MPOTensor.IsSimpleCanonicalForm.isSimple}
     \leanok
     \uses{def:mpdo_simple_cf_tensor,def:mpdo_simple_tensor}
-    Every tensor in normalized simple canonical form is simple in the sense of
+    Every tensor in simple canonical form is simple in the sense of
     Definition~\ref{def:mpdo_simple_tensor}.
 \end{lemma}
 

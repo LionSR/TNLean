@@ -8,8 +8,8 @@
     \lean{MPOTensor.IsGSNNCH}
     \leanok
     \uses{def:mpo_tensor}
-    A density operator on a periodic chain is a Gibbs state of a
-    nearest-neighbor commuting Hamiltonian if
+    A density operator on a periodic chain of $N\geq2$ sites is a Gibbs state
+    of a nearest-neighbor commuting Hamiltonian if
     \begin{align}
         \rho^{(N)}
             & \propto
@@ -35,7 +35,8 @@
     \end{align}
     with commuting neighboring translates. The orthogonal direct sum decomposes the
     global Hilbert space into mutually orthogonal uniform product sectors
-    \cite[Definition~4.8, lines~829--850]{Cirac2016MPDO_arXiv}.
+    \cite[Definition~4.8, lines~829--850]{Cirac2016MPDO_arXiv}. A tensor has
+    this form when its operators have it at every length $N\geq2$.
 \end{definition}
 
 When restricted to a single sector with trivial multiplicity, the two-site bond
@@ -264,8 +265,8 @@ without sector projections.
     Let $V:\C^d\to\C^e$ be an isometry, and let $K^V$ be obtained from an MPO
     tensor $K$ by conjugating each physical matrix by $V$. For every $N\geq1$,
     \begin{align}
-        \tr\bigl(\sigma^{(N)}(K^V)\bigr)
-         & =\tr\bigl(\sigma^{(N)}(K)\bigr).
+        \tr\bigl(\rho^{(N)}(K^V)\bigr)
+         & =\tr\bigl(\rho^{(N)}(K)\bigr).
         \notag
     \end{align}
     If the periodic operators of $K^V$ are positive semidefinite, then those
@@ -392,7 +393,7 @@ without sector projections.
     \leanok
     \uses{def:mpdo_source_gsnnch,def:mpdo_orthogonal_commuting_sector_family}
     Suppose that $\{K_x\}_{x=0}^{g-1}$ has an orthogonally supported family
-    of commuting sector products, and let $n_x\geq1$ be natural numbers.
+    of commuting sector products.
     For every $N\geq2$, let $c_x(N)\geq0$ and suppose that
     \begin{align}
         \rho^{(N)}(M)
@@ -403,7 +404,8 @@ without sector projections.
 \end{lemma}
 
 \begin{proof}\leanok
-    For each $N\geq2$, replacing the bond in sector $x$ by
+    Any natural numbers $n_x\geq1$ can be taken as sector multiplicities, for
+    example $n_x=1$. For each $N\geq2$, replacing the bond in sector $x$ by
     \begin{align}
         \widetilde B^{(x)}_N
          & =\left(\frac{c_x(N)\,a_{x,N}}{n_x}\right)^{1/N}B^{(x)}
@@ -725,8 +727,9 @@ without sector projections.
     the physical-trace transfer of every $A_s$ is not nilpotent, and that the
     one-letter tuples $(A_s^i)_s$ span the product of the block matrix algebras,
     as they do after blocking. If $M$ has the form of
-    Definition~\ref{def:mpdo_source_gsnnch} at every length and has zero
-    correlation length, then $M$ satisfies SAL.
+    Definition~\ref{def:mpdo_source_gsnnch} at every length $N\geq2$ and has
+    zero correlation length up to a positive scalar
+    (Definition~\ref{def:mpo_source_zcl}), then $M$ satisfies SAL.
 
     This is the implication from (iii) to (ii) in
     \cite[Theorem~4.9]{Cirac2016MPDO_arXiv}. Proposition~C.14 there states it
@@ -751,7 +754,8 @@ without sector projections.
 
 \begin{lemma}[Orthogonal BNT sector products give the GSNNCH form]
     \label{cor:mpdo_bnt_orthogonal_commuting_sectors_gsnnch}
-    \lean{MPOTensor.hasGSNNCHForm_of_commonWeightAbsorbedBasis}
+    \lean{MPOTensor.mpo_eq_sum_copies_smul_commonWeightAbsorbedBasis,
+        MPOTensor.hasGSNNCHForm_of_commonWeightAbsorbedBasis}
     \leanok
     \uses{def:same_mpv2_pos,thm:mpdo_orthogonal_commuting_sectors_gsnnch}
     Let $M$ be an MPO tensor and let its BNT canonical form have normal
@@ -783,16 +787,17 @@ without sector projections.
     \lean{MPOTensor.exists_orthogonalCommutingSectorFamily_of_isSAL_of_isSourceZCL,
         MPOTensor.hasGSNNCHForm_of_isSAL_of_isSourceZCL}
     \leanok
-    \uses{def:sector_weight_data,def:global_gauge_of_blocks,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_source_gsnnch,def:mpo_source_zcl,def:is_sal,def:mpdo_orthogonal_commuting_sector_family}
+    \uses{def:sector_weight_data,def:global_gauge_of_blocks,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_source_gsnnch,def:mpo_source_zcl,def:is_sal,def:mpdo_orthogonal_commuting_sector_family,cor:mpdo_bnt_orthogonal_commuting_sectors_gsnnch}
     Let $M$ be in canonical form, up to a block-diagonal gauge, with basis of
     normal tensors $A_s$, copy numbers $n_s$ and nonzero weights. Suppose that
     $M$ is simple, that is, the physical-trace transfer of every $A_s$ is not
     nilpotent, and that the one-letter tuples $(A_s^i)_s$ span the product of
     the block matrix algebras, as they do after blocking. If $M$ satisfies SAL
-    and has zero correlation length, then all copies of $A_s$ have one weight
+    and has zero correlation length up to a positive scalar
+    (Definition~\ref{def:mpo_source_zcl}), then all copies of $A_s$ have one weight
     $\mu_s$, the tensors $\mu_sA_s$ have an orthogonally supported family of
     commuting sector products, and $M$ has the form of
-    Definition~\ref{def:mpdo_source_gsnnch} at every length, with sectors $s$
+    Definition~\ref{def:mpdo_source_gsnnch} at every length $N\geq2$, with sectors $s$
     and multiplicities $n_s$. This is the implication from (ii) to (iii) in
     \cite[Theorem~4.9]{Cirac2016MPDO_arXiv}.
 \end{theorem}
@@ -817,8 +822,10 @@ without sector projections.
     Let $M$ generate matrix product density operators, be in canonical form up
     to a block-diagonal gauge, and be simple, and let the one-letter tuples of
     its basis of normal tensors span the product of the block matrix algebras.
-    If $M$ has zero correlation length, then $M$ satisfies SAL if and only if
-    it has the form of Definition~\ref{def:mpdo_source_gsnnch} at every length.
+    If $M$ has zero correlation length up to a positive scalar
+    (Definition~\ref{def:mpo_source_zcl}), then $M$ satisfies SAL if and only if
+    it has the form of Definition~\ref{def:mpdo_source_gsnnch} at every length
+    $N\geq2$.
     This is the equivalence of (ii) and (iii) in
     \cite[Theorem~4.9]{Cirac2016MPDO_arXiv}.
 \end{corollary}
@@ -968,8 +975,8 @@ without sector projections.
     \lean{MPOTensor.isGSNNCH_of_hasGSNNCHForm}
     \leanok
     \uses{def:mpdo_source_gsnnch,lem:mpdo_gsnnch_sector_sum_pos,lem:mpdo_gsnnch_form_normalized}
-    If every finite-chain operator of an MPO tensor has the explicit sector
-    form of Definition~\ref{def:mpdo_source_gsnnch} and a nonzero trace, then
+    If every operator of an MPO tensor on a chain of $N\geq2$ sites has the
+    explicit sector form of Definition~\ref{def:mpdo_source_gsnnch} and a nonzero trace, then
     the normalized finite-chain states are density operators with that sector
     form, so the tensor generates Gibbs states of a nearest-neighbor
     commuting Hamiltonian.

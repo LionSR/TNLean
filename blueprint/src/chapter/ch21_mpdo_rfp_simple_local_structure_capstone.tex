@@ -720,9 +720,8 @@
               $\{K_s\}_s$.
         \item Let $M$ generate positive semidefinite periodic operators and
               admit a BNT decomposition generating the same matrix product vectors
-              as $M$ at every positive length, with representatives $A_x$ of
-              positive bond dimension, copy numbers $n_x \geq 1$, and arbitrary
-              copy weights $\mu_{x,q}$.  Assume that the simultaneous one-site
+              as $M$ at every positive length, with representatives $A_x$,
+              copy numbers $n_x \geq 1$, and nonzero copy weights $\mu_{x,q}$.  Assume that the simultaneous one-site
               tuples $(A_x^i)_x$ span the product of the virtual matrix algebras,
               that $A_x[\beta,\alpha] A_y[\beta',\alpha'] = 0$ for all $x \neq y$
               and all virtual indices, and that every $A_x$ has a physical-sector
@@ -924,6 +923,7 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 \begin{lemma}[Coefficient absorption need not preserve normality]
     \label{thm:mpdo_caseii_absorption_not_normal}
     \lean{MPOTensor.CaseIIAbsorptionCounterexample.ambient_isMPDO,
+        MPOTensor.CaseIIAbsorptionCounterexample.physTraceTransfer_ambient,
         MPOTensor.CaseIIAbsorptionCounterexample.trace_mpo_ambient,
         MPOTensor.CaseIIAbsorptionCounterexample.trace_mpo_ambient_pos,
         MPOTensor.CaseIIAbsorptionCounterexample.ambient_isSAL,
@@ -1414,8 +1414,6 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         I_2-I_1 & =\frac1{16}\log\!\left(
         \frac{2^{32}7^7}{3^3 5^{20}}\right).\notag
     \end{align}
-    Divided by $\log 2$ the entropies are the printed decimals $2$, $2.9544$,
-    $3.8802$, and $2.7839$.
 \end{corollary}
 
 \begin{proof}
@@ -1425,6 +1423,10 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     once and $3/16$ three times, and $q$ takes the value $41/128$ once, $15/128$
     four times and $9/128$ three times.
 \end{proof}
+
+To four decimal places, the entropies of
+Corollary~\ref{thm:cpsv_example410_quarter} divided by $\log 2$ are the printed
+values $2$, $2.9544$, $3.8802$, and $2.7839$.
 
 % CPSV16 Example 4.11, lines 907--924.
 % Scope restriction: this is the effective supported model; the ambient
@@ -1892,7 +1894,7 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     \uses{def:mpdo_source_gsnnch,def:is_sal,def:mpdo}
     The effective binary tensor of Example~4.11 generates matrix product density
     operators, has the form of Definition~\ref{def:mpdo_source_gsnnch} at every
-    length, and does not satisfy SAL. Hence
+    length $N\geq2$, and does not satisfy SAL. Hence
     \cite[Proposition~C.14]{Cirac2016MPDO_arXiv} fails without the hypothesis of
     zero correlation length.
 \end{lemma}
@@ -2000,14 +2002,13 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     \uses{thm:cpsv_example412_literal_formula,def:is_sal}
     Tracing one site removes the $\sigma_z^{\otimes N}$ term.  More generally,
     every nonempty proper normalized $L$-site reduced state is
-    $2^{-L}I^{\otimes L}$.
-    Therefore its entropy is $L\log 2$, the mutual information is independent
-    of $L$, and $M$ satisfies saturation of the area law.
+    $2^{-L}I^{\otimes L}$, and $M$ satisfies saturation of the area law.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:identity_plus_z_string_marginals}
     This is Lemma~\ref{lem:identity_plus_z_string_marginals} with
-    $a_N=b_N=1$.
+    $a_N=b_N=1$. The reduced state has entropy $L\log 2$ for $1\leq L<N$, so the
+    mutual information is the same for all $1\leq L\leq\lfloor N/2\rfloor$.
 \end{proof}
 
 % Project-derived four-site consequence of CPSV16 Example 4.12, lines 932--938.

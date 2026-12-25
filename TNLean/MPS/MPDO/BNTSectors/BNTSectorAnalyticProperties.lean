@@ -301,7 +301,6 @@ theorem trace_mpo_commonWeightAbsorbedBasis_pos
             (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
                 GL (Fin S.totalDim) ℂ) :
               Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
-    (hM : MPTensor.SameMPV₂Pos M S.toTensor)
     (hZCL : IsSourceZCL M)
     (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
       S.weight j q = S.weight j q')
@@ -313,7 +312,7 @@ theorem trace_mpo_commonWeightAbsorbedBasis_pos
     0 < Matrix.trace (mpo (S.commonWeightAbsorbedBasis hWeight s) N) := by
   exact trace_mpo_pos_of_isMPDO_isSourceZCL _
     (commonWeightAbsorbedBasis_isMPDO_of_sameMPV₂Pos_isSAL
-      M S hM hWeight hnonNil hSpan hSAL s)
+      M S (sameMPV₂Pos_of_eq_globalGaugeOfBlocks S hTotal X hEq) hWeight hnonNil hSpan hSAL s)
     (commonWeightAbsorbedBasis_isSourceZCL
       M S hTotal X hEq hZCL hWeight s (hnonNil s)) hN
 

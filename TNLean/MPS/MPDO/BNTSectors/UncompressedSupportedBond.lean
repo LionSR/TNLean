@@ -740,7 +740,7 @@ Source: arXiv:1606.00608, Appendix C.2, Case II and equation `biCFK`, lines
 theorem exists_orthogonalCommutingSectorFamily_mpo_eq_of_bntLayerOrthogonal
     {d D : ℕ} (M : MPOTensor d D) (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
     (hM : MPTensor.SameMPV₂Pos M S.toTensor) (hMPDO : IsMPDO M)
-    (hBasisDim : ∀ s, 0 < S.basisDim s) (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
+    (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hLayer : IsBNTLayerOrthogonal (fun s ↦ S.basis s))
     (F : (s : Fin S.basisCount) → PhysicalSectorFactorization (S.basis s))
     (hTrace : ∀ s, PhysicalSectorFactorization.NeighboringTraceFactorization (F s)) :
@@ -762,7 +762,7 @@ theorem exists_orthogonalCommutingSectorFamily_mpo_eq_of_bntLayerOrthogonal
     ext u v; rw [Matrix.sum_apply]; simp only [Matrix.smul_apply, smul_eq_mul, K]
     exact S.mpo_eq_sum_coeff_basis M hM (by omega) u v
   have hSectorNe : ∀ s, mpo (K s) N ≠ 0 := fun s hzero ↦ by
-    let : NeZero (S.basisDim s) := ⟨Nat.ne_of_gt (hBasisDim s)⟩
+    have : NeZero (S.basisDim s) := ⟨(hTrace s).bondDim_ne_zero⟩
     exact MPSTensor.mpv_ne_zero_of_isNBlkInjective
       (Kraus.isNBlkInjective_one_of_isInjective (hInjective s)) Nat.one_pos (by omega)
       (funext fun ρ ↦ by rw [MPOTensor.mpv_eq_mpo, hzero]; rfl)
@@ -786,13 +786,13 @@ Source: arXiv:1606.00608, Appendix C.2, Case II and equation `biCFK`, lines
 theorem hasGSNNCHForm_of_bntLayerOrthogonal_uncompressed
     {d D : ℕ} (M : MPOTensor d D) (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
     (hM : MPTensor.SameMPV₂Pos M S.toTensor) (hMPDO : IsMPDO M)
-    (hBasisDim : ∀ s, 0 < S.basisDim s) (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
+    (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hLayer : IsBNTLayerOrthogonal (fun s ↦ S.basis s))
     (F : (s : Fin S.basisCount) → PhysicalSectorFactorization (S.basis s))
     (hTrace : ∀ s, PhysicalSectorFactorization.NeighboringTraceFactorization (F s)) :
     HasGSNNCHForm M := by
   obtain ⟨_, h⟩ := exists_orthogonalCommutingSectorFamily_mpo_eq_of_bntLayerOrthogonal
-    M S hM hMPDO hBasisDim hSpan hLayer F hTrace
+    M S hM hMPDO hSpan hLayer F hTrace
   intro N hN
   obtain ⟨_, _, _, h⟩ := h N hN
   exact ⟨_, 1, one_pos, by rw [Complex.ofReal_one, one_smul]; exact h⟩

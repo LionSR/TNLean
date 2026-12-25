@@ -315,9 +315,7 @@ theorem isGSNNCH_of_hasGSNNCHForm {M : MPOTensor d D}
 /-- **An injective tensor with the saturated area law generates Gibbs states
 of a nearest-neighbor commuting Hamiltonian.** The commuting product form is
 Proposition C.8; positivity and normalization then give the density-operator
-form of Definition 4.8, realized through one sector. The one-sector form is
-the commuting product form in which Proposition C.8 states its conclusion for
-an injective tensor.
+form of Definition 4.8. The proof realizes it through one sector.
 
 **Local fix (inactive sectors):** the local structure data is constructed
 through the inactive-sector repair; see

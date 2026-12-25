@@ -52,4 +52,14 @@ structure NeighboringTraceFactorization (F : PhysicalSectorFactorization K) wher
   /-- The diagonal products satisfy $\sum_k a_kb_k=1$. -/
   sum_mul : ∑ k, a k * b k = 1
 
+/-- The normalization `∑ k, a k * b k = 1` forces a nonzero bond dimension: over an empty
+virtual index every neighboring operator is an empty sum. -/
+theorem NeighboringTraceFactorization.bondDim_ne_zero {F : PhysicalSectorFactorization K}
+    (h : F.NeighboringTraceFactorization) : D ≠ 0 := by
+  rintro rfl
+  refine one_ne_zero (h.sum_mul.symm.trans (Finset.sum_eq_zero fun k _ ↦ ?_))
+  have hk := h.trace_neighboringOperator k k
+  rw [Matrix.trace, Finset.sum_eq_zero fun x _ ↦ by simp] at hk
+  exact_mod_cast hk.symm
+
 end MPOTensor.PhysicalSectorFactorization

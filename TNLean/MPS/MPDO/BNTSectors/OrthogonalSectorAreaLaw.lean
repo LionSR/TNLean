@@ -156,10 +156,7 @@ theorem isSAL_of_hasGSNNCHForm_of_isSourceZCL
     IsSAL M := by
   subst D
   have hWeight := weight_copy_independent_of_isSourceZCL S rfl X hEq hZCL hnonNil
-  have hM : MPTensor.SameMPV₂Pos M S.toTensor := by
-    have hGauge : MPTensor.GaugeEquiv S.toTensor M :=
-      ⟨MPSTensor.globalGaugeOfBlocks X, fun i ↦ by simpa using hEq i⟩
-    exact fun N _ σ ↦ (hGauge.sameMPV N σ).symm
+  have hM := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S rfl X hEq
   have : Nonempty (Fin S.basisCount) := by
     by_contra hempty
     rw [not_nonempty_iff] at hempty

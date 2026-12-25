@@ -159,10 +159,7 @@ theorem exists_isChannel_physCloseN_of_isSAL_of_physTraceTransfer_sq {D : ℕ}
   subst D
   have hWeight := weight_copy_independent_of_isSourceZCL S rfl X hEq
     (hSAL.isSourceZCL_of_physTraceTransfer_sq hZCL) hnonNil
-  have hM : MPTensor.SameMPV₂Pos M S.toTensor := by
-    have hGauge : MPTensor.GaugeEquiv S.toTensor M :=
-      ⟨MPSTensor.globalGaugeOfBlocks X, fun i ↦ by simpa using hEq i⟩
-    exact fun N _ σ ↦ (hGauge.sameMPV N σ).symm
+  have hM := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S rfl X hEq
   obtain ⟨W, -, -⟩ := exists_bntProjectorSelection_positiveLength_of_sameMPV₂Pos_isSAL
     M S hM hWeight hnonNil hSpan hSAL
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ m by omega)

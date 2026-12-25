@@ -95,10 +95,7 @@ theorem exists_orthogonalCommutingSectorFamily_of_isSAL_of_isSourceZCL
         fun s ↦ S.commonWeightAbsorbedBasis hWeight s) := by
   subst D
   have hWeight := weight_copy_independent_of_isSourceZCL S rfl X hEq hZCL hnonNil
-  have hM : MPTensor.SameMPV₂Pos M S.toTensor := by
-    have hGauge : MPTensor.GaugeEquiv S.toTensor M :=
-      ⟨MPSTensor.globalGaugeOfBlocks X, fun i ↦ by simpa using hEq i⟩
-    exact fun N _ σ ↦ (hGauge.sameMPV N σ).symm
+  have hM := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S rfl X hEq
   obtain ⟨W, -, -⟩ := exists_bntProjectorSelection_positiveLength_of_sameMPV₂Pos_isSAL
     M S hM hWeight hnonNil hSpan hSAL
   exact ⟨hWeight, nonempty_orthogonalCommutingSectorFamily_of_isSAL _
@@ -108,8 +105,8 @@ theorem exists_orthogonalCommutingSectorFamily_of_isSAL_of_isSourceZCL
     (commonWeightAbsorbedBasis_isInjective S hWeight hSpan)
     (bntSectorProjection_twoSided_physicalSlice_commonWeightAbsorbedBasis
       S hWeight W.hC W.hρ W.hη W.hR)
-    (commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos
-      M S rfl X hEq hM hWeight hnonNil hSpan hSAL hZCL)⟩
+    (commonWeightAbsorbedBasis_isSAL
+      M S rfl X hEq hWeight hnonNil hSpan hSAL hZCL)⟩
 
 /-- **A simple tensor satisfying SAL and ZCL generates Gibbs states of a nearest-neighbor
 commuting Hamiltonian.** The tensor `M` is given by its canonical form: the basis of normal
@@ -141,10 +138,7 @@ theorem hasGSNNCHForm_of_isSAL_of_isSourceZCL
     HasGSNNCHForm M := by
   obtain ⟨hWeight, ⟨F⟩⟩ := exists_orthogonalCommutingSectorFamily_of_isSAL_of_isSourceZCL
     M S hTotal X hEq hnonNil hSpan hSAL hZCL
-  subst D
-  have hGauge : MPTensor.GaugeEquiv S.toTensor M :=
-    ⟨MPSTensor.globalGaugeOfBlocks X, fun i ↦ by simpa using hEq i⟩
   exact hasGSNNCHForm_of_commonWeightAbsorbedBasis M S
-    (fun N _ σ ↦ (hGauge.sameMPV N σ).symm) hWeight F
+    (sameMPV₂Pos_of_eq_globalGaugeOfBlocks S hTotal X hEq) hWeight F
 
 end MPOTensor

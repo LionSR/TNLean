@@ -144,9 +144,12 @@ section overlapFormula
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1434--1448. -/
 theorem trace_mpo_conjugatePhysical_mul_self
-    (U : Matrix (Fin d) (Fin d) ℂ) (hU : Uᴴ * U = 1) {N : ℕ} [NeZero N] :
+    (U : Matrix (Fin d) (Fin d) ℂ) (hU : Uᴴ * U = 1) {N : ℕ} :
     Matrix.trace (mpo (conjugatePhysical K U) N * mpo (conjugatePhysical K U) N) =
       Matrix.trace (mpo K N * mpo K N) := by
+  rcases N.eq_zero_or_pos with rfl | hN
+  · simp [Matrix.trace, Matrix.mul_apply, mpoMatrixEntry]
+  have : NeZero N := ⟨hN.ne'⟩
   set W : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
     Matrix.piKronecker fun _ : Fin N ↦ U
   have hW : Wᴴ * W = 1 := Matrix.IsIsometry.piKronecker fun _ ↦ hU

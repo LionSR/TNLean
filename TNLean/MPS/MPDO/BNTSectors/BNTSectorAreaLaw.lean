@@ -53,7 +53,7 @@ the source proof.  The relation with finite physical blocking is recorded in
 `docs/paper-gaps/cpgsv17_bicf_block_separation.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1748--1781. -/
-theorem commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos
+theorem commonWeightAbsorbedBasis_isSAL
     {D : ℕ} (M : MPOTensor d D)
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
@@ -68,7 +68,6 @@ theorem commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos
             (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
                 GL (Fin S.totalDim) ℂ) :
               Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
-    (hM : MPTensor.SameMPV₂Pos M S.toTensor)
     (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
       S.weight j q = S.weight j q')
     (hnonNil : ∀ j,
@@ -77,6 +76,7 @@ theorem commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos
     (hSAL : IsSAL M) (hZCL : IsSourceZCL M)
     (s : Fin S.basisCount) :
     IsSAL (S.commonWeightAbsorbedBasis hWeight s) := by
+  have hM := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S hTotal X hEq
   obtain ⟨W, -, -⟩ :=
     exists_bntProjectorSelection_positiveLength_of_sameMPV₂Pos_isSAL
       M S hM hWeight hnonNil hSpan hSAL
@@ -92,7 +92,7 @@ theorem commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos
         S hWeight W.hC W.hρ W.hη W.hR t) n)
     (commonWeightAbsorbedBasis_isMPDO_of_sameMPV₂Pos_isSAL M S hM hWeight hnonNil hSpan hSAL)
     fun t N hN ↦ (trace_mpo_commonWeightAbsorbedBasis_pos
-      M S hTotal X hEq hM hZCL hWeight hnonNil hSpan hSAL t hN).ne').mp hSAL s
+      M S hTotal X hEq hZCL hWeight hnonNil hSpan hSAL t hN).ne').mp hSAL s
 
 /-- Every common-weight-absorbed BNT representative inherits the four Case-II
 properties available before the structural classification: one-site injectivity, positivity on
@@ -141,19 +141,14 @@ theorem commonWeightAbsorbedBasis_caseII_properties_of_literal_ZCL
           physTraceTransfer (S.commonWeightAbsorbedBasis hWeight s) =
         physTraceTransfer (S.commonWeightAbsorbedBasis hWeight s) := by
   subst D
-  have hGauge : MPTensor.GaugeEquiv S.toTensor M := by
-    refine ⟨MPSTensor.globalGaugeOfBlocks X, ?_⟩
-    intro i
-    simpa using hEq i
-  have hM : MPTensor.SameMPV₂Pos M S.toTensor :=
-    fun N _hN σ ↦ (hGauge.sameMPV N σ).symm
+  have hM := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S rfl X hEq
   have hSourceZCL : IsSourceZCL M :=
     hSAL.isSourceZCL_of_physTraceTransfer_sq hZCL_sq
   exact ⟨commonWeightAbsorbedBasis_isInjective S hWeight hSpan s,
     commonWeightAbsorbedBasis_isMPDO_of_sameMPV₂Pos_isSAL
       M S hM hWeight hnonNil hSpan hSAL s,
-    commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos
-      M S rfl X hEq hM hWeight hnonNil hSpan hSAL hSourceZCL s,
+    commonWeightAbsorbedBasis_isSAL
+      M S rfl X hEq hWeight hnonNil hSpan hSAL hSourceZCL s,
     commonWeightAbsorbedBasis_physTraceTransfer_sq_of_literal_ZCL
       M S rfl X hEq hZCL_sq hWeight s⟩
 

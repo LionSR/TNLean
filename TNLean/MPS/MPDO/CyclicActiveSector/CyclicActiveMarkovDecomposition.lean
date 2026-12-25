@@ -423,7 +423,7 @@ private theorem exists_reducedBlockState_apply (hK : Kraus.IsInjective K)
               (F.rightIndex (y i.castSucc), F.leftIndex (y i.succ))) *
             F.rightBoundarySum a (F.rightIndex (x (Fin.last n)))
               (F.rightIndex (y (Fin.last n)))) := by
-  obtain ⟨lam, hlam, a, b, ha, hb, hab, -⟩ :=
+  obtain ⟨lam, hlam, -, -, a, b, ha, hb, hab, -⟩ :=
     F.exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isSourceZCL hK hpos hZCL
   have htr := F.trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL hpos hZCL
     (show 0 < n + 2 by omega)
