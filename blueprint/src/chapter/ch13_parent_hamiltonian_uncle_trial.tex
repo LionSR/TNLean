@@ -7,15 +7,15 @@ uses the earlier normalized standard form: the two diagonal blocks have
 unital transfer operators of spectral radius one, faithful trace-one dual
 fixed densities, and no other peripheral eigenvalues. Distinct blocks have
 mixed transfer spectral radius strictly below one. These conditions are
-needed for the asymptotic estimates and do not follow merely from the full
-perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
+needed for the asymptotic estimates.
 
 \begin{tntensors}
     \tndeclare{A}{mps, gray}
     \tndeclare{B}{mps, blue, bond[blue]}
     \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
     \tndeclare{L}{mps, orange, left[blue]}
-    \tndeclare{W_R}{mps, orange, right[blue]}               % one wall somewhere in a word
+ \tndeclare{W_R}{mps, orange, right[blue]}               % one wall somewhere in a word
+ \tndeclare{W_L}{mps, orange, left[blue]}
     \tndeclare{h'_P}{gate, green, wide=2}                   % the local uncle projector
 \end{tntensors}
 
@@ -25,12 +25,12 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
         MPSTensor.uncleTwoWallTrial,MPSTensor.uncleTwoWallTrialSource}
     \leanok
     \uses{def:uncle_boundary_space}
-    For five consecutive words $u,v,w,x,y$, define the coefficient
-    \begin{align}
-        \operatorname{tr}\!\left(A(u)\,R(v)\,B(w)\,L(x)\,A(y)\right),
-    \end{align}
-    where $R(v)$ and $L(x)$ are the sums with one rectangular wall at each
-    position of their respective words. On a chain of
+ For five consecutive words $u,v,w,x,y$, define the coefficient
+ \begin{tnmath}
+  \[ \tn[trace]{ A : up[heavy]=u & W_R : up[heavy]=v & B : up[heavy]=w & W_L : up[heavy]=x & A : up[heavy]=y } \]
+ \end{tnmath}
+ where $W_R(v)$ and $W_L(x)$ are the sums with one wall $R$, respectively $L$,
+ at each position of their words. On a chain of
     length $6N+1$ with $N\ge1$, choose consecutive segment lengths
     $N,N+1,2N-1,N+1,N$. In coordinates numbered from zero, the first wall
     ranges from $N$ through $2N$, and the second from $4N$ through $5N$.
@@ -76,17 +76,10 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     Fix all exterior physical letters, and vary two adjacent physical
     letters entirely inside either moving-wall interval. The resulting
     two-site vector is annihilated by the actual uncle local projector.
-    This algebraic cancellation requires neither perturbation injectivity
-    nor canonical normalization.
 \end{lemma}
 \begin{proof}\leanok
     Concatenation multiplies the single-wall coefficient words by the
-    bilinear product defining $S_n$. A fixed exterior contraction therefore
-    composes a linear functional with multiplication by the two fixed
-    exterior coefficient words. Trace duality represents that functional
-    by a boundary matrix, so its two-site range lies in $S_2$, the actual
-    local projector kernel. Reading the upper or lower rectangular block
-    gives the first or second wall interval, respectively:
+    bilinear product defining $S_n$. By trace duality a fixed exterior is a boundary matrix, so the two-site range lies in $S_2=\ker h'_P$. The upper and the lower rectangular blocks are the two wall intervals:
     \begin{tnmath}
         \[ \tn{ h'_P & \\ A & R } + \tn{ h'_P & \\ R & B } = 0, \qquad\quad
             \tn{ h'_P & \\ L & A } + \tn{ h'_P & \\ B & L } = 0 \]
@@ -115,8 +108,6 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     \end{align}
     More generally, a five-segment trial with arbitrary segment lengths is
     annihilated by the local term of every bond contained in one segment.
-    This finite identity uses no perturbation injectivity or normalization
-    assumption and does not yet bound the surviving contributions.
 \end{lemma}
 \begin{proof}\leanok
     A nonwrapping pair outside the four endpoints lies entirely in one of
@@ -124,12 +115,7 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     preceding local cancellation with all exterior physical letters fixed.
     In a uniform segment the same fixed-exterior contraction is in the
     corresponding two-site parent space, which the uncle projector kills.
-    At the periodic cut, the first segment begins with the second local
-    letter and the last segment ends with the first local letter. Trace
-    cyclicity brings these two A letters together in their cyclic order,
-    giving the A-parent local space again. Expanding the actual finite
-    Hamiltonian and discarding these derived zero terms leaves precisely
-    the four displayed summands.
+    At the periodic cut, trace cyclicity brings the last and the first $A$ together, again in the $A$-parent space. The four displayed summands of $H'_P$ remain.
 \end{proof}
 
 \begin{lemma}[Norm partition through cyclic restrictions]
@@ -141,15 +127,10 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
         MPSTensor.inv_pow_mul_sum_norm_sq_withLpMap_cyclicRestrictₗ}
     \leanok
     \uses{def:parent_hamiltonian}
-    On a chain of length $T$, let $L\le T$ and choose a cyclic starting
-    site $i$. Splitting a physical configuration into its ordered window
-    and complement is a bijection. Consequently, for every full-chain vector $v$,
+    On a chain of length $T$, let $L\le T$ and choose a cyclic starting site $i$. For every full-chain vector $v$,
     \begin{align}
         \sum_\tau\|R_{i,\tau}v\|^2=d^L\|v\|^2.
     \end{align}
-    When $d>0$, multiplication by $d^{-L}$ gives an exact norm partition.
-    The unnormalized identity also includes zero physical dimension and
-    empty windows.
 \end{lemma}
 \begin{proof}\leanok
     Write each full exterior configuration as its old window label and
@@ -181,7 +162,6 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
         =d^{-2}\sum_{i\in E_N}\sum_\tau\|h'_P R_{i,\tau}\phi_N\|^2
         \le d^{-2}\sum_{i\in E_N}\sum_\tau\|R_{i,\tau}\phi_N\|^2.
     \end{align}
-    The latter finite bound does not yet assert the source's linear energy rate.
 \end{lemma}
 \begin{proof}\leanok
     The local interaction is an isometric conjugate of an orthogonal projector.
@@ -227,7 +207,6 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
         \operatorname{Re}\langle H'_P\phi_N,\phi_N\rangle
         \le d^{-2}\sum_{i\in E_N}\sum_\tau\|R_{i,\tau}\Phi_i\|^2.
     \end{align}
-    No asymptotic norm estimate is imposed as a hypothesis.
 \end{lemma}
 \begin{proof}\leanok
     A wall in an interval of length $r_1+r_2$ lies in one of its two parts. With the length of a word on the leg of its
@@ -260,7 +239,3 @@ perturbation span condition in Theorem~\ref{thm:uncle_periodic_ground_space}.
     a contraction.
 \end{proof}
 
-The four interval-end energy estimates, the asymptotic norm and ground-sector
-orthogonality estimates, the proper algebraic exceptional sets, and the
-variational spectral conclusion are separate steps. The exact finite
-localization does not yet assert finite-volume gaplessness.

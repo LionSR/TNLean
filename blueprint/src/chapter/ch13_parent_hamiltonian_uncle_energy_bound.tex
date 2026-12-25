@@ -36,13 +36,10 @@
     \leanok
     By Lemma~\ref{lem:uncle_trial_norm_transfer},
     \begin{tnmath}
-        \begin{align*}
-        \|\varphi_{p,r,q,s,t}\|^2
-                & = \operatorname{Re}\operatorname{Tr}\bigl(E_A^p\circ\mathcal G_R^{(r)}\circ E_B^q\circ\mathcal G_L^{(s)}\circ E_A^t\bigr) \\
-                & = \operatorname{Re}\;\tn[trace]{ A : down[heavy] & W_R : down[heavy] & B : down[heavy] & W_L : down[heavy] & A : down[heavy] \\
-                    \bar A : up[heavy] & \bar W_R : up[heavy] & \bar B : up[heavy] & \bar W_L : up[heavy] & \bar A : up[heavy] \\
-                    "$p$" : below \on (1,1) \\ "$r$" : below \on (2,1) \\ "$q$" : below \on (3,1) \\ "$s$" : below \on (4,1) \\ "$t$" : below \on (5,1) }.
-        \end{align*}
+  \[ \|\varphi_{p,r,q,s,t}\|^2
+    = \operatorname{Re}\;\tn[trace]{ A : down[heavy] & W_R : down[heavy] & B : down[heavy] & W_L : down[heavy] & A : down[heavy] \\
+     \bar A : up[heavy] & \bar W_R : up[heavy] & \bar B : up[heavy] & \bar W_L : up[heavy] & \bar A : up[heavy] \\
+     "$p$" : below \on (1,1) \\ "$r$" : below \on (2,1) \\ "$q$" : below \on (3,1) \\ "$s$" : below \on (4,1) \\ "$t$" : below \on (5,1) }. \]
     \end{tnmath}
     By Lemma~\ref{lem:uncle_wall_gram_linear_bounds} the wall maps satisfy
     $\|\mathcal G_R^{(r)}(X)\|\le\operatorname{Re}\operatorname{tr}(Y^R_r)\|X\|$
@@ -71,8 +68,6 @@
         \operatorname{Re}\langle H'_P\phi_N,\phi_N\rangle\le CN
         \qquad (N>0).
     \end{align}
-    No perturbation injectivity or generic nonvanishing is needed for
-    this upper bound alone.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -91,5 +86,3 @@
     \end{align}
 \end{proof}
 
-The two-wall norm lower bound, its ground-sector overlaps and the final
-variational argument are established in the following sections.

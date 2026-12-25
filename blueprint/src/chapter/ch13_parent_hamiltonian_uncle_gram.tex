@@ -3,10 +3,8 @@
 
 The norm argument in
 \cite[proof of the low-energy-state lemma]{FernandezGonzalez2015Uncle}
-contains a finite weighted mixed-transfer sum for each moving wall. The
-following identities derive that sum directly from the single-wall words.
-They require the unital and stationary normalizations used in the source,
-but require neither an asymptotic norm bound nor perturbation injectivity.
+contains a finite weighted mixed-transfer sum for each moving wall. It
+follows from the single-wall words.
 
 \begin{tntensors}
     \tndeclare{A}{mps, gray}
@@ -26,25 +24,21 @@ but require neither an asymptotic norm bound nor perturbation injectivity.
     \uses{def:uncle_two_wall_trial}
     Let $W_R(w)$ be the sum with one wall in the word $w$, with $A$ to
     its left and $B$ to its right. Define
-    \begin{tnmath}
-        \[ Z_n = \sum_{|w|=n}W_R(w)B(w)^* = \tn{ W_R : down[heavy] & ) \\ \bar B : up[heavy] & }, \qquad
-            Y_n = \sum_{|w|=n}W_R(w)W_R(w)^* = \tn{ W_R : down[heavy] & ) \\ \bar W_R : up[heavy] & }. \]
-    \end{tnmath}
-    Write
-    \begin{tnmath}
-        \begin{align*}
-            F(X) = \sum_i A_iXB_i^* & = \tn{ A & X) \\ \bar B & }, & C = \sum_i R_iB_i^* & = \tn{ R & ) \\ \bar B & }, \\
-            J(X) = \sum_i A_iXR_i^* & = \tn{ A & X) \\ \bar R & }, & G = \sum_iR_iR_i^* & = \tn{ R & ) \\ \bar R & }.
-        \end{align*}
-    \end{tnmath}
-    For a left density $\rho$, put
-    \begin{tnmath}
-        \begin{gather*}
-            \eta_n = \tr(\rho Y_n) = \tn{ (\rho & W_R : down[heavy] & ) \\ & \bar W_R : up[heavy] & }, \qquad
-            \ell(X) = \tr(\rho J(X)) = \tn{ (\rho & A & X) \\ & \bar R & }, \\
-            c_0 = \tr(\rho G) = \tn{ (\rho & R & ) \\ & \bar R & }.
-        \end{gather*}
-    \end{tnmath}
+ \begin{tnmath}
+  \[ Z_n = \tn{ W_R : down[heavy] & ) \\ \bar B : up[heavy] & }, \qquad
+   Y_n = \tn{ W_R : down[heavy] & ) \\ \bar W_R : up[heavy] & }, \]
+ \end{tnmath}
+ where the heavy leg carries the words of length $n$, and
+ \begin{tnmath}
+  \[ F(X) = \tn{ A & X) \\ \bar B & }, \qquad C = \tn{ R & ) \\ \bar B & }, \qquad
+   J(X) = \tn{ A & X) \\ \bar R & }, \qquad G = \tn{ R & ) \\ \bar R & }. \]
+ \end{tnmath}
+ For a left density $\rho$, put
+ \begin{tnmath}
+  \[ \eta_n = \tn{ (\rho & W_R : down[heavy] & ) \\ & \bar W_R : up[heavy] & }, \qquad
+   \ell(X) = \tn{ (\rho & A & X) \\ & \bar R & }, \qquad
+   c_0 = \tn{ (\rho & R & ) \\ & \bar R & }. \]
+ \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact finite wall recurrences]
@@ -70,13 +64,12 @@ but require neither an asymptotic norm bound nor perturbation injectivity.
 \end{lemma}
 \begin{proof}
     \leanok
-    Split each physical word into its first letter and its tail and use
-    \begin{tnmath}
-        \[ W_R(iw) = A_iW_R(w)+R_iB(w) = \tn{ A : up=i & W_R : up[heavy]=w } + \tn{ R : up=i & B : up[heavy]=w } \]
-    \end{tnmath}
-     Unitality makes the sum of
-    $B(w)B(w)^*$ equal to the identity. Expanding the two Gram factors
-    gives the diagonal terms and the two conjugate cross terms:
+ Split each physical word into its first letter and its tail,
+ \begin{tnmath}
+  \[ \tn{ W_R : up[heavy]=iw } = \tn{ A : up=i & W_R : up[heavy]=w } + \tn{ R : up=i & B : up[heavy]=w }, \]
+ \end{tnmath}
+ and expand the two factors. Since $B$ is unital, the four terms are
+ $E_A(Y_n)$, $J(Z_n)$, $J(Z_n)^*$ and $G$:
     \begin{tnmath}
         \[ Y_{n+1} = \tn{ A & W_R : down[heavy] & ) \\ \bar A & \bar W_R : up[heavy] & }
             + \tn{ A & W_R : down[heavy] & ) \\ \bar R & \bar B : up[heavy] & }
@@ -108,12 +101,7 @@ but require neither an asymptotic norm bound nor perturbation injectivity.
     extension of the word, hence exactly $n-k$ times.
 \end{proof}
 
-The corresponding identities for the other wall follow by exchanging
-$A,B$ and replacing $R$ by $L$. Establishing the two-wall norm asymptotic
-still requires the separating-transfer error estimate, decay of the
-mixed transfer powers, and strict positivity of the limiting coefficients
-outside the source exceptional sets. Finite nonnegativity alone does not
-supply the required positive quadratic growth.
+The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
 
 \begin{lemma}[Linear limiting wall coefficient]
     \label{thm:uncle_wall_gram_linear_limit}
@@ -133,7 +121,6 @@ supply the required positive quadratic growth.
         \frac{\eta_n}{n}\longrightarrow
         \kappa_R:=c_0+\ell(Z_\infty)+\overline{\ell(Z_\infty)}.
     \end{align}
-    Strict positivity of $\kappa_R$ is not part of this assertion.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -179,13 +166,8 @@ supply the required positive quadratic growth.
     $\sum_i c_iB_i^*=0$ when $d>b^2$. For any nonzero rectangular matrix
     $M$, set $R_i=c_iM$. Its seed is zero and its Gram weight is positive.
     Full perturbation span implies $d\ge(a+b)^2>b^2$ when $a>0$.
-    This witness need not itself preserve the full perturbation span;
-    it establishes a positive value somewhere in the space of walls.
 \end{proof}
 
-Quadratic dependence and the structure of the zero set give the generic
-conclusion below. The positive witness alone does not constitute an
-almost-everywhere statement.
 
 \begin{lemma}[The quadratic coefficient and its exceptional subspace]
     \label{thm:uncle_wall_gram_generic_positive}
@@ -233,11 +215,6 @@ almost-everywhere statement.
     subspace with empty interior and zero additive Haar measure.
 \end{proof}
 
-The full perturbation span enters this statement only through the existence
-of a positive value of the quadratic coefficient. The exceptional set is
-derived for the wall coefficient, rather than supplied as a
-hypothesis. The separating-transfer estimate relating both coefficients
-to the norm of the two-wall trial remains a further step.
 
 \begin{lemma}[Simultaneous positivity for a pair of walls]
     \label{cor:uncle_wall_gram_pair_generic_positive}
@@ -247,10 +224,9 @@ to the norm of the two-wall trial remains a further step.
     \uses{thm:uncle_wall_gram_generic_positive,lem:uncle_mixed_damping_from_span}
     Suppose both diagonal blocks have positive bond dimensions, unital
     transfers and faithful stationary dual densities, and that a full
-    perturbation span is possible. Then
-    almost every pair $(R,L)$ has $\kappa_R>0$ and $\kappa_L>0$, with respect
-    to every additive Haar measure on the real space of both walls. No
-    independence condition on component measures is needed.
+ perturbation span is possible. Then
+ almost every pair $(R,L)$ has $\kappa_R>0$ and $\kappa_L>0$, with respect
+ to every additive Haar measure on the real space of both walls.
 \end{lemma}
 \begin{proof}
     \leanok

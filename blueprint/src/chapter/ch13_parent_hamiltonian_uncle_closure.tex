@@ -29,26 +29,17 @@
 
 \begin{proof}
     \leanok
-    Taking $M=I$ gives $X=Y$ by nondegeneracy of the ordinary trace
-    pairing. Let $P_1=\operatorname{diag}(I,0)$ be the first sector
-    identity and $E_R=(0,R,0,0)$ an off-diagonal block. Then
-    \begin{align}
-        P_1\star E_R & =E_R, & E_R\star P_1 & =0,
-        \label{eq:uncle_cyclic_offdiagonal_products}
-    \end{align}
-    so cyclicity of the pairing gives $\operatorname{tr}(E_RX)=0$ for every
-    $R$. Trace nondegeneracy therefore kills the lower off-diagonal block
-    of $X$; the second sector identity treats the upper block in the same
-    way.
-    On either diagonal sector, cyclicity says
-    $\operatorname{tr}(PQX)=\operatorname{tr}(QPX)$. Trace
-    nondegeneracy makes $X$ commute with every sector matrix,
-    \begin{tnmath}
-        \[ \tn[trace]{ P & Q & X } = \tn[trace]{ Q & P & X } \quad\text{for all } Q
-            \qquad\Longrightarrow\qquad \tn{ X & P } = \tn{ P & X }, \]
-    \end{tnmath}
-    so each
-    diagonal block is scalar.
+ Taking $M=I$ gives $X=Y$ by nondegeneracy of the trace pairing. Let
+ $P_1=\operatorname{diag}(I,0)$ and let $E_R=(0,R,0,0)$ be an off-diagonal
+ block. Then $P_1\star E_R=E_R$ and $E_R\star P_1=0$, so cyclicity gives
+ $\operatorname{tr}(E_RX)=0$ for every $R$, and the lower off-diagonal block
+ of $X$ vanishes; the second sector identity removes the upper one. On either
+ diagonal sector
+ \begin{tnmath}
+  \[ \tn[trace]{ P & Q & X } = \tn[trace]{ Q & P & X } \quad\text{for all } Q
+   \qquad\Longrightarrow\qquad \tn{ X & P } = \tn{ P & X }, \]
+ \end{tnmath}
+ so each diagonal block commutes with every matrix and is scalar.
 \end{proof}
 
 \begin{lemma}[Scalar boundaries are the periodic sector vectors]
@@ -59,17 +50,16 @@
     For the single-wall boundary map $\Gamma_N$, the boundary
     $\operatorname{diag}(\alpha I,\beta I)$ gives
     \begin{tnmath}
-        \begin{align*}
-            \Gamma_N(\operatorname{diag}(\alpha I,\beta I)) & = \alpha\,\tn[trace]{ A & A & \cdots & A } + \beta\,\tn[trace]{ B & B & \cdots & B } \\
-                & = \alpha\ket{V^{(N)}(A)}+\beta\ket{V^{(N)}(B)}.
-        \end{align*}
-    \end{tnmath}
+  \begin{align*}
+   \Gamma_N(\operatorname{diag}(\alpha I,\beta I)) & = \alpha\,\tn[trace]{ A & A & \cdots & A } + \beta\,\tn[trace]{ B & B & \cdots & B } \\
+    & = \alpha\ket{V^{(N)}(A)}+\beta\ket{V^{(N)}(B)}.
+  \end{align*}
+ \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The diagonal blocks of the single-wall coefficient word are the
-    pure $A$ and $B$ words, so that
+ The boundary map is
     \begin{tnmath}
         \begin{align*}
             \Gamma_N(X) = {} & \tn[trace]{ A & A & \cdots & A & X_{11} } + \tn[trace]{ B & B & \cdots & B & X_{22} } \\
@@ -77,8 +67,7 @@
                 & + \sum_{k=1}^N\;\tn[trace]{ B & \cdots & B & L : note=k & A & \cdots & A & X_{12} }.
         \end{align*}
     \end{tnmath}
-    Scalar diagonal boundaries remove the two
-    off-diagonal contributions, leaving their two traces.
+ For the scalar boundary the first two terms remain.
 \end{proof}
 
 \begin{lemma}[Periodic uncle boundary closure]
@@ -126,15 +115,11 @@
     $R,L$. Suppose the full letter family
     $\left(\begin{smallmatrix}A&R\\L&B\end{smallmatrix}\right)$ is injective.
     Then at every periodic length $N\ge2$,
-    \begin{tnmath}
-        \begin{align*}
-            \ker H'_P & = \operatorname{span}\{\ket{V^{(N)}(A)},\ket{V^{(N)}(B)}\} \\
-                & = \operatorname{span}\Bigl\{\;\tn[trace]{ A & A & \cdots & A }\,,\;\tn[trace]{ B & B & \cdots & B }\;\Bigr\}.
-        \end{align*}
-    \end{tnmath}
-    This is the finite periodic ground-space theorem
-    of~\cite{FernandezGonzalez2015Uncle}; no intersection or closure identity
-    is imposed as an additional hypothesis.
+ \begin{tnmath}
+  \[ \ker H'_P = \operatorname{span}\Bigl\{\;\tn[trace]{ A & A & \cdots & A }\,,\;\tn[trace]{ B & B & \cdots & B }\;\Bigr\}. \]
+ \end{tnmath}
+ This is the finite periodic ground-space theorem
+ of~\cite{FernandezGonzalez2015Uncle}.
 \end{theorem}
 \begin{proof}\leanok
     The two-site coefficient word is the explicit uncle tensor, so the
