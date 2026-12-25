@@ -47,3 +47,13 @@ its spectral data.
 | Removed | Replacement |
 |---------|-------------|
 | `exists_single_region_original_soft_truncation_residual` | `exists_single_region_soft_truncation_residuals`, which gives the residual on the original and on the soft window |
+
+## Soft improving families
+
+`HasSoftApproximants` states the approximants of the soft Hamiltonians by one tensor family, and
+`HasUniformSoftFamily` the resulting improving family.
+
+| Removed | Replacement |
+|---------|-------------|
+| `exists_uniform_physical_soft_filter_family` | `exists_uniform_physical_soft_improving_family`, whose conclusion contains it |
+| `exists_five_region_low_energy_targets_of_residual_budget` | `exists_five_region_low_energy_targets_of_residual_budget_at_error` at `delta = 1 / 200` |
