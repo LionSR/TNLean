@@ -11,6 +11,7 @@ public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTranspo
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 public import TNLean.MPS.Operator.PhysicalSector.SectorBondInteraction
 import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Commuting bonds matched to jointly spanning tensors

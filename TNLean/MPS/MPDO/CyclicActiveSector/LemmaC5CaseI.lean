@@ -21,6 +21,7 @@ import QICLean.Channel.Schmidt.MaximalOverlap
 import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Algebra.PerronFrobenius.Idempotent
+import QICLean.Algebra.PerronFrobenius.RankOne
 import QICLean.Algebra.PerronFrobenius.Substochastic
 
 /-!
