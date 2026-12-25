@@ -127,3 +127,43 @@ Read and left alone:
 `IsGIsometric.exists_torusChargeFluxBraidExperiment`: it applies the latter to the regular
 representation and adds the transport of the bonds, the local support of the return effect, and the
 binary measurement on the original state.
+
+## Injectivity: proofs of seventy lines or more
+
+No public declaration was removed or restated.
+
+Shortened:
+
+- `source_path_transport` identified the end points of a step of the tree path by the same block for
+  each of its seven steps.
+- `ThreeBlockGeometry.complCoeff_combination_eq_zero` restated each sum before exchanging it.
+- `overlapLeft_firstStrip_fiber_weightCombination_eq_zero` treated the two values of the outer label
+  separately. The restriction to a fiber is multiplication by a constant, and one computation covers
+  both. `overlapFiber_bridge_rightCoupling_eq_zero` applies the coefficient identity without restating it.
+- `squareAnnularFlux_normalized_density_ne_vacuum` and `squareDualFlux_endpoint_immobile` share the
+  argument that a left multiplication fixing one matrix and annihilating another separates their
+  normalized Gram matrices.
+- `squareDualPath_openCoefficient_eq` and `regularActualTwoChord_reverseTransport`.
+
+`TorusAnnularFluxObstruction.lean` and `TorusLabelledFluxDetection.lean` in
+`TNLean/PEPS/ParentHamiltonian/Torus/` prove the same separation of Gram matrices again. One shared
+statement could replace the three copies.
+
+Read and left alone:
+
+- `IsGIsometric.exists_common_density_of_closureIntertwinersExtend`,
+  `regularRegionChargeReferenceMatrix_mulVec_braided`, `shared_expansion`,
+  `cutMap_reconstructedCutBoundary`, `openBoundary_cut_factorization` and `openBond_prod_eq_ite` are
+  coordinate computations whose steps are each used once.
+- More than half of `IsGIsometric.exists_torusThreePlaquetteMeasuredDoubleExchange` is its statement.
+- `ThreeBlockGeometry.regionBlockedWeight_complement_eq_smul_constrained` already handles its boundary
+  labels by one comparison.
+
+## Chains with varying bond dimension and operator strings
+
+- In `VaryingChainOverlapGauge.lean`, cancellation of an invertible matrix against a rectangular one is
+  now two private lemmas. They shorten `exists_window_covariance`, `exists_gaugeEquiv_of_sameBondDim`
+  and `exists_conjugation_of_sameBondDim`. Multiplication by a fixed matrix is Mathlib's
+  `mulLeftLinearMap` and `mulRightLinearMap` instead of a map defined in each proof.
+- `torusBondNetwork_westSouthOperatorString_eq` proved one statement about the ends of an interval
+  twice, for columns and for rows. It is now the private lemma `interval_gauge`.
