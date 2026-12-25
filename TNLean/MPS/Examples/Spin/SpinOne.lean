@@ -195,16 +195,6 @@ theorem totalSpinSq_spinOneOperator_two :
   rw [spinExchange_comm spinOneOperator (show (1 : Fin 2) ≠ 0 by decide)]
   module
 
-/-- The operator \(S^z\) of one site multiplies the configuration by its letter. -/
-theorem siteOperator_spinOneOperator_two_apply {N : ℕ} (j : Fin N) (v : NSiteSpace (Fin 3) N)
-    (σ : Cfg 3 N) :
-    siteOperator (spinOneOperator 2) j v σ = ![0, 1, -1] (σ j) * v σ := by
-  rw [siteOperator_apply]
-  have h (a) : spinOneOperator 2 (σ j) a = if a = σ j then ![0, 1, -1] (σ j) else 0 := by
-    generalize σ j = p
-    fin_cases p <;> fin_cases a <;> simp [spinOneOperator]
-  simp [h]
-
 end MPSTensor
 
 end
