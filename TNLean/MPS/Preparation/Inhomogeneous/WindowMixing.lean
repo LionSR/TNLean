@@ -312,10 +312,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
           (σ N (blockSite hN j ⟨0, hj⟩).val)))‖ ≤
         (2 * K) * Real.exp (-(r * ℓ j)) := by
     intro N _ M ℓ hN j hj
-    have hbound : blockOffset ℓ j.val + ℓ j ≤ N := by
-      have hb := blockOffset_mono ℓ j.isLt
-      rw [blockOffset_of_le ℓ le_rfl, hN, blockOffset_succ ℓ j] at hb
-      exact hb
+    have hbound := blockOffset_add_le hN j
     have h := hm N (blockOffset ℓ j.val) (ℓ j) hbound
     have hg := Real.pow_nat_div_le_two_mul_exp s (ℓ j) hs (1 - η / 2) hρhalf hρ1
     have hfinal := h.trans (mul_le_mul_of_nonneg_left hg hK.le)

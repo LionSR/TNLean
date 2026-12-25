@@ -406,11 +406,7 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
     have hqN : q ≤ N := (hℓq 0).trans (by
       rw [← hN]
       exact Finset.single_le_sum (fun m _ => Nat.zero_le (ℓ m)) (Finset.mem_univ 0))
-    have hbound : ∀ m : Fin M, blockOffset ℓ m.val + ℓ m ≤ N := fun m => by
-      have h1 := blockOffset_succ ℓ m
-      have h2 := blockOffset_mono ℓ (show m.val + 1 ≤ M from m.isLt)
-      rw [blockOffset_of_le ℓ le_rfl, hN] at h2
-      omega
+    have hbound : ∀ m : Fin M, blockOffset ℓ m.val + ℓ m ≤ N := blockOffset_add_le hN
     have hblock_interval : ∀ j (m : Fin M),
         chainBlockTensor (Aj j) hN m =
           MPSChainTensor.eval ((Aj j).interval (blockOffset ℓ m.val) (ℓ m) (hbound m)) :=
