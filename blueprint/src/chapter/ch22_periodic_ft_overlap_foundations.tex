@@ -430,7 +430,9 @@
     \lean{MPSTensor.exists_ambientCornerRightInverse_of_sectorRightInverse}
     \leanok
     \uses{lem:periodic_cornerprod_flatten,lem:periodic_block_flatten_word_compat}
-    From a sector right inverse $\Omega$ recovering every sector word product
+    Keep the projections $P_k$ and the corner isomorphisms $\varphi_k$ of
+    Lemma~\ref{lem:periodic_cornerprod_flatten}. From a linear sector right
+    inverse $\Omega$ recovering every sector word product
     $\bar A_k^{\,W}$ over blocked words $W\in[d^m]^L$ with $L>0$
     (\cite[eq.~Omegauprop]{DeLasCuevas2017Irreducible}) one obtains an ambient
     corner right inverse $\hat\Omega$ over single-site words of length $mL$.
@@ -470,9 +472,13 @@
     \uses{lem:periodic_ambient_corner_inverse,lem:periodic_corner_contraction}
     Feeding the ambient corner right inverse into the right-inverse contraction
     yields the contracted product-tensor identity
-    \cite[eq.~resultprop]{DeLasCuevas2017Irreducible}. The maps
+    \cite[eq.~resultprop]{DeLasCuevas2017Irreducible}, for the projections
+    $P_k$, the corner isomorphisms $\varphi_k$ of
+    Lemma~\ref{lem:periodic_cornerprod_flatten} and a linear sector right
+    inverse. The maps
     $\hat\Omega_k$ do not depend on the letters $\sigma_k$ or on the inserted
-    matrices. For all $\sigma_k$ and all corner-supported $X_k$,
+    matrices. For all $\sigma_k$ and all $X_k$ with
+    $P_{k+1}X_kP_{k+1}=X_k$,
     \begin{align}
         \sum_{\boldsymbol\rho}
         \left(\prod_k(\hat\Omega_{k+1}(X_k))_{\rho_k}\right)
