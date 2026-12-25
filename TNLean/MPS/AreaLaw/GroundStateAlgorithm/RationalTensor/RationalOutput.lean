@@ -202,12 +202,7 @@ theorem exists_rationalSpanViableMPSData_of_mulVec
     {δ : ℝ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
@@ -270,12 +265,7 @@ theorem exists_rational_spanColumnFamily_of_mulVec_atError
     {δ ξ : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1)
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
@@ -335,12 +325,7 @@ theorem exists_rational_spanColumnFamily_of_mulVec_atTarget
     (hbudget : δ + 2 * ξ ≤ δtarget)
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
@@ -373,12 +358,7 @@ theorem exists_rationalSpanViableMPSData_of_mulVec_atError
     {δ ξ : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1)
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
@@ -415,12 +395,7 @@ theorem exists_rationalSpanViableMPSData_of_mulVec_atTarget
     (hbudget : δ + 2 * ξ ≤ δtarget)
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
@@ -454,12 +429,7 @@ theorem exists_rationalCoordinateViableMPSData_of_mulVec_atError
     (hΓ : ‖Γ‖ = 1) {δ ξ : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1)
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
@@ -496,12 +466,7 @@ theorem exists_rationalCoordinateViableMPSData_of_mulVec_atTarget
     (hbudget : δ + 2 * ξ ≤ δtarget)
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
     (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)

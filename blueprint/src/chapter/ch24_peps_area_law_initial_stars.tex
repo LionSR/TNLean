@@ -21,8 +21,7 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairFanDirection,
         TNLean.PEPS.AreaLaw.Geometry.repairFanDirection_mem,
         TNLean.PEPS.AreaLaw.Geometry.IsIsolatedStar,
-        TNLean.PEPS.AreaLaw.Geometry.RepairStage.HasIsolatedStars,
-        TNLean.PEPS.AreaLaw.Geometry.InitialIsolatedStarsStatement}
+        TNLean.PEPS.AreaLaw.Geometry.RepairStage.HasIsolatedStars}
     \leanok
     \uses{def:area_law_repair_fan,def:area_law_repair_current_assignment,def:area_law_cell_fan_successor,def:area_law_repair_stage}
     Let $(R_i)_{i\in I}$ be open regions with colors
@@ -50,10 +49,7 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
     $\mathcal D$ has isolated stars with constant $a_0$ when
     $\operatorname{dist}(v_p,v_q)\ge a_0\max(S_p,S_q)$ for distinct
     occurrences $p\ne q$, and $Q_{a_0S_p}(v_p)$ is an isolated star of
-    the current regions for every occurrence $p$. The initial-star
-    assertion for the recursive family states that there is $a_0>0$ such
-    that, for every width $C_0$, the initial stage has isolated stars
-    with constant $a_0$ whenever $k_0$ is large enough.
+    the current regions for every occurrence $p$.
     An isolated star with four active rays (heavy) and regions $R_1,\dots,R_4$, color $0$ blue and color $1$ orange:
     \begin{tnmath}
         \[ \graph[gap=1.4]{ : face, blue, pale \face (0,0), (4,0), (4,4), (0,4) \\ : face, orange, pale \face (0,0), (0,4), (-4,4), (-4,-4) \\ : face, blue, pale \face (0,0), (-4,-4), (0,-4) \\ : face, orange, pale \face (0,0), (0,-4), (4,-4), (4,0) \\
@@ -65,21 +61,15 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 340--349;
 % geometry:repair-induction, lines 486--494.
-\begin{lemma}[Shrinking an isolated star]
+\begin{lemma}[Clipping a fan triangle]
     \label{lem:area_law_isolated_star_mono}
     \lean{TNLean.PEPS.AreaLaw.Geometry.cellFanPolygon_region_eq_image,
-        TNLean.PEPS.AreaLaw.Geometry.repairCurrentFanTriangle_inter_closedBall,
-        TNLean.PEPS.AreaLaw.Geometry.IsIsolatedStar.mono,
-        TNLean.PEPS.AreaLaw.Geometry.RepairStage.HasIsolatedStars.mono}
+        TNLean.PEPS.AreaLaw.Geometry.repairCurrentFanTriangle_inter_closedBall}
     \leanok
     \uses{def:area_law_isolated_star}
     The closed triangle of the fan of half-side $\rho$ centered at $v$
     with slot $s$ is $W_s(v,\rho)$. For $0<\rho'\le\rho$ one has
-    $W_s(v,\rho)\cap Q_{\rho'}(v)=W_s(v,\rho')$. Hence an isolated star
-    $Q_\rho(v)$ gives an isolated star $Q_{\rho'}(v)$ with the same
-    assignment. If every scale of a stage is positive, isolated stars
-    with constant $a_0$ give isolated stars with every constant
-    $a_0'\in(0,a_0]$.
+    $W_s(v,\rho)\cap Q_{\rho'}(v)=W_s(v,\rho')$.
     One triangle $W_s(v,\rho)$ with its part $W_s(v,\rho')$ (darker) in $Q_{\rho'}(v)$, for $\rho'=\frac25\rho$:
     \begin{tnmath}
         \[ \graph[gap=1]{ : face, orange \face (0,0), 5*u(1), 5*u(2) \\ : face, orange, strong \face (0,0), 2*u(1), 2*u(2) \\ \wire (-5,-5)..(5,5) \\ \wire (-2,-2)..(2,2) \\ \wire (0,0), 5*u(1) \\ \wire (0,0), 5*u(2) \\ : point, red, size=.35 \at (0,0) \\ v : text \at (-.6,-.4) \\
@@ -90,8 +80,7 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
     A point of $T_s$ is $ux$ with $u\in[0,1]$ and $x$ on the outer side,
     where $|x|=1$. Thus $v+\rho ux$ lies in $Q_{\rho'}(v)$ exactly when
     $\rho u\le\rho'$, that is, when it equals $v+\rho'u'x$ with
-    $u'=\rho u/\rho'\in[0,1]$. The five properties restrict to the
-    smaller square by this identity.
+    $u'=\rho u/\rho'\in[0,1]$.
 \end{proof}
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 332--370.
@@ -125,8 +114,7 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
 \begin{lemma}[Isolated stars of the initial mesh]
     \label{thm:area_law_initial_stars}
     \lean{TNLean.PEPS.AreaLaw.Geometry.initialMarks_isolatedStars,
-        TNLean.PEPS.AreaLaw.Geometry.initialRepairStage_hasIsolatedStars,
-        TNLean.PEPS.AreaLaw.Geometry.initialIsolatedStarsStatement_holds}
+        TNLean.PEPS.AreaLaw.Geometry.initialRepairStage_hasIsolatedStars}
     \leanok
     \uses{def:area_law_repair_stage}
     Put $a_0=1/128$. Fix an origin, a finite endpoint set, a width
@@ -148,7 +136,7 @@ $\{-1,0,1\}$, that is, the axis and diagonal directions.
 \begin{proof}\leanok
     \uses{thm:area_law_initial_mark_isolated_star,thm:area_law_fine_layer_mark_separation,thm:area_law_uniform_separated_initial_marks}
     Let $S_v=t_k$ be realized by a selected belt cell of layer $k$. The
-    star is the preceding theorem applied to that cell, since
+    star is given by Lemma~\ref{thm:area_law_initial_mark_isolated_star} for that cell, since
     $a_0S_v=t_k/128$. For the separation, distinct marks of fine
     cells satisfy $\operatorname{dist}(v,w)\ge\max(S_v,S_w)/4$, which
     exceeds $a_0\max(S_v,S_w)$.

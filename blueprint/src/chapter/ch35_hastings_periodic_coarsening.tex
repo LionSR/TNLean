@@ -183,7 +183,7 @@ corrected deficiency and the additional closing window of
         TNLean.MPS.AreaLaw.LocalSolution.hierarchyProjectionLength_le_chosen_roundedPeriodicRadius,
         TNLean.MPS.AreaLaw.LocalSolution.roundedPeriodicProjectionRadius_lt}
     \leanok
-    Let $M\ge1$, $\eta>0$, and write
+    Let $M\ge1$, $J,\Delta,\eta>0$, and write
     \begin{align*}
         A_M  & =512(\lceil\log_2 M\rceil+2)^2
         \bigl(1+\max\{0,\log((8J/\eta)/\Delta)\}\bigr),  \\
@@ -272,7 +272,7 @@ corrected deficiency and the additional closing window of
     \leanok
     On a cycle of $M\ge1$ sites, the distance
     $d(i,j)=\min\{|i-j|,M-|i-j|\}$ is the least absolute residue of
-    $i-j$ modulo $M$. It is a metric, and every closed radius-$R$ ball
+    $i-j$ modulo $M$. It is a metric, and every closed ball of radius $R\ge0$
     has at most $2\lceil R\rceil+1$ sites.
 \end{lemma}
 \begin{proof}\leanok

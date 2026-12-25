@@ -298,7 +298,7 @@ theorem ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
 /-- For a block-injective tensor, the kernel of the prefix Hamiltonian in the
 one-site-larger volume is the left open-chain ground space. -/
 theorem ker_hamiltonian_prefix_parentChainInteraction_eq_openChainLeftGroundSpaceES
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ n : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ n : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀n : L₀ + 1 ≤ n) :
     LinearMap.ker
         (Matrix.toEuclideanLin
@@ -389,7 +389,7 @@ theorem ker_hamiltonian_restrict_parentChainInteraction_eq_openChainTailGroundSp
 /-- For a block-injective tensor, the kernel of the prefix Hamiltonian that
 fills its own volume is the whole open-chain ground space. -/
 theorem ker_hamiltonian_prefix_parentChainInteraction_self_eq_map_groundSpace
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ n : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ n : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀n : L₀ + 1 ≤ n) :
     LinearMap.ker
         (Matrix.toEuclideanLin

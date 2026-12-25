@@ -7,8 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-public import QICLean.Analysis.TraceNorm.TraceDistance
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
 
 /-!
 # The selected density from the actual endpoint budget
@@ -25,78 +23,6 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 -/
 
 @[expose] public section
-
-section SourceEndpointRoughBudget
-
-noncomputable section
-
-open Matrix TensorPower TensorPower.ReplicaTransport PermutationRepresentation Filter
-open scoped BigOperators Matrix Kronecker ComplexOrder MatrixOrder
-  Matrix.Norms.L2Operator Topology
-
-open ManyBody (ambientDilation planeDomainGraph ambientDepth)
-
-namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
-
-open Classical in
-/-- The original-state entropy hypothesis and the same quantitative target truncation supply
-the endpoint budget at every `S.n` from the explicit threshold
-`max (truncationEntropyThreshold q g Cvol) 2` on. The prefix bound on the truncated state is
-derived, not assumed. All replica remainders and the `n^(-247)` continuity cost remain
-explicit. Source: `08-scanner.tex`, lines 353–357, 399–404 and 457–490. -/
-theorem source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (g Cvol : ℝ) (hg : 0 < g) :
-    ∀ {I : Type} [Fintype I] [LinearOrder I]
-        {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-        (S : CollarScan ↥Λ I), max (truncationEntropyThreshold q g Cvol) 2 ≤ S.n →
-        ∀ (hm : 0 < S.m) (hM : 0 < S.M) (a : ℝ) (_ha : 0 < a) (L : ℕ) (_hS : S.PrefixGeometry hT L)
-          (Ω Ωt : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → ‖Ωt‖ = 1 →
-          ((S.truncationSet L).card : ℝ) ≤ Cvol * (S.n : ℝ) ^ 2 →
-          Matrix.traceDistance (Matrix.vecMulVec Ωt (star Ωt))
-              (Matrix.vecMulVec Ω (star Ω)) ≤
-            Real.sqrt (2 * min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4) / g) →
-          ∀ Ce e : ℝ,
-            (∀ j : ℕ, j ≤ L →
-              ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
-                Ce * ((S.n : ℝ) * (L : ℝ) ^ e + S.n)) →
-          ∀ (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q)
-            (S.A.filter fun x ↦ x.val ∈ T)))
-            (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))),
-          let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ e + S.n) +
-            (S.n : ℝ) ^ (-247 : ℝ)
-          let X := S.A.filter fun x ↦ x.val ∈ T
-          let β := fun _ : ↥Λ ↦ Fin q
-          let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-          0 < z →
-          let d := E.card
-          (∀ k : ℕ, 0 < k →
-            ‖WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
-              globalReplicaCopiesEquiv β (Fin d) (Fin d) k)‖ ≤ 1) →
-          HasTypicalLabelMass Ωt X E ell →
-          S.HasRoughEndpointBudget hm hM a Ωt E ell Bsh := by
-  classical
-  let N := truncationEntropyThreshold q g Cvol
-  intro I _ _ Λ T hT S hn hm hM a ha L hS Ω Ωt hΩ hΩt hcard hdist Ce e hsource E ell Bsh X β z hz d
-      hpre hmass
-  have htransfer := regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le
-    q hq g Cvol hg ((le_max_left N 2).trans hn)
-  have hcard' : ((depthPrefix S.A S.depth (L : ℤ)).card : ℝ) ≤
-      Cvol * (S.n : ℝ) ^ 2 := hcard
-  have hsh : ∀ j : Fin (L + 1),
-      ManyBody.regionEntropy Ωt
-        (positiveDepthPrefix S.A S.depth (j.val : ℤ)) ≤ Bsh := by
-    intro j
-    simpa only using
-      htransfer Λ Ω Ωt hΩ hΩt S.A S.depth L hcard' hdist Ce e hsource
-        j.val (Nat.le_of_lt_succ j.isLt)
-  exact eventually_actualScan_suppliedPrevector_endpoint_budget hT S hm hM a ha L hS Ωt hΩt E ell
-      Bsh hsh hz hpre hmass
-
-end TNLean.PEPS.AreaLaw.Scan.CollarScan
-
-end
-
-end SourceEndpointRoughBudget
 
 noncomputable section
 

@@ -122,19 +122,9 @@ allows vertex-dependent physical tensors.
     configuration $\tau$, $\Psi_K(\,\cdot\,,\tau)\in\operatorname{im}\mathcal C_R$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $K_e=1$ for $e\in E(R)$ identifies internal endpoint labels, summing
-    over noninternal endpoint pairs $\zeta$ gives
-    \begin{align}
-        c_\tau(\zeta)
-         & =\prod_{e\notin E_R}K_e(\zeta_{e,h},\zeta_{e,t})
-        \prod_{v\notin R}a_v(\zeta|_v,\tau_v),
-        \label{eq:peps_native_inserted_exterior}            \\
-        \Psi_K(\,\cdot\,,\tau)
-         & =\sum_\zeta c_\tau(\zeta)
-        \mathcal C_R(\theta(\zeta))\in\operatorname{im}\mathcal C_R,
-        \label{eq:peps_native_inserted_slice}
-    \end{align}
-    where $\theta(\zeta)$ is the boundary restriction on $\partial R$.
+    \uses{thm:peps_nonuniform_inserted_region}
+    This is Lemma~\ref{thm:peps_nonuniform_inserted_region} with the same
+    virtual space on every edge.
 \end{proof}
 
 \begin{definition}[Native inserted matrices in ordered coordinates]%

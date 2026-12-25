@@ -12,7 +12,7 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 import QICLean.Kraus.IrreducibleAction
@@ -22,7 +22,7 @@ import QICLean.Channel.KrausMap.KrausRepresentation
 /-!
 # Unconditional `D ≤ 4` Theorem 4.1 equivalence, multi-4-block lifting, and reducible `D = 5` roots
 
-Combines `Matrix.hasWordExpansion_of_irreducible_le_four` (`QuarticCompressedExpansion`) with
+Combines `Matrix.hasWordExpansion_of_irreducible_le_four` (`QutritRootRank`) with
 inductive multi-block word-expansion lifting to prove the full `D ≤ 4` and multi-4-block frontier
 for de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
@@ -232,16 +232,17 @@ theorem choiRank_le_pow_of_blockDecomp_hasWordExpansion
     (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
     (hWE : ∀ k, Matrix.HasWordExpansion (Kraus.wordSpan (blocks k) 1))
     (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
-    (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
     (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
     choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) := by
+  have horth {k l : Fin r} (h : k ≠ l) : (V k)ᴴ * V l = 0 :=
+    Matrix.conjTranspose_mul_eq_zero_of_isometry_of_sum_eq_one hiso hsum h
   let emb : (∀ k : Fin r, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) →ₐ[ℂ]
       Matrix (Fin D) (Fin D) ℂ :=
     { toFun := fun X => ∑ k : Fin r, V k * X k * (V k)ᴴ, map_one' := by simpa using hsum
       map_mul' := fun X Y => by
         rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun k _ => ?_
         rw [Finset.mul_sum, Finset.sum_eq_single k (fun l _ h => by
-          simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc (V k)ᴴ (V l), horth k l h.symm]
+          simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc (V k)ᴴ (V l), horth h.symm]
           simp) (fun h => absurd (Finset.mem_univ k) h)]
         simp only [Pi.mul_apply, Matrix.mul_assoc]
         rw [← Matrix.mul_assoc (V k)ᴴ (V k), hiso k, Matrix.one_mul]
@@ -252,7 +253,7 @@ theorem choiRank_le_pow_of_blockDecomp_hasWordExpansion
     have hcomp (Z) : (V k)ᴴ * emb Z * V k = Z k := by
       simp only [emb, AlgHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
         Matrix.mul_sum, Matrix.sum_mul]
-      rw [Finset.sum_eq_single k (fun l _ h => by simp [← Matrix.mul_assoc, horth k l h.symm])
+      rw [Finset.sum_eq_single k (fun l _ h => by simp [← Matrix.mul_assoc, horth h.symm])
         (fun h => absurd (Finset.mem_univ k) h), ← Matrix.mul_assoc, ← Matrix.mul_assoc,
         hiso k, Matrix.one_mul, Matrix.mul_assoc, hiso k, Matrix.mul_one]
     simpa only [hcomp] using congrArg (fun M => (V k)ᴴ * M * V k) hXY
@@ -286,13 +287,12 @@ theorem choiRank_le_pow_of_irreducible_blockDecomp_le_four
     (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
     (hle4 : ∀ k, dim k ≤ 4) (hirr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
     (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
-    (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
     (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
     choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) :=
   choiRank_le_pow_of_blockDecomp_hasWordExpansion K blocks V (fun k =>
     Matrix.hasWordExpansion_of_irreducible_le_four (hle4 k) _
       (isIrreducible_wordSpan_one (blocks k) (hirr k)))
-    hiso hsum horth hint hp
+    hiso hsum hint hp
 
 /-- **Faithful-power channel root-rank inequality for block dimensions `≤ 4` (arbitrary `D`).**
 Source: arXiv:1708.00029, Thm. 4.1, lines 812--818. -/
@@ -301,9 +301,11 @@ theorem choiRank_le_pow_of_faithful_pow_blocks_le_four {D r p : ℕ} {dim : Fin 
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : (F ^ p) ρ = ρ)
     (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
     (hle4 : ∀ k, dim k ≤ 4) (hiso : ∀ k, (V k)ᴴ * V k = 1)
-    (hsum : ∑ k, V k * (V k)ᴴ = 1) (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
+    (hsum : ∑ k, V k * (V k)ᴴ = 1)
     (hInv : ∀ k, (1 - V k * (V k)ᴴ) * F (V k * (V k)ᴴ) * (1 - V k * (V k)ᴴ) = 0) :
     choiRank F ≤ choiRank (F ^ p) := by
+  have horth {k l : Fin r} (h : k ≠ l) : (V k)ᴴ * V l = 0 :=
+    Matrix.conjTranspose_mul_eq_zero_of_isometry_of_sum_eq_one hiso hsum h
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
   have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp
@@ -319,9 +321,9 @@ theorem choiRank_le_pow_of_faithful_pow_blocks_le_four {D r p : ℕ} {dim : Fin 
           rw [hKP k, Finset.sum_eq_single k (fun l _ h => by
             rw [mul_assoc, hKP l, show P k * (P l * K i * P l) =
               V k * ((V k)ᴴ * V l) * (V l)ᴴ * K i * P l by simp only [P, Matrix.mul_assoc],
-              horth k l h.symm]; simp) (fun h => absurd (Finset.mem_univ k) h)]
+              horth h.symm]; simp) (fun h => absurd (Finset.mem_univ k) h)]
       _ = P k * K i := by rw [← Matrix.mul_sum, hsum, mul_one]
-  obtain ⟨s, cdim, blocks, W, _, hpos, _, hirr, _, hWiso, hWsum, hWorth, hWint, _, _, _, _⟩ :=
+  obtain ⟨s, cdim, blocks, W, _, hpos, _, hirr, _, hWiso, hWsum, _, hWint, _, _, _, _⟩ :=
     MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint
       K hTP hp hρ (by rwa [hMap])
   have hcle4 (α : Fin s) : cdim α ≤ 4 := by
@@ -351,7 +353,7 @@ theorem choiRank_le_pow_of_faithful_pow_blocks_le_four {D r p : ℕ} {dim : Fin 
         simpa [Matrix.mulVec_single_one] using congrFun h a).elim
   rw [← hMap]
   exact choiRank_le_pow_of_irreducible_blockDecomp_le_four K blocks W hcle4 hirr
-    hWiso hWsum hWorth hWint hp
+    hWiso hWsum hWint hp
 
 private theorem choiRank_le_pow_of_faithful_pow_le_four_aux {D p : ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
@@ -362,7 +364,7 @@ private theorem choiRank_le_pow_of_faithful_pow_le_four_aux {D p : ℕ}
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
   have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp
-  obtain ⟨r, dim, blocks, V, _, hpos, hsumDim, hirr, _, hiso, hsum, horth, hint, _, _, _, _⟩ :=
+  obtain ⟨r, dim, blocks, V, _, hpos, hsumDim, hirr, _, hiso, hsum, _, hint, _, _, _, _⟩ :=
     MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint
       K hTP hp hρ (by rwa [hMap])
   have hle4 : ∀ k, dim k ≤ 4 := hPart r dim hpos hsumDim fun hr1 => by
@@ -372,7 +374,7 @@ private theorem choiRank_le_pow_of_faithful_pow_le_four_aux {D p : ℕ}
         (hint 0) (hirr 0))
   rw [← hMap]
   exact choiRank_le_pow_of_irreducible_blockDecomp_le_four K blocks V hle4 hirr
-    hiso hsum horth hint hp
+    hiso hsum hint hp
 
 /-- **Unconditional faithful `D ≤ 4` channel root-rank inequality (from a faithful power).**
 Every channel `F` on `M_D(ℂ)` (`D ≤ 4`) whose `p`-th power (`p > 0`) fixes a positive-definite
@@ -528,14 +530,13 @@ theorem isPRefinable_of_isPDivisibleChannel_of_blocks_le_four {d D p : ℕ} (B :
       IsChannel F → Kraus.mapLM B = F ^ p →
       ∃ (r : ℕ) (dim : Fin r → ℕ) (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ),
         (∀ k, dim k ≤ 4) ∧ (∀ k, (V k)ᴴ * V k = 1) ∧ (∑ k, V k * (V k)ᴴ = 1) ∧
-        (∀ k l, k ≠ l → (V k)ᴴ * V l = 0) ∧
         ∀ k, (1 - V k * (V k)ᴴ) * F (V k * (V k)ᴴ) * (1 - V k * (V k)ᴴ) = 0) :
     IsPRefinable B p := by
   obtain ⟨F, hF, hpow⟩ := hDiv
-  obtain ⟨r, dim, V, hle4, hiso, hsum, horth, hInv⟩ := hRootBlocks F hF hpow
+  obtain ⟨r, dim, V, hle4, hiso, hsum, hInv⟩ := hRootBlocks F hF hpow
   exact isPRefinable_of_cp_root_choiRank_le_transferMap B hp hF.cp hpow
     (hpow ▸ Channel.choiRank_le_pow_of_faithful_pow_blocks_le_four hF hp hρ (hpow ▸ hFix)
-      V hle4 hiso hsum horth hInv)
+      V hle4 hiso hsum hInv)
 
 /-- **Theorem 4.1 `p`-refinability for multi-block periodic tensors (`dim k ≤ 4`) under a
 block-preserving channel root (arbitrary `D`).** Covers arbitrary multi-four-block periodic
@@ -555,8 +556,7 @@ theorem isPRefinable_toTensorFromBlocks_of_blocks_le_four {d r p : ℕ} {dim : F
   exact isPRefinable_of_cp_root_choiRank_le_transferMap _ hp hF.cp hpow
     (hpow ▸ Channel.choiRank_le_pow_of_faithful_pow_blocks_le_four hF hp hρ (hpow ▸ hFix)
       (blockInclusion dim) hle4 (blockInclusion_conjTranspose_mul_self dim)
-      (sum_blockInclusion_mul_conjTranspose dim)
-      (fun _ _ h => blockInclusion_conjTranspose_mul_eq_zero dim h) hInv)
+      (sum_blockInclusion_mul_conjTranspose dim) hInv)
 
 /-- **Reducible channel roots of faithful `D = 5` tensors yield `p`-refinements unconditionally**,
 narrowing the open frontier of Theorem 4.1 strictly to irreducible singular nonunital roots at

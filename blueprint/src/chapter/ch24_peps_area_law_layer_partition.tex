@@ -12,8 +12,7 @@ so each point $x$ of a side is in exactly one layer or in $N_{k_0}$:
         : point, size=.35 \at (.6,.4) \\ z : text \at (1.4,.4) \\ N_{k_0} : text \at (.5,2) \\ D_{k_0} : text \at (1,4.5) \\ D_{k_0+1} : text \at (1,9) \\ : point, red, size=.35 \at (6,-1) \\ x : text \at (5,-1) \\ "$x\in D_{k_0+1}$" : note, right \on (12,-1) } \]
 \end{tnmath}
 
-% Source: 10-geometry.tex, lines 154--181. All disjointness statements
-% concern the half-open sets, not their closures.
+% Source: 10-geometry.tex, lines 154--181.
 
 \begin{lemma}[Fine cells lie in their layer]
     \label{thm:area_law_fine_cell_containment}
@@ -49,7 +48,7 @@ so each point $x$ of a side is in exactly one layer or in $N_{k_0}$:
     \lean{ManyBody.dyadicNeighborhood_disjoint_later_layer}
     \leanok
     \uses{def:area_law_dyadic_layers}
-    Under the same hypotheses, for every initial layer index $k_0$ and every
+    For any origin $o$, finite endpoint set $Z$, integer $C_0\ge0$, initial layer index $k_0$, and
     $k\ge k_0$, the neighborhood $N_{k_0}$ is disjoint from $D_k$.
 \end{lemma}
 \begin{proof}\leanok

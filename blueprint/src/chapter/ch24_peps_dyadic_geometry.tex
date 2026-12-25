@@ -457,7 +457,7 @@ $A$, $B$, $C$ below are permitted to coincide.
     $w(s)=10^{-3}\min(s,n-s)$ are affine ($a+b\varepsilon$) for small
     $\varepsilon>0$, so their signs, strict inequalities $d/w(s)<t$, and floors
     $\lfloor a+b\varepsilon\rfloor$ are constant for small $\varepsilon>0$; every
-    such guide is a finite Boolean combination of these predicates.
+    such guide is determined by finitely many of these conditions.
 \end{proof}
 
 The source specifies each guide by its open polygonal chambers and reads it
@@ -703,10 +703,10 @@ and~\ref{lem:peps_dyadic_readings_exist}.
     Lemma~\ref{lem:peps_dyadic_incident_change}(2) applies.
 \end{proof}
 
-The source's further conclusions at lines 383--387, that the physical target of the
-bulk change lies outside all holes, satisfies the tapering hypothesis and leaves a
-single-owner physical buffer, so that the birth lemma implements it, belong to the
-protocol and are not formalized here.
+The conclusions at lines 383--387 of the source, that the physical target of the bulk
+change lies outside all holes and leaves a buffer with a single owner, so that a birth
+implements it, are used in Lemmas~\ref{thm:peps_protocol_central_birth_change}
+and~\ref{thm:peps_protocol_band_step_changes}.
 
 \begin{lemma}[Tags and active labels]
     \label{lem:peps_dyadic_tags}
@@ -737,10 +737,7 @@ protocol and are not formalized here.
 \end{proof}
 
 Here the tag of a true vertex is identified with an incident label other than the
-placeholder chosen by a tag rule. The source's statement that the protocol updates
-the stored tag at a junction by the corner rewrite of its last incident child square
-(lines 613--614), and the retirement of frozen frames (lines 620--631), concern the
-registers of the protocol of Proposition~7.1 and are not formalized here.
+placeholder chosen by a tag rule.
 
 \begin{lemma}[Operations on the two-owner condition]
     \label{lem:peps_dyadic_footprint_uniform}

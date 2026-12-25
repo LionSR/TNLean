@@ -211,7 +211,7 @@ theorem recover_supported_from_orbitSumProjection
 /-- Each cyclic projection lies in the multiplicative domain of the one-step
 adjoint transfer map. -/
 theorem cyclic_projection_mem_multiplicativeDomain
-    {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
+    {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]
     {A : MPTensor α (Fin D)}
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
@@ -242,7 +242,7 @@ theorem cyclic_projection_mem_multiplicativeDomain
 /-- The adjoint transfer map is multiplicative on the left of a cyclic
 projection. -/
 theorem cyclic_projection_mul_left
-    {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
+    {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]
     {A : MPTensor α (Fin D)}
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
@@ -260,7 +260,7 @@ theorem cyclic_projection_mul_left
 /-- The adjoint transfer map is multiplicative on the right of a cyclic
 projection. -/
 theorem cyclic_projection_mul_right
-    {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
+    {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]
     {A : MPTensor α (Fin D)}
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)

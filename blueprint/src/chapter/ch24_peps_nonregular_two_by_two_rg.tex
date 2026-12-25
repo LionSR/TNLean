@@ -597,7 +597,6 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.isGIsometric_regularAveragingFourLegSite,
         TNLean.PEPS.isGInjective_thetaWeightedAveragingSite,
         TNLean.PEPS.semiRegularTwoByTwoRenormMatrix,
-        TNLean.PEPS.norm_reindex_mulVec,
         TNLean.PEPS.twoSided_projector_conj_of_mutual_isometry}
     \leanok
     \uses{def:peps_semireg_bond_lift,def:peps_open_four_valent_network}
@@ -618,12 +617,9 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
                   M_{\mathrm{reg}}(U_{\mathrm{loc}})\,L_{2w,2h}.
                   \label{eq:peps_semireg_three_layer_def}
               \end{align}
-        \begin{tnmath}
-            \[ M_{w,h} = \tn{ L_{w,h}^\dagger : up[heavy], down[heavy] & | : heavy \\ M_{\mathrm{reg}}(U_{\mathrm{loc}}) : wide=2 \\ L_{2w,2h} : wide=2, up[heavy], down[heavy] } \]
-        \end{tnmath}
-        In addition, reindexing the rows and columns of any contractive
-              matrix by coordinate bijections preserves the contractive
-              Euclidean bound.
+              \begin{tnmath}
+                  \[ M_{w,h} = \tn{ L_{w,h}^\dagger : up[heavy], down[heavy] & | : heavy \\ M_{\mathrm{reg}}(U_{\mathrm{loc}}) : wide=2 \\ L_{2w,2h} : wide=2, up[heavy], down[heavy] } \]
+              \end{tnmath}
         \item For any matrix $M$ between finite-dimensional Euclidean spaces
               and subspaces $K,L$ such that $MK\subseteq L$, $M^\dagger L\subseteq K$,
               $M^\dagger M|_K=\Id_K$, and $MM^\dagger|_L=\Id_L$, the orthogonal
@@ -636,9 +632,8 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     \uses{thm:peps_averaging_site_isometry,thm:peps_torus_weighted_site_g_injective}
     Part (1) follows from Lemma~\ref{thm:peps_averaging_site_isometry} under
     reindexing and from Lemma~\ref{thm:peps_torus_weighted_site_g_injective}
-    since $\Theta$ is invertible and commutes with $U(k)$. In (2), coordinate
-    bijections induce Euclidean isometries, preserving contractive bounds. For
-    (3), splitting any $z$ into $P_L z+(z-P_L z)\in L\oplus L^\perp$ shows
+    since $\Theta$ is invertible and commutes with $U(k)$. Part (2) is a
+    definition. For (3), splitting any $z$ into $P_L z+(z-P_L z)\in L\oplus L^\perp$ shows
     $M^\dagger(z-P_L z)\in K^\perp$ because $MK\subseteq L$, hence
     $M P_K M^\dagger z = M(M^\dagger P_L z + 0) = P_L z$; interchanging
     $(M,K,L)$ with $(M^\dagger,L,K)$ gives $M^\dagger P_L M = P_K$.

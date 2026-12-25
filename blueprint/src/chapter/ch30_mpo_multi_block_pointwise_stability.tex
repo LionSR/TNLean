@@ -296,7 +296,7 @@ $L$-matrices.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_mb_spectral_continuity,thm:spc_aux_stationary_support_preparation,lem:hermitian_ground_line_limit}
+    \uses{lem:mpo_mb_spectral_continuity,thm:spc_aux_stationary_support_preparation}
     For~(1), if $B^i=c\,G A^i G^{-1}$, unitality of $A$ and $B$ yields
     $\E_A(G^\dagger G)=|c|^{-2} G^\dagger G$. Comparing spectral radii forces
     $|c|=1$, and simplicity of eigenvalue $1$ of $\E_A$ forces
@@ -319,9 +319,10 @@ $L$-matrices.
     $\ket{V^{(N)}(b_x)}=\ket{V^{(N)}(C_x)}+\ket{V^{(N)}(R_x)}$ for every
     $N\ge 1$ with transient corner $R_x^i=(\Id-P_x)b_x^i(\Id-P_x)$ satisfying
     $\|\ket{V^{(N)}(R_x)}\|\to 0$ as $N\to\infty$. On every ring $N\ge 2$,
-    Lemma~\ref{lem:hermitian_ground_line_limit} places
-    $\ket{V^{(N)}(b_x)}=\lim_{n\to\infty}\ket{V^{(N)}(B_{n,x})}$ in the limit
-    ground space $\spn_{\C}\{\ket{V^{(N)}(A_{0,y})}\}$. If $C_x$ were not
+    the limit $\ket{V^{(N)}(b_x)}=\lim_{n\to\infty}\ket{V^{(N)}(B_{n,x})}$ of
+    ground vectors lies in the limit ground space
+    $\spn_{\C}\{\ket{V^{(N)}(A_{0,y})}\}$
+    \cite[``Limits of ground vectors'']{QICLean2026Blueprint}. If $C_x$ were not
     gauge-phase equivalent to any $A_{0,y}$, part~(2) would give
     $\braket{V^{(N)}(A_{0,y})}{V^{(N)}(C_x)}\to 0$ and Cauchy--Schwarz with
     $\|\ket{V^{(N)}(R_x)}\|\to 0$ would yield
@@ -982,7 +983,7 @@ $L$-matrices.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_mb_multiplicity_phase_locking,lem:mpo_mb_action_basis_convergence,thm:mpo_mb_domain_wall_noncollision,lem:hermitian_ground_line_limit}
+    \uses{lem:mpo_mb_multiplicity_phase_locking,lem:mpo_mb_action_basis_convergence,thm:mpo_mb_domain_wall_noncollision}
     Claim~(1) is an entrywise application of the action-regauging formula for
     $L$-matrices.
 
@@ -1030,10 +1031,10 @@ $L$-matrices.
     For~(3), construct isometries $K_x$ onto $\supp(\tau_x)$ and compressions
     $C_x^i=K_x^\dagger b_x^i K_x$. Theorem~\ref{thm:mpo_mb_domain_wall_noncollision}(3)
     produces a permutation $\sigma\in S_s$ with unitary matching
-    $C_x^i=\omega_x U_x A_{0,\sigma(x)}^i U_x^\dagger$. Passing to the limit
-    $n\to\infty$ via Lemma~\ref{lem:hermitian_ground_line_limit} places
-    $\ket{V^{(N)}(b_x)}$ inside the limit ground space and transfers the
-    periodic action $O_a^{(N)}\ket{V^{(N)}(b_x)}=\sum_u M'_{a,x,u}\ket{V^{(N)}(b_u)}$,
+    $C_x^i=\omega_x U_x A_{0,\sigma(x)}^i U_x^\dagger$. The limit
+    $\ket{V^{(N)}(b_x)}$ of ground vectors lies in the limit ground space
+    \cite[``Limits of ground vectors'']{QICLean2026Blueprint}, and the
+    limit $n\to\infty$ transfers the periodic action $O_a^{(N)}\ket{V^{(N)}(b_x)}=\sum_u M'_{a,x,u}\ket{V^{(N)}(b_u)}$,
     so Lemma~\ref{lem:mpo_mb_multiplicity_phase_locking}(3) locks
     $M'=\sigma^* M_0$ and $\omega_x=\omega_u$ whenever
     $M_{0,a,\sigma(x)}^{\sigma(u)}>0$. Part~(2) then delivers the gauges

@@ -94,8 +94,10 @@ The following family is the state introduced in~\cite{Schuch2008EntropyScaling}
     the regional state $\rho_{\lbrack0,N)}$.
 \end{lemma}
 \begin{proof}\leanok
-    Restricting configurations to $\lbrack0,N)$ and $\lbrack N,2N)$ matches the half-chain
-    product coordinates in Definition~\ref{def:qutrit_entropy_scaling_middle}.
+    A configuration of $\lbrack0,2N)$ is the pair $(a,b)$ of its restrictions to
+    $\lbrack0,N)$ and $\lbrack N,2N)$, and both $C$ and the cut matrix at $N$
+    have the entry $\langle a,b\mid\psi_{2N}(p)\rangle$ at $(a,b)$. Tracing out
+    $\lbrack N,2N)$ sums over $b$, which gives $\rho_{\lbrack0,N)}=CC^\dagger$.
 \end{proof}
 
 \begin{lemma}[Middle-cut Schmidt factorization]

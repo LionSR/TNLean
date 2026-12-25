@@ -8,8 +8,7 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
 \end{tntensors}
 
-% Source: 10-geometry.tex, lines 313--318. This is the within-cell
-% merging step. The assignment across actual opposing regions is separate.
+% Source: 10-geometry.tex, lines 313--318.
 
 \begin{definition}[Runs and their regions]
     \label{def:area_law_fan_runs}
@@ -103,22 +102,4 @@ see \cite[Section~11]{OpenAI2026AreaLaw}.
     \uses{def:area_law_fan_runs}
     If their colors agreed, their adjacency would be retained and
     they would lie in the same component.
-\end{proof}
-
-\begin{lemma}[A monochromatic fan gives one whole-cell region]
-    \label{thm:area_law_fan_run_monochromatic}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.cellFanRun_all_equal}
-    \leanok
-    \uses{def:area_law_fan_runs}
-    If every triangle has the same color, all triangles belong to a single
-    run whose region is the whole closed square $Q$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:area_law_fan_runs,thm:area_law_cell_fan_cover}
-    The one or two elementary segments on each side are connected
-    in their perimeter order. The last segment of each side is
-    adjacent to the first segment of the next side, including the
-    fourth-to-first transition. Under constant coloring all these
-    adjacencies are retained, so the graph is connected. Its single
-    component contains every triangle, whose union is $Q$.
 \end{proof}

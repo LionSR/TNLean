@@ -244,23 +244,23 @@ to the norm of the two-wall trial remains a further step.
     \lean{MPSTensor.uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt,
         MPSTensor.uncleWallNormSlope_pair_ae_pos}
     \leanok
-    \uses{thm:uncle_wall_gram_generic_positive}
-    Suppose both diagonal blocks have unital transfers and faithful
-    stationary dual densities, the mixed transfer spectral radius is
-    strictly below one in both orientations, and a full perturbation
-    span is possible. Then almost every pair $(R,L)$ has
-    $\kappa_R>0$ and $\kappa_L>0$, with respect to every additive Haar
-    measure on the real space of both walls. No independence condition
-    on component measures is needed.
+    \uses{thm:uncle_wall_gram_generic_positive,lem:uncle_mixed_damping_from_span}
+    Suppose both diagonal blocks have positive bond dimensions, unital
+    transfers and faithful stationary dual densities, and that a full
+    perturbation span is possible. Then
+    almost every pair $(R,L)$ has $\kappa_R>0$ and $\kappa_L>0$, with respect
+    to every additive Haar measure on the real space of both walls. No
+    independence condition on component measures is needed.
 \end{lemma}
 \begin{proof}
     \leanok
-    Full perturbation span implies that the physical dimension exceeds
-    each separate block's matrix dimension. The two zero-slope radicals
-    are therefore proper. Inside the pair space the exceptional set is
-    the union of the first radical times the whole second wall space,
-    and the whole first wall space times the second radical. These are
-    two proper real linear subspaces, each of zero additive Haar measure.
+    Full perturbation span implies strict mixed damping by
+    Lemma~\ref{lem:uncle_mixed_damping_from_span}, and that the physical
+    dimension exceeds each separate block's matrix dimension. The two
+    zero-slope radicals are therefore proper. Inside the pair space the
+    exceptional set is the union of the first radical times the whole second
+    wall space, and the whole first wall space times the second radical. These
+    are two proper real linear subspaces, each of zero additive Haar measure.
 \end{proof}
 
 \begin{lemma}[Uniform linear wall Gram bounds]

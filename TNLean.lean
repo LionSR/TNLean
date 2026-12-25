@@ -55,6 +55,7 @@ public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
 public import TNLean.MPS.AreaLaw.Entropy.BufferDiscount
 public import TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw
 public import TNLean.MPS.AreaLaw.Entropy.StripBufferDiscount
+public import TNLean.MPS.AreaLaw.Entropy.UniformShellDiscount
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyErrorAmplification
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyRegionEntropy
@@ -238,6 +239,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFam
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.PrintedFilterGainCounterexample
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
@@ -991,7 +993,6 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalance
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
@@ -1933,7 +1934,6 @@ public import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathGaussianFilter
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
-public import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.AdjointAction
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BlockBoundaryCompatibility
@@ -2498,6 +2498,7 @@ public import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
 public import TNLean.PEPS.Approximation.SheetSplitting
 public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+public import TNLean.PEPS.AreaLaw.AmplificationFromLocalApproximation
 public import TNLean.PEPS.AreaLaw.AmplificationProof
 public import TNLean.PEPS.AreaLaw.AreaLawElementaryConstant
 public import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
@@ -2621,7 +2622,6 @@ public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudge
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedEnergy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpComparison
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpEnergy
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.StrongSelectedDensityPower
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.ActualCollarInformation
@@ -2637,7 +2637,6 @@ public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpCompa
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceTargetSharpMoments
 public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
 public import TNLean.PEPS.AreaLaw.FrustrationFreeAreaLaw
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps

@@ -558,7 +558,7 @@ noncomputable def heisenbergDualTensor (A : MPSTensor d D)
     (ρ : Matrix (Fin D) (Fin D) ℂ) : MPSTensor d D :=
   fun s => ((CFC.sqrt ρ)⁻¹ * A s * CFC.sqrt ρ)ᵀ
 
-private theorem cfc_sqrt_herm_inv_mul_self [NeZero D] {ρ : Matrix (Fin D) (Fin D) ℂ}
+private theorem cfc_sqrt_herm_inv_mul_self {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ρ.PosDef) :
     (CFC.sqrt ρ)ᴴ = CFC.sqrt ρ ∧
       (CFC.sqrt ρ)⁻¹ * CFC.sqrt ρ = 1 ∧

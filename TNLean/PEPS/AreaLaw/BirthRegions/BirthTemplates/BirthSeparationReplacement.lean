@@ -269,23 +269,4 @@ theorem repairBirth_separation {ι : Type*} (ξ : ι → Fin 2) (σ : RepairFanS
       mul_le_mul_of_nonneg_left hang hu0.le
     nlinarith only [hη4, hρ0, hout, hd, this]
 
-/-- **Birth separation of a replacement from its local comparison regions.**
-There is one fixed `c₁ > 0` with the following property. Let a replacement run
-`C` be born in the removal square of half-side `u ≥ 1` about `v`, and let `Y`
-be any set satisfying the two properties of a final actual region of an older
-or peer identifier of the same label: near the parent, in the open square of
-half-side `2u`, its rescaled points lie in the same-label bound; and it avoids
-the removal squares of the nine following marks `v + u q`, each of half-side
-`d(u)`. Then every point of the closed birth is at distance at least
-`c₁ u^ρ₀` from `Y`. One may take `c₁ = 1/28` (`repairBirth_separation`).
-Source: area-law Section 11, `geometry:birth-separation`, lines 573–659. -/
-theorem exists_repairBirth_separation :
-    ∃ c₁ > 0, ∀ {ι : Type*} (ξ : ι → Fin 2) (σ : RepairFanSlot → ι)
-      (C : RepairFanRun ξ σ) (v : ℝ × ℝ) {u : ℝ}, 1 ≤ u → ∀ Y : Set (ℝ × ℝ),
-      (∀ y ∈ Y, ‖y - v‖ < 2 * u → u⁻¹ • (y - v) ∈ repairSameLabelBound ξ σ C) →
-      (∀ y ∈ Y, ∀ p : Fin 3 × Fin 3, y ∉ repairSquare (v + u • repairChildOffset p) u) →
-      ∀ x ∈ (fun z ↦ v + u • z) '' repairNormRunRegion ξ σ C, ∀ y ∈ Y,
-        c₁ * u ^ (Exponents.rho : ℝ) ≤ ‖x - y‖ :=
-  ⟨birthSeparationConstant, birthSeparationConstant_pos, repairBirth_separation⟩
-
 end TNLean.PEPS.AreaLaw.Geometry

@@ -419,8 +419,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     Let $C_0,C_1,C_2$ be Hermitian operators supported on pairwise
     disjoint sets of sites, with positive on-site dimension. Write
     $z_j=\min\operatorname{spec}(C_j)$ and
-    $P_j=\mathbf{1}_{\{z_j\}}(C_j)$. Each $P_j$ has the same support
-    as $C_j$, has nonzero trace, and satisfies $(C_j-z_jI)P_j=0$.
+    $P_j=\mathbf{1}_{\{z_j\}}(C_j)$. Each $P_j$ is supported where $C_j$ is, has nonzero trace, and satisfies $(C_j-z_jI)P_j=0$.
     For operators on disjoint regions, nonzero individual traces imply
     a nonzero trace of their product. Consequently there is a unit vector
     $w$ such that $(C_j-z_jI)w=0$ for all three $j$.
@@ -509,7 +508,9 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     \leanok
     \uses{lem:aklv_constructed_regional_shifts,def:aklv_normalized_cut_blocks}
     Suppose $0\le h_i\le I$ and a unit vector $\Omega$ is a ground vector
-    of $H_0=\sum_i h_i$ at energy $E$. The constructed shifts give
+    of $H_0=\sum_i h_i$ at energy $E$. Let $z_0,z_1,z_2$ be the minima of
+    Lemma~\ref{lem:aklv_constructed_regional_shifts}, attained at one common unit
+    vector. They give
     $L,N,R\ge0$ in Definition~\ref{def:aklv_normalized_cut_blocks} and
     the shifted ground energy
     \begin{align}
@@ -545,8 +546,9 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     \begin{align}
         H_0-EI\ge g(I-|\Omega\rangle\langle\Omega|),\qquad 0<g\le1.
     \end{align}
-    For cut bonds $a+2<b$, the regional shifts are constructed from
-    the original interactions. Write $e=E-z_0-z_1-z_2$ and form the
+    For cut bonds $a+2<b$, let $z_0,z_1,z_2$ be the minima of the regional core
+    Hamiltonians, as in Lemma~\ref{lem:aklv_constructed_regional_shifts}, attained at
+    one common unit vector. Write $e=E-z_0-z_1-z_2$ and form the
     actual exterior clipping
     $K=\min(L,tI)+N+h_a+h_b+\min(R,tI)$.
     If $t\ge32768(6+g)/g^2$, then $0\le e\le6$ and there are a unit

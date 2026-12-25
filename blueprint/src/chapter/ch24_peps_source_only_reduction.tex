@@ -97,16 +97,16 @@ All registers are retained until the final partial trace, on arbitrary finite-di
 
 \begin{lemma}[Preservation of participating parties]
     \label{thm:peps_replacement_participants}
+        \lean{QuantumCircuit.Party.EffectCircuit.replacementLocationsEquiv}
+    \lean{QuantumCircuit.Party.EffectCircuit.participants_replacementLocationsEquiv}
     \lean{QuantumCircuit.Party.OriginalCircuit.card_participants_ne_one}
     \leanok
     \uses{def:peps_original_circuit}
-    The nonprivate gates of the original circuit correspond bijectively to the expanded gates of the replacement circuit, preserving each gate's participating party set.
+    The nonprivate gates of the original circuit correspond bijectively to the expanded gates of the replacement circuit, preserving each gate's participating party set. No nonprivate gate has exactly one participating party.
 \end{lemma}
 
 \begin{proof}\leanok
-    \lean{QuantumCircuit.Party.EffectCircuit.participants_replacementLocationsEquiv}
-    \lean{QuantumCircuit.Party.EffectCircuit.replacementLocationsEquiv}
-    \lean{QuantumCircuit.Party.SourceCircuit.numGates_ofLocalWord}
+        \lean{QuantumCircuit.Party.SourceCircuit.numGates_ofLocalWord}
     \lean{QuantumCircuit.Party.PartyCircuit.frameLocationsEquiv}
     \lean{QuantumCircuit.Party.PartyCircuit.participants_frameLocationsEquiv}
     By structural induction on the circuit, each nonprivate gate maps to a single replacement gate with identical participating parties, while private gates, auxiliary preparations, permutations, and spectator framings add no expanded gates.
@@ -196,6 +196,3 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     By Lemma~\ref{cor:peps_pair_effects_rescaling}, cyclic insertion averaging and rescaling by $(1+\delta)^{-1}<1$ keep the coefficient $\ell_1$-norm at most $S$ and expand each of the $K$ monomials into $m^r$ terms, where $\lceil x\rceil+1\le x+2$ gives (\ref{eq:peps_replacement_resource_bound}). Summing $\binom q2\le\binom b2$ over the $N$ gates bounds the total source slots by $N\binom b2$, and Lemma~\ref{thm:peps_replacement_participants} preserves each party's gate participation count.
 \end{proof}
 
-% These statements establish the effect-elimination part of the proof of
-% Theorem 5.2. They do not establish the subsequent sampling construction,
-% uniform polynomial bounds, or the full distributed density-compression theorem.

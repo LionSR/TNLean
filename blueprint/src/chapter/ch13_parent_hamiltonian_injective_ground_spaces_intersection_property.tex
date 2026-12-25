@@ -190,8 +190,10 @@ only through the choice of the matrices $R_j$ in the second one.
 
 \begin{proof}
     \leanok
-    The two forward-direction lemmas and
-    Lemma~\ref{thm:ground_space_intersection} establish both inclusions.
+    Fixing the first or the last physical index of a vector in $G_{L+1}(A)$
+    leaves a vector in $G_L(A)$, so
+    $G_{L+1}(A)\subseteq G_L^{\mathrm{left}}\cap G_L^{\mathrm{right}}$.
+    Lemma~\ref{thm:ground_space_intersection} is the reverse inclusion.
 \end{proof}
 
 \subsection{Unique ground state}
@@ -486,7 +488,7 @@ only through the choice of the matrices $R_j$ in the second one.
     \lean{MPSTensor.contiguous_mem_groundSpace_of_isNBlkInjective}
     \leanok
     \uses{thm:ground_space_extend_right_block_injective,def:l_blk_injective,rem:contiguous_window_operators}
-    Let $A$ be $L_0$-block-injective with $D \ge 1$ and $L_0 > 0$.
+    Let $A$ be $L_0$-block-injective with $L_0 > 0$.
     If an $N$-site state satisfies the ground-space constraint on every
     non-wrapping contiguous interval of length $L_0+1$, for every fixed choice
     of the complementary sites, with $N \ge L_0+1$, then it lies in $G_N(A)$.
@@ -578,7 +580,7 @@ only through the choice of the matrices $R_j$ in the second one.
     \lean{MPSTensor.chainGroundSpace_le_groundSpace_of_isNBlkInjective}
     \leanok
     \uses{lem:cyclic_window_range_antitonicity,thm:normal_open_chain_range_reduction}
-    Let $A$ be $L_0$-block-injective with $L_0>0$ and $D \ge 1$.
+    Let $A$ be $L_0$-block-injective with $L_0>0$.
     If an $N$-site periodic-chain state satisfies all cyclic ground-space
     constraints at some range $L_0+1\le L\le N$, then it lies in the
     open-chain ground space $G_N(A)$.

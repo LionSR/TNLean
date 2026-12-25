@@ -7,10 +7,6 @@ registers as free inputs. Exact sources internal to either side are
 prepared there, while gates wholly in the exterior retain their
 complete operators. We give the corresponding exact constructions.
 
-% These entries provide the gate data, selective preparation, and owner
-% identifications. The chronological partially expanded circuit and the
-% corrected-subset trace-norm estimate are separate obligations.
-
 \subsection{Finite gate expansions}
 
 \begin{definition}[A gate with common finite source positions]
@@ -209,7 +205,6 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     with weights $c_\xi$.
 \end{proof}
 
-
 \subsection{Preparing only the fixed sources}
 
 \begin{tntensors}
@@ -269,7 +264,6 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     positions $e\in E\setminus E_{\rm free}$ append the normalized preparation
     of $\eta_e$.
 \end{proof}
-
 
 \begin{lemma}[Two contractions independent of the free source vectors]
     \label{thm:peps_selective_partition}
@@ -389,7 +383,6 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     \end{align}
 \end{proof}
 
-
 \begin{lemma}[Restriction commutes with relabelling owners]
     \label{thm:peps_owner_selection_commutation}
     \lean{QuantumCircuit.Party.Word.partyOp_coarsen,
@@ -414,7 +407,6 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     if $p\in f^{-1}(B)$.
 \end{proof}
 
-
 \begin{lemma}[Evaluation under relabelling owners]
     \label{thm:peps_owner_evaluation_identification}
     \lean{QuantumCircuit.Party.Word.op_coarsen}
@@ -435,7 +427,6 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     $\Id$ under the memory identifications, so $W^fR_{f,a}=R_{f,b}W$ reduces to
     $\operatorname{eval}(W^f)=\operatorname{eval}(W)$.
 \end{proof}
-
 
 \begin{lemma}[The prepared operation reads only the incident labels]
     \label{thm:peps_incident_source_word_well_defined}

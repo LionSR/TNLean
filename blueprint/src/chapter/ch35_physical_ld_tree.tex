@@ -71,9 +71,10 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     recursively constructed space.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the interval length, as in
-    Lemma~\ref{lem:balanced_interval_invariant}, retaining that the cut of
-    a long interval is its midpoint.
+    Induct on the interval length. A short interval is a leaf. A long interval
+    $[p,r)$ is cut at $k=p+\lfloor(r-p)/2\rfloor$ by construction; $[p,k)$ and
+    $[k,r)$ are shorter, so the property holds for their spaces, and the
+    parent operation at $k$ preserves it.
 \end{proof}
 
 \begin{lemma}[The success probability of the per-interval target tree]

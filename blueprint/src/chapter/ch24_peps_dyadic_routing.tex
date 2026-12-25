@@ -3,7 +3,7 @@
 This section treats the routing step of~\cite[Lemma~8.2]{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{07-assembly.tex}, lines 102--177: the links of a finite tensor network
 whose parties sit at anchors of dyadic blocks are routed on the square grid with
-constant edge congestion, folded into the genuine $L\times L$ square, and the
+constant edge congestion, folded into the $L\times L$ square, and the
 routed network is contracted into a PEPS on that square. In~\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS},
 three properties of the party network (boundedly many parties per block,
 bounded degree, and link separation bounded by a fixed multiple of the endpoint
@@ -127,7 +127,7 @@ not assumed.
     and the large dots below are the anchors of scales $3$, $2$ and $1$, and
     every point is an anchor of scale $0$; the solid path is one routed link from $P=(2,2)$ to $Q=(7,5)$.
     The fold $f$ of Definition~\ref{def:peps_dyadic_fold} (dashed) maps $Q$ into
-    the genuine $L\times L$ square (shaded):
+    the $L\times L$ square (shaded):
     \begin{tnmath}
         \[ \graph[gap=1.4]{ : face, gray \face (-.4,-.4)..(4.4,4.4) \\ : point, size=.25 \at (x,y) \for x=0..7, y=0..7 \\ : point, size=.55 \at (x,y) \for x=1..7..2, y=1..7..2 \\
             : ring, size=.8 \at (x,y) \for x=2..6..4, y=2..6..4 \\ : node, sharp, size=.9 \at (4,4) \\ \wire (2,2), (7,2), (7,5) : green, heavy \\

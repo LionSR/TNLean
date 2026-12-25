@@ -38,7 +38,7 @@ open PhysicalSectorFactorization
 /-- A trace-preserving completely positive extension of conjugation by the
 adjoint of a sitewise physical isometry. -/
 noncomputable def sitewisePhysicalRecovery
-    (V : Matrix (Fin e) (Fin d) ℂ) (N : ℕ) [NeZero d] :
+    (V : Matrix (Fin e) (Fin d) ℂ) (N : ℕ) :
     Matrix (Fin N → Fin e) (Fin N → Fin e) ℂ →ₗ[ℂ]
       Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
   let W := (Matrix.piKronecker fun _ : Fin N ↦ V)
@@ -76,7 +76,7 @@ theorem sitewisePhysicalRecovery_isChannel
 sitewise isometry. -/
 theorem sitewisePhysicalRecovery_apply_singleKrausMap
     (V : Matrix (Fin e) (Fin d) ℂ) (hV : Vᴴ * V = 1) (N : ℕ)
-    [NeZero d] (X : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ) :
+    (X : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ) :
     sitewisePhysicalRecovery V N
         (singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) X) = X := by
   let W := (Matrix.piKronecker fun _ : Fin N ↦ V)

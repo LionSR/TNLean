@@ -70,21 +70,20 @@ single physical alphabet.
     can contribute, and the last row of the right factor is zero.
 \end{proof}
 
-\begin{lemma}[Injectivity under physical padding]
+\begin{lemma}[Normality under physical padding]
     \leanok
-    \label{thm:glm_triangular_padding_injectivity}
-    \lean{MPOTensor.isInjective_operatorPhysicalPadding,
-        MPOTensor.isInjective_statePhysicalPadding}
-    \uses{def:glm_triangular_padding,def:injective}
-    If the matrices $O^{ij}$ span the full virtual matrix algebra, then
-    the matrices $E(O)^{ij}$ do so. If the matrices $A^i$ span that algebra,
-    then the matrices $J(A)^{ij}$ do so.
+    \label{thm:glm_triangular_padding_normality}
+    \lean{MPOTensor.isNormal_operatorPhysicalPadding,
+        MPOTensor.isNormal_statePhysicalPadding}
+    \uses{def:glm_triangular_padding,def:normal}
+    If $O$ is normal on its doubled physical alphabet, then so is $E(O)$.
+    If $A$ is normal, then so is $J(A)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:glm_triangular_padding,def:injective}
-    Every original letter is a retained padded letter, so the original
-    matrix span is contained in the padded matrix span.
+    \uses{def:glm_triangular_padding,def:normal}
+    Every original letter is a retained padded letter, so at each length the
+    span of the original words is contained in the span of the padded words.
 \end{proof}
 
 \begin{lemma}[Padding exact decompositions]
@@ -140,19 +139,19 @@ single physical alphabet.
     \label{thm:glm_triangular_padding_gauge_separation}
     \lean{MPOTensor.not_gaugePhaseEquiv_operatorPhysicalPadding_statePhysicalPadding,
         MPOTensor.not_gaugePhaseEquiv_statePhysicalPadding_operatorPhysicalPadding}
-    \uses{def:glm_triangular_padding,def:gauge_phase_equiv,def:injective}
+    \uses{def:glm_triangular_padding,def:gauge_phase_equiv,def:normal}
     Let the common virtual dimension be $D>0$.
-    If $A$ is injective, no invertible $X$ and nonzero scalar $\zeta$
+    If $A$ is normal, no invertible $X$ and nonzero scalar $\zeta$
     satisfy $J(A)^{ij}=\zeta X E(O)^{ij}X^{-1}$ for every physical pair.
-    If $O$ is injective on its doubled physical alphabet, no such $X,\zeta$
+    If $O$ is normal on its doubled physical alphabet, no such $X,\zeta$
     satisfy $E(O)^{ij}=\zeta X J(A)^{ij}X^{-1}$ for every physical pair.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:glm_triangular_padding,def:injective}
+    \uses{def:glm_triangular_padding,def:normal}
     In the first direction, the last column gives $A^i=0$ for every $i$.
     In the second direction, the retained corner gives $O^{ij}=0$ for
-    every $i,j$. Each conclusion makes the target letter span zero,
-    contradicting injectivity since the identity matrix has a nonzero
+    every $i,j$. Each conclusion makes every word of positive length in the
+    target zero, contradicting normality since the identity matrix has a nonzero
     diagonal entry when $D>0$.
 \end{proof}

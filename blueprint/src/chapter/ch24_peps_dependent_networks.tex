@@ -91,6 +91,29 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     \end{tnmath}
 \end{definition}
 
+\begin{lemma}[Moving matrices from the sites to the bonds]%
+    \label{lem:peps_dependent_endpoint_matrix}
+    \lean{TNLean.Network.DependentBondNetwork.network_endpointMatrix}
+    \leanok
+    \uses{def:peps_dependent_network}
+    Let $M_p\in\operatorname{Mat}_{X_e}(\C)$ be a matrix for every incidence
+    $p=(e,\epsilon)$, and put
+    $A_v^M(\eta,s)=\sum_{\zeta\in\mathcal X_v}
+        \bigl(\prod_{p\in I_v}M_p(\eta_p,\zeta_p)\bigr)A_v(\zeta,s)$. Then
+    \begin{align}
+        \mathcal N_{A^M}(B)=\mathcal N_A(B^M),\qquad
+        B^M_e=M_{e,+}^{T}B_eM_{e,-}.
+        \label{eq:peps_dependent_endpoint_matrix}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_dependent_incidence_sums}
+    Expand the product over sites, exchange the two sums, and regroup the
+    factors $M_p$ by bonds. For fixed $\zeta$ the sum over the outer labels
+    factors by~(\ref{eq:peps_dependent_incidence_sum}), and its factor at $e$ is
+    the entry of $M_{e,+}^{T}B_eM_{e,-}$.
+\end{proof}
+
 \begin{definition}[The full cut range]%
     \label{def:peps_dependent_cut}
     \lean{TNLean.Network.DependentBondNetwork.CutEndpoint,

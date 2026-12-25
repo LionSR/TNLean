@@ -11,10 +11,9 @@ points and assign to each point its smallest incident cell side; see
 \end{tntensors}
 
 % Source: 10-geometry.tex, geometry:belt-count, lines 220--233;
-% initial marks, lines 325--330; geometry:total-repairs, lines 668--692.
-% Only the zero-polynomial summation for initial cells and marks is proved
-% here. Point separation is the first assertion of geometry:initial-stars,
-% lines 325--339, with its proof at lines 352--359. Repairs remain separate.
+% initial marks, lines 325--330.
+% Point separation is the first assertion of geometry:initial-stars,
+% lines 325--339, with its proof at lines 352--359.
 
 \begin{lemma}[Sparse shifts with finite support]
     \label{thm:area_law_finite_sparse_belt_family}
@@ -47,17 +46,15 @@ points and assign to each point its smallest incident cell side; see
     \uses{def:area_law_belt_marks,def:area_law_belt_cells,def:area_law_fine_layer_indices,def:area_law_fine_belt_scales}
     There is a positive constant $B$ such that, for every finite domain,
     cut, origin, nonnegative integer $C_0$ and lower index $k_0$, one can
-    choose the residues from the preceding theorem and a finite set $M$
-    of marks with
+    choose residues as in Lemma~\ref{thm:area_law_finite_sparse_belt_family} and a
+    finite set $M$ of marks with
     \begin{align}
         x\in M
             & \quad\Longleftrightarrow\quad
         \exists k\ge k_0,\ x\in M_{\ell_k}(F_k),   \\
         |M| & \le B(2C_0+1)^2|\partial_\Lambda A|.
     \end{align}
-    The chosen residues retain their per-layer cell estimate and finite
-    support. The constant $B$ precedes all the geometric data; the
-    support cutoff may depend on those data.
+
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_finite_sparse_belt_family,thm:area_law_belt_mark_count,thm:area_law_polynomial_finite_sums}
@@ -73,7 +70,7 @@ points and assign to each point its smallest incident cell side; see
         \sum_{k\in H}2^{-\delta_0 k/2}
         \le B(2C_0+1)^2|\partial_\Lambda A|,
     \end{align}
-    where $H$ is the finite retained support.
+    where $H=\{k\ge k_0:F_k\ne\varnothing\}$.
 \end{proof}
 
 

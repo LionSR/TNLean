@@ -356,7 +356,8 @@ open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder
 namespace TNLean.MPS.AreaLaw
 
 /-- The initial state is an actual normalized polynomial image of a product
-vector for the clipped target. AKLV, arXiv:1301.1162v1, lines 1016--1024.
+vector for the clipped target, the ground vector of the clipped Hamiltonian with gap at least
+`9g/10`. AKLV, arXiv:1301.1162v1, lines 1016--1024.
 The product overlap is with the clipped target, as in `Initialization`. -/
 def IsAKLVSequenceInitialization {L q : ℕ} (a s : ℕ)
     (Φ : ManyBody.BondInteraction L q)
@@ -368,6 +369,8 @@ def IsAKLVSequenceInitialization {L q : ℕ} (a s : ℕ)
       (vL : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 (a + s / 2))) → ℂ)
       (vR : ((v : {v : Fin L // v ∉ interval L 0 (a + s / 2)}) → Fin q) → ℂ),
     ‖φ‖ = 1 ∧ toEuclideanLin B φ = (E : ℂ) • φ ∧
+    (B - (E : ℂ) • 1 - ((9 * g / 10 : ℝ) : ℂ) •
+      (1 - vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).PosSemidef ∧
     ‖φ - Ω‖ ^ 2 ≤ Real.exp (-aklvLogarithmicThreshold g / 16) / 100 ∧
     p.natDegree = s ^ 2 ∧ p.eval E = 1 ∧ ‖χ‖ = 1 ∧
     ManyBody.cutVector (interval L 0 (a + s / 2)) χ =
@@ -413,12 +416,12 @@ theorem exists_aklv_physical_changing_target_sequence :
   obtain ⟨hq, hg1, hs, hlogD, e, E0, E, φ, p, hregional, hEeq, hE0, hE6, h⟩ :=
     hinit L q a Φ mu g Ω h0 h1 hΩ hground hgap hg hexcited ha
   extract_lets B K at h
-  obtain ⟨-, -, -, hφ, heigen, -, hclose, hdegree, hpE, hfix, -, χ, vL, vR, c, hχ, hproduct, -,
-    hKχ, hc, h⟩ := h
+  obtain ⟨-, -, -, hφ, heigen, hprojector, hclose, hdegree, hpE, hfix, -,
+    χ, vL, vR, c, hχ, hproduct, -, hKχ, hc, h⟩ := h
   extract_lets ψ0 at h
   obtain ⟨hψunit, hψrank, -, hψΩ⟩ := h
   have hinitRelation : IsAKLVSequenceInitialization a s Φ e g Ω ψ0 :=
-    ⟨E, φ, χ, p, c, vL, vR, hφ, heigen, hclose, hdegree,
+    ⟨E, φ, χ, p, c, vL, vR, hφ, heigen, hprojector, hclose, hdegree,
       hpE, hχ, hproduct, hfix, hKχ, hc, rfl⟩
   let State (i : ℕ) := {x : EuclideanSpace ℂ (Fin L → Fin q) //
     ‖x‖ = 1 ∧ ‖x - Ω‖ ^ 2 ≤ aklvSequenceWeight i / 16 ∧

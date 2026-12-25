@@ -90,7 +90,7 @@ theorem exists_entropy_le_of_overlap_schmidtRank_mixture_source (R : ℕ) :
       one_pow, sub_self, Real.log_zero, zero_add]
     linarith only [hk0, hξ0]
   · refine entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hq hΩ j hξ hC₁
-      (fun m ↦ ?_) hk w ψ hw hrank hnorm hP hPdef
+      (fun m _ ↦ ?_) hk w ψ hw hrank hnorm hP hPdef
     obtain ⟨OB, OL, OR, hFm⟩ := hF' m
     exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos hs0 3).le)
@@ -149,7 +149,7 @@ theorem exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_source (R : ℕ) :
       div_nonpos_of_nonpos_of_nonneg hlog (by linarith only [hα1])
     linarith only [hk0, h2]
   · exact renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hq hΩ j hξ hC₁
-      hα0 hα1 hconv (fun m ↦ by
+      hα0 hα1 hconv (fun m _ ↦ by
         obtain ⟨OB, OL, OR, hFm⟩ := hF' m
         exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos hs0 3).le)
@@ -189,7 +189,7 @@ namespace Hastings
 `docs/paper-gaps/hastings07_relent_constants.tex`.
 Hastings, arXiv:0705.2024v4, eq. `relent`, lines 234–242 and 413–503. -/
 theorem exists_relent_of_isGapped_source (R : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
       ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R) (_ : ∀ X, (h.term X).IsHermitian)
           (_ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ}
       {Ω : EuclideanSpace ℂ (Fin L → Fin q)}, ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ ΔE →
@@ -210,7 +210,7 @@ theorem exists_relent_of_isGapped_source (R : ℕ) :
             (2 * (K * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) ^ 3)) +
             relentConst := by
   obtain ⟨K₀, hK₀, hF⟩ := exists_projectorFactorization_source R
-  refine ⟨K₀ + 1, add_nonneg hK₀ zero_le_one, ?_⟩
+  refine ⟨K₀ + 1, le_add_of_nonneg_left hK₀, ?_⟩
   intro J ΔE hJ hΔ L q _ h hh hhJ E₀ Ω hΩ hgap hspan c l hcl hS
   have hζ8 : 80 ≤ (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) := le_max_right _ _
   have hF' := hF hJ hΔ h hh hhJ hΩ hgap hspan c

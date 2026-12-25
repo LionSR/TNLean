@@ -53,8 +53,11 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     $\operatorname{Re}\langle x,\widetilde Hx\rangle\ge\gamma/(3(\gamma+4))$.
 \end{lemma}
 \begin{proof}\leanok
-    The proof of Lemma~\ref{lem:alvv_ff_chain_comparison} uses only that the
-    collapsed sets lie in one parity class each.
+    Bonds of one parity commute, so the even and the odd bond terms form two
+    commuting families, whichever subsets $E$ and $O$ are collapsed. Each term
+    fails to commute with at most two others
+    (Lemma~\ref{lem:alvv_ff_chain_degree}), and
+    Lemma~\ref{thm:alvv_ff_collapsed_gap} with $g=2$ gives the bound.
 \end{proof}
 
 \begin{definition}[The three-region replacement]

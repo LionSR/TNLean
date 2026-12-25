@@ -1008,12 +1008,13 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$, that is, $T$ above $e$.
     \label{def:mpug_domain_wall_half_chain}
     \lean{MPOTensor.openMPV, MPOTensor.halfSplit, MPOTensor.halfConfig,
         MPOTensor.ofFn_halfConfig, MPOTensor.halfConfig_eq_halfConfig,
+        MPOTensor.halfConfig_halfSplit,
         MPOTensor.openMPV_halfConfig, MPOTensor.leftHalfKernel,
         MPOTensor.leftHalfOperator, MPOTensor.leftHalfOperator_congr_right,
         MPOTensor.rightHalfKernel, MPOTensor.rightHalfOperator,
         MPOTensor.leftHalfOperator_mulVec_halfConfig,
         MPOTensor.leftHalfOperator_mulVec_entry, MPOTensor.cutConfig,
-        MPOTensor.ofFn_cutConfig, MPOTensor.physAct_cutConfig,
+        MPOTensor.ofFn_cutConfig, MPOTensor.physAct_halfSplit,
         MPOTensor.glueHalfOperators,
         MPOTensor.GroupFamily.BlockActionData.wallHalfChain}
     \leanok
@@ -1146,6 +1147,105 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$, that is, $T$ above $e$.
     by term.
 \end{proof}
 
+\begin{definition}[Absorbing right factors]
+    \label{def:mpug_absorbing_right_factor}
+    \lean{MPOTensor.GroupFamily.BlockActionData.Absorbs,
+        MPOTensor.GroupFamily.BlockActionData.actTail,
+        MPOTensor.GroupFamily.BlockActionData.wallTail}
+    \leanok
+    \uses{def:mpug_domain_wall_half_chain}
+    Let $R$ assign to every word $\nu$ a matrix $R(\nu)$ with $D_x$ rows. It
+    absorbs $A_x$ from length $N$ on if
+    $R(\mu\nu)=A_x^{\mu}R(\nu)$ for all words $\mu$ and all $\nu$ with
+    $|\nu|\ge N$. For $y=g\cdot x$ put
+    $(\mathcal V_{g,x}R)(\nu)=V_{g,x}(O_g\cdot R)(\nu)$, where
+    $(O_g\cdot R)(\nu)=\sum_{\nu'}O_g^{\nu,\nu'}\otimes R(\nu')$. For
+    $R(\nu)=A_x^{\nu}$ this is $R_1(\nu)=V_{g,x}(O_g\cdot A_x)^{\nu}$.
+\end{definition}
+
+\begin{lemma}[Half-chain operators on states with an absorbing right factor]
+    \label{lem:mpug_half_chain_right_factor}
+    \lean{MPOTensor.GroupFamily.BlockActionData.Absorbs.physAct,
+        MPOTensor.GroupFamily.BlockActionData.Absorbs.actTail,
+        MPOTensor.GroupFamily.BlockActionData.Absorbs.apply_halfConfig,
+        MPOTensor.GroupFamily.BlockActionData.absorbs_wallTail,
+        MPOTensor.GroupFamily.BlockActionData.leftHalfOperator_mulVec_actTail,
+        MPOTensor.GroupFamily.BlockActionData.leftHalfOperator_mulVec_openMPV,
+        MPOTensor.GroupFamily.BlockActionData.leftHalfOperator_mul_mulVec_openMPV}
+    \leanok
+    \uses{def:mpug_absorbing_right_factor}
+    Let $y=g\cdot x$ and let the left endpoint satisfy
+    $E\cdot A_x=e_1V_{g,x}$.
+    \begin{enumerate}
+        \item If $R$ absorbs $A_x$ from length $N$ on, then
+              $\mathcal V_{g,x}R$ absorbs $A_y$ from length $D_gD_x+N$ on. In
+              particular $R_1$ absorbs $A_y$ from length $D_gD_x$ on.
+        \item If a state has the components $(Y(p)A_x^aR(\mu))_{\alpha,\beta}$
+              on $(p,a,\mu)$, split at site $k$, then $O^{[k]}_b$ maps it to
+              the state with components
+              $(Y(p)e_1^a(\mathcal V_{g,x}R)(\mu))_{\alpha,(b,\beta)}$.
+        \item Let $z=g\cdot y$ and $E\cdot A_y=e_2V_{g,y}$. For $j<i$ and
+              $|\nu|\ge D_gD_x$,
+              \begin{align}
+                  \bigl(O^{[i]}_{b_1}O^{[j]}_{b_2}
+                  \ket{\psi_{A_x}}_{\alpha,\beta}\bigr)_{(p,a,\mu,b,\nu)}
+                   & =\bigl(A_x^pe_1^aA_y^{\mu}e_2^b
+                  (\mathcal V_{g,y}R_1)(\nu)\bigr)_{\alpha,(b_1,(b_2,\beta))}.
+                  \label{eq:mpug_ordered_half_chain_action}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_domain_wall_half_chain_gluing}
+    If $R$ absorbs $A_x$, then
+    $(O_g\cdot R)(\mu\nu)=(O_g\cdot A_x)^{\mu}(O_g\cdot R)(\nu)$ for
+    $|\nu|\ge N$. Write $\nu=\nu_1\nu_2$ with $|\nu_2|=N$ and
+    $|\nu_1|\ge D_gD_x$. By (\ref{eq:mpug_right_buffer_absorption}),
+    $V_{g,x}(O_g\cdot A_x)^{\mu\nu_1}=A_y^{\mu}V_{g,x}(O_g\cdot A_x)^{\nu_1}$,
+    which is the first claim. The second is the definition of $O^{[k]}_b$ and
+    $E\cdot A_x=e_1V_{g,x}$. For the third, the state
+    $O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}$ has the right factor $R_1$
+    after site $j$. It absorbs $A_y$, so the state also has components
+    $A_x^pe_1^aA_y^{\mu}A_y^bR_1(\nu)$, and the second claim applies at $i$.
+\end{proof}
+
+\begin{lemma}[The local action with an open right end]
+    \label{lem:mpug_domain_wall_action_open_end}
+    \lean{MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.exists_mul_evalWord_eq}
+    \leanok
+    \uses{def:mpug_domain_wall_action}
+    If $g$ carries the domain wall $e$ between $x$ and $y$ to $e'$ with phase
+    $c$, then for all sufficiently long words $\mathbf u,\mathbf v$
+    \begin{align}
+        V_{g,x}(O_g\cdot A_x)^{\mathbf u}(O_g\cdot e)^i
+        (O_g\cdot A_y)^{\mathbf v}
+         & =c\,A_{gx}^{\mathbf u}{e'}^iV_{g,y}(O_g\cdot A_y)^{\mathbf v}.
+        \label{eq:mpug_domain_wall_action_open_end}
+    \end{align}
+    In a picture,
+    \begin{tnmath}
+        \[ \tn{ V_{g,x} & O_g : physical[heavy], up=\mathbf u & O_g : up=i & O_g : physical[heavy], up=\mathbf v \\ & A_x : physical[heavy] & e & A_y : physical[heavy] }
+            = c\, \tn{ A_{gx} : mid, physical[heavy], up=\mathbf u & e' : mid, up=i & V_{g,y} & O_g : physical[heavy], up=\mathbf v \\ & & & A_y : physical[heavy] }. \]
+    \end{tnmath}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_domain_wall_half_chain_gluing,thm:mps_reduction_exterior_buffer,thm:mps_reduction_residual_dimension_bound}
+    Split $\mathbf v=\mathbf p\mathbf w\mathbf q$ with $\mathbf p,\mathbf q$
+    long and $\mathbf w\neq\emptyset$. By
+    Lemma~\ref{thm:mps_reduction_residual_dimension_bound} and
+    Lemma~\ref{thm:mps_reduction_exterior_buffer},
+    $(O_g\cdot A_y)^{\mathbf v}=(O_g\cdot A_y)^{\mathbf p}W_{g,y}
+        A_{gy}^{\mathbf w}V_{g,y}(O_g\cdot A_y)^{\mathbf q}$. The local action
+    across $(\mathbf u,i,\mathbf p)$ turns the left-hand side into
+    \begin{tnmath}
+        \[ \tn{ V_{g,x} & O_g : physical[heavy], up=\mathbf u & O_g : up=i & O_g : physical[heavy], up=\mathbf p & W_{g,y} & A_{gy} : mid, physical[heavy], up=\mathbf w & V_{g,y} & O_g : physical[heavy], up=\mathbf q \\ & A_x : physical[heavy] & e & A_y : physical[heavy] & & & & A_y : physical[heavy] }
+            = c\, \tn{ A_{gx} : mid, physical[heavy], up=\mathbf u & e' : mid, up=i & A_{gy} : mid, physical[heavy], up=\mathbf{pw} & V_{g,y} & O_g : physical[heavy], up=\mathbf q \\ & & & & A_y : physical[heavy] }, \]
+    \end{tnmath}
+    which is the right-hand side by (\ref{eq:mpug_right_buffer_absorption}).
+\end{proof}
+
 \begin{theorem}[Open-leg exchange of half-chain domain-wall operators]
     \label{thm:mpug_domain_wall_half_chain_exchange}
     \lean{MPOTensor.GroupFamily.BlockActionData.leftHalfOperator_mul_leftHalfOperator_mulVec_openMPV,
@@ -1182,45 +1282,26 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$, that is, $T$ above $e$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:mpug_domain_wall_half_chain_gluing,thm:mps_reduction_exterior_buffer,thm:mps_reduction_residual_dimension_bound,thm:mpug_domain_wall_string_creation}
-    Let $N_x=D_g D_x$, $N_y=D_g D_y$, $M=N_1+N_y$ (where $N_1$ is the buffer
-    of the local action on $e_1$), and $N=2M+1+N_x$. Split the region after
-    $i$ into a segment $\nu_1$ of length $r_1>2M$ and a boundary tail $\nu_2$
-    of length $N_x$, and set $R_1(\nu_2)=V_{g,x}(O_g\cdot A_x)^{\nu_2}$.
-    Applying (\ref{eq:mpug_single_half_chain_action}) to the inner operator on
-    each side and then evaluating the outer operator on the split
-    configuration $(p,a,\mu,b,\nu_1,\nu_2)$ gives, at virtual boundary
-    $(\alpha,(b_1,(b_2,\beta)))$,
+    \uses{lem:mpug_domain_wall_half_chain_gluing,lem:mpug_half_chain_right_factor,lem:mpug_domain_wall_action_open_end,thm:mpug_domain_wall_string_creation}
+    Take $N$ larger than $D_gD_x$ plus the buffer of
+    Lemma~\ref{lem:mpug_domain_wall_action_open_end} for $e_1$, and write the
+    region after $i$ as $\nu=\nu_1\nu_2$ with $|\nu_2|=D_gD_x$. Applying
+    $O^{[i]}_{b_2}$ and then $O^{[j]}_{b_1}$ gives,
+    at $(p,a,\mu,b,\nu)$,
     \begin{tnmath}
-        \begin{gather*}
-            O^{[j]}_{b_1}O^{[i]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}
+        \[ O^{[j]}_{b_1}O^{[i]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}
             = \tn{ A_x : mid, physical[heavy], up=p, left=\alpha & e_1 : mid, up=a & V_{g,x} & O_g : physical[heavy], up=\mu & O_g : up=b & O_g : physical[heavy], up=\nu_1 & - & O_g : physical[heavy], up=\nu_2, right=b_1 \\
                 & & & A_x : physical[heavy] & e_1 & A_y : physical[heavy] & V_{g,x} & O_g : physical[heavy], right=b_2 \\
-                & & & & & & & A_x : physical[heavy], right=\beta }, \\
-            O^{[i]}_{b_1}O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}
-            = \tn{ A_x : mid, physical[heavy], up=p, left=\alpha & e_1 : mid, up=a & A_y : mid, physical[heavy], up=\mu & e_2 : mid, up=b & V_{g,y} & O_g : physical[heavy], up=\nu_1 & - & O_g : physical[heavy], up=\nu_2, right=b_1 \\
-                & & & & & A_y : physical[heavy] & V_{g,x} & O_g : physical[heavy], right=b_2 \\
-                & & & & & & & A_x : physical[heavy], right=\beta }.
-        \end{gather*}
+                & & & & & & & A_x : physical[heavy], right=\beta }. \]
     \end{tnmath}
-    Split $\nu_1=p_r c_r q_r$ with $|p_r|=|q_r|=M$ and $c_r\neq\emptyset$.
-    By Lemma~\ref{thm:mps_reduction_residual_dimension_bound} and
-    Lemma~\ref{thm:mps_reduction_exterior_buffer},
-    $(O_g\cdot A_y)^{\nu_1}=(O_g\cdot A_y)^{p_r}W_{g,y}A_z^{c_r}V_{g,y}
-        (O_g\cdot A_y)^{q_r}$; substituting this into the first display and
-    applying the local action on $e_1$ across $(\mu,b,p_r)$ reduces its inner
-    factor to
-    $c\,A_y^\mu e_2^b A_z^{p_r c_r}V_{g,y}(O_g\cdot A_y)^{q_r}$:
+    By (\ref{eq:mpug_domain_wall_action_open_end}) this is $c$ times
     \begin{tnmath}
-        \begin{gather*}
-            \tn{ V_{g,x} & O_g : physical[heavy], up=\mu & O_g : up=b & O_g : physical[heavy], up=p_rc_rq_r \\ & A_x : physical[heavy] & e_1 & A_y : physical[heavy] }
-            = \tn{ V_{g,x} & O_g : physical[heavy], up=\mu & O_g : up=b & O_g : physical[heavy], up=p_r & W_{g,y} & A_z : mid, physical[heavy], up=c_r & V_{g,y} & O_g : physical[heavy], up=q_r \\ & A_x : physical[heavy] & e_1 & A_y : physical[heavy] & & & & A_y : physical[heavy] } \\
-            = c\, \tn{ A_y : mid, physical[heavy], up=\mu & e_2 : mid, up=b & A_z : mid, physical[heavy], up=p_rc_r & V_{g,y} & O_g : physical[heavy], up=q_r \\ & & & & A_y : physical[heavy] }.
-        \end{gather*}
+        \[ \tn{ A_x : mid, physical[heavy], up=p, left=\alpha & e_1 : mid, up=a & A_y : mid, physical[heavy], up=\mu & e_2 : mid, up=b & V_{g,y} & O_g : physical[heavy], up=\nu_1 & - & O_g : physical[heavy], up=\nu_2, right=b_1 \\
+                & & & & & A_y : physical[heavy] & V_{g,x} & O_g : physical[heavy], right=b_2 \\
+                & & & & & & & A_x : physical[heavy], right=\beta }, \]
     \end{tnmath}
-    In the second display, (\ref{eq:mpug_right_buffer_absorption}) gives
-    $V_{g,y}(O_g\cdot A_y)^{p_r c_r q_r}=A_z^{p_r c_r}V_{g,y}(O_g\cdot A_y)^{q_r}$,
-    so both sides match with the common tail $(O_g\cdot R_1)(\nu_2)$ up to $c$.
+    the component (\ref{eq:mpug_ordered_half_chain_action}) of
+    $O^{[i]}_{b_1}O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}$.
     Specializing $E$ via Lemma~\ref{thm:mpug_domain_wall_string_creation}
     gives the two-block relations on $\ket{\psi_A}_{\alpha,\beta}$ and
     $\ket{\psi_B}_{\alpha,\beta}$, and
@@ -1261,23 +1342,23 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$, that is, $T$ above $e$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_domain_wall_half_chain_exchange,lem:mpug_domain_wall_half_chain_gluing,thm:mpug_domain_wall_pair,thm:mps_reduction_exterior_buffer,thm:mps_reduction_residual_dimension_bound}
+    \uses{thm:mpug_domain_wall_half_chain_exchange,lem:mpug_half_chain_right_factor,lem:mpug_domain_wall_action_open_end}
     The first equality applies Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange}
     to the inner pair $O^{[j]}_{b_2}O^{[i]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$.
-    For the second equality, peel two right-cut tails of widths $N_x=D_g D_x$
-    and $N_y=D_g D_y$ using (\ref{eq:mpug_right_buffer_absorption}), leaving a
-    segment $\nu_1=p_r c_r q_r$ of length $>2(N_{\mathrm{pair}}+D_g D_z)$
-    after site $i$ and a common tail $R_2(\nu_2,\nu_3)$. Expanding
-    $(O_g\cdot A_z)^{\nu_1}$ by Lemma~\ref{thm:mps_reduction_exterior_buffer}
-    and applying Lemma~\ref{thm:mpug_domain_wall_pair} to the pair of walls
-    $(e_1,e_2)$ at $(j,i)$ gives
+    For the second equality, let $R_2=\mathcal V_{g,y}R_1$, which absorbs
+    $A_z$. By (\ref{eq:mpug_ordered_half_chain_action}) the state
+    $O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$ has walls $e_1$
+    at $j$ and $e_2$ at $i$ and right factor $R_2$. Applying $O^{[k]}_{b_3}$
+    and then (\ref{eq:mpug_domain_wall_action_open_end}) first to $e_1$ and
+    then to $e_2$ gives
     \begin{align}
         O^{[k]}_{b_3}O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
          & =(c_1c_2)\,O^{[i]}_{b_3}O^{[j]}_{b_2}O^{[k]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta},
         \notag
     \end{align}
-    where the right-hand side is evaluated by three applications of
-    (\ref{eq:mpug_right_buffer_absorption}) with no wall crossing. By
+    where the right-hand side is evaluated by
+    Lemma~\ref{lem:mpug_half_chain_right_factor}, each operator acting to the
+    right of the walls created before it. By
     Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange} on the inner pair
     $(k,j)$, $O^{[k]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
         =c_1\,O^{[j]}_{b_2}O^{[k]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$, so

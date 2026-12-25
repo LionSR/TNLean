@@ -55,7 +55,7 @@ cyclic-local part of the proof of PGVWC07, Theorem 12, before the
 periodic-boundary comparison. -/
 theorem chainGroundSpace_le_of_local_le_restriction_intersection_submodules [Finite α]
     (A : MPTensor α (Fin D)) (S : (M : ℕ) → Submodule ℂ (NSiteSpace α M))
-    {L N : ℕ} (hL : 0 < L) (hLN : L ≤ N) [Nonempty α]
+    {L N : ℕ} (hL : 0 < L) (hLN : L ≤ N)
     (hlocal : groundSpace A L ≤ S L)
     (hstep : ∀ M : ℕ, L ≤ M →
       ((⨅ b : α, (S M).comap (restrictLastₗ b)) ⊓

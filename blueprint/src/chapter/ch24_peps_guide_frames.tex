@@ -117,8 +117,7 @@ outer sample.
     Two patch families $(P_c)_{c\in V}$ and $(P'_c)_{c\in V}$ on the same finite set $V$ of hole centers give equal
     guide frames if $P_c=P'_c$ for every $c\in V$ and each family has
     pairwise disjoint outer physical samples. In particular, equal sets $V=V'$ of
-    centers and equal patch functions $P=P'$ give equal guide frames, with the same
-    remaining data, regardless of the chosen disjointness proofs.
+    centers and equal patch functions $P=P'$ give equal guide frames.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -229,7 +228,7 @@ outer sample.
     A site $x$ lies in a sampled square $Q^\pm(c,h)$ if and only if $p_x\in Q^\pm(c,h)$, and by Lemma~\ref{lem:peps_guide_frame_tags} matching incident labels on $V_{\rm unt}$ give matching canonical tag holders, so (i)--(v) imply conditions (1)--(4) of Definition~\ref{def:peps_frame_rewrite_data}. While Definition~\ref{def:peps_frame_rewrite_data} lists $V_{\rm unt}$ first and Definition~\ref{def:peps_guide_frame} orders $V_{\rm unt}\cup V_{\rm old}$ and $V_{\rm unt}\cup V_{\rm new}$ in a fixed center order, the two listings are intertwined by tag-register permutations that preserve norms and carry one reference vector to the other; composing with Lemma~\ref{thm:peps_frame_small_rewrite_gate_sources} yields the circuit.
 \end{proof}
 
-\begin{lemma}[Patch data of a supplied patch]
+\begin{lemma}[Tags and projector error of an adaptive patch]
     \label{lem:peps_guide_frame_patch_data}
     \lean{TNLean.PEPS.EncodedFrame.IsSuppliedPatch,
         TNLean.PEPS.EncodedFrame.IsSuppliedPatch.norm_toEuclideanLin_proj_sub_le,
@@ -237,7 +236,7 @@ outer sample.
         TNLean.PEPS.EncodedFrame.IsSuppliedPatch.nonempty_tag}
     \leanok
     \uses{lem:peps_adaptive_patch_supply}
-    Let $\lVert\Omega\rVert=1$ and $L\ge2$, and let a patch be supplied by Lemma~\ref{lem:peps_adaptive_patch_supply} at test exponent $p=60$ with constants
+    Let $\lVert\Omega\rVert=1$ and $L\ge2$, and take a patch of Lemma~\ref{lem:peps_adaptive_patch_supply} at test exponent $p=60$ with constants
     $C,c$, as at \cite[Section~7]{OpenAI2026PolynomialPEPS},
     \texttt{06-geometry.tex}, lines 109--118. For integers $C'\ge\max\{1,C\}$ and
     $c'\ge c$, the patch has at most $C'L^{c'}$ tags, projector error at most $L^{-60}$ on $\Omega$, and at least one tag.
@@ -281,7 +280,7 @@ outer sample.
               $2t+6r+3u<n$.
     \end{enumerate}
     In each case the two-owner condition for footprints of
-    radius $2u$ is assumed as a hypothesis (supplied for readings by Section~\ref{sec:peps_dyadic_geometry} with $2u=\nu n$). In item~1 the rewrite is a circuit as in
+    radius $2u$ is assumed; Section~\ref{sec:peps_dyadic_geometry} proves it for readings, with $2u=\nu n$. In item~1 the rewrite is a circuit as in
     Lemma~\ref{thm:peps_guide_frame_rewrite} between the frames with holes at
     the true vertices, involving at most $18$ parties.
     In item~1, with $n=8$, $r=\frac12$ and $u=1$, the outer squares of the affected holes are red and those of possible untouched holes gray. The
@@ -548,7 +547,7 @@ outer sample.
     \leanok
     \uses{lem:peps_guide_frame_patch_data}
     Assume the adaptive patch constraint (Definition~\ref{def:peps_adaptive_patch_constraint}) at test exponent $p=60$ on the sheet,
-    let $\rho(z)\in(0,B_0\log L]$ be a radius for every center $z$, and take at $z$ the supplied patch of
+    let $\rho(z)\in(0,B_0\log L]$ be a radius for every center $z$, and take at $z$ the patch of
     Lemma~\ref{lem:peps_adaptive_patch_supply} with center $z$ and radius $\rho(z)$. This patch depends only on $z$ and $\rho(z)$.
     If $\lVert\Omega\rVert=1$ and $L\ge2$, then for all integers $C'\ge\max(1,C)$ and $c'\ge c$ every patch of the family has at most
     $C'L^{c'}$ tags, projector error at most $L^{-60}$ on $\Omega$, and at least one tag. These are the bounds on the hole patches and
@@ -558,7 +557,7 @@ outer sample.
 
 \begin{proof}\leanok
     \uses{lem:peps_guide_frame_patch_data,lem:peps_adaptive_patch_supply}
-    By Lemma~\ref{lem:peps_adaptive_patch_supply}, the supplied patch at $(z,u)$ depends only on $(z,u)$. The bounds are those of
+    By Lemma~\ref{lem:peps_adaptive_patch_supply}, the patch at $(z,u)$ depends only on $(z,u)$. The bounds are those of
     Lemma~\ref{lem:peps_guide_frame_patch_data} at each center.
 \end{proof}
 
@@ -588,9 +587,8 @@ outer sample.
     the two-owner conditions for footprints of radius $2u=\nu n$ assumed in
     Lemma~\ref{thm:peps_guide_frame_rewrite_events} hold, and the direct repainting of
     the block is one gate as there, with this $b$ and at most $2b$ pair sources in
-    each monomial. The remaining hypotheses of that theorem on the input vector,
-    true-vertex sets, disjoint holes and patch data are retained; no further geometric
-    condition is imposed (lines 507--527 and 574--583).
+    each monomial. The input vector,
+    the true-vertex sets, the disjoint holes and the patches are as in that lemma (lines 507--527 and 574--583).
 \end{lemma}
 
 \begin{proof}\leanok

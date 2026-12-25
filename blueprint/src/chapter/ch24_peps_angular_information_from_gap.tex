@@ -32,8 +32,8 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
     Fix $q,R\in\mathbb N$ with $q\ge1$, $J\ge0$, $\Delta>0$, and $c>0$. Then $C_{\rm cell}(q,R,J,\Delta,c)>0$ and $K_{\rm cell}(q,R,J,\Delta,c)>0$, and Lemma~\ref{thm:peps_cell_conditional_information_of_collar_explicit} holds with these constants for every range-$R$ Hamiltonian with interaction bound $J$ on a finite integer domain and every unit ground vector with full-system gap $\Delta$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_collar_closed,thm:peps_collar_amplification_bound,thm:peps_cell_information_constants_pos,thm:peps_cell_conditional_information_of_collar_explicit}
-    Positivity follows from Lemma~\ref{thm:peps_cell_information_constants_pos}. Applying Lemma~\ref{thm:peps_collar_closed} at $D_0=2R+11$, Lemma~\ref{thm:peps_collar_amplification_bound} at $(\max\{C,1\},1)$, and Lemma~\ref{thm:peps_cell_conditional_information_of_collar_explicit} gives the bound.
+    \uses{thm:area_law_sublinear_collar_explicit,thm:peps_collar_amplification_bound,thm:peps_cell_information_constants_pos,thm:peps_cell_conditional_information_of_collar_explicit}
+    Positivity follows from Lemma~\ref{thm:peps_cell_information_constants_pos}. Applying Lemma~\ref{thm:area_law_sublinear_collar_explicit} at $D_0=2R+11$ and $C_{\rm tpl}=24$, Lemma~\ref{thm:peps_collar_amplification_bound} at $(\max\{C,1\},1)$, and Lemma~\ref{thm:peps_cell_conditional_information_of_collar_explicit} gives the bound.
 \end{proof}
 
 \begin{definition}[The cell and reset estimates for a family of states]
@@ -83,7 +83,7 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
 \begin{proof}
     \leanok
     \uses{thm:peps_cell_information_range_closed,thm:peps_information_reset_range,thm:peps_square_state_relabel_information}
-    Combine Lemma~\ref{thm:peps_square_state_relabel_information} with Lemmas~\ref{thm:peps_cell_information_range_closed} and~\ref{thm:peps_information_reset_range}.
+    Place the state on $\{1,\ldots,L\}^2$ by the shift by $(1,1)$. There Lemma~\ref{thm:peps_cell_information_range_closed} gives the cell bound, and Lemma~\ref{thm:peps_information_reset_range} gives the reset bound for $L\ge L_0$, since the domain has $L^2$ sites. The shift preserves distances and mutual informations and moves the origin of the cells, which is arbitrary (Lemma~\ref{thm:peps_square_state_relabel_information}), so both bounds hold for the original state. A site or nearest-neighbor term has a support of diameter at most $1$, which gives the statement at $R=1$.
 \end{proof}
 
 \begin{lemma}[Cell information from the original spectral gap]
@@ -159,7 +159,7 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_angular_information_of_bounds,thm:peps_range_cell_reset_bounds,thm:peps_cell_information_range_closed,thm:peps_information_reset_explicit}
-    As for Theorem~\ref{thm:peps_angular_information_from_gap}, with Lemma~\ref{thm:peps_angular_information_of_bounds} in its angular-scale form.
+    The ground vectors of the model satisfy the cell bound and the reset bound with the constants from which $D_{\rm ang}$ and $L_{\rm ang}$ are formed, as in the proof of Theorem~\ref{thm:peps_angular_information_from_gap}. Lemma~\ref{thm:peps_angular_information_of_bounds} then gives an angular scale for every larger $D$ and $L_0$.
 \end{proof}
 
 \subsection{Angular information at interaction range $R$}
@@ -196,5 +196,5 @@ The following extends \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} from $R=1
 \begin{proof}
     \leanok
     \uses{thm:peps_angular_information_of_bounds,thm:peps_range_cell_reset_bounds,thm:peps_cell_information_range_closed,def:peps_reset_width_range}
-    Combine Lemma~\ref{thm:peps_angular_information_of_bounds} with Lemma~\ref{thm:peps_range_cell_reset_bounds}.
+    Lemma~\ref{thm:peps_range_cell_reset_bounds}, at the cell ratio $c_{\rm ang}(a,a',d)$ and the exponent $p$, gives the cell bound and the reset bound for these ground vectors. The constants $D_R$ and $L_R$ are those of Lemma~\ref{thm:peps_angular_information_of_bounds} for these two bounds, so that lemma applies.
 \end{proof}

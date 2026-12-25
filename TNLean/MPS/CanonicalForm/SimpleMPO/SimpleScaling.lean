@@ -121,7 +121,7 @@ theorem normalizedMPO_smul [Fintype α] {c : ℂ} (hc : c ≠ 0)
 
 Project-derived from the MPDO positivity condition in arXiv:1606.00608,
 lines 623--630, and the exact closed-MPO scaling law above. -/
-theorem IsMPDO.smul_ofReal [Fintype α] {M : MPTensor (α × α) (Fin D)}
+theorem IsMPDO.smul_ofReal {M : MPTensor (α × α) (Fin D)}
     (hM : IsMPDO M) {r : ℝ} (hr : 0 ≤ r) :
     IsMPDO ((r : ℂ) • M) := by
   intro N hN
@@ -132,7 +132,7 @@ theorem IsMPDO.smul_ofReal [Fintype α] {M : MPTensor (α × α) (Fin D)}
 
 Project-derived from the MPDO positivity condition in arXiv:1606.00608,
 lines 623--630, by applying nonnegative rescaling in both directions. -/
-theorem isMPDO_smul_ofReal_iff [Fintype α]
+theorem isMPDO_smul_ofReal_iff
     (M : MPTensor (α × α) (Fin D)) {r : ℝ} (hr : 0 < r) :
     IsMPDO ((r : ℂ) • M) ↔ IsMPDO M := by
   constructor

@@ -1101,13 +1101,83 @@ Theorem~B a second way, by a sequential preparation protocol.
     Each of these two intervals contains at most $v$ sites.
 \end{proof}
 
+\begin{lemma}[Buffered discount with uniform shell weights]
+    \label{lem:uniform_shell_discount}
+    \lean{TNLean.MPS.AreaLaw.prefixEnergyLE_uniform_quadratic,
+        TNLean.MPS.AreaLaw.prefixEnergyLE_uniform_logarithmic,
+        TNLean.MPS.AreaLaw.two_mul_condEntropy_le_of_uniform_shells,
+        TNLean.MPS.AreaLaw.two_mul_condEntropy_le_of_uniform_shells_half}
+    \leanok
+    Let $H=\sum_{i\in F}h_i$ be a finite sum on a finite set of sites with
+    finite-dimensional local spaces. Let each $h_i$ be Hermitian, of norm
+    at most $J\ge0$, and supported on $S_i$. Let $\Omega$ be a unit vector
+    spanning the eigenspace of $H$ at $E_0$, with projector gap
+    $\Delta>0$, and put $\vartheta=J/\Delta$. Let
+    $X\subseteq D_0\subseteq D_1\subseteq\cdots$ be regions such that each
+    $S_i$ is split by at most one $D_j$, and let $Z$ contain
+    $D_0,\ldots,D_{m-1}$. Suppose that, for every $j<m$,
+    \begin{align}
+        1+\sum_{i:\,S_i\text{ split by }D_j}\log^2(e\dim\mathcal H_{S_i})
+         & \le B,
+         & m & \ge\max\bigl\{4,\ 128\sqrt{(1+\vartheta)B}\bigr\}.\notag
+    \end{align}
+    Give each $D_j$ with $j<m$ the weight $2/m$.
+    \begin{enumerate}
+        \item If $\sum_{i:\,S_i\text{ split by }D_j}
+                  (\dim\mathcal H_{S_i})^2J\le W$ for every $j<m$, then for every
+              $\kappa\ge1$ the maximizing filter prefixes have energy at most
+              $E_0+4\kappa W/m$.
+        \item If $\sum_{i:\,S_i\text{ split by }D_j}
+                  \log^2(e\dim\mathcal H_{S_i})J\le W$ for every $j<m$, then they
+              have energy at most $E_0+32eW/m$.
+        \item If they have energy at most $E_0+E$ with $E<\Delta$, then
+              \begin{align}
+                  2\bigl(S(Z)-S(Z\setminus X)\bigr)
+                   & \le S(X)+\frac{4096\,e\,\vartheta B}{m}
+                  -m\log\Bigl(1-\frac E\Delta\Bigr),\notag
+              \end{align}
+              and the last term is at most $m\log2$ when $E\le\Delta/2$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    The filters $L_j$ are positive, act on the regions $D_j$, here
+    $D_0\subset D_1\subset D_2$, satisfy $\Tr L_j^m=1$, and maximize the norm
+    \begin{tnmath}
+        \[ \|L_2L_1L_0\Omega\|=\Biggl\|\;\tn[upward]{ L_2 : wide=7 & & & & & & \\ & L_1 : wide=5 & & & & & \\ & & L_0 : wide=3 & & & & \\
+                \Omega : wide=7 & & & & & & }\;\Biggr\| \]
+    \end{tnmath}
+    The first two parts are the quadratic and the logarithmic energy
+    estimates for filter prefixes, summed over $m$ regions of weight $2/m$.
+    The logarithmic estimate needs
+    $(4/m)\log(e\dim\mathcal H_{S_i})\le1$ for every split support, which
+    holds because $\log(e\dim\mathcal H_{S_i})\le\sqrt B\le m/128$.
+    For the third part apply the finite-dimensional buffered discount to
+    the shells $D_j\setminus X$. Their weights are at most $1/2$ and sum to
+    two; $m\ge128\sqrt{(1+\vartheta)B}$ is the tail-radius condition, and
+    the error terms sum to at most
+    $m\cdot1024e\vartheta B(2/m)^2=4096e\vartheta B/m$.
+
+    The energy estimates concern a single filter for each support. Let
+    $\phi$ be the maximizing vector divided by its norm, and let $K$ be the
+    product of all filters. If $D_j$ splits $S_i$, the filters outside $D_j$ drop
+    out, since each commutes with the reduced state of $\phi$ on its shell, and
+    those inside commute with $h_i$. On $D_{j-1}$, $D_j\setminus D_{j-1}$ and
+    the other sites, from top to bottom,
+    \begin{tnmath}
+        \[ \langle\phi,Kh_iK^{-1}\phi\rangle = \langle\phi,L_jh_iL_j^{-1}\phi\rangle
+            = \circuit{ \phi : tall=3, left=none & L_j^{-1} : tall=2 & & L_j : tall=2 & \bar\phi : tall=3, right=none, gray \\
+                & & h_i : tall=2 & & \\ & & & & } \]
+    \end{tnmath}
+\end{proof}
+
 \begin{lemma}[Buffered discount from a common shell budget]
     \label{thm:chain_family_budget_discount}
     \lean{TNLean.MPS.AreaLaw.two_mul_condEntropy_interval_le_of_family_budget}
     \leanok
     \uses{thm:chain_single_splitting,lem:chain_crossing_count}
-    Fix natural numbers $q\ge1$, $R$ and $N$, real numbers $J\ge0$ and
-    $\Delta>0$, and a real number $B\ge1$. Put $\vartheta=J/\Delta$ and
+    Fix natural numbers $q\ge1$, $R$ and $N$, and real numbers $J\ge0$,
+    $\Delta>0$ and $B$. Put $\vartheta=J/\Delta$ and
     $\ell_R=\log(e\,q^{R+1})$. Let $H=\sum_{i\in F}h_i$ act on a chain of any
     finite length $L$, with local spaces $\mathbb C^q$. Here $F$ is finite,
     each $h_i$ is Hermitian, has norm at most $J$, and is supported on a set
@@ -1137,17 +1207,14 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:chain_single_splitting}
-    This is the argument of Lemma~\ref{lem:chain_buffer_discount}, with the
-    crossing count $N_R$ and the cut budget $B_R$ replaced by $N$ and $B$.
-    Use the nested shells $X_j=[l-(j+1)R,r+(j+1)R)\cap I$, $0\le j<m$, and
-    the uniform weights $a_j=2/m$. The diameter bound implies that each
-    support is split by at most one shell. The energy of the filtered vector
-    is at most $16Nq^{2(R+1)}J/m$ by the squared-dimension estimate and at
-    most $32\,e\,N\ell_R^2J/m$ by the logarithmic estimate of
-    \cite[Part~I, Remark~6.3]{TNLean2026OneDimensional}; the choice of $m$
-    makes the smaller of the two bounds at most $\Delta/2$. The error terms
-    sum to at most $4096e\vartheta B/m$, and the overlap losses to $m\log2$.
+    \uses{thm:chain_single_splitting,lem:uniform_shell_discount}
+    Apply Lemma~\ref{lem:uniform_shell_discount} to the regions
+    $D_j=[l-(j+1)R,r+(j+1)R)\cap I$ and $Z=[l-mR,r+mR)\cap I$. The diameter
+    bound implies that each support is split by at most one $D_j$. The
+    energy is at most $16Nq^{2(R+1)}J/m$ by the squared-dimension estimate
+    with $\kappa=4$ and at most $32\,e\,N\ell_R^2J/m$ by the logarithmic
+    estimate of \cite[Part~I, Remark~6.3]{TNLean2026OneDimensional}; the
+    choice of $m$ makes the smaller of the two bounds at most $\Delta/2$.
 \end{proof}
 
 % Source: part1_arealaw.tex, eq:CE, lem:buffer and eq:final,
@@ -1184,16 +1251,10 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:chain_single_splitting,lem:chain_crossing_count,lem:chain_marginal_tail}
-    Use the coordinate shells of radius $(j+1)R$ and weights
-    $a_j=2/m_{\mathrm{pol}}$. In that proof positive filters $L_j$ act on the shells,
-    here $X_0\subset X_1\subset X_2$, with $\Tr L_j^{2/a_j}=1$, and are chosen
-    so that the norm
-    \begin{tnmath}
-        \[ \|L_2L_1L_0\Omega\|=\Biggl\|\;\tn[upward]{ L_2 : wide=7 & & & & & & \\ & L_1 : wide=5 & & & & & \\ & & L_0 : wide=3 & & & & \\
-                \Omega : wide=7 & & & & & & }\;\Biggr\| \]
-    \end{tnmath}
-    is maximal. Each support is split at most once,
+    \uses{thm:chain_single_splitting,lem:chain_crossing_count,lem:uniform_shell_discount}
+    Apply Lemma~\ref{lem:uniform_shell_discount} with $\kappa=2$ and
+    the coordinate shells of radius $(j+1)R$ and weights
+    $a_j=2/m_{\mathrm{pol}}$. Each support is split at most once,
     each interval splits at most $N_R$ supports, and every support
     has dimension at most $q^{R+1}$. The quadratic interaction
     estimate in the proof of Lemma~4.2 of
@@ -1211,18 +1272,6 @@ Theorem~B a second way, by a sequential preparation protocol.
     since $0\le C_E^{\mathrm{pol}}/(m_{\mathrm{pol}}\Delta)\le1/4$.
     Substituting these estimates into the weighted entropy comparison
     proves (\ref{eq:chain_polynomial_discount}).
-
-    The interaction estimate concerns a single filter for each support. Let
-    $\phi$ be the maximizing vector divided by its norm, and let $K$ be the
-    product of all filters. If $X_j$ splits $Y$, the filters outside $X_j$ drop
-    out, since each commutes with the reduced state of $\phi$ on its shell, and
-    those inside commute with $h_Y$. On $X_{j-1}$, $X_j\setminus X_{j-1}$ and
-    $I\setminus X_j$, from top to bottom,
-    \begin{tnmath}
-        \[ \langle\phi,Kh_YK^{-1}\phi\rangle = \langle\phi,L_jh_YL_j^{-1}\phi\rangle
-            = \circuit{ \phi : tall=3, left=none & L_j^{-1} : tall=2 & & L_j : tall=2 & \bar\phi : tall=3, right=none, gray \\
-                & & h_Y : tall=2 & & \\ & & & & } \]
-    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The interval bound with the printed constants]
@@ -2998,8 +3047,6 @@ In particular the ground eigenspace is one-dimensional.
         ManyBody.one_le_stripBudgetConst,
         ManyBody.cutLogBudget_stripInterval_le_mul,
         TNLean.MPS.AreaLaw.stripShellCount,
-        TNLean.MPS.AreaLaw.stripShell,
-        TNLean.MPS.AreaLaw.union_stripShell,
         TNLean.MPS.AreaLaw.two_mul_condEntropy_stripInterval_le,
         TNLean.MPS.AreaLaw.stripShellConst,
         TNLean.MPS.AreaLaw.stripShellCount_le}
@@ -3024,15 +3071,11 @@ In particular the ground eigenspace is one-dimensional.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:strip_column_geometry}
-    Apply the finite-site logarithmic buffered discount to the genuine
-    column shells with weights $a_j=2/m$. Their total weight is two;
-    the tail-radius condition follows from $m\ge128\sqrt{tB}$.
-    Summing the actual crossing energies gives
-    $\sum_j8e a_j^2\sum_{Y\text{ crossing }X_j}
-        J\log^2(e\dim\mathcal H_Y)\le32eJB/m\le\Delta/2$.
-    The logarithmic overlap cost is $m\log2$, and the sum of the
-    entropy errors is at most $4096e(J/\Delta)B/m$.
+    \uses{lem:strip_column_geometry,lem:uniform_shell_discount}
+    Apply Lemma~\ref{lem:uniform_shell_discount} to the column intervals
+    $D_j=X_{a-(j+1)R,b+(j+1)R}$ and $Z=X_{a-mR,b+mR}$. The cut budget of
+    each $D_j$ is at most $B$, so the logarithmic estimate with $W=BJ$ bounds
+    the energy by $32eJB/m\le\Delta/2$.
 \end{proof}
 
 \begin{theorem}[Area law for column intervals of a strip]

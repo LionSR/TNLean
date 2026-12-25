@@ -23,9 +23,12 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Setting $B_e=1$ on internal edges equates their endpoint indices to form the
-    open-region contraction weighted by the summed exterior indices, while
-    $T_vP_v=T_v$ absorbs $q_v$ at each vertex to give
+    \uses{lem:peps_dependent_endpoint_matrix}
+    An edge that is not internal to $R$ has an endpoint outside $R$. By
+    Lemma~\ref{lem:peps_dependent_endpoint_matrix}, $B_e$ may be contracted into
+    the tensor at that endpoint, so $\mathcal N_A(B)=\mathcal N_{A'}(1)$ with
+    $A'_v=A_v$ for $v\in R$. Slices of $\mathcal N_{A'}(1)$ lie in
+    $\mathcal S_{A',R}=\mathcal S_{A,R}$. For the second claim, $T_vP_v=T_v$ absorbs $q_v$ at each vertex to give
     (\ref{eq:peps_nonuniform_native_gauge}).
 \end{proof}
 

@@ -22,7 +22,7 @@ $[0,1]$ by its nonnegative upper bound).
 % the three comparison bounds are the estimates used at lines 469, 480, 519--520.
 \begin{lemma}[Numerical scale estimates]
     \label{lem:al_scanner_scale_facts}
-    \lean{TNLean.PEPS.AreaLaw.Scan.eventually_scaleFacts}
+    \lean{TNLean.PEPS.AreaLaw.Scan.scaleFacts_of_scaleFactsThreshold_le}
     \leanok
     Fix $0<\ell<1$, $0<\kappa<\mu<1-\ell$, $\nu>0$, and $0<e<1$ with
     $\kappa\le e$, and set $L=\lfloor n^{1-\ell}\rfloor$,
@@ -46,47 +46,24 @@ $[0,1]$ by its nonnegative upper bound).
     with $C_1=32$.
 \end{proof}
 
-\begin{lemma}[Continuity cost at trace distance $n^{-500}$]
-    \label{lem:al_continuity_cost}
-    \lean{TNLean.PEPS.AreaLaw.Scan.continuityCost_le_of_continuityCostThreshold_le}
-    \leanok
-    For any $C,\lambda\ge0$, all sufficiently large $n\in\mathbb N$ and all
-    $t\le n^{-500}$ satisfy \cite[Lemma~2.1; Proposition~9.2]{OpenAI2026AreaLaw}
-    \begin{align}
-        C\sqrt{t}\bigl(1+Cn^2\lambda\bigr)\le n^{-247}.
-        \label{eq:al_continuity_cost}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    For $n\ge\max\{1,C(1+C\lambda)\}$, $\sqrt t\le n^{-250}$ and
-    $1+Cn^2\lambda\le(1+C\lambda)n^2$, so
-    $C\sqrt t(1+Cn^2\lambda)\le n^{-250}C(1+C\lambda)n^2\le n^{-247}$.
-\end{proof}
-
-\begin{lemma}[Continuity cost with a fixed distance coefficient]
+\begin{lemma}[Continuity cost at trace distance $O(n^{-500})$]
     \label{lem:al_continuity_fixed_coefficient}
     \lean{TNLean.PEPS.AreaLaw.Scan.continuityCost_le_of_fixed_coefficient_of_threshold_le}
     \leanok
     For any $A,C,\lambda\ge0$ (with $\sqrt t=0$ for $t<0$), all sufficiently
     large $n\in\mathbb N$ and all $t\le An^{-500}$ satisfy
-    \cite[Proposition~9.2]{OpenAI2026AreaLaw}
+    \cite[Lemma~2.1; Proposition~9.2]{OpenAI2026AreaLaw}
     \begin{align}
         C\sqrt{t}\bigl(1+Cn^2\lambda\bigr)\le n^{-247}.
         \label{eq:al_continuity_fixed_coefficient}
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:al_continuity_cost}
-    Set $B=1+A>0$, $\overline C=C\sqrt B\ge C$, and $u=t/B\le n^{-500}$. Then
-    $\sqrt t=\sqrt B\sqrt u$ for all $t\in\mathbb R$, so
-    Lemma~\ref{lem:al_continuity_cost} applied to $(\overline C,\lambda)$ gives
-    \begin{align}
-        C\sqrt t\bigl(1+Cn^2\lambda\bigr)
-        =\overline C\sqrt u\bigl(1+Cn^2\lambda\bigr)
-        \le\overline C\sqrt u\bigl(1+\overline Cn^2\lambda\bigr)
-        \le n^{-247}.
-        \notag
-    \end{align}
+    Put $\overline C=C\sqrt{1+A}\ge C$ and
+    $n\ge\max\{1,\overline C(1+\overline C\lambda)\}$. Then
+    $C\sqrt t\le\overline Cn^{-250}$ and
+    $1+Cn^2\lambda\le(1+\overline C\lambda)n^2$, so the left side is at most
+    $n^{-250}\,\overline C(1+\overline C\lambda)n^2\le n^{-247}$.
 \end{proof}
 
 \begin{lemma}[Growth of the rounded band count]

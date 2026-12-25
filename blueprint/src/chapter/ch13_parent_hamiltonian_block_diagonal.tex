@@ -151,8 +151,13 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
 \begin{proof}
     \leanok
     \uses{thm:block_sum_local_ground_space}
-    By Lemma~\ref{thm:block_sum_local_ground_space} both local ground spaces are
-    the sum of the block spaces.
+    By Lemma~\ref{thm:block_sum_local_ground_space},
+    \begin{align}
+        G_L(A) & =\bigvee_jG_L(A^j)=\bigvee_jG_L(B^j)=G_L(B).
+        \notag
+    \end{align}
+    The parent interaction of range $L$ is the orthogonal projection onto the
+    complement of this space.
 \end{proof}
 
 \begin{lemma}[Periodic gaps for block sums]
@@ -162,7 +167,7 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
         MPSTensor.exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNormal}
     \leanok
     \uses{def:parent_hamiltonian,def:blockwise_product_word_span,def:l_blk_injective,def:normal,def:blocks_not_gauge_phase_equiv}
-    Let $A^0,\ldots,A^{r-1}$ have positive physical and bond dimensions, and let
+    Let $A^0,\ldots,A^{r-1}$ have positive bond dimensions, and let
     $B=\bigoplus_j\mu_jA^j$ with every $\mu_j$ nonzero. There is $\gamma>0$ such
     that, for every $N\geq1$, every nonzero eigenvalue of $H_{N,R}^{\mathrm{ES}}(B)$
     is at least $\gamma$, in each of the following cases:
@@ -277,9 +282,8 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
     \label{thm:ph_block_ground_space_at_simultaneous_injectivity}
     \lean{MPSTensor.chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop, MPSTensor.ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop, MPSTensor.ker_sum_eq_bntMPSVectorSpan_of_wordTupleSpanTop}
     \leanok
-    Let $A^0,\ldots,A^{r-1}$ have a common positive physical dimension and
-    positive bond dimensions. Suppose their length-$S$ word tuples span the
-    full product matrix algebra, where $S>0$, and let
+    Let $A^0,\ldots,A^{r-1}$ have a common physical dimension.
+    Suppose their length-$S$ word tuples span the full product matrix algebra, where $S>0$, and let
     $B=\bigoplus_j\mu_j A^j$ with all $\mu_j\ne0$.
     For every interaction range and chain length satisfying
     \begin{align}
@@ -324,10 +328,9 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
         MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_bounded_range}
     \leanok
     \uses{def:cpsv_canonical_form,def:bnt_cpsv}
-    Let $A$ be a canonical tensor with positive physical dimension and
-    positive bond dimension $D$. There are distinct normal representatives
-    $(A_j)_j$ and a positive integer $R\leq3D^5$ such that, for every
-    $R\leq L\leq N$, every collection of positive operators $H_i$ with the
+    Let $A$ be a canonical tensor of positive bond dimension $D$.
+    There are distinct normal representatives $(A_j)_j$ and a positive integer
+    $R\leq3D^5$ such that, for every $R\leq L\leq N$, every collection of positive operators $H_i$ with the
     same kernels as the canonical range-$L$ parent terms satisfies
     \[
         \ker\Bigl(\sum_iH_i\Bigr)
@@ -378,7 +381,7 @@ A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
         MPTensor.CanonicalFormData.ker_sum_eq_of_wordTupleSpanTop,
         MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_wordTupleSpanTop}
     \leanok
-    Let $A$ be a canonical MPS tensor with positive physical dimension,
+    Let $A$ be a canonical MPS tensor,
     including arbitrary multiplicities of its distinct normal blocks
     $B^0,\ldots,B^{g-1}$. Suppose that their simultaneous words of length
     $S>0$ span the product matrix algebra. For every $S+1\leq L\leq N$,
