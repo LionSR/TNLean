@@ -26,3 +26,15 @@ polynomial of degree at most `k`. The derived forms are consequences of this pro
 | `exists_common_physical_aeval_periodic_family_fin` | `exists_common_physical_aeval_mpo_family_fin` with `TwoWindowCore.IsPolynomialFamily.exists_traceChainOperator` |
 | `exists_common_physical_aeval_periodic_family_fin_bond_one` | `exists_common_physical_aeval_mpo_family_fin_bond_one` with `TwoWindowCore.IsPolynomialFamily.exists_traceChainOperator` |
 | `exists_common_physical_chebyshev_viable_family_fin` | `exists_common_physical_aeval_mpo_family_fin` with `TwoWindowCore.IsPolynomialFamily.chebyshev_viable` |
+
+## Soft truncation of one interval
+
+`SoftWindowComparison` states the comparison of the two low-energy windows, and
+`HasClippedLowCluster` the low cluster of a clipped five-region operator.
+
+| Removed | Replacement |
+|---------|-------------|
+| `exists_interval_physical_scaled_soft_reverse_residual` | `exists_interval_physical_scaled_soft_residuals`, which now gives both residuals |
+| `exists_interval_physical_soft_truncation_residual` | `exists_interval_physical_scaled_soft_truncation_residual` at equal scales `t = m`; it has no lower bound on `m` |
+| `exists_interval_physical_soft_reverse_residual`, `exists_interval_physical_soft_residuals` | `exists_interval_physical_scaled_soft_residuals` at equal scales `t = m` |
+| `exists_five_region_physical_scaled_low_cluster` | `exists_five_region_independent_scaled_low_cluster` at threshold `t = ell` |
