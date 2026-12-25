@@ -879,6 +879,7 @@ public import TNLean.MPS.Examples.Wielandt.CyclicIndex
 public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
 public import TNLean.MPS.Examples.Wielandt.CyclicObstruction
 public import TNLean.MPS.Examples.Wielandt.CyclicSpanning
+public import TNLean.MPS.Examples.Wielandt.GenericNormal
 public import TNLean.MPS.Examples.Wielandt.PauliWielandt
 public import TNLean.MPS.Examples.Z2Z2
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
@@ -1915,6 +1916,7 @@ public import TNLean.MPS.Preparation.Sequential.StaircasePreparation
 public import TNLean.MPS.Preparation.Tree.IsometryTree
 public import TNLean.MPS.Preparation.Tree.PolarMerge
 public import TNLean.MPS.Preparation.Tree.SupportedPolarTree
+public import TNLean.MPS.Preparation.Tree.TreeEntropy
 public import TNLean.MPS.Preparation.Tree.TreeFactorization
 public import TNLean.MPS.Preparation.Tree.UnequalMERA
 public import TNLean.MPS.RFP.AppendixBChainCommutation
@@ -2288,6 +2290,7 @@ public import TNLean.MPS.Tensor.Reduction.ReductionResidual
 public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
 public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 public import TNLean.MPS.Tensor.Tactic
+public import TNLean.MPS.Tensor.TangentSpace
 public import TNLean.MPS.Tensor.VarianceOfAverages
 public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
 public import TNLean.MPS.Tensor.VaryingBond.CutRank

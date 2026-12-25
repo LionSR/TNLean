@@ -1888,11 +1888,48 @@ $\mathcal A^X$ for the norm completion of their union.
     $\langle\psi,H\psi\rangle$ is constant. If $K$ is bounded, self-adjoint, commutes with $H$, and
     $K\psi(t)$ lies in the range of $P(t)$ for all $t$, then $\langle\psi,K\psi\rangle$ is constant. In
     particular the norm is constant if $\psi(t)$ lies in the range of $P(t)$
-    \cite[Section~III]{Cirac2021Matrix}. The tangent space of the matrix product states is not
-    constructed here.
+    \cite[Section~III]{Cirac2021Matrix}. The projection onto the tangent space of the matrix
+    product states of Theorem~\ref{thm:mps_tangent_space_dimension} is not constructed.
 \end{theorem}
 \begin{proof}\leanok
     The derivative of $\langle\psi,K\psi\rangle$ is $2\operatorname{Im}\langle PK\psi,H\psi\rangle$. For
     $K=H$ this vanishes since $P$ is self-adjoint. If $PK\psi=K\psi$, it is
     $2\operatorname{Im}\langle\psi,KH\psi\rangle$, which vanishes since $KH$ is self-adjoint.
+\end{proof}
+
+\begin{theorem}[Dimension of the tangent space of the matrix product states]
+    \label{thm:mps_tangent_space_dimension}
+    \lean{MPSTensor.wordDerivative, MPSTensor.wordDerivative_append, MPSTensor.tangentMap,
+        MPSTensor.tangentMap_apply, MPSTensor.hasDerivAt_mpv, MPSTensor.tangentMap_self,
+        MPSTensor.gaugeDirection, MPSTensor.tangentMap_gaugeDirection,
+        MPSTensor.ker_tangentMap, MPSTensor.finrank_range_tangentMap}
+    \leanok
+    \uses{def:mpv,def:l_blk_injective}
+    Let $\psi_N(A)$ be the periodic state of a tensor $A$ of bond dimension $D\ge1$ on $N$ sites,
+    and let $\mathrm d_A(B)$ be its derivative at $A$ in the direction $B$. Then
+    $\mathrm d_A(A)=N\psi_N(A)$. If $A$ is $L$-block injective with $L\ge1$ and $N\ge3L$, then
+    $\mathrm d_A(B)=0$ if and only if there is a matrix $K$ with $B^i=KA^i-A^iK$ for all $i$. So
+    the tangent vectors span a space of dimension $(d-1)D^2+1$, and modulo the state itself of
+    dimension $(d-1)D^2$ \cite[Section~III]{Cirac2021Matrix}, \cite{gap:cpgsv21_tangent_space_dimension}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:eval_word_append}
+    Let $\delta(w)$ be the derivative of $A^w$ in the direction $B$, so
+    $\delta(uv)=\delta(u)A^v+A^u\delta(v)$, and suppose $\operatorname{tr}\delta(w)=0$ for all $w$
+    of length $N$. If $\sum_uc_uA^u=0$ over words of length $L$, then
+    $\operatorname{tr}\bigl(\sum_uc_u\delta(u)A^v\bigr)=0$ for all $v$ of length $N-L$, so
+    $\sum_uc_u\delta(u)=0$. Hence $\delta(u)=\Delta(A^u)$ for a linear map $\Delta$ on $\MN{D}$. In
+    the same way the remaining $N-2L\ge L$ sites show that $\Delta(X)Y+X\Delta(Y)$ depends only on
+    $XY$, so
+    \begin{align*}
+        \Delta(X)Y+X\Delta(Y) & =\Delta(XY)+XY\Delta(1).
+    \end{align*}
+    With $X=1$, $\Delta(1)$ is central, $\Delta(1)=c$, and $\Delta-c$ is a derivation, so
+    $\Delta(X)=cX+KX-XK$ for some $K$. Replace $B$ by $B-[K,A]$, which does not change the
+    hypothesis. Now $\delta(u)=cA^u$ for $|u|=L$ and $\delta(u)=2cA^u$ for $|u|=2L$. Computing
+    $\delta(iqj)$ for $|q|=2L-1$ in two ways gives $B^iA^qA^j=A^iA^qB^j$, so $B^iA^j=A^iB^j$ for
+    all $i,j$, and $B=eA$. Then $0=\mathrm d_A(B)=eN\psi_N(A)$ and $e=0$.
+
+    The kernel of $K\mapsto[K,A]$ consists of the scalars, so the gauge directions have dimension
+    $D^2-1$, and $dD^2-(D^2-1)=(d-1)D^2+1$.
 \end{proof}
