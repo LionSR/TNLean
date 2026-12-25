@@ -37,7 +37,7 @@ public section
 
 open ManyBody (interval)
 open MeasureTheory
-open scoped ENNReal MatrixOrder
+open scoped ENNReal MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
