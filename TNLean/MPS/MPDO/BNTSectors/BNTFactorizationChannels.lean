@@ -198,15 +198,15 @@ theorem blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_physicalSectorFactorization
         (↑(G⁻¹) : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hLayer : IsBNTLayerOrthogonal
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s))
+      (fun s ↦ S.commonWeightAbsorbedBasis s))
     (F : (s : Fin S.basisCount) → PhysicalSectorFactorization
-      (S.commonWeightAbsorbedBasis hWeight s))
+      (S.commonWeightAbsorbedBasis s))
     (hTrace : ∀ s,
       PhysicalSectorFactorization.NeighboringTraceFactorization (F s)) :
     IsRFPViaTS (M.blockOp 2) := by
   obtain ⟨P, hProj, hOrth, hSupport⟩ :=
     exists_pairwise_orthogonal_twoSided_physicalSupport_commonWeightAbsorbedBasis
-      S hWeight hSpan F
+      S hSpan F
       (fun s k h ↦ (hTrace s).neighboringOperator_pos k h) hLayer
   exact blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupports
     S hWeight M G hG P hProj hOrth hSupport
@@ -236,9 +236,9 @@ theorem blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_oneSectorFactorization_of_c
         (↑(G⁻¹) : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hLayer : IsBNTLayerOrthogonal
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s))
+      (fun s ↦ S.commonWeightAbsorbedBasis s))
     (F : (s : Fin S.basisCount) → PhysicalSectorFactorization
-      (S.commonWeightAbsorbedBasis hWeight s))
+      (S.commonWeightAbsorbedBasis s))
     (hOne : ∀ s, (F s).sectorCount = 1)
     (hPos : ∀ s k h, ((F s).neighboringOperator k h).PosSemidef)
     (hUnit : ∀ s k h, ((F s).neighboringOperator k h).trace = 1) :

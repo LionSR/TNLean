@@ -121,7 +121,7 @@ noncomputable def torusRectanglePerimeterEdge (xStart yStart w h : ℕ)
     (i : Fin (2 * w + 2 * h)) : Edge (torusGraph width height) :=
   torusEdgeEquiv (torusRectanglePerimeterCode xStart yStart w h i)
 
-private theorem rectangle_interval_end_out {n : ℕ} [NeZero n]
+private theorem rectangle_interval_end_out {n : ℕ}
     (s l : ℕ) (hb : s + l ≤ n) (hp : l < n) :
     ¬(s ≤ ((s + l : ℕ) : ZMod n).val ∧ ((s + l : ℕ) : ZMod n).val < s + l) := by
   by_cases hlt : s + l < n

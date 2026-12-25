@@ -102,7 +102,7 @@ Source: area law, `09-amplification.tex`, lines 237–253,
 `eq:amplification-excited-decay`. -/
 theorem latticeConstraintWord_excitedProjection_decay
     {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ : ℝ} (hΔ : 0 < Δ)
-    {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
+    {q : ℕ} (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
     (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
@@ -435,7 +435,7 @@ private theorem amplification_exists_goodRealization {q R : ℕ} [NeZero q]
 acting on `s'` and `N_{2r}(S₀)` that moves `φ` to within `9 n^{-K/2}` of the restored vector
 `η`, and continuity of mutual information gives the output bound, with `K = 4 (M + 2)`.
 Source: `09-amplification.tex`, lines 520–576. -/
-private theorem amplification_mutualInformation_le_of_goodRealization {q R : ℕ} [NeZero q]
+private theorem amplification_mutualInformation_le_of_goodRealization {q R : ℕ}
     {Λ : Finset (ℤ × ℤ)} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)} (hΩ : ‖Ω‖ = 1)
     {X Y N Jset : Finset ↥Λ} (hXY : Disjoint X Y) (hXN : X ⊆ N) (hJset : Disjoint Jset N)
     {blank : RegionalConfiguration q X → ℂ} (hblank : ‖WithLp.toLp 2 blank‖ = 1)

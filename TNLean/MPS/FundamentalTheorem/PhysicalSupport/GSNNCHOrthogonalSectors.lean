@@ -186,7 +186,7 @@ theorem hasGSNNCHForm_of_commonWeightAbsorbedBasis
     (hWeight : ∀ (s : Fin S.basisCount) (q q' : Fin (S.copies s)),
       S.weight s q = S.weight s q')
     (F : OrthogonalCommutingSectorFamily
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s)) :
+      (fun s ↦ S.commonWeightAbsorbedBasis s)) :
     HasGSNNCHForm M := by
   apply hasGSNNCHForm_of_orthogonalCommutingSectorFamily M _ S.copies F
   intro N hN

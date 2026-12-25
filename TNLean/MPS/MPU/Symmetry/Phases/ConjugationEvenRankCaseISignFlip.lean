@@ -223,7 +223,7 @@ def shiftPair {ℓ r N : ℕ} [NeZero N] :
 
 /-- Right-multiplying the shifted gate `v` by `A` factors out the shifted tensor power of `A` on
 the right of `twoSiteShiftedLayer v`. -/
-theorem twoSiteShiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero ℓ] [NeZero r] [NeZero N]
+theorem twoSiteShiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero N]
     (v v' : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (A : Matrix (Fin r × Fin ℓ) (Fin r × Fin ℓ) ℂ)
     (hv' : ∀ i k, v' i k = ∑ j, v i j * A j k) :
     twoSiteShiftedLayer (N := N) v' = twoSiteShiftedLayer (N := N) v *
@@ -235,7 +235,7 @@ theorem twoSiteShiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero ℓ] [NeZero r] [NeZ
 
 /-- Left-multiplying the unshifted gate `u` by `B` factors out `B^{\otimes N}` on the left of
 `twoSiteUnshiftedLayer u`. -/
-theorem twoSiteUnshiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero ℓ] [NeZero r] [NeZero N]
+theorem twoSiteUnshiftedLayer_mul_gen {ℓ r N : ℕ}
     (u u' : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (B : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ)
     (hu' : ∀ i j, u' i j = ∑ k, B i k * u k j) :
     twoSiteUnshiftedLayer (N := N) u' =
@@ -246,7 +246,7 @@ theorem twoSiteUnshiftedLayer_mul_gen {ℓ r N : ℕ} [NeZero ℓ] [NeZero r] [N
 /-- If `A` and `B` generate real unitary MPOs and `M` is a real unitary site matrix, then the
 commutator-shaped product `A M^{\otimes N} B (M^\dagger)^{\otimes N}` is a real unitary MPO. -/
 theorem commutator_mpo_real_unitary [Fintype β] [DecidableEq β] {D : ℕ}
-    (A B : MPTensor (β × β) (Fin D)) (M : Matrix β β ℂ) (N : ℕ) [NeZero N]
+    (A B : MPTensor (β × β) (Fin D)) (M : Matrix β β ℂ) (N : ℕ)
     (hA : mpo A N ∈ Matrix.unitaryGroup _ ℂ ∧ (mpo A N).map (starRingEnd ℂ) = mpo A N)
     (hB : mpo B N ∈ Matrix.unitaryGroup _ ℂ ∧ (mpo B N).map (starRingEnd ℂ) = mpo B N)
     (hMu : M.IsUnitaryBetween) (hMr : M.map (starRingEnd ℂ) = M) :

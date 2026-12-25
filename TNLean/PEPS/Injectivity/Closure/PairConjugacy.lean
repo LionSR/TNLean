@@ -159,7 +159,7 @@ def commutingPairConjugacyClassEquivOfCommGroup : CommutingPairConjugacyClass A 
 
 /-- A finite abelian group has `|G|²` commuting pair-conjugacy classes. This
 counts closure labels, independently of the ground-space theorem. -/
-theorem card_commutingPairConjugacyClass_of_commGroup [Finite A] :
+theorem card_commutingPairConjugacyClass_of_commGroup :
     Nat.card (CommutingPairConjugacyClass A) = Nat.card A ^ 2 := by
   rw [Nat.card_congr commutingPairConjugacyClassEquivOfCommGroup, Nat.card_prod, pow_two]
 

@@ -111,7 +111,6 @@ private theorem up_ne [Fact (1 < height)] (v : X) : (v.1, v.2 + 1) ≠ v := by
 /-- West-edge substitution kills the actual face relator when the horizontal
 period exceeds one, so its two north-edge generators are distinct. -/
 theorem torusDualWestFaceElimination_face
-    [NeZero width] [NeZero height]
     [Fact (1 < width)] (v : X) :
     torusDualWestFaceElimination v (torusDualFaceWord v) = 1 := by
   rw [faceWord_eq]
@@ -121,7 +120,6 @@ theorem torusDualWestFaceElimination_face
 /-- South-edge substitution kills the actual face relator when the vertical
 period exceeds one, so its two east-edge generators are distinct. -/
 theorem torusDualSouthFaceElimination_face
-    [NeZero width] [NeZero height]
     [Fact (1 < height)] (v : X) :
     torusDualSouthFaceElimination v (torusDualFaceWord v) = 1 := by
   rw [faceWord_eq]
@@ -131,7 +129,6 @@ theorem torusDualSouthFaceElimination_face
 /-- Every other face not using the removed west generator is fixed.
 The two excluded bases are precisely this face and its west neighbour. -/
 theorem torusDualWestFaceElimination_face_eq
-    [NeZero width] [NeZero height]
     (v w : X)
     (hw : w ≠ v) (hwr : (w.1 + 1, w.2) ≠ v) :
     torusDualWestFaceElimination v (torusDualFaceWord w) = torusDualFaceWord w := by
@@ -140,7 +137,6 @@ theorem torusDualWestFaceElimination_face_eq
 /-- Every other face not using the removed south generator is fixed.
 The two excluded bases are precisely this face and its south neighbour. -/
 theorem torusDualSouthFaceElimination_face_eq
-    [NeZero width] [NeZero height]
     (v w : X)
     (hw : w ≠ v) (hwu : (w.1, w.2 + 1) ≠ v) :
     torusDualSouthFaceElimination v (torusDualFaceWord w) = torusDualFaceWord w := by
@@ -149,7 +145,6 @@ theorem torusDualSouthFaceElimination_face_eq
 variable {H : Type*} [Group H]
 
 private theorem flat_face_equation
-    [NeZero width] [NeZero height]
     (φ : FG →* H) (v : X)
     (h : φ (torusDualFaceWord v) = 1) :
     φ (northLetter (v.1 + 1, v.2)) * φ (eastLetter v) =
@@ -162,7 +157,6 @@ private theorem flat_face_equation
 /-- A representation flat on the selected native face is unchanged by its
 west-edge substitution. No commutativity or finite-group hypothesis is used. -/
 theorem torusDualWestFaceElimination_preserves_flatRepresentation
-    [NeZero width] [NeZero height]
     (φ : FG →* H) (v : X) (h : φ (torusDualFaceWord v) = 1) :
     φ.comp (torusDualWestFaceElimination v) = φ := by
   have he := flat_face_equation φ v h
@@ -187,7 +181,6 @@ theorem torusDualWestFaceElimination_preserves_flatRepresentation
 /-- A representation flat on the selected native face is unchanged by its
 south-edge substitution. No commutativity or finite-group hypothesis is used. -/
 theorem torusDualSouthFaceElimination_preserves_flatRepresentation
-    [NeZero width] [NeZero height]
     (φ : FG →* H) (v : X) (h : φ (torusDualFaceWord v) = 1) :
     φ.comp (torusDualSouthFaceElimination v) = φ := by
   have he := flat_face_equation φ v h
@@ -212,7 +205,6 @@ theorem torusDualSouthFaceElimination_preserves_flatRepresentation
 /-- Any finite composition of selected face substitutions preserves every
 representation flat on those original native faces. No order is assumed. -/
 theorem torusDualFaceEliminationSequence_preserves_flatRepresentation
-    [NeZero width] [NeZero height]
     (φ : FG →* H) (l : List (X × Bool))
     (h : ∀ d ∈ l, φ (torusDualFaceWord d.1) = 1) :
     φ.comp (torusDualFaceEliminationSequence l) = φ := by
@@ -402,7 +394,7 @@ private def eliminatedTransport (R : Finset X) (Φ : FG →* FG)
     simpa only [torusDualEastNorth, torusDualNorthEast, torusDualPathWord,
       torusDualStepWord, map_mul, map_one, mul_one, mul_assoc] using he
 
-private theorem eliminatedTransport_eval [NeZero width] [NeZero height]
+private theorem eliminatedTransport_eval
     (R : Finset X) (Φ : FG →* FG)
     (hΦ : ∀ v : X, (v.1 + 1, v.2 + 1) ∈ R → Φ (torusDualFaceWord v) = 1)
     {a b : X} (p : TorusDualPath a b) (z : FG) :
@@ -485,7 +477,7 @@ def computedFaceWord (v : X) : FG :=
   FreeGroup.of (Sum.inr (v.1 + 1, v.2)) * FreeGroup.of (Sum.inl v) *
     (FreeGroup.of (Sum.inr v))⁻¹ * (FreeGroup.of (Sum.inl (v.1, v.2 + 1)))⁻¹
 
-private theorem computedFaceWord_eq [NeZero width] [NeZero height] (v : X) :
+private theorem computedFaceWord_eq (v : X) :
     computedFaceWord v = torusDualFaceWord v := by
   simp [computedFaceWord, torusDualFaceWord, torusDualPathWord, torusDualEastNorth,
     torusDualNorthEast, torusDualStepWord, mul_assoc]
