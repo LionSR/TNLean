@@ -795,6 +795,7 @@ public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeSpinWave
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMPS
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition

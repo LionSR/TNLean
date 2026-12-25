@@ -995,6 +995,66 @@ ones~\cite{gap:bn12_pvbs_periodic_gap}.
     (\ref{eq:pvbs_multi_open_ker_2n}).
 \end{proof}
 
+\begin{definition}[Matrices of the multi-species PVBS model]
+    \label{def:pvbs_multi_matrices}
+    \lean{MPSTensor.pvbsStepMatrix, MPSTensor.pvbsStepWeight,
+        MPSTensor.pvbsMultiMatrix, MPSTensor.pvbsMultiTensor}
+    \leanok
+    \uses{def:pvbs_multi_model}
+    Let the rows and columns be indexed by the $2^n$ subsets $T$ of
+    $\{1,\ldots,n\}$. Set
+    \begin{align}
+        \bra T M_0 & =\Bigl(\prod_{j\in T}q_j\Bigr)\bra T, \notag \\
+        \bra T M_i & =\Bigl(\prod_{j\in T\setminus\{i\}}q_j\Bigr)
+        \Bigl(\prod_{j\in T,\,j<i}\eta_{ji}\Bigr)\bra{T\setminus\{i\}}
+        \quad(i\in T),\qquad
+        \bra T M_i=0\quad(i\notin T). \label{eq:pvbs_multi_matrices}
+    \end{align}
+    These are the matrices of
+    \cite[Section~3.2]{BachmannNachtergaele2014PVBSPhases}, written in the basis
+    of subsets and with the order of the products reversed.
+\end{definition}
+
+\begin{theorem}[The PVBS ground spaces are matrix product states]
+    \label{thm:pvbs_multi_open_mps}
+    \lean{MPSTensor.pvbsStepWeight_ne_zero,
+        MPSTensor.pvbsMultiMatrix_mul_eq,
+        MPSTensor.pvbsMultiMatrix_succ_mul_self,
+        MPSTensor.pvbsMultiMatrix_mul_ne_zero,
+        MPSTensor.mem_groundSpace_pvbsMultiTensor_iff,
+        MPSTensor.pvbsMultiLocalMatrix_eq_toMatrix'_parentInteraction,
+        MPSTensor.ker_pvbsMultiOpenInteraction_eq_map_groundSpace}
+    \leanok
+    \uses{def:pvbs_multi_matrices,def:parent_interaction,def:ground_space_map}
+    Let $\eta$ be admissible. Then $M_i^2=0$ for $i\neq0$ and
+    \begin{align}
+        \tilde q_a\,M_aM_b & =\tilde\eta_{ba}\,\tilde q_b\,M_bM_a
+        \qquad(a\neq b). \label{eq:pvbs_multi_matrix_relations}
+    \end{align}
+    If moreover $q_i\neq0$ for all $i$, then $M_0^2\neq0$, $M_aM_b\neq0$ for
+    $a\neq b$, the two-site projection $h_{\vec q,\eta}$ is the parent
+    interaction of $M$ on two sites, and for every $N$
+    \begin{align}
+        \ker H^{\mathrm{open}}_{\vec q,\eta,N}
+         & =\bigl\{\sigma\mapsto\tr(M_{\sigma_0}\cdots M_{\sigma_{N-1}}X)
+        : X\in M_{2^n}(\C)\bigr\}. \label{eq:pvbs_multi_open_mps}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_open_ground_space,lem:pvbs_multi_local_and_conservation,lem:parent_projection_of_kernel,thm:open_parent_hamiltonian_full_window}
+    The relations are read off from (\ref{eq:pvbs_multi_matrices}). By them and
+    the formula for $h_{\vec q,\eta}$, this projection annihilates every matrix
+    product vector on two sites. For a set $S$ with $|S|\leq N$ consider the
+    vector $\sigma\mapsto\bra S M_{\sigma_0}\cdots M_{\sigma_{N-1}}\ket\emptyset$.
+    It is nonzero, and it vanishes unless $S$ is the set of species of $\sigma$.
+    These vectors are therefore linearly independent, and the right-hand side
+    of (\ref{eq:pvbs_multi_open_mps}) has at least the dimension of the left-hand
+    side, by Theorem~\ref{thm:pvbs_multi_open_ground_space}. For $N=2$ the
+    inclusion just found makes both sides equal, so that $h_{\vec q,\eta}$ is the
+    parent interaction; for general $N$ the matrix product vectors then lie in the
+    kernel, and the dimensions give equality.
+\end{proof}
+
 \begin{theorem}[Small-ring symmetric zero-energy state and vacuum non-uniqueness]
     \label{thm:pvbs_multi_ring_small_degeneracy}
     \lean{MPSTensor.pvbsMultiRingSymmState,
