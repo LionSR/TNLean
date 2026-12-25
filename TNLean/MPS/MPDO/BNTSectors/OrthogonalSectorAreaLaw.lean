@@ -163,13 +163,13 @@ theorem isSAL_of_hasGSNNCHForm_of_isSourceZCL
     rw [not_nonempty_iff] at hempty
     exact hZCL.bondDim_ne_zero
       (Finset.sum_eq_zero fun i _ ↦ isEmptyElim (finSigmaFinEquiv.symm i).1)
-  have hKspan : MPSTensor.WordTupleSpanTop (fun s ↦ S.commonWeightAbsorbedBasis hWeight s) 1 := by
+  have hKspan : MPSTensor.WordTupleSpanTop (fun s ↦ S.commonWeightAbsorbedBasis s) 1 := by
     have h := MPSTensor.wordTupleSpanTop_one_of_mul_mul hSpan
-      (L := fun s ↦ S.commonWeight hWeight s • 1) (L' := fun s ↦ (S.commonWeight hWeight s)⁻¹ • 1)
+      (L := fun s ↦ S.commonWeight s • 1) (L' := fun s ↦ (S.commonWeight s)⁻¹ • 1)
       (R := fun _ ↦ 1) (R' := fun _ ↦ 1)
       (fun s ↦ by
         rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-          mul_inv_cancel₀ (S.commonWeight_ne_zero hWeight s), one_smul, Matrix.one_mul])
+          mul_inv_cancel₀ (S.commonWeight_ne_zero s), one_smul, Matrix.one_mul])
       (fun s ↦ Matrix.one_mul _)
     convert h using 1
     funext s i
@@ -177,12 +177,12 @@ theorem isSAL_of_hasGSNNCHForm_of_isSourceZCL
   have hsum (N : ℕ) (hN : 0 < N) := mpo_eq_sum_copies_smul_commonWeightAbsorbedBasis
     M S hM hWeight hN
   obtain ⟨-, ⟨F⟩⟩ := isMPDO_and_nonempty_orthogonalCommutingSectorFamily M
-    (fun s ↦ S.commonWeightAbsorbedBasis hWeight s) S.copies S.copies_pos hsum hKspan hMPDO
+    (fun s ↦ S.commonWeightAbsorbedBasis s) S.copies S.copies_pos hsum hKspan hMPDO
     (hform 4 (by decide))
   exact isSAL_of_orthogonalCommutingSectorFamily_of_isSourceZCL M _ F
     (fun N hN ↦ ⟨fun s ↦ S.copies s, fun s ↦ Nat.cast_pos.mpr (S.copies_pos s),
       by simpa using hsum N hN⟩)
-    (fun s ↦ commonWeightAbsorbedBasis_isInjective S hWeight hSpan s)
+    (fun s ↦ commonWeightAbsorbedBasis_isInjective S hSpan s)
     (fun s ↦ commonWeightAbsorbedBasis_isSourceZCL M S rfl X hEq hZCL hWeight s (hnonNil s))
 
 end MPOTensor

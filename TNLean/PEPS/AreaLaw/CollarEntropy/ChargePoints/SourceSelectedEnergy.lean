@@ -251,9 +251,11 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
   let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
   have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
   refine ⟨Ctr, hCtr, fun q _ hq C₁ hC₁ multiplicity hmultiplicity ↦ ?_⟩
-  obtain ⟨c, hc, hsmall⟩ := exists_pos_radius_smallness_threshold hq transportThreshold_pos
-  refine ⟨targetBudgetConstant q R Ctr, min c (1 / 2),
-    lt_max_of_lt_left zero_lt_one, lt_min hc (by norm_num), min_le_right _ _, fun F Ce hCe ↦ ?_⟩
+  have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (Nat.one_le_cast.mpr hq)
+  refine ⟨targetBudgetConstant q R Ctr, min (transportThreshold / (1 + 9 * Real.log q)) (1 / 2),
+    lt_max_of_lt_left zero_lt_one,
+    lt_min (div_pos transportThreshold_pos (by positivity)) (by norm_num), min_le_right _ _,
+    fun F Ce hCe ↦ ?_⟩
   let C := actualChargeEnergyCoefficient q Ctr multiplicity
   let Cl := actualChargeEnergyExponent
   have hC : 1 ≤ C := one_le_mul_of_one_le_of_one_le (by norm_num)
@@ -262,38 +264,35 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
       transportEnergyExponent
       (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |transportEnergyConst|)
       (transportEnergyExponent + 1 / 8)).1
-  have hg2 : 0 < (Δ / positiveNormalization 1 (Δ / 2) J) / 2 :=
-    half_pos (div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J))
+  have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
+    div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
+  have hg2 := half_pos hg
   have hsource := sourceTarget_selected_actualCharge_density_energy_explicit hq R hΔ hC_T hC₁
     multiplicity hmultiplicity 100 (rfl : Ctr = _) F
-  let Nb := max (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)
-    C₁ C_T multiplicity 100) 2
-  obtain ⟨Ct, Clt, hCt, hClt, hcap⟩ :=
-    exists_transport_coefficients_log_bound hq hCtr.le
-      transportEntropyConst transportEntropyExponent transportEnergyConst transportEnergyExponent
-  obtain ⟨Cscale, Ns, hscale⟩ := (eventually_scaleFacts F).imp fun _ hs ↦ eventually_atTop.mp hs
-  obtain ⟨Ng, hNg, hgeom⟩ := F.exists_rounded_admissibility hCtr.le
-  obtain ⟨Nt, haux⟩ := eventually_atTop.mp ((eventually_one_le_roundedLogRadius hCtr).and
-    (((Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 1).and
-      (eventually_abs_regionEntropy_sub_le_of_truncation q hq
-        (Δ / positiveNormalization 1 (Δ / 2) J) (C_T + 1)
-        (div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)))))
-  have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (Nat.one_le_cast.mpr hq)
-  have hCscale : 1 ≤ Cscale := (hscale Ns le_rfl).one_le_C₁
-  let Cd := 4 * (C₁ + 1) * (6 * Ce + 13 + 6 * Real.log q + 2 * Ct) * Cscale
+  let Ct := transportCapCoefficient q Ctr
+  let Clt := transportCapExponent
+  obtain ⟨hCt, hClt, hcap⟩ := transport_coefficients_log_bound hq hCtr.le
+    transportEntropyConst transportEntropyExponent transportEnergyConst transportEnergyExponent
+  let Cd := 4 * (C₁ + 1) * (6 * Ce + 13 + 6 * Real.log q + 2 * Ct) * 32
   have hCd : 0 < Cd := by positivity
   refine ⟨max Cd ((C + 1) / ((Δ / positiveNormalization 1 (Δ / 2) J) / 2)), max Clt Cl,
-    hCd.trans_le (le_max_left _ _), hClt.trans (le_max_left _ _), max Nb (max Ns (max Ng Nt)),
-    (le_max_right _ _).trans (le_max_left _ _), ?_⟩
+    hCd.trans_le (le_max_left _ _), hClt.trans (le_max_left _ _),
+    max (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)
+      C₁ C_T multiplicity 100)
+      (max F.scaleFactsThreshold (max (F.roundedAdmissibilityThreshold Ctr) 3)),
+    by omega, ?_⟩
   intro Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
     hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix
+  simp only [max_le_iff] at hn
+  obtain ⟨hnB, hnS, hnA, hn3⟩ := hn
+  have hlogn := Real.one_le_log_natCast_of_three_le hn3
   obtain ⟨hrD, hDpos, hDm, hbands, hKL⟩ :
       2 * S.r₀ ≤ S.D ∧ 1 ≤ S.D ∧ 4 * S.D ≤ S.m ∧ 8 ≤ S.K ∧ 8 * S.K * S.m ≤ F.L S.n := by
-    simpa only [hr, hmScale, hDScale, hKScale, roundedLogRadius] using hgeom S.n (by omega)
+    simpa only [hr, hmScale, hDScale, hKScale, roundedLogRadius] using
+      F.rounded_admissibility_of_threshold_le hCtr.le hnA
   obtain ⟨hm, hM, hKLcore, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
       hwindow, hd, ell, hpre, hmass, hdim, hweights⟩ :=
-    hsource Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor
-      ((le_max_left _ _).trans ((le_max_left _ _).trans hn))
+    hsource Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hnB
       hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear Ce F.e hprefix hrD hDpos hDm
       (by omega)
   refine ⟨hrD, hDpos, hDm, hbands, hm, hM, hKLcore, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX,
@@ -307,14 +306,15 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
   let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
   let d := E.card
   have hSt : ManyBody.regionEntropy Ωt X ≤ Ce * (S.n : ℝ) ^ (1 + F.e) + (S.n : ℝ) ^ (-247 : ℝ) := by
-    have hcont := (haux S.n (by omega)).2.2 Λ Ω Ωt hΩ htrgs.1 X
+    have hcont := abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le q hq _ (C_T + 1) hg
+      ((le_max_right _ _).trans ((le_max_right _ _).trans hnB)) Λ Ω Ωt hΩ htrgs.1 X
       ((Nat.cast_le.mpr (Finset.card_le_card hX)).trans hcard) htrace
     linarith only [le_abs_self (ManyBody.regionEntropy Ωt X - ManyBody.regionEntropy Ω X),
       hcont, htargetEntropy]
   have hlogd : |Real.log (d : ℝ) - ManyBody.regionEntropy Ωt X| ≤ w - Real.log z :=
     (abs_log_card_and_selectedSchmidtEntropy_sub_le Ωt htrgs.1 X E w hwindow.2.2.1
       (fun i hi ↦ (hwindow.2.2.2.2.2 i hi).2)).1
-  have hscaleN := hscale S.n (by omega)
+  have hscaleN := scaleFacts_of_scaleFactsThreshold_le F hnS
   have hDpower : (S.D : ℝ) ≤ 2 * (S.n : ℝ) ^ F.e := by
     have hceil : (S.D : ℝ) < (S.n : ℝ) ^ F.kappa + 1 := by
       simpa only [hDScale, ScannerExponents.D] using
@@ -327,8 +327,9 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
   let Brough := 2 * Real.log (d : ℝ) - Real.log z + W *
     (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log q))
   let ℓ := transportLogDimBound q S.r₀
-  have htr : a * ℓ ≤ transportThreshold := hsmall S.r₀
-    (by simpa only [hr, roundedLogRadius] using (haux S.n (by omega)).1) a
+  have htr : a * ℓ ≤ transportThreshold := mul_transportLogDimBound_le_of_radius_small hq
+    (by simpa only [hr, roundedLogRadius] using
+      one_le_roundedLogRadius_of_two_le hCtr (show 2 ≤ S.n by omega))
     (div_nonneg (zero_le_one.trans hW) (Nat.cast_nonneg _)) (hasmall.trans (min_le_left _ _))
   have hrough : Brough ≤ (6 * Ce + 13 + 6 * Real.log q) * W * (S.n : ℝ) ^ (1 + F.e) :=
     roughBudget_le_source_power hscaleN.two_le_n hq F.e_pos.le hCe hW hscaleN.L_le_n hDpos
@@ -336,7 +337,7 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
   obtain ⟨_, rem, Cb, cU, cR, Ci, _, hcU, _, _, _, _, hrem0, hrem, hlimU, hlimR, hpoints⟩ :=
     hweights W (zero_lt_one.trans_le hW) htr
   have hG : transportEntropyConst * ℓ ^ transportEntropyExponent ≤ Ct * Real.log (S.n : ℝ) ^ Clt :=
-    (hcap S.n (haux S.n (by omega)).2.1 ℓ (le_add_of_nonneg_right (by positivity))
+    (hcap S.n hlogn ℓ (le_add_of_nonneg_right (by positivity))
       (by dsimp only [ℓ, roundedLogRadius]; rw [hr])).1
   let coeff := 2 * (C₁ + 1) / (W * ((S.n * S.m : ℕ) : ℝ) * (F.eps S.n / 2))
   let ρ := fun k ↦ |coeff * roughEndpointRemainder d cR S.K (Ci + (2 * S.n * S.m : ℕ) * Cb) k|
@@ -345,7 +346,7 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
   let g := Δ / positiveNormalization 1 (Δ / 2) J
   let A := C * W ^ 2 * (S.n : ℝ) ^ F.ell * (S.D : ℝ) ^ 2 * (Real.log S.n) ^ Cl
   obtain ⟨hecap, hA, hδmono, hAcap, hδ0⟩ := selectedEnergy_monotone_bounds_aux F (D := S.D)
-    (Cl := Cl) (Cld := Clt) hC hCd hg2 hW (haux S.n (by omega)).2.1 (he.trans (min_le_left _ _))
+    (Cl := Cl) (Cld := Clt) hC hCd hg2 hW hlogn (he.trans (min_le_left _ _))
   refine ⟨ρ, fun k ↦ (A * |ρ k| ^ (1 / 8 : ℝ) + rem k) / (g / 2), cU, hcU, fun k ↦ abs_nonneg _,
     hρ, fun k ↦ div_nonneg (add_nonneg (mul_nonneg hA (Real.rpow_nonneg (abs_nonneg _) _))
       (hrem0 k)) hg2.le, tendsto_selectedEnergy_remainder hρ hrem A (g / 2), hlimU, ?_⟩

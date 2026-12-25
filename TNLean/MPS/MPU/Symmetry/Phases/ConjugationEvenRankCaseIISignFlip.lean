@@ -430,7 +430,7 @@ noncomputable def caseIIW0Tensor (hℓ : Even ℓ) (hr : Even r) :
       (Matrix.evenPairRegroupEquiv hℓ hr p).2.2 *
       rPhase (Matrix.evenPairRegroupEquiv hℓ hr p).2.2 ap) (Usite hℓ hr)ᴴ) (Usite hℓ hr)
 
-private theorem caseIIW0Tensor_diagForm [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r)
+private theorem caseIIW0Tensor_diagForm (hℓ : Even ℓ) (hr : Even r)
     (N : ℕ) [NeZero N] :
     mpo (caseIIW0Tensor hℓ hr) N = (Matrix.piKronecker fun _ : Fin N ↦ Usite hℓ hr) *
       (Matrix.diagonal fun σ : Fin N → Fin ℓ × Fin r ↦
@@ -478,7 +478,7 @@ private theorem caseIIW0Tensor_diagForm [NeZero ℓ] [NeZero r] (hℓ : Even ℓ
 
 /-- At every positive chain length `N`, `caseIIW0Tensor hℓ hr` generates a real unitary MPO equal to
 the shifted `sympR hr hℓ` tensor power times the unshifted `sympR hℓ hr` tensor power. -/
-theorem caseIIW0Tensor_props [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r)
+theorem caseIIW0Tensor_props (hℓ : Even ℓ) (hr : Even r)
     (N : ℕ) [NeZero N] :
     mpo (caseIIW0Tensor hℓ hr) N ∈ Matrix.unitaryGroup _ ℂ ∧
     (mpo (caseIIW0Tensor hℓ hr) N).map (starRingEnd ℂ) = mpo (caseIIW0Tensor hℓ hr) N ∧

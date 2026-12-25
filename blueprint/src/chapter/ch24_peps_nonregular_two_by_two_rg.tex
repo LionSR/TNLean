@@ -60,15 +60,20 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     equivalences along the internal direct-sum decompositions produces a
     $G$-equivariant isomorphism $\rho_1\xrightarrow{\sim}\rho_2$.
     For (2), any intertwiner $A$ from (1) satisfies
-    $U_1(g)(A^\dagger A)=(A^\dagger A)U_1(g)$ because $U_1,U_2$ are unitary;
-    taking the positive inverse square root $P^{-1}=(A^\dagger A)^{-1/2}$ via
-    spectral calculus yields a unitary polar factor $W=A P^{-1}$ satisfying
+    $U_1(g)(A^\dagger A)=(A^\dagger A)U_1(g)$ because $U_1,U_2$ are unitary.
+    So $U_1(g)$ also commutes with $(A^\dagger A)^{-1/2}$, and the polar
+    factor $W=A(A^\dagger A)^{-1/2}$ satisfies
     $W^\dagger W=I_X$, $W W^\dagger=I_Y$, and $W U_1(g) W^\dagger=U_2(g)$.
-    For (3), averaging $S=\sum_{h\in G} M(h)^\dagger M(h)$ in a basis gives a
-    positive-definite $G$-invariant Gram matrix; conjugating by $S^{1/2}$
-    produces a unitary matrix $U$ with $\tr(U)=\dim_{\C} V$, so
-    $\tr((I-U)^\dagger(I-U))=2\dim_{\C} V-\overline{\tr(U)}-\tr(U)=0$ forces
-    $U=I$ and hence $\rho(g)=\Id_V$.
+    For (3), let $M(h)$ be the matrix of $\rho(h)$ in a basis. The matrix
+    $S=\sum_{h\in G} M(h)^\dagger M(h)$ is positive definite and satisfies
+    $M(g)^\dagger S M(g)=S$. If $\tr M(g)=\dim_{\C} V$, then
+    \begin{align}
+        \tr\bigl(S^{-1}(I-M(g))^\dagger S(I-M(g))\bigr)
+         & =2\dim_{\C} V-\overline{\tr M(g)}-\tr M(g)=0.
+        \notag
+    \end{align}
+    Since $S^{-1}$ is positive definite, the positive semidefinite matrix
+    $(I-M(g))^\dagger S(I-M(g))$ vanishes, so $M(g)=I$ and $\rho(g)=\Id_V$.
 \end{proof}
 
 \begin{definition}[Multiplicity-$r$ and inflated regular representations]%
