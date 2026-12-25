@@ -184,6 +184,35 @@ theorem sameMPV_toTensorFromBlocks_of_isometry_family [Finite α]
               rw [Matrix.mul_assoc]
           _ = Matrix.trace (Kraus.evalWord (blocks k) w) := by rw [hiso k, Matrix.one_mul]
 
+private lemma conjTranspose_mul_mul_of_isometry {n p q : ℕ} {V : Matrix (Fin D) (Fin n) ℂ}
+    (hV : Vᴴ * V = 1) (W : Matrix (Fin n) (Fin p) ℂ) (W' : Matrix (Fin n) (Fin q) ℂ) :
+    (V * W)ᴴ * (V * W') = Wᴴ * W' := by
+  rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hV, Matrix.one_mul]
+
+private lemma conjTranspose_mul_mul_of_orthogonal {n m p q : ℕ} {V : Matrix (Fin D) (Fin n) ℂ}
+    {V' : Matrix (Fin D) (Fin m) ℂ} (hV : Vᴴ * V' = 0) (W : Matrix (Fin n) (Fin p) ℂ)
+    (W' : Matrix (Fin m) (Fin q) ℂ) : (V * W)ᴴ * (V' * W') = 0 := by
+  rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hV, Matrix.zero_mul,
+    Matrix.mul_zero]
+
+private lemma sum_mul_mul_conjTranspose_of_sum_eq_one {n r : ℕ} {dim : Fin r → ℕ}
+    (V : Matrix (Fin D) (Fin n) ℂ) {W : (k : Fin r) → Matrix (Fin n) (Fin (dim k)) ℂ}
+    (hW : ∑ k, W k * (W k)ᴴ = 1) : ∑ k, (V * W k) * (V * W k)ᴴ = V * Vᴴ := by
+  simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+  simp only [← Matrix.mul_assoc (W _), ← Matrix.mul_sum, ← Matrix.sum_mul, hW, Matrix.one_mul]
+
+private lemma mul_mul_eq_of_intertwines {n p : ℕ} {M : Matrix (Fin D) (Fin D) ℂ}
+    {V : Matrix (Fin D) (Fin n) ℂ} {B : Matrix (Fin n) (Fin n) ℂ} {W : Matrix (Fin n) (Fin p) ℂ}
+    {C : Matrix (Fin p) (Fin p) ℂ} (hV : M * V = V * B) (hW : B * W = W * C) :
+    M * (V * W) = V * W * C := by
+  rw [← Matrix.mul_assoc, hV, Matrix.mul_assoc, hW, Matrix.mul_assoc]
+
+private lemma conjTranspose_mul_mul_eq_of_intertwines {n p : ℕ} {M : Matrix (Fin D) (Fin D) ℂ}
+    {V : Matrix (Fin D) (Fin n) ℂ} {B : Matrix (Fin n) (Fin n) ℂ} {W : Matrix (Fin n) (Fin p) ℂ}
+    {C : Matrix (Fin p) (Fin p) ℂ} (hV : Vᴴ * M = B * Vᴴ) (hW : Wᴴ * B = C * Wᴴ) :
+    (V * W)ᴴ * M = C * (V * W)ᴴ := by
+  rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, hV, ← Matrix.mul_assoc, hW, Matrix.mul_assoc]
+
 /-- Combine two orthogonal irreducible isometry decompositions of complementary
 reducing corners `V₁`, `V₂` (with `V₁ * V₁ᴴ = P` and `V₂ * V₂ᴴ = 1 - P`) into
 a single `Fin (r₁ + r₂)`-indexed family on the ambient bond space. -/
@@ -239,112 +268,30 @@ private theorem combine_irreducible_isometry_families [Finite α]
     exacts [hpos₁ a, hpos₂ a]
   have hisoS : ∀ s, (VS s)ᴴ * VS s = 1 := by
     rintro (a | a)
-    · change (V₁ * W₁ a)ᴴ * (V₁ * W₁ a) = 1
-      calc (V₁ * W₁ a)ᴴ * (V₁ * W₁ a)
-          = (W₁ a)ᴴ * ((V₁ᴴ * V₁) * W₁ a) := by
-            rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = (W₁ a)ᴴ * W₁ a := by rw [hV₁iso, Matrix.one_mul]
-        _ = 1 := hiso₁ a
-    · change (V₂ * W₂ a)ᴴ * (V₂ * W₂ a) = 1
-      calc (V₂ * W₂ a)ᴴ * (V₂ * W₂ a)
-          = (W₂ a)ᴴ * ((V₂ᴴ * V₂) * W₂ a) := by
-            rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = (W₂ a)ᴴ * W₂ a := by rw [hV₂iso, Matrix.one_mul]
-        _ = 1 := hiso₂ a
+    exacts [(conjTranspose_mul_mul_of_isometry hV₁iso _ _).trans (hiso₁ a),
+      (conjTranspose_mul_mul_of_isometry hV₂iso _ _).trans (hiso₂ a)]
   have hsumS : ∑ s : Fin r₁ ⊕ Fin r₂, VS s * (VS s)ᴴ = 1 := by
-    have h₁ : ∀ a : Fin r₁, VS (Sum.inl a) * (VS (Sum.inl a))ᴴ
-        = V₁ * (W₁ a * (W₁ a)ᴴ) * V₁ᴴ := by
-      intro a
-      change (V₁ * W₁ a) * (V₁ * W₁ a)ᴴ = V₁ * (W₁ a * (W₁ a)ᴴ) * V₁ᴴ
-      rw [Matrix.conjTranspose_mul]
-      simp only [Matrix.mul_assoc]
-    have h₂ : ∀ a : Fin r₂, VS (Sum.inr a) * (VS (Sum.inr a))ᴴ
-        = V₂ * (W₂ a * (W₂ a)ᴴ) * V₂ᴴ := by
-      intro a
-      change (V₂ * W₂ a) * (V₂ * W₂ a)ᴴ = V₂ * (W₂ a * (W₂ a)ᴴ) * V₂ᴴ
-      rw [Matrix.conjTranspose_mul]
-      simp only [Matrix.mul_assoc]
-    have hleft : ∑ a : Fin r₁, V₁ * (W₁ a * (W₁ a)ᴴ) * V₁ᴴ = P := by
-      rw [← Matrix.sum_mul, ← Matrix.mul_sum, hsum₁, Matrix.mul_one, hV₁range]
-    have hright : ∑ a : Fin r₂, V₂ * (W₂ a * (W₂ a)ᴴ) * V₂ᴴ = 1 - P := by
-      rw [← Matrix.sum_mul, ← Matrix.mul_sum, hsum₂, Matrix.mul_one, hV₂range]
-    calc ∑ s : Fin r₁ ⊕ Fin r₂, VS s * (VS s)ᴴ
-        = (∑ a : Fin r₁, VS (Sum.inl a) * (VS (Sum.inl a))ᴴ) +
-          (∑ a : Fin r₂, VS (Sum.inr a) * (VS (Sum.inr a))ᴴ) :=
-          Fintype.sum_sum_type (fun s : Fin r₁ ⊕ Fin r₂ => VS s * (VS s)ᴴ)
-      _ = (∑ a : Fin r₁, V₁ * (W₁ a * (W₁ a)ᴴ) * V₁ᴴ) +
-          (∑ a : Fin r₂, V₂ * (W₂ a * (W₂ a)ᴴ) * V₂ᴴ) := by
-          congr 1
-          · exact Finset.sum_congr rfl fun a _ => h₁ a
-          · exact Finset.sum_congr rfl fun a _ => h₂ a
-      _ = P + (1 - P) := by rw [hleft, hright]
-      _ = 1 := by abel
+    rw [Fintype.sum_sum_type]
+    change ∑ a, (V₁ * W₁ a) * (V₁ * W₁ a)ᴴ + ∑ a, (V₂ * W₂ a) * (V₂ * W₂ a)ᴴ = 1
+    rw [sum_mul_mul_conjTranspose_of_sum_eq_one V₁ hsum₁,
+      sum_mul_mul_conjTranspose_of_sum_eq_one V₂ hsum₂, hV₁range, hV₂range, add_sub_cancel]
   have horthS : ∀ s t : Fin r₁ ⊕ Fin r₂, s ≠ t → (VS s)ᴴ * VS t = 0 := by
     rintro (a | a) (b | b) hst
-    · have hab : a ≠ b := fun h => hst (congrArg Sum.inl h)
-      change (V₁ * W₁ a)ᴴ * (V₁ * W₁ b) = 0
-      calc (V₁ * W₁ a)ᴴ * (V₁ * W₁ b)
-          = (W₁ a)ᴴ * ((V₁ᴴ * V₁) * W₁ b) := by
-            rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = (W₁ a)ᴴ * W₁ b := by rw [hV₁iso, Matrix.one_mul]
-        _ = 0 := horth₁ a b hab
-    · change (V₁ * W₁ a)ᴴ * (V₂ * W₂ b) = 0
-      calc (V₁ * W₁ a)ᴴ * (V₂ * W₂ b)
-          = (W₁ a)ᴴ * ((V₁ᴴ * V₂) * W₂ b) := by
-            rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = 0 := by rw [hV₁V₂, Matrix.zero_mul, Matrix.mul_zero]
-    · change (V₂ * W₂ a)ᴴ * (V₁ * W₁ b) = 0
-      calc (V₂ * W₂ a)ᴴ * (V₁ * W₁ b)
-          = (W₂ a)ᴴ * ((V₂ᴴ * V₁) * W₁ b) := by
-            rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = 0 := by rw [hV₂V₁, Matrix.zero_mul, Matrix.mul_zero]
-    · have hab : a ≠ b := fun h => hst (congrArg Sum.inr h)
-      change (V₂ * W₂ a)ᴴ * (V₂ * W₂ b) = 0
-      calc (V₂ * W₂ a)ᴴ * (V₂ * W₂ b)
-          = (W₂ a)ᴴ * ((V₂ᴴ * V₂) * W₂ b) := by
-            rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-        _ = (W₂ a)ᴴ * W₂ b := by rw [hV₂iso, Matrix.one_mul]
-        _ = 0 := horth₂ a b hab
-  have hintS : ∀ (s : Fin r₁ ⊕ Fin r₂) (i : α),
-      A i * VS s = VS s * blocksS s i := by
+    · exact (conjTranspose_mul_mul_of_isometry hV₁iso _ _).trans
+        (horth₁ a b fun h => hst (congrArg Sum.inl h))
+    · exact conjTranspose_mul_mul_of_orthogonal hV₁V₂ _ _
+    · exact conjTranspose_mul_mul_of_orthogonal hV₂V₁ _ _
+    · exact (conjTranspose_mul_mul_of_isometry hV₂iso _ _).trans
+        (horth₂ a b fun h => hst (congrArg Sum.inr h))
+  have hintS : ∀ (s : Fin r₁ ⊕ Fin r₂) (i : α), A i * VS s = VS s * blocksS s i := by
     rintro (a | a) i
-    · change A i * (V₁ * W₁ a) = (V₁ * W₁ a) * blocks₁ a i
-      set B : Matrix (Fin n) (Fin n) ℂ := V₁ᴴ * A i * V₁ with hB
-      calc A i * (V₁ * W₁ a)
-          = (A i * V₁) * W₁ a := (Matrix.mul_assoc _ _ _).symm
-        _ = (V₁ * B) * W₁ a := by rw [hAmb₁ i]
-        _ = V₁ * (B * W₁ a) := Matrix.mul_assoc _ _ _
-        _ = V₁ * (W₁ a * blocks₁ a i) := by rw [hint₁ a i]
-        _ = (V₁ * W₁ a) * blocks₁ a i := (Matrix.mul_assoc _ _ _).symm
-    · change A i * (V₂ * W₂ a) = (V₂ * W₂ a) * blocks₂ a i
-      set B : Matrix (Fin m) (Fin m) ℂ := V₂ᴴ * A i * V₂ with hB
-      calc A i * (V₂ * W₂ a)
-          = (A i * V₂) * W₂ a := (Matrix.mul_assoc _ _ _).symm
-        _ = (V₂ * B) * W₂ a := by rw [hAmb₂ i]
-        _ = V₂ * (B * W₂ a) := Matrix.mul_assoc _ _ _
-        _ = V₂ * (W₂ a * blocks₂ a i) := by rw [hint₂ a i]
-        _ = (V₂ * W₂ a) * blocks₂ a i := (Matrix.mul_assoc _ _ _).symm
+    exacts [mul_mul_eq_of_intertwines (hAmb₁ i) (hint₁ a i),
+      mul_mul_eq_of_intertwines (hAmb₂ i) (hint₂ a i)]
   have hintStarS : ∀ (s : Fin r₁ ⊕ Fin r₂) (i : α),
       (VS s)ᴴ * A i = blocksS s i * (VS s)ᴴ := by
     rintro (a | a) i
-    · change (V₁ * W₁ a)ᴴ * A i = blocks₁ a i * (V₁ * W₁ a)ᴴ
-      rw [Matrix.conjTranspose_mul]
-      set B : Matrix (Fin n) (Fin n) ℂ := V₁ᴴ * A i * V₁ with hB
-      calc ((W₁ a)ᴴ * V₁ᴴ) * A i
-          = (W₁ a)ᴴ * (V₁ᴴ * A i) := Matrix.mul_assoc _ _ _
-        _ = (W₁ a)ᴴ * (B * V₁ᴴ) := by rw [hAmbStar₁ i]
-        _ = ((W₁ a)ᴴ * B) * V₁ᴴ := (Matrix.mul_assoc _ _ _).symm
-        _ = (blocks₁ a i * (W₁ a)ᴴ) * V₁ᴴ := by rw [hintstar₁ a i]
-        _ = blocks₁ a i * ((W₁ a)ᴴ * V₁ᴴ) := Matrix.mul_assoc _ _ _
-    · change (V₂ * W₂ a)ᴴ * A i = blocks₂ a i * (V₂ * W₂ a)ᴴ
-      rw [Matrix.conjTranspose_mul]
-      set B : Matrix (Fin m) (Fin m) ℂ := V₂ᴴ * A i * V₂ with hB
-      calc ((W₂ a)ᴴ * V₂ᴴ) * A i
-          = (W₂ a)ᴴ * (V₂ᴴ * A i) := Matrix.mul_assoc _ _ _
-        _ = (W₂ a)ᴴ * (B * V₂ᴴ) := by rw [hAmbStar₂ i]
-        _ = ((W₂ a)ᴴ * B) * V₂ᴴ := (Matrix.mul_assoc _ _ _).symm
-        _ = (blocks₂ a i * (W₂ a)ᴴ) * V₂ᴴ := by rw [hintstar₂ a i]
-        _ = blocks₂ a i * ((W₂ a)ᴴ * V₂ᴴ) := Matrix.mul_assoc _ _ _
+    exacts [conjTranspose_mul_mul_eq_of_intertwines (hAmbStar₁ i) (hintstar₁ a i),
+      conjTranspose_mul_mul_eq_of_intertwines (hAmbStar₂ i) (hintstar₂ a i)]
   have hirrS : ∀ s, Kraus.IsIrreducibleFamily (blocksS s) := by
     rintro (a | a)
     exacts [hirr₁ a, hirr₂ a]

@@ -323,53 +323,6 @@ theorem sum_inv_smul_mul_conjTranspose_eq_one {A : MPSTensor d D} {lam : ℝ} (h
 
 /-! ## The corrected uniqueness theorem for a single block -/
 
-/-- **Uniqueness for unital single blocks.** PGVWC07 (arXiv:quant-ph/0608197,
-Theorem 7, MPSarchive.tex lines 1002-1015) in the case treated by its printed
-proof, which uses `∑_i C_i C_i† = 1` at line 1104: two unital families
-`∑_i B_i B_i† = 1` and `∑_i C_i C_i† = 1`, condition C1 for `B` at length `L₀`
-(lines 907-908), the size condition `N > 2 L₀ + D⁴` (hypothesis (iii)), and
-equality of the two nonzero length-`N` states. The conclusion is corrected as
-recorded in docs/paper-gaps/pgvwc07_ti_uniqueness_scope.tex: there are a
-unitary `U` and a scalar `ξ` with `|ξ| = 1`, `ξ^N = 1`, and `B_i = ξ U C_i U†`
-for every `i`.
-
-The printed hypothesis (ii), uniqueness of the open-boundary canonical
-representation, is not consumed: the intertwiner chain of lines 1080-1086 is
-obtained from the cut vectors and condition C1 alone
-(`exists_intertwiner_of_fixedLength_mpv_eq`), which is the square case of the
-freedom theorem invoked there. Condition C1 also supplies the invertibility of
-`R` (lines 1105-1108) and, through irreducibility of the transfer maps, the
-fixed-point argument of lines 1097-1108 in the form of
-`exists_unitaryConj_of_intertwines_of_isNBlkInjective`. The root-of-unity
-property `ξ^N = 1` follows from the equality of the two nonzero length-`N`
-states. -/
-theorem pgvwc07_uniqueness_of_unital {B C : MPSTensor d D} {L₀ N : ℕ}
-    (hB_unital : ∑ i, B i * (B i)ᴴ = 1)
-    (hC_unital : ∑ i, C i * (C i)ᴴ = 1)
-    (hC1 : Kraus.IsNBlkInjective B L₀)
-    (hN : 2 * L₀ + D ^ 4 < N)
-    (hstate : ∀ σ : Fin N → Fin d, mpv B σ = mpv C σ)
-    (hnonzero : ∃ σ : Fin N → Fin d, mpv B σ ≠ 0) :
-    ∃ (U : Matrix.unitaryGroup (Fin D) ℂ) (ξ : ℂ), ‖ξ‖ = 1 ∧ ξ ^ N = 1 ∧
-      ∀ i, B i = ξ • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
-        (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
-  classical
-  obtain ⟨σ₀, hσ₀⟩ := hnonzero
-  -- The nonzero intertwiner `R` with `R C_i = x⁻¹ B_i R` (lines 1063-1095).
-  have : NeZero D := ⟨fun hD => hσ₀ (by subst hD; simp [mpv, coeff, Matrix.trace])⟩
-  obtain ⟨R, x, hR, hx, hrel⟩ :=
-    exists_intertwiner_of_fixedLength_mpv_eq hB_unital hC1 hN.le hstate
-  -- The unitary gauge and the unit phase (lines 1097-1108).
-  obtain ⟨U, hx_norm, hBconjU⟩ :=
-    exists_unitaryConj_of_intertwines_of_isNBlkInjective hB_unital hC_unital hC1 hR hx hrel
-  -- The root-of-unity property from the equality of the nonzero length-`N` states.
-  have hxN : x ^ N = 1 := by
-    have h := mpv_eq_pow_mul_mpv_of_unitaryConj hx U hBconjU σ₀
-    rw [hstate σ₀] at h
-    have hC0 : mpv C σ₀ ≠ 0 := by rwa [hstate σ₀] at hσ₀
-    exact (mul_eq_right₀ hC0).mp h.symm
-  exact ⟨U, x, hx_norm, hxN, hBconjU⟩
-
 /-- **Uniqueness for weighted single blocks.** PGVWC07 (arXiv:quant-ph/0608197,
 Theorem 7, MPSarchive.tex lines 1002-1015) for two single-block canonical
 representations `λ_B B¹` and `λ_C C¹` of Theorem 4 (lines 742-763), written
@@ -461,6 +414,41 @@ theorem pgvwc07_uniqueness_of_weighted {B C : MPSTensor d D} {L₀ N : ℕ} {lam
       div_eq_one_iff_eq hlamB.ne'] at hy_norm
     exact hy_norm.symm
   exact ⟨hweights, U, x, hx_norm, hxN, hconj⟩
+
+/-- **Uniqueness for unital single blocks.** PGVWC07 (arXiv:quant-ph/0608197,
+Theorem 7, MPSarchive.tex lines 1002-1015) in the case treated by its printed
+proof, which uses `∑_i C_i C_i† = 1` at line 1104: two unital families
+`∑_i B_i B_i† = 1` and `∑_i C_i C_i† = 1`, condition C1 for `B` at length `L₀`
+(lines 907-908), the size condition `N > 2 L₀ + D⁴` (hypothesis (iii)), and
+equality of the two nonzero length-`N` states. The conclusion is corrected as
+recorded in docs/paper-gaps/pgvwc07_ti_uniqueness_scope.tex: there are a
+unitary `U` and a scalar `ξ` with `|ξ| = 1`, `ξ^N = 1`, and `B_i = ξ U C_i U†`
+for every `i`.
+
+The printed hypothesis (ii), uniqueness of the open-boundary canonical
+representation, is not consumed: the intertwiner chain of lines 1080-1086 is
+obtained from the cut vectors and condition C1 alone
+(`exists_intertwiner_of_fixedLength_mpv_eq`), which is the square case of the
+freedom theorem invoked there. Condition C1 also supplies the invertibility of
+`R` (lines 1105-1108) and, through irreducibility of the transfer maps, the
+fixed-point argument of lines 1097-1108 in the form of
+`exists_unitaryConj_of_intertwines_of_isNBlkInjective`. The root-of-unity
+property `ξ^N = 1` follows from the equality of the two nonzero length-`N`
+states.
+
+This is `pgvwc07_uniqueness_of_weighted` with both weights equal to one. -/
+theorem pgvwc07_uniqueness_of_unital {B C : MPSTensor d D} {L₀ N : ℕ}
+    (hB_unital : ∑ i, B i * (B i)ᴴ = 1)
+    (hC_unital : ∑ i, C i * (C i)ᴴ = 1)
+    (hC1 : Kraus.IsNBlkInjective B L₀)
+    (hN : 2 * L₀ + D ^ 4 < N)
+    (hstate : ∀ σ : Fin N → Fin d, mpv B σ = mpv C σ)
+    (hnonzero : ∃ σ : Fin N → Fin d, mpv B σ ≠ 0) :
+    ∃ (U : Matrix.unitaryGroup (Fin D) ℂ) (ξ : ℂ), ‖ξ‖ = 1 ∧ ξ ^ N = 1 ∧
+      ∀ i, B i = ξ • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
+        (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) :=
+  (pgvwc07_uniqueness_of_weighted one_pos one_pos (by simpa using hB_unital)
+    (by simpa using hC_unital) hC1 hN hstate hnonzero).2
 
 /-! ## The corrected uniqueness theorem -/
 

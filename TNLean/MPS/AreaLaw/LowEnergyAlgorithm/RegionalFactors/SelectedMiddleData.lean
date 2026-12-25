@@ -8,7 +8,7 @@ module
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.ManyBody.Sites.ThreeRegion.Cut
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.ThreeRegionSupport
+import TNLean.MPS.AreaLaw.Chain.ThreeRegionSupport
 import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 
 /-!
@@ -566,36 +566,13 @@ theorem exists_physical_selected_window_fixed_middle_data
   have hF₀right : F₀ (Sum.inr 2) = 0 := by
     change (if (2 : Fin 3) = 1 then Pmid else 0) = 0
     exact ite_eq_right (by decide)
-  have hFleft : ∀ r, F₀ (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L)) := by
-    intro r
-    change WL r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L))
-    exact (hleft r)
-  have hFright : ∀ r, F₀ (Sum.inl (Sum.inr r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L)) := by
-    intro r
-    change WR r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L))
-    exact (hright r)
-  have hFleftBulk : F₀ (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L 0 (a + 1) : Finset (Fin L)) := by
-    rw [hF₀left]
-    exact zero_mem _
   have hPmid : Pmid ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) K :=
     ManyBody.place_mem_supportedOperators (X := fun _ ↦ Fin q) M
-  have hFmiddleBulk : F₀ (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + 2 * ℓ) (b + 1) : Finset (Fin L)) := by
-    rw [hF₀middle]
-    exact hPmid
-  have hFrightBulk : F₀ (Sum.inr 2) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + 2 * ℓ) L : Finset (Fin L)) := by
-    rw [hF₀right]
-    exact zero_mem _
-  obtain ⟨HL₀, HM, HR₀, UL, VR, hlocal₀, hUL₀, hVR₀, _hULrank, _hVRrank,
+  have hF₀ : IsTwoWindowFamily a b F₀ :=
+    ⟨hleft, hright, hF₀left ▸ zero_mem _, hF₀middle ▸ hPmid, hF₀right ▸ zero_mem _⟩
+  obtain ⟨HL₀, HM, HR₀, UL, VR, ⟨hlocal₀, hUL₀, hVR₀, _hULrank, _hVRrank⟩,
       hMleftBulk, hMrightBulk, hLmiddleZero, hRmiddleZero, hLzero, hRzero, hLsupp, hRsupp⟩ :=
-    exists_threeCut_two_window_factors_with_collars F₀ hFleft hFright hFleftBulk hFmiddleBulk
-      hFrightBulk hab hb p s
+    exists_threeCut_two_window_factors_with_collars hF₀ hab hb p s
   have hUL : (WL p).submatrix g.symm g.symm = UL ⊗ₖ
       (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) := by
     exact hUL₀
@@ -611,7 +588,8 @@ theorem exists_physical_selected_window_fixed_middle_data
           (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) := by
       have h := hlocal₀ (Sum.inr 1) (by intro h; cases h) (by intro h; cases h)
       rw [hF₀middle, hLmiddleZero, hRmiddleZero] at h
-      simpa only [Matrix.zero_kronecker, Matrix.kronecker_zero, zero_add, add_zero] using h
+      simpa only [regionalSum, Matrix.zero_kronecker, Matrix.kronecker_zero, zero_add,
+        add_zero] using h
     have hcanonical := placeAlong_into_middle_submatrix_threeCut hAB
       (Function.Embedding.subtype (· ∈ K)) (fun x ↦ hKE x.property) M
     rw [ManyBody.placeAlong_subtype] at hcanonical
