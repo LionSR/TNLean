@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 
 /-!
 # Fundamental Theorem for normal PEPS
@@ -15,17 +16,12 @@ This file assembles the region-level ingredients for the normal PEPS Fundamental
 Theorem (arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`).
 
-The injective Fundamental Theorem (`TNLean.PEPS.fundamentalTheorem_PEPS`) compares
-a single vertex against its complement. The normal theorem replaces the single
-vertex by an arbitrary injective region: blocking the lattice into three injective
-regions around every edge, and comparing two one-site-different injective regions
-with injective complements. The region-level insertion machinery
-(`regionInsertedCoeff`, `regionTwoBlock`, `regionComplementTwoBlock`,
-`sameTwoBlockInsertions_of_regionInsertedCoeff_eq`) plays the role that the
-edge-centred insertion chain plays in the injective case.
+Blocking the lattice into three injective regions around every edge gives the edge gauges, and
+two one-site-different injective regions with injective complements give the vertex scalars. An
+injective PEPS is the case in which the regions are single vertices.
 
 This file supplies `regionInsertedCoeff_identity`, the identity-insertion formula
-at a boundary edge of a region, the region analogue of `edgeInsertedCoeff_identity`.
+at a boundary edge of a region.
 The map `assembleRegionσ`, which glues a physical configuration on a region to one
 on its complement, lives in `TNLean.PEPS.Tensor.Region.RegionConfigSplit`.
 

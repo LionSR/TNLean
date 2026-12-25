@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import QICLean.Analysis.Real.LogRankRounding
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 
 /-!
@@ -25,6 +26,9 @@ It also contains the following results.
   logarithm of the count `(q ell²)^{22 ell}` and its bound from a bound on the window.
 * `Real.sharp_polynomial_family_log_count`, `Real.sharp_approximation_log_rank_budget`: logarithmic
   counts at the independent approximation scales.
+* `Real.sharp_rate_mono`, `Real.sharp_rate_le_four_mul`, `Real.log_ceil_exp_sharp_rate_le`:
+  monotonicity and doubling of the rate `K (X + c x^{3/4} u) (1 + log x)`, and the logarithm of the
+  integer rank factor obtained from it by rounding.
 -/
 
 @[expose] public section
@@ -301,6 +305,58 @@ theorem sharp_approximation_log_rank_budget
         2 * kappa * (11 + b) * (X + Y) * P := by
       linarith only [hbasegrow, hcountgrow]
     _ = _ := by dsimp only [X, Y, P, kappa]; ring
+
+/-- Monotonicity of the logarithmic rank rate `x ↦ K (X + c x^{3/4} u) (1 + log x)` on `[1, ∞)`.
+Auxiliary to ALVV, arXiv:1602.08828v2, Theorem 4.9, proof line 1080. -/
+theorem sharp_rate_mono {K X c u x y : ℝ} (hK : 0 ≤ K) (hX : 0 ≤ X) (hc : 0 ≤ c) (hu : 0 ≤ u)
+    (hx : 1 ≤ x) (hxy : x ≤ y) :
+    K * (X + c * x ^ (3 / 4 : ℝ) * u) * (1 + log x) ≤
+      K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y) := by
+  have hx0 : 0 < x := zero_lt_one.trans_le hx
+  have hy0 : 0 < y := hx0.trans_le hxy
+  have hlogx : 0 ≤ log x := log_nonneg hx
+  gcongr
+
+/-- At most doubling the argument of the logarithmic rank rate at most quadruples it. Auxiliary to
+ALVV, arXiv:1602.08828v2, Theorem 4.9, proof line 1080. -/
+theorem sharp_rate_le_four_mul {K X c u x y : ℝ} (hK : 0 ≤ K) (hX : 0 ≤ X) (hc : 0 ≤ c)
+    (hu : 0 ≤ u) (hx : 1 ≤ x) (hy : 1 ≤ y) (hyx : y ≤ 2 * x) :
+    K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y) ≤
+      4 * (K * (X + c * x ^ (3 / 4 : ℝ) * u) * (1 + log x)) := by
+  have hx0 : 0 < x := zero_lt_one.trans_le hx
+  have hlogx : 0 ≤ log x := log_nonneg hx
+  have hlogy : 0 ≤ log y := log_nonneg hy
+  have hpow : y ^ (3 / 4 : ℝ) ≤ 2 * x ^ (3 / 4 : ℝ) := by
+    refine (rpow_le_rpow (by linarith only [hy]) hyx (by norm_num)).trans ?_
+    rw [mul_rpow (by norm_num) hx0.le]
+    gcongr
+    exact rpow_le_self_of_one_le (by norm_num) (by norm_num)
+  have hlog : 1 + log y ≤ 2 * (1 + log x) := by
+    have h := log_le_log (by linarith only [hy]) hyx
+    rw [log_mul (by norm_num) hx0.ne'] at h
+    linarith only [h, hlogx, log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  calc _ ≤ K * (2 * X + c * (2 * x ^ (3 / 4 : ℝ)) * u) * (2 * (1 + log x)) := by
+        gcongr
+        linarith only [hX]
+    _ = _ := by ring
+
+/-- Rounding the exponential of the logarithmic rank rate at `y ≤ 2 x` up to an integer costs at
+most the constant `4 K + 1` in the rate at `x`. Auxiliary to ALVV, arXiv:1602.08828v2,
+Theorem 4.9, proof lines 1080–1086. -/
+theorem log_ceil_exp_sharp_rate_le {K X c u x y : ℝ} (hK : 0 ≤ K) (hX : 1 ≤ X) (hc : 0 ≤ c)
+    (hu : 0 ≤ u) (hx : 1 ≤ x) (hy : 1 ≤ y) (hyx : y ≤ 2 * x) :
+    1 ≤ ⌈exp (K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y))⌉₊ ∧
+      log (⌈exp (K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y))⌉₊ : ℝ) ≤
+        (4 * K + 1) * (X + c * x ^ (3 / 4 : ℝ) * u) * (1 + log x) := by
+  have hX0 : 0 ≤ X := zero_le_one.trans hX
+  have hlogy : 0 ≤ log y := log_nonneg hy
+  obtain ⟨hB, hlog⟩ := log_ceil_exp_le_add_one
+    (K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y)) (by positivity)
+  have hprod : 1 ≤ (X + c * x ^ (3 / 4 : ℝ) * u) * (1 + log x) :=
+    one_le_mul_of_one_le_of_one_le
+      (hX.trans (le_add_of_nonneg_right (by positivity)))
+      (le_add_of_nonneg_right (log_nonneg hx))
+  exact ⟨hB, by linarith only [hlog, hprod, sharp_rate_le_four_mul hK hX0 hc hu hx hy hyx]⟩
 
 end Real
 
