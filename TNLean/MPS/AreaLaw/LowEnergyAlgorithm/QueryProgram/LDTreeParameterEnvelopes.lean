@@ -14,14 +14,15 @@ import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 /-!
 # Quasipolynomial soft-`Generate` and sampling parameter envelopes
 
-This module builds on `LDTreeBasisEnvelopes` to establish simultaneous uniform-in-`L`
-quasipolynomial envelopes `exp(C * LL³ * (log(LL + 2))⁵)` (`LL = log(L + 2)`) for the leaf
-dimension `q ^ width`, soft-`Generate` family size `D`, MPO bond `Bop`, word-image MPO bond
+This module builds on `LDTreeBasisEnvelopes` to establish simultaneous
+uniform-in-`(L, μ)` quasipolynomial envelopes `exp(C * Λ³ * (log(Λ + 2))⁵)` (`Λ ≥ log(L + 2)`,
+`Λ ≥ log(L + 2) / μ`) for the leaf dimension `q ^ width`,
+soft-`Generate` family size `D`, MPO bond `Bop`, word-image MPO bond
 `Bop ^ power`, node sample count `s`, and node dimension `count = D ^ power * s`:
 
 - `softLDGenerate_leaf_width_le_count`: proves `q ^ (4 * ell) ≤ softLDGenerateCount q w etaLD`.
 - `softLDGenerate_count_pow_s_le`: proves `D ^ (Nat.clog D s) * s ≤ D * s ^ 2` for `D, s ≥ 2`.
-- `ldTree_softGenerate_and_sampling_le_quasipoly`: simultaneous `exp(C * LL³ * (log(LL + 2))⁵)`
+- `ldTree_softGenerate_and_sampling_le_quasipoly`: simultaneous `exp(C * Λ³ * (log(Λ + 2))⁵)`
   envelope for all six merge-tree cardinality and operator-bond parameters.
 
 Source: ALVV, arXiv:1602.08828v2, Theorem `t:aisgaplessefficient` (lines 1424–1437) and
@@ -72,17 +73,18 @@ theorem softLDGenerate_count_pow_s_le {D s : ℕ} (hD : 2 ≤ D) (hs : 2 ≤ s) 
 
 /-- **Simultaneous quasipolynomial envelope for soft-`Generate` and sampling parameters.** Under
 polynomial low density `rG ≤ C_r (L + 1)^{p_r}`, `β = 1 / L²`, and shrinking buffer
-`μ / (12 LL) ≤ w ≤ μ / (3 log L)`, a single constant `C > 0` independent of `(L, rG, w)` bounds
+`μ / (12 log(L + 2)) ≤ w ≤ μ / (3 log L)`, a single constant `C > 0` independent of `(L, rG, μ, w)`
+bounds, for every `Λ ≥ max (log(L + 2)) (log(L + 2) / μ)`,
 `q ^ width`, `D`, `Bop`, `Bop ^ power`, `s`, and `count = D ^ power * s` by
-`exp(C * LL³ * (log(LL + 2))⁵)`. ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`). -/
-theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_r : ℕ}
-    (hq : 2 ≤ q) (hμ : 0 < μ) (hμLD : μ ≤ etaLD) (hCr : 1 ≤ C_r) :
+`exp(C * Λ³ * (log(Λ + 2))⁵)`. ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`). -/
+theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD C_r : ℝ} {q p_r : ℕ}
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hCr : 1 ≤ C_r) :
     ∃ C : ℝ, 0 < C ∧
-      ∀ (L rG : ℕ) (w : ℝ), 2 ≤ L → 1 ≤ rG →
+      ∀ (L rG : ℕ) (μ w Λ : ℝ), 2 ≤ L → 0 < μ → μ ≤ etaLD →
+        Real.log ((L : ℝ) + 2) ≤ Λ → Real.log ((L : ℝ) + 2) / μ ≤ Λ → 1 ≤ rG →
         (rG : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
         0 < w → μ / (12 * Real.log ((L : ℝ) + 2)) ≤ w → w ≤ μ / (3 * Real.log (L : ℝ)) →
-        let LL := Real.log ((L : ℝ) + 2)
-        let Q := LL ^ 3 * (Real.log (LL + 2)) ^ 5
+        let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
         let width := 4 * softLDTreeEll q w etaLD
         let D := softLDGenerateCount q w etaLD
         let Bop := softLDGenerateMPOBond L q w etaLD
@@ -96,18 +98,16 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
           ((Bop ^ power : ℕ) : ℝ) ≤ Real.exp (C * Q) ∧
           (s : ℝ) ≤ Real.exp (C * Q) ∧
           (count : ℝ) ≤ Real.exp (C * Q) := by
-  have hLD : 0 < etaLD := lt_of_lt_of_le hμ hμLD
   obtain ⟨C_D, C_B, _, hCD, hCB, _, hasymp⟩ := softLDTree_shrinking_asymptotics etaLD hLD.le
-  let P := Nat.ceil ((12 + 2 * Real.log C_r + 2 * (p_r : ℝ)) * (μ / 54) + 2)
-  let cS : ℝ := Real.log (q : ℝ) + Real.log (1 + 12 / μ) + Real.log (etaLD + 3) + 21
+  let P := Nat.ceil ((12 + 2 * Real.log C_r + 2 * (p_r : ℝ)) * (etaLD / 54) + 2)
+  let cS : ℝ := Real.log (q : ℝ) + Real.log 13 + Real.log (etaLD + 3) + 21
   have hlogq_nn : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
   have hcS_pos : 0 < cS := by
-    have h1 : 0 ≤ Real.log (1 + 12 / μ) :=
-      Real.log_nonneg (by linarith only [show 0 < 12 / μ by positivity])
+    have h1 : 0 ≤ Real.log (13 : ℝ) := Real.log_nonneg (by norm_num)
     have h2 : 0 ≤ Real.log (etaLD + 3) := Real.log_nonneg (by linarith only [hLD])
     dsimp only [cS]; linarith only [hlogq_nn, h1, h2]
-  let cD : ℝ := C_D * cS ^ 3 / μ
-  let cBop : ℝ := C_B * Real.log (q : ℝ) * cS ^ 5 / μ ^ 2
+  let cD : ℝ := C_D * cS ^ 3
+  let cBop : ℝ := C_B * Real.log (q : ℝ) * cS ^ 5
   let cR : ℝ := Real.log C_r + (p_r : ℝ)
   let cSs : ℝ := 12 + 2 * cR + cD
   let cCnt : ℝ := cD + 2 * cSs
@@ -121,38 +121,42 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
   have hCpos : 0 < C := lt_of_lt_of_le
     (by linarith only [le_trans hcBop_nn (le_max_left cBop ((P : ℝ) * cBop))]) (le_max_left _ _)
   refine ⟨C, hCpos, ?_⟩
-  intro L rG w hL hrG1 hrG hw hw_lo hw_hi LL Q width D Bop s power count
-  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
-  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two hL
-  have hLL_le_LL2 : LL ≤ LL ^ 2 := by nlinarith only [hLL1]
-  have hLL2_le_LL3 : LL ^ 2 ≤ LL ^ 3 := by nlinarith only [hLL1, hLL_le_LL2]
+  intro L rG μ w Λ hL hμ hμLD hΛ hΛμ hrG1 hrG hw hw_lo hw_hi Q width D Bop s power count
+  have hlog1 : 1 ≤ Real.log ((L : ℝ) + 2) := one_le_log_add_two hL
+  have hΛ1 : 1 ≤ Λ := hlog1.trans hΛ
+  have hLLL1 : 1 ≤ Real.log (Λ + 2) := one_le_log_add_two_of_one_le hΛ1
+  have hLL_le_LL2 : Λ ≤ Λ ^ 2 := by nlinarith only [hΛ1]
+  have hLL2_le_LL3 : Λ ^ 2 ≤ Λ ^ 3 := by nlinarith only [hΛ1, hLL_le_LL2]
   have hQ1 : 1 ≤ Q := by
-    have h1 : 1 ≤ LL ^ 3 := one_le_pow₀ hLL1
-    have h2 : 1 ≤ (Real.log (LL + 2)) ^ 5 := one_le_pow₀ hLLL1
+    have h1 : 1 ≤ Λ ^ 3 := one_le_pow₀ hΛ1
+    have h2 : 1 ≤ (Real.log (Λ + 2)) ^ 5 := one_le_pow₀ hLLL1
     dsimp only [Q]; nlinarith only [h1, h2]
-  have hLL_le_Q : LL ≤ Q := by
-    have h1 : LL ≤ LL ^ 3 := hLL_le_LL2.trans hLL2_le_LL3
-    have h2 : (1 : ℝ) ≤ (Real.log (LL + 2)) ^ 5 := one_le_pow₀ hLLL1
-    nlinarith only [h1, h2, hLL1]
+  have hLL_le_Q : Λ ≤ Q := by
+    have h1 : Λ ≤ Λ ^ 3 := hLL_le_LL2.trans hLL2_le_LL3
+    have h2 : (1 : ℝ) ≤ (Real.log (Λ + 2)) ^ 5 := one_le_pow₀ hLLL1
+    nlinarith only [h1, h2, hΛ1]
   obtain ⟨hlogD_as, _, _, hBop_as⟩ := hasymp L q μ w hL hq hμ hμLD hw hw_lo
   clear hasymp
   set S := fourthOrderLogScale q (min w 1) etaLD
-  have hS_le : S ≤ cS * Real.log (LL + 2) :=
-    fourthOrderLogScale_le_mul_log_log hL hq hLD hμ hw hw_lo
+  have hS_le : S ≤ cS * Real.log (Λ + 2) :=
+    fourthOrderLogScale_le_mul_log_log hq hLD hw hΛ1 (le_trans (by
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      linarith only [(div_le_iff₀ hμ).mp hΛμ]) hw_lo)
   have hS_nn : 0 ≤ S := by
     have := (softLDTree_scalar_calibration hq hw hLD.le).2.2.2.1; linarith only [this]
   have hlogD_le : Real.log (D : ℝ) ≤ cD * Q := by
-    have hS3 : S ^ 3 ≤ (cS * Real.log (LL + 2)) ^ 3 := pow_le_pow_left₀ hS_nn hS_le 3
-    have hLLL35 : (Real.log (LL + 2)) ^ 3 ≤ (Real.log (LL + 2)) ^ 5 := by
-      have hsq : (1 : ℝ) ≤ (Real.log (LL + 2)) ^ 2 := one_le_pow₀ hLLL1
-      calc (Real.log (LL + 2)) ^ 3 = (Real.log (LL + 2)) ^ 3 * 1 := (mul_one _).symm
-        _ ≤ (Real.log (LL + 2)) ^ 3 * (Real.log (LL + 2)) ^ 2 :=
+    have hS3 : S ^ 3 ≤ (cS * Real.log (Λ + 2)) ^ 3 := pow_le_pow_left₀ hS_nn hS_le 3
+    have hLLL35 : (Real.log (Λ + 2)) ^ 3 ≤ (Real.log (Λ + 2)) ^ 5 := by
+      have hsq : (1 : ℝ) ≤ (Real.log (Λ + 2)) ^ 2 := one_le_pow₀ hLLL1
+      calc (Real.log (Λ + 2)) ^ 3 = (Real.log (Λ + 2)) ^ 3 * 1 := (mul_one _).symm
+        _ ≤ (Real.log (Λ + 2)) ^ 3 * (Real.log (Λ + 2)) ^ 2 :=
             mul_le_mul_of_nonneg_left hsq (by positivity)
-        _ = (Real.log (LL + 2)) ^ 5 := by ring
-    calc Real.log (D : ℝ) ≤ C_D * (LL / μ) * S ^ 3 := hlogD_as
-      _ ≤ C_D * (LL / μ) * (cS * Real.log (LL + 2)) ^ 3 :=
+        _ = (Real.log (Λ + 2)) ^ 5 := by ring
+    calc Real.log (D : ℝ) ≤ C_D * (Real.log ((L : ℝ) + 2) / μ) * S ^ 3 := hlogD_as
+      _ ≤ C_D * Λ * S ^ 3 := by gcongr
+      _ ≤ C_D * Λ * (cS * Real.log (Λ + 2)) ^ 3 :=
           mul_le_mul_of_nonneg_left hS3 (by positivity)
-      _ = cD * (LL * (Real.log (LL + 2)) ^ 3) := by dsimp only [cD]; ring
+      _ = cD * (Λ * (Real.log (Λ + 2)) ^ 3) := by dsimp only [cD]; ring
       _ ≤ cD * Q := mul_le_mul_of_nonneg_left
           (mul_le_mul (hLL_le_LL2.trans hLL2_le_LL3) hLLL35 (by positivity) (by positivity)) hcD_nn
   obtain ⟨_, _, hD2, _, _, _, _, _⟩ := softLDTree_parameter_summary (L := L) hq hw hLD.le
@@ -160,15 +164,24 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
   have hD_exp : (D : ℝ) ≤ Real.exp (cD * Q) :=
     (Real.log_le_iff_le_exp (by exact_mod_cast (by omega : 0 < D))).mp hlogD_le
   have hBop_exp : (Bop : ℝ) ≤ Real.exp (cBop * Q) := by
-    have hS5 : S ^ 5 ≤ (cS * Real.log (LL + 2)) ^ 5 := pow_le_pow_left₀ hS_nn hS_le 5
-    have hbound : C_B * (LL ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5 ≤ cBop * Q := by
-      calc C_B * (LL ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5
-          ≤ C_B * (LL ^ 3 / μ ^ 2) * Real.log (q : ℝ) * (cS * Real.log (LL + 2)) ^ 5 :=
+    have hS5 : S ^ 5 ≤ (cS * Real.log (Λ + 2)) ^ 5 := pow_le_pow_left₀ hS_nn hS_le 5
+    have hratio : (Real.log ((L : ℝ) + 2)) ^ 3 / μ ^ 2 ≤ Λ ^ 3 := by
+      calc (Real.log ((L : ℝ) + 2)) ^ 3 / μ ^ 2
+          = Real.log ((L : ℝ) + 2) * (Real.log ((L : ℝ) + 2) / μ) ^ 2 := by ring
+        _ ≤ Λ * Λ ^ 2 := by gcongr
+        _ = Λ ^ 3 := by ring
+    have hbound : C_B * ((Real.log ((L : ℝ) + 2)) ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5 ≤
+        cBop * Q := by
+      calc C_B * ((Real.log ((L : ℝ) + 2)) ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5
+          ≤ C_B * Λ ^ 3 * Real.log (q : ℝ) * S ^ 5 := by gcongr
+        _ ≤ C_B * Λ ^ 3 * Real.log (q : ℝ) * (cS * Real.log (Λ + 2)) ^ 5 :=
             mul_le_mul_of_nonneg_left hS5 (by positivity)
         _ = cBop * Q := by dsimp only [cBop, Q]; ring
     exact hBop_as.trans (Real.exp_le_exp.mpr hbound)
   have hpower_le : power ≤ P :=
-    clog_softLDGenerateCount_s_le hL hq hLD hμ hw hw_hi hCr hrG1 hrG
+    clog_softLDGenerateCount_s_le hL hq hLD hLD hw
+      (hw_hi.trans (div_le_div_of_nonneg_right hμLD
+        (mul_nonneg zero_le_three (Real.log_natCast_nonneg L)))) hCr hrG1 hrG
   have hBop1 : 1 ≤ Bop := one_le_pow₀ (by omega)
   have hBopPow_exp : ((Bop ^ power : ℕ) : ℝ) ≤ Real.exp (((P : ℝ) * cBop) * Q) := by
     have h1 : ((Bop ^ power : ℕ) : ℝ) ≤ (Bop : ℝ) ^ P := by
@@ -186,12 +199,14 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
     have h1 : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
       hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
         (by linarith only []) p_r) (by linarith only [hCr]))
-    have h2 : C_r * ((L : ℝ) + 2) ^ p_r = Real.exp (Real.log C_r + (p_r : ℝ) * LL) := by
+    have h2 : C_r * ((L : ℝ) + 2) ^ p_r = 
+        Real.exp (Real.log C_r + (p_r : ℝ) * Real.log ((L : ℝ) + 2)) := by
       rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_natCast_mul,
         Real.exp_log (by positivity)]
     rw [h2] at h1
     exact h1.trans (Real.exp_le_exp.mpr (by
-      dsimp only [cR]; nlinarith only [hcCr_nn, hLL_le_Q, hQ1, Nat.cast_nonneg (α := ℝ) p_r]))
+      dsimp only [cR]
+      nlinarith only [hcCr_nn, hΛ.trans hLL_le_Q, hQ1, Nat.cast_nonneg (α := ℝ) p_r]))
   have hbeta0 : (0 : ℝ) < 1 / (L : ℝ) ^ 2 := by positivity
   have hbeta1 : 1 / (L : ℝ) ^ 2 ≤ 1 := by
     rw [div_le_one (by positivity)]; exact_mod_cast Nat.one_le_pow 2 L (by omega)
@@ -214,7 +229,8 @@ theorem ldTree_softGenerate_and_sampling_le_quasipoly {etaLD μ C_r : ℝ} {q p_
       (Real.log_le_iff_le_exp (by exact_mod_cast (by omega : 0 < rG))).mpr hrG_exp
     have hlogB : Real.log (1 / (1 / (L : ℝ) ^ 2)) ≤ 2 * Q := by
       rw [one_div_one_div, Real.log_pow]
-      have : Real.log (L : ℝ) ≤ LL := Real.log_le_log (by positivity) (by linarith only [])
+      have : Real.log (L : ℝ) ≤ Λ :=
+        (Real.log_le_log (by positivity) (by linarith only [])).trans hΛ
       push_cast; linarith only [this, hLL_le_Q]
     have hAexp : 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2)) ≤
         Real.exp ((3 + cR + cD) * Q) := by
