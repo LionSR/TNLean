@@ -410,6 +410,50 @@
     Lemma~\ref{lem:projective_rep_from_virtual_covariance} gives $\rho$ and $\omega$.
 \end{proof}
 
+\begin{theorem}[A projective symmetry of a normal tensor is linear]%
+    \label{thm:projective_symmetry_linear}
+    \lean{MPSTensor.factorSystem_eq_coboundary_of_consecutive,
+        MPSTensor.factorSystem_eq_coboundary_of_isNormal}
+    \leanok
+    \uses{def:normal,def:projective_rep}
+    Let $U:G\to\GL_d(\C)$ satisfy $U(g)U(h)=\omega(g,h)U(gh)$, and let
+    $U(g)^{\otimes N}\ket{V^{(N)}(A)}$ be a multiple of $\ket{V^{(N)}(A)}$ for all $g$
+    and $N$. If $\ket{V^{(N)}(A)}$ and $\ket{V^{(N+1)}(A)}$ are nonzero for one $N$,
+    then there is $b:G\to\C^\times$ with
+    \begin{align}
+        \omega(g,h)=b(g)\,b(h)\,b(gh)^{-1}.
+        \notag
+    \end{align}
+    This holds in particular for a normal tensor with $D\ge1$, and
+    $b(g)^{-1}U(g)$ is a linear representation
+    \cite[Appendix~B]{Schuch2011Phases}.
+\end{theorem}
+\begin{proof}\leanok
+    Let $c_N(g)$ be the eigenvalue of $U(g)^{\otimes N}$ on a nonzero
+    $\ket{V^{(N)}(A)}$. It is nonzero, and
+    $c_N(g)c_N(h)=\omega(g,h)^Nc_N(gh)$. Dividing the equation for $N+1$ by the one
+    for $N$ gives the assertion with $b=c_{N+1}/c_N$. The vectors of a normal tensor
+    are nonzero for all large $N$.
+\end{proof}
+
+\begin{lemma}[The factor system to the power of the dimension]%
+    \label{thm:projective_tensor_power_linear}
+    \lean{TNLean.factorSystem_pow_mul_det}
+    \leanok
+    \uses{def:projective_rep}
+    Let $V:G\to\GL_D(\C)$ satisfy $V(g)V(h)=\omega(g,h)V(gh)$. Then
+    \begin{align}
+        \omega(g,h)^D=\det V(g)\,\det V(h)\,\det V(gh)^{-1}.
+        \notag
+    \end{align}
+    So the class of $V^{\otimes D}$ is trivial; the linear representation is
+    $\det V(g)^{-1}V(g)^{\otimes D}$ of Lemma~\ref{lem:projective_tensor_power}
+    \cite[Sections~III.D and~IV.C]{Schuch2011Phases}.
+\end{lemma}
+\begin{proof}\leanok
+    Take determinants in the multiplication law.
+\end{proof}
+
 \section{Cohomology Classes of Virtual Symmetry Cocycles}
 
 Projective representations are classified up to projective equivalence by the

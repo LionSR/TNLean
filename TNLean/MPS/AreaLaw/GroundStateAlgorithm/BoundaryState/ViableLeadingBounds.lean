@@ -156,6 +156,17 @@ theorem _root_.ManyBody.ChainInteraction.nearby_glued_vector_viable_bounds
   · linarith only [henergy]
   · linarith only [hoverlap]
 
+/-- At boundary tolerance `(Δ / 169)² / (2 L)`, the energy deficit of the witness and twice the
+boundary error, weighted by an operator norm `b ≤ 2 L`, amount to at most `14 (Δ / 169)`.  This is
+the numerical part of LVV13, `algo53.tex`, Lemma `l:leading`, lines 493–505. -/
+theorem two_mul_deficit_add_boundary_le {L : ℕ} (hL : 0 < L) {Δ b : ℝ} (hΔ : 0 < Δ) (hΔ₄ : Δ ≤ 4)
+    (hb : b ≤ 2 * L) :
+    2 * (6 * (Δ / 169) + b * (2 * (((Δ / 169) ^ 2) / (2 * L)))) ≤ 14 * (Δ / 169) := by
+  have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
+  have hbτ : b * (2 * (((Δ / 169) ^ 2) / (2 * L))) ≤ 2 * (Δ / 169) ^ 2 :=
+    (mul_le_mul_of_nonneg_right hb (by positivity)).trans_eq (by field_simp)
+  linarith only [hbτ, mul_nonneg hΔ.le (sub_nonneg.mpr hΔ₄), hΔ]
+
 /-- A numerically feasible boundary density gives the same LVV viable-vector bounds provided
 the combined objective and boundary errors fit in the unused constant margin.  Here `ξ` is
 the additive left-energy error and `δ` is the enlargement of the boundary tolerance.  The
@@ -229,20 +240,8 @@ theorem _root_.ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_
   have hΔ4 : Δ ≤ 4 := by
     simpa only [mul_one] using h.gap_le_four_mul_of_range_one hh hhJ hL hq hΩ hgap hspan
   have hsqrt : √c = Δ / 169 := Real.sqrt_sq (div_nonneg hΔ.le (by norm_num))
-  have hcr : 2 * c ≤ √c := by
-    rw [hsqrt]
-    dsimp only [c]
-    linarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ4), hΔ]
-  have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
-  have hηeq : 2 * η = c / L := by dsimp only [η]; field_simp [hL0]
-  have hBτ : ‖B‖ * (2 * η) ≤ 2 * c := by
-    rw [hηeq]
-    calc
-      ‖B‖ * (c / L) ≤ (2 * L) * (c / L) :=
-        mul_le_mul_of_nonneg_right hBn (div_nonneg (sq_nonneg _) (Nat.cast_nonneg _))
-      _ = 2 * c := by field_simp [hL0]
   have hbase : 2 * (6 * √c + ‖B‖ * (2 * η)) ≤ 14 * √c := by
-    linarith only [hBτ, hcr]
+    simpa only [hsqrt] using two_mul_deficit_add_boundary_le hL hΔ hΔ4 hBn
   have htotal : 2 * (6 * √c + ξ + ‖B‖ * (2 * η + δ)) ≤ Δ / 12 := by
     calc
       2 * (6 * √c + ξ + ‖B‖ * (2 * η + δ)) =

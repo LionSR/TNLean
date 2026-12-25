@@ -371,7 +371,7 @@ theorem exists_isOneRoundConversion_le_log_of_mpvState_ne_zero
 `exists_isOneRoundConversion_le_log_of_mpvState_ne_zero`, there is `N₀`
 such that `|φ_N(A)⟩ ≠ 0` for every `N ≥ N₀` at which the weights `βⱼ = ∑ₖ μ_{j,k}^N` are not all
 zero: the squared norm of `∑ⱼ βⱼ |φ_N(A_j)⟩` is `∑ⱼ |βⱼ|²` up to the relative error
-`K e^{-γ N/ξ}` (`MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le`; arXiv:2307.01696,
+`K |λ₂|ᴺ` (`MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le`; arXiv:2307.01696,
 Supplemental Material, proof of Lemma 1'(ii)). -/
 theorem exists_mpvState_repeatedBlockSum_ne_zero
     {D b : ℕ} {m : Fin b → ℕ} {Dj : Fin b → ℕ} {Aj : (j : Fin b) → MPSTensor d (Dj j)}
@@ -392,13 +392,10 @@ theorem exists_mpvState_repeatedBlockSum_ne_zero
   obtain ⟨t, ht0, ht1, hlam, hmixle⟩ := exists_forall_eigenvalue_norm_le_of_mixed hN hA hDj hmix
   have hnorm : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
   obtain ⟨Kt, hKt, hT⟩ := exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix
-    (lam₂ := (t : ℂ)) (by rw [hnorm]; exact ht1) hlam hmixle (γ := 1 / 4) (by norm_num)
-      (by norm_num)
-  set x := Real.exp (-(1 / 4) / correlationLength (t : ℂ))
-  have hx0 : 0 ≤ x := (Real.exp_pos _).le
-  have hx1 : x < 1 := by
-    rw [Real.exp_lt_one_iff, neg_div_correlationLength, hnorm]
-    exact mul_neg_of_pos_of_neg (by norm_num) (Real.log_neg ht0 ht1)
+    (lam₂ := (t : ℂ)) hlam hmixle
+  set x := ‖(t : ℂ)‖
+  have hx0 : 0 ≤ x := norm_nonneg _
+  have hx1 : x < 1 := by rw [hnorm]; exact ht1
   obtain ⟨N₀, hN₀⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / (Kt + 1) by positivity) hx1
   refine ⟨N₀ + 1, fun N hN hβ h0 => ?_⟩
   set β := bntWeight μ N

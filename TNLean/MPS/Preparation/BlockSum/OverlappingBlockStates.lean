@@ -62,7 +62,7 @@ The steps:
   (`MPSTensor.exists_norm_trace_prod_blockPosTensor_sub_le`, by the telescoping estimate
   `Matrix.exists_norm_trace_prod_ofFn_sub_trace_pow_le`);
 * the squared norm of `∑ⱼ βⱼ |φ_N(A_j)⟩` is `∑ⱼ |βⱼ|²` up to the relative error
-  `K e^{-γ N/ξ}` (`MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le`).
+  `K |λ₂|ᴺ` (`MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le`).
 
 **Local fix (rate of the overlapping blocks):** the rate `e^{-γ q/ξ_diag}` of the source is
 replaced by `e^{-γ q/ξ}` with `ξ ≥ max(ξ_diag, ξ_off-diag)`. Documented in
@@ -529,8 +529,11 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
   have hx0 : 0 < x := Real.exp_pos _
   choose Cz hCz hz using fun p : Fin b × Fin b => exists_norm_trace_prod_blockPosTensor_sub_le
     (Aj := Aj) hι hdisj hN hA hσ htr hfix hl hlam hmix hγ0 hγ p.1 p.2
-  obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_norm_div_sqrt_sq_sub_one_le hN hA hσ htr hfix hl hlam
-    hmix hγ0 hγ
+  obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_norm_div_sqrt_sq_sub_one_le hN hA hσ htr hfix hlam
+    hmix
+  replace hnorm := fun β hβ N φ hφ => (hnorm β hβ N φ hφ).trans (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (norm_nonneg _) (norm_le_exp_neg_div_correlationLength hγ.le hl.le) N)
+    hKt)
   obtain ⟨C, hC, hlong⟩ := exists_le_mul_exp_of_long_blocks hx0
     (add_nonneg (Finset.sum_nonneg fun p _ => (hCz p).le) hKt) 0
   refine ⟨C * Real.exp C + 1, by positivity, fun β hβ M _ ℓ N hNs q hℓ hinj φ hφ => ?_⟩

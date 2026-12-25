@@ -19,17 +19,17 @@ questions and expectations are not counted.
 
 | Lines | Subject | Proved | Narrower | Missing | False, corrected | Imprecise |
 |---|---|---|---|---|---|---|
-| 150–412 | introduction | 4 | 0 | 2 | 0 | 3 |
+| 150–412 | introduction | 4 | 1 | 1 | 0 | 3 |
 | 425–697 | viable sets and their operations | 12 | 0 | 1 | 3 | 0 |
 | 700–771 | overview | 3 | 1 | 0 | 0 | 0 |
 | 776–1008 | Chebyshev operator and hard truncation | 15 | 0 | 0 | 2 | 0 |
 | 1010–1128 | existence of good operators, area laws | 4 | 4 | 0 | 2 | 0 |
 | 1137–1334 | soft truncation, cluster expansion, Chebyshev as MPO | 9 | 0 | 3 | 5 | 0 |
 | 1340–1609 | efficient operators | 7 | 1 | 3 | 4 | 1 |
-| 1612–1881 | algorithms | 6 | 5 | 2 | 2 | 3 |
+| 1612–1881 | algorithms | 8 | 4 | 1 | 2 | 3 |
 | 1883–1902 | discussion | 2 | 1 | 0 | 0 | 0 |
 | 1918–2118 | appendix | 5 | 0 | 0 | 1 | 0 |
-| | total | 67 | 12 | 11 | 19 | 7 |
+| | total | 69 | 12 | 9 | 19 | 7 |
 
 "False, corrected" means that the printed form fails; the remark names the paper-gap note, and
 the declaration is the corrected statement or the refutation.
@@ -56,11 +56,13 @@ the declaration is the corrected statement or the refutation.
 1. **Gaps above one.** Six of the entries, marked "gap", have the single cause that γ enters as
    min(γ, 1). This matters only for r ≥ d, since otherwise γ ≤ 1; the loss is a factor at most
    1 + log r / log d in the exponent. Open note `alvv16_approximation_parameters`.
-2. **Running times.** The programs are charged a declared cost for each query. Open notes
+2. **Running times.** Every cost is a declared upper bound for each query, not derived from a count
+   of matrix multiplications; "declared cost" and "cost model" below refer to this. Open notes
    `alvv16_cost_model` and, for frustration-free chains, `alvv16_unique_ground_state_tree`. The
    second also covers the exponent n^{1+o(1)}M(n), the accuracy beyond polynomial and the start of
    the tree from blocks instead of single sites.
-3. **Not covered by a note:** [732] and the footnote at [1779].
+3. **Conditions the source does not state:** [732] and [351], both in
+   `alvv16_approximation_parameters`.
 
 ## Refutations proved only on paper
 
@@ -80,7 +82,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 288 | the same with 1/η under (LD) | imprecise | Theorem al-ld has the margin μ, not η, and its Õ hides powers of log log n, so the bond is n^{polyloglog n} |  |
 | 293 | gapped frustration-free chains whose ground space grows linearly in n | proved | the term \|10⟩⟨10\| on every bond: n+1 ground states and gap 1 | `TNLean.MPS.AreaLaw.sortedWordChain_properties` |
 | 339 | sampling keeps the ratio of dimension and overlap to first order | proved |  | `Submodule.exists_isViable_randomSubspace` |
-| 351 | MERGE without trimming gives n^{O(log n)} | missing | for (LD) the tree is proved at trimming radius 0; no such bound is stated for (DG) |  |
+| 351 | MERGE without trimming gives n^{O(log n)} | narrower | the bond dimension, when the factor lost at one merge is polynomial in n; the running time is not counted | `TNLean.MPS.AreaLaw.ALVV.isOpenMPS_balancedIntervalSpace_untrimmed` |
 | 397 | time 2^{O(1/γ²)}n^{1+o(1)}M(n), explicit in the gap | missing | the constants depend on γ without a stated rate |  |
 
 ## Viable sets and their operations [425–697]
@@ -111,7 +113,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 705 | a trade-off D^cΔ < 1/2 with c large suffices | proved | c = 29 | `Submodule.exists_isViable_finrank_lt_of_pow_mul_lt_half` |
 | 722 | amplification: smaller dimension at the same viability | proved |  | `Submodule.exists_isViable_finrank_le_half` |
 | 724 | hence a viable set of dimension q₀, and approximation of every vector of T with Schmidt rank ≤ q₀ | proved |  | `Submodule.exists_isViable_finrank_lt_of_bootstrap`, `Submodule.IsViable.exists_unit_mem_prodExt_schmidtRank_le` |
-| 732 | amplification from (q, δ) to (√q, δ/2) | narrower | (s) proved with fixed numbers inside the merge step, not as this statement |  |
+| 732 | amplification from (q, δ) to (√q, δ/2) | narrower | under explicit conditions, where the source names none; a fixed operator covers only q ≲ δ(1−δ)²/(128 D⁴Δ) | `Submodule.exists_isViable_finrank_sq_le` |
 
 ## Chebyshev operator and hard truncation [776–1008]
 
@@ -200,7 +202,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 1618 | without a bound on the gap, iterate over values and keep the lowest states | missing | needs a comparison of the runs by energy |  |
 | 1779 | Theorem t:alg1 (DG): output, probability 1−1/n | proved | for every n ≥ 2 and d ≥ 2; an upper bound of r and the number of states are inputs | `TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost` |
 | 1779 | its running time n^{Õ(γ⁻²)} | narrower | cost model | `TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost` |
-| 1779 | probability 1−1/poly(n) (footnote) | narrower | (s) proved for the output at every failure probability; the polynomial cost bound is stated only for 1/n | `TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_valid_oracle_spec` |
+| 1779 | probability 1−1/poly(n) (footnote) | proved | probability above 1−1/n^m for every m ≥ 1; the bound of the degree of the cost does not depend on m | `TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost` |
 | 1786 | the sets stay .015-viable of dimension ≤ Ds² | proved |  | `TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le` |
 | 1788 | the energy estimates stay within a constant ≤ 10 | proved | errors in (−1/2, 9/2); the source has ±3 | `TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate.energy_bounds` |
 | 1813 | gain of one step of the final filter | false, corrected | `alvv16_final_filter_gain` | `TNLean.MPS.AreaLaw.exists_twoQubit_counterexample_printedFilterGain` |
@@ -214,7 +216,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 1863 | a viable set for T is viable for T′ ⊆ T, and an operator with cutoffs η−μ, η improves it for T′ | proved |  | `Submodule.IsViable.of_target_le`, `Submodule.IsViable.spectralProjector_between_cutoffs` |
 | 1869 | Theorem t:alg2 (LD): r orthonormal states of energy ≤ ε₀+η−μ+δ | false, corrected | false for r = dim H_{[ε₀,ε₀+η]}; proved for dim H_{[ε₀,ε₀+η−μ]} (`alvv16_low_energy_family_scope`) | `TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost`, `TNLean.MPS.AreaLaw.ALVV.exists_chain_no_orthonormal_full_window_energy_le` |
 | 1869 | its running time 2^{polylog n} | narrower | cost model | `TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost`, `TNLean.MPS.AreaLaw.ALVV.exists_marginScale_exponent_le_log_pow` |
-| 1880 | the states need not be low-energy eigenstates | missing | by hand: for energies 0 < ε₀+η−μ < E, a normalized ψ₀ + sψ_E with s small satisfies every stated bound and is not an eigenvector |  |
+| 1880 | the states need not be low-energy eigenstates | proved | for the Ritz vectors of a space δ-close to the target, not for the last space of an actual run | `TNLean.MPS.AreaLaw.ALVV.exists_isCloseTo_ritz_not_eigenvector` |
 
 ## Discussion [1883–1902]
 

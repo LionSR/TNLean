@@ -34,9 +34,9 @@ FBC25 (arXiv:2502.20257, subsection `sec:CZ`, lines 3794–3968) is a bond-two t
 the identity, a nonanomalous representation of `ℤ₂`; the modules verify the defect identities
 `eq:Z2_def`, the Gauss law of the gauged tensor, and the split-index factorization of lines
 3970–4209, on whose bond `U` and `∏_j Z_j` are implemented by anticommuting matrices. This
-nontrivial projective class labels the symmetry-protected phase (arXiv:2404.15883) along gapped
-paths of exact matrix product ground states; the restriction to such paths is recorded in
-`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+nontrivial projective class labels the symmetry-protected phase (arXiv:2404.15883): no finite-depth
+circuit of symmetric gates joins the state to a symmetric product state. For phases defined by
+gapped Hamiltonian paths see `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## General theorems instantiated
 
