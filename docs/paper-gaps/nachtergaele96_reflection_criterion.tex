@@ -1,0 +1,75 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{./command}
+
+\title{Reflection-Invariant Finitely Correlated States: a Sign and a Non-Unitary Matrix}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The source statement}
+
+Let $V:\mathbb C^k\to\mathbb C^d\otimes\mathbb C^k$ be an isometry that generates a pure finitely
+correlated state $\omega$ of the infinite chain, with $k$ minimal. The source states
+\cite[Section~5; \path{main.tex}, lines~2334--2368]{Nachtergaele1996Spectral} that $\omega$ is
+invariant under the reflection of the chain if and only if there are orthonormal bases $\{f_a\}$ of
+$\mathbb C^d$ and $\{e_i\}$ of $\mathbb C^k$ and a unitary matrix $U$ with
+\begin{align*}
+    \langle f_a\otimes Ue_i\mid VUe_j\rangle=\langle f_a\otimes e_j\mid Ve_i\rangle
+\end{align*}
+for all $a,i,j$. If $V_a$ are the matrices of $V$, this is $U^\dagger V_aU=V_a^{\mathsf T}$, and
+$V^\dagger V=1$ is $\sum_aV_a^\dagger V_a=1$. The source gives no proof.
+
+\section{Two counterexamples}
+
+The condition is sufficient, but not necessary.
+
+\emph{The sign.} The state of Affleck, Kennedy, Lieb and Tasaki is invariant under reflection. Its
+matrices satisfy $V_a^{\mathsf T}=-U^\dagger V_aU$ with $U=i\sigma_y$. No unitary matrix satisfies
+this without the sign, since $\operatorname{tr}(V_0V_1V_2)=-\operatorname{tr}(V_2V_1V_0)\ne0$.
+
+\emph{The matrix is not unitary.} Let
+\begin{align*}
+    V_0=\begin{pmatrix}4/5&0\\0&0\end{pmatrix},\qquad
+    V_1=\begin{pmatrix}0&1\\3/5&0\end{pmatrix}.
+\end{align*}
+Then $\sum_aV_a^\dagger V_a=1$, the products of two of the matrices span all $2\times2$ matrices, and
+$V_a^{\mathsf T}=X^{-1}V_aX$ with $X=\operatorname{diag}(5,3)$, so the state is invariant. If
+$V_a^{\mathsf T}=\pm U^\dagger V_aU$ with a unitary $U$, then
+$(\sum_aV_aV_a^\dagger)^{\mathsf T}=U^\dagger(\sum_aV_a^\dagger V_a)U=1$, but
+$\sum_aV_aV_a^\dagger=\operatorname{diag}(41/25,9/25)$. So the printed condition can hold only if the
+invariant density matrix of $\sum_aV_a\,\cdot\,V_a^\dagger$ is a multiple of the identity.
+
+The choice of the bases does not help. A change of $\{f_a\}$ acts on both sides of the condition by
+the same linear combination of the index $a$, and a change of $\{e_i\}$ replaces $U$ by another
+unitary matrix.
+
+\section{The corrected statement}
+
+Let $A$ be a normal tensor with $\sum_aA_a^\dagger A_a=1$ and let $\rho>0$ be its invariant density
+matrix. The state $\omega$ is invariant under reflection if and only if there are an invertible
+matrix $X$ and $\varepsilon\in\{1,-1\}$ with
+\begin{align*}
+    A_a^{\mathsf T}=\varepsilon X^{-1}A_aX\qquad\text{for all }a.
+\end{align*}
+If $\omega$ is invariant, the ranges of its density matrices on intervals, which are the ground
+spaces of the parent Hamiltonian, are invariant under reflection. So on every long ring the
+reflected vector is a multiple of the vector of $A$, and the fundamental theorem gives $X$ and a
+factor $\varepsilon$. Applying the relation twice gives $\varepsilon^2=1$. Conversely
+$X^{\mathsf T}=\pm X$, and $XX^\dagger$ is a multiple of $\rho$. This turns
+$\operatorname{tr}(A_s\rho A_t^\dagger)$ for reversed words $s$, $t$ into the same expression for
+$s$ and $t$.\footnote{Formal declarations in
+    \doclink{TNLean/MPS/ParentHamiltonian/QuasiLocalState/ReflectionInvariance}:
+    \leanid{MPSTensor.quasiLocalExpectation_reflection_iff},
+    \leanid{MPSTensor.exists_transpose_eq_of_frequently_reflection} and
+    \leanid{MPSTensor.exists_reflection_invariant_not_unitary_transpose}; and
+    \leanid{MPSTensor.aklt_not_exists_transpose_eq}.}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

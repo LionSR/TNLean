@@ -40,6 +40,9 @@ vacua with boundary states and along a path from the AKLT model to such a model.
   lengths near a parameter.
 * `ManyBody.Interaction.exists_uniform_hasGapAboveKernel_chainTranslates`: one gap for all lengths
   on a compact set of parameters.
+
+These theorems do not mention matrix product states. They belong in QICLean, next to its results on
+spectral gaps, and are to move there together with the finite-size criterion for open chains.
 -/
 
 @[expose] public section

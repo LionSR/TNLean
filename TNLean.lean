@@ -895,6 +895,7 @@ public import TNLean.MPS.Examples.Wielandt.CyclicIndex
 public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
 public import TNLean.MPS.Examples.Wielandt.CyclicObstruction
 public import TNLean.MPS.Examples.Wielandt.CyclicSpanning
+public import TNLean.MPS.Examples.Wielandt.GenericInjectivityLength
 public import TNLean.MPS.Examples.Wielandt.GenericNormal
 public import TNLean.MPS.Examples.Wielandt.PauliWielandt
 public import TNLean.MPS.Examples.Z2Z2
@@ -1792,6 +1793,8 @@ public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalEventualKer
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.ReflectionInvariance
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.StateGaugeEquivalence
 public import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
 public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
@@ -1995,6 +1998,7 @@ public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
 public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
+public import TNLean.MPS.Symmetry.GappedPath.ConstantDegeneracy
 public import TNLean.MPS.Symmetry.GappedPath.ConvexGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
@@ -2847,6 +2851,7 @@ public import TNLean.PEPS.Examples.Multigraph.HoneycombBrickWall
 public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
 public import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
 public import TNLean.PEPS.Examples.MultiplicityInterpolation
+public import TNLean.PEPS.Examples.PlaquetteEntanglement
 public import TNLean.PEPS.Examples.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage

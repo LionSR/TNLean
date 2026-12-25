@@ -169,6 +169,7 @@ notes, are in the QICLean repository and are published at
 - [`spc11_faithful_power_finite_group`](spc11_faithful_power_finite_group.tex) (scope restriction, open): Tensor Powers of a Faithful Representation in Schuch–Pérez-García–Cirac: Finite Groups
 - [`spc11_gap_deformation_bound`](spc11_gap_deformation_bound.tex) (local correction, resolved): The Two-Dimensional Gap Bound of Schuch–Pérez-García–Cirac: Unstated Conditions
 - [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
+- [`spc11_generic_injectivity_length`](spc11_generic_injectivity_length.tex) (scope restriction, open): The typical injectivity length of a matrix product state
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction
@@ -315,6 +316,7 @@ notes, are in the QICLean repository and are published at
 - [`bn12_pvbs_periodic_gap`](bn12_pvbs_periodic_gap.tex) (scope restriction, resolved): PVBS Periodic, Open-Chain, and Multi-Species Spectral Gaps
 - [`knabe88_finite_range_coefficient`](knabe88_finite_range_coefficient.tex) (clarification, resolved): Finite-Range Knabe Coefficients for Cyclic and Open Chains
 - [`nachtergaele96_infinite_volume_ground_projection`](nachtergaele96_infinite_volume_ground_projection.tex) (open gap, resolved): Ground-Space Subtraction in the Infinite-Volume Gap Argument
+- [`nachtergaele96_reflection_criterion`](nachtergaele96_reflection_criterion.tex) (false source, resolved): Reflection-Invariant Finitely Correlated States: a Sign and a Non-Unitary Matrix
 
 ## Hastings, *Solving gapped Hamiltonians locally*, arXiv:cond-mat/0508554, and *An area law for one-dimensional quantum systems*, arXiv:0705.2024
 
