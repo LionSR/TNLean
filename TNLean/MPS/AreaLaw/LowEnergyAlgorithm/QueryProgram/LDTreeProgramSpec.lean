@@ -53,8 +53,8 @@ section ValidOracleTreeAndSpec
 
 /-- For every valid oracle, the space that the merge tree with energy estimates computes for the
 whole chain is close to the states of energy at most `η_LD - 3 w ⌈log₂ L⌉` above the least one,
-except with probability `(L - 1) β`, and its dimension is always bounded. Supporting ALVV, arXiv:1602.08828v2,
-Theorem `t:alg2`, lines 1869–1878. -/
+except with probability `(L - 1) β`, and its dimension is always bounded.
+Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
 theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
     (hLD : 0 < etaLD) (hq : 2 ≤ q) (hw : 0 < w)
     (hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD)
