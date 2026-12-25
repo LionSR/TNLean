@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+import QICLean.Analysis.Exponential.HermitianUnitaryPath
 
 /-!
 # Uniqueness of the factors of an approximate product
@@ -27,6 +28,7 @@ this library's own.
 
 * `norm_sub_inner_smul_sq_mul_le`: the bound for vectors.
 * `norm_sub_smul_apply_sq_mul_le_of_clustering`: the bound for operators.
+* `abs_norm_apply_apply_sq_sub_le_of_clustering`: the norm of the image of `φ` under a product.
 
 ## References
 
@@ -159,6 +161,36 @@ theorem norm_inner_mul_apply_sub_le_of_clustering {φ : H} {S₁ S₂ : StarSuba
     (by rw [ContinuousLinearMap.star_eq_adjoint, LinearIsometryEquiv.norm_map])
   exact mul_le_mul (mul_le_mul_of_nonneg_left (n X X') hδ) (n Y Y') (norm_nonneg _)
     (by positivity)
+
+/-- Clustering makes the norm of `Q P φ` nearly the product of the norms of `P φ` and `Q φ`. -/
+theorem abs_norm_apply_apply_sq_sub_le_of_clustering {φ : H} {S₁ S₂ : StarSubalgebra ℂ (H →L[ℂ] H)}
+    (hcomm : ∀ P ∈ S₁, ∀ Q ∈ S₂, Commute P Q) {δ : ℝ}
+    (hcl : ∀ P ∈ S₁, ∀ Q ∈ S₂,
+      ‖⟪φ, (P * Q) φ⟫_ℂ - ⟪φ, P φ⟫_ℂ * ⟪φ, Q φ⟫_ℂ‖ ≤ δ * ‖P‖ * ‖Q‖) (hδ : 0 ≤ δ)
+    {P Q : H →L[ℂ] H} (hP : P ∈ S₁) (hQ : Q ∈ S₂) {C : ℝ} (nP : ‖P‖ ≤ C) (nQ : ‖Q‖ ≤ C) :
+    |‖Q (P φ)‖ ^ 2 - ‖P φ‖ ^ 2 * ‖Q φ‖ ^ 2| ≤ δ * C ^ 4 := by
+  have hC : 0 ≤ C := (norm_nonneg _).trans nP
+  have key := norm_inner_mul_apply_sub_le_of_clustering hcomm hcl hδ hP hP hQ hQ
+  have e : P (Q φ) = Q (P φ) := congrArg (· φ) (hcomm _ hP _ hQ).eq
+  simp only [e, inner_self_eq_norm_sq_to_K, Complex.coe_algebraMap] at key
+  rw [← Real.norm_eq_abs, ← Complex.norm_real]
+  push_cast
+  refine key.trans ?_
+  calc _ ≤ δ * (C * C) * (C * C) := by gcongr
+    _ = δ * C ^ 4 := by ring
+
+/-- If `u φ` is close to `L R φ`, then `u T φ` is close to `R (u T u⁻¹) L φ`, when `R` commutes with
+the operators in front of it. -/
+theorem norm_apply_sub_apply_conj_le {u T L R : H →L[ℂ] H} (hu : u ∈ unitary (H →L[ℂ] H))
+    (hR : Commute (u * T * star u * L) R) (φ : H) :
+    ‖u (T φ) - R ((u * T * star u) (L φ))‖ ≤ ‖T‖ * ‖u φ - L (R φ)‖ := by
+  have e1 : (u * T * star u) (u φ) = u (T φ) := by
+    simpa using congrArg (fun S : H →L[ℂ] H ↦ u (T (S φ))) (Unitary.mem_iff.mp hu).1
+  have e2 : (u * T * star u) (L (R φ)) = R ((u * T * star u) (L φ)) :=
+    congrArg (fun S : H →L[ℂ] H ↦ S φ) hR.eq
+  rw [← e1, ← e2, ← map_sub, ← CStarRing.norm_mem_unitary_mul T hu,
+    ← CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hu)]
+  exact (u * T * star u).le_opNorm _
 
 /-- **Uniqueness of edge operators.** Let the correlations of the unit vector `φ` between the
 commuting algebras `S₁` and `S₂` be at most `δ`, let `L, L' ∈ S₁` and `R, R' ∈ S₂` have norm at

@@ -287,21 +287,12 @@ private theorem IsEdgeFactor.transport {u : G →* unitaryGroup (Fin d) ℂ}
         ‖toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) (U * U') * X *
           star (toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) (U * U')) - X'‖ ≤ 2 * β := by
     intro x hx X hX hX1
-    obtain ⟨P, hP, rfl⟩ := mem_ballAlgebra.mp hX
-    obtain ⟨O, hO, hPO⟩ := hx P hP
-    rw [norm_toEuclideanCLM] at hX1
-    have hn := CStarRing.norm_le_one_of_mem_unitary hUU
-    refine exists_contraction_norm_sub_le (A := (ballAlgebra d x (2 * r)).toSubmodule)
-      (Y := toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) O) ?_
-      (toEuclideanCLM_mem_ballAlgebra hO) ?_
-    · rw [← map_star, ← map_mul, ← map_mul, norm_toEuclideanCLM]
-      have hn' := CStarRing.norm_le_one_of_mem_unitary (Unitary.star_mem hUU)
-      calc _ ≤ ‖U * U'‖ * ‖P‖ * ‖star (U * U')‖ :=
-            (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-        _ ≤ 1 * 1 * 1 := by gcongr
-        _ = 1 := by ring
-    · rw [← map_star, ← map_mul, ← map_mul, ← map_sub, norm_toEuclideanCLM]
-      exact hPO.trans (mul_le_of_le_one_right hβ hX1)
+    obtain ⟨Y, hY, hXY⟩ := exists_mem_ballAlgebra_norm_conj_sub_le hx hX
+    have hV := toEuclideanCLM_mem_unitary hUU
+    refine exists_contraction_norm_sub_le (A := (ballAlgebra d x (2 * r)).toSubmodule) ?_ hY
+      (hXY.trans (mul_le_of_le_one_right hβ hX1))
+    rwa [CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hV),
+      CStarRing.norm_mem_unitary_mul _ hV]
   obtain ⟨L', R', hfam⟩ := hLR.transport (φ := ψ') (β := 2 * β) (θ := θ)
     (K₁ := toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) K₁)
     (K₂ := toEuclideanCLM (n := Fin N → Fin d) (𝕜 := ℂ) K₂)

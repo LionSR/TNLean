@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+import QICLean.Analysis.Exponential.HermitianUnitaryPath
 import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateProductVectors
 import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeFamilyTransport
 
@@ -108,50 +109,6 @@ structure IsEdgeFamily [Mul G] (φ : H) (S₁ S₂ : StarSubalgebra ℂ (H →L[
   apply_le : ∀ g, ‖u g φ - L g (R g φ)‖ ≤ ε
   mul_le : ∀ g h, ‖(u g * L h * star (u g)) (L g φ) - ω g h • L (g * h) φ‖ ≤ μ
 
-section Dressing
-
-variable {M : Type*} [Monoid M] [StarMul M]
-
-private theorem dress_apply_aux {u k₁ k₂ L R : M} (hu : star u * u = 1) (h₁ : star k₁ * k₁ = 1)
-    (h₂ : star k₂ * k₂ = 1) (c₁ : Commute (star k₂) k₁) (c₂ : Commute (star k₁) (u * k₂ * star u))
-    (c₃ : Commute (star k₁) R) (c₄ : Commute L (u * k₂ * star u)) :
-    u * k₁ * star u * L * star k₁ * (u * k₂ * star u * R * star k₂) * (k₁ * k₂) =
-        u * k₁ * star u * (u * k₂ * star u) * (L * R) ∧
-      u * (k₁ * k₂) = u * k₁ * star u * (u * k₂ * star u) * u := by
-  constructor
-  · set p₁ := u * k₁ * star u
-    set p₂ := u * k₂ * star u
-    calc p₁ * L * star k₁ * (p₂ * R * star k₂) * (k₁ * k₂)
-        = p₁ * L * (star k₁ * p₂) * R * (star k₂ * k₁) * k₂ := by simp only [mul_assoc]
-      _ = p₁ * L * p₂ * (star k₁ * R) * k₁ * (star k₂ * k₂) := by
-          rw [c₂.eq, c₁.eq]; simp only [mul_assoc]
-      _ = p₁ * (L * p₂) * R * (star k₁ * k₁) := by
-          rw [c₃.eq, h₂]; simp only [mul_assoc, mul_one]
-      _ = p₁ * p₂ * (L * R) := by rw [c₄.eq, h₁]; simp only [mul_assoc, mul_one]
-  · calc u * (k₁ * k₂) = u * k₁ * 1 * k₂ * 1 := by simp only [mul_assoc, mul_one]
-      _ = _ := by rw [← hu]; simp only [mul_assoc]
-
-private theorem dress_mul_aux {u v k₁ k₂ L L' L'' : M} (hu : star u * u = 1)
-    (h₁ : star k₁ * k₁ = 1) (c₁ : Commute k₂ (u * L' * star u * L)) (c₂ : Commute k₂ L'') :
-    u * (v * k₁ * star v * L' * star k₁) * star u * (u * k₁ * star u * L * star k₁) * (k₁ * k₂) =
-        u * v * k₁ * star (u * v) * k₂ * (u * L' * star u * L) ∧
-      u * v * k₁ * star (u * v) * L'' * star k₁ * (k₁ * k₂) =
-        u * v * k₁ * star (u * v) * k₂ * L'' := by
-  constructor
-  · calc _ = u * v * k₁ * star v * L' * (star k₁ * (star u * u) * k₁) * star u * L *
-          (star k₁ * k₁) * k₂ := by simp only [mul_assoc]
-      _ = u * v * k₁ * star v * 1 * L' * star u * L * k₂ := by
-          rw [hu, mul_one, h₁, mul_one, mul_one, mul_one]
-      _ = u * v * k₁ * star (u * v) * (u * L' * star u * L * k₂) := by
-          rw [← hu, star_mul]; simp only [mul_assoc]
-      _ = _ := by rw [← c₁.eq]; simp only [mul_assoc]
-  · calc _ = u * v * k₁ * star (u * v) * L'' * (star k₁ * k₁) * k₂ := by simp only [mul_assoc]
-      _ = u * v * k₁ * star (u * v) * (L'' * k₂) := by
-          rw [h₁]; simp only [mul_assoc, one_mul]
-      _ = _ := by rw [← c₂.eq]; simp only [mul_assoc]
-
-end Dressing
-
 section Contraction
 
 omit [CompleteSpace H] in
@@ -180,17 +137,10 @@ private theorem norm_smul_sub_le {c : ℂ} (hc : ‖c‖ = 1) {v w : H} {e : ℝ
   rw [← smul_sub, norm_smul, hc, one_mul]
   exact h
 
-omit [CompleteSpace H] in
-private theorem norm_op_sub_le {S T : H →L[ℂ] H} {β : ℝ} (h : ‖S - T‖ ≤ β) {v : H} (hv : ‖v‖ ≤ 1) :
-    ‖S v - T v‖ ≤ β := by
-  rw [← sub_apply]
-  exact ((S - T).le_of_opNorm_le h v).trans
-    (mul_le_of_le_one_right ((norm_nonneg _).trans h) hv)
-
 private theorem norm_conj_le {u T : H →L[ℂ] H} (hu : u ∈ unitary (H →L[ℂ] H)) (hT : ‖T‖ ≤ 1) :
     ‖u * T * star u‖ ≤ 1 :=
-  norm_mul_le_one (norm_mul_le_one (ContinuousLinearMap.norm_le_one_of_mem_unitary hu) hT)
-    (ContinuousLinearMap.norm_le_one_of_mem_unitary (Unitary.star_mem hu))
+  norm_mul_le_one (norm_mul_le_one (CStarRing.norm_le_one_of_mem_unitary hu) hT)
+    (CStarRing.norm_le_one_of_mem_unitary (Unitary.star_mem hu))
 
 private theorem conj_apply {u : H →L[ℂ] H} (hu : u ∈ unitary (H →L[ℂ] H)) (T : H →L[ℂ] H) (v : H) :
     (u * T * star u) (u v) = u (T v) := by
@@ -293,7 +243,7 @@ theorem exists_factor (h : HasCorrelations φ S₁ S₂ δ) (hu : ∀ g, u g ∈
       ‖(u g * L k * star (u g)) (L g φ) - c • L (g * k) φ‖ ≤ 9 * √(δ + 4 * ε) := by
     intro g k
     have hε : 0 ≤ ε := (norm_nonneg _).trans (hLR g)
-    have nu := ContinuousLinearMap.norm_le_one_of_mem_unitary (hu g)
+    have nu := CStarRing.norm_le_one_of_mem_unitary (hu g)
     have h1 : ‖u (g * k) φ - ((u g * L k * star (u g)) * L g)
         (((u g * R k * star (u g)) * R g) φ)‖ ≤ 2 * ε := by
       have a1 := norm_map_sub_le nu (hLR k)
@@ -354,16 +304,12 @@ private theorem factorClose_aux (hφ : HasCorrelations φ S₁ S₂ δ)
           simp only [norm_mul, hc, h.norm_factor, h'.norm_factor]
           norm_num
       _ ≤ _ := by simp only [τ]; linarith
-  have nu := ContinuousLinearMap.norm_le_one_of_mem_unitary (hu g)
+  have nu := CStarRing.norm_le_one_of_mem_unitary (hu g)
   -- moving `R g` past the operators of the first algebra
-  have comm : ∀ {X : H →L[ℂ] H}, X ∈ S₁ →
-      R g ((u g * X * star (u g)) (L g φ)) = (u g * X * star (u g)) (L g (R g φ)) :=
-    fun {X} hX ↦ (congrArg (fun T : H →L[ℂ] H ↦ T φ)
-      (hφ.commute _ (mul_mem (huS g _ hX) (h.left_mem g)) _ (h.right_mem g)).eq).symm
   have s0 : ∀ {X : H →L[ℂ] H}, X ∈ S₁ → ‖X‖ ≤ 1 →
-      ‖u g (X φ) - R g ((u g * X * star (u g)) (L g φ))‖ ≤ ε := fun {X} hX nX ↦ by
-    have := norm_map_sub_le (norm_conj_le (hu g) nX) (h.apply_le g)
-    rwa [conj_apply (hu g), ← comm hX] at this
+      ‖u g (X φ) - R g ((u g * X * star (u g)) (L g φ))‖ ≤ ε := fun {X} hX nX ↦
+    ((norm_apply_sub_apply_conj_le (hu g) (hφ.commute _ (mul_mem (huS g _ hX) (h.left_mem g)) _
+      (h.right_mem g)) φ).trans (mul_le_of_le_one_left (norm_nonneg _) nX)).trans (h.apply_le g)
   have s1 : ‖R g ((u g * L' k * star (u g)) (L g φ)) -
       c k • R g ((u g * L k * star (u g)) (L g φ))‖ ≤ ε + τ + ε := by
     have a1 := s0 (h'.left_mem k) (h'.norm_left_le k)
@@ -397,22 +343,12 @@ private theorem factorClose_aux (hφ : HasCorrelations φ S₁ S₂ δ)
       have b3 := norm_apply_le_of_le (h.norm_right_le (g * k)) (L (g * k) φ)
       rw [← e] at b3
       linarith [h.apply_le (g * k), hw (g * k)]
-    have key := norm_inner_mul_apply_sub_le_of_clustering hφ.commute hφ.le hδ
-      (h.left_mem (g * k)) (h.left_mem (g * k)) (h.right_mem g) (h.right_mem g)
-    have e : L (g * k) (R g φ) = R g (L (g * k) φ) :=
-      congrArg (· φ) (hφ.commute _ (h.left_mem _) _ (h.right_mem _)).eq
-    simp only [e, inner_self_eq_norm_sq_to_K, Complex.coe_algebraMap] at key
-    have key2 : ‖((‖R g (L (g * k) φ)‖ ^ 2 - ‖L (g * k) φ‖ ^ 2 * ‖R g φ‖ ^ 2 : ℝ) : ℂ)‖ ≤ δ := by
-      push_cast
-      refine key.trans ?_
-      calc _ ≤ δ * (1 * 1) * (1 * 1) := by
-            have := h.norm_left_le (g * k)
-            gcongr
-        _ = δ := by ring
-    rw [Complex.norm_real, Real.norm_eq_abs] at key2
+    have key := abs_norm_apply_apply_sq_sub_le_of_clustering hφ.commute hφ.le hδ
+      (h.left_mem (g * k)) (h.right_mem g) (h.norm_left_le _) (h.norm_right_le g)
+    rw [one_pow, mul_one] at key
     have b5 : (7 / 8 : ℝ) ^ 2 * (7 / 8) ^ 2 ≤ ‖L (g * k) φ‖ ^ 2 * ‖R g φ‖ ^ 2 := by gcongr
     refine le_of_sq_le_sq ?_ (norm_nonneg _)
-    linarith [neg_le_of_abs_le key2]
+    linarith [neg_le_of_abs_le key]
   have s8 : ‖c g * c k * ω g k - ω' g k * c (g * k)‖ * ‖R g (L (g * k) φ)‖ ≤
       2 * μ + 2 * ε + 3 * τ := by
     rw [← norm_smul, sub_smul]
@@ -457,12 +393,9 @@ theorem transport (h : IsEdgeFamily ψ T₁ T₂ u ω ε μ L R)
     (hWψ : ‖W ((K₁ * K₂) ψ) - θ • φ‖ ≤ β) :
     ∃ L' R' : G → H →L[ℂ] H, IsEdgeFamily φ S₁ S₂ u ω (ε + 4 * β) (μ + 5 * β) L' R' := by
   have hβ : 0 ≤ β := (norm_nonneg _).trans hWψ
-  have uu : ∀ g, star (u g) * u g = 1 := fun g ↦ (Unitary.mem_iff.mp (hu g)).1
-  have k₁ : star K₁ * K₁ = 1 := (Unitary.mem_iff.mp hK₁').1
-  have k₂ : star K₂ * K₂ = 1 := (Unitary.mem_iff.mp hK₂').1
-  have nK₁ := ContinuousLinearMap.norm_le_one_of_mem_unitary hK₁'
-  have nK₂ := ContinuousLinearMap.norm_le_one_of_mem_unitary hK₂'
-  have nW := ContinuousLinearMap.norm_le_one_of_mem_unitary hW
+  have nK₁ := CStarRing.norm_le_one_of_mem_unitary hK₁'
+  have nK₂ := CStarRing.norm_le_one_of_mem_unitary hK₂'
+  have nW := CStarRing.norm_le_one_of_mem_unitary hW
   -- the operators dressed by `K₁` and `K₂`
   set A : G → H →L[ℂ] H := fun g ↦ u g * K₁ * star (u g) * L g * star K₁
   set B : G → H →L[ℂ] H := fun g ↦ u g * K₂ * star (u g) * R g * star K₂
@@ -473,91 +406,47 @@ theorem transport (h : IsEdgeFamily ψ T₁ T₂ u ω ε μ L R)
     mul_mem (mul_mem (huT₂ g _ hK₂) (h.right_mem g)) (star_mem hK₂)
   have nA : ∀ g, ‖A g‖ ≤ 1 := fun g ↦
     norm_mul_le_one (norm_mul_le_one (norm_conj_le (hu g) nK₁) (h.norm_left_le g))
-      (ContinuousLinearMap.norm_le_one_of_mem_unitary (Unitary.star_mem hK₁'))
+      (CStarRing.norm_le_one_of_mem_unitary (Unitary.star_mem hK₁'))
   have nB : ∀ g, ‖B g‖ ≤ 1 := fun g ↦
     norm_mul_le_one (norm_mul_le_one (norm_conj_le (hu g) nK₂) (h.norm_right_le g))
-      (ContinuousLinearMap.norm_le_one_of_mem_unitary (Unitary.star_mem hK₂'))
-  have hAB : ∀ g, ‖u g χ - A g (B g χ)‖ ≤ ε := fun g ↦ by
-    obtain ⟨e1, e2⟩ := dress_apply_aux (uu g) k₁ k₂ (hcomm _ hK₁ _ (star_mem hK₂)).symm
+      (CStarRing.norm_le_one_of_mem_unitary (Unitary.star_mem hK₂'))
+  have hAB : ∀ g, ‖u g χ - A g (B g χ)‖ ≤ ε := fun g ↦
+    (norm_dress_apply_sub_le (hu g) hK₁' hK₂' (hcomm _ hK₁ _ (star_mem hK₂)).symm
       (hcomm _ (star_mem hK₁) _ (huT₂ g _ hK₂)) (hcomm _ (star_mem hK₁) _ (h.right_mem g))
-      (hcomm _ (h.left_mem g) _ (huT₂ g _ hK₂))
-    have e1' := congrArg (fun T : H →L[ℂ] H ↦ T ψ) e1
-    have e2' := congrArg (fun T : H →L[ℂ] H ↦ T ψ) e2
-    have := norm_map_sub_le (norm_mul_le_one (norm_conj_le (hu g) nK₁) (norm_conj_le (hu g) nK₂))
-      (h.apply_le g)
-    exact (congrArg norm (congrArg₂ (· - ·) e2' e1')).trans_le this
+      (hcomm _ (h.left_mem g) _ (huT₂ g _ hK₂)) ψ).trans (h.apply_le g)
   have hAA : ∀ g k, ‖(u g * A k * star (u g)) (A g χ) - ω g k • A (g * k) χ‖ ≤ μ := fun g k ↦ by
-    obtain ⟨e1, e2⟩ := dress_mul_aux (v := u k) (L'' := L (g * k)) (uu g) k₁
+    simp only [A, humul]
+    exact (norm_dress_mul_sub_le (hu g) (hu k) hK₁' hK₂'
       (hcomm _ (mul_mem (huT₁ g _ (h.left_mem k)) (h.left_mem g)) _ hK₂).symm
-      (hcomm _ (h.left_mem (g * k)) _ hK₂).symm
-    rw [← humul] at e1 e2
-    have e1' := congrArg (fun T : H →L[ℂ] H ↦ T ψ) e1
-    have e2' := congrArg (fun T : H →L[ℂ] H ↦ ω g k • T ψ) e2
-    have := norm_map_sub_le (norm_mul_le_one (norm_conj_le (hu (g * k)) nK₁) nK₂) (h.mul_le g k)
-    rw [map_smul] at this
-    exact (congrArg norm (congrArg₂ (· - ·) e1' e2')).trans_le this
+      (hcomm _ (h.left_mem (g * k)) _ hK₂).symm (ω g k) ψ).trans (h.mul_le g k)
   choose L' hL' nL' hAL' using fun g ↦ hWS₁ _ (hA g) (nA g)
   choose R' hR' nR' hBR' using fun g ↦ hWS₂ _ (hB g) (nB g)
-  -- the vector `W χ`
-  have hχ1 : ‖W χ‖ ≤ 1 := (norm_apply_le_of_le nW _).trans
-    ((norm_apply_le_of_le (norm_mul_le_one nK₁ nK₂) ψ).trans hψ)
-  have uW : ∀ g (v : H), u g (W v) = W (u g v) := fun g v ↦
-    congrArg (fun S : H →L[ℂ] H ↦ S v) (hWu g).eq
+  have hχ : ‖χ‖ ≤ 1 := (norm_apply_le_of_le (norm_mul_le_one nK₁ nK₂) ψ).trans hψ
+  -- an operator of `T₁` or `T₂`, carried by `W`, acts on `φ` as the operator close to it
+  have step : ∀ {X X' : H →L[ℂ] H} {v w : H} {e : ℝ}, ‖X'‖ ≤ 1 → ‖W * X * star W - X'‖ ≤ β →
+      ‖v‖ ≤ 1 → ‖W v - θ • w‖ ≤ e → ‖W (X v) - θ • X' w‖ ≤ β + e := fun nX' hX hv he ↦
+    (norm_apply_sub_smul_apply_le hW θ _ _).trans (add_le_add
+      ((mul_le_of_le_one_right (norm_nonneg _) hv).trans hX)
+      ((mul_le_of_le_one_left (norm_nonneg _) nX').trans he))
   have phase : ∀ {v w : H} {e : ℝ}, ‖θ • v - θ • w‖ ≤ e → ‖v - w‖ ≤ e := fun {v w e} hvw ↦ by
     rwa [← smul_sub, norm_smul, hθ, one_mul] at hvw
-  have hWψ' : ‖θ • φ - W χ‖ ≤ β := by rwa [norm_sub_rev]
+  have uW : ∀ g (v : H), u g (W v) = W (u g v) := fun g v ↦
+    congrArg (fun S : H →L[ℂ] H ↦ S v) (hWu g).eq
   refine ⟨L', R', hL', hR', nL', nR', h.norm_factor, fun g ↦ phase ?_, fun g k ↦ phase ?_⟩
-  · have nu := ContinuousLinearMap.norm_le_one_of_mem_unitary (hu g)
-    have a1 := norm_map_sub_le nu hWψ'
+  · have a1 := norm_map_sub_le (CStarRing.norm_le_one_of_mem_unitary (hu g)) hWψ
+    rw [norm_sub_rev, map_smul, uW] at a1
     have a2 := norm_map_sub_le nW (hAB g)
-    have a3 : ‖W (A g (B g χ)) - L' g (W (B g χ))‖ ≤ β := by
-      have := norm_op_sub_le (hAL' g) (v := W (B g χ)) ((norm_apply_le_of_le nW _).trans
-        ((norm_apply_le_of_le (nB g) _).trans
-          ((norm_apply_le_of_le (norm_mul_le_one nK₁ nK₂) ψ).trans hψ)))
-      rwa [conj_apply hW] at this
-    have a4 : ‖L' g (W (B g χ)) - L' g (R' g (W χ))‖ ≤ β := by
-      have := norm_op_sub_le (hBR' g) hχ1
-      rw [conj_apply hW] at this
-      exact norm_map_sub_le (nL' g) this
-    have a5 := norm_map_sub_le (nL' g) (norm_map_sub_le (nR' g) hWψ)
-    rw [uW] at a1
-    simp only [map_smul] at a1 a5
-    exact (dist_trans (dist_trans (dist_trans (dist_trans a1 a2) a3) a4) a5).trans
-      (by linarith)
-  · have nT := norm_conj_le (hu g) (nL' k)
-    have a1 := norm_map_sub_le nT (norm_map_sub_le (nL' g) hWψ')
-    have b1 := norm_op_sub_le (hAL' g) hχ1
-    rw [conj_apply hW, norm_sub_rev] at b1
-    have a2 := norm_map_sub_le nT b1
-    -- conjugation by `W` commutes with conjugation by the symmetry
-    have b2 : ‖u g * L' k * star (u g) - W * (u g * A k * star (u g)) * star W‖ ≤ β := by
-      have hs : star (u g) * star W = star W * star (u g) := by
-        rw [← star_mul, ← star_mul, (hWu g).eq]
-      have e : u g * L' k * star (u g) - W * (u g * A k * star (u g)) * star W =
-          u g * (L' k - W * A k * star W) * star (u g) := by
-        rw [mul_sub, sub_mul]
-        congr 1
-        calc _ = W * u g * A k * (star (u g) * star W) := by simp only [mul_assoc]
-          _ = _ := by rw [hs, ← (hWu g).eq]; simp only [mul_assoc]
-      rw [e]
-      have nu := ContinuousLinearMap.norm_le_one_of_mem_unitary (hu g)
-      have nu' := ContinuousLinearMap.norm_le_one_of_mem_unitary (Unitary.star_mem (hu g))
-      calc _ ≤ ‖u g‖ * ‖L' k - W * A k * star W‖ * ‖star (u g)‖ :=
-            (norm_mul_le _ _).trans
-              (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-        _ ≤ 1 * β * 1 := by have := hAL' k; rw [norm_sub_rev] at this; gcongr
-        _ = β := by ring
-    have a3 := norm_op_sub_le b2 (v := W (A g χ)) ((norm_apply_le_of_le nW _).trans
-      ((norm_apply_le_of_le (nA g) _).trans
-        ((norm_apply_le_of_le (norm_mul_le_one nK₁ nK₂) ψ).trans hψ)))
-    rw [conj_apply hW] at a3
-    have a4 := norm_map_sub_le nW (hAA g k)
-    have a5 := norm_op_sub_le (hAL' (g * k)) hχ1
-    rw [conj_apply hW] at a5
-    have a6 := norm_smul_sub_le (h.norm_factor g k)
-      (dist_trans a5 (norm_map_sub_le (nL' (g * k)) hWψ))
-    simp only [map_smul] at a1 a4 a6
-    rw [smul_comm (ω g k) θ] at a6
-    exact (dist_trans (dist_trans (dist_trans (dist_trans a1 a2) a3) a4) a6).trans (by linarith)
+    have a3 := step (nL' g) (hAL' g) ((norm_apply_le_of_le (nB g) _).trans hχ)
+      (step (nR' g) (hBR' g) hχ hWψ)
+    exact (dist_trans (dist_trans a1 a2) a3).trans (by linarith)
+  · have a1 := step (norm_conj_le (hu g) (nL' k))
+      ((norm_conj_conj_sub_conj (hu g) (hWu g)).trans_le (hAL' k))
+      ((norm_apply_le_of_le (nA g) _).trans hχ) (step (nL' g) (hAL' g) hχ hWψ)
+    have a2 := norm_map_sub_le nW (hAA g k)
+    have a3 := norm_smul_sub_le (h.norm_factor g k) (step (nL' (g * k)) (hAL' (g * k)) hχ hWψ)
+    rw [norm_sub_rev] at a1
+    rw [map_smul] at a2
+    rw [smul_comm (ω g k) θ] at a3
+    exact (dist_trans (dist_trans a1 a2) a3).trans (by linarith)
 
 end IsEdgeFamily
