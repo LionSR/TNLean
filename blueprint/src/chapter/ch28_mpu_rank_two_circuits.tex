@@ -1199,11 +1199,14 @@ recursive proof and is not a lower bound on circuit complexity.
     matrix product representation of bond dimension at most $D$.
     For a selected $q$ by $q$ block with $q\geq1$ and distinct row
     and column indices in their respective lists, set
-    \[
-        h=\lceil N/2\rceil,\qquad P=16(N+1)(D+1)(q+1),\qquad
-        f=h+p+\lfloor\log_2 P\rfloor+1,\qquad
-        w=2f+h+\lfloor\log_2 D\rfloor+7.
-    \]
+    \begin{align}
+        h & =\lceil N/2\rceil,
+          & P                    & =16(N+1)(D+1)(q+1),
+        \notag                                                              \\
+        f & =h+p+\lfloor\log_2 P\rfloor+1,
+          & w                    & =2f+h+\lfloor\log_2 D\rfloor+7.
+        \notag
+    \end{align}
     The width $w$ and scale $2^f$ suffice to approximate the block
     in operator norm within $2^{-p}$. One contractive Choi
     representation serves all choices of blocks and precisions.

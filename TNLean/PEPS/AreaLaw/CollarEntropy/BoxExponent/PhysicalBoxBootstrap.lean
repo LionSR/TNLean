@@ -172,7 +172,7 @@ exponent `(1 - ℓ) e`, uniformly in the current exponent and the safety paramet
 truncation constant `latticeTruncationRadiusConstant R J Δ 2` (target-size coefficient `1`), which
 depends only on `R, J, Δ`. Source: `08-scanner.tex`, lines 693--796. -/
 theorem uniform_boxEntropy_improvement_explicit
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    (q R : ℕ) (hq : 1 ≤ q) {J Δ e₀ : ℝ} (hΔ : 0 < Δ)
     (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1) :
     let he₀pos : 0 < e₀ := lt_trans (by norm_num [Exponents.boxError]) he₀
       ∀ Cbox : ℝ, 0 ≤ Cbox →
@@ -192,8 +192,8 @@ theorem uniform_boxEntropy_improvement_explicit
   have hC₁ : 0 < C₁ := by dsimp only [C₁, multiplicity]; positivity
   set Ctr := latticeTruncationRadiusConstant R J Δ 2 with hCtrDef
   have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by norm_num)
-  have hsource := CollarScan.sourceBootstrap_entropy_improvement_explicit hq R hJ hΔ
-    (by norm_num : (0 : ℝ) ≤ 1) hC₁ multiplicity le_rfl he₀ he₀₁ (Ctr := Ctr)
+  have hsource := CollarScan.sourceBootstrap_entropy_improvement_explicit hq R hΔ
+    (by norm_num : (0 : ℝ) ≤ 1) hC₁ multiplicity le_rfl he₀ he₀₁ (J := J) (Ctr := Ctr)
     (by norm_num [hCtrDef])
   intro Cbox hCbox
   have hb : (0 : ℝ) < Exponents.boxError := by norm_num [Exponents.boxError]
@@ -280,7 +280,7 @@ constant is `physicalBoxBootstrapConstant` at the truncation constant
 `latticeTruncationRadiusConstant R J Δ 2`, which depends only on `R, J, Δ`. Source: Proposition
 9.5, `08-scanner.tex`, lines 681--805. -/
 theorem boxEntropy_le_boxError_of_initial_explicit
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ C₀ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀)
+    (q R : ℕ) (hq : 1 ≤ q) {J Δ C₀ e₀ : ℝ} (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀)
     (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
     (hinitial : ∀ D₀ : ℕ, 2 * R + 10 < D₀ →
       ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ C₀ * (r : ℝ) ^ (1 + e₀)) :
@@ -299,7 +299,7 @@ theorem boxEntropy_le_boxError_of_initial_explicit
           boxImprovementConstant q R he₀ he₀₁ J Δ Ctr Cbox *
             (r : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) := by
     by_cases h : (Exponents.boxError : ℝ) < e₀
-    · exact uniform_boxEntropy_improvement_explicit q R hq hJ hΔ h he₀₁
+    · exact uniform_boxEntropy_improvement_explicit q R hq hΔ h he₀₁
     · exact fun _ _ e he hee₀ ↦ absurd (he.trans_le hee₀) h
   intro D₀ hD₀ r hr
   let I := {D₀ : ℕ // 2 * R + 10 < D₀}
@@ -359,7 +359,7 @@ theorem boxEntropy_le_boxError_explicit (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} 
     ∀ D₀ : ℕ, 2 * R + 10 < D₀ → ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
       physicalBoxConstantExplicit q R J Δ *
         (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) :=
-  boxEntropy_le_boxError_of_initial_explicit q R hq hJ hΔ
+  boxEntropy_le_boxError_of_initial_explicit q R hq hΔ
     (initialBoxConstantExplicit_nonneg q R hq hJ hΔ) (initialBoxExponent_pos_and_lt_one q R J Δ).1
     (initialBoxExponent_pos_and_lt_one q R J Δ).2
     (fun _ hD₀ _ hr ↦ boxEntropy_le_initialBoxConstant_mul_rpow hq hJ hΔ hD₀ hr)

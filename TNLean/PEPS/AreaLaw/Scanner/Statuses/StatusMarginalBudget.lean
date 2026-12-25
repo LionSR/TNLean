@@ -7,7 +7,6 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
 
 /-!
@@ -162,21 +161,15 @@ theorem statusMarginal_cutLogBudget_le_log {q : ℕ} (hq : 1 ≤ q) (R : ℕ)
   refine ⟨(Entropy.one_le_cutLogBudget _ _).trans
     (hbound ∅ (Finset.empty_subset _) (by simp [ManyBody.edgeBoundary_empty])), ?_⟩
   intro k h g
-  constructor
-  · intro hk Q hQ
-    exact hboundEither Q
-      (statusMarginalRegions_containment S.depth (S.state h g)
-        (S.state_far_compl_subset_truncationSet h g hL) hQ)
-      (statusMarginalRegions_boundary S.depth (S.state h g)
-        (state_cut_bounds_planeDomainGraph hT S hgraph hdepth h g (by omega) hk
-          hr hDpos hD hL hrows hclear) hQ)
-  · intro hk Q hQ
-    exact hboundEither Q
-      (statusMarginalRegions_containment S.depth (S.oldChargeState h g)
-        (S.oldChargeState_far_compl_subset_truncationSet h g hL) hQ)
-      (statusMarginalRegions_boundary S.depth (S.oldChargeState h g)
-        (oldChargeState_cut_bounds_planeDomainGraph hT S hgraph hdepth h g (by omega) hk
-          hr hDpos hD hL hrows hclear) hQ)
+  have hS : S.PrefixGeometry hT L :=
+    ⟨hgraph, hdepth, by omega, hr, hDpos, hD, hL, hrows⟩
+  have hstatus {t : ℕ} {σ : PhysicalPartition ↥Λ} (hσ : S.IsBandStatus g (h.1 g) t σ)
+      (ht : t ≤ S.n * S.m) (Q : Finset ↥Λ) (hQ : Q ∈ statusMarginalRegions S.depth σ) :=
+    hboundEither Q
+      (statusMarginalRegions_containment S.depth σ (fun x hx ↦ hσ.mem_truncationSet hL
+        (by simpa [receiving] using hx)) hQ)
+      (statusMarginalRegions_boundary S.depth σ (hσ.cut_bounds hS ht hclear) hQ)
+  exact ⟨hstatus (S.isBandStatus_state h g), hstatus (S.isBandStatus_oldChargeState h g)⟩
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan

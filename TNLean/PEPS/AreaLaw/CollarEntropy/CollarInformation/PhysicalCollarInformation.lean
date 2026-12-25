@@ -70,7 +70,7 @@ collar bound from a safe-box bound
 lines 808–827 and 942–943. -/
 theorem sublinearCollarBound_real_of_boxEntropy_explicit
     (q R : ℕ) (hq : 1 ≤ q) {J Δ D₀ Ctpl Cbox : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀)
+    (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀)
     (hCtpl : 24 ≤ Ctpl) (hCbox : 0 ≤ Cbox)
     (hbox : ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ (2 * R + 11) r ≤
       Cbox * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ))) :
@@ -86,7 +86,7 @@ theorem sublinearCollarBound_real_of_boxEntropy_explicit
   have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   have hCw : 0 ≤ collarBoxConstant q Cbox := by unfold collarBoxConstant; linarith
   have hinfo := Scan.template_final_mutualInformation_of_boxEntropy_explicit q R d hq
-      (by omega) hJ hΔ hCtpl hCw hweak
+      (by omega) hΔ hCtpl hCw hweak
   have hdreal : (d : ℝ) < D₀ := by
     simpa only [d, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using hD₀
   have hD₀1 : (1 : ℝ) ≤ D₀ := by
@@ -123,7 +123,7 @@ theorem sublinearCollarBound_real_explicit
       (sublinearCollarThreshold q R J Δ
         (Scan.physicalBoxConstantExplicit q R J Δ)
         (latticeTruncationRadiusConstant R J Δ 10)) :=
-  sublinearCollarBound_real_of_boxEntropy_explicit q R hq hJ hΔ hD₀ hCtpl
+  sublinearCollarBound_real_of_boxEntropy_explicit q R hq hΔ hD₀ hCtpl
     (Scan.physicalBoxConstantExplicit_nonneg q R hq hJ hΔ)
     (Scan.boxEntropy_le_boxError_explicit q R hq hJ hΔ _ (by omega))
 

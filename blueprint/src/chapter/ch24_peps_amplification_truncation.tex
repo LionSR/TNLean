@@ -58,17 +58,14 @@ combines the two.
 \begin{lemma}[Labels anchored near a set]
     \label{thm:al_retained_anchor_count}
     \lean{ManyBody.graphBall_subset_graphNeighborhood_add,
-        ManyBody.card_filter_anchor_mem_graphNeighborhood_le,
-        ManyBody.card_anchor_graphNeighborhood_le}
+        ManyBody.card_filter_anchor_mem_graphNeighborhood_le}
     \leanok
     \uses{thm:al_lattice_counts}
     On a finite induced lattice domain $\Lambda$, if finitely many labels
     carry anchors $a_i\in\Lambda$ with at most $\mu\ge0$ labels per site,
     then for every $S\subseteq\Lambda$ and $r\ge0$, $d_\Lambda(a_i,S)\le r$
     implies $N_r(a_i)\subseteq N_{2r}(S)$, and at most $2\mu|S|(1+r)^2$
-    labels satisfy $d_\Lambda(a_i,S)\le r$ (in particular with $\mu=\mu_R$
-    of Lemma~\ref{thm:al_lattice_counts} for range-$R$ admissible
-    supports).
+    labels satisfy $d_\Lambda(a_i,S)\le r$.
 \end{lemma}
 \begin{proof}\leanok
     The triangle inequality gives $N_r(a_i)\subseteq N_{2r}(S)$. Each
@@ -95,7 +92,7 @@ combines the two.
 
 \begin{lemma}[Truncation of the retained product for general constraints]
     \label{thm:al_domain_product_truncation}
-    \lean{ManyBody.exists_domainConstraintWord_truncation}
+    \lean{ManyBody.domainConstraintWord_truncation}
     \leanok
     For $C,\mu\ge0$, $c>0$, and $\alpha\in\R$, there exist $A\ge0$ and
     $\gamma>0$ (depending only on $C,c,\alpha,\mu$) with the following
@@ -123,37 +120,4 @@ combines the two.
     and~\ref{thm:al_truncated_product_support} gives
     (\ref{eq:al_domain_product_truncation}) with $A=2\mu C^{1/2}$ and
     $\gamma=c/2$.
-\end{proof}
-
-\begin{lemma}[Truncation of the retained constraint product]
-    \label{thm:al_lattice_product_truncation}
-    \lean{ManyBody.exists_latticeConstraintWord_truncation}
-    \leanok
-    \uses{thm:al_lattice_positive_replacement}
-    For integer $p\ge1$, range $R$, strength $J\ge0$, gap $\Delta>0$, and
-    $\alpha=p/(p+1)$, there exist $C\ge0$ and $c>0$ (depending only on
-    $p,R,J,\Delta$) such that for any range-$R$, strength-$J$ interaction
-    $H$ on $\Lambda$ ($q\ge1$) with ground vector $\Omega$ of gap $\Delta$,
-    the exact positive constraints $k_i$ of
-    Theorem~\ref{thm:al_lattice_positive_replacement} (anchored at
-    $a_i\in X_i$) satisfy the conclusion of
-    Lemma~\ref{thm:al_domain_product_truncation} for all
-    $S\subseteq\Lambda$, integers $r\ge0$, and $t\ge0$
-    (\cite[Lemma~10.1]{OpenAI2026AreaLaw}): every $L(w)$ is a contraction
-    supported on $N_{2r}(S)$, $\|D_{\rm ret}-L\|$ is $\mu_t$-integrable,
-    and
-    \begin{align}
-        \int\|D_{\rm ret}(w)-L(w)\|\,d\mu_t(w)
-        \le Ct\,|S|\,(1+r)^2e^{-cr^\alpha}.
-        \label{eq:al_lattice_product_truncation}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:al_lattice_quasilocal_roots,thm:al_contraction_word_expected_truncation,thm:al_retained_anchor_count,thm:al_truncated_product_support}
-    Lemma~\ref{thm:al_lattice_quasilocal_roots} bounds each root error
-    by $Ce^{-cr^\alpha}$, and combining
-    (\ref{eq:al_contraction_word_expected_truncation}) with
-    Lemmas~\ref{thm:al_retained_anchor_count}
-    and~\ref{thm:al_truncated_product_support} yields
-    (\ref{eq:al_lattice_product_truncation}).
 \end{proof}

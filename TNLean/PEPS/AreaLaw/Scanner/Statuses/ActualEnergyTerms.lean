@@ -10,6 +10,7 @@ public import QICLean.ManyBody.Replica.BandMetric.Setup
 public import QICLean.ManyBody.Hamiltonian.PositiveTerm
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
+import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 
 /-!
 # Actual truncated Hamiltonian terms for replica transport
@@ -31,15 +32,14 @@ at `openai/math@adc7f124`.
 
 @[expose] public section
 
-open ManyBody (designatedSupport positiveConstraint_mem_supportedOperators_component
+open ManyBody (designatedSupport latticePositiveTerm_mem_supportedOperators_component
   truncatedConstraint truncatedConstraint_mem_Icc truncatedConstraint_mem_supportedOperators)
 
 open scoped BigOperators Matrix Matrix.Norms.L2Operator MatrixOrder ComplexOrder Kronecker
 
 noncomputable section
 
-open ManyBody (AdmissibleSupport exists_walk_length_le_iff_edist_le planeDomainGraph
-  PlaneInteraction)
+open ManyBody (AdmissibleSupport planeDomainGraph PlaneInteraction)
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -182,7 +182,7 @@ variable (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
 Source: `03-quasilocal.tex`, lines 417–426. -/
 def truncatedEnergyTerm (J Δ : ℝ) (L : ℕ) (i : AdmissibleSupport Λ R) :
     Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ :=
-  truncatedConstraint q S.graph (S.truncationSet L) S.r₀ (S.anchor i) (h.positiveTerm J Δ Ω i)
+  truncatedConstraint q S.graph (S.truncationSet L) S.r₀ (S.anchor i) (h.positiveTerm 1 J Δ Ω i)
 
 /-- Actual energy terms, with the original support labels retained and with both
 auxiliary identities. Only the term and designated-support fields are bundled.
@@ -198,8 +198,8 @@ bound on each local interaction and the accepted centered-filter estimate. -/
 theorem truncatedEnergyTerm_mem_Icc [NeZero q] (hΔ : 0 < Δ) (hΩ : ‖Ω‖ = 1)
     (L : ℕ) (i : AdmissibleSupport Λ R) :
     0 ≤ S.truncatedEnergyTerm h Ω J Δ L i ∧ S.truncatedEnergyTerm h Ω J Δ L i ≤ 1 := by
-  exact truncatedConstraint_mem_Icc _ _ _ _ (ManyBody.Interaction.positiveTerm_nonneg h J Δ Ω i)
-    (ManyBody.Interaction.positiveTerm_le_one hh hhJ hΔ hΩ i)
+  exact truncatedConstraint_mem_Icc _ _ _ _ (h.positiveTerm_nonneg 1 J Δ Ω i)
+    (ManyBody.Interaction.positiveTerm_le_one le_rfl hh hhJ hΔ hΩ i)
 
 include hh hhJ in
 /-- The actual truncated physical sum is Hermitian, since each of its terms is positive. -/
@@ -218,13 +218,9 @@ theorem truncatedEnergyTerm_isSupportedOn [NeZero q]
     ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (S.truncatedEnergyTerm h Ω J Δ L i)
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)) := by
   change _ ∈ ManyBody.supportedOperators _ _
-  apply truncatedConstraint_mem_supportedOperators
-  apply positiveConstraint_mem_supportedOperators_component (le_refl 1) (half_pos hΔ)
-    S.graph (fun i : AdmissibleSupport Λ R => i.val) S.anchor hanchor h.term
-    hh h.mem R
-  intro j x hx y hy
+  refine truncatedConstraint_mem_supportedOperators _ _ _ _ ?_
   rw [hgraph]
-  exact (exists_walk_length_le_iff_edist_le Λ R x y).mp (j.property.2 x hx y hy)
+  exact latticePositiveTerm_mem_supportedOperators_component le_rfl hΔ hh J Ω (hanchor i)
 
 include hh hhJ in
 /-- All three operator hypotheses of energy transport hold for the actual

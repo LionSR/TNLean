@@ -970,15 +970,6 @@ public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSect
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
 public import TNLean.MPS.FundamentalTheorem.Reduction.ReductionResidualComposition
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedHighAhat
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFull
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFullA
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatM
 public import TNLean.MPS.FundamentalTheorem.Refinement.CyclicResetAlternativeRoot
 public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 public import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveCompElim
@@ -1004,9 +995,6 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansio
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoRightKer
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoStepThree
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticRankThreeRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuquartRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
@@ -2395,6 +2383,7 @@ public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+public import TNLean.PEPS.Approximation.FrameChanges.LocalRewrite
 public import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
 public import TNLean.PEPS.Approximation.Frames.FrameChange
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
@@ -2696,7 +2685,7 @@ public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryTimeUnion
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryUnion
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandStatus
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedMoveCost
@@ -2738,7 +2727,6 @@ public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments

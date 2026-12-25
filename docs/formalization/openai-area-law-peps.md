@@ -194,7 +194,7 @@ modules with prefix `Range` extend steps 1 and 2, and the theorem, to interactio
 | Area-law `eq:hamiltonian` | Model defined | None. |
 | Area-law `sec:prelim` | Proved: regional positivity, trace, purity and relabelling of the entropy (`ManyBody.regionEntropy`, QICLean) | None. |
 | Area-law `thm:area` | Proved (`uniformAreaLaw`), with the source hypotheses `q ≥ 1`, `R ≥ 0`, `J > 0`, `Δ > 0` and no assumption on the domain | None. |
-| Area-law `prop:positive` | Proved on induced lattice domains (`exists_latticePositiveConstraints`), with anchor multiplicity bounded by `card_anchor_fiber_le` | None. |
+| Area-law `prop:positive` | Proved on induced lattice domains (`latticePositiveConstraints`), with anchor multiplicity bounded by `card_anchor_fiber_le` | None. |
 | Area-law `prop:collar` | Proved (`sublinearCollarBound_real`) for every real `D₀ > 2R + 10` and `C_tpl ≥ 24`, the source's standing choices | None. |
 | Area-law `prop:amplification` | Proved (`amplificationBound`) for every gap `Δ > 0`, with `α = p/(p+1)`, `p = 10⁶` | None. |
 | Area-law `cor:rectangles` | Proved (`uniformAreaLaw_vertex_boundary_bounds`, `rectangularEntropyAreaLaw`) | None. |
@@ -222,7 +222,7 @@ hypothesis to the printed one.
 | Model: domain, range-`R` Hermitian terms, unit ground vector with projector gap, natural logarithms | `ManyBody.PlaneInteraction`, `ManyBody.IsGapped` with `groundSpace = span {Ω}`, `ManyBody.regionEntropy`; equivalence with the projector gap by `ManyBody.isGapped_and_groundSpace_eq_span_iff` | Definitions; equivalence proved. |
 | Area-law Theorem 1.1 and Corollary 1.2 | `UniformAreaLaw`, `RectangularEntropyAreaLaw` | Proved (`uniformAreaLaw`, `rectangularEntropyAreaLaw`, `uniformAreaLaw_vertex_boundary_bounds`). |
 | Proposition 2.1 at `Γ = Λ_L`, `R = 1` | `SquareEntropyAreaLaw`, `RectangularEntropyAreaLaw.squareEntropyAreaLaw`, `ManyBody.Interaction.hamiltonian_hermitianPart` | Proved (`AreaLaw.squareEntropyAreaLaw`). |
-| Positive replacement (area-law Proposition 4.3) | `exists_latticePositiveConstraints`, `card_anchor_fiber_le` | Proved; constants depend on `p, R, J, Δ` only, and `J ≥ 0` suffices. |
+| Positive replacement (area-law Proposition 4.3) | `latticePositiveConstraints`, `card_anchor_fiber_le` | Proved; constants depend on `p, R, J, Δ` only. |
 | Template (Definition 9.3) | `ManyBody.Template`, `Template.IsSeparated` (QICLean) | Definition. Polygons are read as nondegenerate ([paper-gap note](https://sirui-lu.com/QICLean/paper-gaps/oai26_nondegenerate_templates.pdf)). |
 | Sublinear collar bound (Proposition 9.6) | `SublinearCollarBound`, `sublinearCollarBound_real` | Proved for every real `D₀ > 2R + 10` and `C_tpl ≥ 24`. |
 | Amplification (Proposition 10.2) | `AmplificationBound`, `amplificationBound` | Proved. `L + 2r = o(n^β)` follows from the radius bound. The PEPS use with `A = Λ`, `M = 1` is `coarse_mutualInformation_le`. |
