@@ -431,6 +431,21 @@ When $S^{n-1}\ell\subseteq U$, where $\C\ell=SU$, both $S^nK$ and $KS^n$ can los
 dimension on the part of $K$ vanishing on $U+\C\ell$. Excluding this requires the restrictions
 that $K\subseteq S$ imposes on the powers of $S$, and not dimensions alone.
 
+The bound $\dim S^p\ge5$ for irreducible $S$ with $\dim S\ge5$ uses a classification of
+spaces of $4\times n$ matrices of rank at most three, $n\ge5$. Part of it follows from an
+inequality for pencils. Let $X$ have rank $r$, and let no $X+tM$ have rank above $r$. Then
+\begin{align*}
+    \dim M(\ker X)+\dim(\operatorname{im}X+\operatorname{im}M)\le 2r.
+\end{align*}
+Hence a space of maps of rank at most $r$ on a space of dimension at least $r+2$, without a
+common kernel vector, maps a subspace of codimension $r-1$ into a line under either of two
+conditions: every element has rank at most one on the kernel of each element of rank $r$, or the
+ranges of two elements, one of rank $r$, span a space of dimension at least $2r-1$. In the
+$4\times n$ classification this settles the case where the last rows span a line. When they span
+a space of dimension two or three, the count fails. The transposed space acts on $\C^4$, below
+the required dimension $r+2=5$, and row-bordered skew-symmetric spaces occur, which have no such
+compression. A dimension count of this kind cannot replace the classification there.
+
 For item 6 the mechanism is a lower bound in arbitrary bond dimension:
 \begin{align}
     \dim S\ge k\implies\dim S^p\ge k\qquad(p>0),

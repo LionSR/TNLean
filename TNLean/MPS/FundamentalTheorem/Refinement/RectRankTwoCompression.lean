@@ -387,6 +387,76 @@ theorem exists_line_of_le_finrank_range_sup {S : Submodule ℂ (E →ₗ[ℂ] F)
     hZr ▸ hr _ (S.add_mem hZ (S.smul_mem u hN))
   omega
 
+/-- **Spaces of rank at most two.** Let `S` be a space of linear maps of rank at most two on a space
+of dimension at least four, without a common kernel vector. Either the ranges of all elements of `S`
+lie in one space of dimension at most two, or `S` maps a hyperplane into a line. -/
+theorem exists_range_le_or_line_of_finrank_range_le_two {S : Submodule ℂ (E →ₗ[ℂ] F)}
+    (hr : ∀ X ∈ S, finrank ℂ (range X) ≤ 2) (hdim : 4 ≤ finrank ℂ E)
+    (hker : ∀ x, (∀ M ∈ S, M x = 0) → x = 0) :
+    (∃ W : Submodule ℂ F, finrank ℂ W ≤ 2 ∧ ∀ M ∈ S, range M ≤ W) ∨
+      ∃ (V : Submodule ℂ E) (L : Submodule ℂ F), finrank ℂ V + 1 = finrank ℂ E ∧
+        finrank ℂ L = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M v ∈ L := by
+  by_cases h1 : ∀ X ∈ S, finrank ℂ (range X) ≤ 1
+  · rcases rank_le_one_dichotomy_linearMap S h1 with ⟨a, ha, h⟩ | ⟨V, hV, h⟩
+    · exact .inl ⟨ℂ ∙ a, by rw [finrank_span_singleton ha]; norm_num, h⟩
+    · obtain ⟨x, hxV, hx⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := V) fun hb ↦ by
+        rw [hb, finrank_bot] at hV; omega
+      exact (hx (hker x fun M hM ↦ h M hM x hxV)).elim
+  · push Not at h1; obtain ⟨A, hA, hA1⟩ := h1
+    have hA2 : finrank ℂ (range A) = 2 := le_antisymm (hr A hA) hA1
+    by_cases hW : ∀ M ∈ S, range M ≤ range A
+    · exact .inl ⟨range A, hA2.le, hW⟩
+    · push Not at hW; obtain ⟨B, hB, hAB⟩ := hW
+      have hlt := Submodule.finrank_lt_finrank_of_lt (left_lt_sup.mpr hAB)
+      obtain ⟨V, L, hV, hL, h⟩ := exists_line_of_le_finrank_range_sup hr hdim hker hA hA2 hB
+        (by omega)
+      exact .inr ⟨V, L, by omega, hL, h⟩
+
+/-- **Spaces of rank at most three mapping a hyperplane into a proper subspace.** Let `S` be a space
+of linear maps of rank at most three on a space of dimension at least five, without a common kernel
+vector. Suppose `S` maps a hyperplane `H` into a subspace `I` that does not contain the range of
+some element of `S`. Then `S` maps `H` into a space of dimension at most two, or a subspace of
+codimension two into a line. -/
+theorem exists_compressed_of_hyperplane {S : Submodule ℂ (E →ₗ[ℂ] F)}
+    (hr : ∀ X ∈ S, finrank ℂ (range X) ≤ 3) (hdim : 5 ≤ finrank ℂ E)
+    (hker : ∀ x, (∀ M ∈ S, M x = 0) → x = 0) {H : Submodule ℂ E}
+    (hH : finrank ℂ H + 1 = finrank ℂ E) {I : Submodule ℂ F}
+    (hI : ∀ M ∈ S, ∀ x ∈ H, M x ∈ I) {M₀ : E →ₗ[ℂ] F} (hM₀ : M₀ ∈ S) (hM₀I : ¬ range M₀ ≤ I) :
+    (∃ W : Submodule ℂ F, finrank ℂ W ≤ 2 ∧ ∀ M ∈ S, ∀ x ∈ H, M x ∈ W) ∨
+      ∃ (V : Submodule ℂ E) (L : Submodule ℂ F), finrank ℂ V + 2 = finrank ℂ E ∧
+        finrank ℂ L = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M v ∈ L := by
+  let res : (E →ₗ[ℂ] F) →ₗ[ℂ] (H →ₗ[ℂ] F) := LinearMap.lcomp ℂ F H.subtype
+  have hres (M : E →ₗ[ℂ] F) : range (res M) = H.map M := by
+    rw [show res M = M ∘ₗ H.subtype from rfl, LinearMap.range_comp, Submodule.range_subtype]
+  -- An element whose range is not contained in `I` has rank at most two on `H`.
+  have hrank {M : E →ₗ[ℂ] F} (hM : M ∈ S) (hMI : ¬ range M ≤ I) :
+      finrank ℂ (range (res M)) ≤ 2 := by
+    have hlt : H.map M < range M := LinearMap.map_le_range.lt_of_ne fun h ↦ hMI (h ▸ by
+      rintro _ ⟨x, hx, rfl⟩; exact hI M hM x hx)
+    have := Submodule.finrank_lt_finrank_of_lt hlt; have := hr M hM
+    rw [hres]; omega
+  obtain ⟨_, ⟨x₀, rfl⟩, hx₀⟩ := not_le_iff_exists_mem_notMem.mp hM₀I
+  have hrank' : ∀ X ∈ S.map res, finrank ℂ (range X) ≤ 2 := by
+    rintro _ ⟨M, hM, rfl⟩
+    have hsub : {t : ℂ | M₀ x₀ + t • M x₀ ∈ I}.Finite := Set.Subsingleton.finite fun t ht u hu ↦ by
+      by_contra htu
+      have h1 : (t - u) • M x₀ ∈ I := by
+        have := I.sub_mem ht hu; rwa [add_sub_add_left_eq_sub, ← sub_smul] at this
+      have h2 := (I.smul_mem_iff (sub_ne_zero.mpr htu)).mp h1
+      exact hx₀ ((I.add_mem_iff_left (I.smul_mem t h2)).mp ht)
+    obtain ⟨t, ht⟩ :=
+      (hsub.union (finite_finrank_range_add_smul_lt' (res M₀) (res M))).exists_notMem
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_lt] at ht
+    refine ht.2.trans ?_
+    rw [← map_smul, ← map_add]
+    exact hrank (S.add_mem hM₀ (S.smul_mem t hM)) fun hle ↦ ht.1 (hle ⟨x₀, rfl⟩)
+  rcases exists_range_le_or_line_of_finrank_range_le_two hrank' (by omega) (fun x hx ↦
+      Subtype.ext (hker x fun M hM ↦ hx _ (mem_map_of_mem hM))) with ⟨W, hW, h⟩ | ⟨V, L, hV, hL, h⟩
+  · exact .inl ⟨W, hW, fun M hM x hx ↦ h _ (mem_map_of_mem hM) ⟨⟨x, hx⟩, rfl⟩⟩
+  · refine .inr ⟨V.map H.subtype, L, by rw [Submodule.finrank_map_subtype_eq]; omega, hL, ?_⟩
+    rintro M hM _ ⟨v, hv, rfl⟩
+    exact h _ (mem_map_of_mem hM) v hv
+
 end BoundedRank
 
 /-! ## Section 3: Rectangular left-right diagonal normal form and `3 × 3` minors -/
@@ -521,32 +591,6 @@ theorem submatrix_three_det_eq_zero_of_rank_le_two_rect {m n : ℕ} {M : Matrix 
 
 /-! ## Section 3: Rectangular rank-`≤ 2` `(n - 1, 1)`-compression (`m ≥ 3`, `n ≥ 4`) -/
 
-/-- A rectangular complex matrix whose `2 × 2` minors all vanish has rank at most `1`.
-Source context: arXiv:1708.00029, Theorem 4.1. -/
-theorem finrank_range_le_one_of_two_minor {p q : ℕ} {M : Matrix (Fin p) (Fin q) ℂ}
-    (hMin : ∀ i₁ i₂ : Fin p, ∀ j₁ j₂ : Fin q,
-      M i₁ j₁ * M i₂ j₂ - M i₁ j₂ * M i₂ j₁ = 0) :
-    finrank ℂ (range M.mulVecLin) ≤ 1 := by
-  by_cases hM0 : M = 0
-  · rw [hM0, Matrix.mulVecLin_zero, LinearMap.range_zero, finrank_bot]; exact Nat.zero_le _
-  obtain ⟨i₀, j₀, hMij⟩ : ∃ i₀ : Fin p, ∃ j₀ : Fin q, M i₀ j₀ ≠ 0 := by_contra fun h => hM0 <| by
-    push Not at h; exact Matrix.ext h
-  set w : Fin p → ℂ := M *ᵥ Pi.single j₀ 1
-  refine (finrank_mono (show range M.mulVecLin ≤ ℂ ∙ w by
-    rintro _ ⟨v, rfl⟩
-    rw [show v = ∑ j : Fin q, v j • Pi.single j (1 : ℂ) from funext fun a => by
-      simp [Finset.sum_apply, Pi.single_apply], map_sum]
-    refine Submodule.sum_mem _ fun j _ => by
-      rw [map_smul]; refine Submodule.smul_mem _ _ (Submodule.mem_span_singleton.mpr
-        ⟨M i₀ j / M i₀ j₀, funext fun i => ?_⟩)
-      change M i₀ j / M i₀ j₀ * (M *ᵥ Pi.single j₀ 1) i = (M *ᵥ Pi.single j 1) i
-      simp only [Matrix.mulVec_single_one, Matrix.col_apply]
-      exact mul_left_cancel₀ hMij (by
-        rw [mul_comm (M i₀ j₀), mul_assoc, mul_comm (M i j₀), ← mul_assoc,
-          div_mul_cancel₀ _ hMij]; linear_combination -(hMin i₀ i j₀ j)))).trans
-    (by rw [finrank_span_singleton fun h0 => hMij (by
-      simpa [w, Matrix.mulVec_single_one] using congrFun h0 i₀)])
-
 /-- **Rectangular rank-`≤ 2` `(n - 1, 1)`-compression (`m ≥ 3`, `n ≥ 4`).** Every kernel-free
 complex subspace `S ≤ M_{m × n}(ℂ)` whose elements all have rank at most `2` is
 `(n - 1, 1)`-compressed: there exist `V ≤ ℂ^n` of dimension `n - 1` and `W ≤ ℂ^m` of dimension `1`
@@ -558,48 +602,21 @@ theorem rank_le_two_compressed_pred_one_rect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 
     (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 2) :
     ∃ (V : Submodule ℂ (Fin n → ℂ)) (W : Submodule ℂ (Fin m → ℂ)),
       finrank ℂ V = n - 1 ∧ finrank ℂ W = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W := by
-  have hNotLe1 : ¬ ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 1 := fun h1 => by
-    rcases rank_le_one_dichotomy_rect S h1 with ⟨a, _, hImg⟩ | ⟨V, hV, hKer⟩
-    · let r0 : Fin m := ⟨0, by omega⟩; let r1 : Fin m := ⟨1, by omega⟩
-      have h01 : r0 ≠ r1 := fun h => by simpa [r0, r1] using congrArg Fin.val h
-      obtain ⟨y, hy0, hya⟩ : ∃ y : Fin m → ℂ, y ≠ 0 ∧ y ⬝ᵥ a = 0 := by
-        by_cases h0 : a r0 = 0
-        · exact ⟨Pi.single r0 1, fun h => (one_ne_zero : (1 : ℂ) ≠ 0)
-            (by simpa using congrFun h r0), by simp [h0]⟩
-        · exact ⟨(-a r1) • Pi.single r0 1 + a r0 • Pi.single r1 1,
-            fun h => h0 (by simpa [Pi.single_eq_of_ne h01.symm] using congrFun h r1),
-            by simp [add_dotProduct, smul_dotProduct]; ring⟩
-      exact hy0 (hNoL y fun M hM => funext fun j => by
-        rw [show (Mᵀ *ᵥ y) j = y ⬝ᵥ (M *ᵥ Pi.single j 1) by
-          rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_single, mul_one]]
-        obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hImg M hM ⟨Pi.single j 1, rfl⟩)
-        rw [show M *ᵥ Pi.single j 1 = c • a from hc.symm, dotProduct_smul, hya, smul_zero]; rfl)
-    · obtain ⟨x, hxV, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := V)
-        fun hb => by rw [hb, finrank_bot] at hV; omega
-      exact hx0 (hNoR x fun M hM => hKer M hM x hxV)
-  push Not at hNotLe1; obtain ⟨A, hAS, hAgt1⟩ := hNotLe1
-  have hA2 : finrank ℂ (range A.mulVecLin) = 2 := by have := hRank A hAS; omega
-  obtain ⟨B, hB, hAB⟩ : ∃ B ∈ S, ¬ range B.mulVecLin ≤ range A.mulVecLin := by
-    by_contra hcon; push Not at hcon
-    obtain ⟨U, hU, hUdim⟩ : ∃ U : Submodule ℂ (Fin m → ℂ),
-        (∀ x, x ∈ U ↔ ∀ y ∈ range A.mulVecLin, y ⬝ᵥ x = 0) ∧
-          finrank ℂ U + finrank ℂ (range A.mulVecLin) = m :=
+  rcases exists_range_le_or_line_of_finrank_range_le_two
+      (S := S.map (Matrix.toLin' (R := ℂ)).toLinearMap)
+      (by rintro _ ⟨M, hM, rfl⟩; exact hRank M hM) (by simpa using hn)
+      (fun x hx ↦ hNoR x fun M hM ↦ hx _ (mem_map_of_mem hM))
+      with ⟨W, hW, h⟩ | ⟨V, L, hV, hL, h⟩
+  · obtain ⟨U, hU, hUdim⟩ : ∃ U : Submodule ℂ (Fin m → ℂ),
+        (∀ x, x ∈ U ↔ ∀ y ∈ W, y ⬝ᵥ x = 0) ∧ finrank ℂ U + finrank ℂ W = m :=
       ⟨_, fun _ ↦ Iff.rfl, finrank_dotProduct_annihilator_add _⟩
     obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := U) fun hb ↦ by
       rw [hb, finrank_bot] at hUdim; omega
-    exact hy0 (hNoL y fun M hM ↦ dotProduct_eq_zero _ fun x ↦ by
+    exact (hy0 (hNoL y fun M hM ↦ dotProduct_eq_zero _ fun x ↦ by
       rw [Matrix.mulVec_transpose, ← Matrix.dotProduct_mulVec, dotProduct_comm]
-      exact (hU y).mp hy _ (hcon M hM ⟨x, rfl⟩))
-  have hlt := Submodule.finrank_lt_finrank_of_lt (left_lt_sup.mpr hAB)
-  obtain ⟨V, L, hV, hL, h⟩ := exists_line_of_le_finrank_range_sup (r := 2)
-    (S := S.map (Matrix.toLin' (R := ℂ)).toLinearMap)
-    (by rintro _ ⟨M, hM, rfl⟩; exact hRank M hM) (by simpa using hn)
-    (fun x hx ↦ hNoR x fun M hM ↦ hx _ (mem_map_of_mem hM))
-    (mem_map_of_mem hAS) hA2 (mem_map_of_mem hB) (by
-      change 2 * 2 ≤ finrank ℂ (range A.mulVecLin ⊔ range B.mulVecLin : Submodule ℂ _) + 1
-      omega)
-  rw [Module.finrank_fin_fun] at hV
-  exact ⟨V, L, by omega, hL, fun M hM ↦ h _ (mem_map_of_mem hM)⟩
+      exact (hU y).mp hy _ (h _ (mem_map_of_mem hM) ⟨x, rfl⟩))).elim
+  · rw [Module.finrank_fin_fun] at hV
+    exact ⟨V, L, by omega, hL, fun M hM ↦ h _ (mem_map_of_mem hM)⟩
 
 /-- **Arbitrary-dimension square rank-`≤ 2` `(d - 1, 1)`-compression (`d ≥ 4`).** Every kernel-free
 complex subspace `S ≤ M_d(ℂ)` whose elements all have rank at most `2` is `(d - 1, 1)`-compressed.

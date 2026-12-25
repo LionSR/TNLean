@@ -2458,7 +2458,9 @@ transposition exhaust all irreducible spaces.
     \label{lem:periodic_bounded_rank_line_compression}
     \lean{Matrix.finrank_map_ker_add_finrank_sup_le,
         Matrix.exists_line_of_finrank_map_ker_le_one,
-        Matrix.exists_line_of_le_finrank_range_sup}
+        Matrix.exists_line_of_le_finrank_range_sup,
+        Matrix.exists_range_le_or_line_of_finrank_range_le_two,
+        Matrix.exists_compressed_of_hyperplane}
     \leanok
     Let $E,F$ be finite-dimensional complex vector spaces and $r\in\N$ with
     $\dim E\ge r+2$. Let $S\subseteq\operatorname{Hom}(E,F)$ be a linear subspace whose
@@ -2473,6 +2475,12 @@ transposition exhaust all irreducible spaces.
         \item The conclusion of~(2) also holds if there are $X_0,M_0\in S$ with
               $\operatorname{rank}X_0=r$ and
               $\dim(\operatorname{im}X_0+\operatorname{im}M_0)\ge 2r-1$.
+        \item Let $r=2$. Then the ranges of all elements of $S$ lie in one subspace of
+              dimension at most two, or $S$ maps a hyperplane into a line.
+        \item Let $r=3$, and let $S$ map a hyperplane $H\subseteq E$ into a subspace
+              $I\subseteq F$ that does not contain the range of some $M_0\in S$. Then $S$
+              maps $H$ into a subspace of dimension at most two, or a subspace of codimension
+              two into a line.
     \end{enumerate}
 \end{lemma}
 
@@ -2507,6 +2515,18 @@ transposition exhaust all irreducible spaces.
     $\dim(\operatorname{im}Z+\operatorname{im}N)\ge2r-1$ and
     $\dim N(\ker Z)\ge\dim M(\ker Z)$. By~(1), $\dim M(\ker Z)\le1$. The argument for~(2) uses
     only elements $Z$ of this kind.
+
+    For~(4), if all elements have rank at most one, Lemma~\ref{lem:periodic_rank_one_dichotomy}
+    gives a common line containing all ranges, since a common kernel of codimension one is
+    excluded. Otherwise let $A\in S$ have rank $2$. Either all ranges lie in
+    $\operatorname{im}A$, or some $B\in S$ has
+    $\dim(\operatorname{im}A+\operatorname{im}B)\ge3$ and~(3) applies.
+
+    For~(5), let $M\in S$. For all $t$ except at most one, $N=M_0+tM$ has range not contained in
+    $I$, so $N(H)\subseteq I\cap\operatorname{im}N$ has dimension at most two. Since the rank of
+    $(M_0+tM)|_H$ is at least that of $M|_H$ for all but finitely many $t$, every element of $S$
+    has rank at most two on $H$. The restrictions to $H$ have no common kernel vector and
+    $\dim H\ge4$, so~(4) applies to them.
 \end{proof}
 
 \begin{lemma}[Rectangular rank-at-most-two compression]
@@ -2536,18 +2556,16 @@ transposition exhaust all irreducible spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_rank_one_dichotomy,lem:periodic_bounded_rank_line_compression,lem:periodic_word_expansion_invariances}
+    \uses{lem:periodic_bounded_rank_line_compression,lem:periodic_word_expansion_invariances}
     For~(1), choosing complementary bases for $\ker A$ in $\C^n$ and for
     $\operatorname{im} A$ in $\C^m$ produces invertible $P,Q$ with
     $PAQ=\operatorname{diag}(I_r,0)$, and a nonzero $3\times 3$ minor of $M$ would yield
     three linearly independent columns in $\operatorname{im} M$, contradicting
     $\operatorname{rank} M\le 2$.
 
-    For~(2), Lemma~\ref{lem:periodic_rank_one_dichotomy} and the absence of common kernels give an element $A\in S$ of rank $2$.
-    Since $S$ has no common left kernel vector, some $B\in S$ satisfies
-    $\operatorname{im}B\not\subseteq\operatorname{im}A$, so
-    $\dim(\operatorname{im}A+\operatorname{im}B)\ge 3$.
-    Lemma~\ref{lem:periodic_bounded_rank_line_compression}(3) with $r=2$ applies.
+    For~(2), Lemma~\ref{lem:periodic_bounded_rank_line_compression}(4) applies. The ranges of
+    the elements of $S$ do not lie in a subspace of dimension two, since $m\ge3$ and $S$ has no
+    common left kernel vector.
 \end{proof}
 
 \begin{lemma}[Codimension-two compressed normal form, outer-product bound, and step-two expansion]
@@ -3205,7 +3223,6 @@ transposition exhaust all irreducible spaces.
         Matrix.blockDiag3Id_conj_lt_ge,
         Matrix.blockDiag3Id_conj_ge_lt,
         Matrix.exists_unit_fin_three_map_zero,
-        Matrix.exists_unit_fin_three_fix_zero_col1,
         Matrix.isRectCompressed_of_map_lrMap,
         Matrix.map_lrMap_kernel_rank_finrank,
         Matrix.rank_le_three_compressed_rect,
@@ -3526,9 +3543,6 @@ transposition exhaust all irreducible spaces.
         Matrix.skew_three_colSpan_eq_top_of_finrank_ge_two,
         Matrix.diag3_block_identities_four_rect,
         Matrix.skew_intertwine_pair_eq_smul_one,
-        Matrix.finrank_range_le_one_of_two_minor,
-        Matrix.rank_le_three_four_by_ge_five_dim_v_one_of_u02_zero,
-        Matrix.rank_le_three_four_by_ge_five_dim_v_one,
         Matrix.rank_le_three_four_by_ge_five_dim_v_two,
         Matrix.rank_le_three_four_by_ge_five_dim_v_three_false,
         Matrix.rank_le_three_four_by_ge_five_classification}
@@ -3557,7 +3571,7 @@ transposition exhaust all irreducible spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_rank_one_dichotomy,lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_all_singular_branches,lem:periodic_rect_rank_two_compression,lem:periodic_rect_rank_three_compression}
+    \uses{lem:periodic_bounded_rank_line_compression,lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_all_singular_branches,lem:periodic_rect_rank_two_compression,lem:periodic_rect_rank_three_compression}
     For~(1), left-right invariance follows by composing $(P,Q)$ with $(P_0,Q_0)$. For
     two-plane column surjectivity, any nonzero linear functional
     $\alpha=(\alpha_0,\alpha_1,\alpha_2)^T$ annihilating all three column vectors for every
@@ -3586,19 +3600,12 @@ transposition exhaust all irreducible spaces.
     $v(B)\cdot u_b(B)=0$, and $v(B)X(B)u_b(B)=0$. Trivial left kernel forces
     $1\le\dim v(L)\le 3$.
     \begin{itemize}
-        \item \emph{Case $\dim v(L)=1$:} Conjugating the top-left $3\times 3$ block sets
-              $v(B)=(B_{3,0},0,0)$, forcing $B_{0,b}=0$ for all $b\ge 3$. If the
-              $2\times(n-3)$ block $(B_{i,b})_{i\in\{1,2\},\,b\ge 3}$ attains rank $2$,
-              vanishing $4\times 4$ minors
-              (Lemma~\ref{lem:periodic_rect_rank_three_compression}(1)) and polynomial
-              cancellation (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1))
-              force $B_{0,1}=B_{0,2}=0$, giving $(n-1,2)$-compression. Otherwise every such
-              block has vanishing $2\times 2$ minors, hence rank at most $1$; by
-              Lemma~\ref{lem:periodic_rank_one_dichotomy} and trivial right kernel
-              it has a common $1$-dimensional image, which a $3\times 3$ similarity fixing
-              $e_0$ aligns to $e_1$. Then $B_{0,b}=B_{2,b}=0$ ($b\ge 3$), the cubic
-              identity forces $B_{0,1}=0$, and the $\{0,1,2,3\}$ minor gives
-              $B_{0,2}B_{2,1}=0$, yielding either $(n-1,2)$- or $(n-2,1)$-compression.
+        \item \emph{Case $\dim v(L)=1$:} Since $B_{3,b}=0$ for $b\ge 3$, the last rows of
+              all $B\in L$ are multiples of the last row $\psi\ne0$ of one element $M_0$.
+              So $L$ maps the hyperplane $\ker\psi$ into $\{y : y_3=0\}$, which does not
+              contain the range of $M_0$.
+              Lemma~\ref{lem:periodic_bounded_rank_line_compression}(5) gives
+              $(n-1,2)$- or $(n-2,1)$-compression.
         \item \emph{Case $\dim v(L)=2$:} Choosing a $3\times 3$ similarity via the
               dot-product annihilator
               (Lemma~\ref{lem:periodic_word_expansion_invariances}(4)) sets
