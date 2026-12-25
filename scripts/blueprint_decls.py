@@ -2,16 +2,15 @@
 """Check the Lean declarations that the blueprint, the paper-gap notes and the glossary cite.
 
 With ``--write FILE`` the cited names go to FILE, for ``lake exe checkdecls FILE``: the
-nightly run checks them against the compiled library. Without it, the source of TNLean or
-QICLean must declare each name, namespace included, or Mathlib must contain its last
-component. This takes seconds, needs no build, and catches the usual mistake: a declaration
-renamed, or moved to another namespace, without its citations.
+nightly run checks them against the compiled library. Without it, the source of TNLean,
+QICLean or Mathlib must declare each name, namespace included. This takes seconds, needs no
+build, and catches the usual mistake: a declaration renamed, or moved to another namespace,
+without its citations. A name that Mathlib only generates by ``to_additive`` is not found.
 It also finds three slips that stop the nightly build of the blueprint: a blank line inside
 ``\\lean{...}`` or ``\\uses{...}``, a cycle of ``\\uses``, and a repeated bibliography key.
 """
 
 import re
-import subprocess
 import sys
 from collections import Counter
 from graphlib import CycleError, TopologicalSorter
@@ -133,16 +132,15 @@ def declared(directory: Path) -> tuple[set[str], set[str], set[str]]:
 
 
 def undeclared(cited: dict[str, list[str]]) -> list[str]:
-    """The cited names that TNLean and QICLean do not declare and Mathlib does not contain."""
-    names, types, words = (ours | theirs for ours, theirs in
-                           zip(declared(ROOT / "TNLean"), declared(QICLEAN)))
-    last = {name: name.split(".")[-1].strip("«»") for name in cited if name not in names
-            and not (name.rpartition(".")[0] in types and name.split(".")[-1] in words)}
-    if not last:
-        return []
-    found = subprocess.run(["grep", "-rhowF", *(f"-e{word}" for word in set(last.values())),
-                            str(MATHLIB)], stdout=subprocess.PIPE, text=True).stdout.split()
-    return [name for name in last if last[name] not in found]
+    """The cited names that TNLean, QICLean and Mathlib do not declare."""
+    left = set(cited)
+    for directory in (ROOT / "TNLean", QICLEAN, MATHLIB):
+        names, types, words = declared(directory)
+        for name in list(left):
+            parent, _, last = name.rpartition(".")
+            if name in names or parent in types and last.strip("«»") in words:
+                left.remove(name)
+    return sorted(left)
 
 
 def main() -> int:

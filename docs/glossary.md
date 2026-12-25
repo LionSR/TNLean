@@ -5100,5 +5100,5 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `HasOperatorNetwork.mono` enlarges the bound. |
+| `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `TNLean.Network.HasOperatorNetwork.mono` enlarges the bound. |
 | `TNLean.Network.IsThermalApproximation Φ β ε σ` | `σ` is positive semidefinite with nonzero trace, its trace approximates `Z = Tr e^{-βH}` within `ε Z`, and its normalization approximates the Gibbs state in trace norm within `2ε` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1347. Obtained in `TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le` when the cluster expansion converges and its error is less than one. |
