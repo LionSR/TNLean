@@ -31,6 +31,9 @@ spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-inte
 filling constraint of [1230] is proved for uniform normal states, `MPSTensor.dvd_of_isNormal_of_charge`;
 for gapped Hamiltonians it is `ManyBody.exists_forall_not_isGapped_of_not_dvd` in QICLean.
 
+The block size of the parent Hamiltonian, which [539] states for any regular lattice, is proved for the
+square lattice on a torus and is counted as proved in that form.
+
 ## The twelve numbered statements
 
 - [1852] Characterization of bases of normal tensors: proved.
