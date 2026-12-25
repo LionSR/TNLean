@@ -30,7 +30,7 @@ the factorization and the density theorem for one letter are in
 
 * `MultiBlockExamples.Running.exists_multiBlockCompression_gauge_one`,
   `exists_multiBlockCompression_gauge_unipotent`, `unipotent_conj_tensorB`, `left_mul_pow_ne_smul`,
-  `remainder_pow_ne_zero`, `isInvariantSubmodule_tensorB_iff`, `ord_flagVec_cases_of_z_eq_zero`,
+  `remainder_pow_ne_zero`, `isInvariantSubmodule_tensorB_iff`, `ord_flagVec_cases`,
   `exists_multiBlockCompression_each_order`: Examples 1.2 and 3.4.
 * `MultiBlockExamples.Running.exists_multiBlockCompression_upper`, `exists_left_eq_upper_of_ord_lt`,
   `exists_multiBlockCompression_swap`, `exists_left_eq_swap_of_ord_gt`: the reductions of
@@ -406,16 +406,21 @@ theorem flagVec_eq_of_ord (P : MultiBlockCompression tensorB labels blocks)
   · rw [h, heig 1 h]
   · exact absurd (h ▸ Submodule.mem_top) hu'
 
+/-- A compression onto the two blocks of `diag(1, 2)` has no zero slot, by the dimension count. -/
+theorem z_eq_zero (P : MultiBlockCompression tensorB labels blocks) : P.z = 0 := by
+  have h := P.dim_eq
+  simp only [dims, Finset.sum_const, labels, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at h
+  omega
+
 /-- **The two flags** (*The asymmetric fundamental theorem of matrix product states*, Example 3.4):
-a reduction without zero block has the flag `0 ⊂ ℂ e₁ ⊂ ℂ²` and the order `(1, 2)`, or the flag
+every reduction has the flag `0 ⊂ ℂ e₁ ⊂ ℂ²` and the order `(1, 2)`, or the flag
 `0 ⊂ ℂ e₂ ⊂ ℂ²` and the order `(2, 1)`. -/
-theorem ord_flagVec_cases_of_z_eq_zero (P : MultiBlockCompression tensorB labels blocks)
-    (hz : P.z = 0) :
+theorem ord_flagVec_cases (P : MultiBlockCompression tensorB labels blocks) :
     (P.ord (Sum.inl slot0) < P.ord (Sum.inl slot1) ∧
       ∀ k : Fin (labels.card + P.z + 1), k.val = 1 → flagVec P k = Submodule.span ℂ {e 0}) ∨
     (P.ord (Sum.inl slot1) < P.ord (Sum.inl slot0) ∧
       ∀ k : Fin (labels.card + P.z + 1), k.val = 1 → flagVec P k = Submodule.span ℂ {e 1}) := by
-  have hn : labels.card + P.z = 2 := by rw [hz]; rfl
+  have hn : labels.card + P.z = 2 := by rw [z_eq_zero P]; rfl
   have h0 : (P.ord (Sum.inl slot0)).val < 2 := lt_of_lt_of_eq (P.ord _).isLt hn
   have h1 : (P.ord (Sum.inl slot1)).val < 2 := lt_of_lt_of_eq (P.ord _).isLt hn
   have hne : (P.ord (Sum.inl slot0)).val ≠ (P.ord (Sum.inl slot1)).val := fun h =>
@@ -441,9 +446,9 @@ theorem exists_multiBlockCompression_each_order :
 
 /-! ### All reductions -/
 
-/-- A vector read as zero by both reading maps of a reduction without zero block is zero. -/
+/-- A vector read as zero by both reading maps of a reduction is zero. -/
 theorem eq_zero_of_left_mulVec_eq_zero (P : MultiBlockCompression tensorB labels blocks)
-    (hz : P.z = 0) {v : Fin 2 → ℂ} (h : ∀ s, P.left s *ᵥ v = 0) : v = 0 := by
+    {v : Fin 2 → ℂ} (h : ∀ s, P.left s *ᵥ v = 0) : v = 0 := by
   have hg : P.gauge v = 0 := by
     funext y
     obtain ⟨b, j⟩ := y
@@ -451,7 +456,7 @@ theorem eq_zero_of_left_mulVec_eq_zero (P : MultiBlockCompression tensorB labels
     · have := congrFun (h s) j
       rw [← MultiBlockCompression.leftRow_inl, MultiBlockCompression.leftRow_mulVec] at this
       exact this
-    · exact absurd t.isLt (by omega)
+    · exact absurd t.isLt (by have := z_eq_zero P; omega)
   exact P.gauge.map_eq_zero_iff.1 hg
 
 theorem left_mulVec_e (P : MultiBlockCompression tensorB labels blocks) (s : {s // s ∈ labels})
@@ -486,17 +491,17 @@ theorem exists_multiBlockCompression_upper (α β δ : ℂ) (h : α * δ ≠ 0) 
     ext i j; fin_cases i <;> fin_cases j <;> simp [ord12]
 
 /-- **Every reduction with the first flag** (*The asymmetric fundamental theorem of matrix product
-states*, Example 6.14): every reduction with the first flag (no zero block, order `(1, 2)`) has
+states*, Example 6.14): every reduction with the first flag (order `(1, 2)`) has
 `W₁ = (α, β)`, `W₂ = (0, δ)` with `αδ ≠ 0`, that is the gauge `[[α, β], [0, δ]]`. -/
 theorem exists_left_eq_upper_of_ord_lt (P : MultiBlockCompression tensorB labels blocks)
-    (hz : P.z = 0) (hord : P.ord (Sum.inl slot0) < P.ord (Sum.inl slot1)) :
+    (hord : P.ord (Sum.inl slot0) < P.ord (Sum.inl slot1)) :
     ∃ α β δ : ℂ, α * δ ≠ 0 ∧ P.left slot0 = !![α, β] ∧ P.left slot1 = !![0, δ] := by
   have hflag : ∀ k : Fin (labels.card + P.z + 1), k.val = 1 →
       flagVec P k = Submodule.span ℂ {e 0} := by
-    rcases ord_flagVec_cases_of_z_eq_zero P hz with ⟨-, h⟩ | ⟨h, -⟩
+    rcases ord_flagVec_cases P with ⟨-, h⟩ | ⟨h, -⟩
     · exact h
     · exact absurd hord (lt_asymm h)
-  have hn : labels.card + P.z = 2 := by rw [hz]; rfl
+  have hn : labels.card + P.z = 2 := by rw [z_eq_zero P]; rfl
   have h1 : (P.ord (Sum.inl slot1)).val = 1 := by
     have := lt_of_lt_of_eq (P.ord (Sum.inl slot1)).isLt hn
     have := Fin.lt_def.1 hord
@@ -509,7 +514,7 @@ theorem exists_left_eq_upper_of_ord_lt (P : MultiBlockCompression tensorB labels
   have h10 : P.left slot1 0 0 = 0 := by rw [← left_mulVec_e, hW]; rfl
   refine ⟨P.left slot0 0 0, P.left slot0 0 1, P.left slot1 0 1, mul_ne_zero ?_ ?_, ?_, ?_⟩
   · intro hα
-    refine absurd (eq_zero_of_left_mulVec_eq_zero P hz (v := e 0) fun s => ?_) (by simp)
+    refine absurd (eq_zero_of_left_mulVec_eq_zero P (v := e 0) fun s => ?_) (by simp)
     obtain ⟨s, hs⟩ := s
     ext i
     obtain rfl : i = 0 := Subsingleton.elim i 0
@@ -548,18 +553,18 @@ theorem exists_multiBlockCompression_swap (α β δ : ℂ) (h : α * δ ≠ 0) :
     ext i j; fin_cases i <;> fin_cases j <;> simp [ord21]
 
 /-- **Every reduction with the second flag** (*The asymmetric fundamental theorem of matrix product
-states*, Example 6.14): every reduction with the second flag (no zero block, order `(2, 1)`) has
+states*, Example 6.14): every reduction with the second flag (order `(2, 1)`) has
 `W_tilde₂ = (β_tilde, α_tilde)`, `W_tilde₁ = (δ_tilde, 0)` with `α_tildeδ_tilde ≠ 0`, that is the
 gauge `[[β_tilde, α_tilde], [δ_tilde, 0]]`. -/
 theorem exists_left_eq_swap_of_ord_gt (P : MultiBlockCompression tensorB labels blocks)
-    (hz : P.z = 0) (hord : P.ord (Sum.inl slot1) < P.ord (Sum.inl slot0)) :
+    (hord : P.ord (Sum.inl slot1) < P.ord (Sum.inl slot0)) :
     ∃ α β δ : ℂ, α * δ ≠ 0 ∧ P.left slot1 = !![β, α] ∧ P.left slot0 = !![δ, 0] := by
   have hflag : ∀ k : Fin (labels.card + P.z + 1), k.val = 1 →
       flagVec P k = Submodule.span ℂ {e 1} := by
-    rcases ord_flagVec_cases_of_z_eq_zero P hz with ⟨h, -⟩ | ⟨-, h⟩
+    rcases ord_flagVec_cases P with ⟨h, -⟩ | ⟨-, h⟩
     · exact absurd hord (lt_asymm h)
     · exact h
-  have hn : labels.card + P.z = 2 := by rw [hz]; rfl
+  have hn : labels.card + P.z = 2 := by rw [z_eq_zero P]; rfl
   have h0 : (P.ord (Sum.inl slot0)).val = 1 := by
     have := lt_of_lt_of_eq (P.ord (Sum.inl slot0)).isLt hn
     have := Fin.lt_def.1 hord
@@ -572,7 +577,7 @@ theorem exists_left_eq_swap_of_ord_gt (P : MultiBlockCompression tensorB labels 
   have h01 : P.left slot0 0 1 = 0 := by rw [← left_mulVec_e, hW]; rfl
   refine ⟨P.left slot1 0 1, P.left slot1 0 0, P.left slot0 0 0, mul_ne_zero ?_ ?_, ?_, ?_⟩
   · intro hα
-    refine absurd (eq_zero_of_left_mulVec_eq_zero P hz (v := e 1) fun s => ?_) (by simp)
+    refine absurd (eq_zero_of_left_mulVec_eq_zero P (v := e 1) fun s => ?_) (by simp)
     obtain ⟨s, hs⟩ := s
     ext i
     obtain rfl : i = 0 := Subsingleton.elim i 0

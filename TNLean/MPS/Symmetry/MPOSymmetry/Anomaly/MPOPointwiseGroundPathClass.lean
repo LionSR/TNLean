@@ -22,8 +22,8 @@ import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
 import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
-import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
-import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
+import TNLean.MPS.Symmetry.ContinuousFamily.CompactUnitalTensors
+import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
 import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction

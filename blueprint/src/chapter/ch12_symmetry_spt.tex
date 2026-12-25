@@ -284,7 +284,6 @@ parent interaction along the path commutes with $U^{\otimes L}$.
         Matrix.finIsometricFrameEmbedding_intertwiner,
         Matrix.finIsometricFrameEmbedding_mul_frame,
         MPSTensor.polarFrameEmbedding_isometry,
-        MPSTensor.polarFrameEmbedding_polar_endpoint,
         MPSTensor.polarIsoMatrix_covariance_of_isInjective,
         MPSTensor.polarFrameEmbedding_intertwiner}
     \leanok
@@ -294,8 +293,7 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     then $(V_g\oplus U_g)E=EU_g$. Direct sum preserves multiplication,
     so two on-site representations give an on-site representation on $K\oplus H$.
     For injective $A$, its isometric polar factor obeys the same covariance
-    as $A$. Consequently, the physically embedded isometric tensor has
-    exactly the frame $(J,0)$.
+    as $A$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -305,48 +303,13 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     Taking adjoints of $U_gF=FS_g$ and multiplying by the unitary actions
     gives $F^\dagger U_g=S_gF^\dagger$. Thus $U_gP=PU_g$ and
     $V_gJF^\dagger=JF^\dagger U_g$, establishing the two components of the
-    intertwining identity. Applying these identities to the polar factor and
-    reading its entries as tensor letters gives the claimed endpoint.
-\end{proof}
-
-\begin{definition}[Gapped parent path for a prescribed target frame]
-    \label{def:spt_polar_frame_path}
-    \lean{MPSTensor.polarFrameGappedInteractionPath}
-    \leanok
-    \uses{thm:spt_frame_embedding,def:spt_embedded_injective_path}
-    Let $A$ be one-site injective with bond dimension $D>0$ and unitary
-    covariance $(U_g A)^i=X_gA^iX_g^\dagger$.
-    Let $J:\C^{D^2}\to K$ be an isometry satisfying
-    $V_gJ=J(X_g^T\otimes X_g^\dagger)$ for a unitary on-site
-    representation $V$. For the embedding $E$ in~(\ref{eq:spt_frame_embedding})
-    formed from the polar isometric factor $F$ of $A$,
-    embedding the polar deformation gives a symmetric gapped path under
-    $V\oplus U$ from the canonical two-site parent of the tensor with frame
-    $(J,0)$ to the canonical two-site parent of $EA$.
-    As in the embedded polar construction of
-    \cite[Sections~II.C and II.F.2]{Schuch2011Phases} (with the one-site
-    injective restriction documented in
-    \cite{gap:spc11_uniform_gap_injective_scope}), the gap is positive
-    uniformly in the path parameter and every ring length $N\ge2$.
-\end{definition}
-
-\begin{proof}\leanok
-    \uses{thm:spt_frame_embedding,def:spt_embedded_injective_path}
-    The covariance of $A$ reads $U_gM=M(X_g^T\otimes X_g^\dagger)$
-    for its physical matrix $M$. Both actions are unitary, so its polar
-    isometric factor $F$ has the same intertwining identity.
-    The frame-embedding theorem gives $E^\dagger E=I$ and
-    $(V_g\oplus U_g)E=EU_g$.
-    Applying the embedded polar-path construction and using $EF=(J,0)$
-    identifies the initial tensor.
+    intertwining identity. The covariance of the polar factor is
+    Lemma~\ref{thm:spt_polar_deformation}.
 \end{proof}
 
 \begin{definition}[Three-sector coordinates for the common physical space]
     \label{def:spt_physical_spectator_coordinates}
-    \lean{TNLean.MPS.Symmetry.physicalSpectatorEquiv,
-        TNLean.MPS.Symmetry.physicalSpectatorEquiv_active,
-        TNLean.MPS.Symmetry.physicalSpectatorEquiv_left,
-        TNLean.MPS.Symmetry.physicalSpectatorEquiv_right}
+    \lean{TNLean.MPS.Symmetry.physicalSpectatorEquiv}
     \leanok
     The space $\C^{K^2}\oplus\C^{d_0}\oplus\C^{d_1}$ has three
     sectors with left dimensions $(K,d_0,d_1)$ and right dimensions
@@ -382,7 +345,6 @@ parent interaction along the path commutes with $U^{\otimes L}$.
         MPSTensor.sectorBondInteraction_translate_commute,
         MPSTensor.sectorBondInteraction_eigenvalue_gap_one,
         TNLean.MPS.Symmetry.physicalSpectatorEdgeInteraction_isStarProjection,
-        MPSTensor.physicalSpectatorBondInteraction_isStarProjection,
         MPSTensor.physicalSpectatorBondInteraction_translate_commute,
         MPSTensor.physicalSpectatorBondInteraction_eigenvalue_gap_one,
         MPSTensor.hamiltonian_translationInvariant_quadratic_gap_of_commuting_projection,
@@ -427,27 +389,6 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     \cite[Section~II.F.2]{Schuch2011Phases}, this extension assigns energy
     one to the orthogonal complement of the included two-site space.
 \end{definition}
-
-\begin{lemma}[Local symmetry of the normalized bond interaction]
-    \label{thm:spt_normalized_bond_local_symmetry}
-    \lean{ManyBody.placeAlong_refl,
-        MPSTensor.normalizedBondInteraction_commute_onSite}
-    \leanok
-
-    For two unitary projective bond representations with the same factor
-    system, each normalized bond interaction commutes with the two-site
-    physical action of their direct sum. This holds at every interpolation
-    parameter. In addition, embedding an interaction over an entire
-    nonempty ring with origin at the first site leaves it unchanged.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_bond_interpolation_symmetry}
-    The normalized bond vector is fixed by the direct-sum bond action.
-    Its penalty therefore commutes with the action. Conjugation by the
-    incoming-bond permutation gives the physical action and interaction;
-    the full-window embedding at the origin is the identity.
-\end{proof}
 
 \begin{lemma}[The three-sector spectator interaction is the isometric extension]
     \label{thm:spt_spectator_bond_transport}
@@ -576,30 +517,6 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     intertwining identity.
 \end{proof}
 
-\begin{lemma}[Canonical parent at the embedded polar endpoint]
-    \label{thm:spt_polar_fixed_point_parent}
-    \lean{MPSTensor.sptScale_smul_polarFrameEmbedding_polar_endpoint,
-        MPSTensor.parentInteraction_polarFrameEmbedding_polar_endpoint}
-    \leanok
-
-    Let $A$ be one-site injective of bond dimension $D>0$ and
-    let $E$ be its frame embedding with target $J$.
-    Multiplying the embedded isometric polar tensor by $D^{-1/2}$
-    gives the normalized matrix-unit tensor in the frame $(J,0)$.
-    As in the single-block identification of
-    \cite[Sections~II.C and II.F.2]{Schuch2011Phases} (with the injective
-    restriction documented in \cite{gap:spc11_uniform_gap_injective_scope}),
-    the two tensors have the same canonical parent interaction at every
-    length.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_frame_embedding,thm:spt_normalized_fixed_point_frame}
-    The identity $EF=(J,0)$ identifies the physical matrices.
-    Multiplication by a nonzero scalar preserves every boundary space
-    and therefore its orthogonal complement projection.
-\end{proof}
-
 \begin{definition}[Direct sum with a common factor system]
     \label{def:spt_projective_direct_sum}
     \lean{ProjectiveRepresentation.directSum}
@@ -665,7 +582,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
         MPSTensor.commonFixedPointInclusion}
     \leanok
     \uses{def:spt_frame_embedding,def:spt_projective_direct_sum}
-    With $K=D_0+D_1$ and $J_j:\C^{D_j^2}\to\C^{K^2}$ denoting the
+    Let $D_0,D_1\geq1$. With $K=D_0+D_1$ and
+    $J_j:\C^{D_j^2}\to\C^{K^2}$ denoting the
     two coordinate inclusions, let
     $H=\C^{K^2}\oplus\C^{d_0}\oplus\C^{d_1}$ carry the action
     $(V\oplus U_0)\oplus U_1$, where $V$ is the fixed-point pair
@@ -733,7 +651,7 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_frame_embedding,thm:spt_polar_fixed_point_parent}
+    \uses{thm:spt_frame_embedding,thm:spt_normalized_fixed_point_frame}
     The complement term vanishes on $F_j$, leaving $J_j$ followed by the
     zero physical summands.
     The normalized fixed-point frame identity and invariance of
@@ -855,7 +773,6 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \begin{lemma}[Virtual class along the prepared polar path]
     \label{thm:spt_prepared_polar_virtual_class}
     \lean{MPSTensor.exists_unitary_virtualRep_polarDeformation,
-        MPSTensor.cohomologousTo_polarIsometricTensor_of_isInjective_unital,
         MPSTensor.exists_prepared_polarGappedInteractionPath_with_virtual_class}
     \leanok
 
@@ -865,27 +782,23 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     The unital representative $B$ and symmetric gapped path of the
     preparation theorem can be chosen together with a unitary projective
     representation $\rho$ of factor system $\omega\sim\omega_A$ which
-    implements virtual symmetry at every point of the polar deformation.
-    Consequently, as in \cite[Sections~II.C and II.F.2]{Schuch2011Phases}
-    (with the one-site injective restriction documented in
-    \cite{gap:spc11_uniform_gap_injective_scope}), any virtual
-    representations chosen at the endpoints of the polar path have
-    cohomologous factor systems.
+    implements virtual symmetry at every point of the polar deformation, as in
+    \cite[Sections~II.C and II.F.2]{Schuch2011Phases} (with the one-site
+    injective restriction documented in
+    \cite{gap:spc11_uniform_gap_injective_scope}).
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:projective_rep_from_virtual_covariance,thm:spt_virtual_class_gauge_preparation,thm:spt_prepared_polar_gapped_path,thm:cocycle_gauge_independence}
     Unitary virtual covariance for $B$ forms a projective representation
     whose matrices and factor system are preserved throughout the polar
-    deformation. Gauge preparation identifies this class with $[\omega_A]$,
-    and gauge independence compares it with any endpoint choices.
+    deformation. Gauge preparation and gauge independence identify this
+    class with $[\omega_A]$.
 \end{proof}
 
 \begin{theorem}[Classification along symmetric MPS parent-Hamiltonian paths]
     \label{thm:spt_classification}
-    \lean{MPSTensor.IsSamePointwiseExactMPSGappedPhase.cohomologousTo,
-        MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous,
-        MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character}
+    \lean{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous}
     \leanok
     \uses{def:spt_pointwise_exact_mps_gapped_phase,def:h2_cx}
     For $p=0,1$, let $A_p$ be a one-site injective MPS tensor of positive bond
@@ -916,26 +829,18 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:spt_pointwise_exact_mps_gapped_phase,thm:spt_pointwise_ground_physical_class,thm:spt_exact_phase_forward,lem:spt_periodic_ray_virtual_class}
-    For the forward direction with exact covariance ($\chi_0=\chi_1=1$), the
-    direct-sum polar and fixed-point interpolation
-    (Theorem~\ref{thm:spt_exact_phase_forward}) produces a continuous exact MPS
-    gapped phase, which forgets to a pointwise exact MPS gapped phase
-    (Definition~\ref{def:spt_pointwise_exact_mps_gapped_phase}). For the
-    converse, let $B_0,B_1$ be the blocked, isometrically included endpoints.
-    Blocking and isometric physical inclusion preserve one-site injectivity
-    and transport the virtual projective representations $V^0,V^1$ after
-    removing the endpoint phase-gauge characters. At $\gamma=0,1$, the unique
-    zero-energy ground line of the canonical two-site parent of $B_p$ coincides
-    with the ground line of the pointwise representative $A_p'$ supplied by
-    Theorem~\ref{thm:spt_pointwise_ground_physical_class} for all $N\ge 2$;
-    equality of two- and three-site traces promotes this to equality of all
-    positive-length periodic rays, so
-    Lemma~\ref{lem:spt_periodic_ray_virtual_class} identifies the class of
-    $V^p$ with the common class along the path. For general endpoint characters
-    $\chi_0,\chi_1$, replacing $U^p_g$ by $\chi_p(g)^{-1}U^p_g$ reduces to the
-    exact-covariance case by endpoint character-rephasing invariance
-    (Definition~\ref{def:spt_pointwise_exact_mps_gapped_phase}).
+    \uses{def:spt_pointwise_exact_mps_gapped_phase,def:spt_symmetric_gapped_phase,thm:spt_exact_phase_forward,thm:spt_gapped_phase_classification}
+    If the classes agree, the paths are those of
+    Lemma~\ref{thm:spt_exact_phase_forward} when $\chi_0=\chi_1=1$. For general
+    characters, $\chi_p^{-1}U^p$ is a unitary representation under which the
+    covariance is exact, and the phase relation is unchanged by the
+    multiplication by $\chi_p^{-1}$, which is absorbed in the endpoint character
+    of the definition. Conversely, a path whose ground states are represented by
+    matrix product tensors is in particular a symmetric gapped path between the
+    parent interactions of the blocked and included tensors, which are injective.
+    The two tensors are then in the same symmetric gapped phase
+    (Definition~\ref{def:spt_symmetric_gapped_phase}), and
+    Theorem~\ref{thm:spt_gapped_phase_classification} gives equality of the classes.
 \end{proof}
 
 \begin{theorem}[Virtual-boundary nondecay for injective MPV-symmetric tensors]%
@@ -1176,6 +1081,21 @@ and the regrouping of physical registers into bonds.
     this definition.  No condition on virtual cocycles enters it.
 \end{definition}
 
+\begin{definition}[Unitary on-site action after blocking]
+    \label{def:spc_aux_block_unitary_action}
+    \lean{MPSTensor.blockUnitaryPhysicalAction}
+    \leanok
+    \uses{def:block_kron_action}
+    Let $U$ be a monoid representation by unitary matrices on $\C^d$.
+    For $L\geq0$, its unitary action on the blocked physical space is
+    $U^{[L]}(g)=U(g)^{\otimes L}$, in the coordinates of length-$L$ words.
+\end{definition}
+\begin{proof}\leanok
+    \uses{lem:on_site_tensor_pow_mul}
+    Tensor powers preserve multiplication and identity. They commute with
+    adjoints, so $U^{[L]}(g)U^{[L]}(g)^\dagger=\Id$.
+\end{proof}
+
 \begin{definition}[Relations in a common physical space]
     \label{def:spt_common_physical_relation}
     \lean{MPSTensor.RelatedInCommonPhysicalSpace}
@@ -1227,37 +1147,25 @@ and the regrouping of physical registers into bonds.
     the action on $k$ sites conjugates a product of $k$ matrices by $X_g$.
 \end{proof}
 
-\begin{definition}[Independent phase condition for exact MPS ground states]
+\begin{definition}[Continuous matrix product realization of the ground lines]
     \label{def:spt_exact_mps_gapped_phase}
     \lean{MPSTensor.SamePositiveMpvRay,
-        MPSTensor.ExactMPSGroundPath,
-        MPSTensor.IsSameExactMPSGappedPhase}
+        MPSTensor.ExactMPSGroundPath}
     \leanok
-    \uses{def:spt_common_space_gapped_path,def:spt_common_physical_relation}
-    Two tensors satisfy the continuous exact MPS phase condition if,
-    after a common positive blocking length, their whole physical spaces
-    admit isometric inclusions as orthogonal summands of one common physical
-    representation, as required in \cite[Section~II.C.2]{Schuch2011Phases}.
-    Multiplication of each blocked endpoint action by a unit-modulus
-    character is allowed. The inclusions intertwine these actions with
-    the common action, and the included canonical two-site parents are
-    joined by a symmetric gapped interaction path.
+    \uses{def:spt_common_space_gapped_path}
+    Two tensors with the same physical space have the same positive-length MPS
+    vector lines if their periodic vectors span the same line on every ring of
+    positive length. A symmetric gapped interaction path has a continuous matrix
+    product realization of its ground lines if a continuous tensor family of
+    some fixed finite ambient bond dimension represents the unique least-energy
+    line at every ring length $N\ge2$. Its periodic vectors are nonzero at every
+    positive length, and at each parameter its positive-length vector lines have
+    a one-site injective representative of positive bond dimension bounded by the
+    ambient dimension; this dimension may vary.
 
-    Along that path a continuous tensor family of some fixed finite
-    ambient bond dimension represents the unique least-energy line at
-    every ring length $N\ge2$. Its periodic vectors are nonzero at every
-    positive length. At each parameter its positive-length vector lines
-    have a one-site injective representative of positive bond dimension
-    bounded by the ambient dimension; this dimension may vary.
-    The endpoint vector lines agree with those of the included tensors.
-
-    This describes the continuous exact MPS regime of
-    \cite[Section~II.F.2]{Schuch2011Phases}. It assumes no virtual action,
-    factor system, or continuous canonical bond data. Every condition except
-    the continuous tensor family is part of the source's phase relation for
-    paths with unique MPS ground states; the source derives that family from
-    the gap instead of assuming it
-    \cite{gap:spc11_spt_classification_continuous_realization}.
+    This describes the paths constructed in
+    \cite[Section~II.F.2]{Schuch2011Phases}. No virtual action, factor system,
+    or continuous canonical bond data is assumed.
 \end{definition}
 
 \begin{lemma}[Elementary properties of MPS rays and path reversal]
@@ -1265,20 +1173,42 @@ and the regrouping of physical registers into bonds.
     \lean{MPSTensor.SamePositiveMpvRay.refl,
         MPSTensor.SamePositiveMpvRay.symm,
         MPSTensor.SamePositiveMpvRay.trans,
-        MPSTensor.ExactMPSGroundPath.reverse,
-        MPSTensor.IsSameExactMPSGappedPhase.symm}
+        MPSTensor.ExactMPSGroundPath.reverse}
     \leanok
     \uses{def:spt_exact_mps_gapped_phase}
     Equality of positive-length MPS vector lines is reflexive, symmetric,
-    and transitive. Reversing an interaction path and its exact MPS
-    realization preserves all its ground-line conditions. In particular,
-    the independent exact MPS phase condition is symmetric.
+    and transitive. Reversing an interaction path and its matrix product
+    realization preserves all its ground-line conditions.
 \end{lemma}
 
 \begin{proof}\leanok
     The first claims are properties of equality of subspaces. For reversal,
     compose both families with $\gamma\mapsto1-\gamma$.
 \end{proof}
+
+\begin{definition}[Pointwise matrix product ground lines and phases]
+    \label{def:spt_pointwise_exact_mps_gapped_phase}
+    \lean{MPSTensor.PointwiseExactMPSGroundPath,
+        MPSTensor.ExactMPSGroundPath.toPointwise,
+        MPSTensor.IsSamePointwiseExactMPSGappedPhase}
+    \leanok
+    \uses{def:spt_exact_mps_gapped_phase,def:spt_common_physical_relation,def:parent_interaction}
+    The ground lines of a symmetric gapped path of two-site interactions
+    $h_\gamma$, $0\le\gamma\le1$, are \emph{pointwise matrix product lines} if
+    there is a bound $M$ such that for every $\gamma$ there is a one-site
+    injective tensor $A_\gamma$ of bond dimension $0<D_\gamma\le M$ whose
+    periodic vector spans the unique least-energy eigenspace of the periodic
+    Hamiltonian of $h_\gamma$ at every ring length $N\ge 2$. No continuity in
+    $\gamma$ is assumed; the injective representatives of a continuous matrix
+    product realization have this property.
+
+    Two tensors with unitary on-site representations are \emph{in the same phase
+    along matrix product ground states} if, in a common physical space
+    (Definition~\ref{def:spt_common_physical_relation}), the canonical two-site
+    parents of the blocked and included tensors are joined by a symmetric gapped
+    path whose ground lines are pointwise matrix product lines
+    \cite[Sections~II.C.1--2 and~II.F.2]{Schuch2011Phases}.
+\end{definition}
 
 \begin{lemma}[Gauge invariance of relations in a common physical space]
     \label{thm:spt_exact_phase_gauge_invariance}
@@ -1438,7 +1368,6 @@ and the regrouping of physical registers into bonds.
         MPSTensor.bondInterpolationMatrix_sum_normSq,
         MPSTensor.bondInterpolationSquaredNorm_pos,
         MPSTensor.normalizedBondInterpolationMatrix,
-        MPSTensor.normalizedBondInterpolationMatrix_ne_zero,
         MPSTensor.normalizedBondInterpolationMatrix_sum_normSq,
         MPSTensor.normalizedBondInterpolationMatrix_zero_apply,
         MPSTensor.normalizedBondInterpolationMatrix_one_apply,
@@ -1577,41 +1506,36 @@ and the regrouping of physical registers into bonds.
     this permutation does not change their product.
 \end{proof}
 
-\begin{lemma}[Uniform gap for independent interpolating bonds]
+\begin{lemma}[Uniform gap for independent bonds]
     \label{thm:spt_bond_product_parent_gap}
     \lean{MPSTensor.bondPenaltyAt_isStarProjection,
         MPSTensor.bondPenaltyAt_commute,
         MPSTensor.bondProductParentHamiltonian_gap_one,
-        MPSTensor.bondProductParentHamiltonian_groundSpace_eq_span,
-        MPSTensor.normalizedBondInterpolation_parent_gap_one,
-        MPSTensor.normalizedBondInterpolation_parent_groundSpace_eq_span}
+        MPSTensor.bondProductParentHamiltonian_groundSpace_eq_span}
     \leanok
-    \uses{thm:spt_normalized_bond_interpolation,def:spt_incoming_bond_coordinates}
-    Let $D_0,D_1>0$, $N>0$, and $\widehat\omega(\gamma)$ be the
-    normalized bond vector of
-    Lemma~\ref{thm:spt_normalized_bond_interpolation}. In the Hilbert
-    space of $N$ independent two-leg bonds, let
+    \uses{def:spt_incoming_bond_coordinates}
+    Let $\eta$ be a unit vector of a two-leg bond and $N>0$. In the Hilbert
+    space of $N$ independent bonds, let
     \begin{align}
-        h_i(\gamma)                       & = 1-
-        |\widehat\omega(\gamma)\rangle_i
-        \langle\widehat\omega(\gamma)|_i, &
-        H_N(\gamma)                       & = \sum_{i=1}^{N}h_i(\gamma).
+        h_i(\eta) & = 1-|\eta\rangle_i\langle\eta|_i, &
+        H_N(\eta) & = \sum_{i=1}^{N}h_i(\eta).
         \notag
     \end{align}
-    The terms $h_i(\gamma)$ are commuting orthogonal projections. Their
+    The terms $h_i(\eta)$ are commuting orthogonal projections. Their
     common kernel is precisely the line spanned by the product vector
-    $\widehat\omega(\gamma)^{\otimes N}$, and for every vector $v$,
+    $\eta^{\otimes N}$, and for every vector $v$,
     \begin{align}
-        \langle v,H_N(\gamma)^2v\rangle
-         & \geq \langle v,H_N(\gamma)v\rangle.
+        \langle v,H_N(\eta)^2v\rangle
+         & \geq \langle v,H_N(\eta)v\rangle.
         \notag
     \end{align}
     Thus every nonzero eigenvalue is at least one, uniformly in $N$ and
-    $\gamma$ \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}. The
-    same holds for every unit bond vector in place of
-    $\widehat\omega(\gamma)$. This statement uses independent-bond
-    coordinates; the passage to the original site coordinates uses the
-    unitary of Lemma~\ref{thm:spt_incoming_bond_unitary}.
+    $\eta$ \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}. This applies
+    to $H_N(\gamma)=H_N(\widehat\omega(\gamma))$, where
+    $\widehat\omega(\gamma)$ is the normalized bond vector of
+    Lemma~\ref{thm:spt_normalized_bond_interpolation} for $D_0,D_1>0$.
+    The passage from independent-bond coordinates to the original site
+    coordinates uses the unitary of Lemma~\ref{thm:spt_incoming_bond_unitary}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1620,24 +1544,7 @@ and the regrouping of physical registers into bonds.
     of their sum, each diagonal term is the original projection and each
     off-diagonal quadratic form is nonnegative. The product of the
     complementary projections is the rank-one projection onto
-    $\widehat\omega(\gamma)^{\otimes N}$, which identifies the kernel.
-\end{proof}
-
-\begin{lemma}[Continuity of the bond parent Hamiltonian]
-    \label{thm:spt_bond_parent_continuity}
-    \lean{MPSTensor.continuous_bondProductParentHamiltonian,
-        MPSTensor.continuous_normalizedBondInterpolation_parent}
-    \leanok
-    \uses{thm:spt_normalized_bond_interpolation,thm:spt_bond_product_parent_gap}
-    For $D_0,D_1>0$ and each $N>0$, the independent-bond parent
-    Hamiltonian $H_N(\gamma)$ is continuous in $\gamma\in\mathbb R$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Each matrix entry of a bond-line projection is a product of a bond
-    coefficient and a conjugate coefficient. Both depend continuously
-    on $\gamma$. Embedding in the finite chain and summing preserve
-    continuity.
+    $\eta^{\otimes N}$, which identifies the kernel.
 \end{proof}
 
 \begin{lemma}[Spectral gap in independent-bond coordinates]
@@ -1647,7 +1554,7 @@ and the regrouping of physical registers into bonds.
         MPSTensor.isGapped_bondProductParentHamiltonian,
         MPSTensor.normalizedBondInterpolation_parent_uniform_gap}
     \leanok
-    \uses{thm:spt_bond_product_parent_gap,thm:spt_bond_parent_continuity}
+    \uses{thm:spt_bond_product_parent_gap,thm:spt_normalized_bond_interpolation}
     Let $\eta$ be a unit bond vector and $N\geq1$. The local penalty
     $1-|\eta\rangle\langle\eta|$ has operator norm at most one, and the
     independent-bond Hamiltonian $H_N(\eta)$ is positive semidefinite with
@@ -1671,65 +1578,9 @@ and the regrouping of physical registers into bonds.
     inequality $H_N(\eta)^2\geq H_N(\eta)$ of
     Lemma~\ref{thm:spt_bond_product_parent_gap} gives
     $\lambda\leq\lambda^2$; with $\lambda\geq0$ this forces $\lambda=0$ or
-    $\lambda\geq1$. Continuity along the interpolation is
-    Lemma~\ref{thm:spt_bond_parent_continuity}.
-\end{proof}
-
-\begin{lemma}[Physical parent Hamiltonian of the interpolating bonds]
-    \label{thm:spt_physical_bond_parent_gap}
-    \lean{MPSTensor.normalizedPhysicalBondInterpolation_parent_gap_one,
-        MPSTensor.normalizedPhysicalBondInterpolation_parent_groundSpace,
-        MPSTensor.continuous_normalizedPhysicalBondInterpolation_parent}
-    \leanok
-    \uses{thm:spt_bond_product_parent_gap,thm:spt_bond_parent_continuity,thm:spt_incoming_bond_unitary}
-    Conjugate $H_N(\gamma)$ by the incoming-bond unitary $P_N$. In the
-    original physical-site coordinates, the resulting Hamiltonian
-    $P_NH_N(\gamma)P_N^*$ varies continuously with $\gamma$, has the
-    transformed product vector $P_N\widehat\omega(\gamma)^{\otimes N}$
-    as its unique ground line, and satisfies
-    \begin{align}
-        \langle v,(P_NH_N(\gamma)P_N^*)^2v\rangle
-         & \geq \langle v,P_NH_N(\gamma)P_N^*v\rangle
-        \notag
-    \end{align}
-    for every $N>0$ and every physical-chain vector $v$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The incoming-bond change of coordinates is unitary. It carries the
-    product ground line and the quadratic-form inequality to physical
-    coordinates. Continuity follows from the continuity of the
-    finite-chain bond Hamiltonian, since the unitary conjugation is fixed.
-\end{proof}
-
-\begin{lemma}[On-site symmetry of the interpolating-bond parent Hamiltonian]
-    \label{thm:spt_physical_bond_parent_symmetry}
-    \lean{MPSTensor.normalizedBondInterpolationVector_fixed_directSum,
-        MPSTensor.bondProductParentHamiltonian_commute_sitewise_of_unitary_fixed,
-        MPSTensor.normalizedPhysicalBondInterpolation_parent_commute_onSite}
-    \leanok
-    \uses{thm:spt_bond_regrouping_symmetry,thm:spt_physical_bond_parent_gap,thm:spt_bond_interpolation_symmetry}
-    Let $V^{(0)}$ and $V^{(1)}$ be finite-dimensional unitary projective
-    representations with the same factor system, and let $V$ be their
-    direct sum. Let $U$ be the physical action
-    $U(g)=W_g^{\mathsf T}\otimes W_g^{-1}$, $W_g=V_{g^{-1}}$, of the SPT
-    fixed-point tensor of $V$ with trivial character
-    (Definition~\ref{def:spt_fixed_point_tensor}); it does not depend on
-    $\gamma$. For every group element $g$ and every $N>0$,
-    \begin{align}
-        \left[(U_g)^{\otimes N},
-        P_N H_N(\gamma)P_N^*\right] & =0
-        \notag
-    \end{align}
-    \cite[Section~II.F.2]{Schuch2011Phases}.
-\end{lemma}
-
-\begin{proof}\leanok
-    The block-scalar coefficient matrix of the bond is invariant under
-    conjugation by $V_g$. In bond coordinates this fixes the bond vector,
-    so each rank-one bond projection commutes with the bond action.
-    Regrouping carries that action to $(U_g)^{\otimes N}$ and therefore
-    carries the commutation relation to physical coordinates.
+    $\lambda\geq1$. The entries of the penalty are products of a bond
+    coefficient and a conjugate coefficient, which depend continuously on
+    $\gamma$.
 \end{proof}
 
 \begin{lemma}[Spectral gap of the physical bond parent Hamiltonian]
@@ -1738,12 +1589,13 @@ and the regrouping of physical registers into bonds.
         MPSTensor.isGapped_physicalBondProductParentHamiltonian,
         MPSTensor.isGapped_normalizedPhysicalBondInterpolation_parent}
     \leanok
-    \uses{thm:spt_physical_bond_parent_gap}
-    For every unit bond vector, and in particular for
-    $\widehat\omega(\gamma)$ with $D_0,D_1>0$, the physical parent
-    Hamiltonian $P_NH_N(\gamma)P_N^*$ is positive semidefinite for every
-    $N>0$. Its spectrum contains $0$, and every spectral value $z$
-    satisfies $\operatorname{Re}z=0$ or $\operatorname{Re}z\geq1$.
+    \uses{thm:spt_bond_product_parent_gap,thm:spt_incoming_bond_unitary}
+    Conjugate $H_N(\eta)$ by the incoming-bond unitary $P_N$. For every unit
+    bond vector $\eta$, and in particular for $\widehat\omega(\gamma)$ with
+    $D_0,D_1>0$, the resulting Hamiltonian $P_NH_N(\eta)P_N^*$ in the original
+    physical-site coordinates is positive semidefinite for every $N>0$. Its
+    spectrum contains $0$, and every spectral value $z$ satisfies
+    $\operatorname{Re}z=0$ or $\operatorname{Re}z\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1751,7 +1603,8 @@ and the regrouping of physical registers into bonds.
     projections, hence positive semidefinite. Its nonzero kernel gives the
     spectral value $0$. For a unit eigenvector with eigenvalue $\lambda$,
     the quadratic-form inequality of
-    Lemma~\ref{thm:spt_physical_bond_parent_gap} reads
+    Lemma~\ref{thm:spt_bond_product_parent_gap}, carried to physical
+    coordinates by $P_N$, reads
     $\lambda\leq\lambda^2$; with $\lambda\geq0$ this forces $\lambda=0$ or
     $\lambda\geq1$.
 \end{proof}
@@ -1759,15 +1612,14 @@ and the regrouping of physical registers into bonds.
 \begin{lemma}[Two-site interaction for the bond parent Hamiltonian]
     \label{thm:spt_two_site_bond_interaction}
     \lean{MPSTensor.twoSiteBondInteraction_isStarProjection,
-        MPSTensor.twoSiteBondInteraction_norm_le_one,
         MPSTensor.embed_twoSiteBondInteraction_eq_conj,
         MPSTensor.hamiltonian_translationInvariant_twoSiteBondPenalty}
     \leanok
-    \uses{thm:spt_incoming_bond_locality,thm:spt_physical_bond_parent_gap}
+    \uses{thm:spt_incoming_bond_locality,thm:spt_physical_bond_parent_spectrum}
     For a bond matrix $K$, let $h(K)$ act as $K$ on the middle
     registers $(R_0,L_1)$ of two sites, with identity on the exterior
-    registers. If $K$ is an orthogonal projection, so is $h(K)$, and
-    its Hilbert-space operator norm is at most one. For every $N\geq2$,
+    registers. If $K$ is an orthogonal projection, so is $h(K)$. For every
+    $N\geq2$,
     \begin{align}
         \sum_{i=0}^{N-1}h(I-|\eta\rangle\langle\eta|)_{i,i+1}
          & =P_N H_N(\eta)P_N^*.
@@ -1785,47 +1637,71 @@ and the regrouping of physical registers into bonds.
     reindexing by the cyclic successor gives the identity.
 \end{proof}
 
-\begin{lemma}[Symmetric gapped path between the direct-sum fixed points]
+\begin{lemma}[On-site symmetry of the interpolating-bond interaction]
+    \label{thm:spt_physical_bond_parent_symmetry}
+    \lean{MPSTensor.normalizedBondInterpolationVector_fixed_directSum,
+        MPSTensor.bondPenaltyAt_commute_sitewise_of_unitary_fixed,
+        MPSTensor.normalizedBondInteraction_commute_onSite}
+    \leanok
+    \uses{thm:spt_bond_regrouping_symmetry,thm:spt_two_site_bond_interaction,thm:spt_bond_interpolation_symmetry}
+    Let $V^{(0)}$ and $V^{(1)}$ be finite-dimensional unitary projective
+    representations with the same factor system, and let $V$ be their
+    direct sum. Let $U$ be the physical action
+    $U(g)=W_g^{\mathsf T}\otimes W_g^{-1}$, $W_g=V_{g^{-1}}$, of the SPT
+    fixed-point tensor of $V$ with trivial character
+    (Definition~\ref{def:spt_fixed_point_tensor}); it does not depend on
+    $\gamma$. For every group element $g$, the two-site interaction
+    $h(I-|\widehat\omega(\gamma)\rangle\langle\widehat\omega(\gamma)|)$
+    commutes with $U_g\otimes U_g$
+    \cite[Section~II.F.2]{Schuch2011Phases}.
+\end{lemma}
+
+\begin{proof}\leanok
+    The block-scalar coefficient matrix of the bond is invariant under
+    conjugation by $V_g$. In bond coordinates this fixes the bond vector,
+    so each rank-one bond projection commutes with the bond action.
+    Regrouping carries that action to the on-site action and therefore
+    carries the commutation relation to physical coordinates.
+\end{proof}
+
+\begin{lemma}[The interpolating interaction of the direct-sum fixed points]
     \label{thm:spt_direct_sum_fixed_point_path}
     \lean{MPSTensor.sptFixedPointUnitaryAction,
-        MPSTensor.normalizedBondFixedPointGappedPath}
+        MPSTensor.normalizedBondInteraction_isStarProjection,
+        MPSTensor.continuous_normalizedBondInteraction,
+        MPSTensor.isGapped_hamiltonian_translationInvariant_normalizedBondInteraction}
     \leanok
-    \uses{def:spt_common_space_gapped_path,thm:spt_two_site_bond_interaction,thm:spt_physical_bond_parent_spectrum,thm:spt_physical_bond_parent_symmetry}
-    Let $D_0,D_1>0$, and let $V^{(0)}$ and $V^{(1)}$ be unitary
-    projective representations with the same factor system. Set
-    $D=D_0+D_1$ and let $U$ be the unitary physical action of the SPT
-    fixed-point tensor of $V^{(0)}\oplus V^{(1)}$ with trivial
-    character. If $\widehat\omega(\gamma)$ is the normalized
-    interpolating bond, define the two-site interaction to be the
-    identity on the outer registers and
+    \uses{thm:spt_two_site_bond_interaction,thm:spt_physical_bond_parent_spectrum,thm:spt_physical_bond_parent_symmetry}
+    Let $D_0,D_1>0$ and $D=D_0+D_1$. If $\widehat\omega(\gamma)$ is the
+    normalized interpolating bond, define the two-site interaction $h_\gamma$
+    to be the identity on the outer registers and
     $1-|\widehat\omega(\gamma)\rangle
         \langle\widehat\omega(\gamma)|$
-    on the bond joining the sites. Then these interactions form a
-    symmetric gapped path on the common physical space of dimension
-    $D^2$. Their operator norms are at most one, and the gap above the
-    unique ground line is at least one for every $N\ge2$ and every
-    $\gamma\in[0,1]$ \cite[Section~II.F.2]{Schuch2011Phases}.
+    on the bond joining the sites. Each $h_\gamma$ is an orthogonal projection
+    on the common physical space of dimension $D^2$ and depends continuously on
+    $\gamma$. Its periodic Hamiltonians have least eigenvalue zero, and every
+    other eigenvalue is at least one for every $N\ge2$ and every real $\gamma$.
+    If $V^{(0)}$ and $V^{(1)}$ are unitary projective representations with the
+    same factor system, $h_\gamma$ commutes with the unitary physical action of
+    the SPT fixed-point tensor of $V^{(0)}\oplus V^{(1)}$ with trivial character
+    \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
     Each local interaction is an orthogonal projection and depends
     continuously on the normalized bond vector. The sum of its
     translates is the physical-coordinate independent-bond parent
-    Hamiltonian. Its spectrum has zero as the ground value and no
+    Hamiltonian, whose spectrum has zero as the ground value and no
     values strictly between zero and one. The direct-sum action fixes
-    the bond vector, so the full Hamiltonian commutes with
-    $U_g^{\otimes N}$ for every $g$.
+    the bond vector.
 \end{proof}
 
 \begin{lemma}[Weighted matrix-unit MPS as a product of bonds]
     \label{thm:spt_weighted_matrix_unit_bond_product}
     \lean{MPSTensor.mpv_weightedMatrixUnitInterpolation_eq_incomingBondProduct,
-        MPSTensor.mpv_weightedMatrixUnitInterpolation_zero,
-        MPSTensor.mpv_weightedMatrixUnitInterpolation_one,
-        MPSTensor.continuous_weightedMatrixUnitInterpolation,
-        MPSTensor.weightedMatrixUnitInterpolation_isOnSiteSymmetric}
+        MPSTensor.continuous_weightedMatrixUnitInterpolation}
     \leanok
-    \uses{thm:spt_normalized_bond_interpolation,def:spt_incoming_bond_coordinates,thm:spt_bond_interpolation_symmetry}
+    \uses{thm:spt_normalized_bond_interpolation,def:spt_incoming_bond_coordinates}
     Let $N>0$ and $D=D_0+D_1$. Define an MPS tensor with physical
     letters $(a,b)$ by
     $A_\gamma^{(a,b)}=\widehat W(\gamma)_{aa}|a\rangle\langle b|$.
@@ -1839,24 +1715,16 @@ and the regrouping of physical registers into bonds.
         \widehat W(\gamma)_{R_{i-1},L_i}.
         \notag
     \end{align}
-    At $\gamma=0,1$ this identifies the positive-length physical states
-    with the embedded endpoint bond-product states, with every nonzero
-    incoming bond coefficient equal to $D_p^{-1/2}$ in endpoint block $p$.
-    The path of tensors is continuous and symmetric under the physical
-    action of the SPT fixed-point tensor of $V^{(0)}\oplus V^{(1)}$ with
-    trivial character, which does not depend on $\gamma$
-    \cite[Section~II.F.2]{Schuch2011Phases}. The tensor itself
-    may have letters with cross-block indices at an endpoint; the cyclic
-    coefficient identity is the relevant endpoint statement.
+    The path of tensors is continuous \cite[Section~II.F.2]{Schuch2011Phases}.
+    The tensor itself may have letters with cross-block indices at an endpoint;
+    the cyclic coefficient identity is the relevant endpoint statement.
 \end{lemma}
 
 \begin{proof}\leanok
     The trace of a cyclic product of matrix units vanishes unless each
     column index equals the next row index. On that support, it is the
     product of the diagonal weights. Regrouping the cyclic indices gives
-    the displayed product of bond coefficients. The diagonal weight
-    matrix commutes with the direct-sum virtual action, so the symmetry
-    relation of the matrix units passes to $A_\gamma$.
+    the displayed product of bond coefficients.
 \end{proof}
 
 \begin{lemma}[Canonical parent interaction of the SPT fixed point]
@@ -1865,7 +1733,6 @@ and the regrouping of physical registers into bonds.
         MPSTensor.matrixUnitBondVector_sum_normSq,
         MPSTensor.groundSpaceMap_sptFixedPointTensor_two_apply,
         MPSTensor.twoSiteBondInteraction_groundSpaceMap_sptFixedPointTensor,
-        MPSTensor.twoSiteBondInteraction_le_parentInteraction_sptFixedPointTensor,
         MPSTensor.one_sub_twoSiteBondInteraction_mulVec_sptFixedPointTensor,
         MPSTensor.twoSiteBondInteraction_apply_eq_zero_iff_sptFixedPointTensor,
         MPSTensor.twoSiteBondInteraction_eq_parentInteraction_sptFixedPointTensor}
@@ -1923,30 +1790,22 @@ and the regrouping of physical registers into bonds.
     $(I-|\eta\rangle\langle\eta|)\eta=(1-\|\eta\|^2)\eta=0$.
 \end{proof}
 
-\begin{lemma}[Canonical-parent comparison for weighted matrix units]
+\begin{lemma}[Boundary vectors and ground lines of weighted matrix units]
     \label{thm:spt_weighted_matrix_unit_parent_comparison}
     \lean{MPSTensor.groundSpaceMap_weightedMatrixUnitInterpolation_two_apply,
         MPSTensor.twoSiteBondInteraction_groundSpaceMap_weightedMatrixUnitInterpolation,
-        MPSTensor.twoSiteBondInteraction_le_parentInteraction_weightedMatrixUnitInterpolation,
         MPSTensor.incomingBondUnitaryLin_normalizedBondInterpolation_state,
-        MPSTensor.hamiltonian_translationInvariant_normalizedBondInteraction_groundSpace,
-        MPSTensor.ker_hamiltonian_translationInvariant_normalizedBondInteraction_le_parent,
-        MPSTensor.hamiltonian_translationInvariant_parent_mulVec_eq_zero_of_normalizedBondInteraction}
+        MPSTensor.hamiltonian_translationInvariant_normalizedBondInteraction_groundSpace}
     \leanok
-    \uses{thm:spt_direct_sum_fixed_point_path,thm:spt_weighted_matrix_unit_bond_product,def:parent_interaction,thm:spt_middle_bond_contraction}
+    \uses{thm:spt_direct_sum_fixed_point_path,thm:spt_weighted_matrix_unit_bond_product,thm:spt_middle_bond_contraction}
     Let $D_0,D_1>0$, let $W_t$ be the normalized diagonal coefficient
     matrix of the interpolating bond $\eta_t$, and put
     $A_t^{(a,b)}=(W_t)_{aa}|a\rangle\langle b|$.
-    For every real $t$, its canonical two-site parent projection $p_t$
-    satisfies
-    \begin{align}
-        I\otimes(I-|\eta_t\rangle\langle\eta_t|)\otimes I & \leq p_t.
-        \notag
-    \end{align}
-    On every periodic chain of length at least two, the smaller interaction
-    has precisely the line spanned by the nonzero periodic MPS of $A_t$
-    as its zero eigenspace. This line is also annihilated by the canonical
-    parent Hamiltonian. These statements include the two endpoints, where
+    For every real $t$, the interaction
+    $I\otimes(I-|\eta_t\rangle\langle\eta_t|)\otimes I$ annihilates every
+    two-site boundary vector of $A_t$. On every periodic chain of length at
+    least two, its zero eigenspace is precisely the line spanned by the nonzero
+    periodic MPS of $A_t$. These statements include the two endpoints, where
     some diagonal coefficients vanish
     \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
@@ -1955,39 +1814,9 @@ and the regrouping of physical registers into bonds.
     The two-site boundary coefficient is
     $(W_t)_{aa}(W_t)_{bc}X_{da}$. Thus every boundary vector has $\eta_t$
     on the middle registers, and the independent-bond penalty annihilates
-    it. Comparing orthogonal projections gives the local inequality.
-    Regrouping the physical registers carries $\eta_t^{\otimes N}$ to
-    the periodic MPS. The independent-bond Hamiltonian has this unique
-    ground line, and every canonical parent Hamiltonian annihilates its
-    own periodic MPS.
-\end{proof}
-
-\begin{definition}[Symmetric paths between weighted canonical parents]
-    \label{def:spt_weighted_canonical_parent_path}
-    \lean{MPSTensor.isGapped_hamiltonian_translationInvariant_normalizedBondInteraction,
-        MPSTensor.weightedMatrixUnitParentComparisonPath,
-        MPSTensor.weightedCanonicalFixedPointGappedPath}
-    \leanok
-    \uses{thm:spt_weighted_matrix_unit_parent_comparison,def:spt_ordered_interaction_path,thm:spt_direct_sum_fixed_point_path,thm:spt_parent_hamiltonian_symmetry,thm:spt_common_space_path_concatenation}
-    Suppose the two virtual summands carry unitary projective
-    representations with the same factor system. Let $h_t$ be the bond
-    interaction and $p_t$ the canonical parent projection of the weighted
-    tensor. For each fixed real $t$, the affine path
-    $s\mapsto h_t+s(p_t-h_t)$ is a symmetric gapped path from $h_t$ to $p_t$.
-    Concatenating its reverse at $t=0$, the bond path from $h_0$ to $h_1$,
-    and the comparison at $t=1$ gives a symmetric gapped path from $p_0$
-    to $p_1$ on the common direct-sum physical space
-    \cite[Section~II.F.2]{Schuch2011Phases}.
-\end{definition}
-
-\begin{proof}\leanok
-    The bond Hamiltonian has gap at least one. The local inequality and
-    the shared nonzero periodic ground line imply that each affine
-    comparison retains this gap. The tensor covariance gives symmetry of
-    the canonical parent, and both local terms are orthogonal projections
-    of norm at most one. Concatenation preserves a positive uniform gap.
-    This uses the canonical projections only at fixed values of $t$;
-    their continuity as the bond coefficients vanish is unnecessary.
+    it. Regrouping the physical registers carries $\eta_t^{\otimes N}$ to
+    the periodic MPS, which spans the unique ground line of the
+    independent-bond Hamiltonian.
 \end{proof}
 
 \begin{lemma}[Canonical parents under physical isometries]
@@ -2099,8 +1928,6 @@ and the regrouping of physical registers into bonds.
         MPSTensor.weightedMatrixUnitInterpolation_one_rowSupport,
         MPSTensor.weightedMatrixUnitInterpolation_zero_intertwine,
         MPSTensor.weightedMatrixUnitInterpolation_one_intertwine,
-        MPSTensor.groundSpace_embeddedSptFixedPointLeft_le,
-        MPSTensor.groundSpace_embeddedSptFixedPointRight_le,
         MPSTensor.mpv_embeddedSptFixedPointLeft,
         MPSTensor.mpv_embeddedSptFixedPointRight,
         ProjectiveRepresentation.directSum_coordinateInclusion_left,
@@ -2118,9 +1945,8 @@ and the regrouping of physical registers into bonds.
     \end{align}
     These are the physical embeddings $E_{e_0}A^{(D_0)}$ and
     $E_{e_1}A^{(D_1)}$ of the standard fixed points; their bond
-    dimensions remain $D_0,D_1$. Both are injective,
-    $G_L(B_j)\subseteq G_L(A_j)$, and their periodic vectors equal
-    those of $A_j$ at every positive length.
+    dimensions remain $D_0,D_1$. Both are injective, and their periodic
+    vectors equal those of $A_j$ at every positive length.
     For projective representations $\rho_0,\rho_1$ with the same factor
     system, the common physical action of $\rho_0\oplus\rho_1$ with
     trivial character acts on $B_j$ by conjugation with
@@ -2132,7 +1958,7 @@ and the regrouping of physical registers into bonds.
     zero elsewhere. Compression therefore gives the physical embedding
     formula. The weighted endpoint has no rows outside that summand.
     Apply Lemma~\ref{thm:spt_isometric_bond_restriction} to obtain the
-    boundary inclusion and periodic-vector equality. The block-diagonal
+    periodic-vector equality. The block-diagonal
     virtual action satisfies
     $(\rho_0\oplus\rho_1)(g)J_{e_j}=J_{e_j}\rho_j(g)$; the same theorem
     then gives the endpoint covariance.
@@ -2143,10 +1969,9 @@ and the regrouping of physical registers into bonds.
     \lean{MPSTensor.twoSiteBondInteraction_le_parentInteraction_of_groundSpaceMap,
         MPSTensor.normalizedBondInteraction_le_parent_of_isometric_bond_intertwiner,
         MPSTensor.ker_hamiltonian_translationInvariant_normalizedBondInteraction_le_parent_of_mpv_eq,
-        MPSTensor.hamiltonian_translationInvariant_parent_mulVec_eq_zero_of_normalizedBondInteraction_of_mpv_eq,
-        MPSTensor.normalizedBondCanonicalParentComparisonPath}
+        MPSTensor.hamiltonian_translationInvariant_parent_mulVec_eq_zero_of_normalizedBondInteraction_of_mpv_eq}
     \leanok
-    \uses{thm:spt_weighted_matrix_unit_parent_comparison,thm:spt_isometric_bond_restriction,def:spt_ordered_interaction_path,thm:spt_parent_hamiltonian_symmetry}
+    \uses{thm:spt_weighted_matrix_unit_parent_comparison,thm:spt_isometric_bond_restriction,def:parent_interaction}
     Let $h_t$ be the normalized independent-bond interaction and let
     $B$ have its physical alphabet. If $h_t$ annihilates $G_2(B)$,
     then $h_t\leq p_B$, where $p_B$ is the canonical two-site parent
@@ -2154,11 +1979,7 @@ and the regrouping of physical registers into bonds.
     inclusion intertwines $A_t$ with $B$.
     If the periodic vectors of $B$ and $A_t$ agree at every length
     $N\geq2$, every periodic zero mode of $h_t$ is annihilated by the
-    canonical parent of $B$. If also $h_t\leq p_B$, then under the common unitary physical symmetry
-    of two unitary projective representations with the same factor system
-    and trivial character, covariance of $B$ makes
-    $s\mapsto h_t+s(p_B-h_t)$ a symmetric gapped path, with a positive gap
-    uniform in $s$ and $N$ \cite[Section~II.F.2]{Schuch2011Phases}.
+    canonical parent of $B$ \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2167,32 +1988,7 @@ and the regrouping of physical registers into bonds.
     $X$ to $VXV^\dagger$ and use the weighted-tensor annihilation.
     The bond Hamiltonian's kernel is the line spanned by the periodic
     vector of $A_t$, hence also by that of $B$. The canonical parent
-    annihilates its own periodic vector. Apply the ordered-interaction
-    comparison, using the bond gap of one and covariance for symmetry.
-\end{proof}
-
-\begin{definition}[Gapped paths between embedded canonical fixed-point parents]
-    \label{def:spt_embedded_canonical_parent_path}
-    \lean{MPSTensor.embeddedSptFixedPointLeftParentComparisonPath,
-        MPSTensor.embeddedSptFixedPointRightParentComparisonPath,
-        MPSTensor.embeddedCanonicalFixedPointGappedPath}
-    \leanok
-    \uses{def:spt_embedded_fixed_points,thm:spt_embedded_parent_comparison,thm:spt_direct_sum_fixed_point_path,thm:spt_common_space_path_concatenation}
-    Suppose $D_0,D_1>0$ and the virtual representations are unitary
-    with the same factor system. Use the common physical action with
-    trivial character. The canonical two-site parents of $B_0$ and
-    $B_1$ are connected on $\C^{D_0+D_1}\otimes\C^{D_0+D_1}$ by a
-    continuous symmetric path of interactions of norm at most one.
-    Their periodic Hamiltonians have a positive uniform gap for all
-    chain lengths $N\geq2$ \cite[Section~II.F.2]{Schuch2011Phases}.
-\end{definition}
-
-\begin{proof}\leanok
-    The two endpoint comparisons retain the gap of one. Concatenate
-    the reverse comparison from $p_{B_0}$ to $h_0$, the normalized
-    bond interpolation from $h_0$ to $h_1$, and the comparison from
-    $h_1$ to $p_{B_1}$. Each part is continuous and symmetric with
-    the same prescribed action, and concatenation preserves the gap.
+    annihilates its own periodic vector.
 \end{proof}
 
 \subsection{Degeneracy of the entanglement spectrum}

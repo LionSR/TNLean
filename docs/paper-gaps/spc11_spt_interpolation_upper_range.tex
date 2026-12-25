@@ -90,12 +90,13 @@ in the construction of a path between two tensors with cohomologous virtual
 actions. The normalized vector and its continuity are
 \path{thm:spt_normalized_bond_interpolation}, the uniform gap of its
 independent-bond parent is \path{lem:spt_independent_bond_gap}, and the
-resulting symmetric path is \path{thm:spt_direct_sum_fixed_point_path}, all in
+two-site interaction with its symmetry is
+\path{thm:spt_direct_sum_fixed_point_path}, all in
 \path{blueprint/src/chapter/ch12_symmetry_spt.tex}.\footnote{Results:
     \leanid{MPSTensor.normalizedBondInterpolationMatrix},
     \leanid{MPSTensor.continuous_normalizedBondInterpolationMatrix},
     \leanid{MPSTensor.normalizedBondInterpolation_parent_uniform_gap} and
-    \leanid{MPSTensor.normalizedBondFixedPointGappedPath}.}
+    \leanid{MPSTensor.isGapped_hamiltonian_translationInvariant_normalizedBondInteraction}.}
 The classification theorem \path{thm:spt_classification} is proved. Its phase
 condition is compared with the source in
 \path{docs/paper-gaps/spc11_spt_classification_continuous_realization.tex}.
@@ -104,8 +105,9 @@ condition is compared with the source in
 
 The separation argument at source lines~929--953 is restricted to MPS paths,
 and the source only conjectures its extension to other ground states. The
-blueprint theorem likewise concerns symmetric paths of gapped Hamiltonians
-whose ground states are exact MPS.
+blueprint proves it for all continuous symmetric paths of gapped Hamiltonians
+whose endpoint ground states are matrix product states
+(\path{thm:spt_gapped_path_class}).
 
 The proof of separation does not follow Appendix~C,
 \path{app:coh-class-cont-dimchange}, lines~2653--2717. That appendix starts
@@ -135,31 +137,16 @@ state: the two-site local ground spaces tend to
 so the limiting ring has further ground vectors. The gap and the exact ground
 states must therefore enter the argument.
 
-The formal proof uses the following steps instead; the parameters and the
-choices of representatives need not be continuous.
-\begin{enumerate}
-    \item The gap gives exponential clustering in the ground state, by Gaussian
-          filtering and the Lieb--Robinson bound for nearest-neighbour rings.
-          Clustering gives one bound $q<1$ on the nonunit transfer eigenvalues
-          of all minimal representatives
-          (\path{thm:spt_physical_gap_unital_transfer_bound}).
-    \item Unital representatives of bounded bond dimension have convergent
-          subsequences. The bound $q$ passes to the limit. Restricting the
-          limit to the support of its stationary density gives the minimal
-          tensor of the limiting ground state, and the virtual class is
-          constant along the subsequence
-          (\path{thm:spc_aux_convergent_unital_sequence_class}). The bond
-          dimension of the limit may be smaller.
-    \item The class is therefore locally constant, hence constant on the
-          interval (\path{thm:spt_pointwise_ground_physical_class}).
-\end{enumerate}
-The argument must be free to change the ambient tensor. With a normalized
-one-site vector $a$, the tensor $B^i=a_i\mathbf 1_2$ represents the product
-state $a^{\otimes N}$ at every length, and every bond conjugation leaves it
-unchanged; its adjoint transfer map is the identity on $M_2(\C)$, although the
-product state has a uniformly gapped parent.\footnote{Results:
-    \leanid{MPSTensor.repeatedProductTensor_fixedSpace_finrank} and
-    \leanid{MPSTensor.repeatedProductTensor_samePositiveMpvRay}.}
+At a fixed bond dimension no gap is needed: the class is constant along every
+continuous path of one-site injective tensors with one on-site symmetry
+(\path{thm:spt_tensor_path_class_invariance}).
+
+For gapped Hamiltonians the formal proof does not follow tensors along the
+path. The gap gives a quasi-local flow that carries the ground states along the
+path and commutes with the symmetry. The operators which implement the symmetry on a long arc, up to
+operators near the two ends of the arc, are carried along, and the class is read
+from the products of the operators at one end. It is the class of the virtual
+action at an endpoint that is a matrix product state.
 
 \section{Scalar characters at the endpoints}
 
@@ -169,11 +156,9 @@ $e^{i\phi_g}$ by replacing $U_g$ with $e^{-i\phi_g}U_g$ (Appendix~B,
 lines~2596--2599 and 2618--2632). This is the phase freedom
 $U_g^p\leftrightarrow e^{i\phi_g^p}U_g^p$ of Section~II.C.2, lines~440--453,
 and Section~II.F states the classification in that gauge (lines~836--842). The
-phase condition carries the same freedom, so the classification holds both for
-exact covariance and for covariance up to unit-modulus characters, with the
-same classes.\footnote{Results:
-    \leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous} and
-    \leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character}.}
+phase condition carries the same freedom, so the classification holds for
+covariance up to unit-modulus characters, with the same classes.\footnote{Result:
+    \leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous}.}
 
 The theorem concerns one-site injective endpoints, the source's standing
 assumption after blocking (lines~349--353 and~816--818). Systems with symmetry

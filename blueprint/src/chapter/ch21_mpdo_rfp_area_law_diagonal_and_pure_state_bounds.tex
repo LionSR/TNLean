@@ -31,11 +31,11 @@
     factors $P$ through the $D^2$-dimensional space indexed by pairs $(a,b)$.
 \end{proof}
 
-\begin{lemma}[Rank under faithful scalar extension]
+\begin{lemma}[Rank under scalar extension]
     \label{thm:matrix_rank_scalar_extension}
     \lean{Matrix.rank_map_algebraMap}
     \leanok
-    Let $K\subseteq L$ be a faithful field extension, let
+    Let $K\subseteq L$ be a field extension, let
     $\iota:K\hookrightarrow L$ be the inclusion, and let $A$ be a finite
     matrix over $K$. Then
     $\rank_{L}\!\left((\iota(A_{ij}))_{ij}\right)=\rank_{K}A$.
@@ -56,16 +56,16 @@ the logarithm of the ordinary rank of its matrix of probabilities
     \lean{MPOTensor.diagonalCut_classicalMutualInformation_le_two_log}
     \leanok
     \uses{thm:mpo_diagonal_cut_rank,thm:matrix_rank_scalar_extension}
-    Let $D\geq1$, and let $W$ be a real diagonal coefficient matrix across a
+    Let $W$ be a real diagonal coefficient matrix across a
     periodic cut of an MPO with bond dimension $D$. Suppose its scalar
     extension to $\C$ is the cut matrix $P^{\C}$ from
     Lemma~\ref{thm:mpo_diagonal_cut_rank}.
-    If $Z>0$ and $P=Z^{-1}W$ is a joint probability distribution, then
+    If $Z\neq0$ and $P=Z^{-1}W$ is a joint probability distribution, then
     $I(X:Y)_P\leq2\log D$.
 \end{lemma}
 \begin{proof}\leanok
     Normalization by the nonzero scalar $Z^{-1}$ does not change real rank.
-    Faithful scalar extension does not change rank by
+    Scalar extension does not change rank by
     Lemma~\ref{thm:matrix_rank_scalar_extension}; hence
     Lemma~\ref{thm:mpo_diagonal_cut_rank} gives
     $\rank_{\R}P\leq D^2$.
@@ -126,7 +126,7 @@ the logarithm of the ordinary rank of its matrix of probabilities
         MPOTensor.diagonalFiniteChain_classicalMutualInformation_le_two_log}
     \leanok
     \uses{def:mpo_normalized_diagonal_cut_distribution,thm:mpo_diagonal_cut_rank}
-    Let $D\geq1$. Suppose that $\rho^{(L+R)}(M)$ is diagonal and positive
+    Suppose that $\rho^{(L+R)}(M)$ is diagonal and positive
     semidefinite, and that $Z>0$. Then $W_{x,y}\geq0$, the scalar extension of
     $W$ to $\C$ is the diagonal cut matrix of
     Lemma~\ref{thm:mpo_diagonal_cut_rank}, and $\widehat P$ is a joint
@@ -150,7 +150,7 @@ the logarithm of the ordinary rank of its matrix of probabilities
     \label{cor:mpo_diagonal_classical_mutual_information}
     \lean{MPOTensor.diagonalMPDO_classicalMutualInformation_le_two_log}
     \leanok
-    Let $D\geq1$, and let $M$ generate diagonal positive semidefinite operators
+    Let $M$ generate diagonal positive semidefinite operators
     at every positive chain length. If $L+R>0$ and the trace at length $L+R$
     is positive, then the classical mutual information of its normalized
     diagonal coefficients satisfies $I(X:Y)\leq2\log D$.
@@ -174,6 +174,7 @@ the logarithm of the ordinary rank of its matrix of probabilities
     \label{thm:mpdo_periodic_cut_operator_schmidt_rank}
     \lean{MPOTensor.periodicCutLeftFactor,
         MPOTensor.periodicCutRightFactor,
+        MPOTensor.bipartitionedNormalizedMPO_eq_sum_kronecker,
         MPOTensor.bipartitionedNormalizedMPO_hasOperatorSchmidtDecomposition,
         MPOTensor.operatorSchmidtRank_bipartitionedNormalizedMPO_le}
     \leanok
@@ -335,7 +336,8 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
          & =\tr_{N\setminus L}\![\sigma^{(N)}(A)]
         \notag
     \end{align}
-    denote the normalized state and the reduced state of the first $L$ spins.
+    denote the normalized state and the reduced state of the first $L$ spins,
+    with $\sigma^{(N)}(A)=0$ if $V^{(N)}(A)=0$.
     With the $L$-block entropy $S_L^{(N)}(A)=S(\rho_L^{(N)}(A))$, the tensor
     saturates the area law in the sense of
     \cite[Definition~3.13, line~600]{Cirac2016MPDO_arXiv} if
@@ -715,11 +717,12 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
 \end{proof}
 
 \begin{lemma}[Pure-state area-law upper bound]\label{prop:pure_area_upper}
-    \lean{MPSTensor.pureBlockEntropy_le}
+    \lean{MPSTensor.bondDim_pos_of_trace_pureState_ne_zero,
+        MPSTensor.pureBlockEntropy_le}
     \leanok
     \uses{lem:operator_schmidt_rank,lem:trace_one_positive_rank,lem:reduced_pure_block_state_density}
-    Let $A$ be an MPS tensor of bond dimension $D\geq1$ with
-    $V^{(N)}(A)\neq0$. For every block length $L\le N$,
+    Let $A$ be an MPS tensor of bond dimension $D$ with
+    $V^{(N)}(A)\neq0$; in particular $D\geq1$. For every block length $L\le N$,
     $S_L^{(N)}(A)\leq2\log D$, uniformly in $L$ and $N$. This is the area law of
     \cite[Section~3, line~599]{Cirac2016MPDO_arXiv}: the block entropy is bounded
     by a constant independent of the block size.
@@ -820,7 +823,7 @@ range has dimension $r$ has a Choi matrix of Frobenius norm at most $\sqrt r$
     \lean{mutualInfoChain_doubledTensor_le}
     \leanok
     \uses{prop:pure_area_upper,lem:mutual_info_doubled}
-    Let $A$ be an MPS tensor of bond dimension $D\geq1$ with
+    Let $A$ be an MPS tensor of bond dimension $D$ with
     $V^{(N)}(A)\neq0$. For the purification MPDO of $A$, whose generated
     operator is the pure state
     $\ketbra{V^{(N)}(A)}{V^{(N)}(A)}$, the mutual information between a block

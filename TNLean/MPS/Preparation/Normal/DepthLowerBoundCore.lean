@@ -295,7 +295,7 @@ theorem exists_norm_sub_inner_smul_add_le_div_sqrt [NeZero D] {A : MPSTensor d D
 
 /-! ### The correlator bound -/
 
-private theorem norm_mpvExpectation_placeAlong_le (A : MPSTensor d D) {L N : ℕ} [NeZero N]
+private theorem norm_mpvExpectation_placeAlong_le (A : MPSTensor d D) {L N : ℕ}
     (w : Fin L ↪ Fin N) {O : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ}
     (hO : ‖Matrix.toEuclideanCLM (n := Fin L → Fin d) (𝕜 := ℂ) O‖ ≤ 1) :
     ‖mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d) w O)‖ ≤ 1 :=

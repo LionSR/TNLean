@@ -723,8 +723,7 @@ of the trimming threshold and the bond factor are bounded by one polynomial in
 count and candidate; the gap implication includes flat spectra. Auxiliary
 to ALVV, arXiv:1602.08828v2, final refinement, lines 1809–1817. -/
 theorem exists_physical_same_root_polynomial_refinement
-    (q Dfilter : ℕ) (hq : 1 ≤ q) (hDfilter : 1 ≤ Dfilter)
-    (gamma : ℝ) (hgamma : 0 < gamma) :
+    (q : ℕ) (hq : 1 ≤ q) (gamma : ℝ) (hgamma : 0 < gamma) :
     ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∀ (L : ℕ)
       (Φ : ManyBody.BondInteraction L q)
       (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
@@ -762,7 +761,7 @@ theorem exists_physical_same_root_polynomial_refinement
     have hginv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
     linarith only [Real.log_nonneg hq1, Real.log_nonneg hginv, hq1, hginv]
   obtain ⟨C0, hC0, k, hpoly⟩ := Real.exists_refinement_output_polynomial_bound
-    gamma g u 0 Kref Dfilter hgamma hg hg1 hu (by norm_num) hKref.le hDfilter
+    gamma g u 0 Kref 1 hgamma hg hg1 hu (by norm_num) hKref.le le_rfl
   let C := max C0 1 + (8 / gamma ^ 2 + 2)
   have hrate : 0 < 8 / gamma ^ 2 + 2 := by positivity
   refine ⟨C, add_pos (lt_max_of_lt_left hC0) hrate, k + 2, ?_⟩
@@ -798,19 +797,18 @@ theorem exists_physical_same_root_polynomial_refinement
       linarith only [hnorm, hmu0, hlen]
     obtain ⟨B, hB, hlogB, hprecision⟩ :=
       hautomatic L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-        1 Dfilter (by norm_num) hDfilter eta heta
+        1 1 le_rfl le_rfl eta heta
     let b := r ^ 2 * B
     let common := max 1 b
-    let N := Nat.ceil (100 * (Dfilter : ℝ) ^ 12 / (c * rho))
+    let N := Nat.ceil (100 * ((1 : ℕ) : ℝ) ^ 12 / (c * rho))
     let xi := 1 / (1000 * ((common * N : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1))
     obtain ⟨_U, _hdimU, _hUG, _hGU, _hUMPS, hxi, _hxiTree, _hxiSource, hterminal⟩ := hprecision
     have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-    have hDreal : (1 : ℝ) ≤ Dfilter := by exact_mod_cast hDfilter
-    have hlogs : 1 ≤ 1 + Real.log (r : ℝ) + Real.log (Dfilter : ℝ) + Real.log 2 := by
-      linarith only [Real.log_nonneg hrR, Real.log_nonneg hDreal,
-        Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)]
+    have hlogs : 1 ≤ 1 + Real.log (r : ℝ) + Real.log ((1 : ℕ) : ℝ) + Real.log 2 := by
+      rw [Nat.cast_one, Real.log_one]
+      linarith only [Real.log_nonneg hrR, Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)]
     have hsampleOne : (1 : ℝ) ≤
-        4097 * (r : ℝ) * (1 + Real.log (r : ℝ) + Real.log (Dfilter : ℝ) + Real.log 2) :=
+        4097 * (r : ℝ) * (1 + Real.log (r : ℝ) + Real.log ((1 : ℕ) : ℝ) + Real.log 2) :=
       (by linarith only [hrR] : (1 : ℝ) ≤ 4097 * (r : ℝ)).trans
         (le_mul_of_one_le_right (by positivity) hlogs)
     have hbudget := hpoly L r A eta hr hgammaA hAL heta
@@ -823,17 +821,11 @@ theorem exists_physical_same_root_polynomial_refinement
       rw [hcommon, Nat.mul_one,
         max_eq_right (le_mul_of_one_le_right (Nat.zero_le (r ^ 2)) hB)]
     change ((1000000 * (max (r ^ 2 * 1) (r ^ 2 * B) * N) ^ 2 * (L + 1) *
-      (Dfilter ^ 6 * 1 ^ 3) ^ 2 : ℕ) : ℝ) ≤ C0 * Z ^ k at hbudget
+      (1 ^ 6 * 1 ^ 3) ^ 2 : ℕ) : ℝ) ≤ C0 * Z ^ k at hbudget
     rw [htreeCommon] at hbudget
     simp only [one_pow, mul_one] at hbudget
     let Bscale := 1000000 * (common * N) ^ 2 * (L + 1)
-    have hscale : (Bscale : ℝ) ≤ C0 * Z ^ k := by
-      have hDcount : 1 ≤ (Dfilter ^ 6) ^ 2 :=
-        Nat.one_le_pow 2 _ (Nat.one_le_pow 6 Dfilter hDfilter)
-      have hcost : Bscale ≤ Bscale * (Dfilter ^ 6) ^ 2 :=
-        le_mul_of_one_le_right (Nat.zero_le Bscale) hDcount
-      exact (show (Bscale : ℝ) ≤ ((Bscale * (Dfilter ^ 6) ^ 2 : ℕ) : ℝ) by
-        exact_mod_cast hcost).trans hbudget
+    have hscale : (Bscale : ℝ) ≤ C0 * Z ^ k := hbudget
     have hscale' : (Bscale : ℝ) ≤ C * Z ^ (k + 2) :=
       hscale.trans (mul_le_mul ((le_max_left C0 1).trans (le_add_of_nonneg_right hrate.le))
         (pow_le_pow_right₀ hZ (Nat.le_add_right k 2)) (by positivity) (by positivity))

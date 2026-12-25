@@ -245,7 +245,7 @@ takes `q = O(ξ log(Γ L/ε))` in its notation. Here the rate `2γ/ξ` with `γ 
 `exists_approximationError_le_mul` gives every slope `a > ξ/2`. The vector
 `|ψ⟩` is the approximating state `|φ'_N⟩` of eq. (10) for `B`, prepared in depth `C q` as in
 the paragraph "The sequential-RG circuit" of the source. -/
-theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) [NeZero D] :
+theorem exists_isPreparedInDepth_approximationError_le_of_slope (d D : ℕ) :
     ∃ C : ℕ, ∀ (A B : MPSTensor d D) (ζ : ℂ) (σ : Matrix (Fin D) (Fin D) ℂ) (t : ℝ),
       ζ ≠ 0 → (∀ (N : ℕ) (s : Fin N → Fin d), mpv B s = ζ ^ N * mpv A s) →
       Kraus.IsNormal B → IsLeftCanonical B → σ.PosDef → σ.trace = 1 →

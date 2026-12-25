@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateMarginals
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeOperators
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Entropy.Filter.ChainEnergy
 import QICLean.ManyBody.Sites.CutMatrix
@@ -369,6 +371,35 @@ theorem exists_unitary_norm_sub_regionOp_le (d : ℕ) [NeZero d] {J δ : ℝ} (h
   calc _ ≤ _ := add_le_add h1 h2
     _ = _ := by simp only [M]; ring
 
+/-- The reduced states of a vector on a region and on its complement have the same norm, since
+both are Gram matrices of the coefficient matrix across the cut. -/
+private theorem norm_regionState_compl {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
+    [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] (ψ : EuclideanSpace ℂ (∀ v, X v))
+    (D : Finset V) : ‖regionState ψ Dᶜ‖ = ‖regionState ψ D‖ := by
+  let e : RegionConfig X D ≃ ComplConfig X Dᶜ :=
+    { toFun := fun x v ↦ x ⟨v, not_not.mp (mt Finset.mem_compl.mpr v.property)⟩
+      invFun := fun x v ↦ x ⟨v, fun h ↦ Finset.mem_compl.mp h v.property⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
+  have h : cutMatrix Dᶜ ψ = (cutMatrix D ψ)ᵀ.submatrix (complementEquiv X D).symm e.symm := by
+    ext σ τ
+    simp only [cutMatrix_apply, submatrix_apply, transpose_apply]
+    refine congrArg ψ.ofLp (funext fun v ↦ ?_)
+    by_cases hv : v ∈ D
+    · rw [cutEquiv_symm_apply_not_mem _ _ (by simpa using hv), cutEquiv_symm_apply_mem _ _ hv]
+      rfl
+    · rw [cutEquiv_symm_apply_mem _ _ (by simpa using hv), cutEquiv_symm_apply_not_mem _ _ hv]
+      rfl
+  set C := cutMatrix D ψ
+  have h1 : regionState ψ Dᶜ =
+      reindex (complementEquiv X D) (complementEquiv X D) (Cᴴ * C)ᵀ := by
+    rw [regionState_eq_cutMatrix_mul_conjTranspose, h, conjTranspose_submatrix,
+      submatrix_mul_equiv, transpose_mul, reindex_apply]
+    rfl
+  rw [h1, l2_opNorm_reindex_equiv, l2_opNorm_transpose, l2_opNorm_conjTranspose_mul_self,
+    regionState_eq_cutMatrix_mul_conjTranspose, ← l2_opNorm_conjTranspose C,
+    ← l2_opNorm_conjTranspose_mul_self, conjTranspose_conjTranspose]
+
 /-- **Edge operators of a gapped symmetric ground state.** Let `ψ` be the ground state of a gapped
 Hamiltonian on a ring of even length, and let the product of a one-site unitary `v` over the ring
 act on `ψ` as a scalar. For every arc `[a, b]` whose length and whose complement have at least
@@ -381,7 +412,6 @@ theorem exists_edgeOperators (d : ℕ) [NeZero d] {J δ : ℝ} (hJ : 0 ≤ J) (h
       IsGappedRingState J δ h ψ → ∀ {v : Matrix (Fin d) (Fin d) ℂ}, v ∈ unitaryGroup (Fin d) ℂ →
       ∀ {χ : ℂ}, toEuclideanLin (piKronecker fun _ : Fin N ↦ v) ψ = χ • ψ →
       ∀ (a b : Fin N) (r : ℕ), a.val + K * (r + 1) ≤ b.val → b.val + K * (r + 1) ≤ a.val + N →
-      b.val + r < N →
       ∃ A ∈ supportedOperators (fun _ : Fin N ↦ Fin d) (graphBall (SimpleGraph.cycleGraph N) a r),
         ∃ B ∈ supportedOperators (fun _ : Fin N ↦ Fin d)
           (graphBall (SimpleGraph.cycleGraph N) b r), ‖A‖ ≤ 1 ∧ ‖B‖ ≤ 1 ∧
@@ -400,7 +430,7 @@ theorem exists_edgeOperators (d : ℕ) [NeZero d] {J δ : ℝ} (hJ : 0 ≤ J) (h
   set M : ℝ := (24 * C₀ + 20 * √C₁) * (1 + 1 / p)
   have hM : 0 < M := by positivity
   refine ⟨√M + C₀ + 2 * C₁, c, 2 * k + 8, by positivity, hc,
-    fun {N _} hN {h ψ} hψ {v} hv {χ} hχ a b r hab hba hbN ↦ ?_⟩
+    fun {N _} hN {h ψ} hψ {v} hv {χ} hχ a b r hab hba ↦ ?_⟩
   set G := SimpleGraph.cycleGraph N
   have hN0 : (0 : ℝ) ≤ N := N.cast_nonneg
   have hr0 : (0 : ℝ) ≤ r := r.cast_nonneg
@@ -528,13 +558,25 @@ theorem exists_edgeOperators (d : ℕ) [NeZero d] {J δ : ℝ} (hJ : 0 ≤ J) (h
           congr 1; abel
       _ ≤ _ := (norm_sub_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)
       _ ≤ 3 * e := by linarith
-  have hball : B₀ = interval N (b.val - r) (b.val + r + 1) := by
-    ext x
-    rw [mem_graphBall_cycleGraph_iff_val, mem_interval]
-    have := x.isLt
-    omega
+  -- a ball that crosses the last site is the complement of an arc
   have hpB : p ≤ ‖regionState (X := fun _ ↦ Fin d) ψ B₀‖ := by
-    rw [hball]; exact hpn hN hψ _ _
+    by_cases hbN : b.val + r < N
+    · have hball : B₀ = interval N (b.val - r) (b.val + r + 1) := by
+        ext x
+        rw [mem_graphBall_cycleGraph_iff_val, mem_interval]
+        have := x.isLt
+        omega
+      rw [hball]; exact hpn hN hψ _ _
+    · have hball : B₀ = (interval N (b.val + r + 1 - N) (b.val - r))ᶜ := by
+        ext x
+        rw [mem_graphBall_cycleGraph_iff_val, Finset.mem_compl, mem_interval]
+        have := x.isLt
+        have := a.isLt
+        have := b.isLt
+        omega
+      rw [hball]
+      exact (hpn hN hψ _ _).trans_eq
+        (norm_regionState_compl (X := fun _ ↦ Fin d) ψ _).symm
   obtain ⟨A, hA, B, hB, hA1, hB1, hfin⟩ := exists_contractions_norm_sub_sq_le
     (X := fun _ : Fin N ↦ Fin d) (hdis hAB) (hdis hAD) (hdis hDB) hWs
     (Unitary.mem_iff.mp hWu).1 hX's (CStarRing.norm_le_one_of_mem_unitary hX'u) hYs'

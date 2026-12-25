@@ -16,7 +16,6 @@ import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
@@ -295,11 +294,11 @@ theorem sameMPV₂Pos_iff_isGaugeRelated_of_forall_exists_smul_ne_zero {ι κ : 
 
 variable [Fintype α] {D : ℕ}
 
-/-- **Unitary gauges, existence**. Let `A` and `B` be
-irreducible and right-normalized, `∑_i A^i A^{i†} = 1 = ∑_i B^i B^{i†}`. Every gauge `X` with
+/-- **Unitary gauges, existence**. Let `A` and `B` be right-normalized,
+`∑_i A^i A^{i†} = 1 = ∑_i B^i B^{i†}`, and let `B` be irreducible. Every gauge `X` with
 `B^i = X A^i X⁻¹` is a nonzero scalar times a unitary. -/
 theorem exists_ne_zero_and_exists_mem_unitaryGroup_eq_smul {A B : MPTensor α (Fin D)}
-    (hA : Matrix.IsIrreducibleAction A) (hB : Matrix.IsIrreducibleAction B)
+    (hB : Matrix.IsIrreducibleAction B)
     (hAu : Kraus.IsUnital A) (hBu : Kraus.IsUnital B) (X : GL (Fin D) ℂ)
     (hX : ∀ i, B i = (X : Matrix (Fin D) (Fin D) ℂ) * A i *
       ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :
@@ -308,66 +307,12 @@ theorem exists_ne_zero_and_exists_mem_unitaryGroup_eq_smul {A B : MPTensor α (F
   rcases Nat.eq_zero_or_pos D with rfl | hD
   · exact ⟨1, one_ne_zero, 1, one_mem _, Subsingleton.elim _ _⟩
   have : NeZero D := ⟨hD.ne'⟩
-  -- the adjoint tensors are left-canonical and irreducible
-  have hAt : Kraus.IsIrreducibleFamily (fun i => (A i)ᴴ) :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.isIrreducibleMap_mapLM_conjTranspose A
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A
-          ((Kraus.isIrreducibleAction_iff_isIrreducibleFamily A).1 hA)))
-  have hBt : Kraus.IsIrreducibleFamily (fun i => (B i)ᴴ) :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.isIrreducibleMap_mapLM_conjTranspose B
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B
-          ((Kraus.isIrreducibleAction_iff_isIrreducibleFamily B).1 hB)))
-  have hAl : IsLeftCanonical (fun i => (A i)ᴴ) := by
-    change ∑ i, ((A i)ᴴ)ᴴ * (A i)ᴴ = 1
-    simp only [Matrix.conjTranspose_conjTranspose]
-    exact hAu
-  have hBl : IsLeftCanonical (fun i => (B i)ᴴ) := by
-    change ∑ i, ((B i)ᴴ)ᴴ * (B i)ᴴ = 1
-    simp only [Matrix.conjTranspose_conjTranspose]
-    exact hBu
-  -- they are gauge equivalent through `X^{-†}`
-  let Y : GL (Fin D) ℂ :=
-    ⟨((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)ᴴ, (X : Matrix (Fin D) (Fin D) ℂ)ᴴ,
-      by rw [← Matrix.conjTranspose_mul, Units.mul_inv, Matrix.conjTranspose_one],
-      by rw [← Matrix.conjTranspose_mul, Units.inv_mul, Matrix.conjTranspose_one]⟩
-  have hY : ∀ i, (fun i => (B i)ᴴ) i = (1 : ℂ) • ((Y : Matrix (Fin D) (Fin D) ℂ) *
-      (fun i => (A i)ᴴ) i * ((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-    intro i
-    change (B i)ᴴ = (1 : ℂ) • (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)ᴴ * (A i)ᴴ *
-      (X : Matrix (Fin D) (Fin D) ℂ)ᴴ)
-    rw [one_smul, hX i, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-  obtain ⟨U, -, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible Y 1
-    one_ne_zero hY hAl hBl hAt hBt
-  have hBU : ∀ i, B i = (U : Matrix (Fin D) (Fin D) ℂ) * A i * (U : Matrix (Fin D) (Fin D) ℂ)ᴴ :=
-    fun i => by
-      simpa only [one_smul, Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_mul,
-        Matrix.mul_assoc] using congrArg Matrix.conjTranspose (hU i)
-  have hUU : (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * U = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff'.1 U.property
-  have hUU' : (U : Matrix (Fin D) (Fin D) ℂ) * (U : Matrix (Fin D) (Fin D) ℂ)ᴴ = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff.1 U.property
-  -- `U† X` commutes with every letter of `A`, hence is a scalar (Schur)
-  have hcomm : ∀ i, (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * X * A i =
-      A i * ((U : Matrix (Fin D) (Fin D) ℂ)ᴴ * X) := by
-    intro i
-    have hXA : (X : Matrix (Fin D) (Fin D) ℂ) * A i = B i * X := by
-      rw [hX i, Matrix.mul_assoc ((X : Matrix (Fin D) (Fin D) ℂ) * A i), Units.inv_mul,
-        Matrix.mul_one]
-    rw [Matrix.mul_assoc, hXA, hBU i]
-    simp only [← Matrix.mul_assoc, hUU, Matrix.one_mul]
-  obtain ⟨c, hc⟩ := exists_eq_smul_one_of_intertwines hA hcomm
-  have hXc : (X : Matrix (Fin D) (Fin D) ℂ) = c • (U : Matrix (Fin D) (Fin D) ℂ) := by
-    calc (X : Matrix (Fin D) (Fin D) ℂ)
-        = U * ((U : Matrix (Fin D) (Fin D) ℂ)ᴴ * X) := by
-          rw [← Matrix.mul_assoc, hUU', Matrix.one_mul]
-      _ = c • (U : Matrix (Fin D) (Fin D) ℂ) := by rw [hc, Matrix.mul_smul, Matrix.mul_one]
-  refine ⟨c, fun hc0 => ?_, U, U.property, hXc⟩
-  have h1 : (X : Matrix (Fin D) (Fin D) ℂ) * ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
-    1 := Units.mul_inv X
-  rw [hXc, hc0, zero_smul, Matrix.zero_mul] at h1
-  exact zero_ne_one h1
+  obtain ⟨U, c, hc, hXc, -⟩ := exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible X 1
+    one_ne_zero (by simpa using hX) (Kraus.map_one_of_isUnital A hAu)
+    (Kraus.map_one_of_isUnital B hBu)
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B
+      ((Kraus.isIrreducibleAction_iff_isIrreducibleFamily B).1 hB))
+  exact ⟨c, hc, U, U.property, hXc⟩
 
 omit [Fintype α] in
 /-- **Unitary gauges, uniqueness up to a phase**. For an
@@ -430,8 +375,7 @@ Let `A` be irreducible and left-canonical, `B` left-canonical, `ζ ≠ 0` and `X
 The tensor `B` is gauge related to `ζ A`, hence irreducible. The Perron–Frobenius argument for the
 adjoint transfer map, which has `X†X` and `1` as positive eigenvectors, is
 `MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible`; it gives `|ζ| = 1`
-and a unitary `U` with `B^i = ζ U A^i U†`. Then `U† X` commutes with every `A^i`, so it is a
-nonzero scalar `c` by Schur's lemma, and `X = |c| ((c / |c|) U)`.
+and `X = c U` with `c ≠ 0` and `U` unitary, so `X = |c| ((c / |c|) U)`.
 
 ### Main results
 
@@ -469,41 +413,12 @@ theorem norm_eq_one_and_exists_pos_mem_unitaryGroup_eq_smul_of_leftCanonical [Ne
     ‖ζ‖ = 1 ∧ ∃ κ : ℝ, 0 < κ ∧ ∃ U ∈ Matrix.unitaryGroup (Fin D) ℂ,
       (X : Matrix (Fin D) (Fin D) ℂ) = (κ : ℂ) • U := by
   have hB := isIrreducibleAction_of_eq_smul_conj hA hζ X hX
-  obtain ⟨U, hζ1, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible X ζ
-    hζ hX hAl hBl ((Kraus.isIrreducibleAction_iff_isIrreducibleFamily A).1 hA)
-    ((Kraus.isIrreducibleAction_iff_isIrreducibleFamily B).1 hB)
+  obtain ⟨U, c, hc0, hXc, hζ1, -⟩ :=
+    exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible X ζ hζ hX hAl hBl
+      ((Kraus.isIrreducibleAction_iff_isIrreducibleFamily B).1 hB)
   refine ⟨hζ1, ?_⟩
   have hUU : (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * U = 1 := by
     rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff'.1 U.property
-  have hUU' : (U : Matrix (Fin D) (Fin D) ℂ) * (U : Matrix (Fin D) (Fin D) ℂ)ᴴ = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]; exact Matrix.mem_unitaryGroup_iff.1 U.property
-  -- `X A^i X⁻¹ = U A^i U†`, cancelling `ζ`
-  have hconj : ∀ i, (X : Matrix (Fin D) (Fin D) ℂ) * A i *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
-        (U : Matrix (Fin D) (Fin D) ℂ) * A i * (U : Matrix (Fin D) (Fin D) ℂ)ᴴ := fun i =>
-    smul_right_injective _ hζ ((hX i).symm.trans (hU i))
-  -- `U† X` commutes with every letter of `A`, hence is a scalar (Schur)
-  have hcomm : ∀ i, (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * X * A i =
-      A i * ((U : Matrix (Fin D) (Fin D) ℂ)ᴴ * X) := by
-    intro i
-    have hXA : (X : Matrix (Fin D) (Fin D) ℂ) * A i =
-        (U : Matrix (Fin D) (Fin D) ℂ) * A i * (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * X := by
-      rw [← hconj i, Matrix.mul_assoc ((X : Matrix (Fin D) (Fin D) ℂ) * A i), Units.inv_mul,
-        Matrix.mul_one]
-    rw [Matrix.mul_assoc, hXA]
-    simp only [← Matrix.mul_assoc, hUU, Matrix.one_mul]
-  obtain ⟨c, hc⟩ := exists_eq_smul_one_of_intertwines hA hcomm
-  have hXc : (X : Matrix (Fin D) (Fin D) ℂ) = c • (U : Matrix (Fin D) (Fin D) ℂ) := by
-    calc (X : Matrix (Fin D) (Fin D) ℂ)
-        = U * ((U : Matrix (Fin D) (Fin D) ℂ)ᴴ * X) := by
-          rw [← Matrix.mul_assoc, hUU', Matrix.one_mul]
-      _ = c • (U : Matrix (Fin D) (Fin D) ℂ) := by rw [hc, Matrix.mul_smul, Matrix.mul_one]
-  have hc0 : c ≠ 0 := by
-    intro hc0
-    have h1 : (X : Matrix (Fin D) (Fin D) ℂ) *
-        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 := Units.mul_inv X
-    rw [hXc, hc0, zero_smul, Matrix.zero_mul] at h1
-    exact zero_ne_one h1
   -- `X = |c| ((c / |c|) U)`, and `(c / |c|) U` is unitary
   have hκ : 0 < ‖c‖ := norm_pos_iff.2 hc0
   have hκ0 : (‖c‖ : ℂ) ≠ 0 := by exact_mod_cast hκ.ne'
