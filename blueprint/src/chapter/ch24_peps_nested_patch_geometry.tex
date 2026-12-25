@@ -4,8 +4,7 @@
 Fix a finite induced lattice domain $\Lambda\subset\mathbb Z^2$ and a centre
 $c\in\mathbb R^2$. The square patches in the proof of
 \cite[Proposition~4.1]{OpenAI2026PolynomialPEPS} are samples of closed ambient
-squares; intersecting with $\Lambda$ clips at the physical boundary without
-adding edges to the induced graph.
+squares, clipped by $\Lambda$ at the physical boundary.
 
 \begin{definition}[Closed square sample]
     \label{def:peps_closed_square_sample}
@@ -160,13 +159,8 @@ adding edges to the induced graph.
     Since $r_i+2\le r_j$ for $i<j$ and $r_j+2\le r_k$ for $j<k$ by Lemma~\ref{thm:peps_nested_patch_sizes}, Lemma~\ref{thm:peps_square_crossing_support} gives $e\cap K_i=\varnothing$ and $e\subseteq K_k$ (so $e\notin\partial_\Lambda K_k$).
 \end{proof}
 
-The following example on $\Lambda=\{0,\ldots,10\}\times\{0,1,2\}$ with
-$c=(5/4,3/2)$ and $u=4$ has clipped patches
-$K_0=\{0,\ldots,5\}\times\{0,1,2\}$,
-$K_1=\{0,\ldots,7\}\times\{0,1,2\}$, and
-$K_2=\{0,\ldots,9\}\times\{0,1,2\}$;
-the edge $e=\{(7,1),(8,1)\}\in\partial_\Lambda K_1$ satisfies $e\cap K_0=\varnothing$
-and $e\subseteq K_2$:
+On $\Lambda=\{0,\ldots,10\}\times\{0,1,2\}$ with $c=(5/4,3/2)$ and $u=4$, the edge
+$e=\{(7,1),(8,1)\}\in\partial_\Lambda K_1$ lies outside $K_0$ and inside $K_2$:
 \begin{tntensors}
     \tndefine{\domain}[2]{ \wire (1,y), (#1,y) : gray \for y=1..#2 \\ \wire (x,1), (x,#2) : gray \for x=1..#1 \\ : point, size=.4 \at (x,y) \for x=1..#1, y=1..#2 }
 \end{tntensors}
@@ -266,6 +260,9 @@ The following statements extend the patch geometry of \cite{OpenAI2026Polynomial
     By Lemma~\ref{thm:peps_square_crossing_interval}, $|\rho(x)-\rho(y)|\le1$ along each edge, hence $|\rho(x)-\rho(y)|\le\ell$ along a walk of length $\ell$. If $i<j$ and $z\in X\cap K_i$, $y\in X\setminus K_j$, then Lemma~\ref{thm:peps_range_nested_patch_sizes} gives $\rho(y)>r_j\ge r_i+s_R\ge\rho(z)+R$, contradicting $|\rho(y)-\rho(z)|\le R$.
 \end{proof}
 
+\begin{tntensors}
+\end{tntensors}
+
 \begin{definition}[Inner layer of a square]
     \label{def:peps_square_layer}
     \lean{
@@ -275,6 +272,12 @@ The following statements extend the patch geometry of \cite{OpenAI2026Polynomial
     \leanok
     \uses{def:peps_square_radius}
     For $r\in\mathbb R$ and $R\in\mathbb N$, define the inner layer $\mathcal N(c,r,R):=\{x\in\Lambda:r-R<\rho(x)\le r\}$.
+    A set $X$ of diameter at most $R$ that leaves $K(c,r)$ meets it only there:
+    \begin{tnmath}
+        \[ \tn[gap=.5]{ : blue \face (0,0)..(6,6) \\ : paper, full \face (1.5,1.5)..(4.5,4.5) \\ \wire (0,0)..(6,6) \\ \wire (1.5,1.5)..(4.5,4.5) : dashes \\
+            : red, ellipse \face (4.8,2)..(8,3.6) \\ X : text \at (7,2.8) \\ c : point, label=below \at (3,3) \\ "$\mathcal N(c,r,R)$" \at (3,5.25) \\
+            r : above \wire (3,3), (0,3) : <->, gray \\ R : right \wire (3.9,0), (3.9,1.5) : <->, gray } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Size of the inner layer]
