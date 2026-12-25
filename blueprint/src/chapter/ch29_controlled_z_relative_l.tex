@@ -247,6 +247,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_controlled_z_rational_reductions}
+    All matrices are explicit. The factor $\delta_{l,0}$ in $V_g$ removes the
+    sums over the operator bond, and what remains are the symmetry relation of $S$
+    and the multiplication rule of $\rho$.
+
     In the product $V_g W_g$, the Kronecker delta $\delta_{l,0}$ collapses the
     MPO bond sum to $l=0$, where $(-1)^{0\cdot a}=1$, while $\delta_{a,b}$
     collapses the bit sum and $\rho(g)^{-1}\rho(g)=I_{D_S}$, giving
@@ -320,6 +324,12 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
+    Compare the action reductions of $A$ with those of $B$ through a reduction
+    from $B$ onto $A$. For one group element they agree up to a scalar
+    $\gamma(g)$. Carrying the comparison through the double action and through the
+    fused action produces $\gamma(g)\gamma(h)$ and $\gamma(gh)$, and their ratio
+    is the asserted coboundary.
+
     Since $A$ is normal with $D_A>0$ and shares all positive-length periodic
     vectors with $B$, Lemma~\ref{thm:mps_equality_reduction_exists} supplies a
     reduction $(P,Q)$ from $B$ onto $A$, and $A$ is likewise fixed by every
@@ -1241,6 +1251,12 @@
     see \cite{gap:fbc25_controlled_z_split_index_class_scope}.
 \end{theorem}
 \begin{proof}\leanok
+    The class $[\omega]$ is an invariant of the phase, which gives necessity. For
+    sufficiency, the edge unitary turns the combined symmetry into an on-site
+    symmetry. For on-site symmetries, tensors of the same class are joined by a
+    gapped symmetric path, and undoing the edge unitary along this path gives a
+    path for the combined symmetry.
+
     Necessity is Lemma~\ref{lem:mpug_simps_pointwise_phase_necessity}(2). For
     sufficiency, suppose $[\omega_1]=[\omega_2]$. Embed each $A_a$ into $\C^4$
     by $J$ (preserving normality by

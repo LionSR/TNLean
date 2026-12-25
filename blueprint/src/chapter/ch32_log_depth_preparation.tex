@@ -238,20 +238,25 @@ remaining eigenvalues have modulus strictly less than $1$.
         \label{eq:ldp_unitary_preparation}
     \end{align}
     where $c$ runs over the configurations $c_k=(l_k,r_k)$ and $\Omega$ is the
-    pair product state~(\ref{eq:prep_pair_product}). The source takes $D=d$,
-    so that $L$ and $R$ below are single sites and the remaining central sites
-    carry $\ket{0}$; the padding of the legs for general $D$ is this chapter's
-    extension. For $d\ge2$,
-    $r=\lceil\log_dD\rceil$, $q\ge2r$, and $(\C^d)^{\otimes q}=L\otimes C\otimes R$,
-    where $L$ and $R$ are the first and last $r$ sites of the block and
-    $C$ denotes the remaining $q-2r$ sites, embed $\C^D$ into $L$ and $R$
-    as the span of the first $D$ computational basis vectors, and set
-    $\iota(\gamma,\delta)=\ket{\gamma}_L\ket{0}_C\ket{\delta}_R$ with
-    $\ket{0}_C=\ket{0}^{\otimes(q-2r)}$. The right-hand side
-    of~(\ref{eq:ldp_unitary_preparation}) then evaluates to
-    $\bigl(\bigotimes_kU_k\bigr)\bigotimes_k\bigl(\ket{\omega}_{R_kL_{k+1}}\ket{0}_{C_k}\bigr)$
+    pair product state~(\ref{eq:prep_pair_product}).
+    This is the unitary step in
     \cite[eqs.~(10) and~(11)]{Malz2024Preparation}.
 \end{lemma}
+
+In Lemma~\ref{thm:ldp_unitary_implementing_isometry}, the source takes $D=d$,
+so that $L$ and $R$ below are single sites and the remaining central sites
+carry $\ket{0}$; the padding of the legs for general $D$ is this chapter's
+extension. For $d\ge2$,
+$r=\lceil\log_dD\rceil$, $q\ge2r$, and $(\C^d)^{\otimes q}=L\otimes C\otimes R$,
+where $L$ and $R$ are the first and last $r$ sites of the block and
+$C$ denotes the remaining $q-2r$ sites, embed $\C^D$ into $L$ and $R$
+as the span of the first $D$ computational basis vectors, and set
+$\iota(\gamma,\delta)=\ket{\gamma}_L\ket{0}_C\ket{\delta}_R$ with
+$\ket{0}_C=\ket{0}^{\otimes(q-2r)}$. The right-hand side
+of~(\ref{eq:ldp_unitary_preparation}) then evaluates to
+$\bigl(\bigotimes_kU_k\bigr)\bigotimes_k\bigl(\ket{\omega}_{R_kL_{k+1}}\ket{0}_{C_k}\bigr)$
+\cite[eqs.~(10) and~(11)]{Malz2024Preparation}.
+Lemma~\ref{thm:ldp_approximating_state_depth} uses this embedding.
 
 \begin{center}
     % Formula: |phi~_N> = (U_1 (x) ... (x) U_M) (x)_k (|omega>_{R_k
@@ -1026,8 +1031,12 @@ Chapter~\ref{ch:local_quantum_circuits}.
     \leanok
     \uses{thm:ldp_unitary_implementing_isometry, thm:ldp_sequential_factorization,
         lem:seqanc_staircase}
+    Prepare the entangled pairs between neighbouring blocks in constant depth, and
+    then apply the isometry of each block, in parallel, as a staircase of
+    bounded-size unitaries whose length is that of the block.
+
     The case $D=0$ is trivial. If $d\ge2$ then $D<d^D$. If $d\le1$ and
-    $D\ge1$, injectivity of the blocked tensor gives $D^2\le d^q$, which
+    $D\ge1$, injectivity of the blocked tensor gives $D^2\le d^{\ell_k}$, which
     forces $d=D=1$. In either case $D\le d^D$, so each bond index can be
     encoded in $D$ sites. Encode the two bond indices
     of a block in its first and last $D$ sites, and write $\ket{l,0,r}$ for the block with $l$ on the first $D$ sites, $r$
@@ -1050,12 +1059,12 @@ Chapter~\ref{ch:local_quantum_circuits}.
     On each block $k$, in parallel, a unitary $U_k$ with
     $U_k\ket{l,0,r}=V_{\ell_k}\ket{l,r}$ is applied, as in
     Lemma~\ref{thm:ldp_unitary_implementing_isometry}. SWAP
-    gates move the first $D$ sites next to the last ones in $O(q)$ gates.
+    gates move the first $D$ sites next to the last ones in $O(\ell_k)$ gates.
     By Lemma~\ref{thm:ldp_sequential_factorization}, $V_\ell$ is the ordered
     product of $\ell$ isometries, each from the bond space into the bond space
     and one site; each is extended to a unitary on the bond register of $2D$
     sites and one fresh site, and the register moves one site to the left at
-    each step, so the staircase consists of $q-2D$ unitaries on $2D+1$ sites
+    each step, so the staircase consists of $\ell_k-2D$ unitaries on $2D+1$ sites
     followed by one unitary on the first $2D$ sites
     \cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation}. Each
     of them has bounded depth by
@@ -1638,13 +1647,30 @@ $A$ along $w$.
 \end{lemma}
 \begin{proof}
     \leanok
-    This is the second and third paragraph of the proof of
-    Lemma~\ref{thm:ldp_decaying_correlations}: a traceless Hermitian vector $v$ and a
-    functional $\ell$ with $\ell(Z^\dagger)=\overline{\ell(Z)}$ are built from
-    an eigenvector $R$ and its adjoint, the maps $Z\mapsto\Tr(Z)\,v$ and
-    $Z\mapsto\ell(Z)\,\rho$ are realized by Hermitian observables through
-    Lemma~\ref{lem:ldp_observable_transfer_surjective}, and scaling to norm one
-    multiplies $a$ by a positive constant.
+    \uses{lem:ldp_observable_transfer_products,lem:ldp_observable_transfer_surjective}
+    We look for a Hermitian vector $v$ and a linear functional $\ell$ with
+    $\ell(Z^\dagger)=\overline{\ell(Z)}$ for which $\ell((\E_A-P)^tv)$ has the
+    required form; both are then realized by observables.
+
+    Let $R\neq0$ satisfy $\E_A(R)=\lambda R$. Trace preservation and
+    $\lambda\neq1$ give $\Tr R=0$, so $(\E_A-P)^tR=\lambda^tR$; since
+    $\E_A(Z^\dagger)=\E_A(Z)^\dagger$, also
+    $(\E_A-P)^tR^\dagger=\bar\lambda^{\,t}R^\dagger$. If $\lambda$ is real, one of
+    $R+R^\dagger$ and $i(R-R^\dagger)$ is a nonzero Hermitian eigenvector $H$; put
+    $v=H$ and $\ell(Z)=\Tr(HZ)/\Tr(H^2)$, so that
+    $\ell((\E_A-P)^tv)=\lambda^t$. If $\lambda$ is not real, $R$ and $R^\dagger$ are
+    eigenvectors for distinct eigenvalues. Take a linear functional $f$ with
+    $f(R)=1$ and $f(R^\dagger)=0$, and put $v=R+R^\dagger$ and
+    $\ell(Z)=f(Z)+\overline{f(Z^\dagger)}$, so that
+    $\ell((\E_A-P)^tv)=\lambda^t+\bar\lambda^{\,t}$. In both cases
+    $\ell((\E_A-P)^tv)=\lvert\lambda\rvert^t\sum_{j=1}^Ka_j\mu_j^{\,t}$ with $K\le2$,
+    distinct $\mu_j$ of modulus one and $a\neq0$.
+
+    The maps $Z\mapsto\Tr(Z)\,v$ and $Z\mapsto\ell(Z)\,\rho$ preserve adjoints, so
+    by Lemma~\ref{lem:ldp_observable_transfer_surjective} they are $\E_Y$ and $\E_X$
+    for Hermitian $X,Y$. For these the left side of the assertion is
+    $\ell((\E_A-P)^tv)$. It does not vanish identically in $t$, so $X,Y\neq0$, and
+    scaling them to norm one multiplies $a$ by a positive constant.
 \end{proof}
 
 \begin{lemma}[Finite-size corrections]
@@ -1749,21 +1775,16 @@ $A$ along $w$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:transfer_map, lem:ldp_observable_transfer_products,
-        lem:ldp_observable_transfer_surjective, lem:ldp_two_window_trace,
-        lem:ldp_hermitian_observables, lem:ldp_finite_size_correction,
-        thm:wielandt_proposition_three}
-    With the inserted transfer maps $\E_X$ defined before
-    Lemma~\ref{lem:ldp_observable_transfer_surjective}, and for operators
-    $X,Y$ on consecutive blocks,
-    \begin{align}
-        \E_{\Id} & =\E_A^{\,L},
-                 &
-        \E_{X\otimes Y}
-                 & =\E_X\,\E_Y.
-        \notag
-    \end{align}
-    Expanding the traces in (\ref{eq:ldp_ti_mps})
+    \uses{def:transfer_map, lem:ldp_two_window_trace,
+        lem:ldp_hermitian_observables, lem:ldp_finite_size_correction}
+    On an infinite ring the connected correlator is a matrix element of a power
+    of $\E_A-P$, where $P$ is the projection onto the fixed point. Observables
+    adapted to the second eigenvalue make it decay exactly at the rate
+    $\lvert\lambda_2\rvert$, up to an oscillating factor that cannot be small at
+    two consecutive separations. The correction from the finite ring decays
+    faster.
+
+    Lemma~\ref{lem:ldp_two_window_trace}
     gives, for $L<s$ and $s+L-1\le N$,
     \begin{align}
         \bra{\phi_N(A)}X_1Y_s\ket{\phi_N(A)}
@@ -1773,12 +1794,9 @@ $A$ along $w$.
     \end{align}
     the trace of a linear map on $\MN{D}$. Let $P(Z)=\Tr(Z)\,\rho$. In the
     gauge (\ref{eq:ldp_normal_gauge}), $\E_A^{\,n}=P+(\E_A-P)^n$ for $n\ge1$.
-    An eigenvalue $\nu\neq0$ of $\E_A-P$ is an eigenvalue of $\E_A$ with a
-    traceless eigenvector, so $\nu\neq1$ because $\E_A$ is strongly
-    irreducible (Lemma~\ref{thm:wielandt_proposition_three}), and hence
-    $\lvert\nu\rvert\le\lvert\lambda_2\rvert$. Fix $r$ with
-    $\lvert\lambda_2\rvert<r<1$ and $r^2<\lvert\lambda_2\rvert$; Gelfand's
-    formula gives $\lVert(\E_A-P)^n\rVert\le C_rr^n$. Replacing the last power
+    Fix $r$ with $\lvert\lambda_2\rvert<r<1$ and $r^2<\lvert\lambda_2\rvert$; by
+    Lemma~\ref{lem:ldp_finite_size_correction},
+    $\lVert(\E_A-P)^n\rVert\le C_rr^n$. Replacing the last power
     $\E_A^{\,N-s-L+1}$ by $P$, and likewise in the normalization
     $\operatorname{tr}\E_A^{\,N}$ and in the one-point functions, changes
     $G_N(X,Y;s)$ by at most $C_{X,Y}\,r^{N-s-L+1}$
@@ -1790,30 +1808,13 @@ $A$ along $w$.
         \label{eq:ldp_limit_correlator}
     \end{align}
 
-    Let $R\neq0$ satisfy $\E_A(R)=\lambda_2R$. Since $\xi>0$,
-    $\lambda_2\neq0$, and trace preservation gives $\Tr R=0$, so
-    $(\E_A-P)^tR=\lambda_2^{\,t}R$; since $\E_A(Z^\dagger)=\E_A(Z)^\dagger$,
-    also $(\E_A-P)^tR^\dagger=\bar\lambda_2^{\,t}R^\dagger$. If $\lambda_2$ is
-    real, one of $R+R^\dagger$ and $i(R-R^\dagger)$ is a nonzero Hermitian
-    eigenvector $H$; put $v=H$ and $\ell(Z)=\Tr(HZ)/\Tr(H^2)$, so that
-    $\ell((\E_A-P)^tv)=\lambda_2^{\,t}$. If $\lambda_2$ is not real, $R$ and
-    $R^\dagger$ are eigenvectors for distinct eigenvalues; take a linear
-    functional $f$ with $f(R)=1$ and $f(R^\dagger)=0$, put $v=R+R^\dagger$ and
-    $\ell(Z)=f(Z)+\overline{f(Z^\dagger)}$, so that
-    $\ell((\E_A-P)^tv)=\lambda_2^{\,t}+\bar\lambda_2^{\,t}$. In both cases
-    $v$ is Hermitian, $\ell(Z^\dagger)=\overline{\ell(Z)}$, and
-    $\ell((\E_A-P)^tv)=\lvert\lambda_2\rvert^t\sum_{j=1}^Ka_j\mu_j^t$ with
-    $K\le2$, distinct $\mu_j$ of modulus one and $a\neq0$.
-
-    The maps $Z\mapsto\Tr(Z)\,v$ and $Z\mapsto\ell(Z)\,\rho$ preserve
-    Hermitian matrices. By Lemma~\ref{lem:ldp_observable_transfer_surjective}
-    they are $\E_Y$ and $\E_X$ for some $X,Y$, and since
-    $\E_{X^\dagger}(Z)=\E_X(Z^\dagger)^\dagger$ the Hermitian parts of $X$ and
-    $Y$ have the same maps. Then
-    $G_\infty(X,Y;s)=\lvert\lambda_2\rvert^t\sum_ja_j\mu_j^t$ with $t=s-L-1$,
-    and $X,Y\neq0$ because this sum does not vanish identically. Scaling
-    $X,Y$ to norm one yields $\mathcal O,\mathcal O'$ and multiplies
-    $a$ by a positive constant.
+    Since $\xi>0$, $\lambda_2\neq0$. Take the Hermitian operators
+    $\mathcal O,\mathcal O'$ of norm one from
+    Lemma~\ref{lem:ldp_hermitian_observables} for the eigenvalue $\lambda_2$. With
+    $t=s-L-1$ they satisfy
+    $G_\infty(\mathcal O,\mathcal O';s)
+        =\lvert\lambda_2\rvert^t\sum_{j=1}^Ka_j\mu_j^t$, where $K\le2$, the
+    $\mu_j$ are distinct of modulus one, and $a\neq0$.
 
     The Vandermonde matrix $W=(\mu_j^{\,u})_{0\le u<K,\,1\le j\le K}$ is
     invertible because the $\mu_j$ are distinct. For every $t$ the vector with
@@ -1880,169 +1881,8 @@ $A$ along $w$.
 %% injective A and L = 1 it is the source's setting. The gauge
 %% (eq:ldp_normal_gauge) is the one the source's proof uses ("in the main text
 %% we use the gauge in which R_1 = rho and L_1 = 1"); every normal tensor
-%% reaches it without changing phi_N/|phi_N| or xi, as in the proof of
-%% Theorem thm:ldp_depth_lower_bound.
-
-\begin{theorem}[No preparation in depth $o(\log N)$]
-    \label{thm:ldp_depth_lower_bound}
-    \lean{MPSTensor.eventually_one_half_lt_infidelity_of_isNormal,
-        MPSTensor.eventually_one_half_lt_infidelity_of_isNormalTensor}
-    \leanok
-    \uses{def:qc_local_circuit,def:correlation_length}
-    Let $A$ be normal with correlation length $\xi>0$. Here
-    $\xi=-1/\log\lvert\lambda_2/\lambda_1\rvert$, where $\lambda_1$ is an
-    eigenvalue of $\E_A$ of largest modulus and $\lambda_2$ is an eigenvalue of
-    largest modulus among those different from $\lambda_1$; in the normalization
-    $\lambda_1=1$ this is Definition~\ref{def:correlation_length}. Let
-    $\ket{\phi_N}$ be the normalized vectors (\ref{eq:ldp_ti_mps}), and let
-    $\ket{\psi_N}$ be prepared in depth $T_N$ with $T_N=o(\log N)$. Then, as in
-    \cite[Theorem~1]{Malz2024Preparation}, there is $N_0$ such that
-    $\varepsilon(\phi_N,\psi_N)>1/2$ for all $N>N_0$.
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{thm:ldp_decaying_correlations, thm:wielandt_proposition_three, lem:ldp_window_averages,
-        thm:ldp_depth_lower_bound_gauge, lem:ldp_normal_gauge_reduction}
-    We may assume that $A$ is in the gauge (\ref{eq:ldp_normal_gauge}). Since
-    $A$ is normal, $\E_A$ is strongly irreducible
-    (Lemma~\ref{thm:wielandt_proposition_three}), so its spectral radius
-    $\lambda_1$ is a positive eigenvalue whose right eigenvector $\rho$ and
-    whose eigenvector $\sigma$ for the dual map are positive definite. Replacing
-    $A^i$ by $\lambda_1^{-1/2}\sigma^{1/2}A^i\sigma^{-1/2}$ gives
-    (\ref{eq:ldp_normal_gauge}), with fixed point $\sigma^{1/2}\rho\sigma^{1/2}$
-    scaled to unit trace. The scaling multiplies
-    $\ket{\phi_N}$ by a positive constant and the conjugation leaves every trace
-    in (\ref{eq:ldp_ti_mps}) unchanged, so $\phi_N/\lVert\phi_N\rVert$ is
-    unchanged; the eigenvalues of $\E_A$ are divided by $\lambda_1$, which is
-    the normalization $\lambda_1=1$ in which $\xi$ is computed.
-
-    For $L,\mathcal O,\mathcal O',c,K,s_0$ from
-    Lemma~\ref{thm:ldp_decaying_correlations}, suppose
-    $\varepsilon(\phi_N,\psi_N)\le1/2$, that is
-    $\lvert\braket{\phi_N}{\psi_N}\rvert\ge1/2$. Let $T=T_N$ and
-    $\ket{\psi_N}=U\ket{\pi}$ with $U$ a local circuit of depth $T$ and
-    $\ket{\pi}$ a product state. If $Z$ acts on an interval of sites, then
-    $U^\dagger ZU$ acts on the interval enlarged by $T$ sites on each side, so
-    expectations in $\ket{\psi_N}$ of products of operators whose enlarged
-    intervals are pairwise disjoint factorize.
-
-    Let $s_N=\max(s_0,2T+L+1)$ and let $s'\in\{s_N,\dots,s_N+K-1\}$ be given
-    by the lemma; the window changes $s'$ by at most $K-1$, so still
-    $s'=o(\log N)$ and $N\ge3s'$ for large $N$. Let $\Delta=s'+L+2T\le2s'$,
-    $n=\lfloor N/\Delta\rfloor\ge N/(4s')$, and $b_k=1+(k-1)\Delta$ for
-    $k=1,\dots,n$. With $e=\bra{\phi_N}\mathcal O_1\ket{\phi_N}$ and
-    $e'=\bra{\phi_N}\mathcal O'_1\ket{\phi_N}$ let $\mathcal O^{(k)}$ be
-    $\mathcal O-e$ on the sites $b_k,\dots,b_k+L-1$ and $\mathcal O'^{(k)}$ be
-    $\mathcal O'-e'$ on the sites $b_k+s'-1,\dots,b_k+s'+L-2$. These have norm at
-    most $2$, zero expectation in $\ket{\phi_N}$ by translation invariance,
-    and $\bra{\phi_N}\mathcal O^{(k)}\mathcal O'^{(k)}\ket{\phi_N}
-        =G_N(\mathcal O,\mathcal O';s')$. Since $s'\ge2T+L+1$ and
-    $\Delta\ge s'+L+2T$, the $2n$ enlarged intervals are pairwise disjoint,
-    also around the ring.
-
-    Two estimates are used. For Hermitian $Z$ and unit vectors $\phi,\psi$,
-    with $\sigma_\chi(Z)=\lVert(Z-\langle Z\rangle_\chi)\chi\rVert$,
-    \begin{align}
-        \lvert\braket{\phi}{\psi}\rvert\,
-        \bigl\lvert\langle Z\rangle_\phi-\langle Z\rangle_\psi\bigr\rvert
-         & \le\sigma_\phi(Z)+\sigma_\psi(Z),
-        \label{eq:ldp_expectation_overlap}
-    \end{align}
-    because
-    $(\langle Z\rangle_\phi-\langle Z\rangle_\psi)\braket{\phi}{\psi}
-        =\bra{\phi}(Z-\langle Z\rangle_\psi)\ket{\psi}
-        -\bra{\phi}(Z-\langle Z\rangle_\phi)\ket{\psi}$. Secondly, the
-    decomposition $\E_A^{\,n}=P+(\E_A-P)^n$ from the proof of
-    Lemma~\ref{thm:ldp_decaying_correlations}, together with the fact that in
-    the gauge (\ref{eq:ldp_normal_gauge}) the maps $\E_Z$ have norm bounded by
-    a multiple of $\lVert Z\rVert$ independent of the size of the support,
-    shows that the connected correlation in $\ket{\phi_N}$ of two operators of
-    norm at most $4$ on intervals separated by $g$ and $g'$ sites around the
-    ring is at most $C(r^g+r^{g'})$, with $C$ and $r<1$ depending only on $A$.
-    Consecutive intervals $[b_k,b_k+s'+L-2]$ are separated by at least $2T$
-    sites, and intervals $j$ apart by at least $(j-1)\Delta$, so every
-    average of $n$ of these operators, or of their pair products, has
-    variance at most $C_1/n$ in $\ket{\phi_N}$.
-
-    For signs $\epsilon_k\in\{\pm1\}$, applying (\ref{eq:ldp_expectation_overlap})
-    to $Z=\frac1n\sum_k\epsilon_k\mathcal O^{(k)}$ uses that its expectation in
-    $\ket{\phi_N}$ is $0$, while in $\ket{\psi_N}$ it is
-    $\frac1n\sum_k\epsilon_kx_k$ with
-    $x_k=\bra{\psi_N}\mathcal O^{(k)}\ket{\psi_N}\in\R$, and by factorization
-    its variance there is at most $4/n$. Hence
-    $\lvert\frac1n\sum_k\epsilon_kx_k\rvert\le C_2n^{-1/2}$, and the choice
-    $\epsilon_k=\operatorname{sign}x_k$ gives
-    $\frac1n\sum_k\lvert x_k\rvert\le C_2n^{-1/2}$. Applying
-    (\ref{eq:ldp_expectation_overlap}) next to
-    $Z=\frac1n\sum_k\mathcal O^{(k)}\mathcal O'^{(k)}$, which is Hermitian
-    because the two factors act on disjoint sites, gives expectation
-    $G_N(\mathcal O,\mathcal O';s')$ in $\ket{\phi_N}$. In $\ket{\psi_N}$ the
-    light cone gives
-    $\bra{\psi_N}\mathcal O^{(k)}\mathcal O'^{(k)}\ket{\psi_N}=x_ky_k$ with
-    $\lvert y_k\rvert\le2$, so the expectation is at most $2C_2n^{-1/2}$ in
-    modulus and the variance is at most $16/n$. With
-    (\ref{eq:ldp_decaying_correlations}) and $n\ge N/(4s')$,
-    \begin{align}
-        c\,e^{-(s'-1)/\xi}
-         & \le\bigl\lvert G_N(\mathcal O,\mathcal O';s')\bigr\rvert
-        \le C_3\Bigl(\frac{s'}{N}\Bigr)^{1/2}.
-        \label{eq:ldp_depth_contradiction}
-    \end{align}
-    Since $s'\le s_N+K-1=o(\log N)$, the left side is $N^{-o(1)}$ and the
-    right side is $N^{-1/2+o(1)}$, so (\ref{eq:ldp_depth_contradiction}) fails
-    for all $N$ larger than some $N_0$ determined by $A$ and the sequence
-    $(T_N)$. For those $N$, $\varepsilon(\phi_N,\psi_N)>1/2$.
-
-    The argument is quantitative. With the overlap bound $1/2$ replaced by
-    $\eta\in(0,1]$, the constants $C_2$ and $C_3$ grow at most like
-    $\eta^{-1}$. Since $s'\le2T+C$, and the bound below is trivial when
-    $T\ge\xi\ln N/4$, (\ref{eq:ldp_depth_contradiction}) shows that
-    $\lvert\braket{\phi_N}{\psi_N}\rvert\ge\eta$ requires
-    \begin{align}
-        T
-         & \ge\frac\xi4\bigl(\ln N-\ln\ln N\bigr)-\xi\ln\frac1\eta-C_A,
-        \label{eq:ldp_depth_constant}
-    \end{align}
-    with $C_A$ depending only on $A$; for $\eta=1/2$ it follows from the form
-    (\ref{eq:ldp_depth_lower_bound_constant}) of
-    Corollary~\ref{thm:ldp_depth_lower_bound_constant}. The same constant
-    $\xi/4$ in front of
-    $\ln N$ is implicit in the final inequality of the proof in
-    \cite{Malz2024Preparation}, which compares $N/\ln N$ with a multiple of
-    $e^{4T/\xi}$.
-\end{proof}
-%% The source proof applies Lemma 2, stated for injective A, to a normal A.
-%% Here the lemma is stated for normal A with observables on L sites, where
-%% the products of L matrices span M_D, so the argument runs at every N and
-%% not only at multiples of a blocking length. The window of K separations
-%% in the lemma moves the separation s' by at most K - 1 sites, which is
-%% absorbed into s' = o(log N); only constants change. The source proof
-%% (arXiv:2307.01696, Supplemental Material, proof of Theorem 1) takes a
-%% different route: it replaces phi_N by the blocked approximation of
-%% Lemma 1 at block length q ~ log N, traces out alternate blocks so that
-%% both states become products of k ~ N/(4q) factors, bounds the fidelity
-%% by (1 - delta)^(k/2), and bounds delta from below with Lemma 2 at the
-%% single separation s = 2T + 1, using the exact vanishing of the
-%% one-point functions. That vanishing is exact for the source's
-%% non-Hermitian observables, and the source's route is correct once the
-%% real inequality of Lemma 2 is read in modulus, the factor 1/2 is restored
-%% in the trace-distance step, s = 2T + 1 is replaced by a separation larger
-%% than 2T, and the lemma is applied on blocks where normal A spans the
-%% matrix algebra (see the comment after Theorem
-%% thm:ldp_decaying_correlations). The lemma above is stated for Hermitian
-%% observables, so the proof above replaces the product-fidelity step by the
-%% concentration of averages of n ~ N/s' translated observables. Its
-%% constants give the depth bound T >= (xi/4)(ln N - ln ln N) - xi ln(1/eta)
-%% - C_A for overlap eta, recorded after the proof; the same xi/4 is
-%% implicit in the source's final inequality N/ln N > C e^{4T/xi}. This
-%% concentration argument is not in the source. It is formalized for a
-%% tensor in the gauge (eq:ldp_normal_gauge) in Theorem
-%% thm:ldp_depth_lower_bound_gauge, and the reduction to the gauge in the
-%% first paragraph is Lemma lem:ldp_normal_gauge_reduction. The formal
-%% statement is given twice: for a tensor normal in the source's sense
-%% (irreducible, with the unique largest eigenvalue 1 of E_A), and for a
-%% tensor some blocking of which is injective, with the correlation length
-%% computed from lambda_2/lambda_1.
+%% reaches it without changing phi_N/|phi_N| or xi, by Lemma
+%% lem:ldp_normal_gauge_reduction.
 
 \begin{lemma}[Averages over separated windows]
     \label{lem:ldp_window_averages}
@@ -2139,10 +1979,73 @@ $A$ along $w$.
 \begin{proof}
     \leanok
     \uses{thm:ldp_decaying_correlations, lem:ldp_window_averages}
-    Part (1) is the argument of the proof of
-    Theorem~\ref{thm:ldp_depth_lower_bound} from its second paragraph on, with $s'\le s_0+2T+L+2$,
-    $\Delta\le(s_0+2L+4)(T+1)$ and $n\ge N/(2\Delta)$. Squaring
-    (\ref{eq:ldp_depth_contradiction}) gives
+    A circuit of depth $T$ creates no correlations between sites more than $2T$
+    apart, whereas by Lemma~\ref{thm:ldp_decaying_correlations} two operators at a
+    distance slightly above $2T$ have a correlation of order $e^{-2T/\xi}$ in
+    $\ket{\phi_N}$. For a single pair of operators this does not exclude an
+    overlap of $1/2$. We therefore average over $n$ separated pairs, of which
+    there are about $N/T$: the average fluctuates by $n^{-1/2}$, and two states
+    with a large overlap have expectations that differ by no more than their
+    fluctuations.
+
+    \emph{Expectations and overlap.} For Hermitian $Z$ and unit vectors
+    $\phi,\psi$, with $\sigma_\chi(Z)=\lVert(Z-\langle Z\rangle_\chi)\chi\rVert$,
+    \begin{align}
+        \lvert\braket{\phi}{\psi}\rvert\,
+        \bigl\lvert\langle Z\rangle_\phi-\langle Z\rangle_\psi\bigr\rvert
+         & \le\sigma_\phi(Z)+\sigma_\psi(Z),
+        \label{eq:ldp_expectation_overlap}
+    \end{align}
+    because
+    $(\langle Z\rangle_\phi-\langle Z\rangle_\psi)\braket{\phi}{\psi}
+        =\bra{\phi}(Z-\langle Z\rangle_\psi)\ket{\psi}
+        -\bra{\phi}(Z-\langle Z\rangle_\phi)\ket{\psi}$.
+
+    \emph{Separated pairs.} Take $\mathcal O,\mathcal O',c,K,s_0$ from
+    Lemma~\ref{thm:ldp_decaying_correlations}. The lemma gives
+    $s'\ge\max(s_0,2T+L+1)$ with $s'\le s_0+2T+L+2$ at which
+    (\ref{eq:ldp_decaying_correlations}) holds, provided $N\ge3s'$. Put
+    $\Delta=s'+L+2T\le(s_0+2L+4)(T+1)$, $n=\lfloor N/\Delta\rfloor$, and
+    $b_k=1+(k-1)\Delta$ for $k=1,\dots,n$. A suitable $B$ ensures that
+    $N\ge B(T+1)$ implies $N\ge3s'$ and $n\ge N/(2\Delta)$. With
+    $e=\bra{\phi_N}\mathcal O_1\ket{\phi_N}$ and
+    $e'=\bra{\phi_N}\mathcal O'_1\ket{\phi_N}$, let $\mathcal O^{(k)}$ be
+    $\mathcal O-e$ on the sites $b_k,\dots,b_k+L-1$ and $\mathcal O'^{(k)}$ be
+    $\mathcal O'-e'$ on the sites $b_k+s'-1,\dots,b_k+s'+L-2$. These operators have
+    norm at most $2$. By part~(1) of Lemma~\ref{lem:ldp_window_averages}, they have
+    zero expectation in $\ket{\phi_N}$, and
+    $\bra{\phi_N}\mathcal O^{(k)}\mathcal O'^{(k)}\ket{\phi_N}
+        =G_N(\mathcal O,\mathcal O';s')$.
+
+    \emph{Averages.} Let $\ket{\psi}$ be prepared in depth $T$ with
+    $\lvert\braket{\phi_N}{\psi}\rvert\ge1/2$. The windows of different pairs are
+    separated by at least $2T$ sites, so parts~(4) and~(5) of
+    Lemma~\ref{lem:ldp_window_averages} bound $\sigma_{\phi_N}(Z)$ and
+    $\sigma_\psi(Z)$ by a multiple of $n^{-1/2}$, both for
+    $Z=\frac1n\sum_k\epsilon_k\mathcal O^{(k)}$ with signs
+    $\epsilon_k\in\{\pm1\}$ and for
+    $Z=\frac1n\sum_k\mathcal O^{(k)}\mathcal O'^{(k)}$; the latter is Hermitian
+    because the two factors act on disjoint sites. Let
+    $x_k=\bra{\psi}\mathcal O^{(k)}\ket{\psi}\in\R$ and
+    $y_k=\bra{\psi}\mathcal O'^{(k)}\ket{\psi}$. For the first choice, with
+    $\epsilon_k=\operatorname{sign}x_k$, (\ref{eq:ldp_expectation_overlap}) gives
+    $\frac1n\sum_k\lvert x_k\rvert\le C_2n^{-1/2}$. For the second, the two factors
+    of a pair are more than $2T$ sites apart, so
+    $\bra{\psi}\mathcal O^{(k)}\mathcal O'^{(k)}\ket{\psi}=x_ky_k$ by
+    Theorem~\cite[``No connected correlations beyond the light cone'']{QICLean2026Blueprint}.
+    Since $\lvert y_k\rvert\le2$, the expectation of $Z$ in $\ket{\psi}$ is at most
+    $2C_2n^{-1/2}$ in modulus, while in $\ket{\phi_N}$ it is
+    $G_N(\mathcal O,\mathcal O';s')$. A second use of
+    (\ref{eq:ldp_expectation_overlap}), together with
+    (\ref{eq:ldp_decaying_correlations}) and $n\ge N/(2\Delta)$, gives
+    \begin{align}
+        c\,e^{-(s'-1)/\xi}
+         & \le\bigl\lvert G_N(\mathcal O,\mathcal O';s')\bigr\rvert
+        \le C_3\Bigl(\frac{\Delta}{N}\Bigr)^{1/2}.
+        \label{eq:ldp_depth_contradiction}
+    \end{align}
+
+    \emph{Conclusions.} Squaring (\ref{eq:ldp_depth_contradiction}) gives
     $N\le C_1\Delta\,e^{2(s'-1)/\xi}$, and
     $e^{2(s'-1)/\xi}\le e^{2(s_0+L+1)/\xi}e^{4T/\xi}$, which is (1). For (2),
     with $b=4/\xi$, the bound $T_N\le\log N/(2(b+1))$ for large $N$ gives
@@ -2152,6 +2055,18 @@ $A$ along $w$.
     $\ln N\le\ln(B+1)+\ln(T+1)$ otherwise gives
     $\ln N\le\lvert\ln C\rvert+\ln(B+1)+\ln(T+1)+4T/\xi$ in both cases;
     multiplying by $\xi/4$ yields (3).
+
+    The same argument with the overlap bound $1/2$ replaced by $\eta\in(0,1]$
+    multiplies $C_2$ and $C_3$ by at most a constant times $\eta^{-1}$, and shows
+    that $\lvert\braket{\phi_N}{\psi}\rvert\ge\eta$ requires
+    \begin{align}
+        T
+         & \ge\frac\xi4\bigl(\ln N-\ln\ln N\bigr)-\xi\ln\frac1\eta-C_A,
+        \label{eq:ldp_depth_constant}
+    \end{align}
+    with $C_A$ depending only on $A$. The constant $\xi/4$ in front of $\ln N$ is
+    implicit in the final inequality of the proof in \cite{Malz2024Preparation},
+    which compares $N/\ln N$ with a multiple of $e^{4T/\xi}$.
 \end{proof}
 
 \begin{lemma}[Reduction to the gauge]
@@ -2199,6 +2114,64 @@ $A$ along $w$.
     is injective by Lemmas~\ref{thm:cpsv_normal_eventually_injective}
     and~\ref{thm:gauge_invariance_normal}.
 \end{proof}
+
+\begin{theorem}[No preparation in depth $o(\log N)$]
+    \label{thm:ldp_depth_lower_bound}
+    \lean{MPSTensor.eventually_one_half_lt_infidelity_of_isNormal,
+        MPSTensor.eventually_one_half_lt_infidelity_of_isNormalTensor}
+    \leanok
+    \uses{def:qc_local_circuit,def:correlation_length}
+    Let $A$ be normal with correlation length $\xi>0$. Here
+    $\xi=-1/\log\lvert\lambda_2/\lambda_1\rvert$, where $\lambda_1$ is an
+    eigenvalue of $\E_A$ of largest modulus and $\lambda_2$ is an eigenvalue of
+    largest modulus among those different from $\lambda_1$; in the normalization
+    $\lambda_1=1$ this is Definition~\ref{def:correlation_length}. Let
+    $\ket{\phi_N}$ be the normalized vectors (\ref{eq:ldp_ti_mps}), and let
+    $\ket{\psi_N}$ be prepared in depth $T_N$ with $T_N=o(\log N)$. Then, as in
+    \cite[Theorem~1]{Malz2024Preparation}, there is $N_0$ such that
+    $\varepsilon(\phi_N,\psi_N)>1/2$ for all $N>N_0$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:ldp_depth_lower_bound_gauge, lem:ldp_normal_gauge_reduction}
+    By Lemma~\ref{lem:ldp_normal_gauge_reduction}, $A$ may be replaced by a tensor
+    in the gauge (\ref{eq:ldp_normal_gauge}). This changes $\ket{\phi_N}$ by a
+    phase, so $\varepsilon(\phi_N,\psi_N)$ is unchanged, and it divides the
+    eigenvalues of $\E_A$ by $\lambda_1$, so $\xi$ is unchanged. The assertion is
+    then part~(2) of Lemma~\ref{thm:ldp_depth_lower_bound_gauge}.
+\end{proof}
+%% The source proof applies Lemma 2, stated for injective A, to a normal A.
+%% Here the lemma is stated for normal A with observables on L sites, where
+%% the products of L matrices span M_D, so the argument runs at every N and
+%% not only at multiples of a blocking length. The window of K separations
+%% in the lemma moves the separation s' by at most K - 1 sites, which is
+%% absorbed into s' = o(log N); only constants change. The source proof
+%% (arXiv:2307.01696, Supplemental Material, proof of Theorem 1) takes a
+%% different route: it replaces phi_N by the blocked approximation of
+%% Lemma 1 at block length q ~ log N, traces out alternate blocks so that
+%% both states become products of k ~ N/(4q) factors, bounds the fidelity
+%% by (1 - delta)^(k/2), and bounds delta from below with Lemma 2 at the
+%% single separation s = 2T + 1, using the exact vanishing of the
+%% one-point functions. That vanishing is exact for the source's
+%% non-Hermitian observables, and the source's route is correct once the
+%% real inequality of Lemma 2 is read in modulus, the factor 1/2 is restored
+%% in the trace-distance step, s = 2T + 1 is replaced by a separation larger
+%% than 2T, and the lemma is applied on blocks where normal A spans the
+%% matrix algebra (see the comment after Theorem
+%% thm:ldp_decaying_correlations). The lemma above is stated for Hermitian
+%% observables, so the proof of Lemma thm:ldp_depth_lower_bound_gauge replaces the
+%% product-fidelity step by the
+%% concentration of averages of n ~ N/s' translated observables. Its
+%% constants give the depth bound T >= (xi/4)(ln N - ln ln N) - xi ln(1/eta)
+%% - C_A for overlap eta, recorded at the end of that proof; the same xi/4 is
+%% implicit in the source's final inequality N/ln N > C e^{4T/xi}. This
+%% concentration argument is not in the source. It is formalized for a
+%% tensor in the gauge (eq:ldp_normal_gauge) in that lemma, and the reduction
+%% to the gauge is Lemma lem:ldp_normal_gauge_reduction. The formal
+%% statement is given twice: for a tensor normal in the source's sense
+%% (irreducible, with the unique largest eigenvalue 1 of E_A), and for a
+%% tensor some blocking of which is injective, with the correlation length
+%% computed from lambda_2/lambda_1.
 
 %% The source's proof of Theorem 1 (arXiv:2307.01696, Supplemental Material)
 %% ends with the chain k > N/(5q) > N gamma/(10 xi log N) > (18/c_1^2)

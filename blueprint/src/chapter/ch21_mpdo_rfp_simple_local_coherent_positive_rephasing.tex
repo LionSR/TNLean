@@ -411,14 +411,11 @@
     $N\ge1$ and every cyclic sector assignment $k_1,\ldots,k_N$ with
     $k_{N+1}=k_1$,
     \begin{align}
-        0
-         & \leq
-        [Q_{k_1}\otimes\cdots\otimes Q_{k_N}]\,\tilde\sigma
-        [Q_{k_1}\otimes\cdots\otimes Q_{k_N}]
-        \notag                                      \\
-         & =\bigotimes_{n=1}^{N}\eta_{k_n,k_{n+1}}.
+        \bigotimes_{n=1}^{N}\eta_{k_n,k_{n+1}} & \geq0.
         \notag
     \end{align}
+    By Lemma~\ref{thm:mpdo_fixed_sector_cyclic_eta} this product is the
+    diagonal block of $\tilde\sigma$ at the sectors $(k_1,\ldots,k_N)$.
 \end{lemma}
 
 \begin{proof}
@@ -450,8 +447,8 @@
     $z_k^{-1}z_h\,\eta_{k,h}\geq0$ for all $k$ and $h$.
     Consequently, if the neighboring operators arise from the inverse-map
     physical-sector factorization of an injective MPDO and its nonzero
-    support is recurrent, the sector tensors admit a reciprocal rephasing
-    for which all neighboring operators are positive semidefinite. This
+    support is recurrent, the tensor admits a physical-sector factorization
+    all of whose neighboring operators are positive semidefinite. This
     factorization determines the positive commuting nearest-neighbor product
     structure of Proposition~C.8.
 

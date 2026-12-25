@@ -137,10 +137,10 @@ monomial lists at the gate occurrences to vary independently.
     \leanok
     For integers $r,b,n,d,u,s\ge0$ and reals $C_N,C_D,C_K,C_B,p$, set $t:=\max\{\lceil p\rceil,0\}$ and
     \begin{align}
-        C_S                   & := \max\{1,C_N\tbinom b2\},                                                          &
-        C_X                   & := C_K\bigl(64C_N^2(rC_B)^2+2\bigr)^r,                                               &
-        C_k                   & := 64C_S^2\bigl(C_B^{4b}C_D^4\bigr)^2+2, \notag                                        \\
-        C_{\mathrm{net}}      & := C_X^2+C_k > 0,                                                                    &
+        C_S                   & := \max\{1,C_N\tbinom b2\},
+        \qquad C_X := C_K\bigl(64C_N^2(rC_B)^2+2\bigr)^r, \notag \\
+        C_k                   & := 64C_S^2\bigl(C_B^{4b}C_D^4\bigr)^2+2,
+        \qquad C_{\mathrm{net}} := C_X^2+C_k > 0, \notag         \\
         \alpha_{\mathrm{net}} & := \max\{2(u+2r(n+s+t)),\,2(n+4bs+4d+t)\}, \label{eq:peps_sampled_network_constants}
     \end{align}
     with $\alpha_{\mathrm{net}}>0$ when $p>0$. The two arguments of $\alpha_{\mathrm{net}}$ bound the label-link dimension $|\Xi|^2\le(Km^r)^2$ and sample-link dimension $k$ ($Q/\sqrt k\le\epsilon/(8N)$, $Q=B^{4b}D^4$) in \cite{OpenAI2026PolynomialPEPS}, \texttt{04-compression.tex}, lines 61--67, 343--344, 552--557, and 565--585.
