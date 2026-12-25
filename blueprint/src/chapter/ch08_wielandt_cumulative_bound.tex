@@ -690,6 +690,25 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     This follows from Lemma~\ref{thm:wielandt_case3_one_step_span}.
 \end{proof}
 
+\begin{corollary}[A Hermitian matrix in a normal tensor]%
+    \label{cor:wielandt_hermitian_letter}
+    \lean{MPSTensor.iIndex_le_sq_of_isHermitian}
+    \leanok
+    \uses{def:normal,def:wielandt_i_index}
+    Let $A$ be a normal MPS tensor with bond dimension $D\ge1$. If one of the
+    matrices $A_i$ is Hermitian and nonzero, then $\iota(A)\le D^2$. This is
+    the case treated in \cite[lines~2134--2143]{PerezGarcia2007Matrix}, where two
+    sites are blocked first; the argument there needs all matrices to be
+    Hermitian \cite{gap:pgvwc07_printed_statements}.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{cor:wielandt_case3_one_step_index}
+    A nonzero Hermitian matrix has a nonzero eigenvalue, so
+    Corollary~\ref{cor:wielandt_case3_one_step_index} applies.
+\end{proof}
+
 \begin{theorem}[Wielandt's inequality --- general bound]%
     \label{thm:wielandt_general}
     \lean{MPSTensor.iIndex_le_general_of_isNormal}
@@ -849,14 +868,16 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     \label{thm:generic_injectivity_length}
     \lean{MPSTensor.exists_mvPolynomial_isNBlkInjective,
         MPSTensor.exists_mvPolynomial_isNBlkInjective_of_le_pow,
-        MPSTensor.exists_mvPolynomial_isNBlkInjective_clog}
+        MPSTensor.exists_mvPolynomial_isNBlkInjective_clog,
+        MPSTensor.exists_mvPolynomial_isNBlkInjective_log}
     \leanok
     If the words of length $N$ in one tensor span $\MN{D}$, there is a nonzero polynomial $p$ in the
     $dD^2$ entries such that they do so for every tensor $A$ with $p(A)\ne0$. This holds for
     $N=2k$ if $d\ge2q$ and $D\le q^k$. In particular, for $d\ge4$ a generic tensor is injective
-    after blocking $2\lceil\log_2D\rceil$ sites. This is the length $O(\log D)$ of
-    \cite[Section~IV.A]{Schuch2011Phases} and \cite[Section~II]{Schuch2010PEPS} for $d\ge4$
-    \cite{gap:spc11_generic_injectivity_length}.
+    after blocking $2\lceil\log_2D\rceil$ sites. For every $d\ge2$ and $D\ge1$ it is injective after
+    blocking $5\lfloor\log_2D\rfloor+2$ sites. This is the length $O(\log D)$ of
+    \cite[Section~IV.A]{Schuch2011Phases}. The length $2\log_dD$ of
+    \cite[Section~II]{Schuch2010PEPS} is not proved \cite{gap:spc11_generic_injectivity_length}.
 \end{theorem}
 \begin{proof}\leanok
     Let the words of length $N$ in $A_0$ span $\MN{D}$, and choose
@@ -868,6 +889,17 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     $A_0$ consist of the $S_i$, the $S_i^T$ and zeros. A word $w$ of length $k$ has a value $v(w)<q^k$
     in base $q$, and $S_w\ket x=\ket{q^kx+v(w)}$. Since $D\le q^k$, only $x=0$ contributes to
     $S_wS_{w'}^T=\ket{v(w)}\bra{v(w')}$, and every number below $D$ is such a value.
+
+    For $d\ge2$ and $D\ge2$ let $K=2^k\le D<2K$ and $r=D-K$. Let $g$ be the bijection of
+    $\{0,\ldots,K-1\}$ with $g(x)=2x+1$ for $2x<K$ and $g(x)=2x-K$ otherwise. The first matrix of
+    $A_0$ maps $\ket x$ to $\ket{2x}$ if $2x<K$ and to $0$ otherwise. The second maps $\ket x$ to
+    $\ket{K+x}$ for $x<r$, to $\ket{g(x)}$ for $r\le x<K$, and $\ket{K+x}$ to $\ket{g(x)}$. The
+    other matrices are zero. Both matrices are partial injections of the basis, and so are their
+    words. The first matrix to the power $k$ is $\ket0\bra0$. Following the binary digits, each
+    $\ket y$ is reached from $\ket0$ in at most $2k+1$ steps. Doubling modulo $K$ leads from each
+    $\ket x$ to $\ket0$ in at most $2k+1$ steps. The first matrix fixes $\ket0$, so both numbers of
+    steps can be made equal to $2k+1$. Hence $\ket y\bra x$ is a word of length
+    $(2k+1)+k+(2k+1)=5k+2$. For $D=1$ the assertion is clear.
 \end{proof}
 
 \begin{theorem}[A generic tensor is normal]
@@ -883,10 +915,9 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     and has no Jordan block \cite[Section~II.D]{Cirac2021Matrix}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:generic_injectivity_length,thm:cyclic_wielandt_index,thm:normal_irreducible_tensor}
-    There is a normal tensor $A_0$ with two matrices, for instance the cyclic one; the other
-    matrices are set to zero. Apply the first part of
-    Theorem~\ref{thm:generic_injectivity_length} to $A_0$.
+    \uses{thm:generic_injectivity_length,thm:normal_irreducible_tensor}
+    By Theorem~\ref{thm:generic_injectivity_length} a generic tensor is injective on blocks of
+    $5\lfloor\log_2D\rfloor+2$ sites, so it is normal.
 
     Let $A$ be normal. Its transfer map $E$ is irreducible, so $E(R)=rR$ and $E^*(L)=rL$ for
     positive definite $R,L$, with one $r>0$, and the eigenspace at $r$ is $\C R$. If

@@ -51,7 +51,7 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | 347–353 | Lieb–Schultz–Mattis theorem in two dimensions from the symmetries of PEPS | missing | |
 | 440–444 | translation-invariant description of a translation-invariant state | proved | `MPSTensor.exists_pgvwc07_site_independent_tensor` |
 | 523–554 | pseudo-inverse; restriction to the physical support | proved | `exists_physicalSupport_isometry_section` |
-| 572–577 | blocks of more than \(2\log_dD\) sites are typically injective | narrower | `MPSTensor.exists_mvPolynomial_isNBlkInjective_clog`: \(2\lceil\log_2D\rceil\) sites, for \(d\ge4\) |
+| 572–577 | blocks of more than \(2\log_dD\) sites are typically injective | narrower | `MPSTensor.exists_mvPolynomial_isNBlkInjective_clog`: \(2\lceil\log_2D\rceil\) sites, for \(d\ge4\); `MPSTensor.exists_mvPolynomial_isNBlkInjective_log`: \(5\lfloor\log_2D\rfloor+2\) sites, for \(d\ge2\) |
 | 581–588 | block-diagonal form of the remaining tensors | proved | `MPS/CanonicalForm/` |
 | 627–635 | injectivity is stable under concatenation | proved | `IsGInjective.mpsSiteMap_concatTensor`, trivial group |
 | 657–679 | reduced states of an injective state have full rank on \(\mathcal S_k\) | proved | `MPSTensor.range_reducedPureBlockState_of_isInjective` |

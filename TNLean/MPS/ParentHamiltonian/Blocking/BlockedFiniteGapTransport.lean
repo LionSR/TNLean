@@ -26,7 +26,8 @@ interaction by taking its complete open Hamiltonian on \(KL\) sites and
 regrouping the configurations into \(K\) sites of size \(L\). Provided
 \(R+L\leq KL+1\), the coarse open sum on \(N\geq K\) sites contains
 all original windows on \(NL\) sites, with multiplicity at most
-\(KL+1-R\). A coarse gap above the kernel therefore gives an original gap above the
+\(\lfloor (KL-R)/L\rfloor+1\). A coarse gap above the kernel therefore gives an
+original gap above the
 kernel, divided by that multiplicity: every nonzero eigenvalue is bounded below.
 
 The generic finite-volume comparison requires no tensor or state data.
@@ -54,7 +55,7 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {R L K N : ℕ} [NeZero L]
 
 /-- A coarse open-chain gap transfers to the original volume of length
-\(NL\), with divisor \(KL+1-R\). The kernels coincide by the
+\(NL\), with divisor \(\lfloor (KL-R)/L\rfloor+1\). The kernels coincide by the
 positive window comparison. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Section 3, equations (3.12)--(3.14). -/
 theorem hamiltonian_chainTranslates_gap_of_blocked_gap
@@ -63,16 +64,15 @@ theorem hamiltonian_chainTranslates_gap_of_blocked_gap
     {γ : ℝ}
     (hGap : HasGapAboveKernel
       ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) γ) :
-    HasGapAboveKernel ((chainTranslates R (N * L) h).hamiltonian) (γ / (K * L + 1 - R : ℕ)) := by
+    HasGapAboveKernel ((chainTranslates R (N * L) h).hamiltonian)
+      (γ / ((K * L - R) / L + 1 : ℕ)) := by
   obtain ⟨hLower, hUpper⟩ :=
     toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
   have hQ := Matrix.isPositive_toEuclideanLin_iff.mpr
     (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L))
   have hP := LinearMap.nonneg_iff_isPositive.mp
     ((LinearMap.nonneg_iff_isPositive.mpr hQ).trans hLower)
-  have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
-    have hL := NeZero.pos L
-    exact_mod_cast (show 0 < K * L + 1 - R by omega)
+  have hM : 0 < (((K * L - R) / L + 1 : ℕ) : ℝ) := by positivity
   have hGap' : HasGapAboveKernel
     (Matrix.reindex (Kraus.blockConfigEquiv α N L) (Kraus.blockConfigEquiv α N L)
       ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) γ := fun μ hμ ↦
@@ -82,7 +82,7 @@ theorem hamiltonian_chainTranslates_gap_of_blocked_gap
     zero_lt_one hM hM
     (by simpa only [Complex.ofReal_one, one_smul, Complex.ofReal_natCast] using hUpper)
     (smul_le_smul_of_nonneg_left hLower
-      (show (0 : ℂ) ≤ ((K * L + 1 - R : ℕ) : ℝ) by exact_mod_cast hM.le)) hGap'
+      (show (0 : ℂ) ≤ (((K * L - R) / L + 1 : ℕ) : ℝ) by exact_mod_cast hM.le)) hGap'
   simpa only [one_mul] using hTransfer
 
 variable {b D : ℕ} {E : Fin b → ℕ} [∀ j, NeZero (E j)]
@@ -112,15 +112,13 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
     hDistinct (blockedInteractionMatrix h L K)
     (blockedInteractionMatrix_posSemidef h hh L K)
     (hker'.mono fun N hN => hN.trans (congrArg (Submodule.map _) (hJoint N)))
-  have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
-    have hL := NeZero.pos L
-    exact_mod_cast (show 0 < K * L + 1 - R by omega)
+  have hM : 0 < (((K * L - R) / L + 1 : ℕ) : ℝ) := by positivity
   refine Nat.exists_pos_forall_of_eventually
     (P := fun N δ ↦ HasGapAboveKernel ((chainTranslates R (N * L) h).hamiltonian) δ)
     (fun N δ ε hle hgap ↦ ManyBody.forall_hasEigenvalue_mono hle hgap)
     (fun N ↦ ManyBody.exists_pos_forall_hasEigenvalue
       (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L)))
-    (M := K) (δ := γ / (K * L + 1 - R : ℕ)) (div_pos hγ hM) ?_
+    (M := K) (δ := γ / ((K * L - R) / L + 1 : ℕ)) (div_pos hγ hM) ?_
   intro N hKN
   exact hamiltonian_chainTranslates_gap_of_blocked_gap h hh hKN hcover (hGap N)
 

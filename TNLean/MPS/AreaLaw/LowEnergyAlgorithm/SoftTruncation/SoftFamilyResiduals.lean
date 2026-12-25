@@ -120,7 +120,7 @@ private theorem centered_hamiltonian_eq {L q k1 k2 k3 k4 : ℕ} (h12 : k1 ≤ k2
   intro k
   obtain ⟨-, -, -, -, -, -, -, hsum⟩ :=
     ManyBody.BondInteraction.five_region_original_bond_data L q k1 k2 k3 k4 h12 h23 h34 h4L Φ h0 h1
-  dsimp only [ManyBody.Interaction.partialHamiltonian]
+  dsimp only [ManyBody.LocalInteraction.partialHamiltonian]
   rw [hsum, Finset.sum_sub_distrib]
   push_cast
   rw [Finset.sum_smul]
@@ -196,7 +196,7 @@ theorem exists_five_region_soft_structure {L q k1 k2 k3 k4 : ℕ}
   change (B + (D : ℂ) • 1).PosSemidef at hBpos
   have hGshift : (G + (D : ℂ) • 1).PosSemidef := by
     convert hBpos.add hY using 1
-    dsimp only [G, Y, ManyBody.Interaction.partialHamiltonian]
+    dsimp only [G, Y, ManyBody.LocalInteraction.partialHamiltonian]
     abel
   have hGH : G ≤ H := by
     rw [hHY]

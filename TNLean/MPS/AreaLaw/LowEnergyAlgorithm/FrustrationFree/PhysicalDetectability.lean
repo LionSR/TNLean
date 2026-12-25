@@ -282,7 +282,7 @@ theorem physicalParityProduct_partition
     funext k
     by_cases hk : k < L - 1
     · by_cases hsk : s ⟨k, hk⟩ <;>
-        simp only [parityTerm, t, dite_eq_left hk, ManyBody.Interaction.restrict_term, hsk,
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.LocalInteraction.restrict_term, hsk,
           ite_true, ite_false, map_zero, ite_self]
     · simp only [parityTerm, dite_eq_right hk, ite_self]
   have hv : (fun k ↦ if t k then 0 else parityTerm Φ p k) =
@@ -290,7 +290,7 @@ theorem physicalParityProduct_partition
     funext k
     by_cases hk : k < L - 1
     · by_cases hsk : s ⟨k, hk⟩ <;>
-        simp only [parityTerm, t, dite_eq_left hk, ManyBody.Interaction.restrict_term, hsk,
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.LocalInteraction.restrict_term, hsk,
           ite_true, ite_false, not_true, not_false_iff, map_zero, ite_self]
     · simp only [parityTerm, dite_eq_right hk, ite_self]
   simpa only [physicalParityProduct, hu, hv] using heq

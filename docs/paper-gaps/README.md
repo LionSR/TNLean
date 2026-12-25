@@ -18,10 +18,12 @@ notes, are in the QICLean repository and are published at
 ## Pérez-García, Verstraete, Wolf, Cirac, *Matrix product state representations*, arXiv:quant-ph/0608197
 
 - [`pgvwc07_direct_sum_input`](pgvwc07_direct_sum_input.tex) (local correction, resolved): The Direct-Sum Input from the Older MPS Representation Paper
+- [`pgvwc07_ground_state_dichotomy`](pgvwc07_ground_state_dichotomy.tex) (false source, resolved): The Bond Dimension of Frustration-Free Ground States Without Uniqueness
 - [`pgvwc07_half_chain_spectrum_conventions`](pgvwc07_half_chain_spectrum_conventions.tex) (scope restriction, resolved): Half-Chain Spectrum: Canonical Orientation, Normalization, and Decay
 - [`pgvwc07_intertwiner_chain_off_by_one`](pgvwc07_intertwiner_chain_off_by_one.tex) (local correction, resolved): The Intertwiner Count in the Quadratic Reconstruction Argument
 - [`pgvwc07_open_parent_domain`](pgvwc07_open_parent_domain.tex) (local correction, resolved): The Domain of the Varying-Bond Open Parent Theorem
 - [`pgvwc07_periodic_decomposition_scope`](pgvwc07_periodic_decomposition_scope.tex) (scope restriction, resolved): Scope of the Formal Periodic Decomposition Relative to PGVWC07
+- [`pgvwc07_printed_statements`](pgvwc07_printed_statements.tex) (local correction, resolved): Four Printed Statements of the Matrix Product State Representations Paper
 - [`pgvwc07_quadratic_reconstruction_phase`](pgvwc07_quadratic_reconstruction_phase.tex) (false source, resolved): Global Phase Freedom in the PGVWC07 Quadratic Reconstruction System
 - [`pgvwc07_sequential_no_ancilla_two_sites`](pgvwc07_sequential_no_ancilla_two_sites.tex) (local correction, resolved): Sequential Generation Without an Ancilla Needs Two Sites
 - [`pgvwc07_sequential_with_ancilla_positive_length`](pgvwc07_sequential_with_ancilla_positive_length.tex) (local correction, resolved): Sequential Generation With an Ancilla: Nonempty Chains and Ancillas
@@ -95,6 +97,7 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_block_diagonal_parent_ground_space`](cpgsv21_block_diagonal_parent_ground_space.tex) (open gap, resolved): Block-Diagonal Boundary Conditions in the Degenerate Parent-Hamiltonian Ground Space
 - [`cpgsv21_block_parent_interaction_range`](cpgsv21_block_parent_interaction_range.tex) (scope restriction, resolved): The Interaction Range in the Block-Injective Parent-Hamiltonian Gap
 - [`cpgsv21_boundary_partial_isometry`](cpgsv21_boundary_partial_isometry.tex) (local correction, resolved): The Boundary Isometry of a PEPS Region Is a Partial Isometry
+- [`cpgsv21_commuting_parent_local_order`](cpgsv21_commuting_parent_local_order.tex) (false source, resolved): Commuting Parent Hamiltonians and Local Topological Order
 - [`cpgsv21_correlator_diagonalizable_expansion`](cpgsv21_correlator_diagonalizable_expansion.tex) (false source, resolved): Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21
 - [`cpgsv21_ghz_type_peps_injectivity`](cpgsv21_ghz_type_peps_injectivity.tex) (local correction, resolved): Injectivity of the Blocks of a GHZ-Type PEPS
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
@@ -173,6 +176,7 @@ notes, are in the QICLean repository and are published at
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction
+- [`spc11_critical_isometric_peps`](spc11_critical_isometric_peps.tex) (false source, open): Critical Integer Multiplicities in the Bare Isometric PEPS
 - [`spc11_unequal_multiplicity_parent_commutation`](spc11_unequal_multiplicity_parent_commutation.tex) (false source, resolved): Unequal Multiplicities and Commuting Parent Hamiltonians in Schuch–Pérez-García–Cirac
 - [`spc11_uniform_gap_injective_scope`](spc11_uniform_gap_injective_scope.tex) (scope restriction, resolved): Uniform Parent-Hamiltonian Gaps for Compact Normal Families
 
@@ -315,6 +319,8 @@ notes, are in the QICLean repository and are published at
 
 - [`bn12_pvbs_periodic_gap`](bn12_pvbs_periodic_gap.tex) (scope restriction, resolved): PVBS Periodic, Open-Chain, and Multi-Species Spectral Gaps
 - [`knabe88_finite_range_coefficient`](knabe88_finite_range_coefficient.tex) (clarification, resolved): Finite-Range Knabe Coefficients for Cyclic and Open Chains
+- [`nachtergaele96_critical_trial_energy`](nachtergaele96_critical_trial_energy.tex) (false source, resolved): The Trial Energy in the Critical Valence-Bond Model
+- [`nachtergaele96_helical_states`](nachtergaele96_helical_states.tex) (false source, resolved): Correlations and String Order of the Helical AKLT States
 - [`nachtergaele96_infinite_volume_ground_projection`](nachtergaele96_infinite_volume_ground_projection.tex) (open gap, resolved): Ground-Space Subtraction in the Infinite-Volume Gap Argument
 - [`nachtergaele96_reflection_criterion`](nachtergaele96_reflection_criterion.tex) (false source, resolved): Reflection-Invariant Finitely Correlated States: a Sign and a Non-Unitary Matrix
 

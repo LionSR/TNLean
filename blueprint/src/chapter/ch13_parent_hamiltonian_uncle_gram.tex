@@ -136,10 +136,8 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
     \lean{MPSTensor.uncleWallNormSlope_nonneg,
         MPSTensor.uncleWallNormSlope_of_seed_eq_zero,
         MPSTensor.uncleWallNormSlope_pos_of_seed_eq_zero,
-        MPSTensor.uncleWallSeed_smul_of_annihilator,
-        MPSTensor.exists_uncleWall_adjoint_annihilator,
-        MPSTensor.exists_uncleWallNormSlope_pos,
-        MPSTensor.exists_uncleWallNormSlope_pos_of_injective_perturbation}
+        MPSTensor.uncleWallSeedLinear,
+        MPSTensor.exists_uncleWallNormSlope_pos}
     \leanok
     \uses{thm:uncle_wall_gram_linear_limit}
     Under the hypotheses of Lemma~\ref{thm:uncle_wall_gram_linear_limit}, if
@@ -149,10 +147,8 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
     \begin{align}
         \kappa_R=c_0=\operatorname{tr}\!\left(\rho\sum_iR_iR_i^*\right)>0.
     \end{align}
-    When the physical dimension $d$ exceeds $b^2$ and both bond dimensions
-    are positive, there exists such a nonzero wall with $C=0$. The
-    dimension condition follows, in particular, from the full
-    perturbation span condition on matrices of size $a+b$.
+    When the physical dimension $d$ is at least two and both bond dimensions
+    are positive, there exists such a nonzero wall with $C=0$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -162,10 +158,9 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
     nonzero positive semidefinite one-site Gram matrix, whose pairing
     with a positive definite density is strictly positive.
 
-    There is a nonzero physical coefficient vector $c$ with
-    $\sum_i c_iB_i^*=0$ when $d>b^2$. For any nonzero rectangular matrix
-    $M$, set $R_i=c_iM$. Its seed is zero and its Gram weight is positive.
-    Full perturbation span implies $d\ge(a+b)^2>b^2$ when $a>0$.
+    The equation $C=\sum_iR_iB_i^*=0$ is a homogeneous linear system of $ab$
+    equations for the $dab$ entries of $R$, so it has a nonzero solution when
+    $d\ge2$.
 \end{proof}
 
 
@@ -185,8 +180,8 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
     \leanok
     \uses{lem:uncle_wall_gram_positive_witness,thm:uncle_wall_gram_linear_limit}
     Fix positive bond dimensions, the unital right block, a faithful
-    stationary left density, and strict mixed-transfer damping. Suppose
-    that a full perturbation span is possible for these diagonal blocks.
+    stationary left density, strict mixed-transfer damping, and physical
+    dimension $d\ge2$.
     As a function of the wall $R$, the limiting coefficient
     $\kappa_R$ is a nonnegative real quadratic form. Its zero set is its
     radical, a proper real linear subspace of the wall space. Thus positive
@@ -218,8 +213,7 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
 
 \begin{lemma}[Simultaneous positivity for a pair of walls]
     \label{cor:uncle_wall_gram_pair_generic_positive}
-    \lean{MPSTensor.uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt,
-        MPSTensor.uncleWallNormSlope_pair_ae_pos}
+    \lean{MPSTensor.uncleWallNormSlope_pair_ae_pos}
     \leanok
     \uses{thm:uncle_wall_gram_generic_positive,lem:uncle_mixed_damping_from_span}
     Suppose both diagonal blocks have positive bond dimensions, unital
@@ -231,8 +225,7 @@ The other wall follows by exchanging $A,B$ and replacing $R$ by $L$.
 \begin{proof}
     \leanok
     Full perturbation span implies strict mixed damping by
-    Lemma~\ref{lem:uncle_mixed_damping_from_span}, and that the physical
-    dimension exceeds each separate block's matrix dimension. The two
+    Lemma~\ref{lem:uncle_mixed_damping_from_span}, and $d\ge(a+b)^2\ge4$. The two
     zero-slope radicals are therefore proper. Inside the pair space the
     exceptional set is the union of the first radical times the whole second
     wall space, and the whole first wall space times the second radical. These

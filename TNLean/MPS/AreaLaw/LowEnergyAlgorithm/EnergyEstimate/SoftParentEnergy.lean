@@ -180,8 +180,8 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
   let Cross := Finset.univ.filter
     (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({l, u, v, r} : Finset ℕ))
   let Y := Ψ.partialHamiltonian Cross
-  have hp0 (i) : 0 ≤ Ψ.term i := ManyBody.Interaction.restrict_term_nonneg (h0 i)
-  have hp1 (i) : Ψ.term i ≤ 1 := ManyBody.Interaction.restrict_term_le_one (h1 i)
+  have hp0 (i) : 0 ≤ Ψ.term i := ManyBody.LocalInteraction.restrict_term_nonneg (h0 i)
+  have hp1 (i) : Ψ.term i ≤ 1 := ManyBody.LocalInteraction.restrict_term_le_one (h1 i)
   with_reducible_and_instances
     obtain ⟨hCross, e, x, z, E, hx, hxe, he, hz, hHz, hE, hE0, hEC,
         _hH, _bH, _aH, _hEigH, hfamily⟩ :=
@@ -190,7 +190,7 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
     ManyBody.BondInteraction.five_region_original_bond_data L q l u v r hlu huv hvr hrL Ψ hp0 hp1
   have he0 (j : Fin 5) : 0 ≤ e j :=
     (hA j).1.nonneg_of_normalized_eigenvector (e j) x (hxe j) hx
-  have hP : Ψ.hamiltonian = P := ManyBody.Interaction.hamiltonian_restrict Φ _
+  have hP : Ψ.hamiltonian = P := ManyBody.LocalInteraction.hamiltonian_restrict Φ _
   have hsum : P = (∑ j, A j) + Y := hP.symm.trans hsum0
   let s := ∑ j, e j
   let C := P - (s : ℂ) • 1
@@ -247,10 +247,10 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
   have hmu10 : -10 ≤ mu := by
     simpa only [S, Finset.card_singleton, Nat.cast_one, mul_one] using hmuD
   refine ⟨mu, w, hB, hBpos, hBC, hw, hBw, hBlow, hmu10, hmuE, ?_, ?_⟩
-  · have hA0 : A 0 = 0 := ManyBody.Interaction.partialHamiltonian_restrict_eq_zero
+  · have hA0 : A 0 = 0 := ManyBody.LocalInteraction.partialHamiltonian_restrict_eq_zero
       (s := Finset.univ.filter fun i : Fin (L - 1) ↦ 0 ≤ i.val ∧ i.val + 1 < l)
       fun i hi ↦ by have := (Finset.mem_filter.mp hi).2; omega
-    have hA4 : A 4 = 0 := ManyBody.Interaction.partialHamiltonian_restrict_eq_zero
+    have hA4 : A 4 = 0 := ManyBody.LocalInteraction.partialHamiltonian_restrict_eq_zero
       (s := Finset.univ.filter fun i : Fin (L - 1) ↦ r ≤ i.val ∧ i.val + 1 < L)
       fun i hi ↦ by have := (Finset.mem_filter.mp hi).2; omega
     have hcard1 : (I 1).card ≤ 2 * ell :=
@@ -414,7 +414,7 @@ theorem exists_native_soft_parent_energy_bound {L q l u v r ell : ℕ}
   let A := fun j : Fin 5 ↦ Ψ.partialHamiltonian (I j)
   obtain ⟨e, x, z, E, hx, hxe, he, _he0, hz, hHz, hE, _hE0, _hE4, hfamily⟩ :=
     exists_soft_parent_structure hq hlu huv hvr hrL hleft hright Φ h0 h1
-  have hAM : A 2 = M := ManyBody.Interaction.partialHamiltonian_restrict_of_forall
+  have hAM : A 2 = M := ManyBody.LocalInteraction.partialHamiltonian_restrict_of_forall
     (s := Finset.univ.filter fun i : Fin (L - 1) ↦ u ≤ i.val ∧ i.val + 1 < v)
     fun i hi ↦ by have := (Finset.mem_filter.mp hi).2; omega
   let s := ∑ j, e j
