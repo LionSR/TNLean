@@ -325,13 +325,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_corner_reference_mixing
       (fun j => hρsupp N _) (hρtr N 0) (hρsupp N 0)
       (show 0 ≤ δ by positivity) hblock hwhole'
     have hsqrt : Real.sqrt δ = Real.sqrt K * Real.exp (-((r / 2) * q)) := by
-      dsimp [δ]
-      rw [Real.sqrt_mul hK.le]
-      congr 1
-      apply (Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity)).2
-      rw [← Real.exp_add]
-      congr 1
-      ring
+      rw [Real.sqrt_mul hK.le, ← Real.exp_half]; ring_nf
     rw [hsqrt] at herr
     refine herr.trans ?_
     simp only [pow_one, Nat.cast_add, Nat.cast_one]

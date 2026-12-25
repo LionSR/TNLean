@@ -364,13 +364,7 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
   let δ : ℝ := K * Real.exp (-(r * q))
   have hδ : 0 ≤ δ := by positivity
   have hsqrtδ : Real.sqrt δ = Real.sqrt K * Real.exp (-((r / 2) * q)) := by
-    dsimp [δ]
-    rw [Real.sqrt_mul hK.le]
-    congr 1
-    apply (Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity)).2
-    rw [← Real.exp_add]
-    congr 1
-    ring
+    rw [Real.sqrt_mul hK.le, ← Real.exp_half]; ring_nf
   have hle_δ {n : ℕ} (hn : q ≤ n) : K * Real.exp (-(r * n)) ≤ δ :=
     mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
       (neg_le_neg (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hn) hr.le))) hK.le
