@@ -2628,6 +2628,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \lean{ManyBody.Interaction.hasGapAboveKernel_translationInvariant_of_chainTranslates,
         ManyBody.Interaction.exists_hasGapAboveKernel_translationInvariant_of_chainTranslates,
         ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor,
+        ManyBody.Interaction.re_inner_cyclicWindowSum_translationInvariant_ge_of_chainTranslates,
         ManyBody.Interaction.isStarProjection_translationInvariant_term}
     \leanok
     \uses{thm:finite_range_cyclic_knabe}
@@ -2674,6 +2675,102 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     Lemma~\ref{thm:parent_hamiltonian_eventual_gap}. For $R=2$ put $m=n-1\geq2$: the open chain has
     $m+R-1=n$ sites, and $(R-1)^2<m\gamma$ is $\gamma>1/(n-1)$. As $H_N$ is
     positive with a nonzero kernel, its ground energy is zero.
+\end{proof}
+
+\begin{lemma}[Improved cyclic Knabe inequality]
+    \label{lem:improved_cyclic_knabe}
+    \lean{ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_improved_knabe}
+    \leanok
+    Let $M\geq2$ and $N\geq2M$, and let $h_i$, $i\in\mathbb Z/N\mathbb Z$, be
+    orthogonal projections on a finite-dimensional Hilbert space such that $h_i$
+    and $h_j$ commute whenever $j\notin\{i-1,i,i+1\}$. Let $H=\sum_ih_i$ and
+    $A_s=\sum_{j=0}^{M-1}h_{s+j}$. If every nonzero eigenvalue of every $A_s$ is at
+    least $\gamma>0$, then
+    \begin{align}
+        H^2 & \geq\frac{5}{(M-1)(M+3)}
+        \left(\frac{(M+1)(M+2)}{6}\gamma-1\right)H.
+        \label{eq:improved_cyclic_knabe}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Let $c_j=(j+1)(M-j)$ for $0\leq j<M$, let $B_s=\sum_jc_jh_{s+j}$, and let
+    $q(x)=\sum_{j=0}^{M-1-x}c_jc_{j+x}$. Put $c=(M+1)(M+2)/6$. Then
+    \begin{align}
+        \sum_jc_j & =Mc,
+        \qquad q(0)-q(1)=Mc,
+        \qquad q(1)=\frac{(M-1)(M+3)}{5}\,Mc,
+        \notag
+    \end{align}
+    and $q(x+1)\leq q(x)$: with $L=M-1-x$, the difference $q(x)-q(x+1)$ equals
+    $(L+1)(L+2)\bigl(L+3+3x^2+x(2L+6)\bigr)/6$.
+
+    Let $v$ be a vector and $u$ its component orthogonal to $\ker A_s$. The
+    operator $B_s$ vanishes on $\ker A_s$, because a vector annihilated by a sum of
+    projections is annihilated by each of them. Hence
+    $\langle B_sv,u\rangle=\langle B_sv,v\rangle$, while
+    $\gamma\|u\|^2\leq\langle A_sv,v\rangle$. For $t=\gamma c$ the inequality
+    $\|B_sv-tu\|^2\geq0$ gives
+    \begin{align}
+        \|B_sv\|^2 & \geq2\gamma c\langle B_sv,v\rangle
+        -\gamma c^2\langle A_sv,v\rangle.
+        \notag
+    \end{align}
+    Since $\sum_sB_s=McH$ and $\sum_sA_s=MH$, summation over $s$ yields
+    $\sum_sB_s^2\geq\gamma Mc^2H$.
+
+    On the other hand, let $Q_e=\sum_i(h_ih_{i+e}+h_ih_{i-e})$. Then
+    $\sum_sB_s^2=q(0)H+\sum_{e=1}^{M-1}q(e)Q_e$, and $Q_e\geq0$ for
+    $2\leq e\leq M-1$, because the factors commute. As $q(e)\leq q(1)$ for $e\geq1$
+    and $H+\sum_{e=1}^{M-1}Q_e\leq H^2$ for $N\geq2M$,
+    \begin{align}
+        \gamma Mc^2H\leq\sum_sB_s^2
+         & \leq\bigl(q(0)-q(1)\bigr)H+q(1)H^2.
+        \notag
+    \end{align}
+    Division by $Mc$ gives~(\ref{eq:improved_cyclic_knabe}).
+\end{proof}
+
+\begin{theorem}[The improved Knabe bound]
+    \label{thm:improved_knabe_gap}
+    \lean{ManyBody.Interaction.hasGapAboveKernel_translationInvariant_of_gosset_mozgunov,
+        ManyBody.Interaction.exists_isGapped_translationInvariant_of_six_div_lt}
+    \leanok
+    \uses{thm:translation_invariant_knabe_gap}
+    Let $P$ be an orthogonal projection on two neighbouring sites of an arbitrary
+    finite-dimensional local space, let $H_N$ be the sum of its translates on the
+    ring of $N$ sites, and let every nonzero eigenvalue of the sum
+    $H^{\mathrm{open}}_n$ of its translates on the open chain of $n>2$ sites be at
+    least $\gamma$.
+    \begin{enumerate}
+        \item For every $N\geq2(n-1)$, every nonzero eigenvalue of $H_N$ is at least
+              \begin{align}
+                  \frac56\,\frac{n^2+n}{n^2-4}
+                  \left(\gamma-\frac{6}{n(n+1)}\right).
+                  \label{eq:improved_knabe_gap}
+              \end{align}
+        \item If $\gamma>6/(n(n+1))$ and $H_N$ has a nonzero kernel for every
+              $N\geq2$, then the Hamiltonians $H_N$ with $N\geq2$ have ground energy
+              zero and a spectral gap bounded below by one positive constant.
+    \end{enumerate}
+    This is the bound of~\cite{Gosset2016Local}, stated there for $N>2n$, and the
+    improvement of Knabe's criterion quoted in
+    \cite[lines~2194--2197]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:improved_cyclic_knabe, thm:translation_invariant_knabe_gap,
+        thm:parent_hamiltonian_eventual_gap}
+    If (\ref{eq:improved_knabe_gap}) is not positive, the first statement holds
+    because $H_N\geq0$. Otherwise $\gamma>0$. With $M=n-1$, the sum of $M$
+    consecutive translates is $H^{\mathrm{open}}_n$ tensored with the identity, as
+    in Theorem~\ref{thm:translation_invariant_knabe_gap}, and
+    Lemma~\ref{lem:improved_cyclic_knabe} applies. Its coefficient
+    is~(\ref{eq:improved_knabe_gap}), since $(M-1)(M+3)=n^2-4$ and
+    $(M+1)(M+2)=n^2+n$. The second statement follows by
+    Lemma~\ref{thm:parent_hamiltonian_eventual_gap}.
 \end{proof}
 
 \begin{lemma}[Periodic finite-range gap from one open active volume]

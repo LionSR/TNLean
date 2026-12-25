@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.Algebra.HasGapAboveKernel
+public import QICLean.Spectral.Gap.FiniteRangeKnabe
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 import QICLean.Spectral.Gap.EuclideanFiberwiseGap
@@ -38,6 +39,8 @@ criterion itself does not use frustration freeness.
 
 ## Main results
 
+* `ManyBody.Interaction.re_inner_cyclicWindowSum_translationInvariant_ge_of_chainTranslates`: the
+  gap of the open chain as a quadratic-form inequality for the windows of the ring.
 * `ManyBody.Interaction.hasGapAboveKernel_translationInvariant_of_chainTranslates`: the bound on
   long rings.
 * `ManyBody.Interaction.exists_hasGapAboveKernel_translationInvariant_of_chainTranslates`: one
@@ -86,6 +89,38 @@ theorem exists_hasGapAboveKernel_translationInvariant_of_eventual
           (posSemidef_hamiltonian_translationInvariant (N := N) hh)
         exact ⟨η, hη, h⟩) hδ fun N hN _ ↦ hGap N hN
 
+/-- On the ring, the sum of `m` consecutive translates of a positive matrix is the open chain of `m`
+translates on `m + R - 1` consecutive sites; a gap `γ` of the open chain above its kernel gives
+`A² ≥ γ A`, as a quadratic form, for the window sum `A`. -/
+theorem re_inner_cyclicWindowSum_translationInvariant_ge_of_chainTranslates
+    {h : Matrix (Fin R → α) (Fin R → α) ℂ} (hh : h.PosSemidef) {m : ℕ} (hR : 1 ≤ R) {γ : ℝ}
+    (hγ : 0 ≤ γ) (hOpenGap : HasGapAboveKernel (chainTranslates R (m + R - 1) h).hamiltonian γ)
+    {N : ℕ} [NeZero N] (hWN : m + R - 1 ≤ N) (s : ZMod N) (x : EuclideanSpace ℂ (Fin N → α)) :
+    let A := ProjectionGeometry.cyclicWindowSum (fun s : ZMod N ↦
+      Matrix.toEuclideanLin ((translationInvariant N h).term ((ZMod.finEquiv N).symm s))) m s
+    γ * (⟪A x, x⟫_ℂ).re ≤ (⟪A x, A x⟫_ℂ).re := by
+  intro A
+  let U := MPSTensor.cyclicActiveBlockConfigLinearIsometryEquiv (α := α) (m + R - 1) hWN
+    ((ZMod.finEquiv N).symm s)
+  -- Caching this instance is load-bearing: without it, synthesizing
+  -- `ContinuousSMul ℂ` on this Euclidean space times out in the statements below.
+  let : T2Space (EuclideanSpace ℂ (Fin (m + R - 1) → α)) := inferInstance
+  let G : EuclideanSpace ℂ (Fin (m + R - 1) → α) →L[ℂ] EuclideanSpace ℂ (Fin (m + R - 1) → α) :=
+    LinearMap.toContinuousLinearMap
+      (Matrix.toEuclideanLin (chainTranslates R (m + R - 1) h).hamiltonian)
+  have hFiber :=
+    LinearMap.IsPositive.quadraticForm_sq_ge_rightFiberwiseMap_of_forall_hasEigenvalue
+      (S := (Fin (N - (m + R - 1)) → α)) G
+      (Matrix.isPositive_toEuclideanLin_iff.mpr
+        (posSemidef_hamiltonian_chainTranslates hh (m + R - 1))) hγ hOpenGap
+  have hApply : U (A x) =
+      ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - (m + R - 1)) → α)) G (U x) := by
+    simp only [A]
+    rw [cyclicWindowSum_toEuclideanLin_translationInvariant_term _ hR hWN]
+    exact MPSTensor.cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply hWN _ _ x
+  have h' := hFiber (U x)
+  rwa [← hApply, U.inner_map_map, U.inner_map_map] at h'
+
 /-- **The finite-range Knabe bound.** Let `P` be an orthogonal projection on `R` consecutive
 sites. If the open chain of `m ≥ R` translates of `P` has the gap `γ` and `(R - 1) ^ 2 < m γ`, then
 the translates of `P` on every ring of `N ≥ 2 m` sites have the gap
@@ -101,42 +136,17 @@ theorem hasGapAboveKernel_translationInvariant_of_chainTranslates
       HasGapAboveKernel (translationInvariant N P).hamiltonian δ := by
   classical
   dsimp only
-  have hm : 0 < m := by omega
   have hγ : 0 < γ := pos_of_mul_pos_right ((sq_nonneg _).trans_lt hnum) (Nat.cast_nonneg m)
   have hden : 0 < (m : ℝ) - (R : ℝ) + 1 := by exact_mod_cast (by omega : 0 < m - R + 1)
   have hδ := div_pos (sub_pos.mpr hnum) hden
   have hPos : P.PosSemidef := Matrix.nonneg_iff_posSemidef.mp hP.nonneg
   refine ⟨hδ, fun N hN ↦ ?_⟩
   have : NeZero N := ⟨by omega⟩
-  have hWN : m + R - 1 ≤ N := by omega
   let T : ZMod N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α) := fun s ↦
     Matrix.toEuclideanLin ((translationInvariant N P).term ((ZMod.finEquiv N).symm s))
   have hProj (s : ZMod N) : (T s).IsSymmetricProjection :=
     Matrix.isSymmetricProjection_toEuclideanLin_iff.mpr
       (isStarProjection_translationInvariant_term hP _)
-  have hWindowGap (s : ZMod N) (x : EuclideanSpace ℂ (Fin N → α)) :
-      γ * (⟪ProjectionGeometry.cyclicWindowSum T m s x, x⟫_ℂ).re ≤
-      (⟪ProjectionGeometry.cyclicWindowSum T m s x,
-        ProjectionGeometry.cyclicWindowSum T m s x⟫_ℂ).re := by
-    let U := MPSTensor.cyclicActiveBlockConfigLinearIsometryEquiv (α := α) (m + R - 1) hWN
-      ((ZMod.finEquiv N).symm s)
-    -- Caching this instance is load-bearing: without it, synthesizing
-    -- `ContinuousSMul ℂ` on this Euclidean space times out in the statements below.
-    let : T2Space (EuclideanSpace ℂ (Fin (m + R - 1) → α)) := inferInstance
-    let G : EuclideanSpace ℂ (Fin (m + R - 1) → α) →L[ℂ] EuclideanSpace ℂ (Fin (m + R - 1) → α) :=
-      LinearMap.toContinuousLinearMap
-        (Matrix.toEuclideanLin (chainTranslates R (m + R - 1) P).hamiltonian)
-    have hFiber :=
-      LinearMap.IsPositive.quadraticForm_sq_ge_rightFiberwiseMap_of_forall_hasEigenvalue
-        (S := (Fin (N - (m + R - 1)) → α)) G
-        (Matrix.isPositive_toEuclideanLin_iff.mpr
-          (posSemidef_hamiltonian_chainTranslates hPos (m + R - 1))) hγ.le hOpenGap
-    have hApply : U (ProjectionGeometry.cyclicWindowSum T m s x) =
-        ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - (m + R - 1)) → α)) G (U x) := by
-      rw [cyclicWindowSum_toEuclideanLin_translationInvariant_term _ hR hWN]
-      exact MPSTensor.cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply hWN _ _ x
-    have h := hFiber (U x)
-    rwa [← hApply, U.inner_map_map, U.inner_map_map] at h
   refine FrustrationFree.forall_hasEigenvalue_of_martingale_of_finiteDimensional hδ
     (Matrix.isPositive_toEuclideanLin_iff.mpr
       (posSemidef_hamiltonian_translationInvariant hPos)) fun x ↦ ?_
@@ -145,7 +155,9 @@ theorem hasGapAboveKernel_translationInvariant_of_chainTranslates
       have h := congrArg (fun M ↦ Matrix.toEuclideanLin M y)
         (commute_translationInvariant_term_finEquiv_symm_add_of_le P P heR heN s).eq
       simpa only [T, Matrix.toEuclideanLin_mul, LinearMap.comp_apply] using h)
-    (γ := γ) rfl hWindowGap x
+    (γ := γ) rfl (fun s y ↦
+      re_inner_cyclicWindowSum_translationInvariant_ge_of_chainTranslates hPos hR hγ.le hOpenGap
+        (by omega) s y) x
   rwa [sum_toEuclideanLin_translationInvariant_term_finEquiv_symm] at hx
 
 /-- **The Knabe criterion.** Let `P` be an orthogonal projection on `R` consecutive sites. If the

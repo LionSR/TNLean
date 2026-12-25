@@ -138,6 +138,28 @@ kernel with the ground space. The statements for parent Hamiltonians are the
 case in which $P$ is the projection onto the complement of the local ground
 space.
 
+\section{The improved threshold}
+
+The review also quotes the threshold $6/(n(n+1))$ of
+Ref.~\cite{Gosset2016Local}. It is proved with the printed coefficient: if the
+open chain of $n>2$ sites has the gap $\gamma$, every ring of $N\geq2(n-1)$ sites
+has the gap
+\begin{align}
+    \frac56\,\frac{n^2+n}{n^2-4}\left(\gamma-\frac{6}{n(n+1)}\right).
+    \label{eq:knabe_improved_gap}
+\end{align}
+The source assumes $N>2n$. Its estimate of the deformed window sums $B_s$ uses a
+common eigenvector of the Hamiltonian and of the translation. The formal proof
+replaces it by an inequality for every vector $v$. If $A_s$ is the undeformed
+window sum and $t$ is real, then
+\begin{align}
+    \|B_sv\|^2
+        &\geq2t\langle B_sv,v\rangle-\frac{t^2}{\gamma}\langle A_sv,v\rangle,
+    \label{eq:knabe_improved_window}
+\end{align}
+because $B_s$ vanishes on $\ker A_s$. Summing over $s$ and choosing $t$ gives the
+estimate of the source.
+
 \section{Open chains by zero padding}
 
 Let $R\geq1$, $m\geq R$, and $N\geq R$. On the Hilbert space of the
@@ -240,7 +262,10 @@ gap for translation-invariant projections is
 \leanid{ManyBody.Interaction.exists_hasGapAboveKernel_translationInvariant_of_chainTranslates},
 and Knabe's criterion as printed in the review is
 \leanid{ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor}.
+The bound~(\ref{eq:knabe_improved_gap}) is
+\leanid{ManyBody.Interaction.hasGapAboveKernel_translationInvariant_of_gosset_mozgunov}.
 The coefficient
+(\ref{eq:knabe88_finite_range_coefficient_finite_range_bound})
 should not be attributed to Knabe, to the martingale argument of
 Ref.~\cite{Nachtergaele1996Spectral}, or to
 Refs.~\cite{PerezGarcia2007Matrix,Cirac2021Matrix}. The open-chain bound
