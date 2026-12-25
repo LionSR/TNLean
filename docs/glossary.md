@@ -3493,7 +3493,27 @@ involve no boundary.
 - **Sanctioned bridges:** `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.physAct_eq` (configuration-indexed form),
   `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.mul` (composition, with L-symbols), `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.phase_eq`
   (uniqueness of the phase), `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.pair` (a string over a pair of walls),
-  `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.mpo_mulVec_twoWallMPV` (the periodic state with two walls).
+  `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.mpo_mulVec_twoWallMPV` (the periodic state with two walls),
+  `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.exists_mul_evalWord_eq` (the relation without the right
+  action tensor, against long words).
+
+### `MPOTensor.GroupFamily.BlockActionData.Absorbs`
+
+- **Declaration:** `Absorbs B R N : Prop` for a tensor `B : MPSTensor d D₀`, a family `R` that
+  assigns to each length `r` and each word `ν` of that length a matrix with `D₀` rows, and a
+  length `N`.
+- **Defined in:** `TNLean/MPS/FundamentalTheorem/OperatorGroup/DomainWallHalfChain.lean`.
+- **Meaning:** `R (μ ν) = B^μ R (ν)` for all words `μ` and all words `ν` of length at least `N`.
+  `N` counts the sites that must remain in `R`; the length of `μ` is arbitrary.
+- **Source boundary:** a project notion, not named in arXiv:2405.00439. It isolates what the
+  half-chain exchange (`eq:z2int`, `DWstat`) uses of the right end of an open chain.
+- **Sanctioned bridges:** `MPOTensor.GroupFamily.BlockActionData.Absorbs.physAct` (if `R` absorbs `B` from `N`
+  on, then the word of `T · B` can be pulled out of `T · R`, with the same `N`),
+  `MPOTensor.GroupFamily.BlockActionData.Absorbs.actTail` (if `R` absorbs `A_x` from `N` on, then
+  `V_{g,x} (O_g · R)` absorbs `A_{gx}` from `D_g D_x + N` on),
+  `MPOTensor.GroupFamily.BlockActionData.absorbs_wallTail` (the case `R (ν) = A_x^ν`, from `D_g D_x` on),
+  `MPOTensor.GroupFamily.BlockActionData.Absorbs.apply_halfConfig` (moving the split of a state to a later site).
+- **Caveat:** the length `N` is sufficient, not claimed to be least, and no converse is stated.
 
 ### `MPOTensor.GroupFamily.BlockActionData.IsDomainWallFamily`
 
