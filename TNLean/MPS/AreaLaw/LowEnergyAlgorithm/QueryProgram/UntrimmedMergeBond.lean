@@ -17,6 +17,10 @@ Merge is completed by a trimming step: the bond dimension may grow by a factor a
 `O(log n)` levels of the tree, "this only yields an `n^{O(log n)}` algorithm". This file proves the
 corresponding bound for the tree of Merge procedures itself, which is the canonical tree with
 trimming radius zero (`canonicalSampledIntervalWordTrim_zero`).
+
+**Scope restriction (polynomial factor, bond dimension only):** the source states a running time.
+Here the bond dimension is bounded, under the hypothesis that the factor lost at one merge is
+polynomial in the length. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 public section

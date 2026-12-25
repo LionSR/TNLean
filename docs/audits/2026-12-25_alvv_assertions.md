@@ -61,8 +61,8 @@ the declaration is the corrected statement or the refutation.
    `alvv16_cost_model` and, for frustration-free chains, `alvv16_unique_ground_state_tree`. The
    second also covers the exponent n^{1+o(1)}M(n), the accuracy beyond polynomial and the start of
    the tree from blocks instead of single sites.
-3. **Conditions the source does not state:** [732] (`alvv16_approximation_parameters`) and [351]
-   (no note).
+3. **Conditions the source does not state:** [732] and [351], both in
+   `alvv16_approximation_parameters`.
 
 ## Refutations proved only on paper
 
