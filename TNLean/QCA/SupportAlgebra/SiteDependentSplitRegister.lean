@@ -291,27 +291,17 @@ lemma subcellShiftAlgHom_cancel {p q : ℕ} {c : ℤ → ℕ}
       fun h w hw ↦ h w ((hmem w.val).not.mp hw)⟩ ?_ rfl
   change CStarMatrix.ofMatrix.symm (regionSubcellAlgEquiv p q c Λ A) _ _ =
     CStarMatrix.ofMatrix.symm (regionSubcellAlgEquiv p q c Λ A) _ _
-  refine congrArg₂ _ (funext fun s ↦ ?_) (funext fun s ↦ ?_)
-  · apply Fin.ext
-    simp only [SpinSystem.siteBijectionConfigEquiv, Equiv.coe_fn_symm_mk,
-      subcellDimEquiv, finCongr_symm, finCongr_apply, Fin.val_cast]
-    have hs : (⟨σ.symm (σ s.val), by
+  have hs (s : {t // t ∈ Λ ×ˢ (Finset.univ : Finset (Fin 3))}) :
+      (⟨σ.symm (σ s.val), by
         rw [σ.symm_apply_apply]; exact Finset.product_subset_product_left hsub s.property⟩ :
         {t // t ∈ SpinChain.regionSumset (SpinChain.regionSumset Λ (Finset.Icc (-1) 1))
           (Finset.Icc (-1) 1) ×ˢ (Finset.univ : Finset (Fin 3))}) =
         ⟨s.val, Finset.product_subset_product_left hsub s.property⟩ :=
-      Subtype.ext (σ.symm_apply_apply s.val)
-    exact congrArg (fun u ↦ (x u).val) hs
-  · apply Fin.ext
+    Subtype.ext (σ.symm_apply_apply s.val)
+  refine congrArg₂ _ (funext fun s ↦ Fin.ext ?_) (funext fun s ↦ Fin.ext ?_) <;>
     simp only [SpinSystem.siteBijectionConfigEquiv, Equiv.coe_fn_symm_mk,
       subcellDimEquiv, finCongr_symm, finCongr_apply, Fin.val_cast]
-    have hs : (⟨σ.symm (σ s.val), by
-        rw [σ.symm_apply_apply]; exact Finset.product_subset_product_left hsub s.property⟩ :
-        {t // t ∈ SpinChain.regionSumset (SpinChain.regionSumset Λ (Finset.Icc (-1) 1))
-          (Finset.Icc (-1) 1) ×ˢ (Finset.univ : Finset (Fin 3))}) =
-        ⟨s.val, Finset.product_subset_product_left hsub s.property⟩ :=
-      Subtype.ext (σ.symm_apply_apply s.val)
-    exact congrArg (fun u ↦ (y u).val) hs
+  exacts [congrArg (fun u ↦ (x u).val) (hs s), congrArg (fun u ↦ (y u).val) (hs s)]
 
 /-- The shift of the outer registers in opposite directions as an automorphism of the algebra of
 local observables. -/
@@ -458,10 +448,12 @@ private lemma splitRegisterQCA_entry (p q : ℕ) [NeZero p] [NeZero q]
         (splitRegisterAlgEquiv p q c) _ _ A
     rw [hQCA]
     exact hLift hTarget splitImgSet_eq _ splitActLR_subset _
-  let u := regionSubcellEquiv p q c (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)
-    ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (aL, sL), eR.symm (aR, sR)))
-  let v := regionSubcellEquiv p q c (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)
-    ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (aL', sL'), eR.symm (aR', sR')))
+  let cfg (xL : SubConfig p q c splitActL) (yL : SubConfig p q c splitSpecL)
+      (xR : SubConfig p q c splitActR) (yR : SubConfig p q c splitSpecR) :=
+    regionSubcellEquiv p q c (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)
+      ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (xL, yL), eR.symm (xR, yR)))
+  let u := cfg aL sL aR sR
+  let v := cfg aL' sL' aR' sR'
   have hEval : Matrix.reindexStarAlgEquiv ℂ ℂ (eL.prodCongr eR)
       (bipartiteLocalAlgebraEquiv hLP
         (hω.localRestrictionTo (SpinChain.regionSumset_evenPair 0) A))
@@ -479,19 +471,18 @@ private lemma splitRegisterQCA_entry (p q : ℕ) [NeZero p] [NeZero q]
   have hProjL : ∀ (xL : SubConfig p q c splitActL) (yL : SubConfig p q c splitSpecL)
       (xR : SubConfig p q c splitActR) (yR : SubConfig p q c splitSpecR)
       (s : {w // w ∈ splitLsub}),
-      regionSubcellEquiv p q c (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)
-        ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (xL, yL), eR.symm (xR, yR)))
+      cfg xL yL xR yR
         ⟨s.val, Finset.mem_product.mpr
           ⟨Finset.mem_union_left _ (Finset.mem_product.mp s.property).1, Finset.mem_univ _⟩⟩ =
         if hs : s.val ∈ splitActL then xL ⟨s.val, hs⟩
         else yL ⟨s.val, Finset.mem_sdiff.mpr ⟨s.property, hs⟩⟩ := by
     intro xL yL xR yR s
-    have h1 : regionSubcellEquiv p q c (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)
-        ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (xL, yL), eR.symm (xR, yR)))
+    have h1 : cfg xL yL xR yR
         ⟨s.val, Finset.mem_product.mpr
           ⟨Finset.mem_union_left _ (Finset.mem_product.mp s.property).1, Finset.mem_univ _⟩⟩ =
         regionSubcellEquiv p q c (SpinChain.leftPair 0) (eL.symm (xL, yL)) s := by
-      simp [regionSubcellEquiv, ManyBody.regionUnionEquiv, (Finset.mem_product.mp s.property).1]
+      simp [cfg, regionSubcellEquiv, ManyBody.regionUnionEquiv,
+        (Finset.mem_product.mp s.property).1]
     rw [h1]
     have h2 : regionSubcellEquiv p q c (SpinChain.leftPair 0) (eL.symm (xL, yL)) =
         (Equiv.cast (congrArg (SubConfig p q c) splitLU)).symm
@@ -501,20 +492,18 @@ private lemma splitRegisterQCA_entry (p q : ℕ) [NeZero p] [NeZero q]
   have hProjR : ∀ (xL : SubConfig p q c splitActL) (yL : SubConfig p q c splitSpecL)
       (xR : SubConfig p q c splitActR) (yR : SubConfig p q c splitSpecR)
       (s : {w // w ∈ splitRsub}),
-      regionSubcellEquiv p q c (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)
-        ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (xL, yL), eR.symm (xR, yR)))
+      cfg xL yL xR yR
         ⟨s.val, Finset.mem_product.mpr
           ⟨Finset.mem_union_right _ (Finset.mem_product.mp s.property).1, Finset.mem_univ _⟩⟩ =
         if hs : s.val ∈ splitActR then xR ⟨s.val, hs⟩
         else yR ⟨s.val, Finset.mem_sdiff.mpr ⟨s.property, hs⟩⟩ := by
     intro xL yL xR yR s
     have hnotL := hLP.notMem_of_mem_right_finset (Finset.mem_product.mp s.property).1
-    have h1 : regionSubcellEquiv p q c (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)
-        ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (xL, yL), eR.symm (xR, yR)))
+    have h1 : cfg xL yL xR yR
         ⟨s.val, Finset.mem_product.mpr
           ⟨Finset.mem_union_right _ (Finset.mem_product.mp s.property).1, Finset.mem_univ _⟩⟩ =
         regionSubcellEquiv p q c (SpinChain.rightPair 0) (eR.symm (xR, yR)) s := by
-      simp [regionSubcellEquiv, ManyBody.regionUnionEquiv, hnotL]
+      simp [cfg, regionSubcellEquiv, ManyBody.regionUnionEquiv, hnotL]
     rw [h1]
     have h2 : regionSubcellEquiv p q c (SpinChain.rightPair 0) (eR.symm (xR, yR)) =
         (Equiv.cast (congrArg (SubConfig p q c) splitRU)).symm
@@ -552,22 +541,19 @@ private lemma splitRegisterQCA_entry (p q : ℕ) [NeZero p] [NeZero q]
         have hw2 : w.val ∉ splitActR := fun hm ↦ hw (Finset.mem_union_right _ hm)
         rw [hProjR aL sL aR sR ⟨w.val, hw1⟩, hProjR aL' sL aR' sR ⟨w.val, hw1⟩]
         simp only [hw2, ↓reduceDIte]
-  refine if_congr hCond ?_ rfl
-  refine congrArg₂ _ (funext fun w ↦ ?_) (funext fun w ↦ ?_)
-  · dsimp only [u]
+  have hAct (xL : SubConfig p q c splitActL) (yL : SubConfig p q c splitSpecL)
+      (xR : SubConfig p q c splitActR) (yR : SubConfig p q c splitSpecR)
+      (w : {t // t ∈ splitActL ∪ splitActR}) :
+      cfg xL yL xR yR ⟨w.val, splitActLR_subset w.property⟩ =
+        (ManyBody.regionUnionEquiv splitDisjointLR).symm (xL, xR) w := by
     by_cases hw : w.val ∈ splitActL
-    · rw [hProjL aL sL aR sR ⟨w.val, splitActL_subset hw⟩]
+    · rw [hProjL xL yL xR yR ⟨w.val, splitActL_subset hw⟩]
       simp only [ManyBody.regionUnionEquiv, Equiv.coe_fn_symm_mk, hw, ↓reduceDIte]
     · have hwR : w.val ∈ splitActR := (Finset.mem_union.mp w.property).resolve_left hw
-      rw [hProjR aL sL aR sR ⟨w.val, splitActR_subset hwR⟩]
+      rw [hProjR xL yL xR yR ⟨w.val, splitActR_subset hwR⟩]
       simp only [ManyBody.regionUnionEquiv, Equiv.coe_fn_symm_mk, hw, hwR, ↓reduceDIte]
-  · dsimp only [v]
-    by_cases hw : w.val ∈ splitActL
-    · rw [hProjL aL' sL' aR' sR' ⟨w.val, splitActL_subset hw⟩]
-      simp only [ManyBody.regionUnionEquiv, Equiv.coe_fn_symm_mk, hw, ↓reduceDIte]
-    · have hwR : w.val ∈ splitActR := (Finset.mem_union.mp w.property).resolve_left hw
-      rw [hProjR aL' sL' aR' sR' ⟨w.val, splitActR_subset hwR⟩]
-      simp only [ManyBody.regionUnionEquiv, Equiv.coe_fn_symm_mk, hw, hwR, ↓reduceDIte]
+  exact if_congr hCond
+    (congrArg₂ _ (funext (hAct aL sL aR sR)) (funext (hAct aL' sL' aR' sR'))) rfl
 
 /-- The GNVW index of the heterogeneous split-register QCA on \(d(y) = p \cdot c(y) \cdot q\)
 equals \(p / q \in \mathbb Q_{>0}\), independently of the arbitrary site-dependent stationary
@@ -632,18 +618,12 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
         dsimp only [B]
         rw [hE]
         have hM : splitEImg p q c A = Matrix.leftKroneckerEmbed K := by
-          dsimp only [splitEImg, A]
-          simp only [StarAlgEquiv.apply_symm_apply]
           have hCast : ∀ {X Y : Finset (ℤ × Fin 3)} (qXY : X = Y) (Z : SubLocalAlg p q c Y),
               qXY ▸ (qXY.symm ▸ Z) = Z := fun qXY _ ↦ by subst qXY; rfl
-          rw [hCast splitImgSet_eq]
-          change Matrix.reindex (ManyBody.regionUnionEquiv splitDisjointLR)
-              (ManyBody.regionUnionEquiv splitDisjointLR)
-              (Matrix.reindex (ManyBody.regionUnionEquiv splitDisjointLR).symm
-                (ManyBody.regionUnionEquiv splitDisjointLR).symm (Matrix.leftKroneckerEmbed K)) =
-            Matrix.leftKroneckerEmbed K
-          simp only [Matrix.reindex_apply, Matrix.submatrix_submatrix, Equiv.symm_comp_self,
-            Matrix.submatrix_id_id]
+          simp only [splitEImg, A, Msub, StarAlgEquiv.apply_symm_apply, hCast splitImgSet_eq]
+          ext i j
+          exact congrArg₂ (fun a b ↦ Matrix.kroneckerMap (· * ·) K 1 a b)
+            (Equiv.apply_symm_apply _ i) (Equiv.apply_symm_apply _ j)
         rw [hM]; simp [Matrix.leftKroneckerEmbed_apply, Matrix.kroneckerMap_apply]
       change Matrix.leftKroneckerEmbed K ∈ _
       rw [← hSlice]

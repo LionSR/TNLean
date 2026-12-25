@@ -143,7 +143,7 @@ truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, wh
 Source: `08-scanner.tex`, lines 353–357, 399–533 and 839–911. -/
 theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     (hP : (Exponents.scannerNu : ℝ) ≤ P)
@@ -177,7 +177,7 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
   with_reducible_and_instances
     obtain ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
       hwindow, hd, ell, hpre, hdim, hweights⟩ :=
-      sourceTarget_selected_actualCharge_sharp_comparison_explicit hq R hJ hΔ hC_T hC₁
+      sourceTarget_selected_actualCharge_sharp_comparison_explicit hq R hΔ hC_T hC₁
         multiplicity hmultiplicity P hCtrEq Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan
         hgraph hanchor hnB hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear
         Ce (Exponents.boxError : ℝ) hprefix hrD hDpos hDm

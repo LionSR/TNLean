@@ -371,9 +371,9 @@ Source: Proposition 9.2 (`prop:scanner`), `08-scanner.tex`, lines 349–397 and 
 and Proposition 8.1 (`prop:comparators`), `07-comparators.tex`, lines 125–214,
 at revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
 theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hCT : 0 ≤ CT) : ScannerStatement X R J Δ CT := by
+    (hΔ : 0 < Δ) (hCT : 0 ≤ CT) : ScannerStatement X R J Δ CT := by
   obtain ⟨Ctr, hCtr, henergy⟩ :=
-    exists_sourceTarget_selected_actualCharge_source_density_energy R hJ hΔ hCT
+    exists_sourceTarget_selected_actualCharge_source_density_energy R hΔ hCT
   refine ⟨Ctr, hCtr, fun q _ hq Ce ↦ ?_⟩
   let μ : ℕ := 2 ^ ((1 + 2 * R * (R + 1)) - 1)
   have hC₁ : 0 < 3 * (μ : ℝ) + 1 := by positivity

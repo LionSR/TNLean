@@ -92,61 +92,21 @@ theorem log_chargeStep_moved_dimension_le_planeDomainGraph {Λ : Finset (ℤ × 
   log_physicalDimension_le_of_card_le _ hq
     (S.card_chargeStep_moved_le_planeDomainGraph hgraph g r k c σ)
 
-/-- A designated support has the explicit physical logarithmic dimension cap
-when it splits some completed status. Large supports that never split incur no cap. -/
-theorem log_designatedSupport_dimension_le_of_state_split_planeDomainGraph
-    {Λ : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ) {k L q : ℕ}
-    (h : History S.K S.m S.M k) (g : Fin S.K) (side : Bool) (i : I)
-    (hq : 1 ≤ q) (hL : 8 * S.K * S.m ≤ L)
-    (hs : S.designatedSplitIncidence (S.state h g) L i side) :
-    Real.log (Real.exp 1 * (q : ℝ) ^
-      (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).card) ≤
-        transportLogDimBound q S.r₀ :=
-  log_physicalDimension_le_of_card_le _ hq
-    (S.card_designatedSupport_le_of_state_split_planeDomainGraph hgraph h g side i hL hs)
-
-/-- The same physical cap applies when the support splits a pre-charge status. -/
-theorem log_designatedSupport_dimension_le_of_old_split_planeDomainGraph
-    {Λ : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ) {k L q : ℕ}
-    (h : History S.K S.m S.M k) (g : Fin S.K) (side : Bool) (i : I)
-    (hq : 1 ≤ q) (hL : 8 * S.K * S.m ≤ L)
-    (hs : S.designatedSplitIncidence (S.oldChargeState h g) L i side) :
-    Real.log (Real.exp 1 * (q : ℝ) ^
-      (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).card) ≤
-        transportLogDimBound q S.r₀ :=
-  log_physicalDimension_le_of_card_le _ hq
-    (S.card_designatedSupport_le_of_old_split_planeDomainGraph hgraph h g side i hL hs)
-
-/-- Every non-contained designated support in a completed status has the cap,
-without any separate support-compatibility or terminal-classification assumption. -/
-theorem log_designatedSupport_dimension_le_of_state_not_constant_planeDomainGraph
-    {Λ : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ) {k L q : ℕ}
-    (h : History S.K S.m S.M k) (g : Fin S.K) (i : I)
-    (hq : 1 ≤ q) (hL : 8 * S.K * S.m ≤ L)
+omit [Fintype I] [LinearOrder I] in
+/-- Every designated support not contained in one part of a status has the explicit
+physical logarithmic dimension cap; in particular every splitting support has it.
+No support-compatibility or terminal-classification assumption is needed. -/
+theorem IsBandStatus.log_designatedSupport_dimension_le
+    {Λ : Finset (ℤ × ℤ)} {S : CollarScan ↥Λ I}
+    (hgraph : S.graph = planeDomainGraph Λ) {t L q : ℕ}
+    {g : Fin S.K} {r : Fin S.m} {σ : PhysicalPartition ↥Λ} (hσ : S.IsBandStatus g r t σ)
+    {i : I} (hq : 1 ≤ q) (hL : 8 * S.K * S.m ≤ L)
     (hnc : ¬ ∃ part : Option Bool, ∀ x ∈
-      designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i), S.state h g x = part) :
+      designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i), σ x = part) :
     Real.log (Real.exp 1 * (q : ℝ) ^
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).card) ≤
         transportLogDimBound q S.r₀ := by
-  rw [S.designatedSupport_eq_ball_of_state_not_constant h g i hL hnc]
-  exact log_physicalDimension_le_of_card_le _ hq (S.card_ball_le_planeDomainGraph hgraph i)
-
-/-- Every non-contained designated support in a pre-charge status has the same cap. -/
-theorem log_designatedSupport_dimension_le_of_old_not_constant_planeDomainGraph
-    {Λ : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ) {k L q : ℕ}
-    (h : History S.K S.m S.M k) (g : Fin S.K) (i : I)
-    (hq : 1 ≤ q) (hL : 8 * S.K * S.m ≤ L)
-    (hnc : ¬ ∃ part : Option Bool, ∀ x ∈
-      designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i),
-        S.oldChargeState h g x = part) :
-    Real.log (Real.exp 1 * (q : ℝ) ^
-      (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)).card) ≤
-        transportLogDimBound q S.r₀ := by
-  rw [S.designatedSupport_eq_ball_of_old_not_constant h g i hL hnc]
+  rw [hσ.designatedSupport_eq_ball_of_not_constant hL hnc]
   exact log_physicalDimension_le_of_card_le _ hq (S.card_ball_le_planeDomainGraph hgraph i)
 
 end CollarScan

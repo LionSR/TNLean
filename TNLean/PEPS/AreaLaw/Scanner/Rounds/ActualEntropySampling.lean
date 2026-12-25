@@ -80,9 +80,9 @@ theorem good_sum_splitEta_le_choiceEntropySymbol_planeDomainGraph
   classical
   let histTree := historyMeanTree S.K S.m S.M hm0 hM k
   let choiceTree := fun _ : History S.K S.m S.M k => chargeChoiceTree S.K S.M hM
-  have hcompat := chargeTransportData_supportCompatible_planeDomainGraph hT S
-    hS.graph hS.depth histTree choiceTree (by have := hS.two_le_n; omega) hk
-    (by have := hS.radius_le; omega) hS.one_le_D hS.width_le hS.bands_le hS.rows hS.clearance n E
+  have hcompat := S.chargeTransportData_supportCompatible_planeDomainGraph (hT := hT)
+    ⟨hS.graph, hS.depth, by have := hS.two_le_n; omega, by have := hS.radius_le; omega,
+      hS.one_le_D, hS.width_le, hS.bands_le, hS.rows⟩ histTree choiceTree hk hS.clearance n E
     hsupport
   have heta := S.designatedSplitIncidenceCost_eq_sum_splitEta n histTree choiceTree E
     hsupport hcompat h ((EuclideanSpace.equiv _ ℂ).symm θ)

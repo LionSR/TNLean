@@ -52,6 +52,9 @@ vectors of a direct sum of left-canonical periodic blocks with positive weights.
 * `MPSTensor.exists_leftCanonical_periodic_scale_of_irreducible`: periodic normalization of an
   arbitrary nonzero irreducible tensor.
 
+* `MPSTensor.exists_primitive_blocks_of_gcd_factorial_eq`: after blocking `g` sites, one family
+  of primitive tensors represents an arbitrary tensor at every length `M * g` with
+  `gcd (M * g) D! = g`.
 * `MPSTensor.exists_primitive_blocks_at_gcd_factorial`: at every positive represented length,
   blocking by `gcd N D!` gives primitive sectors of total bond dimension at most `D`,
   with common injectivity length `(D² + 1)²` in the blocked alphabet. Phase grouping
@@ -467,6 +470,68 @@ theorem IsPeriodic.isNBlkInjective_of_period_one {α : Type*} [Fintype α] {n D 
         Nat.mul_le_mul (by omega) hn2
     _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith only
 
+/-- After blocking `g` sites, an arbitrary tensor is a combination of primitive tensors at every
+chain length `M * g` with `(M * g).gcd D.factorial = g`. The primitive tensors and the weights do
+not depend on `M`. The periodic blocks whose period does not divide `g` generate the zero vector
+at these lengths and are omitted.
+
+Source: PGVWC07, Theorem 5 and lines 2090–2097. -/
+theorem exists_primitive_blocks_of_gcd_factorial_eq {d D g : ℕ} (A : MPSTensor d D) (hg : 0 < g) :
+    ∃ (r : ℕ) (dim : Fin r → ℕ)
+      (B : (j : Fin r) → MPTensor (Fin g → Fin d) (Fin (dim j))) (ν : Fin r → ℂ),
+      (∀ j, 0 < dim j) ∧ (∑ j, dim j) ≤ D ∧ (∀ j, IsPeriodic 1 (B j)) ∧ (∀ j, ν j ≠ 0) ∧
+      ∀ M : ℕ, 0 < M → (M * g).gcd D.factorial = g → ∀ σ : Fin M → Fin g → Fin d,
+        mpv (Kraus.block A g) σ = ∑ j, ν j ^ M * mpv (B j) σ := by
+  classical
+  obtain ⟨r, dim, μ, blocks, period, hper, hμ, -, hSame, hsum⟩ :=
+    exists_periodic_blockDecomposition A
+  have hperiodFac (k : Fin r) : period k ∣ D.factorial :=
+    Nat.dvd_factorial (hper k).period_pos ((hper k).period_le_bondDim.trans
+      ((Finset.single_le_sum (fun j _ ↦ Nat.zero_le (dim j)) (Finset.mem_univ k)).trans hsum))
+  let S : Finset (Fin r) := Finset.univ.filter fun k ↦ period k ∣ g
+  let e : Fin S.card ≃ S := S.equivFin.symm
+  let ι : Fin S.card → Fin r := fun k ↦ (e k : Fin r)
+  let n : Fin S.card → ℕ := fun k ↦ (period (ι k)).gcd g
+  obtain ⟨sd, B, hsd, htotal, hperB, hblock⟩ :=
+    exists_periodic_family_blockDecomposition
+      (fun k ↦ blocks (ι k)) (fun k ↦ period (ι k)) (fun k ↦ hper (ι k)) hg
+  let f := (finSigmaFinEquiv (n := n)).symm
+  refine ⟨∑ k, n k, fun j ↦ sd (f j).1 (f j).2, fun j ↦ B (f j).1 (f j).2,
+    fun j ↦ μ (ι (f j).1) ^ g, fun j ↦ hsd _ _, ?_, fun j ↦ ?_,
+    fun j ↦ pow_ne_zero _ (hμ _).ne', fun M hM hgcd σ ↦ ?_⟩
+  · calc
+      (∑ j, sd (f j).1 (f j).2) = ∑ k, dim (ι k) := by
+        rw [Equiv.sum_comp f (fun ka ↦ sd ka.1 ka.2), Fintype.sum_sigma]
+        exact Finset.sum_congr rfl fun k _ ↦ htotal k
+      _ = ∑ k ∈ S, dim k := by
+        rw [← Finset.sum_coe_sort S]
+        exact e.sum_comp fun k : S ↦ dim k
+      _ ≤ D := (Finset.sum_le_sum_of_subset (Finset.subset_univ _)).trans hsum
+  · have h1 : period (ι (f j).1) / (period (ι (f j).1)).gcd g = 1 := by
+      rw [Nat.gcd_eq_left_iff_dvd.mpr (Finset.mem_filter.mp (e (f j).1).property).2,
+        Nat.div_self (hper _).period_pos]
+    exact h1 ▸ hperB _ _
+  · have hzero (k : Fin r) (hk : ¬ period k ∣ g) : mpv (Kraus.block (blocks k) g) σ = 0 := by
+      rw [mpv_block_eq_mpv_blockConfig]
+      exact pgvwc07_stateVector_eq_zero_of_not_dvd (blocks k) (hper k)
+        (fun hdvd ↦ hk (hgcd ▸ Nat.dvd_gcd hdvd (hperiodFac k))) _
+    calc
+      mpv (Kraus.block A g) σ =
+          ∑ k ∈ S, (μ k ^ g) ^ M * mpv (Kraus.block (blocks k) g) σ := by
+        rw [sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame g hg M hM σ,
+          mpv_toTensorFromBlocks_eq_sum]
+        exact (Finset.sum_filter_of_ne fun k _ hk ↦ by
+          by_contra hn
+          exact right_ne_zero_of_mul hk (hzero k hn)).symm
+      _ = mpv (toTensorFromBlocks (fun k ↦ μ (ι k) ^ g)
+          (fun k ↦ Kraus.block (blocks (ι k)) g)) σ := by
+        rw [mpv_toTensorFromBlocks_eq_sum, ← Finset.sum_coe_sort S]
+        exact (e.sum_comp fun k : S ↦ (μ k ^ g) ^ M * mpv (Kraus.block (blocks k) g) σ).symm
+      _ = _ := by
+        rw [sameMPV_toTensorFromBlocks_refinement (fun k ↦ μ (ι k) ^ g)
+          (fun k ↦ Kraus.block (blocks (ι k)) g) n sd B hblock M σ, mpv_toTensorFromBlocks_eq_sum]
+        rfl
+
 /-- At every positive chain length, an arbitrary tensor has a derived expansion into
 primitive sectors after blocking by `gcd N D!`. The sectors have total bond dimension at
 most `D`, have nonzero coefficients at the represented length, and are all injective after
@@ -487,90 +552,15 @@ theorem exists_primitive_blocks_at_gcd_factorial {d D N : ℕ}
       (∀ j, c j ≠ 0) ∧
       ∀ σ : Fin (N / p) → Fin p → Fin d,
         mpv (Kraus.block A p) σ = ∑ j, c j * mpv (B j) σ := by
-  classical
-  let p := N.gcd D.factorial
-  let M := N / p
-  have hp : 0 < p := Nat.gcd_pos_of_pos_left _ hN
-  have hpN : p ∣ N := Nat.gcd_dvd_left _ _
-  have hMp : M * p = N := Nat.div_mul_cancel hpN
-  have hM : 0 < M := Nat.div_pos (Nat.le_of_dvd hN hpN) hp
-  refine ⟨hp, hpN, Nat.gcd_le_right N (Nat.factorial_pos D), ?_⟩
-  obtain ⟨r, dim, μ, blocks, period, hper, hμ, hdim, hSame, hsum⟩ :=
-    exists_periodic_blockDecomposition A
-  have hdimD (k : Fin r) : dim k ≤ D :=
-    (Finset.single_le_sum (fun j _ => Nat.zero_le (dim j)) (Finset.mem_univ k)).trans hsum
-  have hperiodD (k : Fin r) : period k ≤ D :=
-    (hper k).period_le_bondDim.trans (hdimD k)
-  let S : Finset (Fin r) := Finset.univ.filter fun k => period k ∣ N
-  let e : Fin S.card ≃ S := S.equivFin.symm
-  let ι : Fin S.card → Fin r := fun k => (e k : Fin r)
-  have hsurvives (k : Fin S.card) : period (ι k) ∣ N :=
-    (Finset.mem_filter.mp (e k).property).2
-  have hperiodp (k : Fin S.card) : period (ι k) ∣ p :=
-    Nat.dvd_gcd (hsurvives k) (Nat.dvd_factorial (hper (ι k)).period_pos (hperiodD _))
-  let n : Fin S.card → ℕ := fun k => (period (ι k)).gcd p
-  obtain ⟨sd, B, hsd, htotal, hperRaw, hblock⟩ :=
-    exists_periodic_family_blockDecomposition
-      (fun k => blocks (ι k)) (fun k => period (ι k)) (fun k => hper (ι k)) hp
-  have hperB (k : Fin S.card) (a : Fin (n k)) : IsPeriodic 1 (B k a) := by
-    have hperiod : period (ι k) / (period (ι k)).gcd p = 1 := by
-      rw [Nat.gcd_eq_left_iff_dvd.mpr (hperiodp k),
-        Nat.div_self ((hper (ι k)).period_pos)]
-    exact hperiod ▸ hperRaw k a
-  let f := (finSigmaFinEquiv (n := n)).symm
-  have hselected : (∑ k, dim (ι k)) ≤ D := by
-    calc
-      (∑ k, dim (ι k)) = ∑ k ∈ S, dim k := by
-        rw [← Finset.sum_coe_sort S]
-        exact e.sum_comp (fun k : S => dim k)
-      _ ≤ ∑ k, dim k := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-      _ ≤ D := hsum
-  have htotalFlat : (∑ j, sd (f j).1 (f j).2) ≤ D := by
-    calc
-      (∑ j, sd (f j).1 (f j).2) = ∑ k, dim (ι k) := by
-        rw [Equiv.sum_comp f (fun ka => sd ka.1 ka.2), Fintype.sum_sigma]
-        exact Finset.sum_congr rfl (fun k _ => htotal k)
-      _ ≤ D := hselected
-  have hC1 (j : Fin (∑ k, n k)) :
-      Kraus.IsNBlkInjective (B (f j).1 (f j).2) ((D ^ 2 + 1) ^ 2) := by
-    exact (hperB _ _).isNBlkInjective_of_period_one ((Finset.single_le_sum
-      (fun j _ => Nat.zero_le (sd (f j).1 (f j).2)) (Finset.mem_univ j)).trans htotalFlat)
-  have hblocked := sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame p hp
-  let γ : Fin r → ℂ := fun k => (μ k ^ p) ^ M
-  have hdecomp (σ : Fin M → Fin p → Fin d) :
-      mpv (Kraus.block A p) σ = ∑ k, γ k * mpv (Kraus.block (blocks k) p) σ := by
-    rw [hblocked M hM σ, mpv_toTensorFromBlocks_eq_sum]
-    rfl
-  have hzero (k : Fin r) (hk : ¬period k ∣ N) (σ : Fin M → Fin p → Fin d) :
-      mpv (Kraus.block (blocks k) p) σ = 0 := by
-    rw [mpv_block_eq_mpv_blockConfig]
-    exact pgvwc07_stateVector_eq_zero_of_not_dvd (blocks k) (hper k)
-      (by simpa only [hMp] using hk) _
-  have hsumS (σ : Fin M → Fin p → Fin d) :
-      mpv (Kraus.block A p) σ = ∑ k ∈ S, γ k * mpv (Kraus.block (blocks k) p) σ := by
-    rw [hdecomp, Finset.sum_filter_of_ne]
-    intro k _ hk
-    by_contra hn
-    exact right_ne_zero_of_mul hk (hzero k hn σ)
-  have hsumSelected (σ : Fin M → Fin p → Fin d) :
-      mpv (Kraus.block A p) σ = ∑ k : Fin S.card,
-        γ (ι k) * mpv (Kraus.block (blocks (ι k)) p) σ := by
-    rw [hsumS, ← Finset.sum_coe_sort S]
-    exact (e.sum_comp (fun k : S => γ k * mpv (Kraus.block (blocks k) p) σ)).symm
-  have hflat := sameMPV_toTensorFromBlocks_refinement (fun k => μ (ι k) ^ p)
-    (fun k => Kraus.block (blocks (ι k)) p) n sd B hblock
-  refine ⟨∑ k, n k, (fun j => sd (f j).1 (f j).2), (fun j => B (f j).1 (f j).2),
-    (fun j => γ (ι (f j).1)), (fun j => hsd _ _), htotalFlat,
-    (fun j => hperB _ _), hC1, (fun j => pow_ne_zero _ (pow_ne_zero _ (hμ _).ne')), ?_⟩
-  intro σ
-  calc
-    mpv (Kraus.block A p) σ =
-        mpv (toTensorFromBlocks (fun k => μ (ι k) ^ p)
-          (fun k => Kraus.block (blocks (ι k)) p)) σ := by
-      rw [mpv_toTensorFromBlocks_eq_sum]
-      exact hsumSelected σ
-    _ = _ := by
-      rw [hflat M σ, mpv_toTensorFromBlocks_eq_sum]
-      rfl
+  have hp : 0 < N.gcd D.factorial := Nat.gcd_pos_of_pos_left _ hN
+  have hpN : N.gcd D.factorial ∣ N := Nat.gcd_dvd_left _ _
+  obtain ⟨r, dim, B, ν, hdim, hsum, hB, hν, hA⟩ :=
+    exists_primitive_blocks_of_gcd_factorial_eq A hp
+  exact ⟨hp, hpN, Nat.gcd_le_right N (Nat.factorial_pos D), r, dim, B,
+    fun j ↦ ν j ^ (N / N.gcd D.factorial), hdim, hsum, hB,
+    fun j ↦ (hB j).isNBlkInjective_of_period_one
+      ((Finset.single_le_sum (fun j _ ↦ Nat.zero_le (dim j)) (Finset.mem_univ j)).trans hsum),
+    fun j ↦ pow_ne_zero _ (hν j),
+    hA _ (Nat.div_pos (Nat.le_of_dvd hN hpN) hp) (by rw [Nat.div_mul_cancel hpN])⟩
 
 end MPSTensor

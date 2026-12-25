@@ -68,7 +68,7 @@ theorem designatedSplitIncidences_subset_splitIncidences (L : ℕ) {k : ℕ}
     S.designatedSplitIncidences L h g ⊆ S.splitIncidences h g := by
   intro p hp
   have hsplit := (S.mem_designatedSplitIncidences L h g p).mp hp
-  have heq := S.designatedSupport_eq_ball_of_split h g p.1 p.2 hL hsplit
+  have heq := (S.isBandStatus_oldChargeState h g).designatedSupport_eq_ball hL hsplit
   exact (S.mem_splitIncidences h g p).mpr (by simpa only [heq] using hsplit)
 
 /-- The sum of costs over all splitting band-side-label incidences of the
@@ -95,7 +95,7 @@ theorem designatedSplitIncidenceCost_le_splitIncidenceCost (L : ℕ) {k : ℕ}
         cost g p.1 (S.ball p.2 ∩ middle (S.oldChargeState h g)) := by
       apply Finset.sum_congr rfl
       intro p hp
-      rw [S.designatedSupport_eq_ball_of_split h g p.1 p.2 hL
+      rw [(S.isBandStatus_oldChargeState h g).designatedSupport_eq_ball hL
         ((S.mem_designatedSplitIncidences L h g p).mp hp)]
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg
       (S.designatedSplitIncidences_subset_splitIncidences L h g hL)

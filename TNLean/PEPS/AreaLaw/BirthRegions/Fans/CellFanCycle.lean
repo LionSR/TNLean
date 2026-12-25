@@ -95,6 +95,19 @@ private theorem number_next (i : CellFanSlot (fun _ : Fin 4 ↦ true)) :
     number (cellFanNext i) = finRotate 8 (number i) := by
   simp only [cellFanNext, Equiv.trans_apply, Equiv.apply_symm_apply]
 
+/-- A function on the eight slots that agrees at every slot and its perimeter successor is
+constant. Auxiliary to area-law Section 11, lines 344–345 and 361–370. -/
+theorem eq_of_forall_eq_cellFanNext {ι : Type*} {τ : CellFanSlot (fun _ : Fin 4 ↦ true) → ι}
+    (h : ∀ s, τ s = τ (cellFanNext s)) (s t : CellFanSlot (fun _ : Fin 4 ↦ true)) : τ s = τ t := by
+  have key : ∀ j : Fin 8, τ (number.symm j) = τ (number.symm 0) := by
+    intro j
+    induction j using Fin.induction with
+    | zero => rfl
+    | succ j ih =>
+      rw [← ih, h (number.symm j.castSucc)]
+      simp [cellFanNext, finRotate_apply]
+  simpa using (key (number s)).trans (key (number t)).symm
+
 /-- The first half of a side is followed by its second half.
 Source: area-law Section 11, lines 308–310 and 361–370. -/
 private theorem next_first (s : Fin 4) :
