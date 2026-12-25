@@ -54,7 +54,7 @@ normalization.
 | 593–641 | Lemma 2(b): \(\lvert\varphi\rangle\langle\psi\rvert\in S_{D^2-D+1}(A)\) | proved | Q `Kraus.vecMulVec_eigenvector_mem_wordSpan_of_isNormal` |
 | 645–684 | Theorem 1, general bound \((D^2-d+1)D^2\) | proved | T `iIndex_le_general_of_isNormal`; Q `Kraus.wielandtIndex_le_general` |
 | 645–684 | Theorem 1, invertible element: \(D^2-d+1\) | proved | T `iIndex_le_of_mem_wordSpan_one_of_isUnit`; Q `Kraus.wielandtIndex_le_of_mem_wordSpan_one_of_isUnit` |
-| 645–684 | Theorem 1, singular element with a nonzero eigenvalue: \(D^2\) | proved | T `iIndex_le_sq_of_mem_wordSpan_one_of_noninvertible_eigenvector`; Q `Kraus.wielandtIndex_le_of_mem_wordSpan_one_of_nonzero_eigenvalue` |
+| 645–684 | Theorem 1, singular element with a nonzero eigenvalue: \(D^2\) | proved | T `iIndex_le_sq_of_mem_wordSpan_one_of_nonzero_eigenvalue`; Q `Kraus.wielandtIndex_le_of_mem_wordSpan_one_of_nonzero_eigenvalue` |
 | 660–664 | \(\dim S_n(A)\) grows strictly if \(S_1(A)\) contains an invertible element | proved | Q `Kraus.wordSpan_finrank_strict_mono_of_isUnit_of_isNormal` |
 | 686–689 | examples with \(q=i=D^2-2D+2\) | missing (s) | |
 | 691–696 | a channel-like map with \(i(A)=D^2-D\), above the classical bound for \(D>2\) | proved | T `CyclicWielandt.iIndex_eq`, `CyclicWielandt.classical_bound_lt_iIndex` |
