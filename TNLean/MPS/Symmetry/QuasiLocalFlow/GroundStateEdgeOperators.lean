@@ -137,18 +137,16 @@ private theorem norm_regionOp_apply (I : Finset (Fin N)) (φ : EuclideanSpace �
     toEuclideanCLM_mem_unitary (regionOp_mem_unitaryGroup hv I)⟩ φ
 
 /-- A product of one-site unitaries does not change the correlations between two regions. -/
-private theorem hasCorrelationsLE_rotated {P Q : Finset (Fin N)} {η : ℝ} (hη : 0 ≤ η)
+private theorem hasCorrelationsLE_rotated {P Q : Finset (Fin N)} {η : ℝ}
     (h : HasCorrelationsLE (X := fun _ ↦ Fin d) ψ P Q η) (I : Finset (Fin N)) :
     HasCorrelationsLE (X := fun _ ↦ Fin d) (toEuclideanLin (regionOp v I) ψ) P Q η := by
   intro A hA B hB
   have hU := regionOp_mem_unitaryGroup hv I
   have hUU : regionOp v I * (regionOp v I)ᴴ = 1 := (Unitary.mem_iff.mp hU).2
   have hn : ∀ M : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ,
-      ‖(regionOp v I)ᴴ * M * regionOp v I‖ ≤ ‖M‖ := fun M ↦ by
-    have h1 : ‖regionOp v I‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary hU
-    have h2 : ‖(regionOp v I)ᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
-    exact (l2_opNorm_mul _ _).trans ((mul_le_of_le_one_right (norm_nonneg _) h1).trans
-      ((l2_opNorm_mul _ _).trans (mul_le_of_le_one_left (norm_nonneg _) h2)))
+      ‖(regionOp v I)ᴴ * M * regionOp v I‖ = ‖M‖ := fun M ↦ by
+    rw [CStarRing.norm_mul_mem_unitary _ hU, ← star_eq_conjTranspose,
+      CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hU)]
   have h1 := h _ (conj_mem hv I P hA) _ (conj_mem hv I Q hB)
   have h2 : (regionOp v I)ᴴ * A * regionOp v I * ((regionOp v I)ᴴ * B * regionOp v I) =
       (regionOp v I)ᴴ * (A * B) * regionOp v I := by
@@ -156,11 +154,7 @@ private theorem hasCorrelationsLE_rotated {P Q : Finset (Fin N)} {η : ℝ} (hη
           simp only [mul_assoc]
       _ = _ := by rw [hUU, mul_one]; simp only [mul_assoc]
   rw [h2] at h1
-  rw [inner_rotated, inner_rotated, inner_rotated]
-  refine h1.trans ?_
-  gcongr
-  · exact hn A
-  · exact hn B
+  rwa [inner_rotated, inner_rotated, inner_rotated, ← hn A, ← hn B]
 
 end Rotated
 
@@ -319,7 +313,7 @@ theorem exists_unitary_norm_sub_regionOp_le (d : ℕ) [NeZero d] {J δ : ℝ} (h
   set η : ℝ := C₁ * (N + 1) * Real.exp (-(c₁ * r))
   have hη : 0 ≤ η := by positivity
   have hcψ : HasCorrelationsLE (X := fun _ ↦ Fin d) ψ P Q η := hcorr hψ hdist
-  have hcφ := hasCorrelationsLE_rotated hv hη hcψ I
+  have hcφ := hasCorrelationsLE_rotated hv hcψ I
   have hprod : ∀ A ∈ supportedOperators (fun _ : Fin N ↦ Fin d) P,
       ∀ B ∈ supportedOperators (fun _ : Fin N ↦ Fin d) Q,
       ‖⟪ψ, toEuclideanLin (A * B) ψ⟫_ℂ - ⟪φ, toEuclideanLin (A * B) φ⟫_ℂ‖ ≤
@@ -583,7 +577,7 @@ theorem exists_edgeOperators (d : ℕ) [NeZero d] {J δ : ℝ} (hJ : 0 ≤ J) (h
     (CStarRing.norm_le_one_of_mem_unitary hYu) hψ.norm_eq_one hφ (ε := 3 * e) (by positivity)
     hη hη1 hWXY (hY.trans (by linarith)) (hcor hAB) (hcor fun z hz w hw ↦
       (Finset.mem_union.mp hz).elim (fun hz ↦ hAD z hz w hw) fun hz ↦ hBD z hz w hw)
-    (hcor hDB) (hasCorrelationsLE_rotated hv hη (hcor hDB) _) (hcard (by omega))
+    (hcor hDB) (hasCorrelationsLE_rotated hv (hcor hDB) _) (hcard (by omega))
     (hcard (by omega)) (hcard le_rfl)
     (norm_regionState_regionOp_apply_le hv _ _ ψ)
   refine ⟨A, hA, B, hB, hA1, hB1, ?_⟩

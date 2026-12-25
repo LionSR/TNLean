@@ -15,7 +15,6 @@ import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.Algebra.OrthogonalSectors
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
@@ -25,6 +24,7 @@ import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 import TNLean.Tactic.MatrixReciprocalSmul
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Exact purity characterization and minimal GVBS generators
@@ -188,9 +188,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
     (hρflat : ∀ i, (ρflat i).PosDef)
     (hBsep : BlocksNotGaugePhaseEquiv Bflat)
     (hJointA : ∀ N : ℕ,
-      ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
+      groundSpace (Kraus.block A L) N = groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N)
     {i₀ : Fin sCard}
     (hi₀ : quasiLocalExpectation A hTP hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero) =
       quasiLocalBlockingFunctional (Fin d) L
@@ -201,9 +199,9 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
   have hSub : ∀ i₁ : Fin sCard, i₁ = i₀ := by
     intro i₁
     by_contra hne
-    have hLeGS (N : ℕ) :
-        ((groundSpace (Bflat i₁) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
-        ((groundSpace (Bflat i₀) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+    have hLeGS (N : ℕ) : groundSpace (Bflat i₁) N ≤ groundSpace (Bflat i₀) N := by
+      refine (Submodule.map_le_map_iff_of_injective
+        (WithLp.linearEquiv 2 ℂ _).symm.injective _ _).1 ?_
       let X := 1 - groundSpaceProjectionMatrix (Bflat i₀) N
       have hXproj : IsStarProjection X :=
         (isStarProjection_groundSpaceProjectionMatrix (Bflat i₀) N).one_sub
@@ -238,22 +236,17 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
         rw [← observableInsertionExpectation_conjTranspose_mul_self_eq_zero_iff
           (Kraus.block A L) hρ X, hXsq, hExpEq, hExp0]
       have hI1LeBlk :
-          ((groundSpace (Bflat i₁) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
-          ((groundSpace (Kraus.block A L) N).map
-              (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-        rw [hJointA N, map_groundSpace_toTensorFromBlocks_eq_iSup _ Bflat (fun _ => one_ne_zero)]
-        exact le_iSup (fun j => (groundSpace (Bflat j) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) i₁
+          groundSpace (Bflat i₁) N ≤ groundSpace (Kraus.block A L) N := by
+        rw [hJointA N]
+        exact groundSpace_block_le_toTensorFromBlocks _ Bflat one_ne_zero N
       exact fun v hv =>
         (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff (Bflat i₀) N v).mp
-          (hBlkLeKer (hI1LeBlk hv))
+          (hBlkLeKer (Submodule.map_mono hI1LeBlk hv))
     have hEv := (hPflat i₁).eventually_norm_inner_map_groundSpace_le_of_inequivalent
       (hPflat i₀) (hρflat i₁) (hρflat i₀) (hBsep.forall_ne_transport i₁ i₀ hne)
       (by norm_num : (0 : ℝ) < 1 / 2)
     obtain ⟨N, hN⟩ := hEv.exists
-    exact not_groundSpace_le_of_forall_norm_inner_le (hPflat i₁).norm (by norm_num) hN
-      ((Submodule.map_le_map_iff_of_injective
-        (WithLp.linearEquiv 2 ℂ _).symm.injective _ _).1 (hLeGS N))
+    exact not_groundSpace_le_of_forall_norm_inner_le (hPflat i₁).norm (by norm_num) hN (hLeGS N)
   simpa using Fintype.card_eq_one_iff.mpr ⟨i₀, hSub⟩
 
 /-- A tensor of minimal auxiliary dimension does not split into several copies of one tensor
@@ -383,10 +376,6 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
     let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => B (sel j)
     let per₀ : Fin g₀ → ℕ := fun j => perB (sel j)
     let A₀ : MPSTensor d (∑ j, dim₀ j) := toTensorFromBlocks (μ := fun _ => 1) E₀
-    have hGS_AE (N : ℕ) :
-        ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace A₀ N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-      (hGS_AB N).trans (hGS_BE N)
     obtain ⟨hLpos, sCard, sdim, hsdim, hCardEq, _hDimSum, Bflat, ρflat, _Vflat, hPflat, hρflat,
       hBsep, _hVflatIso, _hVflatSum, _hVflatOrth, _hVflatInt, hJoint₀⟩ :=
       exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic
@@ -395,16 +384,9 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
     let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
     let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
     have hJointA (N : ℕ) :
-        ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-      have hBlkEq :
-          ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (Kraus.block A₀ L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-        apply Submodule.map_injective_of_injective
-          (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective
-        rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS_AE (N * L)]
-      exact hBlkEq.trans (hJoint₀ N)
+        groundSpace (Kraus.block A L) N =
+          groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N :=
+      (groundSpace_block_congr ((hGS_AB _).trans (hGS_BE _))).trans (hJoint₀ N)
     have hState : ω ∈ quasiLocalStateSpace (Fin d) :=
       quasiLocalExpectation_isState A hTP hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero)
     obtain ⟨i₀, hi₀⟩ :=

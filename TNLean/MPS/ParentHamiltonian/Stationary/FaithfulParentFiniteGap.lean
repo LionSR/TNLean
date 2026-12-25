@@ -99,7 +99,7 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_leftCanonical_of_posDef_fix
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) :=
-    hker.mono fun N hN => hN.trans (hGS N)
+    hker.mono fun N hN => hN.trans (congrArg (Submodule.map _) (hGS N))
   exact exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family
     (fun _ => 1) B (fun _ => one_ne_zero) m hPeriodic h hR hh hJointKer
 
@@ -140,10 +140,10 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_leftCanonical_of_posDef
     (fun _ => 1) B (fun _ => one_ne_zero) m hPeriodic
   refine ⟨R₀, hR₀, fun R hR => ?_⟩
   obtain ⟨hKernel, δ, hδ, hGap⟩ := hFamily R hR
-  have hH := hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq (hGS R)
+  have hH := hamiltonian_parentChainInteraction_eq_of_groundSpace_eq (hGS R)
   refine ⟨fun N hN => ?_, δ, hδ, fun N => ?_⟩
   · rw [hH N, hKernel N hN]
-    exact (hGS N).symm
+    exact congrArg (Submodule.map _) (hGS N).symm
   · rw [hH N]
     exact hGap N
 
@@ -219,7 +219,7 @@ theorem exists_given_interaction_gap_of_leftCanonical_of_posDef_fixedPoint
     exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint A hA hρ hFix
   exact exists_hamiltonian_chainTranslates_gap_of_periodic_family_of_eventual_kernel
     (fun _ => 1) B (fun _ => one_ne_zero) m hPeriodic h hh
-    (hKernel.mono fun N hN => hN.trans (hGS N))
+    (hKernel.mono fun N hN => hN.trans (congrArg (Submodule.map _) (hGS N)))
 
 end MPSTensor
 

@@ -162,6 +162,44 @@ the phase classes of a single family.
     basis-of-normal-tensors conditions.
 \end{proof}
 
+\begin{lemma}[A maximal set of inequivalent blocks]
+    \label{thm:cpsv_canonical_form_maximal_subset}
+    \lean{MPTensor.IsNormalTensor.mixedMapSpectralRadius_lt_one_iff,
+        MPTensor.CanonicalFormData.isBasisOfNormalTensors_of_maximal,
+        MPTensor.mixedMapLM_inv_mul}
+    \leanok
+    \uses{def:cpsv_canonical_form,def:bnt_cpsv,def:mixed_transfer_rect,def:gauge_phase_equiv}
+    % Maintainer source anchor: arXiv:2011.12127, line 1860.
+    For normal tensors $A_j,A_k$ let
+    $\mathcal F_{jk}(X)=\sum_iA_j^iX(A_k^i)^\dagger$, with spectral radius
+    $|\lambda_{jk}|$, as in
+    \cite{Cirac2021Matrix}.
+    \begin{enumerate}
+        \item One has $|\lambda_{jk}|<1$ if and only if there are no
+              invertible $X$ and nonzero $\zeta$ with
+              $A_k^i=\zeta XA_j^iX^{-1}$ for all $i$.
+        \item Let $S$ be a set of blocks of a canonical form of $A$ with
+              $|\lambda_{jk}|<1$ for all $j\ne k$ in $S$, maximal with this
+              property. Then $S$ is a basis of normal tensors for $A$.
+        \item If $A_k^i=\zeta XA_j^iX^{-1}$ with $\zeta\ne0$, and
+              $\mathcal F_{kk}(\rho)=\rho$, then
+              $\mathcal F_{jk}(X^{-1}\rho)=\zeta^{-1}X^{-1}\rho$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:cpsv_canonical_form_bnt_characterization,thm:cpsv_normal_overlap_dichotomy}
+    A gauge of the two tensors conjugates $\mathcal F_{jk}$ by an invertible
+    map, so for the first claim both tensors may be taken left-canonical; then
+    an eigenvalue of modulus one gives a gauge and a phase. Conversely, for
+    equivalent normal tensors the overlap of the two matrix product vectors
+    has modulus tending to one, whereas it tends to zero if
+    $|\lambda_{jk}|<1$. By the first claim a maximal set satisfies the two
+    conditions of
+    Lemma~\ref{thm:cpsv_canonical_form_bnt_characterization}. The last claim
+    follows from $A_j^iX^{-1}=\zeta^{-1}X^{-1}A_k^i$.
+\end{proof}
+
 % Source anchors: CPSV16 lines 265--301, 1080--1117, and 1135--1146.
 % Proposition 4.13, lines 1863--1921, is the downstream application.
 \begin{lemma}[Blocks and representatives of a canonical form]

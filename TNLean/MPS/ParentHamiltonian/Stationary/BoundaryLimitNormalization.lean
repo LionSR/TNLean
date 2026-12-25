@@ -13,10 +13,10 @@ import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
 import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Boundary-limit normalization of general GVBS presentations
@@ -175,12 +175,10 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
       toTensorFromBlocks_mul_blockInclusion, one_smul]
     rw [Matrix.mul_assoc, hIntBlk, ← Matrix.mul_assoc]
   have hJoint (N : ℕ) :
-      ((groundSpace (Kraus.block (toTensorFromBlocks (μ := fun _ => 1) E₀) L) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-    rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ Bflat (fun _ => one_ne_zero)]
-    exact map_groundSpace_eq_iSup_of_isometric_sector_resolution
+      groundSpace (Kraus.block (toTensorFromBlocks (μ := fun _ => 1) E₀) L) N =
+        groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N := by
+    rw [groundSpace_toTensorFromBlocks_eq_iSup _ Bflat (fun _ => one_ne_zero)]
+    exact groundSpace_eq_iSup_of_isometric_sector_resolution
       (Kraus.block (toTensorFromBlocks (μ := fun _ => 1) E₀) L) Bflat Vflat
       hVflatIso hVflatSum hVflatInt N
   obtain ⟨wFlat, hwFlatNonneg, hwFlatSum, hωDecomp⟩ :=

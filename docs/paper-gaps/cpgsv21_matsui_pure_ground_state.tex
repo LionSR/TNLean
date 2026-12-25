@@ -1,0 +1,62 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{Matsui's Theorem on Frustration-Free Ground States: Purity of the State}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The printed statement}
+Let $h\ge0$ act on $r+1$ sites of a spin chain and let
+$H_{[M,N]}=\sum_{i=M}^{N-r}h_i$ be the open-boundary Hamiltonian of its
+translates. Section~IV.C of \cite{Cirac2021Matrix} attributes the following
+theorem to Matsui. If $\dim\ker H_{[M,N]}\le C$ for all $M,N$, then any
+translation-invariant frustration-free ground state $|\phi\rangle$ in the
+thermodynamic limit can be described by a matrix product state with a normal
+tensor.\footnote{Source traceability:
+    \path{Papers/2011.12127/TN-Review-main.tex}, lines 2146--2153.}
+The source refers to the original work for the precise formulation in the
+thermodynamic limit, where a ground state is a state $\omega$ of the
+quasi-local algebra with $\omega(h_i)=0$ for all $i$. The formulation must say
+that $\omega$ is pure.
+
+\section{A mixed ground state}
+Take spins $\tfrac12$, $r=1$, and $h=\tfrac12(I-\sigma^z\otimes\sigma^z)$.
+On $N\ge2$ sites the kernel of the open-boundary Hamiltonian is spanned by
+$|0\cdots0\rangle$ and $|1\cdots1\rangle$, so its dimension is $2$, and the
+hypothesis holds with $C=2$. Let $\omega_0$ and $\omega_1$ be the product
+states of all spins in $|0\rangle$ and all spins in $|1\rangle$. The state
+\begin{align}
+    \omega=\tfrac12(\omega_0+\omega_1)
+    \label{eq:matsui_mixture}
+\end{align}
+is translation invariant and $\omega(h_i)=0$ for all $i$. For $i\ne j$ it has
+\begin{align}
+    \omega(\sigma^z_i\sigma^z_j)-\omega(\sigma^z_i)\,\omega(\sigma^z_j)=1 .
+    \label{eq:matsui_correlation}
+\end{align}
+The connected correlations of the state of a normal tensor decay
+exponentially, so $\omega$ is not such a state. Both components have weight
+$\tfrac12$, so the example is not a degenerate reading of the hypotheses.
+
+\section{The corrected statement}
+The state is assumed to be pure, as the notation $|\phi\rangle$ of the source
+suggests. The theorem then holds as printed, with the additional conclusion
+$D^2\le C$ for the bond dimension $D$ of the normal
+tensor.\footnote{Result:
+    \leanid{TNLean.MPS.ParentHamiltonian.exists_normal_generators_of_frustrationFree}.}
+The kernel bound is needed only on intervals of at least $r+1$ sites. The
+Hamiltonian is used only to bound the ranks of the local density matrices: a
+pure translation-invariant state whose density matrices on $n$ sites have rank
+at most $C$ for infinitely many $n$ is the state of a normal tensor with
+$D^2\le C$.\footnote{Result:
+    \leanid{TNLean.MPS.ParentHamiltonian.exists_normal_generators_of_isPure}.}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

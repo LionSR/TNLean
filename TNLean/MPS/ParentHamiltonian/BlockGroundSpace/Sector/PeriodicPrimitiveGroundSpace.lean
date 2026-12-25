@@ -100,9 +100,8 @@ theorem IsPeriodic.exists_hasComplementaryFixedPointGap_groundSpaceDecomposition
         (ρ : (a : Fin (m.gcd p)) → Matrix (Fin (dim a)) (Fin (dim a)) ℂ),
       (∑ a, dim a) = D ∧
       (∀ a, Kraus.HasComplementaryFixedPointGap (B a) (ρ a)) ∧ (∀ a, (ρ a).PosDef) ∧
-      (∀ N, ((groundSpace (Kraus.block A p) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) := by
+      (∀ N, groundSpace (Kraus.block A p) N =
+        groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N) := by
   classical
   let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
   obtain ⟨P, dim, B, V, _hproj, _hsum, _hne, _hshift, hdim, htotal, _hcan,

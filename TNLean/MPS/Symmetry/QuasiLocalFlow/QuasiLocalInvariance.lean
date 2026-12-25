@@ -131,6 +131,22 @@ theorem commute_regionOp (h : IsSymmetricCutFactorization u a b r r' ε U U' K�
 end IsSymmetricCutFactorization
 
 open groupCohomology ScalarCohomology in
+/-- Cocycles that satisfy the coboundary relation have the same class. -/
+theorem H2π_eq_of_mul_eq {G : Type} [Group G] {ω ω' : ScalarCocycle G} (hω : IsMulCocycle₂ ω)
+    (hω' : IsMulCocycle₂ ω') (h : ∃ c : G → ℂ, (∀ g, c g ≠ 0) ∧
+      ∀ g k, c g * c k * (ω (g, k) : ℂ) = (ω' (g, k) : ℂ) * c (g * k)) :
+    H2π _ (cocyclesOfIsMulCocycle₂ hω) = H2π _ (cocyclesOfIsMulCocycle₂ hω') := by
+  obtain ⟨c, hc, h⟩ := h
+  refine (H2π_eq_iff_isMulCoboundary₂_div _ _).mpr ((isMulCoboundary₂_div_iff _ _).mpr
+    ⟨fun g ↦ (Units.mk0 (c g) (hc g))⁻¹, fun g k ↦ Units.val_injective ?_⟩)
+  have h1 := hc g
+  have h2 := hc k
+  have h3 := hc (g * k)
+  simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.val_mk0]
+  field_simp
+  linear_combination h g k
+
+open groupCohomology ScalarCohomology in
 /-- Two projective representations whose factor systems satisfy the coboundary relation have the
 same class in `H²(G, ℂˣ)`. -/
 theorem H2π_eq_of_exists_factor_eq {G : Type} [Group G] (hD : 0 < D) (hD' : 0 < D')
@@ -140,19 +156,11 @@ theorem H2π_eq_of_exists_factor_eq {G : Type} [Group G] (hD : 0 < D) (hD' : 0 <
       (ω' (k⁻¹, g⁻¹) : ℂ) * c (g * k)) :
     H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)) =
       H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ' hD')) := by
-  obtain ⟨c, hc, hcω⟩ := h
-  apply (H2π_eq_iff_isMulCoboundary₂_div _ _).mpr
-  apply (isMulCoboundary₂_div_iff _ _).mpr
-  refine ⟨fun g ↦ (Units.mk0 (c g⁻¹) (hc _))⁻¹, fun g k ↦ ?_⟩
-  have e := hcω k⁻¹ g⁻¹
+  obtain ⟨c, hc, h⟩ := h
+  refine H2π_eq_of_mul_eq _ _ ⟨fun g ↦ c g⁻¹, fun g ↦ hc _, fun g k ↦ ?_⟩
+  have e := h k⁻¹ g⁻¹
   simp only [inv_inv, ← _root_.mul_inv_rev] at e
-  have h1 := hc g⁻¹
-  have h2 := hc k⁻¹
-  have h3 := hc (g * k)⁻¹
-  apply Units.val_injective
-  simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.val_mk0]
-  field_simp
-  linear_combination e
+  rw [← e, mul_comm (c g⁻¹)]
 
 namespace IsSymmetricQuasiLocalTransform
 
@@ -224,37 +232,20 @@ theorem exists_factor_eq {G : Type*} [Group G] [NeZero D] [NeZero D'] {A : MPSTe
             star (toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (U n * U' n)) - M' n‖)
             atTop (𝓝 0) := by
     rintro x hx M hM ⟨C, hC⟩
-    choose P hP hPM using hM
-    choose O hO hPO using fun n ↦ hx n (P n) (hP n)
+    choose M' hM' hMM' using fun n ↦ exists_mem_ballAlgebra_norm_conj_sub_le (hx n) (hM n)
     have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
-    have hnorm : ∀ n, ‖toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (U n * U' n) * M n *
-        star (toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (U n * U' n)) -
-          toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (O n)‖ ≤ 1 / ((n : ℝ) + 1) * C := by
-      intro n
-      have hPM' : toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (P n) = M n := hPM n
-      rw [← hPM', ← map_star, ← map_mul, ← map_mul, ← map_sub, norm_toEuclideanCLM,
-        Matrix.star_eq_conjTranspose]
-      refine (hPO n).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-      rw [← norm_toEuclideanCLM, hPM']
-      exact hC n
-    refine ⟨fun n ↦ toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (O n),
-      fun n ↦ toEuclideanCLM_mem_ballAlgebra (hO n), ⟨2 * C, fun n ↦ ?_⟩,
+    have hnorm := fun n ↦ (hMM' n).trans
+      (mul_le_mul_of_nonneg_left (hC n) (by positivity : 0 ≤ 1 / ((n : ℝ) + 1)))
+    refine ⟨M', hM', ⟨2 * C, fun n ↦ ?_⟩,
       squeeze_zero (fun _ ↦ norm_nonneg _) hnorm (by simpa using hε.mul_const C)⟩
     have hV := toEuclideanCLM_mem_unitary (mul_mem (hcut n).arc_unitary (hcut n).compl_unitary)
-    have h1 := ContinuousLinearMap.norm_le_one_of_mem_unitary hV
-    have h2 := ContinuousLinearMap.norm_le_one_of_mem_unitary (Unitary.star_mem hV)
-    set Y := toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (U n * U' n)
-    have h3 : ‖Y * M n * star Y‖ ≤ C := by
-      calc _ ≤ ‖Y‖ * ‖M n‖ * ‖star Y‖ :=
-            (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-        _ ≤ 1 * C * 1 := by have := hC n; gcongr
-        _ = C := by ring
     have h4 : 1 / ((n : ℝ) + 1) * C ≤ C := mul_le_of_le_one_left hC0
       ((div_le_one (by positivity)).mpr (by linarith [n.cast_nonneg (α := ℝ)]))
-    have h5 := norm_sub_norm_le (toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (O n))
-      (Y * M n * star Y)
-    rw [norm_sub_rev] at h5
-    linarith [hnorm n]
+    have h5 := norm_sub_norm_le (M' n) (toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ)
+      (U n * U' n) * M n * star (toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ) (U n * U' n)))
+    rw [norm_sub_rev, CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem hV),
+      CStarRing.norm_mem_unitary_mul _ hV] at h5
+    linarith [hnorm n, hC n]
   choose L' hL'm hL'b hL' using fun g ↦ approx a (fun n ↦ (hcut n).conj_left) _
     (hdress.left_mem g) (hdress.norm_left_le g)
   choose R' hR'm hR'b hR' using fun g ↦ approx b (fun n ↦ (hcut n).conj_right) _

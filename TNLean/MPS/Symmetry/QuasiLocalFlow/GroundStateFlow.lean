@@ -15,6 +15,7 @@ import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
 import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.TranslationInvariantTerm
 import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
 import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
+import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateEdgeOperators
 
 /-!
 # The flow between the ground states of two nearby interactions on a ring
@@ -261,10 +262,7 @@ theorem exists_isSymmetricCutFactorization_of_norm_sub_le (d : ℕ) {J δ : ℝ}
     · rw [two_mul]
       exact graphNeighborhood_graphBall_subset _ _ _ _
     · have h2 : ((graphBall (SimpleGraph.cycleGraph N) x l).card : ℝ) ≤ 2 * l + 1 := by
-        have : (graphBall (SimpleGraph.cycleGraph N) x l).card ≤ 2 * l + 1 := by
-          rw [graphBall_cycleGraph_eq_image]
-          exact Finset.card_image_le.trans (Finset.card_range _).le
-        exact_mod_cast this
+        exact_mod_cast card_graphBall_cycleGraph_le x l
       rw [mul_assoc, mul_comm _ ‖O‖]
       gcongr
   -- the symmetry of the terms
