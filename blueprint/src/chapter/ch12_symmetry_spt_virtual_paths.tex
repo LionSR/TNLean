@@ -741,6 +741,11 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
     \end{align}
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A_t,B_t}{mps, gray}
+    \tndeclare{V,V^{-1}}{matrix, orange}                                  % a gauge transformation
+\end{tntensors}
+
 \begin{lemma}[Continuous gauges along a path of normal tensors]
     \label{thm:continuous_gauge_path}
     \lean{Matrix.exists_continuous_conjugator_path,
@@ -749,8 +754,11 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
     \leanok
     Let $A_t$ and $B_t$, $t\in[0,1]$, be continuous paths of tensors of one bond
     dimension $D>0$, with $A_t$ normal, such that for every $t$ there are
-    $\varphi\ne0$ and $V\in\GL_D(\C)$ with $B_t^i=\varphi\,V^{-1}A_t^iV$ for all
-    $i$. Then $\varphi_t$ and $V_t$ can be chosen continuous in $t$.
+    $\varphi\ne0$ and $V\in\GL_D(\C)$ with
+    \begin{tnmath}
+        \[ \tn{ B_t } = \varphi\,\tn{ V^{-1} & A_t & V }. \]
+    \end{tnmath}
+    Then $\varphi_t$ and $V_t$ can be chosen continuous in $t$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -785,10 +793,8 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
     Let $A_t$, $t\in[0,1]$, be a continuous path of normal tensors of one bond
     dimension $D>0$, with exact on-site symmetry under
     one action of a group $G$. Virtual projective representations of the
-    symmetry on $A_0$ and on $A_1$ have cohomologous factor systems.
-
-    No spectral gap is assumed, the on-site action need not be unitary, and
-    $G$ is an arbitrary group. This is the case of fixed bond dimension in
+    symmetry on $A_0$ and on $A_1$ have cohomologous factor systems. This is
+    the case of fixed bond dimension in
     \cite[Section~II.F.2]{Schuch2011Phases}. For gapped Hamiltonians, with no
     condition on the ground states inside the path, see
     Theorem~\ref{thm:spt_gapped_path_class}.

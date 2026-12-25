@@ -98,8 +98,12 @@ false~\cite{gap:alvv16_soft_truncation_energy_estimate,gap:alvv16_cluster_approx
     \uses{lem:truncation_eigenvalue_count}
     Subtract $\varepsilon'_J$ and the ground energies of the sums on the two sides of $J$.
     Then $H$ becomes $X+R+B$ with $X=A_J-\varepsilon'_J\ge0$, a positive operator $R$ that
-    commutes with $X$, and the sum $0\le B\le2$ of the terms across the ends of $J$, and
-    its ground energy lies in $[0,12]$. By Lemma~\ref{lem:truncation_eigenvalue_count}
+    commutes with $X$, and the sum $0\le B\le2$ of the terms across the ends of $J$,
+    \begin{tnmath}
+        \[ \tn[gap=.85]{ : point, gray \at (x,1) \for x=1..14 \\ R : region, orange, label=below \on (1,1)..(4,1) \\ X : region, blue, label=below \on (5,1)..(10,1) \\
+                R : region, orange, label=below \on (11,1)..(14,1) \\ B : cut \on (4.5,.4)..(4.5,1.6) \\ B : cut \on (10.5,.4)..(10.5,1.6) }, \]
+    \end{tnmath}
+    and its ground energy lies in $[0,12]$. By Lemma~\ref{lem:truncation_eigenvalue_count}
     with $\beta=2$ and $w=\gamma+12$, the number of eigenvalues of $\widetilde H$ up to
     $c\le\mu+\gamma$ is at most the number of eigenvalues of $H$ up to $c+\gamma/4$. It is
     at least the number of eigenvalues of $H$ up to $c$, because $\widetilde H\le H$. The

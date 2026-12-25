@@ -12,6 +12,8 @@ system it is represented with bond dimension $d$.
     \tndeclare{U_\pi}{gate, yellow}                   % a permutation of the levels, on a site
     \tndeclare{\sigma_z,\sigma_x}{matrix, red}
     \tndeclare{L_g,L_g^\dagger}{matrix, red}          % the left regular representation
+    \tndeclare{T,S}{mpo, orange}                      % a unitary representation, summed over the group
+    \tndeclare{U_h}{gate, yellow}
 \end{tntensors}
 
 \begin{definition}[GHZ tensor on a $d$-level system]\label{def:ghz_tensor_d}
@@ -415,12 +417,16 @@ GHZ state to arbitrary groups.
     $\sum_g|g)(g|\otimes U_g$, with bond dimension $|G|$, generates $\sum_gU_g^{\otimes N}$ on $N$
     sites. The operator $P_N=\frac1{|G|}\sum_gU_g^{\otimes N}$ satisfies $P_N^2=P_N$ and
     $U_h^{\otimes N}P_N=P_N$ for every $h$. Moreover, for all $N,M$ and $h$,
-    \begin{align}
-        (U_h^{\otimes N}\otimes\Id)\sum_gU_g^{\otimes N}\otimes U_{g^{-1}}^{\otimes M}
-         & =\Bigl(\sum_gU_g^{\otimes N}\otimes U_{g^{-1}}^{\otimes M}\Bigr)
-        (\Id\otimes U_h^{\otimes M}).
-        \label{eq:group_pulling_through}
-    \end{align}
+    with $T=\sum_g|g)(g|\otimes U_g$ on the first $N$ sites and $S=\sum_g|g)(g|\otimes U_{g^{-1}}$ on the other $M$,
+    \begin{tnmath}
+        \begin{align}
+            (U_h^{\otimes N}\otimes\Id)\sum_gU_g^{\otimes N}\otimes U_{g^{-1}}^{\otimes M}
+             & = \tn[trace]{ U_h & \cdots & U_h & | & & | \\ T & \cdots & T & S & \cdots & S } \notag \\
+             & = \tn[trace]{ T & \cdots & T & S & \cdots & S \\ | & & | & U_h & \cdots & U_h } \notag \\
+             & = \Bigl(\sum_gU_g^{\otimes N}\otimes U_{g^{-1}}^{\otimes M}\Bigr)(\Id\otimes U_h^{\otimes M}).
+            \label{eq:group_pulling_through}
+        \end{align}
+    \end{tnmath}
     For the regular representation $P_N$ is the $G$-injective operator of
     \cite[Section~III.B]{Cirac2021Matrix}, which prints~(\ref{eq:group_pulling_through}) for
     $N=M=2$. By Lemma~\ref{thm:peps_regular_fourier_matrix} the regular representation is unitarily

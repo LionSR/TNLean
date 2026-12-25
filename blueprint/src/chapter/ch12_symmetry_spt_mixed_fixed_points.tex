@@ -23,7 +23,7 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
         \label{eq:spt_mixed_tensor_action}
     \end{align}
     A tensor has mixed symmetry with phase $\phi(g)$ and virtual gauge $X_g$
-    when $S_g(A)^i=\phi(g)X_g^\dagger A^iX_g$.
+    when \tninline{ \tn{ S_g(A) } = \phi(g)\,\tn{ X_g^\dagger & A & X_g } }.
 \end{definition}
 
 \begin{lemma}[The two symmetry parities]
@@ -88,7 +88,10 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     \lean{MPSTensor.IsBalanced}
     \leanok
     A tensor $A$ is balanced if there is a positive definite $\sigma$ with
-    $\sum_iA^i\sigma A^{i\dagger}=\sigma$ and $\sum_iA^{i\dagger}\sigma A^i=\sigma$.
+    \begin{tnmath}
+        \[ \sum_iA^i\sigma A^{i\dagger} = \tn{ A & \sigma) \\ \bar A & } = \tn{ \sigma) \\ } \qquad\qquad
+            \sum_iA^{i\dagger}\sigma A^i = \tn{ (\sigma & A \\ & \bar A } = \tn{ (\sigma \\ }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Balanced gauge]
@@ -101,7 +104,7 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     \begin{enumerate}
         \item Every normal tensor of positive bond dimension has a nonzero multiple that is gauge
               equivalent to a balanced tensor.
-        \item Let $A$ be normal, let $A$ and $C$ be balanced, and let $C^i=c\,X^{-1}A^iX$. Then
+        \item Let $A$ be normal, let $A$ and $B$ be balanced, and let \tninline{ \tn{ B } = c\,\tn{ X^{-1} & A & X } }. Then
               $|c|=1$, and $X$ can be replaced by a unitary matrix.
         \item If $A$ is balanced and $U(g)$ is unitary, then $S_g(A)$ is balanced.
     \end{enumerate}
@@ -109,7 +112,7 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
 \begin{proof}\leanok
     For~(1), let $\sum_iB^{i\dagger}B^i=\Id$ and $\sum_iB^i\rho B^{i\dagger}=\rho$ with $\rho>0$. Then
     $\rho^{-1/4}B^i\rho^{1/4}$ is balanced with $\sigma=\rho^{1/2}$. For~(2), let $\tau$ belong to
-    $C$. The matrices $X\tau X^\dagger$ and $X^{-1\dagger}\tau X^{-1}$ are positive eigenvectors of
+    $B$. The matrices $X\tau X^\dagger$ and $X^{-1\dagger}\tau X^{-1}$ are positive eigenvectors of
     the transfer map of $A$ and of its adjoint, with eigenvalue $|c|^{-2}$. Pairing the first with
     $\sigma$ gives $|c|=1$, and irreducibility makes both multiples of $\sigma$. Therefore
     $P=XX^\dagger$ satisfies $P\sigma P=s^2\sigma$ with $s>0$. With $\Delta=P-s\Id$ and $Q=P+s\Id$
@@ -134,10 +137,10 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     $U(gh)=U(g)C_{t(g)}(U(h))$, and let $A$ be a normal tensor of positive bond dimension such that for
     every $g$ and every $N\ge1$ the periodic vector of $S_g(A)$ is a multiple of the periodic vector of
     $A$. Then a nonzero multiple of $A$ is gauge equivalent to a balanced tensor $B$ with
-    \begin{align}
-        S_g(B)^i & =\phi(g)X_g^\dagger B^iX_g, &
-        X_gC_{t(g)+r(g)}(X_h) & =\omega(g,h)X_{gh},\notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ S_g(B) } = \phi(g)\,\tn{ X_g^\dagger & B & X_g }, \qquad\qquad
+            X_gC_{t(g)+r(g)}(X_h) = \omega(g,h)X_{gh}, \]
+    \end{tnmath}
     where the $X_g$ are unitary, $\phi$ is a one-cocycle with values in $\mathrm U(1)$ for the action
     $C_t$, and $\omega$ is a two-cocycle for the action $C_{t+r}$. The classes
     $[\phi]\in H^1_t(G,\mathrm U(1))$ and $[\omega]\in H^2_{t+r}(G,\mathrm U(1))$ are the same for all
@@ -151,11 +154,9 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
 \begin{proof}\leanok
     The fundamental theorem gives $S_g(B)^i=c\,X^{-1}B^iX$, and Theorem~\ref{thm:balanced_gauge} makes
     $c$ a phase and $X$ unitary. Lemma~\ref{lem:spt_mixed_parity_composition} gives
-    \begin{align}
-        S_{gh}(B)^i
-         & =\phi(g)\,C_{t(g)}(\phi(h))\,Y^\dagger B^iY, &
-        Y & =X_gC_{t(g)+r(g)}(X_h).\notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ S_{gh}(B) : mps, blue } = \phi(g)\,C_{t(g)}(\phi(h))\,\tn{ Y^\dagger & B & Y }, \qquad\qquad Y = X_gC_{t(g)+r(g)}(X_h). \]
+    \end{tnmath}
     A normal tensor determines the phase, and it determines the gauge up to a scalar. This gives the
     equation for $\phi$ and the scalar $\omega(g,h)$. Associativity gives the equation for $\omega$.
 
@@ -181,7 +182,14 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
 \end{theorem}
 \begin{proof}\leanok
     Transposition reverses the order of a product, so the action on the product of $L$ letters is the
-    product of the actions on the letters, and the gauges cancel between neighbours. The equation
+    product of the actions on the letters, and the gauges cancel between neighbours,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ S_g(A) & \cdots & S_g(A) } & = \phi(g)^L\,\tn{ X_g^\dagger & A & X_g & \cdots & X_g^\dagger & A & X_g } \\
+             & = \phi(g)^L\,\tn{ X_g^\dagger & A & \cdots & A & X_g }.
+        \end{align*}
+    \end{tnmath}
+    The equation
     $\phi(gh)=\phi(g)\,C_{t(g)}(\phi(h))$, multiplied over all $h$, shows that
     $\phi^{|G|}$ is a coboundary, $\phi(g)^{|G|}=C_{t(g)}(z)/z$. With $L=|G|m$ the factor $z^{-m}$
     removes the phases of the block.
@@ -242,7 +250,11 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     $A_0$ are equal to those of the state of $A_1$.
 \end{theorem}
 \begin{proof}\leanok
-    The fundamental theorem gives $S_g(A_s)^i=\varphi_s(g)V_s(g)^{-1}A_s^iV_s(g)$. By
+    The fundamental theorem gives
+    \begin{tnmath}
+        \[ \tn{ S_g(A_s) : mps, gray } = \varphi_s(g)\,\tn{ V_s(g)^{-1} : matrix, orange & A_s : mps, gray & V_s(g) : matrix, orange }. \]
+    \end{tnmath}
+    By
     Lemma~\ref{thm:continuous_gauge_path} both $\varphi_s(g)$ and $V_s(g)$ can be chosen continuous
     in $s$. A gauge $Z$ is transported by $S_g$ into $\theta_g(Z)$, and the gauge of a normal tensor
     is unique up to a scalar. So $\varphi_s$ and $V_s$ satisfy the equations of
@@ -264,9 +276,13 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
     \leanok
     \uses{thm:time_reversal_index,thm:reflection_index}
     Let $A_s$, $s\in[0,1]$, be a continuous path of normal tensors of one bond dimension $D\ge1$.
-    Suppose that for every $s$ the reflected tensor $(A_s^i)^{\mathsf T}$, or the time-reversed tensor
-    $\sum_jP_{ij}\bar A_s^j$ with $P\bar P=\Id$, is $\zeta\,V^{-1}A_s^iV$ for some $\zeta\ne0$ and
-    some invertible $V$. If $X$ and $Y$ are unitary matrices with this property at $s=0$ and at $s=1$,
+    Suppose that for every $s$ the reflected tensor, or the time-reversed tensor with $P\bar P=\Id$, is
+    gauge equivalent to $A_s$ up to a factor $\zeta\ne0$:
+    \begin{tnmath}
+        \[ \tn{ A_s^{T} : mps, gray } = \zeta\,\tn{ V^{-1} : matrix, orange & A_s : mps, gray & V : matrix, orange } \qquad\text{or}\qquad
+            \tn{ P : gate, yellow \\ \bar A_s : mps, gray } = \zeta\,\tn{ V^{-1} : matrix, orange & A_s : mps, gray & V : matrix, orange }. \]
+    \end{tnmath}
+    If $X$ and $Y$ are unitary matrices $V$ with this property at $s=0$ and at $s=1$,
     then $X\bar X=Y\bar Y$.
 
     In particular a path of this kind that starts at the AKLT tensor ends at a tensor with

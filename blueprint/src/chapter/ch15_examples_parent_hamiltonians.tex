@@ -1238,7 +1238,10 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
     \begin{enumerate}
         \item There are Hermitian observables $O_1,O_2$ on $L$ sites such that their connected
               correlation at the two ends of an open chain with state $\Gamma_N(C)$ converges to a
-              nonzero number as $N\to\infty$.
+              nonzero number as $N\to\infty$:
+              \begin{tnmath}
+                  \[ \tn[trace]{ O_2 : gate, green, wide=3 & & & & O_1 : gate, green, wide=3 & & & \\ A & \cdots & A & \cdots & A & \cdots & A & C : matrix, red }. \]
+              \end{tnmath}
         \item If matrices $X_g$ have no common invariant subspace except $0$ and $\C^D$, if $D\ge2$,
               and if $X_gC=\chi_g\,CX_g$ with $C\neq0$, then $C$ is not of the form $uv^{\mathsf T}$.
     \end{enumerate}

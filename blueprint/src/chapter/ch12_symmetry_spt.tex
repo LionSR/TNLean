@@ -7,8 +7,8 @@ topological (SPT) phases are classified by the cohomology class
 of the virtual projective representation in $H^2(G,\mathrm{U}(1))$.
 
 \begin{tntensors}
-    \tndeclare{A,A_p}{mps, gray}
-    \tndeclare{B}{mps, blue}
+    \tndeclare{A,A_p,S_g(A)}{mps, gray}
+    \tndeclare{B,S_g(B)}{mps, blue}
     \tndeclare{U,U(g),U^p_g,V,V_g,W_g^{T}}{gate, yellow}
     \tndeclare{E}{gate, green}                                            % a map between physical spaces
 \end{tntensors}
@@ -1858,7 +1858,10 @@ non-trivial class has no one-dimensional invariant subspace, so every eigenvalue
 \begin{tntensors}
     \tndeclare{A,A_p}{mps, gray}
     \tndeclare{B}{mps, blue}
+    \tndeclare{C}{mps, orange}                                            % a unit cell of two sites
     \tndeclare{P,Q}{gate, yellow}
+    \tndeclare{A^{T}}{mps, gray}                                          % every matrix transposed
+    \tndeclare{Z_q}{gate, yellow}
 \end{tntensors}
 
 \begin{lemma}[Virtual gauges fix the boundary state]
@@ -1992,17 +1995,23 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
     \label{thm:reflection_index}
     \lean{MPSTensor.mul_map_star_eq_one_or_neg_one_of_reflection_gauge, MPSTensor.mul_map_star_eq_of_reflection_gauges}
     \leanok
-    Let $A$ be normal with $D\ge1$ and let $X$ be unitary with
-    $(A^i)^{T}=\zeta\,X^\dagger A^iX$ for all $i$.  Then $X\bar X=\pm\Id$, and the
+    Let $A$ be normal with $D\ge1$, let $A^{T}$ be the tensor of the matrices $(A^i)^{T}$, and let $X$
+    be unitary with
+    \begin{tnmath}
+        \[ \tn{ A^{T} } = \zeta\,\tn{ X^\dagger & A & X } \]
+    \end{tnmath}
+    Then $X\bar X=\pm\Id$, and the
     sign is the same for every unitary $X$ with this property
     \cite[Section~III.A]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:involution_index_of_twice}
-    Transposing the relation and substituting it into itself gives
-    $A^i=\zeta^2(X\bar X)^\dagger A^i(X\bar X)$. Apply
-    Lemma~\ref{lem:involution_index_of_twice}.
+    Transpose the relation and substitute it into itself:
+    \begin{tnmath}
+        \[ \tn{ A } = \zeta\,\tn{ X^{T} & A^{T} & \bar X } = \zeta^2\,\tn{ X^{T} & X^\dagger & A & X & \bar X } \]
+    \end{tnmath}
+    Apply Lemma~\ref{lem:involution_index_of_twice}.
 \end{proof}
 
 \begin{lemma}[Physical operators for the edge modes]
@@ -2163,7 +2172,11 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
     \leanok
     \uses{def:two_site_cell,def:mpv}
     The matrix product vector of $C$ vanishes on rings of odd length. On a ring of $2N$ sites it is
-    the sum of the vectors of the two cells on $N$ pairs, the second being the first translated by
+    the sum of the vectors of the two cells on $N$ pairs,
+    \begin{tnmath}
+        \[ \tn[trace]{ C & C & \cdots & C & C } = \tn[trace]{ A & B & \cdots & A & B } + \tn[trace]{ B & A & \cdots & B & A }, \]
+    \end{tnmath}
+    the second being the first translated by
     one site, and the words of $C$ of even length are the direct sums of the words of the two cells.
     If $\lambda$ is an eigenvalue of $X\mapsto\sum_iC^iXC^{i\dagger}$, so is $-\lambda$.
 \end{theorem}
@@ -2180,7 +2193,7 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
     \leanok
     \uses{def:two_site_cell,def:normal,def:mpv}
     Let $D\ge1$ and let both cells be normal. The matrices $C^i$ have no common nontrivial invariant
-    subspace if and only if there is no $X\in\GL_D(\C)$ with $B^i=XA^iX$ for all $i$. In particular
+    subspace if and only if there is no $X\in\GL_D(\C)$ with \tninline{ \tn{ B } = \tn{ X & A & X } }. In particular
     they have none if the vectors of the two cells differ on some ring.
 \end{theorem}
 \begin{proof}\leanok
@@ -2190,7 +2203,10 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
     letter $A^i$ or $B^i$ maps it to a nonzero subspace of the other one, and $V$ is everything. If
     a projection is zero, $V=0$. Otherwise $V=\{(x,Xx)\}$ for an invertible $X$, and
     $C^i(x,Xx)=(A^iXx,B^ix)$ lies in $V$ if and only if $B^i=XA^iX$. In that case
-    $B^iA^j=X(A^iB^j)X^{-1}$, so the two cells have the same vectors.
+    \begin{tnmath}
+        \[ \tn{ B & A } = \tn{ X & A & X & A } = \tn{ X & A & B & X^{-1} }, \]
+    \end{tnmath}
+    so the two cells have the same vectors.
 \end{proof}
 
 The review says without a condition that~(\ref{eq:two_site_cell}) has no invariant subspace. It
@@ -2261,9 +2277,13 @@ $\{(x,x)\}$.
 
 \begin{proof}\leanok
     \uses{lem:gauge_phase_unique_normal}
-    Let $\zeta$ be a primitive $q$-th root of unity. The tensors $A^i$ and $\zeta^{n_i}A^i$ are normal
-    and have proportional vectors at infinitely many lengths, so $\zeta^{n_i}A^i=c\,XA^iX^{-1}$ for
-    some $X\in\GL_D(\C)$ and $c\ne0$. Applying this $q$ times gives $A^i=c^q\,X^qA^iX^{-q}$, and
+    Let $\zeta$ be a primitive $q$-th root of unity and $Z_q=\operatorname{diag}(\zeta^{n_i})$, so that
+    $Z_q^q=\Id$. The tensors $A^i$ and $\zeta^{n_i}A^i$ are normal
+    and have proportional vectors at infinitely many lengths. Hence there are
+    $X\in\GL_D(\C)$ and $c\ne0$ with the first equation, and $q$ applications of it give the second:
+    \begin{tnmath}
+        \[ \tn{ Z_q \\ A } = c\,\tn{ X & A & X^{-1} } \qquad\qquad \tn{ A } = c^q\,\tn{ X^q & A & X^{-q} } \]
+    \end{tnmath}
     Lemma~\ref{lem:gauge_phase_unique_normal} gives $c^q=1$. On $qM$ sites the two vectors differ by
     the factor $\zeta^{pM}$ and also by $c^{qM}=1$. The vectors of a normal tensor are nonzero at all
     large lengths, so $\zeta^{pM}=1$ for two consecutive values of $M$. Hence $\zeta^p=1$ and
