@@ -55,6 +55,7 @@
 \begin{lemma}[Weighted block sums with equal states]
     \label{lem:asym_block_sums_equal_states}
     \lean{MPSTensor.isSemisimpleModule_wordModule_toTensorFromBlocks,
+        MPSTensor.isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos,
         MPSTensor.gaugeEquiv_of_sameMPV_of_isGaugeRelated_toTensorFromBlocks}
     \leanok
     \uses{def:asym_word_module,def:asym_gauge_related,def:gauge_equiv}
@@ -62,13 +63,15 @@
         \item If every $C_k$ is irreducible, then the word-algebra module of
               $\bigoplus_k\mu_kC_k$ is a direct sum of simple modules, for any
               complex weights $\mu_k$, zero included.
-        \item Let $X$ and $Y$ have the same bond dimension, let $X$ be gauge
-              related to $\bigoplus_k\mu_kC_k$ and $Y$ to
-              $\bigoplus_l\mu'_lC'_l$, with nonzero weights and admissible
-              blocks. If $X$ and $Y$ have the same periodic vectors, they are
-              gauge equivalent.
+        \item If $\bigoplus_k\mu_kC_k$ and $\bigoplus_l\mu'_lC'_l$, with
+              nonzero weights and admissible blocks, have the same periodic
+              vectors at every positive length, they are gauge related; in
+              particular their bond dimensions agree.
+        \item Consequently, two tensors of the same bond dimension that are
+              gauge related to such direct sums and have the same periodic
+              vectors are gauge equivalent.
     \end{enumerate}
-    The second statement contains the case of the irreducible form
+    The last statement contains the case of the irreducible form
     of~\cite[lines~643--656]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
@@ -78,11 +81,57 @@
     The module of the direct sum is the direct sum of the modules of the
     $\mu_kC_k$. For $\mu_k\neq0$ this module is simple, and for $\mu_k=0$ every
     letter acts as zero, so it is a sum of lines. For the second statement, the
-    periodic vectors of $X$ and $Y$ are the sums of those of the admissible
+    periodic vectors of the two direct sums are the sums of those of the admissible
     tensors $\mu_kC_k$ and $\mu'_lC'_l$. By
     Lemma~\ref{thm:asym_arbitrary_family_unique} a bijection pairs gauge related
     tensors, and the block permutation together with the gauges of the pairs is
-    a gauge between the two direct sums.
+    a gauge between the two direct sums. The last statement composes gauges.
+\end{proof}
+
+\begin{theorem}[Fundamental theorem without blocking]
+    \label{thm:asym_ft_without_blocking}
+    \lean{MPSTensor.exists_isDiag_and_gauge_of_sameMPV₂Pos_of_isIrreducibleFamily}
+    \leanok
+    \uses{def:irreducible_tensor,def:transfer_map,def:same_mpv2_pos}
+    Let $A^i=\bigoplus_k\mu_kA_k^i$ and $B^i=\bigoplus_l\mu'_lB_l^i$ with
+    positive weights, where every block is irreducible and its transfer map
+    has spectral radius one. If $A$ and $B$ have the same periodic vectors at
+    every positive length, then there are a diagonal matrix $Z$ and an
+    invertible matrix $Y$ such that $[Z,A^i]=0$ and $ZA^i=YB^iY^{-1}$ for every
+    $i$, and $A$ and $ZA$ have the same periodic vectors at every positive
+    length. This is the fundamental theorem without blocking
+    of~\cite[lines~1911--1918]{Cirac2021Matrix}. One can take $Z=\Id$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:asym_block_sums_equal_states}
+    A block whose letters all vanish has transfer map zero, so every block here
+    is admissible. Lemma~\ref{lem:asym_block_sums_equal_states} gives an
+    invertible $Y$ with $A^i=YB^iY^{-1}$, and $Z=\Id$ satisfies the other
+    conditions. For a block with transfer eigenvalues
+    $e^{2\pi\mathrm{i}q/p}$, multiplication by a $p$-th root of unity is
+    itself a gauge of the block, which is why no further freedom appears.
+\end{proof}
+
+\begin{corollary}[Equal periodic vectors in canonical form]
+    \label{cor:asym_canonical_form_equal}
+    \lean{MPSTensor.dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor}
+    \leanok
+    \uses{def:nt_cpsv,def:same_mpv2_pos,def:asym_gauge_related}
+    Let $A^i=\bigoplus_k\mu_kA_k^i$ and $B^i=\bigoplus_l\mu'_lB_l^i$ be in
+    canonical form, with positive weights and normal blocks. If $A$ and $B$
+    have the same periodic vectors at every positive length, then their bond
+    dimensions coincide and $A^i=XB^iX^{-1}$ for an invertible matrix $X$.
+    This is~\cite[Corollary~IV.5, lines~1896--1900]{Cirac2021Matrix}.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{lem:asym_block_sums_equal_states}
+    Normal blocks are irreducible and their transfer maps have spectral radius
+    one, so they are admissible and
+    Lemma~\ref{lem:asym_block_sums_equal_states} applies.
 \end{proof}
 
 \subsection{Intertwiners of the block diagonal form}

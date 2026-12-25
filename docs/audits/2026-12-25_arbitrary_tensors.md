@@ -44,3 +44,8 @@ states. The remaining ones were steps or restatements without a caller and were 
 | `MPSTensor.MultiBlockCompression.exists_blockEntry_eq_smul_of_intertwines` | `MPSTensor.exists_eq_smul_of_intertwines` applied to `MultiBlockCompression.blockEntry_intertwines` |
 | `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_mem_gaugeClass_of_notMem`, `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_notMem_gaugeClass_of_mem` | `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_not_isGaugeRelated` with `MPSTensor.mem_gaugeClass` |
 | `MPSTensor.MultiBlockCompression.matching_inl_iff` | `MPSTensor.MultiBlockCompression.isLeft_slotMatching_iff` |
+
+The theorem on weighted block sums no longer needs equal bond dimensions
+(`MPSTensor.isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos`). It gives the fundamental theorem
+without blocking and the equal case in canonical form in the wording of arXiv:2011.12127, lines
+1911–1918 and 1896–1900.
