@@ -78,25 +78,22 @@ private theorem stripCycle_injective : Function.Injective stripCycle := by
   intro i j h
   fin_cases i <;> fin_cases j <;> simp_all [stripCycle]
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
 /-- The vertex `i` of the strip at the origin of the torus. -/
 def originVertex (i : Fin 8) : X := (stripX i, stripY i)
-omit [NeZero width] in
 private theorem x_lt (i : Fin 8) : stripX i + 1 < width := by
   have := Fact.out (p := 4 < width)
   have := (by decide : ∀ j, stripX j ≤ 3) i
   omega
-omit [NeZero height] in
 private theorem y_lt (i : Fin 8) : stripY i + 1 < height := by
   have := Fact.out (p := 2 < height)
   have := (by decide : ∀ j, stripY j ≤ 1) i
   omega
 
-omit [NeZero width] [NeZero height] in
 private theorem originVertex_injective :
     Function.Injective (originVertex (width := width) (height := height)) := by
   intro i j hij
@@ -109,7 +106,6 @@ private theorem originVertex_injective :
   have hy' := (small_natCast_eq_iff (by have := y_lt (height := height) i; omega)
     (by have := y_lt (height := height) j; omega)).mp hy
   exact (by decide : Function.Injective (fun k => (stripX k, stripY k))) (Prod.ext hx' hy')
-omit [NeZero width] [NeZero height] in
 private theorem originVertex_adj_iff (i j : Fin 8) :
     (Γₜ).Adj (originVertex i) (originVertex j) ↔ stripGraph.Adj i j := by
   have hx (i : Fin 8) : stripX i < width := by have := x_lt (width := width) i; omega
@@ -175,7 +171,6 @@ instance threePlaquetteTreeDecidableAdj (v : X) :
   unfold translatedThreePlaquetteTree
   infer_instance
 
-omit [NeZero width] [NeZero height] in
 /-- The prescribed seven-bond spanning path is a tree.
 Auxiliary to SCP10, braiding passage, lines 2380–2415. -/
 theorem translatedThreePlaquetteTree_isTree (v : X) :
@@ -207,7 +202,6 @@ theorem translatedThreePlaquetteRegion_connected (v : X) :
     ((Γₜ).induce (translatedThreePlaquetteRegion v : Set X)).Connected :=
   (translatedThreePlaquetteTree_isTree v).connected.mono (translatedThreePlaquetteTree_le v)
 
-omit [NeZero width] [NeZero height] in
 /-- The translated region has exactly eight sites.
 Auxiliary to SCP10, braiding passage, lines 2380–2415. -/
 theorem translatedThreePlaquetteRegion_card (v : X) :

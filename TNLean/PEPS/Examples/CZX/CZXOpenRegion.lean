@@ -38,7 +38,7 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 private theorem czx_component_eq_one_of_ne_zero (v : TorusVertex width height)

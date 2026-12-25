@@ -31,7 +31,7 @@ open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- **A block size independent of the lattice.** If the bond dimensions are at most `D` and

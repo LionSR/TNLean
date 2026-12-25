@@ -70,3 +70,7 @@ does not use are dropped.
 | `MPSTensor.reindexBondMatrix_self` | `MPSTensor.reindexBondMatrix_rfl` |
 | `MPSPreparation.inner_blockMatVector_chainState_normalize` | `MPSPreparation.inner_blockMatVector_normalizedChainState` |
 | `MPOTensor.mpo_parityNegativeIdentityTensor_three_ne` | `MPOTensor.mpo_parityNegativeIdentityTensor_ne_of_odd` |
+| `TNLean.PEPS.trace_regionReducedDensity_czxRectangle_ne_zero`, `TNLean.PEPS.trace_regionReducedDensity_czxWrappingRectangle_ne_zero` | `TNLean.PEPS.trace_regionReducedDensity_czxPEPS_ne_zero`, for every region |
+| `TNLean.PEPS.range_normalizedRegionReducedDensity_czxRectangle`, `TNLean.PEPS.range_normalizedRegionReducedDensity_czxWrappingRectangle` | `TNLean.PEPS.SimpleDualBoundary.range_normalizedRegionReducedDensity` |
+| `TNLean.PEPS.rank_normalizedRegionReducedDensity_czxRectangle`, `TNLean.PEPS.rank_normalizedRegionReducedDensity_czxWrappingRectangle` | `TNLean.PEPS.SimpleDualBoundary.rank_normalizedRegionReducedDensity` |
+| `TNLean.PEPS.isRegionBoundaryEdge_sdiff_iff` | `TNLean.PEPS.isRegionBoundaryEdge_compl_iff`, for every graph |

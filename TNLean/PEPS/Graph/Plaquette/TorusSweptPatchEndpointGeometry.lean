@@ -58,7 +58,7 @@ with four endpoint plaquettes; this is an explicit auxiliary completion. -/
 theorem card_sweptPatchCoordinate : Fintype.card SweptPatchCoordinate = 20 := by
   decide
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (6 < width)] [Fact (5 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -73,7 +73,6 @@ completion of the fluxon-braiding patch, lines 2340–2415. -/
 def torusSweptPatchWitness (v : X) : Finset X :=
   Finset.univ.image (fun p : SweptPatchCoordinate => torusSweptPatchCoordinate v p.val)
 
-omit [NeZero width] [NeZero height] in
 /-- Coordinate labels remain distinct at every translated position.
 Source: SCP10, the finite patch in lines 2368–2395. -/
 theorem torusSweptPatchCoordinate_injective (v : X) :
@@ -99,7 +98,6 @@ theorem torusSweptPatchWitness_card (v : X) : (torusSweptPatchWitness v).card = 
   rw [torusSweptPatchWitness, Finset.card_image_of_injective _ hi, Finset.card_univ]
   exact card_sweptPatchCoordinate
 
-omit [NeZero width] [NeZero height] in
 /-- Native adjacency on the entire coordinate envelope is precisely unit
 horizontal or vertical adjacency. Thus no extra periodic chords occur.
 Source: SCP10, the finite square-lattice patch in lines 2368–2395. -/
@@ -133,7 +131,6 @@ theorem torusSweptPatchCoordinate_adj_iff (v : X) (p q : Fin 6 × Fin 5) :
     small_natCast_eq_iff (hy q) (by have := hy p; omega)]
   simp only [Fin.ext_iff]
 
-omit [NeZero width] [NeZero height] in
 private theorem coordinate_mem_witness (v : X) (p : Fin 6 × Fin 5)
     (hp : IsSweptPatchCoordinate p) :
     torusSweptPatchCoordinate v p ∈ torusSweptPatchWitness v :=
@@ -156,7 +153,6 @@ Source: SCP10, the four-endpoint scenario and virtual-level figure, lines 2340�
 def torusSweptPatchEndpoint (v : X) (i : Fin 4) : X :=
   torusSweptPatchCoordinate v (endpointCorners i 0)
 
-omit [NeZero width] [NeZero height] in
 /-- The four endpoint bases in the native patch-relative coordinates.
 Source: SCP10, the four-endpoint fluxon scenario, local lines 2340–2395. -/
 theorem torusSweptPatchEndpoint_eq (v : X) (i : Fin 4) :
@@ -174,7 +170,6 @@ def torusSweptPatchEndpointLoop (v : X) (i : Fin 4) :
     (Γₜ).Walk (torusSweptPatchEndpoint v i) (torusSweptPatchEndpoint v i) :=
   (torusPlaquetteWalk (torusSweptPatchEndpoint v i)).reverse
 
-omit [NeZero width] [NeZero height] in
 private theorem endpoint_corner_up (v : X) (i : Fin 4) :
     torusSweptPatchCoordinate v (endpointCorners i 1) =
       ((torusSweptPatchEndpoint v i).1, (torusSweptPatchEndpoint v i).2 + 1) := by
@@ -182,7 +177,6 @@ private theorem endpoint_corner_up (v : X) (i : Fin 4) :
     simp [torusSweptPatchCoordinate, torusSweptPatchEndpoint, endpointCorners,
       translate_apply] <;> ring
 
-omit [NeZero width] [NeZero height] in
 private theorem endpoint_corner_up_right (v : X) (i : Fin 4) :
     torusSweptPatchCoordinate v (endpointCorners i 2) =
       ((torusSweptPatchEndpoint v i).1 + 1, (torusSweptPatchEndpoint v i).2 + 1) := by
@@ -190,7 +184,6 @@ private theorem endpoint_corner_up_right (v : X) (i : Fin 4) :
     simp [torusSweptPatchCoordinate, torusSweptPatchEndpoint, endpointCorners,
       translate_apply] <;> ring
 
-omit [NeZero width] [NeZero height] in
 private theorem endpoint_corner_right (v : X) (i : Fin 4) :
     torusSweptPatchCoordinate v (endpointCorners i 3) =
       ((torusSweptPatchEndpoint v i).1 + 1, (torusSweptPatchEndpoint v i).2) := by

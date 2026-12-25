@@ -9,6 +9,7 @@ public import TNLean.MPS.MPU.StandardForm.TwoSidedSourceFactors
 public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
 public import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 public import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
+public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge

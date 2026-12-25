@@ -204,6 +204,7 @@ theorem card_diagonal_plaquette (hw : 2 < width) (hh : 2 < height) (p : TV) :
       Finset.mem_product]
   rw [hs, Finset.card_product, card_cyclic_neighbors hw, card_cyclic_neighbors hh]
 
+omit [NeZero width] [NeZero height] in
 theorem not_diagonal_of_adj (hw : 2 < width) (hh : 2 < height) {p q : TV}
     (h : (torusGraph width height).Adj p q) : ¬ torusDiagonalNeighbor p q := fun hd ↦ by
   have := card_plaquette_inter_of_adj hw hh h

@@ -357,6 +357,7 @@ local notation "TV" => TorusVertex width height
 local notation "TB" => TorusLabelledBond width height
 local notation "Γₜ" => torusGraph width height
 
+omit [NeZero width] [NeZero height] in
 /-- For `width, height ≥ 3`, `torusLabelledPlaquetteRegion q` equals `torusPlaquetteRegion q`. -/
 theorem torusLabelledPlaquetteRegion_eq_torusPlaquetteRegion (q : TV) :
     torusLabelledPlaquetteRegion q = torusPlaquetteRegion q := by

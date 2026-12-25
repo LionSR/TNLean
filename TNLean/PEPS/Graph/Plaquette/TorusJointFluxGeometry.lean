@@ -34,7 +34,7 @@ open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (3 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -49,7 +49,6 @@ def torusTwoPlaquetteOuterWalk (v : X) : (Γₜ).Walk v v :=
           (.cons (torusGraph_adj_right v.1 (v.2 + 1)).symm
             (.cons (torusGraph_adj_up v.1 v.2).symm .nil)))))
 
-omit [NeZero width] [NeZero height] in
 private theorem vertex_coordinates (v : X) :
     translatedTwoPlaquetteVertex v =
       ![v, (v.1 + 1, v.2), (v.1 + 1 + 1, v.2), (v.1 + 1 + 1, v.2 + 1),
@@ -143,7 +142,6 @@ private theorem horizontal_transport (v : X) (a b : G)
   simp [regularDirectedTransport, torusJointFluxAssignment,
     horizontal_ne_vertical x v.1 y v.2, horizontal_ne_vertical x (v.1 + 1) y v.2]
 
-omit [NeZero width] in
 private theorem two_right_ne (x : ZMod width) : x + 1 + 1 ≠ x := by
   have htwo : (2 : ZMod width) ≠ 0 := by
     simpa using ZMod.intCast_ne_intCast_of_natAbs_sub_lt (n := width) 2 0

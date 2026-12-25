@@ -177,7 +177,7 @@ theorem czxLiteral_constraints_diagonal_iter {width height : ℕ} {α : Type*}
 
 section GeneralTorus
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (1 < width)] [Fact (1 < height)] [Fact (2 < width)] [Fact (2 < height)]
 
 /-- Source: arXiv:2011.12127, Section "MPS and PEPS" (`Papers/2011.12127/TN-Review-main.tex`,
@@ -272,7 +272,7 @@ def czxAntiDiagonalLoopConfig (n : ℕ) : TorusVertex n n → Fin 16 :=
 
 section GeneralSeparation
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (1 < width)] [Fact (1 < height)] [Fact (2 < width)] [Fact (2 < height)]
 
 /-- The all-zero configuration has coefficient `1` in the corrected CZX plaquette PEPS. -/

@@ -13,6 +13,7 @@ import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremLetters
 import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 
 /-!
 # The fundamental theorem of matrix product unitaries: half factors

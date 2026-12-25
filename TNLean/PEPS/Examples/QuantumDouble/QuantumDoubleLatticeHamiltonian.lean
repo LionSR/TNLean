@@ -202,6 +202,7 @@ theorem quantumDoubleKLatticePlaquetteTerm_posSemidef (v : TV) :
   intro x
   split_ifs <;> simp
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_torusPlaquetteRegion_corners (v : TV) :
     v ∈ torusPlaquetteRegion v ∧
       (v.1 + 1, v.2) ∈ torusPlaquetteRegion v ∧
@@ -209,6 +210,7 @@ private theorem mem_torusPlaquetteRegion_corners (v : TV) :
       (v.1, v.2 + 1) ∈ torusPlaquetteRegion v := by
   simp [torusPlaquetteRegion, torusPlaquetteWalk, SimpleGraph.Walk.support]
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_torusPlaquetteRegion_iff (v w : TV) :
     w ∈ torusPlaquetteRegion v ↔
       w = v ∨ w = (v.1 + 1, v.2) ∨ w = (v.1 + 1, v.2 + 1) ∨ w = (v.1, v.2 + 1) := by

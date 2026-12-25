@@ -32,7 +32,7 @@ physical contractions. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.t
 open ManyBody (Edge)
 noncomputable section
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (7 < width)] [Fact (6 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -90,7 +90,6 @@ theorem regularWalkHolonomy_torusVacatingPlaquetteMove (direction : Fin 4)
   fin_cases direction <;>
     simp [torusVacatingPlaquetteMove, torusDirectedBondTransport_update, Prod.ext_iff,
       hx, hy, Ne.symm hx, Ne.symm hy] <;> group
-omit [NeZero width] [NeZero height] in
 private theorem x_eq (v : X) (p : Fin 7 × Fin 6) (c : ℤ)
     (hc : -1 ≤ c ∧ c ≤ 5) :
     (torusSweptPhysicalRouteCoordinate v p).1 = v.1 + (c : ZMod width) ↔
@@ -109,7 +108,6 @@ private theorem x_eq (v : X) (p : Fin 7 × Fin 6) (c : ℤ)
     · linear_combination h
     · linear_combination h
   exact hrew.trans he
-omit [NeZero width] [NeZero height] in
 private theorem y_eq (v : X) (p : Fin 7 × Fin 6) (c : ℤ)
     (hc : -2 ≤ c ∧ c ≤ 3) :
     (torusSweptPhysicalRouteCoordinate v p).2 = v.2 + (c : ZMod height) ↔
@@ -147,14 +145,12 @@ private theorem initial_coordinate_transport (axis : Bool) (v : X)
     simp only [initial_transport, Bool.false_eq_true, ↓reduceIte, torusSweptStringInitialRight, hx1,
       sub_eq_add_neg, Finset.mem_insert, hym, hy0, Finset.mem_singleton, hy1, Nat.cast_eq_one,
       torusSweptStringInitialUp, hx0, hx2, hx3]
-omit [NeZero width] [NeZero height] in
 private theorem coordinate_east (v : X) (p : Fin 7 × Fin 6) (hx : p.1.val + 1 < 7) :
     ((torusSweptPhysicalRouteCoordinate v p).1 + 1,
       (torusSweptPhysicalRouteCoordinate v p).2) =
       torusSweptPhysicalRouteCoordinate v (⟨p.1.val + 1, hx⟩, p.2) := by
   ext <;> simp [torusSweptPhysicalRouteCoordinate, translate_apply, Nat.cast_add]
   ring
-omit [NeZero width] [NeZero height] in
 private theorem coordinate_north (v : X) (p : Fin 7 × Fin 6) (hy : p.2.val + 1 < 6) :
     ((torusSweptPhysicalRouteCoordinate v p).1,
       (torusSweptPhysicalRouteCoordinate v p).2 + 1) =
@@ -320,7 +316,6 @@ private theorem step_11 (v : X) (g h : G) :
 private def routeCoordinates : Fin 13 → Fin 7 × Fin 6 :=
   ![(2,3),(3,3),(3,4),(4,4),(5,4),(5,3),(5,2),
     (4,2),(3,2),(2,2),(1,2),(1,1),(1,0)]
-omit [NeZero width] [NeZero height] in
 private theorem routeVertex_eq_coordinate (v : X) (i : Fin 13) :
     torusSweptPhysicalBRouteVertex v i =
       torusSweptPhysicalRouteCoordinate v (routeCoordinates i) := by
@@ -475,7 +470,6 @@ theorem regularWalkHolonomy_torusSweptPhysicalRoute_finalEndpoints
       operators_eq_reference v g h 12 (by omega)]
     simp [referenceOperators, updateAxis, updatePoint, updateLabel,
       torusDirectedBondTransport_update, coordinate_inj, initial_coordinate_transport]
-omit [NeZero width] [NeZero height] in
 private theorem coordinate_integer_offsets (v : X) (p : Fin 7 × Fin 6) :
     torusSweptPhysicalRouteCoordinate v p =
       (v.1 + (((p.1.val : ℤ) - 1 : ℤ) : ZMod width),

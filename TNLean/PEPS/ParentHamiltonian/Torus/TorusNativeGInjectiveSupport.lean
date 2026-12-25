@@ -37,7 +37,7 @@ and Corollary 6.10, local source lines 1278–1296 and 2074–2090.
 
 namespace TNLean.PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}

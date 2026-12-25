@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
 import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 
 /-!
 # Selected source gates under a virtual unitary gauge

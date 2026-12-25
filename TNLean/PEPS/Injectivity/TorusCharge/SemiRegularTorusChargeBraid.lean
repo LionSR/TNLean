@@ -499,7 +499,7 @@ end SemiRegularBondTransport
 /-! ## Torus bond coordinates, semi-regular braid protocol, and experiments -/
 section SemiRegularBraidExperiment
 
-variable {width height : ℕ} [NeZero width] [NeZero height] [Fact (4 < width)] [Fact (3 < height)]
+variable {width height : ℕ} [Fact (4 < width)] [Fact (3 < height)]
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

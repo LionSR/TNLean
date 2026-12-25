@@ -45,7 +45,7 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- **Transport of a conjugation coefficient identity along a torus translation.**
@@ -144,7 +144,7 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Every region/complement physical-configuration pair on the image region of a translation is the

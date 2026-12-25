@@ -61,20 +61,15 @@ normalization corrections recorded in Section~\ref{sec:peps_czx_rectangle_bounda
     for the two-site boundary pairing.
 \end{proof}
 
-\begin{lemma}[Reduced-density support and normalization of a cyclic rectangle]%
+\begin{lemma}[Reduced-density support of a cyclic rectangle]%
     \label{thm:czx_wrapping_density}
     \lean{TNLean.PEPS.range_regionReducedDensity_czxWrappingRectangle,
-        TNLean.PEPS.rank_regionReducedDensity_czxWrappingRectangle,
-        TNLean.PEPS.trace_regionReducedDensity_czxWrappingRectangle_ne_zero,
-        TNLean.PEPS.range_normalizedRegionReducedDensity_czxWrappingRectangle,
-        TNLean.PEPS.rank_normalizedRegionReducedDensity_czxWrappingRectangle}
+        TNLean.PEPS.rank_regionReducedDensity_czxWrappingRectangle}
     \leanok
     \uses{def:czx_wrapping_boundary,def:peps_region_reduced_density}
     The unnormalized reduced density satisfies
-    $\operatorname{ran}\rho_{R_s}=\operatorname{im}A_{R_s}$,
-    $\operatorname{rank}\rho_{R_s}=2^P$, and $\operatorname{Tr}\rho_{R_s}\ne0$,
-    and the trace-normalized density $\rho_{R_s}/\operatorname{Tr}\rho_{R_s}$
-    has the same range and rank $2^P$.
+    $\operatorname{ran}\rho_{R_s}=\operatorname{im}A_{R_s}$ and
+    $\operatorname{rank}\rho_{R_s}=2^P$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:czx_wrapping_boundary,lem:czx_simple_region_boundary}

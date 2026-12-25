@@ -30,7 +30,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (4 < width)] [Fact (3 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -40,7 +40,6 @@ Source: SCP10, correlated charge pair and crossing, lines 2505–2581. -/
 def torusChargeFluxPartnerEdge (v : X) : Edge Γₜ :=
   ManyBody.Edge.ofAdj (torusGraph_adj_right (v.1+1) v.2)
 
-omit [NeZero width] [NeZero height] in
 private theorem lowerRow_not_mem (v : X) (x : ZMod width) :
     (x,v.2) ∉ torusChargeFluxCrossingRegion v := by
   intro h
