@@ -64,3 +64,65 @@
     the number of commuting pair classes given by
     Lemma~\ref{thm:peps_pair_centralizer_count}.
 \end{proof}
+
+\begin{lemma}[Fourier inversion for class functions]%
+    \label{lem:class_function_fourier_inversion}
+    \lean{TNLean.PEPS.card_smul_eq_sum_character_smul_sum,
+        TNLean.PEPS.card_irreducibleCharacterFinset_leftRegular}
+    \leanok
+    Let $H$ be a finite group and let $\psi\colon H\to M$ be a function with
+    values in a complex vector space such that $\psi(xhx^{-1})=\psi(h)$. Then
+    \begin{align}
+        |H|\,\psi(h)=\sum_\chi\chi(h)\sum_{k\in H}\chi(k^{-1})\,\psi(k),\notag
+    \end{align}
+    where $\chi$ runs over the irreducible characters of $H$. The number of
+    irreducible characters of $H$ is the number of its conjugacy classes.
+\end{lemma}
+
+\begin{proof}\leanok
+    In the regular representation $\rho$, Schur's lemma gives
+    \begin{align}
+        \frac1{|H|}\sum_{x\in H}\rho(xhx^{-1})
+        =\sum_\chi\frac{\chi(h)}{\chi(1)}P_\chi,\qquad
+        P_\chi=\frac{\chi(1)}{|H|}\sum_{k\in H}\chi(k^{-1})\rho(k)\notag
+    \end{align}
+    \cite{QICLean2026Blueprint}. Apply both sides to the unit of the group
+    algebra and then the linear map $k\mapsto\psi(k)$. For the count, the
+    projections $P_\chi$ are linearly independent and are images of class
+    functions under one linear map, so there are at most as many characters as
+    classes. Conversely, take for $\psi(h)$ the indicator function of the class
+    of $h$: by the formula, the sums over $k$ span all class functions.
+\end{proof}
+
+\begin{theorem}[Basis of topological sectors on a torus]%
+    \label{thm:peps_torus_sector_basis}
+    \lean{TNLean.PEPS.torusSectorVector,
+        TNLean.PEPS.card_smul_torusGClosure_eq_sum_torusSectorVector,
+        TNLean.PEPS.span_torusSectorVector_eq,
+        TNLean.PEPS.IsGInjective.linearIndependent_torusSectorVector}
+    \leanok
+    \uses{def:peps_semiregular,def:peps_g_injective,def:peps_torus_g_closure,def:peps_pair_conjugacy}
+    Let $A$ be a $G$-injective tensor with semi-regular virtual representation,
+    and choose a representative $g_C$ of each conjugacy class $C$ of $G$. For an
+    irreducible character $\chi$ of the centralizer $Z_G(g_C)$ let
+    \begin{align}
+        \ket{C,\chi}=\sum_{h\in Z_G(g_C)}\chi(h^{-1})\ket{\mathcal M(A\mid g_C,h)}.
+        \notag
+    \end{align}
+    These vectors, indexed by a conjugacy class and an irreducible character of
+    its centralizer, form a basis of the span of the closures
+    $\ket{\mathcal M(A\mid g,h)}$ with $gh=hg$
+    \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:class_function_fourier_inversion,thm:peps_g_injective_closure_dimension,thm:peps_pair_centralizer_count}
+    Simultaneous conjugation does not change a closure. Hence
+    $h\mapsto\ket{\mathcal M(A\mid g_C,h)}$ is a class function on
+    $Z_G(g_C)$, and every closure with commuting elements is one with first
+    element some $g_C$. By Lemma~\ref{lem:class_function_fourier_inversion} the
+    vectors $\ket{C,\chi}$ span the closures. By
+    Lemma~\ref{thm:peps_g_injective_closure_dimension} the span has dimension
+    $\sum_C|\operatorname{Cl}(Z_G(g_C))|$, which is the number of pairs
+    $(C,\chi)$, so the vectors are linearly independent.
+\end{proof}

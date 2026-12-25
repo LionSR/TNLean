@@ -3145,7 +3145,9 @@ public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreatio
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairReadout
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusTwoColumnChargeMotion
+public import TNLean.PEPS.Injectivity.TorusSector.CharacterFourier
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorBasis
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
 public import TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus

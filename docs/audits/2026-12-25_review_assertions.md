@@ -16,10 +16,10 @@ the signature before starting work on one of them.
 | 90–643 | networks, area laws, approximation | 41 | 18 | 41 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 31 | 11 | 23 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 46 | 14 | 26 | 6 | 12 |
-| 1425–1709 | symmetries in two dimensions | 23 | 23 | 37 | 12 | 19 |
+| 1425–1709 | symmetries in two dimensions | 24 | 22 | 37 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 35 | 4 | 7 | 13 | 4 |
-| | total | 229 | 78 | 152 | 62 | 86 |
+| | total | 230 | 77 | 152 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -161,8 +161,8 @@ proved); [1462, 1502] pulling through for operators beyond groups (s); [1474] op
 PEPS; [1486, 1643, 1652, 1666] dyons and their braiding, groups (s); [1488] kagome lattice; [1490]
 half-integer spins force a virtual \(\mathbb Z_2\) (s); [1533, 1534] flat-band Hamiltonian, several
 copies, antiperiodic boundary (s); [1543] fermionic approximation; [1558, 1569] entanglement
-Hamiltonians; [1563, 1581, 1582] operators beyond groups; [1637] characters of the centralizer in
-place of its classes (s) and the toric-code projectors (s); [1695] stability of string nets.
+Hamiltonians; [1563, 1581, 1582] operators beyond groups; [1637] the toric-code projectors (s);
+[1695] stability of string nets.
 
 **1710–2320.** Besides the numbered statements: [1964] spatial symmetries of normal PEPS on a torus
 (s); [2100] deformations of a general unique ground state (s); [2190] clustering on general graphs
@@ -179,9 +179,8 @@ evolutions (s) ✓; [2615] string-net tensors with multiplicities.
 The three groups say what separates the Lean statement from the one of the source.
 
 **The existing lemmas suffice; the statement has to be changed or assembled.** [1020] vanishing
-correlations of quantum doubles; [1637] irreducible representations of the centralizer (the count)
-and the toric-code projectors; [2452] coefficients for general groups. The entries on Section IV.C.2
-with a gap criterion or stability are treated in #11583.
+correlations of quantum doubles; [1637] the toric-code projectors; [2452] coefficients for general
+groups. The entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
 **A new argument is needed.** Short ones: [179, 234, 236, 345, 400, 403, 430, 442, 475, 525, 572,
 612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1106, 1121, 1157, 1208, 1212, 1224, 1313,
