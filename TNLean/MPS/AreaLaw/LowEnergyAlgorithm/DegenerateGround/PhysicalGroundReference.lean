@@ -411,8 +411,9 @@ theorem isCloseTo_leftSupportSubmodule_chainTrimSubspace_of_reference
   have hSU := hS.trans hGU hdelta
   have htrim := isCloseTo_leftSupportSubmodule_chainTrimSubspace hxi u hSU
     (fun v hv j hj0 hji ↦ (hU v hv).rank_cutMatrix_le hj0 (lt_of_lt_of_le hji hi))
-  convert htrim.trans hUG (by positivity) using 1
-  ring
+  refine (htrim.trans hUG (by positivity)).of_le ?_
+  have hloss : 0 ≤ xi * √(((i - 1 : ℕ) : ℝ) * D) := by positivity
+  linarith
 
 /-- Actual collective trimming of any viable block space preserves viability
 for the original physical ground space, with the explicit loss obtained

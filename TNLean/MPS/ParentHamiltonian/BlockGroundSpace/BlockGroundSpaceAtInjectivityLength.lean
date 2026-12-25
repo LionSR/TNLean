@@ -329,7 +329,7 @@ theorem ker_sum_eq_bntMPSVectorSpan_of_wordTupleSpanTop
   have : NeZero N := ⟨by omega⟩
   have hEq : LinearMap.ker (∑ i, H i) = LinearMap.ker
       (Matrix.toEuclideanLin (parentRingInteraction (toTensorFromBlocks μ A) L N).hamiltonian) := by
-    rw [ManyBody.Interaction.hamiltonian, map_sum, WeightedPositiveKernel.ker_sum_eq_iInf hH,
+    rw [ManyBody.LocalInteraction.hamiltonian, map_sum, WeightedPositiveKernel.ker_sum_eq_iInf hH,
       WeightedPositiveKernel.ker_sum_eq_iInf (fun i ↦ Matrix.isPositive_toEuclideanLin_iff.mpr
         (posSemidef_parentRingInteraction_term _ _ i))]
     simp only [hker]

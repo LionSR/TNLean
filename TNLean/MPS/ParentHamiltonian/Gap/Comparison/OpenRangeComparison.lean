@@ -56,7 +56,7 @@ theorem hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock
   intro x
   rw [ManyBody.Interaction.hamiltonian_restrict,
     ManyBody.Interaction.partialHamiltonian]
-  simp only [ManyBody.Interaction.hamiltonian, LinearMap.comp_apply,
+  simp only [ManyBody.LocalInteraction.hamiltonian, LinearMap.comp_apply,
     LinearMap.sum_apply, map_sum, ContinuousLinearMap.rightFiberwiseMap_sum,
     ContinuousLinearMap.toLinearMap_sum]
   symm

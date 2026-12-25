@@ -697,7 +697,7 @@ theorem toEuclideanLin_hamiltonian_parentRingInteraction_apply_of_singlet_parent
     Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian v σ =
       (∑ i : Fin N, (v σ - v (σ ∘ Equiv.swap i (cyclicForwardSite i 1)))) / 2 := by
   have : NeZero N := ⟨by omega⟩
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
     toEuclideanLin_parentRingInteraction_term_apply_of_singlet_parentInteraction A hA hN,
     Finset.sum_div]

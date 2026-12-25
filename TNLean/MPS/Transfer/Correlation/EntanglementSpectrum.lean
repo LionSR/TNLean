@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Kraus.Transfer
 import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 import QICLean.Spectral.Eigenvalue.KramersDegeneracy
 import TNLean.Tactic.MatrixReciprocalSmul
@@ -21,7 +22,6 @@ import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Kraus.Transfer
 
 /-!
 # Degeneracy of the entanglement spectrum in a symmetry-protected phase
