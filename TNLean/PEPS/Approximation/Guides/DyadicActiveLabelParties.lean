@@ -39,7 +39,7 @@ the `2 ^ j'`-block `Q` is its new party `(j', Q)` or the old party of its parent
   distance constant `c = 1`; a block party is used by at most nine junction resizes;
 * hence the lifetime bound: if every repainting and every junction resize consists of at most `G`
   gates and each gate involves only parties its event uses, every block party participates in at
-  most `64 G` gates.
+  most `41 G` gates.
 
 The labels and tags inside a repainting (the edge and point diagrams, the auxiliary initial
 owners, the tag updates by corner rewrites, `06-geometry.tex:585–596`) are not covered, because
@@ -329,7 +329,7 @@ theorem card_dyadicJunction_uses_le (k : ℕ) (x : ℕ × ℕ × ℕ) :
 /-- **Bounded lifetime participation.** Let the gates `Γ` of a schedule on the hierarchy of
 `[0, 2 ^ k] ^ 2` belong to repaintings and junction resizes, `ev γ`, with at most `G` gates for
 each. If every gate in which the block party `x` participates belongs to a repainting or junction
-resize that uses `x`, then `x` participates in at most `64 G` gates: at most `32` repaintings
+resize that uses `x`, then `x` participates in at most `41 G` gates: at most `32` repaintings
 near its block (`card_dyadicSquare_near_le` with `c = 0`) and at most `9` junction resizes
 (`card_dyadicJunction_uses_le`) use it. The bound depends only on `G`, not on `k` or the
 party.
@@ -346,11 +346,11 @@ theorem card_gates_le_of_uses {k : ℕ} {Γ : Type*} [Fintype Γ]
     (hG : ∀ e, (univ.filter fun γ => ev γ = e).card ≤ G) (x : ℕ × ℕ × ℕ) (P : Γ → Prop)
     [DecidablePred P]
     (hP : ∀ γ, P γ → Sum.elim (fun S => S.Uses x) (fun J => J.Uses x) (ev γ)) :
-    (univ.filter P).card ≤ 64 * G := by
+    (univ.filter P).card ≤ 41 * G := by
   obtain ⟨j, r, s⟩ := x
   set T := (univ.filter (DyadicSquare.Near (k := k) j r s 0)).disjSum
     (univ.filter fun J : DyadicJunction k => J.Uses (j, r, s))
-  have hT : T.card ≤ 64 := by
+  have hT : T.card ≤ 41 := by
     rw [card_disjSum]
     have := card_dyadicSquare_near_le k j r s 0
     have := card_dyadicJunction_uses_le k (j, r, s)

@@ -1276,7 +1276,7 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     most $32$ such repaintings), and every junction resize using $(j,r,s)$ is
     $1$-near $(j,r,s)$ and is one of at most $9$ junctions. Consequently, if each
     event has at most $G$ gates and each gate involves only parties used by its
-    event, every block party participates in at most $64G$ gates
+    event, every block party participates in at most $41G$ gates
     (\cite[Proposition~7.1, item~2, lines 597--618]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
 
@@ -1287,7 +1287,7 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     giving at most $2(4\cdot0+4)^2=32$ repaintings by
     Lemma~\ref{thm:peps_dyadic_lifetime_incidence}. A junction resize using
     $(j,r,s)$ has scale $j$ and indices $(u,v)\in\{r,r+1,r+2\}\times\{s,s+1,s+2\}$,
-    giving at most $9$ junctions, and $32+9=41\le64$.
+    giving at most $9$ junctions, and $32+9=41$.
 \end{proof}
 
 \begin{definition}[Events and changes of the protocol schedule]
@@ -1489,9 +1489,9 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     \leanok
     \uses{def:peps_dyadic_protocol_parties,def:peps_dyadic_local_guides}
     If each event has at most $G$ gates and every gate in which a party $p\in P$
-    participates belongs to an event using $p$ , then every $p\in P$ participates in at most $64G$
+    participates belongs to an event using $p$, then every $p\in P$ participates in at most $41G$
     gates; for the protocol schedule with at most $b$ gates per change, $G\le189b$
-    and the bound is $64\cdot189b$
+    and the bound is $41\cdot189b$
     (\cite[Proposition~7.1, item~2]{OpenAI2026PolynomialPEPS}).
 \end{theorem}
 
