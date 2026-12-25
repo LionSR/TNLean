@@ -291,10 +291,7 @@ theorem SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis
     (P : SectorDecomposition α)
     (hIrr : ∀ j, Kraus.IsIrreducibleFamily (P.basis j))
     (hRad : ∀ j,
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap
-            (Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin (P.basisDim j)) (P.basis j))) = 1)
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM (P.basis j))) = 1)
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j)) :
     ∃ (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
       (X : (j : Fin P.basisCount) → GL (Fin (P.basisDim j)) ℂ),

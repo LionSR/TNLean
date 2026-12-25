@@ -50,6 +50,21 @@ independent of the copy index $q$ (Appendix C.2, lines 1646--1661).
 
 open scoped Matrix BigOperators
 
+/-- The canonical-form tensor $i\mapsto X\bigl(\bigoplus_{j,q}\mu_{j,q}A_j^i\bigr)X^{-1}$ of a
+sector decomposition, for a block-diagonal gauge $X=\bigoplus_{j,q}X_{j,q}$, on a bond space of
+dimension $D=\sum_{j,q}D_j$.
+
+Source: arXiv:1606.00608, equation `II_CF1`, lines 237--244. -/
+noncomputable def MPSTensor.SectorDecomposition.gaugedTensor {α : Type*} {D : ℕ}
+    (S : MPSTensor.SectorDecomposition α) (hTotal : S.totalDim = D)
+    (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ) : MPTensor α (Fin D) := fun i ↦
+  cast (by rw [hTotal] :
+      Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ = Matrix (Fin D) (Fin D) ℂ)
+    ((MPSTensor.globalGaugeOfBlocks X : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
+      S.toTensor i *
+      (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
+        Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))
+
 namespace MPOTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
@@ -177,17 +192,7 @@ private theorem weighted_basis_physTraceTransfer_sq_of_sq_eq_smul
     {M : MPTensor (α × α) (Fin D)}
     (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
-    (hEq : ∀ i : α × α,
-      M i =
-        cast (by rw [hTotal] :
-            Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
-              Matrix (Fin D) (Fin D) ℂ)
-          ((MPSTensor.globalGaugeOfBlocks X :
-                Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-            S.toTensor i *
-            (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
-                GL (Fin S.totalDim) ℂ) :
-              Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
+    (hEq : ∀ i : α × α, M i = S.gaugedTensor hTotal X i)
     {c : ℂ}
     (hsq : physTraceTransfer M * physTraceTransfer M = c • physTraceTransfer M)
     (j : Fin S.basisCount) (q : Fin (S.copies j)) :
@@ -201,8 +206,7 @@ private theorem weighted_basis_physTraceTransfer_sq_of_sq_eq_smul
           Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
         S.toTensor i *
         (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) := fun i ↦ by
-    simpa using hEq i
+          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) := hEq
   have hT : physTraceTransfer M =
       (MPSTensor.globalGaugeOfBlocks X :
           Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
@@ -257,17 +261,7 @@ theorem exists_weighted_basis_physTraceTransfer_sq_of_isSourceZCL
     {M : MPTensor (α × α) (Fin D)}
     (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
-    (hEq : ∀ i : α × α,
-      M i =
-        cast (by rw [hTotal] :
-            Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
-              Matrix (Fin D) (Fin D) ℂ)
-          ((MPSTensor.globalGaugeOfBlocks X :
-                Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-            S.toTensor i *
-            (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
-                GL (Fin S.totalDim) ℂ) :
-              Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
+    (hEq : ∀ i : α × α, M i = S.gaugedTensor hTotal X i)
     (hZCL : IsSourceZCL M) :
     ∃ lam : ℝ, 0 < lam ∧ ∀ (j : Fin S.basisCount) (q : Fin (S.copies j)),
       (S.weight j q • physTraceTransfer (S.basis j)) *
@@ -294,17 +288,7 @@ theorem weighted_basis_physTraceTransfer_sq_of_literal_ZCL
     {M : MPTensor (α × α) (Fin D)}
     (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
-    (hEq : ∀ i : α × α,
-      M i =
-        cast (by rw [hTotal] :
-            Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
-              Matrix (Fin D) (Fin D) ℂ)
-          ((MPSTensor.globalGaugeOfBlocks X :
-                Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-            S.toTensor i *
-            (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
-                GL (Fin S.totalDim) ℂ) :
-              Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
+    (hEq : ∀ i : α × α, M i = S.gaugedTensor hTotal X i)
     (hZCL_sq : physTraceTransfer M * physTraceTransfer M = physTraceTransfer M) :
     ∀ (j : Fin S.basisCount) (q : Fin (S.copies j)),
       (S.weight j q • physTraceTransfer (S.basis j)) *
@@ -342,17 +326,7 @@ data are the standing simplicity conditions of the source. -/
 theorem weight_copy_independent_of_isPhysicalTraceIdempotent {M : MPTensor (α × α) (Fin D)}
     (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
-    (hEq : ∀ i : α × α,
-      M i =
-        cast (by rw [hTotal] :
-            Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
-              Matrix (Fin D) (Fin D) ℂ)
-          ((MPSTensor.globalGaugeOfBlocks X :
-                Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-            S.toTensor i *
-            (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
-                GL (Fin S.totalDim) ℂ) :
-              Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
+    (hEq : ∀ i : α × α, M i = S.gaugedTensor hTotal X i)
     (hZCL : IsPhysicalTraceIdempotent M)
     (hnonNil : ∀ j, ¬ IsNilpotent (physTraceTransfer (S.basis j)))
     (j : Fin S.basisCount) (q q' : Fin (S.copies j)) :
@@ -375,17 +349,7 @@ of CPSV16, Lemma C.10, is
 theorem weight_copy_independent_of_isSourceZCL {M : MPTensor (α × α) (Fin D)}
     (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
-    (hEq : ∀ i : α × α,
-      M i =
-        cast (by rw [hTotal] :
-            Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
-              Matrix (Fin D) (Fin D) ℂ)
-          ((MPSTensor.globalGaugeOfBlocks X :
-                Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-            S.toTensor i *
-            (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
-                GL (Fin S.totalDim) ℂ) :
-              Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
+    (hEq : ∀ i : α × α, M i = S.gaugedTensor hTotal X i)
     (hZCL : IsSourceZCL M)
     (hnonNil : ∀ j, ¬ IsNilpotent (physTraceTransfer (S.basis j)))
     (j : Fin S.basisCount) (q q' : Fin (S.copies j)) :
@@ -409,17 +373,7 @@ theorem IsSimpleCanonicalForm.exists_weight_copy_independent_of_isPhysicalTraceI
       MPSTensor.IsLeftCanonicalBNTPresentation S ∧
         (∃ hTotal : S.totalDim = D,
           ∃ X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ,
-          ∀ i : α × α,
-            M i =
-              cast (by rw [hTotal] :
-                  Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
-                    Matrix (Fin D) (Fin D) ℂ)
-                ((MPSTensor.globalGaugeOfBlocks X :
-                      Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-                  S.toTensor i *
-                  (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
-                      GL (Fin S.totalDim) ℂ) :
-                    Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))) ∧
+          ∀ i : α × α, M i = S.gaugedTensor hTotal X i) ∧
         (∀ j, ¬ IsNilpotent (physTraceTransfer (S.basis j))) ∧
         ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
           S.weight j q = S.weight j q' := by
@@ -440,17 +394,7 @@ theorem IsSimpleCanonicalForm.exists_weight_copy_independent_of_isSourceZCL
       MPSTensor.IsLeftCanonicalBNTPresentation S ∧
         (∃ hTotal : S.totalDim = D,
           ∃ X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ,
-          ∀ i : α × α,
-            M i =
-              cast (by rw [hTotal] :
-                  Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
-                    Matrix (Fin D) (Fin D) ℂ)
-                ((MPSTensor.globalGaugeOfBlocks X :
-                      Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-                  S.toTensor i *
-                  (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
-                      GL (Fin S.totalDim) ℂ) :
-                    Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))) ∧
+          ∀ i : α × α, M i = S.gaugedTensor hTotal X i) ∧
         (∀ j, ¬ IsNilpotent (physTraceTransfer (S.basis j))) ∧
         ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
           S.weight j q = S.weight j q' := by

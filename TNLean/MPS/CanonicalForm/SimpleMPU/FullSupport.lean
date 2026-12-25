@@ -160,9 +160,7 @@ not make the original nonminimal tensor normal. See
 theorem _root_.MPTensor.CanonicalFormData.isNormalTensor_of_r_eq_one_of_fullSupport
     (data : CanonicalFormData A) (hr : data.r = 1)
     (hfull : ∑ k, data.dim k = D)
-    (hrad : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM A)) = 1)
+    (hrad : spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A)) = 1)
     (hprim : IsPrimitive (Kraus.mapLM A)) : IsNormalTensor A where
   no_invariant_proj :=
     data.isIrreducibleFamily_of_r_eq_one_of_fullSupport hr hfull

@@ -76,8 +76,7 @@ theorem twistedTransfer_spectralRadius_le_one
     (A : MPSTensor d D)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (hNorm : Kraus.mapLM A 1 = 1) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) ≤
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) ≤
       1 := by
   apply spectralRadius_le_one_of_forall_eigenvalue_norm_le_one
   intro μ hμ
@@ -94,8 +93,7 @@ theorem twistedTransfer_spectralRadius_eq_one_iff_intertwiner
     (hIrr : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (hNorm : Kraus.mapLM A 1 = 1) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 ↔
       ∃ (V : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ),
         V * Vᴴ = 1 ∧ ‖μ‖ = 1 ∧
         ∀ i, ∑ j, u i j • A j = μ • (V * A i * Vᴴ) := by
@@ -240,8 +238,7 @@ theorem pureCanonical_spectralRadius_eq_one_iff_localSymmetry
     (hΛpos : Λ.PosDef)
     (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     (hNorm : Kraus.mapLM A 1 = 1) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 ↔
       IsLocalSymmetry A u Λ := by
   rw [twistedTransfer_spectralRadius_eq_one_iff_intertwiner A hIrr u hu hNorm]
   constructor
@@ -295,10 +292,8 @@ theorem pureCanonical_twistedTransfer_spectral_lemma
       X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) ≤ 1 ∧
-    (spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) ≤ 1 ∧
+    (spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 ↔
       IsLocalSymmetry A u Λ) ∧
     ∀ (ev ν : ℂ) (X Y : Matrix (Fin D) (Fin D) ℂ),
       X ≠ 0 → Y ≠ 0 → ‖ev‖ = 1 → ‖ν‖ = 1 →
@@ -410,8 +405,7 @@ theorem twistedTransfer_spectralRadius_eq_one_iff_eigenbasis
     (u W : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) (hW : W * Wᴴ = 1)
     (θj : Fin d → ℝ)
     (hDiag : W * u = Matrix.diagonal (fun j => Complex.exp (θj j * Complex.I)) * W) :
-    spectralRadius ℂ
-      (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 ↔
       ∃ (V : Matrix (Fin D) (Fin D) ℂ) (θ : ℝ),
         θ ∈ Set.Ico 0 (2 * Real.pi) ∧ V * Vᴴ = 1 ∧
         ∀ i, Vᴴ * rotatePhysical W A i =
@@ -489,8 +483,7 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
     (∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
       (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
       stationaryBlockDensity A Λ N) ↔
-      spectralRadius ℂ (Module.End.toContinuousLinearMap
-        (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 := by
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 := by
   have : NeZero D := ⟨by rintro rfl; simp at hΛtr⟩
   constructor
   · intro hsym
@@ -541,8 +534,7 @@ theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one
     (∀ N, (Matrix.piKronecker fun _ : Fin N ↦ u) * stationaryBlockDensity A Λ N *
       (Matrix.piKronecker fun _ : Fin N ↦ u)ᴴ =
       stationaryBlockDensity A Λ N) ↔
-      spectralRadius ℂ (Module.End.toContinuousLinearMap
-        (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 := by
+      spectralRadius ℂ (Module.End.toContinuousLinearMap _ (twistedTransferMap A u)) = 1 := by
   have : NeZero D := ⟨by rintro rfl; simp at hΛtr⟩
   have hIrr := (pureCanonical_isIrreducibleMap_and_isPrimitive A Λ
     hΛpos hΛfix hNorm hPure).1
