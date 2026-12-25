@@ -205,7 +205,7 @@ traces are used.
     \end{align}
     that is, with the output identifications and the frames included in the words and the sums over $t$ and $u$ on the bent lines,
     \begin{tnmath}
-        \[ M(z) = \tn[up={X,Y},down={X,Y}]{ \cap & & | & | & \cap & \\ | & V & & V' : down_2=none & & | \\ | & | & \sqrt\tau & | & & | \\ | & z & \cup & & & | \\ | & | & \cap & & & | \\ | & | & \sqrt{\tau'} & | & & | \\ | & W^\dagger & & W'^\dagger : up_2=none & & | \\ \cup & & | & | & \cup & }\,, \]
+        \[ M(z) = \tn[trace=y_{1,4}, up={X,Y},down={X,Y}]{ V & & V' : down_2=none & \\ | & \sqrt\tau & | & \\ z & \cup & & \\ | & \cap & & \\ | & \sqrt{\tau'} & | & \\ W^\dagger & & W'^\dagger : up_2=none & }\,, \]
     \end{tnmath}
     where $\Phi_l$ is defined analogously from a bra word $W'$, frame $G'$, and
     weights $\tau'_u$, and physical coordinates $X\times Y$ precede discard
@@ -230,7 +230,7 @@ traces are used.
     Tracing (\ref{eq:peps_separated_physical_density}) over $D$ at $(x,y)$ gives
     $W_{xy}(z)$ by Lemma~\ref{thm:peps_weighted_physical_source_identity},
     \begin{tnmath}
-        \[ W_{xy}(z) = \tn{ \cap & & \langle x| : down, left=none, right=none & \\ | & V & & | \\ | & | & \sqrt\tau & | \\ | & z & \cup &  \\ | & | & \cap & \\ | & | & \sqrt{\tau'} & | \\ | & W^\dagger & & | \\ \cup & & |y\rangle : up, left=none, right=none & }\,, \]
+        \[ W_{xy}(z) = \tn[trace=y_1]{ | & \langle x| : down, left=none, right=none & \\ V & & | \\ | & \sqrt\tau & | \\ z & \cup & \\ | & \cap & \\ | & \sqrt{\tau'} & | \\ W^\dagger & & | \\ | & |y\rangle : up, left=none, right=none & }\,, \]
     \end{tnmath}
     and
     tracing over $D'$ yields (\ref{eq:peps_separated_physical_density_block}).
