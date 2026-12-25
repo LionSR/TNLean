@@ -3951,61 +3951,40 @@ involve no boundary.
   unit channels is the next entry
   (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
-### `HasNonzeroMultiBlockGlobalDim` and `MultiBlockNonzeroDimCoupledPentagonLocus`
+### `canonicalMultiBlockCointegralWeight` and `canonicalMultiBlockGlobalDim`
 
 - **Declarations:**
-  `MPSTensor.MPOSymmetry.HasNonzeroMultiBlockGlobalDim` (with companion locus
-  `MPSTensor.MPOSymmetry.MultiBlockNonzeroDimCoupledPentagonLocus`).
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight` and
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim`.
 - **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockCanonicalRigidity.lean`.
-- **Meaning:**
-  - For a fusion ring `hN : IsFusionRing Nf e dual` and identity-channel
-    multiplicities `hMe : ∀ x y, M e x y = if x = y then 1 else 0`, every
-    invertible coupled-pentagon solution `L ∈ MultiBlockCoupledPentagonLocus F`
-    automatically satisfies multi-block Frobenius reciprocity
-    `M (dual b) x w = M b w x` and invertibility of the pairing blocks
-    `C_{a,x,z}` and `B_{a,x,z}`, inducing the continuous, `GL`-covariant
-    unnormalized canonical matrix cointegral weight
-    `canonicalMultiBlockCointegralWeight hN hMe L c x t = ((B_{c*,x,t} C_{c*,x,t})ᵀ)⁻¹`
-    and its continuous `GL`-invariant block global dimension
-    `canonicalMultiBlockGlobalDim hN hMe L t = ∑_{c,x} Tr(\widetilde U_{c,x,t}(L))`.
-  - `HasNonzeroMultiBlockGlobalDim hN hMe L` asserts that
-    `canonicalMultiBlockGlobalDim hN hMe L t ≠ 0` for every MPS block
-    `t : Fin s`.
-  - `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F` is the subset of
-    `MultiBlockCoupledPentagonLocus F` where `HasNonzeroMultiBlockGlobalDim`
-    holds.
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockFrobeniusReciprocity.lean`.
+- **Meaning:** for a fusion ring `hN : IsFusionRing Nf e dual` and identity-channel
+  multiplicities `hMe : ∀ x y, M e x y = if x = y then 1 else 0`, every
+  invertible coupled-pentagon solution `L ∈ MultiBlockCoupledPentagonLocus F`
+  satisfies multi-block Frobenius reciprocity `M (dual b) x w = M b w x` and has
+  invertible pairing blocks `C_{a,x,z}` and `B_{a,x,z}`. The weight is
+  `canonicalMultiBlockCointegralWeight hN hMe L c x t = ((B_{c*,x,t} C_{c*,x,t})ᵀ)⁻¹`,
+  and the block global dimension is
+  `canonicalMultiBlockGlobalDim hN hMe L t = ∑_{c,x} Tr(\widetilde U_{c,x,t}(L))`.
 - **Source:** GLM23, arXiv:2203.12563v3, Sections 3 and 5; Etingof–Nikshych–Ostrik
   2005, Theorems 2.3 and 2.28 (`#8050`); blueprint Section
   `sec:mpo_cap_multi_block_ocneanu_rigidity`.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.isTransposeDual_of_mem_multiBlockCoupledPentagonLocus`,
-  `MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight_regauge`,
-  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_regauge`,
   `MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_canonical`,
-  `MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim`,
-  `MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim`,
-  `MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_nonzeroDimCoupledPentagonLocus`,
-  `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim`,
-  `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_nonzeroDim`,
   `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_real_ge_one`,
-  `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.multiBlockNonzeroDimCoupledPentagonLocus_eq_coupledPentagonLocus_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_ne_zero`,
   `MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_coupledPentagonLocus_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_isFusionRing`,
   and `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`.
-- **Caveat:** `HasNonzeroMultiBlockGlobalDim` is an intermediate notion. By
-  `canonicalMultiBlockGlobalDim_real_ge_one` (a finite-dimensional form of ENO
-  Theorem 2.3), every `L ∈ MultiBlockCoupledPentagonLocus F` over a fusion ring
-  with `M e x y = δ_{x,y}` satisfies `λ_t(L) = ∑_a d_a² ∈ ℝ_{≥ 1}`, so
-  `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F = MultiBlockCoupledPentagonLocus F`.
-  Use the `_of_isFusionRing` theorems; they also cover solutions without a Haar
-  cointegral, such as `yangLeeLSymbols`
-  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+- **Caveat:** the block global dimensions are real and at least one, a
+  finite-dimensional form of ENO Theorem 2.3, so rigidity holds on the whole
+  coupled-pentagon locus. It covers solutions without a Haar cointegral, such as
+  `yangLeeLSymbols` (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ### `IsMultiBlockGroundSpace`, `MultiBlockLSymbolPermGaugeEquiv`, `UnitaryMultiBlockLSymbolPermGaugeEquiv`, `ActionLMatrixPermGaugeEquiv`, and `UnitaryActionLMatrixPermGaugeEquiv`
 

@@ -2134,7 +2134,6 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlo
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockModularGroupLike
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockPentagonDeriv
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockUnconditionalRigidity
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipode
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipodeAxioms
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfCoproduct

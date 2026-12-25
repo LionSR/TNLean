@@ -569,27 +569,12 @@ local recursion, and the weighted integral comparison are stated for an
 arbitrary finite set of sites in~\cite[``Local commutator recursion'' and
     ``Weighted Volterra comparison'']{QICLean2026Blueprint}.
 
-\begin{definition}[Zero-padded matrix product tensor]
-    \label{def:spt_pad_zero_tensor}
-    \lean{MPSTensor.padZeroTensor,
-        MPSTensor.mpv_padZeroTensor,
-        MPSTensor.samePositiveMpvRay_padZeroTensor}
-    \leanok
-    Given a tensor $A$ of bond dimension $D\le M$, its zero-padded tensor of
-    bond dimension $M$ places each matrix $A^i$ in the top-left $D\times D$
-    block and sets all remaining entries to zero. For every positive ring
-    length $N\ge 1$, zero-padding preserves the periodic matrix product vector,
-    hence the positive-length periodic ray family.
-\end{definition}
-
 \begin{lemma}[Uniform Gaussian ground estimates along an exact MPS path]
     \label{lem:spt_exact_ground_gaussian_bounds}
     \lean{MPSTensor.GappedMPSGroundLinePath,
         MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath,
         MPSTensor.GappedMPSGroundLinePath.exists_uniform_ground_line_spectral_gap,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_ground_line_spectral_gap,
-        MPSTensor.GappedMPSGroundLinePath.exists_uniform_gaussian_ground_bounds,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_gaussian_ground_bounds}
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_gaussian_ground_bounds}
     \leanok
     \discussion{9879}
     \uses{def:spt_exact_mps_gapped_phase}
@@ -630,7 +615,7 @@ arbitrary finite set of sites in~\cite[``Local commutator recursion'' and
 
 \begin{lemma}[Negative-frequency identity along the actual MPS path]
     \label{cor:spt_exact_ground_negative_frequency_identity}
-    \lean{MPSTensor.ExactMPSGroundPath.negativeFrequency_connected_identity}
+    \lean{MPSTensor.GappedMPSGroundLinePath.negativeFrequency_connected_identity}
     \leanok
     \discussion{9879}
     \uses{lem:spt_exact_ground_gaussian_bounds}
@@ -654,9 +639,7 @@ gives ordinary exponential clustering.
 \begin{lemma}[Ordinary connected Gaussian bound for the physical path]
     \label{cor:spt_exact_ground_connected_gaussian_bound}
     \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_centered_correlation_gaussian_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_centered_correlation_gaussian_bound,
-        MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_connected_correlation_gaussian_bound}
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bound}
     \leanok
     \discussion{9879}
     \uses{lem:spt_exact_ground_gaussian_bounds}
@@ -684,8 +667,7 @@ gives ordinary exponential clustering.
 
 \begin{lemma}[Ordinary connected exponential clustering along the physical path]
     \label{thm:spt_exact_ground_connected_exponential_clustering}
-    \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_exponential_clustering,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_connected_exponential_clustering}
+    \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_exponential_clustering}
     \leanok
     \discussion{9879}
     \uses{cor:spt_exact_ground_connected_gaussian_bound}
@@ -732,9 +714,7 @@ gives ordinary exponential clustering.
 \begin{lemma}[Physical clustering for the actual two-window correlator]
     \label{cor:spt_physical_window_clustering}
     \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_window_correlation_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_window_correlation_bound,
-        MPSTensor.GappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound,
-        MPSTensor.ExactMPSGroundPath.exists_uniform_ray_window_correlation_bound}
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound}
     \leanok
     \discussion{9879}
     \uses{thm:spt_exact_ground_connected_exponential_clustering,lem:spt_positive_ray_expectations}
