@@ -48,7 +48,7 @@ theorem sumFin_bounds {n L B : ℕ} (f : Fin n → Arithmetic (ℚ × ℚ)) (hL 
     (hnorm : ∀ i, ‖decodeRationalComplex (f i).run.1‖ ≤ (B : ℝ)) :
     HasGaussianIntegerDenominator L (decodeRationalComplex (sumFin n f).run.1) ∧
       ‖decodeRationalComplex (sumFin n f).run.1‖ ≤ (n * B : ℕ) := by
-  rw [run_sumFin_value, decodeRationalComplex_fintype_sum]
+  rw [run_sumFin_value, decodeRationalComplex_finset_sum]
   refine ⟨HasGaussianIntegerDenominator.finset_sum hL (fun i _hi ↦ hden i), ?_⟩
   calc
     _ ≤ ∑ i, ‖decodeRationalComplex (f i).run.1‖ := norm_sum_le _ _

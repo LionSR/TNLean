@@ -15,6 +15,7 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.ApproximateCertifica
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
 import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Viability from finite rational certificate search

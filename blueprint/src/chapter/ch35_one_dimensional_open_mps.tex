@@ -219,7 +219,7 @@ this bound with the area law to prove Theorem~B.
 \begin{lemma}[Reduced states at a chain cut]
     \label{thm:chain_reduced_state_rank_error}
     \lean{TNLean.MPS.AreaLaw.IsOpenMPS.rank_regionState_interval_le,
-        TNLean.MPS.AreaLaw.traceNorm_regionState_interval_sub_le}
+        Entropy.traceNorm_regionState_sub_le}
     \leanok
     For vectors $\psi,\phi$ on a finite chain, write
     $\rho_k=\operatorname{Tr}_{k+1,\ldots,L}|\psi\rangle\langle\psi|$ and
@@ -483,7 +483,6 @@ this bound with the area law to prove Theorem~B.
         Matrix.schmidtCoeffMatrix_kronecker_one_mulVec,
         Matrix.toEuclideanLin_one_apply,
         Matrix.toEuclideanLin_mul_apply,
-        Entropy.exists_localLift_eq_localLift_of_subset,
         Entropy.norm_sq_toEuclideanLin_localLift_eq_trace,
         Entropy.norm_toEuclideanLin_localLift_le,
         Matrix.PosSemidef.trace_complement_spectralProjectionGE_le_surprisalTail,

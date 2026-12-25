@@ -29,7 +29,7 @@ open MPTensor
 
 open scoped Matrix BigOperators
 
-open Complex (invSqrtTwo invSqrtTwo_sq star_invSqrtTwo)
+open Complex (invSqrtTwo invSqrtTwo_sq star_invSqrt)
 
 namespace MPSTensor
 
@@ -185,7 +185,7 @@ theorem cpsvExample34_blocked_overlap (n : ℕ) :
       invSqrtTwo ^ n := by
   rw [mpvOverlap]
   simp_rw [cpsvExample34ZeroTensor_mpv, cpsvExample34PlusTensor_mpv,
-    star_pow, star_invSqrtTwo]
+    star_pow, star_invSqrt]
   exact cpsvExample34_blocked_overlap_sum n
 
 end MPSTensor

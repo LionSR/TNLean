@@ -17,6 +17,7 @@ import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import TNLean.Algebra.PowerConvergence
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -256,21 +257,16 @@ theorem exists_norm_le_of_entry_eq_pow_sub {ι κ : Type*} [Fintype ι] [Fintype
       (∀ a b, G a b = ((E ^ n) (Y a b) - (Y a b).trace • σ) (i a b) (j a b)) →
         ‖G‖ ≤ K * r ^ n := by
   classical
-  obtain ⟨K₂, hK₂, hent⟩ := Matrix.exists_norm_entry_le_mul_l2_opNorm (m := Fin D) (n := Fin D)
-  refine ⟨∑ a, ∑ b, K₂ * C * ‖Y a b‖ * ‖(Matrix.single a b 1 : Matrix ι κ ℂ)‖,
-    by positivity, fun n G hG => ?_⟩
+  refine ⟨∑ a, ∑ b, C * ‖Y a b‖, by positivity, fun n G hG => ?_⟩
   refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun a _ => ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun b _ => ?_
   rw [hG]
-  calc ‖((E ^ n) (Y a b) - (Y a b).trace • σ) (i a b) (j a b)‖ *
-        ‖(Matrix.single a b 1 : Matrix ι κ ℂ)‖
-      ≤ (K₂ * (C * r ^ n * ‖Y a b‖)) * ‖(Matrix.single a b 1 : Matrix ι κ ℂ)‖ := by
-        gcongr
-        exact (hent _ _ _).trans (by gcongr; exact hgap n _)
-    _ = K₂ * C * ‖Y a b‖ * ‖(Matrix.single a b 1 : Matrix ι κ ℂ)‖ * r ^ n := by ring
+  calc ‖((E ^ n) (Y a b) - (Y a b).trace • σ) (i a b) (j a b)‖
+      ≤ C * r ^ n * ‖Y a b‖ := (Matrix.norm_apply_le_l2_opNorm _ _ _).trans (hgap n _)
+    _ = C * ‖Y a b‖ * r ^ n := by ring
 
 /-- The entries of `σᵀ ⊗ 1` are those of the rank-one map `X ↦ Tr(X) σ`, rearranged as in
 `conjTranspose_physicalMatrix_mul_apply`. -/

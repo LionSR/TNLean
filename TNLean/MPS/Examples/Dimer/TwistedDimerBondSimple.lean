@@ -114,7 +114,7 @@ lemma sigmaDimerBasis_isLeftCanonical : MPTensor.IsLeftCanonical sigmaDimerBasis
   have hc : star sigmaDimerNormalizingScalar * sigmaDimerNormalizingScalar *
       (25 / 32 : ℂ) = 1 := by
     simp only [sigmaDimerNormalizingScalar, star_mul, star_div₀, star_ofNat,
-      Complex.star_invSqrtTwo]
+      Complex.star_invSqrt]
     calc
       Complex.invSqrtTwo * (8 / 5) * (8 / 5 * Complex.invSqrtTwo) * (25 / 32 : ℂ) =
           (8 / 5 * (8 / 5) * (25 / 32 : ℂ)) *

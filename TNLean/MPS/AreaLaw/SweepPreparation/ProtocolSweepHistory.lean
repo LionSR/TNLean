@@ -248,14 +248,6 @@ theorem rightAuxiliaryUpdate_eq_next (k : Fin (stageCount L w)) :
       simp only [leftAuxiliaryFrame, auxiliaryFrameBefore, auxiliaryStage,
         retiredAuxiliaryFrame, hiff]
 
-/-- Every auxiliary occurrence other than the current right copy is unchanged
-by its retirement. Source: Part II, `con:sweep`, move (4), lines 339–340. -/
-theorem rightAuxiliaryUpdate_spectator (k : Fin (stageCount L w))
-    (c : AuxiliaryCopy L w) (hc : c ≠ Sum.inl k) :
-    Function.update (leftAuxiliaryFrame L w k) (.inl k)
-        (rightRetiredAuxiliary L w k) c = leftAuxiliaryFrame L w k c :=
-  Function.update_of_ne hc _ _
-
 /-- Both actual main and auxiliary sheet endpoints give the complete next
 stage list, including the first stage. This is not a circuit hypothesis.
 Source: Part II, `prop:sweep`, proof, lines 375–378. -/

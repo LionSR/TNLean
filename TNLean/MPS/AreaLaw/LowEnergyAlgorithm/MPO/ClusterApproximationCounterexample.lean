@@ -100,7 +100,7 @@ theorem printed_cluster_approximation_lt_error :
     simp [← Complex.exp_eq_exp_ℂ, Complex.exp_neg, ← Complex.ofReal_exp, hβ]
     norm_num
   have hnorm : (1 / 11 : ℝ) ≤ ‖NormedSpace.exp (-(β : ℂ) • P) - 1‖ := by
-    refine le_of_eq_of_le ?_ (Matrix.l2_opNorm_entry_le _ 0 0)
+    refine le_of_eq_of_le ?_ (Matrix.norm_apply_le_l2_opNorm _ 0 0)
     rw [hentry, norm_neg, Complex.norm_real]
     norm_num
   refine lt_of_lt_of_le ?_ hnorm

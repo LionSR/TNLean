@@ -69,7 +69,7 @@ open scoped Matrix BigOperators Fin.NatCast
 
 namespace KWExample
 
-open Complex (I invSqrtTwo invSqrtTwo_mul_self invSqrtTwo_pow_mul_self star_invSqrtTwo)
+open Complex (I invSqrtTwo invSqrtTwo_mul_self invSqrtTwo_pow_mul_self star_invSqrt)
 
 variable {N : ℕ}
 
@@ -611,7 +611,7 @@ theorem ssEta_mul_ssCircuit (n : ℕ) : ssEta (n + 1) * ssCircuit n = ssCircuit 
 
 theorem hadamard_conjTranspose : (hadamard N)ᴴ = hadamard N := by
   ext c b
-  simp only [Matrix.conjTranspose_apply, hadamard, star_mul', star_pow, star_invSqrtTwo,
+  simp only [Matrix.conjTranspose_apply, hadamard, star_mul', star_pow, star_invSqrt,
     star_prod, star_bitSign, bitSign_comm (b _)]
 
 theorem conjTranspose_hadamard_conj (A : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) :
