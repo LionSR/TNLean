@@ -22,6 +22,7 @@ public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
+public import TNLean.Algebra.SpectralGapWindow
 public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
@@ -623,7 +624,6 @@ public import TNLean.MPS.Examples.Dimer.TwistedDimerSymmetry
 public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
 public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 public import TNLean.MPS.Examples.Dimer.TwistedDimerViaTS
-public import TNLean.MPS.Examples.EvenParity
 public import TNLean.MPS.Examples.Fibonacci
 public import TNLean.MPS.Examples.Fibonacci.Fibonacci
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
