@@ -81,10 +81,10 @@ theorem repS3MPO_isMPOSymmetric_repS3UnitState :
 
 /-- **The `F`-symbols of `Rep(S₃)` are not gauge equivalent to one.** No choice of exact fusion
 maps makes every `F` coefficient one, which is what rescaling by scalars `λ` would achieve. This
-does not contradict the fibre functor of `Rep(S₃)`, whose multiplicities are the dimensions. All fusion multiplicities are at most one, and
-`repS3MPO_isMPOSymmetric_repS3UnitState` gives a normal state symmetric under the operators, so
-arXiv:2011.12127, lines 1399--1417, needs action multiplicities equal to one, as in
-`MPOTensor.exists_fusionFMatrix_eq_one_of_singleBlock`. See
+does not contradict the fibre functor of `Rep(S₃)`, whose multiplicities are the dimensions. All
+fusion multiplicities are at most one, and `repS3MPO_isMPOSymmetric_repS3UnitState` gives a normal
+state symmetric under the operators, so arXiv:2011.12127, lines 1399--1417, needs action
+multiplicities equal to one, as in `MPOTensor.exists_fusionFMatrix_eq_one_of_singleBlock`. See
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`. -/
 theorem exists_fusionFMatrix_ne_one_repS3MPO
     (VF : ∀ a b c, Fin (repS3Mult a b c) →
