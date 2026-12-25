@@ -7,12 +7,14 @@ module
 
 public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Kraus.MixedMap.Basic
 import TNLean.MPS.CanonicalForm.BNT.Basic
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Analysis.Order.ComplexPhasePositivity
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Separation of normal tensors
@@ -84,6 +86,37 @@ theorem _root_.MPTensor.IsNormalTensor.mpvOverlap_tendsto_zero
         ((gaugePhaseEquiv_cast_congr rfl rfl hdim hGaugeA.toGaugePhaseEquiv
           hGaugeB.toGaugePhaseEquiv).2 h)
   · exact mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP _ _ hIrrA hIrrB hTPA hTPB hdim
+
+/-- For normal tensors that are not equal up to a gauge and a scalar, the mixed transfer map
+vanishes if one of its multiples by a unit scalar is idempotent: the trace of the powers of the
+mixed map is the overlap of the two vectors, which tends to zero, and the trace of an idempotent is
+its rank (arXiv:1606.00608, lines 546--554 and 584). -/
+theorem _root_.MPTensor.IsNormalTensor.mixedMapLM_eq_zero_of_isIdempotentElem_smul
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    (hA : IsNormalTensor A) (hB : IsNormalTensor B)
+    (hNot : ∀ hdim : D₁ = D₂,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
+    {c : ℂ} (hc : ‖c‖ = 1) (hidem : IsIdempotentElem (c • Kraus.mixedMapLM A B)) :
+    Kraus.mixedMapLM A B = 0 := by
+  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
+  have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
+  refine (smul_eq_zero.mp (LinearMap.IsIdempotentElem.eq_zero_of_trace_eq_zero hidem
+    (norm_eq_zero.mp ?_))).resolve_left (Complex.ne_zero_of_norm_eq_one hc)
+  refine tendsto_nhds_unique tendsto_const_nhds
+    ((((hA.mpvOverlap_tendsto_zero hB hNot).comp (tendsto_add_atTop_nat 1)).norm.congr
+      fun N ↦ ?_).trans_eq (by rw [norm_zero]))
+  rw [Function.comp_apply, ← trace_mixedMapLM_rect_pow_eq_mpvOverlap, ← hidem.pow_succ_eq N,
+    smul_pow, map_smul, norm_smul, norm_pow, hc, one_pow, one_mul]
+
+/-- For normal tensors that are not equal up to a gauge and a scalar, an idempotent mixed transfer
+map vanishes (arXiv:1606.00608, lines 546--554 and 584). -/
+theorem _root_.MPTensor.IsNormalTensor.mixedMapLM_eq_zero_of_isIdempotentElem
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    (hA : IsNormalTensor A) (hB : IsNormalTensor B)
+    (hNot : ∀ hdim : D₁ = D₂,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
+    (hidem : IsIdempotentElem (Kraus.mixedMapLM A B)) : Kraus.mixedMapLM A B = 0 :=
+  hA.mixedMapLM_eq_zero_of_isIdempotentElem_smul hB hNot norm_one (by rwa [one_smul])
 
 /-- **Normal-tensor overlap dichotomy** (arXiv:1606.00608, Appendix A,
 Lemma A.2 (equalMPS), lines 1080--1117).

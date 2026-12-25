@@ -1755,9 +1755,10 @@ The following notions use different transfer objects and are not interchangeable
   `MPOTensor.periodicTwoPointCorrelation_positiveGaps_independent` compares
   any two pairs positive on both complementary arcs; equal gap sums give
   fixed-ring distance independence for nonadjacent observables.
-- **Caveat:** these are scope-restricted results. No theorem compares a zero
-  varied gap with a positive one because idempotence does not identify
-  $\mathcal T_M^0=1$ with $\mathcal T_M$.
+- **Caveat:** the positivity of the varied gaps is necessary. On the ring of
+  Bell pairs the correlation changes between wrapping gap zero and one, by
+  `MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne`,
+  so the source sentence is false without it.
   The contraction is not normalized; the source introduces normalization
   later for entropic quantities. See
   `docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex`.
@@ -1806,10 +1807,10 @@ The following notions use different transfer objects and are not interchangeable
   `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 - **Sanctioned results:** `MPOTensor.nonempty_commutingForm_of_isSAL`
   (Proposition C.8: injectivity and SAL),
-  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL` (Proposition `4to2`: MPDO,
+  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL` (Proposition `4to2`:
   injectivity and source ZCL), and their combination
   `MPOTensor.isSAL_iff_nonempty_commutingForm` (the equivalence announced at
-  line 1567, under MPDO, injectivity and source ZCL).
+  line 1567, under injectivity and source ZCL).
   `MPOTensor.CommutingForm.hasGSNNCHForm` gives the one-sector GSNNCH form.
 - **Caveat:** a bond chosen separately at each length is not a commuting form;
   at one length such a presentation is the one-sector case of Definition 4.8
@@ -1830,7 +1831,12 @@ The following notions use different transfer objects and are not interchangeable
 - **Sanctioned results:** `MPOTensor.exists_oneSector_gsnnchData_iff`
   characterizes the one-sector presentations at one length;
   `MPOTensor.isGSNNCH_of_hasGSNNCHForm` adds the density normalization from
-  nonvanishing traces.
+  nonvanishing traces;
+  `MPOTensor.isMPDO_and_nonempty_orthogonalCommutingSectorFamily` gives, from the
+  form at length four, one commuting bond for each canonical block, valid at
+  every length;
+  `MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL` is Theorem 4.9,
+  (iii) ⇒ (ii).
 - **Caveat:** the sector bonds may depend on the chain length; this is a
   different notion from the commuting form.
 
