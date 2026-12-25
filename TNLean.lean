@@ -374,6 +374,7 @@ public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.BNTPresentation.MaximalSubset
 public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
 public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction

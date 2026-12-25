@@ -13,13 +13,13 @@ the signature before starting work on one of them.
 
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
-| 90–643 | networks, area laws, approximation | 37 | 22 | 41 | 14 | 18 |
+| 90–643 | networks, area laws, approximation | 38 | 21 | 41 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 29 | 13 | 23 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 43 | 17 | 26 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 21 | 25 | 37 | 12 | 19 |
 | 1710–2320 | formal results | 51 | 10 | 18 | 8 | 6 |
 | 2321–2630 | examples | 35 | 4 | 7 | 13 | 4 |
-| | total | 216 | 91 | 152 | 62 | 86 |
+| | total | 218 | 89 | 152 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -118,7 +118,8 @@ spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-inte
 - [2531] \(c_{2n}c_{2n+1}|\Omega\rangle=0\) forces \(|\Omega\rangle=0\), since the product is
   invertible; \((c_{2n}+ic_{2n+1})|\Omega\rangle=0\) is meant. The order of the fermions is not
   fixed: the printed tensors give the paired state on the ring when the fermions are created from
-  the last site to the first (`kitaevRingState_pairing`), and not in the opposite order for
+  the last site to the first (`kitaevRingState_pairing`,
+  `kitaevRingHamiltonian_unique_groundState`), and not in the opposite order for
   \(N\ge3\) (`kitaevTwistedCoeff_not_eigenvector`; `rmp_kitaev_chain_bosonic_scope.tex`).
 
 The other imprecise passages are corrected in Lean or in a note: [440, 752, 886, 894, 952, 978,
@@ -135,7 +136,7 @@ beyond finite groups; [258] symmetric tensors give symmetric PEPS, one general s
 fiducial states (s); [345] Gibbs distributions on general lattices (s); [375] purifications with a
 general gauge (s); [400] cellular automata without translation covariance, evolutions as unitary
 operators (s); [403] pulling through between two networks (s); [430, 442] block spectrum on the
-infinite chain (s); [475] the two types of graded algebras (s); [476] Kitaev ring (s); [525] MERA with
+infinite chain (s); [475] the two types of graded algebras (s); [525] MERA with
 disentanglers in every layer (s); [561, 603] dependence of the Gibbs operator on \(\beta\); [566]
 overlap form of the truncation (s); [572] Rényi index below 1 (s); [606, 609] other approximation
 theorems; [612] degenerate infinite chains (s).
@@ -152,7 +153,7 @@ chain (s); [1106] the sign of every half-integer spin (s); [1121] cocycles
 with time reversal and reflection (s); [1147] the \(H^1\) factor; [1157] groups of order 3 and 4 (s);
 [1174] lifting virtual operators (s); [1191] the
 trace formula (s); [1208, 1212] induced form of the gauges and the classification for broken symmetry
-(s); [1218] Kramers' theorem for \(N\) odd spins (s); [1224] tensors of period two (s); [1257] graded parent Hamiltonians; [1313]
+(s); [1218] Kramers' theorem for \(N\) odd spins (s); [1224] tensors of period two (s); [1257] graded parent Hamiltonians (the Kitaev ring is proved); [1313]
 Clebsch–Gordan tensors of a general group (s); [1322, 1348, 1354] dual algebra, weak Hopf algebras,
 quantum-dimension weights; [1388] commuting Hamiltonians from a fusion family (s).
 
@@ -165,8 +166,7 @@ their braiding, groups (s); [1488] kagome lattice; [1490] half-integer spins for
 beyond groups; [1637] characters of the centralizer in place of its classes (s) and the toric-code
 projectors (s); [1695] stability of string nets.
 
-**1710–2320.** Besides the numbered statements: [1860] a maximal inequivalent subset is a basis (s);
-[1964] symmetries of normal PEPS on a torus (s);
+**1710–2320.** Besides the numbered statements: [1964] symmetries of normal PEPS on a torus (s);
 [2100] deformations of a general unique ground state (s); [2190] clustering on general graphs (s);
 [2196] Knabe's bound for an arbitrary projection (s); [2256] stability of isometric PEPS (s); [2287]
 uncle Hamiltonians, all lengths (s).
@@ -174,6 +174,34 @@ uncle Hamiltonians, all lengths (s).
 **2321–2630.** [2452] coefficients of the primal quantum-double network for general groups (s);
 [2540] the correlation formula is a definition; [2609] the shift and time-dependent
 evolutions (s) ✓; [2615] string-net tensors with multiplicities.
+
+### What each narrower statement needs
+
+The three groups say what separates the Lean statement from the one of the source.
+
+**The existing lemmas suffice; the statement has to be changed or assembled.** [258] symmetric
+tensors; [375] purification with a gauge; [566] overlap form; [922] pair form of a normal fixed
+point; [1020] vanishing correlations of quantum doubles; [1057] free physical dimension; [1174]
+lifting; [1191] trace formula; [1218] odd number of spins; [1437, 1443] uniform \(X,Y\) for a
+symmetric PEPS; [1637] irreducible representations of the centralizer (the count) and the toric-code
+projectors; [1960, 1964] one pair \(X,Y\) for all sizes and on-site symmetries on a torus; [2452]
+coefficients for general groups. The entries on Section IV.C.2 with a gap criterion or stability are
+treated in #11583.
+
+**A new argument is needed.** Short ones: [179, 234, 236, 345, 400, 403, 430, 442, 475, 525, 572,
+612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1106, 1121, 1157, 1208, 1212, 1224, 1313,
+1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100, 2190, 2256,
+2287, 2609], and [918] from a circuit to a path. Long ones: [240, 561, 603, 606, 609, 817, 834,
+1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474, 1488, 1543, 1558, 1563, 1569, 1582, 1695,
+2615], and [918] from a path to a circuit. The gap in [1458] is an open problem,
+`docs/open_problems.md`.
+
+**A convention of the library.** [300] In the definition by fiducial states the pairing of the bonds
+is part of the network and not of the state. [2540] The correlation formula of a Gaussian state is
+taken as its definition; deriving it by contraction needs the theory of Gaussian fermionic states.
+
+The entries [1437, 1443, 1960, 1964] rest on the torus theorems of `PEPS/FundamentalTheorem/Torus`
+and belong together.
 
 ## Missing
 
