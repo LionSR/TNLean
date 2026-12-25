@@ -22,63 +22,53 @@
     Thus the local components agree at every physical and virtual index.
 \end{proof}
 
+\begin{definition}[Conjugate insertion at an edge]%
+    \label{def:peps_conjugate_edge_insertion}
+    \lean{TNLean.PEPS.HasConjugateEdgeInsertion}
+    \leanok
+    \uses{def:peps_regionInsertedCoeff}
+    Let $A,B$ be tensors on a graph with linearly ordered vertices, and let $e_-$ be the first
+    endpoint of an edge $e$. An insertion in $A$ is \emph{conjugate} to an insertion in $B$ at $e$
+    if $D_A(e)=D_B(e)$ and there are a region $R$ with $e\in\partial R$ and $e_-\in R$ and an
+    invertible matrix $Z$ such that
+    \begin{align}
+        C_A(R,e,M;\sigma,\tau)
+         & =C_B(R,e,Z M Z^{-1};\sigma,\tau)
+        \label{eq:peps_conjugate_edge_insertion}
+    \end{align}
+    for every matrix $M$ and every physical configuration on $R$ and its complement, after
+    identifying the equal bond spaces.
+\end{definition}
+
 \begin{lemma}[Pulling a coefficient identity back along a graph isomorphism]%
     \label{thm:peps_edge_witness_pullback}
-    \lean{TNLean.PEPS.exists_edgeCoeffIdentityWitness_of_transport}
+    \lean{TNLean.PEPS.HasConjugateEdgeInsertion.of_transport}
     \leanok
-    Let $\phi$ be a graph isomorphism between two tori whose side
-    lengths exceed one, and let $A'=A^\phi$ and $B'=B^\phi$.
-    Let $e$ be an edge of the original torus and put $f=\phi(e)$.
-    Write $e_-$ and $f_-$ for their first endpoints in the chosen edge ordering, and assume
-    $\phi(e_-)=f_-$.
-    Suppose $f\in\partial R'$, $f_-\in R'$, all bond dimensions
-    of $B'$ are positive, and $B'$ is injective on $R'$ and $(R')^c$.
-    Suppose also $D_{A'}(f)=D_{B'}(f)$ and there is an invertible
-    matrix $Z$ such that
-    \begin{align}
-        C_{A'}(R',f,M;\sigma',\tau')
-         & =C_{B'}(R',f,Z M Z^{-1};\sigma',\tau')
-        \label{eq:peps_witness_image_identity}
-    \end{align}
-    for every inserted matrix $M$ and every physical configuration
-    on $R'$ and its complement, after identifying the equal bond spaces.
-    Then $R=\phi^{-1}(R')$ has $e\in\partial R$ and $e_-\in R$;
-    all bond dimensions of $B$ are positive, $B$ is injective on $R$
-    and $R^c$, and $D_A(e)=D_B(e)$.
-    There is an invertible matrix $Y$ such that
-    \begin{align}
-        C_A(R,e,N;\sigma,\tau)
-         & =C_B(R,e,Y N Y^{-1};\sigma,\tau)
-        \label{eq:peps_witness_original_identity}
-    \end{align}
-    for every inserted matrix $N$ and every physical configuration
-    on $R$ and its complement, with the equal bond spaces identified.
+    \uses{def:peps_conjugate_edge_insertion}
+    Let $\phi$ be an isomorphism of graphs with linearly ordered vertices and let $e$ be an edge
+    with $\phi(e_-)=\phi(e)_-$. If the insertions in $A^\phi$ and $B^\phi$ are conjugate at
+    $\phi(e)$, then the insertions in $A$ and $B$ are conjugate at $e$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_regionInsertedCoeff_transport,thm:peps_region_injective_identification}
-    Push the configurations in~(\ref{eq:peps_witness_original_identity})
-    forward to $R'$ and apply~(\ref{eq:peps_witness_image_identity}).
-    Carrying $Z$ back to the bond of $e$ gives $Y$; this identification
-    preserves multiplication and inversion, so it carries conjugation
-    by $Z$ to conjugation by $Y$.
-    Injectivity of both regions and positivity of every bond dimension
-    are preserved by the inverse graph isomorphism.
-    Finally, $\phi(e_-)=f_-\in R'$ implies $e_-\in\phi^{-1}(R')$.
+    \uses{thm:peps_regionInsertedCoeff_transport}
+    Let $R'$ and $Z$ be the region and the matrix at $\phi(e)$, and take $R=\phi^{-1}(R')$. Push the
+    configurations on $R$ and its complement forward to $R'$ and
+    apply~(\ref{eq:peps_conjugate_edge_insertion}). Carrying $Z$ back to the bond of $e$ preserves
+    multiplication and inversion, so it carries conjugation by $Z$ to conjugation by the
+    resulting matrix. Finally, $\phi(e_-)\in R'$ gives $e_-\in R$.
 \end{proof}
 
 \begin{lemma}[A vertical reference-edge coefficient identity]%
     \label{thm:peps_vertical_arc_window_witness}
-    \lean{TNLean.PEPS.exists_verticalEdgeCoeffIdentityWitness_of_normalArcWindows}
+    \lean{TNLean.PEPS.exists_isVerticalTorusEdge_hasConjugateEdgeInsertion}
     \leanok
+    \uses{def:peps_conjugate_edge_insertion}
     Let $A,B$ be translation-invariant tensors on the $w\times h$
     torus, with positive bond dimensions and the same contracted state.
     Suppose every cyclic $L\times K$ window is injective for each tensor,
     where $L,K>0$, $2L+1\leq w$ and $2K+1\leq h$.
-    Then there exist a vertical edge $e$, a region $R$, and an invertible
-    matrix $Y$ such that $D_A(e)=D_B(e)$, $e\in\partial R$, $e_-\in R$,
-    and $B$ is injective on $R$ and $R^c$.
-    They satisfy~(\ref{eq:peps_witness_original_identity}) for every
-    inserted matrix and every physical configuration on the two regions.
+    Then the insertions in $A$ and $B$ are conjugate at some vertical edge
+    (Definition~\ref{def:peps_conjugate_edge_insertion}).
     This is the vertical reference construction in the two-dimensional
     argument of~\cite{Molnar2018NormalPEPS}.
 \end{lemma}
@@ -93,6 +83,5 @@
     $(L-1,K)$ in the original torus.
     Since $K+1<h$, neither edge crosses a coordinate seam, and
     coordinate exchange preserves the first endpoint in the chosen
-    edge ordering. Pull the horizontal identity and its
-    injective regions back by Lemma~\ref{thm:peps_edge_witness_pullback}.
+    edge ordering. Pull the horizontal identity back by Lemma~\ref{thm:peps_edge_witness_pullback}.
 \end{proof}

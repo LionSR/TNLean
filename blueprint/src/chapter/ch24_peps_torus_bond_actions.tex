@@ -74,6 +74,44 @@ operators.
     Set $\Phi_v=g^{-1}$ for $v\in R$ and $\Phi_v=1$ for $v\notin R$, and apply Lemma~\ref{lem:peps_torus_bond_network_gauge} to $O^{\mathrm{NE}}$ with $P_v=U_{\Phi_v}$ and $Q_v=U_{\Phi_v}^{-1}$. On bonds with both endpoints in $R$ or both outside $R$, $P_w I Q_u=I$. On north/east crossing bonds, $U_g^{-1}U_g=I$ cancels $O^{\mathrm{NE}}$; on west/south crossing bonds, $P_w I Q_u$ produces $U_g^{-1}$ (vertical) and $U_g$ (horizontal), yielding $O^{\mathrm{WS}}$. Finally $\widetilde a_v=a_v$ by $U_{\Phi_v}$-invariance.
 \end{proof}
 
+\begin{theorem}[Global symmetry after restriction to a normal subgroup]%
+    \label{thm:peps_quotient_symmetry}
+    \lean{TNLean.PEPS.IsGInjective.exists_quotient_representation,
+        TNLean.PEPS.IsGIsometric.exists_unitary_quotient_representation,
+        TNLean.PEPS.piKronecker_mulVec_torusBondNetwork_of_comp_eq,
+        TNLean.PEPS.IsGInjective.exists_quotient_symmetry}
+    \leanok
+    \uses{def:peps_g_injective,def:peps_torus_bond_network}
+    Let $H$ be a normal subgroup of a finite group $G$ and let $\rho(g)$ be the action of $U_g$ on the four
+    legs of a site. Let $a$ be a site tensor that is $H$-injective for the restriction of $\rho$ to
+    $H$. Then there is a representation $\sigma$ of $G/H$ on the physical space of the site with
+    \begin{align}
+        \sigma(gH)\,\mathcal P(a) & =\mathcal P(a)\,\rho(g),\qquad g\in G.
+        \notag
+    \end{align}
+    For every $q\in G/H$ and every torus, $\sigma(q)$ on all sites leaves the state $\mathcal N(a,I)$
+    invariant. If $\rho$ is unitary and $\mathcal P(a)$ is $H$-isometric, $\sigma$ can be chosen
+    unitary.
+
+    Hence a virtual action of $g\in H$ is absorbed by the tensor, and an action of $g\notin H$ is
+    compensated by a physical operator. Restricting a $G$-injective tensor to $H$ condenses anyons
+    and gives a state with the global symmetry $G/H$ \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_torus_bond_network_gauge}
+    Since $H$ is normal, $\rho$ acts on the $H$-invariant vectors through $G/H$, and $\mathcal P(a)$
+    maps these vectors bijectively onto its range. This defines $\sigma$ on the range; let it be
+    the identity on a complement. For $x$ with $H$-average $\bar x$, the map $\mathcal P(a)\rho(g)$ is
+    $H$-invariant because $H$ is normal, so
+    $\sigma(gH)\mathcal P(a)x=\mathcal P(a)\rho(g)\bar x=\mathcal P(a)\rho(g)x$.
+    In the isometric case, take the orthogonal complement.
+
+    On the torus, $\sigma(gH)$ on all sites is the action of $U_g$ on the incoming and of $U_g^{-1}$ on
+    the outgoing legs of every site. By Lemma~\ref{lem:peps_torus_bond_network_gauge} these
+    multiply to $U_gU_g^{-1}=I$ on every bond.
+\end{proof}
+
 \begin{definition}[Torus PEPS with group closures]%
     \label{def:peps_torus_g_closure}
     \lean{TNLean.PEPS.torusHorizontalClosure, TNLean.PEPS.torusVerticalClosure,
