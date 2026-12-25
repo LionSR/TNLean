@@ -54,17 +54,4 @@ theorem ScannerExponents.rounded_admissibility_of_threshold_le
     hscale.2.2.2.2⟩
   exact_mod_cast hradius.trans (Nat.le_ceil ((n : ℝ) ^ X.kappa))
 
-/-- Every fixed scanner exponent tuple and nonnegative radius coefficient
-give one threshold for the actual rounded numerical scanner inequalities.
-The same threshold supplies at least eight bands; no final-stage exponent
-choices or sharp-margin assumptions are used.
-Source: `08-scanner.tex`, lines 32--58 and 693--755, adc7f124. -/
-theorem ScannerExponents.exists_rounded_admissibility
-    (X : ScannerExponents) {Cr : ℝ} (hCr : 0 ≤ Cr) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      2 * roundedLogRadius Cr n ≤ X.D n ∧ 1 ≤ X.D n ∧
-        4 * X.D n ≤ X.m n ∧ 8 ≤ X.K n ∧ 8 * X.K n * X.m n ≤ X.L n :=
-  ⟨_, by unfold roundedAdmissibilityThreshold roundedLogRadiusThreshold; omega,
-    fun _ => X.rounded_admissibility_of_threshold_le hCr⟩
-
 end TNLean.PEPS.AreaLaw.Scan
