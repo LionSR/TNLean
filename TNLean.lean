@@ -189,6 +189,8 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGS
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.BalancedRegionalEnergy
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.CompressedEnergy
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.IntegerEnergyRecursion
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RegionalEnergyNormCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RegionalEnergyRecursion
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RestrictedRegionalEnergyCounterexample
@@ -219,6 +221,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedInterva
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalIntervalSamplingTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.EnergyIntervalTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalSections
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
@@ -278,6 +281,9 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeNodeCostB
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelopes
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgramSpec
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyEstimateCostBounds
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeProgram
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeSpec
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCostBounds
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeMergeCostBounds
@@ -2377,6 +2383,7 @@ public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+public import TNLean.PEPS.Approximation.FrameChanges.LocalRewrite
 public import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
 public import TNLean.PEPS.Approximation.Frames.FrameChange
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
@@ -2678,7 +2685,7 @@ public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryTimeUnion
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryUnion
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandStatus
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedMoveCost
@@ -2720,7 +2727,6 @@ public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments

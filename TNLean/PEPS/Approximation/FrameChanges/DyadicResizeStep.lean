@@ -10,6 +10,7 @@ public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewri
 public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
 import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+import TNLean.PEPS.Approximation.FrameChanges.LocalRewrite
 
 /-!
 # The resize of a hole as a small-patch rewrite
@@ -165,153 +166,58 @@ theorem exists_resize_planeConditions {N R u : ℝ} {lab : ℤ × ℤ → κ} {Q
   set c₀ := blockCorner N Q
   set S : ℤ × ℤ := (Q.1 - 1, Q.2 - 1)
   have hc₀S : c₀ ∈ closedBlock N S := blockCorner_mem_closedBlock_sub_one hN Q
-  set K : Set (ℝ × ℝ) := closedBall c₀ (2 * R)
-  obtain ⟨s, hcard, hcov, hnear⟩ := exists_netCover hu (by positivity) (subset_refl K)
   have hbc : ∀ c ∈ V, ∃ Q', c = blockCorner N Q' := fun c hc =>
     (hg.isTrueVertex (hV c hc)).eq_blockCorner hN
-  have hfar : ∀ c ∈ V, c ≠ c₀ → N ≤ dist c c₀ := by
-    intro c hc hne
-    obtain ⟨Q', rfl⟩ := hbc c hc
-    exact le_dist_blockCorner_of_ne hN fun h => hne (h ▸ rfl)
-  have hpair : ∀ hole : ℝ × ℝ → SquarePatch pos q, (∀ z, (hole z).center = z) →
-      (∀ z, (hole z).scale ≤ R) →
-      (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer := by
-    intro hole hc hs z hz z' hz' hne
-    obtain ⟨Q₁, rfl⟩ := hbc z hz
-    obtain ⟨Q₂, rfl⟩ := hbc z' hz'
-    have hd := le_dist_blockCorner_of_ne hN (fun h : Q₁ = Q₂ => hne (h ▸ rfl))
-    refine disjoint_outer_of_disjoint_closedBall ?_
-    have h₁ := hs (blockCorner N Q₁)
-    have h₂ := hs (blockCorner N Q₂)
-    rw [hc, hc]
-    exact closedBall_disjoint_closedBall (by linarith)
-  set U := V.erase c₀
-  have hUA : U ∪ {c₀} = V := by
-    ext c
-    by_cases hc : c = c₀
-    · subst hc; simp [U, hc₀]
-    · simp [U, hc]
-  have hdU : Disjoint U {c₀} := Finset.disjoint_singleton_right.2 (Finset.notMem_erase c₀ V)
-  let G : GuideFrameRewrite pos q κ Party :=
-    { old := g, new := g, own := own, ph := ph, rank := rank, untouched := U,
-      oldAffected := {c₀}, newAffected := {c₀}, holeOld := holeOld, holeNew := holeNew,
-      centers := s.image (blockCorner u), patch := patch,
-      parties := ((blockWindow 1).image fun R => lab (R + S)).image own,
-      disjoint_untouched_old := hdU, disjoint_untouched_new := hdU
-      pairwise_old := by
-        rw [hUA]; exact hpair holeOld (fun z => (hcenter z).1) fun z => (hscale z).1
-      pairwise_new := by
-        rw [hUA]; exact hpair holeNew (fun z => (hcenter z).2) fun z => (hscale z).2 }
-  have hnearc : ∀ z ∈ G.centers, ∀ p, dist p (patch z).center ≤ 2 * (patch z).scale →
-      dist p c₀ < 3 * u + 2 * R := by
-    intro z hz p hp
-    obtain ⟨y, hy, hpy⟩ := exists_dist_lt_of_mem_image hpatch hnear z hz p hp
-    linarith [dist_triangle p y c₀, mem_closedBall.1 hy]
-  have hcover := exists_mem_image_dist_le_scale hpatch hcov
-  have hparty : ∀ p, dist p c₀ < N → own (g p) ∈ G.parties := by
-    intro p hp
-    obtain ⟨R', hR', e⟩ := reading_mem_blockWindow hN hg hc₀S hp
-    exact Finset.mem_image.2 ⟨lab (R' + S), Finset.mem_image_of_mem _ hR', e.symm ▸ rfl⟩
-  have hU : ∀ c ∈ U, c ∈ V ∧ c ≠ c₀ := fun c hc =>
-    ⟨Finset.mem_of_mem_erase hc, Finset.ne_of_mem_erase hc⟩
-  have hlabels : ∀ hole : ℝ × ℝ → SquarePatch pos q, (∀ z, (hole z).center = z) →
-      HasTwoOwnersNear g c₀ N u hole →
-      ∀ z ∈ G.centers, ∀ p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-        dist p (patch z).center ≤ 2 * (patch z).scale ∧
-          ∀ c ∈ V, (hole c).scale ≤ dist p c) →
-      g p₁ = g p₂ ∨ g p₁ = g p₃ ∨ g p₂ = g p₃ := by
-    intro hole hc htw z hz p₁ p₂ p₃ hp
+  have hsplit : ∀ c ∈ V, (∃ b ∈ ({c₀} : Set (ℝ × ℝ)), dist c b ≤ 0) ∨
+      ((∀ b ∈ ({c₀} : Set (ℝ × ℝ)), N ≤ dist c b) ∧ c ∈ V ∧ holeOld c = holeNew c) := by
+    intro c hc
+    by_cases h : c = c₀
+    · exact Or.inl ⟨c₀, rfl, by rw [h, dist_self]⟩
+    · obtain ⟨Q', rfl⟩ := hbc c hc
+      refine Or.inr ⟨?_, hc, hsame _ h⟩
+      rintro b rfl
+      exact le_dist_blockCorner_of_ne hN fun e => h (e ▸ rfl)
+  have htwo : ∀ {hole : ℝ × ℝ → SquarePatch pos q}, HasTwoOwnersNear g c₀ N u hole →
+      HasTwoOwnersNearSet g {c₀} (2 * R + 3 * u) u V hole := by
+    intro hole htw z p₁ p₂ p₃ hp
     refine htw z p₁ p₂ p₃ fun p hpm => ?_
-    obtain ⟨h1, h2⟩ := hp p hpm
-    have hpc := hnearc z hz p h1
-    rw [(hpatch z).1, (hpatch z).2] at h1
+    obtain ⟨h1, ⟨b, rfl, hpb⟩, h2⟩ := hp p hpm
     refine ⟨⟨mem_closedBall.2 h1, mem_closedBall.2 (by linarith)⟩, ?_⟩
     simp only [mem_iUnion, mem_ball, not_exists, not_lt]
-    exact fun c hc' => h2 c (hVc c hc'.1 hc'.2)
-  refine ⟨G, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-    rfl, hUA, hUA, le_of_eq (Finset.card_singleton _), le_of_eq (Finset.card_singleton _), ?_, ?_,
-    ?_, ?_⟩
-  · intro c hc
-    exact ⟨hsame c (hU c hc).2, rfl⟩
-  · intro z hz c hc p hp
-    have hpc := hnearc z hz p hp
-    have hcc := hfar c (hU c hc).1 (hU c hc).2
-    change 2 * (holeOld c).scale < dist p (holeOld c).center
-    rw [(hcenter c).1]
-    linarith [dist_triangle c p c₀, dist_comm p c, (hscale c).1]
-  · intro a ha c hc p hp
-    obtain rfl := Finset.mem_singleton.1 ha
-    have hcc := hfar c (hU c hc).1 (hU c hc).2
-    change dist p (holeOld c₀).center ≤ 2 * (holeOld c₀).scale at hp
-    change 2 * (holeOld c).scale < dist p (holeOld c).center
-    rw [(hcenter c₀).1] at hp
-    rw [(hcenter c).1]
-    linarith [dist_triangle c p c₀, dist_comm p c, (hscale c).1, (hscale c₀).1]
-  · intro a ha c hc p hp
-    obtain rfl := Finset.mem_singleton.1 ha
-    have hcc := hfar c (hU c hc).1 (hU c hc).2
-    change dist p (holeNew c₀).center ≤ 2 * (holeNew c₀).scale at hp
-    change 2 * (holeOld c).scale < dist p (holeOld c).center
-    rw [(hcenter c₀).2] at hp
-    rw [(hcenter c).1]
-    linarith [dist_triangle c p c₀, dist_comm p c, (hscale c).1, (hscale c₀).2]
-  · intro p hp
-    exact absurd rfl hp
-  · intro a ha p hp
-    obtain rfl := Finset.mem_singleton.1 ha
-    change dist p (holeOld c₀).center ≤ 2 * (holeOld c₀).scale at hp
-    rw [(hcenter c₀).1] at hp
-    exact hcover p (mem_closedBall.2 (by linarith [(hscale c₀).1]))
-  · intro a ha p hp
-    obtain rfl := Finset.mem_singleton.1 ha
-    change dist p (holeNew c₀).center ≤ 2 * (holeNew c₀).scale at hp
-    rw [(hcenter c₀).2] at hp
-    exact hcover p (mem_closedBall.2 (by linarith [(hscale c₀).2]))
-  · intro z hz p₁ h₁ p₂ h₂ p₃ h₃
-    refine hlabels holeOld (fun z => (hcenter z).1) htwoOld z hz p₁ p₂ p₃ fun p hp => ?_
-    have hp' : p ∈ G.outsideOld z :=
-      Set.insert_subset h₁ (Set.insert_subset h₂ (Set.singleton_subset_iff.2 h₃)) hp
-    refine ⟨hp'.1, fun c hc => ?_⟩
-    have := hp'.2 c (by change c ∈ U ∪ {c₀}; rw [hUA]; exact hc)
-    change (holeOld c).scale ≤ dist p (holeOld c).center at this
-    rwa [(hcenter c).1] at this
-  · intro z hz p₁ h₁ p₂ h₂ p₃ h₃
-    refine hlabels holeNew (fun z => (hcenter z).2) htwoNew z hz p₁ p₂ p₃ fun p hp => ?_
-    have hp' : p ∈ G.outsideNew z :=
-      Set.insert_subset h₁ (Set.insert_subset h₂ (Set.singleton_subset_iff.2 h₃)) hp
-    refine ⟨hp'.1, fun c hc => ?_⟩
-    have := hp'.2 c (by change c ∈ U ∪ {c₀}; rw [hUA]; exact hc)
-    change (holeNew c).scale ≤ dist p (holeNew c).center at this
-    rwa [(hcenter c).2] at this
-  · rintro p (⟨z, hz, hp⟩ | ⟨a, ha, hp⟩ | ⟨a, ha, hp⟩)
-    · have := hnearc z hz p hp
-      exact ⟨hparty p (by linarith), hparty p (by linarith)⟩
-    · obtain rfl := Finset.mem_singleton.1 ha
-      change dist p (holeOld c₀).center ≤ 2 * (holeOld c₀).scale at hp
-      rw [(hcenter c₀).1] at hp
-      have := (hscale c₀).1
-      exact ⟨hparty p (by linarith), hparty p (by linarith)⟩
-    · obtain rfl := Finset.mem_singleton.1 ha
-      change dist p (holeNew c₀).center ≤ 2 * (holeNew c₀).scale at hp
-      rw [(hcenter c₀).2] at hp
-      have := (hscale c₀).2
-      exact ⟨hparty p (by linarith), hparty p (by linarith)⟩
-  · intro a ha
-    obtain rfl := Finset.mem_singleton.1 ha
-    have hl := (isTagHolder_tagHolder (rank := rank) (ph := ph) (hV c₀ hc₀)).1
-    obtain ⟨R', hR', e⟩ := incidentLabel_mem_blockWindow hN hg hc₀S hl
-    exact Finset.mem_image.2 ⟨lab (R' + S), Finset.mem_image_of_mem _ hR', congrArg own e.symm⟩
-  · intro a ha
-    obtain rfl := Finset.mem_singleton.1 ha
-    have hl := (isTagHolder_tagHolder (rank := rank) (ph := ph) (hV c₀ hc₀)).1
-    obtain ⟨R', hR', e⟩ := incidentLabel_mem_blockWindow hN hg hc₀S hl
-    exact Finset.mem_image.2 ⟨lab (R' + S), Finset.mem_image_of_mem _ hR', congrArg own e.symm⟩
-  · refine (Nat.cast_le.2 Finset.card_image_le).trans (hcard.trans_eq ?_)
-    ring_nf
-  · refine Finset.card_image_le.trans (Finset.card_image_le.trans ?_)
-    rw [card_blockWindow_one]
-  · exact ⟨own (lab (0 + S)), Finset.mem_image_of_mem _
-      (Finset.mem_image_of_mem (fun R => lab (R + S)) (by decide))⟩
+    exact fun c hc => h2 c (hVc c hc.1 hc.2)
+  set P := ((blockWindow 1).image fun R => lab (R + S)).image own
+  have hP : ∀ {R}, R ∈ blockWindow 1 → own (lab (R + S)) ∈ P := fun hR =>
+    Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hR)
+  have hPt : ∀ a ∈ V, ∀ b ∈ ({c₀} : Set (ℝ × ℝ)), dist a b ≤ 0 →
+      own (tagHolder rank g ph a) ∈ P := by
+    rintro a ha b rfl hab
+    obtain rfl := dist_le_zero.1 hab
+    obtain ⟨R', hR', e⟩ :=
+      incidentLabel_mem_blockWindow hN hg hc₀S (isTagHolder_tagHolder (hV _ ha)).1
+    exact e ▸ hP hR'
+  obtain ⟨G, hG, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂, h₁₃, h₁₄⟩ :=
+    exists_local_planeConditions (B := {c₀}) (o := c₀) (m := 2 * R) (ρ := 2 * R) (ρ₁ := 0)
+      (ρ₂ := N) (g := g) (g' := g) hR hu (by positivity) (fun p b hb hp => hb ▸ hp) (by linarith)
+      (by linarith) (fun p hp => absurd rfl hp) own ph rank hcenter hscale hpatch hsplit
+      (fun c hc => Or.inr hc)
+      (pairwise_disjoint_outer_of_blockCorner hN (by linarith) hbc (fun z => (hcenter z).1)
+        fun z => (hscale z).1)
+      (pairwise_disjoint_outer_of_blockCorner hN (by linarith) hbc (fun z => (hcenter z).2)
+        fun z => (hscale z).2)
+      (htwo htwoOld) (htwo htwoNew) P
+      (fun p b hb hpb => by
+        obtain ⟨R', hR', e⟩ := reading_mem_blockWindow hN hg hc₀S
+          (show dist p c₀ < N from hb ▸ hpb.trans (by linarith))
+        exact ⟨e ▸ hP hR', e ▸ hP hR'⟩) hPt hPt
+  have hone : ∀ {A : Finset (ℝ × ℝ)},
+      (∀ a ∈ A, a ∈ V ∧ ∃ b ∈ ({c₀} : Set (ℝ × ℝ)), dist a b ≤ 0) → A.card ≤ 1 := fun hA =>
+    (Finset.card_le_card fun a ha => by
+      obtain ⟨-, b, rfl, hab⟩ := hA a ha
+      exact Finset.mem_singleton.2 (dist_le_zero.1 hab)).trans (Finset.card_singleton c₀).le
+  refine ⟨G, hG, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₁₀, h₁₁, hone h₁₂, hone h₁₃, h₁₄, ?_, ?_, ?_⟩ <;>
+    rw [h₉]
+  · exact Finset.card_image_le.trans (Finset.card_image_le.trans_eq card_blockWindow_one)
+  · exact ⟨_, hP (R := 0) (by decide)⟩
   · intro x hx
     obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hx
     obtain ⟨Q', hQ', rfl⟩ := Finset.mem_image.1 hl

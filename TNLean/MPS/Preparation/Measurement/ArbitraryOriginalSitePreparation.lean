@@ -101,40 +101,20 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
   let e : Fin n ≃ Cfg d g := (Equiv.swap (0 : Fin n) (e₀.symm 0)).trans e₀
   have he0 : e 0 = 0 := by simp only [Equiv.trans_apply, Equiv.swap_apply_left,
     Equiv.apply_symm_apply, e]
-  obtain ⟨r, dim, μ, blocks, period, hper, hμ, hdim, hSame, hsum⟩ :=
-    exists_periodic_blockDecomposition A
-  have hperiodFac : ∀ k : Fin r, period k ∣ D.factorial := fun k ↦
-    Nat.dvd_factorial (hper k).period_pos ((hper k).period_le_bondDim.trans
-      ((Finset.single_le_sum (fun j _ ↦ Nat.zero_le (dim j)) (Finset.mem_univ k)).trans hsum))
-  let S : Finset (Fin r) := Finset.univ.filter fun k ↦ period k ∣ g
-  let eS : Fin S.card ≃ S := S.equivFin.symm
-  let ι : Fin S.card → Fin r := fun k ↦ (eS k : Fin r)
-  have hperiodg : ∀ k : Fin S.card, period (ι k) ∣ g := fun k ↦
-    (Finset.mem_filter.mp (eS k).property).2
-  let m : Fin S.card → ℕ := fun k ↦ (period (ι k)).gcd g
-  obtain ⟨sd, B, hsd, -, hperRaw, hblock⟩ :=
-    exists_periodic_family_blockDecomposition (fun k ↦ blocks (ι k)) (fun k ↦ period (ι k))
-      (fun k ↦ hper (ι k)) hg
-  have hperB : ∀ (k : Fin S.card) (a : Fin (m k)), IsPeriodic 1 (B k a) := fun k a ↦ by
-    have h1 : period (ι k) / (period (ι k)).gcd g = 1 := by
-      rw [Nat.gcd_eq_left_iff_dvd.mpr (hperiodg k), Nat.div_self (hper (ι k)).period_pos]
-    exact h1 ▸ hperRaw k a
-  let f := (finSigmaFinEquiv (n := m)).symm
-  let dim' : Fin (∑ k, m k) → ℕ := fun j ↦ sd (f j).1 (f j).2
-  let μ' : Fin (∑ k, m k) → ℂ := fun j ↦ μ (ι (f j).1) ^ g
-  let C : (j : Fin (∑ k, m k)) → MPSTensor n (dim' j) := fun j ↦
-    Kraus.reindexPhysical e (B (f j).1 (f j).2)
-  have hLeftC : ∀ j, IsLeftCanonical (C j) := fun j ↦ by
-    let : NeZero (dim' j) := ⟨(hsd _ _).ne'⟩
-    exact ((IsPeriodic.one_iff_primitive (C j)).mp ((hperB _ _).reindexPhysical e)).2.1
-  have hNormalC : ∀ j, IsNormalTensor (C j) := fun j ↦ by
-    let : NeZero (dim' j) := ⟨(hsd _ _).ne'⟩
-    obtain ⟨hIrr, hTP, hPrim⟩ :=
-      (IsPeriodic.one_iff_primitive (C j)).mp ((hperB _ _).reindexPhysical e)
+  obtain ⟨r, dim, B, ν, hdim, -, hperB, hν, hA⟩ :=
+    exists_primitive_blocks_of_gcd_factorial_eq A hg
+  let C : (j : Fin r) → MPSTensor n (dim j) := fun j ↦ Kraus.reindexPhysical e (B j)
+  have hprim (j) := by
+    let : NeZero (dim j) := ⟨(hdim j).ne'⟩
+    exact (IsPeriodic.one_iff_primitive (C j)).mp ((hperB j).reindexPhysical e)
+  have hLeftC (j) : IsLeftCanonical (C j) := (hprim j).2.1
+  have hNormalC (j) : IsNormalTensor (C j) := by
+    let : NeZero (dim j) := ⟨(hdim j).ne'⟩
+    obtain ⟨hIrr, hTP, hPrim⟩ := hprim j
     exact isNormalTensor_of_isNormal_leftCanonical (C j)
       (isNormal_of_tp_primitive_irreducible (C j) hTP hPrim hIrr) hTP
-  let data : CanonicalFormData (toTensorFromBlocks μ' C) :=
-    CanonicalFormData.ofBlocks (fun j ↦ hsd _ _) μ' (fun j ↦ pow_ne_zero g (hμ _).ne') C hNormalC
+  let data : CanonicalFormData (toTensorFromBlocks ν C) :=
+    CanonicalFormData.ofBlocks hdim ν hν C hNormalC
   let ref := data.bntRefinement
   let P := ref.representativeSectorDecomposition
   have hPnorm : ∀ j, IsNormalTensor (P.basis j) := fun _ ↦ data.blocks_normal _
@@ -151,11 +131,8 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
           (hPnorm j).no_invariant_proj)
     exact ⟨σ, hpos, hmem.2, hfix⟩
   choose σ hpos htr hfix using hfixed
-  have hSameP : SameMPV₂Pos (toTensorFromBlocks μ' C) P.toTensor :=
+  have hSameP : SameMPV₂Pos (toTensorFromBlocks ν C) P.toTensor :=
     ref.sameMPV₂Pos_representativeSectorDecomposition
-  have hblocked := sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame g hg
-  have hflat := sameMPV_toTensorFromBlocks_refinement (fun k ↦ μ (ι k) ^ g)
-    (fun k ↦ Kraus.block (blocks (ι k)) g) m sd B hblock
   refine ⟨n, inferInstance, e, he0, P.basisCount, P.basisDim, P.basis, σ, P.coeff,
     fun j ↦ (hPnorm j).isNormal, hPleft, hpos, htr, hfix, fun j k hjk z hz ↦ ?_,
     fun M _ hgcd x ↦ ?_⟩
@@ -166,33 +143,14 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
       (hPnorm j).isNormal (hPnorm k).isNormal (hPleft j) (hPleft k) (fun h ↦ ?_) hz
     simpa only [eqRec_eq_cast] using hneq j k hjk h
   · have hMpos : 0 < M := NeZero.pos M
-    let σ' : Fin M → Fin g → Fin d := fun k ↦ e (x k)
-    have hzero : ∀ k : Fin r, ¬ period k ∣ g → mpv (Kraus.block (blocks k) g) σ' = 0 :=
-      fun k hk ↦ by
-        rw [mpv_block_eq_mpv_blockConfig]
-        refine pgvwc07_stateVector_eq_zero_of_not_dvd (blocks k) (hper k) (fun hdvd ↦ hk ?_) _
-        exact hgcd ▸ Nat.dvd_gcd hdvd (hperiodFac k)
-    have hsumS : mpv (Kraus.block A g) σ' =
-        ∑ k ∈ S, (μ k ^ g) ^ M * mpv (Kraus.block (blocks k) g) σ' := by
-      rw [hblocked M hMpos σ', mpv_toTensorFromBlocks_eq_sum]
-      exact (Finset.sum_filter_of_ne fun k _ hk ↦ by
-        by_contra hn; exact right_ne_zero_of_mul hk (hzero k hn)).symm
-    have hsumSel : mpv (Kraus.block A g) σ' =
-        mpv (toTensorFromBlocks (fun k ↦ μ (ι k) ^ g)
-          (fun k ↦ Kraus.block (blocks (ι k)) g)) σ' := by
-      rw [mpv_toTensorFromBlocks_eq_sum, hsumS, ← Finset.sum_coe_sort S]
-      exact (eS.sum_comp fun k : S ↦ (μ k ^ g) ^ M * mpv (Kraus.block (blocks k) g) σ').symm
-    have hreidx : mpv (toTensorFromBlocks μ' (fun j ↦ B (f j).1 (f j).2)) σ' =
-        mpv (toTensorFromBlocks μ' C) x := by
-      rw [mpv_toTensorFromBlocks_eq_sum, mpv_toTensorFromBlocks_eq_sum]
-      refine Finset.sum_congr rfl fun j _ ↦ congrArg _ ?_
-      exact (MPTensor.mpv_reindexPhysical e (B (f j).1 (f j).2) x).symm
     calc mpv A (MPSPreparation.groupCfgEquiv e M x)
-        = mpv (Kraus.block A g) σ' := (mpv_block_eq_mpv_blockConfig A g σ').symm
-      _ = mpv (toTensorFromBlocks (fun k ↦ μ (ι k) ^ g)
-            (fun k ↦ Kraus.block (blocks (ι k)) g)) σ' := hsumSel
-      _ = mpv (toTensorFromBlocks μ' (fun j ↦ B (f j).1 (f j).2)) σ' := hflat M σ'
-      _ = mpv (toTensorFromBlocks μ' C) x := hreidx
+        = mpv (Kraus.block A g) (fun k ↦ e (x k)) :=
+          (mpv_block_eq_mpv_blockConfig A g fun k ↦ e (x k)).symm
+      _ = ∑ j, ν j ^ M * mpv (B j) (fun k ↦ e (x k)) := hA M hMpos hgcd _
+      _ = mpv (toTensorFromBlocks ν C) x := by
+        rw [mpv_toTensorFromBlocks_eq_sum]
+        exact Finset.sum_congr rfl fun j _ ↦
+          congrArg _ (MPTensor.mpv_reindexPhysical e (B j) x).symm
       _ = mpv P.toTensor x := hSameP M hMpos x
       _ = ∑ j, P.coeff M j * mpv (P.basis j) x := P.mpv_toTensor_eq_sum_coeff x
 

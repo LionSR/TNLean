@@ -2748,14 +2748,15 @@ operators on the configurations. The scope of the local channel model relative t
   `QuantumCircuit.spectatorSiteExpectation` is the region expectation of the
   system with one extra site carrying the spectator, by definition.
 
-#### Positive quasi-local constraints (`exists_positiveQuasilocalConstraints`)
+#### Positive quasi-local constraints (`ManyBody.Interaction.positiveTerm`)
 
-- **Declaration:** `ManyBody.exists_positiveQuasilocalConstraints`, with the
-  constraints `SpectralFilter.positiveConstraint c_* (SpectralFilter.centeredFilter p (Δ / 2) H Ω hᵢ)`
-  from QICLean and their ball expectations
+- **Declaration:** `ManyBody.Interaction.positiveTerm Φ p J Δ Ω i`, the constraint
+  `SpectralFilter.positiveConstraint c_* (SpectralFilter.centeredFilter p (Δ / 2) H Ω hᵢ)`,
+  with its ball expectations
   `ManyBody.regionExpectation (ManyBody.graphBall G aᵢ l) kᵢ`.
-- **Defined in:** `QICLean/ManyBody/Hamiltonian/Constraint/PositiveConstraints.lean`; the root channels of
-  Lemma 4.4 in `QICLean/ManyBody/Hamiltonian/Constraint/PositiveConstraints.lean`.
+- **Defined in:** `QICLean/ManyBody/Hamiltonian/PositiveTerm.lean`; the ball tails, the
+  component support and the root channels of Lemma 4.4 in
+  `QICLean/ManyBody/Hamiltonian/Constraint/PositiveConstraints.lean`.
 - **Meaning:** `kᵢ = |Mᵢ| / c_*`, where `Mᵢ` is the term `hᵢ` filtered below the gap and
   centered at the ground vector; the positive contractions annihilate `Ω`, their sum
   dominates `c_*⁻¹ (H - E₀ I) ≥ (Δ / c_*) (I - |Ω⟩⟨Ω|)`, and the ball tails decay like
@@ -2763,14 +2764,16 @@ operators on the configurations. The scope of the local channel model relative t
 - **Source:** OpenAI, *A two-dimensional area law from a global spectral gap*,
   Proposition 4.3 (`prop:positive`) and Lemma 4.4 (`lem:quasilocal-roots`),
   `03-quasilocal.tex`, lines 220–389.
-- **Sanctioned bridges:** `SpectralFilter.positive_replacement`,
-  `SpectralFilter.exists_norm_positiveConstraint_sub_map_le` (QICLean),
-  `positiveConstraint_mem_supportedOperators_component`, `quasilocalRoots`.
+- **Sanctioned bridges:** `ManyBody.Interaction.positiveTerm_mulVec_eq_zero`,
+  `ManyBody.Interaction.smul_one_sub_vecMulVec_le_sum_positiveTerm`,
+  `ManyBody.IsUniformlyLocal.norm_positiveTerm_sub_regionExpectation_graphBall_le`,
+  `ManyBody.Interaction.positiveTerm_mem_supportedOperators_component`,
+  `ManyBody.quasilocalRoots`.
 - **Caveat:** stated for a general finite graph with the support, multiplicity and
   sphere-growth hypotheses of the propagation estimate. On finite induced square-lattice
   domains these hypotheses are discharged in `QICLean/ManyBody/Hamiltonian/Constraint/LatticeConstraints.lean`:
-  `ManyBody.exists_latticePositiveConstraints` and
-  `ManyBody.exists_latticeQuasilocalRoots` are Proposition 4.3 and Lemma 4.4
+  `ManyBody.latticePositiveConstraints` and
+  `ManyBody.latticeQuasilocalRoots` are Proposition 4.3 and Lemma 4.4
   there, with constants depending only on `p`, `R`, `J` and `Δ`.
 
 ## Inhomogeneous short-range correlated chains
@@ -4276,12 +4279,11 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `ManyBody.IsAdmissibleSupport` | A nonempty support whose pairs are joined by induced-domain walks of length at most the interaction range | Area-law `eq:hamiltonian`; definition, with the extended-distance equivalence proved. |
 | `ManyBody.PlaneInteraction` (QICLean) | One supported term per admissible support; Hermiticity and the bound `‖h_X‖ ≤ J` are the hypotheses `∀ X, (h.term X).IsHermitian` and `∀ X, ‖h.term X‖ ≤ J` of the statements that use it | Area-law `eq:hamiltonian`; no unrestricted multiplicity of terms. |
 | `ManyBody.exists_quasilocal_lieb_robinson` | Positive constants `C, v, c`, chosen before the domain and the Hamiltonian, giving exponential decay in induced-graph distance of commutators of evolved supported operators with on-site operators (exact zero between components), and of their distance from graph-ball partial-trace expectations | Area-law Lemma 4.1 (`lem:quasilocal-lr`); proved with the source's hypotheses, the constants depending only on `R` and `J`. |
-| `ManyBody.exists_latticePositiveConstraints` | Positive contractions `kᵢ` annihilating the gapped ground vector, whose sum dominates the gap and whose graph-ball expectations converge stretched-exponentially, with constants chosen before the domain and the Hamiltonian | Area-law Proposition 4.3 (`prop:positive`) on induced lattice domains; constants depend only on `p, R, J, Δ`. |
-| `ManyBody.exists_latticeQuasilocalRoots` | Square roots `(I - kᵢ)^{1/2}`, `kᵢ^{1/2}` and their graph-ball truncations, with stretched-exponential tails and the induced unital local channels | Area-law Lemma 4.4 (`lem:quasilocal-roots`) on induced lattice domains; constants depend only on `p, R, J, Δ`. |
-| `ManyBody.exists_latticeFiniteSetTruncation` | Constraints truncated near a finite set `S₀` of at most `C₀ n²` sites at radius `⌈C₁ (log n)²⌉`, within `ε_n` of the positive Hamiltonian, with a unit ground vector and gap at least half | Area-law Proposition 4.5 (`prop:truncation`), first part, on induced lattice domains, with `p = 1`; `C₁` depends only on `R, J, Δ, C₀`. |
-| `ManyBody.exists_latticeFiniteSetTruncation_eigenspace_eq_span` | The truncated sum of `exists_latticeFiniteSetTruncation` has a gapped ground vector whose eigenspace at the ground energy is the line it spans | Area-law Proposition 4.5 (`prop:truncation`), uniqueness of the truncated ground vector, on induced lattice domains, with `p = 1`. |
-| `ManyBody.exists_latticeCrossingBudget` | Crossing constraints of a cut are balls about their anchors, number at most `C b_X (r₀ + 1)²`, have log-dimension at most `C (r₀ + 1)²`, and the cut budget is at most `C (1 + b_X) (r₀ + 1)⁶` | Area-law `eq:quasilocal-crossing-count` and `eq:quasilocal-cut-budget`; `C` depends only on `q` and `R`. |
-| `ManyBody.exists_latticeCutBudget_le_log` | The cut budget at radius `⌈C₁ (log n)²⌉` is at most `C n D (log n)¹²` when `b_X ≤ C₂ n D` | Area-law Proposition 4.5, last sentence; `C` depends only on `q, R, C₁, C₂`. |
+| `ManyBody.latticePositiveConstraints` | Positive contractions `kᵢ` annihilating the gapped ground vector, whose sum dominates the gap and whose graph-ball expectations converge stretched-exponentially, with constants chosen before the domain and the Hamiltonian | Area-law Proposition 4.3 (`prop:positive`) on induced lattice domains; constants depend only on `p, R, J, Δ`. |
+| `ManyBody.latticeQuasilocalRoots` | Square roots `(I - kᵢ)^{1/2}`, `kᵢ^{1/2}` and their graph-ball truncations, with stretched-exponential tails and the induced unital local channels | Area-law Lemma 4.4 (`lem:quasilocal-roots`) on induced lattice domains; constants depend only on `p, R, J, Δ`. |
+| `ManyBody.latticeFiniteSetTruncation` | Constraints truncated near a finite set `S₀` of at most `C₀ n²` sites at radius `⌈C₁ (log n)²⌉`, within `ε_n` of the positive Hamiltonian, with a ground vector, unique up to a scalar, and gap at least half | Area-law Proposition 4.5 (`prop:truncation`), first part, on induced lattice domains, with `p = 1`; `C₁` depends only on `R, J, Δ, C₀`. |
+| `ManyBody.latticeCrossingCount`, `ManyBody.cutLogBudget_le_latticeCutCoefficient` | Crossing constraints of a cut are balls about their anchors, number at most `C b_X (r₀ + 1)²` and have log-dimension at most `C (r₀ + 1)²`; the cut budget is at most `C (1 + b_X) (r₀ + 1)⁶` | Area-law `eq:quasilocal-crossing-count` and `eq:quasilocal-cut-budget`; `C` depends only on `q` and `R`. |
+| `ManyBody.latticeCutBudget_le_log` | The cut budget at radius `⌈C₁ (log n)²⌉` is at most `C n D (log n)¹²` when `b_X ≤ C₂ n D` | Area-law Proposition 4.5, last sentence; `C` depends only on `q, R, C₁, C₂`. |
 | `ManyBody.IsGapped`, `ManyBody.groundSpace` (QICLean) | `H` is gapped at `E₀` with gap `Δ`: its ground space at `E₀` is nonzero and every other eigenvalue is at least `E₀ + Δ`. A unique gapped ground vector is stated by the hypotheses `‖Ω‖ = 1`, `IsGapped H E₀ Δ` and `groundSpace H E₀ = span {Ω}`, with `H.IsHermitian` only for a bare matrix; `isGapped_and_groundSpace_eq_span_iff` identifies them, for `0 < Δ`, with the projector-gap inequality `H − E₀ ≥ Δ (1 − \|Ω⟩⟨Ω\|)` | Area-law Theorem 1.1, polynomial-PEPS `eq:global-gap`, the one-dimensional note `eq:gap`. |
 | `ManyBody.IsSiteInvariant` | An operator `H` on the configurations of the sites `V` commuting with every site-permutation unitary `P_g` of a group `G` acting on `V`; for the translations of a lattice, a translation-invariant Hamiltonian. `isSiteInvariant_of_conj` gives it from the conjugation form `P_g H P_g† = H`. `isSiteInvariant_sum_of_covariant` gives it for a sum `∑_k h_k` of covariant terms `h_{g•k} = P_g h_k P_g†`, and `isSiteInvariant_sum_conj` for the sum of the translates of one term over a finite group | Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 862–863 and 1603–1613 ("the Hamiltonian is invariant under translation"); definition in `QICLean/ManyBody/Sites/SupportedUnitary.lean` (QICLean dependency). The converse of `isSiteInvariant_of_conj` (invariance implies `P_g H P_g† = H`) holds since `P_g` is unitary, but it is not stated as a separate lemma; it is the hypothesis under which `gaussianFilteredTerm_sitePermOp_conj` moves a site permutation through the filter. Invariance of `H` alone does not make its terms covariant, so the supercell results in `QICLean/ManyBody/Hamiltonian/TranslationCommutator.lean` take covariance as a separate hypothesis. |
 | `ManyBody.norm_groundCompression_truncated_commutator_le_finite_translation_exp` | The low-energy commutator of the actual truncated Gaussian terms is bounded by `(2^m−1)(4vObs+4)J² exp(γ(2ρ+2)) exp(−γN/[4(m+1)])`, with `m=max(1,n₀²)` for ground-space dimension at most `n₀`. | Hastings, arXiv:cond-mat/0508554v3, lines 1603–1654. Only the original Hamiltonian is invariant; graph translations preserve the geometry. There is no assumption on momentum denominators, covariance of the local decomposition or retained sets, polynomial growth, or the gap of an approximating Hamiltonian. The proof uses Cayley–Hamilton on the actual ground-space operator algebra; see <https://sirui-lu.com/QICLean/paper-gaps/hastings05_translation_supercell.pdf>. |
@@ -4664,7 +4666,6 @@ source's Proposition 4.1.
 | Declaration | Mathematical content | Source and scope |
 |---|---|---|
 | `ManyBody.exists_global_schmidtBellPrevector` | An actual positive-mass spectral restriction chooses one label sequence; the initial vector built from the original exact eigenvector has nonzero norm at most one, exact mean energy, simultaneous copy symmetry and both literal auxiliary projection equations. The same labels have polynomial selected-vector mass and the auxiliary entropy asymptotic. | Area-law `comparator:prevector` and `comparator:high-label`, lines 130–147 and 240–281. Identification of the transported auxiliary operators with singleton site-label projectors is separate. |
-| `ManyBody.exists_finiteSetTruncation_schmidtBellPrevector_of_gap` | The same finite-set truncation constant, Hamiltonian and ground vector retain their support, gap and distance estimates and supply the common-label initial vector for every positive-mass spectral selection. | Area-law `prop:truncation` composed with the preceding result. The exact energy equation belongs to the truncated Hamiltonian. |
 
 ## Weighted rectangle-shell covering
 
@@ -5171,7 +5172,7 @@ and
 ## Settings of the two-dimensional area law and PEPS approximation
 
 These structures and predicates name hypothesis lists and conclusions used by several statements.
-None of them is asserted to hold unconditionally. The first six rows are in
+None of them is asserted to hold unconditionally. The first five rows are in
 `TNLean/PEPS/AreaLaw/`, the last four in `TNLean/PEPS/Approximation/FrameChanges/`. The files
 `08-scanner.tex`, `07-comparators.tex` and `09-amplification.tex` belong to the area-law manuscript,
 and `06-geometry.tex` to the polynomial-PEPS manuscript.
@@ -5183,7 +5184,8 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceScales S hT ell kappa mu Cr C1 Ct b n` | The scales of the scanner are the rounded powers of the source at size `n`, the target has at most `Ct n²` sites, and the layer, clearance and multiplicity conditions hold | `08-scanner.tex`, lines 32–58, 212–219 and 309–329. The inequalities of `SamplingGeometry` follow only for large `n`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal S P` and `HasStatusMoments S Ωt K r` | A property of all marginal regions of the completed and pre-charge statuses; the quadratic bound with coefficient `K` for the surprisal moments on them, for `\|u\| ≤ r` | `08-scanner.tex`, lines 400–414; `07-comparators.tex`, lines 70–85. `ForallStatusMarginal.terminalPartition` passes to the terminal partitions. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasRoughEndpointBudget S hm hM a Ωt E ell Bsh` | The normalized logarithmic loss between the initial and final fill is at most the rough budget with prefix entropy `Bsh`, up to a remainder vanishing in the replica count | `08-scanner.tex`, lines 457–490. Proved by `CollarScan.eventually_actualScan_suppliedPrevector_endpoint_budget` under its mass and normalization hypotheses. |
-| `TNLean.PEPS.AreaLaw.AmplificationTail R J Δ C₃ c₃` | The filter-locality tail of the positive constraints at the amplification power | `09-amplification.tex`, lines 42–72. Hypothesis of `amplificationBound_of_locality`. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus S g r t σ` | The partition `σ` keeps the initial assignments of band `g` at offset `r`, its unassigned sites are not behind the fronts after `t` fills, and its assigned sites lead them by at most `D + r₀` | `08-scanner.tex`, lines 225–284. Proved for completed and pre-charge statuses by `CollarScan.isBandStatus_state` and `CollarScan.isBandStatus_oldChargeState`; not a characterization of them. |
+| `TNLean.PEPS.Approximation.HasTwoOwnersNearSet g B s u V hole` | Among any three points of a footprint of radius `2u`, each within `s` of a point of `B` and outside the inner holes at `V`, two have the same label; the hypothesis of `exists_local_planeConditions` | `06-geometry.tex`, lines 447–505. |
 | `TNLean.PEPS.Approximation.HasTwoOwnersNear g c₀ N u hole` | Among any three points of a footprint of radius `2u` in the ball of radius `N` about `c₀`, outside the inner holes, two have the same label | `06-geometry.tex`, lines 447–479. |
 | `TNLean.PEPS.Approximation.ResizeSetting` | The labels, true vertices, holes and patches at the resize of the holes at one grid corner | `06-geometry.tex`, lines 529–541. |
 | `TNLean.PEPS.Approximation.DirectRepaintingSetting` | The same data for the direct repainting of one block | `06-geometry.tex`, lines 507–527. |

@@ -64,14 +64,13 @@ private theorem mem_frontier_of_mem_disjoint_regular
   exact Set.disjoint_left.mp h hx hxT
 
 /-- A finite local decomposition by assigned closed sets supplies two
-different assigned identifiers at every frontier point in the open ball.
-The finite index set is the image of the assignment, so repeated identifiers
-do not furnish a spurious second member. The frontier argument reuses the
-finite-cover theorem. Auxiliary to Section 11, `geometry:initial-stars`,
+different assigned identifiers at every frontier point in the open ball:
+otherwise only the closed sets assigned to this region would meet a
+neighborhood of the point. Auxiliary to Section 11, `geometry:initial-stars`,
 lines 352–370, and `prop:two-families`, lines 308–323. -/
 private theorem exists_distinct_local_sector_contact {J I : Type*} [Finite J]
     (Q : J → Set (ℝ × ℝ)) (σ : J → I) (B : I → Set (ℝ × ℝ))
-    (c : ℝ × ℝ) (r : ℝ) (hr : 0 < r)
+    (c : ℝ × ℝ) (r : ℝ)
     (hQclosed : ∀ s, IsClosed (Q s))
     (hcover : (⋃ s, Q s) = Metric.closedBall c r)
     (hBclosed : ∀ i, IsClosed (B i))
@@ -80,57 +79,20 @@ private theorem exists_distinct_local_sector_contact {J I : Type*} [Finite J]
     (i : I) (x : ℝ × ℝ) (hx : x ∈ frontier (B i))
     (hxball : x ∈ Metric.ball c r) :
     ∃ s t : J, σ s = i ∧ σ t ≠ i ∧ x ∈ Q s ∩ Q t := by
-  classical
-  let K := {i : I // i ∈ Set.range σ}
-  let : Finite K := (Set.finite_range σ).to_subtype
-  let E : K → Set (ℝ × ℝ) := fun j ↦ ⋃ s : {s : J // σ s = j.val}, Q s.val
-  have hEclosed (j : K) : IsClosed (E j) :=
-    isClosed_iUnion_of_finite fun s ↦ hQclosed s.val
-  have hEcover : (⋃ j : K, E j) = closure (Metric.ball c r) := by
-    calc
-      (⋃ j : K, E j) = ⋃ s : J, Q s := by
-        ext y
-        constructor
-        · intro hy
-          obtain ⟨j, hyj⟩ := Set.mem_iUnion.mp hy
-          obtain ⟨s, hys⟩ := Set.mem_iUnion.mp hyj
-          exact Set.mem_iUnion.mpr ⟨s.val, hys⟩
-        · intro hy
-          obtain ⟨s, hys⟩ := Set.mem_iUnion.mp hy
-          exact Set.mem_iUnion.mpr ⟨⟨σ s, ⟨s, rfl⟩⟩,
-            Set.mem_iUnion.mpr ⟨⟨s, rfl⟩, hys⟩⟩
-      _ = Metric.closedBall c r := hcover
-      _ = closure (Metric.ball c r) := (closure_ball c hr.ne').symm
   have hxB : x ∈ B i := (hBclosed i).frontier_subset hx
-  have hxQ : x ∈ ⋃ s : {s : J // σ s = i}, Q s.val := by
-    rw [← hdecomp i]
-    exact ⟨hxB, Metric.ball_subset_closedBall hxball⟩
-  obtain ⟨s, hxs⟩ := Set.mem_iUnion.mp hxQ
-  let j₀ : K := ⟨i, ⟨s.val, s.property⟩⟩
-  have hxE : x ∈ E j₀ := Set.mem_iUnion.mpr ⟨s, hxs⟩
-  have heq : Filter.EventuallyEqSet (𝓝 x) (B i) (E j₀) := by
-    rw [Filter.eventuallyEqSet_iff]
-    filter_upwards [Metric.isOpen_ball.mem_nhds hxball] with y hy
-    have hyclosed : y ∈ Metric.closedBall c r := Metric.ball_subset_closedBall hy
-    have h : (y ∈ B i ∩ Metric.closedBall c r) = (y ∈ E j₀) :=
-      congrArg (fun S : Set (ℝ × ℝ) ↦ y ∈ S) (hdecomp i)
-    simpa only [Set.mem_inter_iff, hyclosed, and_true] using Iff.of_eq h
-  have hxfront : x ∈ frontier (E j₀) := by
-    apply (mem_frontier_iff_notMem_interior hxE).mpr
-    intro hxi
-    exact (mem_frontier_iff_notMem_interior hxB).mp hx
-      (heq.mem_interior_iff.mpr hxi)
-  rcases finiteCover_frontier_subset (Metric.ball c r) E hEclosed hEcover j₀ hxfront
-      with houter | hcontact
-  · exact False.elim ((mem_frontier_iff_notMem_interior hxball).mp houter
-      (by simpa only [Metric.isOpen_ball.interior_eq] using hxball))
-  · obtain ⟨j, hxj⟩ := Set.mem_iUnion.mp hcontact
-    obtain ⟨t, hxt⟩ := Set.mem_iUnion.mp hxj.2
-    refine ⟨s.val, t.val, s.property, ?_, hxs, hxt⟩
-    intro hti
-    apply j.property
-    apply Subtype.ext
-    exact t.property.symm.trans hti
+  obtain ⟨⟨s, hs⟩, hxs⟩ := Set.mem_iUnion.mp
+    ((hdecomp i).subset ⟨hxB, Metric.ball_subset_closedBall hxball⟩)
+  by_contra! h
+  refine (mem_frontier_iff_notMem_interior hxB).mp hx (mem_interior_iff_mem_nhds.mpr ?_)
+  have hnear : ∀ᶠ y in 𝓝 x, ∀ t, x ∉ Q t → y ∉ Q t := Filter.eventually_all.mpr fun t ↦ by
+    by_cases ht : x ∈ Q t
+    · exact Filter.Eventually.of_forall fun _ h ↦ absurd ht h
+    · filter_upwards [(hQclosed t).isOpen_compl.mem_nhds ht] with y hy _ using hy
+  filter_upwards [Metric.isOpen_ball.mem_nhds hxball, hnear] with y hy hyQ
+  obtain ⟨t, hyt⟩ := Set.mem_iUnion.mp (hcover.symm.subset (Metric.ball_subset_closedBall hy))
+  have hxt : x ∈ Q t := by_contra fun ht ↦ hyQ t ht hyt
+  have hti : σ t = i := by_contra fun ht ↦ h s t hs ht ⟨hxs, hxt⟩
+  exact ((hdecomp i).symm.subset (Set.mem_iUnion.mpr ⟨⟨t, hti⟩, hyt⟩)).1
 
 variable (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
   (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
@@ -173,7 +135,6 @@ theorem initialRegion_frontier_near_mark_iff_active_radial :
   let Q : J → Set (ℝ × ℝ) := fun s ↦
     (cellFanPolygon oSmall ℓ (0, 0) (fun _ ↦ true) s).region
   let B : I → Set (ℝ × ℝ) := initialBirthRegion o k₀ Z C a b hC h₀
-  have hr : 0 < r := div_pos (pow_pos zero_lt_two ℓ) (by norm_num)
   have hcenter : cellFanCenter oSmall ℓ (0, 0) = v := by
     simp [cellFanCenter, oSmall, r]
   have hQclosed (s : J) : IsClosed (Q s) := by
@@ -210,39 +171,16 @@ theorem initialRegion_frontier_near_mark_iff_active_radial :
   intro x hxball
   constructor
   · rintro ⟨i, hxfront⟩
+    obtain ⟨s, t, hsi, hti, hxs, hxt⟩ := exists_distinct_local_sector_contact
+      Q σ B v r hQclosed hQcover hBclosed hdecomp i x hxfront hxball
+    have hσne : σ s ≠ σ t := fun he ↦ hti (he.symm.trans hsi)
     by_cases hxv : x = v
-    · have hchange : ∃ s t : J,
-          cellFanEnd oSmall ℓ (0, 0) (fun _ ↦ true) s =
-            cellFanStart oSmall ℓ (0, 0) (fun _ ↦ true) t ∧ σ s ≠ σ t := by
-        by_contra hn
-        have hno (s t : J)
-            (hadj : cellFanEnd oSmall ℓ (0, 0) (fun _ ↦ true) s =
-                cellFanStart oSmall ℓ (0, 0) (fun _ ↦ true) t ∨
-              cellFanEnd oSmall ℓ (0, 0) (fun _ ↦ true) t =
-                cellFanStart oSmall ℓ (0, 0) (fun _ ↦ true) s) : σ s = σ t := by
-          by_contra hne
-          rcases hadj with h | h
-          · exact hn ⟨s, t, h, hne⟩
-          · exact hn ⟨t, s, h, Ne.symm hne⟩
-        obtain ⟨j, hj⟩ := (exists_unique_initialRegion_of_no_active_sector
-          o k₀ Z C a b hC h₀ k z v hk₀ hz hv hno).exists
-        have hxU : x ∈ interior (B j) := hj (Metric.ball_subset_closedBall hxball)
-        have hxB : x ∈ B i := (hBclosed i).frontier_subset hxfront
-        by_cases hij : i = j
-        · exact (mem_frontier_iff_notMem_interior hxB).mp hxfront (hij.symm ▸ hxU)
-        · have hxj := mem_frontier_of_mem_disjoint_regular (hBregular i)
-            (hpair (Ne.symm hij)) (interior_subset hxU) hxB
-          exact (mem_frontier_iff_notMem_interior (interior_subset hxU)).mp hxj hxU
-      obtain ⟨s, t, hadj, hne⟩ := hchange
-      refine ⟨s, t, hadj, hne, ?_⟩
-      rw [hxv]
-      exact left_mem_segment ℝ _ _
-    · obtain ⟨s, t, hsi, hti, hxs, hxt⟩ := exists_distinct_local_sector_contact
-        Q σ B v r hr hQclosed hQcover hBclosed hdecomp i x hxfront hxball
-      have hσne : σ s ≠ σ t := by
-        intro he
-        exact hti (he.symm.trans hsi)
-      have hst : s ≠ t := by
+    · obtain ⟨u, hu⟩ : ∃ u, σ u ≠ σ (cellFanNext u) := by
+        by_contra! hconst
+        exact hσne (eq_of_forall_eq_cellFanNext hconst s t)
+      exact ⟨u, cellFanNext u, cellFanEnd_eq_cellFanStart_next oSmall ℓ (0, 0) u, hu,
+        hxv ▸ left_mem_segment ℝ _ _⟩
+    · have hst : s ≠ t := by
         intro he
         exact hσne (congrArg σ he)
       have hvQ : v ∈ Q s ∩ Q t := by
