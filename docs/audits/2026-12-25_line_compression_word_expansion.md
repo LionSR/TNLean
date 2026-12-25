@@ -23,4 +23,5 @@ The modules `QuarticCompressedAhat` and `QuarticCompressedNormForm` are deleted.
 
 The theorem also covers the `(3, 1)`-compressed subspaces of `M_5(ℂ)` and, by transposition, the
 `(4, 2)`-compressed ones. The modules treating those by normal forms (`CodimTwo*`, `QuinticDimTwo*`
-and most of `QuinticCompressedExpansion`) are not changed here.
+and most of `QuinticCompressedExpansion`) are removed in
+`2026-12-25_dimension_five_compressed_normal_forms.md`.

@@ -549,7 +549,7 @@ private theorem sampleOnce_log_max_bound
     {gamma g u U0 K KD CK C0 Cdegree Ccoeff : ℝ}
     (hgamma : 0 < gamma) (hg : 0 < g) (hg1 : g ≤ 1) (hgGamma : g ≤ gamma)
     (hu : 0 ≤ u) (hU0 : 1 ≤ U0) (huU : u ≤ U0) (hloggU : log (1 / g) ≤ U0)
-    (hK : 0 ≤ K) (hKD : 0 ≤ KD) (hCK : 0 ≤ CK) (hcount : KD ≤ CK * U0 ^ 7 / g)
+    (hK : 0 ≤ K) (hKD : 0 ≤ KD) (hcount : KD ≤ CK * U0 ^ 7 / g)
     (hCcoeff : Ccoeff = 70000000 * (K + 1) * (CK + 4))
     (hlogC0 : log (max C0 1) ≤ 10000000 * (K + 1) *
       (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
@@ -592,7 +592,7 @@ private theorem sampleOnce_log_max_bound
     · rw [max_eq_right h]; exact hlogCdsm
     · rw [max_eq_left h]; exact hlogC0
   exact hle1.trans ((interleaved_log_coefficient_bound_le U0 u gamma g K KD CK
-    hU0 hu huU hg hg1 hgGamma hloggU hK hKD hCK hcount).trans (by
+    hU0 hu huU hg hg1 hgGamma hloggU hK hKD hcount).trans (by
     rw [← hCcoeff]
     apply div_le_div_of_nonneg_right _ (sq_nonneg g)
     exact mul_le_mul_of_nonneg_right (le_max_right Cdegree Ccoeff) (by positivity)))
@@ -675,7 +675,7 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
   have hloggU : log (1 / g) ≤ U0 := by dsimp only [U0]; linarith only [log_natCast_nonneg m]
   have hlogMaxC : log (max C 1) ≤ max Cdegree Ccoeff * U0 ^ 10 / g ^ 2 :=
     sampleOnce_log_max_bound hgamma hg hg1 (min_le_left gamma 1) hu hU0 huU hloggU
-      hK hKD hCK hcount rfl hlogC0
+      hK hKD hcount rfl hlogC0
   have hkBound : (kPoly : ℝ) ≤ max Cdegree Ccoeff * U0 ^ 10 / g ^ 2 := by
     rw [hkPoly]
     exact (interleaved_output_polynomial_degree_le U0 u g K KD CK hU0 hu huU hg hg1
