@@ -1917,6 +1917,7 @@ public import TNLean.MPS.Preparation.Tree.IsometryTree
 public import TNLean.MPS.Preparation.Tree.PolarMerge
 public import TNLean.MPS.Preparation.Tree.SupportedPolarTree
 public import TNLean.MPS.Preparation.Tree.TreeEntropy
+public import TNLean.MPS.Preparation.Tree.TreeEntropyGrowth
 public import TNLean.MPS.Preparation.Tree.TreeFactorization
 public import TNLean.MPS.Preparation.Tree.UnequalMERA
 public import TNLean.MPS.RFP.AppendixBChainCommutation

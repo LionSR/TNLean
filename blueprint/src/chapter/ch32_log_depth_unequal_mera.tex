@@ -88,6 +88,31 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
     product.
 \end{proof}
 
+\begin{theorem}[Logarithmic growth is attained]
+    \label{thm:tree_interval_entropy_growth}
+    \lean{MPSPreparation.IsometryTree.openPurity,
+        MPSPreparation.IsometryTree.exists_log_le_vonNeumannEntropy}
+    \leanok
+    \uses{def:ldp_bounded_isometry_tree,thm:tree_interval_entropy}
+    For every $m$ there are a tree of isometries with $\chi=4$ on $4^m$ sites, a unit vector at its
+    root and a length $1\le L\le4^m$ such that the entropy of the first $L$ sites is at least
+    $m\log4\ge\log L$. So the logarithmic growth of Theorem~\ref{thm:tree_interval_entropy} cannot
+    be improved to a constant \cite[Sections~II.F and III]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ldp_bounded_tree_isometry}
+    Write $\C^4=\C^2\otimes\C^2$ and use at every vertex the isometry
+    \begin{align*}
+        W\ket{a,b} & =\frac1{\sqrt2}\sum_{c}\ket{a,c}\otimes\ket{b,c}.
+    \end{align*}
+    Each vertex creates one maximally entangled pair, whose halves end in the first and the third
+    quarter of its sites. Put the cut of a tree of depth $2m+2$ into its right subtree, whose cut
+    lies in its own left subtree, which has depth $2m$; for depth zero the cut is after the only
+    site. The purity of the sites before the cut, with the four indices at the root left open,
+    satisfies a recursion along these subtrees and is multiplied by $\frac12$ at every vertex. So
+    $\operatorname{tr}\rho^2=4^{-m}$, and the entropy is at least $-\log\operatorname{tr}\rho^2$.
+\end{proof}
+
 \begin{lemma}[Halving a chain down to bounded leaves]
     \label{lem:ldp_halving_tree}
     \lean{MPSPreparation.IsometryTree.exists_matrix_eq}
