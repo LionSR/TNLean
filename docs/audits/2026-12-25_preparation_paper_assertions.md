@@ -413,6 +413,12 @@ is open.
 | 226–232 | the shift on the finite ring: in QC_2 with ancillas, not in QC_ℓ for ℓ < N/2 | s–m |
 
 The index of the shift exists only for infinite chains (`TNLean/QCA/SupportAlgebra/GNVWShift.lean`).
+**The shift row is now proved**, in the source's range and without an index:
+`QuantumCircuit.isUnitaryCircuit_ringShift_kronecker` (T ⊗ T† = S′S in depth 2, with the
+ancillas between the system sites on the ring of 2N sites) and
+`QuantumCircuit.not_isUnitaryCircuit_ringShift` (no circuit of depth ℓ with 2ℓ < N, for N ≥ 2
+and local dimension at least 2; on one site the shift is the identity). The lower bound lifts
+the circuit to two copies of the ring cut at one bond and counts supports.
 
 ### Source errors
 
