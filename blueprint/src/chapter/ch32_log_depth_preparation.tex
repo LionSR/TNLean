@@ -720,6 +720,80 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
     $\phi_1$ is linear in the tensor.
 \end{proof}
 
+\begin{lemma}[Normalization and overlaps at the exact rate]
+    \label{thm:ldp_exact_rate_trace_powers}
+    \lean{LinearMap.norm_trace_pow_le_of_spectrum_norm_le,
+        MPSTensor.abs_norm_mpvState_sq_sub_one_le_pow,
+        MPSTensor.abs_norm_mpvState_sub_one_le_pow,
+        MPSTensor.norm_mpvOverlap_le_pow}
+    \leanok
+    \uses{def:correlation_length,thm:ldp_positive_part_rate}
+    Let $A$ be normal in the gauge~(\ref{eq:ldp_normal_gauge}) with fixed point
+    $\sigma>0$, $\Tr\sigma=1$, and let $\lvert\lambda_2\rvert$ bound the moduli of
+    the eigenvalues of $\E_A$ other than $1$. Then for every $N\geq1$
+    \begin{align*}
+        \bigl\lvert\lVert\phi_N(A)\rVert^2-1\bigr\rvert\leq D^2\lvert\lambda_2\rvert^N,
+        \qquad
+        \bigl\lvert\lVert\phi_N(A)\rVert-1\bigr\rvert\leq D^2\lvert\lambda_2\rvert^N .
+    \end{align*}
+    For tensors $X$, $Y$ of bond dimensions $D_1$, $D_2$ whose mixed transfer map
+    has all eigenvalues of modulus at most $q$,
+    $\lvert\braket{\phi_N(X)}{\phi_N(Y)}\rvert\leq D_1D_2\,q^N$ for every $N$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The trace of the $N$-th power of an endomorphism of a complex space of
+    dimension $n$ is the sum of the $N$-th powers of its eigenvalues counted with
+    algebraic multiplicity, hence at most $n\,q^N$ in modulus when every eigenvalue
+    has modulus at most $q$. The overlap is $\Tr\E_{XY}^N$. For the normalization,
+    let $P$ be the projection $X\mapsto\Tr(X)\sigma$. Then $\E_A^N=P+(\E_A-P)^N$ for
+    $N\geq1$ and $\Tr P=1$, so
+    $\lVert\phi_N\rVert^2-1=\Tr(\E_A-P)^N$, and the eigenvalues of $\E_A-P$ have
+    modulus at most $\lvert\lambda_2\rvert$
+    (Lemma~\ref{thm:ldp_positive_part_rate}). Finally
+    $\lvert c-1\rvert\leq\lvert c^2-1\rvert$ for $c\geq0$.
+\end{proof}
+
+\begin{lemma}[Blocking divides the correlation length]
+    \label{thm:ldp_blocking_correlation_length}
+    \lean{MPSTensor.correlationLength_pow,
+        MPSTensor.norm_le_of_hasEigenvalue_mapLM_block}
+    \leanok
+    \uses{def:correlation_length}
+    If $\lvert\lambda_2\rvert$ bounds the moduli of the eigenvalues of $\E_A$ other
+    than $1$, then $\lvert\lambda_2\rvert^L$ bounds those of the transfer map of $A$
+    blocked over $L\geq1$ sites, and the correlation length of $\lambda_2^L$ is
+    $\xi/L$. In particular, blocking two sites halves the correlation length.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The transfer map of the blocked tensor is $\E_A^L$, whose eigenvalues are the
+    $L$-th powers of those of $\E_A$; an eigenvalue $\mu=\lambda^L\neq1$ has
+    $\lambda\neq1$. And $-1/\log\lvert\lambda_2\rvert^L=\xi/L$.
+\end{proof}
+
+\begin{example}[A family with tunable correlation length]
+    \label{ex:ldp_tunable_correlation_length}
+    \lean{MPSTensor.tunableTensor, MPSTensor.tunableTensor_hasEigenvalue_iff,
+        MPSTensor.correlationLength_tunable}
+    \leanok
+    \uses{def:correlation_length}
+    For real $g$ let $A^0=\begin{psmallmatrix}0&0\\1&1\end{psmallmatrix}$ and
+    $A^1=\begin{psmallmatrix}1&g\\0&0\end{psmallmatrix}$. The eigenvalues of $\E_A$
+    are exactly $0$, $1+g$ and $1-g$. For $g>0$ the ratio
+    $(1-g)/(1+g)$ of the subleading to the leading eigenvalue has modulus less than
+    one, and the correlation length is
+    $\xi=\lvert\ln\lvert(1-g)/(1+g)\rvert\rvert^{-1}$.
+\end{example}
+\begin{proof}
+    \leanok
+    $\E_A(X)$ is diagonal with entries $X_{00}+g(X_{01}+X_{10})+g^2X_{11}$ and
+    $X_{00}+X_{01}+X_{10}+X_{11}$. An eigenvector for $\mu\neq0$ is therefore
+    diagonal, and on diagonal matrices $\E_A$ acts by
+    $\begin{psmallmatrix}1&g^2\\1&1\end{psmallmatrix}$, with eigenvalues $1\pm g$.
+    The matrix $E_{01}-E_{10}$ spans part of the kernel.
+\end{proof}
+
 \begin{lemma}[Approximation error, normal case]
     \label{thm:ldp_approximation_error_normal}
     \lean{MPSTensor.exists_approximationError_le_mul,
