@@ -14,10 +14,10 @@ bundle the parts of one argument.
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| One dimension | 11 | 7 | 3 | 0 | 0 |
-| Two dimensions | 6 | 2 | 10 | 2 | 0 |
-| Discussion and examples | 11 | 3 | 7 | 0 | 1 |
-| total | 28 | 12 | 20 | 2 | 1 |
+| One dimension | 12 | 7 | 2 | 0 | 0 |
+| Two dimensions | 7 | 2 | 9 | 2 | 0 |
+| Discussion and examples | 11 | 4 | 6 | 0 | 1 |
+| total | 30 | 13 | 17 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -42,7 +42,7 @@ finite family of matrix product operators.
 | 644–676 | the path keeps the symmetry | proved | `commute_leftPolarPhysicalFactor_of_isOnSiteSymmetricUpToPhase` |
 | 692–735 | any two injective states are in one phase | proved | `isSameSymmetricGappedPhase_of_cohomologous`, trivial group |
 | 738–806 | states with the same degeneracy are in one phase | narrower (s) | the general classification with one label; the case is not stated |
-| 803–805 | the degeneracy is constant along a gapped path | missing (s) | |
+| 803–805 | the degeneracy is constant along a gapped path | proved | `MPSTensor.GappedInteractionPath.finrank_groundSpace_eq` |
 | 815–830, 2581–2600 | gauge freedom of an injective tensor | proved | `cohomologousTo_of_samePositiveMpvRay` and the fundamental theorem |
 | 832–867 | virtual projective representation and its class | proved | `exists_projectiveRepresentation_of_isOnSiteSymmetric` |
 | 870–921 | equal classes give one phase | proved | `isSameSymmetricGappedPhase_of_cohomologous` |
@@ -70,10 +70,10 @@ finite family of matrix product operators.
 | 1464–1474 | injective PEPS near the isometric form are in the phase of the product state | missing | |
 | 1476–1486 | block-diagonal PEPS near the isometric form are in the GHZ phase | missing | |
 | 1488–1510 | multiplicities can be changed within commuting Hamiltonians | wrong | see below |
-| 1512–1532 | the two-qubit model | proved | `TNLean.PEPS.commute_parityTerm_weightTerm`, `TNLean.PEPS.parityTerm_weightTerm_mulVec_eq_zero_iff` |
+| 1512–1532 | the two-qubit model | proved | `TNLean.PEPS.commute_parityTerm_weightTerm`, `TNLean.PEPS.parityTerm_weightTerm_mulVec_eq_zero_iff`; only the model, not the multiplicities of a general PEPS |
 | 1534–1537 | all representations with every irreducible give one phase | missing | the printed argument fails, see below |
 | 1546–1552 | one phase implies equivalent doubles | missing | |
-| 1555–1570 | plaquette entanglement changes the kernel of the tensor | missing (s) | |
+| 1555–1570 | plaquette entanglement changes the kernel of the tensor | proved | `TNLean.PEPS.sum_prod_ghzCorner`, `TNLean.PEPS.exists_unitary_mulVec_eq_ghzVector`, `TNLean.PEPS.rank_kronecker_ghzCorner_lt`; the extended classification is only announced |
 | 1593–1611 | symmetries act by projective gauges | proved | `TNLean.PEPS.IsNormalSiteTensor.symmetric_iff_exists_projective` |
 | 1612–1623 | blocking makes the classes trivial | narrower (s) | `TNLean.projectiveTensorPower`: the powers of the representation; the symmetry of the blocked PEPS is not stated |
 | 1625–1639 | a symmetric path between any two injective PEPS | missing | |
@@ -84,7 +84,7 @@ finite family of matrix product operators.
 
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
-| 1697–1699 | \(O(\log D)\) sites are typically enough for injectivity | missing | |
+| 1697–1699 | \(O(\log D)\) sites are typically enough for injectivity | narrower | `MPSTensor.exists_mvPolynomial_isNBlkInjective_clog`: \(2\lceil\log_2D\rceil\) sites, for \(d\ge4\) |
 | 1699–1700 | \(O(D^4)\) sites are always enough | proved | `isNBlkInjective_shitov_of_isNormal`, with \(O(D^2)\) |
 | 1726–1772 | translation into matrices | proved | `rotatePhysical` and the entries above |
 | 1784–1791 | a gapped path gives a quasi-local transformation of the ground states | proved | `MPS/Symmetry/QuasiLocalFlow/GroundStateFlow.lean` |
@@ -104,7 +104,7 @@ finite family of matrix product operators.
 | 2145–2240 | representatives of the four phases with symmetry breaking | missing (s) | |
 | 2246–2284 | two phases with symmetry \(\mathrm{SO}(3)\) | narrower (s) | `akltVirtualSO3Rep_not_continuous_linearizable`; the consequence for phases is not stated |
 | 2302–2340 | with symmetry \(\mathrm{SU}(2)\) the AKLT state is in the trivial phase | missing (s) | an instance of the classification |
-| 2285–2300 | a continuous symmetry is not broken by matrix product states | proved | `MPSTensor.exists_unitary_rotatePhysical_of_continuous`: connected groups |
+| 2285–2300 | a continuous symmetry is not broken by matrix product states | proved | `MPSTensor.exists_unitary_rotatePhysical_of_continuous`: connected groups; that breaking a continuous symmetry closes the gap is quoted by the source and not proved |
 | 2410–2430 | hierarchy of cohomology groups with the dimension | not an assertion | |
 
 ## Wrong in the source

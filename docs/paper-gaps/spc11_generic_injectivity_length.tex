@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{The typical injectivity length of a matrix product state}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{What the sources state}
+Schuch, P\'erez-Garc\'ia and Cirac~\cite{Schuch2011Phases} say that the number of sites
+which have to be blocked to obtain injectivity is $O(\log D)$ ``for typical
+cases''.\footnote{Source traceability: \path{Papers/1010.3732/paper_v3.tex}, lines
+    1697--1699, and \path{Papers/1001.3807/paper_v3.tex}, lines 570--577.}
+Schuch, Cirac and P\'erez-Garc\'ia~\cite{Schuch2010PEPS} say that a block of
+$k>2\log_dD$ sites is typically injective. Neither gives a proof or a condition on the
+number $d$ of matrices. For $d=1$ and $D\geq2$ no block is injective.
+
+\section{What is proved}
+If the words of length $N$ span all matrices for one tensor, they do so outside the zeros
+of a nonzero polynomial in the entries. For $D\leq q^k$ and $d\geq2q$ the shifts
+$\ket x\mapsto\ket{qx+i}$ and their transposes are such a tensor with $N=2k$. So for $d\geq4$ a
+generic tensor is injective on blocks of $2\lceil\log_2D\rceil$ sites.\footnote{Results:
+    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective},
+    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_of_le_pow},
+    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_clog}.}
+
+\section{What is missing}
+\begin{itemize}
+    \item For $d=2$ and $d=3$ it is only known here that a generic tensor is injective on some
+          block. If $D=d^k$, the tensor
+          $A^i=\sum_xg(x_1,i)\ket{x_2\cdots x_ki}\bra{x_1\cdots x_k}$ with an invertible matrix
+          $g$ without zero entries has injective blocks of $2k=2\log_dD$ sites: a word $w$ of
+          length $k$ gives $\ket w\bra{c_w}$ with $c_w(x)=\prod_tg(x_t,w_t)$. This is not
+          formalized. For the other $D$ a tensor is still to be found.
+    \item The length $2\lceil\log_2D\rceil$ is larger than $2\log_dD$ for $d>2$. For $d\geq2q$ the
+          theorem gives $2\lceil\log_qD\rceil$.
+\end{itemize}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
