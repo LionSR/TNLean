@@ -219,29 +219,20 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_interval_normalized_approximation,lem:sharp_log_rank_rate,lem:mps_of_prefix_log_rank}
-    Let $K_0>0$ be the universal constant of
-    Lemma~\ref{thm:physical_dg_interval_normalized_approximation} and write
-    $F(x)=K_0(u^3/g+g^{-1/4}x^{3/4}u)(1+\log x)$.
-    Apply the variable-rank sequential truncation at accuracy $\delta^2$.
-    The corresponding logarithmic accuracy variables
-    $a'=16+\log(1/g)+\log(64/\delta^2)$ and
-    $b'=16+\log(1/g)+\log(64(N+1)/\delta^2)$ satisfy $a'\le2a$ and
-    $b'\le2b$.
-    Set $B_s=\lceil e^{F(a')}\rceil$ and $B_g=\lceil e^{F(b')}\rceil$.
-    Since $a'\le b'$, Lemma~\ref{lem:sharp_log_rank_rate} yields
-    $1\le B_s\le B_g$ and (\ref{eq:physical_dg_designated_bonds})
-    with $K=4K_0+1$.
-    Lemma~\ref{thm:physical_dg_interval_normalized_approximation} supplies
-    the hypothesis of Lemma~\ref{lem:mps_of_prefix_log_rank} with
-    $E(\epsilon)=F\bigl(16+\log(1/g)+\log(1/\epsilon)\bigr)$. At accuracy
-    $\delta^2$ the latter lemma produces one unit
-    open-boundary matrix product state $\Phi$ with the stated cut ranks,
-    $|\langle\Phi,\psi\rangle|>1-\delta^2\ge1-\delta$, and
-    $\|\Phi-\psi\|^2\le\delta^2/2\le\delta/2$.
-    Hence $\|\Phi-\psi\|\le\delta$, and the pure-state trace-distance bound
-    gives $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1
-        \le\|\Phi-\psi\|\le\delta$.
+    \uses{thm:ld_unif_single_vector,lem:spectral_gap_window,lem:low_density_rate_in_gap}
+    The spectral assumptions imply $q\ge2$. Put $\eta=v=g/2$. By
+    Lemma~\ref{lem:spectral_gap_window} the low-energy spans $G(0)$ and $G(\eta)$
+    both equal $G$. Apply Theorem~\ref{thm:ld_unif_single_vector} at window $\eta$,
+    deficit $v$ and accuracy $\delta^2$. Its logarithmic accuracy variables are at
+    most $2a$ and $2b$, so Lemma~\ref{lem:low_density_rate_in_gap} turns its bounds
+    on $B_s$ and $B_g$ into (\ref{eq:physical_dg_designated_bonds}). The resulting
+    unit open-boundary matrix product state $\Phi$ has
+    $|\langle\Phi,\psi\rangle|>1-\delta^2\ge1-\delta$ and
+    $\|\Phi-\psi\|^2\le\delta^2/2\le\delta/2$. Hence $\|\Phi-\psi\|\le\delta$, and
+    the pure-state trace-distance bound gives
+    $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\|\Phi-\psi\|\le\delta$.
+    The source proves Theorem~4.9 directly; this proof derives it from the
+    low-density theorem instead.
 \end{proof}
 
 \begin{theorem}[One normalized matrix product state at all cuts]
