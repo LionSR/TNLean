@@ -25,8 +25,7 @@ comparison treats the two copies as additional sites.
     Let $0\le k_i\le I$ on a finite-dimensional Hilbert space and
     $G_i=(I-k_i)^{1/2}$. For a word $w=(i_1,\dots,i_m)$, the chronological
     product $G(w)=G_{i_m}\cdots G_{i_1}$ equals the product over the reversed
-    list $w^{\mathrm{rev}}$, and the product over the letters of $w$ satisfying
-    a predicate $P$ equals $G(w|_P)$ for the filtered subword $w|_P$. If
+    list $w^{\mathrm{rev}}$, and for a set $P$ of labels the product over the letters of $w$ in $P$ equals $G(w|_P)$ for the filtered subword $w|_P$. If
     $k_i\Omega=0$ for all $i$, then every such product $D=G(u)$ satisfies
     $D|\Omega\rangle\langle\Omega|=|\Omega\rangle\langle\Omega|$ and
     $D^\dagger\Omega=\Omega$.
@@ -307,8 +306,9 @@ comparison treats the two copies as additional sites.
     \lean{TNLean.PEPS.AreaLaw.amplificationBound}
     \leanok
     \uses{def:area_law_amplification_bound}
-    In Proposition~10.2 of \cite{OpenAI2026AreaLaw}, for every $q,R,J$ and every
-    gap $\Delta>0$ the amplification bound holds.
+    For all $q,R\in\N$, $J\in\mathbb R$ and $\Delta>0$, the amplification bound of
+    Definition~\ref{def:area_law_amplification_bound} holds. This is
+    \cite[Proposition~10.2]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
     \leanok
