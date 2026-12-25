@@ -683,7 +683,7 @@ theorem fuse_ne_zero (hD : 0 < D₃) (hC : Kraus.IsInjective C)
   have := congrFun₂ (hall 1 1) ⟨0, hD⟩ ⟨0, hD⟩
   simp at this
 
-/-- **Unitarity of the fusion operator**, after rescaling the fusion tensor by a scalar.
+/-- **The fusion operator is a coisometry**, after rescaling the fusion tensor by a scalar.
 Source: arXiv:2502.20257, Proposition `prop:unitarity_and_gauges`. -/
 theorem exists_smul_fuse_mul_conjTranspose_eq_one (hD : 0 < D₃) (hC : Kraus.IsInjective C)
     (h : IsReduction (mulTensor A B) C V W) (hAB : SameMPV₂Pos (mulTensor A B) C) :
