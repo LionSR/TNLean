@@ -25,7 +25,7 @@
         \lceil c+my\rceil   & =\lceil c\rceil+my,   \\
         \lfloor c+my\rfloor & =\lfloor c\rfloor+my.
     \end{align*}
-    In the picture $a=\frac25$, $b=\frac{47}{10}$ and $R_y(S)=\{1,2,3,4\}$ (red points):
+    For $a=\frac25$ and $b=\frac{47}{10}$, $R_y(S)=\{1,2,3,4\}$:
     \begin{tnmath}
         \[ \graph[gap=1.2]{ : face, blue \face (.4,.3), (6.4,.3), (.4,6.3) \\ \wire (.4,.3), (6.4,.3), (.4,6.3), (.4,.3) \\ \wire (.4,2), (4.7,2), cycle : red, heavy \\ : point, size=.3 \at (x,y) \for x=0..7, y=0..6 \\ : point, red, size=.45 \at (x,2) \for x=1..4 \\ a : text \at (-.1,2.4) \\ b : text \at (5.05,2.4) \\ P : text \at (1.5,3.5) \\ y : note, left \on (-.4,2) } \]
     \end{tnmath}
@@ -93,7 +93,7 @@
     }
     \uses{def:area_law_template}
     Every allowed polygon equals the intersection of its supporting strips for the four linear forms $x,y,x+y,x-y$ (equivalently, all closed supporting slabs with allowed normal directions).
-    For the triangle with the vertices $(0,0)$, $(4,0)$, $(2,2)$ the strips are $0\le x\le4$, $0\le y\le2$ (gray lines), $0\le x+y\le4$ (red) and
+    For the triangle with the vertices $(0,0)$, $(4,0)$, $(2,2)$ the strips are $0\le x\le4$, $0\le y\le2$ (gray), $0\le x+y\le4$ (red) and
     $0\le x-y\le4$ (blue):
     \begin{tnmath}
         \[ \graph[gap=1.3]{ : face, blue \face (0,0), (4,0), (2,2) \\ \wire (x,-1), (x,3) : gray \for x={0,4} \\ \wire (-1,y), (5,y) : gray \for y={0,2} \\ \wire (-1,1), (1,-1) : red \\ \wire (1,3), (5,-1) : red \\ \wire (-1,-1), (3,3) : blue \\ \wire (3,-1), (5,1) : blue } \]
@@ -193,8 +193,8 @@
     \begin{align*}
         |S_j\setminus S_{j-1}| & \le24(s_0+1).
     \end{align*}
-    Each site is a unit square. For the ten points $S$ of a triangle (red) the layers $S_1\setminus S$ (blue) and $S_2\setminus S_1$ (orange) have
-    $20$ and $28$ points. In the row marked by $y$ the left end moves by one at each step and the right end by two:
+    For the ten sites $S$ of a triangle (red) the layers $S_1\setminus S$ (blue) and $S_2\setminus S_1$ (orange) have
+    $20$ and $28$ sites. In the row $y$ the left end moves by one at each step and the right end by two:
     \begin{tnmath}
         \[ \graph[gap=1.1]{ : face, orange \face (x,y)..(x+1,y+1) \for x=-2..5, y=-2..5 \where x+y<8 and (x<-1 or y<-1 or x>4 or y>4 or x+y>5) \\ : face, blue \face (x,y)..(x+1,y+1) \for x=-1..4, y=-1..4 \where x+y<6 and (x<0 or y<0 or x+y>3) \\ : face, red \face (x,y)..(x+1,y+1) \for x=0..3, y=0..3 \where x+y<4 \\
             \wire (-2,2)..(6,3) : heavy \\ y : note, left \on (-2.2,2.5) } \]

@@ -19,7 +19,7 @@
         M_k(S\setminus U)            & \subseteq M_k(S)\cup M_k(U).
     \end{align*}
     In particular, the corresponding mixed-square counts are subadditive.
-    Each site is a unit square. For $k=1$ and $S$, $U$ of $7\times5$ and $6\times5$ sites, the squares of $M_1(S\setminus U)$ are orange and the
+    With unit squares as sites and $k=1$, the squares of $M_1(S\setminus U)$ are orange and the
     other squares of $M_1(S)\cup M_1(U)$ gray:
     \begin{tnmath}
         \[ \graph[gap=.9]{ : face, orange \face 2*p..2*p+(2,2) \for p={(0,2),(1,1),(1,2),(3,0)} \\ : face, gray \face 2*p..2*p+(2,2) \for p={(1,3),(4,3),(3,1),(4,2),(2,3),(3,3),(2,2),(3,2),(4,1)} \\ \wire (2*x,0), (2*x,8) : gray, dashes \for x=0..5 \\ \wire (0,2*y), (10,2*y) : gray, dashes \for y=0..4 \\
@@ -145,7 +145,8 @@
         2^K N_K & \le18n,             \\
         2^k N_k & \le4n \qquad (k<K).
     \end{align*}
-    This establishes the core-covering counts in the proof of Lemma~9.4.
+    These are the core-covering counts in the proof of
+    \cite[Lemma~9.4]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_template_area,thm:area_law_capped_dyadic_partition,thm:area_law_capped_mixed_parents,thm:area_law_template_shell_mixed_count}

@@ -6,12 +6,9 @@
     \tndeclare{a}{peps, gray}
     \tndeclare{U,O,O^{\mathrm h},O^{\mathrm v},P,Q}{matrix, red}
 \end{tntensors}
-The invariance of a $G$-injective tensor lets a string of $U_g$'s on the
-virtual bonds be deformed across the sites of a network
-\cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}. To
-state this on the torus, orient the horizontal edges to the right and the
-vertical edges downwards, as in the source, and let the bonds carry
-operators.
+Horizontal edges are oriented to the right and vertical edges
+downwards, as in
+\cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}.
 
 \begin{definition}[Torus network with operators on the bonds]%
     \label{def:peps_torus_bond_network}
@@ -21,16 +18,9 @@ operators.
         TNLean.PEPS.torusLegRep_apply, TNLean.PEPS.torusDress}
     \leanok
     \uses{def:peps_torus_site_tensor}
-    Let each torus site $v$ carry a four-leg tensor $A_v=(A_v)_{t_v,r_v,d_v,\ell_v}$ (top, right, down, left), and place $D\times D$ matrices $O^{\mathrm h}_v$ on the horizontal bond $v\to v+(1,0)$ and $O^{\mathrm v}_v$ on the vertical bond $v+(0,1)\to v$. The dressed torus contraction is
-    \begin{align}
-        \mathcal N(A,O)
-         & =\sum_{t,r,d,\ell}\prod_v(A_v)_{t_v,r_v,d_v,\ell_v}
-        (O^{\mathrm h}_v)_{\ell_{v+(1,0)},r_v}
-        (O^{\mathrm v}_v)_{t_v,d_{v+(0,1)}}.
-        \label{eq:peps_torus_bond_network}
-    \end{align}
+    Let each torus site $v$ carry a four-leg tensor $A_v=(A_v)_{t_v,r_v,d_v,\ell_v}$ (top, right, down, left), and place $D\times D$ matrices $(O^{\mathrm h}_v)_{\ell_{v+(1,0)},r_v}$ on the horizontal bond $v\to v+(1,0)$ and $(O^{\mathrm v}_v)_{t_v,d_{v+(0,1)}}$ on the vertical bond $v+(0,1)\to v$. The dressed torus contraction is
     \begin{tnmath}
-        \[ \mathcal N(A,O) = \tn[lattice, periodic=xy, gap=1.85]{ A : peps \for x=1..3, y=1..3 \\ O^{\mathrm h} : pad=0 \at (x+.5,y) \for x=1..3, y=1..3 \\ O^{\mathrm v} : pad=0 \at (x,y+.5) \for x=1..3, y=1..3 } \]
+        \begin{equation} \mathcal N(A,O) = \tn[lattice, periodic=xy, gap=1.85]{ A : peps \for x=1..3, y=1..3 \\ O^{\mathrm h} : pad=0 \at (x+.5,y) \for x=1..3, y=1..3 \\ O^{\mathrm v} : pad=0 \at (x,y+.5) \for x=1..3, y=1..3 }. \label{eq:peps_torus_bond_network} \end{equation}
     \end{tnmath}
     For a representation $g\mapsto U_g$ on $\C^D$, $U_g$ acts on the four legs of $v$ by $U_g\otimes U_g^{-1}\otimes U_g^{-1}\otimes U_g$ (incoming top/left, outgoing right/down) \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}:
     \begin{tnmath}
@@ -76,15 +66,12 @@ operators.
         TNLean.PEPS.IsGInjective.torusBondNetwork_westSouthOperatorString_eq}
     \leanok
     \uses{def:peps_g_injective,lem:peps_torus_bond_network_gauge}
-    Let $a$ satisfy $\mathcal{P}(a)(U_g\otimes U_g^{-1}\otimes U_g^{-1}\otimes U_g)=\mathcal{P}(a)$ for all $g\in G$ (Definition~\ref{def:peps_torus_bond_network}), and fix an $m\times n$ site rectangle $R$ with $m<w$ and $n<h$. Place $U_g$ on vertical bonds crossed rightward and $U_g^{-1}$ on horizontal bonds crossed downward. Then the operator string $O^{\mathrm{WS}}$ along the west and south boundary of $R$ and the string $O^{\mathrm{NE}}$ along its north and east boundary satisfy
-    \begin{align*}
-        \mathcal N(a,O^{\mathrm{WS}}) & =\mathcal N(a,O^{\mathrm{NE}})
-    \end{align*}
+    Let $a$ satisfy $\mathcal{P}(a)(U_g\otimes U_g^{-1}\otimes U_g^{-1}\otimes U_g)=\mathcal{P}(a)$ for all $g\in G$ (Definition~\ref{def:peps_torus_bond_network}), and fix an $m\times n$ site rectangle $R$ with $m<w$ and $n<h$. Place $U_g$ on vertical bonds crossed rightward and $U_g^{-1}$ on horizontal bonds crossed downward. Then the strings $O^{\mathrm{WS}}$ and $O^{\mathrm{NE}}$ satisfy
     \begin{tnmath}
-        \[ \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,2)..(4,3) \\ a : peps, dot, label=none \for x=1..5, y=1..4 \\ U_g : red, label=none, > \along (1.5,3.5), (1.5,1.5), (4.5,1.5) }
-            = \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,2)..(4,3) \\ a : peps, dot, label=none \for x=1..5, y=1..4 \\ U_g : red, label=none, > \along (1.5,3.5), (4.5,3.5), (4.5,1.5) } \]
+        \[ \mathcal N(a,O^{\mathrm{WS}})=\tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,2)..(4,3) \\ a : peps, dot, label=none \for x=1..5, y=1..4 \\ U_g : red, label=none, > \along (1.5,3.5), (1.5,1.5), (4.5,1.5) }
+            = \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,2)..(4,3) \\ a : peps, dot, label=none \for x=1..5, y=1..4 \\ U_g : red, label=none, > \along (1.5,3.5), (4.5,3.5), (4.5,1.5) }=\mathcal N(a,O^{\mathrm{NE}}) \]
     \end{tnmath}
-    \cite[Section~``Two dimensions: $G$-injective PEPS'', eq.~(2d:move-strings) and Lemma~``Deformations of the string'']{Schuch2010PEPS}. Only $U_g$-invariance is used (not completeness of irreducible sectors).
+    \cite[Section~``Two dimensions: $G$-injective PEPS'', eq.~(2d:move-strings) and Lemma~``Deformations of the string'']{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -100,23 +87,14 @@ operators.
         TNLean.PEPS.torusGClosure}
     \leanok
     \uses{def:peps_torus_bond_network}
-    On a $w\times\ell$ torus let $H_v=U_h$ when $v+(1,0)$ crosses the
-    horizontal seam and $H_v=\mathbb 1$ elsewhere; let $V_v=U_g$ when
+    On a $w\times\ell$ torus let $H_v(l_{v+(1,0)},r_v)=U_h$ when $v+(1,0)$ crosses the
+    horizontal seam and $H_v=\mathbb 1$ elsewhere; let $V_v(t_v,b_{v+(0,1)})=U_g$ when
     the vertical bond crosses the vertical seam and $V_v=\mathbb 1$
-    elsewhere. Define the vector $\ket{\mathcal M(A\mid g,h)}$ by contracting
-    the site tensors with these bond operators. Its coefficient at
-    $\sigma$ is
-    \begin{align}
-        \mathcal M(A\mid g,h)_\sigma
-        =\sum_{(t_v,r_v,b_v,l_v)_v}\prod_v
-        A^{\sigma(v)}_{t_v,r_v,b_v,l_v}
-        H_v(l_{v+(1,0)},r_v)V_v(t_v,b_{v+(0,1)}).
-        \label{eq:peps_torus_closure_coeff}
-    \end{align}
-    This is \cite[Definition~5.6]{Schuch2010PEPS}, which uses a square
-    lattice; the same contraction defines the vector on a rectangle.
-    On three by three sites, with the seams between the last and the first column and row,
+    elsewhere. The vector $\ket{\mathcal M(A\mid g,h)}$ is the contraction of
+    the site tensors with these bond operators, for three by three sites
     \begin{tnmath}
-        \[ \ket{\mathcal M(A\mid g,h)} = \tn[lattice, periodic=xy, gap=1.5]{ A : peps \for x=1..3, y=1..3 \\ U_h : pad=0 \at (3.6,y) \for y=1..3 \\ U_g : pad=0 \at (x,3.6) \for x=1..3 } \]
+        \begin{equation} \ket{\mathcal M(A\mid g,h)} = \tn[lattice, periodic=xy, gap=1.5]{ A : peps \for x=1..3, y=1..3 \\ U_h : pad=0 \at (3.6,y) \for y=1..3 \\ U_g : pad=0 \at (x,3.6) \for x=1..3 }. \label{eq:peps_torus_closure_coeff} \end{equation}
     \end{tnmath}
+    This is \cite[Definition~5.6]{Schuch2010PEPS}, which uses a square
+    lattice.
 \end{definition}
