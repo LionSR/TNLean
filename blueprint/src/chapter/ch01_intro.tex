@@ -3,7 +3,7 @@
 \begin{tntensors}
     \tndeclare{A,A_j}{mps, gray}
     \tndeclare{B,B_j}{mps, blue}
-    \tndeclare{u}{gate, yellow}
+    \tndeclare{u,v}{gate, yellow}
     \tndeclare{X}{matrix, green}
 \end{tntensors}
 
@@ -17,11 +17,16 @@ $\sigma=(i_1,\ldots,i_N)$,
         V^{(N)}(A)_\sigma = \tr(A^{i_1}\cdots A^{i_N}) = \tn[trace]{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_N } \]
 \end{tnmath}
 In a picture a tensor is a shape, each of its legs is an index, and a line that joins two tensors is a sum over the
-common index. An operator on a physical line has its row index above and its column index below. Between a tensor $A$ and
-a conjugate tensor $\bar A$ it takes the index of $A$, its column index, to that of $\bar A$, whichever of the two is
-drawn on top. A matrix that joins two rows at an end is read along the upper row, from left to right:
+common index. An operator on a physical line has its row index above and its column index below, and so has a product of
+operators, whose first factor is on top:
 \begin{tnmath}
-    \[ \tn{ A \\ u \\ \bar A } = \sum_{i,j}u_{ji}\,A^i\otimes\bar A^j, \qquad \tn{ A & X) \\ \bar A & } = \sum_iA^iX(A^i)^\dagger, \qquad
+    \[ u_{ji} = \tn{ u : up=j, down=i } \qquad\qquad (uv)_{ji} = \tn{ u : up=j \\ v : down=i } \]
+\end{tnmath}
+Between a tensor $A$ and a conjugate tensor $\bar A$ the order does not matter: the line to $A$ is the column index of the
+operator, and the line to $\bar A$ its row index, whichever of the two is drawn on top. A matrix that joins two rows at
+an end is read along the upper row, from left to right:
+\begin{tnmath}
+    \[ \tn[rowgap=1.3]{ A \\ u \\ \bar A \\ i : right \wire A, u \\ j : right \wire u, \bar A } = \sum_{i,j}u_{ji}\,A^i\otimes\bar A^j, \qquad \tn{ A & X) \\ \bar A & } = \sum_iA^iX(A^i)^\dagger, \qquad
         \tn{ (X & A \\ & \bar A } = \sum_i(A^i)^\dagger XA^i. \]
 \end{tnmath}
 The main argument, for translation-invariant tensors, follows the canonical-form and
