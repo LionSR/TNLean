@@ -24,12 +24,12 @@ questions and expectations are not counted.
 | 700–771 | overview | 2 | 1 | 1 | 0 | 0 |
 | 776–1008 | Chebyshev operator and hard truncation | 14 | 1 | 0 | 2 | 0 |
 | 1010–1128 | existence of good operators, area laws | 4 | 4 | 0 | 2 | 0 |
-| 1137–1334 | soft truncation, cluster expansion, Chebyshev as MPO | 7 | 2 | 4 | 4 | 0 |
+| 1137–1334 | soft truncation, cluster expansion, Chebyshev as MPO | 8 | 0 | 4 | 5 | 0 |
 | 1340–1609 | efficient operators | 6 | 2 | 3 | 4 | 1 |
 | 1612–1881 | algorithms | 6 | 5 | 2 | 2 | 3 |
 | 1883–1902 | discussion | 1 | 1 | 1 | 0 | 0 |
 | 1918–2118 | appendix | 5 | 0 | 0 | 1 | 0 |
-| | total | 60 | 16 | 15 | 18 | 7 |
+| | total | 61 | 14 | 15 | 19 | 7 |
 
 "False, corrected" means that the printed form fails; the remark names the paper-gap note, and
 the declaration is the corrected statement or the refutation.
@@ -60,12 +60,13 @@ the declaration is the corrected statement or the refutation.
    `alvv16_cost_model` and, for frustration-free chains, `alvv16_unique_ground_state_tree`. The
    second also covers the exponent n^{1+o(1)}M(n), the accuracy beyond polynomial and the start of
    the tree from blocks instead of single sites.
-3. **Not covered by a note:** [732], [982], [1201], [1203], [1457] and the footnote at [1779].
+3. **Not covered by a note:** [732], [982], [1457] and the footnote at [1779].
 
 ## Refutations proved only on paper
 
-These notes refute a printed statement by an argument that is not in Lean: the energy estimate of
-Lemma `lem:exp-approx` [1199] (`alvv16_soft_truncation_energy_estimate`) and the two refutations of
+These notes refute a printed statement by an argument that is not in Lean: the energy estimate
+[1199] and the enlargement of the low-energy space [1203] of Lemma `lem:exp-approx`
+(`alvv16_soft_truncation_energy_estimate`) and the two refutations of
 Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
 
 ## Introduction [150–412]
@@ -157,8 +158,8 @@ Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
 | 1167 | \|h(x)\| ≤ t log t′ | false, corrected | fails for t′ = 1; t(1+log t′) (`alvv16_soft_truncation_log_bound`) | `Real.softTruncation_bounds` |
 | 1197 | H̃ ≤ H | proved |  | `TNLean.MPS.AreaLaw.ALVV.exists_single_region_soft_truncation_residuals` |
 | 1199 | energies of eigenvectors of H and H̃ | false, corrected | `alvv16_soft_truncation_energy_estimate`; replaced by residuals on spectral subspaces | `TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_residuals` |
-| 1201 | H̃ has a gap between γ/2 and 2γ when t = Ω(1/γ) | narrower | proved: r eigenvalues below ε₀+γ/10, the others above ε₀+9γ/10, under a residual condition that costs logarithms of 1/γ in t. For r > 1 the r eigenvalues may split, and the sentence needs this reading | `Submodule.low_spectral_cluster_of_scaled_restricted_residuals`, `TNLean.MPS.AreaLaw.ALVV.exists_five_region_soft_uniform_clusters` |
-| 1203 | closeness of the low-energy spaces, η′−η = O(((η+10)/t)^{t′−1}/(t′√δ)) | narrower | proved with an exponential error for t = 3t′. The printed proof uses the false energy estimate [1199]; its rate is neither proved nor refuted | `TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_low_energy_closeness` |
+| 1201 | H̃ has a gap between γ/2 and 2γ when t = Ω(1/γ) | proved | without the false energy estimate [1199]. For a ground energy of multiplicity r > 1 the r lowest eigenvalues may split, by at most γ/4; for γ > 1, which needs r ≥ d, the condition is t ≥ C(γ + 1/γ) | `TNLean.MPS.AreaLaw.exists_softHamiltonian_spectral_gap`, `TNLean.MPS.AreaLaw.exists_softHamiltonian_cluster_gap` |
+| 1203 | closeness of the low-energy spaces, η′−η = O(((η+10)/t)^{t′−1}/(t′√δ)) | false, corrected | `alvv16_soft_truncation_energy_estimate`: no constant is uniform in t′ (by hand; a factor K^{t′} is not excluded). Proved with an exponential error for t = 3t′ | `TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_low_energy_closeness` |
 | 1262 | MPO for H̃ of bond poly(t′2^{t′}n/ξ) | proved |  | `TNLean.MPS.AreaLaw.ALVV.exists_softTruncatedHamiltonian_mpo_scaleFree` |
 | 1264 | constructed in time polynomial in its size | missing | declared cost |  |
 | 1273 | e^{−βH} = Σ_w f(w) | proved |  | `ClusterExpansion.hasSum_words_clusterPart` |
