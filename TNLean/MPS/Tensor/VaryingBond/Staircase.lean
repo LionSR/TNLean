@@ -292,7 +292,8 @@ private theorem exists_staircase_window (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
             (hsup (Nat.zero_le _) (by dsimp only; omega) hWpZS))).mono (le_max_left _ _)
       · -- the last step and `Z` form one gate on the window at `n - r`
         exact (hUp.mul (IsGateProduct.window_of_mem_supportedOperators (m := r + 1)
-          (⟨n - r, by omega⟩ : Fin N) hWpZ (hsup le_rfl (by dsimp only; omega) hWpZS))).mono (by omega)
+          (⟨n - r, by omega⟩ : Fin N) hWpZ (hsup le_rfl (by dsimp only; omega) hWpZS))).mono
+          (by omega)
     · intro x hx σ
       have hrn : r + 1 ≤ n + 1 := by omega
       rw [← inputCfg_cons_zero hd hn, ManyBody.mul_placeAlong_apply,
