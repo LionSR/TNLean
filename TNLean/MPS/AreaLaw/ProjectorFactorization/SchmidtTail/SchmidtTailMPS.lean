@@ -101,7 +101,7 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
       ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR SR ∧ Disjoint SR (interval L 0 j) ∧
       ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤
         C₁ * Real.exp (-(m / ξ')))
-    {k : ℕ} (hk : 1 ≤ k)
+    {k : ℕ}
     (hlead : 1 / 2 ≤ (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 j)
       Ω).kyFanNorm k)
     (m n : ℕ) (hn : k * q ^ (2 * m) ≤ n) :
@@ -111,6 +111,9 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
   set hρ := ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 j) Ω
     with hρdef
   have hρpsd := ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q) (interval L 0 j) Ω
+  have hk : 1 ≤ k := by
+    refine Nat.one_le_iff_ne_zero.2 fun h ↦ ?_
+    norm_num [h, Matrix.IsHermitian.kyFanNorm_zero] at hlead
   set e := Real.exp (-(2 * m) / ξ') with he
   have he' : Real.exp (-(2 * (m : ℝ) / ξ')) = e := by rw [he, neg_div]
   have hmono : hρ.kyFanNorm (k * q ^ (2 * m)) ≤ hρ.kyFanNorm n := hρpsd.kyFanNorm_mono hn
@@ -203,8 +206,7 @@ theorem one_sub_kyFanNorm_le_of_factorization_of_entropy (hq : 1 ≤ q)
     (m n : ℕ) (hn : k * q ^ (2 * m) ≤ n) :
     1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) (interval L 0 j) Ω).kyFanNorm n
       ≤ 4 * C₁ ^ 2 * Real.exp (-(2 * m) / ξ') := by
-  have hk1 : 1 ≤ k := Nat.cast_pos.mp (lt_of_lt_of_le (by positivity) hk)
-  exact one_sub_kyFanNorm_le_of_factorization hq hΩ j hfact hk1
+  exact one_sub_kyFanNorm_le_of_factorization hq hΩ j hfact
     (one_half_le_kyFanNorm_of_exp_two_mul_vonNeumannEntropy_le
       (ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q) (interval L 0 j) Ω)
       (ManyBody.trace_regionState_eq_one hΩ) hk) m n hn

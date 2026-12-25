@@ -21,9 +21,7 @@ sufficiently long rings, spanned by the periodic states of two normal matrix pro
 the virtual projective representations of the two tensors have the same class in `H²(G, ℂˣ)`.
 
 Nothing is assumed about the ground states between the two ends: they need not be matrix product
-states. The theorem of
-`TNLean.MPS.Symmetry.SPTClassification.ExactMPSPhaseCohomologyObstruction` assumes a continuous
-family of matrix product tensors for the ground states along the path.
+states.
 
 On each ring the path is replaced by a chain of polynomially many short segments. The spectral flow
 of a segment carries the edge operators of one ground state to those of the next, and their factor

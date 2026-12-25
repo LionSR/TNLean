@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
@@ -76,12 +77,6 @@ theorem parentInteraction_matrix_eq_of_smul_gaugeEquiv {d D : ℕ} {A B : MPSTen
     LinearMap.toMatrix' (parentInteraction A L) = LinearMap.toMatrix' (parentInteraction B L) := by
   rw [parentInteraction_eq_of_groundSpace_eq
     ((groundSpace_smul_eq _ c hc L).symm.trans (h.groundSpace_eq L))]
-
-/-- A tensor is injective if a nonzero multiple of it is gauge equivalent to an injective tensor. -/
-theorem isInjective_of_smul_gaugeEquiv {d D : ℕ} {A B : MPSTensor d D} {c : ℂ} (hc : c ≠ 0)
-    (h : GaugeEquiv (c • A) B) (hB : Kraus.IsInjective B) : Kraus.IsInjective A := by
-  have h1 := (isInjective_of_gaugeEquiv hB h.symm).smul (inv_ne_zero hc)
-  simpa only [Pi.smul_apply, inv_smul_smul₀ hc] using h1
 
 /-- **Gauge invariance of a relation in a common physical space.** If `R` does not change when the
 two tensors are replaced by nonzero multiples in another bond gauge, then neither does the relation
