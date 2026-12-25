@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Group.ConjFinite
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
 public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-import TNLean.PEPS.Injectivity.PhysicalProjectionFamily
+import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
 import QICLean.Algebra.MonoidAux

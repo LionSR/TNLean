@@ -8,7 +8,7 @@ module
 public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeDetector
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
 import QICLean.Algebra.Hermitian.BinaryProjectionFamily
-import TNLean.PEPS.Injectivity.PhysicalProjectionFamily
+import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
 import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
 import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 

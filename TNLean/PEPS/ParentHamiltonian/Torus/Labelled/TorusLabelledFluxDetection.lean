@@ -9,7 +9,7 @@ public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquett
 public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
-import TNLean.PEPS.Injectivity.PhysicalProjectionFamily
+import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
 import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!

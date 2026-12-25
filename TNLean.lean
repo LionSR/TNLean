@@ -3097,6 +3097,7 @@ public import TNLean.PEPS.Injectivity.GInjective.GInjectiveVirtualComparison
 public import TNLean.PEPS.Injectivity.GInjective.GIsometric
 public import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
 public import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+public import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
 public import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
 public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
 public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
@@ -3124,7 +3125,6 @@ public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 public import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
 public import TNLean.PEPS.Injectivity.Normal.NormalSquareComparisonRegion
 public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
-public import TNLean.PEPS.Injectivity.PhysicalProjectionFamily
 public import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
 public import TNLean.PEPS.Injectivity.Region.CycleMPSInjectivity
 public import TNLean.PEPS.Injectivity.Region.DisjointUnion
