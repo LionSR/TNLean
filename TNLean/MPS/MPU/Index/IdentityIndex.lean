@@ -65,7 +65,7 @@ index zero.
 Its source-cut ranks are both `d`, and one-site blocking only relabels the
 physical alphabet. Source: the index definition and blocking independence in
 CPSV17, arXiv:1703.09188, lines 681–704. -/
-theorem IsMPUCanonicalFormII.index_identityMPUTensor (d : ℕ) [NeZero d]
+theorem IsMPUCanonicalFormII.index_identityMPUTensor (d : ℕ)
     (hI : IsMPUCanonicalFormII (identityMPUTensor d)) : hI.index = 0 := by
   have hS : IsMPUSimple (identityMPUTensor d) :=
     (hI.isMPUSimple_tfae.out 2 1).mp (by

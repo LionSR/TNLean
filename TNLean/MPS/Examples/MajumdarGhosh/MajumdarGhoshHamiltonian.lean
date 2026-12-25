@@ -207,14 +207,7 @@ lemma majumdarGhoshTerm_eigen_iff_coords (v : NSiteSpace (Fin 2) 3) :
       Matrix.vec3_comp_swap_zero_two]
     generalize σ 0 = a, σ 1 = b, σ 2 = c
     fin_cases a <;> fin_cases b <;> fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one]
-    · rw [h000]; ring
-    · linear_combination h1
-    · linear_combination h1
-    · linear_combination h2
-    · linear_combination h1
-    · linear_combination h2
-    · linear_combination h2
-    · rw [h111]; ring
+    all_goals grind
 
 /-- Project result: the three-site local ground space \(\mathcal G_3\) of
 `majumdarGhoshTensor` is the eigenspace of the three-site term \(h\) for the
@@ -252,14 +245,7 @@ theorem majumdarGhosh_groundSpace_three_eq_eigenspace :
         Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply, Matrix.cons_val',
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val',
         Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.head_fin_const, Matrix.tail_cons]
-    · linear_combination -h000
-    · linear_combination 2 * v ![0, 0, 1] * hX2
-    · linear_combination -(v ![1, 0, 0]) * hX - 2 * v ![0, 0, 1] * hX2 - h1
-    · linear_combination v ![0, 1, 1] * hX
-    · linear_combination v ![1, 0, 0] * hX
-    · linear_combination -(v ![0, 1, 1]) * hX - 2 * v ![1, 1, 0] * hX2 - h2
-    · linear_combination 2 * v ![1, 1, 0] * hX2
-    · linear_combination -h111
+    all_goals grind
 
 /-! ### The periodic Hamiltonian -/
 

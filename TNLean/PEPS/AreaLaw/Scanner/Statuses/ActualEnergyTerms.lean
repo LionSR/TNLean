@@ -195,7 +195,7 @@ def actualEnergyTerms (J Δ : ℝ) (L : ℕ) (aux : Bool → ℕ) :
 include hh hhJ in
 /-- The actual truncated terms are positive contractions, derived from the norm
 bound on each local interaction and the accepted centered-filter estimate. -/
-theorem truncatedEnergyTerm_mem_Icc [NeZero q] (hΔ : 0 < Δ) (hΩ : ‖Ω‖ = 1)
+theorem truncatedEnergyTerm_mem_Icc (hΔ : 0 < Δ) (hΩ : ‖Ω‖ = 1)
     (L : ℕ) (i : AdmissibleSupport Λ R) :
     0 ≤ S.truncatedEnergyTerm h Ω J Δ L i ∧ S.truncatedEnergyTerm h Ω J Δ L i ≤ 1 := by
   exact truncatedConstraint_mem_Icc _ _ _ _ (h.positiveTerm_nonneg 1 J Δ Ω i)
@@ -203,7 +203,7 @@ theorem truncatedEnergyTerm_mem_Icc [NeZero q] (hΔ : 0 < Δ) (hΩ : ‖Ω‖ = 
 
 include hh hhJ in
 /-- The actual truncated physical sum is Hermitian, since each of its terms is positive. -/
-theorem isHermitian_sum_truncatedEnergyTerm [NeZero q] (hΔ : 0 < Δ) (hΩ : ‖Ω‖ = 1) (L : ℕ) :
+theorem isHermitian_sum_truncatedEnergyTerm (hΔ : 0 < Δ) (hΩ : ‖Ω‖ = 1) (L : ℕ) :
     (∑ i, S.truncatedEnergyTerm h Ω J Δ L i).IsHermitian :=
   Matrix.isHermitian_sum _ fun i _ ↦
     (Matrix.nonneg_iff_posSemidef.mp
@@ -212,7 +212,7 @@ theorem isHermitian_sum_truncatedEnergyTerm [NeZero q] (hΔ : 0 < Δ) (hΩ : ‖
 include hh in
 /-- The support certificate follows from actual admissibility: every interaction
 support has induced-graph diameter at most `R`, including in disconnected domains. -/
-theorem truncatedEnergyTerm_isSupportedOn [NeZero q]
+theorem truncatedEnergyTerm_isSupportedOn
     (hgraph : S.graph = planeDomainGraph Λ) (hanchor : ∀ i, S.anchor i ∈ i.val)
     (hΔ : 0 < Δ) (L : ℕ) (i : AdmissibleSupport Λ R) :
     ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (S.truncatedEnergyTerm h Ω J Δ L i)
@@ -225,7 +225,7 @@ theorem truncatedEnergyTerm_isSupportedOn [NeZero q]
 include hh hhJ in
 /-- All three operator hypotheses of energy transport hold for the actual
 labelled augmented terms; no positivity or support certificate is assumed. -/
-theorem actualEnergyTerms_spec [NeZero q]
+theorem actualEnergyTerms_spec
     (hgraph : S.graph = planeDomainGraph Λ) (hanchor : ∀ i, S.anchor i ∈ i.val)
     (hΔ : 0 < Δ) (hΩ : ‖Ω‖ = 1) (L : ℕ) (aux : Bool → ℕ) :
     (∀ i, 0 ≤ (S.actualEnergyTerms h Ω J Δ L aux).term i) ∧

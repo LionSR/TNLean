@@ -2683,15 +2683,18 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     vacant sites instead contains, in every block of $n+1$ sites, a repeated
     species, and so pays the open-chain gap on each block.
 
-    For (\ref{eq:pvbs_multi_pair_cs}), set $r=|z|\le\lambda$. When $\lambda=0$,
-    $z=0$ and both sides equal $|x|^2$. When $\lambda>0$, put
-    $A=(1-\lambda)/(1+\lambda^2)$, $B=\lambda A$,
-    $c_1=1-(1+r^2)A$, and $c_2=r^2+(1+r^2)B$. Then
-    $(1+\lambda^2)c_1=\lambda(1+r^2)+(\lambda^2-r^2)>0$ and
-    $(1+\lambda^2)^2(c_1c_2-r^2)=(1-\lambda^2)(\lambda^2-r^2)(1+r^2)\ge0$, so
-    $c_1(c_1|x|^2-2\operatorname{Re}(\bar xzy)+c_2|y|^2)
-        =|c_1x-zy|^2+(c_1c_2-r^2)|y|^2\ge0$, which rearranges to
-    (\ref{eq:pvbs_multi_pair_cs}).
+    For (\ref{eq:pvbs_multi_pair_cs}), set $r=|z|\le\lambda$, $X=|x|$ and
+    $Y=|y|$. Since $|x-zy|\ge|X-rY|$, it suffices that
+    \[
+        D=(1+\lambda^2)(X-rY)^2-(1-\lambda)(1+r^2)(X^2-\lambda Y^2)\ge0 .
+    \]
+    When $\lambda=0$, also $r=0$ and $D=0$. When $\lambda>0$, the coefficient
+    $a=\lambda(1+r^2)+(\lambda^2-r^2)$ of $X^2$ in $D$ is positive, and
+    completing the square gives
+    \[
+        aD=\bigl(aX-(1+\lambda^2)rY\bigr)^2
+        +(1-\lambda^2)(\lambda^2-r^2)(1+r^2)Y^2\ge0 .
+    \]
 
     For part~(2), telescoping
     $\sum_{k}(f(k+1)-f(k))=0$ on $\mathbb Z/N\mathbb Z$ equates the $0\to1$ and
@@ -2709,7 +2712,8 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
     $|\tilde q_a|>0$ and $|\tilde q_b|\le\lambda|\tilde q_a|$ whenever
     $p(a)=0$ and $p(b)=1$, keeping only transitions between $p=0$ and $p=1$,
     applying (\ref{eq:pvbs_multi_pair_cs}) with
-    $z=\tilde\eta_{ba}\tilde q_b/\tilde q_a$, and summing over $k$ yields
+    $z=\tilde\eta_{ba}\tilde q_b/\tilde q_a$, and summing over $k$ yields, with
+    $A=(1-\lambda)/(1+\lambda^2)$ and $B=\lambda A$,
     $\operatorname{Re}\braket{v}{H^{\mathrm{ring}}_{\vec q,\eta,N}v}
         \ge(A-B)\sum_\sigma K_{0\to1}(p\circ\sigma)|v(\sigma)|^2
         =\Delta_{\mathrm{conj}}(\vec q)\sum_\sigma K_{0\to1}(p\circ\sigma)|v(\sigma)|^2$

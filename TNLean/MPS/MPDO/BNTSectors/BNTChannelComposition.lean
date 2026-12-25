@@ -110,24 +110,22 @@ Source: arXiv:1606.00608, Appendix C.2, equations `CFK`, `AppUkU=rl`, `Appetakhe
 `AppKxKy=0`, and `PjKiPj`, lines 1383--1450 and 1634--1691. -/
 theorem exists_pairwise_orthogonal_twoSided_physicalSupport_commonWeightAbsorbedBasis
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q')
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (F : (s : Fin S.basisCount) → PhysicalSectorFactorization
-      (S.commonWeightAbsorbedBasis hWeight s))
+      (S.commonWeightAbsorbedBasis s))
     (hNeighbor : ∀ s q h, ((F s).neighboringOperator q h).PosSemidef)
     (hLayer : IsBNTLayerOrthogonal
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s)) :
+      (fun s ↦ S.commonWeightAbsorbedBasis s)) :
     ∃ P : Fin S.basisCount → Matrix (Fin d) (Fin d) ℂ,
       (∀ s, IsOrthogonalProjection (P s)) ∧
       (∀ {s t}, s ≠ t → P s * P t = 0) ∧
       (∀ s (β α : Fin (S.basisDim s)),
-        P s * physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α =
-            physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α ∧
-          physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α * P s =
-            physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α) := by
+        P s * physicalSlice (S.commonWeightAbsorbedBasis s) β α =
+            physicalSlice (S.commonWeightAbsorbedBasis s) β α ∧
+          physicalSlice (S.commonWeightAbsorbedBasis s) β α * P s =
+            physicalSlice (S.commonWeightAbsorbedBasis s) β α) := by
   apply exists_pairwise_orthogonal_twoSided_physicalSupport
-  · exact fun s ↦ commonWeightAbsorbedBasis_isInjective S hWeight hSpan s
+  · exact fun s ↦ commonWeightAbsorbedBasis_isInjective S hSpan s
   · exact fun s ↦ (F s).isMPDO_of_neighboringOperator_pos (hNeighbor s)
   · exact hLayer
 
@@ -275,18 +273,18 @@ theorem blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupp
     (hProj : ∀ s, IsOrthogonalProjection (P s))
     (hOrth : ∀ {s t}, s ≠ t → P s * P t = 0)
     (hSupport : ∀ s (β α : Fin (S.basisDim s)),
-      P s * physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α =
-          physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α ∧
-        physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α * P s =
-          physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α)
+      P s * physicalSlice (S.commonWeightAbsorbedBasis s) β α =
+          physicalSlice (S.commonWeightAbsorbedBasis s) β α ∧
+        physicalSlice (S.commonWeightAbsorbedBasis s) β α * P s =
+          physicalSlice (S.commonWeightAbsorbedBasis s) β α)
     (hRFP : ∀ s, IsRFPViaTS
-      ((S.commonWeightAbsorbedBasis hWeight s).blockOp 2)) :
+      ((S.commonWeightAbsorbedBasis s).blockOp 2)) :
     IsRFPViaTS (M.blockOp 2) := by
   have hcl (N : ℕ) := physCloseN_eq_sum_commonWeightAbsorbedBasis_of_gauge_toTensor
     S hWeight M G hG N
   let e := finTwoArrowEquiv (Fin d)
   refine isRFPViaTS_of_orthogonalSectors (M.blockOp 2)
-    (fun s ↦ (S.commonWeightAbsorbedBasis hWeight s).blockOp 2)
+    (fun s ↦ (S.commonWeightAbsorbedBasis s).blockOp 2)
     (fun s ↦ (P s ⊗ₖ 1).submatrix e e) (fun s ↦ ?_) (fun h ↦ ?_) (fun s b a ↦ ?_) _
     (fun X ↦ by simp only [physClose1_blockOp_eq_physCloseN]; exact hcl 2 X)
     (fun X ↦ by

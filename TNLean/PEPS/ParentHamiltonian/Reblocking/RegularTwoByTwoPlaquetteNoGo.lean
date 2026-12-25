@@ -326,7 +326,7 @@ private theorem plaquettesOf_eq {w h : ℕ} [NeZero w] [NeZero h] (v : TorusVert
     ⟨fun h ↦ by rw [h, add_sub_cancel_right], fun h ↦ by rw [h, sub_add_cancel]⟩
   simp [h1, eq_comm]
 
-private theorem zmod_ne_sub_one {n : ℕ} [NeZero n] [Fact (1 < n)] (x : ZMod n) : x ≠ x - 1 := by
+private theorem zmod_ne_sub_one {n : ℕ} [Fact (1 < n)] (x : ZMod n) : x ≠ x - 1 := by
   intro h
   have h1 : (1 : ZMod n) = 0 := by linear_combination h
   have h2 := Nat.le_of_dvd one_pos ((ZMod.natCast_eq_zero_iff 1 n).mp (by simp [h1]))
@@ -464,7 +464,7 @@ private theorem plaquetteEnergy_two_adj_horiz {w h d : ℕ} [NeZero w] [NeZero h
 private theorem fin2_eq_zero_or_one (b : Fin 2) : b = 0 ∨ b = 1 := by fin_cases b <;> simp
 
 private theorem disjoint_plaquettesOf_tiled_horiz {w h : ℕ} [NeZero w] [NeZero h]
-    [Fact (1 < w)] [Fact (1 < h)] (hw3 : 3 ≤ w) (u : TorusVertex w h) (i₁ i₂ : Fin 4)
+    (hw3 : 3 ≤ w) (u : TorusVertex w h) (i₁ i₂ : Fin 4)
     (hbad : (kitaevCornerEquiv i₁).1 = 0 ∨ (kitaevCornerEquiv i₂).1 = 1) :
     Disjoint
       (plaquettesOf (kitaevPeriodicTilingEquiv (width := w) (height := h) (u, i₁)))

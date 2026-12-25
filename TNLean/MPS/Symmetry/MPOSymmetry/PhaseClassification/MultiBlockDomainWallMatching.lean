@@ -739,12 +739,11 @@ theorem domainWall_collision_contradiction {d s k₁ k₂ E : ℕ}
     {C₁ C₂ : MPSTensor d E} (hC₁ : ∀ i, C₁ i = K₁ᴴ * b₁ i * K₁)
     (hC₂ : ∀ i, C₂ i = K₂ᴴ * b₂ i * K₂)
     (hC₁Norm : Kraus.IsNormal C₁) (hC₁U : Kraus.IsUnital C₁)
-    (hC₂Norm : Kraus.IsNormal C₂) (hC₂U : Kraus.IsUnital C₂)
-    (hGP : GaugePhaseEquiv C₁ C₂) : False := by
+    (hC₂U : Kraus.IsUnital C₂) (hGP : GaugePhaseEquiv C₁ C₂) : False := by
   classical
   -- Unitary gauge and unit-modulus phase between `C₁` and `C₂`, preserving compressed densities.
   obtain ⟨ω, U, hω, hRel, hUτ⟩ := exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital
-    hC₁Norm hC₁U hC₂Norm hC₂U hGP
+    hC₁Norm hC₁U hC₂U hGP
   let P₁ : Matrix (Fin k₁) (Fin k₁) ℂ := K₁ * K₁ᴴ
   let P₂ : Matrix (Fin k₂) (Fin k₂) ℂ := K₂ * K₂ᴴ
   obtain ⟨hP₁, hUp₁, hτ₁L, hτ₁R⟩ := supportProj_invariant_of_adjointMap_fixed hτ₁PSD hτ₁Fix hSupp₁
@@ -975,7 +974,7 @@ theorem injective_limit_block_matching_of_uniform_gap {d s : ℕ} {D₀ k E : Fi
       (hbLim x₁) (hbLim x₂) (hτLim x₁) (hτLim x₂) hb₁U hb₂U (hτPSD x₁) (hτPSD x₂)
       hτ₁Fix hτ₁Tr hτ₂Fix hτ₂Tr hb₁Dim hb₂Dim hq0 hq1 (fun n ↦ hSpecB n x₁)
       (fun n ↦ hSpecB n x₂) hb₁Spec hb₂Spec hK₁' hK₂' hS₁' hS₂' hC₁'eq hC₂'eq hC₁'N hC₁'U
-      hC₂'N hC₂'U (hGP12 hEq (hdim x₁) (hdim x₂)
+      hC₂'U (hGP12 hEq (hdim x₁) (hdim x₂)
         (gaugePhaseEquiv_of_unitary (hω x₁) (U x₁) (hU x₁))
         (gaugePhaseEquiv_of_unitary (hω x₂) (U x₂) (hU x₂)))
   exact ⟨Equiv.ofBijective σ₀ (Finite.injective_iff_bijective.mp hInj), hdim, ω, U, hω, hU⟩

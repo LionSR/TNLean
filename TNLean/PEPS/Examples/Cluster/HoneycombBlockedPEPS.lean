@@ -106,6 +106,7 @@ theorem honeycombPlaquetteNeighbor_inv (c : TorusVertex (2 * m) n) (i : Fin 6) :
         Nat.sub_zero, Nat.sub_self, one_ne_zero, ↓reduceIte]
       ext <;> ring
 
+omit [NeZero m] [NeZero n] in
 /-- For `2 ≤ m` and `3 ≤ n`, no plaquette is its own neighbour. -/
 theorem honeycombPlaquetteNeighbor_ne_self (hm : 2 ≤ m) (hn : 3 ≤ n)
     (c : TorusVertex (2 * m) n) (i : Fin 6) :
@@ -123,6 +124,7 @@ theorem honeycombPlaquetteNeighbor_ne_self (hm : 2 ≤ m) (hn : 3 ≤ n)
   · exact hy1 (by linear_combination h.2)
   · exact hx1 (by linear_combination -h.1)
 
+omit [NeZero m] [NeZero n] in
 /-- For `2 ≤ m` and `3 ≤ n`, the six neighbouring plaquettes of `c` are pairwise distinct. -/
 theorem honeycombPlaquetteNeighbor_injective (hm : 2 ≤ m) (hn : 3 ≤ n)
     (c : TorusVertex (2 * m) n) :

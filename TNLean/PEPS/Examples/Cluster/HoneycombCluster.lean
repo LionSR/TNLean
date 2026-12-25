@@ -317,7 +317,7 @@ lemma honeycombUp_add_one [Fact (Even height)] (x : ZMod width) (y : ZMod height
 /-- On a torus of even height and width at least three, every site of the brick wall has
 exactly the three nearest neighbours of the honeycomb lattice: its two horizontal neighbours
 and its vertical neighbour. Source: arXiv:2011.12127, line 1445. -/
-theorem honeycombGraph_neighborFinset [Fact (Even height)] [Fact (2 < width)]
+theorem honeycombGraph_neighborFinset [Fact (Even height)]
     (v : TorusVertex width height) :
     (honeycombGraph width height).neighborFinset v =
       {(v.1 + 1, v.2), (v.1 - 1, v.2), honeycombVertical width height v} := by
