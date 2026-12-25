@@ -343,6 +343,26 @@ theorem blockInclusion_conjTranspose_mul_toTensorFromBlocks {α : Type*}
     Matrix.reindexLinearEquiv_mul ℂ ℂ (Equiv.refl _) (Equiv.refl _) e,
     Matrix.sigmaBlockInclusion_conjTranspose_mul_blockDiagonal']
 
+/-- A unit-weight direct sum of trace-preserving tensors is trace preserving.
+Source: arXiv:1708.00029, irreducible form II, lines 313--332. -/
+theorem isLeftCanonical_toTensorFromBlocks_one {α : Type*} [Fintype α] {dim : Fin r → ℕ}
+    (A : (k : Fin r) → MPTensor α (Fin (dim k))) (hA : ∀ k, IsLeftCanonical (A k)) :
+    IsLeftCanonical (toTensorFromBlocks (fun _ ↦ 1) A) := by
+  let φ := Matrix.reindexAlgEquiv ℂ ℂ (finSigmaFinEquiv (n := dim))
+  change ∑ i, (φ (Matrix.blockDiagonal' fun k ↦ (1 : ℂ) • A k i))ᴴ *
+    φ (Matrix.blockDiagonal' fun k ↦ (1 : ℂ) • A k i) = 1
+  have hterm (i : α) : (φ (Matrix.blockDiagonal' fun k ↦ (1 : ℂ) • A k i))ᴴ *
+      φ (Matrix.blockDiagonal' fun k ↦ (1 : ℂ) • A k i) =
+        φ (Matrix.blockDiagonal'AddMonoidHom _ _ ℂ fun k ↦ (A k i)ᴴ * A k i) := by
+    rw [Matrix.blockDiagonal'AddMonoidHom_apply, Matrix.blockDiagonal'_mul, map_mul,
+      ← Matrix.blockDiagonal'_conjTranspose]
+    simp only [one_smul]
+    rfl
+  simp only [hterm, ← map_sum]
+  rw [show (∑ i, fun k ↦ (A k i)ᴴ * A k i) = 1 from funext fun k ↦ by
+    rw [Finset.sum_apply]; exact hA k]
+  exact (congrArg φ Matrix.blockDiagonal'_one).trans (map_one φ)
+
 end BlockInclusionResolution
 
 section BlockIsometryAssembly
