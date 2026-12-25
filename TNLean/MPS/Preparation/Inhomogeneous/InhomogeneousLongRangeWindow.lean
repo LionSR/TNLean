@@ -10,6 +10,7 @@ public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
 public import QICLean.Channel.Choi.Rectangular
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import TNLean.MPS.Preparation.Inhomogeneous.WindowMixing
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 import TNLean.Algebra.InstanceShortcuts
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Analysis.Isometry.FramePerturbation
@@ -413,16 +414,7 @@ theorem exists_isInhomogeneousLongRangeSectorMixing_of_windowClass
               (τ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) := by
     intro j a ha
     obtain ⟨τ, hτ, htr, hc⟩ := hwin j a ha
-    refine ⟨τ, hτ, htr, le_trans ?_ hc⟩
-    apply Matrix.le_iff.mpr
-    rw [← sub_smul]
-    apply (hτ.kronecker Matrix.PosSemidef.one).smul
-    have heq : (η : ℂ) / (Dj j) - ((η / 2 : ℝ) : ℂ) / (Dj j) =
-        ((η / (2 * (Dj j : ℝ)) : ℝ) : ℂ) := by
-      push_cast; ring
-    rw [heq]
-    have hDj_pos : (0 : ℝ) < Dj j := Nat.cast_pos.mpr (hDj j)
-    exact Complex.zero_le_real.mpr (by positivity)
+    exact ⟨τ, hτ, htr, (Matrix.smul_kronecker_one_le_of_le hτ (by linarith)).trans hc⟩
   have hsect_dom : ∀ j : Fin b, ∃ σ : ℕ → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ,
       (∀ i, (σ i).PosSemidef ∧ (σ i).trace = 1) ∧ σ N = σ 0 ∧
       ∀ a n (h : a + n ≤ N),

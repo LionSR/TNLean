@@ -17,6 +17,7 @@ import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import QICLean.Analysis.Real.PowerExponential
 import QICLean.Channel.KrausMap.ChoiResidual
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
 import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
@@ -513,17 +514,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_window_dominat
                 (Fin (bondDimAt (A N) (a + s))) ℂ)) := by
     intro N _ a ha
     obtain ⟨τ, hτ, hτtr, hchoi⟩ := hwindow N a ha
-    refine ⟨τ, hτ, hτtr, le_trans ?_ hchoi⟩
-    apply Matrix.le_iff.mpr
-    rw [← sub_smul]
-    apply (hτ.kronecker Matrix.PosSemidef.one).smul
-    have heq : (η : ℂ) / bondDimAt (A N) (a + s) -
-        ((η / 2 : ℝ) : ℂ) / bondDimAt (A N) (a + s) =
-      ((η / (2 * bondDimAt (A N) (a + s)) : ℝ) : ℂ) := by
-      push_cast
-      ring
-    rw [heq]
-    exact Complex.zero_le_real.mpr (by positivity)
+    exact ⟨τ, hτ, hτtr, (Matrix.smul_kronecker_one_le_of_le hτ (by linarith)).trans hchoi⟩
   choose σ hσ hmix using fun (N : ℕ) (hN : 0 < N) => by
     let : NeZero N := ⟨Nat.ne_of_gt hN⟩
     exact exists_rectangular_block_mixing_of_window_domination (A N) (hD N) (hA N)

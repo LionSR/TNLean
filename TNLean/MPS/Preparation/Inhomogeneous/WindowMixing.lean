@@ -298,15 +298,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
           (((η / 2 : ℝ) : ℂ) / D) • (τ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
     intro N a ha
     obtain ⟨τ, hτ, htr, hc⟩ := hwindow N a ha
-    refine ⟨τ, hτ, htr, le_trans ?_ hc⟩
-    apply Matrix.le_iff.mpr
-    rw [← sub_smul]
-    apply (hτ.kronecker Matrix.PosSemidef.one).smul
-    have heq : (η : ℂ) / D - ((η / 2 : ℝ) : ℂ) / D = ((η / (2 * D) : ℝ) : ℂ) := by
-      push_cast
-      ring
-    rw [heq]
-    exact Complex.zero_le_real.mpr (by positivity)
+    exact ⟨τ, hτ, htr, (Matrix.smul_kronecker_one_le_of_le hτ (by linarith)).trans hc⟩
   obtain ⟨K, hK, hmix⟩ := exists_norm_transferMatrix_interval_sub_le_of_window_domination D
   choose σ hσ hcyc hm using fun N => hmix (A N) s hs (η / 2) (htp N) (hweak N)
   have happrox := exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_varying_reference
