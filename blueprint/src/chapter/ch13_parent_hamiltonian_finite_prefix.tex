@@ -54,19 +54,18 @@
 
 \begin{lemma}[One common bond size on the exact cyclic ground sector]
     \label{lem:uniform_bond_cyclic_ground_sector}
-    \lean{MPSTensor.exists_uniform_bond_on_cyclic_ground_sector}
+    \lean{MPSTensor.exists_fixed_bond_mpvState_of_cyclic_ground_vector}
     \leanok
     \uses{thm:eventual_mps_prime_length_dichotomy,lem:periodic_finite_cyclic_representation,lem:periodic_uniform_bond_padding}
     Suppose the permitted ground spaces $\ker H_M$, $M\ge L$, are
     one-dimensional, and a bond-$D$ tensor $B$ generates their nonzero
-    ground lines for every $M\ge M_0$. Then there is a single
-    matrix size $K\ge1$ which suffices to generate each permitted
+    ground lines for every $M\ge M_0$. Then the single
+    matrix size $K=D+M_0d^{M_0}+1$ suffices to generate each permitted
     positive-length ground line containing a nonzero exactly
     cyclic-invariant vector, including every such line at $M<M_0$. The
     representing tensor may depend on $M$.
 \end{lemma}
 \begin{proof}\leanok
-    Take $K=D+M_0d^{M_0}+1$.
     At long lengths extend $B$ by unused bond coordinates. At a short
     length use the preceding finite representation, whose dimension is
     $M d^{\lfloor M/2\rfloor}\le M_0d^{M_0}<K$, and then extend it.
