@@ -448,6 +448,51 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
     $\widehat{h_R(a)}=I-\widehat{\Pi_{\mathcal{S}_R(a)}}$ yields the second.
 \end{proof}
 
+\begin{lemma}[Two commuting terms with a moving common kernel]%
+    \label{lem:commuting_multiplicity_interpolation}
+    \lean{TNLean.PEPS.commute_parityTerm_weightTerm,
+        TNLean.PEPS.posSemidef_parityTerm_weightTerm,
+        TNLean.PEPS.parityTerm_weightTerm_mulVec_eq_zero_iff}
+    \leanok
+    For real $\theta$ let $\Lambda_\theta=\operatorname{diag}(\theta,1)$ and
+    \begin{align}
+        h_z=\tfrac12(I-Z\otimes Z),\qquad
+        h_x(\theta)=\Lambda_\theta^{\otimes2}\,\tfrac12(I-X\otimes X)\,\Lambda_\theta^{\otimes2}.
+        \notag
+    \end{align}
+    Both are positive, they commute, and their common kernel is spanned by
+    $\ket{00}+\theta^2\ket{11}$. Thus commuting Hamiltonians join $\ket{00}$ to
+    $\ket{00}+\ket{11}$ \cite[Section~III.C]{Schuch2011Phases}.
+\end{lemma}
+\begin{proof}\leanok
+    Both matrices preserve the parity. On the odd subspace $h_z$ is the identity, and on
+    the even one it vanishes, so they commute. The even part of $h_x(\theta)$ is
+    $\tfrac12\ket{w}\bra{w}$ with $w=\theta^2\ket{00}-\ket{11}$.
+\end{proof}
+
+\begin{lemma}[Entanglement around a plaquette]%
+    \label{lem:plaquette_entanglement_kernel}
+    \lean{TNLean.PEPS.ghzCorner, TNLean.PEPS.ghzVector, TNLean.PEPS.sum_prod_ghzCorner,
+        TNLean.PEPS.exists_unitary_mulVec_eq_ghzVector,
+        TNLean.PEPS.rank_kronecker_ghzCorner_lt}
+    \leanok
+    Let $K\ket{a,b}=\delta_{ab}\ket a$ on $\C^q\otimes\C^q$. Four copies of $K$
+    contracted along the bonds of a plaquette give the vector $\sum_a\ket{aaaa}$, which
+    a unitary on the four sites prepares from a product vector. If $q\ge2$ and the site
+    map $\mathcal P$ is nonzero, then
+    \begin{align}
+        \operatorname{rank}(\mathcal P\otimes K)<\operatorname{rank}(\mathcal P\otimesI),
+        \notag
+    \end{align}
+    so the kernel of $\mathcal P\otimes K$ is larger than the one obtained by adding
+    maximally entangled pairs \cite[Section~III.C]{Schuch2011Phases}.
+\end{lemma}
+\begin{proof}\leanok
+    A product of four entries of $K$ is nonzero only if all bond labels agree with the
+    four sites. Two vectors of the same norm are related by a unitary. The ranks are
+    $q\operatorname{rank}\mathcal P$ at most and $q^2\operatorname{rank}\mathcal P$.
+\end{proof}
+
 \begin{corollary}[Commuting parent Hamiltonians on all positive-period square tori]%
     \label{cor:peps_labelled_torus_isometric_parents_commute}
     \lean{TNLean.PEPS.torusMultigraphSiteTensor,

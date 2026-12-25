@@ -190,151 +190,51 @@ noncomputable def
     isViable_spanColumnFamily_of_close_mulVec hΓ hθ hsmall S Z c z hz W hW
       hunit hoverlap hclose
 
-/-- After the mesh-independent coordinate radius is chosen, an explicit rational mesh
-produces a compact viable MPS family unconditionally.  The mesh is small enough that
-the accumulated `n`-column and `m`-bond error is strictly below one.  The only remaining
-runtime question is whether the resulting radius, and hence the displayed height, has a
-polynomial bit bound. -/
-theorem exists_rationalSpanViableMPSData_of_mulVec
-    (S : Finset (LeftBlockVector L q k)) {m n b Hv : ℕ}
-    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΓ : ‖Γ‖ = 1)
-    {δ : ℝ}
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (hunit : ‖physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1)
-    (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖) :
-    ∃ R : ℝ, 0 ≤ R ∧
-      let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
-      let mesh := 1 / (2 * (1 + A))
-      ∃ c : Fin n → Fin m → S → ℂ,
-        (∀ j a s, HasRationalComplexCoordinatesOfHeight
-          (rationalBoundedMatrixGridHeight R mesh) (c j a s)) ∧
-        Nonempty (RationalSpanViableMPSDataOfHeight
-          (rationalBoundedMatrixGridHeight R mesh) Hv Γ (n * m) b
-          (δ + 2 * (A * mesh)) S (spanColumnFamily S m c)) := by
-  obtain ⟨R, hR, hRapprox⟩ := exists_boundarySupportCoordinateRadius S m Z hZ hZZ
-  refine ⟨R, hR, ?_⟩
-  let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
-  let mesh := 1 / (2 * (1 + A))
-  have hA : 0 ≤ A := by
-    dsimp only [A]
-    positivity
-  have hden : 0 < 2 * (1 + A) := by positivity
-  have hmesh : 0 < mesh := by
-    dsimp only [mesh]
-    positivity
-  obtain ⟨c, hc, hclose⟩ := hRapprox hmesh
-  refine ⟨c, hc, ⟨?_⟩⟩
-  have hsmallA : A * mesh < 1 := by
-    rw [show A * mesh = A / (2 * (1 + A)) by
-      dsimp only [mesh]
-      ring]
-    exact (div_lt_iff₀ hden).2 (by linarith only [hA])
-  have hsmall : Real.sqrt m * (Real.sqrt n * (S.card * mesh * R)) < 1 := by
-    calc
-      Real.sqrt m * (Real.sqrt n * (S.card * mesh * R)) = A * mesh := by
-        dsimp only [A]
-        ring
-      _ < 1 := hsmallA
-  refine ⟨hS, rationalSpanFamilyEncodingOfCoefficients S m c hc,
-    spanColumnFamily_card_le S m c, ?_⟩
-  have hviable := isViable_spanColumnFamily_of_close_mulVec hΓ
-    (mul_nonneg (mul_nonneg (Nat.cast_nonneg S.card) hmesh.le) hR) hsmall
-    S Z c z hz W hW hunit hoverlap hclose
-  convert hviable using 1
-  dsimp only [A, mesh]
-  ring
+section LeadingCoordinates
 
-/-- Data-independent arbitrary-precision column rationalization.  Given an error
-budget `ξ ∈ (0,1)`, the mesh `ξ / (1 + A)` makes the rationalization contribution
-strictly smaller than `2ξ`, where `A = √m √n |S| R`, producing rational
+variable (S : Finset (LeftBlockVector L q k)) {m n : ℕ}
+  {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΓ : ‖Γ‖ = 1) {δ : ℝ}
+  (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
+  (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
+      (1 : Matrix (Fin m) (Fin m) ℂ))
+  (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
+  (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
+  (hunit : ‖physicalRightApply W
+    (gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1)
+  (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W
+    (gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖)
+
+include hΓ hZ hZZ hz hW hunit hoverlap
+
+/-- Rationalization of the columns of a leading vector. A coordinate radius `R` is chosen
+before the mesh; put `A = √m √n |S| R`. Every positive mesh with `A * mesh < 1` gives rational
 span-combination coefficients `c` whose column family `spanColumnFamily S m c` is
-`(δ + 2ξ)`-viable for `Γ`. -/
-theorem exists_rational_spanColumnFamily_of_mulVec_atError
-    (S : Finset (LeftBlockVector L q k)) {m n : ℕ}
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΓ : ‖Γ‖ = 1)
-    {δ ξ : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1)
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (hunit : ‖physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1)
-    (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖) :
-    ∃ R : ℝ, 0 ≤ R ∧
+`(δ + 2 A mesh)`-viable for `Γ`. -/
+theorem exists_rational_spanColumnFamily_of_mulVec :
+    ∃ R : ℝ, 0 ≤ R ∧ ∀ mesh : ℝ, 0 < mesh →
       let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
-      let mesh := ξ / (1 + A)
+      A * mesh < 1 →
       ∃ c : Fin n → Fin m → S → ℂ,
         (∀ j a s, HasRationalComplexCoordinatesOfHeight
           (rationalBoundedMatrixGridHeight R mesh) (c j a s)) ∧
-        IsViable Γ (δ + 2 * ξ) (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
+        IsViable Γ (δ + 2 * (A * mesh))
+          (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
   obtain ⟨R, hR, hRapprox⟩ := exists_boundarySupportCoordinateRadius S m Z hZ hZZ
   refine ⟨R, hR, ?_⟩
-  let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
-  let mesh := ξ / (1 + A)
-  have hA : 0 ≤ A := by
-    dsimp only [A]
-    positivity
-  have hden : 0 < 1 + A := by positivity
-  have hmesh : 0 < mesh := div_pos hξ hden
-  have herror : A * mesh < ξ := by
-    rw [show A * mesh = ξ * (A / (1 + A)) by
-      dsimp only [mesh]
-      field_simp]
-    have hratio : A / (1 + A) < 1 :=
-      (div_lt_one hden).2 (by linarith only [hA])
-    nlinarith only [hξ, hratio]
+  intro mesh hmesh A hsmall
   obtain ⟨c, hc, hclose⟩ := hRapprox hmesh
-  refine ⟨c, hc, ?_⟩
-  have hsmall : Real.sqrt m * (Real.sqrt n * (S.card * mesh * R)) < 1 := by
-    calc
-      Real.sqrt m * (Real.sqrt n * (S.card * mesh * R)) = A * mesh := by
-        dsimp only [A]
-        ring
-      _ < ξ := herror
-      _ < 1 := hξ1
-  have hviable := isViable_spanColumnFamily_of_close_mulVec hΓ
-    (mul_nonneg (mul_nonneg (Nat.cast_nonneg S.card) hmesh.le) hR) hsmall
-    S Z c z hz W hW hunit hoverlap hclose
-  apply hviable.mono
-  have heq : Real.sqrt m * (Real.sqrt n * (S.card * mesh * R)) = A * mesh := by
-    dsimp only [A]
-    ring
-  rw [heq]
-  linarith only [herror]
+  have heq : A * mesh = Real.sqrt m * (Real.sqrt n * (S.card * mesh * R)) := by ring
+  rw [heq] at hsmall ⊢
+  exact ⟨c, hc, isViable_spanColumnFamily_of_close_mulVec hΓ (by positivity) hsmall
+    S Z c z hz W hW hunit hoverlap hclose⟩
 
-/-- Data-independent target-error column rationalization. -/
-theorem exists_rational_spanColumnFamily_of_mulVec_atTarget
-    (S : Finset (LeftBlockVector L q k)) {m n : ℕ}
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΓ : ‖Γ‖ = 1)
-    {δ ξ δtarget : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1)
-    (hbudget : δ + 2 * ξ ≤ δtarget)
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (hunit : ‖physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1)
-    (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖) :
+variable {ξ δtarget : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1) (hbudget : δ + 2 * ξ ≤ δtarget)
+
+include hξ hξ1 hbudget
+
+/-- Rationalization of the columns of a leading vector within an error budget: the mesh
+`ξ / (1 + A)`, where `A = √m √n |S| R`, makes the rationalization contribute less than `2ξ`. -/
+theorem exists_rational_spanColumnFamily_of_mulVec_atTarget :
     ∃ R : ℝ, 0 ≤ R ∧
       let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
       let mesh := ξ / (1 + A)
@@ -342,69 +242,22 @@ theorem exists_rational_spanColumnFamily_of_mulVec_atTarget
         (∀ j a s, HasRationalComplexCoordinatesOfHeight
           (rationalBoundedMatrixGridHeight R mesh) (c j a s)) ∧
         IsViable Γ δtarget (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
-  obtain ⟨R, hR, c, hc, hviable⟩ :=
-    exists_rational_spanColumnFamily_of_mulVec_atError S hΓ hξ hξ1 Z hZ hZZ z hz W hW hunit hoverlap
-  exact ⟨R, hR, c, hc, hviable.mono hbudget⟩
+  obtain ⟨R, hR, h⟩ :=
+    exists_rational_spanColumnFamily_of_mulVec S hΓ Z hZ hZZ z hz W hW hunit hoverlap
+  refine ⟨R, hR, ?_⟩
+  intro A mesh
+  have hA : 0 ≤ A := by positivity
+  have herror : A * mesh ≤ ξ := by
+    rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+    linarith
+  obtain ⟨c, hc, hviable⟩ := h mesh (by positivity) (herror.trans_lt hξ1)
+  exact ⟨c, hc, hviable.mono (by linarith)⟩
 
-/-- Arbitrary-precision form of the rational viable-family construction.  Given an
-error budget `ξ ∈ (0,1)`, the mesh `ξ / (1 + A)` makes the rationalization contribution
-strictly smaller than `2ξ`, where `A = √m √n |S| R`.  This is the form used when the
-LVV `1/12` overlap budget is split among density, eigenvector, and rationalization
-errors. -/
-theorem exists_rationalSpanViableMPSData_of_mulVec_atError
-    (S : Finset (LeftBlockVector L q k)) {m n b Hv : ℕ}
-    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΓ : ‖Γ‖ = 1)
-    {δ ξ : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1)
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (hunit : ‖physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1)
-    (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖) :
-    ∃ R : ℝ, 0 ≤ R ∧
-      let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
-      let mesh := ξ / (1 + A)
-      ∃ c : Fin n → Fin m → S → ℂ,
-        (∀ j a s, HasRationalComplexCoordinatesOfHeight
-          (rationalBoundedMatrixGridHeight R mesh) (c j a s)) ∧
-        Nonempty (RationalSpanViableMPSDataOfHeight
-          (rationalBoundedMatrixGridHeight R mesh) Hv Γ (n * m) b
-          (δ + 2 * ξ) S (spanColumnFamily S m c)) := by
-  obtain ⟨R, hR, c, hc, hviable⟩ :=
-    exists_rational_spanColumnFamily_of_mulVec_atError S hΓ hξ hξ1 Z hZ hZZ z hz W hW hunit
-      hoverlap
-  exact ⟨R, hR, c, hc, ⟨hS, rationalSpanFamilyEncodingOfCoefficients S m c hc,
-    spanColumnFamily_card_le S m c, hviable⟩⟩
-
-/-- Target-error interface for the rational viable-family construction.  If the exact
-witness error and the allocated rationalization error fit inside `δtarget`, the returned
-compact family is recorded directly at that target.  Taking `δtarget = 1/12` is the
-interface required by LVV size trimming. -/
-theorem exists_rationalSpanViableMPSData_of_mulVec_atTarget
-    (S : Finset (LeftBlockVector L q k)) {m n b Hv : ℕ}
-    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΓ : ‖Γ‖ = 1)
-    {δ ξ δtarget : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1)
-    (hbudget : δ + 2 * ξ ≤ δtarget)
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (hunit : ‖physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1)
-    (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖) :
+/-- The rational viable matrix product state family of a leading vector at error `δtarget`.
+Taking `δtarget = 1/12` is the case used in the size trimming of LVV13, with the budget split
+among density, eigenvector, and rationalization errors. -/
+theorem exists_rationalSpanViableMPSData_of_mulVec_atTarget {b Hv : ℕ}
+    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val) :
     ∃ R : ℝ, 0 ≤ R ∧
       let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
       let mesh := ξ / (1 + A)
@@ -414,68 +267,15 @@ theorem exists_rationalSpanViableMPSData_of_mulVec_atTarget
         Nonempty (RationalSpanViableMPSDataOfHeight
           (rationalBoundedMatrixGridHeight R mesh) Hv Γ (n * m) b
           δtarget S (spanColumnFamily S m c)) := by
-  obtain ⟨R, hR, c, hc, ⟨D⟩⟩ := exists_rationalSpanViableMPSData_of_mulVec_atError
-    S hS hΓ hξ hξ1 Z hZ hZZ z hz W hW hunit hoverlap
-  exact ⟨R, hR, c, hc, ⟨D.mono_error hbudget⟩⟩
+  obtain ⟨R, hR, c, hc, hviable⟩ := exists_rational_spanColumnFamily_of_mulVec_atTarget
+    S hΓ Z hZ hZZ z hz W hW hunit hoverlap hξ hξ1 hbudget
+  exact ⟨R, hR, c, hc, ⟨hS, rationalSpanFamilyEncodingOfCoefficients S m c hc,
+    spanColumnFamily_card_le S m c, hviable⟩⟩
 
-/-- Coordinate-rational form of arbitrary-precision column rationalization.  This
-version consumes precisely the compact invariant produced by a preceding trimming
-step, rather than requiring every input vector to be expanded again as an
-open-boundary tensor. -/
-theorem exists_rationalCoordinateViableMPSData_of_mulVec_atError
-    (S : Finset (LeftBlockVector L q k)) {m n s₀ b Hv : ℕ}
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {δ₀ : ℝ}
-    (D : RationalCoordinateViableMPSDataOfHeight Hv Γ s₀ b δ₀ S)
-    (hΓ : ‖Γ‖ = 1) {δ ξ : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1)
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (hunit : ‖physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1)
-    (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖) :
-    ∃ R : ℝ, 0 ≤ R ∧
-      let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
-      let mesh := ξ / (1 + A)
-      ∃ c : Fin n → Fin m → S → ℂ,
-        (∀ j a s, HasRationalComplexCoordinatesOfHeight
-          (rationalBoundedMatrixGridHeight R mesh) (c j a s)) ∧
-        Nonempty (RationalCoordinateViableMPSDataOfHeight
-          (RationalSpanFamilyEncodingOfHeight.linearCombinationCoordinateHeight
-            (rationalBoundedMatrixGridHeight R mesh) Hv S.card)
-          Γ (n * m) (S.card * max 1 b) (δ + 2 * ξ)
-          (spanColumnFamily S m c)) := by
-  obtain ⟨R, hR, c, hc, hviable⟩ :=
-    exists_rational_spanColumnFamily_of_mulVec_atError S hΓ hξ hξ1 Z hZ hZZ z hz W hW hunit
-      hoverlap
-  exact ⟨R, hR, c, hc,
-    ⟨(rationalSpanFamilyEncodingOfCoefficients S m c hc).coordinateViableMPSData
-      D (spanColumnFamily_card_le S m c) hviable⟩⟩
-
-/-- Target-error interface for successive coordinate-rational LVV trimming. -/
-theorem exists_rationalCoordinateViableMPSData_of_mulVec_atTarget
-    (S : Finset (LeftBlockVector L q k)) {m n s₀ b Hv : ℕ}
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {δ₀ : ℝ}
-    (D : RationalCoordinateViableMPSDataOfHeight Hv Γ s₀ b δ₀ S)
-    (hΓ : ‖Γ‖ = 1) {δ ξ δtarget : ℝ} (hξ : 0 < ξ) (hξ1 : ξ < 1)
-    (hbudget : δ + 2 * ξ ≤ δtarget)
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    (z : EuclideanSpace ℂ (Fin n)) (hz : ‖z‖ = 1)
-    (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (hunit : ‖physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1)
-    (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖) :
+/-- Coordinate-rational form, for successive trimming steps: the input is the compact family
+produced by a preceding step, whose vectors need not be expanded as open-boundary tensors. -/
+theorem exists_rationalCoordinateViableMPSData_of_mulVec_atTarget {s₀ b Hv : ℕ} {δ₀ : ℝ}
+    (D : RationalCoordinateViableMPSDataOfHeight Hv Γ s₀ b δ₀ S) :
     ∃ R : ℝ, 0 ≤ R ∧
       let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
       let mesh := ξ / (1 + A)
@@ -487,8 +287,12 @@ theorem exists_rationalCoordinateViableMPSData_of_mulVec_atTarget
             (rationalBoundedMatrixGridHeight R mesh) Hv S.card)
           Γ (n * m) (S.card * max 1 b) δtarget
           (spanColumnFamily S m c)) := by
-  obtain ⟨R, hR, c, hc, ⟨D'⟩⟩ := exists_rationalCoordinateViableMPSData_of_mulVec_atError
-    S D hΓ hξ hξ1 Z hZ hZZ z hz W hW hunit hoverlap
-  exact ⟨R, hR, c, hc, ⟨D'.mono_error hbudget⟩⟩
+  obtain ⟨R, hR, c, hc, hviable⟩ := exists_rational_spanColumnFamily_of_mulVec_atTarget
+    S hΓ Z hZ hZZ z hz W hW hunit hoverlap hξ hξ1 hbudget
+  exact ⟨R, hR, c, hc,
+    ⟨(rationalSpanFamilyEncodingOfCoefficients S m c hc).coordinateViableMPSData
+      D (spanColumnFamily_card_le S m c) hviable⟩⟩
+
+end LeadingCoordinates
 
 end TNLean.MPS.AreaLaw

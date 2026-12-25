@@ -207,21 +207,23 @@ theorem isPolyBigO_trimRadius_inv {K γ : ℝ} {q a c : ℕ} (hK : 0 < K) (hq : 
   have hs := hL.sqrt fun p ↦ le_add_of_nonneg_left p.L.cast_nonneg
   poly_growth
 
-/-- The sample size has degree `p_r + 1`. Supporting ALVV, arXiv:1602.08828v2, Theorem 6.1
-(`t:alg1`). -/
-theorem isPolyBigO_sampleSize (hCr : 0 ≤ C_r) (D : ℕ) :
+/-- The sample size has degree `p_r + 1`, for every exponent `m` of the failure probability.
+Supporting ALVV, arXiv:1602.08828v2, Theorem 6.1 (`t:alg1`). -/
+theorem isPolyBigO_sampleSize (hCr : 0 ≤ C_r) {m : ℕ} (hm : 1 ≤ m) (D : ℕ) :
     IsPolyBigO scale (p_r + 1) fun p : 𝒫 ↦ (⌈4096 * (p.r : ℝ) * (1 + Real.log (p.r : ℝ) +
-      Real.log (D : ℝ) + Real.log (1 / ((1 / (p.L : ℝ) ^ 2) / ((p.L : ℝ) + (p.r : ℝ) + 10))))⌉₊ :
-        ℝ) := by
+      Real.log (D : ℝ) +
+      Real.log (1 / ((1 / (p.L : ℝ) ^ (m + 1)) / ((m * (p.L + p.r + 10) : ℕ) : ℝ))))⌉₊ : ℝ) := by
   have hX := one_le_scale (C_r := C_r) (C_δ := C_δ) (p_r := p_r) (p_δ := p_δ)
   have hL := isPolyBigO_L (C_r := C_r) (C_δ := C_δ) (p_r := p_r) (p_δ := p_δ)
   have hr : IsPolyBigO scale p_r fun p : 𝒫 ↦ (p.r : ℝ) :=
     .of_le hX C_r (fun p ↦ p.r.cast_nonneg) (r_le_scale hCr)
   have h1 := hr.log hX fun p ↦ by exact_mod_cast p.one_le_r
-  have hb : IsPolyBigO scale (p_r + 3) fun p : 𝒫 ↦ ((p.L : ℝ) + p.r + 10) * (p.L : ℝ) ^ 2 := by
+  have hb : IsPolyBigO scale (p_r + 1 + (m + 1)) fun p : 𝒫 ↦
+      ((m * (p.L + p.r + 10) : ℕ) : ℝ) * (p.L : ℝ) ^ (m + 1) := by
+    push_cast
     poly_growth
   have h2 := hb.log hX fun p ↦ one_le_mul_of_one_le_of_one_le
-    (le_add_of_nonneg_of_le (by positivity) (by norm_num))
+    (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by positivity))
     (one_le_pow₀ (by exact_mod_cast one_le_two.trans p.two_le_L))
   simp only [div_div_eq_mul_div, div_one, one_mul]
   poly_growth
@@ -315,7 +317,7 @@ theorem isPolyBigO_dgAlgorithm_cost {ι : Type*} {X : ι → ℝ} (hX : ∀ i, 1
   poly_growth
 
 /-- **Simultaneous polynomial `n^{Õ(γ⁻²)}` cost and output-bond bound for `dgAlgorithmProgram`.**
-Proves that at `w = min 1 (γ / 4)`, `etaLD = 3 w`, and `β = 1 / L²`:
+Proves that at `w = min 1 (γ / 4)`, `etaLD = 3 w`, and `β = 1 / L ^ (m + 1)` for `m ≥ 1`:
 - `P_cost = 3 ⌈110 ℓ² log q⌉₊ + 40 p_r + 6 p_δ + 46` satisfies
   `P_cost ≤ 7 × 10²⁹ * ((1 + 4 / γ)² * log q * S⁴ + p_r + p_δ + 1)`;
 - `Bout ≤ C_out * (L + 2)^{6 p_r + 2 p_δ + 12}`; and
@@ -323,8 +325,8 @@ Proves that at `w = min 1 (γ / 4)`, `etaLD = 3 w`, and `β = 1 / L²`:
   `C_cost * (L + 2)^{P_cost}`, uniformly over all `L ≥ 2`, `rG`, and `δ`.
 
 ALVV, arXiv:1602.08828v2, Theorem 6.1 (`t:alg1`, lines 1777–1818). -/
-theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
-    (hK' : 0 < K') (hq : 2 ≤ q) (hγ : 0 < γ) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
+theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ m : ℕ}
+    (hK' : 0 < K') (hq : 2 ≤ q) (hm : 1 ≤ m) (hγ : 0 < γ) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
     let w := min (1 : ℝ) (γ / 4)
     let etaLD := 3 * w
     let S := fourthOrderLogScale q w etaLD
@@ -341,7 +343,7 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
           let Bop := softLDGenerateMPOBond L q w etaLD
           let Dref := dgReferenceBond K' L q rG γ (1 / 10000)
           let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-          let beta' := (1 / (L : ℝ) ^ 2) / ((L : ℝ) + (rG : ℝ) + 10)
+          let beta' := (1 / (L : ℝ) ^ (m + 1)) / ((m * (L + rG + 10) : ℕ) : ℝ)
           let s := Nat.ceil (4096 * (rG : ℝ) *
             (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')))
           let c := Nat.clog D s
@@ -359,9 +361,9 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
   have heta0 : 0 ≤ etaLD := by dsimp only [etaLD]; positivity
   have hD2 : 2 ≤ D := (softLDTree_parameter_summary (L := 2) hq hw heta0).2.2.1
   let s (p : P) : ℕ := ⌈4096 * (p.r : ℝ) * (1 + Real.log (p.r : ℝ) + Real.log (D : ℝ) +
-    Real.log (1 / ((1 / (p.L : ℝ) ^ 2) / ((p.L : ℝ) + (p.r : ℝ) + 10))))⌉₊
+    Real.log (1 / ((1 / (p.L : ℝ) ^ (m + 1)) / ((m * (p.L + p.r + 10) : ℕ) : ℝ))))⌉₊
   have hs : IsPolyBigO DGCostData.scale (p_r + 1) fun p ↦ (s p : ℝ) :=
-    DGCostData.isPolyBigO_sampleSize (zero_le_one.trans hCr) D
+    DGCostData.isPolyBigO_sampleSize (zero_le_one.trans hCr) hm D
   obtain ⟨hτ, hζ, hζ01⟩ := DGCostData.isPolyBigO_refinement (C_r := C_r) (p_r := p_r)
     (p_δ := p_δ) hγ hCδ
   -- the trimming radii of the tree and of the refinement
@@ -394,10 +396,11 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
   -- the rounds
   have hs2 (p : P) : 2 ≤ s p := by
     have hL1 : (1 : ℝ) ≤ p.L := by exact_mod_cast one_le_two.trans p.two_le_L
-    have hr0 := p.r.cast_nonneg (α := ℝ)
+    have hM1 : (1 : ℝ) ≤ ((m * (p.L + p.r + 10) : ℕ) : ℝ) := by
+      exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by positivity)
     refine two_le_uniform_sample_size (one_le_two.trans hD2) p.one_le_r (by positivity) ?_
-    exact div_le_one_of_le₀ ((div_le_one_of_le₀ (one_le_pow₀ hL1) (by positivity)).trans
-      (by linarith only [hL1, hr0])) (by positivity)
+    exact div_le_one_of_le₀ ((div_le_one_of_le₀ (one_le_pow₀ hL1) (by positivity)).trans hM1)
+      (by positivity)
   have hs0 : IsPolyBigO DGCostData.scale (2 * (p_r + 1)) fun p : P ↦
       (dgMacroSampleSize D (Nat.clog D (s p)) (s p) 0 : ℝ) := by
     have h : IsPolyBigO DGCostData.scale (2 * (p_r + 1)) fun p : P ↦ (D : ℝ) * (s p : ℝ) ^ 2 := by

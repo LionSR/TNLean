@@ -1003,6 +1003,27 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
     the endpoint blocking and symmetry-compatible embeddings are chosen before.
 \end{definition}
 
+\begin{theorem}[The degeneracy is constant along a gapped path]
+    \label{thm:gapped_path_constant_degeneracy}
+    \lean{ManyBody.finrank_groundSpace_eq_of_isGapped_path,
+        MPSTensor.GappedInteractionPath.finrank_groundSpace_eq}
+    \leanok
+    \uses{def:spt_common_space_gapped_path}
+    Let $H(t)$ be Hermitian matrices depending continuously on $t$ in a connected space,
+    all with a gap at least $\Delta>0$ above the ground energy. Then all their ground
+    spaces have the same dimension. In particular, if a gapped path joins two
+    interactions, their Hamiltonians on each ring of $N\ge2$ sites have the same ground
+    state degeneracy \cite[Section~II.E]{Schuch2011Phases}.
+\end{theorem}
+\begin{proof}\leanok
+    Let $H$ and $K$ have ground energies $E$ and $F$ and let $\|H-K\|<\Delta/2$. The
+    energy of a ground state of $K$ gives $E\le F+\|H-K\|$. A unit ground vector $v$ of
+    $H$ orthogonal to the ground space of $K$ would satisfy
+    $F+\Delta\le\langle v,Kv\rangle\le E+\|H-K\|<F+\Delta$. So the projection onto the
+    ground space of $K$ is injective on that of $H$. By symmetry the dimensions are
+    equal, and the dimension is locally constant in $t$.
+\end{proof}
+
 \begin{definition}[Unitary on-site action after blocking]
     \label{def:spc_aux_block_unitary_action}
     \lean{MPSTensor.blockUnitaryPhysicalAction}

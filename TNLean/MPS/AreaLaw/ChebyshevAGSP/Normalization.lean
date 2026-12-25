@@ -240,40 +240,18 @@ theorem aklv_two_block_exterior_data {L q a s : ℕ}
       (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
   exact ⟨hl, hr, fun eL eR ↦ ⟨hcenter 0 eL, hcenter 2 eR⟩⟩
 
-/-- Lower bounds for the three reference sums remain lower bounds for the enlarged
-regions, by positivity of the added bonds. AKLV, arXiv:1301.1162v1, Section 6.1,
-normalization at lines 901–925 and the two exterior truncations after equation (5). -/
-theorem aklv_normalization_le_two_block_regions {L q a s : ℕ}
-    (hs : 3 ≤ s)
+/-- Lower bounds for the three reference sums remain lower bounds for the regions of any two cuts
+`a + 1 ≤ l ≤ a + 3` and `a + s - 2 ≤ r ≤ a + s`, by positivity of the added bonds. The cuts
+`a + 1`, `a + s` give the reference arrangement, for every window width, and the cuts `a + 2`,
+`a + s - 1` the enlarged regions. AKLV, arXiv:1301.1162v1, Section 6.1, normalization at lines
+901–925 and the two exterior truncations after equation (5). -/
+theorem aklv_normalization_le_regions {L q a s l r : ℕ}
+    (hl : a + 1 ≤ l) (hl3 : l ≤ a + 3) (hr2 : a + s ≤ r + 2) (hr : r ≤ a + s)
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (e : Fin 3 → ℝ)
     (he : ∀ j, (aklvNormalizationHamiltonians a s Φ j -
       (e j : ℂ) • 1).PosSemidef) :
-    ∀ j, (e j : ℂ) • 1 ≤ ManyBody.BondInteraction.threeRegionHamiltonians
-      (a + 2) (a + s - 1) Φ j := by
-  intro j
-  apply (Matrix.le_iff.mpr (he j)).trans
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · intro i hi
-    have hi' := (Finset.mem_filter.mp hi).2
-    apply Finset.mem_filter.mpr
-    refine ⟨Finset.mem_univ i, ?_⟩
-    clear he
-    fin_cases j <;> dsimp [aklvNormalizationEndpoints] at hi' ⊢ <;> omega
-  · intro i _ _
-    exact h0 i
-
-/-- The three reference sums are themselves the regional sums for the cuts `a+1`
-and `a+s`, except that the empty or nonempty middle reference sum lies inside the
-whole window. Their lower bounds are therefore lower bounds for this reference
-arrangement, for every window width. AKLV, arXiv:1301.1162v1, Section 6.1,
-normalization at lines 901–925. -/
-theorem aklv_normalization_le_reference_regions {L q a s : ℕ}
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (e : Fin 3 → ℝ)
-    (he : ∀ j, (aklvNormalizationHamiltonians a s Φ j -
-      (e j : ℂ) • 1).PosSemidef) :
-    ∀ j, (e j : ℂ) • 1 ≤ ManyBody.BondInteraction.threeRegionHamiltonians (a + 1) (a + s) Φ j := by
+    ∀ j, (e j : ℂ) • 1 ≤ ManyBody.BondInteraction.threeRegionHamiltonians l r Φ j := by
   intro j
   apply (Matrix.le_iff.mpr (he j)).trans
   apply Finset.sum_le_sum_of_subset_of_nonneg
@@ -372,7 +350,7 @@ theorem exists_aklv_normalized_two_block_residual {L q a s : ℕ} (hq : 0 < q)
               (H - B Finset.univ)).domRestrict G)‖ ≤
                 (64 * Real.exp (3 / 4)) * Real.exp (-(t - η) / 8) :=
   exists_aklv_normalized_cut_residual hq (by omega) ha (by omega) (by omega) Φ h0 h1
-    (fun e he ↦ aklv_normalization_le_two_block_regions hs Φ h0 e he)
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 open Classical in
 /-- The same normalization and exponential residual for the reference arrangement,
@@ -404,7 +382,7 @@ theorem exists_aklv_normalized_reference_residual {L q a s : ℕ} (hq : 0 < q)
               (H - B Finset.univ)).domRestrict G)‖ ≤
                 (64 * Real.exp (3 / 4)) * Real.exp (-(t - η) / 8) :=
   exists_aklv_normalized_cut_residual hq hs ha (by omega) (by omega) Φ h0 h1
-    (fun e he ↦ aklv_normalization_le_reference_regions Φ h0 e he)
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 end TNLean.MPS.AreaLaw
 
@@ -686,7 +664,8 @@ theorem aklv_clipped_hamiltonian_posSemidef_norm_le {L q a s : ℕ}
     i.val + 1 ∈ ({a + 2, a + s - 1} : Finset ℕ))
   have hC (j : Fin 3) : (C j).PosSemidef :=
     Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i _ ↦ h0 i)
-  have heC := aklv_normalization_le_two_block_regions hs Φ h0 e he
+  have heC := aklv_normalization_le_regions (l := a + 2) (r := a + s - 1)
+    (by omega) (by omega) (by omega) (by omega) Φ h0 e he
   have hcenter := (Matrix.centered_partially_clipped_sum_posSemidef_and_mulVec_eq_zero
     C e t ({0, 2} : Finset (Fin 3)) (fun j ↦ (hC j).isHermitian) heC
     0 (fun j ↦ by simp) ht).1

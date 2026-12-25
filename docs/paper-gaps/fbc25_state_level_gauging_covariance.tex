@@ -10,16 +10,16 @@
 
 \title{Defect Covariance in State-Level Gauging}
 \author{}
-\date{2026-12-02}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
-The modified fusion operators are constructed from given unitary right-fusion
-operators obeying Eq.~\ref{eq:fbc25_slg_right_fusion}; that a block-injective
-MPS invariant under a matrix product unitary representation admits such
-operators, with unit-modulus $L$-symbols, is not proved.
+Locally orthogonal injective blocks permuted by a matrix product unitary
+representation have defect tensors and unitary right-fusion operators obeying
+Eq.~\ref{eq:fbc25_slg_right_fusion} with unit-modulus $L$-symbols, and hence
+the modified fusion operators of the source.
 
 \section{Source statement}
 
@@ -62,7 +62,7 @@ Let $G$ act on a finite set $X$, and suppose given
 \end{enumerate}
 These data are the fields of
 \leanid{MPOTensor.LocallyOrthogonalDefectSystem} in
-\doclink{TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance}.
+\doclink{TNLean/MPS/MPU/Gauging/ConcreteDefectGaugingCovariance}.
 
 \paragraph{Modified fusion operators.}
 Local orthogonality and injectivity of $x\mapsto abx$ make
@@ -111,16 +111,63 @@ gauge-invariant subspace has dimension at least one
 (\leanid{MPOTensor.LocallyOrthogonalDefectSystem.exists_modifiedGaussLaw_fixing_gaugedMPS},
 \leanid{MPOTensor.LocallyOrthogonalDefectSystem.one_le_finrank_gaugeInvariantSubspace_of_originalMPS_ne_zero}).
 
-\section{What is missing}
+\section{Construction of the data}
 
-It remains to construct, from a simple injective matrix product unitary
-representation and injective blocks permuted by it, the defect matrices
-$M(g,i)$ and unitary operators $\lambda^R_{g,h}$ satisfying
-Eq.~\ref{eq:fbc25_slg_right_fusion} with $L^x_{g,h}\in\mathrm U(1)$. This is
-the part of Proposition~\paperref{fbc25}{prop:unitarity_and_gauges} that the
-source uses in the lemma. For the CZX example the defect vectors and fusion
-operators are explicit; see
-\path{docs/paper-gaps/fbc25_czx_defect_domains.tex}.
+Let $g\mapsto\mathcal U_g$ be a representation of a finite group by simple
+injective matrix product unitaries in canonical form~II, and let the injective
+blocks satisfy $U_g^{(N)}\ket{V^{(N)}(A_x)}=\ket{V^{(N)}(A_{gx})}$ for all
+$N\geq1$. Write $\mathcal U_g^{ij}=\sum_s y_s^j x_s^i$ for the source
+factorization, $w_{(i,t),(s,j)}=x_s^iy_t^j$ for the unitary movement gate, and
+$V_{g,x}$ for the left action tensor, which maps the bond of
+$\mathcal U_gA_x$ to that of $A_{gx}$. The defect tensor is
+\begin{align}
+    g[x]^s & =V_{g,x}\sum_j y_s^{j}\otimes A_x^j .
+    \label{eq:fbc25_slg_defect_tensor}
+\end{align}
+
+\paragraph{Fusion without blocking.}
+The source blocks sites until the action and fusion tensors intertwine letters
+exactly. Blocking is not needed. Put $C^s=\sum_jy_s^j\otimes A_x^j$. Then
+\begin{align}
+    (\mathcal U_gA_x)^i\,C^t & =\sum_{s,j}w_{(i,t),(s,j)}\,C^sA_x^j .
+    \label{eq:fbc25_slg_movement}
+\end{align}
+As $w$ is unitary, $C^sA_x^j$ is a combination of the matrices
+$(\mathcal U_gA_x)^iC^t$. If $M(\mathcal U_gA_x)^{\mathbf w}=0$ for all words of
+one length, iteration and injectivity of $A_x$ give $MC^s=0$. Identities valid
+in front of long words therefore hold in front of $C^s$; in particular
+$V_{g,x}(\mathcal U_gA_x)^iC^s=A_{gx}^i\,g[x]^s$. The $L$-symbol compares the
+two reductions of $\mathcal U_g\mathcal U_hA_x$ onto $A_{ghx}$ in front of long
+words, and the same argument yields the exact identity
+\begin{align}
+    \sum_{s,t}(\lambda^R_{g,h})_{(k,r),(s,t)}\,g[hx]^s\,h[x]^t
+     & =L^x_{g,h}\,A_{ghx}^k\,gh[x]^r .
+    \label{eq:fbc25_slg_exact_fusion}
+\end{align}
+
+\paragraph{Unit modulus.}
+Let $\mathcal E_x(Y)=\sum_iA_x^iY(A_x^i)^\dagger$, and let $\rho_x>0$ satisfy
+$\mathcal E_x(\rho_x)=r_x\rho_x$ with $r_x>0$. By
+Eq.~\ref{eq:fbc25_slg_movement} and unitarity of $w$, the nonzero positive
+matrix $\sum_sg[x]^s\rho_xg[x]^{s\dagger}$ is an eigenvector of
+$\mathcal E_{gx}$ for the eigenvalue $r_x$. Hence $r_{gx}=r_x$ and the matrix is
+a positive multiple of $\rho_{gx}$. Rescaling $V_{g,x}$ makes it equal to
+$r_x\rho_{gx}$. Conjugating $\rho_x$ by the two sides of
+Eq.~\ref{eq:fbc25_slg_exact_fusion} and summing over $(k,r)$ gives
+$r_x^2\rho_{ghx}=\lvert L^x_{g,h}\rvert^2r_x^2\rho_{ghx}$, because
+$\lambda^R_{g,h}$ is unitary. Therefore $\lvert L^x_{g,h}\rvert=1$.
+
+\paragraph{The identity defect.}
+Since $\lambda^R_{e,e}=\Id$, Eq.~\ref{eq:fbc25_slg_exact_fusion} for $g=h=e$
+reads $(e[x]^k-L^x_{e,e}A_x^k)\,e[x]^r=0$ for all $r$. Multiplying by
+$\rho_xe[x]^{r\dagger}$, summing over $r$ and cancelling the invertible matrix
+$r_x\rho_x$ gives $e[x]=L^x_{e,e}A_x$, and a last rescaling of $V_{e,x}$ gives
+$e[x]=A_x$.
+
+The block matrices $M(g,i)$ with entries $g[x]^i$ thus satisfy all the
+conditions listed above
+(\leanid{MPOTensor.GroupFamily.IsRepresentation.exists_locallyOrthogonalDefectSystem},
+\doclink{TNLean/MPS/MPU/Gauging/DefectTensor}).
 
 \bibliographystyle{alpha}
 \bibliography{references}

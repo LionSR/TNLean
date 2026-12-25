@@ -7,7 +7,7 @@ module
 
 public import QICLean.Algebra.Module.CommonFixedSubmodule
 public import QICLean.Representation.UnitaryCompletionClass
-public import TNLean.MPS.MPDO.GaussProjectorPlacement
+public import TNLean.MPS.MPU.Gauging.GaussProjectorPlacement
 
 /-!
 # The gauge-invariant subspace of a completion and its universal vector
@@ -39,7 +39,9 @@ abstract invariance step assuming `HasDefectSupport` and
 `HasPrescribedDefectCovariance`. The concrete derivation of both hypotheses
 from locally orthogonal MPS blocks and the modified fusion lemma (FBC25,
 lines 4215--4335) is formalized by `MPOTensor.LocallyOrthogonalDefectSystem`
-in `TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean`, resolving
+in `TNLean/MPS/MPU/Gauging/ConcreteDefectGaugingCovariance.lean`, and such a system is
+constructed from a matrix product unitary representation in
+`TNLean/MPS/MPU/Gauging/DefectTensor.lean`; see
 `docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
 
 Commutativity of the placed projectors on neighbouring windows, a spectral

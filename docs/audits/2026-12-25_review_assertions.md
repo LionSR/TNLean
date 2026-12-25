@@ -114,7 +114,8 @@ square lattice on a torus and is counted as proved in that form.
 - [1632] The simplified \(P_{h,\alpha}\) is not central; it agrees with the first one only after
   contraction with the PEPS.
 - [1701] Rule 2 has to say "confined", not "condensed": with \(e\) condensed in the toric code, \(m\)
-  is confined.
+  is confined (`cpgsv21_anyon_condensation_rule.tex`,
+  `TNLean.PEPS.AbelianAnyon.notMem_unconfined_iff`).
 - [1703] The references to the two pulling-through equations are exchanged.
 - [1817] The period of an irreducible map need not divide \(D\): the chain \(0\leftrightarrow\{1,2\}\)
   has \(D=3\) and period 2 (`cpgsv21_period_divides_bond_dimension.tex`,
@@ -147,10 +148,16 @@ algebras (s); [525] MERA with disentanglers in every layer are defined; their ef
 (s); [561, 603] dependence of the Gibbs operator on \(\beta\); [572] Rényi index below 1 (s); [606,
 609] other approximation theorems; [612] degenerate infinite chains (s).
 
-**644–1069.** [817, 834] boundary states of operator-injective PEPS; [876] zero correlation length
-with the ground-space projector (s); [918] circuits and gapped paths, one direction (s); [1007]
-trees and MERA by unitaries (s); [1020] iterated quantum-double circuit (s); [1048] infinitely
-divisible channels, one direction.
+**644–1069.** [817, 834] boundary states of operator-injective PEPS; [918] circuits and gapped
+paths, one direction (s); [1007] trees and MERA by unitaries (s); [1020] iterated quantum-double
+circuit (s); [1048] infinitely divisible channels, one direction. Proved after the table was made:
+[876] zero correlation length with the ground-space projector for commuting terms,
+`ManyBody.Interaction.dotProduct_mul_mulVec_eq_of_commute` and
+`MPSTensor.IsCommutingParentHam.dotProduct_mul_mulVec_eq` ✓; [1020] \(\langle AB\rangle=\langle
+A\rangle\langle B\rangle\) in the ground states of commuting terms if \(PAP=zP\),
+`ManyBody.Interaction.dotProduct_mul_mulVec_eq_mul_of_commute` ✓, which covers the models of the
+source only where this condition is known: the quantum doubles
+(`TNLean.PEPS.exists_compression_quantumDoubleKInteraction`), not the string nets.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
 chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed,
@@ -171,10 +178,13 @@ Hamiltonians; [1563, 1581, 1582, 1591] operators beyond groups; [1695] stability
 the \(N\) fixed points away from the fixed point of the quantum double.
 
 **1710–2320.** Besides the numbered statements: [1964] spatial symmetries of normal PEPS on a torus
-(s); [2100] deformations of a general unique ground state (s); [2190] clustering on general graphs
-(s); [2256] stability of isometric PEPS (s); [2287] uncle Hamiltonians, all lengths (s). Proved after
-the table was made: [2196] Knabe's bound for an arbitrary projection,
-`ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor` ✓.
+(s); [2190] clustering on general graphs (s); [2256] stability of isometric PEPS (s); [2287] uncle
+Hamiltonians, all lengths (s). Proved after the table was made: [2196] Knabe's bound for an
+arbitrary projection,
+`ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor` ✓; [2100] injective
+images of a general unique ground state, `TNLean.PEPS.ker_hamiltonian_ofPlace_eq_span_piKronecker`
+✓, with semi-injective PEPS as a case,
+`TNLean.PEPS.ker_hamiltonian_ofPlace_plaquetteProduct_eq_span` ✓.
 
 **2321–2630.** [2540] the correlation formula is a definition; [2609] the shift and time-dependent
 evolutions (s) ✓; [2615] string-net tensors with multiplicities.
@@ -186,12 +196,12 @@ The three groups say what separates the Lean statement from the one of the sourc
 **The existing lemmas suffice; the statement has to be changed or assembled.** None are left. The
 entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
-**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 475, 525, 572, 612, 876, 1007,
-1020 (circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643,
-1652, 1666 (groups), 2042, 2100, 2190, 2256, 2287, 2609], [1964] for spatial symmetries, and [918]
-from a circuit to a path. Long ones: [240, 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322,
-1348, 1354, 1453, 1458, 1474, 1488, 1543, 1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from
-a path to a circuit. The gap in [1458] is an open problem, `docs/open_problems.md`.
+**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 475, 525, 572, 612, 1007, 1020
+(circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643,
+1652, 1666 (groups), 2042, 2190, 2256, 2287, 2609], [1964] for spatial symmetries, and [918] from a
+circuit to a path. Long ones: [240, 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348,
+1354, 1453, 1458, 1474, 1488, 1543, 1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from a
+path to a circuit. The gap in [1458] is an open problem, `docs/open_problems.md`.
 
 **A convention of the library.** [300] In the definition by fiducial states the pairing of the bonds
 is part of the network and not of the state. [2540] The correlation formula of a Gaussian state is
@@ -220,10 +230,14 @@ categories, tube algebra; [1393] the XY model (s) and criticality; [1419] MERA.
 (s; the tensor powers of the bond matrices are `TNLean.projectiveTensorPower`); [1451] universality
 of measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 1511, 1523, 1526]
 bimodule, graded and Majorana tensors, order parameters; [1534, 1540, 1541] decay, edge modes and
-obstructions for chiral states; [1597] the entanglement of the states of the central idempotents of
-a group (s); [1659, 1664] topological spin and the fermion (s); [1666, 1689] fusion of anyons,
-equivalences of models (partly s); [1699] confinement (s); [1701, 1703] the rules of anyon
-condensation, and all SET phases from condensation.
+obstructions for chiral states; [1597] that the sector of a torus state can be measured in either
+of two cylinders (s; given this, the states of definite sector have minimal entanglement,
+`TNLean.sum_mul_vonNeumannEntropy_le_superposition`,
+`cpgsv21_minimally_entangled_states.tex`); [1659, 1664] topological spin and the fermion
+(s); [1666, 1689] fusion of anyons, equivalences of models (partly s); [1699] confinement (s);
+[1701] the rules of anyon condensation beyond abelian groups (for abelian groups
+`TNLean.PEPS.AbelianAnyon.restrict_eq_iff` and the results beside it); [1703] all SET phases from
+condensation.
 
 **1710–2320.** [1939] quantum Wielandt bound in two dimensions; [1966] semi-injective PEPS and
 operator intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS,
