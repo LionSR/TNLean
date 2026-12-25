@@ -92,3 +92,56 @@ Left alone:
 
 `Inhomogeneous/InhomogeneousLongRangeTree.lean` constructs the same legs on registers as
 `exists_injective_cfg_last_eq_zero`; it can use that lemma when the module is next changed.
+
+## Normal, Polar and Correlations
+
+Every proof of at least 30 lines in `Normal/`, `Polar/` and `Correlations/` was read.
+
+Shorter arguments:
+- `exists_approximationError_le_polynomial_of_uniformBlocks` (`Normal/AllLengthPolynomialAccuracy.lean`)
+  is the case `γ = 1/2` of `exists_approximationError_le_polynomial_of_rate`.
+- `exists_isPreparedInDepth_allLengthPolynomialState` loses two facts it never used.
+- In `mixedPolarFullInputCounterexample_spec` and the basis products of
+  `Polar/MixedSequentialSupport.lean`, identical cases are handled once.
+- `exists_norm_sub_inner_smul_sq_le_mpv` (`Correlations/BlockVariance.lean`) no longer restates the
+  covariance; unification already gives it.
+- A nonzero eigenvalue of `E - |σ⟩⟨1|`, for a trace-preserving `E`, is an eigenvalue of `E`. This is
+  now one lemma, `trace_eq_zero_and_eq_smul_of_sub_fixedPointProj_eq_smul`, in
+  `CanonicalForm/FixedPointApproximation/PositivePartRate.lean`. It serves:
+  - the second bound of `norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj`, which now splits
+    on `z = 0` instead of on `tr X = 0`;
+  - `transfer_eigenvalue_of_complement_ne_zero` (`Correlations/PhysicalObservableGauge.lean`).
+
+  QICLean's `compl_eigenvalue_norm_lt_one_of_primitive` (`Channel/Peripheral/Spectrum/Spectrum.lean`)
+  proves the same step and can use the lemma once it moves to QICLean at the next version update.
+
+Shorter writing:
+- Mathlib lemmas in place of computations:
+  - `Complex.re_eq_norm` and `Complex.eq_re_of_ofReal_le` in
+    `exists_norm_trace_prod_transferMatrix_sub_one_le_sq`;
+  - `Matrix.injective_pair_iff_ne` in `exists_hermitian_vector_functional_compl_pow`;
+  - `mul_left_eq_self₀` in `trace_eq_zero_of_transferMap_eq_smul`.
+- `calc` chains closed by `linarith`, `nlinarith`, `linear_combination` or a `rw` chain:
+  - `exists_mul_log_le_of_infidelity_le_one_half_of_isNormal`;
+  - `exists_mpvState_ne_zero_of_le`;
+  - the gate count of `exists_blockUnitary_of_equiv_mul`;
+  - `exists_decayingCorrelations`;
+  - the isometry in `Polar/MixedSequentialFactorization.lean`.
+- Shorter `simp` calls in `Correlations/SimpleDominantCorrelationExpansion.lean`.
+- Elaboration times do not change: `Polar/BlockGateUnitary.lean` goes from 3.0 s to 2.7 s and
+  `SimpleDominantCorrelationExpansion` from 4.3 s to 4.5 s.
+
+Kept:
+- The `calc` of `exists_depth_isTheta_log`: it shows the chain
+  `T ≤ c₀ log(N/ε) ≤ |c₀| log(N/ε) ≤ |c₀| (1 + log ε⁻¹ / log 2) log N`.
+
+Left alone:
+- `jordanCounterexampleTensor_spectrum`, the uniqueness of the fixed pair, the generalized
+  eigenspaces, and the binomial and Jordan expansions: already compact. One three-line step repeats,
+  too short for a lemma.
+- `Polar/CompatibleSeedCircuitEquivalence.lean`: its `change` unfolds a local definition.
+- `polynomialBlockLength_bounds`: `linarith` needs its `change`.
+- `IsometricPolarMerge` and `BondEmbedding`: already short.
+- The private `isIsometry_of_mul_isIsometry` (`AreaLaw/LocalSolution/DegeneratePhysicalHierarchyTTN.lean`)
+  would save three lines in `MixedSequentialFactorization` if made public. Not worth a change to
+  another module.
