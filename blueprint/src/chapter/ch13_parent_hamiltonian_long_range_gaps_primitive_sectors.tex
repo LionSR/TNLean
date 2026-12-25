@@ -1502,6 +1502,28 @@
     Evaluation on consecutive intervals is the insertion expectation.
 \end{proof}
 
+\begin{theorem}[Normal tensors with the same state]
+    \label{thm:same_state_gauge}
+    \lean{MPSTensor.exists_unitGaugePhaseEquiv_of_quasiLocalExpectation_eq,
+        MPSTensor.exists_gaugePhaseEquiv_of_groundSpace_eq}
+    \leanok
+    Let $A$ and $B$ be normal tensors with $\sum_iA^{i\dagger}A^i=\Id$ and
+    $\sum_iB^{i\dagger}B^i=\Id$. If their positive definite invariant matrices give the same state of
+    the infinite chain, then the bond dimensions agree and $B^i=\zeta XA^iX^{-1}$ for all $i$ with an
+    invertible $X$ and $|\zeta|=1$. A relation of this kind with some $\zeta\ne0$ also holds for all
+    normal tensors with $\mathcal G_k(A)=\mathcal G_k(B)$ for one $k>L$, if $A$ is injective on
+    $L\ge1$ sites.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:local_mps_density_support,thm:chain_ground_space_eq_mpv_normal,
+        thm:normal_frequently_proportional_gauge_phase}
+    The range of the density matrix of the state on $k$ sites is $\mathcal G_k(A)$ and also
+    $\mathcal G_k(B)$. Let these spaces agree for one $k>L$. On every ring of $N\ge k$ sites the
+    vectors with all windows of $k$ sites in this space are the multiples of the vector of $A$, and
+    the vector of $B$ is one of them. By the fundamental theorem $A$ and $B$ are related by a gauge
+    and a scalar $\zeta$, and the normalization of both tensors gives $|\zeta|=1$.
+\end{proof}
+
 \begin{lemma}[Transposed matrices and reflected vectors]
     \label{thm:mpv_transpose_reflection}
     \lean{MPSTensor.mpv_transpose_apply, MPSTensor.isNormal_transpose,
@@ -1535,13 +1557,11 @@
     \cite{gap:nachtergaele96_reflection_criterion}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:mpv_transpose_reflection,thm:local_mps_density_support,
-        thm:chain_ground_space_eq_mpv_normal,thm:normal_frequently_proportional_gauge_phase,
-        thm:index_path}
+    \uses{thm:mpv_transpose_reflection,thm:same_state_gauge,thm:local_mps_density_support,
+        thm:normal_frequently_proportional_gauge_phase,thm:index_path}
     Let $\omega$ be invariant. The range of its density matrix on $k$ sites is the ground space
     $\mathcal G_k(A)$, so $\mathcal G_k(A)$ is invariant under reflection and equals
-    $\mathcal G_k(A^{\mathsf T})$. The two tensors have the same parent Hamiltonian, and its ground
-    state on a long ring is unique, so the reflected vector is a multiple of the vector of $A$. Hence
+    $\mathcal G_k(A^{\mathsf T})$. By Theorem~\ref{thm:same_state_gauge}
     $(A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX$ with a scalar $\varepsilon$. Transposing and inserting
     the relation shows that $\varepsilon^2A^i$ and $A^i$ are related by a gauge, so $\varepsilon^2=1$.
 

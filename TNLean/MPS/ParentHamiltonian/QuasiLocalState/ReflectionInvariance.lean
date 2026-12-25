@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 import QICLean.Kraus.Word
@@ -65,21 +65,15 @@ theorem isNormal_transpose {A : MPTensor α (Fin D)} (hA : Kraus.IsNormal A) :
   rw [Kraus.evalWord_transpose]
   simpa using Kraus.evalWord_mem_wordSpan (fun i ↦ (A i)ᵀ) (List.ofFn σ).reverse
 
-/-- **Reflection-invariant normal tensors.** Suppose that for infinitely many lengths of the ring
-the reflected matrix product vector of a normal tensor `A` is a multiple of the vector itself. Then
-`(A i)ᵀ = ε X⁻¹ (A i) X` with an invertible matrix `X` and `ε = 1` or `ε = -1`.
-Source: arXiv:cond-mat/9410110, lines 2334--2368, corrected. -/
-theorem exists_transpose_eq_of_frequently_reflection [Finite α] [NeZero D] {A : MPTensor α (Fin D)}
-    (hA : Kraus.IsNormal A)
-    (h : ∃ᶠ N in atTop, ∃ c : ℂ, ∀ σ : Fin N → α, mpv A (σ ∘ Fin.rev) = c * mpv A σ) :
+/-- If the transposed matrices of a normal tensor are related to the tensor by a gauge and a scalar,
+then the scalar is `1` or `-1`, because two transpositions give its square. -/
+private theorem exists_transpose_eq_of_gaugePhaseEquiv [NeZero D] {A : MPTensor α (Fin D)}
+    (hA : Kraus.IsNormal A) (h : GaugePhaseEquiv A fun i ↦ (A i)ᵀ) :
     ∃ (X : GL (Fin D) ℂ) (ε : ℂ), (ε = 1 ∨ ε = -1) ∧
       ∀ i, (A i)ᵀ = ε • (X⁻¹.val * A i * X.val) := by
-  obtain ⟨_, X, ζ, -, hX⟩ := exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul hA
-    (isNormal_transpose hA) (h.mono fun N ⟨c, hc⟩ ↦ ⟨c, fun σ ↦ by
-      rw [mpv_transpose_apply, hc]⟩)
-  simp only [cast_eq] at hX
+  obtain ⟨X, ζ, -, hX⟩ := h
+  replace hX (i) : (A i)ᵀ = ζ • (X.val * A i * X⁻¹.val) := hX i
   refine ⟨X⁻¹, ζ, ?_, fun i ↦ by rw [inv_inv]; exact hX i⟩
-  -- applying the reflection twice gives the square of the scalar
   let W : GL (Fin D) ℂ := ⟨X.valᵀ, X⁻¹.valᵀ, by simp [← Matrix.transpose_mul],
     by simp [← Matrix.transpose_mul]⟩
   have h1 := (gauge_phase_unique_of_isNormal hA (X := 1) (Y := (W⁻¹ * X)⁻¹) (c := ζ * ζ)
@@ -93,6 +87,19 @@ theorem exists_transpose_eq_of_frequently_reflection [Finite α] [NeZero D] {A :
       simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, Matrix.mul_assoc]
       rfl).1
   exact mul_self_eq_one_iff.mp h1
+
+/-- **Reflection-invariant normal tensors.** Suppose that for infinitely many lengths of the ring
+the reflected matrix product vector of a normal tensor `A` is a multiple of the vector itself. Then
+`(A i)ᵀ = ε X⁻¹ (A i) X` with an invertible matrix `X` and `ε = 1` or `ε = -1`.
+Source: arXiv:cond-mat/9410110, lines 2334--2368, corrected. -/
+theorem exists_transpose_eq_of_frequently_reflection [Finite α] [NeZero D] {A : MPTensor α (Fin D)}
+    (hA : Kraus.IsNormal A)
+    (h : ∃ᶠ N in atTop, ∃ c : ℂ, ∀ σ : Fin N → α, mpv A (σ ∘ Fin.rev) = c * mpv A σ) :
+    ∃ (X : GL (Fin D) ℂ) (ε : ℂ), (ε = 1 ∨ ε = -1) ∧
+      ∀ i, (A i)ᵀ = ε • (X⁻¹.val * A i * X.val) :=
+  have ⟨_, hG⟩ := exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul hA (isNormal_transpose hA)
+    (h.mono fun N ⟨c, hc⟩ ↦ ⟨c, fun σ ↦ by rw [mpv_transpose_apply, hc]⟩)
+  exists_transpose_eq_of_gaugePhaseEquiv hA hG
 
 /-- Conversely, matrices with `(A i)ᵀ = ε X⁻¹ (A i) X` give on every ring of `N` sites a vector that
 the reflection multiplies by `ε ^ N`. Source: arXiv:cond-mat/9410110, lines 2334--2368. -/
@@ -177,16 +184,10 @@ theorem quasiLocalExpectation_reflection_iff [Fintype α] [DecidableEq α] [None
       rw [mem_groundSpace_transpose_iff]
       refine ⟨fun hψ ↦ ?_, hle⟩
       simpa [Function.comp_def] using hle hψ
-    obtain ⟨L, hL, hinj⟩ := hA
-    refine exists_transpose_eq_of_frequently_reflection ⟨L, hL, hinj⟩
-      ((eventually_ge_atTop (L + 1)).mono fun N hN ↦ ?_).frequently
-    have h1 : mpv (fun i ↦ (A i)ᵀ) ∈ chainGroundSpace (fun i ↦ (A i)ᵀ) (L + 1) N :=
-      mpv_mem_chainGroundSpace _ _ _ hN
-    rw [chainGroundSpace_eq_of_groundSpace_eq (hG _),
-      chainGroundSpace_eq_mpvSubmodule_normal hinj hL (Nat.lt_succ_self L) hN, mpvSubmodule,
-      Submodule.mem_span_singleton] at h1
-    obtain ⟨c, hc⟩ := h1
-    exact ⟨c, fun σ ↦ by rw [← mpv_transpose_apply, ← hc]; rfl⟩
+    obtain ⟨L, hL, hinj⟩ := id hA
+    obtain ⟨_, hGPE⟩ := exists_gaugePhaseEquiv_of_groundSpace_eq hL hinj (isNormal_transpose hA)
+      (Nat.lt_succ_self L) (hG _).symm
+    exact exists_transpose_eq_of_gaugePhaseEquiv hA hGPE
   · rintro ⟨X, ε, hε, hX⟩ - k Y
     have hXi' : X.val * X⁻¹.val = 1 := Units.mul_inv X
     obtain ⟨η, hη, hXη⟩ : ∃ η : ℂ, star η * η = 1 ∧ X.valᵀ = η • X.val := by
