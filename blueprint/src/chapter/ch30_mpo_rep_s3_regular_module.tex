@@ -9,6 +9,13 @@ represent $\mathrm{Rep}(S_3)$ on it. The operator of the two-dimensional
 representation has no inverse and maps blocks of one bond dimension to blocks
 of another.
 
+\begin{tntensors}
+    \tndeclare{O_a}{mpo, orange, bond[orange]}
+    \tndeclare{A_x,A_y}{mps, gray}
+    \tndeclare{W}{fuse, violet, left_1[orange]}
+    \tndeclare{V}{split, violet, right_1[orange]}
+\end{tntensors}
+
 \begin{definition}[Regular-module data]
     \label{def:mpo_joint_rep_s3_regular_data}
     \leanok
@@ -55,7 +62,11 @@ of another.
     The table $N$ is a fusion ring with unit $1$ in which every label is its
     own dual. The operators $O_a$ fuse exactly with multiplicities $N_{ab}^c$
     and act exactly on the blocks $A_x$ with the same multiplicities, in both
-    cases through the isometries $W_{a,b}^c$. Every periodic operator is
+    cases through the isometries $W_{a,b}^c$:
+    \begin{tnmath}
+        \[ \tn{ O_a : up=i \\ A_x } = \sum_{y:\,N_{a,x}^y=1}\; \tn{ W_{a,x}^y & A_y : mid, up=i & V_{a,x}^y \\ & & }, \]
+    \end{tnmath}
+    with the three terms $y=0,1,2$ for $a=x=1$. Every periodic operator is
     self-adjoint. The isometries satisfy the $F$-move for the $F$-symbols that
     they define.
 \end{lemma}
@@ -81,10 +92,12 @@ of another.
     \uses{def:mpo_joint_rep_s3_regular_data,def:glm_boundary_fusion_f_matrix}
     The product state $\ket{e\cdots e}$ has a normal tensor of bond dimension
     one, and on every closed chain
-    \begin{align}
-        O_a\ket{e\cdots e} & =d_a\ket{e\cdots e},\qquad (d_a)=(1,2,1).
-        \label{eq:mpo_rep_s3_product_state}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            O_a\ket{e\cdots e} = \tn[trace]{ O_a : down=e & O_a : down=e & \cdots & O_a : down=e } = d_a\ket{e\cdots e},\qquad (d_a)=(1,2,1).
+            \label{eq:mpo_rep_s3_product_state}
+        \end{equation}
+    \end{tnmath}
     For every choice of exact fusion maps of the operators $O_a$, some
     coefficient of $F_{\sigma\sigma\sigma}^{\sigma}$ differs from one.
     Hence Theorem~\ref{thm:glm_single_block_obstruction} fails without the

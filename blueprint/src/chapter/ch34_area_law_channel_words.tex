@@ -14,6 +14,11 @@ full spectator root channel of $k_i$
 $\mathcal H\otimes\mathcal K$ carry the Euclidean operator norm. Write $wi$
 for the word $w$ with $i\in F$ appended on the right.
 
+\begin{tntensors}
+    \tndeclare{G_i}{matrix, blue}
+    \tndeclare{k_i^{1/2}}{matrix, orange}
+    \tndeclare{B}{block, gray, tall=2, left, right}
+\end{tntensors}
 \begin{definition}[Observable after a chronological word]
     \label{def:al_channel_word}
     \uses{def:al_local_root_channel}
@@ -47,8 +52,7 @@ for the word $w$ with $i\in F$ appended on the right.
 \begin{proof}
     \leanok
     \uses{def:al_channel_word}
-    Immediate from Definition~\ref{def:al_channel_word} and
-    (\ref{eq:al_word_composition}).
+    This is (\ref{eq:al_word_composition}).
 \end{proof}
 
 \begin{lemma}[Relabelling chronological words]
@@ -99,8 +103,12 @@ for the word $w$ with $i\in F$ appended on the right.
     \begin{align}
         \label{eq:al_single_ground_vector}
         \mathcal E_i(B)(\Omega\otimes\xi)
-         & =(G_i\otimes\mathbb 1)B(\Omega\otimes\xi).
+         & =(G_i\otimes\mathbb 1)B(\Omega\otimes\xi),
     \end{align}
+    because
+    \begin{tnmath}
+        \[ \tn{ G_i & B & G_i & |\Omega\rangle \\ - & & - & |\xi\rangle } + \tn{ k_i^{1/2} & B & k_i^{1/2} & |\Omega\rangle \\ - & & - & |\xi\rangle } = \tn{ G_i & B & |\Omega\rangle \\ - & & |\xi\rangle }\,. \]
+    \end{tnmath}
     Inducting on $w$ via~(\ref{eq:al_word_empty}), (\ref{eq:al_word_append}),
     and~(\ref{eq:al_single_ground_vector}) yields
     (\ref{eq:al_word_ground_vector}) since $G_iR_w=R_{wi}$.

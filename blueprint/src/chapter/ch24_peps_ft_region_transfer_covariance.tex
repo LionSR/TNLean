@@ -2,6 +2,22 @@
 % Region-transport covariance and torus translation covariance
 %======================================================================
 
+\begin{tntensors}
+    \tndeclare{A,A_u,A_v,A_R,A_S}{mps, gray}
+    \tndeclare{B,B_u,B_v,\widetilde B,\widetilde B_v,\widetilde B_R,\widetilde B_S}{mps, blue}
+    \tndeclare{M,X,Y}{matrix, red}
+    \tndeclare{Z_e,Z_e^{-1}}{matrix, orange}
+    \tndeclare{O}{gate, green}
+    \tndeclare{A_{uv}^c}{mps, gray, up[heavy], left[heavy], right[heavy]}
+    \tndeclare{B_{uv}^c}{mps, blue, up[heavy], left[heavy], right[heavy]}
+    \tndeclare{A'_1}{mps, orange, left[heavy]}
+    \tndeclare{A'_2}{mps, green, right[heavy]}
+    \tndeclare{A'_3}{mps, blue, up[heavy], left[heavy], right[heavy]}
+    % five tensors on a cycle, each with its physical leg, and the chord between 2 and 5
+    \tndefine{\five}[1]{ {#1_{k}} : node, name=q_{k}, (162-72*k:.8)=\sigma_{k} \at (162-72*k:1.7) \for k=1..5 \\
+        \wire q_{k}, q_{mod(k,5)+1} \for k=1..5 }
+\end{tntensors}
+
 \begin{lemma}[Relabelling of the complement-side blocked weight]%
     \label{thm:peps_regionComplementWeight_transport}
     \lean{TNLean.PEPS.regionComplementWeight_transport}
@@ -114,7 +130,15 @@
         T_{a,b}\cdot\sigma,T_{a,b}\cdot\tau\bigr),
         \label{eq:peps_translate_coeff}
     \end{align}
-    where $\widehat{g}(M')=(T_{a,b}^{-1})^*g(T_{a,b}^*M')$.
+    where $\widehat{g}(M')=(T_{a,b}^{-1})^*g(T_{a,b}^*M')$. The hypothesis and the conclusion:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,1)..(3,2) \\ A : site, dot, label=none, gray \for x=1..6, y=1..4 \\ M : dot, label=upright \at (3.5,2) }
+            &= \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,1)..(3,2) \\ B : site, dot, label=none, blue \for x=1..6, y=1..4 \\ g(M) : matrix, dot, label=upright, red \at (3.5,2) } \\
+            \tn[lattice, periodic=xy]{ T_{a,b}(R) : region, orange, inside \on (4,2)..(5,3) \\ A : site, dot, label=none, gray \for x=1..6, y=1..4 \\ M' : dot, label=upright \at (5.5,3) }
+            &= \tn[lattice, periodic=xy]{ T_{a,b}(R) : region, orange, inside \on (4,2)..(5,3) \\ B : site, dot, label=none, blue \for x=1..6, y=1..4 \\ \widehat g(M') : matrix, dot, label=upright, red \at (5.5,3) }
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Combining $A^{T_{a,b}}=A$ and $B^{T_{a,b}}=B$ with
@@ -130,44 +154,11 @@
     Lemma~\ref{thm:peps_twoInjectiveTensorInsertionComparison} is applied to two
     injective regions $R\subset S=R\cup\{v\}$ and their complements. If the region comparisons give
     $A_R=\lambda_R\widetilde B_R$ and
-    $A_S=\lambda_S\widetilde B_S$, the source-paper comparison is
-    % Formula: A_R A_v=A_S\propto\widetilde B_S=\widetilde B_R\widetilde B_v.
-    % Source verdict: Molnar et al., arXiv:1804.04964, page 16, lines
-    %   1544--1570 of paper_normal.tex.  The source labels the tensors at v
-    %   simply by A and \widetilde B.
-    % Ink-to-index map: the horizontal bond in each two-tensor panel is the
-    %   contracted boundary index between R and v.  The upper stubs are free
-    %   physical indices, and the outer horizontal stubs are free virtual
-    %   boundary indices.
-    % Type verdict: the single upper leg of A_S or \widetilde B_S denotes the
-    %   fused physical space H_R\otimes H_v; the source draws that composite
-    %   leg once, while the factored panels expose its H_R and H_v factors.
-    % Contraction audit: the two-tensor panels have one internal virtual
-    %   contraction; the one-tensor panels have none.
-    % Two-tensor boundary signature:
-    %   boundary|virtual-west=1|virtual-east=1|physical-up=2|physical-down=0.
-    % One-tensor boundary signature:
-    %   boundary|virtual-west=1|virtual-east=1|physical-up=1|physical-down=0.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open, physical=up]
-            \tn[label pos=s]{A_R} & \tn[label pos=s]{A}
-        \end{tenkz}
-        \quad$=$\quad
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open, physical=up]
-            \tn[label pos=s]{A_S}
-        \end{tenkz}
-        \quad$\propto$\quad
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open, physical=up]
-            \tn[label pos=s]{\widetilde B_S}
-        \end{tenkz}
-        \quad$=$\quad
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open, physical=up]
-            \tn[label pos=s]{\widetilde B_R} & \tn[label pos=s]{\widetilde B}
-        \end{tenkz}.
-    \end{center}
-    Applying the left inverse given by injectivity of the block
-    $A_R=\lambda_R\widetilde B_R$ gives
+    $A_S=\lambda_S\widetilde B_S$, then
+    \begin{tnmath}
+        \[ \tn{ A_R & A_v } = \tn{ A_S } = \lambda_S\; \tn{ \widetilde B_S } = \lambda_S\; \tn{ \widetilde B_R & \widetilde B_v }\,. \]
+    \end{tnmath}
+    Since the block $A_R=\lambda_R\widetilde B_R$ is injective,
     $A_v=(\lambda_S/\lambda_R)\widetilde B_v$.
 \end{remark}
 
@@ -194,54 +185,11 @@
     regions $\varnothing$ and $\{v\}$ at a site $v$. The edge $e$ is the only one
     between $\{u\}$ and $\{v\}$. The blocks around an edge are those of
     \cite[Section~3]{Molnar2018NormalPEPS}:
-    % Formula (paper_normal.tex:981--1009): choose edge (1,5), set
-    % A'_1=A_5, A'_2=A_1, and block vertices {2,3,4} into A'_3; the resulting
-    % cyclic word is A'_1 A'_2 A'_3 in that order.
-    % Ink-to-index: the left panel has the source five-cycle and chord (2,5),
-    % with singleton endpoint regions A'_1,A'_2 and middle region A'_3.  The
-    % right panel contracts the three induced virtual bonds cyclically.
-    % Contraction and boundary signature: the graph panel has all six virtual
-    % edges contracted and five physical legs, (V,P)=(0,5); blocking groups
-    % those physical factors into three legs on the cyclic word, (0,3).
-    % Source verdict: exact source blocking and cyclic order.  The legacy
-    % catalogue word A'_1,A'_3,A'_2 did not match the source.
-    \begin{center}
-        \tenkzkernel
-        % The five vertices sit at the stations of a circle frame, the
-        % cycle as the ring and the chord as the one extra edge; the three
-        % blocked regions are contours over the station selections.
-        \begin{tenkz}[rows={wire}, cols=5, frame=circle, bonds=none]
-            \tn[at=(1,1), name=blockAone, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{A_1}
-            \tn[at=(1,2), name=blockAtwo, label pos=145,
-                ports={0:virtual, 180:virtual, -72:virtual, 90:physical}]{A_2}
-            \tn[at=(1,3), name=blockAthree, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{A_3}
-            \tn[at=(1,4), name=blockAfour, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{A_4}
-            \tn[at=(1,5), name=blockAfive, label pos=145,
-                ports={0:virtual, 180:virtual, 252:virtual, 90:physical}]{A_5}
-            \tnwire{blockAone.0}{blockAtwo.180}
-            \tnwire[name=blockTwoThree]{blockAtwo.0}{blockAthree.180}
-            \tnwire[name=blockThreeFour]{blockAthree.0}{blockAfour.180}
-            \tnwire{blockAfour.0}{blockAfive.180}
-            \tnwire{blockAfive.0}{blockAone.180}
-            \tnwire{blockAtwo.-72}{blockAfive.252}
-            \tnmark[form=enclosure, species=selected, label pos=90]{blockAone}{$A'_2$}
-            \tnmark[form=enclosure, species=secondary, label pos=90]{blockAfive}{$A'_1$}
-            % The hull of the three stations contains the two wires
-            % between them, so the contour needs only the atoms.
-            % The bearing is read in the tilted hull's own axes; its north
-            % faces the page's lower-right corner here.
-            \tnmark[form=enclosure, species=collar, label pos=n]
-            {{blockAtwo, blockAthree, blockAfour}}{$A'_3$}
-        \end{tenkz}
-        $\quad\rightsquigarrow\quad$
-        \begin{tenkz}[rows={ket}, cols=3, physical=up, boundary=periodic]
-            \tn[label pos=s]{A'_1} & \tn[label pos=s]{A'_2} &
-            \tn[label pos=s]{A'_3}
-        \end{tenkz}
-    \end{center}
+    \begin{tnmath}
+        \[ \tn[let={b(k)=(162-72*k:1.7)}, node[gray]]{ A'_1 : region, orange, above \on q_5 \\ A'_2 : region, green, upright \on q_1 \\
+            A'_3 : region, blue, below \face b(2), b(3), b(4) \\ \five{A} \\ \wire q_2, q_5 }
+            \quad=\quad \tn[trace]{ A'_1 & A'_2 & A'_3 } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regionBlockedTensorInjective_of_isVertexInjective}
@@ -285,10 +233,21 @@
     \uses{thm:peps_injective_normal_pair,thm:fundamentalTheorem_normalPEPS}
     By Lemma~\ref{thm:peps_injective_normal_pair} this is
     Theorem~\ref{thm:fundamentalTheorem_normalPEPS} for the blocks $\{u\}$, $\{v\}$,
-    $V\setminus\{u,v\}$ around each edge. Written out, an operation on the vector
-    at $u$ that realizes a matrix on $e$ for $A$ realizes one for $B$, because the
-    two states agree. This gives an algebra isomorphism of the bond matrices, hence
-    a gauge $Z_e$. With the gauges absorbed, the comparison of $v$ with its
+    $V\setminus\{u,v\}$ around each edge. Written out, with $A_{uv}^c$ and
+    $B_{uv}^c$ the blocks on $V\setminus\{u,v\}$, an operator $O$ on the vector
+    at $u$ that realizes a matrix $X$ on $e$ for $A$ realizes one for $B$, because the
+    two states agree:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ A_u & X & A_v & A_{uv}^c } &= \tn[trace]{ O & & \\ A_u & A_v & A_{uv}^c } \\
+            &= \tn[trace]{ O & & \\ B_u & B_v & B_{uv}^c } = \tn[trace]{ B_u & Y & B_v & B_{uv}^c }
+        \end{align*}
+    \end{tnmath}
+    The map $X\mapsto Y$ is an algebra isomorphism of the bond matrices, hence
+    given by a gauge $Z_e$:
+    \begin{tnmath}
+        \[ \tn{ Y } = \tn{ Z_e & X & Z_e^{-1} } \]
+    \end{tnmath} With the gauges absorbed, the comparison of $v$ with its
     complement gives $A_v=\lambda_v\widetilde B_v$, and since $\prod_v\lambda_v=1$
     and the graph is connected, the scalars are absorbed into the gauges.
 \end{proof}

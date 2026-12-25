@@ -1,4 +1,9 @@
 \section{A common physical middle family for every polynomial}
+\begin{tntensors}
+    \tndeclare{\Pi}{mpo, red}
+    \tndeclare{C}{mpo, blue}
+    \tndeclare{G}{mpo, orange}
+\end{tntensors}
 
 Let the chain have $L$ sites and local space $\C^q$.
 For a region $S$, write $\mathcal C(S)=\{0,\ldots,q-1\}^S$.
@@ -11,10 +16,10 @@ Fix nonnegative integers $a,b,\ell,B,k$ satisfying
     \ell\ge1,\quad q\ge2,\quad k\ge1.
     \label{eq:physical_polynomial_family_hypotheses}
 \end{align}
-Supply full-chain window operators $W^L_r,W^R_r$, $0\le r<2\ell$,
+Let $W^L_r,W^R_r$, $0\le r<2\ell$, be full-chain window operators
 supported on $[a+r,a+r+2)$ and
 $[b+r,b+r+2)$, respectively.
-Set $K=[a+2\ell,b+1)$ and supply a core operator $M$ on $K$ whose paired
+Set $K=[a+2\ell,b+1)$ and let $M$ be a core operator on $K$ whose paired
 representation in increasing site order has an open-boundary matrix product
 representation with internal bond dimensions at most $B$. Let $P_M$ be its
 canonical full-chain placement. Put
@@ -24,20 +29,27 @@ canonical full-chain placement. Put
     \mathcal B & =(B+2)^k.
     \label{eq:physical_polynomial_two_bounds}
 \end{align}
-The count parameter $D$ and the open-boundary bond bound $\mathcal B$
-have distinct roles.
-
-These are supporting polynomial-family results for
-\cite[Proposition~5.7]{Arad2016RigorousRG}.
-The bound $(B+2)^k$ matches what the printed proof of
-\cite[Proposition~5.7]{Arad2016RigorousRG} supports at cuts inside the core.
-The sharp dichotomy proved below resolves the printed bound $B^k$ completely:
-when $B=1$ the common middle family achieves exact open-boundary bond
-dimension $1=1^k$ without the additive $+2$ term, whereas for every $B\ge2$
-the printed bound $B^k$ is refuted by an exponential factor;
+For $\ell=1$, $a=1$, $b=5$ and $L=9$ the regions of these operators, and those
+of the exterior operators $P_L$ and $P_R$
+of~(\ref{eq:physical_polynomial_hamiltonian}), are
+\begin{tnmath}
+    \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..9 \\
+            J : region, blue, label=below \on (3,1)..(7,1) \\
+            P_L : span, label=above \on (1,2)..(2,2) \\
+            W^L_0 : span, label=above \on (2,3)..(3,3) \\
+            W^L_1 : span, label=above \on (3,2)..(4,2) \\
+            P_M : span, label=above \on (4,3)..(6,3) \\
+            W^R_0 : span, label=above \on (6,2)..(7,2) \\
+            W^R_1 : span, label=above \on (7,3)..(8,3) \\
+            P_R : span, label=above \on (8,2)..(9,2) } \]
+\end{tnmath}
+These results are used for
+\cite[Proposition~5.7]{Arad2016RigorousRG}. The bound $(B+2)^k$ is what its printed proof
+supports at cuts inside the core.
+The printed bound $B^k$ holds for $B=1$ and fails by an exponential factor for every
+$B\ge2$;
 see~\cite{gap:alvv16_chebyshev_middle_bond}.
-The interpolation argument requires only spanning, without independence of
-the coefficient operators; see
+The interpolation argument requires only that the coefficient operators span; see
 \cite{gap:aklv13_interpolation_and_word_count}.
 
 \begin{lemma}[The canonical common middle family]
@@ -74,7 +86,7 @@ the coefficient operators; see
     $J$, has an open-boundary matrix product representation with internal
     bond dimensions at most $\mathcal B$.
 
-    All these choices precede the following data. Supply arbitrary full-chain
+    All these choices precede the following data. Take arbitrary full-chain
     operators $P_L,P_R$ supported on $[0,a+1)$ and
     $[b+2\ell,L)$, and put
     \begin{align}
@@ -89,24 +101,22 @@ the coefficient operators; see
         \label{eq:physical_polynomial_canonical_decomposition}
     \end{align}
     The superscript denotes the canonical restriction of a full configuration
-    to $J^c$ and $J$. No self-adjointness, positivity or gap assumption is made.
-    Zero virtual dimension is allowed, and no running-time assertion is made.
+    to $J^c$ and $J$. No self-adjointness, positivity or gap is assumed, and
+    zero virtual dimension is allowed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:common_middle_grid_mpo_family, thm:common_middle_low_frequency_cardinality,
         thm:chain_two_window_family_cardinality}
-    Choose the common scalar recovery points and weights before the operator
+    Fix the scalar recovery points and weights before the operator
     family and the polynomial coefficients. For every crossing position and
-    low-frequency pair, apply the supplied-node middle-family theorem at those
-    points. Take the dependent union of its canonical carriers, retaining each
-    prescribed regional middle operator. The low-frequency estimates bound the
-    number of terms before the final numerical absorption. There are
-    $(k+1)^{4\ell+1}\le(k+1)^{4\ell+3}$ scalar nodes, so the square
-    cardinality estimate gives $|I|\le D^2$, and each member retains its
-    open-boundary bond bound $\mathcal B$.
+    low-frequency pair, apply the middle-family theorem at those
+    points, and take the disjoint union of the families. The number of scalar nodes is
+    $(k+1)^{4\ell+1}\le(k+1)^{4\ell+3}$, so the
+    cardinality estimate gives $|I|\le D^2$, and each member has
+    open-boundary bond at most $\mathcal B$.
 
-    After $P_L,P_R$ and the polynomial coefficients are supplied, scalar
-    recovery expresses the polynomial as a sum of the corresponding
+    Given $P_L,P_R$ and the polynomial coefficients, scalar
+    recovery expresses the polynomial as a sum of
     two-frequency coefficients. Choose their exterior matrices in the common
     family and sum them, giving
     (\ref{eq:physical_polynomial_canonical_decomposition}).
@@ -117,7 +127,7 @@ the coefficient operators; see
     \lean{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin}
     \leanok
     \uses{thm:physical_polynomial_canonical_middle_family}
-    Under the same hypotheses and with the same supplied windows and core
+    Under the same hypotheses and with the same windows and core
     operator, one may choose a nonnegative integer $N\le D^2$ and matrices
     $W_0,\ldots,W_{N-1}$ on $\mathcal C(J)$, each with natural open-boundary
     bond bound $\mathcal B$, before every supported exterior pair and every polynomial
@@ -127,18 +137,15 @@ the coefficient operators; see
         P(H)=\left(\sum_{r=0}^{N-1}M_r\otimes W_r\right)^{\mathrm{phys}}.
         \label{eq:physical_aeval_fin_decomposition}
     \end{align}
-    The zero polynomial is included, with no normalization condition on $P$.
+    The zero polynomial is included.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_polynomial_canonical_middle_family}
-    Enumerate the finite canonical carrier $I$ by $\{0,\ldots,|I|-1\}$, and
-    pull the middle matrices and the later exterior matrices back along this
-    bijection. The cardinality and the open-boundary bond bound are unchanged.
-    Apply
+    Enumerate $I$ by $\{0,\ldots,|I|-1\}$ and
+    apply
     Lemma~\ref{thm:physical_polynomial_canonical_middle_family} with $c_h$
-    equal to the coefficient of $X^h$ in $P$. The finite polynomial-evaluation identity gives
-    $P(H)=\sum_{h=0}^{k}c_hH^h$. It remains valid in the noncommutative matrix
-    algebra because the complex scalar coefficients act centrally.
+    equal to the coefficient of $X^h$ in $P$, since
+    $P(H)=\sum_{h=0}^{k}c_hH^h$.
 \end{proof}
 
 \begin{theorem}[Bond dimension of the exterior factors]
@@ -163,7 +170,17 @@ the coefficient operators; see
     chain outside $J$. The rank of $P(H)$ at a cut crossed by no window term, outside the core,
     is at most $(B'+2)^{k+1}$, because $H$ is there the sum of an operator of rank at most $B'$
     and of one operator on each side. Every other cut outside $J$ is at distance at most $\ell$
-    from such a cut, or from an end of the chain, and moving a cut by $\ell$ sites multiplies the
+    from such a cut, or from an end of the chain,
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..9 \\
+                J : region, blue, label=below \on (3,1)..(7,1) \\
+                P_L : span, label=above \on (1,3)..(2,3) \\
+                W^L_0 : span, label=above \on (2,2)..(3,2) \\
+                W^R_1 : span, label=above \on (7,2)..(8,2) \\
+                P_R : span, label=above \on (8,3)..(9,3) \\
+                c : cut \on (1.5,.4)..(1.5,1.1) \\ c' : cut \on (2.5,.4)..(2.5,1.1) }\qquad(\ell=1), \]
+    \end{tnmath}
+    and moving a cut by $\ell$ sites multiplies the
     rank by at most $q^{2\ell}$.
 \end{proof}
 
@@ -172,11 +189,11 @@ time needed to compute the $M_r$.
 
 \subsection{The sharp bond dichotomy: bond one versus bond at least two}
 
-When the core operator has open-boundary bond dimension one, its action on
-the strict interior $Z=[a+2\ell+1,b)$ is a single-site product operator whose
-powers remain rank one across every interior cut, while fixing configurations
-on the collar $J\setminus Z$ reduces every collar cut to rank at most one.
-This eliminates the additive $+2$ completely at $B=1$.
+When the core operator has bond dimension one, it acts on
+the strict interior $Z=[a+2\ell+1,b)$ as a product of single-site operators, whose
+powers have rank one across every cut, and fixing the configurations
+on the collar $J\setminus Z$ leaves rank at most one at every collar cut. So the
+additive $+2$ disappears.
 
 \begin{theorem}[Exact bond one for a rank-one middle core]
     \label{thm:physical_aeval_fin_middle_family_bond_one}
@@ -224,11 +241,11 @@ This eliminates the additive $+2$ completely at $B=1$.
     open-boundary bond dimension one.
 \end{proof}
 
-By contrast, for every $B\ge2$ the printed middle bond $B^k$ of
+For every $B\ge2$ the printed middle bond $B^k$ of
 \cite[Proposition~5.7]{Arad2016RigorousRG} fails by an exponential factor.
-The counterexample builds a positive semidefinite Ping-Pong core operator
-whose clock and bulk registers record both the exact word of bulk symbols and
-the interleaving positions of two single-site window projections.
+The counterexample is a positive semidefinite core operator
+whose clock and bulk registers record both the word of bulk symbols and
+the positions at which two single-site window projections interleave.
 
 \begin{lemma}[Cone word isolators and the subset-overlap Gram matrix]
     \label{lem:ping_pong_word_algebra}
@@ -294,7 +311,15 @@ the interleaving positions of two single-site window projections.
 \begin{proof}\leanok
     \uses{lem:ping_pong_word_algebra,lem:operator_mpo_open_bond_and_operations}
     Each summand of~(\ref{eq:ping_pong_core_mpo}) is a tensor product of
-    positive semidefinite single-site matrices, so $H_M\succeq0$. At every
+    positive semidefinite single-site matrices, so $H_M\succeq0$. Let the
+    bonds carry the labels $\alpha$, $b$ and $\beta$. The tensors $C$ at the
+    sites of $L$ and $R$ and $G$ at those of $M$ and $M'$ have the entry $A_c$
+    when all their bonds carry the label $c$, and zero otherwise; $\Pi$ has
+    the entry $\ketbra{c}{c}$. With two sites in each of the four blocks,
+    \begin{tnmath}
+        \[ H_M = \tn[left=none, right=none]{ \Pi & C & C : right=none & G : left=none & G & G & G : right=none & C : left=none & C & \Pi \\ : cut \on (5.5,.4)..(5.5,1.6) } , \]
+    \end{tnmath}
+    where the cut is the midpoint $c_{\mathrm{core}}$. At every
     internal cut the factors on the two sides share a single label, $\alpha$,
     $b$ or $\beta$, giving operator Schmidt rank at most $\max(2,B)=B$.
     Conversely, let $k\ge1$ and apply $H_M$ to the product vector

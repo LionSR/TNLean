@@ -14,31 +14,28 @@ on the virtual matrix space, whereas $\tr$ is the trace of a virtual matrix.
         MPSTensor.physicalObservableTransfer_piKronecker_const}
     \leanok
     \uses{def:source_periodic_string_overlap,def:twisted_transfer_map}
-    For every tensor $A$, physical matrix $u$, and length $L$, the normalized
-    full-ring expectation is
-    \begin{align}
-        \langle u^{\otimes L}\rangle_L
-         & =\frac{\operatorname{Tr}(\E_u^L)}{\operatorname{Tr}(\E_A^L)}.
-        \label{eq:periodic_string_trace_ratio}
-    \end{align}
-    Both sides use the zero convention at a vanishing periodic vector.
+    For every tensor $A$, physical matrix $u$, and length $L$,
+    \begin{tnmath}
+        \begin{equation}
+            \langle u^{\otimes L}\rangle_L =\frac{\operatorname{Tr}(\E_u^L)}{\operatorname{Tr}(\E_A^L)}
+            = \Biggl(\,\tn[trace]{ A & A & \cdots & A \\ u & u & \cdots & u \\ \bar A & \bar A & \cdots & \bar A }\,\Biggr)
+            \Bigg/ \Biggl(\,\tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A }\,\Biggr)
+            \label{eq:periodic_string_trace_ratio}
+        \end{equation}
+    \end{tnmath}
+    with value zero at a vanishing periodic vector.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:ldp_observable_transfer_products}
-    The one-site insertion is $\E_u$. Splitting the last physical factor
-    and inducting on $L$ gives $\E_{u^{\otimes L}}=\E_u^L$, including $L=0$.
-    Expanding the physical numerator and squared norm as endomorphism traces
-    gives (\ref{eq:periodic_string_trace_ratio}).
+    Each of the $L$ columns of the numerator is $\E_u$, and of the denominator $\E_A$.
 \end{proof}
 
 For the following thermodynamic statements, let $D>0$ and assume
-$\E_A(\Id)=\Id$, $\E_A^*(\Lambda)=\Lambda$, $\Lambda>0$, and
-$\tr\Lambda=1$. The simple peripheral-space condition means explicitly that
+$\E_A(\Id)=\Id$, $\E_A^*(\Lambda)=\Lambda$, $\Lambda>0$, $\tr\Lambda=1$, and that
 $\E_A(X)=zX$, $X\ne0$, and $|z|=1$ imply $z=1$ and $X\in\C\Id$.
-It is the pure canonical regime of
-\cite[lines~147--160]{PerezGarcia2008StringOrder}, with the eigenspace
-condition retained rather than only uniqueness of the eigenvalue as a set.
+This is the pure canonical setting of
+\cite[lines~147--160]{PerezGarcia2008StringOrder}.
 
 \begin{lemma}[Eventual periodic normalization]
     \label{thm:periodic_string_normalization}
@@ -46,17 +43,18 @@ condition retained rather than only uniqueness of the eigenvalue as a set.
         MPSTensor.pureCanonical_eventually_mpvState_ne_zero}
     \leanok
     \uses{def:mpv_inner}
-    Under these canonical purity assumptions, $Z_L\to1$ as $L\to\infty$.
+    Under these assumptions, $Z_L\to1$ as $L\to\infty$.
     In particular, $\Phi_L(A)\ne0$ for all sufficiently large $L$.
-    No nonvanishing assertion at every short length is required.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:canonical_transfer_stationary_trace_limit,lem:ldp_observable_transfer_products}
-    The transfer powers converge pointwise to $P(X)=\tr(\Lambda X)\Id$.
-    Finite dimensionality gives convergence of their traces, and the trace
-    of the rank-one map $P$ is $\tr\Lambda=1$. Thus
-    $Z_L=\operatorname{Tr}(\E_A^L)\to1$.
+    The transfer powers converge pointwise to $P(X)=\tr(\Lambda X)\Id$:
+    \begin{tnmath}
+        \[ \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \longrightarrow \tn{ ) & (\Lambda \\ & } = P \]
+    \end{tnmath}
+    In finite dimension the traces converge too, and
+    $Z_L=\operatorname{Tr}(\E_A^L)\to\operatorname{Tr}P=\tr\Lambda=1$.
 \end{proof}
 
 \begin{lemma}[Thermodynamic limit with fixed physical support]
@@ -68,30 +66,24 @@ condition retained rather than only uniqueness of the eigenvalue as a set.
     \uses{def:physical_string_order_param,def:physical_observable_transfer}
     Under the same canonical purity assumptions, fix a support length $k$
     and a physical operator $O$ on those $k$ sites. Then
-    \begin{align}
-        \lim_{n\to\infty}\langle O\otimes\Id^{\otimes n}\rangle_{k+n}
-         & =\tr\!\left[\Lambda\E_O(\Id)\right].
-        \label{eq:periodic_string_fixed_support}
-    \end{align}
+    \begin{tnmath}
+        \[ \lim_{n\to\infty}\frac{1}{Z_{k+n}}\,\tn[trace]{ A^{[k]} & A & \cdots & A \\ O & | & & | \\ \bar A^{[k]} & \bar A & \cdots & \bar A }
+            = \tn{ (\Lambda : tall=3 & A^{[k]} & ) : tall=3 \\ & O & \\ & \bar A^{[k]} & } \]
+    \end{tnmath}
     In particular, as in display SOPMP of
     \cite[lines~176--181]{PerezGarcia2008StringOrder} for $p=q=1$, fixed
     endpoint blocks $x,y$ of lengths $p,q$ and a fixed middle length $N$
     give the limit $\tr[\Lambda\E_x\E_u^N\E_y(\Id)]$ for
-    $x\otimes u^{\otimes N}\otimes y$.
-    The middle length is fixed before the exterior $n$ tends to infinity;
-    no exchange of limits or rate uniform in $N$ is asserted.
+    $x\otimes u^{\otimes N}\otimes y$; here $N$ is fixed before $n$ tends to infinity.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:periodic_string_normalization,lem:canonical_transfer_stationary_trace_limit,lem:ldp_observable_transfer_products,thm:periodic_string_trace_ratio}
-    With $F=\E_O$ and $P(X)=\tr(\Lambda X)\Id$, the exact numerator is
-    $\operatorname{Tr}(F\E_A^n)$. Pointwise convergence and finite
-    dimensionality give
-    $\operatorname{Tr}(F\E_A^n)\to\operatorname{Tr}(FP)
-        =\tr[\Lambda F(\Id)]$, while by
+    With $P(X)=\tr(\Lambda X)\Id$,
+    $\operatorname{Tr}(\E_O\E_A^n)\to\operatorname{Tr}(\E_OP)
+        =\tr[\Lambda \E_O(\Id)]$, and by
     Lemma~\ref{thm:periodic_string_normalization} the denominator tends to
-    one. Tensor-product insertions give the stated physical string
-    specializations.
+    one. For the last claim take $O=x\otimes u^{\otimes N}\otimes y$.
 \end{proof}
 
 \begin{lemma}[Exact periodic symmetry phase]
@@ -101,25 +93,27 @@ condition retained rather than only uniqueness of the eigenvalue as a set.
     \leanok
     \uses{def:twisted_transfer_map,def:source_periodic_string_overlap}
     Let $A,u$ be arbitrary and suppose a unitary $V$ and $\mu\in\C$ satisfy
-    $\sum_j u_{ij}A_j=\mu V A_iV^\dagger$ for every physical index $i$.
-    At every length with $\Phi_L(A)\ne0$,
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger }. \]
+    \end{tnmath}
+    Then
+    $\operatorname{Tr}(\E_u^L)=\mu^L\operatorname{Tr}(\E_A^L)$, and
+    at every length with $\Phi_L(A)\ne0$,
     \begin{align}
         \langle u^{\otimes L}\rangle_L & =\mu^L.
         \label{eq:periodic_string_exact_phase}
     \end{align}
-    The numerator identity
-    $\operatorname{Tr}(\E_u^L)=\mu^L\operatorname{Tr}(\E_A^L)$
-    holds also at zero periodic vectors, without purity or normalization.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:periodic_string_trace_ratio,thm:physical_string_phase_retaining_asymptotics}
-    The exact iterate identity is
-    $\E_u^L=\mu^L L_V\E_A^L L_{V^\dagger}$, where $L_V(X)=VX$.
-    Since $L_{V^\dagger}L_V=\Id$, cyclicity of the endomorphism trace
-    gives the numerator identity. A nonzero periodic vector has $Z_L\ne0$,
-    so (\ref{eq:periodic_string_trace_ratio}) gives
-    (\ref{eq:periodic_string_exact_phase}).
+    By covariance on every site, and $V^\dagger V=\Id$ between them,
+    \begin{tnmath}
+        \[ \tn{ A & A & \cdots & A \\ u & u & \cdots & u \\ \bar A & \bar A & \cdots & \bar A }
+            = \mu^L\,\tn{ V & A & A & \cdots & A & V^\dagger \\ - & \bar A & \bar A & \cdots & \bar A & - } \]
+    \end{tnmath}
+    When the rows are closed, $V^\dagger V=\Id$ gives $\operatorname{Tr}(\E_u^L)=\mu^L\operatorname{Tr}(\E_A^L)$, and
+    $Z_L\ne0$ in (\ref{eq:periodic_string_trace_ratio}).
 \end{proof}
 
 \begin{lemma}[A vanishing full-ring expectation requires a degeneracy]
@@ -168,9 +162,7 @@ condition retained rather than only uniqueness of the eigenvalue as a set.
 \begin{proof}
     \leanok
     \uses{lem:pgwsvc08_twisted_spectral_radius,thm:periodic_string_trace_ratio,thm:periodic_string_normalization,thm:periodic_string_exact_phase}
-    Below unit spectral radius, the twisted transfer-power traces tend to
-    zero, while $Z_L\to1$. At unit radius the intertwiner gives
-    (\ref{eq:periodic_string_exact_phase}) on the eventual nonzero tail.
-    If $\mu^L\to z$, then $|z|=1$ and comparison with the one-step shift
-    gives $z\mu=z$, forcing $\mu=1$.
+    If $\rho(\E_u)<1$, then $\operatorname{Tr}(\E_u^L)\to0$, while $Z_L\to1$. If $\rho(\E_u)=1$, the intertwiner gives
+    (\ref{eq:periodic_string_exact_phase}) for all large $L$.
+    If $\mu^L\to z$, then $|z|=1$ and $z\mu=z$, so $\mu=1$.
 \end{proof}

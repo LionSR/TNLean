@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{U_z,U_w}{gate, red}
+    \tndeclare{A_\chi(p;x,y),A_\chi(p;zx,wy)}{matrix, gray}
+\end{tntensors}
+
 \begin{definition}[The full accessible subspace of a charge label]
     \label{def:peps_regular_charge_subspace}
     \lean{TNLean.PEPS.regularChargeVector,TNLean.PEPS.regularChargeSubspace}
@@ -10,10 +15,7 @@
         \mathcal H_\chi
         =\operatorname{span}\{A_\chi(p;x,y):p,x,y\in G\}.
     \]
-    Every internal parameter and both unknown vertex translations are included.
-    This is an auxiliary accessible-coordinate subspace for
-    \cite[charge detection]{Schuch2010PEPS}, lines 2470--2486;
-    no original-spin detector is asserted.
+    See \cite[charge detection]{Schuch2010PEPS}, lines 2470--2486.
 \end{definition}
 
 \begin{definition}[Independent translations and the accessible charge projection]
@@ -50,15 +52,13 @@
         TNLean.PEPS.regularChargeSubspace_map_translation}
     \leanok
     \uses{def:peps_regular_charge_translation_detector,thm:peps_regular_charge_coordinates_covariance}
-    For all $p,x,y,z,w\in G$,
-    \[
-        T_{z,w}A_\chi(p;x,y)=A_\chi(p;zx,wy),
-        \qquad T_{z,w}\mathcal H_\chi=\mathcal H_\chi.
-    \]
+    For all $p,x,y,z,w\in G$, with $U_z$ the left-regular matrices,
+    \begin{tnmath}
+        \[ T_{z,w}A_\chi(p;x,y)=\tn{ U_z & & U_w \\ \llcorner & A_\chi(p;x,y) & \lrcorner } = \tn{ \llcorner & A_\chi(p;zx,wy) & \lrcorner }\,,\qquad T_{z,w}\mathcal H_\chi=\mathcal H_\chi. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The row and column covariance formula gives
-    $T_{z,w}A_\chi(p;x,y)=A_\chi(p;zx,wy)$, and the inverse
+    The first identity is Lemma~\ref{thm:peps_regular_charge_coordinates_covariance}, and the inverse
     translations give the reverse inclusion of the subspaces.
 \end{proof}
 
@@ -74,7 +74,6 @@
         P_\chi A_\chi(p;x,y)=A_\chi(p;x,y),
         \qquad P_\chi T_{z,w}=T_{z,w}P_\chi.
     \]
-    Thus the same accessible projection works for all unknown translations.
 \end{lemma}
 \begin{proof}\leanok
     Orthogonal projection fixes its range. A unitary preserving the subspace
@@ -95,10 +94,7 @@
         P_{\chi_\sigma}A_{\chi_\tau}(p;x,y)=0
         \quad\text{for every }p,x,y\in G.
     \]
-    These are auxiliary charge-space identities from
-    \cite[charge detection]{Schuch2010PEPS}, lines 2474--2486;
-    neither completeness of a physical measurement nor its original-spin
-    implementation is asserted here.
+    See \cite[charge detection]{Schuch2010PEPS}, lines 2474--2486.
 \end{lemma}
 \begin{proof}\leanok
     Every generator of one span is orthogonal to every generator of the

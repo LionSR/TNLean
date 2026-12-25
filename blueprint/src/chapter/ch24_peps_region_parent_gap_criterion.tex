@@ -1,11 +1,13 @@
 \section{Finite-overlap gap criteria}%
 \label{sec:peps_region_parent_gap_criterion}
 
-We apply the projector expansion of
-\cite[Section~IV.C.3]{Cirac2021Matrix}, local source lines 2170--2179,
-to the canonical regional parent interactions on a finite graph.
-The anticommutator estimate below is an explicit hypothesis.
-Deriving it from properties of a boundary state is a separate question.
+\begin{tntensors}
+    \tndeclare{h_R}{gate, blue, up[heavy], down[heavy]}
+    \tndeclare{h_S}{gate, orange, up[heavy], down[heavy]}
+\end{tntensors}
+
+The projector expansion is that of
+\cite[Section~IV.C.3]{Cirac2021Matrix}, local source lines 2170--2179.
 
 \begin{lemma}[Disjoint regional interactions commute]%
     \label{thm:peps_disjoint_region_interactions_commute}
@@ -23,10 +25,10 @@ Deriving it from properties of a boundary state is a separate question.
 \end{lemma}
 
 \begin{proof}\leanok
-    The extension of $h_R$ sums only the physical indices in $R$
-    and retains all complementary labels. Replacements on disjoint
-    regions commute. Interchanging the two finite sums therefore
-    identifies the two compositions.
+    \begin{tnmath}
+        \[ \tn{ h_R & | : heavy \\ | : heavy & h_S } = \tn{ h_R & h_S } = \tn{ | : heavy & h_S \\ h_R & | : heavy } \]
+    \end{tnmath}
+    on $R$ and $S$, and both act as the identity on the other sites.
 \end{proof}
 
 \begin{lemma}[Gap from overlapping-pair estimates]%
@@ -83,9 +85,7 @@ Deriving it from properties of a boundary state is a separate question.
 \end{corollary}
 
 \begin{proof}\leanok
-    Applying the preceding estimate to each member of the family yields the
-    lower bound $1-m\varepsilon$, which does not depend on the graph or its
-    volume.
+    Apply Lemma~\ref{thm:peps_finite_overlap_gap} to each member of the family.
 \end{proof}
 
 \begin{lemma}[Unit gap for commuting canonical parents]%

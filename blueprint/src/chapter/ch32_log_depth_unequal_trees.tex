@@ -9,6 +9,14 @@
 \section{Trees on blocks of any length}
 \label{sec:ldp_unequal_trees}
 
+\begin{tntensors}
+    \tndeclare{\mathcal B_{n_1},\mathcal B_{n_2},\mathcal B_{n_1+n_2}}{mps, gray, up[heavy]}
+    \tndeclare{P_{n_1},P_{n_2},P_{n_1+n_2}}{mps, red}
+    \tndeclare{V_n,V_{n_1},V_{n_2},V_{n_1+n_2}}{gate, yellow, up[heavy]}
+    \tndeclare{V_{\ell_1},V_{\ell_2},V_{\ell_3},V_{\ell_4}}{gate, yellow, up[heavy]}
+    \tndeclare{W,W_{\ell_1,\ell_2},W_{\ell_3,\ell_4},W_{\ell_1+\ell_2,\ell_3+\ell_4}}{isometry, yellow}
+\end{tntensors}
+
 In the tree circuit (\ref{eq:ldp_tree_factorization}), every register above the
 lowest level carries $\C^{D^2}$, which is a block of $s$ consecutive sites once
 $D^2>d$; Theorem~\cite[``A layer of register gates in constant depth with measurements'']{QICLean2026Blueprint} teleports distant registers in
@@ -43,10 +51,9 @@ configurations of the $n$ sites.
     $W:\C^{D^2}\to\C^{D^2}\otimes\C^{D^2}$ be the partial isometry of the polar
     decomposition of the tensor $(a,b)\mapsto P_{n_1}^aP_{n_2}^b$ of two
     neighbouring sites. Then
-    \begin{align}
-        V_{n_1+n_2}=(V_{n_1}\otimes V_{n_2})W,
-        \label{eq:ldp_polar_merge}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ V_{n_1+n_2} } = \tn{ V_{n_1} & V_{n_2} \\ W & }, \]
+    \end{tnmath}
     and $P_{n_1+n_2}$ is the positive part of the tensor
     $(a,b)\mapsto P_{n_1}^aP_{n_2}^b$. No injectivity is assumed, as in the
     footnote of~\cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation}.
@@ -61,15 +68,22 @@ configurations of the $n$ sites.
 \begin{proof}
     \leanok
     \uses{thm:ldpolar_tensor_rotate,thm:ldpolar_tensor_injective}
-    With $\mathcal B_{n_i}^{\tau}=\sum_y\bra\tau V_{n_i}\ket yP_{n_i}^y$, one has
-    $\mathcal B_{n_1+n_2}^{\tau_1\tau_2}
-        =\mathcal B_{n_1}^{\tau_1}\mathcal B_{n_2}^{\tau_2}$, so
-    $\mathcal B_{n_1+n_2}$ is the tensor $C$ of the positive parts rotated by
+    By the polar decompositions of $\mathcal B_{n_1}$ and $\mathcal B_{n_2}$,
+    \begin{tnmath}
+        \[ \tn{ \mathcal B_{n_1+n_2} } = \tn{ \mathcal B_{n_1} & \mathcal B_{n_2} }
+            = \tn{ V_{n_1} & V_{n_2} \\ P_{n_1} & P_{n_2} }, \]
+    \end{tnmath}
+    so $\mathcal B_{n_1+n_2}$ is the tensor $C$ of the positive parts rotated by
     $K=V_{n_1}\otimes V_{n_2}$. Here
     $K^\dagger K=\Pi_{n_1}\otimes\Pi_{n_2}$, and $\Pi_{n_i}$ fixes the tensor of
     $P_{n_i}$, so $K^\dagger K$ fixes $C$. By
     Lemma~\ref{thm:ldpolar_tensor_rotate}, $V_{n_1+n_2}=KW$ and $C$ has the
-    positive part of $\mathcal B_{n_1+n_2}$. The matrices
+    positive part of $\mathcal B_{n_1+n_2}$,
+    \begin{tnmath}
+        \[ \tn{ P_{n_1} & P_{n_2} } = \tn{ W & \\ \coarse{2} P_{n_1+n_2} }, \qquad\qquad
+            \tn{ \mathcal B_{n_1+n_2} } = \tn{ V_{n_1} & V_{n_2} \\ W & \\ \coarse{2} P_{n_1+n_2} }. \]
+    \end{tnmath}
+    The matrices
     $\mathcal B_{n_1+n_2}^{\tau}$ are combinations of the products
     $P_{n_1}^aP_{n_2}^b$, so these span the full matrix algebra when the former
     do. For $n=2^j$, the equal-halves case of the identity of positive parts
@@ -242,7 +256,13 @@ configurations of the $n$ sites.
     writes are the inputs of the two nodes below it, by
     Definition~\ref{def:ldp_tree_layout}; summing over these inputs and
     applying $V_{l+r}=(V_l\otimes V_r)W_{l,r}$ at every node gives the claim for
-    depth $j$. The root covers the block.
+    depth $j$. The root covers the block. For $h=1$ and leaves of
+    $\ell_1,\dots,\ell_4$ sites, with $n=\ell_1+\cdots+\ell_4$, this is
+    \begin{tnmath}
+        \[ \tn{ V_n } = \tn{ V_{\ell_1} & V_{\ell_2} & V_{\ell_3} & V_{\ell_4} \\
+                W_{\ell_1,\ell_2} & & W_{\ell_3,\ell_4} & \\
+                \coarse{2} W_{\ell_1+\ell_2,\ell_3+\ell_4} & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Coherent measurement implementation of bounded-leaf trees]
@@ -332,7 +352,7 @@ configurations of the $n$ sites.
     For every $s\ge2$ and $c$ there is $C$, depending only on $d$, $s$ and $c$,
     with the following property. Let $A$ be a tensor whose blocked tensors over
     $m\ge s$ sites are injective, and $\omega$ a unit vector on the pair space.
-    For every $h\ge0$ and every cutting of a ring into $M\ge1$ blocks of lengths
+    For every $h\ge0$ and every partition of a ring into $M\ge1$ blocks of lengths
     $2^{h+2}s\le\ell_k\le2^{h+1}c$, the state~(\ref{eq:ldp_block_isometry_state})
     of these blocks with the pair $\omega$ is prepared with measurement rounds in
     depth at most $C(h+1)$. No outcome is post-selected.

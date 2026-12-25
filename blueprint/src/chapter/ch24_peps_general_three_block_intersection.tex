@@ -1,6 +1,16 @@
 \subsection{The open intersection for three four-legged tensors}
 \label{sec:peps_general_three_block_intersection}
 
+\begin{tntensors}
+    \tntype{three}{left, right, up!, down}[wide=3, tint=gray]
+    \tntype{two}{left, right, up!, down}[wide=2, tint=blue]
+    \tndeclare{A_0}{three, left=none}
+    \tndeclare{A_1}{two}
+    \tndeclare{A_2}{three, green, right=none}
+    \tndeclare{X}{block, yellow, wide=8, up}
+    \tndeclare{M,N}{block, yellow, wide=7, up}
+\end{tntensors}
+
 \begin{definition}[The labelled three-block path]%
     \label{def:peps_general_three_block_geometry}
     \lean{TNLean.PEPS.ThreeBlockDependent.Vertex,TNLean.PEPS.ThreeBlockDependent.Bond,TNLean.PEPS.ThreeBlockDependent.tail,TNLean.PEPS.ThreeBlockDependent.head,TNLean.PEPS.ThreeBlockDependent.exteriorBonds,
@@ -8,18 +18,22 @@
         TNLean.PEPS.ThreeBlockDependent.Core,TNLean.PEPS.ThreeBlockDependent.CoreVertex,TNLean.PEPS.ThreeBlockDependent.LocalConfig,TNLean.PEPS.ThreeBlockDependent.core_degree,TNLean.PEPS.ThreeBlockDependent.exteriorBonds_card}
     \leanok
     Let $V=\{0,\ldots,10\}$ and $E=\{0,\ldots,9\}$, with directed edges
-    \begin{align}
+    \begin{align*}
         (t(e),h(e))_{e=0}^{9}
         =((0,1),(1,2),(0,3),(0,4),(0,5),
         (1,6),(1,7),(2,8),(2,9),(2,10)).
-        \label{eq:peps_general_three_edges}
-    \end{align}
+    \end{align*}
     Put $T=\{0,1,2\}$, $R=\{0,1\}$, $S=\{1,2\}$,
     $C_0=E\setminus\{0,1\}$, $C_L=E\setminus\{0\}$ and
     $C_R=E\setminus\{1\}$. Each $v\in T$ has four incidences and
     $|C_0|=8$. Give each edge its own finite alphabet $X_e$ and write
     $\mathcal X_v=\prod_{p\in I_v}X_{e(p)}$ for its local virtual
     configurations. No equality between different $X_e$ is imposed.
+    \begin{tnmath}
+        \[ \graph{ R : region, red, label=above \on (0,0)..(3,0) \\ S : region, blue, label=above \on (3,0)..(6,0) \\ 0 : node, gray \at (0,0) \\ 1 : node, gray \at (3,0) \\ 2 : node, gray \at (6,0) \\
+            3 \at (-1.3,0) \\ 4 \at (-.7,-1.3) \\ 5 \at (.7,-1.3) \\ 6 \at (2.3,-1.3) \\ 7 \at (3.7,-1.3) \\ 8 \at (5.3,-1.3) \\ 9 \at (6.7,-1.3) \\ 10 \at (7.3,0) \\
+            \wire 0, 1 : -> \\ \wire 1, 2 : -> \\ \wire 0, 3 : -> \\ \wire 0, 4 : -> \\ \wire 0, 5 : -> \\ \wire 1, 6 : -> \\ \wire 1, 7 : -> \\ \wire 2, 8 : -> \\ \wire 2, 9 : -> \\ \wire 2, 10 : -> } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Core actions and trivial exterior actions]%
@@ -64,7 +78,7 @@
         \mathcal S_{A,C_L}\cap\mathcal S_{A,C_R}=\mathcal S_{A,C_0}.
         \label{eq:peps_three_block_cut_intersection}
     \end{align}
-    This assertion does not require semi-regularity or unitarity of $U_e$.
+
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_open_cut_intersection,thm:peps_three_block_remove_labels}
@@ -148,7 +162,9 @@
 \end{lemma}
 \begin{proof}\leanok
     Evaluating $J_T\psi=J_T\chi$ at $a_T(s,\tau)$ gives
-    $\psi(s)=(J_T\psi)(a_T(s,\tau))=(J_T\chi)(a_T(s,\tau))=\chi(s)$.
+    \[
+        \psi(s)=(J_T\psi)(a_T(s,\tau))=(J_T\chi)(a_T(s,\tau))=\chi(s).
+    \]
 \end{proof}
 
 \begin{definition}[Lifted contractions on the core physical space]%
@@ -296,10 +312,10 @@
     \leanok
     \uses{def:peps_three_core_lifted_cut,def:peps_three_block_regional_boundary,def:peps_three_block_regional_marginal}
     For $Q\subseteq T$ with all $e\notin C$ internal to $Q$,
-    \begin{align}
-        \sum_\beta F(\beta) & =\sum_\eta\sum_\xi F(a_Q(\eta,\xi)),\nonumber \\
-        K_{A,Q,C}(N)        & =\Gamma_{A,Q,C}(m_{Q,C}(N)).\nonumber
-    \end{align}
+    \begin{align*}
+        \sum_\beta F(\beta) & =\sum_\eta\sum_\xi F(a_Q(\eta,\xi)), \\
+        K_{A,Q,C}(N)        & =\Gamma_{A,Q,C}(m_{Q,C}(N)).
+    \end{align*}
     If a complementary configuration $\xi_0$ exists, then
     $\mathcal K_{A,Q,C}=\mathcal G_{A,Q,C}$.
 \end{lemma}
@@ -336,14 +352,13 @@
     nonempty, $\widetilde T_v$ is $G$-injective on $V$ and surjective on
     $V\setminus T$, and $R\cup S=T$. Lemma~\ref{thm:peps_lifted_cut_intersection}
     and~(\ref{eq:peps_three_block_cut_intersection}) give
-    \begin{align}
+    \begin{align*}
         \widehat{\mathcal S}_{\widetilde A,R,C_L}\cap
         \widehat{\mathcal S}_{\widetilde A,S,C_R}
          & =\mathcal S_{\widetilde A,C_L}\cap\mathcal S_{\widetilde A,C_R}
         =\mathcal S_{\widetilde A,C_0}
         =\widehat{\mathcal S}_{\widetilde A,T,C_0}.
-        \label{eq:peps_three_block_lifted_reduction}
-    \end{align}
+    \end{align*}
     Applying $J_T^{-1}$ via~(\ref{eq:peps_three_core_localization}) and
     $\mathcal K_{\widetilde A,T,C_0}=\mathcal O_{\widetilde A}$ from
     Lemma~\ref{thm:peps_three_block_open_boundary_exact} yields~(\ref{eq:peps_three_block_core_lifted_intersection}).
@@ -357,79 +372,27 @@
     Let $G$ be finite. Give the ten bonds independently chosen finite
     virtual alphabets and matched semi-regular representations $U_e$.
     Let $A_0,A_1,A_2$ be $G$-injective four-legged tensors for the incident
-    actions, with independently chosen finite physical alphabets. Write
-    $\mathbf x=(x_2,x_3,x_4)$, $\mathbf y=(x_5,x_6)$ and
-    $\mathbf z=(x_7,x_8,x_9)$. Then
+    actions, with independently chosen finite physical alphabets. Then
     \begin{align}
         \{\alpha(M):M\}\cap\{\beta(N):N\}
          & =\{\zeta(X):X\},
-        \label{eq:peps_general_three_block_intersection} \\
-        \alpha(M)_{ijk}
-         & =\sum_{a,b,\mathbf x,\mathbf y}
-        A_0^i(a,\mathbf x)A_1^j(a,b,\mathbf y)
-        M(b,\mathbf x,\mathbf y,k),\nonumber             \\
-        \beta(N)_{ijk}
-         & =\sum_{a,b,\mathbf y,\mathbf z}
-        N(i,a,\mathbf y,\mathbf z)A_1^j(a,b,\mathbf y)
-        A_2^k(b,\mathbf z),\nonumber                     \\
-        \zeta(X)_{ijk}
-         & =\sum_{a,b,\mathbf x,\mathbf y,\mathbf z}
-        A_0^i(a,\mathbf x)A_1^j(a,b,\mathbf y)
-        A_2^k(b,\mathbf z)X(\mathbf x,\mathbf y,\mathbf z).\nonumber
+        \label{eq:peps_general_three_block_intersection}
     \end{align}
+    where
+    \begin{tnmath}
+        \begin{align*}
+            \alpha(M)_{ijk} &= \tn{ A_0 : up=i, down={x_2,x_3,x_4}, right=a & & & A_1 : up=j, down={x_5,x_6}, right=b & & \urcorner & | \\ M : up_7=k & & & & & & }\,, \\
+            \beta(N)_{ijk} &= \tn{ | & \ulcorner & A_1 : up=j, down={x_5,x_6}, left=a, right=b & & A_2 : up=k, down={x_7,x_8,x_9} & & \\ N : up_1=i & & & & & & }\,, \\
+            \zeta(X)_{ijk} &= \tn{ A_0 : up=i, down={x_2,x_3,x_4}, right=a & & & A_1 : up=j, right=b, down={x_5,x_6} & & A_2 : up=k, down={x_7,x_8,x_9} & & \\ X & & & & & & & }\,,
+        \end{align*}
+    \end{tnmath}
     Here $a\in X_0$, $b\in X_1$, $x_e\in X_e$, and $M,N,X$ are arbitrary
-    joint tensors in $\C^{Y_0}\otimes\C^{Y_1}\otimes\C^{Y_2}$ without
-    auxiliary physical factors or boundary factorization.
+    tensors on the legs drawn, without auxiliary physical factors or boundary
+    factorization.
     This is the intersection property of
     \cite[Theorem~5.4]{Schuch2010PEPS}, allowing the endpoint tensors to
     differ as well (recovering the $A$--$B$--$A$ case when $A_0=A_2$).
-    In the incidence diagram for $\zeta(X)$, the eight legs carry
-    $x_2,\ldots,x_9$ in clockwise order along the upper boundary of $X$,
-    starting at its left horizontal leg.
-    % Formula: zeta(X)_{ijk}=sum A0^i(a,x2,x3,x4) A1^j(a,b,x5,x6)
-    % A2^k(b,x7,x8,x9) X(x2,...,x9).
-    % Source: SCP10 figs3/grow-intersect, paper_v3.tex:1373--1420.
-    % Ink-to-index: horizontal joins carry a,b; the other eight joins
-    % carry x2,...,x9 clockwise around the upper boundary of X,
-    % starting at its 180-degree port and ending at its 0-degree port.
-    % A0,A1,A2 have four virtual and one physical incidence each;
-    % X has eight virtual incidences. External signature: (virtual,physical)=(0,3).
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-            \tn[at=1 e of (1,1), name=generalThreeA, skin=box,
-                ports={0:virtual,180:virtual,240:virtual,300:virtual,90:physical}]{A_0}
-            \tn[at=3 e of generalThreeA, name=generalThreeB, skin=box,
-                ports={180:virtual,0:virtual,240:virtual,300:virtual,90:physical}]{A_1}
-            \tn[at=3 e of generalThreeB, name=generalThreeC, skin=box,
-                ports={180:virtual,0:virtual,240:virtual,300:virtual,90:physical}]{A_2}
-            \tn[at=3 s of generalThreeB, name=generalThreeX, skin=ring,
-                ports={180:virtual,150:virtual,120:virtual,105:virtual,
-                        75:virtual,60:virtual,30:virtual,0:virtual}]{X}
-            \tnwire[name=generalThreePhysicalA]{generalThreeA.90}{open n}
-            \tnmark[form=label, label pos=e]{on generalThreePhysicalA 0.6}{$i$}
-            \tnwire[name=generalThreePhysicalB]{generalThreeB.90}{open n}
-            \tnmark[form=label, label pos=e]{on generalThreePhysicalB 0.6}{$j$}
-            \tnwire[name=generalThreePhysicalC]{generalThreeC.90}{open n}
-            \tnmark[form=label, label pos=e]{on generalThreePhysicalC 0.6}{$k$}
-            \tnwire[name=generalThreeInternalA]{generalThreeA.0}{generalThreeB.180}
-            \tnmark[form=label, label pos=n]{on generalThreeInternalA 0.5}{$a$}
-            \tnwire[name=generalThreeInternalB]{generalThreeB.0}{generalThreeC.180}
-            \tnmark[form=label, label pos=n]{on generalThreeInternalB 0.5}{$b$}
-            \tnwire[name=generalThreeXtwo, route=arc]{generalThreeA.180}{generalThreeX.180}
-            \tnwire[name=generalThreeXthree]{generalThreeA.240}{generalThreeX.150}
-            \tnwire[name=generalThreeXfour]{generalThreeA.300}{generalThreeX.120}
-            \tnwire[name=generalThreeXfive]{generalThreeB.240}{generalThreeX.105}
-            \tnwire[name=generalThreeXsix]{generalThreeB.300}{generalThreeX.75}
-            \tnwire[name=generalThreeXseven]{generalThreeC.240}{generalThreeX.60}
-            \tnwire[name=generalThreeXeight]{generalThreeC.300}{generalThreeX.30}
-            \tnwire[name=generalThreeXnine, route=arc]{generalThreeC.0}{generalThreeX.0}
-        \end{tenkz}
-    \end{tenkzequation}
-    % Source: Papers/1001.3807/paper_v3.tex:1373--1420,
-    % figs3/grow-N, figs3/grow-M, figs3/grow-intersect, figs3/prove-grow.
-    % The source's incoming exterior arrows are expressed by the
-    % contragredient representation when an exterior edge is oriented outward.
+
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_semiregular_alphabet_nonempty,thm:peps_three_block_regional_boundary_exact,thm:peps_three_block_core_lifted_intersection}
@@ -440,7 +403,5 @@
     $\mathcal K_{\widetilde A,S,C_R}$ without restricting their joint
     boundaries. By (\ref{eq:peps_three_block_core_lifted_intersection}),
     their intersection is the range of the eight-leg regional-boundary map
-    of Definition~\ref{def:peps_three_block_regional_boundary}, whose
-    coordinate expansion is $\zeta(X)$ in
-    (\ref{eq:peps_general_three_block_intersection}).
+    of Definition~\ref{def:peps_three_block_regional_boundary}, which is~$\zeta$.
 \end{proof}

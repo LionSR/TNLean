@@ -5,24 +5,17 @@
     \uses{def:periodic_tensor,def:cyclic_sector_decomp,thm:offdiag_shift_adjoint_cyclic_shift}
     If a periodic tensor admits a cyclic sector decomposition, then for every
     $k$ and every physical letter $i$ there exists a family
-    $P_0,\ldots,P_{m-1}$ such that each $P_u$ is an orthogonal projection,
-    \begin{align}
-        P_u^\dagger         & =P_u,\qquad P_u^2=P_u, \notag \\
-        \sum_{u=0}^{m-1}P_u & =\Id, \notag
-    \end{align}
-    and $P_{k+1}A^i=A^iP_k$.
+    $P_0,\ldots,P_{m-1}$ of orthogonal projections with
+    $\sum_{u=0}^{m-1}P_u=\Id$ and
+    \begin{tnmath}
+        \[ \tn{ P_{k+1} & A } = \tn{ A & P_k }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The projection family contained in the cyclic sector decomposition
-    satisfies
-    \begin{align}
-        P_u^\dagger           & =P_u,\qquad P_u^2=P_u, \notag \\
-        \sum_uP_u             & =\Id, \notag                  \\
-        \E_A^\dagger(P_{u+1}) & =P_u. \notag
-    \end{align}
-    Lemma~\ref{thm:offdiag_shift_adjoint_cyclic_shift} therefore gives
-    $P_{k+1}A^i=A^iP_k$.
+    The projections of the cyclic sector decomposition satisfy
+    $\E_A^\dagger(P_{u+1})=P_u$; apply
+    Lemma~\ref{thm:offdiag_shift_adjoint_cyclic_shift}.
 \end{proof}
 
 \begin{lemma}[Cyclic-sector off-diagonal reconstruction]
@@ -31,28 +24,17 @@
     \leanok
     \uses{def:periodic_tensor,def:cyclic_sector_decomp,thm:eq_sum_offdiag_adjoint_cyclic_shift}
     If a periodic tensor admits a cyclic sector decomposition, then for every
-    physical letter $i$ there exists a family $P_0,\ldots,P_{m-1}$ such that
-    each $P_u$ is an orthogonal projection,
-    \begin{align}
-        P_u^\dagger         & =P_u,\qquad P_u^2=P_u, \notag \\
-        \sum_{u=0}^{m-1}P_u & =\Id, \notag
-    \end{align}
-    and
-    \begin{align}
-        A^i=\sum_{u=0}^{m-1}P_{u+1}A^iP_u. \notag
-    \end{align}
+    physical letter $i$ there exists a family $P_0,\ldots,P_{m-1}$ of
+    orthogonal projections with $\sum_{u=0}^{m-1}P_u=\Id$ and
+    \begin{tnmath}
+        \[ \tn{ A } = \sum_{u=0}^{m-1}\tn{ P_{u+1} & A & P_u }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The projection family contained in the cyclic sector decomposition
-    satisfies
-    \begin{align}
-        P_u^\dagger           & =P_u,\qquad P_u^2=P_u, \notag \\
-        \sum_uP_u             & =\Id, \notag                  \\
-        \E_A^\dagger(P_{u+1}) & =P_u. \notag
-    \end{align}
-    Lemma~\ref{thm:eq_sum_offdiag_adjoint_cyclic_shift} therefore gives the
-    off-diagonal sum decomposition.
+    The projections of the cyclic sector decomposition satisfy
+    $\E_A^\dagger(P_{u+1})=P_u$; apply
+    Lemma~\ref{thm:eq_sum_offdiag_adjoint_cyclic_shift}.
 \end{proof}
 
 \begin{lemma}[Cyclic sector decomposition of a periodic tensor]
@@ -65,14 +47,14 @@
     corner tensors $C_u=P_u A^{(m)}$ which reproduce the blocked matrix-product
     vectors, are left-canonical, have nonzero bond dimensions, and realize the
     cyclic adjoint-transfer relation of Lemma~\emph{bdcf} in
-    \cite[lines~404--423]{DeLasCuevas2017Irreducible}. The normality and
-    non-repetition conclusions of Lemma~\emph{bdcf} are recorded separately in
-    the component lemmas below.
+    \cite[lines~404--423]{DeLasCuevas2017Irreducible}. For the normality and
+    non-repetition in Lemma~\emph{bdcf} see
+    Lemmas~\ref{lem:sector_blocked_normal_periodic}
+    and~\ref{lem:periodic_cyclic_sectors_inequivalent}.
 \end{lemma}
 
 \begin{proof}\leanok
-    This is the cyclic-sector existence part of Lemma~\emph{bdcf}, translated
-    into the inverse indexing convention of
+    This is the existence part of Lemma~\emph{bdcf}, in the inverse indexing of
     Definition~\ref{def:cyclic_sector_decomp}.
 \end{proof}
 
@@ -83,22 +65,21 @@
     \uses{thm:cyclic_sector_decomp_after_blocking_isometry,def:periodic_tensor}
     If $A$ is periodic with period $m$, then the cyclic-sector decomposition of
     $A^{(m)}$ may be chosen with rectangular support isometries $V_k$ such that
-    \begin{align}
-        V_k^\dagger V_k & =\Id, \notag             \\
-        V_kV_k^\dagger  & =P_k, \notag             \\
-        \varphi_k(X)    & =V_kXV_k^\dagger. \notag
-    \end{align}
-    The corner isomorphisms realize the corner-letter identity
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_k^\dagger & V_k } = \tn[bond[green]]{ - }, \qquad\qquad \tn{ V_k & V_k^\dagger } = \tn{ P_k }, \\
+            \tn{ V_k & C_k & V_k^\dagger } = \tn{ P_k & A^{(m)} : up[heavy] & P_k },
+        \end{gather*}
+    \end{tnmath}
+    that is, $\varphi_k(X)=V_kXV_k^\dagger$, and the corner isomorphisms realize the corner-letter identity
     $\varphi_k(C_k^i)=P_k(A^{(m)})^iP_k$ of
     \cite[Lemma~\emph{bdcf}, eq.~\emph{Cu}]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Applying Lemma~\ref{thm:cyclic_sector_decomp_after_blocking_isometry}
-    to the original tensor $A$ with its period-$m$ peripheral-spectrum
-    hypotheses produces the cyclic-sector decomposition of $A^{(m)}$
-    together with the required support isometries $V_k$.
+    Apply Lemma~\ref{thm:cyclic_sector_decomp_after_blocking_isometry}
+    to $A$ with its period-$m$ peripheral spectrum.
 \end{proof}
 
 \begin{lemma}[One-site shift of sector overlaps]
@@ -113,24 +94,19 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    For the projection families $P_u$ and $Q_v$ of the two cyclic sector
-    decompositions, the single-site relations
-    $P_{u+1}A^i=A^iP_u$ and $Q_{v+1}B^i=B^iQ_v$ give the following
-    trace-sum identity, where $T$ is the one-site rotation of physical words:
-    \begin{align}
-        O_{A_{u+1},B_{v+1}}(N)
-         & =\sum_{\tau\in[d]^{Nm}}\tr(P_{u+1}A^\tau)
-        \overline{\tr(Q_{v+1}B^\tau)} \notag            \\
-         & =\sum_{\tau\in[d]^{Nm}}\tr(P_{u+1}A^{T\tau})
-        \overline{\tr(Q_{v+1}B^{T\tau})} \notag         \\
-         & =\sum_{\tau\in[d]^{Nm}}\tr(P_uA^\tau)
-        \overline{\tr(Q_vB^\tau)}
-        =O_{A_u,B_v}(N).
-        \label{eq:pft_sector_overlap_transport}
-    \end{align}
-    The first and last equalities in
-    (\ref{eq:pft_sector_overlap_transport}) are the cyclic-sector trace formula
-    after reindexing blocked words as physical words of length $Nm$.
+    Let $P_u$ and $Q_v$ be the projections of the two decompositions. By the
+    cyclic-sector trace formula the overlaps are rings of $Nm$ sites with one pair of
+    projections. By $P_{u+1}A^i=A^iP_u$ and $Q_{v+1}B^i=B^iQ_v$ the pair moves through
+    one site, and the ring is then turned by one site:
+    \begin{tnmath}
+        \begin{align*}
+            O_{A_{u+1},B_{v+1}}(N)
+             & = \tn[trace]{ P_{u+1} & A & A & \cdots & A \\ \bar Q_{v+1} & \bar B & \bar B & \cdots & \bar B }
+            = \tn[trace]{ A & P_u & A & \cdots & A \\ \bar B & \bar Q_v & \bar B & \cdots & \bar B } \\
+             & = \tn[trace]{ P_u & A & A & \cdots & A \\ \bar Q_v & \bar B & \bar B & \cdots & \bar B }
+            = O_{A_u,B_v}(N)
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 % The overlap component lemmas below are part of the source dichotomy proof.
@@ -151,26 +127,17 @@
     claim. Suppose instead that $D_A=D_B$ and $A\sim_{\mathrm{gp}}B$, say
     $B^i=\zeta XA^iX^{-1}$ with $X\in\GL_D(\C)$ and
     $\zeta\ne0$. The transfer maps satisfy
-    \begin{align}
-        \E_B(Y)
-        =
-        \zeta\overline{\zeta}
-        X\E_A(X^{-1}YX^{-*})X^*. \notag
-    \end{align}
+    \[ \E_B(Y)=|\zeta|^2X\E_A(X^{-1}YX^{-*})X^*. \]
     With $\E_A(\rho_A)=\rho_A$, put $\sigma=X\rho_AX^*$. Then
     $\E_B(\sigma)=|\zeta|^2\sigma$, while $\E_B(\rho_B)=\rho_B$ for a
     nonzero positive fixed point $\rho_B$. Perron--Frobenius eigenvalue
     uniqueness \cite[Theorem~6.3]{Wolf2012Quantum} gives $|\zeta|^2=1$.
-    Hence $\E_B$ is conjugate to $\E_A$, so
-    $\spec_{\mathrm{per}}(\E_A)=\spec_{\mathrm{per}}(\E_B)$. Since
-    \begin{align}
-        \spec_{\mathrm{per}}(\E_A)
-         & =\{e^{2\pi ir/m_A}:0\le r<m_A\}, \notag \\
-        \spec_{\mathrm{per}}(\E_B)
-         & =\{e^{2\pi ir/m_B}:0\le r<m_B\},
-        \label{eq:pft_periodic_set_equality}
-    \end{align}
-    equality of the two finite sets in (\ref{eq:pft_periodic_set_equality})
+    Hence $\E_B$ is conjugate to $\E_A$, and
+    \[
+        \{e^{2\pi ir/m_A}:0\le r<m_A\}
+        =\spec_{\mathrm{per}}(\E_A)=\spec_{\mathrm{per}}(\E_B)
+        =\{e^{2\pi ir/m_B}:0\le r<m_B\}
+    \]
     gives $m_A=m_B$, a contradiction. Thus
     $A\not\sim_{\mathrm{gp}}B$, and the irreducible trace-preserving overlap
     dichotomy gives $\lim_{N\to\infty}O_{AB}(N)=0$.
@@ -186,16 +153,23 @@
     algebraic multiplicity of every $z\neq0$ in $\E_{AB}$ is the sum of its
     multiplicities in the maps $\E_{C_uD_v}$.
 
-    If $B^i=\zeta XA^iX^{-1}$ with $\zeta\neq0$, and $\E_{AA}$ and $\E_{BB}$
+    If \tninline{ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } } with $\zeta\neq0$, and $\E_{AA}$ and $\E_{BB}$
     have the eigenvalue one, then $\E_{AB}$ has the eigenvalue $\bar\zeta$ and
     $\E_{BA}$ the eigenvalue $\bar\zeta^{-1}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:multiplicities_from_trace_powers}
-    The trace of $\E_{AB}^N$ is the overlap of the vectors of length $N$, hence
-    the sum of the traces of the $\E_{C_uD_v}^N$. Apply
-    Lemma~\ref{lem:multiplicities_from_trace_powers}. For the second statement,
-    a fixed point $Y$ of $\E_{AA}$ gives the eigenvector $YX^\dagger$.
+    The trace of $\E_{AB}^N$ is an overlap of vectors of length $N$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A \\ \bar B & \cdots & \bar B } = \sum_{u,v}\,\tn[trace]{ C_u & \cdots & C_u \\ \bar D_v & \cdots & \bar D_v }\,. \]
+    \end{tnmath}
+    Apply Lemma~\ref{lem:multiplicities_from_trace_powers}. For the second statement,
+    a fixed point $Y$ of $\E_{AA}$ gives the eigenvector $YX^\dagger$,
+    \begin{tnmath}
+        \[ \tn{ A & - & Y) \\ \bar B & \bar X & } = \bar\zeta\,\tn{ - & A & Y) \\ \bar X & \bar A & }
+            = \bar\zeta\,\tn{ - & Y) \\ \bar X & }\,, \]
+    \end{tnmath}
+    and exchanging $A$ and $B$ replaces $\zeta$ by $\zeta^{-1}$.
 \end{proof}
 
 \begin{lemma}[The blocks of a blocked periodic tensor are not repeated]
@@ -216,7 +190,7 @@
     Let $\E_{uv}(X)=\sum_IC_u^IX(C_v^I)^\dagger$. By
     Lemma~\ref{lem:mixed_transfer_multiplicity_sum} the multiplicity of every
     $z\neq0$ in $\E_A^p$ is the sum of its multiplicities in the maps
-    $\E_{uv}$. If $C_v^I=\zeta XC_u^IX^{-1}$ with $u\neq v$ and $\zeta\neq0$,
+    $\E_{uv}$. If \tninline{ \tn{ C_v } = \zeta\,\tn{ X & C_u & X^{-1} } } with $u\neq v$ and $\zeta\neq0$,
     then $\E_{uv}$ has the eigenvalue $\bar\zeta$ and $\E_{vu}$ the eigenvalue
     $\bar\zeta^{-1}$, by the same lemma. Both are
     eigenvalues of $\E_A^p$, which has spectral radius one, so $|\zeta|=1$ and
@@ -236,10 +210,9 @@
 
 \begin{proof}
     \leanok
-    The $m$-step transfer restricts to each cyclic corner. Its restriction
+    The $m$-step transfer restricts to each cyclic corner. The restriction
     is irreducible, and on a nonzero corner its only peripheral eigenvalue
-    is $1$. Thus the blocked sector transfer is primitive, which gives
-    normality of its tensor.
+    is $1$, so it is primitive.
 \end{proof}
 
 \begin{lemma}[No sector match implies asymptotic orthogonality]%
@@ -252,10 +225,7 @@
     dimensions $d_u$ and $e_v$, be cyclic sector decompositions of $\bar A$ and
     $\bar B$. Assume that whenever $d_u=e_v$, the corresponding sector tensors are not
     gauge-phase equivalent after identifying their virtual spaces:
-    \begin{align}
-        d_u=e_v\quad\Longrightarrow\quad
-        A_u\not\sim_{\mathrm{gp}}B_v. \notag
-    \end{align}
+    \[ d_u=e_v\quad\Longrightarrow\quad A_u\not\sim_{\mathrm{gp}}B_v. \]
     Then $\lim_{N\to\infty}O_{AB}(N)=0$.
 \end{lemma}
 \begin{proof}\leanok
@@ -266,12 +236,7 @@
     equivalent, and the overlap dichotomy applies to $A$ and $B$ themselves.
 
     For every $N$,
-    \begin{align}
-        O_{\bar A\bar B}(N)
-        =
-        \sum_{u\in\Z_m}\sum_{v\in\Z_m}O_{A_uB_v}(N).
-        \label{eq:pft_overlap_double_sum}
-    \end{align}
+    \[ O_{\bar A\bar B}(N) = \sum_{u\in\Z_m}\sum_{v\in\Z_m}O_{A_uB_v}(N). \]
     The sectors are normal by Lemma~\ref{lem:sector_blocked_normal_periodic}.
     Each term tends to zero: by Lemma~\ref{thm:overlap_decay_rect_irr_tp} if
     $d_u\ne e_v$, and by Lemma~\ref{thm:overlap_decay_irr_tp} if $d_u=e_v$, since
@@ -281,12 +246,11 @@
     Suppose $A\sim_{\mathrm{gp}}B$. Then $\bar A\sim_{\mathrm{gp}}\bar B$, that is,
     $\bar B^\alpha=\zeta X\bar A^\alpha X^{-1}$ for some $X\in\GL_D(\C)$ and
     $\zeta\ne0$. Hence $V^{(N)}(\bar B)_\sigma=\zeta^N V^{(N)}(\bar A)_\sigma$, and
-    \begin{align}
-        |O_{\bar A\bar B}(N)|
-         & =|\zeta|^{N}O_{\bar A\bar A}(N), \notag \\
-        O_{\bar B\bar B}(N)
-         & =|\zeta|^{2N}O_{\bar A\bar A}(N). \notag
-    \end{align}
+    \[
+        |O_{\bar A\bar B}(N)|=|\zeta|^{N}O_{\bar A\bar A}(N),
+        \qquad
+        O_{\bar B\bar B}(N)=|\zeta|^{2N}O_{\bar A\bar A}(N).
+    \]
     Both self-overlaps tend to $m>0$ by
     Lemma~\ref{thm:periodic_self_overlap_tendsto}, so $|\zeta|^{2N}\to1$ and
     $|\zeta|=1$. Therefore $|O_{\bar A\bar B}(N)|\to m\ne0$, a contradiction. Thus
@@ -311,11 +275,10 @@
 
 \begin{proof}
     \leanok
-    A match of nonzero sectors gives a peripheral eigenvector for their
-    mixed transfer. Cyclic transport takes this eigenvector to the next
-    pair of sectors. The next pair is again nonzero and has equivalent
-    sector tensors by the normal overlap criterion. Iterating around the
-    cycle gives the assertion.
+    A match of nonzero sectors gives a peripheral eigenvector of their
+    mixed transfer, and cyclic transport takes it to the next
+    pair of sectors, which is again nonzero and has equivalent
+    sector tensors by the normal overlap criterion. Iterate around the cycle.
 \end{proof}
 
 \begin{definition}[Global gauge]
@@ -324,9 +287,7 @@
     \leanok
     Given a positive period $m$, cyclic projectors $P_u$ and $Q_v$, a cyclic
     offset $q$, and corner operators $U_v$, the global gauge is
-    \begin{align}
-        U=\sum_uP_uU_{u+q}Q_{u+q}. \notag
-    \end{align}
+    $U=\sum_uP_uU_{u+q}Q_{u+q}$.
 \end{definition}
 
 \begin{lemma}[Global gauge as a sector sum]
@@ -341,9 +302,7 @@
 
 \begin{proof}\leanok
     \uses{def:periodic_global_gauge}
-    The corner relation $U_v=P_{v-q}U_vQ_v$ gives
-    $P_uU_{u+q}Q_{u+q}=U_{u+q}$; reindexing the sum by $v=u+q$ turns
-    $\sum_uP_uU_{u+q}Q_{u+q}$ into $\sum_vU_v$.
+    Reindex by $v=u+q$.
 \end{proof}
 
 \begin{lemma}[Unit-phase gauge relation is symmetric]
@@ -356,8 +315,7 @@
     $A^i=\bar{\zeta}X^{-1}B^iX$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $|\zeta|=1$, we have $\zeta\bar{\zeta}=1$. Multiplication by $X^{-1}$
-    on the left, by $X$ on the right, and by $\bar{\zeta}$ proves the claim.
+    Multiply by $X^{-1}$ on the left and by $\bar{\zeta}X$ on the right.
 \end{proof}
 
 \begin{lemma}[Global-gauge construction]
@@ -366,28 +324,23 @@
     \leanok
     \uses{def:cyclic_sector_decomp,def:periodic_global_gauge,lem:periodic_global_gauge_eq_sum,lem:left_canonical_irreducible_unitary_gauge}
     Let $m\ge1$, and let $A$ and $B$ carry the cyclic off-diagonal structure
-    \begin{align}
-        A^i & =\sum_uP_uA^iP_{u+1}, \notag \\
-        B^i & =\sum_vQ_vB^iQ_{v+1}, \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A } = \sum_u\tn{ P_u & A & P_{u+1} }, \qquad \tn{ B } = \sum_v\tn{ Q_v & B & Q_{v+1} }, \]
+    \end{tnmath}
     with $P_u$ and $Q_v$ families of orthogonal projections summing to the
     identity. Let $q$ be the cyclic offset between the matched sector labels,
     and let each $U_v$ be a corner partial isometry from the $Q_v$ corner onto
     the $P_{v-q}$ corner, that is,
-    \begin{align}
-        U_v             & =P_{v-q}U_vQ_v, \notag \\
-        U_v^\dagger U_v & =Q_v, \notag           \\
-        U_vU_v^\dagger  & =P_{v-q}. \notag
-    \end{align}
+    \[
+        U_v=P_{v-q}U_vQ_v,\qquad
+        U_v^\dagger U_v=Q_v,\qquad
+        U_vU_v^\dagger=P_{v-q}.
+    \]
     Assume the per-site proportionality of
     \cite[eq.~result]{DeLasCuevas2017Irreducible},
-    \begin{align}
-        P_uA^iP_{u+1}
-        =
-        \zeta\,U_{u+q}Q_{u+q}B^iQ_{u+q+1}U_{u+q+1}^\dagger,
-        \qquad
-        |\zeta|=1. \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ P_u & A & P_{u+1} } = \zeta\,\tn{ U_{u+q} & Q_{u+q} & B & Q_{u+q+1} & U_{u+q+1}^\dagger }, \qquad |\zeta|=1. \]
+    \end{tnmath}
     Then there is a unitary $U$ with
     $A^i=\zeta UB^iU^\dagger$ for every $i$, so $A$ and $B$ are repeated
     blocks.
@@ -395,30 +348,21 @@
 
 \begin{proof}\leanok
     \uses{def:cyclic_sector_decomp,lem:periodic_global_gauge_eq_sum}
-    Take the global gauge $U=\sum_uP_uU_{u+q}Q_{u+q}$ of
-    Definition~\ref{def:periodic_global_gauge}.
-    The corner relation $U_v=P_{v-q}U_vQ_v$ gives
-    $P_uU_{u+q}Q_{u+q}=U_{u+q}$, so $U=\sum_vU_v$ after reindexing. Distinct
-    projections are orthogonal, $Q_vQ_w=0$ and $P_{v-q}P_{w-q}=0$ for
-    $v\ne w$, which eliminates the cross terms in $UU^\dagger$ and $U^\dagger U$;
-    the diagonal terms are $U_vU_v^\dagger=P_{v-q}$ and
-    $U_v^\dagger U_v=Q_v$, so
-    \begin{align}
-        UU^\dagger  & =\sum_uP_u=\Id, \notag \\
-        U^\dagger U & =\sum_vQ_v=\Id. \notag
-    \end{align}
+    Take the global gauge of
+    Definition~\ref{def:periodic_global_gauge}, which is $U=\sum_vU_v$ by
+    Lemma~\ref{lem:periodic_global_gauge_eq_sum}. The projections are orthogonal,
+    so
+    \[
+        UU^\dagger=\sum_vP_{v-q}=\Id,
+        \qquad U^\dagger U=\sum_vQ_v=\Id.
+    \]
     The off-diagonal structure of $B$ makes $Q_vB^iQ_w$ vanish unless
-    $w=v+1$, so
-    $UB^iU^\dagger=\sum_vU_vQ_vB^iQ_{v+1}U_{v+1}^\dagger$. Summing the
-    per-site proportionality over $u$ and reindexing by $v=u+q$ gives
-    \begin{align}
-        \zeta UB^iU^\dagger
-         & =
-        \sum_v\zeta\,U_vQ_vB^iQ_{v+1}U_{v+1}^\dagger
-        =
-        \sum_uP_uA^iP_{u+1}
-        =A^i. \notag
-    \end{align}
-    The last equality is the off-diagonal structure of $A$. The unit-modulus
-    scalar and the unitary $U$ exhibit $A$ and $B$ as repeated blocks.
+    $w=v+1$. With $v=u+q$,
+    \begin{tnmath}
+        \begin{align*}
+            \zeta\,\tn{ U & B & U^\dagger }
+             & = \sum_v\zeta\,\tn{ U_v & Q_v & B & Q_{v+1} & U_{v+1}^\dagger } \\
+             & = \sum_u\tn{ P_u & A & P_{u+1} } = \tn{ A }
+        \end{align*}
+    \end{tnmath}
 \end{proof}

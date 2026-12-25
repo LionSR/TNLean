@@ -1,5 +1,8 @@
 \subsection{Both edge directions and reference edge data}
 \label{subsec:peps_arc_window_gauge}
+\begin{tntensors}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
 
 \begin{definition}[Exchange of torus coordinates]%
     \label{def:peps_torus_coordinate_swap}
@@ -8,8 +11,8 @@
     \lean{TNLean.PEPS.torusCoordinateSwap_symm}
     \leanok
     The coordinate exchange $S(x,y)=(y,x)$ is a graph isomorphism from
-    the $w\times h$ torus to the $h\times w$ torus. Its inverse is the
-    coordinate exchange in the opposite direction.
+    the $w\times h$ torus to the $h\times w$ torus, with the exchange in the
+    opposite direction as its inverse.
 \end{definition}
 
 \begin{lemma}[Arc windows and translations under coordinate exchange]%
@@ -27,14 +30,18 @@
     Consequently, translation invariance and injectivity of every
     cyclic $L\times K$ window are preserved, with the side lengths
     exchanged.
+    For $w=5$, $h=4$, $L=3$, $K=2$ and $(x,y)=(1,2)$, with an edge and its image in red:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ : region, orange \on (1,2)..(3,3) \\ \sites{5}{4} \\ \wire (1,2), (2,2) : red, heavy } \quad\xrightarrow{\ S\ }\quad
+        \tn[lattice, periodic=xy]{ : region, orange \on (2,1)..(3,3) \\ \sites{4}{5} \\ \wire (2,1), (2,2) : red, heavy } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:peps_torus_coordinate_swap,thm:peps_graph_transport_composition,thm:peps_region_injective_identification}
-    Membership in the two coordinate arcs is exchanged, and relabelling
-    along a graph isomorphism preserves regional injectivity. The identity
-    $S\circ t_{a,b}=t_{b,a}\circ S$ and functoriality of graph relabelling
-    give translation invariance of the relabelled tensor.
+    Membership in the two coordinate arcs is exchanged, relabelling
+    along a graph isomorphism preserves regional injectivity, and
+    $S\circ t_{a,b}=t_{b,a}\circ S$.
 \end{proof}
 
 \begin{lemma}[Equality of all bond dimensions from normal arc windows]%
@@ -48,17 +55,18 @@
     (Definition~\ref{def:peps_normal_torus_arc_window_tensor}), where
     $L,K>0$, $2L+1\leq w$, and $2K+1\leq h$. Then $D_A(e)=D_B(e)$ at
     every edge $e$.
+    Two edges, one of each direction, decide about all of them:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ : site, dot, gray, label=none, left[red], right[red], back[blue], front[blue] \for x=1..5, y=1..4 \\ \wire (2,2), (3,2) : red, heavy \\ \wire (4,2), (4,3) : blue, heavy } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:peps_staircase_cross_tensor_bond_dimension,thm:peps_torus_coordinate_swap_windows,thm:peps_torusUniformBondDim_of_translationInvariant}
-    Without assuming any equality of non-boundary bond products,
-    applying the staircase bond-dimension comparison to a horizontal
-    reference edge and again after coordinate exchange (with side lengths
-    $K,L$) establishes equality at both a horizontal and a vertical reference
-    edge. Since translation invariance makes the bond dimension constant
-    within each orientation, these two comparisons determine every
-    edge dimension.
+    The staircase bond-dimension comparison applies to a horizontal
+    reference edge, without assuming equal products of the non-boundary bonds, and after coordinate exchange (with side lengths
+    $K,L$) to a vertical one. By translation invariance the bond dimension is constant
+    within each orientation.
 \end{proof}
 
 \begin{lemma}[A covariant absorbed gauge family from two reference edges]%

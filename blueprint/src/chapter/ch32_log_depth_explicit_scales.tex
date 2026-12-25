@@ -1,9 +1,8 @@
 \section{Explicit blocking scales and physical depth}
 
-The rate of convergence controls a sufficient block length. The circuit
-construction then gives a separate dimension-dependent depth constant.
-The two constants need not be optimal. Throughout this section, the
-physical dimension satisfies $d\ge1$ and $0<\varepsilon\le1$.
+The rate of convergence controls a sufficient block length, and the circuit
+a separate depth constant that depends on the dimensions; neither need be
+optimal. Throughout this section $d\ge1$ and $0<\varepsilon\le1$.
 
 \begin{lemma}[Polynomial-exponential error at an explicit scale]
     \label{thm:ldp_polynomial_exponential_scale}
@@ -18,8 +17,8 @@ physical dimension satisfies $d\ge1$ and $0<\varepsilon\le1$.
     \uses{lem:ldp_log_threshold_error}
     The inequalities $ra\ge k$, $ra\ge1$, $\log N\ge0$ and
     $-\log\varepsilon\ge0$ give
-    $rq\ge\log K+k\log N-\log\varepsilon$, so
-    Lemma~\ref{lem:ldp_log_threshold_error} yields $KN^ke^{-rq}\le\varepsilon$.
+    $rq\ge\log K+k\log N-\log\varepsilon$; apply
+    Lemma~\ref{lem:ldp_log_threshold_error}.
 \end{proof}
 
 \begin{lemma}[Explicit scale with a minimum usable block length]
@@ -31,22 +30,20 @@ physical dimension satisfies $d\ge1$ and $0<\varepsilon\le1$.
     inhomogeneous chain with bond dimensions at most $D$ on $N\ge1$ sites,
     with nonzero periodic state. Let $K,r>0$, let $k,L\ge0$ be integers, and
     choose
-    \begin{align}
+    \begin{align*}
         a & \ge\frac{\max(k,1)}r,
           & b                     & \ge\frac{\max(\log K,0)}r+L+3D+1,
           & q                     & =\left\lceil a\log(N/\varepsilon)+b\right\rceil .
-        \label{eq:ldp_explicit_scale}
-    \end{align}
+    \end{align*}
     Suppose that whenever $L\le q\le N$, there is a partition into blocks
     $q\le\ell_j\le2q$ whose positive-part state is approximable by unit
     pairs with error at most $KN^ke^{-rq}$. Then $q\ge3D+1$ and some unit
     vector $\psi$ satisfies $\varepsilon(\psi,\phi_N(A))\le\varepsilon$
     and is prepared in depth $T\le C\min(N,q)$.
 
-    For the inhomogeneous scheme of~\cite{Malz2024Preparation}, this provides
-    a sufficient quantitative condition; as recorded
-    in~\cite{gap:mswc24_inhomogeneous_scope}, qualitative convergence alone
-    does not give the assumed rate.
+    For the inhomogeneous scheme of~\cite{Malz2024Preparation} this is a
+    sufficient condition; convergence alone does not give the assumed
+    rate~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -97,9 +94,9 @@ physical dimension satisfies $d\ge1$ and $0<\varepsilon\le1$.
 \begin{proof}
     \leanok
     \uses{thm:ldp_ordered_mixing_pair_rate,thm:ldp_explicit_usable_scale}
-    Taking $k=1$, $L=0$, prefactor $C_pK$, $a=1/r$, and
+    Take $k=1$, $L=0$, prefactor $C_pK$, $a=1/r$, and
     $b=\max(\log(C_pK),0)/r+3D+1$ in
-    Lemma~\ref{thm:ldp_explicit_usable_scale} yields the claim.
+    Lemma~\ref{thm:ldp_explicit_usable_scale}.
 \end{proof}
 
 \begin{lemma}[Every prescribed slope above half the correlation length]
@@ -117,9 +114,7 @@ physical dimension satisfies $d\ge1$ and $0<\varepsilon\le1$.
     in depth $T\le C\min(N,q)$. In particular, $q$ may be the ceiling
     of this threshold; no divisibility of $N$ is required.
 
-    Refining the sufficient blocking scale in
-    \cite{Malz2024Preparation}, this bound makes no assertion at $a=\xi/2$ or
-    at the spectral-bound endpoint $t=0$.
+    This refines the sufficient blocking scale in \cite{Malz2024Preparation}.
 \end{lemma}
 \begin{proof}
     \leanok

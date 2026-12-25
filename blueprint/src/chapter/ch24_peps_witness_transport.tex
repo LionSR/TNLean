@@ -1,6 +1,13 @@
 \subsection{Graph isomorphisms and the vertical reference edge}
 \label{subsec:peps_witness_transport}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndeclare{T_{A,R},T_{A,V\setminus R}}{block, gray, tall=2, up[heavy]}
+    \tndeclare{T_{B,R},T_{B,V\setminus R}}{block, blue, tall=2, up[heavy]}
+    \tndeclare{Z,M}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Composition of pushforwards along graph isomorphisms]%
     \label{thm:peps_graph_transport_composition}
     \lean{ManyBody.Edge.map_trans}
@@ -17,9 +24,8 @@
     \uses{def:peps_tensor_transport}
     Both edge maps send the endpoint pair of $e$ to the same pair.
     At a vertex $z$, both pushforward tensors read the component of $A$
-    at $\phi^{-1}(\psi^{-1}(z))$. The incident-edge bijections compose,
-    and the identifications of equal bond spaces compose with them.
-    Thus the local components agree at every physical and virtual index.
+    at $\phi^{-1}(\psi^{-1}(z))$, and the incident-edge bijections
+    and identifications of equal bond spaces compose.
 \end{proof}
 
 \begin{definition}[Conjugate insertion at an edge]%
@@ -30,14 +36,11 @@
     Let $A,B$ be tensors on a graph with linearly ordered vertices, and let $e_-$ be the first
     endpoint of an edge $e$. An insertion in $A$ is \emph{conjugate} to an insertion in $B$ at $e$
     if $D_A(e)=D_B(e)$ and there are a region $R$ with $e\in\partial R$ and $e_-\in R$ and an
-    invertible matrix $Z$ such that
-    \begin{align}
-        C_A(R,e,M;\sigma,\tau)
-         & =C_B(R,e,Z M Z^{-1};\sigma,\tau)
-        \label{eq:peps_conjugate_edge_insertion}
-    \end{align}
-    for every matrix $M$ and every physical configuration on $R$ and its complement, after
-    identifying the equal bond spaces.
+    invertible matrix $Z$ such that, for every matrix $M$ on~$e$, the coefficients
+    $C_A(R,e,M;\sigma,\tau)$ and $C_B(R,e,ZMZ^{-1};\sigma,\tau)$ agree:
+    \begin{tnmath}
+        \begin{equation} \tn{ T_{A,R} : up[heavy]=\sigma & M & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & } = \tn{ T_{B,R} : up[heavy]=\sigma & Z & M & Z^{-1} & T_{B,V\setminus R} : up[heavy]=\tau \\ & - : heavy & - : heavy & - : heavy & }\,. \label{eq:peps_conjugate_edge_insertion} \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Pulling a coefficient identity back along a graph isomorphism]%
@@ -81,6 +84,10 @@
     The distinguished right edge is based at $(K,L-1)$ in the
     exchanged torus. Its inverse image is the upward edge based at
     $(L-1,K)$ in the original torus.
+    For $L=3$, $K=2$, $w=7$ and $h=5$ these are
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy, gap=1.2]{ R' : region, orange, label=none \on (2,1)..(3,3) \\ \sites{5}{7} \\ \wire (3,3), (4,3) : red, heavy \\ "$R'$" : orange \at (2.5,1.5) \\ "$f$" : red \at (3.5,3.35) } \quad\xrightarrow{\ \phi^{-1}\ }\quad \tn[lattice, periodic=xy, gap=1.2]{ R : region, orange, label=none \on (1,2)..(3,3) \\ \sites{7}{5} \\ \wire (3,3), (3,4) : red, heavy \\ "$R$" : orange \at (1.5,2.5) \\ "$e$" : red \at (3.3,3.5) } \]
+    \end{tnmath}
     Since $K+1<h$, neither edge crosses a coordinate seam, and
     coordinate exchange preserves the first endpoint in the chosen
     edge ordering. Pull the horizontal identity back by Lemma~\ref{thm:peps_edge_witness_pullback}.

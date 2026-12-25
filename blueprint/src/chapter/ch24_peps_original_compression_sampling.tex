@@ -1,12 +1,17 @@
 \section{Sampling an original construction}
 \label{sec:peps_original_compression_sampling}
 
-We now combine the local approximation, pair-effect replacement, and source-sampling
-estimates for the original gate maps in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+This section adds up the errors of the local approximation, the pair-effect replacement and the source sampling
+in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}.
 % Source: 04-compression.tex, lines 137--175, 199--229 and 590--600.
 The sampled physical operator need not be positive; its identification with a
 contraction of local tensors is proved separately.
 
+\begin{tntensors}
+    \tndeclare{W}{gate, blue, wide=3}
+    \tndeclare{W\psi}{state, gray, wide=3}
+    \tndeclare{\overline{W\psi}}{block, gray, wide=3, down*3, up=none}
+\end{tntensors}
 \begin{definition}[Distributed construction]
     \label{def:peps_distributed_construction}
     \lean{QuantumCircuit.Party.DistributedConstruction}
@@ -24,12 +29,8 @@ contraction of local tensors is proved separately.
         \label{eq:peps_distributed_construction_map}
     \end{align}
     retaining the original gate expansions and participant labels, with no
-    numerical bound on $\dim H_p$ or $\dim\mathcal H_R$.
-
-    Assuming $P\neq\varnothing$ permits scalar factors to be absorbed into a
-    local tensor as in the proof of Theorem~5.2 without excluding empty-participant
-    gates; the $P=\varnothing$ scalar boundary case is recorded in
-    \cite{gap:polypeps_nonempty_parties}.
+    numerical bound on $\dim H_p$ or $\dim\mathcal H_R$. Since $P\neq\varnothing$, scalar factors can be absorbed into a
+    local tensor; for $P=\varnothing$ see \cite{gap:polypeps_nonempty_parties}.
 \end{definition}
 
 \begin{definition}[Original input and physical density]
@@ -40,13 +41,13 @@ contraction of local tensors is proved separately.
     The input of a distributed construction is the unit product vector
     $\psi=\bigotimes_{p\in P}x_p$, and its unnormalized physical density in the
     party-indexed physical coordinates is
-    \begin{align}
-        \rho=\operatorname{Tr}_{\mathcal H_R}
-        \bigl(|W\psi\rangle\langle W\psi|\bigr),
-        \label{eq:peps_distributed_construction_density}
-    \end{align}
-    where $\operatorname{Tr}_{\mathcal H_R}$ is taken in a finite orthonormal
-    basis of $\mathcal H_R$.
+    $\rho=\operatorname{Tr}_{\mathcal H_R}(|W\psi\rangle\langle W\psi|)$; for two parties $p,q$,
+    \begin{tnmath}
+        \begin{equation}
+            \rho = \tn[trace=y_3, up={d_p,d_q}, down={d_p,d_q}]{ W\psi & & \\ \overline{W\psi} & & }\,.
+            \label{eq:peps_distributed_construction_density}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Subnormalized physical density]
@@ -100,8 +101,7 @@ contraction of local tensors is proved separately.
 \begin{proof}
     \leanok
     \uses{thm:peps_fixed_power_gate_budget}
-    Each local operator-norm bound $\|G_g-\widetilde G_g\|\le\delta_1$ implies
-    $\|G_g-\widetilde G_g\|\le\delta_2$ by transitivity and~(\ref{eq:peps_fixed_power_gate_budget}).
+    $\|G_g-\widetilde G_g\|\le\delta_1\le\delta_2$, the second inequality being~(\ref{eq:peps_fixed_power_gate_budget}).
 \end{proof}
 
 \begin{lemma}[Finite expansion bounds and replacement coefficients]
@@ -303,9 +303,7 @@ contraction of local tensors is proved separately.
 \end{lemma}
 \begin{proof}
     \leanok
-    Each recorded expansion sums to its gate operator, so chronological
-    evaluation produces the same circuit operator $W$ on the same input $\psi$
-    and retained registers $R$.
+    Each recorded expansion sums to its gate operator, so the circuit operator $W$ is the same.
 \end{proof}
 
 \begin{lemma}[Separate arity and lifetime bounds for link incidence]

@@ -1,0 +1,59 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\input{./command}
+
+\title{Injectivity of the Blocks of a GHZ-Type PEPS}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source statement}
+
+The review considers a PEPS tensor that is a direct sum of blocks $A_1,\dots,A_g$ over all
+virtual indices, and states: ``if under blocking injectivity of all block is reached, the parent
+Hamiltonian with terms acting on two blocks will have a ground space spanned by the individual
+blocks'' \cite[line~2132]{Cirac2021Matrix}.
+
+\section{The deviation}
+
+It is not enough that each block is injective. Take three blocks of bond dimension one with the
+qubit vectors $\ket0$, $\ket1$ and $\ket+$ at every site. Each block is injective, since a nonzero
+vector is linearly independent. On a triangle the parent Hamiltonian on pairs of sites has the
+local ground space
+\begin{align*}
+    \operatorname{span}\{\ket{00},\ket{11},\ket{{+}{+}}\},
+\end{align*}
+the symmetric subspace of two qubits. The vectors that satisfy the condition on all three pairs are
+the symmetric vectors of three qubits, a space of dimension four. The three states
+$\ket{000}$, $\ket{111}$ and $\ket{{+}{+}{+}}$ span only three dimensions.
+
+The one-dimensional statement that precedes the sentence uses the inverse on the space of
+block-diagonal matrices, that is, injectivity of all blocks together. After blocking two sites the
+vectors $\ket{00}$, $\ket{11}$ and $\ket{{+}{+}}$ of the example are independent, and the
+statement holds for the blocked sites.
+
+\section{What is proved}
+
+The hypothesis is that at every vertex the vectors of all blocks and all virtual labels together are
+linearly independent. The graph is connected with at least three vertices, and the coefficients of
+the blocks are nonzero. Then every parent Hamiltonian with one term on each pair of neighbours has
+the ground space spanned by the states of the blocks. Its dimension is $g$ if no bond space is
+zero.\footnote{Formal declarations in
+    \doclink{TNLean/PEPS/ParentHamiltonian/Injective/DirectSumParentGroundSpace}:
+    \leanid{TNLean.PEPS.ker_hamiltonian_ofPlace_edgePairs_coherentSum_eq_span} and
+    \leanid{TNLean.PEPS.finrank_span_stateCoeff_eq_card}.}
+On two vertices the only region is the whole graph, and the ground space is spanned by the state of
+the direct sum.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

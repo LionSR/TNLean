@@ -2,12 +2,21 @@
 \label{sec:mpo_mixed_wha_parent}
 
 Appendix~B of \cite{GarreRubio2023MPOSym} represents the operator algebra by a
-weak Hopf algebra. This section records what that representation means for the
-enlarged physical space of the mixed interpolation: a unital representation is
-impossible there, and an isometric inclusion gives a nonunital one. The
+weak Hopf algebra. On the enlarged physical space of the mixed interpolation a
+unital representation is impossible, and an isometric inclusion gives a
+nonunital one. The
 classification in Section~\ref{sec:mpo_crossing_metric} does not use a
 weak-Hopf representation
 \cite{gap:glm23_mixed_weak_hopf_realization}.
+
+\begin{tntensors}
+    \tndeclare{T}{mpo, orange, bond[orange]}
+    \tndeclare{T^{\mathrm{enl}}}{mpo, orange, bond[orange], physical[heavy]}
+    \tndeclare{J}{gate, violet, up[heavy]}                 % the isometry, from the thin line to the heavy one
+    \tndeclare{J^\dagger}{gate, violet, down[heavy]}
+    \tndeclare{\rho_2(a),\rho_2(b)}{gate, blue, wide=2}
+    \tndeclare{P}{gate, green, wide=2}
+\end{tntensors}
 
 \begin{lemma}[Zero physical summands obstruct unital realization]
     \label{lem:mpo_mixed_wha_obstruction}
@@ -50,10 +59,10 @@ weak-Hopf representation
     same algebra $H$, faithful virtual representation $\psi$, and integral
     data $(\Omega,T_\Omega)$, such that:
     \begin{enumerate}
-        \item $\phi_{\mathrm{enl}}(1)=JJ^\dagger$ (bypassing the unitality
-              obstruction of Lemma~\ref{lem:mpo_mixed_wha_obstruction});
-        \item the operator tensor of $W_J$ equals the $J$-conjugated tensor
-              $J T J^\dagger$ verbatim;
+        \item $\phi_{\mathrm{enl}}(1)=JJ^\dagger$, so that
+              Lemma~\ref{lem:mpo_mixed_wha_obstruction} does not apply;
+        \item the operator tensor of $W_J$ is
+              \tninline{ \tn{ T^{\mathrm{enl}} } = \tn{ J \\ T \\ J^\dagger } };
         \item at every chain length $n\ge 0$,
               $\rho^{\mathrm{enl}}_n(x)=J^{\otimes n}\rho^{\mathrm{act}}_n(x)(J^{\otimes n})^\dagger$;
         \item for every $n$-site operator $P$ on $\C^{d_{\mathrm{act}}}$, the
@@ -63,7 +72,7 @@ weak-Hopf representation
         \item for $n>0$, the completed parent of the enlarged ambient parent
               $I-J^{\otimes n}P(J^{\otimes n})^\dagger$ equals
               $I-J^{\otimes n}E^{\mathrm{act}}_n(P)(J^{\otimes n})^\dagger$,
-              and recovers $I-J^{\otimes n}P(J^{\otimes n})^\dagger$ verbatim
+              which is $I-J^{\otimes n}P(J^{\otimes n})^\dagger$
               whenever $E^{\mathrm{act}}_n(P)=P$.
     \end{enumerate}
 \end{theorem}
@@ -76,11 +85,15 @@ weak-Hopf representation
     $\phi_{\mathrm{enl}}(1)=JJ^\dagger$. Expanding the dual coordinate
     functionals $f^{\mathrm{enl}}_{ij}(x)=(J\phi(x)J^\dagger)_{ij}
         =\sum_{p,q}J_{ip}\overline{J_{jq}}f^{\mathrm{act}}_{pq}(x)$ by
-    linearity of $\psi$ gives~(2), which implies~(3) on every word entry.
-    Substituting~(3) into the finite integral sum and cancelling
-    $(J^{\otimes n})^\dagger J^{\otimes n}=I$ yields~(4). Setting
-    $Q_P=J^{\otimes n}P(J^{\otimes n})^\dagger$ and combining~(4) with
-    $\widehat{I-Q_P}=I-E^{\mathrm{enl}}_n(Q_P)$ from
-    Definition~\ref{def:glm_wha_average} gives~(5).
+    linearity of $\psi$ gives~(2), and (3) follows site by site.
+    In the integral average (4), a term $a\otimes b$ of
+    $\Omega_{(1)}\otimes T_\Omega(\Omega_{(2)})$ is, for $n=2$,
+    \begin{tnmath}
+        \[ \tn{ J & J \\ \rho_2(a) & \\ J^\dagger & J^\dagger \\ J & J \\ P & \\ J^\dagger & J^\dagger \\ J & J \\ \rho_2(b) & \\ J^\dagger & J^\dagger }
+            = \tn{ J & J \\ \rho_2(a) & \\ P & \\ \rho_2(b) & \\ J^\dagger & J^\dagger }. \]
+    \end{tnmath}
+    With $Q_P=J^{\otimes n}P(J^{\otimes n})^\dagger$, (5) is~(4) and
+    $\widehat{I-Q_P}=I-E^{\mathrm{enl}}_n(Q_P)$ of
+    Definition~\ref{def:glm_wha_average}.
 \end{proof}
 

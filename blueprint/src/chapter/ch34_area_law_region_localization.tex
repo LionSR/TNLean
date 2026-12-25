@@ -1,5 +1,9 @@
 \section{Localization from an arbitrary region}
 
+\begin{tntensors}
+    \tndefine{\points}[2]{ : point, gray, size=.35 \at (x,y) \for x=1..#1, y=1..#2 }   % sites of the square lattice
+\end{tntensors}
+
 \begin{lemma}[Elementary commutator bound]
     \label{thm:qc_commutator_norm_bound}
     \lean{norm_commutator_le}
@@ -80,7 +84,11 @@
     Let $C_0=C_0(R)$, $v=v(R,J)$ and $c=1/2$. By
     Theorem~\ref{lem:quasilocal-lr}, the singleton localization estimate holds
     with these constants.
-    If $y\notin N_l(S)$, then $N_l(y)$ is disjoint from $S$.
+    If $y\notin N_l(S)$, then $N_l(y)$ is disjoint from $S$; for $l=2$ and a region $S$ of two sites, inside $\Lambda$,
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : blue \face (1.5,4),(4,6.5),(5,6.5),(7.5,4),(5,1.5),(4,1.5) \\ : orange \face (4.5,5),(7,7.5),(9.5,5),(7,2.5) \\ \points{10}{7} \\
+            "$N_2(S)$" \at (-.2,4) \\ "$N_2(y)$" \at (11.2,5) \\ : point, blue, size=.6 \at (4,4), (5,4) \\ "$S$" \at (4.5,3.5) \\ y : point, red, size=.6, label=above right \at (7,5) } \]
+    \end{tnmath}
     For an on-site unitary $U$ at $y$, the operator
     $E_{N_l(y)}(\tau_{-t}(U))$ therefore commutes with $A$. For the
     difference $D=\tau_{-t}(U)-E_{N_l(y)}(\tau_{-t}(U))$, the singleton

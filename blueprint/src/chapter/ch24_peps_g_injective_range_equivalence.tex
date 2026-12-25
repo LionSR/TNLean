@@ -1,6 +1,14 @@
 \section{Local physical ranges of G-injective tensors}%
 \label{sec:peps_g_injective_physical_ranges}
 
+\begin{tntensors}
+    \tndeclare{T}{mps, up=none, gray, right[heavy]}
+    \tndeclare{S}{mps, up=none, blue, right[heavy]}
+    \tndeclare{P_G}{mps, up=none, red, left[heavy], right[heavy]}
+    \tndeclare{F}{matrix, green}
+    \tndeclare{x}{mps, up=none, yellow, left[heavy], right=none}
+\end{tntensors}
+
 \begin{lemma}[Invariant virtual space and physical range]%
     \label{thm:peps_g_injective_invariants_range}
     \lean{TNLean.PEPS.IsGInjective.ker_eq_ker_averageMap,
@@ -13,35 +21,13 @@
     $\mathcal V$, and let $P_G=|G|^{-1}\sum_{g\in G}U_g$ be the
     projector onto $\mathcal V^G$. If
     $T:\mathcal V\to\mathcal P$ is $G$-injective, then
-    \[
-        \ker T=\ker P_G,
-        \qquad T\big|_{\mathcal V^G}:\mathcal V^G
-        \mathrel{\cong}\operatorname{im}T.
-    \]
+    \begin{tnmath}
+        \[ \tn{ T : left=\mathcal P & P_G : right=\mathcal V } = \tn{ T : left=\mathcal P, right=\mathcal V }\,, \qquad \ker T=\ker P_G,
+            \qquad T\big|_{\mathcal V^G}:\mathcal V^G \mathrel{\cong}\operatorname{im}T. \]
+    \end{tnmath}
     In finite dimension, $\dim\operatorname{im}T=\dim\mathcal V^G$.
     These are local consequences of
     \cite[Definition~5.1]{Schuch2010PEPS}.
-    The virtual projector can be inserted before the physical map:
-    % Formula: T P_G = T, the invariant-boundary form of Definition 5.1(i).
-    % Source: Papers/1001.3807/paper_v3.tex:1278--1296, figs3/ug-sym.
-    % Ink-to-index: a west virtual leg is the entire boundary configuration
-    % in V, not one microscopic PEPS bond; the east physical leg is in P.
-    % Contraction: the P_G--T join sums over a basis of V. Both panels have
-    % one open virtual input and one open physical output, hence (V,P)=(1,1).
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-            \tn[name=rangeProjector, skin=box,
-                ports={180:virtual, 0:virtual}]{P_G}
-            \tn[at=(1,2), name=rangeTensor,
-                ports={180:virtual, 0:physical}]{T}
-            \tnwire{rangeProjector.0}{rangeTensor.180}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[ports={180:virtual, 0:physical}]{T}
-        \end{tenkz}
-    \end{tenkzequation}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -63,14 +49,17 @@
     $S:\mathcal V\to\mathcal Q$ be $G$-injective for the same
     virtual representation. There is a unique linear map
     $F:\operatorname{im}T\to\operatorname{im}S$ such that
-    $F(Tx)=Sx$ for every $x\in\mathcal V$, and this map is an
-    isomorphism.
+    \begin{tnmath}
+        \[ \tn{ F & T & x } = \tn{ S & x } \qquad\text{for every $x\in\mathcal V$,} \]
+    \end{tnmath}
+    and this map is an isomorphism.
 \end{lemma}
 
 \begin{proof}\leanok
-    Compose the inverse of
-    $T|_{\mathcal V^G}$ with $S|_{\mathcal V^G}$.
-    Since $Tx=T(P_Gx)$ and $Sx=S(P_Gx)$, the resulting map has the
-    required identity. That identity specifies its value at every
-    element of $\operatorname{im}T$, so it also proves uniqueness.
+    Let $F$ be the inverse of
+    $T|_{\mathcal V^G}$ followed by $S|_{\mathcal V^G}$. Then
+    \begin{tnmath}
+        \[ \tn{ F & T & x } = \tn{ F & T & P_G & x } = \tn{ S & P_G & x } = \tn{ S & x }\,, \]
+    \end{tnmath}
+    which gives the value of $F$ at every element of $\operatorname{im}T$.
 \end{proof}
