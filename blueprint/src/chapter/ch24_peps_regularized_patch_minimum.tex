@@ -30,14 +30,13 @@ of the September 24, 2026 polynomial-PEPS manuscript.
     \leanok
     \uses{def:peps_regional_operator_extension}
     For $b>0$ and $a_0,\ldots,a_{m-1}\in\R$ with $A=\sum_j a_j$, define
-    \begin{align}
+    \begin{align*}
         \mathcal D & =\prod_{j=0}^{m-1}
-        \{x_j\in\operatorname{End}(\mathcal H_{X_j}):x_j\ge0,\ \tr x_j=1\},         \notag \\
-        K_j(x)     & =(x_j+bI_{X_j})^{-a_j/2},\qquad L_j(x)=\widehat{K_j(x)}_{X_j}, \notag \\
-        M(x)       & =L_{m-1}(x)\cdots L_0(x),                                      \notag \\
+        \{x_j\in\operatorname{End}(\mathcal H_{X_j}):x_j\ge0,\ \tr x_j=1\}, \\
+        K_j(x)     & =(x_j+bI_{X_j})^{-a_j/2},\qquad L_j(x)=\widehat{K_j(x)}_{X_j}, \\
+        M(x)       & =L_{m-1}(x)\cdots L_0(x), \\
         \Psi(x)    & =M(x)\Omega,\qquad F(x)=\|\Psi(x)\|
-        \label{eq:peps_regularized_patch_objective}
-    \end{align}
+    \end{align*}
     (with $M(x)=I$ and $F(x)=1$ when $m=0$).
 
     For two occurrences $X_0=X_1=X$ with $K_j=(x_j+bI_X)^{-a_j/2}$, the upper
@@ -51,10 +50,10 @@ of the September 24, 2026 polynomial-PEPS manuscript.
 For a single-qubit example ($X=V$, $b=1$, $a_0=a_1=2$,
 $x_0=\ketbra{0}{0}$, $x_1=\ketbra{+}{+}$ with
 $\ket{+}=(\ket{0}+\ket{1})/\sqrt2$),
-\begin{align}
+\begin{align*}
     K_0 & =\begin{pmatrix}1/2&0\\0&1\end{pmatrix},                &
-    K_1 & =\begin{pmatrix}3/4&-1/4\\-1/4&3/4\end{pmatrix}, \notag
-\end{align}
+    K_1 & =\begin{pmatrix}3/4&-1/4\\-1/4&3/4\end{pmatrix},
+\end{align*}
 so $(K_1K_0)_{01}=-1/4\ne-1/8=(K_0K_1)_{01}$.
 
 \begin{lemma}[Compactness and continuity]
@@ -119,11 +118,10 @@ so $(K_1K_0)_{01}=-1/4\ne-1/8=(K_0K_1)_{01}$.
     \leanok
     \uses{def:peps_regularized_patch_objective}
     Define
-    \begin{align}
+    \begin{align*}
         N               & =\inf_{x\in\mathcal D}F(x), &
         \widehat\Psi(x) & =F(x)^{-1}\Psi(x).
-        \label{eq:peps_regularized_patch_minimum_def}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Attainment and common value]
@@ -163,11 +161,10 @@ so $(K_1K_0)_{01}=-1/4\ne-1/8=(K_0K_1)_{01}$.
     \uses{def:peps_regularized_patch_minimum}
     If $a_j\ge0$ for all $j$ and $b=e^{-R}$ ($R\in\R$), then every
     $x\in\mathcal D$ satisfies
-    \begin{align}
+    \begin{align*}
         (1+e^{-R})^{-A/2} & \le F(x)\le e^{RA/2},          &
         2^{-A/2}          & \le N\le e^{RA/2}\quad(R\ge0).
-        \label{eq:peps_regularized_patch_exp_bounds}
-    \end{align}
+    \end{align*}
 \end{corollary}
 \begin{proof}
     \leanok

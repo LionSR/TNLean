@@ -137,10 +137,9 @@ traces are used.
     \uses{def:peps_physical_frames,thm:peps_physical_component_contraction,thm:peps_exterior_contraction}
     For allowed $V,W$, the matrices in (\ref{eq:peps_physical_frames}) satisfy
     $\|A_{x,V,F}\|,\|O\|,\|K_{V,F}\|\le 1$, and for any rectangular $Z$,
-    \begin{align}
+    \begin{align*}
         \|\operatorname{tr}_{D}(K_{V,F}ZK_{W,F'}^\dagger)\|_1\leq\|Z\|_1.
-        \label{eq:peps_physical_frame_contraction}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -174,10 +173,9 @@ traces are used.
     For any $z_{il}\in\C$, tracing out $D$ in
     $\sum_{i,l}z_{il}|\psi_i\rangle\langle\phi_l|$ yields the matrix
     $W:T\leftarrow U$ with entries
-    \begin{align}
+    \begin{align*}
         W_{tu}=\sqrt{\tau_t}\sqrt{\tau'_u}\sum_{i,l}z_{il}O_{(l,u),(i,t)}
-        \label{eq:peps_weighted_physical_source_identity}
-    \end{align}
+    \end{align*}
     (equal to $\sqrt{\tau_t\tau'_u}\sum_{i,l}z_{il}O_{(l,u),(i,t)}$ when
     $\tau_t,\tau'_u\ge 0$).
 \end{lemma}
@@ -250,10 +248,9 @@ traces are used.
         \label{eq:peps_diagonal_covariance}
     \end{align}
     then for all $x,y\in X$,
-    \begin{align}
+    \begin{align*}
         \mathbb E\|M(z)_{xy}\|_1\leq\sqrt\kappa.
-        \label{eq:peps_weighted_physical_source_bound}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -307,12 +304,11 @@ traces are used.
     \leanok
     For prepared words with linear maps $T,T'$ and matrices $K_T,K_{T'}$ in
     finite orthonormal bases, and any input vectors $\psi,\phi$,
-    \begin{align}
+    \begin{align*}
         K_T[\psi] & =[T\psi],                      &
         K_T|\psi\rangle\langle\phi|K_{T'}^\dagger
                   & =|T\psi\rangle\langle T'\phi|.
-        \label{eq:peps_prepared_vector_density}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -403,10 +399,9 @@ traces are used.
     For $k>0$, nonnegative representing source weights and frames, any linear map
     $L$ between finite matrix spaces, and any $\rho$, if $\mathcal A$ meets $S$,
     then
-    \begin{align}
+    \begin{align*}
         \omega\longmapsto\|L(F_S(\Delta(\omega))(\rho))\|_1
-        \label{eq:peps_actual_physical_integrability}
-    \end{align}
+    \end{align*}
     is integrable; in particular,
     $\|\operatorname{tr}_{\mathrm{disc}}F_S(\Delta(\omega))(\rho)\|_1$ is
     integrable.

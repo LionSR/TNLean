@@ -21,10 +21,10 @@ adapted to a spanning tree of the region.
     For any finite region $R$, the entry $(\mu,\nu)$ of
     $T_R^\dagger T_R$ is the sum over pairs of incident-edge assignments
     with crossing labels $\mu,\nu$ of
-    \begin{align}
+    \begin{align*}
         \prod_{v\in R}\sum_s
         \overline{a_v(\eta|_{E_v};s)}a_v(\theta|_{E_v};s).
-    \end{align}
+    \end{align*}
     This identity requires no isometry assumption.
 \end{lemma}
 \begin{proof}\leanok
@@ -78,11 +78,11 @@ adapted to a spanning tree of the region.
     and $I_R$ internal edges. Suppose the local Gram kernels are
     $A_v^\dagger A_v=c_vP_v$. For unnormalized regular bonds and
     no inserted bond operators, the open-region tensor satisfies
-    \begin{align}
+    \begin{align*}
         T_R^\dagger T_R=\kappa_R P_{\partial R},\qquad
         \kappa_R=\left(\prod_{v\in R}c_v\right)
         \frac{|G|^{I_R+1}}{|G|^{V_R}}.
-    \end{align}
+    \end{align*}
     The boundary may be empty. In particular, positive local Gram
     factors give an isometry on the invariant boundary space after
     dividing by $\sqrt{\kappa_R}$, also when the region contains cycles.
@@ -112,10 +112,10 @@ adapted to a spanning tree of the region.
     \leanok
     \uses{thm:peps_connected_regular_region_gram}
     In a nonempty connected region, $V_R\leq I_R+1$. Thus
-    \begin{align}
+    \begin{align*}
         \frac{|G|^{I_R+1}}{|G|^{V_R}}
         =|G|^{I_R+1-V_R}.
-    \end{align}
+    \end{align*}
     The exponent is the cycle rank. For a tree it vanishes, so that
     the region Gram factor is just the product of the local factors.
 \end{lemma}
@@ -140,9 +140,9 @@ adapted to a spanning tree of the region.
     isometry alone. If a unitary $U$ on the canonical half-edge coordinate space
     satisfies $UP=PU$, then there is a unitary $W$ on the original
     physical region satisfying
-    \begin{align}
+    \begin{align*}
         WT & =TU.
-    \end{align}
+    \end{align*}
     No surjectivity of the site maps is required. This auxiliary
     form of physical accessibility extends the operation to any unused
     physical directions; compare \cite[Lemma~6.3 and \S6.2]{Schuch2010PEPS}.
@@ -153,9 +153,9 @@ adapted to a spanning tree of the region.
     Products and adjoints of the product physical maps are computed
     site by site, so $T^\dagger T=cP$, where $c=\prod_{v\in R}c_v$.
     Hence
-    \begin{align}
+    \begin{align*}
         (TU)^\dagger(TU) & =cU^\dagger PU=cP=T^\dagger T.
-    \end{align}
+    \end{align*}
     Equal Gram matrices define an isometry between the two ranges,
     which extends to a unitary on the finite-dimensional physical space.
 \end{proof}
@@ -271,10 +271,10 @@ adapted to a spanning tree of the region.
     connected graph. The open-region map $T_R$ is $G$-isometric for
     simultaneous regular translation on the crossing bonds. Its derived
     positive factor is
-    \begin{align}
+    \begin{align*}
         c_R=\left(\prod_{v\in R}c_v\right)
         |G|^{I_R+1-|R|},
-    \end{align}
+    \end{align*}
     where $I_R$ is the number of internal edges. This includes blocks with
     internal cycles and blocks with no crossing bonds. It is the
     finite-region form of the stability and blocking argument in

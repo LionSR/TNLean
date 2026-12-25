@@ -83,10 +83,10 @@ seams.
         (\mathbb R/H\mathbb Z)$ be the quotient map, and let $p_v$
     be the image of the native vertex coordinates. Define the closed
     cell and the realized region by
-    \begin{align}
+    \begin{align*}
         Q_v & =p_v+\pi([-1/2,1/2]^2), &
         X_R & =\bigcup_{v\in R}Q_v.
-    \end{align}
+    \end{align*}
     The cells and their finite union are compact, and $X_R$ is locally
     path connected. Every native site in $R$ lies in $X_R$. The paths
     $t\mapsto p_v+\pi(t,0)$ and $t\mapsto p_v+\pi(0,t)$ have the
@@ -138,17 +138,17 @@ seams.
     \uses{thm:peps_torus_region_realization}
     Let $F:X_R\to\mathbb R^2$ be a continuous lift of the inclusion
     into the real torus. On every native cell,
-    \begin{align}
+    \begin{align*}
         F(p_v+\pi(d)) & =F(p_v)+d,
                       & d          & \in[-1/2,1/2]^2.
-    \end{align}
+    \end{align*}
     The lift is a closed embedding. There are integer site coordinates
     $L(v)=F(p_v)$ which project to the original native vertices and
     preserve every internal unit step, and
-    \begin{align}
+    \begin{align*}
         F(X_R) & =P_L:=\bigcup_{v\in R}
         \bigl(L(v)+[-1/2,1/2]^2\bigr).
-    \end{align}
+    \end{align*}
     Thus $F$ induces a homeomorphism from the torus cell union
     to this finite planar cell union.
 
@@ -189,14 +189,14 @@ seams.
     For $j=(j_1,j_2)\in\mathbb Z^2$, write
     $\delta_j=(j_1w,j_2H)$. Two plane points have the same projection
     exactly when their difference is some $\delta_j$, and
-    \begin{align}
+    \begin{align*}
         \pi^{-1}(X_R) & =\bigcup_{j\in\mathbb Z^2}(P_L+\delta_j).
-    \end{align}
+    \end{align*}
     If $j\ne0$, then
-    \begin{align}
+    \begin{align*}
         F(X_R)\cap\bigl(F(X_R)+\delta_j\bigr) & =\varnothing, \\
         P_L\cap(P_L+\delta_j)                 & =\varnothing.
-    \end{align}
+    \end{align*}
     In particular, individual closed cells in distinct period copies
     cannot meet, even along a side or at a corner. If the cell
     union $X_R$ is simply connected and a site in $R$ is fixed, there
@@ -246,10 +246,9 @@ seams.
     \leanok
     \uses{thm:peps_torus_region_realization,thm:peps_torus_region_planar_lift}
     For a finite set $A\subset\mathbb Z^2$, the union
-    \begin{align}
+    \begin{align*}
         P_A & =\bigcup_{a\in A}\bigl(a+[-1/2,1/2]^2\bigr)
-        \label{eq:peps_integer_cell_union}
-    \end{align}
+    \end{align*}
     is locally path connected. For any real edge values $H_a,V_a$ and finite $K\subset\mathbb Z^2$,
     \begin{align}
         \sum_{a\in K}\bigl(H_a+V_{a+(1,0)}-H_{a+(0,1)}-V_a\bigr)
@@ -274,9 +273,9 @@ seams.
     \uses{thm:peps_integer_cell_no_holes}
     Let $A\subset\mathbb Z^2$ be finite, with occupied closed-cell union
     $P_A$. Its exterior collar is
-    \begin{align}
+    \begin{align*}
         E_A=\bigl(P_A+[-3/4,3/4]^2\bigr)\setminus P_A.
-    \end{align}
+    \end{align*}
     The exterior band consists of the unoccupied integer centers $q$
     such that $\|q-a\|_\infty\leq1$ for some $a\in A$.
     Join two such centers by an edge precisely when they are horizontal
@@ -348,9 +347,9 @@ seams.
     edges pointing north. For a finitely supported signed vertical
     flow $V:\mathbb Z^2\to\mathbb Z$, define its ray potential at the
     cell center $q$ by
-    \begin{align}
+    \begin{align*}
         W(q)=\sum_{\substack{a_2=q_2 \\q_1<a_1}}V(a).
-    \end{align}
+    \end{align*}
     The sum is finite because $V$ is finitely supported.
 \end{definition}
 
@@ -362,14 +361,14 @@ seams.
     \uses{def:peps_integer_contour_ray_potential}
     Write $e=(1,0)$ and $n=(0,1)$. For any finitely supported signed
     vertical flow,
-    \begin{align}
+    \begin{align*}
         W(q+e)-W(q)=-V(q+e).
-    \end{align}
+    \end{align*}
     If a finitely supported horizontal flow $H$ satisfies conservation
-    \begin{align}
+    \begin{align*}
         H(a)+V(a)-H(a-e)-V(a-n)=0
         \qquad(a\in\mathbb Z^2),
-    \end{align}
+    \end{align*}
     then also $W(q+n)-W(q)=H(q+n)$.
     These are auxiliary winding-potential identities for the contour
     argument associated with \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
@@ -429,10 +428,10 @@ seams.
     $P=\bigcup_{v\in R}(L(v)+[-1/2,1/2]^2)$ with integer centers.
     Put $E=[-3/4,3/4]^2$, and let $P_j=P+(wj_1,Hj_2)$ be its period
     copies. Then
-    \begin{align}
+    \begin{align*}
         (P+E)\cap P_j                   & =\varnothing\qquad(j\neq0), \\
         \pi\bigl((P+E)\setminus P\bigr) & \subseteq X_R^c.
-    \end{align}
+    \end{align*}
     Here addition of sets is Minkowski addition. If $X_R$ is simply
     connected and contains a native site, there is an integer unit-step
     lift $L$ with this exterior-collar property; no covering lift is
@@ -477,17 +476,17 @@ seams.
     $\lfloor j/n\rfloor$ increases by one under $j\mapsto j+1$ precisely
     when $j+1\equiv0\pmod n$, and otherwise stays unchanged. For commuting $g,h\in G$,
     define
-    \begin{align}
+    \begin{align*}
         k_v & =h^{\lfloor L_x(v)/w\rfloor}
         g^{-\lfloor L_y(v)/H\rfloor}.
-    \end{align}
+    \end{align*}
     On a native rightward step the gauge changes by left multiplication
     by $h$ precisely at the horizontal seam; on an upward step it
     changes by left multiplication by $g^{-1}$ precisely at the vertical
     seam. For every internal edge, ordered from $s$ to $t$,
-    \begin{align}
+    \begin{align*}
         k_tk_s^{-1} & =u_e,\qquad k_t^{-1}u_ek_s=1,
-    \end{align}
+    \end{align*}
     where the native closure assignment is $h^{-1}$ on a horizontal
     seam edge, $g$ on a vertical seam edge, and the identity elsewhere.
 
@@ -514,10 +513,10 @@ seams.
     \uses{thm:peps_torus_walk_winding,thm:peps_torus_region_integer_lift_gauge}
     Let the torus periods $w,H$ be at least three. For $a\in\mathbb Z^2$,
     put
-    \begin{align}
+    \begin{align*}
         D(a) & =\left(\left\lfloor a_1/w\right\rfloor,
         \left\lfloor a_2/H\right\rfloor\right).
-    \end{align}
+    \end{align*}
     If $a,b$ differ by one horizontal or vertical unit step, then the
     oriented crossing pair of their projected native edge is $D(b)-D(a)$.
     This applies to interior, boundary, and exterior steps alike.
@@ -539,14 +538,14 @@ seams.
     Suppose a continuous plane path $\gamma$ joins $a$ to $b$ and
     its torus projection avoids $X_R$ at every time. There is a walk
     $Q:v\to t$ in the induced native complement with crossing numbers
-    \begin{align}
+    \begin{align*}
         N(Q)=\left(
         \left\lfloor\frac{b_1}{w}\right\rfloor
         -\left\lfloor\frac{a_1}{w}\right\rfloor,
         \left\lfloor\frac{b_2}{H}\right\rfloor
         -\left\lfloor\frac{a_2}{H}\right\rfloor
         \right).
-    \end{align}
+    \end{align*}
     Thus the lattice walk has the prescribed lifted endpoint displacement.
     This is an auxiliary path approximation for the complement argument
     in \cite[proof of Theorem~6.9]{Schuch2010PEPS}. The path $\gamma$ is taken as given in this approximation theorem;
@@ -582,17 +581,17 @@ seams.
     $P=\bigcup_{v\in R}(L(v)+[-1/2,1/2]^2)$.
     An edge from $v\in R$ to $t\notin R$ lifts to a unit step from
     $L(v)$ to an integer point $b$ projecting to $t$, with
-    \begin{align}
+    \begin{align*}
         b        & \in (P+[-3/4,3/4]^2)\setminus P, \\
         N([v,t]) & =D(b)-D(L(v)).
-    \end{align}
+    \end{align*}
     More generally, let $p:v_0\to v$ be any native region walk, and
     let $t_0,t$ be exterior neighbors of its endpoints. There are lifted
     exterior integer endpoints $b_0,b$ in the same collar, projecting
     to $t_0,t$, such that
-    \begin{align}
+    \begin{align*}
         N([t_0,v_0]*p*[v,t]) & =D(b)-D(b_0).
-    \end{align}
+    \end{align*}
     Concatenation is written in traversal order. This gives the
     endpoints and winding pair required in the complement argument of
     \cite[proof of Theorem~6.9]{Schuch2010PEPS}; the connected safe exterior graph gives a collar path between them.
@@ -663,14 +662,14 @@ seams.
     an integer lift preserving all internal unit steps, and let $g,h$
     commute. For the region matrix $M_R^{g,h}$ of the native
     closure, the explicit lift gauge $k$ gives
-    \begin{align}
+    \begin{align*}
         M_R^{g,h}(\sigma,x) & =M_R(\sigma,F_{g,h}(x)).
-    \end{align}
+    \end{align*}
     If $R$ is connected, there is a positive scalar $c_R$ such that
-    \begin{align}
+    \begin{align*}
         (M_R^{g,h})^\dagger M_R^{g,h}
          & =c_R\Pi_{\partial R}^{k,u(g,h)}.
-    \end{align}
+    \end{align*}
     When the boundary has $b>0$ bonds,
     $\operatorname{rank}M_R^{g,h}=|G|^{b-1}$.
     These conclusions follow from the given arithmetic lift, without
@@ -700,9 +699,9 @@ seams.
     closed-cell realization of $R$ in the real torus is simply connected.
     For a commuting closure pair $g,h$ and a numbering of its $b>0$
     crossing bonds, the twisted open-region coefficient matrix satisfies
-    \begin{align}
+    \begin{align*}
         \operatorname{rank}M_R^{g,h} & =|G|^{b-1}.
-    \end{align}
+    \end{align*}
     No arithmetic lift, residual-flatness condition, or block Gram
     identity is assumed. Geometric simple connectedness and native
     graph connectivity are separate assumptions: closed cells may

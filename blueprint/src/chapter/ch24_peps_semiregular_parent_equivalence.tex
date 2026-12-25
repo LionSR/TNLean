@@ -24,7 +24,7 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
         Q^\dagger Q                       & =I,
                                           & U(g)  & =Q\left(\bigoplus_iD_i(g)\otimes I_{m_i}\right)Q^\dagger,
         \label{eq:peps_semiregular_matrix_blocks}                                                             \\
-        \langle\chi_U,\chi_{D_i}\rangle_G & =m_i.
+        \langle\chi_U,\chi_{D_i}\rangle_G & =m_i. \notag
     \end{align}
     Let $Q_i$ consist of the columns of $Q$ that belong to $i$, a map from $\C^{d_i}\otimes\C^{m_i}$. Then
     \begin{tnmath}
@@ -103,11 +103,10 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
         TNLean.PEPS.normalizedIrreducibleBlockFourierMatrix}
     \leanok
     For $a,b\in\{0,\ldots,d_i-1\}$ and $g\in G$, define
-    \begin{align}
+    \begin{align*}
         T_{(i,a,b),g} & =D_i(g)_{a,b},
                       & \widehat T_{(i,a,b),g} & =\sqrt{\frac{d_i}{|G|}}D_i(g)_{a,b}.
-        \label{eq:peps_semiregular_block_fourier}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Fourier identification with the regular representation]%
@@ -137,12 +136,12 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
     in~(\ref{eq:peps_semiregular_regular_character}) then makes $T$
     bijective. When each $D_i$ is unitary,
     (\ref{eq:peps_semiregular_regular_character}) gives
-    \begin{align}
+    \begin{align*}
         (\widehat T^\dagger\widehat T)_{g,h}
         =|G|^{-1}\sum_id_i\tr D_i(g^{-1}h)
         =|G|^{-1}\chi_{D^{[d]}}(g^{-1}h)
         =\delta_{g,h},
-    \end{align}
+    \end{align*}
     and $\sum_i d_i^2=|G|$ gives $\widehat T\widehat T^\dagger=I$. Since the
     row weights $\sqrt{d_i/|G|}$ commute with $D^{[d]}(g)$,
     $\widehat TL(g)=D^{[d]}(g)\widehat T$, yielding~(\ref{eq:peps_semiregular_unitary_fourier}).

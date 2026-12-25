@@ -21,10 +21,10 @@
         \[ U_R(Q)=\tn[gap=1.1]{ E^{-1} : coisometry, up[heavy] & & & & \\ | : heavy & Q & & | : heavy & | : heavy \\ E : up={y,a_{e_0},a_{e_1},a',{r,z}}, down[heavy] & & & & }\,, \]
     \end{tnmath}
     and satisfies
-    \begin{align}
+    \begin{align*}
         U_R(Q)^\dagger & =U_R(Q^\dagger),\qquad
-        U_R(QU)=U_R(Q)U_R(U).\notag
-    \end{align}
+        U_R(QU)=U_R(Q)U_R(U).
+    \end{align*}
     In particular, as an auxiliary form of the accessible-register
     measurement in \cite[Section~6.6]{Schuch2010PEPS} (source lines
     2582--2615), Hermitian idempotents on the two references extend to
@@ -44,17 +44,17 @@
     of a unitary irreducible representation of dimension $d$. For $p,k\in G$,
     let $B_k(\alpha,\theta)$ be the untwisted canonical open contraction
     with the correlated bond weight
-    \begin{align}
-         & \chi\bigl(p\eta_{e_1}^{-1}k^{-1}\eta_{e_0}\bigr).\notag
-    \end{align}
+    \begin{align*}
+         & \chi\bigl(p\eta_{e_1}^{-1}k^{-1}\eta_{e_0}\bigr).
+    \end{align*}
     Every original half-edge coordinate $\alpha$ and boundary label $\theta$
-    is retained. Let $D_p$ be the return projector onto the normalized pair
+    is kept. Let $D_p$ be the return projector onto the normalized pair
     $|G|^{-1}\chi(pb^{-1}a)$. Then, for every $k$ and $\theta$,
-    \begin{align}
+    \begin{align*}
         U_R(D_p)B_k(\cdot,\theta)
-         & =\frac{\chi(k^{-1})}{d}B_1(\cdot,\theta).\notag
-    \end{align}
-    This finite-region canonical identity is an auxiliary consequence of
+         & =\frac{\chi(k^{-1})}{d}B_1(\cdot,\theta).
+    \end{align*}
+    This is a consequence of
     \cite[Section~6.6]{Schuch2010PEPS}, source lines 2582--2615. The charge--flux braid
     on the torus is Theorem~\ref{thm:peps_torus_charge_flux_braid_experiment}.
 \end{lemma}
@@ -71,6 +71,5 @@
     \begin{tnmath}
         \[ \tn{ v_p & \\ \bar v_p : down & \\ U_{xkx^{-1}} & | \\ v_p & } = \frac{\chi(k^{-1})}{d}\ \tn{ v_p & }\,, \]
     \end{tnmath}
-    produces the scalar $\chi(k^{-1})/d$, which is independent of $x$ and therefore
-    leaves the original boundary sum intact.
+    produces the scalar $\chi(k^{-1})/d$, which does not depend on $x$.
 \end{proof}

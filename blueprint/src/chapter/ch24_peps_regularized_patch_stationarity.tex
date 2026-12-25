@@ -82,10 +82,9 @@ with marginals taken in the final normalized vector of
         \label{eq:peps_coordinate_derivative}
     \end{align}
     If $F(x)\le F(y)$ for all $y\in\mathcal D$, then
-    \begin{align}
+    \begin{align*}
         \operatorname{Re}\langle\Psi(x),\mathcal I_j(BK_j-K_jB)\rangle=0.
-        \label{eq:peps_coordinate_first_variation}
-    \end{align}
+    \end{align*}
 
     In pictures, the derivative is
     \begin{tnmath}
@@ -191,10 +190,10 @@ with marginals taken in the final normalized vector of
     \leanok
     \uses{def:peps_ordered_patch_factor_list,def:peps_patch_canonical_marginal,def:peps_regularized_patch_objective}
     For $b\in\R$, $\Omega\in\mathcal H_V$, and $K_j=(x_j+bI)^{-a_j/2}$ with identity extensions $\widehat K_j$, write $P_b(\mathcal L)$ for the ordered product of the extended filters of a factor list $\mathcal L$. Then
-    \begin{align}
+    \begin{align*}
         \widehat K_{m-1}\cdots\widehat K_0\Omega
-         & =P_b(\mathcal L(x))\Omega,\notag
-    \end{align}
+         & =P_b(\mathcal L(x))\Omega,
+    \end{align*}
     and the objective is $F(x)=\|P_b(\mathcal L(x))\Omega\|$, identifying the two descriptions of the ordered output in the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L68-L99}{regularized patch problem}.
 \end{lemma}
@@ -359,11 +358,10 @@ with marginals taken in the final normalized vector of
     $\Psi_x(r)=\widehat{(x_{m-1}+e^{-r}I)^{-a_{m-1}/2}}\cdots\widehat{(x_0+e^{-r}I)^{-a_0/2}}\Omega$
     and $F_x(r)=\|\Psi_x(r)\|$.
     Then for every $T\ge0$, $x\in\mathcal D$, and $R\in[0,T]$,
-    \begin{align}
+    \begin{align*}
         \left|\frac{d}{dr}\log F_x(r)\bigg|_{r=R}\right|
          & \leq \frac{\kappa}{2}\,2^{\kappa/2}e^{\kappa T/2}.
-        \label{eq:peps_patch_uniform_log_radius_derivative}
-    \end{align}
+    \end{align*}
     Source: the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L433-L451}{uniform local Lipschitz estimate for regularized patches}.
 \end{lemma}
@@ -374,13 +372,13 @@ with marginals taken in the final normalized vector of
     $\|K_j\|\le b^{-a_j/2}$, $\|D_j\|\le\frac{a_j}{2}b^{-a_j/2}$, and $F_x(R)\ge(1+b)^{-c}$.
     Summing over $j$ in (\ref{eq:peps_patch_radius_derivative}) yields $\|\Psi_x'(R)\|\le c b^{-c}$.
     By Cauchy--Schwarz and $0\le R\le T$,
-    \begin{align}
+    \begin{align*}
         |(\log F_x)'(R)|
          & \leq\frac{\|\Psi_x'(R)\|}{F_x(R)}
         \leq c\frac{b^{-c}}{(1+b)^{-c}}
         =c(1+e^R)^c
-        \le c(2e^T)^c.\notag
-    \end{align}
+        \le c(2e^T)^c.
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Clipped spectra at a regularized patch minimum]

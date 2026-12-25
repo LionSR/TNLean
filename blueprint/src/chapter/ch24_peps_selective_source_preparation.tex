@@ -366,21 +366,20 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     Definition~\ref{def:peps_owner_layout}, and
     Lemma~\ref{thm:peps_register_exchange}, for any register $r$ and block
     $A$, as operators,
-    \begin{align}
+    \begin{align*}
         (\mathrm{frame}_r\,w)^g
          & =\mathrm{frame}_{r^g}(w^g),
         \qquad
         (\mathrm{Exch}_{r,A})^g=\mathrm{Exch}_{r^g,A^g},
-        \label{eq:peps_owner_frame_exchange}
-    \end{align}
+    \end{align*}
     so induction gives $(\mathrm{Exch}_{A,B})^g=\mathrm{Exch}_{A^g,B^g}$ and
     $(W_{[t]})^g=(W^g)_{[t^g]}$. By Definition~\ref{def:peps_append_spectators},
-    \begin{align}
+    \begin{align*}
         (W_t)^g
          & =\bigl(\mathrm{Exch}_{t,b}\circ W_{[t]}\circ\mathrm{Exch}_{a,t}\bigr)^g
         =\mathrm{Exch}_{t^g,b^g}\circ(W^g)_{[t^g]}\circ\mathrm{Exch}_{a^g,t^g}
         =(W^g)_{t^g}.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Restriction commutes with relabelling owners]
@@ -393,10 +392,9 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     chronological word $W:a\to b$ in
     \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, under
     $(a^f)_B=(a_{f^{-1}(B)})^f$ and $(b^f)_B=(b_{f^{-1}(B)})^f$, as operators,
-    \begin{align}
+    \begin{align*}
         (W^f)_B & =(W_{f^{-1}(B)})^f.
-        \label{eq:peps_owner_selection_commutation}
-    \end{align}
+    \end{align*}
     % Source: 04-compression.tex, lines 383--434 and 565--588.
 \end{lemma}
 

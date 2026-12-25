@@ -136,7 +136,7 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     \begin{align}
         F_{(y,z),(x,r)} & =a(y,z)\delta_{(b(y),b(z)),(x,r)},
         \label{eq:peps_parent_support_sparse_coefficient}                        \\
-        (F\phi)(y,z)    & =a(y,z)\phi(b(y),b(z)),                                \\
+        (F\phi)(y,z)    & =a(y,z)\phi(b(y),b(z)), \notag                                \\
         (F^{\otimes E}\psi)(\beta)
                         & =\left(\prod_{f\in E}a(\beta_{h,f},\beta_{t,f})\right)
         \psi\bigl((b(\beta_{h,f}),b(\beta_{t,f}))_{f\in E}\bigr).
@@ -168,7 +168,7 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     Then $FF^\dagger F=F$, and for $\psi\in\operatorname{im}E_X^{\otimes E}$
     and $\phi\in\operatorname{im}\mathcal F$,
     \begin{align}
-        \mathcal F^\dagger\mathcal F\psi & =\psi, \\
+        \mathcal F^\dagger\mathcal F\psi & =\psi, \notag \\
         \mathcal F\mathcal F^\dagger\phi & =\phi.
         \label{eq:peps_parent_support_retractions}
     \end{align}
@@ -215,12 +215,12 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     For $x\in X$ and $y,z\in Y$,
     \begin{align}
         \sum_{r\in Y}(B_z^\lambda)_{r,x}M^{[m]}_{r,y}
-         & =a(y,z)(M_\lambda)_{x,b(y)},                     \\
+         & =a(y,z)(M_\lambda)_{x,b(y)}, \notag                     \\
         \sum_{r\in Y}M^{[m]}_{y,r}(B_z^\lambda)_{r,x}
          & =a(y,z)(M_\lambda)_{b(y),x},
         \label{eq:peps_parent_support_boundary_contraction} \\
         (B_z^\lambda\phi)(y)
-         & =\lambda_{i(y)}a(y,z)\phi(b(y)).
+         & =\lambda_{i(y)}a(y,z)\phi(b(y)). \notag
     \end{align}
     Moreover $B_z^\dagger=B_z^{\mathsf T}$, and
     $(M_\lambda)_{x,r}=\lambda_{i(x)}M_{x,r}=\lambda_{i(r)}M_{x,r}$.
@@ -249,7 +249,7 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     Lemma~\ref{thm:peps_parent_support_boundary_factors},
     \begin{align}
         \left[B_z^\dagger(M^{[m]}_{\cdot,y})\right](x)
-         & =\lambda_{i(y)}^{-1}a(y,z)(M_\lambda)_{x,b(y)}, \\
+         & =\lambda_{i(y)}^{-1}a(y,z)(M_\lambda)_{x,b(y)}, \notag \\
         \left[B_z^\dagger(M^{[m]}_{y,\cdot})\right](x)
          & =\lambda_{i(y)}^{-1}a(y,z)(M_\lambda)_{b(y),x}.
         \label{eq:peps_parent_support_boundary_adjoint}
@@ -368,7 +368,7 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
         S_{R,\tau}(M\psi)
                                    & =\sum_\sigma M_R[\tau,\sigma]S_{R,\sigma}\psi,
         \label{eq:peps_parent_support_block_slice}                                  \\
-        (M^\dagger)_R[\sigma,\tau] & =M_R[\tau,\sigma]^\dagger.
+        (M^\dagger)_R[\sigma,\tau] & =M_R[\tau,\sigma]^\dagger. \notag
     \end{align}
     For tensors $A,B$ on $\Gamma$ and any region family $\mathcal R=(R_i)_{i\in\iota}$,
     if $M_{R_i}[\tau,\sigma]\mathcal G_{R_i}(A)\subseteq\mathcal G_{R_i}(B)$
@@ -415,12 +415,12 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     Decode the exterior endpoint labels as $\tau_{h,f},\tau_{t,f}$
     and $\sigma_{h,f},\sigma_{t,f}$. Define the exterior scalar and,
     for the multiplicity map $F_f=F$, its crossing-indicator factor by
-    \begin{align}
+    \begin{align*}
         c_{R,F}(\tau,\sigma)      & =\prod_{f\in E_{R^c}}
         (F_f)_{(\tau_{h,f},\tau_{t,f}),(\sigma_{h,f},\sigma_{t,f})}, \\
         \widehat c_R(\tau,\sigma) & =c_{R,F}(\tau,\sigma)
         \prod_{f\in\partial E_R}\delta_{b(\gamma_Y(f)),\gamma_X(f)}.
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Factorization of regional bond-operator blocks]%
@@ -466,7 +466,7 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     \uses{def:peps_parent_support_boundary_filter,def:peps_parent_support_exterior_factors}
     For the multiplicity map $F$ and any $z,y\in Y$, $r,x\in X$,
     \begin{align}
-        F_{(y,z),(x,r)} & =\delta_{b(z),r}(B_z)_{y,x}, \\
+        F_{(y,z),(x,r)} & =\delta_{b(z),r}(B_z)_{y,x}, \notag \\
         F_{(z,y),(r,x)} & =\delta_{b(z),r}(B_z)_{y,x}.
         \label{eq:peps_parent_support_fixed_endpoint}
     \end{align}

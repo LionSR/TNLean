@@ -31,14 +31,7 @@ Write $\mathcal G_S(A)=\operatorname{im}\mathcal C_S(A)$ for the open-region ran
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_range_parent_site_inverse}
-    For $\psi=\mathcal C_S(A)\theta$, Lemma~\ref{thm:peps_range_parent_site_inverse} gives
-    \begin{align}
-        L_SF_S\mathcal C_S(A)\theta
-        =L_S\mathcal C_S(B)\theta
-        =\mathcal C_S(LB)\theta
-        =\mathcal C_S(A)\theta. \notag
-    \end{align}
-    For two sites, with the crossing bonds at the sides,
+    By $L_vF_vA_v=A_v$ at every site (Lemma~\ref{thm:peps_range_parent_site_inverse}), $L_SF_S\mathcal C_S(A)=\mathcal C_S(A)$; for two sites,
     \begin{tnmath}
         \[ \tn{ L_1 & L_2 \\ F_1 & F_2 \\ A_1 : left[heavy] & A_2 : right[heavy] } = \tn{ A_1 : left[heavy] & A_2 : right[heavy] }\,. \]
     \end{tnmath}
@@ -111,10 +104,10 @@ Write $\mathcal G_S(A)=\operatorname{im}\mathcal C_S(A)$ for the open-region ran
         TNLean.PEPS.exists_ker_hamiltonian_ofPlace_transport_of_isGInjective}
     \leanok
     If $A,B$ share virtual bond spaces with site maps $G$-injective for the same $\rho_v$ ($G$ finite) and $V=\bigcup_{i\in\mathcal I}R_i$, there exist linear maps $F_v$ (or any prescribed $F_v$ satisfying $B_v=F_vA_v$) such that $F_{\mathrm{all}}|_{\mathcal P_{\mathcal R}(A)}$ is injective, $\dim\mathcal P_{\mathcal R}(A)=\dim\mathcal P_{\mathcal R}(B)$, and for every region $S$,
-    \begin{align}
+    \begin{align*}
         F_S\mathcal G_S(A) =\mathcal G_S(B), \qquad
-        F_{\mathrm{all}}\mathcal P_{\mathcal R}(A) =\mathcal P_{\mathcal R}(B); \notag
-    \end{align}
+        F_{\mathrm{all}}\mathcal P_{\mathcal R}(A) =\mathcal P_{\mathcal R}(B);
+    \end{align*}
     for finite $\mathcal I$ and positive regional interactions $H_i,K_i\ge0$ with these local kernels, $F_{\mathrm{all}}(\ker H)=\ker K$ and $\dim\ker K=\dim\ker H$.
 \end{lemma}
 \begin{proof}\leanok

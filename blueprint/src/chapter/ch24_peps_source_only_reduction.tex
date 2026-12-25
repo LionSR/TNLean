@@ -142,12 +142,11 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     \lean{QuantumCircuit.Party.sourceGateBudget_spec}
     \uses{thm:peps_circuit_effect_error,def:peps_physical_first_replacement}
     Set $u=\widetilde T x$ and $v=\Gamma\otimes Tx$, so $\|u\|,\|v\|\le1$ and $\|u-v\|\le2\delta N$ by (\ref{eq:peps_circuit_effect_error}). Since $\operatorname{Tr}_E(|v\rangle\langle v|)=\|\Gamma\|^2\rho=\rho$ under the partial trace $\operatorname{Tr}_E$ over discarded and auxiliary registers,
-    \begin{align}
+    \begin{align*}
         \|\widetilde\rho-\rho\|_1
         =\|\operatorname{Tr}_E(|u\rangle\langle u|-|v\rangle\langle v|)\|_1
         \le(\|u\|+\|v\|)\|u-v\|\le4\delta N,
-        \label{eq:peps_source_only_pure_error}
-    \end{align}
+    \end{align*}
     giving (\ref{eq:peps_source_only_density_error}) and the $\varepsilon/2$ bound for $\delta=\varepsilon/(8\max\{1,M\})$.
 \end{proof}
 
@@ -166,7 +165,7 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     \uses{thm:peps_circuit_effect_error,thm:peps_replacement_participants,thm:peps_physical_first_source_count}
     Suppose each original nonprivate gate has at most $K$ monomials, absolute coefficient sum at most $S$, at most $r$ pair effects per monomial, and at most $b$ participating parties, and each party participates in at most $b$ nonprivate gates. With $m=\lceil(rS/\delta)^2\rceil+1$, each replacement gate has absolute coefficient sum at most $S$ and at most $Km^r$ monomials, where
     \begin{align}
-        m    & \le(rS/\delta)^2+2,                 \\
+        m    & \le(rS/\delta)^2+2, \notag                 \\
         Km^r & \le K\bigl((rS/\delta)^2+2\bigr)^r.
         \label{eq:peps_replacement_resource_bound}
     \end{align}

@@ -42,13 +42,12 @@ $(a,b,c,d)=(pq^{-1},qr^{-1},rs^{-1},sp^{-1})$.
 
 The A constraint is $abcd=1$ at a K site (clockwise from NE) and $\sigma_{NW,b}\sigma_{SW,a}\sigma_{SE,d}\sigma_{NE,c}=1$ at the hole $A_\square$ (counterclockwise from NW).
 In clockwise coordinates on left--right and top--bottom pairs, the horizontal and vertical B-bond actions for $\Pi_B=|G|^{-1}\sum_uV_u$ and $h_B=I-\Pi_B$ are
-\begin{align}
+\begin{align*}
     V_u^h & : (a,b,c,d;e,f,g,h)
     \longmapsto(au^{-1},ub,c,d;e,f,gu^{-1},uh), \\
     V_u^v & : (a,b,c,d;e,f,g,h)
     \longmapsto(a,bu^{-1},uc,d;ue,f,g,hu^{-1}).
-    \label{eq:peps_source_bond_actions}
-\end{align}
+    \end{align*}
 % Only the horizontal bond and the northern hole-bond statements below
 % carry published declaration links. This source illustration adds none.
 
@@ -66,12 +65,12 @@ Each spin belongs to two B plaquettes from disjoint layers, whose actions $L_r$ 
 
 \paragraph{The source renormalization and the open boundary identity.}
 Grouping four $T$ tensors around an A plaquette via the pair permutation $\ket{a,b}\mapsto\ket{a,b^{-1}a}$ (or CNOT $\ket{a,b}\mapsto\ket{a,a+b}$ for $G=\mathbb Z_2$, conjugating $X\otimes X\mapsto X\otimes I$ and $Z\otimes Z\mapsto I\otimes Z$) separates $K$ from one-leg factors $L$, as in the binary source picture below. In the explicit copied-color coordinates of Lemma~\ref{thm:peps_qd_physical_renorm}, the four surplus virtual factors are $\bra1$; they are not invariant under regular translations. In a basis where a one-leg factor instead satisfies $LU_u=L$ for a regular representation ($u\in G$), the identity $|G|^{-1}\sum_{u\in G}U_u=\ket\omega\bra\omega$ gives the conditional factorization
-\begin{align}
+\begin{align*}
     L                        & =L\,|G|^{-1}\sum_{u\in G}U_u=L\ket\omega\bra\omega, &
     \sum_kL\ket k\otimes M_k & =L\ket\omega\otimes
-    \sum_k\braket{\omega}{k}M_k, \notag
-\end{align}
-so in that regular-invariant basis the physical output factors off as $L\ket\omega$. The diagram depicts the separated factors without specifying their physical dimensions:
+    \sum_k\braket{\omega}{k}M_k,
+\end{align*}
+so in that regular-invariant basis the physical output factors off as $L\ket\omega$. The separated factors are
 \begin{tnmath}
     \[ \tn[lattice]{ K : up=\mathcal H_K, back=<, left=<, right=>, front=> \at (0,0) \\ L_N : up=\mathcal H_{L_N}, back=< \at (0,1.5) \\ L_S : up=\mathcal H_{L_S}, front=< \at (0,-1.5) \\ L_W : up=\mathcal H_{L_W}, left=< \at (-1.8,0)  \\ L_E : up=\mathcal H_{L_E}, right=< \at (1.8,0) } \]
 \end{tnmath}

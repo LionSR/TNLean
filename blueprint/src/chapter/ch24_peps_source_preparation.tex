@@ -56,11 +56,10 @@
     \leanok
     \uses{def:peps_party_layout,thm:peps_source_scalar_preparation}
     A pair source consists of distinct parties $p,q$, spaces $\mathcal U,\mathcal V$ owned by $p,q$, and a vector $\eta\in\mathcal U\otimes\mathcal V$. A finite list $S=(s_1,\ldots,s_m)$ of pair sources (recording each occurrence in a composition separately, as in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, \texttt{04-compression.tex}, lines 233--251) has memory $\mathcal H_S$, is normalized if $\|\eta_j\|=1$ for all $j$, and defines the preparation map
-    \begin{align}
+    \begin{align*}
         P_{S,\mathcal H}:\mathcal H & \longrightarrow\mathcal H_S\otimes\mathcal H,
                                     & x                                             & \longmapsto(\eta_1\otimes\cdots\otimes\eta_m)\otimes x.
-        \label{eq:peps_source_preparation}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Preparation before the local operations]

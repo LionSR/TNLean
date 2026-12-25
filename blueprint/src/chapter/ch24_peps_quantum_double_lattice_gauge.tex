@@ -22,26 +22,16 @@ additions below are periodic, including across either seam.
     \leanok
     \uses{def:peps_quantum_double_k_tensor}
     On the full physical configuration space $\mathcal X=(G^4)^V$, let
-    $u\in G^E$ act by
-    \begin{align}
-        (\Gamma_u x)_v
-         & =\bigl(u_{N_v}a_vu_{E_v}^{-1},\,
-        u_{E_v}b_vu_{S_v}^{-1},\,
-        u_{S_v}c_vu_{W_v}^{-1},\,
-        u_{W_v}d_vu_{N_v}^{-1}\bigr),
-        \label{eq:qd_lattice_gauge}
-    \end{align}
-    where $x_v=(a_v,b_v,c_v,d_v)$. Before and after the change of the colors on the four bonds of $v$, the corners of
-    $v$ carry
+    $u\in G^E$ act on $x_v=(a_v,b_v,c_v,d_v)$, for every $v$, by
     \begin{tnmath}
-        \[ \tn[lattice, gap=1.6]{ K : label=none, back=N_v, right=E_v, front=S_v, left=W_v, (1,1)=a_v, (1,-1)=b_v, (-1,-1)=c_v, (-1,1)=d_v }
+        \begin{equation} \Gamma_u:\; \tn[lattice, gap=1.6]{ K : label=none, back=N_v, right=E_v, front=S_v, left=W_v, (1,1)=a_v, (1,-1)=b_v, (-1,-1)=c_v, (-1,1)=d_v }
             \;\longmapsto\;
-            \tn[lattice, gap=1.6]{ K : label=none, back, right, front, left, (1,1)=u_{N_v}a_vu_{E_v}^{-1}, (1,-1)=u_{E_v}b_vu_{S_v}^{-1}, (-1,-1)=u_{S_v}c_vu_{W_v}^{-1}, (-1,1)=u_{W_v}d_vu_{N_v}^{-1} } \]
+            \tn[lattice, gap=1.6]{ K : label=none, back, right, front, left, (1,1)=u_{N_v}a_vu_{E_v}^{-1}, (1,-1)=u_{E_v}b_vu_{S_v}^{-1}, (-1,-1)=u_{S_v}c_vu_{W_v}^{-1}, (-1,1)=u_{W_v}d_vu_{N_v}^{-1} } \label{eq:qd_lattice_gauge} \end{equation}
     \end{tnmath}
     For $e\in E$ and $s\in G$, set
     $V_e(s)=\Gamma_{\delta_e(s)}$, where $\delta_e(s)$ equals $s$ at $e$ and
     $1$ elsewhere. This is the coherent bond action of
-    \cite[Section~7.D]{Schuch2010PEPS}, with every physical spin retained.
+    \cite[Section~7.D]{Schuch2010PEPS}.
 \end{definition}
 
 \begin{lemma}[Composition and distinct-bond commutation]%
@@ -54,7 +44,7 @@ additions below are periodic, including across either seam.
     The maps in (\ref{eq:qd_lattice_gauge}) satisfy $\Gamma_1=\mathrm{id}$ and
     $\Gamma_{uw}=\Gamma_u\circ\Gamma_w$. Each $\Gamma_u$ is a permutation with
     inverse $\Gamma_{u^{-1}}$. If $e\ne f$, then $V_e(s)V_f(t)=V_f(t)V_e(s)$
-    for every $s,t\in G$, without any flatness assumption on $x$.
+    for every $s,t\in G$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -62,8 +52,7 @@ additions below are periodic, including across either seam.
     Every corner transforms by $x\mapsto u_ixu_j^{-1}$, so successive actions
     give $u_i(w_ixw_j^{-1})u_j^{-1}=(u_iw_i)x(u_jw_j)^{-1}$. Distinct
     coordinates commute in $G^E$: $\delta_e(s)\delta_f(t)=\delta_f(t)\delta_e(s)$
-    for $e\ne f$. Applying the permutation representation gives the asserted
-    commutation.
+    for $e\ne f$.
 \end{proof}
 
 \begin{lemma}[Physical support and the four incident actions]%
@@ -75,20 +64,18 @@ additions below are periodic, including across either seam.
         TNLean.PEPS.quantumDoubleKLatticeBondPermutation_spectator}
     \leanok
     \uses{def:peps_qd_lattice_gauge,def:peps_quantum_double_bond_average}
-    On the edge from $v$ to $v+(1,0)$, $V_{E_v}(s)$ acts on the left and right
-    blocks by
-    \begin{align}
-        (a,b,c,d) & \longmapsto(as^{-1},sb,c,d),
-                  & (a',b',c',d')                & \longmapsto(a',b',c's^{-1},sd').
-        \label{eq:qd_lattice_horizontal}
-    \end{align}
-    On the edge from $v$ to $v+(0,1)$, $V_{N_v}(s)$ acts on the lower and
-    upper blocks by
-    \begin{align}
-        (a,b,c,d) & \longmapsto(sa,b,c,ds^{-1}),
-                  & (a',b',c',d')                & \longmapsto(a',b's^{-1},sc',d').
-        \label{eq:qd_lattice_vertical}
-    \end{align}
+    On the blocks $v$ and $v+(1,0)$ the action $V_{E_v}(s)$ is
+    \begin{tnmath}
+        \begin{gather}
+            \tn[lattice, gap=1.2]{ K : label=none, back, front, left, (1,1)=a, (1,-1)=b, (-1,-1)=c, (-1,1)=d \at (0,0) \\ K : label=none, back, right, front, (1,1)=a', (1,-1)=b', (-1,-1)=c', (-1,1)=d' \at (2.4,0) \\ E_v \wire (0,0), (2.4,0) } \notag \\
+            \longmapsto\; \tn[lattice, gap=1.2]{ K : label=none, back, front, left, (1,1)=as^{-1}, (1,-1)=sb, (-1,-1)=c, (-1,1)=d \at (0,0) \\ K : label=none, back, right, front, (1,1)=a', (1,-1)=b', (-1,-1)=c's^{-1}, (-1,1)=sd' \at (3.2,0) \\ \wire (0,0), (3.2,0) } \label{eq:qd_lattice_horizontal}
+        \end{gather}
+    \end{tnmath}
+    and on the blocks $v$ and $v+(0,1)$ the action $V_{N_v}(s)$ is
+    \begin{tnmath}
+        \begin{equation} \tn[lattice, gap=1.2]{ K : label=none, right, front, left, (1,1)=a, (1,-1)=b, (-1,-1)=c, (-1,1)=d \at (0,0) \\ K : label=none, back, right, left, (1,1)=a', (1,-1)=b', (-1,-1)=c', (-1,1)=d' \at (0,2.2) \\ N_v \wire (0,0), (0,2.2) }
+            \;\longmapsto\; \tn[lattice, gap=1.2]{ K : label=none, right, front, left, (1,1)=sa, (1,-1)=b, (-1,-1)=c, (-1,1)=ds^{-1} \at (0,0) \\ K : label=none, back, right, left, (1,1)=a', (1,-1)=b's^{-1}, (-1,-1)=sc', (-1,1)=d' \at (0,2.2) \\ \wire (0,0), (0,2.2) } \label{eq:qd_lattice_vertical} \end{equation}
+    \end{tnmath}
     Every block with none of $N_v,E_v,S_v,W_v$ equal to the acted-on edge is
     unchanged.
 \end{lemma}
@@ -98,8 +85,8 @@ additions below are periodic, including across either seam.
     On a simple torus with periods at least three, east edges are indexed
     injectively by their west endpoints, north edges by their south endpoints,
     and no east edge equals a north edge. Substituting $u=\delta_e(s)$ into
-    (\ref{eq:qd_lattice_gauge}) therefore yields exactly the four actions in
-    (\ref{eq:qd_lattice_horizontal}) and (\ref{eq:qd_lattice_vertical}), while
+    (\ref{eq:qd_lattice_gauge}) therefore yields
+    (\ref{eq:qd_lattice_horizontal}) and (\ref{eq:qd_lattice_vertical}), and
     every other block receives four identity factors.
 \end{proof}
 
@@ -110,16 +97,11 @@ additions below are periodic, including across either seam.
     \leanok
     \uses{def:peps_quantum_double_hole_projector,def:peps_qd_lattice_gauge}
     For a hole with lower-left block $v$, set
-    \begin{align}
-        B_v(x) & =b_{v+(0,1)}a_vd_{v+(1,0)}c_{v+(1,1)}.
-        \label{eq:qd_lattice_hole}
-    \end{align}
-    This is the ordered product $NW.b\,SW.a\,SE.d\,NE.c$ of
-    Definition~\ref{def:peps_quantum_double_hole_projector} on the four
-    indicated blocks. The four spins stand around the hole:
     \begin{tnmath}
-        \[ \tn[lattice, gap=3]{ : region, orange, label=none \face (1.35,1.35)..(1.65,1.65) \\ v+(0,1) : site, gray, (.8,.8), (.8,-.8)=b, (-.8,-.8), (-.8,.8) \at (1,2) \\ v+(1,1) : site, gray, (.8,.8), (.8,-.8), (-.8,-.8)=c, (-.8,.8) \at (2,2) \\ v+(1,0) : site, gray, (.8,.8), (.8,-.8), (-.8,-.8), (-.8,.8)=d \at (2,1) \\ v : site, gray, (.8,.8)=a, (.8,-.8), (-.8,-.8), (-.8,.8) \at (1,1) } \]
+        \begin{equation} B_v(x) =b_{v+(0,1)}a_vd_{v+(1,0)}c_{v+(1,1)}, \qquad \tn[lattice, gap=3]{ : region, orange, label=none \face (1.35,1.35)..(1.65,1.65) \\ v+(0,1) : site, gray, (.8,.8), (.8,-.8)=b, (-.8,-.8), (-.8,.8) \at (1,2) \\ v+(1,1) : site, gray, (.8,.8), (.8,-.8), (-.8,-.8)=c, (-.8,.8) \at (2,2) \\ v+(1,0) : site, gray, (.8,.8), (.8,-.8), (-.8,-.8), (-.8,.8)=d \at (2,1) \\ v : site, gray, (.8,.8)=a, (.8,-.8), (-.8,-.8), (-.8,.8) \at (1,1) } \label{eq:qd_lattice_hole} \end{equation}
     \end{tnmath}
+    which is the ordered product $H_\square$ of
+    Definition~\ref{def:peps_quantum_double_hole_projector} on these four blocks.
 \end{definition}
 
 \begin{lemma}[Covariance of local and hole holonomies]%
@@ -148,7 +130,6 @@ additions below are periodic, including across either seam.
     product, the four successive edge labels are
     $E_{v+(0,1)},N_v,E_v,N_{v+(1,0)}$ and again $E_{v+(0,1)}$, so the three
     intervening inverse pairs cancel, yielding (\ref{eq:qd_lattice_covariance}).
-    For any $g,h\in G$, $ghg^{-1}=1$ if and only if $h=1$.
 \end{proof}
 
 \begin{definition}[Physical spins of a periodic bond coloring]%

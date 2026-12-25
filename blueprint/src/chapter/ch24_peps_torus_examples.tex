@@ -117,11 +117,10 @@ the labelled torus and brick-wall multigraphs
     monoid $M$ such that $X_tX_r=X_lX_b$ whenever $a^{s}_{trbl}\neq0$. On an
     $m\times n$ rectangle of sites with left-leg labels $P_{ij}$ and top-leg
     labels $Q_{ij}$ ($0\le i<m$, $0\le j<n$), let
-    \begin{align}
+    \begin{align*}
         S_{\mathrm{WS}} & = P_{0,0}\cdots P_{0,n-1}\,Q_{0,n}\cdots Q_{m-1,n}, &
         S_{\mathrm{NE}} & = Q_{0,0}\cdots Q_{m-1,0}\,P_{m,0}\cdots P_{m,n-1}
-        \notag
-    \end{align}
+    \end{align*}
     be the west--south and north--east boundary strings. Then
     $S_{\mathrm{WS}}=S_{\mathrm{NE}}$ on every bond labelling with nonzero PEPS weight,
     and for any $\C$-algebra $M$ the contracted network with $S_{\mathrm{WS}}$
@@ -286,13 +285,12 @@ Definition~\ref{def:peps_ghz_tensor} for $d=2$, the cluster tensor and the state
     For a finite family of loop-free bonds $e$ with endpoints $a(e)\neq b(e)\in V$,
     set $g(\sigma)=\prod_e(-1)^{\sigma_{a(e)}\sigma_{b(e)}}$ and define the
     stabilizer $K_v$ by
-    \begin{align}
+    \begin{align*}
         (K_v\psi)(\sigma)
          & =\prod_{e:a(e)=v}(-1)^{\sigma_{b(e)}}
         \prod_{e:b(e)=v}(-1)^{\sigma_{a(e)}}
         \psi(\sigma\mathbin{\oplus}\mathbf{1}_v).
-        \label{eq:peps_graph_stabilizer_def}
-    \end{align}
+    \end{align*}
     On the $w\times h$ torus ($N=wh$), the normalized circuit state has
     coefficients $2^{-N/2}g(\sigma)$
     \cite[Appendix~A, ``The cluster state'']{Cirac2021Matrix}.
@@ -692,10 +690,9 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     \leanok
     \uses{def:peps_torus_site_tensor}
     The CZX site tensor is
-    \begin{align}
+    \begin{align*}
         \sum_{i,j,k,l=0}^{1}\ket{ijkl}\bigl((i,j),(j,k),(k,l),(l,i)\bigr|
-        \notag
-    \end{align}
+    \end{align*}
     \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix}. The CZX PEPS places
     this tensor at every site with the down and left bond pairs reversed
     ($(a,b)\leftrightarrow(b,a)$) so that each bond matches the two corner
@@ -919,11 +916,10 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     \uses{def:peps_czx_on_site,def:peps_czx_leg_operator}
     For the CZX site tensor $A^s_{trbl}$
     \cite[Section~III.B, ``Non-injective PEPS: SPT phases'']{Cirac2021Matrix},
-    \begin{align}
+    \begin{align*}
         \sum_s(U_{CZX})_{s's}\,A^s_{trbl}
          & =\sum_{t',r',b',l'}A^{s'}_{t'r'b'l'}\,V_{t't}V_{r'r}V_{b'b}V_{l'l}.
-        \label{eq:peps_czx_pull_through}
-    \end{align}
+    \end{align*}
     \begin{tnmath}
         \[ \tn[lattice]{ A : up=s', back=t, right=r, front=b, left=l } = \tn[lattice]{ & V : back=t & \\ V : left=l & A : up=s' & V : right=r \\ & V : front=b & } \]
     \end{tnmath}
@@ -941,10 +937,9 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     \uses{def:peps_czx_tensor}
     For $N>0$, the boundary embedding $\iota:(\C^2)^{\otimes N}\to(\C^4)^{\otimes N}$
     is defined on $c\in\{0,1\}^N$ (indices modulo $N$) by
-    \begin{align}
+    \begin{align*}
         \iota\ket{c} & =\ket{(c_0,c_1),(c_1,c_2),\dots,(c_{N-1},c_0)}.
-        \label{eq:peps_czx_boundary_embedding}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[The boundary action is the CZX matrix product unitary]%
@@ -960,12 +955,11 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     (Lemma~\ref{thm:asymex_czx_kernel}), $\iota$ and $V$
     (Definitions~\ref{def:peps_czx_leg_operator}--\ref{def:peps_czx_boundary_embedding})
     satisfy
-    \begin{align}
+    \begin{align*}
         \iota^\dagger\iota               & = \Id,                            &
         V^{\otimes N}\iota               & = \iota\,U_N = (-1)^N\iota\,O(A), &
         \iota^\dagger V^{\otimes N}\iota & = U_N
-        \notag
-    \end{align}
+    \end{align*}
     \cite[Appendix~A, ``The CZX MPU'']{Cirac2021Matrix},
     \cite{ChenLiuWen2011CZX}, where $O(A)$ is the review operator of
     Definition~\ref{def:asymex_czx_review_tensor} (see
@@ -1072,12 +1066,11 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \leanok
     \uses{def:peps_aklt_tensor,lem:peps_aklt_sym_projector}
     The AKLT tensor (Definition~\ref{def:peps_aklt_tensor}) has entries
-    \begin{align}
+    \begin{align*}
         A^{s}_{\alpha\beta\gamma\delta}=
         \frac{(-1)^{\gamma+\delta}}{\binom{4}{k}}\,\delta_{|s|,k},\qquad
         k=\alpha+\beta+(1-\gamma)+(1-\delta),
-        \notag
-    \end{align}
+    \end{align*}
     and $\spn\{s\mapsto A^s_{\alpha\beta\gamma\delta}\}_{\alpha,\beta,\gamma,\delta}
         =\operatorname{im}\Pi_{\mathrm{sym}}$.
 \end{lemma}
@@ -1097,10 +1090,9 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \uses{def:peps_aklt_tensor,lem:peps_aklt_sym_projector}
     For every $U\in\MN{2}$ and $V=(\operatorname{adj}U)^T$ (with $V=\bar U$ when
     $U\in SU(2)$),
-    \begin{align}
+    \begin{align*}
         U^{\otimes 4}A=A\,(U\otimes U\otimes V\otimes V).
-        \notag
-    \end{align}
+    \end{align*}
     \begin{tnmath}
         \[ U^{\otimes 4}A = \tn[lattice]{ & U & \\ V & A : up[heavy] & U \\ & V & } \]
     \end{tnmath}
@@ -1121,11 +1113,10 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \uses{def:peps_aklt_tensor,lem:peps_torus_site_tensor_contraction}
     For $w,h\ge 3$, the AKLT PEPS (Definition~\ref{def:peps_aklt_tensor}) has
     coefficient
-    \begin{align}
+    \begin{align*}
         \Coeff(\sigma)=\sum_{\tau:V\to\{0,1\}^4}\prod_{v}(\Pi_{\mathrm{sym}})_{\sigma_v,\tau_v}
         \prod_{v}Y_{\tau_{v+(1,0),3},\,\tau_{v,1}}\,Y_{\tau_{v+(0,1),2},\,\tau_{v,0}},
-        \notag
-    \end{align}
+    \end{align*}
     representing $\bigotimes_v\Pi_{\mathrm{sym}}$ applied to a singlet
     $\ket{01}-\ket{10}$ on every edge
     \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}.
@@ -1201,14 +1192,11 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \end{align}
     where $k=\alpha+\beta+(1-\gamma)+(1-\delta)$. On any $w\times h$ torus with
     $w,h\ge 2$, the sitewise operator $V^{\otimes |V_{\mathrm{tor}}|}$ is an isometry satisfying
-    \begin{align}
-        (V^{\otimes |V_{\mathrm{tor}}|})^\dagger V^{\otimes |V_{\mathrm{tor}}|} & =\Id,
-        \notag                                                                                                       \\
-        V^{\otimes |V_{\mathrm{tor}}|}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}          & =\ket{\Psi_{\mathrm{AKLT}}},
-        \notag                                                                                                       \\
+    \begin{align*}
+        (V^{\otimes |V_{\mathrm{tor}}|})^\dagger V^{\otimes |V_{\mathrm{tor}}|} & =\Id,                                                                                                       \\
+        V^{\otimes |V_{\mathrm{tor}}|}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}          & =\ket{\Psi_{\mathrm{AKLT}}},                                                                                                       \\
         (V^{\otimes |V_{\mathrm{tor}}|})^\dagger\ket{\Psi_{\mathrm{AKLT}}}      & =\ket{\Psi_{\mathrm{AKLT}}^{(2)}},
-        \notag
-    \end{align}
+    \end{align*}
     and therefore preserves inner products and squared norms identically between
     $\ket{\Psi_{\mathrm{AKLT}}^{(2)}}$ and $\ket{\Psi_{\mathrm{AKLT}}}$.
 \end{lemma}
@@ -1250,18 +1238,13 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     For $X\in\MN{2}$, let
     $\Sigma(X)=\sum_{k=0}^{3}\Id_2^{\otimes k}\otimes X\otimes\Id_2^{\otimes(3-k)}$
     and $S(X)=V^\dagger \Sigma(X) V$, and define the spin-2 generators
-    \begin{align}
-        S_z & =S\Bigl(\tfrac12\left(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\right)\Bigr),
-        \notag                                                                                  \\
-        S_+ & =S\Bigl(\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)\Bigr),
-        \notag                                                                                  \\
-        S_- & =S\Bigl(\left(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\right)\Bigr),
-        \notag                                                                                  \\
-        S_x & =\tfrac12(S_++S_-),
-        \notag                                                                                  \\
+    \begin{align*}
+        S_z & =S\Bigl(\tfrac12\left(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\right)\Bigr),                                                                                  \\
+        S_+ & =S\Bigl(\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)\Bigr),                                                                                  \\
+        S_- & =S\Bigl(\left(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\right)\Bigr),                                                                                  \\
+        S_x & =\tfrac12(S_++S_-),                                                                                  \\
         S_y & =-\tfrac{i}{2}(S_+-S_-).
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Irreducible spin-2 representation and intertwining of $A^{(2)}$]%
@@ -1286,10 +1269,9 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $D^{(2)}(UW)=D^{(2)}(U)D^{(2)}(W)$ and $D^{(2)}(U)^\dagger=D^{(2)}(U^\dagger)$
     for all $U,W\in\MN{2}$, giving a unitary group homomorphism
     $D^{(2)}:SU(2)\to U(5)$ that intertwines $A^{(2)}$:
-    \begin{align}
+    \begin{align*}
         D^{(2)}(U)A^{(2)} & =A^{(2)}(U\otimes U\otimes\bar U\otimes\bar U)
-        \notag
-    \end{align}
+    \end{align*}
     for every $U\in SU(2)$. On diagonal matrices and on the maximal torus
     $u(\theta)$ ($\theta\in\R$),
     \begin{align}
@@ -1303,16 +1285,12 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     The spin-2 generators satisfy $S_z=\operatorname{diag}(2,1,0,-1,-2)$,
     $(S_+)_{m,n}=\sqrt{(m+1)(4-m)}\,\delta_{m+1,n}$, $S_-=S_+^\dagger$, and the
     $\mathfrak{su}(2)$ commutation and Casimir identities
-    \begin{align}
-        [S_z,S_+]         & =S_+,
-        \notag                                   \\
-        [S_z,S_-]         & =-S_-,
-        \notag                                   \\
-        [S_+,S_-]         & =2S_z,
-        \notag                                   \\
+    \begin{align*}
+        [S_z,S_+]         & =S_+,                                   \\
+        [S_z,S_-]         & =-S_-,                                   \\
+        [S_+,S_-]         & =2S_z,                                   \\
         S_x^2+S_y^2+S_z^2 & =6\Id_5=2(2+1)\Id_5.
-        \notag
-    \end{align}
+    \end{align*}
     Finally, $D^{(2)}$ is irreducible: every nonzero $SU(2)$-invariant subspace
     $W\subseteq\C^5$ equals $\C^5$.
 \end{theorem}
@@ -1328,13 +1306,12 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $VV^\dagger=\Pi_{\mathrm{sym}}$ (Lemma~\ref{lem:peps_aklt_spin2_isometry})
     together with $\Pi_{\mathrm{sym}}U^{\otimes 4}=U^{\otimes 4}\Pi_{\mathrm{sym}}$
     (Lemma~\ref{lem:peps_aklt_sym_projector}),
-    \begin{align}
+    \begin{align*}
         D^{(2)}(UW)
         =V^\dagger\Pi_{\mathrm{sym}}U^{\otimes 4}W^{\otimes 4}V
         =V^\dagger U^{\otimes 4}VV^\dagger W^{\otimes 4}V
         =D^{(2)}(U)D^{(2)}(W).
-        \notag
-    \end{align}
+    \end{align*}
     Taking conjugate transposes gives $D^{(2)}(U)^\dagger=D^{(2)}(U^\dagger)$,
     so $D^{(2)}$ restricts to a homomorphism $SU(2)\to U(5)$. Inserting
     $VV^\dagger=\Pi_{\mathrm{sym}}$, $\Pi_{\mathrm{sym}}^2=\Pi_{\mathrm{sym}}$,
@@ -1398,11 +1375,10 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $P_{S=4}^{(u,v)}$ acting as $P_{S=4}$ on $(u,v)$ and as the identity on all
     other sites, and define the AKLT torus parent Hamiltonian
     \cite{AKLT1987Rigorous,AKLT1988ValenceBond,Cirac2021Matrix}
-    \begin{align}
+    \begin{align*}
         H_{\mathrm{AKLT}} & =
         \sum_{u}\bigl(P_{S=4}^{(u,u+(1,0))}+P_{S=4}^{(u,u+(0,1))}\bigr).
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Properties of the two-site spin-4 projector]%
@@ -1454,11 +1430,10 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     $(\Pi_{\mathrm{sym}}\otimes\Pi_{\mathrm{sym}})\Pi_{\mathrm{sym}}^{(8)}=\Pi_{\mathrm{sym}}^{(8)}$,
     and taking conjugate transposes gives right absorption. For any $U\in\MN{2}$
     and $q=(q_1,q_2)$, the generating polynomial
-    \begin{align}
+    \begin{align*}
         \sum_{r}(U^{\otimes 4}\otimes U^{\otimes 4})_{q,r}X^{|r|}=
         (U_{1,0}+U_{1,1}X)^{|q|}(U_{0,0}+U_{0,1}X)^{8-|q|}
-        \notag
-    \end{align}
+    \end{align*}
     depends on $q$ only through $|q|$; hence the weight-class sum
     $\sum_{|r|=l}(U^{\otimes 4}\otimes U^{\otimes 4})_{q,r}$ is constant across
     $|q|=k$. Applying this to both $U$ and $U^T$ equates the $(p,q)$ entries of
@@ -1507,14 +1482,11 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     \end{align}
     and is annihilated by every nearest-neighbour bond term and by the parent
     Hamiltonian:
-    \begin{align}
-        P_{S=4}^{(u,u+(1,0))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,
-        \notag                                                      \\
-        P_{S=4}^{(u,u+(0,1))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,
-        \notag                                                      \\
+    \begin{align*}
+        P_{S=4}^{(u,u+(1,0))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,                                                      \\
+        P_{S=4}^{(u,u+(0,1))}\ket{\Psi_{\mathrm{AKLT}}^{(2)}} & =0,                                                      \\
         H_{\mathrm{AKLT}}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}     & =0
-        \notag
-    \end{align}
+    \end{align*}
     for every site $u$ \cite{AKLT1987Rigorous,AKLT1988ValenceBond,Cirac2021Matrix}.
     Uniqueness of the zero-energy ground state on the torus is not claimed here.
 \end{theorem}
@@ -1524,12 +1496,11 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     For $u\neq v$, the matrix identities of Lemma~\ref{lem:peps_aklt_spin4_projector}
     lift sitewise to $P_{S=4}^{(u,v)}$, making each bond term and hence
     $H_{\mathrm{AKLT}}$ Hermitian and positive semidefinite. For any vector $\psi$,
-    \begin{align}
+    \begin{align*}
         \operatorname{Re}\braket{\psi}{H_{\mathrm{AKLT}}\psi}=
         \sum_{u}\Bigl(\|P_{S=4}^{(u,u+(1,0))}\psi\|^2
         +\|P_{S=4}^{(u,u+(0,1))}\psi\|^2\Bigr),
-        \notag
-    \end{align}
+    \end{align*}
     so $H_{\mathrm{AKLT}}\psi=0$ if and only if every bond term annihilates
     $\psi$.
 
@@ -1561,11 +1532,10 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
 \label{sec:peps_rvb}
 
 The nearest-neighbour RVB PEPS of bond dimension $3$ combines
-\begin{align}
+\begin{align*}
     P=\ket{0}\bigl[(0222|+(2022|+(2202|+(2220|\bigr]
     +\ket{1}\bigl[(1222|+(2122|+(2212|+(2221|\bigr]
-    \notag
-\end{align}
+\end{align*}
 with $Y$ extended by $1$ on the vacuum state $2$ (so the bond state is
 $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 \cite{gap:rmp_peps_rvb_bond_vacuum})
@@ -1614,10 +1584,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     For $w,h\ge3$, let $\mathcal D$ be the set of dimer coverings $c\subseteq E$
     (every site $v$ lies on a unique edge $(v,v+e)\in c$, $e\in\{(1,0),(0,1)\}$).
     The RVB PEPS (Definition~\ref{def:peps_rvb_tensor}) has coefficient
-    \begin{align}
+    \begin{align*}
         \Coeff(\sigma)=\sum_{c\in\mathcal D}\ \prod_{(v,v+e)\in c}Y_{\sigma_{v+e},\sigma_v}
-        \notag
-    \end{align}
+    \end{align*}
     \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}.
 \end{lemma}
 
@@ -1639,15 +1608,14 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     For any $2\times 2$ complex matrix $U$, define its virtual lift on
     $\C^3=\C^2\oplus\C$ (acting as $U$ on the spin-$1/2$ states $0,1$ and
     trivially on the vacuum state $2$) by
-    \begin{align}
+    \begin{align*}
         V(U)=U\oplus 1=
         \begin{pmatrix}
             U_{00} & U_{01} & 0 \\
             U_{10} & U_{11} & 0 \\
             0      & 0      & 1
         \end{pmatrix}.
-        \label{eq:peps_rvb_virtual_action}
-    \end{align}
+    \end{align*}
     Let $A_{\mathrm{mat}}\in M_{2\times 81}(\C)$ denote the RVB site tensor
     of Definition~\ref{def:peps_rvb_tensor} matricized from the four-leg
     virtual index $(u,r,d,l)\in\{0,1,2\}^4$ to the physical spin-$1/2$ index
@@ -2042,13 +2010,12 @@ Let $q\ge 1$, $h\colon\{0,\ldots,q-1\}^{2}\to\mathbb{R}$, and $\beta\in\mathbb{R
     \leanok
     \uses{def:peps_torus_site_tensor}
     With $M=\sum_{i,j}e^{-\beta h(i,j)/2}|i)(j|$, the classical-model tensor is
-    \begin{align}
+    \begin{align*}
         A=\Bigl[\sum_{i}\ket{i}(i\,i\,i\,i|\Bigr]
         (\mathbb{1}\otimes\mathbb{1}\otimes M\otimes M),
         \qquad
         A^s_{\alpha\beta\gamma\delta}=\delta_{s,\alpha}\delta_{s,\beta}M_{s\gamma}M_{s\delta}
-        \notag
-    \end{align}
+    \end{align*}
     \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix}.
     \begin{tnmath}
         \[ A^s_{\alpha\beta\gamma\delta} = \tn[lattice]{ M : left=\delta & \copyfive : up=s, back=\alpha, right=\beta \\ & M : front=\gamma } \]
@@ -2086,13 +2053,12 @@ Let $q\ge 1$, $h\colon\{0,\ldots,q-1\}^{2}\to\mathbb{R}$, and $\beta\in\mathbb{R
     For $w,h\ge 3$, a diagonal observable
     $O=\sum_{\sigma}O(\sigma)\ket{\sigma}\bra{\sigma}$, and
     $\ket{\psi}=\sum_{\sigma}\Coeff(\sigma)\ket{\sigma}$,
-    \begin{align}
+    \begin{align*}
         \frac{\sum_{\sigma}\overline{\Coeff(\sigma)}\,O(\sigma)\Coeff(\sigma)}
         {\sum_{\sigma}\overline{\Coeff(\sigma)}\Coeff(\sigma)}
         =\frac{\sum_{\sigma}O(\sigma)e^{-\beta H(\sigma)}}
         {\sum_{\sigma}e^{-\beta H(\sigma)}}
-        \notag
-    \end{align}
+    \end{align*}
     \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix}.
 \end{lemma}
 

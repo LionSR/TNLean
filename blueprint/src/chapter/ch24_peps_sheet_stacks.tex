@@ -30,10 +30,10 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_sheet_stack}
     For any permutation $\mathcal F'_1,\dots,\mathcal F'_m$ of $\mathcal F_1,\dots,\mathcal F_m$, a word of tensor-factor exchanges (with $0$ nonprivate gates as an original circuit) maps the sheet memory of $\mathcal F_1,\dots,\mathcal F_m,\ell$ to that of $\mathcal F'_1,\dots,\mathcal F'_m,\ell$ and sends
-    \begin{align}
+    \begin{align*}
         \Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi
-         & \mapsto \Omega_{\mathcal F'_1}\otimes\cdots\otimes\Omega_{\mathcal F'_m}\otimes\xi \quad (\forall \xi). \notag
-    \end{align}
+         & \mapsto \Omega_{\mathcal F'_1}\otimes\cdots\otimes\Omega_{\mathcal F'_m}\otimes\xi \quad (\forall \xi).
+    \end{align*}
     In particular, an auxiliary sheet can be moved adjacent to the main sheet before a lens exchange.
 \end{lemma}
 
@@ -90,11 +90,11 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_sheet_stack,thm:peps_frame_norm}
     If $\lVert\Omega\rVert=1$ and the $r$ total holes across $\mathcal F_1,\dots,\mathcal F_m$ each satisfy $\lVert(\id-P)\Omega\rVert\le\varepsilon$, then
-    \begin{align}
+    \begin{align*}
         (1-r\varepsilon)\lVert\xi\rVert
          & \le\lVert\Omega_{\mathcal F_1}\otimes\cdots\otimes
-        \Omega_{\mathcal F_m}\otimes\xi\rVert\le\lVert\xi\rVert. \notag
-    \end{align}
+        \Omega_{\mathcal F_m}\otimes\xi\rVert\le\lVert\xi\rVert.
+    \end{align*}
     In particular, for $\varepsilon=L^{-60}$, $r\le CL^3$, and $\lVert\xi\rVert=1$, the norm lies in $[1-CL^{-57},1]$. Here $r\le CL^3$ is assumed as a hypothesis (in the source it bounds the frozen auxiliary holes; \texttt{06-geometry.tex}, lines 653--656 and 674--678).
 \end{lemma}
 
@@ -130,9 +130,9 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_final_regrouping,def:peps_dyadic_protocol}
     The final regrouping (Definition~\ref{def:peps_final_regrouping}) has $0$ nonprivate gates. If $\mathcal M$ has injective raw owner and empty physical outer sample at every hole, and the physical dimension is $q$ at site parties and $1$ elsewhere, then for any $\Omega$ and idle vector $\xi$ the regrouped reference vector $\Omega_{\mathcal M}\otimes\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi$ has physical-private coordinates $\Omega\otimes\Xi$ with
-    \begin{align}
-        \lVert\Xi\rVert & = \lVert\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi\rVert. \notag
-    \end{align}
+    \begin{align*}
+        \lVert\Xi\rVert & = \lVert\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi\rVert.
+    \end{align*}
     If $\lVert\Omega\rVert=\lVert\xi\rVert=1$ and the $r\le CL^3$ holes of $\mathcal F_1,\dots,\mathcal F_m$ satisfy $\lVert(\id-P)\Omega\rVert\le L^{-60}$, then $1-CL^{-57}\le\lVert\Xi\rVert\le1$ and the protocol readout (Definition~\ref{def:peps_dyadic_protocol}) is $\Omega\otimes\Xi$ (\texttt{06-geometry.tex}, lines 43--51 and 669--681).
 \end{lemma}
 
@@ -522,11 +522,10 @@ no holes, this is the normalization of $\Omega$.
     Lemma~\ref{thm:peps_protocol_constants}. The protocol constants and $L\ge2$
     give $t>0$ and $\epsilon_0t\le B_0\log L$. Let $C',c',k'\in\N$ with
     $C\le C'$, $1\le C'$ and $c\le c'$, and set
-    \begin{align}
+    \begin{align*}
         K & =(C'+1)^{3b}\bigl(16b^2(C'+1)^{6b}+1\bigr)^{2b}
         L^{3bc'+4b(3bc'+30)}.
-        \label{eq:peps_protocol_rewrite_bound}
-    \end{align}
+    \end{align*}
     Let the memory before each event be the main frame followed by one frame for
     each auxiliary sheet of the schedule, frozen if its repainting is done and
     an idle raw copy held by its future owner otherwise. Each auxiliary index
@@ -1037,10 +1036,10 @@ stated.
     \lean{TNLean.PEPS.Approximation.IsStepChain}
     \leanok
     For a binary relation $\mathcal R$ on $X$ and $n\in\mathbb N$, a chain of $n$ steps from $a\in X$ to $b\in X$ is the existence of $s\colon\mathbb N\to X$ with
-    \begin{align}
+    \begin{align*}
         s_0 & = a,\qquad s_n=b,\qquad
-        \forall j<n,\quad \mathcal R(s_j,s_{j+1}). \notag
-    \end{align}
+        \forall j<n,\quad \mathcal R(s_j,s_{j+1}).
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Chains of changes]
@@ -1093,10 +1092,10 @@ stated.
     \leanok
     \uses{def:peps_dyadic_edge_band,lem:peps_dyadic_direct_repainting,thm:peps_bulk_steps_treated_frames}
     For a block index $S\in\mathbb Z^2$, its ordered corner list is $[S,S+(1,0),S+(0,1),S+(1,1)]$, and its bottom, right, top, and left edge endpoint lists are respectively
-    \begin{align}
+    \begin{align*}
          & [S,S+(1,0)],\quad [S+(1,0),S+(1,1)],\quad
-        [S+(0,1),S+(1,1)],\quad [S,S+(0,1)], \notag
-    \end{align}
+        [S+(0,1),S+(1,1)],\quad [S,S+(0,1)],
+    \end{align*}
     whose underlying finite sets are the $4$-corner set of $S$ and the $2$-endpoint sets of each edge.
     The numbers at the corners give their order, and an arrow goes from the first to the second endpoint of each edge:
     \begin{tnmath}
@@ -1176,11 +1175,10 @@ Section~\ref{sec:peps_large_repainting} that $b\ge2$ and $K\ge1$ are integers, a
 repainting has bounded point treatments
 (Definition~\ref{def:peps_protocol_local_point_treatments}) with participants the parties
 $S_R$ used by the repainting of $R$ and bounds
-\begin{align}
+\begin{align*}
     (r,K,r_s,\varepsilon)
      & =\bigl(2b,K,2b,(2b+1)L^{-20}\bigr).
-    \label{eq:peps_large_repainting_change_bounds}
-\end{align}
+\end{align*}
 Every step of the chains below has participants in $S_R$ and these bounds. The memory consists
 of the main frame followed by frames $\mathcal A(y)$, for $y$ in a duplicate-free list, with no
 further registers.
