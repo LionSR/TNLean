@@ -59,29 +59,35 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 \end{proof}
 
 
-\begin{lemma}[Principal density at the selected point]
+\begin{lemma}[The selected density at bootstrap scales]
     \label{thm:arealaw-rough-selected-density}
     \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.rough_selectedDensity_principal_of_threshold_le}
     \leanok
-    Fix the scanner tuple, $q\geq1$, $C_e,C_t\geq0$, $C_1>0$, and a logarithmic exponent.
-    There exist $C_\delta>0$ and a threshold prior to every $e\geq\kappa$ and finite instance
-    such that the target, shell, selected-dimension, mass, rough-endpoint, and logarithmic
-    round-energy bounds imply, for all large $k$,
+    Fix a scanner tuple $(\ell,\mu,\kappa,\nu,e_{\rm in})$, $q\geq1$, $C_e,C_t\geq0$,
+    $C_1>0$ and $C_l\in\mathbb R$, and put $C_\delta=8(C_1+1)(6C_e+13+6\log q+2C_t)$.
+    There is an integer $N$ such that, for every $n\geq N$ and every $e\geq\kappa$,
+    with $L,m,K,D$ as in (\ref{eq:arealaw-scanner-scales}), the following holds.
+    Let $z>0$, $d$, $S_t$ and $B_{\rm sh}$ satisfy (\ref{eq:rough_budget_hyp}), let
+    $G\leq C_t(\log n)^{C_l}$, and put
+    $B_{\rm rough}=2\log d-\log z+4(B_{\rm sh}/z+1+3nD\log q)$. For every real sequence
+    $R_k\to0$ and all sufficiently large $k$,
     \begin{align}
-        \frac{Q}{KnD} & \leq\delta,
-                      & \delta      & =C_\delta\epsilon^{-1}
-        \left(n^{e-\mu}+a^{1/4}(\log n)^{C_{l,\delta}}\right),
-                      & a           & =4/K,                  & \epsilon & =n^{-\nu}.
+        \frac{2(C_1+1)}{4nm\epsilon}
+        \bigl(B_{\rm rough}+8nm\,Ga^{1/4}+R_k\bigr)
+               & \leq\delta,
+               & \delta      & =C_\delta\epsilon^{-1}
+        \left(n^{e-\mu}+a^{1/4}(\log n)^{C_l}\right),
         \label{eq:arealaw-rough-principal-density}
     \end{align}
+    where $a=4/K$ and $\epsilon=n^{-\nu}$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:arealaw-source-rough-budget-power,thm:arealaw-selected-density-principal,lem:al_scanner_scale_facts}
-    By Lemma~\ref{thm:arealaw-source-rough-budget-power}, Lemma~\ref{thm:arealaw-selected-density-principal},
-    and $D\leq2n^e$, $m\geq n^\mu/2$ (Lemma~\ref{lem:al_scanner_scale_facts}), the non-remainder
-    density contribution is at most $\delta/2$ for suitable $C_\delta$, while at fixed physical
-    instance the replica remainder tends to $0$ and is eventually $\le\delta/2$.
+    By Lemmas~\ref{thm:arealaw-source-rough-budget-power}
+    and~\ref{thm:arealaw-selected-density-principal}, and by $D\leq2n^e$ and
+    $m\geq n^\mu/2$ (Lemma~\ref{lem:al_scanner_scale_facts}), the terms without $R_k$
+    are at most $\delta/2$. The multiple of $R_k$ is eventually at most $\delta/2$.
 \end{proof}
 
 
