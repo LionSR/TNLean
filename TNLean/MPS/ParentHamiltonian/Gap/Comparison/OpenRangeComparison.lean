@@ -35,19 +35,20 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 /-- A nonwrapping suffix interval, viewed in cyclic active-block coordinates,
 is the same Hamiltonian on the active interval acting independently of all
 spectator coordinates. -/
-theorem hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock
-    (A : MPTensor α (Fin D)) {R W N n : ℕ} (hR : 0 < R) (hRW : R ≤ W)
+theorem hamiltonian_restrict_chainTranslates_conj_cyclicActiveBlock
+    {R W N n : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hRW : R ≤ W)
     (hWn : W ≤ n) (hnN : n ≤ N) :
     let s : Fin N := ⟨n - W, by omega⟩
     let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W (by omega : W ≤ N) s
     U.toLinearEquiv.toLinearMap.comp
       ((Matrix.toEuclideanLin
-          ((parentChainInteraction A R N).restrict fun i ↦ n - W ≤ i.val ∧ i.val + R ≤
+          ((ManyBody.Interaction.chainTranslates R N h).restrict fun i ↦ n - W ≤ i.val ∧ i.val + R ≤
               n).hamiltonian).comp
         U.symm.toLinearEquiv.toLinearMap) =
       (ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - W) → α))
         (LinearMap.toContinuousLinearMap
-            (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian))).toLinearMap := by
+          (Matrix.toEuclideanLin
+            (ManyBody.Interaction.chainTranslates R W h).hamiltonian))).toLinearMap := by
   classical
   dsimp only
   let s : Fin N := ⟨n - W, by omega⟩
@@ -62,10 +63,10 @@ theorem hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock
   symm
   refine Finset.sum_bij
     (fun (q : Fin (W + 1 - R)) _ ↦ (⟨n - W + q.val, by omega⟩ : Fin (N + 1 - R)))
-    (fun q _ ↦ ?_) (fun q₁ _ q₂ _ h ↦ ?_) (fun i hi ↦ ?_) (fun q _ ↦ ?_)
+    (fun q _ ↦ ?_) (fun q₁ _ q₂ _ hq ↦ ?_) (fun i hi ↦ ?_) (fun q _ ↦ ?_)
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     omega
-  · have := congrArg Fin.val h
+  · have := congrArg Fin.val hq
     simp only at this
     exact Fin.ext (by omega)
   · rw [Finset.mem_filter] at hi
@@ -81,15 +82,15 @@ theorem hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock
     have hN : NeZero N := ⟨by omega⟩
     change (ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - W) → α))
         (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
-          ((parentChainInteraction A R W).term ⟨q.val, by omega⟩)))) x =
-      U (Matrix.toEuclideanLin ((parentChainInteraction A R N).term ⟨n - W + q.val, by omega⟩)
-        (U.symm x))
+          ((ManyBody.Interaction.chainTranslates R W h).term ⟨q.val, by omega⟩)))) x =
+      U (Matrix.toEuclideanLin ((ManyBody.Interaction.chainTranslates R N h).term
+        ⟨n - W + q.val, by omega⟩) (U.symm x))
     rw [ManyBody.Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega),
       ManyBody.Interaction.chainTranslates_term_eq_translationInvariant_term _ (by omega)]
     simp only [hstart]
     exact (LinearMap.congr_fun
       (toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
-        (LinearMap.toMatrix' (parentInteraction A R)) (by omega : W ≤ N) s
+        h (by omega : W ≤ N) s
         ⟨q.val, by omega⟩ hq) x).symm
 
 /-! ### The comparison for the Hamiltonians of the interactions

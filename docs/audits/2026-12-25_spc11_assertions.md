@@ -16,8 +16,8 @@ bundle the parts of one argument.
 |---|---|---|---|---|---|
 | One dimension | 12 | 7 | 2 | 0 | 0 |
 | Two dimensions | 7 | 2 | 9 | 2 | 0 |
-| Discussion and examples | 11 | 4 | 6 | 0 | 1 |
-| total | 30 | 13 | 17 | 2 | 1 |
+| Discussion and examples | 13 | 4 | 4 | 0 | 1 |
+| total | 32 | 13 | 15 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -96,14 +96,14 @@ finite family of matrix product operators.
 | 1941–1943, 2600–2612 | a symmetry of an injective state is a linear representation | proved | `MPSTensor.factorSystem_eq_coboundary_of_isNormal` |
 | 1943–1952 | the Majumdar–Ghosh chain has projective symmetries | proved | `MPSTensor.majumdarGhosh_mpv_rotatePhysical`, `MPSTensor.aklt_isNontrivialSPT` |
 | 1953–1956 | the \(d\)-th power of a \(d\)-dimensional projective representation is linear | proved | `TNLean.projectiveTensorPower`, `TNLean.factorSystem_pow_mul_det` |
-| 1981–2002 | several copies of any two states are in one phase | missing (s) | |
+| 1981–2002 | several copies of any two states are in one phase | proved | `MPSTensor.isSameSymmetricGappedPhase_copies`: \(D_0\) and \(D_1\) copies of two states with a unique ground state |
 | 2013–2045 | reflection: \(V\bar V=\pm1\) | proved | `mul_map_star_eq_one_or_neg_one_of_reflection_gauge` |
 | 2046–2055 | the sign separates phases; time reversal and reflection protect the AKLT state | narrower | `timeReversal_index_eq_of_continuous_path`, `reflection_index_eq_of_continuous_path`, `aklt_reflection_index_of_continuous_path`: paths of normal tensors of fixed bond dimension; gapped paths of Hamiltonians are missing |
 | 2064–2070 | six phases with symmetry \(\mathbb Z_2\times\mathbb Z_2\) | proved | `MPOSymmetry.natCard_abelianMPOPhase_klein_trivial`, as a count of pairs of a subgroup and a class |
 | 2085–2128 | the trivial state and the AKLT state are in different phases | proved | `aklt_not_isSameSymmetricGappedPhase_productTensor` |
 | 2145–2240 | representatives of the four phases with symmetry breaking | missing (s) | |
-| 2246–2284 | two phases with symmetry \(\mathrm{SO}(3)\) | narrower (s) | `akltVirtualSO3Rep_not_continuous_linearizable`; the consequence for phases is not stated |
-| 2302–2340 | with symmetry \(\mathrm{SU}(2)\) the AKLT state is in the trivial phase | missing (s) | an instance of the classification |
+| 2246–2284 | two phases with symmetry \(\mathrm{SO}(3)\) | narrower | `MPSTensor.aklt_not_isSameSymmetricGappedPhase_productTensor_of_SO3`; that there are only two phases is not stated |
+| 2302–2340 | with symmetry \(\mathrm{SU}(2)\) the AKLT state is in the trivial phase | proved | `MPSTensor.aklt_isSameSymmetricGappedPhase_productTensor_of_SU2` |
 | 2285–2300 | a continuous symmetry is not broken by matrix product states | proved | `MPSTensor.exists_unitary_rotatePhysical_of_continuous`: connected groups; that breaking a continuous symmetry closes the gap is quoted by the source and not proved |
 | 2410–2430 | hierarchy of cohomology groups with the dimension | not an assertion | |
 
