@@ -38,6 +38,7 @@ public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.Algebra.SpectralGapWindow
 public import TNLean.Algebra.SpinProjectiveRepresentation
 public import TNLean.Algebra.SuperselectionEntropy
+public import TNLean.Algebra.SymmetricAncilla
 public import TNLean.Algebra.TracePowers
 public import TNLean.Algebra.TruncationSpectralComparison
 public import TNLean.Algebra.UniqueGroundState
@@ -745,6 +746,7 @@ public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLocalTerms
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshProjectiveSymmetry
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshSpectralGap
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshTotalSpin
 public import TNLean.MPS.Examples.MultiBlock
@@ -1690,6 +1692,7 @@ public import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
 public import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
 public import TNLean.MPS.ParentHamiltonian.Deformation.BlockIsometricDeformationSymmetry
+public import TNLean.MPS.ParentHamiltonian.Deformation.ContinuousSymmetryUnbroken
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
@@ -2182,6 +2185,7 @@ public import TNLean.MPS.Symmetry.OnSite.MixedSymmetryClasses
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
 public import TNLean.MPS.Symmetry.OnSite.PositiveLengthSymmetryCharacter
+public import TNLean.MPS.Symmetry.OnSite.ProjectiveSymmetry
 public import TNLean.MPS.Symmetry.OnSite.SpinHalfObstruction
 public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
 public import TNLean.MPS.Symmetry.OnSite.TimeReversalDegeneracy
@@ -2841,6 +2845,7 @@ public import TNLean.PEPS.Examples.Multigraph
 public import TNLean.PEPS.Examples.Multigraph.HoneycombBrickWall
 public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
 public import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
+public import TNLean.PEPS.Examples.MultiplicityInterpolation
 public import TNLean.PEPS.Examples.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
@@ -3267,6 +3272,17 @@ public import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexVirtualParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Normal.BondAverage
+public import TNLean.PEPS.ParentHamiltonian.Normal.CyclicClosure
+public import TNLean.PEPS.ParentHamiltonian.Normal.CyclicSeam
+public import TNLean.PEPS.ParentHamiltonian.Normal.GridGrowth
+public import TNLean.PEPS.ParentHamiltonian.Normal.OpenBoundaryUniqueness
+public import TNLean.PEPS.ParentHamiltonian.Normal.OpenedRegion
+public import TNLean.PEPS.ParentHamiltonian.Normal.RegionGluing
+public import TNLean.PEPS.ParentHamiltonian.Normal.RegionWeight
+public import TNLean.PEPS.ParentHamiltonian.Normal.SeamComparison
+public import TNLean.PEPS.ParentHamiltonian.Normal.TorusOpenedUniqueness
+public import TNLean.PEPS.ParentHamiltonian.Normal.TorusUniqueness
 public import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularOpenRectangle
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
@@ -3300,6 +3316,7 @@ public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTran
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalHamiltonianTransport
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
 public import TNLean.PEPS.ParentHamiltonian.Region.SemiInjectiveGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Regular.MixedRegionMutualInformation
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularGlobalParentCoordinates
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularInvariantStateSpan
