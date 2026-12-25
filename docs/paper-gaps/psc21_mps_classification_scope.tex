@@ -33,40 +33,11 @@ of matter'') asserts that in one dimension every translation-invariant matrix
 product state with fixed bond dimension lies in the same phase as the trivial
 product state $\{\ket{0}^{\otimes M}\}_{M\ge M_0}$.
 
-\section{The earlier restricted formalization}
-The initial formalization established only the forward direction from the
-trivial sequence to the matrix product state sequence.\footnote{Formal
-    declaration:
-    \leanid{MPSPreparation.isAsymptoticallyPreparedWithMeasurementsInDepth_normalizedMPVState}
-    in \doclink{TNLean/MPS/Preparation/Measurement/OverlappingMeasurementPreparation}.}
-Unit vectors $\ket{\psi_N}$ were prepared deterministically from a product state
-by one round of measurements followed by a circuit, in total depth at most
-$C\log N$, satisfying (\ref{eq:psc21_mps_trace_convergence}) with
-$\sigma_N=\ketbra{\psi_N}{\psi_N}$ pure and $\ket{\varphi_N}$ the normalized
-periodic state. That statement carried three caveats:
-\begin{enumerate}
-    \item \emph{One direction.} The converse conversion from the matrix product
-          state sequence to the trivial sequence requires channels acting on
-          arbitrary input operators, which the pure-state preparation predicate
-          did not express.
-    \item \emph{Canonical form.} The tensor $A$ was assumed to be already in the
-          canonical form
-          $A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})\otimes
-              A^i_j$ of~\cite{Malz2024Preparation}, with every block normal in
-          the gauge $\sum_iA_j^{i\dagger}A_j^i=\Id$, with a positive definite
-          trace-one fixed point, and with every mixed transfer map of distinct
-          blocks having spectral radius below one; compare
-          \cite{gap:mswc24_block_form_mixed_overlap}.
-    \item \emph{Nonvanishing states.} The periodic states $\ket{\phi_N(A)}$ were
-          assumed nonzero for all sufficiently large $N$, as a sequence of
-          normalized states presupposes; compare
-          \cite{gap:mswc24_depth_upper_bound_nonzero_state}.
-\end{enumerate}
-
-\section{Resolution: two-sided fixed-block classification for arbitrary tensors}
-Both scope restrictions---the missing converse direction and the canonical-form
-hypotheses---are now resolved in the fixed-block $\mathrm{QCcc}$ phase
-equivalence relation formalized in QICLean~\cite{gap:psc21_adaptive_channel_round_scope}.
+\section{The theorem}
+The theorem is proved for every translation-invariant tensor $A$ of physical
+dimension $d\ge1$ whose periodic states $\ket{\phi_N(A)}$ are nonzero for all
+large $N$. No canonical form, normality, injectivity or period is assumed. The
+phase relation is the one of~\cite{gap:psc21_adaptive_channel_round_scope}.
 In that model, each $\mathrm{QCcc}$ block on a finite geometry $\Gamma$ over
 sites $S$ attaches local environments on a subset $D\subseteq S$, applies an
 unbranched unitary circuit of depth at most $\ell$ whose local spaces outside
@@ -167,15 +138,24 @@ lie in the same $\mathrm{QCcc}$ phase.\footnote{Formal declarations:
     and \leanid{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState} in
     \doclink{TNLean/MPS/Preparation/Measurement/MPSQCccClassification}.}
 
-\section{Retained definitional precondition}
-The single remaining hypothesis---$\ket{\phi_N(A)}\neq0$ for all sufficiently
-large $N$---is not a scope restriction on the classification theorem, but the
-definitional precondition required for $A$ to specify a sequence of normalized
-pure states $\{\ket{\widehat{\phi}_N(A)}\}_{N\ge N_0}$ (an arbitrary tensor can
-have $\ket{\phi_N(A)}=0$ for infinitely many $N$, for instance $A=0$ or a
-period-$2$ tensor at odd lengths; compare
-\cite{gap:mswc24_depth_upper_bound_nonzero_state}). Both scope restrictions
-recorded in Section~2 are therefore completely resolved.
+\paragraph{The case of canonical form.}
+For a tensor in the canonical form
+$A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})\otimes A^i_j$
+of~\cite{Malz2024Preparation}, with normal blocks in the gauge
+$\sum_iA_j^{i\dagger}A_j^i=\Id$, positive definite fixed points and mixed
+transfer maps of spectral radius below one, there is also a direct preparation:
+one round of measurements in depth $O(\log N)$ prepares pure states that converge
+to the target. It gives only the direction from the product state, and the
+theorem above does not use it.\footnote{%
+    \leanid{MPSPreparation.isAsymptoticallyPreparedWithMeasurementsInDepth_normalizedMPVState}
+    in \doclink{TNLean/MPS/Preparation/Measurement/OverlappingMeasurementPreparation}.}
+
+\section{Nonvanishing states}
+A sequence of normalized states $\ket{\phi_N(A)}/\lVert\phi_N(A)\rVert$ exists
+only if $\ket{\phi_N(A)}\neq0$ for all large $N$. This fails, for instance, for
+$A=0$ and for a tensor of period two at odd lengths. The hypothesis is thus part
+of the source's statement; compare
+\cite{gap:mswc24_depth_upper_bound_nonzero_state}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

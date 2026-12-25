@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
-import TNLean.MPS.Tensor.GroundSpace.WrappingWindowLastSiteFactorization
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
 
@@ -432,7 +431,7 @@ theorem hamiltonian_uncleInteraction_trial_eq_sum_endpoints
               2 i τ)
             ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
               (uncleTwoWallTrialSource A B R L N)))) := by
-      rw [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+      rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [toEuclideanLin_translationInvariant_term_eq_inv_smul_sum (by omega)]
       simp only [LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.comp_apply]

@@ -19,9 +19,7 @@ requires the resulting operator to be unitary and separately normalizes
 its transfer matrix by $1/q$, where $q$ is the local physical dimension
 ($q=2$ here). That transfer normalization does not rescale the physical
 operator.\footnote{Source traceability: \path{Papers/1703.09188/paper_v2.tex},
-    lines 226--246 and 318--350. The declared auxiliary-label build for this
-    archived source currently fails at the title's malformed accent command;
-    the printed section and example designations are used here instead.}
+    lines 226--246 and 318--350.}
 
 Write $u,d,\ell,r\in\{0,1\}$ for upper, lower, left and right indices,
 $X_{ud}=\delta_{u,1-d}$, and $H_{\ell r}=2^{-1/2}(-1)^{\ell r}$.
@@ -46,9 +44,8 @@ $\operatorname{MPO}_n(P)\operatorname{MPO}_n(P)^\dagger=2^{-n}I$,
 not $I$. At $n=2$ the row indexed by $00$ has only the entry
 $\operatorname{MPO}_2(P)_{00,11}=1/2$; its squared norm is $1/4$.
 Blocking $L>0$ sites replaces $n$ by $Ln$ and cannot remove this obstruction.
-This is a nondegenerate normalization error, not a zero-sector convention.
 
-\section{What the 2025 diagram actually says}
+\section{The 2025 diagram}
 Equations~\papereqref{fbc25}{eq:CZ} and
 \papereqref{fbc25}{eq:deltas} of \cite{FrancoRubio2025MPUGauging}
 define the blue two-leg tensor as $W=\sqrt{2}H$, with entries
@@ -88,9 +85,9 @@ periodic virtual gauge transformation or a global scalar.
 
 The left-to-right pair $(a,b)$ is encoded as $2a+b$; successive pairs
 give the four-bit order used for two neighboring blocked sites.\footnote{The
-    existing encodings are \leanid{MPOTensor.CZX.siteBits} and
+    encodings are \leanid{MPOTensor.CZX.siteBits} and
     \leanid{MPOTensor.CZX.localBits}.}
-The comparison (\ref{eq:czx_decorated_block}) is now checked in three
+The comparison (\ref{eq:czx_decorated_block}) follows in three
 steps: the shared tensor is the ordinary two-site block of the decorated
 one-site tensor, that one-site tensor is $(-1)^u$ times the unnormalized
 review tensor $A$, and the printed tensor is $2^{-1/2}A$.\footnote{Results:
@@ -99,39 +96,38 @@ review tensor $A$, and the printed tensor is $2^{-1/2}A$.\footnote{Results:
     \leanid{CZXCompression.decoratedSiteTensor_eq_smul_reviewCZXTensor} and
     \leanid{CZXCompression.printed2017Tensor_eq_smul_reviewCZXTensor}.}
 
-\section{Checked boundary and elimination plan}
-The checked witness is exactly the printed tensor
-(\ref{eq:czx_printed_tensor}). The formal results establish its two-site
-all-zero row formula and its failure to generate a matrix product
-unitary.\footnote{Witness: \leanid{MPOTensor.CZX.printed2017Tensor}.
+\section{The corrected statements}
+The printed tensor (\ref{eq:czx_printed_tensor}) does not generate a matrix
+product unitary; the formal proof uses the all-zero row at
+$n=2$.\footnote{Witness: \leanid{MPOTensor.CZX.printed2017Tensor}.
     Results: \leanid{MPOTensor.CZX.printed2017Tensor_two_zero_row} and
     \leanid{MPOTensor.CZX.printed2017Tensor_not_isMPU}.}
-The all-length contraction (\ref{eq:czx_periodic_contraction}) is a
-mathematical derivation in this note, not an additional checked theorem.
 
-The literal printed cross-paper tensor identity is false. The corrected
-target is the exact Z-decorated tensor
-(\ref{eq:czx_decorated_block}), with its all-length monomial formula and
-unitarity, using ordinary blocking and the stated bit ordering. This
-target is formalized: its coordinates, its all-length monomial formula,
-and the unitarity of its periodic operator at every positive length are
-checked, which resolves the note.\footnote{Results:
+The rescaled tensor $A=\sqrt2P$ generates a unitary at every positive length,
+and its two-site block is the standard form with the source's gates
+$u=CZ(X\otimes X)$ and $v=CZ$, where
+$CZ=\operatorname{diag}(1,1,1,-1)$.\footnote{Results:
+    \leanid{CZXCompression.reviewCZXTensor_isMPUPos} and
+    \leanid{MPOTensor.TimeReversalExamples.reviewCZXBlockTwoStandardForm}.}
+The source's further claims for the example hold for $A$: under time reversal
+the virtual gauge is $\sigma_y$ and the second sign is $-1$; under conjugation
+the example is in Case~I with $\det u=\det v=-1$, and after blocking it is
+equivalent to the identity.\footnote{Results:
+    \leanid{MPOTensor.TimeReversalExamples.blockOp_two_reviewCZXTensor_timeReversal_gauge},
+    \leanid{MPOTensor.TimeReversalExamples.timeReversalSigns_czx},
+    \leanid{MPOTensor.TimeReversalExamples.czx_gates_conjugation_caseI} and
+    \leanid{MPOTensor.TimeReversalExamples.reviewCZXTensor_equivalentUnderSymmetry_conjugation_identity}.}
+
+The Z-decorated tensor (\ref{eq:czx_decorated_block}) also generates a unitary
+at every positive length.\footnote{Results:
     \leanid{MPOTensor.CZX.tensor_apply}, \leanid{MPOTensor.CZX.mpo_tensor_apply},
     \leanid{MPOTensor.CZX.mpo_tensor},
     \leanid{MPOTensor.CZX.mpo_tensor_mem_unitaryGroup} and
-    \leanid{MPOTensor.CZX.tensor_isMPU}; the work was tracked by
-    \ghissue{7738} and \ghissue{7752}, both closed. The one-site
-    representative of \cite{GarreRubioSchuch2024DomainWall}, which is the
-    same one-site tensor with its two bonds exchanged, is formalized with its
-    operator, fusion and normality results through
+    \leanid{MPOTensor.CZX.tensor_isMPU}. The one-site
+    representative of \cite{GarreRubioSchuch2024DomainWall} is the
+    same one-site tensor with its two bonds exchanged:
     \leanid{CZXCompression.czxDecoratedTensor_eq_transpose}.}
-Any connection to the 2017 gate pair
-$u=CZ(X\otimes X), v=CZ$, where $CZ=\operatorname{diag}(1,1,1,-1)$,
-of \cite{Cirac2017MPU} must explicitly specify the normalization and
-physical change of representative, rather than assert literal equality.
-No classification signs, action data, defect tensors, or completion
-certificates are supplied here. This audit does not establish the two
-original CZX classification claims.
+
 \section{The 2020 review repeats the printed tensor}
 Appendix A, ``The CZX MPU'', of \cite{Cirac2021Matrix} writes the CZX
 matrix product unitary as

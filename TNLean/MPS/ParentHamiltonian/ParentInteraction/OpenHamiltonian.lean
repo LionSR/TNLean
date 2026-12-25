@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
@@ -245,7 +246,7 @@ theorem map_groundSpace_le_ker_hamiltonian_parentChainInteraction (A : MPTensor 
   rw [mem_map_groundSpace_iff, groundSpace, LinearMap.mem_range] at hv
   obtain ⟨X, hX⟩ := hv
   rw [LinearMap.mem_ker, Matrix.toLpLin_apply, WithLp.toLp_eq_zero,
-    ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+    ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
   refine Finset.sum_eq_zero fun i _ ↦ (parentChainInteraction_term_mulVec_eq_zero_iff A i _).mpr
     fun τ ↦ ?_
   have := contiguousRestrictₗ_groundSpaceMap_mem_groundSpace (A := A)
@@ -305,9 +306,7 @@ theorem hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : �
 eigenvalue is `0` or at least `1`. This is \(γ_{l+1} = 1\) in Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 2.1(i), for \(L = l + 1\). -/
 theorem unit_gap_hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : ℕ) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A L L).hamiltonian) μ →
-        μ = 0 ∨ (1 : ℂ) ≤ μ := by
+    HasGapAboveKernel (parentChainInteraction A L L).hamiltonian 1 := by
   rw [hamiltonian_parentChainInteraction_self]
   exact ManyBody.forall_hasEigenvalue_one_of_isStarProjection
     (isStarProjection_toMatrix'_parentInteraction A L)

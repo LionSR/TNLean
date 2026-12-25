@@ -20,7 +20,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # Appendix B commutation on finite periodic chains
@@ -322,7 +322,7 @@ theorem rfp_hasParentHamiltonianGroundSpaceSpanning_single
   intro N hN
   have hInj : Kraus.IsInjective A := rfp_nt_structural A hNT.isNormal hRFP
   rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A (by omega) (by omega),
-    chainGroundSpace_eq_mpvSubmodule hInj (by omega) (by omega) (by omega),
+    chainGroundSpace_eq_mpvSubmodule hInj (by omega) (by omega),
     ← iSup_mpvSubmodule_eq_bntMPSVectorSpan (fun _ : Fin 1 ↦ A) N]
   simp
 

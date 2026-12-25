@@ -16,22 +16,14 @@ dimension $D$. The blocked tensors need not be injective: the isometric factor
 $V_k$ of a blocked tensor is then a partial isometry with
 $V_k^\dagger V_k=\Pi_k$, and the block unitary implements an isometry $W_k$
 with $W_k\Pi_k=V_k$, an isometric extension of $V_k$, as the source's footnote
-to the paragraph ``The sequential-RG circuit'' indicates. The first preparation
-theorems assume that every block has at least $3D$ sites, and those with
-isometric extensions and error exactly $\varepsilon(\Omega,\phi_{\mathrm{pos}})$
-also assume $D^2\le d^{3D}$, which holds for every $D$ when $d\ge2$. The source
-requires $d^q\ge D^2$ for its polar decompositions and holds the two legs of a
-block, of dimension $D$ each, on its sites, needing $2\lceil\log_d D\rceil$
-sites per block rather than $3D$. Replacing the disjoint-block swap with an
-adjacent-SWAP cyclic shift (Lemma~\ref{lem:ldp_slide_left_register}) and
-encoding each bond index in $\lceil\log_d D\rceil$ sites sharpens the
-single-ring threshold to the exact value $2\lceil\log_d D\rceil$
-(Lemma~\ref{lem:ldp_optimal_block_threshold}). For sequences,
-Lemma~\ref{thm:ldp_inhomogeneous_sequence} first handles blocks with an
-explicit positive logarithmic lower bound, and
-Theorem~\ref{thm:ldp_inhomogeneous_sequence_optimal} removes that lower-growth
-hypothesis altogether, using exact preparation only on the finitely many rings
-shorter than $2\lceil\log_d D\rceil$. The full resolution of the scope analysis
+to the paragraph ``The sequential-RG circuit'' indicates. Each
+block holds its two bond indices in disjoint registers of
+$\lceil\log_dD\rceil$ sites, as in the source's circuit, so it needs
+$2\lceil\log_dD\rceil$ sites (Lemma~\ref{thm:ldp_inhomogeneous}); the
+corollary for injective blocked tensors is stated for blocks of at least $3D$
+sites. For sequences,
+Theorem~\ref{thm:ldp_inhomogeneous_sequence_optimal} only needs this bound for
+large $N$, and prepares the finitely many remaining rings exactly. The full resolution of the scope analysis
 is recorded in~\cite{gap:mswc24_inhomogeneous_scope}. Finally,
 Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction} shows by an explicit
 skewed GHZ family that qualitative convergence $\delta_N\to0$ alone does not
@@ -446,17 +438,65 @@ genuinely required.
     $(V(1-\Pi))^\dagger V(1-\Pi)=(1-\Pi)\Pi(1-\Pi)=0$, so $V(1-\Pi)=0$.
 \end{proof}
 
+\begin{lemma}[Adjacent-SWAP routing of the left register]
+    \label{lem:ldp_slide_left_register}
+    \lean{MPSPreparation.slideLeftRegisterPerm,
+        MPSPreparation.slideLeftRegisterPerm_apply,
+        MPSPreparation.isGateProduct_sitePermOp_slideLeftRegisterPerm,
+        MPSPreparation.inputCfg_comp_slideLeftRegisterPerm}
+    \leanok
+    \uses{def:qc_local_circuit}
+    For integers $r_1\ge0$ and $q\ge 2r_1$, let $\tau\in S_q$ be the
+    permutation that cyclically shifts $[0,q-r_1)$ right by $q-2r_1$ and fixes
+    $[q-r_1,q)$ pointwise:
+    \begin{align}
+        \tau(p) & =\begin{cases}
+                       (q-2r_1)+p, & 0\le p<r_1,     \\
+                       p-r_1,      & r_1\le p<q-r_1, \\
+                       p,          & q-r_1\le p<q.
+                   \end{cases}
+        \label{eq:ldp_slide_left_register}
+    \end{align}
+    For any local dimension $d$, the site-permutation unitary $P_\tau$ on $q$
+    sites decomposes into $r_1(q-2r_1)\le r_1 q$ nearest-neighbour SWAP gates
+    on the open chain of $q$ sites. For $d\ge1$, any map encoding the $D$ bond
+    indices into $r_1$ sites, and all $l,r\in\{0,\dots,D-1\}$, composing the
+    staircase input configuration $\ket{0\cdots0,l,r}$ with $\tau$ yields the
+    block input configuration $\ket{l,0\cdots0,r}$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Set $m=q-2r_1\ge0$. For each $0\le i<r_1$, the product of $m$ adjacent
+    transpositions
+    \begin{align}
+        \sigma_{i,m}
+         & =(i+m-1,\,i+m)\cdots(i+1,\,i+2)(i,\,i+1)
+        \label{eq:ldp_slide_one_site}
+    \end{align}
+    sends $i\mapsto i+m$, shifts every $p\in(i,i+m]$ to $p-1$, and fixes all
+    other sites; its site-permutation unitary is a product of $m$
+    nearest-neighbour SWAP gates. Composing these slides as
+    $\tau=\sigma_{0,m}\sigma_{1,m}\cdots\sigma_{r_1-1,m}$ yields the pointwise
+    formula~(\ref{eq:ldp_slide_left_register}) by induction on $r_1$, and gives
+    a product of $r_1 m=r_1(q-2r_1)$ nearest-neighbour SWAP gates. On the three
+    intervals of~(\ref{eq:ldp_slide_left_register}), $\tau$ maps $[0,r_1)$
+    order-preservingly onto $[q-2r_1,q-r_1)$, maps $[r_1,q-r_1)$ onto
+    $[0,q-2r_1)$, and fixes $[q-r_1,q)$, so reading $\ket{0\cdots0,l,r}$
+    through $\tau$ produces $\ket{l,0\cdots0,r}$.
+\end{proof}
+
 \begin{lemma}[A block unitary after a gate on its input]
     \label{lem:ldp_block_unitary_gate}
     \lean{MPSPreparation.exists_unitary_apply_encode,
         MPSPreparation.extend_inputCfg,
         MPSPreparation.exists_blockUnitary_of_equiv_mul}
     \leanok
-    \uses{thm:ldp_block_sum_unitary, thm:ldp_unitary_implementing_isometry}
+    \uses{thm:ldp_block_sum_unitary, lem:ldp_slide_left_register,
+        lem:seqanc_staircase, thm:ldp_unitary_implementing_isometry}
     Let $D\ge1$, encode the bond indices injectively in $r_1\ge1$ sites, let $\pi$
     enumerate the bond pairs, and let $Q_1,\dots,Q_q$ be an isometric chain
     with $b_0=1$, as in Lemma~\ref{thm:ldp_block_sum_unitary}. There is $C$,
-    independent of $q\ge3r_1$, of the chain and of $G$, such that for every
+    independent of $q\ge2r_1$, of the chain and of $G$, such that for every
     unitary $G$ on $\C^{D^2}$ some unitary $U$ on $q$ sites, a product of at
     most $Cq$ gates on neighbouring sites, and some amplitudes $Z(\sigma,y)$
     with $Z(\sigma,y)=(Q_1^{\sigma_1}\cdots Q_q^{\sigma_q})_{1y}$ for $y<b_q$
@@ -468,13 +508,20 @@ genuinely required.
     \leanok
     The encoded levels span an isometric copy of $\C^m$, so $G$ on them is an
     isometry into the window, which extends to a unitary by
-    Lemma~\ref{thm:ldp_unitary_implementing_isometry}. In the circuit of
-    Lemma~\ref{thm:ldp_block_sum_unitary}, after the SWAP gates have brought
-    the two inputs onto the last $2r_1$ sites, this unitary for $G$ acts on
-    those sites as a product of a bounded number of gates by
-    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}, followed by the
-    staircase; $Z(\sigma,y)$ is the amplitude of the staircase on the encoded
-    input $y$.
+    Lemma~\ref{thm:ldp_unitary_implementing_isometry}. The shift $\tau$ of
+    Lemma~\ref{lem:ldp_slide_left_register} sends $\ket{l,0\cdots0,r}$ to
+    $\ket{0\cdots0,l,r}$ in $r_1(q-2r_1)$ SWAP gates. The unitary for $G$ then
+    acts on the last $2r_1$ sites as a product of at most $K_g$ gates by
+    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint},
+    and the staircase of Lemma~\ref{lem:seqanc_staircase} follows, with at most
+    $K_0+(q-2r_1)K_1$ gates. The total is
+    \begin{align}
+        K_0+(q-2r_1)K_1+K_g+r_1(q-2r_1)
+         & \le(K_0+K_1+r_1+K_g)\,q,
+        \label{eq:ldp_two_mul_gate_count}
+    \end{align}
+    and $Z(\sigma,y)$ is the amplitude of the staircase on the encoded input
+    $y$.
 \end{proof}
 
 \begin{lemma}[A block unitary implementing an isometric extension]
@@ -482,8 +529,9 @@ genuinely required.
     \lean{MPSPreparation.exists_blockUnitary_isometricExtension}
     \leanok
     \uses{lem:ldp_projector_basis,lem:ldp_block_unitary_gate,thm:ldp_sequential_factorization_partial}
-    Encode the bond indices injectively in $D\ge1$ sites. There is $C$ such
-    that for every $q\ge3D$ and all tensors $A_1,\dots,A_q$ of bond dimension
+    Let $d,D\ge1$ and encode the bond indices injectively in $r_1\ge1$ sites.
+    There is $C$, depending only on these dimensions and the encoding, such
+    that for every $q\ge2r_1$ and all tensors $A_1,\dots,A_q$ of bond dimension
     $D$, one on each site, with blocked tensor $B=VP$ and $V^\dagger V=\Pi$,
     there are a unitary $U$ on the $q$ sites, a product of at most $Cq$ gates
     on neighbouring sites, and an isometry $W$ from $\C^{D^2}$ to the $q$
@@ -548,24 +596,38 @@ genuinely required.
 \begin{lemma}[Preparation with isometric extensions]
     \label{thm:ldp_isometric_extension_depth}
     \lean{MPSPreparation.exists_isPreparedInDepth_blockMatVector,
+        MPSPreparation.exists_isPreparedInDepth_blockMatVector_of_bondDim_one,
         MPSPreparation.blockMatVector_pairFamilyVector_eq_mulVec}
     \leanok
     \uses{thm:ldp_isometric_extension_unitary,thm:ldp_isometric_extension_overlap,thm:ldp_chain_depth}
-    Let $D^2\le d^{3D}$. There is $C$, depending only on $d$ and $D$, such that
-    the following holds. Cut the ring of $N\ge1$ sites into $M\ge1$ blocks of lengths
-    $3D\le\ell_k\le L$, let $A_1,\dots,A_N$ be tensors of bond dimension $D$,
-    and let $\omega^k$ be unit vectors on $\C^D\otimes\C^D$. Then there are
-    isometries $W_k$ with $W_k\Pi_k=V_k$ for the polar decompositions
-    $B_k=V_kP_k$ of the blocked tensors such that
+    Let $d\ge2$ and $D\ge0$. There is $C$, depending only on $d$ and $D$, such
+    that the following holds. Cut the ring of $N\ge1$ sites into $M\ge1$ blocks
+    of lengths $2\lceil\log_dD\rceil\le\ell_k\le L$, let $A_1,\dots,A_N$ be
+    tensors of bond dimension $D$, and let $\omega^k$ be unit vectors on
+    $\C^D\otimes\C^D$. Then there are isometries $W_k$ with $W_k\Pi_k=V_k$ for
+    the polar decompositions $B_k=V_kP_k$ of the blocked tensors such that
     $(\bigotimes_kW_k)\ket\Omega$ is prepared in depth at most $CL$. No
-    injectivity is assumed.
+    injectivity is assumed. For $D=1$ and every $d\ge1$, blocks of arbitrary
+    lengths admit such $W_k$ for which $(\bigotimes_kW_k)\ket\Omega$ is a
+    product vector, of depth $0$.
 \end{lemma}
 \begin{proof}
     \leanok
-    For $D=0$ there is no unit pair. Otherwise $D^2\le d^{3D}$ gives $d\ge1$ and
-    $D\le d^D$: for $d=1$ it forces $D=1$, and for $d\ge2$ one has $D<2^D$.
-    Each bond index is encoded in $D$ sites. The circuit of
-    Theorem~\ref{thm:ldp_chain_depth} applies with the unitary of
+    For $D=1$, each support projector $\Pi_k$ is a $1\times1$ idempotent, hence
+    $0$ or $1$. If $\Pi_k=0$, setting $W_k=\ket{0^{\ell_k}}$ gives an isometry
+    with $W_k\Pi_k=0=V_k$. If $\Pi_k=1$, the range equality of the polar
+    factors gives $x_k\in\C$ with $(P_k)_{0,0}x_k=1$, so
+    $(V_k)_{s,0}=x_k(B_k^s)_{0,0}=x_k\prod_{j=0}^{\ell_k-1}(A_{\mathrm{site}(k,j)}^{s_j})_{0,0}$,
+    and $W_k=V_k$ is an isometry whose column factors across the sites of block
+    $k$. Multiplying across blocks and absorbing the global scalar into site
+    $0$ exhibits $(\bigotimes_k W_k)\ket{\Omega}$ as a product vector of depth
+    $0$.
+
+    For $D=0$ there is no unit pair. For $D\ge2$ put
+    $r_1=\lceil\log_dD\rceil\ge1$; then $D\le d^{r_1}$, and the bond indices
+    are encoded injectively in $r_1$ sites. The circuit of
+    Theorem~\ref{thm:ldp_chain_depth} applies with the pairs on windows of
+    $2r_1$ sites and with the unitary of
     Lemma~\ref{thm:ldp_isometric_extension_unitary} on every block, which
     implements $W_k$ on all inputs $\ket{l,0,r}$; the state of the two layers
     is $(\bigotimes_kW_k)\ket\Omega$ by the same computation, with $W_k$ in
@@ -578,9 +640,9 @@ genuinely required.
         MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable}
     \leanok
     \uses{def:ldp_varying_bond_chain,def:ldp_pair_approximable,def:qc_local_circuit,thm:ldp_isometric_extension_depth}
-    Let $D^2\le d^{3D}$. There is $C$, depending only on $d$ and $D$, such that
+    Let $d\ge2$. There is $C$, depending only on $d$ and $D$, such that
     the following holds. Cut the ring of $N\ge1$ sites into $M\ge1$ blocks of lengths
-    $3D\le\ell_k\le L$, let $A_1,\dots,A_N$ be a chain with bond dimensions at
+    $2\lceil\log_dD\rceil\le\ell_k\le L$, let $A_1,\dots,A_N$ be a chain with bond dimensions at
     most $D$, and let $\omega^k$ be unit vectors on $\C^{b_k}\otimes\C^{b_k}$, as
     in Definition~\ref{def:ldp_varying_bond_chain}. Then there are isometries
     $W_k$ with $W_k\Pi_k=V_k$, for the polar decompositions $B_k=V_kP_k$ of
@@ -606,11 +668,9 @@ genuinely required.
     which states total depth $O(\log(N/\varepsilon))$ with error
     $\varepsilon(\Omega,\phi_{\mathrm{pos}})$ for matrix product states with
     bond dimension at most $D$, this is a scope-restricted variant for one ring.
-    As recorded in~\cite{gap:mswc24_inhomogeneous_scope}, the lower bound
-    $3D\le\ell_k$ is absent from that statement; Lemma~\ref{lem:ldp_optimal_block_threshold}
-    below lowers this threshold to the sharp two-register value $2\lceil\log_d D\rceil$.
-    The hypothesis $D^2\le d^{3D}$ follows from the
-    source's requirement $d^q\ge D^2$ for blocks of $q\ge3D\ge1$ sites. The
+    The lower bound on $\ell_k$ is the length at which a block holds its two
+    bond indices on disjoint sites, as in the source's circuit;
+    see~\cite{gap:mswc24_inhomogeneous_scope}. The
     bound $CL$ gives the stated depth when $L=O(\log(N/\varepsilon))$; the
     source's definition fixes blocks of length $q=O(\log N)$, while the choice
     of $L$ in terms of $N$ and the error is left open here.
@@ -623,8 +683,7 @@ genuinely required.
     the isometries and the depth. The norm of $\ket\psi$ is
     $\lVert\Omega\rVert=1$, and the error identity is
     (\ref{eq:ldp_isometric_extension_overlap}), since the padded chain has the
-    state $\ket{\phi_N}$. Under the approximation hypothesis with $d\ge2$, which
-    gives $D^2\le d^{3D}$, the error is at most $\delta$. For $d\le1$ the ring
+    state $\ket{\phi_N}$. Under the approximation hypothesis with $d\ge2$ the error is at most $\delta$. For $d\le1$ the ring
     has at most one configuration; $\phi_N\ne0$ because
     $\lVert\phi_N\rVert=\lVert\phi_{\mathrm{pos}}\rVert\ne0$ by
     Lemma~\ref{thm:ldp_chain_block_iso_inner}, the normalized
@@ -639,8 +698,8 @@ genuinely required.
     \leanok
     \uses{thm:ldp_chain_depth,thm:ldp_chain_block_iso_inner,thm:ldp_zero_pad}
     There is $C$, depending only on $d$ and $D$, such that in the setting of
-    Lemma~\ref{thm:ldp_inhomogeneous}, for any $d$, if every blocked
-    tensor is injective in the sense of
+    Lemma~\ref{thm:ldp_inhomogeneous}, for any $d$ and blocks of
+    lengths $3D\le\ell_k\le L$, if every blocked tensor is injective in the sense of
     Definition~\ref{def:ldp_varying_bond_chain}, the vector
     $(\bigotimes_kV_k)\ket\Omega$ is a unit vector prepared in depth at most
     $CL$ that satisfies (\ref{eq:ldp_inhomogeneous_error}) in place of
@@ -660,220 +719,13 @@ genuinely required.
 \end{proof}
 
 
-\begin{lemma}[Inhomogeneous sequences with logarithmically growing blocks]
-    \label{thm:ldp_inhomogeneous_sequence}
-    \lean{MPSPreparation.exists_threshold_three_mul_le_of_log,
-        MPSPreparation.isPreparedInDepth_zero_one_site,
-        MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_log_lower,
-        MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence}
-    \leanok
-    \uses{thm:ldp_inhomogeneous,thm:ldp_short_chain_preparation,def:ldp_pair_approximable}
-    Fix a physical dimension $d\ge1$, a bond bound $D$, and $c>0$.
-    There are constants $C$ and $N_0$, depending only on $d,D,c$, with the
-    following property. For every $N\ge1$, let $A^{(N)}$ be a chain with bond
-    dimensions at most $D$, and cut it into $M_N\ge1$ blocks satisfying
-    $c\log N\le\ell_{N,k}\le L_N$.
-    Suppose its positive-part state is nonzero and approximable by unit pairs
-    with error at most $\delta_N$. Then there are unit vectors $\psi_N$ prepared
-    by local circuits of depths $T_N\le CL_N$ with
-    $0\le\varepsilon(\psi_N,\phi_N)\le\delta_N$.
-    For $N<N_0$ one can take $\psi_N=\phi_N/\lVert\phi_N\rVert$ exactly.
-    In particular, $\delta_N\to0$ implies
-    $\varepsilon(\psi_N,\phi_N)\to0$, and $L_N=O(\log N)$ implies
-    $T_N=O(\log N)$. No injectivity is required.
-
-    The positive lower bound on block lengths is an additional hypothesis:
-    the source's upper bound $q_N=O(\log N)$ alone does not imply it.
-    As recorded in~\cite{gap:mswc24_inhomogeneous_scope}, convergence of the
-    errors gives no accuracy-dependent rate, so this statement does not
-    establish $O(\log(N/\varepsilon))$ for arbitrary requested accuracy.
-\end{lemma}
-\begin{proof}
-    \leanok
-    For $N_0>\exp(3D/c)$ and $N\ge N_0$, all block lengths are at least
-    $3D$, so Lemma~\ref{thm:ldp_inhomogeneous} gives depth at most $C_0L_N$.
-    On the finitely many rings $2\le N<N_0$,
-    Lemma~\ref{thm:ldp_short_chain_preparation} applied to the normalized target
-    extends it to a unitary and decomposes that unitary into nearest-neighbour
-    gates, giving a bound $K$ depending only on $d,N_0$. A one-site vector is a
-    product vector and has depth zero. Since $N\ge1$ and the blocks cover the
-    ring, $L_N\ge1$, so $C=\max(C_0,K)$ bounds every depth by $CL_N$.
-    The exact states have zero error. Cauchy--Schwarz gives nonnegative error
-    for every prepared unit vector, and convergence follows by squeezing
-    between zero and $\delta_N$.
-\end{proof}
-
-\begin{lemma}[Adjacent-SWAP routing of the left register]
-    \label{lem:ldp_slide_left_register}
-    \lean{MPSPreparation.slideLeftRegisterPerm,
-        MPSPreparation.slideLeftRegisterPerm_apply,
-        MPSPreparation.isGateProduct_sitePermOp_slideLeftRegisterPerm,
-        MPSPreparation.inputCfg_comp_slideLeftRegisterPerm}
-    \leanok
-    \uses{def:qc_local_circuit}
-    For integers $r_1\ge0$ and $q\ge 2r_1$, let $\tau\in S_q$ be the
-    permutation that cyclically shifts $[0,q-r_1)$ right by $q-2r_1$ and fixes
-    $[q-r_1,q)$ pointwise:
-    \begin{align}
-        \tau(p) & =\begin{cases}
-                       (q-2r_1)+p, & 0\le p<r_1,     \\
-                       p-r_1,      & r_1\le p<q-r_1, \\
-                       p,          & q-r_1\le p<q.
-                   \end{cases}
-        \label{eq:ldp_slide_left_register}
-    \end{align}
-    For any local dimension $d$, the site-permutation unitary $P_\tau$ on $q$
-    sites decomposes into $r_1(q-2r_1)\le r_1 q$ nearest-neighbour SWAP gates
-    on the open chain of $q$ sites. For $d\ge1$, any map encoding the $D$ bond
-    indices into $r_1$ sites, and all $l,r\in\{0,\dots,D-1\}$, composing the
-    staircase input configuration $\ket{0\cdots0,l,r}$ with $\tau$ yields the
-    block input configuration $\ket{l,0\cdots0,r}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Set $m=q-2r_1\ge0$. For each $0\le i<r_1$, the product of $m$ adjacent
-    transpositions
-    \begin{align}
-        \sigma_{i,m}
-         & =(i+m-1,\,i+m)\cdots(i+1,\,i+2)(i,\,i+1)
-        \label{eq:ldp_slide_one_site}
-    \end{align}
-    sends $i\mapsto i+m$, shifts every $p\in(i,i+m]$ to $p-1$, and fixes all
-    other sites; its site-permutation unitary is a product of $m$
-    nearest-neighbour SWAP gates. Composing these slides as
-    $\tau=\sigma_{0,m}\sigma_{1,m}\cdots\sigma_{r_1-1,m}$ yields the pointwise
-    formula~(\ref{eq:ldp_slide_left_register}) by induction on $r_1$, and gives
-    a product of $r_1 m=r_1(q-2r_1)$ nearest-neighbour SWAP gates. On the three
-    intervals of~(\ref{eq:ldp_slide_left_register}), $\tau$ maps $[0,r_1)$
-    order-preservingly onto $[q-2r_1,q-r_1)$, maps $[r_1,q-r_1)$ onto
-    $[0,q-2r_1)$, and fixes $[q-r_1,q)$, so reading $\ket{0\cdots0,l,r}$
-    through $\tau$ produces $\ket{l,0\cdots0,r}$.
-\end{proof}
-
-\begin{lemma}[Block unitary and isometric extension at the two-register threshold]
-    \label{lem:ldp_isometric_extension_two_mul}
-    \lean{MPSPreparation.exists_blockUnitary_of_equiv_mul_of_two_mul,
-        MPSPreparation.exists_blockUnitary_isometricExtension_of_two_mul}
-    \leanok
-    \uses{lem:ldp_slide_left_register, lem:ldp_projector_basis, lem:ldp_block_unitary_gate,
-        thm:ldp_sequential_factorization_partial, lem:seqanc_staircase}
-    Let $d\ge1$, $D\ge1$, and $r_1\ge1$, and encode the $D$ bond indices
-    injectively in $r_1$ sites.
-    \begin{enumerate}
-        \item For any enumeration $\pi$ of the bond pairs, there is $C$,
-              independent of $q\ge 2r_1$, of the isometric chain
-              $Q_0,\dots,Q_{q-1}$ with $b_0=1$, and of the unitary $G$ on
-              $\C^{D^2}$, such that some product $U$ of at most $Cq$
-              nearest-neighbour gates on $q$ sites and amplitudes $Z(\sigma,y)$
-              with $Z(\sigma,y)=(Q_0^{\sigma_0}\cdots Q_{q-1}^{\sigma_{q-1}})_{0y}$
-              for $y<b_q$ satisfy
-              $\bra{\sigma}U\ket{l,0\cdots0,r}=\sum_y Z(\sigma,y)G_{yx}$
-              whenever $\pi(x)=(l,r)$.
-        \item There is $C$ such that for every $q\ge 2r_1$ and all tensors
-              $A_0,\dots,A_{q-1}$ of bond dimension $D$ with blocked tensor
-              $B=VP$ and $V^\dagger V=\Pi$, there exist a product $U$ of at
-              most $Cq$ nearest-neighbour gates and an isometry
-              $W:\C^{D^2}\to\C^{d^q}$ with $W\Pi=V$ and
-              $U\ket{l,0\cdots0,r}=W\ket{l,r}$ for all $l,r$. No injectivity is
-              assumed.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}
-    \leanok
-    In the construction of Lemma~\ref{lem:ldp_block_unitary_gate}, replace the
-    disjoint-interval swap permutation by the sliding permutation $\tau$ of
-    Lemma~\ref{lem:ldp_slide_left_register}, which routes $\ket{l,0\cdots0,r}$
-    to $\ket{0\cdots0,l,r}$ for every $q\ge 2r_1$ in $r_1(q-2r_1)\le r_1 q$
-    adjacent SWAP gates. Applying the encoded unitary for $G$ on the last
-    $2r_1$ sites (at most $K_g$ gates by
-    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}) and then the staircase
-    of Lemma~\ref{lem:seqanc_staircase} (at most $K_0+(q-2r_1)K_1$ gates) gives
-    total gate count
-    \begin{align}
-        K_0+(q-2r_1)K_1+K_g+r_1(q-2r_1)
-         & \le(K_0+K_1+r_1+K_g)\,q,
-        \label{eq:ldp_two_mul_gate_count}
-    \end{align}
-    establishing~(1). For~(2), Lemma~\ref{lem:ldp_projector_basis} gives a
-    unitary $T$ with $\Pi T=T\Lambda$ and
-    Lemma~\ref{thm:ldp_sequential_factorization_partial} factors $VT$ on its
-    first $r$ inputs; applying~(1) with $G=T^\dagger$ and defining
-    $W\ket{l,r}=U\ket{l,0\cdots0,r}$ yields an isometry with $W\Pi=V$ by the
-    same calculation as in Lemma~\ref{thm:ldp_isometric_extension_unitary}.
-\end{proof}
-
-\begin{lemma}[Optimal two-register block-length preparation]
-    \label{lem:ldp_optimal_block_threshold}
-    \lean{MPSPreparation.exists_isPreparedInDepth_blockMatVector_of_bondDim_one,
-        MPSPreparation.exists_isPreparedInDepth_blockMatVector_of_two_clog,
-        MPSPreparation.exists_isPreparedInDepth_inhomogeneous_isometricExtension_of_two_clog,
-        MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable_of_two_clog}
-    \leanok
-    \uses{def:ldp_varying_bond_chain,def:ldp_pair_approximable,def:qc_local_circuit,lem:ldp_isometric_extension_two_mul,thm:ldp_isometric_extension_overlap,thm:ldp_isometric_extension_depth,thm:ldp_approximating_state_depth,thm:ldp_zero_pad,thm:ldp_chain_depth}
-    \begin{enumerate}
-        \item For $D=1$ and $d\ge1$, every chain on a ring of $N\ge1$ sites cut
-              into $M\ge1$ blocks of arbitrary lengths admits isometric
-              extensions $W_k$ with $W_k\Pi_k=V_k$ such that
-              $(\bigotimes_k W_k)\ket{\Omega}$ is a product vector prepared in
-              depth $0$.
-        \item For $d\ge2$ and any bond bound $D\ge0$, there is $C$, depending
-              only on $d$ and $D$, such that cutting a ring of $N\ge1$ sites
-              into $M\ge1$ blocks of lengths $2\lceil\log_d D\rceil\le\ell_k\le L$
-              for any chain with bond dimensions at most $D$ and unit pairs
-              $\omega^k$ yields isometric extensions $W_k$ with $W_k\Pi_k=V_k$
-              such that $\ket{\psi}=(\bigotimes_k W_k)\ket{\Omega}$ is a unit
-              vector prepared in depth at most $CL$ satisfying the exact error
-              identity~(\ref{eq:ldp_inhomogeneous_error}). No injectivity and
-              no auxiliary condition $D^2\le d^{3D}$ are assumed.
-        \item For every $d\ge0$ and $D\ge0$, there is $C$, depending only on
-              $d$ and $D$, such that if a chain with bond dimensions at most
-              $D$ is approximated by pairs with error $\delta$ on blocks of
-              lengths $2\lceil\log_d D\rceil\le\ell_k\le L$, then some unit
-              vector $\ket{\psi}$ prepared in depth at most $CL$ satisfies
-              $\varepsilon(\psi,\phi_N)\le\delta$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}
-    \leanok
-    For~(1), each support projector $\Pi_k$ is a $1\times1$ idempotent, hence
-    $0$ or $1$. If $\Pi_k=0$, setting $W_k=\ket{0^{\ell_k}}$ gives an isometry
-    with $W_k\Pi_k=0=V_k$. If $\Pi_k=1$, the range equality of the polar
-    factors gives $x_k\in\C$ with $(P_k)_{0,0}x_k=1$, so
-    $(V_k)_{s,0}=x_k(B_k^s)_{0,0}=x_k\prod_{j=0}^{\ell_k-1}(A_{\mathrm{site}(k,j)}^{s_j})_{0,0}$,
-    and $W_k=V_k$ is an isometry whose column factors across the sites of block
-    $k$. Multiplying across blocks and absorbing the global scalar into site
-    $0$ exhibits $(\bigotimes_k W_k)\ket{\Omega}$ as a product vector of depth
-    $0$.
-
-    For~(2), $D=0$ admits no unit pair and $D=1$ is handled by~(1) with $C=0$.
-    For $d\ge2$ and $D\ge2$, set $r_1=\lceil\log_d D\rceil\ge1$; then
-    \begin{align}
-        D & \le d^{\lceil\log_d D\rceil}=d^{r_1},
-        \label{eq:ldp_optimal_register_encoding}
-    \end{align}
-    giving an injective encoding of the $D$ bond indices into $r_1$ sites. For
-    each block of length $\ell_k\ge 2r_1$,
-    Lemma~\ref{lem:ldp_isometric_extension_two_mul} produces a block unitary
-    $U_k$ of at most $C_b\ell_k$ nearest-neighbour gates implementing an
-    isometric extension $W_k$ with $W_k\Pi_k=V_k$. Preparing the pairs on the
-    $2r_1$-site windows in constant depth $K_w$, assembling the parallel pair
-    and block layers as in Lemma~\ref{thm:ldp_isometric_extension_depth}, and
-    transferring the norm and overlap identity through zero padding via
-    Lemmas~\ref{thm:ldp_zero_pad} and~\ref{thm:ldp_isometric_extension_overlap}
-    yields depth $(C_b+K_w)L$ and~(\ref{eq:ldp_inhomogeneous_error}).
-
-    For~(3), if $d\le1$ then $\phi_N/\lVert\phi_N\rVert$ is prepared in depth
-    $0$ by Theorem~\ref{thm:ldp_chain_depth} with error $0\le\delta$ by the
-    Cauchy--Schwarz inequality; if $d\ge2$, the claim follows directly
-    from~(2).
-\end{proof}
-
 \begin{theorem}[Inhomogeneous sequence preparation at the optimal block threshold]
     \label{thm:ldp_inhomogeneous_sequence_optimal}
     \lean{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_two_clog,
-        MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence_le_log_of_two_clog}
+        MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence_le_log_of_two_clog,
+        MPSPreparation.isPreparedInDepth_zero_one_site}
     \leanok
-    \uses{lem:ldp_optimal_block_threshold,thm:ldp_short_chain_preparation,thm:ldp_inhomogeneous_sequence,def:ldp_pair_approximable,def:qc_local_circuit}
+    \uses{thm:ldp_inhomogeneous,thm:ldp_short_chain_preparation,thm:ldp_inhomogeneous_exact,def:ldp_pair_approximable,def:qc_local_circuit}
     Fix a physical dimension $d\ge0$ and a bond bound $D\ge0$. There exists a
     constant $C$, depending only on $d$ and $D$, such that for every positive
     ring length $N\ge1$, every chain $A$ with bond dimensions at most $D$, and
@@ -885,37 +737,37 @@ genuinely required.
     $\ket{\psi}=\phi_N/\lVert\phi_N\rVert$ exactly whenever
     $N<2\lceil\log_d D\rceil$.
 
-    In particular, for any sequence of chains $A^{(N)}$ on $N=n+1\ge1$ sites
-    cut into blocks of lengths $\ell_{N,k}\le L_N$ with
-    $2\lceil\log_d D\rceil\le\ell_{N,k}$ whenever $N\ge 2\lceil\log_d D\rceil$,
-    pair-approximation errors $\delta_N\to0$, and $L_N=O(\log N)$, there exist
-    unit vectors $\ket{\psi_N}$ prepared on the rings in depths
-    $T_N\le CL_N=O(\log N)$ with $\varepsilon(\psi_N,\phi_N)\to0$ and exact
-    preparation for $N<2\lceil\log_d D\rceil$. No positive lower-growth
-    hypothesis on $\ell_{N,k}$ is required, resolving the remaining
-    block-length restrictions recorded
-    in~\cite{gap:mswc24_inhomogeneous_scope}.
+    Consequently, let $A^{(N)}$, $N\ge1$, be a sequence of chains cut into blocks
+    of lengths $\ell_{N,k}\le L_N$ with $L_N=O(\log N)$ and, for all large $N$,
+    $\ell_{N,k}\ge2\lceil\log_d D\rceil$. If the pair-approximation errors
+    satisfy $\delta_N\to0$, there are a constant $C$ and unit vectors
+    $\ket{\psi_N}$ prepared on the rings in depths $T_N\le CL_N=O(\log N)$ with
+    $\varepsilon(\psi_N,\phi_N)\le\delta_N\to0$, exactly for
+    $N<2\lceil\log_d D\rceil$. In particular this holds for blocks with
+    $c\log N\le\ell_{N,k}$ for some $c>0$. No injectivity is required;
+    see~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{theorem}
 \begin{proof}
     \leanok
-    Let $C_b$ be the constant of Lemma~\ref{lem:ldp_optimal_block_threshold}.
+    Let $C_b$ be the constant of Lemma~\ref{thm:ldp_inhomogeneous}.
     If $d=0$, then $\lceil\log_d D\rceil=0$ by convention, so every $N\ge1$
     satisfies $N\ge 2\lceil\log_d D\rceil$ and
-    Lemma~\ref{lem:ldp_optimal_block_threshold} applies with $C=C_b$. If
+    Lemma~\ref{thm:ldp_inhomogeneous} applies with $C=C_b$. If
     $d\ge1$, let $K$ be the bounded-chain unitary synthesis constant of
     Lemma~\ref{thm:ldp_short_chain_preparation} for ring lengths
     $2\le N\le 2\lceil\log_d D\rceil$, and set $C=\max(C_b,K)$. Since
     $\sum_k\ell_k=N\ge1$ and $\ell_k\le L$, one has $L\ge1$. When
-    $N\ge 2\lceil\log_d D\rceil$, Lemma~\ref{lem:ldp_optimal_block_threshold}
+    $N\ge 2\lceil\log_d D\rceil$, Lemma~\ref{thm:ldp_inhomogeneous}
     prepares a unit state in depth $C_b L\le CL$ with error at most $\delta$.
-    When $N=1$, the normalized target state is a product vector of depth $0$ by
-    Lemma~\ref{thm:ldp_inhomogeneous_sequence}; when
+    When $N=1$, the normalized target state is a product vector of depth $0$; when
     $2\le N<2\lceil\log_d D\rceil$,
     Lemma~\ref{thm:ldp_short_chain_preparation} prepares it exactly in depth
-    $K\le CL$, with error $0\le\delta$. Applying this uniform bound to each
-    $N=n+1$ gives $T_N\le CL_N$, whence $T_N=O(\log N)$ from $L_N=O(\log N)$,
-    and squeezing $0\le\varepsilon(\psi_N,\phi_N)\le\delta_N\to0$ yields
-    vanishing error.
+    $K\le CL$, with error $0\le\delta$. For a sequence, this applies to all but finitely
+    many $N$. The remaining rings are prepared exactly by
+    Lemma~\ref{thm:ldp_inhomogeneous_exact}, in finitely many depths; since
+    $L_N\ge1$, a larger constant $C$ absorbs them. Then $T_N=O(\log N)$ follows
+    from $L_N=O(\log N)$, and $0\le\varepsilon(\psi_N,\phi_N)\le\delta_N\to0$ by
+    Cauchy--Schwarz.
 \end{proof}
 
 \begin{lemma}[Exact linear-depth preparation of an inhomogeneous state]
@@ -933,12 +785,12 @@ genuinely required.
 \end{lemma}
 \begin{proof}
     \leanok
-    For $N\ge3D$ and $d\ge2$, a single block with positive-part state
+    For $d\ge2$ and $N\ge2\lceil\log_dD\rceil$, a single block with positive-part state
     $\phi_{\mathrm{pos}}$ has as its normalized vector a single unit pair on
     $\mathbb C^D\otimes\mathbb C^D$, with its two indices interchanged to
     match the cyclic contraction. The block isometry satisfies $WP=B$, so
     it sends that pair to $\phi_N/\lVert\phi_N\rVert$ in depth at most $C_0N$.
-    For $2\le N<3D$, bounded-dimensional synthesis gives a constant depth
+    For $2\le N<2\lceil\log_dD\rceil$, bounded-dimensional synthesis gives a constant depth
     $K$ depending only on $d,D$, so $C=\max(C_0,K)$ suffices across all $N$.
     One-site states and states with $d=1$ are product states and need no gates.
 \end{proof}
@@ -967,7 +819,7 @@ genuinely required.
 \begin{proof}
     \leanok
     For $N\ge2$, setting $q=\lceil a\log(N/\varepsilon)+b\rceil$ with
-    $a=\max(k,1)/r$ and $b=\max(\log K,0)/r+3D+1$ ensures $q\ge3D$ and
+    $a=\max(k,1)/r$ and $b=\max(\log K,0)/r+2\lceil\log_dD\rceil+1$ ensures $q\ge2\lceil\log_dD\rceil$ and
     $rq\ge\log K+k\log N-\log\varepsilon$, so Lemma~\ref{lem:ldp_log_threshold_error}
     gives $KN^k e^{-rq}\le\varepsilon$.
     When $q\le N$, the partition given by the approximation hypothesis has

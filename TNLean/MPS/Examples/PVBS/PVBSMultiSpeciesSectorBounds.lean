@@ -70,26 +70,28 @@ theorem pvbsMultiC3Const_nonneg (q : Fin n → ℂ) : 0 ≤ pvbsMultiC3Const q :
   have := pvbsGapDenomSum_nonneg q; have := (pvbsBoundaryScale_pos q).le
   unfold pvbsMultiC3Const; positivity
 
+private theorem pvbsBoundaryScale_le_multiC3Const (q : Fin n → ℂ) :
+    pvbsBoundaryScale q ≤ pvbsMultiC3Const q := by
+  have := pvbsGapDenomSum_nonneg q; have := (pvbsBoundaryScale_pos q).le
+  unfold pvbsMultiC3Const
+  exact (le_add_of_nonneg_left (by positivity)).trans (le_add_of_nonneg_right (by positivity))
+
+private theorem gapDenomSum_mul_boundaryScale_le_multiC3Const (q : Fin n → ℂ) :
+    pvbsGapDenomSum q * pvbsBoundaryScale q ≤ pvbsMultiC3Const q := by
+  have := pvbsGapDenomSum_nonneg q; have := (pvbsBoundaryScale_pos q).le
+  unfold pvbsMultiC3Const
+  exact le_add_of_nonneg_left (by positivity)
+
 /-- Weighted Cauchy-Schwarz inequality `‖∑ a_i d_i‖^2 ≤ (∑ a_i)(∑ a_i ‖d_i‖^2)` for nonnegative
 real weights `a_i`. -/
 theorem pvbsMulti_norm_sum_real_mul_sq_le {ι : Type*} (s : Finset ι) {a : ι → ℝ}
     (ha : ∀ i ∈ s, 0 ≤ a i) (d : ι → ℂ) :
     ‖∑ i ∈ s, (a i : ℂ) * d i‖ ^ 2 ≤ (∑ i ∈ s, a i) * (∑ i ∈ s, a i * ‖d i‖ ^ 2) := by
-  have h1 : ‖∑ i ∈ s, (a i : ℂ) * d i‖ ≤
-      ∑ i ∈ s, Real.sqrt (a i) * (Real.sqrt (a i) * ‖d i‖) := by
-    refine (norm_sum_le s _).trans (Finset.sum_le_sum fun i hi => ?_)
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (ha i hi), ← mul_assoc,
-      Real.mul_self_sqrt (ha i hi)]
-  have h2 := Finset.sum_mul_sq_le_sq_mul_sq s (fun i => Real.sqrt (a i))
-    (fun i => Real.sqrt (a i) * ‖d i‖)
-  calc ‖∑ i ∈ s, (a i : ℂ) * d i‖ ^ 2
-      ≤ (∑ i ∈ s, Real.sqrt (a i) * (Real.sqrt (a i) * ‖d i‖)) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) h1 2
-    _ ≤ (∑ i ∈ s, Real.sqrt (a i) ^ 2) * ∑ i ∈ s, (Real.sqrt (a i) * ‖d i‖) ^ 2 := h2
-    _ = (∑ i ∈ s, a i) * ∑ i ∈ s, a i * ‖d i‖ ^ 2 := by
-        congr 1
-        · exact Finset.sum_congr rfl fun i hi => Real.sq_sqrt (ha i hi)
-        · exact Finset.sum_congr rfl fun i hi => by rw [mul_pow, Real.sq_sqrt (ha i hi)]
+  refine (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le s _) 2).trans ?_
+  refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul s ha
+    (fun i hi => mul_nonneg (ha i hi) (sq_nonneg _)) fun i _ => ?_
+  rw [norm_mul, Complex.norm_real, mul_pow, Real.norm_eq_abs, sq_abs]
+  exact le_of_eq (by ring)
 
 /-- Fiberwise characterization of `pvbsMultiOpenLeftGroundSpace`: a vector belongs to
 `ker H_{[0, M)}` iff every slice at a fixed last-site state `c` belongs to `ker H_M`. -/
@@ -535,11 +537,8 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
     have hZ1 : 0 < pvbsPartitionFn q (l + 1) (insert a B) := hZpos (l + 1) (by omega) _
     have hmn : ‖pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) (insert a B))‖ ^ 2 =
         pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q (l + 1) (insert a B) := by
-      have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-        (pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) (insert a B)))
-      rw [inner_pvbsMultiAppendVec, inner_pvbsMultiOpenGroundState_self q hη,
-        inner_pvbsMultiOpenGroundState_self q hη] at h
-      exact Complex.ofReal_injective (by push_cast; exact h.symm)
+      rw [norm_pvbsMultiAppendVec, mul_pow, norm_sq_pvbsMultiOpenGroundState q hη,
+        norm_sq_pvbsMultiOpenGroundState q hη]
     rw [norm_smul, mul_pow, hmn, norm_div, norm_mul, norm_mul, norm_star, Complex.norm_real,
       Complex.norm_real, Real.norm_of_nonneg (pvbsPartitionFn_nonneg q l B),
       Real.norm_of_nonneg hZ1.le, div_pow, mul_pow, mul_pow, norm_pvbsSplitCoeff hη,
@@ -549,11 +548,7 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
     generalize pvbsPartitionFn q l B = Z₂
     generalize pvbsPartitionFn q K (S \ B) = Z₃
     field_simp
-  have hsnoc_norm : ‖pvbsMultiSnocVec (ψOpen q η M S) a.succ‖ ^ 2 = pvbsPartitionFn q M S := by
-    have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (pvbsMultiSnocVec (ψOpen q η M S) a.succ)
-    rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη] at h
-    exact Complex.ofReal_injective (by push_cast; exact h.symm)
-  rw [hnorm_sum, hsnoc_norm]
+  rw [hnorm_sum, norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη]
   rcases lt_or_gt_of_ne (hq1 a) with hlt | hgt
   · calc ∑ B ∈ (S.erase a).powerset,
           (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
@@ -574,17 +569,8 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
               mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
                 (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _)) (by positivity)
       _ ≤ Ctot * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          have hle : Pq ≤ Ctot := by
-            dsimp [Ctot, pvbsMultiC3Const]
-            have : 0 ≤ (2 : ℝ) ^ n * Cgt := by positivity
-            have : 0 ≤ 34 * (n : ℝ) * Pq := by positivity
-            have : 0 ≤ (32 : ℝ) * ((2 : ℝ) ^ n * Cgt +
-                2 * (2 * (n : ℝ) ^ 2 * pvbsGapDenomSum q * Pq ^ 2)) ^ 2 := by positivity
-            have : 0 ≤ (16 : ℝ) * (2 * (n : ℝ) ^ 2 * pvbsGapDenomSum q * Pq ^ 2) ^ 2 := by
-              positivity
-            linarith
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle (by positivity))
-            (pvbsPartitionFn_nonneg q M S)
+          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (pvbsBoundaryScale_le_multiC3Const q) (by positivity)) (pvbsPartitionFn_nonneg q M S)
   · calc ∑ B ∈ (S.erase a).powerset,
           (∏ j ∈ B, (‖q j‖ ^ 2) ^ K) * pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q l B *
             ((‖q a‖ ^ 2) ^ l * pvbsPartitionFn q l B / pvbsPartitionFn q (l + 1) (insert a B))
@@ -643,16 +629,8 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
                   (fun _ _ _ => mul_nonneg (mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
                     (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _))
       _ ≤ Ctot * r ^ (2 * l) * pvbsPartitionFn q M S := by
-          have hle : Cgt ≤ Ctot := by
-            dsimp [Ctot, pvbsMultiC3Const]
-            have : 0 ≤ (2 : ℝ) ^ n * Cgt := by positivity
-            have : 0 ≤ 34 * (n : ℝ) * Pq := by positivity
-            have : 0 ≤ (32 : ℝ) * ((2 : ℝ) ^ n * Cgt +
-                2 * (2 * (n : ℝ) ^ 2 * pvbsGapDenomSum q * Pq ^ 2)) ^ 2 := by positivity
-            have : 0 ≤ (16 : ℝ) * (2 * (n : ℝ) ^ 2 * pvbsGapDenomSum q * Pq ^ 2) ^ 2 := by
-              positivity
-            linarith
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle (by positivity))
+          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (gapDenomSum_mul_boundaryScale_le_multiC3Const q) (by positivity))
             (pvbsPartitionFn_nonneg q M S)
 
 /-- General vector in the single-occupancy sector `S ⊆ Fin n` of the prefix ground space
@@ -682,11 +660,8 @@ theorem norm_sq_pvbsMultiSingleSectorVec {q : Fin n → ℂ} {η : Fin n → Fin
   have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
   rw [← sq, ← sq, ← sq] at hpy
   have hn0 : ‖c₀ • pvbsMultiSnocVec (ψOpen q η M S) 0‖ ^ 2 = w none * ‖d none‖ ^ 2 := by
-    have h1 : ‖pvbsMultiSnocVec (ψOpen q η M S) 0‖ ^ 2 = pvbsPartitionFn q M S := by
-      have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (pvbsMultiSnocVec (ψOpen q η M S) 0)
-      rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη] at h
-      exact Complex.ofReal_injective (by push_cast; exact h.symm)
-    rw [norm_smul, mul_pow, h1]; dsimp [w, d]; ring
+    rw [norm_smul, mul_pow, norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη]
+    dsimp [w, d]; ring
   have hnsum : ‖∑ a ∈ S, c a • pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ‖ ^ 2 =
       ∑ a ∈ S, w (some a) * ‖d (some a)‖ ^ 2 := by
     have horth : ∀ a ∈ S, ∀ b ∈ S, a ≠ b →
@@ -696,15 +671,10 @@ theorem norm_sq_pvbsMultiSingleSectorVec {q : Fin n → ℂ} {η : Fin n → Fin
         ite_eq_right (fun h => hab (Fin.succ_injective n h)), mul_zero, mul_zero]
     rw [norm_sq_sum_of_inner_eq_zero horth]
     refine Finset.sum_congr rfl fun a ha => ?_
-    have hna : ‖pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ‖ ^ 2 =
-        pvbsPartitionFn q M (S.erase a) := by
-      have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-        (pvbsMultiSnocVec (ψOpen q η M (S.erase a)) a.succ)
-      rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη] at h
-      exact Complex.ofReal_injective (by push_cast; exact h.symm)
     have hγsq : ‖pvbsSplitCoeff q η M (S.erase a) {a}‖ ^ 2 = (‖q a‖ ^ 2) ^ M := by
       simpa using norm_pvbsSplitCoeff hη M (S.erase a) {a}
-    rw [norm_smul, mul_pow, hna]; dsimp [w, d]
+    rw [norm_smul, mul_pow, norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη]
+    dsimp [w, d]
     rw [ite_eq_left ha, ite_eq_left ha, norm_div, div_pow, hγsq]
     have hqpos : 0 < (‖q a‖ ^ 2) ^ M := pow_pos (sq_pos_of_pos (norm_pos_iff.mpr (hq0 a))) M
     field_simp [hqpos.ne']

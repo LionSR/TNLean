@@ -339,15 +339,12 @@ a uniform sharp rate for the unspecified long-range sequence class.
 
 \begin{theorem}[Double-logarithmic preparation under a uniform coherent-pair rate]
     \label{thm:ldp_inhomogeneous_long_range_log_log}
-    \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels,
-        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate}
+    \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels}
     \leanok
     \uses{lem:ldp_inhomogeneous_long_range_tree_preparation,
         lem:ldp_coherent_pair_label_bound,
-        thm:ldp_polynomial_exponential_scale,
-        thm:ldp_supported_loglog_compilation,
-        thm:ldp_short_chain_preparation,
-        thm:ldp_inhomogeneous_sequence}
+        lem:ldp_block_length_choice,
+        thm:ldp_short_chain_preparation}
     Fix $d\ge2$, $D\ge1$, $K,r>0$ and an integer $k\ge0$. Let $A_N$ be a family
     of inhomogeneous chains of bond dimension $D$ such that for every $N\ge1$
     and $1\le q\le N$ there is a partition into blocks with $q\le\ell_j\le2q$
@@ -360,33 +357,27 @@ a uniform sharp rate for the unspecified long-range sequence class.
     \begin{align*}
         T \le c \log\bigl(\log(N/\varepsilon) + 1\bigr).
     \end{align*}
-    The fixed-label statement follows as a specialization. This result is
+    This result is
     conditional on the explicit approximation class and uniform exponential
     rate; see~\cite{gap:mswc24_inhomogeneous_long_range}.
 \end{theorem}
 \begin{proof}\leanok
     Set $s=D^2+2$, so $s\ge2$ and $D^2\le d^s$, and choose $C$ from
     Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} with
-    $c=8s$. For $N=1$, the normalized state is a product state and needs depth
-    $0$. For $N\ge2$, set $a=\max(k,1)/r$, $b_q=\max(\log K,0)/r+4s+1$,
-    $Q=a\log(N/\varepsilon)+b_q$, and $q=\lceil Q\rceil\ge4s$.
-    When $q\le N$, the supplied partition has block lengths in $[q,2q]$ and
-    label count $b\le D^2\le d^s$ by
-    Lemma~\ref{lem:ldp_coherent_pair_label_bound}; choosing $h$ with
-    $2^{h+2}s\le q<2^{h+1}(4s)$ makes every block lie in
+    $c=8s$. Lemma~\ref{lem:ldp_block_length_choice} applies with
+    $f(x)=\log(x+1)$, threshold $4s$ and
+    $\kappa(q)=C(\lfloor\log_2q\rfloor+1)$. For $4s\le q\le N$, the supplied
+    partition has block lengths in $[q,2q]$ and label count
+    $b\le D^2\le d^s$ by Lemma~\ref{lem:ldp_coherent_pair_label_bound};
+    choosing $h$ with $2^{h+2}s\le q<2^{h+1}(4s)$ makes every block lie in
     $[2^{h+2}s, 2^{h+1}(8s)]$, so
     Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} prepares a
-    unit state in depth $C(h+1)=O(\log(\log(N/\varepsilon)+1))$ with error at
-    most $KN^ke^{-rq}\le\varepsilon$ by
-    Lemma~\ref{thm:ldp_polynomial_exponential_scale}.
-    When $4s\le N<q$, apply
-    Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} to a single
-    block of length $N$ with $b=1$ and the normalized one-block positive-part
-    state as its single pair, preparing the target exactly in depth
-    $C(h+1)=O(\log(\log(N/\varepsilon)+1))$.
-    When $2\le N<4s$, bounded exact synthesis
-    (Lemma~\ref{thm:ldp_short_chain_preparation}) prepares the target exactly
-    in constant depth.
+    unit state in depth $C(h+1)\le\kappa(q)$. For $N\ge4s$, the same lemma for a
+    single block of length $N$, with $b=1$ and the normalized one-block
+    positive-part state as its single pair, prepares the target exactly in depth
+    $\kappa(N)$. For $2\le N<4s$, bounded exact synthesis
+    (Lemma~\ref{thm:ldp_short_chain_preparation}) prepares it in constant depth,
+    and one site needs depth $0$.
 \end{proof}
 
 \subsection{An intrinsic sector-mixing class and local window criterion}

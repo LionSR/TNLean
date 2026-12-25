@@ -627,7 +627,7 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
       hmul, Matrix.mul_assoc, hWf_ub.2, Matrix.mul_one]
   have hHam : Wf * torusLabelledPlaquetteHamiltonianHet a * Wfᴴ =
       torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀) := by
-    simp only [torusLabelledPlaquetteHamiltonianHet, ManyBody.Interaction.hamiltonian,
+    simp only [torusLabelledPlaquetteHamiltonianHet, ManyBody.LocalInteraction.hamiltonian,
       Matrix.mul_sum, Matrix.sum_mul, hterm]
   have hHa_eq : torusLabelledPlaquetteHamiltonianHet a =
       Wfᴴ * torusLabelledPlaquetteHamiltonianHet (fun _ ↦ a₀) * Wf := by

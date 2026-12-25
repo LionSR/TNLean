@@ -5,13 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.Algebra.IsingCrossingCoefficients
-public import TNLean.MPS.Examples.Ising.IsingTensors
+public import TNLean.MPS.Examples.Ising.IsingFusionIsometries
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 
 /-!
@@ -23,10 +18,9 @@ three blocks `1, ψ, σ` of the Ising matrix product operator obey the fusion ru
 and Molnár (arXiv:2203.12563), lines 361–362, call such a family a matrix product operator
 algebra with structure constants `N_{ab}^c`.
 
-**Formalized here.** The nine products of the periodic operators of the blocks `isingOne`,
-`isingPsi` and the rescaled `(√2)⁻¹ • isingSigma`, proved in
-`TNLean/MPS/Examples/Ising/IsingFusionAlgebra*.lean`, assembled into one
-`MPOTensor.IsMPOFusionAlgebra` statement with the Ising structure constants, together with the
+**Formalized here.** The products of the periodic operators of the blocks `isingOne`, `isingPsi`
+and the rescaled `(√2)⁻¹ • isingSigma`, as one `MPOTensor.IsMPOFusionAlgebra` statement with the
+Ising structure constants, deduced from the pentagon equation of the F-symbols, together with the
 consequence of `MPOTensor.not_isMPOSymmetric_of_forall_not_isFusionCharacter`: the Ising ring has
 no fusion character in `ℕ` (a character would give `m_σ² = 1 + m_ψ = 2`), so no single normal
 matrix product state is symmetric under the Ising algebra with the unit acting trivially.
@@ -35,12 +29,6 @@ matrix product state is symmetric under the Ising algebra with the unit acting t
 the source; the fusion algebra uses the rescaled tensor `(√2)⁻¹ • isingSigma`, so that
 `σ × σ = 1 + ψ` holds with unit coefficients. Documented in
 `docs/paper-gaps/bmwshv17_ising_boundary_tensor_normalization.tex`.
-
-## Main definitions
-
-* `IsingTwist.isingDim`, `IsingTwist.isingBlock`: the three blocks indexed by the labels
-  `0 = 1`, `1 = ψ`, `2 = σ`.
-* `IsingTwist.isingFusion`: the structure constants of the Ising fusion ring.
 
 ## Main results
 
@@ -70,48 +58,13 @@ noncomputable section
 
 namespace IsingTwist
 
-/-- Bond dimensions of the three blocks `1, ψ, σ`. -/
-def isingDim : Fin 3 → ℕ
-  | 0 => 3
-  | 1 => 3
-  | 2 => 4
-
-/-- The three blocks `1, ψ, σ` of the Ising matrix product operator algebra, with the `σ` block
-rescaled to the source's normalization (arXiv:1511.08090, lines 1308–1312). -/
-def isingBlock : (a : Fin 3) → MPOTensor 10 (isingDim a)
-  | 0 => isingOne
-  | 1 => isingPsi
-  | 2 => (Real.sqrt 2 : ℂ)⁻¹ • isingSigma
-
-/-- The structure constants of the Ising fusion ring (arXiv:1511.08090, lines 1312 and 1323):
-`1` is the unit, `ψ × ψ = 1`, `ψ × σ = σ × ψ = σ` and `σ × σ = 1 + ψ`.
-Defined from the canonical table `TNLean.Algebra.IsingCrossing.fusionMultiplicity`. -/
-def isingFusion (a b c : Fin 3) : ℕ :=
-  TNLean.Algebra.IsingCrossing.fusionMultiplicity
-    (TNLean.Algebra.IsingCrossing.Label.ofFin a)
-    (TNLean.Algebra.IsingCrossing.Label.ofFin b)
-    (TNLean.Algebra.IsingCrossing.Label.ofFin c)
-
 /-- **The Ising fusion algebra** (arXiv:1511.08090, lines 1308–1312 and 1323): at every positive
 system size the periodic operators of the blocks `1, ψ, σ` multiply according to the Ising
-fusion rules, so they form a matrix product operator fusion algebra. The nine cases are the
-products proved in `TNLean/MPS/Examples/Ising/IsingFusionAlgebra*.lean`. -/
-theorem isMPOFusionAlgebra_ising : IsMPOFusionAlgebra isingBlock isingFusion := by
-  intro a b L hL
-  fin_cases a <;> fin_cases b <;>
-    simp only [Fin.sum_univ_three, isingFusion, TNLean.Algebra.IsingCrossing.Label.ofFin,
-      TNLean.Algebra.IsingCrossing.fusionMultiplicity, isingBlock, Fin.zero_eta, Fin.mk_one,
-      Fin.reduceFinMk, Fin.isValue, reduceCtorEq, ↓reduceIte, Nat.cast_one, Nat.cast_zero,
-      one_smul, zero_smul, add_zero, zero_add]
-  · exact isingOne_mul_isingOne hL
-  · exact isingOne_mul_isingPsi hL
-  · exact isingOne_mul_isingSigma_normalized hL
-  · exact isingPsi_mul_isingOne hL
-  · exact isingPsi_mul_isingPsi hL
-  · exact isingPsi_mul_isingSigma_normalized hL
-  · exact isingSigma_normalized_mul_isingOne hL
-  · exact isingSigma_normalized_mul_isingPsi hL
-  · exact isingSigma_normalized_mul_self hL
+fusion rules, so they form a matrix product operator fusion algebra. The blocks are the F-symbol
+tensors, and the F-symbols satisfy the pentagon equation. -/
+theorem isMPOFusionAlgebra_ising : IsMPOFusionAlgebra isingBlock isingFusion := fun a b L hL ↦ by
+  rw [isingFusionIsometries.mpo_mul_mpo hL a b]
+  simp [isingFusionIsometries, IsMultiplicityFreeFSymbol.fusionIsometries]
 
 /-- The trivial label `1` is the unit of the Ising fusion ring (arXiv:1511.08090, line 1323). -/
 theorem isFusionUnit_isingFusion : IsFusionUnit isingFusion 0 := by

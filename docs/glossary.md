@@ -1521,8 +1521,7 @@ model different levels of data and different sources.
   assumption. Nonnilpotency is independent of the chosen presentation by
   `MPOTensor.bnt_basis_not_isNilpotent_iff`. The line-246 unit-weight witness
   is not part of the predicate, and there is no separate all-length
-  nonvanishing variant; see
-  `docs/audits/2026-08-24_degenerate_readings_wave_2.md`.
+  nonvanishing variant: Definition 4.7 states neither clause.
 - Scalar rescaling of a closed length-$N$ MPO obeys
   $\rho_N(cM)=c^N\rho_N(M)$ by `MPOTensor.mpo_smul`, not a
   $|c|^{2N}$ law. Accordingly, `MPOTensor.isMPDO_smul_ofReal_iff` and
@@ -1552,35 +1551,23 @@ The following notions use different transfer objects and are not interchangeable
   is distinct from pure MPS RFP, doubled-index transfer idempotence, and every
   physical-trace ZCL condition below.
 
-### Twisted-dimer matching and channel-support predicates
+### Twisted-dimer matching predicates
 
 - **Declarations:** `MPOTensor.TwistedDimer.IsBondMatchedPair` in
   `TNLean/MPS/Examples/Dimer/TwistedDimerMPDO.lean`,
   `MPOTensor.TwistedDimer.IsOpenBondMatched` and
   `MPOTensor.TwistedDimer.IsCyclicBondMatched` in
-  `TNLean/MPS/Examples/Dimer/TwistedDimerDensityOperator.lean`,
-  `MPOTensor.TwistedDimer.IsRefineSupported` and
-  `MPOTensor.TwistedDimer.IsCoarseSupported` in
-  `TNLean/MPS/Examples/Dimer/TwistedDimerRefine.lean` and
-  `TNLean/MPS/Examples/Dimer/TwistedDimerViaTS.lean`, and
+  `TNLean/MPS/Examples/Dimer/TwistedDimerDensityOperator.lean`, and
   `MPOTensor.TwistedDimer.IsSameChannel` in
   `TNLean/MPS/Examples/Dimer/TwistedDimerCoefficients.lean`.
 - **Meaning:** the first predicate requires one ordered pair of physical letters
   to match the right bit of the first against the left bit of the second; the
-  next two quantify it over an open segment or around a ring. The two support
-  predicates specify the matrix entries carrying the refinement and
-  coarse-graining Kraus operators, including their outer bits, site flags, and
-  decoded flag. The last one selects the fusion channel $g = f + f'$ of two flag
+  next two quantify it over an open segment or around a ring. The last one selects the fusion channel $g = f + f'$ of two flag
   labels against its complement.
 - **Source:** project-specific coordinate conditions for the twisted-dimer
-  example. They support the explicit realization of CPSV16 Definition 4.1 but
-  are not predicates stated in arXiv:1606.00608.
-- **Sanctioned bridges:** `isOpenBondMatched_succ` peels the first open bond,
-  `isCyclicBondMatched_succ` separates the wraparound bond, and
-  `isRefineSupported_iff_col` identifies the unique one-site fibre. The Kraus
-  definitions use the two support predicates directly; the resulting public
-  conclusions are `refineMap_physClose1`, `coarseMap_physClose2`, and
-  `isRFPViaTS_T`.
+  example; they are not predicates stated in arXiv:1606.00608.
+- **Sanctioned bridges:** `isOpenBondMatched_succ` peels the first open bond
+  and `isCyclicBondMatched_succ` separates the wraparound bond.
 - **Caveat:** these are proof coordinates for this one tensor, not alternative
   definitions of `MPOTensor.IsRFPViaTS`. They imply no simplicity,
   basis-of-normal-tensors fusion law, or coefficient attachment.
@@ -1823,9 +1810,11 @@ The following notions use different transfer objects and are not interchangeable
   operator and averaged projector through
   `MPOTensor.placedGaussOperator_mulVec_gaugedVector` and
   `MPOTensor.placedGaussProjector_mulVec_gaugedVector`.
-- **Caveat:** no current theorem derives either predicate from the paper's
-  concrete locally orthogonal MPS blocks. That missing specialization and the
-  CZX four-domain instance are recorded in
+- **Caveat:** both predicates are derived from a
+  `MPOTensor.LocallyOrthogonalDefectSystem`, which takes the unitary
+  right-fusion operators and the unit-modulus $L$-symbols as data. Their
+  construction from an MPU representation permuting locally orthogonal blocks
+  is missing; see
   `docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
 
 ## States of the quasi-local algebra
@@ -1888,6 +1877,34 @@ The following notions use different transfer objects and are not interchangeable
   `Matrix.toLin'` of the matrices; there is no separate linear-map definition.
 - **Caveat:** for `L > N` the terms are `0` by convention and the zero space is
   the whole space.
+
+## Spectral gaps of parent Hamiltonians
+
+### `HasGapAboveKernel`
+
+- **Declaration:** `HasGapAboveKernel H γ`, for a square complex matrix `H` and
+  a real number `γ`: every eigenvalue of `H` is zero or at least `γ`.
+- **Defined in:** `TNLean/Algebra/HasGapAboveKernel.lean`.
+- **Meaning:** the finite-volume gap above the kernel. For a positive
+  semidefinite matrix and `γ > 0` it says that the first nonzero eigenvalue is
+  at least `γ`. It is an abbreviation, so statements which write the condition
+  out apply directly.
+- **Source:** Nachtergaele, arXiv:cond-mat/9410110, Theorem 2.1.
+
+### `MPSTensor.HasPureCommutatorGap`
+
+- **Declaration:** `MPSTensor.HasPureCommutatorGap h γ`, for a finite-range
+  interaction `h` on the infinite chain and a real number `γ`.
+- **Defined in:**
+  `TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalParentGroundStateFace.lean`.
+- **Meaning:** the infinite-volume gap. For every pure state `φ` of zero energy
+  and every local observable `X` with `φ(X) = 0`, the energies
+  `φ(X* [H_Λ, X])` converge when both margins of the interval `Λ` around the
+  support of `X` diverge, and the limit is at least `γ φ(X* X)`.
+- **Source:** Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2.
+- **Caveat:** the limit is taken along the product filter on `ℕ × ℕ`. Composing
+  with a pair of margins that both diverge gives the limit along any other
+  filter, so nothing is lost by fixing this one.
 
 ## Gauge relations between blocks
 
@@ -2506,8 +2523,11 @@ in `MPS/Preparation/` uses it.
   are free. Onsite channels may enlarge the dimension, and a layer on the
   enlarged sites still costs one depth unit. No uniform intermediate-dimension
   bound is imposed. There is no classical feedforward. The source's intersite
-  gates act only on fixed-dimensional physical qudits; no uniform-depth
-  simulation or inclusion in its LOCC relation is proved. See
+  gates act only on fixed-dimensional physical qudits. A uniform-depth
+  simulation there holds for protocols of uniformly bounded local dimension
+  (`QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`) and is
+  impossible without such a bound
+  (`QuantumCircuit.not_exists_uniform_portRing_depth_bound`). See
   `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
 
 #### `QuantumCircuit.IsAdaptiveProtocol`
@@ -2530,8 +2550,8 @@ in `MPS/Preparation/` uses it.
   included), and `QuantumCircuit.Circuit.isAdaptiveProtocol_map` (the average map of a
   measurement circuit has the same depth bound).
 - **Caveat:** intermediate onsite dimensions are unrestricted; a two-site
-  gate on the enlarged spaces still costs one layer. No uniform-depth
-  simulation into the source physical-qudit model is established. Also,
+  gate on the enlarged spaces still costs one layer, so this depth does not
+  bound the depth in the source's physical-qudit model. Also,
   this is an upper bound on quantum depth. The source fixes the number of
   composed `QCcc` blocks independently of system size; a block can already
   contain sequential measurements/corrections at many sites. The circuit does
@@ -2631,8 +2651,7 @@ operators on the configurations. The scope of the local channel model relative t
   `ManyBody.regionExpectation (D : Finset V) (A : Matrix (Config X) (Config X) ℂ)`,
   with the linear map `ManyBody.regionExpectationLM`; QICLean,
   `QICLean/ManyBody/Sites/RegionExpectation.lean`. TNLean uses it at
-  `X := fun _ ↦ Fin q`; TNLean's former site expectation was deleted in
-  follow-up F12 of `docs/audits/2026-11-17_qiclean_pin_49b9aa93_followups.md`.
+  `X := fun _ ↦ Fin q`.
 - **Meaning:** the normalized partial trace
   `E_K(B) = |X_{V∖K}|⁻¹ Tr_{V∖K}(B) ⊗ 1`, with the factors at their
   original sites.
@@ -2734,7 +2753,7 @@ operators on the configurations. The scope of the local channel model relative t
 - **Sanctioned bridges:**
   `MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable` (preparation
   in depth at most `C L` with error at most `δ` against the normalized state of
-  the chain, when the block lengths lie between `3D` and `L`; the blocked
+  the chain, when the block lengths lie between `2 ⌈log_d D⌉` and `L`; the blocked
   tensors need not be injective).
 - **Caveat:** the source's condition is asymptotic, an error tending to `0` as
   `N → ∞` after blocking `q = O(log N)` sites; the predicate fixes one ring and
@@ -2762,8 +2781,8 @@ operators on the configurations. The scope of the local channel model relative t
   The sector count `b`, sector bond dimensions `Dj`, embeddings `ι`, complex
   weights `μ`, and density matrices `σ` may vary with `N` and across sites.
 - **Source:** Malz–Styliaris–Wei–Cirac, arXiv:2307.01696v2, concluding
-  inhomogeneous long-range remark after eq. (19) (intrinsic sufficient
-  specification of the unspecified inhomogeneous long-range class).
+  inhomogeneous long-range remark after eq. (19) (sufficient condition for
+  the coherent-pair approximation defining that class).
 - **Sanctioned bridges:**
   `MPSPreparation.chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing`
   (automatic nonvanishing for sufficiently large `N`),
@@ -2780,8 +2799,8 @@ operators on the configurations. The scope of the local channel model relative t
   places every member of `MPSPreparation.IsInhomogeneousLongRangeWindowClass`
   into this class.
 - **Caveat:** this predicate is a quantitative sufficient class, not an
-  equivalence with the source paper's unspecified inhomogeneous long-range
-  remark; no converse (necessity) is asserted, and the class does not cover
+  equivalence with the source paper's class, which is defined by coherent-pair
+  approximation; no converse (necessity) is asserted, and the class does not cover
   chains whose inter-sector mixed maps fail to decay exponentially. See
   `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
@@ -2818,7 +2837,7 @@ operators on the configurations. The scope of the local channel model relative t
   `MPSPreparation.IsInhomogeneousLongRangeSectorMixing` (it requires sitewise
   trace-preserving sectors and uniform fixed-window Choi minorization rather
   than asymptotic transfer convergence), and both are sufficient criteria rather
-  than characterizations of the source paper's unspecified inhomogeneous class.
+  than characterizations of the source paper's inhomogeneous class.
   See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
 ## Efficient approximation of one-dimensional families
@@ -2982,8 +3001,9 @@ chosen honest construction. The cost model is recorded in
   this predicate.
 - **Caveat:** the formalized obstructions constrain one tensor across several
   lengths (`MPSTensor.not_isPeriodicWState_of_lt`,
-  `MPSTensor.exists_not_isPeriodicWState_le`). The source's single-length bound
-  $D^3\log D=\Omega(N)$ is not formalized; see
+  `MPSTensor.exists_not_isPeriodicWState_le`). At a single length,
+  `MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState` gives $N<36D^3$,
+  which for $D\ge2$ implies the source's $D^3\log D=\Omega(N)$; see
   `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 ## Scalar L-symbols of group matrix product operators
@@ -3527,6 +3547,31 @@ involve no boundary.
   identification. Neither construction assumes continuity of the canonical
   projections as the interpolation parameter varies.
 
+### `MPSTensor.IsSameSymmetricGappedPhase`
+
+- **Declaration:** `IsSameSymmetricGappedPhase A₀ A₁ U₀ U₁`.
+- **Defined in:** `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`.
+- **Meaning:** after blocking a common number of sites to injective tensors,
+  and in a common physical space containing the two on-site representations,
+  up to characters, as orthogonal subrepresentations, the two-site parent
+  interactions are joined by a continuously differentiable path of symmetric
+  interactions with a uniform gap on the rings of at least two sites. Nothing
+  is assumed of the ground states inside the path.
+- **Source:** arXiv:1010.3732, Section II.A, lines 326–355, and Section II.C,
+  lines 407–466.
+- **Classification:** for normal tensors,
+  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` identifies the
+  relation with equality of the classes in $H^2(G,\mathbb C^\times)$;
+  `MPSTensor.not_isSameSymmetricGappedPhase_productTensor` separates a
+  nontrivial class from every product state. For Hamiltonians that need not be
+  parent Hamiltonians, use the theorems on gapped paths in
+  `TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath.lean`: they ask for the gap and
+  for the endpoint ground states (`MPSTensor.IsEventuallyUniqueGroundLine`) on
+  long rings only.
+- **Caveat:** the source asks for a continuous path. The restriction to
+  differentiable paths is recorded in
+  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+
 ### Independent symmetric phases within exact MPS families
 
 - **Declarations:** `MPSTensor.ExactMPSGroundPath`,
@@ -3552,7 +3597,7 @@ involve no boundary.
   It derives orthogonal physical inclusions and an exact MPS ground
   realization of the full polar and fixed-point path. Unitary virtual
   actions are obtained by preparation rather than assumed.
-  `MPSTensor.IsSameExactMPSGappedPhase.of_smul_gaugeEquiv` preserves the
+  `MPSTensor.RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv` preserves the
   condition under nonzero scalar rescaling and invertible bond conjugation.
   `MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath`
   derives endpoint cohomology for a continuous one-site injective tensor path
@@ -3591,6 +3636,33 @@ involve no boundary.
   the obstruction to using raw tensor continuity alone is documented in
   `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 
+### Symmetric gapped phases
+
+- **Declarations:** `MPSTensor.IsSameSymmetricGappedPhase`,
+  `MPSTensor.JoinedByDifferentiableGappedPath` and
+  `MPSTensor.RelatedInCommonPhysicalSpace`.
+- **Defined in:**
+  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`,
+  `TNLean/MPS/Symmetry/GappedPath/DifferentiablePath.lean` and
+  `TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`.
+- **Meaning:** `RelatedInCommonPhysicalSpace R` blocks a common number of sites,
+  includes the two physical representations, up to characters of modulus one,
+  as orthogonal subrepresentations of one representation, and asks for the
+  relation `R` between the two included tensors. For the symmetric gapped
+  phase, `R` says that the two-site parent interactions are joined by a
+  continuously differentiable path of symmetric interactions with a gap on the
+  rings of `N ≥ 2` sites bounded below uniformly.
+- **Source:** arXiv:1010.3732, Section II.C, lines 407–466.
+- **Sanctioned bridges:**
+  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` classifies the phases
+  of injective tensors by the class in `H²(G, ℂˣ)`. The exact MPS relations
+  `MPSTensor.IsSameExactMPSGappedPhase` and
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` are the same construction with
+  other relations `R`.
+- **Caveat:** nothing is asked of the ground states inside the path. The path
+  is continuously differentiable, where the source asks for continuity; see
+  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+
 ### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
 
 - **Declarations:**
@@ -3610,11 +3682,7 @@ involve no boundary.
   - `MPOTensor.NonunitalWeakHopfRepresentation` in
     `TNLean/MPS/Operator/Boundary/WeakHopfRepresentation.lean` (extended by
     `MPOTensor.WeakHopfRepresentation`, with isometric lifting in
-    `TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation.lean`),
-    `MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData` in
-    `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf.lean`, and
-    `MPSTensor.MPOSymmetry.BlockMPOSymmetricGappedPath` in
-    `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/BlockInjectivePhaseClassification.lean`.
+    `TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation.lean`).
 - **Meaning:**
   - `GappedMPSGroundLinePath` packages a symmetry-free uniformly gapped
     nearest-neighbour Hamiltonian path together with an exact MPS
@@ -3643,274 +3711,45 @@ involve no boundary.
     multiplicities.
   - `NonunitalWeakHopfRepresentation` relaxes `φ(1) = 1` so `φ(1)` is any
     orthogonal projection, and `MPOTensor.WeakHopfRepresentation.isometricLift` realizes
-    `φ(1) = J Jᴴ` for an isometry `J`, yielding an exact enlarged-space
-    weak-Hopf representation whose operator tensor equals
-    `arbitraryPhysicalMixedMPO` verbatim (`enlargedNonunitalWeakHopfRep`);
-    `MixedActiveMultiplicityFusionData` generalizes the constructive active-space
-    weak-Hopf realization to arbitrary dependent multiplicities `m : Fin r → ℕ`
-    (`∀ a, 0 < m a`, `m unit = 1`); `BlockMPOSymmetricGappedPath` packages
-    uniformly gapped MPO-commuting canonical-parent interpolation for
-    block-injective (degenerate ground-space) phases.
+    `φ(1) = J Jᴴ` for an isometry `J`.
 - **Source:** arXiv:2502.20257 (controlled-`Z` combined phase, line 3970)
-  and arXiv:2203.12563v3 Section 5 (MPO-symmetric phases and block-injective
-  interpolation).
+  and arXiv:2203.12563v3 Section 5 (MPO-symmetric phases).
 - **Sanctioned bridges:**
   `MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath`,
   `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
-  `MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`,
-  `MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_scalarGram`,
-  `MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_fusion_lMatrix`, and
-  `MPSTensor.MPOSymmetry.blockInjective_mpo_phase_classification_of_unitaryGaugeEquiv`.
+  `MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`, and
+  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing`.
 - **Caveat:** `MPOPointwiseNormalMPSGroundPath` still assumes pointwise bounded-bond
   normal MPS ground lines ($N \ge 2$) along the interior of the path; removing
   the interior exact-MPS hypothesis altogether remains open (documented in
   `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`).
 
-### `MPSTensor.MPOSymmetry.IsJointChainCompatible` and `JointMixedFusionData`
+### `SingleBlockLSymbolGaugeEquiv`, `SingleBlockCoupledPentagon`, and `SatisfiesFusionSynthesisFMove`
 
-- **Declarations:** `MPSTensor.MPOSymmetry.IsJointChainCompatible d₀ d₁ D₀ D₁ u : Prop` and
-  `MPSTensor.MPOSymmetry.JointMixedFusionData` (carrying positive block weights `w : Fin s → ℝ`,
-  `DualBlockEndpointGaugeData w`, `.ofUnweighted`, `.weakHopfRepresentation`, and
-  `.completedParent`).
+- **Declarations:** `MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv`,
+  `MPSTensor.MPOSymmetry.IsInvertibleSingleBlockLSymbol`,
+  `MPSTensor.MPOSymmetry.SingleBlockCoupledPentagon`, and
+  `MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove`.
 - **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedWeakHopfParent.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf.lean`, and
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRepS3WeakHopfParent.lean`.
-- **Meaning:** `IsJointChainCompatible` holds for a length-`L` physical word on
-  `JointMixedPhysical d₀ d₁ D₀ D₁` when consecutive site labels have matching right/left
-  Boolean sector indicators; `JointMixedFusionData` packages multi-block (`s ≥ 1`)
-  arbitrary-alphabet joint mixed-path fusion data with positive block weights `w : Fin s → ℝ`
-  (specializing to the unweighted case at `w ≡ 1` via `.ofUnweighted`), yielding an unblocked
-  unital `WeakHopfRepresentation` and exact `[0, 1]` completed parent Hamiltonian recovery
-  (with verbatim unweighted endpoint parent agreement, total and per-label periodic
-  commutation, exact periodic ground space, and a uniform `[0, 1]` spectral gap),
-  together with nonunital enlarged-space isometric, zero-padded spectator, and
-  polar-to-original ambient lifts bypassing the strict-enlargement unital obstruction.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#10762`, `#8050`); blueprint
-  `def:mpo_joint_mixed_fusion_data`, `thm:mpo_joint_unital_weak_hopf_realization`,
-  `thm:mpo_joint_completed_parent_recovery`, `lem:mpo_joint_weighted_mixed_path_gap`,
-  `cor:mpo_joint_rep_s3_regular_completed_parent`,
-  `thm:mpo_joint_nonunital_enlarged_weak_hopf`,
-  `cor:mpo_joint_padded_nonunital_weak_hopf`,
-  `thm:mpo_joint_polar_enlarged_nonunital_weak_hopf`, and
-  `cor:mpo_joint_rep_s3_regular_enlarged_nonunital_wha`.
-- **Sanctioned bridges:** `MPSTensor.MPOSymmetry.JointMixedFusionData.ofUnweighted`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrixGram`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofWeightedFrobeniusReciprocity`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent_eq`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_label`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity`,
-  `MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction`,
-  `MPSTensor.MPOSymmetry.repS3Regular_completedParent_uniform_gap_and_bns`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_enlargedCompletedParent_gap`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary`,
-  `MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_uniform_gap_and_obstruction`, and
-  `MPSTensor.MPOSymmetry.repS3Regular_paddedCompletedParent_summary`.
-- **Caveat:** requires dual-block gauge / unit-channel `actionLMatrix` alignment;
-  unrestricted adjoint-closure-free commutation remains open
-  (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`,
-  `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
-
-### `MPSTensor.MPOSymmetry.IsJointWordRowIsometry` and `IsJointWordColIsometry`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.IsJointWordRowIsometry` and
-  `MPSTensor.MPOSymmetry.IsJointWordColIsometry` (`: Prop`).
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms.lean`.
-- **Meaning:** Sector-resolved row- and column-isometry conditions for a joint
-  mixed-path MPO over compatible physical words: for each bond label and
-  compatible sector endpoint, the word-summed Kraus maps `∑_u O_a(u) O_a(u)†`
-  and `∑_u O_a(u)† O_a(u)` act as the identity on the compatible virtual sector.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 and Appendix B (`#10762`);
-  blueprint `def:mpo_joint_word_isometry`,
-  `lem:mpo_joint_one_site_sector_isometry`, and
-  `thm:mpo_joint_bns_weak_hopf`.
-- **Sanctioned bridges:**
-  `MPSTensor.MPOSymmetry.isJointWordRowIsometry_blockOp_of_oneSite`,
-  `MPSTensor.MPOSymmetry.isJointWordColIsometry_blockOp_of_oneSite`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.first_second_antipode_iff_wordIsometry`,
-  and `MPSTensor.MPOSymmetry.JointMixedFusionData.thirdAntipode_of_isJointWordColIsometry`.
-- **Caveat:** Under complete endpoint fusion, these predicates are equivalent to
-  the first and second BNS antipode axioms for the unweighted antipode
-  `S(X) = (σ X)†`; the regular `Rep(S₃)` module admits no unweighted datum and needs
-  nontrivial block weights (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
-
-### `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram` (`: Prop`).
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockActionGram.lean`.
-- **Meaning:** Blockwise positive scalar physical Gram condition on a multi-block
-  MPS family `A : ∀ x : Fin s, MPSTensor d (D x)` with positive real constants
-  `γ : Fin s → ℝ`: `∀ x, 0 < γ x` and
-  `∑ i, star (A x i a b) * A y i u v = δ_{x,y} δ_{a,u} δ_{b,v} γ x`. This allows
-  unequal block bond dimensions `D x` and block-dependent Gram scales `γ x`
-  (such as `γ x = |G| / d_x` on `Rep(S₃)`), strictly generalizing the uniform
-  `jointPhysicalMatrix` scalar Gram hypothesis `Mᴴ M = λ 1`.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#11255`, `#11260`); blueprint
-  `def:mpo_block_scalar_physical_gram`,
-  `thm:mpo_action_gram_complete_block_scalar`,
-  `thm:mpo_weighted_frobenius_of_fusion_ring_periodic_adjoint`,
-  `thm:mpo_weighted_bns_of_actionLMatrixGaugeEquiv`,
-  `lem:mpo_fusion_gram_whitening`,
-  `lem:mpo_automatic_periodic_adjoint_and_noniso_l`,
-  `lem:mpo_virtual_bond_gauge_transport`,
-  `thm:mpo_weighted_bns_nonisometric_and_virtual_gauge`, and
-  `thm:mpo_endpoint_nonunitary_and_adjoint_obstructions`.
-- **Sanctioned bridges:**
-  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.wordTupleSpanTop_one`,
-  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.isInjective`,
-  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.isNormal`,
-  `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram.alphabet_pos`,
-  `MPSTensor.MPOSymmetry.actionGram_and_complete_of_blockScalarGram`,
-  `MPSTensor.MPOSymmetry.weightedSliceAdjointM_frob`,
-  `MPSTensor.MPOSymmetry.weightedSliceAdjointM_conjTranspose_mul`,
-  `MPSTensor.MPOSymmetry.weightedSliceAdjointM_mul_conjTranspose`,
-  `MPSTensor.MPOSymmetry.card_action_dual_eq_of_blockScalarGram`,
-  `MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofBlockScalarGram`,
-  `MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofPeriodicAdjoint`,
-  `MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint`,
-  `MPSTensor.MPOSymmetry.isBNSWeakHopfData_ofFusionRingPeriodicAdjoint`,
-  `MPSTensor.MPOSymmetry.orthonormalizeBlockAction`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_nonisometric`,
-  `MPSTensor.MPOSymmetry.fusionGramMatrix_eq_actionLMatrix_gram`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion`,
-  `MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_virtualGauge_unitary`,
-  `MPSTensor.MPOSymmetry.projectorState_isBlockScalarPhysicalGram`,
-  `MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo`,
-  and `MPSTensor.MPOSymmetry.repS3Irrep_isBlockScalarPhysicalGram`.
-- **Caveat:** Requires the physical Gram matrix of the endpoint MPS blocks to be
-  blockwise scalar (`γ x • 1` on each block with orthogonal distinct blocks) and
-  the endpoint MPO symmetries to be column-unitary up to virtual-bond gauge;
-  isometric fusion maps, row unitarity, and explicit periodic-adjoint duality
-  are derived automatically under fusion-ring closure, whereas non-scalar
-  endpoint physical Gram matrices and genuinely physically non-unitary endpoint
-  operators (such as `projectorMPO` and `nonunitaryZ2FamilyMPO`) are provably
-  obstructed (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
-
-### `SingleBlockLSymbolGaugeEquiv` and `LocallyRigidSingleBlockLSymbols`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv` and
-  `MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols`.
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSpectralBasis.lean` and
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseInvariance.lean`.
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSpectralBasis.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SingleBlockCoupledPentagon.lean`,
+  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionFSymbols.lean`.
 - **Meaning:**
-  - `SingleBlockLSymbolGaugeEquiv L₀ L₁` asserts that two single-block action
-    `L`-symbol tensors differ by a `∏ a, GL (Fin (m a)) ℂ` multiplicity gauge
-    transformation; it is equivalent to `MPOTensor.ActionLMatrixGaugeEquiv` on
-    single-block data.
-  - `LocallyRigidSingleBlockLSymbols S` asserts local orbit openness (local
-    Ocneanu rigidity) of a `GL`-invariant subset `S ⊆ SingleBlockLSymbols Nf m`.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5; blueprint
-  Section `sec:mpo_cap_fusion_pointwise_invariance`.
+  - `SingleBlockLSymbolGaugeEquiv L₀ L₁`: the two families of single-block action
+    `L`-symbols differ by a change of basis in each multiplicity space.
+  - `IsInvertibleSingleBlockLSymbol L`: every matrix `L a b` has a two-sided inverse.
+  - `SingleBlockCoupledPentagon F L`: the coupled pentagon equation between `L` and
+    the fusion `F`-symbols.
+  - `SatisfiesFusionSynthesisFMove WF F`: the right-associated triple fusion maps
+    expand in the left-associated ones with coefficients `F`.
+- **Source:** arXiv:2203.12563v3, Section 3, lines 517–605.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionMultiplicity_eq_of_zero`,
-  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path`,
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_haarCoupledPentagonLocus`, and
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing`.
-- **Caveat:** local rigidity is proved for the coupled-pentagon locus of a
-  fusion ring and for the Haar coupled-pentagon locus of an arbitrary fusion
-  table, not for every `GL`-invariant subset.
-
-### `IsInvertibleSingleBlockLSymbol`, `SingleBlockCoupledPentagon`, `SatisfiesFusionSynthesisFMove`, and `IsSameFusionMPOPointwiseExactMPSPhaseWithF`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.IsInvertibleSingleBlockLSymbol`,
-  `MPSTensor.MPOSymmetry.SingleBlockCoupledPentagon`,
-  `MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove`, and
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF`.
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionFSymbols.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SingleBlockCoupledPentagon.lean`,
-  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseClassification.lean`.
-- **Meaning:**
-  - `IsInvertibleSingleBlockLSymbol L` asserts that every two-operator block
-    `L a b` admits a two-sided matrix inverse between the sequential-action and
-    fusion-then-action multiplicity spaces (`L a b * M = 1 ∧ M * L a b = 1`).
-  - `SingleBlockCoupledPentagon F L` asserts the GLM23 single-block coupled
-    pentagon coherence identity linking sequential `L`-symbols to the fusion
-    `F`-symbols `F : FusionFSymbols Nf`.
-  - `SatisfiesFusionSynthesisFMove WF F` asserts that every right-associated
-    triple fusion synthesis contraction expands in the left-associated triple
-    fusion synthesis basis with coefficients `F`.
-  - `IsSameFusionMPOPointwiseExactMPSPhaseWithF` is pointwise exact-MPS phase
-    equivalence of two single-block endpoints with prescribed `F`-symbols: a
-    common fusing operator family `(O, VF, WF)` with
-    `SatisfiesFusionSynthesisFMove WF F`, single-block fusion-compatible
-    isometric `MultiBlockFusionEndpointEmbedding`s, and a
-    `FusionPointwiseNormalMPSGroundPath` between the embedded canonical two-site
-    parent Hamiltonians.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5; blueprint
-  Section `sec:mpo_cap_local_ocneanu_rigidity`.
-- **Sanctioned bridges:**
-  `MPSTensor.MPOSymmetry.singleBlockCoupledPentagon_of_exact_action`,
-  `MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon`,
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_of_scalarGram`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_of_fusion_lMatrix`, and
+  `MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_iff_multiBlock`,
+  `MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon`, and
   `MPSTensor.MPOSymmetry.exists_singleBlockLSymbolGaugeEquiv_repS3Canonical`.
-- **Caveat:** necessity holds on every fusion ring with arbitrary
-  multiplicities; non-scalar endpoint physical Gram matrices in the sufficiency
-  theorems and removing the interior exact-MPS ground-path hypothesis remain
-  open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
-
-### `IsUnitarySingleBlockLSymbol`, `IsUnitarizableSingleBlockLSymbol`, and `HasHaarCointegral`
-
-- **Declarations:** `MPSTensor.MPOSymmetry.IsUnitarySingleBlockLSymbol`,
-  `MPSTensor.MPOSymmetry.IsUnitarizableSingleBlockLSymbol`, and
-  `MPSTensor.MPOSymmetry.HasHaarCointegral`.
-- **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHaarCointegral.lean`.
-- **Meaning:**
-  - `IsUnitarySingleBlockLSymbol L` asserts that every two-operator block
-    `L a b` is unitary (`(L a b)ᴴ * L a b = 1 ∧ L a b * (L a b)ᴴ = 1`).
-  - `IsUnitarizableSingleBlockLSymbol L` asserts that `L` is `GL`-gauge
-    equivalent (`regaugeSingleBlockLSymbols G L₀`) to a unitary single-block
-    `L`-symbol `L₀`.
-  - `HasHaarCointegral L` asserts that `L` admits a two-sided block inverse `K`
-    whose extended block-algebra coproduct at `s = 1` satisfies the
-    right-partial-trace Haar cointegral identity
-    `P_R^{ω_m}(Δ̃_{L,K}(X)) = τ_0^{ω_m}(X) • 1` for every element `X` of the
-    extended block algebra at `s = 1` (equivalent when `∑ m_a^2 > 0` to
-    `HasWeightedMultiBlockHaarCointegral (singleBlockWeight m)`).
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#8050`); blueprint
-  Section `sec:mpo_cap_general_ocneanu_rigidity`.
-- **Sanctioned bridges:**
-  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitary`,
-  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitarizable`,
-  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing_pos_unitarizable`,
-  `MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_haarCoupledPentagonLocus`,
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv`,
-  and `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_scalarGram_of_isFusionRing`.
-- **Caveat:** on any fusion ring, `hasHaarCointegral_of_isFusionRing` proves
-  `HasHaarCointegral` unconditionally for every invertible single-block
-  coupled-pentagon solution (even non-unitarizable ones); non-scalar endpoint
-  physical Gram matrices in sufficiency and paths leaving the exact-MPS ground
-  class remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+- **Caveat:** rigidity is stated for any number of blocks; use the multi-block
+  predicates below with one block.
 
 ### `IsInvertibleMultiBlockLSymbol`, `MultiBlockCoupledPentagon`, `MultiBlockLSymbolGaugeEquiv`, `UnitaryMultiBlockLSymbolGaugeEquiv`, `LocallyRigidMultiBlockLSymbols`, `IsUnitaryMultiBlockLSymbol`, `IsUnitarizableMultiBlockLSymbol`, and `HasMultiBlockHaarCointegral`
 
@@ -4098,37 +3937,26 @@ involve no boundary.
     verbatim.
   - `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF` is the fixed-`F`
     varying-bond multi-block pointwise exact-MPS phase equivalence relation:
-    there exist an ambient MPO fusion family with the same `F`-symbols,
+    there exist an ambient fusion family of normal MPOs with the same `F`-symbols,
     isometric multi-block endpoint embeddings into it, and a
     `MultiBlockFusionPointwiseNormalMPSGroundPath` joining the canonical
     two-site parent interactions of the embedded endpoint block families.
 - **Source:** GLM23, arXiv:2203.12563v3, Sections 3 and 5 (`#11240`, `#8050`);
   blueprint Sections `sec:mpo_cap_multi_block_phase_classification` and
-  `sec:mpo_cap_unequal_bond_phase_classification`.
+  `sec:mpo_crossing_metric`.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral`,
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary`,
   `MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixPermGaugeEquiv_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixPermGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData`,
-  `MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_virtualGauge_unitary_blockScalarGram`,
-  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_blockScalarGram`,
-  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_isometricFusion`,
+  `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.isSamePhase_iff_isMulCoboundary₂`,
   `MPSTensor.MPOSymmetry.repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv`,
   and `MPSTensor.MPOSymmetry.exists_not_hasMultiBlockHaarCointegral_of_isFusionRing`.
-- **Caveat:** necessity holds over every fusion ring for endpoints with
-  identity unit channels (`M₀ e x y = if x = y then 1 else 0`), and over an
-  arbitrary fusion table from one endpoint with a Haar cointegral. Sufficiency
-  holds for arbitrary `s ≥ 1` and arbitrary unequal block bond dimensions
-  `D₀, D₁ : Fin s → ℕ` under block-scalar physical Gram matrices and
-  virtual-bond-unitarizable normal endpoint MPOs with identity unit channels and
-  coboundary-proportional gauge-transported fusion Gram matrices (automatic when
-  the gauge-transported fusion maps are isometric, as for the unequal-bond
-  `Rep(S₃)` regular module at `D = (1, 2, 1)`). Necessity without pointwise
-  bounded-bond exact-MPS ground lines remains open
-  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+- **Caveat:** the classification assumes a fusion ring whose unit acts with
+  multiplicities `M e x y = δ_{x,y}`, blocks spanning at one site, and normal
+  operators whose periodic adjoints lie in the family. The ground spaces along a
+  path are exact matrix product states, as in lines 1267–1272 of the source.
 
 ## Exact circuits with initialized auxiliaries
 
@@ -5032,8 +4860,8 @@ Chapter 33 of the TNLean blueprint.
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; closes `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and (together with original-ring `< 2q²` blocked-gate compilation in `QICLean/Circuit/Compile/BlockedGateCompile.lean` and direct physical-port-ring unblocking in depth `≤ q(q-1) < q²` (`q ≥ 1`, 1-block), `≤ q²+q < 2q²` (`q ≥ 2`, 2-block; depth `≤ 1 < 2` for `q = 1` unitary layers), and `≤ max(q(q-1), (q²+q)T)` (`< 2q²T` for `q ≥ 2, T ≥ 1`) for `B`-bounded protocols with `B ≤ d^q`, plus matching `≥ 2q²` sequential swap-count lower bounds in `QICLean/Circuit/Compile/UnblockPort{Perm,Gate,,LowerBound}.lean`) resolves `docs/paper-gaps/psc21_local_channel_phase_scope.tex`. |
-| `ManyBody.cutRank`, `QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`, `QuantumCircuit.not_exists_uniform_portRing_depth_bound` (QICLean) | Bipartite cut Schmidt rank, environment rigidity, 1-block `QCcc` port-ring compilation of uniformly `B`-bounded protocols (`B ≤ d^k`), and quantitative separation between unbounded enlarged-site protocols and fixed-physical-port circuits | arXiv:2103.13367; closes `docs/paper-gaps/psc21_physical_port_simulation_scope.tex`. |
+| `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; see `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and, together with original-ring `< 2q²` blocked-gate compilation in `QICLean/Circuit/Compile/BlockedGateCompile.lean` and direct physical-port-ring unblocking in depth `≤ q(q-1) < q²` (`q ≥ 1`, 1-block), `≤ q²+q < 2q²` (`q ≥ 2`, 2-block; depth `≤ 1 < 2` for `q = 1` unitary layers), and `≤ max(q(q-1), (q²+q)T)` (`< 2q²T` for `q ≥ 2, T ≥ 1`) for `B`-bounded protocols with `B ≤ d^q`, plus matching `≥ 2q²` sequential swap-count lower bounds in `QICLean/Circuit/Compile/UnblockPort{Perm,Gate,,LowerBound}.lean`, `docs/paper-gaps/psc21_local_channel_phase_scope.tex`. |
+| `ManyBody.cutRank`, `QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`, `QuantumCircuit.not_exists_uniform_portRing_depth_bound` (QICLean) | Bipartite cut Schmidt rank, environment rigidity, 1-block `QCcc` port-ring compilation of uniformly `B`-bounded protocols (`B ≤ d^k`), and quantitative separation between unbounded enlarged-site protocols and fixed-physical-port circuits | arXiv:2103.13367; see `docs/paper-gaps/psc21_physical_port_simulation_scope.tex`. |
 
 ## Fermionic $\mathbb{Z}_2$-graded matrix product states
 
@@ -5042,7 +4870,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declaration:** `MPSTensor.IsGradedMPSTensor pPhys pVirt A : Prop` for
   physical grading `pPhys : α → ZMod 2`, virtual grading `pVirt : β → ZMod 2`,
   and tensor `A : MPTensor α β`.
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** the diagonal virtual parity operator
   $\mathcal{P}=\operatorname{diag}((-1)^{p_{\mathrm{virt}}(a)})$
   (`MPSTensor.parityMatrix`) conjugates every letter according to its physical
@@ -5069,7 +4897,7 @@ Chapter 33 of the TNLean blueprint.
 
 - **Declaration:** `MPSTensor.IsOddGradedMatrix pVirt Y : Prop` for
   `pVirt : β → ZMod 2` and `Y : Matrix β β ℂ`.
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `Y` anticommutes with the diagonal virtual parity operator:
   $\mathcal{P}Y\mathcal{P}=-Y$.
 - **Source:** arXiv:1610.07849, Section II.B,
@@ -5088,7 +4916,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declarations:** `MPSTensor.HasGradedInvariantProj pVirt A : Prop` and
   `MPSTensor.IsGradedIrreducible pVirt A : Prop` (defined as
   `¬ HasGradedInvariantProj pVirt A`).
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `HasGradedInvariantProj` asserts the existence of a nontrivial
   orthogonal projection $P\neq 0,\mathbb{1}$ commuting with $\mathcal{P}$ and
   satisfying $A^iP=PA^iP$ for all $i$; `IsGradedIrreducible` rules out any such
@@ -5110,7 +4938,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declarations:** `MPSTensor.IsEvenGradedInjective pPhys pVirt A : Prop`,
   `MPSTensor.IsOddGradedInjective pPhys pVirt A : Prop`, and
   `MPSTensor.IsGradedInjective pPhys pVirt A : Prop` (their disjunction).
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `IsEvenGradedInjective` requires `IsGradedMPSTensor` together
   with full matrix span `Kraus.IsInjective A` ($\operatorname{span}\{A^i\}=M_D(\mathbb{C})$);
   `IsOddGradedInjective` requires `IsGradedMPSTensor` together with an odd
@@ -5148,14 +4976,15 @@ lines 1869--1880), defined in
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `TNLean.MPS.AreaLaw.ALVV.HasRawChebyshevRefinedRitzOutput K count etaLD c₀ c₁ v Eoff δ h0 hq S0` | Whole-chain single-operator raw Chebyshev root refinement (`p(H)` of explicit degree `rawChebyshevRootDegree L c₀ c₁ delta'`, `N = 1`, zero clipping error) followed by collective trimming against a bandwidth-uniform open-MPS reference subspace: produces `R` with `dim R ≤ count` (`delta'`-close to `G(c₀)`) and `dim G(c₀)` pairwise orthonormal open-MPS Ritz vectors of sample-independent bond `≤ rawChebyshevRefinedOutputBond` and energy `≤ E₀ + Eoff + δ` | Theorems `thm:Cheby-AGSP` and 6.3 (`t:alg2`, lines 789--853, 1869--1878). Defined in `RawChebyshevRootRefinement.lean`; proved for all `q ≥ 1` by `exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output` and composed with the fourth-order soft-truncated `D s²`-bounded printed-node merge tree (`M₀ = D s²`, exact margin `0 < μ ≤ η_LD`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob` and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. Retained scope restrictions (modified tree, literal `Generate`, and running time) are recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. |
+| `TNLean.MPS.AreaLaw.ALVV.HasRawChebyshevRefinedRitzOutput K count etaLD c₀ c₁ v Eoff δ h0 hq S0` | Whole-chain single-operator raw Chebyshev root refinement (`p(H)` of explicit degree `rawChebyshevRootDegree L c₀ c₁ delta'`, `N = 1`, zero clipping error) followed by collective trimming against a bandwidth-uniform open-MPS reference subspace: produces `R` with `dim R ≤ count` (`delta'`-close to `G(c₀)`) and `dim G(c₀)` pairwise orthonormal open-MPS Ritz vectors of sample-independent bond `≤ rawChebyshevRefinedOutputBond` and energy `≤ E₀ + Eoff + δ` | Theorems `thm:Cheby-AGSP` and 6.3 (`t:alg2`, lines 789--853, 1869--1878). Defined in `RawChebyshevRootRefinement.lean`; proved for all `q ≥ 1` by `exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output` and composed with the fourth-order soft-truncated `D s²`-bounded printed-node merge tree (`M₀ = D s²`, exact margin `0 < μ ≤ η_LD`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob` and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. The restrictions (final step and running time) are recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. |
 | `TNLean.MPS.AreaLaw.ALVV.IsSoftLDLongIntervalWordFamily hq w etaMax p0 r0 Φ h0 W` | Per-interval certificate for a fourth-order soft-truncated `Generate` MPO word family `W : Fin n → Matrix ...` on `[p0, r0)` (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D_single = Dc²`): asserts five-region cuts with attained regional minima `e_j` such that `W` (chosen before every admissible one-sided bulk estimate `e_j - 10 ≤ pc_j ≤ e_j` and every `0 ≤ η ≤ η_max`) yields a Hermitian soft approximant `Ghat` (`‖Gsoft - Ghat‖ ≤ ξ`, `‖Ghat‖ ≤ Msoft + ξ ≤ 31 ℓ`), `1 / 10000`-close spectral windows `Tlo ≤ Thi` bracketing `G(η)` and `G(η - 3 w)`, strict contraction `D_single⁶ Δ < 10⁻⁵`, and multi-round (`∀ pow : ℕ`) ordered-word viability improvement | Theorems `t:aisgaplessefficient` and 6.3 (`t:alg2`, lines 1424--1437, 1869--1878). Defined and constructed for every long interval (`4 ℓ < r0 - p0`) with `n ≤ D_single` and open-MPO bond `(bond + 2)^k` by `exists_long_interval_fourthOrder_soft_ld_word_family` in `SoftLDTreeFamily.lean`. Retains long intervals `4 ℓ < r0 - p0`, one-sided bulk centers `e_j - 10 ≤ pc_j ≤ e_j`, and no running-time bound; see `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex` and `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. |
-| `TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree K etaLD w Φ h0 hq P` | Canonical `D s²`-bounded low-density merge tree powered by literal fourth-order soft-truncated `Generate` MPO families (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D = Dc²`): every long node `[p, r)` (`4 ℓ < r - p`) carries `N J ≤ D` matrices `W J i` with explicit open-boundary MPO bond certificate `IsOpenMPS (r - p) (q * q) ((bond + 2)^k)` satisfying `IsSoftLDLongIntervalWordFamily`, uniform tree reference bond `Dref = rG² ⌊exp Etree⌋`, unconditional node dimension bound `count = D^c s ≤ M₀ = D s²`, Borel viability event `Good` (`μ(Goodᶜ) ≤ (L - 1) β`, `μ(Good) ≥ 1 - (L - 1) β`), and post-tree clause `P` receiving `M₀ = D s²` | Theorems `t:aisgaplessefficient` and 6.3 (`t:alg2`, lines 1424--1437, 1869--1878). Defined in `SoftLDPrintedNodeTree.lean`; proved with one universal `K > 0` before `etaLD > 0` by `exists_soft_ld_printed_node_tree_failure_le` and composed with single-operator raw Chebyshev root refinement (with sharp `e^{\tilde O((log³ L / μ²) log q)}` MPO bond certificates and `μ.real Good > 1 - 1 / L` at `β = 1 / L²`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_output`, `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob`, and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. Retains full leaves `≤ 4 ℓ`, one-sided bulk centers `e_j - 10 ≤ pc_j ≤ e_j`, exact-margin state count `dim G(η_LD - μ)`, and no running-time bound; see `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`. |
+| `TNLean.MPS.AreaLaw.ALVV.IsSoftLDIntervalWordFamily hq w etaMax p r Φ h0 W` | The operators `W : Fin n → Matrix ...` on an interval `[p, r)` of any length improve viability at every cutoff `0 ≤ η ≤ η_max`: there are `1 / 10000`-close windows `Tlo ≤ Thi` bracketing `G(η)` and `G(η - 3 w)` and a `Δ ≥ 0` with `D⁶ Δ < 10⁻⁵` (`D = Dc²`) such that the words of every length `c` turn `δ`-viability for `Thi` into `Δᶜ / (1 - δ)²`-viability for `Tlo` | Theorem `t:aisgapless`, lines 1027--1041, and Lemma `l:er`. Defined in `SoftLDIntervalFamily.lean`; implied by `IsSoftLDLongIntervalWordFamily` on long intervals and satisfied by matrix units on intervals of at most `4 ℓ` sites (`exists_matrixUnit_softLDIntervalWordFamily`). |
+| `TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree K etaLD w Φ h0 hq P` | Canonical `D s²`-bounded low-density merge tree powered by literal fourth-order soft-truncated `Generate` MPO families (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D = Dc²`), with single sites as leaves: every interval `[p, r)` of two or more sites carries `N J ≤ D` matrices `W J i` with explicit open-boundary MPO bond certificate `IsOpenMPS (r - p) (q * q) ((bond + 2)^k)` satisfying `IsSoftLDIntervalWordFamily`, and `IsSoftLDLongIntervalWordFamily` if `4 ℓ < r - p`, uniform tree reference bond `Dref = rG² ⌊exp Etree⌋`, and, for every trimming radius `0 ≤ ξ ≤ 1 / (1000 Dref √(L + 1))` (`ξ = 0` is no trimming), unconditional node dimension bound `count = D^c s ≤ M₀ = D s²`, Borel viability event `Good` (`μ(Goodᶜ) ≤ (L - 1) β`, `μ(Good) ≥ 1 - (L - 1) β`), and post-tree clause `P` receiving `M₀ = D s²` | Theorems `t:aisgaplessefficient` and 6.3 (`t:alg2`, lines 1424--1437, 1869--1878). Defined in `SoftLDPrintedNodeTree.lean`; proved with one universal `K > 0` before `etaLD > 0` by `exists_soft_ld_printed_node_tree_failure_le` and composed with single-operator raw Chebyshev root refinement (with sharp `e^{\tilde O((log³ L / μ²) log q)}` MPO bond certificates and `μ.real Good > 1 - 1 / L` at `β = 1 / L²`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_output`, `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob`, and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. Exact-margin state count `dim G(η_LD - μ)`, `q ≥ 2`, and no running-time bound; see `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`. |
 | `TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPS hpr hrL b v` | An interval vector `v : EuclideanSpace ℂ (interval L p r → Fin q)` on `[p, r)` admits an open-boundary MPS representation on `r - p` sites of bond dimension at most `b` (via the canonical site reindexing `Fin (r - p) ≃ interval L p r`) | ALVV, Figure `fig:algo1` and Theorem 6.3 (`t:alg2`). Defined in `QueryProgram/IntervalMPSBounds.lean`; preserved under full leaves (`isIntervalOpenMPS_of_mem_top`), interval trimming (`isIntervalOpenMPS_of_isIntervalSpanWithRankBound`), adjacent merges (`isIntervalOpenMPS_adjacentIntervalMerge`), word-family images (`isIntervalOpenMPS_iSup_wordFamily`), and full-chain MPO filtering (`isIntervalOpenMPS_fullIntervalFilter`). |
 | `TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO hpr hrL B M` | An interval operator `M : Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ` admits an open-boundary MPO representation on `r - p` sites of bond dimension at most `B` (`IsOpenMPS (r - p) (q * q) B`) | ALVV, Theorem `t:aisgaplessefficient` and Figure `fig:algo1`. Defined in `QueryProgram/IntervalMPSBounds.lean`; closed under identity (`isIntervalOpenMPO_one`), operator multiplication (`TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO.mul`), and action on open-MPS vectors (`TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO.apply_openMPS`). |
 | `TNLean.MPS.AreaLaw.ALVV.IsFFHalfScaleLongIntervalWordFamily γ p r Φ h0 W` | A finite interval-operator family `W` on `[p, r)` satisfies the half-scale frustration-free length-`k` viability improvement tradeoff `(ffHalfScaleCount q γ)⁶ * Δ ≤ 10⁻⁵` with `IsViable (Δ^k / (1 - δ)²) (image of wordFamily W k) (G₀)` in region-first coordinates | ALVV, Theorem `t:aisff` and Theorem 6.2 (`t:unique`, lines 1580--1609, 1829--1855); `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed constructively by `honestGenerateFFMPOFamily` via `exists_ff_half_scale_improving_family_regionTensorCoordinates` and `isIntervalOpenMPO_of_ff_operatorSchmidtRank_le`. |
 | `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsBondBounded op` | Every input subspace passed to an `ALVVQuery L q` operation `op` satisfies its declared dimension bound and `IsIntervalOpenMPS` bond budget, and every operator family or full-chain filter passed to `applyWordFamily` or `applyAffineFilter` satisfies its declared cardinality and `IsIntervalOpenMPO` bond budget | ALVV, Figure `fig:algo1` and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; certified unconditionally across full executions under every valid oracle by `forallQueries_isBondBounded_ldAlgorithmProgram_of_valid` (`LDTreeProgram.lean`), `forallQueries_isBondBounded_dgAlgorithmProgram_of_valid` (`DGTreeProgram.lean`), and `forallQueries_isBondBounded_ffAlgorithmProgram_of_valid` (`FFTreeProgram.lean`). |
-| `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsValidOracle o` | An oracle for `ALVVQuery L q` that answers deterministic primitives (`leafSpace`, `mergeSubspaces`, `sampleSubspace`, `applyWordFamily`, `collectiveTrim`, `applyAffineFilter`) exactly, returns admissible fourth-order soft-truncated `Generate` MPO families (`IsSoftLDLongIntervalWordFamily`) and half-scale frustration-free `Generate` MPO families (`IsFFHalfScaleLongIntervalWordFamily`) obeying their cardinality and `IsIntervalOpenMPO` budgets, and returns an orthonormal basis of the compressed Ritz subspace for `ritzExtract` | ALVV, Figure `fig:algo1`, Theorems `t:aisgaplessefficient`, `t:aisff`, and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed by `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.isValidOracle_honestOracle`; drives `exists_ldAlgorithmProgram_success_quasipoly_cost` (`LDTreeCost.lean`), `exists_dgAlgorithmProgram_success_poly_cost` (`DGTreeCost.lean`), and `exists_ffAlgorithmProgram_success_poly_cost` (`FFTreeCost.lean`). |
+| `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsValidOracle o` | An oracle for `ALVVQuery L q` that answers deterministic primitives (`leafSpace`, `mergeSubspaces`, `sampleSubspace`, `applyWordFamily`, `collectiveTrim`, `applyAffineFilter`) exactly, returns on every interval a viability-improving `Generate` MPO family (`IsSoftLDIntervalWordFamily`, and `IsSoftLDLongIntervalWordFamily` beyond `4 ℓ` sites) and half-scale frustration-free `Generate` MPO families (`IsFFHalfScaleLongIntervalWordFamily`) obeying their cardinality and `IsIntervalOpenMPO` budgets, and returns an orthonormal basis of the compressed Ritz subspace for `ritzExtract` | ALVV, Figure `fig:algo1`, Theorems `t:aisgaplessefficient`, `t:aisff`, and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed by `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.isValidOracle_honestOracle`; drives `exists_ldAlgorithmProgram_success_quasipoly_cost` (`LDTreeCost.lean`), `exists_dgAlgorithmProgram_success_poly_cost` (`DGTreeCost.lean`), and `exists_ffAlgorithmProgram_success_poly_cost` (`FFTreeCost.lean`). |
 
 ## Rank-two matrix product unitary circuits
 

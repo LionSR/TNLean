@@ -37,7 +37,7 @@ that window, and vanishes when no window starts there. -/
 theorem hamiltonian_restrict_parentChainInteraction_val_eq (A : MPTensor α (Fin D)) (R N k : ℕ) :
     ((parentChainInteraction A R N).restrict fun i ↦ i.val = k).hamiltonian =
       if h : k < N + 1 - R then (parentChainInteraction A R N).term ⟨k, h⟩ else 0 := by
-  rw [ManyBody.Interaction.hamiltonian]
+  rw [ManyBody.LocalInteraction.hamiltonian]
   split_ifs with h
   · refine (Finset.sum_eq_single_of_mem _ (Finset.mem_univ ⟨k, h⟩) fun i _ hi ↦ ?_).trans ?_
     · exact ManyBody.Interaction.restrict_term_of_neg fun hv ↦ hi (Fin.ext hv)

@@ -9,6 +9,7 @@ public import QICLean.Analysis.Real.IteratedPowerDepth
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.SimultaneousRepair
 public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Depth and descendant count of a repair branch

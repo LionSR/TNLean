@@ -76,9 +76,9 @@ lemma norm_choose_MPVBlockPhaseEquiv_eq_one
     {DX DY : ℕ} {X : MPTensor α (Fin DX)} {Y : MPTensor α (Fin DY)}
     (hX : IsNormalTensor X) (hY : IsNormalTensor Y) (h : MPVBlockPhaseEquiv X Y) :
     ‖h.choose‖ = 1 :=
-  norm_eq_one_of_selfOverlap_scale_pos (by simpa using hX.selfOverlap_tendsto_one.norm)
+  norm_eq_one_of_mpv_eq_pow_mul one_ne_zero (by simpa using hX.selfOverlap_tendsto_one.norm)
     (by simpa using hY.selfOverlap_tendsto_one.norm)
-    (mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos h.choose_spec.2)
+    h.choose_spec.2
 
 /-! ### Constructor from left-canonical normal blocks -/
 

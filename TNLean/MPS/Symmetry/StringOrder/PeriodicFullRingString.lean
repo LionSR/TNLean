@@ -119,6 +119,57 @@ theorem mpvExpectation_piKronecker_const_eq_phase_pow
     trace_twistedTransferIter_eq_phase_mul_trace_transfer_pow A u V μ hV hInter,
     mul_div_cancel_right₀ _ hden]
 
+/-- If a Hamiltonian on `N` sites commutes with a unitary `W` and the periodic state is, up to a
+factor, its only eigenvector for the eigenvalue `e`, then the normalized expectation of `W` has
+modulus one. With `W = u^{⊗N}` and `e` the ground state energy, this is the reason why `R_L(u)` can
+vanish only at a degeneracy. Source: arXiv:0802.0447, lines 364-368 and 381-388. -/
+theorem norm_mpvExpectation_eq_one_of_unique_eigenvector (A : MPSTensor d D) {N : ℕ}
+    {H W : Matrix (Cfg d N) (Cfg d N) ℂ} (hW : Wᴴ * W = 1) (hcomm : Commute W H) {e : ℂ}
+    (hne : mpvState A N ≠ 0)
+    (heig : Matrix.toEuclideanLin H (mpvState A N) = e • mpvState A N)
+    (huniq : ∀ φ, Matrix.toEuclideanLin H φ = e • φ → ∃ c : ℂ, φ = c • mpvState A N) :
+    ‖mpvExpectation A N W‖ = 1 := by
+  set ψ := mpvState A N
+  have hmul : ∀ (P Q : Matrix (Cfg d N) (Cfg d N) ℂ) φ, Matrix.toEuclideanLin (P * Q) φ =
+      Matrix.toEuclideanLin P (Matrix.toEuclideanLin Q φ) := fun P Q φ => by
+    ext i
+    simp [Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
+  obtain ⟨c, hc⟩ := huniq (Matrix.toEuclideanLin W ψ) <| by
+    rw [← hmul, ← hcomm.eq, hmul, heig, map_smul]
+  have hψ : ⟪ψ, ψ⟫_ℂ ≠ 0 := inner_self_ne_zero.mpr hne
+  have hiso : ⟪Matrix.toEuclideanLin W ψ, Matrix.toEuclideanLin W ψ⟫_ℂ = ⟪ψ, ψ⟫_ℂ := by
+    rw [← LinearMap.adjoint_inner_right, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← hmul,
+      hW]
+    congr 1
+    ext i
+    simp
+  rw [hc, inner_smul_left, inner_smul_right, ← mul_assoc, Complex.conj_mul'] at hiso
+  have hc1 : ((‖c‖ : ℂ)) ^ 2 = 1 := mul_right_cancel₀ hψ (by rw [hiso, one_mul])
+  rw [mpvExpectation_eq_div, hc, inner_smul_right, mul_div_assoc, div_self hψ, mul_one]
+  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).mp (by exact_mod_cast hc1)
+
+/-- **`R_∞(u)` can vanish only if the gap closes.** Let the Hamiltonians `H L` on rings of `L`
+sites commute with `u^{⊗L}`, and let the periodic states be nonzero eigenvectors with eigenvalues
+`e L`. If `R_L(u) → 0`, then for all large `L` the eigenspace contains another vector, so the gap
+above a unique ground state is closed. Source: arXiv:0802.0447, lines 381-388, for the Hamiltonians
+with the symmetry `u` of lines 364-368. -/
+theorem eventually_degenerate_of_mpvExpectation_fullRing_tendsto_zero (A : MPSTensor d D)
+    {u : Matrix (Fin d) (Fin d) ℂ} (hu : uᴴ * u = 1)
+    (H : ∀ L, Matrix (Cfg d L) (Cfg d L) ℂ) (e : ℕ → ℂ)
+    (hcomm : ∀ L, Commute (Matrix.piKronecker fun _ : Fin L => u) (H L))
+    (hne : ∀ᶠ L in atTop, mpvState A L ≠ 0)
+    (heig : ∀ L, Matrix.toEuclideanLin (H L) (mpvState A L) = e L • mpvState A L)
+    (hzero : Tendsto (fun L => mpvExpectation A L (Matrix.piKronecker fun _ : Fin L => u))
+      atTop (nhds 0)) :
+    ∀ᶠ L in atTop, ∃ φ, Matrix.toEuclideanLin (H L) φ = e L • φ ∧
+      ∀ c : ℂ, φ ≠ c • mpvState A L := by
+  have hlt := hzero.norm.eventually_lt_const (by simp : ‖(0 : ℂ)‖ < 1)
+  filter_upwards [hne, hlt] with L hL hL'
+  by_contra! hdeg
+  refine hL'.ne (norm_mpvExpectation_eq_one_of_unique_eigenvector A ?_ (hcomm L) hL (heig L) hdeg)
+  rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
+  simp [hu]
+
 section PureCanonical
 
 variable [NeZero D] (A : MPSTensor d D)

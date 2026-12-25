@@ -127,55 +127,6 @@ overlaps of the original endpoint blocks.
     $R_0C_1\Pi_S$ is the orthogonal projection onto that image.
 \end{proof}
 
-\begin{definition}[The four outer phase corners]
-    \label{def:mpo_joint_outer_corners}
-    \lean{MPSTensor.MPOSymmetry.jointMixedOuterCornerProjection,
-        MPSTensor.MPOSymmetry.jointMixedOuterCornerProjection_apply,
-        MPSTensor.MPOSymmetry.jointMixedEndpointCornerSupport}
-    \leanok
-    \uses{def:mpo_joint_phase_projections}
-    For $a,b\in\{0,1\}$, set
-    $R_0^{(0)}=R_0$, $R_0^{(1)}=I-R_0$,
-    $C_1^{(0)}=C_1$, and $C_1^{(1)}=I-C_1$.
-    Let $T_{ab}=R_0^{(a)}C_1^{(b)}$ and $S_{ab}=T_{ab}S$.
-    The corresponding two-site physical phase pairs are
-    $(00,00),(00,01),(10,00),(10,01)$.
-\end{definition}
-
-\begin{lemma}[Orthogonal decomposition of the joint support]
-    \label{thm:mpo_joint_outer_corners}
-    \lean{MPSTensor.MPOSymmetry.jointMixedOuterCornerProjection_isSymmetricProjection,
-        MPSTensor.MPOSymmetry.sum_jointMixedOuterCornerProjection,
-        MPSTensor.MPOSymmetry.jointMixedOuterCornerProjection_mul_eq_zero,
-        MPSTensor.MPOSymmetry.jointMixedOuterCornerProjection_blockInsertedBoundaryMap,
-        MPSTensor.MPOSymmetry.jointMixedEndpointCornerSupport_le,
-        MPSTensor.MPOSymmetry.jointMixedEndpoint_extendedSupport_eq_iSup_corners,
-        MPSTensor.MPOSymmetry.jointMixedEndpointCornerSupport_pairwise_isOrtho,
-        MPSTensor.MPOSymmetry.jointMixedEndpointCornerSupport_false_false}
-    \leanok
-    \uses{def:mpo_joint_outer_corners,thm:mpo_joint_phase_boundary,thm:mpo_joint_canonical_corner}
-    Put $P_x^{(0)}=P_x$ and $P_x^{(1)}=I-P_x$. For arbitrary insertions,
-    \begin{align}
-        T_{ab}\Gamma'_{2,W}(X)
-         & =\Gamma'_{2,W}((P_x^{(b)}X_xP_x^{(a)})_x).
-        \label{eq:mpo_joint_outer_boundary}
-    \end{align}
-    The $T_{ab}$ are orthogonal projections with sum $I$ and
-    $T_{ab}T_{cd}=0$ for $(a,b)\ne(c,d)$. At the first endpoint,
-    $S=\bigoplus_{a,b}S_{ab}$ is an orthogonal sum and $S_{00}=G$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_joint_phase_boundary,thm:mpo_joint_phase_reducing,thm:mpo_joint_canonical_corner}
-    Subtracting the outer boundary actions from the identity gives
-    the complementary actions, whose products yield
-    (\ref{eq:mpo_joint_outer_boundary}). The binary diagonal phase
-    indicators imply $\sum_{a,b}T_{ab}=I$ and the vanishing of distinct
-    products. Every $T_{ab}$ preserves $S$, so their images sum to $S$;
-    self-adjointness and the vanishing products make these images
-    orthogonal. The canonical-corner identity gives $S_{00}=G$.
-\end{proof}
-
 \begin{lemma}[Local endpoint inequalities]
     \label{thm:mpo_joint_local_comparison}
     \lean{LinearMap.IsSymmetricProjection.one_sub_mul_le_add_one_sub,

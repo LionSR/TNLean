@@ -62,5 +62,12 @@ git history keeps them. Name a new memo `<YYYY-MM-DD>_<topic>.md` and cite it
 by its `docs/audits/...` path.
 
 `formalization/` holds the scope notes that the glossary, a paper-gap note or
-a module docstring cites. `campaign/` holds the data of the daily campaign
+a module docstring cites, and three notes with paper proofs that are only partly
+formalized: [`affine-qubit-ground-projector.md`](formalization/affine-qubit-ground-projector.md)
+(a square lattice with superlinear ground-projector mutual information),
+[`two-qubit-ground-space-cut-rank.md`](formalization/two-qubit-ground-space-cut-rank.md)
+(cut rank of two-body frustration-free qubit ground spaces) and
+[`toric-code-boundary-gibbs.md`](formalization/toric-code-boundary-gibbs.md)
+(boundary interactions of the toric code with string tension). Their finite checks are
+`scripts/check_affine_ground_projector.py` and `scripts/check_peps_boundary_gibbs.py`. `campaign/` holds the data of the daily campaign
 boards (see `campaign/README.md`).

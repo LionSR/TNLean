@@ -127,8 +127,7 @@
     A matrix unit multiplied on the left by a tensor matrix is a matrix unit
     or zero according to whether the right bits of that matrix match the row
     of the unit. The open-chain formula follows by induction on the length
-    of the words, as for the twisted dimer itself in
-    Lemma~\ref{thm:mpdo_twisted_dimer_ismpdo}. Taking the trace imposes the
+    of the words. Taking the trace imposes the
     cyclic bond match. For a flag sector, the coefficient at a bond pair is
     the one-site weight of the first index when the block labels agree and
     zero otherwise. Thus the product of coefficients along the ring is the
@@ -138,7 +137,6 @@
 
 \begin{lemma}[Product law for the closed operators of the flag sectors]%
     \label{thm:mpdo_twisted_dimer_flag_sector_product_law}
-    \lean{MPOTensor.TwistedDimer.tau_mul_self}
     \lean{MPOTensor.TwistedDimer.tau_add}
     \lean{MPOTensor.TwistedDimer.Cmat_eq_signs}
     \lean{MPOTensor.TwistedDimer.Cc}

@@ -192,7 +192,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_projector_defect_l
     hdecay.eventually (eventually_lt_nhds (show (0 : ℝ) < 1 by norm_num))]
     with m hmix hLm hsmall
   exact ⟨hsmall, fun r ℓ hℓ ↦
-    wholeIncrement_groundProjection_defect_le_fnw_geometric ρ hρ htr A hP.norm
+    wholeIncrement_groundProjection_defect_le_fnw_geometric ρ hρ htr A
       hP.fixedPoint_is_fixed hInj hLm hmix hsmall r ℓ⟩
 
 end MPSTensor

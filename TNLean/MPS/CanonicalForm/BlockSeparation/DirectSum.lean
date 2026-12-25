@@ -135,9 +135,9 @@ theorem pairTraceSeparatingAt_of_isNBlkInjective [Finite α] [NeZero D₁] [NeZe
     ⟨L₀, hL₀, hA⟩ ⟨L₀, hL₀, hB⟩ <| Eventually.frequently <| by
       filter_upwards [eventually_ge_atTop (L₀ + 1)] with N hN
       have hmem : (mpv B : NSiteSpace α N) ∈ mpvSubmodule A N := by
-        rw [← chainGroundSpace_eq_mpvSubmodule_normal hA hL₀ (by omega) (Nat.lt_succ_self L₀) hN hN,
+        rw [← chainGroundSpace_eq_mpvSubmodule_normal hA hL₀ (Nat.lt_succ_self L₀) hN,
           chainGroundSpace_eq_of_groundSpace_eq hG,
-          chainGroundSpace_eq_mpvSubmodule_normal hB hL₀ (by omega) (Nat.lt_succ_self L₀) hN hN]
+          chainGroundSpace_eq_mpvSubmodule_normal hB hL₀ (Nat.lt_succ_self L₀) hN]
         exact Submodule.mem_span_singleton_self _
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
       exact ⟨c, fun σ ↦ (congrFun hc σ).symm⟩

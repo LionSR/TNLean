@@ -62,31 +62,11 @@ An arbitrary virtual unitary $X$ satisfying $UP=PX$ need not preserve the
 virtual contractions defining an MPS. Thus the rectangular covariance
 identity by itself is not substituted for the original MPS symmetry.
 
-\section{The proved single-block unital case}
-For a single already-injective block $A$ in the unital canonical normalization
-$\sum_i A_iA_i^*=I$, assume exact invariance of its periodic
-matrix product vectors under a unitary on-site representation. Then
-the fundamental theorem supplies a virtual similarity, and uniqueness of
-the canonical fixed point makes that similarity unitary up to a scalar.
-Conjugation by the resulting virtual unitary gives a unitary action on
-matrix coordinates. This derives $UP=PX$ and $[U,Q]=0$ without supplying
-a virtual unitary as an additional hypothesis. State symmetry also gives
-invariance of the original two-site boundary space. Hence both canonical
-parent projections and the positive interactions in
-(\ref{eq:symmetric_polar_interaction}) preserve the symmetry throughout
-the deformation. Both the virtual-unitary covariance derivation and its
-parent-Hamiltonian consequences are proved in
-\path{TNLean/MPS/ParentHamiltonian/Deformation/IsometricDeformationSymmetry.lean}.
-
-The normalization convention requires a coordinate qualification.
+\section{The normalization}
 For $P_{i,(a,b)}=A_i(a,b)$, the source's
 $\operatorname{tr}_{\mathrm{left}}(P^*P)=I_{\mathrm{right}}$ at line 653
-is the dual trace-preserving condition $\sum_i A_i^*A_i=I$. That printed
-orientation is handled uniformly below for one or several blocks, including
-invariance up to a phase, in
-\path{TNLean/MPS/ParentHamiltonian/Deformation/BlockIsometricDeformationSymmetry.lean};
-the single-block unital statements above retain the dual orientation under
-exact vector symmetry.
+is the trace-preserving condition $\sum_i A_i^*A_i=I$. The derivation below
+uses this printed orientation, for one or several blocks.
 
 \section{The several-block case}
 Let $A^1,\dots,A^r$ be blocks of positive bond dimensions whose one-site
@@ -160,11 +140,7 @@ printed normalization.
 The source assertion at lines 645--676 is formalized under the source's
 hypotheses: a block-diagonal tensor in the printed standard form, whose
 blocks jointly span at one site, and an on-site unitary representation
-leaving every matrix product vector invariant up to a phase. The
-single-block statements in the unital canonical orientation remain stated
-for exact symmetry; they are not needed for the source assertion, whose
-printed normalization is covered by the several-block statements with one
-block. The separately established uniform-gap results for the constructed
+leaving every matrix product vector invariant up to a phase. The separately established uniform-gap results for the constructed
 deformation do not depend on this note.
 
 \bibliographystyle{alpha}

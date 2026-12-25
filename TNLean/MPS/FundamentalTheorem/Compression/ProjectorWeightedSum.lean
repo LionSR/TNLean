@@ -5,8 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 
 /-!
 # Projector-weighted direct sums as multi-block compressions
@@ -46,9 +46,6 @@ weights (`Notes/OpenProblemsTN/strategies/p6_round46_mechanism_and_positioning.t
 * `MPSTensor.MultiBlockCompression.ofProjectorSum`: the compression datum of a
   projector-weighted direct sum.
 * `MPSTensor.MultiBlockCompression.remainder_ofProjectorSum`: its remainder vanishes.
-* `MPSTensor.MultiBlockCompression.mul_right_eq_right_mul`,
-  `MPSTensor.MultiBlockCompression.left_mul_eq_mul_left`: the sitewise intertwining relations
-  available whenever the remainder vanishes.
 -/
 
 @[expose] public section
@@ -338,45 +335,5 @@ theorem MultiBlockCompression.remainder_ofProjectorSum
     exact conjMatrix_projGauge_eq_zero hU hU' ρ σ hj hB i _ _ hxy
 
 end ProjectorSum
-
-/-! ### Sitewise intertwiners of a split compression -/
-
-namespace MultiBlockCompression
-
-variable {α : Type*} {DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {B : MPTensor α (Fin DB)}
-  {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))} (P : MultiBlockCompression B S C)
-
-include P in
-/-- A compression with vanishing remainder reconstructs `B` from its blocks (P5 note,
-`eq:p5-main-reconstruction` with `R = 0`). -/
-theorem eq_sum_right_mul_mul_left (hP : P.remainder = 0) (i : α) :
-    B i = ∑ s : {s // s ∈ S}, P.right s * C s.val i * P.left s := by
-  have h : B i - ∑ s : {s // s ∈ S}, P.right s * C s.val i * P.left s = 0 := congrFun hP i
-  exact sub_eq_zero.mp h
-
-include P in
-/-- **The sitewise right intertwiner of a split compression**: `B^i V_s = V_s C_s^i`. -/
-theorem mul_right_eq_right_mul (hP : P.remainder = 0) (i : α) (t : {s // s ∈ S}) :
-    B i * P.right t = P.right t * C t.val i := by
-  rw [P.eq_sum_right_mul_mul_left hP i, Matrix.sum_mul, Finset.sum_eq_single t]
-  · rw [Matrix.mul_assoc, P.left_mul_right_self, Matrix.mul_one]
-  · intro s _ hst
-    rw [Matrix.mul_assoc, P.left_mul_right_of_ne hst, Matrix.mul_zero]
-  · intro h
-    exact absurd (Finset.mem_univ t) h
-
-include P in
-/-- **The sitewise left intertwiner of a split compression**: `W_s B^i = C_s^i W_s`. -/
-theorem left_mul_eq_mul_left (hP : P.remainder = 0) (i : α) (t : {s // s ∈ S}) :
-    P.left t * B i = C t.val i * P.left t := by
-  rw [P.eq_sum_right_mul_mul_left hP i, Matrix.mul_sum, Finset.sum_eq_single t]
-  · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.left_mul_right_self, Matrix.one_mul]
-  · intro s _ hst
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.left_mul_right_of_ne (Ne.symm hst),
-      Matrix.zero_mul, Matrix.zero_mul]
-  · intro h
-    exact absurd (Finset.mem_univ t) h
-
-end MultiBlockCompression
 
 end MPSTensor

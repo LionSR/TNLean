@@ -71,6 +71,7 @@ stated for a torus of width and height at least three sites. Documented in
 * `TNLean.PEPS.akltSiteTensorFun_apply`: the explicit entries.
 * `TNLean.PEPS.span_akltSiteTensorFun`: the physical span is the symmetric subspace.
 * `TNLean.PEPS.akltSiteTensor_covariant`, `TNLean.PEPS.akltSiteTensor_su2_covariant`.
+* `TNLean.PEPS.sum_prod_akltSiteTensor`: the contraction at every positive lattice size.
 * `TNLean.PEPS.stateCoeff_akltPEPS`: the PEPS is the projection of edge singlets.
 
 ## References
@@ -420,24 +421,21 @@ theorem akltLegs_vec (j : Fin 4 → Fin 2) (a b c d : Fin 2) :
   rw [show ![a, b, c, d] 0 = a from rfl, show ![a, b, c, d] 1 = b from rfl]
   ring
 
-variable {width height} [Fact (2 < width)] [Fact (2 < height)]
+variable {width height}
 
+omit [Fact (1 < width)] [Fact (1 < height)] in
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2432–2436.
-The AKLT PEPS is obtained by placing singlets on the edges and applying
-$\Pi_{\mathrm{sym}}$ at every site: its coefficient at `σ` is the sum over spin-1/2 labels
-`τ v` of the four legs of every site of
-$\prod_v(\Pi_{\mathrm{sym}})_{\sigma_v,\tau_v}\,Y_{\tau_{v+e_1,3},\tau_{v,1}}\,
-Y_{\tau_{v+e_2,2},\tau_{v,0}}$, the factor $Y_{b,a}$ being the coefficient of
-$\lvert a\rangle\lvert b\rangle$ in the singlet $\lvert01\rangle-\lvert10\rangle$ on the edge from
-`v` to its right or upper neighbour. Stated for width and height at least three (the
-module's scope restriction on the torus size). -/
-theorem stateCoeff_akltPEPS (σ : TorusVertex width height → Fin 16) :
-    stateCoeff (akltPEPS width height) σ =
+The four-leg contraction of the AKLT tensor on every nonempty periodic lattice is
+$\bigotimes_v\Pi_{\mathrm{sym}}$ applied to a singlet on every bond. Horizontal and vertical bonds
+are indexed separately, so the formula includes parallel bonds and self-loops at widths and heights
+one and two. -/
+theorem sum_prod_akltSiteTensor (σ : TorusVertex width height → Fin 16) :
+    (∑ hb : TorusVertex width height → Fin 2, ∑ vb : TorusVertex width height → Fin 2,
+      ∏ v, akltSiteTensor (vb v) (hb v) (vb (v.1, v.2 - 1)) (hb (v.1 - 1, v.2)) (σ v)) =
       ∑ τ : TorusVertex width height → Fin 4 → Fin 2,
         (∏ v, symProjector (finFunctionFinEquiv.symm (σ v)) (τ v)) *
           ∏ v, (singletY (τ (v.1 + 1, v.2) 3) (τ v 1) *
             singletY (τ (v.1, v.2 + 1) 2) (τ v 0)) := by
-  rw [akltPEPS, stateCoeff_torusSiteTensor]
   simp only [akltSiteTensor, akltSiteTensorFun, Matrix.mul_apply, Fintype.prod_sum]
   calc _ = ∑ τ : TorusVertex width height → Fin 4 → Fin 2,
         ∑ hb : TorusVertex width height → Fin 2, ∑ vb : TorusVertex width height → Fin 2,
@@ -463,6 +461,25 @@ theorem stateCoeff_akltPEPS (σ : TorusVertex width height → Fin 16) :
           obtain ⟨v, hv⟩ := Function.ne_iff.mp hhb
           exact Finset.sum_eq_zero fun vb _ => Finset.prod_eq_zero (Finset.mem_univ v)
             (by rw [one_apply_ne (Ne.symm hv)]; ring)
+
+variable [Fact (2 < width)] [Fact (2 < height)]
+
+/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2432–2436.
+The AKLT PEPS is obtained by placing singlets on the edges and applying
+$\Pi_{\mathrm{sym}}$ at every site: its coefficient at `σ` is the sum over spin-1/2 labels
+`τ v` of the four legs of every site of
+$\prod_v(\Pi_{\mathrm{sym}})_{\sigma_v,\tau_v}\,Y_{\tau_{v+e_1,3},\tau_{v,1}}\,
+Y_{\tau_{v+e_2,2},\tau_{v,0}}$, the factor $Y_{b,a}$ being the coefficient of
+$\lvert a\rangle\lvert b\rangle$ in the singlet $\lvert01\rangle-\lvert10\rangle$ on the edge from
+`v` to its right or upper neighbour. Stated for width and height at least three (the
+module's scope restriction on the torus size). -/
+theorem stateCoeff_akltPEPS (σ : TorusVertex width height → Fin 16) :
+    stateCoeff (akltPEPS width height) σ =
+      ∑ τ : TorusVertex width height → Fin 4 → Fin 2,
+        (∏ v, symProjector (finFunctionFinEquiv.symm (σ v)) (τ v)) *
+          ∏ v, (singletY (τ (v.1 + 1, v.2) 3) (τ v 1) *
+            singletY (τ (v.1, v.2 + 1) 2) (τ v 0)) := by
+  rw [akltPEPS, stateCoeff_torusSiteTensor, sum_prod_akltSiteTensor]
 
 end PEPS
 end TNLean

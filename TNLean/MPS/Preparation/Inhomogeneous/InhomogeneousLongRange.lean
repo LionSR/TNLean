@@ -19,14 +19,11 @@ construction to inhomogeneous long-range correlated states. The explicit input u
 `Ω' = ∑ j, α j • pairFamilyVector (ω j)`, with orthonormal pairs `ω j k` at each window `k`.
 Both the pairs and the tensors of the chain may vary along the ring. Isometric extensions
 of the blocked polar factors implement this input without an injectivity assumption and
-preserve its overlap with the normalized positive-part state exactly.
+preserve its overlap with the normalized positive-part state exactly. Here the blocks are long;
+`MergedBlocks` lowers their length to `2 ⌈log_d D⌉`.
 
-**Scope restriction (specified coherent-pair approximation):** the result assumes the
-orthonormal pairs explicitly and bounds depth by the largest block length. An explicit
-intrinsic sector-mixing class and local finite-window criterion discharging these hypotheses
-are established in `InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow`; the
-source's concluding remark does not itself state a formal definition of that class.
-See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+The approximation hypothesis on sequences of chains, and the resulting preparation theorem, are
+in `InhomogeneousLongRangeRate`. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
 
 @[expose] public section
@@ -105,7 +102,7 @@ private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : �
             IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
               (fun s => blockMatVector X hN (∑ j, α j • pairFamilyVector (ω j)) s) := by
   classical
-  obtain ⟨Cb, hCb⟩ := exists_blockUnitary_isometricExtension_of_encoding
+  obtain ⟨Cb, hCb⟩ := exists_blockUnitary_isometricExtension
     (NeZero.pos d) (by omega) hdig hD
   have : NeZero (r₁ + r₁) := ⟨by omega⟩
   obtain ⟨Kw, hKw⟩ : ∃ Kw, ∀ X : Matrix (Cfg d (r₁ + r₁)) (Cfg d (r₁ + r₁)) ℂ,
@@ -117,7 +114,7 @@ private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : �
   have hr : ∀ k, r₁ + r₁ ≤ ℓ k := fun k => by have := hℓ k; omega
   have hL1 : 1 ≤ L := by have := hℓ 0; have := hL 0; omega
   choose U X hUpp hX hXE hUX using fun k =>
-    hCb (ℓ k) (hℓ k) fun i => A (blockSite hN k i)
+    hCb (ℓ k) (by have := hr k; omega) fun i => A (blockSite hN k i)
   refine ⟨X, hX, hXE, fun ω hω α hα => ?_⟩
   choose W hWu hW using fun k => exists_pairFamilyUnitary hdig hdig₀
     (fun j => ω j k) (hω k)
@@ -156,14 +153,14 @@ private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : �
   exact ⟨Cg * L, Cb * L + Kw, by nlinarith only [hL1], v, hconv⟩
 
 /-- Preparation of a coherent sum of site-dependent pair products followed by the blocked
-isometries of an arbitrary inhomogeneous chain. For `d ≥ 2`, `D ≥ 1` and `b` labels, the
-constants depend only on `d`, `D`, `b`. There is no injectivity assumption. The isometries
-are chosen before the pairs and amplitudes, and the normalized overlap is preserved exactly.
+isometries of an arbitrary inhomogeneous chain, on long blocks. For `d ≥ 2`, `D ≥ 1` and `b`
+labels, the constants depend only on `d`, `D`, `b`. There is no injectivity assumption. The
+isometries are chosen before the pairs and amplitudes. The bound `L₀` is removed by merging
+blocks in `MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange`.
 
 Source: arXiv:2307.01696, eq. (19) and the concluding inhomogeneous remark in "Long-range
-MPS using measurements". The input assumption is explicit; the theorem does not assert
-an accuracy-dependent scale or the existence of such approximating pairs. -/
-theorem exists_isOneRoundConversion_inhomogeneousLongRange
+MPS using measurements". -/
+theorem exists_isOneRoundConversion_inhomogeneousLongRange_of_long_blocks
     (d D b : ℕ) (hd : 2 ≤ d) (hD : 0 < D) :
     ∃ C L₀ : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N]
       (hN : ∑ k, ℓ k = N) (A : MPSChainTensor (Fin d) (Fin D) N) (L : ℕ),
@@ -175,14 +172,9 @@ theorem exists_isOneRoundConversion_inhomogeneousLongRange
         ∀ (ω : Fin b → Fin M → Fin D × Fin D → ℂ),
           (∀ k j j', ∑ p, star (ω j k p) * ω j' k p = if j = j' then 1 else 0) →
           ∀ α : Fin b → ℂ, ∑ j, star (α j) * α j = 1 →
-          (∃ T₁ T₂, T₁ + T₂ ≤ C * L ∧ ∃ v : Fin N → Fin d → ℂ,
+          ∃ T₁ T₂, T₁ + T₂ ≤ C * L ∧ ∃ v : Fin N → Fin d → ℂ,
             IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
-              (fun s => blockMatVector X hN (∑ j, α j • pairFamilyVector (ω j)) s)) ∧
-          ‖blockMatVector X hN (∑ j, α j • pairFamilyVector (ω j))‖ = 1 ∧
-          ⟪blockMatVector X hN (∑ j, α j • pairFamilyVector (ω j)),
-              (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ =
-            ⟪∑ j, α j • pairFamilyVector (ω j),
-              (‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN⟫_ℂ := by
+              (fun s => blockMatVector X hN (∑ j, α j • pairFamilyVector (ω j)) s) := by
   classical
   have : NeZero d := ⟨by omega⟩
   let r₁ := b + D + 2
@@ -194,10 +186,6 @@ theorem exists_isOneRoundConversion_inhomogeneousLongRange
     Function.Embedding.nonempty_of_card_le (by simp; omega)
   obtain ⟨C, hC⟩ := exists_inhomogeneousLongRange_of_encoding
     (by dsimp [r₁]; omega) dig.injective dig₀.injective hD
-  refine ⟨C, 3 * r₁, fun {M} _ ℓ N _ hN A L hℓ hL => ?_⟩
-  obtain ⟨X, hX, hXE, hprep⟩ := hC ℓ hN A L hℓ hL
-  refine ⟨X, hX, hXE, fun ω hω α hα => ⟨hprep ω hω α hα, ?_,
-    inner_blockMatVector_normalizedChainState A hN hX hXE _⟩⟩
-  rw [norm_blockMatVector hN hX, norm_sum_pairFamilyVector ω hω α hα]
+  exact ⟨C, 3 * r₁, hC⟩
 
 end MPSPreparation
