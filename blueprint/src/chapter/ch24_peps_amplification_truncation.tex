@@ -6,11 +6,10 @@
 
 \section{Truncating the retained constraint product}
 
-The local constraint products lemma of \cite[Section~10]{OpenAI2026AreaLaw}
-has two estimates: this section bounds the expected error of replacing
-each retained factor by its radius-$r$ local version, and
-Section~\ref{sec:al_channel_word_omission} removes distant events and
-combines the two.
+This section proves the first estimate of the local constraint products lemma of
+\cite[Section~10]{OpenAI2026AreaLaw}, on replacing
+each retained factor by its radius-$r$ local version;
+Section~\ref{sec:al_channel_word_omission} proves the second.
 
 \begin{lemma}[Products of roots are contractions and telescope]
     \label{thm:al_contraction_word_telescope}
@@ -25,9 +24,8 @@ combines the two.
     $\|D_w-D_w'\|\le m\varepsilon$.
 \end{lemma}
 \begin{proof}\leanok
-    Each $(I-k_i)^{1/2}$ is a contraction, so $\|D_w\|\le1$; telescoping
-    $GX-G'X'=G(X-X')+(G-G')X'$ by induction on $m$ gives
-    $\|D_w-D_w'\|\le m\varepsilon$.
+    Each $(I-k_i)^{1/2}$ is a contraction, so $\|D_w\|\le1$. For the difference use
+    $GX-G'X'=G(X-X')+(G-G')X'$ and induction on $m$.
 \end{proof}
 
 \begin{lemma}[Expected truncation error on retained events]
@@ -50,9 +48,8 @@ combines the two.
 \begin{proof}\leanok
     By Lemma~\ref{thm:al_contraction_word_telescope},
     $\|D_{w_P}-D_{w_P}'\|\le2$ (giving integrability) and
-    $\|D_{w_P}-D_{w_P}'\|\le\varepsilon|w_P|$; since $w_P$ has the
-    Poisson-word law on $P$ with mean length $|P|t$, integrating yields
-    (\ref{eq:al_contraction_word_expected_truncation}).
+    $\|D_{w_P}-D_{w_P}'\|\le\varepsilon|w_P|$, and $w_P$ has the
+    Poisson-word law on $P$, with mean length $|P|t$.
 \end{proof}
 
 \begin{lemma}[Labels anchored near a set]
@@ -105,19 +102,14 @@ combines the two.
     $(I-k_i)^{1/2}$ and $(I-E_{i,r}k_i)^{1/2}$ over its retained events.
     Then every $L(w)$ is a contraction supported on $N_{2r}(S)$,
     $\|D_{\rm ret}-L\|$ is $\mu_t$-integrable, and
-    \begin{align}
-        \int\|D_{\rm ret}(w)-L(w)\|\,d\mu_t(w)
-        \le At\,|S|\,(1+r)^2e^{-\gamma r^\alpha}.
-        \label{eq:al_domain_product_truncation}
-    \end{align}
+    \[ \int\|D_{\rm ret}(w)-L(w)\|\,d\mu_t(w) \le At\,|S|\,(1+r)^2e^{-\gamma r^\alpha}. \]
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_contraction_word_expected_truncation,thm:al_retained_anchor_count,thm:al_truncated_product_support}
-    Since $\|(I-k_i)^{1/2}-(I-E_{i,r}k_i)^{1/2}\|\le\|k_i-E_{i,r}k_i\|^{1/2}
-        \le C^{1/2}e^{-cr^\alpha/2}$, combining
+    Here $\|(I-k_i)^{1/2}-(I-E_{i,r}k_i)^{1/2}\|\le\|k_i-E_{i,r}k_i\|^{1/2}
+        \le C^{1/2}e^{-cr^\alpha/2}$. Combine
     (\ref{eq:al_contraction_word_expected_truncation}) with
     Lemmas~\ref{thm:al_retained_anchor_count}
-    and~\ref{thm:al_truncated_product_support} gives
-    (\ref{eq:al_domain_product_truncation}) with $A=2\mu C^{1/2}$ and
+    and~\ref{thm:al_truncated_product_support}; $A=2\mu C^{1/2}$ and
     $\gamma=c/2$.
 \end{proof}

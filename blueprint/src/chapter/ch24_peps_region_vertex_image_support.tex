@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{A_u,A_v,A_w}{block, gray}
+    \tndeclare{x}{block, yellow, wide=5}
+\end{tntensors}
+
 \begin{definition}[One-site slices inside a region]%
     \label{def:peps_region_vertex_physical_slice}
     \lean{TNLean.PEPS.regionVertexPhysicalSlice}
@@ -17,18 +22,17 @@
     Every one-site slice at $v\in R$ of a vector in $\mathcal G_R$
     lies in the image of the site map $A_v$. Consequently a collection
     of parent regions covering every vertex enforces all one-site
-    image conditions. No injectivity or positive-bond hypothesis is
-    needed. This is a consequence of the finite contractions in
+    image conditions. This is a consequence of the finite contractions in
     \cite[Section IV.C.1]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand a regional vector as a sum over incident-edge
-    assignments, with a coefficient depending on the crossing labels.
-    For each assignment the selected site's coefficient vector is a
-    column of $A_v$ multiplied by the product of all other site
-    coefficients. Every summand belongs to the site image, hence so
-    does the slice. Apply this to a parent region containing each vertex.
+    With the other sites and the coefficient $x$ of the crossing labels
+    contracted, the slice is $A_v$ applied to a virtual vector. On a path of three vertices,
+    \begin{tnmath}
+        \[ \tn{ A_u : up=\sigma_u, down[heavy] & - & A_v : up, down[heavy] & - & A_w : up=\sigma_w, down[heavy] \\ x & & & & }\ \in\ \operatorname{im}A_v\,. \]
+    \end{tnmath}
+    Apply this to a parent region containing each vertex.
 \end{proof}
 
 \begin{lemma}[Exact virtual reconstruction for a covering parent family]%
@@ -45,10 +49,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The regional conditions imply the site-image conditions by the
-    preceding theorem. The product site inverse therefore reconstructs
-    each physical vector and sends its regional conditions to
-    the genuine virtual conditions. The product site map sends the
-    virtual conditions back to the physical conditions. Positivity
-    identifies the kernel of the parent sum with the common local space.
+    By Lemma~\ref{thm:peps_region_vertex_image_support} the regional
+    conditions imply the site-image conditions. The product site inverse
+    therefore reconstructs each physical vector and sends its regional
+    conditions to the virtual ones, and the product site map sends them
+    back. Positivity identifies the kernel of the parent sum with the
+    common local space.
 \end{proof}

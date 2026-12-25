@@ -1,11 +1,16 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndeclare{W_{v,g}}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Ordered coefficient of a shared-side insertion]%
     \label{def:peps_torus_shared_flux_ordered_element}
     \lean{TNLean.PEPS.torusSharedFluxOrderedElement}
     \leanok
     For a plaquette based at $v=(x,y)$, write $k_v(g)=g$ if the shared
     upward edge from $(x+1,y)$ to $(x+1,y+1)$ agrees with the native
-    endpoint order, and $k_v(g)=g^{-1}$ otherwise. Thus its directed
-    upward bond value is always $g$, including the vertical seam.
+    endpoint order, and $k_v(g)=g^{-1}$ otherwise, so that its directed
+    upward bond value is always $g$.
 \end{definition}
 
 \begin{lemma}[Opposite fluxes on adjacent plaquettes]%
@@ -19,14 +24,13 @@
     of the two plaquettes based at $(x,y)$ and $(x+1,y)$, and the identity
     on every other bond. Their counterclockwise holonomies are
     $(g,g^{-1})$. The ordered insertion is precisely $k_v(g)$ on the
-    derived middle chord of the translated six-site spanning tree.
-    These assertions hold at every position, including both seams.
+    middle chord of the translated six-site spanning tree.
+    This holds at every position, including both seams.
 \end{lemma}
 \begin{proof}\leanok
     The shared upward side of the left plaquette is the reversed left side
-    of the right plaquette, while the remaining bond values are identities.
-    Comparing the ordered coefficient with the translated middle chord
-    completes the identification.
+    of the right plaquette, and the remaining bond values are identities.
+    The ordered coefficient is that of the translated middle chord.
 \end{proof}
 
 \begin{lemma}[Coherent opposite-pair creation on six original spins]%
@@ -39,11 +43,11 @@
     action. For every position $v$ and class representative $g$, there is
     a unitary $W_{v,g}$ on the six original spins surrounding these two
     plaquettes such that, for every outgoing boundary column $\theta$,
-    \begin{align}
+    \[
         W_{v,g}\Psi_R(1,\theta)
         =\gamma_g\sum_{z\in G}\Psi_R(zgz^{-1},\theta),
         \qquad \gamma_g=(|G|\,|C_G(g)|)^{-1/2}.
-    \end{align}
+    \]
     In each summand the shared upward side has bond value $zgz^{-1}$ and
     every other internal bond has identity bond value. There is also a six-spin
     unitary whose complementary identity extension is globally unitary, with
@@ -51,19 +55,58 @@
     for every common exterior and crossing assignment. The unitary is
     chosen before all boundary and exterior data.
 
-    The summands have adjacent flux pairs
-    $(zgz^{-1},zg^{-1}z^{-1})$. This is the normalized regular finite-torus
+    The summands have adjacent flux pairs $(zgz^{-1},zg^{-1}z^{-1})$:
+    \begin{tnmath}
+        \[ W_{v,g}\ \tn[lattice, gap=1.6]{ R : region, blue, above \on (2,2)..(4,3) \\ \sites{5}{4} }
+            \;=\; \gamma_g\sum_{z\in G}\ \tn[lattice, gap=1.6]{ : face, orange \face (2,2)..(3,3) \\ : face, orange \face (3,2)..(4,3) \\ \sites{5}{4} \\ "$zgz^{-1}$" : red, above \on (3,3) \\ \wire (3,2)--(3,3) : red, heavy, > }\,. \]
+    \end{tnmath}
+    This is the normalized regular finite-torus
     creation operation of \cite[Theorem~6.17]{Schuch2010PEPS} for periods
     at least four and three. The restriction to finite tori is recorded in
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}\leanok
-    Applying the chosen-cycle creation theorem to the derived middle
-    chord with the ordered element $k_v(g)$, inversion commutes with
-    conjugation, so its coherent insertions are the directed insertions
-    displayed above. Because the centralizers of $g$ and $g^{-1}$ coincide,
-    the seam does not change $\gamma_g$, and the cut factorization proves
-    the global statement with the same common exterior operators.
+    Apply the chosen-cycle creation theorem to the middle
+    chord with the ordered element $k_v(g)$. Inversion commutes with
+    conjugation, so the insertions have directed values $zgz^{-1}$, and
+    the centralizers of $g$ and $g^{-1}$ coincide, so
+    the seam does not change $\gamma_g$. The cut factorization gives
+    the global statement.
+\end{proof}
+
+\begin{theorem}[Local operations create only class functions of the flux]%
+    \label{thm:peps_flux_superposition_charge}
+    \lean{TNLean.PEPS.fluxSuperposition_conj_eq_of_regionOperator,
+        TNLean.PEPS.IsGInjective.torusFluxPairSuperposition_conj_eq}
+    \leanok
+    \uses{thm:peps_torus_shared_flux_pair,thm:peps_regular_physical_flux_creation,def:peps_regular_region_coordinates}
+    Let the site tensors be $G$-injective for their regular actions. Let $R$ be a
+    region with at least one outgoing bond, with a spanning tree and an internal
+    bond $e$ outside the tree, and let $\Psi_R(h,\theta)$ be the contraction over
+    $R$ with $h$ inserted on $e$ and outgoing labels $\theta$. Suppose that an
+    operator $W$ on the spins in $R$ and a function $c:G\to\C$ satisfy
+    \begin{align}
+        W\Psi_R(1,\theta)=\sum_{h\in G}c(h)\,\Psi_R(h,\theta)
+        \qquad\text{for all }\theta .
+    \end{align}
+    Then $c(xhx^{-1})=c(h)$ for all $x,h\in G$. In particular, on a torus with
+    periods at least four and three, an operator on the six spins around two
+    adjacent plaquettes creates from the state without fluxes only combinations
+    of the equal-weight superpositions of the pairs
+    $(zgz^{-1},zg^{-1}z^{-1})$, as stated in the footnote to
+    \cite[Theorem~6.17]{Schuch2010PEPS}.
+\end{theorem}
+\begin{proof}\leanok
+    A common left translation of the outgoing labels gives
+    $\Psi_R(h,x\theta)=\Psi_R(x^{-1}hx,\theta)$, and hence
+    $\Psi_R(1,x\theta)=\Psi_R(1,\theta)$. Comparing the hypothesis at $x\theta$ and
+    at $\theta$ gives
+    $\sum_h c(h)\Psi_R(x^{-1}hx,\theta)=\sum_h c(h)\Psi_R(h,\theta)$. For fixed
+    $\theta$ the vectors $\Psi_R(h,\theta)$ are linearly independent: in the tree
+    coordinates the label of an outgoing bond determines the common translation,
+    and the label of $e$ then determines $h$. On the torus the directed insertion
+    is $h$ or $h^{-1}$ in the endpoint order, and inversion commutes with
+    conjugation.
 \end{proof}
 
 \begin{theorem}[Local operations create only class functions of the flux]%

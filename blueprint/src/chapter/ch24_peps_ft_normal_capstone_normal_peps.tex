@@ -1,11 +1,10 @@
 For a normal PEPS, the tensors become injective after blocking around every edge,
 and each site separates two injective regions whose complements are also injective.
-With union closure in hand, these hypotheses yield the Fundamental
-Theorem for normal PEPS (Theorem~\ref{thm:fundamentalTheorem_normalPEPS})
+This gives the Fundamental Theorem for normal PEPS (Theorem~\ref{thm:fundamentalTheorem_normalPEPS})
 \cite[Section~4]{Molnar2018NormalPEPS}, with gauges unique up to a scalar on
 each edge (Lemma~\ref{thm:fundamentalTheorem_normalPEPS_gauge_unique}).
-The source states it for blockings around every edge of a graph, without
-further conditions. Two conditions are needed. The graph must be connected,
+
+Two conditions are needed that the source does not state. The graph must be connected,
 because edge gauges can balance scalars only within one component
 (Lemma~\ref{lem:normalPEPS_disconnected_counterexample}). In the blocking around
 an edge, this edge must be the whole bond between the first two blocks
@@ -15,9 +14,14 @@ Without connectedness the theorem holds with a scalar at each vertex
 For translation-invariant tensors on the torus the gauges can be chosen
 translation invariant, as the source remarks
 (Lemma~\ref{thm:peps_arc_window_covariant_gauge_existence}).
-Corollaries specialize the result to closed chains, translation-invariant matrix
-product states, and the square lattice.
 
+\begin{tntensors}
+    \tndeclare{A_v}{node, gray}
+    \tndeclare{B_v}{node, blue}
+    \tndeclare{U}{matrix, green}
+    \tndeclare{X,M}{matrix, red}
+    \tndeclare{A}{peps, gray}
+\end{tntensors}
 \begin{theorem}[Fundamental Theorem for normal PEPS with vertex scalars]
     \label{thm:fundamentalTheorem_normalPEPS_with_vertex_scalars}
     \lean{TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars,TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars_gauge_unique}
@@ -161,7 +165,13 @@ product states, and the square lattice.
     the edge $01$ to the edge $12$. A third pair lies on the edge $23$. In the
     first tensor the first qubit of vertex $0$ uses the path through $1$ and the
     second the edge $02$. In the second tensor the two paths are exchanged at
-    both ends, so the state is the same.
+    both ends, so the state is the same. With the first qubit $x$ and the second qubit $y$ of vertex~$0$, the two tensors are
+    \begin{tnmath}
+        \[ \tn[let={a=(0,0), b=(1.5,1.2), c=(3,0), d=(4.5,0)}]{ 0 : node, gray, name=a \at a \\ 1 : node, gray, name=b \at b \\ 2 : node, gray, name=c \at c \\ 3 : node, gray, name=d \at d \\
+            x \wire a, b : red, heavy, above \\ \wire b, c : red, heavy \\ y \wire a, c : blue, heavy, below \\ \wire c, d }
+            \qquad\qquad \tn[let={a=(0,0), b=(1.5,1.2), c=(3,0), d=(4.5,0)}]{ 0 : node, gray, name=a \at a \\ 1 : node, gray, name=b \at b \\ 2 : node, gray, name=c \at c \\ 3 : node, gray, name=d \at d \\
+            y \wire a, b : blue, heavy, above \\ \wire b, c : blue, heavy \\ x \wire a, c : red, heavy, below \\ \wire c, d } \]
+    \end{tnmath}
 
     The regions $\{0\}$, $\{2\}$, $\{3\}$, $\{0,1\}$ and $\{1,2\}$ are injective,
     since the physical indices determine the labels on the boundary, and unions
@@ -171,14 +181,11 @@ product states, and the square lattice.
     use $\{3\}\subset\{0,3\}$, $\{0\}\subset\{0,1\}$, $\{3\}\subset\{2,3\}$ and
     $\{0\}\subset\{0,3\}$.
 
-    A gauge equivalence would give at vertex $0$
-    \begin{align}
-        X_{xx'}Y_{yy'} & =\delta_{x'y}\delta_{y'x},
-        \notag
-    \end{align}
-    where $X$ and $Y$ are the gauges on $01$ and $02$. The right side is the
-    exchange of two qubits, which is not a product: $X_{01}Y_{10}=1$ and
-    $X_{00}Y_{00}=1$, but $X_{01}Y_{00}=0$.
+    A gauge equivalence with gauges $X$ on $01$ and $Y$ on $02$ would give at vertex $0$
+    \begin{tnmath}
+        \[ \tn{ X : gate, up=x, down=x' & Y : gate, red, up=y, down=y' } = \tn{ \times }\,, \]
+    \end{tnmath}
+    so that $X_{01}Y_{10}=1$ and $X_{00}Y_{00}=1$, but $X_{01}Y_{00}=0$, which is impossible.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the normal-PEPS gauges up to a constant]%
@@ -218,8 +225,11 @@ product states, and the square lattice.
 
     \uses{def:peps_tensor}
     For a tensor $A$ on a finite simple graph with vertex set $V$ and a
-    matrix $U\in\MN{d}$, define $B=U\cdot A$ by keeping all bond spaces
-    and setting $B_v(\eta,\sigma)=\sum_\tau U_{\sigma\tau}A_v(\eta,\tau)$.
+    matrix $U\in\MN{d}$, the tensor $B=U\cdot A$ has the same bond spaces and
+    \begin{tnmath}
+        \[ \tn{ B_v : (0,1)=\sigma, (195:1.2)=\eta_1, (235:1.2)=\eta_2, (345:1.2)=\eta_n \\ "$\cdots$" \at (1.2,.1) }
+            = \tn{ A_v : (0,2.6)=\sigma, (195:1.2)=\eta_1, (235:1.2)=\eta_2, (345:1.2)=\eta_n \\ "$\cdots$" \at (1.2,.1) \\ U \at A_v.(0,2.6) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[State of a physical tensor action]%
@@ -230,14 +240,10 @@ product states, and the square lattice.
     \uses{def:peps_physical_tensor_action,def:peps_dependent_physical_product,def:peps_stateCoeff}
     For a tensor $A$ on a finite simple graph with vertex set $V$ and
     $U\in\MN{d}$, the tensor $B=U\cdot A$ has state
-    \begin{align}
-        \Coeff_B=U^{\otimes V}\Coeff_A.
-    \end{align}
+    $\Coeff_B=U^{\otimes V}\Coeff_A$.
 \end{lemma}
 \begin{proof}\leanok
-    Expand the local matrix products in the contraction and exchange the
-    finite sums. The product of the physical coefficients is
-    $\prod_vU_{\sigma_v\tau_v}$, giving the stated product action.
+    Contract the bonds first and the physical legs of the matrices $U$ afterwards.
 \end{proof}
 
 \begin{lemma}[Covariant tensors give a symmetric state]
@@ -255,7 +261,10 @@ product states, and the square lattice.
 \begin{proof}\leanok
     \uses{thm:peps_state_physical_tensor_action,thm:GaugeEquiv_sameState}
     By Lemma~\ref{thm:peps_state_physical_tensor_action}, the state $U^{\otimes V}\ket\psi$ is that of the
-    transformed tensors, and the matrices on the bonds cancel in the contraction.
+    transformed tensors, and on every bond $e=\{v,w\}$ the two matrices cancel:
+    \begin{tnmath}
+        \[ \tn{ A_v : left*2, right & M_{v,e} & M_{w,e} & A_w : node, gray, left, right*2 } = \tn{ A_v : left*2, right & A_w : node, gray, left, right*2 }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Regional injectivity from the state and bond dimensions]%
@@ -279,14 +288,8 @@ product states, and the square lattice.
          & =\operatorname{span}\{\psi^\tau_{A,R}\}_\tau.
         \notag
     \end{align}
-    Since $A$ and $B$ have the same state, Lemma~\ref{thm:peps_region_partial_state_same_state}
-    gives
-    \begin{align}
-        \psi^\tau_{A,R}
-         & =\psi^\tau_{B,R}
-        \notag
-    \end{align}
-    for every complement configuration $\tau$. Splitting the contraction of
+    Since $A$ and $B$ have the same state, $\psi^\tau_{A,R}=\psi^\tau_{B,R}$
+    for every complement configuration $\tau$ (Lemma~\ref{thm:peps_region_partial_state_same_state}). Splitting the contraction of
     $B$ along the boundary of $R$ writes each $\psi^\tau_{B,R}$ as a linear
     combination of the blocked vectors of $B$, because every bond dimension
     is positive. Hence
@@ -297,9 +300,8 @@ product states, and the square lattice.
         \notag
     \end{align}
     Thus $\dim\operatorname{ran}F_{B,R}\ge
-        \dim\operatorname{ran}F_{A,R}=\dim\operatorname{dom}F_{B,R}$.
-    The two domains have the same dimension because their bond dimensions
-    agree. Consequently the columns of $F_{B,R}$ are linearly independent.
+        \dim\operatorname{ran}F_{A,R}=\dim\operatorname{dom}F_{B,R}$, since the bond dimensions
+    agree, and the columns of $F_{B,R}$ are linearly independent.
 \end{proof}
 
 \begin{definition}[Inherited normal pair blockings]%
@@ -337,7 +339,12 @@ product states, and the square lattice.
     two regions. If $U\in\MN{d}$ satisfies
     $U^{\otimes V}\Coeff_A=\Coeff_A$, then there is an invertible matrix
     $X_e$ on every edge such that $(U\cdot A)_v=\operatorname{Gauge}_X(A)_v$
-    at every vertex.
+    at every vertex. With $M_{v,e}$ the matrix by which the gauge $X_e$ acts at the endpoint~$v$ of~$e$,
+    \begin{tnmath}
+        \[ \tn{ A_v : (0,2.6)=\sigma, (195:1.2)=\eta_1, (235:1.2)=\eta_2, (345:1.2)=\eta_n \\ "$\cdots$" \at (1.2,.1) \\ U \at A_v.(0,2.6) }
+            = \tn{ A_v : (0,1)=\sigma, (190:3.2)=\eta_1, (235:3.2)=\eta_2, (350:3.2)=\eta_n \\ "$\cdots$" \at (1.4,-.2)
+            \\ M_{v,e_1} \at A_v.(190:3.2) \\ M_{v,e_2} \at A_v.(235:3.2) \\ M_{v,e_n} \at A_v.(350:3.2) } \]
+    \end{tnmath}
     This gives the virtual-gauge conclusion of the global-symmetry
     application in~\cite[lines~1696--1713]{Molnar2018NormalPEPS}.
     Connectivity is needed to absorb the component scalars, as recorded
@@ -379,9 +386,7 @@ product states, and the square lattice.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_endpoint_gauge_mul}
-    Expand both gauge actions and exchange the finite sums. On each
-    incident leg the resulting matrix is
-    $M_{v,e}(Y)M_{v,e}(X)=M_{v,e}(YX)$.
+    On each incident leg the matrix is $M_{v,e}(Y)M_{v,e}(X)=M_{v,e}(YX)$.
 \end{proof}
 
 \begin{lemma}[Composition of physical tensor actions]%
@@ -394,8 +399,7 @@ product states, and the square lattice.
     $(U\cdot(W\cdot A))_v=((UW)\cdot A)_v$.
 \end{lemma}
 \begin{proof}\leanok
-    Exchange the finite sums over the two physical indices and use
-    $(UW)_{\sigma\kappa}=\sum_\tau U_{\sigma\tau}W_{\tau\kappa}$.
+    On the physical leg stand first $W$ and then $U$, together $UW$.
 \end{proof}
 
 \begin{lemma}[Physical and virtual tensor actions commute]%
@@ -408,17 +412,11 @@ product states, and the square lattice.
     the vertex tensors satisfy $(U\cdot A^X)_v=(U\cdot A)^X_v$.
 \end{lemma}
 \begin{proof}\leanok
-    Write $M_{v,e}=M_{v,e}(X)$ and let $\eta,\eta'$ range over the
-    virtual indices of the legs incident to $v$. Exchanging the sums gives
-    \begin{align}
-        (U\cdot A^X)_v(\eta,\sigma)
-         & =\sum_\tau U_{\sigma\tau}\sum_{\eta'}
-        \Bigl(\prod_{e\ni v}(M_{v,e})_{\eta_e\eta'_e}\Bigr)
-        A_v(\eta',\tau)\notag                                               \\
-         & =\sum_{\eta'}\Bigl(\prod_{e\ni v}(M_{v,e})_{\eta_e\eta'_e}\Bigr)
-        \sum_\tau U_{\sigma\tau}A_v(\eta',\tau)
-        =(U\cdot A)^X_v(\eta,\sigma).\notag
-    \end{align}
+    Write $M_{v,e}=M_{v,e}(X)$. The two actions are on different legs of $A_v$, so that both sides are
+    \begin{tnmath}
+        \[ \tn{ A_v : (0,2.6)=\sigma, (190:3.2)=\eta_1, (235:3.2)=\eta_2, (350:3.2)=\eta_n \\ "$\cdots$" \at (1.4,-.2) \\ U \at A_v.(0,2.6)
+            \\ M_{v,e_1} \at A_v.(190:3.2) \\ M_{v,e_2} \at A_v.(235:3.2) \\ M_{v,e_n} \at A_v.(350:3.2) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Projective bond representations of a normal symmetry group]%

@@ -1,3 +1,18 @@
+\begin{tntensors}
+    \tndeclare{K,\widetilde M}{mpo, gray}
+    \tndeclare{\mathcal K_j}{mpo, blue, bond[blue]}
+    \tndeclare{K_{j'}^{-1}}{mps, down, blue, bond[blue]}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{X_{j,q},X_{j',q}}{matrix, red, taper-right, right[blue], label[scale=.8]}
+    \tndeclare{X_{j,q}^{-1},X_{j',q}^{-1}}{matrix, red, taper-left, left[blue], label[scale=.8]}
+    \tndeclare{U}{gate, violet, taper-up, up[blue]}                % from the physical space onto the retained sectors
+    \tndeclare{U^\dagger}{gate, violet, taper-down, down[blue]}
+    \tndeclare{B,M_\alpha}{mpo, blue, physical[blue]}
+    \tndeclare{\mu_\alpha}{gate, orange, physical[orange]}
+    \tndeclare{W_{\alpha,k}}{gate, violet, taper-down, down[blue], label[scale=.8]} % from one sector into the physical space
+    \tndeclare{W_{\alpha,k}^\dagger}{gate, violet, taper-up, up[blue], label[scale=.8]}
+\end{tntensors}
+
 \section{Horizontal and Vertical Canonical Forms}
 
 % Source-numbering note: arXiv:1606.00608 uses one theorem counter for
@@ -5,43 +20,17 @@
 % The three examples after Theorem 4.9 are numbered 4.10--4.12; hence
 % `Prop:IV.12` is Proposition 4.13 in the arXiv source.
 
-\begin{figure}[ht]
-    \centering
-    $K=X\left(\bigoplus_j\mathcal K_j\right)X^{-1}$
-    \begin{center}
-        % K = X ( bigoplus_j K_j ) X^{-1}  [CPSV16 eq. (CFK), lines 1660-1665]:
-        % the horizontal canonical form of the doubled tensor K as a gauge
-        % conjugation of the block direct sum of basis tensors.  Ink to
-        % indices: each side exposes one virtual index at each end, an up
-        % ket leg and a down bra leg (the paper draws the bra leg
-        % dashed-up); the gauge capsules X and X^{-1} are matrices riding
-        % the virtual wire and carry no physical leg, and the wires between
-        % the capsules and the middle tensor are the contracted virtual
-        % indices of the paper's chain.  The paper's block-index lines j
-        % and q become the direct sum written in the middle label: the
-        % weights mu_j are absorbed into the basis tensors, which depend on
-        % the block index j only, while the gauge blocks X_{j,q} depend on
-        % both indices.  Both sides carry the same boundary signature
-        % (virtual-west=1 | virtual-east=1 | physical-up=1 | physical-down=1).
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-            \tn[ports={90:physical, 270:physical}]{K}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-            \tn[skin=ring]{X} & \tn[ports={90:physical, 270:physical}]{\bigoplus_j\mathcal K_j} &
-            \tn[skin=ring]{X^{-1}}
-        \end{tenkz}
-    \end{center}
-    \caption{Horizontal canonical form of the doubled tensor: the gauge $X$,
-        the direct sum of basis tensors $\mathcal K_j$ carrying the ket and bra
-        indices, and $X^{-1}$. In the specialized simple-biCF/ZCL display of
-        \cite[Appendix~C.2, lines~1660--1665]{Cirac2016MPDO_arXiv}, the weights
-        $\mu_j$ are independent of the copy index and absorbed into the basis
-        tensors, so the basis tensors depend only on the block index $j$ while
-        the gauge factors $X_{j,q}$ depend on both block indices.}
-    \label{fig:mpdo_horizontal_canonical_form}
-\end{figure}
+In the horizontal direction the canonical form of the doubled tensor $K$, with the
+ket index above and the bra index below, is
+\begin{tnmath}
+    \[ \tn{ K } = \tn{ X & \bigoplus_j\mathcal K_j : mpo, blue & X^{-1} } \]
+\end{tnmath}
+with a gauge transformation $X$ and the basis tensors
+$\mathcal K_j$. In the specialized simple-biCF/ZCL display of
+\cite[Appendix~C.2, lines~1660--1665]{Cirac2016MPDO_arXiv}, the weights
+$\mu_j$ are independent of the copy index and absorbed into the basis tensors,
+so the basis tensors depend only on the block index $j$ while the gauge factors
+$X_{j,q}$ depend on both block indices.
 
 \begin{definition}[Vertically viewed tensor of an MPO]%
     \label{def:vertical_tensor_mpdo}
@@ -54,9 +43,14 @@
     vertically viewed tensor $\widetilde M$ has its letters indexed by the
     horizontal bond pair $(a,b)$, and each letter is the operator on the
     physical space with matrix elements
-    $(\widetilde M_{ab})_{ij}=M^{ij}_{ab}$.
-    Concatenating $\widetilde M$ vertically generates the matrix product
-    vectors of the vertical direction.
+    \begin{tnmath}
+        \[ (\widetilde M_{ab})_{ij} = M^{ij}_{ab} = \tn{ \widetilde M : left=a, right=b, up=i, down=j }. \]
+    \end{tnmath}
+    The matrix product vectors of the vertical direction are
+    \begin{tnmath}
+        \[ \tr\bigl(\widetilde M_{a_1b_1}\cdots\widetilde M_{a_Nb_N}\bigr)
+            = \tn[trace=y]{ \widetilde M : left=a_1, right=b_1 \\ \vdots \\ \widetilde M : left=a_N, right=b_N }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Vertical canonical form for an MPO]\label{def:vertical_cf_mpdo}
@@ -72,37 +66,21 @@
     with $r_\alpha\geq1$,
     and a matrix $U$ from the physical space onto the retained nonzero sector
     space such that
-    \begin{align}
-        U\widetilde MU^\dagger
-         & =B,
-        \notag                                           \\
-        \widetilde M
-         & =U^\dagger B U,
-        \notag                                           \\
-        B
-         & =\bigoplus_\alpha \mu_\alpha\otimes M_\alpha.
-        \label{eq:mpdo_vertical_cf}
-    \end{align}
-    In the rectangular orientation of
-    \cite[Proposition~4.13, lines~1863--1870]{Cirac2016MPDO_arXiv},
-    $UU^\dagger=I$ on the retained space, while
-    $U^\dagger U$ is its support projection in the original physical space.
-    The reconstruction identity says that every letter of $\widetilde M$ is
-    supported on this projection, so the discarded orthogonal complement and
-    the off-diagonal corners vanish.
-    Because the general canonical-form construction of
-    \cite[lines~214--225]{Cirac2016MPDO_arXiv} explicitly permits the sum of the
-    nonzero block dimensions to be strictly smaller than the original dimension,
-    the orthogonal complement may be a zero sector.
-    Since each $\mu_\alpha$ is diagonal, the summand
-    $\mu_\alpha\otimes M_\alpha$ is the direct sum
+    \begin{tnmath}
+        \[ \tn{ U \\ \widetilde M \\ U^\dagger } = \tn{ B } = \bigoplus_\alpha\,\tn{ \mu_\alpha } \otimes \tn{ M_\alpha }
+            \qquad\qquad \tn{ \widetilde M } = \tn{ U^\dagger \\ B \\ U }
+            \qquad\qquad \tn{ U \\ U^\dagger } = \tn{ | : blue } \]
+    \end{tnmath}
+    in the rectangular orientation of
+    \cite[Proposition~4.13, lines~1863--1870]{Cirac2016MPDO_arXiv}. So
+    $U^\dagger U$ is a projection that supports every letter of $\widetilde M$, and on its
+    complement $\widetilde M$ is zero, as
+    \cite[lines~214--225]{Cirac2016MPDO_arXiv} permits.
+    Each $\mu_\alpha\otimes M_\alpha$ is the direct sum
     $\bigoplus_{k=0}^{r_\alpha-1}\omega_{\alpha,k}M_\alpha$ of weighted copies
-    of $M_\alpha$, so the right-hand side is a block-diagonal tensor over the
-    pairs $(\alpha,k)$ in which the multiplicities $r_\alpha$ and the diagonal
-    entries $\omega_{\alpha,k}$ stay explicit; the coefficients
-    $m_\alpha=\tr(\mu_\alpha)=\sum_{k=0}^{r_\alpha-1}\omega_{\alpha,k}$
-    appearing in the renormalization fixed-point characterization are
-    recovered from them. These data are called a \emph{vertical canonical
+    of $M_\alpha$. The coefficients of the renormalization fixed-point characterization are
+    $m_\alpha=\tr(\mu_\alpha)=\sum_{k=0}^{r_\alpha-1}\omega_{\alpha,k}$. These data are called a
+    \emph{vertical canonical
         decomposition} of $M$.
 \end{definition}
 
@@ -133,22 +111,24 @@
               and a scalar, positive numbers $\omega_{\alpha,k}$ and
               isometries $W_{\alpha,k}$ into the physical space with pairwise
               orthogonal ranges such that
-              \begin{align}
-                  \widetilde M
-                   & =\sum_{\alpha,k}W_{\alpha,k}\,
-                  \omega_{\alpha,k}M_\alpha\,W_{\alpha,k}^\dagger.
-                  \label{eq:mpdo_vertical_sectors}
-              \end{align}
+              \begin{tnmath}
+                  \begin{equation}
+                      \tn{ \widetilde M } = \sum_{\alpha,k}\omega_{\alpha,k}\;\tn{ W_{\alpha,k} \\ M_\alpha \\ W_{\alpha,k}^\dagger }.
+                      \label{eq:mpdo_vertical_sectors}
+                  \end{equation}
+              \end{tnmath}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cf_bnt_is_bnt_split}
     The first assertion is a multiplication by $U$ and $U^\dagger$. For the
-    second one, $U^\dagger U$ in the middle of a product of letters is
-    removed by the reconstruction identity, so that the trace of a nonempty
-    word of $\widetilde M$ is that of the corresponding word of $B$, which is
-    block diagonal. For the third one, $W_{\alpha,k}^\dagger$ is the block of
-    rows of $U$ belonging to $(\alpha,k)$: the identity $UU^\dagger=\Id$ is
+    second one,
+    \begin{tnmath}
+        \[ \tn{ \widetilde M \\ \widetilde M } = \tn{ U^\dagger \\ B \\ U \\ U^\dagger \\ B \\ U } = \tn{ U^\dagger \\ B \\ B \\ U } \]
+    \end{tnmath}
+    so that the trace of a nonempty word of $\widetilde M$ is that of the
+    corresponding word of $B$, which is block diagonal. For the third
+    one, $W_{\alpha,k}^\dagger$ is the block of rows of $U$ belonging to $(\alpha,k)$: the identity $UU^\dagger=\Id$ is
     the orthonormality of these blocks, and
     (\ref{eq:mpdo_vertical_sectors}) is the reconstruction identity. By
     Lemma~\ref{lem:cf_bnt_is_bnt_split} inequivalent normal tensors are a
@@ -156,173 +136,15 @@
     (\ref{eq:mpdo_vertical_vectors}) also of $\widetilde M$.
 \end{proof}
 
-\begin{figure}[ht]
-    \centering
-    % U \widetilde M U^dagger = bigoplus_alpha mu_alpha (x) M_alpha
-    % (arXiv:1606.00608, Proposition 4.13, eq. UMU and figure
-    % MPDO_UMU.png).  The physical isometry does not represent a plain
-    % Kronecker product: two copy-tensor junctions thread one shared
-    % multiplicity index through both mu_alpha and M_alpha.  Only
-    % M_alpha carries the open virtual legs.  Both sides have boundary
-    % signature
-    % (virtual-west=1 | virtual-east=1 | physical-up=3 |
-    % physical-down=3).
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op,op}, cols=3]
-        \tn[at=(1,1), skin=pill, wide=3, physical=up]{U}
-        \tn[at=(2,1), skin=box, wide=3, name=M]{\widetilde M}
-        \tn[at=(3,1), skin=pill, wide=3, physical=down]{U^\dagger}
-        \tnwire{open w}{M.180} \tnwire{M.0}{open e}
-    \end{tenkz}
-    $ = \bigoplus_\alpha $
-    {\tenkzkernel
-            \begin{tenkz}[rows={wire,wire}, cols=4, bonds=none]
-                \tn[at=(1,1), name=d1,
-                    ports={90:physical, 270:physical, 0:physical}]{}
-                \tn[at=(1,2), skin=box, name=mu,
-                    ports={180:physical, 0:physical}]{\mu_\alpha}
-                \tn[at=(1,3), name=d2,
-                    ports={90:physical, 270:physical, 180:physical}]{}
-                \tn[at={midway (1,3) and (2,3)}, name=d3,
-                    ports={90:physical, 270:physical, 0:physical}]{}
-                \tn[at=(2,4), skin=box, name=M,
-                    ports={180:virtual, 0:virtual, 90:physical, 270:physical,
-                            158:physical}]{M_\alpha}
-                \tnwire{d1.90}{open n}
-                \tnwire{d1.0}{mu.180}
-                \tnwire{d1.270}{open s}
-                \tnwire{d2.90}{open n}
-                \tnwire{mu.0}{d2.180}
-                \tnwire{d3.90}{d2.270}
-                \tnwire{d3.270}{open s}
-                \tnwire{d3.0}{M.158}
-            \end{tenkz}}
-    \caption{Vertical direct-sum form
-        $U\widetilde MU^\dagger=\bigoplus_\alpha\mu_\alpha\otimes M_\alpha$ of
-        \cite[Proposition~4.13, lines~1864--1870]{Cirac2016MPDO_arXiv}: after
-        the physical isometry $U$, each block factorizes as the positive
-        diagonal weight $\mu_\alpha$ on the multiplicity factor times the basis
-        tensor $M_\alpha$, and only $M_\alpha$ carries the virtual legs.}
-    \label{fig:mpdo_vertical_direct_sum}
-\end{figure}
-
 The inverse tensor of a block-injective canonical form satisfies
-\begin{align}
-    \sum_p(\mathcal K_j^p)_{\alpha,\beta}
-    (K^{-1,p}_{j'})_{\alpha',\beta'}
-     & =\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}\delta_{j,j'}.
-    \label{eq:mpdo_inverse_tensor}
-\end{align}
-Writing $K=X(\bigoplus_j\mathcal K_j)X^{-1}$ in this contraction places the
-gauges on the virtual legs of $K$ and identifies the block index of
-$\mathcal K_j$ with the label $j$:
-\begin{tenkzequation}
-    \tenkzkernel
-    % K^{-1}K in block-injective canonical form (arXiv:1606.00608,
-    % eq. biCFK, Appendix C.2 lines 1666--1670; MPDO_biCF.png is the
-    % ink specification).  In panel 1 the vertical contraction joins the
-    % physical input of K to the corresponding input of K^{-1}; the other
-    % physical/output index of K^{-1} remains open above.  Its primitive
-    % boundary signature is (virtual-west=2 | virtual-east=2 |
-    % physical-up=1 | physical-down=0).  The paper distinguishes both
-    % physical contractions by a dashed stroke; the kernel records the
-    % contraction's type without a second stroke, so the join is the
-    % ordinary bond.
-    \begin{tenkz}[rows={op,op}, cols=1, west=open, east=open]
-        \tn[skin=box, ports={90:physical}]{K^{-1}} \\
-        \tn[skin=box]{K}
-    \end{tenkz}
-    $ = $
-    % Panel 2 resolves each virtual boundary index into the tensor leg and
-    % the j- and q-rails used by the block decomposition.  X and X^{-1}
-    % tap both selector rails; the drawn tap descends to the j-dot and
-    % continues through it to the q-dot, which reads identically on a
-    % diagonal copy register.  K_j taps only the j-rail.  Thus the composite
-    % virtual boundaries of panel 1 appear here as four primitive virtual
-    % wires on each side (tensor, gauge, j, q); the open physical signature
-    % remains (physical-up=1 | physical-down=0).
-    \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none]
-        \tn[at=(1,1), skin=box, name=X,
-            ports={180:virtual, 0:virtual, 270:virtual}]{X}
-        \tn[at=(1,2), skin=box, name=K,
-            ports={180:virtual, 0:virtual, 90:physical,
-                    270:virtual}]{\mathcal K_j}
-        \tn[at=(1,3), skin=box, name=Xinv,
-            ports={180:virtual, 0:virtual, 270:virtual}]{X^{-1}}
-        \tn[at={1 n of (1,2)}, skin=box, name=Kinv,
-            ports={180:virtual, 0:virtual, 90:physical,
-                    270:physical}]{K^{-1}}
-        \tn[at=(2,1), name=jX,
-            ports={180:virtual, 0:virtual, 90:virtual, 270:virtual}]{}
-        \tn[at=(2,2), name=jK, ports={180:virtual, 0:virtual, 90:virtual}]{}
-        \tn[at=(2,3), name=jXinv,
-            ports={180:virtual, 0:virtual, 90:virtual, 270:virtual}]{}
-        \tn[at=(3,1), name=qX, ports={180:virtual, 0:virtual, 90:virtual}]{}
-        \tn[at=(3,3), name=qXinv,
-            ports={180:virtual, 0:virtual, 90:virtual}]{}
-        \tnwire{X.180}{open w}
-        \tnwire{X.0}{K.180}
-        \tnwire{K.0}{Xinv.180}
-        \tnwire{Xinv.0}{open e}
-        \tnwire{Kinv.90}{open n}
-        \tnwire{Kinv.270}{K.90}
-        \tnwire{X.270}{jX.90}
-        \tnwire{K.270}{jK.90}
-        \tnwire{Xinv.270}{jXinv.90}
-        \tnwire{jX.270}{qX.90}
-        \tnwire{jXinv.270}{qXinv.90}
-        \tnwire[name=jw]{jX.180}{open w}
-        \tnwire{jX.0}{jK.180}
-        \tnwire{jK.0}{jXinv.180}
-        \tnwire{jXinv.0}{open e}
-        \tnwire[name=qw]{qX.180}{open w}
-        \tnwire{qX.0}{qXinv.180}
-        \tnwire{qXinv.0}{open e}
-        \tnmark[form=label, label pos=w]{on jw 0.8}{$j$}
-        \tnmark[form=label, label pos=w]{on qw 0.8}{$q$}
-    \end{tenkz}
-    $ = $
-    % Panel 3 is the componentwise identity.  The inward virtual legs of X
-    % and X^{-1} are the two matrix-unit indices: each stands open as a
-    % raised stub facing the centre, the left one on X's east side and the
-    % right one on X^{-1}'s west side, where MPDO_biCF.png curls them into
-    % hooks.
-    % The vertical line is physical, not virtual: it is normal to the tensor
-    % rail, continues the north/output port of K^{-1}, and ends at the
-    % j-rail dot which records delta_{j,j'}.  The q-rail passes independently
-    % below.  The primitive boundary signature is (virtual-west=4 |
-    % virtual-east=4 | physical-up=1 | physical-down=0).
-    \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none]
-        \tn[at=(1,1), skin=box, name=X,
-            ports={180:virtual, 45:virtual, 270:virtual}]{X}
-        \tn[at=(1,3), skin=box, name=Xinv,
-            ports={135:virtual, 0:virtual, 270:virtual}]{X^{-1}}
-        \tn[at=(2,1), name=jX,
-            ports={180:virtual, 0:virtual, 90:virtual, 270:virtual}]{}
-        \tn[at=(2,2), name=delta,
-            ports={180:virtual, 0:virtual, 90:physical}]{}
-        \tn[at=(2,3), name=jXinv,
-            ports={180:virtual, 0:virtual, 90:virtual, 270:virtual}]{}
-        \tn[at=(3,1), name=qX, ports={180:virtual, 0:virtual, 90:virtual}]{}
-        \tn[at=(3,3), name=qXinv,
-            ports={180:virtual, 0:virtual, 90:virtual}]{}
-        \tnwire{X.180}{open w}
-        \tnwire{Xinv.0}{open e}
-        \tnwire{delta.90}{open n}
-        \tnwire{X.270}{jX.90}
-        \tnwire{Xinv.270}{jXinv.90}
-        \tnwire{jX.270}{qX.90}
-        \tnwire{jXinv.270}{qXinv.90}
-        \tnwire[name=jw]{jX.180}{open w}
-        \tnwire{jX.0}{delta.180}
-        \tnwire{delta.0}{jXinv.180}
-        \tnwire{jXinv.0}{open e}
-        \tnwire[name=qw]{qX.180}{open w}
-        \tnwire{qX.0}{qXinv.180}
-        \tnwire{qXinv.0}{open e}
-        \tnmark[form=label, label pos=w]{on jw 0.8}{$j$}
-        \tnmark[form=label, label pos=w]{on qw 0.8}{$q$}
-    \end{tenkz}
-\end{tenkzequation}
-As in \cite[Appendix~C.2, lines~1666--1670]{Cirac2016MPDO_arXiv}, this
-contraction yields the inverse identity $K^{-1}K=\bigoplus_j\Id_j$.
+\begin{tnmath}
+    \[ \tn{ K_{j'}^{-1} : left=\alpha', right=\beta' \\ \mathcal K_j : down=none, left=\alpha, right=\beta }
+        = \delta_{j,j'}\;\tn[bond[blue], left={\alpha',\alpha}, right={\beta',\beta}]{ ) & ( \\ & } \]
+\end{tnmath}
+with the doubled physical index as one leg. With the canonical form of $K$, summed over the blocks
+$j$ and their copies
+$q$, it gives $K^{-1}K=\bigoplus_j\Id_j$ \cite[Appendix~C.2, lines~1666--1670]{Cirac2016MPDO_arXiv}:
+\begin{tnmath}
+    \[ \tn{ K_{j'}^{-1} \\ K : down=none } = \sum_{j,q}\;\tn{ - & K_{j'}^{-1} & - \\ X_{j,q} & \mathcal K_j : down=none & X_{j,q}^{-1} }
+        = \sum_q\;\tn{ - : bond[blue] & ) : bond[blue] & ( : bond[blue] & - : bond[blue] \\ X_{j',q} & & & X_{j',q}^{-1} } \]
+\end{tnmath}

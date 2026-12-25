@@ -10,8 +10,7 @@ yields this bound from a tapering separation of $T$ from $E$. That
 proposition is proved in Theorem~\ref{thm:peps_angular_information_from_gap}.
 The bulk changes below are formulated for one slope and threshold; such a pair
 can be chosen uniformly from the original spectral gap, above any prescribed
-lower bounds. The successive frames and geometric conditions are
-required for Proposition~7.1.
+lower bounds.
 
 Distances are sup distances in the plane. The sites of the open square of side
 $L$ are placed at $\Lambda_L=\{1,\dots,L\}^2$, and the capped mark distance
@@ -78,11 +77,16 @@ Definition~\ref{def:peps_capped_mark_distance}.
     capped mark distances $\delta(x)=\min\{n,d_{\mathcal V}(x)\}$ of an edge operation and of the central birth are
     those of the two endpoints of the edge and of the four corners of the
     square.
+    For two marks (red), the distance of the points of $X$ from $\partial K$ grows with their distance from the marks:
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ : face, blue \face (1.2,0), (5,.6), (8.8,0), (5,-.6) \\ \wire (0,0), (5,1.2), (10,0), (5,-1.2), (0,0) \\ \wire (6,.2), (7.5,1.6) : red \\ : point, red, size=.45 \at (10*x,0) \for x=0..1 \\ : point, size=.35 \at p \for p={(6,.2),(7.5,1.6)} \\ : point, gray, size=.35 \at (6.6477,.8045) \\
+            x : text \at (5.8,.02) \\ y : text \at (7.75,1.6) \\ z : text \at (6.85,.52) \\ X : text \at (4,0) \\ K : text \at (2.4,.38) \\ E : text \at (1.5,1.2) \\ E : text \at (8.5,-1.1) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Translations preserve sup distances. For $x\in X$ and $y\in E$ on opposite sides of $K$ (\texttt{06-geometry.tex}, lines 418--426), the segment $[x,y]$ meets $\partial K$ at some $z$ with
-    $\operatorname{dist}_\infty(x,z)\le\operatorname{dist}_\infty(x,y)$. Both definitions of $\delta(x)$ equal $\min\{n,d_{\mathcal V}(x)\}$.
+    Translations preserve sup distances. For $x\in X$ and $y\in E$ the segment $[x,y]$ meets $\partial K$ at some $z$, as in the picture, and
+    $\operatorname{dist}_\infty(x,z)\le\operatorname{dist}_\infty(x,y)$ (\texttt{06-geometry.tex}, lines 418--426). Both definitions of $\delta(x)$ equal $\min\{n,d_{\mathcal V}(x)\}$.
 \end{proof}
 
 \begin{lemma}[Slopes and thresholds from the sites of the open square]

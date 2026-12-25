@@ -8,7 +8,15 @@ positive bond dimension $D\ge1$ and becomes injective after blocking $L_0>0$
 sites, the parent Hamiltonian of interaction range $L$ is frustration-free with
 unique ground state $V^{(N)}(A)$ whenever $L_0<L\le N$; injective tensors are
 the case $L_0=1$. Comparing the boundary matrices at all cuts of the ring
-closes open intervals into the periodic chain.
+closes open intervals into the periodic chain. Each of them passes through all tensors, and is a scalar:
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+\end{tntensors}
+
+\begin{tnmath}
+    \[ \tn{ X_i & A } = \tn{ A & X_{i+1} } \quad\Longrightarrow\quad
+        \tn{ X_i & A & \cdots & A } = \tn{ A & \cdots & A & X_i } \]
+\end{tnmath}
 The chapter also treats open chains with varying physical and bond dimensions, invertible
 on-site maps, and physical blocking.
 

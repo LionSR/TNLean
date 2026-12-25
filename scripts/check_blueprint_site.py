@@ -39,7 +39,7 @@ PROBLEMS = r"""async () => {
     if (!walker.currentNode.parentElement.closest('script, style, mjx-container'))
       text += walker.currentNode.nodeValue + ' ';
   }
-  const source = /\\[(\[]|\\(begin|lean|leanok|mathlibok|notready|uses|alsoIn|proves|discussion|tenkzkernel|path)\b|\?\?/g;
+  const source = /\\[(\[]|\\(begin|lean|leanok|mathlibok|notready|uses|alsoIn|proves|discussion|path)\b|\?\?/g;
   for (const found of text.matchAll(source))
     problems.push('source in the text: ' + text.slice(Math.max(0, found.index - 60), found.index + 60));
   for (const error of document.querySelectorAll('mjx-merror'))

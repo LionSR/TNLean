@@ -6,6 +6,14 @@
 \section{Symmetry and endpoint projections in arbitrary alphabets}
 \label{sec:mpo_arbitrary_physical_symmetry}
 
+\begin{tntensors}
+    \tndeclare{T,S,T_p,S_p,T_{\mathrm{mix}},\widetilde T,GTG^\dagger}{mpo, orange, bond[orange]}
+    \tndeclare{B,G^\dagger B,A_p,\mathcal B(\gamma),\widetilde A(\gamma)}{mps, gray}
+    \tndeclare{G,U,J,F_p,u_p,u_{p,g},u_{p,g^{-1}}}{gate, green}
+    \tndeclare{V_\mu}{split, violet}
+    \tndeclare{W_\mu}{fuse, violet}
+    \tndeclare{Y_p,Y_p^{-1},Y_{p,g},Y_{p,g}^{-1},Y_{p,g^{-1}},Y_{p,g^{-1}}^{-1}}{matrix, red}
+\end{tntensors}
 We keep the notation of Section~\ref{sec:mpo_arbitrary_physical_path}:
 $A_p=F_pB_p$ is the physical polar factorization of $A_p$, with
 $F_p^\dagger F_p=\Pi_p$ the projection onto the support of the positive
@@ -13,13 +21,15 @@ factor, $J$ includes $\C^{D^2}$ into
 $\mathcal H=\C^{D^2}\oplus\C^{d_0}\oplus\C^{d_1}$, $E_p$ are the full
 endpoint embeddings, and $\widetilde A(\gamma)=J\mathcal B(\gamma)$.
 For a matrix $G:\C^{d}\to\C^{e}$ and an operator tensor $T$ with
-physical space $\C^d$, write $GTG^\dagger$ for the operator tensor with
-entries $(GTG^\dagger)^{xy}=\sum_{u,v}G_{xu}\overline{G_{yv}}\,T^{uv}$.
+physical space $\C^d$, write $GTG^\dagger$ for the operator tensor
+\begin{tnmath}
+    \[ (GTG^\dagger)^{xy} = \tn{ G : up=x \\ T \\ G^\dagger : down=y }. \]
+\end{tnmath}
 
 \cite[Section~5]{GarreRubio2023MPOSym} first restricts each local
-Hilbert space to the span of the tensor. Here that restriction is
-derived from the symmetry: an exact action decomposition already forces
-the operator to preserve the physical support.
+Hilbert space to the span of the tensor. That restriction follows from the
+symmetry: an exact action decomposition forces the operator to preserve the
+physical support.
 
 \begin{lemma}[Physical coordinate changes of the action and fusion]
     \label{thm:mpo_physical_basis_action}
@@ -36,11 +46,11 @@ the operator to preserve the physical support.
     \uses{def:glm_boundary_decomposition}
     For every matrix $G:\C^d\to\C^e$, operator tensor $T$, and tensor $B$
     with physical space $\C^e$,
-    \begin{align}
-        \bigl((GTG^\dagger)\cdot B\bigr)^x
-         & =\sum_uG_{xu}\bigl(T\cdot(G^\dagger B)\bigr)^u.
-        \label{eq:mpo_physical_basis_action}
-    \end{align}
+    \begin{tnmath}
+        \[
+            \tn{ GTG^\dagger : up=x \\ B } = \tn{ G : up=x \\ T \\ G^\dagger \\ B } = \tn{ G : up=x \\ T \\ G^\dagger B }.
+        \]
+    \end{tnmath}
     Physical mixing preserves exact biorthogonal decompositions with the
     same analysis and synthesis maps. Consequently an action
     decomposition of $T$ on $G^\dagger B$ gives one of $GTG^\dagger$ on
@@ -53,12 +63,13 @@ the operator to preserve the physical support.
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding one coefficient of either side of
-    (\ref{eq:mpo_physical_basis_action}) gives the same triple sum.
+    The first claim is the picture itself.
     Mixing the letters $B^x=\sum_cW_cA_c^xV_c$ by $G$ commutes with the
-    left and right multiplications. For products, the physical slice of
-    a stacked product is the product of the slices, so the intermediate
-    factor $G^\dagger G$ is absorbed by the stated identity.
+    left and right multiplications. For products, the middle factor
+    $G^\dagger G$ is absorbed by the stated identity:
+    \begin{tnmath}
+        \[ \tn{ G \\ T \\ G^\dagger \\ G \\ S \\ G^\dagger } = \tn{ G \\ T \\ S \\ G^\dagger }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Support invariance from an exact action]
@@ -81,7 +92,11 @@ the operator to preserve the physical support.
 \begin{proof}
     \leanok
     Mixing by $G$ fixes the right side of the decomposition, hence also
-    $T\cdot(UB)$. Comparing coefficients gives
+    $T\cdot(UB)$:
+    \begin{tnmath}
+        \[ \tn{ G \\ T \\ U \\ B } = \tn{ T \\ U \\ B }. \]
+    \end{tnmath}
+    On every slice $s$ of $T$ this reads
     $\sum_k(GsU)_{xk}B^k=\sum_k(sU)_{xk}B^k$, and linear independence
     identifies the coefficients. For the polar factorization,
     $F^\dagger A=F^\dagger FB=\Pi B=B$. Injectivity of $B$ means that
@@ -99,7 +114,10 @@ the operator to preserve the physical support.
     $\C^{D_p^2}$. Given action maps $V_{p,\mu},W_{p,\mu}$, let
     $T_{\mathrm{mix}}$ be the mixed operator of
     Definition~\ref{def:mpo_mixed_action_tensor} built from $S_0,S_1$,
-    and define $\widetilde T=JT_{\mathrm{mix}}J^\dagger$.
+    and define $\widetilde T=JT_{\mathrm{mix}}J^\dagger$:
+    \begin{tnmath}
+        \[ \tn{ S_p } = \tn{ F_p^\dagger \\ T_p \\ F_p }, \qquad \tn{ \widetilde T } = \tn{ J \\ T_{\mathrm{mix}} \\ J^\dagger }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact covariance of the arbitrary-alphabet path]
@@ -115,11 +133,13 @@ the operator to preserve the physical support.
     Suppose that $(T_p\cdot A_p)^x=\sum_{\mu=0}^{m-1}W_{p,\mu}A_p^xV_{p,\mu}$
     and $V_{p,\mu}W_{p,\nu}=\delta_{\mu\nu}\Id$ for $p=0,1$. Then
     $S_p$ acts on $B_p$ by the same maps, and for every $\gamma\in\R$,
-    \begin{align}
-        (\widetilde T\cdot\widetilde A(\gamma))^x
-         & =\sum_{\mu=0}^{m-1}W_\mu\widetilde A(\gamma)^xV_\mu,
-        \label{eq:mpo_arbitrary_mixed_action}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ \widetilde T : up=x \\ \widetilde A(\gamma) }
+            = \sum_{\mu=0}^{m-1}\, \tn{ W_\mu : left_1[orange] & \widetilde A(\gamma) : mid, up=x & V_\mu : right_1[orange] \\ & & }
+            \label{eq:mpo_arbitrary_mixed_action}
+        \end{equation}
+    \end{tnmath}
     with the mixed maps $V_\mu,W_\mu$ of
     Definition~\ref{def:mpo_mixed_action_maps}. Hence $\widetilde T$ is
     compatible with the arbitrary-boundary states of $\widetilde A(\gamma)$
@@ -135,8 +155,13 @@ the operator to preserve the physical support.
     Lemma~\ref{thm:mpo_physical_basis_action} transfers the action to
     $S_p$ and $B_p$ without any injectivity. Lemma~\ref{thm:mpo_mixed_action_exact}
     gives the action of $T_{\mathrm{mix}}$ on $\mathcal B(\gamma)$.
-    Since $J^\dagger\widetilde A(\gamma)=\mathcal B(\gamma)$, the same
-    lemma, applied with $G=J$, gives (\ref{eq:mpo_arbitrary_mixed_action}).
+    Since $J^\dagger\widetilde A(\gamma)=\mathcal B(\gamma)$ and
+    $J\mathcal B(\gamma)=\widetilde A(\gamma)$, Lemma~\ref{thm:mpo_physical_basis_action}
+    with $G=J$ gives (\ref{eq:mpo_arbitrary_mixed_action}):
+    \begin{tnmath}
+        \[ \tn{ \widetilde T : up=x \\ \widetilde A(\gamma) } = \tn{ J : up=x \\ T_{\mathrm{mix}} \\ \mathcal B(\gamma) }
+            = \sum_{\mu=0}^{m-1}\, \tn{ & J : up=x & \\ W_\mu : left_1[orange] & \mathcal B(\gamma) : mid & V_\mu : right_1[orange] \\ & & }. \]
+    \end{tnmath}
     Biorthogonality gives the boundary transport and, with identity
     boundaries, the eigenvalue $m$. At $\gamma=p$ the periodic vectors
     are those of $E_pA_p$ by Lemma~\ref{thm:mpo_arbitrary_endpoint_vectors}.
@@ -174,34 +199,28 @@ the operator to preserve the physical support.
     the periodic fusion rule.
 \end{proof}
 
-\cite[Section~5]{GarreRubio2023MPOSym} calls the interpolation ``a
-continuous and symmetric embedding path that connects both MPSs and
-therefore, their parent Hamiltonians'', and takes for $H(\gamma)$ the
-canonical parent with local terms ``$h_\gamma = \Id - \Pi_{S_\gamma}$''.
-The source does not show that these canonical parents commute with the
-common operators, and they need not. The two-site support of an injective
-tensor is invariant under an exactly acting symmetry. Its orthogonal
-complement need not be invariant when the symmetry is not unitary. An
-involutive non-unitary on-site symmetry of the tensor
-$(E_{11},E_{12},E_{21},\Id_2)$ satisfies every action, fusion and
-equal-$L$-matrix hypothesis above, yet its canonical parent does not
-commute with it; see \cite{gap:glm23_mixed_path_parent_commutation}.
-For unitary on-site endpoint symmetries the outcome depends on the
-virtual gauge of the endpoint tensors, which leaves the endpoint states
-and their parents unchanged but changes the interpolation and the common
-operator. Let $\mathbb Z_2$ act at both endpoints by one unitary on-site
-representation, on two different injective tensors with equal $L$-data.
-If both tensors are in canonical form, the two-site boundary range of the
-common operator is closed under the adjoint and the canonical path
-commutes with it. If one tensor is in a gauge whose action gauge is not
-proportional to a Hermitian matrix, the range is not closed under the
-adjoint and the canonical parent does not commute with the periodic
-common operator; see the same note.
-The printed path is therefore not symmetric in general;
-Section~\ref{sec:mpo_crossing_metric} corrects it by a change of physical
-coordinates on the crossed summands. The rest of this section says exactly
-when the printed path itself is symmetric under a group of unitary on-site
-matrices.
+\cite[Section~5]{GarreRubio2023MPOSym} takes for $H(\gamma)$ the canonical
+parent with local terms $h_\gamma = \Id - \Pi_{S_\gamma}$ and calls the
+interpolation symmetric. These parents need not commute with the common
+operators. The two-site support of an injective tensor is invariant under an
+exactly acting symmetry, but its orthogonal complement need not be when the
+symmetry is not unitary: an involutive non-unitary on-site symmetry of the
+tensor $(E_{11},E_{12},E_{21},\Id_2)$ satisfies every action, fusion and
+equal-$L$-matrix hypothesis above, and its canonical parent does not commute
+with it~\cite{gap:glm23_mixed_path_parent_commutation}.
+For unitary on-site symmetries the outcome depends on the virtual gauge of
+the endpoint tensors, which leaves the endpoint states and their parents
+unchanged but changes the interpolation and the common operator. Let
+$\mathbb Z_2$ act at both endpoints by one unitary on-site representation, on
+two different injective tensors with equal $L$-data. If both tensors are in
+canonical form, the canonical path commutes with the common operator. If one
+tensor is in a gauge whose action gauge is not proportional to a Hermitian
+matrix, the two-site boundary range is not closed under the adjoint, and the
+canonical parent does not commute with the periodic common operator (same
+note). Section~\ref{sec:mpo_crossing_metric} corrects the printed path by a
+change of physical coordinates on the crossed summands; the rest of this
+section says exactly when the printed path itself is symmetric under a group
+of unitary on-site matrices.
 
 Let the operator bonds of $T_0,T_1$ be one-dimensional, so that $T_p$ is given
 by a matrix $u_p$, let the action multiplicity be $m=1$, and write $Y_p$ for
@@ -222,7 +241,11 @@ that $V_pY_p=\Id$. The matrix $Y_p$ is the \emph{action gauge}.
         MPSTensor.MPOSymmetry.physicalAdjointTensor_mixedEndpointMPO_apply}
     \leanok
     \uses{def:mpo_arbitrary_mixed_operator,def:mpo_mixed_action_tensor,def:mpdo_physical_adjoint,thm:glm_boundary_physical_adjoint,thm:glm_boundary_similarity}
-    The action identity reads $\sum_j(u_p)_{ij}A_p^j=Y_pA_p^iY_p^{-1}$. Write
+    The action identity reads
+    \begin{tnmath}
+        \[ \tn{ u_p : up=i \\ A_p } = \tn{ Y_p & A_p : up=i & Y_p^{-1} }. \]
+    \end{tnmath}
+    Write
     $K^\sharp$ for the tensor with letters
     $(K^\sharp)^{ij}_{\beta\alpha}=\overline{K^{ji}_{\beta\alpha}}$, and let
     primed letters denote a second pair of on-site operators acting on the same
@@ -230,12 +253,11 @@ that $V_pY_p=\Id$. The matrix $Y_p$ is the \emph{action gauge}.
     $V_p^*=\omega_p^{-1}V_p'$ with $\omega_p\neq0$, then with
     $t=\omega_0\omega_1^{-1}$ and $\Delta=\operatorname{diag}(1,t^{-1})$ on the
     bond $\C^2$,
-    \begin{align}
+    \begin{align*}
         (\widetilde T^\sharp)^{ij} & =\Delta\,(\widetilde T')^{ij}\Delta^{-1},
                                    & (O^N_{\widetilde T,X})^*                 & =
         O^N_{\widetilde T',\Delta^{-1}\bar X\Delta}.
-        \label{eq:mpo_arbitrary_action_gauge_adjoint}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -266,9 +288,8 @@ operator of the label $g$.
         MPSTensor.MPOSymmetry.exists_conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_inv_eq}
     \leanok
     \uses{def:mpo_arbitrary_mixed_operator,def:mpo_mixed_action_tensor,def:mpdo_physical_adjoint,def:injective,thm:glm_boundary_physical_adjoint,lem:mpo_arbitrary_action_gauge_adjoint}
-    This concerns the common operator $T_a$ of
-    \cite[Section~5]{GarreRubio2023MPOSym}, with its crossed blocks
-    $T^{0,1}_a$ and $T^{1,0}_a$. Suppose that $A_0,A_1$ are one-site
+    For the common operator of \cite[Section~5]{GarreRubio2023MPOSym}, suppose
+    that $A_0,A_1$ are one-site
     injective and, as a restriction not made by the source
     \cite{gap:glm23_mixed_path_parent_commutation}, that every action
     gauge $Y_{p,g}$ is a nonzero multiple of a unitary matrix. Then for
@@ -280,9 +301,13 @@ operator of the label $g$.
 \begin{proof}
     \leanok
     Since $u_{p,g}$ is unitary and $g\mapsto u_{p,g}$ is a homomorphism,
-    $u_{p,g}^*=u_{p,g}^{-1}=u_{p,g^{-1}}$. Applying
-    the action identities of $g^{-1}$ and $g$ in turn, conjugation by
-    $Y_{p,g}Y_{p,g^{-1}}$ fixes every letter of $A_p$; since the letters
+    $u_{p,g}^*=u_{p,g}^{-1}=u_{p,g^{-1}}$. The action identities of $g$ and
+    $g^{-1}$ give
+    \begin{tnmath}
+        \[ \tn{ A_p } = \tn{ u_{p,g^{-1}} \\ u_{p,g} \\ A_p }
+            = \tn{ Y_{p,g} & Y_{p,g^{-1}} & A_p & Y_{p,g^{-1}}^{-1} & Y_{p,g}^{-1} }. \]
+    \end{tnmath}
+    Since the letters
     span $\MN{D_p}$, $Y_{p,g}Y_{p,g^{-1}}=\kappa\Id$, and $\kappa\neq0$
     because both factors are invertible. Writing $Y_{p,g}=cU$ with $U$
     unitary, $Y_{p,g}^*=\bar c\,U^{-1}=|c|^2Y_{p,g}^{-1}=
@@ -412,21 +437,14 @@ operator of the label $g$.
     proportionality to any unitary.
 \end{proof}
 
-The source states its symmetrization of parent terms for operators that
-represent a weak Hopf algebra:
-\begin{quote}
-    ``The previous symmetrization can be generalized to MPO representations
-    of ${C}^*$-weak Hopf algebras''
-\end{quote}
-\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}. Section~5 does not
-construct such a representation for the common operator $\widetilde T$,
-and the examples of \cite{gap:glm23_mixed_path_parent_commutation}, in
-which the two-site boundary range is not closed under the adjoint, show
-that none need exist. For a unital physical representation none exists as
-soon as $d_0+d_1>0$, because every diagonal letter of $\widetilde T$ on the
+The source extends its symmetrization of parent terms to matrix product
+operator representations of $C^*$-weak Hopf algebras
+\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}. For the common operator
+$\widetilde T$ no such representation need exist, by the examples of
+\cite{gap:glm23_mixed_path_parent_commutation} in which the two-site boundary
+range is not closed under the adjoint. A unital one never exists when
+$d_0+d_1>0$, because every diagonal letter of $\widetilde T$ on the
 adjoined summands vanishes~\cite{gap:glm23_mixed_weak_hopf_realization}. The
 weak-Hopf route is therefore carried out on the active physical space.
-
-The fusion hypotheses and the equality of $L$ matrices are not needed for
-the commutation statements above. The construction for degenerate ground spaces is the
-subject of Section~\ref{sec:mpo_block_mixed_path}.
+Degenerate ground spaces are the subject of
+Section~\ref{sec:mpo_block_mixed_path}.

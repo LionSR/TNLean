@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{M,M_X}{mpo, gray}
+    \tndeclare{X,X^{-1}}{gate, green}                      % on the physical legs
+    \tndeclare{A,\widetilde M_X}{mps, red, bond[red]}      % vertical tensors: the letter above
+    \tndeclare{M_0}{mpo, red, bond[red]}                   % the element of the algebra
+\end{tntensors}
+
 \begin{definition}[Bond-two vertical tensor and Bell matrix]%
     \label{def:mpdo_bond_two_singleton_deformation}
     \lean{MPOTensor.BondTwoSingletonGramBoundary.singletonTensor}
@@ -13,22 +20,19 @@
     \uses{def:mpo_physical_trace_transfer}
     Let $I=\{0,1\}$ and let $E_{a,b}$ be the matrix units of
     $\MN{2}$. Define a tensor $A$ by
-    \begin{align}
+    \begin{align*}
         A^{((a,b),(c,d))}
          & =\begin{cases}
                 E_{a,b}, & (a,b)=(c,d),   \\
                 0,       & (a,b)\ne(c,d).
             \end{cases}
-        \notag
-    \end{align}
+    \end{align*}
     Its physical trace is $J=\begin{pmatrix}1&1\\1&1\end{pmatrix}$.
     Define $\ket{\Phi}=\ket{0,0}+\ket{1,1}$ and
-    $P=\ketbra{\Phi}{\Phi}$. Thus $P$ is an unnormalized rank-one positive
-    operator, not an orthogonal projection.
+    $P=\ketbra{\Phi}{\Phi}$.
     The tensor $A$ is the vertical tensor of the physical model in
-    Definition~\ref{def:mpdo_bond_two_singleton_base_mpo}.
-    Lemma~\ref{thm:mpdo_bond_two_singleton_bell_identity} identifies $P$
-    with its two-site operator after reindexing.
+    Definition~\ref{def:mpdo_bond_two_singleton_base_mpo}, and $P$ is
+    its two-site operator (Lemma~\ref{thm:mpdo_bond_two_singleton_bell_identity}).
     For $X=\frac12\begin{pmatrix}3&1\\1&3\end{pmatrix}$, set
     $B^v=XA^vX^{-1}$ and define
     \begin{align}
@@ -70,10 +74,6 @@
         \notag
     \end{align}
     Nevertheless, $P$ is positive semidefinite while $P_X$ is not Hermitian.
-    Lemma~\ref{thm:mpdo_bond_two_singleton_bell_identity} identifies $P$
-    with the reindexed two-site operator of the physical model. Equality
-    of the vertical matrix product vectors does not imply that the
-    corresponding physical deformation generates MPDOs.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -100,13 +100,9 @@
     \uses{def:mpdo_bond_two_singleton_deformation}
     Let $Y\in\GL(2,\C)$. If $YJY^{-1}$ and
     $(Y\otimes Y)P(Y^{-1}\otimes Y^{-1})$ are Hermitian, then there is a
-    real number $\omega>0$ such that $Y^\dagger Y=\omega\Id$.
-    The comparisons in
+    real number $\omega>0$ such that $Y^\dagger Y=\omega\Id$; compare
     \cite[Appendix~C.4, lines~2048--2057]{Cirac2016MPDO_arXiv} and
-    \cite[Proposition~4.13]{Cirac2016MPDO_arXiv} motivate this
-    finite-dimensional criterion; neither source states this model-specific
-    theorem. Lemma~\ref{thm:mpdo_bond_two_singleton_bell_identity} identifies
-    $P$ with the two-site operator of the undeformed physical model.
+    \cite[Proposition~4.13]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -127,13 +123,11 @@
     \uses{def:mpo_tensor,def:mpdo_bond_two_singleton_deformation}
     Let $I=\{0,1\}$ and identify $I\times I$ with four bond coordinates.
     Define the bond-four MPO tensor $M$ by
-    \begin{align}
-        M^{i,j} & =E_{(i,j),(i,j)}.
-        \notag
-    \end{align}
-    This model is motivated by
-    \cite[Appendix~C.4, lines~2048--2057]{Cirac2016MPDO_arXiv}; it is not a
-    tensor stated there.
+    \begin{tnmath}
+        \[ \tn{ M : up=i, down=j }
+            = \tn{ - & \bullet : up=i, down=none & - \\ - & \bullet : down=j, up=none & - } = E_{(i,j),(i,j)}. \]
+    \end{tnmath}
+    Compare \cite[Appendix~C.4, lines~2048--2057]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
 \begin{lemma}[Vertical tensor identity]%
@@ -173,15 +167,17 @@
          & =\ketbra{\mathrm{GHZ}_N}{\mathrm{GHZ}_N}.
         \notag
     \end{align}
-    Hence $M$ generates MPDOs. These are unnormalized rank-one positive
-    operators, not orthogonal projections. At $N=0$, the closed MPO
-    contraction instead gives $4\Id$, whereas the empty-word outer product
-    is defined to be $\Id$. Thus the positive-length restriction is necessary.
+    Hence $M$ generates MPDOs. At $N=0$, the closed MPO
+    contraction is $4\Id$.
 \end{lemma}
 \begin{proof}\leanok
-    The cyclic equality weights force the ket and bra words to be independently
-    constant. The result is an outer product and is therefore positive
-    semidefinite.
+    The ring of $M$ is two rings of copy tensors:
+    \begin{tnmath}
+        \[ \tn[trace]{ M & M & \cdots & M }
+            = \tn[trace]{ \bullet : left, up, down=none & \bullet : up, down=none & \cdots & \bullet : right, up, down=none \\
+                \bullet : left, down, up=none & \bullet : down, up=none & \cdots & \bullet : right, down, up=none }
+            = \ketbra{\mathrm{GHZ}_N}{\mathrm{GHZ}_N}. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Two-site Bell identity under reindexing]%
@@ -198,13 +194,9 @@
          & =\ketbra{\Phi}{\Phi}.
         \notag
     \end{align}
-    Thus $P$ is exactly the two-site physical operator in ordered-pair
-    coordinates.
 \end{lemma}
 \begin{proof}\leanok
-    Specializing Lemma~\ref{thm:mpdo_bond_two_singleton_ambient_ghz} to
-    $N=2$ and evaluating the coordinate identification gives the Bell state
-    outer product.
+    This is Lemma~\ref{thm:mpdo_bond_two_singleton_ambient_ghz} for $N=2$.
 \end{proof}
 
 \begin{definition}[Physical similarity of the MPO tensor]%
@@ -212,41 +204,12 @@
     \lean{MPOTensor.BondTwoSingletonBaseModel.gaugeDeformedBaseMPO}
     \leanok
     \uses{def:mpdo_bond_two_singleton_base_mpo}
-    For $X\in\GL(2,\C)$, define $M_X$ by applying $X$ to the ket index and
-    $X^{-1}$ to the bra index of $M$:
-    \begin{align}
-        M_X^{i,j}
-         & =\sum_{a,b\in I}X_{i,a}(X^{-1})_{b,j}M^{a,b}.
-        \notag
-    \end{align}
-    \begin{center}
-        % Formula: M_X^{i,j} = \sum_{a,b} X_{i,a} (X^{-1})_{b,j} M^{a,b}.
-        % Ink-to-index map: the upper stub carries the ket index i and the
-        % lower stub the bra index j of M_X; the west and east wires carry
-        % the free bond indices of M, of dimension four.
-        % Contraction set: on the right the leg between X and M is the summed
-        % ket index a, and the leg between M and X^{-1} is the summed bra
-        % index b.
-        % Boundary signature (both sides): virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=1.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open,
-                physical=updown]
-            \tn[skin=mpo, size=l, ports={90:physical:$i$, 270:physical:$j$}]{M_X}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={op,op,op}, cols=1, west=none, east=none,
-                physical=updown]
-            \tn[skin=ring, ports={90:physical:$i$, 270:physical}]{X} \\
-            \tn[skin=mpo, ports={180:virtual, 0:virtual}]{M} \\
-            \tn[skin=ring, ports={90:physical, 270:physical:$j$}]{X^{-1}}
-        \end{tenkz}
-    \end{center}
-    This family is motivated by the sector comparison in
-    \cite[Appendix~C.4, lines~2048--2057]{Cirac2016MPDO_arXiv} and the
-    physical-sector argument of
+    For $X\in\GL(2,\C)$, define
+    \begin{tnmath}
+        \[ \tn{ M_X : up=i, down=j } = \tn{ X : up=i \\ M \\ X^{-1} : down=j }, \]
+    \end{tnmath}
+    compare \cite[Appendix~C.4, lines~2048--2057]{Cirac2016MPDO_arXiv} and
     \cite[Proposition~4.13, lines~1898--1921]{Cirac2016MPDO_arXiv}.
-    Neither passage states this deformation or the results below.
 \end{definition}
 
 \begin{lemma}[Vertical tensor under physical similarity]%
@@ -255,37 +218,14 @@
         verticalTensor_gaugeDeformedBaseMPO}
     \leanok
     \uses{def:mpdo_bond_two_singleton_physical_deformation,thm:mpdo_bond_two_singleton_vertical_identity}
-    For every vertical letter $v$, the vertical tensor of $M_X$ satisfies
-    $\widetilde M_X^v=XA^vX^{-1}$.
-    Drawing the vertical letter $v$ as the upper leg, the physical
-    similarity becomes a gauge on the virtual legs of $A$:
-    \begin{center}
-        % Formula: \widetilde M_X^v = X A^v X^{-1}.
-        % Ink-to-index map: the upper leg carries the vertical letter v, the
-        % doubled bond index of M; the west and east wires carry the ket and
-        % bra indices of M_X, which are the virtual indices of the vertical
-        % tensor.
-        % Contraction set: on the right exactly the two bonds X--A and
-        % A--X^{-1} are summed.
-        % Boundary signature (both sides): virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-            \tn[label pos=s, ports={90:physical:$v$}]{\widetilde M_X}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-            \tn[skin=ring]{X} & \tn[label pos=s, ports={90:physical:$v$}]{A} &
-            \tn[skin=ring]{X^{-1}}
-        \end{tenkz}
-    \end{center}
+    The physical similarity is a gauge transformation of the vertical tensor: for every vertical letter $v$,
+    \begin{tnmath}
+        \[ \tn{ \widetilde M_X : up=v } = \tn{ X : matrix, green, bond[red] & A : up=v & X^{-1} : matrix, green, bond[red] }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_vertical_one_site_actions,thm:mpdo_bond_two_singleton_vertical_identity}
-    Left and right multiplication on the physical indices become matrix
-    multiplication on the vertically viewed tensor, and
-    Lemma~\ref{thm:mpdo_bond_two_singleton_vertical_identity} identifies
-    that tensor with $A$.
+    The vertical tensor of $M$ is $A$ (Lemma~\ref{thm:mpdo_bond_two_singleton_vertical_identity}).
 \end{proof}
 
 \begin{lemma}[One-site physical-similarity identity]%
@@ -302,8 +242,10 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    In the one-site contraction, the four diagonal physical letters sum to
-    $J$, and the two physical multiplications give conjugation by $X$.
+    The ring of $M$ with one site is $J$:
+    \begin{tnmath}
+        \[ \tn[trace]{ M_X } = \tn[trace]{ X \\ M \\ X^{-1} } = \tn{ X \\ J : gate, gray \\ X^{-1} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Two-site physical-similarity identity]%
@@ -322,9 +264,11 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Evaluating the two-site contraction in ordered-pair coordinates, each ket
-    index contributes $X$, each bra index contributes $X^{-1}$, and the
-    undeformed contraction is $P$.
+    The ring of $M$ with two sites is $P$:
+    \begin{tnmath}
+        \[ \tn[trace]{ M_X & M_X } = \tn[trace]{ X & X \\ M & M \\ X^{-1} & X^{-1} }
+            = \tn{ X & X \\ P : gate, gray, wide=2 & \\ X^{-1} & X^{-1} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[MPDO positivity forces a scalar physical Gram matrix]%
@@ -334,15 +278,12 @@
     \leanok
     \uses{thm:mpdo_bond_two_singleton_physical_one_site,thm:mpdo_bond_two_singleton_physical_two_site,thm:mpdo_bond_two_singleton_scalar_gram}
     If $M_X$ generates MPDOs, then there is a real number $\omega>0$ such
-    that $X^\dagger X=\omega\Id$. Thus a physical similarity with
-    nonscalar $X^\dagger X$ does not preserve MPDO positivity in this family.
+    that $X^\dagger X=\omega\Id$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_bond_two_singleton_physical_one_site,thm:mpdo_bond_two_singleton_physical_two_site,thm:mpdo_bond_two_singleton_scalar_gram}
-    Positivity of the one- and two-site operators implies Hermiticity, so the
-    two exact reindexing identities and
-    Lemma~\ref{thm:mpdo_bond_two_singleton_scalar_gram} force
-    $X^\dagger X=\omega\Id$.
+    The one- and two-site operators $XJX^{-1}$ and $(X\otimes X)P(X^{-1}\otimes X^{-1})$ are Hermitian; apply
+    Lemma~\ref{thm:mpdo_bond_two_singleton_scalar_gram}.
 \end{proof}
 
 \begin{lemma}[The concrete physical Gram matrix is nonscalar]%
@@ -354,8 +295,7 @@
     $\omega\in\R$, we have $X^\dagger X\ne\omega\Id$.
 \end{lemma}
 \begin{proof}\leanok
-    The $(0,1)$ entry of $X^\dagger X$ equals $3/2$, whereas every scalar
-    matrix has vanishing $(0,1)$ entry.
+    The $(0,1)$ entry of $X^\dagger X$ is $3/2$.
 \end{proof}
 
 \begin{lemma}[The concrete physical similarity does not generate MPDOs]%
@@ -425,13 +365,8 @@
         \notag
     \end{align}
     Thus $O_L(A)$ is an orthogonal projection and satisfies an algebra law
-    with one label and structure coefficient one. It is distinct from the
-    unnormalized GHZ rank-one operator in the original physical direction
-    in Lemma~\ref{thm:mpdo_bond_two_singleton_ambient_ghz}.
-    At $L=0$, the vertical contraction is $O_0(A)=2\Id$, whereas the empty
-    cyclic indicator gives $\Id$. In particular, this contraction is not
-    idempotent at length zero, so neither the projection identity nor the
-    coefficient-one algebra law extends to $L=0$.
+    with one label and structure coefficient one. At $L=0$, $O_0(A)=2\Id$ is not
+    idempotent.
 \end{lemma}
 \begin{proof}\leanok
     The cyclic indicator takes only the values zero and one, so its diagonal
@@ -470,59 +405,15 @@
         O_L(M_0)^2 & =s^L O_L(M_0).
         \notag
     \end{align}
-    \begin{center}
-        % Formula: O_L(M_0)^2 = s^L O_L(M_0) for L >= 1, the one-label case
-        % of the product law of CPSV16 Theorem 4.14(ii), lines 962--991,
-        % with structure coefficient tr(\chi_{0,0,0}^L) = s^L.
-        % Ink-to-index map: each site carries M_0 with its doubled physical
-        % index separated into the ket leg i and the bra leg j; at site \ell on the left, the vertical pairleg
-        % contracts the bra index of the upper copy with the ket index of
-        % the lower copy, and i_\ell, j_\ell remain free.  The two periodic
-        % rows close their bonds independently.
-        % Contraction set: all horizontal bonds, both periodic returns, and
-        % the L vertical pairlegs on the left; the horizontal bonds and the
-        % periodic return on the right.
-        % Boundary signatures (virtual-west, virtual-east, physical-up,
-        % physical-down): both sides have semantic signature (0,0,L,L); each
-        % three-site representative emits (0,0,3,3).
-        % The elided column is bare on the left because the frame would mint
-        % a pairleg stub between the two ellipsis cells.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op}, cols=4, west=trace, east=trace,
-                bonds=none]
-            \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical}]{M_0} &
-            \tn[skin=mpo, ports={90:physical, 270:physical}]{M_0} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo, ports={90:physical:$i_L$, 270:physical}]{M_0} \\
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{M_0} &
-            \tn[skin=mpo, ports={90:physical, 270:physical}]{M_0} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{M_0}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(1,2)}{(1,3)} \tnwire{(1,3)}{(1,4)}
-            \tnwire{(2,1)}{(2,2)} \tnwire{(2,2)}{(2,3)} \tnwire{(2,3)}{(2,4)}
-            \tnwire{(1,1)}{(2,1)} \tnwire{(1,2)}{(2,2)} \tnwire{(1,4)}{(2,4)}
-            \tnmark[form=bracket]{(2,1) .. (2,4)}{$L\text{ sites}$}
-        \end{tenkz}
-        \quad$=s^L$\quad
-        \begin{tenkz}[cols=4, west=trace, east=trace]
-            \tn[skin=mpo,
-                ports={90:physical:$i_1$, 270:physical:$j_1$}]{M_0} &
-            \tn[skin=mpo, ports={90:physical, 270:physical}]{M_0} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo,
-                ports={90:physical:$i_L$, 270:physical:$j_L$}]{M_0}
-            \tnmark[form=bracket]{(1,1) .. (1,4)}{$L\text{ sites}$}
-        \end{tenkz}
-    \end{center}
-    Each site carries $M_0$ with its doubled physical index separated into
-    an upper and a lower leg, so each periodic row is $O_L(M_0)$.
+    The second identity is
+    \begin{tnmath}
+        \[ \tn[trace]{ M_0 : up=i_1 & M_0 & \cdots & M_0 : up=i_L \\ M_0 : down=j_1 & M_0 & \cdots & M_0 : down=j_L }
+            = s^L\;\tn[trace]{ M_0 : up=i_1, down=j_1 & M_0 & \cdots & M_0 : up=i_L, down=j_L } \]
+    \end{tnmath}
     The weighted tensor $\mu_0\otimes M_0$ reconstructs $A$ exactly.
     For $m_0=\tr(\mu_0)=s^{-1}$, the identity
     $m_0=c_{0,0,0}^{(1)}m_0^2$ says that the vector $m$ is an idempotent
     for the multiplication induced by $c^{(1)}$.
-    At $L=0$, however, $O_0(M_0)=2\Id$, so
-    $O_0(M_0)^2=4\Id\ne2\Id$; the algebra identity therefore requires
-    positive length.
 \end{lemma}
 \begin{proof}\leanok
     The identity $s^2=1/2$ gives left-canonical normalization. Scaling every
@@ -548,10 +439,6 @@
 
 \begin{proof}
     \leanok
-    Use the normalized singleton basis and its algebra coefficient
-    $\chi_{0,0,0}$, then scale the sole copy by $s^{-1}$.
-    The stated coisometry is the permutation between the retained-sector
-    coordinates and the original coordinates. The two vertical identities
-    through this permutation give the forward decomposition and the
-    reconstruction.
+    This is Lemma~\ref{thm:mpdo_bond_two_singleton_normalized_algebra}; $W$ is a permutation of the
+    coordinates.
 \end{proof}

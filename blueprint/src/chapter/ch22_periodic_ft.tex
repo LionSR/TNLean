@@ -15,6 +15,26 @@ tensor in irreducible form~II to virtual $Z$-gauge symmetries, and the
 equivalence between $p$-refinability of a matrix-product-state family and
 $p$-divisibility of its transfer map.
 
+\begin{tntensors}
+    \tndeclare{A,A_j,A_u,A^{[m]}}{mps, gray}
+    \tndeclare{B,B_{\pi(j)}}{mps, blue}
+    \tndeclare{F}{mps, gray, up[heavy]}                          % products of many letters
+    \tndeclare{\tilde F,\widehat F}{mps, blue, up[heavy]}
+    \tndeclare{\Omega}{mps, yellow, up=none, down[heavy]}         % right inverses of them
+    \tndeclare{C}{mps, green, bond[green]} \tndeclare{D}{mps, yellow, bond[orange]}
+    \tndeclare{V}{matrix, taper-right, right[green]} \tndeclare{V^\dagger}{matrix, taper-left, left[green]}
+    \tndeclare{Z}{matrix, red}
+    \tndeclare{u}{gate, yellow}
+    
+\end{tntensors}
+For two tensors in irreducible form, with $Z$ a direct sum of roots of unity, it reads
+\begin{tnmath}
+    \begin{gather*}
+        \tn[trace]{ A & A & \cdots & A } = \tn[trace]{ B & B & \cdots & B } \quad\text{for all }N>0 \\
+        \Longrightarrow\qquad \tn{ Z & A } = \tn{ A & Z } = \tn{ Y & B & Y^{-1} }
+    \end{gather*}
+\end{tnmath}
+
 \section{Periodic irreducible form and physical-index rotation}%
 \label{sec:periodic_irreducible_rotation}
 
@@ -25,10 +45,9 @@ $p$-divisibility of its transfer map.
 \section{The Fundamental Theorem for periodic tensors}%
 \label{sec:periodic_ft}
 
-While the fundamental theorems in Chapter~\ref{ch:ft_proof} require primitive
-transfer maps obtained by blocking across a common period, the Fundamental
-Theorem of \cite{DeLasCuevas2017Irreducible} applies directly to unblocked
-periodic tensors.
+The fundamental theorems in Chapter~\ref{ch:ft_proof} require primitive
+transfer maps, obtained by blocking across a common period. That of
+\cite{DeLasCuevas2017Irreducible} applies to the periodic tensors themselves.
 
 \subsection{Common-period blocking lemmas}
 

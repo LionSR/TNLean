@@ -1,21 +1,22 @@
 \subsection{Contraction of a matrix-unit factor}
 
-A finite matrix-unit factor is contracted before any fusion decomposition of
-the remaining matrices. The contraction applies to every physical letter; no
-selection of matrix entries is required.
+A matrix-unit factor is contracted before the remaining matrices are decomposed by fusion.
+
+\begin{tntensors}
+    \tntype{long}{left, right}
+    \tndeclare{X_h}{long, blue, down!, wide=3}
+    \tndeclare{Z_h}{long, green, left*2, right*2, up!, wide=3}
+\end{tntensors}
 
 \begin{definition}[Reassociation of the two matrix-unit factors]
     \label{def:asymex_matrix_unit_register_reassociation}
     \lean{MPOTensor.registerFusionEquiv}
     \leanok
-    For index sets $V,I,K$, let
-    \begin{align}
-        e:(V\times I)\times(K\times I)
-                       & \longrightarrow (V\times(I\times K))\times I, \notag \\
-        e((v,a),(i,b)) & =((v,(a,i)),b).
-        \label{eq:asymex_matrix_unit_register_reassociation}
-    \end{align}
-    This is a bijection. For a matrix on the first index set, denote
+    For index sets $V,I,K$, let $e:(V\times I)\times(K\times I)\to(V\times(I\times K))\times I$ be the bijection
+    \begin{tnmath}
+        \[ \tree{ ((v a) (i b)) } \longmapsto \tree{ ((v (a i)) b) }. \]
+    \end{tnmath}
+    For a matrix on the first index set, denote
     the matrix obtained by reindexing its rows and columns along $e$ by $\mathcal R$.
 \end{definition}
 
@@ -27,29 +28,18 @@ selection of matrix entries is required.
     Let $R$ be a commutative semiring, let $H,I$ be finite index
     sets, and let $V,K$ be index sets. For each $h\in H$, let $X_h$
     be a matrix indexed by $V$ and let $Z_h$ be a matrix indexed by
-    $I\times K$. For every $c,d\in I$,
-    \begin{align}
-        \mathcal R\left(
-        \sum_{h\in H}\sum_{a,b\in I}
-            (X_h\otimes E_{ab})\otimes({(Z_h)}_{ab}\otimes E_{cd})
-        \right)
-         & =\left(\sum_{h\in H}X_h\otimes Z_h\right)\otimes E_{cd}.
-        \label{eq:asymex_matrix_unit_register_contraction}
-    \end{align}
+    $I\times K$. For every $c,d\in I$, with the lines $V$, $I$, $K$ and $I$ from top to bottom,
+    \begin{tnmath}
+        \[ \mathcal R\Bigl(\sum_{h\in H}\sum_{a,b\in I}(X_h\otimes E_{ab})\otimes({(Z_h)}_{ab}\otimes E_{cd})\Bigr)
+            = \sum_{h\in H}\sum_{a,b\in I}\; \tn{ X_h & & \\ |a\rangle : left & | & \langle b| : right \\ Z_h : left={a,}, right={b,} & & \\ |c\rangle : left & & \langle d| : right }
+            = \sum_{h\in H}\; \tn{ X_h & & \\ Z_h & & \\ |c\rangle : left & & \langle d| : right }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:asymex_matrix_unit_register_reassociation}
-    At the entry $(((v,(a,i)),c'),((w,(b,j)),d'))$ of the left-hand side,
-    the intermediate matrix unit leaves precisely
-    \begin{align}
-        \sum_{h\in H}X_h(v,w)Z_h((a,i),(b,j))E_{cd}(c',d'),
-        \notag
-    \end{align}
-    which is the corresponding entry of the right-hand side.
+    On both sides the entry at $(((v,(a,i)),c'),((w,(b,j)),d'))$ is
+    \[
+        \sum_{h\in H}X_h(v,w)Z_h((a,i),(b,j))E_{cd}(c',d').
+    \]
 \end{proof}
-
-For $|V|=|K|=16$ and $|I|=4$, the stacked bond has dimension $4096$,
-whereas after this contraction the remaining matrix has dimension $1024$
-and is tensored with a $4$-dimensional matrix unit; its fusion
-decomposition is given in Theorem~\ref{thm:asymex_boundary_fusion}.

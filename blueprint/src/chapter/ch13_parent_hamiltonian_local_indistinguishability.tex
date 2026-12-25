@@ -17,6 +17,11 @@ Throughout, $\|\cdot\|$ is the operator norm, $G_N(A)$ is the space of
 open-chain vectors of $A$ on $N$ sites, and the kernel projection of a
 Hermitian matrix is the orthogonal projection onto its kernel.
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{O}{gate, orange}                       % an observable
+\end{tntensors}
+
 \section{Open intervals}
 
 \begin{lemma}[Trace coefficient of a compression]
@@ -92,8 +97,11 @@ Hermitian matrix is the orthogonal projection onto its kernel.
     A gauge and a scalar make $A$ a normalized primitive tensor with positive
     definite invariant matrix and leave $G_N(A)$ unchanged. Let $\Gamma_N$ be the
     boundary map, $N=m+n+m'$. Then $\Gamma_N^*\Gamma_N=\mathcal R(E^N)$ and
-    $\Gamma_N^*O\Gamma_N=\mathcal R(E^mE_OE^{m'})$, where the reshuffling
-    $\mathcal R$ satisfies $\|\mathcal R(\Phi)\|\leq D^{3/2}\|\Phi\|$. There is
+    $\Gamma_N^*O\Gamma_N=\mathcal R(E^mE_OE^{m'})$,
+    \begin{tnmath}
+        \[ E^mE_OE^{m'} = \tn{ A : down & \cdots & A : down & A : down & \cdots & A : down & A : down & \cdots & A : down \\ | & & | & O : wide=3 & & & | & & | \\ \bar A : up & \cdots & \bar A : up & \bar A : up & \cdots & \bar A : up & \bar A : up & \cdots & \bar A : up \\ m : brace, below \on (1,1)..(3,1) \\ n : brace, below \on (4,1)..(6,1) \\ m' : brace, below \on (7,1)..(9,1) }, \]
+    \end{tnmath}
+    where the reshuffling $\mathcal R$ satisfies $\|\mathcal R(\Phi)\|\leq D^{3/2}\|\Phi\|$. There is
     $N_0$ such that for $N\geq N_0$ the map $\Gamma_N$ is injective and
     $\|(\Gamma_N^*\Gamma_N)^{-1}\|\leq\kappa$, with $\kappa$ independent of $N$,
     so that

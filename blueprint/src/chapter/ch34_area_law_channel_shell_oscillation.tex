@@ -17,6 +17,12 @@ Definition~\ref{def:qc_site_expectation}.
 
 \subsection{Localized square-root channels}
 
+\begin{tntensors}
+    \tndeclare{G}{matrix, blue}
+    \tndeclare{R}{matrix, orange}
+    \tndeclare{B}{block, gray, tall=2, left, right}
+\end{tntensors}
+
 \begin{definition}[Root channels with a spectator]
     \label{def:al_local_root_channel}
     \uses{def:qc_site_expectation}
@@ -34,15 +40,13 @@ Definition~\ref{def:qc_site_expectation}.
     \end{align}
     Extending \cite[Section~10]{OpenAI2026AreaLaw} by $\mathbb 1_{\mathcal K}$,
     define the full and localized channels
-    \begin{align}
-        \mathcal E(B)   & =\widehat G B\widehat G+\widehat R B\widehat R,
-        \label{eq:al_shell_full_channel}                                  \\
-        \mathcal E_K(B) & =\widehat G_K B\widehat G_K
-        +\widehat R_K B\widehat R_K,
-        \label{eq:al_shell_local_channel}
-    \end{align}
-    which satisfy $\mathcal E(B-C)=\mathcal E(B)-\mathcal E(C)$ and
-    $\mathcal E_K(B-C)=\mathcal E_K(B)-\mathcal E_K(C)$.
+    \begin{tnmath}
+        \begin{align*}
+            \mathcal E(B) &= \tn[left={\mathcal H,\mathcal K}]{ G & B & G \\ - & & - } + \tn{ R & B & R \\ - & & - } \\
+            \mathcal E_K(B) &= \tn[left={\mathcal H,\mathcal K}]{ G_K & B & G_K \\ - & & - } + \tn{ R_K & B & R_K \\ - & & - }
+        \end{align*}
+    \end{tnmath}
+    Both are linear in $B$.
 \end{definition}
 
 \begin{lemma}[Contraction of the root channels]
