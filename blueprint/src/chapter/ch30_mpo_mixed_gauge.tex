@@ -60,9 +60,8 @@ equivalent to the trivial ones.
 
 \begin{tntensors}
     \tndeclare{A_c}{mps, gray}
-    \tndeclare{B}{mps, blue}
-    \tndeclare{V'^{\mu}_c}{matrix, box, violet}
-    \tndeclare{\alpha}{circle, green, down}
+    \tndeclare{\Delta}{matrix, box, violet}
+    \tndeclare{\alpha}{gate, green, up=none}
 \end{tntensors}
 \begin{lemma}[Exact multiplicity gauges]
     \leanok
@@ -87,9 +86,12 @@ equivalent to the trivial ones.
     $V'^{\mu}_cB^i=\sum_\nu(Y_c)_{\mu\nu}V^\nu_cB^i$ for every letter $i$.
     Both sides intertwine $B^i$ with $A_c^i$, since $V^\nu_cB^i=A_c^iV^\nu_c$.
     Hence $\Delta=V'^{\mu}_c-\sum_\nu(Y_c)_{\mu\nu}V^\nu_c$ satisfies
-    $A_c^i\Delta=0$ for every $i$, so $A_c^w\Delta=0$ for every nonempty word
-    $w$. Since $A_c$ is normal, its words of some positive length span the
-    matrix algebra; the identity is a combination of them, and $\Delta=0$. The synthesis identity is the mirror image, using
+    $A_c^i\Delta=0$ for every $i$. Since $A_c$ is normal, the identity is a combination $\alpha$ of
+    its words of some positive length. So
+    \begin{tnmath}
+        \[ \tn{ \Delta } = \tn{ \alpha : wide=3 & & & \\ A_c & \cdots & A_c & \Delta } = 0. \]
+    \end{tnmath}
+    The synthesis identity is the mirror image, using
     $B^iW^\nu_c=W^\nu_cA_c^i$.
 \end{proof}
 

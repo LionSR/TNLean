@@ -366,15 +366,17 @@ $G$-injective for the representation $U$.
     representation $U^{[k]}$, and let the same irreducible representations
     occur on all bonds. The tensor at the site $k$ is $G$-injective for the
     representations on its two bonds if and only if its matrices span the
-    matrices $M$ with $U^{[k]}_gM=MU^{[k+1]}_g$ for all $g$. Suppose that this
+    matrices $M$ with
+    \begin{tnmath}
+        \[ \tn{ U^{[k]}_g & M : matrix, paper } = \tn{ M : matrix, paper & U^{[k+1]}_g }\qquad\text{for all }g. \]
+    \end{tnmath}
+    Suppose that this
     holds at every site, and let $2\le L\le N$. For every $c$ let $h_c$ be a
     positive operator on the $L$ sites $c,\ldots,c+L-1$ whose kernel is the
     ground space of that window. Then
-    \begin{align*}
-        \ker\sum_ch_c=\spn_{\C}\Bigl\{\sum_{\sigma}
-        \tr\bigl[U^{[0]}_gA^{[0]}_{\sigma_0}\cdots A^{[N-1]}_{\sigma_{N-1}}\bigr]
-        \ket{\sigma}\ \Big|\ g\in G\Bigr\},
-    \end{align*}
+    \begin{tnmath}
+        \[ \ker\sum_ch_c=\spn_{\C}\Bigl\{\,\tn[trace]{ U^{[0]}_g & A^{[0]} & A^{[1]} & \cdots & A^{[N-1]} }\ \Big|\ g\in G\Bigr\}, \]
+    \end{tnmath}
     and the dimension of this space is the number of irreducible
     representations that occur on a bond. A different representation on each
     bond is announced after the definition of $G$-injectivity in
@@ -396,7 +398,11 @@ $G$-injective for the representation $U$.
     intertwining matrices in place of all matrices. It gives a closure $T$ at
     the bond $0$ that commutes with the commutant of $U^{[0]}$. By the double
     commutant theorem $T$ is a combination of the $U^{[0]}_g$. Conversely the
-    closure $U^{[0]}_g$ can be moved to any bond.
+    closure can be moved to any bond,
+    \begin{tnmath}
+        \[ \tn[trace]{ U^{[0]}_g & A^{[0]} & A^{[1]} & \cdots & A^{[N-1]} }
+            = \tn[trace]{ A^{[0]} & U^{[1]}_g & A^{[1]} & \cdots & A^{[N-1]} } = \cdots. \]
+    \end{tnmath}
 
     A closure can be replaced by its average over the group, and different
     closures in the commutant give different vectors. The averages of the

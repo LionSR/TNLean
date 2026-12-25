@@ -11,6 +11,7 @@ of the virtual projective representation in $H^2(G,\mathrm{U}(1))$.
     \tndeclare{B,S_g(B)}{mps, blue}
     \tndeclare{U,U(g),U^p_g,V,V_g,W_g^{T}}{gate, yellow}
     \tndeclare{E}{gate, green}                                            % a map between physical spaces
+    \tndeclare{V_{h^{-1}},V_{h^{-1}}^{-1}}{matrix, orange}
 \end{tntensors}
 
 \begin{definition}[Equality of virtual cocycle labels]
@@ -1173,7 +1174,10 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
     \leanok
     Two tensors $A$ and $B$, possibly with different bond spaces, are \emph{unitarily
     equivalent up to a phase} if there are a unitary $X$ between the bond spaces and a scalar
-    $\chi$ of modulus one with $A^i=\chi\,XB^iX^\dagger$ for all $i$.
+    $\chi$ of modulus one with
+    \begin{tnmath}
+        \[ \tn{ A } = \chi\,\tn{ X & B & X^\dagger }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[A symmetry permutes the ground states]
@@ -1214,13 +1218,15 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
     character $\chi$ of $H$ of modulus one and a projective unitary representation $V$ of $H$
     on the bond space of $k_0$ with the following property. For each label $k$ in the orbit of
     $k_0$ choose $s_k\in G$ with $\pi_{s_k}(k_0)=k$, and put
-    $B_k^i=\sum_jU(s_k)_{ij}A_{k_0}^j$. Then $B_k$ is unitarily equivalent to $A_k$ up to a
+    \begin{tnmath}
+        \[ \tn{ B_k } = \tn{ U(s_k) \\ A_{k_0} }. \]
+    \end{tnmath}
+    Then $B_k$ is unitarily equivalent to $A_k$ up to a
     phase, and for every $g\in G$ and every $k$ in the orbit
-    \begin{align}
-        \sum_jU(g)_{ij}B_k^j=\chi(h)\,V_{h^{-1}}\,B_{\pi_g(k)}^i\,V_{h^{-1}}^{-1},
-        \qquad gs_k=s_{\pi_g(k)}h,\quad h\in H.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ U(g) \\ B_k }=\chi(h)\,\tn{ V_{h^{-1}} & B_{\pi_g(k)} & V_{h^{-1}}^{-1} },
+            \qquad gs_k=s_{\pi_g(k)}h,\quad h\in H. \]
+    \end{tnmath}
     This is the induced representation of
     \cite[Section~II.G.1 and Appendix~D]{Schuch2011Phases}.
 \end{theorem}
@@ -1229,9 +1235,11 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
     For $h\in H$ the tensor $\sum_jU(h)_{ij}A_{k_0}^j$ is a unitary conjugate of $A_{k_0}^i$
     times a phase. The phase and, up to a scalar, the unitary are unique because $A_{k_0}$ is
     normal. Hence the phases form a character and the unitaries, indexed by $h^{-1}$, a
-    projective representation. The element $h=s_{\pi_g(k)}^{-1}gs_k$ fixes $k_0$. Since
-    $U(g)U(s_k)=U(s_{\pi_g(k)})U(h)$ and the physical action commutes with conjugation on the
-    bond space, the formula follows from the action of $U(h)$ on $A_{k_0}$.
+    projective representation. The element $h=s_{\pi_g(k)}^{-1}gs_k$ fixes $k_0$. So
+    \begin{tnmath}
+        \[ \tn{ U(g) \\ U(s_k) \\ A_{k_0} } = \tn{ U(s_{\pi_g(k)}) \\ U(h) \\ A_{k_0} }
+            = \chi(h)\,\tn{ & U(s_{\pi_g(k)}) & \\ V_{h^{-1}} & A_{k_0} & V_{h^{-1}}^{-1} }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Unitary on-site action after blocking]
