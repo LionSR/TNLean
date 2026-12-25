@@ -156,8 +156,8 @@ depth (Lemma~\ref{thm:ldp_sparse_window_ghz}).
     \end{tnmath}
     The circuit has depth $O(L)$. Measuring every
     ancilla, with outcomes $m_k\in\mathbb Z_d^{r_1}$ and
-    $p_k=m_0+\cdots+m_{k-1}$, and correcting by adding $m_k$ on the ancilla of $R_k$ and
-    $-p_k$ on $R_k$ site by site gives, by Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint},
+    $p_k=m_0+\cdots+m_{k-1}$, and correcting by subtracting $m_k$ from the ancilla of $R_k$ and
+    adding $p_k$ to $R_k$ site by site gives, by Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint},
     a corrected vector with amplitude $\alpha(x|_{R_0})$ at a
     configuration $x$ that is $0$ outside the registers and satisfies
     $m_k+(x|_{R_{k+1}}-p_{k+1})-(x|_{R_k}-p_k)=0$ for every $k$, cyclically, and
