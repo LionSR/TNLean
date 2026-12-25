@@ -395,6 +395,35 @@ the equations it cites. Check a chapter before committing it:
 texlua .deps/tenkz/v2/tex/tn.lua check --strict blueprint/src/chapter/ch25_asymmetric_ft_pictures.tex
 ```
 
+The words used most, in the order of a chapter on matrix product states:
+
+| Formula | Picture |
+|---|---|
+| $A^i$, $A^w$ for a word $w$ | `\tn{ A }`, `\tn{ A : up[heavy]=w }` |
+| $\sum_\sigma\tr(A^{\sigma_1}\cdots A^{\sigma_N})\ket\sigma$ | `\tn[trace]{ A & A & \cdots & A }` |
+| $\sum_i A^i X (A^i)^\dagger$, $\sum_i (A^i)^\dagger X A^i$ | `\tn{ A & X) \\ \bar A & }`, `\tn{ (X & A \\ & \bar A }` |
+| $\sum_i (A^i)^\dagger A^i=\Id$, $\sum_i A^i(A^i)^\dagger=\Id$ | `\tn{ ( & A \\ & \bar A } = \tn{ ( }`, `\tn{ A & ) \\ \bar A & } = \tn{ ) }` |
+| $\E(\rho)=\rho$ | `\tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ }` |
+| $\tr(XY)$ | `\tn[trace]{ X & Y }` |
+| an isometry $V:\C^{D_k}\to\C^D$, $V^\dagger V=\Id$ | `\tndeclare{V}{matrix, taper-right, right[blue]}`, `\tn{ V^\dagger & V } = \tn[bond[blue]]{ - }` |
+| $B^i=XA^iX^{-1}$ | `\tn{ B } = \tn{ X & A & X^{-1} }` |
+| $\sum_j u_{ij}A^j$ | `\tn{ u \\ A }` with `\tndeclare{u}{gate, yellow}` |
+| a vector at the end of a chain | `\tn{ A & \|\varphi\rangle }` |
+
+* A name declared by `\tndeclare` keeps its look under indices, `\bar`, `\tilde` and `^\dagger`: declare `P`, not `P_k`.
+* A formula whose label the text cites stays as it is, and the picture stands beside it or in the proof. The labels
+  within a `tnmath` are known only there; where nobody cites them, use `\[ \]`, `gather*` and `align*`.
+* A formula wider than the text is an error: leave out a tensor of a long row, or take two lines.
+* A proof that is a computation is a chain of pictures. A proof that chooses, counts or estimates stays in words.
+* The statement keeps every hypothesis, `\label`, `\lean`, `\leanok` and `\uses`.
+
+Two scripts help:
+
+```bash
+python3 scripts/tenkz/check_pictures.py                       # labels, and formulas within formulas
+scripts/tenkz/typeset_chapter.sh /tmp/out ch03_single         # a chapter as in print: /tmp/out/chapter.pdf
+```
+
 One tensor has one look within a section: the same colour for a block and for the bonds that belong to it. Use the
 standard terms: *irreducible block*, *invariant subspace*, *gauge transformation*. Do not call blocks "pieces", and do
 not call the passage to an invariant subspace "cutting".
