@@ -108,38 +108,3 @@
     is $h$ or $h^{-1}$ in the endpoint order, and inversion commutes with
     conjugation.
 \end{proof}
-
-\begin{theorem}[Local operations create only class functions of the flux]%
-    \label{thm:peps_flux_superposition_charge}
-    \lean{TNLean.PEPS.fluxSuperposition_conj_eq_of_regionOperator,
-        TNLean.PEPS.IsGInjective.torusFluxPairSuperposition_conj_eq}
-    \leanok
-    \uses{thm:peps_torus_shared_flux_pair,thm:peps_regular_physical_flux_creation,def:peps_regular_region_coordinates}
-    Let the site tensors be $G$-injective for their regular actions. Let $R$ be a
-    region with at least one outgoing bond, with a spanning tree and an internal
-    bond $e$ outside the tree, and let $\Psi_R(h,\theta)$ be the contraction over
-    $R$ with $h$ inserted on $e$ and outgoing labels $\theta$. Suppose that an
-    operator $W$ on the spins in $R$ and a function $c:G\to\C$ satisfy
-    \begin{align}
-        W\Psi_R(1,\theta)=\sum_{h\in G}c(h)\,\Psi_R(h,\theta)
-        \qquad\text{for all }\theta .
-    \end{align}
-    Then $c(xhx^{-1})=c(h)$ for all $x,h\in G$. In particular, on a torus with
-    periods at least four and three, an operator on the six spins around two
-    adjacent plaquettes creates from the state without fluxes only combinations
-    of the equal-weight superpositions of the pairs
-    $(zgz^{-1},zg^{-1}z^{-1})$, as stated in the footnote to
-    \cite[Theorem~6.17]{Schuch2010PEPS}.
-\end{theorem}
-\begin{proof}\leanok
-    A common left translation of the outgoing labels gives
-    $\Psi_R(h,x\theta)=\Psi_R(x^{-1}hx,\theta)$, and hence
-    $\Psi_R(1,x\theta)=\Psi_R(1,\theta)$. Comparing the hypothesis at $x\theta$ and
-    at $\theta$ gives
-    $\sum_h c(h)\Psi_R(x^{-1}hx,\theta)=\sum_h c(h)\Psi_R(h,\theta)$. For fixed
-    $\theta$ the vectors $\Psi_R(h,\theta)$ are linearly independent: in the tree
-    coordinates the label of an outgoing bond determines the common translation,
-    and the label of $e$ then determines $h$. On the torus the directed insertion
-    is $h$ or $h^{-1}$ in the endpoint order, and inversion commutes with
-    conjugation.
-\end{proof}

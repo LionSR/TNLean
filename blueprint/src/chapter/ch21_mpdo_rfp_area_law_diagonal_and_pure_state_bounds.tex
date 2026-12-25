@@ -537,32 +537,6 @@ $\rank\rho_L\leq\rank W\leq D^2$.
     both spaces are zero.
 \end{proof}
 
-\begin{theorem}[Support of the reduced states of an injective tensor]%
-    \label{thm:reduced_pure_block_state_support}
-    \lean{MPSTensor.range_reducedPureBlockState,
-        MPSTensor.range_reducedPureBlockState_of_isInjective}
-    \leanok
-    \uses{def:pure_sal,def:ground_space_parent,def:injective}
-    Let $L\leq N$ and suppose that the products of $N-L$ matrices of $A$ span
-    $\MN{D}$. This holds for injective $A$ and $L<N$. Then the range of the reduced
-    state $\rho_L^{(N)}(A)$ is the whole space
-    \begin{align}
-        \mathcal S_L=\Bigl\{\sum_{i_1,\ldots,i_L}
-        \tr(A^{i_1}\cdots A^{i_L}X)\ket{i_1\cdots i_L}:X\in\MN{D}\Bigr\}
-        \notag
-    \end{align}
-    \cite[Section~3]{Schuch2010PEPS}.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{lem:operator_schmidt_rank}
-    Let $W$ be the amplitude matrix of Lemma~\ref{lem:operator_schmidt_rank}. It
-    maps $w$ to the vector of $\mathcal S_L$ with $X=\sum_\tau w_\tau A^{\tau}$,
-    and by hypothesis every $X$ is of this form, so the range of $W$ is
-    $\mathcal S_L$. The ranges of $WW^\dagger$ and $W$ agree, and
-    $\rho_L^{(N)}(A)$ is a nonzero multiple of $WW^\dagger$ unless $W=0$, when
-    both spaces are zero.
-\end{proof}
-
 \begin{lemma}[The reduced pure block state is a density matrix]
     \label{lem:reduced_pure_block_state_density}
     \lean{MPSTensor.reducedPureBlockState_posSemidef, MPSTensor.reducedPureBlockState_trace}
