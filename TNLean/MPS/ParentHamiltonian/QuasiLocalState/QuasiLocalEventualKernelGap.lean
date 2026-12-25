@@ -54,8 +54,9 @@ open scoped Matrix ComplexOrder BigOperators Topology
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {b : ℕ} {D : Fin b → ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {b : ℕ} {D : Fin b → ℕ}
 variable [∀ i, NeZero (D i)]
+
 /-- One positive constant bounds every finite-chain gap above the kernel and the
 local commutator expectation in every centered primitive sector.
 The original interaction has arbitrary positive range, and only its eventual
@@ -100,7 +101,7 @@ theorem exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
 each constructed quasi-local sector state, uniformly over positions and
 centered observables. Source: Nachtergaele, arXiv:cond-mat/9410110,
 Theorem 1.2, lines 933--947, and Section 6, lines 2649--2675. -/
-theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
+theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel [Nonempty α]
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)

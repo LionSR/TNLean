@@ -80,7 +80,7 @@ weights need not be continuous. Source: arXiv:1010.3732, Appendix A. -/
 theorem exists_uniform_block_parentInteraction_gap_of_compact
     {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ}
         {dim : Fin r → ℕ}
-    [Nonempty α] [∀ j, NeZero (dim j)]
+    [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
