@@ -12,7 +12,7 @@ public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
 import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 
 /-!
 # Open-square graph flux detection, endpoint immobility, and vacuum reduced densities

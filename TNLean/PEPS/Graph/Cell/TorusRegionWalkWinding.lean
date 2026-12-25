@@ -8,7 +8,7 @@ module
 public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
 public import Mathlib.Topology.Instances.AddCircle.Defs
-import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 
 /-!
 # Actual region walk crossing numbers from integer lifts
