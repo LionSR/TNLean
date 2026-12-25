@@ -7,9 +7,12 @@ module
 
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.Algebra.ReducedProjectionSumGap
 import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
@@ -36,6 +39,8 @@ of every open chain has dimension four at all `s`, so the two gaps combine to a 
 ## Main results
 
 * `MPSTensor.exists_uniform_isGapped_akltPVBSPath`: one gap for all lengths and all `s`.
+* `MPSTensor.akltPVBSPath_endpoints_and_uniform_gap`, `MPSTensor.exists_gapped_path_pvbs_aklt`:
+  the path joins the PVBS and AKLT models.
 * `MPSTensor.finrank_ker_akltPVBSPath`: the ground space of every open chain is four-dimensional.
 * `MPSTensor.akltPVBSLocalMatrix_zero_eq`, `MPSTensor.akltPVBSLocalMatrix_one_two_eq`: the ends of
   the path.
@@ -118,42 +123,32 @@ theorem akltPVBSLocalMatrix_mulVec_eq_zero_iff (x k : ℝ) (v : (Fin 2 → Fin 3
   simp [Fin.forall_fin_succ, akltPVBSVector, Fin.sum_univ_three]
   grind
 
-theorem continuous_akltPVBSLocalMatrix :
-    Continuous fun p : ℝ × ℝ ↦ akltPVBSLocalMatrix p.1 p.2 := by
-  have hV : Continuous fun p : ℝ × ℝ ↦ akltPVBSVector p.1 p.2 := by
-    refine continuous_matrix fun σ j ↦ ?_
+/-- The entries of the projection depend smoothly on `x` and `k`. -/
+theorem contDiff_akltPVBSLocalMatrix_apply {m : WithTop ℕ∞} (σ τ : Fin 2 → Fin 3) :
+    ContDiff ℝ m fun p : ℝ × ℝ ↦ akltPVBSLocalMatrix p.1 p.2 σ τ := by
+  have hV (σ j) : ContDiff ℝ m fun p : ℝ × ℝ ↦ akltPVBSVector p.1 p.2 σ j := by
     simp only [akltPVBSVector]
+    have hx : ContDiff ℝ m fun p : ℝ × ℝ ↦ (p.1 : ℂ) := Complex.ofRealCLM.contDiff.comp contDiff_fst
+    have hk : ContDiff ℝ m fun p : ℝ × ℝ ↦ (p.2 : ℂ) := Complex.ofRealCLM.contDiff.comp contDiff_snd
     generalize σ 0 = a
     generalize σ 1 = b
     fin_cases j <;> fin_cases a <;> fin_cases b <;> first
-      | exact continuous_const
-      | exact Complex.continuous_ofReal.comp continuous_fst
-      | exact Complex.continuous_ofReal.comp continuous_snd
-      | exact (Complex.continuous_ofReal.comp continuous_fst).pow 2
-  have hc : Continuous fun p : ℝ × ℝ ↦ fun j ↦ ((akltPVBSNormSq p.1 p.2 j)⁻¹ : ℂ) := by
-    refine continuous_pi fun j ↦ Continuous.inv₀ ?_ fun p ↦
-      Complex.ofReal_ne_zero.mpr (akltPVBSNormSq_ne_zero p.1 p.2 j)
-    refine Complex.continuous_ofReal.comp ?_
-    fin_cases j <;> first
-      | exact continuous_const
-      | exact continuous_const.add (continuous_fst.pow 2)
-      | exact (continuous_const.add (continuous_snd.pow 2)).add (continuous_fst.pow 4)
-  exact (hV.matrix_mul hc.matrix_diagonal).matrix_mul hV.matrix_conjTranspose
+      | exact contDiff_const
+      | exact hx
+      | exact hk
+      | exact hx.pow 2
+  have hN (j) : ContDiff ℝ m fun p : ℝ × ℝ ↦ ((akltPVBSNormSq p.1 p.2 j)⁻¹ : ℂ) := by
+    simp only [← Complex.ofReal_inv]
+    refine Complex.ofRealCLM.contDiff.comp (ContDiff.inv ?_ fun p ↦ ?_)
+    · fin_cases j <;> simp [akltPVBSNormSq] <;> fun_prop
+    · exact akltPVBSNormSq_ne_zero p.1 p.2 j
+  simp only [akltPVBSLocalMatrix, Matrix.mul_apply (M := _ * diagonal _), Matrix.mul_diagonal,
+    conjTranspose_apply]
+  exact ContDiff.sum fun j _ ↦ ((hV σ j).mul (hN j)).mul (Complex.conjCLE.contDiff.comp (hV τ j))
 
-private theorem isStarProjection_eq_of_mulVec_eq_zero_iff {n : Type*} [Fintype n]
-    {P Q : Matrix n n ℂ} (hP : IsStarProjection P) (hQ : IsStarProjection Q)
-    (h : ∀ v, P *ᵥ v = 0 ↔ Q *ᵥ v = 0) : P = Q := by
-  classical
-  have key {P Q : Matrix n n ℂ} (hQ : IsStarProjection Q) (h : ∀ v, Q *ᵥ v = 0 → P *ᵥ v = 0) :
-      P = P * Q := by
-    refine sub_eq_zero.mp (mulVec_injective (funext fun v ↦ ?_))
-    have := h ((1 - Q) *ᵥ v) (by
-      rw [mulVec_mulVec, Matrix.mul_sub, Matrix.mul_one, hQ.isIdempotentElem.eq, sub_self,
-        zero_mulVec])
-    rwa [mulVec_mulVec, Matrix.mul_sub, Matrix.mul_one, ← zero_mulVec v] at this
-  have h₁ := congrArg star (key hQ fun v ↦ (h v).2)
-  rw [star_mul, hP.isSelfAdjoint.star_eq, hQ.isSelfAdjoint.star_eq] at h₁
-  rw [h₁, ← key hP fun v ↦ (h v).1]
+theorem continuous_akltPVBSLocalMatrix :
+    Continuous fun p : ℝ × ℝ ↦ akltPVBSLocalMatrix p.1 p.2 :=
+  continuous_matrix fun σ τ ↦ (contDiff_akltPVBSLocalMatrix_apply (m := 0) σ τ).continuous
 
 /-! ### The ends of the path and the matrix product states inside it -/
 
@@ -165,7 +160,7 @@ theorem akltPVBSLocalMatrix_zero_eq {x : ℝ} (hx : 0 < x) :
   have hη : IsPVBSExchangePhase (fun i j : Fin 2 ↦ if i = j then (1 : ℂ) else -1) :=
     ⟨fun i j ↦ by split_ifs <;> simp, fun i j ↦ by simp only [eq_comm]; split_ifs <;> simp,
       fun i ↦ by simp⟩
-  refine isStarProjection_eq_of_mulVec_eq_zero_iff (isStarProjection_akltPVBSLocalMatrix x 0)
+  refine (isStarProjection_akltPVBSLocalMatrix x 0).eq_of_mulVec_eq_zero_iff
     (isStarProjection_pvbsMultiLocalMatrix _ _) fun v ↦ ?_
   rw [akltPVBSLocalMatrix_mulVec_eq_zero_iff, funext_iff]
   have hx' : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx.ne'
@@ -197,13 +192,10 @@ private theorem akltPVBSLocalMatrix_eq_parentInteraction {x k : ℝ} {A : MPSTen
     (hA : ∀ v, v ∈ groundSpace A 2 ↔ v ![1, 1] = 0 ∧ v ![2, 2] = 0 ∧
       v ![1, 0] + x * v ![0, 1] = 0 ∧ v ![0, 2] + x * v ![2, 0] = 0 ∧
       v ![1, 2] + k * v ![0, 0] + x ^ 2 * v ![2, 1] = 0) :
-    akltPVBSLocalMatrix x k = LinearMap.toMatrix' (parentInteraction A 2) := by
-  refine isStarProjection_eq_of_mulVec_eq_zero_iff (isStarProjection_akltPVBSLocalMatrix x k)
-    (isStarProjection_toMatrix'_parentInteraction A 2) fun v ↦ ?_
-  rw [akltPVBSLocalMatrix_mulVec_eq_zero_iff, ← hA v]
-  have h := toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff A 2 (WithLp.toLp 2 v)
-  rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero, mem_map_groundSpace_iff] at h
-  exact h.symm
+    akltPVBSLocalMatrix x k = LinearMap.toMatrix' (parentInteraction A 2) :=
+  eq_toMatrix'_parentInteraction_of_mulVec_eq_zero_iff A
+    (isStarProjection_akltPVBSLocalMatrix x k) fun v ↦
+      (akltPVBSLocalMatrix_mulVec_eq_zero_iff x k v).trans (hA v).symm
 
 /-- For `x = 1`, `k = 2` the projection is the two-site parent interaction of the AKLT tensor, the
 projection onto total spin `2`. -/
@@ -270,6 +262,16 @@ private theorem akltPVBS_ne_zero (hs₀ : s₀ < Real.pi / 2)
   have h1 : f s ^ 2 ≤ 1 := pow_le_one₀ (hf s hs).1.le (hf s hs).2
   nlinarith [Real.sin_sq_add_cos_sq s, pow_pos hsin 2, sq_nonneg (Real.cos s)]
 
+private theorem continuousOn_akltPVBSPath (hs₀ : s₀ < Real.pi / 2)
+    (hfc : ContinuousOn f (Set.Icc 0 s₀)) (hgc : ContinuousOn g (Set.Icc 0 s₀)) :
+    ContinuousOn (fun s ↦ akltPVBSLocalMatrix (f s) (g s * Real.sin s / Real.cos s ^ 2))
+      (Set.Icc 0 s₀) :=
+  Continuous.comp_continuousOn (g := fun p : ℝ × ℝ ↦ akltPVBSLocalMatrix p.1 p.2)
+    (f := fun s ↦ (f s, g s * Real.sin s / Real.cos s ^ 2)) continuous_akltPVBSLocalMatrix
+    (hfc.prodMk ((hgc.mul Real.continuousOn_sin).div (Real.continuousOn_cos.pow 2) fun s hs ↦
+      pow_ne_zero 2 (Real.cos_pos_of_mem_Ioo
+        ⟨by linarith [hs.1, Real.pi_pos], by linarith [hs.2]⟩).ne'))
+
 variable (hs₀ : s₀ < Real.pi / 2) (hf : ∀ s ∈ Set.Icc 0 s₀, 0 < f s ∧ f s ≤ 1) (hf0 : f 0 < 1)
   (hfg : ∀ s ∈ Set.Icc 0 s₀, g s ^ 2 + f s ^ 2 * Real.cos s ^ 2 = 1)
 include hs₀ hf hf0 hfg
@@ -324,25 +326,15 @@ private theorem exists_pos_hasGapAboveKernel_akltPVBSPath {s : ℝ} (hs : s ∈ 
 /-- **A gapped path from the PVBS model to the AKLT model** (arXiv:1212.3718, Section 6). Let
 `0 < f ≤ 1` and `g` be continuous on `[0, s₀]`, `s₀ < π / 2`, with `f(0) < 1` and
 `g(s)² + f(s)² cos² s = 1`. The open chains with the projections `h(s)` have ground energy zero and
-one positive gap for all `s` and all lengths `N ≥ 2`. The source has `f(0) = 1/√2`, `f(s₀) = 1`,
-`sin² s₀ = 2/3`; then `h(s₀)` is the AKLT projection (`akltPVBSLocalMatrix_one_two_eq`). -/
+one positive gap for all `s` and all lengths `N ≥ 2`. -/
 theorem exists_uniform_isGapped_akltPVBSPath (hfc : ContinuousOn f (Set.Icc 0 s₀))
     (hgc : ContinuousOn g (Set.Icc 0 s₀)) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ s ∈ Set.Icc 0 s₀, ∀ N : ℕ, 2 ≤ N →
       IsGapped (Interaction.chainTranslates 2 N
         (akltPVBSLocalMatrix (f s) (g s * Real.sin s / Real.cos s ^ 2))).hamiltonian 0 γ := by
-  have hcos (s) (hs : s ∈ Set.Icc 0 s₀) : Real.cos s ^ 2 ≠ 0 :=
-    pow_ne_zero 2 (Real.cos_pos_of_mem_Ioo ⟨by linarith [hs.1, Real.pi_pos],
-      by linarith [hs.2]⟩).ne'
-  have hk : ContinuousOn (fun s ↦ g s * Real.sin s / Real.cos s ^ 2) (Set.Icc 0 s₀) :=
-    (hgc.mul Real.continuousOn_sin).div (Real.continuousOn_cos.pow 2) hcos
-  have hcont : ContinuousOn
-      (fun s ↦ akltPVBSLocalMatrix (f s) (g s * Real.sin s / Real.cos s ^ 2)) (Set.Icc 0 s₀) :=
-    Continuous.comp_continuousOn (g := fun p : ℝ × ℝ ↦ akltPVBSLocalMatrix p.1 p.2)
-      (f := fun s ↦ (f s, g s * Real.sin s / Real.cos s ^ 2)) continuous_akltPVBSLocalMatrix
-      (hfc.prodMk hk)
   obtain ⟨γ, hγ, hgap⟩ := Interaction.exists_uniform_hasGapAboveKernel_chainTranslates
-    isCompact_Icc (fun s _ ↦ isStarProjection_akltPVBSLocalMatrix _ _) hcont one_le_two
+    isCompact_Icc (fun s _ ↦ isStarProjection_akltPVBSLocalMatrix _ _)
+    (continuousOn_akltPVBSPath hs₀ hfc hgc) one_le_two
     (fun N hN s hs t ht ↦ (finrank_ker_akltPVBSPath hs₀ hf hf0 hfg hs hN).trans
       (finrank_ker_akltPVBSPath hs₀ hf hf0 hfg ht hN).symm)
     fun s hs ↦ exists_pos_hasGapAboveKernel_akltPVBSPath hs₀ hf hf0 hfg hs
@@ -352,5 +344,98 @@ theorem exists_uniform_isGapped_akltPVBSPath (hfc : ContinuousOn f (Set.Icc 0 s�
   exact absurd h4 (by norm_num)
 
 end Path
+
+/-- **The path of arXiv:1212.3718 between the PVBS and AKLT models** (Section 6). Let
+`s₀ = arcsin √(2/3)`, let `0 < f ≤ 1` be continuous on `[0, s₀]` with `f(0) = 1/√2` and
+`f(s₀) = 1`, and `g = √(1 - f² cos²)`. The projections `h(s)` form a continuous path from the
+two-species PVBS model with parameters `-√2`, `-1/√2` and exchange phase `-1` to the AKLT model,
+and the open chains have one positive gap for all `s` and all lengths `N ≥ 2`. The source also
+takes `f` increasing and continuously differentiable; see `contDiffOn_akltPVBSPath`. -/
+theorem akltPVBSPath_endpoints_and_uniform_gap {s₀ : ℝ} (hs₀ : s₀ = Real.arcsin √(2 / 3))
+    {f : ℝ → ℝ} (hfc : ContinuousOn f (Set.Icc 0 s₀)) (hf : ∀ s ∈ Set.Icc 0 s₀, 0 < f s ∧ f s ≤ 1)
+    (hf0 : f 0 = (√2)⁻¹) (hf1 : f s₀ = 1) {h : ℝ → Matrix (Fin 2 → Fin 3) (Fin 2 → Fin 3) ℂ}
+    (hh : ∀ s, h s = akltPVBSLocalMatrix (f s)
+      (√(1 - f s ^ 2 * Real.cos s ^ 2) * Real.sin s / Real.cos s ^ 2)) :
+    ContinuousOn h (Set.Icc 0 s₀) ∧
+      h 0 = pvbsMultiLocalMatrix ![-(√2 : ℂ), -(√2 : ℂ)⁻¹] (fun i j ↦ if i = j then 1 else -1) ∧
+      h s₀ = LinearMap.toMatrix' (parentInteraction akltTensor 2) ∧
+      ∃ γ : ℝ, 0 < γ ∧ ∀ s ∈ Set.Icc 0 s₀, ∀ N : ℕ, 2 ≤ N →
+        IsGapped (Interaction.chainTranslates 2 N (h s)).hamiltonian 0 γ := by
+  obtain rfl : h = _ := funext hh
+  have h1 : √(2 / 3 : ℝ) < 1 := (Real.sqrt_lt' one_pos).mpr (by norm_num)
+  have hlt : s₀ < Real.pi / 2 := hs₀ ▸ Real.arcsin_lt_pi_div_two.mpr h1
+  have hsin : Real.sin s₀ = √(2 / 3) := by
+    rw [hs₀, Real.sin_arcsin (by linarith [Real.sqrt_nonneg (2 / 3 : ℝ)]) h1.le]
+  have hsq : Real.sin s₀ ^ 2 = 2 / 3 := by rw [hsin, Real.sq_sqrt (by norm_num)]
+  have hcos : Real.cos s₀ ^ 2 = 1 / 3 := by linarith [Real.sin_sq_add_cos_sq s₀]
+  have h2 : 1 < √2 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have hfg (s) (hs : s ∈ Set.Icc 0 s₀) :
+      √(1 - f s ^ 2 * Real.cos s ^ 2) ^ 2 + f s ^ 2 * Real.cos s ^ 2 = 1 := by
+    rw [Real.sq_sqrt (sub_nonneg.mpr ((mul_le_of_le_one_left (sq_nonneg _)
+      (pow_le_one₀ (hf s hs).1.le (hf s hs).2)).trans (Real.cos_sq_le_one s))), sub_add_cancel]
+  have hgc : ContinuousOn (fun s ↦ √(1 - f s ^ 2 * Real.cos s ^ 2)) (Set.Icc 0 s₀) :=
+    (continuousOn_const.sub ((hfc.pow 2).mul (Real.continuousOn_cos.pow 2))).sqrt
+  refine ⟨continuousOn_akltPVBSPath hlt hfc hgc, ?_, ?_,
+    exists_uniform_isGapped_akltPVBSPath hlt hf (hf0 ▸ inv_lt_one_of_one_lt₀ h2) hfg hfc hgc⟩
+  · simp only [Real.sin_zero, mul_zero, zero_div, hf0]
+    rw [akltPVBSLocalMatrix_zero_eq (by positivity)]
+    simp
+  · rw [← akltPVBSLocalMatrix_one_two_eq]
+    simp only [hf1, hcos, hsin]
+    rw [show (1 - 1 ^ 2 * (1 / 3) : ℝ) = 2 / 3 by norm_num, ← sq, Real.sq_sqrt (by norm_num)]
+    norm_num
+
+/-- If `|f| ≤ 1`, `|f(0)| < 1` and `f` is of class `C^m` on `[0, s₀]`, `s₀ < π / 2`, then the
+entries of the projections `h(s)`, with `g = √(1 - f² cos²)`, are of class `C^m`
+(arXiv:1212.3718, Section 6, the lemma on the smoothness of the Hamiltonians, where `m = 1`). -/
+theorem contDiffOn_akltPVBSPath {m : WithTop ℕ∞} {s₀ : ℝ} (hs₀ : s₀ < Real.pi / 2) {f : ℝ → ℝ}
+    (hfm : ContDiffOn ℝ m f (Set.Icc 0 s₀)) (hf : ∀ s ∈ Set.Icc 0 s₀, |f s| ≤ 1)
+    (hf0 : |f 0| < 1) (σ τ : Fin 2 → Fin 3) :
+    ContDiffOn ℝ m (fun s ↦ akltPVBSLocalMatrix (f s)
+      (√(1 - f s ^ 2 * Real.cos s ^ 2) * Real.sin s / Real.cos s ^ 2) σ τ) (Set.Icc 0 s₀) := by
+  have hcos (s) (hs : s ∈ Set.Icc 0 s₀) : 0 < Real.cos s :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [hs.1, Real.pi_pos], by linarith [hs.2]⟩
+  have hc : ContDiffOn ℝ m (fun s ↦ Real.cos s ^ 2) (Set.Icc 0 s₀) :=
+    (Real.contDiff_cos.pow 2).contDiffOn
+  have hlt (s) (hs : s ∈ Set.Icc 0 s₀) : f s ^ 2 * Real.cos s ^ 2 < 1 := by
+    rcases hs.1.eq_or_lt with rfl | h0
+    · simpa using (sq_lt_one_iff_abs_lt_one _).mpr hf0
+    · have hsin := Real.sin_pos_of_pos_of_lt_pi h0 (by linarith [hs.2, Real.pi_pos])
+      have hle : f s ^ 2 ≤ 1 := (sq_le_one_iff_abs_le_one _).mpr (hf s hs)
+      nlinarith [Real.sin_sq_add_cos_sq s, pow_pos hsin 2, sq_nonneg (Real.cos s)]
+  have hg : ContDiffOn ℝ m (fun s ↦ √(1 - f s ^ 2 * Real.cos s ^ 2)) (Set.Icc 0 s₀) :=
+    ContDiffOn.sqrt (contDiffOn_const.sub ((hfm.pow 2).mul hc)) fun s hs ↦
+      (sub_pos.mpr (hlt s hs)).ne'
+  have hk := (hg.mul Real.contDiff_sin.contDiffOn).div hc fun s hs ↦
+    pow_ne_zero 2 (hcos s hs).ne'
+  have h := contDiff_akltPVBSLocalMatrix_apply (m := m) σ τ
+  generalize akltPVBSLocalMatrix = M at h ⊢
+  exact h.comp_contDiffOn (hfm.prodMk hk)
+
+/-- The hypotheses of `akltPVBSPath_endpoints_and_uniform_gap` hold for the affine function `f`:
+the two-species PVBS model with parameters `-√2`, `-1/√2` and the AKLT model are joined by a
+continuous path of nearest-neighbour projections with one gap for all open chains. -/
+theorem exists_gapped_path_pvbs_aklt :
+    ∃ h : ℝ → Matrix (Fin 2 → Fin 3) (Fin 2 → Fin 3) ℂ, ContinuousOn h (Set.Icc 0 1) ∧
+      h 0 = pvbsMultiLocalMatrix ![-(√2 : ℂ), -(√2 : ℂ)⁻¹] (fun i j ↦ if i = j then 1 else -1) ∧
+      h 1 = LinearMap.toMatrix' (parentInteraction akltTensor 2) ∧
+      (∀ t, IsStarProjection (h t)) ∧
+      ∃ γ : ℝ, 0 < γ ∧ ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ N : ℕ, 2 ≤ N →
+        IsGapped (Interaction.chainTranslates 2 N (h t)).hamiltonian 0 γ := by
+  set s₀ := Real.arcsin √(2 / 3) with hs₀
+  have hpos : 0 < s₀ := Real.arcsin_pos.mpr (by positivity)
+  have h2 : (√2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (Real.le_sqrt_of_sq_le (by norm_num))
+  have h0 : 0 < (√2)⁻¹ := by positivity
+  have hmem (s) (hs : s ∈ Set.Icc 0 s₀) : 0 ≤ s / s₀ ∧ s / s₀ ≤ 1 :=
+    ⟨div_nonneg hs.1 hpos.le, (div_le_one hpos).mpr hs.2⟩
+  obtain ⟨hc, hz, ho, γ, hγ, hgap⟩ := akltPVBSPath_endpoints_and_uniform_gap hs₀
+    (f := fun s ↦ (√2)⁻¹ + (1 - (√2)⁻¹) * (s / s₀)) (by fun_prop)
+    (fun s hs ↦ ⟨by nlinarith [hmem s hs], by nlinarith [hmem s hs]⟩) (by simp)
+    (by simp [hpos.ne']) fun _ ↦ rfl
+  have hmaps (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : t * s₀ ∈ Set.Icc 0 s₀ :=
+    ⟨mul_nonneg ht.1 hpos.le, mul_le_of_le_one_left hpos.le ht.2⟩
+  exact ⟨fun t ↦ _, hc.comp (f := fun t ↦ t * s₀) (by fun_prop) hmaps, by simpa using hz,
+    by simpa using ho, fun _ ↦ isStarProjection_akltPVBSLocalMatrix _ _, γ, hγ,
+    fun t ht ↦ hgap _ (hmaps t ht)⟩
 
 end MPSTensor

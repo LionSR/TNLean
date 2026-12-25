@@ -1855,13 +1855,18 @@ each sector.
     \label{thm:aklt_pvbs_path_projections}
     \lean{MPSTensor.isStarProjection_akltPVBSLocalMatrix,
         MPSTensor.akltPVBSLocalMatrix_mulVec_eq_zero_iff,
+        MPSTensor.contDiff_akltPVBSLocalMatrix_apply,
         MPSTensor.continuous_akltPVBSLocalMatrix,
+        MPSTensor.contDiffOn_akltPVBSPath,
         MPSTensor.akltPVBSLocalMatrix_zero_eq,
         MPSTensor.akltPVBSLocalMatrix_one_two_eq,
         MPSTensor.akltPVBSLocalMatrix_eq_toMatrix'_parentInteraction}
     \leanok
     \uses{def:aklt_pvbs_path,def:pvbs_multi_model,def:aklt_tensor}
-    The projection $h(x,k)$ depends continuously on $(x,k)$.
+    The entries of $h(x,k)$ are smooth functions of $(x,k)$. If $f$ is of class
+    $C^m$ on $[0,s_0]$ with $|f|\leq1$ and $|f(0)|<1$, and
+    $g=\sqrt{1-f^2\cos^2}$, then the entries of $h(s)$ are of class $C^m$ on
+    $[0,s_0]$.
     \begin{enumerate}
         \item For $x>0$, $h(x,0)$ is the two-site projection of the two-species
               PVBS model with parameters $q_+=-1/x$, $q_-=-x$ and exchange phase
@@ -1876,13 +1881,15 @@ each sector.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:aklt_pattern_ground_spaces,thm:aklt_ground_space_two,lem:pvbs_multi_local_and_conservation}
+    \uses{thm:aklt_pattern_ground_spaces,thm:aklt_ground_space_two,lem:pvbs_multi_local_and_conservation,lem:parent_projection_of_kernel}
     The squared norms $1,1,1+x^2,1+x^2,1+k^2+x^4$ of the vectors do not vanish.
     An orthogonal projection is determined by its kernel, and in each case the
     kernel consists of the vectors orthogonal to (\ref{eq:aklt_pvbs_vectors}):
     for the PVBS model by the formula for its two-site projection, and for the
     two tensors by Lemmas~\ref{thm:aklt_ground_space_two}
-    and~\ref{thm:aklt_pattern_ground_spaces}.
+    and~\ref{thm:aklt_pattern_ground_spaces}. The entries of $h(x,k)$ are
+    polynomials in $x$, $k$ divided by these norms, and
+    $1-f(s)^2\cos^2s>0$ on $[0,s_0]$, so that $g$ is as smooth as $f$.
 \end{proof}
 
 \begin{theorem}[Gapped path from the PVBS model to the AKLT model]
@@ -1896,11 +1903,6 @@ each sector.
     $s\in[0,s_0]$. If $f$ and $g$ are continuous, there is $\gamma>0$ such that
     $H^{\mathrm{open}}_N(s)$ is gapped above~$0$ with gap at least $\gamma$ for
     every $s\in[0,s_0]$ and every $N\geq2$.
-
-    This is the finite-volume part of
-    \cite[Section~6]{BachmannNachtergaele2014PVBSPhases}; the equivalence of the
-    infinite-volume ground states drawn from it there is not part of the
-    statement.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:aklt_pvbs_path_projections,thm:aklt_pattern_ground_spaces,thm:open_gap_injectivity_length_range,thm:open_translates_gap_stability,thm:pvbs_multi_open_uniform_gap,thm:pvbs_multi_open_ground_space}
@@ -1916,6 +1918,36 @@ each sector.
     dimension is thus constant along the path, and
     Theorem~\ref{thm:open_translates_gap_stability} gives one gap for the compact
     interval $[0,s_0]$.
+\end{proof}
+
+\begin{theorem}[The PVBS and AKLT models are joined by a gapped path]
+    \label{thm:aklt_pvbs_joined}
+    \lean{MPSTensor.akltPVBSPath_endpoints_and_uniform_gap,
+        MPSTensor.exists_gapped_path_pvbs_aklt}
+    \leanok
+    \uses{def:aklt_pvbs_path}
+    Let $s_0=\arcsin\sqrt{2/3}$, let $f$ be continuous on $[0,s_0]$ with
+    $0<f\leq1$, $f(0)=1/\sqrt2$ and $f(s_0)=1$, and let
+    $g=\sqrt{1-f^2\cos^2}$. Then $s\mapsto h(s)$ is continuous on $[0,s_0]$,
+    $h(0)$ is the two-site projection of the two-species PVBS model with
+    parameters $-\sqrt2$, $-1/\sqrt2$ and exchange phase $-1$, $h(s_0)$ is the
+    two-site parent projection of the AKLT tensor, and there is $\gamma>0$ such
+    that $H^{\mathrm{open}}_N(s)$ is gapped above~$0$ with gap at least $\gamma$
+    for every $s\in[0,s_0]$ and every $N\geq2$. The affine function $f$ with these
+    end values is admissible, so such a path exists.
+
+    This is the finite-volume part of
+    \cite[Section~6]{BachmannNachtergaele2014PVBSPhases}; the equivalence of the
+    infinite-volume ground states drawn from it there is not part of the
+    statement.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:aklt_pvbs_path_projections,thm:aklt_pvbs_path_uniform_gap}
+    At $s=0$ one has $x=1/\sqrt2$ and $k=0$. At $s=s_0$ one has $x=1$,
+    $\cos^2s_0=1/3$ and $g(s_0)=\sin s_0=\sqrt{2/3}$, hence $k=2$.
+    Lemma~\ref{thm:aklt_pvbs_path_projections} identifies both projections, and
+    Theorem~\ref{thm:aklt_pvbs_path_uniform_gap} gives the gap, since
+    $f(0)<1$ and $s_0<\pi/2$.
 \end{proof}
 
 \subsection{General Multi-Species Periodic Vacuum Uniqueness and Uniform Spectral Gap}
