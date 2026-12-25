@@ -2127,6 +2127,7 @@ public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
 public import TNLean.MPS.Symmetry.OnSite.TimeReversalDegeneracy
 public import TNLean.MPS.Symmetry.OnSite.VirtualClassUniqueness
 public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+public import TNLean.MPS.Symmetry.OnSite.VirtualSpinAlternation
 public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
 public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 public import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
@@ -3307,6 +3308,7 @@ public import TNLean.PEPS.Tensor.SquareLattice.Basic
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryMPO
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFPIsotropic
+public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeTransferSymmetry
 public import TNLean.PEPS.Tensor.Torus.TorusGraphBondContraction
 public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient

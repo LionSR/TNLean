@@ -127,6 +127,68 @@ the labelled torus and brick-wall multigraphs
     summand.
 \end{proof}
 
+\section{Matrix product operator symmetries of the transfer operator}%
+\label{sec:peps_transfer_symmetry}
+
+\begin{definition}[Rows and operators that can be pulled through]
+    \label{def:peps_pulled_through}
+    \lean{TNLean.PEPS.horizontalMatrix, TNLean.PEPS.rowOperator,
+        TNLean.PEPS.IsPulledThrough}
+    \leanok
+    \uses{def:peps_transfer_fixed_point}
+    Let $A$ be a square-lattice tensor, and let $A^s_{ub}$ be its matrix on the horizontal bond at
+    vertical indices $u,b$ and physical index $s$. The row of circumference $N$ with physical
+    configuration $s$ is the operator
+    \begin{align}
+        (R_s)_{u,b} & =\tr\bigl(A^{s_1}_{u_1b_1}\cdots A^{s_N}_{u_Nb_N}\bigr)
+        \notag
+    \end{align}
+    on the vertical bonds. A matrix product operator with matrices $M^{uc}$ can be \emph{pulled
+        through} $A$, up to a matrix $w$ on the physical space, if there is an invertible $Z$
+    with
+    \begin{align}
+        \sum_cM^{uc}\otimes A^s_{cb} & =Z\Bigl(\sum_{s'}w_{ss'}\sum_cA^{s'}_{uc}\otimes M^{cb}\Bigr)Z^{-1}
+        \notag
+    \end{align}
+    for all $u,b,s$ \cite[Section~III.B, ``Entanglement Hamiltonians'']{Cirac2021Matrix}.
+\end{definition}
+
+\begin{theorem}[Symmetries of the transfer operator]
+    \label{thm:peps_transfer_symmetry}
+    \lean{TNLean.PEPS.rowTransferOperator_eq_sum_rowOperator,
+        TNLean.PEPS.rowTransferOperator_mul_mul_conjTranspose,
+        TNLean.PEPS.IsPulledThrough.mpo_mul_rowOperator,
+        TNLean.PEPS.rowTransferOperator_mpo_mul_mul_conjTranspose,
+        TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose,
+        TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose_eq_self}
+    \leanok
+    \uses{def:peps_pulled_through}
+    The transfer operator of circumference $N$ is $\mathbb E(\rho)=\sum_sR_s\rho R_s^\dagger$.
+    Let $O$ and $O'$ be matrix product operators that can be pulled through $A$ up to the same
+    unitary $w$. Then
+    \begin{align}
+        \mathbb E(O\rho O'^\dagger) & =O\,\mathbb E(\rho)\,O'^\dagger
+        \notag
+    \end{align}
+    for every $\rho$. In particular $O\rho O'^\dagger$ is a fixed point whenever $\rho$ is. If $O$ is
+    unitary, $\tr\rho\ne0$, and every fixed point is a multiple of $\rho$, then
+    $O\rho O^\dagger=\rho$ \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Exchanging the trace of a product of sums with the sum over the physical configurations gives
+    the first formula. Multiplying the relation of Definition~\ref{def:peps_pulled_through}
+    around the ring, the matrices $Z$ cancel and
+    $OR_s=\sum_{s'}(w^{\otimes N})_{ss'}R_{s'}O$, and the same for $O'$. Hence
+    \begin{align}
+        O\,\mathbb E(\rho)\,O'^\dagger
+         & =\sum_{s',s''}\Bigl(\sum_s(w^{\otimes N})_{ss'}\overline{(w^{\otimes N})_{ss''}}\Bigr)
+        R_{s'}O\rho O'^\dagger R_{s''}^\dagger=\mathbb E(O\rho O'^\dagger).
+        \notag
+    \end{align}
+    If the fixed point is unique, $O\rho O^\dagger=c\rho$, and comparing traces gives $c=1$.
+\end{proof}
+
 \section{The GHZ state}%
 \label{sec:peps_ghz}
 
