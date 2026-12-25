@@ -126,24 +126,20 @@ the following all-separation expansions restore.
 \begin{proof}
     \leanok
     \uses{lem:ldp_normal_gauge_reduction,thm:physical_correlator_gauge}
-    For a gauge transformation $B^i=UA^iU^{-1}$, the matrices
-    $\rho^L=U^\dagger U$ and $\rho^R=U^{-1}\rho_B U^{-\dagger}$ are positive
-    and normalized by congruence and trace cyclicity,
-    \begin{tnmath}
-        \[ \tn{ B } = \tn{ U & A & U^{-1} } \qquad\qquad
-            \tn{ (\rho^L \\ } = \tn{ ( & U \\ & \bar U } \qquad\qquad
-            \tn{ \rho^R) \\ } = \tn{ U^{-1} & \rho_B) \\ \bar U^{-1} & }, \]
-    \end{tnmath}
-    and gauge covariance
-    equates the left-right connected contraction of $A$ with that of
-    $B,\Id,\rho_B$:
-    \begin{tnmath}
-        \[ \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & O & \\ & \bar A : up[heavy] & }
-            = \tn{ ( & U & A : down[heavy] & U^{-1} & \rho_B) \\ & & O & & \\ & \bar U & \bar A : up[heavy] & \bar U^{-1} & }
-            = \tn{ ( & B : down[heavy] & \rho_B) \\ & O & \\ & \bar B : up[heavy] & } \]
-    \end{tnmath}
-    for an operator $O$ on a finite block. This single gauge choice underpins both the exponential
-    decay theorem and the Jordan spectral expansion.
+ Let $B$ be the trace-preserving gauge representative and put
+ \begin{tnmath}
+  \[ \tn{ B } = \tn{ U & A & U^{-1} } \qquad\qquad
+   \tn{ (\rho^L \\ } = \tn{ ( & U \\ & \bar U } \qquad\qquad
+   \tn{ \rho^R) \\ } = \tn{ U^{-1} & \rho_B) \\ \bar U^{-1} & }. \]
+ \end{tnmath}
+ Congruence preserves positivity and trace cyclicity the normalization. For an
+ operator $O$ on a finite block
+ \begin{tnmath}
+  \[ \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & O & \\ & \bar A : up[heavy] & }
+   = \tn{ ( & U & A : down[heavy] & U^{-1} & \rho_B) \\ & & O & & \\ & \bar U & \bar A : up[heavy] & \bar U^{-1} & }
+   = \tn{ ( & B : down[heavy] & \rho_B) \\ & O & \\ & \bar B : up[heavy] & }, \]
+ \end{tnmath}
+ and the same cancellation holds for two insertions.
 \end{proof}
 
 \begin{lemma}[Jordan-aware physical spectral expansion for normal tensors]
@@ -164,9 +160,7 @@ the following all-separation expansions restore.
     eigenvalue of $A$ with $|\mu|<1$, and $t(n)=0$ for $n\ge D^2$.
     A single canonical representative $B$ gives all Jordan indices:
     $\deg p_\mu$ is strictly below the stabilization index of the generalized
-    $\mu$-eigenspace of its complementary transfer map. No diagonalizability,
-    assumed expansion, or trace-preserving condition on the original $A$
-    is required.
+ $\mu$-eigenspace of its complementary transfer map.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -184,11 +178,10 @@ the following all-separation expansions restore.
 
 \subsection{Unique algebraically simple dominant eigenvalue}
 
-We now remove normality, irreducibility, positivity, and invertibility of the
-fixed matrices, working directly in the spectral class of
-\cite[Section~II.B.3]{Cirac2021Matrix}: a transfer map $\E_A$ whose eigenvalue
+We now consider the spectral class of
+\cite[Section~II.B.3]{Cirac2021Matrix}: transfer maps $\E_A$ whose eigenvalue
 $1$ has one-dimensional maximal generalized eigenspace $G_1(\E_A)$ and whose
-remaining eigenvalues satisfy $|\mu|<1$.
+remaining eigenvalues satisfy $|\mu|<1$. The fixed matrices may be singular.
 
 \begin{definition}[Left-right fixed-point projection]
     \label{def:left_right_fixed_point_proj}
@@ -197,8 +190,7 @@ remaining eigenvalues satisfy $|\mu|<1$.
     For $\ell,\rho\in\MD$, the left-right rank-one map
     $P_{\ell,\rho}\colon\MD\to\MD$ is defined by
     \begin{tnmath}
-        \[ P_{\ell,\rho}(Z) = \tr(\ell Z)\,\rho = \tn{ \rho) & (\ell & Z) \\ & & } \qquad\qquad
-            P_{\ell,\rho} = \tn{ \rho) & (\ell \\ & } \]
+  \[ P_{\ell,\rho} = \tn{ \rho) & (\ell \\ & }, \qquad\qquad P_{\ell,\rho}(Z) = \tr(\ell Z)\,\rho. \]
     \end{tnmath}
 \end{definition}
 
@@ -209,21 +201,16 @@ remaining eigenvalues satisfy $|\mu|<1$.
     \uses{def:transfer_map}
     Let $A$ be an MPS tensor whose transfer map $\E_A$ satisfies
     $\dim_{\C} G_1(\E_A)=1$. There exist matrices $\ell,\rho\in\MD$ such that
-    \begin{align}
-        \E_A^*(\ell)  & =\ell,
-        \nonumber              \\
-        \E_A(\rho)    & =\rho,
-        \nonumber              \\
-        \tr(\ell\rho) & =1,
-        \label{eq:corr_simple_fixed_pair}
-    \end{align}
-    where $\E_A^*(Z)=\sum_i (A^i)^\dagger Z A^i$ is the trace-adjoint transfer
-    map:
-    \begin{tnmath}
-        \[ \tn{ (\ell & A \\ & \bar A } = \tn{ (\ell \\ } \qquad\qquad
-            \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \qquad\qquad
-            \tn{ (\ell & \rho) \\ & } = 1 \]
-    \end{tnmath}
+ \begin{tnmath}
+  \begin{align}
+   \tn{ (\ell & A \\ & \bar A } & = \tn{ (\ell \\ }, &
+   \tn{ A & \rho) \\ \bar A & } & = \tn{ \rho) \\ }, &
+   \tn{ (\ell & \rho) \\ & } & = 1,
+   \label{eq:corr_simple_fixed_pair}
+  \end{align}
+ \end{tnmath}
+ that is, $\E_A^*(\ell)=\ell$ for the trace-adjoint transfer map $\E_A^*$,
+ $\E_A(\rho)=\rho$ and $\tr(\ell\rho)=1$.
     Any other pair $(\ell',\rho')$ satisfying
     (\ref{eq:corr_simple_fixed_pair}) has the form
     $(\ell',\rho')=(c^{-1}\ell,c\rho)$ for a unique nonzero scalar $c\in\C$.
@@ -247,8 +234,8 @@ remaining eigenvalues satisfy $|\mu|<1$.
     In particular, $\tr(\ell\rho)=\pi(\rho)=1$. Because $Z-P(Z)\in W$ and
     $\E_A(W)\subseteq W$, we have $P(\E_A(Z))=P(P(Z)+\E_A(Z-P(Z)))=P(Z)$, so
     \begin{tnmath}
-        \[ \tr(\E_A^*(\ell)Z) = \tn{ (\ell & A & Z) \\ & \bar A & } = \tr(\ell\,\E_A(Z)) = \pi(\E_A(Z)) = \pi(Z)
-            = \tn{ (\ell & Z) \\ & } = \tr(\ell Z) \]
+  \[ \tr(\E_A^*(\ell)Z) = \tn{ (\ell & A & Z) \\ & \bar A & } = \pi(\E_A(Z)) = \pi(Z)
+   = \tn{ (\ell & Z) \\ & } \]
     \end{tnmath}
     for all $Z\in\MD$, whence $\E_A^*(\ell)=\ell$.
 
@@ -272,19 +259,16 @@ remaining eigenvalues satisfy $|\mu|<1$.
     Let $(\ell,\rho)$ satisfy (\ref{eq:corr_simple_fixed_pair}) and set
     $P=P_{\ell,\rho}$. For every pair of finite-support physical operators $X$
     and $Y$ and every separation $n\ge 0$,
-    \begin{align}
-        C_{\ell,\rho}^A(X,Y;n)
-         & =\tr\!\Bigl(\ell\,\Phi_X\bigl((\E_A-P)^n
-        (\Phi_Y(\rho)-P(\Phi_Y(\rho)))\bigr)\Bigr).
-        \label{eq:corr_sub_proj_pow}
-    \end{align}
-    In pictures the right-hand side is
-    \begin{tnmath}
-        \[ \tn{ (\ell & A : down[heavy] \\ & X \\ & \bar A : up[heavy] }\;
-            \biggl(\ \tn{ A \\ \bar A } - \tn{ \rho) & (\ell \\ & }\ \biggr)^{\!n}\;
-            \biggl(\ \tn{ A : down[heavy] & \rho) \\ Y & \\ \bar A : up[heavy] & }
-                - \tn{ \rho) & (\ell & A : down[heavy] & \rho) \\ & & Y & \\ & & \bar A : up[heavy] & }\ \biggr). \]
-    \end{tnmath}
+ \begin{tnmath}
+  \begin{align}
+   C_{\ell,\rho}^A(X,Y;n)
+   & = \tn{ (\ell & A : down[heavy] \\ & X \\ & \bar A : up[heavy] }\;
+   \biggl(\ \tn{ A \\ \bar A } - \tn{ \rho) & (\ell \\ & }\ \biggr)^{\!n} \notag \\
+   & \qquad\cdot\biggl(\ \tn{ A : down[heavy] & \rho) \\ Y & \\ \bar A : up[heavy] & }
+    - \tn{ \rho) & (\ell & A : down[heavy] & \rho) \\ & & Y & \\ & & \bar A : up[heavy] & }\ \biggr).
+   \label{eq:corr_sub_proj_pow}
+  \end{align}
+ \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -304,7 +288,7 @@ remaining eigenvalues satisfy $|\mu|<1$.
         \label{eq:corr_sub_proj_iter}
     \end{align}
     for every $Z\in\MD$. Evaluating (\ref{eq:corr_sub_proj_iter}) at
-    $Z=\Phi_Y(\rho)$ and applying $Z'\mapsto\tr(\ell\,\Phi_X(Z'))$ yields
+    $Z=\E_Y(\rho)$ and applying $Z'\mapsto\tr(\ell\,\E_X(Z'))$ yields
     (\ref{eq:corr_sub_proj_pow}).
 \end{proof}
 
@@ -381,7 +365,7 @@ remaining eigenvalues satisfy $|\mu|<1$.
 \begin{proof}
     \leanok
     \uses{lem:left_right_correlator_sub_proj_pow,lem:transfer_pairing_pow_binomial}
-    Set $P=P_{\ell,\rho}$ and $Z=\Phi_Y(\rho)-P(\Phi_Y(\rho))$. Since
+    Set $P=P_{\ell,\rho}$ and $Z=\E_Y(\rho)-P(\E_Y(\rho))$. Since
     $P(Z)=0$, the identification of $P$ with the spectral projection along
     $W=\bigoplus_{\mu\neq 1} G_\mu(\E_A)$ gives $Z\in W$, so
     $Z=\sum_{\mu\in S} v_\mu$ for a finite set $S\subseteq\C\setminus\{1\}$
@@ -391,7 +375,7 @@ remaining eigenvalues satisfy $|\mu|<1$.
     $n\ge 0$. Applying Lemma~\ref{lem:left_right_correlator_sub_proj_pow} and
     expanding $\E_A^n v_\mu=((\E_A-\mu I)+\mu I)^n v_\mu$ via the commuting
     binomial theorem yields (\ref{eq:corr_simple_binomial}) with
-    $c_{\mu j}=\tr(\ell\,\Phi_X((\E_A-\mu I)^j v_\mu))$.
+    $c_{\mu j}=\tr(\ell\,\E_X((\E_A-\mu I)^j v_\mu))$.
 \end{proof}
 
 \begin{theorem}[Jordan spectral expansion for a simple dominant eigenvalue]
@@ -411,8 +395,6 @@ remaining eigenvalues satisfy $|\mu|<1$.
          & =t(n)+\sum_{\mu\in S} p_\mu(n)\,\mu^n.
         \label{eq:corr_simple_jordan}
     \end{align}
-    No normality, irreducibility, diagonalizability, positivity, or
-    invertibility hypothesis on $\ell$ or $\rho$ is required.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -448,8 +430,8 @@ remaining eigenvalues satisfy $|\mu|<1$.
     Setting $T=\E_A-P_{\ell,\rho}$, the Gelfand power-decay bound for
     $r>\rho_{\spec}(T)$ provides $C_0>0$ with
     $\|T^n Z\|\le C_0 r^n\|Z\|$ for all $n\ge 0$ and $Z\in\MD$. Applying the
-    bounded linear functional $Z'\mapsto\tr(\ell\,\Phi_X(Z'))$ to
-    (\ref{eq:corr_sub_proj_pow}) at $Z=\Phi_Y(\rho)-P_{\ell,\rho}(\Phi_Y(\rho))$
+    bounded linear functional $Z'\mapsto\tr(\ell\,\E_X(Z'))$ to
+    (\ref{eq:corr_sub_proj_pow}) at $Z=\E_Y(\rho)-P_{\ell,\rho}(\E_Y(\rho))$
     gives $|C_{\ell,\rho}^A(X,Y;n)|\le (M C_0\|Z\|+1)r^n$.
 \end{proof}
 
@@ -482,11 +464,11 @@ remaining eigenvalues satisfy $|\mu|<1$.
 
 \subsection{Explicit Hermitian Jordan-block counterexample}
 
-We formalize the explicit three-dimensional Hermitian counterexample from
-\cite{gap:cpgsv21_correlator_diagonalizable_expansion}, showing that even for a
-one-site-injective, left-canonical, unital, positivity-improving tensor with
-positive definite fixed state $\Id/3$, a subleading Jordan block produces a
-connected correlator $n4^{-n}$ that refutes both the pure-exponential formula
+The three-dimensional Hermitian example of
+\cite{gap:cpgsv21_correlator_diagonalizable_expansion} is
+one-site-injective, left-canonical, unital and positivity-improving with
+positive definite fixed state $\Id/3$. Its connected correlator $n4^{-n}$
+refutes the pure-exponential formula
 of \cite[Section~II.B.3]{Cirac2021Matrix} and any uniform bound at the
 subleading eigenvalue modulus $|\lambda_2|=1/4$.
 
@@ -611,18 +593,18 @@ subleading eigenvalue modulus $|\lambda_2|=1/4$.
     \leanok
     For any diagonal one-site observable $O_{(a,b),(a,b)}=d(a,b)$, evaluating
     the physical insertion map yields
-    $\Phi_O(Z)_{aa}=\sum_b d(a,b)P_{ab}Z_{bb}$ with off-diagonal entries zero;
+    $\E_O(Z)_{aa}=\sum_b d(a,b)P_{ab}Z_{bb}$ with off-diagonal entries zero;
     in particular, $\E_A(Z)=\diag(P\diag(Z))$. By bistochasticity of $P$ in
     (\ref{eq:corr_ce_matrix}) and (\ref{eq:corr_ce_obs}),
     \begin{align}
-        \Phi_Y(\Id/3)
+        \E_Y(\Id/3)
          & =\tfrac13\diag(v),
         \nonumber             \\
-        \tr\Phi_X(\diag(z))
+        \tr\E_X(\diag(z))
          & =u^{\mathsf T}z,
         \label{eq:corr_ce_insertions}
     \end{align}
-    so $\tr\Phi_Y(\Id/3)=0$. From $Pu=\frac14 u$ and $Pv=\frac14 v+\frac38 u$,
+    so $\tr\E_Y(\Id/3)=0$. From $Pu=\frac14 u$ and $Pv=\frac14 v+\frac38 u$,
     induction on $n$ gives
     $\E_A^n(\diag(v))=4^{-n}(\diag(v)+\frac32 n\diag(u))$. Substituting this
     and (\ref{eq:corr_ce_insertions}) into $C_{\Id,\Id/3}^A(X,Y;n)$, together
