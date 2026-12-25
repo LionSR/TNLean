@@ -203,26 +203,26 @@ theorem mpv_eq_sum_of_sameMPV_toTensorFromBlocks_one {α : Type*}
 /-- The overlap of two tensors with unit-weight block diagonal MPV
 decompositions is the finite double sum of the overlaps of their blocks. -/
 theorem mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
-    {α : Type*} [Fintype α] {D₁ D₂ r : ℕ} {dimA dimB : Fin r → ℕ}
+    {α : Type*} [Fintype α] {D₁ D₂ r s : ℕ} {dimA : Fin r → ℕ} {dimB : Fin s → ℕ}
     (T₁ : MPTensor α (Fin D₁)) (T₂ : MPTensor α (Fin D₂))
     (blocksA : (k : Fin r) → MPTensor α (Fin (dimA k)))
-    (blocksB : (k : Fin r) → MPTensor α (Fin (dimB k)))
+    (blocksB : (k : Fin s) → MPTensor α (Fin (dimB k)))
     (hSameA :
       SameMPV T₁
         (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocksA))
     (hSameB :
       SameMPV T₂
-        (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocksB))
+        (toTensorFromBlocks (α := α) (μ := fun _ : Fin s => (1 : ℂ)) blocksB))
     (N : ℕ) :
     mpvOverlap (α := α) T₁ T₂ N =
-      ∑ u : Fin r, ∑ v : Fin r, mpvOverlap (α := α) (blocksA u) (blocksB v) N := by
+      ∑ u : Fin r, ∑ v : Fin s, mpvOverlap (α := α) (blocksA u) (blocksB v) N := by
   classical
   have hDecompA : ∀ σ : Fin N → α, mpv T₁ σ =
       ∑ u : Fin r, mpv (blocksA u) σ := by
     intro σ
     exact mpv_eq_sum_of_sameMPV_toTensorFromBlocks_one T₁ blocksA hSameA σ
   have hDecompB : ∀ σ : Fin N → α, mpv T₂ σ =
-      ∑ v : Fin r, mpv (blocksB v) σ := by
+      ∑ v : Fin s, mpv (blocksB v) σ := by
     intro σ
     exact mpv_eq_sum_of_sameMPV_toTensorFromBlocks_one T₂ blocksB hSameB σ
   calc
@@ -230,12 +230,12 @@ theorem mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
         ∑ σ : Fin N → α, mpv T₁ σ * star (mpv T₂ σ) := rfl
     _ = ∑ σ : Fin N → α,
           (∑ u : Fin r, mpv (blocksA u) σ) *
-            star (∑ v : Fin r, mpv (blocksB v) σ) := by
+            star (∑ v : Fin s, mpv (blocksB v) σ) := by
             refine Finset.sum_congr rfl ?_
             intro σ _
             rw [hDecompA σ, hDecompB σ]
     _ = ∑ σ : Fin N → α,
-          ∑ u : Fin r, ∑ v : Fin r,
+          ∑ u : Fin r, ∑ v : Fin s,
             mpv (blocksA u) σ * star (mpv (blocksB v) σ) := by
             refine Finset.sum_congr rfl ?_
             intro σ _
@@ -244,14 +244,14 @@ theorem mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
             intro u _
             rw [Finset.mul_sum]
     _ = ∑ u : Fin r, ∑ σ : Fin N → α,
-          ∑ v : Fin r, mpv (blocksA u) σ * star (mpv (blocksB v) σ) := by
+          ∑ v : Fin s, mpv (blocksA u) σ * star (mpv (blocksB v) σ) := by
             rw [Finset.sum_comm]
-    _ = ∑ u : Fin r, ∑ v : Fin r, ∑ σ : Fin N → α,
+    _ = ∑ u : Fin r, ∑ v : Fin s, ∑ σ : Fin N → α,
           mpv (blocksA u) σ * star (mpv (blocksB v) σ) := by
             refine Finset.sum_congr rfl ?_
             intro u _
             rw [Finset.sum_comm]
-    _ = ∑ u : Fin r, ∑ v : Fin r,
+    _ = ∑ u : Fin r, ∑ v : Fin s,
           mpvOverlap (α := α) (blocksA u) (blocksB v) N := by
             simp [mpvOverlap]
 

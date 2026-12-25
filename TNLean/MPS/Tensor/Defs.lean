@@ -316,7 +316,7 @@ lemma evalWord_gaugePhase (X : GL β ℂ) (ζ : ℂ)
 /-- Gauge equivalent tensors generate the same MPV family. -/
 theorem GaugeEquiv.sameMPV {A B : MPTensor α β} : GaugeEquiv A B → SameMPV A B := by
   rintro ⟨X, hX⟩ N σ
-  simp only [mpv, coeff, evalWord_gauge X hX, Kraus.trace_conj_eq]
+  simp only [mpv, coeff, evalWord_gauge X hX, Matrix.trace_units_conj]
 
 end GaugeInvariance
 

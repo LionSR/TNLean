@@ -22,7 +22,6 @@ scalar shifts, perturbations in norm, and monotone functional calculus.
 
 ## Main results
 
-* `Matrix.le_of_smul_one_le_of_mulVec_eq`: a scalar lower bound is at most each eigenvalue.
 * `Matrix.IsHermitian.smul_one_le_iff_le_minEigenvalue`: the characterization.
 * `Matrix.IsHermitian.minEigenvalue_mono`: a larger matrix has a larger least eigenvalue.
 * `Matrix.IsHermitian.minEigenvalue_sub_smul_one`: a scalar shift.
@@ -36,14 +35,6 @@ scalar shifts, perturbations in norm, and monotone functional calculus.
 @[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
-
-/-- A scalar lower bound of a matrix is at most each of its eigenvalues. -/
-theorem Matrix.le_of_smul_one_le_of_mulVec_eq {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℂ} {a b : ℝ} {v : n → ℂ} (hA : (a : ℂ) • (1 : Matrix n n ℂ) ≤ A)
-    (hv : A *ᵥ v = (b : ℂ) • v) (hunit : star v ⬝ᵥ v = 1) : a ≤ b :=
-  sub_nonneg.mp <| (Matrix.le_iff.mp hA).nonneg_of_normalized_eigenvector (b - a) v
-    (by rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, hv, Complex.ofReal_sub,
-      sub_smul]) hunit
 
 namespace Matrix.IsHermitian
 

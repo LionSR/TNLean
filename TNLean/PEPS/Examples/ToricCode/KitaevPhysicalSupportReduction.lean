@@ -169,7 +169,7 @@ theorem kitaevColorSupportIsometry_isIsometry :
     Matrix.IsIsometry kitaevColorSupportIsometry := by
   change kitaevColorSupportIsometryᴴ * kitaevColorSupportIsometry = 1
   simp only [kitaevColorSupportIsometry, Matrix.conjTranspose_smul,
-    Complex.star_invSqrtTwo, Matrix.conjTranspose_conjTranspose,
+    Complex.star_invSqrt, Matrix.conjTranspose_conjTranspose,
     Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     kitaevReducedColorMatrix_mul_conjTranspose]
   rw [← mul_assoc, Complex.invSqrtTwo_mul_self]
@@ -307,7 +307,7 @@ theorem kitaevNativePhysicalParity_mul_checkerboard_supportFactorization (v : TV
   rw [kitaevNativePhysicalParity_mul_checkerboard_boundaryCNOT]
   simp only [kitaevNativeTransformedSupport, kitaevColorSupportIsometry,
     Matrix.conjTranspose_mul, Matrix.conjTranspose_smul,
-    Complex.star_invSqrtTwo, Matrix.conjTranspose_conjTranspose,
+    Complex.star_invSqrt, Matrix.conjTranspose_conjTranspose,
     Matrix.mul_smul, Matrix.mul_assoc]
 
 /-- The Gram matrix of the normalized actual tensor is exactly its derived

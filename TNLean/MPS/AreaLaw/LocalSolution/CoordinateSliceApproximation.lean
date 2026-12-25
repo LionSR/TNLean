@@ -83,8 +83,7 @@ theorem exists_unit_mem_coordinateSliceProjection [Nonempty ι] (z : ι → ℕ)
   have hresb : ∀ j, ‖toEuclideanLin
       (b j - ((⟪ψ, toEuclideanLin (b j) ψ⟫_ℂ).re : ℂ) • 1) ψ‖ ≤ K * Real.exp (-r) := by
     intro j
-    refine (residual_coordinateSliceOperator_le z ℓ hN a ψ
-      (mul_nonneg hJ.le (Real.exp_pos _).le) hres j).trans ?_
+    refine (residual_coordinateSliceOperator_le z ℓ hN a ψ hres j).trans ?_
     dsimp [K]
     linarith [mul_nonneg hcard.le (mul_nonneg hJ.le (Real.exp_pos (-r)).le)]
   obtain ⟨φ, hφ, hkeep, hnear, htree⟩ := exists_unit_mem_periodicHierarchyProjection_of_finite
@@ -92,7 +91,7 @@ theorem exists_unit_mem_coordinateSliceProjection [Nonempty ι] (z : ι → ℕ)
     (coordinateSliceOperator_mem_supportedOperators z hℓ hN a hsupp)
     (isHermitian_coordinateSliceOperator z ℓ hN a ha) hψ hK
     (two_le_finiteHierarchyDepth N) hr hresb
-    (centeredNorm_coordinateSliceOperator_le_two_mul z ℓ hN a hψ hJ.le hbound)
+    (centeredNorm_coordinateSliceOperator_le_two_mul z ℓ hN a hψ hbound)
   exact ⟨φ, hφ, hkeep, hnear, htree, fun i ↦ coordinateSlice_lt hℓ (hz i)⟩
 
 /-- The physical gap bounds the number of orthonormal states retained by the explicit

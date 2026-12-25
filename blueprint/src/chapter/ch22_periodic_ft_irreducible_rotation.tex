@@ -375,6 +375,48 @@
     are exactly the two square roots of unity.
 \end{remark}
 
+\begin{lemma}[The antiferromagnetic state]
+    \label{thm:neel_vector}
+    \lean{MPSTensor.evalWord_neelTensor,
+        MPSTensor.mpv_neelTensor,
+        MPSTensor.mpv_block_neelTensor_two}
+    \leanok
+    \uses{def:neel_tensor,def:blocked_tensor}
+    For even $N$ the vector of the tensor $A$ of Definition~\ref{def:neel_tensor}
+    is $\ket{0101\cdots}+\ket{1010\cdots}$. After blocking two sites it is the
+    ferromagnetic vector $\ket{aa\cdots a}+\ket{bb\cdots b}$ with $a=01$ and
+    $b=10$ \cite[lines~176--184]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    By induction on the length, $A^{\sigma_0}\cdots A^{\sigma_{N-1}}$ is
+    $\ketbra{\sigma_0}{\sigma_0+N}$, with the index modulo $2$, if $\sigma$
+    alternates, and zero otherwise. For even $N$ its trace is then $1$. A
+    blocked letter is $\ketbra{0}{0}$ for $01$, $\ketbra{1}{1}$ for $10$ and
+    zero otherwise.
+\end{proof}
+
+\begin{lemma}[Periodic blocks have no canonical form]
+    \label{thm:periodic_no_canonical_form}
+    \lean{MPSTensor.IsSpectrallyPeriodic.not_sameMPV₂Pos_of_isCanonicalForm,
+        MPSTensor.not_isCanonicalForm_of_sameMPV₂Pos_neelTensor}
+    \leanok
+    \uses{def:spectral_periodic_tensor,def:cpsv_canonical_form,def:same_mpv2_pos,def:neel_tensor}
+    Let $A$ be spectrally $m$-periodic with $m\neq1$. No tensor in canonical
+    form, of whatever bond dimension and weights, has the vectors of $A$ at
+    every positive length. In particular the antiferromagnetic vectors have no
+    tensor in canonical form \cite[lines~174--178]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:spectral_period_one_normal,thm:periodic_grouped_unitary,thm:periodic_basis_nonzero_subfamily_li,rem:irreducible_form_higher_periods}
+    By Lemma~\ref{thm:spectral_period_one_normal} the blocks of a canonical
+    form are spectrally $1$-periodic, and Lemma~\ref{thm:periodic_grouped_unitary}
+    groups them. If the vectors agreed, the independence of
+    Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li} at large multiples of $m$
+    would make $A$ repeated with one of them, and repeated blocks have equal
+    periods. A canonical form without blocks generates the zero vector, whereas
+    the vector of $A$ is nonzero at large multiples of $m$.
+\end{proof}
+
 \begin{lemma}[The period need not divide the bond dimension]
     \label{lem:period_not_dvd_bond_dimension}
     \lean{MPSTensor.alternatingThreeTensor_isPeriodic}

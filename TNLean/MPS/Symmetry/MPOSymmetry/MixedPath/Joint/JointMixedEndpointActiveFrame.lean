@@ -542,7 +542,7 @@ def jointChainIsometry
       EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (n + 3)) :=
   (Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n)).isometryOfInner fun v w ↦ by
     rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply,
-      ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect,
+      ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← Matrix.toLpLin_mul_same,
       jointChainIsometryMatrix_isIsometry A₀ A₁ h₀ h₁ n, toEuclideanLin_one,
       LinearMap.id_apply]
 
@@ -625,7 +625,7 @@ theorem jointChainIsometry_intertwines_openHamiltonian
   change Matrix.toEuclideanLin _ (Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n) v) =
     Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n)
       (jointChainCompressedHamiltonian A₀ A₁ n v)
-  simpa only [jointChainCompressedHamiltonian, toEuclideanLin_mul_rect,
+  simpa only [jointChainCompressedHamiltonian, Matrix.toLpLin_mul_same,
     LinearMap.comp_apply, map_sum, LinearMap.sum_apply] using hv
 
 /-- The row-sector defect at the bulk site `k + 1` is dominated by the local term on the edge
@@ -685,7 +685,7 @@ private theorem toEuclideanLin_list_prod {ι : Type*} [Fintype ι] [DecidableEq 
   | nil => exact toEuclideanLin_one
   | cons M ms ih =>
     simp only [List.prod_cons, List.map_cons, ← ih]
-    exact Matrix.toEuclideanLin_mul M ms.prod
+    exact Matrix.toLpLin_mul_same 2 M ms.prod
 
 private theorem list_prod_placeAt_eq_piKronecker {N q : ℕ}
     (P : Fin N → Matrix (Fin q) (Fin q) ℂ) (l : List (Fin N)) (hl : l.Nodup) :
@@ -893,7 +893,7 @@ theorem jointChainIsometry_inactive_energy_lower_bound
   have hQy : Matrix.toEuclideanLin Qmat y = 0 := by
     change Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n *
       (jointChainIsometryMatrix A₀ A₁ n)ᴴ) y = 0
-    rw [toEuclideanLin_mul_rect, LinearMap.comp_apply,
+    rw [Matrix.toLpLin_mul_same, LinearMap.comp_apply,
       Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
     change (jointChainIsometry A₀ A₁ h₀ h₁ n)
       ((jointChainIsometry A₀ A₁ h₀ h₁ n).toLinearMap.adjoint y) = 0

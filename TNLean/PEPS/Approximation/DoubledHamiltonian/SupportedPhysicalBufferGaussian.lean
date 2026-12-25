@@ -166,11 +166,11 @@ theorem _root_.ManyBody.SquareInteraction.supported_buffer_gaussian_integral
     rw [ManyBody.siteConfigurationEquiv_rectangleSiteEquiv] at hs
     rwa [hK', hKK]
   have hDn : ‖K' - K‖ ≤ 8 * J * (L : ℝ) ^ 2 := by
-    rw [hKK, Matrix.l2_opNorm_reindex_equiv]
+    rw [hKK, Matrix.l2_opNorm_reindex]
     exact (h.swapped_doubled_boundary_bound hhJ R).2
   have hVn : ‖V‖ ≤ ‖W‖ :=
-    (Matrix.l2_opNorm_reindex_equiv (g.symm.trans (p.trans e)) _).trans_le
-      (by convert Matrix.l2_opNorm_one_kronecker_le (κ := P × P) W; rfl)
+    (Matrix.l2_opNorm_reindex (g.symm.trans (p.trans e)) (g.symm.trans (p.trans e)) _).trans_le
+      (Matrix.l2_opNorm_one_kronecker_le (κ := P × P) W)
   have hcard : (Λ.card : ℝ) = (L : ℝ) ^ 2 := by
     simpa only [Λ, SquareLatticeVertex, Fintype.card_coe,
       Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, pow_two] using
@@ -310,7 +310,7 @@ theorem regional_physicalBuffer_filter_twoSheet.{u, v} {Δ r : ℝ} (hΔ : 0 < �
     have hn : ‖ManyBody.place Q K₀‖ = ‖K₀‖ := by
       refine @ManyBody.norm_place _ _ _ (fun _ : ι ↦ Fin (q * q)) _ Q _ (fun v ↦ ?_) K₀
       exact ⟨finProdFinEquiv (hc.some v, hc.some v)⟩
-    rw [l2_opNorm_reindex_equiv, ← hn, ← hK₀, l2_opNorm_reindex_equiv]
+    rw [l2_opNorm_reindex, ← hn, ← hK₀, l2_opNorm_reindex]
     exact (ManyBody.norm_place_le W').trans hW'
   have hV (L : ℝ) : reindex (g.symm.trans t) (g.symm.trans t)
       ((1 : Matrix (P × P) (P × P) ℂ) ⊗ₖ W) =

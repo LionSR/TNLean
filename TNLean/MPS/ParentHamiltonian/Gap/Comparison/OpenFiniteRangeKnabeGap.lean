@@ -300,7 +300,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_finite_open_gaps
       have h := congrArg (fun M ↦ Matrix.toEuclideanLin M y)
         (commute_hamiltonian_restrict_parentChainInteraction_of_oriented_separation
           (N := N) A (by omega) heR heP s).eq
-      simpa only [Matrix.toEuclideanLin_mul, LinearMap.comp_apply] using h)
+      simpa only [Matrix.toLpLin_mul_same, LinearMap.comp_apply] using h)
     (γ := γ) rfl
     (cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_quadraticForm_gap A (by omega)
       hm hRN hγ hOpenGap) x

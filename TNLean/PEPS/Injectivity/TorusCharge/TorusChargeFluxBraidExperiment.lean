@@ -113,7 +113,7 @@ private theorem sum_openRegionWeight_correlated_twisted
       ite_true, regularTwistedSite]
   · simp only [Finset.sum_const_zero]
 
-omit [DecidableEq G] in
+omit [Group G] [DecidableEq G] in
 private theorem place_mulVec_sum_stateCoeff_of_openColumns {I : Type*} [Fintype I]
     (R : Finset V) (a₀ : SiteFn Γ G d) (b₁ b₂ : I → SiteFn Γ G d) (c : ℂ)
     (M : Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ)
@@ -136,7 +136,7 @@ private theorem place_mulVec_sum_stateCoeff_of_openColumns {I : Type*} [Fintype 
           openRegionWeight (groupBondTensor (b i)) R μ σ *
           openRegionWeight (groupBondTensor a₀) (Finset.univ \ R)
             (regionComplementBoundaryConfig (groupBondTensor a₀) R μ) τ := by
-      rw [stateCoeff_eq_openRegionComplement _ R (fun _ => Fintype.card_ne_zero)]
+      rw [stateCoeff_eq_openRegionComplement _ R]
       exact Finset.sum_congr rfl fun μ _ => by
         rw [openRegionWeight_groupBondTensor_congr_on (Finset.univ \ R) (b i) a₀
           (fun v hv => ho i v (Finset.mem_sdiff.mp hv).2)]; rfl

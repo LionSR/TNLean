@@ -316,7 +316,7 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
   obtain ⟨b, hb⟩ :=
     ManyBody.exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_truncated_perturbation_le
       G (fun i ↦ ManyBody.mem_graphBall.mpr (by simp)) Φ hherm (2 * R)
-      (fun k _ hx _ hy ↦ radius_support_diameter G R k hx hy) S hS ((S : ℝ) * J)
+      (fun k _ hx _ hy ↦ ManyBody.edist_le_two_mul_of_mem_graphBall hx hy) S hS ((S : ℝ) * J)
       (radius_interaction_budget G h hJ0 hJ hS) (2 : ℝ) 0
       (periodicPhysicalGraph_sphere_growth N ℓ) hΔ hgap
   refine ⟨b, ?_⟩

@@ -23,6 +23,7 @@ import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Phase-sensitive rates for complete sector encoders
@@ -107,20 +108,13 @@ theorem exists_norm_gram_sectorColumnMatrix_sub_one_le
         mpv_eq, coeff_eq, RCLike.inner_apply, ne_eq, hij, not_false_eq_true, one_apply_ne, sub_zero,
         mpvOverlap, RCLike.star_def] using h N
   choose K hK h using hent
-  refine ⟨∑ i, ∑ j, K i j * ‖(Matrix.single i j 1 : Matrix (Fin b) (Fin b) ℂ)‖,
-    Finset.sum_nonneg (fun i _ => Finset.sum_nonneg fun j _ =>
-      mul_nonneg (hK i j) (norm_nonneg _)), fun N => ?_⟩
+  refine ⟨∑ i, ∑ j, K i j, Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => hK i j,
+    fun N => ?_⟩
   refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun j _ => ?_
-  calc ‖((sectorColumnMatrix A N)ᴴ * sectorColumnMatrix A N - 1 : Matrix (Fin b) (Fin b) ℂ) i j‖ *
-      ‖(Matrix.single i j 1 : Matrix (Fin b) (Fin b) ℂ)‖
-      ≤ (K i j * Real.exp (-γ / correlationLength lam₂) ^ N) *
-          ‖(Matrix.single i j 1 : Matrix (Fin b) (Fin b) ℂ)‖ := by
-        exact mul_le_mul_of_nonneg_right (h i j N) (norm_nonneg _)
-    _ = _ := by ring
+  exact Finset.sum_le_sum fun j _ => h i j N
 
 /-- The full complex cross matrix tends to the identity for one common partition.
 In particular the estimate retains the relative phases between logical sectors. -/
@@ -147,14 +141,9 @@ theorem exists_norm_cross_blockIsometryEncoder_sectorColumnMatrix_sub_one_le
   classical
   choose C hC h using fun i j => exists_norm_trace_prod_blockPosTensor_sub_le hι hdisj
     hnormal hA hσ htr hfix hl hlam hmix hγ0 hγ i j
-  let w := fun i j => ‖(Matrix.single i j 1 : Matrix (Fin b) (Fin b) ℂ)‖
-  have hw : ∀ i j, 0 ≤ w i j := fun i j => norm_nonneg _
   have hsum : 0 ≤ ∑ i, ∑ j, C i j :=
     Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => (hC i j).le
-  have hsumw : 0 ≤ ∑ i, ∑ j, C i j * w i j :=
-    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ =>
-      mul_nonneg (hC i j).le (hw i j)
-  set K := 1 + (∑ i, ∑ j, C i j) + ∑ i, ∑ j, C i j * w i j
+  set K := 1 + ∑ i, ∑ j, C i j
   have hK : 0 < K := by dsimp [K]; linarith
   have hCK : ∀ i j, C i j ≤ K := by
     intro i j
@@ -184,17 +173,10 @@ theorem exists_norm_cross_blockIsometryEncoder_sectorColumnMatrix_sub_one_le
   refine (Matrix.l2_opNorm_le_sum_norm_entry _).trans ?_
   calc (∑ i, ∑ j, ‖((blockIsometryEncoder (blockSum A ι fun _ => 1)
           (fun j => embedPair (ι j) (fixedPointPair (σ j))) hN)ᴴ *
-            sectorColumnMatrix A N - 1 : Matrix (Fin b) (Fin b) ℂ) i j‖ * w i j)
-      ≤ ∑ i, ∑ j, (C i j * y * Real.exp (K * y)) * w i j := by
-        exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
-          mul_le_mul_of_nonneg_right (hent i j) (hw i j)
-    _ = (∑ i, ∑ j, C i j * w i j) * y * Real.exp (K * y) := by
-      simp only [Finset.sum_mul]
-      congr 1
-      ext i
-      congr 1
-      ext j
-      ring
+            sectorColumnMatrix A N - 1 : Matrix (Fin b) (Fin b) ℂ) i j‖)
+      ≤ ∑ i, ∑ j, C i j * y * Real.exp (K * y) :=
+        Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hent i j
+    _ = (∑ i, ∑ j, C i j) * y * Real.exp (K * y) := by simp only [Finset.sum_mul]
     _ ≤ K * y * Real.exp (K * y) := by
       gcongr
       dsimp [K]

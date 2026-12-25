@@ -467,23 +467,6 @@ $\E_K$ be its Kraus map.
     By induction, $S_m\subseteq T_n$ for every $m>n$, hence $T_m=T_n$.
 \end{proof}
 
-\begin{lemma}[Dimension growth]\label{thm:cumulative_strict_mono}
-    \lean{Kraus.cumulativeSpan_finrank_strict_mono}
-    \leanok
-    \uses{def:cumulative_span}
-    If $T_n(A)\neq T_{n+1}(A)$, then
-    $\dim T_{n+1}(A)>\dim T_n(A)$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:cumulative_mono}
-    The inclusion $T_n\le T_{n+1}$ from
-    Lemma~\ref{lem:cumulative_mono}, together with
-    $T_n\neq T_{n+1}$, gives strict subspace inclusion and hence strict
-    dimension growth.
-\end{proof}
-
 \begin{lemma}[Positive-length propagation of block injectivity]
     \label{thm:wordspan_blk_inj_succ}
     \lean{Kraus.wordSpan_succ_eq_mul_left}
@@ -533,9 +516,9 @@ $\E_K$ be its Kraus map.
 
 \begin{proof}
     \leanok
-    \uses{thm:cumulative_strict_mono,lem:cumulative_finrank_le}
-    By Lemma~\ref{thm:cumulative_strict_mono}, if
-    $T_n\neq T_{n+1}$, then $\dim T_{n+1}>\dim T_n$.
+    \uses{lem:cumulative_mono,thm:cumulative_stable,lem:cumulative_finrank_le}
+    By Lemma~\ref{lem:cumulative_mono}, $T_n\subseteq T_{n+1}$, so
+    $\dim T_{n+1}>\dim T_n$ whenever $T_n\neq T_{n+1}$.
     Since $\dim T_n\le D^2$ by Lemma~\ref{lem:cumulative_finrank_le},
     after at most $D^2$ steps either $T_n=\MN{D}$ or $T_n$ has stabilised.
     Stabilisation before reaching $\MN{D}$ contradicts normality, which
@@ -556,8 +539,9 @@ $\E_K$ be its Kraus map.
 
 \begin{proof}
     \leanok
-    \uses{thm:cumulative_strict_mono,lem:cumulative_finrank_le}
-    If $T_n(A)\neq T_{n+1}(A)$, then the dimension strictly increases.
+    \uses{lem:cumulative_mono,thm:cumulative_stable,lem:cumulative_finrank_le}
+    By Lemma~\ref{lem:cumulative_mono}, $T_n(A)\subseteq T_{n+1}(A)$, so the
+    dimension strictly increases whenever $T_n(A)\neq T_{n+1}(A)$.
     Since $S_1(A)\subseteq T_1(A)$ and $\dim S_1(A)=d'$, one has
     $\dim T_1(A)\ge d'$.
     After at most $D^2-d'$ additional strict-growth steps, the dimension

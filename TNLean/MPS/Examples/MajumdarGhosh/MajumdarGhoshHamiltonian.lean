@@ -194,7 +194,7 @@ lemma majumdarGhoshTerm_eigen_iff_coords (v : NSiteSpace (Fin 2) 3) :
     have h111 := h ![1, 1, 1]
     have h001 := h ![0, 0, 1]
     have h011 := h ![0, 1, 1]
-    simp only [Matrix.vec3_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
+    simp only [Matrix.cons_cons_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
       Matrix.vec3_comp_swap_zero_two] at h000 h111 h001 h011
     refine ⟨?_, ?_, ?_, ?_⟩
     · linear_combination h000 / 3
@@ -203,7 +203,7 @@ lemma majumdarGhoshTerm_eigen_iff_coords (v : NSiteSpace (Fin 2) 3) :
     · linear_combination h011
   · rintro ⟨h000, h111, h1, h2⟩ σ
     rw [Matrix.eq_vecCons_fin_three σ]
-    simp only [Matrix.vec3_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
+    simp only [Matrix.cons_cons_comp_swap_zero_one, Matrix.vec3_comp_swap_one_two,
       Matrix.vec3_comp_swap_zero_two]
     generalize σ 0 = a, σ 1 = b, σ 2 = c
     fin_cases a <;> fin_cases b <;> fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one]

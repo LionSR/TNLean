@@ -436,7 +436,7 @@ theorem norm_exchangeOp_le_one
     (σ : SplittingData (fun _ : ι ↦ Fin q) (X.tSet P) (X.tSet P ∪ X.eSet P)) :
     ‖X.exchangeOp P σ‖ ≤ 1 :=
   l2_opNorm_mul_le_one _ _ ((norm_liftTags_le _).trans (l2_opNorm_mul_le_one _ _
-    (norm_configBufferCorrection_le_one _ σ) ((l2_opNorm_reindex_equiv _ _).trans_le
+    (norm_configBufferCorrection_le_one _ σ) ((l2_opNorm_reindex _ _ _).trans_le
       (ManyBody.norm_pairSwapOp_le_one _)))) X.norm_rename_le_one
 
 /-- The corrections `D_U` and `F_A` commute with the raw parts of the encoders after the

@@ -121,7 +121,7 @@ lemma trace_powN_sigma (N : ℕ) : (powN sigma N).trace = 1 := by
 positive semidefinite operator in the original site coordinates. -/
 theorem decoratedState_posSemidef {N : ℕ} (hN : 0 < N) :
     (decoratedState N).PosSemidef :=
-  ((Matrix.piKronecker_posSemidef (fun _ : Fin N => sigma)
+  ((Matrix.PosSemidef.piKronecker (H := fun _ : Fin N => sigma)
     (fun _ => sigma_posSemidef)).kronecker (evenFlagState_posSemidef hN)).submatrix
       ((incomingCellEquiv N).trans (bondFlagEquiv N))
 

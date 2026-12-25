@@ -14,6 +14,7 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelec
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Approximate semidefinite certificates and uniform coordinate soundness
