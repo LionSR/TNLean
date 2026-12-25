@@ -73,7 +73,7 @@ theorem IsOpenMPS.renyiEntropy_interval_add_log_error_le_log
     (by simp [ManyBody.trace_regionState, hψ])
     (ManyBody.regionState_posSemidef _ φ).isHermitian
     (hφ.rank_regionState_interval_le hk0 hkL) hα hδ
-    ((traceNorm_regionState_interval_sub_le ψ φ k).trans herror)
+    ((Entropy.traceNorm_regionState_sub_le ψ φ (interval L 0 k)).trans herror)
 
 /-- The corrected Rényi lower bound for any contiguous block, including empty
 blocks, the whole chain, and chains of length zero or one. The approximating

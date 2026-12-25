@@ -24,12 +24,12 @@ questions and expectations are not counted.
 | 700–771 | overview | 3 | 1 | 0 | 0 | 0 |
 | 776–1008 | Chebyshev operator and hard truncation | 15 | 0 | 0 | 2 | 0 |
 | 1010–1128 | existence of good operators, area laws | 4 | 4 | 0 | 2 | 0 |
-| 1137–1334 | soft truncation, cluster expansion, Chebyshev as MPO | 8 | 0 | 4 | 5 | 0 |
+| 1137–1334 | soft truncation, cluster expansion, Chebyshev as MPO | 9 | 0 | 3 | 5 | 0 |
 | 1340–1609 | efficient operators | 7 | 1 | 3 | 4 | 1 |
 | 1612–1881 | algorithms | 6 | 5 | 2 | 2 | 3 |
 | 1883–1902 | discussion | 2 | 1 | 0 | 0 | 0 |
 | 1918–2118 | appendix | 5 | 0 | 0 | 1 | 0 |
-| | total | 66 | 12 | 12 | 19 | 7 |
+| | total | 67 | 12 | 11 | 19 | 7 |
 
 "False, corrected" means that the printed form fails; the remark names the paper-gap note, and
 the declaration is the corrected statement or the refutation.
@@ -170,7 +170,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 1316 | each of bond B̃^k | false, corrected | (B̃+2)^k; the printed bond is false for every B̃ ≥ 2 (`alvv16_chebyshev_middle_bond`) | `TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin`, `TNLean.MPS.AreaLaw.not_alvv_prop57_middle_bond_pow_for_bond_ge_two` |
 | 1316 | in time nD²B̃^{O(k)} | missing | declared cost |  |
 | 1317 | without knowledge of η₀, η₁ | proved | one family for all polynomials of degree ≤ k | `TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin` |
-| 1319 | the B_i as MPOs when H_L and H_R are MPOs | missing | existence of the B_i is proved, not their bond |  |
+| 1319 | the B_i as MPOs when H_L and H_R are MPOs | proved | bond at most d^{2ℓ}(B̃+2)^{k+1}; the source prints no bound; the time to compute them is not counted | `TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_exterior` |
 
 ## Efficient operators [1340–1609]
 

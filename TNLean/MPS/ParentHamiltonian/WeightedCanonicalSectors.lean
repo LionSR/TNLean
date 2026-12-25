@@ -325,7 +325,7 @@ theorem exists_weight_eq_one
   have hNorm : ‖Kraus.mapLM A 1‖ < 1 := by
     rw [Kraus.transferMap_apply]
     simp only [Matrix.mul_one]
-    rw [h.sum_mul_conjTranspose_eq, Matrix.l2_opNorm_reindex_equiv, hDiag,
+    rw [h.sum_mul_conjTranspose_eq, Matrix.l2_opNorm_reindex, hDiag,
       Matrix.l2_opNorm_diagonal]
     apply (pi_norm_lt_iff zero_lt_one).mpr
     intro p

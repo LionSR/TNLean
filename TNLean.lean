@@ -272,6 +272,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ClusterApproximationCoun
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPOSegments
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExteriorFactorMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondOne
@@ -823,6 +824,8 @@ public import TNLean.MPS.Examples.SU24.SU24TYPentagon
 public import TNLean.MPS.Examples.SU24.SU24TYPentagonIntegerSpin
 public import TNLean.MPS.Examples.Shift
 public import TNLean.MPS.Examples.Shift.LabelledSwapEquivalence
+public import TNLean.MPS.Examples.Shift.RingShiftCircuit
+public import TNLean.MPS.Examples.Shift.RingShiftLift
 public import TNLean.MPS.Examples.Shift.Shift
 public import TNLean.MPS.Examples.Shift.ShiftAncillaSymmetricPhases
 public import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
@@ -1856,6 +1859,7 @@ public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblinPreparation
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeClass
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeLogLog
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeOverlap
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeSectorSum

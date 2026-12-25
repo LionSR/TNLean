@@ -343,7 +343,7 @@ theorem isStarProjection_toMatrix'_parentInteraction (A : MPTensor α (Fin D)) (
     IsStarProjection (LinearMap.toMatrix' (parentInteraction A L)) := by
   have h := isSymmetricProjection_toEuclideanLin_toMatrix'_parentInteraction A L
   refine ⟨Matrix.toEuclideanLin.injective ?_, ?_⟩
-  · rw [Matrix.toEuclideanLin_mul]
+  · rw [Matrix.toLpLin_mul_same]
     exact h.isIdempotentElem.eq
   · exact (Matrix.isSymmetric_toEuclideanLin_iff.mp h.isSymmetric).isSelfAdjoint
 

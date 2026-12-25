@@ -92,7 +92,7 @@ private theorem single_mulVec {n : ℕ} (r c : Fin n) (z : ℂ) (u : Fin n → �
   · simp [hi, Ne.symm hi]
 
 private theorem invSqrtTwo_mul_star : Complex.invSqrtTwo * star Complex.invSqrtTwo = (2 : ℂ)⁻¹ := by
-  rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self]
+  rw [Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self]
 
 private theorem star_invSqrtTwo_mul : star Complex.invSqrtTwo * Complex.invSqrtTwo = (2 : ℂ)⁻¹ := by
   rw [mul_comm]; exact invSqrtTwo_mul_star

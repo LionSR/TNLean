@@ -451,7 +451,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
       apply LinearMap.IsSymmetric.kernelProjection_commute_of_commute
         (Matrix.isPositive_toEuclideanLin_iff.mpr
           (posSemidef_pvbsMultiOpenInteraction_restrict q η N _)).isSymmetric
-      rw [← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul]
+      rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
       exact congrArg _ (Interaction.commute_hamiltonian_restrict _ _ fun i j hi hj =>
         commute_pvbsMultiOpenInteraction_term_of_add_le q η (by omega)).eq
     have hpref_comm_gt (p k : ℕ) (hkp : k < p) :

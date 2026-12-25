@@ -193,7 +193,18 @@ preparation and site-dependent pair unitaries yields:
           $KN^ke^{-rq}$ (including varying label counts $b(N,M)\le D^2$,
           using a whole-ring exact polar tree when $4s\le N<q$ and bounded
           exact synthesis when $N<4s$).
+    \item \leanid{MPSPreparation.exists_isMeasurementConversion_inhomogeneousLongRange_sequence_le_log_log}
+          in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeLogLog}:
+          the source's statement, with no rate. For blocks of lengths
+          $q_n\le\ell\le2q_n$ with $q_n=O(\log n)$ and coherent pair
+          approximations of error $\delta_n\to0$, a unit state with error at
+          most $\delta_n$ is prepared in measurement depth $O(\log\log n)$.
 \end{itemize}
+Both forms are proved. Only the error $\delta_N$ is asserted by the source,
+and for it no rate is needed. A rate is needed for an accuracy $\varepsilon$
+prescribed independently of $N$, as the skewed GHZ chain of
+\doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousRateObstruction} shows; this is the
+uniform-rate form above.
 
 \section{Intrinsic sector-mixing class and local window criterion}
 To discharge the uniform-rate hypothesis for a genuine inhomogeneous

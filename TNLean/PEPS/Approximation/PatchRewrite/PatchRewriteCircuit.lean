@@ -134,7 +134,7 @@ theorem exists_originalCircuit_of_norm_le_one (S : Finset P) (hY : ∀ v ∉ S, 
   · obtain ⟨p, hp⟩ := Finset.card_eq_one.mp hC
     have hYp : ∀ v ≠ p, Y v = X v := fun v hv ↦ hY v (by simpa [hp] using hv)
     let U := reindex (singletonConfigEquiv Y hp) (singletonConfigEquiv X hp) (WeightedGate.ev g ())
-    have hU1 : ‖U‖ ≤ 1 := (l2_opNorm_reindex_le _ _ _).trans hN
+    have hU1 : ‖U‖ ≤ 1 := (l2_opNorm_reindex _ _ _).le.trans hN
     refine ⟨OriginalCircuit.localOp p hYp U hU1, ?_, Nat.zero_le _, fun i ↦ i.elim,
       fun _ _ _ _ ↦ trivial,
       fun _ _ ↦ trivial, fun _ _ ↦ trivial⟩
@@ -293,7 +293,7 @@ theorem exists_originalCircuit_refVec_isSourceBounded (hR : R.Conditions) {C c b
       (WeightedGate.ev g ())‖ ≤ 1 := by
     rw [placeBetween_univ, hz]
     exact (l2_opNorm_submatrix_le_of_injective _ (univConfigEquiv _).injective
-      (univConfigEquiv _).injective).trans ((l2_opNorm_reindex_le _ _ _).trans hMa1)
+      (univConfigEquiv _).injective).trans ((l2_opNorm_reindex _ _ _).le.trans hMa1)
   obtain ⟨w, hw, hcount, hpart, hexp, hmono, hsrc⟩ :=
     WeightedGate.exists_originalCircuit_isSourceBounded R.parties (Finset.subset_univ _) hY g
       (fun t ht ↦ (hGp t ht).2.1) (fun t ht ↦ (hGp t ht).2.2.1) hN
