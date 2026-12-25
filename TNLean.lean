@@ -1993,6 +1993,7 @@ public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
 public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
+public import TNLean.MPS.Symmetry.GappedPath.ConstantDegeneracy
 public import TNLean.MPS.Symmetry.GappedPath.ConvexGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
@@ -2845,6 +2846,7 @@ public import TNLean.PEPS.Examples.Multigraph.HoneycombBrickWall
 public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
 public import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
 public import TNLean.PEPS.Examples.MultiplicityInterpolation
+public import TNLean.PEPS.Examples.PlaquetteEntanglement
 public import TNLean.PEPS.Examples.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
