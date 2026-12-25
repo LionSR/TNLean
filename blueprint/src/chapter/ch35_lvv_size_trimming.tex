@@ -449,6 +449,7 @@ parameter and the input set, and not on the ground state.
     \leanok
     Let $A_p^s\in\mathbb C^{D_a\times D_a}$ and
     $B_p^t\in\mathbb C^{D_b\times D_b}$ be two site-dependent tensor
+    families, and let $W_p\in\mathbb C^{q\times q}$ be a physical
     operator at site $p$. Their weighted mixed transfer matrix, with the paired
     virtual index of dimension $M=D_aD_b$, is
     \begin{tnmath}
@@ -2302,17 +2303,19 @@ parameter and the input set, and not on the ground state.
               and are approximated within $\theta_Z$, and those of $\tau$ have modulus at most
               $C$, every entry of the boundary marginal changes by at most
               \[
-                  |A|n^2\theta_Z C(2M+\theta_Z);
+                  an^2\theta_Z C(2M+\theta_Z),
               \]
-              the approximation need not be an isometry. The entries of an isometry have
-              modulus at most one, and the mesh
+              where $a=q^{\min\{L,k-1\}}$ is the dimension traced out by the boundary
+              marginal; the approximation need not be an isometry. An entrywise error $e_Z$ of
+              the marginal has trace norm at most $r^2e_Z$. The entries of an isometry have
+              modulus at most one, so that $M=1$, and the mesh
               \[
                   \delta_Z=\min\left\{1,
-                  \frac{\omega}{3(|A|n^2+1)}\right\}
+                  \frac{\omega}{3(r^2an^2C+1)}\right\}
               \]
-              gives a Gaussian-rational coordinate map of explicit height that increases each
-              boundary-residual entry by at most $\omega$. An entrywise error $e_Z$ of the
-              marginal has trace norm at most $r^2e_Z$. Entrywise errors $\theta_K,\theta_X$
+              gives a Gaussian-rational coordinate map of explicit height that increases the
+              trace norm of the boundary residual by at most $\omega$, uniformly for every
+              candidate. Entrywise errors $\theta_K,\theta_X$
               of $K$ and $X$ change the energy by at most $n^2C\theta_K$ and the residual by
               at most $r^2\theta_X$. The margin of the chain remains valid if
               $\delta+\omega\le\Delta/(64896L)$. If $\kappa,2n\epsilon,2r\epsilon_b,\delta$
