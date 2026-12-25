@@ -2398,6 +2398,7 @@ public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+public import TNLean.PEPS.Approximation.FrameChanges.LocalRewrite
 public import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
 public import TNLean.PEPS.Approximation.Frames.FrameChange
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
