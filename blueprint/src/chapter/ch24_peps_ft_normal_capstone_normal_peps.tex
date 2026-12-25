@@ -131,27 +131,28 @@ product states, and the square lattice.
     % Source-faithful reading: Section 4 of \cite{Molnar2018NormalPEPS} uses
     % one common blocking of the two states and enlarges the endpoint regions
     % so that they meet only along the distinguished edge.
-    \begin{proof}
-        \leanok
-        \uses{thm:peps_bondDim_eq_of_normalBlocking,lem:peps_injectiveRegion_union_pos,thm:peps_region_edge_gauge_of_coeff_transfer,thm:gaugeConsistency}
-        By Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking}, $D_A=D_B$, and
-        by Lemma~\ref{lem:peps_injectiveRegion_union_pos}, injective regions of
-        $A$ and $B$ are closed under unions. At each $e\in E$,
-        Lemma~\ref{thm:peps_region_edge_gauge_of_coeff_transfer} yields an
-        invertible gauge $X_e$ via (\ref{eq:peps_normal_ft_transfer}) whose
-        orientation-adapted absorption $\widetilde B=B^X$ satisfies
-        $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$ for all $M$ and $\sigma$.
-        Since gauge absorption preserves region injectivity, comparing $R_v$ and
-        $S_v=R_v\cup\{v\}$ at each $v\in V$ yields nonzero scalars $c_R(v),c_S(v)$
-        and $\lambda_v=c_S(v)/c_R(v)\ne 0$ such that
-        $A_v=\lambda_v\widetilde B_v$ (with scalar $1$ when $R_v=\varnothing$ or
-        $S_v=V$, and a boundary edge guaranteed by connectivity otherwise).
-        Contracting against the nonzero closed state gives
-        $\prod_{v\in V}\lambda_v=1$; a spanning-tree factorization on the
-        connected graph absorbs $\lambda_v^{-1}$ into the edge gauges as in
-        Lemma~\ref{thm:gaugeConsistency}.
-    \end{proof}
 \end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_bondDim_eq_of_normalBlocking,lem:peps_injectiveRegion_union_pos,thm:peps_region_edge_gauge_of_coeff_transfer,thm:gaugeConsistency}
+    By Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking}, $D_A=D_B$, and
+    by Lemma~\ref{lem:peps_injectiveRegion_union_pos}, injective regions of
+    $A$ and $B$ are closed under unions. At each $e\in E$,
+    Lemma~\ref{thm:peps_region_edge_gauge_of_coeff_transfer} yields an
+    invertible gauge $X_e$ via (\ref{eq:peps_normal_ft_transfer}) whose
+    orientation-adapted absorption $\widetilde B=B^X$ satisfies
+    $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$ for all $M$ and $\sigma$.
+    Since gauge absorption preserves region injectivity, comparing $R_v$ and
+    $S_v=R_v\cup\{v\}$ at each $v\in V$ yields nonzero scalars $c_R(v),c_S(v)$
+    and $\lambda_v=c_S(v)/c_R(v)\ne 0$ such that
+    $A_v=\lambda_v\widetilde B_v$ (with scalar $1$ when $R_v=\varnothing$ or
+    $S_v=V$, and a boundary edge guaranteed by connectivity otherwise).
+    Contracting against the nonzero closed state gives
+    $\prod_{v\in V}\lambda_v=1$; a spanning-tree factorization on the
+    connected graph absorbs $\lambda_v^{-1}$ into the edge gauges as in
+    Lemma~\ref{thm:gaugeConsistency}.
+\end{proof}
 
 \begin{lemma}[Uniqueness of the normal-PEPS gauges up to a constant]%
     \label{thm:fundamentalTheorem_normalPEPS_gauge_unique}
@@ -166,21 +167,22 @@ product states, and the square lattice.
     $c_e\in\C^\times$ such that $X'_e=c_e X_e$
     \cite[Section~4, following Theorem~3]{Molnar2018NormalPEPS}. Neither same-state
     equality nor graph connectivity is needed.
-    \begin{proof}
-        \leanok
-        \uses{thm:peps_gaugeConj_eq_of_coeffIdentities,lem:peps_injectiveRegion_union_pos}
-        Multilinearity of the edge-inserted coefficient in the site tensors gives
-        $C_B(e,M;\sigma)=C_{A^X}(e,M;\sigma)=C_{A^{X'}}(e,M;\sigma)$ at every
-        $e\in E$. By the blocking hypotheses and
-        Lemma~\ref{lem:peps_injectiveRegion_union_pos}, both $R_e$ and
-        $V\setminus R_e=B_e\cup C_e$ are injective for $A$. By
-        Lemma~\ref{thm:peps_gaugeConj_eq_of_coeffIdentities}, the orientation-adapted
-        absorbing gauges $X_{\mathrm{abs},e}$ and $X'_{\mathrm{abs},e}$ induce
-        equal conjugations on $\MN{D_A(e)}$, so
-        $X'_{\mathrm{abs},e}=c_e X_{\mathrm{abs},e}$ for some $c_e\in\C^\times$;
-        unwinding the orientation adaptation gives $X'_e=c_e X_e$.
-    \end{proof}
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_gaugeConj_eq_of_coeffIdentities,lem:peps_injectiveRegion_union_pos}
+    Multilinearity of the edge-inserted coefficient in the site tensors gives
+    $C_B(e,M;\sigma)=C_{A^X}(e,M;\sigma)=C_{A^{X'}}(e,M;\sigma)$ at every
+    $e\in E$. By the blocking hypotheses and
+    Lemma~\ref{lem:peps_injectiveRegion_union_pos}, both $R_e$ and
+    $V\setminus R_e=B_e\cup C_e$ are injective for $A$. By
+    Lemma~\ref{thm:peps_gaugeConj_eq_of_coeffIdentities}, the orientation-adapted
+    absorbing gauges $X_{\mathrm{abs},e}$ and $X'_{\mathrm{abs},e}$ induce
+    equal conjugations on $\MN{D_A(e)}$, so
+    $X'_{\mathrm{abs},e}=c_e X_{\mathrm{abs},e}$ for some $c_e\in\C^\times$;
+    unwinding the orientation adaptation gives $X'_e=c_e X_e$.
+\end{proof}
 
 \begin{definition}[A common physical action on a tensor network]%
     \label{def:peps_physical_tensor_action}

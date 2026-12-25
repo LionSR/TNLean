@@ -7,7 +7,7 @@
     \lean{MPOTensor.IsMPUCanonicalFormII.standardForm_conjugation_iff}
     \leanok
     \discussion{5713}
-    \uses{FundamentalMPU,SF,def:mpdo_two_site_blocking}
+    \uses{SF,def:mpdo_two_site_blocking}
     An MPU in standard form is invariant under complex conjugation if and only
     if there are unitaries $x$ and $y$ such that either
     $x=x^T$ and $y=y^T$, or $x=-x^T$ and $y=-y^T$, and
@@ -115,7 +115,7 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:mpu_source_conjugation_transport,FundamentalMPU,lem:mpu_local_conjugation_sign,thm:mpu_source_factorizations}
+    \uses{lem:mpu_source_conjugation_transport,thm:mpu_fundamental_letters,thm:mpu_gate_statements_any_svd,lem:mpu_local_conjugation_sign,thm:mpu_source_factorizations}
     Apply the letter-level Fundamental Theorem to $\mathcal U$ and
     $\overline{\mathcal U}$. Compare the actual conjugated source factors
     with those transported by the resulting bond unitary. Normalized factor
@@ -821,7 +821,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:mpu_even_family_virtual_sign_gauge,lem:mpu_source_factors_scalar_transport,FundamentalMPU}
+    \uses{lem:mpu_even_family_virtual_sign_gauge,lem:mpu_source_factors_scalar_transport,thm:mpu_gate_statements_any_svd}
     Write $\eta V=zUz^\dagger$ with $\eta^2=1$. Transport the supplied
     factors of $V$ to those of $\eta V$. Their gates are unchanged since
     the unshifted gate acquires $\eta^2$ and the shifted gate acquires no
@@ -914,7 +914,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{SF,FundamentalMPU}
+    \uses{SF,thm:mpu_source_factors_change_of_svd}
     Compare the supplied factors with the selected factors of the same tensor.
     The normalized factor comparison gives two unitary rank transformations.
     Apply them to the existing open standard-form contraction. Its gates are
@@ -1546,7 +1546,7 @@
         MPOTensor.gatePath_of_symmetricPath}
     \leanok
     \discussion{6017}
-    \uses{def:strictly-equivalent-symmetry,SF,coruvSF,FundamentalMPU}
+    \uses{def:strictly-equivalent-symmetry,SF,coruvSF}
     Let $\mathcal U_1,\mathcal U_2$ be simple tensors in canonical form II and
     let $\mathcal S$ be a symmetry imposed at positive chain lengths. If
     $\mathcal U_1$ and $\mathcal U_2$ are strictly equivalent under
@@ -1564,7 +1564,7 @@
 
 \begin{proof}
     \leanok
-    \uses{coruvSF,FundamentalMPU,def:index}
+    \uses{coruvSF,thm:mpu_gate_statements_any_svd,def:index}
     Apply Corollary~\ref{coruvSF} to the symmetric path $\mathcal W(p)$ of the
     strict equivalence. Its gates on blocks of $k$ sites have ranks $\ell,r$
     independent of $p$, with
@@ -1576,7 +1576,7 @@
     standard form whose right rank $r_i$ satisfies
     $\operatorname{ind}\mathcal U_i=\log_2(r_i/d^k)$, so $r_i=r$, and
     $\ell_ir_i=d^{2k}=\ell r$ gives $\ell_i=\ell$. By
-    Theorem~\ref{FundamentalMPU} the endpoint gates are therefore
+    Lemma~\ref{thm:mpu_gate_statements_any_svd} the endpoint gates are therefore
     standard-form unitaries of the blocks of $\mathcal U_1$ and
     $\mathcal U_2$. At every point the tensor built from the gates and the
     block of the path are standard forms with the same gates, so they
@@ -2153,7 +2153,7 @@
         MPOTensor.det_doubledV_submatrix}
     \leanok
     \discussion{5713}
-    \uses{thm:mpu_conjugation_odd_rank_if,thm:mpu_conjugation_even_rank_if,corconj,def:equivalent-symmetry}
+    \uses{thm:mpu_conjugation_odd_rank_if,thm:mpu_conjugation_even_rank_if,corconj,def:mpu_coherent_family_equivalent_symmetry}
     Let $\mathcal U_1$ and $\mathcal U_2$ be conjugation-invariant tensors in
     canonical form II on the same physical dimension $d$, whose standard forms
     have the same ranks $r$ and $\ell$. If either $r$ or $\ell$ is odd, then
@@ -2934,7 +2934,7 @@
     % direction; the "only if" direction uses the preservation of the case
     % under blocking. Documented in
     % docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex.
-    \uses{corconj,prop:conjsym-strict-equiv,def:equivalent-symmetry,thm:mpu_conjugation_same_case_equiv_if,lem:mpu_symmetry_path_criterion_forward}
+    \uses{corconj,def:mpu_coherent_family_equivalent_symmetry,thm:mpu_conjugation_same_case_equiv_if,lem:mpu_symmetry_path_criterion_forward}
     Let $\mathcal U_1$ and $\mathcal U_2$ be simple conjugation-invariant
     tensors in canonical form II on the same physical dimension, whose standard
     forms have the same even ranks $r$ and $\ell$. Then $\mathcal U_1$ and
@@ -2972,7 +2972,7 @@
         MPOTensor.det_doubled_of_sign}
     \leanok
     \discussion{5713}
-    \uses{corconj,thm:mpu_conjugation_even_rank_if,def:equivalent-symmetry,cor:all-equivalent-under-conjugation}
+    \uses{corconj,thm:mpu_conjugation_even_rank_if,def:mpu_coherent_family_equivalent_symmetry,cor:all-equivalent-under-conjugation}
     Let $\mathcal U_1$ and $\mathcal U_2$ be tensors in canonical form II on
     the same physical dimension $d$, whose standard forms have the same even
     ranks $r$ and $\ell$. If both standard forms lie in Case I, or both in
@@ -3258,7 +3258,7 @@
         MPOTensor.mpo_blockOp_selfAdjoint}
     \leanok
     \discussion{5714}
-    \uses{prop:sigma1-and-sigma2-equal,def:strictly-equivalent-symmetry,def:equivalent-symmetry}
+    \uses{prop:sigma1-and-sigma2-equal,def:strictly-equivalent-symmetry,def:mpu_coherent_family_equivalent_symmetry}
     Strictly equivalent time-reversal-invariant MPUs have the same
     $\sigma^{(1)}$ and $\sigma^{(2)}$. Equivalent time-reversal-invariant MPUs
     have the same $\sigma^{(2)}$.
@@ -3268,7 +3268,7 @@
     two-site block of the blocking by two sites, and time reversal is
     self-adjointness on the rings of an even number of standard-form sites
     \cite{gap:mpu_standard_form_parity_gap}. Equivalence is
-    Definition~\ref{def:equivalent-symmetry}, with time reversal acting by the
+    Definition~\ref{def:mpu_coherent_family_equivalent_symmetry}, with time reversal acting by the
     adjoint at the enlarged physical dimension; the adjoint commutes with
     adjoining identity ancillas, so the coherence required in
     \cite{gap:mpu_symmetry_ancilla_transport} holds for it. The ancilla

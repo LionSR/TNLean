@@ -461,19 +461,20 @@ canonical form.
     \end{align}
     These isometries also realize the blocked corner letters
     $\varphi_k(C_k^\alpha)=P_k(A^{[m]})^\alpha P_k$.
-    \begin{proof}\leanok
-        \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
-        Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}, applied to
-        $\E_{A^\dagger}$, provides projections $P_k$ satisfying
-        $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating $m$ times gives
-        $(\E_{A^\dagger})^m(P_k)=P_k$, and
-        $(\E_{A^\dagger})^m=\E_{(A^{[m]})^\dagger}$ shows that each $P_k$ is
-        fixed by the adjoint transfer map of $A^{[m]}$. Applying
-        Lemma~\ref{thm:adjoint_fixed_projection_block_decomp_isometry} to
-        that blocked tensor gives the compressed sector tensors and the
-        support isometries in (\ref{eq:canonical_cyclic_isometries}).
-    \end{proof}
 \end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
+    Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}, applied to
+    $\E_{A^\dagger}$, provides projections $P_k$ satisfying
+    $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating $m$ times gives
+    $(\E_{A^\dagger})^m(P_k)=P_k$, and
+    $(\E_{A^\dagger})^m=\E_{(A^{[m]})^\dagger}$ shows that each $P_k$ is
+    fixed by the adjoint transfer map of $A^{[m]}$. Applying
+    Lemma~\ref{thm:adjoint_fixed_projection_block_decomp_isometry} to
+    that blocked tensor gives the compressed sector tensors and the
+    support isometries in (\ref{eq:canonical_cyclic_isometries}).
+\end{proof}
 
 \subsection{Reduction to primitive blocks}%
 \label{sec:reduction_to_normal_form}
