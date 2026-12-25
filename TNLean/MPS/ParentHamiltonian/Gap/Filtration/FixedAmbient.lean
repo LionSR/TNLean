@@ -112,7 +112,7 @@ theorem hamiltonian_prefix_parentChainInteraction_commute_restrict
         (Matrix.toEuclideanLin
             ((parentChainInteraction A L N).restrict fun i ↦ i.val + L ≤ m).hamiltonian) := by
   rw [← Matrix.toLpLin_mul_same, ← Matrix.toLpLin_mul_same]
-  exact congrArg _ (ManyBody.Interaction.commute_hamiltonian_restrict _ _ fun i j hi hj ↦
+  exact congrArg _ (ManyBody.LocalInteraction.commute_hamiltonian_restrict _ _ fun i j hi hj ↦
     commute_parentChainInteraction_term_of_add_le A (by omega)).eq
 
 /-- Prefix and local-interval ground projections commute when their supporting
@@ -222,9 +222,9 @@ theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
     (posSemidef_hamiltonian_restrict_parentChainInteraction A R N
       fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N)
   have hLL := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-    (ManyBody.Interaction.hamiltonian_restrict_le hnn fun i ↦ i.val + R ≤ n)
+    (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn fun i ↦ i.val + R ≤ n)
   have hLR := Matrix.toEuclideanLin_le_toEuclideanLin_iff.mpr
-    (ManyBody.Interaction.hamiltonian_restrict_le hnn fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N)
+    (ManyBody.LocalInteraction.hamiltonian_restrict_le hnn fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N)
   have hWU := hPL.ker_le_of_le hLL
   have hWV := hPR.ker_le_of_le hLR
   have hLower : ((κ / 2 : ℝ) : ℂ) •

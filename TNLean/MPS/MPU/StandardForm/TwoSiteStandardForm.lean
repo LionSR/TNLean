@@ -10,6 +10,7 @@ public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.Operator.Unitary.SourceUV
 public import TNLean.MPS.Operator.Unitary.StandardForm
 public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+public import QICLean.Analysis.Isometry.UnitaryKronecker
 import TNLean.MPS.MPU.Index.CompositionIndex
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.Simple.SimpleReduction
@@ -48,7 +49,7 @@ arXiv:1703.09188, Definition `SF`, lines 619--622. See
 
 @[expose] public section
 
-open scoped Matrix BigOperators
+open scoped Matrix Kronecker BigOperators
 open Matrix
 
 /-- The identity matrix is unitary between its row and column spaces. -/
@@ -110,6 +111,45 @@ theorem TwoSiteStandardFormData.left_mul_right
   have h₁ := S.u_unitary.1.card_le u
   have h₂ := S.u_unitary.2.card_le u
   simpa only [Fintype.card_prod, Fintype.card_fin] using Nat.le_antisymm h₂ h₁
+
+/-- Two-site standard-form data for gates $u$, $v$ give data for the gauged gates
+$(x\otimes y)u$ and $v(y^\dagger\otimes x^\dagger)$, with half factors $X_1y^\dagger$ and
+$X_2x^\dagger$ (ME.tex, proof of Corollary 1.4(c); arXiv:1703.09188, `StandardForm` and
+Definition `SF`, lines 603--622). -/
+noncomputable def TwoSiteStandardFormData.ofGateGauges
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (data : TwoSiteStandardFormData W u v) (x : unitaryGroup (Fin ℓ) ℂ)
+    (y : unitaryGroup (Fin r) ℂ) :
+    TwoSiteStandardFormData W ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ) * u)
+      (v * (star (y : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ))) where
+  phys_nonempty := data.phys_nonempty
+  bond_pos := data.bond_pos
+  left_pos := data.left_pos
+  right_pos := data.right_pos
+  X₁ := data.X₁ * star (y : Matrix (Fin r) (Fin r) ℂ)
+  X₂ := data.X₂ * star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ)
+  u_unitary := ((Matrix.isUnitaryBetween_coe_unitaryGroup x).kronecker _ _
+    (Matrix.isUnitaryBetween_coe_unitaryGroup y)).mul _ _ data.u_unitary
+  v_unitary := data.v_unitary.mul _ _ ((Matrix.isUnitaryBetween_star_coe_unitaryGroup y).kronecker
+    _ _ (Matrix.isUnitaryBetween_star_coe_unitaryGroup x))
+  v_apply := by
+    intro i₁ i₂ s t
+    simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply, data.v_apply,
+      Finset.sum_mul, Finset.mul_sum]
+    conv_lhs =>
+      enter [2, s']
+      rw [Finset.sum_comm]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun _ _ ↦ ?_
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  W_apply := by
+    intro i j a c
+    rw [data.W_apply]
+    exact (Matrix.sum_sum_vecMul_star_mul_kronecker_mul (data.X₂ (a, _)) (data.X₁ (_, c))
+      u x y _).symm
 
 /-- The two-site block of a simple MPU in canonical form II has the standard
 form supplied by its source cuts, with both gates unitary.

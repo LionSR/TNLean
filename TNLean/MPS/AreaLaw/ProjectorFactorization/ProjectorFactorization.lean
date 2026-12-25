@@ -82,8 +82,9 @@ Explicitly, with `v₀ = chainLRVelocity R J = 1 + c_R J` for `J ≥ 0`, the res
 `16 (1 + c_R J/ΔE)` (`lemmaOneLength_div`). It is at most `2 max(2v/ΔE, 16)` with `v = 8 c_R J`.
 The length `lemmaOneLength R J ΔE = 8 max(2v₀/ΔE, 1)` of the unscaled statement is not
 homogeneous in `(J, ΔE)`, because of the constant term of `v₀`. The rescaled Hamiltonian is
-that of the real multiple `ΔE⁻¹ • h` of the interaction (`ManyBody.Interaction.hamiltonian_smul`),
-and its gap and ground space rescale by `ManyBody.IsGapped.smul` and `ManyBody.groundSpace_smul`.
+that of the real multiple `ΔE⁻¹ • h` of the interaction
+(`ManyBody.LocalInteraction.hamiltonian_smul`), and its gap and ground space rescale by
+`ManyBody.IsGapped.smul` and `ManyBody.groundSpace_smul`.
 
 **Scope restriction (quantitative bounds):** this changes only the length; the remaining
 restrictions of `exists_projectorFactorization` are unchanged. Documented in
@@ -438,13 +439,13 @@ theorem exists_projectorFactorization_div (R : ℕ) {s ξ' : ℝ} (hs : 0 ≤ s)
   have hgap' := hgap.smul (inv_pos.mpr hΔ)
   have hspan' := (ManyBody.groundSpace_smul (inv_ne_zero hΔ.ne') h.hamiltonian E₀).trans hspan
   have hsmul : (ΔE⁻¹ • h).hamiltonian = ((ΔE⁻¹ : ℝ) : ℂ) • h.hamiltonian := by
-    rw [ManyBody.Interaction.hamiltonian_smul]
+    rw [ManyBody.LocalInteraction.hamiltonian_smul]
     exact (Complex.coe_smul _ _).symm
   rw [inv_mul_cancel₀ hΔ.ne', ← hsmul] at hgap'
   rw [← hsmul] at hspan'
-  exact hF (ΔE⁻¹ • h) (fun X ↦ ManyBody.Interaction.isHermitian_smul_term ΔE⁻¹ (hh X))
+  exact hF (ΔE⁻¹ • h) (fun X ↦ ManyBody.LocalInteraction.isHermitian_smul_term ΔE⁻¹ (hh X))
       (fun X ↦ by
-        rw [ManyBody.Interaction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le), ← hJs,
+        rw [ManyBody.LocalInteraction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le), ← hJs,
           div_eq_inv_mul]
         exact mul_le_mul_of_nonneg_left (hhJ X) (inv_nonneg.mpr hΔ.le))
       hΩ hgap' hspan' c l

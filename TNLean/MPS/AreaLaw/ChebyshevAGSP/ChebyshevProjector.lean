@@ -164,7 +164,7 @@ theorem normalized_chain_truncation_bounds {L q : ℕ}
       (middleCutBudget a b m : ℂ) • 1 := by
     have h := add_le_add (add_le_add hsum hscalar) (add_le_add (h1 a) (h1 b))
     convert h using 1
-    · simp only [middleCutBlock, ManyBody.Interaction.partialHamiltonian, S, sub_eq_add_neg,
+    · simp only [middleCutBlock, ManyBody.LocalInteraction.partialHamiltonian, S, sub_eq_add_neg,
         neg_smul]
     · simp only [middleCutBudget, S, Complex.ofReal_add, Complex.ofReal_natCast,
         Complex.ofReal_ofNat, add_smul, two_smul]
@@ -217,7 +217,7 @@ theorem exists_frustrationFree_chain_chebyshev_filter {L q : ℕ}
     exact LinearMap.mem_ker.mp heig
   have hS (S : Finset (Fin (L - 1))) :
       (Φ.partialHamiltonian S - ((0 : ℝ) : ℂ) • 1).PosSemidef := by
-    simpa only [ManyBody.Interaction.partialHamiltonian, Complex.ofReal_zero, zero_smul,
+    simpa only [ManyBody.LocalInteraction.partialHamiltonian, Complex.ofReal_zero, zero_smul,
       sub_zero] using Matrix.posSemidef_sum S fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i)
   have hX : (leftCutBlock Φ a 0).PosSemidef := hS _
   have hN : (middleCutBlock Φ a b 0).PosSemidef := hS _
@@ -328,7 +328,7 @@ private theorem middleCutBlock_window {L q w : ℕ}
     omega
   have hb : b ∉ M := by simp only [M, Finset.mem_filter, Finset.mem_univ, true_and]; omega
   rw [hsum, hS, Finset.sum_insert ha, Finset.sum_insert hb]
-  dsimp [middleCutBlock, ManyBody.Interaction.partialHamiltonian, M]
+  dsimp [middleCutBlock, ManyBody.LocalInteraction.partialHamiltonian, M]
   abel
 
 /-- A polynomial of the actual separately clipped normalized chain has

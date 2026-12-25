@@ -35,8 +35,6 @@ proposal, `ME.tex`, Corollary 1.4).
 * `MPOTensor.IsMPUCanonicalFormII.isMPUSimple_iff_sourceU_sourceFactorsOf_isUnitaryBetween`,
   `isMPUSimple_iff_sourceV_sourceFactorsOf_isUnitaryBetween`: simplicity is unitarity of either
   gate of any choice (Corollary 1.4(b)).
-* `MPOTensor.TwoSiteStandardFormData.ofGateGauges`: two-site standard-form data transported along
-  unitaries on the two internal legs.
 * `MPOTensor.IsMPUCanonicalFormII.exists_source_gate_unitary_gauges_of_mpo_eq_sourceFactorsOf`:
   the gate relation of the fundamental theorem for any choices (Corollary 1.4(d)).
 
@@ -53,45 +51,6 @@ open scoped Matrix Kronecker ComplexOrder
 open Matrix
 
 namespace MPOTensor
-
-/-- Two-site standard-form data for gates $u$, $v$ give data for the gauged gates
-$(x\otimes y)u$ and $v(y^\dagger\otimes x^\dagger)$, with half factors $X_1y^\dagger$ and
-$X_2x^\dagger$ (ME.tex, proof of Corollary 1.4(c); arXiv:1703.09188, `StandardForm` and
-Definition `SF`, lines 603--622). -/
-noncomputable def TwoSiteStandardFormData.ofGateGauges
-    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
-    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
-    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
-    (data : TwoSiteStandardFormData W u v) (x : unitaryGroup (Fin ℓ) ℂ)
-    (y : unitaryGroup (Fin r) ℂ) :
-    TwoSiteStandardFormData W ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ) * u)
-      (v * (star (y : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ))) where
-  phys_nonempty := data.phys_nonempty
-  bond_pos := data.bond_pos
-  left_pos := data.left_pos
-  right_pos := data.right_pos
-  X₁ := data.X₁ * star (y : Matrix (Fin r) (Fin r) ℂ)
-  X₂ := data.X₂ * star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ)
-  u_unitary := ((Matrix.isUnitaryBetween_coe_unitaryGroup x).kronecker _ _
-    (Matrix.isUnitaryBetween_coe_unitaryGroup y)).mul _ _ data.u_unitary
-  v_unitary := data.v_unitary.mul _ _ ((Matrix.isUnitaryBetween_star_coe_unitaryGroup y).kronecker
-    _ _ (Matrix.isUnitaryBetween_star_coe_unitaryGroup x))
-  v_apply := by
-    intro i₁ i₂ s t
-    simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply, data.v_apply,
-      Finset.sum_mul, Finset.mul_sum]
-    conv_lhs =>
-      enter [2, s']
-      rw [Finset.sum_comm]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun _ _ ↦ ?_
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-  W_apply := by
-    intro i j a c
-    rw [data.W_apply]
-    exact (Matrix.sum_sum_vecMul_star_mul_kronecker_mul (data.X₂ (a, _)) (data.X₁ (_, c))
-      u x y _).symm
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 

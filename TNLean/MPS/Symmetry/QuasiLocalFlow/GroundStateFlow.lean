@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateMarginals
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.QuasiLocalInvariance
-import QICLean.ManyBody.Dynamics.BallDecomposition
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.CutFlow
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState

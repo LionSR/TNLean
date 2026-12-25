@@ -79,8 +79,9 @@ theorem compress [Fintype β] (h : IsVerticalCompression M T) {R : MPTensor (Fin
 operator is invariant on the other side as well.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1874--1887. -/
-theorem hasInvariantProjectorClosure [Fintype β] [DecidableEq β] (h : IsVerticalCompression M T)
+theorem hasInvariantProjectorClosure [Fintype β] (h : IsVerticalCompression M T)
     (hC : M.IsCanonicalForm) (hM : IsMPDO M) : HasInvariantProjectorClosure T := by
+  classical
   obtain ⟨V, a, ha, hV⟩ := h
   intro P hP hLeft v
   have hslice : ∀ {N : ℕ} (σ τ : Fin N → α), P * (Vᴴ * firstSiteSlice M σ τ * V) =

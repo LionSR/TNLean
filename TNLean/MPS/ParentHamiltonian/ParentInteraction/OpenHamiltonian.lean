@@ -200,7 +200,7 @@ theorem posSemidef_hamiltonian_restrict_parentChainInteraction (A : MPTensor α 
     (p : Fin (N + 1 - L) → Prop) [DecidablePred p] :
     ((parentChainInteraction A L N).restrict p).hamiltonian.PosSemidef :=
   ManyBody.Interaction.posSemidef_hamiltonian fun i ↦
-    ManyBody.Interaction.forall_restrict_term Matrix.PosSemidef.zero
+    ManyBody.LocalInteraction.forall_restrict_term Matrix.PosSemidef.zero
       (posSemidef_parentChainInteraction_term A L N i)
 
 /-- The Hamiltonian of the parent interaction on the open chain is positive semidefinite. -/
@@ -328,7 +328,7 @@ theorem parentChainInteraction_C1 (A : MPTensor α (Fin D)) {L l : ℕ} (hLl : L
         ((l - L + 1 : ℕ) : ℂ) • (parentChainInteraction A L N).hamiltonian :=
   ⟨Finset.sum_nonneg fun _ _ ↦ Matrix.nonneg_iff_posSemidef.mpr
       (ManyBody.Interaction.posSemidef_hamiltonian fun i ↦
-        ManyBody.Interaction.forall_restrict_term Matrix.PosSemidef.zero
+        ManyBody.LocalInteraction.forall_restrict_term Matrix.PosSemidef.zero
           (posSemidef_parentChainInteraction_term A L N i)),
     ManyBody.Interaction.sum_hamiltonian_restrict_chainTranslates_le hLl
       (Matrix.nonneg_iff_posSemidef.mpr (posSemidef_toMatrix'_parentInteraction A L)) N⟩

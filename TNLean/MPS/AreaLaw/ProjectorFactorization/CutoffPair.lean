@@ -233,8 +233,10 @@ theorem _root_.TNLean.MPS.AreaLaw.cutoffPair_bounds [NeZero q] (h : ChainInterac
   set PR := h.partialHamiltonian (cutRightSupports L R c m)
   set KL := leftWindow L R c m k
   set KR := rightWindow L R c m k
-  have hPL : PL.IsHermitian := ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X
-  have hPR : PR.IsHermitian := ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X
+  have hPL : PL.IsHermitian :=
+    ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X
+  have hPR : PR.IsHermitian :=
+    ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X
   have hML : ML.IsHermitian := TNLean.MPS.AreaLaw.localizedPart_isHermitian h hh Ω s ΔE hPL KL
   have hMR : MR.IsHermitian := TNLean.MPS.AreaLaw.localizedPart_isHermitian h hh Ω s ΔE hPR KR
   have hsL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) ML (interval L 0 c) :=

@@ -204,13 +204,13 @@ private theorem physicalParityProduct_ffRankCounterexample :
       then T ((ffRankCounterexample.restrict fun i ↦ 1 ≤ i.val ∧ i.val + 1 < 7).term ⟨j, hj⟩)
       else 0 else 0) 7) = evenParityProj
     simp only [ContinuousLinearMap.complementProd_succ, ContinuousLinearMap.complementProd_zero,
-      ManyBody.Interaction.restrict_term]
+      ManyBody.LocalInteraction.restrict_term]
     norm_num [evenParityProj]
   · change (T).symm (ContinuousLinearMap.complementProd (fun j ↦ if hj : j < 7 then if j % 2 = 1
       then T ((ffRankCounterexample.restrict fun i ↦ 1 ≤ i.val ∧ i.val + 1 < 7).term ⟨j, hj⟩)
       else 0 else 0) 7) = oddParityProj
     simp only [ContinuousLinearMap.complementProd_succ, ContinuousLinearMap.complementProd_zero,
-      ManyBody.Interaction.restrict_term]
+      ManyBody.LocalInteraction.restrict_term]
     norm_num [oddParityProj, Matrix.mul_assoc]
 
 /-- Explicit formula `H'_J = h_0 + h_6 + (I - Q_e) + (I - Q_o)` on `J = [1, 7)`

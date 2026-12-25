@@ -283,7 +283,7 @@ theorem margolus_basisChange_unitary
     (U : Matrix (p × q) i ℂ) (V : Matrix j (p × q) ℂ)
     (hU : U.IsUnitaryBetween) (hV : V.IsUnitaryBetween) :
     ((P ⊗ₖ Q) * U).IsUnitaryBetween ∧ (V * (P ⊗ₖ Q)ᴴ).IsUnitaryBetween := by
-  have hK := hP.kronecker hQ
+  have hK := hP.kronecker P Q hQ
   exact ⟨hK.mul _ U hU, hV.mul V _ (hK.conjTranspose _)⟩
 
 /-- An independent unitary basis change in each intermediate factor,
@@ -298,7 +298,7 @@ theorem margolus_basisChange_input
     ((P ⊗ₖ Q) * U)ᴴ * ((P * A * Pᴴ) ⊗ₖ (Q * B * Qᴴ)) * ((P ⊗ₖ Q) * U) =
       Uᴴ * (A ⊗ₖ B) * U := by
   let K := P ⊗ₖ Q
-  have hK : Kᴴ * K = 1 := (hP.kronecker hQ).1
+  have hK : Kᴴ * K = 1 := (hP.kronecker P Q hQ).1
   have htensor : (P * A * Pᴴ) ⊗ₖ (Q * B * Qᴴ) = K * (A ⊗ₖ B) * Kᴴ :=
     kronecker_conjugation P A Q B
   rw [htensor, Matrix.conjTranspose_mul]
@@ -322,7 +322,7 @@ theorem margolus_basisChange_output
     (V * (P ⊗ₖ Q)ᴴ) * ((P * A * Pᴴ) ⊗ₖ (Q * B * Qᴴ)) *
         (V * (P ⊗ₖ Q)ᴴ)ᴴ = V * (A ⊗ₖ B) * Vᴴ := by
   let K := P ⊗ₖ Q
-  have hK : Kᴴ * K = 1 := (hP.kronecker hQ).1
+  have hK : Kᴴ * K = 1 := (hP.kronecker P Q hQ).1
   have htensor : (P * A * Pᴴ) ⊗ₖ (Q * B * Qᴴ) = K * (A ⊗ₖ B) * Kᴴ :=
     kronecker_conjugation P A Q B
   rw [htensor, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]

@@ -37,9 +37,9 @@ theorem hamiltonian_prefix_parentChainInteraction_eq_zero_of_lt
     (A : MPTensor α (Fin D)) {L N n : ℕ} (hnL : n < L) :
     Matrix.toEuclideanLin
         ((parentChainInteraction A L N).restrict fun i ↦ i.val + L ≤ n).hamiltonian = 0 := by
-  rw [ManyBody.Interaction.hamiltonian_restrict,
-    Finset.filter_false_of_mem fun i _ ↦ by omega, ManyBody.Interaction.partialHamiltonian_empty,
-    map_zero]
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict,
+    Finset.filter_false_of_mem fun i _ ↦ by omega,
+    ManyBody.LocalInteraction.partialHamiltonian_empty, map_zero]
 
 /-- Before the first full interaction window fits, the fixed-ambient ground
 projection is the identity. -/
@@ -71,7 +71,8 @@ theorem hamiltonian_prefix_parentChainInteraction_eq_restrict_at_endpoint
       Matrix.toEuclideanLin
           ((parentChainInteraction A L N).restrict fun i ↦ L - L ≤ i.val ∧ i.val + L ≤
               L).hamiltonian := by
-  rw [ManyBody.Interaction.hamiltonian_restrict, ManyBody.Interaction.hamiltonian_restrict,
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict,
+    ManyBody.LocalInteraction.hamiltonian_restrict,
     Finset.filter_congr fun i _ ↦ (by simp : i.val + L ≤ L ↔ L - L ≤ i.val ∧ i.val + L ≤ L)]
 
 /-- At the endpoint \(n=l\), the local ground projection is the next prefix

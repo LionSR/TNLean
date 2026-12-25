@@ -40,10 +40,10 @@ theorem hamiltonian_restrict_parentChainInteraction_val_eq (A : MPTensor α (Fin
   rw [ManyBody.LocalInteraction.hamiltonian]
   split_ifs with h
   · refine (Finset.sum_eq_single_of_mem _ (Finset.mem_univ ⟨k, h⟩) fun i _ hi ↦ ?_).trans ?_
-    · exact ManyBody.Interaction.restrict_term_of_neg fun hv ↦ hi (Fin.ext hv)
-    · exact ManyBody.Interaction.restrict_term_of_pos rfl
+    · exact ManyBody.LocalInteraction.restrict_term_of_neg fun hv ↦ hi (Fin.ext hv)
+    · exact ManyBody.LocalInteraction.restrict_term_of_pos rfl
   · exact Finset.sum_eq_zero fun i _ ↦
-      ManyBody.Interaction.restrict_term_of_neg fun hv ↦ h (hv ▸ i.isLt)
+      ManyBody.LocalInteraction.restrict_term_of_neg fun hv ↦ h (hv ▸ i.isLt)
 
 /-- Every member of the zero-padded cyclic family of an open chain, the Hamiltonian of the
 windows starting at one position, is an orthogonal projection, including the zero members. -/
@@ -76,7 +76,7 @@ theorem commute_hamiltonian_restrict_parentChainInteraction_of_oriented_separati
       have h := ZMod.val_add_val_of_le (a := s) (b := (e : ZMod P)) (by omega)
       rw [hval] at h
       omega
-  refine ManyBody.Interaction.commute_hamiltonian_restrict _ _ fun i j hi hj ↦ ?_
+  refine ManyBody.LocalInteraction.commute_hamiltonian_restrict _ _ fun i j hi hj ↦ ?_
   rcases hsep with hsep | hsep
   · exact commute_parentChainInteraction_term_of_add_le A (by omega)
   · exact (commute_parentChainInteraction_term_of_add_le A (by omega)).symm
@@ -87,9 +87,9 @@ theorem sum_hamiltonian_restrict_parentChainInteraction_val_eq
     {N P R : ℕ} [NeZero P] (A : MPTensor α (Fin D)) (hR : 0 < R) (hNP : N ≤ P) :
     ∑ s : ZMod P, ((parentChainInteraction A R N).restrict fun i ↦ i.val = s.val).hamiltonian =
       (parentChainInteraction A R N).hamiltonian := by
-  rw [ManyBody.Interaction.sum_hamiltonian_restrict_eq_hamiltonian_restrict Finset.univ _
+  rw [ManyBody.LocalInteraction.sum_hamiltonian_restrict_eq_hamiltonian_restrict Finset.univ _
     (fun _ ↦ True) (fun i ↦ (i.val : ZMod P)) (fun _ _ ↦ Finset.mem_univ _) fun i n _ ↦ ?_]
-  · exact Finset.sum_congr rfl fun i _ ↦ ManyBody.Interaction.restrict_term_of_pos trivial
+  · exact Finset.sum_congr rfl fun i _ ↦ ManyBody.LocalInteraction.restrict_term_of_pos trivial
   · have hi : i.val < P := by have := i.isLt; omega
     refine ⟨fun h ↦ ⟨trivial, ?_⟩, fun h ↦ ?_⟩
     · rw [h, ZMod.natCast_zmod_val]
