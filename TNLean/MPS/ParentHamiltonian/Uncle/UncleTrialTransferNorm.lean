@@ -237,6 +237,23 @@ theorem trace_uncleWallGram_rankOne_factorization
   rfl
 
 open scoped Matrix.Norms.L2Operator in
+/-- The trace of a linear map on \(a\times a\) matrices whose operator norm is at most \(C\) is at
+most \(a^2C\) in absolute value: expand it on the matrix units. -/
+theorem norm_linearMap_trace_le (T : Matrix (Fin a) (Fin a) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ)
+    (C : ℝ) (hT : ∀ X, ‖T X‖ ≤ C * ‖X‖) :
+    ‖LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ) T‖ ≤ (a : ℝ) ^ 2 * C := by
+  rw [Matrix.linearMap_trace_eq_sum_apply_single]
+  have h (i j : Fin a) : ‖T (Matrix.single i j 1) i j‖ ≤ C := by
+    simpa only [Matrix.l2_opNorm_single_one, mul_one] using
+      (Matrix.norm_apply_le_l2_opNorm _ i j).trans (hT (Matrix.single i j 1))
+  calc
+    _ ≤ ∑ _i : Fin a, ∑ _j : Fin a, C :=
+      norm_sum_le_of_le _ fun i _ ↦ norm_sum_le_of_le _ fun j _ ↦ h i j
+    _ = _ := by
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      ring
+
+open scoped Matrix.Norms.L2Operator in
 omit [DecidableEq α] in
 /-- Every power of a unital transfer map contracts the matrix operator norm.
 The trial-norm, factorization and overlap estimates of arXiv:1210.6613,
@@ -382,30 +399,14 @@ theorem uncleTwoWallTransfer_factorization_bound [NeZero a] [NeZero b]
       _ ≤ cA * z ^ N * (cR * m * (cL * m * ‖X‖)) +
           cR * m * (cB * z ^ N * (cL * m * ‖X‖)) := add_le_add hfirst hsecond
       _ = K * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N * ‖X‖ := by dsimp [K, m]; ring
-  let V := Matrix (Fin a) (Fin a) ℂ
-  let Φ : (V →ₗ[ℂ] V) ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
-  let : FiniteDimensional ℂ (V →L[ℂ] V) := Φ.toLinearEquiv.finiteDimensional
-  let tr : (V →L[ℂ] V) →L[ℂ] ℂ :=
-    ((LinearMap.trace ℂ V).comp (ContinuousLinearMap.coeLM ℂ)).toContinuousLinearMap
-  refine ⟨(‖tr‖ + 1) * K, z, by positivity, hz, hz1, fun N hN ↦ ?_⟩
-  have hnorm : ‖Φ (T N - U N)‖ ≤ K * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N :=
-    ContinuousLinearMap.opNorm_le_bound _ (by positivity) (hpoint N hN)
-  have hT : uncleTwoWallTransfer A B R L (2 * N) (N + 1) (2 * N - 1) (N + 1) 0 = T N := by
-    rfl
-  have hU : LinearMap.trace ℂ V (U N) =
+  have ha : 0 < (a : ℝ) := Nat.cast_pos.mpr (NeZero.pos a)
+  refine ⟨(a : ℝ) ^ 2 * K, z, by positivity, hz, hz1, fun N hN ↦ ?_⟩
+  have hU : LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ) (U N) =
       uncleWallGramWeight A B R ρA (N + 1) * uncleWallGramWeight B A L ρB (N + 1) :=
     trace_uncleWallGram_rankOne_factorization A B R L ρA ρB (N + 1) (N + 1)
-  calc
-    _ = ‖tr (Φ (T N - U N))‖ := by
-      rw [hT, ← hU]
-      change _ = ‖LinearMap.trace ℂ V (T N - U N)‖
-      rw [map_sub]
-    _ ≤ ‖tr‖ * ‖Φ (T N - U N)‖ := tr.le_opNorm _
-    _ ≤ ‖tr‖ * (K * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N) :=
-      mul_le_mul_of_nonneg_left hnorm (norm_nonneg tr)
-    _ ≤ (‖tr‖ + 1) * (K * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N) :=
-      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    _ = (‖tr‖ + 1) * K * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N := by ring
+  have h := norm_linearMap_trace_le (T N - U N) _ (hpoint N hN)
+  rw [map_sub, hU] at h
+  exact h.trans_eq (by ring)
 
 omit [DecidableEq α] in
 /-- The squared norm of the source trial, divided by the squared
@@ -508,28 +509,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
-private theorem norm_linearMap_trace_le_entry_bound
-    (T : Matrix (Fin a) (Fin a) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ)
-    (C : ℝ) (hT : ∀ X, ‖T X‖ ≤ C * ‖X‖) :
-    ‖LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ) T‖ ≤ (a : ℝ) ^ 2 * C := by
-  rw [Matrix.linearMap_trace_eq_sum_apply_single]
-  calc
-    _ ≤ ∑ i : Fin a, ‖∑ j : Fin a, T (Matrix.single i j 1) i j‖ := norm_sum_le _ _
-    _ ≤ ∑ i : Fin a, ∑ j : Fin a, ‖T (Matrix.single i j 1) i j‖ :=
-      Finset.sum_le_sum fun i _ ↦ norm_sum_le _ _
-    _ ≤ ∑ _i : Fin a, ∑ _j : Fin a, C := by
-      apply Finset.sum_le_sum
-      intro i _
-      apply Finset.sum_le_sum
-      intro j _
-      calc
-        _ ≤ ‖T (Matrix.single i j 1)‖ := Matrix.norm_apply_le_l2_opNorm _ i j
-        _ ≤ C * ‖(Matrix.single i j 1 : Matrix (Fin a) (Fin a) ℂ)‖ := hT _
-        _ = C := by rw [Matrix.l2_opNorm_single_one, mul_one]
-    _ = _ := by
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      ring
-
 omit [DecidableEq α] in
 private theorem uncleWallGram_trace_re_nonneg (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (n : ℕ) :
@@ -551,7 +530,7 @@ theorem norm_uncleTwoWallTrial_sq_le_trace_mul_trace
       (a : ℝ) ^ 2 * ((Matrix.trace (uncleWallGram A B R r)).re *
         (Matrix.trace (uncleWallGram B A L s)).re) := by
   rw [norm_uncleTwoWallTrial_sq_eq_trace_transfer]
-  refine (Complex.re_le_norm _).trans (norm_linearMap_trace_le_entry_bound _ _ fun X ↦ ?_)
+  refine (Complex.re_le_norm _).trans (norm_linearMap_trace_le _ _ fun X ↦ ?_)
   change ‖((Kraus.mapLM A) ^ p) (uncleWallGramMap A B R r (((Kraus.mapLM B) ^ q)
     (uncleWallGramMap B A L s (((Kraus.mapLM A) ^ t) X))))‖ ≤ _
   have hr := uncleWallGram_trace_re_nonneg A B R r
