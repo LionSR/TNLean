@@ -129,11 +129,11 @@ theorem GappedInteractionPath.exists_uniform_unital_normal_transfer_bound
       nonzero := fun γ hγ N hN ↦ by
         simp only [dite_eq_left hγ]
         rw [mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Aγ ⟨γ, hγ⟩) (by omega)]
-        exact (hAγGL ⟨γ, hγ⟩).mpv_ne_zero hN
-      ground_line := fun γ hγ N hN ↦ by
+        exact fun h0 ↦ (hAγGL ⟨γ, hγ⟩).mpvState_ne_zero hN (congrArg (WithLp.toLp 2) h0)
+      ground_line := fun γ hγ ↦ by
         simp only [dite_eq_left hγ]
-        rw [mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Aγ ⟨γ, hγ⟩) (by omega)]
-        exact hAγGL ⟨γ, hγ⟩ N hN }
+        exact (hAγGL ⟨γ, hγ⟩).of_samePositiveMpvRay
+          (samePositiveMpvRay_padZeroTensor (hBoundγ ⟨γ, hγ⟩) _).symm }
   obtain ⟨K, κ, _, hκ, hEst⟩ := Qgapped.exists_uniform_window_correlation_bound
   refine ⟨Real.exp (-κ), Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_neg_of_pos hκ), ?_⟩
   intro γ hγ D hD A hA hAU hAGL z hz hzne

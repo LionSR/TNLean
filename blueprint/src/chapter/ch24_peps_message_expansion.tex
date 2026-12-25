@@ -61,31 +61,27 @@ arbitrary spectator memory, with no bound on the spectator dimension.
     tensors $x\otimes y$.
 \end{proof}
 
-\begin{definition}[Prepending and composing monomials]
+\begin{definition}[Composing monomials]
     \label{def:peps_compose_actual_monomials}
     \lean{QuantumCircuit.Party.PartyCircuit}
     \leanok
-    Prepending a word to a monomial composes it with the monomial's initial
-    segment. Composing two monomials with matching intermediate registers
-    concatenates their effect chains by prepending the first monomial's final
-    segment to the second monomial.
+    The composition $N\circ M$ of two monomials with matching intermediate
+    registers performs the local operations, pair sources and pair effects of $M$
+    and then those of $N$. It is allowed exactly when $M$ and $N$ are allowed. A
+    composition with a word is the case in which one factor has no pair effect.
 \end{definition}
 
-\begin{lemma}[Operators and pair effects of composed monomials]
+\begin{lemma}[Pair effects of composed monomials]
     \label{thm:peps_compose_actual_monomials}
     \lean{QuantumCircuit.Party.Monomial.effectCount_comp}
     \leanok
     \uses{def:peps_compose_actual_monomials}
-    Prepending an allowed source-only word to an allowed monomial preserves its
-    allowedness and pair-effect count. For composable monomials $M,N$, their
-    composition $N\circ M$ has operator $N\circ M$, pair-effect count
-    $r_{N\circ M}=r_N+r_M$, and is allowed whenever $M$ and $N$ are allowed.
+    The composition $N\circ M$ has pair-effect count $r_{N\circ M}=r_N+r_M$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:peps_compose_actual_monomials}
-    Induct on the effect chain of $M$ using
-    Definition~\ref{def:peps_compose_actual_monomials}.
+    The pair effects of $N\circ M$ are those of $M$ followed by those of $N$.
 \end{proof}
 
 \begin{lemma}[The finite expansion of a message]

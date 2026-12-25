@@ -459,16 +459,6 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
-/-- Conjugation by a linear isometric equivalence, evaluated at a vector. -/
-private theorem isometry_apply_of_conj_eq {E F : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F]
-    (T : E ≃ₗᵢ[ℂ] F) (A : E →L[ℂ] E) (B : F →L[ℂ] F)
-    (h : T.toContinuousLinearEquiv.toContinuousLinearMap ∘L A ∘L
-      T.symm.toContinuousLinearEquiv.toContinuousLinearMap = B) (v : E) :
-    T (A v) = B (T v) := by
-  rw [← h]
-  exact congrArg (fun w ↦ T (A w)) (T.symm_apply_apply v).symm
-
 /-- The native interval operator and its minimum are chosen before every
 candidate. A candidate viable for the full original ground space has an
 actual compressed minimum within three of the regional minimum.
@@ -557,33 +547,12 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
       (ManyBody.cutEquiv (fun _ ↦ Fin q) J)
   have he0 : e0 = e :=
     minEigenvalue_eq_of_attained_lower_bounds A K hK e0 x0 hx0 hAx0 hKlow hAlow
-  have hTA (v : EuclideanSpace ℂ (Fin L → Fin q)) :
-      Tm (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) A v) =
-        TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
-          (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]
-            EuclideanSpace ℂ ({x // x ∉ J} → Fin q)) (Tm v) := by
-    have hmatrix : A = (∑ _i : Unit, (1 : Matrix ({v // v ∉ J} → Fin q)
-        ({v // v ∉ J} → Fin q) ℂ) ⊗ₖ K).submatrix
-          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _))
-          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _)) := by
-      rw [hAK, Fintype.sum_unique]
-      ext σ ρ
-      exact mul_comm (K _ _) _
-    have hconj := Entropy.regionTensorCoordinates_conj_eq_sum_mapL J
-      (fun _ : Unit ↦ 1) (fun _ : Unit ↦ K) hmatrix
-    simp only [Fintype.sum_unique, map_one] at hconj
-    exact isometry_apply_of_conj_eq Tm _ _ hconj v
   refine ⟨K, hK, hAK, ?_⟩
   intro localConfig eChosen δ S hδ0 hδsmall hviable
   let V := (S.tensorProd (⊤ : Submodule ℂ (EuclideanSpace ℂ ({x // x ∉ J} → Fin q)))).comap
     Tm.toLinearEquiv.toLinearMap
-  have hmap : V.map Tm.toLinearEquiv.toLinearMap = S.tensorProd
-      (⊤ : Submodule ℂ (EuclideanSpace ℂ ({x // x ∉ J} → Fin q))) :=
-    Submodule.map_comap_eq_of_surjective Tm.surjective _
-  have hclose : Submodule.IsCloseTo δ V G := by
-    apply (Submodule.isCloseTo_map_iff Tm).mp
-    rw [hmap]
-    exact hviable
+  have hclose : Submodule.IsCloseTo δ V G :=
+    Entropy.isCloseTo_comap_regionTensorCoordinates_of_isViable hviable
   obtain ⟨_hwhole, v, hv, hvne, hvenergy⟩ := hproject δ V hδ0 hδsmall hclose
   have hAv : (inner ℂ (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) A v) v).re ≤
       (e + 3) * ‖v‖ ^ 2 := by
@@ -592,18 +561,8 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
     rw [he0] at hvenergy
     rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one A e v] at hvenergy
     linarith only [hvenergy]
-  have hwenergy : (inner ℂ
-      (TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
-        (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]
-          EuclideanSpace ℂ ({x // x ∉ J} → Fin q)) (Tm v)) (Tm v)).re ≤
-        (e + 3) * ‖Tm v‖ ^ 2 := by
-    rw [← hTA v, Tm.inner_map_map, Tm.norm_map]
-    exact hAv
-  have hwne : Tm v ≠ 0 := by
-    intro heq
-    exact hvne (Tm.injective (heq.trans Tm.map_zero.symm))
-  obtain ⟨n, hn, hlower, hlam⟩ := hK.exists_compression_min_between_of_tensor_energy
-    S e (e + 3) hKmin hv hwne hwenergy
+  obtain ⟨n, hn, hlower, hlam⟩ := Entropy.exists_compression_min_between_of_place_energy hK
+    S e (e + 3) hKmin hv hvne (hAK ▸ hAv)
   refine ⟨n, hn, hlower, hlam, ?_, ?_⟩
   · exact sub_le_sub_right hlower 3
   · exact (sub_le_iff_le_add).mpr hlam

@@ -3493,7 +3493,27 @@ involve no boundary.
 - **Sanctioned bridges:** `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.physAct_eq` (configuration-indexed form),
   `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.mul` (composition, with L-symbols), `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.phase_eq`
   (uniqueness of the phase), `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.pair` (a string over a pair of walls),
-  `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.mpo_mulVec_twoWallMPV` (the periodic state with two walls).
+  `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.mpo_mulVec_twoWallMPV` (the periodic state with two walls),
+  `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.exists_mul_evalWord_eq` (the relation without the right
+  action tensor, against long words).
+
+### `MPOTensor.GroupFamily.BlockActionData.Absorbs`
+
+- **Declaration:** `Absorbs B R N : Prop` for a tensor `B : MPSTensor d D₀`, a family `R` that
+  assigns to each length `r` and each word `ν` of that length a matrix with `D₀` rows, and a
+  length `N`.
+- **Defined in:** `TNLean/MPS/FundamentalTheorem/OperatorGroup/DomainWallHalfChain.lean`.
+- **Meaning:** `R (μ ν) = B^μ R (ν)` for all words `μ` and all words `ν` of length at least `N`.
+  `N` counts the sites that must remain in `R`; the length of `μ` is arbitrary.
+- **Source boundary:** a project notion, not named in arXiv:2405.00439. It isolates what the
+  half-chain exchange (`eq:z2int`, `DWstat`) uses of the right end of an open chain.
+- **Sanctioned bridges:** `MPOTensor.GroupFamily.BlockActionData.Absorbs.physAct` (if `R` absorbs `B` from `N`
+  on, then the word of `T · B` can be pulled out of `T · R`, with the same `N`),
+  `MPOTensor.GroupFamily.BlockActionData.Absorbs.actTail` (if `R` absorbs `A_x` from `N` on, then
+  `V_{g,x} (O_g · R)` absorbs `A_{gx}` from `D_g D_x + N` on),
+  `MPOTensor.GroupFamily.BlockActionData.absorbs_wallTail` (the case `R (ν) = A_x^ν`, from `D_g D_x` on),
+  `MPOTensor.GroupFamily.BlockActionData.Absorbs.apply_halfConfig` (moving the split of a state to a later site).
+- **Caveat:** the length `N` is sufficient, not claimed to be least, and no converse is stated.
 
 ### `MPOTensor.GroupFamily.BlockActionData.IsDomainWallFamily`
 
@@ -4142,9 +4162,9 @@ involve no boundary.
   through `isBoundaryClosed_of_biorthogonalDecomposition`.
 - **Caveat:** closure at each length alone does not supply a common boundary
   choice. No converse from independent lengthwise range closure is asserted.
-  `MPOTensor.IsBoundaryClosed.exists_blockFusionDecomposition_of_isInjective` now
+  `MPOTensor.IsBoundaryClosed.exists_blockFusionDecomposition_of_isNormal` now
   constructs exact fusion decompositions from an unweighted block presentation
-  with positive-dimensional, individually injective, gauge-scalar-separated
+  with positive-dimensional, individually normal, gauge-scalar-separated
   blocks. The common positive spanning length is derived, not assumed.
 
 ### `MPOTensor.IsBoundaryCompatible`
@@ -4164,10 +4184,10 @@ involve no boundary.
   through `isBoundaryCompatible_of_biorthogonalDecomposition`.
 - **Caveat:** separate ground-space invariance at each length does not assert
   a common boundary transport.
-  `MPOTensor.IsBoundaryCompatible.exists_blockActionDecomposition_of_isInjective`
+  `MPOTensor.IsBoundaryCompatible.exists_blockActionDecomposition_of_isNormal`
   constructs exact action tensors from unweighted operator/state block
-  presentations and positive-dimensional, individually injective,
-  gauge-scalar-separated target state blocks. Operator-block injectivity is
+  presentations and positive-dimensional, individually normal,
+  gauge-scalar-separated target state blocks. Operator-block normality is
   unnecessary. The predicate itself does not assume those data or their laws.
 
 ### `MPSTensor.IsBiorthogonalDecomposition`
@@ -4195,8 +4215,8 @@ involve no boundary.
   The source-block construction is in `BoundarySourceDecomposition.lean`;
   `BoundaryZipperBlocked.lean` retains its exact unblocked maps and packages
   the same maps into a complete zipper family after a derived common blocking.
-  `MPSTensor.IsBiorthogonalDecomposition.multiplicity_eq_of_isInjective` proves uniqueness
-  of multiplicities under positive dimensions and injective block separation.
+  `MPSTensor.IsBiorthogonalDecomposition.multiplicity_eq_of_isNormal` proves uniqueness
+  of multiplicities under positive dimensions and normal block separation.
 
 ## Finite-domain area law and open-grid PEPS approximation
 
@@ -4243,6 +4263,7 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `TNLean.PEPS.Approximation.HasPEPSApproximation` | Nonzero native PEPS, positive polynomially bounded bonds, and normalized global error at most the inverse side length, up to phase | Polynomial-PEPS Theorem 1.1; a predicate defining the desired approximation. |
 | `TNLean.PEPS.Approximation.PolynomialPEPSApproximation` | Constants chosen before every square size, Hamiltonian, and ground vector | Polynomial-PEPS Theorem 1.1; proved, with the source's hypotheses, as `TNLean.PEPS.Approximation.polynomialPEPSApproximation`. |
 | `ManyBody.Template` | A nonempty finite ambient lattice union sampled from the permitted rectangles and triangles, with the source size conditions | Area-law Definition 9.3; distinct from induced-graph support geometry. |
+| `TNLean.PEPS.AreaLaw.HasTwoFamilyPartition` | The conclusion of Proposition 11.2 for one cut at a lower scale threshold and a constant: separated templates, a bound on the residual sites and the sum of the inverse hundredth powers of the scales | Area-law `prop:two-families`; `TwoFamilyDecomposition` asserts it for every cut with positive boundary with one constant. |
 | `ManyBody.OrderedTwoFamilyPartition` | A finite disjoint partition with residual sites and two ordered families | Area-law Lemma 11.1; contains no entropy or separation assumption. |
 | `ManyBody.dyadicNeighborhood`, `dyadicLayer` | Actual translated half-open cell unions and their successive differences at nonnegative dyadic scales | Area-law Section 11; nesting, exact layer-cell unions, closed-cell formulas, uniform cell counts, endpoint-distance bounds, and nonadjacent-layer separation proved. Exhaustion holds for a nonempty endpoint set and radius at least two. |
 | `ManyBody.dyadicLayer_infDist_bounds`, `dyadicLayer_dist_nonadjacent` | The source's lower and upper sup-distance bounds to the endpoints, and separation of closed layers whose scales differ by at least two | Area-law `geometry:layer-distance` and `geometry:nonadjacent`; proved for arbitrary origin and nonnegative integer radius. The nonadjacent lower bound is positive when the radius is at least two; the full two-family partition is `TNLean.PEPS.AreaLaw.twoFamilyDecomposition`. |

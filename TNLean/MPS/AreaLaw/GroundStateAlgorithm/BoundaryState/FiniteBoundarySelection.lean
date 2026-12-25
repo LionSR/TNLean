@@ -46,12 +46,7 @@ retained left vectors times the actual bond dimension. Thus the density matrix i
 `algo53.tex`, equation `eq:conv`, lines 472--476, is supported on a space of dimension at most
 `|S| m`, independently of the exponentially large ambient left Hilbert space. -/
 theorem rank_boundarySupportProjection_le (S : Finset (LeftBlockVector L q k)) (m : ℕ) :
-    let P := reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))
+    let P := cutSpanProjection (S : Set (LeftBlockVector L q k))
     (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)).rank ≤ S.card * m := by
   classical
   intro P
@@ -64,12 +59,7 @@ of dimension at most the number of retained left vectors times the actual bond d
 This is the coordinate reduction implicit in LVV13, `algo53.tex`, equation `eq:conv`, lines
 472--476. -/
 theorem exists_boundarySupportCoordinates (S : Finset (LeftBlockVector L q k)) (m : ℕ) :
-    let P := reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))
+    let P := cutSpanProjection (S : Set (LeftBlockVector L q k))
     let Q := P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
     ∃ (n : ℕ) (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ),
       n ≤ S.card * m ∧ Zᴴ * Z = 1 ∧ Z * Zᴴ = Q := by
@@ -107,22 +97,14 @@ theorem exists_boundarySupportCoordinateCoefficients
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ c : Fin n → Fin m → S → ℂ, ∀ j a,
       ∑ s : S, c j a s • s.val =
         WithLp.toLp 2 (fun x ↦
           gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) := by
   classical
-  let Q := reindex
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+  let Q := cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
       (1 : Matrix (Fin m) (Fin m) ℂ)
   have hQZ : Q * Z = Z := by
     have hQ : Q = Z * Zᴴ := by simpa only [Q] using hZZ.symm
@@ -175,18 +157,10 @@ particular, this applies to every feasible density matrix in LVV13, `algo53.tex`
 theorem rank_boundarySupportedMatrix_le (S : Finset (LeftBlockVector L q k)) (m : ℕ)
     (ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
       ((CutLeft L q k × CutSite L q k) × Fin m) ℂ)
-    (hρ : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hρ : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ) :
     ρ.rank ≤ S.card * m := by
-  let P := reindex
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (spanProjection (S : Set (LeftBlockVector L q k)))
+  let P := cutSpanProjection (S : Set (LeftBlockVector L q k))
   calc
     ρ.rank = ((P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ).rank := congrArg Matrix.rank hρ.symm
     _ ≤ (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)).rank := Matrix.rank_mul_le_left _ _
@@ -201,19 +175,9 @@ theorem exists_boundarySupportedDensityCompression
     (ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
       ((CutLeft L q k × CutSite L q k) × Fin m) ℂ)
     (hρpsd : ρ.PosSemidef)
-    (hρ : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hρ : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ) :
-    let P := reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))
+    let P := cutSpanProjection (S : Set (LeftBlockVector L q k))
     let Q := P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
     ∃ (n : ℕ) (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
       (τ : Matrix (Fin n) (Fin n) ℂ),
@@ -244,19 +208,9 @@ theorem exists_boundarySupportedDensityCompression_of_trace_eq_one
     (ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
       ((CutLeft L q k × CutSite L q k) × Fin m) ℂ)
     (hρpsd : ρ.PosSemidef) (hρtrace : ρ.trace = 1)
-    (hρ : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hρ : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ) :
-    let P := reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))
+    let P := cutSpanProjection (S : Set (LeftBlockVector L q k))
     let Q := P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
     ∃ (n : ℕ) (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
       (τ : Matrix (Fin n) (Fin n) ℂ),
@@ -282,19 +236,9 @@ theorem exists_boundarySupportedVectorDensityCompression
     (S : Finset (LeftBlockVector L q k)) (m : ℕ)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     (hxnorm : ‖WithLp.toLp 2 x‖ = 1)
-    (hx : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hx : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ x = x) :
-    let P := reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))
+    let P := cutSpanProjection (S : Set (LeftBlockVector L q k))
     let Q := P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
     ∃ (n : ℕ) (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
       (τ : Matrix (Fin n) (Fin n) ℂ),
@@ -330,27 +274,12 @@ theorem exists_boundarySupportedDensity_eigenvector_coordinates
     (hρpsd : ρ.PosSemidef)
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) (μ : ℂ)
     (hu : ‖u‖ = 1)
-    (hρ : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hρ : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ)
-    (husupp : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (husupp : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ WithLp.ofLp u = WithLp.ofLp u)
     (heigen : ρ *ᵥ WithLp.ofLp u = μ • WithLp.ofLp u) :
-    let P := reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))
+    let P := cutSpanProjection (S : Set (LeftBlockVector L q k))
     let Q := P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
     ∃ (n : ℕ) (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
       (τ : Matrix (Fin n) (Fin n) ℂ) (v : EuclideanSpace ℂ (Fin n)),
@@ -380,12 +309,7 @@ def feasibleBoundaryDensities (S : Set (LeftBlockVector L q k)) (m : ℕ) (η : 
     Set (Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
       ((CutLeft L q k × CutSite L q k) × Fin m) ℂ) :=
   {ρ | ρ.PosSemidef ∧ ρ.trace = 1 ∧
-    (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ ∧
+    (cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ ∧
     traceNorm (partialTraceFirst ρ - X) ≤ η}
 
 /-- The feasible points of a finite boundary set: those with a feasible density.
@@ -447,12 +371,7 @@ theorem boundaryMinimizer_spec (S : Set (LeftBlockVector L q k))
     (HL : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ)
     (m : ℕ) (η : ℝ) {X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ}
     (hX : (feasibleBoundaryDensities S m η X).Nonempty) :
-    let P := reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S)
+    let P := cutSpanProjection S
     let σ := boundaryMinimizer S HL m η X
     let u := boundaryLeadingVector S HL m η X
     let μ := boundaryLeadingValue S HL m η X
@@ -486,10 +405,7 @@ def IsBoundaryProgramSolution (S : Set (LeftBlockVector L q k))
     (σ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
       ((CutLeft L q k × CutSite L q k) × Fin m) ℂ)
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) (μ : ℝ) : Prop :=
-  let P := reindex
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (spanProjection S)
+  let P := cutSpanProjection S
   σ.PosSemidef ∧ σ.trace = 1 ∧ (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * σ = σ ∧
     traceNorm (partialTraceFirst σ - X) ≤ η ∧
     (∀ ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)

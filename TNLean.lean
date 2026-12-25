@@ -239,6 +239,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFam
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.PrintedFilterGainCounterexample
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
@@ -1933,7 +1934,6 @@ public import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathGaussianFilter
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
-public import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.AdjointAction
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BlockBoundaryCompatibility
@@ -2498,6 +2498,7 @@ public import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
 public import TNLean.PEPS.Approximation.SheetSplitting
 public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+public import TNLean.PEPS.AreaLaw.AmplificationFromLocalApproximation
 public import TNLean.PEPS.AreaLaw.AmplificationProof
 public import TNLean.PEPS.AreaLaw.AreaLawElementaryConstant
 public import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
