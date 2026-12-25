@@ -2155,6 +2155,7 @@ public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGrou
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
+public import TNLean.MPS.Symmetry.SPTClassification.EdgeModeOperators
 public import TNLean.MPS.Symmetry.SPTClassification.GappedPhaseClassification
 public import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
 public import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
