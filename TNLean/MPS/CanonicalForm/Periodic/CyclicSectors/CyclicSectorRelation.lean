@@ -328,11 +328,11 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
     rw [transferMap_adjoint_blocked_eq_pow]
     exact adjointTransferMap_pow_fixes_cyclic_projection _ P hcyclic k
   have hTP_blocked : ∑ i, (Kraus.block A m i)ᴴ * Kraus.block A m i = 1 := Kraus.IsTP.block hTP m
+  have hComm k := commutes_letters_of_adjoint_fixed_projection _ hTP_blocked (hPproj k) (hFix k)
   obtain ⟨dim, blocks, φ, V, -, -, hTrace, hIntertwine, hMul, hStar, hLetter, hV_iso, hV_range,
-    hEmbed⟩ := exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry
-      (Kraus.block A m) P hPproj hPsum hTP_blocked hFix
-  exact ⟨dim, blocks, P, φ, V, ⟨hPproj, hPsum, hcyclic, fun k =>
-    commutes_letters_of_adjoint_fixed_projection _ hTP_blocked (hPproj k) (hFix k),
+    hEmbed⟩ := exists_blockDecomp_of_commuting_projections_with_letter_and_isometry
+      (Kraus.block A m) P hPproj hPsum hTP_blocked hComm
+  exact ⟨dim, blocks, P, φ, V, ⟨hPproj, hPsum, hcyclic, hComm,
     hTrace, hIntertwine, hMul, hStar⟩, hLetter, hV_iso, hV_range, hEmbed⟩
 
 end CyclicSectorRelation

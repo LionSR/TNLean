@@ -273,7 +273,7 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
+    \uses{thm:adjoint_fixed_projection_commutes,thm:commuting_projection_block_decomp_isometry}
     The peripheral cyclic-structure theorem identifies the period and its
     primitive root. The cyclic decomposition of the adjoint transfer map gives
     projections $(P_k)$ with $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating the cyclic relation
@@ -281,7 +281,9 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     identity
     $\E_{(A^{[m]})^\dagger}=(\E_{A^\dagger})^m$
     identifies these with the adjoint transfer map of $A^{[m]}$.
-    The block decomposition from adjoint-fixed projections then yields the
+    By Lemma~\ref{thm:adjoint_fixed_projection_commutes} the projections commute
+    with the letters of $A^{[m]}$, and
+    Lemma~\ref{thm:commuting_projection_block_decomp_isometry} yields the
     stated sector tensors and compression maps.
 \end{proof}
 

@@ -323,8 +323,7 @@ private theorem blockGroundProduct_mulVec_loopCyclicProduct
 
 private theorem transformedGroundBondProduct_mulVec_loopCyclicProduct
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     ((List.ofFn fun i : Fin N ↦
       ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
         (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
@@ -333,7 +332,6 @@ private theorem transformedGroundBondProduct_mulVec_loopCyclicProduct
             twoSiteParentGroundProjectorMatrix A *
               (F.unitary ⊗ₖ F.unitary)))).prod).mulVec
         (F.loopCyclicProduct l) = F.loopCyclicProduct l := by
-  have : NeZero N := ⟨by omega⟩
   classical
   let e := Matrix.etaCyclicEdgeEquiv (N := N)
     F.leftDim F.rightDim F.sectorEquiv
@@ -434,15 +432,13 @@ theorem linearIndependent_toLp_loopProductState
 
 private theorem groundBondProduct_mulVec_loopProductState
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     ((List.ofFn fun i : Fin N ↦
       ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
         (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
           (finTwoArrowEquiv (Fin d)).symm
           (twoSiteParentGroundProjectorMatrix A))).prod).mulVec
         (F.loopProductState l) = F.loopProductState l := by
-  have : NeZero N := ⟨by omega⟩
   classical
   let W := (Matrix.piKronecker fun _ : Fin N ↦ F.unitary)
   let Q := (List.ofFn fun i : Fin N ↦
@@ -549,8 +545,7 @@ theorem span_toLp_loopProductState_eq_groundSpace
     (F : BeigiSectorGraphData A)
     (hparent : ∃ c N₀ : ℕ, ∀ M : ℕ, ∀ hM : N₀ < M, haveI : NeZero M := ⟨Nat.ne_zero_of_lt hM⟩;
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 M).hamiltonian 0) = c)
-    {N : ℕ} (hN : 2 < N) :
-    letI : NeZero N := ⟨by omega⟩
+    {N : ℕ} [NeZero N] (hN : 2 < N) :
     Submodule.span ℂ
       (Set.range (fun l : Loop F.edgeWeight ↦ WithLp.toLp 2 (F.loopProductState l))) =
       ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0 := by
@@ -566,8 +561,7 @@ theorem span_toLp_loopProductState_eq_groundSpace_of_hasBNTSectorData
     {P : SectorDecomposition (Fin d)} (F : BeigiSectorGraphData P.toTensor)
     (hBNT : HasBNTSectorData P)
     (hNNCPH : HasNNCPHGroundSpaces P.toTensor P.basis)
-    {N : ℕ} (hN : 2 < N) :
-    letI : NeZero N := ⟨by omega⟩
+    {N : ℕ} [NeZero N] (hN : 2 < N) :
     Submodule.span ℂ
       (Set.range (fun l : Loop F.edgeWeight ↦ WithLp.toLp 2 (F.loopProductState l))) =
       ManyBody.groundSpace (parentRingInteraction P.toTensor 2 N).hamiltonian 0 := by
