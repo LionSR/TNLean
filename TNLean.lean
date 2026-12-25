@@ -261,6 +261,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimC
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RawChebyshevRootRefinement
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RitzMixture
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTreeOutput

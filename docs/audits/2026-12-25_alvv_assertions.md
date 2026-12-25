@@ -26,10 +26,10 @@ questions and expectations are not counted.
 | 1010–1128 | existence of good operators, area laws | 4 | 4 | 0 | 2 | 0 |
 | 1137–1334 | soft truncation, cluster expansion, Chebyshev as MPO | 9 | 0 | 3 | 5 | 0 |
 | 1340–1609 | efficient operators | 7 | 1 | 3 | 4 | 1 |
-| 1612–1881 | algorithms | 6 | 5 | 2 | 2 | 3 |
+| 1612–1881 | algorithms | 8 | 4 | 1 | 2 | 3 |
 | 1883–1902 | discussion | 2 | 1 | 0 | 0 | 0 |
 | 1918–2118 | appendix | 5 | 0 | 0 | 1 | 0 |
-| | total | 67 | 13 | 10 | 19 | 7 |
+| | total | 69 | 12 | 9 | 19 | 7 |
 
 "False, corrected" means that the printed form fails; the remark names the paper-gap note, and
 the declaration is the corrected statement or the refutation.
@@ -56,11 +56,12 @@ the declaration is the corrected statement or the refutation.
 1. **Gaps above one.** Six of the entries, marked "gap", have the single cause that γ enters as
    min(γ, 1). This matters only for r ≥ d, since otherwise γ ≤ 1; the loss is a factor at most
    1 + log r / log d in the exponent. Open note `alvv16_approximation_parameters`.
-2. **Running times.** The programs are charged a declared cost for each query. Open notes
+2. **Running times.** Every cost is a declared upper bound for each query, not derived from a count
+   of matrix multiplications; "declared cost" and "cost model" below refer to this. Open notes
    `alvv16_cost_model` and, for frustration-free chains, `alvv16_unique_ground_state_tree`. The
    second also covers the exponent n^{1+o(1)}M(n), the accuracy beyond polynomial and the start of
    the tree from blocks instead of single sites.
-3. **Not covered by a note:** [732] and the footnote at [1779].
+3. **Not covered by a note:** [732] and [351].
 
 ## Refutations proved only on paper
 
@@ -200,7 +201,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 1618 | without a bound on the gap, iterate over values and keep the lowest states | missing | needs a comparison of the runs by energy |  |
 | 1779 | Theorem t:alg1 (DG): output, probability 1−1/n | proved | for every n ≥ 2 and d ≥ 2; an upper bound of r and the number of states are inputs | `TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost` |
 | 1779 | its running time n^{Õ(γ⁻²)} | narrower | cost model | `TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost` |
-| 1779 | probability 1−1/poly(n) (footnote) | narrower | (s) proved for the output at every failure probability; the polynomial cost bound is stated only for 1/n | `TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_valid_oracle_spec` |
+| 1779 | probability 1−1/poly(n) (footnote) | proved | probability above 1−1/n^m for every m ≥ 1; the bound of the degree of the cost does not depend on m | `TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost` |
 | 1786 | the sets stay .015-viable of dimension ≤ Ds² | proved |  | `TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le` |
 | 1788 | the energy estimates stay within a constant ≤ 10 | proved | errors in (−1/2, 9/2); the source has ±3 | `TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate.energy_bounds` |
 | 1813 | gain of one step of the final filter | false, corrected | `alvv16_final_filter_gain` | `TNLean.MPS.AreaLaw.exists_twoQubit_counterexample_printedFilterGain` |
@@ -214,7 +215,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 1863 | a viable set for T is viable for T′ ⊆ T, and an operator with cutoffs η−μ, η improves it for T′ | proved |  | `Submodule.IsViable.of_target_le`, `Submodule.IsViable.spectralProjector_between_cutoffs` |
 | 1869 | Theorem t:alg2 (LD): r orthonormal states of energy ≤ ε₀+η−μ+δ | false, corrected | false for r = dim H_{[ε₀,ε₀+η]}; proved for dim H_{[ε₀,ε₀+η−μ]} (`alvv16_low_energy_family_scope`) | `TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost`, `TNLean.MPS.AreaLaw.ALVV.exists_chain_no_orthonormal_full_window_energy_le` |
 | 1869 | its running time 2^{polylog n} | narrower | cost model | `TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost`, `TNLean.MPS.AreaLaw.ALVV.exists_marginScale_exponent_le_log_pow` |
-| 1880 | the states need not be low-energy eigenstates | missing | by hand: for energies 0 < ε₀+η−μ < E, a normalized ψ₀ + sψ_E with s small satisfies every stated bound and is not an eigenvector |  |
+| 1880 | the states need not be low-energy eigenstates | proved | for the Ritz vectors of a space δ-close to the target, not for the last space of an actual run | `TNLean.MPS.AreaLaw.ALVV.exists_isCloseTo_ritz_not_eigenvector` |
 
 ## Discussion [1883–1902]
 

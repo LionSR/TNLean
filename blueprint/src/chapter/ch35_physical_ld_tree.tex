@@ -229,9 +229,28 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     (\ref{eq:ld_refined_bond_poly}) and~(\ref{eq:ld_refined_bond_log}).
 \end{proof}
 
-\begin{theorem}[Probability complement and $1-1/L$ union-bound upgrade]
+\begin{proposition}[Output vectors that are not eigenvectors]
+    \label{prop:alvv_ritz_mixture}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_isCloseTo_ritz_not_eigenvector}
+    \leanok
+    Let $H$ be a Hermitian operator on a finite-dimensional space, with unit eigenvectors $u,v$
+    of energies $a<c<b$. For every $\delta>0$ there is a line $W$ that is $\delta$-close to
+    $\mathbb Cu$ and whose unit Ritz vectors have energy at most $c$, are not orthogonal to $v$,
+    and are not eigenvectors of $H$. Hence $\delta$-closeness of the last space of the algorithm
+    to a low-energy space gives the energy bound of its Ritz vectors, but not that they are
+    eigenvectors~\cite[line~1880]{Arad2016RigorousRG}.
+\end{proposition}
+\begin{proof}\leanok
+    The line is spanned by $w=u+sv$ with $s>0$. Then $\|w\|^2=1+s^2$, the projection of $u$ onto
+    $W$ has squared norm $1/(1+s^2)\ge1-s^2$, and the energy of $w/\|w\|$ is
+    $(a+s^2b)/(1+s^2)$. Choose $s^2\le\delta$ and $s^2(b-c)\le c-a$. As $a\ne b$ and $s\ne0$, the
+    vector $w$ is not an eigenvector.
+\end{proof}
+
+\begin{theorem}[Probability complement and $1-1/L^m$ union-bound upgrade]
     \label{thm:physical_ld_canonical_tree_output}
     \lean{TNLean.MPS.AreaLaw.ALVV.one_sub_le_probMeasure_of_compl_le,
+        TNLean.MPS.AreaLaw.ALVV.one_sub_inv_pow_lt_probMeasure_of_compl_le,
         TNLean.MPS.AreaLaw.ALVV.one_sub_inv_lt_probMeasure_of_inv_sq_compl_le}
     \leanok
     \uses{lem:physical_ld_tree_probability}
@@ -240,11 +259,11 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
         \item If $\mathbb P(S^{\mathrm c})\le\eta$, then
               $\mathbb P(S)\ge 1-\eta$.
         \item For every integer $L\ge 2$, if
-              $\mathbb P(S^{\mathrm c})\le (L-1)/L^2$, then
+              $\mathbb P(S^{\mathrm c})\le (L-1)/L^{m+1}$ with an integer $m\ge0$, then
               \begin{align}
-                  \mathbb P(S^{\mathrm c}) < \frac{1}{L},
+                  \mathbb P(S^{\mathrm c}) < \frac{1}{L^m},
                   \qquad
-                  \mathbb P(S) \ge 1 - \frac{L-1}{L^2} > 1 - \frac{1}{L}.
+                  \mathbb P(S) \ge 1 - \frac{L-1}{L^{m+1}} > 1 - \frac{1}{L^m}.
                   \label{eq:ld_canonical_tree_high_prob}
               \end{align}
     \end{enumerate}
@@ -253,7 +272,7 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     \uses{lem:physical_ld_tree_probability}
     Since $\mathbb P$ is a probability measure,
     $\mathbb P(S)+\mathbb P(S^{\mathrm c})=1$, which yields part~1 directly.
-    For $L\ge 2$, $(L-1)/L^2<1/L\le 1$, yielding~(\ref{eq:ld_canonical_tree_high_prob}).
+    For $L\ge 2$, $(L-1)/L^{m+1}<1/L^m\le 1$, yielding~(\ref{eq:ld_canonical_tree_high_prob}).
 \end{proof}
 
 \begin{lemma}[Single-base canonical node failure between two windows]

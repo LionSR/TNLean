@@ -1162,7 +1162,8 @@ For every fixed $q \ge 2$, $\gamma > 0$, and polynomial bounds
 $r_G \le C_r(L+1)^{p_r}$ and $1/\delta \le C_\delta(L+1)^{p_\delta}$, the
 algorithm with inputs $L$, $q$, $\Phi$, $\gamma$, $\delta$, an upper bound $r$ with
 $r_G\le r\le C_r(L+1)^{p_r}$ and the number $k=r_G$ of states to return, all
-other parameters being explicit functions of $(q,\gamma,L,r,\delta)$, has an output MPS bond that obeys
+other parameters being explicit functions of $(q,\gamma,L,r,\delta)$ and of an integer
+$m\ge1$, has an output MPS bond that obeys
 $B_{\mathrm{out}} \le C_{\mathrm{out}}(L+2)^{6 p_r + 2 p_\delta + 12}$ and
 whose declared query cost obeys
 $C_{\mathrm{dg}} \le C_{\mathrm{cost}}(L+2)^{P_{\mathrm{cost}}}$ with
@@ -1176,7 +1177,7 @@ unconditionally for every valid oracle and every multi-round Haar coordinate,
 while outputting $r_G$ orthonormal open-MPS Ritz vectors mutually
 $\delta/2$-close to $G$ with energy at most $E_0 + \delta$ on a Borel event of
 probability strictly greater than
-$1 - 1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm} and
+$1 - 1/L^m$; the constants, but not the bound of the degree, depend on $m$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm} and
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
 in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost}.}
 
