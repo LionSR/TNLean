@@ -380,6 +380,20 @@ a uniform sharp rate for the unspecified long-range sequence class.
     and one site needs depth $0$.
 \end{proof}
 
+\begin{theorem}[Double-logarithmic preparation without a rate]
+    \label{thm:ldp_inhomogeneous_long_range_log_log_rate_free}
+    \lean{MPSPreparation.exists_isMeasurementConversion_tree_of_isCoherentPairApproximable,
+        MPSPreparation.exists_isMeasurementConversion_inhomogeneousLongRange_sequence_le_log_log}
+    \leanok
+    \uses{lem:ldp_inhomogeneous_long_range_tree_preparation,
+        lem:ldp_coherent_pair_label_bound,
+        thm:ldp_short_chain_preparation}
+    Fix $d$ and $D$. Let $A_n$ be chains on $n+1$ sites of bond dimension $D$, cut into blocks of lengths $q_n\le\ell\le2q_n$ with $q_n=O(\log n)$, eventually of at least $2\lceil\log_dD\rceil$ sites, on which $A_n$ has a coherent pair approximation of error $\delta_n\to0$. Then there are unit vectors $\ket{\psi_n}$ with $1-|\langle\psi_n,\phi_n/\|\phi_n\|\rangle|\le\delta_n$, prepared from product states by measurement circuits of depth $T_n=O(\log\log n)$~\cite[paragraph ``Long-range MPS using measurements'']{Malz2024Preparation}.
+\end{theorem}
+\begin{proof}\leanok
+    No rate is needed, because the error is $\delta_n$ itself and not an accuracy fixed independently of $n$. With $s$ and $C$ as in the proof of Theorem~\ref{thm:ldp_inhomogeneous_long_range_log_log}, a ring with $q_n\ge4s$ is prepared by Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} in depth $C(\lfloor\log_2q_n\rfloor+1)$, which is $O(\log\log n)$ since $q_n=O(\log n)$, with the exact overlap of the coherent pair approximation. A ring whose blocks have between $2\lceil\log_dD\rceil$ and $4s$ sites is prepared by one measurement round in constant depth, and the finitely many remaining rings exactly by Theorem~\ref{thm:ldp_short_chain_preparation}.
+\end{proof}
+
 \subsection{An intrinsic sector-mixing class and local window criterion}
 
 \begin{definition}[Inhomogeneous weighted block sum]
