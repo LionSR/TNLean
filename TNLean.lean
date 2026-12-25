@@ -980,6 +980,7 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 public import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 public import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootObstructions
 public import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+public import TNLean.MPS.FundamentalTheorem.Refinement.LineCompression
 public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
@@ -992,9 +993,7 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalance
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion

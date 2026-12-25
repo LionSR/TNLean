@@ -393,10 +393,11 @@ $S^q$ contains an invertible matrix, only the finitely many powers $p\le q$ have
 to be examined (\leanid{Matrix.hasWordExpansion_of_unit_mem_pow}). A space that
 decreases the dimension of no subspace of $\C^D$ is word-expanding
 (Section~\ref{sec:dccsp17_shrunk}). What depends on the dimension is the list of
-pairs $(\dim U,\dim SU)=(a,b)$ with $1\le b<a<D$, for which an invertible matrix
-must be found in $S^2$ or $S^3$. For $D\le2$ the list is empty, for $D=3$ it is
-$(2,1)$, and for $D=4$ it is $(2,1)$, $(3,1)$ and $(3,2)$, the last being the
-transpose of the first
+pairs $(\dim U,\dim SU)=(a,b)$ with $1\le b<a<D$. If $b=1$, $a\ge2$ and $a\ge D-2$, then
+an irreducible $S$ is word-expanding in every dimension $D$
+(\leanid{Matrix.hasWordExpansion_of_compressed_line}); transposition exchanges $(a,b)$ and
+$(D-b,D-a)$. For $D\le2$ the list is empty, for $D=3$ it is $(2,1)$, and for $D=4$ it is
+$(2,1)$, $(3,1)$ and $(3,2)$, the last being the transpose of the first
 (\leanid{Matrix.nondecreasing_or_exists_compression},
 \leanid{Matrix.hasWordExpansion_of_irreducible_fin_four}). No classification of
 the spaces of singular matrices is needed for $D\le4$.
