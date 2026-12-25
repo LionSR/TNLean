@@ -115,7 +115,7 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_oneMagnon (q : �
       toEuclideanLin_parentRingInteraction_term_pvbs_apply q hN,
       show cyclicForwardSite (⟨i.val, by omega⟩ : Fin N) 1 = ⟨i.val + 1, by omega⟩ from
         Fin.ext (by simp only [cyclicForwardSite]; exact Nat.mod_eq_of_lt (by omega))]
-  rw [ManyBody.Interaction.hamiltonian, map_sum]; ext σ
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum]; ext σ
   simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply, hterm]
   simp_rw [SpinChain.oneMagnon_comp_swap]
   by_cases hσ : ∃ j, σ = SpinChain.singleDown j

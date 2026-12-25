@@ -204,7 +204,7 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
           ⟪mpvState A (m + m), Matrix.toEuclideanLin
             (Interaction.translationInvariant (m + m) h).hamiltonian (mpvState A (m + m))⟫_ℂ by
         rw [hHeig, inner_smul_right]]
-      simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
+      simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
       have hconst : ∀ i : Fin (m + m),
           ⟪mpvState A (m + m), Matrix.toEuclideanLin
             ((Interaction.translationInvariant (m + m) h).term i) (mpvState A (m + m))⟫_ℂ =

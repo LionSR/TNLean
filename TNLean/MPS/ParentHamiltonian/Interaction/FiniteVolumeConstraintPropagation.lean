@@ -132,7 +132,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_of_map_
     {M : ℕ} [NeZero M] (hLM : L ≤ M) :
     Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M h).hamiltonian
       (mpvState A M) = 0 := by
-  rw [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply]
   exact Finset.sum_eq_zero fun i _ =>
     toEuclideanLin_translationInvariant_term_mpvState_eq_zero_of_map_groundSpace_le_ker
       A h hker hLM i
