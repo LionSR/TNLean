@@ -128,16 +128,6 @@ private theorem isometry_conj_isStarProjection {α β : Type*} [Fintype α] [Dec
       rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
         show Pᴴ = P from hP.isSelfAdjoint, Matrix.mul_assoc]⟩
 
-private theorem posSemidef_sum {α ι : Type*} {s : Finset ι}
-    {f : ι → Matrix α α ℂ} (hf : ∀ i ∈ s, (f i).PosSemidef) : (∑ i ∈ s, f i).PosSemidef := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using Matrix.PosSemidef.zero
-  | @insert a t ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a t)).add
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
 end CommutingProjectorHelpers
 
 /-! ### Local commuting-projector ancilla Hamiltonian on `TorusVertex width height` -/
@@ -824,7 +814,7 @@ theorem posSemidef_twoByTwoLocalAncillaHamiltonian (ι : (Fin 4 → G) ↪ (Fin 
     (twoByTwoLocalAncillaHamiltonian (width := width) (height := height) ι).PosSemidef := by
   classical
   rw [twoByTwoLocalAncillaHamiltonian, ManyBody.LocalInteraction.hamiltonian]
-  exact posSemidef_sum fun i _ ↦
+  exact Matrix.posSemidef_sum _ fun i _ ↦
     isStarProjection_posSemidef (isStarProjection_twoByTwoLocalAncillaInteraction_term ι i)
 
 /-- **Uniform unit spectral gap of `H_anc^loc` (`width, height ≥ 1`):**

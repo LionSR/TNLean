@@ -272,17 +272,18 @@
     In \cite[Section~3]{Molnar2018NormalPEPS}, this follows because the
     insertion correspondence $X\mapsto Y$ on the blocked three-site chain is an
     algebra isomorphism $\MN{D_A(e)}\cong\MN{D_B(e)}$.
-    \begin{proof}
-        \leanok
-        \uses{thm:peps_two_sides_of_a_bond}
-        By Lemma~\ref{thm:peps_two_sides_of_a_bond}, every matrix $M$ on $e$ for
-        $A$ has a matrix $T(M)$ on $e$ for $B$ realized by the same operation on
-        $R_e$. Up to nonzero factors that do not depend on $M$, the two inserted
-        coefficients are equal, and by injectivity of $R_e$ and its complement
-        they determine $M$ and $T(M)$. So $T$ is linear and injective, and
-        $D_A(e)^2\le D_B(e)^2$. Exchange $A$ and $B$.
-    \end{proof}
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_two_sides_of_a_bond}
+    By Lemma~\ref{thm:peps_two_sides_of_a_bond}, every matrix $M$ on $e$ for
+    $A$ has a matrix $T(M)$ on $e$ for $B$ realized by the same operation on
+    $R_e$. Up to nonzero factors that do not depend on $M$, the two inserted
+    coefficients are equal, and by injectivity of $R_e$ and its complement
+    they determine $M$ and $T(M)$. So $T$ is linear and injective, and
+    $D_A(e)^2\le D_B(e)^2$. Exchange $A$ and $B$.
+\end{proof}
 
 \begin{corollary}[Fundamental Theorem for normal square-lattice PEPS,
         interior-window form]%
@@ -312,17 +313,18 @@
     (since without translation invariance, rescaling $A$ at two interior sites
     by $\mu$ and $\mu^{-1}$ preserves the state and rectangular injectivity
     while separating the scalars).
-    \begin{proof}
-        \leanok
-        \uses{lem:peps_injectiveRegion_union_pos}
-        By Lemma~\ref{lem:peps_injectiveRegion_union_pos}, $D_A,D_B>0$ gives
-        union closure of injective regions. The translated blocking frames at
-        interior-margin edges yield per-edge gauges $X_e$ whose absorption
-        $\widetilde B=B^X$ satisfies $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$.
-        Since gauge absorption preserves region injectivity, comparing the
-        punctured $3\times 3$ square $R_v$ at an interior-window vertex $v$ with
-        $S_v=R_v\cup\{v\}$ (all of whose boundary edges carry interior margins)
-        yields proportionality scalars $c_R,c_S\in\C^\times$ and
-        $A_v=\lambda_v\widetilde B_v$ with $\lambda_v=c_S/c_R$.
-    \end{proof}
 \end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_injectiveRegion_union_pos}
+    By Lemma~\ref{lem:peps_injectiveRegion_union_pos}, $D_A,D_B>0$ gives
+    union closure of injective regions. The translated blocking frames at
+    interior-margin edges yield per-edge gauges $X_e$ whose absorption
+    $\widetilde B=B^X$ satisfies $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$.
+    Since gauge absorption preserves region injectivity, comparing the
+    punctured $3\times 3$ square $R_v$ at an interior-window vertex $v$ with
+    $S_v=R_v\cup\{v\}$ (all of whose boundary edges carry interior margins)
+    yields proportionality scalars $c_R,c_S\in\C^\times$ and
+    $A_v=\lambda_v\widetilde B_v$ with $\lambda_v=c_S/c_R$.
+\end{proof}

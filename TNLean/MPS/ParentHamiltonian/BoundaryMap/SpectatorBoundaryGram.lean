@@ -121,13 +121,8 @@ theorem range_tailBoundaryMapES (A : MPTensor α (Fin D)) (K L : ℕ) :
     (tailBoundaryMapES A K L).range = openChainTailGroundSpaceES A K L := by
   classical
   rw [← tailBoundaryMap_range_map_symm_eq_openChainTailGroundSpaceES A K L]
-  ext v
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨tailBoundaryMap A K L (boundaryFamilyEquiv (D := D) (Fin K → α) x),
-      ⟨boundaryFamilyEquiv (D := D) (Fin K → α) x, rfl⟩, rfl⟩
-  · rintro ⟨v, ⟨Y, rfl⟩, rfl⟩
-    exact ⟨(boundaryFamilyEquiv (D := D) (Fin K → α)).symm Y, by simp⟩
+  exact (LinearMap.range_comp _ _).trans
+    (congrArg _ (LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _)))
 
 omit [DecidableEq α] in
 /-- At suffix length one, the Hilbert-space left boundary map has exactly the
@@ -136,13 +131,8 @@ theorem range_leftBoundaryMapES_one (A : MPTensor α (Fin D)) (K : ℕ) :
     (leftBoundaryMapES A K 1).range = openChainLeftGroundSpaceES A K := by
   classical
   rw [← leftBoundaryMap_range_map_symm_eq_openChainLeftGroundSpaceES A K]
-  ext v
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨leftBoundaryMap A K 1 (boundaryFamilyEquiv (D := D) (Fin 1 → α) x),
-      ⟨boundaryFamilyEquiv (D := D) (Fin 1 → α) x, rfl⟩, rfl⟩
-  · rintro ⟨v, ⟨Y, rfl⟩, rfl⟩
-    exact ⟨(boundaryFamilyEquiv (D := D) (Fin 1 → α)).symm Y, by simp⟩
+  exact (LinearMap.range_comp _ _).trans
+    (congrArg _ (LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _)))
 
 /-! ### Virtual factorizations -/
 
@@ -223,27 +213,11 @@ theorem tailBoundaryMapES_comp_tailVirtualMapES
     (tailBoundaryMapES A K L).comp (tailVirtualMapES A K) =
       groundSpaceMapES A (K + L) := by
   classical
-  apply ContinuousLinearMap.ext
-  intro x
-  obtain ⟨X, rfl⟩ :=
-    (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).surjective x
-  change (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm
-      (tailBoundaryMap A K L
-        (boundaryFamilyEquiv (D := D) (Fin K → α)
-          (tailVirtualMapES A K
-            (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) X)))) =
-    (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm
-      (groundSpaceMap A (K + L) X)
+  refine ContinuousLinearMap.ext fun x => ?_
   refine congrArg (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm ?_
-  have hfamily :
-      boundaryFamilyEquiv (D := D) (Fin K → α)
-          (tailVirtualMapES A K
-            (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) X)) =
-        fun u => X * Kraus.evalWord A (List.ofFn u) := by
-    funext u
-    rw [boundaryFamilyEquiv_tailVirtualMapES_apply,
-      (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
-  rw [hfamily, tailBoundaryMap_factorization]
+  refine (congrArg (tailBoundaryMap A K L) (funext fun u =>
+    boundaryFamilyEquiv_tailVirtualMapES_apply A _ x u)).trans ?_
+  exact tailBoundaryMap_factorization A K L _
 
 omit [DecidableEq α] in
 /-- The ordinary Euclidean boundary map factors through the left spectator map. -/
@@ -252,27 +226,11 @@ theorem leftBoundaryMapES_comp_leftVirtualMapES
     (leftBoundaryMapES A K L).comp (leftVirtualMapES A L) =
       groundSpaceMapES A (K + L) := by
   classical
-  apply ContinuousLinearMap.ext
-  intro x
-  obtain ⟨X, rfl⟩ :=
-    (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).surjective x
-  change (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm
-      (leftBoundaryMap A K L
-        (boundaryFamilyEquiv (D := D) (Fin L → α)
-          (leftVirtualMapES A L
-            (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) X)))) =
-    (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm
-      (groundSpaceMap A (K + L) X)
+  refine ContinuousLinearMap.ext fun x => ?_
   refine congrArg (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm ?_
-  have hfamily :
-      boundaryFamilyEquiv (D := D) (Fin L → α)
-          (leftVirtualMapES A L
-            (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) X)) =
-        fun τ => Kraus.evalWord A (List.ofFn τ) * X := by
-    funext τ
-    rw [boundaryFamilyEquiv_leftVirtualMapES_apply,
-      (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
-  rw [hfamily, leftBoundaryMap_factorization]
+  refine (congrArg (leftBoundaryMap A K L) (funext fun τ =>
+    boundaryFamilyEquiv_leftVirtualMapES_apply A _ x τ)).trans ?_
+  exact leftBoundaryMap_factorization A K L _
 
 /-! ### C3 overlapping-window projector identity -/
 

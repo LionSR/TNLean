@@ -19,14 +19,14 @@ unsquared polynomial~\cite{gap:alvv16_chebyshev_filter_positivity}.
 
 \begin{lemma}[A common family for Chebyshev viability improvement]
     \label{thm:physical_chebyshev_viability}
-    \lean{TNLean.MPS.AreaLaw.exists_common_physical_chebyshev_viable_family_fin}
+    \lean{TNLean.MPS.AreaLaw.TwoWindowCore.IsPolynomialFamily.chebyshev_viable}
     \leanok
-    \uses{thm:physical_polynomial_tensor_family}
-    There are a nonnegative integer $N\le D^2$ and matrices
-    $W_0,\ldots,W_{N-1}$ on
-    $\mathcal C(J)$, each with natural open-boundary bond bound
-    $\mathcal B$, chosen before every supported exterior pair, every spectral
-    choice and every input subspace below.
+    \uses{thm:physical_aeval_fin_middle_family,thm:physical_polynomial_tensor_family}
+    Let $W_0,\ldots,W_{N-1}$, $N\le D^2$, be the common family of
+    Lemma~\ref{thm:physical_aeval_fin_middle_family} on $\mathcal C(J)$, each
+    member with natural open-boundary bond bound $\mathcal B$. It is chosen
+    before every supported exterior pair, every spectral choice and every input
+    subspace below.
     After supplying $P_L,P_R$ supported on $\lbrack 0,a+1)$ and $\lbrack b+2\ell,L)$,
     define the actual Hamiltonian $H$ by
     (\ref{eq:physical_tensor_hamiltonian}) and put
@@ -62,9 +62,7 @@ unsquared polynomial~\cite{gap:alvv16_chebyshev_filter_positivity}.
     error-reduction arguments in \cite{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:physical_polynomial_tensor_family}
-    Choose the common family in
-    Lemma~\ref{thm:physical_polynomial_tensor_family}.
+    \uses{thm:physical_aeval_fin_middle_family,thm:physical_polynomial_tensor_family}
     The Chebyshev spectral estimate supplies a real polynomial $p$ of degree
     $k$ whose operator $K=p(H_m)$ preserves $G$ and $G^\perp$ and satisfies
     \begin{align}

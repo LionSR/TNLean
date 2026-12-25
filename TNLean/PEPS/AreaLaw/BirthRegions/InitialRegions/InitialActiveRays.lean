@@ -132,6 +132,13 @@ private theorem exists_distinct_local_sector_contact {J I : Type*} [Finite J]
     apply Subtype.ext
     exact t.property.symm.trans hti
 
+variable (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
+  (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
+  (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
+  (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
+  (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
+  (hv : v ∈ beltCellMarks o (fineScaleIndex k) z)
+
 /-- In the open smaller square about an actual fine-cell mark, membership in
 some actual initial birth frontier is equivalent to membership in a radial
 segment between neighboring sectors with different assigned identifiers.
@@ -139,13 +146,7 @@ The assignment is derived from the actual initial-region family, and unused
 identifiers are included in the statement. Source: Section 11,
 `geometry:initial-stars`, lines 333–370, especially 352–370, and
 `prop:two-families`, lines 308–323. -/
-theorem initialRegion_frontier_near_mark_iff_active_radial
-    (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hv : v ∈ beltCellMarks o (fineScaleIndex k) z) :
+theorem initialRegion_frontier_near_mark_iff_active_radial :
     let ℓ := fineScaleIndex k - 5
     let r := (2 : ℝ) ^ ℓ / 2
     let oSmall := (v.1 - r, v.2 - r)
@@ -275,41 +276,6 @@ theorem initialRegion_frontier_near_mark_iff_active_radial
     exact ⟨σ s, mem_frontier_of_mem_disjoint_regular (hBregular (σ t))
       (hpair hne) (hsub s hxQ.1) (hsub t hxQ.2)⟩
 
-/-- The actual active radial description holds throughout the closed square
-of half the smaller fan radius. Its strict inclusion in the open square
-uses only positivity of that radius. For a realized minimum incident side,
-this radius is one hundred and twenty-eighth of the side.
-Source: Section 11, `geometry:initial-stars`, lines 333–370,
-especially 352–370, and `prop:two-families`, lines 308–323. -/
-theorem initialRegion_frontier_small_closedBall_iff_active_radial
-    (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hv : v ∈ beltCellMarks o (fineScaleIndex k) z) :
-    let ℓ := fineScaleIndex k - 5
-    let r := (2 : ℝ) ^ ℓ / 2
-    let oSmall := (v.1 - r, v.2 - r)
-    let J := CellFanSlot (fun _ : Fin 4 ↦ true)
-    let I := InitialRegionIndex o k₀ Z C a b hC h₀
-    let σ : J → I :=
-      initialSectorAssignment o k₀ Z C a b hC h₀ k z v hk₀ hz hv
-    ∀ x ∈ Metric.closedBall v (r / 2),
-      (∃ i : I, x ∈ frontier (initialBirthRegion o k₀ Z C a b hC h₀ i)) ↔
-      ∃ s t : J,
-        cellFanEnd oSmall ℓ (0, 0) (fun _ ↦ true) s =
-          cellFanStart oSmall ℓ (0, 0) (fun _ ↦ true) t ∧
-        σ s ≠ σ t ∧
-        x ∈ segment ℝ v (cellFanEnd oSmall ℓ (0, 0) (fun _ ↦ true) s) := by
-  classical
-  dsimp only
-  intro x hx
-  have hr : 0 < (2 : ℝ) ^ (fineScaleIndex k - 5) / 2 := by positivity
-  exact initialRegion_frontier_near_mark_iff_active_radial
-    o k₀ Z C a b hC h₀ k z v hk₀ hz hv x
-    (Metric.closedBall_subset_ball (by linarith) hx)
-
 /-- On the closed half-radius square, the actual initial birth frontiers
 are exactly the directed rays at changes of the canonical sector identifier.
 Ray membership includes the center. An empty change set contributes no ray;
@@ -318,13 +284,7 @@ repeated identifiers in separated sectors remain separate occurrences.
 Source: OpenAI, Section 11, `geometry:initial-stars`, lines 333–370,
 especially 352–370, and `prop:two-families`, lines 308–323,
 at `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
-theorem initialRegion_frontier_small_closedBall_iff_active_ray
-    (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (h : ℕ) → Fin (2 ^ (pitchScaleIndex h - fineScaleIndex h)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (k : ℕ) (z : ℤ × ℤ) (v : ℝ × ℝ) (hk₀ : k₀ ≤ k)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hv : v ∈ beltCellMarks o (fineScaleIndex k) z) :
+theorem initialRegion_frontier_small_closedBall_iff_active_ray :
     let ℓ := fineScaleIndex k - 5
     let r := (2 : ℝ) ^ ℓ / 2
     let oSmall := (v.1 - r, v.2 - r)
@@ -339,8 +299,9 @@ theorem initialRegion_frontier_small_closedBall_iff_active_ray
           (cellFanEnd oSmall ℓ (0, 0) (fun _ ↦ true) s - v) := by
   dsimp only
   intro x hx
-  rw [initialRegion_frontier_small_closedBall_iff_active_radial
-    o k₀ Z C a b hC h₀ k z v hk₀ hz hv x hx]
+  have hr : 0 < (2 : ℝ) ^ (fineScaleIndex k - 5) / 2 := by positivity
+  rw [initialRegion_frontier_near_mark_iff_active_radial o k₀ Z C a b hC h₀ k z v hk₀ hz hv x
+    (Metric.closedBall_subset_ball (by linarith) hx)]
   simp only [cellFanEnd_eq_cellFanStart_iff, exists_eq_left]
   refine exists_congr fun s ↦ and_congr Iff.rfl ?_
   have hcenter :

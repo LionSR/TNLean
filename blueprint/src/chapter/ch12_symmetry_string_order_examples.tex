@@ -29,9 +29,9 @@ theorems.
         B^2 & =\sqrt{\frac23}\,\sigma_-.
         \notag
     \end{align}
-    It is the diagonal physical rephasing $\operatorname{diag}(1,1,-1)$ of
-    Definition~\ref{def:aklt_tensor}; this is a unitary basis change, not a
-    virtual gauge. With
+    It is the diagonal physical rephasing $\operatorname{diag}(1,1,-1)$ of the
+    representative $A$ with letters $A^0=B^0$, $A^1=B^1$ and $A^2=-B^2$; this is
+    a unitary basis change, not a virtual gauge. With
     $x=y=S_z=\operatorname{diag}(0,1,-1)$ and
     $u=e^{i\pi S_z}=\operatorname{diag}(1,-1,-1)$,
     the rephasing leaves these physical operators unchanged, and the virtual
@@ -61,8 +61,8 @@ theorems.
     \end{align}
     Thus the unblocked physical endpoints give string order with
     limiting absolute value $4/9$ and a nonscalar physical unitary.
-    For the representative $A$ of Definition~\ref{def:aklt_tensor}, the
-    correlator takes the same value.
+    For the representative $A$ of
+    Definition~\ref{def:aklt_physical_string_data}, the correlator takes the same value.
 \end{lemma}
 \begin{proof}\leanok
     Diagonal insertions are invariant under the physical rephasing. Direct
@@ -300,13 +300,14 @@ include the short lengths under the trace convention for the periodic vector.
     in~\cite[line~411]{PerezGarcia2008StringOrder}:
     \begin{align}
         Z_L=\|\Phi_L(A)\|^2
-                                       & =\begin{cases}4,&L=0,\\1,&L\geq1,\end{cases}
+                                       & =1\quad(L\geq1),
         \label{eq:cluster_periodic_normalization}                                     \\
         \langle u^{\otimes L}\rangle_L & =1.
         \label{eq:cluster_periodic_full_ring}
     \end{align}
     At positive lengths the vector is the cyclic product of controlled-$Z$
-    gates applied to $\ket+^{\otimes L}$. This convention gives $\ket-$ at
+    gates applied to $\ket+^{\otimes L}$
+    (Lemma~\ref{thm:cluster_cz_construction}). This convention gives $\ket-$ at
     length one and $\ket+\otimes\ket+$ at length two.
 \end{lemma}
 \begin{proof}\leanok
