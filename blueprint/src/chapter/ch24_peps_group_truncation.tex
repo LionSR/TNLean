@@ -7,10 +7,9 @@
     \tndeclare{Z}{block, gray, wide=3, up*3}
     \tndeclare{Q_1,Q_2,Q_3}{gate, red}
 \end{tntensors}
-This section presents the whole-group tensor bound of
+This section proves the whole-group tensor bound of
 \cite[Lemma~6.2]{OpenAI2026PolynomialPEPS} (\texttt{05-frames.tex},
-lines 125--179) and the two dimension-free matrix inequalities used in its
-proof. All index sets are finite; for a matrix $M$, $\lVert M\rVert_1$ denotes
+lines 125--179). All index sets are finite; for a matrix $M$, $\lVert M\rVert_1$ denotes
 the sum of its singular values and $\lVert M\rVert_2$ its Hilbert--Schmidt norm.
 
 \begin{definition}[Nuclear norm]
@@ -149,13 +148,14 @@ the sum of its singular values and $\lVert M\rVert_2$ its Hilbert--Schmidt norm.
     For each $v\in V$, Lemma~\ref{lem:peps_group_orthonormal_truncation}
     provides an orthogonal projection $Q_v$ on $\C^{P_v}$ of rank at most $k$
     with $\lVert Z-Q_v Z\rVert\le1/\sqrt{k+1}\le1/\sqrt{k}$ and $Q_v Z=Z$ when
-    $|P_v|\le1$. Since the $Q_v$ commute and have $\lVert Q_v\rVert\le1$,
-    telescoping over $v\in G$ gives $\lVert Z-Z_k\rVert\le|G|/\sqrt k$ for the
-    vector $Z_k$, which for three groups is
+    $|P_v|\le1$. Telescope over $v\in G$; for three groups,
     \begin{tnmath}
-        \[ Z_k = \tn{ Q_1 & Q_2 & Q_3 \\ Z & & }\,, \]
+        \[ Z-Z_k = \Bigl(\tn[gap=.25]{ | & | & | \\ Z & & } - \tn[gap=.25]{ Q_1 & | & | \\ Z & & }\Bigr)
+            + \Bigl(\tn[gap=.25]{ Q_1 & | & | \\ Z & & } - \tn[gap=.25]{ Q_1 & Q_2 & | \\ Z & & }\Bigr)
+            + \Bigl(\tn[gap=.25]{ Q_1 & Q_2 & | \\ Z & & } - \tn[gap=.25]{ Q_1 & Q_2 & Q_3 \\ Z & & }\Bigr). \]
     \end{tnmath}
-    and
+    The $j$th bracket is $\bigl(\prod_{i<j}Q_i\bigr)(Z-Q_jZ)$, of norm at most $1/\sqrt k$ because
+    $\lVert Q_i\rVert\le1$, so $\lVert Z-Z_k\rVert\le|G|/\sqrt k$. Finally
     $\lVert Z_k\rVert\le\lVert Z\rVert\le1$ bounds each product-basis
     coefficient by $1$.
 \end{proof}

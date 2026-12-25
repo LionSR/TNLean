@@ -10,9 +10,8 @@ For a finite simple graph with edge set $E$ and ordered endpoints, write
 $E_R$ for edges internal to $R$ and $\partial E_R$ for edges crossing its
 boundary.
 An internal edge $f=(t,h)$ is indexed in head--tail order.
-The open contractions below retain arbitrary virtual boundary labels.
-They give support consequences of the bond transformation in
-\cite[Section~7]{Schuch2010PEPS} for the regional parent spaces.
+The virtual boundary labels of the open contractions are arbitrary, as needed for the regional parent spaces of
+\cite[Section~7]{Schuch2010PEPS}.
 
 \begin{definition}[Matching endpoint coordinates]%
     \label{def:peps_open_sector_embedding}
@@ -22,9 +21,9 @@ They give support consequences of the bond transformation in
     The matching-sector coordinate inclusion is
     $j:\coprod_i(X_i\times X_i)\hookrightarrow X\times X$,
     given by $j(i,a,b)=((i,a),(i,b))$.
-    Its matrix is the matching-sector bond inclusion $E_X$, which carries the label $(i,a,b)$ of a bond to labels at its two ends:
+    Its matrix is the matching-sector bond inclusion
     \begin{tnmath}
-        \[ \tn{ E_X : up={{(i,a)},{(i,b)}}, down={(i,a,b)} } \]
+        \[ \tn{ E_X : up={{x},{y}}, down={(i,a,b)} } = \delta_{x,(i,a)}\,\delta_{y,(i,b)}. \]
     \end{tnmath}
 \end{definition}
 

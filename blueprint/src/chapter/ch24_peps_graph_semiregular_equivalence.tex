@@ -21,8 +21,7 @@
 \begin{proof}\leanok
     Each bond coefficient is the vectorization of
     $U(q_hq_t^{-1})$, which the two-endpoint operation sends to the
-    vectorization of $QU(q_hq_t^{-1})Q^\dagger=L(q_hq_t^{-1})$;
-    in a picture,
+    vectorization of $QU(q_hq_t^{-1})Q^\dagger=L(q_hq_t^{-1})$:
     \begin{tnmath}
         \[ \tn{ Q & & \overline Q \\ \llcorner & U(q_hq_t^{-1}) & \lrcorner } = \tn{ \llcorner & Q : matrix, blue & U(q_hq_t^{-1}) & Q^\dagger & \lrcorner } = \tn{ \llcorner & L(q_hq_t^{-1}) & \lrcorner }\,. \]
     \end{tnmath}
@@ -50,29 +49,22 @@
         \[ \tn{ Q & & \overline Q \\ T & & \\ \llcorner & W^2U(g) & \lrcorner } = \tn{ \llcorner & L(g) & \lrcorner }\,. \]
     \end{tnmath}
     In addition,
-    \begin{align}
+    \begin{align*}
         |G|=\sum_i d_i^2,\qquad \dim U=\sum_i d_i\leq |G|,
-    \end{align}
+    \end{align*}
     with strict inequality exactly when some $d_i>1$, equivalently when $G$
     is noncommutative. For every
     finite-dimensional complex semi-regular representation $\sigma$,
     $\sum_i d_i\leq\dim\sigma$; $\sigma$ need not be unitary.
 
-    Every virtual leg is contracted along an edge, and the site has one
-    virtual and one physical coordinate for each incident edge. In degree
-    four this is the construction of \cite[Section~7]{Schuch2010PEPS}.
-    Disconnected graphs, isolated vertices, and the empty graph are allowed.
-    Open virtual boundary legs, parallel bonds, self-loops, and infinite
-    contractions are outside this statement.
+    In degree four this is the construction of \cite[Section~7]{Schuch2010PEPS}.
 \end{theorem}
 \begin{proof}\leanok
-    Deriving the representations and Fourier coordinates from the regular
-    representation gives a weighted contraction with matching-sector
-    bond support; extending the multiplicity map isometrically to the full
-    physical bond space leaves its action on the derived support unchanged.
-    The coordinate-change theorem gives the regular contraction, and
-    both product operations are isometries on their full domains.
+    Take $D_i$ and $Q$ from the regular representation. By
+    Lemma~\ref{thm:peps_graph_multiplicity_bond_state} the weighted contraction has matching-sector
+    bond support; let $T$ be an isometric extension of the multiplicity map to the full
+    physical bond space. Lemma~\ref{thm:peps_graph_bond_coordinate_transport} then gives the regular contraction, and
+    both product operations are isometries.
     Maschke's theorem gives the universal dimension comparison. The regular
-    contraction has a positive all-identity coefficient, and hence is
-    nonzero; its isometric preimage is therefore nonzero as well.
+    contraction is nonzero by Lemma~\ref{thm:peps_graph_regular_averaging_nonzero}, hence so is its isometric preimage.
 \end{proof}

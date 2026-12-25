@@ -1,12 +1,11 @@
 \section{Encoded frames of guides}
 \label{sec:peps_guide_frames}
-The statements below set up the encoded frames used in the proof of
+These are the encoded frames used in the proof of
 Proposition~7.1 of \cite{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{06-geometry.tex}, lines 62--125 and 669--672: the initial site owners are read
 from a guide at the sampled sites, the holes sit at given centers with the
 patches provided by Proposition~4.1 of the same source, and the tags are held by
-a canonical incident label. Proposition~4.1 itself is stated here and enters as
-a hypothesis; its proof is not part of this section.
+a canonical incident label. Proposition~4.1 enters as a hypothesis.
 
 We keep the setting of Section~\ref{sec:peps_encoded_frames}. For square cylinder
 data with radii $r_1,\ldots,r_n$ and vectors $v_{j\ell}$, write
@@ -97,12 +96,11 @@ outer sample.
     patch $P_c$ at each $c\in V$ with pairwise disjoint outer samples, the frame $\mathcal F(g,V)$ of the
     guide assigns to each site $x$ the initial owner $\varpi(g(p_x))$ and has one hole at each $c\in V$, carrying $P_c$, with tag
     held by $\varpi$ applied to the canonical tag holder at $c$.
-    For a guide with the labels $A$ (blue), $B$ (orange) and $C$ (violet), ranked in this order, a point $c$ of $V$ with $h=\frac34$, and sites (dots) of
-    spacing $1$, the picture has $Q^-(c,h)$ (red) and $Q^+(c,h)$ (dashed). The sites belong to $\varpi(A)$, $\varpi(B)$, $\varpi(C)$, and
+    For labels ranked $A$, $B$, $C$ and $h=\frac34$, the sites in the three regions belong to $\varpi(A)$, $\varpi(B)$, $\varpi(C)$, and
     the tag of $P_c$ to $\varpi(A)$:
     \begin{tnmath}
         \[ \graph[gap=1.4]{ : face, blue \face (-4,-3)..(0,0) \\ : face, orange \face (0,-3)..(4,0) \\ : face, violet \face (-4,0)..(4,3) \\ \wire (-.75,-.75)..(.75,.75) : red, heavy \\ \wire (-1.5,-1.5)..(1.5,1.5) : red, dashes \\ : point, size=.3 \at (x+.5,y+.5) \for x=-4..3, y=-3..2 \\ : point, red, size=.35 \at (0,0) \\
-            A : text \at (-3,-1) \\ B : text \at (3,-1) \\ C : text \at (3,2) \\ c : text \at (.3,.3) } \]
+            A : text \at (-3,-1) \\ B : text \at (3,-1) \\ C : text \at (3,2) \\ c : text \at (.3,.3) \\ "$Q^-(c,h)$" : red \at (0,1.1) \\ "$Q^+(c,h)$" : red \at (0,1.95) } \]
     \end{tnmath}
 \end{definition}
 
@@ -123,8 +121,7 @@ outer sample.
 \begin{proof}\leanok
     \uses{def:peps_guide_frame}
     The initial site owners $\varpi(g(p_x))$ agree, and the lists of holes agree term by term because every
-    $c\in V$ receives the same patch $P_c=P'_c$ and canonical tag holder. Equality of
-    center sets and patch functions then gives the second conclusion from the first.
+    $c\in V$ receives the same patch $P_c=P'_c$ and canonical tag holder.
 \end{proof}
 
 \begin{lemma}[Canonical tag holders]
@@ -283,11 +280,10 @@ outer sample.
     radius $2u$ is assumed; Section~\ref{sec:peps_dyadic_geometry} proves it for readings, with $2u=\nu n$. In item~1 the rewrite is a circuit as in
     Lemma~\ref{thm:peps_guide_frame_rewrite} between the frames with holes at
     the true vertices, involving at most $18$ parties.
-    In item~1, with $n=8$, $r=\frac12$ and $u=1$, the outer squares of the affected holes are red and those of possible untouched holes gray. The
-    patches cover $S$ (blue) and the red squares, and their outer squares lie in the dashed square at distance $2r+3u=4$ from $S$:
+    In item~1, with $n=8$, $r=\frac12$ and $u=1$, the outer squares of the patches lie in the dashed square and miss every untouched hole:
     \begin{tnmath}
         \[ \graph[gap=.5]{ : face, blue \face (8,8)..(16,16) \\ : face, gray \face p-(1,1)..p+(1,1) \for p={(0,0),(8,0),(16,0),(24,0),(0,8),(24,8),(0,16),(24,16),(0,24),(8,24),(16,24),(24,24)} \\ : face, red \face (8*x-1,8*y-1)..(8*x+1,8*y+1) \for x=1..2, y=1..2 \\ \wire (8*x,-1.5), (8*x,25.5) : gray \for x=0..3 \\ \wire (-1.5,8*y), (25.5,8*y) : gray \for y=0..3 \\ \wire (4,4)..(20,20) : dashes \\
-            S : text \at (12,12) \\ n : span, below, pad=0 \on (8,-1.5)..(16,-1.5) \\ 2r+3u : span, above, pad=0 \on (16,25.5)..(20,25.5) } \]
+            S : text \at (12,12) \\ "affected" : red \at (12,18.1) \\ "untouched" \at (29.6,12) \\ n : span, below, pad=0 \on (8,-1.5)..(16,-1.5) \\ 2r+3u : span, above, pad=0 \on (16,25.5)..(20,25.5) } \]
     \end{tnmath}
 \end{lemma}
 
@@ -349,7 +345,7 @@ outer sample.
     $0\le a,b\le M+1$. The true vertices therefore form a finite set, the set of
     hole centers of the frame of the guide (\texttt{06-geometry.tex}, lines
     62--67 and 109--118).
-    For $M=2$ and the labels $A$, $B$, $C$, $C$ on the four blocks of the root square, the guide has the four true vertices drawn in red:
+    A guide with $M=2$ and its four true vertices:
     \begin{tnmath}
         \[ \graph[gap=1.4]{ : face, blue \face (0,0)..(3,3) \\ : face, orange \face (3,0)..(6,3) \\ : face, violet \face (0,3)..(6,6) \\ \wire (3,0), (3,3) \\ \wire (0,3), (6,3) \\ \wire (0,0), (6,0), (6,6), (0,6), (0,0) \\ \wire (3,3), (3,6) : gray, dashes \\ : point, red, size=.45 \at p \for p={(3,0),(0,3),(3,3),(6,3)} \\
             A : text \at (1.5,1.5) \\ B : text \at (4.5,1.5) \\ C : text \at (1.5,4.5) \\ C : text \at (4.5,4.5) \\ \ast : text \at (-1,1.5) \\ \ast : text \at (-1,4.5) \\ \ast : text \at (7,1.5) \\ \ast : text \at (7,4.5) \\ n : span, below, pad=0 \on (0,0)..(3,0) } \]

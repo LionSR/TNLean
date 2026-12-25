@@ -9,28 +9,23 @@
     set $\mathcal V$. The regular averaging-site contraction is nonzero.
     More precisely, at the all-identity physical bond configuration its
     regrouped coefficient equals
-    \begin{align}
+    \begin{align*}
         |G|^{-|\mathcal V|}
         \bigl|\{q:\mathcal V\to G:\ q_{h(e)}=q_{t(e)}
         \text{ for every }e\in E(\Gamma)\}\bigr|.
-    \end{align}
+    \end{align*}
     This coefficient has strictly positive real part. For the graph of six vertices
     \begin{tnmath}
         \[ \graph[gap=1.6]{ \wire (0,0), (1,0), (.5,.8), (0,0) \\ \wire (2.2,0), (2.2,.8) \\ q_1 : dot, red, label=below \at (0,0), (1,0) \\ q_1 : dot, red, label=above \at (.5,.8) \\ q_2 : dot, blue, label=right \at (2.2,0), (2.2,.8) \\ q_3 : dot, orange, label=right \at (3.4,.4) } \]
     \end{tnmath}
-    with three components the set has $|G|^3$ elements. The statement includes
-    empty graphs, disconnected graphs, and isolated vertices; no connectedness
-    or nonempty-region premise is imposed. It is an auxiliary consequence of
-    the regular bond expansion in \cite[Section~7]{Schuch2010PEPS},
-    without a parent-Hamiltonian assertion.
+    with three components the set has $|G|^3$ elements. This follows from
+    the regular bond expansion in \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
     In the regular basis, the all-identity matrix entry of
     $L_{q_hq_t^{-1}}$ equals one precisely when $q_h=q_t$, and is zero otherwise.
-    The coherent graph coefficient therefore counts exactly the stated
-    labelings. The constant identity labeling contributes one, even when the
-    vertex set is empty. Both the count and its normalization are positive.
-    Since regrouping is a coordinate equivalence, the original contracted
+    The coherent graph coefficient therefore counts the stated
+    labelings, and $q\equiv1$ is one of them. Regrouping is a coordinate equivalence, so the contracted
     vector is nonzero.
 \end{proof}
