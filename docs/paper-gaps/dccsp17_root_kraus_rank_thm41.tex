@@ -758,6 +758,116 @@ The singular-target problem must therefore control complete positivity
 while choosing the zero-eigenspace action; algebraic spectral truncation
 alone does not do so.
 
+\section{Roots inside the Kraus span of a given root}
+\label{sec:dccsp17_span_roots}
+
+This section records a reformulation and numerical evidence. Nothing in it is a
+proof of bounded-root selection.
+
+Let $\mathcal F$ be a completely positive $p$th root of $\mathcal E$ with
+linearly independent Kraus operators $A_1,\dots,A_r$, and let
+$T:(\C^r)^{\otimes p}\to M_D(\C)$ be the linear map sending
+$e_{a_1}\otimes\dots\otimes e_{a_p}$ to $A_{a_1}\cdots A_{a_p}$. Put
+$M=(\ker T)^\perp$, so that $\dim M=e$ is the Kraus rank of $\mathcal E$, and
+let $P_M$ be the orthogonal projection onto $M$. For a matrix
+$z\in\C^{r\times q}$ put $A'_c=\sum_a z_{ac}A_a$ and let $\mathcal F_z$ be the
+map with Kraus operators $A'_1,\dots,A'_q$. The Kraus operators of
+$\mathcal F_z^p$ are $T$ applied to the columns of $z^{\otimes p}$, and $T$ is
+injective on $M$. Hence
+\begin{align}
+    \mathcal F_z^p=\mathcal E
+    \quad\Longleftrightarrow\quad
+    P_M\,(zz^\dagger)^{\otimes p}P_M=P_M ,
+    \label{eq:dccsp17_span_root_equation}
+\end{align}
+up to complex conjugation of $z$ depending on the convention for $T$. The
+root $\mathcal F$ itself is the solution $z=I_r$. A solution with $q\le d$
+columns is a root of Kraus rank at most $d$. The equation involves only $M$, a
+subspace of $(\C^r)^{\otimes p}$, and not the matrices $A_a$.
+
+\paragraph{Numerical method.}
+With $\Psi$ an orthonormal basis of $M$ and $K=(z^\dagger)^{\otimes p}\Psi$,
+the quantity $\lVert K^\dagger K-I_e\rVert_F^2$ was minimized from random starting points with an analytic gradient. A run counts
+as a solution when $\lVert K^\dagger K-I_e\rVert_F<10^{-10}$; one solution was
+also checked by comparing the Choi matrices of $\mathcal F_z^p$ and
+$\mathcal E$, which agreed to relative accuracy $6\cdot10^{-15}$.
+
+\paragraph{Results.}
+\begin{itemize}
+  \item \emph{Cyclic sectors.} For the block-shift roots of the cyclic examples above, on sectors $(1,2,2,1,1)$ with $p=2$
+    ($r=10$, $e=9$), on $(1,2,3,2,1)$ with $p=2$ ($r=17$, $e=14$), and on
+    $(2,2,2,1,1,1,1)$ with $p=3$ ($r=15$, $e=13$), the least $q$ with a
+    solution was $3$, $5$ and $3$.
+  \item \emph{Random sector graphs.} A random strongly connected directed
+    graph on two to five sectors of dimensions one to three was chosen, each
+    edge from sector $i$ to sector $j$ carrying between one and
+    $n_in_j$ generic complex operators, and the family was normalized to be
+    trace preserving. Among the samples with $e<r$, a solution with $q=e$ was
+    found in each of 74 cases, 13 of them with $p=3$ and the others
+    with $p=2$; the excess $r-e$ ranged from one to four.
+  \item \emph{Reducible targets.} For the direct sums of the cyclic roots on
+    $(1,2,2,1,1)$ and $(1,1)$ ($r=12$, $e=11$) and of two copies of the root on
+    $(1,2,2,1,1)$ ($r=20$, $e=18$), both with $p=2$, a solution with $q=e$ was
+    found.
+  \item \emph{Hyperplanes.} For the three cyclic roots, a hyperplane
+    $U\subset S$ was chosen at random and $z$ was restricted to have columns
+    in $U$, with $q=r-1$. A solution was found in each of the nine trials.
+    Thus, in these examples, a generic hyperplane of the Kraus span is the
+    Kraus span of a root.
+  \item \emph{Without the matrix product.} For $p=2$ and a random subspace
+    $M\subseteq\C^r\otimes\C^r$ of dimension $e\in\{3,4,5\}$ with
+    $e<r\le2e$, equation~(\ref{eq:dccsp17_span_root_equation}) had a solution
+    with $q=e-1$ in each sample. If $M\subseteq\Lambda^2\C^r$, then
+    $(zz^\dagger)^{\otimes2}$ acts on $M$ through $\Lambda^2(zz^\dagger)$, of
+    rank $\binom q2$, so $q$ must satisfy $\binom q2\ge e$; for $e\le2$ this
+    forces $q>e$. For $p=3$ and $M\subseteq\Lambda^3\C^r$ the same count
+    gives $\binom q3\ge e$. Such $M$ do not arise from irreducible families:
+    if $M\subseteq\Lambda^p\C^r$, then $T$ vanishes on the tensors symmetric in
+    the first two factors, so
+    $u^2S^{p-2}=0$ for all $u\in S$. For irreducible $S$ the subspace
+    $S\C^D$ is invariant, hence equal to $\C^D$, so $S^{p-2}\C^D=\C^D$ and
+    $u^2=0$ for all $u\in S$; the argument of the section on operator spaces
+    then shows that $S$ is nilpotent.
+\end{itemize}
+No sample gave a candidate counterexample. Targets whose coefficient space has
+a large alternating part were not produced by these random families and were
+not tested.
+
+\paragraph{Two attempted proofs.}
+The first minimizes the spectral radius. If $\mathcal E$ is irreducible and
+trace preserving, if $\mathcal F_z^p-\mathcal E$ is completely positive, and if
+the spectral radius of $\mathcal F_z$ is at most one, then
+$\mathcal F_z^p=\mathcal E$. Indeed, let $\rho>0$ be the fixed point of
+$\mathcal E$. A nonzero completely positive map does not vanish on $\rho$, so
+otherwise $\mathcal F_z^p(\rho)\ge\rho$ with
+$\mathcal F_z^p(\rho)\ne\rho$, and the irreducible positive map
+$\mathcal F_z^p$ would have spectral radius larger than one. One may therefore
+minimize the spectral radius of $\mathcal F_z$ over $z\in\C^{r\times q}$
+subject to $P_M(zz^\dagger)^{\otimes p}P_M\ge P_M$. At a minimizer the
+gradient of the spectral radius is the positive definite functional
+$Z\mapsto\operatorname{tr}(\omega Z\rho)$ given by the left and right Perron
+vectors. If the differential of $z\mapsto P_M(zz^\dagger)^{\otimes p}P_M$ is
+onto the Hermitian operators on $M$, the multiplier
+of the constraint is a positive multiple of this functional, hence positive
+definite, and complementary slackness gives equality in the constraint. Three
+steps are not proved: that a minimizer exists, since the constraint set is
+not bounded and directions with nilpotent Kraus operators can keep the
+spectral radius bounded; that the differential is onto at the minimizer; and
+the constraint qualification needed for the multiplier rule with a
+semidefinite constraint.
+
+The second proceeds by induction on $r$. If $r>e$, the $e$ homogeneous
+equations of degree $p$ expressing $T(u^{\otimes p})=0$ have a nonzero
+solution $u\in\C^r$, so $S$ contains a nonzero $A_u$ with $A_u^p=0$. It would
+suffice to find a root whose Kraus span is a hyperplane of $S$, and the
+hyperplane experiments above suggest that a generic hyperplane works. For a
+fixed hyperplane $U$ with orthonormal basis $Q$, the problem is to find a
+positive definite $h$ on $U$ such that the columns of
+$(Q^\dagger)^{\otimes p}\Psi$ become orthonormal for the inner product
+$h^{\otimes p}$. This is a scaling problem with $(r-1)^2$ real unknowns and
+$e^2$ real equations; the count is not negative when $r-1\ge e$, but no
+existence theorem was found.
+
 \section{What is open}
 
 \noindent\emph{Question.} Let $d\ge5$, and let $\mathcal E$ be the transfer
