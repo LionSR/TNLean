@@ -3373,6 +3373,7 @@ public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 public import TNLean.QCA.State.BlockingStateTransport
 public import TNLean.QCA.State.CompatibleLocalState
 public import TNLean.QCA.State.StateSpace
+public import TNLean.QCA.State.TranslationInvariantMarginal
 public import TNLean.QCA.SupportAlgebra.ChainPairGeometry
 public import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
 public import TNLean.QCA.SupportAlgebra.GNVWCircuit

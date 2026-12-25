@@ -1702,6 +1702,31 @@ $\mathcal A^X$ for the norm completion of their union.
     nonnegative values on adjoint squares.
 \end{proof}
 
+\begin{theorem}[Extremal marginals belong to ground states]
+    \label{thm:translation_invariant_marginals}
+    \lean{SpinChain.translationInvariantStateSpace, SpinChain.marginal, SpinChain.marginal_apply,
+        SpinChain.convex_marginal_image_translationInvariantStateSpace,
+        SpinChain.exists_hamiltonian_of_marginal_mem_extremePoints}
+    \leanok
+    \uses{def:qca_state_space_purity}
+    Let $\Lambda$ be a finite region. The marginals on $\Lambda$ of the translation-invariant states
+    form a convex set $K_\Lambda$. Let $\omega$ be a translation-invariant state whose marginal is an
+    extreme point of $K_\Lambda$, and let $K_\Lambda$ have another point. Then there is a self-adjoint
+    observable $h$ of $\Lambda$ with $\omega(h)\le\varphi(h)$ for all translation-invariant states
+    $\varphi$, and with strict inequality for one of them. So $\omega$ is a ground state of the
+    Hamiltonian $\sum_{x}\tau_x(h)$, which is not trivial \cite[Section~II]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:quasi_local_state_space_convex}
+    The marginal is linear, and the translation-invariant states form a convex set. An extreme point
+    of a convex set with another point is not in the interior relative to the affine span, so there is
+    a tangent plane at this point that does not contain the set: a real linear functional $f$ on the
+    dual of the algebra $\mathcal A_\Lambda$, minimal on $K_\Lambda$ at the marginal of $\omega$ and
+    not constant on $K_\Lambda$. The algebra has finite dimension, so
+    $f(\varphi)=\operatorname{Re}\varphi(a)$ for some $a\in\mathcal A_\Lambda$, and for a state this is
+    $\varphi(h)$ with $h=\tfrac12(a+a^*)$; the factor is irrelevant.
+\end{proof}
+
 \begin{lemma}[Pure states in finite convex decompositions]
     \label{thm:finite_pure_state_decomposition}
     \lean{SpinChain.exists_eq_of_isPureQuasiLocalState_of_finite_decomposition}
