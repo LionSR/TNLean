@@ -347,49 +347,28 @@ private theorem closingBond_psiOpen_ne_zero {q : Fin n → ℂ} {η : Fin n → 
   classical
   let : NeZero N := ⟨by omega⟩
   obtain ⟨a, ha⟩ := hS
-  let T := S.erase a
-  have hTcard : T.card + 1 = S.card := by
-    rw [Finset.card_erase_of_mem ha]; have := Finset.card_pos.mpr ⟨a, ha⟩; omega
-  have hScard : S.card ≤ n := by simpa using S.card_le_univ
-  let σ : Cfg (n + 1) N := fun x =>
-    if x.val = 0 then a.succ
-    else if hx : x.val - 1 < T.card then (T.orderEmbOfFin rfl ⟨x.val - 1, hx⟩).succ else 0
-  have hσ0 : σ ⟨0, by omega⟩ = a.succ := by simp [σ]
-  have hσL : σ ⟨N - 1, by omega⟩ = 0 := by
-    simp [σ, show N - 1 ≠ 0 by omega, show ¬ N - 1 - 1 < T.card by omega]
-  have hnd : NoDuplicateSpecies σ := fun x y hx hxy => by
-    by_cases hx0 : x.val = 0 <;> by_cases hy0 : y.val = 0
-    · exact Fin.ext (hx0.trans hy0.symm)
-    · simp only [σ, hx0, hy0, ↓reduceIte] at hxy; split_ifs at hxy with hyT
-      · have hmem : a ∈ T := by
-          rw [Fin.succ_injective n hxy]; exact Finset.orderEmbOfFin_mem T rfl _
-        exact absurd hmem (Finset.notMem_erase a S)
-      · exact absurd hxy (Fin.succ_ne_zero _)
-    · simp only [σ, hx0, hy0, ↓reduceIte] at hxy; split_ifs at hxy with hxT
-      · have hmem : a ∈ T := by
-          rw [← Fin.succ_injective n hxy]; exact Finset.orderEmbOfFin_mem T rfl _
-        exact absurd hmem (Finset.notMem_erase a S)
-      · exact absurd hxy (Fin.succ_ne_zero _).symm
-    · simp only [σ, hx0, hy0, ↓reduceIte] at hx hxy; split_ifs at hx hxy with hxT hyT
-      · have := congrArg Fin.val ((T.orderEmbOfFin rfl).injective (Fin.succ_injective n hxy))
-        exact Fin.ext (by dsimp at this; omega)
-      · exact absurd hxy (Fin.succ_ne_zero _)
-      · exact absurd rfl hx
-      · exact absurd rfl hx
-  have hset : pvbsSpeciesSet σ = S := by
-    ext i; simp only [pvbsSpeciesSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨fun ⟨x, hx⟩ => by
-        dsimp only [σ] at hx; split_ifs at hx
-        · exact Fin.succ_injective n hx ▸ ha
-        · exact Finset.erase_subset a S
-            (Fin.succ_injective n hx ▸ Finset.orderEmbOfFin_mem T rfl _)
-        · exact absurd hx (Fin.succ_ne_zero _).symm,
-      fun hi => by
-        by_cases hia : i = a
-        · exact ⟨⟨0, by omega⟩, hia ▸ hσ0⟩
-        · obtain ⟨r, hr⟩ : i ∈ Set.range (T.orderEmbOfFin rfl) := by
-            rw [Finset.range_orderEmbOfFin]; exact Finset.mem_erase.mpr ⟨hia, hi⟩
-          exact ⟨⟨r.val + 1, by omega⟩, by simp [σ, r.isLt, hr]⟩⟩
+  -- A configuration carrying `S` with species `a` at the first site and the last site vacant.
+  obtain ⟨σ, hnd, hset, hσ0, hσL⟩ : ∃ σ : Cfg (n + 1) N, NoDuplicateSpecies σ ∧
+      pvbsSpeciesSet σ = S ∧ σ ⟨0, by omega⟩ = a.succ ∧ σ ⟨N - 1, by omega⟩ = 0 := by
+    have hScard : S.card ≤ n := by simpa using S.card_le_univ
+    obtain ⟨σ₁, h₁⟩ := exists_cfg_of_speciesSet (hScard.trans hnN.le)
+    obtain ⟨x, hx⟩ := (Finset.mem_filter.mp (h₁.2.symm ▸ ha : a ∈ pvbsSpeciesSet σ₁)).2
+    have h₂ := (noDuplicateSpecies_and_pvbsSpeciesSet_comp_swap σ₁ ⟨0, by omega⟩ x S).mpr h₁
+    set σ₂ := σ₁ ∘ Equiv.swap ⟨0, by omega⟩ x
+    have h20 : σ₂ ⟨0, by omega⟩ = a.succ := by simpa [σ₂] using hx
+    obtain ⟨y, hy⟩ : ∃ y, σ₂ y = 0 := by
+      by_contra! h
+      have hinj : Function.Injective fun y => (σ₂ y).pred (h y) := fun y z hyz =>
+        h₂.1 y z (h y) (Fin.pred_inj.mp hyz)
+      have := Fintype.card_le_of_injective _ hinj
+      simp only [Fintype.card_fin] at this
+      omega
+    have hy0 : (⟨0, by omega⟩ : Fin N) ≠ y := by
+      intro h; rw [← h, h20] at hy; exact Fin.succ_ne_zero a hy
+    have h₃ := (noDuplicateSpecies_and_pvbsSpeciesSet_comp_swap σ₂ ⟨N - 1, by omega⟩ y S).mpr h₂
+    refine ⟨_, h₃.1, h₃.2, ?_, by simpa using hy⟩
+    rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne
+      (Fin.ne_of_val_ne (by dsimp; omega)) hy0, h20]
   intro hzero
   have hval := congrArg (fun u : MSpace n N => u σ) hzero
   rw [toEuclideanLin_pvbsMultiRingInteraction_term_apply q hη hN, cyclicForwardSite_last hN,
