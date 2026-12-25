@@ -214,6 +214,32 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
     gauge related.
 \end{proof}
 
+\begin{lemma}[Schur's lemma for irreducible tensors]
+    \label{lem:asym_schur_irreducible}
+    \lean{MPSTensor.eq_zero_or_isGaugeRelated_of_intertwines_of_isIrreducibleAction,
+        MPSTensor.eq_zero_of_intertwines_of_not_isGaugeRelated,
+        MPSTensor.exists_eq_smul_of_intertwines}
+    \leanok
+    \uses{def:irreducible_action,def:asym_gauge_related}
+    Let $C$ be an irreducible tensor and let $XC^i=C'^iX$ for every physical index $i$.
+    \begin{enumerate}
+        \item If $C'$ is irreducible too, then $X=0$, or $X$ is invertible and $C$ and $C'$ are
+              gauge related. In particular $X=0$ if they are not gauge related.
+        \item If an invertible $X_0$ satisfies $X_0C^i=C'^iX_0$ for every $i$, then $X=cX_0$ for a
+              scalar $c$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The kernel of $X$ is invariant under every $C^i$ and its range under every $C'^i$. By
+    irreducibility, if $X\neq0$ then the kernel is zero and the range is the whole space, so $X$ is
+    invertible and is a gauge. For the second statement, $X_0^{-1}X$ commutes with every $C^i$.
+    If $C$ has positive bond dimension, let $c$ be an eigenvalue of $X_0^{-1}X$; then
+    $X_0^{-1}X-c\Id$ commutes with every $C^i$ and is not invertible, so it is zero by the first
+    statement.
+\end{proof}
+
 \begin{lemma}[Uniqueness of split compressions up to multiplicity gauge]
     \label{thm:asym_zipper_uniqueness}
     \lean{MPSTensor.ZipperDecomposition.V_mul_W_eq_multiplicityGauge_smul,

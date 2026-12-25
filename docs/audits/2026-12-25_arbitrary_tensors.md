@@ -20,3 +20,32 @@ Declarations that repeated a stronger result were removed:
 `MPSTensor.forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt` assumed that both
 families of factors are nonempty. It now assumes only that both or neither are, and the
 theorem for eventually proportional states is its corollary.
+
+## Compression and word modules
+
+A second pass covered the declarations of `Arbitrary`, `Compression` and `WordModule` that no
+Lean file, blueprint entry or document mentioned. The conclusions among them now have
+blueprint entries: Schur's lemma for irreducible tensors, `W_b V_{b'} = 0` for distinct slots,
+the ranges of split compressions with repeated blocks, traces along an invariant flag, the
+finite tests for equal states and for a reduction pair, and weighted block sums with equal
+states. The remaining ones were steps or restatements without a caller and were removed:
+
+| Removed | Use instead |
+|---|---|
+| `MPSTensor.sameMPV₂Pos_smul_iff` | the definition of `SameMPV₂Pos` with `MPSTensor.mpv_smul` |
+| `MPSTensor.trace_evalWord_moduleTensor` | `MPSTensor.nonempty_linearEquiv_wordModule_moduleTensor` with `traceWord_congr` and `traceWord_wordModule` |
+| `MPSTensor.traceChar_wordModule_ofWord` | `MPSTensor.traceWord_wordModule`, the same statement |
+| `MPSTensor.oneSlotPos` | the `Sum.elim` expression it abbreviated |
+| `MPSTensor.MultiBlockCompression.conjMatrix_evalWord_eq_zero_of_lt` | `Matrix.blockTriangular_evalWord` with `evalWord_conjMatrix` |
+| `Matrix.transpose_ofUnits` | none needed; the examples pass `Matrix.transposeUnits` directly to `MultiBlockCompression.ofUnits` |
+| `MPSTensor.MultiBlockCompression.ofReindexPhysical` | the fields of the datum, evaluated at the relabelled letter |
+| `MPSTensor.MultiBlockCompression.ofTargetEq_z` | `rfl` |
+| `MPSTensor.blockEntry_eq_submatrix` | the definition of `blockEntry` |
+| `MPSTensor.MultiBlockCompression.exists_blockEntry_eq_smul_of_intertwines` | `MPSTensor.exists_eq_smul_of_intertwines` applied to `MultiBlockCompression.blockEntry_intertwines` |
+| `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_mem_gaugeClass_of_notMem`, `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_notMem_gaugeClass_of_mem` | `MPSTensor.MultiBlockCompression.blockEntry_eq_zero_of_not_isGaugeRelated` with `MPSTensor.mem_gaugeClass` |
+| `MPSTensor.MultiBlockCompression.matching_inl_iff` | `MPSTensor.MultiBlockCompression.isLeft_slotMatching_iff` |
+
+The theorem on weighted block sums no longer needs equal bond dimensions
+(`MPSTensor.isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos`). It gives the fundamental theorem
+without blocking and the equal case in canonical form in the wording of arXiv:2011.12127, lines
+1911–1918 and 1896–1900.
