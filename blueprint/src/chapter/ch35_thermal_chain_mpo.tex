@@ -1,0 +1,73 @@
+\section{Matrix product operators for Gibbs states of chains}
+\label{sec:thermal_chain_mpo}
+
+On a chain with interactions of bounded range the Gibbs state is close, at
+every temperature, to an ordered product of operators on intervals of
+logarithmic length; this is proved in the companion
+volume~\cite[``The Gibbs state of a chain as an ordered
+product'']{QICLean2026Blueprint}. The product is a matrix product operator
+whose bond dimension is polynomial in the length of the chain and the inverse
+error. Hastings~\cite{Hastings2006Solving} approximates thermal states by
+matrix product operators; the statements and proofs of this section are for
+chains and are not taken from there.
+
+\begin{lemma}[Cut ranks of an ordered product]
+    \label{lem:ordered_product_cut_rank}
+    \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_ordered_prod_le}
+    \leanok
+    Let $R\geq1$ and $w\geq0$ be integers, and let $V_j$, $j\geq0$, be
+    operators on a chain of local dimension $q\geq1$ such that $V_j$ is
+    supported on the sites of the chain in $[jR,jR+w)$. For every $n$, the
+    operator Schmidt rank of $V_0V_1\cdots V_{n-1}$ across every cut of the
+    chain is at most $q^{2w}$.
+\end{lemma}
+\begin{proof}\leanok
+    Cut the chain before the site $k$. In the order of the product come first
+    the factors with $jR+w\leq k$, which act on the left of the cut, then
+    those with $jR<k<jR+w$, and last those with $jR\geq k$, which act on
+    the right of the cut. The products of the first and of the last factors
+    have operator Schmidt rank at most $1$. The product of the middle factors
+    is supported on an interval of $2w$ sites, on one side of the cut at most
+    $w$ of them, so its operator Schmidt rank is at most $q^{2w}$. The rank of
+    a product is at most the product of the ranks.
+\end{proof}
+
+\begin{theorem}[Matrix product operators for Gibbs states of chains]
+    \label{thm:thermal_chain_mpo}
+    \lean{TNLean.MPS.AreaLaw.exists_gibbsState_mpo}
+    \leanok
+    \uses{def:trace_chain_operator}
+    For all $\beta\in\R$, $J\geq0$, integers $R\geq0$ and $q\geq1$ there is
+    a constant $K\geq0$ with the following property. Let an interaction on a
+    chain of $L\geq1$ sites of dimension $q$ have Hermitian terms of range
+    $R$ whose norms, at every site, sum to at most $J$, let $\rho$ be its
+    Gibbs state at inverse temperature $\beta$, and let
+    $0<\varepsilon\leq1$. There are an integer
+    \begin{align}
+        D\leq(L/\varepsilon)^K
+        \notag
+    \end{align}
+    and site-dependent operator tensors of bond dimension $D$ whose
+    contraction $\sigma$ satisfies $\sigma=(1+E)\rho$ with
+    $\|E\|\leq\varepsilon$. In particular $\|\sigma-\rho\|_1\leq\varepsilon$.
+    The operator $\sigma$ need not be Hermitian.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:ordered_product_cut_rank, thm:operator_chain_from_all_cut_ranks,
+        lem:operator_mpo_open_bond_and_operations}
+    By~\cite[``The Gibbs state of a chain as an ordered
+    product'']{QICLean2026Blueprint} there are $C>0$, depending only on
+    $\beta$, $J$ and $R$, an integer $w\leq C(1+\log(L/\varepsilon))$ and
+    operators $V_0,\dots,V_{L-1}$, with $V_j$ supported on the sites in
+    $[jR',jR'+w)$, $R'=\max(R,1)$, such that
+    $V_0\cdots V_{L-1}=(1+E)\rho$ with $\|E\|\leq\varepsilon$ and the
+    trace-norm error is at most $\varepsilon$. For $L=1$ there is no internal
+    cut and the bond dimension $1$ suffices. For $L\geq2$ one has
+    $\log(L/\varepsilon)\geq\frac12$, hence $w\leq3C\log(L/\varepsilon)$, and
+    by Lemma~\ref{lem:ordered_product_cut_rank} every cut rank is at most
+    \begin{align}
+        q^{2w}\leq(L/\varepsilon)^{6C\log q}.
+        \notag
+    \end{align}
+    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} gives the tensors.
+\end{proof}

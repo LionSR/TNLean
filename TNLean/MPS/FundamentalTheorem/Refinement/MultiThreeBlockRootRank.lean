@@ -13,19 +13,13 @@ import Mathlib.RingTheory.PiTensorProduct
 import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
-# Single-block `(d - 1, 1)`-compressed expansion and projection invariance
+# Invertible squares of `(d - 1, 1)`-compressed spaces and projection invariance
 
-Contains the single-block `(d - 1, 1)`-compressed expansion (`d ≥ 3`),
-subspace rank-nullity (`Submodule.finrank_map_add_finrank_inf_ker`), and projection invariance
-(`Channel.lower_eq_zero_of_proj_invariant`) feeding `QuarticWordExpansion` and `QuarticRootRank`
-for de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818.
-Multi-block lifting and faithful channel bounds for block dimensions `≤ 4` (including `≤ 3`) are
-established in `QuarticRootRank`.
-
-**Scope restriction (single-block `(d - 1, 1)`-compressed subspaces):** Proves square
-invertibility (`Matrix.exists_isUnit_mem_sq_of_compressed_pred_one`) and step-two subspace-product
-expansion (`Matrix.finrank_le_finrank_mul_add_mul_of_compressed_pred_one`) for irreducible
-`(d - 1, 1)`-compressed matrix subspaces (`d ≥ 3`); see
+Contains subspace rank-nullity (`Submodule.finrank_map_add_finrank_inf_ker`), an invertible element
+in the square of an irreducible `(d - 1, 1)`-compressed matrix subspace with `d ≥ 3`
+(`Matrix.exists_isUnit_mem_sq_of_compressed_pred_one`), and projection invariance
+(`Channel.lower_eq_zero_of_proj_invariant`), used for
+de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
@@ -75,12 +69,6 @@ private def conjAlgEquiv {n : ℕ} (u : (Mat n)ˣ) : Mat n ≃ₐ[ℂ] Mat n :=
     fun _ _ => by simp [mul_add, add_mul]⟩, fun _ _ => by simp⟩,
     fun M => u * M * ↑u⁻¹, fun _ => by simp [mul_assoc],
     fun _ => by simp [mul_assoc]⟩ (fun _ _ => by simp [mul_assoc])
-
-private theorem compressed_mul_tl {m : ℕ} {X Y : Mat (m + 1)}
-    (hX : ∀ i j : Fin m, X i.castSucc j.castSucc = 0)
-    (hY : ∀ i j : Fin m, Y i.castSucc j.castSucc = 0) (i j : Fin m) :
-    (X * Y) i.castSucc j.castSucc = uLin X i * vLin Y j := by
-  rw [Matrix.mul_apply, Fin.sum_univ_castSucc]; simp [hX, hY, uLin_apply, vLin_apply]
 
 private theorem compressed_std_u_v_surj {m : ℕ} (hm : 1 ≤ m)
     {S₀ : Submodule ℂ (Mat (m + 1))} (hIrr : IsIrrSub S₀) (hBlk : IsBlkZero S₀) :
@@ -283,123 +271,6 @@ private theorem compressed_std_exists_isUnit_mem_sq {m : ℕ} (hm : 2 ≤ m)
     one_ne_zero (by rwa [hp0, zero_mul, add_zero] at e00)
   rw [hq1, mul_zero, add_zero] at e11; exact one_ne_zero e11
 
-private theorem compressed_std_finrank_le_mul_add_mul {m : ℕ} (hm : 2 ≤ m)
-    {S₀ : Submodule ℂ (Mat (m + 1))} (hIrr : IsIrrSub S₀) (hBlk : IsBlkZero S₀)
-    {K : Submodule ℂ (Mat (m + 1))} (hKS : K ≤ S₀) :
-    finrank ℂ K ≤ finrank ℂ (S₀ * K + K * S₀ : Submodule ℂ (Mat (m + 1))) := by
-  obtain ⟨hUtop, hVtop⟩ := compressed_std_u_v_surj (by omega) hIrr hBlk
-  set T : Submodule ℂ (Mat (m + 1)) := S₀ * K + K * S₀
-  set UK := K.map uLin; set VK := K.map vLin; set ru := finrank ℂ UK; set rv := finrank ℂ VK
-  set K00 : Submodule ℂ (Mat (m + 1)) := K ⊓ ker uLin ⊓ ker vLin; set rc := finrank ℂ K00
-  have hru_le : ru ≤ m := by simpa [Module.finrank_fin_fun] using Submodule.finrank_le UK
-  have hrv_le : rv ≤ m := by simpa [Module.finrank_fin_fun] using Submodule.finrank_le VK
-  let cK : K00 →ₗ[ℂ] ℂ :=
-    ⟨⟨fun M => M.val (Fin.last m) (Fin.last m), fun _ _ => rfl⟩, fun _ _ => rfl⟩
-  have hcKinj : Function.Injective cK := fun X Y hEq => Subtype.ext <| ext fun r c => by
-    refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c
-    exacts [hEq,
-      (congrFun (mem_ker.mp X.property.2) j).trans (congrFun (mem_ker.mp Y.property.2) j).symm,
-      (congrFun (mem_ker.mp X.property.1.2) i).trans (congrFun (mem_ker.mp Y.property.1.2) i).symm,
-      (hBlk X.val (hKS X.property.1.1) i j).trans (hBlk Y.val (hKS Y.property.1.1) i j).symm]
-  have hrc_le : rc ≤ 1 := by simpa [rc] using LinearMap.finrank_le_finrank_of_injective hcKinj
-  have hK_le : finrank ℂ K ≤ ru + rv + rc := by
-    have h1 := Submodule.finrank_map_add_finrank_inf_ker uLin K; change ru + _ = _ at h1
-    have h2 := Submodule.finrank_map_add_finrank_inf_ker vLin (K ⊓ ker uLin)
-    change _ + rc = _ at h2
-    have : finrank ℂ ((K ⊓ ker uLin).map vLin) ≤ rv :=
-      finrank_mono (Submodule.map_mono inf_le_left)
-    omega
-  let πTL : Mat (m + 1) →ₗ[ℂ] Mat m :=
-    ⟨⟨fun Z i j => Z i.castSucc j.castSucc, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-  let P : Submodule ℂ (Mat m) := ⟨⟨⟨{M | ∀ j, (fun i => M i j) ∈ UK}, fun a b j =>
-    UK.add_mem (a j) (b j)⟩, fun _ => UK.zero_mem⟩, fun c _ a j => UK.smul_mem c (a j)⟩
-  let Q : Submodule ℂ (Mat m) := ⟨⟨⟨{M | ∀ i, (fun j => M i j) ∈ VK}, fun a b i =>
-    VK.add_mem (a i) (b i)⟩, fun _ => VK.zero_mem⟩, fun c _ a i => VK.smul_mem c (a i)⟩
-  have hP_le : P ≤ T.map πTL := fun M hM => by
-    choose Y hYK hYu using fun j => mem_map.mp (hM j)
-    choose X hXS hXv using fun j : Fin m =>
-      mem_map.mp (hVtop ▸ Submodule.mem_top : Pi.single j (1 : ℂ) ∈ S₀.map vLin)
-    refine ⟨∑ j, Y j * X j, Submodule.sum_mem _ fun j _ =>
-      mem_sup_right (mul_mem_mul (hYK j) (hXS j)), ext fun i k => ?_⟩
-    change (∑ j, Y j * X j) i.castSucc k.castSucc = M i k
-    simp only [Matrix.sum_apply, compressed_mul_tl (hBlk _ (hKS (hYK _))) (hBlk _ (hXS _)), hXv,
-      Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-    exact congrFun (hYu k) i
-  have hQ_le : Q ≤ T.map πTL := fun M hM => by
-    choose Y hYK hYv using fun i => mem_map.mp (hM i)
-    choose X hXS hXu using fun i : Fin m =>
-      mem_map.mp (hUtop ▸ Submodule.mem_top : Pi.single i (1 : ℂ) ∈ S₀.map uLin)
-    refine ⟨∑ i, X i * Y i, Submodule.sum_mem _ fun i _ =>
-      mem_sup_left (mul_mem_mul (hXS i) (hYK i)), ext fun a b => ?_⟩
-    change (∑ i, X i * Y i) a.castSucc b.castSucc = M a b
-    simp only [Matrix.sum_apply, compressed_mul_tl (hBlk _ (hXS _)) (hBlk _ (hKS (hYK _))), hXu,
-      Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-    exact congrFun (hYv a) b
-  have hP_dim : finrank ℂ P = m * ru := by
-    rw [(⟨⟨⟨fun M j => ⟨fun i => M.val i j, M.property j⟩, fun _ _ => rfl⟩,
-        fun _ _ => rfl⟩,
-      fun f => ⟨fun i j => (f j).val i, fun j => (f j).property⟩, fun _ => rfl,
-      fun _ => rfl⟩ :
-        P ≃ₗ[ℂ] (Fin m → UK)).finrank_eq, Module.finrank_pi_fintype]; simp [ru]
-  have hQ_dim : finrank ℂ Q = m * rv := by
-    rw [(⟨⟨⟨fun M i => ⟨fun j => M.val i j, M.property i⟩, fun _ _ => rfl⟩,
-        fun _ _ => rfl⟩,
-      fun f => ⟨fun i j => (f i).val j, fun i => (f i).property⟩, fun _ => rfl,
-      fun _ => rfl⟩ :
-        Q ≃ₗ[ℂ] (Fin m → VK)).finrank_eq, Module.finrank_pi_fintype]; simp [rv]
-  have hPQ_inf : finrank ℂ (P ⊓ Q : Submodule ℂ (Mat m)) ≤ ru * rv := by
-    let bU := Module.finBasisOfFinrankEq ℂ UK rfl
-    obtain ⟨πU, hπU⟩ := UK.subtype.exists_leftInverse_of_injective
-      (LinearMap.ker_eq_bot.mpr Subtype.val_injective)
-    let f := bU.repr.toLinearMap.comp πU
-    have hra (M : ↥(P ⊓ Q : Submodule ℂ (Mat m))) (a : Fin ru) :
-        (fun j => f (fun i => M.val i j) a) ∈ VK := by
-      rw [show (fun j => f (fun i => M.val i j) a) =
-          ∑ i : Fin m, (f (Pi.single i 1) a) • (fun j => M.val i j) from funext fun j => by
-        conv_lhs => rw [show (fun i => M.val i j) = ∑ i, M.val i j • Pi.single i (1 : ℂ) from
-          funext fun r => by simp [Finset.sum_apply, Pi.single_apply]]
-        rw [map_sum]; simp [Finset.sum_apply, mul_comm]]
-      exact Submodule.sum_mem _ fun i _ => VK.smul_mem _ (M.property.2 i)
-    let Ψ : ↥(P ⊓ Q : Submodule ℂ (Mat m)) →ₗ[ℂ] (Fin ru → VK) :=
-      ⟨⟨fun M a => ⟨fun j => f (fun i => M.val i j) a, hra M a⟩, fun _ _ => funext fun a =>
-        Subtype.ext <| funext fun _ => congrArg (· a) (f.map_add _ _)⟩,
-      fun c _ => funext fun a => Subtype.ext <| funext fun _ => congrArg (· a) (f.map_smul c _)⟩
-    have hπ (Z : ↥(P ⊓ Q : Submodule ℂ (Mat m))) (j) :
-        πU (fun r => Z.val r j) = ⟨fun r => Z.val r j, Z.property.1 j⟩ :=
-      congrArg (fun g : UK →ₗ[ℂ] UK => g ⟨fun r => Z.val r j, Z.property.1 j⟩) hπU
-    exact (LinearMap.finrank_le_finrank_of_injective (f := Ψ) fun M N hEq => Subtype.ext <|
-      ext fun i j => congrFun (congrArg Subtype.val (hπ M j ▸ hπ N j ▸ bU.repr.injective
-        (Finsupp.ext fun a => congrFun (congrArg Subtype.val (congrFun hEq a)) j))) i).trans
-      (by rw [Module.finrank_pi_fintype]; simp [rv])
-  have hRange_ge : ru + rv ≤ finrank ℂ (T.map πTL) := by
-    have hsup := Submodule.finrank_sup_add_finrank_inf_eq P Q
-    have := finrank_mono (sup_le hP_le hQ_le); rw [hP_dim, hQ_dim] at hsup
-    have : ru + rv + ru * rv ≤ m * ru + m * rv := by nlinarith only [hm, hru_le, hrv_le]
-    omega
-  have hrnT := Submodule.finrank_map_add_finrank_inf_ker πTL T
-  by_cases hrc0 : rc = 0
-  · omega
-  · have hKerPos : 1 ≤ finrank ℂ (T ⊓ ker πTL : Submodule ℂ (Mat (m + 1))) := by
-      obtain ⟨E, hE, hEne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := K00)
-        fun hbot => hrc0 (by simp [rc, hbot])
-      let i0 : Fin m := ⟨0, by omega⟩
-      obtain ⟨X, hXS, hXu⟩ := mem_map.mp
-        (hUtop ▸ Submodule.mem_top : Pi.single i0 (1 : ℂ) ∈ S₀.map uLin)
-      have hZmem : X * E ∈ T ⊓ ker πTL :=
-        ⟨mem_sup_left (mul_mem_mul hXS hE.1.1), mem_ker.mpr <| ext fun i j => by
-          change (X * E) i.castSucc j.castSucc = 0
-          rw [compressed_mul_tl (hBlk X hXS) (hBlk E (hKS hE.1.1)),
-            show vLin E j = 0 from congrFun (mem_ker.mp hE.2) j, mul_zero]⟩
-      refine Nat.pos_of_ne_zero fun h0 => hEne <| congrArg Subtype.val <|
-        hcKinj (a₁ := ⟨E, hE⟩) (a₂ := 0) <| by
-          have h0' : X * E = 0 :=
-            (Submodule.mem_bot (R := ℂ)).mp (Submodule.finrank_eq_zero.mp h0 ▸ hZmem)
-          have h1 : (X * E) i0.castSucc (Fin.last m) = 0 := congrFun (congrFun h0' i0.castSucc) _
-          rw [Matrix.mul_apply, Fin.sum_univ_castSucc] at h1; change E (Fin.last m) (Fin.last m) = 0
-          simpa [hBlk X hXS, show X i0.castSucc (Fin.last m) = 1 from
-            (congrFun hXu i0).trans (Pi.single_eq_same _ _)] using h1
-    omega
-
 private theorem compressed_similarity_std {m : ℕ} (hm : 2 ≤ m) {S : Submodule ℂ (Mat (m + 1))}
     (hIrr : IsIrrSub S) (V W : Submodule ℂ (Vec (m + 1))) (hV : finrank ℂ V = m)
     (hW : finrank ℂ W = 1) (hComp : ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W) :
@@ -474,25 +345,6 @@ theorem exists_isUnit_mem_sq_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
   obtain ⟨G, hG, hGu⟩ := compressed_std_exists_isUnit_mem_sq (by omega) hS₀Irr hBlk
   obtain ⟨G₀, hG₀, rfl⟩ := mem_map.mp ((Submodule.map_mul S S c.toAlgHom).symm ▸ hG)
   exact ⟨G₀, hG₀, by simpa using hGu.map c.symm.toRingHom⟩
-
-/-- **Subspace-product expansion for irreducible `(d - 1, 1)`-compressed subspaces (`d ≥ 3`).**
-Source: arXiv:1708.00029, Thm. 4.1. -/
-theorem finrank_le_finrank_mul_add_mul_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
-    (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
-    (hIrr : ∀ U : Submodule ℂ (Fin d → ℂ),
-      (∀ M ∈ S, ∀ v ∈ U, M *ᵥ v ∈ U) → U = ⊥ ∨ U = ⊤)
-    (V W : Submodule ℂ (Fin d → ℂ)) (hV : finrank ℂ V = d - 1) (hW : finrank ℂ W = 1)
-    (hComp : ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W)
-    {K : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hKS : K ≤ S) :
-    finrank ℂ K ≤ finrank ℂ (S * K + K * S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
-  obtain ⟨c, hS₀Irr, hBlk⟩ := compressed_similarity_std (by omega) hIrr V W hV hW hComp
-  rw [(Submodule.equivMapOfInjective c.toAlgHom.toLinearMap c.injective K).finrank_eq,
-    (Submodule.equivMapOfInjective c.toAlgHom.toLinearMap c.injective (S * K + K * S)).finrank_eq,
-    show (S * K + K * S).map c.toAlgHom.toLinearMap = _ by
-      rw [Submodule.add_eq_sup, Submodule.map_sup, Submodule.map_mul, Submodule.map_mul,
-        ← Submodule.add_eq_sup]]
-  exact compressed_std_finrank_le_mul_add_mul (by omega) hS₀Irr hBlk (Submodule.map_mono hKS)
 
 end Matrix
 end SingleBlockExpansion
