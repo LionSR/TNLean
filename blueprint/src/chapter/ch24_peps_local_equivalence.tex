@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{\widehat A,\widehat B}{state, gray, wide=2}
+    \tndeclare{U}{gate, red}
+\end{tntensors}
+
 \begin{definition}[Normalized pure-state coefficient matrix]%
     \label{def:peps_normalized_pure_cut_matrix}
     \lean{TNLean.PEPS.normalizedPureCutMatrix}
@@ -26,11 +31,13 @@
         \label{eq:peps_pure_cut_reduced}
     \end{align}
     If the reduced densities on $R$ agree, there exists a unitary $U$
-    on $\mathcal H_S$ such that $\widehat B=\widehat A U^{\mathsf T}$.
-    Thus, in the finite-dimensional step of
+    on $\mathcal H_S$ such that $\widehat B=\widehat A U^{\mathsf T}$, that is, for the pure states
+    \begin{tnmath}
+        \[ \tn{ \widehat B : up_1=R, up_2=S & } = \tn[up={R,S}]{ | & U \\ \widehat A & }\,. \]
+    \end{tnmath}
+    This is the finite-dimensional step of
     \cite[Theorem~6.7 and Corollary~6.8]{Schuch2010PEPS} (local source
-    lines 1995--2025), the corresponding pure states differ by the unitary $U$
-    on $S$.
+    lines 1995--2025).
 \end{lemma}
 
 \begin{proof}\leanok
