@@ -295,7 +295,7 @@ theorem exists_common_blocking_all_primitive_of_TP_irr
     intro k
     have : NeZero (dim k) := ⟨Nat.ne_of_gt (hDim k)⟩
     exact exists_block_isPrimitive_of_TP_of_isIrreducibleFamily
-      (blocks k) (hTP k) (hIrr k) (hDim k)
+      (blocks k) (hTP k) (hIrr k)
   exact exists_common_blocking_all_primitive blocks hDim hPer
 
 end CommonPeriod
