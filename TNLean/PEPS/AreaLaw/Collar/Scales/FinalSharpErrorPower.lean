@@ -166,49 +166,4 @@ theorem finalSharp_error_le_of_finalSharpErrorThreshold_le
       (by norm_num [Exponents.amplificationEpsilon] :
         (62497 / 62500 : ℝ) ≤ 1 - (Exponents.amplificationEpsilon : ℝ))) hC.le
 
-/-- The exact source trace-distance budget may be used directly, with the explicit coefficient
-`finalSharpErrorConstant Ce √(2 / g) (Cvol log q) (log q)` at every `n` from the explicit
-threshold `finalSharpErrorThreshold C₀ CB` on. The fixed local dimension and target-volume
-constant enter only the coefficient; the far subsystem's dimension never appears.
-Source: `08-scanner.tex`, lines 839--942. -/
-theorem finalSharp_source_error_le_of_finalSharpErrorThreshold_le
-    (q : ℕ) (hq : 1 ≤ q) (Ce C₀ CB g Cvol : ℝ)
-    (hCe : 0 ≤ Ce) (hC₀ : 0 ≤ C₀) (hCB : 0 ≤ CB)
-    (hg : 0 < g) (hCvol : 0 ≤ Cvol) {n : ℕ}
-    (hn : finalSharpErrorThreshold C₀ CB ≤ n) :
-      let L := Nat.floor ((n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ)))
-      let m := Nat.floor ((n : ℝ) ^ (Exponents.scannerMu : ℝ))
-      let K := L / (8 * m)
-      let D := Nat.ceil ((n : ℝ) ^ (Exponents.scannerKappa : ℝ))
-      let W := (n : ℝ) ^ (Exponents.scannerOmega : ℝ)
-      let a := W / (K : ℝ)
-      1 ≤ K ∧ 0 < a ∧
-        0 < (n : ℝ) ^ (-(1 / 4000 : ℝ)) ∧
-        (n : ℝ) ^ (-(1 / 4000 : ℝ)) ≤ 1 / 2 ∧
-      ∀ B St Bsh z t dlog : ℝ,
-        0 < z → z ≤ 1 → 1 - (n : ℝ) ^ (-100 : ℝ) ≤ z →
-        St ≤ Ce * (n : ℝ) ^ (1 + (Exponents.boxError : ℝ)) +
-          (n : ℝ) ^ (-247 : ℝ) →
-        Bsh ≤ Ce * ((n : ℝ) * (L : ℝ) ^ (Exponents.boxError : ℝ) + n) +
-          (n : ℝ) ^ (-247 : ℝ) →
-        B ≤ CB * ((n : ℝ) * (D : ℝ) * Real.log (n : ℝ) ^ 12) →
-        t ≤ Real.sqrt (2 * min ((n : ℝ) ^ (-1000 : ℝ)) (g / 4) / g) →
-        dlog ≤ 1 + (Cvol * Real.log q) * (n : ℝ) ^ 2 →
-        finalSharpError n a C₀ B St Bsh z (Real.log q) t dlog ≤
-          finalSharpErrorConstant Ce (Real.sqrt (2 / g)) (Cvol * Real.log q) (Real.log q) *
-            (n : ℝ) ^ (62497 / 62500 : ℝ) ∧
-        finalSharpError n a C₀ B St Bsh z (Real.log q) t dlog ≤
-          finalSharpErrorConstant Ce (Real.sqrt (2 / g)) (Cvol * Real.log q) (Real.log q) *
-            (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) := by
-  have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
-  intro L m K D W a
-  obtain ⟨hK, ha, htpos, hthalf, hb⟩ :=
-    finalSharp_error_le_of_finalSharpErrorThreshold_le Ce C₀ CB (Real.sqrt (2 / g))
-      (Cvol * Real.log q) (Real.log q) hCe hC₀ hCB (Real.sqrt_nonneg _)
-      (mul_nonneg hCvol hlq) hlq hn
-  refine ⟨hK, ha, htpos, hthalf, ?_⟩
-  intro B St Bsh z t dlog hz hzupper hmass hSt hBsh hB ht hdlog
-  exact hb B St Bsh z t dlog hz hzupper hmass hSt hBsh hB
-    (finalSharp_traceDistance_power hg ht) hdlog
-
 end TNLean.PEPS.AreaLaw.Scan

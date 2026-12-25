@@ -132,6 +132,24 @@ theorem geom_sum_le_of_lt_one {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (L : ℕ) 
     inv_eq_one_div, div_le_div_iff_of_pos_right (sub_pos.mpr ha1)]
   linarith [pow_nonneg ha0 L]
 
+/-- For `b ≤ 1 ≤ a`, each term `(a b) ^ x` is at most `a ^ k * b ^ x` or `b ^ k * a ^ x`. -/
+private theorem sum_mul_pow_le {a b : ℝ} (ha : 1 < a) (hb0 : 0 ≤ b) (hb : b < 1) (k l : ℕ) :
+    ∑ x : Fin l, a ^ x.val * b ^ x.val ≤
+      a ^ k * (1 - b)⁻¹ + b ^ k * (a ^ l / (a - 1)) := by
+  have ha0 : 0 ≤ a := zero_le_one.trans ha.le
+  calc _ ≤ ∑ x : Fin l, (a ^ k * b ^ x.val + b ^ k * a ^ x.val) := Finset.sum_le_sum fun x _ => by
+        rcases le_total x.val k with h | h
+        · exact le_add_of_le_of_nonneg (mul_le_mul_of_nonneg_right
+            (pow_le_pow_right₀ ha.le h) (by positivity)) (by positivity)
+        · rw [mul_comm (a ^ x.val)]
+          exact le_add_of_nonneg_of_le (by positivity) (mul_le_mul_of_nonneg_right
+            (pow_le_pow_of_le_one hb0 hb.le h) (by positivity))
+    _ ≤ _ := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+        exact add_le_add
+          (mul_le_mul_of_nonneg_left (geom_sum_le_of_lt_one hb0 hb l) (by positivity))
+          (mul_le_mul_of_nonneg_left (geom_sum_le_of_one_lt ha l) (by positivity))
+
 /-- The pairs of configurations in which species `i` and `j` meet at some site contribute at most
 `(2 D_q P_q²) r^{2k} Z_{2k}(A) Z_{2k}(C)`. -/
 private theorem sum_mul_pvbsPartitionFn_erase_le {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 0) {k : ℕ}
@@ -145,124 +163,50 @@ private theorem sum_mul_pvbsPartitionFn_erase_le {q : Fin n → ℂ} (hq0 : ∀ 
   intro l
   have hqi1 : 1 < ‖q i‖ := hA i hi; have hqj1 : ‖q j‖ < 1 := hC j hj
   have hqi0 : 0 < ‖q i‖ := zero_lt_one.trans hqi1
-  have hqj0 : 0 < ‖q j‖ := norm_pos_iff.mpr (hq0 j)
-  have hZA : (‖q i‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l (A.erase i) ≤ pvbsPartitionFn q l A := by
-    simpa [Finset.insert_erase hi] using
-      pvbsPartitionFn_insert_ge_right (Finset.notMem_erase i A) hqi1 hk
-  have hZC : (‖q j‖ ^ 2) ^ n * pvbsPartitionFn q l (C.erase j) ≤ pvbsPartitionFn q l C := by
-    simpa [Finset.insert_erase hj] using
-      pvbsPartitionFn_insert_ge_left (Finset.notMem_erase j C) hqj1 hk
-  have hZA' : pvbsPartitionFn q l (A.erase i) ≤
-      ‖q i‖ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l * pvbsPartitionFn q l A := by
-    have hpow : (‖q i‖ ^ 2) ^ (l - n) * (‖q i‖ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l) = 1 := by
-      rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, show 2 * l = 2 * (l - n) + 2 * n by omega,
-        pow_add]; field_simp [hqi0.ne']
-    calc pvbsPartitionFn q l (A.erase i)
-        = ((‖q i‖ ^ 2) ^ (l - n) * (‖q i‖ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l)) *
-            pvbsPartitionFn q l (A.erase i) := by rw [hpow, one_mul]
-      _ = ((‖q i‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l (A.erase i)) *
-            (‖q i‖ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l) := by ring
-      _ ≤ pvbsPartitionFn q l A * (‖q i‖ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l) :=
-          mul_le_mul_of_nonneg_right hZA (by positivity)
+  have hZA := pvbsPartitionFn_le_mul_insert_right (Finset.notMem_erase i A) hqi1 hk
+  have hZC := pvbsPartitionFn_le_mul_insert_left (Finset.notMem_erase j C) (hq0 j) hqj1 hk
+  rw [Finset.insert_erase hi] at hZA
+  rw [Finset.insert_erase hj] at hZC
+  have hD := pvbsGapDenomSum_nonneg q
+  have hsum : (∑ x : Fin l, (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val) * ‖q i‖⁻¹ ^ (2 * l) ≤
+      2 * pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l := by
+    calc _ ≤ _ := mul_le_mul_of_nonneg_right (sum_mul_pow_le (one_lt_pow₀ hqi1 two_ne_zero)
+          (sq_nonneg _) (pow_lt_one₀ (norm_nonneg _) hqj1 two_ne_zero) k l) (by positivity)
+      _ = (1 - ‖q j‖ ^ 2)⁻¹ * ‖q i‖⁻¹ ^ l + (‖q i‖ ^ 2 - 1)⁻¹ * ‖q j‖ ^ l := by
+          have h1 : (‖q i‖ ^ 2) ^ l * ‖q i‖⁻¹ ^ (2 * l) = 1 := by
+            rw [← pow_mul, ← mul_pow, mul_inv_cancel₀ hqi0.ne', one_pow]
+          have h2 : (‖q i‖ ^ 2) ^ k * ‖q i‖⁻¹ ^ (2 * l) = ‖q i‖⁻¹ ^ l := by
+            rw [← pow_mul, two_mul l, pow_add, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ hqi0.ne',
+              one_pow, one_mul]
+          rw [← h2, show ‖q j‖ ^ l = (‖q j‖ ^ 2) ^ k from pow_mul _ 2 k]
+          linear_combination (‖q j‖ ^ 2) ^ k * (‖q i‖ ^ 2 - 1)⁻¹ * h1
+      _ ≤ pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l +
+            pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l :=
+          add_le_add (mul_le_mul (inv_one_sub_le_pvbsGapDenomSum q hqj1)
+              (pow_le_pow_left₀ (by positivity) (norm_inv_le_pvbsMultiDecayRate q hqi1) l)
+              (by positivity) hD)
+            (mul_le_mul (inv_sub_one_le_pvbsGapDenomSum q hqi1)
+              (pow_le_pow_left₀ (norm_nonneg _) (norm_le_pvbsMultiDecayRate q hqj1) l)
+              (by positivity) hD)
       _ = _ := by ring
-  have hZC' : pvbsPartitionFn q l (C.erase j) ≤ ‖q j‖⁻¹ ^ (2 * n) * pvbsPartitionFn q l C := by
-    have hpow : (‖q j‖ ^ 2) ^ n * ‖q j‖⁻¹ ^ (2 * n) = 1 := by
-      rw [← pow_mul, inv_pow]; field_simp [hqj0.ne']
-    calc pvbsPartitionFn q l (C.erase j)
-        = ((‖q j‖ ^ 2) ^ n * ‖q j‖⁻¹ ^ (2 * n)) * pvbsPartitionFn q l (C.erase j) := by
-          rw [hpow, one_mul]
-      _ = ((‖q j‖ ^ 2) ^ n * pvbsPartitionFn q l (C.erase j)) * ‖q j‖⁻¹ ^ (2 * n) := by ring
-      _ ≤ pvbsPartitionFn q l C * ‖q j‖⁻¹ ^ (2 * n) :=
-          mul_le_mul_of_nonneg_right hZC (by positivity)
-      _ = _ := by ring
-  have hsum_split : (∑ x : Fin l, (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val) ≤
-      (‖q i‖ ^ 2) ^ k * (1 - ‖q j‖ ^ 2)⁻¹ +
-        (‖q j‖ ^ 2) ^ k * ((‖q i‖ ^ 2) ^ l / (‖q i‖ ^ 2 - 1)) := by
-    rw [← Finset.sum_filter_add_sum_filter_not univ (fun x : Fin l => x.val < k)]
-    refine add_le_add ?_ ?_
-    · calc ∑ x ∈ univ.filter (fun x : Fin l => x.val < k),
-            (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val
-          ≤ ∑ x ∈ univ.filter (fun x : Fin l => x.val < k),
-              (‖q i‖ ^ 2) ^ k * (‖q j‖ ^ 2) ^ x.val := Finset.sum_le_sum fun x hx =>
-            mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by nlinarith)
-              (Finset.mem_filter.mp hx).2.le) (by positivity)
-        _ = (‖q i‖ ^ 2) ^ k * ∑ x ∈ univ.filter (fun x : Fin l => x.val < k),
-              (‖q j‖ ^ 2) ^ x.val := (Finset.mul_sum _ _ _).symm
-        _ ≤ (‖q i‖ ^ 2) ^ k * ∑ x : Fin l, (‖q j‖ ^ 2) ^ x.val :=
-            mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
-              (Finset.filter_subset _ _) fun _ _ _ => by positivity) (by positivity)
-        _ ≤ (‖q i‖ ^ 2) ^ k * (1 - ‖q j‖ ^ 2)⁻¹ :=
-            mul_le_mul_of_nonneg_left (geom_sum_le_of_lt_one (sq_nonneg _) (by nlinarith) l)
-              (by positivity)
-    · calc ∑ x ∈ univ.filter (fun x : Fin l => ¬ x.val < k),
-            (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val
-          ≤ ∑ x ∈ univ.filter (fun x : Fin l => ¬ x.val < k),
-              (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ k := Finset.sum_le_sum fun x hx =>
-            mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (sq_nonneg _) (by nlinarith)
-              (not_lt.mp (Finset.mem_filter.mp hx).2)) (by positivity)
-        _ = (‖q j‖ ^ 2) ^ k * ∑ x ∈ univ.filter (fun x : Fin l => ¬ x.val < k),
-              (‖q i‖ ^ 2) ^ x.val := by
-            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
-        _ ≤ (‖q j‖ ^ 2) ^ k * ∑ x : Fin l, (‖q i‖ ^ 2) ^ x.val :=
-            mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
-              (Finset.filter_subset _ _) fun _ _ _ => by positivity) (by positivity)
-        _ ≤ (‖q j‖ ^ 2) ^ k * ((‖q i‖ ^ 2) ^ l / (‖q i‖ ^ 2 - 1)) :=
-            mul_le_mul_of_nonneg_left (geom_sum_le_of_one_lt (by nlinarith) l) (by positivity)
-  have ht1 : (‖q i‖ ^ 2) ^ k * (1 - ‖q j‖ ^ 2)⁻¹ * (‖q i‖⁻¹ ^ 2) ^ l ≤
-      pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l := by
-    have hc : (‖q i‖ ^ 2) ^ k * (‖q i‖⁻¹ ^ 2) ^ l = ‖q i‖⁻¹ ^ l := by
-      rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, show l = 2 * k from rfl,
-        show 2 * (2 * k) = 2 * k + 2 * k by ring, pow_add, mul_inv, ← mul_assoc,
-        mul_inv_cancel₀ (pow_ne_zero _ hqi0.ne'), one_mul, inv_pow]
-    calc _ = (1 - ‖q j‖ ^ 2)⁻¹ * ((‖q i‖ ^ 2) ^ k * (‖q i‖⁻¹ ^ 2) ^ l) := by ring
-      _ = (1 - ‖q j‖ ^ 2)⁻¹ * ‖q i‖⁻¹ ^ l := by rw [hc]
-      _ ≤ pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l :=
-          mul_le_mul (inv_one_sub_le_pvbsGapDenomSum q hqj1)
-            (pow_le_pow_left₀ (by positivity) (norm_inv_le_pvbsMultiDecayRate q hqi1) l)
-            (by positivity) (pvbsGapDenomSum_nonneg q)
-  have ht2 : (‖q j‖ ^ 2) ^ k * ((‖q i‖ ^ 2) ^ l / (‖q i‖ ^ 2 - 1)) * (‖q i‖⁻¹ ^ 2) ^ l ≤
-      pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l := by
-    have hc : (‖q i‖ ^ 2) ^ l * (‖q i‖⁻¹ ^ 2) ^ l = 1 := by
-      rw [← mul_pow, ← mul_pow, mul_inv_cancel₀ hqi0.ne', one_pow, one_pow]
-    calc _ = (‖q i‖ ^ 2 - 1)⁻¹ * (((‖q i‖ ^ 2) ^ l * (‖q i‖⁻¹ ^ 2) ^ l) * ‖q j‖ ^ l) := by
-          rw [div_eq_mul_inv, ← pow_mul, show l = 2 * k from rfl]; ring
-      _ = (‖q i‖ ^ 2 - 1)⁻¹ * ‖q j‖ ^ l := by rw [hc, one_mul]
-      _ ≤ pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l :=
-          mul_le_mul (inv_sub_one_le_pvbsGapDenomSum q hqi1)
-            (pow_le_pow_left₀ (norm_nonneg _) (norm_le_pvbsMultiDecayRate q hqj1) l)
-            (by positivity) (pvbsGapDenomSum_nonneg q)
   have hP : ‖q i‖ ^ (2 * n) * ‖q j‖⁻¹ ^ (2 * n) ≤ pvbsBoundaryScale q ^ 2 := by
     rw [sq]
     exact mul_le_mul (norm_pow_le_pvbsBoundaryScale q i) (norm_inv_pow_le_pvbsBoundaryScale q j)
       (by positivity) (pvbsBoundaryScale_pos q).le
   have hZAnn := pvbsPartitionFn_nonneg q l A
   have hZCnn := pvbsPartitionFn_nonneg q l C
-  have h1j : 0 < 1 - ‖q j‖ ^ 2 := by nlinarith [norm_nonneg (q j)]
-  have h1i : 0 < ‖q i‖ ^ 2 - 1 := by nlinarith
-  have hZmul : pvbsPartitionFn q l (A.erase i) * pvbsPartitionFn q l (C.erase j) ≤
-      ‖q i‖ ^ (2 * n) * ‖q j‖⁻¹ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l *
-        (pvbsPartitionFn q l A * pvbsPartitionFn q l C) := by
-    calc pvbsPartitionFn q l (A.erase i) * pvbsPartitionFn q l (C.erase j)
-        ≤ (‖q i‖ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l * pvbsPartitionFn q l A) *
-            (‖q j‖⁻¹ ^ (2 * n) * pvbsPartitionFn q l C) :=
-          mul_le_mul hZA' hZC' (pvbsPartitionFn_nonneg q l _) (by positivity)
-      _ = _ := by ring
-  calc _ ≤ ((‖q i‖ ^ 2) ^ k * (1 - ‖q j‖ ^ 2)⁻¹ +
-            (‖q j‖ ^ 2) ^ k * ((‖q i‖ ^ 2) ^ l / (‖q i‖ ^ 2 - 1))) *
-          (‖q i‖ ^ (2 * n) * ‖q j‖⁻¹ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l *
-            (pvbsPartitionFn q l A * pvbsPartitionFn q l C)) :=
-        mul_le_mul hsum_split hZmul (mul_nonneg (pvbsPartitionFn_nonneg q l _)
-          (pvbsPartitionFn_nonneg q l _)) (by positivity)
-    _ = ((‖q i‖ ^ 2) ^ k * (1 - ‖q j‖ ^ 2)⁻¹ * (‖q i‖⁻¹ ^ 2) ^ l +
-            (‖q j‖ ^ 2) ^ k * ((‖q i‖ ^ 2) ^ l / (‖q i‖ ^ 2 - 1)) * (‖q i‖⁻¹ ^ 2) ^ l) *
+  calc _ ≤ (∑ x : Fin l, (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val) *
+          ((‖q i‖ ^ (2 * n) * ‖q i‖⁻¹ ^ (2 * l) * pvbsPartitionFn q l A) *
+            (‖q j‖⁻¹ ^ (2 * n) * pvbsPartitionFn q l C)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul hZA hZC (pvbsPartitionFn_nonneg q l _)
+          (by positivity)) (by positivity)
+    _ = (∑ x : Fin l, (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val) * ‖q i‖⁻¹ ^ (2 * l) *
           (‖q i‖ ^ (2 * n) * ‖q j‖⁻¹ ^ (2 * n)) *
           (pvbsPartitionFn q l A * pvbsPartitionFn q l C) := by ring
-    _ ≤ (pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l +
-            pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l) *
-          pvbsBoundaryScale q ^ 2 * (pvbsPartitionFn q l A * pvbsPartitionFn q l C) :=
-        mul_le_mul_of_nonneg_right (mul_le_mul (add_le_add ht1 ht2) hP (by positivity)
-          (by have := pvbsGapDenomSum_nonneg q; have := pvbsMultiDecayRate_nonneg q; positivity))
-          (mul_nonneg hZAnn hZCnn)
+    _ ≤ 2 * pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l * pvbsBoundaryScale q ^ 2 *
+          (pvbsPartitionFn q l A * pvbsPartitionFn q l C) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul hsum hP (by positivity)
+          (by have := pvbsMultiDecayRate_nonneg q; positivity)) (mul_nonneg hZAnn hZCnn)
     _ = _ := by ring
 
 /-- Left-right species decoupling of `Z_{2k}(A ∪ C)` for right-localized `A` and left-localized `C`:

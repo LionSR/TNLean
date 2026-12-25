@@ -64,30 +64,6 @@ attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff I
 
 namespace Matrix
 
-private lemma exists_le_finrank_eq {V : Type*} [AddCommGroup V] [Module ℂ V] [Module.Finite ℂ V]
-    {U T : Submodule ℂ V} (hUT : U ≤ T) {k : ℕ}
-    (hU : finrank ℂ U ≤ k) (hk : k ≤ finrank ℂ T) :
-    ∃ U' : Submodule ℂ V, U ≤ U' ∧ U' ≤ T ∧ finrank ℂ U' = k := by
-  obtain ⟨m, hm⟩ : ∃ m, k - finrank ℂ U = m := ⟨k - finrank ℂ U, rfl⟩
-  induction m generalizing U with
-  | zero => exact ⟨U, le_rfl, hUT, by omega⟩
-  | succ m ih =>
-      have hlt : finrank ℂ U < finrank ℂ T := by omega
-      obtain ⟨x, hxT, hxU⟩ : ∃ x ∈ T, x ∉ U := by
-        by_contra h; push Not at h
-        have hEq : U = T := le_antisymm hUT h; rw [hEq] at hlt; exact lt_irrefl _ hlt
-      have hx0 : x ≠ 0 := fun h0 => hxU (h0 ▸ U.zero_mem)
-      have hInf : U ⊓ ℂ ∙ x = ⊥ := eq_bot_iff.mpr fun y ⟨hyU, hyx⟩ => by
-        obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hyx
-        by_cases hc : c = 0; · simp [hc]
-        · exfalso; exact hxU (by simpa [hc] using U.smul_mem c⁻¹ hyU)
-      have hDim1 : finrank ℂ (U ⊔ ℂ ∙ x : Submodule ℂ V) = finrank ℂ U + 1 := by
-        have h := Submodule.finrank_sup_add_finrank_inf_eq U (ℂ ∙ x)
-        rw [hInf, finrank_bot, add_zero, finrank_span_singleton hx0] at h; exact h
-      obtain ⟨U', hU₁U', hU'T, hU'k⟩ := ih (sup_le hUT (Submodule.span_le.mpr
-        (Set.singleton_subset_iff.mpr hxT))) (by omega) (by omega)
-      exact ⟨U', le_sup_left.trans hU₁U', hU'T, hU'k⟩
-
 /-- In the minimal counterexample of `five_le_finrank_pow_of_irreducible`, left multiplication by
 `C₀` maps `S` onto a line. -/
 private lemma finrank_map_mulLeft_eq_one_of_pow_four {d q : ℕ}
@@ -152,7 +128,8 @@ private lemma finrank_map_mulLeft_eq_one_of_pow_four {d q : ℕ}
       finrank ℂ W₁ = 4 at hr
     omega
   obtain ⟨W₁', hW₁W₁', _, hW₁'dim⟩ :=
-    exists_le_finrank_eq (inf_le_left : W₁ ≤ S ^ (q + 1)) hW₁le2 (by rw [hT4]; norm_num)
+    Submodule.exists_le_le_finrank_eq (inf_le_left : W₁ ≤ S ^ (q + 1)) hW₁le2
+      (by rw [hT4]; norm_num)
   exact elim_comp_pred_two_of_pow_four hd hq ((isIrreducible_iff_transpose S).mp hIrr)
     (by rw [hDimT]; exact hS)
     (by rw [pow_map_transpose, hDimT]; exact hM5)
