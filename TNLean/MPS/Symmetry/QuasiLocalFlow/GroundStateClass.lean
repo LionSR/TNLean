@@ -107,9 +107,9 @@ private theorem exists_isApproxEdgeFamily_of_tendsto {G : Type*} [Group G] {l : 
       exact ((L n (g * k)).le_of_opNorm_le (nL n _) _).trans (by rw [hψ, one_mul])
     exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add ((hLR n hn).mul_le g k) h2)
 
-/-- **An arc sequence.** The ring has `4 (i + 1)` sites, the arc is one half of it, and the radius is
-the integer part of the square root of `i`, where `i = n + s`. The shift `s` makes all rings of the
-sequence as long as desired. -/
+/-- **An arc sequence.** The ring has `4 (i + 1)` sites, the arc is one half of it, and the radius
+is the integer part of the square root of `i`, where `i = n + s`. The shift `s` makes all rings of
+the sequence as long as desired. -/
 theorem isArcSequence_sqrt (s : ℕ) :
     IsArcSequence atTop (N := fun n ↦ 4 * (n + s + 1)) (fun n ↦ ⟨0, by omega⟩)
       (fun n ↦ ⟨2 * (n + s + 1), by omega⟩) (fun n ↦ Nat.sqrt (n + s)) := by

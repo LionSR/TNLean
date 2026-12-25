@@ -132,11 +132,12 @@ private theorem IsEventuallyUniqueGroundLine.eventually_isGappedRingState
     exact_mod_cast norm_ne_zero_iff.mpr hne))) _).symm
 
 open groupCohomology ScalarCohomology in
-/-- **The class in `H²(G, ℂˣ)` is constant along a gapped symmetric path.** Let `h` be a
-continuous path of two-site interactions whose Hamiltonians commute with the on-site symmetry `u` and, on the rings of at least `N₀` sites, have a gap at least `δ > 0`. Let the
-ground spaces at its two ends, on sufficiently long rings, be spanned by the periodic states of
-normal tensors `A` and `B`, on which the symmetry acts up to characters through the projective
-representations `ρ` and `ρ'`. Then the factor systems of `ρ` and `ρ'` have the same class.
+/-- **The class in `H²(G, ℂˣ)` is constant along a gapped symmetric path.** Let `h` be a continuous
+path of two-site interactions whose Hamiltonians commute with the on-site symmetry `u` and, on the
+rings of at least `N₀` sites, have a gap at least `δ > 0`. Let the ground spaces at its two ends, on
+sufficiently long rings, be spanned by the periodic states of normal tensors `A` and `B`, on which
+the symmetry acts up to characters through the projective representations `ρ` and `ρ'`. Then the
+factor systems of `ρ` and `ρ'` have the same class.
 
 There is no assumption on the ground states inside the path, and none on the Hamiltonians on short
 rings. This is the invariance of arXiv:1010.3732, Section II.F, for paths of interactions in the
