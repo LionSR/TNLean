@@ -20,11 +20,12 @@ of the ALVV low-density algorithm (`LL = log(L + 2)`):
   `rG ≤ C_r (L + 1)^{p_r}` and shrinking buffer `w ≤ μ / (3 log L)`, the word-length power
   `Nat.clog D s` is bounded by an explicit constant `P` independent of `L` because
   `D = softLDGenerateCount q w etaLD ≥ 2^(72 ℓ)` grows faster than any fixed polynomial in `L`.
-- `uniformLDBasisLogBound_le_quasipoly`: proves the uniform `O(LL² * (log(LL + 2))⁴)` bound on
-  `uniformLDBasisLogBound`, covering both the merge-tree reference bond `Dref` and the Step 3
+- `uniformLDBasisLogBound_le_quasipoly`: proves the uniform `O(Λ² * (log(Λ + 2))⁴)` bound on
+  `uniformLDBasisLogBound` for every `Λ ≥ LL` with `1 / v = O(Λ)`, covering both the
+  merge-tree reference bond `Dref` and the Step 3
   reference bond `Dref1`.
 - `fourthOrderLogScale_le_mul_log_log`: bounds the fourth-order soft-`Generate` logarithmic scale
-  `fourthOrderLogScale q (min w 1) etaLD` by `cS * log(LL + 2)` whenever `μ / (12 LL) ≤ w`.
+  `fourthOrderLogScale q (min w 1) etaLD` by `cS * log(Λ + 2)` whenever `1 / (12 Λ) ≤ w`.
 
 Source: ALVV, arXiv:1602.08828v2, Theorem `t:aisgaplessefficient` (lines 1424–1437) and
 Theorem 6.3 (`t:alg2`, lines 1869–1878).
@@ -46,12 +47,15 @@ theorem one_le_log_add_two {L : ℕ} (hL : 2 ≤ L) :
   exact Real.log_le_log (Real.exp_pos 1)
     ((by linarith only [Real.exp_one_lt_d9] : Real.exp 1 ≤ 4).trans h4)
 
+/-- If `1 ≤ x`, then `1 ≤ log (x + 2)`. -/
+theorem one_le_log_add_two_of_one_le {x : ℝ} (hx : 1 ≤ x) : 1 ≤ Real.log (x + 2) :=
+  (Real.le_log_iff_exp_le (by linarith only [hx])).mpr
+    (by linarith only [Real.exp_one_lt_d9, hx])
+
 /-- For `L ≥ 2`, `1 ≤ log (log (L + 2) + 2)`. -/
 theorem one_le_log_log_add_two {L : ℕ} (hL : 2 ≤ L) :
-    (1 : ℝ) ≤ Real.log (Real.log ((L : ℝ) + 2) + 2) := by
-  have hLL := one_le_log_add_two hL
-  rw [← Real.log_exp 1]
-  exact Real.log_le_log (Real.exp_pos 1) (by linarith only [Real.exp_one_lt_d9, hLL])
+    (1 : ℝ) ≤ Real.log (Real.log ((L : ℝ) + 2) + 2) :=
+  one_le_log_add_two_of_one_le (one_le_log_add_two hL)
 
 /-- Adding two exponential envelopes adds at most `1` to the larger exponent coefficient when
 `1 ≤ Q`. -/
@@ -261,19 +265,18 @@ theorem clog_softLDGenerateCount_s_le {L q rG : ℕ} {etaLD μ w C_r : ℝ} {p_r
   exact (Nat.clog_le_iff_le_pow (by omega : 1 < D)).mpr hs_pow
 
 /-- Uniform quasipolynomial bound on `uniformLDBasisLogBound K' L q rInner etaLD v eps` whenever
-`1 / v ≤ A_v * LL`, `rInner ≤ C_r * (L + 1)^{p_r}`, and `log (1 / eps) ≤ A_e * LL²`. Covers both
-the merge-tree reference bond `Dref` (`v = 3 w`, `eps = 1 / 10000`) and the Step 3 reference bond
-`Dref1` (`v = etaLD - c₁ ≥ μ / 2`, `eps = ζ²`). -/
+`log (L + 2) ≤ Λ`, `1 / v ≤ A_v * Λ`, `rInner ≤ C_r * (L + 1)^{p_r}`, and
+`log (1 / eps) ≤ A_e * Λ²`. Covers both the merge-tree reference bond `Dref` (`v = 3 w`,
+`eps = 1 / 10000`) and the Step 3 reference bond `Dref1` (`v = etaLD - c₁ ≥ μ / 2`, `eps = ζ²`). -/
 theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r : ℕ}
     (hK' : 0 < K') (hLD : 0 < etaLD) (hq : 2 ≤ q) (hCr : 1 ≤ C_r) (hAv : 1 ≤ A_v) (hAe : 1 ≤ A_e) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (L rInner : ℕ) (v eps : ℝ), 2 ≤ L → 0 < v → 0 < eps → eps ≤ 1 →
         (rInner : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
-        1 / v ≤ A_v * Real.log ((L : ℝ) + 2) →
-        Real.log (1 / eps) ≤ A_e * (Real.log ((L : ℝ) + 2)) ^ 2 →
-        let LL := Real.log ((L : ℝ) + 2)
+        ∀ Λ : ℝ, Real.log ((L : ℝ) + 2) ≤ Λ → 1 / v ≤ A_v * Λ →
+        Real.log (1 / eps) ≤ A_e * Λ ^ 2 →
         uniformLDBasisLogBound K' L q rInner etaLD v eps ≤
-          C * LL ^ 2 * (Real.log (LL + 2)) ^ 4 := by
+          C * Λ ^ 2 * (Real.log (Λ + 2)) ^ 4 := by
   let C_g : ℝ := 1 + 6 * A_v + 12 / etaLD
   let C_u : ℝ := 2 + Real.log (q : ℝ) + Real.log C_g + Real.log (1 + etaLD)
   let C_a : ℝ := 16 + Real.log C_g + Real.log 2048 + Real.log C_r + (p_r : ℝ) + 3 + A_e +
@@ -296,18 +299,18 @@ theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r 
     dsimp only [C_la]; linarith only [this]
   let C : ℝ := K' * (C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * C_la
   refine ⟨C, by positivity, ?_⟩
-  intro L rInner v eps hL hv heps heps1 hrInner hv_lo heps_lo LL
-  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
-  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two hL
-  have hLL_le_sq : LL ≤ LL ^ 2 := by nlinarith only [hLL1]
-  have hlogLL_le : Real.log LL ≤ Real.log (LL + 2) :=
-    Real.log_le_log (by linarith only [hLL1]) (by linarith only [])
+  intro L rInner v eps hL hv heps heps1 hrInner Λ hΛ hv_lo heps_lo
+  have hΛ1 : 1 ≤ Λ := (one_le_log_add_two hL).trans hΛ
+  have hLLL1 : 1 ≤ Real.log (Λ + 2) := one_le_log_add_two_of_one_le hΛ1
+  have hLL_le_sq : Λ ≤ Λ ^ 2 := by nlinarith only [hΛ1]
+  have hlogLL_le : Real.log Λ ≤ Real.log (Λ + 2) :=
+    Real.log_le_log (by linarith only [hΛ1]) (by linarith only [])
   dsimp only [uniformLDBasisLogBound]
   set g := min (min v (etaLD / 2) / 6) 1
   have hg_pos : 0 < g := lt_min (div_pos (lt_min hv (half_pos hLD)) (by norm_num)) zero_lt_one
   have hg1 : g ≤ 1 := min_le_right _ _
   have hinvg_ge1 : 1 ≤ 1 / g := (one_le_div hg_pos).mpr hg1
-  have hinvg_le : 1 / g ≤ C_g * LL := by
+  have hinvg_le : 1 / g ≤ C_g * Λ := by
     have hsplit : 1 / g ≤ 1 + 6 / v + 12 / etaLD := by
       rcases min_cases (min v (etaLD / 2) / 6) 1 with ⟨hge, _⟩ | ⟨hge, _⟩
       · rw [show g = min v (etaLD / 2) / 6 from hge]
@@ -317,20 +320,20 @@ theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r 
           linarith only [show (0 : ℝ) ≤ 6 / v by positivity]
       · rw [show g = 1 from hge, div_one]
         linarith only [show (0 : ℝ) ≤ 6 / v by positivity, show (0 : ℝ) ≤ 12 / etaLD by positivity]
-    have h6v : 6 / v ≤ 6 * A_v * LL := by
+    have h6v : 6 / v ≤ 6 * A_v * Λ := by
       have := mul_le_mul_of_nonneg_left hv_lo (by norm_num : (0 : ℝ) ≤ 6)
       linarith only [this, show 6 * (1 / v) = 6 / v by ring]
     dsimp only [C_g]
-    nlinarith only [hsplit, h6v, hLL1, show (0 : ℝ) ≤ 12 / etaLD by positivity]
-  have hlog_invg : Real.log (1 / g) ≤ Real.log C_g + Real.log (LL + 2) := by
+    nlinarith only [hsplit, h6v, hΛ1, show (0 : ℝ) ≤ 12 / etaLD by positivity]
+  have hlog_invg : Real.log (1 / g) ≤ Real.log C_g + Real.log (Λ + 2) := by
     have h := Real.log_le_log (by positivity) hinvg_le
-    rw [Real.log_mul (by linarith only [hCg1]) (by linarith only [hLL1])] at h
+    rw [Real.log_mul (by linarith only [hCg1]) (by linarith only [hΛ1])] at h
     linarith only [h, hlogLL_le]
   set u := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
   have hu_nn : 0 ≤ u := by
     have : 0 ≤ Real.log (1 / g) := Real.log_nonneg hinvg_ge1
     dsimp only [u]; linarith only [hlogq_nn, this, hlogLD_nn]
-  have hu_le : u ≤ C_u * Real.log (LL + 2) := by
+  have hu_le : u ≤ C_u * Real.log (Λ + 2) := by
     have hCg_nn : 0 ≤ Real.log C_g := Real.log_nonneg hCg1
     have hbase : 0 ≤ 1 + Real.log (q : ℝ) + Real.log C_g + Real.log (1 + etaLD) := by
       linarith only [hlogq_nn, hCg_nn, hlogLD_nn]
@@ -347,7 +350,7 @@ theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r 
       have hr1 : (1 : ℝ) ≤ (rInner : ℝ) + 1 := by linarith only [Nat.cast_nonneg (α := ℝ) rInner]
       nlinarith only [hL1, hr1, heps1]
     dsimp only [a]; linarith only [h1, h2, hlogLD_nn]
-  have ha_le : a ≤ C_a * LL ^ 2 := by
+  have ha_le : a ≤ C_a * Λ ^ 2 := by
     have hr1 : (rInner : ℝ) + 1 ≤ 2 * C_r * ((L : ℝ) + 2) ^ p_r := by
       have h1 : (1 : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r := by
         have hp : (1 : ℝ) ≤ ((L : ℝ) + 2) ^ p_r :=
@@ -368,122 +371,118 @@ theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r 
               (by positivity)
         _ = 2048 * C_r * ((L : ℝ) + 2) ^ (p_r + 1) := by rw [pow_succ]; ring
     have hlog_prod : Real.log (1024 * ((L : ℝ) + 1) * ((rInner : ℝ) + 1) / eps) ≤
-        Real.log 2048 + Real.log C_r + ((p_r : ℝ) + 1) * LL + A_e * LL ^ 2 := by
+        Real.log 2048 + Real.log C_r + ((p_r : ℝ) + 1) * Λ + A_e * Λ ^ 2 := by
       have h := Real.log_le_log (by positivity) hprod
       rw [Real.log_mul (by positivity) (by positivity),
         Real.log_mul (by positivity) (by positivity),
         Real.log_mul (by norm_num) (by linarith only [hCr]), Real.log_pow] at h
       push_cast at h
-      linarith only [h, heps_lo]
-    have hlogLL2_le : Real.log (LL + 2) ≤ 2 * LL := by
-      have := Real.log_le_sub_one_of_pos (show 0 < LL + 2 by linarith only [hLL1])
-      linarith only [this, hLL1]
+      have hp : ((p_r : ℝ) + 1) * Real.log ((L : ℝ) + 2) ≤ ((p_r : ℝ) + 1) * Λ :=
+        mul_le_mul_of_nonneg_left hΛ (by positivity)
+      linarith only [h, hp, heps_lo]
+    have hlogLL2_le : Real.log (Λ + 2) ≤ 2 * Λ := by
+      have := Real.log_le_sub_one_of_pos (show 0 < Λ + 2 by linarith only [hΛ1])
+      linarith only [this, hΛ1]
     have hlogCg_nn : 0 ≤ Real.log C_g := Real.log_nonneg hCg1
     have hlog2048_nn : 0 ≤ Real.log (2048 : ℝ) := Real.log_nonneg (by norm_num)
     have hlogCr_nn : 0 ≤ Real.log C_r := Real.log_nonneg hCr
-    have h1_le_LL2 : 1 ≤ LL ^ 2 := one_le_pow₀ hLL1
+    have h1_le_LL2 : 1 ≤ Λ ^ 2 := one_le_pow₀ hΛ1
     have hbase : 0 ≤ 16 + Real.log C_g + Real.log 2048 + Real.log C_r + Real.log (1 + etaLD) := by
       linarith only [hlogCg_nn, hlog2048_nn, hlogCr_nn, hlogLD_nn]
     have hlin : 0 ≤ (p_r : ℝ) + 3 := by positivity
     have h1 : (16 + Real.log C_g + Real.log 2048 + Real.log C_r + Real.log (1 + etaLD)) * 1 ≤
-        (16 + Real.log C_g + Real.log 2048 + Real.log C_r + Real.log (1 + etaLD)) * LL ^ 2 :=
+        (16 + Real.log C_g + Real.log 2048 + Real.log C_r + Real.log (1 + etaLD)) * Λ ^ 2 :=
       mul_le_mul_of_nonneg_left h1_le_LL2 hbase
-    have h2 : ((p_r : ℝ) + 3) * LL ≤ ((p_r : ℝ) + 3) * LL ^ 2 :=
+    have h2 : ((p_r : ℝ) + 3) * Λ ≤ ((p_r : ℝ) + 3) * Λ ^ 2 :=
       mul_le_mul_of_nonneg_left hLL_le_sq hlin
     dsimp only [a, C_a]
     linarith only [hlog_invg, hlog_prod, hlogLL2_le, h1, h2]
-  have h1loga : 1 + Real.log a ≤ C_la * Real.log (LL + 2) := by
+  have h1loga : 1 + Real.log a ≤ C_la * Real.log (Λ + 2) := by
     have h := Real.log_le_log (by linarith only [ha_ge1]) ha_le
     rw [Real.log_mul (by linarith only [hCa1]) (by positivity), Real.log_pow] at h
     push_cast at h
     have hCa_nn : 0 ≤ Real.log C_a := Real.log_nonneg hCa1
     dsimp only [C_la]; nlinarith only [h, hlogLL_le, hLLL1, hCa_nn]
   clear_value g u a C_g C_u C_a C_la
-  have hpow : Real.log (LL + 2) ≤ (Real.log (LL + 2)) ^ 3 := le_self_pow₀ hLLL1 (by decide)
-  have hterm1 : u ^ 3 / g ≤ C_u ^ 3 * C_g * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
+  have hpow : Real.log (Λ + 2) ≤ (Real.log (Λ + 2)) ^ 3 := le_self_pow₀ hLLL1 (by decide)
+  have hterm1 : u ^ 3 / g ≤ C_u ^ 3 * C_g * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
     rw [div_eq_mul_one_div]
-    have hu3 : u ^ 3 ≤ (C_u * Real.log (LL + 2)) ^ 3 := pow_le_pow_left₀ hu_nn hu_le 3
-    calc u ^ 3 * (1 / g) ≤ (C_u * Real.log (LL + 2)) ^ 3 * (C_g * LL) :=
+    have hu3 : u ^ 3 ≤ (C_u * Real.log (Λ + 2)) ^ 3 := pow_le_pow_left₀ hu_nn hu_le 3
+    calc u ^ 3 * (1 / g) ≤ (C_u * Real.log (Λ + 2)) ^ 3 * (C_g * Λ) :=
           mul_le_mul hu3 hinvg_le (by positivity) (by positivity)
-      _ = C_u ^ 3 * C_g * LL * (Real.log (LL + 2)) ^ 3 := by ring
-      _ ≤ C_u ^ 3 * C_g * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by gcongr
-  have hterm2 : etaLD * u ≤ etaLD * C_u * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
-    have hsq1 : (1 : ℝ) ≤ LL ^ 2 := one_le_pow₀ hLL1
-    have hmul : Real.log (LL + 2) ≤ LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
+      _ = C_u ^ 3 * C_g * Λ * (Real.log (Λ + 2)) ^ 3 := by ring
+      _ ≤ C_u ^ 3 * C_g * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by gcongr
+  have hterm2 : etaLD * u ≤ etaLD * C_u * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
+    have hsq1 : (1 : ℝ) ≤ Λ ^ 2 := one_le_pow₀ hΛ1
+    have hmul : Real.log (Λ + 2) ≤ Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
       nlinarith only [hpow, hsq1, hLLL1]
-    calc etaLD * u ≤ etaLD * (C_u * Real.log (LL + 2)) :=
+    calc etaLD * u ≤ etaLD * (C_u * Real.log (Λ + 2)) :=
           mul_le_mul_of_nonneg_left hu_le hLD.le
-      _ = (etaLD * C_u) * Real.log (LL + 2) := by ring
-      _ ≤ (etaLD * C_u) * (LL ^ 2 * (Real.log (LL + 2)) ^ 3) :=
+      _ = (etaLD * C_u) * Real.log (Λ + 2) := by ring
+      _ ≤ (etaLD * C_u) * (Λ ^ 2 * (Real.log (Λ + 2)) ^ 3) :=
           mul_le_mul_of_nonneg_left hmul (by positivity)
-      _ = etaLD * C_u * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by ring
+      _ = etaLD * C_u * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by ring
   have hterm3 : (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u ≤
-      (C_g + C_a) * C_u * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
-    have hmix : (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) ≤ (C_g + C_a) * LL ^ 2 := by
+      (C_g + C_a) * C_u * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
+    have hmix : (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) ≤ (C_g + C_a) * Λ ^ 2 := by
       calc (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)
           ≤ 1 / g + a :=
             rpow_quarter_three_quarters_le_add (by positivity) (by linarith only [ha_ge1])
-        _ ≤ C_g * LL + C_a * LL ^ 2 := add_le_add hinvg_le ha_le
-        _ ≤ C_g * LL ^ 2 + C_a * LL ^ 2 := by nlinarith only [hLL_le_sq, hCg1]
-        _ = (C_g + C_a) * LL ^ 2 := by ring
+        _ ≤ C_g * Λ + C_a * Λ ^ 2 := add_le_add hinvg_le ha_le
+        _ ≤ C_g * Λ ^ 2 + C_a * Λ ^ 2 := by nlinarith only [hLL_le_sq, hCg1]
+        _ = (C_g + C_a) * Λ ^ 2 := by ring
     calc (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u
-        ≤ ((C_g + C_a) * LL ^ 2) * (C_u * Real.log (LL + 2)) :=
+        ≤ ((C_g + C_a) * Λ ^ 2) * (C_u * Real.log (Λ + 2)) :=
           mul_le_mul hmix hu_le hu_nn (by positivity)
-      _ = (C_g + C_a) * C_u * LL ^ 2 * Real.log (LL + 2) := by ring
-      _ ≤ (C_g + C_a) * C_u * LL ^ 2 * (Real.log (LL + 2)) ^ 3 :=
+      _ = (C_g + C_a) * C_u * Λ ^ 2 * Real.log (Λ + 2) := by ring
+      _ ≤ (C_g + C_a) * C_u * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 :=
           mul_le_mul_of_nonneg_left hpow (by positivity)
   have hsum : u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u ≤
-      (C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
+      (C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * Λ ^ 2 * (Real.log (Λ + 2)) ^ 3 := by
     linarith only [hterm1, hterm2, hterm3]
   have h1loga_nn : 0 ≤ 1 + Real.log a := by
     have := Real.log_nonneg ha_ge1; linarith only [this]
   calc K' * (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
         (1 + Real.log a)
-      ≤ K' * ((C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * LL ^ 2 *
-          (Real.log (LL + 2)) ^ 3) * (C_la * Real.log (LL + 2)) :=
+      ≤ K' * ((C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * Λ ^ 2 *
+          (Real.log (Λ + 2)) ^ 3) * (C_la * Real.log (Λ + 2)) :=
         mul_le_mul (mul_le_mul_of_nonneg_left hsum hK'.le) h1loga h1loga_nn (by positivity)
-    _ = C * LL ^ 2 * (Real.log (LL + 2)) ^ 4 := by dsimp only [C]; ring
+    _ = C * Λ ^ 2 * (Real.log (Λ + 2)) ^ 4 := by dsimp only [C]; ring
 
-/-- **Log-log bound on the fourth-order soft-`Generate` scale `S`.** Whenever `L ≥ 2`, `q ≥ 2`,
-`0 < μ ≤ etaLD`, and `μ / (12 LL) ≤ w`, `fourthOrderLogScale q (min w 1) etaLD` is bounded by
-`cS * Real.log (LL + 2)` with `cS` independent of `(L, w)`. -/
-theorem fourthOrderLogScale_le_mul_log_log {L q : ℕ} {etaLD μ w : ℝ}
-    (hL : 2 ≤ L) (hq : 2 ≤ q) (hLD : 0 < etaLD) (hμ : 0 < μ) (hw : 0 < w)
-    (hw_lo : μ / (12 * Real.log ((L : ℝ) + 2)) ≤ w) :
-    let LL := Real.log ((L : ℝ) + 2)
-    let cS : ℝ := Real.log (q : ℝ) + Real.log (1 + 12 / μ) + Real.log (etaLD + 3) + 21
-    fourthOrderLogScale q (min w 1) etaLD ≤ cS * Real.log (LL + 2) := by
-  intro LL cS
-  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
-  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_log_add_two hL
+/-- **Log-log bound on the fourth-order soft-`Generate` scale `S`.** Whenever `q ≥ 2`,
+`1 ≤ Λ`, and `1 / (12 Λ) ≤ w`, `fourthOrderLogScale q (min w 1) etaLD` is bounded by
+`cS * Real.log (Λ + 2)` with `cS` independent of `(Λ, w)`. -/
+theorem fourthOrderLogScale_le_mul_log_log {q : ℕ} {etaLD w Λ : ℝ}
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hw : 0 < w) (hΛ1 : 1 ≤ Λ)
+    (hw_lo : 1 / (12 * Λ) ≤ w) :
+    let cS : ℝ := Real.log (q : ℝ) + Real.log 13 + Real.log (etaLD + 3) + 21
+    fourthOrderLogScale q (min w 1) etaLD ≤ cS * Real.log (Λ + 2) := by
+  intro cS
+  have hLLL1 : 1 ≤ Real.log (Λ + 2) := one_le_log_add_two_of_one_le hΛ1
   have hlogq_nn : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
   set g := min w 1
   have hg_pos : 0 < g := lt_min hw zero_lt_one
-  have hinvg : 1 / g ≤ (1 + 12 / μ) * LL := by
+  have hinvg : 1 / g ≤ 13 * Λ := by
     rcases min_cases w 1 with ⟨hgw, _⟩ | ⟨hg1, _⟩
     · rw [show g = w from hgw]
-      have h1 : 1 / w ≤ 12 * LL / μ := by
-        have := one_div_le_one_div_of_le (by positivity) hw_lo
-        rwa [one_div_div] at this
-      have h2 : 12 * LL / μ = (12 / μ) * LL := by ring
-      nlinarith only [h1, h2, hLL1]
+      have h1 : 1 / w ≤ 12 * Λ := (one_div_le (by positivity) hw).mp hw_lo
+      linarith only [h1, hΛ1]
     · rw [show g = 1 from hg1, div_one]
-      nlinarith only [hLL1, show (0 : ℝ) ≤ 12 / μ by positivity]
+      linarith only [hΛ1]
   have hlog_qg : Real.log ((q : ℝ) / g) ≤
-      Real.log (q : ℝ) + Real.log (1 + 12 / μ) + Real.log (LL + 2) := by
-    have h1 : (q : ℝ) / g ≤ (q : ℝ) * ((1 + 12 / μ) * LL) := by
+      Real.log (q : ℝ) + Real.log 13 + Real.log (Λ + 2) := by
+    have h1 : (q : ℝ) / g ≤ (q : ℝ) * (13 * Λ) := by
       rw [div_eq_mul_one_div]
       exact mul_le_mul_of_nonneg_left hinvg (Nat.cast_nonneg q)
     have h2 := Real.log_le_log (by positivity) h1
     rw [Real.log_mul (by exact_mod_cast (by omega : q ≠ 0)) (by positivity),
-      Real.log_mul (by positivity) (by linarith only [hLL1])] at h2
-    have h3 : Real.log LL ≤ Real.log (LL + 2) :=
-      Real.log_le_log (by linarith only [hLL1]) (by linarith only [])
+      Real.log_mul (by positivity) (by linarith only [hΛ1])] at h2
+    have h3 : Real.log Λ ≤ Real.log (Λ + 2) :=
+      Real.log_le_log (by linarith only [hΛ1]) (by linarith only [])
     linarith only [h2, h3]
-  have hlog12 : 0 ≤ Real.log (1 + 12 / μ) :=
-    Real.log_nonneg (by linarith only [show 0 < 12 / μ by positivity])
+  have hlog12 : 0 ≤ Real.log (13 : ℝ) := Real.log_nonneg (by norm_num)
   have hlogLD3 : 0 ≤ Real.log (etaLD + 3) := Real.log_nonneg (by linarith only [hLD])
-  have hconst : 0 ≤ Real.log (q : ℝ) + Real.log (1 + 12 / μ) + Real.log (etaLD + 3) + 20 := by
+  have hconst : 0 ≤ Real.log (q : ℝ) + Real.log 13 + Real.log (etaLD + 3) + 20 := by
     linarith only [hlogq_nn, hlog12, hlogLD3]
   have hmul := mul_le_mul_of_nonneg_left hLLL1 hconst
   dsimp only [fourthOrderLogScale, cS]; linarith only [hlog_qg, hmul]

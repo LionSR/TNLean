@@ -11,7 +11,9 @@ public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 import QICLean.Channel.OperatorMean.BlockDiagonal
 import QICLean.Spectral.Radius.PowerDecay
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryTraceClosure
+import TNLean.MPS.Tensor.Words.CyclicRotation
 import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Schwarz.RussoDye
@@ -442,9 +444,31 @@ theorem uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
   exact hX.2 hzero
 
 omit [DecidableEq α] in
+/-- Exchanging the two families does not change the spectral radius of their mixed transfer map:
+conjugate transposition carries eigenvectors to eigenvectors with conjugate eigenvalues. -/
+theorem mixedMapSpectralRadius_comm (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) :
+    Kraus.mixedMapSpectralRadius A B = Kraus.mixedMapSpectralRadius B A := by
+  have key {a b : ℕ} (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) :
+      Kraus.mixedMapSpectralRadius A B ≤ Kraus.mixedMapSpectralRadius B A := by
+    simp only [Kraus.mixedMapSpectralRadius, spectralRadius_eq_of_unital, AlgEquiv.spectrum_eq]
+    refine iSup₂_le fun μ hμ ↦ ?_
+    obtain ⟨X, hX⟩ := (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hμ).exists_hasEigenvector
+    have hstar : Kraus.mixedMapLM B A Xᴴ = star μ • Xᴴ := by
+      have h := congrArg Matrix.conjTranspose (Module.End.mem_eigenspace_iff.mp hX.1)
+      simpa only [Kraus.mixedMapLM_apply, Matrix.conjTranspose_sum,
+        Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+        Matrix.conjTranspose_smul, Matrix.mul_assoc] using h
+    have hmem : star μ ∈ spectrum ℂ (Kraus.mixedMapLM B A) :=
+      Module.End.hasEigenvalue_iff_mem_spectrum.mp (Module.End.hasEigenvalue_of_hasEigenvector
+        ⟨Module.End.mem_eigenspace_iff.mpr hstar, fun h ↦ hX.2 (by simpa using h)⟩)
+    have h := le_iSup₂ (f := fun (k : ℂ) (_ : k ∈ spectrum ℂ (Kraus.mixedMapLM B A)) ↦
+      ‖k‖ₑ) (star μ) hmem
+    simpa only [eNorm_eq_nnNorm, nnNorm_star] using h
+  exact le_antisymm (key A B) (key B A)
+
+omit [DecidableEq α] in
 /-- Full source perturbation span also gives strict mixed damping in the
-reverse orientation. The conjugate-transpose mixed eigenvector reduces
-this to the preceding block-separation argument.
+reverse orientation.
 Source: arXiv:1210.6613, Lemma exptransferoperator. -/
 theorem uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -456,44 +480,9 @@ theorem uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef)
     (hFA : Kraus.adjointMap A ρA = ρA) (hFB : Kraus.adjointMap B ρB = ρB) :
     Kraus.mixedMapSpectralRadius B A < 1 := by
-  classical
-  have hgap := uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
-    A B R L hPert hUA hUB ρA hρA ρB hρB hFA hFB
-  rcases subsingleton_or_nontrivial (Matrix (Fin b) (Fin a) ℂ) with hV | hV
-  · unfold Kraus.mixedMapSpectralRadius
-    rw [spectralRadius_of_subsingleton]
-    exact zero_lt_one
-  unfold Kraus.mixedMapSpectralRadius
-  apply spectralRadius_lt_one_of_eigenvalues_lt_one
-  intro μ hμ
-  obtain ⟨X, hX⟩ := hμ.exists_hasEigenvector
-  have hEX : Kraus.mixedMapLM B A X = μ • X :=
-    Module.End.mem_eigenspace_iff.mp hX.1
-  have hEXstar : Kraus.mixedMapLM A B Xᴴ = star μ • Xᴴ := by
-    have h := congrArg Matrix.conjTranspose hEX
-    simpa only [Kraus.mixedMapLM_apply, Matrix.conjTranspose_sum,
-      Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_smul, Matrix.mul_assoc] using h
-  have hne : Xᴴ ≠ 0 := by
-    intro h
-    exact hX.2 (by simpa only [Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_zero] using congrArg Matrix.conjTranspose h)
-  have hEig : Module.End.HasEigenvalue (Kraus.mixedMapLM A B) (star μ) :=
-    Module.End.hasEigenvalue_of_hasEigenvector
-      ⟨Module.End.mem_eigenspace_iff.mpr hEXstar, hne⟩
-  have hSpec : star μ ∈ spectrum ℂ (Kraus.mixedMapLM A B) :=
-    Module.End.hasEigenvalue_iff_mem_spectrum.mp hEig
-  have hQspec : star μ ∈ quasispectrum ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin a) (Fin b) ℂ))
-        (Kraus.mixedMapLM A B)) := by
-    apply spectrum_subset_quasispectrum ℂ _
-    rw [AlgEquiv.spectrum_eq (R := ℂ)]
-    exact hSpec
-  have hbound : (‖star μ‖₊ : ℝ≥0∞) ≤ Kraus.mixedMapSpectralRadius A B := by
-    unfold Kraus.mixedMapSpectralRadius spectralRadius
-    exact le_iSup_of_le (star μ) (le_iSup_of_le hQspec le_rfl)
-  have hlt := hbound.trans_lt hgap
-  simpa only [norm_star] using (show ‖star μ‖ < 1 by exact_mod_cast hlt)
+  rw [mixedMapSpectralRadius_comm]
+  exact uncleBoundaryLetter_mixedMapSpectralRadius_lt_one A B R L hPert hUA hUB
+    ρA hρA ρB hρB hFA hFB
 
 end MPSTensor
 
@@ -524,33 +513,19 @@ namespace MPSTensor
 
 variable {α : Type*} {a b : ℕ}
 
+private theorem cyclicTranslateCfg_one (n : ℕ) (σ : Fin (n + 2) → α) :
+    cyclicTranslateCfg (1 : Fin (n + 2)) σ = σ ∘ finRotate (n + 2) := by
+  funext k
+  simp only [cyclicTranslateCfg, Function.comp_apply, finRotate_apply]
+
 private theorem cyclicTranslateCfg_cons_append (n : ℕ) (i : α)
     (τ : Fin (n + 1) → α) :
     cyclicTranslateCfg (1 : Fin (n + 2)) (Fin.cons i τ) =
       Fin.append τ (fun _ : Fin 1 ↦ i) := by
-  have h1 : (1 : Fin (n + 2)).val = 1 := by
-    change 1 % (n + 2) = 1
-    exact Nat.mod_eq_of_lt (by omega)
-  funext k
-  refine Fin.lastCases ?_ (fun j ↦ ?_) k
-  · have hlast : (Fin.last (n + 1) : Fin (n + 2)) + 1 = 0 := by
-      apply Fin.ext
-      rw [Fin.val_add_eq_ite]
-      simp only [Fin.val_last, h1, Fin.val_zero]
-      rw [ite_eq_left (by omega)]
-      omega
-    change Fin.cons (α := fun _ : Fin (n + 2) ↦ α) i τ
-      (Fin.last (n + 1) + 1) = _
-    rw [hlast, Fin.cons_zero]
-    exact (Fin.append_right τ (fun _ : Fin 1 ↦ i) 0).symm
-  · have hsite : (j.castSucc : Fin (n + 2)) + 1 = j.succ := by
-      apply Fin.ext
-      rw [Fin.val_add_eq_ite]
-      simp only [Fin.val_castSucc, Fin.val_succ, h1]
-      rw [ite_eq_right (by omega)]
-    change Fin.cons (α := fun _ : Fin (n + 2) ↦ α) i τ (j.castSucc + 1) = _
-    rw [hsite, Fin.cons_succ]
-    exact (Fin.append_left τ (fun _ : Fin 1 ↦ i) j).symm
+  apply List.ofFn_injective
+  rw [cyclicTranslateCfg_one, ofFn_comp_finRotate, List.ofFn_cons, Fin.append_right_eq_snoc,
+    List.ofFn_snoc]
+  simp
 
 /-- The trace pairing \(Y \mapsto \operatorname{tr}(Y X)\) on the doubled bond space. -/
 def uncleTracePair (X : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) :
@@ -608,14 +583,8 @@ private theorem cyclicTranslateState_one_mpv [Finite α] (A : MPTensor α (Fin a
   classical
   have : Fintype α := Fintype.ofFinite α
   funext σ
-  obtain ⟨i, τ, rfl⟩ := Fin.exists_cons σ
-  change Matrix.trace (Kraus.evalWord A
-    (List.ofFn (cyclicTranslateCfg (1 : Fin (n + 2)) (Fin.cons i τ)))) =
-      Matrix.trace (Kraus.evalWord A (List.ofFn (Fin.cons i τ)))
-  rw [cyclicTranslateCfg_cons_append, Fin.append_right_eq_snoc,
-    List.ofFn_snoc, List.ofFn_cons]
-  simp only [Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one]
-  exact Matrix.trace_mul_comm _ _
+  change mpv A (cyclicTranslateCfg 1 σ) = mpv A σ
+  rw [cyclicTranslateCfg_one, mpv_comp_finRotate]
 
 /-- The source periodic closure is derived from full perturbation injectivity
 for every chain length at least two. Source: arXiv:1210.6613, Lemma "closure",

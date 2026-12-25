@@ -356,45 +356,6 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-/-- A unit-weight direct sum of trace-preserving tensors is trace preserving.
-Source: arXiv:1708.00029, irreducible form II, lines 313--332. -/
-theorem isLeftCanonical_toTensorFromBlocks_one {d r : ℕ} {dim : Fin r → ℕ}
-    (A : (k : Fin r) → MPSTensor d (dim k)) (hA : ∀ k, IsLeftCanonical (A k)) :
-    IsLeftCanonical (toTensorFromBlocks (fun _ ↦ 1) A) := by
-  classical
-  unfold IsLeftCanonical Kraus.IsTP
-  have hres := sum_blockInclusion_mul_conjTranspose dim
-  have hcol (k : Fin r) :
-      (∑ i, (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i) *
-          blockInclusion dim k = blockInclusion dim k := by
-    rw [Matrix.sum_mul]
-    have h (i : Fin d) :
-        (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i *
-            blockInclusion dim k =
-          blockInclusion dim k * ((A k i)ᴴ * A k i) := by
-      have hl := toTensorFromBlocks_mul_blockInclusion (fun _ ↦ (1 : ℂ)) A k i
-      rw [one_smul] at hl
-      have hc : (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * blockInclusion dim k =
-          blockInclusion dim k * (A k i)ᴴ := by
-        have h := congrArg Matrix.conjTranspose
-          (blockInclusion_conjTranspose_mul_toTensorFromBlocks (fun _ ↦ (1 : ℂ)) A k i)
-        simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, one_smul]
-          using h
-      rw [Matrix.mul_assoc, hl, ← Matrix.mul_assoc, hc, Matrix.mul_assoc]
-    simp only [h, ← Matrix.mul_sum]
-    have hk := hA k
-    unfold IsLeftCanonical Kraus.IsTP at hk
-    rw [hk, Matrix.mul_one]
-  calc
-    ∑ i, (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i =
-        (∑ i, (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i) *
-          ∑ k, blockInclusion dim k * (blockInclusion dim k)ᴴ := by rw [hres, Matrix.mul_one]
-    _ = ∑ k, (∑ i, (toTensorFromBlocks (fun _ ↦ 1) A i)ᴴ * toTensorFromBlocks (fun _ ↦ 1) A i) *
-          blockInclusion dim k * (blockInclusion dim k)ᴴ := by
-      rw [Matrix.mul_sum]
-      simp only [Matrix.mul_assoc]
-    _ = 1 := by simp only [hcol, hres]
-
 /-- A matrix is determined by its products with the members of a resolution of
 the identity. -/
 private theorem eq_of_mul_eq_of_resolution {n r : ℕ} {dim : Fin r → ℕ}

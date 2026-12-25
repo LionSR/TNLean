@@ -179,15 +179,8 @@ theorem uncleWallSlopeQuadratic_ne_zero [NeZero a] [NeZero b]
     (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀))
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
-    uncleWallSlopeQuadratic A B ρ hSpect ≠ 0 := by
-  classical
-  obtain ⟨R, _, _, hR⟩ :=
-    exists_uncleWallNormSlope_pos_of_injective_perturbation A B R₀ L₀ hPert ρ hρ
-  intro hzero
-  have hq := congrArg
-    (fun Q : QuadraticForm ℝ (α → Matrix (Fin a) (Fin b) ℂ) ↦ Q R) hzero
-  change uncleWallSlopeQuadratic A B ρ hSpect R = 0 at hq
-  rw [uncleWallSlopeQuadratic_apply] at hq
-  exact (ne_of_gt (Complex.pos_iff.mp hR).1) hq
+    uncleWallSlopeQuadratic A B ρ hSpect ≠ 0 :=
+  uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt A B ρ hρ
+    (card_gt_bond_sq_of_injective_perturbation A B R₀ L₀ hPert).2 hSpect
 
 end MPSTensor
