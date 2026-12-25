@@ -20,7 +20,7 @@ from these rules with explicit exponents and no explicit constants.
 
 @[expose] public section
 
-namespace TNLean.MPS.AreaLaw.ALVV
+namespace TNLean
 
 variable {ι : Type*} {X f g : ι → ℝ} {a b : ℕ}
 
@@ -168,4 +168,4 @@ macro_rules
     | with_reducible apply IsPolyBigO.add_same (by assumption) <;> poly_growth
     | (apply IsPolyBigO.mono (by assumption); poly_degree; omega))
 
-end TNLean.MPS.AreaLaw.ALVV
+end TNLean

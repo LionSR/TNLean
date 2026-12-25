@@ -84,14 +84,6 @@ theorem isViable_of_close_supported_vector
         gcongr
   linarith
 
-/-- Increasing the permitted overlap error preserves viability. -/
-theorem IsViable.mono_error
-    {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {δ δ' : ℝ}
-    {T : Set (LeftBlockVector L q k)} (h : IsViable Γ δ T) (hδ : δ ≤ δ') :
-    IsViable Γ δ' T := by
-  obtain ⟨φ, hφ, hoverlap, hsupport⟩ := h
-  exact ⟨φ, hφ, hoverlap.trans' (by linarith), hsupport⟩
-
 /-- Assemble a finite collection of left-block columns into one vector with an auxiliary
 right index. -/
 noncomputable def assembleLeftColumns (w : Fin m → LeftBlockVector L q k) :
@@ -300,7 +292,7 @@ theorem isViable_half_of_approximating_trimmed_leftFamily
     (by norm_num : (0 : ℝ) < 37 / 48)
     (lt_of_le_of_lt hbudget (by norm_num)) S T hcover W hW u hcols hnorm
     (by linarith only [hoverlap])
-  exact hviable.mono_error (by linarith only [hbudget])
+  exact hviable.mono (by linarith only [hbudget])
 
 /-- A rational decoded column family is viable whenever it approximates all columns of
 one exact LVV witness.  This is the stability statement needed to turn certificate

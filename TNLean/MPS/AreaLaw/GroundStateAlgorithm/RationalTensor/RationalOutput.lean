@@ -310,7 +310,7 @@ theorem exists_rational_spanColumnFamily_of_mulVec_atError
   have hviable := isViable_spanColumnFamily_of_close_mulVec hΓ
     (mul_nonneg (mul_nonneg (Nat.cast_nonneg S.card) hmesh.le) hR) hsmall
     S Z c z hz W hW hunit hoverlap hclose
-  apply hviable.mono_error
+  apply hviable.mono
   have heq : Real.sqrt m * (Real.sqrt n * (S.card * mesh * R)) = A * mesh := by
     dsimp only [A]
     ring
@@ -344,7 +344,7 @@ theorem exists_rational_spanColumnFamily_of_mulVec_atTarget
         IsViable Γ δtarget (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
   obtain ⟨R, hR, c, hc, hviable⟩ :=
     exists_rational_spanColumnFamily_of_mulVec_atError S hΓ hξ hξ1 Z hZ hZZ z hz W hW hunit hoverlap
-  exact ⟨R, hR, c, hc, hviable.mono_error hbudget⟩
+  exact ⟨R, hR, c, hc, hviable.mono hbudget⟩
 
 /-- Arbitrary-precision form of the rational viable-family construction.  Given an
 error budget `ξ ∈ (0,1)`, the mesh `ξ / (1 + A)` makes the rationalization contribution

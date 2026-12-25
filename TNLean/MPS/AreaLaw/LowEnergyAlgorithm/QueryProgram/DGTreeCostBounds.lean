@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.PolyGrowth
+public import TNLean.Algebra.PolyGrowth
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 import Mathlib.Analysis.Complex.ExponentialBounds

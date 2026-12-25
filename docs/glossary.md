@@ -5145,21 +5145,21 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
   fixed powers and rounding down do not. The constant is not computed, so the
   predicate cannot prove a statement that displays the constant in the exponent,
   such as the cost bound for Theorem `t:alg1`; use
-  `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO` there.
+  `TNLean.IsPolyBigO` there.
 
-### `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO`
+### `TNLean.IsPolyBigO`
 
-- **Declaration:** `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO X a f`, for families
+- **Declaration:** `TNLean.IsPolyBigO X a f`, for families
   `X f : ι → ℝ` over any index type and a natural number `a`.
 - **Defined in:**
-  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/PolyGrowth.lean`.
+  `TNLean/Algebra/PolyGrowth.lean`.
 - **Meaning:** there is one constant $C\ge0$ with $|f_i|\le C X_i^a$ for every
   index $i$; in short, $f=O(X^a)$ uniformly in the index.
 - **Source:** the polynomial running time of arXiv:1602.08828v2, Theorem
   `t:alg1`. The source does not name the predicate.
 - **Sanctioned bridge:**
-  `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO.of_le` introduces the predicate from an
-  explicit bound and `TNLean.MPS.AreaLaw.ALVV.IsPolyBigO.exists_le` returns a
+  `TNLean.IsPolyBigO.of_le` introduces the predicate from an
+  explicit bound and `TNLean.IsPolyBigO.exists_le` returns a
   constant $C\ge1$. The tactic `poly_growth` computes a degree by the closure
   rules and compares it with `a`.
 - **Caveat:** the bound holds at every index, not only eventually along a
