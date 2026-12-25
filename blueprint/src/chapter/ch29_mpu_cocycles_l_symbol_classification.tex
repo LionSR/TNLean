@@ -3,7 +3,7 @@
 \subsection{Restriction to subgroups}
 
 \begin{tntensors}
-    \tndeclare{T,T_g,\overline T,\overline{T_g},\mathcal TT,O_g,O_{gh}}{mpo, gray}
+    \tndeclare{T,T_g,\overline T,\overline{T_g},\mathcal TT,\mathcal TS,O_g,O_{gh}}{mpo, gray}
     \tndeclare{T_h,\overline S,O_h}{mpo, blue}
     \tndeclare{A,\overline A,A_x,\overline{A_x},\mathcal TA}{mps, orange}
     \tndeclare{B}{mps, blue}
@@ -49,9 +49,9 @@
     fusion tensors is $f^*\omega$. Consequently, if $a\in H$ and $a^n=e$,
     then for every choice of fusion tensors of the restricted family, with
     anomaly three-cochain $\omega_H$,
-    \begin{align}
+    \begin{align*}
         I_{f(a),n}(\omega) & =I_{a,n}(\omega_H).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -85,15 +85,14 @@
     \uses{def:mpug_anomaly_three_cochain}
     Let $T$ be a tensor with integer letters, $A$ a family of integer
     matrices, $L$ and $R$ integer matrices, and $z\in\{1,-1\}$. Suppose
-    that $LT^aT^b=A^aLT^b$ for all letters $a,b$ and that $LT^a=zRT^a$ for
-    every letter $a$,
+    that, for all letters $a,b$,
     \begin{tnmath}
         \[ \tn{ L & T : mps, up=a & T : mps, up=b } = \tn{ A : up=a & L & T : mps, up=b }, \qquad
             \tn{ L & T : mps, up=a } = z\, \tn{ R & T : mps, up=a }. \]
     \end{tnmath}
     Then $LT^{\mathbf w}=zRT^{\mathbf w}$ for every nonempty
-    word $\mathbf w$. It suffices to check these identities on a list of pairs
-    $(T^a,A^a)$ that contains the pair of every letter. In particular, for the
+    word $\mathbf w$, and it suffices to check these identities on a list of pairs
+    $(T^a,A^a)$ that contains the pair of every letter. For the
     anomaly three-cochain of Definition~\ref{def:mpug_anomaly_three_cochain}:
     if the two fusion trees of a triple coincide, then $\omega$ is one at
     that triple; and a family of bond-one tensors whose stacked products
@@ -103,9 +102,8 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_anomaly_three_cochain,thm:mpug_anomaly_three_cochain_spec}
-    Since $z^2=1$, the identity $LT^a=zRT^a$ gives $RT^a=zLT^a$, and hence
-    $RT^aT^b=zA^aLT^b=A^aRT^b$. Induction on the word gives the dressed
-    identity,
+    Since $z^2=1$, the second identity also gives $RT^a=zLT^a$, and hence
+    $RT^aT^b=A^aRT^b$. By induction on the word,
     \begin{tnmath}
         \begin{align*}
             \tn{ L & T : mps & \cdots & T : mps & T : mps } &= \tn{ A & \cdots & A & L & T : mps } \\
@@ -127,12 +125,11 @@
     \lean{MPOTensor.timeReversal}
     \leanok
     Let $v$ be a $d\times d$ matrix and $T$ a matrix product operator tensor.
-    The time-reversed tensor $\mathcal T T$ has letters
-    $(\mathcal T T)^{ij}=\sum_{k,l}v_{ik}\,\overline{T^{kl}}\,\overline{v_{jl}}$,
-    where the bar is entrywise complex conjugation of the virtual matrices,
+    The time-reversed tensor $\mathcal T T$ is
     \begin{tnmath}
-        \[ \tn{ \mathcal TT : up=i, down=j } = \tn{ v : up=i \\ \overline T \\ v^\dagger : down=j }. \]
+        \[ \tn{ \mathcal TT : up=i, down=j } = \tn{ v : up=i \\ \overline T \\ v^\dagger : down=j }, \]
     \end{tnmath}
+    where the bar is entrywise complex conjugation of the virtual matrices.
     For the antiunitary time reversal $\mathcal T=v^{\otimes N}K$ of
     \cite[Section~4.3]{GarreRubio2023MPOSym}, with $K$ complex conjugation,
     it generates $\mathcal T O\mathcal T^{-1}$.
@@ -147,26 +144,16 @@
     \uses{def:mpug_time_reversed_tensor,def:mpdo_operator_product}
     For every $N$, the periodic operator of $\mathcal T T$ is
     $O_N(\mathcal T T)=v^{\otimes N}\,\overline{O_N(T)}\,(v^{\otimes N})^\dagger$.
-    On the doubled physical index, each letter of $\mathcal T T$ is the
-    combination $\sum_{k,l}v_{ik}\overline{v_{jl}}\,\overline{T^{kl}}$ of the
-    conjugated letters of $T$. If $v^\dagger v=1$, then time reversal
-    commutes with stacking: the time-reversed tensor of the stacked product
+    If $v^\dagger v=1$, then the time-reversed tensor of the stacked product
     of two tensors is the stacked product of their time-reversed tensors.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The periodic operator is the trace of a product of letters, and complex
-    conjugation commutes with products and traces. The physical factors
-    $v$ and $\overline v$ act on the ket and bra legs and produce
-    $v^{\otimes N}$ and $(\overline v^{\otimes N})^T=(v^{\otimes N})^\dagger$,
+    Complex conjugation commutes with products and traces, so
     \begin{tnmath}
-        \[ \tn[trace]{ \mathcal TT & \cdots & \mathcal TT } = \tn[trace]{ v & & v \\ \overline T & \cdots & \overline T \\ v^\dagger & & v^\dagger }. \]
-    \end{tnmath}
-    For stacking two tensors $T$ and $S$, the contracted middle leg carries
-    $\sum_k\overline{v_{kb}}v_{kc}=(v^\dagger v)_{bc}=\delta_{bc}$,
-    \begin{tnmath}
-        \[ \tn{ v \\ \overline T \\ v^\dagger \\ v \\ \overline S \\ v^\dagger } = \tn{ v \\ \overline T \\ \overline S \\ v^\dagger }. \]
+        \[ \tn[trace]{ \mathcal TT & \cdots & \mathcal TT } = \tn[trace]{ v & & v \\ \overline T & \cdots & \overline T \\ v^\dagger & & v^\dagger }, \qquad\qquad
+            \tn{ \mathcal TT \\ \mathcal TS } = \tn{ v \\ \overline T \\ v^\dagger \\ v \\ \overline S \\ v^\dagger } = \tn{ v \\ \overline T \\ \overline S \\ v^\dagger }. \]
     \end{tnmath}
 \end{proof}
 
@@ -194,12 +181,11 @@
 
 \begin{proof}
     \leanok
-    A word in the recombined letters is the combination, with the same
-    coefficients for both tensors, of words of the same length in the
-    original letters; induction on the word with an arbitrary prefix gives
+    A word in the recombined letters is the same combination, for both tensors,
+    of words of the same length in the original letters; induction on the word with
+    an arbitrary prefix gives
     both recombination claims. Conjugation commutes with products. For the
-    gauge, $A'^{\mathbf w}Q=QA^{\mathbf w}$ gives
-    $PVB^{\mathbf w}WQ=PA'^{\mathbf w}Q=A^{\mathbf w}$,
+    gauge,
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ P & V & B : up=\mathbf w & W & Q } = \tn[physical[heavy]]{ P & A' : mps, orange, up=\mathbf w & Q }
             = \tn[physical[heavy]]{ P & Q & A : up=\mathbf w } = \tn[physical[heavy]]{ A : up=\mathbf w }. \]
@@ -224,11 +210,6 @@
     $g\mapsto O_g$, and let $P_g,Q_g$ be mutually inverse matrices with
     $T_g^{il}Q_g=Q_gO_g^{il}$. If $(V_{g,h},W_{g,h})$ are fusion tensors of
     the family $T$, then
-    \begin{align}
-        V'_{g,h} & =P_{gh}V_{g,h}(Q_g\otimes Q_h), &
-        W'_{g,h} & =(P_g\otimes P_h)W_{g,h}Q_{gh}
-        \notag
-    \end{align}
     \begin{tnmath}
         \[ \tn{ V'_{g,h} \\ } = \tn{ P_{gh} : mid & V_{g,h} & Q_g \\ & & Q_h }, \qquad\qquad
             \tn{ W'_{g,h} \\ } = \tn{ P_g & W_{g,h} & Q_{gh} : mid \\ P_h & & } \]
@@ -250,13 +231,11 @@
             = \tn{ O_{gh} }.
         \end{align*}
     \end{tnmath}
-    The
-    tensor products of the gauges commute with identity strands and with the
-    bond associator, which gives
-    $V'^L=P_{ghk}V^L(Q_g\otimes Q_h\otimes Q_k)$ and the same for the second
+    The tensor products of the gauges commute with identity strands and with the
+    bond associator, so
+    $V'^L=P_{ghk}V^L(Q_g\otimes Q_h\otimes Q_k)$, and the same holds for the second
     tree. The gauge $Q_g\otimes Q_h\otimes Q_k$ intertwines the letters of
-    the two triple products, so the dressed proportionality of the trees
-    is transported unchanged.
+    the two triple products, so the scalar that compares the trees is unchanged.
 \end{proof}
 
 \begin{lemma}[Conjugated fusion tensors of the time-reversed family]
@@ -297,8 +276,7 @@
     tensors, let $v$ be unitary, and suppose that
     $v^{\otimes N}\overline{O_g}=O_gv^{\otimes N}$ for every $g$ and every
     $N\geq1$, that is, $\mathcal TO_g=O_g\mathcal T$. Then for every $g$
-    there are mutually inverse matrices $P_g,Q_g$ with
-    $(\mathcal TT_g)^{il}Q_g=Q_gT_g^{il}$, where $T_g$ is the tensor of
+    there are mutually inverse matrices $P_g,Q_g$ with, for the tensor $T_g$ of
     $O_g$,
     \begin{tnmath}
         \[ \tn{ & v & \\ - & \overline{T_g} & Q_g \\ & v^\dagger & } = \tn{ Q_g & T_g }. \]
@@ -355,9 +333,8 @@
     \leanok
     \uses{def:mps_tensor}
     Let $v$ be a $d\times d$ matrix and $A$ a matrix product state tensor.
-    The time-reversed state tensor $\mathcal TA$ has letters
-    $(\mathcal TA)^i=\sum_j v_{ij}\overline{A^j}$, where the bar is entrywise
-    complex conjugation of the virtual matrices,
+    The time-reversed state tensor $\mathcal TA$, where the bar is entrywise
+    complex conjugation of the virtual matrices, is
     \begin{tnmath}
         \[ \tn{ \mathcal TA : up=i } = \tn{ v : up=i \\ \overline A }. \]
     \end{tnmath}
@@ -398,16 +375,8 @@
 \begin{proof}
     \leanok
     \uses{lem:mpug_reduction_recombination}
-    Entrywise conjugation commutes with matrix products and traces. Expanding
-    the product of recombined letters $\sum_j v_{ij}\overline{A^j}$ by
-    induction on $N$ produces the sum over configurations $\tau$ weighted by
-    $\prod_{k=0}^{N-1}v_{\sigma_k,\tau_k}=(v^{\otimes N})_{\sigma,\tau}$,
-    giving $\ket{V^{(N)}(\mathcal TA)}=v^{\otimes N}\overline{\ket{V^{(N)}(A)}}$
-    and hence the equivalence with positive-length equality of periodic
-    vectors. For $v^\dagger v=1$, contracting the shared physical index in
-    $(\mathcal TT)\cdot(\mathcal TA)$ inserts
-    $\sum_k\overline{v_{kb}}v_{kc}=\delta_{bc}$, giving
-    $\mathcal T(T\cdot A)$,
+    Conjugation commutes with matrix products and traces, which gives the first
+    claim and with it the second. For $v^\dagger v=1$,
     \begin{tnmath}
         \[ \tn{ \mathcal TT \\ \mathcal TA } = \tn{ v \\ \overline T \\ v^\dagger \\ v \\ \overline A } = \tn{ v \\ \overline T \\ \overline A }. \]
     \end{tnmath}
@@ -426,14 +395,12 @@
     Let $\{A_x\}_{x\in\mathsf X}$ be normal matrix product state tensors of
     positive bond dimensions $D_x$ that are each time-reversal invariant
     under $v^{\otimes N}K$. Then for every $x\in\mathsf X$ there are
-    mutually inverse $D_x\times D_x$ matrices $P_x,Q_x$ satisfying
-    $(\mathcal TA_x)^i Q_x=Q_x A_x^i$, and equivalently
-    $A_x^i P_x=P_x(\mathcal TA_x)^i$,
+    mutually inverse $D_x\times D_x$ matrices $P_x,Q_x$ satisfying the two
+    equivalent equations
     \begin{tnmath}
         \[ \tn{ v & \\ \overline{A_x} & Q_x } = \tn{ Q_x & A_x }, \qquad\qquad \tn{ A_x & P_x } = \tn{ & v \\ P_x & \overline{A_x} }. \]
     \end{tnmath}
     With $P_x=S_x$ and $Q_x=S_x^{-1}$,
-    these are the matrices $S_x$ of
     \cite[Section~4.3]{GarreRubio2023MPOSym}.
     % Source anchor: arXiv:2203.12563, line 867.
 \end{lemma}
@@ -466,21 +433,14 @@
     \leanok
     \uses{def:mpug_permuted_block_l_symbol,lem:mpug_time_reversed_mps_properties,lem:mpug_fusion_tensor_gauge_transport,lem:mpug_conjugated_fusion_tensors,lem:mpug_time_reversal_state_bond_gauge}
     Keep the setting of Definition~\ref{def:mpug_permuted_block_l_symbol},
-    let $v^\dagger v=1$, and let $(P_g,Q_g)$ and $(S_x,S_x^{-1})$ be exact
-    operator and state bond gauges satisfying
-    $(\mathcal TT_g)^{il}Q_g=Q_gT_g^{il}$ and
-    $(\mathcal TA_x)^i S_x^{-1}=S_x^{-1}A_x^i$. Given fusion tensors
+    let $v^\dagger v=1$, and let $(P_g,Q_g)$ and $(S_x,S_x^{-1})$ be
+    operator and state bond gauges as in
+    Lemmas~\ref{lem:mpug_time_reversal_bond_gauge}
+    and~\ref{lem:mpug_time_reversal_state_bond_gauge}. Given fusion tensors
     $(F^<_{g,h},F^>_{g,h})$ and action tensors $(V_{g,x},W_{g,x})$ with
     anomaly three-cochain $\omega$ and $L$-symbols $L$, conjugating both
     families gives fusion and action tensors of the time-reversed data, and
     transporting them by
-    \begin{align}
-        F'^<_{g,h}
-         & =P_{gh}\overline{F^<_{g,h}}(Q_g\otimes Q_h),   &
-        V'_{g,x}
-         & =S_{gx}\overline{V_{g,x}}(Q_g\otimes S_x^{-1})
-        \notag
-    \end{align}
     \begin{tnmath}
         \[ \tn{ F'^<_{g,h} \\ } = \tn{ P_{gh} : mid & \overline{F^<_{g,h}} & Q_g \\ & & Q_h }, \qquad\qquad
             \tn{ V'_{g,x} \\ } = \tn{ S_{gx} : mid & \overline{V_{g,x}} & Q_g \\ & & S_x^{-1} } \]
@@ -501,12 +461,9 @@
     Lemma~\ref{lem:mpug_reduction_recombination} shows that the transported
     maps $(V'_{g,x},W'_{g,x})$ reduce $T_g\cdot A_x$ onto $A_{gx}$. The
     identity strands, index identifications, and bond associator are real and
-    commute with the tensor products of the gauges, so the two composite
-    boundaries of the transported conjugated tensors equal
-    $S_{ghx}\,\overline{\alpha^x_{g,h}}\,(Q_g\otimes Q_h\otimes S_x^{-1})$
-    and
-    $S_{ghx}\,\overline{\varphi^x_{g,h}}\,(Q_g\otimes Q_h\otimes S_x^{-1})$.
-    For the first of them,
+    commute with the tensor products of the gauges. So both composite
+    boundaries of the transported tensors are the conjugated ones between
+    $S_{ghx}$ and $Q_g\otimes Q_h\otimes S_x^{-1}$; for two successive actions
     \begin{tnmath}
         \begin{align*}
             \tn{ V'_{g,hx} : tall=3 & - \\ & V'_{h,x} \\ & }
@@ -574,13 +531,11 @@
               (\ref{eq:mpug_tr_l_ratio}) and (\ref{eq:mpug_tr_l_phase}) hold
               with $\beta_{g,h}=1$.
     \end{enumerate}
-    This is the tensor-level realization of
-    \cite[Section~4.3]{GarreRubio2023MPOSym}, with the local correction
-    of~\cite{gap:glm23_time_reversal_l_symbol} replacing the printed modulus
-    identity $|L^x_{g,h}|^2=\gamma^x_{gh}/(\gamma^x_h\gamma^{hx}_g)$ by the
-    conjugate-ratio and squared-phase relations (\ref{eq:mpug_tr_l_ratio})
-    and (\ref{eq:mpug_tr_l_phase}) and retaining the fusion-tensor phase
-    $\beta_{g,h}$.
+    This is \cite[Section~4.3]{GarreRubio2023MPOSym}, where, by the local correction
+    of~\cite{gap:glm23_time_reversal_l_symbol}, the relations
+    (\ref{eq:mpug_tr_l_ratio}) and (\ref{eq:mpug_tr_l_phase}) with the
+    fusion-tensor phase $\beta_{g,h}$ replace the printed modulus
+    identity $|L^x_{g,h}|^2=\gamma^x_{gh}/(\gamma^x_h\gamma^{hx}_g)$.
     % Source anchor: arXiv:2203.12563, lines 865--958 (TRSF1group at line 954).
     % Local fix: docs/paper-gaps/glm23_time_reversal_l_symbol.tex.
 \end{lemma}
@@ -645,17 +600,15 @@
     \leanok
     \uses{def:mpug_l_symbols}
     For an $L$-symbol, define
-    \begin{align}
+    \begin{align*}
         \ell^x_{a,b;r}
          & =\frac{L^x_{ar,r^{-1}b}}{L^x_{a,b}}.
-        \label{eq:mpug_block_scalar}
-    \end{align}
+    \end{align*}
     The scalar $\ell$ is block-independent when
-    \begin{align}
+    \begin{align*}
         \ell^x_{a,b;r}
          & =\ell^y_{a,b;r}
-        \label{eq:mpug_block_independence}
-    \end{align}
+    \end{align*}
     for all $a,b,r\in G$ and $x,y\in\mathsf X$.
     % Source anchor: arXiv:2502.20257, app:block_indep, lines 6965--6974.
 \end{definition}
@@ -675,28 +628,22 @@
     gauge of a permutation $2$-cochain, the four scalar $L$-symbol properties
     used in the proof of the source proposition are, respectively, the
     existence of $\beta$ and $c$ such that
-    \begin{align}
+    \begin{align*}
         (L')^x_{g,h}       & =1
-                           &                     & \text{for all $x,g,h$ (i.e., $F'=0$)},
-        \label{eq:mpug_block_form_trivial}                                                \\
+                           &                     & \text{for all $x,g,h$ (i.e., $F'=0$)},                                                \\
         (L')^x_{a,b}       & =(L')^y_{a,b}
-                           &                     & \text{for all $x,y,a,b$},
-        \label{eq:mpug_block_form_constant}                                               \\
+                           &                     & \text{for all $x,y,a,b$},                                               \\
         \ell[L']^x_{a,b;r} & =1
-                           &                     & \text{for all $x,a,b,r$},
-        \label{eq:mpug_block_form_trivial_ell}                                            \\
+                           &                     & \text{for all $x,a,b,r$},                                            \\
         \ell[L']^x_{a,b;r} & =\ell[L']^y_{a,b;r}
                            &                     & \text{for all $x,y,a,b,r$}.
-        \label{eq:mpug_block_form_independent_ell}
-    \end{align}
+    \end{align*}
     % Source anchor: arXiv:2502.20257, prop:technical01, lines 6975--6989.
     This is~\cite[``Four scalar gauge formulations'']{QICLean2026Blueprint}.
 \end{definition}
 
-For a compatible scalar $L$-symbol,
-Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean2026Blueprint} establishes the
-algebraic equivalence among its four scalar gauge properties; the corresponding
-tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
+For a compatible scalar $L$-symbol the four properties are equivalent by
+Lemma~\cite[``Four scalar gauge formulations of block independence'']{QICLean2026Blueprint}.
 % Scope boundary: the tensor-facing bridge for arXiv:2502.20257,
 % prop:technical01 is not contained in the scalar L-symbol declarations.
 
@@ -736,8 +683,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
         \label{eq:mpug_stabilizer_h1}
     \end{align}
     As recorded in \cite{gap:fbc25_stabilizer_transition_index_typo}, the last
-    representative in $h_1$ corrects the printed $k_{g_1x}$. No finiteness or
-    normality assumption is required.
+    representative in $h_1$ corrects the printed $k_{g_1x}$.
     % Local correction:
     % https://sirui-lu.com/QICLean/paper-gaps/fbc25_stabilizer_transition_index_typo.pdf.
     % Source anchor: arXiv:2502.20257, lemma:h1h2 and eq:h1h2,
@@ -747,13 +693,10 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 \begin{proof}\leanok
     This is~\cite[``Stabilizer transition elements'']{QICLean2026Blueprint}.
     Transitivity gives one element carrying $x_0$ to each $x$, with the
-    identity chosen at $x=x_0$. Acting with (\ref{eq:mpug_stabilizer_transition})
-    on $x_0$ gives
-    $k_{gx}^{-1}g(k_xx_0)=k_{gx}^{-1}(gx)=x_0$.
-    For (\ref{eq:mpug_stabilizer_transition_product}), substituting
-    (\ref{eq:mpug_stabilizer_transition}) and cancelling
-    $k_{g_2x}k_{g_2x}^{-1}$ yields the product formula. The two formulas for
-    $h_1$ and $h_2$ are the corresponding specializations.
+    identity chosen at $x=x_0$. By (\ref{eq:mpug_stabilizer_transition})
+    $t_k(g,x)$ carries $x_0$ to $x$, to $gx$ and back to $x_0$, and in the product
+    (\ref{eq:mpug_stabilizer_transition_product}) the factors
+    $k_{g_2x}k_{g_2x}^{-1}$ cancel.
 \end{proof}
 
 \begin{lemma}[L-symbol induced by a stabilizer cocycle]
@@ -785,7 +728,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     \end{align}
     for all $a,b\in H$.
 
-    More precisely, two stabilizer cocycles are cohomologous exactly when
+    Two stabilizer cocycles are cohomologous exactly when
     their induced $L$-symbols differ by an action-tensor gauge and the trivial
     fusion-tensor gauge:
     \begin{align}
@@ -807,13 +750,8 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
         \gamma_{g,x} & =\varphi\bigl(t_k(g,x)\bigr)^{-1}.
         \label{eq:mpug_induced_action_gauge}
     \end{align}
-    Thus the induced action-gauge class depends only on the cohomology class
-    of $\psi$.
-
-    This establishes the scalar part of the $L$-symbol reduction in
-    \cite[lines~7028--7042]{FrancoRubio2025MPUGauging}; the
-    representation-theoretic claim for a tensor-derived $L$-symbol is not
-    asserted here.
+    This is the scalar part of the $L$-symbol reduction in
+    \cite[lines~7028--7042]{FrancoRubio2025MPUGauging}.
     % Source anchor: arXiv:2203.12563, Eq. (20).
 \end{lemma}
 
@@ -823,33 +761,33 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     $a=t_k(g,hkx)$, $b=t_k(h,kx)$, and $c=t_k(k,x)$,
     the product law (\ref{eq:mpug_stabilizer_transition_product}) gives
     $t_k(gh,kx)=ab$ and $t_k(hk,x)=bc$. Compatibility is therefore
-    \begin{align}
+    \begin{align*}
         \psi(a,b)\psi(ab,c)
          & =\psi(a,bc)\psi(b,c),
-    \end{align}
+    \end{align*}
     which is the cocycle equation. If $p,q\in H$, then
     $t_k(p,x_0)=p$ and $t_k(q,x_0)=q$ because $k_{x_0}=e$, proving
     (\ref{eq:mpug_induced_stabilizer_base}). For the forward gauge
     calculation, setting $a=t_k(g,hx)$ and $b=t_k(h,x)$ gives
     $t_k(gh,x)=ab$. Substituting (\ref{eq:mpug_induced_action_gauge}) into
     (\ref{eq:mpug_l_gauge}) gives the multiplier
-    \begin{align}
+    \begin{align*}
         \frac{\gamma_{gh,x}}{\gamma_{g,hx}\gamma_{h,x}}
          & =\varphi(ab)^{-1}
         \bigl(\varphi(a)^{-1}\varphi(b)^{-1}\bigr)^{-1}
         =\varphi(a)\varphi(b)\varphi(ab)^{-1}.
-    \end{align}
+    \end{align*}
     Formula (\ref{eq:mpug_stabilizer_cocycle_gauge}) now identifies the two
     induced $L$-symbols. Conversely, if
     $L[\psi_1]=(1,\gamma)\mathbin{\triangleright}L[\psi_2]$ and
     $\varphi(a)=\gamma_{a,x_0}^{-1}$ for $a\in H$, evaluating the gauge
     equality at $x_0$ and $a,b\in H$ gives
-    \begin{align}
+    \begin{align*}
         \psi_1(a,b)
          & =\frac{\gamma_{ab,x_0}}
         {\gamma_{a,x_0}\gamma_{b,x_0}}\psi_2(a,b)
         =\varphi(a)\varphi(b)\varphi(ab)^{-1}\psi_2(a,b).
-    \end{align}
+    \end{align*}
     Hence $\psi_1\sim\psi_2$, which proves the reverse implication in
     (\ref{eq:mpug_induced_cohomology_iff}).
 \end{proof}
@@ -910,10 +848,10 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     and, by (\ref{eq:mpug_stabilizer_transition_product}),
     $t_k(hk,x)=ba$ and $t_k(gh,kx)=cb$. The compatibility equation then
     follows from the $3$-cocycle equation at the four quadruples
-    \begin{align}
+    \begin{align*}
          & (g,h,k,p),\quad (g,h,kp,a^{-1}),\quad (g,hkp,a^{-1},b^{-1}),\quad
         (ghkp,a^{-1},b^{-1},c^{-1}),
-    \end{align}
+    \end{align*}
     together with $\omega(a^{-1},b^{-1},c^{-1})=1$. At $x_0$ and $a,b\in H$
     every argument of $\omega$ in (\ref{eq:mpug_stabilizer_reconstruction})
     lies in $H$, which gives $L^{x_0}_{a,b}=\psi(a,b)$. If
@@ -935,7 +873,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     $x_0\in\mathsf X$, let $H$ be its stabilizer, and choose $k_x\in G$ with
     $k_xx_0=x$ and $k_{x_0}=e$. If the anomaly class vanishes, some rescaling
     of the fusion and action tensors gives $\omega=1$ and
-    \begin{align}
+    \begin{align*}
         L^x_{g_1,g_2}
          & =\psi(h_1,h_2),
          &
@@ -944,8 +882,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
          &
         h_2
          & =k_{g_2x}^{-1}g_2k_x,
-        \notag
-    \end{align}
+    \end{align*}
     for a two-cocycle $\psi\colon H\times H\to\C^\times$. If $G$ is finite,
     $\psi$ can be chosen with values of modulus one.
 
@@ -1050,19 +987,10 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 
 \begin{proof}\leanok
     \uses{thm:mpug_anomaly_three_cochain_spec,cor:mpug_anomaly_class,thm:mpug_permuted_block_l_symbol_spec,lem:mpug_action_blocking,thm:mpug_fusion_scalar_gauge,lem:mpug_action_scalar_gauge}
-    For any blocked word $\mathbf w$ of length $n$ over the $L$-blocked
-    alphabet, write $\widetilde{\mathbf w}$ for its flattened word of length
-    $|\widetilde{\mathbf w}|=nL\ge n$ over the original alphabet. Every
-    blocked tensor and tensor product evaluates by flattening,
-    \begin{align}
-        (O_gO_h)^{[L],\,\mathbf w}
-         & = (O_gO_h)^{\widetilde{\mathbf w}}, \\
-        \bigl((O_gO_h)\cdot A_x\bigr)^{[L],\,\mathbf w}
-         & = \bigl((O_gO_h)\cdot A_x\bigr)^{\widetilde{\mathbf w}},
-        \notag
-    \end{align}
-    so any boundary dressed proportionality $B_1 T^{\mathbf u} = \lambda\,B_2 T^{\mathbf u}$
-    holding for all words $\mathbf u$ of length $|\mathbf u|\ge N_0$ passes to
+    A word $\mathbf w$ of length $n$ of a blocked tensor is a word of length
+    $nL\ge n$ of the tensor itself, so a dressed proportionality
+    $B_1 T^{\mathbf u} = \lambda\,B_2 T^{\mathbf u}$
+    for all words with $|\mathbf u|\ge N_0$ passes to
     $B_1 (T^{[L]})^{\mathbf w} = \lambda\,B_2 (T^{[L]})^{\mathbf w}$ for all
     $|\mathbf w|\ge N_0$ with the same scalar $\lambda$. Uniqueness of
     $\omega$ (Lemma~\ref{thm:mpug_anomaly_three_cochain_spec}) and of $L$
@@ -1072,9 +1000,8 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     of the anomaly class in $H^3(G,\C^\times)$.
 
     For fixed fusion tensors and two choices of action reductions
-    $(V_{g,x},W_{g,x})$ and $(V'_{g,x},W'_{g,x})$, comparing reductions against
-    long words yields scalars $\gamma_{g,x}\in\C^\times$ with
-    $V'_{g,x}(O_g\cdot A_x)^{\mathbf u}=\gamma_{g,x}\,V_{g,x}(O_g\cdot A_x)^{\mathbf u}$,
+    $(V_{g,x},W_{g,x})$ and $(V'_{g,x},W'_{g,x})$, comparing them against
+    long words $\mathbf u$ gives scalars $\gamma_{g,x}\in\C^\times$ with
     \begin{tnmath}
         \[ \tn[physical[heavy]]{ V'_{g,x} & O_g : up=\mathbf u \\ & A_x } = \gamma_{g,x}\, \tn[physical[heavy]]{ V_{g,x} & O_g : up=\mathbf u \\ & A_x }. \]
     \end{tnmath}
@@ -1275,15 +1202,14 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
               both blocked families one-site exterior buffers while preserving
               $\omega=1$ and $L=L_K[\psi]$.
     \end{enumerate}
-    These statements give the simple-MPU reduction-to-action-tensor and
-    stabilizer classification of
+    This is the classification of
     \cite[lines~1403--1931 and~7028--7064]{FrancoRubio2025MPUGauging} and
     \cite[Section~4.1, lines~731--761]{GarreRubio2023MPOSym}
-    (see~\cite{gap:fbc25_mpu_action_stabilizer_source_audit}), using the
+    (see~\cite{gap:fbc25_mpu_action_stabilizer_source_audit}), with the
     boundary-dressed comparison scalars of
     \cite{gap:fbc25_boundary_dressed_l_symbols}, the one-site exterior
-    buffer reading of \cite{gap:mgsc18_nilpotency_length_one_terminology},
-    the transition index correction of
+    buffers of \cite{gap:mgsc18_nilpotency_length_one_terminology},
+    the index correction of
     \cite{gap:fbc25_stabilizer_transition_index_typo}, and the
     stabilizer-trivial fusion gauge of \cite{gap:glm23_eq20_fusion_gauge}
     for (\ref{eq:mpug_stabilizer_reconstruction}).
@@ -1351,19 +1277,17 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     on block-dependent scalar cochains as follows. For a block-dependent
     $1$-cochain $\chi\colon G\times\mathsf X\to\C^\times$, its generalized
     coboundary is
-    \begin{align}
+    \begin{align*}
         (d\chi)^x_{g,h}
          & =\frac{\chi^{h x}_g\chi^x_h}{\chi^x_{gh}}.
-        \label{eq:mpug_generalized_coboundary}
-    \end{align}
+    \end{align*}
     For a block-dependent scalar $2$-cochain
     $f\colon\mathsf X\times G^2\to\C^\times$,
-    \begin{align}
+    \begin{align*}
         (df)^x_{g,h,k}
          & =\frac{f^x_{g,hk}f^x_{h,k}}
         {f^{k x}_{g,h}f^x_{gh,k}}.
-        \label{eq:mpug_generalized_two_coboundary}
-    \end{align}
+    \end{align*}
     As recorded in \cite{gap:fbc25_two_cochain_coboundary_index_typo}, the
     final group index in the denominator is $k$, correcting the printed
     formula. For a block-dependent scalar $3$-cochain
@@ -1379,18 +1303,15 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     A permutation $2$-cochain $F$ with label coordinates
     $\Omega\colon\mathsf X\times G^2\to\C^\times$ is a generalized
     $2$-cocycle, i.e., $F\in Z^2(G,A)$, if and only if
-    \begin{align}
+    \begin{align*}
         \Omega^x_{g,hk}\Omega^x_{h,k}
          & =\Omega^{k x}_{g,h}\Omega^x_{gh,k}.
-        \label{eq:mpug_generalized_cocycle}
-    \end{align}
+    \end{align*}
     The differential identities $d\Omega=1$ and $d(df)=1$ follow the group
     cohomology conventions of
     \cite[lines~5914--5922]{FrancoRubio2025MPUGauging}, with the
     three-to-four-cochain coboundary given explicitly by
     (\ref{eq:mpug_generalized_three_coboundary}).
-    No transitivity or finiteness assumption is imposed on $\mathsf X$.
-
     % Local fix: https://sirui-lu.com/QICLean/paper-gaps/fbc25_two_cochain_coboundary_index_typo.pdf.
     % Source anchor: arXiv:2502.20257, lines 5914--5922 and lemma:G_cocycle.
 \end{definition}
@@ -1407,10 +1328,9 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     block-dependent scalar $2$-cochain $f$ also satisfies $d^3\circ d^2=0$,
     yielding the identity of
     \cite[line~5922]{FrancoRubio2025MPUGauging},
-    \begin{align}
+    \begin{align*}
         d(df) & =1.
-        \label{eq:mpug_generalized_coboundary_squared}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
