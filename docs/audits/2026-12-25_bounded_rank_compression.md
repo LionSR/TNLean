@@ -32,8 +32,8 @@ form used there.
 | `Matrix.finrank_range_le_one_of_two_minor` | none; it was used only in the removed proofs |
 | `Matrix.exists_unit_fin_three_fix_zero_col1` | none; it was used only in the removed proofs |
 
-`Submodule.exists_le_finrank_eq` (a subspace of each intermediate dimension) moved from a private
-lemma of `QuquartRootRank` to `MultiThreeBlockRootRank`.
+`Submodule.exists_le_le_finrank_eq` (a subspace of each intermediate dimension between two given
+subspaces) moved from a private lemma of `QuquartRootRank` to `MultiThreeBlockRootRank`.
 
 The cases where the last rows span a space of dimension two or three are unchanged: there the
 transposed space acts on a space of dimension four, below the bound `r + 2 = 5`, and row-bordered

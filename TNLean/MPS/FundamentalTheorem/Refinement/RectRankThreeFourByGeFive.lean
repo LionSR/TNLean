@@ -27,8 +27,8 @@ or satisfies `Matrix.IsRowBorderedSkewThreeRect L`.
 ## Main result
 
 - `Matrix.rank_le_three_four_by_ge_five_classification`: the four-branch classification. When the
-  last rows of a normalized space are multiples of one vector, `Matrix.exists_compressed_of_hyperplane`
-  gives a compression directly.
+  last rows of a normalized space are multiples of one vector,
+  `Matrix.exists_compressed_of_hyperplane` gives a compression directly.
 
 ## Source reference
 
@@ -152,7 +152,7 @@ theorem rank_le_three_four_by_ge_five_classification {n : ℕ} (hn : 5 ≤ n)
             exact (hc x).trans (by rw [show (M₀ *ᵥ x) 3 = 0 from hx, mul_zero]))
           (mem_map_of_mem hM₀) (fun hle => hψ (LinearMap.ext fun x => hle ⟨x, rfl⟩))
         with ⟨W, hW, h⟩ | ⟨V, W, hV, hW, h⟩
-      · obtain ⟨W', hWW', -, hW'⟩ := Submodule.exists_le_finrank_eq (le_top : W ≤ ⊤) hW
+      · obtain ⟨W', hWW', -, hW'⟩ := Submodule.exists_le_le_finrank_eq (le_top : W ≤ ⊤) hW
           (by rw [finrank_top, Module.finrank_fin_fun]; norm_num)
         rw [Module.finrank_fin_fun] at hker
         exact Or.inr (Or.inr (Or.inl ⟨ker ψ, W', by omega, hW',

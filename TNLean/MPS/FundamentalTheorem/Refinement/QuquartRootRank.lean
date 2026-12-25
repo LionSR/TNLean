@@ -128,7 +128,8 @@ private lemma finrank_map_mulLeft_eq_one_of_pow_four {d q : ℕ}
       finrank ℂ W₁ = 4 at hr
     omega
   obtain ⟨W₁', hW₁W₁', _, hW₁'dim⟩ :=
-    Submodule.exists_le_finrank_eq (inf_le_left : W₁ ≤ S ^ (q + 1)) hW₁le2 (by rw [hT4]; norm_num)
+    Submodule.exists_le_le_finrank_eq (inf_le_left : W₁ ≤ S ^ (q + 1)) hW₁le2
+      (by rw [hT4]; norm_num)
   exact elim_comp_pred_two_of_pow_four hd hq ((isIrreducible_iff_transpose S).mp hIrr)
     (by rw [hDimT]; exact hS)
     (by rw [pow_map_transpose, hDimT]; exact hM5)

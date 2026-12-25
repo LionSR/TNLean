@@ -47,7 +47,7 @@ theorem finrank_map_add_finrank_inf_ker {K V W : Type*} [Field K] [AddCommGroup 
   exact LinearMap.finrank_range_add_finrank_ker _
 
 /-- Between two finite-dimensional subspaces there is a subspace of every intermediate dimension. -/
-theorem exists_le_finrank_eq {V : Type*} [AddCommGroup V] [Module ℂ V] [Module.Finite ℂ V]
+theorem exists_le_le_finrank_eq {V : Type*} [AddCommGroup V] [Module ℂ V] [Module.Finite ℂ V]
     {U T : Submodule ℂ V} (hUT : U ≤ T) {k : ℕ}
     (hU : finrank ℂ U ≤ k) (hk : k ≤ finrank ℂ T) :
     ∃ U' : Submodule ℂ V, U ≤ U' ∧ U' ≤ T ∧ finrank ℂ U' = k := by
