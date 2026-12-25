@@ -86,61 +86,14 @@ theorem _root_.MPTensor.CanonicalFormData.exists_gaugeEquiv_canonicalFormIIData
         (m := data.dim k) (hA := data.blocks_normal k))
   let newBlocks : (k : Fin data.r) → MPSTensor d (data.dim k) :=
     fun k => (blockData k).block
-  let blockGauge : (k : Fin data.r) → GL (Fin (data.dim k)) ℂ :=
-    fun k => Classical.choose (blockData k).gauge
-  let X := globalGaugeOfBlocks blockGauge
   let U := data.ambient_coisometry
-  let G := coisometryExtendGL U data.coisometric X
-  let B : MPSTensor d D := fun i =>
-    Uᴴ * toTensorFromBlocks data.weights newBlocks i * U
-  have hBlockGauge : ∀ k i, newBlocks k i =
-      (blockGauge k : Matrix (Fin (data.dim k)) (Fin (data.dim k)) ℂ) *
-        data.blocks k i *
-        (((blockGauge k)⁻¹ : GL (Fin (data.dim k)) ℂ) :
-          Matrix (Fin (data.dim k)) (Fin (data.dim k)) ℂ) := by
-    intro k
-    exact Classical.choose_spec (blockData k).gauge
-  have hDirect : ∀ i, toTensorFromBlocks data.weights newBlocks i =
-      (X : Matrix (Fin (∑ k : Fin data.r, data.dim k))
-        (Fin (∑ k : Fin data.r, data.dim k)) ℂ) *
-        toTensorFromBlocks data.weights data.blocks i *
-        (((X⁻¹ : GL (Fin (∑ k : Fin data.r, data.dim k)) ℂ)) :
-          Matrix (Fin (∑ k : Fin data.r, data.dim k))
-            (Fin (∑ k : Fin data.r, data.dim k)) ℂ) :=
-    toTensorFromBlocks_eq_globalGaugeOfBlocks_conj
-      data.weights data.blocks newBlocks blockGauge hBlockGauge
-  have hGU : (G : Matrix (Fin D) (Fin D) ℂ) * Uᴴ =
-      Uᴴ * (X : Matrix (Fin (∑ k : Fin data.r, data.dim k))
-        (Fin (∑ k : Fin data.r, data.dim k)) ℂ) :=
-    coisometryExtendGL_mul_conjTranspose U data.coisometric X
-  have hUGinv : U * (((G⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) =
-      (((X⁻¹ : GL (Fin (∑ k : Fin data.r, data.dim k)) ℂ)) :
-        Matrix (Fin (∑ k : Fin data.r, data.dim k))
-          (Fin (∑ k : Fin data.r, data.dim k)) ℂ) * U :=
-    mul_coisometryExtendGL_inv U data.coisometric X
-  have hGauge : GaugeEquiv A B := by
-    refine ⟨G, fun i => ?_⟩
-    rw [data.reconstruct i]
-    let C := toTensorFromBlocks data.weights data.blocks i
-    let Xmat : Matrix (Fin (∑ k : Fin data.r, data.dim k))
-        (Fin (∑ k : Fin data.r, data.dim k)) ℂ := X
-    let Xinv : Matrix (Fin (∑ k : Fin data.r, data.dim k))
-        (Fin (∑ k : Fin data.r, data.dim k)) ℂ :=
-      ((X⁻¹ : GL (Fin (∑ k : Fin data.r, data.dim k)) ℂ) : Matrix _ _ ℂ)
-    let Gmat : Matrix (Fin D) (Fin D) ℂ := G
-    let Ginv : Matrix (Fin D) (Fin D) ℂ :=
-      ((G⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
-    have hGU' : Gmat * Uᴴ = Uᴴ * Xmat := hGU
-    have hUGinv' : U * Ginv = Xinv * U := hUGinv
-    have hDirect' : toTensorFromBlocks data.weights newBlocks i = Xmat * C * Xinv :=
-      hDirect i
-    change Uᴴ * toTensorFromBlocks data.weights newBlocks i * U = _
-    calc
-      Uᴴ * toTensorFromBlocks data.weights newBlocks i * U =
-          Uᴴ * (Xmat * C * Xinv) * U := by rw [hDirect']
-      _ = (Uᴴ * Xmat) * C * (Xinv * U) := by simp only [Matrix.mul_assoc]
-      _ = (Gmat * Uᴴ) * C * (U * Ginv) := by rw [hGU', hUGinv']
-      _ = Gmat * (Uᴴ * C * U) * Ginv := by simp only [Matrix.mul_assoc]
+  let B : MPSTensor d D := fun i => Uᴴ * toTensorFromBlocks data.weights newBlocks i * U
+  choose blockGauge hBlockGauge using fun k => (blockData k).gauge
+  have hGauge : GaugeEquiv A B :=
+    GaugeEquiv.of_coisometry_reconstruction U U data.coisometric data.coisometric
+      data.reconstruct (fun _ => rfl) ⟨globalGaugeOfBlocks blockGauge,
+        toTensorFromBlocks_eq_globalGaugeOfBlocks_conj
+          data.weights data.blocks newBlocks blockGauge hBlockGauge⟩
   let dataB : CanonicalFormIIData B := {
       r := data.r
       dim := data.dim

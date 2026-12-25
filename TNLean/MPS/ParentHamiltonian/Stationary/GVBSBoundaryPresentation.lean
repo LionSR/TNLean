@@ -96,6 +96,18 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1441--1442. -/
 def bondStateDensity (φ : Fin k × Fin k → ℂ) : Matrix (Fin k) (Fin k) ℂ :=
   leftBondDensity φ 1
 
+/-- A fourfold finite sum may be taken in the reverse order. -/
+private theorem sum_reverse_four {α β γ δ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    [Fintype δ] (f : α → β → γ → δ → ℂ) :
+    ∑ a, ∑ b, ∑ c, ∑ e, f a b c e = ∑ e, ∑ c, ∑ b, ∑ a, f a b c e := by
+  have h3 (a : α) : ∑ b, ∑ c, ∑ e, f a b c e = ∑ e, ∑ c, ∑ b, f a b c e :=
+    (Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans
+      (Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ => Finset.sum_comm))
+  simp_rw [h3]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ =>
+    Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ => Finset.sum_comm)
+
 /-- The bond functional on a Kronecker product is a trace against
 `leftBondDensity`. -/
 theorem bondFunctional_kronecker (φ : Fin k × Fin k → ℂ)
@@ -114,18 +126,8 @@ theorem bondFunctional_kronecker (φ : Fin k × Fin k → ℂ)
       Matrix.transpose_apply, Matrix.conjTranspose_apply, bondMatrix, Finset.sum_mul]
     refine Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun b _ =>
       Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a _ => by ring
-  rw [hL, hR]
-  let e : (Fin k × Fin k × Fin k × Fin k) ≃ (Fin k × Fin k × Fin k × Fin k) :=
-    { toFun := fun ⟨a, b, c, d⟩ => ⟨d, b, c, a⟩
-      invFun := fun ⟨d, b, c, a⟩ => ⟨a, b, c, d⟩
-      left_inv := fun ⟨_, _, _, _⟩ => rfl
-      right_inv := fun ⟨_, _, _, _⟩ => rfl }
-  simpa only [Fintype.sum_prod_type] using Fintype.sum_equiv e
-    (fun p : Fin k × Fin k × Fin k × Fin k =>
-      star (φ (p.1, p.2.1)) * P p.1 p.2.2.1 * B p.2.1 p.2.2.2 * φ (p.2.2.1, p.2.2.2))
-    (fun q : Fin k × Fin k × Fin k × Fin k =>
-      star (φ (q.2.2.2, q.2.1)) * P q.2.2.2 q.2.2.1 * B q.2.1 q.1 * φ (q.2.2.1, q.1))
-    (fun ⟨_, _, _, _⟩ => rfl)
+  rw [hL, hR, sum_reverse_four]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
 
 /-- The one-site Heisenberg transfer operator
 $\mathbb{E}_A(B) = (\operatorname{id}_{M_k} \otimes \Phi)(W A W^* \otimes B)$.
@@ -185,20 +187,7 @@ theorem dualNormalizationMatrix_eq_sum (G : GVBSData d k) :
       Matrix.conjTranspose_apply, bondMatrix, Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun c' _ =>
       Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a _ => by ring
-  rw [h1, h2]
-  let e : (Fin k × Fin k × Fin k × Fin d) ≃ (Fin d × Fin k × Fin k × Fin k) :=
-    { toFun := fun ⟨a, c, c', s⟩ => ⟨s, c', c, a⟩
-      invFun := fun ⟨s, c', c, a⟩ => ⟨a, c, c', s⟩
-      left_inv := fun ⟨_, _, _, _⟩ => rfl
-      right_inv := fun ⟨_, _, _, _⟩ => rfl }
-  simpa only [Fintype.sum_prod_type] using Fintype.sum_equiv e
-    (fun p : Fin k × Fin k × Fin k × Fin d =>
-      star (G.bondVec (p.1, p.2.1)) * G.bondVec (p.1, p.2.2.1) *
-        G.siteSlice p.2.2.2 p.2.1 b * star (G.siteSlice p.2.2.2 p.2.2.1 b'))
-    (fun q : Fin d × Fin k × Fin k × Fin k =>
-      star (G.bondVec (q.2.2.2, q.2.2.1)) * G.bondVec (q.2.2.2, q.2.1) *
-        G.siteSlice q.1 q.2.2.1 b * star (G.siteSlice q.1 q.2.1 b'))
-    (fun ⟨_, _, _, _⟩ => rfl)
+  rw [h1, h2, sum_reverse_four]
 
 /-- Exact Kraus representation of the one-site GVBS Heisenberg map (3.3):
 $\mathbb{E}_A(B) = \sum_{s,t} A_{st} K_s^* B K_t$.
@@ -228,22 +217,7 @@ theorem heisenbergSiteMap_eq_kraus (G : GVBSData d k)
         star_star, Finset.sum_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl fun c' _ => Finset.sum_congr rfl fun b' _ =>
         Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun b _ => by ring
-    rw [hR]
-    let e : (Fin k × Fin k × Fin k × Fin k) ≃ (Fin k × Fin k × Fin k × Fin k) :=
-      { toFun := fun ⟨c', b', c, b⟩ => ⟨b, c, b', c'⟩
-        invFun := fun ⟨b, c, b', c'⟩ => ⟨c', b', c, b⟩
-        left_inv := fun ⟨_, _, _, _⟩ => rfl
-        right_inv := fun ⟨_, _, _, _⟩ => rfl }
-    simpa only [Fintype.sum_prod_type] using Fintype.sum_equiv e
-      (fun p : Fin k × Fin k × Fin k × Fin k =>
-        star (G.bondVec (p.2.2.2, p.2.2.1)) *
-          (G.siteSlice s a p.2.2.2 * star (G.siteSlice t a' p.2.1)) *
-          B p.2.2.1 p.1 * G.bondVec (p.2.1, p.1))
-      (fun q : Fin k × Fin k × Fin k × Fin k =>
-        star (G.bondVec (q.1, q.2.1)) *
-          (G.siteSlice s a q.1 * star (G.siteSlice t a' q.2.2.1)) *
-          B q.2.1 q.2.2.2 * G.bondVec (q.2.2.1, q.2.2.2))
-      (fun ⟨_, _, _, _⟩ => rfl)
+    rw [hR, sum_reverse_four]
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, hterm, Finset.mul_sum]
   have hsite (b b' : Fin k) :
       (G.siteMap * A * G.siteMapᴴ) (a, b) (a', b') =
@@ -411,61 +385,17 @@ theorem finiteChainNumerator_conjTranspose_mul_self_eq_zero (G : GVBSData d k)
     simpa only [Finset.sum_mul, smul_mul_assoc, Matrix.trace_sum,
       Matrix.trace_smul, smul_eq_mul] using hb
   rw [finiteChainNumerator_eq_trace_forward]
-  set A := ((Kraus.mapLM G.heisenbergTensor ^ ℓ) (leftBondDensity G.bondVec P))ᵀ
-  set B := ((Kraus.adjointMapLM G.heisenbergTensor ^ r) Q)ᵀ
-  have hfactor :
-      (∑ τ : Cfg d n, ∑ σ : Cfg d n,
-        (Yᴴ * Y) τ σ * Matrix.trace
-          (A * Kraus.evalWord G.forwardTensor (List.ofFn σ) * B *
-            (Kraus.evalWord G.forwardTensor (List.ofFn τ))ᴴ)) =
-      ∑ b : Cfg d n, Matrix.trace
-        (A * (∑ σ : Cfg d n, Y b σ • Kraus.evalWord G.forwardTensor (List.ofFn σ)) * B *
-          (∑ τ : Cfg d n, Y b τ • Kraus.evalWord G.forwardTensor (List.ofFn τ))ᴴ) := by
-    have hL :
-        (∑ τ : Cfg d n, ∑ σ : Cfg d n,
-          (Yᴴ * Y) τ σ * Matrix.trace
-            (A * Kraus.evalWord G.forwardTensor (List.ofFn σ) * B *
-              (Kraus.evalWord G.forwardTensor (List.ofFn τ))ᴴ)) =
-        ∑ τ : Cfg d n, ∑ σ : Cfg d n, ∑ b : Cfg d n,
-          star (Y b τ) * Y b σ * Matrix.trace
-            (A * Kraus.evalWord G.forwardTensor (List.ofFn σ) * B *
-              (Kraus.evalWord G.forwardTensor (List.ofFn τ))ᴴ) := by
-      refine Finset.sum_congr rfl fun τ _ => Finset.sum_congr rfl fun σ _ => ?_
-      rw [Matrix.mul_apply, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Matrix.conjTranspose_apply]
-    have hR :
-        (∑ b : Cfg d n, Matrix.trace
-          (A * (∑ σ : Cfg d n, Y b σ • Kraus.evalWord G.forwardTensor (List.ofFn σ)) * B *
-            (∑ τ : Cfg d n, Y b τ • Kraus.evalWord G.forwardTensor (List.ofFn τ))ᴴ)) =
-        ∑ b : Cfg d n, ∑ τ : Cfg d n, ∑ σ : Cfg d n,
-          star (Y b τ) * Y b σ * Matrix.trace
-            (A * Kraus.evalWord G.forwardTensor (List.ofFn σ) * B *
-              (Kraus.evalWord G.forwardTensor (List.ofFn τ))ᴴ) := by
-      refine Finset.sum_congr rfl fun b _ => ?_
-      simp only [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Finset.sum_mul,
-        Matrix.mul_smul, smul_mul_assoc, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul,
-        Finset.mul_sum]
-      refine Finset.sum_congr rfl fun τ _ => Finset.sum_congr rfl fun σ _ => by ring
-    rw [hL, hR]
-    let e : (Cfg d n × Cfg d n × Cfg d n) ≃ (Cfg d n × Cfg d n × Cfg d n) :=
-      { toFun := fun ⟨τ, σ, b⟩ => ⟨b, τ, σ⟩
-        invFun := fun ⟨b, τ, σ⟩ => ⟨τ, σ, b⟩
-        left_inv := fun ⟨_, _, _⟩ => rfl
-        right_inv := fun ⟨_, _, _⟩ => rfl }
-    simpa only [Fintype.sum_prod_type] using Fintype.sum_equiv e
-      (fun p : Cfg d n × Cfg d n × Cfg d n =>
-        star (Y p.2.2 p.1) * Y p.2.2 p.2.1 * Matrix.trace
-          (A * Kraus.evalWord G.forwardTensor (List.ofFn p.2.1) * B *
-            (Kraus.evalWord G.forwardTensor (List.ofFn p.1))ᴴ))
-      (fun q : Cfg d n × Cfg d n × Cfg d n =>
-        star (Y q.1 q.2.1) * Y q.1 q.2.2 * Matrix.trace
-          (A * Kraus.evalWord G.forwardTensor (List.ofFn q.2.2) * B *
-            (Kraus.evalWord G.forwardTensor (List.ofFn q.2.1))ᴴ))
-      (fun ⟨_, _, _⟩ => rfl)
-  rw [hfactor]
-  simp only [hC, mul_zero, zero_mul, Matrix.conjTranspose_zero, Matrix.trace_zero,
-    Finset.sum_const_zero]
+  refine Finset.sum_eq_zero fun τ _ => ?_
+  simp_rw [Matrix.mul_apply, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_eq_zero fun b _ => ?_
+  have h := congrArg (fun M => star (Y b τ) * Matrix.trace
+    (((Kraus.mapLM G.heisenbergTensor ^ ℓ) (leftBondDensity G.bondVec P))ᵀ * M *
+      ((Kraus.adjointMapLM G.heisenbergTensor ^ r) Q)ᵀ *
+        (Kraus.evalWord G.forwardTensor (List.ofFn τ))ᴴ)) (hC b)
+  simpa only [Finset.mul_sum, Finset.sum_mul, mul_smul_comm, smul_mul_assoc, Matrix.trace_sum,
+    Matrix.trace_smul, smul_eq_mul, mul_zero, zero_mul, Matrix.trace_zero,
+    Matrix.conjTranspose_apply, mul_assoc] using h
 
 /-- Every nondegenerate finite-chain GVBS expectation assigns expectation one
 to the open-boundary support projection of `G.forwardTensor`. -/

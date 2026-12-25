@@ -763,6 +763,45 @@ chain the two end spins remain as boundary data.
     (\ref{eq:aklt_so3_sign_mul}).
 \end{proof}
 
+\begin{theorem}[Half-integer spins are projective representations of $\mathrm{SO}(3)$]%
+    \label{thm:so3_projective_spin}
+    \lean{SpinCover.spinRep,
+        SpinCover.continuous_spinRep,
+        SpinCover.spinRep_negOneSU2,
+        SpinCover.spinRep_diagonal,
+        SpinCover.eq_smul_one_of_forall_commute_spinRep,
+        SpinCover.spinSO3Rep,
+        SpinCover.spinSO3Rep_spinHalfCoverSO3,
+        SpinCover.continuous_spinSO3Rep,
+        SpinCover.so3ProjectiveSign_spinSO3Rep}
+    \leanok
+    \uses{def:so3_projective_sign}
+    Let $n\ge0$. There is a continuous homomorphism $V_n:\mathrm{SU}(2)\to\mathrm U(n+1)$ with
+    \begin{align}
+        V_n\bigl(\operatorname{diag}(e^{i\theta/2},e^{-i\theta/2})\bigr)
+         & =\operatorname{diag}\bigl(e^{i\theta(n/2-k)}\bigr)_{k=0}^n, &
+        V_n(-\Id_2) & =(-1)^n\Id_{n+1},\notag
+    \end{align}
+    such that only scalar matrices commute with all $V_n(U)$. This is the representation of spin $n/2$.
+    It gives a continuous projective representation $\rho_n:\mathrm{SO}(3)\to\mathrm{PU}(n+1)$ with
+    $\rho_n(R(U))=[V_n(U)]$, and $\varepsilon(\rho_n)=(-1)^n$. By
+    Theorem~\ref{thm:so3_projective_classification}, $\rho_n$ comes from a continuous linear
+    representation of $\mathrm{SO}(3)$ if and only if the spin $n/2$ is an integer
+    \cite[Section~III.A, local TeX line~1106]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:so3_projective_sign}
+    Let $D_k$, $0\le k\le n$, be the sum of the words in $(\C^2)^{\otimes n}$ with $k$ letters equal to
+    one, divided by $\binom nk^{1/2}$. These vectors are an orthonormal basis of the symmetric vectors,
+    which $U^{\otimes n}$ preserves. The matrix of $U^{\otimes n}$ in this basis is $V_n(U)$. This gives
+    the values at the diagonal matrices and at $-\Id_2$. A matrix $M$ that commutes with
+    $V_n(\operatorname{diag}(e^{i\theta/2},e^{-i\theta/2}))$ for every $\theta$ is diagonal. For a real
+    rotation $U$ with first column $(a,b)$, $ab\ne0$, the entry
+    $V_n(U)_{k0}=\binom nk^{1/2}a^{n-k}b^k$ is not zero, so $M_{kk}=M_{00}$ for every $k$. Since
+    $\det V_n(U)=1$ for every $U$, $V_n$ is the lift of $\rho_n$ to $\mathrm{SU}(n+1)$.
+\end{proof}
+
 \begin{definition}[Virtual spin-$\tfrac{1}{2}$ representation of the AKLT tensor]%
     \label{def:aklt_virtual_so3_rep}
     \lean{MPSTensor.akltVirtualSO3Rep,

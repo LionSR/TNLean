@@ -318,3 +318,28 @@ of~\cite{Arad2016RigorousRG}.
     two-cut rank bound as every polynomial of degree $\ell^2$ in a Hamiltonian
     of the two-window form.
 \end{proof}
+
+\begin{lemma}[Trade-offs between rank and contraction]
+    \label{lem:alvv_rank_contraction_tradeoff}
+    \lean{TNLean.MPS.AreaLaw.eventually_two_rpow_log_rpow_mul_contraction_lt_one,
+        Submodule.exists_isViable_finrank_lt_of_pow_mul_lt_half}
+    \leanok
+    \uses{cor:alvv_good_projector_hard_truncation}
+    \begin{enumerate}
+        \item Fix $q\ge1$, $\gamma>0$, $t,\eta_0\in\R$ and $0<\mu\le1$. For all sufficiently
+              large $\ell$, the parameters $D=(q\ell)^{68\ell}$ and
+              $\Delta=4\exp\bigl(-4\ell^2\sqrt{\gamma/(3t+4\ell-\eta_0)}\bigr)$ satisfy
+              $2^{(\log_2D)^{3/2-\mu}}\Delta<1$.
+        \item In the existence statement for a viable set of small dimension
+              of~\cite{QICLean2026Blueprint}, the condition $D^{12}\Delta\le10^{-5}$
+              may be replaced by $D^{29}\Delta<1/2$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For the first part, $\log_2D\le C\ell^{1+\mu/2}$, so
+    $(\log_2D)^{3/2-\mu}\le C'\ell^{3/2-\mu/4}$, while $-\log\Delta\ge c\,\ell^{3/2}-\log4$
+    with $c>0$. For the second part, $D\ge2$ and $D^{29}\Delta<1/2$ give
+    $D^{12}\Delta<2^{-18}<10^{-5}$.
+\end{proof}
+
+These are the forms of the trade-off in~\cite[lines 705 and 1891]{Arad2016RigorousRG}.

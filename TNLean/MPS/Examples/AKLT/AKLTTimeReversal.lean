@@ -7,7 +7,10 @@ module
 
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.UnitInterval
 import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+import TNLean.MPS.Symmetry.ContinuousFamily.IndexPath
 import Mathlib.Analysis.Complex.Basic
 
 /-!
@@ -41,6 +44,8 @@ The cohomology counts of lines 1161–1162 are not formalized here.
 * `MPSTensor.akltAntisymmetricGauge_mul_map_star`
 * `MPSTensor.aklt_timeReversal_index_eq_neg_one`
 * `MPSTensor.aklt_reflection_index_eq_neg_one`
+* `MPSTensor.aklt_timeReversal_index_of_continuous_path`,
+  `MPSTensor.aklt_reflection_index_of_continuous_path`
 
 ## References
 
@@ -143,6 +148,40 @@ theorem aklt_reflection_index_eq_neg_one (X : Matrix.unitaryGroup (Fin 2) ℂ) {
     (X : Matrix (Fin 2) (Fin 2) ℂ) * (X : Matrix (Fin 2) (Fin 2) ℂ).map (starRingEnd ℂ) = -1 := by
   rw [mul_map_star_eq_of_reflection_gauges aklt_isNormal X akltAntisymmetricGauge h
     akltTensor_reflection]
+  exact akltAntisymmetricGauge_mul_map_star
+
+/-- **Time reversal protects the AKLT state.** A continuous path of time-reversal invariant normal
+tensors of bond dimension two that starts at the AKLT tensor ends at a tensor of index `-1`.
+Source: arXiv:1010.3732, lines 2046–2055. -/
+theorem aklt_timeReversal_index_of_continuous_path {A : unitInterval → MPSTensor 3 2}
+    (hA : Continuous A) (hN : ∀ s, Kraus.IsNormal (A s)) (h0 : A 0 = akltTensor)
+    (hsym : ∀ s, ∃ (ζ : ℂˣ) (V : GL (Fin 2) ℂ), ∀ i,
+      ∑ j, akltSpinRotationY i j • (A s j).map (starRingEnd ℂ) =
+        (ζ : ℂ) • (V⁻¹.val * A s i * V.val))
+    (Y : Matrix.unitaryGroup (Fin 2) ℂ) {ζ : ℂ}
+    (hY : ∀ i, ∑ j, akltSpinRotationY i j • (A 1 j).map (starRingEnd ℂ) =
+      ζ • (Y.valᴴ * A 1 i * Y.val)) :
+    Y.val * Y.val.map (starRingEnd ℂ) = -1 := by
+  rw [← timeReversal_index_eq_of_continuous_path hA hN akltSpinRotationY_mul_map_star hsym
+    akltAntisymmetricGauge Y (ζ := 1) (fun i => ?_) hY]
+  · exact akltAntisymmetricGauge_mul_map_star
+  · rw [h0, one_smul, ← akltTensor_timeReversal]
+    ext a b
+    fin_cases i <;> fin_cases a <;> fin_cases b <;>
+      simp [akltSpinRotationY, akltTensor, Fin.sum_univ_three]
+
+/-- **Reflection protects the AKLT state.** A continuous path of reflection invariant normal
+tensors of bond dimension two that starts at the AKLT tensor ends at a tensor of index `-1`.
+Source: arXiv:1010.3732, lines 2046–2055. -/
+theorem aklt_reflection_index_of_continuous_path {A : unitInterval → MPSTensor 3 2}
+    (hA : Continuous A) (hN : ∀ s, Kraus.IsNormal (A s)) (h0 : A 0 = akltTensor)
+    (hsym : ∀ s, ∃ (ζ : ℂˣ) (V : GL (Fin 2) ℂ), ∀ i,
+      (A s i)ᵀ = (ζ : ℂ) • (V⁻¹.val * A s i * V.val))
+    (Y : Matrix.unitaryGroup (Fin 2) ℂ) {ζ : ℂ}
+    (hY : ∀ i, (A 1 i)ᵀ = ζ • (Y.valᴴ * A 1 i * Y.val)) :
+    Y.val * Y.val.map (starRingEnd ℂ) = -1 := by
+  rw [← reflection_index_eq_of_continuous_path hA hN hsym akltAntisymmetricGauge Y (ζ := -1)
+    (fun i => by rw [h0]; exact akltTensor_reflection i) hY]
   exact akltAntisymmetricGauge_mul_map_star
 
 end MPSTensor

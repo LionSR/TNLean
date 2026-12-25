@@ -457,6 +457,23 @@ $N\geq2$. Constants depend only on $d$, $J$ and $\delta$. In
 infinite chain the class of a gapped ground state is that
 of~\cite{Ogata2018Z2Index}.
 
+\begin{lemma}[Symmetries of a unique ground state]
+    \label{lem:unique_ground_state_symmetry}
+    \lean{ManyBody.exists_apply_eq_smul_of_finrank_groundSpace_eq_one,
+        ManyBody.star_dotProduct_conj_mulVec_of_finrank_groundSpace_eq_one}
+    \leanok
+    Let $\psi$ span the eigenspace of a Hamiltonian $H$ for some energy. If $[H,V]=0$, then
+    $V\psi=\chi\psi$ for some $\chi\in\C$. If $V$ is in addition unitary, then
+    $\langle\psi,V^\dagger OV\psi\rangle=\langle\psi,O\psi\rangle$ for every operator $O$. In
+    particular, the local reduced density matrices of the unique ground state of a translation
+    invariant Hamiltonian do not depend on the position \cite[Section~II.A]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    $V$ preserves the eigenspace, which is a line. For unitary $V$ and $\psi\neq0$, comparing the
+    norms of $V\psi$ and $\psi$ gives $|\chi|=1$.
+\end{proof}
+
 \begin{lemma}[Entropy and correlations of ground states on a ring]
     \label{lem:spt_ring_area_law}
     \lean{TNLean.MPS.AreaLaw.exists_regionEntropy_blockPreimage_le,

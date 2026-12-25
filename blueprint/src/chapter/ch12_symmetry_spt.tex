@@ -2140,6 +2140,64 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
     excludes.
 \end{proof}
 
+\begin{definition}[Tensor with a two-site unit cell]
+    \label{def:two_site_cell}
+    \lean{MPSTensor.twoSiteCell, MPSTensor.pairTensor, MPSTensor.halfSign}
+    \leanok
+    For tensors $A,B$ of bond dimension $D$ let
+    \begin{align}
+        C^i & =\begin{pmatrix}0&A^i\\B^i&0\end{pmatrix},\qquad
+        Z=\begin{pmatrix}\Id&0\\0&-\Id\end{pmatrix}.
+        \label{eq:two_site_cell}
+    \end{align}
+    The two-site cells are $A^iB^j$ and $B^iA^j$, with physical index $(i,j)$
+    \cite[Section~III.A, local TeX lines~1219--1227]{Cirac2021Matrix}.
+\end{definition}
+
+\begin{theorem}[The uniform tensor of a state with a two-site unit cell]
+    \label{thm:two_site_cell}
+    \lean{MPSTensor.evalWord_twoSiteCell_even, MPSTensor.coeff_twoSiteCell_even,
+        MPSTensor.coeff_twoSiteCell_odd, MPSTensor.twoSiteCell_mul_halfSign,
+        MPSTensor.halfSign_mul_self, MPSTensor.conjTranspose_halfSign,
+        MPSTensor.hasEigenvalue_neg_mapLM_twoSiteCell}
+    \leanok
+    \uses{def:two_site_cell,def:mpv}
+    The matrix product vector of $C$ vanishes on rings of odd length. On a ring of $2N$ sites it is
+    the sum of the vectors of the two cells on $N$ pairs, the second being the first translated by
+    one site, and the words of $C$ of even length are the direct sums of the words of the two cells.
+    If $\lambda$ is an eigenvalue of $X\mapsto\sum_iC^iXC^{i\dagger}$, so is $-\lambda$.
+\end{theorem}
+\begin{proof}\leanok
+    The product of two matrices $C^i$ is block diagonal with the blocks $A^iB^j$ and $B^iA^j$. From
+    $C^iZ=-ZC^i$ and $Z^2=\Id$ a word of odd length has trace zero, and $ZX$ is an eigenvector with
+    eigenvalue $-\lambda$ if $X$ is one with eigenvalue $\lambda$.
+\end{proof}
+
+\begin{theorem}[Invariant subspaces of a tensor with a two-site unit cell]
+    \label{thm:two_site_cell_irreducible}
+    \lean{MPSTensor.isIrreducibleFamily_twoSiteCell_iff,
+        MPSTensor.isIrreducibleFamily_twoSiteCell_of_mpv_ne}
+    \leanok
+    \uses{def:two_site_cell,def:normal,def:mpv}
+    Let $D\ge1$ and let both cells be normal. The matrices $C^i$ have no common nontrivial invariant
+    subspace if and only if there is no $X\in\GL_D(\C)$ with $B^i=XA^iX$ for all $i$. In particular
+    they have none if the vectors of the two cells differ on some ring.
+\end{theorem}
+\begin{proof}\leanok
+    An invariant subspace $V\subseteq\C^D\oplus\C^D$ is invariant under the block-diagonal products
+    of two letters. The cells act irreducibly, so the two projections of $V$ and its intersections
+    with the two summands are zero or everything. If an intersection is a whole summand, a nonzero
+    letter $A^i$ or $B^i$ maps it to a nonzero subspace of the other one, and $V$ is everything. If
+    a projection is zero, $V=0$. Otherwise $V=\{(x,Xx)\}$ for an invertible $X$, and
+    $C^i(x,Xx)=(A^iXx,B^ix)$ lies in $V$ if and only if $B^i=XA^iX$. In that case
+    $B^iA^j=X(A^iB^j)X^{-1}$, so the two cells have the same vectors.
+\end{proof}
+
+The review says without a condition that~(\ref{eq:two_site_cell}) has no invariant subspace. It
+considers two different ground states, exchanged by the translation, and
+Theorem~\ref{thm:two_site_cell_irreducible} covers this case. For $A=B$ the matrices $C^i$ preserve
+$\{(x,x)\}$.
+
 \begin{lemma}[Anticommuting physical symmetries are obstructed]
     \label{thm:anticommuting_physical_obstruction}
     \lean{MPSTensor.not_anticommuting_gauges_of_isNormal}
@@ -2187,6 +2245,29 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
     Lemma~\ref{thm:anticommuting_physical_obstruction} rules out.  The source
     argues instead through the alternation of integer and half-integer virtual
     spins.
+\end{proof}
+
+\begin{theorem}[Integer filling of a uniform normal state]
+    \label{thm:integer_filling}
+    \lean{MPSTensor.dvd_of_isNormal_of_charge}
+    \leanok
+    \uses{def:normal}
+    Let the basis vectors of a site carry integer charges $n_i$, and let $q\ge1$ and $p\in\Z$. If $A$
+    is a normal tensor with $D\ge1$ and $\ket{\psi_{qM}(A)}$ has total charge $pM$ for every $M$,
+    then $q\mid p$. In particular, no uniform normal state has one charge per two sites
+    \cite[Section~III.C]{Cirac2021Matrix}. No condition is imposed on rings whose length is not a
+    multiple of $q$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:gauge_phase_unique_normal}
+    Let $\zeta$ be a primitive $q$-th root of unity. The tensors $A^i$ and $\zeta^{n_i}A^i$ are normal
+    and have proportional vectors at infinitely many lengths, so $\zeta^{n_i}A^i=c\,XA^iX^{-1}$ for
+    some $X\in\GL_D(\C)$ and $c\ne0$. Applying this $q$ times gives $A^i=c^q\,X^qA^iX^{-q}$, and
+    Lemma~\ref{lem:gauge_phase_unique_normal} gives $c^q=1$. On $qM$ sites the two vectors differ by
+    the factor $\zeta^{pM}$ and also by $c^{qM}=1$. The vectors of a normal tensor are nonzero at all
+    large lengths, so $\zeta^{pM}=1$ for two consecutive values of $M$. Hence $\zeta^p=1$ and
+    $q\mid p$.
 \end{proof}
 
 \begin{theorem}[Alternation of integer and half-integer virtual spins]

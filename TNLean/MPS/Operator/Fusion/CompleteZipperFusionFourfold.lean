@@ -328,22 +328,10 @@ private theorem rightFourfoldFirstAnalysis_mul_synthesis (a b c d : Λ) :
 
 private theorem rightFourfoldSecondAnalysis_mul_synthesis (a b c d e : Λ) :
     Fus.rightFourfoldSecondAnalysis a b c d e *
-      Fus.rightFourfoldSecondSynthesis a b c d e = 1 := by
-  unfold rightFourfoldSecondAnalysis rightFourfoldSecondSynthesis
-  rw [Matrix.submatrix_mul_equiv _ _ _
-      (Fus.rightFourfoldFirstStageEquiv a b c d) _,
-    ← Matrix.blockDiagonal'_mul]
-  simp_rw [← Matrix.mul_kronecker_mul, Fus.fixedFinalAnalysis_mul_synthesis,
-    Matrix.one_mul, Matrix.one_kronecker_one]
-  change (Matrix.blockDiagonal'
-    (1 : (i : Λ) → Matrix
-      (Fus.RightTripleMultiplicity b c d i ×
-        (Fin (Fus.fusionMultiplicity a i e) × Fin (Fus.bondDim e)))
-      (Fus.RightTripleMultiplicity b c d i ×
-        (Fin (Fus.fusionMultiplicity a i e) × Fin (Fus.bondDim e))) ℂ)).submatrix
-          (Fus.rightFourfoldFinalEquiv a b c d e)
-          (Fus.rightFourfoldFinalEquiv a b c d e) = 1
-  rw [Matrix.blockDiagonal'_one, Matrix.submatrix_one_equiv]
+      Fus.rightFourfoldSecondSynthesis a b c d e = 1 :=
+  Matrix.submatrix_blockDiagonal'_mul_eq_one _ _ fun _ ↦ by
+    rw [← Matrix.mul_kronecker_mul, Fus.fixedFinalAnalysis_mul_synthesis, Matrix.one_mul,
+      Matrix.one_kronecker_one]
 
 /-- The right-associated fourfold analysis is a left inverse of its synthesis.
 

@@ -3174,6 +3174,35 @@ chosen honest construction. The cost model is recorded in
   relation is not formalized. See
   <https://sirui-lu.com/QICLean/paper-gaps/glm23_eq20_fusion_gauge.pdf>.
 
+### `MPSTensor.IsMixedSymmetricState`
+
+- **Declaration:** `MPSTensor.IsMixedSymmetricState t r U A : Prop`, for parities
+  `t r : G →* SymmetryParity`, matrices `U : G → Matrix (Fin d) (Fin d) ℂ` and a tensor
+  `A : MPSTensor d D`.
+- **Defined in:** `TNLean/MPS/Symmetry/OnSite/MixedSymmetryClasses.lean`.
+- **Meaning:** for every $g$ and $N\ge1$ the matrix $U_g^{\otimes N}$, combined with complex
+  conjugation if $t(g)$ is odd and with reversal of the sites if $r(g)$ is odd, maps the
+  periodic vector of $A$ on $N$ sites to a multiple of itself.
+- **Source:** arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex`, lines 1114–1120.
+- **Sanctioned bridges:** `MPSTensor.IsMixedSymmetricState.exists_isBalanced_cocycles` (for a
+  normal tensor, phases and unitary gauges in the sense of `MPSTensor.IsMixedSymmetric`) and
+  `MPSTensor.IsMixedSymmetricState.of_mpv_eq_smul` (the property depends only on the states).
+- **Caveats:** the converse, that `MPSTensor.IsMixedSymmetric` implies invariance of the states,
+  is not stated.
+
+### `MPSTensor.IsBalanced`
+
+- **Declaration:** `MPSTensor.IsBalanced A σ : Prop`.
+- **Defined in:** `TNLean/MPS/CanonicalForm/NormalBlocks/BalancedGauge.lean`.
+- **Meaning:** $\sigma>0$ is fixed by the transfer map $X\mapsto\sum_iA^iXA^{i\dagger}$ and by
+  its adjoint $X\mapsto\sum_iA^{i\dagger}XA^i$.
+- **Source:** the two-sided form of the canonical form of arXiv:2011.12127, lines 1084–1120;
+  see `docs/paper-gaps/rmp_reflection_unitary_gauge.tex`.
+- **Sanctioned bridges:** `MPSTensor.exists_isBalanced_gauge_of_isNormal` (every normal tensor has a
+  balanced gauge) and `MPSTensor.IsBalanced.exists_unitary_gauge` (gauges between balanced tensors
+  are unitary up to a factor).
+- **Caveats:** a balanced tensor is left-canonical only if $\sigma$ is a multiple of the identity.
+
 ### `MPSTensor.IsOnSiteSymmetricUpToPhase`
 
 - **Declaration:** `MPSTensor.IsOnSiteSymmetricUpToPhase A U : Prop`, for a tensor
@@ -5079,15 +5108,15 @@ eqs. (1)--(8)), defined in `TNLean/MPS/Examples/PVBS/PVBSMultiSpecies.lean`.
 
 Predicates for isometric MPO-intertwining embeddings and pointwise-normal
 exact-MPS phase equivalence under the combined $\mathbb{Z}_2 \times \mathbb{Z}_2$
-controlled-$Z$ and on-site $Z$-parity symmetry (`arXiv:2404.15883`, §§3.4, 6.3;
+controlled-$Z$ and on-site $Z$-parity symmetry (`arXiv:2404.15883`, §§3.2, 3.4;
 `arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5), defined in
 `TNLean/MPS/Examples/ControlledZ/ControlledZExtendedFamily.lean` and
 `TNLean/MPS/Examples/ControlledZ/ControlledZSimpsConversePath.lean`.
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `ControlledZGauging.IsMPOIntertwiningEmbedding F₀ fd₀ F fd E` | Isometric physical embedding `E : Matrix (Fin d) (Fin d₀) ℂ` (`Eᴴ * E = 1`) intertwining two `GroupFamily` representations `(F₀, fd₀)` and `(F, fd)` letterwise on `im E` with shared virtual bond dimensions and identical left fusion reductions `fd.V` | `arXiv:2203.12563v3`, §5; `arXiv:2404.15883`, §6.3. Transports `Kraus.IsNormal`, `FixesMPV`, `ActionData`, and exact `L`-symbols without closed-fusion premises (`ControlledZGauging.isMPOIntertwiningEmbedding_isNormal`, `ControlledZGauging.IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq`). |
-| `ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase A₁ A₂` | Equivalence relation between qubit MPS tensors `A₁, A₂`: for some blocking length `L > 0` and normal `ℤ₂ × ℤ₂` MPO representation `(F, fd)` on `Fin d`, two `IsMPOIntertwiningEmbedding`s `E₁, E₂` embed the `L`-blocked `combinedFamily` into `(F, fd)` and a continuous uniformly gapped `F`-symmetric nearest-neighbour interaction path admitting an `MPOPointwiseNormalMPSGroundPath` connects the unique ground lines (`N ≥ 2`) of `rotatePhysical E₁ (tensorBlockFin A₁ L)` and `rotatePhysical E₂ (tensorBlockFin A₂ L)` | `arXiv:2404.15883`, §§3.4, 6.3; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5. Characterized two-way by `[ω₁] = [ω₂]` in `H²(ℤ₂ × ℤ₂, ℂˣ)` (`simps_isSameCombinedSymmetryPointwiseMPSPhase_iff`, `simps_binary_phase_classification`). Scope restriction (interior exact-MPS ground-path hypothesis) recorded in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`. |
+| `ControlledZGauging.IsMPOIntertwiningEmbedding F₀ fd₀ F fd E` | Isometric physical embedding `E : Matrix (Fin d) (Fin d₀) ℂ` (`Eᴴ * E = 1`) intertwining two `GroupFamily` representations `(F₀, fd₀)` and `(F, fd)` letterwise on `im E` with shared virtual bond dimensions and identical left fusion reductions `fd.V` | `arXiv:2203.12563v3`, §5; not in `arXiv:2404.15883`. Transports `Kraus.IsNormal`, `FixesMPV`, `ActionData`, and exact `L`-symbols without closed-fusion premises (`ControlledZGauging.isMPOIntertwiningEmbedding_isNormal`, `ControlledZGauging.IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq`). |
+| `ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase A₁ A₂` | Equivalence relation between qubit MPS tensors `A₁, A₂`: for some blocking length `L > 0` and normal `ℤ₂ × ℤ₂` MPO representation `(F, fd)` on `Fin d`, two `IsMPOIntertwiningEmbedding`s `E₁, E₂` embed the `L`-blocked `combinedFamily` into `(F, fd)` and a continuous uniformly gapped `F`-symmetric nearest-neighbour interaction path admitting an `MPOPointwiseNormalMPSGroundPath` connects the unique ground lines (`N ≥ 2`) of `rotatePhysical E₁ (tensorBlockFin A₁ L)` and `rotatePhysical E₂ (tensorBlockFin A₂ L)` | `arXiv:2404.15883`, §3.4; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563v3`, §5. Characterized two-way by `[ω₁] = [ω₂]` in `H²(ℤ₂ × ℤ₂, ℂˣ)` (`simps_isSameCombinedSymmetryPointwiseMPSPhase_iff`, `simps_binary_phase_classification`). Scope restriction (interior exact-MPS ground-path hypothesis) recorded in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`. |
 
 ## Quartic all-singular classification and word expansion
 
@@ -5135,6 +5164,7 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
 | `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `TNLean.Network.HasOperatorNetwork.mono` enlarges the bound. |
+| `TNLean.Network.IsOverlapNetworkState T ψ` | `ψ` is the exact contraction, with identity bond matrices, of a network with a bond from `j` to `i ≠ j` whenever one region `T k` contains both (`TNLean.Network.SharesRegion T i j`); this bond has dimension `(dim X j)^(2 c)`, with `c` the number of regions containing `j` | arXiv:2011.12127, lines 561 and 597. Obtained in `TNLean.Network.isOverlapNetworkState_prod_mulVec` for ordered products of local operators on a product vector; closed under multiples by `IsOverlapNetworkState.smul`. The bonds join all sites of a region, not only nearest neighbours. |
 | `TNLean.Network.IsThermalApproximation Φ β ε σ` | `σ` is positive semidefinite with nonzero trace, its trace approximates `Z = Tr e^{-βH}` within `ε Z`, and its normalization approximates the Gibbs state in trace norm within `2ε` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1347. Obtained in `TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le` when the cluster expansion converges and its error is less than one. |
 
 ## Growth estimates

@@ -686,24 +686,22 @@ and in general every vertex has an index of its multiplicity space.
 \subsection{Second cohomology and exact abelian phase counts for \texorpdfstring{$\Z_2$ and $\Z_2\times\Z_2$}{Z2 and Z2 x Z2}}
 \label{subsec:mpo_sec6_abelian_counts}
 
-\begin{lemma}[Triviality of $H^2(H,\C^\times)$ for groups of order at most two]
+\begin{lemma}[Triviality of $H^2(H,\C^\times)$ for cyclic groups]
     \label{lem:mpo_sec6_h2_order_le_two}
-    \lean{MPSTensor.MPOSymmetry.isMulCoboundary₂_of_card_le_two,
+    \lean{MPSTensor.MPOSymmetry.subsingleton_H2_of_isCyclic,
         MPSTensor.MPOSymmetry.subsingleton_H2_of_card_le_two,
-        MPSTensor.MPOSymmetry.natCard_H2_eq_one_of_card_le_two}
+        MPSTensor.MPOSymmetry.natCard_H2_eq_one_of_card_le_two,
+        MPSTensor.MPOSymmetry.nonempty_mulEquiv_klein_of_nontrivial_H2}
     \leanok
-    If $H$ is a finite group with $|H|\le 2$, then every scalar $2$-cocycle
-    $\omega:H^2\to\C^\times$ is a $2$-coboundary; consequently
-    $H^2(H,\C^\times)=0$ and $|H^2(H,\C^\times)|=1$.
+    If $H$ is a finite cyclic group, then $H^2(H,\C^\times)=0$. In particular this holds for
+    $|H|\le2$. If $|H|\le4$ and $H^2(H,\C^\times)\ne0$, then $H\cong\Z_2\times\Z_2$
+    \cite[Section~III.A, local TeX line~1157]{Cirac2021Matrix}.
 \end{lemma}
 \begin{proof}
     \leanok
-    If $|H|=1$, the constant cochain $\varphi(1)=\omega(1,1)$ satisfies
-    $\delta\varphi=\omega$. Otherwise $H=\{1,g\}$ with $g^2=1$; choosing
-    $r\in\C^\times$ with $r^2=\omega(1,1)\omega(g,g)$ and setting
-    $\varphi(1)=\omega(1,1)$, $\varphi(g)=r$ satisfies
-    $\varphi(y)\varphi(xy)^{-1}\varphi(x)=\omega(x,y)$ on all four pairs via
-    the cocycle identities $\omega(1,x)=\omega(x,1)=\omega(1,1)$.
+    The periodic resolution of a cyclic group identifies $H^2(H,\C^\times)$ with the quotient of
+    $\C^\times$ by the $|H|$-th powers, and every nonzero complex number is an $|H|$-th power. A group
+    of order at most three is cyclic, and a group of order four that is not cyclic is $\Z_2\times\Z_2$.
 \end{proof}
 
 \begin{definition}[Haldane $2$-cocycle on $\Z_2\times\Z_2$]

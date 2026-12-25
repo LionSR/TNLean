@@ -741,29 +741,25 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
     \end{align}
 \end{proof}
 
-\begin{theorem}[The class along a continuous path of injective tensors]
-    \label{thm:spt_tensor_path_class_invariance}
+\begin{lemma}[Continuous gauges along a path of normal tensors]
+    \label{thm:continuous_gauge_path}
     \lean{Matrix.exists_continuous_conjugator_path,
-        MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath}
+        MPSTensor.exists_continuous_coefficients,
+        MPSTensor.exists_continuous_gauge_path}
     \leanok
-    Let $A_t$, $t\in[0,1]$, be a continuous path of one-site injective
-    tensors of one bond dimension $D>0$, with exact on-site symmetry under
-    one action of a group $G$. Virtual projective representations of the
-    symmetry on $A_0$ and on $A_1$ have cohomologous factor systems.
-
-    This is the case of fixed bond dimension in
-    \cite[Section~II.F.2]{Schuch2011Phases}. For gapped Hamiltonians, with no
-    condition on the ground states inside the path, see
-    Theorem~\ref{thm:spt_gapped_path_class}.
-\end{theorem}
+    Let $A_t$ and $B_t$, $t\in[0,1]$, be continuous paths of tensors of one bond
+    dimension $D>0$, with $A_t$ normal, such that for every $t$ there are
+    $\varphi\ne0$ and $V\in\GL_D(\C)$ with $B_t^i=\varphi\,V^{-1}A_t^iV$ for all
+    $i$. Then $\varphi_t$ and $V_t$ can be chosen continuous in $t$.
+\end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_virtual_path_class_invariance}
-    Fix $g\in G$, and let $Y_t$ be an invertible matrix which implements the
-    action of $g$ on the virtual space of $A_t$. A matrix $M$ is a linear
-    combination of the letters of $A_t$, with coefficients that can be chosen
-    continuous in $t$. The same combination of the transformed letters is
-    $\alpha_t(M)=Y_tMY_t^{-1}$, which is therefore continuous in $t$.
+    The words of $A_t$ of a length $L$ that depends only on $D$ span the
+    matrices, so a matrix $M$ is a linear combination of these words, with
+    coefficients that can be chosen continuous in $t$. The same combination of
+    the words of $B_t$ is $\varphi^LV^{-1}MV$, and its value at $M=\Id$ is
+    $\varphi^L\Id$. Hence $\alpha_t(M)=V^{-1}MV$ is continuous in $t$. Write
+    $\alpha_t(M)=Y_tMY_t^{-1}$.
 
     We construct invertible $X_t$, continuous in $t$, with
     $\alpha_t(M)X_t=X_tM$. With the matrix units $E_{ij}$, put
@@ -776,11 +772,34 @@ path then runs through their direct sum \cite[Section~II.F.2]{Schuch2011Phases}.
     $|s-t|\leq1/n$ if $n$ is large. So $F_t$ maps nonzero multiples of $Y_s$ to
     nonzero multiples of $Y_t$ for such $s,t$. Start from $Y_0$ and apply
     $F_{\min(t,k/n)}$ for $k=1,\ldots,n$. The result $X_t$ is continuous in $t$
-    and a nonzero multiple of $Y_t$.
+    and a nonzero multiple of $Y_t$, and $V_t=X_t^{-1}$ is the required gauge.
+    Finally $\varphi_t\sum_i\Tr(A_t^iA_t^{i\dagger})
+    =\sum_i\Tr(V_tB_t^iV_t^{-1}A_t^{i\dagger})$ is continuous, and the sum on
+    the left is positive.
+\end{proof}
 
-    An injective tensor determines its virtual matrices up to scalars, so the
-    matrices $X_t(g)$ form projective representations, continuous in $t$ for
-    each $g$. Lemma~\ref{thm:spt_virtual_path_class_invariance} applies, and
+\begin{theorem}[The class along a continuous path of normal tensors]
+    \label{thm:spt_tensor_path_class_invariance}
+    \lean{MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath}
+    \leanok
+    Let $A_t$, $t\in[0,1]$, be a continuous path of normal tensors of one bond
+    dimension $D>0$, with exact on-site symmetry under
+    one action of a group $G$. Virtual projective representations of the
+    symmetry on $A_0$ and on $A_1$ have cohomologous factor systems.
+
+    No spectral gap is assumed, the on-site action need not be unitary, and
+    $G$ is an arbitrary group. This is the case of fixed bond dimension in
+    \cite[Section~II.F.2]{Schuch2011Phases}. For gapped Hamiltonians, with no
+    condition on the ground states inside the path, see
+    Theorem~\ref{thm:spt_gapped_path_class}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:spt_virtual_path_class_invariance,thm:continuous_gauge_path}
+    By Lemma~\ref{thm:continuous_gauge_path} the virtual matrices $X_t(g)$ can
+    be chosen continuous in $t$ for each $g$. A normal tensor determines them up
+    to scalars, so they form projective representations.
+    Lemma~\ref{thm:spt_virtual_path_class_invariance} applies, and
     the class does not depend on the choice of the virtual matrices.
 \end{proof}
 

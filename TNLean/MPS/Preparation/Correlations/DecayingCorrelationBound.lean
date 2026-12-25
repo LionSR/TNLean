@@ -100,8 +100,7 @@ theorem trace_eq_zero_of_transferMap_eq_smul {A : MPSTensor d D}
   have h : Matrix.trace (Kraus.mapLM A R) = Matrix.trace R :=
     Kraus.isTracePreservingMap_mapLM_of_isTP A hA R
   rw [hR, Matrix.trace_smul, smul_eq_mul] at h
-  have : (lam - 1) * Matrix.trace R = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hlam)
+  exact (mul_left_eq_self₀.mp h).resolve_left hlam
 
 /-- On an eigenvector for an eigenvalue other than `1`, the complement `E_A - P` of the
 fixed-point projection acts as the eigenvalue. This is used for the correlators of
@@ -160,11 +159,9 @@ theorem exists_hermitian_vector_functional_compl_pow {A : MPSTensor d D}
     rw [show Kraus.mapLM A Rᴴ = (Kraus.mapLM A R)ᴴ from
       (Kraus.map_conjTranspose A R).symm, hRE, Matrix.conjTranspose_smul]
   have hnorm0 : (‖lam‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hlam0
-  have hpowdiv : ∀ (z : ℂ) (t : ℕ), (‖lam‖ : ℂ) ^ t * (z / ‖lam‖) ^ t = z ^ t := by
-    intro z t
+  have hpowdiv : ∀ (z : ℂ) (t : ℕ), (‖lam‖ : ℂ) ^ t * (z / ‖lam‖) ^ t = z ^ t := fun z t => by
     rw [div_pow, mul_div_cancel₀ _ (pow_ne_zero _ hnorm0)]
-  have hnormdiv : ∀ z : ℂ, ‖z‖ = ‖lam‖ → ‖z / (‖lam‖ : ℂ)‖ = 1 := by
-    intro z hz
+  have hnormdiv : ∀ z : ℂ, ‖z‖ = ‖lam‖ → ‖z / (‖lam‖ : ℂ)‖ = 1 := fun z hz => by
     rw [norm_div, hz, Complex.norm_real, Real.norm_eq_abs, abs_norm,
       div_self (norm_ne_zero_iff.mpr hlam0)]
   by_cases hreal : star lam = lam
@@ -202,14 +199,8 @@ theorem exists_hermitian_vector_functional_compl_pow {A : MPSTensor d D}
           trace_eq_zero_of_transferMap_eq_smul hA hRHE hstar1, add_zero],
       hℓstar, 2, ![lam / ‖lam‖, star lam / ‖lam‖], ![1, 1], by norm_num, le_rfl,
       fun h ↦ absurd h hreal, ?_, ?_, fun h ↦ one_ne_zero (congrFun h 0), ?_⟩
-    · have h : lam / (‖lam‖ : ℂ) ≠ star lam / ‖lam‖ := fun h ↦
-        hreal ((div_left_inj₀ hnorm0).mp h).symm
-      intro a b hab
-      fin_cases a <;> fin_cases b <;> first | rfl | exact absurd hab h | exact absurd hab.symm h
-    · intro k
-      fin_cases k
-      · exact hnormdiv lam rfl
-      · exact hnormdiv (star lam) (norm_star lam)
+    · exact Matrix.injective_pair_iff_ne.2 fun h ↦ hreal ((div_left_inj₀ hnorm0).mp h).symm
+    · exact Fin.forall_fin_two.2 ⟨hnormdiv lam rfl, hnormdiv (star lam) (norm_star lam)⟩
     · intro t
       rw [map_add, compl_pow_apply_of_transferMap_eq_smul hA htr hRE hlam1,
         compl_pow_apply_of_transferMap_eq_smul hA htr hRHE hstar1, map_add, map_smul,
@@ -282,18 +273,11 @@ theorem exists_normalized_observables_limitCorrelator {A : MPSTensor d D} {L : �
   obtain ⟨k', hk', hkh', hk1'⟩ := hnormalize Y hYh hY0
   refine ⟨_, _, hkh, hkh', hk1, hk1', K, μ, fun j ↦ ((k * k' : ℝ) : ℂ) * a j, hK1, hK2,
     hKreal, hμ, hμ1, ?_, ?_⟩
-  · intro h
-    apply ha
-    funext j
-    have hj := congrFun h j
-    simp only [Pi.zero_apply] at hj
-    exact (mul_eq_zero.mp hj).resolve_left (by exact_mod_cast mul_ne_zero hk hk')
+  · exact fun h ↦ ha (funext fun j ↦ (mul_eq_zero.mp (congrFun h j)).resolve_left
+      (by exact_mod_cast mul_ne_zero hk hk'))
   · intro t
-    have hsum : ∑ j, ((k * k' : ℝ) : ℂ) * a j * μ j ^ t =
-        ((k * k' : ℝ) : ℂ) * ∑ j, a j * μ j ^ t := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ ↦ by ring
-    rw [hsum, limitCorrelator_smul_smul, hG]
+    simp only [mul_assoc, ← Finset.mul_sum]
+    rw [limitCorrelator_smul_smul, hG]
     push_cast
     ring
 
@@ -356,20 +340,16 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
   /- The rate `r` and the decay of `E_A - P`. -/
   obtain ⟨r, hr1, hr2⟩ : ∃ r, ‖lam₂‖ < r ∧ r < Real.sqrt ‖lam₂‖ :=
     exists_between (Real.lt_sqrt_of_sq_lt (by nlinarith only [hpos, hlt1]))
-  have hsq1 : Real.sqrt ‖lam₂‖ < 1 := by
-    rw [Real.sqrt_lt' one_pos, one_pow]
-    exact hlt1
   have hr0 : 0 < r := hpos.trans hr1
-  have hrlt1 : r < 1 := hr2.trans hsq1
   have hrsq : r ^ 2 < ‖lam₂‖ := (Real.lt_sqrt hr0.le).mp hr2
+  have hrlt1 : r < 1 := by nlinarith only [hrsq, hlt1, hr0]
   /- The finite ring converges to the limit correlator at the rate `r`. -/
   obtain ⟨C, hC0, hC⟩ := exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le
     hL1 hL hA hρ hρfix hρtr htr hmax hr1 hrlt1.le zero_le_one
   set q : ℝ := r ^ 2 / ‖lam₂‖ with hq_def
   have hq0 : 0 < q := div_pos (pow_pos hr0 2) hpos
   have hq1 : q < 1 := by rw [hq_def, div_lt_one hpos]; exact hrsq
-  have hqr : ∀ t : ℕ, r ^ (2 * t) = q ^ t * ‖lam₂‖ ^ t := by
-    intro t
+  have hqr : ∀ t : ℕ, r ^ (2 * t) = q ^ t * ‖lam₂‖ ^ t := fun t => by
     rw [pow_mul, ← mul_pow, hq_def, div_mul_cancel₀ _ hpos.ne']
   clear_value q
   obtain ⟨t₀, ht₀⟩ := exists_pow_lt_of_lt_one (div_pos hc₀ (mul_pos two_pos hC0)) hq1
@@ -394,13 +374,10 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
     have hrn : r ^ n ≤ q ^ t' * ‖lam₂‖ ^ t' :=
       (pow_le_pow_of_le_one hr0.le hrlt1.le (by omega)).trans_eq (hqr t')
     have hqt : C * q ^ t' ≤ c₀ / 2 := by
-      have h := ((pow_le_pow_of_le_one hq0.le hq1.le (by omega : t₀ ≤ t')).trans ht₀.le)
-      rw [le_div_iff₀ (mul_pos two_pos hC0)] at h
-      linarith only [h]
-    calc C * r ^ n ≤ C * (q ^ t' * ‖lam₂‖ ^ t') := mul_le_mul_of_nonneg_left hrn hC0.le
-      _ = C * q ^ t' * ‖lam₂‖ ^ t' := (mul_assoc _ _ _).symm
-      _ ≤ c₀ / 2 * ‖lam₂‖ ^ t' :=
-          mul_le_mul_of_nonneg_right hqt (pow_nonneg (norm_nonneg _) _)
+      linarith only [(le_div_iff₀ (mul_pos two_pos hC0)).mp
+        ((pow_le_pow_of_le_one hq0.le hq1.le (by omega : t₀ ≤ t')).trans ht₀.le)]
+    linarith only [mul_le_mul_of_nonneg_left hrn hC0.le,
+      mul_le_mul_of_nonneg_right hqt (pow_nonneg (norm_nonneg lam₂) t')]
   have key : c₀ / 2 * ‖lam₂‖ ^ t' ≤
       ‖mpvConnectedCorrelator A (L + t' + L + n) 0 (L + t') O O'‖ := by
     have h := norm_le_norm_sub_add g (mpvConnectedCorrelator A (L + t' + L + n) 0 (L + t') O O')

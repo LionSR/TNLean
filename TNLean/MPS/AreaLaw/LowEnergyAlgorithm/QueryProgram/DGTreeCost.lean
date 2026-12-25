@@ -10,6 +10,7 @@ public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeCostBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Polynomial `n^{Õ(γ⁻²)}` query-complexity and accuracy theorem for `dgAlgorithmProgram`
@@ -195,14 +196,8 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
   refine ⟨P_cost, C_out, C_cost, hCout, hCcost, hPcost_le, ?_⟩
   rintro L hL Φ h0 h1 δ hδ config hRaw G hgap r _ hGr rfl hrG hδ_hi R Bout prog
   let : Nonempty (Fin L → Fin q) := config
-  have hrG1 : 1 ≤ r := by
-    obtain ⟨i0, hi0⟩ := minEigenvalue_achieved hRaw
-    have hmem : (hRaw.eigenvectorBasis i0 : EuclideanSpace ℂ (Fin L → Fin q)) ∈ G :=
-      Submodule.subset_span ⟨i0, hi0.le, rfl⟩
-    have hne : (hRaw.eigenvectorBasis i0 : EuclideanSpace ℂ (Fin L → Fin q)) ≠ 0 :=
-      hRaw.eigenvectorBasis.orthonormal.ne_zero i0
-    exact (Submodule.one_le_finrank_iff.mpr fun h ↦
-      hne ((Submodule.eq_bot_iff G).mp h _ hmem)).trans hGr
+  have hrG1 : 1 ≤ r := (Submodule.one_le_finrank_iff.mpr (by
+    simpa only [G, add_zero] using hRaw.spectralSpanLE_minEigenvalue_add_ne_bot le_rfl)).trans hGr
   obtain ⟨hbeta0, hbeta1, hlogb⟩ := dgAlgorithm_inv_sq_beta_bounds hL
   obtain ⟨⟨_, _, _, _, _, hR, _⟩, hall⟩ := hspec K le_rfl L q hL hq Φ h0 h1 γ hγ hgap
     (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hlogb hδ r _ hGr rfl

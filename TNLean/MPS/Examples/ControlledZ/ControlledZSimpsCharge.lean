@@ -59,7 +59,7 @@ namespace ControlledZGauging
 
 /-- The periodic state amplitude `σ ↦ tr (S^{σ_0, σ_1} ⋯ S^{σ_{N-1}, σ_0})` of a split-index
 tensor `S` on the ring `Fin N`.
-Source: `arXiv:2502.20257`, lines 3970–4001; `arXiv:2404.15883`, Section 3.4. -/
+Source: `arXiv:2502.20257`, lines 3970–4001; `arXiv:2404.15883`, Section 2, eq. (simps). -/
 def simpsState {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ) (N : ℕ) [NeZero N] :
     (Fin N → Fin 2) → ℂ :=
   fun σ ↦ (List.ofFn fun k : Fin N ↦ S (σ k) (σ (k + 1))).prod.trace
@@ -100,7 +100,7 @@ def IsPinnedZeroSpanning {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin 
 
 /-- A split-index tensor `S` is **uniformly boundary-spanning** at length `ℓ` when `S^{00}` is
 invertible and `{simpsWordProd S a u b | u : Fin ℓ → Fin 2}` spans `Mat_D(ℂ)` for every pair of
-boundary bits `(a, b)`. Source: `arXiv:2404.15883`, Section 3.4 (injective SIMPS condition). -/
+boundary bits `(a, b)`. Source: `arXiv:2404.15883`, Section 2, Definition 2 (normal SIMPS). -/
 def IsUniformBoundarySpanning {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ)
     (ℓ : ℕ) : Prop :=
   IsUnit (S 0 0) ∧

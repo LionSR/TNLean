@@ -123,6 +123,24 @@ theorem lt_exp_neg_div_correlationLength {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 
       _ = Real.exp (Real.log ‖lam₂‖) := (Real.exp_log ht).symm
       _ < Real.exp (γ * Real.log ‖lam₂‖) := Real.exp_lt_exp.2 (by nlinarith)
 
+/-- **Nonzero eigenvalues of `E - |σ⟩⟨1|`.** For a trace-preserving `E`, an eigenvector `X` of
+`E - |σ⟩⟨1|` with eigenvalue `μ ≠ 0` has trace zero and is an eigenvector of `E` with eigenvalue
+`μ`: the traces of the two sides of `(E - |σ⟩⟨1|) X = μ X` give `μ tr X = 0`. -/
+theorem trace_eq_zero_and_eq_smul_of_sub_fixedPointProj_eq_smul
+    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} (hE : IsTracePreservingMap E)
+    {σ : Matrix (Fin D) (Fin D) ℂ} (htr : σ.trace ≠ 0) {μ : ℂ} (hμ : μ ≠ 0)
+    {X : Matrix (Fin D) (Fin D) ℂ} (hX : (E - fixedPointProj σ htr) X = μ • X) :
+    X.trace = 0 ∧ E X = μ • X := by
+  have hP : (fixedPointProj σ htr X).trace = X.trace := by
+    change ((X.trace / σ.trace) • σ).trace = X.trace
+    rw [Matrix.trace_smul, smul_eq_mul, div_mul_cancel₀ _ htr]
+  have ht := congrArg Matrix.trace hX
+  rw [LinearMap.sub_apply, Matrix.trace_sub, hE X, hP, sub_self, Matrix.trace_smul,
+    smul_eq_mul] at ht
+  have h0 : X.trace = 0 := (mul_eq_zero.mp ht.symm).resolve_left hμ
+  have hPX : fixedPointProj σ htr X = 0 := by simp [fixedPointProj, h0]
+  exact ⟨h0, by simpa [hPX] using hX⟩
+
 /-- The eigenvalues of `E_A - |σ⟩⟨1|` for a normal tensor: each has modulus `< 1` and at most
 `|λ₂|` when `λ₂` bounds the moduli of the eigenvalues of `E_A` other than `1`.
 
@@ -142,24 +160,14 @@ theorem norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj (A : MPSTensor d
   refine ⟨compl_eigenvalue_norm_lt_one_of_primitive_of_irreducible_channel _ hCh hIrr σ hfix hσ0
     htr hN.primitive_transfer z hz, ?_⟩
   obtain ⟨X, hX⟩ := hz.exists_hasEigenvector
-  have hNX := Module.End.mem_eigenspace_iff.mp hX.1
-  have hEX : Kraus.mapLM A X = z • X + fixedPointProj σ htr X := by
-    rw [← sub_eq_iff_eq_add]; exact hNX
-  by_cases htrX : X.trace = 0
-  · have hPX : fixedPointProj σ htr X = 0 := by simp [fixedPointProj, htrX]
-    rw [hPX, add_zero] at hEX
-    refine hlam z (hasEigenvalue_of_eigenvector_eq _ z X hEX hX.2) fun hz1 => hX.2 ?_
-    rw [hz1, one_smul] at hEX
-    exact IsPositiveMap.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
-      hCh.pos hCh.tp hIrr X hEX htrX
-  · have htp := hCh.tp X
-    rw [hEX, Matrix.trace_add, Matrix.trace_smul] at htp
-    have hPtr : (fixedPointProj σ htr X).trace = X.trace := by
-      change ((X.trace / σ.trace) • σ).trace = X.trace
-      rw [Matrix.trace_smul, smul_eq_mul, div_mul_cancel₀ _ htr]
-    rw [hPtr, smul_eq_mul, add_eq_right, mul_eq_zero] at htp
-    rw [htp.resolve_right htrX, norm_zero]
-    exact norm_nonneg _
+  rcases eq_or_ne z 0 with rfl | hz0
+  · rw [norm_zero]; exact norm_nonneg _
+  obtain ⟨htrX, hEX⟩ := trace_eq_zero_and_eq_smul_of_sub_fixedPointProj_eq_smul hCh.tp htr hz0
+    (Module.End.mem_eigenspace_iff.mp hX.1)
+  refine hlam z (hasEigenvalue_of_eigenvector_eq _ z X hEX hX.2) fun hz1 => hX.2 ?_
+  rw [hz1, one_smul] at hEX
+  exact IsPositiveMap.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
+    hCh.pos hCh.tp hIrr X hEX htrX
 
 open scoped Matrix.Norms.L2Operator in
 /-- **Transfer-map gap.** Let `A` be normal in the gauge `∑ᵢ (Aⁱ)† Aⁱ = 1`, `E_A(σ) = σ`,

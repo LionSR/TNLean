@@ -635,7 +635,8 @@ boundary of the complement is connected by untwisted bonds.
 \begin{lemma}[Observed closed-walk holonomy separates normalized densities]%
     \label{lem:peps_wilson_density_obstruction}
     \lean{TNLean.PEPS.regularPhysicalCutMatrix_normalized_reduced_ne_of_closedWalk_holonomy,
-        TNLean.PEPS.IsGIsometric.torusBond_normalized_density_ne_of_closedWalk_holonomy}
+        TNLean.PEPS.IsGIsometric.torusBond_normalized_density_ne_of_closedWalk_holonomy,
+        TNLean.PEPS.normalized_gram_ne_of_left_action}
     \leanok
     \uses{def:peps_regular_twisted_region,def:peps_dual_flux_cut}
     Let a finite graph carry regular $G$-isometric tensors for a finite group
@@ -649,6 +650,9 @@ boundary of the complement is connected by untwisted bonds.
     \]
     The same conclusion holds for native inserted-matrix torus cuts whenever
     both torus periods are at least three. The complement of $R$ may be disconnected.
+    The argument uses only that, for matrices $M\ne0$ and $N$ with the same
+    index sets, a matrix $Q$ with $QM=M$ and $QN=0$ forces the two normalized
+    Gram matrices to be different.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_closed_walk_class_physical_measurement,

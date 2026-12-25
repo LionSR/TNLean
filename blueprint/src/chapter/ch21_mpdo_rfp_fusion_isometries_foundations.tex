@@ -290,6 +290,22 @@ the tensor product; $\rho$ is the word on the vertical wires.
 the Kronecker product is multiplicative.
 \end{proof}
 
+\begin{lemma}[Inverse of a block-diagonal matrix]%
+    \label{lem:matrix_block_diagonal_inverse}
+    \lean{Matrix.submatrix_blockDiagonal'_mul_eq_one}
+    \leanok
+    Let $K$ be a finite set, and let $G_k$ and $H_k$, for $k\in K$, be
+    rectangular matrices with $G_kH_k=I$. Then
+    $\bigl(\bigoplus_k G_k\bigr)\bigl(\bigoplus_k H_k\bigr)=I$, also after
+    the rows and columns are relabelled by bijections, with the same
+    relabelling of the columns of the first factor and the rows of the second.
+\end{lemma}
+\begin{proof}\leanok
+    The product is the direct sum of the products $G_kH_k=I$, and relabelling
+    the rows and columns of the identity by the same bijection leaves it
+    unchanged.
+\end{proof}
+
 \begin{definition}[Fusion isometries on the full product bond space]%
     \label{def:mpdo_bnt_fusion_isometry_family}
     \lean{MPOTensor.BNTFusionIsometryFamily}

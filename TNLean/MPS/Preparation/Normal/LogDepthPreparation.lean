@@ -191,20 +191,14 @@ theorem exists_mpvState_ne_zero_of_le {D : ℕ} [NeZero D] (A : MPSTensor d D)
   refine ⟨N₀, fun N hN h0 => ?_⟩
   have hB0 : mpvState B N = 0 := by
     ext s
-    rw [mpvState_apply, hmpv]
-    have := congrArg (fun v : MPVSpace (Fin d) N => v s) h0
-    simp only [mpvState_apply, PiLp.zero_apply] at this
-    rw [this, mul_zero, PiLp.zero_apply]
+    rw [mpvState_apply, hmpv, ← mpvState_apply, h0]
+    simp
   have h1 := hc N
   rw [hB0, norm_zero] at h1
   have h2 : x ^ N ≤ x ^ N₀ := pow_le_pow_of_le_one hx0 hx1.le hN
-  have h3 : K * x ^ N < 1 := by
-    calc K * x ^ N ≤ K * x ^ N₀ := mul_le_mul_of_nonneg_left h2 hK
-      _ ≤ (K + 1) * x ^ N₀ := by linarith only [pow_nonneg hx0 N₀]
-      _ < (K + 1) * (1 / (K + 1)) := by gcongr
-      _ = 1 := by field_simp
+  have h3 := (lt_div_iff₀ (by positivity : (0 : ℝ) < K + 1)).mp hN₀
   norm_num at h1
-  linarith only [h3, h1]
+  linarith only [h3, h1, mul_le_mul_of_nonneg_left h2 hK, pow_nonneg hx0 N₀]
 
 /-- **Preparation in depth `O(log(N/ε))`, long chains** (arXiv:2307.01696, eq. (1)). For every
 normal tensor `A` with `D ≥ 1` there are `c` and `N₀`, depending only on `A`, such that for every
