@@ -1,7 +1,7 @@
 # Matrix product state preparation: long proofs
 
 The proofs of at least 80 lines in `TNLean/MPS/Preparation/` were read, except those in
-`Inhomogeneous/` and in `Circuit/RingUnblock.lean`.
+`Inhomogeneous/`.
 
 ## Shortened
 
@@ -17,6 +17,9 @@ The proofs of at least 80 lines in `TNLean/MPS/Preparation/` were read, except t
 | the polar trees in `Tree/PolarMerge.lean` and `Tree/SupportedPolarTree.lean` | instances of `IsometryTree.exists_matrix_eq` |
 | `exists_isMeasurementConversion_blockIsometryState` | the case of one label and full support of `exists_isMeasurementConversion_sum_blockIsometryState`; it moves to `Measurement/CoherentBlockTreePreparation.lean` |
 | `exists_relative_diagonal_deficit_le` (`BlockSum/RelativePolarCompression.lean`) | nonnegative complex numbers handled by the Mathlib lemmas |
+| the unblocking of one layer (`Circuit/RingUnblock.lean`) | the gates and the on-site operations of a layer act on pairwise disjoint arcs that cover the ring, so their product is one parallel circuit whose matrix elements are those of the layer; no product of two matrices is expanded. The depth constant of `exists_unblockRing_depth_factor` becomes `K₂ + 2K₁`, and the statement asserts only that a constant exists |
+| `exists_isQCccBlock_reset_basis` (`Measurement/MPSQCccClassification.lean`) | QICLean's one round of measurement and correction, `exists_isQCccBlock_measure_correct`, on all sites; after each outcome the vector lies on `x₀`, the coefficient comes from trace preservation, and the channel is fixed by its values on positive semidefinite matrices. Five private lemmas go |
+| `exists_blockIsometryState_eq_smul` (`Measurement/SupportedBlockApproximation.lean`) | the state is normalized before the pair vector is built, so the norm of that vector is not computed again |
 
 ## Removed declarations
 
@@ -27,9 +30,8 @@ The proofs of at least 80 lines in `TNLean/MPS/Preparation/` were read, except t
 
 ## Read and left
 
-- `SectorEncoder/SectorEncoderRates.lean` and `Measurement/MPSQCccClassification.lean`: the two families in the rate estimates share their parameters, and a statement for one
-  family would repeat them; the classification with measurements computes the Kraus operators of an
-  explicit circuit.
+- `SectorEncoder/SectorEncoderRates.lean`: the two families in the rate estimates share their
+  parameters, and a statement for one family would repeat them.
 - `Normal/DepthLogBound.lean` and the prescribed-accuracy theorem at every length: different statements,
   with depth `min(N, q)` and with a prescribed state.
 - `Circuit/UnequalRegisterTreeState.lean`: hypothesis lists are repeated, proofs are not.
@@ -37,10 +39,56 @@ The proofs of at least 80 lines in `TNLean/MPS/Preparation/` were read, except t
   `Sequential/SequentialTransition.lean`, `Sequential/StaircasePreparation.lean`: explicit isometries and their
   extension to unitaries.
 - `BlockSum/GHZSectorParent.lean`, `Correlations/`: explicit counterexamples and direct estimates.
-- `Normal/DepthLowerBound.lean` and `Normal/DepthLowerBoundCore.lean` (averaging bound), `Circuit/WindowGHZ.lean`,
-  and the estimates in `BlockSum/` for overlapping and repeated blocks: no step occurs twice.
+- `Normal/DepthLowerBound.lean` and `Normal/DepthLowerBoundCore.lean` (averaging bound), and
+  `Circuit/WindowGHZ.lean`: no step occurs twice.
 - `Measurement/SupportedBlockApproximation.lean`: the chain of one block needs its support condition, and
   has no counterpart elsewhere.
+
+## Block sums: the shared final estimate
+
+The final estimates for repeated blocks
+(`exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le`,
+`BlockSum/RepeatedSecondOrderBlockError.lean`) and for overlapping blocks
+(`exists_one_sub_norm_inner_sum_blockIsometryState_le`, `BlockSum/OverlappingBlockStates.lean`)
+end with the same three steps. These now live in the new module
+`BlockSum/BlockErrorEstimates.lean`, and both proofs use them:
+
+- `norm_lt_one_of_exp_neg_div_correlationLength_lt_one`: a rate `e^{-γ/ξ} < 1` forces `|λ₂| < 1`.
+  It was private in the repeated-block module.
+- `sum_add_le_mul_exp`: bounds `a_p ≤ C_p u e^{C_p u}` and `η ≤ K u` add up to one bound of the same
+  form. Both final `calc` blocks were this.
+- `exists_abs_norm_div_sqrt_sq_sub_one_le`: the relative norm of a combination of block states is
+  exponentially close to one. It replaces the private `exists_abs_norm_mpvState_div_sq_sub_one_le`
+  and a 13-line block of the overlapping-block proof.
+
+The last result belongs beside `exists_abs_sum_norm_sq_sum_mpv_sub_le` in
+`BlockSum/OverlappingBlockOverlap.lean`. It moves there, and the new module goes, once the open
+revision of that file has merged.
+
+In the same pass:
+- `exists_norm_trace_prod_blockPosTensor_sub_le` now uses QICLean's `Matrix.l2_opNorm_mul_le_one`
+  in place of a seven-line `calc`.
+- In `BlockSum/RelativePolarCompression.lean`, two restatements go, and one bound on a row is
+  stated once instead of twice.
+
+The two scalar steps occur nowhere else in `Normal/`, `Polar/` or `Correlations/`: those use
+only the converse bound `exp_neg_div_correlationLength_le_one`. So the module stays in `BlockSum/`.
+
+To do, after the open revision of `OverlappingBlockGram`, `OverlappingBlockOverlap` and
+`SectorEncoderRates` has merged:
+- Move `exists_abs_norm_div_sqrt_sq_sub_one_le` into `OverlappingBlockOverlap` and remove
+  `BlockErrorEstimates`.
+- The Gram estimate (`exists_norm_gram_sum_sub_le`) and `exists_abs_sum_norm_sq_sum_mpv_sub_le`
+  split the diagonal from the off-diagonal terms in the same way. Sum over pairs instead, as in
+  `norm_sum_star_mul_sum_div_sub_one_le`.
+- The weighted entry sum at the end of the encoder rate in `SectorEncoderRates` has the form of
+  `sum_add_le_mul_exp` without the last term; check whether that lemma serves it.
+
+Left alone:
+- `norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le`, `norm_polarPos_sub_mul_sum_le`,
+  `exists_norm_diagonal_relative_overlap_sub_one_le_sq` and `exists_blockSumUnitary` share no
+  estimate with the proofs above. They use, in order: a projection at one site, a Sylvester
+  equation, a trace-power bound for idempotents, and an explicit isometry.
 
 `Inhomogeneous/InhomogeneousLongRangeTree.lean` constructs the same legs on registers as
 `exists_injective_cfg_last_eq_zero`; it can use that lemma when the module is next changed.

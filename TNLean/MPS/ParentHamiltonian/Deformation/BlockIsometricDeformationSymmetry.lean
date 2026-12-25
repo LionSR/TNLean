@@ -727,12 +727,10 @@ theorem
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetricUpToPhase (toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) A) U)
-    (g : G) (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (g : G) (γ : unitInterval) {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Commute (parentRingInteraction
         (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian
       (Matrix.piKronecker fun _ : Fin N ↦ U g) := by
-  have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
   exact Commute.sum_left _ _ _ fun i _ ↦
     placeAlong_ringWindow_commute_blockKron (U g) 2 hN i _
@@ -768,12 +766,10 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSit
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetricUpToPhase (toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) A) U)
-    (g : G) (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    (g : G) (γ : unitInterval) (N : ℕ) [NeZero N] :
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction A γ)).hamiltonian
       (Matrix.piKronecker fun _ : Fin N ↦ U g) :=
-  haveI : NeZero N := ⟨by omega⟩
   hamiltonian_translationInvariant_commute_blockKron (U g) _
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetricUpToPhase
       A hA hTP U hU hSymm g γ)

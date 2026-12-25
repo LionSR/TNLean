@@ -821,6 +821,21 @@ out.
   `docs/paper-gaps/peps_injective_ft_section3_route.tex`. Never cite either
   bridge as unconditional.
 
+#### `TNLean.PEPS.HasConjugateEdgeInsertion`
+
+- **Declaration:**
+  `TNLean.PEPS.HasConjugateEdgeInsertion (A B : Tensor G d) (e : Edge G) : Prop`.
+- **Defined in:** `TNLean/PEPS/FundamentalTheorem/Torus/TorusEdgeGaugeCovariance.lean`.
+- **Meaning:** the bond dimensions of `A` and `B` at `e` agree, and for one invertible matrix `Z`
+  and one region containing the first stored endpoint of `e` and not the second, inserting `M`
+  into `A` and `Z M Z⁻¹` into `B` gives the same coefficients.
+- **Source:** arXiv:1804.04964 §3, Lemma `inj_isomorph`,
+  `Papers/1804.04964/paper_normal.tex:377-457`.
+- **Sanctioned bridges:** `TNLean.PEPS.HasConjugateEdgeInsertion.of_transport` and
+  `TNLean.PEPS.exists_torusCovariantAbsorbedGaugeFamily_of_referenceEdges`.
+- **Missing equivalences / caveat:** the region is existential and need not be injective, so the
+  predicate alone does not determine `Z` up to a scalar.
+
 #### `TNLean.PEPS.IsCheckerboardPlaquette`
 
 - **Declaration:**

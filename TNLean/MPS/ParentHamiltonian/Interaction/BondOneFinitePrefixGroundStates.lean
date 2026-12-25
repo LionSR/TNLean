@@ -104,10 +104,9 @@ theorem exists_uniform_bondOne_ground_family_of_prime_length_bound
     (hUnique : ∀ M [NeZero M], L ≤ M →
       Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant M h).hamiltonian)) = 1)
-    {N : ℕ} (A : MPSTensor d 1) (hPrime : N.Prime) (hBound : L + 4 ≤ N)
+    {N : ℕ} [NeZero N] (A : MPSTensor d 1) (hPrime : N.Prime) (hBound : L + 4 ≤ N)
     (hA : mpvState A N ≠ 0)
-    (hzero : haveI : NeZero N := ⟨hPrime.ne_zero⟩;
-      Matrix.toEuclideanLin
+    (hzero : Matrix.toEuclideanLin
         (ManyBody.Interaction.translationInvariant N h).hamiltonian (mpvState A N) = 0) :
     ∃ B : MPSTensor d 1, ∀ M [NeZero M], L ≤ M →
       mpvState B M ≠ 0 ∧

@@ -411,13 +411,14 @@ depth (Lemma~\ref{thm:ldp_sparse_window_ghz}).
     \leanok
     Let $K_1$ and $K_2$ be the universal nearest-neighbour chain compilation
     depths for $g$-site and $2g$-site unitaries of local dimension $d$, and
-    set $K=K_2+K_1$. For $M=1$, the operator acts on $g$ sites and compiles
+    set $K=K_2+2K_1$. For $M=1$, the operator acts on $g$ sites and compiles
     in depth $K_1\le K(T+1)$. For $M\ge2$, induct on the layers. Gates on
     single grouped sites are absorbed into a pending product of $g$-site
-    unitaries, compiled in depth $K_1$; the disjoint gates of a layer on pairs
-    of grouped sites are $2g$-site unitaries, compiled in parallel in depth
-    $K_2$. So each layer contributes at most $K_2+K_1=K$, and the last pending
-    product $K_1\le K$.
+    unitaries, compiled in depth $K_1$. The gates of a layer on pairs of grouped
+    sites and its other on-site unitaries act on disjoint arcs of $2g$ and of
+    $g$ consecutive sites that cover the ring, and compile in parallel in depth
+    $K_2+K_1$. So each layer contributes at most $K_2+2K_1=K$, and the last
+    pending product $K_1\le K$.
 \end{proof}
 
 \begin{lemma}[One-round original-site preparation for grouped tensors]

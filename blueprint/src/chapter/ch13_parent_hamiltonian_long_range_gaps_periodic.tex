@@ -1067,7 +1067,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{proof}
 
 \begin{lemma}[Limit of the commutator energies]
-    \label{thm:quasi_local_commutator_energy_limit}
+    \label{thm:commutator_energy_limit_lower_bound}
     \lean{MPSTensor.exists_tendsto_quasiLocalCommutator_ge}
     \leanok
     Let $\varphi$ be a continuous complex-linear functional that is nonnegative on
@@ -1079,7 +1079,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     least $c\,\varphi(X^*X)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:quasi_local_commutator_locality,thm:quasi_local_zero_energy_commutator_nonnegative}
+    \uses{thm:quasi_local_commutator_energy_limit,thm:quasi_local_zero_energy_commutator_nonnegative}
     Locality makes the finite-volume energy eventually equal to the fixed
     representative; positivity makes both sides of the inequality real.
 \end{proof}
@@ -1130,7 +1130,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     blocking reduction in \cite[Theorem~1.2 and Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:blocked_interaction_eventual_kernel,thm:eventual_kernel_sector_local_gap,thm:eventual_kernel_ground_state_support_iff,thm:blocked_primitive_supported_state_classification,thm:blocked_quasi_local_gap_transport}
+    \uses{thm:blocked_interaction_eventual_kernel,thm:eventual_kernel_sector_local_gap,thm:eventual_kernel_ground_state_support_iff,thm:blocked_primitive_supported_state_classification,thm:blocked_quasi_local_gap_transport,thm:commutator_energy_limit_lower_bound}
     Take $K=R+L$ and group the original Hamiltonian on $KL$ sites.
     Coverage gives $R+L\leq KL+1$, so its eventual kernel is the given
     joint primitive space. Obtain one positive coarse gap for all sectors.

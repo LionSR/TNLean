@@ -22,7 +22,7 @@ conjugation form
 
 > `regionInsertedCoeff A R f M = regionInsertedCoeff B R f (Z · M · Z⁻¹)`
 
-(`exists_regionEdgeGauge_torus_coeff`, the witness field `EdgeCoeffIdentityWitness.hidZ`).  The
+(`exists_regionEdgeGauge_torus_coeff`, `HasConjugateEdgeInsertion`).  The
 region comparison wants instead the *absorbed* form
 
 > `regionInsertedCoeff A R f M = regionInsertedCoeff (applyGauge B X) R f M`
