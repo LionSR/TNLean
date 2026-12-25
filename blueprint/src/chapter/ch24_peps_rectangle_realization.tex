@@ -8,6 +8,12 @@
     $b+m\leq h$, and let $R$ be the native rectangle with coordinate ranges
     $a\leq x<a+\ell$ and $b\leq y<b+m$.
     Then the closed-cell realization of $R$ is simply connected.
+    On the torus with $w=7$ and $h=5$, whose opposite sides are identified, the realization is blue for $a=2$, $b=1$, $\ell=3$, $m=2$. For
+    $\ell=w$, which is excluded, the band on the right goes round the torus:
+    \begin{tnmath}
+        \[ \graph[gap=1]{ : face, blue \face (1.5,.5)..(4.5,2.5) \\ \wire (-.5,-.5), (6.5,-.5) : > \\ \wire (-.5,4.5), (6.5,4.5) : > \\ \wire (-.5,-.5), (-.5,4.5) : > \\ \wire (6.5,-.5), (6.5,4.5) : > \\ : point, size=.3 \at (x,y) \for x=0..6, y=0..4 \\ \ell : span, above, pad=0 \on (1.5,2.5)..(4.5,2.5) \\ m : note, right \on (4.5,1.5) } \qquad\qquad
+        \graph[gap=1]{ : face, orange \face (-.5,.5)..(6.5,2.5) \\ \wire (-.5,-.5), (6.5,-.5) : > \\ \wire (-.5,4.5), (6.5,4.5) : > \\ \wire (-.5,-.5), (-.5,4.5) : > \\ \wire (6.5,-.5), (6.5,4.5) : > \\ : point, size=.3 \at (x,y) \for x=0..6, y=0..4 } \]
+    \end{tnmath}
     This is auxiliary geometry for the stripe reduction in
     \cite[Theorem~6.7]{Schuch2010PEPS}, local source lines 1995--2011.
 \end{lemma}

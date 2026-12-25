@@ -9,6 +9,13 @@ boundary operator $O_B$ of \cite[Lemma~1]{Hastings2007AreaLaw} by the positive
 contraction $O_B^\dagger O_B$, with $P_0=|\Omega\rangle\langle\Omega|$ for a
 unit vector $\Omega$ on the chain of $L$ sites.
 
+\begin{tntensors}
+    \tndeclare{O_B}{gate, orange, wide=2, up[heavy], down[heavy]}
+    \tndeclare{O_L,O_R}{gate, blue, wide=2, up[heavy], down[heavy]}
+    \tndeclare{\Omega}{state, gray, wide=4, up[heavy]}
+    \tndeclare{\Omega^\dagger}{state, gray, down, wide=4, down[heavy], up=none}
+\end{tntensors}
+
 \begin{definition}[Approximate factorization at a cut]
     \label{def:hastings_factorization_at}
     \lean{TNLean.MPS.AreaLaw.Hastings.IsFactorizationAt}
@@ -18,10 +25,14 @@ unit vector $\Omega$ on the chain of $L$ sites.
         factorization} at $(c,l)$ with error $\epsilon$ if $O_L,O_R$ are commuting
     orthogonal projections supported on $\lbrack0,c)$ and $\lbrack c,L)$, $O_B$ is supported
     on $\lbrack c-l,c+l)\cap\lbrack0,L)$ with $\Vert O_B\Vert\le1$, and
-    \begin{align}
-        \Vert O_BO_LO_R-P_0\Vert & \le\epsilon.
-        \label{eq:hastings_factorization_at}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Biggl\Vert \tn{ | : heavy & O_B & & | : heavy \\ O_L & & O_R & \\ c-l : cut \on (1.5,.4)..(1.5,2.6) \\ c : cut \on (2.5,.4)..(2.5,2.6) \\ c+l : cut \on (3.5,.4)..(3.5,2.6) }
+            - \tn{ \Omega & & & \\ \Omega^\dagger & & & } \Biggr\Vert
+            = \Vert O_BO_LO_R-P_0\Vert \le\epsilon .
+            \label{eq:hastings_factorization_at}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Enlarging the error]

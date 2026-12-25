@@ -1,7 +1,14 @@
 \section{Edge Insertions}\label{sec:peps_edge_middle}
 
-Two networks that generate the same state are compared by inserting a matrix on
-one bond. The coefficient with an inserted matrix, as a linear function of that
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X}{matrix, red}
+    % five tensors on a cycle, each with its physical leg, and the chord between 2 and 5
+    \tndefine{\five}[1]{ {#1_{k}} : node, name=q_{k}, (162-72*k:.8)=\sigma_{k} \at (162-72*k:1.7) \for k=1..5 \\
+        \wire q_{k}, q_{mod(k,5)+1} \for k=1..5 }
+\end{tntensors}
+
+The coefficient with a matrix inserted on one bond, as a linear function of that
 matrix, records everything the rest of the network sees of the bond.
 
 \begin{definition}[Edge insertion coefficient]%
@@ -11,47 +18,13 @@ matrix, records everything the rest of the network sees of the bond.
     \lean{TNLean.PEPS.edgeInsertedCoeff}
     \leanok
     \uses{def:peps_tensor,def:peps_stateCoeff}
-    Let $e=(u,v)$ be an edge and $X\in\MN{D_e}$. For indices $i,k$ of $e$ and an
-    assignment $\zeta$ of virtual indices to the other edges, let
-    $\zeta^{i,k}$ be the family of local configurations that reads $i$ at the end
-    $u$ of $e$, $k$ at the end $v$ of $e$, and $\zeta$ on every other edge. The
-    edge insertion coefficient is \cite[Section~3]{Molnar2018NormalPEPS}
-    \begin{align}
-        C_A(e,X;\sigma)
-         & =
-        \sum_{i,k,\zeta}X_{ik}\prod_{w\in V}A_w(\zeta^{i,k}|_w,\sigma_w).
-        \notag
-    \end{align}
-    For $X=\Id$ it is $\Coeff_A(\sigma)$. On the five-site graph of the source it
-    is
-    % Formula: C_A(e,X;sigma) with e the chord (2,5).
-    % Ink-to-index: five physical tensors, six graph bonds (the 5-cycle and the
-    % 2--5 chord); X splits the chord.  All virtual indices are contracted and the
-    % five north legs are sigma_1,...,sigma_5.
-    % Boundary signature: (V,P)=(0,5).  Source verdict: the left-hand side of
-    % eq:inj_equal_edge, paper_normal.tex:1037--1065.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=5, frame=circle, bonds=none]
-            \tn[at=(1,1), name=edgeEqA1, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{A_1}
-            \tn[at=(1,2), name=edgeEqA2, label pos=145,
-                ports={0:virtual, 180:virtual, -72:virtual, 90:physical}]{A_2}
-            \tn[at=(1,3), name=edgeEqA3, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{A_3}
-            \tn[at=(1,4), name=edgeEqA4, label pos=145,
-                ports={0:virtual, 180:virtual, 90:physical}]{A_4}
-            \tn[at=(1,5), name=edgeEqA5, label pos=145,
-                ports={0:virtual, 180:virtual, 252:virtual, 90:physical}]{A_5}
-            \tnwire{edgeEqA1.0}{edgeEqA2.180}
-            \tnwire{edgeEqA2.0}{edgeEqA3.180}
-            \tnwire{edgeEqA3.0}{edgeEqA4.180}
-            \tnwire{edgeEqA4.0}{edgeEqA5.180}
-            \tnwire{edgeEqA5.0}{edgeEqA1.180}
-            \tnwire[name=edgeEqAChord]{edgeEqA2.-72}{edgeEqA5.252}
-            \tn[skin=ring, species=operator, at=on edgeEqAChord 0.5]{X}
-        \end{tenkz}
-    \end{center}
+    Let $e=(u,v)$ be an edge and $X\in\MN{D_e}$. The edge insertion coefficient $C_A(e,X;\sigma)$
+    \cite[Section~3]{Molnar2018NormalPEPS} is the contraction of $A$ at the physical configuration $\sigma$ with $X$ on the
+    bond $e$, its first index at $u$ and its second at $v$. For $X=\Id$ it is $\Coeff_A(\sigma)$. On the five-site graph of
+    the source,
+    \begin{tnmath}
+        \[ C_A(e,X;\sigma) = \tn{ \five{A} \\ X \at q_2--q_5 \\ \wire q_2, q_5 }, \qquad e=(2,5). \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Injectivity predicate for blocked regions]%

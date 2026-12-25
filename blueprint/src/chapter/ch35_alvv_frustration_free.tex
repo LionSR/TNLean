@@ -7,6 +7,11 @@ interior regions requires correction; an eight-qubit example has rank
 seven instead of the stated bound six, as shown in
 \cite{gap:alvv16_ff_rank}.
 
+\begin{tntensors}
+    \tndeclare{e_0,e_1,e_3,e_4}{gate, yellow, wide=2}
+    \tndeclare{e_2}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{definition}[Regional parity projections and replacement]
     \label{def:alvv_ff_regional_replacement}
     \lean{ContinuousLinearMap.restrictedTerm,
@@ -249,15 +254,19 @@ seven instead of the stated bound six, as shown in
     at each cut is at most $d^2$, and the ranks of the even and the odd
     parity product of one region add up to at most $d^2+1$. The rank of a
     difference is at most the sum of the ranks.
-    Projection, positivity and commutation assumptions are unnecessary
-    for these rank statements.
 \end{lemma}
 \begin{proof}\leanok
     Induct on the product length. A factor $I-h_i$ remains supported on
     its bond. Across the cut after the first $k$ sites, only the bond
     $i+1=k$ can cross. Every other factor has a one-term tensor
     decomposition. The crossing factor has a decomposition of length
-    at most $d^2$ by expansion in matrix units on its single left site.
+    at most $d^2$ by expansion in matrix units on its single left site. With
+    $e_i=I-h_i$ on six sites and $k=3$, the cut meets $e_2$ in the even product
+    and no factor of the odd product:
+    \begin{tnmath}
+        \[ \tn{ e_0 & & e_2 & & e_4 & \\ k : cut \on (3.5,.4)..(3.5,1.6) } \qquad\qquad
+            \tn{ | & e_1 & & e_3 & & | \\ k : cut \on (3.5,.4)..(3.5,1.6) } \]
+    \end{tnmath}
     Products of these decompositions give the asserted bounds. The crossing
     bond belongs to at most one of the two parities, which gives the bound
     on the sum.
@@ -430,8 +439,7 @@ seven instead of the stated bound six, as shown in
     In particular, a unique original ground state remains unique.
     This is the chain theorem of
     \cite[Theorem~5.14]{Arad2016RigorousRG} with the rank correction
-    documented in \cite{gap:alvv16_ff_rank}; the unrestricted printed
-    $d^2+2$ assertion is not claimed.
+    of \cite{gap:alvv16_ff_rank}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_ff_regional_kernel,thm:physical_ff_regional_corrected_rank,lem:alvv_ff_chain_comparison,thm:alvv_ff_boundary_rank}

@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import QICLean.Kraus.MixedMap.Basic
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 public import Mathlib.LinearAlgebra.FreeModule.PID
-import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.PowerConvergence
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 import Mathlib.RingTheory.PiTensorProduct
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
@@ -556,111 +556,6 @@ theorem tendsto_toContinuousLinearMap_of_forall {V : Type*} [NormedAddCommGroup 
       (1 : V ≃L[ℂ] V)).trans (ContinuousLinearEquiv.piRing _)
   rw [e.toHomeomorph.isInducing.tendsto_nhds_iff]
   exact tendsto_pi_nhds.mpr fun i ↦ h _
-
-/-- Power iteration of any finite-dimensional complex operator with algebraically simple
-eigenvalue one and all other eigenvalues strictly inside the open unit disk converges to its
-rank-one spectral projection `x ↦ φ x • R`. -/
-theorem tendsto_pow_rankOne_of_simpleEigenvalue_one
-    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
-    (M : V →ₗ[ℂ] V) (hSimple : M.charpoly.rootMultiplicity 1 = 1)
-    (hSpec : ∀ z : ℂ, Module.End.HasEigenvalue M z → z ≠ 1 → ‖z‖ < 1)
-    {R : V} (hMR : M R = R) {φ : V →ₗ[ℂ] ℂ} (hφM : φ.comp M = φ) (hpair : φ R = 1) (x : V) :
-    Tendsto (fun n : ℕ ↦ (M ^ n) x) atTop (𝓝 (φ x • R)) := by
-  have hRne : R ≠ 0 := by
-    intro h0
-    rw [h0, map_zero] at hpair
-    exact zero_ne_one hpair
-  have : Nontrivial V := ⟨⟨R, 0, hRne⟩⟩
-  let P : V →ₗ[ℂ] V := φ.smulRight R
-  let Q : V →ₗ[ℂ] V := M - P
-  have hPP : P * P = P := by
-    ext v
-    change φ (φ v • R) • R = φ v • R
-    rw [map_smul, hpair, smul_eq_mul, mul_one]
-  have hMP : M * P = P := by
-    ext v
-    change M (φ v • R) = φ v • R
-    rw [map_smul, hMR]
-  have hPM : P * M = P := by
-    ext v
-    change φ (M v) • R = φ v • R
-    rw [show φ (M v) = φ v from DFunLike.congr_fun hφM v]
-  have hQP : Q * P = 0 := by
-    change (M - P) * P = 0
-    rw [sub_mul, hMP, hPP, sub_self]
-  have hPQ : P * Q = 0 := by
-    change P * (M - P) = 0
-    rw [mul_sub, hPM, hPP, sub_self]
-  have hpow : ∀ n : ℕ, 1 ≤ n → M ^ n = P + Q ^ n := by
-    intro n hn
-    cases n with
-    | zero => omega
-    | succ m =>
-      induction m with
-      | zero =>
-        simp only [Nat.zero_add, pow_one, Q, add_sub_cancel]
-      | succ k ih =>
-        have hk : 1 ≤ k + 1 := by omega
-        calc M ^ (k + 1 + 1)
-            = M ^ (k + 1) * M := pow_succ M (k + 1)
-          _ = (P + Q ^ (k + 1)) * (P + Q) := by rw [ih hk]; simp only [Q, add_sub_cancel]
-          _ = P * P + P * Q + Q ^ (k + 1) * P + Q ^ (k + 1) * Q := by noncomm_ring
-          _ = P + Q ^ (k + 1 + 1) := by
-              have hQkP : Q ^ (k + 1) * P = 0 := by
-                rw [pow_succ, mul_assoc, hQP, mul_zero]
-              rw [hPP, hPQ, hQkP, add_zero, add_zero, ← pow_succ]
-  have hQev : ∀ ν : ℂ, Module.End.HasEigenvalue Q ν → ‖ν‖ < 1 := by
-    intro ν hν
-    obtain ⟨v, hv_mem, hv_ne⟩ := Module.End.HasEigenvalue.exists_hasEigenvector hν
-    have hQv : Q v = ν • v := Module.End.mem_eigenspace_iff.mp hv_mem
-    have hφQ : φ (Q v) = 0 := by
-      change φ (M v - φ v • R) = 0
-      rw [map_sub, map_smul, hpair, smul_eq_mul, mul_one,
-        show φ (M v) = φ v from DFunLike.congr_fun hφM v, sub_self]
-    rw [hQv, map_smul, smul_eq_mul] at hφQ
-    by_cases hν0 : ν = 0
-    · simp [hν0]
-    · have hφv : φ v = 0 := (mul_eq_zero.mp hφQ).resolve_left hν0
-      have hMv : M v = ν • v := by
-        have hPv : P v = 0 := by change φ v • R = 0; rw [hφv, zero_smul]
-        calc M v = Q v + P v := by change M v = (M v - P v) + P v; abel
-          _ = ν • v := by rw [hQv, hPv, add_zero]
-      have hν_ev : Module.End.HasEigenvalue M ν :=
-        Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr hMv, hv_ne⟩
-      have hν1 : ν ≠ 1 := by
-        intro h1
-        subst h1
-        rw [one_smul] at hMv
-        have hv_gen : v ∈ Module.End.maxGenEigenspace M 1 :=
-          Module.End.eigenspace_le_maxGenEigenspace
-            (Module.End.mem_eigenspace_iff.mpr (by simpa only [one_smul] using hMv))
-        rw [← LinearMap.span_singleton_eq_maxGenEigenspace_one_of_simple M R hRne hMR hSimple]
-          at hv_gen
-        obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv_gen
-        rw [map_smul, hpair, smul_eq_mul, mul_one] at hφv
-        exact hv_ne (by rw [hφv, zero_smul])
-      exact hSpec ν hν_ev hν1
-  have hQrad : spectralRadius ℂ ((Module.End.toContinuousLinearMap V) Q) < 1 :=
-    spectralRadius_lt_one_of_eigenvalues_lt_one Q hQev
-  have hQtend : Tendsto (fun n : ℕ ↦ (((Module.End.toContinuousLinearMap V) Q) ^ n) x)
-      atTop (𝓝 0) := by
-    have h0 := pow_tendsto_zero_of_spectralRadius_lt_one
-      ((Module.End.toContinuousLinearMap V) Q) hQrad
-    have h1 := (ContinuousLinearMap.apply ℂ V x).continuous.continuousAt.tendsto.comp h0
-    simpa only [Function.comp_def, ContinuousLinearMap.apply_apply, map_zero] using h1
-  have hsum : Tendsto (fun n : ℕ ↦ P x + (Q ^ n) x) atTop (𝓝 (P x + 0)) := by
-    refine tendsto_const_nhds.add ?_
-    refine hQtend.congr fun n ↦ ?_
-    have heq : ((Module.End.toContinuousLinearMap V) Q) ^ n =
-        (Module.End.toContinuousLinearMap V) (Q ^ n) :=
-      (map_pow (Module.End.toContinuousLinearMap V) Q n).symm
-    rw [heq]
-    rfl
-  rw [add_zero] at hsum
-  refine hsum.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  rw [hpow n hn]
-  rfl
 
 open scoped Matrix.Norms.Frobenius in
 /-- Spectral action reduction: for any normal unital `F`-invariant tensor `A` with simple

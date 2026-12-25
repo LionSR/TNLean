@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A_R,A_{R^c}}{block, gray}
+    \tndeclare{(B_i)_R}{block, blue}
+    \tndeclare{W}{block, yellow}
+\end{tntensors}
+
 \begin{lemma}[Coherent local operations through a cut]%
     \label{thm:peps_regular_coherent_global_transport}
     \lean{TNLean.PEPS.openRegionWeight_groupBondTensor_congr_on,
@@ -10,26 +16,20 @@
     $(B_i)_{i\in I}$ be site tensors with the same physical alphabet and with
     $A_v=(B_i)_v$ for every $v\notin R$. Suppose a physical matrix $W$ on $R$
     satisfies, for every native boundary configuration $\mu$,
-    \begin{align}
+    \begin{align*}
         W A_R(\mu)=\sum_{i\in I}c_i(B_i)_R(\mu).
-    \end{align}
-    Then its complementary identity extension satisfies
-    \begin{align}
-        \widehat W\Psi(A)=\sum_{i\in I}c_i\Psi(B_i),
-    \end{align}
-    where every vector is the finite tensor contraction.
+    \end{align*}
+    Then its complementary identity extension satisfies $\widehat W\Psi(A)=\sum_{i\in I}c_i\Psi(B_i)$:
+    \begin{tnmath}
+        \[ \tn{ W : up[heavy] & & | : heavy \\ A_R : up[heavy] & - : heavy & A_{R^c} : up[heavy] } = \sum_{i\in I} c_i\ \tn{ (B_i)_R : up[heavy] & - : heavy & A_{R^c} : up[heavy] } \]
+    \end{tnmath}
     Equal site tensors on a region also give equal open-region vectors there.
-    These are auxiliary consequences of the cut expansion in
+    The cut expansion is that of
     \cite[Section~6.4]{Schuch2010PEPS}, used for the coherent creation operation
-    of \cite[Theorem~6.17]{Schuch2010PEPS}. Unitarity is unnecessary for these
-    linear identities. The singleton family gives the corresponding identity
-    $\widehat W\Psi(A)=\Psi(B)$ from $WA_R(\mu)=B_R(\mu)$.
+    of \cite[Theorem~6.17]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the global contraction into its open-region and complementary
-    factors summed over the native boundary configuration, inserting the local
-    column identity, interchanging the two finite sums, and using the common
-    complementary site tensors in each summand yields the global identity. Equality of open-region
-    vectors follows directly from equality of their site factors.
+    Insert the local identity into the sum over the native boundary
+    configuration; the site tensors on $R^c$ are common to all summands.
 \end{proof}

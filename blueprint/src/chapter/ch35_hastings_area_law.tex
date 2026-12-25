@@ -4,12 +4,10 @@
 % Hastings, arXiv:0705.2024v4, law16.tex, lines 124--232 (main theorem) and
 % 478--503 (the window condition of the entropy gain).
 
-The contradiction argument of Section~\ref{sec:hastings_main_stage} takes the
-window inequalities and the strengthened doubling bound as hypotheses. Here we
-discharge them from the approximate projector factorization of
-\cite[Lemma~1]{Hastings2007AreaLaw}, combining the window bounds of
-Section~\ref{sec:hastings_window} with the entropy gain of
-Section~\ref{sec:hastings_relent}. Whereas
+The approximate projector factorization of \cite[Lemma~1]{Hastings2007AreaLaw} gives the
+window inequalities (Section~\ref{sec:hastings_window}) and the strengthened doubling bound
+(Section~\ref{sec:hastings_relent}) that the contradiction argument of
+Section~\ref{sec:hastings_main_stage} needs. Whereas
 \cite[lines 483--486]{Hastings2007AreaLaw} absorbs the bootstrap remainder
 $F(\xi',q)$ (Definition~\ref{def:hastings_bootstrap_remainder}) into the
 prefactor $c_0$ of $S_{\max}$, we lengthen the window $l_0\ge\lceil\xi_0\rceil_+2^M$.
@@ -142,15 +140,13 @@ prefactor $c_0$ of $S_{\max}$, we lengthen the window $l_0\ge\lceil\xi_0\rceil_+
     valid~\cite{gap:hastings07_lemma1_decay_length}. The physical pair
     $(v,\xi_C)=(10\Delta E\,v_0,8)$, with
     $v_0=1+c_RJ/\Delta E$, gives this length by
-    Lemma~\ref{thm:hastings_source_lengths}. Its commutator estimate has
-    numerical prefactor $4$ and permits arbitrary finite supports.
+    Lemma~\ref{thm:hastings_source_lengths}.
     As in the source, the constant $C_1$ is bounded by a polynomial in
     the length (lines 258--262). At this fixed length $S_{\max}$
-    grows as $4^{\xi'\ln q}$, not $2^{\xi'\ln q}$, as recorded
-    in~\cite{gap:hastings07_doubling_constants}, and the entropy gain enters
-    with the constants of~\cite{gap:hastings07_relent_constants}. The printed
-    value of $S_{\max}$ is therefore not claimed at this fixed length.
-    Lemma~\ref{thm:hastings_area_law_printed} obtains its printed form
+    grows as $4^{\xi'\ln q}$, not $2^{\xi'\ln q}$
+    \cite{gap:hastings07_doubling_constants}, and the entropy gain enters
+    with the constants of~\cite{gap:hastings07_relent_constants}.
+    Lemma~\ref{thm:hastings_area_law_printed} obtains the printed form
     after enlarging the length.
 \end{lemma}
 \begin{proof}\leanok
@@ -182,8 +178,7 @@ prefactor $c_0$ of $S_{\max}$, we lengthen the window $l_0\ge\lceil\xi_0\rceil_+
     In particular $c_0$ is numerical for nearest-neighbour interactions.
     This is the form of the entropy bound in
     \cite[lines 124--144]{Hastings2007AreaLaw}, with a larger choice of the
-    Lieb--Robinson length. It does not change the fixed-length correction
-    in~\cite{gap:hastings07_doubling_constants}.
+    Lieb--Robinson length than in~\cite{gap:hastings07_doubling_constants}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_area_law,thm:hastings_area_law_bound_le,thm:hastings_max_entropy_bound_le}
@@ -221,7 +216,7 @@ prefactor $c_0$ of $S_{\max}$, we lengthen the window $l_0\ge\lceil\xi_0\rceil_+
         \xi'            & =6\max\{2v/\Delta E,80\},\qquad v=40c_RJ.
         \label{eq:hastings_source_entropy_length}
     \end{align}
-    For nearest-neighbour interactions $c_0$ is numerical. Thus this is the
+    For nearest-neighbour interactions $c_0$ is numerical. This is the
     entropy bound of~\cite[lines 124--144]{Hastings2007AreaLaw} for a choice
     of the velocity and length scale in its Lieb--Robinson estimate, with
     the reciprocal-length convention of
@@ -250,9 +245,7 @@ prefactor $c_0$ of $S_{\max}$, we lengthen the window $l_0\ge\lceil\xi_0\rceil_+
         S(\rho_{\lbrack0,i)}) & \le S_{\max}(\xi',C_1,q).
         \label{eq:hastings_area_log_constant}
     \end{align}
-    The same $K$ occurs in both bounds. In particular $a$ is independent
-    of the chain length, local dimension, coupling and gap. The first
-    inequality is the logarithmic consequence of the polynomial bound
+    The first inequality is the logarithm of the polynomial bound
     in~\cite[lines 258--262]{Hastings2007AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok

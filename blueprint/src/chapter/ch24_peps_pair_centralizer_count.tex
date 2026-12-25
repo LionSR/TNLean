@@ -136,12 +136,13 @@
         TNLean.groupTubeProjector}
     \leanok
     Let $\rho\colon G\to\mathcal A$ be a homomorphism of a finite group to the
-    units of a complex algebra, for instance $\rho(g)=L_g^{\otimes N}$. The
-    enlarged operators are
-    \begin{align}
-        T_{g,h}=\rho(g)\otimes\ket{ghg^{-1}}\bra h,\qquad g,h\in G.
-        \label{eq:peps_group_tube}
-    \end{align}
+    units of a complex algebra. The
+    enlarged operators, on the right for $\rho(g)=L_g^{\otimes N}$, are
+    \begin{tnmath}
+        \begin{equation} T_{g,h}=\rho(g)\otimes\ket{ghg^{-1}}\bra h
+            = \tn{ L_g : gate, red & L_g : gate, red & \cdots & L_g : gate, red & & | : up=ghg^{-1}, down=h },\qquad g,h\in G.
+            \label{eq:peps_group_tube} \end{equation}
+    \end{tnmath}
     For $h\in G$ and a function $\chi$ on the centralizer $Z_G(h)$ let
     \begin{align}
         P_{h,\chi}=\frac{\chi(1)}{|Z_G(h)|^2}\sum_{k\in G}\sum_{g\in Z_G(h)}
@@ -210,6 +211,28 @@
     combination $\sum_\chi c_{h,\chi}e_\chi$, and $z=\sum c_{h,\chi}P_{h,\chi}$.
     In particular $zP_{h,\chi}=c_{h,\chi}P_{h,\chi}$. If $z^2=z$ and
     $zP_{h,\chi}=z$, then $c_{h,\chi}\in\{0,1\}$ or $P_{h,\chi}=0$.
+\end{proof}
+
+\begin{theorem}[Central idempotents from one generic element]
+    \label{thm:generic_central_element}
+    \lean{CompleteOrthogonalIdempotents.exists_mvPolynomial_separating,
+        CompleteOrthogonalIdempotents.mem_eigenspace_mulLeft_iff,
+        CompleteOrthogonalIdempotents.eq_aeval_lagrange_basis}
+    \leanok
+    Let $e_1,\dots,e_r$ be nonzero orthogonal idempotents with sum $1$ in an algebra $\mathcal A$ over
+    a field, for example the minimal central idempotents of a finite-dimensional $C^*$-algebra, and
+    let $b_1,\dots,b_m$ have the same span, for example a basis of the centre. There is a nonzero
+    polynomial $p$ such that for all $t$ with $p(t)\ne0$
+    \begin{align*}
+        x=\sum_kt_kb_k=\sum_ic_ie_i\qquad\text{with different }c_i.
+    \end{align*}
+    Then the ideals $e_i\mathcal A$ are the eigenspaces of the multiplication by $x$, and
+    $e_i=\prod_{j\ne i}(x-c_j)/(c_i-c_j)$. So the idempotents are found by diagonalizing the
+    multiplication by a generic combination \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    The coefficients $c_i(t)$ are linear forms. They are pairwise different because each $e_i$ is some
+    $\sum_kt_kb_k$. Take for $p$ the product of the differences $c_i-c_j$.
 \end{proof}
 
 \begin{corollary}[Sector projectors of the toric code]%

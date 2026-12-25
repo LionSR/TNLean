@@ -1,8 +1,8 @@
 # Long proofs on canonical forms and parent Hamiltonians
 
 Proofs of at least 100 lines in `MPS/CanonicalForm/` and `MPS/ParentHamiltonian/` were read for a
-common induction or a general lemma that shortens them. No theorem statement changes and no public
-declaration is removed.
+common induction or a general lemma that shortens them. The one public theorem that is replaced is
+named in its entry.
 
 ## Shortened
 
@@ -23,11 +23,18 @@ declaration is removed.
   used through one intertwining identity; the two sector isometries share one lemma; the fixed
   point of trace zero is a telescoping sum; the overlaps are summed by one limit of finite sums.
 
+- `Stationary/PeriodicTranslationAverage.lean`. The average over the translates of a periodic state
+  was computed sector by sector, for lengths divisible by the period. The density of the state in the
+  ambient space is fixed by the transfer map of the blocked tensor, so the average over its translates is
+  fixed by the transfer map of one site, and the fixed point is unique. No sector and no divisibility enters.
+  `MPSTensor.periodic_cyclic_sector_shift_and_average` is replaced by
+  `MPSTensor.average_translates_blockedState`, for every positive length, and
+  `MPSTensor.periodic_cyclic_sector_shift`, the permutation of the sector states.
+
 ## Read and left as they are
 
-- `periodic_cyclic_sector_shift_and_average` and
-  `exists_periodic_faithful_stationary_of_periodic_groundSpace_support` assemble named results.
-  They can be split but no step is repeated.
+- `exists_periodic_faithful_stationary_of_periodic_groundSpace_support` assembles named results.
+  It can be split but no step is repeated.
 - `exists_periodic_diagonal_support_of_translationInvariant_groundSpace_support` evaluates the
   counting bound in a state after the lemma above.
 - `isNBlkInjective_succ_of_cyclicSector_ne`, `norm_overlapping_groundProjection_defect_le` and

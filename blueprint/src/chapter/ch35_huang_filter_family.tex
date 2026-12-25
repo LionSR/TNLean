@@ -1,14 +1,18 @@
 \section{A finite family of ground filters}
 \label{sec:huang_filter_family}
 
-The ground energy need not be known when the filters are chosen. For a
-positive nearest-neighbour chain, every eigenvalue has modulus at most the
-chain length. A mesh on this fixed interval therefore contains a sufficiently
-accurate estimate of the ground energy. Applying the Gaussian construction at
-every mesh point gives one finite family, chosen before the ground vector.
-The estimates below use the conservative parameters of
-Section~\ref{sec:huang_filter_parameters}; no sharper printed dependence on
-the inverse gap is asserted.
+The ground energy need not be known when the filters are chosen: for a positive
+nearest-neighbour chain it lies in $[-L,L]$, and a mesh on this interval contains
+an estimate that is accurate enough. The Gaussian filters at all mesh points are
+one finite family, chosen before the ground vector, with the conservative
+parameters of Section~\ref{sec:huang_filter_parameters}.
+
+\begin{tntensors}
+    \tndeclare{Q_e}{gate, yellow, wide=5}
+    \tndeclare{A_\alpha}{gate, yellow, wide=2}
+    \tndeclare{B_\alpha}{gate, yellow, wide=3}
+    \tndeclare{u}{state, gray, wide=2}
+\end{tntensors}
 
 \begin{lemma}[An energy window determined by the chain length]
     \label{lem:huang_positive_chain_energy_window}
@@ -116,7 +120,12 @@ the inverse gap is asserted.
 \begin{proof}
     \leanok
     Decompose each operator using at most $R$ product terms, with the left
-    factors retaining the earlier cut-rank bounds. Take the union of the
+    factors retaining the earlier cut-rank bounds; for a member $Q_e$ of the family above on five
+    sites with $i=2$,
+    \begin{tnmath}
+        \[ \tn[gap=1.25]{ Q_e & & & & \\ i : cut \on (2.5,.4)..(2.5,1.6) } = \sum_{\alpha=1}^{R} \tn{ A_\alpha & & B_\alpha & & }. \]
+    \end{tnmath}
+    Take the union of the
     $M$ resulting sets of left factors.
 \end{proof}
 
@@ -161,7 +170,11 @@ the inverse gap is asserted.
     \leanok
     Given a ground pair, one Gaussian approximant is within $4\eta$ of
     $a|\Gamma\rangle\langle\Gamma|$ with $a\ge1/2$, and its chosen left
-    factors lie in $F$. The deterministic error-reduction step applied to that
+    factors lie in $F$. On $i=2$ sites the vectors of the new set are
+    \begin{tnmath}
+        \[ A_\alpha u = \tn{ A_\alpha & \\ u & }, \qquad A_\alpha\in F,\ u\in S. \]
+    \end{tnmath}
+    The deterministic error-reduction step applied to that
     member gives a viable witness supported on the span of its factors
     applied to $S$, which is contained in the span of the larger set. The
     cardinality and bond bounds are those of the error-reduced set.
@@ -184,8 +197,7 @@ the inverse gap is asserted.
     rank bound. Whenever $S$ is half-viable for a unit ground vector
     satisfying the gap assumption, $T$ is $(i,c/L)$-viable for that vector.
     This is the existence form of
-    Lemma~\ref{thm:huang_positive_chain_error_reduction_factors}, with the
-    set $\{Au : A\in F,\ u\in S\}$ left unnamed.
+    Lemma~\ref{thm:huang_positive_chain_error_reduction_factors}.
 \end{lemma}
 \begin{proof}
     \leanok

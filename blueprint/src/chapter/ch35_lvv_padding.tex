@@ -1,9 +1,13 @@
 \section{Product ancillary sites and retained prefixes}
 
-The length parameter in the successive construction can be increased while
-preserving the local dimension and a fixed positive lower gap. The following
-identities describe the added on-site penalties and the extraction of the
-original prefix from a viable witness.
+The chain can be made longer without changing its local dimension and with a fixed
+positive lower gap, by sites with an on-site penalty; a viable witness of the long
+chain then gives a vector of the original prefix.
+
+\begin{tntensors}
+    \tndeclare{\Gamma}{state, gray, wide=3}
+    \tndeclare{z}{state, orange}
+\end{tntensors}
 
 \begin{definition}[Linear placement of an operator]
     \label{def:lvv_placement_linear_map}
@@ -90,10 +94,8 @@ original prefix from a viable witness.
 \end{lemma}
 \begin{proof}
     \leanok
-    Original terms retain support and order under prefix placement.
-    Each later penalty acts only on the right endpoint of its assigned bond.
-    The bond-label bijection separates the two sums, and linearity of
-    placement combines the original terms.
+    Placement on the prefix preserves support and order, and each penalty acts only
+    on the right endpoint of its bond. Placement is linear.
 \end{proof}
 
 \begin{lemma}[Norms of prefix columns]
@@ -109,8 +111,7 @@ original prefix from a viable witness.
 \end{lemma}
 \begin{proof}
     \leanok
-    The configuration equivalence reindexes the squared norm as the double
-    sum of squared coefficient moduli. Every summand is nonnegative.
+    The squared norm is the sum of the squared moduli of all entries of $M$.
 \end{proof}
 
 \begin{definition}[Extension by a fixed right basis configuration]
@@ -135,9 +136,7 @@ original prefix from a viable witness.
 \end{lemma}
 \begin{proof}
     \leanok
-    Evaluate the extension on the glued left and right configuration.
-    The inner-product sum has only the prescribed right column, and the
-    column norm identity gives preservation of the norm.
+    Evaluate $E_bv$ on a left and a right configuration.
 \end{proof}
 
 \begin{lemma}[A unit vector in the retained prefix span]
@@ -148,16 +147,14 @@ original prefix from a viable witness.
     Let $\delta<1$ and suppose $S$ is $\delta$-viable for $E_bv$.
     Then there is a unit vector $w\in\operatorname{span}S$ with
     $|\langle w,v\rangle|\ge1-\delta$.
-    No normalization hypothesis on $v$ is required for this implication.
+    The vector $v$ need not be normalized.
 \end{lemma}
 \begin{proof}
     \leanok
-    Choose the actual unit viable witness $\psi$ and its column $w_b$.
-    The support condition gives $w_b\in\operatorname{span}S$; the pairing
-    identity gives $|\langle w_b,v\rangle|\ge1-\delta>0$.
-    Thus $w_b\ne0$ and $\|w_b\|\le1$.
-    The vector $w=w_b/\|w_b\|$ remains in the same span and has at least
-    the original overlap.
+    A unit viable witness $\psi$ has its column $w_b$ in $\operatorname{span}S$, and
+    $|\langle w_b,v\rangle|=|\langle\psi,E_bv\rangle|\ge1-\delta>0$.
+    Thus $w_b\ne0$ and $\|w_b\|\le1$, and
+    $w=w_b/\|w_b\|$ has at least the same overlap.
 \end{proof}
 
 \begin{lemma}[Tensor coordinates of the padded terms]
@@ -174,10 +171,9 @@ original prefix from a viable witness.
 \end{lemma}
 \begin{proof}
     \leanok
-    Each operator is supported on its stated factor. Its matrix slice at
-    a fixed complementary configuration identifies that factor: restriction
-    of a glued configuration gives the original left configuration, and
-    the right diagonal entries count the sites differing from $b$.
+    Each operator is supported on its factor, and its matrix at a fixed
+    configuration of the other factor identifies it; the diagonal entries on the
+    right count the sites differing from $b$.
 \end{proof}
 
 \begin{definition}[The padded ground vector]
@@ -186,8 +182,9 @@ original prefix from a viable witness.
     \leanok
     \uses{def:lvv_right_basis_extension}
     For an original chain vector $\Gamma$, define
-    $\widehat\Gamma=\Gamma\otimes|z\rangle^{\otimes(N-L)}$,
-    using the prefix-coordinate identification.
+    \begin{tnmath}
+        \[ \widehat\Gamma = \Gamma\otimes|z\rangle^{\otimes(N-L)} = \tn[up={1,,L,L+1,N}]{ \Gamma & & & z & \cdots & z } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A gap for the actual padded chain]
@@ -200,7 +197,7 @@ original prefix from a viable witness.
     Suppose $\Gamma$ is a unit vector and $H$ is gapped at $E$ with gap
     $\Delta>0$, with ground space the line through $\Gamma$.
     Set $g=\min\{\Delta,1\}$.
-    The actual padded interaction $\widehat H$ is gapped at $E$ with gap $g$,
+    The padded interaction $\widehat H$ is gapped at $E$ with gap $g$,
     and its ground space is the line through the unit vector $\widehat\Gamma$.
 \end{lemma}
 \begin{proof}
@@ -235,11 +232,10 @@ original prefix from a viable witness.
 \begin{proof}
     \leanok
     Apply Lemma~\ref{thm:lvv_retained_prefix_extraction} to the fixed
-    ancillary configuration. Rotate the resulting unit vector by a phase
-    minimizing its distance from the original target. This rotation preserves
-    its span membership. The squared distance is
+    ancillary configuration, and rotate the resulting unit vector by the phase
+    that minimizes its distance from the target. The squared distance is
     $2-2|\langle\psi,\Gamma\rangle|\le2\delta$.
-    The finite-span MPS bound gives the asserted bond dimension.
+    The finite-span MPS bound gives the bond dimension.
 \end{proof}
 
 \begin{theorem}[Uniform polynomial arbitrary accuracy from the successive construction]
@@ -254,7 +250,7 @@ original prefix from a viable witness.
     $q,\Delta$, such that the following holds.
     Let $L,R\ge1$ be natural numbers, and let the $L$-site interactions
     $0\le h_j\le I$ be supported on $\{j,j+1\}$.
-    Set $N=L+2R^2$ and form the actual padded interaction of
+    Set $N=L+2R^2$ and form the padded interaction of
     Definition~\ref{def:lvv_padded_interaction}.
     Its successive construction chooses one family $S_i$ at every stage
     before any original ground energy or vector, with $S_0=\{1\}$,
@@ -262,26 +258,21 @@ original prefix from a viable witness.
     $P(N+1)^d$.
     For every unit $\Delta$-gapped original ground vector $\Gamma$,
     each $S_i$ is $c/N$-viable for $\widehat\Gamma$.
-    Moreover its actual retained stage-$L$ span contains a unit vector $w$
+    Moreover the span of its stage-$L$ family contains a unit vector $w$
     whose original-coordinate vector $\psi$ satisfies
     \begin{align*}
         \|\psi-\Gamma\|^2\le R^{-2},
         \qquad D(\psi)\le P(N+1)^d.
     \end{align*}
-    This is a product-ancilla consequence of the proved successive
-    construction. It asserts no computational running time or sharper
-    printed quantitative bounds.
 \end{theorem}
 \begin{proof}
     \leanok
     Apply Theorem~\ref{thm:lvv_uniform_successive_approximation} once at
     the fixed gap $g$. If its uniform polynomial budget is $P_0(N+1)^{d_0}$,
     take $P=P_0^2$ and $d=2d_0$.
-    The actual padded chain satisfies its interaction hypotheses, and
-    Lemma~\ref{thm:lvv_padding_ground_gap} supplies the required
-    ground vector and gap. Use the stage-$L$ family of this same run.
+    Lemma~\ref{thm:lvv_padding_ground_gap} supplies the
+    ground vector and gap of the padded chain. For the stage-$L$ family,
     Lemma~\ref{thm:lvv_padding_prefix_mps} gives squared error at most
     $2c/N\le R^{-2}$ and bond at most
     $[P_0(N+1)^{d_0}]^2=P(N+1)^d$.
-    The coefficient and degree were chosen before both $L$ and $R$.
 \end{proof}

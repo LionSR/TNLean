@@ -7,6 +7,14 @@ complement factor is listed first. Open matrix product representations
 use the paired row and column alphabet, in increasing site order.
 
 
+\begin{tntensors}
+    \tndeclare{V_t}{gate, gray, wide=2}
+    \tndeclare{\alpha_r}{state, down, blue}
+    \tndeclare{\alpha_c}{state, blue}
+    \tndeclare{\eta_r}{state, green}
+    \tndeclare{\eta_c}{state, down, green}
+\end{tntensors}
+
 \begin{lemma}[Natural coordinates of one transferred interval factor]
     \label{thm:interval_transfer_entry_coordinates}
     \lean{TNLean.MPS.AreaLaw.exists_intervalSlice_changingRegionalMiddleFactor}
@@ -27,11 +35,9 @@ use the paired row and column alphabet, in increasing site order.
         \iota_a(g,\tau|_{[b,b+l)})\bigr).
         \label{eq:interval_transfer_entry_coordinates}
     \end{align}
-    Here $V,W$ are read in their natural coordinates, and $\iota_a$ has
-    the meaning in Lemma~\ref{thm:trace_interval_slice_configuration_extend}.
-    Complements in this formula are in the new natural interval.
-    The overlap length $l$ may be zero. No matrix product representation
-    is assumed.
+    Here $V,W$ are read in their natural coordinates, $\iota_a$ is that of
+    Lemma~\ref{thm:trace_interval_slice_configuration_extend}, and complements are
+    in the new interval. The overlap length $l$ may be zero.
 \end{lemma}
 \begin{proof}\leanok
     Take the increasing coordinates of $E\cap J$. Extend the supplied old
@@ -59,21 +65,20 @@ use the paired row and column alphabet, in increasing site order.
     $t\in\iota$, the matrix $V_t$ on $\mathcal C(E)$ has an open matrix
     product representation with internal bond dimensions at most $D_t$.
 
-    Define the prescribed new family, indexed by
+    For $t\in\iota$ and configurations $\alpha_r,\alpha_c$ on $A$ and
+    $\eta_r,\eta_c$ on $B$, close the sites of $A$ with basis vectors and put a
+    matrix unit on $B$:
+    \begin{tnmath}
+        \begin{equation}
+            W_{t,\alpha_r,\alpha_c,\eta_r,\eta_c} = \tn[upward, up={C,B}, down={C,B}]{ \alpha_r & & \eta_r \\ V_t & & \\ \alpha_c & & \eta_c }
+            \label{eq:interval_mpo_transfer_factor}
+        \end{equation}
+    \end{tnmath}
+    This is a family on $\mathcal C(J)$ with the index set
     \begin{align}
-        I=\iota\times\mathcal C(A)^2\times\mathcal C(B)^2,
+        I=\iota\times\mathcal C(A)^2\times\mathcal C(B)^2 .
         \label{eq:interval_mpo_transfer_index}
     \end{align}
-    by the entries
-    \begin{align}
-         & W_{t,\alpha_r,\alpha_c,\eta_r,\eta_c}(\sigma,\tau)\notag   \\
-         & \quad=\mathbf1_{\sigma|_B=\eta_r}\mathbf1_{\tau|_B=\eta_c}
-        V_t\bigl(\alpha_r\sqcup\sigma|_C,
-        \alpha_c\sqcup\tau|_C\bigr).
-        \label{eq:interval_mpo_transfer_factor}
-    \end{align}
-    Here $\sigma,\tau\in\mathcal C(J)$, and the disjoint union combines
-    configurations on $A$ and $C$ into a configuration on $E$.
     Then
     \begin{align}
         |I|=|\iota|q^{2|A|+2|B|},
@@ -83,38 +88,27 @@ use the paired row and column alphabet, in increasing site order.
     open matrix product representation on $J$, in increasing site order,
     with internal bond dimensions at most $\max(1,D_t)$.
 
-    The family $W$ is fixed before any exterior coefficient matrices are
-    supplied. For every family $M_t$ on $\mathcal C(E^c)$ there are
-    matrices $M'_r$ on $\mathcal C(J^c)$ such that the following two
-    expressions define the same whole-chain operator:
+    The family $W$ is fixed before any exterior matrices: for every family $M_t$ on
+    $\mathcal C(E^c)$ there are matrices $M'_r$ on $\mathcal C(J^c)$ such that, with
+    the canonical identifications of the configurations of each region,
     \begin{align}
         X & =\sum_{t\in\iota}M_t\otimes V_t
         =\sum_{r\in I}M'_r\otimes W_r.
         \label{eq:interval_mpo_transfer_decomposition}
     \end{align}
-    The two expressions use their respective canonical regional
-    configuration identifications. An empty index set and an overlap of
-    length zero are allowed.
-    This is supporting interval-transport algebra for
-    \cite[Proposition~5.7]{Arad2016RigorousRG}.
+    An empty index set and an overlap of length zero are allowed. The lemma is used
+    for \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    In natural coordinates, restrict each old matrix to the interval
-    $E\cap J$ by fixing its row and column configurations on $E\setminus J$.
-    Extend the result to $J$ by the indicated fixed row and column
-    configurations on $J\setminus E$. Interval restriction does not
-    increase the open bond bound, and extension gives the bound
-    $\max(1,D_t)$. Positive $q$ supplies a fixed configuration on the
-    common interval when identifying these operations with
-    (\ref{eq:interval_mpo_transfer_factor}). The endpoint inequalities
-    give precisely the increasing coordinates of the overlap, including
-    an overlap of length zero.
+    Closing sites with basis vectors does not increase the open bond bound, and
+    adding matrix units gives the bound $\max(1,D_t)$. Since $q$ is positive, there
+    is a fixed configuration on the common interval, and the endpoint inequalities
+    give the increasing coordinates of the overlap, also if it is empty.
 
-    The configuration dimensions are $q^{|A|}$ and $q^{|B|}$, giving
-    (\ref{eq:interval_mpo_transfer_count}). Finally expand the transferred
-    old-only and new-only coordinates in matrix units. Lemma~\ref{thm:regional_middle_exterior_transfer} then gives
-    (\ref{eq:interval_mpo_transfer_decomposition}), with the prescribed
-    middle factors and the exterior coefficients chosen afterwards.
+    The configuration spaces have $q^{|A|}$ and $q^{|B|}$ elements, giving
+    (\ref{eq:interval_mpo_transfer_count}). Expanding $M_t\otimes V_t$ in matrix
+    units on $A$ and on $B$, Lemma~\ref{thm:regional_middle_exterior_transfer} gives
+    (\ref{eq:interval_mpo_transfer_decomposition}).
 \end{proof}
 
 
@@ -146,23 +140,16 @@ use the paired row and column alphabet, in increasing site order.
         Z                & =\Gamma_J^*\left(\sum_{j=1}^{n'}M_j\otimes W_j\right)\Gamma_J,\notag \\
         \Psi_J Z\Psi_J^* & =\sum_{j=1}^{n'}W_j\otimes M_j,
     \end{align}
-    where $\Psi_J$ is the same canonical configuration identification
-    followed by tensor exchange. No Hermiticity or spectral assumption
-    on $Z$ is required. In particular the family is unchanged when a
-    later estimated energy center changes $Z$ or its old exterior
-    coefficients.
+    where $\Psi_J$ is the same identification of configurations followed by the
+    exchange of the two factors. No Hermiticity or spectral assumption on $Z$ is
+    required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:interval_mpo_common_family_transfer}
-    Apply the prescribed changing-region construction to $E\subseteq J$.
-    The configuration space on $E\setminus J$ consists of the one
-    empty configuration; the remaining labels are pairs of configurations
-    on $J\setminus E$.
-    Choose a finite enumeration of this one family before supplying
-    any exterior coefficients. The count is $nq^{2|J\setminus E|}$,
-    and each member retains the preceding bond bound. Transport the
-    existing matrix identity by the canonical tensor-coordinate
-    isometry to obtain the middle-first identity for the same $Z$.
+    Apply Lemma~\ref{thm:interval_mpo_common_family_transfer} to $E\subseteq J$.
+    Since $E\setminus J$ is empty, the labels are pairs of configurations on
+    $J\setminus E$, and there are $nq^{2|J\setminus E|}$ members. The exchange of
+    the factors gives the second identity.
 \end{proof}
 
 \begin{lemma}[Collar count within the fixed soft-family parameter]
@@ -176,9 +163,6 @@ use the paired row and column alphabet, in increasing site order.
     \end{align}
     with natural-number division when $\ell=0$. Then $q^{8\ell}\le D$.
     If $n\le D$ and $c\le4\ell$, then $nq^{2c}\le D^2$.
-    Consequently the enlarged common family may still use the same
-    parameter $D$ in any estimate requiring family cardinality at most
-    $D^2$; its suppression budget is unchanged.
 \end{lemma}
 \begin{proof}\leanok
     Since $q\le qk$, $qk\ge1$ and

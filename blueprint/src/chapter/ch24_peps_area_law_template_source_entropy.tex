@@ -26,12 +26,16 @@ requires (Section~9, lines~353--357, 574--590, 641--667 and~828--844).
     \]
     Here $Q_j=A\cap(T_j\setminus T)$. The second bound also holds for
     $A\cap((T_{j-1}\setminus T)\cup Y)$ with $1\leq j\leq L$ and any
-    $Y\subseteq T_j\setminus T_{j-1}$.
+    $Y\subseteq T_j\setminus T_{j-1}$:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : face, orange \face (-1,-1), (7,-1), (7,1), (4,4), (-1,4) \\ : face, blue \face (0,0)..(3,3) \\ : face, blue \face (3,0), (6,0), (3,3) \\ : face, violet \face (-1.4,4)..(2.2,4.4) \\ \wire (-1.4,-1.4), (7.4,-1.4), (7.4,1.4), (4.4,4.4), (-1.4,4.4), (-1.4,-1.4) : dashes \\
+            T : text \at (1.5,1.5) \\ T : text \at (4,1) \\ "$T_{j-1}\setminus T$" : note, left \on (-1,1.5) \\ Y : note, above \on (.4,4.4) \\ T_j : note, right \on (7.4,.3) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The template scale and nonempty piece family imply $s_0\leq n$.
+    The scales of the template give $s_0\leq n$.
     The safe dyadic coverings give core and shell coefficients
     \[
         C_{\rm core}=C_{\rm box}(18+4/(2^e-1)),\qquad

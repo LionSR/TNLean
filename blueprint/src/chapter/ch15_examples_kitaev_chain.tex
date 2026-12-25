@@ -1,13 +1,20 @@
 \section{The Kitaev chain}\label{sec:kitaev_chain}
 %% ===================================================================
 
-The Kitaev chain, or Majorana chain~\cite{Kitaev2001Majorana}, is a chain of
-spinless fermions. In the limit where the Majorana modes pair up only across
-neighbouring sites, its ground state is the non-trivial fixed point of the
-topological phase; following
-\cite[Appendix~A, ``The Kitaev chain'']{Cirac2021Matrix} and
-\cite{Bultinck2017FermionicMPS}, it is represented by a graded (fermionic)
-matrix product state of bond dimension two with a boundary twist.
+In the Kitaev chain, or Majorana chain~\cite{Kitaev2001Majorana}, of spinless
+fermions whose Majorana modes pair up only across neighbouring sites, the ground
+state is the non-trivial fixed point of the topological phase. It is a graded
+(fermionic) matrix product state of bond dimension two with a boundary
+twist~\cite[Appendix~A, ``The Kitaev chain'']{Cirac2021Matrix},
+\cite{Bultinck2017FermionicMPS}.
+
+\begin{tntensors}
+    \tndeclare{A,B}{mps, gray}
+    \tndeclare{\mc{P}}{matrix, red}                   % the parity of the bond
+    \tndeclare{\Pi}{gate, yellow}                     % the parity of a site
+    \tndeclare{Y}{matrix, orange}                     % the twist
+    \tndeclare{\kappa}{mpo, yellow}                   % the sign of a crossing
+\end{tntensors}
 
 \begin{definition}[Kitaev-chain tensor and twist]\label{def:kitaev_tensor}
     \lean{MPSTensor.kitaevTensor, MPSTensor.kitaevTwist}
@@ -15,53 +22,41 @@ matrix product state of bond dimension two with a boundary twist.
     \uses{def:mps_tensor}
     Following \cite[Appendix~A, ``The Kitaev chain'']{Cirac2021Matrix} and
     \cite{Bultinck2017FermionicMPS}, set $d=D=2$. The Kitaev-chain tensor is
-    \begin{align}
+    \begin{align*}
         A^0 & = \begin{pmatrix}1&0\\0&1\end{pmatrix},
         \qquad
         A^1 = \begin{pmatrix}0&1\\-1&0\end{pmatrix},
-        \notag
-    \end{align}
+    \end{align*}
     with the twist $Y=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ at the boundary.
 \end{definition}
 
 On a ring of $N$ sites the state is
-\begin{align}
-    \ket\psi
-     & =
-    \sum_{i_1,\ldots,i_N}\tr\bigl(YA^{i_1}A^{i_2}\cdots A^{i_N}\bigr)
-    \ket{i_1}\otimes_g\ket{i_2}\otimes_g\cdots\otimes_g\ket{i_N},
-    \label{eq:kitaev_chain_state}
-\end{align}
-where $\otimes_g$ is the graded tensor product; the state has odd fermion
+\begin{tnmath}
+    \begin{equation}
+        \ket\psi = \tn[trace]{ Y & A & A & \cdots & A }
+        \label{eq:kitaev_chain_state}
+    \end{equation}
+\end{tnmath}
+in the basis $\ket{i_1}\otimes_g\ket{i_2}\otimes_g\cdots\otimes_g\ket{i_N}$, where
+$\otimes_g$ is the graded tensor product. It has odd fermion
 parity~\cite[Section~II.B.4]{Cirac2021Matrix}.
 
-The ordinary matrix contraction gives the coefficients
-of~(\ref{eq:kitaev_chain_state}) in the ordered graded product basis.
-Theorem~\ref{thm:kitaev_ring_pairing} determines the order for which this is
-the paired state on a ring.
-Lemma~\ref{thm:kitaev_amplitudes} and
-Corollary~\ref{cor:kitaev_parity_supports} compute both twisted and
-untwisted coefficients and their parity supports, while
-Lemma~\ref{lem:kitaev_open_boundary} relates the four open-boundary closures.
-Lemmas~\ref{thm:kitaev_not_normal} and~\ref{thm:kitaev_two_injective}
-establish non-normality of the ungraded matrix tensor and decompose its
-twisted contraction into a sum of two injective bond-dimension-one sectors.
-Subsections~\ref{subsec:kitaev_graded_mps}--\ref{subsec:kitaev_stacking} then
-develop the $\Z_2$-graded fermionic matrix product state framework
-of~\cite{Bultinck2017FermionicMPS}, prove graded irreducibility and odd-type
-graded injectivity of the Kitaev-chain tensor, verify that the bosonic
-summands $a_\pm$ mix fermion parities, and reduce the graded tensor product
-of two Kitaev chains to an even-type graded-injective tensor of bond
-dimension two, resolving the former bosonic-only scope restriction
+Theorem~\ref{thm:kitaev_ring_pairing} determines the order of the fermions for which this is the
+paired state on a ring.
+The lemmas up to Subsection~\ref{subsec:kitaev_graded_mps} are about the ordinary contraction, that
+is, about these
+coefficients. The subsections after it treat the fermionic state itself and lift the restriction
 recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
-
 
 \begin{definition}[Twisted periodic amplitude]\label{def:kitaev_twisted_coeff}
     \lean{MPSTensor.kitaevTwistedCoeff}
     \leanok
     \uses{def:kitaev_tensor,def:eval_word}
     For a word $w=(i_1,\ldots,i_N)$ the twisted periodic amplitude is
-    $\tr(YA^{i_1}\cdots A^{i_N})$, the coefficient of $w$
+    \begin{tnmath}
+        \[ \tr(YA^w) = \tn[trace]{ Y & A : up=i_1 & A : up=i_2 & \cdots & A : up=i_N }, \]
+    \end{tnmath}
+    the coefficient of $w$
     in~(\ref{eq:kitaev_chain_state}).
 \end{definition}
 
@@ -78,7 +73,7 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 
 \begin{proof}
     \leanok
-    Multiplying the $2\times2$ matrices directly verifies each identity.
+    Multiply the $2\times2$ matrices.
 \end{proof}
 
 \begin{lemma}[Products of the Kitaev-chain matrices]\label{lem:kitaev_eval_word}
@@ -91,8 +86,7 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 
 \begin{proof}
     \leanok
-    Induction on the word using $A^0=\mathbb 1$ and $A^1=Y$ yields
-    $A^{i_1}\cdots A^{i_N}=Y^k$.
+    $A^0=\mathbb 1$ and $A^1=Y$.
 \end{proof}
 
 \begin{lemma}[Periodic amplitudes]\label{thm:kitaev_amplitudes}
@@ -116,7 +110,6 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
         \end{cases}
         \label{eq:kitaev_amplitudes_twisted}
     \end{align}
-    Neither amplitude depends on the length $N$ except through $k$.
 \end{lemma}
 
 \begin{proof}
@@ -140,8 +133,7 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 
 \begin{proof}
     \leanok
-    The equivalences follow immediately from~(\ref{eq:kitaev_amplitudes_untwisted})
-    and~(\ref{eq:kitaev_amplitudes_twisted}).
+    These are the cases of~(\ref{eq:kitaev_amplitudes_untwisted}) and~(\ref{eq:kitaev_amplitudes_twisted}).
 \end{proof}
 
 \begin{lemma}[Open-boundary closures]\label{lem:kitaev_open_boundary}
@@ -176,17 +168,14 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
     reducible: the vector $(1,i)$ is a common eigenvector of $A^0$ and $A^1$,
     with eigenvalues $1$ and $i$, and the orthogonal projection onto the line it
     spans is a nontrivial projection invariant under both matrices.
-    Consequently, the tensor is neither injective nor normal, as no blocking
-    length makes its products span the full matrix algebra.
+    It is neither injective nor normal: the words of no length span the full matrix algebra.
 \end{lemma}
 
 \begin{proof}
     \leanok
     The line spanned by $(1,i)$ is invariant under $A^0=\mathbb 1$ and under
     $A^1=Y$. The linear functional $M\mapsto M_{00}-M_{11}$ vanishes on every
-    product by~(\ref{eq:kitaev_open_closures}) (Lemma~\ref{lem:kitaev_open_boundary}), while
-    the matrix unit $E_{00}=\ketbra{0}{0}$ satisfies
-    $(E_{00})_{00}-(E_{00})_{11}=1\neq0$, so
+    product by~(\ref{eq:kitaev_open_closures}) and is $1$ on $E_{00}=\ketbra{0}{0}$, so
     $\operatorname{span}\{A^w : |w|=N\} \subsetneq \MN{2}$ for every $N$.
 \end{proof}
 
@@ -206,9 +195,8 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
         -i\,a_-^{i_1}\cdots a_-^{i_N}.
         \label{eq:kitaev_sum_two_injective}
     \end{align}
-    As in \cite[Section~III.A.4]{Cirac2021Matrix}, the ordinary contraction of
-    the twisted state therefore decomposes as a sum of two injective matrix
-    product states.
+    The ordinary contraction of the twisted state is a sum of two injective matrix
+    product states~\cite[Section~III.A.4]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}
@@ -241,11 +229,8 @@ contraction is the equal superposition of even-parity configurations.
 
 \subsection{Fermionic $\Z_2$-graded matrix product states}\label{subsec:kitaev_graded_mps}
 
-Following~\cite[Section~II]{Bultinck2017FermionicMPS}, we endow the physical
-index set $\alpha$ and the finite virtual index set $\beta$ with
-$\Z_2$-gradings and record the parity, translation, irreducibility, and
-graded-injectivity properties of even $\Z_2$-graded matrix product state
-tensors.
+The physical index set $\alpha$ and the finite virtual index set $\beta$ have
+$\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
 
 \begin{definition}[Parity signs, Koszul sign, and virtual parity operator]%
     \label{def:graded_parity_operator}
@@ -256,7 +241,7 @@ tensors.
     $a,b\in\Z/2\Z$ define the Koszul exchange sign
     \begin{align}
         \kappa(a,b) = (-1)^{ab}.
-        \label{eq:kitaev_koszul_sign}
+        \notag
     \end{align}
     Given a physical grading $p_{\mathrm{phys}}:\alpha\to\Z/2\Z$ and a word
     $w=(i_1,\ldots,i_N)$, its total parity is
@@ -276,13 +261,17 @@ tensors.
     \uses{def:mps_tensor, def:graded_parity_operator}
     Let $A=(A^i)_{i\in\alpha}$ be a family of matrices on $\C^\beta$ and let
     $\mc{P}$ be the virtual parity operator~(\ref{eq:kitaev_parity_matrix}).
+    Let $\Pi=\diag\bigl((-1)^{|i|}\bigr)_{i\in\alpha}$ with $|i|=p_{\mathrm{phys}}(i)$ be
+    the parity of a site.
     Following~\cite[Section~II.A--II.B]{Bultinck2017FermionicMPS}, $A$ is an
     \emph{even $\Z_2$-graded MPS tensor} if
-    \begin{align}
-        \mc{P}A^i\mc{P} = (-1)^{|i|}A^i \qquad \text{for all } i\in\alpha,
-        \label{eq:kitaev_parity_property}
-    \end{align}
-    where $|i|=p_{\mathrm{phys}}(i)$. A virtual matrix $Y\in M_\beta(\C)$ is
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ \mc{P} & A & \mc{P} } = \tn{ \Pi \\ A }.
+            \label{eq:kitaev_parity_property}
+        \end{equation}
+    \end{tnmath}
+    A virtual matrix $Y\in M_\beta(\C)$ is
     \emph{odd} if $\mc{P}Y\mc{P}=-Y$.
 \end{definition}
 
@@ -294,21 +283,20 @@ tensors.
     \uses{def:graded_mps_tensor, def:eval_word}
     The virtual parity operator satisfies $\mc{P}^2=\Id$. If $A$ is an even
     $\Z_2$-graded MPS tensor, then $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ for every
-    $i\in\alpha$ and
-    \begin{align}
-        \mc{P}A^w\mc{P} = (-1)^{|w|}A^w
-        \label{eq:kitaev_word_parity_conj}
-    \end{align}
-    for every word $w=(i_1,\ldots,i_N)$.
+    $i\in\alpha$, and for every word $w$ it satisfies $\mc{P}A^w\mc{P} = (-1)^{|w|}A^w$:
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ \mc{P} & A & \cdots & A & \mc{P} } = \tn{ \Pi & \cdots & \Pi \\ A & \cdots & A }.
+            \label{eq:kitaev_word_parity_conj}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The diagonal entries of $\mc{P}$ satisfy $((-1)^{|a|})^2=1$, giving
-    $\mc{P}^2=\Id$. Right-multiplying~(\ref{eq:kitaev_parity_property}) by
-    $\mc{P}$ gives $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$. Induction on $w$ using
-    $\mc{P}(MN)\mc{P}=(\mc{P}M\mc{P})(\mc{P}N\mc{P})$ and
-    $(-1)^{|i|+|w|}=(-1)^{|i|}(-1)^{|w|}$ yields~(\ref{eq:kitaev_word_parity_conj}).
+    The entries of $\mc{P}$ are signs, so $\mc{P}^2=\Id$. Insert $\mc{P}\mc{P}$ between any two tensors and
+    use~(\ref{eq:kitaev_parity_property}) at each of them. With $\mc{P}$ on the right,
+    (\ref{eq:kitaev_parity_property}) is $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$.
 \end{proof}
 
 \begin{definition}[Graded periodic contractions and global physical parity]%
@@ -321,12 +309,10 @@ tensors.
     Following~\cite[Section~II.A--II.B]{Bultinck2017FermionicMPS}, for a tensor
     $A=(A^i)_{i\in\alpha}$ on $\C^\beta$ and a virtual matrix $Y\in M_\beta(\C)$,
     define the even-parity and $Y$-twisted periodic amplitudes of a word $w$ by
-    \begin{align}
-        c_{\mathrm{even}}(w) = \tr(\mc{P}A^w),
-        \qquad
-        c_{Y}(w) = \tr(YA^w),
-        \label{eq:kitaev_graded_coeffs}
-    \end{align}
+    \begin{tnmath}
+        \[ c_{\mathrm{even}}(w) = \tn[trace]{ \mc{P} & A : up[heavy]=w }, \qquad
+        c_{Y}(w) = \tn[trace]{ Y & A : up[heavy]=w }, \]
+    \end{tnmath}
     with corresponding length-$N$ periodic vectors $\psi_{\mathrm{even}}(\sigma)
         = c_{\mathrm{even}}(\sigma)$ and $\psi_Y(\sigma)=c_Y(\sigma)$ for
     $\sigma:\{0,\ldots,N-1\}\to\alpha$. The global physical parity operator
@@ -356,24 +342,19 @@ tensors.
 \begin{proof}
     \leanok
     \uses{lem:graded_mps_word_parity}
-    By~(\ref{eq:kitaev_word_parity_conj}), $\mc{P}^2=\Id$, and cyclicity of the
-    trace,
-    \begin{align}
-        (-1)^{|w|}\tr(\mc{P}A^w)
-        = \tr(\mc{P}^2 A^w\mc{P})
-        = \tr(A^w\mc{P})
-        = \tr(\mc{P}A^w),
-        \notag
-    \end{align}
-    which proves~(1). Likewise, using $\mc{P}Y\mc{P}=-Y$,
-    \begin{align}
-        (-1)^{|w|}\tr(YA^w)
-        = -\tr\bigl((\mc{P}Y\mc{P})(\mc{P}A^w\mc{P})\bigr)
-        = -\tr(\mc{P}YA^w\mc{P})
-        = -\tr(YA^w),
-        \notag
-    \end{align}
-    which proves~(2).
+    With $\mc{P}^2=\Id$ and $\mc{P}Y\mc{P}=-Y$,
+    \begin{tnmath}
+        \begin{align*}
+            (-1)^{|w|}\,c_{\mathrm{even}}(w)
+             & = \tn[trace]{ & \Pi & \cdots & \Pi \\ \mc{P} & A & \cdots & A }
+            \by{\eqref{eq:kitaev_word_parity_conj}} \tn[trace]{ \mc{P} & \mc{P} & A & \cdots & A & \mc{P} } \\
+             & = \tn[trace]{ \mc{P} & A & \cdots & A } = c_{\mathrm{even}}(w), \\
+            (-1)^{|w|}\,c_{Y}(w)
+             & = \tn[trace]{ & \Pi & \cdots & \Pi \\ Y & A & \cdots & A }
+            \by{\eqref{eq:kitaev_word_parity_conj}} \tn[trace]{ \mc{P} & Y & \mc{P} & A & \cdots & A } \\
+             & = -\;\tn[trace]{ Y & A & \cdots & A } = -c_{Y}(w).
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Fermionic periodic translation sign rules]%
@@ -403,14 +384,11 @@ tensors.
 \begin{proof}
     \leanok
     \uses{lem:graded_mps_word_parity, lem:graded_periodic_parity_eigenvalues}
-    Using $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ and trace cyclicity yields the first
-    equality in~(\ref{eq:kitaev_even_translation}). When $|i|+|w|=0$ we have
-    $|w|=|i|$ in $\Z/2\Z$, so $(-1)^{|i|}=(-1)^{|i||w|}$; when $|i|+|w|=1$,
-    both sides vanish by Lemma~\ref{lem:graded_periodic_parity_eigenvalues}(1).
-    When $YA^i=A^iY$, trace cyclicity directly gives $\tr(YA^iA^w)=\tr(YA^wA^i)$.
-    When $Y$ is also odd, both sides of~(\ref{eq:kitaev_odd_translation}) vanish
-    if $|i|+|w|=0$ by Lemma~\ref{lem:graded_periodic_parity_eigenvalues}(2),
-    while if $|i|+|w|=1$ then $|i||w|=0$ so $(-1)^{|i||w|}=1$.
+    $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ and $YA^i=A^iY$ move $A^i$ around the ring.
+    If $|i|+|w|=0$, then $(-1)^{|i|}=(-1)^{|i||w|}$, and if $|i|+|w|=1$, then
+    $(-1)^{|i||w|}=1$. In the other case of each formula both sides vanish by
+    Lemma~\ref{lem:graded_periodic_parity_eigenvalues}: (\ref{eq:kitaev_even_translation}) for
+    $|i|+|w|=1$ and (\ref{eq:kitaev_odd_translation}) for $|i|+|w|=0$.
 \end{proof}
 
 \begin{definition}[Graded invariant projection and graded irreducibility]%
@@ -439,7 +417,7 @@ tensors.
         \mc{C}(Y) = \{M\in M_\beta(\C) : MY=YM\},
         \notag                                                  \\
         \mc{A}_0(Y) & = \mc{M}_0 \cap \mc{C}(Y).
-        \label{eq:kitaev_even_commutant}
+        \notag
     \end{align}
 \end{definition}
 
@@ -455,7 +433,7 @@ tensors.
         \item the commutant splits as the graded direct sum
               \begin{align}
                   \mc{C}(Y) = \mc{A}_0(Y) \oplus Y\mc{A}_0(Y);
-                  \label{eq:kitaev_commutant_direct_sum}
+                  \notag
               \end{align}
         \item every $M\in\mc{C}(Y)$ satisfies $\tr(\mc{P}M)=0$.
     \end{enumerate}
@@ -661,16 +639,19 @@ tensors.
     \emph{$\Z_2$-graded tensor product} $A\otimes_g B$ of tensors
     $A:\alpha_1\to M_{\beta_1}(\C)$ and $B:\alpha_2\to M_{\beta_2}(\C)$ has
     entries
-    \begin{align}
-        (A\otimes_g B)^{(i,j)}_{(\alpha,\gamma),(\beta,\delta)}
-        = (-1)^{|\gamma||i|} A^i_{\alpha\beta} B^j_{\gamma\delta}.
-        \label{eq:kitaev_graded_tensor_prod}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            (A\otimes_g B)^{(i,j)}_{(\alpha,\gamma),(\beta,\delta)} = \tn[up={i,j}, left={\gamma,\alpha}, right={\delta,\beta}]{ \kappa & B \\ A & - }
+            = (-1)^{|\gamma||i|} A^i_{\alpha\beta} B^j_{\gamma\delta},
+                \label{eq:kitaev_graded_tensor_prod}
+            \end{equation}
+    \end{tnmath}
+    where the crossing $\kappa$ has the sign $\kappa(|\gamma|,|i|)$.
     For a word $w=((i_1,j_1),\ldots,(i_N,j_N))$, the interleaving Koszul sign
     is
     \begin{align}
         \sigma_{\mathrm{int}}(w) = \prod_{1\le a < b\le N} (-1)^{|j_a||i_b|}.
-        \label{eq:kitaev_interleave_sign}
+        \notag
     \end{align}
 \end{definition}
 
@@ -733,7 +714,7 @@ tensors.
         R^{(1,1)} = -i\sigma^z, \quad
         R^{(0,1)} = -i\sigma^x, \quad
         R^{(1,0)} = Y.
-        \label{eq:kitaev_double_reduced}
+        \notag
     \end{align}
     Let $P_{\mathrm{CNOT}}$ be the permutation matrix on $\C^2\otimes\C^2$
     sending $(u,v)\mapsto(u+v\bmod 2,u)$ and let
@@ -804,12 +785,16 @@ tensors.
 \subsection{Open-chain Majorana Hamiltonian, edge modes, and spectral gap}%
 \label{subsec:kitaev_open_majorana}
 
-On an open chain of $N\ge 2$ sites, we formalize the Jordan--Wigner Majorana
-operators, the sweet-spot open Kitaev Hamiltonian, the unpaired Majorana edge
-modes, the parity-split twofold ground space, the unitary open-boundary matrix
-product state bridge to the Kitaev-chain tensor, and the exact uniform spectral
-gap $\Delta=2$, following~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana}
-and~\cite[Section~II]{Bultinck2017FermionicMPS}.
+On an open chain of $N\ge 2$ sites with the sweet-spot Hamiltonian, two unpaired
+Majorana modes at the ends make the ground space twofold, and the gap above it is
+$\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
+\cite[Section~II]{Bultinck2017FermionicMPS}.
+
+\begin{tntensors}
+    \tndeclare{X,Y,Z}{gate, yellow}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{\gamma}{node, dot, orange, label=below} % a Majorana mode, two at every site
+\end{tntensors}
 
 \begin{definition}[Jordan--Wigner Majorana operators]%
     \label{def:kitaev_jw_majorana}
@@ -822,14 +807,14 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     $S\subseteq\{0,\ldots,N-1\}$ set
     $Z_S=\diag\bigl(\prod_{k\in S}(-1)^{\sigma_k}\bigr)$. Following
     \cite[Eqs.~(4)--(5)]{Kitaev2001Majorana}, define the $2N$ Majorana
-    operators $\gamma_a$ ($0\le a<2N$) by
-    \begin{align}
-        \gamma_{2j} = Z_{\{k:k<j\}} X_j,
-        \qquad
-        \gamma_{2j+1} = Z_{\{k:k<j\}} Y_j
-        \qquad (0\le j<N).
-        \label{eq:kitaev_jw_majorana}
-    \end{align}
+    operators $\gamma_a$ ($0\le a<2N$) for $0\le j<N$ by
+    \begin{tnmath}
+        \begin{equation}
+            \gamma_{2j} = \tn{ Z & \cdots & Z & X : down=j & | & \cdots & | }, \qquad
+            \gamma_{2j+1} = \tn{ Z & \cdots & Z & Y : down=j & | & \cdots & | }.
+                \label{eq:kitaev_jw_majorana}
+            \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Majorana Clifford algebra]%
@@ -840,9 +825,8 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
         MPSTensor.kitaevMajorana_anticomm}
     \leanok
     \uses{def:kitaev_jw_majorana}
-    For every $N\in\N$, the operators of
-    Definition~\ref{def:kitaev_jw_majorana} satisfy~(\ref{eq:kitaev_jw_majorana})
-    for all $0\le j<N$, are Hermitian ($\gamma_a^\dagger=\gamma_a$), square to
+    For every $N\in\N$, the operators~(\ref{eq:kitaev_jw_majorana}) of
+    Definition~\ref{def:kitaev_jw_majorana} are Hermitian ($\gamma_a^\dagger=\gamma_a$), square to
     the identity ($\gamma_a^2=\Id$), and obey the Clifford anticommutation
     relations
     \begin{align}
@@ -895,12 +879,10 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \leanok
     Hermiticity and $P_F^2=\Id$ follow from $Z_S^\dagger=Z_S$ and
     $Z_S Z_T = Z_{S\triangle T}$. On each basis vector $\ket{\sigma}$, the
-    diagonal entry $\prod_{k=0}^{N-1}(-1)^{\sigma_k}$ matches the product of
-    $\sigma^z$ diagonal entries defining the physical parity action. Because
-    $-i\gamma_{2j}\gamma_{2j+1}=Z_j$ by the Pauli-string product rule, taking
-    the ordered product over $j=0,\ldots,N-1$ gives~(3). Finally, since every
-    site index $\lfloor a/2\rfloor$ belongs to $\{0,\ldots,N-1\}$, $X_{\lfloor
-                a/2\rfloor}$ anticommutes with $P_F$, establishing~(4).
+    diagonal entry $\prod_{k=0}^{N-1}(-1)^{\sigma_k}$ is that of the physical parity
+    action. The strings cancel in $-i\gamma_{2j}\gamma_{2j+1}=-iX_jY_j=Z_j$, which
+    gives~(3). Finally, $P_F$ anticommutes with $X_{\lfloor a/2\rfloor}$ and commutes
+    with the other factors of $\gamma_a$.
 \end{proof}
 
 \begin{definition}[Sweet-spot open Kitaev Hamiltonian and bond stabilizers]%
@@ -919,7 +901,7 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \begin{align}
         H_{\mathrm{open},N}
         = \sum_{j=0}^{N-2} i\gamma_{2j+1}\gamma_{2j+2},
-        \label{eq:kitaev_open_hamiltonian}
+        \notag
     \end{align}
     and its shifted frustration-free form
     $H_{\mathrm{open},N}^{\mathrm{FF}} = H_{\mathrm{open},N} + (N-1)\Id$.
@@ -948,8 +930,11 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
 \begin{proof}
     \leanok
     Substituting~(\ref{eq:kitaev_jw_majorana}) into~(\ref{eq:kitaev_bond_stabilizer})
-    cancels the common string $Z_{\{k:k\le j\}}$ and leaves
-    $K_j = X_j X_{j+1}$, from which Hermiticity, $K_j^2=\Id$, and pairwise
+    cancels the strings to the left of $j$, and $YZ=iX$ at the site $j$ gives
+    \begin{tnmath}
+        \[ K_j = -i\;\tn{ Z & \cdots & Z & Y & | \\ Z & \cdots & Z & Z & X } = \tn{ | & \cdots & | & X & X } = X_jX_{j+1}, \]
+    \end{tnmath}
+    from which Hermiticity, $K_j^2=\Id$, and pairwise
     commutativity follow directly; $[K_j, P_F]=0$ follows from
     Theorem~\ref{thm:kitaev_fermion_parity_props}(4) applied twice. Summing
     over $0\le j<N-1$ gives~(2) and
@@ -970,7 +955,7 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     $\gamma_{2N-1}$, and their nonlocal edge-parity operator is
     \begin{align}
         P_{\mathrm{edge}} = -i\gamma_0\gamma_{2N-1}.
-        \label{eq:kitaev_edge_parity}
+        \notag
     \end{align}
     For $\varepsilon\in\C$, define the parity-$\varepsilon$ ground-state sector
     \begin{align}
@@ -1028,9 +1013,14 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     $M$ satisfying $[M,H_{\mathrm{open},N}]=0$ and $\{P_F,M\}=0$, $M$ preserves
     $\ker(H_{\mathrm{open},N}+(N-1)\Id)$, flips the $P_F$-eigenvalue
     $\varepsilon\mapsto -\varepsilon$, and is its own inverse, proving~(3).
-    For $N\ge 2$, combining~(1) with $Y_{N-1}=-iZ_{N-1}X_{N-1}$ and
-    $X_0 P_F = -P_F X_0$ gives $P_{\mathrm{edge}} = P_F X_0 X_{N-1}$ and the
-    Pauli string $-Y_0 Z_{\{k:0<k<N-1\}} Y_{N-1}$. Telescoping
+    For $N\ge 2$, with $XZ=-iY$ and $Y=-iZX=iXZ$,
+    \begin{tnmath}
+        \begin{align*}
+            P_{\mathrm{edge}} = -i\gamma_0\gamma_{2N-1} & = -i\;\tn{ X & | & \cdots & | & | \\ Z & Z & \cdots & Z & Y } = -\;\tn{ Y & Z & \cdots & Z & Y } \\
+             & = \tn{ Z & Z & \cdots & Z & Z \\ X & | & \cdots & | & X } = P_F X_0X_{N-1}.
+        \end{align*}
+    \end{tnmath}
+    Telescoping
     $\prod_{j=0}^{N-2} K_j = \prod_{j=0}^{N-2} X_j X_{j+1} = X_0 X_{N-1}$
     yields the second identity in~(\ref{eq:kitaev_edge_parity_factor}), and
     the remaining algebraic properties follow directly from~(2) and
@@ -1159,8 +1149,9 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     For every $N\in\N$, $U_S$ is unitary ($U_S U_S^\dagger=\Id$). For every
     $N\ge 2$, letting $A$ be the Kitaev-chain tensor of
     Definition~\ref{def:kitaev_tensor} and writing
-    $\ket{\psi_{\mathrm{open}}(v_L,v_R)}
-        = \sum_{\sigma\in\{0,1\}^N}(v_L^T A^{\sigma_0}\cdots A^{\sigma_{N-1}} v_R)\ket{\sigma}$
+    \begin{tnmath}
+        \[ \ket{\psi_{\mathrm{open}}(v_L,v_R)} = \tn{ v_L : end & A & A & \cdots & A & v_R : end } \]
+    \end{tnmath}
     for its open-boundary matrix product state, we have
     \begin{align}
         \ket{\psi_{\mathrm{open}}(e_0,e_0)}
@@ -1207,12 +1198,12 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     fermions of $\sigma$ from the last site to the first, instead of from the
     first to the last, changes the vector of $\sigma$ by
     $(-1)^{k(\sigma)(k(\sigma)-1)/2}$. Put
-    \begin{align}
-        \Omega_N(\sigma)
-         & =(-1)^{k(\sigma)(k(\sigma)-1)/2}
-        \tr\bigl(YA^{\sigma_0}\cdots A^{\sigma_{N-1}}\bigr).
-        \label{eq:kitaev_ring_state}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Omega_N(\sigma) = (-1)^{k(\sigma)(k(\sigma)-1)/2}\,\tn[trace]{ Y : matrix, orange & A : up=\sigma_0 & \cdots & A : up=\sigma_{N-1} }
+            \label{eq:kitaev_ring_state}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The Kitaev chain on a ring]%
@@ -1231,7 +1222,13 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
         \label{eq:kitaev_ring_pairing}
     \end{align}
     Equivalently, $(\gamma_{2j+1}+i\gamma_{2j+2})\Omega_N=0$ on every bond of
-    the ring. Without the sign in~(\ref{eq:kitaev_ring_state}) and for
+    the ring, where the two modes of a site share a grey box:
+    \begin{tnmath}
+        \[ \tn{ \gamma_0 & \gamma_1 & \gamma_2 & \gamma_3 & \cdots & \gamma_{2N-2} & \gamma_{2N-1} \\
+                : region, gray \on (1,1)..(2,1) \\ : region, gray \on (3,1)..(4,1) \\ : region, gray \on (6,1)..(7,1) \\
+                \wire (2,1), (3,1) \\ \wire (4,1), (4.7,1) \\ \wire (5.3,1), (6,1) \\ \wire (7,1), (7,2), (1,2), (1,1) } \]
+    \end{tnmath}
+    Without the sign in~(\ref{eq:kitaev_ring_state}) and for
     $N\ge3$, the amplitudes
     $\tr(YA^{\sigma_0}\cdots A^{\sigma_{N-1}})$ are not an eigenvector of
     $-i\gamma_1\gamma_2$~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
