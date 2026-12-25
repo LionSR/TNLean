@@ -9,6 +9,8 @@ public import TNLean.MPS.Examples.Wielandt.CyclicIndex
 public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
 public import TNLean.MPS.Examples.Wielandt.CyclicObstruction
 public import TNLean.MPS.Examples.Wielandt.CyclicSpanning
+public import TNLean.MPS.Examples.Wielandt.GenericInjectivityLength
+public import TNLean.MPS.Examples.Wielandt.GenericNormal
 public import TNLean.MPS.Examples.Wielandt.PauliWielandt
 
 /-!

@@ -380,6 +380,7 @@ private theorem bondToSimpleEdge_endpoints (e : TB) :
   · exact ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right x y)
   · exact (ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up x y)).symm
 
+omit [NeZero width] [NeZero height] in
 private theorem mem_plaq_iff (qx : ZMod width) (qy : ZMod height) (u : ZMod width)
     (v : ZMod height) :
     (u, v) ∈ torusPlaquetteRegion (qx, qy) ↔

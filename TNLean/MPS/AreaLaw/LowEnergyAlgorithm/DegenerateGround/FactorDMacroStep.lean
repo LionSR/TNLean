@@ -486,26 +486,24 @@ private lemma add_two_le_pow_twenty (m : ℕ) (hm : 1 ≤ m) : m + 2 ≤ 20 ^ m 
       omega
 
 /-- **Macro-round union-bound absorption `(c + 1) * β' ≤ β`.**
-When `20 ^ 20 ≤ D`, `1 ≤ r`, `0 < β < 1`, and `log (1 / β) ≤ 2 (L + 2)` (in particular for
-`β = 1 / L²` at `L ≥ 2`), splitting the per-node budget into `β' = β / (L + r + 10)` ensures
-`c + 1 = Nat.clog D s + 1 ≤ L + r + 10`, hence `(c + 1) * β' ≤ β`. -/
-theorem clog_add_one_mul_sub_beta_le {L r D : ℕ} {beta : ℝ}
-    (hD : 20 ^ 20 ≤ D) (hr : 1 ≤ r) (hbeta : 0 < beta) (hbeta1 : beta < 1)
-    (hlogb : Real.log (1 / beta) ≤ 2 * ((L : ℝ) + 2)) :
-    let beta' := beta / ((L : ℝ) + (r : ℝ) + 10)
+When `20 ^ 20 ≤ D`, `1 ≤ r`, `0 < β < 1`, `r + 10 ≤ M` and `log (1 / β) ≤ 2 M` (in particular for
+`β = 1 / L ^ (m + 1)` and `M = m (L + r + 10)` at `m ≥ 1`), splitting the per-node budget into
+`β' = β / M` ensures `c + 1 = Nat.clog D s + 1 ≤ M`, hence `(c + 1) * β' ≤ β`. -/
+theorem clog_add_one_mul_sub_beta_le {M r D : ℕ} {beta : ℝ}
+    (hD : 20 ^ 20 ≤ D) (hr : 1 ≤ r) (hM : r + 10 ≤ M) (hbeta : 0 < beta) (hbeta1 : beta < 1)
+    (hlogb : Real.log (1 / beta) ≤ 2 * (M : ℝ)) :
+    let beta' := beta / (M : ℝ)
     let s := Nat.ceil (4096 * (r : ℝ) *
       (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')))
     let c := Nat.clog D s
-    0 < beta' ∧ beta' < 1 ∧ c + 1 ≤ L + r + 10 ∧
+    0 < beta' ∧ beta' < 1 ∧ c + 1 ≤ M ∧
       ((c + 1 : ℕ) : ℝ) * beta' ≤ beta ∧
       ((c + 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta' ≤ ENNReal.ofReal beta := by
   intro beta' s c
-  have hden_pos : (0 : ℝ) < (L : ℝ) + (r : ℝ) + 10 := by positivity
+  have hM1 : (1 : ℝ) < M := by exact_mod_cast (show 1 < M by omega)
+  have hden_pos : (0 : ℝ) < M := one_pos.trans hM1
   have hbeta'0 : 0 < beta' := div_pos hbeta hden_pos
-  have hbeta'1 : beta' < 1 := by
-    have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
-    have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
-    exact (div_lt_one hden_pos).mpr (by linarith only [hbeta1, hL0, hr0])
+  have hbeta'1 : beta' < 1 := (div_lt_one hden_pos).mpr (hbeta1.trans hM1)
   have hD2 : 2 ≤ D := (by decide : 2 ≤ 20 ^ 20).trans hD
   have hs_ub := (Real.viable_node_uniform_sampling_size hD2 hr hbeta'0 hbeta'1.le).2.1
   change (s : ℝ) ≤ 4097 * (r : ℝ) *
@@ -516,54 +514,51 @@ theorem clog_add_one_mul_sub_beta_le {L r D : ℕ} {beta : ℝ}
   have hlogD_le : Real.log (D : ℝ) ≤ (D : ℝ) := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < D by exact_mod_cast (by omega : 0 < D))
     linarith only [this]
-  have hlogb'_le : Real.log (1 / beta') ≤ 2 * ((L : ℝ) + 2) + ((L : ℝ) + (r : ℝ) + 10) := by
-    have heq : 1 / beta' = (1 / beta) * ((L : ℝ) + (r : ℝ) + 10) := by
+  have hlogb'_le : Real.log (1 / beta') ≤ 3 * (M : ℝ) := by
+    have heq : 1 / beta' = (1 / beta) * (M : ℝ) := by
       dsimp only [beta']; rw [one_div_div, div_eq_mul_one_div, mul_comm]
     rw [heq, Real.log_mul (by positivity) hden_pos.ne']
     have hlogden := Real.log_le_sub_one_of_pos hden_pos
     linarith only [hlogb, hlogden]
-  set M : ℕ := L + r + 10
-  have hM11 : 11 ≤ M := by omega
-  have hMR : (M : ℝ) = (L : ℝ) + (r : ℝ) + 10 := by dsimp only [M]; push_cast; ring
-  have hs_le_nat : s ≤ 4097 * 4 * M ^ 2 * D := by
+  have hrM10 : (r : ℝ) + 10 ≤ M := by exact_mod_cast hM
+  have hs_le_nat : s ≤ 4097 * 5 * M ^ 2 * D := by
     have hinner : 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta') ≤
-        4 * (M : ℝ) * (D : ℝ) := by
+        5 * (M : ℝ) * (D : ℝ) := by
       have hDR1 : (1 : ℝ) ≤ D := by exact_mod_cast (by omega : 1 ≤ D)
       have hMR1 : (1 : ℝ) ≤ M := by exact_mod_cast (by omega : 1 ≤ M)
       have hsum : 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta') ≤
-          3 * (M : ℝ) + (D : ℝ) := by
-        linarith only [hlogr_le, hlogD_le, hlogb'_le, hMR, Nat.cast_nonneg (α := ℝ) L,
-          Nat.cast_nonneg (α := ℝ) r]
+          4 * (M : ℝ) + (D : ℝ) := by
+        linarith only [hlogr_le, hlogD_le, hlogb'_le, hrM10]
       nlinarith only [hsum, hDR1, hMR1]
     have hrM : (r : ℝ) ≤ (M : ℝ) := by exact_mod_cast (show r ≤ M by omega)
-    have hR : (s : ℝ) ≤ ((4097 * 4 * M ^ 2 * D : ℕ) : ℝ) := by
+    have hR : (s : ℝ) ≤ ((4097 * 5 * M ^ 2 * D : ℕ) : ℝ) := by
       push_cast
-      calc (s : ℝ) ≤ 4097 * (r : ℝ) * (4 * (M : ℝ) * (D : ℝ)) :=
+      calc (s : ℝ) ≤ 4097 * (r : ℝ) * (5 * (M : ℝ) * (D : ℝ)) :=
             hs_ub.trans (mul_le_mul_of_nonneg_left hinner (by positivity))
-        _ ≤ 4097 * (M : ℝ) * (4 * (M : ℝ) * (D : ℝ)) := by gcongr
-        _ = 16388 * (M : ℝ) ^ 2 * (D : ℝ) := by ring
+        _ ≤ 4097 * (M : ℝ) * (5 * (M : ℝ) * (D : ℝ)) := by gcongr
+        _ = 20485 * (M : ℝ) ^ 2 * (D : ℝ) := by ring
     exact_mod_cast hR
-  have hs_le_pow : s ≤ D ^ (L + r + 9) := by
-    have hm1 : 1 ≤ L + r + 8 := by omega
-    have hM_le : M ≤ 20 ^ (L + r + 8) := by
-      have := add_two_le_pow_twenty (L + r + 8) hm1
-      dsimp only [M]; omega
-    have h4097 : 4097 * 4 ≤ 20 ^ 4 := by decide
-    have hbig : 4097 * 4 * M ^ 2 ≤ D ^ (L + r + 8) := by
-      calc 4097 * 4 * M ^ 2 ≤ 20 ^ 4 * (20 ^ (L + r + 8)) ^ 2 :=
+  have hs_le_pow : s ≤ D ^ (M - 1) := by
+    have hm1 : 1 ≤ M - 2 := by omega
+    have hM_le : M ≤ 20 ^ (M - 2) := by
+      have := add_two_le_pow_twenty (M - 2) hm1
+      omega
+    have h4097 : 4097 * 5 ≤ 20 ^ 4 := by decide
+    have hbig : 4097 * 5 * M ^ 2 ≤ D ^ (M - 2) := by
+      calc 4097 * 5 * M ^ 2 ≤ 20 ^ 4 * (20 ^ (M - 2)) ^ 2 :=
             Nat.mul_le_mul h4097 (Nat.pow_le_pow_left hM_le 2)
-        _ = 20 ^ (4 + 2 * (L + r + 8)) := by rw [← pow_mul, ← pow_add, mul_comm (L + r + 8) 2]
-        _ ≤ 20 ^ (20 * (L + r + 8)) := Nat.pow_le_pow_right (by decide) (by omega)
-        _ = (20 ^ 20) ^ (L + r + 8) := by rw [pow_mul]
-        _ ≤ D ^ (L + r + 8) := Nat.pow_le_pow_left hD _
-    calc s ≤ 4097 * 4 * M ^ 2 * D := hs_le_nat
-      _ ≤ D ^ (L + r + 8) * D := Nat.mul_le_mul_right D hbig
-      _ = D ^ (L + r + 9) := (pow_succ D (L + r + 8)).symm
-  have hc_le : c + 1 ≤ L + r + 10 := by
-    have hc9 : c ≤ L + r + 9 := (Nat.clog_le_iff_le_pow (by omega : 1 < D)).mpr hs_le_pow
+        _ = 20 ^ (4 + 2 * (M - 2)) := by rw [← pow_mul, ← pow_add, mul_comm (M - 2) 2]
+        _ ≤ 20 ^ (20 * (M - 2)) := Nat.pow_le_pow_right (by decide) (by omega)
+        _ = (20 ^ 20) ^ (M - 2) := by rw [pow_mul]
+        _ ≤ D ^ (M - 2) := Nat.pow_le_pow_left hD _
+    calc s ≤ 4097 * 5 * M ^ 2 * D := hs_le_nat
+      _ ≤ D ^ (M - 2) * D := Nat.mul_le_mul_right D hbig
+      _ = D ^ (M - 1) := by rw [← pow_succ]; congr 1; omega
+  have hc_le : c + 1 ≤ M := by
+    have hc9 : c ≤ M - 1 := (Nat.clog_le_iff_le_pow (by omega : 1 < D)).mpr hs_le_pow
     omega
   have hmulR : ((c + 1 : ℕ) : ℝ) * beta' ≤ beta := by
-    have hle : ((c + 1 : ℕ) : ℝ) ≤ (L : ℝ) + (r : ℝ) + 10 := by exact_mod_cast hc_le
+    have hle : ((c + 1 : ℕ) : ℝ) ≤ (M : ℝ) := by exact_mod_cast hc_le
     dsimp only [beta']
     rw [mul_div_assoc', div_le_iff₀ hden_pos]
     exact (mul_le_mul_of_nonneg_right hle hbeta.le).trans_eq (mul_comm _ _)

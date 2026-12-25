@@ -15,7 +15,7 @@ import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.Irreducible.SpectralRadius
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Examples.Wielandt.CyclicIndex
-import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+import TNLean.MPS.Examples.Wielandt.GenericInjectivityLength
 import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
@@ -60,22 +60,8 @@ private lemma exists_isNBlkInjective (hd : 2 ≤ d) (hD : 0 < D) :
       rw [h1]
       refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨fun _ ↦ 0, ?_⟩)
       simp [Kraus.evalWord]
-  let ι : Fin 2 → Fin d := Fin.castLE hd
-  let A : MPSTensor d D := fun i ↦ if h : i.val < 2 then B ⟨i.val, h⟩ else 0
-  have hA (w : List (Fin 2)) : Kraus.evalWord A (w.map ι) = Kraus.evalWord B w := by
-    induction w with
-    | nil => rfl
-    | cons i w ih =>
-      rw [List.map_cons, Kraus.evalWord, Kraus.evalWord, ih]
-      congr 1
-      exact dite_eq_left i.isLt
-  refine ⟨A, N, hN, eq_top_iff.mpr ?_⟩
-  rw [← hB]
-  refine Submodule.span_le.mpr ?_
-  rintro _ ⟨w, rfl⟩
-  refine Submodule.subset_span ⟨ι ∘ w, ?_⟩
-  change Kraus.evalWord A (List.ofFn (ι ∘ w)) = _
-  rw [← List.map_ofFn, hA]
+  obtain ⟨A, hA⟩ := exists_isNBlkInjective_of_embedding hB (Fin.castLEEmb hd)
+  exact ⟨A, N, hN, hA⟩
 
 /-- **A generic tensor is normal.** There is a nonzero polynomial in the entries of `d ≥ 2` matrices
 of size `D ≥ 1` such that all tensors at which it does not vanish are normal.
@@ -84,45 +70,8 @@ theorem exists_mvPolynomial_isNormal (hd : 2 ≤ d) (hD : 0 < D) :
     ∃ p : MvPolynomial (Fin d × Fin D × Fin D) ℂ, p ≠ 0 ∧ ∀ A : MPSTensor d D,
       MvPolynomial.eval (fun q ↦ A q.1 q.2.1 q.2.2) p ≠ 0 → Kraus.IsNormal A := by
   obtain ⟨A₀, N, hN, hA₀⟩ := exists_isNBlkInjective hd hD
-  have hc (q : Fin D × Fin D) : ∃ c : (Fin N → Fin d) → ℂ,
-      ∑ w, c w • Kraus.evalWord A₀ (List.ofFn w) = Matrix.single q.1 q.2 1 :=
-    (Submodule.mem_span_range_iff_exists_fun ℂ).mp (hA₀.span_eq_top ▸ Submodule.mem_top)
-  choose c hc using hc
-  let T : Fin d → Matrix (Fin D) (Fin D) (MvPolynomial (Fin d × Fin D × Fin D) ℂ) :=
-    fun i ↦ Matrix.of fun k l ↦ MvPolynomial.X (i, k, l)
-  let P : Matrix (Fin D × Fin D) (Fin D × Fin D) (MvPolynomial (Fin d × Fin D × Fin D) ℂ) :=
-    Matrix.of fun q s ↦ ∑ w, MvPolynomial.C (c q w) * evalWordR T (List.ofFn w) s.1 s.2
-  let b (A : MPSTensor d D) (q : Fin D × Fin D) : Matrix (Fin D) (Fin D) ℂ :=
-    ∑ w, c q w • Kraus.evalWord A (List.ofFn w)
-  have hP (A : MPSTensor d D) :
-      MvPolynomial.eval (fun q ↦ A q.1 q.2.1 q.2.2) P.det =
-        (Matrix.of fun q s : Fin D × Fin D ↦ b A q s.1 s.2).det := by
-    rw [RingHom.map_det]
-    congr 1
-    ext q s
-    have hT : A = fun i ↦ Matrix.complexOfRing
-        (MvPolynomial.eval fun q ↦ A q.1 q.2.1 q.2.2) (T i) := by
-      funext i; ext k l; simp [T, Matrix.complexOfRing]
-    have hw (w : Fin N → Fin d) := evalWord_complexOfRing
-      (MvPolynomial.eval fun q : Fin d × Fin D × Fin D ↦ A q.1 q.2.1 q.2.2) T (List.ofFn w)
-    rw [← hT] at hw
-    simp [P, b, hw, Matrix.sum_apply, Matrix.complexOfRing]
-  refine ⟨P.det, fun h ↦ ?_, fun A hA ↦ ⟨N, hN, ?_⟩⟩
-  · have h1 := hP A₀
-    have h2 : (Matrix.of fun q s : Fin D × Fin D ↦ b A₀ q s.1 s.2) = 1 := by
-      ext q s
-      rw [Matrix.of_apply, show b A₀ q = _ from hc q]
-      simp [Matrix.single_apply, Matrix.one_apply, Prod.ext_iff]
-    rw [h, map_zero, h2, Matrix.det_one] at h1
-    exact zero_ne_one h1
-  · rw [hP] at hA
-    have hli : LinearIndependent ℂ (b A) := by
-      have h1 := Matrix.linearIndependent_rows_of_det_ne_zero hA
-      exact LinearIndependent.of_comp (LinearEquiv.curry ℂ ℂ (Fin D) (Fin D)).symm.toLinearMap h1
-    have hspan := hli.span_eq_top_of_card_eq_finrank' (by simp [Module.finrank_matrix])
-    refine eq_top_iff.mpr (hspan ▸ Submodule.span_le.mpr ?_)
-    rintro _ ⟨q, rfl⟩
-    exact Submodule.sum_mem _ fun w _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨w, rfl⟩)
+  obtain ⟨p, hp, h⟩ := exists_mvPolynomial_isNBlkInjective hA₀
+  exact ⟨p, hp, fun A hA ↦ ⟨N, hN, h A hA⟩⟩
 
 /-- **The largest eigenvalue of a normal tensor.** The transfer map has an eigenvalue `r > 0` that
 is a simple root of the characteristic polynomial, and all other eigenvalues have a smaller modulus.

@@ -1,8 +1,8 @@
 # Long proofs of the successive construction of LVV
 
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, lines 379--678; the modules
-`TNLean/MPS/AreaLaw/GroundStateAlgorithm/`. The rational contraction, gluing and search modules of
-this directory are not covered. No theorem of the paper changes its statement.
+`TNLean/MPS/AreaLaw/GroundStateAlgorithm/`. The rational contraction modules of this directory are
+not covered. No theorem of the paper changes its statement.
 
 ## Shortened
 
@@ -25,9 +25,34 @@ this directory are not covered. No theorem of the paper changes its statement.
   `poly_growth` from the degrees of the inverse precision, of the power of the normalization and of
   the logarithm.
 - `IsViable.mono_error` repeated `IsViable.mono`; one statement remains, next to the definition.
+- **Leading vector in compressed coordinates** (`ViableVector/`). The passage from a compressed
+  density `σ` to `Z σ Zᴴ`, its leading eigenvector and the coordinates of that vector was carried out
+  in three proofs. It is one theorem now,
+  `exists_leading_coordinates_of_compressed_boundary_solution_with_slack`; the exact, the
+  finite-precision and the rational form apply it.
+- **Errors weighted by the norms `4 L` and `2 L`** (same directory).
+  `compressed_certificate_error_le` serves the two forms of the certificate, and
+  `two_mul_deficit_add_boundary_le` the three proofs that needed `14 (Δ / 169)`.
+- **Hypotheses of the size-trimming program** (same directory). The witness, the boundary point, the
+  isometry and the tolerances of the canonical search are section variables; they were written out in
+  eighteen theorems. The mathematical hypotheses are the same; some arguments change places.
+- **Rational output of a leading vector** (`RationalTensor/RationalOutput.lean`). Seven theorems, for a
+  general mesh, for the target error and for the exact and the coordinate form, are four with shared
+  hypotheses. The removed ones are the case `δ + 2 ξ` of the target error.
+- **One-dimensional left blocks** (`ViableSet/Basic.lean`). Sites with one state and the empty chain were
+  treated separately. Both only use that the left block is one-dimensional.
+- **Hamiltonians in cut coordinates** (`BoundaryState/`). The splitting `A ⊗ 1 + 1 ⊗ A' + K` was derived in
+  the trimming estimate and in the gluing estimate; it is
+  `exists_cutOperator_eq_kronecker_add_kronecker`.
+- `boundaryMinimizer_spec` wrote out the definition of `IsBoundaryProgramSolution`; only
+  `isBoundaryProgramSolution_boundaryMinimizer` remains.
 
 ## Read and left alone
 
+- `exists_viable_vector_of_canonical_rational_search`: 70 of 100 lines are the conclusion, which
+  records the codes, their sizes and the cost of the search. The proof cites one lemma for each part.
+- `exists_trimmed_witness_chain`: one bipartite lemma, moved to the cut coordinates and back; each
+  conversion is used once.
 - `ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_solution`: 50 of 130 lines are
   the statement, which carries both the constants of the paper and the sharper bounds used for
   approximate solutions. The proof converts the errors to one budget and applies three estimates.

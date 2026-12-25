@@ -218,7 +218,7 @@ theorem exists_aklv_logarithmic_robustness {L q a s : ℕ}
             ‖φ - Ω‖ ^ 2 ≤ Real.exp (-t / 16) / 100 :=
   exists_aklv_cut_logarithmic_robustness (by omega) ha (by omega) (by omega) Φ h0 h1
     mu g Ω hΩ hground hgap hg hexcited
-    (fun e he ↦ aklv_normalization_le_two_block_regions hs Φ h0 e he)
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 open Classical in
 /-- The reference arrangement of the AKLV exterior truncations, which clips the two
@@ -258,7 +258,8 @@ theorem exists_aklv_reference_logarithmic_robustness {L q a s : ℕ}
             (∀ j, j ≠ j0 → lam j0 + 9 * g / 10 ≤ lam j) ∧
             ‖φ - Ω‖ ^ 2 ≤ Real.exp (-t / 16) / 100 :=
   exists_aklv_cut_logarithmic_robustness hs ha (by omega) (by omega) Φ h0 h1 mu g Ω hΩ hground
-    hgap hg hexcited (fun e he ↦ aklv_normalization_le_reference_regions Φ h0 e he)
+    hgap hg hexcited
+    (aklv_normalization_le_regions (by omega) (by omega) (by omega) (by omega) Φ h0)
 
 open Classical in
 /-- The actual two exterior truncations of the original positive-contraction

@@ -255,9 +255,9 @@
     \label{def:mpu_balanced_ancilla_symmetry_equivalence}
     \lean{MPOTensor.BalancedAncillaEquivalentUnderSymmetry}
     \leanok
-    \uses{def:mpu_coherent_symmetry_family,def:mpu_blocked_finite_chain_symmetry,def:strictly-equivalent-symmetry,def:equivalent-tensors}
-    Let $\mathcal S$ be a coherent symmetry family. Two MPU tensors
-    $\mathcal U$ on $\mathbb C^{d_a}$ and $\mathcal V$ on $\mathbb C^{d_b}$
+    \uses{def:mpu_finite_chain_operator_symmetry,def:mpu_blocked_finite_chain_symmetry,def:strictly-equivalent-symmetry,def:equivalent-tensors}
+    Let $\mathcal S$ be a symmetry acting on the operators of every physical
+    dimension. Two MPU tensors $\mathcal U$ on $\mathbb C^{d_a}$ and $\mathcal V$ on $\mathbb C^{d_b}$
     are \emph{balanced-ancilla equivalent} under $\mathcal S$, written
     $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$, if there exist
     positive integers $k,p_a,p_b$ with
@@ -267,11 +267,9 @@
     blocked symmetry $\mathcal S_{d_bp_b}^{(k)}$ along the canonical sitewise
     identification
     $(\mathbb C^{d_ap_a})^{\otimes k}\cong(\mathbb C^{d_bp_b})^{\otimes k}$.
-    Unlike Definition~\ref{def:mpu_coherent_family_equivalent_symmetry}, no
+    Unlike Definition~\ref{def:equivalent-symmetry}, no
     coprimality hypothesis on $(p_a,p_b)$ is imposed, admitting the common
-    ancilla $p_a=p_b=d$ of \cite[lines~2210--2215]{Cirac2017MPU} while
-    retaining the coherent-family data of
-    \cite{gap:mpu_symmetry_ancilla_transport}.
+    ancilla $p_a=p_b=d$ of \cite[lines~2210--2215]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1356--1366, 2210--2215.
 \end{definition}
 
@@ -280,7 +278,7 @@
     \lean{MPOTensor.EquivalentUnderSymmetry.toBalancedAncilla,
         MPOTensor.BalancedAncillaEquivalentUnderSymmetry.mono_applicable}
     \leanok
-    \uses{def:mpu_balanced_ancilla_symmetry_equivalence,def:mpu_coherent_family_equivalent_symmetry}
+    \uses{def:mpu_balanced_ancilla_symmetry_equivalence,def:equivalent-symmetry}
     Let $\mathcal U$ and $\mathcal V$ be MPU tensors.
     \begin{enumerate}
         \item Every minimal coprime-pair symmetry equivalence
@@ -297,7 +295,7 @@
 
 \begin{proof}\leanok
     The first assertion drops $\gcd(p_a,p_b)=1$ from
-    Definition~\ref{def:mpu_coherent_family_equivalent_symmetry}. For the
+    Definition~\ref{def:equivalent-symmetry}. For the
     second, a path of $\mathcal S_1$-invariant MPUs is
     $\mathcal S_2$-invariant at every $N\in A_2\subseteq A_1$, since the actions coincide.
 \end{proof}

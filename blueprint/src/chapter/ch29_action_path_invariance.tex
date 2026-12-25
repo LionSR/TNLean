@@ -363,9 +363,9 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:mpug_mpo_pointwise_ground_path,def:spt_pad_zero_tensor,cor:spt_physical_window_clustering,lem:mpug_spectral_action_reduction,lem:mpug_l_symbol_sequence_stability}
+    \uses{def:mpug_mpo_pointwise_ground_path,lem:periodic_uniform_bond_padding,cor:spt_physical_window_clustering,lem:mpug_spectral_action_reduction,lem:mpug_l_symbol_sequence_stability}
     Zero-padding the pointwise normal representatives into bond dimension $M$
-    (Definition~\ref{def:spt_pad_zero_tensor}) builds a symmetry-free gapped
+    (Lemma~\ref{lem:periodic_uniform_bond_padding}) builds a symmetry-free gapped
     ground-line path whose uniform window clustering
     (Lemma~\ref{cor:spt_physical_window_clustering}) supplies the uniform
     sub-unit transfer bound $r<1$. At each fixed ring length $N\ge 2$, the

@@ -208,19 +208,18 @@ so a renamed or deleted declaration must be updated here in the same change.
   The one-sided transformation follows the documented correction in
   `docs/paper-gaps/mpu_swap_symmetry_one_sided.tex`.
 - **Caveat:** this is not interchangeable with `EquivalentUnderSymmetry`.
-  The latter uses a coherent dimension-indexed symmetry family and coprime
+  The latter uses a symmetry given at every physical dimension and coprime
   ancilla sizes; the labelled relation retains $Q$ and permits arbitrary
   common positive ancillas. No equivalence theorem between those predicates
-  is asserted. The global-family obstruction concerns that API, not a
-  counterexample to the labelled-spin source statement. General commensurate-
-  dimension integration remains open under #6017 and
-  `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`; no phase classification
+  is asserted. A family that commutes with identity ancillas
+  (`FiniteChainOperatorSymmetryFamily`) cannot contain the species swap; see
+  `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`. No phase classification
   is claimed.
 
 ### `MPOTensor.HasThreeDefectAssociator`
 
 - **Declaration:** `MPOTensor.HasThreeDefectAssociator {d : ℕ} {G : Type*} [Group G] (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) (F : G → G → G → ℂ) : Prop`.
-- **Defined in:** `TNLean/MPS/MPDO/GaussProjectorCommutation.lean`.
+- **Defined in:** `TNLean/MPS/MPU/Gauging/GaussProjectorCommutation.lean`.
 - **Meaning:** on three matter sites, the right-associated and left-associated unitary
   fusion paths of `R` differ by the scalar phase `F g₁ g₂ g₃`:
   `rightAssociatedFusion R g₁ g₂ g₃ = F g₁ g₂ g₃ • leftAssociatedFusion R g₁ g₂ g₃`
@@ -241,15 +240,18 @@ so a renamed or deleted declaration must be updated here in the same change.
   (equivalently `H³(G, U(1))`). Without identity-axis normalization, constant `R = -1`,
   `F = -1` at `d = 1` yields commuting projectors even though `F` is neither pointwise `1`
   nor a 3-cocycle.
-- **Caveat:** assumes `HasThreeDefectAssociator R F` rather than deriving `F = ω` from raw MPU
-  fusion tensors (`arXiv:2502.20257`, Appendix `app:associativity`), which is left to QCALean
-  per `docs/related_libraries.md`. For the wrapped `N = 2` chain,
-  `TNLean/MPS/MPDO/GaussProjectorCommutationTwo.lean` extends all forward sufficiency implications
+  For the fusion operators of a finite group represented by matrix product unitaries,
+  `MPOTensor.GroupFamily.FusionGauge.hasThreeDefectAssociator` gives this relation with
+  `F = ω` (`arXiv:2502.20257`, Appendix `app:associativity`), and
+  `MPOTensor.GroupFamily.FusionGauge.commute_placedGaussProjector_iff` is the proposition of the
+  paper; both are in `TNLean/MPS/MPU/Gauging/AnomalyCommutation.lean`.
+- **Caveat:** the predicate concerns an abstract family `R`. For the wrapped `N = 2` chain,
+  `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwo.lean` extends all forward sufficiency implications
   to `N ≥ 2` (`commute_placedGaussProjector_of_threeSite`,
   `commute_placedGaussProjector_of_associator_ratio`,
   `commute_placedGaussProjector_of_associator_eq_one`,
   `exists_normalized_phaseRegauge_commute_placedGaussProjector_of_isMulCoboundary₃`), while
-  `TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` shows via four counterexamples
+  `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwoCounterexamples.lean` shows via four counterexamples
   that every `N ≥ 3` converse and the wrapped eight-associator converse fail at `N = 2` — including
   the normalized unitary phase-regauging converse in `H³` via a strictly minimal anomalous
   `ℤ₂ × ℤ₂`, `d = 2` Levin–Gu pullback family (while `GaussProjectorCommutationTwo.lean` proves
@@ -756,6 +758,36 @@ out.
 - **Caveat:** it carries data (the blocking regions), so it is a `Type`, not a
   `Prop`. The one-edge and coherent-frame steps keep explicit positivity,
   because they see their tensors only through blocking data.
+
+#### Regional conditions on a vector
+
+- **Declarations:** `TNLean.PEPS.SatisfiesRegionCondition A R ψ` and
+  `TNLean.PEPS.IsBoundaryCoefficient A R ψ X`, in
+  `TNLean/PEPS/ParentHamiltonian/Normal/RegionGluing.lean`; the relation
+  `TNLean.PEPS.AverageEq s f g`, in
+  `TNLean/PEPS/ParentHamiltonian/Normal/BondAverage.lean`;
+  `TNLean.PEPS.IsGridChart Γ φ B₁ B₂`, in
+  `TNLean/PEPS/ParentHamiltonian/Normal/GridGrowth.lean`; and
+  `TNLean.PEPS.SatisfiesOpenedRegionCondition A R F q ψ` and
+  `TNLean.PEPS.IsOpenedCoefficient A R F q ψ X`, in
+  `TNLean/PEPS/ParentHamiltonian/Normal/OpenedRegion.lean`.
+- **Meaning:** all slices of `ψ` over the region `R` lie in the regional ground
+  space of `A`; `X` is a function of the labels of the bonds leaving `R` and of
+  the sites outside `R` whose contraction with `R` is `ψ`; `f` and `g` have the
+  same average over the labels of the bonds in `s`; `φ` places a `B₁ × B₂`
+  rectangle of integer points injectively in `Γ` so that adjacent sites share a
+  coordinate. The opened versions concern the region `R` cut open along the
+  internal bonds `q`: the ends of these bonds in `F` and in `R \ F` are separate
+  boundary labels.
+- **Source:** arXiv:2011.12127, Section IV.C,
+  `Papers/2011.12127/TN-Review-main.tex:2003-2011,2048-2095`.
+- **Sanctioned bridges:** `TNLean.PEPS.mem_regionParentGroundSpace_iff` identifies
+  the common ground space of a family of regions with the vectors satisfying all
+  their conditions; `TNLean.PEPS.SatisfiesRegionCondition.exists_isBoundaryCoefficient`
+  supplies the coefficient. `TNLean.PEPS.SatisfiesRegionCondition.opened` passes to
+  the region cut open, and `TNLean.PEPS.satisfiesRegionCondition_of_seams` returns
+  from all cuts of a cyclic arrangement.
+- **Caveat:** a boundary coefficient is not unique unless the region is injective.
 
 #### Fixed-lattice normal tensor hypotheses
 
@@ -1901,7 +1933,7 @@ The following notions use different transfer objects and are not interchangeable
 
 - **Declarations:** `MPOTensor.HasDefectSupport d G hN D Ψ : Prop` and
   `MPOTensor.HasPrescribedDefectCovariance d G hN D Ψ : Prop`.
-- **Defined in:** `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean`.
+- **Defined in:** `TNLean/MPS/MPU/Gauging/GaugeInvariantSubspace.lean`.
 - **Meaning:** every two-site matter slice of $\Psi_\alpha$ lies in the defect
   subspace selected by the adjacent labels, and the prescribed defect maps
   carry these slices covariantly under $(a,b)\mapsto(ag^{-1},gb)$.
@@ -1911,11 +1943,11 @@ The following notions use different transfer objects and are not interchangeable
   operator and averaged projector through
   `MPOTensor.placedGaussOperator_mulVec_gaugedVector` and
   `MPOTensor.placedGaussProjector_mulVec_gaugedVector`.
-- **Caveat:** both predicates are derived from a
-  `MPOTensor.LocallyOrthogonalDefectSystem`, which takes the unitary
-  right-fusion operators and the unit-modulus $L$-symbols as data. Their
-  construction from an MPU representation permuting locally orthogonal blocks
-  is missing; see
+- **Concrete instance:** both predicates hold for every
+  `MPOTensor.LocallyOrthogonalDefectSystem`, and
+  `MPOTensor.GroupFamily.IsRepresentation.exists_locallyOrthogonalDefectSystem`
+  constructs such a system from a representation by matrix product unitaries and
+  locally orthogonal injective blocks permuted by it. See
   `docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
 
 ## States of the quasi-local algebra
@@ -3135,7 +3167,7 @@ chosen honest construction. The cost model is recorded in
 - **Meaning:** the periodic state `ψ` of `A t` satisfies $i\psi'(t)=P(t)H\psi(t)$, where $P(t)$ is the
   orthogonal projection onto the tangent space `MPSTensor.tangentSpace (A t) N`.
 - **Source:** arXiv:2011.12127, line 677 (the time-dependent variational principle).
-- **Bridge:** `IsVariationalEvolution.isSolution` gives `ProjectedSchrodinger.IsSolution`.
+- **Bridge:** `MPSTensor.IsVariationalEvolution.isSolution` gives `ProjectedSchrodinger.IsSolution`.
 
 ## Worked examples
 
@@ -3950,61 +3982,40 @@ involve no boundary.
   unit channels is the next entry
   (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
-### `HasNonzeroMultiBlockGlobalDim` and `MultiBlockNonzeroDimCoupledPentagonLocus`
+### `canonicalMultiBlockCointegralWeight` and `canonicalMultiBlockGlobalDim`
 
 - **Declarations:**
-  `MPSTensor.MPOSymmetry.HasNonzeroMultiBlockGlobalDim` (with companion locus
-  `MPSTensor.MPOSymmetry.MultiBlockNonzeroDimCoupledPentagonLocus`).
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight` and
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim`.
 - **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockCanonicalRigidity.lean`.
-- **Meaning:**
-  - For a fusion ring `hN : IsFusionRing Nf e dual` and identity-channel
-    multiplicities `hMe : ∀ x y, M e x y = if x = y then 1 else 0`, every
-    invertible coupled-pentagon solution `L ∈ MultiBlockCoupledPentagonLocus F`
-    automatically satisfies multi-block Frobenius reciprocity
-    `M (dual b) x w = M b w x` and invertibility of the pairing blocks
-    `C_{a,x,z}` and `B_{a,x,z}`, inducing the continuous, `GL`-covariant
-    unnormalized canonical matrix cointegral weight
-    `canonicalMultiBlockCointegralWeight hN hMe L c x t = ((B_{c*,x,t} C_{c*,x,t})ᵀ)⁻¹`
-    and its continuous `GL`-invariant block global dimension
-    `canonicalMultiBlockGlobalDim hN hMe L t = ∑_{c,x} Tr(\widetilde U_{c,x,t}(L))`.
-  - `HasNonzeroMultiBlockGlobalDim hN hMe L` asserts that
-    `canonicalMultiBlockGlobalDim hN hMe L t ≠ 0` for every MPS block
-    `t : Fin s`.
-  - `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F` is the subset of
-    `MultiBlockCoupledPentagonLocus F` where `HasNonzeroMultiBlockGlobalDim`
-    holds.
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockFrobeniusReciprocity.lean`.
+- **Meaning:** for a fusion ring `hN : IsFusionRing Nf e dual` and identity-channel
+  multiplicities `hMe : ∀ x y, M e x y = if x = y then 1 else 0`, every
+  invertible coupled-pentagon solution `L ∈ MultiBlockCoupledPentagonLocus F`
+  satisfies multi-block Frobenius reciprocity `M (dual b) x w = M b w x` and has
+  invertible pairing blocks `C_{a,x,z}` and `B_{a,x,z}`. The weight is
+  `canonicalMultiBlockCointegralWeight hN hMe L c x t = ((B_{c*,x,t} C_{c*,x,t})ᵀ)⁻¹`,
+  and the block global dimension is
+  `canonicalMultiBlockGlobalDim hN hMe L t = ∑_{c,x} Tr(\widetilde U_{c,x,t}(L))`.
 - **Source:** GLM23, arXiv:2203.12563v3, Sections 3 and 5; Etingof–Nikshych–Ostrik
   2005, Theorems 2.3 and 2.28 (`#8050`); blueprint Section
   `sec:mpo_cap_multi_block_ocneanu_rigidity`.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.isTransposeDual_of_mem_multiBlockCoupledPentagonLocus`,
-  `MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight_regauge`,
-  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_regauge`,
   `MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_canonical`,
-  `MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim`,
-  `MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim`,
-  `MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_nonzeroDimCoupledPentagonLocus`,
-  `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim`,
-  `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_nonzeroDim`,
   `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_real_ge_one`,
-  `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isFusionRing`,
-  `MPSTensor.MPOSymmetry.multiBlockNonzeroDimCoupledPentagonLocus_eq_coupledPentagonLocus_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_ne_zero`,
   `MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_coupledPentagonLocus_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_isFusionRing`,
   and `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`.
-- **Caveat:** `HasNonzeroMultiBlockGlobalDim` is an intermediate notion. By
-  `canonicalMultiBlockGlobalDim_real_ge_one` (a finite-dimensional form of ENO
-  Theorem 2.3), every `L ∈ MultiBlockCoupledPentagonLocus F` over a fusion ring
-  with `M e x y = δ_{x,y}` satisfies `λ_t(L) = ∑_a d_a² ∈ ℝ_{≥ 1}`, so
-  `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F = MultiBlockCoupledPentagonLocus F`.
-  Use the `_of_isFusionRing` theorems; they also cover solutions without a Haar
-  cointegral, such as `yangLeeLSymbols`
-  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+- **Caveat:** the block global dimensions are real and at least one, a
+  finite-dimensional form of ENO Theorem 2.3, so rigidity holds on the whole
+  coupled-pentagon locus. It covers solutions without a Haar cointegral, such as
+  `yangLeeLSymbols` (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ### `IsMultiBlockGroundSpace`, `MultiBlockLSymbolPermGaugeEquiv`, `UnitaryMultiBlockLSymbolPermGaugeEquiv`, `ActionLMatrixPermGaugeEquiv`, and `UnitaryActionLMatrixPermGaugeEquiv`
 
@@ -4908,9 +4919,11 @@ and vacuum reduced-density identities on finite open-boundary
 
 ## Unblocked symmetry path criterion and conjugation gate paths
 
-Refutation of the unblocked (`k = 1`) forward direction of
-`lem:equivalent-symmetry` (arXiv:1703.09188, lines 1369--1379) for general
-finite-chain symmetries, together with the odd-rank unblocked conjugation
+The path criterion `lem:equivalent-symmetry` (arXiv:1703.09188, lines
+1369--1379) with blocking,
+`MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockOp_iff_exists_gate_path`,
+is in `TNLean/MPS/MPU/Symmetry/Phases/SymmetryPathCriterion.lean`. The
+refutation of its unblocked (`k = 1`) forward direction, together with the odd-rank unblocked conjugation
 criterion and even-rank gate-path characterization, live in
 `TNLean/MPS/MPU/Symmetry/Phases/RangeThreeDiagonalPath.lean`,
 `TNLean/MPS/MPU/Symmetry/Phases/SymmetryPathCriterionCounterexample.lean`,
@@ -4923,7 +4936,7 @@ criterion and even-rank gate-path characterization, live in
 | `MPOTensor.rangeThreeDiagonalPath`, `MPOTensor.rangeThreePathSymmetry` | Continuous bond-eight diagonal range-three MPU path joining `parityIdentityTensor` (`I`) to `pauliZTensor` (`Z`), and a continuous unitary-preserving symmetry at all `N > 0` whose nonzero fixed points are exactly the path image | Counterexample construction for arXiv:1703.09188, Lemma `lem:equivalent-symmetry`, lines 1369--1379. |
 | `MPOTensor.exists_counterexample_unblocked_symmetry_path_criterion` | `I` and `Z` (and their two-site blocks) are strictly equivalent under `MPOTensor.rangeThreePathSymmetry`, yet no continuous unblocked (`k = 1`) symmetric standard-form gate path exists for any ranks `ℓ, r` | Formally refutes unblocked Lemma `lem:equivalent-symmetry` for general `MPOTensor.FiniteChainOperatorSymmetry`; see `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`. |
 | `MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd` | Unblocked (`k = 1`) path criterion holds for complex conjugation when `ℓ` or `r` is odd | arXiv:1703.09188, Lemma `lem:equivalent-symmetry` and Theorem `conjphs`. |
-| `MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation`, `MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even` | Strict conjugation equivalence of two-site blocks unconditionally preserves Case I/II; for even ranks, existence of an unblocked conjugation-invariant gate path is equivalent to same Case I/II plus `det u₁ = det u₂` and `det v₁ = det v₂` | Isolates the exact remaining open question for Theorem `prop:conjsym-strict-equiv` (`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`). |
+| `MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation`, `MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even` | Strict conjugation equivalence of two-site blocks unconditionally preserves Case I/II; for even ranks, existence of an unblocked conjugation-invariant gate path is equivalent to same Case I/II plus `det u₁ = det u₂` and `det v₁ = det v₂` | The separate determinants of Theorem `prop:conjsym-strict-equiv` classify paths of gates; strict equivalence sees only the case and `det u · det v` (`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`). |
 
 ### `MPOTensor.AntiInvPhase`
 
@@ -5187,7 +5200,7 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
 | `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `TNLean.Network.HasOperatorNetwork.mono` enlarges the bound. |
-| `TNLean.Network.IsOverlapNetworkState T ψ` | `ψ` is the exact contraction, with identity bond matrices, of a network with a bond from `j` to `i ≠ j` whenever one region `T k` contains both (`TNLean.Network.SharesRegion T i j`); this bond has dimension `(dim X j)^(2 c)`, with `c` the number of regions containing `j` | arXiv:2011.12127, lines 561 and 597. Obtained in `TNLean.Network.isOverlapNetworkState_prod_mulVec` for ordered products of local operators on a product vector; closed under multiples by `IsOverlapNetworkState.smul`. The bonds join all sites of a region, not only nearest neighbours. |
+| `TNLean.Network.IsOverlapNetworkState T ψ` | `ψ` is the exact contraction, with identity bond matrices, of a network with a bond from `j` to `i ≠ j` whenever one region `T k` contains both (`TNLean.Network.SharesRegion T i j`); this bond has dimension `(dim X j)^(2 c)`, with `c` the number of regions containing `j` | arXiv:2011.12127, lines 561 and 597. Obtained in `TNLean.Network.isOverlapNetworkState_prod_mulVec` for ordered products of local operators on a product vector; closed under multiples by `TNLean.Network.IsOverlapNetworkState.smul`. The bonds join all sites of a region, not only nearest neighbours. |
 | `TNLean.Network.IsThermalApproximation Φ β ε σ` | `σ` is positive semidefinite with nonzero trace, its trace approximates `Z = Tr e^{-βH}` within `ε Z`, and its normalization approximates the Gibbs state in trace norm within `2ε` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1347. Obtained in `TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le` when the cluster expansion converges and its error is less than one. |
 
 ## Growth estimates
