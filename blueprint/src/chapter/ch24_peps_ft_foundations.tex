@@ -966,7 +966,7 @@ the tensor on its left is transposed.
     \begin{tnmath}
         \[ \tn{ (A^X)_v : node, gray, (0,1.2)=\sigma, (195:1.6)=e_1, (240:1.4)=e_2, (345:1.6)=e_n \\ "$\cdots$" \at (1.35,.2) }
             = \tn{ A_v : node, (0,1.2)=\sigma, (190:2.8)=e_1, (235:2.8)=e_2, (350:2.8)=e_n \\ "$\cdots$" \at (1.4,-.1)
-                \\ M_1 \at A_v.(190:2.8) \\ M_2 \at A_v.(235:2.8) \\ M_n \at A_v.(350:2.8) } \]
+                \\ M_1 \at A_v.(190:2.8) \\ M_2 \at A_v.(235:2.8) \\ M_n^\top \at A_v.(350:2.8) } \]
     \end{tnmath}
 \end{definition}
 
@@ -1026,11 +1026,10 @@ the tensor on its left is transposed.
     A PEPS tensor $A$ is \emph{vertex-injective} if at every $v\in V$ the family
     $(A_v(\eta,\cdot)\in\C^d)_{\eta}$ indexed by local virtual configurations
     $\eta\in\mathcal V_v=\prod_{e\ni v}\{0,\ldots,D_e-1\}$ is linearly
-    independent in $\C^d$, i.e., its linear extension has $\ker A_v=\{0\}$ as in
-    \cite[Section~3]{Molnar2018NormalPEPS}.
+    independent in $\C^d$, i.e., its linear extension $\Phi_v:\bigotimes_{e\ni v}\C^{D_e}\to\C^d$ has
+    $\ker\Phi_v=\{0\}$ as in \cite[Section~3]{Molnar2018NormalPEPS}:
     \begin{tnmath}
-        \[ \Phi_v:\bigotimes_{e\ni v}\C^{D_e}\to\C^d, \qquad
-            \tn[gap=.4]{ \Phi_v & & \\ c & & } = 0 \quad\Longrightarrow\quad c=0. \]
+        \[ \tn[gap=.4]{ \Phi_v & & \\ c & & } = 0 \quad\Longrightarrow\quad c=0. \]
     \end{tnmath}
 \end{definition}
 

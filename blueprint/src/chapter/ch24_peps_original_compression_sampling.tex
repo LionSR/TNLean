@@ -40,11 +40,11 @@ contraction of local tensors is proved separately.
     \uses{def:peps_distributed_construction,def:peps_original_gate_construction_input}
     The input of a distributed construction is the unit product vector
     $\psi=\bigotimes_{p\in P}x_p$, and its unnormalized physical density in the
-    party-indexed physical coordinates is, for two parties $p,q$,
+    party-indexed physical coordinates is
+    $\rho=\operatorname{Tr}_{\mathcal H_R}(|W\psi\rangle\langle W\psi|)$; for two parties $p,q$,
     \begin{tnmath}
         \begin{equation}
-            \rho=\operatorname{Tr}_{\mathcal H_R}\bigl(|W\psi\rangle\langle W\psi|\bigr)
-            = \tn[trace=y_3, up={d_p,d_q,\mathcal H_R},down={d_p,d_q}]{ W\psi & & \\ \overline{W\psi} & & }\,.
+            \rho = \tn[trace=y_3, up={d_p,d_q,\mathcal H_R},down={d_p,d_q}]{ W\psi & & \\ \overline{W\psi} & & }\,.
             \label{eq:peps_distributed_construction_density}
         \end{equation}
     \end{tnmath}
