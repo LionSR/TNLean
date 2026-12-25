@@ -521,6 +521,12 @@ theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
   have htp : ∀ j k, IsTracePreservingMap (Kraus.mapLM (Aj j k)) := fun j k X => by
     rw [Kraus.transferMap_apply, Fin.sum_univ_two]
     fin_cases j <;> simp [Aj]
+  have heval : ∀ r a (ha : a + 1 ≤ N) σ,
+      MPSChainTensor.eval ((Aj r).interval a 1 ha) σ =
+        if σ 0 = r then (1 : Matrix (Fin 1) (Fin 1) ℂ) else 0 := fun r a ha σ => by
+    rw [MPSChainTensor.eval_eq_prod_ofFn, List.ofFn_succ, List.ofFn_zero, List.prod_cons,
+      List.prod_nil, Matrix.mul_one]
+    simp [MPSChainTensor.interval, Aj]
   have hwin : ∀ j a (ha : a + 1 ≤ N), ∃ τ : Matrix (Fin 1) (Fin 1) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
       ChoiRectangular.choiMatrix (Kraus.mapLM
@@ -535,14 +541,8 @@ theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
       rw [Kraus.transferMap_apply, LinearMap.id_apply]
       let e : Fin 2 ≃ (Fin 1 → Fin 2) := (Equiv.funUnique (Fin 1) (Fin 2)).symm
       rw [← e.sum_comp, Fin.sum_univ_two]
-      have heval : ∀ b : Fin 2,
-          MPSChainTensor.eval ((Aj j).interval a 1 ha) (e b) =
-            if b = j then (1 : Matrix (Fin 1) (Fin 1) ℂ) else 0 := fun b => by
-        rw [MPSChainTensor.eval_eq_prod_ofFn, List.ofFn_succ, List.ofFn_zero, List.prod_cons,
-          List.prod_nil, Matrix.mul_one]
-        simp [MPSChainTensor.interval, Aj, e]
-      rw [heval 0, heval 1]
-      fin_cases j <;> simp
+      rw [heval j a ha, heval j a ha]
+      fin_cases j <;> simp [e]
     rw [hT]
     simp only [Complex.ofReal_one, Nat.cast_one, div_one, one_smul]
     apply Matrix.le_iff.mpr
@@ -562,13 +562,7 @@ theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
     ext X : 1
     rw [Kraus.mixedMapLM_apply, LinearMap.zero_apply]
     refine Finset.sum_eq_zero fun σ _ => ?_
-    have heval : ∀ r : Fin 2,
-        MPSChainTensor.eval ((Aj r).interval a 1 ha) σ =
-          if σ 0 = r then (1 : Matrix (Fin 1) (Fin 1) ℂ) else 0 := fun r => by
-      rw [MPSChainTensor.eval_eq_prod_ofFn, List.ofFn_succ, List.ofFn_zero, List.prod_cons,
-        List.prod_nil, Matrix.mul_one]
-      simp [MPSChainTensor.interval, Aj]
-    rw [heval j, heval j']
+    rw [heval j a ha, heval j' a ha]
     by_cases h0 : σ 0 = j
     · simp [h0, hjj']
     · simp [h0]
