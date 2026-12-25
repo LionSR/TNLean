@@ -618,18 +618,12 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
         dsimp only [B]
         rw [hE]
         have hM : splitEImg p q c A = Matrix.leftKroneckerEmbed K := by
-          dsimp only [splitEImg, A]
-          simp only [StarAlgEquiv.apply_symm_apply]
           have hCast : ∀ {X Y : Finset (ℤ × Fin 3)} (qXY : X = Y) (Z : SubLocalAlg p q c Y),
               qXY ▸ (qXY.symm ▸ Z) = Z := fun qXY _ ↦ by subst qXY; rfl
-          rw [hCast splitImgSet_eq]
-          change Matrix.reindex (ManyBody.regionUnionEquiv splitDisjointLR)
-              (ManyBody.regionUnionEquiv splitDisjointLR)
-              (Matrix.reindex (ManyBody.regionUnionEquiv splitDisjointLR).symm
-                (ManyBody.regionUnionEquiv splitDisjointLR).symm (Matrix.leftKroneckerEmbed K)) =
-            Matrix.leftKroneckerEmbed K
-          simp only [Matrix.reindex_apply, Matrix.submatrix_submatrix, Equiv.symm_comp_self,
-            Matrix.submatrix_id_id]
+          simp only [splitEImg, A, Msub, StarAlgEquiv.apply_symm_apply, hCast splitImgSet_eq]
+          ext i j
+          exact congrArg₂ (fun a b ↦ Matrix.kroneckerMap (· * ·) K 1 a b)
+            (Equiv.apply_symm_apply _ i) (Equiv.apply_symm_apply _ j)
         rw [hM]; simp [Matrix.leftKroneckerEmbed_apply, Matrix.kroneckerMap_apply]
       change Matrix.leftKroneckerEmbed K ∈ _
       rw [← hSlice]
