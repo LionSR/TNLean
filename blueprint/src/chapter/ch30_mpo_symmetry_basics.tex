@@ -556,8 +556,8 @@ normal state for the Fibonacci rule.
 \end{lemma}
 \begin{proof}
     \leanok
-    Distribute integer multiplication through each finite sum. For singleton
-    inputs only the summand indexed by $(a,b)$ can be nonzero.
+    The product is bilinear, and for singletons only the summand $(a,b)$ is
+    nonzero.
 \end{proof}
 
 \begin{definition}[Integer action matrices]%
@@ -608,7 +608,7 @@ normal state for the Fibonacci rule.
 \end{lemma}
 \begin{proof}
     \leanok
-    Finite distributivity and the centrality of integer scalars give
+    Integer scalars are central:
     \[
         \sum_c\sum_{a,b}u_av_bN_{ab}^cf_c
         =\sum_{a,b}u_av_b\Bigl(\sum_cN_{ab}^cf_c\Bigr)
@@ -1243,13 +1243,12 @@ fusion ring.
 \end{lemma}
 \begin{proof}
     \leanok
-    Associativity of the structure constants gives
-    $L_aL_b=\sum_cN_{ab}^cL_c$. Multiplicative evaluation gives
-    $L_{uv}=L_uL_v$. Also
-    $L_u(c,e)=\sum_a u_aN_{ae}^c=u_c$ and $L_e=1$.
-    Injectivity transports matrix associativity and both unit laws to
-    integer combinations, making $u\mapsto L_u$ an injective unital ring
-    homomorphism.
+    Associativity of the structure constants is
+    $L_aL_b=\sum_cN_{ab}^cL_c$, so $L_{uv}=L_uL_v$ by
+    Lemma~\ref{thm:mposym_integer_fusion_eval}. Also
+    $L_u(c,e)=\sum_a u_aN_{ae}^c=u_c$ and $L_e=1$. Hence $u\mapsto L_u$ is
+    injective, and convolution inherits associativity and the unit laws from
+    matrices.
 \end{proof}
 
 \begin{lemma}[Extension of fusion representations]%
@@ -1274,10 +1273,10 @@ fusion ring.
 \end{lemma}
 \begin{proof}
     \leanok
-    Additivity follows from the finite sum formula, multiplication from
-    multiplicative evaluation, and preservation of the unit from $f_e=1$.
-    For multiplicity matrices use $\rho_a(y,x)=M_{a,x}^y$ and the explicit
-    unit condition. For a character use its defining product and unit identities.
+    The map is additive, multiplicative by
+    Lemma~\ref{thm:mposym_integer_fusion_eval}, and unital because $f_e=1$.
+    Take $f_a=\rho_a$ (Lemma~\ref{thm:mposym_integer_nimrep}) or the values of a
+    character.
 \end{proof}
 
 \begin{lemma}[Universal property and representation equivalences]%
@@ -1331,17 +1330,14 @@ fusion ring.
 \begin{proof}
     \leanok
     \uses{thm:mposym_integer_based_ring_lift,thm:mposym_integer_nimrep}
-    Expanding $u=\sum_a u_a[a]$ and applying additivity of $\phi$ gives
-    $\phi(u)=\sum_a u_a\phi([a])$, so two ring homomorphisms agreeing on all
-    $[a]$ coincide and every $\phi$ equals the lift of $a\mapsto\phi([a])$.
-    Evaluating $\phi$ on $[e]=1$ and $[a][b]=\sum_c N_{ab}^c[c]$ yields the
-    inverse restriction for general families and for ring-valued characters;
-    for $\N$-valued characters, nonnegativity on each $[a]$ identifies
-    integer values with natural numbers. For matrix homomorphisms
-    $\rho\colon\Z^{(I)}\to\operatorname{Mat}_K(\Z)$ with nonnegative basis
-    entries, setting $M_{a,x}^y=\rho([a])_{y,x}\in\N$ recovers the transposed
-    action matrices and, by Lemma~\ref{thm:mposym_integer_nimrep}, satisfies
-    both (\ref{eq:mpo_nimrep}) and $M_{e,x}^y=\delta_{xy}$.
+    Additivity of $\phi$ and $u=\sum_a u_a[a]$ give the formula, so every
+    $\phi$ is the lift of $a\mapsto\phi([a])$
+    (Lemma~\ref{thm:mposym_integer_based_ring_lift}). Conversely $\phi$ at
+    $[e]=1$ and $[a][b]=\sum_c N_{ab}^c[c]$ gives the relations of~(1), which
+    are those of a character. Nonnegative integers are natural numbers, which
+    gives the second part of~(2), and~(3) is
+    Lemma~\ref{thm:mposym_integer_nimrep} for
+    $M_{a,x}^y=\rho([a])_{y,x}\in\N$.
 \end{proof}
 
 \begin{lemma}[Frobenius reciprocity and duality of structure constants]%
@@ -1427,17 +1423,14 @@ fusion ring.
 \begin{proof}
     \leanok
     \uses{lem:mposym_fusion_ring_frobenius,lem:mposym_based_ring_universal,thm:mposym_integer_based_ring_regular}
-    Involutivity and additivity follow coordinatewise from $(a^*)^*=a$, and
-    reindexing the convolution sum by the duality involution together with
-    $N_{b^*a^*}^{c^*}=N_{ab}^c$ gives $(uv)^*=v^*u^*$. Substituting
-    $N_{ab}^e=\delta_{b,a^*}$ into $(uv)_e$ gives $\sum_a u_a v_{a^*}$, from
-    which symmetry, (\ref{eq:mposym_based_ring_positivity}), and vanishing of
-    $u^*u$ follow immediately because a sum of integer squares vanishes only
-    when every term vanishes. For a ring homomorphism into a $*$-ring,
-    compatibility with $*$ on all $u=\sum_a u_a[a]$ is equivalent to
-    compatibility on each $[a]$; for matrix representations with
-    $\rho([a])_{y,x}=M_{a,x}^y$, this reads $M_{a^*,x}^y=M_{a,y}^x$. The
-    regular case follows from Lemma~\ref{lem:mposym_fusion_ring_frobenius}.
+    The map $u\mapsto u^*$ is an additive involution since $(a^*)^*=a$, and
+    $N_{b^*a^*}^{c^*}=N_{ab}^c$ gives $(uv)^*=v^*u^*$. From
+    $N_{ab}^e=\delta_{b,a^*}$ one gets $(uv)_e=\sum_a u_a v_{a^*}$, hence the
+    symmetry and (\ref{eq:mposym_based_ring_positivity}); a sum of integer
+    squares vanishes only when every term does. A ring homomorphism is
+    compatible with $*$ if it is so on every $[a]$, and for
+    $\rho([a])_{y,x}=M_{a,x}^y$ this reads $M_{a^*,x}^y=M_{a,y}^x$. The
+    regular case is Lemma~\ref{lem:mposym_fusion_ring_frobenius}.
 \end{proof}
 
 \begin{lemma}[Group fusion rings and the integral group ring]%
@@ -1508,23 +1501,17 @@ fusion ring.
 \begin{proof}
     \leanok
     \uses{lem:mposym_based_ring_universal,lem:mposym_based_ring_duality,thm:mpo_symmetry_group_action}
-    Associativity, the unit laws, $(g^{-1})^{-1}=g$,
-    $gh=1\Leftrightarrow h=g^{-1}$, and $(gh)^{-1}=h^{-1}g^{-1}$ verify the
-    fusion-ring axioms. Identifying coefficients gives a ring isomorphism
-    between $\Z^{(G)}$ and $\Z[G]$ sending $[g]$ to $g$, because both
-    products have $c$-coefficient $\sum_{ab=c}u_av_b$, and sending $u^*$ to
-    the image of $u$ under $g\mapsto g^{-1}$. For the group rule, the
-    character equation collapses to $\chi(g)\chi(h)=\chi(gh)$, giving the
-    bijection with multiplicative homomorphisms $G\to R$ and hence with
-    unital ring homomorphisms $\Z[G]\to R$. Lemma~\ref{thm:mpo_symmetry_group_action}
-    identifies unital nonnegative integer representations with permutation
-    representations $\pi\colon G\to\operatorname{Sym}(K)$; the transposed
-    action matrix of $g$ is the permutation matrix of $\pi(g)$, whose
-    transpose is the permutation matrix of $\pi(g^{-1})$. Combining this with
-    Lemma~\ref{lem:mposym_based_ring_universal} gives the bijection with
-    nonnegative matrix homomorphisms out of $\Z[G]$. When $O_1^{(N)}=\Id$,
-    $g\mapsto O_g^{(N)}$ is a multiplicative homomorphism and lifts to
-    $\Z[G]$ and $\Z^{(G)}$.
+    The axioms of a fusion ring are the group axioms,
+    $gh=1\Leftrightarrow h=g^{-1}$ and $(gh)^{-1}=h^{-1}g^{-1}$. In
+    $\Z^{(G)}$ and in $\Z[G]$ the product has the $c$-coefficient
+    $\sum_{ab=c}u_av_b$. The character equation is
+    $\chi(g)\chi(h)=\chi(gh)$, which gives~(1). For~(2),
+    Lemma~\ref{thm:mpo_symmetry_group_action} identifies the unital
+    nonnegative integer representations with permutation representations
+    $\pi$; the matrix of $g$ is the permutation matrix of $\pi(g)$, whose
+    transpose is that of $\pi(g^{-1})$, and
+    Lemma~\ref{lem:mposym_based_ring_universal} gives the homomorphisms from
+    $\Z[G]$. For~(3), $g\mapsto O_g^{(N)}$ is multiplicative and unital.
 \end{proof}
 
 \begin{lemma}[Positive regular element of a fusion ring]%
