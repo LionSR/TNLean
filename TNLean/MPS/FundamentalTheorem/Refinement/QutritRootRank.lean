@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
@@ -18,8 +19,8 @@ Proves the Dieudonné / Atkinson--Lloyd classification of all-singular subspaces
 (`Matrix.allSingular_classification_fin_three`), delegating the rank-`≤ 1` dichotomy and rank-`2`
 normal form to `RectRankTwoCompression`, and derives full `HasWordExpansion` for all irreducible
 subspaces of dimension `d ≤ 3` (`Matrix.hasWordExpansion_of_irreducible_le_three`, combining
-`hasWordExpansion_of_compressed_pred_one` and `hasWordExpansion_of_equiv_skew` from
-`LowDimWordExpansion`) and all arbitrary-dimension irreducible matrix-rank-`≤ 2` subspaces
+`hasWordExpansion_of_nondecreasing` and `hasWordExpansion_of_compressed_pred_one`; the
+classification is not used) and all arbitrary-dimension irreducible matrix-rank-`≤ 2` subspaces
 (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`). Channel and Theorem 4.1 consequences for
 `D ≤ 4` (including all `D = 3` irreducible and multi-block targets) live in `QuarticRootRank`.
 
@@ -404,35 +405,24 @@ theorem allSingular_classification_fin_three
 /-! ## Word expansion for `d ≤ 3` and arbitrary-dimension rank-`≤ 2` irreducible subspaces -/
 
 /-- **Word expansion for all irreducible matrix subspaces of dimension `d ≤ 3`.**
-Combines invertibility for `d ≤ 2` (`exists_isUnit_mem_of_irreducible_le_two`) with the `M_3(ℂ)`
-all-singular classification (`allSingular_classification_fin_three`), `(2, 1)`-compressed expansion
-(`hasWordExpansion_of_compressed_pred_one`), and skew-symmetric expansion
-(`hasWordExpansion_of_equiv_skew`). Source context: arXiv:1708.00029, Theorem 4.1,
+Such a subspace either decreases the dimension of no subspace
+(`hasWordExpansion_of_nondecreasing`) or is `(2, 1)`-compressed with `d = 3`
+(`hasWordExpansion_of_compressed_pred_one`). Source context: arXiv:1708.00029, Theorem 4.1,
 lines 715--818. -/
 theorem hasWordExpansion_of_irreducible_le_three {d : ℕ} (hd : d ≤ 3)
     (S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
       (∀ M ∈ S₀, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
     HasWordExpansion S₀ := by
-  by_cases hBot : S₀ = ⊥
-  · intro p _ K hKS
-    have hK : K = ⊥ := le_bot_iff.mp (hBot ▸ hKS)
-    rw [hK, finrank_bot]; exact Nat.zero_le _
-  rcases (by omega : d = 0 ∨ (1 ≤ d ∧ d ≤ 2) ∨ d = 3) with rfl | ⟨hd1, hd2⟩ | rfl
-  · intro p _ K _; simp [Module.finrank_zero_of_subsingleton]
-  · obtain ⟨G, hG, hGu⟩ := exists_isUnit_mem_of_irreducible_le_two hd1 hd2 S₀ hBot hIrr
-    exact hasWordExpansion_of_unit_mem hG hGu
-  · by_cases hUnit : ∃ X ∈ S₀, IsUnit X
-    · obtain ⟨X, hX, hXu⟩ := hUnit
-      exact hasWordExpansion_of_unit_mem hX hXu
-    · push Not at hUnit
-      rcases allSingular_classification_fin_three S₀ (fun M hM =>
-          not_ne_iff.mp (isUnit_iff_det_ne_zero'.not.mp (hUnit M hM))) with
-        ⟨x, hx0, hx⟩ | ⟨y, hy0, hy⟩ | ⟨V, W, hV, hW, hComp⟩ | ⟨P, Q, hP, hQ, hSk⟩
-      · exact (hx0 (no_right_ker_of_irreducible (by omega) hIrr x hx)).elim
-      · exact (hy0 (no_left_ker_of_irreducible (by omega) hIrr y hy)).elim
-      · exact hasWordExpansion_of_compressed_pred_one (by omega) S₀ hIrr V W hV hW hComp
-      · exact hasWordExpansion_of_equiv_skew (by omega) hP hQ hSk
+  rcases (by omega : d ≤ 1 ∨ 2 ≤ d) with hd1 | hd2
+  · exact hasWordExpansion_of_irreducible_finrank_le_four S₀ hIrr
+      (S₀.finrank_le.trans (by
+        rw [Module.finrank_matrix, Module.finrank_self, Fintype.card_fin]; nlinarith))
+  rcases nondecreasing_or_exists_compression S₀ (no_right_ker_of_irreducible hd2 hIrr)
+    (no_left_ker_of_irreducible hd2 hIrr) with h | ⟨V, W, hW, hWV, hV, hComp⟩
+  · exact hasWordExpansion_of_nondecreasing S₀ h
+  · exact hasWordExpansion_of_compressed_pred_one (by omega) S₀ hIrr V W (by omega) (by omega)
+      hComp
 
 /-- **Arbitrary-dimension word expansion for irreducible rank-`≤ 2` subspaces.** Every irreducible
 complex subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) whose elements all have rank at most `2` satisfies

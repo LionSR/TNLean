@@ -406,19 +406,9 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
   have hGmono (eta : ℝ) : G (eta - 3 * w) ≤ G eta :=
     Submodule.spectralSpanLE_mono_cutoff _ _ (by linarith only [hw])
   -- A family of matrix units serves whenever its cardinality fits.
-  have hshort (D : ℕ) (hD : 1 ≤ D) (hDlog : Real.log D ≤ 581 * (ell : ℝ) * S)
-      (hcard : q ^ (2 * (interval L p r).card) ≤ D ^ 2) :
-      ∃ (D B : ℕ) (W : Fin (D ^ 2) →
-          Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ),
-        1 ≤ D ∧ 1 ≤ B ∧ Real.log D ≤ 581 * (ell : ℝ) * S ∧
-        Real.log B ≤ 11 * (ell : ℝ) ^ 2 * (10 * Real.log ((L : ℝ) + 2) + 101 * S) * Real.log q ∧
-        (∀ i, IsOpenMPS (r - p) (q * q) B (intervalOperatorVector hpr hrL (W i))) ∧
-        ∀ eta ≤ etaMax, ∃ (Thi Tlo : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
-            (Delta : ℝ),
-          Tlo ≤ Thi ∧ Submodule.IsCloseTo (1 / 10000) (G eta) Thi ∧
-          Submodule.IsCloseTo (1 / 10000) Tlo (G (eta - 3 * w)) ∧
-          0 < Delta ∧ (D : ℝ) ^ 12 * Delta < 1 / 100000 ∧
-          IsViabilityImproving (interval L p r) W Thi Tlo Delta := by
+  by_cases hfit : ∃ D : ℕ, 1 ≤ D ∧ Real.log D ≤ 581 * (ell : ℝ) * S ∧
+      q ^ (2 * (interval L p r).card) ≤ D ^ 2
+  · obtain ⟨D, hD, hDlog, hcard⟩ := hfit
     obtain ⟨W, hWB, hWv⟩ := exists_matrixUnit_improving_family hpr hrL hcard
     obtain ⟨Delta, hDelta, -, hDD⟩ := exists_pos_contraction hD le_rfl (by norm_num)
     refine ⟨D, 1, W, hD, le_rfl, hDlog, ?_, hWB, fun eta _ ↦ ⟨G eta, G eta, Delta, le_rfl,
@@ -426,10 +416,10 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
       Submodule.isCloseTo_of_le (by norm_num) (hGmono eta), hDelta, hDD, hWv _ _ hDelta.le⟩⟩
     rw [Nat.cast_one, Real.log_one]
     positivity
-  rcases Nat.lt_or_ge 1 q with hq | hq
-  swap
-  · obtain rfl : q = 1 := le_antisymm hq hq1
-    exact hshort 1 le_rfl (by rw [Nat.cast_one, Real.log_one]; positivity) (by simp)
+  have hq : 1 < q := by
+    refine hq1.lt_of_ne fun h ↦ hfit ⟨1, le_rfl, ?_, by simp [← h]⟩
+    rw [Nat.cast_one, Real.log_one]
+    positivity
   obtain ⟨hell100, hDc2, -, -, hlogD2, -, -, hbond⟩ :=
     softLDTree_parameter_summary (L := L) hq hw hetaMax
   have hlogD : Real.log (((4 * ell ^ 2 + 1) * (q * ell ^ 2) ^
@@ -437,10 +427,9 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
     rw [Nat.cast_pow, Real.log_pow] at hlogD2
     push_cast at hlogD2 ⊢
     linarith only [hlogD2]
-  rcases Nat.lt_or_ge (4 * ell) (r - p) with hlong | hlen
-  swap
-  · exact hshort _ (one_le_two.trans hDc2) hlogD
-      (pow_two_mul_card_interval_le_softCount hq1 (by omega) hpr hrL hlen)
+  have hlong : 4 * ell < r - p := lt_of_not_ge fun hlen ↦
+    hfit ⟨_, one_le_two.trans hDc2, hlogD,
+      pow_two_mul_card_interval_le_softCount hq1 (by omega) hpr hrL hlen⟩
   obtain ⟨-, -, -, -, -, -, -, n, U, hn, hUB, hU⟩ :=
     exists_long_interval_fourthOrder_soft_ld_word_family q hq w hw etaMax hetaMax L p r hpr hrL
       hlong Φ h0 h1

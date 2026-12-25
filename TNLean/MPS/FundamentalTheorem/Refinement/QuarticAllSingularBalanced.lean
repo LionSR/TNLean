@@ -15,7 +15,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Rank-3 all-singular subspaces of `M_4(ℂ)` with 2D border column and row
 
 Handles the balanced rank-3 branch (`diag(1, 1, 1, 0) ∈ S`, `dim U = dim V = 2`) of the
-`M_4(ℂ)` all-singular classification feeding de las Cuevas--Cirac--Schuch--Pérez-García,
+`M_4(ℂ)` all-singular classification met in de las Cuevas--Cirac--Schuch--Pérez-García,
 arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
 1. `Matrix.isRowBorderedSkewThree_transpose_of_mul_left_right`: pullback of transposed
@@ -27,7 +27,7 @@ arXiv:1708.00029, Theorem 4.1, lines 715--818:
    satisfies `IsRowBorderedSkewThree S` or `IsRowBorderedSkewThree Sᵀ`.
 
 **Scope restriction (algebraic `M_4(ℂ)` classification):** Supplies the balanced rank-3
-classification branch on `M_4(ℂ)` feeding the unconditional `D = 4` root-rank proof; see
+classification branch on `M_4(ℂ)`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
