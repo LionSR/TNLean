@@ -17,6 +17,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Complex.ExponentialBounds
 import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 import QICLean.Analysis.Order.QuadraticScalarShift
+import TNLean.Algebra.SpectralGapWindow
 
 /-!
 # Step 3 affine filter-and-trim refinement and subpolynomial reference bounds for gapped chains
@@ -188,21 +189,6 @@ theorem exists_dg_isOpenMPS_reference_subspace_of_gap :
   exact ⟨hDref1, U, hdimU, hUG, hGU, fun v hv ↦
     (hUMPS v hv).mono (Nat.mul_le_mul_left (r ^ 2) hB_le)⟩
 
-/-- Halving the gap does not change the low spectral span of a gapped Hermitian matrix. -/
-private theorem spectralSpanLE_add_half_gap_eq {n : Type*} [Fintype n] [DecidableEq n]
-    {H : Matrix n n ℂ} (hH : H.IsHermitian) {mu γ : ℝ} (hγ : 0 < γ)
-    (hgap : ∀ z ∈ spectrum ℝ H, z = mu ∨ mu + γ ≤ z) :
-    Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (mu + γ / 2) =
-      Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu := by
-  apply le_antisymm
-  · refine Submodule.span_le.mpr ?_
-    rintro _ ⟨j, hj, rfl⟩
-    rcases hgap _ (hH.eigenvalues_mem_spectrum_real j) with heq | hge
-    · exact Submodule.subset_span ⟨j, heq.le, rfl⟩
-    · exact absurd (show hH.eigenvalues j ≤ mu + γ / 2 from hj)
-        (not_le.mpr (by linarith only [hge, hγ]))
-  · exact Submodule.spectralSpanLE_mono_cutoff _ _ (by linarith only [hγ])
-
 /-- A nearest-neighbour Hamiltonian with terms `0 ≤ hᵢ ≤ 1` has norm at most `L`. -/
 private theorem norm_bond_hamiltonian_le {L q : ℕ} (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) : ‖Φ.hamiltonian‖ ≤ (L : ℝ) := by
@@ -290,7 +276,8 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     rb hrb delta' A τ Dref1 xiR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hG_eq_half : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-      (minEigenvalue hRaw + γ / 2) = G := spectralSpanLE_add_half_gap_eq hRaw hγ hgap
+      (minEigenvalue hRaw + γ / 2) = G :=
+    Submodule.spectralSpanLE_add_eq_of_gap hRaw (by positivity) (half_lt_self hγ) hgap
   have hG_eq_zero : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
       (minEigenvalue hRaw + 0) = G := by rw [add_zero]
   have hd0 : 0 < delta' := lt_min (by norm_num) (by positivity)
