@@ -14,7 +14,8 @@ site-dependent local tensors, the matrix product is closed by boundary vectors.
     \lean{QuantumCircuit.productVector,
         MPSTensor.productSiteTensor}
     \leanok
-    \uses{def:mps_tensor}    For local vectors $\ket{\phi^s}=\sum_{i}a^{i,[s]}\ket{i}\in\C^d$,
+    \uses{def:mps_tensor}
+    For local vectors $\ket{\phi^s}=\sum_{i}a^{i,[s]}\ket{i}\in\C^d$,
     $s=1,\ldots,N$, the product vector is
     \begin{tnmath}
         \[ \ket{\psi} = \tn{ \phi^1 & \phi^2 & \cdots & \phi^N }. \]
@@ -49,7 +50,8 @@ site-dependent local tensors, the matrix product is closed by boundary vectors.
 \end{lemma}
 
 \begin{proof}
-    \leanok    Both are $v_L^{\mathsf T}A^{\sigma_1}\cdots A^{\sigma_N}v_R$.
+    \leanok
+    Both are $v_L^{\mathsf T}A^{\sigma_1}\cdots A^{\sigma_N}v_R$.
 \end{proof}
 
 \begin{lemma}[Product states are MPS with $D=1$]\label{thm:product_state_mps}
@@ -64,7 +66,8 @@ site-dependent local tensors, the matrix product is closed by boundary vectors.
 \end{lemma}
 
 \begin{proof}
-    \leanok    The matrices are $1\times1$.
+    \leanok
+    The matrices are $1\times1$.
 \end{proof}
 
 \begin{corollary}[Translation-invariant product states]\label{cor:product_state_ti}
@@ -81,7 +84,8 @@ site-dependent local tensors, the matrix product is closed by boundary vectors.
 
 \begin{proof}
     \leanok
-    \uses{thm:product_state_mps,lem:site_open_coeff_const}    The open-boundary statement is Lemma~\ref{thm:product_state_mps} with
+    \uses{thm:product_state_mps,lem:site_open_coeff_const}
+    The open-boundary statement is Lemma~\ref{thm:product_state_mps} with
     Lemma~\ref{lem:site_open_coeff_const}, and the trace of a $1\times1$ matrix is its entry.
 \end{proof}
 

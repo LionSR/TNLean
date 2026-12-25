@@ -18,14 +18,13 @@
     \leanok
     \uses{def:mpv}
     Let $A$ be a tensor with physical dimension $d$ and let $Y\in\MN{d}$. The
-    tensor $YA$ has the letters $(YA)^i=\sum_jY_{ij}A^j$:
+    tensor $YA$ is
     \begin{tnmath}
-        \[ \tn{ YA : mps, gray, up=i } = \tn{ Y : up=i \\ A } \]
+        \[ \tn{ YA : mps, gray, up=i } = \tn{ Y : up=i \\ A }. \]
     \end{tnmath}
     Two matrices
-    $Y,Z\in\MN{d}$ \emph{act in the same way on the first site} if
-    $Y_1V^{(N)}(A)=Z_1V^{(N)}(A)$ for every $N\geq1$
-    \cite[Appendix~C.3, lines~1835--1840]{Cirac2016MPDO_arXiv}:
+    $Y,Z\in\MN{d}$ \emph{act in the same way on the first site} if for every $N\geq1$
+    \cite[Appendix~C.3, lines~1835--1840]{Cirac2016MPDO_arXiv}
     \begin{tnmath}
         \[ \tn[trace]{ Y & & & \\ A & A & \cdots & A } = \tn[trace]{ Z & & & \\ A & A & \cdots & A } \]
     \end{tnmath}
@@ -41,7 +40,7 @@
     $D_j\geq1$, and no two of them are related by a gauge and a scalar. Put
     $c_j^{(N)}=\sum_q\mu_{j,q}^N$. Let $k\geq0$ and $C_j\in\MN{D_j}$. If
     \begin{tnmath}
-        \[ \sum_jc_j^{(k+n)}\tr(C_jA_j^w) = \sum_jc_j^{(k+n)}\;\tn[trace]{ C_j & A_j : up[heavy]=w } = 0 \]
+        \[ \sum_jc_j^{(k+n)}\;\tn[trace]{ C_j & A_j : up[heavy]=w } = 0 \]
     \end{tnmath}
     for every $n\geq1$ and every word $w$ of length $n$, then $C_j=0$ for
     every $j$.
@@ -70,11 +69,11 @@
     $D_j\geq1$ and no two of them are related by a gauge and a scalar. If
     $c\in\C^d$ satisfies
     \begin{tnmath}
-        \[ \sum_i c_i\tr(A^iA^w) = \tn[trace]{ c & \\ A & A : up[heavy]=w } = 0 \]
+        \[ \tn[trace]{ c & \\ A & A : up[heavy]=w } = 0 \]
     \end{tnmath}
     for every nonempty word $w$, then for every $j$
     \begin{tnmath}
-        \[ \sum_ic_iA_j^i = \tn{ c \\ A_j } = 0. \]
+        \[ \tn{ c \\ A_j } = 0. \]
     \end{tnmath}
     In particular, if $Y$ and $Z$ act in the same way on the first site of $A$,
     then for every $j$
@@ -106,8 +105,7 @@
     \uses{def:cpsv_canonical_form,def:first_site_insertion}
     Let $A$ be in canonical form. If $c\in\C^d$ satisfies
     $\sum_ic_i\tr(A^iA^w)=0$ for every nonempty word $w$, then
-    $\sum_ic_iA^i=0$. In particular, if $Y$ and $Z$ act in the same way on the
-    first site of $A$, then
+    $\sum_ic_iA^i=0$. In particular, for $Y,Z\in\MN{d}$,
     \begin{tnmath}
         \[ \tn[trace]{ Y & & \\ A & \cdots & A } = \tn[trace]{ Z & & \\ A & \cdots & A } \quad\text{for all } N\geq1
             \qquad\Longrightarrow\qquad \tn{ Y \\ A } = \tn{ Z \\ A } \]
@@ -133,23 +131,16 @@ For one block $A_k$ of the canonical form, the proof of Lemma~L in
 \cite[Appendix~C.3, lines~1848--1858]{Cirac2016MPDO_arXiv} uses the hypothesis
 in the form
 \begin{tnmath}
-    \[ \tr(WYA_k) = \tn[trace]{ & Y \\ W & A_k } = \tn[trace]{ & Z \\ W & A_k } = \tr(WZA_k) \]
+    \[ \tn[trace]{ & Y \\ W & A_k } = \tn[trace]{ & Z \\ W & A_k } \]
 \end{tnmath}
 for every $W$ in the span of the words of length $N$ of the canonical form.
 
 \section{First-site slices of a density operator}
 
-The horizontal operator $H^{(N)}(\widetilde M)$ is the cyclic word
+The horizontal operator~\cite[Proposition~4.13, lines~1876--1880]{Cirac2016MPDO_arXiv} is
 \begin{tnmath}
-    \[ H^{(N)}(\widetilde M) = \tr_{\mathrm v}(\widetilde M_1\cdots\widetilde M_N)
-        = \tn[trace]{ \widetilde M_1 : up=\sigma_1, down=\tau_1 & \widetilde M_2 : up=\sigma_2, down=\tau_2 & \cdots & \widetilde M_N : up=\sigma_N, down=\tau_N } \]
+    \[ H^{(N)}(\widetilde M) = \tn[trace]{ \widetilde M_1 : up=\sigma_1, down=\tau_1 & \widetilde M_2 : up=\sigma_2, down=\tau_2 & \cdots & \widetilde M_N : up=\sigma_N, down=\tau_N }. \]
 \end{tnmath}
-In this contraction from
-\cite[Proposition~4.13, lines~1876--1880]{Cirac2016MPDO_arXiv}, the virtual
-indices are contracted around the row while every ket and bra index remains
-external; reading each ket--bra pair as one doubled index identifies the
-entries of $H^{(N)}(\widetilde M)$ with the matrix product vector of the
-doubled-index tensor.
 
 \begin{lemma}[Operators as vectors of the doubled tensor]
     \label{lem:mpdo_three_first_site_contraction_coefficients}
@@ -167,8 +158,7 @@ doubled-index tensor.
 \end{lemma}
 
 \begin{proof}\leanok
-    Both sides are the trace of the word $M^{\sigma_1\tau_1}\cdots
-        M^{\sigma_N\tau_N}$.
+    Both are $\tr(M^{\sigma_1\tau_1}\cdots M^{\sigma_N\tau_N})$.
 \end{proof}
 
 \begin{definition}[One-site actions of a matrix on the vertically viewed tensor]
@@ -183,16 +173,12 @@ doubled-index tensor.
     operators $M_{ab}$ of Definition~\ref{def:vertical_tensor_mpdo}, indexed
     by the virtual indices, with matrix elements
     $(M_{ab})_{ij}=M^{ij}_{ab}$. A matrix $P\in \MN{d}$ then acts on the
-    tensor by $(PM)^{ij}=\sum_k P_{ik}\,M^{kj}$ and
-    $(MP)^{ij}=\sum_k P_{kj}\,M^{ik}$,
+    letters by the products $PM_{ab}$ and $M_{ab}P$,
     \begin{tnmath}
         \[ \tn{ PM : mpo, gray } = \tn{ P \\ M } \qquad\qquad \tn{ MP : mpo, gray } = \tn{ M \\ P } \]
     \end{tnmath}
     and on an $(N+1)$-site chain by the first-spin operator
-    $P\otimes\Id^{\otimes N}$. On the letters of the vertically viewed
-    tensor these actions are the left and right matrix products,
-    $(PM)_{ab}=PM_{ab}$ and $(MP)_{ab}=M_{ab}P$. The first-spin operators
-    compose site by site, $P_1Q_1=(PQ)_1$.
+    $P_1=P\otimes\Id^{\otimes N}$, with $P_1Q_1=(PQ)_1$.
 \end{definition}
 
 On a chain of $N+1$ sites these are the operators of
@@ -214,8 +200,7 @@ On a chain of $N+1$ sites these are the operators of
     \emph{first-site slice} $H_{\sigma\tau}\in\MN{d}$ of $H^{(N+1)}(M)$ is
     the matrix with the entries
     \begin{tnmath}
-        \[ (H_{\sigma\tau})_{ij} = H^{(N+1)}(M)_{(i,\sigma),(j,\tau)}
-            = \tn[trace]{ M : up=i, down=j & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N } \]
+        \[ (H_{\sigma\tau})_{ij} = \tn[trace]{ M : up=i, down=j & M : up=\sigma_1, down=\tau_1 & \cdots & M : up=\sigma_N, down=\tau_N }. \]
     \end{tnmath}
 \end{definition}
 
@@ -227,20 +212,18 @@ On a chain of $N+1$ sites these are the operators of
     \leanok
     \uses{def:first_site_slice,def:vertical_tensor_mpdo}
     One has
-    \begin{align}
+    \begin{align*}
         H_{\sigma\tau}
          & =\sum_{a,b}\bigl(M^{\sigma_1\tau_1}\cdots
         M^{\sigma_N\tau_N}\bigr)_{ba}\,\widetilde M_{ab}.
-        \label{eq:mpdo_slice_letters}
-    \end{align}
+    \end{align*}
     Hence a linear map on $\MN{d}$ is evaluated on $H_{\sigma\tau}$ letter by
     letter, and two linear maps which agree on the letters $\widetilde M_{ab}$
     agree on all slices.
 \end{lemma}
 
 \begin{proof}\leanok
-    Write the trace defining $H^{(N+1)}(M)$ in the bond indices of the first
-    site.
+    Here $a,b$ are the bond indices of the first site.
 \end{proof}
 
 \begin{lemma}[Lemma L for vertical letters]

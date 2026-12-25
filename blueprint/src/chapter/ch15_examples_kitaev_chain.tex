@@ -64,7 +64,8 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 \end{lemma}
 
 \begin{proof}
-    \leanok    Multiply the $2\times2$ matrices.
+    \leanok
+    Multiply the $2\times2$ matrices.
 \end{proof}
 
 \begin{lemma}[Products of the Kitaev-chain matrices]\label{lem:kitaev_eval_word}
@@ -76,7 +77,8 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 \end{lemma}
 
 \begin{proof}
-    \leanok    $A^0=\mathbb 1$ and $A^1=Y$.
+    \leanok
+    $A^0=\mathbb 1$ and $A^1=Y$.
 \end{proof}
 
 \begin{lemma}[Periodic amplitudes]\label{thm:kitaev_amplitudes}
@@ -122,7 +124,8 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 \end{corollary}
 
 \begin{proof}
-    \leanok    These are the cases of~(\ref{eq:kitaev_amplitudes_untwisted}) and~(\ref{eq:kitaev_amplitudes_twisted}).
+    \leanok
+    These are the cases of~(\ref{eq:kitaev_amplitudes_untwisted}) and~(\ref{eq:kitaev_amplitudes_twisted}).
 \end{proof}
 
 \begin{lemma}[Open-boundary closures]\label{lem:kitaev_open_boundary}
@@ -181,7 +184,8 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
         i\,a_+^{i_1}\cdots a_+^{i_N}
         -i\,a_-^{i_1}\cdots a_-^{i_N}.
         \label{eq:kitaev_sum_two_injective}
-    \end{align}    The ordinary contraction of the twisted state is a sum of two injective matrix
+    \end{align}
+    The ordinary contraction of the twisted state is a sum of two injective matrix
     product states~\cite[Section~III.A.4]{Cirac2021Matrix}.
 \end{lemma}
 
@@ -271,7 +275,8 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
 \end{lemma}
 
 \begin{proof}
-    \leanok    The entries of $\mc{P}$ are signs, so $\mc{P}^2=\Id$. Insert $\mc{P}\mc{P}$ between any two tensors and
+    \leanok
+    The entries of $\mc{P}$ are signs, so $\mc{P}^2=\Id$. Insert $\mc{P}\mc{P}$ between any two tensors and
     use~(\ref{eq:kitaev_parity_property}) at each of them. With $\mc{P}$ on the right, (\ref{eq:kitaev_parity_property}) is $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$.
 \end{proof}
 
@@ -316,7 +321,8 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
 
 \begin{proof}
     \leanok
-    \uses{lem:graded_mps_word_parity}    With $\mc{P}^2=\Id$ and $\mc{P}Y\mc{P}=-Y$,
+    \uses{lem:graded_mps_word_parity}
+    With $\mc{P}^2=\Id$ and $\mc{P}Y\mc{P}=-Y$,
     \begin{tnmath}
         \begin{align*}
             (-1)^{|w|}\,c_{\mathrm{even}}(w)
@@ -357,7 +363,8 @@ $\Z_2$-gradings~\cite[Section~II]{Bultinck2017FermionicMPS}.
 
 \begin{proof}
     \leanok
-    \uses{lem:graded_mps_word_parity, lem:graded_periodic_parity_eigenvalues}    $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ and $YA^i=A^iY$ move $A^i$ around the ring.
+    \uses{lem:graded_mps_word_parity, lem:graded_periodic_parity_eigenvalues}
+    $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ and $YA^i=A^iY$ move $A^i$ around the ring.
     If $|i|+|w|=0$, then $(-1)^{|i|}=(-1)^{|i||w|}$, and if $|i|+|w|=1$, then
     $(-1)^{|i||w|}=1$. In the other case of each formula both sides vanish by
     Lemma~\ref{lem:graded_periodic_parity_eigenvalues}: (\ref{eq:kitaev_even_translation}) for
@@ -788,7 +795,8 @@ $\Delta=2$~\cite[Eqs.~(4)--(16)]{Kitaev2001Majorana},
         MPSTensor.kitaevMajorana_mul_self,
         MPSTensor.kitaevMajorana_anticomm}
     \leanok
-    \uses{def:kitaev_jw_majorana}    For every $N\in\N$, the operators~(\ref{eq:kitaev_jw_majorana}) of
+    \uses{def:kitaev_jw_majorana}
+    For every $N\in\N$, the operators~(\ref{eq:kitaev_jw_majorana}) of
     Definition~\ref{def:kitaev_jw_majorana} are Hermitian ($\gamma_a^\dagger=\gamma_a$), square to
     the identity ($\gamma_a^2=\Id$), and obey the Clifford anticommutation
     relations

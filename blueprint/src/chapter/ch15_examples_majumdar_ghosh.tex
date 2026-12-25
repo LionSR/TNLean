@@ -39,7 +39,8 @@ $\ket{10}-\ket{01}$.
         B^0 & = E_{02}+E_{20},
             & B^1              & = E_{12}+E_{21}.
         \label{eq:mg_review_bond}
-    \end{align}    The review~\cite[Appendix~A, ``The Majumdar-Ghosh model'']{Cirac2021Matrix}
+    \end{align}
+    The review~\cite[Appendix~A, ``The Majumdar-Ghosh model'']{Cirac2021Matrix}
     prints the tensor
     $A=\bigl[\ket0{\bigl[(02|+(20|\bigr]}+\ket1{\bigl[(12|+(21|\bigr]}\bigr]\otimes Y$.
     Read directly, with $(ab|$ the bra $E_{ab}$ of the pair of virtual indices,
@@ -53,12 +54,14 @@ $\ket{10}-\ket{01}$.
     \label{thm:majumdar_ghosh_review_coeff}
     \lean{MPSTensor.majumdarGhoshReview_coeff}
     \leanok
-    \uses{def:majumdar_ghosh_review_tensor,def:eval_word}    For every word $w=i_1\cdots i_N$,
+    \uses{def:majumdar_ghosh_review_tensor,def:eval_word}
+    For every word $w=i_1\cdots i_N$,
     $\tr\bigl(\widetilde A^{w}\bigr)=\tr\bigl(B^{w}\bigr)\,\tr\bigl(Y^{|w|}\bigr)$.
 \end{lemma}
 
 \begin{proof}
-    \leanok    The two factors of the bond $\C^6\cong\C^3\otimes\C^2$ close into two rings:
+    \leanok
+    The two factors of the bond $\C^6\cong\C^3\otimes\C^2$ close into two rings:
     \begin{tnmath}
         \[ \tr\bigl(\widetilde A^{w}\bigr) = \tn[trace, up={i_1,i_N}]{ B & \cdots & B \\ Y : left, right & \cdots & Y : left, right }
             = \tn[trace, up={i_1,i_N}]{ B & \cdots & B }\;\; \tn[trace]{ Y & \cdots & Y }. \]
@@ -215,7 +218,8 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
 \end{lemma}
 
 \begin{proof}
-    \leanok    Each covering is a product of $N/2$ amplitudes, $Y_{ab}$ for $C$ and $Y_{ab}/\sqrt2$ for $A$.
+    \leanok
+    Each covering is a product of $N/2$ amplitudes, $Y_{ab}$ for $C$ and $Y_{ab}/\sqrt2$ for $A$.
 \end{proof}
 
 \begin{lemma}[The printed review tensor does not give the dimer superposition]%
@@ -262,7 +266,8 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
 \end{lemma}
 
 \begin{proof}
-    \leanok    $(A^0)^\dagger A^0=\diag(\tfrac12,1,0)$ and
+    \leanok
+    $(A^0)^\dagger A^0=\diag(\tfrac12,1,0)$ and
     $(A^1)^\dagger A^1=\diag(\tfrac12,0,1)$.
 \end{proof}
 
@@ -276,7 +281,8 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
 \end{lemma}
 
 \begin{proof}
-    \leanok    $A^0(A^0)^\dagger=\diag(1,0,\tfrac12)$ and $A^1(A^1)^\dagger=\diag(1,\tfrac12,0)$.
+    \leanok
+    $A^0(A^0)^\dagger=\diag(1,0,\tfrac12)$ and $A^1(A^1)^\dagger=\diag(1,\tfrac12,0)$.
 \end{proof}
 
 \begin{lemma}[Majumdar--Ghosh tensor is not injective]%
@@ -290,7 +296,8 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
 \end{lemma}
 
 \begin{proof}
-    \leanok    $A^0_{22}=A^1_{22}=0$, so $E_{22}$ is not in the span.
+    \leanok
+    $A^0_{22}=A^1_{22}=0$, so $E_{22}$ is not in the span.
 \end{proof}
 
 \begin{lemma}[Majumdar--Ghosh tensor is not normal]%
@@ -302,7 +309,8 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
 \end{lemma}
 
 \begin{proof}
-    \leanok    Each $A^i$ takes the level $0$ to the levels $1,2$ and these to the level $0$. A word $w$ of odd length thus has
+    \leanok
+    Each $A^i$ takes the level $0$ to the levels $1,2$ and these to the level $0$. A word $w$ of odd length thus has
     $(A^w)_{22}=0$, and one of even length has $(A^w)_{10}=0$. So $E_{22}$ or $E_{10}$ is not in the span.
 \end{proof}
 
@@ -383,7 +391,8 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
     \lean{MPSTensor.twistedMPV_window_mem_groundSpace,
         MPSTensor.twistedMPV_mem_chainGroundSpace}
     \leanok
-    \uses{def:chain_ground_space}    Let $G\in\MN{D}$ and $c\in\C$ satisfy $GA^i=c\,A^iG$ for every $i$. Then
+    \uses{def:chain_ground_space}
+    Let $G\in\MN{D}$ and $c\in\C$ satisfy $GA^i=c\,A^iG$ for every $i$. Then
     for $0<N$ and $L\le N$ the vector on $N$ sites
     \begin{tnmath}
         \[ \tn[trace]{ A & \cdots & A & G } \in \mathcal G_{N,L}(A). \]
@@ -391,11 +400,13 @@ The tensor used below has the distinguished level $0$ and the normalized singlet
 \end{lemma}
 
 \begin{proof}
-    \leanok    For the window that starts at site $i$, let $u$ be the first $i$ sites and $v$ the others. Turn the ring and
+    \leanok
+    For the window that starts at site $i$, let $u$ be the first $i$ sites and $v$ the others. Turn the ring and
     move $G$ through $u$:
     \begin{tnmath}
         \[ \tn[trace]{ A : up[heavy]=u & A : up[heavy]=v & G } = \tn[trace]{ A : up[heavy]=v & G & A : up[heavy]=u } = c^{i}\;\tn[trace]{ A : up[heavy]=v & A : up[heavy]=u & G }. \]
-    \end{tnmath}    Now the window comes first. Its boundary matrix is $c^i A^{\mathrm{out}}G$ with the product
+    \end{tnmath}
+    Now the window comes first. Its boundary matrix is $c^i A^{\mathrm{out}}G$ with the product
     $A^{\mathrm{out}}$ over the sites outside the window.
 \end{proof}
 
@@ -772,7 +783,8 @@ then cover an odd open chain or an even ring.
 \end{lemma}
 
 \begin{proof}
-    \leanok    The kernel is $\mathcal G_N(A_{\mathrm{MG}})$ by the intersection property for $R\ge 3$
+    \leanok
+    The kernel is $\mathcal G_N(A_{\mathrm{MG}})$ by the intersection property for $R\ge 3$
     (Lemma~\ref{lem:majumdar_ghosh_intersection}). Because $G A^a = -A^a G$, only
     the part of a boundary matrix $X\in\MN{3}$ with $GX=(-1)^NXG$ contributes to
     $\tr(X A^\sigma)$. These parts are spanned by $E_{00}$ and $E_{ab}$ for even $N$ and by
@@ -922,7 +934,8 @@ then cover an odd open chain or an even ring.
 \end{proposition}
 
 \begin{proof}
-    \leanok    For $n<2$ the increment projection vanishes. For $n=k+2$, the sites outside a chain of length $2k+6$
+    \leanok
+    For $n<2$ the increment projection vanishes. For $n=k+2$, the sites outside a chain of length $2k+6$
     are spectators, and the subspaces on this chain are the ground spaces of
     \begin{tnmath}
         \[ \tn{ | & | & \cdots & | & | & | & | & | \\ "$U$" : brace, above \on (1,1)..(6,1) \\ "$V$" : brace, below \on (5,1)..(8,1) }\,, \qquad W = \mathcal G_{2k+6}(A_{\mathrm{MG}}), \]
@@ -1039,7 +1052,8 @@ then cover an odd open chain or an even ring.
 \end{lemma}
 
 \begin{proof}
-    \leanok    Write $N=2r+4$, $U=\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ and $W=\ker H_{N,\mathrm{MG}}^{(3)}$, which
+    \leanok
+    Write $N=2r+4$, $U=\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ and $W=\ker H_{N,\mathrm{MG}}^{(3)}$, which
     is spanned by $P_s^{\mathrm{even}}$ and $P_s^{\mathrm{odd}}$ (Lemma~\ref{thm:majumdar_ghosh_ground_space}).
     By Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, a vector of $U$ is a multiple of $P_s^{\mathrm{even}}$ plus
     \begin{tnmath}

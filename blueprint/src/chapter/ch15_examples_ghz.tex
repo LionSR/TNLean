@@ -45,7 +45,8 @@ system it is represented with bond dimension $d$.
     state; for $N=0$ both are $d$.
 \end{lemma}
 
-\begin{proof}    \leanok
+\begin{proof}
+    \leanok
     Joined copy dots have the same index:
     \begin{tnmath}
         \[ \tn[trace]{ \bullet : left, right, up, down=none & \bullet : left, right, up, down=none & \cdots & \bullet : left, right, up, down=none } = \sum_{x=0}^{d-1}\ket{x,x,\ldots,x}. \]
@@ -68,7 +69,8 @@ system it is represented with bond dimension $d$.
 \end{lemma}
 
 \begin{proof}
-    \leanok    $A^iX(A^i)^\dagger=X_{ii}\ketbra{i}{i}$, and all four dots have the same index.
+    \leanok
+    $A^iX(A^i)^\dagger=X_{ii}\ketbra{i}{i}$, and all four dots have the same index.
 \end{proof}
 
 \begin{lemma}[GHZ tensor is not injective for $d\ge2$]\label{thm:ghz_d_not_injective}
@@ -98,10 +100,12 @@ system it is represented with bond dimension $d$.
 
 \begin{proof}
     \leanok
-    \uses{thm:ghz_d_mpv}    Let $U_\pi\ket{i}=\ket{\pi(i)}$. A permutation moves through a copy dot:
+    \uses{thm:ghz_d_mpv}
+    Let $U_\pi\ket{i}=\ket{\pi(i)}$. A permutation moves through a copy dot:
     \begin{tnmath}
         \[ \tn{ & U_\pi : up=i & \\ - & \bullet : up, down=none & - } = \tn{ U_\pi^{-1} : matrix, red & \bullet : up=i, down=none & U_\pi : matrix, red }. \]
-    \end{tnmath}    The matrices cancel around the ring.
+    \end{tnmath}
+    The matrices cancel around the ring.
 \end{proof}
 
 The rest of this section is about two levels.
@@ -130,7 +134,8 @@ The rest of this section is about two levels.
 \begin{lemma}[The two-level case]\label{lem:ghz_tensor_d_two}
     \lean{MPSTensor.ghzTensorD_two}
     \leanok
-    \uses{def:ghz_tensor_d,def:ghz_tensor}    At $d=2$, the $d$-level GHZ tensor is the two-level GHZ tensor of
+    \uses{def:ghz_tensor_d,def:ghz_tensor}
+    At $d=2$, the $d$-level GHZ tensor is the two-level GHZ tensor of
     Definition~\ref{def:ghz_tensor}.
 \end{lemma}
 
@@ -169,7 +174,8 @@ The rest of this section is about two levels.
 \end{lemma}
 
 \begin{proof}
-    \leanok    It extracts the diagonal, $\E_A(X)_{ij} = \delta_{ij} X_{ij}$.
+    \leanok
+    It extracts the diagonal, $\E_A(X)_{ij} = \delta_{ij} X_{ij}$.
 \end{proof}
 
 \begin{lemma}[GHZ tensor is a renormalization fixed point]\label{thm:ghz_is_rfp}
@@ -181,7 +187,8 @@ The rest of this section is about two levels.
 
 \begin{proof}
     \leanok
-    \uses{thm:ghz_transfer_idempotent}    The condition is $\E_A^2=\E_A$, Lemma~\ref{thm:ghz_transfer_idempotent}.
+    \uses{thm:ghz_transfer_idempotent}
+    The condition is $\E_A^2=\E_A$, Lemma~\ref{thm:ghz_transfer_idempotent}.
 \end{proof}
 
 \begin{lemma}[GHZ tensor is not injective]\label{thm:ghz_not_injective}
@@ -194,7 +201,8 @@ The rest of this section is about two levels.
 \end{lemma}
 
 \begin{proof}
-    \leanok    $A^0=\ketbra00$ and $A^1=\ketbra11$ span the diagonal matrices.
+    \leanok
+    $A^0=\ketbra00$ and $A^1=\ketbra11$ span the diagonal matrices.
 \end{proof}
 
 \begin{lemma}[$\Z_2$ on-site symmetry of the GHZ tensor]\label{thm:ghz_z2_symmetric}
@@ -207,7 +215,8 @@ The rest of this section is about two levels.
 \end{lemma}
 
 \begin{proof}
-    \leanok    For $g = \sigma_x$ the two matrices are exchanged, $\widetilde A_g^i = A^{1-i}$, which is a gauge transformation:
+    \leanok
+    For $g = \sigma_x$ the two matrices are exchanged, $\widetilde A_g^i = A^{1-i}$, which is a gauge transformation:
     \begin{tnmath}
         \[ \tn{ & \sigma_x : gate, yellow, up & \\ - & \bullet : up, down=none & - } = \tn{ \sigma_x & \bullet : up, down=none & \sigma_x }. \]
     \end{tnmath}
@@ -235,7 +244,8 @@ The rest of this section is about two levels.
 \end{lemma}
 
 \begin{proof}
-    \leanok    A diagonal matrix may stand on any leg of a copy dot:
+    \leanok
+    A diagonal matrix may stand on any leg of a copy dot:
     \begin{tnmath}
         \[ \tn{ \sigma_z & \bullet : up, down=none & - } = \tn{ - & \bullet : up, down=none & \sigma_z }. \]
     \end{tnmath}
@@ -250,7 +260,8 @@ The rest of this section is about two levels.
 \end{lemma}
 
 \begin{proof}
-    \leanok    $\E_A$ extracts the diagonal, and $\sigma_z$ is diagonal.
+    \leanok
+    $\E_A$ extracts the diagonal, and $\sigma_z$ is diagonal.
 \end{proof}
 
 \begin{remark}    The transfer map of a primitive (injective) tensor has a one-dimensional space of fixed points. The second fixed
@@ -266,7 +277,8 @@ The rest of this section is about two levels.
 
 \begin{proof}
     \leanok
-    \uses{thm:isTransferIdempotent_isVirtualCID,thm:ghz_is_rfp}    The transfer map is idempotent (Lemma~\ref{thm:ghz_is_rfp}), and this suffices
+    \uses{thm:isTransferIdempotent_isVirtualCID,thm:ghz_is_rfp}
+    The transfer map is idempotent (Lemma~\ref{thm:ghz_is_rfp}), and this suffices
     (Lemma~\ref{thm:isTransferIdempotent_isVirtualCID}).
 \end{proof}
 
@@ -304,7 +316,8 @@ GHZ state to arbitrary groups.
     idempotent and therefore has $1$ as its only nonzero eigenvalue.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{thm:transfer_idempotent_eigenvalue_eq_one}
     The term $A^{ij}X(A^{ij})^\dagger$ has entries
     $|G|^{-2}X_{\alpha i^{-1}j,\beta i^{-1}j}$; summing over $j$ and then $i$
@@ -327,7 +340,8 @@ GHZ state to arbitrary groups.
     its invariant subspace, so the tensor is $G$-injective.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     The condition $\beta=\alpha i^{-1}j$ is unchanged by
     $(\alpha,\beta)\mapsto(h\alpha,h\beta)$. An invariant vector satisfies
     $x_{\alpha\beta}=x_{1,\alpha^{-1}\beta}$, and the component of
@@ -348,7 +362,8 @@ GHZ state to arbitrary groups.
     under the regular representation.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     $(gi)^{-1}(gj)=i^{-1}j$.
 \end{proof}
 
@@ -368,7 +383,8 @@ GHZ state to arbitrary groups.
     two-level GHZ tensor blocked over two sites.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     The transformed tensor at $(a,b)$ is
     $\tfrac14\sum_{ij}(-1)^{ai+bj}\sigma_x^{i+j}$, and conjugation by $H$ turns
     $\sigma_x$ into $\sigma_z$, giving
