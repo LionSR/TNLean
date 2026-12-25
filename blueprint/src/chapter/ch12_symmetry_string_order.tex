@@ -691,15 +691,14 @@ virtual-boundary nondecay and virtual local covariance.
     By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer}, the twisted transfer
     map is the mixed transfer operator $F_{A,B_u}$.
     Because $B_u$ is obtained from $A$ by unitary mixing of the Kraus operators,
-    the transfer maps of $A$ and $B_u$ coincide, so the two adjoint channels
-    share a common positive definite fixed point.
-    Gauging both families by that fixed point puts them in a common
-    trace-preserving gauge.
-    In that gauge, (\ref{eq:symmetry_twisted_eigen_mod_one}) becomes a
-    modulus-one peripheral eigenvalue for an irreducible mixed transfer
-    operator, so Lemma~\ref{thm:modulus_one_gauge_irr_tp} yields
-    gauge-phase equivalence.
-    Undoing the common trace-preserving gauge gives the claim for $A$ and $B_u$.
+    the transfer maps of $A$ and $B_u$ coincide, so the adjoint families
+    $(A^i)^\dagger$ and $(B_u^i)^\dagger$ are both irreducible and
+    trace-preserving.
+    Their mixed transfer map $Y\mapsto\sum_i(B_u^i)^\dagger YA^i$ is the transpose
+    of $\E_u$ for the pairing $\operatorname{tr}(YX)$, so $\lambda$ is also an
+    eigenvalue of it. Lemma~\ref{thm:modulus_one_gauge_irr_tp} yields
+    gauge-phase equivalence of the adjoint families, and taking adjoints gives
+    the claim for $A$ and $B_u$.
 \end{proof}
 
 \begin{lemma}[Virtual-boundary nondecay gives companion gauge-phase equivalence]%

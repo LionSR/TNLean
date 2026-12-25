@@ -27,25 +27,26 @@ channel, whose fixed space is multidimensional.
 
 \begin{lemma}[Irreducible twisted-transfer reduction]
     \label{lem:irreducible_twisted_transfer_reduction}
-    \lean{MPSTensor.twistedTPGaugeSetup_of_irreducible,
-        MPSTensor.twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible,
+    \lean{MPSTensor.twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible,
         MPSTensor.virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible,
         MPSTensor.boundaryState_invariant_of_virtualUnitary_of_irreducible}
     \leanok
     \uses{def:twisted_transfer_map,def:local_symmetry}
     Let $A$ be unital and irreducible, and let $u$ be a physical unitary.
-    Extending the earlier injective interfaces, a common positive gauge puts
-    $A$ and its unitary-mixed companion in trace-preserving form.  Any
-    modulus-one eigenvalue of $\E_u$ induces a gauge-phase equivalence whose gauge matrix normalizes to a
+    Any modulus-one eigenvalue of $\E_u$ induces a gauge-phase equivalence
+    between $A$ and its unitary-mixed companion, whose gauge matrix normalizes to a
     unitary $V$ satisfying $V^\dagger\Lambda V=\Lambda$ for a faithful
     normalized stationary dual density $\Lambda$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:unital_irreducible_unitary_gauge}
-    The faithful stationary dual matrix yields a common positive similarity
-    putting both families in trace-preserving form. The equality relations
-    of the mixed transfer bound give the virtual intertwiner. In the unital gauge
+    The companion $B$ has the same transfer map as $A$, so the adjoint families
+    $(A^i)^\dagger$ and $(B^i)^\dagger$ are both irreducible and trace-preserving.
+    Their mixed transfer map
+    $Y\mapsto\sum_i(B^i)^\dagger YA^i$ is the transpose of $\E_u$ for the pairing
+    $\operatorname{tr}(YX)$ and has the same eigenvalues. The equality relations
+    of the mixed transfer bound therefore give the virtual intertwiner. In the unital gauge
     Lemma~\ref{lem:unital_irreducible_unitary_gauge} makes the intertwiner
     unitary up to a scalar. Conjugation by it preserves the stationary
     dual density by uniqueness and trace normalization.
