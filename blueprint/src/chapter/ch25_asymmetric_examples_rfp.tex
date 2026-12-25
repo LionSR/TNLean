@@ -10,32 +10,13 @@ directions~\cite[Definition~4.1, Example~4.12, Proposition~4.13,
 the products of the vertical components of such a tensor through
 structure coefficients, and the question left open after its
 Theorem~4.14 is whether these coefficients can depend on the length of
-the chain. The mixed Bell-bond tensor, the flagged tensor, the one-label
-tensor, and the dimer twist below address that question. They are not taken
-from the literature; only the flag factor of the flagged tensor is, namely the
-normalized tensor of \cite[Example~4.12]{Cirac2016MPDO_arXiv}. The first two are mixed states built
-from Bell bonds: in the first, incoming bonds carry
-the mixed state $\beta_R=(25/32)P_++(7/32)P_-$; in the second, each site also
-carries a flag qubit $\ket{f}$ ($f\in\{0,1\}$), with a controlled flip coupling
-the Bell sectors to an even-parity flag state. The vertical components
-of these two tensors yield the one-label tensor and the dimer twist, whose
-structure coefficients are computed explicitly by the multi-block compression
-theorem. These results establish tensor decompositions and periodic trace
-identities for the examples, not a classification of length-dependent fixed
-points.
-
-The density formulas are~(\ref{eq:asymex_R_density}) and
-(\ref{eq:asymex_T_density}). The channel equations, including
-arbitrary boundary matrices, are proved in
-Lemmas~\ref{thm:mpdo_bnt_label_rescaling_stable_is_rfp_via_ts}
-and~\ref{thm:mpdo_twisted_dimer_is_rfp_via_ts}; their necessary physical-trace
-identity is Theorem~\ref{thm:rfp_via_ts_physical_trace_idempotent}. The one-label
-and dimer word-span certificates are
-Lemmas~\ref{thm:asymex_one_label_normal} and~\ref{thm:asymex_dimer_normal},
-with compression and trace identities in
-Lemmas~\ref{thm:asymex_one_label_compression},
-\ref{thm:asymex_one_label_trace}, \ref{thm:asymex_dimer_compression},
-and~\ref{thm:asymex_dimer_trace}.
+the chain. Two examples address it: a tensor $R$ whose bonds carry a mixture
+of two Bell states, and a tensor $T$ in which each site carries in addition a
+flag qubit, flipped by one of the two Bell states. Only the flag factor of $T$
+is taken from the literature, namely the
+normalized tensor of \cite[Example~4.12]{Cirac2016MPDO_arXiv}. The
+multi-block compression theorem gives the structure coefficients of their
+vertical components.
 
 Write $E_{ij}=\ketbra{i}{j}$ and
 $\ket{\Phi_\pm}=(\ket{00}\pm\ket{11})/\sqrt2$, with
@@ -52,11 +33,9 @@ For an MPO tensor $M^{ij}\in\MN{D}$, its periodic physical operator is
     \tndeclare{Z}{gate}
 \end{tntensors}
 \begin{tnmath}
-    \[ \rho^{(N)}(M) = \sum_{\boldsymbol i,\boldsymbol j} \tr(M^{i_0j_0}\cdots M^{i_{N-1}j_{N-1}}) \ketbra{\boldsymbol i}{\boldsymbol j}
-        = \tn[trace]{ M : up=i_0, down=j_0 & M : up=i_1, down=j_1 & \cdots & M : up=i_{N-1}, down=j_{N-1} } \]
+    \[ \rho^{(N)}(M) = \tn[trace]{ M : up=i_0, down=j_0 & M : up=i_1, down=j_1 & \cdots & M : up=i_{N-1}, down=j_{N-1} } \]
 \end{tnmath}
-An MPDO requires positivity for every $N>0$; trace-one normalization is a
-separate condition. Throughout the physical state formulas below, $N>0$
+An MPDO requires positivity for every $N>0$, not trace one. Below $N>0$
 and site indices are cyclic.
 
 \subsection{Independent mixed Bell bonds}
@@ -64,7 +43,11 @@ and site indices are cyclic.
 The local physical space is
 $\mathcal H_R=\C^2_L\otimes\C^2_R$, with basis index $2l+r$.
 On the incoming bond $(R_{n-1},L_n)$, put
-$\beta_R=(25/32)P_++(7/32)P_-$.
+$\beta_R=(25/32)P_++(7/32)P_-$, that is,
+\[
+    \beta_R=\sum_{u,v}h_{uv}\ketbra{uu}{vv},\qquad
+    h=\begin{pmatrix}1/2&9/32\\9/32&1/2\end{pmatrix}.
+\]
 Let $Q_N$ regroup sites into incoming bonds:
 \[
     Q_N\bigotimes_{n=0}^{N-1}\ket{l_n,r_n}
@@ -87,53 +70,25 @@ An MPO representation uses four real matrices:
 \end{align}
 The auxiliary indices $a,b\in\{0,1,2,3\}$ label these matrices; their
 ordering is not the physical pair ordering $2l+r$. Define
-\begin{align}
-    R^{(l,r),(l',r')}_{ab}
-     & =\frac{25}{32}A^a_{ll'}A^b_{rr'}.
-    \label{eq:asymex_R_tensor}
-\end{align}
 \begin{tnmath}
-    \[ \tn{ R : left=a, right=b, up={l,r}, down={l',r'} }
-        = \frac{25}{32}\; \tn{ A : left=a, right=none, up=l, down=l' & A : left=none, right=b, up=r, down=r' } \]
+    \begin{equation}
+        \tn{ R : left=a, right=b, up={l,r}, down={l',r'} }
+        = \frac{25}{32}\; \tn{ A : left=a, right=none, up=l, down=l' & A : left=none, right=b, up=r, down=r' }\,.
+        \label{eq:asymex_R_tensor}
+    \end{equation}
 \end{tnmath}
-To contract this tensor, introduce
-$w=\left(\begin{smallmatrix}16/25&9/25\\9/25&16/25\end{smallmatrix}\right)$.
-The matrix-unit entries give
-\begin{tnmath}
-    \[ \sum_a A^a_{uv}A^a_{xy} = \tn{ A : left=none, up=u, down=v & A : right=none, up=x, down=y } = \delta_{ux}\delta_{vy}w_{uv}. \]
-\end{tnmath}
-For physical strings $p_n=(l_n,r_n)$ and $q_n=(l'_n,r'_n)$, the auxiliary
-trace pairs the right half of site $n-1$ with the left half of site $n$.
-Consequently,
-\begin{align}
-    \rho^{(N)}(R)_{p,q}
-     & =\left(\frac{25}{32}\right)^N
-    \prod_{n=0}^{N-1}
-    \delta_{r_{n-1},l_n}\delta_{r'_{n-1},l'_n}w_{l_nl'_n}.
-    \label{eq:asymex_R_entries}
-\end{align}
-This also gives a support-isometry description. Define
-$B_N\ket{a_0,\ldots,a_{N-1}}=\bigotimes_n\ket{a_n,a_{n+1}}$.
-Distinct bit strings have distinct images, so $B_N^\dagger B_N=\Id$.
-Set $h=(25/32)w=
-    \left(\begin{smallmatrix}1/2&9/32\\9/32&1/2\end{smallmatrix}\right)$.
-Formula~(\ref{eq:asymex_R_entries}) becomes
-\[
-    \rho^{(N)}(R) =B_Nh^{\otimes N}B_N^\dagger.
-\]
-The eigenvectors of $h$ are $(1,\pm1)/\sqrt2$, with eigenvalues $25/32$
-and $7/32$. For $J\ket a=\ket{a,a}$, one has
-$JhJ^\dagger=\beta_R$ and $Q_NB_N=J^{\otimes N}$. Hence
-\begin{align}
-    Q_N\rho^{(N)}(R)Q_N^\dagger & =\beta_R^{\otimes N}.
-    \label{eq:asymex_R_density}
-\end{align}
-On every bond the two matrices $A$ of neighboring sites are the Bell mixture:
+Since $\sum_aA^a_{uv}A^a_{xy}$ is $\delta_{ux}\delta_{vy}$ times $16/25$ for
+$u=v$ and $9/25$ for $u\neq v$, the two matrices $A$ on a bond are the Bell mixture:
 \begin{tnmath}
     \[ \frac{25}{32}\; \tn{ A : left=none, up=r_{n-1}, down=r'_{n-1} & A : right=none, up=l_n, down=l'_n }
         = \tn{ \beta_R : up_1=r_{n-1}, up_2=l_n, down_1=r'_{n-1}, down_2=l'_n & } \]
 \end{tnmath}
-This proves positivity, trace one, and rank $2^N$ directly. At $N=1$ the
+Closing the ring therefore gives
+\begin{align}
+    Q_N\rho^{(N)}(R)Q_N^\dagger & =\beta_R^{\otimes N},
+    \label{eq:asymex_R_density}
+\end{align}
+which is positive, of trace one and of rank $2^N$. At $N=1$ the
 bond closes within the site, giving $\rho^{(1)}(R)=\beta_R$. At $N\ge2$
 the two qubits at a site belong to distinct independent bonds. Since both
 one-qubit marginals of $\beta_R$ are $\Id_2/2$, the one-site marginal is
@@ -162,9 +117,8 @@ $X_F=E_{01}+E_{10}$ on the flag, define
     V =(\Id_4-P_-)\otimes\Id_2+P_-\otimes X_F.
 \]
 This gate fixes the flag outside the minus Bell sector and flips it
-inside that sector. Orthogonality of $P_-$ and $\Id_4-P_-$ gives
-$V^\dagger=V$ and $V^2=\Id_8$, including on the complement of the two
-Bell vectors. Let $\widetilde Q_N$ regroup sites into incoming cells by
+inside that sector, and
+$V^\dagger=V$, $V^2=\Id_8$. Let $\widetilde Q_N$ regroup sites into incoming cells by
 $\bigotimes_n\ket{l_n,r_n,f_n}\mapsto
     \bigotimes_n\ket{(r_{n-1},l_n),f_n}$.
 The physical state is obtained by applying $V$ on each cell to
@@ -217,48 +171,31 @@ Example~4.12 of Ref.~\cite{Cirac2016MPDO_arXiv}, which is an MPDO and satisfies
 the channel fixed-point equations defined below. The factor $1/2$ in every
 local tensor is absent from the unnormalized tensor printed in the example.
 
-The factorization~(\ref{eq:asymex_T_density}) is an identity of closed
-operators, not an on-site tensor equivalence or an auxiliary gauge
-equivalence. The positive-length restriction matters for both models:
-at length zero the auxiliary trace gives $\rho^{(0)}(R)=4$ and
-$\rho^{(0)}(T)=8$, whereas the corresponding empty factor expressions
-give $1$ and $2$.
 
 \subsection{Trace-preserving fixed-point maps}
 
-For a tensor $M$ and an auxiliary boundary matrix $X$, define the
-one-site and two-site physical closures by
+For a tensor $M$ and an auxiliary boundary matrix $X$, the
+one-site and two-site physical closures are
 \begin{tnmath}
-    \begin{align*}
-        M_1(X) &= \sum_{i,j}\tr(M^{ij}X)E_{ij} = \tn[trace]{ M & X } \\
-        M_2(X) &= \sum_{i,j,k,l}\tr(M^{ij}M^{kl}X)E_{ij}\otimes E_{kl} = \tn[trace]{ M & M & X }
-    \end{align*}
+    \[ M_1(X) = \tn[trace]{ M & X } \qquad\qquad M_2(X) = \tn[trace]{ M & M & X } \]
 \end{tnmath}
 The channel fixed-point condition of
 \cite[Definition~4.1]{Cirac2016MPDO_arXiv} requires trace-preserving
 completely positive maps, abbreviated tpCPMs, $\mathcal S$ and
 $\mathcal T$ such that, for every $X$,
-\begin{align}
-    \mathcal S(M_2(X)) & =M_1(X), \nonumber \\
-    \mathcal T(M_1(X)) & =M_2(X).
-    \label{eq:asymex_channel_equations}
-\end{align}
 \begin{tnmath}
-    \[ \diagram{ \tn[trace]{ M & M & X } & \tn[trace]{ M & X } \\ \mathcal S \wire (1,1), (2,1) \\ \mathcal T \wire (2,1), (1,1) } \]
+    \begin{equation}
+        \diagram{ \tn[trace]{ M & M & X } & \tn[trace]{ M & X } \\ \mathcal S \wire (1,1), (2,1) \\ \mathcal T \wire (2,1), (1,1) }
+        \label{eq:asymex_channel_equations}
+    \end{equation}
 \end{tnmath}
-The symbol $T$ denotes the physical dimer tensor, whereas $\mathcal T$
-denotes a refinement channel. Closed density factorizations alone do
-not establish these equations for arbitrary boundary matrices.
+The channel $\mathcal T$ is not the tensor $T$.
 
 Both $R$ and $T$ satisfy~(\ref{eq:asymex_channel_equations}) with tpCPMs on the
 full physical matrix spaces, by
 Lemmas~\ref{thm:mpdo_bnt_label_rescaling_stable_is_rfp_via_ts}
 and~\ref{thm:mpdo_twisted_dimer_is_rfp_via_ts}. For $R$, contraction
 of~(\ref{eq:asymex_R_tensor}) gives, for every boundary matrix $X$,
-\[
-    R_2(X)_{(l,b),(c,r);(l',b'),(c',r')}
-        =\delta_{bc}\delta_{b'c'}h_{bb'}R_1(X)_{(l,r),(l',r')}.
-\]
 \begin{tnmath}
     \begin{align*}
         R_2(X) = \tn[trace]{ R & R & X }
@@ -272,7 +209,7 @@ its Kraus operators are
 \begin{tnmath}
     \[ K_s = \sqrt{p_s}\; \tn{ | & \Phi_s & & | }\,. \]
 \end{tnmath}
-Coarse-graining traces out the inner bond, since $\tr h=1$. For $T$,
+Coarse-graining traces out the inner bond, since $\tr\beta_R=1$. For $T$,
 refinement inserts a bond in the state $\sigma$ together with a uniform flag
 $g$, replaces the flag $f$ of the site by the pair $(f+g,g)$ modulo two on the
 two resulting sites, and applies the gate $V$ to the inserted cell.
@@ -281,13 +218,11 @@ $(f_1+f_2,f_2)$, and traces out the inserted bond and the second flag. The
 regrouping is needed because the flag of $T$ is the total parity.
 
 By Theorem~\ref{thm:rfp_via_ts_physical_trace_idempotent}, a tensor $M$
-satisfying~(\ref{eq:asymex_channel_equations}) has $F_M^2=F_M$, where
-$F_M=\sum_iM^{ii}$:
+satisfying~(\ref{eq:asymex_channel_equations}) has $F_M^2=F_M$ for the
+physical trace $F_M=\sum_iM^{ii}$:
 \begin{tnmath}
     \[ \tn{ M : trace & M : trace } = \tn{ M : trace } \]
 \end{tnmath}
-This is a statement about the physical-trace transfer matrix $F_M$,
-not the doubled-index completely positive transfer map.
 For $R$, the identity also follows directly from
 $F_R=(25/32)tt^{\mathsf T}$, where
 $t=(4/5,4/5,0,0)^{\mathsf T}$ and $t^{\mathsf T}t=32/25$.
@@ -302,52 +237,43 @@ $t=(4/5,4/5,0,0)^{\mathsf T}$ and $t^{\mathsf T}t=32/25$.
 \end{tntensors}
 Rotation exchanges the physical and auxiliary pairs:
 \begin{tnmath}
-    \[ \mathcal V(M)^{ab}_{ij} = \tn{ \mathcal V(M) : mpo, up=a, down=b, left=i, right=j }
-        = \tn{ M : left=a, right=b, up=i, down=j } = M^{ij}_{ab} \]
+    \[ \tn{ \mathcal V(M) : mpo, up=a, down=b, left=i, right=j }
+        = \tn{ M : left=a, right=b, up=i, down=j } \]
 \end{tnmath}
 For a vertical component $K$, its periodic operator at length $L>0$ is
 \begin{tnmath}
-    \[ O_L(K) = \sum_{\boldsymbol a,\boldsymbol b} \tr(K^{a_0b_0}\cdots K^{a_{L-1}b_{L-1}}) \ketbra{\boldsymbol a}{\boldsymbol b}
-        = \tn[trace]{ K : up=a_0, down=b_0 & \cdots & K : up=a_{L-1}, down=b_{L-1} } \]
+    \[ O_L(K) = \tn[trace]{ K : up=a_0, down=b_0 & \cdots & K : up=a_{L-1}, down=b_{L-1} } \]
 \end{tnmath}
 It acts on strings of the original auxiliary indices, rather than on
 the original physical chain.
 
 For $R$, the normalized vertical component is
-$K^{ab}=A^a\otimes A^b$,
 \begin{tnmath}
     \[ \tn{ K : up=a, down=b } = \tn{ A : up=a \\ A : down=b } \]
 \end{tnmath}
-so $\mathcal V(R)=(25/32)K$. This rotation and scalar factor are essential:
-$K$ is not the physical tensor $R$. If its indices $a,b$ are instead
-treated as physical indices, then
+so $\mathcal V(R)=(25/32)K$. The tensor $K$ itself, read with $a,b$ as
+physical indices, is not a fixed point: its physical trace is
 \begin{tnmath}
-    \[ F_K = \sum_aA^a\otimes A^a = \tn{ A \\ A }
+    \[ F_K = \tn{ A \\ A }
         = \frac1{25}\begin{pmatrix} 16 & 0 & 0 & 9 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 9 & 0 & 0 & 16 \end{pmatrix}. \]
 \end{tnmath}
-Its $(00,00)$ entry satisfies
-$(F_K^2-F_K)_{00,00}=(337-400)/625=-63/625$.
-Theorem~\ref{thm:rfp_via_ts_physical_trace_idempotent} therefore excludes the
-channel fixed-point property for $K$ in this physical reading.
+and $(F_K^2-F_K)_{00,00}=(337-400)/625=-63/625$, against
+Theorem~\ref{thm:rfp_via_ts_physical_trace_idempotent}.
 
-Writing $\ket{\psi_L}=\sum_{\boldsymbol a}
-    \tr(A^{a_0}\cdots A^{a_{L-1}})\ket{\boldsymbol a}$ gives
-$O_L(K)=\ketbra{\psi_L}{\psi_L}$:
+The operator $O_L(K)$ has rank one:
 \begin{tnmath}
-    \[ \tn[trace]{ K & \cdots & K } = \tn[trace]{ A : up & \cdots & A : up \\ A : down & \cdots & A : down } \]
+    \[ O_L(K) = \tn[trace]{ K & \cdots & K } = \tn[trace]{ A : up & \cdots & A : up \\ A : down & \cdots & A : down } \]
 \end{tnmath}
-A nonzero cyclic product of the matrix-unit letters specifies a cyclic
-bit path, and its squared amplitude is the product of the corresponding
-entries of $w$. Thus $\braket{\psi_L}{\psi_L}=\tr(w^L)$, and
+The squared norm of the vector is $\tr(F_K^L)$, so
 \begin{tnmath}
     \[ O_L(K)^2 = \tn[trace]{ A : up & \cdots & A : up \\ A & \cdots & A \\ A & \cdots & A \\ A : down & \cdots & A : down }
-        = \tr(w^L)O_L(K) = \left(1+\left(\frac7{25}\right)^L\right)O_L(K). \]
+        = \tr(F_K^L)\,O_L(K) = \left(1+\left(\frac7{25}\right)^L\right)O_L(K). \]
 \end{tnmath}
 The eigenvalue $7/25$ controls vertical multiplication; it is not the
 physical Bell probability $7/32$.
 
-For $T$, restrict the physical ket and bra flags to the same value $f$.
-The unnormalized vertical component $D_f$ is defined by
+For $T$, the unnormalized vertical component $D_f$ has both physical flags
+equal to $f$:
 \begin{align}
     (D_f^{ab})_{(l,r),(l',r')}
      & =T^{(l,r,f),(l',r',f)}_{ab}.
@@ -361,9 +287,6 @@ For $a=(p,p',k)$ and $b=(q,q',k')$, its normalized letter is
     \widehat K_f^{ab} =\frac{\delta_{kk'}C_k(p,p')\tau_k(f)}{2\nu}
     (E_{pp'}\otimes E_{qq'}).
 \]
-The nonzero coefficient magnitudes of $D_f$ are $1/4,3/16$,
-whereas those of $\widehat K_f$ are $2/5,3/10$.
-Neither component is the physical tensor $T$.
 
 For an MPDO in CPSV canonical form, the fixed-point characterization
 requires a vertical canonical decomposition with a basis of normal tensors
@@ -372,14 +295,12 @@ positive diagonal matrices $\chi_{\alpha,\beta,\gamma}$.
 Set $m_\alpha=\tr\mu_\alpha$ and
 $c_{\alpha,\beta,\gamma}^{(L)}=\tr(\chi_{\alpha,\beta,\gamma}^L)$.
 The required multiplication identities, for every $L>0$, are
-\begin{align}
-    O_L(K_\alpha)O_L(K_\beta)
-     & =\sum_\gamma c_{\alpha,\beta,\gamma}^{(L)}O_L(K_\gamma).
-    \label{eq:asymex_vertical_product}
-\end{align}
 \begin{tnmath}
-    \[ \tn[trace]{ K_\alpha & \cdots & K_\alpha \\ K_\beta & \cdots & K_\beta }
-        = \sum_\gamma c_{\alpha,\beta,\gamma}^{(L)}\; \tn[trace]{ K_\gamma & \cdots & K_\gamma } \]
+    \begin{equation}
+        \tn[trace]{ K_\alpha & \cdots & K_\alpha \\ K_\beta & \cdots & K_\beta }
+        = \sum_\gamma c_{\alpha,\beta,\gamma}^{(L)}\; \tn[trace]{ K_\gamma & \cdots & K_\gamma }\,.
+        \label{eq:asymex_vertical_product}
+    \end{equation}
 \end{tnmath}
 The vector $m$ is an idempotent for the multiplication induced by
 $c^{(1)}$:
@@ -415,15 +336,10 @@ physical maps on discarded complements are recorded in
 \label{sec:asymex_rescaling}
 
 Scalar rescalings of the normal tensors in a basis change the structure
-coefficients by geometric factors, so the length-dependence question
-must be posed modulo this freedom; the entries below record the
-rescaling rule for the structure coefficients of
-\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}.
-
-Consider the structure coefficients
-$c_{\alpha,\beta,\gamma}^{(L)}=\tr(\chi_{\alpha,\beta,\gamma}^{L})$
+coefficients $c_{\alpha,\beta,\gamma}^{(L)}=\tr(\chi_{\alpha,\beta,\gamma}^{L})$
 and trace scalars $m_\alpha$ of
-\cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}.
+\cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv} by geometric factors, so the
+length-dependence question must be posed modulo this freedom.
 \begin{definition}[Rescaling the structure coefficients]
     \label{def:asymex_rescaling}
     \lean{MPOTensor.DiagonalChiFamily.rescale,
@@ -529,23 +445,16 @@ idempotent coefficient equations remain preserved.
 \subsection{The one-label fixed point}%
 \label{sec:asymex_one_label}
 
-The two remaining subsections apply the multi-block compression theorem
-to the vertical components of $R$ and $T$, in the unnormalized
-representatives fixed above. The adapted basis of the inner bond and the
-reordering behind the factorization $B^a=\sigma\otimes M^a$ used below
-are set out in Section~\ref{sec:asymex_rfp_basis}, together with the two
-supporting results the proofs invoke,
-Lemmas~\ref{thm:asymex_stacked_pair} and~\ref{thm:asymex_normal_units}.
+The adapted basis of the inner bond of a stacked product is set out in
+Section~\ref{sec:asymex_rfp_basis}.
 
-The vertical component $K$ of $R$ has letters
-$K^{ij}=A^i\otimes A^j$, with $A$ given
-in~(\ref{eq:asymex_one_label_matrices}). Its stacked product has
-letters $A^i\otimes F_K\otimes A^k$:
+The vertical component $K$ of $R$, with $A$ given
+in~(\ref{eq:asymex_one_label_matrices}), has the stacked product
 \begin{tnmath}
     \[ \tn{ K : up=i \\ K : down=k } = \tn{ A : up=i \\ A : down \\ A : up \\ A : down=k } \]
 \end{tnmath}
-The inner matrix
-$F_K=\sum_jA^j\otimes A^j$ has eigenvalues $1,7/25,0,0$,
+whose inner matrix
+$F_K$ has eigenvalues $1,7/25,0,0$,
 with eigenvectors $\Phi_+,\Phi_-,01,10$.
 Thus the stacked tensor contains two weighted copies of the same
 target, not two inequivalent targets. In this subsection write $M=K$;
@@ -572,15 +481,11 @@ it remains a vertical component, not the physical tensor $R$.
     of $M$ with scalar weights $\mu_0=1$ and $\mu_1=7/25$.
 \end{definition}
 
-Let $\sigma=\Pi_0+(7/25)\Pi_1$ be the inner matrix, which is not a trace-one physical density: $\Pi_b$ projects on the
-eigenvector with eigenvalue $\lambda_b$ of the inner bond, and $\sigma=\sum_b\lambda_b\Pi_b$. After reordering,
-$B^a=\sigma\otimes M^a$, where the spectral factor acts on the inner bond and $M^a$ on the outer bond:
+Let $\sigma=\Pi_0+(7/25)\Pi_1$ be the inner matrix, where $\Pi_b$ projects on the
+eigenvector of the inner bond with eigenvalue $1$, respectively $7/25$. After reordering, with $\sigma$ on the inner bond and $M$ on the outer bond,
 \begin{tnmath}
-    \[ \tn{ B : down=a } = \tn{ \sigma \\ M : down=a } \qquad\qquad
-        \tn[trace]{ B : down=a_1 & B : down=a_2 & \cdots & B : down=a_L }
-        = \tn[trace]{ \sigma & \sigma & \cdots & \sigma \\ M : down=a_1 & M : down=a_2 & \cdots & M : down=a_L } \]
+    \[ \tn{ B : down=a } = \tn{ \sigma \\ M : down=a } \]
 \end{tnmath}
-Only the virtual legs are closed; the physical pair legs $a_n$ remain open.
 
 \begin{lemma}[Normality of the one-label target]
     \label{thm:asymex_one_label_normal}
@@ -611,7 +516,6 @@ Only the virtual legs are closed; the physical pair legs $a_n$ remain open.
     Its compression pairs $W_s,V_s$ are mutually biorthogonal and
     satisfy $W_sB^wV_s=C_s^w$ for every word.
     The remainder vanishes identically, and
-    $B^aV_s=V_s(\mu_sM^a)$ and $W_sB^a=(\mu_sM^a)W_s$:
     \begin{tnmath}
         \[ \tn{ B : down=a & V_s } = \mu_s\, \tn{ V_s & M : down=a } \qquad\qquad
             \tn{ W_s & B : down=a } = \mu_s\, \tn{ M : down=a & W_s } \]
@@ -637,7 +541,7 @@ Only the virtual legs are closed; the physical pair legs $a_n$ remain open.
     \uses{def:asymex_one_label}
     For every nonempty word $w$ over the sixteen-letter alphabet,
     \begin{tnmath}
-        \[ \tr(B^w) = \tn[trace]{ B : down[heavy]=w } = \left(1+(\tfrac7{25})^{|w|}\right) \tn[trace]{ M : down[heavy]=w }. \]
+        \[ \tn[trace]{ B : down[heavy]=w } = \left(1+(\tfrac7{25})^{|w|}\right) \tn[trace]{ M : down[heavy]=w }. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -653,9 +557,8 @@ Only the virtual legs are closed; the physical pair legs $a_n$ remain open.
 \label{sec:asymex_dimer}
 
 For the dimer, write $M_f=D_f$ for the unnormalized vertical
-components of~(\ref{eq:asymex_dimer_dictionary}).
-Their matrix space acts on $\C^2\otimes\C^2$; their physical letter
-indices are the horizontal auxiliary pairs of $T$. The matrices $C_k$
+components of~(\ref{eq:asymex_dimer_dictionary}), whose letters are the
+horizontal auxiliary pairs of $T$. The matrices $C_k$
 are the two-by-two matrices in~(\ref{eq:asymex_dimer_C}), equivalently
 the restrictions of $xP_++(-1)^kyP_-$ to the matched bond subspace.
 
@@ -684,7 +587,6 @@ in Subsection~\ref{sec:asymex_vertical_dictionary}.
     \end{align}
     Read on the sixty-four letters $(a,b)$, this is the target tensor, of bond
     dimension four. The stacked product
-    $B_{f,f'}^{ab}=\sum_cM_f^{ac}\otimes M_{f'}^{cb}$,
     \begin{tnmath}
         \[ \tn{ B_{f,f'} : mpo, up=a, down=b } = \tn{ M_f : mpo, up=a \\ M_{f'} : mpo, up, down=b } \]
     \end{tnmath}
@@ -692,34 +594,14 @@ in Subsection~\ref{sec:asymex_vertical_dictionary}.
     $M_{f+f'+1}$, with weights $7/16$ and $1/16$.
 \end{definition}
 
-The inner idempotents select different outer target sectors.
-The exact reordered letter identity is
-\begin{align}
-    B_{f,f'}^a
-     & =\frac7{16}\Pi_0\otimes M_{f+f'}^a
-    +\frac1{16}\Pi_1\otimes M_{f+f'+1}^a.
-    \label{eq:asymex_dimer_split}
-\end{align}
+After reordering, the inner idempotents select different outer target sectors:
 \begin{tnmath}
-    \[ \tn{ B_{f,f'} : down=a } = \frac7{16}\; \tn{ \Pi_0 \\ M_{f+f'} : down=a }
-        + \frac1{16}\; \tn{ \Pi_1 \\ M_{f+f'+1} : down=a } \]
+    \begin{equation}
+        \tn{ B_{f,f'} : down=a } = \frac7{16}\; \tn{ \Pi_0 \\ M_{f+f'} : down=a }
+        + \frac1{16}\; \tn{ \Pi_1 \\ M_{f+f'+1} : down=a }\,.
+        \label{eq:asymex_dimer_split}
+    \end{equation}
 \end{tnmath}
-
-For fixed $f,f'$, define matrices on the full inner--outer bond space by
-\[
-    \mathcal M^a =\sum_{s=0}^1\Pi_s\otimes M_{f+f'+s}^a.
-\]
-\[
-    \Sigma =\left(\frac7{16}\Pi_0+\frac1{16}\Pi_1\right)\otimes\Id_4.
-\]
-Orthogonality of the idempotents gives
-$B_{f,f'}^a=\mathcal M^a\Sigma=\Sigma\mathcal M^a$.
-The periodic contraction of the stacked letters is therefore an alternating ring:
-\begin{tnmath}
-    \[ \tn[trace]{ B_{f,f'} : down=a_1 & \cdots & B_{f,f'} : down=a_L }
-        = \tn[trace, \mathcal M[blue], \Sigma[red]]{ \mathcal M : mps, up=none, down=a_1 & \Sigma & \cdots & \mathcal M : mps, up=none, down=a_L & \Sigma } \]
-\end{tnmath}
-Its spectral factor $\Sigma$ is not the physical Bell density $\sigma$ in~(\ref{eq:asymex_T_density}).
 
 \begin{lemma}[The sectors are rescaled flag sectors]
     \label{lem:asymex_dimer_flag_sector}
@@ -836,14 +718,12 @@ Its spectral factor $\Sigma$ is not the physical Bell density $\sigma$ in~(\ref{
     \uses{def:asymex_dimer}
     For every pair of sectors $f,f'$ and every nonempty word $w$
     over the sixty-four-letter alphabet,
-    \begin{align}
-        \tr(B^w) & =(\tfrac7{16})^{|w|}\tr(M_{f+f'}^w)
-        +(\tfrac1{16})^{|w|}\tr(M_{f+f'+1}^w),
-        \label{eq:asymex_dimer_trace}
-    \end{align}
     \begin{tnmath}
-        \[ \tn[trace]{ B : down[heavy]=w } = (\tfrac7{16})^{|w|}\; \tn[trace]{ M_{f+f'} : down[heavy]=w }
-            + (\tfrac1{16})^{|w|}\; \tn[trace]{ M_{f+f'+1} : down[heavy]=w } \]
+        \begin{equation}
+            \tn[trace]{ B : down[heavy]=w } = (\tfrac7{16})^{|w|}\; \tn[trace]{ M_{f+f'} : down[heavy]=w }
+            + (\tfrac1{16})^{|w|}\; \tn[trace]{ M_{f+f'+1} : down[heavy]=w }
+            \label{eq:asymex_dimer_trace}
+        \end{equation}
     \end{tnmath}
     where $M_{f+f'},M_{f+f'+1}$ are the unnormalized target sectors of
     the pair and sector addition is modulo two.
