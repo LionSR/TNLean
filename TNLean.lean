@@ -537,6 +537,7 @@ public import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
 public import TNLean.MPS.Examples.AKLT.AKLTReview
 public import TNLean.MPS.Examples.AKLT.AKLTRotation
 public import TNLean.MPS.Examples.AKLT.AKLTRotationCohomology
+public import TNLean.MPS.Examples.AKLT.AKLTRotationPhases
 public import TNLean.MPS.Examples.AKLT.AKLTSpinSectors
 public import TNLean.MPS.Examples.AKLT.AKLTStringOrder
 public import TNLean.MPS.Examples.AKLT.AKLTSymmetricPhase
@@ -2225,6 +2226,7 @@ public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
 public import TNLean.MPS.Symmetry.SPTClassification.EdgeModeOperators
 public import TNLean.MPS.Symmetry.SPTClassification.GappedPhaseClassification
+public import TNLean.MPS.Symmetry.SPTClassification.PhaseOfCopies
 public import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
 public import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
 public import TNLean.MPS.Symmetry.StringOrder.ContinuousStringEndpoints
