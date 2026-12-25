@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
@@ -33,7 +31,9 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
    `dim range(c, f) = dim range(f, g) = 2` invertible-square branches (`QuarticCompressedAhat`),
    and transpose reduction to the `s_q = 1` normal form (`QuarticCompressedNormForm`).
 2. `Matrix.hasWordExpansion_of_irreducible_fin_four`: complete `HasWordExpansion` for every
-   irreducible subspace of `M_4(ℂ)`.
+   irreducible subspace of `M_4(ℂ)`. Such a subspace decreases the dimension of no subspace
+   (`Matrix.hasWordExpansion_of_nondecreasing`), or is `(3, 1)`- or `(2, 1)`-compressed, or its
+   transpose is `(2, 1)`-compressed.
 3. `Matrix.hasWordExpansion_of_irreducible_le_four`: unified `HasWordExpansion` for all
    irreducible subspaces of dimension `d ≤ 4`.
 
@@ -613,73 +613,44 @@ theorem hasWordExpansion_of_irreducible_fin_four
     (S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin 4 → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
     HasWordExpansion S := by
+  have hNoR := no_right_ker_of_irreducible (by norm_num) hIrr
+  have hNoL := no_left_ker_of_irreducible (by norm_num) hIrr
+  rcases nondecreasing_or_exists_compression S hNoR hNoL with h | ⟨V, W, hW1, hWV, hV, hComp⟩
+  · exact hasWordExpansion_of_nondecreasing S h
   by_cases hUnit : ∃ G ∈ S, IsUnit G
   · obtain ⟨G, hGS, hGu⟩ := hUnit; exact hasWordExpansion_of_unit_mem hGS hGu
-  push Not at hUnit
-  have hDet : ∀ M ∈ S, M.det = 0 := fun M hM => by
-    have h := hUnit M hM; rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at h
-  let ST : Submodule ℂ Mat4 :=
-    S.map (Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℂ ℂ).toLinearMap
-  have hIrrT : ∀ W : Submodule ℂ Vec4, (∀ M ∈ ST, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤ :=
-    (isIrreducible_iff_transpose S).mp hIrr
+  have hlt4 (M : Mat4) (hM : M ∈ S) : finrank ℂ (range M.mulVecLin) < 4 := by
+    by_contra! h4
+    have hsurj : Function.Surjective M.mulVecLin := LinearMap.range_eq_top.mp <|
+      Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le _) (by simpa using h4))
+    exact hUnit ⟨M, hM, mulVec_surjective_iff_isUnit.mp hsurj⟩
   by_cases h31 : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 3 ∧ finrank ℂ W = 1 ∧
       ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W
   · obtain ⟨V, W, hV, hW, hComp⟩ := h31
     exact hasWordExpansion_of_compressed_pred_one (by norm_num) S hIrr V W hV hW hComp
-  by_cases h31T : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 3 ∧ finrank ℂ W = 1 ∧
-      ∀ M ∈ ST, ∀ v ∈ V, M *ᵥ v ∈ W
-  · obtain ⟨V, W, hV, hW, hComp⟩ := h31T
-    exact (hasWordExpansion_iff_transpose S).mpr
-      (hasWordExpansion_of_compressed_pred_one (by norm_num) ST hIrrT V W hV hW hComp)
-  have hNoR := no_right_ker_of_irreducible (by norm_num) hIrr
-  have hNoL := no_left_ker_of_irreducible (by norm_num) hIrr
   have hRk3 : ∃ M ∈ S, finrank ℂ (range M.mulVecLin) = 3 := by
-    by_contra hNo3; push Not at hNo3
-    have hLe2 : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 2 := fun M hM => by
-      have hle4 : finrank ℂ (range M.mulVecLin) ≤ 4 := by
-        simpa [Module.finrank_fin_fun] using Submodule.finrank_le (range M.mulVecLin)
-      have hne4 : finrank ℂ (range M.mulVecLin) ≠ 4 := fun h4 => by
-        have hker : ker M.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by
-          have hr := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
-          rw [h4, Module.finrank_fin_fun] at hr; omega)
-        obtain ⟨v, hv0, hMv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr (hDet M hM)
-        exact hv0 ((Submodule.mem_bot (R := ℂ)).mp (hker ▸ mem_ker.mpr hMv))
-      have hne3 := hNo3 M hM; omega
-    exact h31 (allSingular_rank_le_two_compressed_pred_one (le_refl 4) S hNoR hNoL hLe2)
-  have hRk3T : ∃ M ∈ ST, finrank ℂ (range M.mulVecLin) = 3 := by
-    obtain ⟨M, hMS, hMr⟩ := hRk3
+    by_contra! hNo3
+    exact h31 (allSingular_rank_le_two_compressed_pred_one (le_refl 4) S hNoR hNoL fun M hM ↦ by
+      have := hlt4 M hM; have := hNo3 M hM; omega)
+  rcases (by omega : finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∨ finrank ℂ V = 3 ∧ finrank ℂ W = 1 ∨
+      finrank ℂ V = 3 ∧ finrank ℂ W = 2) with ⟨hV, hW⟩ | ⟨hV, hW⟩ | ⟨hV, hW⟩
+  · exact hasWordExpansion_of_compressed_two_one_fin_four S hIrr hRk3 V W hV hW hComp
+  · exact (h31 ⟨V, W, hV, hW, hComp⟩).elim
+  -- The transpose sends the annihilator of `W` into the annihilator of `V`.
+  obtain ⟨V', hV', hV'd⟩ := exists_dotProduct_annihilator V
+  obtain ⟨W', hW', hW'd⟩ := exists_dotProduct_annihilator W
+  refine (hasWordExpansion_iff_transpose S).mpr
+    (hasWordExpansion_of_compressed_two_one_fin_four _ ((isIrreducible_iff_transpose S).mp hIrr) ?_
+      W' V' (by omega) (by omega) ?_)
+  · obtain ⟨M, hMS, hMr⟩ := hRk3
     refine ⟨Mᵀ, mem_map_of_mem hMS, ?_⟩
     rw [Matrix.finrank_range_mulVecLin] at hMr ⊢
     exact (Matrix.rank_transpose M).trans hMr
-  by_cases h21 : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
-      ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W
-  · obtain ⟨V, W, hV, hW, hComp⟩ := h21
-    exact hasWordExpansion_of_compressed_two_one_fin_four S hIrr hRk3 V W hV hW hComp
-  by_cases h21T : ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
-      ∀ M ∈ S, ∀ v ∈ V, Mᵀ *ᵥ v ∈ W
-  · obtain ⟨V, W, hV, hW, hComp⟩ := h21T
-    refine (hasWordExpansion_iff_transpose S).mpr
-      (hasWordExpansion_of_compressed_two_one_fin_four ST hIrrT hRk3T V W hV hW ?_)
-    rintro _ ⟨M, hMS, rfl⟩ v hv; exact hComp M hMS v hv
-  have hNo21_ST : ¬ ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
-      ∀ M ∈ ST, ∀ v ∈ V, M *ᵥ v ∈ W := fun ⟨V, W, hV, hW, hVW⟩ =>
-    h21T ⟨V, W, hV, hW, fun M hM v hv => hVW Mᵀ (mem_map_of_mem hM) v hv⟩
-  have hNo21T_ST : ¬ ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
-      ∀ M ∈ ST, ∀ v ∈ V, Mᵀ *ᵥ v ∈ W := fun ⟨V, W, hV, hW, hVW⟩ =>
-    h21 ⟨V, W, hV, hW, fun M hM v hv => by simpa using hVW Mᵀ (mem_map_of_mem hM) v hv⟩
-  rcases allSingular_classification_fin_four S hDet with
-    ⟨x, hx0, hx⟩ | ⟨y, hy0, hy⟩ | h | h | h | h | h | h | h
-  · exact (hx0 (hNoR x hx)).elim
-  · exact (hy0 (hNoL y hy)).elim
-  · exact (h31 h).elim
-  · exact (h21 h).elim
-  · exact (h21T h).elim
-  · exact hasWordExpansion_of_isRowBorderedSkewThree S hIrr h21 h21T h
-  · exact (hasWordExpansion_iff_transpose S).mpr
-      (hasWordExpansion_of_isRowBorderedSkewThree ST hIrrT hNo21_ST hNo21T_ST h)
-  · exact hasWordExpansion_of_isKoszulSubspace S hIrr h31 h
-  · exact (hasWordExpansion_iff_transpose S).mpr
-      (hasWordExpansion_of_isKoszulSubspace ST hIrrT h31T h)
+  · rintro _ ⟨M, hMS, rfl⟩ w hw
+    refine (hV' _).mpr fun v hv ↦ ?_
+    change v ⬝ᵥ (Mᵀ *ᵥ w) = 0
+    rw [mulVec_transpose, dotProduct_comm, ← dotProduct_mulVec, dotProduct_comm]
+    exact (hW' w).mp hw _ (hComp M hMS v hv)
 
 /-- **Unified `HasWordExpansion` for all irreducible matrix subspaces of dimension `d ≤ 4`.**
 Source: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/

@@ -10,7 +10,8 @@ public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasi
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.Algebra.OrthogonalSectors
 import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
-import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
+import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Kraus.BlockedConfiguration
@@ -514,77 +515,17 @@ theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d
           quasiLocalExpectation A' hTP' hρ'.posSemidef hFix'
             (by rw [hTr']; exact one_ne_zero) =
           quasiLocalExpectation A hTP hρ hFix hTr := by
-  obtain ⟨E₁, hE₁pos, V₁, A₁, ρ₁, hTP₁, hρ₁, hFix₁, hV₁iso, _hV₁rng, _hCorner₁, _hρ₁eq,
-    _hInt₁, _hTr₁, hEq₁⟩ :=
-    exists_faithful_quasiLocalExpectation_supportCompression_of_leftCanonical A hTP hρ hTr hFix
-  have hE₁le : E₁ ≤ D := by
-    have hPproj : (1 - V₁ * V₁ᴴ).PosSemidef := by
-      have hidem : (1 - V₁ * V₁ᴴ) * (1 - V₁ * V₁ᴴ)ᴴ = 1 - V₁ * V₁ᴴ := by
-        have hh : (1 - V₁ * V₁ᴴ)ᴴ = 1 - V₁ * V₁ᴴ := by
-          simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
-            Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-        have hsq : (V₁ * V₁ᴴ) * (V₁ * V₁ᴴ) = V₁ * V₁ᴴ := by
-          calc
-            (V₁ * V₁ᴴ) * (V₁ * V₁ᴴ) = V₁ * ((V₁ᴴ * V₁) * V₁ᴴ) := by
-              simp only [Matrix.mul_assoc]
-            _ = V₁ * V₁ᴴ := by rw [hV₁iso, Matrix.one_mul]
-        rw [hh, Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, Matrix.one_mul, hsq,
-          sub_self, sub_zero]
-      rw [← hidem]
-      exact Matrix.posSemidef_self_mul_conjTranspose (1 - V₁ * V₁ᴴ)
-    have htrNN : 0 ≤ (Matrix.trace (1 - V₁ * V₁ᴴ)).re :=
-      (Complex.le_def.mp hPproj.trace_nonneg).1
-    have htr : Matrix.trace (1 - V₁ * V₁ᴴ) = (D : ℂ) - (E₁ : ℂ) := by
-      rw [Matrix.trace_sub, Matrix.trace_one, Fintype.card_fin, Matrix.trace_mul_comm, hV₁iso,
-        Matrix.trace_one, Fintype.card_fin]
-    rw [htr] at htrNN
-    have hreal : (E₁ : ℝ) ≤ (D : ℝ) := by
-      simp only [Complex.sub_re, Complex.natCast_re] at htrNN
-      linarith only [htrNN]
-    exact Nat.cast_le.mp hreal
-  let : NeZero E₁ := ⟨Nat.ne_of_gt hE₁pos⟩
-  obtain ⟨r, _hr, bdim, hbdimPos, C, V, perC, hPerC, hIso, hSum, _hOrth, _hInt, _hCoInt, _hCorner,
-    hGS⟩ := exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint
-      A₁ hTP₁ hρ₁ hFix₁
-  have hbdimSum : (∑ j, bdim j) = E₁ := by
-    have htr := congrArg Matrix.trace hSum
-    rw [Matrix.trace_sum, Matrix.trace_one, Fintype.card_fin] at htr
-    have hterm (j : Fin r) : Matrix.trace (V j * (V j)ᴴ) = (bdim j : ℂ) := by
-      rw [Matrix.trace_mul_comm, hIso j, Matrix.trace_one, Fintype.card_fin]
-    simp_rw [hterm] at htr
-    exact Nat.cast_injective (R := ℂ) (by simpa only [Nat.cast_sum] using htr)
-  have hTP₁' : ∑ s, (A₁ s)ᴴ * A₁ s = 1 := hTP₁
-  let ω := quasiLocalExpectation A₁ hTP₁' hρ₁.posSemidef hFix₁ (ne_of_gt hρ₁.trace_pos)
-  have hState : ω ∈ quasiLocalStateSpace (Fin d) :=
-    quasiLocalExpectation_isState A₁ hTP₁' hρ₁.posSemidef hFix₁ (ne_of_gt hρ₁.trace_pos)
-  have hTrans : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
-      ω (quasiLocalTranslation ℤ (Fin d) b X) = ω X := fun b X =>
-    quasiLocalExpectation_quasiLocalTranslation A₁ hTP₁' hρ₁.posSemidef hFix₁
-      (ne_of_gt hρ₁.trace_pos) b X
-  have hSupp : ∀ (a : ℤ) (R : ℕ), 0 < R →
-      ω (quasiLocalIntervalObservable (Fin d) a R
-        (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := fun _ => 1) C) R)) = 1 := by
-    intro a R _hR
-    have hPeq : groundSpaceProjectionMatrix (toTensorFromBlocks (μ := fun _ => 1) C) R =
-        groundSpaceProjectionMatrix A₁ R := by
-      simp only [groundSpaceProjectionMatrix, hGS R]
-    rw [hPeq]
-    have hZero : ω (quasiLocalIntervalObservable (Fin d) a R
-        (1 - groundSpaceProjectionMatrix A₁ R)) = 0 := by
-      apply quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
-      intro v hv
-      change Matrix.toEuclideanCLM (n := Cfg d R) (𝕜 := ℂ)
-        (1 - groundSpaceProjectionMatrix A₁ R) v = 0
-      rw [map_sub, map_one]
-      simp [groundSpaceProjectionMatrix, Submodule.starProjection_eq_self_iff.mpr hv]
-    rw [map_sub, map_one, map_sub, hState.2.1] at hZero
-    exact (sub_eq_zero.mp hZero).symm
+  have hState := quasiLocalExpectation_isState A hTP hρ hFix hTr
+  have hTrans := quasiLocalExpectation_quasiLocalTranslation A hTP hρ hFix hTr
+  obtain ⟨_, _, bdim, hbdimPos, hbdimSum, C, perC, hPerC, hSupp⟩ :=
+    exists_periodic_diagonal_support_of_translationInvariant_groundSpace_support A _ hState hTrans
+      (quasiLocalExpectation_groundSpaceProjection_eq_one A hTP hρ hFix hTr)
   obtain ⟨g, hg, edim, hedimPos, hedimLe, E, per, hPer, hSep, ρ', hTP', hρ', hTr', hFix',
     hStateEq⟩ := exists_periodic_faithful_stationary_of_periodic_groundSpace_support
-      hbdimPos C perC hPerC ω hState hTrans hSupp
+      hbdimPos C perC hPerC _ hState hTrans hSupp
   have hMin : IsMinimalAuxiliaryDim (toTensorFromBlocks (μ := fun _ => 1) E) :=
     isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum E per hPer hSep
-  refine ⟨g, hg, edim, hedimPos, le_trans hedimLe (hbdimSum.le.trans hE₁le),
-    E, per, hPer, hSep, hMin, ρ', hTP', hρ', hTr', hFix', hStateEq.trans hEq₁.symm⟩
+  exact ⟨g, hg, edim, hedimPos, hedimLe.trans hbdimSum, E, per, hPer, hSep, hMin,
+    ρ', hTP', hρ', hTr', hFix', hStateEq⟩
 
 end MPSTensor

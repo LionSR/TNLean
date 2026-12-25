@@ -23,7 +23,7 @@ import TNLean.Algebra.RegionTensorCoordinates
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 import QICLean.Analysis.Exponential.TraceExponentialPerturbation
@@ -407,95 +407,6 @@ open scoped BigOperators Kronecker Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
 
-/-- The union of common families at fixed closing matrices represents every
-weighted sum of their polynomial evaluations. The union is chosen before
-the exterior operators, polynomial and weights. Auxiliary to ALVV,
-arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
-private theorem exists_common_physical_closing_nodes_family_fin
-    {alpha : Type*} [Fintype alpha] {L q ell a b B k : ℕ}
-    (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, ManyBody.IsSupportedOn (WL r)
-      (interval L (a + r.val) (a + r.val + 2)))
-    (hright : ∀ r, ManyBody.IsSupportedOn (WR r)
-      (interval L (b + r.val) (b + r.val + 2)))
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C : alpha → Matrix (Fin B) (Fin B) ℂ)
-    (hopen : ∀ r : alpha, IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦
-      MPOTensor.traceChainOperator Acore (C r)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
-    let Ksites := interval L (a + 2 * ell) (b + 1)
-    let eK := intervalShiftOrderIso
-      (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-    let Pmid := fun r ↦ ManyBody.place (X := fun _ ↦ Fin q) Ksites
-      (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-        (MPOTensor.traceChainOperator Acore (C r)))
-    let J := interval L (a + ell) (b + ell + 1)
-    let eJ := intervalShiftOrderIso
-      (show a + ell ≤ b + ell + 1 by omega) (show b + ell + 1 ≤ L by omega)
-    let D := (q * k) ^ (18 * ell + 2 * (k / ell))
-    let beta := fun _ : Fin L ↦ Fin q
-    let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-    let H := fun PL PR r ↦ ∑ i, Sum.elim (Sum.elim WL WR) ![PL, Pmid r, PR] i
-    ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
-      N ≤ Fintype.card alpha * D ^ 2 ∧
-      (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((B + 2) ^ k) (fun w ↦ W i
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      ∀ PL PR, ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
-        ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
-        ∀ Q : Polynomial ℂ, Q.natDegree ≤ k → ∀ c : alpha → ℂ,
-        ∃ M : Fin N → Matrix (ManyBody.ComplConfig beta J)
-            (ManyBody.ComplConfig beta J) ℂ,
-          (∑ r, c r • Polynomial.aeval (H PL PR r) Q) =
-            (∑ i, M i ⊗ₖ W i).submatrix tau tau := by
-  classical
-  intro Ksites eK Pmid J eJ D beta tau H
-  have hnodes (r : alpha) := exists_common_physical_aeval_mpo_family_fin
-    (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B) (k := k)
-    WL WR hleft hright hab hb hell hq hk
-    (MPOTensor.traceChainOperator Acore (C r)) (hopen r)
-  choose n Wnode hn hbond hnodePoly using hnodes
-  obtain ⟨N, W, hN, hmember, hflatten⟩ :=
-    exists_flattened_kronecker_family (μ := ManyBody.ComplConfig beta J) n Wnode
-  have hcount : N ≤ Fintype.card alpha * D ^ 2 := by
-    calc
-      N = ∑ r, n r := hN
-      _ ≤ ∑ _r : alpha, D ^ 2 := Finset.sum_le_sum fun r _ ↦ hn r
-      _ = _ := by simp
-  have hW : ∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-      ((B + 2) ^ k) (fun w ↦ W i
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) := by
-    intro i
-    obtain ⟨r, j, hij⟩ := hmember i
-    rw [hij]
-    exact hbond r j
-  refine ⟨N, W, hcount, hW, ?_⟩
-  intro PL PR hPL hPR Q hQ c
-  have hnode (r : alpha) :
-      ∃ M : Fin (n r) → Matrix (ManyBody.ComplConfig beta J)
-          (ManyBody.ComplConfig beta J) ℂ,
-        Polynomial.aeval (H PL PR r) Q =
-          (∑ i, M i ⊗ₖ Wnode r i).submatrix tau tau :=
-    hnodePoly r PL PR hPL hPR Q hQ
-  choose Mnode hMnode using hnode
-  obtain ⟨M, hM⟩ := hflatten Mnode c
-  refine ⟨M, ?_⟩
-  calc
-    (∑ r, c r • Polynomial.aeval (H PL PR r) Q) =
-        ∑ r, c r • (∑ i, Mnode r i ⊗ₖ Wnode r i).submatrix tau tau := by
-      apply Finset.sum_congr rfl
-      intro r _
-      exact congrArg (fun X ↦ c r • X) (hMnode r)
-    _ = (∑ r, c r • (∑ i, Mnode r i ⊗ₖ Wnode r i)).submatrix tau tau := by
-      ext sigma rho
-      simp only [Matrix.sum_apply, Matrix.submatrix_apply, Matrix.smul_apply]
-    _ = _ := congrArg (fun X ↦ X.submatrix tau tau) hM
-
 /-- One actual physical family represents every polynomial in the closing
 parameter, before that parameter, the exterior terms and the polynomial are
 chosen. The individual open bond `(B + 2) ^ k` is unchanged by taking the
@@ -513,90 +424,47 @@ theorem exists_common_physical_polynomial_closing_family_fin
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
     (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
     (C : Fin (m + 1) → Matrix (Fin B) (Fin B) ℂ)
-    (hopen : ∀ z : ℂ, IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦
-      MPOTensor.traceChainOperator Acore (∑ a, z ^ a.val • C a)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
-    let Ksites := interval L (a + 2 * ell) (b + 1)
-    let eK := intervalShiftOrderIso
-      (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-    let Cpoly := fun z : ℂ ↦ ∑ a, z ^ a.val • C a
-    let Pmid := fun z ↦ ManyBody.place (X := fun _ ↦ Fin q) Ksites
-      (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-        (MPOTensor.traceChainOperator Acore (Cpoly z)))
+    (hopen : ∀ z : ℂ, IsOpenMPO ((b + 1) - (a + 2 * ell)) q B
+      (MPOTensor.traceChainOperator Acore (∑ a, z ^ a.val • C a))) :
+    let S := fun z : ℂ ↦ (⟨WL, WR, MPOTensor.traceChainOperator Acore (∑ a, z ^ a.val • C a),
+      hleft, hright, hab, hb, hell, hopen z⟩ : TwoWindowCore L q ell a b B)
     let J := interval L (a + ell) (b + ell + 1)
-    let eJ := intervalShiftOrderIso
-      (show a + ell ≤ b + ell + 1 by omega) (show b + ell + 1 ≤ L by omega)
-    let D := (q * k) ^ (18 * ell + 2 * (k / ell))
-    let beta := fun _ : Fin L ↦ Fin q
-    let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-    let Tm := Entropy.regionTensorCoordinates q J
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
-      N ≤ (m * k + 1) * D ^ 2 ∧
-      (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((B + 2) ^ k) (fun w ↦ W i
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
+      N ≤ (m * k + 1) * ((q * k) ^ (18 * ell + 2 * (k / ell))) ^ 2 ∧
+      (∀ i, IsIntervalMPO (S 0).target_bounds.1 (S 0).target_bounds.2 q ((B + 2) ^ k) (W i)) ∧
       ∀ (z : ℂ) PL PR, ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
-        let H := ∑ i, Sum.elim (Sum.elim WL WR) ![PL, Pmid z, PR] i
         ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
-        ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q)
-            ({v // v ∉ J} → Fin q) ℂ,
-          Polynomial.aeval H Q = (∑ i, M i ⊗ₖ W i).submatrix tau tau ∧
-          Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-              Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (Polynomial.aeval H Q) ∘L
-              Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
-            ∑ i, TensorProduct.mapL
-              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W i))
-              (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                (n := {v // v ∉ J} → Fin q) (M i)) := by
+          IsMiddleCombination J W (Polynomial.aeval (∑ i, (S z).family PL PR i) Q) := by
   classical
-  intro Ksites eK Cpoly Pmid J eJ D beta tau Tm
-  have hnodes := exists_common_physical_closing_nodes_family_fin
-    (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B) (k := k)
-    WL WR hleft hright hab hb hell hq hk Acore
-    (fun r : Fin (m * k + 1) ↦ Cpoly (r.val : ℂ))
-    (fun r : Fin (m * k + 1) ↦ hopen (r.val : ℂ))
-  obtain ⟨N, W, hN, hW, hdecomp⟩ := hnodes
-  have hcount : N ≤ (m * k + 1) * D ^ 2 := by
-    simpa only [Fintype.card_fin] using hN
-  let Bcoef := fun a : Fin (m + 1) ↦ ManyBody.place (X := fun _ ↦ Fin q) Ksites
-    (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-      (MPOTensor.traceChainOperator Acore (C a)))
-  have hPmid (z : ℂ) : Pmid z = ∑ a, z ^ a.val • Bcoef a := by
-    let placement := (ManyBody.placeHom (X := fun _ ↦ Fin q) Ksites).toLinearMap.comp
-      (ManyBody.placeAlongHom (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding).toLinearMap
-    change placement (MPOTensor.traceChainOperator Acore (∑ a, z ^ a.val • C a)) =
-      ∑ a, z ^ a.val • placement (MPOTensor.traceChainOperator Acore (C a))
-    simp only [MPOTensor.traceChainOperator_sum_smul_closing, map_sum, map_smul]
-  let B0 := fun PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ ↦
-    (∑ r, WL r) + (∑ r, WR r) + PL + PR
-  have hH (z : ℂ) (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) :
-      (∑ i, Sum.elim (Sum.elim WL WR) ![PL, Pmid z, PR] i) =
-        B0 PL PR + ∑ a, z ^ a.val • Bcoef a := by
+  intro S J
+  choose n W hW using fun r : Fin (m * k + 1) ↦
+    exists_common_physical_aeval_mpo_family_fin (S (r.val : ℂ)) hq hk
+  let e := (Fintype.equivFin (Σ r, Fin (n r))).symm
+  refine ⟨_, (fun i ↦ W i.1 i.2) ∘ e, ?_, fun i ↦ (hW (e i).1).isIntervalMPO (e i).2, ?_⟩
+  · rw [Fintype.card_sigma]
+    exact (Finset.sum_le_card_nsmul _ _ _ fun r _ ↦ (hW r).card_le).trans_eq (by simp)
+  intro z PL PR hPL hPR Q hQ
+  let placement := (ManyBody.placeHom (X := fun _ ↦ Fin q)
+      (interval L (a + 2 * ell) (b + 1))).toLinearMap.comp
+    (ManyBody.placeAlongHom (X := fun _ ↦ Fin q) (intervalShiftOrderIso
+      (show a + 2 * ell ≤ b + 1 by omega)
+      (show b + 1 ≤ L by omega)).toEquiv.toEmbedding).toLinearMap
+  let Bcoef := fun a ↦ placement (MPOTensor.traceChainOperator Acore (C a))
+  have hPmid (z : ℂ) : (S z).middle = ∑ a, z ^ a.val • Bcoef a := by
+    change placement (MPOTensor.traceChainOperator Acore (∑ a, z ^ a.val • C a)) = _
+    simp only [MPOTensor.traceChainOperator_sum_smul_closing, map_sum, map_smul, Bcoef]
+  let B0 := (∑ r, WL r) + (∑ r, WR r) + PL + PR
+  have hH (z : ℂ) : (∑ i, (S z).family PL PR i) = B0 + ∑ a, z ^ a.val • Bcoef a := by
     simp only [Fintype.sum_sumElim, Fin.sum_univ_three]
-    change ((∑ r, WL r) + (∑ r, WR r)) + (PL + Pmid z + PR) = _
+    change ((∑ r, WL r) + (∑ r, WR r)) + (PL + (S z).middle + PR) = _
     rw [hPmid z]
     dsimp only [B0]
     abel
-  refine ⟨N, W, hcount, hW, ?_⟩
-  intro z PL PR hPL hPR H Q hQ
-  have hinterp := Matrix.aeval_polynomial_parameter_eq_sum_lagrange
-    (B0 PL PR) Bcoef Q hQ z
-  have hinterp' : Polynomial.aeval H Q =
-      ∑ r : Fin (m * k + 1),
-        (Polynomial.eval z (Lagrange.basis Finset.univ
-          (fun s : Fin (m * k + 1) ↦ (s.val : ℂ)) r)) •
-          Polynomial.aeval
-            (∑ i, Sum.elim (Sum.elim WL WR) ![PL, Pmid (r.val : ℂ), PR] i) Q := by
-    simpa only [← hH] using hinterp
-  obtain ⟨M, hnode⟩ := hdecomp PL PR hPL hPR Q hQ
-    (fun r ↦ Polynomial.eval z (Lagrange.basis Finset.univ
-      (fun s : Fin (m * k + 1) ↦ (s.val : ℂ)) r))
-  have hmatrix : Polynomial.aeval H Q = (∑ i, M i ⊗ₖ W i).submatrix tau tau :=
-    hinterp'.trans hnode
-  exact ⟨M, hmatrix, Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hmatrix⟩
+  rw [hH, Matrix.aeval_polynomial_parameter_eq_sum_lagrange B0 Bcoef Q hQ z]
+  simp only [← hH]
+  exact (IsMiddleCombination.sum_sigma fun r ↦
+    ((hW r).isMiddleCombination PL PR hPL hPR Q hQ).smul _).comp_equiv e
 
 end TNLean.MPS.AreaLaw
 
