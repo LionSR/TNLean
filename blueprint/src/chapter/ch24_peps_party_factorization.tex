@@ -4,6 +4,8 @@
 \begin{tntensors}
     \tndeclare{L_1,L_2}{gate, blue}
     \tndeclare{L_1',L_2'}{gate, orange}
+    \tndeclare{B}{gate, blue}
+    \tndeclare{\eta}{state, green, wide=2}
 \end{tntensors}
 \begin{definition}[The registers of a party]
     \label{def:peps_party_registers}
@@ -138,12 +140,15 @@
         U_{S,\rm in}P_{S,\mathcal H_{\rm in}},
         \label{eq:peps_prepared_party_maps}
     \end{align}
-    where $U_{S,\rm in}$ and $U_{\rm out}$ group the prepared-source plus input registers and the output registers in the order of $P$.
+    where $U_{S,\rm in}$ and $U_{\rm out}$ group the prepared-source plus input registers and the output registers in the order of $P$. For three parties and the sources $S=(\eta_{12},\eta_{23})$, with $U_{\rm in}$ grouping the input registers and up to the order of the registers of one party,
+    \begin{tnmath}
+        \[ U_{\rm out}F = \tn[gap=.5]{ B_{p_1} : wide=2, up=none, up & & B_{p_2} : wide=3, up=none, up & & & B_{p_3} : wide=2, up=none, up & \\
+            | & \eta_{12} & & | & \eta_{23} & & | }\; U_{\rm in}\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_grouped_sources,thm:peps_party_factorization}
     Lemma~\ref{thm:peps_grouped_sources} factors $F=V\circ P_{S,\mathcal H_{\rm in}}$ with $V$ allowed, source-free, and $\mathcal P(V)\subseteq P$; applying (\ref{eq:peps_party_factorization}) to $V$ yields (\ref{eq:peps_prepared_party_maps}).
 \end{proof}
-
 

@@ -5,11 +5,8 @@ Eliminating normalized pair effects
 \texttt{04-compression.tex}, lines 53--127), together with the stack-length
 selection and rescaling in the proof of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} (lines 201--212), replaces each
-pair effect by a cyclic insertion into a fresh register stack.
-
-The elimination itself is Theorem~\cite[``Pair-effect elimination
-on parties with grouped sources'']{QICLean2026Blueprint}. This section fixes
-the insertion maps and the rescaling used later.
+pair effect by a cyclic insertion into a fresh register stack. The elimination itself is Theorem~\cite[``Pair-effect elimination
+on parties with grouped sources'']{QICLean2026Blueprint}.
 
 Throughout, $\eta\in\mathcal W$ is a unit vector in a finite-dimensional
 Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
@@ -17,7 +14,7 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
 \begin{tntensors}
     \tndeclare{F_0,F_1}{gate, blue, wide=2}
     \tndeclare{F_2}{gate, blue}
-    \tndeclare{T_m}{gate, orange, up[heavy]}
+    \tndeclare{T_m,P_m}{gate, orange, up[heavy]}
     \tndefine{\source}{|\eta\rangle : up, left=none, right=none}
 \end{tntensors}
 \begin{definition}[Cyclic insertion map]
@@ -28,15 +25,12 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     \leanok
     For $k\in\{0,\dots,m-1\}$, let $I_k:\mathcal W\to\mathcal W^{\otimes m}$
     place its input in factor $k$ and $\eta$ in the remaining $m-1$ factors.
-    Define the cyclic and ideal insertion maps by
-    \begin{align}
-        T_m & =\frac1m\sum_{k=0}^{m-1} I_k,          &
-        P_m & =|\eta^{\otimes m}\rangle\langle\eta|.
-        \label{eq:peps_cyclic_insertion}
-    \end{align}
-    With the factors $0,\dots,m-1$ of the output from left to right,
+    The cyclic insertion map $T_m$ and the ideal one $P_m=|\eta^{\otimes m}\rangle\langle\eta|$ are, with the factors
+    $0,\dots,m-1$ from left to right,
     \begin{tnmath}
-        \[ T_m = \frac1m\sum_{k=0}^{m-1}\; \tn{ \source & \cdots & \source & | : up=k & \source & \cdots & \source }\,. \]
+        \begin{equation} T_m = \frac1m\sum_{k=0}^{m-1} I_k
+            = \frac1m\sum_{k=0}^{m-1}\; \tn{ \source & \cdots & \source & | : up=k & \source & \cdots & \source }\,,\qquad
+            P_m = \tn{ \source & \cdots & \source \\ & \langle\eta| : down, left=none, right=none & }\,. \label{eq:peps_cyclic_insertion} \end{equation}
     \end{tnmath}
     This is~\cite[``Cyclic insertion map'']{QICLean2026Blueprint}.
 \end{definition}
@@ -108,11 +102,11 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     By induction on $n$, write $M=M'\circ E_1\circ F_0$ and
     $I_{M'}=M'\otimes|\bigotimes_{i\ge2}\eta_i^{\otimes m}\rangle$. Up to stack
     rearrangement,
-    \begin{align}
-        \widetilde M_m-M\otimes\Bigl|\bigotimes_i\eta_i^{\otimes m}\Bigr\rangle
-         & =\bigl(\mathbf 1\otimes(\widetilde{M'}_m-I_{M'})\bigr)\circ(T_m\otimes\mathbf 1)\circ F_0 \notag \\
-         & \quad+(\mathbf 1\otimes I_{M'})\circ\bigl((T_m-P_m)\otimes\mathbf 1\bigr)\circ F_0.\notag
-    \end{align}
+    \begin{tnmath}
+        \[ \widetilde M_m-M\otimes\Bigl|\bigotimes_i\eta_i^{\otimes m}\Bigr\rangle
+            = \tn{ | : heavy & \widetilde{M'}_m-I_{M'} : gate, blue, up*2, up_1[heavy] \\ T_m & | \\ F_0 & }
+            + \tn{ | : heavy & I_{M'} : gate, blue, up*2, up_1[heavy] \\ T_m-P_m : gate, orange, up[heavy] & | \\ F_0 & }\,. \]
+    \end{tnmath}
     By Lemmas~\cite[``Contractivity and the fixed vector'']{QICLean2026Blueprint}
     and~\cite[``One-effect estimate'']{QICLean2026Blueprint} and the induction hypothesis, the
     two terms have norms at most $(n-1)/\sqrt m$ and $1/\sqrt m$.
