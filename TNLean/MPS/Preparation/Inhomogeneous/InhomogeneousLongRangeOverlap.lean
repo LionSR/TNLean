@@ -198,7 +198,7 @@ theorem exists_norm_sector_overlap_sub_weight_le (D : ℕ) :
   have hcBlock : ∀ k m, ‖cBlock k m‖ ≤ 1 := fun k m => by
     dsimp [cBlock]
     rw [norm_prod]
-    exact prod_le_one_of_mem _ (fun i _ => norm_nonneg _) (fun i _ => hμ k _)
+    exact Finset.prod_le_one₀ (fun i _ => norm_nonneg _) (fun i _ => hμ k _)
   have hprod_cBlock : ∏ m : Fin M, ‖cBlock j m‖ = ‖∏ i : Fin N, μ j i‖ := by
     rw [← norm_prod, ← Fintype.prod_equiv (blockSigmaEquiv hN)
       (fun p => μ j (blockSite hN p.1 p.2)) (μ j) (fun _ => rfl), Fintype.prod_sigma]
@@ -244,7 +244,7 @@ theorem exists_norm_sector_overlap_sub_weight_le (D : ℕ) :
     | succ n =>
       have ht : ‖((∏ k ∈ Finset.range (n + 1), t (a + k) : ℝ) : ℂ)‖ ≤ 1 := by
         rw [Complex.norm_real, Real.norm_of_nonneg (Finset.prod_nonneg fun _ _ => norm_nonneg _)]
-        exact prod_le_one_of_mem _ (fun _ _ => norm_nonneg _) (fun _ _ => hcBlock j _)
+        exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) (fun _ _ => hcBlock j _)
       rw [hY a n, norm_smul]
       exact (mul_le_mul ht ((norm_transferMatrix_sectorResetMap_le (hι j) (hσ'_psd _)).trans
         (hb _ (hσ'_psd _) (hσ'_tr _)).1) (norm_nonneg _) zero_le_one).trans_eq (one_mul c)
