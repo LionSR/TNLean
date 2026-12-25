@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringTraceFactorization
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal

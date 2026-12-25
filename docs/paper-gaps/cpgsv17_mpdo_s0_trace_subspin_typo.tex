@@ -55,18 +55,15 @@ lines~1557--1559 of Ref.~\cite{Cirac2016MPDO_arXiv} retains the same two outer
 factors. Hence the final occurrence of $2l$ at line~1547 is a typographical
 error for $3l$.
 
-For elements $l_j\in L_j$ and $r_j\in R_j$, the formal regrouping uses the
-corrected equivalence
+For elements $l_j\in L_j$ and $r_j\in R_j$, the corrected regrouping is
 \begin{align}
     ((l_k,r_k),((l_l,r_l),(l_h,r_h)))
         &\longmapsto
         ((l_k,r_h),((r_k,l_l),(r_l,l_h))).
     \label{eq:cpgsv17_mpdo_s0_trace_subspin_typo_corrected_regrouping}
 \end{align}
-The corresponding formal declarations are recorded in
-\doclink{TNLean/MPS/Operator/PhysicalSector/PhysicalSectorSubspinMaps}.\footnote{In particular,
-\leanid{MPOTensor.PhysicalSectorFactorization.s0RegroupEquiv} and
-\leanid{MPOTensor.PhysicalSectorFactorization.s0Map}.}
+The formal proof of Proposition~C.7 does not use $\mathcal S_0$; it treats
+chains of all lengths at once.\footnote{\leanid{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.exists_isChannel_physCloseN}.}
 This correction changes no hypothesis and affects only the ordering of the
 tensor factors.
 

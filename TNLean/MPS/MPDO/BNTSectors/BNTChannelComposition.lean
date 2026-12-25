@@ -23,19 +23,17 @@ import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 # Renormalization channels across BNT sectors
 
 Channels acting on matrices supported on pairwise orthogonal sectors combine into one channel:
-measure the sector, apply its channel, and prepare a fixed state outside all sectors. Hence a tensor
-whose closures are sums of closures of fixed points with orthogonal physical supports is a fixed
-point. This is applied to the two-site blocking of an exact canonical BNT sum, whose
-common-weight-absorbed representatives have orthogonal supports.
+measure the sector, apply its channel, and prepare a fixed state outside all sectors. This is
+applied to the closures of an exact canonical BNT sum, whose common-weight-absorbed representatives
+have orthogonal supports.
 
 ## Main results
 
 * `exists_isChannel_apply_sum_of_orthogonal`: channels on orthogonal sectors.
-* `MPOTensor.isRFPViaTS_of_orthogonalSectors`: fixed points on orthogonal sectors.
 * `MPOTensor.exists_pairwise_orthogonal_twoSided_physicalSupport_commonWeightAbsorbedBasis`: the
   physical supports of the absorbed representatives.
-* `MPOTensor.blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupports`: the
-  blocked canonical BNT sum.
+* `MPOTensor.exists_isChannel_physCloseN_of_orthogonalSupports`: channels between the closures of
+  a canonical BNT sum at two lengths.
 
 ## References
 
@@ -131,138 +129,33 @@ theorem exists_pairwise_orthogonal_twoSided_physicalSupport_commonWeightAbsorbed
   · exact fun s ↦ (F s).isMPDO_of_neighboringOperator_pos (hNeighbor s)
   · exact hLayer
 
-/-- The one-site closure is a linear combination of the physical slices. -/
-theorem physClose1_eq_sum_physicalSlice (K : MPTensor (α × α) (Fin D))
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    physClose1 K X = ∑ b, ∑ a, X a b • physicalSlice K b a := by
+/-- The physical slices of a blocked tensor, with the first site split off. -/
+theorem physicalSlice_blockOp_succ (K : MPTensor (α × α) (Fin D)) (n : ℕ) (b a : Fin D) :
+    physicalSlice (K.blockOp (n + 1)) b a =
+      (∑ c, physicalSlice K b c ⊗ₖ physicalSlice (K.blockOp n) c a).submatrix
+        (Fin.consEquiv fun _ ↦ α).symm (Fin.consEquiv fun _ ↦ α).symm := by
   ext i j
-  simp [Matrix.trace, Matrix.mul_apply, Matrix.sum_apply, physicalSlice, mul_comm]
+  simp [physicalSlice, Matrix.mul_apply, Matrix.sum_apply, Fin.consEquiv, Fin.tail_def]
 
-/-- The two-site closure is a linear combination of tensor products of physical slices. -/
-theorem physClose2_eq_sum_physicalSlice (K : MPTensor (α × α) (Fin D))
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    physClose2 K X = ∑ b, ∑ a, ∑ c, X a b • (physicalSlice K b c ⊗ₖ physicalSlice K c a) := by
-  ext i j
-  simp [Matrix.trace, Matrix.mul_apply, Matrix.sum_apply, physicalSlice, Finset.sum_mul,
-    mul_comm (X _ _)]
-
-/-- The physical slices of a two-site blocking are sums of tensor products of physical slices. -/
-theorem physicalSlice_blockOp_two (K : MPTensor (α × α) (Fin D)) (b a : Fin D) :
-    physicalSlice (K.blockOp 2) b a =
-      (∑ c, physicalSlice K b c ⊗ₖ physicalSlice K c a).submatrix (finTwoArrowEquiv α)
-        (finTwoArrowEquiv α) := by
-  ext i j
-  simp [physicalSlice, Matrix.mul_apply, Matrix.sum_apply]
-
-variable [Fintype α]
-
-private theorem isStarProjection_kronecker_one [DecidableEq α] {P : Matrix α α ℂ}
-    (hP : IsStarProjection P) :
-    IsStarProjection (P ⊗ₖ (1 : Matrix α α ℂ)) := by
+private theorem isStarProjection_kronecker_one {β : Type*} [Fintype α] [Fintype β]
+    [DecidableEq β] {P : Matrix α α ℂ} (hP : IsStarProjection P) :
+    IsStarProjection (P ⊗ₖ (1 : Matrix β β ℂ)) := by
   rw [isStarProjection_iff'] at hP ⊢
   rw [Matrix.star_eq_conjTranspose] at hP ⊢
   rw [← Matrix.mul_kronecker_mul, hP.1, Matrix.one_mul, Matrix.conjTranspose_kronecker, hP.2,
     Matrix.conjTranspose_one]
   exact ⟨rfl, rfl⟩
 
-/-- **Fixed points on orthogonal sectors.** Let the one-site and two-site closures of `M` be sums of
-closures of tensors `K s`, with the same boundaries at both lengths, and let the physical slices of
-the `K s` be supported on pairwise orthogonal projections. If every `K s` is a renormalization fixed
-point via trace-preserving completely positive maps, so is `M`.
+/-- **Channels between chain lengths, sector by sector.** Let `M` be an exact canonical BNT sum with
+copy-independent weights whose absorbed representatives have pairwise orthogonal physical supports.
+If for every representative some channel takes its closures of `m + 1` sites to its closures of
+`n + 1` sites, then one channel does this for `M`. The supports need not resolve the identity.
 
-Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
-theorem isRFPViaTS_of_orthogonalSectors {ι : Type*} [Fintype ι] {dim : ι → ℕ}
-    (M : MPTensor (α × α) (Fin D)) (K : (s : ι) → MPTensor (α × α) (Fin (dim s)))
-    (P : ι → Matrix α α ℂ) (hP : ∀ s, IsStarProjection (P s))
-    (horth : ∀ {s t}, s ≠ t → P s * P t = 0)
-    (hsupp : ∀ s b a, P s * physicalSlice (K s) b a = physicalSlice (K s) b a ∧
-      physicalSlice (K s) b a * P s = physicalSlice (K s) b a)
-    (Y : Matrix (Fin D) (Fin D) ℂ → (s : ι) → Matrix (Fin (dim s)) (Fin (dim s)) ℂ)
-    (h₁ : ∀ X, physClose1 M X = ∑ s, physClose1 (K s) (Y X s))
-    (h₂ : ∀ X, physClose2 M X = ∑ s, physClose2 (K s) (Y X s))
-    (hK : ∀ s, IsRFPViaTS (K s)) : IsRFPViaTS M := by
-  classical
-  obtain _ | _ := isEmpty_or_nonempty α
-  · exact ⟨0, 0, ⟨isCPMap_zero, fun _ ↦ by simp [Matrix.trace]⟩,
-      ⟨isCPMap_zero, fun _ ↦ by simp [Matrix.trace]⟩, fun _ ↦ Subsingleton.elim _ _,
-      fun _ ↦ Subsingleton.elim _ _⟩
-  choose S T hS hT hSK hTK using hK
-  have h₁s (s : ι) (X) : P s * physClose1 (K s) X = physClose1 (K s) X ∧
-      physClose1 (K s) X * P s = physClose1 (K s) X := by
-    simp only [physClose1_eq_sum_physicalSlice, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul,
-      Matrix.smul_mul, (hsupp s _ _).1, (hsupp s _ _).2, and_self]
-  have h₂s (s : ι) (X) : (P s ⊗ₖ 1) * physClose2 (K s) X = physClose2 (K s) X ∧
-      physClose2 (K s) X * (P s ⊗ₖ 1) = physClose2 (K s) X := by
-    simp only [physClose2_eq_sum_physicalSlice, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul,
-      Matrix.smul_mul, ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one,
-      (hsupp s _ _).1, (hsupp s _ _).2, and_self]
-  obtain ⟨S', hS', hS'c⟩ := exists_isChannel_apply_sum_of_orthogonal
-    (fun s ↦ P s ⊗ₖ (1 : Matrix α α ℂ)) (fun s ↦ isStarProjection_kronecker_one (hP s))
-    (fun h ↦ by rw [← Matrix.mul_kronecker_mul, horth h, Matrix.zero_kronecker]) S hS
-  obtain ⟨T', hT', hT'c⟩ := exists_isChannel_apply_sum_of_orthogonal P hP horth T hT
-  refine ⟨S', T', hS', hT', fun X ↦ ?_, fun X ↦ ?_⟩
-  · rw [h₂, h₁, hS'c _ fun s ↦ h₂s s _]
-    exact Finset.sum_congr rfl fun s _ ↦ hSK s _
-  · rw [h₂, h₁, hT'c _ fun s ↦ h₁s s _]
-    exact Finset.sum_congr rfl fun s _ ↦ hTK s _
-
-/-- Identify a four-site chain configuration with two blocked physical
-indices.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
-def blockedTwoChainEquiv (d : ℕ) :
-    (Fin 4 → Fin d) ≃ (Fin 2 → Fin d) × (Fin 2 → Fin d) :=
-  (_root_.finFourArrowEquiv (Fin d)).trans (blockOpTwoPairEquiv (Fin d)).symm
-
-/-- The two-site closure of a two-site blocking is the four-site chain closure
-in blocked physical coordinates.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
-theorem equivReindexMap_physCloseN_four_eq_physClose2_blockTwo
-    (K : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.equivReindexMap (blockedTwoChainEquiv d) (physCloseN K 4 X) =
-      physClose2 (K.blockOp 2) X := by
-  ext i j
-  simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv,
-    blockedTwoChainEquiv, blockOpTwoPairEquiv, finTwoArrowEquiv,
-    MPTensor.blockOp_apply, physCloseN, List.ofFn_succ, evalWord_cons,
-    Matrix.mul_assoc]
-
-/-- If the two-site blocking of a tensor is a renormalization fixed point, one channel sends every
-two-site closure of the tensor to its four-site closure.
-
-Source: arXiv:1606.00608, Definition 4.1, lines 645--659, and Appendix C.2, lines 1821--1825. -/
-theorem IsRFPViaTS.exists_isChannel_two_to_four {K : MPOTensor d D}
-    (h : IsRFPViaTS (K.blockOp 2)) :
-    ∃ T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
-        Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ,
-      IsChannel T ∧ ∀ X : Matrix (Fin D) (Fin D) ℂ,
-        T (physCloseN K 2 X) = physCloseN K 4 X := by
-  obtain ⟨_, T, _, hT, _, hTclose⟩ := h
-  refine ⟨Matrix.equivReindexMap (blockedTwoChainEquiv d).symm ∘ₗ T,
-    isChannel_comp hT (Matrix.equivReindexMap_isChannel _), fun X ↦ ?_⟩
-  rw [LinearMap.comp_apply, ← physClose1_blockOp_eq_physCloseN, hTclose,
-    ← equivReindexMap_physCloseN_four_eq_physClose2_blockTwo, equivReindexMap_symm_apply_self]
-
-/-- An exact canonical BNT reconstruction with copy-independent absorbed
-weights has a blocked renormalization channel pair whenever its outer physical
-supports are pairwise orthogonal and every absorbed representative has such a
-pair. The supports need not resolve the physical identity.
-
-The outer sector is measured on the first original site of the input, where the
-projection is `P s ⊗ 1` on a blocked site. For a virtual boundary `X` the
-boundary of a representative is the sum of the diagonal copy blocks of
-`G⁻¹ * X * G`, at both lengths.
-
-**Scope restriction (conditional channel composition):** In addition to the
-source hypotheses, this theorem assumes that every absorbed representative
-already has a blocked renormalization channel pair (`hRFP`). The printed
-derivation of these pairs is false; see
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>. It is not the
-printed implication (iv) to (v) of Theorem 4.9.
+The sector is measured on the first site of the input. For a virtual boundary `X` the boundary of a
+representative is the sum of the diagonal copy blocks of `G⁻¹ * X * G`, at both lengths.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1646--1665 and 1810--1825. -/
-theorem blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupports
+theorem exists_isChannel_physCloseN_of_orthogonalSupports
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
     (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
       S.weight j q = S.weight j q')
@@ -279,28 +172,43 @@ theorem blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupp
           physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α ∧
         physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α * P s =
           physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α)
-    (hRFP : ∀ s, IsRFPViaTS
-      ((S.commonWeightAbsorbedBasis hWeight s).blockOp 2)) :
-    IsRFPViaTS (M.blockOp 2) := by
-  have hcl (N : ℕ) := physCloseN_eq_sum_commonWeightAbsorbedBasis_of_gauge_toTensor
-    S hWeight M G hG N
-  let e := finTwoArrowEquiv (Fin d)
-  refine isRFPViaTS_of_orthogonalSectors (M.blockOp 2)
-    (fun s ↦ (S.commonWeightAbsorbedBasis hWeight s).blockOp 2)
-    (fun s ↦ (P s ⊗ₖ 1).submatrix e e) (fun s ↦ ?_) (fun h ↦ ?_) (fun s b a ↦ ?_) _
-    (fun X ↦ by simp only [physClose1_blockOp_eq_physCloseN]; exact hcl 2 X)
-    (fun X ↦ by
-      simp only [← equivReindexMap_physCloseN_four_eq_physClose2_blockTwo, ← map_sum]
-      rw [hcl 4 X]) hRFP
-  · have h := isStarProjection_kronecker_one (hProj s).isStarProjection
+    {m n : ℕ}
+    (hΦ : ∀ s, ∃ Φ : Matrix (Fin (m + 1) → Fin d) (Fin (m + 1) → Fin d) ℂ →ₗ[ℂ]
+        Matrix (Fin (n + 1) → Fin d) (Fin (n + 1) → Fin d) ℂ,
+      IsChannel Φ ∧ ∀ X, Φ (physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X) =
+        physCloseN (S.commonWeightAbsorbedBasis hWeight s) (n + 1) X) :
+    ∃ Φ : Matrix (Fin (m + 1) → Fin d) (Fin (m + 1) → Fin d) ℂ →ₗ[ℂ]
+        Matrix (Fin (n + 1) → Fin d) (Fin (n + 1) → Fin d) ℂ,
+      IsChannel Φ ∧ ∀ X, Φ (physCloseN M (m + 1) X) = physCloseN M (n + 1) X := by
+  classical
+  obtain _ | _ := isEmpty_or_nonempty (Fin d)
+  · exact ⟨0, ⟨isCPMap_zero, fun _ ↦ by simp [Matrix.trace]⟩, fun _ ↦ Subsingleton.elim _ _⟩
+  choose Φ hΦ hΦK using hΦ
+  let e := (Fin.consEquiv fun _ : Fin (m + 1) ↦ Fin d).symm
+  have hs (s X) : (P s ⊗ₖ 1).submatrix e e *
+        physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X =
+          physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X ∧
+      physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X * (P s ⊗ₖ 1).submatrix e e =
+        physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X := by
+    simp only [← physClose1_blockOp_eq_physCloseN, physClose1_eq_sum_physicalSlice,
+      physicalSlice_blockOp_succ, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
+      e, Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one,
+      (hSupport s _ _).1, (hSupport s _ _).2, and_self]
+  have hP (s) : IsStarProjection
+      ((P s ⊗ₖ (1 : Matrix (Fin m → Fin d) (Fin m → Fin d) ℂ)).submatrix e e) := by
+    have h := isStarProjection_kronecker_one (β := Fin m → Fin d) (hProj s).isStarProjection
     rw [isStarProjection_iff', Matrix.star_eq_conjTranspose] at h ⊢
     rw [Matrix.submatrix_mul_equiv, h.1, Matrix.conjTranspose_submatrix, h.2]
     exact ⟨rfl, rfl⟩
-  · rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hOrth h, Matrix.zero_kronecker]
+  have hPP {s t} (h : s ≠ t) :
+      (P s ⊗ₖ (1 : Matrix (Fin m → Fin d) (Fin m → Fin d) ℂ)).submatrix e e *
+        (P t ⊗ₖ 1).submatrix e e = 0 := by
+    rw [Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, hOrth h, Matrix.zero_kronecker]
     rfl
-  · rw [physicalSlice_blockOp_two, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv]
-    simp only [Finset.mul_sum, Finset.sum_mul, ← Matrix.mul_kronecker_mul, Matrix.one_mul,
-      Matrix.mul_one, (hSupport s _ _).1, (hSupport s _ _).2]
-    exact ⟨rfl, rfl⟩
+  obtain ⟨Ψ, hΨ, hΨc⟩ := exists_isChannel_apply_sum_of_orthogonal _ hP hPP Φ hΦ
+  refine ⟨Ψ, hΨ, fun X ↦ ?_⟩
+  simp only [physCloseN_eq_sum_commonWeightAbsorbedBasis_of_gauge_toTensor S hWeight M G hG]
+  rw [hΨc _ fun s ↦ hs s _]
+  exact Finset.sum_congr rfl fun s _ ↦ hΦK s _
 
 end MPOTensor

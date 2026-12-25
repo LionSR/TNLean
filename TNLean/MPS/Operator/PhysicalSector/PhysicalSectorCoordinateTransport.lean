@@ -7,15 +7,15 @@ module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSubspinMaps
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringTraceFactorization
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Physical-coordinate transport of sector closures
 
-This file identifies the two-site and four-site closures in the physical
+This file identifies the two-site closures in the physical
 sector coordinates of Proposition C.7 with unitary congruences of the
 corresponding closures in the original physical coordinates.  It also proves
 that the physical-sector factorization and its neighboring trace factorization
@@ -28,11 +28,11 @@ are invariant under a square unitary change of physical coordinates.
   channel observation at lines 1821--1825
 
 **Scope restriction (active physical support compression):** the explicit
-`changePhysicalBasis` operation and the two-site/four-site closure transport
+`changePhysicalBasis` operation and the two-site closure transport
 identities do not appear as standalone constructions in CPSV16.  The source
 conjugates the full state by the physical isometry $U$ at lines 1439 and 1582,
 then explicitly ignores $U$ in the proof at lines 1519--1521.  This file gives
-the formal two-site and four-site identities which justify discarding that
+the formal two-site identities which justify discarding that
 basis change.  It is independent of the active factor-support compression.
 Recorded in
 `docs/paper-gaps/cpsv16_active_physical_support_compression.tex`.
@@ -344,20 +344,6 @@ noncomputable def physicalCoordinateMatrixTwo
   Matrix.kroneckerMap (· * ·)
     F.physicalCoordinateMatrix F.physicalCoordinateMatrix
 
-/-- The right-associated four-site product of the physical coordinate matrix. -/
-noncomputable def physicalCoordinateMatrixFour
-    (F : PhysicalSectorFactorization K) :
-    Matrix
-      (Fin (Fintype.card (SectorSiteIndex F)) ×
-        (Fin (Fintype.card (SectorSiteIndex F)) ×
-          (Fin (Fintype.card (SectorSiteIndex F)) ×
-            Fin (Fintype.card (SectorSiteIndex F)))))
-      (Fin d × (Fin d × (Fin d × Fin d))) ℂ :=
-  Matrix.kroneckerMap (· * ·) F.physicalCoordinateMatrix
-    (Matrix.kroneckerMap (· * ·) F.physicalCoordinateMatrix
-      (Matrix.kroneckerMap (· * ·)
-        F.physicalCoordinateMatrix F.physicalCoordinateMatrix))
-
 theorem physicalCoordinateMatrixTwo_isometry
     (F : PhysicalSectorFactorization K) :
     F.physicalCoordinateMatrixTwoᴴ * F.physicalCoordinateMatrixTwo = 1 := by
@@ -371,20 +357,6 @@ theorem physicalCoordinateMatrixTwo_coisometry
   rw [physicalCoordinateMatrixTwo, Matrix.conjTranspose_kronecker,
     ← Matrix.mul_kronecker_mul, F.physicalCoordinateMatrix_coisometry]
   exact Matrix.one_kronecker_one
-
-theorem physicalCoordinateMatrixFour_isometry
-    (F : PhysicalSectorFactorization K) :
-    F.physicalCoordinateMatrixFourᴴ * F.physicalCoordinateMatrixFour = 1 := by
-  simp only [physicalCoordinateMatrixFour, Matrix.conjTranspose_kronecker,
-    ← Matrix.mul_kronecker_mul, F.physicalCoordinateMatrix_isometry]
-  repeat' rw [Matrix.one_kronecker_one]
-
-theorem physicalCoordinateMatrixFour_coisometry
-    (F : PhysicalSectorFactorization K) :
-    F.physicalCoordinateMatrixFour * F.physicalCoordinateMatrixFourᴴ = 1 := by
-  simp only [physicalCoordinateMatrixFour, Matrix.conjTranspose_kronecker,
-    ← Matrix.mul_kronecker_mul, F.physicalCoordinateMatrix_coisometry]
-  repeat' rw [Matrix.one_kronecker_one]
 
 theorem changePhysicalBasis_apply_eq_sum {α β : Type*} [Fintype α]
     (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) (i j : β) :
@@ -444,68 +416,6 @@ theorem physicalCoordinateMatrixTwo_physClose2
     rw [Fintype.sum_prod_type]
   exact h
 
-/-- The four-site closure transforms by the four-site physical coordinate
-matrix. -/
-theorem physicalCoordinateMatrixFour_physClose4
-    (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    singleKrausMap F.physicalCoordinateMatrixFour (physClose4 K X) =
-      physClose4 F.sectorCoordinateTensor X := by
-  rw [F.sectorCoordinateTensor_eq_changePhysicalBasis]
-  ext ⟨i₁, i₂, i₃, i₄⟩ ⟨j₁, j₂, j₃, j₄⟩
-  simp only [physClose4_apply]
-  simp_rw [changePhysicalBasis_apply_eq_sum]
-  simp only [singleKrausMap_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    physicalCoordinateMatrixFour, Matrix.kroneckerMap_apply, physClose4_apply,
-    Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
-    Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_mul']
-  simp_rw [Finset.mul_sum, Finset.sum_mul]
-  let e :
-      ((Fin d × (Fin d × (Fin d × Fin d))) ×
-        (Fin d × (Fin d × (Fin d × Fin d)))) ≃
-      ((((Fin d × Fin d) × (Fin d × Fin d)) × (Fin d × Fin d)) ×
-        (Fin d × Fin d)) := {
-    toFun := fun p ↦
-      ((((p.2.2.2.2, p.1.2.2.2), (p.2.2.2.1, p.1.2.2.1)),
-        (p.2.2.1, p.1.2.1)), (p.2.1, p.1.1))
-    invFun := fun p ↦
-      ((p.2.2, (p.1.2.2, (p.1.1.2.2, p.1.1.1.2))),
-        (p.2.1, (p.1.2.1, (p.1.1.2.1, p.1.1.1.1))))
-    left_inv _ := rfl
-    right_inv _ := rfl }
-  have h := Fintype.sum_equiv e
-      (fun p ↦
-        F.physicalCoordinateMatrix i₁ p.2.1 *
-          (F.physicalCoordinateMatrix i₂ p.2.2.1 *
-            (F.physicalCoordinateMatrix i₃ p.2.2.2.1 *
-              F.physicalCoordinateMatrix i₄ p.2.2.2.2)) *
-          Matrix.trace
-            (K (p.2.1, p.1.1) * K (p.2.2.1, p.1.2.1) *
-              K (p.2.2.2.1, p.1.2.2.1) * K (p.2.2.2.2, p.1.2.2.2) * X) *
-          (star (F.physicalCoordinateMatrix j₁ p.1.1) *
-            (star (F.physicalCoordinateMatrix j₂ p.1.2.1) *
-              (star (F.physicalCoordinateMatrix j₃ p.1.2.2.1) *
-                star (F.physicalCoordinateMatrix j₄ p.1.2.2.2)))))
-      (fun p ↦
-        F.physicalCoordinateMatrix i₄ p.1.1.1.1 *
-          star (F.physicalCoordinateMatrix j₄ p.1.1.1.2) *
-          (F.physicalCoordinateMatrix i₃ p.1.1.2.1 *
-            star (F.physicalCoordinateMatrix j₃ p.1.1.2.2) *
-            (F.physicalCoordinateMatrix i₂ p.1.2.1 *
-              star (F.physicalCoordinateMatrix j₂ p.1.2.2) *
-              (F.physicalCoordinateMatrix i₁ p.2.1 *
-                star (F.physicalCoordinateMatrix j₁ p.2.2) *
-                Matrix.trace
-                  (K (p.2.1, p.2.2) * K (p.1.2.1, p.1.2.2) *
-                    K (p.1.1.2.1, p.1.1.2.2) * K (p.1.1.1.1, p.1.1.1.2) * X)))))
-      (fun _ ↦ by dsimp [e]; ring)
-  rw [Fintype.sum_prod_type] at h
-  conv at h =>
-    rhs
-    rw [Fintype.sum_prod_type]
-    rw [Fintype.sum_prod_type]
-    rw [Fintype.sum_prod_type]
-  exact h
-
 theorem physicalCoordinateMatrixTwo_conjTranspose_physClose2
     (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
     singleKrausMap F.physicalCoordinateMatrixTwoᴴ
@@ -516,16 +426,5 @@ theorem physicalCoordinateMatrixTwo_conjTranspose_physClose2
   simp only [← Matrix.mul_assoc, F.physicalCoordinateMatrixTwo_isometry,
     Matrix.one_mul]
   rw [Matrix.mul_assoc, F.physicalCoordinateMatrixTwo_isometry, Matrix.mul_one]
-
-theorem physicalCoordinateMatrixFour_conjTranspose_physClose4
-    (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    singleKrausMap F.physicalCoordinateMatrixFourᴴ
-        (physClose4 F.sectorCoordinateTensor X) =
-      physClose4 K X := by
-  rw [← F.physicalCoordinateMatrixFour_physClose4]
-  simp only [singleKrausMap_apply, Matrix.conjTranspose_conjTranspose]
-  simp only [← Matrix.mul_assoc, F.physicalCoordinateMatrixFour_isometry,
-    Matrix.one_mul]
-  rw [Matrix.mul_assoc, F.physicalCoordinateMatrixFour_isometry, Matrix.mul_one]
 
 end MPOTensor.PhysicalSectorFactorization

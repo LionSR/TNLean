@@ -7,12 +7,11 @@ module
 
 public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringTraceFactorization
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Channel.TraceNormContractivity
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
-import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
-import TNLean.MPS.MPDO.BNTSectors.BNTFactorizationChannels
+import TNLean.MPS.MPDO.PhysicalSector.BlockedSectorChannels
 import Mathlib.Topology.GDelta.MetrizableSpace
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.TraceNorm.TraceNormAbs
@@ -640,7 +639,7 @@ theorem not_exists_neighboringTraceFactorization :
     ¬∃ F : PhysicalSectorFactorization tensor, Nonempty F.NeighboringTraceFactorization := by
   rintro ⟨F, ⟨H⟩⟩
   exact CPSVBlockingChannelCounterexample.not_exists_two_to_four_site_map
-    H.blockTwo_isRFPViaTS.exists_isChannel_two_to_four
+    (H.exists_isChannel_physCloseN le_rfl (by norm_num))
 
 end MPOTensor.NonCartesianActiveSectorCandidate
 

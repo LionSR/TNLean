@@ -22,6 +22,7 @@
 \begin{definition}[Source-minimal physical-sector factorization]
     \label{def:mpdo_physical_sector_factorization}
     \lean{MPOTensor.PhysicalSectorFactorization,
+        MPOTensor.PhysicalSectorFactorization.SectorSiteIndex,
         MPOTensor.PhysicalSectorFactorization.transformedPhysicalSlice,
         MPOTensor.PhysicalSectorFactorization.transformedPhysicalSlice_eq,
         MPOTensor.PhysicalSectorFactorization.sectorFinEquiv,
@@ -790,87 +791,9 @@
     which gives the three factors on the right-hand side.
 \end{proof}
 
-\begin{definition}[Three-site neighboring operator]
-    \label{def:mpdo_physical_sector_three_site_neighboring_operator}
-    \lean{MPOTensor.PhysicalSectorFactorization.threeSiteNeighboringOperator}
-    \leanok
-    \uses{def:mpdo_minimal_neighboring_operator}
-    Following the three-site closure factorization in
-    \cite[Appendix~C.2, lines~1510--1516]{Cirac2016MPDO_arXiv}, for every
-    outer-sector pair $(k,h)$ define the direct sum of the two neighboring
-    contractions:
-    \begin{align}
-        \Omega_{k,h}
-         & =\bigoplus_l
-        (\eta_{k,l}\otimes\eta_{l,h}).
-        \notag
-    \end{align}
-\end{definition}
-
-\begin{figure}[ht]
-    \centering
-    \begin{minipage}{0.41\textwidth}
-        \centering
-        \begin{align}
-            \mathfrak R_2(\mc K_2(X))_{k,h}
-             & =a_kb_hB_{k,h}(X).
-            \notag
-        \end{align}
-        \begin{center}
-            \tenkzkernel
-            % R_2(K_2(X))_{k,h} = a_kb_h B_{k,h}(X): the two-site
-            % closure, restricted to sector pair (k,h) and traced over
-            % its inner bond space R_k (x) L_h, factors into the scalar
-            % a_kb_h = tr(eta_{k,h}) times the boundary operator
-            % B_{k,h}(X) = sum_{a,b} X_{b,a} (l_k)_a (x) (r_h)_b.
-            % Ink-to-index correspondence: the left pill is the
-            % already-traced closure, its up/down legs the row/column
-            % indices of L_k, R_h; on the right, l_k and r_h are the
-            % sector-coordinate tensors of
-            % Definition~\ref{def:mpdo_sector_boundary_operator}, X the
-            % virtual matrix riding the bond between their own
-            % horizontal indices a, b, and its two ends are sealed --
-            % no further horizontal index survives. Both sides carry
-            % the same boundary signature (virtual-west=0 |
-            % virtual-east=0 | physical-up=2 | physical-down=2).
-            \begin{tenkz}[rows={wire}, cols=2, west=none, east=none]
-                \tn[skin=pill, wide=2,
-                    ports={90@1:physical:$L_k$, 90@2:physical:$R_h$,
-                            270@1:physical:$L_k$, 270@2:physical:$R_h$}]
-                {\mathfrak R_2({\cal K}_2(X))_{k,h}}
-            \end{tenkz}
-            $\;=\;a_kb_h\;$
-            \begin{tenkz}[rows={wire}, cols=3, west=none, east=none]
-                \tn[label pos=225, ports={90:physical:$L_k$, 270:physical:$L_k$}]{l_k} &
-                \tn[skin=ring]{X} &
-                \tn[label pos=225, ports={90:physical:$R_h$, 270:physical:$R_h$}]{r_h}
-            \end{tenkz}
-        \end{center}
-    \end{minipage}\hfill
-    \begin{minipage}{0.56\textwidth}
-        \centering
-        \begin{align}
-            \mathfrak R_3(\mc K_3(X))_{k,l,h}
-             & =B_{k,h}(X)\otimes\eta_{k,l}\otimes\eta_{l,h}.
-            \notag
-        \end{align}
-    \end{minipage}
-    \caption{First each slice is conjugated by $U$ and expressed in the
-        corresponding sector coordinates. After restriction to fixed sectors and
-        the displayed regroupings, the arbitrary-$X$ two- and three-site closures
-        separate into the boundary factor and respectively one or two neighboring
-        contractions, following
-        \cite[lines~638--655 and Appendix~C.2, lines~1435--1448]
-        {Cirac2016MPDO_arXiv}.}
-    \label{fig:mpdo_sector_closure_factorizations}
-\end{figure}
-
 \begin{definition}[Neighboring-operator trace factorization]
     \label{def:mpdo_neighboring_trace_factorization}
     \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.weight_nonneg,
-        MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.neighboringOperator_eq_zero_of_mul_eq_zero,
-        MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.neighborIndex_nonempty_of_mul_ne_zero}
     \leanok
     \uses{def:mpdo_minimal_neighboring_operator}
     Capturing the remaining hypotheses used in the construction of
@@ -974,39 +897,6 @@
     uses the inverse gauge.
 \end{proof}
 
-\begin{lemma}[Trace of the three-site neighboring operator]
-    \label{thm:mpdo_physical_sector_three_site_neighboring_operator_trace}
-    \lean{MPOTensor.PhysicalSectorFactorization.trace_threeSiteNeighboringOperator,
-        MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.trace_threeSiteNeighboringOperator}
-    \leanok
-    \uses{def:mpdo_physical_sector_three_site_neighboring_operator,def:mpdo_neighboring_trace_factorization}
-    Under the neighboring-operator trace factorization of
-    Definition~\ref{def:mpdo_neighboring_trace_factorization}, every
-    outer-sector pair $(k,h)$ satisfies the normalization used in the
-    coarse-graining channel of
-    \cite[Appendix~C.2]{Cirac2016MPDO_arXiv}, lines~1547--1555:
-    \begin{align}
-        \tr(\Omega_{k,h})
-         & =\sum_l\tr(\eta_{k,l})\tr(\eta_{l,h})
-        =a_kb_h.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:mpdo_neighboring_trace_factorization}
-    The trace of a direct sum is the sum of the traces of its blocks, and the
-    trace of a tensor product is the product of the traces. Hence
-    \begin{align}
-        \tr(\Omega_{k,h})
-         & =\sum_l(a_kb_l)(a_lb_h)
-        =a_kb_h\sum_l a_lb_l
-        =a_kb_h.
-        \notag
-    \end{align}
-\end{proof}
-
 \begin{lemma}[Unit closure traces from a neighboring trace factorization]
     \label{thm:mpdo_neighboring_trace_unit_closure}
     \lean{MPOTensor.PhysicalSectorFactorization.leftTraceMatrix,
@@ -1075,42 +965,4 @@
     of the rank-one matrix $(a_kb_h)_{k,h}$ with $\sum_ka_kb_k=1$ equals the
     matrix itself, of trace one. The closed chain of length $N$ has trace
     $\tr(\mathcal T_M^{\,N})$.
-\end{proof}
-
-\begin{lemma}[Partial traces of the sector closures]
-    \label{thm:mpdo_sector_closure_partial_traces}
-    \lean{MPOTensor.PhysicalSectorFactorization.partialTraceRight_twoSiteSectorClosure}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.partialTraceRight_twoSiteSectorClosure}
-    \lean{MPOTensor.PhysicalSectorFactorization.partialTraceRight_threeSiteSectorClosure}
-    \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.sum_threeSite_trace_coefficients}
-    \leanok
-    \uses{thm:mpdo_two_site_sector_closure_factorization,thm:mpdo_three_site_sector_closure_factorization,def:mpdo_neighboring_trace_factorization}
-    For every virtual matrix $X$,
-    \begin{align}
-        \tr_{R_k\otimes L_h}\!\left(\mc K_{2;k,h}(X)\right)
-         & =\tr(\eta_{k,h})B_{k,h}(X)
-        =a_kb_h B_{k,h}(X).
-        \notag
-    \end{align}
-    Similarly,
-    \begin{align}
-        \tr_{(R_k\otimes L_l)\otimes(R_l\otimes L_h)}
-        \!\left(\mc K_{3;k,l,h}(X)\right)
-         & =\tr(\eta_{k,l})\tr(\eta_{l,h})B_{k,h}(X),
-        \notag
-    \end{align}
-    and summing the scalar coefficient over $l$ gives $a_kb_h$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_two_site_sector_closure_factorization,thm:mpdo_three_site_sector_closure_factorization}
-    The partial trace of $A\otimes B$ is $\tr(B)A$. The two-site identity
-    follows immediately. For three sites, the coefficient is
-    \begin{align}
-        \sum_l (a_kb_l)(a_lb_h)
-         & =a_k\left(\sum_l a_lb_l\right)b_h
-        =a_kb_h.
-        \notag
-    \end{align}
 \end{proof}

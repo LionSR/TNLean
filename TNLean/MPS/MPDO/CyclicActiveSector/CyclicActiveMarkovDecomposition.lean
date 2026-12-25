@@ -10,6 +10,7 @@ public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 public import TNLean.MPS.Operator.Simple.CommutingForm
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport

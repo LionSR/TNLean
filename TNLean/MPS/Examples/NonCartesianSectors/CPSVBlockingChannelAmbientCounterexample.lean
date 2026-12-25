@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientCounterexample
-import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
 
 /-!
@@ -112,7 +112,7 @@ theorem ambient_blockTwo_not_isRFPViaTS
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
     ¬ IsRFPViaTS ((ambient mu B hmu).blockOp 2) :=
   fun hRFP ↦ not_exists_ambient_two_to_four_site_map mu B hmu hGauge
-    hRFP.exists_isChannel_two_to_four
+    ((isRFPViaTS_blockOp_iff _ 2).mp hRFP).2
 
 /-- **False source result:** CPSV16 Proposition `prop2to5` is false under its
 complete standing hypotheses, and the same witness refutes the blocked

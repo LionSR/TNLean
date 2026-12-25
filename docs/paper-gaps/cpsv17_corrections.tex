@@ -431,8 +431,12 @@ Proposition~\ref{cpsv-prop2to5}. If $M$ denotes the two-site block of $K$,
 	block in Theorem~\ref{cpsv-thm:main-simple}(ii)$\Rightarrow$(v).
 	Both conclusions therefore fail under the printed standing hypotheses.
 \end{refutation}
-A corrected implication would require additional hypotheses; the results
-here do not determine such a criterion.
+Under the same hypotheses the conclusion holds for longer chains: for all $m,n\geq3$ there is
+a tpCPM taking $K_m(X)$ to $K_n(X)$ for every $X\in M_D(\mathbb C)$, so the block of
+$n\geq3$ sites of $K$ is an RFP. Let $T_{kh}=\tr\eta_{kh}$ for the neighboring operators of
+a weight-absorbed representative. Such maps exist between $m$ and $n$ sites whenever
+$T^{m-1}=T^{n-1}$, and idempotence of the physical-trace transfer gives $T^3=T^2$ but not
+$T^2=T$.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/BNTSectors/BNTFactorizationChannels.html\#MPOTensor.blockOp_isRFPViaTS_of_isSAL_of_physTraceTransfer_sq}{Lean proof for blocks of at least three sites}.}
 The complete counterexample, including all standing hypotheses and the
 nonexistence of both tpCPMs, is formalized in Lean.\footnote{\href{https://github.com/LionSR/TNLean/blob/f45bfbbccf671395e4f6018845f81b8aaaad4cb1/TNLean/MPS/MPDO/CPSVBlockingChannelAmbientCounterexample.lean\#L124}{Lean proof of the Proposition C.15 and blocked-RFP counterexample}.}
 
