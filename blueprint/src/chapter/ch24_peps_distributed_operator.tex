@@ -1,6 +1,10 @@
 \section{Exact operator contraction for distributed PEPS compression}
 \label{sec:peps_distributed_operator}
-This is the finite operator representation used in
+\begin{tntensors}
+    \tntype{op}{up, down}
+    \tndeclare{A_{q},A_{r_g},A_{q'}}{op, block, gray}
+\end{tntensors}
+The operator representation of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{04-compression.tex}, lines 565--579.
 Let $P$ be a finite party set, $G$ a finite set of gate occurrences,
@@ -23,9 +27,7 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \begin{align*}
         \mathcal L := \bigsqcup_{g\in G}\Bigl(\{(g,\mathrm{star},q):q\in P_g\setminus\{r_g\}\}\sqcup\{(g,\mathrm{sample},\{p,q\}):\{p,q\}\subseteq P_g,\ p\ne q\}\Bigr).
     \end{align*}
-    A gate with participants $P_g=\{r_g,q,q'\}$ has the two star links drawn
-    heavy, from the root to the other two participants, and three sample links
-    drawn thin, one for each pair:
+    For $P_g=\{r_g,q,q'\}$, with heavy star links and thin sample links,
     \begin{tnmath}
         \[ \graph[gap=2.6]{ r_g : dot \at (0,0) \\ q : dot \at (2,0) \\ q' : dot \at (1,1.5) \\ \wire r_g, q : heavy \\ \wire r_g, q' : heavy \\ \wire r_g, q : bend=30, gray \\ \wire r_g, q' : bend=30, gray \\ \wire q, q' : gray } \]
     \end{tnmath}
@@ -263,7 +265,13 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \label{def:compression_operator_operator}
     \lean{TNLean.Network.DistributedOperatorContraction.contractedOperator}
     \leanok
-    Contracting the endpoint tensors of Definition~\ref{def:compression_operator_endpoint_tensor} with identity bond matrices $I_{D_\ell}$ on all $\ell\in\mathcal L$ defines the operator $\sigma:\prod_{p\in P}Y_p\to\prod_{p\in P}X_p$.
+    Contracting the endpoint tensors of Definition~\ref{def:compression_operator_endpoint_tensor} with identity bond matrices $I_{D_\ell}$ on all $\ell\in\mathcal L$ defines the operator $\sigma:\prod_{p\in P}Y_p\to\prod_{p\in P}X_p$. For one gate with
+    $P_g=\{r_g,q,q'\}$, with the star links heavy,
+    \begin{tnmath}
+    \[ \sigma = \tn[gap=2.4]{ A_{q} & A_{r_g} & A_{q'} \\
+        \wire A_{q}, A_{r_g} : heavy, bend=18 \\ \wire A_{q}, A_{r_g} : bend=-18 \\ \wire A_{r_g}, A_{q'} : heavy, bend=18 \\ \wire A_{r_g}, A_{q'} : bend=-18 \\
+        \wire A_{q}, A_{q'} : bend=-45 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Reduction to one label per link]

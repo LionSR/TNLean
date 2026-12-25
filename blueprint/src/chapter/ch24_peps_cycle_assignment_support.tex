@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndeclare{u_e,u_f}{square, red}
+\end{tntensors}
 \begin{lemma}[Equality of ordered edges and supported cycle assignments]
     \label{thm:peps_cycle_assignment_support}
     \lean{ManyBody.Edge.ofAdj_eq_iff_endpoints,
@@ -9,7 +13,12 @@
     unordered endpoint pairs agree. A coordinate that is constant on
     the endpoints of one edge distinguishes it from an edge whose
     endpoint has a different coordinate. Let $R$ have a chosen tree $T$. Any bond assignment supported on
-    internal non-tree edges is recovered by restricting it to those edges and
+    internal non-tree edges, as here $u_e,u_f$ with $T$ in thick lines,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ \wire (4,3)--(3,3)--(2,3)--(2,2)--(3,2)--(4,2) : heavy \\
+            u_e : label=right \at (3,3)--(3,2) \\ u_f : label=right \at (4,3)--(4,2) \\ R : note, left \on (2,2)..(2,3) } \]
+    \end{tnmath}
+    is recovered by restricting it to those edges and
     extending it by the identity (used for the accessible
     systems and local movement of \cite[Theorem~6.16]{Schuch2010PEPS}).
 \end{lemma}

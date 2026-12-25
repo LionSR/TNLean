@@ -1,19 +1,18 @@
 \subsection{Contractions with independently sized bonds}
 \label{sec:peps_dependent_networks}
 
-
 \begin{tntensors}
     \tndeclare{A_1,A_2}{mps, gray}
     \tndeclare{B_e,B_f}{matrix, red}
     \tndeclare{M}{block, yellow}
+    \tndeclare{M_{e,+}^{T},M_{e,-}}{matrix, yellow}
 \end{tntensors}
 
 Let $\mathcal V$ and $\mathcal E$ be finite sets of vertices and labelled
 oriented bonds, with tail and head maps $t,h:\mathcal E\to\mathcal V$.
 Each bond $e$ has its own finite alphabet $X_e$, and each vertex $v$ has its
 own physical alphabet $Y_v$. Parallel bonds remain distinct; a bond with
-$t(e)=h(e)$ has two distinct incidences. These conventions express the
-linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
+$t(e)=h(e)$ has two distinct incidences. Compare \cite[Definition~5.1]{Schuch2010PEPS}.
 % Source: Papers/1001.3807/paper_v3.tex:1310--1316; the generic finite
 % multigraph notation below is auxiliary to thm:2d:closure.
 
@@ -34,7 +33,11 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     and $+$ the head. Put $I_v=\{(e,\epsilon):v(e,\epsilon)=v\}$ and
     $\mathcal X_v=\prod_{(e,\epsilon)\in I_v}X_e$.
     An incidence configuration $\beta$ assigns $\beta_{e,\epsilon}\in X_e$
-    independently. Restriction to $I_v$ defines a bijection
+    independently,
+    \begin{tnmath}
+        \[ \tn[gap=2]{ t(e) : box, gray, left=none, right=\beta_{e,-} & & & h(e) : box, gray, left=\beta_{e,+}, right=none }\,. \]
+    \end{tnmath}
+    Restriction to $I_v$ defines a bijection
     $R:\prod_{e,\epsilon}X_e\to\prod_v\mathcal X_v$ with
     $(R\beta)_v(e,\epsilon)=\beta_{e,\epsilon}$; its inverse reads the
     coordinate in the unique incident vertex. The bond-pair bijection is
@@ -100,10 +103,9 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     $p=(e,\epsilon)$, and put
     $A_v^M(\eta,s)=\sum_{\zeta\in\mathcal X_v}
         \bigl(\prod_{p\in I_v}M_p(\eta_p,\zeta_p)\bigr)A_v(\zeta,s)$. Then
-    \begin{align*}
-        \mathcal N_{A^M}(B)=\mathcal N_A(B^M),\qquad
-        B^M_e=M_{e,+}^{T}B_eM_{e,-}.
-    \end{align*}
+    \begin{tnmath}
+    \[ \mathcal N_{A^M}(B)=\mathcal N_A(B^M),\qquad B^M_e = \tn{ M_{e,+}^{T} & B_e & M_{e,-} }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_incidence_sums}
@@ -142,8 +144,6 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
         \[ \mathcal C_{A,C}(M)=\tn{ A_1 : block, up, down & - & A_2 : block, up, down \\ M : wide=3 }\,. \]
     \end{tnmath}
     Its range is $\mathcal S_{A,C}=\operatorname{im}\mathcal C_{A,C}$.
-    Equivalently, $\psi\in\mathcal S_{A,C}$ if and only if one $M$ satisfies
-    $\mathcal C_{A,C}(M)(\sigma)=\psi(\sigma)$ for every $\sigma$.
     The function $M$ may correlate all cut indices.
 \end{definition}
 
@@ -216,7 +216,7 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     into one sum at each coordinate. Identity entries force equality of
     the remaining coordinates. For the fixed-vector assertion, induct on
     the finite set of coordinates at which $P_v$ replaces the identity,
-    using the one-coordinate formula and coordinatewise composition.
+    using the one-coordinate formula.
 \end{proof}
 
 \begin{lemma}[A product range is determined by its slices]%

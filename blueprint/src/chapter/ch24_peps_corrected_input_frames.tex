@@ -72,7 +72,13 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
     For a set $S$ of original source occurrences of a circuit $W$, let
     $A(S)$ be the set of all endpoint parties of occurrences in $S$. Among the surviving partial
     source positions, a position is corrected if its original occurrence lies in $S$, and crossing if its two endpoints lie on opposite sides of $A(S)$.
-    Write $C$ and $T$ for the corrected and crossing register lists in the inherited original order, along with their Boolean-labelled versions recording whether each register lies in $A(S)$.
+    Write $C$ and $T$ for the corrected and crossing register lists in the inherited original order, along with their Boolean-labelled versions recording whether each register lies in $A(S)$. For $S$ of two sources, and with
+    fixed sources thin,
+    \begin{tnmath}
+        \[ \graph[gap=2]{ A(S) : region, gray, label=above \on (0,0)..(2,1) \\ p_1 : node, blue \at (0,1) \\ p_2 : node, blue \at (0,0) \\ p_3 : node, blue \at (2,0) \\ p_4 : node, gray \at (4,0) \\ p_5 : node, gray \at (4,1) \\
+            \wire p_1, p_2 : blue, heavy \\ \wire p_2, p_3 : blue, heavy \\ \wire p_1, p_3 \\ \wire p_1, p_5 : red, heavy \\ \wire p_3, p_4 : red, heavy \\ \wire p_4, p_5 \\
+            S : text, blue \at (1,-.35) \\ T : text, red \at (3,-.35) \\ T : text, red \at (3,1.35) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The free positions are corrected or crossing]

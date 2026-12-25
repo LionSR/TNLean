@@ -1,10 +1,9 @@
 \subsection{Matched representations and a common local inverse}
 \label{sec:peps_dependent_projectors}
 
-
 \begin{tntensors}
-    \tndeclare{B_e}{matrix, yellow}
-    \tndeclare{U_e(q_{h(e)}),U_e(q_{t(e)}^{-1})}{matrix, red}
+    \tndeclare{B_e}{matrix, red}
+    \tndeclare{U_e(q_{h(e)}),U_e(q_{t(e)}^{-1})}{matrix, yellow}
     \tndeclare{A_1,A_2}{block, gray}
     \tndeclare{A^0_1,A^0_2}{block, blue}
     \tndeclare{L_1,L_2}{gate, yellow}
@@ -87,28 +86,19 @@ ends of that bond and the dual action at its tail.
     $\mathcal N_{\sum_i A^i}(B)=\sum_{q:\mathcal V\to J}
         \mathcal N_{(A^{q_v}_v)_v}(B)$ and
     $\mathcal N_{(c_vA_v)_v}(B)=(\prod_vc_v)\mathcal N_A(B)$.
-    For fixed vertex labels $q$, contracting the local matrices $W_v(q_v)$
-    gives the product of the entries of
-    $U_e(q_{h(e)})B_eU_e(q_{t(e)}^{-1})$. Consequently, with $n=|\mathcal V|$,
-    \begin{align}
-        \mathcal N_{A^0}(B)(R\sigma)
-        =|G|^{-n}\sum_{q:\mathcal V\to G}\prod_e
-        [U_e(q_{h(e)})B_eU_e(q_{t(e)}^{-1})]_{
-            \sigma_{e,+},\sigma_{e,-}}.
-        \label{eq:peps_dependent_projector_expansion}
-    \end{align}
-    No semi-regularity or unitarity is required in this independent-bond
-    version of the projector contraction of \cite[Theorem~5.9]{Schuch2010PEPS}.
+    Hence, with $n=|\mathcal V|$,
+    \begin{tnmath}
+    \begin{equation} \mathcal N_{A^0}(B)(R\sigma) = |G|^{-n}\sum_{q:\mathcal V\to G}\prod_e\;
+        \tn{ U_e(q_{h(e)}) : left=\sigma_{e,+} & B_e & U_e(q_{t(e)}^{-1}) : right=\sigma_{e,-} } \label{eq:peps_dependent_projector_expansion} \end{equation}
+    \end{tnmath}
+    (compare \cite[Theorem~5.9]{Schuch2010PEPS}).
     % Source: Papers/1001.3807/paper_v3.tex:1582--1621.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_incidence_sums,def:peps_dependent_incident_action}
     Expanding each local average collects the factor $|G|^{-n}$, and regrouping
-    the incident matrix factors by bonds turns the independent sum over the two indices of each bond, by
-    (\ref{eq:peps_dependent_incidence_sum}), into
-    \begin{tnmath}
-        \[ \tn{ U_e(q_{h(e)}) : left=\sigma_{e,+} & B_e & U_e(q_{t(e)}^{-1}) : right=\sigma_{e,-} }\,. \]
-    \end{tnmath}
+    the factors of the matrices $W_v(q_v)$ by bonds factors the sum over the incidence labels by
+    (\ref{eq:peps_dependent_incidence_sum}).
 \end{proof}
 
 \begin{lemma}[Vertex gauges preserve canonical networks]%
@@ -117,8 +107,7 @@ ends of that bond and the dual action at its tail.
         TNLean.PEPS.DependentBondNetwork.network_averagingSite_vertexGauge}
     \leanok
     \uses{def:peps_dependent_averaging_site}
-    As in the virtual symmetry of \cite[Definition~5.1]{Schuch2010PEPS}, for
-    any $q:\mathcal V\to G$ and arbitrary matrices $B_e$, set
+    (\cite[Definition~5.1]{Schuch2010PEPS}) For any $q:\mathcal V\to G$ and arbitrary matrices $B_e$, set
     $B_e^q=U_e(q_{h(e)})B_eU_e(q_{t(e)}^{-1})$. Then
     $\mathcal N_{A^0}(B^q)=\mathcal N_{A^0}(B)$;
     in particular, the group-label change

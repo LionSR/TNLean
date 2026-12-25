@@ -5,6 +5,7 @@
     \tndeclare{A,A^\dagger}{matrix, gray, bond[heavy]}
     \tndeclare{B,B^{\mathsf T}}{matrix, blue, bond[heavy]}
     \tndeclare{C,P}{matrix, paper, bond[heavy]}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
 \end{tntensors}
 
 For a connected region with connected complement, the reduced state of a
@@ -134,7 +135,11 @@ is fixed by the number of bonds that cross the cut.
     \uses{thm:peps_connected_regular_region_gram,thm:peps_regular_boundary_normalization}
     Consider a finite graph PEPS with regular bonds and a $G$-isometric
     tensor at every site. Assume that both $R$ and its complement
-    induce nonempty connected graphs, and that $b>0$ bonds cross the cut.
+    induce nonempty connected graphs, and that $b>0$ bonds cross the cut, as here $b=8$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (2,2)..(3,3) \\ \sites{4}{4} \\ \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (3,y)--(4,y) : red, heavy \for y=2..3 \\
+            \wire (x,1)--(x,2) : red, heavy \for x=2..3 \\ \wire (x,3)--(x,4) : red, heavy \for x=2..3 \\ R : text \at (2.5,2.5) } \]
+    \end{tnmath}
     For the untwisted contraction there is a positive normalization of
     the physical PEPS vector to a unit vector. Its reduced state
     on $R$ has rank $r=|G|^{b-1}$ and a flat spectrum:

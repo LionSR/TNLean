@@ -1,9 +1,9 @@
 \subsection{Coherent coefficients forced by complementary cuts}
 \label{sec:peps_dependent_bond_support}
 
-
 \begin{tntensors}
     \tndeclare{B_e}{matrix, red}
+    \tndeclare{U_e(q_{h(e)}),U_e(q_{t(e)}^{-1})}{matrix, yellow}
 \end{tntensors}
 
 Retaining the independent incidence spaces and incident representations of
@@ -95,7 +95,10 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
     a vector in $\operatorname{im}F_e$.
     The slice at bond $e$ and remaining configuration $\tau$ is
     $S_{e,\tau}\psi(s)=(\mathcal R\psi)(\tau[e\leftarrow s])$.
-    Put $B_e(q)=U_e(q_{h(e)})B_eU_e(q_{t(e)}^{-1})$.
+    Put
+    \begin{tnmath}
+    \[ B_e(q) = \tn{ U_e(q_{h(e)}) & B_e & U_e(q_{t(e)}^{-1}) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Canonical products, slices, and extracted sums]%
@@ -117,7 +120,7 @@ four-block comparison of \cite[Theorem~5.5]{Schuch2010PEPS}.
         c_p(\mathcal N_{A^0}(B))
                             & =|G|^{-n}\sum_q\prod_e\ell_{e,p_e}(B_e(q)).\nonumber
     \end{align}
-    These identities require neither semi-regularity nor restrictions on $B$.
+    
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dependent_projector_expansion,thm:peps_dependent_coefficient_extraction}

@@ -91,7 +91,10 @@
     \lean{TNLean.PEPS.torusIncidentDualPlaquettes}
     \leanok
     For a physical observation region $R$, let $B(R)$ consist of dual
-    plaquettes with at least one of their four physical corners in $R$.
+    plaquettes with at least one of their four physical corners in $R$ (red):
+    \begin{tnmath}
+        \[ \tn[lattice]{ : blue \face (x,y)..(x+1,y+1) \for x=2..4, y=1..3 \where x+y<7 \\ \sites{6}{4} \\ : site, dot, red, label=none \at (3,2), (4,2), (3,3) \\ {B(R)} : note, blue, right \on (4.5,1.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A detour with no incident physical bond crossings]%

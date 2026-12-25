@@ -17,10 +17,11 @@
     \uses{def:cycleTensorOfMPS}
     Let $n\geq3$ and $0<L<n$. Enumerate an arc $R$ of $L$ sites in
     cyclic order. A physical configuration on $R$ is then a word
-    $\sigma=(i_1,\ldots,i_L)$. There are exactly two crossing bonds,
-    entering and leaving the arc. If a boundary coefficient is
-    $x(a,b)$ on their ordered bond values, its boundary matrix is
-    $X_{ba}=x(a,b)$. Write $E_R$ for the corresponding ordering of
+    $\sigma=(i_1,\ldots,i_L)$, and two bonds cross, with values $a$ and $b$:
+    \begin{tnmath}
+        \[ \tn{ A : up=i_1, left=a & A : up=i_2 & \cdots & A : up=i_L, right=b }\,. \]
+    \end{tnmath}
+    If a boundary coefficient is $x(a,b)$, its boundary matrix is $X_{ba}=x(a,b)$. Write $E_R$ for the corresponding ordering of
     physical coefficients.
 \end{definition}
 
