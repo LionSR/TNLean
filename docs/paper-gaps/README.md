@@ -116,6 +116,7 @@ notes, are in the QICLean repository and are published at
 - [`rmp_peps_quantum_double_g_isometry`](rmp_peps_quantum_double_g_isometry.tex) (scope restriction, resolved): Quantum-Double PEPS: Normalization, Representations and Scope
 - [`rmp_peps_rvb_bond_vacuum`](rmp_peps_rvb_bond_vacuum.tex) (local correction, resolved): The RVB Tensor: the Singlet Matrix on the Vacuum
 - [`rmp_peps_transfer_fixed_points_scope`](rmp_peps_transfer_fixed_points_scope.tex) (scope restriction, open): The Number of Fixed Points of the Transfer Operator of a Topological PEPS
+- [`rmp_reflection_unitary_gauge`](rmp_reflection_unitary_gauge.tex) (local correction, resolved): Reflection Symmetry: The Gauge Is Unitary Only in the Balanced Canonical Form
 - [`rmp_spt_fixed_point_onsite_scope`](rmp_spt_fixed_point_onsite_scope.tex) (scope restriction, resolved): SPT Fixed Points with Time Reversal and Reflection
 - [`rmp_spt_fixed_point_supplied_representation`](rmp_spt_fixed_point_supplied_representation.tex) (scope restriction, resolved): SPT Fixed Points from a Supplied Projective Representation
 - [`rmp_spt_fixed_point_tensor`](rmp_spt_fixed_point_tensor.tex) (false source, resolved): SPT Fixed Points: The Printed Tensor Is Not Normal
@@ -285,6 +286,7 @@ notes, are in the QICLean repository and are published at
 - [`mswc24_same_phase_circuit_normal_case`](mswc24_same_phase_circuit_normal_case.tex) (scope restriction, resolved): Circuits Between States in the Same Phase: the Normal Case
 - [`mswc24_same_phase_compatible_seed`](mswc24_same_phase_compatible_seed.tex) (scope restriction, resolved): Compatible Coherent Seeds and Non-Normal State Conversion
 - [`mswc24_sequential_factorization_positive_block_length`](mswc24_sequential_factorization_positive_block_length.tex) (local correction, resolved): Sequential Factorization of the Blocked Isometry: Positive Block Length
+- [`mswc24_supplement_errata`](mswc24_supplement_errata.tex) (false source, resolved): Four Slips in the Supplemental Material of the Log-Depth Preparation Paper
 - [`mswc24_tree_measurement_scope`](mswc24_tree_measurement_scope.tex) (scope restriction, resolved): The Tree Circuit with Measurements: Rounds, Registers, and Chain Length
 - [`mswc24_tree_mera_scope`](mswc24_tree_mera_scope.tex) (scope restriction, resolved): The Tree Circuit as a Multiscale Network: Two-Site Injectivity and Chain Length
 - [`mswc24_zero_subleading_spectrum_endpoint`](mswc24_zero_subleading_spectrum_endpoint.tex) (local correction, resolved): Exact Preparation at a Zero Subleading Transfer Spectrum

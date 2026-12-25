@@ -662,17 +662,9 @@ theorem IsGIsometric.torusLabelledDualFlux_plaquette_density_ne_of_holonomy_clas
   have hQM : Q C * M = M := by simpa [C, M] using hQ (torusDualFluxLabels g p) C
   have hQN : Q C * N = 0 := by
     simpa [C, N, Option.some.injEq, ite_eq_right hc] using hQ (torusDualFluxLabels g' p') C
-  refine ⟨hM, hN, ?_, ?_⟩
-  · intro he
-    have ht : (M * Mᴴ).trace ≠ 0 := mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM
-    have hmul := congrArg (fun K ↦ Q C * K) he
-    rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-      hQM, hQN, Matrix.zero_mul, smul_zero] at hmul
-    exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp
-      ((smul_eq_zero.mp hmul).resolve_left (inv_ne_zero ht)))
-  · intro c hEq
-    have hmul := congrArg (fun K ↦ Q C * K) hEq
-    rw [hQM, Matrix.mul_smul, hQN, smul_zero] at hmul; exact hM hmul
+  refine ⟨hM, hN, normalized_gram_ne_of_left_action _ _ (Q C) hM hQM hQN, fun c hEq ↦ ?_⟩
+  have hmul := congrArg (fun K ↦ Q C * K) hEq
+  rw [hQM, Matrix.mul_smul, hQN, smul_zero] at hmul; exact hM hmul
 
 /-- **Endpoint immobility on all labelled-bond tori `width, height ≥ 2`:** for any regular
 `G`-isometric site tensor and any nonidentity flux `g ≠ 1`, an open dual flux string with

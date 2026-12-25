@@ -160,33 +160,13 @@ theorem bond_hamiltonian_eigenvalues_bounds {L q : ℕ} (hq : 0 < q)
   let : Nonempty (Fin L → Fin q) := config
   have hpsd : Φ.hamiltonian.PosSemidef :=
     Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i _ ↦ h0 i)
-  have hsubPsd : ((((L - 1 : ℕ) : ℂ) • (1 : Matrix (Fin L → Fin q) _ ℂ)) -
-      Φ.hamiltonian).PosSemidef := by
-    have hsum : ∑ i : Fin (L - 1), ((1 : Matrix (Fin L → Fin q) _ ℂ) - Φ.term i) =
-        (((L - 1 : ℕ) : ℂ) • (1 : Matrix (Fin L → Fin q) _ ℂ)) - Φ.hamiltonian := by
-      rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-        ← Nat.cast_smul_eq_nsmul ℂ]; rfl
-    exact Matrix.nonneg_iff_posSemidef.mp (hsum ▸ Finset.sum_nonneg fun i _ ↦ sub_nonneg.mpr (h1 i))
-  have heigLe (j : Fin L → Fin q) : hRaw.eigenvalues j ≤ (L : ℝ) := by
-    let u := hRaw.eigenvectorBasis j
-    let uf : (Fin L → Fin q) → ℂ := fun x ↦ u.ofLp x
-    have hu_norm : ‖u‖ = 1 := hRaw.eigenvectorBasis.orthonormal.1 j
-    have hu_inner : star uf ⬝ᵥ uf = 1 := by
-      have hdot : inner ℂ u u = 1 := by rw [inner_self_eq_norm_sq_to_K, hu_norm]; simp
-      rwa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at hdot
-    have hu_eig : Φ.hamiltonian *ᵥ uf = (hRaw.eigenvalues j : ℂ) • uf := by
-      have hlin := hRaw.toEuclideanCLM_eigenvectorBasis j
-      ext x; exact congrArg (fun v : EuclideanSpace ℂ (Fin L → Fin q) ↦ v.ofLp x) hlin
-    have hq0 := hsubPsd.dotProduct_mulVec_nonneg uf
-    have hval : star uf ⬝ᵥ ((((L - 1 : ℕ) : ℂ) • (1 : Matrix (Fin L → Fin q) _ ℂ)) -
-        Φ.hamiltonian) *ᵥ uf = ((L - 1 : ℕ) : ℂ) - (hRaw.eigenvalues j : ℂ) := by
-      rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, hu_eig, dotProduct_sub,
-        dotProduct_smul, dotProduct_smul, hu_inner, smul_eq_mul, smul_eq_mul, mul_one, mul_one]
-    rw [hval] at hq0
-    have hre : 0 ≤ (((L - 1 : ℕ) : ℂ) - (hRaw.eigenvalues j : ℂ)).re := (RCLike.nonneg_iff.mp hq0).1
-    simp only [Complex.sub_re, Complex.natCast_re, Complex.ofReal_re] at hre
-    have hLm1 : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) := by exact_mod_cast Nat.sub_le L 1
-    linarith only [hre, hLm1]
+  have hle : Φ.hamiltonian ≤ algebraMap ℝ _ ((L - 1 : ℕ) : ℝ) := by
+    change ∑ i, Φ.term i ≤ _
+    simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one,
+      map_natCast] using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ h1 i
+  have heigLe (j : Fin L → Fin q) : hRaw.eigenvalues j ≤ (L : ℝ) :=
+    ((le_algebraMap_iff_spectrum_le (a := Φ.hamiltonian) hRaw.isSelfAdjoint).mp hle _
+      (hRaw.eigenvalues_mem_spectrum_real j)).trans (Nat.cast_le.mpr (Nat.sub_le L 1))
   obtain ⟨j0, hj0⟩ := minEigenvalue_achieved hRaw
   refine ⟨hj0 ▸ hpsd.eigenvalues_nonneg j0, hj0 ▸ heigLe j0,
     fun j ↦ ⟨hpsd.eigenvalues_nonneg j, heigLe j⟩⟩

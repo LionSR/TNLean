@@ -42,8 +42,7 @@ theorem eq_lSymbol_of_isDressedProportional (fd : FusionData F) (ad : ActionData
 normal) has `ActionData` whose double-action trees are dressed proportional with scalars
 `lam (g, h)`, and `A` is any normal positive-dimensional MPS tensor with `SameMPV₂Pos B A`, then
 the selected `L`-symbol of any `ActionData F A` differs from `lam` by a two-coboundary.
-Source: Molnár–Ge–Schuch–Cirac (`arXiv:1706.07329v2`, Proposition 20 and Theorem 22);
-Stephen (`arXiv:2404.15883`, Section 6.3). -/
+Source: Molnár–Ge–Schuch–Cirac (`arXiv:1706.07329v2`, Proposition 20 and Theorem 22). -/
 theorem exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos
     {G : Type} [Group G] {d D_B D_A : ℕ} {F : GroupFamily G (Fin d)} (fd : FusionData F)
     {B : MPSTensor d D_B} (adB : ActionData F B) (hinvB : ∀ g, FixesMPV (F.tensor g) B)

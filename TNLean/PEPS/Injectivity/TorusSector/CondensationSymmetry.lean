@@ -74,7 +74,7 @@ private theorem exists_quotient_representation_of_projection
     have hy : (e y : P) = T x := apply_averageMap_of_forall_comp_eq hT.invariant x
     have hx : r (T x) = e y := Subtype.ext ((hπT _ ⟨x, rfl⟩).trans hy.symm)
     have hg : ∀ h : H, (T ∘ₗ ρ g) ∘ₗ τ h = T ∘ₗ ρ g := fun h => by
-      have h1 : ρ g ∘ₗ τ h = 
+      have h1 : ρ g ∘ₗ τ h =
           τ ⟨g * h * g⁻¹, ‹H.Normal›.conj_mem h h.property g⟩ ∘ₗ ρ g := by
         change ρ g * ρ h = ρ (g * h * g⁻¹) * ρ g
         rw [← map_mul, ← map_mul, inv_mul_cancel_right]

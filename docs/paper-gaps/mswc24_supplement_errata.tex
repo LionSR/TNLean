@@ -1,0 +1,62 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{Four Slips in the Supplemental Material of the Log-Depth Preparation Paper}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+The four printed statements below fail as written; none changes a theorem of
+the source. Line numbers refer to the arXiv source of
+\cite{Malz2024Preparation}.
+
+\section{The block form without blocking (eq.~(S2), lines 968--973)}
+The source states that after a gauge transformation every tensor has the form
+$A^i=\bigoplus_{j}\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})\otimes A^i_j$
+with normal $A_j$. For a periodic tensor this needs blocking. Take $d=D=2$,
+$A^0=E_{12}$ and $A^1=E_{21}$. Then $\phi_N=0$ for odd $N$, and for even $N$
+the state is the cat state $(\ket{0101\cdots}+\ket{1010\cdots})/\sqrt2$, whose
+two-point function $\langle Z_1Z_{1+r}\rangle=(-1)^r$ oscillates. For a sum
+$\sum_j\beta_j\ket{v_j}$ of normal translation-invariant states that are
+asymptotically orthogonal, the two-point function at large $N$ is a convex
+combination of the normal ones, each of which converges as $r\to\infty$.
+So no presentation of the form (S2) exists.
+\begin{quote}
+\textbf{Local fix.} Block first: the canonical form holds for a blocked tensor
+(\texttt{MPSTensor.exists\_isLeftCanonicalBNTPresentation\_afterBlocking\_pos\_normalized}).
+The measurement construction for arbitrary tensors already blocks by
+$\gcd(N,D!)$ (\texttt{mswc24\_measurement\_preparation\_scope.tex}).
+\end{quote}
+
+\section{The trace formula for the connected correlator (eq.~(S19), lines 1134--1139)}
+$\operatorname{Tr}(E^{N-s-1}E_{\mathcal O}E^{s-1}E_{\mathcal O'})$ places
+$\mathcal O'$ at site $s+1$, not $s$. For sites $1$ and $s$ the powers are
+$E^{s-2}$ and $E^{N-s}$. The lower bound of Lemma~2 survives, since
+$\lvert\lambda_2\rvert^{s-2}\ge\lvert\lambda_2\rvert^{s-1}$.
+\begin{quote}
+\textbf{Local fix.} The library uses the corrected count
+(\texttt{MPSTensor.inner\_mpvState\_placeAlong\_chainWindow\_mul}).
+\end{quote}
+
+\section{A factor two in the proof of Theorem~1 (lines 1258--1260)}
+With $d$ the trace distance, $d(\widetilde\phi,\phi)\le\mu/3$ gives
+$\lvert\widetilde a_Q-a_Q\rvert\le2\lVert Q\rVert\,d(\widetilde\phi,\phi)\le2\mu/3$,
+not $\mu/3$. Choosing $N$ with $d(\widetilde\phi,\phi)\le\mu/6$ restores the
+printed inequalities; only constants change.
+
+\section{The exponent in eq.~(S37) (line 1275)}
+The last term is $\sqrt{2c_0}\,N^{-\eta/2}$, as in eq.~(S24) and the bound on
+$d(\phi_N,\widetilde\phi_N)$ before it, not $\sqrt{2c_0}\,N^{-\eta}$. It still
+vanishes as $N\to\infty$, so the conclusion is unchanged.
+
+\section{Status}
+The library's proof of the depth lower bound takes a different route and
+uses none of the last two steps. The first two are handled as stated above.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

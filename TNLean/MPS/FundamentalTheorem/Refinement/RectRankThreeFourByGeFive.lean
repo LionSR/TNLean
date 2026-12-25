@@ -7,8 +7,8 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.RowBorderedSkewRect
 public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+import Mathlib.RingTheory.SimpleModule.Basic
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
@@ -159,19 +159,20 @@ theorem rank_le_three_four_by_ge_five_classification {n : ℕ} (hn : 5 ≤ n)
           fun M hM v hv => hWW' (h _ (mem_map_of_mem hM) v hv)⟩))
       · rw [Module.finrank_fin_fun] at hV
         exact Or.inr (Or.inl ⟨V, W, by omega, hW, fun M hM => h _ (mem_map_of_mem hM)⟩)
-    · let ann : Submodule ℂ (Fin 3 → ℂ) :=
-        ⟨⟨⟨{x | ∀ y ∈ range vLM, y ⬝ᵥ x = 0},
-          fun ha hb y hy => by rw [dotProduct_add, ha y hy, hb y hy, add_zero]⟩,
-          fun _ _ => dotProduct_zero _⟩,
-          fun _ _ hx y hy => by rw [dotProduct_smul, hx y hy, smul_zero]⟩
-      have hann : finrank ℂ ann = 1 := by
-        have h := finrank_dotProduct_annihilator_add (range vLM)
-        change finrank ℂ ann + finrank ℂ (range vLM) = 3 at h; rw [hv2] at h; omega
-      obtain ⟨a, haAnn, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := ann)
-        fun hbot => by rw [hbot, finrank_bot] at hann; omega
+    · -- The last rows form the kernel of `y ↦ y ⬝ᵥ a`; move `a` to the first basis vector.
+      obtain ⟨φ, hφ0, hφ⟩ := Submodule.exists_le_ker_of_lt_top (range vLM)
+        (lt_top_iff_ne_top.mpr fun h => by
+          rw [h, finrank_top, Module.finrank_fin_fun] at hv2; omega)
+      have hVker : range vLM = ker φ := Submodule.eq_of_le_of_finrank_eq hφ <| by
+        have h := φ.finrank_range_add_finrank_ker
+        rw [LinearMap.range_eq_top.mpr (LinearMap.surjective_of_ne_zero hφ0), finrank_top,
+          Module.finrank_self, Module.finrank_fin_fun] at h
+        omega
+      let a : Fin 3 → ℂ := fun i => φ fun j => if i = j then 1 else 0
+      have hφa (y : Fin 3 → ℂ) : φ y = y ⬝ᵥ a := φ.pi_apply_eq_sum_univ y
+      have ha0 : a ≠ 0 := fun h => hφ0 <| LinearMap.ext fun y => by
+        rw [hφa, h, dotProduct_zero, LinearMap.zero_apply]
       obtain ⟨T, Tinv, hTTi, hTiT, hTia⟩ := exists_unit_fin_three_map_zero ha0
-      have hTe0 : T *ᵥ Pi.single 0 1 = a := by
-        rw [← hTia, Matrix.mulVec_mulVec, hTTi, Matrix.one_mulVec]
       have h1 := blockDiag3Id_mul_inv h4 hTiT
       have h2 := blockDiag3Id_mul_inv h4 hTTi
       have h3 := blockDiag3Id_mul_inv hn3 hTTi
@@ -180,57 +181,32 @@ theorem rank_le_three_four_by_ge_five_classification {n : ℕ} (hn : 5 ≤ n)
         map_lrMap_kernel_rank_finrank h1 h2 h3 h4' hNoR' hNoL' hRank'
       refine pbAll h1 h2 h3 h4' ?_
       let L₁ := L'.map (lrMap (blockDiag3Id h4 Tinv) (blockDiag3Id hn3 T))
-      have hDot0 (y : Fin 3 → ℂ) (hy : y ∈ range vLM) : (Tᵀ *ᵥ y) 0 = 0 := by
-        have h : (Tᵀ *ᵥ y) 0 = y ⬝ᵥ (T *ᵥ Pi.single 0 1) := by
-          rw [Matrix.mulVec_single_one]
-          simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.col_apply, mul_comm]
-        rw [h, hTe0]; exact haAnn y hy
-      have hV0₁ (M : Matrix (Fin 4) (Fin n) ℂ) (hM : M ∈ L₁) :
-          M 3 ⟨0, by omega⟩ = 0 := by
+      have hrow {B : Matrix (Fin 4) (Fin n) ℂ} (hB : B ∈ L') (j : Fin 3) :
+          lrMap (blockDiag3Id h4 Tinv) (blockDiag3Id hn3 T) B 3 ⟨j, by omega⟩ =
+            (Tᵀ *ᵥ vLM ⟨B, hB⟩) j :=
+        blockDiag3Id_conj_ge_lt h4 hn3 Tinv T B (le_refl 3) j.isLt
+      have hTe0 : T *ᵥ Pi.single 0 1 = a := by
+        rw [← hTia, Matrix.mulVec_mulVec, hTTi, Matrix.one_mulVec]
+      have hV0₁ (M : Matrix (Fin 4) (Fin n) ℂ) (hM : M ∈ L₁) : M 3 ⟨0, by omega⟩ = 0 := by
         obtain ⟨B, hB, rfl⟩ := hM
-        rw [show lrMap _ _ B 3 ⟨0, by omega⟩ = _ from
-          blockDiag3Id_conj_ge_lt h4 hn3 Tinv T B (le_refl 3) (by norm_num)]
-        exact hDot0 (vLM ⟨B, hB⟩) ⟨⟨B, hB⟩, rfl⟩
-      let v12 : L₁ →ₗ[ℂ] (Fin 2 → ℂ) :=
-        ⟨⟨fun M => ![M.val 3 ⟨1, by omega⟩, M.val 3 ⟨2, by omega⟩],
-          fun _ _ => funext fun i => by fin_cases i <;> simp⟩,
-         fun _ _ => funext fun i => by fin_cases i <;> simp⟩
-      have hv12Top : range v12 = ⊤ := Submodule.eq_top_of_finrank_eq <| by
-        have hle : finrank ℂ (range v12) ≤ 2 := by
-          simpa [Module.finrank_fin_fun] using Submodule.finrank_le (range v12)
-        let f : range vLM →ₗ[ℂ] range v12 :=
-          ⟨⟨fun y => ⟨![(Tᵀ *ᵥ y.val) 1, (Tᵀ *ᵥ y.val) 2], by
-              obtain ⟨⟨B, hB⟩, hBy⟩ := y.property
-              refine ⟨⟨lrMap (blockDiag3Id h4 Tinv) (blockDiag3Id hn3 T) B,
-                mem_map_of_mem hB⟩, funext fun i => ?_⟩
-              have hr1 :=
-                blockDiag3Id_conj_ge_lt h4 hn3 Tinv T B (i := 3) (le_refl 3)
-                  (j := ⟨1, by omega⟩) (by norm_num)
-              have hr2 :=
-                blockDiag3Id_conj_ge_lt h4 hn3 Tinv T B (i := 3) (le_refl 3)
-                  (j := ⟨2, by omega⟩) (by norm_num)
-              fin_cases i <;> simpa [v12, lrMap, ← hBy, vLM] using ‹_›⟩,
-            fun _ _ => Subtype.ext (funext fun i => by fin_cases i <;> simp [Matrix.mulVec_add])⟩,
-           fun _ _ => Subtype.ext (funext fun i => by fin_cases i <;> simp [Matrix.mulVec_smul])⟩
-        have hfInj : Function.Injective f := fun y₁ y₂ heq => Subtype.ext <| by
-          have h12 := congrArg Subtype.val heq
-          have hTmul : Tᵀ *ᵥ y₁.val = Tᵀ *ᵥ y₂.val := funext fun i => by
-            fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
-            · rw [hDot0 y₁.val y₁.property, hDot0 y₂.val y₂.property]
-            · exact congrFun h12 0
-            · exact congrFun h12 1
-          have hTT : Tinvᵀ * Tᵀ = 1 := by
-            rw [← Matrix.transpose_mul, hTTi, Matrix.transpose_one]
-          simpa [Matrix.mulVec_mulVec, hTT] using congrArg (Tinvᵀ *ᵥ ·) hTmul
-        have hge := LinearMap.finrank_le_finrank_of_injective hfInj
-        rw [hv2] at hge; rw [Module.finrank_fin_fun]; omega
-      obtain ⟨M1, hM1⟩ := (eq_top_iff.mp hv12Top : ⊤ ≤ range v12)
-        (Submodule.mem_top : (![1, 0] : Fin 2 → ℂ) ∈ ⊤)
-      obtain ⟨M2, hM2⟩ := (eq_top_iff.mp hv12Top : ⊤ ≤ range v12)
-        (Submodule.mem_top : (![0, 1] : Fin 2 → ℂ) ∈ ⊤)
+        refine (hrow hB 0).trans ?_
+        rw [← dotProduct_single_one (Tᵀ *ᵥ _), Matrix.mulVec_transpose,
+          ← Matrix.dotProduct_mulVec, hTe0, ← hφa]
+        exact hφ ⟨_, rfl⟩
+      have hSurj (s t : ℂ) : ∃ M ∈ L₁, M 3 ⟨1, by omega⟩ = s ∧ M 3 ⟨2, by omega⟩ = t := by
+        obtain ⟨⟨B, hB⟩, hBz⟩ : Tinvᵀ *ᵥ ![0, s, t] ∈ range vLM := by
+          rw [hVker, mem_ker, hφa, Matrix.mulVec_transpose, ← Matrix.dotProduct_mulVec, hTia]
+          simp
+        have hz : Tᵀ *ᵥ vLM ⟨B, hB⟩ = ![0, s, t] := by
+          rw [hBz, Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hTiT, Matrix.transpose_one,
+            Matrix.one_mulVec]
+        exact ⟨_, mem_map_of_mem hB, (hrow hB 1).trans (congrFun hz 1),
+          (hrow hB 2).trans (congrFun hz 2)⟩
+      obtain ⟨M1, hM1, hM1v⟩ := hSurj 1 0
+      obtain ⟨M2, hM2, hM2v⟩ := hSurj 0 1
       rcases rank_le_three_four_by_ge_five_dim_v_two hn L₁
-          ⟨_, hE₃, blockDiag3Id_conj_diag3 h4 hn3 hTiT⟩ hNoR₁ hRank₁ hV0₁ M1.property M2.property
-          ⟨congrFun hM1 0, congrFun hM1 1⟩ ⟨congrFun hM2 0, congrFun hM2 1⟩ with c2 | c4
+          ⟨_, hE₃, blockDiag3Id_conj_diag3 h4 hn3 hTiT⟩ hNoR₁ hRank₁ hV0₁ hM1 hM2 hM1v hM2v
+        with c2 | c4
       · exact Or.inr (Or.inl c2)
       · exact Or.inr (Or.inr (Or.inr c4))
     · exact (rank_le_three_four_by_ge_five_dim_v_three_false hn L' hE₃ hNoR' hRank' hDim'

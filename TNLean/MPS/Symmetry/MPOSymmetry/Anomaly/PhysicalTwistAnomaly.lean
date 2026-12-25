@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.Tensor.Words.ScaledNormality
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Algebra.Kronecker.PiKronecker
@@ -50,33 +51,9 @@ open MPTensor
 
 open scoped Matrix BigOperators
 
-/-! ### Normality from a spanning family of letters -/
-
 namespace MPSTensor
 
-variable {α α' : Type*} {D : ℕ}
-
-/-- If every letter of `A` is a linear combination of the letters of `B`, then the words of `A`
-of each length lie in the span of the words of `B` of the same length. -/
-theorem wordSpan_le_of_forall_mem_span {A : MPTensor α (Fin D)} {B : MPTensor α' (Fin D)}
-    (h : ∀ a, A a ∈ Submodule.span ℂ (Set.range B)) (N : ℕ) :
-    Kraus.wordSpan A N ≤ Kraus.wordSpan B N := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-      rw [Kraus.wordSpan_succ A, Kraus.wordSpan_succ B]
-      refine mul_le_mul' ih ?_
-      rw [Kraus.wordSpan_one, Kraus.wordSpan_one]
-      exact Submodule.span_le.2 (Set.range_subset_iff.2 h)
-
-/-- A tensor whose letters span the letters of a normal tensor is normal. -/
-theorem isNormal_of_forall_mem_span {A : MPTensor α (Fin D)} {B : MPTensor α' (Fin D)}
-    (h : ∀ a, A a ∈ Submodule.span ℂ (Set.range B)) (hA : Kraus.IsNormal A) :
-    Kraus.IsNormal B := by
-  obtain ⟨N, hN, hA⟩ := hA
-  refine ⟨N, hN, ?_⟩
-  unfold Kraus.IsNBlkInjective at hA ⊢
-  exact eq_top_iff.2 (hA.symm.le.trans (wordSpan_le_of_forall_mem_span h N))
+variable {α : Type*} {D : ℕ}
 
 section IsDressedProportional
 
