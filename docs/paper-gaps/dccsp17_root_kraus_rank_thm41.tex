@@ -402,6 +402,22 @@ $(2,1)$, $(3,1)$ and $(3,2)$, the last being the transpose of the first
 \leanid{Matrix.hasWordExpansion_of_irreducible_fin_four}). No classification of
 the spaces of singular matrices is needed for $D\le4$.
 
+The condition $a\ge D-2$ cannot be dropped. Let $\C^D=U\oplus X\oplus Y$ with
+$\dim X=1$ and $\dim Y=r-1$, where $r=D-a$, and let
+\begin{align*}
+    S=\operatorname{Hom}(U,X)\oplus\operatorname{Hom}(X,Y)\oplus\operatorname{Hom}(Y,U).
+\end{align*}
+Then $S$ is irreducible and $SU=X$. For $K=\operatorname{Hom}(Y,U)$,
+\begin{align*}
+    \dim K&=a(r-1),\\
+    W_2(S,K)&=SK+KS=\operatorname{Hom}(Y,X)\oplus\operatorname{Hom}(X,U),\\
+    \dim W_2(S,K)&=a+r-1.
+\end{align*}
+Hence $S$ is not word-expanding when $(a-1)(r-2)\ge2$, that is, for $a\ge3$, $r\ge3$ and
+for $a=2$, $r\ge4$. The smallest examples have $D=6$. For $a\ge2$ the only pair left
+undecided is $(a,D)=(2,5)$. This is a statement about word expansion. It does not show that
+the inequality $\dim S\le\dim S^p$ fails for these spaces.
+
 For item 6 the mechanism is a lower bound in arbitrary bond dimension:
 \begin{align}
     \dim S\ge k\implies\dim S^p\ge k\qquad(p>0),
