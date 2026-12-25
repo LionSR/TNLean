@@ -151,7 +151,7 @@ theorem majumdarGhosh_parentHamiltonian_three_apply {N : ℕ} (hN3 : 3 ≤ N)
       replaceWindow 3 i σ (extractWindow 3 i σ ∘ Equiv.swap a b) =
         σ ∘ Equiv.swap (cyclicForwardSite i a.val) (cyclicForwardSite i b.val) :=
     fun i a b => replaceWindow_extractWindow_comp_swap hN3 i σ a b
-  simp only [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply, Finset.sum_apply,
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, Finset.sum_apply,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, parentRingInteraction_term_mulVec_apply_of_le

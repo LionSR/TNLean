@@ -141,7 +141,7 @@ theorem sum_eq_chainGridRetained_sub_boundary (hw : 0 < w)
     (fun i : Fin (L - 1) ↦ i ∈ chainGridBoundaryEdges hw) Φ.term
   rw [hfilter, himage] at hsplit
   rw [chainGridRetainedHamiltonian_eq_sum_filter]
-  simpa only [ManyBody.Interaction.hamiltonian, chainGridBoundaryTerm, Finset.sum_neg_distrib,
+  simpa only [ManyBody.LocalInteraction.hamiltonian, chainGridBoundaryTerm, Finset.sum_neg_distrib,
     sub_neg_eq_add] using hsplit.symm
 
 /-- A constructed block Hamiltonian is supported on its own block.
