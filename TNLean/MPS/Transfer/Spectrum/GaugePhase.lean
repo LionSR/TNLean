@@ -104,8 +104,6 @@ theorem norm_eq_one_of_mpv_eq_pow_mul
 
 section OverlapGauge
 
-variable [NeZero D]
-
 /-! ## Gauge-phase equivalence from unit-modulus overlap -/
 
 /-- **Bond-dimension equality from a non-decaying rectangular overlap.**
@@ -140,7 +138,6 @@ theorem dim_eq_of_mpvOverlap_norm_tendsto_one_of_irreducible_TP
     simpa using hzero.norm
   exact one_ne_zero (tendsto_nhds_unique hOverlap hnorm_zero)
 
-omit [NeZero D] in
 /-- **Spectral radius lower bound from unit-modulus overlap.**
 
 Source: arXiv:1606.00608, proof of Lemma equalMPS, lines 1093-1117.

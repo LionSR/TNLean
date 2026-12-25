@@ -19,7 +19,6 @@ import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.RussoDye
 import QICLean.Kraus.Transfer
 import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Analysis.Norm.UnitNormalizationDistance
 
 /-!
 # Exponential transfer convergence for the normalized uncle blocks
