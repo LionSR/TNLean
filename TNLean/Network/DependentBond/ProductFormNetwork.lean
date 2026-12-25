@@ -189,10 +189,11 @@ theorem operatorNetworkMatrix_productForm (P : ManyBody.ProductForm X near ρ) :
       dsimp only [broadcast] at heval
       cases he
       exact heval
+    let legs (γ : (e : NearEdge near) → P.Index (nearTail e)) (v : V) :=
+      endpointSiteEquiv nearTail nearHead (fun e : NearEdge near ↦ P.Index (nearTail e))
+        (diagonalEndpointConfig (fun e : NearEdge near ↦ P.Index (nearTail e)) γ) v
     let term (γ : (e : NearEdge near) → P.Index (nearTail e)) : ℂ :=
-      ∏ v : V, productFormTensor P v
-        (endpointSiteEquiv nearTail nearHead (fun e : NearEdge near ↦ P.Index (nearTail e))
-          (diagonalEndpointConfig (fun e : NearEdge near ↦ P.Index (nearTail e)) γ) v) (τ v, σ v)
+      ∏ v : V, productFormTensor P v (legs γ v) (τ v, σ v)
     have hvanish (γ : (e : NearEdge near) → P.Index (nearTail e)) (hγ : γ ∉ Set.range broadcast) :
         term γ = 0 := by
       have hbad : ∃ (v : V) (hout : hasOut v) (e : NearEdge near) (he : nearTail e = v),
@@ -208,61 +209,27 @@ theorem operatorNetworkMatrix_productForm (P : ManyBody.ProductForm X near ρ) :
       have hout' : ∃ e : NearEdge near, nearTail e = v := hout
       unfold productFormTensor
       rw [dite_eq_left_of_eq_true (eq_true hne), dite_eq_left_of_eq_true (eq_true hout')]
-      simp only [endpointSiteEquiv_apply, diagonalEndpointConfig]
       exact ite_eq_right fun hall ↦ (hdiff (hall e he)).elim
-    have hstart : operatorNetworkMatrix nearTail nearHead
-        (fun e : NearEdge near ↦ P.Index (nearTail e)) (productFormTensor P) (fun _ ↦ 1) τ σ =
-        ∑ γ : (e : NearEdge near) → P.Index (nearTail e), term γ := by
-      unfold operatorNetworkMatrix network bondWeight
-      exact DependentBondNetwork.sum_identityWeight_mul
-        (fun e : NearEdge near ↦ P.Index (nearTail e)) _
-    rw [hstart]
-    have hsub : ∑ γ : (e : NearEdge near) → P.Index (nearTail e), term γ =
-        ∑ γ ∈ Finset.univ.image broadcast, term γ := by
-      symm
-      refine Finset.sum_subset (Finset.subset_univ _) ?_
-      intro γ _ hnotmem
-      apply hvanish γ
-      rintro ⟨α₀, rfl⟩
-      exact hnotmem (Finset.mem_image_of_mem broadcast (Finset.mem_univ α₀))
-    rw [hsub, Finset.sum_image (fun a _ b _ h ↦ hbroadcast_inj h)]
     have heval_broadcast (α₀ : (v : {v // hasOut v}) → P.Index v.val) :
         term (broadcast α₀) =
           ∑ α₁ : (v : {v // ¬ hasOut v}) → P.Index v.val,
             let α : ∀ v, P.Index v := (Equiv.piEquivPiSubtypeProd hasOut P.Index).symm (α₀, α₁)
             ∏ v : V, P.coeff v α * P.siteOp v (α v) (τ v) (σ v) := by
-      have hcast (v : V) (e : NearEdge near) (he : nearTail e = v) :
-          (he ▸ broadcast α₀ e : P.Index v) = α₀ ⟨v, ⟨e, he⟩⟩ := by
-        cases he
-        rfl
       dsimp only [term]
       rw [← Fintype.prod_subtype_mul_prod_subtype hasOut]
       have hout_factor (v : {v // hasOut v}) :
-          productFormTensor P v.val
-              (endpointSiteEquiv nearTail nearHead (fun e : NearEdge near ↦ P.Index (nearTail e))
-                (diagonalEndpointConfig (fun e : NearEdge near ↦ P.Index (nearTail e))
-                  (broadcast α₀)) v.val) (τ v.val, σ v.val) =
-            P.coeff v.val
-              (localIndexAssign P hne v.val
-                (endpointSiteEquiv nearTail nearHead
-                  (fun e : NearEdge near ↦ P.Index (nearTail e))
-                  (diagonalEndpointConfig (fun e : NearEdge near ↦ P.Index (nearTail e))
-                    (broadcast α₀)) v.val) (α₀ v)) *
-              P.siteOp v.val (α₀ v) (τ v.val) (σ v.val) := by
-        exact productFormTensor_eq_of_consistent P hne v.val v.property _ (α₀ v) (τ v.val, σ v.val)
-          fun e he ↦ hcast v.val e he
+          productFormTensor P v.val (legs (broadcast α₀) v.val) (τ v.val, σ v.val) =
+            P.coeff v.val (localIndexAssign P hne v.val (legs (broadcast α₀) v.val) (α₀ v)) *
+              P.siteOp v.val (α₀ v) (τ v.val) (σ v.val) :=
+        productFormTensor_eq_of_consistent P hne v.val v.property _ (α₀ v) (τ v.val, σ v.val)
+          fun e he ↦ by
+            obtain ⟨v, hv⟩ := v
+            cases he
+            rfl
       have hnoout_factor (v : {v // ¬ hasOut v}) :
-          productFormTensor P v.val
-              (endpointSiteEquiv nearTail nearHead (fun e : NearEdge near ↦ P.Index (nearTail e))
-                (diagonalEndpointConfig (fun e : NearEdge near ↦ P.Index (nearTail e))
-                  (broadcast α₀)) v.val) (τ v.val, σ v.val) =
+          productFormTensor P v.val (legs (broadcast α₀) v.val) (τ v.val, σ v.val) =
             ∑ a : P.Index v.val,
-              P.coeff v.val
-                (localIndexAssign P hne v.val
-                  (endpointSiteEquiv nearTail nearHead
-                    (fun e : NearEdge near ↦ P.Index (nearTail e))
-                    (diagonalEndpointConfig (fun e : NearEdge near ↦ P.Index (nearTail e))
-                      (broadcast α₀)) v.val) a) *
+              P.coeff v.val (localIndexAssign P hne v.val (legs (broadcast α₀) v.val) a) *
                 P.siteOp v.val a (τ v.val) (σ v.val) := by
         have hv : ¬ ∃ e : NearEdge near, nearTail e = v.val := v.property
         unfold productFormTensor
@@ -276,10 +243,7 @@ theorem operatorNetworkMatrix_productForm (P : ManyBody.ProductForm X near ρ) :
       have hα_noout (v : {v // ¬ hasOut v}) : α v.val = α₁ v := by
         simp [α, Equiv.piEquivPiSubtypeProd, v.property]
       have hcoeff_eq (v : V) (a : P.Index v) (ha : a = α v) :
-          P.coeff v (localIndexAssign P hne v
-            (endpointSiteEquiv nearTail nearHead (fun e : NearEdge near ↦ P.Index (nearTail e))
-              (diagonalEndpointConfig (fun e : NearEdge near ↦ P.Index (nearTail e))
-                (broadcast α₀)) v) a) = P.coeff v α := by
+          P.coeff v (localIndexAssign P hne v (legs (broadcast α₀) v) a) = P.coeff v α := by
         refine localIndexAssign_eq_of_near P hne v _ a α ha fun j hne' hnear' ↦ ?_
         change broadcast α₀ ⟨(v, j), ⟨Ne.symm hne', hnear'⟩⟩ = α j
         exact (hα_out ⟨j, ⟨⟨(v, j), ⟨Ne.symm hne', hnear'⟩⟩, rfl⟩⟩).symm
@@ -289,10 +253,16 @@ theorem operatorNetworkMatrix_productForm (P : ManyBody.ProductForm X near ρ) :
         rw [hcoeff_eq v.val (α₀ v) (hα_out v).symm, hα_out v]
       · refine Finset.prod_congr rfl fun v _ ↦ ?_
         rw [hcoeff_eq v.val (α₁ v) (hα_noout v).symm, hα_noout v]
-    simp_rw [heval_broadcast]
-    rw [← Fintype.sum_prod_type']
-    rw [(Equiv.piEquivPiSubtypeProd hasOut P.Index).symm.sum_comp
-      (fun α : ∀ v, P.Index v ↦ ∏ v : V, P.coeff v α * P.siteOp v (α v) (τ v) (σ v))]
+    -- Only the bond configurations that broadcast a site index contribute.
+    have hstart : operatorNetworkMatrix nearTail nearHead
+        (fun e : NearEdge near ↦ P.Index (nearTail e)) (productFormTensor P) (fun _ ↦ 1) τ σ =
+        ∑ γ : (e : NearEdge near) → P.Index (nearTail e), term γ :=
+      DependentBondNetwork.sum_identityWeight_mul
+        (fun e : NearEdge near ↦ P.Index (nearTail e)) _
+    rw [hstart, ← Fintype.sum_of_injective broadcast hbroadcast_inj _ term hvanish
+        fun α₀ ↦ (heval_broadcast α₀).symm, ← Fintype.sum_prod_type',
+      (Equiv.piEquivPiSubtypeProd hasOut P.Index).symm.sum_comp
+        (fun α : ∀ v, P.Index v ↦ ∏ v : V, P.coeff v α * P.siteOp v (α v) (τ v) (σ v))]
     conv_rhs => rw [P.eq_sum]
     simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.piKronecker_apply,
       Finset.prod_mul_distrib]
