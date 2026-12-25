@@ -392,7 +392,6 @@ capped estimates with the uncapped exponent printed in
 \begin{lemma}[The gap above a degenerate ground space]
     \label{thm:physical_dg_gap_upper_bound}
     \lean{ManyBody.BondInteraction.pow_le_finrank_ground_of_lt_gap,
-        ManyBody.BondInteraction.gap_le_one_of_finrank_lt,
         ManyBody.BondInteraction.gap_le_one_add_log_div_log}
     \leanok
     \uses{lem:physical_dg_quadratic_window}
@@ -402,8 +401,7 @@ capped estimates with the uncapped exponent printed in
     spectral value, every spectral value other than $\mu$ at least
     $\mu+\gamma$, and ground space $G$ of dimension $r$. For every natural
     $m<\gamma$ one has $m<L$ and $q^m\le r$. Consequently
-    $\gamma\le1+\log r/\log q$, and $\gamma\le1$ whenever $r<q$, in
-    particular for a unique ground state.
+    $\gamma\le1+\log r/\log q$, which is at most $1$ for a unique ground state.
 \end{lemma}
 \begin{proof}
     \leanok
