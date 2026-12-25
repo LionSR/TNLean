@@ -215,8 +215,8 @@ theorem isInvertibleSingleBlockLSymbol_of_exact_action {r d D : ℕ} {χ : Fin r
   obtain ⟨Llen, hLpos, hLinj⟩ := hA
   rw [isInvertibleSingleBlockLSymbol_iff_multiBlock, toMultiBlockLSymbols_singleBlockActionLMatrix]
   exact isInvertibleMultiBlockLSymbol_of_exact_action VF WF hF
-    (fun c _ ↦ singleBlockBiorthogonal (hAct c)) (fun _ ↦ ⟨Llen, hLpos, hLinj⟩) (fun _ ↦ hD)
-    hLpos (wordTupleSpanTop_const_of_isNBlkInjective hLinj)
+    (fun c _ ↦ singleBlockBiorthogonal (hAct c)) (fun _ ↦ hD) hLpos
+    (wordTupleSpanTop_const_of_isNBlkInjective hLinj)
 
 /-- **Single-block coupled pentagon for exact actions on normal MPS tensors:** if `(O, VF, WF)`
 satisfies `SatisfiesFusionSynthesisFMove WF F`, then any exact biorthogonal single-block action

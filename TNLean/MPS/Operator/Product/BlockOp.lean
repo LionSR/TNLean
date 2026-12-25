@@ -313,7 +313,7 @@ theorem mpo_apply_prefix_blockOp_suffix
 /-- Positive-length operator blocking preserves the MPDO positivity condition.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1952--2017. -/
-theorem IsMPDO.blockOp [Fintype α] {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
+theorem IsMPDO.blockOp {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
     (L : ℕ) (hL : 0 < L) : IsMPDO (M.blockOp L) := by
   intro N hN
   rw [mpo_blockOp, Matrix.reindex_apply]

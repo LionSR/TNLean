@@ -135,21 +135,11 @@ theorem continuous_blockPeriodicMpvMapES_family
     (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hA : ∀ j, Continuous fun x => A x j) (N : ℕ) :
     Continuous fun x => blockPeriodicMpvMapES (A x) N := by
-  classical
-  apply continuous_clm_apply.2
-  intro c
-  have h : Continuous fun x => ∑ j, c j •
-      (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv (A x j)) :=
-    continuous_finsetSum _ fun j _ =>
-      (continuous_mpvES_family (fun x => A x j) (hA j) N).const_smul (c j)
-  convert h using 1
-  ext x σ
-  simp only [blockPeriodicMpvMapES, Fintype.linearCombination, LinearMap.coe_toContinuousLinearMap',
-    LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, LinearMap.coe_mk, AddHom.coe_mk,
-    Function.comp_apply, WithLp.linearEquiv_apply, AddEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe,
-    EquivLike.coe_coe, WithLp.addEquiv_apply, map_sum, map_smul, WithLp.linearEquiv_symm_apply,
-    Equiv.invFun_as_coe, AddEquiv.coe_toEquiv_symm, WithLp.addEquiv_symm_apply, WithLp.ofLp_sum,
-    WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, mpv_eq, coeff_eq, smul_eq_mul]
+  refine continuous_clm_apply.2 fun c ↦ Continuous.congr
+    (f := fun x ↦ ∑ j, c j • mpvState (A x j) N)
+    (continuous_finsetSum _ fun j _ ↦ (continuous_mpvState (hA j) N).const_smul (c j)) fun x ↦ ?_
+  ext σ
+  simp [blockPeriodicMpvMapES_apply]
 
 /-! ### The parent interaction on the ring -/
 
@@ -157,7 +147,6 @@ theorem continuous_blockPeriodicMpvMapES_family
 interaction on the ring is the range of the component-vector map, including at the shortest ring
 containing the interaction. Source: arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem ker_hamiltonian_parentRingInteraction_toTensorFromBlocks_eq_range_blockPeriodicMpvMapES
-    [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S R N : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)

@@ -12,8 +12,8 @@ owner identification for the affected and exterior systems in
     \lean{ManyBody.blockSystem}
     \leanok
     \uses{def:peps_party_registers}
-    For a register list $\ell=((p_1,H_1),\ldots,(p_n,H_n))$ (with no
-    injectivity or finiteness assumption on $f,P,Q$), put
+    For a register list $\ell=((p_1,H_1),\ldots,(p_n,H_n))$ and a map $f:P\to Q$, not
+    necessarily injective, put
     $\ell^f=((f(p_1),H_1),\ldots,(f(p_n),H_n))$, preserving empty lists and
     concatenation. The owner-relabelling isometry
     $R_{f,\ell}:\mathcal H_\ell\to\mathcal H_{\ell^f}$ acts as $\Id_{\C}$ on the
@@ -127,7 +127,6 @@ owner identification for the affected and exterior systems in
     \label{thm:peps_internal_source_factorization}
     \lean{QuantumCircuit.Party.Word.isTensorPartitioned_of_sources_internal}
     \leanok
-    % The statement below is an auxiliary result with its internal-source hypothesis explicit.
     \uses{def:peps_owner_composition,def:peps_party_partition}
     Let $f:P\to\{0,1\}$, let $F:\mathcal H_\ell\to\mathcal H_{\ell'}$ be an
     allowed composition with $f(p)=f(q)$ for every pair source $(p,q;U,V;\eta)$

@@ -370,13 +370,13 @@ private def bondToSimpleEdge : TB ≃ ManyBody.Edge Γₜ :=
      left_inv := fun ⟨_, b⟩ ↦ by cases b <;> rfl
      right_inv := fun s ↦ by cases s <;> rfl } : TB ≃ TV ⊕ TV).trans torusEdgeEquiv
 
-private theorem zmod_sub_one_ne_add_one {n : ℕ} [NeZero n] [Fact (2 < n)] (a : ZMod n) :
+private theorem zmod_sub_one_ne_add_one {n : ℕ} [Fact (2 < n)] (a : ZMod n) :
     a - 1 ≠ a + 1 := fun h ↦ by
   have h2 : (2 : ZMod n) = 0 := by linear_combination -h
   have := Nat.le_of_dvd (by decide : 0 < 2) ((ZMod.natCast_eq_zero_iff 2 n).mp h2)
   have := Fact.out (p := 2 < n); omega
 
-private theorem zmod_add_two_ne {n : ℕ} [NeZero n] [Fact (2 < n)] (a : ZMod n) :
+private theorem zmod_add_two_ne {n : ℕ} [Fact (2 < n)] (a : ZMod n) :
     a + 1 + 1 ≠ a :=
   fun h ↦ zmod_sub_one_ne_add_one (a + 1) (by rw [add_sub_cancel_right]; exact h.symm)
 

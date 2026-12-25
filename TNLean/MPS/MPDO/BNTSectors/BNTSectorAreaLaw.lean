@@ -75,13 +75,13 @@ theorem commonWeightAbsorbedBasis_isSAL
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hSAL : IsSAL M) (hZCL : IsSourceZCL M)
     (s : Fin S.basisCount) :
-    IsSAL (S.commonWeightAbsorbedBasis hWeight s) := by
+    IsSAL (S.commonWeightAbsorbedBasis s) := by
   have hM := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S hTotal X hEq
   obtain ⟨W, -, -⟩ :=
     exists_bntProjectorSelection_positiveLength_of_sameMPV₂Pos_isSAL
       M S hM hWeight hnonNil hSpan hSAL
   have : Nonempty (Fin S.basisCount) := ⟨s⟩
-  exact (isSAL_iff_of_localOrthogonalSum M (fun t ↦ S.commonWeightAbsorbedBasis hWeight t)
+  exact (isSAL_iff_of_localOrthogonalSum M (fun t ↦ S.commonWeightAbsorbedBasis t)
     (bntSectorProjection W.hC W.hρ W.hη W.hR)
     (bntSectorProjection_isOrthogonal W.hC W.hρ W.hη W.hR)
     (bntSectorProjection_mul_eq_zero W.hC W.hρ W.hη W.hR)
@@ -89,7 +89,7 @@ theorem commonWeightAbsorbedBasis_isSAL
       by simpa using mpo_eq_sum_copies_smul_commonWeightAbsorbedBasis M S hM hWeight hN⟩)
     (fun t n _ ↦ firstSiteMatrix_mul_mpo_of_ketLeftMul_eq _ _
       (ketLeftMul_bntSectorProjection_commonWeightAbsorbedBasis
-        S hWeight W.hC W.hρ W.hη W.hR t) n)
+        S W.hC W.hρ W.hη W.hR t) n)
     (commonWeightAbsorbedBasis_isMPDO_of_sameMPV₂Pos_isSAL M S hM hWeight hnonNil hSpan hSAL)
     fun t N hN ↦ (trace_mpo_commonWeightAbsorbedBasis_pos
       M S hTotal X hEq hZCL hWeight hnonNil hSpan hSAL t hN).ne').mp hSAL s
@@ -134,17 +134,17 @@ theorem commonWeightAbsorbedBasis_caseII_properties_of_literal_ZCL
     (hSAL : IsSAL M)
     (hZCL_sq : physTraceTransfer M * physTraceTransfer M = physTraceTransfer M)
     (s : Fin S.basisCount) :
-    Kraus.IsInjective (S.commonWeightAbsorbedBasis hWeight s) ∧
-      IsMPDO (S.commonWeightAbsorbedBasis hWeight s) ∧
-      IsSAL (S.commonWeightAbsorbedBasis hWeight s) ∧
-      physTraceTransfer (S.commonWeightAbsorbedBasis hWeight s) *
-          physTraceTransfer (S.commonWeightAbsorbedBasis hWeight s) =
-        physTraceTransfer (S.commonWeightAbsorbedBasis hWeight s) := by
+    Kraus.IsInjective (S.commonWeightAbsorbedBasis s) ∧
+      IsMPDO (S.commonWeightAbsorbedBasis s) ∧
+      IsSAL (S.commonWeightAbsorbedBasis s) ∧
+      physTraceTransfer (S.commonWeightAbsorbedBasis s) *
+          physTraceTransfer (S.commonWeightAbsorbedBasis s) =
+        physTraceTransfer (S.commonWeightAbsorbedBasis s) := by
   subst D
   have hM := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S rfl X hEq
   have hSourceZCL : IsSourceZCL M :=
     hSAL.isSourceZCL_of_physTraceTransfer_sq hZCL_sq
-  exact ⟨commonWeightAbsorbedBasis_isInjective S hWeight hSpan s,
+  exact ⟨commonWeightAbsorbedBasis_isInjective S hSpan s,
     commonWeightAbsorbedBasis_isMPDO_of_sameMPV₂Pos_isSAL
       M S hM hWeight hnonNil hSpan hSAL s,
     commonWeightAbsorbedBasis_isSAL

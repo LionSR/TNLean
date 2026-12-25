@@ -25,15 +25,18 @@
     pullback of the $N$-fold Kronecker power of $W$.
 \end{lemma}
 \begin{proof}\leanok
-    The entrywise factorization follows by induction on the chain
-    length, using the rank-one contraction identity
+    The entrywise factorization follows from the rank-one contraction
+    identity
     \begin{align}
         \tr((u_1v_1^{\mathsf T})\cdots(u_Nv_N^{\mathsf T}))
          & =(v_N^{\mathsf T}u_1)\prod_{n=1}^{N-1}(v_n^{\mathsf T}u_{n+1}),
         \notag
     \end{align}
     where $u_n,v_n$ are the column vectors in the rank-one factorization
-    of the $n$-th bond matrix. Closing the trace produces the cyclic
+    of the $n$-th bond matrix. The identity is the expansion of the trace as
+    a sum over closed paths of bond indices, grouped by site. Each pairing
+    $v_n^{\mathsf T}u_{n+1}$, with $u_{N+1}=u_1$, is a bond weight when the
+    neighboring letters match and zero otherwise, which gives the cyclic
     bond-matching condition. The bond-matching indicator is positive
     semidefinite because it is an outer product. The pullback of the
     Kronecker power of $W$ is positive semidefinite by congruence.

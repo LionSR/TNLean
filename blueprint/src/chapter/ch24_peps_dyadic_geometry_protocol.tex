@@ -37,7 +37,7 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
     nonprivate gates carry their monomial expansions and their participating
     parties. The first memory is $\bigotimes_pH_p$, and the last consists of one
     physical register of dimension $d_p$ for each party, followed by the private
-    registers to be discarded. Each genuine site $v$ has its own party, attached
+    registers to be discarded. Each site $v$ of the square of side $L$ has its own party, attached
     to the unit square with address $v$, with $d_p=q$; every other party has
     $d_p=1$. Finally there is a reference vector $r_t\in M_t$ at each stage, with
     $r_0=\bigotimes_px_p$. The protocol assigns a party to each aligned square of
@@ -88,7 +88,7 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
                   \qquad \lVert\Omega_F\rVert\le1,\qquad 0<t<n,
               \]
               with the initial frames prepared from $r_0$ by private maps alone and
-              the raw registers of the main copy held by the genuine-site parties
+              the raw registers of the main copy held by the parties of the sites
               before the final readout change.
     \end{enumerate}
     The existence assertion is that for every $q\ge2$ and $J,\Delta>0$ there are
@@ -102,21 +102,12 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
     vectors of the model. Every
     bound is monotone in each of the three constants, so this assertion is
     equivalent to the one with separate constants $C_N$, $C_K$, $C_E$: given
-    those, take $C=\max\{C_N,C_K,C_E\}$. The constants are kept apart because the
-    prefactor of the polynomial expansions is much larger than the counts and
-    the errors.
+    those, take $C=\max\{C_N,C_K,C_E\}$.
 
-    Under the endpoint-coordinate convention just described, these bounds carry
-    every clause of~\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}: strict
-    intermediate references are products of encoded frames, whereas the terminal
-    reference is expressed in physical and private coordinates as
-    $\Omega\otimes\Xi$, with the canonical regrouping of the same auxiliary stack
-    proved for the constructed witness rather than retained as a separate field
-    of the public protocol predicate. Every intermediate
-    reference vector $r_t$, $0<t<n$, has at least one frame
-    (\texttt{06-geometry.tex}, lines 38--40), and read per stage, being the
-    main copy carries no content beyond the designations at the first stage and
-    before the last change. The pair-source bound
+    These bounds are the items
+    of~\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}, with the last reference
+    vector written in physical and private coordinates
+    (\texttt{06-geometry.tex}, lines 12--53). The pair-source bound
     of~\cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, item~3
     (\texttt{04-compression.tex}, lines 143--147), is part of item~2 above, with
     the same constant $r$ as the pair effects; the recorded monomials contain no

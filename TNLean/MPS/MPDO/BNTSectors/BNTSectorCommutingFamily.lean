@@ -90,9 +90,9 @@ theorem exists_orthogonalCommutingSectorFamily_of_isSAL_of_isSourceZCL
     (hnonNil : ∀ j, ¬ IsNilpotent (physTraceTransfer (S.basis j)))
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hSAL : IsSAL M) (hZCL : IsSourceZCL M) :
-    ∃ hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)), S.weight j q = S.weight j q',
+    (∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)), S.weight j q = S.weight j q') ∧
       Nonempty (OrthogonalCommutingSectorFamily
-        fun s ↦ S.commonWeightAbsorbedBasis hWeight s) := by
+        fun s ↦ S.commonWeightAbsorbedBasis s) := by
   subst D
   have hWeight := weight_copy_independent_of_isSourceZCL S rfl X hEq hZCL hnonNil
   have hM := sameMPV₂Pos_of_eq_globalGaugeOfBlocks S rfl X hEq
@@ -102,9 +102,9 @@ theorem exists_orthogonalCommutingSectorFamily_of_isSAL_of_isSourceZCL
     (bntSectorProjection W.hC W.hρ W.hη W.hR)
     (bntSectorProjection_isOrthogonal W.hC W.hρ W.hη W.hR)
     (bntSectorProjection_mul_eq_zero W.hC W.hρ W.hη W.hR)
-    (commonWeightAbsorbedBasis_isInjective S hWeight hSpan)
+    (commonWeightAbsorbedBasis_isInjective S hSpan)
     (bntSectorProjection_twoSided_physicalSlice_commonWeightAbsorbedBasis
-      S hWeight W.hC W.hρ W.hη W.hR)
+      S W.hC W.hρ W.hη W.hR)
     (commonWeightAbsorbedBasis_isSAL
       M S rfl X hEq hWeight hnonNil hSpan hSAL hZCL)⟩
 

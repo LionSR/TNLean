@@ -65,11 +65,7 @@ theorem IsUniqueGroundLine.isEventuallyUniqueGroundLine {h : MPOTensor.ChainOper
     {A : MPSTensor d D} (hA : IsUniqueGroundLine h A) : IsEventuallyUniqueGroundLine h A := by
   filter_upwards [Filter.eventually_ge_atTop 2] with N hN _
   obtain ⟨E, -, hmin, hline⟩ := hA N hN
-  refine ⟨fun h0 ↦ IsUniqueGroundLine.mpv_ne_zero hN hA (congrArg WithLp.ofLp h0), E, hmin,
-    Eq.trans ?_ hline⟩
-  ext φ
-  rw [mem_groundSpace_iff_mulVec, LinearMap.mem_ker, ← (WithLp.ofLp_injective 2).eq_iff]
-  simp [smul_mulVec, sub_eq_zero]
+  exact ⟨IsUniqueGroundLine.mpvState_ne_zero hN hA, E, hmin, hline⟩
 
 open scoped ComplexOrder in
 /-- On the rings of `N ≥ N₀` sites let the Hamiltonian be bounded below by `e N`, and let the

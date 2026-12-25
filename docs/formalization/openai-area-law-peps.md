@@ -127,8 +127,10 @@ product of the two marginals, with norm the exponential of half the information
 (`LatticeRestoring`). Independent Poisson clocks on the positive local constraints project it back
 to the ground space; on a good realization of the clocks the truncated product is local
 (`GoodRealization`), and a polar decomposition makes it a unitary supported near the collar
-(`exists_unitary_kronecker_sub_le_of_good_realization`). `AmplificationProof.lean` chooses the
-scales. `FrustrationFreeAreaLaw.lean` replaces the clocks by a sweep of local projections, which
+(`exists_supported_unitary_sub_le`). `AmplificationFromLocalApproximation.lean` proves the
+amplified estimate from any local operator that approximates the ground projection on the vectors
+in question. `AmplificationProof.lean` obtains this operator from the clocks and chooses the
+scales; `FrustrationFreeAreaLaw.lean` obtains it from a sweep of local projections, which
 suffices when the terms are positive and annihilate the ground vector.
 
 ### The two families
@@ -142,7 +144,7 @@ All of `BirthRegions/` is plane geometry; no state occurs in it.
    and recoloured, so that equal labels meet only at isolated marks.
 3. **Isolated stars** (`Stars/`): around every mark the regions are cones, and this is preserved
    when a square around the mark is removed and refilled (Lemmas 11.3 and 11.4,
-   `uniformRepairInductionStatement_holds`).
+   `isUniformRepairInduction_of_le`).
 4. **Repair stages** (`RepairStages/`, `FinalRegions/`): the repair is done at all marks
    simultaneously; the side falls as `S ↦ S^ρ₀`, so it terminates, and the number of descendants
    is absorbed by the sparsity of the belts.

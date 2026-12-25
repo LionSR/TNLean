@@ -108,24 +108,22 @@ Source: arXiv:1606.00608, Appendix C.2, equations `CFK`, `AppUkU=rl`, `Appetakhe
 `AppKxKy=0`, and `PjKiPj`, lines 1383--1450 and 1634--1691. -/
 theorem exists_pairwise_orthogonal_twoSided_physicalSupport_commonWeightAbsorbedBasis
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q')
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (F : (s : Fin S.basisCount) → PhysicalSectorFactorization
-      (S.commonWeightAbsorbedBasis hWeight s))
+      (S.commonWeightAbsorbedBasis s))
     (hNeighbor : ∀ s q h, ((F s).neighboringOperator q h).PosSemidef)
     (hLayer : IsBNTLayerOrthogonal
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s)) :
+      (fun s ↦ S.commonWeightAbsorbedBasis s)) :
     ∃ P : Fin S.basisCount → Matrix (Fin d) (Fin d) ℂ,
       (∀ s, IsOrthogonalProjection (P s)) ∧
       (∀ {s t}, s ≠ t → P s * P t = 0) ∧
       (∀ s (β α : Fin (S.basisDim s)),
-        P s * physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α =
-            physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α ∧
-          physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α * P s =
-            physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α) := by
+        P s * physicalSlice (S.commonWeightAbsorbedBasis s) β α =
+            physicalSlice (S.commonWeightAbsorbedBasis s) β α ∧
+          physicalSlice (S.commonWeightAbsorbedBasis s) β α * P s =
+            physicalSlice (S.commonWeightAbsorbedBasis s) β α) := by
   apply exists_pairwise_orthogonal_twoSided_physicalSupport
-  · exact fun s ↦ commonWeightAbsorbedBasis_isInjective S hWeight hSpan s
+  · exact fun s ↦ commonWeightAbsorbedBasis_isInjective S hSpan s
   · exact fun s ↦ (F s).isMPDO_of_neighboringOperator_pos (hNeighbor s)
   · exact hLayer
 
@@ -168,15 +166,15 @@ theorem exists_isChannel_physCloseN_of_orthogonalSupports
     (hProj : ∀ s, IsOrthogonalProjection (P s))
     (hOrth : ∀ {s t}, s ≠ t → P s * P t = 0)
     (hSupport : ∀ s (β α : Fin (S.basisDim s)),
-      P s * physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α =
-          physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α ∧
-        physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α * P s =
-          physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α)
+      P s * physicalSlice (S.commonWeightAbsorbedBasis s) β α =
+          physicalSlice (S.commonWeightAbsorbedBasis s) β α ∧
+        physicalSlice (S.commonWeightAbsorbedBasis s) β α * P s =
+          physicalSlice (S.commonWeightAbsorbedBasis s) β α)
     {m n : ℕ}
     (hΦ : ∀ s, ∃ Φ : Matrix (Fin (m + 1) → Fin d) (Fin (m + 1) → Fin d) ℂ →ₗ[ℂ]
         Matrix (Fin (n + 1) → Fin d) (Fin (n + 1) → Fin d) ℂ,
-      IsChannel Φ ∧ ∀ X, Φ (physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X) =
-        physCloseN (S.commonWeightAbsorbedBasis hWeight s) (n + 1) X) :
+      IsChannel Φ ∧ ∀ X, Φ (physCloseN (S.commonWeightAbsorbedBasis s) (m + 1) X) =
+        physCloseN (S.commonWeightAbsorbedBasis s) (n + 1) X) :
     ∃ Φ : Matrix (Fin (m + 1) → Fin d) (Fin (m + 1) → Fin d) ℂ →ₗ[ℂ]
         Matrix (Fin (n + 1) → Fin d) (Fin (n + 1) → Fin d) ℂ,
       IsChannel Φ ∧ ∀ X, Φ (physCloseN M (m + 1) X) = physCloseN M (n + 1) X := by
@@ -186,10 +184,10 @@ theorem exists_isChannel_physCloseN_of_orthogonalSupports
   choose Φ hΦ hΦK using hΦ
   let e := (Fin.consEquiv fun _ : Fin (m + 1) ↦ Fin d).symm
   have hs (s X) : (P s ⊗ₖ 1).submatrix e e *
-        physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X =
-          physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X ∧
-      physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X * (P s ⊗ₖ 1).submatrix e e =
-        physCloseN (S.commonWeightAbsorbedBasis hWeight s) (m + 1) X := by
+        physCloseN (S.commonWeightAbsorbedBasis s) (m + 1) X =
+          physCloseN (S.commonWeightAbsorbedBasis s) (m + 1) X ∧
+      physCloseN (S.commonWeightAbsorbedBasis s) (m + 1) X * (P s ⊗ₖ 1).submatrix e e =
+        physCloseN (S.commonWeightAbsorbedBasis s) (m + 1) X := by
     simp only [← physClose1_blockOp_eq_physCloseN, physClose1_eq_sum_physicalSlice,
       physicalSlice_blockOp_succ, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
       e, Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one,

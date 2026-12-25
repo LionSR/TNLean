@@ -71,7 +71,7 @@ such that `Kraus.evalWord A (List.ofFn σ) ≠ 0`.
 the sum is nonzero, so at least one summand is nonzero, hence some `Kraus.evalWord A σ ≠ 0`.
 
 Paper: implicit in arXiv:0909.5347, Section III. -/
-theorem exists_nonzero_evalWord_of_hasComplementaryFixedPointGap [Fintype α] [NeZero D]
+theorem exists_nonzero_evalWord_of_hasComplementaryFixedPointGap [Fintype α]
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (n : ℕ) :
     ∃ σ : Fin n → α, Kraus.evalWord A (List.ofFn σ) ≠ 0 := by
@@ -91,7 +91,7 @@ theorem exists_nonzero_evalWord_of_hasComplementaryFixedPointGap [Fintype α] [N
 
 This follows immediately from the existence of nonzero word products,
 since `E^n(ρ) = ρ ≠ 0`. -/
-theorem transferMap_pow_ne_zero_of_hasComplementaryFixedPointGap [Fintype α] [NeZero D]
+theorem transferMap_pow_ne_zero_of_hasComplementaryFixedPointGap [Fintype α]
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (n : ℕ) :
     (Kraus.mapLM A) ^ n ≠ 0 := by

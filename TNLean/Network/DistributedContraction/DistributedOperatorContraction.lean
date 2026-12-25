@@ -814,20 +814,6 @@ theorem card_alphabet (e : Link gates participants root) :
   | inl q => rfl
   | inr pair => exact Fintype.card_fin k
 
-/-- A supplied bound on the actual branch alphabets bounds every constructed virtual link.
-Uniform polynomial branch bounds for a circuit family remain an external obligation.
-Theorem 5.2, `04-compression.tex:565–579`. -/
-theorem card_alphabet_le (M : ℕ) (hM : ∀ g ∈ gates, Fintype.card (Label g) ≤ M)
-    (e : Link gates participants root) :
-    Fintype.card (alphabet gates participants root Label k e) ≤ max M k := by
-  rw [card_alphabet]
-  rcases e with ⟨⟨g, label⟩, he⟩
-  cases label with
-  | inl q =>
-    exact (hM g ((mem_distributedLinks gates participants root _).mp he).1).trans
-      (le_max_left M k)
-  | inr pair => exact le_max_right M k
-
 end Dimensions
 
 section DensityPair

@@ -118,12 +118,7 @@ private theorem exists_compressed_leading_coordinates_with_slack
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
+    (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (σ : Matrix (Fin n) (Fin n) ℂ) (hσ : σ.PosSemidef) (hσtrace : σ.trace = 1)
     {ξ δ : ℝ}
     (hσenergy : (σ * (Zᴴ *
@@ -136,9 +131,7 @@ private theorem exists_compressed_leading_coordinates_with_slack
     ∃ (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m))
       (z : EuclideanSpace ℂ (Fin n)),
       ‖z‖ = 1 ∧ WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z) = u ∧
-      let v : EuclideanSpace ℂ (Fin L → Fin q) := WithLp.toLp 2
-        ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-          (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)
+      let v : EuclideanSpace ℂ (Fin L → Fin q) := gluedVector W u
       ‖v‖ = 1 ∧ v ∈ leftSupportSubmodule S ∧
       (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re ≤ E₀ + Δ / 12 ∧
       1 - 1 / 12 ≤ ‖⟪Γ, v⟫_ℂ‖ ∧
@@ -150,12 +143,7 @@ private theorem exists_compressed_leading_coordinates_with_slack
   have hρ : ρ.PosSemidef := hσ.mul_mul_conjTranspose_same Z
   have htransport := isometricDensityExpansion_trace_and_energy Z hZ ρ σ rfl Hleft
   have hρtrace : ρ.trace = 1 := htransport.1.symm.trans hσtrace
-  have hρP : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ := by
+  have hρP : (cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ := by
     rw [← hZZ]
     change (Z * Zᴴ) * (Z * σ * Zᴴ) = Z * σ * Zᴴ
     rw [← Matrix.mul_assoc, Matrix.mul_assoc Z Zᴴ (Z * σ),
@@ -196,12 +184,7 @@ theorem exists_viable_vector_of_compressed_boundary_solution_with_slack
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
+    (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (σ : Matrix (Fin n) (Fin n) ℂ) (hσ : σ.PosSemidef) (hσtrace : σ.trace = 1)
     {ξ δ : ℝ}
     (hσenergy : (σ * (Zᴴ *
@@ -239,12 +222,7 @@ theorem exists_rationalSpanColumnFamily_of_compressed_boundary_solution_with_sla
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (σ : Matrix (Fin n) (Fin n) ℂ) (hσ : σ.PosSemidef) (hσtrace : σ.trace = 1)
     {ξ δ ξrat : ℝ}
@@ -307,12 +285,7 @@ theorem exists_finite_density_search_viable_vector
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
+    (hZZ : Z * Zᴴ = cutSpanProjection S ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (τ₀ : Matrix (Fin n) (Fin n) ℂ) (hτ₀ : τ₀.PosSemidef) (hτ₀trace : τ₀.trace = 1)
     (hτ₀boundary : traceNorm (compressedBoundaryLM Z τ₀ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
@@ -381,12 +354,7 @@ theorem exists_coordinate_finite_density_search_viable_vector
     {m : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     (hxnorm : ‖WithLp.toLp 2 x‖ = 1)
-    (hxP : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hxP : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ x = x)
     {w : EuclideanSpace ℂ (Fin L → Fin q)}
     (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
@@ -401,12 +369,7 @@ theorem exists_coordinate_finite_density_search_viable_vector
     ∃ (n : ℕ) (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
       (N : Finset (Matrix (Fin n) (Fin n) ℂ)),
       0 < n ∧ n ≤ S.card * m ∧ Zᴴ * Z = 1 ∧
-      Z * Zᴴ = reindex
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+      Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
           (1 : Matrix (Fin m) (Fin m) ℂ) ∧
       N.card ≤ (2 * ⌈(n : ℝ) ^ 2 / δ⌉₊ + 1) ^ (2 * n ^ 2) ∧
       (∀ ρ ∈ N, ρ.PosSemidef ∧ ρ.trace = 1) ∧
@@ -455,12 +418,7 @@ theorem exists_canonical_coordinate_finite_density_search_viable_vector
     {m : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     (hxnorm : ‖WithLp.toLp 2 x‖ = 1)
-    (hxP : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+    (hxP : (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) *ᵥ x = x)
     {w : EuclideanSpace ℂ (Fin L → Fin q)}
     (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
@@ -474,12 +432,7 @@ theorem exists_canonical_coordinate_finite_density_search_viable_vector
     ∃ (n : ℕ) (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
       (N : Finset (Matrix (Fin n) (Fin n) ℂ)),
       0 < n ∧ n ≤ S.card * m ∧ Zᴴ * Z = 1 ∧
-      Z * Zᴴ = reindex
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
+      Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
           (1 : Matrix (Fin m) (Fin m) ℂ) ∧
       N.card ≤ (2 * ⌈(n : ℝ) ^ 2 / lvvFiniteDensityMesh L Δ⌉₊ + 1) ^ (2 * n ^ 2) ∧
       (∀ ρ ∈ N, ρ.PosSemidef ∧ ρ.trace = 1) ∧

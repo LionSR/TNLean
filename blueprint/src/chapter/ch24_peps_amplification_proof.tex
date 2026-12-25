@@ -25,8 +25,7 @@ comparison treats the two copies as additional sites.
     Let $0\le k_i\le I$ on a finite-dimensional Hilbert space and
     $G_i=(I-k_i)^{1/2}$. For a word $w=(i_1,\dots,i_m)$, the chronological
     product $G(w)=G_{i_m}\cdots G_{i_1}$ equals the product over the reversed
-    list $w^{\mathrm{rev}}$, and the product over the letters of $w$ satisfying
-    a predicate $P$ equals $G(w|_P)$ for the filtered subword $w|_P$. If
+    list $w^{\mathrm{rev}}$, and for a set $P$ of labels the product over the letters of $w$ in $P$ equals $G(w|_P)$ for the filtered subword $w|_P$. If
     $k_i\Omega=0$ for all $i$, then every such product $D=G(u)$ satisfies
     $D|\Omega\rangle\langle\Omega|=|\Omega\rangle\langle\Omega|$ and
     $D^\dagger\Omega=\Omega$.
@@ -117,7 +116,7 @@ comparison treats the two copies as additional sites.
     and operators $R_0,B_0$ satisfy
     \begin{align}
         \|\varphi\|=\|\eta\|=1,\qquad
-        \|R_0\|,\|B_0\|\le M_0=e^{(\mathcal I+3w)/2},\qquad
+        \|R_0\|,\|B_0\|\le M_0=e^{(\mathcal I+3w)/2}, \notag \\
         R_0\varphi=B_0(\Omega\otimes\xi),\qquad
         \|(|\Omega\rangle\langle\Omega|\otimes I)R_0\varphi\|\le 1,
         \label{eq:al_amp_restoring_transport_norms}
@@ -229,14 +228,13 @@ comparison treats the two copies as additional sites.
 
 \begin{lemma}[The local unitary and the entropy comparison on a region]
     \label{thm:al_amp_supported_polar}
-    \lean{TNLean.PEPS.AreaLaw.exists_supported_unitary_of_good_realization}
+    \lean{TNLean.PEPS.AreaLaw.exists_supported_unitary_sub_le}
     \leanok
     \uses{thm:area_law_amplification_unitary_error,thm:al_amp_entropy_comparison_scale}
-    On a finite site set with local dimension $q$, suppose $R_0$ and $L'$ are
-    supported on $S$ and satisfy the hypotheses of
-    Lemma~\ref{thm:area_law_amplification_unitary_error}. Then there is a
-    unitary $U$ supported on $S$ with
-    $\|U\varphi-\eta\|\le a+\sqrt{2a+6\varepsilon+9\varepsilon^2}$. If $U$ is a
+    On a finite site set with local dimension $q$, let $R'$ be supported on $S$ and
+    let $\varphi,\eta$ be unit vectors with $\|(R')^\dagger\eta-\varphi\|\le a$ and
+    $\|R'\varphi\|\le1+b$. Then there is a unitary $U$ supported on $S$ with
+    $\|U\varphi-\eta\|\le a+\sqrt{2a+2b+b^2}$. If $U$ is a
     unitary supported on a region disjoint from $X\cup J$, $I_\eta(X:J)=0$,
     $\|U\varphi-\eta\|\le C_1n^{-K/2}$ with $K\ge4(M+2)$, and
     $\log\dim\mathcal H_X\le C_2n^2$, then every $X'\subseteq X$ satisfies
@@ -252,18 +250,13 @@ comparison treats the two copies as additional sites.
     second gives both claims.
 \end{proof}
 
-\begin{lemma}[The local unitary and the entropy comparison on the enlarged sites]
+\begin{lemma}[The entropy comparison on the enlarged sites]
     \label{thm:al_amp_enlarged_steps}
-    \lean{TNLean.PEPS.AreaLaw.exists_ancilla_unitary_of_good_realization,
-        TNLean.PEPS.AreaLaw.mutualInformation_le_of_ancilla_unitary}
+    \lean{TNLean.PEPS.AreaLaw.mutualInformation_le_of_ancilla_unitary}
     \leanok
     \uses{thm:al_amp_ancilla_sites,thm:al_amp_supported_polar}
-    On $\widetilde\Lambda=\Lambda\sqcup(s'\sqcup e')$, suppose $R_0$ is
-    supported on $N\sqcup s'$, $L'\otimes I_{s'\sqcup e'}$ is supported on
-    $N\subseteq\Lambda$, and the hypotheses of
-    Lemma~\ref{thm:area_law_amplification_unitary_error} hold. Then there is a
-    unitary $U$ supported on $N\sqcup s'$ with
-    $\|U\varphi-\eta\|\le a+\sqrt{2a+6\varepsilon+9\varepsilon^2}$. If
+    On $\widetilde\Lambda=\Lambda\sqcup(s'\sqcup e')$, let $U$ be a unitary
+    supported on $N\sqcup s'$, $N\subseteq\Lambda$. If
     $X\subseteq N$, $\varphi=\mathcal W\varphi_{\rm copy}$ and
     $\eta=\mathcal W\eta_{\rm rest}$ have unit norm,
     $\|U\varphi-\eta\|\le C_1n^{-K/2}$ with $K\ge4(M+2)$, and
@@ -276,12 +269,60 @@ comparison treats the two copies as additional sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    Applying Lemma~\ref{thm:al_amp_supported_polar} on $\widetilde\Lambda$
-    with $S=N\sqcup s'$ gives $U$. Since $N\sqcup s'$ is disjoint from
+    Since $N\sqcup s'$ is disjoint from
     $e'\sqcup J$, $I_\eta(e':J)=0$ by (\ref{eq:al_amp_ancilla_transport}) and
     Lemma~\ref{thm:al_amp_ancilla_sites}, and $I_\varphi(X'_{e'}:J)=I_\Omega(X':J)$
     by (\ref{eq:al_amp_ancilla_copy_mi}), Lemma~\ref{thm:al_amp_supported_polar}
     applied to $e'$ and $J$ yields (\ref{eq:al_amp_enlarged_mi_bound}).
+\end{proof}
+
+\begin{lemma}[Amplification from a local approximation of the ground projection]
+    \label{thm:al_amp_local_approximation}
+    \lean{TNLean.PEPS.AreaLaw.amplifiedEstimate_of_approximate_groundProjection}
+    \leanok
+    \uses{def:area_law_amplification_bound}
+    Let $q\ge1$, $J,C_0\ge0$, $\Delta>0$ and $K=4(M+2)$, and let $n$ be at least the
+    threshold of Lemma~\ref{thm:al_amp_typical_projectors} for $K$. Let $\Omega$ be
+    a gapped ground vector on $\Lambda$, let $X=A\cap T$ and $S_0=A\cap T_L$ satisfy
+    the hypotheses of Definition~\ref{def:area_law_amplification_bound} with the
+    constant $C_0$, and put $\mathcal I=I_\Omega(X:\Lambda\setminus S_0)$ and
+    $M_0=e^{(\mathcal I+3n^{3/5})/2}$. Let $C\ge24(1+C_0\log q)$, let $n$ be at least
+    the threshold of Lemma~\ref{thm:area_law_amplification_cut_clearance} for $C$, and
+    let $r\le Cn^{(1-\varepsilon)/\alpha}$. Suppose that for every
+    finite-dimensional space $\mathcal S$, every operator $B$ acting on $S_0$ and
+    $\mathcal S$ with $\|B\|\le M_0$, and every unit vector $\xi\in\mathcal S$ such
+    that $\zeta=B(\Omega\otimes\xi)$ has norm at most $M_0$, there is an operator $L$
+    acting on $N_{2r}^\Lambda(S_0)$ with
+    \begin{align}
+        \|(L\otimes I)\zeta-(|\Omega\rangle\langle\Omega|\otimes I)\zeta\|
+         & \le3n^{-K},
+         & \|L^\dagger\Omega-\Omega\| & \le n^{-K}.
+        \label{eq:al_amp_local_approximation}
+    \end{align}
+    Then the conclusion of Definition~\ref{def:area_law_amplification_bound} holds
+    for $\Omega$, $A$ and $T$ at the scale $n$, with the constant $C$ and the
+    radius $r$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:al_amp_restoring_transport,thm:al_amp_typical_projectors,thm:al_amp_ancilla_sites,thm:al_amp_supported_polar,thm:al_amp_enlarged_steps,thm:area_law_amplification_cut_clearance}
+    Set $w=n^{3/5}$ and $\delta=n^{-2K}$. Lemma~\ref{thm:al_amp_typical_projectors} and
+    Lemma~\ref{thm:al_amp_restoring_transport} provide $R_0,B_0,\varphi,\eta$
+    satisfying (\ref{eq:al_amp_restoring_transport_norms}) and
+    (\ref{eq:al_amp_restoring_transport_adj}). Take $L$ for $B=B_0$ and the vector
+    $\xi$ of (\ref{eq:al_amp_restoring_transport_norms}), so that
+    $\zeta=B_0(\Omega\otimes\xi)=R_0\varphi$, and put $R'=(L\otimes I)R_0$. This
+    operator is supported on $N_{2r}^\Lambda(S_0)\sqcup s'$. The ground component of
+    $\zeta$ has norm at most one, so (\ref{eq:al_amp_local_approximation}) gives
+    $\|R'\varphi\|\le1+3n^{-K}$, and (\ref{eq:al_amp_restoring_transport_adj}) gives
+    $\|(R')^\dagger\eta-\varphi\|\le4n^{-K}$. By
+    Lemma~\ref{thm:al_amp_supported_polar} there is a unitary $U$ on
+    $N_{2r}^\Lambda(S_0)\sqcup s'$ with $\|U\varphi-\eta\|\le9n^{-K/2}$.
+    Lemma~\ref{thm:al_amp_enlarged_steps} with $N=N_{2r}^\Lambda(S_0)$, $C_1=9$ and
+    $C_2=C_0\log q$ then gives $I_\Omega(X':J)\le24(1+C_0\log q)\,n^{-M}$ for every
+    $X'\subseteq X$ and $J\subseteq\Lambda\setminus N_{2r}^\Lambda(S_0)$. The
+    inclusion $N_{2r}^\Lambda(S_0)\subseteq A$ is
+    Lemma~\ref{thm:area_law_amplification_cut_clearance}.
 \end{proof}
 
 \begin{lemma}[The amplification radius is a power of the scale]
@@ -307,42 +348,36 @@ comparison treats the two copies as additional sites.
     \lean{TNLean.PEPS.AreaLaw.amplificationBound}
     \leanok
     \uses{def:area_law_amplification_bound}
-    In Proposition~10.2 of \cite{OpenAI2026AreaLaw}, for every $q,R,J$ and every
-    gap $\Delta>0$ the amplification bound holds.
+    For all $q,R\in\N$, $J\in\mathbb R$ and $\Delta>0$, the amplification bound of
+    Definition~\ref{def:area_law_amplification_bound} holds. This is
+    \cite[Proposition~10.2]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:al_amp_restoring_transport,thm:al_amp_constraint_word_lists,thm:al_lattice_excited_decay,thm:al_lattice_positive_replacement,thm:al_lattice_counts,thm:al_domain_constraint_omission,thm:al_domain_product_truncation,thm:area_law_amplification_scale_bounds,thm:al_amp_typical_projectors,thm:al_amp_ancilla_sites,thm:al_amp_supported_polar,thm:al_amp_enlarged_steps,thm:al_amp_radius_bound}
+    \uses{thm:al_amp_local_approximation,thm:al_amp_constraint_word_lists,thm:al_lattice_excited_decay,thm:al_lattice_positive_replacement,thm:al_lattice_counts,thm:al_domain_constraint_omission,thm:al_domain_product_truncation,thm:area_law_amplification_scale_bounds,thm:area_law_amplification_before_polar,thm:al_amp_radius_bound}
     If $q=0$ or $J<0$, a gapped ground vector exists only on $\Lambda=\varnothing$.
     Otherwise fix $p=10^6$, $\alpha=p/(p+1)$, and $K=4(M+2)$. At scale $n$, set
-    $w=n^{3/5}$, $\mathcal I=I_\Omega(X:\Lambda\setminus S_0)$, and $\delta=n^{-2K}$,
+    $w=n^{3/5}$ and $\mathcal I=I_\Omega(X:\Lambda\setminus S_0)$,
     and choose $t_*$ and $r$ as in
     Definition~\ref{def:area_law_amplification_time_radius}, so
     $r\le Cn^{(1-\varepsilon)/\alpha}$ by Lemma~\ref{thm:al_amp_radius_bound}.
-    Lemma~\ref{thm:al_amp_typical_projectors} and
-    Lemma~\ref{thm:al_amp_restoring_transport} provide $R_0,B_0,\varphi,\eta$
-    satisfying (\ref{eq:al_amp_restoring_transport_norms}) and
-    (\ref{eq:al_amp_restoring_transport_adj}). The positive constraints of
+    It remains to find the operator $L$ of
+    Lemma~\ref{thm:al_amp_local_approximation} for a given $\zeta=B(\Omega\otimes\xi)$.
+    The positive constraints of
     Theorem~\ref{thm:al_lattice_positive_replacement} satisfy the hypotheses of
     Lemmas~\ref{thm:al_domain_constraint_omission}
     and~\ref{thm:al_domain_product_truncation} with $\mu=\mu_R$ of
     Lemma~\ref{thm:al_lattice_counts}. On clock words at time $t_*$,
     Lemma~\ref{thm:al_lattice_excited_decay} bounds the excited component of
-    $\zeta=R_0\varphi$, Lemma~\ref{thm:al_domain_constraint_omission} applied
-    via $R_0\varphi=B_0(\Omega\otimes\xi)$ bounds the omitted events,
+    $\zeta$, Lemma~\ref{thm:al_domain_constraint_omission} bounds the omitted events,
     Lemma~\ref{thm:al_domain_product_truncation} bounds the radius-$r$
     truncation $L'$ supported on $N_{2r}^\Lambda(S_0)$, and
     Lemma~\ref{thm:al_amp_constraint_word_lists} matches the filtered clock
     products. By Lemma~\ref{thm:area_law_amplification_scale_bounds}, a good
-    realization makes all three errors at most $n^{-K}$. Applying
-    Lemma~\ref{thm:al_amp_enlarged_steps} with $N=N_{2r}^\Lambda(S_0)$,
-    $C_1=9$, and $C_2=C_0\log q$ gives a unitary $U$ on
-    $N_{2r}^\Lambda(S_0)\sqcup s'$ with $\|U\varphi-\eta\|\le 9n^{-K/2}$ and,
-    via (\ref{eq:al_amp_enlarged_mi_bound}),
-    $I_\Omega(X':J)\le 24(1+C_0\log q)\,n^{-M}$ for every $X'\subseteq X$ and
-    $J\subseteq\Lambda\setminus N_{2r}^\Lambda(S_0)$. Finally,
-    Lemma~\ref{thm:area_law_amplification_cut_clearance} yields the
-    cut-clearance form.
+    realization makes all three errors at most $n^{-K}$. The full product and the
+    adjoint of the retained product fix $\Omega$, so by
+    Lemma~\ref{thm:area_law_amplification_before_polar} the operator $L=L'$ satisfies
+    (\ref{eq:al_amp_local_approximation}).
 \end{proof}
 
 \begin{lemma}[Amplification at the constants of its proof]

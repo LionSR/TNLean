@@ -502,8 +502,6 @@ weight has been absorbed into the normal representative.
 Source: arXiv:1606.00608, Appendix C.2, lines 1660--1665 and 1733--1770. -/
 theorem ketLeftMul_bntSectorProjection_commonWeightAbsorbedBasis
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q')
     {R : (s : Fin S.basisCount) →
       Matrix (Fin (S.basisDim s)) (Fin (S.basisDim s)) ℂ}
     {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
@@ -513,9 +511,9 @@ theorem ketLeftMul_bntSectorProjection_commonWeightAbsorbedBasis
     (hρ : IsThreeSiteFamilyClosure (fun j ↦ S.basis j) R ρ)
     (hη : EtaStructure ρ) (hR : ∀ s : Fin S.basisCount, R s ≠ 0)
     (s : Fin S.basisCount) :
-    MPOTensor.ketLeftMul (S.commonWeightAbsorbedBasis hWeight s)
+    MPOTensor.ketLeftMul (S.commonWeightAbsorbedBasis s)
         (bntSectorProjection hC hρ hη hR s) =
-      S.commonWeightAbsorbedBasis hWeight s := by
+      S.commonWeightAbsorbedBasis s := by
   ext ⟨a, b⟩ β α
   have h := congrFun (congrFun (congrFun
     (ketLeftMul_bntSectorProjection_basis hC hρ hη hR s) (a, b)) β) α
@@ -523,12 +521,12 @@ theorem ketLeftMul_bntSectorProjection_commonWeightAbsorbedBasis
     Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul] at h ⊢
   calc
     ∑ x, bntSectorProjection hC hρ hη hR s a x *
-        (S.commonWeight hWeight s * S.basis s (x, b) β α) =
-        S.commonWeight hWeight s *
+        (S.commonWeight s * S.basis s (x, b) β α) =
+        S.commonWeight s *
           ∑ x, bntSectorProjection hC hρ hη hR s a x *
             S.basis s (x, b) β α := by
       simpa only [mul_comm, mul_left_comm, mul_assoc] using
-        Fintype.sum_mul_mul_eq_mul_sum_mul (S.commonWeight hWeight s)
+        Fintype.sum_mul_mul_eq_mul_sum_mul (S.commonWeight s)
           (fun x => bntSectorProjection hC hρ hη hR s a x)
           (fun x => S.basis s (x, b) β α)
     _ = _ := by rw [h]
@@ -537,13 +535,12 @@ theorem ketLeftMul_bntSectorProjection_commonWeightAbsorbedBasis
 power. -/
 theorem mpo_commonWeightAbsorbedBasis
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q') (j : Fin S.basisCount)
+    (j : Fin S.basisCount)
     {N : ℕ} (u v : Fin N → Fin d) :
-    mpo (S.commonWeightAbsorbedBasis hWeight j) N u v =
-      (S.commonWeight hWeight j) ^ N * mpo (S.basis j) N u v := by
+    mpo (S.commonWeightAbsorbedBasis j) N u v =
+      (S.commonWeight j) ^ N * mpo (S.basis j) N u v := by
   rw [← mpv_pair, ← mpv_pair]
-  exact S.mpv_commonWeightAbsorbedBasis hWeight j _
+  exact S.mpv_commonWeightAbsorbedBasis j _
 
 /-- The positive-length MPO is the sum of the absorbed normal
 representatives, each multiplied by its copy number.
@@ -557,7 +554,7 @@ theorem mpo_eq_sum_copies_smul_commonWeightAbsorbedBasis
       S.weight j q = S.weight j q')
     {N : ℕ} (hN : 0 < N) :
     mpo M N = ∑ s : Fin S.basisCount,
-      (S.copies s : ℂ) • mpo (S.commonWeightAbsorbedBasis hWeight s) N := by
+      (S.copies s : ℂ) • mpo (S.commonWeightAbsorbedBasis s) N := by
   ext u v
   rw [Matrix.sum_apply]
   simp only [Matrix.smul_apply, smul_eq_mul]
@@ -595,7 +592,7 @@ theorem singleKrausMap_sitewise_bntSectorProjection_mpo
         (Matrix.piKronecker fun _ : Fin N ↦ (bntSectorProjection hC hρ hη hR s))
         (mpo M N) =
       (S.copies s : ℂ) •
-        mpo (S.commonWeightAbsorbedBasis hWeight s) N := by
+        mpo (S.commonWeightAbsorbedBasis s) N := by
   classical
   have hmpo : mpo M N = ∑ j : Fin S.basisCount,
       S.coeff N j • mpo (S.basis j) N := by
@@ -646,7 +643,7 @@ theorem sitewise_bntSectorProjection_mul_mpo_mul_self
     let P := (Matrix.piKronecker fun _ : Fin N ↦ (bntSectorProjection hC hρ hη hR s))
     P * mpo M N * P =
       (S.copies s : ℂ) •
-        mpo (S.commonWeightAbsorbedBasis hWeight s) N := by
+        mpo (S.commonWeightAbsorbedBasis s) N := by
   dsimp only
   let P := (Matrix.piKronecker fun _ : Fin N ↦ (bntSectorProjection hC hρ hη hR s))
   have hP : P.IsHermitian := Matrix.IsHermitian.piKronecker fun _ : Fin N ↦
@@ -702,7 +699,7 @@ theorem exists_bntProjectorSelection_positiveLength_of_sameMPV₂Pos_isSAL
           let P := (Matrix.piKronecker fun _ : Fin N ↦ (bntSectorProjection W.hC W.hρ W.hη W.hR s))
           P * mpo M N * P =
             (S.copies s : ℂ) •
-              mpo (S.commonWeightAbsorbedBasis hWeight s) N) := by
+              mpo (S.commonWeightAbsorbedBasis s) N) := by
   obtain ⟨W, _hunique, _hproj, _horth, _hsum⟩ :=
     exists_bntSectorProjectors_four_of_sameMPV₂Pos_isSAL
       M S hM hWeight hnonNil hSpan hSAL

@@ -115,9 +115,9 @@ one physical alphabet.
     \leanok
     \label{thm:glm_triangular_boundary_inverse}
     \lean{MPOTensor.exists_triangular_blockOp_leftInverse}
-    \uses{def:glm_triangular_boundary_family,def:injective,def:gauge_phase_equiv}
+    \uses{def:glm_triangular_boundary_family,def:normal,def:gauge_phase_equiv}
     Suppose every $O_a$ on its doubled physical alphabet and every $A_x$
-    is injective, with $\chi_a,D_x>0$. Exclude scalar-gauge duplicates
+    is normal, with $\chi_a,D_x>0$. Exclude scalar-gauge duplicates
     separately among the operators and among the states.
     Then the disjoint-union family has a common positive blocking length,
     individually injective blocked tensors, and a simultaneous inverse
@@ -126,8 +126,8 @@ one physical alphabet.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_triangular_padding_injectivity,thm:glm_triangular_padding_gauge_restriction,thm:glm_triangular_padding_gauge_separation,thm:glm_triangular_boundary_inverse_relabel}
-    Padding preserves injectivity and the positive virtual dimensions.
+    \uses{thm:glm_triangular_padding_normality,thm:glm_triangular_padding_gauge_restriction,thm:glm_triangular_padding_gauge_separation,thm:glm_triangular_boundary_inverse_relabel}
+    Padding preserves normality and the positive virtual dimensions.
     A scalar-gauge relation within either kind would restrict to an
     excluded original relation, while a relation between the two kinds is
     impossible by disjoint physical support. Relabelling the union by a

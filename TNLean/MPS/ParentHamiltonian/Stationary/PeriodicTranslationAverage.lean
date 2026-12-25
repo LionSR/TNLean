@@ -197,7 +197,7 @@ private theorem transferMap_corner_succ {m : ℕ} [NeZero m] {A : MPSTensor d D}
 
 /-- The sum of the compressions of the unique faithful stationary density to the cyclic
 sectors is that density again. -/
-private theorem sum_corner_eq_of_periodic [NeZero d] {m : ℕ} [NeZero m] {A : MPSTensor d D}
+private theorem sum_corner_eq_of_periodic {m : ℕ} [NeZero m] {A : MPSTensor d D}
     (hA : IsPeriodic m A) {ρ₀ : Matrix (Fin D) (Fin D) ℂ} (hρ₀ : ρ₀.PosDef)
     (hTr₀ : Matrix.trace ρ₀ = 1) (hFix₀ : Kraus.mapLM A ρ₀ = ρ₀)
     {P : Fin m → Matrix (Fin D) (Fin D) ℂ} (hProj : ∀ j, IsOrthogonalProjection (P j))
@@ -290,7 +290,7 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
     {ρ₀ : Matrix (Fin D) (Fin D) ℂ} (hρ₀ : ρ₀.PosDef) (hTr₀ : Matrix.trace ρ₀ = 1)
     (hFix₀ : Kraus.mapLM A ρ₀ = ρ₀)
     [NeZero m] [NeZero L]
-    {dim : Fin m → ℕ} [∀ j, NeZero (dim j)]
+    {dim : Fin m → ℕ}
     {B : (j : Fin m) → MPTensor (Fin L → Fin d) (Fin (dim j))}
     {P : Fin m → Matrix (Fin D) (Fin D) ℂ}
     {V : (j : Fin m) → Matrix (Fin D) (Fin (dim j)) ℂ}

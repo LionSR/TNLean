@@ -39,7 +39,7 @@ open scoped BigOperators Matrix Kronecker ComplexOrder
 
 namespace TNLean.PEPS
 
-private theorem zmod_two_ne_zero {n : ℕ} [NeZero n] [Fact (2 < n)] : (2 : ZMod n) ≠ 0 := fun h ↦ by
+private theorem zmod_two_ne_zero {n : ℕ} [Fact (2 < n)] : (2 : ZMod n) ≠ 0 := fun h ↦ by
   have hn := Fact.out (p := 2 < n)
   have := (small_natCast_eq_iff hn (by omega : 0 < n)).mp (by simpa using h); omega
 private theorem fin_add_one_natCast_zmod {n : ℕ} [NeZero n] (i : Fin n) :

@@ -163,12 +163,6 @@ theorem initialBelt_exists_template (Ctpl CB : ℝ) (hCtpl : 1 ≤ Ctpl)
 
 /-! ### Replacements -/
 
-/-- A removal half-side at least one is a natural power of two. -/
-theorem exists_nat_eq_repairHalfSide {S : ℝ} (h : 1 ≤ repairHalfSide S) :
-    ∃ m : ℕ, repairHalfSide S = (2 : ℝ) ^ m := by
-  obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le ((one_le_zpow_iff_right₀ one_lt_two).mp h)
-  exact ⟨m, by rw [repairHalfSide, hm, zpow_natCast]⟩
-
 /-- **Template of a transported fan run.** Let `u = d(S) ≥ 1`. For
 `C_tpl ≥ 1` and `C_B ≥ 32 C_tpl`, the lattice sample of a replacement birth
 region with removal half-side `u` is exactly the point set of a template with
@@ -187,7 +181,7 @@ theorem repairReplacementBirthRegion_exists_template (Ctpl CB : ℝ) (hCtpl : 1 
         T.pieceCount ≤ 8 ∧
           ∀ y : ℤ × ℤ, y ∈ T.points ↔
             integerPoint y ∈ repairReplacementBirthRegion v S ξ σ H := by
-  obtain ⟨m, hm⟩ := exists_nat_eq_repairHalfSide hS
+  obtain ⟨m, hm⟩ := exists_natPow_repairHalfSide hS
   have hhalf : (2 : ℝ) ^ (m + 1) / 2 = repairHalfSide S := by
     rw [hm, pow_succ]
     ring

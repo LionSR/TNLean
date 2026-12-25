@@ -18,10 +18,12 @@ distribution to a positive diagonal finite-chain matrix product operator.
 The resulting classical mutual information is at most twice the logarithm of
 the bond dimension.
 
-The fixed-length theorem assumes positivity and diagonality only at the chain
-length under consideration; no local purification or positivity at other
-lengths is required there.  The global corollary instead assumes diagonality
-and positive semidefiniteness at every positive chain length.
+The fixed-length theorem assumes positivity only at the chain length under
+consideration; no local purification or positivity at other lengths is
+required there.  The global corollary instead assumes positive
+semidefiniteness at every positive chain length.  Both bound the distribution
+of the diagonal entries.  This distribution is the whole state exactly when
+the operator is diagonal, which is the case compared with the source.
 
 ## Main definitions
 
@@ -36,10 +38,10 @@ and positive semidefiniteness at every positive chain length.
 * `MPOTensor.normalizedDiagonalCutDistribution_isJointDistribution`: positivity
   and positive total mass give a joint probability distribution.
 * `MPOTensor.diagonalFiniteChain_classicalMutualInformation_le_two_log`: the
-  classical mutual information of a positive diagonal finite-chain operator is
-  at most $2\log D$.
+  classical mutual information of the normalized diagonal of a positive
+  finite-chain operator is at most $2\log D$.
 * `MPOTensor.diagonalMPDO_classicalMutualInformation_le_two_log`: the same
-  estimate from global diagonality, MPDO positivity, and positive trace.
+  estimate from MPDO positivity and positive trace.
 
 ## References
 
@@ -209,27 +211,27 @@ theorem normalizedDiagonalCutDistribution_isJointDistribution (M : MPOTensor d D
     exact mul_nonneg (inv_nonneg.mpr hmass.le)
       (diagonalCutRealMatrix_nonneg_of_posSemidef M L R hpos x y)
 
-/-- **Classical estimate for a positive diagonal finite-chain MPO.** If the
-operator generated on `L + R` sites is diagonal and positive semidefinite, and
-its total diagonal mass is positive, then the classical mutual information of
-its normalized diagonal coefficients is at most `2 * log D`.
+/-- **Classical estimate for the diagonal of a positive finite-chain MPO.** If
+the operator generated on `L + R` sites is positive semidefinite and its total
+diagonal mass is positive, then the classical mutual information of its
+normalized diagonal coefficients is at most `2 * log D`.
 
-Positivity produces the joint distribution from the diagonal entries, while
-diagonality says that these entries constitute the whole finite-chain state.
-Thus the normalized coefficients are the classical finite-chain distribution.
+Positivity produces the joint distribution from the diagonal entries.  When the
+operator is diagonal (`IsDiagonalAt`), these entries constitute the whole
+finite-chain state, and the bound is one for that state.
 
 This is a fixed-length classical restriction of the bound invoked in the proof
 of arXiv:1606.00608, Proposition 4.5, lines 1316--1320, using
 Riazanov--Vyalyi, Theorem 4.1 (arXiv:1704.06507).  It does not assert a bound
 for unrestricted quantum mutual information.
 
-**Scope restriction (diagonal finite-chain operator):** Proposition 4.5 concerns
-arbitrary MPDOs, whereas this theorem treats the classical diagonal subcase at
-one chain length.  The distinction and the unrestricted quantum question are
-documented in
+**Scope restriction (diagonal entries at one length):** Proposition 4.5 concerns
+the quantum mutual information of an MPDO, whereas this theorem bounds that of
+the distribution of its diagonal entries at one chain length.  The distinction and the
+unrestricted quantum question are documented in
 <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>. -/
 theorem diagonalFiniteChain_classicalMutualInformation_le_two_log
-    (M : MPOTensor d D) (L R : ℕ) (_hdiag : M.IsDiagonalAt (L + R))
+    (M : MPOTensor d D) (L R : ℕ)
     (hpos : (mpo M (L + R)).PosSemidef) (hmass : 0 < diagonalCutMass M L R) :
     Entropy.classicalMutualInformation (normalizedDiagonalCutDistribution M L R) ≤
       2 * Real.log D := by
@@ -240,9 +242,10 @@ theorem diagonalFiniteChain_classicalMutualInformation_le_two_log
   · rfl
   · exact diagonalCutRealMatrix_map_ofReal_of_posSemidef M L R hpos
 
-/-- **Classical estimate for a diagonal MPDO.** A globally diagonal MPDO with
-positive trace at length $L+R$ has classical mutual information of its
-normalized diagonal coefficients at most $2\log D$.
+/-- **Classical estimate for the diagonal of an MPDO.** An MPDO with positive
+trace at length $L+R$ has classical mutual information of its normalized
+diagonal coefficients at most $2\log D$.  For a globally diagonal MPDO
+(`IsDiagonal`) these coefficients are the whole state.
 
 Global MPDO positivity supplies the fixed-length positive-semidefinite
 hypothesis.  The total mass $Z$ equals the real part of the finite-chain trace,
@@ -252,17 +255,17 @@ This is a diagonal classical restriction of the bound invoked in the proof of
 arXiv:1606.00608, Proposition 4.5, lines 1316--1320, using Riazanov--Vyalyi,
 Theorem 4.1 (arXiv:1704.06507).
 
-**Scope restriction (globally diagonal MPDO):** Proposition 4.5 concerns
-arbitrary MPDOs, whereas this theorem treats globally diagonal tensors.  The
+**Scope restriction (diagonal entries):** Proposition 4.5 concerns the quantum
+mutual information of an MPDO, whereas this theorem bounds that of the
+distribution of its diagonal entries.  The
 unrestricted quantum question is documented in
 <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>. -/
 theorem diagonalMPDO_classicalMutualInformation_le_two_log
-    (M : MPOTensor d D) (hdiag : M.IsDiagonal) (hmpdo : IsMPDO M)
+    (M : MPOTensor d D) (hmpdo : IsMPDO M)
     (L R : ℕ) (hN : 0 < L + R) (htrace : 0 < (mpo M (L + R)).trace.re) :
     Entropy.classicalMutualInformation (normalizedDiagonalCutDistribution M L R) ≤
       2 * Real.log D := by
   apply diagonalFiniteChain_classicalMutualInformation_le_two_log M L R
-  · exact hdiag (L + R) hN
   · exact hmpdo (L + R) hN
   · rwa [diagonalCutMass_eq_trace_re]
 

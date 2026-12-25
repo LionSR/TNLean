@@ -311,15 +311,7 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     At source occurrence $e$, for branch labels $\alpha,\beta$, a Gaussian
     array, and sample index $s\in\{0,\ldots,k-1\}$, let $L_{e,\alpha\beta,s}$
     and $H_{e,\alpha\beta,s}$ be the left and right endpoint matrices (with
-    $H_{e,\alpha\beta,s}$ using the conjugate Gaussian array). The sampled
-    source matrix is
-    \begin{align}
-        \widehat X_{e,\alpha\beta}
-         & =k^{-1}\sum_{s=0}^{k-1}
-        L_{e,\alpha\beta,s}\otimes H_{e,\alpha\beta,s},
-        \label{eq:peps_sampled_source_endpoints}
-    \end{align}
-    with $0^{-1}=0$ for $k=0$.
+    $H_{e,\alpha\beta,s}$ using the conjugate Gaussian array).
 \end{definition}
 
 \begin{definition}[The sampled endpoint word on the source input]
@@ -334,35 +326,36 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     (Definition~\ref{def:peps_source_register_operator_word}).
 \end{definition}
 
-\begin{lemma}[The sampled source matrix as an average of endpoint words]
+\begin{lemma}[The sampled source matrix as an average of endpoint products]
     \label{thm:peps_actual_sampled_endpoint_average}
     \lean{QuantumCircuit.Party.SourceCircuit.sampledSourceMatrix_eq_endpoint_average}
     \leanok
-    \uses{def:peps_actual_sampled_endpoint_word,thm:peps_endpoint_matrix_average,def:peps_actual_source_input_basis,thm:peps_endpoint_operator_coordinates}
-    Let $n=|\mathcal E_W|$, let $\sigma:\{0,\ldots,n-1\}\to\mathcal E_W$ be the
-    slot enumeration bijection, and let $X_{\xi,\zeta}=\bigotimes_{e\in\mathcal E_W}\widehat X_{e,\xi_e\zeta_e}$
-    in the source input basis $E$. Then
+    \uses{def:peps_sampled_source_matrix,def:peps_original_sampled_endpoint_factors}
+    For every source occurrence $e$ and branch labels $\alpha,\beta$,
     \begin{align}
-        X_{\xi,\zeta}
-         & =k^{-n}\sum_{j:\{0,\ldots,n-1\}\to\{0,\ldots,k-1\}}
-        [U_{\xi,\zeta,j\circ\sigma^{-1}}]_E.
-        \label{eq:peps_actual_sampled_average}
+        \widehat X_{e,\alpha\beta}
+         & =k^{-1}\sum_{s=0}^{k-1}
+        L_{e,\alpha\beta,s}\otimes H_{e,\alpha\beta,s},
+        \label{eq:peps_sampled_source_endpoints}
     \end{align}
+    with $0^{-1}=0$ for $k=0$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_endpoint_matrix_average,def:peps_actual_sampled_endpoint_word,def:peps_original_sampled_endpoint_factors,def:peps_actual_source_input_basis}
-    Applying Lemma~\ref{thm:peps_endpoint_matrix_average} along $\sigma$ and
-    reading the matrices in the source input basis $E$
-    yields~(\ref{eq:peps_actual_sampled_average}).
+    \uses{def:peps_sampled_source_matrix,def:peps_original_sampled_endpoint_factors}
+    This is the defining average of $\widehat X_{e,\alpha\beta}$, written with the
+    endpoint matrices.
 \end{proof}
 
 \begin{lemma}[Sampled contraction before the physical trace]
     \label{thm:peps_actual_sampled_party_contraction}
     \lean{QuantumCircuit.Party.SourceCircuit.partialSourceGlobalMatrix_mixed_endpointAverage}
     \leanok
-    \uses{thm:peps_actual_sampled_endpoint_average,thm:peps_actual_source_mixed_word}
-    With $U_{\xi,\zeta,j,q}=[U_{\xi,\zeta,j\circ\sigma^{-1}}|_q]_{B_q,B_q}$,
+    \uses{def:peps_actual_sampled_endpoint_word,def:peps_actual_source_input_basis,thm:peps_actual_source_mixed_word}
+    Let $n=|\mathcal E_W|$, let $\sigma:\{0,\ldots,n-1\}\to\mathcal E_W$ be the
+    slot enumeration bijection, and let
+    $X_{\xi,\zeta}=\bigotimes_{e\in\mathcal E_W}\widehat X_{e,\xi_e\zeta_e}$ in the
+    source input basis $E$. With $U_{\xi,\zeta,j,q}=[U_{\xi,\zeta,j\circ\sigma^{-1}}|_q]_{B_q,B_q}$,
     the sampled source contraction satisfies
     \begin{align}
         D_\xi X_{\xi,\zeta}D_\zeta^\dagger
@@ -374,8 +367,10 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_actual_sampled_endpoint_average,thm:peps_actual_source_mixed_word}
-    Substitute~(\ref{eq:peps_actual_sampled_average}) into
+    \uses{thm:peps_actual_sampled_endpoint_average,thm:peps_endpoint_matrix_average,thm:peps_actual_source_mixed_word}
+    By Lemmas~\ref{thm:peps_actual_sampled_endpoint_average}
+    and~\ref{thm:peps_endpoint_matrix_average} along $\sigma$,
+    $X_{\xi,\zeta}=k^{-n}\sum_j[U_{\xi,\zeta,j\circ\sigma^{-1}}]_E$. Insert this into
     $D_\xi X_{\xi,\zeta}D_\zeta^\dagger$ and apply~(\ref{eq:peps_actual_source_mixed})
     to each summand.
 \end{proof}

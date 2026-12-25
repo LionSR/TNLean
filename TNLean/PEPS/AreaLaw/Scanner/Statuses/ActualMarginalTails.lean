@@ -54,7 +54,7 @@ namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
 
 open SpectralFilter
 
-variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ} [NeZero q]
+variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ}
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
     (h : PlaneInteraction Λ q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
         (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
