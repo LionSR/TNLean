@@ -20,14 +20,15 @@ import QICLean.Analysis.Subspace.FamilyImage
 This module defines the parameterized balanced recursive merge-tree engine
 (`genericMergeTreeProgram`, `wordTrimNodeStep`, `treeFilterRitzProgram`) and its three generic
 induction theorems (evaluation, unconditional MPS/MPO bond certification, and declared cost),
-and instantiates them to the concrete deterministic CSLib `FreeM (ALVVQuery L q)` query programs
+which serve the frustration-free algorithm (`ffMergeTreeProgram`, `FFTreeProgram.lean`), and
+instantiates `energyMergeTreeProgram`, whose merges also compute the energy estimates, to the
+concrete deterministic CSLib `FreeM (ALVVQuery L q)` query programs
 for the ALVV low-density algorithm (ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
 `fig:merge-prime`, Theorem `t:aisgaplessefficient`, and Theorem 6.3 `t:alg2`):
 
-- `genericMergeTreeProgram`: balanced recursive merge-tree skeleton shared by `ldMergeTreeProgram`,
-  `ffMergeTreeProgram` (`FFTreeProgram.lean`), and `dgMergeTreeProgram` (`DGTreeProgram.lean`).
 - `ldMergeTreeProgram`: the balanced recursive `D s²`-bounded merge tree powered by fourth-order
-  soft-truncated `Generate` MPO families (`ALVVQuery.generateMPOFamily`).
+  soft-truncated `Generate` MPO families (`ALVVQuery.generateMPOFamily`), with the energy estimate
+  of every interval.
 - `ldFilterTrimLoopProgram`: the `τ`-step Step 3 loop applying the exact 2-local affine filter
   `K = 1 - A⁻¹ • H` (open-MPO bond `≤ q² + 2`) and collective trimming `Trim_{ξ_R}`.
 - `ldAlgorithmProgram`: the full program composing `ldMergeTreeProgram`, `ldFilterTrimLoopProgram`,
@@ -36,13 +37,14 @@ for the ALVV low-density algorithm (ALVV, arXiv:1602.08828v2, Figure `fig:algo1`
 For **every** valid oracle `o` (`ALVVQuery.IsValidOracle o`) and **every** Haar sample
 `U : IntervalSamplingChoices L q`:
 1. `eval_ldMergeTreeProgram_of_valid` identifies `FreeM.eval o (ldMergeTreeProgram ... U)` with
-   the balanced canonical word-trim tree powered by `o`'s soft-`Generate` MPO families, and
+   the merge tree with energy estimates powered by `o`'s soft-`Generate` MPO families, and
    `eval_ldFilterTrimLoopProgram_of_valid` identifies `FreeM.eval o (ldFilterTrimLoopProgram ...)`
    with `fullIntervalFilterTrimIterate`.
 2. `forallQueries_isBondBounded_ldAlgorithmProgram_of_valid` certifies both input open-MPS vector
    bonds and open-MPO operator bonds (`Generate` families and the Step 3 affine filter) at every
    query.
-3. `cost_ldAlgorithmProgram_le` proves `FreeM.cost o ALVVQuery.queryCost ≤ ldAlgorithmCostBound`
+3. `cost_ldAlgorithmProgram_le` bounds `FreeM.cost o ALVVQuery.queryCost` by
+   `ldAlgorithmCostBound` plus the cost of the energy estimates,
    unconditionally for every oracle `o` and every `U`.
 
 **Scope restriction (cost model):** the cost bounds (`ldMergeNodeCost`, `ldAlgorithmCostBound`,
@@ -107,8 +109,7 @@ abbrev MergeTreeNodeStep (L q width : ℕ) :=
     Submodule ℂ (EuclideanSpace ℂ (interval L k r → Fin q)) →
     ALVVProgram L q (Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
 
-/-- Interval MPO-family query constructor type shared by `ldMergeTreeProgram` and
-`ffMergeTreeProgram`. -/
+/-- Interval MPO-family query constructor type of `ffMergeTreeProgram`. -/
 abbrev IntervalMPOGenQuery (L q : ℕ) :=
   (p r : ℕ) → p ≤ r → r ≤ L →
     ALVVQuery L q (Σ n : ℕ, Fin n →
@@ -116,9 +117,8 @@ abbrev IntervalMPOGenQuery (L q : ℕ) :=
 
 /-- Parameterized balanced recursive merge-tree query program on `[p, r)`: initializes leaves of
 length `r - p ≤ width` with `ALVVQuery.leafSpace` and combines recursive child subspaces `S1, S2`
-on `[p, k)` and `[k, r)` via `nodeStep`. Shared core of `ldMergeTreeProgram`, `ffMergeTreeProgram`,
-and `dgMergeTreeProgram` (ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, `fig:merge-prime`, and
-Theorems 6.1–6.3). -/
+on `[p, k)` and `[k, r)` via `nodeStep`. Core of `ffMergeTreeProgram` (ALVV, arXiv:1602.08828v2,
+Figure `fig:algo1` and Theorem 6.2), where no energy estimates are needed. -/
 noncomputable def genericMergeTreeProgram {L q : ℕ} (width : ℕ) (hwidth : 1 ≤ width)
     (nodeStep : MergeTreeNodeStep L q width) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     ALVVProgram L q (Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) :=
@@ -255,8 +255,8 @@ theorem cost_genericMergeTreeProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQue
         (FreeM.eval o (genericMergeTreeProgram width hwidth nodeStep (p + (r - p) / 2) r hkr hrL))
       omega
 
-/-- Internal long-node step shared by the single-round word-trim merge trees (`ldMergeTreeProgram`
-and `ffMergeTreeProgram`): tensor-merge children, Haar-sample `s` vectors, query `genQuery` for an
+/-- Internal long-node step of the single-round word-trim merge tree
+`ffMergeTreeProgram`: tensor-merge children, Haar-sample `s` vectors, query `genQuery` for an
 interval MPO family, apply all length-`power` words, and collectively trim at `xi`. -/
 noncomputable def wordTrimNodeStep {L q : ℕ} (width Dmax Bop power s count : ℕ) (xi : ℝ)
     (U : IntervalSamplingChoices L q) (genQuery : IntervalMPOGenQuery L q) :

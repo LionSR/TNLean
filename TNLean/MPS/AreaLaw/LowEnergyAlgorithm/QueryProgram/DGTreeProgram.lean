@@ -14,8 +14,8 @@ import QICLean.Analysis.Subspace.FamilyImage
 /-!
 # CSLib `FreeM` query program for the ALVV degenerate-ground-space algorithm (`t:alg1`)
 
-This module instantiates the shared `genericMergeTreeProgram` / `treeFilterRitzProgram` engine of
-`LDTreeProgram.lean` to the concrete deterministic CSLib `FreeM (ALVVQuery L q)` query program for
+This module instantiates the merge tree with energy estimates `energyMergeTreeProgram` of
+`EnergyTreeProgram.lean` and the `treeFilterRitzProgram` engine of `LDTreeProgram.lean` to the concrete deterministic CSLib `FreeM (ALVVQuery L q)` query program for
 the degenerate-ground-space algorithm of Arad, Landau, Vazirani, and Vidick (ALVV,
 arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 `t:alg1`, lines 1777–1818), using the
 Iterated Factor-`D` Sample-Improve-Trim repair of `FactorDMacroStep` (`R = c + 1` macro-rounds

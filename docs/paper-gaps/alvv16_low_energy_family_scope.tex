@@ -641,11 +641,12 @@ two the midpoint intervals are the dyadic intervals of the source.
 The differences from the printed algorithm that are left add no hypothesis. The number of output states is
 $\dim G(\eta_{\rm LD}-\mu)$; the printed number is refuted above. The final step
 uses one Chebyshev polynomial of $H$ and one trim, where the source applies
-$\Id-H/\|H\|$ repeatedly with a trim after each application. The energies of the
-regions are estimated in a separate recursion, and the operator families do not
-depend on them. The program whose cost is bounded in~\cite{gap:alvv16_cost_model}
+$\Id-H/\|H\|$ repeatedly with a trim after each application. In
+the construction of the tree the operator families do not depend on the energies of
+the regions. The program whose cost is bounded in~\cite{gap:alvv16_cost_model}
 is the tree begun at single sites, with an improving family requested at every
-interval of two or more sites, followed by the source's loop of filter and trim, with
+interval of two or more sites and an energy estimate computed at every merge and
+passed on to the next, followed by the source's loop of filter and trim, with
 $\Id-H/A$ for an upper bound $A$ of the norm in place of
 $\Id-H/\|H\|$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_valid_oracle_spec}
 and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost}.}
