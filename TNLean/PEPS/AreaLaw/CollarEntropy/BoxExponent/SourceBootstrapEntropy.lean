@@ -291,7 +291,7 @@ truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, wh
 on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 693--792. -/
 theorem sourceBootstrap_entropy_improvement_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {J Δ C_T C₁ e₀ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁)
     (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1)
@@ -329,7 +329,7 @@ theorem sourceBootstrap_entropy_improvement_explicit
             (S.n : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * η) := by
   intro he₀pos F
   have hsource := sourceTarget_selected_actualCharge_rough_comparison_explicit
-    hq R hJ hΔ hC_T hC₁ multiplicity hmultiplicity 100 hCtrEq F
+    hq R hΔ hC_T hC₁ multiplicity hmultiplicity 100 hCtrEq F
   have hCtr : 0 < Ctr := hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)
   let C := actualChargeEnergyCoefficient q Ctr multiplicity
   let Cl := actualChargeEnergyExponent

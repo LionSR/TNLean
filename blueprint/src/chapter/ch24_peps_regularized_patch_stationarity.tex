@@ -237,8 +237,7 @@ with marginals taken in the final normalized vector of
     \label{thm:peps_patch_marginal_expectation}
     \lean{ManyBody.inner_place_eq_trace_reducedPure,
         ManyBody.normalizedRegularizedPatchMarginal_posSemidef,
-        ManyBody.trace_normalizedRegularizedPatchMarginal,
-        ManyBody.inner_normalizedRegularizedPatchOutput_lift_eq_trace}
+        ManyBody.trace_normalizedRegularizedPatchMarginal}
     \leanok
     \uses{def:peps_patch_canonical_marginal}
     For every $\xi\in\mathcal H_V$, $X\subseteq V$, and $K\in\operatorname{End}(\mathcal H_X)$,
@@ -255,26 +254,6 @@ with marginals taken in the final normalized vector of
     \leanok
     \uses{thm:peps_regularized_patch_minimum}
     In the splitting of configurations into those on $X$ and on $V\setminus X$, $\widehat K_X$ is $K\otimes I_{V\setminus X}$, so $\tr(\operatorname{Tr}_{V\setminus X}(P)K)=\tr(P(K\otimes I))$ for $P=\ketbra{\xi}{\xi}$ gives (\ref{eq:peps_complex_expectation}). Partial trace preserves positivity and trace, and $\|\phi\|=1$ by Lemma~\ref{thm:peps_regularized_patch_minimum}.
-\end{proof}
-
-\begin{lemma}[Relabelling the final-state marginal]
-    \label{thm:peps_patch_basis_relabelling}
-    \lean{ManyBody.reindex_normalizedRegularizedPatchMarginal}
-    \leanok
-    \uses{def:peps_patch_canonical_marginal,thm:peps_regional_basis_relabelling}
-    Under the sitewise relabellings $E_X$ of Lemma~\ref{thm:peps_regional_basis_relabelling}, the marginal $\rho_X$ of the same final vector $\phi=\widehat\Psi(x)$ satisfies
-    \begin{align}
-        E_X\rho_XE_X^*
-         & =\operatorname{Tr}_{V\setminus X}
-        \ketbra{E_V\phi}{E_V\phi}
-        \label{eq:peps_patch_marginal_relabelling}
-    \end{align}
-    for every tuple $x$ and every choice of weights and regulator.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:peps_patch_canonical_marginal,thm:peps_regional_basis_relabelling}
-    Apply~(\ref{eq:peps_marginal_basis_relabelling}) to $\xi=\phi$ via Definition~\ref{def:peps_patch_canonical_marginal}.
 \end{proof}
 
 % Source: OpenAI, Polynomial PEPS approximation of gapped square-grid ground states,
@@ -306,7 +285,7 @@ with marginals taken in the final normalized vector of
 
 \begin{proof}
     \leanok
-    \uses{thm:peps_patch_marginal_expectation,thm:peps_patch_basis_relabelling}
+    \uses{thm:peps_patch_marginal_expectation}
     If $F=0$, both sides of (\ref{eq:peps_patch_insertion_trace}) vanish. Assume $F>0$.
     Since $L_k$ is invertible, setting $A=L_{m-1}\cdots L_{j+1}$ and
     $Y=\widehat{H K_j^{-1}}_{X_j}$ gives $\mathcal I_j(H)=A Y A^{-1}\Psi(x)$ and

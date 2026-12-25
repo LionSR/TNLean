@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
 public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
@@ -248,18 +249,9 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
   let χ := (‖Ψ‖ : ℂ)⁻¹ • Ψ
   have hχ : ‖χ‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) (norm_pos_iff.mp hpos)
   have hχerr : ‖χ - ψ‖ ≤ ε := by
-    have hd : ‖χ - Ψ‖ = |1 - ‖Ψ‖| := by
-      rw [show χ - Ψ = ((‖Ψ‖⁻¹ - 1 : ℝ) : ℂ) • Ψ by simp [χ, sub_smul],
-        norm_smul, Complex.norm_real, Real.norm_eq_abs, ← abs_of_nonneg (norm_nonneg Ψ),
-        ← abs_mul]
-      congr 1
-      rw [abs_of_nonneg (norm_nonneg Ψ)]
-      field_simp
-    have hn : |1 - ‖Ψ‖| ≤ ‖ψ - Ψ‖ := by
-      simpa only [hψ] using abs_norm_sub_norm_le ψ Ψ
-    have ht := norm_sub_le_norm_sub_add_norm_sub χ Ψ ψ
-    rw [hd, norm_sub_rev Ψ ψ] at ht
-    linarith only [hsum, hn, ht]
+    have h := norm_inv_norm_smul_sub_le_two_mul hψ (norm_pos_iff.mp hpos)
+    rw [norm_sub_rev Ψ ψ] at h
+    linarith only [hsum, h]
   let D : ℕ := ⌊Real.exp (C₀ * ((L : ℝ) + 1) + w)⌋₊
   have hmps : IsOpenMPS (L * L) q D (fun x ↦ Ψ x) := by
     apply isOpenMPS_of_internal_cutMatrix_rank_le
