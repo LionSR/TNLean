@@ -44,9 +44,7 @@ Thus $U_N = X^{\otimes N}\operatorname{diag}(\omega^{F(t)})$. Every cyclic
 bond is included: at $N=1$ there is a self-loop, and at $N=2$ both
 oriented bonds contribute.
 
-The group-cocycle context for anomalous symmetries is discussed in
-Garre-Rubio and Schuch~\cite{GarreRubioSchuch2024DomainWall}; see also
-Sun~\cite{Sun2025Anomalous}.
+For anomalous symmetries see also~\cite{Sun2025Anomalous}.
 
 \begin{tntensors}
     \tndeclare{M,T}{mpo, blue}                                            % the group tensors
@@ -84,35 +82,14 @@ Sun~\cite{Sun2025Anomalous}.
     are matrix product state tensors of physical dimension nine, with
     the matrix at $(o,i)$ assigned to the letter $3o+i$.
 
-    For any such tensor $T$, its periodic operator uses the ordinary,
-    unnormalized trace:
-    \begin{align}
-        O_N(T)(s,t)
-         & =\tr(T^{s_0,t_0}\cdots T^{s_{N-1},t_{N-1}}).
-        \label{eq:asymex_z3_periodic_kernel}
-    \end{align}
+    The periodic operator of any such tensor $T$ is
     \begin{tnmath}
-        \[ O_N(T)(s,t) = \tn[trace]{ T : up=s_0, down=t_0 & T : up=s_1, down=t_1 & \cdots & T : up=s_{N-1}, down=t_{N-1} } \]
+        \[ O_N(T)(s,t) = \tn[trace]{ T : up=s_0, down=t_0 & T : up=s_1, down=t_1 & \cdots & T : up=s_{N-1}, down=t_{N-1} }\,. \]
     \end{tnmath}
     Set $U_N=O_N(M)$ and $V_N=O_N(M^\dagger)$. Lemma~\ref{thm:asymex_z3_physical_kernels} verifies
     that this definition of $U_N$ gives
     (\ref{eq:asymex_z3anomalous_operator}).
-    On a ring of $L$ sites with input labels $s_1,\ldots,s_L$, the only
-    entry of $U_L$ that can be nonzero is
-    \begin{tnmath}
-        \[ \tn[trace]{ M : up=s_1{+}1, down=s_1 & M : up=s_2{+}1, down=s_2 & \cdots & M : up=s_L{+}1, down=s_L }. \]
-    \end{tnmath}
 \end{definition}
-
-Lemma~\ref{thm:asymex_z3_physical_kernels} identifies the periodic
-kernels and unitarity. The word-span statements, including injectivity
-after two-site blocking, are in
-Lemma~\ref{thm:asymex_z3anomalous_normal}; the exact group law is in
-Lemma~\ref{thm:asymex_z3anomalous_group_law}. The nontrivial anomaly is
-established by the cyclic invariant in
-Lemma~\ref{thm:asymex_z3anomalous_anomaly_class}. The condensation
-operator satisfies $\mathcal C_N^2=3\mathcal C_N$ for every $N>0$
-(Lemma~\ref{thm:asymex_z3anomalous_defect_square}).
 
 \begin{lemma}[Physical kernels and unitarity]
     \label{thm:asymex_z3_physical_kernels}
@@ -130,7 +107,7 @@ operator satisfies $\mathcal C_N^2=3\mathcal C_N$ for every $N>0$
 
     For every $N>0$, the two bond-two tensors have kernels
     \begin{align}
-        U_N(s,t) & =\delta_{s,Xt}\omega^{F(t)},             \\
+        U_N(s,t) & =\delta_{s,Xt}\omega^{F(t)}, \notag \\
         V_N(s,t) & =\delta_{s,X^{-1}t}\omega^{-F(X^{-1}t)}.
         \label{eq:asymex_z3_inverse_kernel}
     \end{align}
@@ -139,28 +116,16 @@ operator satisfies $\mathcal C_N^2=3\mathcal C_N$ for every $N>0$
 
 \begin{proof}
     \leanok
-    For physical labels $o,i\in\{0,1,2\}$ and bond labels
-    $\alpha,\beta\in\{0,1\}$, the defining entries give
+    The defining entries give
     \begin{tnmath}
-        \begin{align*}
-            \tn{ M : up=o, down=i } &= \tn{ & X : up=o & \\ \Phi & \bullet : left, right, up, down=i & \chi } &
-            M^{o,i}_{\alpha,\beta} &= \delta_{o,i+1}\delta_{\beta,\chi(i)}\omega^{\alpha i}, \\
-            \tn{ M^\dagger : up=o, down=i } &= \tn{ \bar\Phi & \bullet : left, right, up=o, down & \chi \\ & X^{-1} : down=i & } &
-            (M^\dagger)^{o,i}_{\alpha,\beta} &= \delta_{i,o+1}\delta_{\beta,\chi(o)}\omega^{-\alpha o},
-        \end{align*}
+        \[ \tn{ M : up=o, down=i } = \tn{ & X : up=o & \\ \Phi & \bullet : left, right, up, down=i & \chi }\,,\qquad
+            \tn{ M^\dagger : up=o, down=i } = \tn{ \bar\Phi & \bullet : left, right, up=o, down & \chi \\ & X^{-1} : down=i & }\,, \]
     \end{tnmath}
-    where the dot copies a label, $\Phi_{\alpha,a}=\omega^{\alpha a}$, and the
+    where the dot copies a label $a\in\{0,1,2\}$, $\Phi_{\alpha,a}=\omega^{\alpha a}$ with
+    $\alpha\in\{0,1\}$, and the
     matrix $\chi$ has the entries $\delta_{\beta,\chi(a)}$.
-    The physical equalities in the Kronecker deltas are modulo three.
-    Expanding the trace in~(\ref{eq:asymex_z3_periodic_kernel}) gives
-    \[
-        U_N(s,t)
-        =\sum_{g_0,\ldots,g_{N-1}\in\{0,1\}}
-        \prod_{j=0}^{N-1}M^{s_j,t_j}_{g_j,g_{j+1}},
-    \]
-    with $g_N=g_0$. A nonzero summand requires $s=Xt$.
-    The bond constraints then force $g_{j+1}=\chi(t_j)$, so there is
-    exactly one surviving bond configuration. Its weight is
+    A nonzero entry of $U_N$ requires $s=Xt$, and the bond labels are then
+    $g_{j+1}=\chi(t_j)$. The weight is
     $\omega^{\sum_j\chi(t_{j-1})t_j}=\omega^{F(t)}$, by cyclic
     reindexing.
 
@@ -261,46 +226,29 @@ operator satisfies $\mathcal C_N^2=3\mathcal C_N$ for every $N>0$
     transpose of each bond matrix of $M$. Its entries satisfy
     $(M^\dagger)^{o,i}=\overline{M^{i,o}}$: the physical indices are
     exchanged, while the bond matrices are conjugated without
-    transposition. Lemma~\ref{thm:asymex_z3_physical_kernels}
-    and Lemma~\ref{lem:asymex_z3_physical_cube} show that its periodic operator
-    is $U_N^\dagger=U_N^{-1}=U_N^2$ for $N>0$.
+    transposition.
 
     At $N=1$, the self-loop gives $F(t)=t_0$, so
     $U_1\ket{a}=\omega^a\ket{a+1}$.
     At $N=2$, $F(t)=\chi(t_0)t_1+\chi(t_1)t_0$.
-    These short rings obey the same unitary group law. At $N=0$, however,
-    the trace of the empty bond product gives
-    $O_0(M)=O_0(M^\dagger)=[2]$ and $O_0(\delta)=[1]$.
-    The positive-length hypothesis cannot be omitted.
+    At $N=0$ the trace of the empty bond product gives
+    $O_0(M)=O_0(M^\dagger)=2$ and $O_0(\delta)=1$, so the group law needs $N>0$.
 \end{remark}
 
 \subsection{Fusion of the anomalous representation}%
 \label{sec:asymex_z3anomalous_fusion}
 
 Write $M_0=\delta$, $M_1=M$ and $M_2=M^\dagger$, with group indices
-added modulo three. The physical calculations give
-$O_N(M_g)O_N(M_h)=O_N(M_{g+h})$ for every $N>0$.
-The stacked product tensor has entries
-\begin{align}
-    (M_g\cdot M_h)^{o,i}
-     & =\sum_{k=0}^{2}M_g^{o,k}\otimes M_h^{k,i}.
-    \label{eq:asymex_z3_stacked_product}
-\end{align}
+added modulo three. The stacked product tensor
 \begin{tnmath}
-    \[ (M_g\cdot M_h)^{o,i} = \tn{ M_g : up=o \\ M_h : down=i } \]
+    \begin{equation}
+        (M_g\cdot M_h)^{o,i} = \tn{ M_g : up=o \\ M_h : down=i }
+        \label{eq:asymex_z3_stacked_product}
+    \end{equation}
 \end{tnmath}
-Its bond dimension is the product of the two bond dimensions, and its
-periodic operator is the physical product
-(Theorem~\ref{thm:asym_mpo_product}). Consequently, the group law gives
-equality of nonempty-word traces before any compression pair is chosen.
-The asymmetric reductions realizing these equalities on the virtual
-spaces are described next. In the statements and diagrams below, $L$
-denotes the ring length, as $N$ did above.
-
-The four nontrivial products have targets $M^\dagger$ for $M\cdot M$,
-$\delta$ for $M\cdot M^\dagger$ and $M^\dagger\cdot M$, and $M$ for
-$M^\dagger\cdot M^\dagger$. The compressions come first, and the periodic
-fusion rules follow from them.
+generates the product of the two periodic operators
+(Theorem~\ref{thm:asym_mpo_product}). Below, $L$
+denotes the ring length.
 
 \begin{lemma}[Compression of \texorpdfstring{$M\cdot M$ and $M^\dagger\cdot M^\dagger$}{the two equal-factor products}]
     \label{thm:asymex_z3anomalous_uu_compression}
@@ -318,7 +266,7 @@ fusion rules follow from them.
         V & =\begin{pmatrix}0&0\\0&-\omega\\0&1+\omega\\-1&0\end{pmatrix}, &
         W & =\begin{pmatrix}0&0&0&-1\\0&0&-\omega&0\end{pmatrix},
     \end{align*}
-    with $WV=\Id$ and $WB^wV=(M^\dagger)^w$ for every word:
+    with, for every word,
     \begin{tnmath}
         \[ \tn{ W & V \\ & } = \tn{ - : blue, heavy } \qquad\qquad
             \tn{ W & M & \cdots & M & V \\ & M & \cdots & M & } = \tn{ M^\dagger & \cdots & M^\dagger } \]
@@ -357,22 +305,19 @@ fusion rules follow from them.
     target $M$ and gives $(R^2)^2\neq0$, with all triple products zero.
 \end{proof}
 
-Stacking $M$ over $M$ and compressing gives the first fusion rule,
-$U_L^2=O_L(M^\dagger)$:
-\begin{tnmath}
-    \[ \tn[trace]{ M : up=i_1 & M : up=i_2 & \cdots & M : up=i_L \\ M : down=j_1 & M : down=j_2 & \cdots & M : down=j_L }
-        = \tn[trace]{ M^\dagger : up=i_1, down=j_1 & M^\dagger : up=i_2, down=j_2 & \cdots & M^\dagger : up=i_L, down=j_L } \]
-\end{tnmath}
 \begin{lemma}[Periodic fusion \texorpdfstring{$U\cdot U=U^\dagger$ and $U^\dagger\cdot U^\dagger=U$}{of the nonidentity group elements}]
     \label{thm:asymex_z3anomalous_uu_trace}
     \lean{Z3Anomalous.uu_trace_evalWord, Z3Anomalous.dd_trace_evalWord, Z3Anomalous.mpo_uu,
         Z3Anomalous.mpo_dd}
     \leanok
     \uses{thm:asymex_z3anomalous_uu_compression,prop:asym_compression_trace,thm:asym_mpo_product}
-    For every nonempty word $w$, $\tr(B^w)=\tr((M^\dagger)^w)$, where $B=M\cdot M$.
-    Similarly, $\tr((M^\dagger\cdot M^\dagger)^w)=\tr(M^w)$. Hence
-    $O_L(M)O_L(M)=O_L(M^\dagger)$ and
-    $O_L(M^\dagger)O_L(M^\dagger)=O_L(M)$ at every positive length $L$.
+    At every positive length $L$ and for all physical indices,
+    \begin{tnmath}
+        \[ \tn[trace]{ M & \cdots & M \\ M & \cdots & M }
+            = \tn[trace]{ M^\dagger & \cdots & M^\dagger }\,, \qquad
+            \tn[trace]{ M^\dagger & \cdots & M^\dagger \\ M^\dagger & \cdots & M^\dagger }
+            = \tn[trace]{ M & \cdots & M }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -393,8 +338,7 @@ $U_L^2=O_L(M^\dagger)$:
     \uses{def:asymex_z3anomalous_tensors,thm:asym_multiblock}
     The stacked tensor $B=M\cdot M^\dagger$ has the block triangular form of
     Theorem~\ref{thm:asym_multiblock} for the single target $\delta$ with $z=3$
-    one-dimensional zero diagonal blocks, $4=1+3$. The compression pair satisfies
-    $WV=\Id$ and $WB^wV=\delta^w$ for every word,
+    one-dimensional zero diagonal blocks, $4=1+3$. The compression pair satisfies, for every word,
     \begin{tnmath}
         \[ \tn{ W : left=none & V : right=none \\ & } = 1 \qquad\qquad
             \tn{ W : left=none & M & \cdots & M & V : right=none \\ & M^\dagger & \cdots & M^\dagger & } = \tn{ | & \cdots & | }, \]
@@ -431,9 +375,7 @@ $U_L^2=O_L(M^\dagger)$:
     \leanok
     \uses{thm:asymex_z3anomalous_ud_compression,thm:asymex_z3anomalous_uu_trace,prop:asym_compression_trace,thm:asym_mpo_product}
     The periodic operator of the identity tensor is the identity map at every length,
-    $O_L(\delta)=\Id$. For every nonempty word $w$, both
-    $\tr((M\cdot M^\dagger)^w)$ and $\tr((M^\dagger\cdot M)^w)$ equal $\tr(\delta^w)$.
-    Thus $O_L(M)O_L(M^\dagger)=O_L(M^\dagger)O_L(M)=\Id$ at every positive length:
+    $O_L(\delta)=\Id$, and at every positive length
     \begin{tnmath}
         \[ \tn[trace]{ M & \cdots & M \\ M^\dagger & \cdots & M^\dagger } = \tn{ | & \cdots & | }
             = \tn[trace]{ M^\dagger & \cdots & M^\dagger \\ M & \cdots & M } \]
@@ -617,16 +559,11 @@ by $\sum_k\bigl(w(t_k+1,t_{k+1}+1)-w(t_k,t_{k+1})\bigr)$. For an on-site
 gate $w(a,b)=\alpha(a)$ this is a sum of single-site terms, whereas the
 difference $[a\neq0]\,b-[a<b]$ of the two bond exponents is not, modulo
 three, the sum of a function of $a$ and a function of $b$, which it would
-have to be for the exponents to agree on every chain. What relates the two
-families is the identity $O_N(T_g)=V_N\,U^{\omega_1}_g\,V_N^\dagger$ of
-Lemma~\ref{thm:asymex_z3anomalous_cocycle_bridge}, with
-$V_N=D^{\otimes N}\prod_kC_{k,k+1}$ a product of commuting diagonal gates.
-The class of Lemma~\ref{thm:asymex_z3anomalous_anomaly_class} is computed from fusion
-tensors of the family $\{T_g\}$. The construction for $\omega_1$ has fusion
-tensors of its own, and they give the same cyclic product
-(Lemma~\ref{thm:asymex_z3anomalous_cocycle_family_class}), as invariance of
-the class under the conjugation by $V_N$ would predict; that invariance is not
-proved here.
+have to be for the exponents to agree on every chain.
+The fusion tensors of $\{T_g\}$ and those of the construction for $\omega_1$
+give the same cyclic product
+(Lemmas~\ref{thm:asymex_z3anomalous_anomaly_class}
+and~\ref{thm:asymex_z3anomalous_cocycle_family_class}).
 
 \begin{lemma}[The anomaly class of the family]
     \label{thm:asymex_z3anomalous_anomaly_class}
@@ -797,10 +734,8 @@ not a discrepancy between the two definitions of the anomaly.
 
 The condensation defect of the anomalous symmetry is the sum of its three
 group operators, $\Id+U_N+U_N^\dagger$, in the terminology
-of~\cite{Roumpedakis2023Condensation}. It is realized by the direct sum
-of the three tensors. On the physical side the defect squares to three
-times itself; on the virtual side the stacked square splits into nine
-pair blocks, each compressing onto one group tensor.
+of~\cite{Roumpedakis2023Condensation}, generated by the direct sum
+of the three tensors.
 
 \begin{definition}[The condensation defect]
     \label{def:asymex_z3anomalous_defect}
@@ -819,8 +754,7 @@ pair blocks, each compressing onto one group tensor.
     \lean{Z3Anomalous.defectMPS_trace_evalWord, Z3Anomalous.mpo_defectTensor}
     \leanok
     \uses{def:asymex_z3anomalous_defect}
-    For every word $w$, $\tr(A^w)=\tr(\delta^w)+\tr(M^w)+\tr((M^\dagger)^w)$; that is,
-    $O_L(A)=O_L(\delta)+O_L(M)+O_L(M^\dagger)$ at every length $L$:
+    At every length $L$, including zero, and for all physical indices,
     \begin{tnmath}
         \[ \tn[trace]{ A & \cdots & A } = \tn{ | & \cdots & | } + \tn[trace]{ M & \cdots & M }
             + \tn[trace]{ M^\dagger & \cdots & M^\dagger } \]
@@ -889,10 +823,6 @@ pair blocks, each compressing onto one group tensor.
     $\rank P_L=\tr P_L=3^L/3$.
 \end{proof}
 
-The physical identity has a corresponding virtual decomposition.
-The stacked square has nine pair blocks, each reducing to one of the
-three group tensors. The asymmetric compression records these nine
-targets separately.
 
 \begin{lemma}[Block decomposition of the stacked square]
     \label{thm:asymex_z3anomalous_defect_square_blocks}
@@ -900,28 +830,15 @@ targets separately.
         Z3Anomalous.squareBond}
     \leanok
     \uses{def:asymex_z3anomalous_defect,def:mpdo_operator_product}
-    Write $M_0=\delta$, $M_1=M$, $M_2=M^\dagger$, and
-    $B_{gh}=(M_g\cdot M_h)^a$ for the pair block at a fixed letter $a$.
+    Write $M_0=\delta$, $M_1=M$, $M_2=M^\dagger$.
     Reindexing the bond coordinate $p=5p_1+p_2$ by the summand pair and its
     internal coordinates makes the stacked tensor $A\cdot A$ of bond dimension
     twenty-five block diagonal over the nine pairs
     $(g,h)\in\{0,1,2\}^2$, with $(g,h)$ block $M_g\cdot M_h$.
-    In these coordinates, for every letter $a$,
-    \begin{align*}
-        (A\cdot A)^{a} & =
-        \begin{pmatrix}
-            B_{00} \\
-             & B_{01} \\
-             &        & B_{02} \\
-             &        &        & B_{10} \\
-             &        &        &        & B_{11} \\
-             &        &        &        &        & B_{12} \\
-             &        &        &        &        &        & B_{20} \\
-             &        &        &        &        &        &        & B_{21} \\
-             &        &        &        &        &        &        &        & B_{22}
-        \end{pmatrix},
-    \end{align*}
-    with all off-diagonal blocks zero.
+    In these coordinates, for every letter $(o,i)$,
+    \begin{tnmath}
+        \[ \tn{ A : up=o \\ A : down=i } = \bigoplus_{g,h=0}^{2}\; \tn{ M_g : up=o \\ M_h : down=i }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -940,8 +857,7 @@ targets separately.
     \lean{Z3Anomalous.defectSquare_trace_evalWord, Z3Anomalous.mpo_defect_mul_defect}
     \leanok
     \uses{thm:asymex_z3anomalous_defect_square_blocks,thm:asymex_z3anomalous_defect_sum,prop:asym_compression_trace}
-    For every nonempty word $w$, $\tr((A\cdot A)^w)=3\bigl(\tr(\delta^w)+\tr(M^w)+
-        \tr((M^\dagger)^w)\bigr)$; that is, $O_L(A)O_L(A)=3\,O_L(A)$ at every positive length $L$:
+    At every positive length $L$ and for all physical indices,
     \begin{tnmath}
         \[ \tn[trace]{ A & \cdots & A \\ A & \cdots & A } = 3\; \tn[trace]{ A & \cdots & A } \]
     \end{tnmath}
@@ -981,8 +897,7 @@ targets separately.
     $(g,h)\in\{0,1,2\}^2$, with $z=10$ one-dimensional zero diagonal
     blocks and $25=15+10$. The nine compression pairs are mutually
     biorthogonal, and the remainder is nilpotent of order exactly three.
-    Explicitly, writing $s=(g,h)$ and $C_s=M_{g+h}$, the pairs satisfy
-    $W_s(A\cdot A)^wV_s=C_s^w$ for every word and $W_sV_t=0$ for $s\neq t$:
+    Writing $s=(g,h)$ and $C_s=M_{g+h}$, the pairs satisfy, for every word,
     \begin{tnmath}
         \[ \tn{ W_s & A & \cdots & A & V_s \\ & A & \cdots & A & } = \tn{ C_s & \cdots & C_s } \qquad\qquad
             \tn{ W_s & V_t \\ & } = 0 \quad (s\neq t) \]
