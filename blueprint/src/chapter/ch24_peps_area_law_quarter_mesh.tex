@@ -65,7 +65,12 @@ Near a mark all marks lie on one translated lattice \cite[Section~11]{OpenAI2026
     \end{align*}
     In particular, cells of sides $t/2$, $t$ and $2t$, where
     $t=2^\ell$ and $\ell\ge1$, have all their marks on the same
-    mesh $\mathcal M(o,t/4)$.
+    mesh $\mathcal M(o,t/4)$:
+    \begin{tnmath}
+    \[ \graph[gap=.9]{ : face, blue \face (0,0)..(8,8) \\ : face, orange \face (8,4)..(12,8) \\ : face, green \face (8,2)..(10,4) \\ \wire (x,-1), (x,9) : gray \for x=-1..13 \\ \wire (-1,y), (13,y) : gray \for y=-1..9 \\
+    \wire (0,0)..(8,8) \\ \wire (8,4), (12,4), (12,8), (8,8) \\ \wire (8,2), (10,2), (10,4) \\ : point, size=.3 \at (4*x,4*y) \for x=0..2, y=0..2 \\ : point, size=.3 \at (8+2*x,4+2*y) \for x=1..2, y=0..2 \\ : point, size=.3 \at (8,6) \\ : point, size=.3 \at (8+x,2+y) \for x=0..2, y=0..1 \\ : point, size=.3 \at (9,4) \\
+    : point, red, size=.4 \at (0,0) \\ o : text, red \at (-.5,-.5) \\ 2t : span, above, pad=0 \on (0,9)..(8,9) \\ t : span, above, pad=0 \on (8,9)..(12,9) \\ t/2 : span, below, pad=0 \on (8,-1)..(10,-1) \\ t/4 : span, below, pad=0 \on (1,-1)..(2,-1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     A mark of a cell of side $2^j$ is $o+2^j(z+e/2)$, where

@@ -206,7 +206,15 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
         v'_{(j+1,p,\omega)} & =v_p+d(S_p)\omega,          &
         S'_{(j+1,p,\omega)} & =d(S_p).
         \label{eq:area_law_repair_next_marks}
-    \end{align}
+        \end{align}
+        One generation, for old regions $R_1$ of color $0$ (blue) and $R_2$ of color $1$ (orange), a mark $p\in K_+$ on their common
+        boundary, with fresh identifiers $q_1,q_2$, and a terminal mark $t$; the new marks are red:
+        \begin{tnmath}
+        \[ \graph[gap=.85]{ : face, blue \face (0,0)..(6,8) \\ : face, orange \face (6,0)..(14,8) \\ \wire (6,0), (6,8) \\ \wire (4,2)..(8,6) : dashes \\ \wire (10.4,3.2)..(12,4.8) : dashes \\ : point, red \at p \for p={(6,4),(11.2,4)} \\
+        R_1 : text \at (2,6.8) \\ R_2 : text \at (12,6.8) \\ v_p : text \at (6.7,4) \\ v_t : text \at (11.2,2.5) \\ {2d(S_p)} : span, below, pad=0 \on (4,0)..(8,0) } \quad\longmapsto\quad
+        \graph[gap=.85]{ : face, blue \face (0,0)..(6,8) \\ : face, orange \face (6,0)..(14,8) \\ \wire (6,0), (6,2) \\ \wire (6,6), (6,8) \\ : face, fill=white \face (4,2)..(8,6) \\ : face, orange \face (4,2)..(6,6) \\ : face, blue \face (6,2)..(8,6) \\ : face, fill=white \face (10.4,3.2)..(12,4.8) \\ \wire (4,2)..(8,6) \\ \wire (6,2), (6,6) \\ \wire (10.4,3.2)..(12,4.8) \\ : point, red \at (6+2*x,4+2*y) \for x=-1..1, y=-1..1 \\
+        R'_1 : text \at (2,6.8) \\ R'_2 : text \at (12,6.8) \\ R'_{q_1} : text \at (5,4.9) \\ R'_{q_2} : text \at (7,4.9) \\ E_{\mathrm{term}} : text \at (11.2,2.3) } \]
+        \end{tnmath}
 \end{definition}
 
 % Source: 10-geometry.tex, simultaneous removals, terminal interiors and

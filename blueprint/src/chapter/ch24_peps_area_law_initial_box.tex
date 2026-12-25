@@ -57,6 +57,12 @@ Lemmas~\ref{thm:arealaw-physical-safe-rectangle-real} and
     indices differ by at most $C$ along each axis, and any child at least $C$
     positions from the first chunk and $C+2$ from the last along both axes has
     its $Cr$-padding contained in $Q$.
+    For $C=1$, one child $Q_a$ and its padding; the padding of a gray child leaves $Q$:
+    \begin{tnmath}
+    \[ \graph[gap=1.1]{ : face, gray \face (0,0)..(13,2) \\ : face, gray \face (0,6)..(13,9) \\ : face, gray \face (0,2)..(2,6) \\ : face, gray \face (10,2)..(13,6) \\ : face, orange \face (2,0)..(8,6) \\ : face, blue, strong \face (4,2)..(6,4) \\
+    \wire (x,0), (x,9) : gray \for x=2..12..2 \\ \wire (0,y), (13,y) : gray \for y=2..8..2 \\ \wire (0,0)..(13,9) \\
+    Q_a : text \at (5,3) \\ Q_a^{+Cr} : note, below \on (3,0) \\ Q : note, left \on (0,4.5) \\ r : span, above, pad=0 \on (0,9)..(2,9) \\ {<r} : span, above, pad=0 \on (12,9)..(13,9) \\ Cr : span, below, pad=0 \on (6,0)..(8,0) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \lean{ManyBody.IntRect.width_eq,

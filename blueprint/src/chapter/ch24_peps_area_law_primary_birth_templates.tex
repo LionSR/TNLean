@@ -25,11 +25,15 @@ its scanner scale and birth template as follows.
     For $J_j\ne\varnothing$ and $n\in\mathbb N_{\ge1}$ with
     $C_{\rm tpl}|J_j|(r+1)\le n$ and $2^p\le n$, the primary birth template is
     the template $T$ (Definition~\ref{def:area_law_template}) with parameters
-    $(n,s_0)=(n,r)$, pieces $\{F_{j,z}\}_{z\in J_j}$, and points
-    $\bigcup_{z\in J_j}(F_{j,z}\cap\mathbb Z^2)$.
+    $(n,s_0)=(n,r)$, rectangles $\{F_{j,z}\}_{z\in J_j}$, and points
+    $\bigcup_{z\in J_j}(F_{j,z}\cap\mathbb Z^2)$. For $2^p=2r$ and five rectangles,
+    \begin{tnmath}
+    \[ \graph[gap=1.3]{ : face, blue \face (1,1), (8,1), (8,8), (3,8), (3,4), (1,4) \\ \wire (1,1), (8,1), (8,8), (3,8), (3,4), (1,4), (1,1) \\ \wire (3,1), (3,4) \\ \wire (7,1), (7,8) \\ \wire (3,4), (8,4) \\
+    : point, size=.3 \at (x+.6,y+.4) \for x=1..7, y=1..7 \where x>2 or y<4 \\ F_{j,z} : note, left \on (3,6) \\ R_j : note, right \on (8,2.9) \\ r : span, above, pad=0 \on (3,8)..(7,8) \\ {2^p-t_k} : span, below, pad=0 \on (1,1)..(8,1) } \]
+    \end{tnmath}
 \end{definition}
 
-\begin{lemma}[Points and pieces of a primary birth template]
+\begin{lemma}[Points and rectangles of a primary birth template]
     \label{thm:area_law_primary_birth_template_points}
     \lean{TNLean.PEPS.AreaLaw.Geometry.primaryBirthTemplate_points,
         TNLean.PEPS.AreaLaw.Geometry.primaryBirthTemplate_pieceCount,
@@ -37,7 +41,7 @@ its scanner scale and birth template as follows.
         TNLean.PEPS.AreaLaw.Geometry.card_primaryBirthTemplate_pieces_le}
     \leanok
     The primary birth template $T$ of Definition~\ref{def:area_law_primary_birth_template}
-    has $N_0=|J_j|$ pieces with $\operatorname{diam}_\infty(F_{j,z})\le r$,
+    has $N_0=|J_j|$ rectangles with $\operatorname{diam}_\infty(F_{j,z})\le r$,
     $\operatorname{diam}_\infty(T)\le 2^p$, and (at $p=p_k$)
     \begin{align}
         T   & =R_j\cap\mathbb Z^2, &
