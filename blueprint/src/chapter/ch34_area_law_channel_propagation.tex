@@ -446,7 +446,8 @@ $d_G(y,z)=\infty$.
 \begin{lemma}[A uniform weighted row constant]
     \label{thm:al_graph_kernel_uniform_row}
     \uses{def:al_graph_event_kernel}
-    \lean{ManyBody.sum_graphChannelEventKernel_mul_exp_le_graphChannelRowConstant}
+    \lean{ManyBody.sum_graphChannelEventKernel_mul_exp_le_graphChannelRowConstant,
+        ManyBody.graphChannelRowConstant_nonneg}
     \leanok
     As in \cite[Section~10]{OpenAI2026AreaLaw}, for every $D,K,\mu\ge0$ and
     $b,\alpha>0$, there exists $V\ge0$ (depending only on $D,K,\mu,b,\alpha$)
@@ -505,7 +506,8 @@ $d_G(y,z)=\infty$.
 \begin{lemma}[Uniform weighted rows of the root-channel kernel]
     \label{thm:al_actual_channel_uniform_bounds}
     \uses{def:al_graph_event_kernel}
-    \lean{ManyBody.sum_graphChannelEventKernel_mul_exp_le_channelEventRowConstant}
+    \lean{ManyBody.sum_graphChannelEventKernel_mul_exp_le_channelEventRowConstant,
+        ManyBody.channelEventRowConstant_nonneg}
     \leanok
     For every $C,K,\mu\ge0$ and $c,\alpha>0$, there exists $V\ge0$ (depending
     only on $C,K,\mu,c,\alpha$) such that for any finite $I,F$, graph $G$ on

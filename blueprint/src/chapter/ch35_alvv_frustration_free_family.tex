@@ -94,7 +94,7 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     Let the terms $h_i$ be orthogonal projections supported on $[i,i+2)$ and
     let $a+2\ell\le b$ and $b+2\ell\le m$. Then $\widetilde H$ is positive,
     $\ker\widetilde H=\ker H$, and $\|\widetilde H\|\le4\ell+6$. If
-    $\gamma\|y\|^2\le\operatorname{Re}\langle y,Hy\rangle$ for all
+    $\gamma>0$ and $\gamma\|y\|^2\le\operatorname{Re}\langle y,Hy\rangle$ for all
     $y\perp\ker H$, every unit vector $x\perp\ker H$ satisfies
     \begin{align}
         \operatorname{Re}\langle x,\widetilde Hx\rangle
@@ -353,7 +353,7 @@ source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
     $j$ with $\mathcal D^{2j}\le\mathcal D s$ satisfies
     $\mathcal D^{2j}<s$, recording the odd-round rounding obstruction
     of~\cite{gap:alvv16_unique_ground_state_tree}. Moreover, if a merged space
-    has dimension $Q\le(\mathcal D^{2k}s)^2$ and is $1/4$-viable, then its
+    has dimension $1\le Q\le(\mathcal D^{2k}s)^2$ and is $1/4$-viable, then its
     random sample of size $\min(s,Q)$ has overlap parameter
     $\alpha=(3/4)\min(s,Q)/(8Q)\ge 3/(32\mathcal D^{4k}s)$, and for any
     $\Delta\ge 0$ with $\mathcal D^{12}\Delta\le 10^{-5}$ one has
@@ -396,7 +396,7 @@ source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
         \label{eq:alvv_ff_printed_node_bound}
     \end{align}
     for every $c\ge1$ (both even and odd, including $c=1$), together with
-    $M^2\le\mathcal D^{12}s^6$ and $q^{4\ell}\le\mathcal D\le M$. Combining
+    $M^2\le\mathcal D^{12}s^6$ and $q^{4\ell}\le M$. Combining
     this family with the canonical merge tree and affine root refinement yields
     the query-program unique-ground-state algorithm and polynomial cost bounds
     of Section~\ref{sec:alvv_dg_ff_query_cost}

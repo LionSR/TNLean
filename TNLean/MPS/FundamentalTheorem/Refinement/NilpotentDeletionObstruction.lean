@@ -146,7 +146,7 @@ theorem diagChannelMap_not_isPositiveMap_of_neg (R : Matrix (Fin D) (Fin D) ℝ)
   exact not_lt_of_ge (Complex.nonneg_iff.mp hDiag).1 hneg
 
 /-- A strictly positive real matrix sends every density matrix to a positive definite diagonal. -/
-theorem diagChannelMap_posDef_of_entry_pos [NeZero D] (R : Matrix (Fin D) (Fin D) ℝ)
+theorem diagChannelMap_posDef_of_entry_pos (R : Matrix (Fin D) (Fin D) ℝ)
     (hRpos : ∀ i j, 0 < R i j) : ∀ ρ ∈ densityMatrices D, (diagChannelMap R ρ).PosDef := by
   intro ρ hρ; rw [diagChannelMap_apply, Matrix.posDef_diagonal_iff]; intro i
   have hre : ∀ j, 0 ≤ (ρ j j).re := fun j => (Complex.nonneg_iff.mp hρ.1.diag_nonneg).1

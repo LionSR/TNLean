@@ -1,4 +1,5 @@
 \section{One sharp designated-cut and global low-energy approximation}
+\label{sec:ld_designated_cut}
 
 The fixed-cut and global bounds in
 \cite[Theorem~thm:al-ld, lines 1096--1105]{Arad2016RigorousRG}
@@ -64,15 +65,17 @@ budget inversely proportional to the chain length.
     \label{lem:designated_sequential_mass}
     \lean{TNLean.MPS.AreaLaw.exists_unit_mps_of_designated_prefix_mass}
     \leanok
-    Let $1\le D_s\le D_g$ and fix a cut $k_0$.
-    Suppose the missing leading $D_s$-eigenvalue mass at $k_0$, when
-    internal, is at most $\delta/32$, while every other internal cut
+    Let $\psi$ be a unit chain vector, let $0<\delta\le1$ and
+    $1\le D_s\le D_g$, and fix a cut $k_0$.
+    Suppose that the prefix marginal of $\psi$ at $k_0$, when
+    internal, has missing leading $D_s$-eigenvalue mass at most
+    $\delta/32$, while the marginal at every other internal cut
     has missing leading $D_g$-eigenvalue mass at most
     $\delta/[32(L+1)]$.
     Then there is one unit open-boundary MPS $\Phi$ of bond dimension
     at most $D_g$, with designated-cut rank at most $D_s$, strict
     overlap greater than $1-\delta$, and squared distance at most
-    $\delta/2$ from the original unit vector.
+    $\delta/2$ from $\psi$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:variable_normalized_sequential}

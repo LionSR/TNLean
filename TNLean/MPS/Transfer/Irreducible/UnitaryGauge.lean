@@ -122,27 +122,52 @@ theorem exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible
   · exact (hB i).trans (congrArg (ζ • ·)
       (Matrix.normalized_conj_eq_conj_inv_of_gram_eq_smul_one (A i) X hre hGram).symm)
 
-/-- The left-canonical form of
-`exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible`, obtained by applying it to the
-conjugate transposes. -/
-private theorem unitaryConj_of_leftCanonical
+/-- **Unitarity of a specified canonical-form gauge and phase.**
+
+Let \(A=(A^i)_i\) and \(B=(B^i)_i\) be left-canonical MPS tensors, with \(B\)
+irreducible, related by
+\[
+    B^i=\zeta X A^iX^{-1},
+\]
+where \(X\) is invertible and \(\zeta\ne0\). Then \(|\zeta|=1\) and
+\(X=cU\) with \(c\ne0\) and \(U\) unitary, so that
+\[
+    B^i=\zeta U A^iU^\dagger.
+\]
+
+Retaining the phase is needed in the equal-MPV case because the same phase
+occurs in the matched copy-weight identity. The proof applies
+`exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible` to the conjugate
+transposes. Source: arXiv:1606.00608,
+Corollary A.6, lines 1197--1199. -/
+theorem exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
     [NeZero D] {A B : MPTensor α (Fin D)} (X : GL (Fin D) ℂ) (ζ : ℂ) (hζ : ζ ≠ 0)
     (hB : ∀ i, B i = ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
       ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
     (hA_left : IsLeftCanonical A) (hB_left : IsLeftCanonical B)
     (hB_irr : Kraus.IsIrreducibleFamily B) :
-    ∃ U : Matrix.unitaryGroup (Fin D) ℂ, ‖ζ‖ = 1 ∧
+    ∃ (U : Matrix.unitaryGroup (Fin D) ℂ) (c : ℂ), c ≠ 0 ∧
+      (X : Matrix (Fin D) (Fin D) ℂ) = c • (U : Matrix (Fin D) (Fin D) ℂ) ∧ ‖ζ‖ = 1 ∧
       ∀ i, B i = ζ • ((U : Matrix (Fin D) (Fin D) ℂ) * A i *
         (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
   have h1 {C : MPTensor α (Fin D)} (hC : IsLeftCanonical C) :
       Kraus.mapLM (fun i ↦ (C i)ᴴ) 1 = 1 := by
     simpa [Kraus.transferMap_apply] using show ∑ i, (C i)ᴴ * C i = 1 from hC
-  obtain ⟨U, -, -, -, hζ1, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible
+  obtain ⟨U, c, hc, hX, hζ1, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible
     (A := fun i ↦ (A i)ᴴ) (B := fun i ↦ (B i)ᴴ) (star X⁻¹) (star ζ) (star_ne_zero.mpr hζ)
     (fun i ↦ by simp [hB, Matrix.mul_assoc, Matrix.star_eq_conjTranspose]) (h1 hA_left) (h1 hB_left)
     (Kraus.isIrreducibleMap_mapLM_conjTranspose B
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB_irr))
-  refine ⟨U, by simpa using hζ1, fun i ↦ ?_⟩
+  have hXinv : ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
+      star c • (U : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
+    simpa [Matrix.star_eq_conjTranspose] using congrArg Matrix.conjTranspose hX
+  refine ⟨U, (star c)⁻¹, inv_ne_zero (star_ne_zero.mpr hc), ?_, by simpa using hζ1, fun i ↦ ?_⟩
+  · have h : ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
+        ((star c)⁻¹ • (U : Matrix (Fin D) (Fin D) ℂ)) = 1 := by
+      rw [hXinv, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+        mul_inv_cancel₀ (star_ne_zero.mpr hc), one_smul]
+      exact Matrix.mem_unitaryGroup_iff'.1 U.property
+    simpa using ((Units.inv_mul_eq_iff_eq_mul X).1 h).symm
   simpa [Matrix.mul_assoc] using congrArg Matrix.conjTranspose (hU i)
 
 /-- In a gauge-phase equivalence between normalized irreducible tensor blocks,
@@ -163,42 +188,15 @@ theorem gaugePhase_scalar_norm_eq_one_of_leftCanonical_irreducible
           ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
             ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
     ‖ζ‖ = 1 :=
-  (unitaryConj_of_leftCanonical X ζ hζ_ne hB hA_left hB_left hB_irr).choose_spec.1
-
-/-- **Unitarity of a specified canonical-form gauge and phase.**
-
-Let \(A=(A^i)_i\) and \(B=(B^i)_i\) be left-canonical irreducible MPS tensors
-related by
-\[
-    B^i=\zeta X A^iX^{-1},
-\]
-where \(X\) is invertible and \(\zeta\ne0\). Then \(X\) can be replaced by a
-unitary matrix \(U\) without changing \(\zeta\), and \(|\zeta|=1\):
-\[
-    B^i=\zeta U A^iU^\dagger.
-\]
-
-Retaining the phase is needed in the equal-MPV case because the same phase
-occurs in the matched copy-weight identity. Source: arXiv:1606.00608,
-Corollary A.6, lines 1197--1199. -/
-theorem exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
-    [NeZero D] {A B : MPTensor α (Fin D)}
-    (X : GL (Fin D) ℂ) (ζ : ℂ) (hζ_ne : ζ ≠ 0)
-    (hB : ∀ i, B i = ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
-    (hA_left : IsLeftCanonical A) (hB_left : IsLeftCanonical B)
-    (_hA_irr : Kraus.IsIrreducibleFamily A) (hB_irr : Kraus.IsIrreducibleFamily B) :
-    ∃ U : Matrix.unitaryGroup (Fin D) ℂ, ‖ζ‖ = 1 ∧
-      ∀ i, B i = ζ • ((U : Matrix (Fin D) (Fin D) ℂ) * A i *
-        (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) :=
-  unitaryConj_of_leftCanonical X ζ hζ_ne hB hA_left hB_left hB_irr
+  (exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
+    X ζ hζ_ne hB hA_left hB_left hB_irr).choose_spec.choose_spec.2.2.1
 
 /-- **Per-sector unitarity of the canonical-form gauge.**
 
 Source: arXiv:1606.00608, Corollary A.6; arXiv:1708.00029, Appendix A.
 
-If \(A=(A^i)_i\) and \(B=(B^i)_i\) are left-canonical irreducible MPS tensors
-related by a gauge-phase equivalence, then the gauge can be taken unitary: there
+If \(A=(A^i)_i\) and \(B=(B^i)_i\) are left-canonical MPS tensors, with \(B\)
+irreducible, related by a gauge-phase equivalence, then the gauge can be taken unitary: there
 exist a unitary matrix \(U\) and a scalar \(\zeta\), with \(|\zeta|=1\), such
 that
 \[
@@ -212,14 +210,14 @@ theorem exists_unitaryConj_gaugePhase_of_leftCanonical_irreducible
     [NeZero D] {A B : MPTensor α (Fin D)}
     (h : GaugePhaseEquiv A B)
     (hA_left : IsLeftCanonical A) (hB_left : IsLeftCanonical B)
-    (hA_irr : Kraus.IsIrreducibleFamily A) (hB_irr : Kraus.IsIrreducibleFamily B) :
+    (hB_irr : Kraus.IsIrreducibleFamily B) :
     ∃ (U : Matrix.unitaryGroup (Fin D) ℂ) (ζ : ℂ), ‖ζ‖ = 1 ∧
       ∀ i, B i = ζ • ((U : Matrix (Fin D) (Fin D) ℂ) * A i *
         (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
   obtain ⟨X, ζ, hζ_ne, hB⟩ := h
-  obtain ⟨U, hζ, hConj⟩ :=
+  obtain ⟨U, -, -, -, hζ, hConj⟩ :=
     exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
-      X ζ hζ_ne hB hA_left hB_left hA_irr hB_irr
+      X ζ hζ_ne hB hA_left hB_left hB_irr
   exact ⟨U, ζ, hζ, hConj⟩
 
 end MPSTensor

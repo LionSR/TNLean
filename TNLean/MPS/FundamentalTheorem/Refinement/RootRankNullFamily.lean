@@ -110,7 +110,7 @@ those of the directions being Hermitian with trace zero. If
 `d`-letter alphabet. Source context: arXiv:1708.00029, Theorem 4.1, converse,
 lines 812--818. -/
 theorem isPRefinable_of_affine_root_family
-    {d D r p : ℕ} [NeZero D] (B : MPSTensor d D) (hp : 0 < p)
+    {d D r p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsCPMap F)
     (𝓗 : Submodule ℝ (Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)))
     (hroot : ∀ H ∈ 𝓗, (F + H) ^ p = Kraus.mapLM B)

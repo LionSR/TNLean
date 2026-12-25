@@ -90,7 +90,7 @@ gates on neighbouring sites
     \lean{QuantumCircuit.Geometry.window, QuantumCircuit.IsGateProduct}
     \leanok
     \uses{def:qc_local_circuit}
-    Modeling the sequential-RG gates of~\cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation}, a \emph{gate on a window of $m$ sites} on $\{1,\dots,n\}$ is a unitary supported on $\{p:a\le p<\min(a+m,n+1)\}$ for some $a\in\{1,\dots,n\}$. An operator is a \emph{product of at most $K$ window-$m$ gates} if it factors into at most $K$ such gates.
+    Modeling the sequential-RG gates of~\cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation}, a \emph{gate on a window of $m$ sites} on $\{1,\dots,n\}$ is a unitary supported on $\{p:a\le p<\min(a+m,n+1)\}$ for some $a\in\{1,\dots,n\}$. An operator is a \emph{product of at most $K$ window-$m$ gates} if it is a product of at most $K$ such gates and of one-site unitaries, which are not counted.
 \end{definition}
 
 \section{Circuits of local channels}

@@ -284,17 +284,12 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G V ρ hρ hρ1 hsupp
   let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
-  · by_cases hveta : v ≤ etaLD
-    · obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
-        (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)
-        (fun _ ↦ LinearIsometryEquiv.symm_apply_apply _ _) (G (etaLD - v)) hρ hρ1 hsupp
-      exact hentropy.trans_le (hbound etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1
-        (ne_bot_of_trace_one_range_le hρ1 hsupp) _ hp hsum
-        fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)
-    · exact False.elim (ne_bot_of_trace_one_range_le hρ1 hsupp
-        (Submodule.span_eq_bot.mpr fun _ ⟨i, hi, _⟩ ↦ False.elim (by
-          change hRaw.eigenvalues i ≤ minEigenvalue hRaw + (etaLD - v) at hi
-          linarith only [hi, minEigenvalue_le hRaw i, lt_of_not_ge hveta])))
+  · obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
+      (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)
+      (fun _ ↦ LinearIsometryEquiv.symm_apply_apply _ _) (G (etaLD - v)) hρ hρ1 hsupp
+    exact hentropy.trans_le (hbound etaLD hLD L q p r v hq2 hpr hrL hv Φ h0 h1
+      (ne_bot_of_trace_one_range_le hρ1 hsupp) _ hp hsum
+      fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)
   · obtain rfl : q = 1 := by omega
     rw [vonNeumannEntropy_eq_zero_of_rank_le_one
       (ManyBody.regionMatrix_posSemidef (fun _ ↦ Fin 1) hρ J)

@@ -386,15 +386,15 @@ produce the dyadic powers $\E_B^{2^n}$:
     \lean{MPSTensor.isVirtualCID_implies_isTransferIdempotent}
     \leanok
     \uses{def:is_cid,def:mps_transfer_idempotence,def:transfer_map}
-    If the virtual-insertion condition (Definition~\ref{def:is_cid}) holds for
-    every positive-definite right fixed point $\rho^R>0$ of the transfer map,
-    then $\E_A^2=\E_A$.
+    Let $A$ be a tensor whose transfer map has a positive-definite fixed point.
+    If $A$ satisfies virtual-insertion distance independence
+    (Definition~\ref{def:is_cid}), then $\E_A^2=\E_A$.
     % The reverse direction of Theorem 3.8 in arXiv:1606.00608 additionally
     % fails for raw repeated-copy weights. A corrected restricted theorem would
     % additionally require realizing virtual insertions by physical observables.
 \end{lemma}
 \begin{proof}\leanok
-    Let $\rho>0$ be a right fixed point. For any virtual matrix $Z$, set
+    Let $\rho>0$ be a fixed point. For any virtual matrix $Z$, set
     $X=Z\rho^{-1}$, so that $X\rho=Z$. Applying distance independence with
     virtual insertions $X$ and $Y$ at separations $n=2$ and $m=1$, the
     disconnected terms cancel, yielding

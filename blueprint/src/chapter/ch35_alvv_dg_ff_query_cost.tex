@@ -170,12 +170,13 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
               reference subspace of bond $D_{\rm ref}\ge 1$ with
               $\xi=1/(1000\,D_{\rm ref}\sqrt{L+1})$. Then one macro-round
               preserves $3/200$-viability for $G$ outside a set of Haar measure
-              at most $\exp(-s_j/64)\le\beta'$.
+              at most $\beta'$.
         \item By induction over $m\le R$ under the product Haar measure on $R$
               independent Haar coordinates $(u_0,\ldots,u_{R-1})$, if $W_0$ is
               $3/100$-viable for $G$ with $\dim W_0\le Q_0$, then $W_R$ fails
               to be $3/200$-viable for $G$ with probability at most $R\beta'$.
-        \item For the fourth-order soft \textsc{Generate} parameters at
+        \item Let $q\ge2$, $\gamma>0$, $r\ge1$ and $0<\beta<1$.
+              For the fourth-order soft \textsc{Generate} parameters at
               $w=\min\{1,\gamma/4\}$ and $\eta_{\rm LD}=3w$, we have
               $D\ge 20^{20}$, and setting $\beta'=\beta/(L+r+10)$ with
               $\log(1/\beta)\le 2(L+2)$ ensures $R=c+1\le L+r+10$ and hence
@@ -230,6 +231,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
         TNLean.MPS.AreaLaw.ALVV.cost_dgAlgorithmProgram_le}
     \leanok
     \uses{def:alvv_query_model,def:soft_ld_tree_scale,lem:alvv_energy_merge_tree,lem:alvv_ld_tree_program,lem:alvv_dg_factor_d_macro_step}
+    Fix $q\ge2$ and a nearest-neighbour interaction $h_i\ge0$.
     Let each interval coordinate $I$ carry an independent $R$-tuple of
     rank-indexed Haar unitaries under the product probability measure on
     multi-round interval choices. For each internal merge node $[p,r)$, define
@@ -299,7 +301,12 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $s=\lceil 4096r_G(1+\log r_G+\log D+\log(1/\beta'))\rceil$,
     $c=\lceil\log_D s\rceil$, and $R=c+1$, the deterministic computation of
     Lemma~\ref{lem:alvv_dg_tree_program} (with single sites as leaves,
-    $w_{\rm leaf}=1$, and $k_{\rm out}=r_G$) satisfies,
+    $w_{\rm leaf}=1$, $k_{\rm out}=r_G$,
+    $D=D_{\rm soft}$, $B_{\rm op}=B_{\rm soft}$,
+    $\xi=1/(1000\,D_{\rm ref}\sqrt{L+1})$ with
+    $D_{\rm ref}=D_{\rm dg}(K',L,q,r_G,\gamma,1/10000)$, and $\tau$, $\xi_R$,
+    $B_{\rm out}$ from Theorem~\ref{thm:alvv_dg_affine_filter_refinement} at
+    root dimension budget $Ds$) satisfies,
     for every valid oracle $o$:
     \begin{enumerate}
         \item Every query issued along every run is bond-bounded, and the query
@@ -462,8 +469,13 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     loop and Ritz extraction of $1$ state. Then under every valid oracle $o$,
     evaluating the merge-tree computation yields the canonical balanced
     word-trim tree powered by $o$'s half-scale frustration-free word families,
-    every query issued along the full computation is bond-bounded whenever the
-    parameter and bond conditions hold, and under every oracle $o$ the merge
+    every query issued along the full computation is bond-bounded whenever
+    $h_i\le I$, $H$ has a unique nonzero zero-energy ground state with spectral
+    gap $\gamma>0$, $w_{\rm leaf}=4\ell_{\rm FF}\ge1$, $D_{\max}\ge D_{\rm FF}$,
+    $B_{\rm op}\ge B_{\rm FF}$, $q^{w_{\rm leaf}}\le M_0$,
+    $D_{\max}^cs\le M_0$, $\xi>0$, $\tau\ge1$, $\xi_R>0$, and
+    $B_{\rm out}=M_0\lceil M_0/\xi_R^2\rceil$, where $M_0$ is the dimension
+    budget of a node. Under every oracle $o$ the merge
     tree and full computation obey the declared cost bounds of
     Lemma~\ref{lem:alvv_ld_tree_program}.
 \end{lemma}
@@ -490,7 +502,10 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $\ell=\ell_{\rm FF}(q,\gamma)$, $w_{\rm leaf}=4\ell$,
     $D=D_{\rm FF}(q,\gamma)$, $B_{\rm op}=B_{\rm FF}(q,\gamma)$,
     $s=\lceil 4096(1+\log D+\log(1/\beta))\rceil$, $c=\lceil\log_D s\rceil$,
-    and $M_0=D^cs\le Ds^2$, the deterministic computation of
+    $M_0=D^cs\le Ds^2$, $\xi=1/(1000\,D_{\rm ref}\sqrt{L+1})$ with
+    $D_{\rm ref}=D_{\rm dg}(K',L,q,1,\gamma,1/10000)$, and $\tau$, $\xi_R$,
+    $B_{\rm out}$ from Theorem~\ref{thm:alvv_dg_affine_filter_refinement} at
+    $r_G=1$ and root dimension budget $M_0$, the deterministic computation of
     Lemma~\ref{lem:alvv_ff_tree_program} satisfies, for every valid oracle $o$:
     \begin{enumerate}
         \item Every query along every run is bond-bounded, and the query count

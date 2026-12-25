@@ -93,10 +93,11 @@
     \lean{MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible}
     \leanok
     \uses{def:left_canonical_tensor, def:irreducible_tensor}
-    Let $A$ and $B$ be left-canonical irreducible tensors of common positive
-    bond dimension satisfying $B^i=\zeta XA^iX^{-1}$ for an invertible $X$ and
-    a nonzero scalar $\zeta$. There is a unitary matrix $U$, with the same scalar
-    $\zeta$, such that $|\zeta|=1$ and $B^i=\zeta UA^iU^\dagger$ for every $i$.
+    Let $A$ and $B$ be left-canonical tensors of common positive bond
+    dimension, with $B$ irreducible, satisfying $B^i=\zeta XA^iX^{-1}$ for an
+    invertible $X$ and a nonzero scalar $\zeta$. Then $|\zeta|=1$ and $X=cU$
+    with $c\neq0$ and $U$ unitary. Hence $B^i=\zeta UA^iU^\dagger$ for every
+    $i$, with the same scalar $\zeta$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -104,18 +105,20 @@
     As in Lemma~\ref{lem:left_canonical_irreducible_phase_norm},
     Lemma~\ref{lem:unital_irreducible_unitary_gauge} applied to the
     conjugate-transposed families gives $|\zeta|=1$ and a unitary $U$ with
+    $(X^{-1})^\dagger=bU$, $b\neq0$, and
     $B^{i\dagger}=\overline\zeta\,UA^{i\dagger}U^\dagger$. Taking adjoints
-    again gives $B^i=\zeta UA^iU^\dagger$.
+    gives $X^{-1}=\overline b\,U^\dagger$, so $X=\overline b^{\,-1}U$, and
+    $B^i=\zeta UA^iU^\dagger$.
 \end{proof}
 
-\begin{lemma}[Unitary gauge for left-canonical irreducible tensors]
+\begin{lemma}[Unitary gauge for left-canonical tensors]
     \label{lem:left_canonical_irreducible_unitary_gauge}
     \lean{MPSTensor.exists_unitaryConj_gaugePhase_of_leftCanonical_irreducible}
     \leanok
     \uses{def:left_canonical_tensor,def:gauge_phase_equiv,def:irreducible_tensor}
-    Let $A$ and $B$ be left-canonical irreducible tensors of common positive bond
-    dimension that are gauge-phase equivalent. Then the gauge can be taken
-    unitary: there are a unitary matrix $U$ and a scalar $\zeta$ with
+    Let $A$ and $B$ be left-canonical tensors of common positive bond
+    dimension that are gauge-phase equivalent, with $B$ irreducible. Then the
+    gauge can be taken unitary: there are a unitary matrix $U$ and a scalar $\zeta$ with
     $|\zeta|=1$ such that
     \begin{tnmath}
         \[ \tn{ B } = \zeta\,\tn{ U & A & U^\dagger } \]

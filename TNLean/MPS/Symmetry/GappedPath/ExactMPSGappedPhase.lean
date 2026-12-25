@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
 public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
-public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 
 /-!
 # Symmetric phases within continuous exact MPS families
@@ -133,38 +131,6 @@ def ExactMPSGroundPath.reverse {G : Type} [Group G] {d : ℕ}
   injective_representative _γ hγ := Q.injective_representative _ (Set.Icc.one_sub_mem hγ)
   nonzero _γ hγ := Q.nonzero _ (Set.Icc.one_sub_mem hγ)
   ground_line _γ hγ := Q.ground_line _ (Set.Icc.one_sub_mem hγ)
-
-/-- Independent symmetric phase equivalence in the continuous exact MPS
-regime, with a common blocking length, endpoint character changes, and full
-orthogonal physical isometries. The endpoints are the canonical two-site parents of
-the blocked, included tensors. Source: arXiv:1010.3732, Sections II.C.1–2,
-lines 407–466, including the orthogonal endpoint summands in lines 447–465,
-and Section II.F.2, lines 930–954.
-
-This predicate does not assert the classification theorem or impose a
-continuous virtual action. -/
-def IsSameExactMPSGappedPhase {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
-    (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
-    (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
-    (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ) : Prop :=
-  RelatedInCommonPhysicalSpace (fun _ U B₀ B₁ ↦
-    ∃ P : SymmetricGappedInteractionPath U (LinearMap.toMatrix' (parentInteraction B₀ 2))
-      (LinearMap.toMatrix' (parentInteraction B₁ 2)),
-    ∃ Q : ExactMPSGroundPath P,
-      SamePositiveMpvRay (Q.tensor 0) B₀ ∧ SamePositiveMpvRay (Q.tensor 1) B₁) A₀ A₁ U₀ U₁
-
-/-- Symmetry of the independent exact MPS phase condition follows by
-reversing the physical path and exchanging the endpoint inclusions.
-Source context: arXiv:1010.3732, Sections II.C.1–2 and II.F.2. -/
-theorem IsSameExactMPSGappedPhase.symm {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
-    {A₀ : MPSTensor d₀ D₀} {A₁ : MPSTensor d₁ D₁}
-    {U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ}
-    {U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ}
-    (h : IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁) :
-    IsSameExactMPSGappedPhase A₁ A₀ U₁ U₀ :=
-  h.flip.mono fun _ _ _ _ ⟨P, Q, hQ₀, hQ₁⟩ ↦ ⟨P.reverse, Q.reverse,
-    by simpa only [ExactMPSGroundPath.reverse, sub_zero] using hQ₁,
-    by simpa only [ExactMPSGroundPath.reverse, sub_self] using hQ₀⟩
 
 end MPSTensor
 
