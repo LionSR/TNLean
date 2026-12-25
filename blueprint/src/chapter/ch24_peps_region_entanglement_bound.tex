@@ -42,6 +42,32 @@
     would be an empty sum, contradicting nonvanishing.
 \end{proof}
 
+\begin{theorem}[The area law for mixed PEPS]
+    \label{thm:mixed_peps_mutual_information_area_law}
+    \lean{ManyBody.stateMutualInformation_ancillaryTrace_le,
+        TNLean.PEPS.stateMutualInformation_mixedDensity_le_boundary}
+    \leanok
+    \uses{thm:peps_region_boundary_entanglement_bound}
+    Let the site tensors of a PEPS on a finite graph be completely positive maps from the
+    virtual to the physical space; that is, let the state be obtained from a pure PEPS,
+    with bond dimensions $D_e$, by tracing out one ancilla at every site. If the pure
+    vector is nonzero, the normalized state satisfies, for every region $R$ with
+    complement $R^c$,
+    \[
+        I(R:R^c)\leq2\sum_{e\in\partial R}\log D_e.
+    \]
+    For a common bond dimension $D$ this is the bound $2|\partial R|\log D$ of
+    \cite[Equation~(4)]{Wolf2008AreaLaws}.
+\end{theorem}
+
+\begin{proof}\leanok
+    The trace over the ancillas is a product of a channel on $R$ and a channel on $R^c$,
+    so it does not increase the mutual information. For the normalized pure state the
+    two marginal entropies agree and the total entropy vanishes, so the mutual information
+    is $2S(\widehat\rho_R)$. Apply
+    Lemma~\ref{thm:peps_region_boundary_entanglement_bound}.
+\end{proof}
+
 \begin{lemma}[Physical-dimension bounds and trivial cuts]%
     \label{thm:peps_region_physical_entanglement_bound}
     \lean{TNLean.PEPS.rank_regionReducedDensity_le_physical,
