@@ -185,15 +185,15 @@ theorem toEuclideanLin_hamiltonian_restrict_parentChainInteraction_conj_rightSpe
     ContinuousLinearMap.rightFiberwiseMap_sum, ContinuousLinearMap.toLinearMap_sum]
   refine Fin.sum_eq_sum_of_val_eq _ _ (fun k ha hb ↦ ?_) (fun i hi ↦ ?_) (fun i hi ↦ ?_)
   · by_cases hk : q k
-    · rw [ManyBody.Interaction.restrict_term, ManyBody.Interaction.restrict_term, ite_eq_left hk,
-        ite_eq_left hk]
+    · rw [ManyBody.LocalInteraction.restrict_term, ManyBody.LocalInteraction.restrict_term,
+        ite_eq_left hk, ite_eq_left hk]
       exact LinearMap.congr_fun
         (toEuclideanLin_parentChainInteraction_term_conj_rightSpectatorConfigLinearIsometryEquiv
           A ⟨k, hb⟩) x
-    · rw [ManyBody.Interaction.restrict_term, ManyBody.Interaction.restrict_term, ite_eq_right hk,
-        ite_eq_right hk]
+    · rw [ManyBody.LocalInteraction.restrict_term, ManyBody.LocalInteraction.restrict_term,
+        ite_eq_right hk, ite_eq_right hk]
       simp
-  · rw [ManyBody.Interaction.restrict_term, ite_eq_right fun h ↦ by have := hq _ h; omega]
+  · rw [ManyBody.LocalInteraction.restrict_term, ite_eq_right fun h ↦ by have := hq _ h; omega]
     simp
   · exact absurd i.isLt (by omega)
 
@@ -239,8 +239,8 @@ theorem hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChai
     Matrix.toEuclideanLin
         ((parentChainInteraction A L n).restrict fun i ↦ i.val + L ≤ n).hamiltonian =
             Matrix.toEuclideanLin (parentChainInteraction A L n).hamiltonian := by
-  rw [ManyBody.Interaction.hamiltonian_restrict,
-    Finset.filter_true_of_mem fun i _ ↦ by omega, ManyBody.Interaction.partialHamiltonian_univ]
+  rw [ManyBody.LocalInteraction.hamiltonian_restrict,
+    Finset.filter_true_of_mem fun i _ ↦ by omega, ManyBody.LocalInteraction.partialHamiltonian_univ]
 
 omit [DecidableEq α] in
 /-- A vector lies in the extended left ground space precisely when every

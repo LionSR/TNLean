@@ -192,10 +192,10 @@ private theorem _root_.ManyBody.ChainInteraction.unit_gap_rescaling {R L q : ℕ
       IsGapped (ΔE⁻¹ • h).hamiltonian (ΔE⁻¹ * E₀) 1 ∧
       groundSpace (ΔE⁻¹ • h).hamiltonian (ΔE⁻¹ * E₀) = Submodule.span ℂ {Ω} := by
   have hsmul : (ΔE⁻¹ • h).hamiltonian = ((ΔE⁻¹ : ℝ) : ℂ) • h.hamiltonian := by
-    rw [ManyBody.Interaction.hamiltonian_smul]
+    rw [ManyBody.LocalInteraction.hamiltonian_smul]
     exact (Complex.coe_smul _ _).symm
-  refine ⟨fun X ↦ ManyBody.Interaction.isHermitian_smul_term ΔE⁻¹ (hh X), fun X ↦ ?_, ?_, ?_⟩
-  · rw [ManyBody.Interaction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le)]
+  refine ⟨fun X ↦ ManyBody.LocalInteraction.isHermitian_smul_term ΔE⁻¹ (hh X), fun X ↦ ?_, ?_, ?_⟩
+  · rw [ManyBody.LocalInteraction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le)]
     exact mul_le_mul_of_nonneg_left (hhJ X) (inv_nonneg.mpr hΔ.le)
   · simpa only [hsmul, inv_mul_cancel₀ hΔ.ne'] using hgap.smul (inv_pos.mpr hΔ)
   · rw [hsmul]

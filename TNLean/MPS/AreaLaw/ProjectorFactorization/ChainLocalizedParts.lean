@@ -323,7 +323,7 @@ theorem isHermitian_partialHamiltonian_cutLeftSupports_localized
       (gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutLeftSupports L R j m)) -
         h.partialHamiltonian (cutLeftSupports L R j m))).IsHermitian :=
   isHermitian_localized q' ΔE (ManyBody.Interaction.isHermitian_hamiltonian hh)
-      (ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
+      (ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
 
 /-- The localized right part `M_R` is Hermitian.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
@@ -334,7 +334,7 @@ theorem isHermitian_partialHamiltonian_cutRightSupports_localized
       (gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutRightSupports L R j m)) -
         h.partialHamiltonian (cutRightSupports L R j m))).IsHermitian :=
   isHermitian_localized q' ΔE (ManyBody.Interaction.isHermitian_hamiltonian hh)
-      (ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
+      (ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
 
 /-- The localized buffer part `M_B` is Hermitian.
 Hastings, arXiv:0705.2024v4, `law16.tex`, appendix, lines 816–828. -/
@@ -345,7 +345,7 @@ theorem isHermitian_partialHamiltonian_cutBufferSupports_localized
       (gaussianFilteredTerm q' ΔE h.hamiltonian (h.partialHamiltonian (cutBufferSupports L R j m)) -
         h.partialHamiltonian (cutBufferSupports L R j m))).IsHermitian :=
   isHermitian_localized q' ΔE (ManyBody.Interaction.isHermitian_hamiltonian hh)
-      (ManyBody.Interaction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
+      (ManyBody.LocalInteraction.isHermitian_partialHamiltonian fun X _ ↦ hh X) K
 
 end ChainParts
 

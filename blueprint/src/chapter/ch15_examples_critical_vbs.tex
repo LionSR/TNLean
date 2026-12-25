@@ -1,8 +1,10 @@
-\section{Chains with exchange terms}\label{sec:critical_vbs}
+\section{Two critical valence-bond models}\label{sec:critical_vbs}
 
-The results of this section are the tools for the two families of
-\cite[Example~2]{Nachtergaele1996Spectral}. Write $H_N(h)=\sum_{i=1}^{N-1}h_{i,i+1}$ for the Hamiltonian
-of an open chain of $N$ sites with the two-site term $h$.
+These are the two families of \cite[Example~2]{Nachtergaele1996Spectral}. Each depends on a parameter
+$\lambda\in[0,1]$ and has a spectral gap for small $1-\lambda>0$, which closes at $\lambda=1$. Write
+$\ket0,\ket+,\ket-$ for the eigenvectors of $S^z$ with the eigenvalues $0,1,-1$, and
+$H_N(h)=\sum_{i=1}^{N-1}h_{i,i+1}$ for the Hamiltonian of an open chain of $N$ sites with the two-site
+term $h$.
 
 \begin{theorem}[A diagonal lower bound gives the kernel and a gap]\label{thm:diagonal_bound_kernel_gap}
     \lean{MPSTensor.kernel_and_gap_of_smul_diagonal_le,MPSTensor.isHermitian_smul_diagonal,MPSTensor.vecTwo_eta,MPSTensor.sum_vecTwo,MPSTensor.quadraticForm_pair}
@@ -76,3 +78,139 @@ of an open chain of $N$ sites with the two-site term $h$.
     Both statements about $s$ follow by induction on the position of the right-most $s$ considered. For
     the last statement subtract from $\psi$ the combination $\sum_i\psi(\sigma_i)\xi_i(\sigma_i)^{-1}\xi_i$.
 \end{proof}
+
+\begin{definition}[The two families]\label{def:critical_vbs_terms}
+    \lean{MPSTensor.neelVBSTerm,MPSTensor.zeroVBSTerm}
+    \leanok
+    With $Z_1=S^z\otimes\Id$, $Z_2=\Id\otimes S^z$ and $E=\mathbf S_1\cdot\mathbf S_2$ on two spins of
+    size~$1$, set
+    \begin{align}
+        h^{\mathrm N}_\lambda
+         & =\Id-(Z_1Z_2)^2+\lambda\bigl(\Id+E-Z_1^2-Z_2^2+EZ_1Z_2+Z_1Z_2E\bigr),
+        \notag                                                               \\
+        h^{0}_\lambda
+         & =Z_1^2+Z_2^2+\lambda\bigl(-\Id-(Z_1Z_2)^2+\tfrac12E+\tfrac12E^2\bigr).
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Matrix elements]\label{lem:critical_vbs_elements}
+    \lean{MPSTensor.neelVBSTerm_mulVec,MPSTensor.zeroVBSTerm_mulVec,MPSTensor.siteOperator_spinOneOperator_two_apply}
+    \leanok
+    \uses{def:critical_vbs_terms}
+    Let $s\in\{+,-\}$. The first term satisfies $h^{\mathrm N}_\lambda\ket{+-}=h^{\mathrm N}_\lambda\ket{-+}=0$ and
+    \begin{align}
+        h^{\mathrm N}_\lambda\ket{0s}  & =\ket{0s}+\lambda\ket{s0},   &
+        h^{\mathrm N}_\lambda\ket{s0}  & =\ket{s0}+\lambda\ket{0s},   &
+        h^{\mathrm N}_\lambda\ket{00}  & =(1+\lambda)\ket{00},        &
+        h^{\mathrm N}_\lambda\ket{ss}  & =2\lambda\ket{ss}.
+        \notag
+    \end{align}
+    The second satisfies $h^{0}_\lambda\ket{00}=0$, $h^{0}_\lambda\ket{ss}=(2-\lambda)\ket{ss}$ and
+    \begin{align}
+        h^{0}_\lambda\ket{0s}
+         & =(1-\tfrac\lambda2)\ket{0s}+\tfrac\lambda2\ket{s0},   &
+        h^{0}_\lambda\ket{+-}
+         & =(2-\tfrac{3\lambda}2)\ket{+-}+\tfrac\lambda2\ket{-+},
+        \notag
+    \end{align}
+    and the same with the two sites exchanged.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Apply the spin matrices to the nine product vectors.
+\end{proof}
+
+\begin{theorem}[Antiferromagnetic model, $0<\lambda<1$]\label{thm:neel_vbs_gap}
+    \lean{MPSTensor.neelVBS_kernel_and_gap,MPSTensor.neelSpin,MPSTensor.neelConfig}
+    \leanok
+    \uses{def:critical_vbs_terms}
+    Let $0<\lambda<1$ and $N\ge2$. The kernel of $H_N(h^{\mathrm N}_\lambda)$ is spanned by the two
+    antiferromagnetic configurations $\ket{+-+\cdots}$ and $\ket{-+-\cdots}$, and every nonzero
+    eigenvalue is at least $\min(1-\lambda,2\lambda)$ \cite[Example~2]{Nachtergaele1996Spectral}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:diagonal_bound_kernel_gap,lem:critical_vbs_elements}
+    By Lemma~\ref{lem:critical_vbs_elements} the term vanishes on $\ket{+-}$ and $\ket{-+}$, and on the
+    span of the other pairs its eigenvalues are $1\pm\lambda$, $1+\lambda$ and $2\lambda$. Apply
+    Theorem~\ref{thm:diagonal_bound_kernel_gap}. A configuration all of whose neighbouring pairs are $+-$
+    or $-+$ is antiferromagnetic.
+\end{proof}
+
+\begin{theorem}[Antiferromagnetic model, $\lambda=1$]\label{thm:neel_vbs_critical}
+    \lean{MPSTensor.neelVBS_one_kernel,MPSTensor.neelDefectConfig,MPSTensor.neelVBS_one_hasEigenvalue,MPSTensor.neelVBS_one_not_hasGapAboveKernel}
+    \leanok
+    \uses{def:critical_vbs_terms}
+    Let $N\ge2$. For $s\in\{+,-\}$ let $\ket{d^s_j}$ be the configuration with the letter $0$ at site $j$
+    from which the antiferromagnetic configuration on $N-1$ sites that starts with $s$ remains when the
+    $0$ is deleted. The two antiferromagnetic configurations and the vectors
+    $\sum_{j=1}^N(-1)^{j-1}\ket{d^s_j}$ form a basis of the kernel of $H_N(h^{\mathrm N}_1)$. The number
+    $2(1-\cos\frac\pi N)$ is an eigenvalue. Hence no $\gamma>0$ is a lower bound for the nonzero
+    eigenvalues on all long chains.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:hopping_letter,lem:exchange_relations,lem:critical_vbs_elements}
+    At $\lambda=1$ the term maps $\ket{0s}$ and $\ket{s0}$ to $\ket{0s}+\ket{s0}$, so
+    Theorem~\ref{thm:hopping_letter} with $\kappa=1$ gives the vectors and the eigenvalue. For a vector
+    $\psi$ in the kernel, $\psi$ vanishes on configurations with a neighbouring pair $00$, $++$ or $--$ and
+    changes sign when a $0$ is exchanged with a neighbour. By Lemma~\ref{lem:exchange_relations} it vanishes
+    on configurations with two zeros, and those with one zero are reduced to a zero at the first site.
+    The remaining letters then alternate, so $\psi$ is determined by its amplitudes at the two
+    antiferromagnetic configurations and at $d^\pm_1$.
+\end{proof}
+
+\begin{theorem}[Model with a product ground state, $\lambda<1$]\label{thm:zero_vbs_gap}
+    \lean{MPSTensor.zeroVBS_kernel_and_gap}
+    \leanok
+    \uses{def:critical_vbs_terms}
+    Let $0\le\lambda<1$ and $N\ge2$. The kernel of $H_N(h^{0}_\lambda)$ is spanned by $\ket{0\cdots0}$,
+    and every nonzero eigenvalue is at least $1-\lambda$ \cite[Example~2]{Nachtergaele1996Spectral}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:diagonal_bound_kernel_gap,lem:critical_vbs_elements}
+    The eigenvalues of the term on the orthogonal complement of $\ket{00}$ are $1$, $1-\lambda$,
+    $2-\lambda$ and $2-2\lambda$. Apply Theorem~\ref{thm:diagonal_bound_kernel_gap}.
+\end{proof}
+
+\begin{theorem}[Model with a product ground state, $\lambda=1$]\label{thm:zero_vbs_critical}
+    \lean{MPSTensor.zeroVBS_one_kernel,MPSTensor.oneSpinConfig,MPSTensor.spinPairConfig,MPSTensor.spinPairSign,MPSTensor.zeroVBS_one_hasEigenvalue,MPSTensor.zeroVBS_one_not_hasGapAboveKernel}
+    \leanok
+    \uses{def:critical_vbs_terms}
+    Let $N\ge2$. Write $\ket{s_x}$ for the configuration with $s$ at site $x$ and $0$ elsewhere, and
+    $\ket{+_x-_y}$ for the one with $+$ at $x$, $-$ at $y$ and $0$ elsewhere. The vectors
+    \begin{align}
+        \ket{0\cdots0},\qquad
+        \sum_x(-1)^{x-1}\ket{+_x},\qquad
+        \sum_x(-1)^{x-1}\ket{-_x},\qquad
+        \sum_{x\ne y}(-1)^{x+y}\operatorname{sgn}(y-x)\ket{+_x-_y}
+        \notag
+    \end{align}
+    form a basis of the kernel of $H_N(h^{0}_1)$. The number $1-\cos\frac\pi N$ is an eigenvalue. Hence no
+    $\gamma>0$ is a lower bound for the nonzero eigenvalues on all long chains.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:hopping_letter,lem:exchange_relations,lem:critical_vbs_elements,thm:neel_vbs_critical}
+    At $\lambda=1$ the term maps $\ket{ab}$ to $\frac12(\ket{ab}+\ket{ba})$ for $a\ne b$.
+    Theorem~\ref{thm:hopping_letter} with $\kappa=\frac12$ gives the second and third vector and the
+    eigenvalue. The local terms annihilate the fourth vector because its amplitudes change sign when two
+    different neighbouring letters are exchanged. A vector $\psi$ in the kernel has this property too, and
+    vanishes on configurations with a neighbouring pair $++$ or $--$. By
+    Lemma~\ref{lem:exchange_relations} it vanishes if one of $+$, $-$ occurs twice, and it is determined by
+    its amplitudes at $\ket{0\cdots0}$, $\ket{+_1}$, $\ket{-_1}$ and $\ket{+_1-_2}$. The last statement
+    follows as in Theorem~\ref{thm:neel_vbs_critical}.
+\end{proof}
+
+\begin{remark}
+    The source draws the absence of a gap at $\lambda=1$ in the first model from the energy of a family of
+    trial vectors. The printed energy is not correct, but the conclusion is~\cite{gap:nachtergaele96_critical_trial_energy}.
+    The infinite chain, which the source also treats, is not considered here.
+\end{remark}

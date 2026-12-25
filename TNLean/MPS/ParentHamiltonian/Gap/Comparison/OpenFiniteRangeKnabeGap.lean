@@ -135,7 +135,7 @@ private theorem cyclicWindowSum_hamiltonian_restrict_chainTranslates_eq_interval
   beta_reduce
   rw [← map_sum]
   refine congrArg _ ?_
-  simp only [LocalInteraction.hamiltonian, restrict_term]
+  simp only [LocalInteraction.hamiltonian, LocalInteraction.restrict_term]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hi := i.isLt
@@ -256,7 +256,8 @@ theorem cyclicWindowSum_hamiltonian_restrict_chainTranslates_quadraticForm_gap
   · simp [hzero]
   · rw [hinterval]
     have hpos := posSemidef_hamiltonian (Φ := (chainTranslates R N h).restrict
-      fun i ↦ n - W ≤ i.val ∧ i.val + R ≤ n) fun i ↦ forall_restrict_term Matrix.PosSemidef.zero
+      fun i ↦ n - W ≤ i.val ∧ i.val + R ≤ n) fun i ↦
+      LocalInteraction.forall_restrict_term Matrix.PosSemidef.zero
         (Matrix.nonneg_iff_posSemidef.mp (isStarProjection_chainTranslates_term hh i).nonneg)
     exact (Matrix.isPositive_toEuclideanLin_iff.mpr
       hpos).quadraticForm_sq_ge_of_forall_hasEigenvalue hγ.le
