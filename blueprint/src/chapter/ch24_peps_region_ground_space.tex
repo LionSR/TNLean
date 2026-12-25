@@ -66,9 +66,8 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_open_region_cut}
-    If a global virtual configuration exists, Lemma~\ref{thm:peps_open_region_cut}
-    gives $\psi(\sigma,\tau)=\sum_\mu T_R(\mu;\sigma)T_{R^c}(\mu;\tau)\in\mathcal G_R$
-    by~(\ref{eq:peps_region_ground_space}); otherwise the defining sum for
-    $\psi$ is empty and $\psi(\cdot,\tau)=0\in\mathcal G_R$. Thus
+    Lemma~\ref{thm:peps_open_region_cut}
+    gives $\psi(\cdot,\tau)=\sum_\mu T_{R^c}(\mu;\tau)T_R(\mu;\cdot)\in\mathcal G_R$
+    by~(\ref{eq:peps_region_ground_space}). Thus
     $\mathcal G_R\subseteq\ker h_R$ implies $h_R\psi(\cdot,\tau)=0$.
 \end{proof}

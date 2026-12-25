@@ -32,9 +32,8 @@ open scoped BigOperators Matrix
 namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
-variable {X I : Type*} [Fintype X] [Nonempty X] [Fintype I]
+variable {X I : Type*} [Fintype X] [Fintype I]
 
-omit [Nonempty X] in
 /-- Equal site tensors on a region give equal actual open-region coefficients.
 Source: SCP10, the finite cut contraction, lines 1935–1957. -/
 theorem openRegionWeight_groupBondTensor_congr_on (R : Finset V)
@@ -72,8 +71,7 @@ theorem place_mulVec_stateCoeff_sum_of_openColumns (R : Finset V)
   change (ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ _) (assembleRegionσ R σ τ) = _
   rw [place_mulVec_assemble]
   simp only [Matrix.mulVec, dotProduct,
-    stateCoeff_eq_openRegionComplement
-      (groupBondTensor a) R (fun _ => Fintype.card_ne_zero), Finset.mul_sum]
+    stateCoeff_eq_openRegionComplement (groupBondTensor a) R, Finset.mul_sum]
   rw [Finset.sum_comm]
   simp only [← mul_assoc, ← Finset.sum_mul]
   change (∑ μ, (W *ᵥ openRegionWeight (groupBondTensor a) R μ) σ *
@@ -87,8 +85,7 @@ theorem place_mulVec_stateCoeff_sum_of_openColumns (R : Finset V)
   simp only [mul_assoc, ← Finset.mul_sum]
   congr 1
   change _ = stateCoeff (groupBondTensor (b i)) (assembleRegionσ R σ τ)
-  rw [stateCoeff_eq_openRegionComplement (groupBondTensor (b i)) R
-    (fun _ => Fintype.card_ne_zero)]
+  rw [stateCoeff_eq_openRegionComplement (groupBondTensor (b i)) R]
   apply Finset.sum_congr rfl
   intro μ _
   rw [openRegionWeight_groupBondTensor_congr_on (Finset.univ \ R) a (b i)

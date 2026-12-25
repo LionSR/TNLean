@@ -40,7 +40,7 @@ theorem isUniformlyLocal_translationInvariant {α : Type*} [Fintype α] [Decidab
   obtain ⟨h1, h2, h3, h4, -⟩ := translationInvariant_uniformlyLocal (N := N) hR h
   refine ⟨h1, h2, h3, fun x ↦ (h4 x).trans hb, fun x r ↦ ?_⟩
   rw [pow_zero, mul_one]
-  exact_mod_cast card_filter_edist_cycleGraph_eq_le x r
+  exact_mod_cast card_edist_eq_cycleGraph_le x r
 
 /-- At a fixed site of a ring, the term of a translation-invariant interaction is a continuous
 linear function of the local operator. -/

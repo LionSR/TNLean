@@ -213,7 +213,7 @@ theorem norm_affectedRewrite_le_one [NeZero q] : ‖R.affectedRewrite‖ ≤ 1 :
 
 Polynomial-PEPS manuscript, `05-frames.tex`, line 232. -/
 theorem norm_rewrite_le_one [NeZero q] : ‖R.rewrite‖ ≤ 1 :=
-  ((l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_kronecker_one_le _)).trans
+  ((l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_kronecker_one_le _)).trans
     R.norm_affectedRewrite_le_one
 
 /-! ### The exact intertwining identity and the reference error -/
@@ -393,7 +393,7 @@ theorem exists_norm_le_one_and_refVec_sub_le_of_perm [NeZero q] (hR : R.AvoidsUn
   have hKn : Fn.encoder = R.newFrame.encoder.submatrix eN'.symm id := by
     rw [Frame.encoder, Frame.encoder, ← frameEncoder_submatrix_of_rawProd_eq eN heN,
       submatrix_submatrix, Equiv.self_comp_symm, Function.comp_id, submatrix_id_id]
-  refine ⟨reindex eN' eO' R.rewrite, (l2_opNorm_reindex_le _ _ _).trans R.norm_rewrite_le_one,
+  refine ⟨reindex eN' eO' R.rewrite, (l2_opNorm_reindex _ _ _).le.trans R.norm_rewrite_le_one,
     ?_⟩
   have hE : toEuclideanLin (reindex eN' eO' R.rewrite) (Fo.refVec Ω) - Fn.refVec Ω =
       toEuclideanLin

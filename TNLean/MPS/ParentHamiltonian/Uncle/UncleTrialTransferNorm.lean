@@ -16,6 +16,7 @@ import TNLean.Algebra.InstanceShortcuts
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.RussoDye
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # The exact finite transfer contraction of a two-wall trial

@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 import QICLean.Algebra.Cohomology.CocycleCommPhase
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
+import QICLean.Algebra.MonoidAux
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.GroupTheory.SpecificGroups.KleinFour
@@ -147,10 +148,6 @@ local notation "kc" => (Multiplicative.ofAdd (1, 1) : Multiplicative (ZMod 2 × 
 private theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
   revert a; decide
 
-theorem klein_cases (g : Multiplicative (ZMod 2 × ZMod 2)) :
-    g = 1 ∨ g = ka ∨ g = kb ∨ g = kc := by
-  revert g; decide
-
 private theorem zmod2_neg_one_pow_add (a b : ZMod 2) :
     ((-1 : ℂˣ) ^ a.val) * ((-1 : ℂˣ) ^ b.val) = (-1 : ℂˣ) ^ (a + b).val := by
   rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
@@ -242,8 +239,8 @@ theorem isMulCoboundary₂_klein_of_commPhase_eq_one
     simp [φ, show kc ≠ 1 by decide, show kc ≠ ka by decide, show kc ≠ kb by decide]
   refine ⟨φ, fun x y ↦ ?_⟩
   change φ y / φ (x * y) * φ x = ω (x, y)
-  rcases klein_cases x with rfl | rfl | rfl | rfl <;>
-    rcases klein_cases y with rfl | rfl | rfl | rfl <;>
+  rcases Multiplicative.zmod2sq_cases x with rfl | rfl | rfl | rfl <;>
+    rcases Multiplicative.zmod2sq_cases y with rfl | rfl | rfl | rfl <;>
     simp only [one_mul, mul_one, haa, hbb, habc, hbac, hac, hca, hbc, hcb, hcc, hφ1, hφa, hφb,
       hφc, h1L, h1R, hab, h33, h11, h22, h13, h31, h32, h23, div_self', div_mul_cancel] <;>
     (apply Units.ext; push_cast; field_simp)

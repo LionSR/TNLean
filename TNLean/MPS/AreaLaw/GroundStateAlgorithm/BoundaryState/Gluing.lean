@@ -203,7 +203,7 @@ theorem norm_leftCutOperator_eq [NeZero q] {k : ℕ}
   classical
   have hform := hX.reindex_threeCutEquiv_eq_kronecker_one
     (interval_mono (le_refl 0) (Nat.sub_le k 1)) subset_rfl (fun _ ↦ 0)
-  have hn := l2_opNorm_reindex_equiv (gluingCut L q k) X
+  have hn := l2_opNorm_reindex (gluingCut L q k) (gluingCut L q k) X
   rw [hform] at hn
   change ‖leftCutOperator k X ⊗ₖ
     (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ)‖ = ‖X‖ at hn
@@ -278,9 +278,9 @@ private theorem gluing_hypotheses [NeZero q] {k : ℕ}
     exact hwE
   · have hr := hK.reindex_threeCutEquiv_eq_one_kronecker
       (interval_mono (le_refl 0) (Nat.sub_le k 1)) hDA (fun _ ↦ 0)
-    have hn : ‖reindex E E K‖ = ‖K‖ := l2_opNorm_reindex_equiv E K
-    rw [show reindex E E K = _ from hr, l2_opNorm_reindex_equiv] at hn
-    exact (l2_opNorm_one_kronecker (X := CutLeft L q k) _).symm.le.trans hn.le
+    have hn : ‖reindex E E K‖ = ‖K‖ := l2_opNorm_reindex E E K
+    rw [show reindex E E K = _ from hr, l2_opNorm_reindex] at hn
+    exact (l2_opNorm_one_kronecker (κ := CutLeft L q k) _).symm.le.trans hn.le
 
 /-- Numerical form of Lemma `l:leading` on the chain. If the left-energy objective of the
 supplied density is within `ξ` of that of the comparison state, then the conclusion of the

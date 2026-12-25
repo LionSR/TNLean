@@ -17,6 +17,7 @@ import QICLean.Spectral.LowEnergy.DominantEigenvector
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Precision bounds and coordinate-start power iteration for compressed leading vectors
