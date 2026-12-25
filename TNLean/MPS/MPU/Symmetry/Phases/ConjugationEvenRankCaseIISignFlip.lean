@@ -12,6 +12,7 @@ import QICLean.Analysis.Topology.OrthogonalGroupJoined
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.MaximallyEntangled
 
 /-!
 # Case II even-rank sign-flip path under complex conjugation
@@ -77,17 +78,6 @@ private theorem sigmaYUnitary_conj (a b c d : ℂ) :
   · linear_combination (d / 2) * Complex.I_mul_I
   · linear_combination (-d / 2) * Complex.I_mul_I
 
-private theorem swapMatrix_comm_kronecker_self {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
-    Matrix.swapMatrix n * (A ⊗ₖ A) = (A ⊗ₖ A) * Matrix.swapMatrix n := by
-  ext ⟨a, b⟩ ⟨c, d⟩
-  simp only [Matrix.mul_apply, Matrix.swapMatrix_apply, Matrix.kroneckerMap_apply,
-    Fintype.sum_prod_type]
-  rw [Fintype.sum_eq_single b (fun x hx ↦ by simp [Ne.symm hx]),
-    Fintype.sum_eq_single a (fun y hy ↦ by simp [Ne.symm hy]),
-    Fintype.sum_eq_single d (fun x hx ↦ by simp [hx]),
-    Fintype.sum_eq_single c (fun y hy ↦ by simp [hy])]
-  simp [mul_comm]
-
 private theorem sigmaYUnitary_props :
     sigmaYUnitaryᴴ * sigmaYUnitary = 1 ∧
     sigmaYUnitary * sigmaYUnitaryᴴ = 1 ∧
@@ -114,9 +104,9 @@ private theorem sigmaYUnitary_props :
   have hstar : sigmaYUnitary.map (starRingEnd ℂ) = pauliZ * sigmaYUnitary := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [sigmaYUnitary, pauliZ, Matrix.mul_apply, Fin.sum_univ_two, inv_sqrt_two_props.1]
-  have hswY := swapMatrix_comm_kronecker_self Matrix.symplecticY
+  have hswY := Matrix.swapMatrix_mul_kronecker Matrix.symplecticY Matrix.symplecticY
   refine ⟨hUU, mul_eq_one_comm.mp hUU, by rw [hstar, ← Matrix.mul_assoc, hUZ], hUZ, ?_,
-    swapMatrix_comm_kronecker_self sigmaYUnitary, ?_, hswY⟩
+    Matrix.swapMatrix_mul_kronecker sigmaYUnitary sigmaYUnitary, ?_, hswY⟩
   · rw [Matrix.symplecticOrthogonalR, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add,
       Matrix.add_mul, Matrix.mul_one, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
       hUU, Matrix.one_kronecker_one, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_kronecker_mul,

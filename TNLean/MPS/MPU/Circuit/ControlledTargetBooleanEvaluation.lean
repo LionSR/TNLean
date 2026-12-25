@@ -65,8 +65,6 @@ private theorem nodeValue_update_self {α : Type} [Hashable α] [DecidableEq α]
       fun he ↦ (Nat.ne_of_lt hg.2) (congrArg Fin.val he)
     simp only [Function.update_of_ne hp, Function.update_of_ne hq]
 
-private theorem xor_xor_cancel (x y : Bool) : ((x ^^ y) ^^ y) = x := by cases x <;> cases y <;> rfl
-
 /-- A reversible update of the scratch bit associated with one Boolean
 node. Its controls are the inputs or predecessor bits. -/
 def aigNodeToggle {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α)
@@ -77,7 +75,7 @@ def aigNodeToggle {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α)
     by_cases hj : j = i
     · subst j
       simp only [Function.update_self, nodeValue_update_self]
-      exact xor_xor_cancel _ _
+      exact Bool.bne_self_right _ _
     · simp only [Function.update_of_ne hj])
 
 /-- Apply the node toggles in increasing order up to the indicated prefix. -/

@@ -23,7 +23,7 @@ even-length convention in the local chirality criterion
 (arXiv:1703.09188, Proposition `PropChiral`, lines 1209--1252).
 
 1. For `U = I` and `V = -I` on `ℂ²` (`StandardFormParityCounterexample.lean`),
-   we prove `U^(N) = I` and `V^(N) = (-1)^N I` at all lengths `N`, construct
+   where `U^(N) = I` and `V^(N) = (-1)^N I` at all lengths `N`, we construct
    the note's source factors `X'₁ = X'₂ = -I₂`, `Y'₁ = Y'₂ = Z'₁ = Z'₂ = I₂` and
    two-site standard-form data, and verify that `(x, y, z) = (-I₂, -I₂, 1)`
    satisfies both printed local equations `(SFuu)` and `(SFvv)` (in half-factor
@@ -44,38 +44,6 @@ open scoped Matrix Kronecker BigOperators ComplexOrder
 open Matrix
 
 namespace MPOTensor
-
-/-! ### All-length periodic operators for the parity witness -/
-
-/-- On every periodic chain of length `N`, `parityIdentityTensor` generates the
-identity operator (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
-theorem mpo_parityIdentityTensor (N : ℕ) : mpo parityIdentityTensor N = 1 :=
-  mpo_idTensor 2 N
-
-/-- On every periodic chain of length `N`, `parityNegativeIdentityTensor`
-generates `(-1)^N I` (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`,
-equation `eq:mpu_standard_form_parity_closed`). -/
-theorem mpo_parityNegativeIdentityTensor (N : ℕ) :
-    mpo parityNegativeIdentityTensor N = ((-1 : ℂ) ^ N) • 1 := by
-  rw [parityNegativeIdentityTensor, mpo_smul, mpo_parityIdentityTensor]
-
-/-- The periodic operators of `parityNegativeIdentityTensor` and
-`parityIdentityTensor` agree at every even length
-(`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
-theorem mpo_parityNegativeIdentityTensor_eq_of_even {N : ℕ} (hN : Even N) :
-    mpo parityNegativeIdentityTensor N = mpo parityIdentityTensor N := by
-  rw [mpo_parityNegativeIdentityTensor, mpo_parityIdentityTensor, hN.neg_one_pow, one_smul]
-
-/-- The periodic operators of `parityNegativeIdentityTensor` and
-`parityIdentityTensor` disagree at every odd length
-(`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
-theorem mpo_parityNegativeIdentityTensor_ne_of_odd {N : ℕ} (hN : Odd N) :
-    mpo parityNegativeIdentityTensor N ≠ mpo parityIdentityTensor N := by
-  rw [mpo_parityNegativeIdentityTensor, mpo_parityIdentityTensor, hN.neg_one_pow]
-  intro h
-  have h00 := congrArg
-    (fun M : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ ↦ M (fun _ ↦ 0) (fun _ ↦ 0)) h
-  norm_num at h00
 
 /-! ### Explicit note source factors and local `(SFuu)` and `(SFvv)` equations -/
 
@@ -381,7 +349,7 @@ theorem exists_simple_canonicalFormII_SFuu_SFvv_mpo_three_ne :
     isMPUSimple_parityIdentityTensor, isMPUSimple_parityNegativeIdentityTensor,
     ⟨parityIdentityStandardFormData⟩, ⟨parityNegativeNoteStandardFormData⟩,
     parity_local_SFuu, parity_local_SFvv_X₂, parity_local_SFvv_X₁, parity_local_SFvv_gate,
-    Ne.symm mpo_parityNegativeIdentityTensor_three_ne,
+    (mpo_parityNegativeIdentityTensor_ne_of_odd (by decide)).symm,
     fun N hN ↦ Ne.symm (mpo_parityNegativeIdentityTensor_ne_of_odd hN)⟩
 
 /-! ### One-dimensional scalar witness for `PropChiral` -/

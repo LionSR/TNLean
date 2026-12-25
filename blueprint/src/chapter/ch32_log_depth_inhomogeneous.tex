@@ -550,7 +550,7 @@ genuinely required.
         MPSTensor.inner_blockMatVector, MPSTensor.norm_blockMatVector,
         MPSPreparation.blockMatVector_smul,
         MPSPreparation.chainState_eq_blockMatVector,
-        MPSPreparation.inner_blockMatVector_chainState_normalize}
+        MPSPreparation.inner_blockMatVector_normalizedChainState}
     \leanok
     \uses{def:ldp_chain_pos_state,thm:ldp_chain_state_eq_pos}
     For matrices $W_k$ from $\C^{D^2}$ to the sites of block $k$, let
@@ -560,7 +560,8 @@ genuinely required.
     isometry, $\bigotimes_kW_k$ preserves inner products and norms. If
     $W_k\Pi_k=V_k$ for every $k$, then
     $\ket{\phi_N}=(\bigotimes_kW_k)\ket{\phi_{\mathrm{pos}}}$, and if
-    every $W_k$ is an isometry, then for all vectors $\omega^k$
+    every $W_k$ is an isometry, then for every vector $\Omega$ on the
+    bond-pair spaces
     \begin{align}
         \Bigl\langle\Bigl(\bigotimes_kW_k\Bigr)\Omega,
         \frac{\phi_N}{\lVert\phi_N\rVert}\Bigr\rangle

@@ -19,6 +19,7 @@ import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
 import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # Symmetry of the isometric deformation for several normal blocks
@@ -242,14 +243,6 @@ private theorem list_prod_map_letter (A : (k : Fin r) → MPSTensor d (dim k))
   | nil => funext k; simp
   | cons i w ih => rw [List.map_cons, List.prod_cons, ih]; funext k; simp
 
-private theorem span_range_letter_eq_top {A : (k : Fin r) → MPSTensor d (dim k)}
-    (hA : WordTupleSpanTop A 1) :
-    Submodule.span ℂ (Set.range fun i : Fin d => fun k => A k i) = ⊤ := by
-  rw [eq_top_iff, ← hA]
-  apply Submodule.span_mono
-  rintro _ ⟨w, rfl⟩
-  exact ⟨w 0, by funext k; simp [wordTuple, List.ofFn_succ]⟩
-
 private theorem isUnit_of_mem_unitaryGroup {n : Type*} [Fintype n] [DecidableEq n]
     {u : Matrix n n ℂ} (hu : u ∈ Matrix.unitaryGroup n ℂ) : IsUnit u :=
   (Unitary.toUnits ⟨u, hu⟩).isUnit
@@ -286,9 +279,9 @@ theorem exists_norm_eq_one_sum_trace_evalWord_rotatePhysical_eq_pow_mul
     with hxdef
   set y : Fin d → ((k : Fin r) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ) :=
     fun i k => rotatePhysical (U g) (A k) i with hydef
-  have hx : Submodule.span ℂ (Set.range x) = ⊤ := span_range_letter_eq_top hA
+  have hx : Submodule.span ℂ (Set.range x) = ⊤ := (wordTupleSpanTop_one_iff A).1 hA
   have hy : Submodule.span ℂ (Set.range y) = ⊤ :=
-    span_range_letter_eq_top (A := fun k => rotatePhysical (U g) (A k))
+    (wordTupleSpanTop_one_iff fun k => rotatePhysical (U g) (A k)).1
       ((wordTupleSpanTop_rotatePhysical_iff (U g) (isUnit_of_mem_unitaryGroup (hU g)) A 1).mpr
         hA)
   have hwx : ∀ w : List (Fin d), (w.map x).prod = fun k => Kraus.evalWord (A k) w :=

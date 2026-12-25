@@ -44,7 +44,7 @@ nonzero eigenvalue is no longer assumed.
 
 | Removed declaration | Replacement |
 |---------------------|-------------|
-| `MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap` | `MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap`, now for two bond dimensions |
+| `MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap` | `MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap`, now for two bond dimensions |
 | `MPSTensor.mpv_of_dim_one` | `MPSTensor.mpv_apply_of_bondOne`, now for every length |
 | `MPSTensor.pairProductState_norm_sq`, `MPSTensor.pairFamilyState_norm_sq` | `MPSTensor.pairProductState_inner`, `MPSTensor.pairFamilyState_inner` at equal pairs |
 | `MPSTensor.complexOfGolden_apply`, `MPSTensor.complexOfGolden_mul`, `MPSTensor.complexOfGolden_one`, `MPSTensor.complexOfGolden_zero` | `Matrix.complexOfRing_apply`, `Matrix.complexOfRing_mul`, `Matrix.complexOfRing_one`, `Matrix.complexOfRing_zero` (QICLean) |
@@ -79,3 +79,11 @@ nonzero eigenvalue is no longer assumed.
 | `MultiBlockExamples.SharpnessOneBlock.evalWord_replicate` | `Kraus.evalWord_replicate` (QICLean) |
 | `KWExample.siteZ_eq_hadamard_conj` | `KWExample.hadamard_mul_siteX_mul_hadamard` |
 | `Z3Clock.norm_phaseChar` | `AddChar.norm_apply` (Mathlib) |
+| `MPOTensor.FiniteGroupDetector.ofFn_fin_snoc` | `List.ofFn_snoc` (QICLean) |
+| `SpinSystem.card_regionConfig` | `ManyBody.card_regionConfig` (QICLean) |
+| `SpinChain.regionSumset_mono`, `SpinChain.regionSumset_mono_left`, `SpinChain.regionSumset_mono_right` | `Finset.add_subset_add`, `Finset.add_subset_add_right`, `Finset.add_subset_add_left` (Mathlib) |
+| `SpinChain.norm_quasiLocalBlocking` | `StarAlgEquiv.norm_map` (Mathlib) |
+| `MPOTensor.equiv_toMatrix_map_star` | `PEquiv.map_toMatrix` (Mathlib) |
+| `MPSTensor.reindexBondMatrix_self` | `MPSTensor.reindexBondMatrix_rfl` |
+| `MPSPreparation.inner_blockMatVector_chainState_normalize` | `MPSPreparation.inner_blockMatVector_normalizedChainState` |
+| `MPOTensor.mpo_parityNegativeIdentityTensor_three_ne` | `MPOTensor.mpo_parityNegativeIdentityTensor_ne_of_odd` |
