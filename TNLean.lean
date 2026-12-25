@@ -1790,6 +1790,8 @@ public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalEventualKer
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.ReflectionInvariance
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.StateGaugeEquivalence
 public import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
 public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
