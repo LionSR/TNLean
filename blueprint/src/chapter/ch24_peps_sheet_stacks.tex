@@ -78,7 +78,9 @@ no holes, this is the normalization of $\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Immediate from Definition~\ref{def:peps_sheet_stack}.
+    No site lies in $\varnothing$, so no owner changes. The empty circuit acts as the
+    identity on the registers of the frame, so it takes $\Omega_{\mathcal F}$ to itself
+    without any gate.
 \end{proof}
 
 \begin{lemma}[The norm of the reference vector of several sheets]
@@ -591,7 +593,7 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{thm:peps_protocol_from_large_repaintings}
-    Immediate from $\epsilon_0>0$, $D\log L>0$, and $\epsilon_0D\le K_0D\le B_0$ (Lemma~\ref{thm:peps_protocol_from_large_repaintings}).
+    We have $D>0$, and $\log L>0$ since $L\ge2$, so the product is positive. Since $\epsilon_0<1\le K_0$, also $\epsilon_0D\le K_0D\le B_0$; multiply by $\log L$.
 \end{proof}
 
 \begin{lemma}[The frame of the sampled treated guide]
@@ -1067,7 +1069,7 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_frame_change,def:peps_protocol_pair_change,thm:peps_bounded_change_closure}
-    Immediate from the monotonicity of bounded changes (Lemma~\ref{thm:peps_bounded_change_closure}).
+    The same circuit serves. Its error is at most $\varepsilon\le\varepsilon'$, and parties in $S$ lie in every set containing $S$; the counts of the expansion do not change (Lemma~\ref{thm:peps_bounded_change_closure}).
 \end{proof}
 
 \begin{definition}[The corner and edge-endpoint lists]
@@ -1152,7 +1154,7 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_protocol_local_labels,thm:peps_protocol_bounded_changes}
-    Immediate from Definition~\ref{def:peps_protocol_local_labels} and Lemma~\ref{thm:peps_protocol_bounded_changes}.
+    A local label is the new label of $R$ or the label of a block in the $3\times3$ window around $R$. Lemma~\ref{thm:peps_protocol_bounded_changes} shows that the parties of these labels are used by the repainting of $R$.
 \end{proof}
 
 For the chains of changes of a large repainting, assume in addition to the setting of
@@ -1408,7 +1410,7 @@ further registers.
 
 \begin{proof}\leanok
     \uses{lem:peps_dyadic_padded_side}
-    Immediate from $L\ge2$ and Lemma~\ref{lem:peps_dyadic_padded_side}.
+    Since $L\ge2$, $\log_2L\ge1$, so $d\ge1$. The two bounds are Lemma~\ref{lem:peps_dyadic_padded_side}: $2^d\ge L$ by definition, and $2^{d-1}<L$ by minimality of $d$.
 \end{proof}
 
 \begin{theorem}[The dyadic distribution protocol from the patch bound]
