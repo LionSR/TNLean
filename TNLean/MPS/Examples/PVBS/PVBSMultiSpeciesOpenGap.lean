@@ -86,8 +86,8 @@ private theorem posSemidef_pvbsMultiOpenInteraction_restrict (q : Fin n → ℂ)
 private theorem pvbsMultiOpen_restrict_eq_of_forall (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
     {N : ℕ} {P : Fin (N + 1 - 2) → Prop} [DecidablePred P] (h : ∀ i, P i) :
     ((Hopen q η N).restrict P).hamiltonian = (Hopen q η N).hamiltonian := by
-  rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian, Interaction.hamiltonian,
-    Finset.filter_true_of_mem fun i _ => h i]
+  rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
+    LocalInteraction.hamiltonian, Finset.filter_true_of_mem fun i _ => h i]
 
 /-- Restricting to a condition that no bond satisfies gives zero. -/
 private theorem pvbsMultiOpen_restrict_eq_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
@@ -398,7 +398,8 @@ private theorem sum_re_inner_window_hamiltonian_le (q : Fin n → ℂ) (η : Fin
       LinearMap.sum_apply, sum_inner, Complex.re_sum]
   have hH_eq : (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re =
       ∑ i : Fin (N + 1 - 2), (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
-    simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, sum_inner, Complex.re_sum]
+    simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, sum_inner,
+      Complex.re_sum]
   refine ⟨Finset.sum_nonneg fun m _ => by
       rw [hloc_eq]; exact Finset.sum_nonneg fun i _ => hterm_nn i, ?_⟩
   simp_rw [hloc_eq, Finset.sum_filter]
@@ -598,7 +599,7 @@ private theorem toEuclideanLin_pvbsMultiOpen_hamiltonian_apply (q : Fin n → �
     toEuclideanLin (Hopen q η N).hamiltonian v σ =
       ∑ k : Fin (N + 1 - 2), pvbsLocalStep q η (σ ⟨k.val, by omega⟩) (σ ⟨k.val + 1, by omega⟩) (v σ)
         (v (σ ∘ Equiv.swap (⟨k.val, by omega⟩ : Fin N) ⟨k.val + 1, by omega⟩)) := by
-  simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+  simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
     Finset.sum_apply]
   exact Finset.sum_congr rfl fun k _ =>
     toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by have := k.isLt; omega) k v σ
@@ -731,7 +732,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
             (pvbsLocalStep_zero_zero q η _ _)
     have hle : ⟪w, w⟫_ℂ ≤ ⟪w, toEuclideanLin (Hopen q η (K + 2)).hamiltonian w⟫_ℂ := by
       nth_rewrite 2 [← hterm_k0]
-      simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
+      simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
       exact Finset.single_le_sum (fun j _ => (Matrix.isPositive_toEuclideanLin_iff.mpr
         (posSemidef_pvbsMultiOpenInteraction_term q η _ j)).inner_nonneg_right w)
         (Finset.mem_univ k₀)

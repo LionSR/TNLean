@@ -166,7 +166,7 @@ private theorem hamiltonian_translationInvariant_akltBondTerm_eq_sub {N : ℕ} [
       (2 : ℂ) • (parentRingInteraction akltTensor 2 N).hamiltonian - (2 * N / 3 : ℂ) • 1 := by
   have h1 : (Interaction.translationInvariant N
       (1 : Matrix (Fin 2 → Fin 3) (Fin 2 → Fin 3) ℂ)).hamiltonian = (N : ℂ) • 1 := by
-    simp only [Interaction.hamiltonian, Interaction.translationInvariant_term_one hN,
+    simp only [LocalInteraction.hamiltonian, Interaction.translationInvariant_term_one hN,
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, Nat.cast_smul_eq_nsmul]
   rw [toMatrix'_akltBondTerm, Interaction.hamiltonian_translationInvariant_add,
     Interaction.hamiltonian_translationInvariant_smul,

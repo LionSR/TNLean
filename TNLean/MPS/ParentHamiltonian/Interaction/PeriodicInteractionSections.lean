@@ -94,7 +94,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_eq_zero_iff_sections [Ne
     Matrix.isPositive_toEuclideanLin_iff.mpr (Matrix.nonneg_iff_posSemidef.mp
       (ManyBody.Interaction.translationInvariant_term_nonneg
         (Matrix.nonneg_iff_posSemidef.mpr hh) i))
-  rw [ManyBody.Interaction.hamiltonian, map_sum, WeightedPositiveKernel.apply_sum_eq_zero_iff
+  rw [ManyBody.LocalInteraction.hamiltonian, map_sum, WeightedPositiveKernel.apply_sum_eq_zero_iff
     hterm ψ]
   exact forall_congr' fun i ↦
     toEuclideanLin_translationInvariant_term_eq_zero_iff_sections hRN h i ψ

@@ -154,7 +154,7 @@ theorem normalizationCoreBonds_sum {L q : ℕ}
       Finset.mem_univ, true_and, Finset.mem_sdiff, Finset.mem_union]
     split_ifs <;> simp_all <;> omega
   have hh := Finset.sum_congr (s₁ := Finset.univ) rfl (fun i _ => hp i)
-  simpa only [ManyBody.Interaction.partialHamiltonian, ManyBody.Interaction.hamiltonian,
+  simpa only [ManyBody.Interaction.partialHamiltonian, ManyBody.LocalInteraction.hamiltonian,
     Fin.sum_univ_three, Finset.sum_add_distrib, ← Finset.sum_filter,
     Finset.filter_mem_eq_inter, Finset.univ_inter] using hh
 

@@ -62,7 +62,7 @@ private theorem hamiltonian_translationInvariant_sub_smul_one {d N : ℕ} [NeZer
     (h : MPOTensor.ChainOperator d 2) (c : ℂ) :
     (Interaction.translationInvariant N (h - c • 1)).hamiltonian =
       (Interaction.translationInvariant N h).hamiltonian - ((N : ℂ) * c) • 1 := by
-  simp only [Interaction.hamiltonian, Interaction.translationInvariant_term_of_le _ h2,
+  simp only [LocalInteraction.hamiltonian, Interaction.translationInvariant_term_of_le _ h2,
     placeAlong_sub, placeAlong_smul, placeAlong_one, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
 
