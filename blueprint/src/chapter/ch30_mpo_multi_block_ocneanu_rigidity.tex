@@ -901,7 +901,7 @@ the positivity theorem of Etingof, Nikshych and Ostrik
     $\GL\cdot L$, so $L\in\GL\cdot L_0$.
 \end{proof}
 
-\subsection{Automatic Frobenius reciprocity, canonical matrix cointegral, and off-Haar rigidity}
+\subsection{Automatic Frobenius reciprocity and the canonical matrix cointegral}
 \label{subsec:mpo_cap_multi_block_off_haar}
 
 Over a fusion ring with $M_{e,x}^y=\delta_{x,y}$ no unitarity is needed. The
@@ -1059,14 +1059,9 @@ are the weights of a cointegral.
     $\overline{\bar c}=c$.
 \end{proof}
 
-\begin{theorem}[Canonical $\GL$-covariant continuous matrix cointegral and transition constancy]
+\begin{theorem}[Canonical matrix cointegral and transition constancy]
     \label{thm:mpo_cap_multi_block_canonical_cointegral}
-    \lean{MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight_regauge,
-        MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_regauge,
-        MPSTensor.MPOSymmetry.continuousAt_canonicalMultiBlockInv,
-        MPSTensor.MPOSymmetry.continuousAt_canonicalMultiBlockCointegralWeight,
-        MPSTensor.MPOSymmetry.continuousAt_canonicalMultiBlockGlobalDim,
-        MPSTensor.MPOSymmetry.multiBlockMatTriplePartialTraceRight_coprodLeft,
+    \lean{MPSTensor.MPOSymmetry.multiBlockMatTriplePartialTraceRight_coprodLeft,
         MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_integral_canonical,
         MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_canonical,
         MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_pos}
@@ -1076,19 +1071,6 @@ are the weights of a cointegral.
     let $F$ be fusion $F$-symbols, and let $L\in\mathcal P(F,M)$ have inverse
     $K$.
     \begin{enumerate}
-        \item (\emph{Exact $\GL$-covariance with zero scalar anomaly}) For every
-              gauge $G\in\prod_{a,x,y}\GL_{M_{a,x}^y}(\C)$,
-              \begin{align}
-                  \widetilde U_{c,x,t}(G\cdot L)
-                   & = G_{c,x,t}\,\widetilde U_{c,x,t}(L)\,G_{c,x,t}^{-1}, &
-                  \lambda_t(G\cdot L)
-                   & = \lambda_t(L).
-                  \label{eq:mpo_cap_mb_weight_regauge}
-              \end{align}
-        \item (\emph{Continuity on $\mathcal P(F,M)$}) The maps
-              $L'\mapsto K(L')$, $L'\mapsto\widetilde U_{c,x,t}(L')$, and
-              $L'\mapsto\lambda_t(L')$ are continuous at every
-              $L\in\mathcal P(F,M)$.
         \item (\emph{Three-leg intertwining and unnormalized canonical matrix
                   cointegral identity}) For every block-matrix family
               $U\in\mathcal A_M$ and $P\in\widetilde{\mathcal A}_M^{(2)}$,
@@ -1109,25 +1091,7 @@ are the weights of a cointegral.
 \begin{proof}
     \leanok
     \uses{thm:mpo_cap_multi_block_frobenius_reciprocity,lem:mpo_cap_multi_block_coprod_props}
-    For~(1), regauging $L\mapsto G\cdot L$ transforms the pairing blocks by
-    \begin{align*}
-        C_{a,x,t}(G\cdot L)
-         & =(G_{e,x,x}^{-1})_{0,0}\,G_{a,t,x}\,C_{a,x,t}(L)\,G_{\bar a,x,t}^{\mathsf T}, \\
-        B_{a,x,t}(K')
-         & =(G_{e,x,x})_{0,0}\,(G_{\bar a,x,t}^{-1})^{\mathsf T}\,B_{a,x,t}(K)\,G_{a,t,x}^{-1}.
-    \end{align*}
-    In $B_{a,x,t}(K')C_{a,x,t}(G\cdot L)$ the scalars of the unit channel and
-    $G_{a,t,x}^{-1}G_{a,t,x}$ cancel; transpose and invert to get
-    (\ref{eq:mpo_cap_mb_weight_regauge}).
-
-    For~(2), continuity of matrix inversion $A\mapsto(\det A)^{-1}\operatorname{adj}(A)$
-    on invertible matrices yields continuity of $L'\mapsto K(L')$ at every
-    invertible $L$, hence continuity of $\Gamma_{c,x,t}$ and (since
-    $\det\Gamma_{c,x,t}(L)\ne 0$ by
-    Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity}(3)) continuity
-    of $\widetilde U_{c,x,t}$ and $\lambda_t$.
-
-    For~(3), Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity}(1)
+    For~(1), Theorem~\ref{thm:mpo_cap_multi_block_frobenius_reciprocity}(1)
     and~(3) give $P_{\mathrm R}^{\widetilde U(L)}(\widetilde\Delta_{L,K}(\Lambda))=\mathbf 1$:
     \begin{tnmath}
         \[ \tn[trace=x_2]{ C) & (B & - \\ & & \widetilde U }
@@ -1153,135 +1117,21 @@ are the weights of a cointegral.
     \end{align*}
     which is (\ref{eq:mpo_cap_mb_canonical_cointegral}).
     Evaluating (\ref{eq:mpo_cap_mb_canonical_cointegral}) at $X=\mathbf 1$ on an
-    active entry $(b,t;z,j_0)$ with $M_{b,t}^z>0$ gives~(4).
+    active entry $(b,t;z,j_0)$ with $M_{b,t}^z>0$ gives~(2).
 \end{proof}
 
-\begin{definition}[Nonzero canonical global-dimension locus and normalized matrix cointegral]
-    \label{def:mpo_cap_multi_block_nonzero_global_dim}
-    \lean{MPSTensor.MPOSymmetry.HasNonzeroMultiBlockGlobalDim,
-        MPSTensor.MPOSymmetry.MultiBlockNonzeroDimCoupledPentagonLocus,
-        MPSTensor.MPOSymmetry.normalizedMultiBlockCointegralWeight}
-    \leanok
-    \uses{def:mpo_cap_multi_block_canonical_cointegral,def:mpo_cap_multi_block_coupled_pentagon}
-    For a fusion ring $(N,e,\overline{\cdot})$ with $M_{e,x}^y=\delta_{x,y}$ and
-    fusion $F$-symbols $F$, we say that $L\in\mathcal L(N,M)$ has
-    \emph{nonzero canonical block global dimension} if $\lambda_t(L)\ne 0$ for
-    all $t\in\Fin{s}$. Write
-    \begin{align}
-        \mathcal P_{\lambda\ne 0}(F,M)
-         & = \bigl\{L\in\mathcal P(F,M)\;\big|\;\forall t\in\Fin{s},\;\lambda_t(L)\ne 0\bigr\}, &
-        W_{c,x,t}(L)
-         & = \lambda_t(L)^{-1}\,\widetilde U_{c,x,t}(L)
-        \notag
-    \end{align}
-    for the nonzero-global-dimension coupled-pentagon locus and its normalized
-    canonical matrix cointegral weight $W(L)\in\mathcal A_M$.
-\end{definition}
-
-\begin{lemma}[Normalized matrix cointegral and off-Haar contracting homotopy]
-    \label{lem:mpo_cap_multi_block_canonical_homotopy}
-    \lean{MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_regauge,
-        MPSTensor.MPOSymmetry.multiBlockNonzeroDimCoupledPentagon_regauge_invariant,
-        MPSTensor.MPOSymmetry.multiBlockMatBlockTrace_normalized_one,
-        MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_normalized,
-        MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim}
-    \leanok
-    \uses{def:mpo_cap_multi_block_nonzero_global_dim,lem:mpo_cap_multi_block_linearization}
-    Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$
-    and let $L\in\mathcal P_{\lambda\ne 0}(F,M)$ have inverse $K$.
-    \begin{enumerate}
-        \item $\mathcal P_{\lambda\ne 0}(F,M)$ is $\GL$-invariant.
-        \item The normalized weight $W(L)$ satisfies
-              $\lambda_t^{W(L)}(\mathbf 1)=1$ for all $t\in\Fin{s}$ and
-              $P_{\mathrm R}^{W(L)}(\widetilde\Delta_{L,K}(X))
-                  =\diag_{\mathrm{blk}}(z\mapsto\lambda_z^{W(L)}(X))$
-              for every $X\in\widetilde{\mathcal A}_M$.
-        \item (\emph{Off-Haar contracting homotopy})
-              $\ker(dP_L)=\operatorname{im}(d\Phi_L)$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_cap_multi_block_canonical_cointegral,lem:mpo_cap_multi_block_linearization,lem:mpo_cap_multi_block_gauge_invariance,lem:mpo_cap_multi_block_coprod_props}
-    $\GL$-invariance follows from (\ref{eq:mpo_cap_mb_weight_regauge}) and
-    Lemma~\ref{lem:mpo_cap_multi_block_gauge_invariance}(2), and
-    $\lambda_t^{W(L)}(\mathbf 1)=\lambda_t(L)^{-1}\lambda_t(L)=1$. Multiply
-    (\ref{eq:mpo_cap_mb_canonical_cointegral}) by $\lambda_t(L)^{-1}$. The
-    off-diagonal entries are zero, and on a diagonal entry $(b,t;z,j)$, where
-    $M_{b,t}^z>0$, one has $\lambda_t(L)=\lambda_z(L)$ by
-    Theorem~\ref{thm:mpo_cap_multi_block_canonical_cointegral}(4). This is~(2),
-    and~(3) is Lemma~\ref{lem:mpo_cap_multi_block_linearization}(3) with
-    $U=W(L)$.
-\end{proof}
-
-\begin{theorem}[Off-Haar multi-block local Ocneanu rigidity, full orbit clopenness, and path invariance]
-    \label{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}
-    \lean{MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim,
-        MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_nonzeroDimCoupledPentagonLocus,
-        MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim,
-        MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_nonzeroDim,
-        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_nonzeroDim,
-        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_nonzeroDim}
-    \leanok
-    \uses{def:mpo_cap_multi_block_nonzero_global_dim,def:mpo_cap_multi_block_coupled_pentagon}
-    Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$
-    and let $F$ be fusion $F$-symbols.
-    \begin{enumerate}
-        \item (\emph{Local orbit openness}) Every
-              $L\in\mathcal P_{\lambda\ne 0}(F,M)$ admits an open neighbourhood
-              $U\subseteq\mathcal L(N,M)$ with
-              $U\cap\mathcal P(F,M)\subseteq\GL\cdot L$; in particular,
-              $\mathcal P_{\lambda\ne 0}(F,M)$ is locally rigid.
-        \item (\emph{Full orbit clopenness in $\mathcal P(F,M)$}) For every
-              $L_0\in\mathcal P_{\lambda\ne 0}(F,M)$,
-              $\overline{\GL\cdot L_0}\cap\mathcal P(F,M)=\GL\cdot L_0$, and
-              the $\GL$-orbit of $L_0$ is clopen in the subspace topology on
-              $\mathcal P(F,M)$.
-        \item (\emph{Off-Haar path gauge invariance}) Say that a path
-              $\gamma:[0,1]\to\mathcal P(F,M)$ satisfies
-              \emph{regauged-subsequence convergence} if every convergent
-              sequence $x_n\to t_0$ in $[0,1]$ admits a strictly increasing
-              subsequence $\rho$ and gauges $G_n$ with
-              $G_n\cdot\gamma(x_{\rho(n)})\to\gamma(t_0)$; every continuous path
-              does. Along any such path with
-              $\gamma(0)\in\mathcal P_{\lambda\ne 0}(F,M)$, one has
-              $\gamma(1)\sim_{\GL}\gamma(0)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
-    \end{enumerate}
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{lem:mpo_cap_multi_block_canonical_homotopy,thm:mpo_cap_multi_block_canonical_cointegral,thm:mpo_cap_multi_block_local_ocneanu_rigidity,lem:mpo_cap_multi_block_gauge_invariance}
-    Claim~(1) is Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity}(1)
-    with Lemma~\ref{lem:mpo_cap_multi_block_canonical_homotopy}(3). For~(2), let
-    $L\in\overline{\GL\cdot L_0}\cap\mathcal P(F,M)$. Since $\lambda_t$ is
-    continuous at $L$ (Theorem~\ref{thm:mpo_cap_multi_block_canonical_cointegral}(2))
-    and constant with value $\lambda_t(L_0)$ on $\GL\cdot L_0$
-    (Theorem~\ref{thm:mpo_cap_multi_block_canonical_cointegral}(1)), Hausdorff
-    separation in $\C$ forces $\lambda_t(L)=\lambda_t(L_0)\ne 0$ for all $t$,
-    placing $L\in\mathcal P_{\lambda\ne 0}(F,M)$; applying~(1) at $L$ produces
-    an open neighbourhood $U\ni L$ meeting $\GL\cdot L_0$ inside $\GL\cdot L$,
-    so $L\in\GL\cdot L_0$. Openness in $\mathcal P(F,M)$ follows from~(1) at
-    every point of $\GL\cdot L_0$.
-
-    Claim~(3) runs the connectedness argument on $[0,1]$ using~(1) for openness
-    and~(2) for sequential closedness of
-    $\{t\in[0,1]\mid \gamma(t)\sim_{\GL}\gamma(0)\}$: if a sequence $x_n\to t_0$
-    outside this set converged to a point $t_0$ of it, a regauged subsequence
-    $G_n\cdot\gamma(x_{\rho(n)})$ would enter the neighbourhood of~(1) at
-    $\gamma(t_0)$, and if $x_n\to t_0$ inside the set, then
-    $G_n\cdot\gamma(x_{\rho(n)})\in\GL\cdot\gamma(0)$ converges to
-    $\gamma(t_0)\in\mathcal P(F,M)$.
-\end{proof}
-
-\subsection{Global dimension positivity and unconditional multi-block Ocneanu rigidity}
+\subsection{Positivity of the global dimensions and rigidity over a fusion ring}
 \label{subsec:mpo_cap_multi_block_global_dim_pos}
 
-Over a fusion ring with $M_{e,x}^y=\delta_{x,y}$ the condition
-$\lambda_t(L)\ne0$ holds for every solution, for any $F$-symbols. The matrices
+Over a fusion ring with $M_{e,x}^y=\delta_{x,y}$ one has $\lambda_t(L)\ge1$ for
+every solution $L\in\mathcal P(F,M)$, for any $F$-symbols
+(Theorem~\ref{thm:mpo_cap_multi_block_global_dim_pos}). The matrices
 $L$ define a weak Hopf algebra $\mathcal H$ with antipode $S$. Its square is
 conjugation by a pivotal element $g$, and $g$ is group-like up to matrices
 $\Phi_{a,b}^c$ whose squares are scalars. Their traces are therefore integers up
-to a rescaling, which makes the dimensions $d_a$ real.
+to a rescaling, which makes the dimensions $d_a$ real. The contracting homotopy
+with the normalized canonical cointegral then gives rigidity
+(Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}).
 
 \begin{tntensors}
     \tndeclare{L,K}{matrix, tall=2, gray}
@@ -1749,60 +1599,32 @@ to a rescaling, which makes the dimensions $d_a$ real.
     whose trace gives the second identity of (\ref{eq:mpo_cap_mb_phi_traces}).
 \end{proof}
 
-\begin{theorem}[Positivity of multi-block canonical global dimension and unconditional Ocneanu rigidity]
+\begin{theorem}[Positivity of the canonical block global dimensions]
     \label{thm:mpo_cap_multi_block_global_dim_pos}
     \lean{MPSTensor.MPOSymmetry.trace_eq_finrank_range_of_mul_self,
         MPSTensor.MPOSymmetry.MultiBlockWeakHopfData.exists_real_signed_fusion_dims,
         MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_isFusionRing,
         MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_real_ge_one,
-        MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isFusionRing,
-        MPSTensor.MPOSymmetry.multiBlockNonzeroDimCoupledPentagonLocus_eq_coupledPentagonLocus_of_isFusionRing,
-        MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing,
-        MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing,
-        MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_coupledPentagonLocus_of_isFusionRing,
-        MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing,
-        MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_isFusionRing,
-        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_isFusionRing,
-        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_isFusionRing}
+        MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_ne_zero}
     \leanok
-    \uses{def:mpo_cap_multi_block_nonzero_global_dim,def:mpo_cap_multi_block_coupled_pentagon,def:mposym_fusion_ring,lem:mpo_cap_multi_block_linearization}
+    \uses{def:mpo_cap_multi_block_canonical_cointegral,def:mpo_cap_multi_block_coupled_pentagon,def:mposym_fusion_ring}
     Let $(N,e,\overline{\cdot})$ be an arbitrary fusion ring, let $M$ be any
     multiplicity table satisfying $M_{e,x}^y=\delta_{x,y}$, and let $F$ be
-    arbitrary fusion $F$-symbols.
-    \begin{enumerate}
-        \item (\emph{Positivity and block-independence of canonical global
-                  dimension}) For every $L\in\mathcal P(F,M)$ and every
-              $t\in\Fin{s}$, there exist real numbers $d_a\in\R$ ($a\in\Fin{r}$)
-              with $d_e=1$ and $d_{\bar a}=d_a$ such that
-              \begin{align}
-                  \lambda_t(L)
-                   & = \sum_{a\in\Fin{r}} d_a^2 \in \R_{\ge 1}.
-                  \label{eq:mpo_cap_mb_global_dim_pos}
-              \end{align}
-              In particular, $\lambda_{t_1}(L)=\lambda_{t_2}(L)$ for all
-              $t_1,t_2\in\Fin{s}$, $\lambda_t(L)\ne 0$ automatically, and
-              \begin{align}
-                  \mathcal P_{\lambda\ne 0}(F,M)
-                   & = \mathcal P(F,M).
-                  \label{eq:mpo_cap_mb_nonzero_locus_eq_full}
-              \end{align}
-        \item (\emph{Unconditional multi-block Ocneanu rigidity and full
-                  $\GL$-orbit clopenness}) At every $L\in\mathcal P(F,M)$,
-              $\ker(dP_L)=\operatorname{im}(d\Phi_L)$, $L$ admits an open
-              neighbourhood $U\subseteq\mathcal L(N,M)$ with
-              $U\cap\mathcal P(F,M)\subseteq\GL\cdot L$, the full coupled
-              pentagon locus $\mathcal P(F,M)$ is locally rigid, and every
-              $\GL$-orbit is clopen in $\mathcal P(F,M)$.
-        \item (\emph{Unconditional path gauge invariance}) Along any path
-              $\gamma:[0,1]\to\mathcal P(F,M)$ satisfying regauged-subsequence
-              convergence (in particular, any continuous path),
-              $\gamma(1)\sim_{\GL}\gamma(0)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
-    \end{enumerate}
+    arbitrary fusion $F$-symbols. For every $L\in\mathcal P(F,M)$ there exist real numbers
+    $d_a\in\R$ ($a\in\Fin{r}$) with $d_e=1$ and $d_{\bar a}=d_a$ such that, for
+    every $t\in\Fin{s}$,
+    \begin{align}
+        \lambda_t(L)
+         & = \sum_{a\in\Fin{r}} d_a^2 \in \R_{\ge 1}.
+        \label{eq:mpo_cap_mb_global_dim_pos}
+    \end{align}
+    In particular, $\lambda_{t_1}(L)=\lambda_{t_2}(L)$ for all
+    $t_1,t_2\in\Fin{s}$, and $\lambda_t(L)\ne 0$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_multi_block_weak_hopf_antipode,lem:mpo_cap_multi_block_double_dual_phi,lem:mpo_cap_multi_block_canonical_homotopy,thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}
-    For~(1), fix $t\in\Fin{s}$ and apply
+    \uses{lem:mpo_cap_multi_block_weak_hopf_antipode,lem:mpo_cap_multi_block_double_dual_phi}
+    Fix $t\in\Fin{s}$ and apply
     Lemma~\ref{lem:mpo_cap_multi_block_weak_hopf_antipode}(1) with $t_0=t$.
     Choose square roots $\beta_a\in\C^\times$ of $\gamma_{\bar a}\gamma_a^{-1}$
     such that $\beta_e=1$ and $\beta_{\bar a}=\beta_a^{-1}$ (taking $\beta_a=1$
@@ -1834,8 +1656,88 @@ to a rescaling, which makes the dimensions $d_a$ real.
     $d_{\bar a}=d_a$ yields $\overline{d_a}\,S$. Cancelling $S\ne 0$ gives
     $d_a\in\R$, and substituting $d_a^2=\gamma_a^{-1}\gamma_{\bar a}^{-1}$ into
     (\ref{eq:mpo_cap_mb_global_dim_gamma}) yields
-    (\ref{eq:mpo_cap_mb_global_dim_pos}) and
-    (\ref{eq:mpo_cap_mb_nonzero_locus_eq_full}). By the latter, claims~(2)
-    and~(3) are Lemma~\ref{lem:mpo_cap_multi_block_canonical_homotopy}(3) and
-    Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}.
+    (\ref{eq:mpo_cap_mb_global_dim_pos}).
+\end{proof}
+
+\begin{lemma}[Normalized canonical cointegral and contracting homotopy]
+    \label{lem:mpo_cap_multi_block_canonical_homotopy}
+    \lean{MPSTensor.MPOSymmetry.normalizedMultiBlockCointegralWeight,
+        MPSTensor.MPOSymmetry.multiBlockMatBlockTrace_normalized_one,
+        MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_normalized,
+        MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing}
+    \leanok
+    \uses{def:mpo_cap_multi_block_canonical_cointegral,def:mpo_cap_multi_block_coupled_pentagon,lem:mpo_cap_multi_block_linearization}
+    Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$,
+    let $L\in\mathcal P(F,M)$ have inverse $K$, and put
+    $W_{c,x,t}(L)=\lambda_t(L)^{-1}\,\widetilde U_{c,x,t}(L)$.
+    \begin{enumerate}
+        \item The weight $W(L)$ satisfies
+              $\lambda_t^{W(L)}(\mathbf 1)=1$ for all $t\in\Fin{s}$ and
+              $P_{\mathrm R}^{W(L)}(\widetilde\Delta_{L,K}(X))
+                  =\diag_{\mathrm{blk}}(z\mapsto\lambda_z^{W(L)}(X))$
+              for every $X\in\widetilde{\mathcal A}_M$.
+        \item $\ker(dP_L)=\operatorname{im}(d\Phi_L)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_cap_multi_block_global_dim_pos,thm:mpo_cap_multi_block_canonical_cointegral,lem:mpo_cap_multi_block_linearization,lem:mpo_cap_multi_block_coprod_props}
+    By Theorem~\ref{thm:mpo_cap_multi_block_global_dim_pos}, $\lambda_t(L)\ne 0$,
+    so $\lambda_t^{W(L)}(\mathbf 1)=\lambda_t(L)^{-1}\lambda_t(L)=1$. Multiply
+    (\ref{eq:mpo_cap_mb_canonical_cointegral}) by $\lambda_t(L)^{-1}$. The
+    off-diagonal entries are zero, and on a diagonal entry $(b,t;z,j)$, where
+    $M_{b,t}^z>0$, one has $\lambda_t(L)=\lambda_z(L)$ by
+    Theorem~\ref{thm:mpo_cap_multi_block_canonical_cointegral}(2). This is~(1),
+    and~(2) is Lemma~\ref{lem:mpo_cap_multi_block_linearization}(3) with
+    $U=W(L)$.
+\end{proof}
+
+\begin{theorem}[Rigidity of the coupled pentagon equation over a fusion ring]
+    \label{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}
+    \lean{MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing,
+        MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_coupledPentagonLocus_of_isFusionRing,
+        MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing,
+        MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_isFusionRing,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_isFusionRing,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_isFusionRing}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coupled_pentagon,def:mposym_fusion_ring}
+    Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$
+    and let $F$ be fusion $F$-symbols.
+    \begin{enumerate}
+        \item (\emph{Local rigidity}) Every $L\in\mathcal P(F,M)$ has an open
+              neighbourhood $U\subseteq\mathcal L(N,M)$ with
+              $U\cap\mathcal P(F,M)\subseteq\GL\cdot L$; that is,
+              $\mathcal P(F,M)$ is locally rigid.
+        \item (\emph{Orbits}) For every $L_0\in\mathcal P(F,M)$,
+              $\overline{\GL\cdot L_0}\cap\mathcal P(F,M)=\GL\cdot L_0$, and
+              the orbit $\GL\cdot L_0$ is open and closed in the subspace
+              topology on $\mathcal P(F,M)$.
+        \item (\emph{Paths}) Say that a path $\gamma:[0,1]\to\mathcal P(F,M)$
+              satisfies \emph{regauged-subsequence convergence} if every
+              convergent sequence $x_n\to t_0$ in $[0,1]$ admits a strictly
+              increasing subsequence $\rho$ and gauges $G_n$ with
+              $G_n\cdot\gamma(x_{\rho(n)})\to\gamma(t_0)$; every continuous path
+              does. Along any such path
+              $\gamma(1)\sim_{\GL}\gamma(0)$~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_multi_block_canonical_homotopy,thm:mpo_cap_multi_block_local_ocneanu_rigidity,lem:mpo_cap_multi_block_gauge_invariance}
+    Claim~(1) is Theorem~\ref{thm:mpo_cap_multi_block_local_ocneanu_rigidity}(1)
+    with Lemma~\ref{lem:mpo_cap_multi_block_canonical_homotopy}(2). For~(2), let
+    $L\in\overline{\GL\cdot L_0}\cap\mathcal P(F,M)$. The neighbourhood of $L$
+    in~(1) meets $\GL\cdot L_0$, and the intersection lies in $\GL\cdot L$, so
+    $L\in\GL\cdot L_0$. Openness in $\mathcal P(F,M)$ follows from~(1) at
+    every point of $\GL\cdot L_0$.
+
+    Claim~(3) runs the connectedness argument on $[0,1]$ using~(1) for openness
+    and~(2) for sequential closedness of
+    $\{t\in[0,1]\mid \gamma(t)\sim_{\GL}\gamma(0)\}$: if a sequence outside this
+    set converged to a point $t_0$ of it, a regauged subsequence
+    $G_n\cdot\gamma(x_{\rho(n)})$ would enter the neighbourhood of~(1) at
+    $\gamma(t_0)$, and if $x_n\to t_0$ inside the set, then
+    $G_n\cdot\gamma(x_{\rho(n)})\in\GL\cdot\gamma(0)$ converges to
+    $\gamma(t_0)\in\mathcal P(F,M)$.
 \end{proof}

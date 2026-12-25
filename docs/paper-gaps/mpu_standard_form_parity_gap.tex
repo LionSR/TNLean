@@ -69,14 +69,31 @@ the individual computations in
 
 \section{Corrected statement}
 
-The local relations are equivalent to equality of the blocked families,
-$U^{(2N)}=V^{(2N)}$ for every $N>0$
-(\leanid{MPOTensor.TwoSiteStandardFormData.mpo_eq_iff_exists_gate_gauges},
-\leanid{MPOTensor.IsMPUCanonicalFormII.mpo_two_mul_eq_of_source_gate_gauges}).
-Equality of the original families still implies them
-(\leanid{MPOTensor.IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq}).
-A converse for the original families needs a condition that detects odd
-lengths.
+The theorem holds with the lengths counted in two-site blocks. Let
+$\mathcal U,\mathcal V$ be simple and in canonical form~II, with factors built
+from any compact decompositions of their cuts. Then
+\begin{align}
+     & U^{(2N)}=V^{(2N)}\ \text{for every }N\geq1 \nonumber             \\
+     & \qquad\iff
+    \text{(SFuu) and (SFvv) hold for some unitaries }x,y,z
+    \label{eq:mpu_standard_form_parity_corrected}
+\end{align}
+(\leanid{MPOTensor.IsMPUCanonicalFormII.mpo_two_mul_eq_iff_exists_half_factor_gauges}).
+The forward implication is stronger than the printed one, since it uses only the
+even lengths. They determine the tensor up to a sign,
+\begin{align}
+    \eta\mathcal V & =z\,\mathcal U\,z^\dagger, & \eta & =\pm1,
+    \label{eq:mpu_standard_form_parity_sign}
+\end{align}
+and the sign can be put into the right factors: $\eta\mathcal V$ has cuts
+$X_1\cdot\eta Y_1$ and $X_2\cdot\eta Y_2$ and the gate
+$\eta^2u_{\mathcal V}=u_{\mathcal V}$
+(\leanid{MPOTensor.IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq_even}).
+Equality at every length is the case $\eta=1$: it is equivalent to
+$\mathcal V=z\,\mathcal U\,z^\dagger$
+(\leanid{MPOTensor.IsMPUCanonicalFormII.mpo_eq_iff_exists_unitary_conj}). For
+standard forms with arbitrary gates and no canonical form, see
+\leanid{MPOTensor.TwoSiteStandardFormData.mpo_eq_iff_exists_gate_gauges}.
 
 \section{Even lengths in the chirality criterion}
 

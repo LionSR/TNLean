@@ -25,7 +25,7 @@ injective after blocking `2 k` sites, and `2 ⌈log₂ D⌉` sites are enough fo
 
 **Scope restriction (at least four letters):** the sources state the length `O(log D)` for typical
 tensors without a condition on `d`. The tensors used here need `d ≥ 4`; see
-`docs/audits/2026-12-25_spc11_assertions.md`, row 1697.
+`docs/paper-gaps/spc11_generic_injectivity_length.tex`.
 
 ## References
 

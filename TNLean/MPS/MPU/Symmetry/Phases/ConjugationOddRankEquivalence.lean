@@ -134,7 +134,7 @@ theorem equivalentUnderSymmetry_conjugation_of_blockOp_two_blockOp_two
     (H : StrictlyEquivalentUnderSymmetry
       (conjugationSymmetry (Fin 2 → Fin 2 → Fin d))
       ((𝒰₁.blockOp 2).blockOp 2) ((𝒰₂.blockOp 2).blockOp 2) (Equiv.refl _)) :
-    EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ := by
+    EquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂ := by
   have H4 := H.reindexPhysical_conjugation
     (MPSTensor.nestedBlockEquiv (Fin d) (rfl : 2 * 2 = 2 * 2))
   rw [reindexPhysical_nestedBlockEquiv_blockOp_blockOp,
@@ -184,7 +184,7 @@ theorem equivalentUnderSymmetry_conjugation_of_odd
     (S₁ : TwoSiteStandardFormData (𝒰₁.blockOp 2) u₁ v₁)
     (S₂ : TwoSiteStandardFormData (𝒰₂.blockOp 2) u₂ v₂)
     (hodd : Odd ℓ ∨ Odd r) :
-    EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ := by
+    EquivalentUnderSymmetry conjugationSymmetryFamily.at 𝒰₁ 𝒰₂ := by
   -- Invariance and canonical form II of two-site blocks.
   have hcc : ∀ {α : Type} {E : ℕ} {W : MPTensor (α × α) (Fin E)},
       IsInvariantUnderSymmetry (conjugationSymmetry α) W →

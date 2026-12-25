@@ -169,6 +169,7 @@ notes, are in the QICLean repository and are published at
 - [`spc11_faithful_power_finite_group`](spc11_faithful_power_finite_group.tex) (scope restriction, open): Tensor Powers of a Faithful Representation in Schuch–Pérez-García–Cirac: Finite Groups
 - [`spc11_gap_deformation_bound`](spc11_gap_deformation_bound.tex) (local correction, resolved): The Two-Dimensional Gap Bound of Schuch–Pérez-García–Cirac: Unstated Conditions
 - [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
+- [`spc11_generic_injectivity_length`](spc11_generic_injectivity_length.tex) (scope restriction, open): The typical injectivity length of a matrix product state
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction
@@ -210,7 +211,7 @@ notes, are in the QICLean repository and are published at
 - [`mpu_standard_form_parity_gap`](mpu_standard_form_parity_gap.tex) (false source, resolved): The unblocked parity reading of the Fundamental Theorem of matrix product unitaries
 - [`mpu_standard_form_path_cross_section`](mpu_standard_form_path_cross_section.tex) (clarification, resolved): Continuous Standard Forms Along a Path Without the Slice Theorem
 - [`mpu_swap_symmetry_one_sided`](mpu_swap_symmetry_one_sided.tex) (local correction, resolved): One-Sided Swap Transformation of MPU Symmetries
-- [`mpu_symmetry_ancilla_transport`](mpu_symmetry_ancilla_transport.tex) (scope restriction, open): Identity-Ancilla Transport of MPU Symmetries
+- [`mpu_symmetry_ancilla_transport`](mpu_symmetry_ancilla_transport.tex) (scope restriction, resolved): Identity-Ancilla Transport of MPU Symmetries
 - [`mpu_symmetry_path_criterion_blocking`](mpu_symmetry_path_criterion_blocking.tex) (false source, resolved): Blocking in the Symmetry-Preserving Standard-Form Path Criterion
 - [`mpu_time_reversal_blocking_parity_route`](mpu_time_reversal_blocking_parity_route.tex) (local correction, resolved): Blocking Parity of the Time-Reversal Sign Without the Unwinding
 - [`mpu_two_projection_projector_typo`](mpu_two_projection_projector_typo.tex) (local correction, resolved): Two-Projection Decomposition: Repeated-Projector Typo
@@ -229,15 +230,15 @@ notes, are in the QICLean repository and are published at
 - [`fbc25_alternating_network_nondegeneracy`](fbc25_alternating_network_nondegeneracy.tex) (local correction, resolved): Nondegeneracy in the Alternating-Network Proportionality Lemma
 - [`fbc25_boundary_dressed_l_symbols`](fbc25_boundary_dressed_l_symbols.tex) (local correction, resolved): Boundary-Dressed Gauge Scalars and L-Symbols
 - [`fbc25_complementary_truncation_shared_endpoints`](fbc25_complementary_truncation_shared_endpoints.tex) (local correction, resolved): The Length of the Complementary Truncated Symmetry
-- [`fbc25_controlled_z_split_index_class_scope`](fbc25_controlled_z_split_index_class_scope.tex) (scope restriction, open): The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example
+- [`fbc25_controlled_z_split_index_class_scope`](fbc25_controlled_z_split_index_class_scope.tex) (scope restriction, resolved): The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example
 - [`fbc25_czx_action_empty_word`](fbc25_czx_action_empty_word.tex) (false source, resolved): The Empty Interior Word in the Printed CZX Action Pair
 - [`fbc25_czx_defect_domains`](fbc25_czx_defect_domains.tex) (clarification, resolved): CZX Defect Domains from the Source Diagrams
 - [`fbc25_czx_fusion_coordinate_compatibility`](fbc25_czx_fusion_coordinate_compatibility.tex) (local correction, resolved): Compatibility of CZX Fusion and Action Coordinates
-- [`fbc25_gauss_law_commuting_projector_source_audit`](fbc25_gauss_law_commuting_projector_source_audit.tex) (open gap, open): Source Boundary for the MPU Gauss Laws and Their Commuting Projectors
+- [`fbc25_gauss_law_commuting_projector_source_audit`](fbc25_gauss_law_commuting_projector_source_audit.tex) (open gap, resolved): Source Boundary for the MPU Gauss Laws and Their Commuting Projectors
 - [`fbc25_inverse_compatible_comparison_matrix`](fbc25_inverse_compatible_comparison_matrix.tex) (scope restriction, resolved): The Comparison Matrix Between the Two First-Cut Factorizations
 - [`fbc25_inverse_compatible_tilde_omission`](fbc25_inverse_compatible_tilde_omission.tex) (local correction, resolved): The Missing Tilde in the Inverse-Compatible Gate Argument
 - [`fbc25_mpu_action_stabilizer_source_audit`](fbc25_mpu_action_stabilizer_source_audit.tex) (open gap, resolved): Source Boundary for MPU Action Tensors and Stabilizer Data
-- [`fbc25_state_level_gauging_covariance`](fbc25_state_level_gauging_covariance.tex) (scope restriction, open): Defect Covariance in State-Level Gauging
+- [`fbc25_state_level_gauging_covariance`](fbc25_state_level_gauging_covariance.tex) (scope restriction, resolved): Defect Covariance in State-Level Gauging
 - [`fbc25_truncated_symmetry_endpoint_unitarity_scope`](fbc25_truncated_symmetry_endpoint_unitarity_scope.tex) (scope restriction, resolved): Endpoint-Coordinate Scope of Truncated-Symmetry Unitarity
 
 ## Garre-Rubio, Lootens, Molnár, *Classifying phases protected by matrix product operator symmetries using matrix product states*, arXiv:2203.12563

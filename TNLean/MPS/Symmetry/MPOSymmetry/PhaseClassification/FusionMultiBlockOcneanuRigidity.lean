@@ -33,7 +33,7 @@ clopenness in `MultiBlockCoupledPentagonLocus F`.
 Source: GLM23, `arXiv:2203.12563v3`, §3 (lines 517–605) & §5; ENO05, Thm. 2.28.
 
 The theorems that name the Haar locus hold for any fusion table. Over a fusion ring
-`FusionMultiBlockUnconditionalRigidity` proves the same on the whole solution set.
+`FusionMultiBlockCanonicalRigidity` proves the same on the whole solution set.
 -/
 
 @[expose] public section

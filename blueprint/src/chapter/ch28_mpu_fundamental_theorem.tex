@@ -978,38 +978,65 @@ the starred layer of a picture with two layers. The factors of the two source ma
 
 \begin{theorem}[Fundamental Theorem of MPU]
     \label{FundamentalMPU}
-    \notready
+    \lean{MPOTensor.IsMPUCanonicalFormII.mpo_two_mul_eq_iff_exists_half_factor_gauges,
+        MPOTensor.IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq_even}
+    \leanok
     \discussion{6020}
-    \uses{SF,thm:mpu_fundamental_half_factors}
-    Let $\mathcal U$ and $\mathcal V$ be simple tensors written in standard
-    form, with source unitaries $(u_{\mathcal U},v_{\mathcal U})$ and
-    $(u_{\mathcal V},v_{\mathcal V})$. They generate the same MPU for every
-    $N$,
-    \begin{align*}
-        U^{(N)} & =V^{(N)},
-    \end{align*}
-    if and only if their standard forms are related by the local unitary gauges
-    of \cite[Eqns.~(SFuu) and (SFvv)]{Cirac2017MPU}: there are unitaries $x$,
-    $y$, and $z$ on the three corresponding source and canonical-form-II legs.
-    In particular, the source unitaries obey the local relation
+    \uses{SF,def:mpu_canonical_form_ii,def:mpu_simple,def:mpu_source_uv}
+    Let $\mathcal U$ and $\mathcal V$ be simple tensors in canonical form II, of
+    bond dimensions $D_1$ and $D_2$, and build their factors $X_1,X_2$ and gates
+    $u,v$ from any compact decompositions of the source cuts. Then
+    \begin{align}
+        U^{(2N)} & =V^{(2N)}
+    \end{align}
+    for every $N\ge1$ if and only if $D_1=D_2$, the ranks $r$ and $\ell$ of the
+    two tensors agree, and there are unitaries $z$ on $\mathbb C^{D_1}$, $x$ on
+    $\mathbb C^{\ell}$ and $y$ on $\mathbb C^{r}$ with
     \begin{tnmath}
-        \[ u_{\mathcal V} = \tn{ x & y \\ u_{\mathcal U} : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy] & }, \]
+        \begin{align}
+            u_{\mathcal V} &= \tn{ x & y \\ \gateu & },
+            \label{eq:mpu_fundamental_sfuu} \\
+            X_2(\mathcal V) &= \tn{ z & X_2 \\ & x^\dagger },
+            \label{eq:mpu_fundamental_sfvv_left} \\
+            X_1(\mathcal V) &= \tn{ X_1 & z^\dagger \\ y^\dagger & },
+            \label{eq:mpu_fundamental_sfvv_right}
+        \end{align}
     \end{tnmath}
-    while the two canonical-form-II tensors are related on their virtual leg by
-    $z$ and on their source legs by $x$ and $y$. This is the source's wording. Its converse fails at odd lengths by
-    Lemma~\ref{thm:mpu_standard_form_parity_obstruction}; see
-    \cite{gap:mpu_standard_form_parity_gap}. The correct form is
-    Lemma~\ref{thm:mpu_fundamental_letters} together with
-    Lemmas~\ref{thm:mpu_fundamental_gates_necessity}
-    and~\ref{thm:mpu_fundamental_gates_sufficiency}: equality of the
-    operators at every length is equivalent to a unitary conjugation of the
-    letters, which implies the gate relations, and these give
-    equality of the operators on rings of even length only. For the half-factor relations with the same $x$, $y$, $z$, and
-    their converse on rings of two-site blocks, see
-    Lemma~\ref{thm:mpu_fundamental_half_factors}.
-    % The unblocked converse is false; this entry therefore keeps \notready.
-    % Source label: FundamentalMPU. Source lines: paper_v2.tex 624--648.
+    where the gate and the factors in the pictures are those of $\mathcal U$.
+    This is \cite[Theorem~\textup{FundamentalMPU}, Eqns.~(SFuu) and
+        (SFvv)]{Cirac2017MPU}, read for the standard forms of the two-site
+    blocks. The source writes $U^{(N)}=V^{(N)}$ for all $N$. The local relations
+    do not see the operators at odd lengths, since $\mathcal U$ and
+    $-\mathcal U$ have the same half factors and gates
+    (Lemma~\ref{thm:mpu_standard_form_parity_obstruction} and
+    \cite{gap:mpu_standard_form_parity_gap}); equality at every length is
+    Lemma~\ref{thm:mpu_fundamental_letters}.
+    % **Local fix:** the lengths are the even ones, documented in
+    % docs/paper-gaps/mpu_standard_form_parity_gap.tex.
+    % Source label: FundamentalMPU. Source lines: paper_v2.tex 624--648;
+    % factors 479--502.
 \end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpu_even_family_virtual_sign_gauge,lem:mpu_source_factors_scalar_transport,thm:mpu_source_factors_virtual_unitary_gauge,thm:mpu_source_factors_change_of_svd,thm:mpu_fundamental_half_factors}
+    Suppose that the operators agree on even rings. The normal tensors
+    $\mathcal U$ and $\mathcal V$ then agree up to a unitary bond gauge and a
+    sign, $\eta\mathcal V=z\,\mathcal U\,z^\dagger$ with $\eta=\pm1$. Factor the
+    cuts of $\eta\mathcal V$ as $X_1\cdot\eta Y_1$ and $X_2\cdot\eta Y_2$. The
+    half factors $X_1,X_2$ are those of $\mathcal V$, and the gate, which
+    contracts $\eta Y_2$ with $\eta Y_1$, is $\eta^2u_{\mathcal V}=u_{\mathcal
+            V}$. The factors of $z\,\mathcal U\,z^\dagger$ and the transported factors
+    of $\mathcal U$ differ by unitaries on the two rank spaces, because the
+    normalizations $X_1^\dagger(I\otimes\rho)X_1=I$ and $X_2^\dagger X_2=I$ and
+    the unitarity of the gates leave no other freedom. These unitaries are
+    $x^\dagger$ and $y^\dagger$.
+
+    Conversely, the two-site block is the contraction of $X_2$, $u$ and $X_1$.
+    By (\ref{eq:mpu_fundamental_sfuu}), (\ref{eq:mpu_fundamental_sfvv_left})
+    and (\ref{eq:mpu_fundamental_sfvv_right}) the unitaries $x$ and $y$ cancel
+    and $\mathcal V_2=z\,\mathcal U_2\,z^\dagger$, so the operators agree on
+    every ring of two-site blocks.
+\end{proof}
 
 \begin{lemma}[Fundamental theorem of MPU, letters]
     \label{thm:mpu_fundamental_letters}
@@ -1138,48 +1165,28 @@ the starred layer of a picture with two layers. The factors of the two source ma
     alone does not suffice, since $(u,v)$ and $(u,-v)$ agree there.
 \end{proof}
 
-\begin{lemma}[Fundamental theorem of MPU, half factors]
+\begin{lemma}[Half factors determine the two-site tensor]
     \label{thm:mpu_fundamental_half_factors}
-    \lean{MPOTensor.IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq,
-        MPOTensor.TwoSiteStandardFormData.eq_virtualSandwich_of_half_factor_gauges,
+    \lean{MPOTensor.TwoSiteStandardFormData.eq_virtualSandwich_of_half_factor_gauges,
         MPOTensor.TwoSiteStandardFormData.mpo_eq_of_half_factor_gauges,
+        MPOTensor.SourceFactors.twoSiteStandardFormData,
         MPOTensor.SourceFactors.sourceU_eq_of_factor_gauges,
         MPOTensor.SourceFactors.sourceV_eq_of_factor_gauges}
     \leanok
-    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpu_source_uv,def:mpu_supplied_two_site_standard_form,thm:mpu_fundamental_letters}
-    Let $\mathcal U$ and $\mathcal V$ be simple tensors in canonical form II,
-    of bond dimensions $D_1$ and $D_2$, with $U^{(N)}=V^{(N)}$ for every
-    $N\ge2$. Build their factors from any compact decompositions of the two
-    source cuts. Then $D_1=D_2$, and after identifying the rank spaces there
-    are unitaries $z$ on $\mathbb C^{D_1}$, $x$ on $\mathbb C^{\ell}$ and $y$
-    on $\mathbb C^{r}$ with
-    \begin{tnmath}
-        \[ u_{\mathcal V} = \tn{ x & y \\ \gateu & }, \qquad
-            X_2(\mathcal V) = \tn{ z & X_2 \\ & x^\dagger }, \qquad
-            X_1(\mathcal V) = \tn{ X_1 & z^\dagger \\ y^\dagger & }, \]
-    \end{tnmath}
-    where the gate and the factors in the pictures are those of $\mathcal U$.
-    Conversely, if two two-site tensors in standard form have gates and
-    half factors related in this way, they are letterwise conjugate by $z$,
-    and hence generate the same operators on every ring of two-site blocks.
-    These are the equations (SFuu) and (SFvv) of the source, with
-    the converse restricted to two-site blocks \cite{gap:mpu_standard_form_parity_gap}.
-    % Source: paper_v2.tex 624--648, equations SFuu and SFvv; factors 479--502.
+    \uses{def:mpu_source_uv,def:mpu_supplied_two_site_standard_form}
+    Let $\mathcal W$ and $\mathcal W'$ be two-site tensors in standard form whose
+    gates and half factors satisfy (\ref{eq:mpu_fundamental_sfuu}),
+    (\ref{eq:mpu_fundamental_sfvv_left}) and
+    (\ref{eq:mpu_fundamental_sfvv_right}) for unitaries $x$, $y$, $z$. Then
+    $\mathcal W'=z\,\mathcal W\,z^\dagger$ letterwise, and the two tensors
+    generate the same operators on every ring of two-site blocks.
+    % Source: paper_v2.tex 603--648, equations StandardForm, SFuu and SFvv.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_fundamental_letters,thm:mpu_source_factors_virtual_unitary_gauge,thm:mpu_source_factors_change_of_svd}
-    By Lemma~\ref{thm:mpu_fundamental_letters}, $D_1=D_2$ and
-    $\mathcal V=z\,\mathcal U\,z^\dagger$ letterwise. The factors of the
-    conjugate differ from the transported factors of $\mathcal U$ by unitaries
-    $W_1$, $W_2$ on the two rank spaces, because the canonical-form
-    normalizations $X_1^\dagger(I\otimes\rho)X_1=I$ and $X_2^\dagger X_2=I$
-    fix them up to such unitaries. Put $x=W_2^\dagger$ and $y=W_1^\dagger$;
-    contracting the second factors gives the relation for $u$. These
-    normalizations are needed: replacing $(X_1,X_2)$ by $(cX_1,c^{-1}X_2)$
-    with $|c|\ne1$ leaves the tensor and both gates unchanged, but no unitaries
-    relate the two pairs. For the converse, substitute the relations into the
-    standard form:
+    Substitute the three relations into $\mathcal W'=X_2'\,u'\,X_1'$. The factor
+    $x^\dagger\otimes y^\dagger$ of the half factors cancels $x\otimes y$ in the
+    gate, and $z$, $z^\dagger$ remain on the virtual ends:
     \begin{tnmath}
         \[ \tn{ z & X_2 & X_1 & z^\dagger \\ & x^\dagger & y^\dagger & \\ & x & y & \\ & \gateu & & }
             = \tn{ z & X_2 & X_1 & z^\dagger \\ & \gateu & & }. \]
