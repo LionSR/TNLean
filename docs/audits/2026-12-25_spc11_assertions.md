@@ -15,9 +15,9 @@ bundle the parts of one argument.
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
 | One dimension | 11 | 7 | 3 | 0 | 0 |
-| Two dimensions | 3 | 0 | 15 | 2 | 0 |
-| Discussion and examples | 6 | 3 | 12 | 0 | 1 |
-| total | 20 | 10 | 30 | 2 | 1 |
+| Two dimensions | 5 | 1 | 12 | 2 | 0 |
+| Discussion and examples | 6 | 5 | 10 | 0 | 1 |
+| total | 22 | 13 | 25 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -59,14 +59,14 @@ finite family of matrix product operators.
 
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
-| 1357–1360 | the deformation to the isometric form keeps the degeneracy | missing (s) | |
+| 1357–1360 | the deformation to the isometric form keeps the degeneracy | narrower (s) | proved for every invertible physical map and every graph, `TNLean.PEPS.finrank_regionParentGroundSpace_physicalDeform`, `TNLean.PEPS.map_ker_hamiltonian_ofPlace_deformedRegionInteraction`; the isometric form itself is not stated for PEPS |
 | 1366–1370 | injective case: unique ground state | proved | `TNLean.PEPS.finrank_regionParentGroundSpace_eq_one_of_isInjective_of_cover` |
 | 1371–1379 | block-diagonal case: ground space spanned by the blocks | missing | |
 | 1380–1389 | sum over a group: degeneracy; regular representation gives the double models | proved | `TNLean.PEPS.finrank_ker_torusLabelledDependentPlaquetteParent`, `TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian` |
 | 1389–1392 | the three isometric parent Hamiltonians commute | wrong | see below; proved for the regular representation, `TNLean.PEPS.multigraphRegularIsometric_canonicalRegionParentInteractions_commute` |
 | 1400–1412 | the Ising state at the critical temperature is injective without a gap | missing | |
-| 1414–1437, 2923–2950 | a lower bound on \(h_ih_j+h_jh_i\) gives a gap | missing (s) | |
-| 1439–1449, 2951–3033 | the bound survives deformations with \(\lambda_{\min}(Q)/\lambda_{\max}(Q)>0.967\) | missing (s) | |
+| 1414–1437, 2923–2950 | a lower bound on \(h_ih_j+h_jh_i\) gives a gap | proved | `TNLean.PEPS.torusPlaquette_gap_of_anticommutator` |
+| 1439–1449, 2951–3033 | the bound survives deformations with \(\lambda_{\min}(Q)/\lambda_{\max}(Q)>0.967\) | proved | `TNLean.PEPS.torusPlaquette_gap_deform`, `TNLean.PEPS.torusParent_deform_gap`; \(\Delta_{ij}\le1\) is needed, `spc11_gap_deformation_bound.tex` |
 | 1464–1474 | injective PEPS near the isometric form are in the phase of the product state | missing | |
 | 1476–1486 | block-diagonal PEPS near the isometric form are in the GHZ phase | missing | |
 | 1488–1510 | multiplicities can be changed within commuting Hamiltonians | wrong | see below |
@@ -88,8 +88,8 @@ finite family of matrix product operators.
 | 1699–1700 | \(O(D^4)\) sites are always enough | proved | `isNBlkInjective_shitov_of_isNormal`, with \(O(D^2)\) |
 | 1726–1772 | translation into matrices | proved | `rotatePhysical` and the entries above |
 | 1784–1791 | a gapped path gives a quasi-local transformation of the ground states | proved | `MPS/Symmetry/QuasiLocalFlow/GroundStateFlow.lean` |
-| 1793–1815 | blocking provides ancillas on which the symmetry is trivial | missing (s) | |
-| 1821–1845 | a faithful \(V\otimes\bar V\) contains every representation in its powers | missing (s) | |
+| 1793–1815 | blocking provides ancillas on which the symmetry is trivial | narrower (s) | the trivial representation in `TNLean.exists_injective_intertwiner_tensorPower_of_trace_nonneg`: finite groups, faithful action; the explicit ancilla of three isometric sites is not stated |
+| 1821–1845 | a faithful \(V\otimes\bar V\) contains every representation in its powers | narrower | `TNLean.exists_injective_intertwiner_tensorPower_of_trace_nonneg`, for finite groups; compact Lie groups, where the source cites a reference, are not covered, `spc11_faithful_power_finite_group.tex` |
 | 1847–1873 | one or two symmetry representations: equivalent definitions | missing (s) | |
 | 1875–1907 | with a fixed gauge the characters label phases | missing | |
 | 1909–1930 | with a changing representation there is one phase for each degeneracy | missing (s) | |
@@ -124,7 +124,8 @@ Smaller points:
   \(\gamma\).
 - [900–903] The upper limit \(D_1\) of the second sum has to be \(D_0+D_1\); noted in
   `spc11_spt_interpolation_upper_range.tex`.
-- [1418, 2930] \(\tilde h_i\ge1\) has to be \(\tilde h_i^2\ge\tilde h_i\).
+- [1418, 2930] \(\tilde h_i\ge1\) has to be \(\tilde h_i^2\ge\tilde h_i\); noted in
+  `spc11_gap_deformation_bound.tex`.
 - [2030–2034] An injective tensor can be symmetric under reflection of the chain with a trivial
   action on one site when \(D=1\). The assertion holds for \(D>1\).
 

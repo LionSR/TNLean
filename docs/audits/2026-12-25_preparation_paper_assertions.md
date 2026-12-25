@@ -418,7 +418,7 @@ The index of the shift exists only for infinite chains (`TNLean/QCA/SupportAlgeb
 
 - **[289]** Gathering 2q qudits takes "fewer than 2q² gates". Under the swap reading at least
   2q² swaps are needed, so the bound is off by one. This is already recorded in
-  `psc21_local_channel_phase_scope.tex`.
+  the QICLean note <https://sirui-lu.com/QICLean/paper-gaps/psc21_local_channel_phase_scope.pdf>.
 
 ### Notes marked resolved whose assertion is still narrower
 

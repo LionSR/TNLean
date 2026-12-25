@@ -2630,7 +2630,7 @@ in `MPS/Preparation/` uses it.
   (`QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`) and is
   impossible without such a bound
   (`QuantumCircuit.not_exists_uniform_portRing_depth_bound`). See
-  `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
+  the QICLean note <https://sirui-lu.com/QICLean/paper-gaps/psc21_local_channel_phase_scope.pdf>.
 
 #### `QuantumCircuit.IsAdaptiveProtocol`
 
@@ -2712,7 +2712,8 @@ equivalence of local channel protocols are QICLean's `QuantumCircuit.IsApproxCon
 `QICLean/Circuit/Model/Approximate.lean` (QICLean dependency) for a circuit geometry and used
 here at the ring `QuantumCircuit.Geometry.ring N`, with the trace norm `Matrix.traceNorm` of
 operators on the configurations. The scope of the local channel model relative to the source
-`QCcc` relation is recorded in `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
+`QCcc` relation is recorded in the QICLean note
+<https://sirui-lu.com/QICLean/paper-gaps/psc21_local_channel_phase_scope.pdf>.
 
 ### Lieb–Robinson propagation on finite graphs
 
@@ -4945,7 +4946,7 @@ Chapter 33 of the TNLean blueprint.
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; see `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and, together with original-ring `< 2q²` blocked-gate compilation in `QICLean/Circuit/Compile/BlockedGateCompile.lean` and direct physical-port-ring unblocking in depth `≤ q(q-1) < q²` (`q ≥ 1`, 1-block), `≤ q²+q < 2q²` (`q ≥ 2`, 2-block; depth `≤ 1 < 2` for `q = 1` unitary layers), and `≤ max(q(q-1), (q²+q)T)` (`< 2q²T` for `q ≥ 2, T ≥ 1`) for `B`-bounded protocols with `B ≤ d^q`, plus matching `≥ 2q²` sequential swap-count lower bounds in `QICLean/Circuit/Compile/UnblockPort{Perm,Gate,,LowerBound}.lean`, `docs/paper-gaps/psc21_local_channel_phase_scope.tex`. |
+| `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; see `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and, together with original-ring `< 2q²` blocked-gate compilation in `QICLean/Circuit/Compile/BlockedGateCompile.lean` and direct physical-port-ring unblocking in depth `≤ q(q-1) < q²` (`q ≥ 1`, 1-block), `≤ q²+q < 2q²` (`q ≥ 2`, 2-block; depth `≤ 1 < 2` for `q = 1` unitary layers), and `≤ max(q(q-1), (q²+q)T)` (`< 2q²T` for `q ≥ 2, T ≥ 1`) for `B`-bounded protocols with `B ≤ d^q`, plus matching `≥ 2q²` sequential swap-count lower bounds in `QICLean/Circuit/Compile/UnblockPort{Perm,Gate,,LowerBound}.lean`, the QICLean note <https://sirui-lu.com/QICLean/paper-gaps/psc21_local_channel_phase_scope.pdf>. |
 | `ManyBody.cutRank`, `QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`, `QuantumCircuit.not_exists_uniform_portRing_depth_bound` (QICLean) | Bipartite cut Schmidt rank, environment rigidity, 1-block `QCcc` port-ring compilation of uniformly `B`-bounded protocols (`B ≤ d^k`), and quantitative separation between unbounded enlarged-site protocols and fixed-physical-port circuits | arXiv:2103.13367; see `docs/paper-gaps/psc21_physical_port_simulation_scope.tex`. |
 
 ## Fermionic $\mathbb{Z}_2$-graded matrix product states

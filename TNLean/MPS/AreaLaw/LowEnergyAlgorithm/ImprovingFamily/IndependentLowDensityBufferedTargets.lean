@@ -122,9 +122,9 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
   intro k A Cross Y K B
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
     hE0, hE04, hnorm, hpos, -, hres⟩ :=
-    exists_five_region_independent_truncation_residual L q a b ell t
-      (by omega) hell ht (hab.trans (Nat.le_succ b))
-      (hbL.trans (Nat.sub_le L 1)) Φ h0 h1
+    exists_five_region_independent_truncation_residual L q (a + 1) (a + 2 * ell) (b + 1)
+      (b + 2 * ell) ell t (by omega) hell ht (by omega) (by omega) (by omega) (by omega)
+      (by omega) (by omega) Φ h0 h1
   refine ⟨e, E0, x, z, (hpos ∅).isHermitian, (hpos K).isHermitian,
     hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
     hE0, hE04, hnorm, ?_⟩
