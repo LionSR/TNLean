@@ -8,6 +8,8 @@ module
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAncillaHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoDisorderRemoval
 import QICLean.ManyBody.Sites.PairSwap
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # Excited-spectrum operator analysis for `2 × 2` regular PEPS renormalization
@@ -281,78 +283,49 @@ private theorem ker_kronecker_tensorSum_of_ker_singleton {C Anc : Type*} [Fintyp
       (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) +
         Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc)).ker =
       Submodule.map (physicalStateProductRight Ω) (Matrix.toEuclideanLin Hc).ker := by
-  have hHc1 := hHc.kronecker (Matrix.PosSemidef.one (n := Anc) (R := ℂ))
-  have h1Ha := (Matrix.PosSemidef.one (n := C) (R := ℂ)).kronecker hHanc
-  have hHancΩ : Hanc *ᵥ Ω.ofLp = 0 := by
-    have hmem : Ω ∈ (Matrix.toEuclideanLin Hanc).ker := by
-      rw [hkerA]; exact Submodule.mem_span_singleton_self Ω
-    exact congrArg WithLp.ofLp hmem
+  have hHancΩ : Hanc *ᵥ Ω.ofLp = 0 :=
+    congrArg WithLp.ofLp (LinearMap.mem_ker.mp (hkerA ▸ Submodule.mem_span_singleton_self Ω))
+  have hact (φ : EuclideanSpace ℂ C) :
+      (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) +
+        Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc) *ᵥ (physicalStateProduct φ Ω).ofLp =
+      fun p ↦ (Hc *ᵥ φ.ofLp) p.1 * Ω.ofLp p.2 := by
+    rw [Matrix.add_mulVec]
+    refine (congrArg₂ (· + ·) (Matrix.kronecker_mulVec_mul Hc 1 φ.ofLp Ω.ofLp)
+      (Matrix.kronecker_mulVec_mul 1 Hanc φ.ofLp Ω.ofLp)).trans ?_
+    funext p
+    simp [hHancΩ]
   ext ψ; simp only [LinearMap.mem_ker, Submodule.mem_map]
   constructor
   · intro h0
-    have hsum0 : Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ ψ.ofLp +
-        Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ ψ.ofLp = 0 := by
-      rw [← Matrix.add_mulVec]; exact congrArg WithLp.ofLp h0
-    have hq0 : star ψ.ofLp ⬝ᵥ (Matrix.kroneckerMap (· * ·) Hc 1 *ᵥ ψ.ofLp) +
-        star ψ.ofLp ⬝ᵥ (Matrix.kroneckerMap (· * ·) 1 Hanc *ᵥ ψ.ofLp) = 0 := by
-      rw [← dotProduct_add, hsum0, dotProduct_zero]
-    obtain ⟨hq1, hq2⟩ := (add_eq_zero_iff_of_nonneg (hHc1.dotProduct_mulVec_nonneg ψ.ofLp)
-      (h1Ha.dotProduct_mulVec_nonneg ψ.ofLp)).mp hq0
-    have hA0 : Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ ψ.ofLp = 0 :=
-      hHc1.dotProduct_mulVec_zero_iff.mp hq1
-    have hB0 : Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ ψ.ofLp = 0 :=
-      h1Ha.dotProduct_mulVec_zero_iff.mp hq2
-    have hslice (c : C) : ∃ z : ℂ, ∀ r : Anc, ψ.ofLp (c, r) = z * Ω.ofLp r := by
+    have hHc1 := hHc.kronecker (Matrix.PosSemidef.one (n := Anc) (R := ℂ))
+    have h1Ha := (Matrix.PosSemidef.one (n := C) (R := ℂ)).kronecker hHanc
+    have h0' := congrArg (star ψ.ofLp ⬝ᵥ ·) (congrArg WithLp.ofLp h0)
+    simp only [Matrix.toLpLin_apply, Matrix.add_mulVec, dotProduct_add, WithLp.ofLp_zero,
+      dotProduct_zero] at h0'
+    have hB0 := h1Ha.dotProduct_mulVec_zero_iff.mp ((add_eq_zero_iff_of_nonneg
+      (hHc1.dotProduct_mulVec_nonneg ψ.ofLp) (h1Ha.dotProduct_mulVec_nonneg ψ.ofLp)).mp h0').2
+    -- Every slice of `ψ` lies in the kernel of `Hanc`, so `ψ` is a product with `Ω`.
+    have hslice (c : C) : ∃ z : ℂ, ∀ r : Anc, z * Ω.ofLp r = ψ.ofLp (c, r) := by
       have hmem : WithLp.toLp 2 (fun r ↦ ψ.ofLp (c, r)) ∈ (Matrix.toEuclideanLin Hanc).ker := by
         rw [LinearMap.mem_ker]; apply WithLp.ofLp_injective 2; funext r
         simpa [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
           Matrix.one_apply, ite_mul, one_mul, zero_mul] using congrFun hB0 (c, r)
       rw [hkerA, Submodule.mem_span_singleton] at hmem
-      obtain ⟨z, hz⟩ := hmem
-      exact ⟨z, fun r ↦ by
-        simpa [smul_eq_mul] using (congrFun (congrArg WithLp.ofLp hz) r).symm⟩
+      exact hmem.imp fun z hz r ↦ congrFun (congrArg WithLp.ofLp hz) r
     choose φ hφ using hslice
-    refine ⟨WithLp.toLp 2 φ, ?_, WithLp.ofLp_injective 2 <| funext fun ⟨c, r⟩ ↦ (hφ c r).symm⟩
-    apply WithLp.ofLp_injective 2; funext c
-    obtain ⟨r₀, hr₀⟩ : ∃ r₀ : Anc, Ω.ofLp r₀ ≠ 0 := by
-      by_contra hall; push Not at hall
-      have : Ω = 0 := WithLp.ofLp_injective 2 (funext hall); simp [this] at hΩ
-    have hcr := congrFun hA0 (c, r₀)
-    have hmul : (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ ψ.ofLp) (c, r₀) =
-        (Hc *ᵥ φ) c * Ω.ofLp r₀ := by
-      simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-        Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, hφ, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun c' _ ↦ ?_
-      rw [Fintype.sum_eq_single r₀ (fun r hr ↦ by simp [Ne.symm hr])]
-      simp only [↓reduceIte]; ring
-    rw [hmul] at hcr; exact (mul_eq_zero.mp hcr).resolve_right hr₀
-  · rintro ⟨φ, hφ, rfl⟩; apply WithLp.ofLp_injective 2
-    change (Matrix.kroneckerMap (· * ·) Hc 1 + Matrix.kroneckerMap (· * ·) 1 Hanc) *ᵥ
-      (physicalStateProduct φ Ω).ofLp = 0
-    rw [Matrix.add_mulVec]; funext ⟨c, r⟩
-    have h1 : (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ
-        (physicalStateProduct φ Ω).ofLp) (c, r) = 0 := by
-      have hsum : (Matrix.kroneckerMap (· * ·) Hc (1 : Matrix Anc Anc ℂ) *ᵥ
-          (physicalStateProduct φ Ω).ofLp) (c, r) = (Hc *ᵥ φ.ofLp) c * Ω.ofLp r := by
-        simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-          Matrix.one_apply, physicalStateProduct, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
-          Finset.sum_mul]
-        refine Finset.sum_congr rfl fun c' _ ↦ ?_
-        rw [Fintype.sum_eq_single r (fun r' hr' ↦ by simp [Ne.symm hr'])]
-        simp only [↓reduceIte]; ring
-      have hφ' : Hc *ᵥ φ.ofLp = 0 := congrArg WithLp.ofLp hφ
-      rw [hsum, hφ']; simp
-    have h2 : (Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ
-        (physicalStateProduct φ Ω).ofLp) (c, r) = 0 := by
-      have hsum : (Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ
-          (physicalStateProduct φ Ω).ofLp) (c, r) = φ.ofLp c * (Hanc *ᵥ Ω.ofLp) r := by
-        simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-          Matrix.one_apply, physicalStateProduct, ite_mul, one_mul, zero_mul]
-        rw [Fintype.sum_eq_single c (fun c' hc' ↦ by simp [Ne.symm hc'])]
-        simp only [↓reduceIte, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun _ _ ↦ by ring
-      rw [hsum, hHancΩ]; simp
-    rw [Pi.add_apply, h1, h2, add_zero]; rfl
+    have hψ : physicalStateProduct (WithLp.toLp 2 φ) Ω = ψ :=
+      WithLp.ofLp_injective 2 <| funext fun p ↦ hφ p.1 p.2
+    obtain ⟨r, hr⟩ : ∃ r, Ω.ofLp r ≠ 0 := by
+      by_contra! hall
+      simp [show Ω = 0 from WithLp.ofLp_injective 2 (funext hall)] at hΩ
+    refine ⟨WithLp.toLp 2 φ, WithLp.ofLp_injective 2 <| funext fun c ↦ ?_, hψ⟩
+    rw [← hψ] at h0
+    exact (mul_eq_zero.mp (congrFun ((hact _).symm.trans (congrArg WithLp.ofLp h0)) (c, r))
+      ).resolve_right hr
+  · rintro ⟨φ, hφ, rfl⟩
+    refine WithLp.ofLp_injective 2 ((hact φ).trans <| funext fun p ↦ ?_)
+    rw [show Hc *ᵥ φ.ofLp = 0 from congrArg WithLp.ofLp hφ]
+    exact zero_mul _
 
 /-- **Parametric excited-spectrum conjugation (`width, height ≥ 2`):** for any PSD ancilla
 Hamiltonian `H_anc(ι)` with unique ground state `Ω_anc(ι)` (covering both `H_anc^{loc}` and
@@ -526,39 +499,19 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum
     | inr i =>
       have hp := isStarProjection_twoByTwoLocalAncillaInteraction_term
         (width := width) (height := height) ι i
-      have hi : ((twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i
-          ).PosSemidef := by
-        have hmul : (twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i =
-            ((twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i)ᴴ *
-            (twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i := by
-          rw [show ((twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).term i
-              )ᴴ = _ from hp.isSelfAdjoint, hp.isIdempotentElem]
-        rw [hmul]; exact Matrix.posSemidef_conjTranspose_mul_self _
+      have hi := Matrix.nonneg_iff_posSemidef.mp hp.nonneg
       exact (Matrix.PosSemidef.one.kronecker hi).conjTranspose_mul_mul_same M
   have hff : Φren.IsFrustrationFree := by
     refine ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot hterm_psd ?_
-    have hfin : 0 < Module.finrank ℂ (Matrix.toEuclideanLin Hren).ker := by
-      rw [hHren_eq, hkerGf]
-      obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hfin_eq, _⟩ :=
-        exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
-          (width := width) (height := height) a ha a₀ ha₀ Pc hPc
-      rw [hfin_eq]
-      have : Nonempty (CommutingPairConjugacyClass G) :=
-        ⟨⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩⟩
-      exact Nat.card_pos
-    have hne : (Matrix.toEuclideanLin Hren).ker ≠ ⊥ := fun hbot ↦ by
-      rw [hbot, finrank_bot] at hfin; exact lt_irrefl 0 hfin
-    obtain ⟨ψ, hψ, hψne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-    have hψ' : Hren *ᵥ ψ.ofLp = 0 := congrArg WithLp.ofLp hψ
-    rw [Submodule.ne_bot_iff]
-    refine ⟨ψ, ManyBody.Interaction.mem_zeroSpace_iff.mpr fun j ↦ ?_, hψne⟩
-    have hsum0 : ∑ k : TV ⊕ (TV ⊕ TB), star ψ.ofLp ⬝ᵥ (Φren.term k *ᵥ ψ.ofLp) = 0 := by
-      rw [← dotProduct_sum, ← Matrix.sum_mulVec]
-      change star ψ.ofLp ⬝ᵥ (Hren *ᵥ ψ.ofLp) = 0
-      rw [hψ', dotProduct_zero]
-    have hj0 := (Finset.sum_eq_zero_iff_of_nonneg fun k _ ↦
-      (hterm_psd k).dotProduct_mulVec_nonneg ψ.ofLp).mp hsum0 j (Finset.mem_univ j)
-    exact (hterm_psd j).dotProduct_mulVec_zero_iff.mp hj0
+    rw [ManyBody.Interaction.zeroSpace_eq_groundSpace hterm_psd, ManyBody.groundSpace_zero]
+    change (Matrix.toEuclideanLin Hren).ker ≠ ⊥
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hfin_eq, _⟩ :=
+      exists_regularTwoByTwoDisorderedToFixedPoint_groundSector
+        (width := width) (height := height) a ha a₀ ha₀ Pc hPc
+    have : Nonempty (CommutingPairConjugacyClass G) :=
+      ⟨⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩⟩
+    rw [hHren_eq, hkerGf]
+    exact Submodule.one_le_finrank_iff.mp (hfin_eq ▸ Nat.card_pos)
   refine ⟨ι, Uloc, hM, twoByTwoReblockedParentHamiltonian_conj Uloc Pc ι,
     card_twoByTwoReblockedParentSupport_le_sixteen, ?_, hff, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · change Hren.PosSemidef; rw [hHren_eq]; exact hpsd

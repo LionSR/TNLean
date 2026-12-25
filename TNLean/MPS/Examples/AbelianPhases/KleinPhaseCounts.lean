@@ -146,21 +146,10 @@ private theorem klein_card_proper_subgroups :
     Nat.card (Subgroup.zpowers ka) ≤ 2 ∧
     Nat.card (Subgroup.zpowers kb) ≤ 2 ∧
     Nat.card (Subgroup.zpowers kc) ≤ 2 := by
-  have hzp : ∀ u : Multiplicative (ZMod 2 × ZMod 2), u ^ 2 = 1 → u ≠ 1 →
-      Nat.card (Subgroup.zpowers u) ≤ 2 := fun u hu2 hu1 ↦ by
-    have hinj : Function.Injective
-        (fun x : Subgroup.zpowers u ↦ if (x : _) = 1 then (0 : Fin 2) else 1) := by
-      rintro ⟨x, hx⟩ ⟨y, hy⟩ h
-      apply Subtype.ext
-      rcases (klein_mem_zpowers_iff u x hu2).mp hx with hx1 | hxu <;>
-        rcases (klein_mem_zpowers_iff u y hu2).mp hy with hy1 | hyu
-      · exact hx1.trans hy1.symm
-      · simp [hx1, hyu, hu1] at h
-      · simp [hxu, hy1, hu1] at h
-      · exact hxu.trans hyu.symm
-    simpa using Nat.card_le_card_of_injective _ hinj
-  refine ⟨by simp, hzp ka (by decide) (by decide), hzp kb (by decide) (by decide),
-    hzp kc (by decide) (by decide)⟩
+  have hzp (u : Multiplicative (ZMod 2 × ZMod 2)) (hu : u ^ 2 = 1) :
+      Nat.card (Subgroup.zpowers u) ≤ 2 :=
+    (Nat.card_zpowers u).trans_le (orderOf_le_of_pow_eq_one two_pos hu)
+  exact ⟨by simp, hzp ka (by decide), hzp kb (by decide), hzp kc (by decide)⟩
 
 /-- **Complete 8-row phase count for `ℤ₂ × ℤ₂`:** for every triple
 `(p, q, r) : ZMod 2 × ZMod 2 × ZMod 2` in the table of GLM23 §6.1.2, the phase count is
@@ -203,50 +192,6 @@ theorem natCard_abelianMPOPhase_kleinCocycleFamily (p q r : ZMod 2) :
     constructor
     · rintro ⟨rfl, rfl, h⟩; exact ⟨rfl, rfl, by simpa using h⟩
     · rintro ⟨rfl, rfl, rfl⟩; exact ⟨rfl, rfl, by decide⟩
-  have hfinH2 : ∀ i : Fin 5,
-      Finite (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i) ℂˣ)) := fun i ↦ by
-    have hcard : ∀ H : Subgroup K4,
-        Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction H ℂˣ)) ≠ 0 →
-        Finite (groupCohomology.H2 (Rep.ofMulDistribMulAction H ℂˣ)) := fun _ hne ↦
-      Nat.finite_of_card_ne_zero hne
-    rcases fin5_cases i with rfl | rfl | rfl | rfl | rfl
-    · exact @Finite.of_subsingleton _ (subsingleton_H2_of_card_le_two klein_card_proper_subgroups.1)
-    · exact @Finite.of_subsingleton _
-        (subsingleton_H2_of_card_le_two klein_card_proper_subgroups.2.1)
-    · exact @Finite.of_subsingleton _
-        (subsingleton_H2_of_card_le_two klein_card_proper_subgroups.2.2.1)
-    · exact @Finite.of_subsingleton _
-        (subsingleton_H2_of_card_le_two klein_card_proper_subgroups.2.2.2)
-    · exact hcard (kleinSub 4) (by
-        rw [kleinSub, Nat.card_congr (h2EquivOfMulEquiv Subgroup.topEquiv), natCard_H2_klein]
-        norm_num)
-  let eSub : Fin 5 ≃ Subgroup K4 := Equiv.ofBijective kleinSub kleinSub_bijective
-  let eIdx : { i : Fin 5 // adm (kleinSub i) } ≃ { H : Subgroup K4 // adm H } :=
-    { toFun := fun i ↦ ⟨eSub i.val, i.property⟩
-      invFun := fun H ↦ ⟨eSub.symm H.val, by
-        rw [show kleinSub (eSub.symm H.val) = H.val from eSub.apply_symm_apply H.val];
-          exact H.property⟩
-      left_inv := fun i ↦ Subtype.ext (eSub.symm_apply_apply i.val)
-      right_inv := fun H ↦ Subtype.ext (eSub.apply_symm_apply H.val) }
-  let ePhase : (Σ i : { i : Fin 5 // adm (kleinSub i) },
-      groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.val) ℂˣ)) ≃
-      AbelianMPOPhase K4 (kleinCocycleFamily p q r) :=
-    Equiv.sigmaCongrLeft (β := fun H : { H : Subgroup K4 // adm H } ↦
-      groupCohomology.H2 (Rep.ofMulDistribMulAction H.val ℂˣ)) eIdx
-  have hF : ∀ i : { i : Fin 5 // adm (kleinSub i) },
-      Finite (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.val) ℂˣ)) :=
-    fun i ↦ hfinH2 i.val
-  rw [← Nat.card_congr ePhase, Nat.card_sigma]
-  have hsum : (∑ i : { i : Fin 5 // adm (kleinSub i) },
-      Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.val) ℂˣ))) =
-      ∑ i : Fin 5, if adm (kleinSub i) then
-        Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i) ℂˣ)) else 0 := by
-    rw [← Finset.sum_filter]
-    refine Finset.sum_bij (fun i _ ↦ i.val) (fun i _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      i.property⟩)
-      (fun _ _ _ _ h ↦ Subtype.ext h) (fun i hi ↦ ⟨⟨i, (Finset.mem_filter.mp hi).2⟩,
-        Finset.mem_univ _, rfl⟩) (fun _ _ ↦ rfl)
-  rw [hsum, Fin.sum_univ_five]
   have hc0 : Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub 0) ℂˣ)) = 1 :=
     natCard_H2_eq_one_of_card_le_two klein_card_proper_subgroups.1
   have hc1 : Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub 1) ℂˣ)) = 1 :=
@@ -257,6 +202,21 @@ theorem natCard_abelianMPOPhase_kleinCocycleFamily (p q r : ZMod 2) :
     natCard_H2_eq_one_of_card_le_two klein_card_proper_subgroups.2.2.2
   have hc4 : Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub 4) ℂˣ)) = 2 := by
     rw [kleinSub, Nat.card_congr (h2EquivOfMulEquiv Subgroup.topEquiv), natCard_H2_klein]
+  have hfin (i : { i : Fin 5 // adm (kleinSub i) }) :
+      Finite (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.val) ℂˣ)) := by
+    refine Nat.finite_of_card_ne_zero ?_
+    obtain ⟨i, -⟩ := i
+    rcases fin5_cases i with rfl | rfl | rfl | rfl | rfl <;> simp [hc0, hc1, hc2, hc3, hc4]
+  let ePhase : (Σ i : { i : Fin 5 // adm (kleinSub i) },
+      groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.val) ℂˣ)) ≃
+      AbelianMPOPhase K4 (kleinCocycleFamily p q r) :=
+    Equiv.sigmaCongrLeft (β := fun H : { H : Subgroup K4 // adm H } ↦
+      groupCohomology.H2 (Rep.ofMulDistribMulAction H.val ℂˣ))
+      ((Equiv.ofBijective kleinSub kleinSub_bijective).subtypeEquiv fun _ ↦ Iff.rfl)
+  rw [← Nat.card_congr ePhase, Nat.card_sigma,
+    ← Finset.sum_subtype (Finset.univ.filter fun i ↦ adm (kleinSub i)) (by simp)
+      fun i ↦ Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i) ℂˣ)),
+    Finset.sum_filter, Fin.sum_univ_five]
   simp only [hc0, hc1, hc2, hc3, hc4, hadm0, ↓reduceIte, hadm1, hadm2, hadm3, hadm4]
 
 /-- **Trivial `ℤ₂ × ℤ₂` row `(0, 0, 0)`:** `6` phases (`4` symmetry-breaking phases for proper

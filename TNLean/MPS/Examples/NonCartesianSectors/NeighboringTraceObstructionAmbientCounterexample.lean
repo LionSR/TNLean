@@ -213,15 +213,13 @@ private theorem mpo_eq_of_gaugeEquiv {d D : ℕ} {K L : MPOTensor d D}
 tensor. -/
 private theorem firstAbsorbedSector_eq
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0) :
-    (sectors mu B hmu).commonWeightAbsorbedBasis
-      (sectors_weight_copy_independent mu B hmu) 0 = mu • B :=
+    (sectors mu B hmu).commonWeightAbsorbedBasis 0 = mu • B :=
   rfl
 
 /-- The second common-weight-absorbed BNT sector is the terminal block. -/
 private theorem secondAbsorbedSector_eq
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0) :
-    (sectors mu B hmu).commonWeightAbsorbedBasis
-      (sectors_weight_copy_independent mu B hmu) (Fin.succ 0) = terminalBlock := by
+    (sectors mu B hmu).commonWeightAbsorbedBasis (Fin.succ 0) = terminalBlock := by
   change (fun i ↦ (1 : ℂ) • terminalBlock i) = terminalBlock
   simp
 
@@ -394,13 +392,11 @@ theorem mpo_ambient_eq_sum_physicalSector
     (ambient_sameMPV₂Pos_sectors_toTensor mu B hmu)
     (sectors_weight_copy_independent mu B hmu) hN]
   have hFirst :
-      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis
-        (sectors_weight_copy_independent mu B hmu) 0) N =
+      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis 0) N =
         mpo embeddedObstruction N :=
     (mpo_eq_of_gaugeEquiv (by rw [firstAbsorbedSector_eq]; exact hGauge) N).symm
   have hSecond :
-      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis
-        (sectors_weight_copy_independent mu B hmu) (Fin.succ 0)) N =
+      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis (Fin.succ 0)) N =
         mpo terminalBlock N := by
     apply mpo_eq_of_gaugeEquiv (N := N)
     rw [secondAbsorbedSector_eq]
@@ -408,8 +404,7 @@ theorem mpo_ambient_eq_sum_physicalSector
   rw [Fin.sum_univ_two, Fin.sum_univ_two]
   have hCopiesZero : (sectors mu B hmu).copies 0 = 1 := rfl
   have hSecond' :
-      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis
-        (sectors_weight_copy_independent mu B hmu) (1 : Fin 2)) N =
+      mpo ((sectors mu B hmu).commonWeightAbsorbedBasis (1 : Fin 2)) N =
         mpo terminalBlock N := by
     simpa using hSecond
   rw [hCopiesZero]
@@ -683,13 +678,11 @@ theorem firstCommonWeightAbsorbed_not_exists_neighboringTraceFactorization
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0)
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
     ¬ ∃ F : PhysicalSectorFactorization
-        ((sectors mu B hmu).commonWeightAbsorbedBasis
-          (sectors_weight_copy_independent mu B hmu) 0),
+        ((sectors mu B hmu).commonWeightAbsorbedBasis 0),
       Nonempty F.NeighboringTraceFactorization := by
   intro hAbsorbed
   have hGaugeAbsorbed : MPTensor.GaugeEquiv embeddedObstruction
-      ((sectors mu B hmu).commonWeightAbsorbedBasis
-        (sectors_weight_copy_independent mu B hmu) 0) := by
+      ((sectors mu B hmu).commonWeightAbsorbedBasis 0) := by
     rw [firstAbsorbedSector_eq]
     exact hGauge
   exact CPSVBlockingChannelCounterexample.embedded_not_exists_neighboringTraceFactorization
@@ -823,7 +816,7 @@ theorem printed_theorem49_ii_to_iv_is_false :
         obstructionPhysicalSupport + terminalPhysicalSupport = 1 ∧
         physTraceTransfer K * physTraceTransfer K = physTraceTransfer K) ∧
       ¬ ∃ F : PhysicalSectorFactorization
-          (S.commonWeightAbsorbedBasis (sectors_weight_copy_independent mu B hmu) 0),
+          (S.commonWeightAbsorbedBasis 0),
         Nonempty F.NeighboringTraceFactorization := by
   obtain ⟨mu, B, hmu, hmuNormPos, hmuNorm, hBInj, hBLeft, hBNormal,
     hGauge, hStanding⟩ := exists_ambient_simpleBiCF_neighboringTraceObstruction
