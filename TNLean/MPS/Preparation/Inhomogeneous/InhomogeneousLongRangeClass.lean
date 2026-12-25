@@ -489,15 +489,7 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
         _ ≤ ((D : ℝ) ^ 4 / c₀) * (M * Real.sqrt δ) :=
             mul_le_mul_of_nonneg_left
               (hδs.trans (le_mul_of_one_le_left (Real.sqrt_nonneg _) hM1)) (by positivity)
-    have hcomb := one_sub_norm_div_le_of_norm_sub_le
-      (div_nonneg (norm_nonneg v) (Real.sqrt_nonneg S)) hS_err ht_err
-    have hratio : ‖⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ)‖ / (‖v‖ / Real.sqrt S) =
-        ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ := by
-      rw [inner_smul_right, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.sqrt_pos.mpr hS_pos),
-        div_div_div_cancel_right₀ (Real.sqrt_pos.mpr hS_pos).ne', div_eq_inv_mul]
-    rw [hratio] at hcomb
-    refine hcomb.trans ?_
+    refine (one_sub_norm_inner_normalized_le Ω v (Real.sqrt_pos.mpr hS_pos) hS_err ht_err).trans ?_
     have hnn : 0 ≤ M * Real.sqrt δ := by positivity
     dsimp [C]
     linarith only [hnn]

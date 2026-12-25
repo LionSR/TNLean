@@ -67,22 +67,21 @@ Let $G$ have two vertices and no edge, with physical dimension one and
     \label{eq:peps_gaugeConsistency_connectivity_gap_witness}
 \end{align}
 Both families are injective, both states equal $6$, and there is no edge to
-carry a gauge, so $A$ and $B$ are not gauge equivalent. The gauge-consistency
-statement without connectivity is therefore false.%
-\footnote{\leanid{TNLean.PEPS.GaugeConsistencyConnectivityCounterexample.gaugeConsistencyStatement_false}.}
+carry a gauge, so $A$ and $B$ are not gauge equivalent. The theorem without
+connectivity is therefore false.%
+\footnote{\leanid{TNLean.PEPS.GaugeConsistencyConnectivityCounterexample.fundamentalTheoremPEPS_false_without_connectivity}.}
 
 \section{The corrected theorem}
 
 Let $G$ be connected. An injective PEPS has a nonzero state coefficient: split
-the state at one vertex against its complement; the complement family is
-linearly independent, hence has no zero member, and injectivity at the vertex
-gives a nonzero coefficient. Comparing the two states then gives
+the state at a region that is injective and has an injective complement; the
+complement family is linearly independent, hence has no zero member, and
+injectivity of the region gives a nonzero coefficient. Comparing the two states then gives
 $\prod_{v\in V}\lambda_v=1$, and a spanning tree solves
 (\ref{eq:peps_gaugeConsistency_connectivity_gap_incidence_equations}). Folding the $s_e$ into the edge gauges gives
-one global gauge family with $B=X\cdot A$.\footnote{\leanid{TNLean.PEPS.gaugeConsistency}
-    and \leanid{TNLean.PEPS.fundamentalTheorem_PEPS}, using
-    \leanid{TNLean.PEPS.exists_stateCoeff_ne_zero},
-    \leanid{TNLean.PEPS.prod_perVertexScalar_eq_one} and
+one global gauge family with $B=X\cdot A$.\footnote{\leanid{TNLean.PEPS.fundamentalTheorem_PEPS}, using
+    \leanid{TNLean.PEPS.exists_stateCoeff_ne_zero_of_regionInjective},
+    \leanid{TNLean.PEPS.prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero} and
     \leanid{TNLean.PEPS.exists_edgeScalars_of_connected}.}
 The added hypothesis is that $G$ is connected. A PEPS on a disconnected graph is
 a product of independent states.

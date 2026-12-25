@@ -10,7 +10,7 @@ public import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensorCoordinates
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
 public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
 import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
