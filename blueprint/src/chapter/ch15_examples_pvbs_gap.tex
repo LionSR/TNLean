@@ -9,7 +9,8 @@ ring from below; it is attained on finite rings at phase
 resonance and asymptotically for every phase~\cite{gap:bn12_pvbs_periodic_gap}.
 
 \begin{tntensors}
-    \tndeclare{A}{mps, gray}
+    \tndeclare{A,M}{mps, gray}
+    \tndeclare{X}{matrix, orange}
     \tndeclare{\psi,W,f,\Psi,\Psi^{\mathrm L}}{state, gray}
     \tndeclare{V,g}{state, blue}
     \tndeclare{s,t}{state, orange}                              % two or three particles side by side
@@ -1034,11 +1035,12 @@ ones~\cite{gap:bn12_pvbs_periodic_gap}.
     If moreover $q_i\neq0$ for all $i$, then $M_0^2\neq0$, $M_aM_b\neq0$ for
     $a\neq b$, the two-site projection $h_{\vec q,\eta}$ is the parent
     interaction of $M$ on two sites, and for every $N$
-    \begin{align}
-        \ker H^{\mathrm{open}}_{\vec q,\eta,N}
-         & =\bigl\{\sigma\mapsto\tr(M_{\sigma_0}\cdots M_{\sigma_{N-1}}X)
-        : X\in M_{2^n}(\C)\bigr\}. \label{eq:pvbs_multi_open_mps}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \ker H^{\mathrm{open}}_{\vec q,\eta,N}
+            =\Bigl\{\,\tn[trace]{ M & M & \cdots & M & X } : X\in M_{2^n}(\C)\Bigr\}. \label{eq:pvbs_multi_open_mps}
+        \end{equation}
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:pvbs_multi_open_ground_space,lem:pvbs_multi_local_and_conservation,lem:parent_projection_of_kernel,thm:open_parent_hamiltonian_full_window}
@@ -1398,9 +1400,16 @@ each sector.
     \leanok
     \uses{def:pvbs_multi_open_ground_states}
     Let $q_i\neq0$ for all $i$ and let $\eta$ be admissible. For an observable
-    $A$ on $L$ consecutive sites write $\langle A\rangle_{x,y}^S$ for its
-    expectation value in $\Psi_{x+L+y}(S)$ when it is placed with $x$ sites to its
-    left and $y$ sites to its right, and let
+    $A$ on $L$ consecutive sites with $x$ sites to its left and $y$ sites to its right put
+    \begin{tnmath}
+        \[ \langle A\rangle^S_{x,y}=\frac{1}{\|\Psi_{x+L+y}(S)\|^2}\;
+        \tn{ \bar\Psi : wide=9 & & & & & & & & \\
+            | & \cdots & | & A : gate, orange, wide=3 & & & | & \cdots & | \\
+            \Psi : wide=9 & & & & & & & & \\
+            x : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (4,1)..(6,1) \\
+            y : brace, below \on (7,1)..(9,1) }\,. \]
+    \end{tnmath}
+    Let
     $S_L=\{i\in S:|q_i|<1\}$ and $S_R=\{i\in S:|q_i|>1\}$. Then
     \begin{align}
         \lim_{x,y\to\infty}\langle A\rangle_{x,y}^S

@@ -5,6 +5,7 @@
     \tndeclare{A_u,A_v}{block, gray}
     \tndeclare{x}{block, yellow}
     \tndeclare{\bullet}{dot}
+    \tndeclare{W^\dagger OW}{gate, orange}
     \tndefine{\link}{ \bullet : up, down, right, left=none & \bullet : up, down, left, right=none }   % \sum_k|kk><kk|
 \end{tntensors}
 
@@ -234,7 +235,14 @@
     for which $W^\dagger CW=[\omega_e,\omega_f]=0$. So the $h_e$ commute. For the ball $B$ of radius
     $r+\ell$, every edge that meets the ball of radius $r$ is in $F$, so $W^\dagger OW$ acts on the edges
     in $F$. Since the product of all Bell projections has rank one,
-    $\omega_FW^\dagger OW\omega_F=z\omega_F$ for some $z$. Apply the statement above to
+    $\omega_FW^\dagger OW\omega_F=z\omega_F$ for some $z$; on a line, with $O$ on two vertices,
+    \begin{tnmath}
+        \[ \tn{ \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & \\
+            | & W^\dagger OW : wide=4 & & & & | \\
+            \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & }
+        \;\propto\; \tn{ \cup & & \cup & & \cup & \\ \cap & & \cap & & \cap & }. \]
+    \end{tnmath}
+    Apply the statement above to
     $C=POP-zP$. For the set of all edges, $\tr P=\tr\omega_F=1$.
 \end{proof}
 
