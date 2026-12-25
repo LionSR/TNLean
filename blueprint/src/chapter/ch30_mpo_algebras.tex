@@ -238,8 +238,10 @@ normal tensors this is Corollary~\ref{cor:asym_fusion_tensors_group}.
     \lean{MPOTensor.IsMPOSymmetricFamily.exists_nat_actionTensors}
     \leanok
     \uses{def:mpoalg_action_tensors,thm:mpo_symmetric_nimrep,cor:asym_fusion_action_multiplicity}
-    Under the hypotheses of Theorem~\ref{thm:mpo_symmetric_nimrep}, every
-    pair $(a,x)$ admits a family of action tensors as in
+    Let $(A_x)$ be normal tensors of positive bond dimension whose periodic
+    vectors are linearly independent at some length, symmetric under
+    $(T_a)$ with coefficients $M_{a,x}^y$. Then the $M_{a,x}^y$ are
+    nonnegative integers, and every pair $(a,x)$ admits a family of action tensors as in
     \cite[Section~3]{GarreRubio2023MPOSym}, reducing $T_a\cdot A_x$ onto the
     blocks $A_y$ with multiplicities $M_{a,x}^y$.
     % Source anchor: arXiv:2203.12563, lines 459--460 and 1065--1091.
@@ -248,7 +250,10 @@ normal tensors this is Corollary~\ref{cor:asym_fusion_tensors_group}.
 \begin{proof}
     \leanok
     \uses{def:mpoalg_action_tensors,thm:mpo_symmetric_nimrep,cor:asym_fusion_action_multiplicity}
-    By Theorem~\ref{thm:mpo_symmetric_nimrep} the coefficients are
+    Tensors with linearly independent periodic vectors at one length are
+    pairwise not gauge related, and a normal tensor of positive bond dimension
+    is irreducible with a nonzero letter. By
+    Theorem~\ref{thm:mpo_symmetric_nimrep} the coefficients are
     nonnegative integers, so (\ref{eq:mpo_symmetric_family}) writes
     $O_a^{(N)}\ket{V^{(N)}(A_x)}$ as a sum of periodic vectors of blocks
     repeated with multiplicities $M_{a,x}^y$. The action clause of
@@ -743,25 +748,6 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     There is at most one functional with (\ref{eq:mpoalg_fusion_counit}). If
     one block is the identity operator, $B_{c_0}^{ik}=\delta_{ik}\Id$, then
     $X\mapsto D_{c_0}^{-1}\tr X_{c_0}$ is such a functional.
-
-    In \cite[Section~4]{Molnar2022MPOAlgebrasI} the boundary algebra is the
-    dual algebra $\mathcal A^*$, whose counit is evaluation at the unit of
-    $\mathcal A$, and $(B_c^{ik})_c$ is the image of the matrix coefficient
-    $x\mapsto\phi(x)_{ik}$ of the physical representation $\phi$. Since
-    $\phi(\Id)=\Id$, the source's counit is the functional
-    (\ref{eq:mpoalg_fusion_counit}). The fusion data alone do not force such
-    a functional to exist: one block of bond dimension one whose letters form
-    a nonzero matrix $(B^{ik})_{ik}$ of square zero, with no fusion channel,
-    has $\Delta=0$, which admits no counit. The pre-bialgebra is therefore stated
-    for a given functional with (\ref{eq:mpoalg_fusion_counit})
-    \cite{gap:mrgscp22_pre_bialgebra_counit_scope}.
-    Lemma~\ref{lem:mpoalg_fusion_counit_existence} characterizes when such a
-    functional exists, and
-    Lemma~\ref{lem:mpoalg_fusion_counit_unital_representation} constructs it
-    for a family obtained from a unital representation.
-    % Source anchor: arXiv:2204.05940, mpo.tex lines 866--875
-    %   (Definition 3.1), 880 and 1419 (counit of the dual algebra), 1421
-    %   (representations are unital), 1640 (the dual is a pre-bialgebra).
 \end{lemma}
 
 \begin{proof}
@@ -776,6 +762,25 @@ Theorem~\ref{thm:mpug_anomaly_obstruction}.
     other side. Spanning also gives uniqueness. For an identity block,
     $D_{c_0}^{-1}\tr(\delta_{ik}\Id)=\delta_{ik}$.
 \end{proof}
+
+In \cite[Section~4]{Molnar2022MPOAlgebrasI} the boundary algebra is the
+dual algebra $\mathcal A^*$, whose counit is evaluation at the unit of
+$\mathcal A$, and $(B_c^{ik})_c$ is the image of the matrix coefficient
+$x\mapsto\phi(x)_{ik}$ of the physical representation $\phi$. Since
+$\phi(\Id)=\Id$, the source's counit is the functional
+(\ref{eq:mpoalg_fusion_counit}). The fusion data alone do not force such
+a functional to exist: one block of bond dimension one whose letters form
+a nonzero matrix $(B^{ik})_{ik}$ of square zero, with no fusion channel,
+has $\Delta=0$, which admits no counit. The pre-bialgebra is therefore stated
+for a given functional with (\ref{eq:mpoalg_fusion_counit})
+\cite{gap:mrgscp22_pre_bialgebra_counit_scope}.
+Lemma~\ref{lem:mpoalg_fusion_counit_existence} characterizes when such a
+functional exists, and
+Lemma~\ref{lem:mpoalg_fusion_counit_unital_representation} constructs it
+for a family obtained from a unital representation.
+% Source anchor: arXiv:2204.05940, mpo.tex lines 866--875
+%   (Definition 3.1), 880 and 1419 (counit of the dual algebra), 1421
+%   (representations are unital), 1640 (the dual is a pre-bialgebra).
 
 \begin{lemma}[Trace duality for a finite family of matrices]
     \label{thm:matrix_family_trace_duality}

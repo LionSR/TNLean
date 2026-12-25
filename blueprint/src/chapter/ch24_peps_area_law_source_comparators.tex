@@ -95,11 +95,12 @@ The norm comparisons of \cite[Proposition~8.1]{OpenAI2026AreaLaw} apply to a fin
     \lean{ManyBody.NormComparison.comparatorsStatement}
     \leanok
     \uses{def:al_comparators_source_statement}
-    Definition~\ref{def:al_comparators_source_statement} (\cite[Proposition~8.1]{OpenAI2026AreaLaw}) holds with $a_0=1/10$, $C=4$, $C'=4+25C_0$, and $c=c_0/10$, with $\lambda_k$ chosen before the status family and $a$, and (\ref{eq:al_comparators_source_rough_lower}), (\ref{eq:al_comparators_source_sharp_lower}) valid for all $\xi\in\mathcal S_k$ of norm $0<\|\xi\|\le1$ fixed by $\pi_C^{\lambda_k},\pi_R^{\lambda_k}$ (in particular $\xi=\mathrm{pre}_k$).
+    Definition~\ref{def:al_comparators_source_statement} (\cite[Proposition~8.1]{OpenAI2026AreaLaw}) holds, with $\lambda_k$ chosen before the status family and $a$, and (\ref{eq:al_comparators_source_rough_lower}), (\ref{eq:al_comparators_source_sharp_lower}) valid for all $\xi\in\mathcal S_k$ of norm $0<\|\xi\|\le1$ fixed by $\pi_C^{\lambda_k},\pi_R^{\lambda_k}$ (in particular $\xi=\mathrm{pre}_k$).
 \end{lemma}
 
 \begin{proof}
     \leanok
+    Take $a_0=1/10$, $C=4$, $C'=4+25C_0$, and $c=c_0/10$.
     Choosing $\lambda_k$ from the normalized typical Schmidt vector (whose auxiliary marginal has entropy $S'$) gives $\log\dim\lambda_k=kS'+o(k)$ and inverse-polynomial label mass in $k$.
     Each $A_{j,g}$ preserves $\mathcal S_k$ and commutes across $g$ after compression, so $\mathcal M=\prod_{g=1}^K\mathcal M_g$ where $\mathcal M_g$ has leaf operators $A_{j,g}$.
 
