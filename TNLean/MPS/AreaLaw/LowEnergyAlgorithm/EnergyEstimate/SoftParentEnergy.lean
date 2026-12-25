@@ -597,7 +597,7 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
     {L q l u v r ell D N : ℕ} {tau loss : ℝ}
     (hq : 0 < q) (hlu : l ≤ u) (huv : u ≤ v) (hvr : v ≤ r) (hrL : r ≤ L)
     (hleft : u - l ≤ 2 * ell) (hright : r - v ≤ 2 * ell)
-    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D)
+    (hell : 21 ≤ ell) (hcount : 50 * ell ^ 2 ≤ D)
     (htau0 : 0 < tau) (htau : tau ≤ 1 / (1024 * ((D : ℝ) + 1)))
     (hloss0 : 0 < loss) (hloss : loss ≤ 1 / (100 * ((D : ℝ) + 1)))
     (Φ : ManyBody.BondInteraction L q)
@@ -676,7 +676,7 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
   have htauSmall : tau ≤ 1 / 100 := by
     apply htau.trans
     apply one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 100)
-    have hDR : (2 : ℝ) ≤ D := by exact_mod_cast hD
+    have hDR : (2 : ℝ) ≤ D := by exact_mod_cast (show 2 ≤ D by nlinarith)
     linarith only [hDR]
   obtain ⟨eP, eM, xP, xM, hxP, hPxP, hPmin, hxM, hMxM, hMmin, hsoft⟩ :=
     exists_native_soft_parent_energy_bound hq hlu huv hvr hrL hleft hright Φ h0 h1
@@ -846,7 +846,7 @@ theorem exists_native_soft_word_compressed_energy_estimate
     Real.soft_regional_filter_precision_bounds D s hD hsample
   with_reducible_and_instances
     exact exists_native_soft_word_compressed_energy_estimate_of_precision
-      hq hlu huv hvr hrL hleft hright hell hD hcount htau0 htau hloss0 hloss
+      hq hlu huv hvr hrL hleft hright hell hcount htau0 htau hloss0 hloss
       Φ h0 h1 T F (by convert hdimT using 0) hGT hword
 
 end TNLean.MPS.AreaLaw.ALVV
