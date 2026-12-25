@@ -158,6 +158,57 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     coefficients along the ultrafilter.
 \end{proof}
 
+\begin{lemma}[Edge operators under unitaries]
+    \label{lem:spt_edge_transport_estimates}
+    \lean{norm_dress_apply_sub_le, norm_dress_mul_sub_le,
+        norm_apply_sub_smul_apply_le, norm_conj_conj_sub_conj,
+        norm_apply_sub_apply_conj_le,
+        abs_norm_apply_apply_sq_sub_le_of_clustering,
+        MPSTensor.exists_mem_ballAlgebra_norm_conj_sub_le}
+    \leanok
+    Let $\mc S_1$ and $\mc S_2$ be commuting $*$-algebras of operators, let $u$
+    and $v$ be unitaries that preserve both under conjugation, and let
+    $L,L',L''\in\mc S_1$ and $R\in\mc S_2$.
+    \begin{enumerate}
+        \item Let $K_1\in\mc S_1$ and $K_2\in\mc S_2$ be unitaries, and put
+              $\chi=K_1K_2\psi$. For a unitary $x$ write
+              $L^{x}=xK_1x^\dagger LK_1^\dagger$ and
+              $R^{x}=xK_2x^\dagger RK_2^\dagger$. Then
+              \begin{align}
+                  \|u\chi-L^{u}R^{u}\chi\| & \leq\|u\psi-LR\psi\|,\notag \\
+                  \|u(L')^{v}u^\dagger L^{u}\chi-c\,(L'')^{uv}\chi\|
+                                           & \leq\|uL'u^\dagger L\psi-c\,L''\psi\|
+                  \qquad(c\in\C).\notag
+              \end{align}
+        \item If $W$ is a unitary and $\theta\in\C$, then for all operators
+              $X,X'$ and vectors $\psi,\varphi$
+              \begin{align}
+                  \|WX\psi-\theta X'\varphi\|
+                  \leq\|WXW^\dagger-X'\|\,\|\psi\|
+                  +\|X'\|\,\|W\psi-\theta\varphi\|.\notag
+              \end{align}
+              If $W$ commutes with $u$, then
+              $\|W(uXu^\dagger)W^\dagger-uX'u^\dagger\|=\|WXW^\dagger-X'\|$.
+        \item For $T\in\mc S_1$,
+              $\|uT\psi-R\,uTu^\dagger L\psi\|\leq\|T\|\,\|u\psi-LR\psi\|$.
+        \item If the correlations of $\varphi$ between $\mc S_1$ and $\mc S_2$ are
+              at most $\delta$ as in Lemma~\ref{lem:spt_factor_uniqueness}, and
+              $P\in\mc S_1$ and $Q\in\mc S_2$ have norm at most $C$, then
+              $\bigl|\|QP\varphi\|^2-\|P\varphi\|^2\|Q\varphi\|^2\bigr|
+                  \leq\delta C^4$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    For (1), the operators at $b$ commute with those at $a$, so the vectors on the
+    left are the images of those on the right under the unitaries
+    $uK_1u^\dagger\,uK_2u^\dagger$ and $uvK_1(uv)^\dagger K_2$. For (2), write
+    $WX\psi-\theta X'\varphi=(WXW^\dagger-X')W\psi+X'(W\psi-\theta\varphi)$. For
+    (3), the vector on the left is the image of $u\psi-LR\psi$ under
+    $uTu^\dagger$. For (4), $\|QP\varphi\|^2$ is the expectation of
+    $P^\dagger P\,Q^\dagger Q$.
+\end{proof}
+
 \begin{definition}[Symmetric quasi-local transformation]
     \label{def:spt_quasilocal_transform}
     \lean{MPSTensor.IsSymmetricCutFactorization,
@@ -202,7 +253,8 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:spt_edge_operators,lem:spt_ball_clustering,lem:spt_factor_uniqueness}
+    \uses{lem:spt_edge_operators,lem:spt_ball_clustering,lem:spt_factor_uniqueness,
+        lem:spt_edge_transport_estimates}
     Choose rings with $\varepsilon_n\to0$ and $\ell_n\to\infty$, and let
     $L_g$, $R_g$ be the edge operators of $A$ from
     Lemma~\ref{lem:spt_edge_operators}, with the factor $\chi_A(g)^{|I|}$, of
@@ -488,7 +540,7 @@ of~\cite{Ogata2018Z2Index}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_ground_edge_operators,def:spt_quasilocal_transform}
+    \uses{thm:spt_ground_edge_operators,def:spt_quasilocal_transform,lem:spt_edge_transport_estimates}
     The ground state is unique, so $u(g)^{\otimes N}$ acts on it by a scalar and
     Theorem~\ref{thm:spt_ground_edge_operators} gives $L_g$ and $R_g$. Both
     $u_I(g)L_hu_I(g)^\dagger L_g$ and $L_{gh}$, together with the corresponding
@@ -498,7 +550,8 @@ of~\cite{Ogata2018Z2Index}.
     inequality for $L\psi$ and $L'\psi$, so $L'\psi$ is close to a multiple of
     $L\psi$ by a phase. This gives $\omega$, and (2) by comparing
     (\ref{eq:spt_edge_factor}) for the two families. For (3) proceed as in
-    Theorem~\ref{thm:spt_quasilocal_invariance}, keeping the errors.
+    Theorem~\ref{thm:spt_quasilocal_invariance}, keeping the errors of
+    Lemma~\ref{lem:spt_edge_transport_estimates}.
 \end{proof}
 
 \begin{lemma}[The flow between two nearby interactions]
