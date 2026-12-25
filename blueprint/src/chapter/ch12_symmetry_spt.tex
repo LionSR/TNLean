@@ -128,7 +128,8 @@ of the virtual projective representation in $H^2(G,\mathrm{U}(1))$.
 \begin{proof}\leanok
     \uses{thm:spt_polar_deformation,thm:compact_parent_gap,thm:spt_parent_hamiltonian_symmetry}
     By Lemma~\ref{thm:spt_polar_deformation} the family is continuous and injective on the compact
-    interval $[0,1]$, and Lemma~\ref{thm:compact_parent_gap} applies.
+    interval $[0,1]$, so its gaps have a positive lower
+    bound\ifftmpsvolume\else\ (Theorem~\ref{thm:compact_parent_gap})\fi.
     The periodic vector of an injective tensor is a nonzero
     zero-energy vector.
 \end{proof}
@@ -161,8 +162,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \begin{proof}\leanok
     \uses{thm:compact_parent_gap,thm:spt_parent_hamiltonian_symmetry}
     The injective local ground-space projections vary continuously, and so do their
-    complementary projections, whose norms are at most one.
-    Lemma~\ref{thm:compact_parent_gap} gives the uniform gap. The parent Hamiltonian is nonnegative, with the nonzero
+    complementary projections, whose norms are at most one. On the compact interval this gives the
+    uniform gap\ifftmpsvolume\else\ (Theorem~\ref{thm:compact_parent_gap})\fi. The parent Hamiltonian is nonnegative, with the nonzero
     periodic MPS vector as a zero eigenvector, and by covariance
     every local parent projection commutes with the physical symmetry.
 \end{proof}

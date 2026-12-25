@@ -195,7 +195,10 @@
     the vertex $v$, with one virtual particle for every edge at $v$, and let
     $\ket\Phi=\bigotimes_{e\in E}\sum_i\ket{ii}$ be the pairs of the virtual particles at the two ends
     of the edges. Then the PEPS is $\bra\Phi\bigl(\bigotimes_v\ket{\phi_v}\bigr)$
-    \cite[Section~II.C]{Cirac2021Matrix}.
+    \cite[Section~II.C]{Cirac2021Matrix}. On a path of three vertices this is
+    \begin{tnmath}
+        \[ \bra\Phi\bigl(\ket{\phi_1}\otimes\ket{\phi_2}\otimes\ket{\phi_3}\bigr) = \tn[up={s_1,s_2,s_3}]{ | & \cap & & | & \cap & & | \\ \phi_1 : gate, gray, wide=2, down=none & & \phi_2 : gate, gray, wide=3, down=none & & & \phi_3 : gate, gray, wide=2, down=none & }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The product of the pairs is $1$ if the two labels of every edge agree and $0$ otherwise. Such
@@ -209,7 +212,13 @@
     Take $n+1$ maximally entangled pairs $d^{-1/2}\sum_i\ket{ii}$ in a row, and project the right
     particle of the $k$th pair and the left particle of the next pair onto
     $\ket{v_k}=\sum_{ij}(v_k)_{ij}\ket{ij}$, for $k=1,\ldots,n$. The two particles at the ends are
-    left in the vector with the coefficient matrix $d^{-(n+1)/2}\,\bar v_1\bar v_2\cdots\bar v_n$. If
+    left in the vector with the coefficient matrix $d^{-(n+1)/2}\,\bar v_1\bar v_2\cdots\bar v_n$,
+    for $n=2$
+    \begin{tnmath}
+        \[ d^{-3/2}\;\tn[up={i,j}]{ & \bar v_1 : gate, yellow, wide=2, up=none & & \bar v_2 : gate, yellow, wide=2, up=none & & \\ \cup & & \cup & & \cup & }
+            = d^{-3/2}\;\tn{ \bar v_1 : matrix, yellow, left=i & \bar v_2 : matrix, yellow, right=j }\,. \]
+    \end{tnmath}
+    If
     every $\ket{v_k}$ is the vector $d^{-1/2}\sum_i\ket{ii}$ of the pairs, this is $d^{-n}$ times the
     same vector.
 

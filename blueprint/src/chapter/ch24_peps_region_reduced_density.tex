@@ -1,5 +1,7 @@
 \begin{tntensors}
     \tndeclare{T_R,T_{R^c}}{block, gray}
+    \tndeclare{U}{block, blue}
+    \tndeclare{{|a|},{|\bar a|}}{block, orange, left, right}
 \end{tntensors}
 
 \begin{definition}[Physical reduced density of a PEPS region]%
@@ -72,10 +74,14 @@ By Lemma~\ref{thm:peps_open_region_cut}, with heavy lines for the crossing bonds
     Let $a_{\sigma,\mu}$ be the contraction of the tensors of a region $R$ with physical
     configuration $\sigma$ and configuration $\mu$ of the bonds leaving $R$, and $b_{\tau,\mu}$ that
     of the tensors outside $R$, so that $\psi(\sigma,\tau)=\sum_\mu a_{\sigma,\mu}b_{\tau,\mu}$. Let
-    $a=U|a|$ be the polar decomposition with $|a|=(a^\dagger a)^{1/2}$. The boundary density is
-    \begin{align*}
-        \sigma_{\partial R}=|a|\,\overline{|b|^2}\,|a|.
-    \end{align*}
+    $a=U|a|$ be the polar decomposition with $|a|=(a^\dagger a)^{1/2}$,
+    \begin{tnmath}
+        \[ a = \tn[bond[heavy]]{ T_R : up[heavy], right } = \tn[bond[heavy]]{ U : up[heavy], right & {|a|} }\,. \]
+    \end{tnmath}
+    The boundary density is
+    \begin{tnmath}
+        \[ \sigma_{\partial R} = \tn[bond[heavy]]{ {|a|} & T_{R^c} : down[heavy], left \\ {|\bar a|} & \bar T_{R^c} : up[heavy], left } = |a|\,\overline{|b|^2}\,|a|\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Bulk-boundary correspondence]
@@ -107,8 +113,12 @@ By Lemma~\ref{thm:peps_open_region_cut}, with heavy lines for the crossing bonds
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_open_region_cut}
-    The coefficient matrix of the state is $ab^T=U|a|b^T$, and $b^T(b^T)^\dagger=\overline{|b|^2}$.
-    This is the first equation. The others follow from $\Pi|a|=|a|=|a|\Pi$ and the fact that $XY$ and
+    The polar decomposition on both sides of the picture of $\rho_R$ gives the first equation:
+    \begin{tnmath}
+        \[ \rho_R = \tn[bond[heavy]]{ T_R : up[heavy], right & T_{R^c} : down[heavy], left \\ \bar T_R : down[heavy], right & \bar T_{R^c} : up[heavy], left }
+            = \tn[bond[heavy]]{ U : up[heavy], right & {|a|} & T_{R^c} : down[heavy], left \\ \bar U : down[heavy], right & {|\bar a|} & \bar T_{R^c} : up[heavy], left } = U\sigma_{\partial R}U^\dagger. \]
+    \end{tnmath}
+    The others follow from $\Pi|a|=|a|=|a|\Pi$ and the fact that $XY$ and
     $YX$ have the same nonzero eigenvalues.
 \end{proof}
 
