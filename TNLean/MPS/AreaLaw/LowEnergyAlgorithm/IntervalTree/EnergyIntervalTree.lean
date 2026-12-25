@@ -158,41 +158,6 @@ theorem energyIntervalTree_of_long (U : ∀ I, Ω I) (J : LongIntervalIndex L wi
   intro k left right W
   rw [energyIntervalTree, dite_eq_left J.property]
 
-/-- A property of the pairs that holds at short intervals and passes from two halves to their
-union holds throughout the tree. -/
-theorem energyIntervalTree_induction (U : ∀ I, Ω I)
-    (P : ∀ p r : ℕ, Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) → ℤ → Prop)
-    (hleaf : ∀ p r : ℕ, p ≤ r → r ≤ L → r - p ≤ width → P p r ⊤ 0)
-    (hnode : ∀ J : LongIntervalIndex L width,
-      let k := J.val.1 + (J.val.2 - J.val.1) / 2
-      let left := energyIntervalTree hwidth space energy U J.val.1 k
-      let right := energyIntervalTree hwidth space energy U k J.val.2
-      let W := adjacentIntervalMerge L q J.val.1 k J.val.2 (by omega)
-        (by have := J.property; omega) left.1 right.1
-      P J.val.1 k left.1 left.2 → P k J.val.2 right.1 right.2 →
-      P J.val.1 J.val.2 (space J (left.2 + right.2) W (U J.coordinate))
-        (energy J (left.2 + right.2) W))
-    (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
-    P p r (energyIntervalTree hwidth space energy U p r).1
-      (energyIntervalTree hwidth space energy U p r).2 := by
-  suffices ∀ n p r : ℕ, r - p = n → p ≤ r → r ≤ L →
-      P p r (energyIntervalTree hwidth space energy U p r).1
-        (energyIntervalTree hwidth space energy U p r).2 from this (r - p) p r rfl hpr hrL
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    intro p r hlen hpr hrL
-    by_cases hshort : r - p ≤ width
-    · rw [energyIntervalTree_of_short hwidth space energy U hshort]
-      exact hleaf p r hpr hrL hshort
-    · have h := hnode ⟨(p, r), hpr, hrL, by omega⟩
-        (ih _ (by dsimp only; omega) p _ rfl (by dsimp only; omega) (by dsimp only; omega))
-        (ih _ (by dsimp only; omega) _ r rfl (by dsimp only; omega) hrL)
-      have heq := energyIntervalTree_of_long hwidth space energy U ⟨(p, r), hpr, hrL, by omega⟩
-      dsimp only at h heq
-      rw [heq]
-      exact h
-
 variable [∀ J, MeasurableSpace (Ω J)]
   (hspace : ∀ (J : LongIntervalIndex L width) (e : ℤ)
     (W : (∀ I, Ω I) → Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))),
