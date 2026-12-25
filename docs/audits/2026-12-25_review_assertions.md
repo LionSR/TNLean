@@ -34,12 +34,10 @@ spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-inte
 - [1852] Characterization of bases of normal tensors: proved.
 - [1891] Proportional vectors: proved, with every member of a basis occurring in the expansion
   (`cpsv16_bnt_uniqueness_zero_coefficient.tex`). ✓
-- [1896] Equal vectors, and [1911] the theorem without blocking: covered ✓.
-  `MPSTensor.sameMPV₂Pos_iff_isGaugeRelated_of_forall_exists_smul_ne_zero` says that completely
-  reducible tensors without zero summands have the same vectors if and only if one is
-  \(X\,\cdot\,X^{-1}\) of the other, for a priori different bond dimensions. Tensors of the form
-  \(\bigoplus_k\mu_kA_k\) with irreducible \(A_k\) and \(\mu_k\ne0\) are of this kind, so in [1911]
-  \(Z=1\) already works. A corollary in the notation of the review is not stated (s).
+- [1896] Equal vectors, and [1911] the theorem without blocking: proved in the notation of the
+  review, `MPSTensor.dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor` and
+  `MPSTensor.exists_isDiag_and_gauge_of_sameMPV₂Pos_of_isIrreducibleFamily`; in the second,
+  \(Z=1\) already works. The table above was made before these two statements existed. ✓
 - [1951] Normal PEPS on one torus: proved. The corollary [1960] for all sizes is narrower: one pair
   \(X,Y\) for every size, \(\lambda=1\), and the converse are missing (s). ✓
 - [2042] Unique ground state from \(2L_0\) sites: proved for chains and for PEPS injective at each
