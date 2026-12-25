@@ -267,7 +267,7 @@ theorem exists_sectorEncoder_preparation_bounds
     (A : (j : Fin b) → MPSTensor d (Dj j)) (ι : (j : Fin b) → Fin (Dj j) → Fin D)
     (hι : ∀ j, Function.Injective (ι j))
     (hdisj : ∀ i j, i ≠ j → ∀ a c, ι i a ≠ ι j c)
-    (hDj : ∀ j, 0 < Dj j) (hD : 0 < D)
+    (hD : 0 < D)
     (hnormal : ∀ j, Kraus.IsNormal (A j)) (hA : ∀ j, IsLeftCanonical (A j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ}
     (hσ : ∀ j, (σ j).PosDef) (htr : ∀ j, (σ j).trace = 1)
@@ -297,6 +297,9 @@ theorem exists_sectorEncoder_preparation_bounds
           U * registerEncoder (ℓ := fun _ : Fin 1 => N) (by simp)
             (fun _ => by omega) dig₀ = sectorEncoder A N) := by
   classical
+  have hDj : ∀ j, 0 < Dj j := fun j => by
+    have := Matrix.neZero_of_trace_eq_one (htr j)
+    exact Nat.pos_of_ne_zero (NeZero.ne _)
   have hnorm : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
   have ht : ‖(t : ℂ)‖ < 1 := by rwa [hnorm]
   obtain ⟨KG, hKG, hG⟩ := exists_norm_gram_sectorColumnMatrix_sub_one_le hnormal hA hσ htr
@@ -469,10 +472,10 @@ theorem exists_log_depth_coherent_sectorEncoder_conversion
   have hLA : LA ≤ L := by have := le_max_left LA LB; omega
   have hLB : LB ≤ L := by have := le_max_right LA LB; omega
   obtain ⟨CA, KA, hKA, hAp, hAe⟩ := exists_sectorEncoder_preparation_bounds A ιA hιA hdisjA
-    hDApos hDAs hAN hAL hσA htrA hfixA ht0 ht1 hAlam hAμ
+    hDAs hAN hAL hσA htrA hfixA ht0 ht1 hAlam hAμ
     hr₀ digA.injective dig₀.injective L hL (fun n hn => hinjA n (hLA.trans hn))
   obtain ⟨CB, KB, hKB, hBp, hBe⟩ := exists_sectorEncoder_preparation_bounds B ιB hιB hdisjB
-    hDBpos hDBs hBN hBL hσB htrB hfixB ht0 ht1 hBlam hBμ
+    hDBs hBN hBL hσB htrB hfixB ht0 ht1 hBlam hBμ
     hr₀ digB.injective dig₀.injective L hL (fun n hn => hinjB n (hLB.trans hn))
   set r := -(1 / 2 * Real.log t)
   have hr : 0 < r := by have := Real.log_neg ht0 ht1; dsimp [r]; linarith
