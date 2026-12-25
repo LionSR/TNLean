@@ -37,25 +37,11 @@ $H\sigma_z=\sigma_xH$.
         \begin{pmatrix} 0 & 0 \\ 1 & -1 \end{pmatrix}.
         \notag
     \end{align}
-    Equivalently, $(A^s)_{\alpha\beta} = \delta_{\alpha s}\,(-1)^{s\beta}/\sqrt{2}$, that is,
+    In a picture,
     \begin{tnmath}
         \[ A^s = \frac{1}{\sqrt2}\;\tn{ - & \bullet : left, right, up=s, down=none & H }. \]
     \end{tnmath}
 \end{definition}
-
-Closing the virtual indices periodically by the trace produces a ring state
-that Lemma~\ref{thm:cluster_cz_construction} identifies with the
-controlled-$Z$ circuit state (including its short-ring convention), while
-Lemma~\ref{lem:cluster_review_gauge} relates the review tensor to its
-transposed representative.
-Lemma~\ref{thm:cluster_review_transferred} establishes normality, the
-$\Z_2\times\Z_2$ symmetry and its virtual action, string order under the
-stated boundary restriction, and zero correlation length after blocking
-two sites. Lemma~\ref{thm:cluster_nontrivial_spt} proves that the virtual
-projective class is non-trivial, and
-Lemma~\ref{thm:cluster_stabilizer_unique_gs} characterizes the unique
-periodic stabilizer ground state for $N\ge3$ via the gauge-equivalent
-representative.
 
 \begin{lemma}[Controlled-$Z$ construction of the cluster state]\label{thm:cluster_cz_construction}
     \lean{MPSTensor.clusterTensorRMP_mpv_eq_clusterCZRing,
@@ -111,8 +97,7 @@ representative.
     virtual qubits to the physical one by
     $\ket{0}\bra{00} + \ket{1}\bra{11}$, so that the coefficient of $\ket{s}$
     on a ring of $N \geq 1$ sites is $\prod_{j=1}^{N} H_{s_j s_{j+1}}$ with
-    $H = \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr)$
-    and indices modulo $N$. Let $B^s = \ketbra{s}{s} H$. Then for every
+    indices modulo $N$. Let $B^s = \ketbra{s}{s} H$. Then for every
     $N \geq 1$ and every $s \in \{0,1\}^N$,
     \begin{tnmath}
         \[ \tr\bigl(B^{s_1} B^{s_2} \cdots B^{s_N}\bigr) = \tn[trace, up={s_1,s_2,s_N}]{ \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & H & \cdots & \bullet : left, right, up, down=none & H } = \prod_{j=1}^{N} H_{s_j s_{j+1}}, \]
@@ -123,10 +108,8 @@ representative.
 
 \begin{proof}
     \leanok
-    The entries are $(B^s)_{\alpha\beta} = \delta_{\alpha s} H_{s\beta}$, so in
-    the expansion of the trace as a sum over cyclic index paths only the path
-    $\alpha_j = s_j$ survives, and it contributes
-    $\prod_j H_{s_j s_{j+1}}$. The identity $B^s = \sqrt{2}\,A^s$ is read off
+    The dots fix the indices of the bonds to $s_1,\ldots,s_N$. The identity
+    $B^s = \sqrt{2}\,A^s$ is read off
     from $\ketbra{s}{s}H = \sqrt{2}\,\ketbra{s}{h_s}$ with $h_0 = +$ and
     $h_1 = -$.
 \end{proof}
@@ -165,8 +148,7 @@ representative.
     \uses{def:cluster_tensor_review,def:cluster_tensor,def:gauge_equiv}
     The tensor of Definition~\ref{def:cluster_tensor_review} is the transpose
     of the tensor of Definition~\ref{def:cluster_tensor}, and the two are
-    gauge equivalent: with
-    $H = \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr)$,
+    gauge equivalent:
     the review tensor is $H A^s H^{-1}$, since $H\ket{\pm} = \sqrt{2}\,\ket{0}$
     and $\sqrt{2}\,\ket{1}$ respectively. Hence both tensors generate the same
     matrix product vectors at every length, and their length-$2$ blockings are
@@ -175,13 +157,11 @@ representative.
 
 \begin{proof}\leanok
     Transposition exchanges the two vectors in each real rank-one
-    matrix. Since $H^{-1}=H/2$, conjugation by $H$ effects this
-    exchange on the two letters:
+    matrix. Since $H^{-1}=H/2$, conjugation by $H$ does the same:
     \begin{tnmath}
         \[ \frac{1}{\sqrt2}\;\tn{ H & H & \bullet : left, right, up, down=none & H^{-1} } = \frac{1}{\sqrt2}\;\tn{ - & \bullet : left, right, up, down=none & H }. \]
     \end{tnmath}
-    The intermediate gauges cancel in
-    every product, and the outer conjugation preserves the trace.
+    The gauges cancel in every product and under the trace.
 \end{proof}
 
 \begin{lemma}[Properties of the review cluster-state tensor]\label{thm:cluster_review_transferred}
@@ -262,8 +242,7 @@ representative.
 \end{proof}
 
 \begin{remark}\label{rem:cluster_injective_blocked}
-    Although the cluster-state tensor is not injective at length~$1$,
-    the length-$2$ blocked tensor is injective. Using
+    Using
     $\braket{0}{\pm} = \tfrac{1}{\sqrt{2}}$,
     $\braket{1}{+} = \tfrac{1}{\sqrt{2}}$, and
     $\braket{1}{-} = -\tfrac{1}{\sqrt{2}}$, the
@@ -275,9 +254,7 @@ representative.
         A^{11} = -\tfrac{1}{\sqrt{2}}\ketbra{-}{1}.
         \label{eq:ex_cluster_blocked_products}
     \end{align}
-    Since $\{\ket{+},\ket{-}\}$ and $\{\bra{0},\bra{1}\}$ are bases,
-    these four rank-one matrices are linearly independent and
-    span~$\MN{2}$.
+    These four rank-one matrices are linearly independent and span~$\MN{2}$.
 \end{remark}
 
 \begin{lemma}[$\Z_2 \times \Z_2$ on-site symmetry of the blocked cluster-state tensor]\label{thm:cluster_z2z2_symmetric}
@@ -388,18 +365,19 @@ representative.
     representation with factor system of Definition~\ref{def:cluster_omega} whose
     generators act by $\sigma_z$ and $\sigma_x$.  For every $g$ and every letter
     $i$ of the length-$2$ blocked cluster-state tensor $A$,
-    \begin{align}
-        \Bigl(\sum_j u(g)_{ij}A^j\Bigr)X_g=X_gA^i.
-        \label{eq:cluster_twist_intertwine}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \tn{ u(g) : gate, yellow, up[heavy]=i, down[heavy] & \\ A : up[heavy] & X_g : matrix, red } & = \tn{ X_g : matrix, red & A : up[heavy]=i }.
+            \label{eq:cluster_twist_intertwine}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    For $g$ the identity both sides equal $A^i$.  For each of the other three
-    elements, with $X_g$ equal to $\sigma_z$, $\sigma_x$ or $\sigma_z\sigma_x$, a
-    direct computation on the four blocked letters gives
-    $\sum_ju(g)_{ij}A^j=X_gA^iX_g^{-1}$; multiplying on the right by $X_g$ gives
-    (\ref{eq:cluster_twist_intertwine}).
+    For the two generators this is the display in the proof of
+    Lemma~\ref{thm:cluster_z2z2_symmetric}, multiplied on the right by
+    $X_g=X_g^{-1}$. Applying the two in succession gives the product of the
+    generators, with $X_g=\sigma_z\sigma_x$; for the identity both sides equal $A^i$.
 \end{proof}
 
 \begin{corollary}[Symmetric circuits do not prepare the cluster state]
@@ -521,10 +499,8 @@ representative.
 
 \begin{proof}
     \leanok
-    The single-site cluster transfer map is not idempotent, but the four blocked
-    matrices give the closed form
-    $\E_A(X) = \tfrac{1}{2}(X_{00} + X_{11}) \Id$, which is idempotent because
-    the ring in the middle is $\tr\Id=2$:
+    The four blocked matrices give the first equality; the ring in the middle of
+    the second is $\tr\Id=2$:
     \begin{tnmath}
         \[ \tn{ A : down[heavy] \\ \bar A : up[heavy] } = \frac12\;\tn{ ) & ( \\ & }, \qquad\qquad
             \tn{ A : down[heavy] & A : down[heavy] \\ \bar A : up[heavy] & \bar A : up[heavy] } = \frac14\;\tn{ ) & ( & ) & ( \\ & & & } = \frac12\;\tn{ ) & ( \\ & }. \]

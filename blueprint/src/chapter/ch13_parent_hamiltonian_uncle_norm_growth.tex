@@ -1,13 +1,9 @@
 \section{Quadratic norm growth of the two-wall trial}
 \label{sec:uncle_trial_norm_growth}
 
-The norm calculation of
-\cite[low-energy-state lemma]{FernandezGonzalez2015Uncle}
-uses unital diagonal blocks and their faithful stationary dual trace-one
-densities. Full perturbation span implies diagonal injectivity and strict
-mixed-transfer damping. The exact finite transfer
-contraction and the moving-wall bounds then give the normalized squared-norm
-limit and its generic quadratic growth.
+In this section, as in
+\cite[low-energy-state lemma]{FernandezGonzalez2015Uncle}, the diagonal blocks
+are unital with faithful stationary dual trace-one densities.
 
 \begin{tntensors}
     \tndeclare{A}{mps, gray}
@@ -184,15 +180,12 @@ limit and its generic quadratic growth.
     The pure transfer powers converge in operator norm to their
     canonical rank-one contractions, so
     \begin{tnmath}
-        \[ \lVert\psi_A^N\rVert^2 = \operatorname{Tr}(E_A^N) = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A }
-            \;\longrightarrow\; \operatorname{Tr}(P_A) = \tn{ (\rho_A & ) \\ & } = 1 \]
+        \[ \lVert\psi_A^N\rVert^2 = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A }
+            \;\longrightarrow\; \tn{ (\rho_A & ) \\ & } = 1 \]
     \end{tnmath}
-    and likewise for $B$. With the mixed
-    transfer $E_{AB}(X)=\sum_iA_iXB_i^*$,
+    and likewise for $B$. The mixed transfer is strictly damped, so
     \begin{tnmath}
-        \[ \lvert\langle\psi_A^N,\psi_B^N\rangle\rvert = \lvert\operatorname{Tr}(E_{AB}^N)\rvert
-            = \Bigl|\;\tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B }\;\Bigr| \]
+        \[ \lvert\langle\psi_A^N,\psi_B^N\rangle\rvert
+            = \Bigl|\;\tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B }\;\Bigr| \;\longrightarrow\; 0. \]
     \end{tnmath}
-    Strict mixed damping makes $\operatorname{Tr}(E_{AB}^N)$ tend to zero,
-    and hence the periodic inner product does also. All transfer conditions were derived from the stated source data.
 \end{proof}

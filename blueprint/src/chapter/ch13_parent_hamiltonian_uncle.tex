@@ -26,12 +26,7 @@ one scalar need not be a similarity transformation.
 \end{lemma}
 \begin{proof}
     \leanok
-    Because injectivity is open, the existing inverse-Gram formula writes the
-    projector in a neighborhood of $x_0$ as
-    $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$, and inversion is continuous at the
-    invertible base-point Gram operator; this realizes the continuous-basis
-    argument of the source with inverse Gram matrices in place of explicit
-    Gram--Schmidt coordinates.
+    Injectivity is open, so near $x_0$ the projector is $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$, and inversion is continuous at the invertible Gram operator of $x_0$.
 \end{proof}
 
 \begin{lemma}[Invertible off-diagonal virtual rescaling]
@@ -53,8 +48,7 @@ one scalar need not be a similarity transformation.
     Its inverse is $\mathcal L_{z^{-1}}$. The bilinear trace identity
     $\tr(\mathcal L_z(M)X)=\tr(M\mathcal L_z(X))$ transfers the rescaling to
     the arbitrary boundary matrix. Surjectivity of this boundary change
-    gives equality of the physical ranges. No conjugation or similarity
-    assumption is used.
+    gives equality of the physical ranges.
 \end{proof}
 
 \begin{tntensors}
@@ -78,15 +72,16 @@ one scalar need not be a similarity transformation.
     \begin{align}
         C_i(\varepsilon) & =
         \begin{pmatrix}A_i+\varepsilon P_i & \varepsilon R_i     \\
-               \varepsilon L_i     & B_i+\varepsilon Q_i\end{pmatrix},
-        \label{eq:uncle_perturbation} \\
-        U_{ij}           & =
-        \begin{pmatrix}A_iA_j        & A_iR_j+R_iB_j \\
-               L_iA_j+B_iL_j & B_iB_j\end{pmatrix}.
-        \label{eq:uncle_explicit_tensor}
+            \varepsilon L_i     & B_i+\varepsilon Q_i\end{pmatrix},
+        \label{eq:uncle_perturbation}
     \end{align}
+    and let $U_{ij}$ have the blocks
     \begin{tnmath}
-        \[ U = \begin{pmatrix} \tn{ A & A } & \tn{ A & R } + \tn{ R & B } \\[2ex] \tn{ L & A } + \tn{ B & L } & \tn{ B & B } \end{pmatrix} \]
+        \begin{align}
+            (U_{ij})_{11} & = \tn{ A : up=i & A : up=j }, & (U_{ij})_{12} & = \tn{ A : up=i & R : up=j } + \tn{ R : up=i & B : up=j }, \notag \\
+            (U_{ij})_{21} & = \tn{ L : up=i & A : up=j } + \tn{ B : up=i & L : up=j }, & (U_{ij})_{22} & = \tn{ B : up=i & B : up=j }.
+            \label{eq:uncle_explicit_tensor}
+        \end{align}
     \end{tnmath}
     The regular interpolant $U(\varepsilon)$ has diagonal blocks
     $(A_i+\varepsilon P_i)(A_j+\varepsilon P_j)+\varepsilon^2R_iL_j$
@@ -164,11 +159,7 @@ one scalar need not be a similarity transformation.
     \uses{lem:uncle_local_projector_continuity,lem:uncle_virtual_rescaling,lem:uncle_regularization}
     For nonzero parameters, virtual rescaling preserves the physical range
     and hence the canonical projector. The regular interpolant has injective
-    value $U$ at zero, so its projector converges to $\Pi[U]$. The existing
-    physical-blocking isometry returns this projector to the original
-    two-site Hilbert space. Each translated interaction is expressed through
-    the existing cyclic restriction and its adjoint. Finite sums and these
-    fixed operator compositions preserve operator-norm convergence.
+    value $U$ at zero, so its projector converges to $\Pi[U]$. Physical blocking is an isometry, and the Hamiltonian is a finite sum of translates of the interaction, so both limits hold in operator norm.
 \end{proof}
 
 \begin{lemma}[Uncle limits under an injective perturbation]
@@ -191,14 +182,9 @@ one scalar need not be a similarity transformation.
     Lemma~\ref{thm:two_block_uncle_parent_limit}. That lemma gives both limits.
 \end{proof}
 
-The source assumes $C=A\oplus B$ is block-injective. The local limit proof
-needs only the stated injectivity of $U$, so the formal result also covers
-other block data satisfying that condition as an algebraic operator-limit
-statement, without additional claims about their standard-form physical
-interpretation. Arbitrary diagonal perturbations
-$P,Q$ have the same limit for fixed $A,B,R,L$. No assertion about generic
-perturbations, an algebraic exceptional set, gaplessness, or an
-infinite-volume Hamiltonian is included here.
+The source assumes $C=A\oplus B$ block-injective; the limit needs only that
+$U$ is injective. Arbitrary diagonal perturbations $P,Q$ have the same limit
+for fixed $A,B,R,L$.
 
 \begin{lemma}[Parent sectors in the uncle kernel]
     \label{lem:uncle_parent_sector_containment}
@@ -229,19 +215,14 @@ infinite-volume Hamiltonian is included here.
 \begin{proof}
     \leanok
     \uses{lem:parent_interaction_es_kernel,lem:mpv_mem_chain_ground_space}
-    A boundary matrix supported on the first diagonal virtual block pairs
-    with $U_{ij}$ as $\operatorname{tr}(A_iA_jX)$; one on the second block
-    gives $\operatorname{tr}(B_iB_jX)$. Hence both parent spaces lie in the
-    range defining the uncle projector, and
+    A boundary matrix supported on one diagonal block pairs with $U_{ij}$ as
+    $\operatorname{tr}(A_iA_jX)$ or $\operatorname{tr}(B_iB_jX)$, so both parent
+    spaces lie in $\ker h'_P$:
     \begin{tnmath}
         \[ \tn{ h'_P & \\ A & A } = 0, \qquad\quad \tn{ h'_P & \\ B & B } = 0 \]
     \end{tnmath}
-     Restricting a vector satisfying
-    either sector's parent constraints to each cyclic window therefore
-    gives $(h'_P)_{i,i+1}\psi=0$ for every $i$, and hence
-    $H'_P\psi=\sum_{i=1}^N(h'_P)_{i,i+1}\psi=0$.
-    Equality of the kernel requires the separate intersection and closure
-    properties and is not concluded from this inclusion.
+    Hence each $(h'_P)_{i,i+1}$ annihilates a vector satisfying the parent
+    constraints of either sector, and so does their sum $H'_P$.
 \end{proof}
 
 \begin{lemma}[Local conditions for the uncle kernel]
@@ -256,7 +237,7 @@ infinite-volume Hamiltonian is included here.
     At each periodic length $N\ge2$, a vector is in $\ker H'_P$ if and only
     if every cyclic two-site slice lies in $\ker h'_P$. After grouping its
     two physical sites, this local kernel is precisely the boundary-map
-    range of $U$. The statement does not require injectivity.
+    range of $U$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -377,6 +358,5 @@ infinite-volume Hamiltonian is included here.
     extends to every middle coefficient, and evaluation on each longer
     prefix yields the single boundary $Z$ on all $n+1$ sites.
     The forward inclusion follows by moving a fixed letter through the
-    bilinear trace pairing. This is the coefficient argument of the source
-    Appendix; it assumes neither an intersection identity nor a closure identity.
+    bilinear trace pairing.
 \end{proof}

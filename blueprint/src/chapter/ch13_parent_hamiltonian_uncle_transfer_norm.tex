@@ -1,8 +1,7 @@
 \section{The finite transfer contraction of the uncle trial}
 \label{sec:uncle_trial_transfer_norm}
 
-The two moving intervals enter the actual norm through rectangular Gram
-maps. This finite identity precedes the large-separation estimates in
+The two moving intervals enter the norm through rectangular Gram maps; compare
 \cite[proof of the low-energy-state lemma]{FernandezGonzalez2015Uncle}.
 
 \begin{tntensors}
@@ -19,9 +18,9 @@ maps. This finite identity precedes the large-separation estimates in
         MPSTensor.uncleTwoWallTransfer}
     \leanok
     \uses{def:uncle_wall_gram,def:uncle_two_wall_trial}
-    For the actual one-wall word sums $W_R(w)$, set
+    For the one-wall word sums $W_R(w)$, $|w|=n$, set
     \begin{tnmath}
-        \[ \mathcal G_R^{(n)}(X) = \sum_{|w|=n}W_R(w)XW_R(w)^* = \tn{ W_R : down[heavy] & X) \\ \bar W_R : up[heavy] & } \]
+        \[ \mathcal G_R^{(n)}(X) = \tn{ W_R : down[heavy] & X) \\ \bar W_R : up[heavy] & } \]
     \end{tnmath}
     Thus $\mathcal G_R^{(n)}(I)=Y_n$. The analogous map
     $\mathcal G_L^{(n)}$ reverses the roles of $A$ and $B$.
@@ -63,8 +62,6 @@ maps. This finite identity precedes the large-separation estimates in
         \circ\E_B^{2N-1}\circ\mathcal G_L^{(N+1)}\bigr).
         \label{eq:uncle_source_trial_norm_trace}
     \end{align}
-    No unitality, injectivity, or limiting norm estimate is needed for
-    these finite identities.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -101,9 +98,8 @@ maps. This finite identity precedes the large-separation estimates in
     \end{align}
     holds. Here each weight uses its corresponding left density.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The two rank-one maps $P_A$ and $P_B$ cut the ring into two factors:
+\begin{proof}\leanok
+    Both rank-one maps cut the ring:
     \begin{tnmath}
         \[ \operatorname{Tr}(P_A\circ\mathcal G_R^{(r)}\circ P_B\circ\mathcal G_L^{(s)})
             = \tn{ (\rho_A & W_R : down[heavy] & ) \\ & \bar W_R : up[heavy] & }

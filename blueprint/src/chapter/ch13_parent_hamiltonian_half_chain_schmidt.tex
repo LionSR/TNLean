@@ -37,8 +37,7 @@ conjugate-transposed tensor.
     $(\alpha,\beta)$, whose column at $(\alpha,\beta)$ is the half-chain
     vector
     \begin{tnmath}
-        \[ \ket{\Psi_{\alpha,\beta}} = \sum_{\sigma} \bra{\alpha}A^{\sigma}\ket{\beta}\,\ket{\sigma}
-            = \tn{ A : left=\alpha & A & \cdots & A : right=\beta } \]
+        \[ \ket{\Psi_{\alpha,\beta}} = \tn{ A : left=\alpha & A & \cdots & A : right=\beta } \]
     \end{tnmath}
     The \emph{complementary family} $\Phi$ is the matrix with rows indexed by
     boundary pairs and columns by configurations, whose row at
@@ -56,7 +55,7 @@ conjugate-transposed tensor.
     the two half-chain configuration spaces whose entry at $(\sigma,\tau)$ is
     the matrix product vector component of the joined configuration,
     \begin{tnmath}
-        \[ V^{(2L)}(A)_{\sigma\tau} = \tr(A^{\sigma}A^{\tau}) = \tn[trace]{ A : up[heavy]=\sigma & A : up[heavy]=\tau } \]
+        \[ V^{(2L)}(A)_{\sigma\tau} = \tn[trace]{ A : up[heavy]=\sigma & A : up[heavy]=\tau } \]
     \end{tnmath}
 \end{definition}
 
@@ -65,21 +64,16 @@ conjugate-transposed tensor.
     \lean{MPSTensor.halfChainKernel_eq_mul}
     \leanok
     \uses{def:half_chain_family,def:half_chain_kernel}
-    The coefficient kernel factors as the product $\Psi\Phi$ of the
-    half-chain family with its complementary family. Equivalently,
+    The coefficient kernel is the product $\Psi\Phi$ of the
+    half-chain family with its complementary family:
     \begin{tnmath}
-        \[ \ket{\psi} = \sum_{\alpha,\beta} \ket{\Psi_{\alpha,\beta}}\ket{\Psi_{\beta,\alpha}}
-            = \sum_{\alpha,\beta}\;\tn{ A : left=\alpha & \cdots & A : right=\beta }\;\;\tn{ A : left=\beta & \cdots & A : right=\alpha } \]
+        \[ \ket{\psi} = \sum_{\alpha,\beta}\;\tn{ A : left=\alpha & \cdots & A : right=\beta }\;\;\tn{ A : left=\beta & \cdots & A : right=\alpha } \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Inserting the resolution of the identity
-    $\sum_{\beta}\ket{\beta}\bra{\beta}$ at the two cut bonds of the ring
-    trace yields $\tr(A^{\sigma}A^{\tau})
-        =\sum_{\alpha,\beta}\bra{\alpha}A^{\sigma}\ket{\beta}
-        \bra{\beta}A^{\tau}\ket{\alpha}$.
+    Insert $\Id=\sum_{\beta}\ket{\beta}\bra{\beta}$ at the two cut bonds of the ring.
 \end{proof}
 
 \begin{definition}[Half-chain reduced density matrix]%
@@ -91,13 +85,12 @@ conjugate-transposed tensor.
     \uses{def:half_chain_kernel}
     The \emph{unnormalized half-chain reduced density matrix} of the ring
     state on $2L$ sites is $\rho_L=KK^{\dagger}$ with $K$ the coefficient
-    kernel. Entrywise this is the partial trace of the unnormalized ring state
-    over the complementary half,
+    kernel, the partial trace over the complementary half:
     \begin{tnmath}
-        \[ (\rho_L)_{\sigma\sigma'} = \sum_{\tau} V^{(2L)}(A)_{\sigma\tau}\,\overline{V^{(2L)}(A)_{\sigma'\tau}}
-            = \tn[trace]{ A : up[heavy]=\sigma & A : down[heavy] \\ \bar A : down[heavy]=\sigma' & \bar A : up[heavy] }, \]
+        \[ (\rho_L)_{\sigma\sigma'}
+            = \tn[trace]{ A : up[heavy]=\sigma & A : down[heavy] \\ \bar A : down[heavy]=\sigma' & \bar A : up[heavy] }. \]
     \end{tnmath}
-    and $\rho_L$ is positive semidefinite.
+    It is positive semidefinite.
 \end{definition}
 
 \begin{definition}[Half-chain Gram matrix]%
@@ -105,11 +98,8 @@ conjugate-transposed tensor.
     \lean{MPSTensor.halfChainGram}
     \leanok
     \uses{def:half_chain_family}
-    The \emph{half-chain Gram matrix} is $G=\Psi^{\dagger}\Psi$, the matrix of
-    overlaps
-    $G_{(\alpha,\beta),(\alpha',\beta')}
-        =\braket{\Psi_{\alpha,\beta}}{\Psi_{\alpha',\beta'}}$ of the half-chain
-    vectors:
+    The \emph{half-chain Gram matrix} $G=\Psi^{\dagger}\Psi$ has the overlaps
+    $\braket{\Psi_{\alpha,\beta}}{\Psi_{\alpha',\beta'}}$ as its entries:
     \begin{tnmath}
         \[ G_{(\alpha,\beta),(\alpha',\beta')}
             = \tn{ A : left=\alpha' & A & \cdots & A : right=\beta' \\ \bar A : left=\alpha & \bar A & \cdots & \bar A : right=\beta } \]
@@ -133,10 +123,8 @@ conjugate-transposed tensor.
 
 \begin{proof}
     \leanok
-    The upper row of the ladder for $G$ is $\bra{\alpha'}A^{\sigma}\ket{\beta'}$, the lower row
-    $\overline{\bra{\alpha}A^{\sigma}\ket{\beta}}$, so the sum over $\sigma$ is the $(\alpha',\alpha)$ entry of
-    $\sum_{\sigma}A^{\sigma}\ket{\beta'}\bra{\beta}(A^{\sigma})^{\dagger}$,
-    the $L$-fold transfer map applied to the matrix unit.
+    This is the ladder for $G$, read from the right: the sum over $\sigma$ is the $(\alpha',\alpha)$ entry of
+    $\sum_{\sigma}A^{\sigma}\ket{\beta'}\bra{\beta}(A^{\sigma})^{\dagger}$.
 \end{proof}
 
 \begin{lemma}[Half-chain Schmidt factorization]%
@@ -158,11 +146,9 @@ conjugate-transposed tensor.
 \begin{proof}
     \leanok
     \uses{lem:half_chain_kernel_split}
-    By the splitting $K=\Psi\Phi$ of
-    Lemma~\ref{lem:half_chain_kernel_split},
-    $\rho_L=\Psi(\Phi\Phi^{\dagger})\Psi^{\dagger}$, and the Gram matrix
-    $\Phi\Phi^{\dagger}$ of the complementary family is the transpose of the
-    boundary-swapped half-chain Gram matrix:
+    By $K=\Psi\Phi$ (Lemma~\ref{lem:half_chain_kernel_split}),
+    $\rho_L=\Psi(\Phi\Phi^{\dagger})\Psi^{\dagger}$, and $\Phi\Phi^{\dagger}$ is the transpose of the
+    boundary-swapped Gram matrix:
     \begin{tnmath}
         \[ \rho_L = \tn[trace]{ A : up[heavy] & A : down[heavy] \\ \bar A : down[heavy] & \bar A : up[heavy] \\
             "$SG^{\mathsf T}S$" : region, right \on (2,1)..(2,2) } \]
@@ -219,10 +205,8 @@ conjugate-transposed tensor.
         \label{eq:half_chain_gram_geometric}
     \end{align}
     The hypothesis~(\ref{eq:half_chain_c2_gap}) is the spectral gap condition
-    of \cite[Theorem~6]{PerezGarcia2007Matrix} in the trace-preserving gauge:
-    apart from the simple eigenvalue one, the spectrum of $\E_A$ lies
-    strictly inside the unit disc. The rate $r$ is chosen strictly between the
-    spectral radius of $\E_A-P_{\Lambda}$ and one.
+    of \cite[Theorem~6]{PerezGarcia2007Matrix} in the trace-preserving gauge. The rate $r$ is any number between
+    the spectral radius of $\E_A-P_{\Lambda}$ and one.
 \end{lemma}
 
 \begin{proof}
@@ -234,11 +218,8 @@ conjugate-transposed tensor.
         \[ \E_A^L = \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \qquad\text{and}\qquad
             P_\Lambda = \frac{1}{\tr\Lambda}\;\tn{ \Lambda) & ( } \]
     \end{tnmath}
-     By (\ref{eq:half_chain_gram_transfer}),
-    the deviation of each Gram entry from the corresponding fixed-point projection
-    entry is a matrix element of $(\E_A-P_{\Lambda})^{L}$ applied to a matrix unit,
-    which is bounded by the operator norm of $(\E_A-P_{\Lambda})^{L}$ and therefore
-    decays geometrically below unit spectral radius.
+    By (\ref{eq:half_chain_gram_transfer}), the deviation of a Gram entry from its limit is a matrix element of
+    $(\E_A-P_{\Lambda})^{L}$, whose norm decays geometrically because the spectral radius is below one.
 \end{proof}
 
 \begin{lemma}[Diagonal limit of the half-chain overlaps]%
@@ -287,13 +268,10 @@ conjugate-transposed tensor.
          & \leq C r^{L}.
         \label{eq:half_chain_comparison_geometric}
     \end{align}
-    The limiting matrix is the diagonal matrix $\Lambda\otimes\Lambda$ up to
-    the trace normalization. Together with
-    Lemma~\ref{thm:half_chain_charpoly}, the nonzero spectrum of the
-    half-chain reduced density matrix on the ring of $2L$ sites is that of a
-    $D^2\times D^2$ matrix converging entrywise, geometrically in $L$, to
+    With Lemma~\ref{thm:half_chain_charpoly}, the nonzero spectrum of $\rho_L$ is that of a
+    $D^2\times D^2$ matrix converging to
     $\Lambda\otimes\Lambda/\tr(\Lambda)^2$. Lemma~\ref{thm:half_chain_ordered_limit}
-    proves convergence of the normalized physical eigenvalues.
+    gives the convergence of the normalized physical eigenvalues.
 \end{lemma}
 
 \begin{proof}
@@ -365,10 +343,8 @@ conjugate-transposed tensor.
 
 \begin{proof}
     \leanok
-    Sorting the real characteristic roots in decreasing order places the
-    additional $m$ and $n$ zeros of the nonnegative matrices $M$ and $N$ at
-    the ends of their respective ordered lists, so extending either list by
-    further zeros produces the same sequence.
+    The two characteristic polynomials have the same roots after $m$ and $n$ further zeros. The matrices are
+    nonnegative, so these zeros stand at the ends of the ordered lists.
 \end{proof}
 
 \begin{definition}[Positive boundary density and ring normalization]%
@@ -480,23 +456,17 @@ conjugate-transposed tensor.
     \end{align}
     Repeated eigenvalues are counted with multiplicity, and both lists use
     the zero-extension convention of Definition~\ref{def:half_chain_ordered_spectrum}.
-    No invertibility of $\Lambda$ or finite-length normalization is assumed.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:half_chain_gram_geometric,thm:half_chain_positive_comparison,thm:half_chain_weyl}
-    The geometric transfer estimate $Cr^L$ gives $G_L\to G_\infty$.
-    More generally, whenever $G_L\to\operatorname{diag}(g_p)$ with $g_p\geq0$,
-    continuity of the positive square root implies
-    $H_L\to\operatorname{diag}(g_p g_{p^{\mathrm{swap}}})$, so specializing to
-    $g_{\alpha\beta}=\lambda_\alpha$ yields
-    $H_L\to\Lambda\otimes\Lambda$.
+    The geometric transfer estimate gives $G_L\to G_\infty=\operatorname{diag}(g_{\alpha\beta})$ with
+    $g_{\alpha\beta}=\lambda_\alpha$. By continuity of the positive square root,
+    $H_L\to\operatorname{diag}(g_{\alpha\beta}g_{\beta\alpha})=\Lambda\otimes\Lambda$.
     Taking traces gives $Z_L\to1$ and hence
-    $\widehat H_L\to\Lambda\otimes\Lambda$, from which Weyl's bound and the
-    exact physical comparison yield (\ref{eq:half_chain_ordered_limit})
-    (here square-root continuity establishes qualitative convergence rather
-    than a sharper quantitative rate).
+    $\widehat H_L\to\Lambda\otimes\Lambda$. Weyl's bound and
+    Lemma~\ref{thm:half_chain_positive_comparison} yield (\ref{eq:half_chain_ordered_limit}).
 \end{proof}
 
 \subsection{The unital canonical convention}
@@ -512,10 +482,9 @@ conjugate-transposed tensor.
 
 \begin{proof}
     \leanok
-    Because the transfer map of $B$ is the trace-pairing adjoint of that of
-    $A$, its $L$-th power is the corresponding power of the adjoint, and
-    evaluating this relation on the matrix units in the overlap formula
-    exchanges the boundary pairs.
+    The transfer map of $B$ is the trace-pairing adjoint of that of
+    $A$, and so are their $L$-th powers. On matrix units, (\ref{eq:half_chain_gram_transfer}) exchanges the
+    boundary pairs.
 \end{proof}
 
 \begin{lemma}[Half-chain limit for normal unital tensors]%
@@ -532,10 +501,7 @@ conjugate-transposed tensor.
     Then $Z_L\to1$ and $Z_L>0$ for all sufficiently large $L$.
     For every $k\in\mathbb N$, the physical reduced density obeys
     $s_k(\widehat\rho_L)\to s_k(\Lambda\otimes\Lambda)$.
-    Here normality is assumed explicitly, whereas
-    Theorem~\ref{thm:half_chain_source_limit} derives it from the source
-    canonical conditions and Condition C2.
-    Under the index and decay conventions detailed in
+    In the conventions of
     \cite{gap:pgvwc07_half_chain_spectrum_conventions}, the intermediate Gram
     limit is $\operatorname{diag}_{\alpha\beta}(\lambda_\beta)$.
 \end{lemma}
@@ -570,12 +536,8 @@ conjugate-transposed tensor.
     unit-modulus transfer eigenvalue is one. Then $A$ is normal. For every
     $k\in\mathbb N$, the ordered physical half-chain eigenvalues, with
     multiplicities and zero extension, satisfy
-    $s_k(\widehat\rho_L)\to s_k(\Lambda\otimes\Lambda)$. This gives the
-    one-block canonical half-chain conclusion of
-    \cite[Theorem~6]{PerezGarcia2007Matrix} without an additional normality or
-    complementary-gap assumption. The hypothesis that this is a single
-    canonical block is explicit; reduction of a general weighted canonical
-    representation is not asserted here.
+    $s_k(\widehat\rho_L)\to s_k(\Lambda\otimes\Lambda)$. This is \cite[Theorem~6]{PerezGarcia2007Matrix} for one
+    canonical block; Theorem~\ref{thm:half_chain_general_c2_source} treats weighted sums of blocks.
 \end{theorem}
 
 \begin{proof}
@@ -596,8 +558,7 @@ conjugate-transposed tensor.
     \lean{MPSTensor.norm_mpvState_le_bondDimension_of_unital}
     \leanok
     A unital tensor of positive bond dimension $D$ satisfies
-    $\|\psi_N\|\leq D$ at every length $N$, without primitivity or
-    a spectral gap.
+    $\|\psi_N\|\leq D$ at every length $N$.
 \end{lemma}
 \begin{proof}\leanok
     Positivity and unitality place every transfer eigenvalue in the
@@ -627,8 +588,6 @@ conjugate-transposed tensor.
          & \leq\sum_{\lambda_j<1}\lambda_j^N D_j\longrightarrow0.
         \label{eq:half_chain_weighted_remainder}
     \end{align}
-    No condition on the peripheral transfer spectrum is required for
-    this estimate.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:half_chain_unital_periodic_norm}
@@ -760,7 +719,6 @@ conjugate-transposed tensor.
         \|R_\psi-R_\phi\|
         \le(\|\psi\|+\|\phi\|)\|\psi-\phi\|.
     \end{align}
-    Neither bound depends on the physical half-chain dimension.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -834,9 +792,7 @@ conjugate-transposed tensor.
         |\lambda_i(A,L)-\lambda_i(B,L)|
         \le2\|\widehat\psi_{2L}(A)-\widehat\psi_{2L}(B)\|.
     \end{align}
-    A vanishing normalized physical difference therefore transfers
-    every ordered eigenvalue limit, despite the growing physical
-    half-chain dimension.
+    Hence a vanishing normalized difference of the vectors transfers every ordered eigenvalue limit.
 \end{lemma}
 \begin{proof}
     \leanok

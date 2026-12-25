@@ -28,7 +28,7 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
     In the cyclic coordinates at $i$, put, for boundaries
     $X=(X_1,\ldots,X_b)$ in the product algebra,
     \begin{tnmath}
-        \[ T(X) = h\sum_jc_j\,\Gamma_L^{A_j}(X_j) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X_j } \]
+        \[ T(X) = \sum_jc_j\;\tn[trace]{ h & & & \\ A_j & \cdots & A_j & X_j } \]
     \end{tnmath}
     By (\ref{eq:cyclic_mpv_active_boundary}) and
     (\ref{eq:cyclic_active_local_interaction}), the hypothesis says
@@ -73,7 +73,6 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
     Let $h$ be linear on $L$ sites and suppose $G_L(A)\subseteq\ker h$.
     For every $M\ge L$, every cyclic translate of $h$ annihilates the
     periodic vector $V^{(M)}(A)$. Consequently $H_MV^{(M)}(A)=0$.
-    No positivity or complementary-span condition at $M$ is needed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:cyclic_mpv_active_boundary,lem:cyclic_active_local_interaction}
@@ -107,9 +106,6 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
         H_MV^{(M)}(A) & =0.
         \label{eq:finite_ring_constraint_all_volumes}
     \end{align}
-    The same tensor $A$ and interaction $h$ work at every volume. Nonvanishing
-    of these periodic vectors and uniqueness of the ground state, needed for
-    the full dichotomy, are separate assertions.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:finite_volume_local_kernel_inclusion,lem:local_mps_kernel_all_volumes}

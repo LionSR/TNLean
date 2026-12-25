@@ -11,37 +11,18 @@
 \begin{lemma}[Cyclic trace expansion for a closed MPS chain]\label{thm:trace_eval_word_eq_sum_cyclic}
     \lean{MPSTensor.trace_evalWord_eq_sum_cyclic}
     \leanok
-    For a nonempty closed chain, the trace of the word
-    $A^{\sigma_0}\cdots A^{\sigma_{L-1}}$ is the sum over cyclic virtual-index
-    configurations:
+    The trace of a word of length $L\geq1$ is a sum over the indices of its bonds:
     \begin{tnmath}
-        \[ \tr(A^{\sigma_0}\cdots A^{\sigma_{L-1}})
-            = \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 & \cdots & A : up=\sigma_{L-1} }
-            = \sum_{\alpha_0,\ldots,\alpha_{L-1}} \prod_{t=0}^{L-1} (A^{\sigma_t})_{\alpha_t,\alpha_{t+1}}, \]
+        \[ \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 & \cdots & A : up=\sigma_{L-1} }
+            = \sum_{\alpha_0,\ldots,\alpha_{L-1}} \prod_{t=0}^{L-1} (A^{\sigma_t})_{\alpha_t,\alpha_{t+1}},
+            \qquad \alpha_L=\alpha_0. \]
     \end{tnmath}
-    where $\alpha_L=\alpha_0$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The trace is the diagonal sum:
-    \begin{align}
-        \tr(A^{\sigma_0}\cdots A^{\sigma_{L-1}})
-         & =
-        \sum_{\alpha_0}
-        (A^{\sigma_0}\cdots A^{\sigma_{L-1}})_{\alpha_0,\alpha_0}.
-        \notag
-    \end{align}
-    For prescribed endpoints, the matrix product entry expands as
-    \begin{align}
-        (A^{\sigma_0}\cdots A^{\sigma_{L-1}})_{\alpha_0,\alpha_L}
-         & =
-        \sum_{\alpha_1,\ldots,\alpha_{L-1}}
-        \prod_{t=0}^{L-1}
-        (A^{\sigma_t})_{\alpha_t,\alpha_{t+1}}.
-        \notag
-    \end{align}
-    Substituting $\alpha_L=\alpha_0$ in the trace gives the cyclic formula.
+    The entry $(\alpha_0,\alpha_L)$ of the product $A^{\sigma_0}\cdots A^{\sigma_{L-1}}$ is the sum over
+    $\alpha_1,\ldots,\alpha_{L-1}$, and the trace sets $\alpha_L=\alpha_0$ and sums over it.
 \end{proof}
 
 \begin{definition}[Physical isometry of a family in structural form]
@@ -64,7 +45,7 @@
     arrow from $(j,a)$ to $(j,b)$. The residual tensors define one map
     $V\colon\C^{\mathcal V}\longrightarrow\C^d$,
     \begin{tnmath}
-        \[ V_{i,(j,a,b)} = \tn[up=i, down={{(j,a)},{(j,b)}}]{ V & } = (U_j^i)_{a,b} = \tn{ U_j : up=i, left=a, right=b }. \]
+        \[ V_{i,(j,a,b)} = \tn[up=i, down={{(j,a)},{(j,b)}}]{ V & } = \tn{ U_j : up=i, left=a, right=b }. \]
     \end{tnmath}
     In the pictures of this section both lower legs of $V$ belong to one
     sector $j$.
@@ -104,27 +85,18 @@
     \lean{MPSTensor.virtualBondProjector}
     \leanok
     \uses{def:appendixB_physical_isometry}
-    Let $w_{j,b}=\lambda_{j,b}/(\sum_c\lambda_{j,c}^2)^{1/2}$. The insertion of
-    the normalized bond vector is the map
-    $I_w\colon\C^{\mathcal V}\to\C^{\mathcal V}\otimes\C^{\mathcal V}$,
+    Let $w_{j,b}=\lambda_{j,b}/(\sum_c\lambda_{j,c}^2)^{1/2}$, and let $w_j=\sum_bw_{j,b}\ket{b,b}$ be the
+    normalized bond vector of sector $j$. Its insertion
+    $I_w\colon\C^{\mathcal V}\to\C^{\mathcal V}\otimes\C^{\mathcal V}$ and the virtual bond projector $Q$ on
+    $\C^{\mathcal V}\otimes\C^{\mathcal V}$ are
     \begin{tnmath}
-        \[ I_w\ket{j,a,c} = \sum_b w_{j,b}\ket{j,a,b}\ket{j,b,c}, \qquad\qquad I_w = \sum_j\; \tn{ | & w_j & & | }. \]
+        \begin{equation}
+            I_w = \sum_j\; \tn{ | & w_j & & | } \qquad\qquad
+            Q = \sum_j\; \tn{ | & w_j & & | \\ | & \bar w_j & & | }
+            \label{eq:appendixB_virtual_bond_projector}
+        \end{equation}
     \end{tnmath}
-    The virtual bond projector $Q$ on $\C^{\mathcal V}\otimes\C^{\mathcal V}$
-    has the matrix elements
-    \begin{align}
-        \bra{x,y}Q\ket{x',y'}
-         & =
-        w_{t(x)}w_{t(x')}
-        \label{eq:appendixB_virtual_bond_projector}
-    \end{align}
-    if $x,y$ are composable, $x',y'$ are composable, $x$ and $x'$ have the same
-    source, and $y$ and $y'$ have the same target. Here $t(x)$ is the target of
-    $x$. All other matrix elements vanish. With the four legs of each term in
-    sector $j$,
-    \begin{tnmath}
-        \[ Q = \sum_j\; \tn{ | & w_j & & | \\ | & \bar w_j & & | }. \]
-    \end{tnmath}
+    with all legs of a term in sector $j$.
 \end{definition}
 
 \begin{lemma}[Commutation of the adjacent virtual bond projectors]
@@ -132,24 +104,20 @@
     \lean{MPSTensor.commute_appendixBPairMatrices_virtualBondProjector}
     \leanok
     \uses{def:appendixB_virtual_bond_projectors}
-    The two placements of $Q$ on three sites commute,
-    $Q_{01}Q_{12}=Q_{12}Q_{01}$, and both products are
+    The two placements of $Q$ on three sites commute, and both products are
     \begin{tnmath}
-        \[ \sum_j\; \tn{ | & w_j & & w_j & & | \\ | & \bar w_j & & \bar w_j & & | }. \]
+        \[ Q_{01}Q_{12}=Q_{12}Q_{01} = \sum_j\; \tn{ | & w_j & & w_j & & | \\ | & \bar w_j & & \bar w_j & & | }. \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Consider the matrix elements of the two products between $(x,y,z)$ and
-    $(x',y',z')$. The first is a sum over the middle pair $m$ after $Q_{01}$ has
-    acted. The conditions in (\ref{eq:appendixB_virtual_bond_projector}) fix the
-    source of $m$ to be $t(x')$ and its target to be $t(y)$. The second is a sum
-    over a middle pair $n$, whose source is $t(x)$ and whose target is $t(y')$.
-    In both cases the remaining conditions say that $(x,y,z)$ and $(x',y',z')$
-    are composable, that $x$ and $x'$ have the same source, and that $z$ and $z'$
-    have the same target. The two matrix elements are then both equal to
-    $w_{t(x)}w_{t(x')}w_{t(y)}w_{t(y')}$.
+    By (\ref{eq:appendixB_virtual_bond_projector}) each placement acts on one bond and is the identity on the
+    other legs. The two legs of the middle site belong to one sector, so only terms with the same $j$ meet:
+    \begin{tnmath}
+        \[ Q_{01}Q_{12} = \sum_j\; \tn{ | & w_j & & | & | & | \\ | & \bar w_j & & | & | & | \\ | & | & | & w_j & & | \\ | & | & | & \bar w_j & & | }
+            = \sum_j\; \tn{ | & | & | & w_j & & | \\ | & | & | & \bar w_j & & | \\ | & w_j & & | & | & | \\ | & \bar w_j & & | & | & | } = Q_{12}Q_{01}. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Projector onto the two-site ground space]
@@ -171,11 +139,11 @@
     range. Up to a nonzero factor, the coefficient of $T\ket{j,a,c}$ at
     $(i,i')$ is
     \begin{tnmath}
-        \[ (U_j^i\Lambda_jU_j^{i'})_{a,c} = \tn{ U_j : up=i, left=a & \Lambda_j & U_j : up=i', right=c }. \]
+        \[ \tn{ U_j : up=i, left=a & \Lambda_j & U_j : up=i', right=c }. \]
     \end{tnmath}
     On the other hand, $G_2(B_j)$ consists of the vectors with coefficients
     \begin{tnmath}
-        \[ \tr(B_j^iB_j^{i'}Y) = \tn[trace]{ B_j : up=i & B_j : up=i' & Y }
+        \[ \tn[trace]{ B_j : up=i & B_j : up=i' & Y }
             = \tn[trace]{ U_j : up=i & \Lambda_j & U_j : up=i' & X_j^{-1} & Y & X_j & \Lambda_j }, \]
     \end{tnmath}
     and $X_j^{-1}YX_j\Lambda_j$ runs through all matrices. Thus the range of $T$
