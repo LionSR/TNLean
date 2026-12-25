@@ -41,3 +41,9 @@ the proof of the area law. The other forms are removed; all names are in
 | `IsIsolatedStar.mono`, `RepairStage.HasIsolatedStars.mono`, `IsInitialBirthSeparated.mono`, `IsRepairBirthSeparated.mono` | none; they served only the forms above |
 
 The constant `twoFamilyDecompositionConstant` no longer takes the separation constant as an argument.
+
+## Restatements
+
+| Removed | Theorem that remains |
+|---------|----------------------|
+| `TNLean.PEPS.Approximation.sublinearCollarBoundAt_closed` | `TNLean.PEPS.AreaLaw.sublinearCollarBound_real_explicit`, of which it is the case of template constant 24 |

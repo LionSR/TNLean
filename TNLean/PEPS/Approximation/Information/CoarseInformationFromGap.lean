@@ -56,19 +56,6 @@ noncomputable def collarThresholdClosed (q R : ℕ) (J Δ : ℝ) : ℕ :=
   AreaLaw.sublinearCollarThreshold q R J Δ (AreaLaw.Scan.physicalBoxConstantExplicit q R J Δ)
     (ManyBody.latticeTruncationRadiusConstant R J Δ 10)
 
-/-- **Proposition 9.6 at range `R`, at closed-form constants.** For `q ≥ 1`, `J ≥ 0`,
-`Δ > 0` and every clearance `D₀ > 2R + 10`, the sublinear collar bound at range `R`, clearance
-`D₀` and template constant `24` holds with the constant `collarConstantClosed q R J Δ` and the
-threshold `collarThresholdClosed q R J Δ`; neither depends on `D₀`. Source: area-law
-Propositions 9.5 and 9.6, `08-scanner.tex`, lines 681–827 and 942–943, with Proposition 7.4,
-`06-transport.tex`, lines 377–434. -/
-theorem sublinearCollarBoundAt_closed {q R : ℕ} (hq : 1 ≤ q) {J Δ D₀ : ℝ} (hJ : 0 ≤ J)
-    (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀) :
-    AreaLaw.SublinearCollarBoundAt q R J Δ D₀ 24 (collarConstantClosed q R J Δ)
-      (collarThresholdClosed q R J Δ) :=
-  AreaLaw.sublinearCollarBound_real_explicit (D₀ := D₀) (Ctpl := 24) q R hq hJ hΔ hD₀
-    (by norm_num)
-
 /-- Coarse mutual information on any finite induced domain, from the original
 Hamiltonian and its full-system gap. The constants are uniform in the finite
 physical data, scale and rectangle union.
@@ -86,7 +73,8 @@ theorem coarse_mutualInformation_le {q R : ℕ} (hq : 1 ≤ q) {J Δ : ℝ}
             (∀ t ∈ T, ∀ y ∈ E, u ^ β < ((supDist t y.val : ℤ) : ℝ)) →
             ManyBody.regionMutualInformation Ω X E ≤ C := by
   exact ⟨_, beta_lt_one, _, _, coarse_mutualInformation_le_of_sublinearCollarBoundAt
-    (sublinearCollarBoundAt_closed (R := R) (D₀ := 2 * (R : ℝ) + 11) hq hJ hΔ (by linarith))
+    (sublinearCollarBound_real_explicit (D₀ := 2 * (R : ℝ) + 11) q R hq hJ hΔ (by linarith)
+      le_rfl)
     (amplificationBoundAt_collarAmplification hΔ _) N₀ A₀⟩
 
 /-- Proposition 3.1 on the original square grid, with no assumed collar bound.

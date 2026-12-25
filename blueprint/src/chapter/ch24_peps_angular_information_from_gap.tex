@@ -32,8 +32,8 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
     Fix $q,R\in\mathbb N$ with $q\ge1$, $J\ge0$, $\Delta>0$, and $c>0$. Then $C_{\rm cell}(q,R,J,\Delta,c)>0$ and $K_{\rm cell}(q,R,J,\Delta,c)>0$, and Lemma~\ref{thm:peps_cell_conditional_information_of_collar_explicit} holds with these constants for every range-$R$ Hamiltonian with interaction bound $J$ on a finite integer domain and every unit ground vector with full-system gap $\Delta$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_collar_closed,thm:peps_collar_amplification_bound,thm:peps_cell_information_constants_pos,thm:peps_cell_conditional_information_of_collar_explicit}
-    Positivity follows from Lemma~\ref{thm:peps_cell_information_constants_pos}. Applying Lemma~\ref{thm:peps_collar_closed} at $D_0=2R+11$, Lemma~\ref{thm:peps_collar_amplification_bound} at $(\max\{C,1\},1)$, and Lemma~\ref{thm:peps_cell_conditional_information_of_collar_explicit} gives the bound.
+    \uses{thm:area_law_sublinear_collar_explicit,thm:peps_collar_amplification_bound,thm:peps_cell_information_constants_pos,thm:peps_cell_conditional_information_of_collar_explicit}
+    Positivity follows from Lemma~\ref{thm:peps_cell_information_constants_pos}. Applying Lemma~\ref{thm:area_law_sublinear_collar_explicit} at $D_0=2R+11$ and $C_{\rm tpl}=24$, Lemma~\ref{thm:peps_collar_amplification_bound} at $(\max\{C,1\},1)$, and Lemma~\ref{thm:peps_cell_conditional_information_of_collar_explicit} gives the bound.
 \end{proof}
 
 \begin{definition}[The cell and reset estimates for a family of states]
