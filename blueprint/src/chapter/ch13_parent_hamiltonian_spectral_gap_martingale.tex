@@ -385,50 +385,38 @@
     summing over this bijection yields the direct-sum decompositions.
 \end{proof}
 
-\begin{lemma}[Fixed-volume C3 ground projections with right spectators]
+\begin{lemma}[Kernels of the fixed-volume C3 Hamiltonians]
     \label{thm:fixed-volume-c3-projector-conjugacy}
     \lean{MPSTensor.hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction,
         MPSTensor.ker_hamiltonian_prefix_parentChainInteraction_eq_openChainLeftGroundSpaceES,
         MPSTensor.hamiltonian_restrict_parentChainInteraction_full_window_eq_term,
         MPSTensor.ker_hamiltonian_restrict_parentChainInteraction_eq_openChainTailGroundSpaceES,
-        MPSTensor.ker_hamiltonian_prefix_parentChainInteraction_self_eq_map_groundSpace,
-        MPSTensor.openPrefixGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv,
-        MPSTensor.openPrefixWholeGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv,
-        MPSTensor.openIntervalGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv}
+        MPSTensor.ker_hamiltonian_prefix_parentChainInteraction_self_eq_map_groundSpace}
     \leanok
-    \uses{lem:right-spectator-kernel-projection,thm:open-hamiltonian-right-spectator-conjugacy}
-    Let $K,l,n,r\in\mathbb{N}$.  Suppose that $A$ has nonzero bond dimension,
+    \uses{def:fixed-volume-prefix-ground-projections}
+    Let $K,l,n\in\mathbb{N}$.  Suppose that $A$ has nonzero bond dimension,
     is block injective at length $L_0>0$, and satisfies $L_0+1\leq n$.  The
     kernel of the range-$(L_0+1)$ prefix Hamiltonian on the first $n$ sites of
     the $(n+1)$-site volume is the left open-chain ground space.  When that
     prefix instead fills its own $n$-site volume, its kernel is the whole
     $n$-site ground space.  Independently,
     the kernel of the full final length-$(l+1)$ suffix window beginning at $K$
-    is the tail open-chain ground space.  Let $U_{\mathrm{pre}}$ and
-    $U_{\mathrm{tail}}$ be the canonical right-spectator isometries for the
-    active-volume decompositions $(n+1+r)=(n+1)+r$ and
-    $(K+l+1+r)=(K+l+1)+r$, respectively.  Their orthogonal projections satisfy
-    \begin{align}
-        U_{\mathrm{pre}} G_{\lbrack 0,n)}^{(n+1+r)}U_{\mathrm{pre}}^{-1}
-         & =(G_{\lbrack 0,n)}^{(n+1)})^{\oplus{[d]}^r},       \\
-        U_{\mathrm{tail}} G_{\lbrack K,K+l+1)}^{(K+l+1+r)}U_{\mathrm{tail}}^{-1}
-         & =(G_{\lbrack K,K+l+1)}^{(K+l+1)})^{\oplus{[d]}^r}.
-    \end{align}
+    is the tail open-chain ground space.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The prefix kernel is read fiberwise.  Block injectivity identifies every
-    fiber kernel with the $n$-site MPS ground space, which is precisely the
-    left-window membership condition after fixing the last physical index.
-    When the active prefix fills its smaller volume, the same argument
-    identifies its kernel projection with the whole open-chain ground
-    projection.  The full suffix interval contains one interaction; its cyclic
-    restriction
+    \uses{thm:ph_prefix_kernel_free_right_sites,thm:open_parent_hamiltonian_kernel_ground_space}
+    A prefix that fills its own volume carries the whole open Hamiltonian, and
+    block injectivity identifies the kernel of the latter with the $n$-site
+    MPS ground space.  By
+    Lemma~\ref{thm:ph_prefix_kernel_free_right_sites} with one free right
+    site, the kernel in the $(n+1)$-site volume then consists of the vectors
+    whose restrictions to a fixed last physical index lie in the $n$-site
+    ground space, which is the left-window membership condition.  The full
+    suffix interval contains one interaction; its cyclic restriction
     is the ordinary restriction obtained by fixing the $K$-site prefix, giving
-    the tail-window membership condition.  Orthogonal kernel projections are
-    preserved by the canonical isometry, and the fiberwise kernel-projection
-    identity gives the two displayed formulas.
+    the tail-window membership condition.
 \end{proof}
 
 \begin{lemma}[C3 boundary indices in the fixed final volume]
@@ -2100,13 +2088,11 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 % proof of Theorem 2.1(i), lines 1178--1259.
 \begin{lemma}[Fixed-final-volume martingale condition C3]
     \label{thm:literal_fixed_volume_martingale_c3}
-    \lean{MPSTensor.fixedAmbient_martingaleDifference_conj_rightSpectatorConfigLinearIsometryEquiv,
-        MPSTensor.openIntervalGroundProjectionES_comp_martingaleDifference_conj_rightSpectator,
-        MPSTensor.norm_openIntervalGroundProjectionES_comp_martingaleDifference_le_openChain,
+    \lean{MPSTensor.norm_openIntervalGroundProjectionES_comp_martingaleDifference_le_openChain,
         MPSTensor.fixedAmbient_martingaleDifference_norm_le_of_openChain,
         Kraus.HasComplementaryFixedPointGap.exists_fixedAmbient_martingaleDifference_norm_lt_c3_threshold}
     \leanok
-    \uses{lem:right-spectator-extension,thm:fixed-volume-c3-projector-conjugacy,thm:fixed-volume-c3-boundary-indices,thm:literal_open_chain_martingale_c3}
+    \uses{thm:fixed-volume-c3-projector-conjugacy,thm:fixed-volume-c3-boundary-indices,thm:literal_open_chain_martingale_c3}
     Let $A$ be a primitive MPS tensor with nonzero bond dimension and a
     positive-definite fixed point.  With the overlap length $l>1$ and
     coefficient $\epsilon_l\geq0$ of
@@ -2130,19 +2116,18 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    \uses{lem:right-spectator-extension,thm:fixed-volume-c3-projector-conjugacy,thm:fixed-volume-c3-boundary-indices,thm:literal_open_chain_martingale_c3}
+    \uses{thm:grouped_spectator_norm,thm:fixed-volume-c3-projector-conjugacy,thm:fixed-volume-c3-boundary-indices,thm:literal_open_chain_martingale_c3}
     If $n<l$, then $E_n^{(N)}=0$.  If $n=l$, the endpoint identity gives
     $G_{\Lambda_{l+1}}^{(N)}E_l^{(N)}=0$.  These cases use only
     $\epsilon_l\geq0$.
 
-    Suppose that $n>l$, and set $K=n-l>0$ and $r=N-(n+1)$.  The prefix and
-    whole-prefix conjugacies identify $E_n^{(N)}$ with the direct sum of the
-    $(n+1)$-site martingale difference over the $r$ right spectators.  The
-    interval-projector conjugacy and fiberwise composition then identify the
-    product in
-    (\ref{eq:literal_fixed_volume_martingale_c3}) with the direct sum of its
-    open-chain counterpart.  Isometric conjugacy preserves operator norm, and
-    the fiberwise extension does not increase it.  The bound therefore follows
+    Suppose that $n>l$, and set $K=n-l>0$ and $r=N-(n+1)$.  By
+    Lemma~\ref{thm:grouped_spectator_norm} with interaction range and suffix
+    length $l+1$, active volume $n+1$, and prefix length $n$, the norm of the
+    product in (\ref{eq:literal_fixed_volume_martingale_c3}) is at most that
+    of the same product in the $(n+1)$-site volume.  There
+    Lemma~\ref{thm:fixed-volume-c3-projector-conjugacy} identifies the three
+    kernel projections with the open-chain projections, so the bound follows
     from Lemma~\ref{thm:literal_open_chain_martingale_c3}.
 \end{proof}
 

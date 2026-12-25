@@ -248,6 +248,54 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
+/-- The low cluster of the Hamiltonian of a chain clipped on three bulks. If `mu` is the bottom of
+the spectrum of `Φ.hamiltonian`, isolated by a gap `g`, then the regional sums of the five
+consecutive regions with cuts `a + 1`, `a + 2 * ell`, `b + 1`, `b + 2 * ell` have attained minima
+`e`; the operator `B`, in which the first, third and fifth sums are clipped at `e j + t` and each
+sum is centred at its minimum, has norm at most `3 * t + 4 * ell`; and its spectrum has a cluster
+below `E0 + g / 10`, separated by a gap, with the dimension of the original ground space and
+`tau / 200`-close to it in both directions.
+ALVV, arXiv:1602.08828v2, Corollary 4.6 (`c:goodagsphardtrunc`). -/
+abbrev HasClippedLowCluster {L q : ℕ} (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
+    (a b ell : ℕ) (t mu g tau : ℝ) : Prop :=
+  let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
+  let hH : H.IsHermitian :=
+    (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+  let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
+  mu ∈ spectrum ℝ H →
+  (∀ r ∈ spectrum ℝ H, r = mu ∨ mu + g ≤ r) →
+  let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
+  let A : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
+    ∑ i ∈ Finset.univ.filter
+      (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
+  let J : Finset (Fin (L - 1)) := Finset.univ.filter
+    (fun i ↦ i.val + 1 ∈
+      ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
+  let Y := ∑ i ∈ J, Φ.term i
+  ∃ (e : Fin 5 → ℝ) (E0 : ℝ),
+    let S := ∑ j, e j
+    let K : Finset (Fin 5) := {0, 2, 4}
+    let B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
+      (∑ j, ((if j ∈ K then
+        cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) -
+          (e j : ℂ) • 1)) + Y
+    let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
+    (∃ x : (Fin L → Fin q) → ℂ, star x ⬝ᵥ x = 1 ∧
+      (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
+      ∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
+    E0 + S = mu ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧ ‖B‖ ≤ 3 * t + 4 * (ell : ℝ) ∧
+    ∃ (v : OrthonormalBasis (Fin L → Fin q) ℂ
+        (EuclideanSpace ℂ (Fin L → Fin q))) (lam : (Fin L → Fin q) → ℝ),
+      (∀ j, ι B (v j) = (lam j : ℂ) • v j) ∧
+      let T := Submodule.spectralSpanLE v lam (E0 + g / 10)
+      T = Submodule.spectralSpanLE v lam (E0 + 9 * g / 10) ∧
+      (∀ c : ℝ, E0 + g / 20 ≤ c → c ≤ E0 + 19 * g / 20 →
+        Submodule.spectralSpanLE v lam c = T) ∧
+      Module.finrank ℂ T = Module.finrank ℂ G ∧
+      Submodule.IsCloseTo (tau / 200 : ℝ) T G ∧
+      Submodule.IsCloseTo (tau / 200 : ℝ) G T ∧
+      ∀ j, lam j ≤ E0 + g / 10 ∨ E0 + 9 * g / 10 ≤ lam j
+
 /-- An actual three-bulk clipping at an independent real threshold has an
 accuracy-scaled low cluster. The
 regional minima, clipped operator, spectral basis and restricted residuals
@@ -267,43 +315,8 @@ theorem exists_five_region_independent_scaled_low_cluster
     (htail : (288 * Real.exp (11 / 8)) *
       Real.exp (-(t - g) / 8) ≤ xi)
     (hxi : xi ≤ tau * g / 1000000) :
-    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-    let hH : H.IsHermitian :=
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-    mu ∈ spectrum ℝ H →
-    (∀ r ∈ spectrum ℝ H, r = mu ∨ mu + g ≤ r) →
-    let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
-    let A : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
-      ∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
-    let J : Finset (Fin (L - 1)) := Finset.univ.filter
-      (fun i ↦ i.val + 1 ∈
-        ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-    let Y := ∑ i ∈ J, Φ.term i
-    ∃ (e : Fin 5 → ℝ) (E0 : ℝ),
-      let S := ∑ j, e j
-      let K : Finset (Fin 5) := {0, 2, 4}
-      let B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-        (∑ j, ((if j ∈ K then
-          cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) -
-            (e j : ℂ) • 1)) + Y
-      let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-      (∃ x : (Fin L → Fin q) → ℂ, star x ⬝ᵥ x = 1 ∧
-        (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-        ∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      E0 + S = mu ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧ ‖B‖ ≤ 3 * t + 4 * (ell : ℝ) ∧
-      ∃ (v : OrthonormalBasis (Fin L → Fin q) ℂ
-          (EuclideanSpace ℂ (Fin L → Fin q))) (lam : (Fin L → Fin q) → ℝ),
-        (∀ j, ι B (v j) = (lam j : ℂ) • v j) ∧
-        let T := Submodule.spectralSpanLE v lam (E0 + g / 10)
-        T = Submodule.spectralSpanLE v lam (E0 + 9 * g / 10) ∧
-        (∀ tau : ℝ, E0 + g / 20 ≤ tau → tau ≤ E0 + 19 * g / 20 →
-          Submodule.spectralSpanLE v lam tau = T) ∧
-        Module.finrank ℂ T = Module.finrank ℂ G ∧
-        Submodule.IsCloseTo (tau / 200 : ℝ) T G ∧
-        Submodule.IsCloseTo (tau / 200 : ℝ) G T ∧
-        ∀ j, lam j ≤ E0 + g / 10 ∨ E0 + 9 * g / 10 ≤ lam j := by
+    HasClippedLowCluster Φ h0 a b ell t mu g tau := by
+  unfold HasClippedLowCluster
   intro H hH G hmu hgap k A J Y
   have : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,

@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import QICLean.ManyBody.Hamiltonian.Models
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
 import QICLean.Algebra.Combinatorics.TwoWindowSum
 import TNLean.Algebra.RegionTensorCoordinates
 import QICLean.Algebra.OperatorSchmidt.Bounds
@@ -34,7 +34,7 @@ It also contains the following results.
 
 * `TNLean.MPS.AreaLaw.exists_actual_regional_clipped_polynomial_family_fin`: common polynomial
   families for the actual clipped Hamiltonian.
-* `TNLean.MPS.AreaLaw.exists_common_physical_chebyshev_viable_family_fin`: physical polynomial
+* `TNLean.MPS.AreaLaw.TwoWindowCore.IsPolynomialFamily.chebyshev_viable`: physical polynomial
   families and Chebyshev viability.
 
 ## References
@@ -72,85 +72,28 @@ private theorem intertwining_of_conjugation
   rw [Tm.symm_apply_apply] at hx
   exact hx
 
-/-- The same common physical family gives a middle-first tensor decomposition
-of the conjugated polynomial filter. Its fixed coordinate isometry first
-separates exterior and middle, applies the inverse product orthonormal basis,
-and exchanges the two tensor factors. The original matrix identity is retained.
-The family and its count and open-boundary bond bound `(B + 2) ^ k` precede
-every supported exterior operator and polynomial choice. Supporting ALVV,
-arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
-theorem exists_common_physical_aeval_mpo_middleFirst_family_fin
-    {L q ell a b B k : ℕ}
-    (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, ManyBody.IsSupportedOn (WL r)
-      (interval L (a + r.val) (a + r.val + 2)))
-    (hright : ∀ r, ManyBody.IsSupportedOn (WR r)
-      (interval L (b + r.val) (b + r.val + 2)))
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
-      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
-    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
-  let Ksites := interval L (a + 2 * ell) (b + 1)
-  let eK := intervalShiftOrderIso
-    (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-  let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
-  let J := interval L (a + ell) (b + ell + 1)
-  let eJ := intervalShiftOrderIso
-    (show a + ell ≤ b + ell + 1 by omega)
-    (show b + ell + 1 ≤ L by omega)
-  let D := (q * k) ^ (18 * ell + 2 * (k / ell))
-  let Tm := Entropy.regionTensorCoordinates q J
-  ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
-    N ≤ D ^ 2 ∧
-      (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((B + 2) ^ k) (fun w ↦ W r
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
-        ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
-        ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
-        let F : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) →
-            Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-          Sum.elim (Sum.elim WL WR) ![PL, Pmid, PR]
-        ∀ P : Polynomial ℂ, P.natDegree ≤ k →
-          ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ,
-            Polynomial.aeval (∑ a, F a) P =
-              (∑ r, M r ⊗ₖ W r).submatrix
-                ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans
-                  (Equiv.prodComm _ _))
-                ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans
-                  (Equiv.prodComm _ _)) ∧
-            (Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-                Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
-                  (Polynomial.aeval (∑ a, F a) P) =
-              (∑ r, TensorProduct.mapL
-                (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                  (n := J → Fin q) (W r))
-                (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                  (n := {v // v ∉ J} → Fin q) (M r))) ∘L
-                Tm.toContinuousLinearEquiv.toContinuousLinearMap) ∧
-            Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-                Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
-                  (Polynomial.aeval (∑ a, F a) P) ∘L
-                Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
-              ∑ r, TensorProduct.mapL
-                (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                  (n := J → Fin q) (W r))
-                (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                  (n := {v // v ∉ J} → Fin q) (M r)) := by
-  intro Ksites eK Mphys Pmid J eJ D Tm
-  obtain ⟨N, W, hN, hW, hdecomp⟩ :=
-    exists_common_physical_aeval_mpo_family_fin
-      WL WR hleft hright hab hb hell hq hk Mcore hMcore
-  refine ⟨N, W, hN, hW, ?_⟩
-  intro PL PR hPL hPR F P hP
-  obtain ⟨M, hM⟩ := hdecomp PL PR hPL hPR P hP
+/-- A combination of operators `W r` on the region `J` decomposes, in the tensor coordinates that
+put `J` first, as the sum of the tensor products of `W r` with the exterior factors. The matrix
+identity, the intertwining identity and the conjugation identity have the same exterior factors.
+Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
+theorem IsMiddleCombination.exists_middleFirst {L q N : ℕ} {J : Finset (Fin L)}
+    {W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ} {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hX : IsMiddleCombination J W X) :
+    let Tm := Entropy.regionTensorCoordinates q J
+    let X' := Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) X
+    ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ,
+      let Y := ∑ r, TensorProduct.mapL (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W r))
+        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M r))
+      X = (∑ r, M r ⊗ₖ W r).submatrix
+        ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _))
+        ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _)) ∧
+      Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L X' =
+        Y ∘L Tm.toContinuousLinearEquiv.toContinuousLinearMap ∧
+      Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L X' ∘L
+        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap = Y := by
+  obtain ⟨M, hM⟩ := hX
   have hconj := Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hM
-  exact ⟨M, hM, intertwining_of_conjugation Tm _ _ hconj, hconj⟩
+  exact ⟨M, hM, intertwining_of_conjugation _ _ _ hconj, hconj⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -389,12 +332,11 @@ private theorem exists_actual_clipped_polynomial_family_fin
     dsimp only [Pcore]
     rw [hMcoreEq, ← ManyBody.placeAlong_subtype]
     exact ManyBody.placeAlong_placeAlong _ _ _
-  obtain ⟨N, W, hN, _hW, hdecomp⟩ :=
-    exists_common_physical_aeval_mpo_family_fin
-      WL WR hWL hWR hab hb hell hq hdegree Mcore hMcore
-  refine ⟨N, W, hN, ?_⟩
+  obtain ⟨N, W, hW⟩ := exists_common_physical_aeval_mpo_family_fin
+    ⟨WL, WR, Mcore, hWL, hWR, hab, hb, hell, hMcore⟩ hq hdegree
+  refine ⟨N, W, (Fintype.card_fin N).symm.trans_le hW.card_le, ?_⟩
   intro Q hQ
-  obtain ⟨M, hM⟩ := hdecomp PL PR hPL hPR Q hQ
+  obtain ⟨M, hM⟩ := hW.isMiddleCombination PL PR hPL hPR Q hQ
   have hsumCore : (∑ r, Sum.elim (Sum.elim WL WR) ![PL, Pcore, PR] r) = B := by
     rw [hPcore]
     exact hsum
@@ -510,11 +452,10 @@ noncomputable section
 
 namespace TNLean.MPS.AreaLaw
 
-/-- A single physical middle family improves viability for the actual
+/-- Every common polynomial family improves viability for the actual
 Chebyshev polynomial filter under explicit symmetry, spectral-gap and
-upper-spectrum assumptions. The middle family precedes all supported
-exterior operators and spectral choices. Its count is at most `D^2` and
-its open-boundary bond is at most `(B + 2) ^ k`.
+upper-spectrum assumptions. The family precedes all supported
+exterior operators and spectral choices.
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333,
 Definition `def:Cheby-AGSP`, lines 789–803, Theorem `thm:Cheby-AGSP`,
 lines 809–853, and Lemma `l:er`, lines 597–622.
@@ -524,84 +465,45 @@ closed low/high conditions and `δ < 1`. Positivity of the unsquared filter
 is not asserted. See the companion notes:
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf -/
-theorem exists_common_physical_chebyshev_viable_family_fin
-    {L q ell a b B k : ℕ}
-    (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, ManyBody.IsSupportedOn (WL r)
-      (interval L (a + r.val) (a + r.val + 2)))
-    (hright : ∀ r, ManyBody.IsSupportedOn (WR r)
-      (interval L (b + r.val) (b + r.val + 2)))
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
-      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
-    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
-    let Ksites := interval L (a + 2 * ell) (b + 1)
-    let eK := intervalShiftOrderIso
-      (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-    let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-    let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
+theorem TwoWindowCore.IsPolynomialFamily.chebyshev_viable
+    {L q ell a b B k χ N : ℕ} {S : TwoWindowCore L q ell a b B}
+    {W : Fin N → Matrix (interval L (a + ell) (b + ell + 1) → Fin q)
+      (interval L (a + ell) (b + ell + 1) → Fin q) ℂ}
+    (hW : S.IsPolynomialFamily k χ W)
+    {PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hPL : ManyBody.IsSupportedOn PL (interval L 0 (a + 1)))
+    (hPR : ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L)) :
     let J := interval L (a + ell) (b + ell + 1)
-    let eJ := intervalShiftOrderIso
-      (show a + ell ≤ b + ell + 1 by omega)
-      (show b + ell + 1 ≤ L by omega)
     let D : ℕ := (q * k) ^ (18 * ell + 2 * (k / ell))
     let Tm := Entropy.regionTensorCoordinates q J
     let HM := EuclideanSpace ℂ (J → Fin q)
     let HE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
     let Hspace : Type := HM ⊗[ℂ] HE
-    ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
-      let A : Fin N → HM →L[ℂ] HM := fun r ↦
-        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W r)
-      let grow : Submodule ℂ HM → Submodule ℂ HM := fun S ↦
-        ⨆ r : Fin N, S.map (A r : HM →ₗ[ℂ] HM)
-      N ≤ D ^ (2 : ℕ) ∧
-        (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-          ((B + 2) ^ k) (fun w ↦ W r
-            (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-            (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-        ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
-          ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
-          ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
-          let F : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) →
-              Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-            Sum.elim (Sum.elim WL WR) ![PL, Pmid, PR]
-          let Hphys : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ i, F i
-          let Hm : Hspace →L[ℂ] Hspace :=
-            Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-              Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Hphys ∘L
-              Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
-          ∀ hHm : (Hm : Hspace →ₗ[ℂ] Hspace).IsSymmetric,
-            let n : ℕ := Module.finrank ℂ Hspace
-            let hn : Module.finrank ℂ Hspace = n := rfl
-            let eig : Fin n → ℝ := hHm.eigenvalues hn
-            let eigBasis : OrthonormalBasis (Fin n) ℂ Hspace :=
-              hHm.eigenvectorBasis hn
-            ∀ η₀ η₁ u : ℝ, η₀ < η₁ → η₁ ≤ u →
-              (∀ j, eig j ≤ u) → (∀ j, eig j ≤ η₀ ∨ η₁ ≤ eig j) →
-              let G : Submodule ℂ Hspace := Submodule.span ℂ (eigBasis '' {j | eig j ≤ η₀})
-              let Δ : ℝ := (2 * Real.exp
-                (-2 * (k : ℝ) * Real.sqrt ((η₁ - η₀) / (u - η₀)))) ^ (2 : ℕ)
-              ∀ (S : Submodule ℂ HM) (δ : ℝ),
-                Submodule.IsViable (𝕜 := ℂ) (E := HM) (F := HE) δ S G → δ < (1 : ℝ) →
-                let V : Submodule ℂ HM := grow S
-                Module.finrank ℂ V ≤ D ^ (2 : ℕ) * Module.finrank ℂ S ∧
-                  Submodule.IsViable (𝕜 := ℂ) (E := HM) (F := HE)
-                    (Δ / ((1 : ℝ) - δ) ^ (2 : ℕ)) V G := by
-  intro Ksites eK Mphys Pmid J eJ D Tm HM HE Hspace
-  obtain ⟨N, W, hN, hW, hdecomp⟩ :=
-    exists_common_physical_aeval_mpo_family_fin
-      WL WR hleft hright hab hb hell hq hk Mcore hMcore
-  refine ⟨N, W, ?_⟩
-  intro A grow
-  refine ⟨hN, hW, ?_⟩
-  intro PL PR hPL hPR F Hphys Hm hHm n hn eig eigBasis η₀ η₁ u hsep hupperEndpoint hupper hgap
-  exact Matrix.chebyshev_viability_of_conjugated_polynomial_family_of_card_le Hphys W Tm
-    (fun Q hQ ↦ (hdecomp PL PR hPL hPR Q hQ).imp fun M hM ↦
+    let Hm : Hspace →L[ℂ] Hspace :=
+      Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
+        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (∑ t, S.family PL PR t) ∘L
+        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
+    ∀ hHm : (Hm : Hspace →ₗ[ℂ] Hspace).IsSymmetric,
+      let eig := hHm.eigenvalues rfl
+      ∀ η₀ η₁ u : ℝ, η₀ < η₁ → η₁ ≤ u →
+        (∀ j, eig j ≤ u) → (∀ j, eig j ≤ η₀ ∨ η₁ ≤ eig j) →
+        let G : Submodule ℂ Hspace :=
+          Submodule.span ℂ (hHm.eigenvectorBasis rfl '' {j | eig j ≤ η₀})
+        let Δ : ℝ := (2 * Real.exp
+          (-2 * (k : ℝ) * Real.sqrt ((η₁ - η₀) / (u - η₀)))) ^ (2 : ℕ)
+        ∀ (U : Submodule ℂ HM) (δ : ℝ),
+          Submodule.IsViable (𝕜 := ℂ) (E := HM) (F := HE) δ U G → δ < (1 : ℝ) →
+          let V : Submodule ℂ HM := ⨆ r : Fin N, U.map
+            (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W r) : HM →ₗ[ℂ] HM)
+          Module.finrank ℂ V ≤ D ^ (2 : ℕ) * Module.finrank ℂ U ∧
+            Submodule.IsViable (𝕜 := ℂ) (E := HM) (F := HE)
+              (Δ / ((1 : ℝ) - δ) ^ (2 : ℕ)) V G := by
+  intro J D Tm HM HE Hspace Hm hHm eig η₀ η₁ u hsep hupperEndpoint hupper hgap
+  exact Matrix.chebyshev_viability_of_conjugated_polynomial_family_of_card_le _ W Tm
+    (fun Q hQ ↦ (hW.isMiddleCombination PL PR hPL hPR Q hQ).imp fun M hM ↦
       Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hM)
-    (D ^ (2 : ℕ)) hN hHm n hn η₀ η₁ u hsep hupperEndpoint hupper hgap
+    (D ^ (2 : ℕ)) ((Fintype.card_fin N).symm.trans_le hW.card_le) hHm _ rfl
+    η₀ η₁ u hsep hupperEndpoint hupper hgap
 
 end TNLean.MPS.AreaLaw
 

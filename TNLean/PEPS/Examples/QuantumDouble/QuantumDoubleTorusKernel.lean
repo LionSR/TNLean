@@ -545,25 +545,29 @@ theorem finrank_ker_quantumDoubleKHamiltonian :
     finrank_span_eq_card linearIndependent_quantumDoubleKSectorVector,
     Nat.card_eq_fintype_card]
 
+/-- The full-lattice quantum-double interaction has a nonzero zero-energy ground space. -/
+theorem zeroSpace_quantumDoubleKInteraction_ne_bot :
+    (quantumDoubleKInteraction G width height).zeroSpace ≠ ⊥ := by
+  intro hbot
+  let C₀ : CommutingPairConjugacyClass G := ⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩
+  let ψ := WithLp.toLp 2 (quantumDoubleKSectorVector (width := width) (height := height) C₀)
+  have hmem : ψ ∈ (quantumDoubleKInteraction G width height).zeroSpace := by
+    rw [ManyBody.Interaction.mem_zeroSpace_iff]
+    have hker := quantumDoubleKSectorVector_mem_ker (width := width) (height := height) C₀
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, quantumDoubleKHamiltonian,
+      ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
+        (fun i => quantumDoubleKInteraction_posSemidef i)] at hker
+    exact hker
+  rw [hbot, Submodule.mem_bot] at hmem
+  exact quantumDoubleKSectorVector_ne_zero C₀ (congrArg WithLp.ofLp hmem)
+
 /-- The full-lattice quantum-double interaction is frustration free, with a
 nonzero zero-energy ground space. -/
 theorem isFrustrationFree_quantumDoubleKInteraction :
-    (quantumDoubleKInteraction G width height).IsFrustrationFree := by
-  apply ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
-    (Φ := quantumDoubleKInteraction G width height)
-  · exact quantumDoubleKInteraction_posSemidef
-  · intro hbot
-    let C₀ : CommutingPairConjugacyClass G := ⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩
-    let ψ := WithLp.toLp 2 (quantumDoubleKSectorVector (width := width) (height := height) C₀)
-    have hmem : ψ ∈ (quantumDoubleKInteraction G width height).zeroSpace := by
-      rw [ManyBody.Interaction.mem_zeroSpace_iff]
-      have hker := quantumDoubleKSectorVector_mem_ker (width := width) (height := height) C₀
-      rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, quantumDoubleKHamiltonian,
-        ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
-          (fun i => quantumDoubleKInteraction_posSemidef i)] at hker
-      exact hker
-    rw [hbot, Submodule.mem_bot] at hmem
-    exact quantumDoubleKSectorVector_ne_zero C₀ (congrArg WithLp.ofLp hmem)
+    (quantumDoubleKInteraction G width height).IsFrustrationFree :=
+  ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
+    (Φ := quantumDoubleKInteraction G width height) quantumDoubleKInteraction_posSemidef
+    zeroSpace_quantumDoubleKInteraction_ne_bot
 
 /-- For a finite abelian group `G`, the torus quantum-double ground-space
 degeneracy is `|G|²`. -/

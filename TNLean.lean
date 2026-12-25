@@ -267,6 +267,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccurac
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationScaleFreeBond
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.PhysicalDGSampleOnceOutput
@@ -984,6 +985,8 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
+public import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
@@ -993,9 +996,7 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurject
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
@@ -2795,9 +2796,11 @@ public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalizat
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalOrder
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleStability
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel

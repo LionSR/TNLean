@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 
 /-!
@@ -40,8 +40,6 @@ dimension `1 = 1 ^ k` without the `+ 2` additive term.
 * `TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin_bond_one`: under the hypotheses
   of `exists_common_physical_aeval_mpo_family_fin` with `B = 1`, the common middle family achieves
   exact open-boundary bond dimension `1` and size at most `D ^ 2`.
-* `TNLean.MPS.AreaLaw.exists_common_physical_aeval_periodic_family_fin_bond_one`: identity-cap
-  trace-chain presentation of the same bond-one common middle family at virtual dimension `1`.
 -/
 
 @[expose] public section
@@ -521,50 +519,12 @@ exterior pair `(PL, PR)` and every polynomial `P` of degree at most `k`.
 
 Source: ALVV, arXiv:1602.08828v2, Proposition 5.7 (`prop:Cheby-AGSP-eff`), lines 1311–1333;
 documented in `docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`. -/
-theorem exists_common_physical_aeval_mpo_family_fin_bond_one
-    {L q ell a b k : ℕ}
-    (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, ManyBody.IsSupportedOn (WL r)
-      (interval L (a + r.val) (a + r.val + 2)))
-    (hright : ∀ r, ManyBody.IsSupportedOn (WR r)
-      (interval L (b + r.val) (b + r.val + 2)))
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
-      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
-    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) 1 (fun w ↦ Mcore
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
-  let Ksites := interval L (a + 2 * ell) (b + 1)
-  let eK := intervalShiftOrderIso
-    (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-  let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
-  let J := interval L (a + ell) (b + ell + 1)
-  let eJ := intervalShiftOrderIso
-    (show a + ell ≤ b + ell + 1 by omega)
-    (show b + ell + 1 ≤ L by omega)
-  let D := (q * k) ^ (18 * ell + 2 * (k / ell))
-  ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
-    N ≤ D ^ 2 ∧
-      (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q) 1 (fun w ↦ W r
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
-        ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
-        ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
-        let F : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) →
-            Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-          Sum.elim (Sum.elim WL WR) ![PL, Pmid, PR]
-        ∀ P : Polynomial ℂ, P.natDegree ≤ k →
-          ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ,
-            Polynomial.aeval (∑ a, F a) P =
-              (∑ r, M r ⊗ₖ W r).submatrix
-                ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans
-                  (Equiv.prodComm _ _))
-                ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans
-                  (Equiv.prodComm _ _)) := by
+theorem exists_common_physical_aeval_mpo_family_fin_bond_one {L q ell a b k : ℕ}
+    (S : TwoWindowCore L q ell a b 1) (hq : 2 ≤ q) (hk : 1 ≤ k) :
+    ∃ (N : ℕ) (W : Fin N → Matrix (interval L (a + ell) (b + ell + 1) → Fin q)
+      (interval L (a + ell) (b + ell + 1) → Fin q) ℂ), S.IsPolynomialFamily k 1 W := by
   classical
+  obtain ⟨WL, WR, Mcore, hleft, hright, hab, hb, hell, hMcore⟩ := S
   let β := fun _ : Fin L ↦ Fin q
   let Ksites := interval L (a + 2 * ell) (b + 1)
   let eK := intervalShiftOrderIso
@@ -587,14 +547,11 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
     exact place_placeAlong_smul_singleSiteProductOp eK.toEquiv c₀ Ocore
   let Collar : Finset (Fin L) := J \ Z
   let I := Fin (k + 1) × (↥Collar → Fin q) × (↥Collar → Fin q)
-  let N := Fintype.card I
-  let enum : I ≃ Fin N := Fintype.equivFin I
   let Widx : I → Matrix (J → Fin q) (J → Fin q) ℂ := fun ⟨r, η, θ⟩ ↦
     collarOp J Z (fun v ↦ Ofull v ^ r.val) η θ
-  let W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ := fun idx ↦ Widx (enum.symm idx)
-  have hcardN : N ≤ D ^ 2 := by
-    have hcardI : N = (k + 1) * q ^ (2 * Collar.card) := by
-      simp only [N, I, Fintype.card_prod, Fintype.card_fin, Fintype.card_fun, Fintype.card_coe]
+  have hcardI : Fintype.card I ≤ D ^ 2 := by
+    have hcardI : Fintype.card I = (k + 1) * q ^ (2 * Collar.card) := by
+      simp only [I, Fintype.card_prod, Fintype.card_fin, Fintype.card_fun, Fintype.card_coe]
       rw [two_mul, pow_add]
     rw [hcardI]
     have hcol : 2 * Collar.card ≤ 4 * ell + 4 := by
@@ -602,15 +559,12 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
       omega
     exact (Nat.mul_le_mul_left (k + 1) (Nat.pow_le_pow_right (by omega) hcol)).trans
       (bond_one_family_card_le_square hell hq hk)
-  have hWbond : ∀ idx : Fin N, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q) 1 (fun w ↦ W idx
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) := by
-    intro idx
-    rcases hidx : enum.symm idx with ⟨r, η, θ⟩
-    simp only [W, hidx, Widx, collarOp]
-    exact isOpenMPS_one_singleSiteProductOp_equiv eJ.toEquiv _
-  refine ⟨N, W, hcardN, hWbond, ?_⟩
-  intro PL PR hPL hPR F P hP
+  suffices h : TwoWindowCore.IsPolynomialFamily
+      ⟨WL, WR, Mcore, hleft, hright, hab, hb, hell, hMcore⟩ k 1 Widx from
+    ⟨_, _, h.comp_equiv (Fintype.equivFin I).symm⟩
+  refine ⟨hcardI, fun i ↦ isOpenMPS_one_singleSiteProductOp_equiv eJ.toEquiv _,
+    fun PL PR hPL hPR P hP ↦ ?_⟩
+  let F := Sum.elim (Sum.elim WL WR) ![PL, Pmid, PR]
   let eZ := outInEquiv q Z
   let Hext : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
     PL + PR + (∑ r : Fin (2 * ell), WL r) + (∑ r : Fin (2 * ell), WR r)
@@ -658,7 +612,7 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
     else σOut ⟨v.val, hv⟩
   let Midx : I → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ :=
     fun ⟨r, η, θ⟩ σOut τOut ↦ Y r (glueZc σOut η) (glueZc τOut θ)
-  refine ⟨fun idx ↦ Midx (enum.symm idx), ?_⟩
+  refine ⟨Midx, ?_⟩
   ext σ τ
   have hLHS : Polynomial.aeval (∑ t, F t) P σ τ =
       ∑ r : Fin (k + 1), Y r (fun v ↦ σ v.val) (fun v ↦ τ v.val) *
@@ -672,17 +626,6 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
       singleSiteProductOp]
     rfl
   rw [hLHS, Matrix.submatrix_apply, Matrix.sum_apply]
-  have hsum_eq :
-      ∑ idx : Fin N, (Midx (enum.symm idx) ⊗ₖ W idx)
-          (((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) σ)
-          (((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) τ) =
-        ∑ i : I, (Midx i ⊗ₖ Widx i)
-          (((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) σ)
-          (((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) τ) :=
-    Equiv.sum_comp enum.symm (fun i ↦ (Midx i ⊗ₖ Widx i)
-      (((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) σ)
-      (((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)) τ))
-  rw [hsum_eq]
   simp only [I, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   let η₀ : ↥Collar → Fin q := fun v ↦ σ v.val
@@ -720,73 +663,6 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
         Widx (r, η, θ) (fun v : J ↦ σ v.val) (fun v : J ↦ τ v.val) = 0
     rw [hWsplit η θ, ite_eq_right (fun h ↦ hη h.1), zero_mul, mul_zero]
   · intro h; exact absurd (Finset.mem_univ η₀) h
-
-/-- Identity-cap trace-chain presentation of the bond-one common middle family at exact virtual
-dimension `1`. Supporting the `B = 1` case of ALVV, arXiv:1602.08828v2, Proposition 5.7,
-lines 1311–1333. -/
-theorem exists_common_physical_aeval_periodic_family_fin_bond_one
-    {L q ell a b k : ℕ}
-    (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, ManyBody.IsSupportedOn (WL r)
-      (interval L (a + r.val) (a + r.val + 2)))
-    (hright : ∀ r, ManyBody.IsSupportedOn (WR r)
-      (interval L (b + r.val) (b + r.val + 2)))
-    (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
-    (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
-      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
-    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) 1 (fun w ↦ Mcore
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
-      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
-  let Ksites := interval L (a + 2 * ell) (b + 1)
-  let eK := intervalShiftOrderIso
-    (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
-  let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
-  let J := interval L (a + ell) (b + ell + 1)
-  let eJ := intervalShiftOrderIso
-    (show a + ell ≤ b + ell + 1 by omega)
-    (show b + ell + 1 ≤ L by omega)
-  let D := (q * k) ^ (18 * ell + 2 * (k / ell))
-  ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
-    N ≤ D ^ 2 ∧
-      (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q) 1 (fun w ↦ W r
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      (∀ r : Fin N,
-        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q 1,
-          (W r).submatrix (fun σ z ↦ σ (eJ.symm z))
-            (fun σ z ↦ σ (eJ.symm z)) =
-              MPOTensor.traceChainOperator Ar
-                (1 : Matrix (Fin 1) (Fin 1) ℂ)) ∧
-      ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
-        ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
-        ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
-        let F : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) →
-            Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-          Sum.elim (Sum.elim WL WR) ![PL, Pmid, PR]
-        ∀ P : Polynomial ℂ, P.natDegree ≤ k →
-          ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ,
-            Polynomial.aeval (∑ a, F a) P =
-              (∑ r, M r ⊗ₖ W r).submatrix
-                ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans
-                  (Equiv.prodComm _ _))
-                ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans
-                  (Equiv.prodComm _ _)) := by
-  obtain ⟨N, W, hN, hW, hdecomp⟩ :=
-    exists_common_physical_aeval_mpo_family_fin_bond_one
-      WL WR hleft hright hab hb hell hq hk Mcore hMcore
-  refine ⟨N, W, hN, hW, ?_, hdecomp⟩
-  intro r
-  exact MPOTensor.exists_traceChainOperator_of_isOpenMPS_paired
-    (by omega) le_rfl
-    ((W r).submatrix (fun σ z ↦ σ (intervalShiftOrderIso
-      (show a + ell ≤ b + ell + 1 by omega)
-      (show b + ell + 1 ≤ L by omega) |>.symm z))
-      (fun σ z ↦ σ (intervalShiftOrderIso
-      (show a + ell ≤ b + ell + 1 by omega)
-      (show b + ell + 1 ≤ L by omega) |>.symm z)))
-    (hW r)
 
 end TNLean.MPS.AreaLaw
 
