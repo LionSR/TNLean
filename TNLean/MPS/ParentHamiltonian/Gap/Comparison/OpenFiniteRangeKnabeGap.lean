@@ -257,7 +257,7 @@ theorem cyclicWindowSum_hamiltonian_restrict_chainTranslates_quadraticForm_gap
   · rw [hinterval]
     have hpos := posSemidef_hamiltonian (Φ := (chainTranslates R N h).restrict
       fun i ↦ n - W ≤ i.val ∧ i.val + R ≤ n) fun i ↦
-        LocalInteraction.forall_restrict_term Matrix.PosSemidef.zero
+      LocalInteraction.forall_restrict_term Matrix.PosSemidef.zero
         (Matrix.nonneg_iff_posSemidef.mp (isStarProjection_chainTranslates_term hh i).nonneg)
     exact (Matrix.isPositive_toEuclideanLin_iff.mpr
       hpos).quadraticForm_sq_ge_of_forall_hasEigenvalue hγ.le

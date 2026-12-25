@@ -1424,6 +1424,32 @@ tensors.
     part follows from a finite subcover of $K$.
 \end{proof}
 
+\begin{lemma}[Parent Hamiltonians whose range is the injectivity length]
+    \label{thm:open_gap_injectivity_length_range}
+    \lean{MPSTensor.ker_hamiltonian_parentChainInteraction_eq_of_intersection,
+        MPSTensor.exists_hamiltonian_parentChainInteraction_gap_of_intersection}
+    \leanok
+    \uses{def:open_parent_hamiltonian_es,def:l_blk_injective}
+    Let the words of length $R\geq1$ of a tensor $A$ span the full matrix
+    algebra, and suppose that every vector on $R+1$ sites whose restrictions to
+    the first $R$ and to the last $R$ sites lie in $G_R(A)$ lies in $G_{R+1}(A)$.
+    For every $N\geq R$ the kernel of $H^{\mathrm{open}}_{N,R}(A)$ is $G_N(A)$,
+    and there is $\gamma>0$ such that every nonzero eigenvalue of
+    $H^{\mathrm{open}}_{N,R}(A)$ is at least $\gamma$ for every $N\geq R$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:block_open_gap_all_lengths_simultaneous_injectivity,lem:open_parent_range_comparison,thm:normal_open_chain_range_reduction,thm:open_ground_space_le_hamiltonian_kernel}
+    A kernel vector restricts to $G_R(A)$ on every window of $R$ sites, hence to
+    $G_{R+1}(A)$ on every window of $R+1$ sites, and the open-chain intersection
+    property of an $R$-block injective tensor gives $G_N(A)$. On $R+1$ sites the
+    range-$R$ Hamiltonian therefore has the kernel of $h_{R+1}(A)$, so it is at
+    least $\kappa h_{R+1}(A)$ for some $\kappa>0$, and
+    Lemma~\ref{lem:open_parent_range_comparison} transfers the uniform gap of
+    the range $R+1$ in
+    Lemma~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity}. The
+    single length $N=R$ is included by a minimum.
+\end{proof}
+
 \begin{lemma}[Compact uniform open gaps for simultaneously injective blocks]
     \label{thm:compact_block_open_gap}
     \lean{MPSTensor.exists_uniform_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_compact_all_lengths}

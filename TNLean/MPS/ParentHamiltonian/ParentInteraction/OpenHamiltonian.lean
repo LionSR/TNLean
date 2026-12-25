@@ -11,6 +11,7 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import TNLean.Algebra.ReducedProjectionSumGap
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
 
@@ -293,6 +294,18 @@ theorem finrank_ker_hamiltonian_parentChainInteraction_of_isNBlkInjective
   rw [ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective hInj hL₀ hL₀N]
   exact map_groundSpace_finrank_eq_of_isNBlkInjective
     (Kraus.isNBlkInjective_of_le hL₀ hInj (by omega))
+
+/-- An orthogonal projection whose kernel is the local ground space of `A` is the parent
+interaction of `A`. -/
+theorem eq_toMatrix'_parentInteraction_of_mulVec_eq_zero_iff (A : MPTensor α (Fin D)) {L : ℕ}
+    {P : Matrix (Fin L → α) (Fin L → α) ℂ} (hP : IsStarProjection P)
+    (hA : ∀ v, P *ᵥ v = 0 ↔ v ∈ groundSpace A L) :
+    P = LinearMap.toMatrix' (parentInteraction A L) := by
+  refine hP.eq_of_mulVec_eq_zero_iff
+    (isStarProjection_toMatrix'_parentInteraction A L) fun v ↦ ?_
+  have h := toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff A L (WithLp.toLp 2 v)
+  rw [Matrix.toLpLin_apply, WithLp.toLp_eq_zero, mem_map_groundSpace_iff] at h
+  exact (hA v).trans h.symm
 
 /-- At volume \(N = L\) the Hamiltonian of the parent interaction on the open chain is the local
 parent interaction itself: the only window is the whole chain. -/

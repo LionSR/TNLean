@@ -15,7 +15,6 @@ import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.TranslationInvaria
 import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
 import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
 import TNLean.MPS.Symmetry.QuasiLocalFlow.GroundStateEdgeOperators
-import QICLean.ManyBody.Dynamics.DyadicShell
 
 /-!
 # The flow between the ground states of two nearby interactions on a ring

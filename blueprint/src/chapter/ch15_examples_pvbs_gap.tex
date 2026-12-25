@@ -1830,6 +1830,126 @@ each sector.
     a compact image.
 \end{proof}
 
+\begin{definition}[Path from the PVBS model to the AKLT model]
+    \label{def:aklt_pvbs_path}
+    \lean{MPSTensor.akltPVBSVector, MPSTensor.akltPVBSNormSq,
+        MPSTensor.akltPVBSLocalMatrix, MPSTensor.akltPVBSTensor}
+    \leanok
+    For real $x,k$ let $h(x,k)$ be the orthogonal projection on $\C^3\otimes\C^3$
+    onto the span of the orthogonal vectors
+    \begin{align}
+        e_+e_+,\quad e_-e_-,\quad e_+e_0+x\,e_0e_+,\quad e_0e_-+x\,e_-e_0,\quad
+        e_+e_-+k\,e_0e_0+x^2e_-e_+. \label{eq:aklt_pvbs_vectors}
+    \end{align}
+    Let $0\leq s_0<\pi/2$ and let $f,g$ be real functions on $[0,s_0]$ with
+    $0<f\leq1$, $f(0)<1$ and $g(s)^2+f(s)^2\cos^2s=1$. The path is
+    \begin{align}
+        h(s)=h\Bigl(f(s),\frac{g(s)\sin s}{\cos^2s}\Bigr),\qquad 0\leq s\leq s_0.
+        \notag
+    \end{align}
+    This is the path of \cite[Section~6]{BachmannNachtergaele2014PVBSPhases},
+    where $f(0)=1/\sqrt2$, $f(s_0)=1$ and $\sin^2s_0=2/3$.
+\end{definition}
+
+\begin{lemma}[The projections of the path]
+    \label{thm:aklt_pvbs_path_projections}
+    \lean{MPSTensor.isStarProjection_akltPVBSLocalMatrix,
+        MPSTensor.akltPVBSLocalMatrix_mulVec_eq_zero_iff,
+        MPSTensor.contDiff_akltPVBSLocalMatrix_apply,
+        MPSTensor.continuous_akltPVBSLocalMatrix,
+        MPSTensor.contDiffOn_akltPVBSPath,
+        MPSTensor.akltPVBSLocalMatrix_zero_eq,
+        MPSTensor.akltPVBSLocalMatrix_one_two_eq,
+        MPSTensor.akltPVBSLocalMatrix_eq_toMatrix'_parentInteraction}
+    \leanok
+    \uses{def:aklt_pvbs_path,def:pvbs_multi_model,def:aklt_tensor}
+    The entries of $h(x,k)$ are smooth functions of $(x,k)$. If $f$ is of class
+    $C^m$ on $[0,s_0]$ with $|f|\leq1$ and $|f(0)|<1$, and
+    $g=\sqrt{1-f^2\cos^2}$, then the entries of $h(s)$ are of class $C^m$ on
+    $[0,s_0]$.
+    \begin{enumerate}
+        \item For $x>0$, $h(x,0)$ is the two-site projection of the two-species
+              PVBS model with parameters $q_+=-1/x$, $q_-=-x$ and exchange phase
+              $-1$.
+        \item $h(1,2)$ is the two-site parent projection of the AKLT tensor.
+        \item If $x,g,\sin s,\cos s\neq0$, then $h(x,g\sin s/\cos^2s)$ is the
+              two-site parent projection of the tensor
+              \begin{align}
+                  A^0=\begin{pmatrix}-\cos s&0\\0&x\cos s\end{pmatrix},\qquad
+                  A^+=\sin s\,\ketbra01,\qquad A^-=-g\,\ketbra10. \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:aklt_pattern_ground_spaces,thm:aklt_ground_space_two,lem:pvbs_multi_local_and_conservation,lem:parent_projection_of_kernel}
+    The squared norms $1,1,1+x^2,1+x^2,1+k^2+x^4$ of the vectors do not vanish.
+    An orthogonal projection is determined by its kernel, and in each case the
+    kernel consists of the vectors orthogonal to (\ref{eq:aklt_pvbs_vectors}):
+    for the PVBS model by the formula for its two-site projection, and for the
+    two tensors by Lemmas~\ref{thm:aklt_ground_space_two}
+    and~\ref{thm:aklt_pattern_ground_spaces}. The entries of $h(x,k)$ are
+    polynomials in $x$, $k$ divided by these norms, and
+    $1-f(s)^2\cos^2s>0$ on $[0,s_0]$, so that $g$ is as smooth as $f$.
+\end{proof}
+
+\begin{theorem}[Gapped path from the PVBS model to the AKLT model]
+    \label{thm:aklt_pvbs_path_uniform_gap}
+    \lean{MPSTensor.finrank_ker_akltPVBSPath,
+        MPSTensor.exists_uniform_isGapped_akltPVBSPath}
+    \leanok
+    \uses{def:aklt_pvbs_path}
+    Let $H^{\mathrm{open}}_N(s)$ be the sum of the translates of $h(s)$ on the
+    open chain of $N\geq2$ sites. Its kernel is four-dimensional for every
+    $s\in[0,s_0]$. If $f$ and $g$ are continuous, there is $\gamma>0$ such that
+    $H^{\mathrm{open}}_N(s)$ is gapped above~$0$ with gap at least $\gamma$ for
+    every $s\in[0,s_0]$ and every $N\geq2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:aklt_pvbs_path_projections,thm:aklt_pattern_ground_spaces,thm:open_gap_injectivity_length_range,thm:open_translates_gap_stability,thm:pvbs_multi_open_uniform_gap,thm:pvbs_multi_open_ground_space}
+    For $s>0$ one has $\sin s,\cos s>0$ and
+    $g(s)^2\geq1-\cos^2s>0$, so $h(s)$ is the parent projection of a tensor as in
+    Lemma~\ref{thm:aklt_pattern_ground_spaces}. By
+    Lemma~\ref{thm:open_gap_injectivity_length_range} with $R=2$ the kernel is the
+    space of matrix product states with open boundaries, of dimension $2^2$, and
+    the open chains have a gap independent of $N$. At $s=0$ the tensor
+    degenerates, but the model is the PVBS model with parameters $-1/f(0)$ and
+    $-f(0)$, of modulus different from one; its kernel has dimension $2^2$ and
+    Theorem~\ref{thm:pvbs_multi_open_uniform_gap} gives its gap. The kernel
+    dimension is thus constant along the path, and
+    Theorem~\ref{thm:open_translates_gap_stability} gives one gap for the compact
+    interval $[0,s_0]$.
+\end{proof}
+
+\begin{theorem}[The PVBS and AKLT models are joined by a gapped path]
+    \label{thm:aklt_pvbs_joined}
+    \lean{MPSTensor.akltPVBSPath_endpoints_and_uniform_gap,
+        MPSTensor.exists_gapped_path_pvbs_aklt}
+    \leanok
+    \uses{def:aklt_pvbs_path}
+    Let $s_0=\arcsin\sqrt{2/3}$, let $f$ be continuous on $[0,s_0]$ with
+    $0<f\leq1$, $f(0)=1/\sqrt2$ and $f(s_0)=1$, and let
+    $g=\sqrt{1-f^2\cos^2}$. Then $s\mapsto h(s)$ is continuous on $[0,s_0]$,
+    $h(0)$ is the two-site projection of the two-species PVBS model with
+    parameters $-\sqrt2$, $-1/\sqrt2$ and exchange phase $-1$, $h(s_0)$ is the
+    two-site parent projection of the AKLT tensor, and there is $\gamma>0$ such
+    that $H^{\mathrm{open}}_N(s)$ is gapped above~$0$ with gap at least $\gamma$
+    for every $s\in[0,s_0]$ and every $N\geq2$. The affine function $f$ with these
+    end values is admissible, so such a path exists.
+
+    This is the finite-volume part of
+    \cite[Section~6]{BachmannNachtergaele2014PVBSPhases}; the equivalence of the
+    infinite-volume ground states drawn from it there is not part of the
+    statement.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:aklt_pvbs_path_projections,thm:aklt_pvbs_path_uniform_gap}
+    At $s=0$ one has $x=1/\sqrt2$ and $k=0$. At $s=s_0$ one has $x=1$,
+    $\cos^2s_0=1/3$ and $g(s_0)=\sin s_0=\sqrt{2/3}$, hence $k=2$.
+    Lemma~\ref{thm:aklt_pvbs_path_projections} identifies both projections, and
+    Theorem~\ref{thm:aklt_pvbs_path_uniform_gap} gives the gap, since
+    $f(0)<1$ and $s_0<\pi/2$.
+\end{proof}
+
 \subsection{General Multi-Species Periodic Vacuum Uniqueness and Uniform Spectral Gap}
 \label{sec:pvbs_multi_periodic_gap}
 

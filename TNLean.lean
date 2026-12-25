@@ -526,6 +526,8 @@ public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 public import TNLean.MPS.Examples.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLTCorrelation
+public import TNLean.MPS.Examples.AKLT.AKLTHelical
+public import TNLean.MPS.Examples.AKLT.AKLTHelicalGroundStates
 public import TNLean.MPS.Examples.AKLT.AKLTIndivisible
 public import TNLean.MPS.Examples.AKLT.AKLTLargeD
 public import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
@@ -630,6 +632,7 @@ public import TNLean.MPS.Examples.CorrelatedFlip.Entropy
 public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
 public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
+public import TNLean.MPS.Examples.CriticalVBS.ExchangeChain
 public import TNLean.MPS.Examples.DiagonalRepresentations
 public import TNLean.MPS.Examples.Dimer
 public import TNLean.MPS.Examples.Dimer.BellBond
@@ -686,6 +689,7 @@ public import TNLean.MPS.Examples.GHZ.GHZGInjective
 public import TNLean.MPS.Examples.GHZ.GHZIsingHamiltonian
 public import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
 public import TNLean.MPS.Examples.GHZ.GHZQudit
+public import TNLean.MPS.Examples.GHZ.IsingPhases
 public import TNLean.MPS.Examples.GHZCluster
 public import TNLean.MPS.Examples.GHZCluster.GHZCluster
 public import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
@@ -787,6 +791,7 @@ public import TNLean.MPS.Examples.OddRing
 public import TNLean.MPS.Examples.OneLabelCandidate
 public import TNLean.MPS.Examples.PVBS
 public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Examples.PVBS.PVBSAKLTPath
 public import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
 public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 public import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
@@ -895,6 +900,7 @@ public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
 public import TNLean.MPS.Examples.Wielandt.CyclicObstruction
 public import TNLean.MPS.Examples.Wielandt.CyclicSpanning
 public import TNLean.MPS.Examples.Wielandt.GenericInjectivityLength
+public import TNLean.MPS.Examples.Wielandt.GenericInjectivityTwoLetters
 public import TNLean.MPS.Examples.Wielandt.GenericNormal
 public import TNLean.MPS.Examples.Wielandt.PauliWielandt
 public import TNLean.MPS.Examples.Z2Z2
@@ -1723,6 +1729,7 @@ public import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
 public import TNLean.MPS.ParentHamiltonian.Interaction.ArbitraryInteractionBlockDegeneracy
 public import TNLean.MPS.ParentHamiltonian.Interaction.BondOneFinitePrefixGroundStates
 public import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
+public import TNLean.MPS.ParentHamiltonian.Interaction.IntersectionParentGap
 public import TNLean.MPS.ParentHamiltonian.Interaction.LocalEquivalenceBounds
 public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
@@ -2134,6 +2141,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryUnitSupp
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfBlockInjective
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.DegenerateGappedPhase
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockAntipodeIntertwiner
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
