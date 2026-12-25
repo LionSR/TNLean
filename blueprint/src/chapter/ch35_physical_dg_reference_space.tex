@@ -122,7 +122,7 @@
     $D$. If $S\subseteq\mathcal H_J$ is $\delta$-viable for $G$, then
     its actual collective trim at threshold $\xi>0$ is
     \begin{align}
-        4\delta+6\varepsilon+4\xi\sqrt{mD^2}
+        4\delta+6\varepsilon+2\xi\sqrt{mD^2}
         \label{eq:interval_reference_trimming_error}
     \end{align}
     viable for $G$, where $\delta,\varepsilon\ge0$.
@@ -137,7 +137,7 @@
     every vector of $U$ has rank at most $D^2$ across that cut with the
     whole exterior kept. Transfer from $G$ to $U$, apply collective
     trimming with this rank bound, and transfer back. The resulting error
-    is $2\bigl(2(\delta+\varepsilon)+2\xi\sqrt{mD^2}+\varepsilon\bigr)$.
+    is $2\bigl(2(\delta+\varepsilon)+\xi\sqrt{mD^2}+\varepsilon\bigr)$.
     The actual projections also give the dimension and recorded-vector
     rank bounds.
 \end{proof}
@@ -154,7 +154,7 @@
     Put $D_{\rm ref}=r_G^2B$, where $r_G=\dim G$.
     The collective trim formed from an internally chosen orthonormal
     basis of $S$ is
-    $4\delta+6\varepsilon+4\xi\sqrt{\max\{|J|-1,0\}D_{\rm ref}^2}$-viable
+    $4\delta+6\varepsilon+2\xi\sqrt{\max\{|J|-1,0\}D_{\rm ref}^2}$-viable
     for $G$.
     The capped-gap dependence is unchanged. This two-boundary estimate
     does not identify the trimming radius with the printed tree parameters
@@ -1029,7 +1029,7 @@ recursive root remains a separate step.
     most $D$. If $S$ is $\delta$-viable for $G$ at cut $i$, then collective
     trimming of an orthonormal basis of $S$ with parameter $\xi>0$ gives a
     space that is viable for $G$ with error
-    $4\delta+6\varepsilon+4\xi\sqrt{(i-1)D}$.
+    $4\delta+6\varepsilon+2\xi\sqrt{(i-1)D}$.
     For a positive unit nearest-neighbour chain with a spectral gap
     $\gamma>0$ above the ground energy, one constant $K$ and, for each
     $0<\varepsilon\le1$, one integer $B$ with

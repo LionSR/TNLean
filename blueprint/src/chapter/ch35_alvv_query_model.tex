@@ -325,7 +325,7 @@ in~\cite{gap:alvv16_cost_model}.
         TNLean.MPS.AreaLaw.countQueries_le_cost,
         TNLean.MPS.AreaLaw.cost_le_countQueries_mul_max}
     \leanok
-    \uses{lem:alvv_interval_mps_mpo_bounds,thm:soft_ld_tree_word_family,lem:soft_ld_interval_word_family,def:soft_ld_tree_scale,thm:alvv_unique_ground_state_printed_node_tree}
+    \uses{lem:alvv_interval_mps_mpo_bounds,lem:soft_ld_interval_word_family,def:soft_ld_tree_scale,thm:alvv_unique_ground_state_printed_node_tree}
     Fix chain length $L$ and local dimension $q$. The ALVV tensor-network query
     type consists of nine operations, each carrying explicit dimension and
     MPS/MPO bond budgets and a declared cost equal to one unit plus a textbook
@@ -333,8 +333,8 @@ in~\cite{gap:alvv16_cost_model}.
     \begin{enumerate}
         \item Short-leaf initialization on $[p,r)$ of width at most
               $w_{\rm leaf}$: cost $1+q^{2w_{\rm leaf}}$.
-        \item Construction of a \textsc{Generate} MPO family on an interval
-              $[p,r)$, fourth-order soft-truncated beyond $4\ell$ sites, with family-size budget
+        \item Construction of a viability-improving \textsc{Generate} MPO
+              family on an interval $[p,r)$ with family-size budget
               $D_{\max}$ and open-MPO bond budget $B_{\rm op}$: cost
               $1+D_{\max}Lq^2B_{\rm op}^2$.
         \item Half-scale frustration-free \textsc{Generate} MPO family
@@ -375,9 +375,7 @@ in~\cite{gap:alvv16_cost_model}.
     interval open-MPO bond bound. An oracle is \emph{valid} when it answers
     the six deterministic operations exactly, answers every
     \textsc{Generate} query with a word family that improves viability as in
-    Lemma~\ref{lem:soft_ld_interval_word_family} and, on an interval of more than
-    $4\ell$ sites, obeys Definition~\ref{def:soft_ld_tree_scale} and
-    Theorem~\ref{thm:soft_ld_tree_word_family}, with cardinality at most
+    Lemma~\ref{lem:soft_ld_interval_word_family}, with cardinality at most
     $D_{\max}$ and open-MPO bond at most $B_{\rm op}$, answers every
     long-interval frustration-free \textsc{Generate} query (when $\gamma>0$,
     $4\ell_{\rm FF}<r-p$, $h_i\le I$, $H$ has a unique nonzero zero-energy
@@ -610,7 +608,6 @@ in~\cite{gap:alvv16_cost_model}.
     \label{lem:alvv_quasipoly_cost_envelopes}
     \lean{TNLean.MPS.AreaLaw.ALVV.one_le_log_add_two,
         TNLean.MPS.AreaLaw.ALVV.one_le_log_add_two_of_one_le,
-        TNLean.MPS.AreaLaw.ALVV.one_le_log_log_add_two,
         TNLean.MPS.AreaLaw.ALVV.add_le_exp_of_le_exp,
         TNLean.MPS.AreaLaw.ALVV.mul_le_exp_of_le_exp,
         TNLean.MPS.AreaLaw.ALVV.pow_le_exp_of_le_exp,
