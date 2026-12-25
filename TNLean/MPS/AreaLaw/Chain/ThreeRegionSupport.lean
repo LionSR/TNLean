@@ -8,7 +8,7 @@ module
 public import QICLean.ManyBody.Sites.ThreeRegion.Cut
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Placement.Basic
-import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
+public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 
 /-!
 # Support of three-region operator factors
@@ -358,54 +358,26 @@ The central label has only a middle component, while every window middle
 component is supported outside the strict core interior. -/
 theorem exists_threeCut_two_window_factors_with_collars
     {L q ℓ a b : ℕ}
-    (F : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
-      Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, F (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L)))
-    (hright : ∀ r, F (Sum.inl (Sum.inr r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L)))
-    (hL : F (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L 0 (a + 1) : Finset (Fin L)))
-    (hM : F (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + 2 * ℓ) (b + 1) : Finset (Fin L)))
-    (hR : F (Sum.inr 2) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + 2 * ℓ) L : Finset (Fin L)))
+    {F : TwoWindowLabel ℓ → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hF : IsTwoWindowFamily a b F)
     (hab : a + 2 * ℓ ≤ b) (hb : b + 2 * ℓ ≤ L - 1)
     (p s : Fin (2 * ℓ)) :
     let T := interval L 0 ((a + p.val) + 1)
     let E := interval L ((a + p.val) + 1) ((b + s.val) + 1)
     let M := (T ∪ E) \ T
-    let g := ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q)
-      (Finset.subset_union_left : T ⊆ T ∪ E)
     let CL : Finset M := Finset.univ.filter
       (fun x : M ↦ x.val.val < a + 2 * ℓ + 1)
     let CR : Finset M := Finset.univ.filter
       (fun x : M ↦ b ≤ x.val.val)
-    ∃ (HL : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) → Matrix (T → Fin q) (T → Fin q) ℂ)
-      (HM : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) → Matrix (M → Fin q) (M → Fin q) ℂ)
-      (HR : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
+    ∃ (HL : TwoWindowLabel ℓ → Matrix (T → Fin q) (T → Fin q) ℂ)
+      (HM : TwoWindowLabel ℓ → Matrix (M → Fin q) (M → Fin q) ℂ)
+      (HR : TwoWindowLabel ℓ →
         Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ)
       (UL : Matrix ((T → Fin q) × (M → Fin q))
         ((T → Fin q) × (M → Fin q)) ℂ)
       (VR : Matrix ((M → Fin q) × ({v // v ∉ T ∪ E} → Fin q))
         ((M → Fin q) × ({v // v ∉ T ∪ E} → Fin q)) ℂ),
-      (∀ r, r ≠ Sum.inl (Sum.inl p) → r ≠ Sum.inl (Sum.inr s) →
-        (F r).submatrix g.symm g.symm =
-          (HL r ⊗ₖ (1 : Matrix (M → Fin q) (M → Fin q) ℂ)) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-            ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ HM r) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-            (1 : Matrix ((T → Fin q) × (M → Fin q))
-              ((T → Fin q) × (M → Fin q)) ℂ) ⊗ₖ HR r) ∧
-      (F (Sum.inl (Sum.inl p))).submatrix g.symm g.symm =
-        UL ⊗ₖ (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) ∧
-      (F (Sum.inl (Sum.inr s))).submatrix g.symm g.symm =
-        ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ VR).reindex
-          (Equiv.prodAssoc (T → Fin q) (M → Fin q)
-            ({v // v ∉ T ∪ E} → Fin q)).symm
-          (Equiv.prodAssoc (T → Fin q) (M → Fin q)
-            ({v // v ∉ T ∪ E} → Fin q)).symm ∧
-      operatorSchmidtRank UL ≤ q ^ 2 ∧ operatorSchmidtRank VR ≤ q ^ 2 ∧
+      IsThreeCutForm T E F (Sum.inl (Sum.inl p)) (Sum.inl (Sum.inr s)) HL HM HR UL VR ∧
       HM (Sum.inr 0) = 0 ∧ HM (Sum.inr 2) = 0 ∧
       HL (Sum.inr 1) = 0 ∧ HR (Sum.inr 1) = 0 ∧
       (∀ r, r ≤ p → HM (Sum.inl (Sum.inl r)) = 0) ∧
@@ -415,63 +387,28 @@ theorem exists_threeCut_two_window_factors_with_collars
       (∀ r, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
         (HM (Sum.inl (Sum.inr r))) CR) := by
   classical
-  intro T E M g CL CR
+  intro T E M CL CR
+  let g := ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q) (Finset.subset_union_left : T ⊆ T ∪ E)
   have hTE : Disjoint T E := disjoint_interval_interval (L := L) 0 _ _
   have hAB : T ⊆ T ∪ E := Finset.subset_union_left
   have hME : M = E := Finset.union_sdiff_cancel_left hTE
-  have huv : a + p.val < b + s.val := by
-    have := p.isLt
-    omega
-  have hv : b + s.val + 1 < L := by
-    have := s.isLt
-    omega
-  obtain ⟨huD, huT, hvD, hvE, _hord⟩ :=
-    interval_edge_classification_of_lt (L := L) huv hv
-  obtain ⟨UL, hUL, hrUL⟩ :=
-    ManyBody.exists_reindex_threeCutEquiv_eq_kronecker_one_operatorSchmidtRank_le hAB huD
-      (hleft p)
-  obtain ⟨VR, hVR, hrVR⟩ :=
-    ManyBody.exists_reindex_threeCutEquiv_eq_reindex_one_kronecker_operatorSchmidtRank_le hAB
-      hvD (hright s)
-  have hULrank : operatorSchmidtRank UL ≤ q ^ 2 := by
-    simpa only [T, huT, Finset.card_singleton, Nat.mul_one] using hrUL
-  have hvM : interval L (b + s.val) (b + s.val + 2) ∩ ((T ∪ E) \ T) =
-      {⟨b + s.val, by omega⟩} := by
-    rw [Finset.union_sdiff_cancel_left hTE]
-    exact hvE
-  have hVRrank : operatorSchmidtRank VR ≤ q ^ 2 := by
-    simpa only [hvM, Finset.card_singleton, Nat.mul_one] using hrVR
   have hp := p.isLt
   have hs := s.isLt
-  have hLeft : ∀ r : Fin (2 * ℓ),
-      ∃ (B : Matrix (T → Fin q) (T → Fin q) ℂ)
-        (W : Matrix (M → Fin q) (M → Fin q) ℂ),
-        (r ≠ p → (F (Sum.inl (Sum.inl r))).submatrix g.symm g.symm =
-          (B ⊗ₖ (1 : Matrix (M → Fin q) (M → Fin q) ℂ)) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-            ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ W) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ)) ∧
-        (r ≤ p → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W CL :=
-    exists_threeCut_left_crossing_factors (fun r ↦ F (Sum.inl (Sum.inl r))) hleft hab p s
-  have hRight : ∀ r : Fin (2 * ℓ),
-      ∃ (W : Matrix (M → Fin q) (M → Fin q) ℂ)
-        (B : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ),
-        (r ≠ s → (F (Sum.inl (Sum.inr r))).submatrix g.symm g.symm =
-          ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ W) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-            (1 : Matrix ((T → Fin q) × (M → Fin q))
-              ((T → Fin q) × (M → Fin q)) ℂ) ⊗ₖ B) ∧
-        (s ≤ r → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W CR :=
-    exists_threeCut_right_crossing_factors (fun r ↦ F (Sum.inl (Sum.inr r))) hright hab p s
+  obtain ⟨UL, VR, hform⟩ := exists_isThreeCutForm_of_crossing_bonds (u := a + p.val)
+    (v := b + s.val) (by omega) (by omega) (hF.left p) (hF.right s)
+  have hLeft := exists_threeCut_left_crossing_factors (fun r ↦ F (Sum.inl (Sum.inl r))) hF.left
+    hab p s
+  have hRight := exists_threeCut_right_crossing_factors (fun r ↦ F (Sum.inl (Sum.inr r))) hF.right
+    hab p s
   choose LL LM hLeftData using hLeft
   choose RM RR hRightData using hRight
   have hbulkL : F (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) T :=
-    ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) hL
+    ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) hF.leftBulk
   have hbulkM : F (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) E :=
-    ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) hM
+    ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) hF.middleBulk
   have hbulkR : F (Sum.inr 2) ∈
       ManyBody.supportedOperators (fun _ ↦ Fin q) ((T ∪ E)ᶜ : Finset (Fin L)) := by
-    apply ManyBody.supportedOperators_mono ?_ hR
+    apply ManyBody.supportedOperators_mono ?_ hF.rightBulk
     intro x hx
     have hx' := mem_interval.mp hx
     simp only [Finset.mem_compl, Finset.mem_union, T, E, mem_interval]
@@ -482,35 +419,24 @@ theorem exists_threeCut_two_window_factors_with_collars
     hME.ge hbulkM
   obtain ⟨BR, hBR⟩ := ManyBody.exists_reindex_threeCutEquiv_eq_one_kronecker hAB
     (Finset.Subset.refl _) hbulkR
-  let HL : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
+  let HL : TwoWindowLabel ℓ →
       Matrix (T → Fin q) (T → Fin q) ℂ :=
     Sum.elim (Sum.elim LL (fun _ ↦ 0)) (fun j ↦ if j = 0 then BL else 0)
-  let HM : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
+  let HM : TwoWindowLabel ℓ →
       Matrix (M → Fin q) (M → Fin q) ℂ :=
     Sum.elim (Sum.elim LM RM) (fun j ↦ if j = 1 then BM else 0)
-  let HR : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
+  let HR : TwoWindowLabel ℓ →
       Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ :=
     Sum.elim (Sum.elim (fun _ ↦ 0) RR) (fun j ↦ if j = 2 then BR else 0)
-  refine ⟨HL, HM, HR, UL, VR, ?_, hUL, hVR, hULrank, hVRrank,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨HL, HM, HR, UL, VR, hform HL HM HR ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro r hru hrv
     rcases r with (r | r) | j
-    · have hrp : r ≠ p := by
-        intro h
-        apply hru
-        exact congrArg (fun z : Fin (2 * ℓ) ↦
-          (Sum.inl (Sum.inl z) : (Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3)) h
-      simpa [HL, HM, HR] using (hLeftData r).1 hrp
-    · have hrs : r ≠ s := by
-        intro h
-        apply hrv
-        exact congrArg (fun z : Fin (2 * ℓ) ↦
-          (Sum.inl (Sum.inr z) : (Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3)) h
-      simpa [HL, HM, HR] using (hRightData r).1 hrs
+    · simpa [regionalSum, HL, HM, HR] using (hLeftData r).1 fun h ↦ hru (h ▸ rfl)
+    · simpa [regionalSum, HL, HM, HR] using (hRightData r).1 fun h ↦ hrv (h ▸ rfl)
     · fin_cases j
-      · simpa [HL, HM, HR] using hBL
-      · simpa [HL, HM, HR] using hBM
-      · simpa [HL, HM, HR] using hBR
+      · simpa [regionalSum, HL, HM, HR] using hBL
+      · simpa [regionalSum, HL, HM, HR] using hBM
+      · simpa [regionalSum, HL, HM, HR] using hBR
   · simp [HM]
   · simp [HM]
   · simp [HL]
@@ -519,10 +445,8 @@ theorem exists_threeCut_two_window_factors_with_collars
     simpa [HM] using (hLeftData r).2.1 hr
   · intro r hr
     simpa [HM] using (hRightData r).2.1 hr
-  · intro r
-    simpa [HM] using (hLeftData r).2.2
-  · intro r
-    simpa [HM] using (hRightData r).2.2
+  · exact fun r ↦ (hLeftData r).2.2
+  · exact fun r ↦ (hRightData r).2.2
 
 /-- The left partial blocks of the actual right crossing inherit the original
 support in the middle region `B \ A` of the three-region coordinates of
@@ -673,10 +597,10 @@ The weight of the central term is arbitrary. Supporting algebra for ALVV,
 arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
 theorem exists_weighted_ordinary_middle_eq_central_add_supported
     {E : Type*} [Finite E] {q ℓ : ℕ}
-    (HM : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
+    (HM : TwoWindowLabel ℓ →
       Matrix (E → Fin q) (E → Fin q) ℂ)
     (p s : Fin (2 * ℓ))
-    (z : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) → ℂ)
+    (z : TwoWindowLabel ℓ → ℂ)
     (CL CR : Finset E)
     (hL0 : HM (Sum.inr (0 : Fin 3)) = 0)
     (hR0 : HM (Sum.inr (2 : Fin 3)) = 0)
@@ -686,7 +610,7 @@ theorem exists_weighted_ordinary_middle_eq_central_add_supported
     (hright0 : ∀ r : Fin (2 * ℓ), s ≤ r → HM (Sum.inl (Sum.inr r)) = 0)
     (hrightC : ∀ r : Fin (2 * ℓ), r < s →
       ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (HM (Sum.inl (Sum.inr r))) CR) :
-    let O : Finset ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) :=
+    let O : Finset (TwoWindowLabel ℓ) :=
       (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
     ∃ KL KR : Matrix (E → Fin q) (E → Fin q) ℂ,
       (∑ i ∈ O, z i • HM i) =
