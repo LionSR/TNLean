@@ -49,6 +49,26 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
         =W^\dagger W=\Id$.
 \end{proof}
 
+\begin{lemma}[Halving a chain down to bounded leaves]
+    \label{lem:ldp_halving_tree}
+    \lean{MPSPreparation.IsometryTree.exists_matrix_eq}
+    \leanok
+    \uses{def:ldp_bounded_isometry_tree}
+    Let $s\ge1$, and let $V_n\colon\C^\chi\to(\C^d)^{\otimes n}$ be isometries for
+    $n\ge s$. Suppose that for all $n_1,n_2\ge s$ there is an isometry $W$ with
+    $V_{n_1+n_2}=(V_{n_1}\otimes V_{n_2})W$. If $2^h s\le n\le2^h c$, then $V_n$
+    is the contraction of a tree of coarse depth $h$ whose physical leaves
+    contain at most $c$ sites.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Splitting $n$ into $n_1=\lfloor n/2\rfloor$ and $n_2=n-n_1$ gives
+    $2^h s\le n_i\le2^h c$ at a successor depth, with no rounding error
+    added to the upper bound because its endpoint is even. Induction gives the
+    trees of $V_{n_1}$ and $V_{n_2}$, which $W$ joins; at depth zero $V_n$
+    is itself the bounded leaf.
+\end{proof}
+
 \begin{lemma}[Polar trees for unequal block lengths]
     \label{thm:ldp_unequal_polar_tree}
     \lean{MPSPreparation.exists_isometryTree_matrix_eq_polarIsoMatrix_block}
@@ -61,14 +81,11 @@ the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:ldp_polar_merge}
-    Splitting $n$ into $n_1=\lfloor n/2\rfloor$ and $n_2=n-n_1$ gives
-    $2^h s\le n_i\le2^h c$ at a successor depth, with no rounding error
-    added to the upper bound because its endpoint is even. The polar-merge
+    \uses{lem:ldp_polar_merge,lem:ldp_halving_tree}
+    The polar-merge
     identity gives $V_{n_1+n_2}=(V_{n_1}\otimes V_{n_2})W_{n_1,n_2}$,
-    where injectivity makes $W_{n_1,n_2}$ an isometry. Induction then
-    gives the two descendants, and at depth zero the polar isometry is
-    itself the bounded leaf.
+    where injectivity makes $W_{n_1,n_2}$ an isometry, so
+    Lemma~\ref{lem:ldp_halving_tree} applies.
 \end{proof}
 
 \begin{lemma}[Polar trees on a common supported space]
