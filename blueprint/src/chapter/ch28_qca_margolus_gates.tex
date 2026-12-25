@@ -1,19 +1,18 @@
-\subsection{Unitary gates for the actual adjacent factors}
+\subsection{Unitary gates for the adjacent factors}
 \label{sec:qca_margolus_unitary_gates}
 
 Let $d>0$ and let $\omega$ be a nearest-neighbour star-automorphism of the
 homogeneous chain. Write $E_x=\{2x,2x+1\}$,
 $L_x=\{2x-1,2x\}$ and $P_x=\{2x+1,2x+2\}$.
-Choose the already derived coherent matrix sizes $n(y)>0$ of the support
+Choose coherent matrix sizes $n(y)>0$ of the support
 factors, with $n(2x)n(2x+1)=n(2x+1)n(2x+2)=d^2$.
-The gates below may depend on $x$; no translation covariance is assumed.
+The gates below may depend on $x$.
 These are the finite spatial steps of generalized Margolus partitioning
 in \cite[equations~bruleU and bruleV, lines~980--1001]{SchumacherWerner2004QCA},
 using the adjacent-generation equalities of
 \cite[lines~1276--1318]{Gross2012IndexTheory}.
 
-In the pictures the sites stand from left to right, outputs above and inputs below, and the first factor of a product is the
-upper one. The lines of the even intermediate factors are orange, those of the odd ones blue.
+Lines of the even intermediate factors are orange, those of the odd ones blue; outputs stand above and inputs below.
 
 \begin{tntensors}
     \tndeclare{U,U_x,U_{x+1}}{gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
@@ -42,9 +41,7 @@ upper one. The lines of the even intermediate factors are orange, those of the o
     prescribed presentations $e_R$ and $e_S$, multiplication identifies
     $\mathcal R\otimes\mathcal S$ with $\mathcal R\vee\mathcal S$ and
     the prescribed matrix coordinates satisfy
-    \begin{align}
-        e_{R\vee S}(ab) & =e_R(a)\otimes e_S(b).
-    \end{align}
+    $e_{R\vee S}(ab)=e_R(a)\otimes e_S(b)$.
     This applies in order to the even and odd support factors, and to
     the odd and following even support factors.
 \end{lemma}
@@ -52,11 +49,10 @@ upper one. The lines of the even intermediate factors are orange, those of the o
     \leanok
     Multiplication is injective by the full matrix factor theorem and
     has the join as its range. Transport the tensor product of the two
-    presentations through this multiplication equivalence. A pure tensor
-    maps to its actual ambient product and to its Kronecker coordinates.
+    presentations through it.
 \end{proof}
 
-\begin{lemma}[The two actual matrix rules]
+\begin{lemma}[The two matrix rules]
     \label{lem:qca_margolus_matrix_rules}
     \lean{SpinChain.PropagatesWithin.evenSupportMatrixEquiv,
         SpinChain.PropagatesWithin.oddSupportMatrixEquiv,
@@ -66,34 +62,30 @@ upper one. The lines of the even intermediate factors are orange, those of the o
         SpinChain.PropagatesWithin.margolusOutputRule_kronecker}
     \leanok
     \uses{lem:qca_commuting_product_coordinates,lem:qca_image_pair_adjacent_generation,lem:qca_physical_pair_adjacent_generation}
-    The actual even-pair image and the actual shifted physical-pair join
+    The even-pair image and the shifted physical-pair join
     give star-isomorphisms
-    \begin{align}
-        F_x & : M_{d^2}(\mathbb C)\longrightarrow
-        M_{n(2x)n(2x+1)}(\mathbb C),\notag                   \\
-        G_x & : M_{n(2x+1)n(2x+2)}(\mathbb C)\longrightarrow
+    \[
+        F_x : M_{d^2}(\mathbb C)\longrightarrow
+        M_{n(2x)n(2x+1)}(\mathbb C), \qquad
+        G_x : M_{n(2x+1)n(2x+2)}(\mathbb C)\longrightarrow
         M_{d^2}(\mathbb C).
-    \end{align}
+    \]
     If $\iota_\Lambda$ denotes canonical finite-region inclusion, then
-    for $a\in\mathcal R_{2x}$ and $b\in\mathcal R_{2x+1}$,
-    \begin{align}
+    for $a\in\mathcal R_{2x}$, $b\in\mathcal R_{2x+1}$ and $c\in\mathcal R_{2x+2}$,
+    \begin{align*}
         \omega\bigl(\iota_{E_x}(F_x^{-1}(e_{2x}(a)\otimes e_{2x+1}(b)))\bigr)
-         & =\iota_{L_x}(a)\iota_{P_x}(b).
-    \end{align}
-    For $b\in\mathcal R_{2x+1}$ and $c\in\mathcal R_{2x+2}$,
-    \begin{align}
+         & =\iota_{L_x}(a)\iota_{P_x}(b), \\
         \iota_{P_x}(G_x(e_{2x+1}(b)\otimes e_{2x+2}(c)))
          & =\iota_{P_x}(b)\iota_{L_{x+1}}(c).
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
-    Restrict the injective even-pair image homomorphism to its actual
-    range, which is its two-factor join. Compose with its prescribed
-    matrix presentation. For the shifted rule, use the inverse of the
-    shifted join presentation and the inverse of faithful physical-pair
-    inclusion. The preceding product-coordinate identity gives both
-    displayed formulas.
+    The even-pair image homomorphism is injective, and its
+    range is the join of two factors, with its prescribed
+    matrix presentation; this is $F_x$. For $G_x$, take the inverse of the
+    shifted join presentation and the inverse of the faithful physical-pair
+    inclusion. Lemma~\ref{lem:qca_commuting_product_coordinates} gives both formulas.
 \end{proof}
 
 \begin{lemma}[Spatial unitaries for both local rules]
@@ -102,13 +94,13 @@ upper one. The lines of the even intermediate factors are orange, those of the o
     \leanok
     \uses{lem:qca_margolus_matrix_rules}
     At every integer position $x$ there are unitary maps
-    \begin{align}
-        U_x & : \mathbb C^{d^2}\longrightarrow
-        \mathbb C^{n(2x)}\otimes\mathbb C^{n(2x+1)},\notag    \\
-        V_x & : \mathbb C^{n(2x+1)}\otimes\mathbb C^{n(2x+2)}
+    \[
+        U_x : \mathbb C^{d^2}\longrightarrow
+        \mathbb C^{n(2x)}\otimes\mathbb C^{n(2x+1)}, \qquad
+        V_x : \mathbb C^{n(2x+1)}\otimes\mathbb C^{n(2x+2)}
         \longrightarrow\mathbb C^{d^2}
-    \end{align}
-    such that $F_x(A)=U_xAU_x^*$ and $G_x(B)=V_xBV_x^*$,
+    \]
+    such that
     \begin{tnmath}
         \[ F_x(A) = \tn{ U_x & \\ A : wide=2, physical[thin] & \\ U_x^* & }, \qquad
             G_x(B) = \tn{ V_x & \\ B : wide=2, down_1[blue], down_2[orange], up_1[blue], up_2[orange] & \\ V_x^* & }. \]
@@ -118,10 +110,7 @@ upper one. The lines of the even intermediate factors are orange, those of the o
 \end{lemma}
 \begin{proof}
     \leanok
-    Apply finite full matrix spatial implementation to each actual
-    matrix rule. The unitary identities give the inverse conjugation
-    formula. Substitute the prescribed factor products into the two
-    actual local-rule identities.
+    Every star-isomorphism of full matrix algebras is a conjugation by a unitary. Apply this to $F_x$ and $G_x$.
 \end{proof}
 
 \begin{lemma}[Cancelling intermediate basis freedom]
@@ -133,29 +122,22 @@ upper one. The lines of the even intermediate factors are orange, those of the o
     \uses{lem:qca_margolus_spatial_unitaries}
     Let $P,Q$ be independent unitary basis changes on two intermediate
     factors, and write $K=P\otimes Q$. The changed input and output gates
-    $U'=KU$ and $V'=VK^*$ are unitary whenever $U,V$ are unitary. For all
-    factor observables $A,B$,
-    \begin{align}
-        U'^*((PAP^*)\otimes(QBQ^*))U' & =U^*(A\otimes B)U,\notag \\
-        V'((PAP^*)\otimes(QBQ^*))V'^* & =V(A\otimes B)V^*.
-    \end{align}
-    Thus a basis rotation on each actual intermediate factor cancels
-    between its input and output appearances. This is the freedom in
-    \cite[lines~1033--1041]{SchumacherWerner2004QCA}; it imposes no invented
-    translation constraint on an arbitrary pair of gates.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Kronecker products preserve both unitary identities. Substitution of
-    the changed gates gives $K^*K=I$ on both sides of the intermediate
-    observable, and cancellation proves the two identities:
+    $U'=KU$ and $V'=VK^*$ are unitary whenever $U,V$ are unitary, and the basis change cancels in
+    $U'^*((PAP^*)\otimes(QBQ^*))U'$ and $V'((PAP^*)\otimes(QBQ^*))V'^*$ for all
+    factor observables $A,B$:
     \begin{tnmath}
         \[ \tn{ U^* & \\ P^* & Q^* \\ P & Q \\ A & B \\ P^* & Q^* \\ P & Q \\ U & } = \tn{ U^* & \\ A & B \\ U & }, \qquad
             \tn{ V & \\ P^* & Q^* \\ P & Q \\ A & B \\ P^* & Q^* \\ P & Q \\ V^* & } = \tn{ V & \\ A & B \\ V^* & }. \]
     \end{tnmath}
+    This is the freedom in
+    \cite[lines~1033--1041]{SchumacherWerner2004QCA}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    $P^*P=I$ and $Q^*Q=I$, and $K=P\otimes Q$ is unitary.
 \end{proof}
 
-\begin{lemma}[Actual alternating output for every pair matrix]
+\begin{lemma}[Alternating output for every pair matrix]
     \label{lem:qca_margolus_alternating_pair_rule}
     \lean{SpinChain.PropagatesWithin.margolus_alternating_kronecker,
         SpinChain.PropagatesWithin.margolusAlternatingPairRule,
@@ -163,35 +145,23 @@ upper one. The lines of the even intermediate factors are orange, those of the o
         SpinChain.PropagatesWithin.margolusAlternatingPairRule_input}
     \leanok
     \uses{lem:qca_margolus_matrix_rules,lem:qca_margolus_spatial_unitaries}
-    Write $e_{ac}$ and $f_{bd}$ for matrix units in the even and odd
-    intermediate factors of $E_{x+1}$, respectively. Define
-    \begin{align}
-        H_x(K) & =\sum_{a,b,c,d}K_{(a,b),(c,d)}\,
-        \iota_{P_x}\bigl(G_x(I\otimes e_{ac})\bigr)
-        \iota_{P_{x+1}}\bigl(G_{x+1}(f_{bd}\otimes I)\bigr).
-    \end{align}
-    Then for every intermediate matrix $K$ and physical matrix $A$,
-    \begin{align}
-        \omega\bigl(\iota_{E_{x+1}}(F_{x+1}^{-1}(K))\bigr) & =H_x(K),\notag    \\
-        \omega\bigl(\iota_{E_{x+1}}(A)\bigr)               & =H_x(F_{x+1}(A)).
-    \end{align}
-    On the four sites of $P_x$ and $P_{x+1}$ these are
+    For a matrix $K$ on the intermediate factors of $E_{x+1}$ let $H_x(K)$ be the observable
     \begin{tnmath}
-        \[ H_x(K) = \tn{ V_x & & V_{x+1} & \\ \liner & K & & \linel \\ V_x^* & & V_{x+1}^* & }, \qquad
-            \omega\bigl(\iota_{E_{x+1}}(A)\bigr) = \tn{ V_x & & V_{x+1} & \\ \liner & U_{x+1} & & \linel \\
+        \[ H_x(K) = \tn{ V_x & & V_{x+1} & \\ \liner & K & & \linel \\ V_x^* & & V_{x+1}^* & } \]
+    \end{tnmath}
+    on the four sites of $P_x$ and $P_{x+1}$. Then for every $K$ and every physical matrix $A$,
+    \begin{tnmath}
+        \[ \omega\bigl(\iota_{E_{x+1}}(F_{x+1}^{-1}(K))\bigr) = H_x(K), \qquad
+            \omega\bigl(\iota_{E_{x+1}}(A)\bigr) = H_x(F_{x+1}(A)) = \tn{ V_x & & V_{x+1} & \\ \liner & U_{x+1} & & \linel \\
                 \liner & A : wide=2, physical[thin] & & \linel \\ \liner & U_{x+1}^* & & \linel \\ V_x^* & & V_{x+1}^* & }. \]
     \end{tnmath}
-    Thus the input gate is followed by the two neighbouring shifted
-    output gates, in their odd--even factor order. No local-action
-    equality is assumed.
 \end{lemma}
 \begin{proof}
     \leanok
-    For $K=C\otimes D$, the first identity reduces to the two product
-    rules: $G_x(I\otimes C)$ recovers the even factor and
-    $G_{x+1}(D\otimes I)$ recovers the odd factor. Expand an arbitrary
-    $K$ into matrix units, each of which is a scalar multiple of a
-    Kronecker product of matrix units, and use linearity. Substitute
+    For $K=C\otimes D$ the picture is
+    $\iota_{P_x}(G_x(I\otimes C))\,\iota_{P_{x+1}}(G_{x+1}(D\otimes I))$. By
+    Lemma~\ref{lem:qca_margolus_matrix_rules} these factors are the even and the odd factor of the image, and their product is
+    $\omega(\iota_{E_{x+1}}(F_{x+1}^{-1}(C\otimes D)))$. Products span all $K$. Put
     $K=F_{x+1}(A)$ for the second identity.
 \end{proof}
 
@@ -202,28 +172,18 @@ upper one. The lines of the even intermediate factors are orange, those of the o
     \leanok
     \uses{lem:qca_margolus_alternating_pair_rule,lem:qca_even_pair_hom_ext}
     There is exactly one continuous complex star-algebra homomorphism
-    $T$ on the quasi-local algebra satisfying
-    \begin{align}
-        T\bigl(\iota_{E_{x+1}}(A)\bigr) & =H_x(F_{x+1}(A))
-    \end{align}
-    for every integer $x$ and pair matrix $A$. It is the given
-    automorphism $\omega$. If $\omega$ commutes with translations
+    $T$ on the quasi-local algebra with
+    $T\bigl(\iota_{E_{x+1}}(A)\bigr)=H_x(F_{x+1}(A))$
+    for every integer $x$ and pair matrix $A$, namely
+    $\omega$. If $\omega$ commutes with translations
     $\tau_t$, then for every $t\in\mathbb Z$,
-    \begin{align}
+    \[
         \omega\bigl(\tau_t(\iota_{E_{x+1}}(A))\bigr)
-         & =\tau_t\bigl(H_x(F_{x+1}(A))\bigr).
-    \end{align}
-    This expresses one-site translation compatibility as agreement with
-    the original QCA on every translated block. It does not assert that
-    independently chosen factor coordinates yield constant gates.
+        =\tau_t\bigl(H_x(F_{x+1}(A))\bigr).
+    \]
 \end{lemma}
 \begin{proof}
     \leanok
-    The preceding finite matrix formula supplies existence. The even-pair
-    local algebras generate the algebraic local algebra. Their equality
-    set for two star-algebra homomorphisms is a star-subalgebra, so
-    agreement on pairs gives agreement on all algebraic local observables.
-    Continuity and completion density give global equality. Translation
-    compatibility is the covariance identity for the actual automorphism
-    after substituting the finite alternating formula.
+    Lemma~\ref{lem:qca_margolus_alternating_pair_rule} gives existence, and Lemma~\ref{lem:qca_even_pair_hom_ext} uniqueness.
+    Translation compatibility is the covariance of $\omega$.
 \end{proof}
