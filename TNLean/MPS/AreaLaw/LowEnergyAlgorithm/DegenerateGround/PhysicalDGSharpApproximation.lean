@@ -267,7 +267,8 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation :
   have he0 : 0 ≤ Real.log (1 + g / 2) := Real.log_nonneg (by linarith only [hg])
   have he1 : Real.log (1 + g / 2) ≤ 1 :=
     (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith only [hg1])
-  have hLl : 0 ≤ Real.log ((L : ℝ) + 1) := Real.log_nonneg (by linarith only [L.cast_nonneg (α := ℝ)])
+  have hLl : 0 ≤ Real.log ((L : ℝ) + 1) :=
+    Real.log_nonneg (by linarith only [L.cast_nonneg (α := ℝ)])
   have hdiv (c e : ℝ) (hc : 0 < c) (he : 0 < e) : Real.log (c / e) = Real.log c - Real.log e :=
     Real.log_div hc.ne' he.ne'
   have hsq : Real.log (delta ^ 2) = 2 * Real.log delta := by rw [Real.log_pow]; push_cast; ring
