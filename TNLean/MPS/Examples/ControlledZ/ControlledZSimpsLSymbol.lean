@@ -44,7 +44,8 @@ gapped paths remain open; see `docs/paper-gaps/fbc25_controlled_z_split_index_cl
 
 ## References
 
-* Stephen, arXiv:2404.15883, Section 6.3.
+* Stephen, arXiv:2404.15883, Section 2.1 (the lifting `simpsToMPS`) and Section 6.3 (which
+  poses the question the bridge answers; the bridge itself is not in the source).
 * Franco Rubio–Bochniak–Cirac, arXiv:2502.20257, Section `sec:CZ`, line 3970.
 * Molnár–Ge–Schuch–Cirac, arXiv:1706.07329v2, Proposition 20 and Theorem 22.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 4, lines 1361–1390.
@@ -65,7 +66,7 @@ namespace ControlledZGauging
 /-- Canonical MPS lifting of a split-index tensor `S` to bond dimension `2 * D_S`: with
 `Fin (2 * D_S)` identified with `Fin 2 × Fin D_S` via `finProdFinEquiv`, its entries are
 `(simpsToMPS S i)_{(a, α), (b, β)} = δ_{a, i} S^{a, b}_{α, β}`.
-Source: Stephen (`arXiv:2404.15883`, Section 6.3). -/
+Source: Stephen (`arXiv:2404.15883`, Section 2.1). -/
 def simpsToMPS {D_S : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ) :
     MPSTensor 2 (2 * D_S) :=
   fun i ↦ (Matrix.of fun (l r : Fin 2 × Fin D_S) ↦
@@ -120,7 +121,7 @@ private theorem simpsListProd_ofFn {D_S : ℕ}
     simp only [Fin.val_succ, Nat.add_lt_add_iff_right]; split_ifs <;> rfl
 
 /-- The periodic matrix product vector of `simpsToMPS S` equals `simpsState S N` at every positive
-ring length `N ≥ 1`. Source: Stephen (`arXiv:2404.15883`, Section 6.3). -/
+ring length `N ≥ 1`. Source: Stephen (`arXiv:2404.15883`, Section 2.1). -/
 theorem mpv_simpsToMPS {D_S : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ)
     (N : ℕ) [NeZero N] :
     (mpv (simpsToMPS S) : (Fin N → Fin 2) → ℂ) = simpsState S N := by
@@ -198,8 +199,7 @@ private lemma actBondEquiv_apply {m D_S : ℕ} (l : Fin m) (a : Fin 2) (α : Fin
   simp [actBondEquiv]
 
 /-- Explicit left action cap `V_g` for `combinedFamily` acting on `simpsToMPS S`: projects onto
-the `0`-th MPO bond index and applies `(ρ.X g)⁻¹` on the split-index bond.
-Source: Stephen (`arXiv:2404.15883`, Section 6.3). -/
+the `0`-th MPO bond index and applies `(ρ.X g)⁻¹` on the split-index bond. -/
 def simpsActionV {D_S : ℕ} {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     (ρ : ProjectiveRepresentation (D := D_S) ω) (g : Multiplicative (ZMod 2 × ZMod 2)) :
     Matrix (Fin (2 * D_S)) (Fin (combinedFamily.bondDim g * (2 * D_S))) ℂ :=
@@ -210,7 +210,7 @@ def simpsActionV {D_S : ℕ} {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod
 
 /-- Explicit right action cap `W_g` for `combinedFamily` acting on `simpsToMPS S`: multiplies the
 MPO bond index `l` and physical-memory bit `a` by `(-1)^(l * a)` and applies `ρ.X g` on the
-split-index bond. Source: Stephen (`arXiv:2404.15883`, Section 6.3). -/
+split-index bond. -/
 def simpsActionW {D_S : ℕ} {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     (ρ : ProjectiveRepresentation (D := D_S) ω) (g : Multiplicative (ZMod 2 × ZMod 2)) :
     Matrix (Fin (combinedFamily.bondDim g * (2 * D_S))) (Fin (2 * D_S)) ℂ :=
@@ -334,8 +334,7 @@ private theorem actTensor_simpsToMPS_apply {D_S : ℕ}
   · intro j _ hj; rw [Matrix.kroneckerMap_apply, combinedFamily_tensor_apply]; simp [Ne.symm hj]
 
 /-- **Exact right pulling-through** of `simpsActionW ρ g` past every letter of
-`actTensor (combinedFamily.tensor g) (simpsToMPS S)`.
-Source: Stephen (`arXiv:2404.15883`, Section 6.3). -/
+`actTensor (combinedFamily.tensor g) (simpsToMPS S)`. -/
 theorem actTensor_simpsToMPS_mul_simpsActionW {D_S : ℕ}
     {S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
@@ -387,7 +386,7 @@ theorem actTensor_simpsToMPS_mul_simpsActionW {D_S : ℕ}
   rw [hLHS, hRHS, ← hS g i c]
 
 /-- Explicit `ActionData` for `combinedFamily` on the canonical lifting `simpsToMPS S` of any
-split-index symmetric tensor `S`. Source: Stephen (`arXiv:2404.15883`, Section 6.3). -/
+split-index symmetric tensor `S`. -/
 def simpsActionData {D_S : ℕ} {S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D_S) ω} (hS : IsSplitIndexSymmetric S ρ) :
@@ -439,7 +438,7 @@ private theorem projRep_inv_mul_inv {D_S : ℕ}
 
 /-- **Exact fusion-action tree identity on `simpsToMPS S`**: for every `g, h ∈ ℤ₂ × ℤ₂`, the
 successive-action left boundary equals `(ω (h, g))⁻¹` times the fusion-then-action left boundary
-as an exact matrix equality. Source: Stephen (`arXiv:2404.15883`, Section 6.3). -/
+as an exact matrix equality. -/
 theorem simpsActionData_actV_eq_smul_fuseV {D_S : ℕ}
     {S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
@@ -607,8 +606,8 @@ private theorem commPhase_relative_lSymbol {D₁ D₂ D_A₁ D_A₂ : ℕ}
 with projective representation `ρ` of factor system `ω` and any normal MPS `A` (`0 < D_A`) realizing
 `simpsState S` at every positive length, the reduction-independent relative `L`-symbol class of `A`
 against `zeroState` under `combinedFamily` equals `[ω]` in `H²(ℤ₂ × ℤ₂, ℂˣ)`.
-Source: Stephen (`arXiv:2404.15883`, Section 6.3); Franco Rubio–Bochniak–Cirac
-(`arXiv:2502.20257`, line 3970). -/
+Source: Franco Rubio–Bochniak–Cirac (`arXiv:2502.20257`, line 3970). The bridge answers the
+question of Stephen (`arXiv:2404.15883`, Section 6.3) and is not in that source. -/
 theorem simps_relativeLSymbol_H2π_eq {D_S D_A : ℕ} (hDS : 0 < D_S) (hDA : 0 < D_A)
     {S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
@@ -631,7 +630,7 @@ theorem simps_relativeLSymbol_H2π_eq {D_S D_A : ℕ} (hDS : 0 < D_S) (hDA : 0 <
 /-- **Two-SIMPS relative `L`-symbol characterization**: for any two split-index symmetric tensors
 `S₁, S₂` (`0 < D₁, D₂`) with factor systems `ω₁, ω₂` and any normal MPS realizations `A₁, A₂`
 (`0 < D_A₁, D_A₂`), the relative `L`-symbol class of `A₁` and `A₂` vanishes iff `[ω₁] = [ω₂]` in
-`H²(ℤ₂ × ℤ₂, ℂˣ)`. Source: Stephen (`arXiv:2404.15883`, Section 6.3). -/
+`H²(ℤ₂ × ℤ₂, ℂˣ)`. -/
 theorem simps_pair_relativeLSymbol_H2π_eq_zero_iff {D₁ D₂ D_A₁ D_A₂ : ℕ}
     (hD₁ : 0 < D₁) (hD₂ : 0 < D₂) (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂)
     {S₁ : Fin 2 → Fin 2 → Matrix (Fin D₁) (Fin D₁) ℂ}
@@ -665,7 +664,7 @@ theorem simps_pair_relativeLSymbol_H2π_eq_zero_iff {D₁ D₂ D_A₁ D_A₂ : �
 tensors `S₁, S₂` (`0 < D₁, D₂`) carry distinct classes `[ω₁] ≠ [ω₂]` in `H²(ℤ₂ × ℤ₂, ℂˣ)`, no
 uniformly gapped `combinedFamily`-symmetric Hamiltonian path admitting a pointwise bounded-bond
 normal MPS ground path (`N ≥ 2`) connects any normal MPS realizations `A₁, A₂` of `S₁` and `S₂`.
-Source: `arXiv:2404.15883`, Section 6.3; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, §4. -/
+Source: `arXiv:2404.15883`, Section 3.4; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, §4. -/
 theorem not_exists_mpoPointwiseNormalMPSGroundPath_of_simps_H2π_ne
     {D₁ D₂ D_A₁ D_A₂ : ℕ}
     (hD₁ : 0 < D₁) (hD₂ : 0 < D₂) (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂)
@@ -703,7 +702,7 @@ distinct classes `[ω₁] ≠ [ω₂]` in `H²(ℤ₂ × ℤ₂, ℂˣ)`, no uni
 `(groupFamilyBlockFin combinedFamily L)`-symmetric Hamiltonian path admitting a pointwise
 bounded-bond normal MPS ground path (`N ≥ 2`) connects `tensorBlockFin A₁ L` and
 `tensorBlockFin A₂ L` for any normal MPS realizations `A₁, A₂` of `S₁` and `S₂`.
-Source: `arXiv:2404.15883`, Section 6.3; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, §4. -/
+Source: `arXiv:2404.15883`, Section 3.4; `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, §4. -/
 theorem not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_of_simps_H2π_ne
     {D₁ D₂ D_A₁ D_A₂ L : ℕ}
     (hD₁ : 0 < D₁) (hD₂ : 0 < D₂) (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂) (hL : 0 < L)

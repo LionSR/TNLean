@@ -287,6 +287,7 @@ notes, are in the QICLean repository and are published at
 - [`mswc24_same_phase_circuit_normal_case`](mswc24_same_phase_circuit_normal_case.tex) (scope restriction, resolved): Circuits Between States in the Same Phase: the Normal Case
 - [`mswc24_same_phase_compatible_seed`](mswc24_same_phase_compatible_seed.tex) (scope restriction, resolved): Compatible Coherent Seeds and Non-Normal State Conversion
 - [`mswc24_sequential_factorization_positive_block_length`](mswc24_sequential_factorization_positive_block_length.tex) (local correction, resolved): Sequential Factorization of the Blocked Isometry: Positive Block Length
+- [`mswc24_supplement_errata`](mswc24_supplement_errata.tex) (false source, resolved): Four Slips in the Supplemental Material of the Log-Depth Preparation Paper
 - [`mswc24_tree_measurement_scope`](mswc24_tree_measurement_scope.tex) (scope restriction, resolved): The Tree Circuit with Measurements: Rounds, Registers, and Chain Length
 - [`mswc24_tree_mera_scope`](mswc24_tree_mera_scope.tex) (scope restriction, resolved): The Tree Circuit as a Multiscale Network: Two-Site Injectivity and Chain Length
 - [`mswc24_zero_subleading_spectrum_endpoint`](mswc24_zero_subleading_spectrum_endpoint.tex) (local correction, resolved): Exact Preparation at a Zero Subleading Transfer Spectrum

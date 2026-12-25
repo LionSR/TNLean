@@ -22,8 +22,8 @@ Constructs the extended common-space `ℤ₂ × ℤ₂` MPO representation (`ext
 The predicate of an isometric MPO-intertwining embedding is in `MPOIntertwiningEmbedding`.
 
 ## References
-* Stephen, arXiv:2404.15883, §§3.4, 6.3; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
-  line 3970.
+* Stephen, arXiv:2404.15883, §3.4; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
+  line 3970. The extended family itself is not in arXiv:2404.15883; it is this library's own.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, §§4–5.
 -/
 
@@ -225,7 +225,7 @@ def extEdgeDataOf {m n : ℕ} {E₁ E₂ : Matrix (Fin m) (Fin n) ℂ}
     rw [extOp_mul hE₁ hE₂ horth, extOp_mul hE₁ hE₂ horth, ed.hC1, mul_zero, zero_mul]
 
 /-- Extended `EdgeMPUData m` lifting `blockQ₀`, `blockQ₁`, `blockΦ` across
-`im E₁ ⊕ im E₂` (`arXiv:2404.15883`, §6.3). -/
+`im E₁ ⊕ im E₂`. -/
 def extEdgeData {m L₀ : ℕ} (hL₀ : 0 < L₀) {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0) :
     EdgeMPUData m := extEdgeDataOf hE₁ hE₂ horth (blockEdgeData hL₀)
@@ -323,7 +323,7 @@ def extMat {m L₀ : ℕ} (hL₀ : 0 < L₀)
 
 /-- Extended `ℤ₂ × ℤ₂` MPO family on `Fin m` with the same virtual bond dimensions as
 `combinedFamily`, obtained by conjugating the common-space on-site action `U` by
-`edgeMPU (extEdgeData ...)` (`arXiv:2404.15883`, §6.3). -/
+`edgeMPU (extEdgeData ...)`. -/
 def extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀) (E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ) :
     GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) (Fin m) where
@@ -332,7 +332,7 @@ def extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀) (E₁ E₂ : Matrix (Fin m) (Fin
   tensor g p := Matrix.of fun l r ↦ extMat hL₀ E₁ E₂ U g l r p.1 p.2
 
 /-- Explicit fusion reductions for `extFamily` reusing `combinedFusionData.V` and
-`combinedFusionData.W` (`arXiv:2404.15883`, §6.3). -/
+`combinedFusionData.W`. -/
 def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
@@ -534,7 +534,7 @@ def extFusionData {m L₀ : ℕ} (hL₀ : 0 < L₀)
         rw [Matrix.mul_assoc _ (combinedFusionData.W g h), hWV, Matrix.mul_one]
 
 /-- On every ring `N ≥ 2`, `mpo (extFamily.tensor g) N` equals the `edgeMPU`-conjugate of
-`(U g)^{⊗ N}` (`arXiv:2404.15883`, §6.3). -/
+`(U g)^{⊗ N}`. -/
 theorem mpo_extFamily_eq_conj {m L₀ N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (h2N : 2 ≤ N)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
@@ -702,8 +702,7 @@ private lemma sum_smul_matrix_apply {α : Type*} [Fintype α] {n : ℕ} (c : α 
     (∑ k, c k • M k) l r = ∑ k, c k * M k l r := by simp [Matrix.sum_apply]
 
 /-- Each branch `E_a * (blockTint L₀ * blockKronFin L₀ ancEmbed)` (`a ∈ {1, 2}`) is an
-MPO-intertwining embedding of `groupFamilyBlockFin combinedFamily L₀` into `extFamily`
-(`arXiv:2404.15883`, §6.3). -/
+MPO-intertwining embedding of `groupFamilyBlockFin combinedFamily L₀` into `extFamily`. -/
 theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
@@ -803,8 +802,7 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
           rw [groupFamilyBlockFin_combinedFamily_entry g j' j l r, ite_eq_right hj', mul_zero],
           hsum]
 
-/-- `extFamily` is a normal `ℤ₂ × ℤ₂` MPO representation on `Fin m` (`arXiv:2404.15883`,
-§6.3). -/
+/-- `extFamily` is a normal `ℤ₂ × ℤ₂` MPO representation on `Fin m`. -/
 theorem extFamily_isNormalRepresentation {m L₀ : ℕ} (hL₀ : 0 < L₀)
     {E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
