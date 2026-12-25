@@ -5,21 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 import QICLean.Algebra.Combinatorics.DependentProducts
 
 /-!
-# Local invariant support of actual free-word controlled permutations
+# Vertex translations in spanning-tree coordinates
 
-Independent vertex translations have an explicit action on the actual
-spanning-tree physical coordinates. Evaluation of each constructed walk word
-commutes with simultaneous conjugation, so the controlled boundary permutation
-commutes with these translations. Averaging independent translations is the
-product of the local regular projectors. The controlled permutation therefore
-preserves the genuine locally invariant physical support; no surjectivity of
-that projector on the ambient half-edge space is asserted.
+Independent left translations of the physical half-edge labels at the vertices of a region have
+an explicit action on its spanning-tree coordinates. The product of the local regular projectors
+is the average of these translations. A permutation of the coordinates that commutes with all of
+them therefore commutes with the projector and preserves the locally invariant physical support.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, accessible virtual
 coordinates and complementary disentangling, lines 1765–1920 and 1935–1990.
@@ -103,33 +101,6 @@ theorem regularRegionCoordinatesEquiv_symm_coordinateTranslation (R : Finset V)
       dsimp only [regularRegionCoordinateTranslation]
       group
 
-omit [Fintype G] in
-/-- Actual free-word boundary control commutes with independent vertex
-translations in spanning-tree coordinates. Source: SCP10, controlled
-complement coordinates, lines 1935–1990. -/
-theorem regularCycleControlledBoundary_coordinateTranslation (R : Finset V)
-    (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (o : {v : V // v ∈ R})
-    (v w : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → {v : V // v ∈ R})
-    (p : (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) →
-      (Γ.induce (R : Set V)).Walk (v f) (w f))
-    (ℓ : {v : V // v ∈ R} → G)
-    (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
-    regularCycleControlledBoundary R T o
-        (fun z f => FreeGroup.lift z (regularRegionCycleWord R T (p f)))
-        (regularRegionCoordinateTranslation R T o ℓ c) =
-      regularRegionCoordinateTranslation R T o ℓ
-        (regularCycleControlledBoundary R T o
-          (fun z f => FreeGroup.lift z (regularRegionCycleWord R T (p f))) c) := by
-  apply Prod.ext
-  · funext f
-    change (FreeGroup.lift (fun e => ℓ o * c.2.2.2 e * (ℓ o)⁻¹)
-        (regularRegionCycleWord R T (p f)))⁻¹ * (ℓ o * c.1 f) =
-      ℓ o * ((FreeGroup.lift c.2.2.2 (regularRegionCycleWord R T (p f)))⁻¹ * c.1 f)
-    rw [regularRegionCycleWord_eval_conj]
-    group
-  · rfl
-
 variable [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G]
 
 /-- The native physical permutation matrix of independent vertex left
@@ -174,23 +145,6 @@ theorem regularRegionCoordinatePhysicalPermutation_commute_vertexTranslation
     change E.symm (C (E (τ α))) = τ (E.symm (C (E α)))
     rw [hE, hC, regularRegionCoordinatesEquiv_symm_coordinateTranslation]
   exact hperm.map (Matrix.permMatrixHom (R := ℂ))
-
-/-- The actual free-word controlled physical matrix commutes with every
-independent vertex translation, without an equivariance hypothesis on the
-control function. Source: SCP10, lines 1935–1990. -/
-theorem regularCycleControlledBoundaryMatrix_commute_vertexTranslation (R : Finset V)
-    (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (v w : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → {v : V // v ∈ R})
-    (p : (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) →
-      (Γ.induce (R : Set V)).Walk (v f) (w f)) (ℓ : {v : V // v ∈ R} → G) :
-    Commute (regularCycleControlledBoundaryMatrix R T hT htree o
-        (fun z f => FreeGroup.lift z (regularRegionCycleWord R T (p f))))
-      (regularRegionVertexTranslationMatrix R ℓ) := by
-  exact regularRegionCoordinatePhysicalPermutation_commute_vertexTranslation R T hT htree o
-    (regularCycleControlledBoundary R T o
-      (fun z f => FreeGroup.lift z (regularRegionCycleWord R T (p f))))
-    (fun ℓ c => regularCycleControlledBoundary_coordinateTranslation R T o v w p ℓ c) ℓ
 
 /-- The native translation matrix has the delta kernel of independent vertex
 left translations on the actual half-edge labels. -/
@@ -255,69 +209,6 @@ theorem regularRegionCoordinatePhysicalPermutation_commute_localProjector
     regularRegionCoordinatePhysicalPermutation_commute_vertexTranslation
       R T hT htree o C hC ℓ)
 
-/-- The actual free-word controlled matrix commutes with the genuine product
-of local invariant projectors. Source: SCP10, lines 1765–1820 and 1935–1990.
-No group-valued equivariance or physical surjectivity hypothesis is required. -/
-theorem regularCycleControlledBoundaryMatrix_commute_localProjector (R : Finset V)
-    (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (v w : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → {v : V // v ∈ R})
-    (p : (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) →
-      (Γ.induce (R : Set V)).Walk (v f) (w f)) :
-    Commute (regularCycleControlledBoundaryMatrix R T hT htree o
-        (fun z f => FreeGroup.lift z (regularRegionCycleWord R T (p f))))
-      (regionPhysicalProductMatrix R
-        (fun v => regularLegProjector (G := G) (IncidentEdge Γ v))) := by
-  exact commute_regionLocalProjector_of_vertexTranslation R _ (fun ℓ =>
-    regularCycleControlledBoundaryMatrix_commute_vertexTranslation R T hT htree o v w p ℓ)
-
-/-- The actual free-word controlled operation preserves the range of the
-product local averaging projector, the genuine locally invariant physical
-support. Source: SCP10, lines 1765–1820 and 1935–1990. -/
-theorem regularCycleControlledBoundaryMatrix_maps_localProjector_range (R : Finset V)
-    (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (v w : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → {v : V // v ∈ R})
-    (p : (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) →
-      (Γ.induce (R : Set V)).Walk (v f) (w f))
-    (ψ : RegionHalfEdgeConfig (Γ := Γ) G R → ℂ)
-    (hψ : ψ ∈ LinearMap.range (Matrix.mulVecLin (regionPhysicalProductMatrix R
-      (fun v => regularLegProjector (G := G) (IncidentEdge Γ v))))) :
-    (regularCycleControlledBoundaryMatrix R T hT htree o
-      (fun z f => FreeGroup.lift z (regularRegionCycleWord R T (p f)))) *ᵥ ψ ∈
-      LinearMap.range (Matrix.mulVecLin (regionPhysicalProductMatrix R
-        (fun v => regularLegProjector (G := G) (IncidentEdge Γ v)))) := by
-  obtain ⟨φ, rfl⟩ := hψ
-  refine ⟨(regularCycleControlledBoundaryMatrix R T hT htree o
-    (fun z f => FreeGroup.lift z (regularRegionCycleWord R T (p f)))) *ᵥ φ, ?_⟩
-  change _ *ᵥ (_ *ᵥ φ) = _ *ᵥ (_ *ᵥ φ)
-  rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-    (regularCycleControlledBoundaryMatrix_commute_localProjector R T hT htree o v w p).eq]
-
 variable {κ : V → Type*} [∀ v, Fintype (κ v)] [∀ v, DecidableEq (κ v)]
-
-/-- A fixed actual walk-word controlled operation has a unitary implementation
-on the original local G-isometric physical region. The canonical projector need
-not be surjective. The operation and its implementation are chosen without any
-closure labels. Source: SCP10, Lemma 6.3 and accessible complement disentangling,
-lines 1729–1820 and 1935–1990. -/
-theorem exists_unitary_regionPhysicalProductMatrix_mul_cycleWords
-    (a : (v : V) → (IncidentEdge Γ v → G) → κ v → ℂ)
-    (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
-      (regularSiteMap (a v))) (R : Finset V)
-    (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (v w : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → {v : V // v ∈ R})
-    (p : (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) →
-      (Γ.induce (R : Set V)).Walk (v f) (w f)) :
-    ∃ W : Matrix ((v : {v // v ∈ R}) → κ v.val) ((v : {v // v ∈ R}) → κ v.val) ℂ,
-      W ∈ Matrix.unitaryGroup ((v : {v // v ∈ R}) → κ v.val) ℂ ∧
-      W * regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => a v α s) =
-        regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => a v α s) *
-          regularCycleControlledBoundaryMatrix R T hT htree o
-            (fun z f => FreeGroup.lift z (regularRegionCycleWord R T (p f))) :=
-  exists_unitary_regionPhysicalProductMatrix_mul_of_projector_commute a ha R _
-    (regularCycleControlledBoundaryMatrix_mem_unitaryGroup R T hT htree o _)
-    (regularCycleControlledBoundaryMatrix_commute_localProjector R T hT htree o v w p).eq
 
 end TNLean.PEPS
