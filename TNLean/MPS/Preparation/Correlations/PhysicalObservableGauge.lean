@@ -15,6 +15,7 @@ import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Kraus.Transfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import QICLean.Channel.KrausMap.KrausMap
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 
 /-!
 # Physical correlations with left and right fixed matrices
@@ -342,13 +343,10 @@ private theorem transfer_eigenvalue_of_complement_ne_zero {d D : ℕ}
     (hEig : Module.End.HasEigenvalue (Kraus.mapLM A - fixedPointProj ρ htr) μ) :
     Module.End.HasEigenvalue (Kraus.mapLM A) μ := by
   obtain ⟨v, hv⟩ := hEig.exists_hasEigenvector
-  have hEv : Kraus.mapLM A v - (Matrix.trace v / Matrix.trace ρ) • ρ = μ • v :=
-    Module.End.mem_eigenspace_iff.mp hv.1
-  have ht := congrArg Matrix.trace hEv
-  rw [Matrix.trace_sub, Kraus.isTracePreservingMap_mapLM_of_isTP A hTP v, Matrix.trace_smul,
-    Matrix.trace_smul, smul_eq_mul, smul_eq_mul, div_mul_cancel₀ _ htr, sub_self] at ht
-  have hvtr : Matrix.trace v = 0 := (mul_eq_zero.mp ht.symm).resolve_left hμ
-  exact hasEigenvalue_of_eigenvector_eq _ μ v (by simpa [hvtr] using hEv) hv.2
+  exact hasEigenvalue_of_eigenvector_eq _ μ v
+    (trace_eq_zero_and_eq_smul_of_sub_fixedPointProj_eq_smul
+      (Kraus.isTracePreservingMap_mapLM_of_isTP A hTP) htr hμ
+      (Module.End.mem_eigenspace_iff.mp hv.1)).2 hv.2
 
 /-- In trace-preserving gauge, a normal tensor has an all-separation physical
 Jordan expansion whose nonzero frequencies are genuine subleading transfer
