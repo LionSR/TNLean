@@ -10,7 +10,6 @@ public import TNLean.MPS.CanonicalForm.TranslationInvariant
 import QICLean.Kraus.Blocking
 import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import QICLean.Channel.Irreducible.AdjointFamily
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import QICLean.Kraus.Transfer
 
@@ -48,9 +47,9 @@ provides a unitary \(U\) and a scalar \(\xi\) with \(\lvert\xi\rvert=1\),
 The module on the fixed-length intertwiner supplies, from condition C1 and
 the equality of the two length-\(N\) states, a nonzero matrix \(R\) and a
 scalar \(x\neq0\) with \(RC_i=x^{-1}B_iR\) (lines 1063-1095). Condition C1
-makes \(R\) invertible (lines 1105-1108) and both transfer maps irreducible,
-so the unitary-gauge theorem for left-canonical irreducible tensors, applied
-to the conjugate-transposed families, gives the unitary \(U\) and
+makes \(R\) invertible (lines 1105-1108) and the transfer map of \(B\)
+irreducible, so the unitary-gauge theorem for unital irreducible tensors
+gives the unitary \(U\) and
 \(\lvert x\rvert=1\); the printed proof derives these from the dual fixed
 point \(\Lambda\) and the single-block property (lines 1097-1108).
 
@@ -168,11 +167,9 @@ condition C1 at length `L₀`, and let `R ≠ 0` and `x ≠ 0` satisfy
 `R C_i = x⁻¹ B_i R` for every `i`. Then `|x| = 1` and there is a unitary `U`
 with `B_i = x U C_i U†` for every `i`.
 
-Condition C1 makes `R` invertible and both transfer maps irreducible, so the
-conjugate-transposed families are left-canonical irreducible tensors related
-by the gauge `(R†)⁻¹` and the scalar `conj x`; the fixed-point argument of
-lines 1097-1108 is then the unitary-gauge theorem
-`exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible`. The
+Condition C1 makes `R` invertible and the transfer map of `B` irreducible; the
+fixed-point argument of lines 1097-1108 is then the unitary-gauge theorem
+`exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible`. The
 printed proof uses the dual fixed point `Λ` of `B` for `|x| = 1` and the
 single-block property of `B` for `R R† = 1`; here both are consequences of
 condition C1 through the Perron--Frobenius theory of irreducible maps. -/
@@ -186,97 +183,20 @@ theorem exists_unitaryConj_of_intertwines_of_isNBlkInjective {α : Type*} [Finty
     ∃ U : Matrix.unitaryGroup (Fin D) ℂ, ‖x‖ = 1 ∧
       ∀ i, B i = x • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
         (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
-  classical
   have : NeZero D := ⟨fun hD => hR (by subst hD; exact Subsingleton.elim R 0)⟩
-  have hRunit : IsUnit R := isUnit_of_intertwines_of_isNBlkInjective hC1 hR hx hrel
-  have hRdet : IsUnit R.det := (Matrix.isUnit_iff_isUnit_det R).mp hRunit
-  -- `B_i = x R C_i R⁻¹`.
-  have hBR : ∀ i, B i * R = x • (R * C i) := by
-    intro i
-    rw [hrel i, smul_smul, mul_inv_cancel₀ hx, one_smul]
-  have hBconj : ∀ i, B i = x • (R * C i * R⁻¹) := by
-    intro i
-    rw [← smul_mul_assoc, ← hBR i, Matrix.mul_assoc, Matrix.mul_nonsing_inv R hRdet,
-      Matrix.mul_one]
-  -- Pass to the conjugate-transposed families, which are left-canonical.
-  let Ba : MPTensor α (Fin D) := fun i => (B i)ᴴ
-  let Ca : MPTensor α (Fin D) := fun i => (C i)ᴴ
-  have hBa_left : IsLeftCanonical Ba := by
-    change ∑ i, (Ba i)ᴴ * Ba i = 1
-    simpa [Ba] using hB_unital
-  have hCa_left : IsLeftCanonical Ca := by
-    change ∑ i, (Ca i)ᴴ * Ca i = 1
-    simpa [Ca] using hC_unital
-  -- Irreducibility of `B` and `C` from condition C1.
-  have hBact := isIrreducibleAction_of_isNBlkInjective hC1
-  have hCact : Matrix.IsIrreducibleAction C := by
-    intro Wr hinv
-    -- The image of `Wr` under `R` is `B`-invariant.
-    have hmap : Matrix.IsInvariantSubmodule B (Wr.map (Matrix.toLin' R)) := by
-      intro i v hv
-      obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp hv
-      refine Submodule.mem_map.mpr ⟨x • (C i).mulVec u, Wr.smul_mem x (hinv i u hu), ?_⟩
-      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul,
-        Matrix.mulVec_mulVec, hBR i,
-        Matrix.smul_mulVec]
-    have hRinj : Function.Injective R.mulVec := Matrix.mulVec_injective_iff_isUnit.mpr hRunit
-    rcases hBact _ hmap with hbot | htop
-    · left
-      rw [Submodule.eq_bot_iff]
-      intro v hv
-      have hv' : Matrix.toLin' R v ∈ Wr.map (Matrix.toLin' R) := Submodule.mem_map_of_mem hv
-      rw [hbot, Submodule.mem_bot, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv'
-      exact hRinj (by rw [hv', Matrix.mulVec_zero])
-    · right
-      rw [Submodule.eq_top_iff']
-      intro v
-      have hv' : Matrix.toLin' R v ∈ Wr.map (Matrix.toLin' R) := by
-        rw [htop]
-        exact Submodule.mem_top
-      obtain ⟨u, hu, huv⟩ := Submodule.mem_map.mp hv'
-      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at huv
-      rwa [← hRinj huv]
-  have hBa_irr : Kraus.IsIrreducibleFamily Ba :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.isIrreducibleMap_mapLM_conjTranspose B
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B
-          (Kraus.isIrreducibleFamily_of_isIrreducibleAction B hBact)))
-  have hCa_irr : Kraus.IsIrreducibleFamily Ca :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.isIrreducibleMap_mapLM_conjTranspose C
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily C
-          (Kraus.isIrreducibleFamily_of_isIrreducibleAction C hCact)))
-  -- The gauge relation for the conjugate-transposed families: `B_i† = conj x (R†)⁻¹ C_i† R†`.
-  have hRH : IsUnit (Rᴴ)⁻¹ := by
-    rw [Matrix.isUnit_nonsing_inv_iff, Matrix.isUnit_iff_isUnit_det, Matrix.det_conjTranspose]
-    exact hRdet.star
-  let X : GL (Fin D) ℂ := hRH.unit
-  have hX : (X : Matrix (Fin D) (Fin D) ℂ) = (Rᴴ)⁻¹ := rfl
-  have hXinv : ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = Rᴴ := by
-    rw [Matrix.coe_units_inv, hX, Matrix.nonsing_inv_nonsing_inv]
-    rw [Matrix.det_conjTranspose]
-    exact hRdet.star
-  have hBa_gauge : ∀ i, Ba i = (starRingEnd ℂ x) •
-      ((X : Matrix (Fin D) (Fin D) ℂ) * Ca i *
-        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-    intro i
-    rw [hXinv, hX]
-    simp only [Ba, Ca, hBconj i, Matrix.conjTranspose_smul, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_nonsing_inv, Matrix.mul_assoc]
-    rfl
-  have hxbar : starRingEnd ℂ x ≠ 0 := by simpa using hx
-  obtain ⟨U, hU_norm, hU⟩ :=
-    exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible X (starRingEnd ℂ x)
-      hxbar hBa_gauge hCa_left hBa_left hCa_irr hBa_irr
-  -- Return to the original families: `B_i = x U C_i U†`.
-  have hBconjU : ∀ i, B i = x • ((U : Matrix (Fin D) (Fin D) ℂ) * C i *
-      (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
-    intro i
-    have := congrArg Matrix.conjTranspose (hU i)
-    simp only [Ba, Ca, Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_smul,
-      Matrix.conjTranspose_mul, Complex.star_def, Complex.conj_conj, Matrix.mul_assoc] at this
-    rw [this, Matrix.mul_assoc]
-  exact ⟨U, by simpa using hU_norm, hBconjU⟩
+  let X : GL (Fin D) ℂ := (isUnit_of_intertwines_of_isNBlkInjective hC1 hR hx hrel).unit
+  obtain ⟨U, -, -, -, hx1, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible
+    (A := C) (B := B) X x hx
+    (fun i ↦ by
+      rw [show (X : Matrix (Fin D) (Fin D) ℂ) * C i = x⁻¹ • (B i * X) from hrel i,
+        Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hx, one_smul, Matrix.mul_assoc, Units.mul_inv,
+        Matrix.mul_one])
+    (by simpa [Kraus.transferMap_apply] using hC_unital)
+    (by simpa [Kraus.transferMap_apply] using hB_unital)
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B
+      (Kraus.isIrreducibleFamily_of_isIrreducibleAction B
+        (isIrreducibleAction_of_isNBlkInjective hC1)))
+  exact ⟨U, hx1, hU⟩
 
 /-- The length-`N` coefficients of two tensors related by a unitary gauge and a
 scalar `x` differ by the factor `x^N`: `B_i = x U C_i U†` gives
