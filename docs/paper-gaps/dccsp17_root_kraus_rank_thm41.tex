@@ -390,10 +390,16 @@ $\dim S\le\dim S^p$. The relative form is what passes from irreducible blocks to
 direct sums, by induction on the number of blocks
 (\leanid{Matrix.finrank_le_wordExpand_pi}); the absolute inequality does not. If
 $S^q$ contains an invertible matrix, only the finitely many powers $p\le q$ have
-to be examined (\leanid{Matrix.hasWordExpansion_of_unit_mem_pow}). What depends
-on the dimension is the list of spaces of singular matrices, for which an
-invertible matrix must be found in $S^2$ or $S^3$. That list is what grows from
-$D=3$ to $D=5$.
+to be examined (\leanid{Matrix.hasWordExpansion_of_unit_mem_pow}). A space that
+decreases the dimension of no subspace of $\C^D$ is word-expanding
+(Section~\ref{sec:dccsp17_shrunk}). What depends on the dimension is the list of
+pairs $(\dim U,\dim SU)=(a,b)$ with $1\le b<a<D$, for which an invertible matrix
+must be found in $S^2$ or $S^3$. For $D\le2$ the list is empty, for $D=3$ it is
+$(2,1)$, and for $D=4$ it is $(2,1)$, $(3,1)$ and $(3,2)$, the last being the
+transpose of the first
+(\leanid{Matrix.nondecreasing_or_exists_compression},
+\leanid{Matrix.hasWordExpansion_of_irreducible_fin_four}). No classification of
+the spaces of singular matrices is needed for $D\le4$.
 
 For item 6 the mechanism is a lower bound in arbitrary bond dimension:
 \begin{align}
@@ -443,18 +449,24 @@ all $p>0$ (\leanid{Matrix.hasWordExpansion_of_nondecreasing} and
 \leanid{Channel.choiRank_le_pow_of_nondecreasing} in
 \doclink{TNLean/MPS/FundamentalTheorem/Refinement/NondecreasingExpansion}).
 Condition (\ref{eq:dccsp17_no_shrunk_subspace}) holds if $S$ contains an invertible
-matrix, and also for the space of skew-symmetric $3\times3$ matrices, all of which
-are singular. An invertible matrix in a power of $S$ does not suffice for
+matrix, and also for the space of skew-symmetric $d\times d$ matrices with $d\ge3$,
+all of which are singular if $d$ is odd
+(\leanid{Matrix.hasWordExpansion_of_equiv_skew}). An invertible matrix in a power of $S$ does not suffice for
 (\ref{eq:dccsp17_no_shrunk_subspace}), as the primitive example above shows.
 
 If $\dim SU=b<a=\dim U$, then $\mathcal F$ maps the matrices supported on $U$ into
-those supported on $SU$, and $\dim\ker\mathcal F\ge a^2-b^2$. Trace preservation
-gives $b\ge1$, so the kernel has dimension at least three. A channel root with
+those supported on $SU$, and $\dim\ker\mathcal F\ge a^2-b^2\ge2a-1$. Hence
+\begin{align*}
+    \dim U\le\tfrac12(\dim\ker\mathcal F+1)
+\end{align*}
+for every subspace $U$ whose dimension decreases
+(\leanid{Channel.two_mul_finrank_le_finrank_ker_add_one}). Trace preservation
+gives $b\ge1$, so $a\ge2$ and the kernel has dimension at least three. A channel root with
 $\dim\ker\mathcal F\le2$ therefore satisfies the rank bound
 (\leanid{Channel.choiRank_le_pow_of_finrank_ker_le_two},
 \leanid{MPSTensor.isPRefinable_of_channel_root_finrank_ker_le_two}). In every
 counterexample to bounded-root selection, each root has a subspace $U$ with
-$\dim SU<\dim U$ and a kernel of dimension at least three.
+$1\le\dim SU<\dim U$ and $\dim\ker\mathcal F\ge(\dim U)^2-(\dim SU)^2\ge3$.
 
 \medskip
 \emph{Schur multipliers give no counterexample.} Let $\mathcal E(X)=C\circ X$ with
