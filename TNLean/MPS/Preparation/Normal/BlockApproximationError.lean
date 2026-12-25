@@ -224,10 +224,11 @@ theorem exists_blockApproximationError_le_mul (A : MPSTensor d D) (hN : Kraus.Is
     exists_norm_trace_prod_transferMatrix_sub_one_le_sq A hN hA hσ htr hfix hlam hlam₁ hγ0 hγ
   obtain ⟨K₁, hK₁, hone⟩ :=
     exists_norm_mpvState_sq_sub_norm_mpvOverlap_sq_le A hN hA hσ htr hfix hlam hγ0 hγ
-  obtain ⟨K₅, hK₅, hc⟩ := exists_abs_norm_mpvState_sq_sub_one_le A hN hA hσ htr hfix hlam
-    (γ := γ) hγ0 hγ
   set x := Real.exp (-γ / correlationLength lam₂)
   have hx0 : 0 ≤ x := (Real.exp_pos _).le
+  obtain ⟨K₅, hK₅, hc⟩ := exists_le_mul_pow_of_le_mul_pow (Nat.cast_nonneg (D * D)) (norm_nonneg _)
+    (norm_le_exp_neg_div_correlationLength hγ.le hlam₁)
+    fun N hN1 => abs_norm_mpvState_sq_sub_one_le_pow A hN hA hσ htr hfix hlam hN1
   have hx1 : x ≤ 1 := exp_neg_div_correlationLength_le_one hγ0.le hlam₁
   set C := 4 * K₅ ^ 2 + K₅ + 2 * K₁ + C₁ * Real.exp 1 with hC
   have hCe : C₁ ≤ C₁ * Real.exp 1 := le_mul_of_one_le_right hC₁.le (Real.one_le_exp zero_le_one)

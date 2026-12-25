@@ -56,12 +56,9 @@
 
 \begin{lemma}[Normalization and consistency of stationary densities]
     \label{thm:stationary_density_consistency}
-    \lean{MPSTensor.stationaryBlockDensity_posSemidef,
-        MPSTensor.trace_stationaryBlockDensity,
-        MPSTensor.trace_stationaryBlockDensity_eq_one,
-        MPSTensor.stationaryBlockDensity_right_marginal,
-        MPSTensor.stationaryBlockDensity_left_marginal,
-        MPSTensor.rank_stationaryBlockDensity_le}
+    \lean{MPSTensor.chainBlockDensity_posSemidef, MPSTensor.trace_chainBlockDensity,
+        MPSTensor.chainBlockDensity_right_marginal,
+        MPSTensor.chainBlockDensity_left_marginal, MPSTensor.rank_chainBlockDensity_le}
     \leanok
     \uses{def:stationary_physical_block_density,def:transfer_map}
     Suppose $\Lambda\geq0$, $\tr\Lambda=1$, $\E_A(\Id)=\Id$, and
@@ -73,6 +70,8 @@
             = \tn{ (\Lambda & A^{[N]} : up=s, down=none & ) \\ & \bar A^{[N]} : down=t, up=none & }
             = \tn{ (\Lambda & A & A^{[N]} : up=s, down=none & ) \\ & \bar A & \bar A^{[N]} : down=t, up=none & } \]
     \end{tnmath}
+    The same holds for the densities with the entries $\tr(\Lambda A_sRA_t^\dagger)$ if $R\ge0$ is
+    a fixed point of $\E_A$ and $\tr(\Lambda R)=1$.
 \end{lemma}
 
 \begin{proof}
@@ -143,7 +142,7 @@
 
 \begin{lemma}[Physical density covariance]
     \label{thm:stationary_density_covariance}
-    \lean{MPSTensor.stationaryBlockDensity_rotatePhysical,
+    \lean{MPSTensor.chainBlockDensity_rotatePhysical,
         MPSTensor.stationaryBlockDensity_eq_of_unitary_gaugePhase}
     \leanok
     \uses{def:stationary_physical_block_density}
@@ -179,7 +178,7 @@ $\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption o
 \begin{definition}[Density of a block of the infinite chain]
     \label{def:chain_block_density}
     \lean{MPSTensor.chainBlockDensity, MPSTensor.chainBlockDensity_apply,
-        MPSTensor.chainBlockDensity_one, MPSTensor.chainBlockComparison}
+        MPSTensor.chainBlockComparison}
     \leanok
     \uses{def:stationary_physical_block_density}
     The density matrix of $N$ consecutive sites has the entries
@@ -239,7 +238,6 @@ $\mathcal E^*(L)=L$ and $\tr(LR)=1$. No gauge is fixed. This is the assumption o
     \label{thm:chain_block_entropy}
     \lean{MPSTensor.tendsto_reducedPureBlockState, MPSTensor.tendsto_pureBlockEntropy,
         MPSTensor.tendsto_vonNeumannEntropy_chainBlockDensity,
-        MPSTensor.chainBlockDensity_posSemidef, MPSTensor.trace_chainBlockDensity,
         MPSTensor.sqrt_mul_mul_sqrt_posSemidef,
         MPSTensor.tendsto_conjTranspose_physicalMatrix_mul}
     \leanok

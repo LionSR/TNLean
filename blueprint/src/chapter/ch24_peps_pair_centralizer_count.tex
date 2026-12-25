@@ -130,6 +130,34 @@
     $(C,\chi)$, so the vectors are linearly independent.
 \end{proof}
 
+\begin{theorem}[Orthogonality of the topological sectors]%
+    \label{thm:peps_torus_sector_orthogonal}
+    \lean{TNLean.PEPS.IsGIsometric.exists_torusSectorVector_overlap, Representation.star_character}
+    \leanok
+    \uses{def:peps_g_injective,thm:peps_torus_sector_basis}
+    Let $A$ be $G$-isometric for the regular representation. For $g\in G$ and an irreducible
+    character $\chi$ of $Z_G(g)$ let
+    $\ket{g,\chi}=\sum_{h\in Z_G(g)}\chi(h^{-1})\ket{\mathcal M(A\mid g,h)}$. If $g$ and $g'$ are not
+    conjugate, then $\langle g,\chi\,|\,g',\chi'\rangle=0$. There is a constant $c>0$, independent of
+    $g$, with
+    \begin{align}
+        \langle g,\chi\,|\,g,\chi'\rangle & =c\,|Z_G(g)|^2\,\delta_{\chi\chi'}.
+        \notag
+    \end{align}
+    So the basis of Theorem~\ref{thm:peps_torus_sector_basis} is orthogonal
+    \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_regular_torus_closure_overlap}
+    By Lemma~\ref{thm:peps_regular_torus_closure_overlap} the overlap of the closures $(g,h)$ and
+    $(g',h')$ is $c$ times the number of $x$ with $hx=xh'$ and $gx=xg'$. There is none if $g$ and
+    $g'$ are not conjugate. For $g=g'$ the $x$ run over $Z_G(g)$ and $h'=x^{-1}hx$. The characters
+    are class functions, so the overlap is
+    $c\,|Z_G(g)|\sum_h\overline{\chi(h^{-1})}\chi'(h^{-1})$, and the irreducible characters are
+    orthogonal.
+\end{proof}
+
 \begin{definition}[Enlarged operators]%
     \label{def:peps_group_tube}
     \lean{TNLean.groupTube,

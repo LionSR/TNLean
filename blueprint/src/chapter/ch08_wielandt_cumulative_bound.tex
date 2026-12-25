@@ -75,6 +75,9 @@ normal tensor.
     $q(\E_A)=\min\{q\ge1:H_q(A,\varphi)=\C^D\text{ for every }\varphi\neq0\}$, and zero if the set is empty.
 \end{definition}
 
+For a finite family $K=\{K^i\}_{i=0}^{d-1}$ of $D\times D$ matrices, let
+$\E_K$ be its Kraus map.
+
 \begin{definition}[Classical stochastic embedding and index]
     \label{def:stochastic_wielandt_embedding}
     \lean{Kraus.stochasticFamily, Matrix.positivePowerIndex}
@@ -123,26 +126,6 @@ normal tensor.
     A strictly positive positive-length power of $a$ gives full vector
     spreading at that length. The index equalities hold by
     Lemma~\ref{thm:stochastic_wielandt_indices}.
-\end{proof}
-
-For a finite family $K=\{K^i\}_{i=0}^{d-1}$ of $D\times D$ matrices, let
-$\E_K$ be its Kraus map.
-
-\begin{lemma}[Hermitian power-fixed point from a peripheral eigenvector]
-    \label{thm:hermitian-power-fixed-point}
-    \lean{MPSTensor.exists_hermitian_ne_zero_trace_zero_pow_fixedPoint}
-    \leanok
-    \uses{def:transfer_map}
-    Let $A$ be a normalized MPS tensor, and suppose
-    $\E_A(X)=\mu X$ with $X\neq0$, $\mu\neq1$, and $\mu^p=1$. Then there is a
-    nonzero Hermitian matrix $H$, not positive semidefinite, with $\tr(H)=0$ and $\E_A^p(H)=H$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Theorem~\cite[``Hermitian power-fixed point from a finite-order eigenmatrix'']{QICLean2026Blueprint}
-    for the transfer channel gives a nonzero Hermitian matrix of trace zero
-    fixed by $\E_A^p$. A nonzero positive semidefinite matrix has
-    positive trace.
 \end{proof}
 
 \subsection{Different indices for the three-Pauli channel}
@@ -472,7 +455,7 @@ $\E_K$ be its Kraus map.
 
 \begin{lemma}[Cumulative span reaches $\MN{D}$ --- sharp bound]%
     \label{thm:cumulative_span_sharp}
-    \lean{Kraus.cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp}
+    \lean{MPSTensor.cumulativeSpan_eq_top_of_isNormal_sharp}
     \leanok
     \uses{def:cumulative_span,def:normal}
     Providing the cumulative-span estimate behind the sharp trace conclusion in
@@ -488,16 +471,21 @@ $\E_K$ be its Kraus map.
     $D^2=\dim\MN{D}$. It starts with $\dim T_1(A)\ge\dim S_1(A)=d'$, so at most $D^2-d'$ further steps are needed.
 \end{proof}
 
-\begin{lemma}[Sharp nonzero trace product of positive length]%
-    \label{thm:nonzero_trace_word_primitive_sharp}
-    \lean{MPSTensor.exists_nonzero_trace_word_of_isNormal_sharp_pos}
+\begin{lemma}[Sharp nonzero trace product]%
+    \label{thm:nonzero_trace_word_sharp_pos}
+    \lean{Kraus.exists_nonzero_trace_word_sharp_pos}
     \leanok
     \uses{def:normal,def:wielandt_kraus_rank}
     Establishing the sharp trace conclusion of
     \cite[Lemma~1]{Sanz2010Quantum}, whose primitive channel is a normal
     tensor by Lemma~\ref{thm:wielandt_proposition_three}, let $D>0$ and let
-    $A$ be normal. Then there is a word $w$
-    with $1\le|w|\le D^2-\krausrk(A)+1$ and $\tr(A^w)\neq0$.
+    $A$ be normal. Then there is a word $w$ with
+    \begin{align}
+        1\le|w|  & \le D^2-\krausrk(A)+1,
+        \notag                            \\
+        \tr(A^w) & \neq0.
+        \notag
+    \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -529,31 +517,32 @@ $\E_K$ be its Kraus map.
         Kraus.vectorSpreadSpan_eq_top_of_isNormal_of_eigenvector}
     \leanok
     \uses{def:cumulative_vector_span,def:mps_vector_spread_span,def:normal}
-    Let $D>0$, let $A$ be a normal MPS tensor and let $\varphi\neq0$.
-    Then $K_{D-1}(A,\varphi)=\C^D$. If in addition
-    $A^{i_0}\varphi=\mu\varphi$ for some letter $i_0$ and some $\mu\neq0$,
-    then $H_{D-1}(A,\varphi)=\C^D$; for a primitive channel this is
+    Let $D>0$ and $\varphi\neq0$. If $T_N(A)=\MN{D}$ for some $N$, in
+    particular if $A$ is normal, then $K_{D-1}(A,\varphi)=\C^D$. If $A$ is
+    normal and $A^{i_0}\varphi=\mu\varphi$ with $\mu\neq0$ for some letter
+    $i_0$, then $H_{D-1}(A,\varphi)=\C^D$, which is
     \cite[Lemma~2(a)]{Sanz2010Quantum}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:cumulative_eq_top,lem:vector_span_from_matrix,thm:vector_span_stable}
-    The dimension of $K_n$ is at least $1$ for $n=0$ and at most $D$.
-    If $K_n=K_{n+1}\neq\C^D$ for some $n$, the span is constant from then on by
-    Lemma~\ref{thm:vector_span_stable}. But
-    $T_{D^2}(A)=\MN{D}$ by Lemma~\ref{thm:cumulative_eq_top}, so
-    $K_{D^2}(A,\varphi)=\C^D$ by Lemma~\ref{lem:vector_span_from_matrix}.
-    Hence $\dim K_n$ grows by at least~$1$ at each step until it is~$D$, at the latest for $n=D-1$.
-    If $A^{i_0}\varphi=\mu\varphi$ with $\mu\neq0$, then
-    $A^w\varphi=\mu^{-k}A^{w}(A^{i_0})^{k}\varphi$ for every $k$, so every
-    vector $A^w\varphi$ with $|w|\le D-1$ lies in $H_{D-1}(A,\varphi)$.
+    \uses{lem:vector_span_from_matrix,thm:vector_span_stable}
+    The spaces $K_n$ increase with $n$, and $K_0=\C\varphi$ has dimension one.
+    By Lemma~\ref{lem:vector_span_from_matrix}, $K_N(A,\varphi)=\C^D$. If
+    $K_n=K_{n+1}$, then $K_m=K_n$ for all $m\ge n$ by
+    Lemma~\ref{thm:vector_span_stable}, so $K_n=\C^D$. Hence $\dim K_n$ grows
+    by at least one at each step until it equals $D$, which happens by step
+    $D-1$. If $\varphi$ is an eigenvector of $A^{i_0}$ with eigenvalue
+    $\mu\neq0$, then
+    $A^w\varphi=\mu^{-k}A^w(A^{i_0})^k\varphi$, so every word of length at
+    most $D-1$ applied to $\varphi$ is a multiple of a word of length exactly
+    $D-1$ applied to $\varphi$.
 \end{proof}
 
 \section{Quantum Wielandt bounds}
 
 Section~\ref{sec:app_wielandt_augmentation} proves the one-step augmentation
-facts used in cases~(2) and~(3). The blocking identities used in the general
+fact used in cases~(2) and~(3). The blocking identities used in the general
 case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{remark}[Explicit blocking-length estimates]\leanok
@@ -592,9 +581,8 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     \leanok
     \uses{lem:one_step_augment_word_span,thm:wielandt_case2_normal_generator}
     Adjoining $X$ as an extra first Kraus operator produces an augmented tensor
-    $\widetilde A$ with the same exact word spans as $A$ by
-    Lemma~\ref{lem:one_step_augment_word_span}; it is therefore again normal
-    and has the same Kraus rank. Since the first Kraus operator of $\widetilde A$
+    $\widetilde A$, which is again normal and has the same Kraus rank
+    and the same exact word spans as $A$. Since the first Kraus operator of $\widetilde A$
     is invertible, Lemma~\ref{thm:wielandt_case2_normal_generator} gives
     $S_{D^2-\krausrk(\widetilde A)+1}(\widetilde A)=\MN{D}$, which transfers
     directly back to $A$.
@@ -658,36 +646,33 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     \label{thm:wielandt_case3_one_step_span}
     \lean{Kraus.wordSpan_eq_top_of_mem_wordSpan_one_of_nonzero_eigenvalue}
     \leanok
-    \uses{def:word_span,def:one_step_augment,lem:one_step_augment_word_span,thm:eigenvector_spreading,lem:rank_one_noninvertible_eigenvector,thm:lemma2b_assembly,thm:wielandt_case2_one_step_span,def:normal}
-    In the exact word-span form of \cite[Theorem~1, case~(3)]{Sanz2010Quantum},
-    where the first application space $S_1(A)$ of~\cite{Sanz2010Quantum}
-    contains a non-invertible operator with a nonzero eigenvalue, let $A$ be a
-    normal MPS tensor with bond dimension $D\ge1$, which by
-    Lemma~\ref{thm:wielandt_proposition_three} covers the primitive channels
-    of the source. If $S_1(A)$ contains a matrix $X$ with a nonzero
-    eigenvalue (that is, $X\varphi=\mu\varphi$ with $\varphi\neq0$ and
-    $\mu\neq0$), then $S_{D^2}(A)=\MN{D}$. This is also the word-span form of
+    \uses{def:word_span,def:normal}
+    Let $A$ be a normal MPS tensor with bond dimension $D\ge1$. If $S_1(A)$
+    contains a matrix $X$ with a nonzero eigenvalue, then $S_{D^2}(A)=\MN{D}$.
+    For a primitive channel, which is a normal tensor by
+    Lemma~\ref{thm:wielandt_proposition_three}, and a singular $X$ this is the
+    word-span form of \cite[Theorem~1, case~(3)]{Sanz2010Quantum}; see also
     \cite[Theorem~6.9(3)]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:one_step_augment_word_span,thm:eigenvector_spreading,lem:rank_one_noninvertible_eigenvector,thm:lemma2b_assembly,thm:wielandt_case2_one_step_span}
-    If $X$ is invertible, Lemma~\ref{thm:wielandt_case2_one_step_span} gives
-    $S_n(A)=\MN{D}$ for $n=D^2-\krausrk(A)+1\le D^2$, and
-    $S_{m+1}(A)\supseteq XS_m(A)=\MN{D}$ whenever $S_m(A)=\MN{D}$.
-
-    Let $X$ be non-invertible. Adjoining $X$ as an extra first Kraus operator
-    gives an augmented tensor that remains normal and has the same exact word
-    spans as $A$. For every $\chi,\psi\in\C^D$,
+    \uses{def:one_step_augment,lem:one_step_augment_word_span,thm:wielandt_case2_one_step_span,thm:eigenvector_spreading,lem:rank_one_noninvertible_eigenvector,thm:lemma2b_assembly}
+    If $X$ is invertible, then $S_{D^2-\krausrk(A)+1}(A)=\MN{D}$ by
+    Lemma~\ref{thm:wielandt_case2_one_step_span}, and
+    $D^2-\krausrk(A)+1\le D^2$; multiplication by $X$ carries a full word span
+    to the next length. Otherwise adjoin $X$ to $A$ as an extra Kraus
+    operator, which changes no exact word span. For an eigenvector $\varphi$
+    of $X$ with nonzero eigenvalue and every $\chi,\psi\in\C^D$,
     \begin{tnmath}
         \[ \tn{ - & |\chi\rangle & \langle\psi| & - }
             = \tn{ & c : wide=3 & & \\ - & A & \cdots & A & |\varphi\rangle & \langle\psi| & - \\
                 D-1 : brace, below \on (2,1)..(4,1) } \]
     \end{tnmath}
-    by Lemma~\ref{thm:eigenvector_spreading} in length $D-1$, and $\ketbra{\varphi}{\psi}\in S_{D^2-D+1}$ by
-    Lemma~\ref{lem:rank_one_noninvertible_eigenvector}. So $\ketbra{\chi}{\psi}\in S_{D^2}$ for the
-    augmented tensor, hence for $A$.
+    by Lemma~\ref{thm:eigenvector_spreading}, and
+    $\ketbra{\varphi}{\psi}\in S_{D^2-D+1}$ by
+    Lemma~\ref{lem:rank_one_noninvertible_eigenvector}. So
+    $\ketbra{\chi}{\psi}\in S_{D^2}$ by Lemma~\ref{thm:lemma2b_assembly}.
 \end{proof}
 
 \begin{corollary}[Wielandt case (3), index bound]%
@@ -719,21 +704,15 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{proof}
     \leanok
-    \uses{thm:nonzero_trace_word_primitive_sharp,thm:isNormal_blockTensor,lem:word_span_le_blockTensor,lem:kraus_mem_word_span_one,thm:wielandt_case3_one_step_span}
-    By Lemma~\ref{thm:nonzero_trace_word_primitive_sharp}, there exists a
-    \emph{positive-length} word~$w$ with
-    $|w|\le D^2-d'+1$ and $\tr(A^w)\neq0$, where
-    $d'=\krausrk(A)$.
-    The matrix $A^w$ has nonzero trace, hence a nonzero eigenvalue~$\mu$
-    and eigenvector~$\varphi$ by
-    Theorem~\cite[``Nonzero trace implies eigenvector'']{QICLean2026Blueprint}.
-    For $n=|w|$, the blocked tensor $B=A^{[n]}$ is normal by
-    Lemma~\ref{thm:isNormal_blockTensor}, and $w$ is one of its letters:
-    $B^{i_0}=A^w$. Since $B^{i_0}\in S_1(B)$,
-    Lemma~\ref{thm:wielandt_case3_one_step_span} gives $S_{D^2}(B)=\MN{D}$,
-    that is, $S_{D^2n}(A)=\MN{D}$ by
-    Lemma~\ref{lem:word_span_le_blockTensor}. Hence
-    $\iota(A)\le D^2n\le D^2(D^2-d'+1)$.
+    \uses{thm:nonzero_trace_word_sharp_pos,thm:isNormal_blockTensor,lem:kraus_mem_word_span_one,thm:wielandt_case3_one_step_span,lem:word_span_le_blockTensor}
+    By Lemma~\ref{thm:nonzero_trace_word_sharp_pos} there is a word~$w$ of
+    length $1\le n\le D^2-\krausrk(A)+1$ with $\tr(A^w)\neq0$. A matrix with
+    nonzero trace has a nonzero eigenvalue. The blocked tensor $A^{[n]}$ is
+    normal by Lemma~\ref{thm:isNormal_blockTensor}, and $A^w$ is one of its
+    letters, so $S_{D^2}(A^{[n]})=\MN{D}$ by
+    Lemma~\ref{thm:wielandt_case3_one_step_span}. By
+    Lemma~\ref{lem:word_span_le_blockTensor} this space is $S_{D^2n}(A)$, and
+    $\iota(A)\le D^2n\le(D^2-\krausrk(A)+1)D^2$.
 \end{proof}
 
 \begin{remark}[Quantitative and qualitative Wielandt bounds]%

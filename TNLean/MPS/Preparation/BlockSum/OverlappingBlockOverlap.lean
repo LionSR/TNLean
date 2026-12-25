@@ -13,6 +13,7 @@ import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import QICLean.Analysis.Norm.MatrixL2Contraction
@@ -43,7 +44,8 @@ these are in `TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError` and
 `TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates`.
 
 **Local fix (rate of the overlapping blocks):** the overlaps `zⱼ` and the norm of the target
-are estimated at the rate `e^{-γ/ξ}` with `ξ ≥ max(ξ_diag, ξ_off-diag)`, which includes the
+are estimated at the rates `e^{-γ/ξ}` and `e^{-1/ξ}` with `ξ ≥ max(ξ_diag, ξ_off-diag)`, which
+includes the
 correlation lengths of the mixed transfer maps, in place of the block form (S5) and the rate
 `e^{-γ/ξ_diag}` of the source. Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 
@@ -56,7 +58,6 @@ correlation lengths of the mixed transfer maps, in place of the block form (S5) 
   inner products and norms after a tensor power of a partial isometry.
 * `MPSTensor.embedPair_fixedPointPair` — embedded pairs are the pairs of the embedded fixed points.
 * `MPSTensor.mixedMapLM_blockSumPosLimit_smul_apply` — the mixed transfer matrix of the limit.
-* `MPSTensor.exists_norm_mpvOverlap_le_of_mixedMapLM` — overlaps of distinct blocks decay.
 * `MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le` — the norm of a combination of block states.
 
 ## References
@@ -296,38 +297,13 @@ theorem trace_of_apply_eq_trace_smul
 
 variable {Aj : (j : Fin b) → MPSTensor d (Dj j)}
 
-open scoped Matrix.Norms.L2Operator in
-/-- **Decay of the overlaps of distinct blocks.** In the setting of
-`exists_norm_mixedMapLM_pow_apply_le`, `|⟨φ_N(Y)|φ_N(X)⟩| ≤ K e^{-γ N/ξ}`.
-
-arXiv:2307.01696, Supplemental Material, eq. (S14) (`eq:app_decay_mixed`):
-`|⟨v_j|v_{j'}⟩| = O(e^{-N/ξ_{jj'}})`. -/
-theorem exists_norm_mpvOverlap_le_of_mixedMapLM {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
-    (X : MPSTensor d D₁) (Y : MPSTensor d D₂) {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mixedMapLM X Y) μ → ‖μ‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ N : ℕ,
-      ‖mpvOverlap X Y N‖ ≤ K * Real.exp (-γ / correlationLength lam₂) ^ N := by
-  obtain ⟨C, hC, hpow⟩ := exists_norm_mixedMapLM_pow_apply_le X Y hl hlam hγ0 hγ
-  set x := Real.exp (-γ / correlationLength lam₂)
-  refine ⟨∑ _p : Fin D₁, ∑ _r : Fin D₂, C, by positivity, fun N => ?_⟩
-  rw [← trace_mixedMapLM_pow_eq_mpvOverlap, Matrix.linearMap_trace_eq_sum_apply_single,
-    Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun p _ => ?_)
-  rw [Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun r _ => ?_)
-  calc ‖((Kraus.mixedMapLM X Y ^ N) (Matrix.single p r 1)) p r‖
-      ≤ C * x ^ N * ‖(Matrix.single p r 1 : Matrix (Fin D₁) (Fin D₂) ℂ)‖ :=
-        (Matrix.norm_apply_le_l2_opNorm _ _ _).trans (hpow N _)
-    _ = C * x ^ N := by rw [Matrix.l2_opNorm_single_one, mul_one]
-
 /-- **The norm of a combination of block states.** In the setting of
-`exists_norm_gram_block_blockSum_sub_le`, with `0 < γ < 1`, there is `K` such that for
+`exists_norm_gram_block_blockSum_sub_le`, there is `K` such that for
 all `R` and all coefficients `βⱼ` with `|βⱼ| ≤ R`, the vector `∑ⱼ βⱼ |φ_N(A_j)⟩` on `N` sites
-satisfies `|‖∑ⱼ βⱼ |φ_N(A_j)⟩‖² - ∑ⱼ |βⱼ|²| ≤ R² K e^{-γ N/ξ}`: its squared norm is
+satisfies `|‖∑ⱼ βⱼ |φ_N(A_j)⟩‖² - ∑ⱼ |βⱼ|²| ≤ R² K |λ₂|ᴺ`: its squared norm is
 `∑ⱼ ∑ₖ βⱼ conj(βₖ) ⟨φ_N(A_k)|φ_N(A_j)⟩`, the diagonal terms are `|βⱼ|²` up to the normalization
-of the normal case (`exists_abs_norm_mpvState_sq_sub_one_le`), and the others decay at the rate
-of the mixed transfer maps (`exists_norm_mpvOverlap_le_of_mixedMapLM`).
+of the normal case (`abs_norm_mpvState_sq_sub_one_le_pow`), and the others decay at the rate
+of the mixed transfer maps (`norm_mpvOverlap_le_pow`).
 
 arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(ii): the bound on
 `|c_N²/\tilde c_N² - 1|`, with `\tilde c_N² = ∑ⱼ |βⱼ|²`. -/
@@ -335,27 +311,23 @@ theorem exists_abs_sum_norm_sq_sum_mpv_sub_le
     (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
     (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
-    {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
+    {lam₂ : ℂ}
     (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' →
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
-      ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+      ‖μ'‖ ≤ ‖lam₂‖) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (R : ℝ) (β : Fin b → ℂ), (∀ j, ‖β j‖ ≤ R) → ∀ N : ℕ,
       |∑ s : Fin N → Fin d, ‖∑ j, β j * mpv (Aj j) s‖ ^ 2 - ∑ j, ‖β j‖ ^ 2| ≤
-        R ^ 2 * K * Real.exp (-γ / correlationLength lam₂) ^ N := by
-  have hD : ∀ j, NeZero (Dj j) := fun j => Matrix.neZero_of_trace_eq_one (htr j)
-  set x := Real.exp (-γ / correlationLength lam₂)
-  have hx0 : 0 ≤ x := (Real.exp_pos _).le
-  choose K₅ hK₅ hc using fun j => exists_abs_norm_mpvState_sq_sub_one_le (Aj j) (hN j) (hA j)
-    (hσ j) (htr j) (hfix j) (hlam j) hγ0 hγ
+        R ^ 2 * K * ‖lam₂‖ ^ N := by
+  set x := ‖lam₂‖
+  have hx0 : 0 ≤ x := norm_nonneg _
+  choose K₅ hK₅ hc using fun j => exists_le_mul_pow_of_le_mul_pow
+    (f := fun N => |‖mpvState (Aj j) N‖ ^ 2 - 1|) (Nat.cast_nonneg (Dj j * Dj j)) hx0 le_rfl
+    fun N hN1 => abs_norm_mpvState_sq_sub_one_le_pow (Aj j) (hN j) (hA j) (hσ j) (htr j)
+      (hfix j) (hlam j) hN1
   have hoff : ∀ j k, ∃ K : ℝ, 0 ≤ K ∧ (j ≠ k → ∀ N : ℕ,
-      ‖mpvOverlap (Aj j) (Aj k) N‖ ≤ K * x ^ N) := fun j k => by
-    by_cases hjk : j = k
-    · exact ⟨0, le_rfl, fun h => absurd hjk h⟩
-    · obtain ⟨K, hK, h⟩ := exists_norm_mpvOverlap_le_of_mixedMapLM (Aj j) (Aj k) hl
-        (hmix j k hjk) hγ0 hγ
-      exact ⟨K, hK, fun _ => h⟩
+      ‖mpvOverlap (Aj j) (Aj k) N‖ ≤ K * x ^ N) := fun j k =>
+    ⟨_, Nat.cast_nonneg _, fun hjk N => norm_mpvOverlap_le_pow (Aj j) (Aj k) (hmix j k hjk) N⟩
   choose Ko hKo hob using hoff
   refine ⟨∑ j, K₅ j + ∑ j, ∑ k, Ko j k,
     add_nonneg (Finset.sum_nonneg fun j _ => hK₅ j)

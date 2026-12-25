@@ -15,7 +15,6 @@ import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
 import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
-import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
 
 /-!
 # The gate statements for every choice of compact decompositions

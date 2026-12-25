@@ -263,12 +263,11 @@ eigenvector.
     $D^2-\krausrk(A)+1$.
 \end{proof}
 
-\section{Blocking and fixed-length spanning}
+\section{Blocking and word spans}
 \label{sec:app_wielandt_blocking_support}
-\label{sec:rectangular_span}
 
-Blocking preserves normality, and the exact word spans of the blocked tensor are
-those of the original tensor at multiples of the blocking length.
+Blocking preserves tensor normality, and the exact word spans of a blocked
+tensor are exact word spans of the original one.
 
 \begin{lemma}[Blocking preserves normality]\label{thm:isNormal_blockTensor}
     \lean{Kraus.IsNormal.block}
@@ -335,8 +334,7 @@ those of the original tensor at multiples of the blocking length.
 \label{sec:app_wielandt_complementary_gap}
 
 A strict spectral-radius bound on the complementary transfer map implies
-overlap convergence, non-vanishing of iterated transfer maps, and fixed-point
-uniqueness.
+overlap convergence and fixed-point uniqueness.
 
 \begin{lemma}[Primitive overlap convergence]\label{thm:prim_overlap_one}
     \lean{Kraus.HasComplementaryFixedPointGap.overlap_tendsto_one}
@@ -373,45 +371,6 @@ uniqueness.
     point. Peripheral primitivity gives a strict spectral-radius bound on the
     complementary transfer map. Thus $A$ is a primitive MPS tensor, and
     Lemma~\ref{thm:prim_overlap_one} applies.
-\end{proof}
-
-\begin{lemma}[Primitive MPS tensors have nonzero word products]\label{lem:prim_nonzero_word}
-    \lean{MPSTensor.exists_nonzero_evalWord_of_hasComplementaryFixedPointGap}
-    \leanok
-    \uses{def:primitive_mps,def:eval_word}
-    If $A$ is a primitive MPS tensor,
-    then for every $n\ge0$ there exists a word $w$ of length
-    \emph{exactly}~$n$ with $A^w\neq0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The PSD fixed point $\rho$ of $\E_A$ satisfies
-    $\E_A^n(\rho)=\rho\neq0$:
-    \begin{tnmath}
-        \[ \sum_{|w|=n}A^w\rho(A^w)^\dagger
-            = \tn{ A & \cdots & A & \rho) \\ \bar A & \cdots & \bar A & \\ n : brace, below \on (1,2)..(3,2) }
-            = \cdots = \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \neq 0 \]
-    \end{tnmath}
-    At least one summand is nonzero, hence some $A^w\neq0$.
-\end{proof}
-
-\begin{lemma}[Iterated transfer does not vanish]\label{lem:transfer_pow_ne_zero}
-    \lean{MPSTensor.transferMap_pow_ne_zero_of_hasComplementaryFixedPointGap}
-    \leanok
-    \uses{def:primitive_mps,def:transfer_map}
-    If $A$ is a primitive MPS tensor, then
-    $\E_A^n\neq0$ for all $n\ge0$.
-\end{lemma}
-
-\begin{proof}\leanok\uses{lem:prim_nonzero_word}
-    By Lemma~\ref{lem:prim_nonzero_word}, there exists a word~$w$ of
-    length~$n$ with $A^w\neq0$.
-    The expansion
-    \begin{tnmath}
-        \[ \E_A^n(\Id) = \tn{ A & \cdots & A & ) \\ \bar A & \cdots & \bar A & } = \sum_{|u|=n}A^u(A^u)^\dagger \]
-    \end{tnmath}
-    is a sum of positive semidefinite matrices and contains the nonzero summand
-    $A^w(A^w)^\dagger$, so $\E_A^n(\Id)\neq0$.
 \end{proof}
 
 \begin{lemma}[Fixed-point uniqueness from a complementary transfer-map gap]%

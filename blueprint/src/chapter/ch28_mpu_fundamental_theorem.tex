@@ -1194,7 +1194,6 @@ the starred layer of a picture with two layers. The factors of the two source ma
         MPOTensor.IsMPUCanonicalFormII.isMPUSimple_iff_sourceV_sourceFactorsOf_isUnitaryBetween,
         MPOTensor.IsMPUCanonicalFormII.exists_source_gate_unitary_gauges_of_mpo_eq_sourceFactorsOf,
         MPOTensor.SourceFactors.mpo_two_reindex_eq_sourceV_mul_sourceU_swap,
-        MPOTensor.exists_source_factor_unitary_gauges_of_virtualSandwich,
         MPOTensor.IsMPUCanonicalFormII.mpo_two_mul_eq_of_source_gate_gauges_sourceFactorsOf}
     \leanok
     \uses{thm:mpu_source_factors_change_of_svd,lemuisometry,ThmFund1,SF,thm:mpu_fundamental_gates_necessity,thm:mpu_fundamental_gates_sufficiency}
@@ -1210,9 +1209,8 @@ the starred layer of a picture with two layers. The factors of the two source ma
     $u_{\mathcal V}=(x\otimes y)u_{\mathcal U}$ and
     $v_{\mathcal V}=v_{\mathcal U}(y^\dagger\otimes x^\dagger)$; conversely, gates so
     related give equal operators on every ring of even length. The two-site
-    operator is $v$ times the swapped $u$ for the factors of any decomposition,
-    and the factor relations under a bond unitary hold for any decompositions
-    of the two tensors. Standard-form data transform along gate gauges: from data with gates $u,v$ and unitaries
+    operator is $v$ times the swapped $u$ for the factors of any decomposition.
+    Standard-form data transform along gate gauges: from data with gates $u,v$ and unitaries
     $x$, $y$ one obtains data with gates $(x\otimes y)u$, $v(y^\dagger\otimes x^\dagger)$.
     % Source: the source never fixes a decomposition (line 479); these are its
     % gate statements, lines 545--622 and 624--648, for every choice.
@@ -3215,15 +3213,15 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
     \lean{MPOTensor.source_factors_virtual_unitary_sandwich,
         MPOTensor.source_rank_virtual_unitary_sandwich,
         MPOTensor.transported_source_factor_premises_at_selected_ranks,
-        MPOTensor.IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges}
+        MPOTensor.exists_source_factor_unitary_gauges_of_virtualSandwich}
     \leanok
     \uses{def:mpu_simple,def:mpu_canonical_form_ii,def:mpu_virtual_sandwich,def:mpu_weighted_source_factors,thm:mpu_virtual_sandwich_source_ranks}
     Let $\mathcal U$ and $\mathcal V$ be simple tensors in canonical form II
     with $V^{ij}=zU^{ij}z^\dagger$ for a unitary $z$ on the virtual space.
     Their recorded positive matrices need not be related. Write
     $X_a(\mathcal U),Y_a(\mathcal U)$ and
-    $X_a(\mathcal V),Y_a(\mathcal V)$ for their selected source factors,
-    $a=1,2$. After identifying the equal source ranks, there are unitaries
+    $X_a(\mathcal V),Y_a(\mathcal V)$, $a=1,2$, for the source factors of
+    any compact decompositions of their cuts. After identifying the equal source ranks, there are unitaries
     $W_1$ and $W_2$ on the respective source-rank spaces such that
     \begin{tnmath}
         \begin{align*}
@@ -3245,7 +3243,7 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
     \uses{thm:mpu_virtual_sandwich_source_cuts,thm:mpu_virtual_sandwich_source_ranks,thm:mpu_source_factorizations,thm:mpu_source_factor_normalizations,thm:mpu_source_factor_right_inverses,ThmFund1,cor:mpug_normalized_source_decomposition_gauges}
     The two cut identities of
     Lemma~\ref{thm:mpu_virtual_sandwich_source_cuts}, applied to the
-    selected factorizations of Lemma~\ref{thm:mpu_source_factorizations},
+    factorizations of Lemma~\ref{thm:mpu_source_factorizations},
     give transformed factorizations with the four exterior matrices
     displayed in the statement. The right exterior matrices are unitary, so
     the transformed right factors retain the right inverses of
@@ -3256,7 +3254,7 @@ A transfer map is drawn with the conjugate tensors below; its two contracted lin
     Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks}, identifies the
     transformed factors with the selected source-rank spaces. Simplicity and
     the source-gate equivalence of Theorem~\ref{ThmFund1} give unitarity of
-    both $u$ contractions. The selected factors have left inverses from their
+    both $u$ contractions. The factors have left inverses from their
     weighted first-cut and ordinary second-cut normalizations in
     Lemma~\ref{thm:mpu_source_factor_normalizations}. The normalized
     source-decomposition comparison of

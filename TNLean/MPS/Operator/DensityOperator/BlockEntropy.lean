@@ -108,19 +108,6 @@ variable (A : MPSTensor d D) {L R : Matrix (Fin D) (Fin D) ℂ}
   (hSpec : ∀ z : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) z → z ≠ 1 → ‖z‖ < 1)
   (hR : Kraus.mapLM A R = R) (hL : Kraus.mapLM (fun i ↦ (A i)ᴴ) L = L) (hLR : (L * R).trace = 1)
 
-theorem chainBlockDensity_posSemidef (hLpos : L.PosSemidef) (hRpos : R.PosSemidef) (n : ℕ) :
-    (chainBlockDensity A L R n).PosSemidef :=
-  (hLpos.transpose.kronecker hRpos).mul_mul_conjTranspose_same _
-
-include hR hLR in
-theorem trace_chainBlockDensity (n : ℕ) : (chainBlockDensity A L R n).trace = 1 := by
-  have h : (chainBlockDensity A L R n).trace = (L * (Kraus.mapLM A ^ n) R).trace := by
-    rw [← Kraus.transferMap_block, Kraus.transferMap_apply, Matrix.mul_sum, Matrix.trace_sum]
-    refine Finset.sum_congr rfl fun s _ ↦ ?_
-    rw [Matrix.diag_apply, chainBlockDensity_apply, Kraus.block_apply]
-    simp only [Matrix.mul_assoc]
-  rw [h, pow_apply_eq_iterate, Function.iterate_fixed hR, hLR]
-
 include hSimple hSpec hR hL hLR
 
 /-- The state of `n` sites of a long ring converges to the density matrix of `n` sites of the

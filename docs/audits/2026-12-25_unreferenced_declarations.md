@@ -22,24 +22,6 @@ does not use are dropped.
 | `MPOTensor.GroupFamily.ActionData.exists_isReduction_fuseV` | `MPOTensor.GroupFamily.BlockActionData.exists_isReduction_fuseV` |
 | `MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.neighborIndex_nonempty_of_mul_ne_zero` | `MPOTensor.PhysicalSectorFactorization.neighborIndex_nonempty` |
 
-## The quantum Wielandt bounds
-
-The one-step bounds are statements about a Kraus family and are proved in QICLean. TNLean keeps
-their consequences for the index of a normal tensor. The noninvertibility of the letter with a
-nonzero eigenvalue is no longer assumed.
-
-| Removed declaration | Replacement |
-|---------------------|-------------|
-| `MPSTensor.iIndex_le_sq_of_mem_wordSpan_one_of_noninvertible_eigenvector`, `MPSTensor.iIndex_le_sq_of_noninvertible_eigenvector` | `MPSTensor.iIndex_le_sq_of_mem_wordSpan_one_of_nonzero_eigenvalue` |
-| `MPSTensor.iIndex_le_of_isNormal_of_isUnit` | `MPSTensor.iIndex_le_of_mem_wordSpan_one_of_isUnit` |
-| `MPSTensor.wordSpan_eq_top_of_isNormal_of_mem_wordSpan_one_of_isUnit` | `Kraus.wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit` |
-| `MPSTensor.wordSpan_eq_top_of_isNormal_of_mem_wordSpan_one_of_noninvertible_eigenvector`, `MPSTensor.wordSpan_eq_top_of_isNormal_of_noninvertible_eigenvector` | `Kraus.wordSpan_eq_top_of_mem_wordSpan_one_of_nonzero_eigenvalue` |
-| `MPSTensor.isNormal_oneStepAugment_of_mem_wordSpan_one`, `MPSTensor.krausRank_oneStepAugment` | `Kraus.wordSpan_oneStepAugment_eq` |
-| `MPSTensor.vecMulVec_eigenvector_exact_wordSpan` | `Kraus.vecMulVec_eigenvector_mem_wordSpan_of_isNormal` |
-| `MPSTensor.eigenvector_spreading` | `Kraus.eigenvector_spreading_of_cumulativeSpan_eq_top`, `Kraus.vectorSpreadSpan_eq_top_of_isNormal_of_eigenvector` |
-| `MPSTensor.cumulativeSpan_eq_top_of_isNormal`, `MPSTensor.cumulativeSpan_eq_top_of_isNormal_sharp` | `Kraus.cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp` |
-| `MPSTensor.wielandt_blocked_assembly`, `MPSTensor.wielandt_lemma2b` | none; the conclusion was the definition of normality |
-
 ## Statements that repeat another one
 
 | Removed declaration | Replacement |
@@ -69,6 +51,7 @@ nonzero eigenvalue is no longer assumed.
 | `MPSTensor.right_intertwiner_eq_zero_of_eisenstein`, `MPSTensor.left_intertwiner_eq_zero_of_eisenstein` | `MPSTensor.right_intertwiner_eq_zero_of_ringCertificate`, `MPSTensor.left_intertwiner_eq_zero_of_ringCertificate` |
 | `MPOTensor.mpo_braRightMul_piKronecker` | `MPOTensor.mpo_braRightMul`, now for every physical alphabet |
 | `MPOTensor.parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible_dep` | the statement for site-dependent boundaries now carries the name `MPOTensor.parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible`; the special case is removed |
+| `MPOTensor.IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges`, `MPOTensor.IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges_sourceFactorsOf` | `MPOTensor.exists_source_factor_unitary_gauges_of_virtualSandwich`, for any source factors with unitary gates |
 | `MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactorsOf` | `MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactors` |
 | `MPOTensor.blockOp_two_mapStar` | `MPOTensor.mapStar_blockOp` |
 | `MPOTensor.conjTranspose_map_star` | `Matrix.map_star_conjTranspose_eq_transpose` (QICLean) |
