@@ -20,7 +20,8 @@ the exterior terms.
 | `exists_softTruncation_mpo_of_accuracy` | `exists_softTruncation_mpo_of_accuracy_of_base` with `softHeat_base_bounds` |
 | `exists_regional_softTruncations_hermitian_mpo_of_accuracy`, `exists_regional_softTruncations_mpo_buffered_spectral_comparison` | `exists_selected_regional_softTruncations_hermitian_mpo_of_accuracy`; its spectral comparison is QICLean's `Matrix.IsHermitian.isCloseTo_spectralSpanLE_pair_of_norm_sub_le` |
 | `exists_interval_physical_soft_closeness_and_mpo` | `exists_interval_physical_scaled_soft_low_energy_closeness` and `exists_softTruncatedHamiltonian_mpo_of_accuracy`, which it joined |
-| `exists_five_region_soft_middle_mpo_approximation`, `exists_native_soft_middle_mpo_approximation`, `exists_physical_soft_middle_cluster` | `exists_uniform_native_soft_middle_mpo`, whose tensors do not depend on the energy centres |
+| `exists_five_region_soft_middle_mpo_approximation`, `exists_native_soft_middle_mpo_approximation` | `exists_uniform_native_soft_middle_mpo`, whose tensors do not depend on the energy centres |
+| `exists_physical_soft_middle_cluster` | `Real.exists_soft_cluster_parameters` for the parameters, `exists_five_region_soft_uniform_clusters` for the spectral cluster and the closeness of every Hermitian approximation, and `exists_uniform_native_soft_middle_mpo` for the operator |
 | `changingRegionalMiddleFamily_trace_and_global_decomposition`, `exists_retainedStackCore_traceChainOperator` | `changingRegionalMiddleFamily_mpo_and_global_decomposition`; the trace presentation is the general one for operators with small cut ranks |
 
 ## Shorter proofs
