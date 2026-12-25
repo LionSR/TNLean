@@ -11,6 +11,7 @@ public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
