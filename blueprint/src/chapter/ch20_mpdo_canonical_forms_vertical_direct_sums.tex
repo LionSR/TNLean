@@ -313,10 +313,14 @@ $\widetilde M$, which is the form needed for the fusion identities of
     operators, then $\sum_a(M_\alpha)_{aa}\geq0$ for every $\alpha$.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{lem:vertical_decomposition_sectors,lem:slice_positive_properties}
-    By (\ref{eq:mpdo_vertical_sectors}),
-    $W_{\alpha,k}^\dagger\widetilde MW_{\alpha,k}=\omega_{\alpha,k}M_\alpha$.
-    The second assertion is part of
-    Lemma~\ref{lem:slice_positive_properties}.
+    The ranges of the isometries $W_{\alpha,k}$ are pairwise orthogonal, so
+    (\ref{eq:mpdo_vertical_sectors}) gives
+    $W_{\alpha,k}^\dagger\widetilde MW_{\alpha,k}=\omega_{\alpha,k}M_\alpha$ with
+    $\omega_{\alpha,k}>0$. Thus $M_\alpha$ is a vertical compression of $M$. If $M$
+    generates matrix product density operators, then $M_\alpha$ is slice positive
+    by Lemma~\ref{lem:slice_positive_properties}, and the same lemma gives
+    $\sum_a(M_\alpha)_{aa}\geq0$.
 \end{proof}

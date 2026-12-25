@@ -104,8 +104,9 @@ Definition~\ref{def:physical_string_order_param}.
 \begin{proof}
     \leanok
     \uses{def:has_string_order}
-    A uniform lower bound $c \le \|R_L(u;X,Y)\|$ is incompatible with
-    convergence to $0$.
+    Take $X,Y$ and $c>0$ with $c\le\|R_L(u;X,Y)\|$ for every $L$. If
+    $R_L(u;X,Y)\to0$, then $\|R_L(u;X,Y)\|<c$ for all large $L$, a
+    contradiction.
 \end{proof}
 
 
@@ -132,8 +133,15 @@ common trace-preserving gauge.
 
 \begin{proof}
     \leanok
-    By the corresponding theorem in the companion quantum-channel volume~\cite[``Unitary freedom of Kraus representations'']{QICLean2026Blueprint}, a Kraus
-    decomposition is invariant under any unitary change of Kraus operators.
+    Expanding the left-hand side gives
+    \begin{align}
+        \sum_{j,k}\Bigl(\sum_iu_{ij}\overline{u_{ik}}\Bigr)A_jYA_k^\dagger
+         & =\sum_{j,k}(u^\dagger u)_{kj}A_jYA_k^\dagger
+        =\sum_jA_jYA_j^\dagger,
+        \notag
+    \end{align}
+    because $u^\dagger u=\Id$. This is one direction
+    of~\cite[``Unitary freedom of Kraus representations'']{QICLean2026Blueprint}.
 \end{proof}
 
 
@@ -263,10 +271,10 @@ virtual-boundary nondecay is invariant under symmetry-preserving equivalences.
     phases.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{thm:has_string_order_of_symmetric_injective}
-    Both directions follow from
-    Theorem~\ref{thm:has_string_order_of_symmetric_injective}, which
-    shows that virtual-boundary nondecay holds universally for injective
-    symmetric tensors with canonical normalisations.
+    Theorem~\ref{thm:has_string_order_of_symmetric_injective} applies to $A$ with
+    $\Lambda_A$ and to $B$ with $\Lambda_B$. Hence for every $g$ virtual-boundary
+    nondecay holds for both tensors, and the two assertions are equivalent.
 \end{proof}

@@ -745,8 +745,9 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
 \begin{proof}
     \leanok
     \uses{thm:wielandt_case2_one_step_span}
-    The word-span equality (\ref{eq:wld_case2_one_step_wordspan_top}) gives an
-    admissible value in the defining minimum for $\iota(A)$.
+    Put $n=D^2-\krausrk(A)+1$. Since $\krausrk(A)=\dim S_1(A)\le D^2$, one has
+    $n\ge1$, and $S_n(A)=\MN{D}$ by (\ref{eq:wld_case2_one_step_wordspan_top}).
+    Hence $\iota(A)\le n$.
 \end{proof}
 
 \begin{lemma}[Rank-one extraction from a non-invertible eigenvector]%

@@ -61,11 +61,17 @@ Section~\ref{sec:app_spectral_periodicity}.
     cyclic projection.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{lem:kraus_cyclic_shift}
-    Induction on the length of the word via
-    (\ref{eq:spectral_kraus_cyclic_shift}) shifts the projection index by one
-    step per letter.
+    By (\ref{eq:spectral_kraus_cyclic_shift}), $K_vP_k=P_{k-1}K_v$ for every $k$.
+    Moving $P_k$ to the left through the $\ell$ factors one at a time gives
+    \begin{align}
+        K_{v_1}\cdots K_{v_\ell}P_k
+         & =P_{k-\ell}K_{v_1}\cdots K_{v_\ell}.
+        \notag
+    \end{align}
+    For $\ell=m$ the index $k-m$ equals $k$ modulo $m$.
 \end{proof}
 
 The primitivity and irreducibility of the restricted sector dynamics, the
@@ -137,21 +143,6 @@ Section~\ref{sec:app_spectral_periodicity}.
     $O_{AA}(mn)\longrightarrow m$. The assumed full limit gives
     $O_{AA}(mn)\to1$, hence $m=1$. The transfer map is therefore primitive,
     and irreducibility and left-canonicality give normality.
-\end{proof}
-
-\begin{lemma}[Normality from normalized self-overlap]
-    \label{thm:bnt_normality_from_self_overlap}
-    \lean{MPSTensor.isNormal_of_irreducible_leftCanonical_selfOverlap_tendsto_one}
-    \leanok
-    \uses{thm:bnt_primitivity_normality_from_self_overlap}
-    Let $A$ be an irreducible left-canonical tensor of positive bond dimension.
-    If $O_{AA}(N)\to1$, then $A$ is normal.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Lemma~\ref{thm:bnt_primitivity_normality_from_self_overlap} yields
-    normality directly.
 \end{proof}
 
 \section{Primitive overlap convergence (complementary transfer-map gap form)}

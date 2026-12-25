@@ -138,8 +138,11 @@ recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 
 \begin{proof}
     \leanok
-    The equivalences follow immediately from~(\ref{eq:kitaev_amplitudes_untwisted})
-    and~(\ref{eq:kitaev_amplitudes_twisted}).
+    \uses{thm:kitaev_amplitudes}
+    The nonzero values in (\ref{eq:kitaev_amplitudes_untwisted})
+    and~(\ref{eq:kitaev_amplitudes_twisted}) are $\pm2$, so $\tr(A^w)\neq0$ exactly
+    for even $k$ and $\tr(YA^w)\neq0$ exactly for odd $k$. No $k$ is both even and
+    odd, so one of the two factors vanishes for every $w$.
 \end{proof}
 
 \begin{lemma}[Open-boundary closures]\label{lem:kitaev_open_boundary}

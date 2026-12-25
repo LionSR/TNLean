@@ -176,30 +176,18 @@ representative in the remainder of this section.
 \end{definition}
 
 \begin{lemma}[GHZ transfer map is idempotent]\label{thm:ghz_transfer_idempotent}
-    \lean{MPSTensor.ghz_transferMap_idempotent}
+    \lean{MPSTensor.ghz_transferMap_idempotent,
+        MPSTensor.ghz_isTransferIdempotent}
     \leanok
-    \uses{def:ghz_tensor,def:transfer_map}
-    The transfer map of the GHZ tensor satisfies $\E_A^2 = \E_A$.
+    \uses{def:ghz_tensor,def:transfer_map,def:mps_transfer_idempotence}
+    The transfer map of the GHZ tensor satisfies $\E_A^2 = \E_A$. Hence the
+    GHZ tensor is a renormalization fixed point.
 \end{lemma}
 
 \begin{proof}
     \leanok
     The transfer map acts by $\E_A(X)_{ij} = \delta_{ij} X_{ij}$
     (extraction of the diagonal). This operation is idempotent.
-\end{proof}
-
-\begin{lemma}[GHZ tensor is a renormalization fixed point]\label{thm:ghz_is_rfp}
-    \lean{MPSTensor.ghz_isTransferIdempotent}
-    \leanok
-    \uses{def:ghz_tensor,def:mps_transfer_idempotence,thm:ghz_transfer_idempotent}
-    The GHZ tensor is a renormalization fixed point.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:ghz_transfer_idempotent}
-    By Lemma~\ref{thm:ghz_transfer_idempotent}, the transfer map satisfies
-    $\E_A^2=\E_A$, which is the renormalization fixed-point condition.
 \end{proof}
 
 \begin{lemma}[GHZ tensor is not injective]\label{thm:ghz_not_injective}
@@ -290,20 +278,21 @@ representative in the remainder of this section.
 \begin{lemma}[GHZ virtual-insertion distance independence]\label{thm:ghz_zcl}
     \lean{MPSTensor.ghz_isVirtualCID}
     \leanok
-    \uses{def:is_cid,thm:ghz_is_rfp,thm:isTransferIdempotent_isVirtualCID}
+    \uses{def:is_cid,thm:ghz_transfer_idempotent,thm:isTransferIdempotent_isVirtualCID}
     The GHZ tensor satisfies virtual-insertion correlator independence of
     distance, because its transfer map is idempotent
-    (Lemma~\ref{thm:ghz_is_rfp}). This contrasts with the AKLT state
+    (Lemma~\ref{thm:ghz_transfer_idempotent}). This contrasts with the AKLT state
     (Lemma~\ref{thm:aklt_correlation_length}), whose subleading eigenvalue
     $-\tfrac13$ produces a finite correlation length $1/\log 3$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:isTransferIdempotent_isVirtualCID,thm:ghz_is_rfp}
-    By Lemma~\ref{thm:isTransferIdempotent_isVirtualCID}, transfer-map
-    idempotence implies virtual-insertion correlator independence of distance,
-    so the idempotence of the GHZ transfer map yields the claim.
+    \uses{thm:isTransferIdempotent_isVirtualCID,thm:ghz_transfer_idempotent}
+    Idempotence gives $\E_A^n=\E_A$ for every $n\geq1$. The separation enters
+    $C(X,Y;n)=\tr(Y\E_A^n(X\rho^R))-\tr(X\rho^R)\tr(Y\rho^R)$ only through
+    $\E_A^n$, so $C(X,Y;n)=C(X,Y;1)$. This is
+    Lemma~\ref{thm:isTransferIdempotent_isVirtualCID} for the GHZ tensor.
 \end{proof}
 
 

@@ -89,9 +89,12 @@ boundary conditions (PBC).
     $A^{w_1 \cdot w_2} = A^{w_1} A^{w_2}$.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{def:eval_word}
-    The claim follows from the definition of $A^w$.
+    Induct on the length of $w_1$. The empty word evaluates to $\Id$. If
+    $w_1=(i)\cdot w$, then
+    $A^{w_1\cdot w_2}=A^iA^{w\cdot w_2}=A^iA^wA^{w_2}=A^{w_1}A^{w_2}$.
 \end{proof}
 
 \begin{lemma}[Centre of $\MN{D}$]\label{lem:center_scalar}
@@ -236,10 +239,16 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     is completely positive.
 \end{lemma}
 
-\begin{proof}\leanok
-    It is already written in the Kraus form
-    (established in the companion quantum-channel volume~\cite[``Completely positive map'']{QICLean2026Blueprint}), with Kraus operators
-    $\{A^i\}$.
+\begin{proof}
+    \leanok
+    For every $k$ and every positive semidefinite $X\in\MN{D}\otimes\MN{k}$,
+    \begin{align}
+        (\E_A\otimes\id)(X)
+         & =\sum_i(A^i\otimes\Id)\,X\,(A^i\otimes\Id)^\dagger
+        \notag
+    \end{align}
+    is a sum of positive semidefinite matrices. This is the Kraus form
+    of~\cite[``Completely positive map'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Transfer matrix of an MPS transfer map]
@@ -275,9 +284,12 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     where $\E_{A^\dagger}$ is the transfer map with Kraus operators $(A^i)^\dagger$.
 \end{lemma}
 
-\begin{proof}\leanok
-    Trace adjointness for Kraus maps~\cite[``Trace adjointness of a Kraus map'']{QICLean2026Blueprint}
-    applied to the Kraus family $\{A^i\}$ gives the identity.
+\begin{proof}
+    \leanok
+    Cyclicity of the trace gives
+    $\tr(\sigma A^i\rho(A^i)^\dagger)=\tr((A^i)^\dagger\sigma A^i\rho)$ for every
+    $i$. Summing over $i$ gives the
+    identity~\cite[``Trace adjointness of a Kraus map'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Transfer map under scalar multiplication]
@@ -728,10 +740,12 @@ $A^{-1}A=\Id$.
     If $A$ and $B$ are gauge equivalent and $A$ is normal, then $B$ is normal.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{lem:gauge_invariance_block_injective}
-    Applying Lemma~\ref{lem:gauge_invariance_block_injective} at a blocking
-    length for which $A$ is block-injective transfers normality to $B$.
+    Since $A$ is normal, it is $L$-block injective for some $L$. By
+    Lemma~\ref{lem:gauge_invariance_block_injective}, $B$ is $L$-block injective
+    for the same $L$, so $B$ is normal.
 \end{proof}
 
 \begin{remark}\leanok
@@ -870,11 +884,20 @@ $A^{-1}A=\Id$.
     $(A^{[L]})^w = A^{\widetilde{w}}$.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{lem:eval_word_append}
-    Splitting off the first block word by induction on $w$,
-    Lemma~\ref{lem:eval_word_append} turns concatenation of blocks into
-    multiplication of the corresponding evaluations.
+    Induct on $m$. For $m=0$ both sides are $\Id$. If $w=(J_1)\cdot w'$, then
+    $\widetilde w=J_1\cdot\widetilde{w'}$, and
+    \begin{align}
+        (A^{[L]})^w
+         & =(A^{[L]})^{J_1}(A^{[L]})^{w'}
+        =A^{J_1}A^{\widetilde{w'}}
+        =A^{\widetilde w},
+        \notag
+    \end{align}
+    by (\ref{eq:mps_blocked_tensor}), the induction hypothesis and
+    Lemma~\ref{lem:eval_word_append}.
 \end{proof}
 
 \begin{lemma}[Blocking preserves MPV coefficients]\label{lem:mpv_block}
@@ -892,10 +915,13 @@ $A^{-1}A=\Id$.
         = V^{(NL)}(A)_{\widetilde{\sigma}}$.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{def:blocked_tensor,def:mpv,lem:eval_word_block}
-    Concatenating the block words and applying the blocked word evaluation
-    lemma (Lemma~\ref{lem:eval_word_block}) gives the equality.
+    By Lemma~\ref{lem:eval_word_block},
+    $(A^{[L]})^{\sigma_1}\cdots(A^{[L]})^{\sigma_N}
+        =A^{\widetilde\sigma_1}\cdots A^{\widetilde\sigma_{NL}}$.
+    The traces of the two sides are the two coefficients.
 \end{proof}
 
 \begin{lemma}[Blocking preserves same MPV]\label{thm:blocking_same_mpv}

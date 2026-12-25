@@ -503,9 +503,11 @@ representative.
 \begin{proof}
     \leanok
     \uses{thm:isTransferIdempotent_isVirtualCID,thm:cluster_blocked_idempotent}
-    By Lemma~\ref{thm:isTransferIdempotent_isVirtualCID}, transfer-map
-    idempotence implies virtual-insertion correlator independence of distance,
-    so the idempotence of the blocked cluster transfer map yields the claim.
+    Idempotence gives $\E_A^n=\E_A$ for every $n\geq1$. The separation enters
+    $C(X,Y;n)=\tr(Y\E_A^n(X\rho^R))-\tr(X\rho^R)\tr(Y\rho^R)$ only through
+    $\E_A^n$, so $C(X,Y;n)=C(X,Y;1)$. This is
+    Lemma~\ref{thm:isTransferIdempotent_isVirtualCID} for the blocked cluster
+    tensor.
 \end{proof}
 
 %% ===================================================================

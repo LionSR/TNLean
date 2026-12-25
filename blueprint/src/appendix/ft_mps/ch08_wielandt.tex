@@ -196,9 +196,14 @@ span used throughout Chapter~\ref{ch:wielandt}.
     $K_m(A,\varphi)=K_n(A,\varphi)$ for every $m\ge n$.
 \end{lemma}
 
-\begin{proof}\leanok\uses{thm:cumulative_stable}
-    The argument is the same as for Lemma~\ref{thm:cumulative_stable}:
-    left multiplication by $A^i$ cannot escape the stabilised span.
+\begin{proof}
+    \leanok
+    \uses{def:cumulative_vector_span}
+    Write $K_n=K_n(A,\varphi)$. If $v\in K_n$, then
+    $A^iv\in K_{n+1}=K_n$ for every $i$. Thus $K_n$ contains $\varphi$ and is
+    invariant under every $A^i$, so it contains $A^w\varphi$ for every word $w$.
+    Hence $K_m\subseteq K_n$ for every $m$, and $K_n\subseteq K_m$ when
+    $m\geq n$.
 \end{proof}
 
 \begin{lemma}[Vector span from matrix span]\label{lem:vector_span_from_matrix}
@@ -347,9 +352,13 @@ eigenvector.
 \begin{proof}
     \leanok
     \uses{lem:kraus_mem_word_span_one,thm:wielandt_case3_one_step_span,cor:wielandt_case3_one_step_index}
-    Since $X=A^{i_0}$ belongs to $S_1(A)$ by
-    Lemma~\ref{lem:kraus_mem_word_span_one}, the one-step theorem and index
-    bound apply directly.
+    By Lemma~\ref{lem:kraus_mem_word_span_one}, $X=A^{i_0}$ belongs to $S_1(A)$.
+    It is non-invertible and satisfies $X\varphi=\mu\varphi$ with $\varphi\neq0$
+    and $\mu\neq0$. These are the hypotheses of
+    Lemma~\ref{thm:wielandt_case3_one_step_span}, which gives
+    $S_{D^2}(A)=\MN{D}$, and of
+    Corollary~\ref{cor:wielandt_case3_one_step_index}, which gives
+    $\iota(A)\le D^2$.
 \end{proof}
 
 \section{Blocking and fixed-length spanning}
@@ -543,10 +552,13 @@ uniqueness.
     If $A$ is a primitive MPS tensor, then $O_{AA}(N)\to1$.
 \end{lemma}
 
-\begin{proof}\leanok\uses{thm:primitive_overlap}
-    The claim follows from the self-overlap convergence under a
-    complementary transfer-map gap
-    (Theorem~\ref{thm:primitive_overlap}).
+\begin{proof}
+    \leanok
+    \uses{thm:primitive_overlap}
+    By Definition~\ref{def:primitive_mps}, $A$ is normalized, its transfer map
+    has a nonzero positive semidefinite fixed point $\rho$, and
+    $\rho_{\spec}(\E_A-P)<1$ for the fixed-point projection $P$ associated to
+    $\rho$. These are the hypotheses of Theorem~\ref{thm:primitive_overlap}.
 \end{proof}
 
 \begin{lemma}[Peripheral primitivity and irreducibility give normalized overlap]

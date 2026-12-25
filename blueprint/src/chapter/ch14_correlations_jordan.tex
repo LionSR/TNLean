@@ -102,9 +102,13 @@ the following all-separation expansions restore.
 \begin{proof}
     \leanok
     \uses{thm:physical_correlator_binomial,lem:correlation_binomial_to_polynomial}
-    Apply Lemma~\ref{lem:correlation_binomial_to_polynomial} to the finite
-    binomial expansion (\ref{eq:physical_correlator_binomial}) of
-    Lemma~\ref{thm:physical_correlator_binomial}.
+    By (\ref{eq:physical_correlator_binomial}), $C_{\mathrm{phys}}(X,Y;n)$ is the
+    left-hand side of (\ref{eq:correlation_binomial_to_polynomial}) for the set $S$
+    of Lemma~\ref{thm:physical_correlator_binomial}, with $k(\mu)=k_\mu$ and
+    $c(\mu,j)=c_{\mu j}$.
+    Lemma~\ref{lem:correlation_binomial_to_polynomial} gives the polynomials
+    $p_\mu$ with $\deg p_\mu<k_\mu$ and the sequence $t$, which vanishes for
+    $n\ge k_0$.
 \end{proof}
 
 \begin{lemma}[A common physical normal gauge]
