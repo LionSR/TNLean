@@ -20,6 +20,7 @@ public import TNLean.Algebra.IsingCrossingCoefficients
 public import TNLean.Algebra.KroneckerDifference
 public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
+public import TNLean.Algebra.PolyGrowth
 public import TNLean.Algebra.PowerConvergence
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
@@ -283,11 +284,8 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.PhysicalDGSampleOnceOutput
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeCostBounds
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeNodeCostBounds
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelopes
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgramSpec
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyEstimateCostBounds
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyTreeSpec
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ExpGrowth
