@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLTCorrelation
+public import TNLean.MPS.Examples.AKLT.AKLTHelical
+public import TNLean.MPS.Examples.AKLT.AKLTHelicalGroundStates
 public import TNLean.MPS.Examples.AKLT.AKLTLargeD
 public import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
 public import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
