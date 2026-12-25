@@ -67,8 +67,8 @@
 
 \begin{lemma}[Fourier inversion for class functions]%
     \label{lem:class_function_fourier_inversion}
-    \lean{TNLean.PEPS.card_smul_eq_sum_character_smul_sum,
-        TNLean.PEPS.card_irreducibleCharacterFinset_leftRegular}
+    \lean{TNLean.card_smul_eq_sum_character_smul_sum,
+        TNLean.card_irreducibleCharacterFinset_leftRegular}
     \leanok
     Let $H$ be a finite group and let $\psi\colon H\to M$ be a function with
     values in a complex vector space such that $\psi(xhx^{-1})=\psi(h)$. Then
@@ -99,6 +99,7 @@
     \lean{TNLean.PEPS.torusSectorVector,
         TNLean.PEPS.card_smul_torusGClosure_eq_sum_torusSectorVector,
         TNLean.PEPS.span_torusSectorVector_eq,
+        TNLean.PEPS.card_sector_eq_card_commutingPairConjugacyClass,
         TNLean.PEPS.IsGInjective.linearIndependent_torusSectorVector}
     \leanok
     \uses{def:peps_semiregular,def:peps_g_injective,def:peps_torus_g_closure,def:peps_pair_conjugacy}
@@ -112,7 +113,9 @@
     These vectors, indexed by a conjugacy class and an irreducible character of
     its centralizer, form a basis of the span of the closures
     $\ket{\mathcal M(A\mid g,h)}$ with $gh=hg$
-    \cite[Section~III.B]{Cirac2021Matrix}.
+    \cite[Section~III.B]{Cirac2021Matrix}. Their number is the number of classes
+    of commuting pairs under simultaneous conjugation, which is the dimension of
+    this span.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -129,8 +132,8 @@
 
 \begin{definition}[Enlarged operators]%
     \label{def:peps_group_tube}
-    \lean{TNLean.PEPS.groupTube,
-        TNLean.PEPS.groupTubeProjector}
+    \lean{TNLean.groupTube,
+        TNLean.groupTubeProjector}
     \leanok
     Let $\rho\colon G\to\mathcal A$ be a homomorphism of a finite group to the
     units of a complex algebra, for instance $\rho(g)=L_g^{\otimes N}$. The
@@ -149,9 +152,9 @@
 
 \begin{lemma}[Multiplication of the quantum double]%
     \label{lem:peps_group_tube_mul}
-    \lean{TNLean.PEPS.groupTube_mul_groupTube,
-        TNLean.PEPS.conjTranspose_groupTube,
-        TNLean.PEPS.linearIndependent_groupTube}
+    \lean{TNLean.groupTube_mul_groupTube,
+        TNLean.conjTranspose_groupTube,
+        TNLean.linearIndependent_groupTube}
     \leanok
     \uses{def:peps_group_tube}
     One has $T_{g,h}T_{g',h'}=\delta_{h,\,g'h'g'^{-1}}\,T_{gg',h'}$, the product
@@ -168,14 +171,14 @@
 
 \begin{theorem}[Minimal central idempotents of the quantum double]%
     \label{thm:peps_group_tube_idempotents}
-    \lean{TNLean.PEPS.groupTubeProjector_mul_self,
-        TNLean.PEPS.groupTubeProjector_mul_of_ne,
-        TNLean.PEPS.groupTubeProjector_mul_of_not_isConj,
-        TNLean.PEPS.sum_groupTubeProjector,
-        TNLean.PEPS.commute_groupTubeProjector,
-        TNLean.PEPS.groupTubeProjector_mem_span,
-        TNLean.PEPS.exists_eq_sum_groupTubeProjector,
-        TNLean.PEPS.eq_zero_or_eq_groupTubeProjector}
+    \lean{TNLean.groupTubeProjector_mul_self,
+        TNLean.groupTubeProjector_mul_of_ne,
+        TNLean.groupTubeProjector_mul_of_not_isConj,
+        TNLean.sum_groupTubeProjector,
+        TNLean.commute_groupTubeProjector,
+        TNLean.groupTubeProjector_mem_span,
+        TNLean.exists_eq_sum_groupTubeProjector,
+        TNLean.eq_zero_or_eq_groupTubeProjector}
     \leanok
     \uses{def:peps_group_tube}
     Let $\mathcal T$ be the span of the $T_{g,h}$. Choose one representative $h$

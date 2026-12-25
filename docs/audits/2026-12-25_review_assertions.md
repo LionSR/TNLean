@@ -14,12 +14,12 @@ the signature before starting work on one of them.
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
 | 90–643 | networks, area laws, approximation | 41 | 18 | 41 | 14 | 18 |
-| 644–1069 | tangent space, boundary theory, fixed points | 31 | 11 | 23 | 9 | 27 |
+| 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 46 | 14 | 26 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 27 | 22 | 34 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 234 | 76 | 149 | 62 | 86 |
+| | total | 235 | 76 | 148 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -209,7 +209,7 @@ canonical gauges and the tangent projector; [677] conservation laws (s) and symp
 excitation ansatz; [720] entropy of MERA in one dimension (s); [723, 731] higher and hyperbolic
 MERA; [815, 893] boundary Hamiltonians and gaps; [855] edge Hamiltonian and projector (s); [945]
 fast mixing; [1003] entropy (s) and correlations of trees; [1005] higher MERA; [1020] string nets,
-and projected product states (s); [1048] a channel without square root (s); [1050] continuum limit.
+and projected product states (s); [1050] continuum limit.
 
 **1070–1424.** [1095] Clebsch–Gordan form; [1100] alternation of the bond spins (s); [1109, 1128]
 finiteness of the cohomology groups (s); [1140] paths without blocking; [1147] \(H^1\) under

@@ -25,7 +25,7 @@ public section
 
 open Module Representation
 
-namespace TNLean.PEPS
+namespace TNLean
 
 variable {G : Type*} [Group G] [Fintype G]
 variable {M : Type*} [AddCommGroup M] [Module ℂ M]
@@ -116,4 +116,4 @@ theorem card_irreducibleCharacterFinset_leftRegular :
         Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨χ, hχ⟩, rfl⟩)
     rw [Set.finrank, htop, finrank_top, Module.finrank_pi]
 
-end TNLean.PEPS
+end TNLean

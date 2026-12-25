@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.Character.Projector
-import TNLean.PEPS.Injectivity.TorusSector.CharacterFourier
+import TNLean.Algebra.CharacterFourier
 public import Mathlib.Data.Matrix.Basis
 import QICLean.Representation.Character.Twirl
 
@@ -32,7 +32,7 @@ public section
 
 open Module Representation
 
-namespace TNLean.PEPS
+namespace TNLean
 
 variable {G : Type*} [Group G]
 variable {A : Type*} [Ring A]
@@ -563,4 +563,4 @@ theorem eq_zero_or_eq_groupTubeProjector (ρ : G →* A) {h : G} {χ : Z(h) → 
     · exact .inr (by rw [key, sub_eq_zero.1 h4, one_smul])
   · exact .inl (by rw [key, h3, smul_zero])
 
-end TNLean.PEPS
+end TNLean

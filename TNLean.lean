@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Algebra.ActiveConfigurationGap
+public import TNLean.Algebra.CharacterFourier
 public import TNLean.Algebra.ClassicalMutualInformation
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.ConvexGap
@@ -13,6 +14,7 @@ public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.GInjective
+public import TNLean.Algebra.GroupTubeAlgebra
 public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
@@ -499,6 +501,7 @@ public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 public import TNLean.MPS.Examples.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLTCorrelation
+public import TNLean.MPS.Examples.AKLT.AKLTIndivisible
 public import TNLean.MPS.Examples.AKLT.AKLTLargeD
 public import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
 public import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
@@ -3148,12 +3151,10 @@ public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreatio
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairReadout
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusTwoColumnChargeMotion
-public import TNLean.PEPS.Injectivity.TorusSector.CharacterFourier
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorBasis
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
-public import TNLean.PEPS.Injectivity.TorusSector.GroupTubeAlgebra
 public import TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram

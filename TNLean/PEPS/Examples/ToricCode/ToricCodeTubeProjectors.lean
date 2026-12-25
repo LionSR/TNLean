@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
-public import TNLean.PEPS.Injectivity.TorusSector.GroupTubeAlgebra
+public import TNLean.Algebra.GroupTubeAlgebra
 import QICLean.Representation.Character.Delta
 import QICLean.Representation.Character.TensorProduct
 

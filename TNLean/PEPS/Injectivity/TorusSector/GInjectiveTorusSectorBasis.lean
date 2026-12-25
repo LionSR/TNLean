@@ -8,7 +8,7 @@ module
 public import QICLean.Representation.Character.Delta
 public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 public import Mathlib.Algebra.Group.ConjFinite
-import TNLean.PEPS.Injectivity.TorusSector.CharacterFourier
+import TNLean.Algebra.CharacterFourier
 import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
 import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
@@ -101,6 +101,20 @@ theorem span_torusSectorVector_eq (U : G →* Matrix V V ℂ)
       (Submodule.subset_span ⟨⟨C, ⟨χ, hχ⟩⟩, rfl⟩)
 
 open Classical in
+/-- **There are as many sectors as classes of commuting pairs:** the pairs of a conjugacy class and
+an irreducible character of its centralizer are equinumerous with the classes of commuting pairs
+under simultaneous conjugation. -/
+theorem card_sector_eq_card_commutingPairConjugacyClass {r : ConjClasses G → G}
+    (hr : ∀ C, ConjClasses.mk (r C) = C) :
+    Fintype.card ((C : ConjClasses G) ×
+        irreducibleCharacterFinset (leftRegular ℂ (Subgroup.centralizer ({r C} : Set G)))) =
+      Nat.card (CommutingPairConjugacyClass G) := by
+  rw [card_commutingPairConjugacyClass_eq_sum_card_centralizer_of_representatives r hr,
+    Fintype.card_sigma]
+  refine Finset.sum_congr rfl fun C _ ↦ ?_
+  rw [Fintype.card_coe, card_irreducibleCharacterFinset_leftRegular]
+
+open Classical in
 /-- **The sector vectors are linearly independent.** Together with `span_torusSectorVector_eq` they
 are a basis of the space of commuting closures, indexed by a conjugacy class and an irreducible
 character of its centralizer. Source: arXiv:2011.12127, line 1637. -/
@@ -116,9 +130,6 @@ theorem IsGInjective.linearIndependent_torusSectorVector [Finite Phys]
     span_torusSectorVector_eq U a ha.invariant hr,
     range_torusGClosure_commuting_eq_range_torusGClosureClass U a ha.invariant,
     ha.finrank_span_torusGClosureClass_commuting_of_isSemiRegular hU,
-    card_commutingPairConjugacyClass_eq_sum_card_centralizer_of_representatives r hr,
-    Fintype.card_sigma]
-  refine (Finset.sum_congr rfl fun C _ ↦ ?_).le
-  rw [Fintype.card_coe, card_irreducibleCharacterFinset_leftRegular]
+    card_sector_eq_card_commutingPairConjugacyClass hr]
 
 end TNLean.PEPS
