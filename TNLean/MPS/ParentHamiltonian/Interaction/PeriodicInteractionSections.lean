@@ -101,16 +101,15 @@ section of an active interval containing its window, the corresponding term of t
 of `h` on that interval annihilates the section. The interaction range stays fixed. Source:
 finite-range identity extension in Nachtergaele, arXiv:cond-mat/9410110, equation (3.12). -/
 theorem toEuclideanLin_translationInvariant_term_rightFiber_eq_zero_of_eq_zero
-    {W : ℕ} [NeZero W] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
+    [NeZero N] {W : ℕ} [NeZero W] (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
     (q : Fin W)
     (hqR : q.val + R ≤ W) (ψ : MPVSpace α N)
-    (hzero : haveI : NeZero N := ⟨by omega⟩; Matrix.toEuclideanLin ((translationInvariant N h).term
+    (hzero : Matrix.toEuclideanLin ((translationInvariant N h).term
       (cyclicForwardSite s q.val)) ψ = 0)
     (τ : (Fin (N - W) → α)) :
     Matrix.toEuclideanLin ((translationInvariant W h).term q)
       (ContinuousLinearMap.rightFiber
         (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s ψ) τ) = 0 := by
-  have : NeZero N := ⟨by omega⟩
   rw [toEuclideanLin_translationInvariant_term_eq_zero_iff_sections (by omega : R ≤ N)] at hzero
   rw [toEuclideanLin_translationInvariant_term_eq_zero_iff_sections (by omega : R ≤ W)]
   intro σ

@@ -52,16 +52,14 @@ namespace MPSTensor
 Hamiltonian is a gap above the zero ground energy. Source: arXiv:1010.3732, Section II.C and
 Appendix A, spectral interpretation of the parent gap. -/
 theorem isGapped_hamiltonian_translationInvariant_parent
-    {d D N : ℕ} [NeZero D] (A : MPSTensor d D) (hInj : Kraus.IsInjective A)
+    {d D N : ℕ} [NeZero N] [NeZero D] (A : MPSTensor d D) (hInj : Kraus.IsInjective A)
     (hN : 2 ≤ N) {δ : ℝ}
-    (hGap : haveI : NeZero N := ⟨by omega⟩; ∀ μ : ℂ, Module.End.HasEigenvalue
+    (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue
         (Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian) μ →
       μ = 0 ∨ (δ : ℂ) ≤ μ) :
-    haveI : NeZero N := ⟨by omega⟩;
     ManyBody.IsGapped (ManyBody.Interaction.translationInvariant N
-      (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian 0 δ := by
-  have : NeZero N := ⟨by omega⟩
-  exact ManyBody.isGapped_zero_iff.mpr
+      (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian 0 δ :=
+  ManyBody.isGapped_zero_iff.mpr
     ⟨groundSpace_hamiltonian_parentRingInteraction_two_ne_bot A hInj hN, hGap⟩
 
 /-- A continuous one-site injective tensor path with fixed unitary on-site
@@ -97,7 +95,9 @@ noncomputable def canonicalInjectiveGappedPath
       exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInjective_all_lengths B
         (continuousOn_iff_continuous_domRestrict.mp hA)
         (fun γ => hInj γ γ.property) isCompact_univ
-    exact ⟨δ, hδ, fun γ hγ N hN => ⟨0, hGap ⟨γ, hγ⟩ (Set.mem_univ _) N hN⟩⟩
+    exact ⟨δ, hδ, fun γ hγ N hN =>
+      haveI : NeZero N := ⟨by omega⟩
+      ⟨0, hGap ⟨γ, hγ⟩ (Set.mem_univ _) N hN⟩⟩
   symmetric γ hγ g N hN := by
     have : NeZero N := ⟨by omega⟩
     have hSym := hamiltonian_translationInvariant_commute_blockKron (N := N) (U g)
@@ -120,9 +120,8 @@ namespace MPSTensor
 periodic MPS line as its kernel. Source: arXiv:1010.3732, Appendix A,
 single-block parent-Hamiltonian argument. -/
 theorem hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv
-    {d D N : ℕ} [NeZero D] (A : MPSTensor d D) (hA : Kraus.IsInjective A)
+    {d D N : ℕ} [NeZero N] [NeZero D] (A : MPSTensor d D) (hA : Kraus.IsInjective A)
     (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N
       (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian) =
       Submodule.span ℂ
@@ -136,7 +135,9 @@ theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
     {B : MPSTensor d D} (hB : Kraus.IsInjective B) :
     IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction B 2)) B :=
   IsUniqueGroundLine.of_posSemidef (posSemidef_toMatrix'_parentInteraction B 2) B
-    (fun _ hN ↦ hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN)
+    (fun N hN ↦
+      haveI : NeZero N := ⟨by omega⟩
+      hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN)
     fun N hN hz ↦ by
       obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hB (by omega : 0 < N)
       exact hσ (congrFun (congrArg WithLp.ofLp hz) σ)

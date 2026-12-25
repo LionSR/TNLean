@@ -198,7 +198,7 @@ theorem _root_.MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_wordTupleS
   have hGS : groundSpace A L =
       groundSpace (toTensorFromBlocks (fun _ ↦ 1) B) L :=
     data.groundSpace_eq_toTensorFromBlocks_representatives (by omega)
-  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hLN,
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hLN,
     chainGroundSpace_eq_of_groundSpace_eq hGS]
   exact chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop
     (fun _ ↦ 1) B (by simp) hS hSpan hSL hLN
@@ -208,19 +208,18 @@ kernel for the original canonical tensor, including repeated copies.
 Source: CPGSV21, arXiv:2011.12127, parent interactions at lines 1995--2007
 and the block-injective closure theorem at lines 2126--2129. -/
 theorem _root_.MPTensor.CanonicalFormData.ker_sum_eq_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ}
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ} [NeZero N]
     (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N)
     (H : Fin N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α))
     (hH : ∀ i, (H i).IsPositive)
-    (hker : haveI : NeZero N := ⟨by omega⟩; ∀ i, LinearMap.ker (H i) =
+    (hker : ∀ i, LinearMap.ker (H i) =
       LinearMap.ker (Matrix.toEuclideanLin ((parentRingInteraction A L N).term i))) :
     LinearMap.ker (∑ i, H i) =
       (bntMPSVectorSpan (fun j ↦ data.blocks (data.representativeIndex j)) N).map
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap := by
-  have : NeZero N := ⟨by omega⟩
   have hEq : LinearMap.ker (∑ i, H i) =
       LinearMap.ker (Matrix.toEuclideanLin (parentRingInteraction A L N).hamiltonian) := by
     rw [ManyBody.LocalInteraction.hamiltonian, map_sum, WeightedPositiveKernel.ker_sum_eq_iInf hH,
@@ -240,8 +239,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_wordTupleSpanTo
     {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (B : (j : Fin g) → MPTensor α (Fin (dim j))),
       IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
-      ∀ {S L N : ℕ}, 0 < S → WordTupleSpanTop B S → ∀ (hSL : S + 1 ≤ L) (hLN : L ≤ N),
-        haveI : NeZero N := ⟨by omega⟩;
+      ∀ {S L N : ℕ} [NeZero N], 0 < S → WordTupleSpanTop B S → S + 1 ≤ L → L ≤ N →
         ∀ H : Fin N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α),
           (∀ i, (H i).IsPositive) →
           (∀ i, LinearMap.ker (H i) =
@@ -252,7 +250,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_wordTupleSpanTo
   refine ⟨data.phaseClasses.g, (fun j ↦ data.dim (data.representativeIndex j)),
     (fun j ↦ data.blocks (data.representativeIndex j)),
     data.isBasisOfNormalTensors_representatives, ?_⟩
-  intro S L N hS hSpan hSL hLN H hH hker
+  intro S L N _ hS hSpan hSL hLN H hH hker
   exact data.ker_sum_eq_of_wordTupleSpanTop hS hSpan hSL hLN H hH hker
 
 end MPSTensor
