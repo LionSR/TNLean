@@ -292,8 +292,7 @@ theorem IsRegionalEnergyOperator.exists_compressed_energy {hlr : l ≤ r} {hrL :
           exact hz
       _ = 288 := by norm_num
   have hGne : G ≠ ⊥ := by
-    obtain ⟨i, hi⟩ := minEigenvalue_achieved hH
-    exact hH.spectralSpanLE_ne_bot_of_mem_spectrum (hi ▸ hH.eigenvalues_mem_spectrum_real i) le_rfl
+    simpa only [add_zero] using hH.spectralSpanLE_minEigenvalue_add_ne_bot le_rfl
   have hZi : (onInterval hlr hrL Z).IsHermitian :=
     ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin q) _ hZ.isHermitian
   have hZlow : (onInterval hlr hrL Z - (z : ℂ) • 1).PosSemidef := by
