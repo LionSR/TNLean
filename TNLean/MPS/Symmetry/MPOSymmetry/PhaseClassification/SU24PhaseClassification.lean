@@ -66,7 +66,7 @@ theorem isOrderTwoBaseBlock_su24TY :
   generator := ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
   involutive := by unfold Function.Involutive; decide +kernel
   map_unit := rfl
-  unit_lt := by decide
+  unit_ne := by decide
   le_one := by decide +kernel
   reach := by decide +kernel
   orbit := by decide +kernel
