@@ -8,7 +8,9 @@ module
 public import TNLean.MPS.AreaLaw.LocalSolution.RoundedPeriodicApproximation
 import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
 import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 import QICLean.Spectral.Eigenvalue.GlobalGap
 
@@ -413,19 +415,7 @@ theorem exists_periodicPhysicalHierarchy_of_isGapped {R J Δ : ℝ}
     haSupp haHerm hΩ hJb hr (fun i ↦ (ha i).2.2.2.2) haNorm
   refine ⟨φ, hφ, hkeep, hnear, htree, ?_⟩
   let P₀ := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
-  have hP₀ : IsStarProjection P₀ := by
-    have heq : Matrix.toEuclideanCLM (n := Fin M → Fin d) (𝕜 := ℂ) P₀ =
-        InnerProductSpace.rankOne ℂ Ω Ω := by
-      apply ContinuousLinearMap.ext
-      intro v
-      change toEuclideanLin P₀ v = ⟪Ω, v⟫_ℂ • Ω
-      exact toEuclideanLin_vecMulVec_star_self_apply Ω v
-    have h := (InnerProductSpace.isStarProjection_rankOne_self (𝕜 := ℂ) hΩ).map
-      (Matrix.toEuclideanCLM (n := Fin M → Fin d) (𝕜 := ℂ)).symm.toStarAlgHom
-    rw [← heq] at h
-    change IsStarProjection ((Matrix.toEuclideanCLM (n := Fin M → Fin d) (𝕜 := ℂ)).symm
-      (Matrix.toEuclideanCLM (n := Fin M → Fin d) (𝕜 := ℂ) P₀)) at h
-    simpa only [StarAlgEquiv.symm_apply_apply] using h
+  have hP₀ : IsStarProjection P₀ := isStarProjection_vecMulVec_of_norm_eq_one hΩ
   have hgap (v : EuclideanSpace ℂ (Fin M → Fin d)) :
       Δ * (‖v‖ ^ 2 - (⟪v, toEuclideanLin P₀ v⟫_ℂ).re) ≤
         (⟪v, toEuclideanLin (∑ i, g i) v⟫_ℂ).re - E₀ * ‖v‖ ^ 2 := by
@@ -441,11 +431,7 @@ theorem exists_periodicPhysicalHierarchy_of_isGapped {R J Δ : ℝ}
       ManyBody.mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self _)
     rw [heigen, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ]
     simp
-  have htrace : (trace P₀).re = 1 := by
-    change (trace (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).re = 1
-    rw [trace_vecMulVec, ← EuclideanSpace.inner_eq_star_dotProduct]
-    rw [inner_self_eq_norm_sq_to_K, hΩ]
-    norm_num
+  have htrace : (trace P₀).re = 1 := by rw [trace_vecMulVec_star_self hΩ, Complex.one_re]
   intro n Φ hΦ hfix
   have hc := card_le_two_mul_re_trace_of_roundedPeriodicProjection hℓ a g haSupp haHerm hg hΩ
     hJb hη hΔ rfl hr haError hP₀ hgap hE₀ hΦ Finset.univ (fun j _ ↦ hfix j)
