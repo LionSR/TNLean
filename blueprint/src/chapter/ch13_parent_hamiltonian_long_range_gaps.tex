@@ -7,43 +7,6 @@ positive fixed point~\cite{Nachtergaele1996Spectral,PerezGarcia2007Matrix}. This
 gauge reduction extends the finite-range spectral gap to arbitrary normal
 tensors.
 
-\begin{lemma}[Rescaling invariance of block injectivity and normality]
-    \label{thm:normality_rescaling_invariance}
-    \lean{MPSTensor.wordSpan_smul_eq, MPSTensor.isNBlkInjective_smul_iff,
-        MPSTensor.isNormal_smul_iff}
-    \leanok
-    \uses{def:word_span,def:l_blk_injective,def:normal}
-    Let $\zeta\neq0$ and let $A$ be a tensor.  For every $N$ the length-$N$
-    word spans of $A$ and of $\zeta A$ agree, so $\zeta A$ is $N$-block
-    injective exactly when $A$ is, and $\zeta A$ is normal exactly when $A$ is.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:eval_word_smul}
-    Every length-$N$ word of $\zeta A$ is the corresponding word of $A$
-    multiplied by $\zeta^{N}$, and $\zeta^{N}$ is invertible, so each span
-    contains the other.
-\end{proof}
-
-\begin{lemma}[A normal tensor has a nonzero matrix]
-    \label{thm:normal_tensor_nonzero_matrix}
-    \lean{MPSTensor.exists_apply_ne_zero_of_isNormal}
-    \leanok
-    \uses{def:normal}
-    Let $D>0$ and let $A$ be a normal tensor.  Then $A^i\neq0$ for at least
-    one $i$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:l_blk_injective}
-    If every $A^i$ vanished, then every word of positive length would vanish,
-    so the span of the length-$N$ words would be $\{0\}$ for the length $N>0$
-    at which $A$ is block injective.  That span is $\MN{D}$, which contains
-    $\Id\neq0$ because $D>0$.
-\end{proof}
-
 \begin{lemma}[Trace pairing of a conjugated word against a boundary matrix]
     \label{lem:trace_gauge_boundary}
     \lean{MPSTensor.trace_gauge_boundary}
@@ -119,27 +82,6 @@ tensors.
     $G_L(A)^\perp$, so it depends on $G_L(A)$ alone.  Every translated local
     term is built from that single projector, and the parent Hamiltonian is
     their sum.
-\end{proof}
-
-\begin{lemma}[Normality alone gives an irreducible tensor]
-    \label{thm:normal_irreducible_tensor}
-    \lean{MPSTensor.isIrreducibleFamily_of_isNormal}
-    \leanok
-    \uses{def:normal,def:has_inv_proj,def:irreducible_tensor}
-    Let $A$ be a normal tensor, with no normalization imposed on $A$.  Then
-    $A$ has no nontrivial invariant projection, so $A$ is
-    irreducible in the sense of Definition~\ref{def:irreducible_tensor}.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:paper_primitive_of_full_kraus_rank}
-    By Lemma~\ref{thm:paper_primitive_of_full_kraus_rank}, the words of one
-    positive length $N$ applied to a nonzero $\varphi$ span $\C^D$.
-    A subspace invariant under all matrices
-    of $A$ and containing a nonzero vector therefore contains the span of the
-    images of that vector, namely all of $\C^D$; so no invariant projection is
-    nontrivial.
 \end{proof}
 
 \begin{lemma}[Normalized primitive gauge of a normal tensor]
@@ -1244,23 +1186,6 @@ tensors.
     for some coefficients $c_\omega$. Its $j$-th component is
     $M=\sum_{|\omega|=L}c_\omega A^{j,\omega}$, so the length-$L$ words of
     $A^j$ span $\MN{D_j}$.
-\end{proof}
-
-\begin{lemma}[Propagation of a simultaneous word span]
-    \label{thm:block_word_span_propagation}
-    \lean{MPSTensor.wordTupleSpanTop_of_ge}
-    \leanok
-    \uses{def:blockwise_product_word_span}
-    If the word tuples of length $S>0$ of a finite family of tensors
-    $A^0,\ldots,A^{r-1}$ span the product matrix algebra, then so do its word
-    tuples of every length $n\geq S$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Let the span be full at a length $n\geq1$. A tuple which is a combination of
-    words of length $n$ is $\sum_i(A^{0,i}Y^0_i,\ldots,A^{r-1,i}Y^{r-1}_i)$ for
-    some tuples $Y_i$. Each $Y_i$ is a combination of words of length $n$, so the
-    given tuple is a combination of words of length $n+1$.
 \end{proof}
 
 \begin{lemma}[Open-chain gaps at a simultaneous injectivity length]

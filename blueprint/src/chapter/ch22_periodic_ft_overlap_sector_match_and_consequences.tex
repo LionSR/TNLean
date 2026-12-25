@@ -627,44 +627,6 @@
     the weight as well.
 \end{proof}
 
-\begin{lemma}[Global similarity between matched block sums]
-    \label{thm:periodic_matched_blocks_global_similarity}
-    \lean{MPSTensor.exists_conj_toTensorFromBlocks_of_matched}
-    \leanok
-    \uses{def:block_diagonal_tensor}
-    Let $e$ be a bijection between the blocks of $\bigoplus_k\mu_kA_k$ and of
-    $\bigoplus_t\mu'_tB_t$ with $D_k=D'_{e(k)}$, and suppose
-    $\mu_kA_k^i=\mu'_{e(k)}X_{e(k)}B_{e(k)}^iX_{e(k)}^{-1}$ for invertible
-    $X_t$. Then there are matrices $Y$ and $Y'$ with $YY'=\Id$, $Y'Y=\Id$, and
-    \begin{align}
-        \bigoplus_k\mu_kA_k^i & =Y\Bigl(\bigoplus_t\mu'_tB_t^i\Bigr)Y'. \notag
-    \end{align}
-    If every $X_t$ is unitary, then $Y'=Y^\dagger$. This is the matrix
-    $Y=\bigoplus_jT_j\otimes Y_j$ of
-    \cite[line~690]{DeLasCuevas2017Irreducible}. The matrices $Y$ and $Y'$
-    do not depend on the weights: for all scalars $c_k$,
-    \begin{align}
-        \bigoplus_kc_k\mu_kA_k^i & =Y\Bigl(\bigoplus_tc_{e^{-1}(t)}\mu'_tB_t^i\Bigr)Y'. \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Let $\Pi$ be the permutation matrix carrying the summand $t=e(k)$ of
-    $\bigoplus_t$ to the summand $k$ of $\bigoplus_k$, and set
-    $Y=\Pi\bigl(\bigoplus_tX_t\bigr)$ and
-    $Y'=\bigl(\bigoplus_tX_t^{-1}\bigr)\Pi^\dagger$. Then $YY'=Y'Y=\Id$, and
-    \begin{align}
-        Y\Bigl(\bigoplus_t\mu'_tB_t^i\Bigr)Y'
-         & =\Pi\Bigl(\bigoplus_t\mu'_tX_tB_t^iX_t^{-1}\Bigr)\Pi^\dagger
-        =\bigoplus_k\mu_kA_k^i. \notag
-    \end{align}
-    For unitary $X_t$, $X_t^{-1}=X_t^\dagger$, so $Y'=Y^\dagger$.
-    Multiplying the blockwise relation for $k$ by $c_k$ gives the same
-    relation for the weights $c_k\mu_k$ and $c_{e^{-1}(t)}\mu'_t$, with the
-    same $X_t$, hence the same $Y$ and $Y'$.
-\end{proof}
-
 \begin{definition}[Multiplicities grouped by phase class]
     \label{def:periodic_grouped_multiplicities}
     \lean{MPSTensor.MPVPhaseClassData.toSectorDecomposition}
