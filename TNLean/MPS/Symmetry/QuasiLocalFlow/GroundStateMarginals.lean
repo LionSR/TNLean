@@ -14,7 +14,7 @@ import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
 import QICLean.ManyBody.Hamiltonian.ExponentialClustering
 import TNLean.MPS.AreaLaw.RingEntropy
-import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
+import TNLean.MPS.Operator.Interaction.TranslationInvariantTerm
 
 /-!
 # Marginals and correlations of a gapped ground state on a ring

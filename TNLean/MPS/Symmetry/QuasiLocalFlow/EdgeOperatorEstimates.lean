@@ -324,9 +324,13 @@ namespace IsEdgeFamily
 variable [Mul G] {φ ψ : H} {S₁ S₂ T₁ T₂ : StarSubalgebra ℂ (H →L[ℂ] H)} {u : G → H →L[ℂ] H}
   {ω ω' : G → G → ℂ} {L R L' R' : G → H →L[ℂ] H} {δ ε μ β : ℝ}
 
-/-- **The factor system of edge operators is unique up to a coboundary**, with an explicit error.
--/
-theorem factorClose (hφ : HasCorrelations φ S₁ S₂ δ) (hu : ∀ g, u g ∈ unitary (H →L[ℂ] H))
+/-- Edge operators for smaller algebras and smaller errors. -/
+theorem mono (h : IsEdgeFamily φ S₁ S₂ u ω ε μ L R) (h₁ : S₁ ≤ T₁) (h₂ : S₂ ≤ T₂) {ε' μ' : ℝ}
+    (hε : ε ≤ ε') (hμ : μ ≤ μ') : IsEdgeFamily φ T₁ T₂ u ω ε' μ' L R :=
+  ⟨fun g ↦ h₁ (h.left_mem g), fun g ↦ h₂ (h.right_mem g), h.norm_left_le, h.norm_right_le,
+    h.norm_factor, fun g ↦ (h.apply_le g).trans hε, fun g k ↦ (h.mul_le g k).trans hμ⟩
+
+private theorem factorClose_aux (hφ : HasCorrelations φ S₁ S₂ δ) (hu : ∀ g, u g ∈ unitary (H →L[ℂ] H))
     (huS : ∀ g, ∀ P ∈ S₁, u g * P * star (u g) ∈ S₁) (h : IsEdgeFamily φ S₁ S₂ u ω ε μ L R)
     (h' : IsEdgeFamily φ S₁ S₂ u ω' ε μ L' R') :
     FactorClose (4 * μ + 4 * ε + 54 * √(δ + 2 * ε)) ω ω' := by
@@ -414,6 +418,26 @@ theorem factorClose (hφ : HasCorrelations φ S₁ S₂ δ) (hu : ∀ g, u g ∈
     exact s7.trans (by linarith)
   have h9 : 0 ≤ ‖c g * c k * ω g k - ω' g k * c (g * k)‖ := norm_nonneg _
   nlinarith
+
+/-- **The factor system of edge operators is unique up to a coboundary**, with an explicit error. -/
+theorem factorClose (hφ : HasCorrelations φ S₁ S₂ δ) (hu : ∀ g, u g ∈ unitary (H →L[ℂ] H))
+    (huS : ∀ g, ∀ P ∈ S₁, u g * P * star (u g) ∈ S₁) (h : IsEdgeFamily φ S₁ S₂ u ω ε ε L R)
+    (h' : IsEdgeFamily φ S₁ S₂ u ω' ε ε L' R') : FactorClose (58 * √(δ + 2 * ε)) ω ω' := by
+  have hδ := hφ.nonneg
+  rcases isEmpty_or_nonempty G with hG | ⟨⟨g⟩⟩
+  · exact ⟨fun _ ↦ 1, fun _ ↦ norm_one, fun g ↦ (hG.false g).elim⟩
+  have hε : 0 ≤ ε := (norm_nonneg _).trans (h.apply_le g)
+  rcases le_total (δ + 2 * ε) 1 with h1 | h1
+  · refine (factorClose_aux hφ hu huS h h').mono ?_
+    have h2 : δ + 2 * ε ≤ √(δ + 2 * ε) := Real.le_sqrt_of_sq_le (by nlinarith)
+    linarith
+  · refine ⟨fun _ ↦ 1, fun _ ↦ norm_one, fun g k ↦ ?_⟩
+    have h2 : 1 ≤ √(δ + 2 * ε) := Real.one_le_sqrt.mpr h1
+    calc _ ≤ ‖1 * 1 * ω g k‖ + ‖ω' g k * 1‖ := norm_sub_le _ _
+      _ = 2 := by
+          rw [one_mul, one_mul, mul_one, h.norm_factor, h'.norm_factor]
+          norm_num
+      _ ≤ _ := by linarith
 
 /-- **Transport of edge operators.** Let `K₁` and `K₂` be unitaries of the algebras `T₁` and `T₂`,
 and let `W` be a unitary that commutes with the symmetries `u g`, such that `W K₁ K₂` carries `ψ`
