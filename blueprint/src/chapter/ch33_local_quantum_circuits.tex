@@ -91,6 +91,48 @@ gates on neighbouring sites
     Modeling the sequential-RG gates of~\cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation}, a \emph{gate on a window of $m$ sites} on $\{1,\dots,n\}$ is a unitary supported on $\{p:a\le p<\min(a+m,n+1)\}$ for some $a\in\{1,\dots,n\}$. An operator is a \emph{product of at most $K$ window-$m$ gates} if it is a product of at most $K$ such gates and of one-site unitaries, which are not counted.
 \end{definition}
 
+\begin{definition}[The shift on a ring]
+    \label{def:qc_ring_shift}
+    \lean{QuantumCircuit.ringShift}
+    \leanok
+    \uses{def:qc_local_circuit}
+    On the ring of $N$ sites with local space $\C^d$, the \emph{left shift} is the unitary $T$ with $T\ket{n_1,n_2,\dots,n_N}=\ket{n_2,\dots,n_N,n_1}$~\cite[Supplemental Material, section ``Quantum Cellular Automata'']{Piroli2021LOCC}, for $N=4$
+    \begin{tnmath}
+        \[ T = \tn[up={1,2,3,4}, down={1,2,3,4}]{ : perm={2,3,4,1} & & & }\,. \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[The shift with ancillas has depth two]
+    \label{thm:qc_ring_shift_ancilla_depth_two}
+    \lean{QuantumCircuit.isUnitaryCircuit_ringShift_kronecker}
+    \leanok
+    \uses{def:qc_ring_shift}
+    Place the system site $s_j$ at the site $2j$ and its ancilla $a_j$ at the site $2j+1$ of the ring of $2N$ sites. Then $T\otimes T^\dagger$ is a local circuit of depth $2$ on this ring, a product $S'S$ of two layers of swaps~\cite[Supplemental Material, section ``Quantum Cellular Automata'']{Piroli2021LOCC},
+    \begin{tnmath}
+        \[ T\otimes T^\dagger = \tn[up={a_{j-1},s_j,a_j,s_{j+1},a_{j+1},s_{j+2}}, down={a_{j-1},s_j,a_j,s_{j+1},a_{j+1},s_{j+2}}]{
+                | & : perm={2,1} & & : perm={2,1} & & | \\ : perm={2,1} & & : perm={2,1} & & : perm={2,1} & \\
+                S' : brace, label=right \on (6,2)..(6,2) \\ S : brace, label=right \on (6,1)..(6,1) }\,. \]
+    \end{tnmath}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Each layer consists of swaps on disjoint bonds of the ring. Along the lines the content of $s_{j+1}$ goes to $s_j$ and that of $a_{j-1}$ to $a_j$.
+\end{proof}
+
+\begin{theorem}[The shift is no circuit of depth below $N/2$]
+    \label{thm:qc_ring_shift_not_shallow}
+    \lean{QuantumCircuit.not_isUnitaryCircuit_ringShift}
+    \leanok
+    \uses{def:qc_ring_shift}
+    Let $N\ge2$ and $d\ge2$. Without ancillas, the left shift on the ring of $N$ sites is not a local circuit of depth $\ell$ for any $\ell$ with $2\ell<N$~\cite[Supplemental Material, section ``Quantum Cellular Automata'']{Piroli2021LOCC}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The source deduces this from the index theory of quantum cellular automata. The proof here counts supports instead. Lift a circuit $U$ of depth $\ell$ to an open chain of $2N$ sites, two copies of the ring cut at one bond. Conjugation by the lift enlarges the support of an operator near the start of the chain by at most $\ell$ sites; away from the cut it acts as conjugation by $U$. If $U=T$, the latter moves every site one step to the left. Together these map the operators on the first $2\ell+1$ sites of the chain into the operators on the first $2\ell$ sites. A unitary conjugation is injective, and the first algebra has the larger dimension, a contradiction.
+\end{proof}
+
 \section{Circuits of local channels}
 \label{sec:qc_channels}
 
