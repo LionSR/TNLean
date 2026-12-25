@@ -229,7 +229,8 @@ $D_{\mathrm v}$.
 
 \begin{definition}[Algebraic PEPS renormalization fixed-point relation]
     \label{def:peps_rfp_relation}
-    \lean{TNLean.PEPS.IsPEPSBoundaryRFP}
+    \lean{TNLean.PEPS.IsPEPSHorizontalBlocking,
+        TNLean.PEPS.IsPEPSBoundaryRFP}
     \leanok
     \discussion{7371}
     \uses{def:peps_local_boundary_tensor}
@@ -254,6 +255,8 @@ $D_{\mathrm v}$.
         B_{u_2,b_2}.
         \label{eq:peps_horizontal_blocking}
     \end{align}
+    Without~(\ref{eq:peps_insert_normalization}), for an arbitrary insert $B$,
+    it is the \emph{unnormalized horizontal blocking relation}.
     This specifies the algebraic spaces, leg ordering, and normalization
     omitted from the PEPS renormalization diagram at
     \cite[lines~716--720]{Cirac2016MPDO_arXiv}
