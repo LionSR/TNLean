@@ -228,11 +228,8 @@ private theorem norm_mixedMapLM_interval_le_of_window_contraction {d D₁ D₂ N
         | cons T Ts ihL =>
           intro hT
           simp only [List.prod_cons, List.length_cons, pow_succ']
-          have hcomp : LinearMap.toContinuousLinearMap (T * Ts.prod) =
-              (LinearMap.toContinuousLinearMap T).comp (LinearMap.toContinuousLinearMap Ts.prod) :=
-            rfl
-          rw [hcomp]
-          refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+          refine (ContinuousLinearMap.opNorm_comp_le (LinearMap.toContinuousLinearMap T)
+            (LinearMap.toContinuousLinearMap Ts.prod)).trans ?_
           exact mul_le_mul (hT T (by simp)) (ihL fun S hS => hT S (by simp [hS]))
             (norm_nonneg _) hM0
       have hlen := hprod (List.ofFn fun i : Fin n =>
@@ -260,35 +257,14 @@ private theorem norm_mixedMapLM_interval_le_of_window_contraction {d D₁ D₂ N
           rw [← List.drop_drop, ← List.take_add (l := Es.drop a) (i := s) (j := n - s),
             Nat.add_sub_of_le hge]
         exact heq
-      rw [hsplit]
-      have hcomp : LinearMap.toContinuousLinearMap
-            (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval a s (by omega)))
-                (MPSChainTensor.eval (Y.interval a s (by omega))) *
-              Kraus.mixedMapLM (MPSChainTensor.eval (X.interval (a + s) (n - s) (by omega)))
-                (MPSChainTensor.eval (Y.interval (a + s) (n - s) (by omega)))) =
-          (LinearMap.toContinuousLinearMap
-              (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval a s (by omega)))
-                (MPSChainTensor.eval (Y.interval a s (by omega))))).comp
-            (LinearMap.toContinuousLinearMap
-              (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval (a + s) (n - s) (by omega)))
-                (MPSChainTensor.eval (Y.interval (a + s) (n - s) (by omega))))) := rfl
-      rw [hcomp]
       have hdiv : n / s = (n - s) / s + 1 := by
         conv_lhs => rw [← Nat.sub_add_cancel hge]
         exact Nat.add_div_right (n - s) hs
-      rw [hdiv, pow_succ']
-      calc ‖(LinearMap.toContinuousLinearMap _).comp (LinearMap.toContinuousLinearMap _)‖
-          ≤ ‖LinearMap.toContinuousLinearMap
-                (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval a s (by omega)))
-                  (MPSChainTensor.eval (Y.interval a s (by omega))))‖ *
-            ‖LinearMap.toContinuousLinearMap
-                (Kraus.mixedMapLM (MPSChainTensor.eval (X.interval (a + s) (n - s) (by omega)))
-                  (MPSChainTensor.eval (Y.interval (a + s) (n - s) (by omega))))‖ :=
-            ContinuousLinearMap.opNorm_comp_le _ _
-        _ ≤ ρ * (M ^ s * ρ ^ ((n - s) / s)) :=
-            mul_le_mul (hwin a (by omega)) (ih (n - s) hsub_lt (a + s) (by omega))
-              (ContinuousLinearMap.opNorm_nonneg _) hρ0
-        _ = M ^ s * (ρ * ρ ^ ((n - s) / s)) := by ring
+      rw [hsplit, hdiv, pow_succ']
+      refine (ContinuousLinearMap.opNorm_comp_le (LinearMap.toContinuousLinearMap _)
+        (LinearMap.toContinuousLinearMap _)).trans ?_
+      exact (mul_le_mul (hwin a (by omega)) (ih (n - s) hsub_lt (a + s) (by omega))
+        (ContinuousLinearMap.opNorm_nonneg _) hρ0).trans_eq (by ring)
 
 end MixedIntervalPeeling
 
