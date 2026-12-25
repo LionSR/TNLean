@@ -2121,9 +2121,7 @@ The levels are $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     There are at most four levels and two party types at each level.
     Lemma~\ref{thm:chain_tagged_link_congestion} therefore gives
     $|\partial_r|\le8\cdot160=1280$.
-    This counts the original tags, including parallel links, and
-    retains scalar-output parties and the final remainder $R_m$.
-    The empty endpoint prefixes and zero-stage cases are included.
+    Parallel links are counted separately.
 \end{proof}
 
 \begin{lemma}[The sharper network bound from physical chain data]
@@ -2141,11 +2139,8 @@ The levels are $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
     Set $w_i=\lceil D\log L_i\rceil_+$.
     There are unit initial party vectors and circuits $C_i$ for
     all $i\in\iota$ giving the constructions of
-    Definition~\ref{def:chain_physical_construction} and retaining
-    every resource, target-density and width conclusion of
-    Lemma~\ref{thm:chain_uniform_physical_family}.
-    Their arity is at most three.
-    In particular, for the same original circuits,
+    Definition~\ref{def:chain_physical_construction} with the conclusions of
+    Lemma~\ref{thm:chain_uniform_physical_family}, in particular
     \begin{align}
         N(C_i)                                        & \le2L_i,        & d_{i,j} & \le KL_i^s, & n_j(C_i) & \le40,\notag \\
         |\operatorname{part}(g)|                      & \le3,           &
@@ -2169,30 +2164,19 @@ The levels are $\ell(R_i)=i$ and $\ell(P_{j+1})=j$.
         |\partial_r|          & \le1280\le1600.
         \label{eq:chain_sharp_physical_outputs}
     \end{align}
-    The incidence and prefix bounds hold at every party and every
-    natural prefix index of this same network. Every link's
-    endpoints participate in a common original gate of $C_i$.
-    The input, circuit, physical coordinate map and unnormalized
-    density are those of the constructed preparation.
-    Only the main registers are physical: every auxiliary copy
-    remains private at its specified retained copy-site owner, as in
+    These bounds hold at every party and every
+    natural prefix index, and the
+    endpoints of every link participate in a common gate of $C_i$.
+    Every auxiliary copy remains private at its owner, as in
     \cite{gap:tnlean_one_dimensional_band_sweep_corrections}.
-    No information, circuit, arity or crossing bound is an additional
-    physical premise. This supplies the sampled-network crossing
+    This is the crossing
     estimate in \cite[Part~II, proof of Theorem~B]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_uniform_physical_family,thm:chain_sharp_sampled_crossings}
-    In the physical preparation family retain the derived arity-three
-    bound of the same chosen circuits. The arity follows from their
-    stage support and the participant table; it is independent
-    of the lifetime bound. All members are present before sampling
-    constants are selected.
-    Apply Lemma~\ref{thm:chain_sharp_sampled_crossings} at $p=5$,
+    Take the preparation family with its arity-three bound, and
+    apply Lemma~\ref{thm:chain_sharp_sampled_crossings} at $p=5$,
     with count parameters $(n,C_N)=(1,2)$, physical-dimension
     parameters $(d,C_D)=(s,K)$, $r=1$, $u=v=0$,
     $C_K=C_S=1$ and $\eta_i=52L_i^{-11}$.
-    Retain its witnesses and all original preparation conclusions.
-    This gives (\ref{eq:chain_sharp_physical_outputs}) on the same
-    tensor entries and tagged alphabets.
 \end{proof}

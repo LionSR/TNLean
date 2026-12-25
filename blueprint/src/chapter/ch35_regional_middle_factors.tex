@@ -1,14 +1,11 @@
 \section{Middle families on actual regions}
 
-The following regional identities give supporting algebra for changing
-the two cuts in
-\cite[Proposition~5.7]{Arad2016RigorousRG}.
-The matrix-factor exchange is the construction in
+These identities change the two cuts in
+\cite[Proposition~5.7]{Arad2016RigorousRG}, by the exchange of matrix factors in
 Definition~\ref{def:chain_middle_factor_exchange} and
-Lemma~\cite[``Matrix-unit expansion after exchanging the middle'']{QICLean2026Blueprint}; its separate cardinality
-identity is Lemma~\cite[``Number of exchanged middle factors'']{QICLean2026Blueprint}.
-No ordering of physical sites or matrix product representation is asserted
-by these regional identities.
+Lemma~\cite[``Matrix-unit expansion after exchanging the middle'']{QICLean2026Blueprint}, with the count
+of Lemma~\cite[``Number of exchanged middle factors'']{QICLean2026Blueprint}. The regions need not be
+intervals.
 
 \begin{lemma}[From numbered middle coordinates to the actual middle region]
     \label{thm:regional_middle_from_numbered_three_regions}
@@ -40,11 +37,10 @@ by these regional identities.
     the exterior coefficients change. The bijection need not carry any order.
 \end{lemma}
 \begin{proof}\leanok
-    The two inverse identities for $e_E$ first turn the given decomposition
-    into one with actual $E$ configurations. Restriction identifies the actual
-    exterior configuration on $E^c$ with its pair of restrictions to $T,R$.
-    Pull each $B_t$ back along this latter identification. The two coordinate
-    descriptions of a full configuration then agree entry by entry, giving
+    The bijection $e_E$ turns the decomposition
+    into one with configurations on $E$, and restriction identifies the
+    configuration on $E^c$ with its restrictions to $T$ and $R$.
+    Pull each $B_t$ back along the latter identification.
     (\ref{eq:regional_middle_actual_decomposition}).
 \end{proof}
 
@@ -65,8 +61,7 @@ by these regional identities.
         \phi_J:\mathcal X_J & \longrightarrow\mathcal X_B\times\mathcal X_C.
         \label{eq:regional_middle_configuration_splittings}
     \end{align}
-    Both use the same literal intersection $C$. No nonemptiness or finiteness
-    of the local sets $\beta_v$ is required for these equivalences.
+    The local sets $\beta_v$ may be empty or infinite.
 \end{definition}
 
 \begin{tntensors}
@@ -89,21 +84,16 @@ by these regional identities.
         I_{\mathrm{new}}=I\times\mathcal X_A^2\times\mathcal X_B^2,
         \label{eq:regional_middle_new_index}
     \end{align}
-    write $V_t$ in the coordinates $\phi_E$ and denote its partial matrix
-    element at $a_0,a_1$ by $(V_t^{\phi_E})_{a_0,a_1}$.
-    Define the matrix $\widetilde V_r$ on $\mathcal X_J$ by
-    \begin{align}
-        \widetilde V_r(y,y')=
-        \left(E_{b_0b_1}\otimes (V_t^{\phi_E})_{a_0,a_1}\right)
-        (\phi_J y,\phi_J y').
-        \label{eq:regional_middle_transferred_family}
-    \end{align}
-    Here $E_{b_0b_1}$ is the standard matrix unit with entry $1$ at $(b_0,b_1)$:
+    write $V_t$ in the coordinates $\phi_E$, close $A$ with the basis vectors
+    $a_0,a_1$, put the matrix unit $E_{b_0b_1}$ on $B$, and read the result on
+    $\mathcal X_J$ in the coordinates $\phi_J$:
     \begin{tnmath}
-        \[ \widetilde V_r = \tn[upward, up={C,B}, down={C,B}]{ a_0 & & b_0 \\ V_t & & \\ a_1 & & b_1 } \]
+        \begin{equation}
+            \widetilde V_r = \tn[upward, up={C,B}, down={C,B}]{ a_0 & & b_0 \\ V_t & & \\ a_1 & & b_1 } .
+            \label{eq:regional_middle_transferred_family}
+        \end{equation}
     \end{tnmath}
-    The family depends only on the old middle matrices and the two regions,
-    before any exterior coefficient matrices are supplied.
+    The family depends only on the old middle matrices and the two regions.
 \end{definition}
 
 \begin{lemma}[Transfer of a fixed middle family between regions]
@@ -123,23 +113,17 @@ by these regional identities.
         \widetilde V_r(\sigma|_J,\tau|_J).
         \label{eq:regional_middle_exterior_transfer}
     \end{align}
-    The family $\widetilde V$ is the one already prescribed above and is
+    The family $\widetilde V$ is
     independent of $M$. Empty regions and empty local sets are included.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:regional_middle_configuration_splittings, def:regional_middle_transferred_family}
-    The old split into the four regions gives $((\mathcal X_B,\mathcal X_O),(\mathcal X_A,\mathcal X_C))$.
-    The new split gives
-    $((\mathcal X_A,\mathcal X_O),(\mathcal X_B,\mathcal X_C))$.
-    Both descriptions are literal restrictions of the same full configuration,
-    so the existing matrix-factor exchange carries one to the other.
-
-    Apply that exchange to the old sum of Kronecker products. Its new middle
-    factors are precisely (\ref{eq:regional_middle_transferred_family}).
-    Pull the new exterior factors back to configurations on $J^c$ and the new
-    middle factors back to configurations on $J$. Evaluating at the two full
-    configurations proves (\ref{eq:regional_middle_exterior_transfer}), with
-    the multiplication order of the semiring coefficients unchanged.
+    The old split into the four regions gives $((\mathcal X_B,\mathcal X_O),(\mathcal X_A,\mathcal X_C))$,
+    and the new one
+    $((\mathcal X_A,\mathcal X_O),(\mathcal X_B,\mathcal X_C))$. The matrix-factor
+    exchange carries one to the other and turns the old sum of Kronecker products into
+    one with the middle factors (\ref{eq:regional_middle_transferred_family}). It keeps
+    the order of the semiring coefficients.
 \end{proof}
 
 \begin{lemma}[A finite enumeration of a transferred regional family]
@@ -158,16 +142,14 @@ by these regional identities.
     \begin{align}
         \sum_{i\in I}M_i\otimes V_i=\sum_{r=0}^{N-1}M'_r\otimes W_r.
     \end{align}
-    Each tensor sum is identified with the original full-site coordinates
-    by restriction to its indicated region and complement. No interval,
-    positivity or nonzero-dimension hypothesis is imposed.
+    Each tensor sum is read in full-site coordinates
+    by restriction to its region and complement.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:regional_middle_transferred_family,thm:regional_middle_exterior_transfer}
-    Enumerate the finite carrier of the regional transfer construction by
-    its cardinality. Transport the fixed middle matrices and, for each
-    exterior family, its corresponding exterior matrices through this
-    enumeration. Its carrier consists of an old index and two configurations
-    on each of $E\setminus J$ and $J\setminus E$, giving the exact value of $N$.
+    Enumerate the index set (\ref{eq:regional_middle_new_index}) and take the family
+    of Definition~\ref{def:regional_middle_transferred_family}. An index is an old one
+    and two configurations on each of $E\setminus J$ and $J\setminus E$, which gives
+    $N$.
 \end{proof}

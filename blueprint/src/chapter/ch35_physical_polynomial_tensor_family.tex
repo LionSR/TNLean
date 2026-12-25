@@ -26,7 +26,7 @@ chain. Put $J=\lbrack a+\ell,b+\ell+1)$ and
     \mathcal B & =(B+2)^k.
     \label{eq:physical_tensor_bounds}
 \end{align}
-These tensor decompositions support the polynomial argument in
+They are used for the polynomial argument in
 \cite[Proposition~5.7]{Arad2016RigorousRG}.
 Regard each matrix also as the operator on the corresponding configuration
 Hilbert space. The canonical isometry $\mathcal U$ from the full space to
@@ -67,16 +67,17 @@ where $K=\lbrack5,7)$ carries $P_M$ and $W^L_1$ and $W^R_2$ cross the ends of $J
     $\mathcal C(J^c)$. Then there are matrices $M_r$ on $\mathcal C(J^c)$ such
     that
     \begin{align}
-        X                        & =\left(\sum_{r=0}^{N-1}M_r\otimes W_r\right)^{\mathrm{phys}},
-        \label{eq:physical_tensor_matrix}                                                        \\
-        \mathcal U X             & =\left(\sum_{r=0}^{N-1}W_r\otimes M_r\right)\mathcal U,
-        \label{eq:physical_tensor_intertwining}                                                  \\
-        \mathcal U X\mathcal U^* & =\sum_{r=0}^{N-1}W_r\otimes M_r.
-        \label{eq:physical_tensor_conjugation}
+        X            & =\left(\sum_{r=0}^{N-1}M_r\otimes W_r\right)^{\mathrm{phys}},
+        \label{eq:physical_tensor_matrix}                                            \\
+        \mathcal U X & =\left(\sum_{r=0}^{N-1}W_r\otimes M_r\right)\mathcal U,
+        \label{eq:physical_tensor_intertwining}
     \end{align}
-    The last identity is a bond of dimension $N$ between $J$ and $J^c$,
+    that is, $X$ is joined by a bond of dimension $N$ between $J$ and $J^c$:
     \begin{tnmath}
-        \[ \tn[up={J,J^c}]{ \mathcal UX\mathcal U^* & } = \tn[up={J,J^c}]{ W & M } . \]
+        \begin{equation}
+            \tn[up={J,J^c}]{ \mathcal UX\mathcal U^* & } = \tn[up={J,J^c}]{ W & M } = \sum_{r=0}^{N-1}W_r\otimes M_r .
+            \label{eq:physical_tensor_conjugation}
+        \end{equation}
     \end{tnmath}
     In particular, under the hypotheses (\ref{eq:physical_tensor_hypotheses}),
     this holds for the common family $W_0,\ldots,W_{N-1}$ of
@@ -89,11 +90,8 @@ where $K=\lbrack5,7)$ carries $P_M$ and $W^L_1$ and $W^R_2$ cross the ends of $J
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_aeval_fin_middle_family}
-    Take $M_r=M'_r$.
-    In the configuration basis, a Kronecker matrix acts as the tensor product
-    of its two linear operators. Thus the canonical exterior-first coordinate
-    isometry intertwines $X$ with $\sum_r M_r\otimes W_r$.
-    Composing with the tensor exchange gives
-    (\ref{eq:physical_tensor_intertwining}). Right multiplication by
-    $\mathcal U^*$ gives (\ref{eq:physical_tensor_conjugation}).
+    Take $M_r=M'_r$. The canonical isometry with the exterior factor first
+    intertwines $X$ with $\sum_r M_r\otimes W_r$, and the exchange of the factors gives
+    (\ref{eq:physical_tensor_intertwining}). Multiply by
+    $\mathcal U^*$ on the right.
 \end{proof}

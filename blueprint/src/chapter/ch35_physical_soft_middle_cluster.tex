@@ -1,9 +1,8 @@
 \section{A native soft middle with its closed spectral cluster}
 
-The scalar parameters in this construction are selected before the chain.
-The regional minima precede the estimated centers, and the native operator
-approximation precedes the choice of an original ground spectral value.
-The construction supports \cite[Proposition~5.7 and Theorem~5.8]{Arad2016RigorousRG},
+The parameters are selected before the chain, the regional minima before the
+estimated centers, and the operator tensors before the ground spectral value. This is
+used for \cite[Proposition~5.7 and Theorem~5.8]{Arad2016RigorousRG},
 with the corrected estimates of
 \cite{gap:alvv16_cluster_approximation,gap:alvv16_soft_regional_residuals}.
 
@@ -31,7 +30,7 @@ with the corrected estimates of
     nearest-neighbour terms $h_i$. Let $\ell\ge1$ and suppose that
     $a+2\ell\le b$ and $b+2\ell\le N$. Use the five site regions with
     endpoints $0,a+1,a+2\ell,b+1,b+2\ell,N+1$. Let $A_j$ be their
-    internal Hamiltonians and $Y$ the crossing terms. There are actual
+    internal Hamiltonians and $Y$ the crossing terms. There are
     minima $e_j$, one common unit vector $x$, and $E\in[0,4]$, with
     $A_jx=e_jx$ and $A_j-e_jI\ge0$, chosen before all following centers.
 
@@ -96,23 +95,22 @@ with the corrected estimates of
         \label{eq:physical_soft_middle_cluster}
     \end{align}
     Each of $\widehat T,G_0$ is $3\tau/200$-close to the other.
-    The operator tensors may depend on the centers; no assertion of
-    independence from those centers or of running time is made.
+    The operator tensors may depend on the centers.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_five_soft_uniform_clusters,lem:alvv_soft_actual_window_losses,lem:native_soft_middle_mpo}
     Choose $T$ to control the exponential residual and then $m$ to
     control the power residual, with $t=3m$. Apply
-    Lemma~\ref{lem:alvv_five_soft_uniform_clusters} once. The minimum
-    certificate and $p_2\le e_2$ imply $p_2I\le A_2$.
-    Lemma~\ref{lem:alvv_soft_actual_window_losses} gives $0<\xi\le1$.
-    Apply Lemma~\ref{lem:native_soft_middle_mpo} once at this precision,
-    retaining its native tensors, closing matrix and both errors.
+    Lemma~\ref{lem:alvv_five_soft_uniform_clusters}. The minimality of $e_2$
+    and $p_2\le e_2$ imply $p_2I\le A_2$.
+    Lemma~\ref{lem:alvv_soft_actual_window_losses} gives $0<\xi\le1$, and
+    Lemma~\ref{lem:native_soft_middle_mpo} at this precision the tensors, the
+    closing matrix and both errors.
 
     Since $G-\widehat G=F_2-Z_{\rm phys}$, the native placement error gives
     $\|G-\widehat G\|\le\xi$; the triangle inequality gives
-    $\|\widehat G\|\le M+\xi$. The arbitrary Hermitian approximation
-    conclusion of Lemma~\ref{lem:alvv_five_soft_uniform_clusters}, applied
-    to this very $\widehat G$, yields~(\ref{eq:physical_soft_middle_cluster})
+    $\|\widehat G\|\le M+\xi$. The conclusion of
+    Lemma~\ref{lem:alvv_five_soft_uniform_clusters} for Hermitian approximations,
+    applied to $\widehat G$, yields~(\ref{eq:physical_soft_middle_cluster})
     and both directed errors.
 \end{proof}

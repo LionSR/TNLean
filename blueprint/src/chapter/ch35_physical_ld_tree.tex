@@ -2,29 +2,21 @@
 \label{sec:physical_ld_tree}
 
 The interval families of Theorem~\ref{thm:ld_unif_regional_family}
-compare two different low-energy windows: viability for the upper window
-of width $\eta$ is carried to viability for the lower window of width
-$\eta-3w$. The merge of~\cite[Theorem~\texttt{t:alg1}, lines
-    1777--1817]{Arad2016RigorousRG} applies one filter $k$ times, and the
-proof of~\cite[Theorem~\texttt{t:alg2}, lines 1869--1878]{Arad2016RigorousRG}
-runs the same tree with the filters
-of~\cite[Theorem~\texttt{t:aisgapless}, lines 1027--1041]{Arad2016RigorousRG}.
-The power of such a filter is again a filter between the same two windows,
-with the suppression raised to the same power. The tree therefore keeps
-one window per level, shortened by the buffer $3w$ at each level, as in the
+carry viability for the low-energy window of width $\eta$ to viability for that of
+width $\eta-3w$. A power of such a filter is again a filter between the same two
+windows, with the suppression raised to the same power. So the merge
+of~\cite[Theorem~\texttt{t:alg1}, lines 1777--1817]{Arad2016RigorousRG}, which applies
+one filter $k$ times, runs with the filters
+of~\cite[Theorem~\texttt{t:aisgapless}, lines 1027--1041]{Arad2016RigorousRG}, as in
+the proof of~\cite[Theorem~\texttt{t:alg2}, lines 1869--1878]{Arad2016RigorousRG},
+with one window per level, shortened by the buffer $3w$ at each level, as in the
 condition $\eta_1\ge2\mu/\log n$ with $w=\mu/(3\log n)$.
 
 The canonical tree of Lemma~\ref{lem:physical_ld_tree_probability} keeps the
 full space on blocks shorter than its leaf width and trims every long node
 once. The soft-truncated tree of Theorem~\ref{thm:soft_ld_printed_node_tree}
-begins with single sites and may omit the trims, as the source does for a
-low-density spectrum. No running time is asserted. The section develops
-the word-family improvement bounds, the per-interval target union bound,
-whole-chain single-operator raw Chebyshev root refinement (with zero clipping
-error and no generator blowup), and the canonical fourth-order soft-truncated
-printed-node merge tree attaining the printed node bound $Ds^2$ with
-universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, as
-recorded in~\cite{gap:alvv16_low_energy_family_scope}.
+begins with single sites, may omit the trims, and attains the printed node bound
+$Ds^2$ with universal constants chosen before the bandwidth $\eta_{\rm LD}>0$, see~\cite{gap:alvv16_low_energy_family_scope}.
 
 \begin{tntensors}
     \tndeclare{A}{gate, blue, right, up[heavy], down[heavy]}
@@ -95,10 +87,9 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     canonical parent fails to be $\delta$-viable for $T(p,r)$ on a set of
     Haar measure at most $\beta$, then the joint viability event at the root
     $[0,L)$ and every internal node of its balanced merge tree is Borel and its
-    complement has product Haar probability at most $(L-1)\beta$. In the maintainer's reading of the source, Theorem~6.3
-    states success at least $1-1/n$, and the proof of Theorem~6.1 obtains
-    such a bound by a union bound from a per-merge failure at most $1/n^2$;
-    the bound $(L-1)\beta$ is that union bound,
+    complement has product Haar probability at most $(L-1)\beta$. For a per-merge
+    failure of at most $1/n^2$ this is the union bound that gives success at least
+    $1-1/n$, as stated in Theorem~6.3 of the source,
     see~\cite{gap:alvv16_low_energy_family_scope}.
 \end{lemma}
 \begin{proof}\leanok
@@ -681,13 +672,11 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
                         $E_0+\eta_{\rm LD}-\mu+\delta$.
               \end{enumerate}
     \end{enumerate}
-    At $\xi=0$ the merges are those of the untrimmed procedure which the source
-    uses for a low-density spectrum~\cite[lines 739--743, 1630 and
+    At $\xi=0$ these are the untrimmed merges of the source
+    for a low-density spectrum~\cite[lines 739--743, 1630 and
         1873]{Arad2016RigorousRG}. The number of output states is
-    $\dim G(\eta_{\rm LD}-\mu)$, because the printed number
-    $\dim G(\eta_{\rm LD})$ is false;
-    see~\cite{gap:alvv16_low_energy_family_scope}. No running-time or
-    query-complexity bound is asserted here.
+    $\dim G(\eta_{\rm LD}-\mu)$; the printed number
+    $\dim G(\eta_{\rm LD})$ is false~\cite{gap:alvv16_low_energy_family_scope}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:soft_ld_tree_word_family,lem:soft_ld_interval_word_family,lem:soft_ld_tree_of_word_families,lem:ld_unif_tree_ref_and_ritz,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
