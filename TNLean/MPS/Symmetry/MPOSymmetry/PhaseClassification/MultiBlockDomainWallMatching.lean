@@ -513,10 +513,13 @@ private theorem groundEnergy_spec_and_energyDensity_eq {d s k₁ k₂ : ℕ} [Ne
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
         (isIrreducibleFamily_of_isNormal _ hN))
       zero_le_one Matrix.PosDef.one (by simpa using Kraus.map_one_of_isUnital _ hU)
-  have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy x₁ hk₁ B₁ hB₁eq hB₁U hσ₁Fix
-    hσ₁Tr hq0 hq1 (hDimOf B₁ hB₁Norm hB₁U) hSpec₁ En hEnRange
-  have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy x₂ hk₂ B₂ hB₂eq hB₂U hσ₂Fix
-    hσ₂Tr hq0 hq1 (hDimOf B₂ hB₂Norm hB₂U) hSpec₂ En hEnRange
+  subst hk₁ hk₂
+  have hDens₁ := tendsto_two_mul_energyDensity_sub_groundEnergy B₁ hB₁U hσ₁Fix hσ₁Tr hq0 hq1
+    (hDimOf B₁ hB₁Norm hB₁U) hSpec₁ En fun N hN ↦ by
+      rw [hEnRange N hN, hB₁eq]; exact mpvState_mem_range_blockPeriodicMpvMapES B x₁ N
+  have hDens₂ := tendsto_two_mul_energyDensity_sub_groundEnergy B₂ hB₂U hσ₂Fix hσ₂Tr hq0 hq1
+    (hDimOf B₂ hB₂Norm hB₂U) hSpec₂ En fun N hN ↦ by
+      rw [hEnRange N hN, hB₂eq]; exact mpvState_mem_range_blockPeriodicMpvMapES B x₂ N
   refine ⟨hEnRange, hEnGap, hDens₁, sub_eq_zero.mp (eq_zero_of_tendsto_two_mul_natCast ?_)⟩
   simpa only [sub_zero] using (hDens₁.sub hDens₂).congr fun m ↦ by ring
 
