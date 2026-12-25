@@ -1,33 +1,16 @@
 \section{Colors of adjacent initial sectors}
 \label{sec:area_law_initial_sector_colors}
 
-Fix an arbitrary origin $o\in\mathbb R^2$, a finite endpoint set
-$Z\subset\mathbb Z^2$, an integer width $C\ge2$ and an initial layer
-$k_0\ge50{,}000{,}000$. Choose arbitrary valid pitch residues at every
-layer. Let $\mathcal I$ be the resulting initial identifiers,
-let $X_i^0$ be their closed birth regions, and write
-$\chi(i)\in\{0,1\}$ for their initial colors.
-Let $k\ge k_0$, let $z\in F_{k,\ell_k}$ be a fine-cell index,
-and let $v$ be one of the nine marks of its defining cell. Put
-$\ell=\ell_k-5$ and $r=2^\ell/2=t_k/64$.
-
-Divide every side of the square
-$\overline B_\infty(v,r)=v+[-r,r]^2$ at its midpoint, and join its
-center to the eight elementary bases. Let $\mathcal J$ be the set
-of these eight bases, and denote their closed triangles by
-$P_s^{\rm S}$. Write $b_s^-$ and $b_s^+$ for the initial and final
-endpoints of base $s$ in the perimeter orientation. Let
-$\sigma:\mathcal J\to\mathcal I$ be the unique assignment
-of Lemma~\ref{thm:area_law_actual_sector_assignment}, obtained
-from the working fan of half-side $2r=t_k/32$.
-
-This assertion concerns adjacent members of the eight fixed sectors
-in \cite[Section~11]{OpenAI2026AreaLaw}.
+Keep the setting of Section~\ref{sec:area_law_actual_sector_assignment}: the closed birth regions $X_i^0$,
+$i\in\mathcal I$, the mark $v$ of a fine cell in a layer $k\ge k_0$, the radius $r=t_k/64$, the triangles
+$P_s^{\rm S}$, $s\in\mathcal J$, and the assignment $\sigma:\mathcal J\to\mathcal I$ of
+Lemma~\ref{thm:area_law_actual_sector_assignment}. Write $\chi(i)\in\{0,1\}$ for the initial color of the region $i$,
+and $b_s^-,b_s^+$ for the initial and final endpoints of base $s$ in the perimeter orientation. The eight sectors are
+those of \cite[Section~11]{OpenAI2026AreaLaw}.
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 333--370,
 % especially 361--370, and prop:two-families, lines 313--323;
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% No merging of sectors or active-ray conclusion is asserted here.
 
 \begin{tntensors}
     \tnset{let={u(k)=(max(-1,min(1,2*cos(45*k))),max(-1,min(1,2*sin(45*k))))}}
@@ -51,23 +34,12 @@ in \cite[Section~11]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_actual_sector_assignment,thm:area_law_cell_fan_base_radius,thm:area_law_initial_interface_colors,def:area_law_cell_fan,def:area_law_template}
-    The closed restriction of the assignment gives
-    $P_s^{\rm S}\subseteq X_{\sigma(s)}^0$ for each $s$: the triangle
-    is one of the terms in the union describing
-    $X_{\sigma(s)}^0\cap\overline B_\infty(v,r)$.
-
-    Suppose first that $b_s^+=b_t^-$, and put $e=b_s^+$.
-    The base-radius identity gives $\|e-v\|_\infty=r>0$, so $e\ne v$.
-    Each triangle is the convex hull of its center and two base
-    endpoints. Consequently,
+    By symmetry let $b_s^+=b_t^-=e$. Then $\|e-v\|_\infty=r>0$, and, since
+    $P_s^{\rm S}\subseteq X_{\sigma(s)}^0$ for each $s$,
     \begin{align*}
         [v,e] & \subseteq P_s^{\rm S}\cap P_t^{\rm S}
         \subseteq X_{\sigma(s)}^0\cap X_{\sigma(t)}^0.
     \end{align*}
-    When $b_t^+=b_s^-$, interchange $s$ and $t$ to obtain the same
-    nondegenerate shared radial segment. If $\sigma(s)\ne\sigma(t)$,
-    the theorem on shared boundary segments of initial regions gives
+    If $\sigma(s)\ne\sigma(t)$, the theorem on shared boundary segments of initial regions gives
     $\chi(\sigma(s))\ne\chi(\sigma(t))$.
-    Conversely, equality of the identifiers gives
-    equality of their colors.
 \end{proof}

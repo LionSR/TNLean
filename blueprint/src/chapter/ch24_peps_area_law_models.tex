@@ -1,9 +1,7 @@
 \section{Finite-domain area laws and polynomial PEPS approximation}
 \label{sec:finite_domain_area_law}
 
-An entropy bound for every cut on arbitrary finite induced lattice domains and a
-compatible tensor approximation on the open square are distinct assertions; we
-state the two models separately following
+The entropy bound concerns every cut of every finite induced lattice domain, the tensor approximation the open square
 \cite{OpenAI2026AreaLaw,OpenAI2026PolynomialPEPS}.
 
 \begin{definition}[Induced lattice domain]
@@ -270,11 +268,11 @@ state the two models separately following
 \begin{proof}
     \leanok
     \uses{thm:area_law_closed_constant}
-    The region is cut into a small remainder, of size comparable to its boundary,
-    and pieces far from the boundary. The gap makes each piece almost uncorrelated
-    with everything beyond its own neighbourhood. The entropies of the pieces then
-    cancel between two counts of the same total, and only the remainder and the
-    small correlation errors contribute.
+    The region is cut into a remainder of size comparable to its boundary
+    and pieces far from the boundary, each almost uncorrelated
+    with everything beyond its own neighbourhood. The entropies of the pieces
+    cancel between two counts of the same total; the remainder and the
+    correlation errors are left.
 
     Theorem~\ref{thm:area_law_closed_constant} proves the bound with
     $C=C_{\rm AL}(q,R,J,\Delta)$ assembled as follows. Write
@@ -375,9 +373,11 @@ state the two models separately following
         H-E_0I & \ge\Delta(I-|\Omega\rangle\langle\Omega|).
         \label{eq:polynomial_peps_projector_gap}
     \end{align}
-    A PEPS approximation with parameters $C,c>0$ is a tensor family on the grid
-    edges with bond dimensions $1\le D_e\le CL^c$ and nonzero contracted vector
-    $\Phi$ satisfying, for some $\theta\in\mathbb R$,
+    A PEPS approximation with parameters $C,c>0$ is a family of tensors on the grid, drawn for $L=4$,
+    \begin{tnmath}
+    \[ \Phi = \tn[peps, closed, gap=1.6]{ T : peps \for x=1..4, y=1..4 \\ D_e : note, below \on (1,1)--(2,1) }, \qquad 1\le D_e\le CL^c\ \text{ for every edge }e, \]
+    \end{tnmath}
+    with $\Phi\ne0$ and, for some $\theta\in\mathbb R$,
     \begin{align}
         \left\|\frac{\Phi}{\|\Phi\|}-e^{i\theta}\Omega\right\| & \le L^{-1}.
         \label{eq:polynomial_peps_vector_error}
@@ -653,7 +653,7 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     The ground vector is distributed over the lattice by a tree of local
     operations, each of which can be carried out because distant regions are
     nearly uncorrelated. Compressing every operation to polynomial rank gives an
-    operator network close to the projection onto $\Omega$. One column of this
+    operator network $\sigma$ close to the projection onto $\Omega$. One column $\sigma|z\rangle$ of this
     network is a vector close to $\Omega$, and routing its links along lattice
     edges makes it a PEPS.
 
@@ -1078,10 +1078,9 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     $\sum_in_i^{-100}\le Cb$.
 \end{proof}
 
-The proof of \cite[Proposition~9.6]{OpenAI2026AreaLaw} combines the physical
-scanner estimates with three scanner-independent ingredients established below:
-a leaf entropy identity, mutual-information transfer from the truncated state,
-and template cut and cardinality bounds.
+Three ingredients of the proof of \cite[Proposition~9.6]{OpenAI2026AreaLaw} do not depend on the scanner:
+a leaf entropy identity, the transfer of mutual information from the truncated state,
+and the cut and cardinality bounds of templates.
 
 \begin{definition}[Leaf quantities of the sharp comparisons]
     \label{def:area_law_collar_leaf_quantities}
@@ -1180,8 +1179,7 @@ and template cut and cardinality bounds.
 \begin{proof}
     \leanok
     \uses{thm:area_law_collar_cut_bounds}
-    Combine $I_\Omega(X:\Lambda\setminus S_0)\le Cn^{1-\varepsilon}$ with
-    Lemma~\ref{thm:area_law_collar_cut_bounds}.
+    Lemma~\ref{thm:area_law_collar_cut_bounds} gives the other bounds.
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Appendix A (app:companion),

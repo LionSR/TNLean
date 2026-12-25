@@ -22,13 +22,11 @@ $v+[-r,r]^2$ is the closed ball of radius $r$ about $v$.
     \leanok
     \uses{def:area_law_repair_stage,def:area_law_repair_children,def:area_law_repair_successor_regions}
     A mark occurrence $q\in K_{j+1}$ of $\mathcal D_{j+1}$ (Definition~\ref{def:area_law_repair_stage})
-    consists of a nonterminal parent $p=\pi_j(q)\in K_j$ and an offset; for $n\ge0$, its ancestor at
-    generation $i$ is given by
-    \begin{align}
-        \alpha_{i,0} & =\mathrm{id},
-                     & \alpha_{i,n+1} & =\alpha_{i,n}\circ\pi_{i+n}.
-        \label{eq:area_law_repair_ancestor_map}
-    \end{align}
+    consists of a nonterminal parent $p=\pi_j(q)\in K_j$ and an offset. The ancestor of a mark at
+    generation $i$ is given by $\alpha_{i,0}=\mathrm{id}$ and, for $n\ge1$,
+    \begin{tnmath}
+    \begin{equation} \diagram[gap=4]{ K_i & K_{i+1} & "$\cdots$" & K_{i+n} \\ {\pi_i} \wire (2,1), (1,1) \\ {\pi_{i+1}} \wire (3,1), (2,1) \\ {\pi_{i+n-1}} \wire (4,1), (3,1) \\ {\alpha_{i,n}} : bend=30, below \wire (4,1), (1,1) } \label{eq:area_law_repair_ancestor_map} \end{equation}
+    \end{tnmath}
     Each fresh identifier of $\mathcal D_{j+1}$ has a unique parent in $K_j$ (retained identifiers
     have none); the descendants of $p\in K_i$ are the marks and fresh identifiers with ancestor $p$.
     Set $\mathcal E_j=\bigcup_{i<j}\bigcup_{p\in K_i,\,d(S_p)<S_*}Q(v_p,S_p)$ for the union of earlier
@@ -319,15 +317,14 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
     $c+K_t$ lies in $v+K_{\pi(t)}$, inner cones lie in $v+[-d,d]^2$, outer cones avoid $v+(-d,d)^2$
     (with strict inclusions for open cones), and consecutive child wedges $t,t+1$ have equal or
     adjacent parent wedges (equal when one is inner and one is outer).
-    For $e=(1,0)$ and $e=(1,1)$ the squares $c+[-d/2,d/2]^2$ with their eight wedges, numbered by
-    $r$, are
+    For $e=(1,0)$ and $e=(1,1)$, with the wedges of $c+[-d/2,d/2]^2$ numbered by $r$, the inner ones shaded, the boundary of
+    $v+[-d,d]^2$ heavy and the two parent rays red,
     \begin{tnmath}
         \[ \graph[gap=.95]{ : face, orange \face (2,-2)..(4,4) \\ \child{(4,0)} \\ \child{(4,4)} \\ \wire (2,-2), (6,2) : gray \\ \wire (2,4), (6,4) : gray \\ \wire (4,-2.8), (4,4), (-.8,4) : heavy \\ \wire (0,0), (6.8,0) : red, heavy \\ \wire (0,0), (6.8,6.8) : red, heavy \\ : point \at p \for p={(0,0),(4,0),(4,4)} \\ v : note, left \on (0,0) \\
             0 : text \at (5.35,-.6) \\ 1 : text \at (5.35,.6) \\ 2 : text \at (4.6,1.35) \\ 3 : text \at (3.4,1.35) \\ 4 : text \at (2.65,.6) \\ 5 : text \at (2.65,-.6) \\ 6 : text \at (3.4,-1.35) \\ 7 : text \at (4.6,-1.35) \\
             7 : text \at (5.35,3.4) \\ 0 : text \at (5.35,4.6) \\ 1 : text \at (4.6,5.35) \\ 2 : text \at (3.4,5.35) \\ 3 : text \at (2.65,4.6) \\ 4 : text \at (2.65,3.4) \\ 5 : text \at (3.4,2.65) \\ 6 : text \at (4.6,2.65) \\ d : arrow, <->, below \on (0,-2.9)..(4,-2.9) } \]
     \end{tnmath}
-    The inner wedges are shaded, the heavy black line is the boundary of $v+[-d,d]^2$, and the
-    two parent rays are red.
+    
 \end{lemma}
 
 \begin{proof}

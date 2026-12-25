@@ -1,8 +1,7 @@
 \section{Separation on the translated quarter mesh}
 \label{sec:area_law_quarter_mesh}
 
-The numerical estimates used in the initial-star argument come from a
-common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
+Near a mark all marks lie on one translated lattice \cite[Section~11]{OpenAI2026AreaLaw}.
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 352--359.
 
@@ -86,10 +85,7 @@ common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    At least one coordinate of the integer vectors indexing $x$ and
-    $y$ differs. Its difference has absolute value at least one, so
-    the corresponding coordinate difference of $x$ and $y$ has
-    absolute value at least $q$.
+    The integer vectors of $x$ and $y$ differ by at least one in some coordinate.
 \end{proof}
 
 \begin{lemma}[Clearance from a nonincident allowed line]
@@ -107,11 +103,8 @@ common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_affine_mesh_point_separation}
-    If $u=v$, use the point-separation bound. Otherwise, the supporting
-    line has a constant coordinate, coordinate sum or coordinate
-    difference. Its value at a missing mesh point differs from the
-    line's value by a nonzero integer multiple of $q$. A coordinate
-    difference is bounded by the sup distance; a difference of sums
-    or differences is bounded by twice that distance. The result follows.
+    If $u=v$, use the point-separation bound. Otherwise $f=x_1$, $x_2$, $x_1+x_2$ or $x_1-x_2$ is constant on $L$, and
+    $f(x)$ differs from this value by a nonzero integer multiple of $q$, while
+    $|f(x)-f(y)|\le2\|x-y\|_\infty$.
 \end{proof}
 

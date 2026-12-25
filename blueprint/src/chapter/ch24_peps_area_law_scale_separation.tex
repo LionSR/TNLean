@@ -5,8 +5,7 @@ Retain the fixed exponents and scales of
 Definition~\ref{def:area_law_fine_belt_scales}. In particular,
 $\delta_0=2\cdot10^{-7}$, $\zeta=1-\delta_0/2$, $t_k=2^{\ell_k}$,
 $r_k=2^k$, and $s_k=2^{p_k}$. All indices below are nonnegative integers.
-The following statements give the uniform scale separation used in
-\cite[Section~11]{OpenAI2026AreaLaw}.
+The scales are uniformly separated (\cite[Section~11]{OpenAI2026AreaLaw}).
 
 \begin{lemma}[Explicit gaps between scale indices]
     \label{thm:area_law_scale_index_gaps}
@@ -40,8 +39,6 @@ The following statements give the uniform scale separation used in
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_scale_index_gaps}
-    Applying the increasing function $n\mapsto2^n$ to the two index
-    inequalities of Lemma~\ref{thm:area_law_scale_index_gaps} and using
-    $2^{a+b}=2^a2^b$ yields both bounds.
+    Take $2$ to the powers in Lemma~\ref{thm:area_law_scale_index_gaps}.
 \end{proof}
 

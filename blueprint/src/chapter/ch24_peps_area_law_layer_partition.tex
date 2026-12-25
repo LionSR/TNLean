@@ -4,9 +4,8 @@
 The nested neighborhoods $N_k$ define the half-open layers
 $D_k=N_{k+1}\setminus N_k$, which partition $\mathbb R^2\setminus N_{k_0}$
 before closures are taken; see \cite[Section~11]{OpenAI2026AreaLaw}.
-For one endpoint $z$ and $C_0=2$ the sets $N_{k_0}$ (red), $D_{k_0}$ (blue) and
-$D_{k_0+1}$ (violet) contain their outer left and lower sides (drawn) but not their outer right and upper sides (dashed),
-so each point $x$ of a side is in exactly one layer or in $N_{k_0}$:
+For one endpoint $z$ and $C_0=2$ the sets contain their outer left and lower sides (drawn), but not their outer right and
+upper sides (dashed), so each point $x$ of a side is in exactly one of them:
 \begin{tnmath}
     \[ \graph[gap=.5]{ : face, violet \face (-8,-8)..(12,12) \\ : face, blue \face (-4,-4)..(6,6) \\ : face, red \face (-2,-2)..(3,3) \\ \wire (-2*s,3*s), (-2*s,-2*s), (3*s,-2*s) : heavy \for s={1,2,4} \\ \wire (3*s,-2*s), (3*s,3*s), (-2*s,3*s) : dashes \for s={1,2,4} \\
         : point, size=.35 \at (.6,.4) \\ z : text \at (1.4,.4) \\ N_{k_0} : text \at (.5,2) \\ D_{k_0} : text \at (1,4.5) \\ D_{k_0+1} : text \at (1,9) \\ : point, red, size=.35 \at (6,-1) \\ x : text \at (5,-1) \\ "$x\in D_{k_0+1}$" : note, right \on (12,-1) } \]

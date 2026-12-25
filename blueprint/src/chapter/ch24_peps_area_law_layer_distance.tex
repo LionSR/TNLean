@@ -31,12 +31,9 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dyadic_closures}
-    Each coordinate of a closed cell lies in its closed interval of length
-    $2^k$. Indices differing by at most $C_0$ therefore give coordinate
-    distances at most $(C_0+1)2^k$. If two integer indices differ by more
-    than $C_0$, they differ by at least $C_0+1$; the corresponding closed
-    intervals are separated by at least $C_0 2^k$. Taking the maximum of
-    the two coordinate distances proves both bounds.
+    In each coordinate the cells are closed intervals of length $2^k$. If the indices differ by at most $C_0$, their points
+    are at distance at most $(C_0+1)2^k$; if they differ by at least $C_0+1$, at distance at least $C_02^k$. Take the
+    maximum over the two coordinates.
 \end{proof}
 
 % Source: geometry:layer-distance in Section 11.
@@ -59,10 +56,9 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
     \begin{align*}
         C_0 2^k & \le d_\infty(x,Z) \le 2(C_0+1)2^k.
     \end{align*}
-    This is the layer-distance estimate in
-    \cite[Section~11]{OpenAI2026AreaLaw}.
-    For $Z=\{z\}$ and $C_0=2$, with $z$ in the lower left quarter of its cell of side $2^{k+1}$, $N_k$ (red) has side $5\cdot2^k$ and $D_k$
-    (blue) reaches to the boundary of $N_{k+1}$, which has side $10\cdot2^k$:
+    (\cite[Section~11]{OpenAI2026AreaLaw}).
+    For $Z=\{z\}$ and $C_0=2$, with $z$ in the lower left quarter of its cell of side $2^{k+1}$, $N_k$ has side
+    $5\cdot2^k$ and $N_{k+1}$ side $10\cdot2^k$:
     \begin{tnmath}
         \[ \graph[gap=.8]{ : face, blue \face (-4,-4)..(6,6) \\ : face, red \face (-2,-2)..(3,3) \\ \wire (0,0)..(1,1) \\ \wire (0,0)..(2,2) : gray \\ : point, size=.4 \at (.6,.4) \\ z : note, below \on (.6,.2) \\ N_k : text \at (-1,2.2) \\ D_k : text \at (-3,5) \\
             2\cdot2^k : span, above, pad=0 \on (1,6)..(3,6) \\ 6\cdot2^k : span, below, pad=0 \on (0,-4)..(6,-4) } \]
@@ -98,9 +94,8 @@ in the sup metric, so $d_\infty(x,y)=\max\{|x_1-y_1|,|x_2-y_2|\}$.
     \begin{align*}
         \frac{C_0-1}{2}2^h & \le d_\infty(x,y).
     \end{align*}
-    This is the nonadjacent-layer estimate in
-    \cite[Section~11]{OpenAI2026AreaLaw}.
-    In the same example $D_{k+1}$ (violet) separates $D_k$ (blue) from $D_{k+2}$ (gray). The least distance is
+    (\cite[Section~11]{OpenAI2026AreaLaw}).
+    In the same example the least distance between $D_k$ and $D_{k+2}$ is
     $4\cdot2^k=2^{k+2}\ge\frac{C_0-1}2\,2^{k+2}$:
     \begin{tnmath}
         \[ \graph[gap=.5]{ : face, gray, pale \face (-11,-11)..(15,15) \\ : face, violet \face (-8,-8)..(12,12) \\ : face, blue \face (-4,-4)..(6,6) \\ : face, red \face (-2,-2)..(3,3) \\ N_k : text \at (.5,.5) \\ D_k : text \at (1,4.5) \\ D_{k+1} : text \at (1,9) \\ D_{k+2} : text \at (1,13.5) \\ 4\cdot2^k : span, above, pad=.6 \on (-8,-4)..(-4,-4) } \]

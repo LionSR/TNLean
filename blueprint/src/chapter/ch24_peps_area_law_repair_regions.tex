@@ -6,9 +6,9 @@
     \tndefine{\new}[3]{ : face, #1 \face (0,0), #2, #3 }
 \end{tntensors}
 
-The replacement construction of \cite[Section~11]{OpenAI2026AreaLaw}
-uses the eight triangles of a square divided at its side midpoints.
-We retain the removal half-side $d(S)$ and square $Q(v,S)$ of
+The replacements of \cite[Section~11]{OpenAI2026AreaLaw} are unions of
+the eight triangles of a square divided at its side midpoints.
+Keep the removal half-side $d(S)$ and square $Q(v,S)$ of
 Definition~\ref{def:area_law_repair_square}. Distances in the plane are
 maximum-norm distances, and colors are represented by $0$ and $1$.
 
@@ -38,10 +38,8 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
             & \lambda_\sigma(H)                & =\lambda_\sigma(s),
             & \lambda_\sigma^{\mathrm{new}}(H) & =1-\lambda_\sigma(H).
     \end{align*}
-    In the example below the exterior color of each segment is written outside
-    the square, and there are four runs. Color $0$ is drawn blue and color $1$
-    orange; inside the square the regions $T_{H_1},\dots,T_{H_4}$, with heavy boundaries, have
-    their new colors.
+    For the exterior colors written outside the square, $0$ blue and $1$ orange, there are four runs, drawn in their new
+    colors:
     \begin{tnmath}
         \[ \graph[gap=2.4]{ \old{blue}{(1,0)}{(1,1)} \\ \old{blue}{(1,1)}{(0,1)} \\ \old{orange}{(0,1)}{(-1,1)} \\ \old{orange}{(-1,1)}{(-1,0)} \\ \old{orange}{(-1,0)}{(-1,-1)} \\ \old{blue}{(-1,-1)}{(0,-1)} \\ \old{orange}{(0,-1)}{(1,-1)} \\ \old{blue}{(1,-1)}{(1,0)} \\
             \new{orange}{(1,0)}{(1,1)} \\ \new{orange}{(1,1)}{(0,1)} \\ \new{blue}{(0,1)}{(-1,1)} \\ \new{blue}{(-1,1)}{(-1,0)} \\ \new{blue}{(-1,0)}{(-1,-1)} \\ \new{orange}{(-1,-1)}{(0,-1)} \\ \new{blue}{(0,-1)}{(1,-1)} \\ \new{orange}{(1,-1)}{(1,0)} \\
