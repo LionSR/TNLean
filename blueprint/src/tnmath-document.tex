@@ -2,7 +2,9 @@
 % every  tntensors , with a page for each  tnmath .  LuaLaTeX sets them, draws the tensor networks and
 % checks the steps of the proofs.
 \documentclass{article}
-\usepackage{amssymb,amsthm,mathtools}
+\usepackage{amssymb,amsthm,dsfont,mathtools}
+\let\letters\mathbb                         % which has no 1
+\renewcommand\mathbb[1]{\ifx1#1\mathds1\else\letters{#1}\fi}
 \newcounter{chapter}% for macros/common
 \input{macros/common}
 \usepackage{tenkz2}
