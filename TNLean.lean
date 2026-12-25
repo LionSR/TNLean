@@ -267,6 +267,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthL
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ClusterApproximationCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPOSegments
@@ -323,6 +324,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRe
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SoftTruncationEnergyCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SoftTruncationGap
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
@@ -442,6 +444,7 @@ public import TNLean.MPS.CanonicalForm.Periodic.Blocking.SectorPhaseWord
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicIdempotents
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
@@ -467,6 +470,7 @@ public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatch
 public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
 public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchPropagation
 public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+public import TNLean.MPS.CanonicalForm.Periodic.PeripheralMultiplicity
 public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 public import TNLean.MPS.CanonicalForm.PhysicalReindex
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
@@ -848,6 +852,7 @@ public import TNLean.MPS.Examples.Spin.SpinOne
 public import TNLean.MPS.Examples.Spin.SpinOperator
 public import TNLean.MPS.Examples.StringOrderScalarPhase
 public import TNLean.MPS.Examples.SymmetricQubitCutRank
+public import TNLean.MPS.Examples.TunableCorrelation
 public import TNLean.MPS.Examples.WeakHopf
 public import TNLean.MPS.Examples.WeakHopf.BellPairWeakHopf
 public import TNLean.MPS.Examples.WeakHopf.FiniteSetWeakHopf

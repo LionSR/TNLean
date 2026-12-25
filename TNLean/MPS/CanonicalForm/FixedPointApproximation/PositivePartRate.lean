@@ -18,6 +18,8 @@ import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import TNLean.Algebra.PowerConvergence
+import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Rate of convergence of the positive part
@@ -105,6 +107,31 @@ theorem exp_neg_div_correlationLength_le_one {γ : ℝ} (hγ0 : 0 ≤ γ) {lam�
     (hl : ‖lam₂‖ ≤ 1) : Real.exp (-γ / correlationLength lam₂) ≤ 1 := by
   rw [neg_div_correlationLength, Real.exp_le_one_iff]
   exact mul_nonpos_of_nonneg_of_nonpos hγ0 (Real.log_nonpos (norm_nonneg _) hl)
+
+/-- **Blocking divides the correlation length.** `ξ(λ₂ᴸ) = ξ(λ₂)/L`; with
+`norm_le_of_hasEigenvalue_mapLM_block`, blocking `L` sites divides the correlation length by `L`.
+
+arXiv:2307.01696, paragraph "The tree-RG circuit" (line 772): blocking two neighbouring sites
+"halves the correlation length". -/
+theorem correlationLength_pow (lam₂ : ℂ) (L : ℕ) :
+    correlationLength (lam₂ ^ L) = correlationLength lam₂ / L := by
+  simp only [correlationLength, norm_pow, Real.log_pow]
+  rw [div_div, mul_comm]
+
+/-- If `λ₂` bounds the moduli of the eigenvalues of `E_A` other than `1`, then `λ₂ᴸ` bounds
+those of the transfer map `E_Aᴸ` of the tensor blocked over `L ≥ 1` sites. -/
+theorem norm_le_of_hasEigenvalue_mapLM_block (A : MPSTensor d D) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    {L : ℕ} (hL : 0 < L) (μ : ℂ)
+    (hμ : Module.End.HasEigenvalue (Kraus.mapLM (Kraus.block A L)) μ) (hμ1 : μ ≠ 1) :
+    ‖μ‖ ≤ ‖lam₂ ^ L‖ := by
+  rw [Kraus.transferMap_block, Module.End.hasEigenvalue_iff_mem_spectrum,
+    spectrum.map_pow_of_pos _ hL] at hμ
+  obtain ⟨w, hw, rfl⟩ := hμ
+  have hw1 : w ≠ 1 := by rintro rfl; exact hμ1 (one_pow L)
+  rw [norm_pow, norm_pow]
+  exact pow_le_pow_left₀ (norm_nonneg w)
+    (hlam w (Module.End.hasEigenvalue_iff_mem_spectrum.mpr hw) hw1) L
 
 /-- For `0 < γ < 1`, the rate `e^{-γ/ξ} = |λ₂|^γ` strictly exceeds every `a < 1` with
 `a ≤ |λ₂|`. This is where `γ < 1` enters: `|λ₂|^γ > |λ₂|` for `|λ₂| < 1`. -/

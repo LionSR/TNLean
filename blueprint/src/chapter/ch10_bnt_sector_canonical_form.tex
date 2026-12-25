@@ -642,21 +642,22 @@ sectors gives the canonical form of Definition~\ref{def:sector_bnt_cf}.
     gauge equivalence.
 \end{proof}
 
-\begin{lemma}[Positive-length MPVs under coisometric reconstruction]%
+\begin{lemma}[Positive-length MPVs under reconstruction]%
     \label{thm:coisometry_reconstruction_same_mpv_pos}
-    \lean{MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction}
+    \lean{MPSTensor.sameMPV₂Pos_of_reconstruction,
+        MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction}
     \leanok
     \uses{def:same_mpv2_pos}
     Let $A$ and $B$ be MPS tensors, possibly with different bond dimensions.
-    Suppose that $U$ satisfies $UU^\dagger=\Id$ and
-    $A^i=U^\dagger B^iU$ for every physical index $i$. Then $A$ and $B$
-    generate the same matrix product vectors at every positive length.
+    Suppose that $UV=\Id$ and $A^i=VB^iU$ for every physical index $i$. Then
+    $A$ and $B$ generate the same matrix product vectors at every positive
+    length. This includes the case $V=U^\dagger$ of a coisometry $U$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpv}
     Multiplying the reconstruction identities around a positive-length cycle,
-    each adjacent pair $UU^\dagger$ cancels, and cyclicity of the trace removes
+    each adjacent pair $UV$ cancels, and cyclicity of the trace removes
     the remaining outer factors.
 \end{proof}
 

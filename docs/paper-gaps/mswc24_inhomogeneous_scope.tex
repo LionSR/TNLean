@@ -50,8 +50,11 @@ The lower bound in (\ref{eq:mswc24_inhomogeneous_block_lengths}) is part of
 the source's construction. Its circuit holds the legs $R_i$ and $L_{i+1}$, of
 dimension $D$ each, on disjoint sites of the blocks, with the central sites in
 $\ket0$ (eq.~(10) and the paragraph ``Preparing the approximate state''), so a
-block contains two registers of $\lceil\log_dD\rceil$ sites. This differs by
-at most one site from the source's requirement $d^q\ge D^2$.
+block contains two registers of $\lceil\log_dD\rceil$ sites. The threshold thus
+agrees with the source's own circuit. It is narrower than the range of the
+footnote to the polar decomposition (line 486), which asks only $d^q\ge D^2$,
+exactly when a block has length $2\lceil\log_dD\rceil-1$: the two conditions
+differ by at most one site.
 
 \section{Partial isometries}
 Without injectivity the isometric factor $V_k$ of the polar decomposition

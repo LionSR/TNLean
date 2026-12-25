@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import Mathlib.Combinatorics.SimpleGraph.Init
@@ -160,8 +161,10 @@ theorem IsPeriodic.exists_cyclic_primitive_sector_resolution
     primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA B hData j
   have hOne (j : Fin m) : IsPeriodic 1 (B j) :=
     (IsPeriodic.one_iff_primitive (B j)).2 ⟨(hPrim j).2, hTP j, (hPrim j).1⟩
-  have hDistinct : BlocksNotGaugePhaseEquiv B := fun j k hjk e =>
-    sectorBlocks_not_gaugePhaseEquiv_of_ne A hA h hLetter hiso hV hEmbed hjk e
+  have hDistinct : BlocksNotGaugePhaseEquiv B :=
+    hA.isSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block hA.period_pos
+      (Nat.gcd_self m).symm (fun j => by
+        rw [Nat.div_self hA.period_pos]; exact (hOne j).isSpectrallyPeriodic) hData.sameMPV
   obtain ⟨hproj, hsum, hcycle', hComm, -⟩ := h
   have hShift : ∀ j i, P (j + 1) * A i = A i * P j :=
     offDiag_shift_of_adjoint_cyclic_shift A hA.leftCanonical hproj hcycle'
