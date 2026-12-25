@@ -189,6 +189,41 @@ the labelled torus and brick-wall multigraphs
     If the fixed point is unique, $O\rho O^\dagger=c\rho$, and comparing traces gives $c=1$.
 \end{proof}
 
+\begin{theorem}[Fixed points of the group-isometric tensor]
+    \label{thm:peps_group_isometric_fixed_points}
+    \lean{TNLean.PEPS.groupIsometricTensor,
+        TNLean.PEPS.rowTransferOperator_groupIsometricTensor,
+        TNLean.PEPS.linearIndependent_piKronecker_of_trace_eq_zero,
+        TNLean.PEPS.isRowTransferFixedPoint_groupIsometricTensor_iff,
+        TNLean.PEPS.finrank_fixedPoints_rowTransferOperator_groupIsometricTensor,
+        TNLean.PEPS.piKronecker_mul_mul_conjTranspose}
+    \leanok
+    \uses{def:peps_transfer_fixed_point}
+    Let $G$ be a finite group and $U$ a unitary representation on $\C^D$, $D\ge1$, with $\tr U_g=0$ for
+    $g\ne1$. Let the square-lattice tensor be $\sqrt{|G|}/D$ times the projection of the four
+    virtual legs onto the invariants of $U\otimes\bar U\otimes U\otimes\bar U$. Its transfer
+    operator on a ring of $N\ge1$ sites is
+    \begin{align}
+        \mathbb E(\rho) & =\sum_{g\in G}D^{-N}\tr\bigl(U_g^{\otimes N\,\dagger}\rho\bigr)\,U_g^{\otimes N}.
+        \notag
+    \end{align}
+    Its fixed points are the linear combinations of the operators $U_g^{\otimes N}$, and they form a
+    space of dimension $|G|$. The operator
+    $U_a^{\otimes N}U_h^{\otimes N}U_b^{\otimes N\,\dagger}=U_{ahb^{-1}}^{\otimes N}$ is a fixed point
+    for each of the $|G|^2$ pairs $(a,b)$, but these are only $|G|$ operators
+    \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Summing over the physical index gives the local transfer matrix
+    $\sum_gD^{-1}(U_g)_{uu'}\overline{(U_g)_{bb'}}\,Q_g$, where $Q_g$ is the projection onto the vector
+    $D^{-1/2}U_g$ of the doubled horizontal bond. Since $\tr U_g^\dagger U_h=D\,\delta_{gh}$, these are
+    orthogonal projections of rank one. In the product around the ring only the terms with the
+    same $g$ at every site remain, which gives the formula. The operators $U_g^{\otimes N}$ are
+    orthogonal with $\tr U_g^{\otimes N\,\dagger}U_h^{\otimes N}=D^N\delta_{gh}$, so $\mathbb E$ fixes each of
+    them, and they are linearly independent.
+\end{proof}
+
 \section{The GHZ state}%
 \label{sec:peps_ghz}
 
