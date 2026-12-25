@@ -768,6 +768,38 @@ chain the two end spins remain as boundary data.
     (\ref{eq:aklt_so3_sign_mul}).
 \end{proof}
 
+\begin{corollary}[The phase of the AKLT state under $\mathrm{SO}(3)$ and under $\mathrm{SU}(2)$]%
+    \label{cor:aklt_rotation_phases}
+    \lean{MPSTensor.aklt_not_isSameSymmetricGappedPhase_productTensor_of_SO3,
+        MPSTensor.aklt_isSameSymmetricGappedPhase_productTensor_of_SU2,
+        MPSTensor.akltCartesian_isNormal,
+        MPSTensor.so3Unitary, MPSTensor.spinOneSU2}
+    \leanok
+    \uses{def:spt_symmetric_gapped_phase,def:aklt_cartesian}
+    Let the rotation group act by spin $1$ on the AKLT chain, and by a unitary
+    representation on the sites of another chain. Let $v$ be a nonzero vector of a site
+    of that chain.
+    \begin{enumerate}
+        \item If $\mathrm{SO}(3)$ multiplies $v$ by a character of modulus one, then the
+              AKLT state is not in the same symmetric gapped phase as the product state
+              of $v$.
+        \item If only $\mathrm{SU}(2)$ is imposed and it leaves $v$ invariant, then the two
+              states are in the same symmetric gapped phase.
+    \end{enumerate}
+    \cite[Section~IV.D]{Schuch2011Phases}
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{cor:spt_not_product_phase,thm:spt_gapped_phase_classification,lem:aklt_virtual_so3_intertwines,thm:aklt_so3_symmetric}
+    The bonds carry spin $1/2$. The rotations by $\pi$ about two orthogonal axes commute
+    in $\mathrm{SO}(3)$, and their actions $i\sigma_x$, $i\sigma_z$ on a bond
+    anticommute. If the factor system were a coboundary, a multiple of the action would
+    be a representation, and the two matrices would commute. So the class is nontrivial
+    and Corollary~\ref{cor:spt_not_product_phase} applies. For $\mathrm{SU}(2)$ the bond
+    action is a representation, both classes are trivial, and
+    Theorem~\ref{thm:spt_gapped_phase_classification} applies.
+\end{proof}
+
 \begin{theorem}[Half-integer spins are projective representations of $\mathrm{SO}(3)$]%
     \label{thm:so3_projective_spin}
     \lean{SpinCover.spinRep,
