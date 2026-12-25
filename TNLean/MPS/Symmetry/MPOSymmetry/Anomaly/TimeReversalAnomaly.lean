@@ -9,6 +9,7 @@ public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
+import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
 import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.Tactic.MatrixReciprocalSmul
@@ -86,15 +87,6 @@ private theorem evalWord_append_singleton (K : MPTensor α (Fin D)) (u : List α
     Kraus.evalWord K (u ++ [a]) = Kraus.evalWord K u * K a := by
   rw [Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
 
-/-- Word evaluation commutes with entrywise complex conjugation of the letters. -/
-private theorem evalWord_map_starRingEnd (K : MPTensor α (Fin D)) (w : List α) :
-    Kraus.evalWord (fun i ↦ (K i).map (starRingEnd ℂ)) w =
-      (Kraus.evalWord K w).map (starRingEnd ℂ) := by
-  induction w with
-  | nil => simp
-  | cons i w ih =>
-      rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih, Matrix.map_mul]
-
 section IsReduction
 
 open MPTensor.IsReduction
@@ -130,8 +122,8 @@ theorem _root_.MPTensor.IsReduction.map_starRingEnd (h : IsReduction B A V W) :
       (V.map (starRingEnd ℂ)) (W.map (starRingEnd ℂ)) := by
   refine ⟨by rw [← Matrix.map_mul, h.mul_eq_one, Matrix.map_one _ (map_zero _) (map_one _)],
     fun w ↦ ?_⟩
-  rw [evalWord_map_starRingEnd, evalWord_map_starRingEnd, ← Matrix.map_mul, ← Matrix.map_mul,
-    h.evalWord]
+  change _ * Kraus.evalWord (mapStar B) w * _ = Kraus.evalWord (mapStar A) w
+  rw [evalWord_mapStar, evalWord_mapStar, ← Matrix.map_mul, ← Matrix.map_mul, h.evalWord]
 
 /-- A reduction with target letters `A' = Q A Q⁻¹` gives a reduction onto `A`. -/
 theorem _root_.MPTensor.IsReduction.target_gauge {A' : MPTensor α (Fin D')} {V : Matrix (Fin D')
@@ -188,7 +180,9 @@ theorem _root_.MPTensor.IsDressedProportional.map_starRingEnd (h : IsDressedProp
       (Y.map (starRingEnd ℂ)) (starRingEnd ℂ z) := by
   obtain ⟨N, h⟩ := h
   refine ⟨N, fun w hw ↦ ?_⟩
-  rw [evalWord_map_starRingEnd, ← Matrix.map_mul, ← Matrix.map_mul, h w hw]
+  change X.map _ * Kraus.evalWord (mapStar B) w =
+    starRingEnd ℂ z • (Y.map _ * Kraus.evalWord (mapStar B) w)
+  rw [evalWord_mapStar, ← Matrix.map_mul, ← Matrix.map_mul, h w hw]
   ext p q
   simp only [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul]
 

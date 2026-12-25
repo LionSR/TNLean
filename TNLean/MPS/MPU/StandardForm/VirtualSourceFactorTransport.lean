@@ -24,10 +24,9 @@ are identified by the rank invariance of the two cuts. These identities prepare
 the normalized comparison with the source factors selected for the transformed
 tensor. No relation between the recorded fixed points is used.
 
-It also contains the following results.
-
-* `MPOTensor.IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges`: selected source
-  factors under a virtual unitary gauge.
+The main result is `MPOTensor.exists_source_factor_unitary_gauges_of_virtualSandwich`: any two
+normalized source factorizations with unitary gates, of a tensor and of its virtual conjugate,
+differ by unitaries on the two rank spaces.
 
 ## References
 
@@ -327,64 +326,30 @@ theorem transported_source_factor_premises_at_selected_ranks
   exact ⟨hp.1.symm, hp.2.1.symm, hp.2.2.1, hp.2.2.2.1,
     hp.2.2.2.2, hu'⟩
 
-end MPOTensor
+/-- Source factors of a tensor and of its unitary virtual conjugate differ, after transport, by
+unitary changes of the two rank coordinates, for any source factors whose gates $u$ are unitary.
+There is no positive rescaling, because the left factors of both second cuts are isometries, and
+the weights of the two tensors are independent.
 
-end VirtualSourceFactorTransport
-
-section SelectedSourceFactorVirtualGauge
-
-/-!
-## Selected source factors under a virtual unitary gauge
-
-The selected source factorizations of two simple canonical-form-II tensors
-are compared after one tensor is conjugated on its virtual leg. The two
-recorded fixed points remain independent.
-
-### References
-
-* CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 624–648).
-* FBC25, arXiv:2502.20257, Lemma `lem:deco` (lines 1052–1066).
--/
-
-namespace MPOTensor
-
-end MPOTensor
-
-namespace MPOTensor
-
-/-- The source factors selected for a unitary virtual conjugate differ from
-the transported source factors by unitary changes of the two source-rank
-coordinates. There is no positive rescaling because both second-cut left
-factors are isometries.
-
-This is the forward source-factor comparison associated with CPSV17,
-arXiv:1703.09188, Theorem `FundamentalMPU` (lines 624–648), using the
-raw cut transport of Proposition IV.5 (lines 786–812) and the normalized form
-of FBC25, arXiv:2502.20257, Lemma `lem:deco` (lines 1052–1066). The recorded weights
-of the two tensors remain independent. In the source diagrams
-`II_RelationStandard1.png` and `II_RelationStandard2.png`, the gauges are
-oriented as $x=W_2^\dagger$ and $y=W_1^\dagger$. This orientation is a
-consequence of the factor identities above, obtained by substituting them into
-the source-gate contraction and using $z^\dagger z=I_D$; it is not asserted by
-this theorem. -/
-theorem IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges
-    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
-    (hU : IsMPUCanonicalFormII U) (hSimpleU : IsMPUSimple U)
+This is the comparison of source factors in the forward direction of arXiv:1703.09188, Theorem
+`FundamentalMPU`, lines 624--648, with the raw cut transport of Proposition IV.5, lines 786--812,
+and the normalized form of arXiv:2502.20257, Lemma `lem:deco`, lines 1052--1066. In the source
+diagrams `II_RelationStandard1.png` and `II_RelationStandard2.png` the gauges are
+$x=W_2^\dagger$ and $y=W_1^\dagger$. -/
+theorem exists_source_factor_unitary_gauges_of_virtualSandwich
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
     (z : Matrix.unitaryGroup (Fin D) ℂ)
-    (hV : IsMPUCanonicalFormII
-      (virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-        (star (z : Matrix (Fin D) (Fin D) ℂ))))
-    (hSimpleV : IsMPUSimple
-      (virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
-        (star (z : Matrix (Fin D) (Fin D) ℂ)))) :
+    {ρ ρ' : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
+    (T : SourceFactors (virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
+      (star (z : Matrix (Fin D) (Fin D) ℂ))) ρ')
+    (huS : (SourceFactors.sourceU U S).IsUnitaryBetween)
+    (huT : (SourceFactors.sourceU _ T).IsUnitaryBetween) :
     let V := virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
       (star (z : Matrix (Fin D) (Fin D) ℂ))
     let er : Fin r[U] ≃ Fin r[V] :=
       (finCongr (source_rank_virtual_unitary_sandwich U z).1).symm
     let el : Fin ℓ[U] ≃ Fin ℓ[V] :=
       (finCongr (source_rank_virtual_unitary_sandwich U z).2).symm
-    let S := sourceFactors U hU.ρ hU.ρ_posDef
-    let T := sourceFactors V hV.ρ hV.ρ_posDef
     let X₁ := Matrix.reindex (Equiv.refl _) er
       (((1 : Matrix α α ℂ) ⊗ₖ
         (star (z : Matrix (Fin D) (Fin D) ℂ)).transpose) * S.X₁)
@@ -409,8 +374,6 @@ theorem IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges
     (finCongr (source_rank_virtual_unitary_sandwich U z).1).symm
   let el : Fin ℓ[U] ≃ Fin ℓ[V] :=
     (finCongr (source_rank_virtual_unitary_sandwich U z).2).symm
-  let S := sourceFactors U hU.ρ hU.ρ_posDef
-  let T := sourceFactors V hV.ρ hV.ρ_posDef
   let R₁ := ((z : Matrix (Fin D) (Fin D) ℂ).transpose ⊗ₖ
       (1 : Matrix α α ℂ))
   let R₂ := ((1 : Matrix α α ℂ) ⊗ₖ
@@ -425,22 +388,19 @@ theorem IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges
         (1 : Matrix α α ℂ)) * S.X₂)
   let Y₂ := Matrix.reindex el (Equiv.refl _) (S.Y₂ * R₂)
   let Z₂ := Matrix.reindex (Equiv.refl _) el (R₂ᴴ * S.Z₂)
-  have huU := hU.sourceFactors_sourceU_isUnitaryBetween hSimpleU (sourceFactors _ hU.ρ hU.ρ_posDef)
-  have huV := hV.sourceFactors_sourceU_isUnitaryBetween hSimpleV (sourceFactors _ hV.ρ hV.ρ_posDef)
-  have hp := transported_source_factor_premises_at_selected_ranks U z S huU
-  have hleft₁ : (T.X₁ᴴ * sourceWeight (α := α) hV.ρ) * T.X₁ = 1 :=
+  have hp := transported_source_factor_premises_at_selected_ranks U z S huS
+  have hleft₁ : (T.X₁ᴴ * sourceWeight (α := α) ρ') * T.X₁ = 1 :=
     T.X₁_weighted_isometry
   have hleft₂ : T.X₂ᴴ * T.X₂ = 1 := T.X₂_isometry
-  have hresult := exists_unitary_source_gauges_of_isometric_second_factors
+  exact exists_unitary_source_gauges_of_isometric_second_factors
     (U := V) (X₁ := X₁) (Xt₁ := T.X₁) (Y₁ := Y₁) (Yt₁ := T.Y₁)
     (X₂ := X₂) (Xt₂ := T.X₂) (Y₂ := Y₂) (Yt₂ := T.Y₂)
-    (Lt₁ := T.X₁ᴴ * sourceWeight (α := α) hV.ρ) (R₁ := Z₁)
+    (Lt₁ := T.X₁ᴴ * sourceWeight (α := α) ρ') (R₁ := Z₁)
     (Lt₂ := T.X₂ᴴ) (R₂ := Z₂)
     hp.1.symm T.sourceCutM₁_eq.symm hp.2.1.symm T.sourceCutM₂_eq.symm
-    hleft₁ hp.2.2.1 hleft₂ hp.2.2.2.1 hp.2.2.2.2.2 huV
+    hleft₁ hp.2.2.1 hleft₂ hp.2.2.2.1 hp.2.2.2.2.2 huT
     hp.2.2.2.2.1 T.X₂_isometry
-  exact hresult
 
 end MPOTensor
 
-end SelectedSourceFactorVirtualGauge
+end VirtualSourceFactorTransport

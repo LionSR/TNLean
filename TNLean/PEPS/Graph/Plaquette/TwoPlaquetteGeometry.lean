@@ -152,6 +152,7 @@ theorem twoPlaquetteTorusVertex_injective :
   exact (by decide : Function.Injective (fun k => (twoPlaquetteX k, twoPlaquetteY k)))
     (Prod.ext hx' hy')
 
+omit [NeZero width] [NeZero height] in
 /-- The fixed coordinate placement preserves and reflects native torus adjacency. Source: SCP10,
 lines 2271–2305. -/
 theorem twoPlaquetteTorusVertex_adj_iff (i j : Fin 6) :

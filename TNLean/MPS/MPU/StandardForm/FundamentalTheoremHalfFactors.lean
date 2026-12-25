@@ -191,7 +191,10 @@ theorem IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq
   subst hdim
   obtain ⟨z, rfl⟩ := hU.eq_virtualSandwich_of_mpo_eq hV hEq
   obtain ⟨W₁, W₂, hX₁, hY₁, hX₂, hY₂⟩ :=
-    hU.exists_selected_source_factor_unitary_gauges_sourceFactorsOf hSU z hV hSV S₁ S₂ T₁ T₂
+    exists_source_factor_unitary_gauges_of_virtualSandwich U z
+      (sourceFactorsOf S₁ S₂ hU.ρ hU.ρ_posDef) (sourceFactorsOf T₁ T₂ hV.ρ hV.ρ_posDef)
+      (hU.sourceFactors_sourceU_isUnitaryBetween hSU _)
+      (hV.sourceFactors_sourceU_isUnitaryBetween hSV _)
   refine ⟨rfl, z, (finCongr (source_rank_virtual_unitary_sandwich U z).1).symm,
     (finCongr (source_rank_virtual_unitary_sandwich U z).2).symm, star W₂, star W₁, ?_, ?_, ?_⟩
   · simpa only [Unitary.coe_star] using

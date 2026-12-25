@@ -31,6 +31,7 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (7 < width)] [Fact (6 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
+omit [NeZero width] [NeZero height] in
 private theorem target_eq (v : X) (i : Fin 12) :
     torusVacantPlaquetteMoveTarget (sweptPhysicalBRouteDirection i)
       (torusSweptPhysicalBRouteVertex v i.castSucc) =

@@ -40,6 +40,7 @@ Source: SCP10, correlated charge pair and crossing, lines 2505–2581. -/
 def torusChargeFluxPartnerEdge (v : X) : Edge Γₜ :=
   ManyBody.Edge.ofAdj (torusGraph_adj_right (v.1+1) v.2)
 
+omit [NeZero width] [NeZero height] in
 private theorem lowerRow_not_mem (v : X) (x : ZMod width) :
     (x,v.2) ∉ torusChargeFluxCrossingRegion v := by
   intro h

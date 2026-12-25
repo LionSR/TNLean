@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTree
 public import TNLean.MPS.Preparation.Tree.SupportedPolarTree
 import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Representation.TensorPower.SplitCopies
 
 /-!
 # Register implementation of coherent binary isometries
@@ -69,14 +70,6 @@ section State
 
 variable {d s χ h n : ℕ} {w : ℕ → ℕ}
 
-private theorem append_inj {u v u' v' : Cfg d s} (he : Fin.append u v = Fin.append u' v') :
-    u = u' ∧ v = v' := by
-  refine ⟨funext fun i => ?_, funext fun i => ?_⟩
-  · have := congrFun he (Fin.castAdd s i)
-    rwa [Fin.append_left, Fin.append_left] at this
-  · have := congrFun he (Fin.natAdd s i)
-    rwa [Fin.append_right, Fin.append_right] at this
-
 private theorem append_apply_lt (u v : Cfg d s) (t : Fin (s + s)) (ht : t.val < s) :
     Fin.append u v t = u ⟨t.val, ht⟩ :=
   Fin.append_left u v ⟨t.val, ht⟩
@@ -108,8 +101,8 @@ theorem treeInput_injective {ι₀ : Fin χ → Cfg d (s + s)} {enc : Fin χ →
   unfold treeInput at he
   split_ifs at he
   · exact hι₀ he
-  · exact henc (append_inj he).1
-  · exact henc (append_inj he).2
+  · exact henc (TensorPower.append_eq_append_iff.mp he).1
+  · exact henc (TensorPower.append_eq_append_iff.mp he).2
 
 variable (hT : IsTreeLayout h s n w)
 

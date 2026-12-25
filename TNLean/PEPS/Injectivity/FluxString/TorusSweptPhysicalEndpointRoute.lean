@@ -69,6 +69,7 @@ theorem torusSweptPhysicalBRoute_start (v : X) :
     torusSweptPatchCoordinate, translate_apply]
   constructor <;> ring
 
+omit [NeZero width] [NeZero height] in
 /-- The route finishes immediately left of the actual B2 plaquette base. -/
 theorem torusSweptPhysicalBRoute_end (v : X) :
     torusSweptPhysicalBRouteVertex v 12 = (v.1, v.2 - 2) := by
@@ -94,6 +95,7 @@ theorem card_sweptPhysicalRouteFootprintCoordinates :
 def torusSweptPhysicalRouteCoordinate (v : X) (p : Fin 7 × Fin 6) : X :=
   translate (v.1 - 1) (v.2 - 2) ((p.1.val : ZMod width), (p.2.val : ZMod height))
 
+omit [NeZero width] [NeZero height] in
 /-- Every physical coordinate in the route envelope is distinct on the torus,
 including when the translated envelope crosses either periodic seam. -/
 theorem torusSweptPhysicalRouteCoordinate_injective (v : X) :
@@ -121,6 +123,7 @@ theorem torusSweptPhysicalRouteFootprint_card (v : X) :
     (torusSweptPhysicalRouteCoordinate_injective v)]
   exact card_sweptPhysicalRouteFootprintCoordinates
 
+omit [NeZero width] [NeZero height] in
 /-- Every corner of every route plaquette belongs to the native movement
 footprint; therefore each adjacent-plaquette elementary move is supported there. -/
 theorem torusSweptPhysicalBRoute_corner_mem_footprint

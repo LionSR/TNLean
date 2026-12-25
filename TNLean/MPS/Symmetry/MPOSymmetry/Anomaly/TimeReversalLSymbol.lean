@@ -11,6 +11,8 @@ public import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
 public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.ActionTensorReduction
 import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
+import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
 import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
@@ -101,32 +103,6 @@ namespace MPSTensor
 
 variable {d D D' D₁ D₂ m : ℕ}
 
-private theorem evalWord_map_starRingEnd (A : MPSTensor d D) (w : List (Fin d)) :
-    Kraus.evalWord (fun i ↦ (A i).map (starRingEnd ℂ)) w =
-      (Kraus.evalWord A w).map (starRingEnd ℂ) := by
-  induction w with
-  | nil => simp
-  | cons i w ih =>
-      rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih, Matrix.map_mul]
-
-private theorem evalWord_recombine (v : Matrix (Fin d) (Fin d) ℂ) (B : MPSTensor d D) {N : ℕ}
-    (σ : Fin N → Fin d) :
-    Kraus.evalWord (fun i ↦ ∑ j, v i j • B j) (List.ofFn σ) =
-      ∑ τ : Fin N → Fin d, (∏ k : Fin N, v (σ k) (τ k)) • Kraus.evalWord B (List.ofFn τ) := by
-  induction N with
-  | zero =>
-      simp
-  | succ n ih =>
-      simp only [List.ofFn_succ, Kraus.evalWord_cons]
-      have ih_step := ih (σ ∘ Fin.succ)
-      simp only [Function.comp_def] at ih_step
-      rw [ih_step, Matrix.sum_mul]
-      simp_rw [Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-      symm
-      rw [← (Fin.consEquiv (fun _ : Fin (n + 1) ↦ Fin d)).sum_comp, Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun τ' _ ↦ ?_
-      simp [Fin.prod_univ_succ]
-
 /-- **The time-reversed matrix product state tensor.** For the antiunitary `𝒯 = v^{⊗N} K`, the
 tensor with letters `(𝒯A)^i = ∑_j v_{ij} (A^j)^*`, which generates `𝒯 |V_N(A)⟩`
 (`MPSTensor.mpv_timeReversal`). Source: arXiv:2203.12563, line 867. -/
@@ -138,7 +114,7 @@ noncomputable def timeReversal (v : Matrix (Fin d) (Fin d) ℂ) (A : MPSTensor d
 theorem mpv_map_starRingEnd (A : MPSTensor d D) (N : ℕ) (σ : Fin N → Fin d) :
     MPTensor.mpv (fun i ↦ (A i).map (starRingEnd ℂ)) σ =
       starRingEnd ℂ (MPTensor.mpv A σ) := by
-  simp only [MPTensor.mpv, MPTensor.coeff, evalWord_map_starRingEnd]
+  simp only [MPTensor.mpv, MPTensor.coeff, ← mapStar_apply, evalWord_mapStar]
   exact (AddMonoidHom.map_trace (starRingEnd ℂ) _).symm
 
 /-- **The time-reversed tensor generates `𝒯 |V_N(A)⟩`**: for `𝒯 = v^{⊗N} K`,
@@ -150,7 +126,7 @@ theorem mpv_timeReversal (v : Matrix (Fin d) (Fin d) ℂ) (A : MPSTensor d D) (N
   funext σ
   change Matrix.trace (Kraus.evalWord (fun i ↦ ∑ j, v i j • (A j).map (starRingEnd ℂ))
       (List.ofFn σ)) = _
-  rw [evalWord_recombine, Matrix.trace_sum]
+  rw [evalWord_sum_smul_ofFn, Matrix.trace_sum]
   simp only [Matrix.trace_smul, smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.piKronecker_apply]
   refine Finset.sum_congr rfl fun τ _ ↦ ?_
   rw [← mpv_map_starRingEnd A N τ]

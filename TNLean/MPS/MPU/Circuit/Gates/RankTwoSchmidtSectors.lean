@@ -14,6 +14,7 @@ import QICLean.Analysis.Norm.CStarCompletion
 import QICLean.Analysis.Norm.FrobeniusHilbert
 import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
 
 /-!
 # Two-operator simultaneous SVD and bipartite rank-two controlled sectors

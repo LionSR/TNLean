@@ -120,11 +120,13 @@ def translate (a : ZMod width) (b : ZMod height) :
         torusHorizontalNeighbor v w ∨ torusVerticalNeighbor v w
       rw [torusHorizontalNeighbor_translate, torusVerticalNeighbor_translate] }
 
+omit [NeZero width] [NeZero height] in
 @[simp] theorem translate_apply (a : ZMod width) (b : ZMod height)
     (v : TorusVertex width height) :
     translate a b v = (v.1 + a, v.2 + b) :=
   rfl
 
+omit [NeZero width] [NeZero height] in
 /-- Translation preserves adjacency in the forward direction. -/
 theorem torusGraph_adj_translate (a : ZMod width) (b : ZMod height)
     {v w : TorusVertex width height} (h : (torusGraph width height).Adj v w) :

@@ -118,6 +118,7 @@ private theorem plaquette_inter (p q : TV) :
       (segment p.1 ∩ segment q.1) ×ˢ (segment p.2 ∩ segment q.2) := by
   rw [plaquette_eq_product, plaquette_eq_product, Finset.product_inter_product]
 
+omit [NeZero width] [NeZero height] in
 /-- Directly adjacent plaquettes share two sites.
 Source: arXiv:1010.3732, lines 2929–2931. -/
 theorem card_plaquette_inter_of_adj (hw : 2 < width) (hh : 2 < height) {p q : TV}
@@ -136,6 +137,7 @@ theorem card_plaquette_inter_of_diagonal (hw : 2 < width) (hh : 2 < height) {p q
     (torusLabelledPlaquetteRegion p ∩ torusLabelledPlaquetteRegion q).card = 1 := by
   rw [plaquette_inter, Finset.card_product, card_segment_inter hw h.1, card_segment_inter hh h.2]
 
+omit [NeZero width] [NeZero height] in
 /-- Plaquettes that are not neighbours are disjoint. -/
 theorem disjoint_plaquette_of_not_neighbor {p q : TV} (hpq : p ≠ q)
     (ha : ¬ (torusGraph width height).Adj p q) (hd : ¬ torusDiagonalNeighbor p q) :

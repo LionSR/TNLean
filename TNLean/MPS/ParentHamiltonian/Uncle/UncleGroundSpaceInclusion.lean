@@ -36,7 +36,7 @@ namespace MPSTensor
 
 open ManyBody.Interaction (translationInvariant)
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+variable {α : Type*} {a b : ℕ}
 
 /-- A boundary matrix supported on the first diagonal block recovers the
 first tensor's two-site boundary map. Source: arXiv:1210.6613,
@@ -89,6 +89,8 @@ theorem groundSpace_blockTensor_le_uncleTensor_right
     groundSpace (Kraus.block B 2) 1 ≤ groundSpace (uncleTensor A B R L) 1 := by
   rintro _ ⟨X, rfl⟩
   exact ⟨uncleBlockMatrix 0 0 0 X, groundSpaceMap_uncleTensor_right A B R L X⟩
+
+variable [Fintype α] [DecidableEq α]
 
 private theorem uncleInteraction_apply_eq_zero_of_blocked_groundSpace
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))

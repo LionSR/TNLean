@@ -359,6 +359,10 @@ private theorem map_intCast_lgRightInt (M : Matrix (Fin 2 → Fin 2) (Fin 2 → 
   · congr 1; congr 1 <;> (ext k; fin_cases k <;> rfl)
   · simp
 
+private theorem map_intCast_transpose {n : Type*} (A : Matrix n n ℤ) :
+    (Aᵀ).map (Int.castRingHom ℂ) = (A.map (Int.castRingHom ℂ))ᴴ := by
+  ext i j; simp [Matrix.conjTranspose_apply]
+
 private def lgToBool (g : Multiplicative (ZMod 2)) : Bool := Multiplicative.toAdd g == 1
 
 private def lgUnitary (a b : Multiplicative (ZMod 2)) :

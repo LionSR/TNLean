@@ -10,6 +10,7 @@ import QICLean.Algebra.SpinCover.Basic
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Kraus.Transfer
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
@@ -251,10 +252,6 @@ private lemma bell_trace_pauli_mul (X : Matrix (Fin 2) (Fin 2) ℂ) :
 
 /-! ### One-letter observable transfer maps -/
 
-private lemma evalWord_ofFn_const_one (A : MPSTensor d D) (i : Fin d) :
-    Kraus.evalWord A (List.ofFn fun _ : Fin 1 => i) = A i := by
-  rw [List.ofFn_const, List.replicate_one, Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one]
-
 private lemma sum_fin_one_arrow (F : (Fin 1 → Fin d) → Matrix (Fin D) (Fin D) ℂ) :
     (∑ σ : Fin 1 → Fin d, F σ) = ∑ i : Fin d, F fun _ => i := by
   refine Finset.sum_bij (fun σ _ => σ 0) (fun σ _ => Finset.mem_univ _) ?_ ?_
@@ -284,7 +281,7 @@ private lemma physicalObservableTransfer_one_apply (A : MPSTensor d D)
   rw [sum_fin_one_arrow]
   apply Finset.sum_congr rfl
   intro j _
-  rw [evalWord_ofFn_const_one, evalWord_ofFn_const_one, Matrix.mul_assoc]
+  rw [Kraus.evalWord_ofFn_one_eq, Kraus.evalWord_ofFn_one_eq, Matrix.mul_assoc]
 
 /-- The observable transfer map of `Z` on the first spin:
 `𝔼_{Z ⊗ I}(X) = tr(X) · (Z · diag Λ)`. -/

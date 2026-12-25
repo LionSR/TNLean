@@ -49,6 +49,7 @@ def torusTwoPlaquetteOuterWalk (v : X) : (Γₜ).Walk v v :=
           (.cons (torusGraph_adj_right v.1 (v.2 + 1)).symm
             (.cons (torusGraph_adj_up v.1 v.2).symm .nil)))))
 
+omit [NeZero width] [NeZero height] in
 private theorem vertex_coordinates (v : X) :
     translatedTwoPlaquetteVertex v =
       ![v, (v.1 + 1, v.2), (v.1 + 1 + 1, v.2), (v.1 + 1 + 1, v.2 + 1),

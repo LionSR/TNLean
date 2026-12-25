@@ -62,6 +62,7 @@ Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 def translatedTwoPlaquetteRegion (v : X) : Finset X :=
   Finset.univ.image (translatedTwoPlaquetteVertex v)
 
+omit [NeZero width] [NeZero height] in
 private theorem vertex_injective (v : X) :
     Function.Injective (translatedTwoPlaquetteVertex v) :=
   (translate v.1 v.2).injective.comp twoPlaquetteTorusVertex_injective
@@ -128,6 +129,7 @@ theorem translatedTwoPlaquetteRegion_card (v : X) :
   rw [← Fintype.card_coe, ← Fintype.card_congr (translatedTwoPlaquetteVertexEquiv v)]
   rfl
 
+omit [NeZero width] [NeZero height] in
 /-- The six-site set is the image of the origin region under torus translation.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem translatedTwoPlaquetteRegion_eq_map (v : X) :

@@ -49,6 +49,7 @@ local notation:max "T" v:max => translatedThreePlaquetteTree (Prod.fst v - 1, Pr
 local notation:max "E" v:max =>
   translatedThreePlaquetteVertexEquiv (Prod.fst v - 1, Prod.snd v + 1)
 
+omit [NeZero width] [NeZero height] in
 private theorem vertex_table (v : X) (i : Fin 8) :
     (E v i).val =
       ![(v.1-1,v.2+1),(v.1,v.2+1),(v.1+1,v.2+1),(v.1+2,v.2+1),
@@ -118,6 +119,7 @@ private theorem tree_directed_gradient (v : X) (u : Edge Γₜ → G)
     rw [← hg']
     group
 
+omit [NeZero width] [NeZero height] in
 private theorem path_step (v : X) (i : Fin 7) :
     (T v).Adj (E v i.castSucc) (E v i.succ) := by
   change (SimpleGraph.pathGraph 8).Adj

@@ -327,6 +327,7 @@ private theorem path_displacement {a b : X} (p : TorusDualPath a b) :
       torusWalkWinding_append, ih, step_displacement e]
     ext <;> simp only [Prod.fst_add, Prod.snd_add] <;> ring
 
+omit [NeZero width] [NeZero height] in
 /-- Split a walk from an interior vertex to an exterior endpoint at its first exit:
 the prefix ends at the last interior vertex, and the suffix starts outside the region. -/
 private theorem split_first_exit {u v : X} (p : (Γₜ).Walk u v)
