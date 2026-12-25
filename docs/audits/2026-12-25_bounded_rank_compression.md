@@ -17,6 +17,24 @@ The compression theorems `Matrix.rank_le_two_compressed_pred_one_rect` and
 second one with transposition. They were previously proved by a diagonal normal form, minors, and a
 case distinction on matrix entries. Only private lemmas were removed.
 
-The classification of spaces of `4 × n` matrices of rank at most three with `n ≥ 5` is not covered:
-the transposed space acts on a space of dimension four, which is less than `r + 2 = 5`, and
-row-bordered skew-symmetric spaces occur as a further case.
+## The case of one last row in the `4 × n` classification
+
+In the classification of spaces of `4 × n` matrices of rank at most three with `n ≥ 5`
+(`Matrix.rank_le_three_four_by_ge_five_classification`, statement unchanged), the case where the last
+rows are multiples of one vector now follows from `Matrix.exists_compressed_of_hyperplane`: the space
+maps the hyperplane annihilated by that row into the first three coordinates. That theorem rests on
+`Matrix.exists_range_le_or_line_of_finrank_range_le_two`, the statement for rank at most two in the
+form used there.
+
+| Removed | Replacement |
+|---------|-------------|
+| `Matrix.rank_le_three_four_by_ge_five_dim_v_one`, `Matrix.rank_le_three_four_by_ge_five_dim_v_one_of_u02_zero` | `Matrix.exists_compressed_of_hyperplane` |
+| `Matrix.finrank_range_le_one_of_two_minor` | none; it was used only in the removed proofs |
+| `Matrix.exists_unit_fin_three_fix_zero_col1` | none; it was used only in the removed proofs |
+
+`Submodule.exists_le_finrank_eq` (a subspace of each intermediate dimension) moved from a private
+lemma of `QuquartRootRank` to `MultiThreeBlockRootRank`.
+
+The cases where the last rows span a space of dimension two or three are unchanged: there the
+transposed space acts on a space of dimension four, below the bound `r + 2 = 5`, and row-bordered
+skew-symmetric spaces occur.
