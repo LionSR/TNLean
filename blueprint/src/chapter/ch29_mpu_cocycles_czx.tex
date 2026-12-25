@@ -816,7 +816,6 @@ boundary-spanning split-index state at sufficiently large ring size.
         ControlledZGauging.simpsWordProd_conj_X,
         ControlledZGauging.simpsWordProd_conj_Z,
         ControlledZGauging.projRep_conj_Z_by_X,
-        ControlledZGauging.list_ofFn_split,
         ControlledZGauging.fin_add_one_val_of_lt,
         ControlledZGauging.fin_last_add_one}
     \leanok
@@ -846,6 +845,61 @@ boundary-spanning split-index state at sufficiently large ring size.
     $a,b\in\{0,1\}$.
 \end{definition}
 
+\begin{lemma}[Replacing the labels of a window]
+    \label{lem:mpug_simps_window}
+    \lean{ControlledZGauging.winUpd,
+        ControlledZGauging.winUpd_of_mem,
+        ControlledZGauging.winUpd_of_notMem,
+        ControlledZGauging.winUpd_eq_of_forall,
+        ControlledZGauging.mulVec_eq_sum_winUpd,
+        ControlledZGauging.mulVec_eq_sum_of_mem_supportedOperators,
+        ControlledZGauging.siteProd,
+        ControlledZGauging.siteProd_mul,
+        ControlledZGauging.simpsState_eq_trace_siteProd,
+        ControlledZGauging.siteProd_winUpd,
+        ControlledZGauging.siteProd_winUpd_self,
+        ControlledZGauging.siteProd_conj_Z,
+        ControlledZGauging.czPhase_winUpd_mul}
+    \leanok
+    \uses{def:mpug_simps_symmetry_spanning}
+    For a configuration $\sigma$ on a ring of $N$ sites and a word
+    $u\in\{0,1\}^\ell$ with $s+\ell<N$, let $\sigma[u]$ be $\sigma$ with the
+    labels of the window $s+1,\ldots,s+\ell$ replaced by $u$. Write
+    $S_\sigma[i,j)$ for the product of the matrices $S^{\sigma_k\sigma_{k+1}}$
+    over $i\leq k<j$.
+    \begin{enumerate}
+        \item $S_\sigma[i,j)\,S_\sigma[j,k)=S_\sigma[i,k)$ and
+              $\ket{\psi_{\mathrm{SI}}(S,N)}_\sigma=\tr S_\sigma[0,N)$.
+        \item $S_{\sigma[u]}[i,j)=S_\sigma[i,j)$ if $j\leq s$ or
+              $s+\ell+1\leq i\leq j\leq N$, and
+              $S_{\sigma[u]}[s,s+\ell+1)=S(\sigma_s,u,\sigma_{s+\ell+1})$.
+        \item If $S$ is split-index symmetric under $\rho$, then
+              $\rho(g_1)\,S_\sigma[i,j+1)
+              =\prod_{k=i}^{j}(-1)^{\sigma_k}\,S_\sigma[i,j+1)\,\rho(g_1)$
+              for $j<N$.
+        \item If an operator $M$ is supported on the window and $\sigma$
+              vanishes there, then
+              $(M\psi)_\sigma=\sum_u M_{0,0[u]}\,\psi_{\sigma[u]}$ for every
+              vector $\psi$.
+        \item The product of the controlled-$Z$ phases of $\sigma[u]$ and
+              $\sigma[u']$ is the product of the controlled-$Z$ signs of the
+              words $(\sigma_s,u,\sigma_{s+\ell+1})$ and
+              $(\sigma_s,u',\sigma_{s+\ell+1})$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    The first two items compare the factors site by site; the last factor of a
+    product ending at $N$ involves the label at site $0$, which lies outside
+    the window. The third follows by moving $\rho(g_1)$ through one factor at a
+    time with (\ref{eq:mpug_simps_sym}). In the fourth, the entries of $M$
+    between $\sigma$ and configurations that differ from it outside the window
+    vanish, and the remaining entries do not depend on the labels outside the
+    window. For the last, the controlled-$Z$ phase is the split-index state of
+    the $1\times1$ matrices $(-1)^{ab}$. By the first two items the phase of
+    $\sigma[u]$ is the sign of the word $(\sigma_s,u,\sigma_{s+\ell+1})$ times
+    a factor that does not depend on $u$, and this factor squares to one.
+\end{proof}
+
 \begin{lemma}[Charge rigidity of truncated $Z$-string edge operators]
     \label{lem:mpug_simps_charge_rigidity}
     \lean{ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action}
@@ -862,6 +916,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     $\omega(g_1,g_2)/\omega(g_2,g_1)$ of $\omega$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:mpug_simps_window}
     Pin all qubits outside the two disjoint interior spanning windows
     $[2W+3,2W+2+\ell]$ and $[4W+6+\ell,4W+5+2\ell]$ and the two support arcs
     $C_L,C_R$ to $0$. Evaluating the state identity at words $u_1,u_2\in\{0,1\}^\ell$
@@ -891,6 +946,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     and $O_L O_R\ket{\psi_{\mathrm{SI}}(S,N)}=Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:mpug_simps_window}
     By Lemma~\ref{lem:mpo_sec6_klein_h2}, the commutator phase satisfies
     $\chi(\omega)^2=1$. For each pair of boundary bits $(a,b)$ expand
     $S(a,u,b)\rho(g_1)$ on the left window and $\rho(g_1)^{-1}S(a,u,b)$ on
@@ -898,7 +954,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     the left coefficients onto the $\pm 1$ controlled-$Z$ parity sector
     matching $\chi(\omega)$; the resulting
     window-conditional operators $O_L$ and $O_R$ have the required supports,
-    and $O_L$ has charge $\chi(\omega)$. Acting on
+    and $O_L$ has charge $\chi(\omega)$. By Lemma~\ref{lem:mpug_simps_window}, acting on
     $\ket{\psi_{\mathrm{SI}}(S,N)}$, the operator $O_R$ inserts
     $\rho(g_1)^{-1}$ on the bond before site $R+1$ and $O_L$ inserts
     $\rho(g_1)$ on the bond before site $L$. Moving $\rho(g_1)$ through the
