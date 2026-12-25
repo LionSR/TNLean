@@ -26,7 +26,7 @@ module itself uses were not read.
 
 ## Defects
 
-The first defect is repaired together with this note. The other two need new proofs and are open.
+The first two groups are repaired together with this note; the others are open.
 
 ### A witness not tied to the Hamiltonian (repaired)
 
@@ -39,6 +39,22 @@ with `‖Z‖ ≤ 144` and `|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`. The multipl
 identity has bond dimension one and satisfies all of this. The operator that the proof constructs
 approximates a soft truncation of `H_M - (ε' - 10)`, and the statements now say so, through
 `IsRegionalEnergyOperator`. The proofs did not need new steps.
+
+### Witnesses chosen later than the text says (repaired)
+
+These came from a separate comparison of blueprint entries with Lean signatures; the search above
+did not select them. In each case the proof already chose the witness early enough.
+
+- `exists_projectorFactorization_div` (`MPS/AreaLaw/ProjectorFactorization/
+  ProjectorFactorization.lean:424`) says that `C₁` depends only on `R`, `J / ΔE` and `ξ'`, but gave
+  `C₁` after `J` and `ΔE`. It now gives `C₁` after the ratio `s` and before `J` and `ΔE`.
+- `exists_isometric_graphSemiRegularBondMap` and `exists_isometric_minimalSemiRegular_graphState`
+  (`PEPS/Injectivity/SemiRegular/GraphSemiRegularEquivalence.lean:81, 122`) gave the
+  representations and the physical isometry after the graph, while the blueprint says that they are
+  chosen from the group. They are now chosen before the graph.
+- `exists_cornerProd_contraction_of_sectorRightInverse`
+  (`MPS/CanonicalForm/Periodic/Overlap/SectorContraction.lean:269`) gave the lifted right inverse
+  after the letters and the inserted matrices. It is now chosen before both.
 
 ### Programs chosen after the Hamiltonian
 
@@ -71,6 +87,25 @@ with `Z = (L + 1) (r + 1) (1 + 1 / η)` and `C`, `k` chosen before `L`. The para
 existing proof satisfy this. There `1 / xi ^ 2` equals `Bscale`. With `c = γ / A`, `A ≤ L + 1` and
 `ρ = η γ / (2 A + η γ)`, the number of rounds is at most `(4 / c) log (1 / ρ) + 2`, and
 `log (1 / ρ) ≤ 1 / ρ = 1 + 2 A / (η γ)`.
+
+### Several existence statements about one object
+
+A list of theorems that each assert the existence of an object does not say that one object has all
+the properties.
+
+- `exists_minimal_faithful_generators_of_isGVBSBoundaryLimit`,
+  `exists_local_support_and_density_of_isGVBSBoundaryLimit`,
+  `exists_primitive_minimal_generators_of_isPure_isGVBSBoundaryLimit` and
+  `exists_parent_interaction_and_gaps_of_isGVBSBoundaryLimit`
+  (`MPS/ParentHamiltonian/Stationary/GVBSMinimalGenerators.lean:572, 613, 645, 680`; blueprint
+  `cor:gvbs_end_to_end_discharge`) each give their own generating data. One theorem should give data
+  with the first, second and fourth list of properties, and with the third when the state is pure.
+- `exists_torusPlaquette_physicalMeasurement` and `exists_torusPlaquette_holonomy_cutMeasurement`
+  (`PEPS/Injectivity/Flux/TorusPlaquetteFluxMeasurement.lean:181, 246`; blueprint
+  `thm:peps_torus_plaquette_holonomy_measurement`) give the action on open columns and on closed cut
+  matrices for separate measurements, while the blueprint speaks of one. The proof of the second
+  uses the measurement of the first, so a single theorem can state both. The statements for flux
+  strings are special cases of the second.
 
 ## Restrictions that the statement or its documentation already records
 
