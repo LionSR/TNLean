@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
 import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
@@ -201,7 +202,7 @@ theorem interleaved_single_base_threshold_width_bounds
   have hlogm : 0 ≤ log (m : ℝ) := log_nonneg (by linarith only [hmR])
   have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hlogw : 0 ≤ log (1 + w) := log_nonneg (by linarith only [hw])
-  have hv : 1 ≤ v := one_le_interleaved_log_scale m g w hmR hg hg1 hw
+  have hv : 1 ≤ v := one_le_log_scale (by linarith only [hmR]) hg hg1 (by linarith only [hw])
   have hv0 : 0 ≤ v := by linarith only [hv]
   have hInv : (ell : ℝ)⁻¹ ≤ 1 / 2 := by
     simpa only [one_div] using
