@@ -222,6 +222,170 @@ end SoftLDPrintedNodeTreeDefinition
 
 section SoftLDPrintedNodeTreeFailure
 
+/-- **Failure probability of one merge under low density.** Let `S₁`, `S₂` be spaces on the two
+halves of an interval of at least two sites, of dimension at most `D^c s` and viable up to
+`3 / 200` for the targets of the halves. Sampling `s` vectors of their tensor product, applying all
+words of length `c` in a family that improves viability, and trimming, gives a space that is viable
+up to `3 / 200` for the target of the interval, except with probability `β`. Supporting ALVV,
+arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
+theorem rankUnitaryHaar_soft_ld_node_failure_le {L q : ℕ} {etaLD w beta xi : ℝ} {Dref : ℕ}
+    (hLD : 0 < etaLD) (hq : 2 ≤ q) (hw : 0 < w)
+    (hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD)
+    (hbeta : 0 < beta) (hbeta1 : beta < 1)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (hDref : 1 ≤ Dref)
+    (hUref :
+      let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
+      let hRaw : Φ.hamiltonian.IsHermitian :=
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+      let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
+        hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
+      ∀ m : ℕ, 1 ≤ m → m ≤ Nat.clog 2 L →
+        ∃ U : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)),
+          Submodule.IsCloseTo (1 / 10000 : ℝ) (G (etaLD - 3 * w * (m : ℝ))) U ∧
+          Submodule.IsCloseTo (1 / 10000 : ℝ) U (G (etaLD - 3 * w * (m : ℝ))) ∧
+          ∀ y ∈ U, IsOpenMPS L q Dref (fun z ↦ y z))
+    (hxi0 : 0 ≤ xi) (hxi : xi ≤ 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1)))
+    {p r : ℕ} (hrL : r ≤ L) (hlong : 1 < r - p) {n : ℕ}
+    (W : Fin n → Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ)
+    (hF : IsSoftLDIntervalWordFamily hq w etaLD p r Φ h0 W)
+    (hpk : p ≤ p + (r - p) / 2) (hkr : p + (r - p) / 2 ≤ r) :
+    let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
+    let hRaw : Φ.hamiltonian.IsHermitian :=
+      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+    let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
+      hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
+    let rG := Module.finrank ℂ (G etaLD)
+    let ell := softLDTreeEll q w etaLD
+    let D : ℕ := ((4 * ell ^ 2 + 1) * (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell))) ^ 2
+    let s := Nat.ceil (4096 * (rG : ℝ) *
+      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
+    let power := Nat.clog D s
+    let target := fun p r : ℕ ↦ G (etaLD - 3 * w * Nat.clog 2 (r - p))
+    let F' := fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := interval L p r → Fin q) (W i)
+    ∀ (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L p (p + (r - p) / 2) → Fin q)))
+      (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L (p + (r - p) / 2) r → Fin q))),
+      Submodule.IsViable (3 / 200) S1 ((target p (p + (r - p) / 2)).map
+        (Entropy.regionTensorCoordinates q (interval L _ _)).toLinearEquiv.toLinearMap) →
+      Submodule.IsViable (3 / 200) S2 ((target (p + (r - p) / 2) r).map
+        (Entropy.regionTensorCoordinates q (interval L _ _)).toLinearEquiv.toLinearMap) →
+      Module.finrank ℂ S1 ≤ D ^ power * s → Module.finrank ℂ S2 ≤ D ^ power * s →
+      Matrix.rankUnitaryHaar (Fintype.card (interval L p r → Fin q))
+        {v | ¬Submodule.IsViable (3 / 200)
+          (canonicalSampledIntervalWordTrim L q p r F' power s xi
+            (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) v)
+          ((target p r).map
+            (Entropy.regionTensorCoordinates q (interval L _ _)).toLinearEquiv.toLinearMap)} ≤
+        ENNReal.ofReal beta := by
+  classical
+  intro config hRaw G rG ell D s power target F' S1 S2 hS1 hS2 hd1 hd2
+  let : Nonempty (Fin L → Fin q) := config
+  obtain ⟨-, -, hD2, -⟩ := softLDTree_parameter_summary (L := L) hq hw hLD.le
+  change 2 ≤ D at hD2
+  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  obtain ⟨hs, _, htail, hfailure⟩ := Real.viable_node_uniform_sampling_size hD2 hrG hbeta hbeta1.le
+  have hs2 : 2 ≤ s := two_le_uniform_sample_size (by omega) hrG hbeta hbeta1.le
+  obtain ⟨hc1, hsc, -, hcountsq⟩ := merge_single_base_printed_node_bounds hD2 hs2
+  have hGmono {u v : ℝ} (huv : u ≤ v) : G u ≤ G v :=
+    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by
+        linarith only [config, hRaw, huv])
+  obtain ⟨hleft, hright⟩ := clog_two_half_add_one_le (n := r - p) (by omega)
+  obtain ⟨Klev, hKlev⟩ : ∃ Klev, Nat.clog 2 (r - p) = Klev + 1 :=
+    ⟨Nat.clog 2 (r - p) - 1, by omega⟩
+  have hKL' : Klev + 1 ≤ Nat.clog 2 L := by
+    have := Nat.clog_mono_right 2 (show r - p ≤ L by omega); omega
+  let etaJ := etaLD - 3 * w * Klev
+  have hbuffer : 3 * w ≤ etaJ := by
+    have hmul : 3 * w * ((Klev : ℝ) + 1) ≤ 3 * w * (Nat.clog 2 L : ℝ) :=
+      mul_le_mul_of_nonneg_left (by exact_mod_cast hKL') (by positivity)
+    dsimp only [etaJ]; linarith only [hdepth, hmul]
+  have hetaLD : etaJ ≤ etaLD := by
+    have h0K : 0 ≤ 3 * w * (Klev : ℝ) := by positivity
+    dsimp only [etaJ]; linarith only [h0K]
+  have hchild (u v : ℕ) (huv : Nat.clog 2 (v - u) + 1 ≤ Nat.clog 2 (r - p)) :
+      G etaJ ≤ target u v := hGmono (by
+    have hmul : 3 * w * (Nat.clog 2 (v - u) : ℝ) ≤ 3 * w * (Klev : ℝ) :=
+      mul_le_mul_of_nonneg_left (by exact_mod_cast (by omega : _ ≤ Klev)) (by positivity)
+    dsimp only [etaJ]; linarith only [hmul])
+  have hS1' := hS1.of_target_le (Submodule.map_mono (hchild p (p + (r - p) / 2)
+    (by simpa only [Nat.add_sub_cancel_left] using hleft)))
+  have hS2' := hS2.of_target_le (Submodule.map_mono (hchild (p + (r - p) / 2) r
+    (by simpa only [show r - (p + (r - p) / 2) = (r - p) - (r - p) / 2 by omega]
+      using hright)))
+  obtain ⟨Thi, Tlo, Delta, hDelta, _, hupper, hlower, htrade, himprove⟩ :=
+    hF etaJ (by linarith only [hbuffer, hw]) hetaLD
+  let RC := Entropy.regionTensorCoordinates q (interval L p r)
+  have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base
+    hpk hkr hD2 hs hc1 hsc (G etaJ) (G (etaJ - 3 * w)) Thi Tlo
+    (spectralSpanLE_ne_bot_nonneg hRaw (by linarith only [hbuffer, hw]))
+    le_rfl hupper hlower hDelta htrade.le F'
+    himprove S1 S2 hS1' hS2' hd1 hd2
+  have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
+    rw [LinearEquiv.finrank_map_eq]
+    have hThi := hupper.finrank_le (by norm_num)
+    replace hThi : Module.finrank ℂ Thi ≤ Module.finrank ℂ (G etaJ) := by
+      with_reducible exact hThi
+    exact hThi.trans (Submodule.finrank_mono (hGmono hetaLD))
+  have hQ : Module.finrank ℂ (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) ≤
+      D ^ 12 * s ^ 6 :=
+    ((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
+      (Nat.mul_le_mul hd1 hd2)).trans hcountsq
+  refine (measure_mono ?_).trans (hbad.trans (ENNReal.ofReal_le_ofReal
+    (((samplingFailureBound_mono_dim hdimThi).trans (hfailure _ hQ)).trans htail)))
+  intro u hfail himage
+  apply hfail
+  with_reducible_and_instances obtain ⟨Uref, hGU, hUG, hUMPS⟩ := hUref (Klev + 1) (by omega) hKL'
+  rw [show etaLD - 3 * w * ((Klev + 1 : ℕ) : ℝ) = etaJ - 3 * w by
+    dsimp only [etaJ]; push_cast; ring] at hGU hUG
+  have hsmall : Submodule.IsViable (1 / 400 : ℝ)
+      (⨆ i, (canonicalIntervalRangeSample L q p r s
+        (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) u).map
+          (wordFamily F' power i).toLinearMap)
+      ((G (etaJ - 3 * w)).map RC.toLinearEquiv.toLinearMap) := by
+    rw [iSup_map_wordFamily]
+    exact Submodule.IsCloseTo.of_le himage (by norm_num)
+  have hT : G (etaJ - 3 * w) = target p r :=
+    congrArg G (by dsimp only [etaJ]; rw [hKlev]; push_cast; ring)
+  rw [← hT]
+  rcases hxi0.eq_or_lt with rfl | hxipos
+  · rw [canonicalSampledIntervalWordTrim_zero]
+    exact Submodule.IsCloseTo.of_le hsmall (by norm_num)
+  unfold canonicalSampledIntervalWordTrim intervalFamilyTrimStep
+  dsimp only
+  refine Submodule.IsCloseTo.of_le (isViable_intervalTrimSubspace_of_reference hDref
+    (by norm_num : (0 : ℝ) ≤ 1 / 10000) (by norm_num : (0 : ℝ) ≤ 1 / 400) hxipos hGU hUG
+    hUMPS _ hsmall) ?_
+  have hbudget := (Real.viable_node_trimming_radius_budget (L := L)
+    (D := Dref) (show r - p - 1 ≤ L by omega) hDref).2
+  have hscale := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxi (by norm_num :
+    (0 : ℝ) ≤ 4)) (Real.sqrt_nonneg (((r - p - 1 : ℕ) : ℝ) * (Dref : ℝ) ^ 2))
+  linarith only [hbudget, hscale]
+
+/-- The number `D^c s` of operators applied to a sample in one merge, with `c = ⌈log_D s⌉`, is
+at most `D s²` and at least the dimension of the spaces of the leaves. Supporting ALVV,
+arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
+theorem soft_ld_node_count_bounds {q width rG : ℕ} {etaLD w beta : ℝ} (hLD : 0 ≤ etaLD)
+    (hq : 2 ≤ q) (hw : 0 < w) (hrG : 1 ≤ rG) (hbeta : 0 < beta) (hbeta1 : beta < 1)
+    (hwidth4 : width ≤ 4 * softLDTreeEll q w etaLD) :
+    let ell := softLDTreeEll q w etaLD
+    let D : ℕ := ((4 * ell ^ 2 + 1) * (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell))) ^ 2
+    let s := Nat.ceil (4096 * (rG : ℝ) *
+      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
+    let count := D ^ Nat.clog D s * s
+    1 ≤ count ∧ count ≤ D * s ^ 2 ∧ q ^ width ≤ count := by
+  intro ell D s count
+  obtain ⟨hell100, hDc2, hD2, _⟩ := softLDTree_parameter_summary (L := 0) hq hw hLD
+  change 2 ≤ D at hD2
+  have hs2 : 2 ≤ s := two_le_uniform_sample_size (by omega) hrG hbeta hbeta1.le
+  obtain ⟨hc1, -, hcountPrinted, -⟩ := merge_single_base_printed_node_bounds hD2 hs2
+  refine ⟨Nat.mul_pos (pow_pos (by omega) _) (by omega), hcountPrinted, ?_⟩
+  have hk1 : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell (by omega)
+  have hq4 : q ^ width ≤ (4 * ell ^ 2 + 1) * (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell)) :=
+    (Nat.pow_le_pow_right (by omega) (show width ≤ 8 * ell by dsimp only [ell]; omega)).trans
+      (precenter_count_ge_collar_factor q 4 (ell ^ 2) ell (by omega) hk1)
+  have hqD : q ^ width ≤ D :=
+    hq4.trans (by dsimp only [D]; nlinarith only [hDc2])
+  exact (hqD.trans (Nat.le_self_pow (by omega) D)).trans (Nat.le_mul_of_pos_right _ (by omega))
+
 /-- The canonical merge tree of soft low-density word families, for any families with the count
 bound and the improving property of the soft-truncated `Generate` procedure, any leaf width
 `1 ≤ width ≤ 4 ℓ`, any reference bond `Dref` and any trimming radius
@@ -281,36 +445,10 @@ theorem soft_ld_tree_good_of_word_families {L q width : ℕ} {etaLD w beta xi : 
   classical
   intro config hRaw G rG ell D s power count F target Good
   let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨hell100, hDc2, hD2, _⟩ :=
-    softLDTree_parameter_summary (L := L) hq hw hLD.le
-  change 2 ≤ D at hD2
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
-  obtain ⟨hs, _, htail, hfailure⟩ := Real.viable_node_uniform_sampling_size hD2 hrG hbeta hbeta1.le
-  have hs2 : 2 ≤ s := by
-    have h1r : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG)
-    have h2r : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (show 1 ≤ D by omega))
-    have h3r : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div hbeta).2 hbeta1.le)
-    have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG
-    have hA : 1 ≤ 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta) := by
-        linarith only [h1r, h2r, h3r]
-    have hceil : 4096 * (rG : ℝ) *
-        (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) :=
-      Nat.le_ceil _
-    exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [hrGR, hA, hceil])
-  obtain ⟨hc1, hsc, hcountPrinted, hcountsq⟩ := merge_single_base_printed_node_bounds hD2 hs2
-  have hcount1 : 1 ≤ count := Nat.mul_pos (pow_pos (by omega) power) (by omega)
-  have hleaf : q ^ width ≤ count := by
-    have hk1 : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell (by omega)
-    have hq4 : q ^ width ≤ (4 * ell ^ 2 + 1) * (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell)) :=
-      (Nat.pow_le_pow_right (by omega) (show width ≤ 8 * ell by dsimp only [ell]; omega)).trans
-        (precenter_count_ge_collar_factor q 4 (ell ^ 2) ell (by omega) hk1)
-    have hqD : q ^ width ≤ D :=
-      hq4.trans (by dsimp only [D]; nlinarith only [hDc2])
-    exact (hqD.trans (Nat.le_self_pow (by omega) D)).trans (Nat.le_mul_of_pos_right _ (by omega))
+  obtain ⟨hcount1, hcountPrinted, hleaf⟩ :=
+    soft_ld_node_count_bounds hLD.le hq hw hrG hbeta hbeta1 hwidth4
   have hxi1 : xi ≤ 1 := hxi.trans (treeTrimRadius_le_one hDref)
-  have hGmono {u v : ℝ} (huv : u ≤ v) : G u ≤ G v :=
-    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by
-        linarith only [config, hRaw, huv])
   have hGoodMeas : MeasurableSet Good :=
     measurableSet_canonicalWordTrimTreeGoodOfTargets hwidth N F power s xi target (3 / 200)
   have hGoodCompl : intervalSamplingMeasure L q Goodᶜ ≤
@@ -319,81 +457,8 @@ theorem soft_ld_tree_good_of_word_families {L q width : ℕ} {etaLD w beta xi : 
       apply intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound hwidth
         (by omega) N F hN hxi0 hxi1 hleaf le_rfl target (by norm_num)
     intro J
-    obtain ⟨⟨p, r⟩, hpr, hrL, hlongJ⟩ := J
-    dsimp only
-    intro hpk hkr S1 S2 hS1 hS2 hd1 hd2
-    obtain ⟨hleft, hright⟩ := clog_two_half_add_one_le (n := r - p) (by omega)
-    obtain ⟨Klev, hKlev⟩ : ∃ Klev, Nat.clog 2 (r - p) = Klev + 1 :=
-      ⟨Nat.clog 2 (r - p) - 1, by omega⟩
-    have hKL' : Klev + 1 ≤ Nat.clog 2 L := by
-      have := Nat.clog_mono_right 2 (show r - p ≤ L by omega); omega
-    let etaJ := etaLD - 3 * w * Klev
-    have hbuffer : 3 * w ≤ etaJ := by
-      have hmul : 3 * w * ((Klev : ℝ) + 1) ≤ 3 * w * (Nat.clog 2 L : ℝ) :=
-        mul_le_mul_of_nonneg_left (by exact_mod_cast hKL') (by positivity)
-      dsimp only [etaJ]; linarith only [hdepth, hmul]
-    have hetaLD : etaJ ≤ etaLD := by
-      have h0K : 0 ≤ 3 * w * (Klev : ℝ) := by positivity
-      dsimp only [etaJ]; linarith only [h0K]
-    have hchild (u v : ℕ) (huv : Nat.clog 2 (v - u) + 1 ≤ Nat.clog 2 (r - p)) :
-        G etaJ ≤ target u v := hGmono (by
-      have hmul : 3 * w * (Nat.clog 2 (v - u) : ℝ) ≤ 3 * w * (Klev : ℝ) :=
-        mul_le_mul_of_nonneg_left (by exact_mod_cast (by omega : _ ≤ Klev)) (by positivity)
-      dsimp only [etaJ]; linarith only [hmul])
-    have hS1' := hS1.of_target_le (Submodule.map_mono (hchild p (p + (r - p) / 2)
-      (by simpa only [Nat.add_sub_cancel_left] using hleft)))
-    have hS2' := hS2.of_target_le (Submodule.map_mono (hchild (p + (r - p) / 2) r
-      (by simpa only [show r - (p + (r - p) / 2) = (r - p) - (r - p) / 2 by omega]
-        using hright)))
-    let Jidx : LongIntervalIndex L width := ⟨(p, r), hpr, hrL, hlongJ⟩
-    obtain ⟨Thi, Tlo, Delta, hDelta, _, hupper, hlower, htrade, himprove⟩ :=
-      hpre Jidx etaJ (by linarith only [hbuffer, hw]) hetaLD
-    let RC := Entropy.regionTensorCoordinates q (interval L p r)
-    have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base
-      hpk hkr hD2 hs hc1 hsc (G etaJ) (G (etaJ - 3 * w)) Thi Tlo
-      (spectralSpanLE_ne_bot_nonneg hRaw (by linarith only [hbuffer, hw]))
-      le_rfl hupper hlower hDelta htrade.le (F Jidx)
-      himprove S1 S2 hS1' hS2' hd1 hd2
-    have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
-      rw [LinearEquiv.finrank_map_eq]
-      have hThi := hupper.finrank_le (by norm_num)
-      replace hThi : Module.finrank ℂ Thi ≤ Module.finrank ℂ (G etaJ) := by
-        with_reducible exact hThi
-      exact hThi.trans (Submodule.finrank_mono (hGmono hetaLD))
-    have hQ : Module.finrank ℂ (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) ≤
-        D ^ 12 * s ^ 6 :=
-      ((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
-        (Nat.mul_le_mul hd1 hd2)).trans hcountsq
-    refine (measure_mono ?_).trans (hbad.trans (ENNReal.ofReal_le_ofReal
-      (((samplingFailureBound_mono_dim hdimThi).trans (hfailure _ hQ)).trans htail)))
-    intro u hfail himage
-    apply hfail
-    with_reducible_and_instances obtain ⟨Uref, hGU, hUG, hUMPS⟩ := hUref (Klev + 1) (by omega) hKL'
-    rw [show etaLD - 3 * w * ((Klev + 1 : ℕ) : ℝ) = etaJ - 3 * w by
-      dsimp only [etaJ]; push_cast; ring] at hGU hUG
-    have hsmall : Submodule.IsViable (1 / 400 : ℝ)
-        (⨆ i, (canonicalIntervalRangeSample L q p r s
-          (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) u).map
-            (wordFamily (F Jidx) power i).toLinearMap)
-        ((G (etaJ - 3 * w)).map RC.toLinearEquiv.toLinearMap) := by
-      rw [iSup_map_wordFamily]
-      exact Submodule.IsCloseTo.of_le himage (by norm_num)
-    have hT : G (etaJ - 3 * w) = target p r :=
-      congrArg G (by dsimp only [etaJ]; rw [hKlev]; push_cast; ring)
-    rw [← hT]
-    rcases hxi0.eq_or_lt with rfl | hxipos
-    · rw [canonicalSampledIntervalWordTrim_zero]
-      exact Submodule.IsCloseTo.of_le hsmall (by norm_num)
-    unfold canonicalSampledIntervalWordTrim intervalFamilyTrimStep
-    dsimp only
-    refine Submodule.IsCloseTo.of_le (isViable_intervalTrimSubspace_of_reference hDref
-      (by norm_num : (0 : ℝ) ≤ 1 / 10000) (by norm_num : (0 : ℝ) ≤ 1 / 400) hxipos hGU hUG
-      hUMPS _ hsmall) ?_
-    have hbudget := (Real.viable_node_trimming_radius_budget (L := L)
-      (D := Dref) (show r - p - 1 ≤ L by omega) hDref).2
-    have hscale := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxi (by norm_num :
-      (0 : ℝ) ≤ 4)) (Real.sqrt_nonneg (((r - p - 1 : ℕ) : ℝ) * (Dref : ℝ) ^ 2))
-    linarith only [hbudget, hscale]
+    exact fun hpk hkr ↦ rankUnitaryHaar_soft_ld_node_failure_le hLD hq hw hdepth hbeta hbeta1 Φ h0
+      hDref hUref hxi0 hxi J.property.2.1 (by have := J.property; omega) (W J) (hpre J) hpk hkr
   exact ⟨⟨hcount1, hcountPrinted, hleaf⟩, hGoodMeas, hGoodCompl,
     finrank_balancedIntervalSpace_canonicalWordTrimOperation_le_of_bound hwidth (by omega)
       N F hN hxi0 hxi1 hleaf le_rfl⟩

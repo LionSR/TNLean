@@ -380,11 +380,14 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
 
 \begin{definition}[Crossing and exterior factors of a bond operator]%
     \label{def:peps_parent_support_exterior_factors}
-    \lean{TNLean.PEPS.graphBoundaryBondMatrix,
-        TNLean.PEPS.graphExteriorBondCoefficient,
+    \lean{TNLean.PEPS.graphBoundaryBondFamilyMatrix,
+        TNLean.PEPS.graphExteriorBondFamilyCoefficient,
         TNLean.PEPS.graphMultiplicityBlockCoefficient}
     \leanok
     \uses{def:peps_parent_support_numbered_operator,def:peps_parent_support_copy_amplitude}
+    Let $F_f:\C^{X\times X}\to\C^{Y\times Y}$ be given for each $f\in E$, and let
+    $N_{(F_f)}$ be the product~(\ref{eq:peps_parent_support_numbered_operator}) with
+    $F_f$ at the edge $f$; the case $F_f=F$ is $N_F$.
     Fix exterior configurations $\tau,\sigma$, and put
     $\gamma_Y=\gamma_R^{e^Y}(\tau)$,
     $\gamma_X=\gamma_R^{e^X}(\sigma)$.
@@ -392,17 +395,17 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     \begin{align}
         C_f(y,x)=
         \begin{cases}
-            F_{(\gamma_Y(f),y),(\gamma_X(f),x)}, & t(f)\in R, \\
-            F_{(y,\gamma_Y(f)),(x,\gamma_X(f))}, & h(f)\in R.
+            (F_f)_{(\gamma_Y(f),y),(\gamma_X(f),x)}, & t(f)\in R, \\
+            (F_f)_{(y,\gamma_Y(f)),(x,\gamma_X(f))}, & h(f)\in R.
         \end{cases}
         \label{eq:peps_parent_support_crossing_matrix}
     \end{align}
     Decode the exterior endpoint labels as $\tau_{h,f},\tau_{t,f}$
     and $\sigma_{h,f},\sigma_{t,f}$. Define the exterior scalar and,
-    for the multiplicity map, its crossing-indicator factor by
+    for the multiplicity map $F_f=F$, its crossing-indicator factor by
     \begin{align}
         c_{R,F}(\tau,\sigma)      & =\prod_{f\in E_{R^c}}
-        F_{(\tau_{h,f},\tau_{t,f}),(\sigma_{h,f},\sigma_{t,f})}, \\
+        (F_f)_{(\tau_{h,f},\tau_{t,f}),(\sigma_{h,f},\sigma_{t,f})}, \\
         \widehat c_R(\tau,\sigma) & =c_{R,F}(\tau,\sigma)
         \prod_{f\in\partial E_R}\delta_{b(\gamma_Y(f)),\gamma_X(f)}.
     \end{align}
@@ -411,16 +414,16 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
 \begin{lemma}[Factorization of regional bond-operator blocks]%
     \label{thm:peps_parent_support_bond_blocks}
     \lean{TNLean.PEPS.prod_edge_eq_exterior_boundary_internal,
-        TNLean.PEPS.regionOperatorBlock_graphNumberedBondMatrix}
+        TNLean.PEPS.regionOperatorBlock_graphNumberedBondFamilyMatrix}
     \leanok
     \uses{def:peps_parent_support_exterior_factors,def:peps_parent_support_mixed_product,def:peps_parent_support_operator_block}
     For any weights $w_f$, the partition $E=E_{R^c}\sqcup\partial E_R\sqcup E_R$
     gives $\prod_{f\in E}w_f=(\prod_{f\in E_{R^c}}w_f)(\prod_{f\in\partial E_R}w_f)(\prod_{f\in E_R}w_f)$,
-    and the regional blocks of $N_F$ satisfy
+    and the regional blocks of $N_{(F_f)}$ satisfy
     \begin{align}
-        (N_F)_R[\tau,\sigma]_{y,x}
+        (N_{(F_f)})_R[\tau,\sigma]_{y,x}
         =c_{R,F}(\tau,\sigma)\cdot
-        \mathcal M((C_f)_{f\in\partial E_R},(F)_{f\in E_R})_
+        \mathcal M((C_f)_{f\in\partial E_R},(F_f)_{f\in E_R})_
         {j_{e^Y,R}(y),j_{e^X,R}(x)}.
         \label{eq:peps_parent_support_bond_blocks}
     \end{align}
@@ -429,7 +432,7 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     Partitioning the product in~(\ref{eq:peps_parent_support_numbered_operator})
     across $E=E_{R^c}\sqcup\partial E_R\sqcup E_R$ yields $c_{R,F}(\tau,\sigma)$ on
     $E_{R^c}$, $C_f$ from~(\ref{eq:peps_parent_support_crossing_matrix}) on
-    $\partial E_R$, and $F$ on $E_R$, which matches~(\ref{eq:peps_parent_support_mixed_product})
+    $\partial E_R$, and $F_f$ on $E_R$, which matches~(\ref{eq:peps_parent_support_mixed_product})
     under the coordinate bijections~(\ref{eq:peps_parent_support_bond_coordinates}).
 \end{proof}
 

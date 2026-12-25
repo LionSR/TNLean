@@ -262,9 +262,9 @@ variable {L q : ℕ}
 
 /-- **The bootstrap bound from Lemma 1 at one cut.** Let `Ω` be a unit vector on the chain of
 `L` sites with local dimension `q ≥ 2`, and suppose that at the cut `j` and every length `m`
-there is a factorization `IsFactorizationAt Ω j m (C₁ e^{-m/ξ'})`, with `ξ' > 0` and
-`C₁ ≥ 1`: the conclusion of Hastings' Lemma 1. Then for every mixture `∑ wᵢ |ψᵢ⟩⟨ψᵢ|` of unit
-trace of vectors of cut rank at most `k` with overlap `P > 0` with `Ω`, the entropy of the
+with `j + m ≤ L` there is a factorization `IsFactorizationAt Ω j m (C₁ e^{-m/ξ'})`, with
+`ξ' > 0` and `C₁ ≥ 1`: the conclusion of Hastings' Lemma 1. Then for every mixture `∑ wᵢ |ψᵢ⟩⟨ψᵢ|`
+of unit trace of vectors of cut rank at most `k` with overlap `P > 0` with `Ω`, the entropy of the
 first `j` sites is at most `ln k + ξ' ln(2 C₁²/P) ln q + F(ξ', q)`.
 Hastings, arXiv:0705.2024v4, Lemma 2 (`ble`), lines 280–311; this is
 `entropy_le_of_overlap_schmidtRank_mixture_of_factorization` with its factorization hypothesis
@@ -272,7 +272,7 @@ read off `IsFactorizationAt`, since `[j − m, j + m)` lies in the first `j + m`
 theorem entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt (hq : 2 ≤ q)
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1) (j : ℕ) {ξ' C₁ : ℝ} (hξ : 0 < ξ')
     (hC₁ : 1 ≤ C₁)
-    (hfact : ∀ m : ℕ, ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
+    (hfact : ∀ m : ℕ, j + m ≤ L → ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
       IsFactorizationAt Ω j m (C₁ * Real.exp (-(m / ξ'))) OB OL OR)
     {k r : ℕ} (hk : 1 ≤ k) (w : Fin r → ℝ) (ψ : Fin r → EuclideanSpace ℂ (Fin L → Fin q))
     (hw : ∀ i, 0 ≤ w i) (hrank : ∀ i, (cutMatrix (interval L 0 j) (ψ i)).rank ≤ k)
@@ -282,8 +282,8 @@ theorem entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt (hq : 2 �
       Real.log k + ξ' * Real.log (2 * C₁ ^ 2 / P) * Real.log q +
         Entropy.tailEntropyRemainder ξ' q :=
   entropy_le_of_overlap_schmidtRank_mixture_of_factorization hq hΩ j hξ hC₁
-    (fun m _ ↦ by
-      obtain ⟨OB, OL, OR, hF⟩ := hfact m
+    (fun m hm ↦ by
+      obtain ⟨OB, OL, OR, hF⟩ := hfact m hm
       obtain ⟨SB, SL, SR, h⟩ := exists_factorization_of_isFactorizationAt hF
       exact ⟨OB, OL, OR, SB, SL, SR, h⟩)
     hk w ψ hw hrank hnorm hP hPdef
@@ -342,7 +342,7 @@ theorem exists_entropy_le_of_overlap_schmidtRank_mixture (R : ℕ) :
       one_pow, sub_self, Real.log_zero, zero_add]
     linarith
   · refine entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hq hΩ j hξ hC₁
-      (fun m ↦ ?_) hk w ψ hw hrank hnorm hP hPdef
+      (fun m _ ↦ ?_) hk w ψ hw hrank hnorm hP hPdef
     obtain ⟨OB, OL, OR, hFm⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan j m
     exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos (by linarith) 3).le)

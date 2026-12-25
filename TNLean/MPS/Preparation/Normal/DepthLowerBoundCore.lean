@@ -50,6 +50,18 @@ namespace MPSPreparation
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
+/-- For a symmetric `Z` and unit vectors with `|⟨φ|ψ⟩| ≥ 1/2`,
+`|⟨Z⟩_φ| ≤ 2 (σ_φ(Z) + σ_ψ(Z)) + |⟨Z⟩_ψ|` (chapter's proof of `thm:ldp_depth_lower_bound`,
+from `LinearMap.IsSymmetric.norm_inner_mul_norm_sub_le`). -/
+theorem norm_inner_le_of_overlap {φ ψ : E} (hφ : ‖φ‖ = 1) (hψ : ‖ψ‖ = 1)
+    (hov : 1 / 2 ≤ ‖⟪φ, ψ⟫_ℂ‖) {Z : E →ₗ[ℂ] E} (hZ : Z.IsSymmetric) :
+    ‖⟪φ, Z φ⟫_ℂ‖ ≤
+      2 * (‖Z φ - ⟪φ, Z φ⟫_ℂ • φ‖ + ‖Z ψ - ⟪ψ, Z ψ⟫_ℂ • ψ‖) + ‖⟪ψ, Z ψ⟫_ℂ‖ := by
+  have hov1 := hZ.norm_inner_mul_norm_sub_le hφ hψ
+  have h1 := mul_le_mul_of_nonneg_right hov (norm_nonneg (⟪φ, Z φ⟫_ℂ - ⟪ψ, Z ψ⟫_ℂ))
+  have h2 := norm_le_norm_sub_add ⟪φ, Z φ⟫_ℂ ⟪ψ, Z ψ⟫_ℂ
+  linarith
+
 /-- **The sign-choice step.** Let `φ, ψ` be unit vectors with `|⟨φ|ψ⟩| ≥ 1/2`, and let
 `T_k`, `k < n`, be symmetric operators with `⟨T_k⟩_φ = 0`. If the standard deviations of every
 average `Z = ∑ c_k T_k` with real `|c_k| ≤ 1/n` in `φ` and `ψ` add up to at most `S`, then
@@ -93,35 +105,49 @@ theorem sum_norm_inner_div_le_of_overlap {φ ψ : E} (hφ : ‖φ‖ = 1) (hψ :
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, inner_sum, inner_smul_right, h0,
       mul_zero, Finset.sum_const_zero]
   have hZψ : ⟪ψ, (∑ k, (c k : ℂ) • T k) ψ⟫_ℂ = (((∑ k, ‖x k‖) / n : ℝ) : ℂ) := by
-    simp only [LinearMap.sum_apply, LinearMap.smul_apply, inner_sum, inner_smul_right]
+    simp only [LinearMap.sum_apply, LinearMap.smul_apply, inner_sum, inner_smul_right, c]
     push_cast
     rw [Finset.sum_div]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    simp only [c]
-    push_cast
-    rw [div_mul_eq_mul_div, hεx]
-  have hov1 := hZsym.norm_inner_mul_norm_sub_le hφ hψ
-  have hdiff : ‖⟪φ, (∑ k, (c k : ℂ) • T k) φ⟫_ℂ - ⟪ψ, (∑ k, (c k : ℂ) • T k) ψ⟫_ℂ‖ =
-      (∑ k, ‖x k‖) / n := by
-    rw [hZφ, hZψ, zero_sub, norm_neg, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (by positivity)]
-  rw [hdiff] at hov1
-  have h1 := mul_le_mul_of_nonneg_right hov
-    (by positivity : (0 : ℝ) ≤ (∑ k, ‖x k‖) / n)
-  have h2 := hS c hc
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [div_mul_eq_mul_div, hεx]
+  have h := norm_inner_le_of_overlap hψ hφ (by rwa [norm_inner_symm]) hZsym
+  have h' := hS c hc
+  rw [hZφ, hZψ] at h h'
+  rw [norm_zero, Complex.norm_real, Real.norm_of_nonneg (by positivity)] at h
   change (∑ k, ‖x k‖) / n ≤ 2 * S
   linarith
 
-/-- For a symmetric `Z` and unit vectors with `|⟨φ|ψ⟩| ≥ 1/2`,
-`|⟨Z⟩_φ| ≤ 2 (σ_φ(Z) + σ_ψ(Z)) + |⟨Z⟩_ψ|` (chapter's proof of `thm:ldp_depth_lower_bound`,
-from `LinearMap.IsSymmetric.norm_inner_mul_norm_sub_le`). -/
-theorem norm_inner_le_of_overlap {φ ψ : E} (hφ : ‖φ‖ = 1) (hψ : ‖ψ‖ = 1)
-    (hov : 1 / 2 ≤ ‖⟪φ, ψ⟫_ℂ‖) {Z : E →ₗ[ℂ] E} (hZ : Z.IsSymmetric) :
-    ‖⟪φ, Z φ⟫_ℂ‖ ≤
-      2 * (‖Z φ - ⟪φ, Z φ⟫_ℂ • φ‖ + ‖Z ψ - ⟪ψ, Z ψ⟫_ℂ • ψ‖) + ‖⟪ψ, Z ψ⟫_ℂ‖ := by
-  have hov1 := hZ.norm_inner_mul_norm_sub_le hφ hψ
-  have h1 := mul_le_mul_of_nonneg_right hov (norm_nonneg (⟪φ, Z φ⟫_ℂ - ⟪ψ, Z ψ⟫_ℂ))
-  have h2 := norm_le_norm_sub_add ⟪φ, Z φ⟫_ℂ ⟪ψ, Z ψ⟫_ℂ
+/-- **The averaging step.** Let `φ, ψ` be unit vectors with `|⟨φ|ψ⟩| ≥ 1/2`, and let `T_k` and
+`W_k`, `k < n`, be symmetric operators with `⟨T_k⟩_φ = 0`, `⟨W_k⟩_φ = G` and
+`|⟨W_k⟩_ψ| ≤ 2 |⟨T_k⟩_ψ|`. If the standard deviations in `φ` and `ψ` of the averages of the `T_k`
+and of the `W_k` with real weights `|c_k| ≤ 1/n` add up to at most `S`, then `|G| ≤ 6S`. -/
+private theorem norm_le_six_mul_of_overlap {φ ψ : E} (hφ : ‖φ‖ = 1) (hψ : ‖ψ‖ = 1)
+    (hov : 1 / 2 ≤ ‖⟪φ, ψ⟫_ℂ‖) {n : ℕ} (hn : 0 < n) {T W : Fin n → E →ₗ[ℂ] E}
+    (hT : ∀ k, (T k).IsSymmetric) (hW : ∀ k, (W k).IsSymmetric) {G : ℂ}
+    (hTφ : ∀ k, ⟪φ, T k φ⟫_ℂ = 0) (hWφ : ∀ k, ⟪φ, W k φ⟫_ℂ = G)
+    (hWψ : ∀ k, ‖⟪ψ, W k ψ⟫_ℂ‖ ≤ 2 * ‖⟪ψ, T k ψ⟫_ℂ‖) {S : ℝ}
+    (hS : ∀ X ∈ ({T, W} : Set (Fin n → E →ₗ[ℂ] E)), ∀ c : Fin n → ℝ, (∀ k, |c k| ≤ 1 / n) →
+      ‖(∑ k, (c k : ℂ) • X k) φ - ⟪φ, (∑ k, (c k : ℂ) • X k) φ⟫_ℂ • φ‖ +
+        ‖(∑ k, (c k : ℂ) • X k) ψ - ⟪ψ, (∑ k, (c k : ℂ) • X k) ψ⟫_ℂ • ψ‖ ≤ S) :
+    ‖G‖ ≤ 6 * S := by
+  have h1 := sum_norm_inner_div_le_of_overlap hφ hψ hov T hT hTφ (hS T (by simp))
+  have h2 := norm_inner_le_of_overlap hφ hψ hov (Z := ∑ k, (((1 : ℝ) / n : ℝ) : ℂ) • W k)
+    (LinearMap.isSymmetric_sum _ fun k _ ↦ (hW k).smul (Complex.conj_ofReal _))
+  have h3 := hS W (by simp) (fun _ ↦ 1 / n) fun _ ↦ (abs_of_nonneg (by positivity)).le
+  have hφW : ⟪φ, (∑ k, (((1 : ℝ) / n : ℝ) : ℂ) • W k) φ⟫_ℂ = G := by
+    simp only [LinearMap.sum_apply, LinearMap.smul_apply, inner_sum, inner_smul_right, hWφ,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    push_cast
+    field_simp
+  have hψW : ‖⟪ψ, (∑ k, (((1 : ℝ) / n : ℝ) : ℂ) • W k) ψ⟫_ℂ‖ ≤
+      2 * ((∑ k, ‖⟪ψ, T k ψ⟫_ℂ‖) / n) := by
+    simp only [LinearMap.sum_apply, LinearMap.smul_apply, inner_sum, inner_smul_right]
+    rw [Finset.sum_div, Finset.mul_sum]
+    refine norm_sum_le_of_le _ fun k _ ↦ ?_
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), one_div_mul_eq_div,
+      ← mul_div_assoc]
+    gcongr
+    exact hWψ k
+  rw [hφW] at h2 h3
   linarith
 
 end MPSPreparation
@@ -269,35 +295,12 @@ theorem exists_norm_sub_inner_smul_add_le_div_sqrt [NeZero D] {A : MPSTensor d D
 
 /-! ### The correlator bound -/
 
-private theorem norm_mpvExpectation_placeAlong_le (A : MPSTensor d D) {L N : ℕ} [NeZero N]
+private theorem norm_mpvExpectation_placeAlong_le (A : MPSTensor d D) {L N : ℕ}
     (w : Fin L ↪ Fin N) {O : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ}
     (hO : ‖Matrix.toEuclideanCLM (n := Fin L → Fin d) (𝕜 := ℂ) O‖ ≤ 1) :
     ‖mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d) w O)‖ ≤ 1 :=
   (norm_mpvExpectation_le A N _).trans
     ((ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ O).trans hO)
-
-private theorem sum_average_mul_eq {n : ℕ} (hn : 0 < n) {z : Fin n → ℂ} {c : ℂ}
-    (hz : ∀ k, z k = c) : ∑ k : Fin n, (((1 : ℝ) / n : ℝ) : ℂ) * z k = c := by
-  simp only [hz, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  push_cast
-  field_simp
-
-/-- The average of the products `x_k y_k` with `|y_k| ≤ 2` is at most twice the average of the
-`|x_k|`. -/
-private theorem norm_sum_average_mul_le {n : ℕ} (z x y : Fin n → ℂ) (hz : ∀ k, z k = x k * y k)
-    (hy : ∀ k, ‖y k‖ ≤ 2) :
-    ‖∑ k : Fin n, (((1 : ℝ) / n : ℝ) : ℂ) * z k‖ ≤ 2 * ((∑ k : Fin n, ‖x k‖) / n) := by
-  refine (norm_sum_le _ _).trans ?_
-  calc ∑ k : Fin n, ‖(((1 : ℝ) / n : ℝ) : ℂ) * z k‖
-      ≤ ∑ k : Fin n, ‖x k‖ * 2 / n := by
-        refine Finset.sum_le_sum fun k _ ↦ ?_
-        rw [norm_mul, hz k, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-          abs_of_nonneg (by positivity)]
-        calc _ ≤ 1 / (n : ℝ) * (‖x k‖ * 2) :=
-              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hy k) (norm_nonneg _))
-                (by positivity)
-          _ = _ := by ring
-    _ = _ := by rw [← Finset.sum_div, ← Finset.sum_mul]; ring
 
 /-- In a state prepared in depth `T`, the expectation of a product of two operators on windows of
 `L` sites at distance more than `2T` factorizes. -/
@@ -347,169 +350,99 @@ theorem norm_mpvConnectedCorrelator_le_of_overlap {A : MPSTensor d D} {S : ℝ}
       (WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))⟫_ℂ‖) :
     ‖mpvConnectedCorrelator A N 0 (s' - 1) O O'‖ ≤
       6 * (S / Real.sqrt (N / (s' + L + 2 * T) : ℕ)) := by
-  classical
   obtain ⟨Δ, hΔ⟩ : ∃ Δ, Δ = s' + L + 2 * T := ⟨_, rfl⟩
   obtain ⟨n, hn_def⟩ : ∃ n, n = N / Δ := ⟨_, rfl⟩
   rw [← hΔ, ← hn_def]
-  have hΔpos : 0 < Δ := by omega
   have hnΔ : n * Δ ≤ N := hn_def ▸ Nat.div_mul_le_self N Δ
-  have hn1 : 0 < n := hn_def ▸ Nat.div_pos (by omega) hΔpos
-  set φ : EuclideanSpace ℂ (Cfg d N) := ((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N with hφ_def
-  set χ : EuclideanSpace ℂ (Cfg d N) := WithLp.toLp 2 ψ with hχ_def
-  have hφ : ‖φ‖ = 1 := norm_normalizedMPVState hne
-  have hχ : ‖χ‖ = 1 := MPSPreparation.norm_toLp_eq_one hψ1
+  have hn1 : 0 < n := hn_def ▸ Nat.div_pos (by omega) (by omega)
+  have hχ : ‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ = 1 :=
+    MPSPreparation.norm_toLp_eq_one hψ1
   /- The centred observables. -/
-  have h0 : 0 + L ≤ N := by omega
-  have hs1 : s' - 1 + L ≤ N := by omega
-  obtain ⟨e, he⟩ : ∃ e, e = mpvExpectation A N
-      (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow 0 h0) O) := ⟨_, rfl⟩
-  obtain ⟨e', he'⟩ : ∃ e', e' = mpvExpectation A N
-      (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (s' - 1) hs1) O') :=
-    ⟨_, rfl⟩
-  have hes : star e = e := he ▸ star_mpvExpectation_of_isHermitian A
-    (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hOh)
-  have hes' : star e' = e' := he' ▸ star_mpvExpectation_of_isHermitian A
-    (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hO'h)
-  have heN : ‖e‖ ≤ 1 := he ▸ norm_mpvExpectation_placeAlong_le A _ hOn.le
-  have he'N : ‖e'‖ ≤ 1 := he' ▸ norm_mpvExpectation_placeAlong_le A _ hO'n.le
-  obtain ⟨X, hX_def⟩ : ∃ X : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ, X = O - e • 1 :=
-    ⟨_, rfl⟩
-  obtain ⟨Y, hY_def⟩ : ∃ Y : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ, Y = O' - e' • 1 :=
-    ⟨_, rfl⟩
-  have hX : X.IsHermitian := hX_def ▸ hOh.sub_smul_one hes
-  have hY : Y.IsHermitian := hY_def ▸ hO'h.sub_smul_one hes'
-  have hXn : ‖Matrix.toEuclideanCLM (n := Fin L → Fin d) (𝕜 := ℂ) X‖ ≤ 2 := by
-    rw [hX_def]
-    exact (Matrix.norm_toEuclideanCLM_sub_smul_one_le O e).trans (by rw [hOn]; linarith)
-  have hYn : ‖Matrix.toEuclideanCLM (n := Fin L → Fin d) (𝕜 := ℂ) Y‖ ≤ 2 := by
-    rw [hY_def]
-    exact (Matrix.norm_toEuclideanCLM_sub_smul_one_le O' e').trans (by rw [hO'n]; linarith)
+  obtain ⟨e, he⟩ : ∃ e, e = mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
+    (ManyBody.chainWindow 0 (by omega)) O) := ⟨_, rfl⟩
+  obtain ⟨e', he'⟩ : ∃ e', e' = mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
+    (ManyBody.chainWindow (s' - 1) (by omega)) O') := ⟨_, rfl⟩
+  have hX : (O - e • 1).IsHermitian := hOh.sub_smul_one <| he ▸
+    star_mpvExpectation_of_isHermitian A
+      (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hOh)
+  have hY : (O' - e' • 1).IsHermitian := hO'h.sub_smul_one <| he' ▸
+    star_mpvExpectation_of_isHermitian A
+      (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hO'h)
+  have hXn : ‖Matrix.toEuclideanCLM (n := Fin L → Fin d) (𝕜 := ℂ) (O - e • 1)‖ ≤ 2 := by
+    linarith [Matrix.norm_toEuclideanCLM_sub_smul_one_le O e,
+      he ▸ norm_mpvExpectation_placeAlong_le A (ManyBody.chainWindow 0 (by omega)) hOn.le]
+  have hYn : ‖Matrix.toEuclideanCLM (n := Fin L → Fin d) (𝕜 := ℂ) (O' - e' • 1)‖ ≤ 2 := by
+    linarith [Matrix.norm_toEuclideanCLM_sub_smul_one_le O' e',
+      he' ▸ norm_mpvExpectation_placeAlong_le A (ManyBody.chainWindow (s' - 1) (by omega)) hO'n.le]
+  have hcentred : ∀ b (hb : b + (s' - 1) + L ≤ N), mpvExpectation A N
+      (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow b (by omega)) (O - e • 1) *
+        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (b + (s' - 1)) hb)
+          (O' - e' • 1)) = mpvConnectedCorrelator A N 0 (s' - 1) O O' := fun b hb ↦ by
+    simp only [ManyBody.placeAlong_sub, ManyBody.placeAlong_smul, ManyBody.placeAlong_one]
+    exact mpvExpectation_centred_pair A (by omega) hb hne O O' he he'
+  have hcentred₁ : ∀ b (hb : b + L ≤ N), mpvExpectation A N (ManyBody.placeAlong
+      (X := fun _ ↦ Fin d) (ManyBody.chainWindow b hb) (O - e • 1)) = 0 := fun b hb ↦ by
+    rw [ManyBody.placeAlong_sub, ManyBody.placeAlong_smul, ManyBody.placeAlong_one,
+      mpvExpectation_sub, mpvExpectation_smul, mpvExpectation_one A hne, he,
+      mpvExpectation_placeAlong_chainWindow_eq A hb O, mul_one, sub_self]
+  generalize O - e • 1 = X at *
+  generalize O' - e' • 1 = Y at *
   /- The pair operator on `w = s' - 1 + L` sites. -/
-  obtain ⟨w, hw_def⟩ : ∃ w, w = s' - 1 + L := ⟨_, rfl⟩
-  have hw0 : 0 + L ≤ w := by omega
-  have hws : s' - 1 + L ≤ w := by omega
-  obtain ⟨W, hW_def⟩ : ∃ W : Matrix (Fin w → Fin d) (Fin w → Fin d) ℂ,
-      W = ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow 0 hw0) X *
-        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (s' - 1) hws) Y :=
-    ⟨_, rfl⟩
-  have hcomm : Commute
-      (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow 0 hw0) X)
-      (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (s' - 1) hws) Y) := by
-    refine ManyBody.commute_placeAlong_of_disjoint (X := fun _ ↦ Fin d)
-      (ManyBody.chainWindow 0 hw0) (w' := ManyBody.chainWindow (s' - 1) hws) ?_ X Y
+  obtain ⟨w, hw⟩ : ∃ w, w = s' - 1 + L := ⟨_, rfl⟩
+  set P := ManyBody.placeAlong (X := fun _ ↦ Fin d)
+    (ManyBody.chainWindow (N := w) 0 (by omega)) X
+  set Q := ManyBody.placeAlong (X := fun _ ↦ Fin d)
+    (ManyBody.chainWindow (N := w) (s' - 1) (by omega)) Y
+  have hcomm : Commute P Q := by
+    refine ManyBody.commute_placeAlong_of_disjoint (X := fun _ ↦ Fin d) _ ?_ X Y
     rw [ManyBody.map_chainWindow, ManyBody.map_chainWindow, Finset.disjoint_left]
     intro k hk hk'
     rw [ManyBody.mem_interval] at hk hk'
     omega
-  have hW : W.IsHermitian := by
-    rw [Matrix.IsHermitian, hW_def, Matrix.conjTranspose_mul,
-      (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hY).eq,
-      (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hX).eq]
-    exact hcomm.eq.symm
-  have hWn : ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) W‖ ≤ 4 := by
-    rw [hW_def]
-    refine (Matrix.norm_toEuclideanCLM_mul_le _ _).trans ?_
-    have h1 : ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ)
-        (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow 0 hw0) X)‖ ≤ 2 :=
+  have hW : (P * Q).IsHermitian :=
+    ((ManyBody.isHermitian_placeAlong _ hX).commute_iff (ManyBody.isHermitian_placeAlong _ hY)).1
+      hcomm
+  have hWn : ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) (P * Q)‖ ≤ 4 := by
+    have hP : ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) P‖ ≤ 2 :=
       (ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ X).trans hXn
-    have h2 : ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ)
-        (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (s' - 1) hws) Y)‖ ≤ 2 :=
+    have hQ : ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) Q‖ ≤ 2 :=
       (ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ Y).trans hYn
-    calc _ ≤ 2 * 2 := mul_le_mul h1 h2 (norm_nonneg _) (by norm_num)
-      _ = 4 := by norm_num
-  /- The block operators. -/
-  have hwinL := fun k : Fin n ↦ MPSPreparation.window_lt_and_le (N := N) (w := L) hL0
-    (by omega) hnΔ k.isLt
-  have hwinW := fun k : Fin n ↦ MPSPreparation.window_lt_and_le (N := N) (w := w) (by omega)
-    (by omega) hnΔ k.isLt
-  have hQwin : ∀ k : Fin n, k.val * Δ + (s' - 1) + L ≤ N := by
-    intro k
+    exact (Matrix.norm_toEuclideanCLM_mul_le _ _).trans
+      ((mul_le_mul hP hQ (norm_nonneg _) zero_le_two).trans_eq (by norm_num))
+  /- The operators of the blocks. -/
+  have hwinL := fun k : Fin n ↦ (MPSPreparation.window_lt_and_le (N := N) (w := L) hL0
+    (by omega) hnΔ k.isLt).2
+  have hwinW := fun k : Fin n ↦ (MPSPreparation.window_lt_and_le (N := N) (w := w) (by omega)
+    (by omega) hnΔ k.isLt).2
+  have hQwin : ∀ k : Fin n, k.val * Δ + (s' - 1) + L ≤ N := fun k ↦ by
     have := hwinW k
     omega
-  have hPQ : ∀ k : Fin n,
-      ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ) (hwinW k).2) W =
-        ManyBody.placeAlong (X := fun _ ↦ Fin d)
-            (ManyBody.chainWindow (k.val * Δ) (hwinL k).2) X *
+  have hPQ : ∀ k : Fin n, ManyBody.placeAlong (X := fun _ ↦ Fin d)
+      (ManyBody.chainWindow (k.val * Δ) (hwinW k)) (P * Q) =
+        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ) (hwinL k)) X *
           ManyBody.placeAlong (X := fun _ ↦ Fin d)
-            (ManyBody.chainWindow (k.val * Δ + (s' - 1)) (hQwin k)) Y := by
-    intro k
-    simp only [hW_def, ManyBody.placeAlong_mul, ManyBody.placeAlong_placeAlong,
+            (ManyBody.chainWindow (k.val * Δ + (s' - 1)) (hQwin k)) Y := fun k ↦ by
+    simp only [P, Q, ManyBody.placeAlong_mul, ManyBody.placeAlong_placeAlong,
       ManyBody.chainWindow_trans_chainWindow, add_zero]
-  /- The first average: `(1/n) ∑ |x_k| ≤ 2S/√n`. -/
-  have hTsym : ∀ k : Fin n, (Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-      (ManyBody.chainWindow (k.val * Δ) (hwinL k).2) X)).IsSymmetric := fun k ↦
-    Matrix.isSymmetric_toEuclideanLin_iff.mpr
-      (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hX)
-  have hx0 : ∀ k : Fin n, ⟪φ, Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-      (ManyBody.chainWindow (k.val * Δ) (hwinL k).2) X) φ⟫_ℂ = 0 := by
-    intro k
-    change mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-      (ManyBody.chainWindow (k.val * Δ) (hwinL k).2) X) = 0
-    rw [hX_def, ManyBody.placeAlong_sub, ManyBody.placeAlong_smul, ManyBody.placeAlong_one,
-      mpvExpectation_sub, mpvExpectation_smul, mpvExpectation_one A hne, he,
-      mpvExpectation_placeAlong_chainWindow_eq A (hwinL k).2 O, mul_one, sub_self]
-  have hsum := MPSPreparation.sum_norm_inner_div_le_of_overlap hφ hχ hov _ hTsym hx0
-    (S := S / Real.sqrt n) fun c hc ↦ hS T L Δ n N ψ hψ hψ1 hL0 (by omega) (by omega) hnΔ hn1 hne
-      X hX (hXn.trans (by norm_num)) c hc
-  /- The second average. -/
-  have hZ₂sym : (∑ k : Fin n, (((1 : ℝ) / n : ℝ) : ℂ) •
-      Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-        (ManyBody.chainWindow (k.val * Δ) (hwinW k).2) W)).IsSymmetric :=
-    LinearMap.isSymmetric_sum _ fun k _ ↦
-      (Matrix.isSymmetric_toEuclideanLin_iff.mpr
-        (ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin d) _ hW)).smul
-        (Complex.conj_ofReal _)
-  have hZ₂φ : ⟪φ, (∑ k : Fin n, (((1 : ℝ) / n : ℝ) : ℂ) •
-      Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-        (ManyBody.chainWindow (k.val * Δ) (hwinW k).2) W)) φ⟫_ℂ =
-      mpvConnectedCorrelator A N 0 (s' - 1) O O' := by
-    simp only [LinearMap.sum_apply, LinearMap.smul_apply, inner_sum, inner_smul_right]
-    have h0 : ∀ k : Fin n,
-        ⟪φ, Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-          (ManyBody.chainWindow (k.val * Δ) (hwinW k).2) W) φ⟫_ℂ =
-          mpvConnectedCorrelator A N 0 (s' - 1) O O' := by
-      intro k
-      change mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-        (ManyBody.chainWindow (k.val * Δ) (hwinW k).2) W) = _
-      rw [hPQ k, hX_def, hY_def, ManyBody.placeAlong_sub, ManyBody.placeAlong_smul,
-        ManyBody.placeAlong_one, ManyBody.placeAlong_sub, ManyBody.placeAlong_smul,
-        ManyBody.placeAlong_one]
-      exact mpvExpectation_centred_pair A (by omega) (hQwin k) hne O O' he he'
-    exact sum_average_mul_eq hn1 h0
-  have hZ₂χ : ‖⟪χ, (∑ k : Fin n, (((1 : ℝ) / n : ℝ) : ℂ) •
-      Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-        (ManyBody.chainWindow (k.val * Δ) (hwinW k).2) W)) χ⟫_ℂ‖ ≤
-      2 * ((∑ k : Fin n, ‖⟪χ, Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-        (ManyBody.chainWindow (k.val * Δ) (hwinL k).2) X) χ⟫_ℂ‖) / n) := by
-    simp only [LinearMap.sum_apply, LinearMap.smul_apply, inner_sum, inner_smul_right]
-    have hfac : ∀ k : Fin n,
-        ⟪χ, Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-          (ManyBody.chainWindow (k.val * Δ) (hwinW k).2) W) χ⟫_ℂ =
-          ⟪χ, Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-            (ManyBody.chainWindow (k.val * Δ) (hwinL k).2) X) χ⟫_ℂ *
-            ⟪χ, Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-              (ManyBody.chainWindow (k.val * Δ + (s' - 1)) (hQwin k)) Y) χ⟫_ℂ := fun k ↦ by
-      rw [hPQ k]
-      exact inner_window_mul_window_eq hψ hψ1 (by omega) (by omega) (hwinL k).2
-        (hQwin k) X Y
-    have hy : ∀ k : Fin n,
-        ‖⟪χ, Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-          (ManyBody.chainWindow (k.val * Δ + (s' - 1)) (hQwin k)) Y) χ⟫_ℂ‖ ≤ 2 := by
-      intro k
-      have hYk : ‖Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ)
-          (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-            (ManyBody.chainWindow (k.val * Δ + (s' - 1)) (hQwin k)) Y)‖ ≤ 2 :=
-        (ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ Y).trans hYn
-      exact (MPSPreparation.norm_inner_apply_le (Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ)
-        (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-          (ManyBody.chainWindow (k.val * Δ + (s' - 1)) (hQwin k)) Y)) hχ).trans hYk
-    exact norm_sum_average_mul_le _ _ _ hfac hy
-  have hvar2 := hS T w Δ n N ψ hψ hψ1 (by omega) (by omega) (by omega) hnΔ hn1 hne W hW hWn
-    (fun _ ↦ (1 : ℝ) / n) fun _ ↦ le_of_eq (abs_of_nonneg (by positivity))
-  beta_reduce at hvar2
-  rw [← hφ_def, ← hχ_def] at hvar2
-  have hov2 := MPSPreparation.norm_inner_le_of_overlap hφ hχ hov hZ₂sym
-  rw [← hZ₂φ]
-  linarith
+  refine MPSPreparation.norm_le_six_mul_of_overlap (norm_normalizedMPVState hne) hχ hov hn1
+    (T := fun k ↦ Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
+      (ManyBody.chainWindow (k.val * Δ) (hwinL k)) X))
+    (W := fun k ↦ Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
+      (ManyBody.chainWindow (k.val * Δ) (hwinW k)) (P * Q)))
+    (fun k ↦ Matrix.isSymmetric_toEuclideanLin_iff.mpr (ManyBody.isHermitian_placeAlong _ hX))
+    (fun k ↦ Matrix.isSymmetric_toEuclideanLin_iff.mpr (ManyBody.isHermitian_placeAlong _ hW))
+    (fun k ↦ hcentred₁ _ (hwinL k)) (fun k ↦ ?_) (fun k ↦ ?_) ?_
+  · change mpvExpectation A N _ = _
+    rw [hPQ k]
+    exact hcentred _ (hQwin k)
+  · rw [hPQ k, inner_window_mul_window_eq hψ hψ1 (by omega) (by omega) (hwinL k) (hQwin k) X Y,
+      norm_mul, mul_comm]
+    gcongr
+    exact (MPSPreparation.norm_inner_apply_le (Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ) _)
+      hχ).trans ((ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ Y).trans hYn)
+  · rintro _ (rfl | rfl) c hc
+    · exact hS T L Δ n N ψ hψ hψ1 hL0 (by omega) (by omega) hnΔ hn1 hne X hX
+        (hXn.trans (by norm_num)) c hc
+    · exact hS T w Δ n N ψ hψ hψ1 (by omega) (by omega) (by omega) hnΔ hn1 hne _ hW hWn c hc
 
 end MPSTensor

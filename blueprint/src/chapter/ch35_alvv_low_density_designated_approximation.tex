@@ -1,4 +1,5 @@
 \section{One sharp designated-cut and global low-energy approximation}
+\label{sec:ld_designated_cut}
 
 The fixed-cut and global bounds in
 \cite[Theorem~thm:al-ld, lines 1096--1105]{Arad2016RigorousRG}
@@ -54,15 +55,17 @@ budget inversely proportional to the chain length.
     \label{lem:designated_sequential_mass}
     \lean{TNLean.MPS.AreaLaw.exists_unit_mps_of_designated_prefix_mass}
     \leanok
-    Let $1\le D_s\le D_g$ and fix a cut $k_0$.
-    Suppose the missing leading $D_s$-eigenvalue mass at $k_0$, when
-    internal, is at most $\delta/32$, while every other internal cut
+    Let $\psi$ be a unit chain vector, let $0<\delta\le1$ and
+    $1\le D_s\le D_g$, and fix a cut $k_0$.
+    Suppose that the prefix marginal of $\psi$ at $k_0$, when
+    internal, has missing leading $D_s$-eigenvalue mass at most
+    $\delta/32$, while the marginal at every other internal cut
     has missing leading $D_g$-eigenvalue mass at most
     $\delta/[32(L+1)]$.
     Then there is one unit open-boundary MPS $\Phi$ of bond dimension
     at most $D_g$, with designated-cut rank at most $D_s$, strict
     overlap greater than $1-\delta$, and squared distance at most
-    $\delta/2$ from the original unit vector.
+    $\delta/2$ from $\psi$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:variable_normalized_sequential}
@@ -74,4 +77,58 @@ budget inversely proportional to the chain length.
     characterization gives the global MPS representation. A boundary
     cut has exact rank at most one, hence at most $D_s$; empty and
     one-site chains are included.
+\end{proof}
+
+\begin{lemma}[From fixed-cut approximations to one state]
+    \label{lem:mps_of_prefix_log_rank}
+    \lean{TNLean.MPS.AreaLaw.exists_unit_mps_of_prefix_log_rank}
+    \leanok
+    Let $\psi$ be a unit vector on a chain of $L$ sites, $r\ge1$ an integer,
+    and $E$ a real function. Suppose that for every prefix cut $k\le L$ and
+    every $0<\epsilon\le1$ there is a unit vector $\phi$ with
+    $|\langle\phi,\psi\rangle|\ge1-\epsilon$ and
+    $\log\operatorname{SR}_k(\phi)\le\log r+E(\epsilon)$. Let $0<\delta\le1$,
+    put $\epsilon_s=\delta/64$ and $\epsilon_g=\delta/[64(L+1)]$, and assume
+    $E(\epsilon_s)\le E(\epsilon_g)$. For every cut $k_0$ there is one unit
+    open-boundary MPS $\Phi$ of bond dimension at most
+    $r\lceil e^{E(\epsilon_g)}\rceil$, with
+    $\operatorname{SR}_{k_0}(\Phi)\le r\lceil e^{E(\epsilon_s)}\rceil$,
+    $|\langle\Phi,\psi\rangle|>1-\delta$ and
+    $\|\Phi-\psi\|^2\le\delta/2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:regional_overlap_to_missing_mass,lem:designated_sequential_mass}
+    An integer rank $s$ with $\log s\le\log r+E$ is at most
+    $r\lceil e^E\rceil$. By
+    Lemma~\ref{lem:regional_overlap_to_missing_mass}, the marginal of $\psi$
+    at cut $k$ therefore has missing leading
+    $r\lceil e^{E(\epsilon)}\rceil$-eigenvalue mass at most $2\epsilon$.
+    Take $\epsilon=\epsilon_s$ at $k_0$ and $\epsilon=\epsilon_g$ at the
+    other cuts; the masses are at most $\delta/32$ and $\delta/[32(L+1)]$,
+    as required by Lemma~\ref{lem:designated_sequential_mass}.
+\end{proof}
+
+\begin{lemma}[From approximations of vectors to a subspace of matrix product states]
+    \label{lem:mps_basis_of_vector_approximations}
+    \lean{TNLean.MPS.AreaLaw.exists_orthonormal_mps_basis_of_single_vector_mps}
+    \leanok
+    Let $G$ be a subspace of dimension $n$, let $0<\delta\le1$ and
+    $\epsilon=\delta/(8(n+1))$. Suppose that every unit $\psi\in G$ has a
+    unit open-boundary MPS approximation $\phi$ of bond dimension at most $D$
+    with $\|\phi-\psi\|^2\le\epsilon/2$. Then there are unit open-boundary
+    MPS $\phi_1,\dots,\phi_n$ of bond dimension at most $D$ with
+    $\|\phi_i-b_i\|^2\le\epsilon/2$ for the standard orthonormal basis
+    $(b_i)$ of $G$, the linear map $F(b_i)=\phi_i$ is injective with
+    $n$-dimensional range $V=\operatorname{span}\{\phi_i\}$, the spaces $V$
+    and $G$ are $\delta$-close in both directions, and every vector of $V$,
+    in particular each vector of its standard orthonormal basis, is an
+    open-boundary MPS of bond dimension at most $nD$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mps_indexed_family_span}
+    Approximate each $b_i$. Then
+    $\sum_i\|\phi_i-b_i\|^2\le n\epsilon/2\le\delta/16<1$. Parseval's identity
+    and the Cauchy--Schwarz inequality give injectivity, $\dim V=n$, and
+    $(\delta/16)$-closeness in both directions.
+    Lemma~\ref{lem:mps_indexed_family_span} bounds the bond dimension on $V$.
 \end{proof}

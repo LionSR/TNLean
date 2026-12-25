@@ -19,7 +19,7 @@ A PEPS on the discrete torus (`TNLean/PEPS/Graph/Torus/TorusLatticeGraph.lean`) 
 automorphism: `A.transport (translate a b) = A` for all coordinate offsets
 `(a, b)`.  This is the faithful formalization of the source's setting, where one
 tensor is repeated at every site of a lattice on which translation is a symmetry
-(arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+(arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`).
 
 Translation invariance has two consequences used by the source's gauge reduction.
@@ -38,7 +38,7 @@ constancy on each orientation class is `TorusUniformBondDim` below.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -60,7 +60,7 @@ transport along every translation automorphism.  This is the faithful statement 
 the source's setting: one tensor repeated at every site, with translation a
 symmetry of the network.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def IsTorusTranslationInvariant (A : Tensor (torusGraph width height) d) : Prop :=
   ∀ (a : ZMod width) (b : ZMod height), A.transport (translate a b) = A
@@ -90,7 +90,7 @@ coefficient unchanged.  This is the physical-level statement of translation
 invariance, obtained from `stateCoeff_transport` and the defining fixed-point
 equation.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem stateCoeff_translationInvariant {A : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (a : ZMod width) (b : ZMod height)
@@ -114,7 +114,7 @@ edge equals the bond dimension at the original edge.  Transport invariance gives
 `A.bondDim (translateEdge a b e) = A.bondDim e` after reindexing through the edge
 action.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem bondDim_translateEdge_of_translationInvariant
     {A : Tensor (torusGraph width height) d}
@@ -212,7 +212,7 @@ theorem bondDim_torusUpEdge_const_of_translate
 horizontal edge: the bond dimension of any right edge is independent of its
 left endpoint.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem bondDim_torusRightEdge_const {A : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (p p' : TorusVertex width height) :
@@ -223,7 +223,7 @@ theorem bondDim_torusRightEdge_const {A : Tensor (torusGraph width height) d}
 /-- A translation-invariant tensor has the same bond dimension on every vertical
 edge: the bond dimension of any up edge is independent of its lower endpoint.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem bondDim_torusUpEdge_const {A : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (p p' : TorusVertex width height) :
@@ -243,7 +243,7 @@ least one edge of each orientation, so the reference dimensions exist. -/
 with horizontal dimension `Dh` and vertical dimension `Dv` when every horizontal
 edge has bond dimension `Dh` and every vertical edge has bond dimension `Dv`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def TorusUniformBondDim (bondDim : Edge (torusGraph width height) → ℕ) (Dh Dv : ℕ) : Prop :=
   (∀ e : Edge (torusGraph width height), IsHorizontalTorusEdge e → bondDim e = Dh) ∧
@@ -274,7 +274,7 @@ bond dimension `Dh` and every vertical edge has bond dimension `Dv`.  Each edge 
 the right edge (respectively up edge) of its endpoint by the normal form, and the
 class constancy carries the reference dimension across.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`, where translation invariance makes the gauge
 "the same matrix on all horizontal (vertical) edges". -/
 theorem torusUniformBondDim_of_translationInvariant {A : Tensor (torusGraph width height) d}

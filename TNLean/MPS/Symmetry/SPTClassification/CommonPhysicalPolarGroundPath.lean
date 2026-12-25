@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import TNLean.MPS.Tensor.IsometricBondCompression
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Tensor.IsometricBondCompression
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 
 /-!
@@ -44,18 +44,6 @@ arXiv:1010.3732, Section II.F.2, equation eq:sym:omega-gamma. -/
 def isometricBondEmbedding {d D E : ℕ}
     (V : Matrix (Fin E) (Fin D) ℂ) (A : MPSTensor d D) : MPSTensor d E :=
   fun i => V * A i * Vᴴ
-
-/-- An isometric bond inclusion preserves every positive-length periodic
-vector. Source context: arXiv:1010.3732, Section II.F.2,
-equation eq:sym:omega-gamma. -/
-theorem mpv_isometricBondEmbedding {d D E N : ℕ}
-    (V : Matrix (Fin E) (Fin D) ℂ) (hV : Vᴴ * V = 1)
-    (A : MPSTensor d D) (hN : 0 < N) (σ : Cfg d N) :
-    mpv (isometricBondEmbedding V A) σ = mpv A σ := by
-  refine mpv_eq_of_supported_isometric_bond_intertwiner
-    (isometricBondEmbedding V A) A V hV (fun i => ?_) (fun i => ?_) hN σ
-  all_goals simp only [isometricBondEmbedding, Matrix.mul_assoc,
-    ← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul, Matrix.mul_one]
 
 /-- A fixed isometric bond inclusion acts continuously on tensor families.
 Source context: arXiv:1010.3732, Section II.F.2,

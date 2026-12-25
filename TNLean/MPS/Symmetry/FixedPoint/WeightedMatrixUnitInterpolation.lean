@@ -132,21 +132,6 @@ theorem twistedTensor_weightedMatrixUnitInterpolation
   change W * (X * _ * _) = X * (W * _) * _
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hW.eq, Matrix.mul_assoc X W]
 
-/-- The entire weighted matrix-unit interpolation is symmetric under the
-physical representation induced by the common-factor virtual direct sum.
-The on-site action is independent of `γ`.
-Schuch–Pérez-García–Cirac, arXiv:1010.3732, Section II.F.2,
-equations `eq:sym:omega-gamma` and `eq:1d-sym:jointsym`. -/
-theorem weightedMatrixUnitInterpolation_isOnSiteSymmetric
-    {G : Type} [Group G] {D₀ D₁ : ℕ} {ω : ScalarCocycle G}
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω)
-    (γ : ℝ) :
-    IsOnSiteSymmetric (weightedMatrixUnitInterpolation D₀ D₁ γ)
-      (sptFixedPointAction (ρ₀.directSum ρ₁) 1) := fun g =>
-  GaugeEquiv.sameMPV ⟨sptGauge (ρ₀.directSum ρ₁) g,
-    fun p => twistedTensor_weightedMatrixUnitInterpolation ρ₀ ρ₁ g γ p⟩
-
 /-- The weighted MPS tensor depends continuously on the interpolation
 parameter when both endpoint bond spaces are nonzero. -/
 theorem continuous_weightedMatrixUnitInterpolation {D₀ D₁ : ℕ}
@@ -244,41 +229,5 @@ theorem mpv_weightedMatrixUnitInterpolation_eq_incomingBondProduct
       ((incomingBondEquiv (D₀ + D₁) (L + 1) σ i).1)
       ((incomingBondEquiv (D₀ + D₁) (L + 1) σ i).2))]
   simp [incomingBondEquiv]
-
-/-- The first endpoint state is the product of normalized diagonal bonds
-on the first summand, embedded in the common physical alphabet. This is an
-identity of positive-length MPV coefficients, rather than a letterwise
-identity with a zero-padded smaller tensor. -/
-theorem mpv_weightedMatrixUnitInterpolation_zero
-    (D₀ D₁ L : ℕ)
-    (σ : Fin (L + 1) → Fin ((D₀ + D₁) * (D₀ + D₁))) :
-    mpv (weightedMatrixUnitInterpolation D₀ D₁ 0) σ =
-      ∏ i : Fin (L + 1),
-        let b := incomingBondEquiv (D₀ + D₁) (L + 1) σ i
-        if b.1 = b.2 then
-          match finSumFinEquiv.symm b.1 with
-          | Sum.inl _ => ((Real.sqrt (D₀ : ℝ) : ℂ)⁻¹)
-          | Sum.inr _ => 0
-        else 0 := by
-  rw [mpv_weightedMatrixUnitInterpolation_eq_incomingBondProduct]
-  simp only [normalizedBondInterpolationMatrix_zero_apply]
-  rfl
-
-/-- The second endpoint state is the product of normalized diagonal bonds
-on the second summand, embedded in the same physical alphabet. -/
-theorem mpv_weightedMatrixUnitInterpolation_one
-    (D₀ D₁ L : ℕ)
-    (σ : Fin (L + 1) → Fin ((D₀ + D₁) * (D₀ + D₁))) :
-    mpv (weightedMatrixUnitInterpolation D₀ D₁ 1) σ =
-      ∏ i : Fin (L + 1),
-        let b := incomingBondEquiv (D₀ + D₁) (L + 1) σ i
-        if b.1 = b.2 then
-          match finSumFinEquiv.symm b.1 with
-          | Sum.inl _ => 0
-          | Sum.inr _ => ((Real.sqrt (D₁ : ℝ) : ℂ)⁻¹)
-        else 0 := by
-  rw [mpv_weightedMatrixUnitInterpolation_eq_incomingBondProduct]
-  simp only [normalizedBondInterpolationMatrix_one_apply]
-  rfl
 
 end MPSTensor

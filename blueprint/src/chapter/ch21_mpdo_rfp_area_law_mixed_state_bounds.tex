@@ -159,27 +159,24 @@
 % CPSV16 Proposition 4.5 (`PropILILp1`), lines 801--807.
 % Provenance: source-label audit completed in issue #5917.
 % Gap: docs/paper-gaps/cpgsv17_mpdo_mutual_information_bound.tex.
-\begin{lemma}[Printed mutual-information proposition]
-    \label{thm:cpsv_prop45_printed_status}
-    \notready
-    \uses{prop:mutual_info_monotone,thm:mpdo_finite_chain_mutual_information_four_log,thm:cpsv_prop45_limit_counterexample}
+\begin{remark}[The three claims on the mutual information]
+    \label{rem:cpsv_prop45}
     Proposition~4.5 of \cite{Cirac2016MPDO_arXiv} asserts that
-    $I_L\le I_{L+1}$ for $L<\lfloor N/2\rfloor$, that mutual information is
-    bounded by $4\log D$, and that an iterated thermodynamic limit exists.
-
-    While monotonicity and the finite-chain bound hold, the thermodynamic-limit
-    clause fails without additional convergence hypotheses: for the
-    parity-sensitive MPDO in Lemma~\ref{thm:cpsv_prop45_limit_counterexample},
-    $I_L^{(N)}$ alternates between $0$ (odd $N$) and $h_2(1/3)>0$ (even $N$), so
-    the limit as $N\to\infty$ does not exist.
-\end{lemma}
+    $I_L\le I_{L+1}$ for $L<\lfloor N/2\rfloor$, that the mutual information is
+    bounded by $4\log D$, and that an iterated thermodynamic limit exists. The
+    first claim is Lemma~\ref{prop:mutual_info_monotone} and the second is
+    Lemma~\ref{thm:mpdo_finite_chain_mutual_information_four_log}. The third
+    claim is false: for the parity-sensitive MPDO of
+    Lemma~\ref{thm:cpsv_prop45_limit_counterexample}, $I_L^{(N)}$ alternates
+    between $0$ (odd $N$) and $h_2(1/3)>0$ (even $N$).
+\end{remark}
 
 \begin{lemma}[Monotonicity of the mutual information]
     \label{prop:mutual_info_monotone}
     \lean{mutualInfoChain_monotone}
     \leanok
     \uses{def:mutual_info_chain}
-    Let $M$ generate an MPDO whose finite-chain operator $\rho^{(N)}(M)$ is
+    Let $M$ be an MPO tensor whose finite-chain operator $\rho^{(N)}(M)$ is
     positive semidefinite with nonzero trace. For every block length $L$ with
     $2L+1\le N$, covering the range $1\le L<\lfloor N/2\rfloor$ of
     \cite[Proposition~4.5, line~801]{Cirac2016MPDO_arXiv}, $I_L\le I_{L+1}$.
@@ -336,11 +333,19 @@ applied to its two factors
         MPOTensor.refineFirstBlock_isChannel,
         MPOTensor.coarsenFirstBlock_isChannel}
     \leanok
-    \uses{def:mutual_info_chain}
-    On the bipartite normalized state $\sigma^{(N)}_{L:K}$ of
-    Definition~\ref{def:mutual_info_chain}, the flattened local maps on the two
-    factors are denoted by $\widehat{\mathcal T}_L$ and
-    $\widehat{\mathcal S}_K$.
+    \uses{def:mpdo_global_renormalization_maps,lem:mpdo_global_renormalization_maps_cptp}
+    For physical maps $\mathcal T:M_d\to M_{d^2}$ and
+    $\mathcal S:M_{d^2}\to M_d$, numbering the configurations of a block turns
+    the maps of Definition~\ref{def:mpdo_global_renormalization_maps} into maps
+    \begin{align}
+        \widehat{\mathcal T}_n & :M_{d^{n+1}}\to M_{d^{n+2}},
+        \notag                                                  \\
+        \widehat{\mathcal S}_n & :M_{d^{n+2}}\to M_{d^{n+1}},
+        \notag
+    \end{align}
+    denoted by the same symbols, where $n$ counts the unchanged sites of the
+    block. They are trace-preserving and completely positive whenever
+    $\mathcal T$ and $\mathcal S$ are.
 \end{definition}
 
 \begin{lemma}[Renormalization maps transfer one site across a cut]
@@ -420,7 +425,7 @@ applied to its two factors
     Let $M$ generate positive semidefinite ring operators with
     $\tr[\rho^{(N)}(M)]\neq0$ for every $N\geq1$, so that normalized states are
     well-defined. If $M$ satisfies the local renormalization fixed-point
-    equations of Definition~4.1, then $M$ saturates the area law:
+    equations of Definition~\ref{def:is_rfp_via_ts}, then $M$ saturates the area law:
     $I_L(M)=I_{L+1}(M)$ whenever
     $1\leq L<\lfloor N/2\rfloor$.
 \end{lemma}
@@ -460,7 +465,7 @@ applied to its two factors
     \cite[Appendix~C, lines~1333--1341]{Cirac2016MPDO_arXiv}, let $M$ generate
     positive semidefinite ring operators with $\tr[\rho^{(N)}(M)]\neq0$ for
     every $N\geq1$. If $M$ satisfies the local renormalization fixed-point
-    equations of Definition~4.1, then $\mathcal T_M^2=\mathcal T_M$ and $M$
+    equations of Definition~\ref{def:is_rfp_via_ts}, then $\mathcal T_M^2=\mathcal T_M$ and $M$
     saturates the area law.
 \end{lemma}
 
@@ -491,7 +496,7 @@ applied to its two factors
     \lean{mutualInfoChain_nonneg}
     \leanok
     \uses{def:mutual_info_chain,lem:block_entropy_nonneg}
-    Let $M$ generate an MPDO whose finite-chain operator $\rho^{(N)}(M)$ is positive
+    Let $M$ be an MPO tensor whose finite-chain operator $\rho^{(N)}(M)$ is positive
     semidefinite with nonzero trace. For every block length $L\le N$, one has
     $0\le I_L$.
 \end{lemma}
@@ -724,7 +729,7 @@ applied to its two factors
     \leanok
     \uses{def:lpdo,thm:lpdo_block_channel_image}
     Let $M$ be an LPDO. There exist an ancillary dimension $d_K$, a
-    purifying bond dimension $D'$, and a local-purification family $A$, all
+    purifying bond dimension $D'$, and a local purification $A$ of $M$, all
     independent of the cut, such that for every decomposition $N=L+K$,
     \begin{align}
         \sigma^{(N)}_{L:K}(M)
@@ -749,7 +754,7 @@ applied to its two factors
     \leanok
     \uses{def:mutual_info_chain,def:doubled_tensor}
     Let $M$ be an MPO tensor whose generated $N$-site operator is positive
-    semidefinite. Let $A$ be an MPS tensor of bond dimension $D'\geq1$ whose
+    semidefinite. Let $A$ be an MPS tensor of bond dimension $D'$ whose
     $N$-site vector is nonzero. Suppose that, across the cut $L\mid(N-L)$, the
     normalized state generated by $M$ is obtained from the normalized pure state
     of $A$ by trace-preserving completely positive maps $\Phi_L$ and $\Phi_R$ on
@@ -781,14 +786,13 @@ applied to its two factors
 
 \begin{lemma}[Mutual-information bound for a locally purified tensor]
     \label{thm:lpdo_mutual_info_bound}
-    \lean{MPOTensor.purifyingBondDimension_pos_of_trace_ne_zero,
-        MPOTensor.mutualInfoChain_le_of_lpdoWitness,
+    \lean{MPOTensor.mutualInfoChain_le_of_lpdoWitness,
         MPOTensor.IsLPDO.exists_mutualInfoChain_le_purifyingBond}
     \leanok
     \uses{def:lpdo,def:mutual_info_chain,thm:lpdo_block_channel_image}
     Fix a local-purification representation with purifying MPS bond dimension
-    $D'$. If the $N$-site operator is positive semidefinite and its purifying
-    pure state is nonzero, then $I_L(M)\leq4\log D'$ for every $L\leq N$.
+    $D'$. If the purifying vector on $N$ sites is nonzero, then $D'\geq1$ and
+    $I_L(M)\leq4\log D'$ for every $L\leq N$.
 
     Consequently, if $M$ is an LPDO, $N\geq1$, and
     $\tr\rho^{(N)}(M)\neq0$, then its local-purification representation

@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
+public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
 public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
-public import TNLean.MPS.Symmetry.SPTClassification.EmbeddedFixedPointParent
 import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
 import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
 import QICLean.Channel.KrausMap.SingleKrausMap

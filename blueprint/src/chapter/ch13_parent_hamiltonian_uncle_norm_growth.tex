@@ -5,7 +5,7 @@ The norm calculation of
 \cite[low-energy-state lemma]{FernandezGonzalez2015Uncle}
 uses unital diagonal blocks and their faithful stationary dual trace-one
 densities. Full perturbation span implies diagonal injectivity and strict
-mixed-transfer damping in both orientations. The exact finite transfer
+mixed-transfer damping. The exact finite transfer
 contraction and the moving-wall bounds then give the normalized squared-norm
 limit and its generic quadratic growth.
 
@@ -27,8 +27,7 @@ limit and its generic quadratic growth.
 \begin{lemma}[Mixed damping from perturbation span]
     \label{lem:uncle_mixed_damping_from_span}
     \lean{MPSTensor.mixedMapSpectralRadius_comm,
-        MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_lt_one,
-        MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one}
+        MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_lt_one}
     \leanok
     \uses{def:uncle_boundary_space}
     Suppose that the one-site perturbation letters span the full block
@@ -93,7 +92,9 @@ limit and its generic quadratic growth.
     \lean{MPSTensor.uncleTwoWallTransfer_factorization_bound}
     \leanok
     \uses{lem:uncle_injective_transfer_decay,lem:uncle_wall_gram_linear_bounds,lem:uncle_wall_rank_one_contraction}
-    Under the stated canonical spectral conditions, let $T_N$ denote the
+    Let $A,B$ be injective unital blocks with faithful stationary dual
+    densities of trace one, whose mixed transfer maps have spectral radius
+    below one, and let $T_N$ denote the
     source transfer contraction. There are $C>0$ and $0<z<1$ such
     that, for every positive $N$,
     \begin{align}
@@ -129,13 +130,16 @@ limit and its generic quadratic growth.
         MPSTensor.uncleTwoWallTrialSource_ae_quadratic_norm_growth}
     \leanok
     \uses{lem:uncle_trial_norm_factorization_error,thm:uncle_wall_gram_linear_limit,cor:uncle_wall_gram_pair_generic_positive,lem:uncle_diagonal_injectivity,lem:uncle_mixed_damping_from_span,lem:uncle_trial_norm_transfer}
-    Under the stated canonical normalization and strict mixed damping,
-    the source trial satisfies
+    Under the hypotheses of
+    Lemma~\ref{lem:uncle_trial_norm_factorization_error}, the source trial
+    satisfies
     \begin{align}
         \frac{\lVert\phi_N\rVert^2}{(N+1)^2}
         \longrightarrow\operatorname{Re}(\kappa_R\kappa_L).
     \end{align}
-    For almost every pair $(R,L)$ there are $c,C>0$ such
+    If, moreover, some pair of walls gives a full perturbation span with
+    these diagonal blocks, then for almost every pair $(R,L)$ there are
+    $c,C>0$ such
     that, for all sufficiently large $N$,
     \begin{align}
         c(N+1)^2\le\lVert\phi_N\rVert^2\le C(N+1)^2.
@@ -145,12 +149,13 @@ limit and its generic quadratic growth.
 \end{lemma}
 \begin{proof}
     \leanok
-    If a full perturbation span is possible for the fixed diagonal
-    blocks, it supplies the strict mixed damping needed for this limit
-    by Lemma~\ref{lem:uncle_mixed_damping_from_span}.
     Divide the quantitative error by $(N+1)^2$. Its geometric upper bound
     tends to zero, while the normalized wall weights converge to their
-    slopes. Almost every pair has both slopes positive, so their
+    slopes. A full perturbation span implies injectivity of the diagonal
+    blocks and the strict mixed damping, by
+    Lemmas~\ref{lem:uncle_diagonal_injectivity}
+    and~\ref{lem:uncle_mixed_damping_from_span}, and then
+    almost every pair has both slopes positive, so their
     product has positive real part. Convergence then bounds the normalized
     squared norm above and below by positive constants.
 \end{proof}

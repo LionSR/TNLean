@@ -2,12 +2,11 @@
 
 The scanner uses one truncated state on an entire family of comparison
 prefixes. The following consequence of entropy continuity transfers the
-original prefix bound to that same state. The original entropy estimate
-and the compact-region volume estimate remain explicit hypotheses.
+original prefix bound to that same state.
 
 \begin{lemma}[Uniform entropy transfer on positive-depth prefixes]
     \label{thm:al_positive_prefix_entropy_transfer}
-    \lean{TNLean.PEPS.AreaLaw.Scan.eventually_regionEntropy_positiveDepthPrefix_le}
+    \lean{TNLean.PEPS.AreaLaw.Scan.regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le}
     \leanok
     \uses{def:al_scan_comparison_prefixes}
     Fix an integer $q\ge1$, a real number $g>0$, and a real constant

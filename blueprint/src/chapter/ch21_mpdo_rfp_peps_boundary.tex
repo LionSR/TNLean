@@ -186,8 +186,8 @@ $D_{\mathrm v}$.
     (Theorem~\ref{thm:peps_horizontal_blocking_not_row_transfer_fixed_point}),
     but is derived without external radial hypotheses under axis-swap or
     unitary-intertwined axis-swap symmetry
-    (Lemma~\ref{lem:peps_isotropic_radial_blocking}), where exact fixed-point
-    invariance for all $N\geq 1$ is completely characterized by
+    (Lemma~\ref{lem:peps_isotropic_radial_blocking}), where, for $A\neq0$, exact
+    fixed-point invariance for all $N\geq 1$ is completely characterized by
     phase-idempotence of $B$
     (Theorem~\ref{thm:peps_isotropic_row_transfer_dichotomy} and
     Theorem~\ref{thm:peps_isotropic_double_line_counterexample})
@@ -229,7 +229,8 @@ $D_{\mathrm v}$.
 
 \begin{definition}[Algebraic PEPS renormalization fixed-point relation]
     \label{def:peps_rfp_relation}
-    \lean{TNLean.PEPS.IsPEPSBoundaryRFP}
+    \lean{TNLean.PEPS.IsPEPSHorizontalBlocking,
+        TNLean.PEPS.IsPEPSBoundaryRFP}
     \leanok
     \discussion{7371}
     \uses{def:peps_local_boundary_tensor}
@@ -254,6 +255,8 @@ $D_{\mathrm v}$.
         B_{u_2,b_2}.
         \label{eq:peps_horizontal_blocking}
     \end{align}
+    Without~(\ref{eq:peps_insert_normalization}), for an arbitrary insert $B$,
+    it is the \emph{unnormalized horizontal blocking relation}.
     This specifies the algebraic spaces, leg ordering, and normalization
     omitted from the PEPS renormalization diagram at
     \cite[lines~716--720]{Cirac2016MPDO_arXiv}
@@ -675,6 +678,7 @@ $D_{\mathrm v}$.
     \lean{TNLean.PEPS.IsUnitaryAxisSwapPEPS.isRowTransferFixedPoint_of_phase_idempotent,
         TNLean.PEPS.IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_of_phase_idempotent,
         TNLean.PEPS.IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_of_isIdempotent,
+        TNLean.PEPS.IsPEPSBoundaryRFP.mpo_localBoundaryMPOTensor_ne_zero,
         TNLean.PEPS.IsUnitaryAxisSwapPEPS.isRowTransferFixedPoint_iff_phase_idempotent,
         TNLean.PEPS.IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_iff_phase_idempotent}
     \leanok
@@ -690,7 +694,7 @@ $D_{\mathrm v}$.
               then $\rho^{(N)}(E_A)$ is an exact row-transfer fixed point of
               $\mathbb{E}_A^{(N)}$ for every $N>0$ and $E_A$ satisfies
               Definition~\ref{def:is_rfp_via_ts}.
-        \item Assuming $\rho^{(2)}(E_A)\neq 0$ and $\rho^{(3)}(E_A)\neq 0$,
+        \item If $A\neq0$, then $\rho^{(N)}(E_A)\neq0$ for every $N>0$, and
               the boundary operator $\rho^{(N)}(E_A)$ is an exact row-transfer
               fixed point of $\mathbb{E}_A^{(N)}$ for every $N>0$ if and only
               if there exist $\zeta\in\C$ with $\lvert\zeta\rvert=1$ and a
@@ -702,7 +706,7 @@ $D_{\mathrm v}$.
 
 \begin{proof}
     \leanok
-    \uses{lem:peps_unit_frobenius_idempotent_rigidity,lem:peps_isotropic_radial_blocking,thm:peps_rfp_implies_boundary_rfp}
+    \uses{lem:peps_unit_frobenius_idempotent_rigidity,lem:peps_isotropic_radial_blocking,thm:peps_rfp_implies_boundary_rfp,lem:peps_boundary_insert_normalization}
     For~(1), Lemma~\ref{lem:peps_unit_frobenius_idempotent_rigidity}(2) gives
     $\lvert\tr(B^N)\rvert^2=1$ for every $N>0$ from $\tr(BB^\dagger)=1$ and
     phase-idempotence. Substituting into
@@ -712,7 +716,14 @@ $D_{\mathrm v}$.
     Lemma~\ref{thm:peps_rfp_implies_boundary_rfp} gives
     Definition~\ref{def:is_rfp_via_ts}. The idempotent case takes $\zeta=1$.
 
-    For~(2), sufficiency is~(1). Conversely, if
+    For~(2), let $\mathcal T$ be the physical-trace transfer of $E_A$.
+    By~(\ref{eq:peps_phys_trace_transfer_scaling}) and $\tr(BB^\dagger)=1$ it is
+    idempotent. If $A^s_{l,r,u,b}\neq0$, then
+    $\mathcal T_{(l,l),(r,r)}=\sum_{s',u',b'}\lvert A^{s'}_{l,r,u',b'}\rvert^2>0$,
+    so $\mathcal T\neq0$ and
+    $\tr\rho^{(N)}(E_A)=\tr(\mathcal T^N)=\rank\mathcal T\neq0$ for every $N>0$.
+
+    Sufficiency of the condition on $B$ is~(1). Conversely, if
     $\mathbb{E}_A^{(N)}(\rho^{(N)}(E_A))=\rho^{(N)}(E_A)$ for every $N>0$,
     comparing with~(\ref{eq:peps_isotropic_eigenvalue_law}) yields
     $(\lvert\tr(B^N)\rvert^2-1)\rho^{(N)}(E_A)=0$, so nonvanishing at

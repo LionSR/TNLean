@@ -170,20 +170,16 @@ construct the preceding safe-box estimate.
 \begin{lemma}[Trace bound and smallness of the step weight]
     \label{thm:arealaw-final-sharp-source}
     \lean{TNLean.PEPS.AreaLaw.Scan.finalSharp_traceDistance_power,
-        TNLean.PEPS.AreaLaw.Scan.finalSharp_source_error_le_of_finalSharpErrorThreshold_le,
         TNLean.PEPS.AreaLaw.Scan.finalSharp_transport_smallness_of_threshold_le}
     \leanok
-    For fixed $q\geq1$, $g>0$ and $C_{\rm vol}\geq0$, the source estimate
+    For $g>0$, a real number $t\leq\sqrt{2\min(n^{-1000},g/4)/g}$ satisfies
     \begin{align}
-        t & \leq\sqrt{2\min(n^{-1000},g/4)/g}
-        \leq\sqrt{2/g}\,n^{-500}
+        t & \leq\sqrt{2/g}\,n^{-500}.
         \label{eq:final_scalar_trace}
     \end{align}
-    is covered by $C_{\rm tr}=\sqrt{2/g}$ in the preceding theorem.
-    If $|X|\leq C_{\rm vol}n^2$, its first-region dimension bound
-    is covered by $C_{\dim}=C_{\rm vol}\log q$.
-    In addition, for fixed $C_r\geq0$ and $c_t>0$, a uniform
-    threshold gives
+    For fixed $q\geq1$, $C_r\geq0$ and $c_t>0$ there is a threshold beyond which
+    the scales (\ref{eq:final_scalar_scales}) satisfy, with
+    $\ell_q(r)=1+(2r+1)^2\log q$,
     \begin{align}
         a\,\ell_q(\lceil C_r\log^2n\rceil) & \leq c_t.
         \label{eq:final_scalar_transport}
@@ -199,10 +195,3 @@ construct the preceding safe-box estimate.
     Multiply it by $a\leq C_an^{-0.74994}$ and absorb the fixed
     logarithmic factor into any strictly smaller negative power.
 \end{proof}
-
-These are scalar implications. Applying them to the sharp comparison
-requires its same-point finite-copy inequalities and the entropy-to-information
-bridge. All replica remainders must first tend to zero with $n,W,a,\tau$
-and the physical instance fixed. The chosen round and interpolation parameter
-may vary with the replica count. No uniform replica rate in the system size
-is asserted.

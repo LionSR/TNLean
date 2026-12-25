@@ -205,18 +205,4 @@ theorem twoSiteBondInteraction_le_parentInteraction_of_groundSpaceMap
         twoSiteBondInteraction_kills_map_groundSpace_of_groundSpaceMap A η hkill g hg]
       simp
 
-/-- The independent-bond penalty is bounded above by the canonical two-site
-parent interaction of the fixed-point tensor. Source: arXiv:1010.3732,
-Section II.D.2, `eq:phase-nosym:iso-hamiltonian`. -/
-theorem twoSiteBondInteraction_le_parentInteraction_sptFixedPointTensor
-    (D : ℕ) (hD : 0 < D) :
-    twoSiteBondInteraction
-        (Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm
-          (bondPenalty (matrixUnitBondVector D))) ≤
-      LinearMap.toMatrix' (parentInteraction (sptFixedPointTensor D) 2) :=
-  twoSiteBondInteraction_le_parentInteraction_of_groundSpaceMap
-    (sptFixedPointTensor D) (matrixUnitBondVector D)
-    (matrixUnitBondVector_sum_normSq D hD)
-    (twoSiteBondInteraction_groundSpaceMap_sptFixedPointTensor D hD)
-
 end MPSTensor

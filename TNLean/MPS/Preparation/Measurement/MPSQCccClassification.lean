@@ -192,30 +192,9 @@ private theorem single_mul_mul_single_conj {α : Type*} [Fintype α] [DecidableE
     Matrix.single x₀ x (1 : ℂ) * ρ * (Matrix.single x₀ x (1 : ℂ))ᴴ =
       ((Matrix.single x₀ x (1 : ℂ))ᴴ * Matrix.single x₀ x (1 : ℂ) * ρ).trace •
         Matrix.single x₀ x₀ 1 := by
-  have htr : ((Matrix.single x₀ x (1 : ℂ))ᴴ * Matrix.single x₀ x (1 : ℂ) * ρ).trace = ρ x x := by
-    rw [conjTranspose_single, star_one, single_mul_single_same, mul_one, Matrix.trace]
-    rw [Finset.sum_eq_single x]
-    · simp [Matrix.diag_apply, Matrix.mul_apply, Matrix.single_apply]
-    · intro a _ ha
-      simp [Matrix.diag_apply, Matrix.mul_apply, ha.symm]
-    · intro h
-      exact absurd (Finset.mem_univ _) h
-  rw [htr]
-  ext a b
-  rw [Matrix.smul_apply, smul_eq_mul, conjTranspose_single, star_one]
-  simp only [Matrix.mul_apply, Matrix.single_apply]
-  by_cases ha : a = x₀
-  · by_cases hb : b = x₀
-    · subst ha; subst hb
-      rw [Finset.sum_eq_single x]
-      · rw [Finset.sum_eq_single x]
-        · simp
-        · intro c _ hc; simp [hc.symm]
-        · intro h; exact absurd (Finset.mem_univ _) h
-      · intro c _ hc; simp [hc.symm]
-      · intro h; exact absurd (Finset.mem_univ _) h
-    · simp [Ne.symm hb]
-  · simp [Ne.symm ha]
+  rw [conjTranspose_single, star_one, single_mul_mul_single, single_mul_single_same,
+    Matrix.trace_single_mul, smul_single]
+  simp
 
 /-- **Depth-`0`, `1`-block `QCcc` reset channel on any finite geometry.** Given any finite geometry
 `Γ`, environment site set `D`, dimension bound `B` bounding `X s` outside `D`, and target basis
@@ -317,64 +296,36 @@ theorem exists_isQCccBlock_reset_basis (Γ : Geometry S) (D : Finset S) (B : ℕ
     rw [hf]
     let x : Config X := fun s ↦ (f s (Finset.mem_toList.mpr (Finset.mem_univ s))).1
     refine ⟨x, ?_⟩
-    have hmid :
-        piKronecker (corr f) *
-            (Matrix.of fun y w : Config (fun s ↦ X s × Unit) ↦
-              if y = w ∧ ∀ s (hs : s ∈ sites), w s = f s hs then (1 : ℂ) else 0) =
-          Matrix.single (e.symm x₀) (e.symm x) 1 := by
+    have hproj : (Matrix.of fun y w : Config (fun s ↦ X s × Unit) ↦
+        if y = w ∧ ∀ s (hs : s ∈ sites), w s = f s hs then (1 : ℂ) else 0) =
+          Matrix.single (e.symm x) (e.symm x) 1 := by
       ext y w
-      simp only [Matrix.mul_apply, piKronecker_apply, Matrix.of_apply, Matrix.single_apply]
-      rw [Finset.sum_eq_single (e.symm x)]
-      · have hiff : (∀ s (hs : s ∈ sites), w s = f s hs) ↔ w = e.symm x := by
-          constructor
-          · intro hall
-            funext s
-            exact Prod.ext (congrArg Prod.fst (hall s (Finset.mem_toList.mpr (Finset.mem_univ s))))
-              rfl
-          · intro hw s hs
-            exact Prod.ext (congrArg Prod.fst (congrFun hw s)) (Subsingleton.elim _ _)
-        by_cases hwx : w = e.symm x
-        · subst hwx
-          have hcond : e.symm x = e.symm x ∧ ∀ s (hs : s ∈ sites), (e.symm x) s = f s hs :=
-            ⟨rfl, hiff.mpr rfl⟩
-          rw [ite_eq_left hcond, mul_one]
-          by_cases hy : y = e.symm x₀
-          · subst hy
-            rw [ite_eq_left ⟨rfl, rfl⟩]
-            refine Finset.prod_eq_one fun s _ ↦ ?_
-            simp [corr, swapUnitMatrix_apply, e, x]
-          · rw [ite_eq_right fun h ↦ hy h.1.symm]
-            obtain ⟨s, hs⟩ := Function.ne_iff.mp hy
-            refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
-            have hne : (y s).1 ≠ x₀ s := fun h ↦ hs (Prod.ext h rfl)
-            have hsw : Equiv.swap (x s) (x₀ s) (y s).1 ≠ x s := fun h ↦
-              hne (by simpa using congrArg (Equiv.swap (x s) (x₀ s)) h)
-            simp [corr, swapUnitMatrix_apply, e, x, hsw]
-        · have hno : ¬ (e.symm x = w ∧ ∀ s (hs : s ∈ sites), w s = f s hs) := fun h ↦ hwx h.1.symm
-          rw [ite_eq_right hno, mul_zero, ite_eq_right fun h ↦ hwx h.2.symm]
-      · intro z _ hz
-        have hno : ¬ (z = w ∧ ∀ s (hs : s ∈ sites), w s = f s hs) := fun h ↦
-          hz (by
-            rw [h.1]
-            funext s
-            exact Prod.ext (congrArg Prod.fst (h.2 s (Finset.mem_toList.mpr (Finset.mem_univ s))))
-              rfl)
-        rw [ite_eq_right hno, mul_zero]
-      · intro h
-        exact absurd (Finset.mem_univ _) h
-    rw [hmid]
+      have hiff : (∀ s (hs : s ∈ sites), w s = f s hs) ↔ e.symm x = w :=
+        ⟨fun hall ↦ funext fun s ↦ (hall s (Finset.mem_toList.mpr (Finset.mem_univ s))).symm,
+          fun hw s _ ↦ (congrFun hw s).symm⟩
+      rw [Matrix.of_apply, Matrix.single_apply]
+      refine if_congr ⟨fun h ↦ ?_, fun h ↦ ⟨h.1.symm.trans h.2, hiff.mpr h.2⟩⟩ rfl rfl
+      exact ⟨(hiff.mp h.2).trans h.1.symm, hiff.mp h.2⟩
+    -- The correction carries the measured outcome to `x₀`.
+    have hcol : ∀ y, piKronecker (corr f) y (e.symm x) = if y = e.symm x₀ then 1 else 0 := by
+      intro y
+      have hs : ∀ s, corr f s (y s) (e.symm x s) = if y s = e.symm x₀ s then 1 else 0 := fun s ↦ by
+        refine (swapUnitMatrix_apply _ _ _ _).trans (if_congr ?_ rfl rfl)
+        change Equiv.swap (x s) (x₀ s) (y s).1 = x s ↔ y s = (x₀ s, ())
+        rw [Equiv.swap_apply_eq_iff, Equiv.swap_apply_left, Prod.ext_iff]
+        simp
+      simp only [piKronecker_apply, hs, Finset.prod_ite_zero, Finset.prod_const_one,
+        Finset.mem_univ, true_imp_iff, funext_iff]
+    rw [hproj]
     ext y z
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, basisInclusion, Matrix.submatrix_apply,
-      Matrix.one_apply, id_eq, Matrix.single_apply, Equiv.toEmbedding_apply]
-    rw [Finset.sum_eq_single (e.symm z)]
-    · rw [Finset.sum_eq_single (e.symm y)]
-      · simp [e.symm.injective.eq_iff]
-      · intro w _ hw; simp only [hw, ↓reduceIte, star_zero, EmbeddingLike.apply_eq_iff_eq, mul_ite,
-          mul_one, mul_zero, ite_self]
-      · intro h; exact absurd (Finset.mem_univ _) h
-    · intro w _ hw; simp only [RCLike.star_def, MonoidWithZeroHom.map_ite_one_zero, mul_ite,
-        mul_one, mul_zero, hw, ↓reduceIte]
-    · intro h; exact absurd (Finset.mem_univ _) h
+    rw [mul_basisInclusion_apply, conjTranspose_basisInclusion_mul_apply]
+    by_cases hz : z = x
+    · subst hz
+      refine (Matrix.mul_single_apply_same _ _ _ _ _).trans ?_
+      rw [mul_one]
+      refine (hcol _).trans ?_
+      simp [Matrix.single_apply, eq_comm]
+    · simp [Ne.symm hz, Matrix.mul_apply]
   choose x hx using hkraus
   have heff : ∑ p : cTot.Index, (cTot.kraus KrausGate.ev p)ᴴ * cTot.kraus KrausGate.ev p = 1 :=
     KrausFamily.isTP_iff_effect_eq_one.mp (cTot.isTP_krausFamily KrausGate.ev hcTotTP)

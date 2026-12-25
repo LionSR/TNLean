@@ -1,43 +1,49 @@
-\begin{lemma}[Commutation of adjacent two-site basic support projectors]
-    \label{thm:appendixB_two_site_basic_support_projectors_commute}
-    \lean{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection_commute_lifts}
+\begin{lemma}[Overlapping two-site commutation in structural form]
+    \label{thm:appendixB_overlapping_two_site_commutation}
+    \lean{MPSTensor.hasOverlappingTwoSiteCommutation_of_groundSpace_eq_iSup}
+    \lean{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation}
     \leanok
-    \uses{thm:appendixB_virtual_bond_projectors_commute,thm:appendixB_physical_isometry_tensor_power,thm:appendixB_two_site_basic_support_projector}
-    Let $(P_2)_{01}$ and $(P_2)_{12}$ be the two adjacent placements of the
-    two-site basic support projector on three physical sites. As the local
-    three-site consequence of the parent-space construction and the
-    basic-vector form in \cite[Definition~3.9, Equations~(3.16)--(3.18), and
-        Appendix~B]{Cirac2016MPDO_arXiv},
-    $(P_2)_{01}(P_2)_{12} =(P_2)_{12}(P_2)_{01}$.
+    \uses{thm:appendixB_virtual_bond_projectors_commute,thm:appendixB_two_site_basic_support_projector,def:overlapping_two_site_supports,def:parent_interaction}
+    Let $B_1,\ldots,B_g$ be tensors in structural form whose residual tensors
+    form one isometry, and let $A$ be a tensor with $G_2(A)=\sum_jG_2(B_j)$. Then
+    \begin{align}
+        q_2(A)_{AX}\,q_2(A)_{XB}
+         & =
+        q_2(A)_{XB}\,q_2(A)_{AX},
+        \notag
+    \end{align}
+    and the pair $(q_2(A),q_2(A))$ satisfies the overlapping two-site condition
+    of Definition~\ref{def:overlapping_two_site_supports}. In particular, this
+    holds for every tensor $A^i=X\Lambda U^iX^{-1}$ in structural form.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The one-site map $U$ is an isometry. The preceding range identity
-    therefore identifies the physical projector with the isometric image
-    of the virtual bond projector:
-    $P_2 =U^{\otimes2}P_\varphi (U^*)^{\otimes2}$.
-    On three sites, multiplication of the two adjacent conjugates cancels the
-    middle factors by $U^*U=1$. Consequently their products are
+    By Lemma~\ref{thm:appendixB_two_site_basic_support_projector}, the projector
+    onto $G_2(A)$ is $P=(V\otimes V)Q(V\otimes V)^*$. On three sites, the middle
+    factors of the two adjacent placements cancel by $V^*V=1$. Hence
     \begin{align}
-         & U^{\otimes3}P_{01}P_{12}(U^*)^{\otimes3},
-        \notag                                       \\
-         & U^{\otimes3}P_{12}P_{01}(U^*)^{\otimes3},
+        P_{01}P_{12}
+         & =
+        V^{\otimes3}Q_{01}Q_{12}(V^*)^{\otimes3},
+         &
+        P_{12}P_{01}
+         & =
+        V^{\otimes3}Q_{12}Q_{01}(V^*)^{\otimes3},
         \notag
     \end{align}
-    respectively. By
-    Lemma~\ref{thm:appendixB_virtual_bond_projectors_commute}, the two
-    products agree. The following support-location schematic records the
-    one-site embedding and the two overlapping physical supports without
-    depicting the doubled $U\cdots U^*$ operator networks in the identities
-    above.
+    and these agree by
+    Lemma~\ref{thm:appendixB_virtual_bond_projectors_commute}. The placements of
+    $q_2(A)=1-P$ therefore commute as well. For a single tensor take $g=1$. The
+    following figure shows the supports of the two virtual and the two physical
+    placements.
     % Schematic formula: U_0--\varphi_{01}--U_1--\varphi_{12}--U_2, with
     % virtual supports around each \varphi bond and overlapping physical
     % supports around sites 01 and 12.
     % Ink-to-index: U_r maps its two virtual half-indices to the upper physical
     % index.  Each \varphi dot carries a rank-one virtual bond.  The inner
-    % tinted regions are P_{01},P_{12}; the two overlapping outlines are the
-    % transported physical supports (P_2)_{01},(P_2)_{12}.
+    % tinted regions are Q_{01},Q_{12}; the two overlapping outlines are the
+    % transported physical supports P_{01},P_{12}.
     % Contractions: the four grid bonds are the internal virtual sums.
     % The two outer virtual and three upper physical indices remain free.
     % Boundary signature: (virtual-west, virtual-east, physical-up,
@@ -58,42 +64,15 @@
             \tndeclare{species}{support}{hue=source:red}
             \tndeclare{species}{lifted}{hue=source:blue}
             \tnmark[form=enclosure, species=support, tint, label pos=s]
-            {(1,2)}{$\supp(P_{01})$}
+            {(1,2)}{$\supp(Q_{01})$}
             \tnmark[form=enclosure, species=support, tint, label pos=s]
-            {(1,4)}{$\supp(P_{12})$}
+            {(1,4)}{$\supp(Q_{12})$}
             \tnmark[form=enclosure, species=lifted, label pos=nw]
-            {(1,1) .. (1,3)}{$\supp((P_2)_{01})$}
+            {(1,1) .. (1,3)}{$\supp(P_{01})$}
             \tnmark[form=enclosure, species=lifted, label pos=ne]
-            {(1,3) .. (1,5)}{$\supp((P_2)_{12})$}
+            {(1,3) .. (1,5)}{$\supp(P_{12})$}
         \end{tenkz}
     \end{center}
-\end{proof}
-
-\begin{lemma}[Appendix B overlapping two-site commutation]
-    \label{thm:appendixB_overlapping_two_site_commutation}
-    \lean{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation}
-    \leanok
-    \uses{thm:appendixB_two_site_basic_support_projectors_commute,thm:appendixB_two_site_basic_support_projector,lem:appendixB_basis_change_parent_interaction,def:overlapping_two_site_supports}
-    For an Appendix~B structural datum of $A$, the two adjacent placements of
-    the canonical two-site parent interaction on the common three-site
-    coefficient space commute:
-    \begin{align}
-        q_2(A)_{AX}\,q_2(A)_{XB}
-         & =
-        q_2(A)_{XB}\,q_2(A)_{AX}.
-        \notag
-    \end{align}
-    Since $q_2(A)$ is idempotent, the pair $(q_2(A),q_2(A))$ therefore
-    satisfies the algebraic overlapping two-site condition of
-    Definition~\ref{def:overlapping_two_site_supports}.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The Appendix~B basis change leaves $q_2$ unchanged, so
-    $q_2(A)=q_2(A_{\mathrm{core}})=1-P_2$ is the complement of the two-site
-    basic support projector. The two adjacent lifts of $P_2$ commute, hence
-    their complementary lifts commute as well.
 \end{proof}
 
 \begin{lemma}[Three-site intersection of adjacent parent kernels]
@@ -118,36 +97,23 @@
     identifies these terms with the two displayed lifts.
 \end{proof}
 
-\begin{lemma}[Injectivity and overlapping commutation over a finite alphabet]
-    \label{thm:appendixB_injective_overlapping_commutation}
-    \lean{MPSTensor.AppendixBStructuralData.isInjective,
-        MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction}
+\begin{lemma}[Injectivity in structural form]
+    \label{lem:appendixB_injective}
+    \lean{MPSTensor.AppendixBStructuralData.isInjective}
     \leanok
-    \uses{thm:appendixB_overlapping_two_site_commutation,def:injective,def:overlapping_two_site_supports}
-    Let $A$ be a matrix product tensor over any finite physical alphabet
-    $\alpha$ admitting an Appendix~B structural decomposition
-    $A^i=X\Lambda U^iX^{-1}$ with invertible $X$, strictly positive diagonal
-    $\Lambda$, and pair-index isometry $U$. Then $A$ is one-site injective,
-    and its canonical two-site parent interaction $q_2(A)$ satisfies the
-    overlapping two-site commutation condition on $(\C^\alpha)^{\otimes 3}$.
+    \uses{def:injective}
+    Let $A$ be a tensor over a finite physical alphabet with a structural form
+    $A^i=X\Lambda U^iX^{-1}$, where $X$ is invertible, $\Lambda$ is diagonal and
+    strictly positive, and $U$ is a pair-index isometry. Then $A$ is one-site
+    injective.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:appendixB_overlapping_two_site_commutation}
     For any $M\in\MD$, setting $N=\Lambda^{-1}X^{-1}MX$ and
     $c_i=\sum_{a,b}\overline{U^i_{a,b}}N_{a,b}$ yields
     $\sum_i c_i U^i=N$ by pair-index orthonormality and hence
-    $\sum_i c_i A^i=X\Lambda N X^{-1}=M$, proving one-site injectivity of $A$.
-    Choosing a bijection $e\colon\Fin{|\alpha|}\to\alpha$ reindexes the
-    structural datum onto $\Fin{|\alpha|}$, where
-    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation} gives
-    commutation of the left and right pair lifts of $q_2$. Conjugating back
-    along the induced configuration isomorphism transports overlapping two-site
-    commutation of $q_2(A)$ to arbitrary finite $\alpha$.
-    % Source-scope note: this Appendix D corollary is not the argument printed
-    % for RFP => NNCPH.  The proof at source lines 1305--1307 instead refers
-    % directly to the structural characterization.
+    $\sum_i c_i A^i=X\Lambda N X^{-1}=M$.
 \end{proof}
 
 \begin{lemma}[Chain embedding of the three-site commutator]
@@ -206,30 +172,35 @@
     identity.
 \end{proof}
 
-\begin{lemma}[Appendix B adjacent commutation on periodic chains]
+\begin{lemma}[Commuting terms on periodic chains]
     \label{thm:appendixB_adjacent_chain_commutation}
-    \lean{MPSTensor.AppendixBStructuralData.adjacent_twoSite_parentRingInteraction_terms_commute}
+    \lean{MPSTensor.isNNCPH_of_hasOverlappingTwoSiteCommutation}
+    \lean{MPSTensor.AppendixBStructuralData.isNNCPH}
     \leanok
-    \uses{thm:appendixB_overlapping_two_site_commutation,thm:local_term_two_three_commute_from_ax_xb,thm:three_site_commutator_chain_transport}
-    For every Appendix~B structural datum and every periodic chain of length
-    $N>2$, the adjacent translated length-two parent interactions commute.
+    \uses{def:overlapping_two_site_supports,def:is_nncph,thm:appendixB_overlapping_two_site_commutation}
+    If the two placements of $q_2(A)$ on three sites commute, then the translated
+    two-site parent interactions of $A$ commute pairwise on every periodic chain
+    of length $N>2$. In particular, this holds for every tensor in structural
+    form.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation} and
-    Lemma~\ref{thm:local_term_two_three_commute_from_ax_xb} give the
-    three-site commutator, and
-    Lemma~\ref{thm:three_site_commutator_chain_transport} places it at every
-    adjacent pair on the periodic chain.
+    \uses{thm:local_term_two_three_commute_from_ax_xb,thm:three_site_commutator_chain_transport,lem:nncph_from_adjacent_two_site_commutation}
+    Lemma~\ref{thm:local_term_two_three_commute_from_ax_xb} gives the commutator
+    of the first two terms on three sites, and
+    Lemma~\ref{thm:three_site_commutator_chain_transport} carries it to every
+    adjacent pair on the chain. By
+    Lemma~\ref{lem:nncph_from_adjacent_two_site_commutation}, commutation of
+    adjacent terms implies pairwise commutation. For a tensor in structural form,
+    apply Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}.
 \end{proof}
 
 \begin{lemma}[Left-canonical RFP commutation]
     \label{thm:left_canonical_rfp_chain_commutation}
-    \lean{MPSTensor.AppendixBStructuralData.isNNCPH}
     \lean{MPSTensor.rfp_implies_nncph_of_leftCanonical}
     \leanok
-    \uses{thm:appendixB_adjacent_chain_commutation,lem:nncph_from_adjacent_two_site_commutation}
+    \uses{thm:appendixB_adjacent_chain_commutation}
     A normal left-canonical renormalization fixed-point tensor of nonzero
     virtual dimension has pairwise
     commuting length-two parent interactions on every periodic chain of length
@@ -238,11 +209,8 @@
 
 \begin{proof}
     \leanok
-    By Lemma~\ref{thm:appendixB_adjacent_chain_commutation}, the Appendix~B
-    structural theorem yields a datum whose adjacent translated parent
-    interactions commute, and
-    Lemma~\ref{lem:nncph_from_adjacent_two_site_commutation} upgrades this to
-    pairwise commutation.
+    Such a tensor has a structural form, so
+    Lemma~\ref{thm:appendixB_adjacent_chain_commutation} applies.
 \end{proof}
 
 \begin{definition}[Three-site ground-space projector and tripartite parent interaction]
@@ -271,7 +239,6 @@
         MPSTensor.reindex_threeSiteParentInteraction_term_zero,
         MPSTensor.reindex_threeSiteParentInteraction_term_one,
         MPSTensor.isStarProjection_threeSiteParentInteraction_term,
-        MPSTensor.posSemidef_threeSiteParentInteraction_term,
         MPSTensor.zeroSpace_threeSiteParentInteraction}
     \leanok
     \uses{def:three_site_tripartite_parent_interaction,thm:pair_lift_kronecker_matrices,thm:three_site_ground_space_adjacent_parent_kernels,def:tripartite_local_lifts}
@@ -290,8 +257,8 @@
          & =\Id\otimes[q_2(A)].
         \notag
     \end{align}
-    Both $h_{AX}$ and $h_{XB}$ are self-adjoint positive-semidefinite
-    orthogonal projectors. Whenever $A$ is injective, their common kernel
+    Both $h_{AX}$ and $h_{XB}$ are self-adjoint orthogonal projectors.
+    Whenever $A$ is injective, their common kernel
     equals the three-site local ground space:
     $\ker h_{AX}\cap\ker h_{XB}=\ran P_{G_3(A)}=G_3(A)$.
 \end{lemma}
@@ -303,17 +270,15 @@
     and $h_{XB}$ with the left and right pair lifts of $q_2(A)$, so
     Lemma~\ref{thm:pair_lift_kronecker_matrices} gives the displayed Kronecker
     actions. Because placement along a site injection is a unital
-    $*$-homomorphism preserving positive semidefiniteness and $q_2(A)$ is a
-    self-adjoint positive-semidefinite orthogonal projector, both $h_{AX}$ and
-    $h_{XB}$ inherit those properties. For injective $A$,
+    $*$-homomorphism and $q_2(A)$ is a self-adjoint orthogonal projector, both
+    $h_{AX}$ and $h_{XB}$ are self-adjoint orthogonal projectors. For injective $A$,
     Lemma~\ref{thm:three_site_ground_space_adjacent_parent_kernels} identifies
     $\ker h_{AX}\cap\ker h_{XB}$ with $G_3(A)=\ran P_{G_3(A)}$.
 \end{proof}
 
 \begin{lemma}[Explicit tripartite commuting parent Hamiltonian and decorrelation from overlapping commutation]
     \label{lem:three_site_tripartite_commuting_parent_decorrelation}
-    \lean{MPSTensor.isDecorrelated_reindex_finThreeArrowEquiv_iff,
-        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping,
+    \lean{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping,
         MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_isNNCPH,
         MPSTensor.threeSiteGroundSpaceProjection_eq_mul_of_overlapping,
         MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_overlapping,
@@ -365,49 +330,31 @@
 \begin{theorem}[Tripartite commuting parent Hamiltonian and decorrelation for Appendix B and RFP tensors]
     \label{thm:appendixB_rfp_tripartite_commuting_parent_decorrelation}
     \lean{MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian,
-        MPSTensor.AppendixBStructuralData.isDecorrelated,
-        MPSTensor.AppendixBStructuralData.isObservableDecorrelated_finThreeArrowEquiv,
-        MPSTensor.AppendixBStructuralData.inner_mpv_placeAt_zero_two_eq_zero,
-        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp_leftCanonical,
-        MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp_leftCanonical,
         MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp,
-        MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp,
-        MPSTensor.isObservableDecorrelated_finThreeArrowEquiv_threeSiteGroundSpaceProjection_of_rfp}
+        MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp}
     \leanok
-    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,thm:appendixB_injective_overlapping_commutation,thm:tripartite_parent_iff_decorrelated}
+    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,lem:appendixB_injective,thm:appendixB_overlapping_two_site_commutation,thm:tripartite_parent_iff_decorrelated}
     Let $A$ be a matrix product tensor over any finite physical alphabet
     $\alpha$ admitting an Appendix~B structural decomposition
     $A^i=X\Lambda U^iX^{-1}$ with invertible $X$, strictly positive diagonal
-    $\Lambda$, and pair-index isometry $U$. Then $(h_{AX},h_{XB})$ forms an
-    explicit self-adjoint tripartite commuting parent Hamiltonian for
-    $P_{G_3(A)}$, and the outer sites $\{0\}$ and $\{2\}$ are decorrelated in
-    $P_{G_3(A)}$ in both complex-linear and observable form, so that
-    \begin{align}
-        \braket{V^{(3)}(A)}{(O_0\otimes\Id\otimes\Id)(\Id-P_{G_3(A)})
-            (\Id\otimes\Id\otimes O_2)V^{(3)}(A)}
-         & =0
-        \notag
-    \end{align}
-    for all single-site operators $O_0,O_2$ on $\C^\alpha$. The same tripartite
-    commuting parent Hamiltonian and decorrelation conclusions hold for every
-    normal left-canonical renormalization fixed-point tensor and, without gauge
-    restriction, for every normal renormalization fixed-point tensor,
-    instantiating
+    $\Lambda$, and pair-index isometry $U$. Then $P_{G_3(A)}$ has a
+    self-adjoint tripartite commuting parent Hamiltonian; equivalently, by
+    Theorem~\ref{thm:tripartite_parent_iff_decorrelated}, the outer sites $\{0\}$
+    and $\{2\}$ are decorrelated in $P_{G_3(A)}$. The same holds for every normal
+    renormalization fixed-point tensor, instantiating
     \cite[Definitions~D.1--D.2 and Proposition~D.3]{Cirac2016MPDO_arXiv}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,thm:appendixB_injective_overlapping_commutation,thm:tripartite_parent_iff_decorrelated}
-    By Lemma~\ref{thm:appendixB_injective_overlapping_commutation}, $A$ is
-    one-site injective and $q_2(A)$ satisfies overlapping two-site commutation
-    on $(\C^\alpha)^{\otimes 3}$.
+    \uses{lem:three_site_tripartite_commuting_parent_decorrelation,lem:appendixB_injective,thm:appendixB_overlapping_two_site_commutation,thm:tripartite_parent_iff_decorrelated}
+    By Lemmas~\ref{lem:appendixB_injective}
+    and~\ref{thm:appendixB_overlapping_two_site_commutation}, $A$ is one-site
+    injective and $q_2(A)$ satisfies overlapping two-site commutation on
+    $(\C^\alpha)^{\otimes 3}$.
     Lemma~\ref{lem:three_site_tripartite_commuting_parent_decorrelation} then
     constructs the explicit self-adjoint tripartite commuting parent
-    Hamiltonian for $P_{G_3(A)}$ and applies
-    Theorem~\ref{thm:tripartite_parent_iff_decorrelated} to establish
-    complex-linear and observable decorrelation of $\{0\}$ and $\{2\}$ in
-    $P_{G_3(A)}$ and in $\ket{V^{(3)}(A)}\in G_3(A)$. For a normal
+    Hamiltonian $(h_{AX},h_{XB})$ for $P_{G_3(A)}$. For a normal
     left-canonical renormalization fixed-point tensor, the Appendix~B
     structural theorem supplies this decomposition directly. For an arbitrary
     normal renormalization fixed-point tensor $A$, passing to its

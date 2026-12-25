@@ -12,7 +12,7 @@ public import TNLean.PEPS.Injectivity.Region.DisjointUnion
 # The overlapping union lemma: the P₀-outer bridge and the closure
 
 This file supplies the final sub-step of the source's overlapping union-of-injective-regions
-lemma of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, Lemma
+lemma of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 4, Lemma
 `injective_union`, lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`) and assembles
 the full overlapping union theorem `regionBlockedTensorInjective_union_overlap`.
 
@@ -34,7 +34,7 @@ the same weights, so it vanishes by `overlap_firstStrip`.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -535,112 +535,14 @@ theorem overlapBridge_coeff_eq {R₁ R₂ : Finset V}
                       regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
                 then (1 : ℂ) else 0) := by
   classical
-  -- The common value: the `c`-combination of the union-level existence indicators.
-  have hcommon : ∀ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-      ∑ b₂ : RegionBoundaryConfig (G := G) A R₂,
-          (if ∃ q : VirtualConfig A,
-              regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-                regionBoundaryLabel (G := G) A R₂ q = b₂
-            then (1 : ℂ) else 0) *
-          (if ∃ q : VirtualConfig A,
-              regionBoundaryLabel (G := G) A R₂ q = b₂ ∧
-                regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                  regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-            then (1 : ℂ) else 0) =
-        if ∃ q : VirtualConfig A,
-            regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-              regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-          then (1 : ℂ) else 0 :=
-    fun bdry => sum_hostGlue_mul_rightIndicator_eq (G := G) (A := A) bdry β bc'
-  -- LHS: expand the bridge row, swap the `b₂`/`bdry` summation, gather the right indicator.
-  rw [show (∑ b₂ : RegionBoundaryConfig (G := G) A R₂,
-        overlapBridgeRow (G := G) (A := A) c b₂ *
-          (if ∃ q : VirtualConfig A,
-              regionBoundaryLabel (G := G) A R₂ q = b₂ ∧
-                regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                  regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-            then (1 : ℂ) else 0)) =
-      ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-        c bdry *
-          (if ∃ q : VirtualConfig A,
-              regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-                regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                  regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-            then (1 : ℂ) else 0) from ?_]
-  · -- RHS: expand the inner left indicator combination, swap, gather the left indicator.
-    rw [show (∑ β₁ : RegionBoundaryConfig (G := G) A R₁,
-          (if ∃ q₁ : VirtualConfig A,
-              regionBoundaryLabel (G := G) A R₁ q₁ = β₁ ∧
-                regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q₁ = β
-            then (1 : ℂ) else 0) *
-            ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-              c bdry *
-                (if ∃ q₂ : VirtualConfig A,
-                    regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₂ = bdry ∧
-                      regionBoundaryLabel (G := G) A R₁ q₂ = β₁ ∧
-                        regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-                  then (1 : ℂ) else 0)) =
-        ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-          c bdry *
-            ∑ β₁ : RegionBoundaryConfig (G := G) A R₁,
-              (if ∃ q₁ : VirtualConfig A,
-                  regionBoundaryLabel (G := G) A R₁ q₁ = β₁ ∧
-                    regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q₁ = β
-                then (1 : ℂ) else 0) *
-                (if ∃ q₂ : VirtualConfig A,
-                    regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₂ = bdry ∧
-                      regionBoundaryLabel (G := G) A R₁ q₂ = β₁ ∧
-                        regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-                  then (1 : ℂ) else 0) from ?_]
-    · refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      rw [sum_interGlue_mul_leftIndicator_eq (G := G) (A := A) bdry β bc']
-    · -- Distribute the left indicator into the `bdry` sum, swap, and regroup.
-      rw [Finset.sum_congr rfl (g := fun β₁ =>
-            ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-              (if ∃ q₁ : VirtualConfig A,
-                  regionBoundaryLabel (G := G) A R₁ q₁ = β₁ ∧
-                    regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q₁ = β
-                then (1 : ℂ) else 0) *
-                (c bdry *
-                  (if ∃ q₂ : VirtualConfig A,
-                      regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q₂ = bdry ∧
-                        regionBoundaryLabel (G := G) A R₁ q₂ = β₁ ∧
-                          regionBoundaryLabel (G := G) A (R₂ \ R₁) q₂ = bc'
-                    then (1 : ℂ) else 0)))
-          (fun β₁ _ => by rw [Finset.mul_sum])]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun β₁ _ => ?_)
-      ring
-  · -- Expand the bridge row and gather the right indicator.
-    rw [show (∑ b₂ : RegionBoundaryConfig (G := G) A R₂,
-          overlapBridgeRow (G := G) (A := A) c b₂ *
-            (if ∃ q : VirtualConfig A,
-                regionBoundaryLabel (G := G) A R₂ q = b₂ ∧
-                  regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                    regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-              then (1 : ℂ) else 0)) =
-        ∑ b₂ : RegionBoundaryConfig (G := G) A R₂,
-          ∑ bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂),
-            c bdry *
-              ((if ∃ q : VirtualConfig A,
-                  regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q = bdry ∧
-                    regionBoundaryLabel (G := G) A R₂ q = b₂
-                then (1 : ℂ) else 0) *
-                (if ∃ q : VirtualConfig A,
-                    regionBoundaryLabel (G := G) A R₂ q = b₂ ∧
-                      regionBoundaryLabel (G := G) A (R₁ ∩ R₂) q = β ∧
-                        regionBoundaryLabel (G := G) A (R₂ \ R₁) q = bc'
-                  then (1 : ℂ) else 0)) from ?_]
-    · rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      rw [← Finset.mul_sum, hcommon bdry]
-    · refine Finset.sum_congr rfl (fun b₂ _ => ?_)
-      rw [overlapBridgeRow, Finset.sum_mul]
-      refine Finset.sum_congr rfl (fun bdry _ => ?_)
-      rw [smul_eq_mul, mul_assoc]
+  -- Both sides are the `c`-combination of the union-level existence indicators.
+  simp only [overlapBridgeRow, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm, Finset.sum_comm (s := Finset.univ (α := RegionBoundaryConfig (G := G) A R₁))]
+  refine Finset.sum_congr rfl fun bdry _ => ?_
+  have hright := sum_hostGlue_mul_rightIndicator_eq (G := G) (A := A) bdry β bc'
+  have hleft := sum_interGlue_mul_leftIndicator_eq (G := G) (A := A) bdry β bc'
+  simp only [mul_assoc, mul_left_comm _ (c bdry), ← Finset.mul_sum]
+  rw [hright, hleft]
 
 /-! ### Positivity of the crossing bond product -/
 

@@ -23,7 +23,7 @@ lines 246–267, proof in the appendix, lines 766–907), for a gapped chain Ham
 
 At a cut `c` and length `l`, the construction chains:
 * the cut-offs `O_L`, `O_R` of the centered localized parts
-  (`TNLean.MPS.AreaLaw.exists_cutoffPair`);
+  (`TNLean.MPS.AreaLaw.cutoffPair_bounds`);
 * the Gaussian time average next to the cut-offs, eq. `moved`
   (`norm_gaussianTimeAverage_mul_mul_sub_groundProjector_le`);
 * the boundary operator `O_B` (`TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization`);
@@ -167,7 +167,7 @@ theorem exists_posSemidef_isFactorizationAt_of_sqrt_decay
       IsFactorizationAt Ω c l ((√2 + 4) *
         √(a + b * (1 / √(2 * exp 1 * (1 / (6 * ξ) - 1 / ξ')))) * exp (-(l / (2 * ξ'))))
         OB OL OR :=
-  exists_posSemidef_factorization hΩ (by positivity)
+  exists_posSemidef_factorization hΩ
     (exists_isFactorizationAt_of_sqrt_decay hξ hξ' ha hb hfact)
 
 end TNLean.MPS.AreaLaw.Hastings
@@ -287,8 +287,11 @@ theorem exists_isFactorizationAt_sqrt_decay (R : ℕ) {J ΔE : ℝ} (hJ : 0 ≤ 
   have hT0 : 0 ≤ T := by positivity
   have hlk : 3 * R + 2 * k ≤ l := by omega
   set ℓn := l - 3 * R - 2 * k with hℓn
-  obtain ⟨H₀, OL, OR, hH₀, hOL, hOR, hcomm, hsL, hsR, hθ', hη, hZ, hν⟩ :=
-    exists_cutoffPair h hh hhJ hJ hΩ hgap hspan hΔ hs0 (c := c) (m := m) (k := k) (by omega) hθ0 hT0
+  have hcut :=
+    cutoffPair_bounds h hh hhJ hJ hΩ hgap hspan hΔ hs0 (c := c) (m := m) (k := k) (by omega) hθ0 hT0
+  extract_lets ML MR H₀ OL OR at hcut
+  clear_value H₀ OL OR
+  obtain ⟨hH₀, hOL, hOR, hcomm, hsL, hsR, hθ', hη, hZ, hν⟩ := hcut
   have hE : ((E₀ : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)).IsHermitian := by
     simp [IsHermitian, conjTranspose_smul]
   have hH' : (h.hamiltonian - (E₀ : ℂ) • 1).IsHermitian :=
@@ -414,25 +417,24 @@ theorem lemmaOneLength_div (R : ℕ) {J ΔE : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < ΔE
   rw [div_one, max_eq_left (by linarith), hv]
   ring
 
-/-- **Lemma 1 of Hastings' area law, in units of the gap.** Let `J ≥ 0`, `ΔE > 0` and
-`ξ' > 6ξ` with `ξ = lemmaOneLength R (J/ΔE) 1`. There is a constant `C₁ ≥ 0`, depending only on
-`R`, `J/ΔE` and `ξ'`, such that for every chain Hamiltonian `h` of range `R` and term norm at
-most `J` with a gapped ground state `Ω` and gap `ΔE`, every cut `c` and every length `l`,
-there are `O_B`, `O_L`, `O_R` as in Lemma 1 with `‖O_B O_L O_R − P₀‖ ≤ C₁ e^{-l/ξ'}`.
+/-- **Lemma 1 of Hastings' area law, in units of the gap.** Let `s ≥ 0` and `ξ' > 6ξ` with
+`ξ = lemmaOneLength R s 1`. There is a constant `C₁ ≥ 0`, depending only on `R`, `s` and `ξ'`,
+such that for all `J` and `ΔE > 0` with `J/ΔE = s`, every chain Hamiltonian `h` of range `R` and
+term norm at most `J` with a gapped ground state `Ω` and gap `ΔE`, every cut `c` and every length
+`l`, there are `O_B`, `O_L`, `O_R` as in Lemma 1 with `‖O_B O_L O_R − P₀‖ ≤ C₁ e^{-l/ξ'}`.
 Hastings, arXiv:0705.2024v4, Lemma 1, lines 246–267, with the restrictions of the module
 docstring. -/
-theorem exists_projectorFactorization_div (R : ℕ) {J ΔE : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < ΔE)
-    {ξ' : ℝ} (hξ' : 6 * lemmaOneLength R (J / ΔE) 1 < ξ') :
-    ∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R)
+theorem exists_projectorFactorization_div (R : ℕ) {s ξ' : ℝ} (hs : 0 ≤ s)
+    (hξ' : 6 * lemmaOneLength R s 1 < ξ') :
+    ∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ {J ΔE : ℝ}, 0 < ΔE → J / ΔE = s →
+      ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R)
         (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ}
       {Ω : EuclideanSpace ℂ (Fin L → Fin q)}, ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ ΔE →
       groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
       ∀ c l : ℕ, ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
         IsFactorizationAt Ω c l (C₁ * exp (-(l / ξ'))) OB OL OR := by
-  rw [div_eq_inv_mul] at hξ'
-  obtain ⟨C₁, hC₁, hF⟩ :=
-    exists_projectorFactorization R (mul_nonneg (inv_nonneg.mpr hΔ.le) hJ) one_pos hξ'
-  refine ⟨C₁, hC₁, fun h hh hhJ E₀ Ω hΩ hgap hspan c l ↦ ?_⟩
+  obtain ⟨C₁, hC₁, hF⟩ := exists_projectorFactorization R hs one_pos hξ'
+  refine ⟨C₁, hC₁, fun {J ΔE} hΔ hJs L q _ h hh hhJ E₀ Ω hΩ hgap hspan c l ↦ ?_⟩
   have hgap' := hgap.smul (inv_pos.mpr hΔ)
   have hspan' := (ManyBody.groundSpace_smul (inv_ne_zero hΔ.ne') h.hamiltonian E₀).trans hspan
   have hsmul : (ΔE⁻¹ • h).hamiltonian = ((ΔE⁻¹ : ℝ) : ℂ) • h.hamiltonian := by
@@ -442,7 +444,8 @@ theorem exists_projectorFactorization_div (R : ℕ) {J ΔE : ℝ} (hJ : 0 ≤ J)
   rw [← hsmul] at hspan'
   exact hF (ΔE⁻¹ • h) (fun X ↦ ManyBody.Interaction.isHermitian_smul_term ΔE⁻¹ (hh X))
       (fun X ↦ by
-        rw [ManyBody.Interaction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le)]
+        rw [ManyBody.Interaction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le), ← hJs,
+          div_eq_inv_mul]
         exact mul_le_mul_of_nonneg_left (hhJ X) (inv_nonneg.mpr hΔ.le))
       hΩ hgap' hspan' c l
 

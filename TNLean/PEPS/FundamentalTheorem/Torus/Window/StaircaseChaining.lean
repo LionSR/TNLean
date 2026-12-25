@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionAdditivity
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionTransitivity
 

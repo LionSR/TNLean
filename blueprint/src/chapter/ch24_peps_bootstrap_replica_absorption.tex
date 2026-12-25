@@ -3,9 +3,7 @@
 The proof of Proposition~9.5 in
 \cite[Section~9, lines~755--769]{OpenAI2026AreaLaw} takes the replica
 limit at each fixed physical scale before choosing the large-scale
-threshold. The following auxiliary scalar statements express that order.
-The two norm comparisons and the common entropy are explicit inputs;
-their physical derivation remains separate.
+threshold. The following scalar statements express that order.
 
 \begin{lemma}[Absorption after the fixed-scale replica limit]
     \label{thm:area_law_bootstrap_replica_absorption}
@@ -111,19 +109,16 @@ their physical derivation remains separate.
     $r_u(k),r_l(k),r_e(k)$ tend to zero and that, for all sufficiently
     large $k$,
     \begin{align}
-        d(k)                                    & \le E_{\rm def}+r_e(k),                                \\
-        F(k)                                    & \le2\log d_*-\log z+4B_{\rm sh}/z+4B_{\rm exc}+r_u(k), \\
-        4S'-2C\bigl(\tau\log d_*+h(\tau)/a\bigr)
-        -C\frac{d(k)}{\tau}\max\{0,2S'\}-r_l(k) & \le F(k).
+        d(k) & \le E_{\rm def}+r_e(k),                                \\
+        F(k) & \le2\log d_*-\log z+4B_{\rm sh}/z+4B_{\rm exc}+r_u(k), \\
+        F(k) & \ge4S'-2C\bigl(\tau\log d_*+h(\tau)/a\bigr)
+        -C\frac{d(k)}{\tau}\max\{0,2S'\}-r_l(k).
     \end{align}
     Before the shell and mismatch terms are estimated in
-    \cite[Proposition~9.5]{OpenAI2026AreaLaw}, these rough comparisons
-    imply
+    \cite[Proposition~9.5]{OpenAI2026AreaLaw}, these comparisons imply
     \begin{align}
-        S\le7\eta-\log z+4B_{\rm sh}/z+4B_{\rm exc}+2Ch(\tau)/a,
+        S\le7\eta-\log z+4B_{\rm sh}/z+4B_{\rm exc}+2Ch(\tau)/a.
     \end{align}
-    retaining the same physical state and selected spectrum while leaving
-    the physical derivation of the comparisons separate.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_bootstrap_replica_absorption,thm:area_law_selected_schmidt_entropy_bounds}

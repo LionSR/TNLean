@@ -216,17 +216,18 @@ written $B_u(s)$.
     \leanok
     \uses{def:parent_hamiltonian,def:l_blk_injective}
     Let $A$ have bond dimension $D\geq1$ and be injective after blocking $S\geq1$
-    sites, let $R\geq S+1$, and let $0\leq f(r)\leq C_fe^{-c_fr^\alpha}$ with
-    $c_f>0$ and $0<\alpha\leq1$. There are $J_0,\delta>0$ with the following
+    sites, let $R\geq S+1$, and let $f:\N\to[0,\infty)$ decay faster than every
+    power, that is, $\sup_r(r+1)^qf(r)<\infty$ for every $q\in\N$. There are
+    $J_0,\delta>0$ with the following
     property. Let $H$ be the parent Hamiltonian of range $R$ on the
     ring of $N\geq R$ sites, and let $W=\sum_{u,r}W_{u,r}$ with Hermitian
     operators $W_{u,r}$ on $B_u(r)$ of norm at most $Jf(r)$, where
     $0\leq J\leq J_0$. Then $H+W$ has a nondegenerate ground state and a gap at
     least $\delta$ above it.
 
-    For perturbations whose strength decays like a stretched exponential, this is
-    the corollary to the theorem on LTQO for injective MPS in the appendix
-    of~\cite{Cirac2013Robustness}. That corollary is stated for arbitrary
+    For rapidly decaying perturbations, this is the corollary to the theorem on
+    LTQO for injective MPS in the appendix of~\cite{Cirac2013Robustness}. That
+    corollary is stated for arbitrary
     quasi-local perturbations, and the stability theorem
     of~\cite{Michalakis2013Stability} for every rapidly decaying $f$; a power law
     is not covered here~\cite{gap:mz11_perturbation_decay_rate}. The

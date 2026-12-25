@@ -883,10 +883,11 @@ $A^{-1}A=\Id$.
     \uses{def:blocked_tensor,def:mpv}
     For each basis state $\sigma = (\sigma_1, \ldots, \sigma_N)$ of
     the blocked system, where each $\sigma_k$ is an $L$-tuple in
-    $\{0, \ldots, d{-}1\}^L$, there exists a basis state
+    $\{0, \ldots, d{-}1\}^L$, let
     $\widetilde{\sigma}
         = (\widetilde{\sigma}_1, \ldots, \widetilde{\sigma}_{NL})$
-    of the original system such that
+    be the basis state of the original system obtained by concatenating
+    $\sigma_1,\ldots,\sigma_N$. Then
     $V^{(N)}(A^{[L]})_\sigma
         = V^{(NL)}(A)_{\widetilde{\sigma}}$.
 \end{lemma}

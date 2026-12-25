@@ -64,7 +64,7 @@ depend on the scanner's truncation constants (explicit functions of $R,J,\Delta$
     Fix $q\ge1$, $R\ge0$, $J$, and $\Delta$. Let $C_{\rm box}=C_{\rm box}(q,R,J,\Delta)$ be
     the safe-box constant of Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} from the explicit initial box estimate with truncation factor $2$ and the transport constants~(\ref{eq:area_law_transport_explicit_values}), and let $(C_1,N_1)$ be the sublinear collar parameters at $C_{\rm box}$ with truncation factor $10$. Set
     $C_0=\max\{C_1,1\}$, let $(C_2,N_2')$ be the amplification parameters at $(C_0,100)$, $N_2=\max\{N_2',N_3\}$ with $N_3$ the collar radius threshold at $(C_2,1)$, $n_*=n_*(N_1,N_2,C_2)$, and
-    $C_3=C_{\rm expl}(2R+11,24,n_*,1/112)$ (Definition~\ref{def:area_law_two_family_explicit_constant}). Define
+    $C_3=C_{\rm expl}(2R+11,24,n_*)$ (Definition~\ref{def:area_law_two_family_explicit_constant}). Define
     \begin{align}
         C_{\rm AL}(q,R,J,\Delta)
          & =C(q,C_2,C_3).
@@ -159,7 +159,11 @@ The next entries bound the safe-box recursion $C_{\rm box}$ of Definition~\ref{d
 \begin{proof}
     \leanok
     Since $C_{\rm out}$ and $C_\delta$ are affine with nonnegative coefficients, $C_{\rm out}(C)\le C_{\rm out}(1)(1+C)$ and $\max\{128,2C_\delta(C)\}\le\alpha(1+C)$. The only $C$-dependent entry in $N(C)$ is $\bigl\lceil\max\bigl\{1,\max\{128,2C_\delta(C)\}^{1/\nu}\bigr\}\bigr\rceil$, so
-    $N(C)\le N(0)+\bigl(\alpha(1+C)\bigr)^k+1\le(N(0)+2)\bigl(\alpha(1+C)\bigr)^k$,
+    \begin{align*}
+        N(C)
+         & \le N(0)+\bigl(\alpha(1+C)\bigr)^k+1
+        \le(N(0)+2)\bigl(\alpha(1+C)\bigr)^k,
+    \end{align*}
     giving (\ref{eq:area_law_bootstrap_step_bound}) via $1\le1+C\le(1+C)^{2k}$.
 \end{proof}
 

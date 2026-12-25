@@ -150,6 +150,16 @@ theorem halfSiteEmbedding_mul_conjTranspose_apply (s s' : Fin N → Fin (n * n))
   · rw [Finset.sum_eq_zero fun t _ ↦ by rw [ite_eq_right fun h' ↦ h ⟨t, h'⟩]]
     simp [h]
 
+/-- `Γ† Γ` keeps the amplitudes on the half-site configurations and annihilates the others. -/
+theorem halfSiteEmbedding_mul_conjTranspose_mulVec (v : (Fin N → Fin (n * n)) → ℂ)
+    (s : Fin N → Fin (n * n)) :
+    ((halfSiteEmbedding n N * (halfSiteEmbedding n N)ᴴ) *ᵥ v) s =
+      if ∃ t, s = halfSiteConfig t then v s else 0 := by
+  simp only [Matrix.mulVec, dotProduct, halfSiteEmbedding_mul_conjTranspose_apply, ite_mul,
+    one_mul, zero_mul]
+  rw [Fintype.sum_eq_single s fun t ht ↦ ite_eq_right fun h ↦ ht h.1.symm]
+  simp
+
 /-! ### The periodic operators -/
 
 /-- **`O_g = Γ† U_g Γ`**: the periodic operator of the arbitrary-boundary tensor `T_g` is the
@@ -241,16 +251,16 @@ theorem mpo_boundaryTensor_mul {ω : G × G × G → ℂˣ} (hω : groupCohomolo
   rw [← Matrix.mul_assoc (halfSiteEmbedding n N)ᴴ, conjTranspose_halfSiteEmbedding_mul,
     Matrix.one_mul, ← Matrix.mul_assoc (mpo (tensor e ω g) N), mpo_tensor_mul e hω]
 
-/-- **Adjoint law** `O_g† = O_{g⁻¹}` on every nonempty periodic chain, for a normalized
+/-- **Adjoint law** `O_g† = O_{g⁻¹}` on every nonempty periodic chain, for a
 three-cocycle with unit-modulus values.
 
 Source: arXiv:2203.12563, line 2096. -/
 theorem mpo_boundaryTensor_conjTranspose {ω : G × G × G → ℂˣ}
-    (hc : groupCohomology.IsMulCocycle₃ ω) (hn : ScalarCohomology.IsNormalized₃ ω)
+    (hc : groupCohomology.IsMulCocycle₃ ω)
     (hω : ∀ a b c, ‖(ω (a, b, c) : ℂ)‖ = 1) (g : G) :
     (mpo (boundaryTensor e ω g) N)ᴴ = mpo (boundaryTensor e ω g⁻¹) N := by
   rw [mpo_boundaryTensor, mpo_boundaryTensor, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
-    Matrix.conjTranspose_conjTranspose, mpo_tensor_conjTranspose e hc hn hω, Matrix.mul_assoc]
+    Matrix.conjTranspose_conjTranspose, mpo_tensor_conjTranspose e hc hω, Matrix.mul_assoc]
 
 /-- **`U_g = Γ O_g Γ†`**: the periodic operators of `MPOTensor.GroupCocycle.tensor` are the
 arbitrary-boundary operators restricted to the range of `O_e` and carried back by the isometry

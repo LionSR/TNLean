@@ -257,7 +257,7 @@ theorem map_groundSpace_le_ker_hamiltonian_parentChainInteraction (A : MPTensor 
 length-\((L_0+1)\) parent interaction on the open chain lies in the open MPS boundary-condition
 space. Nachtergaele, arXiv:cond-mat/9410110, equations (3.12)--(3.16). -/
 theorem ker_hamiltonian_parentChainInteraction_le_map_groundSpace_of_isNBlkInjective
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀N : L₀ + 1 ≤ N) :
     LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A (L₀ + 1) N).hamiltonian) ≤
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
@@ -270,7 +270,7 @@ theorem ker_hamiltonian_parentChainInteraction_le_map_groundSpace_of_isNBlkInjec
 open chain is exactly the open MPS boundary-condition space. Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.12)--(3.16). -/
 theorem ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀N : L₀ + 1 ≤ N) :
     LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A (L₀ + 1) N).hamiltonian) =
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
@@ -284,7 +284,7 @@ arXiv:cond-mat/9410110, lines 1484--1486, 1505--1510, 1545--1558; Pérez-García
 Wolf--Cirac, arXiv:quant-ph/0608197, lines 1211--1233; arXiv:2011.12127, line 1174 (a lower
 bound; the theorem is sharper than the review's statement). -/
 theorem finrank_ker_hamiltonian_parentChainInteraction_of_isNBlkInjective
-    {A : MPTensor α (Fin D)} [NeZero D] {L₀ N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hL₀N : L₀ + 1 ≤ N) :
     Module.finrank ℂ (LinearMap.ker
       (Matrix.toEuclideanLin (parentChainInteraction A (L₀ + 1) N).hamiltonian)) = D ^ 2 := by
@@ -352,7 +352,7 @@ assumption is explicit; no injectivity is assumed. Source: Nachtergaele, arXiv:c
 equations (3.10)--(3.13), Lemma existenceinteraction; PGVWC07, arXiv:quant-ph/0608197,
 Theorem 12. -/
 theorem ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_restriction_intersection
-    [Nonempty α] (A : MPTensor α (Fin D)) {R N : ℕ} (hR : 0 < R) (hRN : R ≤ N)
+    (A : MPTensor α (Fin D)) {R N : ℕ} (hR : 0 < R) (hRN : R ≤ N)
     (hStep : ∀ M, R ≤ M →
       ((⨅ b, (groundSpace A M).comap (restrictLastₗ b)) ⊓
         ⨅ a, (groundSpace A M).comap (restrictFirstₗ a)) = groundSpace A (M + 1)) :
@@ -371,7 +371,7 @@ Hamiltonian of the parent interaction on the open chain has, for every range, th
 boundary-condition space as its kernel. Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma
 existenceinteraction and equations (3.10)--(3.13). -/
 theorem exists_ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_eventually_intersection
-    [Nonempty α] (A : MPTensor α (Fin D))
+    (A : MPTensor α (Fin D))
     (hStep : ∀ᶠ n in atTop,
       ((⨅ b, (groundSpace A (n + 1)).comap (restrictLastₗ b)) ⊓
         ⨅ a, (groundSpace A (n + 1)).comap (restrictFirstₗ a)) = groundSpace A (n + 2)) :

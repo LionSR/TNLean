@@ -138,6 +138,82 @@ def IsCyclicSectorDecomp {m : ℕ} [NeZero m] (A : MPTensor α (Fin D))
       Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)),
     IsCyclicSectorDecompWith A blocks P φ
 
+/-- The corner identification of a cyclic sector decomposition sends `1` to `P k`. It is
+multiplicative and onto the corner of `P k`, so `φ k 1` is a left identity of that corner; as
+`P k` lies in the corner, `P k = φ k 1 * P k = φ k 1`. -/
+theorem IsCyclicSectorDecompWith.corner_one {m : ℕ} [NeZero m] {A : MPTensor α (Fin D)}
+    {dim : Fin m → ℕ} {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
+    {P : Fin m → Matrix (Fin D) (Fin D) ℂ}
+    {φ : (k : Fin m) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
+    (h : IsCyclicSectorDecompWith A blocks P φ) (k : Fin m) : (φ k 1).val = P k := by
+  obtain ⟨hPproj, -, -, -, -, -, hMul, -⟩ := h
+  have hPk : P k * P k * P k = P k := by rw [(hPproj k).2, (hPproj k).2]
+  have hleft : P k = (φ k 1).val * P k := by
+    simpa only [one_mul, LinearEquiv.apply_symm_apply] using hMul k 1 ((φ k).symm ⟨P k, hPk⟩)
+  have hcorner : P k * (φ k 1).val * P k = (φ k 1).val := (φ k 1).property
+  calc (φ k 1).val = (φ k 1).val * P k := by
+        conv_lhs => rw [← hcorner]
+        conv_rhs => rw [← hcorner]
+        rw [Matrix.mul_assoc _ (P k), (hPproj k).2]
+    _ = P k := hleft.symm
+
+/-- The sector blocks of a cyclic sector decomposition of a left-canonical tensor are
+left-canonical. Apply the intertwining identity at `X = 1`: since `φ k 1 = P k` and the blocked
+letters commute with `P k`, the right side is `P k * (∑ i, (A^{[m]}_i)ᴴ * A^{[m]}_i) * P k`,
+which is `P k` because `A^{[m]}` is left-canonical. Source: arXiv:1708.00029, Appendix A,
+lines 1003--1025. -/
+theorem IsCyclicSectorDecomp.isLeftCanonical_blocks {m : ℕ} [NeZero m]
+    {A : MPTensor α (Fin D)} (hA : IsLeftCanonical A)
+    {dim : Fin m → ℕ} {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
+    (h : IsCyclicSectorDecomp A blocks) (k : Fin m) : IsLeftCanonical (blocks k) := by
+  obtain ⟨P, φ, h⟩ := h
+  have hone := h.corner_one k
+  obtain ⟨hPproj, -, -, hComm, -, hIntertwine, -, -⟩ := h
+  have hTP : ∑ i, (Kraus.block A m i)ᴴ * Kraus.block A m i = 1 := Kraus.IsTP.block hA m
+  apply (φ k).injective
+  apply Subtype.ext
+  have hI := hIntertwine k 1
+  simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
+    Matrix.mul_one, hone] at hI
+  change (φ k (∑ i, (blocks k i)ᴴ * blocks k i)).val = (φ k 1).val
+  rw [hI, hone]
+  calc ∑ i, (P k * Kraus.block A m i)ᴴ * P k * (P k * Kraus.block A m i)
+      = ∑ i, (Kraus.block A m i)ᴴ * Kraus.block A m i * P k := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Matrix.mul_assoc _ (P k), ← Matrix.mul_assoc (P k) (P k), (hPproj k).2,
+          Matrix.conjTranspose_mul, (hPproj k).1.eq, Matrix.mul_assoc,
+          ← Matrix.mul_assoc (P k) (P k), (hPproj k).2, hComm k i, ← Matrix.mul_assoc]
+    _ = P k := by rw [← Finset.sum_mul, hTP, Matrix.one_mul]
+
+/-- Every sector of a cyclic sector decomposition on a nonzero bond space has nonzero
+dimension: the cyclic relation and `∑ k, P k = 1` make every `P k` nonzero, while a sector of
+dimension zero has the zero corner. -/
+theorem IsCyclicSectorDecomp.dim_ne_zero {m : ℕ} [NeZero m] [NeZero D]
+    {A : MPTensor α (Fin D)}
+    {dim : Fin m → ℕ} {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
+    (h : IsCyclicSectorDecomp A blocks) (k : Fin m) : dim k ≠ 0 := by
+  obtain ⟨P, φ, h⟩ := h
+  have hone := h.corner_one k
+  obtain ⟨-, hPsum, hCyclic, -⟩ := h
+  intro hk
+  apply cyclic_projection_ne_zero_of_sum_one hPsum hCyclic k
+  rw [← hone, show (1 : Matrix (Fin (dim k)) (Fin (dim k)) ℂ) = 0 from
+    Matrix.ext fun i ↦ Fin.elim0 (hk ▸ i), map_zero, Submodule.coe_zero]
+
+/-- A cyclic sector decomposition is a unit-weight block decomposition of the blocked tensor at
+the level of matrix product vectors: summing the trace identities over the sectors gives the
+trace of the blocked word, because `∑ k, P k = 1`. -/
+theorem IsCyclicSectorDecomp.sameMPV {m : ℕ} [NeZero m] {A : MPTensor α (Fin D)}
+    {dim : Fin m → ℕ} {blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))}
+    (h : IsCyclicSectorDecomp A blocks) :
+    SameMPV (Kraus.block A m) (toTensorFromBlocks (μ := fun _ ↦ 1) blocks) := by
+  obtain ⟨P, φ, -, hPsum, -, -, hTrace, -⟩ := h
+  intro N σ
+  rw [mpv_toTensorFromBlocks_eq_sum]
+  simp only [one_pow, one_smul, hTrace, ← Matrix.trace_sum, ← Finset.sum_mul, hPsum,
+    Matrix.one_mul]
+  rfl
+
 /-- The single-site off-diagonal grading carried by a cyclic sector decomposition:
 each one-site tensor matrix carries the cyclic projection index `k` to `k + 1`,
 P_{k+1} · A^i = A^i · P_k.  This is the single-site shift for tensor matrices in
@@ -178,7 +254,7 @@ def cyclicNextOfPos {m : ℕ} (hm : 0 < m) (k : Fin m) : Fin m :=
 /-- The peripheral eigenvalues of the adjoint transfer map of a periodic tensor
 are the powers of any primitive `m`-th root of unity. -/
 private lemma peripheralEigenvalues_adjoint_eq_range_of_isPeriodic
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero D] [NeZero m]
+    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
     (hP : IsPeriodic m A) {ω : ℂ} (hωprim : IsPrimitiveRoot ω m) :
     peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
       Set.range (fun j : Fin m => ω ^ (j : ℕ)) := by
@@ -247,7 +323,7 @@ MPV family, satisfy the cyclic-sector relations, have nonzero bond dimensions,
 and obey the corner-letter identity. The normality and non-repetition
 conclusions of Lemma bdcf are stated separately below, for example in
 `sectorBlocked_isNormal_of_isPeriodic` and
-`not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces`. -/
+`sectorBlocks_not_gaugePhaseEquiv_of_ne`. -/
 theorem exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic
     (A : MPTensor α (Fin D)) {m : ℕ}
     (hP : IsPeriodic m A) :

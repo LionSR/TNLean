@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongFullChain
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongCoreLowerBound
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
 
 /-!
 # Exponential refutation of the printed `B ^ k` middle bond bound for `B ≥ 2`
@@ -49,6 +50,22 @@ namespace TNLean.MPS.AreaLaw
 
 /-! ## Full-chain cut-rank lower bounds -/
 
+/-- A polynomial in the full-chain Hamiltonian is the same polynomial in the core Hamiltonian,
+placed `2 * ell` sites from the left end. -/
+private theorem exists_aeval_alvvCounterexampleHam_eq_placeAlong {q : ℕ} (hq : 2 ≤ q)
+    (B k ell : ℕ) (hell : 1 ≤ ell) (P : Polynomial ℂ) :
+    ∃ e : Fin (pingPongCoreLen B k) ↪ Fin (alvvCounterexampleLen B k ell),
+      (∀ i, (e i).val = 2 * ell + i.val) ∧
+      Polynomial.aeval (alvvCounterexampleHam hq B k ell) P =
+        ManyBody.placeAlong (X := fun _ ↦ Fin q) e
+          (Polynomial.aeval (pingPongCoreHam hq B k) P) := by
+  refine ⟨((Fin.castOrderIso (by omega)).trans (intervalShiftOrderIso
+    (L := alvvCounterexampleLen B k ell) (a := 2 * ell) (b := 2 * ell + pingPongCoreLen B k)
+    (by omega) (by dsimp [alvvCounterexampleLen]; omega))).toEquiv.toEmbedding.trans
+      (Function.Embedding.subtype _), fun i ↦ rfl, ?_⟩
+  rw [alvvCounterexampleHam_eq_place hq B k ell hell, place_placeAlong_aeval,
+    ← ManyBody.placeAlong_subtype, ManyBody.placeAlong_placeAlong]
+
 private theorem coreRank_le_fullCutRank {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ) (hell : 1 ≤ ell)
     (P : Polynomial ℂ) :
     Matrix.operatorSchmidtRank
@@ -59,82 +76,10 @@ private theorem coreRank_le_fullCutRank {q : ℕ} (hq : 2 ≤ q) (B k ell : ℕ)
         (ManyBody.cutOperator (X := fun _ ↦ Fin q)
           (interval (alvvCounterexampleLen B k ell) 0 (2 * ell + pingPongMidCut B k))
           (Polynomial.aeval (alvvCounterexampleHam hq B k ell) P)) := by
-  let L := alvvCounterexampleLen B k ell
-  let N := pingPongCoreLen B k
-  let c := pingPongMidCut B k
-  have hN : N = 2 * wordSiteCount 2 k + 2 * wordSiteCount B k + 2 := rfl
-  have hc : c = 1 + wordSiteCount 2 k + wordSiteCount B k := rfl
-  let Sc := interval N 0 c
-  let Sf := interval L 0 (2 * ell + c)
-  let Ksites := interval L (2 * ell) (2 * ell + N)
-  let eK := intervalShiftOrderIso (L := L) (a := 2 * ell) (b := 2 * ell + N)
-    (by omega) (by dsimp [L, alvvCounterexampleLen]; omega)
-  let eK' : Fin N ≃o Ksites := (Fin.castOrderIso (by omega)).trans eK
-  have hH : Polynomial.aeval (alvvCounterexampleHam hq B k ell) P =
-      ManyBody.place (X := fun _ ↦ Fin q) Ksites
-        (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK'.toEquiv.toEmbedding
-          (Polynomial.aeval (pingPongCoreHam hq B k) P)) := by
-    rw [alvvCounterexampleHam_eq_place hq B k ell hell, place_placeAlong_aeval]
-  let fL : (Sc → Fin q) → (Sf → Fin q) := fun a v ↦
-    if hv : 2 * ell ≤ v.val.val then
-      a ⟨⟨v.val.val - 2 * ell, by
-        have := (mem_interval.mp v.property).2; omega⟩,
-        mem_interval.mpr ⟨Nat.zero_le _, by
-          have := (mem_interval.mp v.property).2; dsimp; omega⟩⟩
-    else ⟨0, by omega⟩
-  let fR : ({v : Fin N // v ∉ Sc} → Fin q) →
-      ({v : Fin L // v ∉ Sf} → Fin q) := fun b v ↦
-    if hv : v.val.val < 2 * ell + N then
-      have hge : 2 * ell + c ≤ v.val.val := by have := mt mem_interval.mpr v.property; omega
-      b ⟨⟨v.val.val - 2 * ell, by omega⟩, fun hmem ↦ by
-        have hlt := (mem_interval.mp hmem).2; dsimp at hlt; omega⟩
-    else ⟨0, by omega⟩
-  refine operatorSchmidtRank_le_of_submatrix_prod _ _ fL fR fun a₁ a₂ b₁ b₂ ↦ ?_
+  obtain ⟨e, he, hH⟩ := exists_aeval_alvvCounterexampleHam_eq_placeAlong hq B k ell hell P
   rw [hH]
-  dsimp only [ManyBody.cutOperator, Matrix.reindex_apply, Matrix.submatrix_apply]
-  rw [ManyBody.place_apply, ManyBody.placeAlong_apply]
-  let σ₁ := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) Sf).symm (fL a₁, fR b₁)
-  let σ₂ := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) Sf).symm (fL a₂, fR b₂)
-  have hout : ∀ v ∉ Ksites, σ₁ v = σ₂ v := fun v hv ↦ by
-    have hnot : v.val < 2 * ell ∨ 2 * ell + N ≤ v.val := by
-      have := mt mem_interval.mpr hv; omega
-    rcases hnot with hlt | hge
-    · have hvS : v ∈ Sf := mem_interval.mpr ⟨Nat.zero_le _, by omega⟩
-      have h1 : σ₁ v = fL a₁ ⟨v, hvS⟩ := by simp [σ₁, ManyBody.cutEquiv, hvS]
-      have h2 : σ₂ v = fL a₂ ⟨v, hvS⟩ := by simp [σ₂, ManyBody.cutEquiv, hvS]
-      rw [h1, h2]; dsimp only [fL]; rw [dite_eq_right (by omega), dite_eq_right (by omega)]
-    · have hvS : v ∉ Sf := fun h ↦ by have := (mem_interval.mp h).2; omega
-      have h1 : σ₁ v = fR b₁ ⟨v, hvS⟩ := by simp [σ₁, ManyBody.cutEquiv, hvS]
-      have h2 : σ₂ v = fR b₂ ⟨v, hvS⟩ := by simp [σ₂, ManyBody.cutEquiv, hvS]
-      rw [h1, h2]; dsimp only [fR]; rw [dite_eq_right (by omega), dite_eq_right (by omega)]
-  have hsurj : ∀ v : Ksites, (∀ u, eK'.toEquiv.toEmbedding u ≠ v) → False :=
-    fun v h ↦ h (eK'.symm v) (OrderIso.apply_symm_apply _ v)
-  rw [ite_eq_left hout, ite_eq_left (fun v hv ↦ False.elim (hsurj v hv))]
-  have hagree (a : Sc → Fin q) (b : {v : Fin N // v ∉ Sc} → Fin q) :
-      (fun u : Fin N ↦ (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) Sf).symm (fL a, fR b)
-        (eK' u).val) =
-      (ManyBody.cutEquiv (fun _ : Fin N ↦ Fin q) Sc).symm (a, b) := by
-    funext u
-    have hu_val : (eK' u).val.val = 2 * ell + u.val := by
-      simp [eK', eK, intervalShiftOrderIso]
-    by_cases hu : u ∈ Sc
-    · have hult := (mem_interval.mp hu).2
-      have hvS : (eK' u).val ∈ Sf := mem_interval.mpr ⟨Nat.zero_le _, by omega⟩
-      simp only [ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply,
-        dite_eq_left hvS, dite_eq_left hu]
-      dsimp only [fL]
-      rw [dite_eq_left (by omega)]
-      congr 1; exact Subtype.ext (Fin.ext (by dsimp; omega))
-    · have huge : c ≤ u.val := by have := mt mem_interval.mpr hu; omega
-      have hvS : (eK' u).val ∉ Sf := fun h ↦ by have := (mem_interval.mp h).2; omega
-      simp only [ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply,
-        dite_eq_right hvS, dite_eq_right hu]
-      dsimp only [fR]
-      rw [dite_eq_left (by have := u.isLt; omega)]
-      congr 1; exact Subtype.ext (Fin.ext (by dsimp; omega))
-  change _ = Polynomial.aeval (pingPongCoreHam hq B k) P (fun u ↦ σ₁ (eK' u).val)
-    (fun u ↦ σ₂ (eK' u).val)
-  rw [hagree a₁ b₁, hagree a₂ b₂]
+  exact AKLV.operatorSchmidtRank_le_placeAlong e _ _
+    (fun v ↦ by simp only [mem_interval, he]; omega) (fun _ ↦ ⟨0, by omega⟩) _
 
 /-- Explicit full-chain midpoint operator Schmidt rank lower bound at `B = 2` and `k = 12 * m`
 (valid for every `q ≥ 2`, in particular qutrits `q = 3`):
@@ -219,133 +164,64 @@ private theorem coreRank_le_middleFamily_mul {q : ℕ} (hq : 2 ≤ q) (B k ell N
           (Polynomial.aeval (pingPongCoreHam hq B k) P)) ≤ N * Dmid := by
   let L := alvvCounterexampleLen B k ell
   let b := 2 * ell + pingPongCoreLen B k - 1
-  let Ncore := pingPongCoreLen B k
   let c := pingPongMidCut B k
-  have hNcore : Ncore = 2 * wordSiteCount 2 k + 2 * wordSiteCount B k + 2 := rfl
+  have hN : pingPongCoreLen B k = 2 * wordSiteCount 2 k + 2 * wordSiteCount B k + 2 := rfl
   have hc : c = 1 + wordSiteCount 2 k + wordSiteCount B k := rfl
   let J := interval L (0 + ell) (b + ell + 1)
   let NJ := (b + ell + 1) - (0 + ell)
   let eJ := intervalShiftOrderIso (L := L) (a := 0 + ell) (b := b + ell + 1)
     (by dsimp [b]; omega) (by dsimp [L, b, alvvCounterexampleLen]; omega)
-  let SJ := interval NJ 0 (ell + c)
   let Wnat : Fin N → Matrix (Fin NJ → Fin q) (Fin NJ → Fin q) ℂ := fun r ↦
     (W r).submatrix (fun σ v ↦ σ (eJ.symm v)) (fun σ v ↦ σ (eJ.symm v))
   let z0 : {v : Fin L // v ∉ J} → Fin q := fun _ ↦ ⟨0, by omega⟩
-  let coeff : Fin N → ℂ := fun r ↦ M r z0 z0
-  have hWrank (r : Fin N) :
-      Matrix.operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) SJ (Wnat r)) ≤
-        Dmid := by
-    have hiff := (MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le (Wnat r)).mp
-      (hW r)
-    exact hiff (ell + c) (by omega) (by dsimp [NJ, b]; omega)
-  have hsum_rank :
-      Matrix.operatorSchmidtRank
-        (∑ r : Fin N, coeff r • ManyBody.cutOperator (X := fun _ ↦ Fin q) SJ (Wnat r)) ≤
-      N * Dmid :=
-    operatorSchmidtRank_sum_smul_le coeff _ hWrank
-  refine le_trans ?_ hsum_rank
-  let Sc := interval Ncore 0 c
-  let Ksites := interval L (2 * ell) (2 * ell + Ncore)
-  let eK := intervalShiftOrderIso (L := L) (a := 2 * ell) (b := 2 * ell + Ncore)
-    (by omega) (by dsimp [L, alvvCounterexampleLen]; omega)
-  let eK' : Fin Ncore ≃o Ksites := (Fin.castOrderIso (by omega)).trans eK
-  have hH : Polynomial.aeval (alvvCounterexampleHam hq B k ell) P =
-      ManyBody.place (X := fun _ ↦ Fin q) Ksites
-        (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK'.toEquiv.toEmbedding
-          (Polynomial.aeval (pingPongCoreHam hq B k) P)) := by
-    rw [alvvCounterexampleHam_eq_place hq B k ell hell, place_placeAlong_aeval]
-  let fL : (Sc → Fin q) → (SJ → Fin q) := fun a v ↦
-    if hv : ell ≤ v.val.val then
-      a ⟨⟨v.val.val - ell, by have := (mem_interval.mp v.property).2; omega⟩,
-        mem_interval.mpr ⟨Nat.zero_le _, by
-          have := (mem_interval.mp v.property).2; dsimp; omega⟩⟩
-    else ⟨0, by omega⟩
-  let fR : ({v : Fin Ncore // v ∉ Sc} → Fin q) →
-      ({v : Fin NJ // v ∉ SJ} → Fin q) := fun g v ↦
-    if hv : v.val.val < ell + Ncore then
-      have hge : ell + c ≤ v.val.val := by have := mt mem_interval.mpr v.property; omega
-      g ⟨⟨v.val.val - ell, by omega⟩, fun hmem ↦ by
-        have hlt := (mem_interval.mp hmem).2; dsimp at hlt; omega⟩
-    else ⟨0, by omega⟩
-  refine operatorSchmidtRank_le_of_submatrix_prod _ _ fL fR fun a₁ a₂ b₁ b₂ ↦ ?_
-  let τJ₁ : J → Fin q := fun v ↦
-    (ManyBody.cutEquiv (fun _ : Fin NJ ↦ Fin q) SJ).symm (fL a₁, fR b₁) (eJ.symm v)
-  let τJ₂ : J → Fin q := fun v ↦
-    (ManyBody.cutEquiv (fun _ : Fin NJ ↦ Fin q) SJ).symm (fL a₂, fR b₂) (eJ.symm v)
-  let σ₁ : Fin L → Fin q := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).symm (τJ₁, z0)
-  let σ₂ : Fin L → Fin q := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).symm (τJ₂, z0)
-  have hrhs : (∑ r : Fin N, coeff r • ManyBody.cutOperator (X := fun _ ↦ Fin q) SJ (Wnat r))
-      (fL a₁, fR b₁) (fL a₂, fR b₂) =
-      Polynomial.aeval (alvvCounterexampleHam hq B k ell) P σ₁ σ₂ := by
-    rw [hdecomp]
-    simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-      Matrix.kroneckerMap_apply, ManyBody.cutOperator, Matrix.reindex_apply, Wnat, coeff]
-    refine Finset.sum_congr rfl fun r _ ↦ ?_
-    have h1 : ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _)) σ₁ =
-        (z0, τJ₁) := by simp [σ₁]
-    have h2 : ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _)) σ₂ =
-        (z0, τJ₂) := by simp [σ₂]
-    rw [h1, h2]
-  rw [hrhs, hH, ManyBody.place_apply, ManyBody.placeAlong_apply]
-  have hout : ∀ v ∉ Ksites, σ₁ v = σ₂ v := fun v hv ↦ by
-    by_cases hvJ : v ∈ J
-    · have h1 : σ₁ v = τJ₁ ⟨v, hvJ⟩ := by simp [σ₁, ManyBody.cutEquiv, hvJ]
-      have h2 : σ₂ v = τJ₂ ⟨v, hvJ⟩ := by simp [σ₂, ManyBody.cutEquiv, hvJ]
-      rw [h1, h2]
-      have hv_bounds := mem_interval.mp hvJ
-      have hnotK : v.val < 2 * ell ∨ 2 * ell + Ncore ≤ v.val := by
-        have := mt mem_interval.mpr hv; omega
-      have hjv : (eJ.symm ⟨v, hvJ⟩).val = v.val - ell := by
-        change v.val - (0 + ell) = v.val - ell; omega
-      rcases hnotK with hlt | hge
-      · have hmSJ : eJ.symm ⟨v, hvJ⟩ ∈ SJ := mem_interval.mpr ⟨Nat.zero_le _, by omega⟩
-        simp only [τJ₁, τJ₂, ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply,
-          dite_eq_left hmSJ]
-        dsimp only [fL]
-        rw [dite_eq_right (by omega), dite_eq_right (by omega)]
-      · have hmSJ : eJ.symm ⟨v, hvJ⟩ ∉ SJ := fun h ↦ by
-          have := (mem_interval.mp h).2; omega
-        simp only [τJ₁, τJ₂, ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply,
-          dite_eq_right hmSJ]
-        dsimp only [fR]
-        rw [dite_eq_right (by omega), dite_eq_right (by omega)]
-    · simp [σ₁, σ₂, ManyBody.cutEquiv, hvJ]
-  have hsurj : ∀ v : Ksites, (∀ u, eK'.toEquiv.toEmbedding u ≠ v) → False :=
-    fun v h ↦ h (eK'.symm v) (OrderIso.apply_symm_apply _ v)
-  rw [ite_eq_left hout, ite_eq_left (fun v hv ↦ False.elim (hsurj v hv))]
-  have hagree (a : Sc → Fin q) (g : {v : Fin Ncore // v ∉ Sc} → Fin q) :
-      (fun u : Fin Ncore ↦
-        (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).symm
-          (fun v ↦ (ManyBody.cutEquiv (fun _ : Fin NJ ↦ Fin q) SJ).symm
-            (fL a, fR g) (eJ.symm v), z0) (eK' u).val) =
-      (ManyBody.cutEquiv (fun _ : Fin Ncore ↦ Fin q) Sc).symm (a, g) := by
-    funext u
-    have hu_val : (eK' u).val.val = 2 * ell + u.val := by
-      simp [eK', eK, intervalShiftOrderIso]
-    have hvJ : (eK' u).val ∈ J := mem_interval.mpr ⟨by omega, by
-      have := u.isLt; dsimp [b]; omega⟩
-    have hjv : (eJ.symm ⟨(eK' u).val, hvJ⟩).val = ell + u.val := by
-      change (eK' u).val.val - (0 + ell) = ell + u.val; omega
-    simp only [ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply, dite_eq_left hvJ]
-    by_cases hu : u ∈ Sc
-    · have hult := (mem_interval.mp hu).2
-      have hmSJ : eJ.symm ⟨(eK' u).val, hvJ⟩ ∈ SJ :=
-        mem_interval.mpr ⟨Nat.zero_le _, by omega⟩
-      rw [dite_eq_left hmSJ, dite_eq_left hu]
-      dsimp only [fL]
-      rw [dite_eq_left (by omega)]
-      congr 1; exact Subtype.ext (Fin.ext (by dsimp; omega))
-    · have huge : c ≤ u.val := by have := mt mem_interval.mpr hu; omega
-      have hmSJ : eJ.symm ⟨(eK' u).val, hvJ⟩ ∉ SJ := fun h ↦ by
-        have := (mem_interval.mp h).2; omega
-      rw [dite_eq_right hmSJ, dite_eq_right hu]
-      dsimp only [fR]
-      rw [dite_eq_left (by have := u.isLt; omega)]
-      congr 1; exact Subtype.ext (Fin.ext (by dsimp; omega))
-  dsimp only [ManyBody.cutOperator, Matrix.reindex_apply, Matrix.submatrix_apply]
-  change _ = Polynomial.aeval (pingPongCoreHam hq B k) P (fun u ↦ σ₁ (eK' u).val)
-    (fun u ↦ σ₂ (eK' u).val)
-  rw [hagree a₁ b₁, hagree a₂ b₂]
+  obtain ⟨e, he, hH⟩ := exists_aeval_alvvCounterexampleHam_eq_placeAlong hq B k ell hell P
+  let e' : Fin (pingPongCoreLen B k) ↪ Fin NJ :=
+    ⟨fun i ↦ ⟨ell + i.val, by dsimp [NJ, b]; omega⟩, fun i j hij ↦
+      Fin.ext (Nat.add_left_cancel (congrArg Fin.val hij))⟩
+  have he' (i) : (e' i).val = ell + i.val := rfl
+  let ι : Fin NJ ↪ Fin L := eJ.toEquiv.toEmbedding.trans (Function.Embedding.subtype _)
+  have hι : e = e'.trans ι := by
+    ext i
+    change (e i).val = 0 + ell + (ell + i.val)
+    rw [he]
+    omega
+  -- Fixing the sites outside `J` to `0` turns the decomposition into one of the core operator.
+  have hslice : ManyBody.placeAlong (X := fun _ ↦ Fin q) e'
+      (Polynomial.aeval (pingPongCoreHam hq B k) P) = ∑ r, M r z0 z0 • Wnat r := by
+    ext σ τ
+    let f : (Fin NJ → Fin q) → Fin L → Fin q := fun ρ ↦
+      (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).symm (fun v ↦ ρ (eJ.symm v), z0)
+    have hf (ρ : Fin NJ → Fin q) (u : Fin NJ) : f ρ (ι u) = ρ u := by
+      refine (ManyBody.cutEquiv_symm_apply_mem _ _ (eJ u).property).trans ?_
+      exact congrArg ρ (eJ.symm_apply_apply u)
+    have hout (v : Fin L) (hv : ∀ u, ι u ≠ v) : f σ v = f τ v := by
+      have hvJ : v ∉ J := fun h ↦ hv (eJ.symm ⟨v, h⟩)
+        (congrArg Subtype.val (eJ.apply_symm_apply ⟨v, h⟩))
+      have h0 (ρ) : f ρ v = z0 ⟨v, hvJ⟩ := ManyBody.cutEquiv_symm_apply_not_mem _ _ hvJ
+      rw [h0, h0]
+    have hfJ (ρ) : ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _))
+        (f ρ) = (z0, fun v ↦ ρ (eJ.symm v)) :=
+      congrArg Prod.swap (Equiv.apply_symm_apply _ _)
+    have hent := congrFun (congrFun hdecomp (f σ)) (f τ)
+    rw [hH, hι, ← ManyBody.placeAlong_placeAlong (X := fun _ ↦ Fin q),
+      ManyBody.placeAlong_apply (X := fun _ ↦ Fin q) ι, ite_eq_left hout] at hent
+    simp only [hf] at hent
+    rw [hent, Matrix.submatrix_apply, hfJ, hfJ]
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.kroneckerMap_apply,
+      Matrix.submatrix_apply, Wnat]
+    rfl
+  refine (AKLV.operatorSchmidtRank_le_placeAlong e' _ (interval NJ 0 (ell + c))
+    (fun v ↦ by
+      simp only [mem_interval, he', c]
+      omega)
+    (fun _ ↦ ⟨0, by omega⟩) _).trans ?_
+  rw [hslice]
+  convert operatorSchmidtRank_sum_smul_le (fun r ↦ M r z0 z0)
+    (fun r ↦ ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval NJ 0 (ell + c)) (Wnat r))
+    (fun r ↦ (MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le (Wnat r)).mp (hW r)
+      (ell + c) (by omega) (by dsimp [NJ, b]; omega)) using 2
+  ext σ τ
+  simp [ManyBody.cutOperator, Matrix.sum_apply]
 
 private theorem sq_lt_two_mul_two_pow (t : ℕ) (ht : 4 ≤ t) : t * t < 2 * 2 ^ t := by
   induction t with

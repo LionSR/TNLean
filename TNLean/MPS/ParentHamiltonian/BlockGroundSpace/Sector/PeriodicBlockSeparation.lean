@@ -9,6 +9,7 @@ public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCycli
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
 import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import QICLean.Algebra.Matrix.TraceFormDuality
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import QICLean.Algebra.Word.OrderedProduct
@@ -71,13 +72,13 @@ private lemma ofFn_comp_finCongr {α : Type*} {n m : ℕ} (h : n = m) (f : Fin m
 
 /-- The sector-\(u\) open-chain ground space of \(A\) on length \(M\): all vectors
 \(w \mapsto \operatorname{tr}((Q_{u+M} Z Q_u) A(w))\). -/
-def sectorGroundSpace {α : Type*} {D m : ℕ} [NeZero m]
+def sectorGroundSpace {α : Type*} {D m : ℕ}
     (A : MPTensor α (Fin D)) (Q : ZMod m → Matrix (Fin D) (Fin D) ℂ) (u : ZMod m) (M : ℕ) :
     Submodule ℂ (NSiteSpace α M) :=
   Submodule.span ℂ (Set.range fun Z : Matrix (Fin D) (Fin D) ℂ ↦
     groundSpaceMap A M (Q (u + (M : ZMod m)) * Z * Q u))
 
-private theorem leftShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂ m : ℕ} [NeZero m]
+private theorem leftShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂ m : ℕ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     {Q : ZMod m → Matrix (Fin D₁) (Fin D₁) ℂ}
     (hLeft : IsLeftCanonical A)
@@ -117,7 +118,7 @@ private theorem leftShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂
   rw [hsum]
   exact Submodule.sum_mem _ fun i _ ↦ hterm i
 
-private theorem rightShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂ m : ℕ} [NeZero m]
+private theorem rightShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D₂ m : ℕ}
     [NeZero D₁] {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     {Q : ZMod m → Matrix (Fin D₁) (Fin D₁) ℂ}
     (hIrr : Kraus.IsIrreducibleFamily A) (hLeft : IsLeftCanonical A)
@@ -261,6 +262,17 @@ private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
   have h := Kraus.sum_evalWord_conjTranspose_mul_evalWord A hA.leftCanonical N
   simp [hword] at h
 
+/-- Compressing between sectors \(u\) and \(u+n\) produces a matrix of cyclic degree \(n\). -/
+private theorem PeriodicCyclicSpanData.proj_mul_mul_proj_mem {α : Type*} [Fintype α]
+    {D m L₀ : ℕ} [NeZero m] {A : MPTensor α (Fin D)} (C : PeriodicCyclicSpanData A m L₀)
+    (u : ZMod m) (n : ℕ) (Z : Matrix (Fin D) (Fin D) ℂ) :
+    C.Q u * Z * C.Q (u + n) ∈ cyclicMatrixSubspace C.Q n := fun v ↦ by
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc _ (C.Q (u + n)), C.mul_eq_ite,
+    C.mul_eq_ite]
+  by_cases h : v = u
+  · simp [h]
+  · simp [h, Ne.symm h]
+
 private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
     {D D₁ D₂ m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂]
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
@@ -329,88 +341,43 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
       exact (eq_neg_of_add_eq_zero_left htot).symm
     intro R T hR hT
     rw [← CA.wordSpan_eq L₀ le_rfl] at hR hT
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ hT
-    · rintro _ ⟨w₃, rfl⟩
-      refine Submodule.span_induction ?_ ?_ ?_ ?_ hR
-      · rintro _ ⟨w₁, rfl⟩; exact hword w₁ w₃
-      · simp
-      · intro R₁ R₂ _ _ h₁ h₂
-        simpa [Matrix.mul_add, map_add] using Submodule.add_mem _ h₁ h₂
-      · intro c R₁ _ h₁
-        simp only [Matrix.mul_smul, map_smul]
-        exact Submodule.smul_mem _ c h₁
-    · simp
-    · intro T₁ T₂ _ _ h₁ h₂
-      simpa [Matrix.add_mul, map_add] using Submodule.add_mem _ h₁ h₂
-    · intro c T₁ _ h₁
-      simp only [Matrix.smul_mul, map_smul]
-      exact Submodule.smul_mem _ c h₁
+    have hR' (w₃ : Fin L₀ → α) :
+        groundSpaceMap A L₂ (Kraus.evalWord A (List.ofFn w₃) * X * R) ∈ groundSpace B L₂ := by
+      refine (Submodule.span_le (p := (groundSpace B L₂).comap (groundSpaceMap A L₂ ∘ₗ
+        LinearMap.mulLeft ℂ (Kraus.evalWord A (List.ofFn w₃) * X)))).mpr ?_ hR
+      rintro _ ⟨w₁, rfl⟩
+      exact hword w₁ w₃
+    rw [Matrix.mul_assoc]
+    refine (Submodule.span_le (p := (groundSpace B L₂).comap (groundSpaceMap A L₂ ∘ₗ
+      LinearMap.mulRight ℂ (X * R)))).mpr ?_ hT
+    rintro _ ⟨w₃, rfl⟩
+    simpa [Matrix.mul_assoc] using hR' w₃
   -- Step 3: deduce `sectorGroundSpace A CA.Q (u₀ + L₀) L₂ ≤ groundSpace B L₂`.
   have hSec : sectorGroundSpace A CA.Q (u₀ + (L₀ : ZMod m₁)) L₂ ≤ groundSpace B L₂ := by
     rw [sectorGroundSpace, Submodule.span_le]
     rintro _ ⟨Z, rfl⟩
-    have hunit : ∀ a b : Fin D₁,
-        groundSpaceMap A L₂
-          (CA.Q (u₀ + (L₀ : ZMod m₁) + (L₂ : ZMod m₁)) * Matrix.single a b 1 *
-            CA.Q (u₀ + (L₀ : ZMod m₁))) ∈ groundSpace B L₂ := fun a b ↦ by
-      let T := CA.Q (u₀ + (L₀ : ZMod m₁) + (L₂ : ZMod m₁)) * Matrix.single a p 1 *
-        CA.Q (u₀ + (S : ZMod m₁))
-      let R := CA.Q u₀ * Matrix.single q b 1 * CA.Q (u₀ + (L₀ : ZMod m₁))
-      have hT_cyc : T ∈ cyclicMatrixSubspace CA.Q L₀ := by
-        intro v
-        have hSmod : u₀ + (L₀ : ZMod m₁) + (L₂ : ZMod m₁) + (L₀ : ZMod m₁) =
-            u₀ + (S : ZMod m₁) := by rw [hS_split]; push_cast; ring
-        by_cases hv : v = u₀ + (L₀ : ZMod m₁) + (L₂ : ZMod m₁)
-        · subst hv
-          simp only [T, hSmod, Matrix.mul_assoc, (CA.proj _).2]
-          rw [← Matrix.mul_assoc (CA.Q _), (CA.proj _).2]
-        · have hne : u₀ + (S : ZMod m₁) ≠ v + (L₀ : ZMod m₁) := fun h ↦
-            hv (add_right_cancel (hSmod.trans h).symm)
-          simp only [T, ← Matrix.mul_assoc, CA.ortho _ _ hv, Matrix.zero_mul]
-          rw [Matrix.mul_assoc _ (CA.Q (u₀ + (S : ZMod m₁))), CA.ortho _ _ hne, Matrix.mul_zero]
-      have hR_cyc : R ∈ cyclicMatrixSubspace CA.Q L₀ := by
-        intro v
-        by_cases hv : v = u₀
-        · subst hv
-          simp only [R, Matrix.mul_assoc, (CA.proj _).2]
-          rw [← Matrix.mul_assoc (CA.Q _), (CA.proj _).2]
-        · have hne : u₀ + (L₀ : ZMod m₁) ≠ v + (L₀ : ZMod m₁) := fun h ↦
-            hv (add_right_cancel h).symm
-          simp only [R, ← Matrix.mul_assoc, CA.ortho _ _ hv, Matrix.zero_mul]
-          rw [Matrix.mul_assoc _ (CA.Q (u₀ + (L₀ : ZMod m₁))), CA.ortho _ _ hne, Matrix.mul_zero]
-      have hprod : T * X * R =
-          X₀ p q • (CA.Q (u₀ + (L₀ : ZMod m₁) + (L₂ : ZMod m₁)) * Matrix.single a b 1 *
-            CA.Q (u₀ + (L₀ : ZMod m₁))) := by
-        have hmid : Matrix.single a p (1 : ℂ) * X₀ * Matrix.single q b 1 =
-            X₀ p q • Matrix.single a b 1 := by
-          ext r c
-          by_cases hr : a = r <;> by_cases hc : b = c <;>
-            simp [Matrix.mul_apply, Matrix.single_apply, hr, hc]
-        calc T * X * R
-            = CA.Q (u₀ + (L₀ : ZMod m₁) + (L₂ : ZMod m₁)) *
-                (Matrix.single a p 1 * X₀ * Matrix.single q b 1) *
-                CA.Q (u₀ + (L₀ : ZMod m₁)) := by
-              simp only [T, R, X₀, Matrix.mul_assoc]
-          _ = _ := by rw [hmid, Matrix.mul_smul, Matrix.smul_mul]
-      have hmem := hTR_mem R T hR_cyc hT_cyc
-      rw [hprod, map_smul] at hmem
+    set a := u₀ + (L₀ : ZMod m₁)
+    have hSmod : u₀ + (S : ZMod m₁) = a + (L₂ : ZMod m₁) + (L₀ : ZMod m₁) := by
+      rw [hS_split]; push_cast; ring
+    -- Rows and columns of `X₀` through `(p, q)` recover each column of `Z`.
+    have hcol (b : Fin D₁) : groundSpaceMap A L₂ (CA.Q (a + (L₂ : ZMod m₁)) *
+        (Z * Matrix.single b b 1) * CA.Q a) ∈ groundSpace B L₂ := by
+      have hmem := hTR_mem _ _ (CA.proj_mul_mul_proj_mem u₀ L₀ (Matrix.single q b 1))
+        (CA.proj_mul_mul_proj_mem (a + (L₂ : ZMod m₁)) L₀ (Z * Matrix.single b p 1))
+      have hmid : Matrix.single b p (1 : ℂ) * X₀ * Matrix.single q b 1 =
+          X₀ p q • Matrix.single b b 1 := by
+        rw [Matrix.single_mul_mul_single]; simp
+      rw [← hSmod, show CA.Q (a + (L₂ : ZMod m₁)) * (Z * Matrix.single b p 1) *
+          CA.Q (u₀ + (S : ZMod m₁)) * X * (CA.Q u₀ * Matrix.single q b 1 * CA.Q a) =
+          CA.Q (a + (L₂ : ZMod m₁)) * (Z * (Matrix.single b p 1 * X₀ * Matrix.single q b 1)) *
+            CA.Q a by simp only [X₀, Matrix.mul_assoc],
+        hmid, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul, map_smul] at hmem
       simpa [smul_smul, inv_mul_cancel₀ hpq] using Submodule.smul_mem _ (X₀ p q)⁻¹ hmem
-    have hdecomp : CA.Q (u₀ + (L₀ : ZMod m₁) + (L₂ : ZMod m₁)) * Z * CA.Q (u₀ + (L₀ : ZMod m₁)) =
-        ∑ a : Fin D₁, ∑ b : Fin D₁, Z a b •
-          (CA.Q (u₀ + (L₀ : ZMod m₁) + (L₂ : ZMod m₁)) * Matrix.single a b 1 *
-            CA.Q (u₀ + (L₀ : ZMod m₁))) := by
-      conv_lhs => rw [Matrix.matrix_eq_sum_single Z]
-      simp only [Matrix.mul_sum, Matrix.sum_mul]
-      refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
-      rw [show Matrix.single a b (Z a b) = Z a b • Matrix.single a b 1 by
-        rw [Matrix.smul_single, smul_eq_mul, mul_one], Matrix.mul_smul, Matrix.smul_mul]
+    have hZ : ∑ b, Z * Matrix.single b b (1 : ℂ) = Z := by
+      rw [← Matrix.mul_sum, Matrix.sum_single_one, Matrix.mul_one]
     dsimp only
-    rw [hdecomp, map_sum]
-    refine Submodule.sum_mem _ fun a _ ↦ ?_
-    rw [map_sum]
-    refine Submodule.sum_mem _ fun b _ ↦ ?_
-    rw [map_smul]
-    exact Submodule.smul_mem _ _ (hunit a b)
+    rw [← hZ, Matrix.mul_sum, Matrix.sum_mul, map_sum]
+    exact sum_mem fun b _ ↦ hcol b
   exact false_of_groundSpace_succ_le hA hB CB hNe
     (groundSpace_succ_le_of_sectorGroundSpace_le hA hD₁ hm₁ CA u₀ hSec)
 
@@ -459,53 +426,24 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
       simpa [List.length_ofFn] using
         evalWord_mem_cyclicMatrixSubspace B CB.Q CB.shift (List.ofFn σ)
     exact ⟨hAσ, hBσ⟩
-  apply le_antisymm hUV
-  -- Show any linear functional on `V` vanishing on `U` is zero (via trace duality).
-  by_contra hnot
-  obtain ⟨v, hvV, hvU⟩ : ∃ v ∈ V, v ∉ U := by
-    by_contra hall; push Not at hall; exact hnot hall
-  have hne : (Submodule.mkQ U) v ≠ 0 := (Submodule.Quotient.mk_eq_zero U).not.mpr hvU
-  let bq := Module.Basis.ofVectorSpace ℂ ((Matrix (Fin D₁) (Fin D₁) ℂ ×
-    Matrix (Fin D₂) (Fin D₂) ℂ) ⧸ U)
-  have hne_repr : bq.repr (Submodule.mkQ U v) ≠ 0 := fun h ↦
-    hne (bq.repr.injective (h.trans (map_zero _).symm))
-  obtain ⟨idx, hidx⟩ : ∃ idx, bq.repr (Submodule.mkQ U v) idx ≠ 0 := by
-    by_contra hall; push Not at hall; exact hne_repr (Finsupp.ext hall)
-  let φ : (Matrix (Fin D₁) (Fin D₁) ℂ × Matrix (Fin D₂) (Fin D₂) ℂ) →ₗ[ℂ] ℂ :=
-    (bq.coord idx).comp (Submodule.mkQ U)
-  let X₀ : Matrix (Fin D₁) (Fin D₁) ℂ := fun p q ↦ φ (Matrix.single q p 1, 0)
-  let Y₀ : Matrix (Fin D₂) (Fin D₂) ℂ := fun p q ↦ φ (0, Matrix.single q p 1)
-  have hφ_eq : ∀ P Q, φ (P, Q) = Matrix.trace (X₀ * P) + Matrix.trace (Y₀ * Q) := fun P Q ↦ by
-    have hP : (P, (0 : Matrix (Fin D₂) (Fin D₂) ℂ)) =
-        ∑ p : Fin D₁, ∑ q : Fin D₁, P p q • (Matrix.single p q 1, 0) :=
-      Prod.ext (by ext r c; simp only [Prod.smul_mk, Matrix.smul_single, smul_eq_mul, mul_one,
-        smul_zero, Prod.fst_sum, Matrix.sum_apply, Matrix.single_apply, ite_and,
-        Finset.sum_ite_irrel, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
-        Finset.sum_const_zero])
-        (by simp [Prod.snd_sum])
-    have hQ : ((0 : Matrix (Fin D₁) (Fin D₁) ℂ), Q) =
-        ∑ p : Fin D₂, ∑ q : Fin D₂, Q p q • (0, Matrix.single p q 1) :=
-      Prod.ext (by simp [Prod.fst_sum])
-        (by ext r c; simp [Prod.snd_sum, Matrix.sum_apply, Matrix.single_apply, ite_and])
-    rw [show (P, Q) = (P, 0) + (0, Q) from by ext <;> simp, map_add, hP, hQ]
-    simp only [map_sum, map_smul, smul_eq_mul, Matrix.trace, Matrix.diag, X₀, Y₀]
-    congr 1 <;> [rw [Finset.sum_comm]; rw [Finset.sum_comm]] <;>
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+  refine le_antisymm hUV fun v hvV ↦ by_contra fun hvU ↦ ?_
+  -- A functional vanishing on `U` but not at `v` is a trace pairing.
+  obtain ⟨φ, hφv, hφU⟩ := Submodule.exists_le_ker_of_notMem hvU
+  obtain ⟨⟨X₀, Y₀⟩, rfl⟩ := ((Matrix.prodTraceForm _ _).toDual
+    Matrix.prodTraceForm_nondegenerate).surjective φ
   let X := cyclicBoundaryProj CA.Q S X₀
   let Y := cyclicBoundaryProj CB.Q S Y₀
-  have hφ_on_V : ∀ z ∈ V, φ z = Matrix.trace (X * z.1) + Matrix.trace (Y * z.2) := fun z hz ↦ by
-    rw [hφ_eq z.1 z.2, trace_cyclicBoundaryProj_mul CA.mul_eq_ite CA.sum_eq_one X₀ hz.1,
+  have hφ_on_V : ∀ z ∈ V, Matrix.trace (X₀ * z.1) + Matrix.trace (Y₀ * z.2) =
+      Matrix.trace (X * z.1) + Matrix.trace (Y * z.2) := fun z hz ↦ by
+    rw [trace_cyclicBoundaryProj_mul CA.mul_eq_ite CA.sum_eq_one X₀ hz.1,
       trace_cyclicBoundaryProj_mul CB.mul_eq_ite CB.sum_eq_one Y₀ hz.2]
-  have hzero_XY : ∀ σ : Fin S → α, Matrix.trace (X * Kraus.evalWord A (List.ofFn σ)) +
-      Matrix.trace (Y * Kraus.evalWord B (List.ofFn σ)) = 0 := fun σ ↦ by
-    have hmemU : (Kraus.evalWord A (List.ofFn σ), Kraus.evalWord B (List.ofFn σ)) ∈ U :=
-      Submodule.subset_span ⟨σ, rfl⟩
-    rw [← hφ_on_V _ (hUV hmemU)]
-    change bq.coord idx (Submodule.Quotient.mk _) = 0
-    rw [(Submodule.Quotient.mk_eq_zero U).mpr hmemU, map_zero]
   obtain ⟨hX0, hY0⟩ := hvanish_symm X Y (cyclicBoundaryProj_mem CA.mul_eq_ite S X₀)
-    (cyclicBoundaryProj_mem CB.mul_eq_ite S Y₀) hzero_XY
-  exact hidx (by change φ v = 0; rw [hφ_on_V v hvV, hX0, hY0]; simp)
+    (cyclicBoundaryProj_mem CB.mul_eq_ite S Y₀) fun σ ↦
+      (hφ_on_V _ (hUV (Submodule.subset_span ⟨σ, rfl⟩))).symm.trans
+        (hφU (Submodule.subset_span ⟨σ, rfl⟩))
+  refine hφv ((hφ_on_V v hvV).trans ?_)
+  rw [hX0, hY0]
+  simp
 
 /-! ### Multi-block simultaneous periodic span at \(L_{\mathrm{sep}} = L_0 + (b - 1) S\) -/
 

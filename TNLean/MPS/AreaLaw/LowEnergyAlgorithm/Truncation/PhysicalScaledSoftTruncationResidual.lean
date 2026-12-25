@@ -9,7 +9,10 @@ public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+import TNLean.Algebra.MinEigenvalueOrder
+import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Spectral.Filter.SoftTruncationRemainder
+import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
 import QICLean.Spectral.Perturbation.ResidualComparison
 import QICLean.Spectral.Filter.SoftTruncationAccuracy
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
@@ -173,20 +176,6 @@ open ManyBody.BondInteraction (five_region_original_bond_data
 
 namespace TNLean.MPS.AreaLaw
 
-/-- At most two bonds of the chain end at one of the cuts `p, r, r, r`. -/
-private lemma card_filter_bond_mem_cuts_le_two (L p r : ℕ) :
-    (Finset.univ.filter
-      (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({p, r, r, r} : Finset ℕ))).card ≤ 2 := by
-  have hc := Finset.card_le_card_of_injOn (fun i : Fin (L - 1) ↦ i.val + 1)
-    (s := Finset.univ.filter
-      (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({p, r, r, r} : Finset ℕ))) (t := {p, r})
-    (fun i hi ↦ by
-      change i.val + 1 ∈ ({p, r} : Finset ℕ)
-      have hm := (Finset.mem_filter.mp hi).2
-      simpa only [Finset.mem_insert, Finset.mem_singleton, or_self] using hm)
-    (by intro i _ j _ hij; apply Fin.ext; change i.val + 1 = j.val + 1 at hij; omega)
-  exact hc.trans Finset.card_le_two
-
 /-- Both actual residuals can be obtained with the same original regional
 minima and the same original ground energy. The returned ground energies are
 identified with the canonical minima of the actual centered matrices.
@@ -226,51 +215,31 @@ theorem exists_interval_physical_scaled_soft_residuals
                     80 * Real.exp ((17 + eta + alpha) / 8 - t / 16) := by
   classical
   intro _inst k A
-  let I : Fin 5 → Finset (Fin (L - 1)) := fun j ↦ Finset.univ.filter
-    (fun i ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ)
   let J : Finset (Fin (L - 1)) := Finset.univ.filter
     (fun i ↦ i.val + 1 ∈ ({p, r, r, r} : Finset ℕ))
   let Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ i ∈ J, Φ.term i
-  obtain ⟨hk, _hR, _hAs, hAcap, hY, _hYC, _hJ4, hH⟩ :=
+  obtain ⟨hk, -, -, hAcap, hY, -, -, hH⟩ :=
     five_region_original_bond_data L q p r r r hpr le_rfl le_rfl hrL Φ h0 h1
-  have hJ2 : J.card ≤ 2 := card_filter_bond_mem_cuts_le_two L p r
+  have hJ2 : J.card ≤ 2 := by simpa [J] using Fin.card_filter_two_cut_crossing_le L p r
   obtain ⟨e, E0, x, z, hHc, hxunit, hx, he, hzunit, hz, hElow, hE0, hE2, hforward⟩ :=
     exists_interval_physical_scaled_soft_truncation_residual L q p r hq hpr hrL Φ h0 h1
-  have hmin {M : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} (hM : M.IsHermitian) (E : ℝ)
-      (v : (Fin L → Fin q) → ℂ) (hv : star v ⬝ᵥ v = 1) (hMv : M *ᵥ v = (E : ℂ) • v)
-      (hE : (M - (E : ℂ) • 1).PosSemidef) : E = minEigenvalue hM := by
-    have hc := hM.minEigenvalue_eq_add_of_centered_ground 0 E v hv
-      (by simpa only [Complex.ofReal_zero, zero_smul, sub_zero] using hMv)
-      (by simpa only [Complex.ofReal_zero, zero_smul, sub_zero] using hE)
-    simpa only [add_zero] using hc.symm
   refine ⟨e, E0, x, ?_⟩
   intro H Hc
-  refine ⟨hHc, hxunit, hx, he, hmin hHc E0 z hzunit hz hElow, hE0, hE2, ?_⟩
+  have hEmin : E0 = minEigenvalue hHc := by
+    simpa using (hHc.minEigenvalue_eq_add_of_centered_ground 0 E0 z hzunit
+      (by simpa using hz) (by simpa using hElow)).symm
+  refine ⟨hHc, hxunit, hx, he, hEmin, hE0, hE2, ?_⟩
   intro eps m t hepslo hepshi hm ht htm htau alpha Hsoft Hsc
   let F := (eps : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) +
     cfc (Real.softTruncation t m) (A 1 - (eps : ℂ) • 1)
   let Xs : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
     ∑ j, ((if j = 1 then F else A j) - (e j : ℂ) • 1)
   have hsplit : Xs + Y = Hsc := by
-    have hreplace : (∑ j : Fin 5, (if j = 1 then F else A j)) = ∑ j, A j + F - A 1 := by
-      have hf : (fun j : Fin 5 ↦ if j = 1 then F else A j) =
-          (fun j ↦ A j + if j = 1 then F - A 1 else 0) := by
-        funext j
-        by_cases hj : j = 1 <;> simp [hj]
-      rw [hf, Finset.sum_add_distrib]
-      simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-      abel
-    dsimp only [Xs]
-    have heq : (∑ j, (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) =
-        (((∑ j, e j) : ℝ) : ℂ) • 1 := by
-      push_cast
-      exact Finset.sum_smul.symm
-    rw [Finset.sum_sub_distrib, hreplace, heq]
-    change (∑ j, A j) + F - A 1 - (((∑ j, e j) : ℝ) : ℂ) • 1 + Y = _
-    have hH' : H = ∑ j, A j + Y := hH
-    dsimp only [Hsc, Hsoft, F]
-    generalize H = H' at hH' ⊢
-    rw [hH']
+    dsimp only [Hsc, Hsoft]
+    rw [show H = ∑ j, A j + Y from hH]
+    simp only [Xs, F, Fin.sum_univ_five, Fin.isValue, Fin.reduceEq, ite_true, ite_false]
+    push_cast
+    simp only [add_smul]
     abel
   have hcoerce (u : ℝ) (hu : 0 ≤ u) (hut : u ≤ t / 2 - 10) :=
     Matrix.softTruncation_centered_coercivity A e 1 eps t u m
@@ -280,37 +249,23 @@ theorem exists_interval_physical_scaled_soft_residuals
     (hcoerce 0 le_rfl (by linarith only [htau])).1
   obtain ⟨hsoft, hsoftH, _hres⟩ := hforward eps 0 m t hepslo hepshi le_rfl hm ht htm
   have hHsc : Hsc.IsHermitian := hsoft.sub (isHermitian_one.smul (by simp [isSelfAdjoint_iff]))
-  obtain ⟨Es, zs, hzs, hzsunit, hEslow⟩ := exists_unit_eigenvector_minEigenvalue hHsc
-  have hElowsoft : -alpha ≤ Es := by
-    have hpos : (Hsc + (alpha : ℂ) • 1).PosSemidef := by
-      have heq : Xs + (alpha : ℂ) • 1 + Y = Hsc + (alpha : ℂ) • 1 := by rw [← hsplit]; abel
-      exact heq ▸ hXpos.add hY
-    have hev : (Hsc + (alpha : ℂ) • 1) *ᵥ zs = ((Es + alpha : ℝ) : ℂ) • zs := by
-      rw [add_mulVec, smul_mulVec, one_mulVec, hzs, Complex.ofReal_add, add_smul]
-    have hb := hpos.nonneg_of_normalized_eigenvector (Es + alpha) zs hev hzsunit
-    linarith only [hb]
-  have hEs0 : Es ≤ E0 := by
-    have hd : (Hc - Hsc).PosSemidef := by
-      have hd : (H - Hsoft).PosSemidef := Matrix.le_iff.mp hsoftH
-      have heq : Hc - Hsc = H - Hsoft := by dsimp only [Hc, Hsc]; abel
-      exact heq.symm ▸ hd
-    have hp : (Hc - (Es : ℂ) • 1).PosSemidef := by
-      convert hd.add hEslow using 1
-      abel
-    have hv : (Hc - (Es : ℂ) • 1) *ᵥ z = ((E0 - Es : ℝ) : ℂ) • z := by
-      rw [sub_mulVec, smul_mulVec, one_mulVec, hz, Complex.ofReal_sub, sub_smul]
-    exact sub_nonneg.mp (hp.nonneg_of_normalized_eigenvector (E0 - Es) z hv hzunit)
-  refine ⟨Es, hHsc, hmin hHsc Es zs hzsunit hzs hEslow, hsoftH, hElowsoft, hEs0, ?_⟩
+  let Es := minEigenvalue hHsc
+  have hElowsoft : -alpha ≤ Es := hHsc.smul_one_le_iff_le_minEigenvalue.mp <| by
+    rw [← hsplit, Matrix.le_iff]
+    convert hXpos.add hY using 1
+    push_cast
+    rw [neg_smul]
+    abel
+  have hEs0 : Es ≤ E0 := hEmin ▸ hHsc.minEigenvalue_mono hHc (sub_le_sub_right hsoftH _)
+  refine ⟨Es, hHsc, rfl, hsoftH, hElowsoft, hEs0, ?_⟩
   intro eta heta hscale
   refine ⟨by convert (hforward eps eta m t hepslo hepshi heta hm ht htm).2.2 using 0, ?_⟩
   let G := Submodule.spectralSpanLE hHsc.eigenvectorBasis hHsc.eigenvalues (Es + eta)
   let C : ℝ := 2 * (J.card : ℝ)
   let u : ℝ := Es + alpha + eta + C + 1
   have hC0 : 0 ≤ C := by dsimp only [C]; positivity
-  have hC4 : C ≤ 4 := by
-    have hc : (J.card : ℝ) ≤ 2 := by exact_mod_cast hJ2
-    dsimp only [C]
-    linarith only [hc]
+  have hJ2' : (J.card : ℝ) ≤ 2 := by exact_mod_cast hJ2
+  have hC4 : 2 * (J.card : ℝ) ≤ 4 := by linarith only [hJ2']
   obtain ⟨hu0, hut, hu, hgap, hden⟩ := Real.softTruncation_reverse_cutoff_bounds_of_scale
     m t Es eta C hElowsoft (hEs0.trans hE2) heta hC0 hC4 hscale
   have hpair := pairwise_commute_sum_internal_consecutive_regions k hk Φ
@@ -327,52 +282,28 @@ theorem exists_interval_physical_scaled_soft_residuals
     by_cases hj : j = 1
     · simpa only [hj, ite_true] using hF
     · simpa only [hj, ite_false] using hpair hj
-  let a := fun j ↦ hHsc.eigenvalues j + alpha
-  have hEigen : ∀ j, Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
+  have hEigen (j) : Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
       (Xs + (alpha : ℂ) • 1 + Y) (hHsc.eigenvectorBasis j) =
-        (a j : ℂ) • hHsc.eigenvectorBasis j := by
-    intro j
-    have heq : Xs + (alpha : ℂ) • 1 + Y = Hsc + (alpha : ℂ) • 1 := by rw [← hsplit]; abel
-    rw [heq, toEuclideanCLM_add_smul_one_apply]
-    exact (congrArg (· + (alpha : ℂ) • hHsc.eigenvectorBasis j)
-      (hHsc.toEuclideanCLM_eigenvectorBasis j)).trans
-        (by rw [← add_smul]; exact congrArg (· • _) (Complex.ofReal_add _ _).symm)
-  have hGeq : Submodule.spectralSpanLE hHsc.eigenvectorBasis a (Es + alpha + eta) = G := by
-    apply Submodule.ext
-    intro v
-    change v ∈ Submodule.spectralSpanLE hHsc.eigenvectorBasis a (Es + alpha + eta) ↔
-      v ∈ Submodule.spectralSpanLE hHsc.eigenvectorBasis hHsc.eigenvalues (Es + eta)
-    rw [Submodule.mem_spectralSpanLE_iff, Submodule.mem_spectralSpanLE_iff]
-    constructor <;> intro hv j hj <;> apply hv j <;> dsimp only [a] at * <;> linarith only [hHsc,
-        hj]
-  obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
-    (I 1) J Φ (fun i _ ↦ h0 i) (fun i _ ↦ h1 i)
-    (Xs + (alpha : ℂ) • 1) (e 1) u (Es + alpha + eta) (1 / 8)
-    (by norm_num) (by norm_num) hcomm (hcoerce u hu0 hut).2
-    hHsc.eigenvectorBasis a hEigen hgap
-  change ‖Z‖ ≤ C / (u - (Es + alpha + eta) - C) at hZn
-  rw [hden, div_one] at hZn
-  have hA : (A 1).IsHermitian := (hAcap 1).1.isHermitian
-  have hweight := Matrix.norm_exp_domRestrict_le_of_high_restriction
-    (A 1) hA (e 1) u (1 / 8) C (by norm_num) _ Z hZ hZn
-  rw [hGeq] at hweight
-  have hshift := Matrix.norm_shifted_exp_domRestrict_le
-    (A 1) (e 1) u eps (1 / 8) (1 + C) G hweight
-  have hexp : Real.exp ((1 / 8 : ℝ) * (e 1 + u - eps)) ≤
-      Real.exp ((17 + eta + alpha) / 8) := by
-    apply Real.exp_le_exp.mpr
-    linarith only [hepslo, hu]
-  have hmoment : ‖(Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
-      (NormedSpace.exp ((1 / 8 : ℝ) • (A 1 - (eps : ℂ) • 1)))).domRestrict G‖ ≤
-      5 * Real.exp ((17 + eta + alpha) / 8) := by
-    simp only [Complex.coe_smul] at *
-    refine hshift.trans ?_
-    calc
-      _ ≤ Real.exp ((17 + eta + alpha) / 8) * 5 :=
-        mul_le_mul hexp (by linarith only [hC4]) (by linarith only [hC0])
-          (Real.exp_nonneg _)
-      _ = 5 * Real.exp ((17 + eta + alpha) / 8) := mul_comm _ _
-  exact (soft_replacement_residual H (A 1) (e 1) eps t m (he 1) hepshi hm ht htm).2 G _ hmoment
+        ((hHsc.eigenvalues j + alpha : ℝ) : ℂ) • hHsc.eigenvectorBasis j := by
+    rw [show Xs + (alpha : ℂ) • 1 + Y = Hsc + (alpha : ℂ) • 1 by rw [← hsplit]; abel,
+      toEuclideanCLM_add_smul_one_apply, Complex.ofReal_add, add_smul]
+    exact congrArg (· + _) (hHsc.toEuclideanCLM_eigenvectorBasis j)
+  have hGeq : Submodule.spectralSpanLE hHsc.eigenvectorBasis
+      (fun j ↦ hHsc.eigenvalues j + alpha) (Es + alpha + eta) = G := by
+    rw [add_right_comm]
+    simpa only [sub_neg_eq_add] using Submodule.spectralSpanLE_sub
+      hHsc.eigenvectorBasis hHsc.eigenvalues (-alpha) (Es + eta)
+  have hmoment := norm_regional_exp_low_of_barrier (Finset.univ.filter
+      (fun i : Fin (L - 1) ↦ k 1 ≤ i.val ∧ i.val + 1 < k 2)) J Φ h0 h1
+    (Xs + (alpha : ℂ) • 1) (e 1) (Es + alpha + eta) eps hcomm (hcoerce u hu0 hut).2
+    hHsc.eigenvectorBasis _ hEigen
+  rw [hGeq] at hmoment
+  replace hmoment := hmoment.trans (mul_le_mul (by linarith only [hC4] : _ ≤ (5 : ℝ))
+    (Real.exp_le_exp.mpr (by linarith only [hepslo, hu] : _ ≤ (17 + eta + alpha) / 8))
+    (Real.exp_nonneg _) (by norm_num))
+  refine (soft_replacement_residual H (A 1) (e 1) eps t m (he 1) hepshi hm ht htm).2 G _ ?_
+  simp only [Complex.coe_smul]
+  exact hmoment
 
 end TNLean.MPS.AreaLaw
 

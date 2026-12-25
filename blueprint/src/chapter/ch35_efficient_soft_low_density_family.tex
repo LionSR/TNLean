@@ -536,15 +536,18 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
     There is an integer $B$ with $\log B\le(30\log(L+2)+160)\log q$ such that for
     every real $\varepsilon'$ with $|\varepsilon_J-\varepsilon'|\le10$ there is a
     Hermitian matrix product operator $Z$ on $\mathcal H_J$, of bond dimension at
-    most $B$, with
+    most $B$ and within $\frac18$ of the soft truncation of order $4$ and height
+    $60$ of $H_J-(\varepsilon'-10)$, with
     \begin{align}
         \|Z\| & \le144, &
         \bigl|\varepsilon_J-(\varepsilon'-10+\lambda_{\min}(Z))\bigr| & <\tfrac12.
         \label{eq:ch35_centered_regional_energy}
     \end{align}
-    Both bounds hold for every Hermitian $Z$ within $\frac18$ of the soft
-    truncation of order $4$ and height $60$ of $H_J-(\varepsilon'-10)$. Such a
-    $Z$ is said to read off the energy of $J$ from $\varepsilon'$.
+    Both bounds hold for every Hermitian $Z$ within $\frac18$ of that soft
+    truncation. Such a $Z$ is said to read off the energy of $J$ from
+    $\varepsilon'$. The closeness to the soft truncation cannot be omitted: the
+    multiple $(\varepsilon_J-\varepsilon'+10)\Id$ of the identity also satisfies
+    (\ref{eq:ch35_centered_regional_energy}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:soft_hamiltonian_mpo_scale_free_bond}
@@ -565,7 +568,8 @@ two ways, and is corrected below; see~\cite{gap:alvv16_efficient_low_density_ags
         TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate,
         TNLean.MPS.AreaLaw.ALVV.IsMergeTreeEnergyEstimate.energy_bounds}
     \leanok
-    \uses{thm:alvv_centered_regional_energy,def:alvv_viability_improving}
+    \uses{thm:alvv_centered_regional_energy,def:alvv_viability_improving,
+        lem:placed_energy_compressed_minimum}
     Let $H$ be as in Theorem~\ref{thm:alvv_regional_improving_family}.
     \begin{enumerate}
         \item Let $|\varepsilon_J-\varepsilon'|\le10$, let $Z$ read off the

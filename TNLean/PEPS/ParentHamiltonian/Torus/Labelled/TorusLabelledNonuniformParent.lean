@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteCut
 public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
 import TNLean.Network.DependentBond.DependentDiagonalContraction
 import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection

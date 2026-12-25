@@ -9,13 +9,6 @@ these source-coordinate identities from
 (\texttt{04-compression.tex}, lines 279--355),
 the slot set and all finite index sets may be empty.
 
-% This section proves exact preparation, matrix, and density identities.
-% It does not assert that the Schmidt decomposition has yet been
-% substituted into the finite-family identities. Gaussian moment estimates,
-% simultaneous source replacement, and the circuit trace-norm error bound
-% remain separate from these statements. No tag here certifies all of
-% Theorem 5.2 of the source manuscript.
-
 \begin{definition}[The joint source vector]
     \label{def:peps_joint_source_vector}
     \lean{QuantumCircuit.Party.SourceInventory.slotVector}
@@ -74,8 +67,7 @@ the slot set and all finite index sets may be empty.
         K_T(\eta)_{ij}
          & =\langle g_i,TQ_{\eta,\mathcal H_{\rm in}}f_j\rangle,
         \label{eq:peps_prepared_matrix}
-    \end{align}
-    with no finite-dimensionality assumption on the private spaces.
+        \end{align}
 \end{definition}
 
 \begin{lemma}[Coordinates of source preparation]

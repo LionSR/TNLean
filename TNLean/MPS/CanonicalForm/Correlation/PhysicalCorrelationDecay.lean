@@ -47,7 +47,7 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-/-- Normality, trace preservation, and a normalized positive fixed state imply
+/-- Normality, trace preservation, and a fixed point of trace one imply
 that the complementary transfer map has spectral radius less than one.
 
 Reference: arXiv:2011.12127, Section II.B.3, lines 433–441. Irreducibility and
@@ -55,17 +55,16 @@ absence of nontrivial peripheral eigenvalues are supplied by normality. -/
 theorem normalTensor_complement_spectralRadius_lt_one
     {A : MPSTensor d D} (hNormal : IsNormalTensor A)
     (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
+    {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hTr : Matrix.trace ρ = 1) (hFix : Kraus.mapLM A ρ = ρ) :
     spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
       (Kraus.mapLM A - fixedPointProj ρ (by simp [hTr]))) < 1 := by
   let : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
-  obtain ⟨htr, hgap⟩ :=
-    spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
-      (Kraus.mapLM A) (Kraus.isChannel_mapLM A hTP)
+  exact spectralRadius_lt_one_of_eigenvalues_lt_one _ fun μ hμ ↦
+    compl_eigenvalue_norm_lt_one_of_primitive_of_irreducible_channel _
+      (Kraus.isChannel_mapLM A hTP)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hNormal.no_invariant_proj)
-      hNormal.primitive_transfer ρ hρ (by intro h; simp [h] at hTr) hFix
-  exact hgap
+      ρ hFix (by rintro rfl; simp at hTr) (by simp [hTr]) hNormal.primitive_transfer μ hμ
 
 /-- Physical connected correlations on independently chosen finite supports
 are bounded by a geometric sequence at every rate strictly above the actual
@@ -111,7 +110,7 @@ on the tensor and fixed state; the constant may depend on the observables. -/
 theorem exists_rate_physicalConnectedCorrelator_le_geometric
     {A : MPSTensor d D} (hNormal : IsNormalTensor A)
     (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
+    {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hTr : Matrix.trace ρ = 1) (hFix : Kraus.mapLM A ρ = ρ) :
     ∃ rate : ℝ≥0, spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
@@ -121,7 +120,7 @@ theorem exists_rate_physicalConnectedCorrelator_le_geometric
         ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
           ‖physicalConnectedCorrelator A ρ (by simp [hTr]) L₁ L₂ X Y n‖ ≤ C * (rate : ℝ) ^ n := by
   obtain ⟨rate, hRate, hRate1⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp
-    (normalTensor_complement_spectralRadius_lt_one hNormal hTP hρ hTr hFix)
+    (normalTensor_complement_spectralRadius_lt_one hNormal hTP hTr hFix)
   refine ⟨rate, hRate, by exact_mod_cast hRate1, ?_⟩
   exact fun L₁ L₂ X Y =>
     exists_physicalConnectedCorrelator_le_geometric A ρ (by simp [hTr]) L₁ L₂ X Y rate hRate

@@ -290,7 +290,8 @@ theorem exists_multiplicityGauge_eq_of_isInjective {α : Type*} [Finite α]
       (∀ c κ, W' c κ =
         ∑ ν, (↑(Y c)⁻¹ : Matrix (Fin (N c)) (Fin (N c)) ℂ) ν κ • W c ν) := by
   have := Fintype.ofFinite α
-  obtain ⟨Y, ⟨hV, hW⟩, -⟩ := h.exists_unique_multiplicityGauge_of_isInjective h' hInj hD hne
+  obtain ⟨Y, ⟨hV, hW⟩, -⟩ := h.exists_unique_multiplicityGauge_of_isNormal h'
+    (fun c ↦ (hInj c).isNormal) hD hne
   refine ⟨Y, fun c μ ↦ ?_, fun c κ ↦ ?_⟩
   · refine eq_of_mul_letter_eq (hInj c) (fun i ↦ ?_)
       (fun i ↦ h'.analysis_mul_letter ⟨c, μ⟩ i)

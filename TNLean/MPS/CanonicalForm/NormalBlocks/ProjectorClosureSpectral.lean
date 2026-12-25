@@ -412,127 +412,54 @@ theorem exists_normalTensor_blockDecomp_with_isometry_of_hasInvariantProjectorCl
     have : NeZero (dim₀ k) := ⟨(hpos k).ne'⟩
     exact exists_posDef_transferMap_eigenvector_of_irreducible (blocks₀ k) (hirr k) hk
   choose ρf tf hρf htf hEigf using hPF
+  -- Only the blocks carrying a nonzero tensor are kept; the others contribute zero to every sum.
   let κ := {k : Fin r₀ // ∃ i, blocks₀ k i ≠ 0}
   let e : Fin (Fintype.card κ) ≃ κ := (Fintype.equivFin κ).symm
-  let μf : κ → ℂ := fun x => ((Real.sqrt (tf x.val x.property) : ℝ) : ℂ)
-  let normalized : (x : κ) → MPTensor α (Fin (dim₀ x.val)) := fun x i =>
-    (μf x)⁻¹ • blocks₀ x.val i
-  have hμpos : ∀ x : κ, (0 : ℂ) < μf x := by
-    intro x
-    change (0 : ℂ) < ((Real.sqrt (tf x.val x.property) : ℝ) : ℂ)
-    exact Complex.zero_lt_real.mpr (Real.sqrt_pos.mpr (htf x.val x.property))
-  have hμne : ∀ x : κ, μf x ≠ 0 := fun x => (hμpos x).ne'
-  have hrecover : ∀ (x : κ) (i : α),
-      μf x • normalized x i = blocks₀ x.val i := by
-    intro x i
-    simp only [normalized, smul_smul, mul_inv_cancel₀ (hμne x), one_smul]
-  refine ⟨Fintype.card κ, fun j => dim₀ (e j).val,
-    fun j => μf (e j), fun j => normalized (e j), fun j => V₀ (e j).val,
-    fun j => hpos (e j).val, fun j => hμpos (e j), ?_,
-    fun j => hiso (e j).val, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro j
-    have : NeZero (dim₀ (e j).val) := ⟨(hpos (e j).val).ne'⟩
-    exact isNormalTensor_invSqrt_smul_of_unique_peripheral
-      (blocks₀ (e j).val) (hirr (e j).val)
-      (ρf (e j).val (e j).property) (tf (e j).val (e j).property)
-      (hρf (e j).val (e j).property) (htf (e j).val (e j).property)
-      (hEigf (e j).val (e j).property)
-      (fun z hz hnorm =>
-        hPer (V₀ (e j).val) (blocks₀ (e j).val)
-          (ρf (e j).val (e j).property) (tf (e j).val (e j).property)
-          (hiso (e j).val) (hint (e j).val) (hirr (e j).val)
-          (hρf (e j).val (e j).property) (htf (e j).val (e j).property)
-          (hEigf (e j).val (e j).property) z hz hnorm)
-  · intro j l hjl
-    exact horth (e j).val (e l).val fun h => hjl (e.injective (Subtype.ext h))
+  have hκ {M : Type} [AddCommMonoid M] (f : Fin r₀ → M) :
+      ∑ k with ∃ i, blocks₀ k i ≠ 0, f k = ∑ j, f (e j).val :=
+    (Finset.sum_subtype _ (by simp) f).trans (e.sum_comp fun x : κ => f x.val).symm
+  have hkeep {M : Type} [AddCommMonoid M] (f : Fin r₀ → M)
+      (hf : ∀ k, (∀ i, blocks₀ k i = 0) → f k = 0) : ∑ k, f k = ∑ j, f (e j).val := by
+    rw [← hκ, Finset.sum_filter_of_ne]
+    exact fun k _ hne => by simpa using mt (hf k) hne
+  let μ (x : κ) : ℂ := (Real.sqrt (tf x.val x.property) : ℂ)
+  have hμpos (x : κ) : 0 < μ x :=
+    Complex.zero_lt_real.mpr (Real.sqrt_pos.mpr (htf x.val x.property))
+  have hrecover (x : κ) (i : α) : μ x • (μ x)⁻¹ • blocks₀ x.val i = blocks₀ x.val i :=
+    smul_inv_smul₀ (hμpos x).ne' _
+  refine ⟨Fintype.card κ, fun j => dim₀ (e j).val, fun j => μ (e j),
+    fun j i => (μ (e j))⁻¹ • blocks₀ (e j).val i, fun j => V₀ (e j).val,
+    fun j => hpos (e j).val, fun j => hμpos (e j), fun j => ?_, fun j => hiso (e j).val,
+    fun j l hjl => horth _ _ fun h => hjl (e.injective (Subtype.ext h)), ?_, ?_, ?_, fun i => ?_,
+    fun N hN σ => ?_, ?_⟩
+  · have : NeZero (dim₀ (e j).val) := ⟨(hpos (e j).val).ne'⟩
+    exact isNormalTensor_invSqrt_smul_of_unique_peripheral _ (hirr _) _ _
+      (hρf _ (e j).property) (htf _ (e j).property) (hEigf _ (e j).property)
+      (hPer _ _ _ _ (hiso _) (hint _) (hirr _) (hρf _ (e j).property) (htf _ (e j).property)
+        (hEigf _ (e j).property))
   · intro j i
-    rw [hrecover]
-    exact hint (e j).val i
+    rw [hrecover, hint]
   · intro j i
-    rw [hrecover]
-    exact hintStar (e j).val i
+    rw [hrecover, hintStar]
   · intro j i
-    rw [hrecover]
-    exact hcorner (e j).val i
-  · intro i
-    have hfull : A i =
-        ∑ k : Fin r₀, V₀ k * blocks₀ k i * (V₀ k)ᴴ := by
-      calc
-        A i = A i * 1 := (Matrix.mul_one _).symm
-        _ = A i * ∑ k : Fin r₀, V₀ k * (V₀ k)ᴴ := by rw [hsum]
-        _ = ∑ k : Fin r₀, A i * (V₀ k * (V₀ k)ᴴ) := by
-          rw [Matrix.mul_sum]
-        _ = ∑ k : Fin r₀, V₀ k * blocks₀ k i * (V₀ k)ᴴ := by
-          refine Finset.sum_congr rfl fun k _ => ?_
-          rw [← Matrix.mul_assoc, hint k i, Matrix.mul_assoc]
-    have hkeep :
-        ∑ k ∈ Finset.univ.filter (fun k => ∃ w, blocks₀ k w ≠ 0),
-            V₀ k * blocks₀ k i * (V₀ k)ᴴ =
-          ∑ k : Fin r₀, V₀ k * blocks₀ k i * (V₀ k)ᴴ := by
-      refine Finset.sum_filter_of_ne ?_
-      intro k _ hne
-      by_contra hk
-      push Not at hk
-      exact hne (by rw [hk i, Matrix.mul_zero, Matrix.zero_mul])
-    have hsubtype :
-        ∑ k ∈ Finset.univ.filter (fun k => ∃ w, blocks₀ k w ≠ 0),
-            V₀ k * blocks₀ k i * (V₀ k)ᴴ =
-          ∑ x : κ, V₀ x.val * blocks₀ x.val i * (V₀ x.val)ᴴ :=
-      Finset.sum_subtype _ (by simp) _
-    calc
-      A i = ∑ k : Fin r₀, V₀ k * blocks₀ k i * (V₀ k)ᴴ := hfull
-      _ = ∑ x : κ, V₀ x.val * blocks₀ x.val i * (V₀ x.val)ᴴ := by
-        rw [← hkeep, hsubtype]
-      _ = ∑ j : Fin (Fintype.card κ),
-          V₀ (e j).val * blocks₀ (e j).val i * (V₀ (e j).val)ᴴ :=
-        (Equiv.sum_comp e
-          (fun x : κ => V₀ x.val * blocks₀ x.val i * (V₀ x.val)ᴴ)).symm
-      _ = ∑ j : Fin (Fintype.card κ),
-          V₀ (e j).val * (μf (e j) • normalized (e j) i) * (V₀ (e j).val)ᴴ := by
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [hrecover]
-  · -- Positive-length matrix product vector equality.
-    intro N hN σ
-    have hA : mpv A σ = ∑ k : Fin r₀, mpv (blocks₀ k) σ :=
-      mpv_eq_sum_of_sameMPV_toTensorFromBlocks_one A blocks₀ hSame σ
-    have hkeep : ∑ k ∈ Finset.univ.filter (fun k => ∃ i, blocks₀ k i ≠ 0),
-        mpv (blocks₀ k) σ = ∑ k : Fin r₀, mpv (blocks₀ k) σ := by
-      refine Finset.sum_filter_of_ne ?_
-      intro k _ hne
-      by_contra hnot
-      push Not at hnot
-      exact hne (mpv_eq_zero_of_letter_zero (blocks₀ k) hnot hN σ)
-    have hsubtype : ∑ k ∈ Finset.univ.filter (fun k => ∃ i, blocks₀ k i ≠ 0),
-        mpv (blocks₀ k) σ = ∑ x : κ, mpv (blocks₀ x.val) σ :=
-      Finset.sum_subtype _ (by simp) _
-    have hequiv : ∑ x : κ, mpv (blocks₀ x.val) σ
-        = ∑ j : Fin (Fintype.card κ), mpv (blocks₀ (e j).val) σ :=
-      (Equiv.sum_comp e (fun x : κ => mpv (blocks₀ x.val) σ)).symm
-    rw [hA, ← hkeep, hsubtype, hequiv, mpv_toTensorFromBlocks_eq_sum]
+    rw [hrecover, hcorner]
+  · simp_rw [hrecover]
+    refine Eq.trans ?_ (hkeep (fun k => V₀ k * blocks₀ k i * (V₀ k)ᴴ) fun k hk => ?_)
+    · simp_rw [← hint, Matrix.mul_assoc, ← Matrix.mul_sum, hsum, Matrix.mul_one]
+    · rw [hk, Matrix.mul_zero, Matrix.zero_mul]
+  · rw [mpv_eq_sum_of_sameMPV_toTensorFromBlocks_one A blocks₀ hSame σ,
+      hkeep _ fun k hk => mpv_eq_zero_of_letter_zero (blocks₀ k) hk hN σ,
+      mpv_toTensorFromBlocks_eq_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [mpv_smul, smul_eq_mul, ← mul_assoc, ← mul_pow,
-      mul_inv_cancel₀ (hμne (e j)), one_pow, one_mul]
-  · -- The block dimensions sum to at most `D`.
-    have hDim : ∑ k : Fin r₀, dim₀ k = D := by
-      have hc : (∑ k : Fin r₀, (dim₀ k : ℂ)) = (D : ℂ) := by
-        calc ∑ k : Fin r₀, (dim₀ k : ℂ)
-            = ∑ k : Fin r₀, Matrix.trace ((V₀ k)ᴴ * V₀ k) := by
-              refine Finset.sum_congr rfl fun k _ => ?_
-              rw [hiso k, Matrix.trace_one, Fintype.card_fin]
-          _ = ∑ k : Fin r₀, Matrix.trace (V₀ k * (V₀ k)ᴴ) := by
-              refine Finset.sum_congr rfl fun k _ => ?_
-              exact Matrix.trace_mul_comm _ _
-          _ = Matrix.trace (∑ k : Fin r₀, V₀ k * (V₀ k)ᴴ) :=
-            (Matrix.trace_sum _ _).symm
-          _ = (D : ℂ) := by rw [hsum, Matrix.trace_one, Fintype.card_fin]
-      exact_mod_cast hc
-    calc ∑ j : Fin (Fintype.card κ), dim₀ (e j).val
-        = ∑ x : κ, dim₀ x.val := Equiv.sum_comp e (fun x : κ => dim₀ x.val)
-      _ = ∑ k ∈ Finset.univ.filter (fun k => ∃ i, blocks₀ k i ≠ 0), dim₀ k :=
-          (Finset.sum_subtype _ (by simp) _).symm
-      _ ≤ ∑ k : Fin r₀, dim₀ k :=
-          Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
-      _ = D := hDim
+    rw [mpv_smul, smul_eq_mul, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ (hμpos (e j)).ne', one_pow,
+      one_mul]
+  · have hDim : ∑ k, dim₀ k = D := by
+      have h := congrArg Matrix.trace hsum
+      simp_rw [Matrix.trace_sum, Matrix.trace_mul_comm (V₀ _), hiso, Matrix.trace_one,
+        Fintype.card_fin] at h
+      exact_mod_cast h
+    rw [← hκ]
+    exact (Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)).trans hDim.le
 
 /-- **Sufficient condition for canonical form** (arXiv:1606.00608,
 lines 253--255).

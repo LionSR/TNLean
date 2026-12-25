@@ -140,7 +140,7 @@ private theorem exists_mul_eq_smul_of_finrank_projRange_eq_one {D : ℕ}
   simpa [← Matrix.mulVec_mulVec] using h
 
 /-- A word whose length is a multiple of `m` commutes with the cyclic projections. -/
-private theorem proj_comm_evalWord {D m : ℕ} [NeZero m] {A : MPSTensor 2 D}
+private theorem proj_comm_evalWord {D m : ℕ} {A : MPSTensor 2 D}
     {Q : ZMod m → Matrix (Fin D) (Fin D) ℂ} (hShift : ∀ u i, Q u * A i = A i * Q (u + 1))
     (w : List (Fin 2)) (hw : m ∣ w.length) (u : ZMod m) :
     Q u * Kraus.evalWord A w = Kraus.evalWord A w * Q u := by

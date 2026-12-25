@@ -10,7 +10,7 @@ public import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensorCoordinates
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
 public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
 import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
@@ -43,7 +43,7 @@ carried by `IsNormalTorusRectanglePEPS.bondDim_pos`. Documented in
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair
-  states generating the same state*, arXiv:1804.04964, Section 3, Theorem 3, lines
+  states generating the same state*, arXiv:1804.04964, Section 4, Theorem 3, lines
   1449--1572 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -122,7 +122,7 @@ open scoped Classical in
 and one vertical matrix `Y`. At every torus vertex `p` (interior or seam), `edgeGaugeAt`
 acts by `Y` on north, `(X⁻¹)ᵀ` on east, `(Y⁻¹)ᵀ` on south, and `X` on west.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1451--1471 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1451--1471 of
 `Papers/1804.04964/paper_normal.tex`. -/
 noncomputable def torusEdgeGaugeOfHV
     (A : Tensor (torusGraph width height) d)
@@ -305,7 +305,7 @@ theorem edgeGaugeAt_torusEdgeGaugeOfHV_left (A : Tensor (torusGraph width height
 /-- Every translation-covariant gauge family on a torus with `width, height > 2` equals
 `torusEdgeGaugeOfHV` for a single horizontal matrix `X` and a single vertical matrix `Y`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem eq_torusEdgeGaugeOfHV_of_isTranslationCovariant
     {A : Tensor (torusGraph width height) d}
@@ -450,7 +450,7 @@ dimensions coincide and there exist a horizontal gauge `X`, a vertical gauge `Y`
 scalar `λ` with `λ^{width·height} = 1` such that `B` is obtained from `A` by acting with
 `λ` and `(Y on north)(Y⁻¹ on south)(X on west)(X⁻¹ on east)` at every site.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1451--1472 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1451--1472 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalSquarePEPS
     {A B : Tensor (torusGraph width height) d}
@@ -501,7 +501,7 @@ Two pairs `(X, Y)` and `(X', Y')` realizing the Theorem 3 local gauge relation w
 `λ^{width·height} = λ'^{width·height} = 1` differ by multiplicative constants.
 Only the hypotheses on `A` are needed.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, line 1471 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, line 1471 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalSquarePEPS_unique
     {A B : Tensor (torusGraph width height) d}
@@ -565,7 +565,7 @@ variable [Fact (2 < width)] [Fact (2 < height)]
 in canonical four-leg coordinates `(north, east, south, west)` is the local four-leg action
 `(Y on north)(Y⁻¹ on south)(X on west)(X⁻¹ on east)`.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1453--1471 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1453--1471 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem gaugeVertex_torusEdgeGaugeOfHV_fourLeg
     (A : Tensor (torusGraph width height) d)
@@ -627,7 +627,7 @@ at every site `p` in canonical four-leg coordinates `(north, east, south, west)`
 `B_p(η; σ) = λ ∑_ξ Y(η₀, ξ₀) X⁻¹(ξ₁, η₁) Y⁻¹(ξ₂, η₂) X(η₃, ξ₃) *`
 `A_p(ξ; σ)`.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1451--1472 of
+Source: arXiv:1804.04964, Section 4, Theorem 3, lines 1451--1472 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalSquarePEPS_fourLeg
     {A B : Tensor (torusGraph width height) d}

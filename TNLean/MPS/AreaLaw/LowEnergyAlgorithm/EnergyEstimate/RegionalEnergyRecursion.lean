@@ -15,6 +15,7 @@ import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.Algebra.MinEigenvalueOrder
+import TNLean.Algebra.RegionTensorCoordinates
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 
@@ -169,10 +170,8 @@ private theorem exists_compression_min_of_isViable {V : Type*} [Fintype V] [Deci
   let Tm := Entropy.regionTensorCoordinates q J
   let U := (S.tensorProd (⊤ : Submodule ℂ (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)))).comap
     Tm.toLinearEquiv.toLinearMap
-  have hclose : Submodule.IsCloseTo δ U G := by
-    apply (Submodule.isCloseTo_map_iff Tm).mp
-    rw [Submodule.map_comap_eq_of_surjective Tm.surjective]
-    exact hS
+  have hclose : Submodule.IsCloseTo δ U G :=
+    Entropy.isCloseTo_comap_regionTensorCoordinates_of_isViable hS
   obtain ⟨g, hgG, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hG
   have hv0 : U.starProjection g ≠ 0 := hclose.starProjection_ne_zero hδ hgG hg0
   have hproj := hclose.map_starProjection_positive_energy_le hδ0 hδ 3 (by norm_num)
@@ -181,19 +180,7 @@ private theorem exists_compression_min_of_isViable {V : Type*} [Fintype V] [Deci
     hE hCG ((Matrix.l2_opNorm_def _).symm.trans_le hCnorm) _ (Submodule.mem_map_of_mem hgG)
   have hvU : U.starProjection g ∈ U := U.starProjection_apply_mem g
   generalize U.starProjection g = v at hv0 hvU hproj
-  have hTm : Tm (toEuclideanCLM (𝕜 := ℂ) (n := V → Fin q)
-      (ManyBody.place (X := fun _ ↦ Fin q) J K) v) =
-      TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
-        (1 : EuclideanSpace ℂ ({v // v ∉ J} → Fin q) →L[ℂ]
-          EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (Tm v) := by
-    have hh := congrArg (fun f ↦ f (Tm v))
-      (Entropy.regionTensorCoordinates_conjugation_localLift q J K)
-    change Tm (toEuclideanCLM (𝕜 := ℂ) (n := V → Fin q)
-      (ManyBody.place (X := fun _ ↦ Fin q) J K) (Tm.symm (Tm v))) = _ at hh
-    rwa [Tm.symm_apply_apply] at hh
-  refine hK.exists_compression_min_between_of_tensor_energy S z _ hKz (w := Tm v) hvU
-    (fun h ↦ hv0 (Tm.injective (h.trans Tm.map_zero.symm))) ?_
-  rw [← hTm, Tm.inner_map_map, Tm.norm_map]
+  refine Entropy.exists_compression_min_between_of_place_energy hK S z _ hKz hvU hv0 ?_
   have hshift := Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one
     (ManyBody.place (X := fun _ ↦ Fin q) J K) z v
   simp only [RCLike.re_to_complex] at hproj

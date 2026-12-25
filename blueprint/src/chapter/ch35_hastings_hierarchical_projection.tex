@@ -51,7 +51,8 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     For an orthogonal projection $P$ and $\|\Psi\|=1$,
     $\langle\Psi,P\Psi\rangle=\lVert P\Psi\rVert^2=1-\lVert\Psi-P\Psi\rVert^2$;
     if $\lVert\Psi-P\Psi\rVert\le\delta$, then
-    $\langle\Psi,P\Psi\rangle\ge1-\delta^2\ge1-\delta$. For any matrix $P'$ and
+    $\langle\Psi,P\Psi\rangle\ge1-\delta^2$ and
+    $\langle\Psi,P\Psi\rangle\ge1-\delta$. For any matrix $P'$ and
     vector $\Psi$,
     \begin{align}
         \lVert\Psi-PP'\Psi\rVert^2
@@ -82,12 +83,16 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
         \label{eq:hastings05_one_level}
     \end{align}
     and if $\|\Psi\|=1$, then
-    $\langle\Psi,P\Psi\rangle\ge1-(\|(M-c)\Psi\|/x)^2\ge1-\|(M-c)\Psi\|/x$
+    $\langle\Psi,P\Psi\rangle\ge1-(\|(M-c)\Psi\|/x)^2$ and
+    $\langle\Psi,P\Psi\rangle\ge1-\|(M-c)\Psi\|/x$
     \cite[lines 645--657]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    Combine Lemma~\ref{thm:hastings_spectral_cutoff_obd} for $M-c$ with
-    Lemma~\ref{thm:hastings05_projection_deficiency}.
+    $P$ is the spectral projection of $M-c$ on $[-x,x]$, so
+    Lemma~\ref{thm:hastings_spectral_cutoff_obd} with $\theta=x$ is
+    (\ref{eq:hastings05_one_level}). Insert it in
+    $\langle\Psi,P\Psi\rangle=1-\|\Psi-P\Psi\|^2$
+    (Lemma~\ref{thm:hastings05_projection_deficiency}).
 \end{proof}
 
 \begin{lemma}[An eigenvalue in the window]
@@ -181,8 +186,9 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \cite[lines 690--699]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    Combine (\ref{eq:hastings05_one_level}) for $\phi$ with
-    Lemma~\ref{thm:hastings05_residual}.
+    By (\ref{eq:hastings05_one_level}) the left-hand side is at most
+    $\|(M-c)\phi\|/x$, and Lemma~\ref{thm:hastings05_residual} gives
+    $\|(M-c)\phi\|\le\|(M-c)\psi\|+\|M-c\|\,\|\phi-\psi\|$.
 \end{proof}
 
 \begin{lemma}[The residual under a compression]
@@ -323,8 +329,10 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \cite{gap:hastings05_hierarchical_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    Combine Lemmas~\ref{thm:hastings05_recursion}
-    and~\ref{thm:hastings05_exponent}.
+    Take $m=h$ in Lemma~\ref{thm:hastings05_recursion}; its hypothesis
+    $0\le s\le1$ is Lemma~\ref{thm:hastings05_exponent}. For $h\ge2$ the same
+    lemma gives $(1-1/h)^h\ge1/4$, and $\epsilon\le1$. For $\epsilon=e^{-t}$ use
+    $2^h-1\le2^h$.
 \end{proof}
 
 \begin{lemma}[Uniform radii through the hierarchy]
@@ -347,7 +355,9 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \begin{align*}
         x_m\le9K\exp\bigl(-r/(4h)\bigr)\qquad(0\le m\le h).
     \end{align*}
-    The deficiency at level $h$ is at most $(3^h-1)e^{-r/4}$,
+    With $\epsilon=Ke^{-r}$, the deficiency of
+    Definition~\ref{def:hastings05_hierarchy_deficiency} at level $h$ is at most
+    $(3^h-1)e^{-r/4}$,
     and its bound is less than one if $r>4h\log3$.
     After one further window its bound is at most
     $(3^{h+1}-1)e^{-r/8}$, and is less than one if
@@ -386,7 +396,9 @@ in Section~\ref{sec:hastings05_hierarchy_levels}.
     \begin{align*}
         r_* =512h^2\bigl(1+\max\{0,\log(J_{\mathrm{eff}}/\Delta)\}\bigr).
     \end{align*}
-    Suppose $r\ge r_*$ and $0<K\le J_{\mathrm{eff}}r$. Then the hierarchy
+    Suppose $r\ge r_*$ and $0<K\le J_{\mathrm{eff}}r$. Then, for the radii
+    and the residual bound $\epsilon=Ke^{-r}$ of
+    Lemma~\ref{thm:hastings05_uniform_hierarchy_radii}, the hierarchy
     and closing window have deficiency bound less than one, and their
     radius sum satisfies
     \begin{align*}

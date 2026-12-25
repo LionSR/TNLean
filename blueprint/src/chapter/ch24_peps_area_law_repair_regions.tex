@@ -10,9 +10,6 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
 % Source: 10-geometry.tex, lines 393--417; geometry:repair-induction,
 % lines 471--514; open actual regions and closed birth regions, lines 558--561.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% Completion marks below refer to the definitions, iteration and local
-% disjointness lemma. The full repair induction and exceptional remainder
-% are separate assertions.
 
 \begin{definition}[The normalized fan and its colored runs]
     \label{def:area_law_repair_fan}
@@ -102,8 +99,6 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
 
 % Source: 10-geometry.tex, lines 404--407; geometry:repair-induction,
 % working square and current exterior sectors, lines 486--504.
-% Existence and uniqueness of a containing current region remain to be proved
-% for the actual recursively constructed family.
 \begin{definition}[Assignments from the current working wedges]
     \label{def:area_law_repair_current_assignment}
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairCurrentFanTriangle,
@@ -331,7 +326,8 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
         \sum_{p\in K_0}w(p)
          & =\sum_{k\in J}\sum_{p\in K_k}w(p)
         \le\sum_{k\in J}9\lambda(k+1)^P|F_k|
-        \le576\lambda(2C_0+1)^2b\sum_{k\in J}(k+1)^P2^{-\delta_0 k/2}
+        \notag \\
+         & \le576\lambda(2C_0+1)^2b\sum_{k\in J}(k+1)^P2^{-\delta_0 k/2}
         \le576\lambda B(2C_0+1)^2b.\notag
     \end{align}
 \end{proof}

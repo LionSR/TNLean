@@ -115,16 +115,6 @@ private theorem isoSum_smul (t : Fin b → ℂ) (F : (j : Fin b) → Matrix (κ 
   simp only [isoSum, Matrix.mul_smul, Matrix.smul_mul]
 
 open scoped Matrix.Norms.L2Operator in
-/-- An orthogonal projector has operator norm at most one. -/
-private theorem norm_le_one_of_isHermitian_of_mul_self {Q : Matrix n n ℂ} (hQ : Qᴴ = Q)
-    (hQQ : Q * Q = Q) : ‖Q‖ ≤ 1 := by
-  have h : ‖Q‖ * ‖Q‖ = ‖Q‖ := by
-    rw [← CStarRing.norm_star_mul_self, star_eq_conjTranspose, hQ, hQQ]
-  rcases (norm_nonneg Q).lt_or_eq with hpos | h0
-  · nlinarith
-  · rw [← h0]; exact zero_le_one
-
-open scoped Matrix.Norms.L2Operator in
 /-- **The positive part relative to the block weights.** Let `L_j` be isometries with orthogonal
 ranges, `cⱼ > 0`, `C = ∑ⱼ cⱼ L_j L_jᴴ` and `C⁻¹ = ∑ⱼ cⱼ⁻¹ L_j L_jᴴ`, let `h_j ≥ 0` with
 `h_j² = g_j ≥ λ > 0`, and let `M = B₀ C`. If `Δ = B₀ᴴ B₀ - ∑ⱼ L_j g_j L_jᴴ` has `‖Δ‖ ≤ λ/2`, then
@@ -155,67 +145,43 @@ theorem norm_polarPos_sub_mul_sum_le (hiso : ∀ j, (L j)ᴴ * L j = 1)
     _ * (_ * ‖Btᴴ * Bt - isoSum L g‖)
   change ‖Btᴴ * Bt - isoSum L g‖ ≤ l / 2 at hΔ
   -- The algebra of the block sums.
+  have mul := isoSum_mul_isoSum hiso horth
   have hCC : (isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ))ᴴ =
       isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ) := by
-    rw [conjTranspose_isoSum]
-    congr 1
-    funext j
-    rw [conjTranspose_smul, conjTranspose_one, hreal]
+    simp only [conjTranspose_isoSum, conjTranspose_smul, conjTranspose_one, hreal]
+  have hCPr : (isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ)) *
+      (isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ)) =
+      isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ) := by
+    simp only [mul, Matrix.mul_one]
   have hCCi : (isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ)) *
       (isoSum L fun j => (c j : ℂ)⁻¹ • (1 : Matrix (κ j) (κ j) ℂ)) =
       isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ) := by
-    rw [isoSum_mul_isoSum hiso horth]
-    congr 1
-    funext j
-    rw [smul_mul_smul_comm, Matrix.one_mul, mul_inv_cancel₀ (hc0 j), one_smul]
-  have hSCi : (isoSum L fun j => (c j : ℂ) • h j) *
-      (isoSum L fun j => (c j : ℂ)⁻¹ • (1 : Matrix (κ j) (κ j) ℂ)) =
-      (isoSum L fun j => (c j : ℂ)⁻¹ • (1 : Matrix (κ j) (κ j) ℂ)) *
-        isoSum L fun j => (c j : ℂ) • h j := by
-    rw [isoSum_mul_isoSum hiso horth, isoSum_mul_isoSum hiso horth]
-    congr 1
-    funext j
-    rw [smul_mul_smul_comm, smul_mul_smul_comm, Matrix.one_mul, Matrix.mul_one, mul_comm]
+    simp only [mul, smul_mul_smul_comm, Matrix.one_mul, mul_inv_cancel₀ (hc0 _), one_smul]
+  have hSCi : Commute (isoSum L fun j => (c j : ℂ) • h j)
+      (isoSum L fun j => (c j : ℂ)⁻¹ • (1 : Matrix (κ j) (κ j) ℂ)) := by
+    simp only [Commute, SemiconjBy, mul, smul_mul_smul_comm, Matrix.one_mul, Matrix.mul_one,
+      mul_comm]
   have hSS : (isoSum L fun j => (c j : ℂ) • h j) * (isoSum L fun j => (c j : ℂ) • h j) =
       (isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ)) * isoSum L g *
         isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ) := by
-    rw [isoSum_mul_isoSum hiso horth, isoSum_mul_isoSum hiso horth, isoSum_mul_isoSum hiso horth]
-    congr 1
-    funext j
-    simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, smul_smul, hhg]
-  have hblock : (isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ)) * isoSum L g *
-      (isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ)) -
-      (l : ℂ) • ((isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ)) *
-        isoSum L fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ)) =
-      isoSum L fun j => ((c j : ℂ) * c j) • (g j - (l : ℂ) • 1) := by
-    rw [isoSum_mul_isoSum hiso horth, isoSum_mul_isoSum hiso horth, isoSum_mul_isoSum hiso horth]
-    simp only [isoSum, Finset.smul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [smul_mul_smul_comm, Matrix.one_mul, Matrix.mul_one, Matrix.smul_mul,
-      Matrix.mul_smul, smul_sub, Matrix.mul_sub, Matrix.sub_mul, smul_smul, mul_comm (l : ℂ)]
-  have hPr : (isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ))ᴴ =
-      isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ) := by
-    rw [conjTranspose_isoSum]; simp only [conjTranspose_one]
-  have hPrPr : (isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ)) *
-      (isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ)) =
-      isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ) := by
-    rw [isoSum_mul_isoSum hiso horth]; simp only [Matrix.one_mul]
-  have hG₀h : (isoSum L g).IsHermitian := by
-    change (isoSum L g)ᴴ = isoSum L g
-    rw [conjTranspose_isoSum]
-    congr 1
-    funext j
-    rw [← hhg j, conjTranspose_mul, (hh j).1.eq]
+    simp only [mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, hhg]
+  have hG : (isoSum L g - (l : ℂ) • isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ)).PosSemidef := by
+    have h1 := posSemidef_isoSum (L := L) hg
+    simpa only [isoSum, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
+      Finset.sum_sub_distrib, ← Finset.smul_sum] using h1
+  have hPrn : ‖isoSum L fun j => (1 : Matrix (κ j) (κ j) ℂ)‖ ≤ 1 :=
+    IsStarProjection.norm_le ⟨by simp only [IsIdempotentElem, mul, Matrix.one_mul],
+      by simp only [IsSelfAdjoint, star_eq_conjTranspose, conjTranspose_isoSum, conjTranspose_one]⟩
+  have hG₀h : (isoSum L g).IsHermitian :=
+    (posSemidef_isoSum fun j => by
+      have h1 := posSemidef_conjTranspose_mul_self (h j)
+      rwa [(hh j).1.eq, hhg] at h1).1
   have hSpsd : (isoSum L fun j => (c j : ℂ) • h j).PosSemidef :=
     posSemidef_isoSum fun j => (hh j).smul (Complex.zero_le_real.2 (hc j).le)
-  have hblockpsd : (isoSum L fun j => ((c j : ℂ) * c j) • (g j - (l : ℂ) • 1)).PosSemidef :=
-    posSemidef_isoSum fun j => (hg j).smul (by
-      rw [← Complex.ofReal_mul]; exact Complex.zero_le_real.2 (mul_self_nonneg _))
   -- Forget the block structure.
   generalize isoSum L (fun j => (c j : ℂ) • (1 : Matrix (κ j) (κ j) ℂ)) = C at *
   generalize isoSum L (fun j => (c j : ℂ)⁻¹ • (1 : Matrix (κ j) (κ j) ℂ)) = Ci at *
   generalize isoSum L (fun j => (c j : ℂ) • h j) = S at *
-  generalize isoSum L (fun j => ((c j : ℂ) * c j) • (g j - (l : ℂ) • 1)) = Q at *
   generalize isoSum L (fun j => (1 : Matrix (κ j) (κ j) ℂ)) = Pr at *
   generalize isoSum L g = G₀ at *
   subst hM
@@ -226,43 +192,33 @@ theorem norm_polarPos_sub_mul_sum_le (hiso : ∀ j, (L j)ᴴ * L j = 1)
     simp only [Matrix.mul_assoc]
   -- The Sylvester equation `P X + X S = C (Δ Π)`.
   have hsyl : P * (P * Ci + (-Ci) * S) + (P * Ci + (-Ci) * S) * S = C * (Δ * Pr) := by
-    have h1 : P * (P * Ci + (-Ci) * S) + (P * Ci + (-Ci) * S) * S =
-        P * P * Ci - S * S * Ci := by
-      have e : Ci * S * S = S * S * Ci := by
-        rw [← hSCi, Matrix.mul_assoc, ← hSCi, ← Matrix.mul_assoc]
-      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.neg_mul, Matrix.mul_neg, ← Matrix.mul_assoc,
-        e]
-      abel
-    rw [h1, hPP, hSS, ← Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul, add_sub_cancel_left,
-      Matrix.mul_assoc, Matrix.mul_assoc, hCCi]
+    calc _ = P * P * Ci - S * S * Ci := by
+          rw [(hSCi.mul_left hSCi).eq]; noncomm_ring
+      _ = C * (Δ * (C * Ci)) := by rw [hPP, hSS]; noncomm_ring
+      _ = _ := by rw [hCCi]
   -- The lower bound `P² ≥ (λ/2) C²`.
-  have hΔh : IsSelfAdjoint Δ :=
-    ((isHermitian_conjTranspose_mul_self Bt).sub hG₀h).isSelfAdjoint
   have hΔpos : (Δ + (‖Δ‖ : ℂ) • (1 : Matrix n n ℂ)).PosSemidef := by
-    have h := hΔh.neg_algebraMap_norm_le_self
+    have h := ((isHermitian_conjTranspose_mul_self Bt).sub
+      hG₀h).isSelfAdjoint.neg_algebraMap_norm_le_self
     rw [Matrix.le_iff, Algebra.algebraMap_eq_smul_one, sub_neg_eq_add] at h
     simpa only [Complex.coe_smul] using h
   have hlow : (P * P - ((l / 2 : ℝ) : ℂ) • (C * Cᴴ)).PosSemidef := by
     have hsplit : P * P - ((l / 2 : ℝ) : ℂ) • (C * Cᴴ) =
-        Q + Cᴴ * (Δ + (‖Δ‖ : ℂ) • 1) * C + ((l / 2 - ‖Δ‖ : ℝ) : ℂ) • (Cᴴ * C) := by
-      rw [← hblock, hPP, hCC]
-      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
-        Matrix.mul_one, Complex.ofReal_sub, Complex.ofReal_div]
+        Cᴴ * (G₀ - (l : ℂ) • Pr) * C + Cᴴ * (Δ + (‖Δ‖ : ℂ) • 1) * C +
+          ((l / 2 - ‖Δ‖ : ℝ) : ℂ) • (Cᴴ * C) := by
+      rw [hPP, hCC]
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul,
+        Matrix.smul_mul, Matrix.mul_one, hCPr]
       push_cast
       module
     rw [hsplit]
-    exact (hblockpsd.add (hΔpos.conjTranspose_mul_mul_same C)).add
-      ((posSemidef_conjTranspose_mul_self C).smul
-        (Complex.zero_le_real.2 (sub_nonneg.mpr hΔ)))
-  have hX : (P - S) * Ci = P * Ci + (-Ci) * S := by
-    rw [Matrix.sub_mul, hSCi, Matrix.neg_mul, sub_eq_add_neg]
-  have hPrn : ‖Pr‖ ≤ 1 := norm_le_one_of_isHermitian_of_mul_self hPr hPrPr
-  rw [hX]
+    exact ((hG.conjTranspose_mul_mul_same C).add (hΔpos.conjTranspose_mul_mul_same C)).add
+      ((posSemidef_conjTranspose_mul_self C).smul (Complex.zero_le_real.2 (sub_nonneg.mpr hΔ)))
+  rw [Matrix.sub_mul, hSCi.eq, sub_eq_add_neg, ← Matrix.neg_mul]
   refine (Matrix.norm_le_of_mul_add_mul_eq_mul (posSemidef_polarPos (Bt * C)) hSpsd
     (by positivity) hlow hsyl).trans ?_
-  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-    ((Matrix.l2_opNorm_mul _ _).trans (mul_le_of_le_one_right (norm_nonneg _) hPrn))
-    (inv_nonneg.mpr (Real.sqrt_nonneg _))) (sq_nonneg _)
+  gcongr
+  exact (Matrix.l2_opNorm_mul _ _).trans (mul_le_of_le_one_right (norm_nonneg _) hPrn)
 
 end Generic
 

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeNodeCostBounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyEstimateCostBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelopes
@@ -16,7 +17,8 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelop
 # Polynomial `n^{Õ(γ⁻²)}` declared-cost bounds for `dgAlgorithmProgram`
 
 This module combines the parameter envelopes of `DGTreeParameterEnvelopes` with the node-level
-and Step 3 assembly of `DGTreeNodeCostBounds` to bound `dgAlgorithmCostBound`:
+and Step 3 assembly of `DGTreeNodeCostBounds` to bound `dgAlgorithmCostBound`, together with the
+cost of the energy estimates (`EnergyEstimateCostBounds`):
 
 - `dgAlgorithmCostDegree_le`: bounds the total polynomial degree
   `P_cost = 3 ⌈110 ℓ² log q⌉₊ + 40 p_r + 6 p_δ + 46` by
@@ -24,7 +26,7 @@ and Step 3 assembly of `DGTreeNodeCostBounds` to bound `dgAlgorithmCostBound`:
 - `dgAlgorithmCostBound_le_poly_of_bounds`: per-chain-length witness step over opaque parameters
   deriving the full declared-cost bound from polynomial parameter envelopes.
 - `dgAlgorithmCostBound_le_poly`: simultaneous polynomial bounds on `Bout` and the full declared
-  query cost `dgAlgorithmCostBound ≤ C_cost * (L + 2)^{P_cost}`.
+  query cost, energy estimates included, by `C_cost * (L + 2)^{P_cost}`.
 
 **Scope restriction (cost model):** bounds apply to declared textbook polynomial query costs in
 exact arithmetic rather than bit-level running time; see `docs/paper-gaps/alvv16_cost_model.tex`.
@@ -67,8 +69,10 @@ theorem dgAlgorithmCostDegree_le {q p_r p_δ : ℕ} {γ : ℝ} (hq : 2 ≤ q) (h
 
 /-- **Per-chain-length assembly step for `dgAlgorithmCostBound_le_poly`.**
 Given opaque chain parameters satisfying their polynomial envelopes, derives the node and loop
-MPS bond bounds via `dgTree_node_and_loop_bonds_le_poly` and invokes
-`dgAlgorithmCostBound_assemble_poly`. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1`. -/
+MPS bond bounds via `dgTree_node_and_loop_bonds_le_poly` and adds the bounds
+`max_mul_energyEstimateCost_le_mul_pow` for the energy estimates and
+`dgAlgorithmCostBound_assemble_poly` for the rest. Supporting ALVV, arXiv:1602.08828v2,
+Theorem `t:alg1`. -/
 theorem dgAlgorithmCostBound_le_poly_of_bounds
     {L q width D Bop c s τ Bout Dref rG P_B p_r p_δ : ℕ}
     {xi C_B C_E C_F C_r C_s C_ref0 C_Bn C_Bl C_τ C_out : ℝ}
@@ -87,14 +91,16 @@ theorem dgAlgorithmCostBound_le_poly_of_bounds
     (hBn_F : C_Bn ≤ C_F) (hCout_F : C_out ≤ C_F)
     (hrG_le : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r)
     (hBop_le : (Bop : ℝ) ≤ C_B * ((L : ℝ) + 2) ^ P_B)
+    (hR : (regionalEnergyMPOBond L q : ℝ) ^ 2 ≤ C_B * ((L : ℝ) + 2) ^ P_B)
     (hs_le : (s : ℝ) ≤ C_s * ((L : ℝ) + 2) ^ (p_r + 1))
     (hτ_le : (τ : ℝ) ≤ C_τ * ((L : ℝ) + 2) ^ 2)
     (hBout_le : (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12))
     (hDref_le : (Dref : ℝ) ≤ (C_r ^ 2 * C_ref0) * ((L : ℝ) + 2) ^ ((2 * p_r : ℝ) + 1))
     (hxi_eq : xi = 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1)))
     (hc_eq : c = Nat.clog D s) (hc_le : c + 1 ≤ L + rG + 10) :
-    (dgAlgorithmCostBound L q width D Bop c s τ xi Bout : ℝ) ≤
-      (12 * C_B ^ 3 * C_E ^ 40 + 6 * C_E ^ 10 * C_F ^ 3) *
+    ((max 1 L * energyEstimateCost L q D Bop (D * s) (dgTreeNodeBond q width D s xi) +
+      dgAlgorithmCostBound L q width D Bop c s τ xi Bout : ℕ) : ℝ) ≤
+      (17 * C_B ^ 3 * C_E ^ 40 + 6 * C_E ^ 10 * C_F ^ 3) *
         ((L : ℝ) + 2) ^ (3 * P_B + 40 * p_r + 6 * p_δ + 46) := by
   let C_Ds : ℝ := (D : ℝ) * C_s
   let C_s0 : ℝ := (D : ℝ) * C_s ^ 2
@@ -146,16 +152,43 @@ theorem dgAlgorithmCostBound_le_poly_of_bounds
       hrG_le.trans
         (mul_le_mul_of_nonneg_left (pow_add_two_mono (Nat.le_succ p_r)) (by linarith only [hCr]))
     linarith only [h0, h2, h3]
-  exact dgAlgorithmCostBound_assemble_poly hL hD2 hCB1 hCE1 hCF1 hq2_C hD_C hCr_C hDs_C hD2s0_C
-    hBn_C hBl_C hτ_C hleaf_C hBn_F hCout_F hBn1 hc1_le hDs_le hs0_le hBn_poly hBl_poly hBop_le
-    hτ_le hBout_le
+  have hrest := dgAlgorithmCostBound_assemble_poly hL hD2 hCB1 hCE1 hCF1 hq2_C hD_C hCr_C hDs_C
+    hD2s0_C hBn_C hBl_C hτ_C hleaf_C hBn_F hCout_F hBn1 hc1_le hDs_le hs0_le hBn_poly hBl_poly
+    hBop_le hτ_le hBout_le
+  have hCE0 : 0 ≤ C_E := by linarith only [hCE1]
+  have hE1 : 1 ≤ C_E * ((L : ℝ) + 2) ^ (p_r + 1) := le_mul_add_two_pow_of_const hCE0 hCE1
+  have henergy : ((max 1 L * energyEstimateCost L q D Bop (D * s)
+      (dgTreeNodeBond q width D s xi) : ℕ) : ℝ) ≤
+        5 * (C_B * ((L : ℝ) + 2) ^ P_B) ^ 3 * (C_E * ((L : ℝ) + 2) ^ (p_r + 1)) ^ 35 := by
+    refine max_mul_energyEstimateCost_le_mul_pow hE1
+      (le_mul_add_two_pow_of_const (by linarith only [hCB1]) hCB1) ?_
+      (le_mul_add_two_pow_of_const hCE0 (le_trans ?_ hq2_C))
+      (le_mul_add_two_pow_of_const hCE0 hD_C)
+      (hDs_le.trans (mul_le_mul_of_nonneg_right hDs_C (by positivity))) ?_ hBop_le hR
+    · calc (L : ℝ) ≤ 1 * ((L : ℝ) + 2) ^ 1 := by rw [one_mul, pow_one]; linarith only []
+        _ ≤ _ := mul_le_mul hCE1 (pow_add_two_mono (Nat.le_add_left 1 p_r)) (by positivity) hCE0
+    · exact_mod_cast (show q ≤ q ^ 2 + 2 by nlinarith only)
+    · refine hBn_poly.trans ?_
+      rw [mul_pow, ← pow_mul, show (p_r + 1) * 6 = 6 * p_r + 6 by ring]
+      exact mul_le_mul_of_nonneg_right (hBn_C.trans (le_self_pow₀ hCE1 (by decide)))
+        (by positivity)
+  have henergy' : 5 * (C_B * ((L : ℝ) + 2) ^ P_B) ^ 3 *
+      (C_E * ((L : ℝ) + 2) ^ (p_r + 1)) ^ 35 ≤
+        5 * C_B ^ 3 * C_E ^ 40 * ((L : ℝ) + 2) ^ (3 * P_B + 40 * p_r + 6 * p_δ + 46) := by
+    have hCB0 : 0 ≤ C_B := by linarith only [hCB1]
+    calc _ = 5 * C_B ^ 3 * C_E ^ 35 * ((L : ℝ) + 2) ^ (3 * P_B + 35 * p_r + 35) := by ring
+      _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hCE1 (by decide))
+          (by positivity)) (pow_add_two_mono (by omega)) (by positivity) (by positivity)
+  rw [Nat.cast_add]
+  linarith only [henergy, henergy', hrest]
 
 /-- **Simultaneous polynomial `n^{Õ(γ⁻²)}` cost and output-bond bound for `dgAlgorithmProgram`.**
 Proves that at `w = min 1 (γ / 4)`, `etaLD = 3 w`, and `β = 1 / L²`:
 - `P_cost = 3 ⌈110 ℓ² log q⌉₊ + 40 p_r + 6 p_δ + 46` satisfies
   `P_cost ≤ 7 × 10²⁹ * ((1 + 4 / γ)² * log q * S⁴ + p_r + p_δ + 1)`;
 - `Bout ≤ C_out * (L + 2)^{6 p_r + 2 p_δ + 12}`; and
-- `dgAlgorithmCostBound ≤ C_cost * (L + 2)^{P_cost}` uniformly over all `L ≥ 2`, `rG`, and `δ`.
+- the cost of the energy estimates and `dgAlgorithmCostBound` is together at most
+  `C_cost * (L + 2)^{P_cost}`, uniformly over all `L ≥ 2`, `rG`, and `δ`.
 
 ALVV, arXiv:1602.08828v2, Theorem 6.1 (`t:alg1`, lines 1777–1818). -/
 theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
@@ -184,14 +217,29 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
           let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
           let Bout := dgAffineRefinementOutputBond K' L q (D * s) rG γ δ
           (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) ∧
-            (dgAlgorithmCostBound L q 1 D Bop c s τ xi Bout : ℝ) ≤
+            ((max 1 L * energyEstimateCost L q D Bop (D * s) (dgTreeNodeBond q 1 D s xi) +
+              dgAlgorithmCostBound L q 1 D Bop c s τ xi Bout : ℕ) : ℝ) ≤
               C_cost * ((L : ℝ) + 2) ^ P_cost := by
   intro w etaLD S ell D P_B P_cost
   have hw : 0 < w := lt_min zero_lt_one (by positivity)
   have heta0 : 0 ≤ etaLD := by dsimp only [etaLD]; positivity
   have hD2 : 2 ≤ D := (softLDTree_parameter_summary (L := 2) hq hw heta0).2.2.1
   have hD20 : 20 ^ 20 ≤ D := softLDTree_count_ge_pow_twenty hq hw heta0
-  obtain ⟨_, C_B, hCB1, hBop_poly⟩ := softLDGenerateMPOBond_dg_le_poly hq hγ
+  obtain ⟨_, C_B0, hCB01, hBop_poly0⟩ := softLDGenerateMPOBond_dg_le_poly hq hγ
+  have hPB : 60 * Real.log (q : ℝ) ≤ P_B := by
+    have hell : (1 : ℝ) ≤ (ell : ℝ) ^ 2 := one_le_pow₀ (by
+      exact_mod_cast (show 1 ≤ ell from le_trans (by decide)
+        (softLDTree_parameter_summary (L := 2) hq hw heta0).1))
+    have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_natCast_nonneg q
+    exact le_trans (by nlinarith only [hell, hlogq]) (Nat.le_ceil _)
+  obtain ⟨C_B, hCB1, hBop_poly, hR_poly⟩ : ∃ C_B : ℝ, 1 ≤ C_B ∧
+      (∀ L : ℕ, (softLDGenerateMPOBond L q w etaLD : ℝ) ≤ C_B * ((L : ℝ) + 2) ^ P_B) ∧
+      ∀ L : ℕ, (regionalEnergyMPOBond L q : ℝ) ^ 2 ≤ C_B * ((L : ℝ) + 2) ^ P_B :=
+    ⟨max C_B0 (Real.exp (320 * Real.log (q : ℝ))), hCB01.trans (le_max_left _ _),
+      fun L ↦ (hBop_poly0 L).trans
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)),
+      fun L ↦ (sq_regionalEnergyMPOBond_le hPB).trans
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))⟩
   obtain ⟨C_s, C_τ, C_out, hCs1, hCτ1, hCout1, hstep3_poly⟩ :=
     dgTree_step3_bout_le_poly (K' := K') (γ := γ) (C_r := C_r) (C_δ := C_δ) (q := q)
       (p_r := p_r) (p_δ := p_δ) hK' hq hγ hCr hCδ
@@ -227,13 +275,13 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
       le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_left _ _)))⟩
   obtain ⟨C_F, hCF1, hBn_F, hCout_F⟩ : ∃ C_F : ℝ, 1 ≤ C_F ∧ C_Bn ≤ C_F ∧ C_out ≤ C_F :=
     ⟨max C_Bn C_out, le_trans hCout1 (le_max_right _ _), le_max_left _ _, le_max_right _ _⟩
-  have hCcost_pos : 0 < 12 * C_B ^ 3 * C_E ^ 40 + 6 * C_E ^ 10 * C_F ^ 3 :=
+  have hCcost_pos : 0 < 17 * C_B ^ 3 * C_E ^ 40 + 6 * C_E ^ 10 * C_F ^ 3 :=
     add_pos
       (mul_pos (mul_pos (by norm_num) (pow_pos (by linarith only [hCB1]) 3))
         (pow_pos (by linarith only [hCE1]) 40))
       (mul_pos (mul_pos (by norm_num) (pow_pos (by linarith only [hCE1]) 10))
         (pow_pos (by linarith only [hCF1]) 3))
-  refine ⟨hPcost_le, C_out, 12 * C_B ^ 3 * C_E ^ 40 + 6 * C_E ^ 10 * C_F ^ 3,
+  refine ⟨hPcost_le, C_out, 17 * C_B ^ 3 * C_E ^ 40 + 6 * C_E ^ 10 * C_F ^ 3,
     by linarith only [hCout1], hCcost_pos, ?_⟩
   intro L rG δ hL hrG1 hrG hδ0 hδ1 hδinv Bop Dref xi beta' s c delta' τ Bout
   obtain ⟨hs_le, hτ_le, hBout_le⟩ := hstep3_poly L rG δ hL hrG1 hrG hδ0 hδ1 hδinv
@@ -249,7 +297,7 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
     two_le_uniform_sample_size (le_trans (by decide : 1 ≤ 2) hD2) hrG1 hbeta'0 hbeta'1.le
   exact ⟨hBout_le, dgAlgorithmCostBound_le_poly_of_bounds hL hq hD2 hs2 hCr hCs1 hCref0_pos
     hCB1 hCE1 hCF1 hCBn_qw hCBn_tr hCBl_l hCBl_r hq2_C hD_C hCr_C hDs_C hD2s0_C hBn_C hBl_C
-    hτ_C hleaf_C hBn_F hCout_F hrG_le (hBop_poly L) hs_le hτ_le hBout_le
+    hτ_C hleaf_C hBn_F hCout_F hrG_le (hBop_poly L) (hR_poly L) hs_le hτ_le hBout_le
     (href0_poly L rG (1 / 10000) hL hrG1 hrG_le (by norm_num) (by norm_num) (by norm_num)).2
     rfl rfl hc_le⟩
 

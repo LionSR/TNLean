@@ -226,7 +226,7 @@
         MPSTensor.fixedAmbient_martingaleDifference_commute_openIntervalGroundProjectionES}
     \leanok
     \uses{def:fixed-volume-prefix-ground-projections,lem:fixed-volume-hamiltonians-positive,thm:fixed-volume-prefix-ground-projections-nested}
-    Assume $L\leq N$ and let $E_m=G_m^{(N)}-G_{m+1}^{(N)}$.  Then
+    Let $E_m=G_m^{(N)}-G_{m+1}^{(N)}$.  Then
     \begin{align}
         E_mQ_n & =Q_nE_m
                &         & \text{if }m<n-l\text{ or }n<m.
@@ -367,7 +367,7 @@
         MPSTensor.hamiltonian_restrict_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv}
     \leanok
     \uses{thm:local-term-right-spectator-conjugacy}
-    Let $L>0$ and $p\leq n$.  Under the standard identification
+    Let $p\leq n$.  Under the standard identification
     \begin{align}
         \ell^2([d]^{n+r}) & \simeq
         \ell^2([d]^n\times[d]^r),
@@ -379,9 +379,8 @@
 
 \begin{proof}
     \leanok
-    The condition $L>0$ makes the active starts in the two finite sums exactly
-    the starts before $p$.  Concatenation gives a bijection between the
-    corresponding start sets in the two volumes, so applying
+    Concatenation gives a bijection between the start sets of the interactions
+    contained in $[0,p)$ in the two volumes, so applying
     Lemma~\ref{thm:local-term-right-spectator-conjugacy} to each summand and
     summing over this bijection yields the direct-sum decompositions.
 \end{proof}
@@ -395,8 +394,8 @@
         MPSTensor.ker_hamiltonian_prefix_parentChainInteraction_self_eq_map_groundSpace}
     \leanok
     \uses{def:fixed-volume-prefix-ground-projections}
-    Let $K,l,n\in\mathbb{N}$.  Suppose that $A$ has nonzero bond dimension,
-    is block injective at length $L_0>0$, and satisfies $L_0+1\leq n$.  The
+    Let $K,l,n\in\mathbb{N}$.  Suppose that $A$ is
+    block injective at length $L_0>0$ and that $L_0+1\leq n$.  The
     kernel of the range-$(L_0+1)$ prefix Hamiltonian on the first $n$ sites of
     the $(n+1)$-site volume is the left open-chain ground space.  When that
     prefix instead fills its own $n$-site volume, its kernel is the whole
@@ -430,7 +429,7 @@
         MPSTensor.openIntervalGroundProjectionES_comp_martingaleDifference_at_endpoint}
     \leanok
     \uses{def:fixed-volume-prefix-ground-projections}
-    Suppose that $0<l$ and $l+1\leq N$, with interaction length $L=l+1$ and
+    Suppose that $l+1\leq N$, with interaction length $L=l+1$ and
     martingale difference $E_n=G_n^{(N)}-G_{n+1}^{(N)}$.  Then the two
     boundary ranges in the fixed $N$-site space are explicit:
     \begin{align}
@@ -1692,7 +1691,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \lean{MPSTensor.ker_hamiltonian_parentChainInteraction_le_map_groundSpace_of_isNBlkInjective}
     \leanok
     \uses{def:open_parent_hamiltonian_es,def:ground_space_es,def:l_blk_injective}
-    Assume $D\geq1$, $L_0>0$, and $N\geq L_0+1$. If $A$ is
+    Assume $L_0>0$ and $N\geq L_0+1$. If $A$ is
     $L_0$-block-injective, then
     \begin{align}
         \ker H^{\mathrm{open}}_{N,L_0+1}(A)
@@ -1720,7 +1719,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \lean{MPSTensor.ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective}
     \leanok
     \uses{def:open_parent_hamiltonian_es,def:ground_space_es,def:l_blk_injective}
-    Assume $D\geq1$, $L_0>0$, and $N\geq L_0+1$. As the canonical MPS
+    Assume $L_0>0$ and $N\geq L_0+1$. As the canonical MPS
     instance of the ground-state property in
     \cite[Equation~(3.13)]{Nachtergaele1996Spectral}, if $A$ is
     $L_0$-block-injective, then
@@ -1772,7 +1771,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \leanok
     \uses{def:open_parent_hamiltonian_es,def:ground_space_es,def:l_blk_injective}
     If $A$ is $L$-block-injective, then $\dim G_{L}^{\mathrm{ES}}(A)=D^{2}$.
-    If $A$ is $L_{0}$-block-injective with $L_{0}>0$, $D\geq1$ and
+    If $A$ is $L_{0}$-block-injective with $L_{0}>0$ and
     $N\geq L_{0}+1$, then
     \begin{align}
         \dim\ker H^{\mathrm{open}}_{N,L_{0}+1}(A) & =D^{2}.
@@ -1802,14 +1801,13 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, equation En, lines 1060--1073.
-\begin{definition}[Block-injective MPS realization of the open-chain martingale difference]
+\begin{definition}[MPS realization of the open-chain martingale difference]
     \label{def:open_chain_martingale_difference_es}
     \lean{MPSTensor.openChainMartingaleDifferenceES}
     \leanok
     \uses{def:open_chain_ground_subspaces_es,thm:open_parent_hamiltonian_kernel_ground_space}
-    Assume $D\geq1$, $l>0$, and that $A$ is $l$-block-injective.  Fix
-    $K>0$, set $n=K+l$ and $n_l=l+1$, and work in the Hilbert space on
-    $\Lambda_{n+1}$.  The physical open-chain martingale difference is
+    For $K,l\in\N$, set $n=K+l$ and $n_l=l+1$, and work in the Hilbert
+    space on $\Lambda_{n+1}$.  The open-chain martingale difference is
     \begin{align}
         E_n
          & :=G_{\Lambda_n}-G_{\Lambda_{n+1}} \\
@@ -1818,8 +1816,10 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         \label{eq:open_chain_martingale_difference_es}
     \end{align}
     The first projector imposes the ground condition on the left $n$ sites
-    while acting on all $n+1$ sites.  Block injectivity identifies these MPS
-    spaces with the corresponding open-parent Hamiltonian kernels.  The
+    while acting on all $n+1$ sites.  If $K,l>0$ and $A$ is
+    $l$-block-injective, these MPS spaces are the kernels of the corresponding
+    open parent Hamiltonians, and $E_n$ is the physical martingale difference
+    of \cite{Nachtergaele1996Spectral}.  The
     condition $K>0$ excludes the undersized volume, where an interaction of
     length $l+1$ has no nonwrapping window and its physical ground projector is
     the identity.
@@ -1871,14 +1871,13 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 % Source: References/cond-mat_9410110/main.tex, condition C3, lines 1083--1094;
 % identity following C3, lines 1178--1188.
-\begin{lemma}[Block-injective MPS instance of the exact C3 identity]
+\begin{lemma}[Exact C3 identity for MPS ground spaces]
     \label{thm:exact_c3_martingale_difference_identity}
     \lean{MPSTensor.openChainTailGroundProjection_comp_martingaleDifference}
     \leanok
     \uses{def:open_chain_martingale_difference_es,lem:reverse_c3_projector_composition}
-    Assume $D\geq1$, $l>0$, and that $A$ is $l$-block-injective.  Fix $K>0$.
-    With $n=K+l$ and $n_l=l+1$, the MPS parent chain satisfies Nachtergaele's
-    identity following condition C3:
+    For every $K,l\in\N$, with $n=K+l$ and $n_l=l+1$, the MPS ground spaces
+    satisfy Nachtergaele's identity following condition C3:
     \begin{align}
         G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}E_n
          & =G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}G_{\Lambda_n}
@@ -2395,6 +2394,11 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 \begin{proof}
     \leanok
     \uses{thm:cyclic_knabe_double_counting,thm:cyclic_knabe_cross_estimates}
+    Average the gap inequality over all windows of the ring. Each product
+    $h_ih_{i+q}$ appears in $m-q$ windows; the pairs at distance less than $R$ may
+    contribute negatively, and their excess weight is paid for by a multiple of
+    $\langle Hv,v\rangle$.
+
     With $c=m-R+1$, summing the window gaps and applying
     Lemma~\ref{thm:cyclic_knabe_double_counting} gives
     \begin{align}
@@ -3021,7 +3025,8 @@ lengths that are not multiples of the period.
         \lVert G-G_{\mathrm{first}}G_{\mathrm{last}}\rVert & \leq\varepsilon
     \end{align}
     holds for all lengths $K,M,Q$ such that the words on the middle interval
-    act on the sectors as the words of length $N$ of the $B_j$ and the words on
+    act on the sectors, through one bijection of words common to all sectors,
+    as the words of length $N$ of the $B_j$ and the words on
     the first interval preserve the sectors. This is a qualitative consequence of
     the bound in \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}, whose explicit
     constant is not asserted.

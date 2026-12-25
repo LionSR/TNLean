@@ -610,6 +610,11 @@ Theorem~B a second way, by a sequential preparation protocol.
     \uses{def:chain_doubled_hamiltonian, thm:peps_sheet_swap_conjugate_support,
         thm:peps_frame_sheet_swap_norm, thm:peps_sheet_swap_doubled_cancellation,
         lem:chain_boundary_crossing_count}
+    The swap on $D$ exchanges the two copies of every interaction term inside $D$
+    and fixes the terms outside $D$. In the difference of the two Hamiltonians only
+    the terms crossing the boundary survive, and their number is bounded by the
+    size of the boundary.
+
     The support reduction for a conjugated tensor product in paired
     coordinates shows that $FT_{X,b}F^\dagger$ is supported on $X$.
     The same is true of $T_{X,b}$, so subtraction preserves its support.
@@ -634,11 +639,8 @@ Theorem~B a second way, by a sequential preparation protocol.
     \begin{align}
         F(T_{X,0}+T_{X,1})F^\dagger=T_{X,0}+T_{X,1}.
     \end{align}
-    By definition, each doubled interaction is $T_{X,0}+T_{X,1}$.
-    Summing these identities expresses $\widehat H$ as the sum of these
-    pairs. Distributing conjugation and subtraction over the finite sum
-    cancels each pair outside $\mathcal C$, leaving exactly the sum over
-    the crossing supports. Finally, Lemma~\ref{lem:chain_boundary_crossing_count}
+    Since $\widehat H=\sum_X(T_{X,0}+T_{X,1})$, only the crossing supports
+    contribute to $F\widehat HF^\dagger-\widehat H$. Finally, Lemma~\ref{lem:chain_boundary_crossing_count}
     gives $|\mathcal C|\le2^{2R}|\partial D|$; counting the two replica
     labels for each support gives the stated bound.
 
@@ -959,6 +961,13 @@ Theorem~B a second way, by a sequential preparation protocol.
 \begin{proof}
     \leanok
     \uses{lem:information_reset_of_supported_localization, thm:chain_supported_gaussian_integral}
+    Write the replicated state as $\Psi=\Omega\otimes\Omega$ and let $\Phi$ be the
+    state in which the two copies of $D$ are exchanged. The gap provides a
+    filtered operator taking $\Psi$ to $\Phi$ approximately. Truncating it in space
+    and correcting it to a unitary gives a unitary supported away from the two
+    cores, which therefore cannot change their joint marginal. Hence the cores of
+    $\Omega\otimes\Omega$ are nearly independent.
+
     Set $r=2p+10$. Choose the Gaussian constants $A,T_0>0$ from
     Corollary~\ref{thm:peps_reset_regional_filter} once, and choose the locality
     constants $C,v>0$ from Lemma~\ref{thm:chain_supported_gaussian_integral}.
@@ -1044,13 +1053,65 @@ Theorem~B a second way, by a sequential preparation protocol.
     Each of these two intervals contains at most $v$ sites.
 \end{proof}
 
+\begin{lemma}[Buffered discount with uniform shell weights]
+    \label{lem:uniform_shell_discount}
+    \lean{TNLean.MPS.AreaLaw.prefixEnergyLE_uniform_quadratic,
+        TNLean.MPS.AreaLaw.prefixEnergyLE_uniform_logarithmic,
+        TNLean.MPS.AreaLaw.two_mul_condEntropy_le_of_uniform_shells,
+        TNLean.MPS.AreaLaw.two_mul_condEntropy_le_of_uniform_shells_half}
+    \leanok
+    Let $H=\sum_{i\in F}h_i$ be a finite sum on a finite set of sites with
+    finite-dimensional local spaces. Let each $h_i$ be Hermitian, of norm
+    at most $J\ge0$, and supported on $S_i$. Let $\Omega$ be a unit vector
+    spanning the eigenspace of $H$ at $E_0$, with projector gap
+    $\Delta>0$, and put $\vartheta=J/\Delta$. Let
+    $X\subseteq D_0\subseteq D_1\subseteq\cdots$ be regions such that each
+    $S_i$ is split by at most one $D_j$, and let $Z$ contain
+    $D_0,\ldots,D_{m-1}$. Suppose that, for every $j<m$,
+    \begin{align}
+        1+\sum_{i:\,S_i\text{ split by }D_j}\log^2(e\dim\mathcal H_{S_i})
+         & \le B,
+         & m & \ge\max\bigl\{4,\ 128\sqrt{(1+\vartheta)B}\bigr\}.\notag
+    \end{align}
+    Give each $D_j$ with $j<m$ the weight $2/m$.
+    \begin{enumerate}
+        \item If $\sum_{i:\,S_i\text{ split by }D_j}
+                  (\dim\mathcal H_{S_i})^2J\le W$ for every $j<m$, then for every
+              $\kappa\ge1$ the maximizing filter prefixes have energy at most
+              $E_0+4\kappa W/m$.
+        \item If $\sum_{i:\,S_i\text{ split by }D_j}
+                  \log^2(e\dim\mathcal H_{S_i})J\le W$ for every $j<m$, then they
+              have energy at most $E_0+32eW/m$.
+        \item If they have energy at most $E_0+E$ with $E<\Delta$, then
+              \begin{align}
+                  2\bigl(S(Z)-S(Z\setminus X)\bigr)
+                   & \le S(X)+\frac{4096\,e\,\vartheta B}{m}
+                  -m\log\Bigl(1-\frac E\Delta\Bigr),\notag
+              \end{align}
+              and the last term is at most $m\log2$ when $E\le\Delta/2$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    The first two parts are the quadratic and the logarithmic energy
+    estimates for filter prefixes, summed over $m$ regions of weight $2/m$.
+    The logarithmic estimate needs
+    $(4/m)\log(e\dim\mathcal H_{S_i})\le1$ for every split support, which
+    holds because $\log(e\dim\mathcal H_{S_i})\le\sqrt B\le m/128$.
+    For the third part apply the finite-dimensional buffered discount to
+    the shells $D_j\setminus X$. Their weights are at most $1/2$ and sum to
+    two; $m\ge128\sqrt{(1+\vartheta)B}$ is the tail-radius condition, and
+    the error terms sum to at most
+    $m\cdot1024e\vartheta B(2/m)^2=4096e\vartheta B/m$.
+\end{proof}
+
 \begin{lemma}[Buffered discount from a common shell budget]
     \label{thm:chain_family_budget_discount}
     \lean{TNLean.MPS.AreaLaw.two_mul_condEntropy_interval_le_of_family_budget}
     \leanok
     \uses{thm:chain_single_splitting,lem:chain_crossing_count}
-    Fix natural numbers $q\ge1$, $R$ and $N$, real numbers $J\ge0$ and
-    $\Delta>0$, and a real number $B\ge1$. Put $\vartheta=J/\Delta$ and
+    Fix natural numbers $q\ge1$, $R$ and $N$, and real numbers $J\ge0$,
+    $\Delta>0$ and $B$. Put $\vartheta=J/\Delta$ and
     $\ell_R=\log(e\,q^{R+1})$. Let $H=\sum_{i\in F}h_i$ act on a chain of any
     finite length $L$, with local spaces $\mathbb C^q$. Here $F$ is finite,
     each $h_i$ is Hermitian, has norm at most $J$, and is supported on a set
@@ -1080,17 +1141,14 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:chain_single_splitting}
-    This is the argument of Lemma~\ref{lem:chain_buffer_discount}, with the
-    crossing count $N_R$ and the cut budget $B_R$ replaced by $N$ and $B$.
-    Use the nested shells $X_j=[l-(j+1)R,r+(j+1)R)\cap I$, $0\le j<m$, and
-    the uniform weights $a_j=2/m$. The diameter bound implies that each
-    support is split by at most one shell. The energy of the filtered vector
-    is at most $16Nq^{2(R+1)}J/m$ by the squared-dimension estimate and at
-    most $32\,e\,N\ell_R^2J/m$ by the logarithmic estimate of
-    \cite[Part~I, Remark~6.3]{TNLean2026OneDimensional}; the choice of $m$
-    makes the smaller of the two bounds at most $\Delta/2$. The error terms
-    sum to at most $4096e\vartheta B/m$, and the overlap losses to $m\log2$.
+    \uses{thm:chain_single_splitting,lem:uniform_shell_discount}
+    Apply Lemma~\ref{lem:uniform_shell_discount} to the regions
+    $D_j=[l-(j+1)R,r+(j+1)R)\cap I$ and $Z=[l-mR,r+mR)\cap I$. The diameter
+    bound implies that each support is split by at most one $D_j$. The
+    energy is at most $16Nq^{2(R+1)}J/m$ by the squared-dimension estimate
+    with $\kappa=4$ and at most $32\,e\,N\ell_R^2J/m$ by the logarithmic
+    estimate of \cite[Part~I, Remark~6.3]{TNLean2026OneDimensional}; the
+    choice of $m$ makes the smaller of the two bounds at most $\Delta/2$.
 \end{proof}
 
 % Source: part1_arealaw.tex, eq:CE, lem:buffer and eq:final,
@@ -1128,8 +1186,9 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:chain_single_splitting,lem:chain_crossing_count,lem:chain_marginal_tail}
-    Use the coordinate shells of radius $(j+1)R$ and weights
+    \uses{thm:chain_single_splitting,lem:chain_crossing_count,lem:uniform_shell_discount}
+    Apply Lemma~\ref{lem:uniform_shell_discount} with $\kappa=2$ and
+    the coordinate shells of radius $(j+1)R$ and weights
     $a_j=2/m_{\mathrm{pol}}$. Each support is split at most once,
     each interval splits at most $N_R$ supports, and every support
     has dimension at most $q^{R+1}$. The quadratic interaction
@@ -1341,9 +1400,12 @@ Theorem~B a second way, by a sequential preparation protocol.
         \le C_0(q,R)\,(1+J/\Delta),
     \end{align}
     with
-    $C_0(q,R)=\bigl(8R\log q+\log2\bigr)\bigl(5+E_R+128B_R\bigr)
-        +1024\,e\,B_R$, where
-    $E_R=\min\{32N_Rq^{2(R+1)},\ 64\,e\,N_R\log^2(e\,q^{R+1})\}$, and every subset $A$ of the chain satisfies
+    \begin{align}
+        C_0(q,R) & =\bigl(8R\log q+\log2\bigr)\bigl(5+E_R+128B_R\bigr)
+        +1024\,e\,B_R,\notag                                          \\
+        E_R      & =\min\{32N_Rq^{2(R+1)},\ 64\,e\,N_R\log^2(e\,q^{R+1})\},\notag
+    \end{align}
+    and every subset $A$ of the chain satisfies
     $S(A)\le C_{\mathrm{int}}\,|\partial A|$. Hence the constant
     $C_0(q,R)(1+J/\Delta)$, chosen before $L$, the Hamiltonian, the ground
     vector and the region, bounds $S(A)/|\partial A|$ for every gapped chain.
@@ -1859,6 +1921,14 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:information_reset_of_supported_localization, thm:domain_supported_gaussian_integral}
+    A Gaussian filter of the Hamiltonian maps the doubled ground vector to its
+    copy with the two replicas exchanged on $D$, up to a scalar and a small error.
+    The filter can be localized near the region between $D$ and $C$ and near the
+    boundary of $D$, and replaced there by a unitary. This unitary does not touch
+    the cores, so on the cores the ground state nearly agrees with the exchanged
+    state. There the two cores belong to different replicas and are uncorrelated,
+    which bounds their mutual information.
+
     Set $r=2p+10$. Choose the filter constants $A,T_0>0$ and the domain
     locality constants $C,v>0$, and put
     \begin{align}
@@ -2386,6 +2456,11 @@ allowed. These are the two-replica operators in
 \begin{proof}
     \leanok
     \uses{thm:chain_information_reset,thm:chain_area_law,thm:chain_interval_neighborhood_entropy}
+    Surround $T$ by a neighbourhood $D$ of width proportional to $\log L$, and let
+    $C$ be the complement of a larger one. The area law bounds
+    $I_\Omega(D:C)$ by a constant, and the information reset reduces this constant
+    to $L^{-p}$ on the cores $T\subseteq D$ and $E\subseteq C$.
+
     Put $\overline C=\max\{0,C_{\mathrm{int}}(q,R,J,\Delta)\}$ and
     $b=4k_0\overline C$. Choose $C_p$ and the length threshold from
     Lemma~\ref{thm:chain_information_reset}, and set
@@ -2394,9 +2469,7 @@ allowed. These are the two-replica operators in
     \end{align}
     Enlarge the threshold so that $\log L\ge1$.
     These choices use only the fixed parameters.
-    In any such chain there is a site, and its singleton term
-    has $0\le\|h_{\{x\}}\|\le J$. Thus $J\ge0$ is derived from the
-    model, rather than imposed as a further hypothesis, and
+    A singleton term gives $0\le\|h_{\{x\}}\|\le J$, so
     Theorem~\ref{thm:chain_area_law} applies.
     Put $s=\log L$ and $w=C_p(1+b+s)>0$. Then
     \begin{align}
@@ -2428,15 +2501,12 @@ allowed. These are the two-replica operators in
     The interval area law bounds every interval entropy by
     $\overline C$. Lemma~\ref{thm:chain_interval_neighborhood_entropy},
     applied at radius $w+1$, therefore gives $S(D)\le k_0\overline C$.
-    Its empty-component alternative retains empty interval labels,
-    and its union estimate requires no disjointness of the enlarged intervals.
     The Araki--Lieb inequality now gives
     \begin{align}
         I_\Omega(D:C)\le2S(D)\le2k_0\overline C\le b.
     \end{align}
     Applying Lemma~\ref{thm:chain_information_reset} to these regions
-    and cores proves the assertion. All pairwise conditions involving
-    an empty set are vacuous, so no nonemptiness condition is needed.
+    and cores proves the assertion.
 \end{proof}
 
 \section{Matrix product state approximation}
@@ -2896,8 +2966,6 @@ In particular the ground eigenspace is one-dimensional.
         ManyBody.one_le_stripBudgetConst,
         ManyBody.cutLogBudget_stripInterval_le_mul,
         TNLean.MPS.AreaLaw.stripShellCount,
-        TNLean.MPS.AreaLaw.stripShell,
-        TNLean.MPS.AreaLaw.union_stripShell,
         TNLean.MPS.AreaLaw.two_mul_condEntropy_stripInterval_le,
         TNLean.MPS.AreaLaw.stripShellConst,
         TNLean.MPS.AreaLaw.stripShellCount_le}
@@ -2917,15 +2985,11 @@ In particular the ground eigenspace is one-dimensional.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:strip_column_geometry}
-    Apply the finite-site logarithmic buffered discount to the genuine
-    column shells with weights $a_j=2/m$. Their total weight is two;
-    the tail-radius condition follows from $m\ge128\sqrt{tB}$.
-    Summing the actual crossing energies gives
-    $\sum_j8e a_j^2\sum_{Y\text{ crossing }X_j}
-        J\log^2(e\dim\mathcal H_Y)\le32eJB/m\le\Delta/2$.
-    The logarithmic overlap cost is $m\log2$, and the sum of the
-    entropy errors is at most $4096e(J/\Delta)B/m$.
+    \uses{lem:strip_column_geometry,lem:uniform_shell_discount}
+    Apply Lemma~\ref{lem:uniform_shell_discount} to the column intervals
+    $D_j=X_{a-(j+1)R,b+(j+1)R}$ and $Z=X_{a-mR,b+mR}$. The cut budget of
+    each $D_j$ is at most $B$, so the logarithmic estimate with $W=BJ$ bounds
+    the energy by $32eJB/m\le\Delta/2$.
 \end{proof}
 
 \begin{theorem}[Area law for column intervals of a strip]

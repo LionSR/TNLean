@@ -79,13 +79,6 @@ abbrev fusionHistoryFinalLabel (Fam : BNTFusionCoisometryFamily Λ p)
     (α : Λ) (previous : List Λ) (h : FusionHistory Fam α previous) : Λ :=
   h.1
 
-/-- The final label of an explicitly constructed history is its first coordinate. -/
-@[simp] theorem fusionHistoryFinalLabel_mk
-    (Fam : BNTFusionCoisometryFamily Λ p) (α γ : Λ) (previous : List Λ)
-    (h : FusionHistoryData Fam α previous γ) :
-    fusionHistoryFinalLabel Fam α previous ⟨γ, h⟩ = γ :=
-  rfl
-
 /-- An empty fusion history ends at its initial label. -/
 @[simp] theorem fusionHistoryFinalLabel_empty
     (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) (h : FusionHistory Fam α []) :
@@ -94,13 +87,6 @@ abbrev fusionHistoryFinalLabel (Fam : BNTFusionCoisometryFamily Λ p)
   by_contra hne
   have hlt := h.2.down.isLt
   simp [FusionHistoryData, hne] at hlt
-
-/-- A nonempty fusion history ends at its explicitly recorded final label. -/
-@[simp] theorem fusionHistoryFinalLabel_cons
-    (Fam : BNTFusionCoisometryFamily Λ p) (α β : Λ) (previous : List Λ)
-    (h : FusionHistory Fam α (β :: previous)) :
-    fusionHistoryFinalLabel Fam α (β :: previous) h = h.1 :=
-  rfl
 
 /-- The fusion histories with prescribed final label form a finite type. -/
 noncomputable instance fusionHistoryDataFintype
@@ -114,12 +100,6 @@ noncomputable instance fusionHistoryDataFintype
       @Sigma.instFintype Λ
         (fun δ => FusionHistoryData Fam α previous δ × Fin (Fam.chi.dim δ β γ))
         _ _
-
-/-- The left-associated fusion histories form a finite type. -/
-noncomputable instance fusionHistoryFintype
-    (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) (previous : List Λ) :
-    Fintype (FusionHistory Fam α previous) :=
-  inferInstance
 
 /-- Equality of left-associated fusion histories is decidable. -/
 noncomputable instance fusionHistoryDecidableEq
@@ -326,15 +306,6 @@ def appendFusionOutputEquiv
     rintro ⟨⟨γ, ⟨δ, h, k⟩⟩, b⟩
     rfl
 
-@[simp] theorem appendFusionOutputEquiv_apply
-    (Fam : BNTFusionCoisometryFamily Λ p) (α β γ : Λ) (previous : List Λ)
-    (h : FusionHistory Fam α previous)
-    (m : Fin (Fam.chi.dim (fusionHistoryFinalLabel Fam α previous h) β γ))
-    (b : Fin (Fam.bondDim γ)) :
-    appendFusionOutputEquiv Fam α β previous ⟨h, ⟨γ, m, b⟩⟩ =
-      ⟨⟨γ, ⟨h.1, h.2, m⟩⟩, b⟩ :=
-  rfl
-
 @[simp] theorem appendFusionOutputEquiv_symm_apply
     (Fam : BNTFusionCoisometryFamily Λ p) (α β δ γ : Λ) (previous : List Λ)
     (h : FusionHistoryData Fam α previous δ) (m : Fin (Fam.chi.dim δ β γ))
@@ -424,40 +395,6 @@ noncomputable def appendFusionFirstStage
   (W ⊗ₖ (1 : Matrix (Fin (Fam.bondDim β)) (Fin (Fam.bondDim β)) ℂ)).submatrix
     (appendHistoryBondEquiv Fam α β previous).symm finProdFinEquiv.symm
 
-/-- If a coisometry gives the recursive fusion blocks for every letter of a tensor, its tensor
-product with the identity gives the corresponding history-indexed product letters after one
-label is appended. -/
-private theorem appendFusionFirstStage_apply
-    (Fam : BNTFusionCoisometryFamily Λ p) (α β : Λ) (previous : List Λ)
-    (A : MPOTensor p (fusionChainBondDim Fam α previous))
-    (W : Matrix (FusionHistoryIndex Fam α previous)
-      (Fin (fusionChainBondDim Fam α previous)) ℂ)
-    (hW : ∀ i j : Fin p,
-      W * A (i, j) * Wᴴ =
-        recursiveProjectorQ Fam (fun γ => Fam.tensor γ (i, j)) α previous)
-    (i k : Fin p) :
-    appendFusionFirstStage Fam α β previous W * mulTensor A (Fam.tensor β) (i, k) *
-        (appendFusionFirstStage Fam α β previous W)ᴴ =
-      Matrix.blockDiagonal' fun h : FusionHistory Fam α previous =>
-        fusionHistoryWeight Fam α previous h.1 h.2 •
-          mulTensor (Fam.tensor (fusionHistoryFinalLabel Fam α previous h))
-            (Fam.tensor β) (i, k) := by
-  unfold appendFusionFirstStage
-  rw [mulTensor_apply, Matrix.conjTranspose_submatrix,
-    Matrix.submatrix_mul_equiv _ _ _ finProdFinEquiv.symm _,
-    Matrix.submatrix_mul_equiv _ _ _ finProdFinEquiv.symm _,
-    Matrix.mul_sum, Matrix.sum_mul]
-  simp_rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-    Matrix.one_mul, Matrix.conjTranspose_one, Matrix.mul_one, hW]
-  unfold recursiveProjectorQ
-  rw [appendHistoryBond_sum_blockDiagonal]
-  congr 1
-  funext h
-  ext x y
-  simp only [Matrix.submatrix_apply, finProdFinEquiv_symm_apply, mulTensor_apply,
-    Matrix.sum_apply, Matrix.smul_apply, Matrix.kroneckerMap_apply, smul_eq_mul,
-    Finset.mul_sum, mul_assoc]
-
 /-- Exact reconstruction through the first stage of an appended fusion step. -/
 private theorem appendFusionFirstStage_reconstruction
     (Fam : BNTFusionCoisometryFamily Λ p) (α β : Λ) (previous : List Λ)
@@ -484,35 +421,12 @@ private theorem appendFusionFirstStage_reconstruction
             Fam.tensor β (j, k)).submatrix
           (appendHistoryBondEquiv Fam α β previous).symm
           (appendHistoryBondEquiv Fam α β previous).symm := by
-    let X := fun h : FusionHistory Fam α previous => fun j : Fin p =>
-      fusionHistoryWeight Fam α previous h.1 h.2 •
-        Fam.tensor (fusionHistoryFinalLabel Fam α previous h) (i, j)
-    let Y := fun j : Fin p => Fam.tensor β (j, k)
-    have hblock := appendHistoryBond_sum_blockDiagonal Fam α β previous X Y
-    calc
-      Matrix.blockDiagonal' (fun h : FusionHistory Fam α previous =>
-          fusionHistoryWeight Fam α previous h.1 h.2 •
-            mulTensor (Fam.tensor (fusionHistoryFinalLabel Fam α previous h))
-              (Fam.tensor β) (i, k)) =
-          Matrix.blockDiagonal' (fun h =>
-            (∑ j : Fin p, X h j ⊗ₖ Y j).submatrix
-              finProdFinEquiv.symm finProdFinEquiv.symm) := by
-        congr 1
-        funext h
-        ext x y
-        simp only [X, Y, mulTensor_apply, Matrix.submatrix_apply,
-          finProdFinEquiv_symm_apply, Matrix.sum_apply, Matrix.smul_apply,
-          Matrix.kroneckerMap_apply, smul_eq_mul]
-        simpa only [mul_comm, mul_left_comm, mul_assoc] using
-          (Fintype.sum_mul_mul_eq_mul_sum_mul
-            (fusionHistoryWeight Fam α previous h.1 h.2)
-            (fun j => Fam.tensor β (j, k) x.modNat y.modNat)
-            (fun j => Fam.tensor (fusionHistoryFinalLabel Fam α previous h)
-              (i, j) x.divNat y.divNat)).symm
-      _ = _ := by
-        rw [← hblock]
-        unfold recursiveProjectorQ X Y
-        rfl
+    simpa only [recursiveProjectorQ, mulTensor_apply, Matrix.smul_kronecker, ← Finset.smul_sum,
+      Matrix.submatrix_smul, Pi.smul_apply] using
+      (appendHistoryBond_sum_blockDiagonal Fam α β previous
+        (fun h j => fusionHistoryWeight Fam α previous h.1 h.2 •
+          Fam.tensor (fusionHistoryFinalLabel Fam α previous h) (i, j))
+        (fun j => Fam.tensor β (j, k))).symm
   unfold appendFusionFirstStage
   rw [hdiag, Matrix.conjTranspose_submatrix]
   rw [Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
@@ -531,54 +445,6 @@ noncomputable def appendFusionSecondStage
   (Matrix.blockDiagonal' fun h : FusionHistory Fam α previous =>
       Fam.fusionCoisometry (fusionHistoryFinalLabel Fam α previous h) β).submatrix
     (appendFusionOutputEquiv Fam α β previous).symm (Equiv.refl _)
-
-/-- The second append stage applies the fusion identity in every preceding-history block and
-thereby produces the recursive blocks indexed by the extended histories. -/
-private theorem appendFusionSecondStage_apply
-    (Fam : BNTFusionCoisometryFamily Λ p) (α β : Λ) (previous : List Λ)
-    (i k : Fin p) :
-    appendFusionSecondStage Fam α β previous *
-        (Matrix.blockDiagonal' fun h : FusionHistory Fam α previous =>
-          fusionHistoryWeight Fam α previous h.1 h.2 •
-            mulTensor (Fam.tensor (fusionHistoryFinalLabel Fam α previous h))
-              (Fam.tensor β) (i, k)) *
-        (appendFusionSecondStage Fam α β previous)ᴴ =
-      recursiveProjectorQ Fam (fun γ => Fam.tensor γ (i, k)) α (β :: previous) := by
-  unfold appendFusionSecondStage
-  rw [Matrix.conjTranspose_submatrix]
-  rw [show
-    (Matrix.blockDiagonal' fun h : FusionHistory Fam α previous =>
-      fusionHistoryWeight Fam α previous h.1 h.2 •
-        mulTensor (Fam.tensor (fusionHistoryFinalLabel Fam α previous h))
-          (Fam.tensor β) (i, k)) =
-      (Matrix.blockDiagonal' fun h : FusionHistory Fam α previous =>
-        fusionHistoryWeight Fam α previous h.1 h.2 •
-          mulTensor (Fam.tensor (fusionHistoryFinalLabel Fam α previous h))
-            (Fam.tensor β) (i, k)).submatrix (Equiv.refl _) (Equiv.refl _) by
-      rfl]
-  rw [
-    Matrix.submatrix_mul_equiv _ _ _ (Equiv.refl _) _,
-    Matrix.submatrix_mul_equiv _ _ _ (Equiv.refl _) _,
-    Matrix.blockDiagonal'_conjTranspose, ← Matrix.blockDiagonal'_mul,
-    ← Matrix.blockDiagonal'_mul]
-  have hBlocks :
-      (Matrix.blockDiagonal' fun h : FusionHistory Fam α previous =>
-        Fam.fusionCoisometry (fusionHistoryFinalLabel Fam α previous h) β *
-          (fusionHistoryWeight Fam α previous h.1 h.2 •
-            mulTensor (Fam.tensor (fusionHistoryFinalLabel Fam α previous h))
-              (Fam.tensor β) (i, k)) *
-          (Fam.fusionCoisometry (fusionHistoryFinalLabel Fam α previous h) β)ᴴ) =
-        Matrix.blockDiagonal' fun h : FusionHistory Fam α previous =>
-          fusionHistoryWeight Fam α previous h.1 h.2 •
-            Matrix.blockDiagonal' fun γ =>
-              Fam.chi.matrix (fusionHistoryFinalLabel Fam α previous h) β γ ⊗ₖ
-                Fam.tensor γ (i, k) := by
-    apply congrArg Matrix.blockDiagonal'
-    funext h
-    rw [Matrix.mul_smul, Matrix.smul_mul, Fam.fusion]
-  rw [hBlocks]
-  exact appendFusionOutput_blockDiagonal Fam α β previous
-    (fun γ => Fam.tensor γ (i, k))
 
 /-- Exact reconstruction through the second stage of an appended fusion step. -/
 private theorem appendFusionSecondStage_reconstruction
@@ -613,6 +479,13 @@ private theorem appendFusionSecondStage_reconstruction
   congr 1
   funext h
   rw [Matrix.mul_smul, Matrix.smul_mul, Fam.reconstruction]
+
+/-- For a coisometry `W`, compression by `W` undoes the embedding by its adjoint. -/
+private theorem mul_conjTranspose_mul_mul_mul_conjTranspose {m n : Type*} [Fintype m]
+    [DecidableEq m] [Fintype n] {W : Matrix m n ℂ} (hW : W * Wᴴ = 1) (Q : Matrix m m ℂ) :
+    W * (Wᴴ * Q * W) * Wᴴ = Q := by
+  rw [Matrix.mul_assoc, Matrix.mul_assoc _ W, hW, Matrix.mul_one, ← Matrix.mul_assoc, hW,
+    Matrix.one_mul]
 
 /-- The sequential active fusion coisometry for a left-associated chain.
 
@@ -676,22 +549,8 @@ theorem sequentialFusionCoisometry_mul_conjTranspose
       sequentialFusionCoisometry Fam α previous *
           (sequentialFusionCoisometry Fam α previous)ᴴ = 1
   | [] => by
-      ext x y
-      simp only [sequentialFusionCoisometry, Matrix.mul_apply]
-      rw [Finset.sum_eq_single
-        ((emptyFusionBondEquiv Fam α).symm ((emptyFusionHistoryIndexEquiv Fam α) x))]
-      · simp [Matrix.one_apply, eq_comm]
-      · intro z _ hz
-        simp only [Matrix.submatrix_apply, Matrix.conjTranspose_apply,
-          RCLike.star_def, mul_eq_zero, map_eq_zero]
-        left
-        simp only [Matrix.one_apply, ite_eq_right_iff]
-        intro hxz
-        exfalso
-        apply hz
-        apply (emptyFusionBondEquiv Fam α).injective
-        simpa using hxz.symm
-      · simp
+      rw [sequentialFusionCoisometry, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
+        Matrix.conjTranspose_one, Matrix.mul_one, Matrix.submatrix_one_equiv]
   | β :: previous => by
       let W := sequentialFusionCoisometry Fam α previous
       let F := appendFusionFirstStage Fam α β previous W
@@ -728,55 +587,6 @@ private theorem recursiveProjectorQ_empty
     _ = (T α).submatrix (emptyFusionHistoryIndexEquiv Fam α)
           (emptyFusionHistoryIndexEquiv Fam α) x y :=
       rfl
-
-/-- The sequential fusion coisometry carries each product letter to the corresponding
-recursive history block.
-
-Source: arXiv:1606.00608, the recursive operator and sequential circuit at lines 999--1010.
--/
-theorem sequentialFusionCoisometry_mul_fusionChainTensor_mul_conjTranspose
-    (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) :
-    ∀ (previous : List Λ) (i k : Fin p),
-      sequentialFusionCoisometry Fam α previous * fusionChainTensor Fam α previous (i, k) *
-          (sequentialFusionCoisometry Fam α previous)ᴴ =
-        recursiveProjectorQ Fam (fun γ => Fam.tensor γ (i, k)) α previous
-  | [], i, k => by
-      unfold sequentialFusionCoisometry fusionChainTensor
-      rw [show Fam.tensor α (i, k) =
-        (Fam.tensor α (i, k)).submatrix (emptyFusionBondEquiv Fam α)
-          (emptyFusionBondEquiv Fam α) by rfl]
-      rw [Matrix.conjTranspose_submatrix,
-        Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
-        Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
-      exact (recursiveProjectorQ_empty Fam α (fun γ => Fam.tensor γ (i, k))).symm
-  | β :: previous, i, k => by
-      let W := sequentialFusionCoisometry Fam α previous
-      let F := appendFusionFirstStage Fam α β previous W
-      let S := appendFusionSecondStage Fam α β previous
-      change (S * F) *
-          mulTensor (fusionChainTensor Fam α previous) (Fam.tensor β) (i, k) *
-          (S * F)ᴴ =
-        recursiveProjectorQ Fam (fun γ => Fam.tensor γ (i, k)) α (β :: previous)
-      rw [Matrix.conjTranspose_mul]
-      calc
-        (S * F) *
-              mulTensor (fusionChainTensor Fam α previous) (Fam.tensor β) (i, k) *
-              (Fᴴ * Sᴴ) =
-            S * (F *
-              mulTensor (fusionChainTensor Fam α previous) (Fam.tensor β) (i, k) * Fᴴ) *
-              Sᴴ := by
-          simp only [Matrix.mul_assoc]
-        _ = S *
-              (Matrix.blockDiagonal' fun h : FusionHistory Fam α previous =>
-                fusionHistoryWeight Fam α previous h.1 h.2 •
-                  mulTensor (Fam.tensor (fusionHistoryFinalLabel Fam α previous h))
-                    (Fam.tensor β) (i, k)) * Sᴴ := by
-          rw [appendFusionFirstStage_apply Fam α β previous
-            (fusionChainTensor Fam α previous) W
-            (sequentialFusionCoisometry_mul_fusionChainTensor_mul_conjTranspose
-              Fam α previous)]
-        _ = recursiveProjectorQ Fam (fun γ => Fam.tensor γ (i, k)) α (β :: previous) :=
-          appendFusionSecondStage_apply Fam α β previous i k
 
 /-- The sequential fusion coisometry reconstructs every product letter from the recursive
 history blocks.
@@ -826,27 +636,19 @@ theorem fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul
                 (β :: previous) * (S * F) := by
           simp only [Matrix.mul_assoc]
 
-/-- Closing the physical operator letter after sequential fusion gives the recursive operator
-whose terminal blocks are the fixed-label physical-trace transfers.
+/-- The sequential fusion coisometry carries each product letter to the corresponding
+recursive history block.
 
-Source: arXiv:1606.00608, the terminal matrices in the recursive operator at lines 999--1010.
+Source: arXiv:1606.00608, the recursive operator and sequential circuit at lines 999--1010.
 -/
-theorem sequentialFusionCoisometry_mul_physTraceTransfer_mul_conjTranspose
-    (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) (previous : List Λ) :
-    sequentialFusionCoisometry Fam α previous *
-          physTraceTransfer (fusionChainTensor Fam α previous) *
-          (sequentialFusionCoisometry Fam α previous)ᴴ =
-      recursiveProjectorQ Fam (fun γ => physTraceTransfer (Fam.tensor γ)) α previous := by
-  rw [physTraceTransfer, Matrix.mul_sum, Matrix.sum_mul]
-  simp_rw [sequentialFusionCoisometry_mul_fusionChainTensor_mul_conjTranspose Fam α]
-  unfold recursiveProjectorQ physTraceTransfer
-  ext ⟨h, b⟩ ⟨h', b'⟩
-  by_cases hh : h = h'
-  · subst h'
-    simp only [Matrix.sum_apply, Matrix.blockDiagonal'_apply_eq, Matrix.smul_apply,
-      Finset.smul_sum]
-  · simp only [Matrix.sum_apply, Matrix.blockDiagonal'_apply_ne _ _ _ hh,
-      Finset.sum_const_zero]
+theorem sequentialFusionCoisometry_mul_fusionChainTensor_mul_conjTranspose
+    (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) (previous : List Λ) (i k : Fin p) :
+    sequentialFusionCoisometry Fam α previous * fusionChainTensor Fam α previous (i, k) *
+        (sequentialFusionCoisometry Fam α previous)ᴴ =
+      recursiveProjectorQ Fam (fun γ => Fam.tensor γ (i, k)) α previous := by
+  rw [fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul Fam α previous i k,
+    mul_conjTranspose_mul_mul_mul_conjTranspose
+      (sequentialFusionCoisometry_mul_conjTranspose Fam α previous)]
 
 /-- The physical-trace transfer of a product chain is reconstructed from the recursively
 fused terminal transfers.
@@ -860,20 +662,29 @@ theorem physTraceTransfer_fusionChainTensor_eq_conjTranspose_mul_recursiveProjec
       (sequentialFusionCoisometry Fam α previous)ᴴ *
         recursiveProjectorQ Fam (fun γ => physTraceTransfer (Fam.tensor γ)) α previous *
         sequentialFusionCoisometry Fam α previous := by
-  have hQ :
-      (∑ i : Fin p,
-        recursiveProjectorQ Fam (fun γ => Fam.tensor γ (i, i)) α previous) =
-        recursiveProjectorQ Fam (fun γ => physTraceTransfer (Fam.tensor γ)) α previous := by
-    unfold recursiveProjectorQ physTraceTransfer
-    ext ⟨h, b⟩ ⟨h', b'⟩
-    by_cases hh : h = h'
-    · subst h'
-      simp only [Matrix.sum_apply, Matrix.blockDiagonal'_apply_eq, Matrix.smul_apply,
-        Finset.smul_sum]
-    · simp only [Matrix.sum_apply, Matrix.blockDiagonal'_apply_ne _ _ _ hh,
-        Finset.sum_const_zero]
-  rw [physTraceTransfer]
-  simp_rw [fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul Fam α]
-  rw [← hQ, Matrix.mul_sum, Matrix.sum_mul]
+  have hQ : recursiveProjectorQ Fam (fun γ => physTraceTransfer (Fam.tensor γ)) α previous =
+      ∑ i : Fin p, recursiveProjectorQ Fam (fun γ => Fam.tensor γ (i, i)) α previous := by
+    ext x y
+    simp only [recursiveProjectorQ, physTraceTransfer, Matrix.sum_apply,
+      Matrix.blockDiagonal'_apply, Finset.smul_sum]
+    split_ifs <;> simp
+  rw [hQ, Matrix.mul_sum, Matrix.sum_mul, physTraceTransfer]
+  exact Finset.sum_congr rfl fun i _ =>
+    fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul Fam α previous i i
+
+/-- Closing the physical operator letter after sequential fusion gives the recursive operator
+whose terminal blocks are the fixed-label physical-trace transfers.
+
+Source: arXiv:1606.00608, the terminal matrices in the recursive operator at lines 999--1010.
+-/
+theorem sequentialFusionCoisometry_mul_physTraceTransfer_mul_conjTranspose
+    (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) (previous : List Λ) :
+    sequentialFusionCoisometry Fam α previous *
+          physTraceTransfer (fusionChainTensor Fam α previous) *
+          (sequentialFusionCoisometry Fam α previous)ᴴ =
+      recursiveProjectorQ Fam (fun γ => physTraceTransfer (Fam.tensor γ)) α previous := by
+  rw [physTraceTransfer_fusionChainTensor_eq_conjTranspose_mul_recursiveProjectorQ_mul,
+    mul_conjTranspose_mul_mul_mul_conjTranspose
+      (sequentialFusionCoisometry_mul_conjTranspose Fam α previous)]
 
 end MPOTensor.BNTFusionCoisometryFamily

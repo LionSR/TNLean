@@ -61,9 +61,10 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     recursively constructed space.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the interval length, as in
-    Lemma~\ref{lem:balanced_interval_invariant}, retaining that the cut of
-    a long interval is its midpoint.
+    Induct on the interval length. A short interval is a leaf. A long interval
+    $[p,r)$ is cut at $k=p+\lfloor(r-p)/2\rfloor$ by construction; $[p,k)$ and
+    $[k,r)$ are shorter, so the property holds for their spaces, and the
+    parent operation at $k$ preserves it.
 \end{proof}
 
 \begin{lemma}[The success probability of the per-interval target tree]
@@ -74,7 +75,7 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     \leanok
     \uses{lem:canonical_word_trim_tree_failure}
     Let every interval $[p,r)\subseteq[0,L)$ carry its own target subspace
-    $T(p,r)$ on the chain, with leaf width $w_0\ge1$, trimming threshold
+    $T(p,r)$ on the chain, with local dimension $q\ge1$, leaf width $w_0\ge1$, trimming threshold
     $0\le\xi\le1$, and fixed per-interval operator families of size at most
     $B$. Run the canonical sampled merge tree with one independent Haar
     coordinate per interval and per-node word length $k$, and let
@@ -598,8 +599,8 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
         TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}
     \leanok
     \uses{def:soft_ld_tree_scale,lem:ld_unif_tree_ref_and_ritz,lem:ld_raw_chebyshev_root_refinement}
-    There exists a universal constant $K>0$, quantified before
-    $\eta_{\rm LD}>0$, such that for every $\eta_{\rm LD}>0$, every
+    For each of the three items below there exists a universal constant
+    $K>0$, quantified before $\eta_{\rm LD}>0$, such that for every $\eta_{\rm LD}>0$, every
     nearest-neighbour chain $H=\sum_{i=0}^{L-2}h_i$ of length $L\ge 0$ and
     local dimension $q\ge 2$ with $0\le h_i\le\Id$, and every $w>0$ obeying
     $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, letting
