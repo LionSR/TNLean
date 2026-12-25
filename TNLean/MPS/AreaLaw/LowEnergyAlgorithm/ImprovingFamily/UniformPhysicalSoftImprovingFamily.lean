@@ -412,7 +412,7 @@ theorem exists_uniform_physical_soft_improving_family
         Polynomial.aeval Ghat Q = (∑ i, M i ⊗ₖ W i).submatrix
           ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _))
           ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _)) :=
-    (hW1.2.2 (z : ℂ) PL (Fraw 4) hPL (hFsupport 4) Q hQ).imp fun _ hM ↦ hAlphabet ▸ hM.1
+    (hW1.2.2 (z : ℂ) PL (Fraw 4) hPL (hFsupport 4) Q hQ).imp fun _ hM ↦ hAlphabet ▸ hM
   refine ⟨hGhat, hPlacedError, hError, hNorm, ?_⟩
   intro Hraw hRaw mu0 hmu0 hgap original target Tc
   have hcomp := hfam.2.2 mu0 g tau T0 T1 hmu0 hg htau htau1 hgap hT0 htfloor hT1 hO hR
