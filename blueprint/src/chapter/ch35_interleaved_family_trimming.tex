@@ -125,9 +125,9 @@ polynomial MPS Ritz conclusion.
 
 \begin{lemma}[Independent window, count, and Chebyshev tradeoff bounds]
     \label{lem:interleaved_filter_scale_count}
-    \lean{Real.one_le_interleaved_log_scale,
+    \lean{Real.one_le_log_scale,
         Real.exists_interleaved_log_absorption_constant,
-        Real.interleaved_log_polynomial_base_le,
+        Real.log_mul_sq_le_of_le_log_scale,
         Real.interleaved_filter_scale_count_bounds,
         Real.interleaved_filter_scale_dominates_width,
         Real.log_filter_margin_le,

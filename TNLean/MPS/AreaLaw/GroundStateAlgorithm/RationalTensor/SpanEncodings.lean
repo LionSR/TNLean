@@ -540,12 +540,7 @@ theorem exists_rational_spanColumnFamily
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ R : ℝ, 0 ≤ R ∧ ∃ qc : Fin n → Fin m → S → ℂ,

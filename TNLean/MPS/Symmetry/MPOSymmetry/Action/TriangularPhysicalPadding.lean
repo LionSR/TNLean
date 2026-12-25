@@ -117,27 +117,25 @@ theorem mulTensor_statePhysicalPadding_statePhysicalPadding
   funext i k
   simp [mulTensor, Fin.sum_univ_castSucc]
 
-/-- Retaining every original operator letter preserves injectivity. -/
-theorem isInjective_operatorPhysicalPadding {O : MPOTensor d D}
-    (hO : Kraus.IsInjective O) :
-    Kraus.IsInjective (operatorPhysicalPadding O) := by
-  unfold Kraus.IsInjective
-  apply top_unique
-  rw [← hO.span_eq_top]
-  apply Submodule.span_mono
-  rintro X ⟨q, rfl⟩
-  exact ⟨(q.1.castSucc, q.2.castSucc), by simp⟩
+private theorem isNormal_of_forall_letter {α β : Type*} {A : MPTensor α (Fin D)}
+    {B : MPTensor β (Fin D)} (f : α → β) (hB : ∀ i, B (f i) = A i) (hA : Kraus.IsNormal A) :
+    Kraus.IsNormal B := by
+  obtain rfl : Kraus.reindexPhysical f B = A := funext hB
+  obtain ⟨L, hL, hSpan⟩ := hA
+  refine ⟨L, hL, top_unique (hSpan.ge.trans (Submodule.span_mono ?_))⟩
+  rintro _ ⟨w, rfl⟩
+  refine ⟨f ∘ w, ?_⟩
+  simp [Kraus.evalWord_reindexPhysical, List.map_ofFn, Function.comp_def]
 
-/-- Retaining every original state letter preserves injectivity. -/
-theorem isInjective_statePhysicalPadding {A : MPSTensor d D}
-    (hA : Kraus.IsInjective A) :
-    Kraus.IsInjective (statePhysicalPadding A) := by
-  unfold Kraus.IsInjective
-  apply top_unique
-  rw [← hA.span_eq_top]
-  apply Submodule.span_mono
-  rintro X ⟨i, rfl⟩
-  exact ⟨(i.castSucc, Fin.last d), by simp⟩
+/-- Retaining every original operator letter preserves normality. -/
+theorem isNormal_operatorPhysicalPadding {O : MPOTensor d D} (hO : Kraus.IsNormal O) :
+    Kraus.IsNormal (operatorPhysicalPadding O) :=
+  isNormal_of_forall_letter (fun q ↦ (q.1.castSucc, q.2.castSucc)) (by simp) hO
+
+/-- Retaining every original state letter preserves normality. -/
+theorem isNormal_statePhysicalPadding {A : MPSTensor d D} (hA : Kraus.IsNormal A) :
+    Kraus.IsNormal (statePhysicalPadding A) :=
+  isNormal_of_forall_letter (fun i ↦ (i.castSucc, Fin.last d)) (by simp) hA
 
 end MPOTensor
 

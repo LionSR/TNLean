@@ -16,6 +16,7 @@ import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Complex.ExponentialBounds
 import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+import QICLean.Analysis.Order.QuadraticScalarShift
 
 /-!
 # Step 3 affine filter-and-trim refinement and subpolynomial reference bounds for gapped chains
@@ -202,29 +203,6 @@ private theorem spectralSpanLE_add_half_gap_eq {n : Type*} [Fintype n] [Decidabl
         (not_le.mpr (by linarith only [hge, hγ]))
   · exact Submodule.spectralSpanLE_mono_cutoff _ _ (by linarith only [hγ])
 
-/-- Every vector of a full-interval span with trimming rank bound `count / ξ²` is an open
-matrix product state of bond `count ⌈count / ξ²⌉`. -/
-private theorem isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound {L q count : ℕ}
-    {xiR : ℝ} (hxiR0 : 0 < xiR)
-    {R : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))}
-    (hRspan : IsIntervalSpanWithRankBound L q 0 L count xiR R) :
-    ∀ y ∈ nativeFullIntervalSpace L q R,
-      IsOpenMPS L q (count * ⌈(count : ℝ) / xiR ^ 2⌉₊) (fun z ↦ y z) := by
-  rintro _ ⟨y, hy, rfl⟩
-  obtain ⟨n, hn, vectors, hspan, hranks⟩ := hRspan
-  have hrank (k : Fin n) (j : ℕ) (hj : j < L - 1) :
-      Matrix.schmidtRank (WithLp.ofLp
-        (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) ≤
-        ⌈(count : ℝ) / xiR ^ 2⌉₊ := by
-    have hbound := hranks j hj k
-    have hreal : (Matrix.schmidtRank (WithLp.ofLp
-        (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ) ≤
-        (count : ℝ) / xiR ^ 2 := by
-      rw [le_div_iff₀ (sq_pos_of_pos hxiR0), mul_comm]; exact hbound
-    exact_mod_cast hreal.trans (Nat.le_ceil _)
-  exact (isOpenMPS_fullIntervalRead_of_mem_span vectors hrank (by rw [← hspan]; exact hy)).mono
-    (Nat.mul_le_mul_right _ hn)
-
 /-- A nearest-neighbour Hamiltonian with terms `0 ≤ hᵢ ≤ 1` has norm at most `L`. -/
 private theorem norm_bond_hamiltonian_le {L q : ℕ} (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) : ‖Φ.hamiltonian‖ ≤ (L : ℝ) := by
@@ -254,13 +232,6 @@ private theorem dg_eps_trial_le {N mu delta' δ γ : ℝ} {L : ℕ}
     _ = 2 * min (δ * γ / 4) (δ / 4) := by
           have hL1 : (L : ℝ) + 1 ≠ 0 := by positivity
           field_simp [hL1]
-
-/-- `√((L - 1) D²) ≤ D √(L + 1)`. -/
-private theorem sqrt_trim_count_le (L D : ℕ) :
-    Real.sqrt (((L - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) ≤ (D : ℝ) * Real.sqrt ((L : ℝ) + 1) := by
-  have hLle : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (by omega : L - 1 ≤ L + 1)
-  rw [Real.sqrt_mul (Nat.cast_nonneg _), Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg _), mul_comm]
-  exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hLle) (Nat.cast_nonneg _)
 
 /-- **Step 3 affine filter-and-trim root refinement and Ritz extraction for a gapped ground space.**
 Instantiates `isCloseTo_fullIntervalFilterTrimIterate_affine` at `c₀ = 0`, `c₁ = γ / 2`,
@@ -355,21 +326,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
   refine ⟨⟨hd0, hd_half, hτ1, hMamp, hDref1, hxiR0, hBout1⟩, ?_⟩
   intro S₀ hS₀ hdim0 R
   have hbudget : xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ)) + Real.sqrt (ζ ^ 2) ≤
-      2 * ζ := by
-    rw [Real.sqrt_sq hζ0.le]
-    have h1 : xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ)) ≤ ζ := by
-      calc xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ))
-          ≤ xiR * ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1)) :=
-            mul_le_mul_of_nonneg_left (sqrt_trim_count_le L Dref1) hxiR0.le
-        _ = ζ := by
-            dsimp only [xiR, dgAffineRefinementTrimRadius, ζ]
-            have hDR : (Dref1 : ℝ) ≠ 0 := by exact_mod_cast (by omega : Dref1 ≠ 0)
-            have hsq : Real.sqrt ((L : ℝ) + 1) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-            change (ldAffinePerStepBudget L γ 0 (γ / 2) delta' /
-                ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1))) *
-              ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1)) = _
-            field_simp [hDR, hsq]
-    linarith only [h1]
+      2 * ζ := trimRadius_budget_le L hDref1 hζ0.le
   have hRclose_raw := isCloseTo_fullIntervalFilterTrimIterate_affine hq hDref1 Φ h0 h1
     (le_refl 0) (half_pos hγ) (half_lt_self hγ) hd0 hd1 hxiR0 Uref
     (by simpa only [hG_eq_half] using hUG) hUMPS hbudget S₀
@@ -438,26 +395,15 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     refine W.re_inner_apply_le_of_mem_ritzSubspace hSym V (minEigenvalue hRaw + eps_trial) ?_ hx'
     intro y hy
     have hh := hVenergy (y : EuclideanSpace ℂ (Fin L → Fin q)) hy
-    have hshift : Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-        (Φ.hamiltonian - minEigenvalue hRaw • 1) y =
-        Φ.hamiltonian.toEuclideanLin y -
-          minEigenvalue hRaw • (y : EuclideanSpace ℂ (Fin L → Fin q)) := by
-      apply WithLp.ofLp_injective 2
-      change (Φ.hamiltonian - minEigenvalue hRaw • 1) *ᵥ WithLp.ofLp (y : EuclideanSpace ℂ _) =
-        Φ.hamiltonian *ᵥ WithLp.ofLp (y : EuclideanSpace ℂ _) -
-          minEigenvalue hRaw • WithLp.ofLp (y : EuclideanSpace ℂ _)
-      rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
-    rw [hshift, inner_sub_left] at hh
-    simp only [inner_smul_left_eq_smul, map_sub, RCLike.smul_re, inner_self_eq_norm_sq] at hh
-    have hsym_eq : (inner ℂ (y : EuclideanSpace ℂ (Fin L → Fin q))
-        (Φ.hamiltonian.toEuclideanLin y)).re =
-        (inner ℂ (Φ.hamiltonian.toEuclideanLin y) (y : EuclideanSpace ℂ (Fin L → Fin q))).re := by
-      rw [← RCLike.re_to_complex, inner_re_symm, RCLike.re_to_complex]
-    rw [hsym_eq]
+    have hshift := Matrix.re_inner_toEuclideanCLM_sub_real_smul_one (𝕜 := ℂ) Φ.hamiltonian
+      (minEigenvalue hRaw) (y : EuclideanSpace ℂ (Fin L → Fin q))
+    rw [← RCLike.real_smul_eq_coe_smul] at hshift
+    rw [hshift] at hh
     change (inner ℂ (Φ.hamiltonian.toEuclideanLin (y : EuclideanSpace ℂ (Fin L → Fin q)))
       (y : EuclideanSpace ℂ (Fin L → Fin q))).re -
         minEigenvalue hRaw * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 ≤
         eps_trial * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 at hh
+    rw [← RCLike.re_to_complex, inner_re_symm, RCLike.re_to_complex]
     linarith only [hh]
   refine ⟨hRdim, hRclose, hRMPS, hdim_le, fun ψ hψ hψmem ↦ ?_⟩
   have hspan_le : Submodule.span ℂ (Set.range ψ) ≤ Ritz :=

@@ -182,27 +182,7 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
     rw [← hGeq]
     with_reducible exact hVG0
   have hbudget : xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ)) + Real.sqrt (ζ ^ 2) ≤
-      2 * ζ := by
-    rw [Real.sqrt_sq hζ0.le]
-    have hLle : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (by omega : L - 1 ≤ L + 1)
-    have hroot : Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ)) ≤
-        (Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1) := by
-      rw [Real.sqrt_mul (Nat.cast_nonneg _), Nat.cast_pow, Real.sqrt_sq (Nat.cast_nonneg _),
-        mul_comm]
-      exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hLle) (Nat.cast_nonneg _)
-    have h1 : xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ)) ≤ ζ := by
-      calc xiR * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref1 ^ 2 : ℕ))
-          ≤ xiR * ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1)) :=
-            mul_le_mul_of_nonneg_left hroot hxiR0.le
-        _ = ζ := by
-            dsimp only [xiR, ldAffineRefinementTrimRadius, ζ]
-            have hDR : (Dref1 : ℝ) ≠ 0 := by exact_mod_cast (by omega : Dref1 ≠ 0)
-            have hsq : Real.sqrt ((L : ℝ) + 1) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-            change (ldAffinePerStepBudget L etaLD c₀ c₁ delta' /
-                ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1))) *
-              ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1)) = _
-            field_simp [hDR, hsq]
-    linarith only [h1]
+      2 * ζ := trimRadius_budget_le L hDref1 hζ0.le
   have hRclose := isCloseTo_fullIntervalFilterTrimIterate_affine hq hDref1 Φ h0 h1 hc₀ hsep hc₁
     hd0 hd1 hxiR0 Uref hVG0' hMPS_Dref1 hbudget S₀ hS₀
   have hRdim : Module.finrank ℂ R ≤ count :=
@@ -211,21 +191,8 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
     have hτeq : τ = (τ - 1) + 1 := (Nat.sub_add_cancel hτ1).symm
     dsimp only [R]; rw [hτeq]
     exact isIntervalSpanWithRankBound_fullIntervalFilterTrimIterate_succ hxiR0 _ S₀ hdim0 (τ - 1)
-  have hRMPS : ∀ y ∈ nativeFullIntervalSpace L q R, IsOpenMPS L q Bout (fun z ↦ y z) := by
-    rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨n, hn, vectors, hspan, hranks⟩ := hRspan
-    have hrank (k : Fin n) (j : ℕ) (hj : j < L - 1) :
-        Matrix.schmidtRank (WithLp.ofLp
-          (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) ≤
-          ⌈(count : ℝ) / xiR ^ 2⌉₊ := by
-      have hbound := hranks j hj k
-      have hreal : (Matrix.schmidtRank (WithLp.ofLp
-          (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ) ≤
-          (count : ℝ) / xiR ^ 2 := by
-        rw [le_div_iff₀ (sq_pos_of_pos hxiR0), mul_comm]; exact hbound
-      exact_mod_cast hreal.trans (Nat.le_ceil _)
-    exact (isOpenMPS_fullIntervalRead_of_mem_span vectors hrank (by rw [← hspan]; exact hy)).mono
-      (Nat.mul_le_mul_right _ hn)
+  have hRMPS : ∀ y ∈ nativeFullIntervalSpace L q R, IsOpenMPS L q Bout (fun z ↦ y z) :=
+    isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound hxiR0 hRspan
   have hdim_le : Module.finrank ℂ (G c₀) ≤ Module.finrank ℂ (nativeFullIntervalSpace L q R) := by
     have h := hRclose.finrank_le hd1
     with_reducible exact h

@@ -4142,9 +4142,9 @@ involve no boundary.
   through `isBoundaryClosed_of_biorthogonalDecomposition`.
 - **Caveat:** closure at each length alone does not supply a common boundary
   choice. No converse from independent lengthwise range closure is asserted.
-  `MPOTensor.IsBoundaryClosed.exists_blockFusionDecomposition_of_isInjective` now
+  `MPOTensor.IsBoundaryClosed.exists_blockFusionDecomposition_of_isNormal` now
   constructs exact fusion decompositions from an unweighted block presentation
-  with positive-dimensional, individually injective, gauge-scalar-separated
+  with positive-dimensional, individually normal, gauge-scalar-separated
   blocks. The common positive spanning length is derived, not assumed.
 
 ### `MPOTensor.IsBoundaryCompatible`
@@ -4164,10 +4164,10 @@ involve no boundary.
   through `isBoundaryCompatible_of_biorthogonalDecomposition`.
 - **Caveat:** separate ground-space invariance at each length does not assert
   a common boundary transport.
-  `MPOTensor.IsBoundaryCompatible.exists_blockActionDecomposition_of_isInjective`
+  `MPOTensor.IsBoundaryCompatible.exists_blockActionDecomposition_of_isNormal`
   constructs exact action tensors from unweighted operator/state block
-  presentations and positive-dimensional, individually injective,
-  gauge-scalar-separated target state blocks. Operator-block injectivity is
+  presentations and positive-dimensional, individually normal,
+  gauge-scalar-separated target state blocks. Operator-block normality is
   unnecessary. The predicate itself does not assume those data or their laws.
 
 ### `MPSTensor.IsBiorthogonalDecomposition`
@@ -4195,8 +4195,8 @@ involve no boundary.
   The source-block construction is in `BoundarySourceDecomposition.lean`;
   `BoundaryZipperBlocked.lean` retains its exact unblocked maps and packages
   the same maps into a complete zipper family after a derived common blocking.
-  `MPSTensor.IsBiorthogonalDecomposition.multiplicity_eq_of_isInjective` proves uniqueness
-  of multiplicities under positive dimensions and injective block separation.
+  `MPSTensor.IsBiorthogonalDecomposition.multiplicity_eq_of_isNormal` proves uniqueness
+  of multiplicities under positive dimensions and normal block separation.
 
 ## Finite-domain area law and open-grid PEPS approximation
 
