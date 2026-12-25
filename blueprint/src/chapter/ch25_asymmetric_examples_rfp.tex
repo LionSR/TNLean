@@ -253,7 +253,7 @@ so $\mathcal V(R)=(25/32)K$. The tensor $K$ itself, read with $a,b$ as
 physical indices, is not a fixed point: its physical trace is
 \begin{tnmath}
     \[ F_K = \tn{ A \\ A }
-        = \frac1{25}\begin{pmatrix} 16 & 0 & 0 & 9 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 9 & 0 & 0 & 16 \end{pmatrix}. \]
+        = \frac1{25}\begin{pmatrix} 16 & 0 & 0 & 9 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 9 & 0 & 0 & 16 \end{pmatrix}\,, \]
 \end{tnmath}
 and $(F_K^2-F_K)_{00,00}=(337-400)/625=-63/625$, against
 Theorem~\ref{thm:rfp_via_ts_physical_trace_idempotent}.
@@ -262,7 +262,8 @@ The operator $O_L(K)$ has rank one:
 \begin{tnmath}
     \[ O_L(K) = \tn[trace]{ K & \cdots & K } = \tn[trace]{ A : up & \cdots & A : up \\ A : down & \cdots & A : down } \]
 \end{tnmath}
-The squared norm of the vector is $\tr(F_K^L)$, so
+The vector $\sum_{\boldsymbol a}\tr(A^{a_0}\cdots A^{a_{L-1}})\ket{\boldsymbol a}$ of the upper row has the squared
+norm $\tr(F_K^L)$, so
 \begin{tnmath}
     \[ O_L(K)^2 = \tn[trace]{ A : up & \cdots & A : up \\ A & \cdots & A \\ A & \cdots & A \\ A : down & \cdots & A : down }
         = \tr(F_K^L)\,O_L(K) = \left(1+\left(\frac7{25}\right)^L\right)O_L(K). \]

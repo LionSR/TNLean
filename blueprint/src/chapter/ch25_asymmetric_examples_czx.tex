@@ -60,10 +60,11 @@ $D_N\ket{t}=(-1)^{q(t)}\ket{t}$ and $X\ket{a}=\ket{1-a}$, read upwards,
 \begin{tnmath}
     \[
         U_N =X^{\otimes N}D_N
-        = \tn{ X & X & \cdots & X \\ \bullet & \bullet & & \bullet \\ | & | & & | \\ \wire (1,2), (2,2) \\ \wire (2,2), (2.7,2) \\ \wire (3.3,2), (4,2) \\ \wire (1,2), (4,2) : bend=-28 }\,,
+        = \tn[trace]{ & X & & X & & & X \\ H & \bullet : up, down & H & \bullet : up, down & \cdots & H & \bullet : up, down }\,,
     \]
 \end{tnmath}
-with controlled-$Z$ gates on the bonds of the ring for $N\geq3$. By~(\ref{eq:asymex_czx_exponent}) the ring with $N=1$ has
+where a dot copies a bit and $H_{ab}=(-1)^{ab}$, so that two neighbouring dots and the $H$ between them are a
+controlled-$Z$ gate, one for each bond of the ring if $N\geq3$. By~(\ref{eq:asymex_czx_exponent}) the ring with $N=1$ has
 one self-loop, so $U_1=XZ$ with $Z\ket{a}=(-1)^a\ket{a}$, and that with $N=2$ has its bond twice, so $U_2=X\otimes X$.
 
 The review's matrices place the phase on the output bits, the tensor $M$ of

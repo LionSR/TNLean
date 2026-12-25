@@ -94,8 +94,10 @@
     \begin{tnmath}
         \[ U_{\rm out}F = \tn[axis=B_2]{ B_1 & & & B_2 & & & B_3 & & \\
             \wire B_1.down_2, (2,-.3), (4,-.3), B_2.down_1 \\ \wire B_2.down_3, (6,-.3), (8,-.3), B_3.down_2 \\ \wire B_1.down_3, (3,.25), (7,.25), B_3.down_1 \\
-            T_{12} : dot, green, label=below \at (3,-.3) \\ T_{23} : dot, green, label=below \at (7,-.3) \\ T_{13} : dot, green, label=below right \at (5,.25) }\,U_{T,\rm in}\,. \]
+            T_{12} : dot, green, label=below \at (3,-.3) \\ T_{23} : dot, green, label=below \at (7,-.3) \\ T_{13} : dot, green, label=below right \at (5,.25) }\,U_{\rm in}\,, \]
     \end{tnmath}
+    where $U_{\rm in}$ groups the original input registers by party: $B_p$ takes the original input registers of
+    $p$ and its halves of the sources in $T$ to the output registers of $p$.
     A source in $T$ whose pair does not
     occur among the original sources of $F$ has one-dimensional endpoint
     spaces.

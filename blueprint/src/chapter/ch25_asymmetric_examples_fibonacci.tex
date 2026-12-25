@@ -518,17 +518,18 @@ cyclic neighboring pair $00$.
     \leanok
     \uses{def:asymex_fib,def:mpo_family}
     For $N\geq1$, the vacuum operator $P_N=O_N(B_1)$ has matrix elements
-    \[
+    \begin{equation}
         \bra{y}P_N\ket{x} =\delta_{yx}p_N(x).
-    \]
+        \label{eq:asymex_fib_vacuum_kernel}
+    \end{equation}
     Thus $P_N\ket{x}=p_N(x)\ket{x}$. It is the orthogonal projection
     onto the admissible subspace:
-    \[
-        \ran P_N =\spn_{\C}\{\ket{x}:p_N(x)=1\}.
-    \]
-    \[
-        \ker P_N =\spn_{\C}\{\ket{x}:p_N(x)=0\}.
-    \]
+    \begin{align}
+        \ran P_N & =\spn_{\C}\{\ket{x}:p_N(x)=1\},
+        \label{eq:asymex_fib_vacuum_range} \\
+        \ker P_N & =\spn_{\C}\{\ket{x}:p_N(x)=0\}.
+        \label{eq:asymex_fib_vacuum_null}
+    \end{align}
     In particular, $P_N^2=P_N=P_N^\dagger$, but $P_N\neq\Id_{\mc H_N}$.
 \end{lemma}
 
@@ -835,11 +836,12 @@ $\ket{V^{(N)}(D)}=\sum_x\tr(D^{x_0}\cdots D^{x_{N-1}})\ket{x}$.
         \label{eq:asymex_fib_chain_amplitude}
     \end{align}
     Both vectors are fixed by $P_N$. The chain norm is
-    \[
+    \begin{equation}
         \bigl\|\ket{V^{(N)}(C)}\bigr\|^2
         =\sum_{x\in\{0,1\}^N}
         p_N(x)\sigma^{2n_0(x)+4n_{11}(x)}.
-    \]
+        \label{eq:asymex_fib_chain_norm}
+    \end{equation}
     This norm is positive.
 \end{lemma}
 
