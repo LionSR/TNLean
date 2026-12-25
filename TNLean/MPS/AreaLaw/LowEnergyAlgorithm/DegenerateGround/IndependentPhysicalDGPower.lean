@@ -198,61 +198,6 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
   exact Submodule.IsCloseTo.of_le hviable
     (div_le_div_of_nonneg_right
       (pow_le_pow_left₀ (sq_nonneg _) hcontract' power) (sq_nonneg _))
-/-- Actual ordered words in the fixed long-interval polynomial family improve every viable subspace
-for the same target at every power, independently of the input space.
-The threshold and window scales are independent. The scalar filter
-bound is a numerical condition; no rank, overlap, tensor or spectral-basis
-hypothesis is supplied. Auxiliary to ALVV, arXiv:1602.08828v2,
-Theorem 4.7 (`t:ais`, from Corollary 4.6 `c:goodagsphardtrunc`). -/
-theorem exists_independent_long_middle_actual_dg_word_family :
-    ∀ (m q ell : ℕ) (t g epsilon Delta : ℝ), 2 ≤ q → q ≤ m →
-      1 ≤ ell → 21 ≤ t → 0 < g → g ≤ 1 → 0 < epsilon → epsilon ≤ 1 →
-      (288 * Real.exp (11 / 8)) * Real.exp (-(t - g) / 8) ≤
-        epsilon * g / 1000000 →
-      (∀ R : ℝ, 0 < R → R ≤ 3 * t + 4 * (ell : ℝ) →
-        (2 * Real.exp (-2 * (ell : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / R))) ^ 2 ≤ Delta) →
-      let D : ℕ := (m * ell ^ 2) ^ (22 * ell)
-      ∀ (L p r : ℕ), p ≤ r → r ≤ L → 4 * ell < r - p →
-      let Jtarget := interval L p r
-      let Tm := Entropy.regionTensorCoordinates q Jtarget
-      ∀ (Φ : ManyBody.BondInteraction L q)
-        (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
-      let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-      let hH : H.IsHermitian :=
-        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-      let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-      mu ∈ spectrum ℝ H →
-      (∀ x ∈ spectrum ℝ H, x = mu ∨ mu + g ≤ x) →
-      ∃ (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (N : ℕ)
-        (F : Fin N → EuclideanSpace ℂ (Jtarget → Fin q) →L[ℂ]
-          EuclideanSpace ℂ (Jtarget → Fin q)),
-        N ≤ D ^ 2 ∧
-        Submodule.IsCloseTo (epsilon / 200 : ℝ) T G ∧
-        Submodule.IsCloseTo (epsilon / 200 : ℝ) G T ∧
-        Module.finrank ℂ T = Module.finrank ℂ G ∧
-        ∀ (power : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q))) (δ : ℝ),
-          Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
-            (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)) δ S
-            (T.map Tm.toLinearEquiv.toLinearMap) → δ < 1 →
-          let grow := ⨆ w : Fin power → Fin N,
-            S.map ((List.ofFn (fun j ↦ F (w j))).prod : _ →ₗ[ℂ] _)
-          Module.finrank ℂ grow ≤ (D ^ 2) ^ power * Module.finrank ℂ S ∧
-            Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
-              (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
-              (Delta ^ power / (1 - δ) ^ 2) grow
-              (T.map Tm.toLinearEquiv.toLinearMap) := by
-  intro m q ell t g epsilon Delta hq hqm hell ht hg hg1 hepsilon hepsilon1
-    htail hfilter D L p r hpr hrL hlong Jtarget Tm
-    Φ h0 h1 mu H hH G hmu hgap
-  with_reducible_and_instances
-    obtain ⟨T, N, F, hN, hTG, hGT, hdim, _Kphys, _Rop,
-      _hdec, _hKT, _hKTo, _hlow, _hhigh, hwords⟩ :=
-      exists_independent_long_middle_actual_dg_filter_family m q ell t g epsilon Delta
-        hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
-        L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
-  with_reducible_and_instances
-    refine ⟨T, N, F, hN, hTG, hGT, by convert hdim using 0, ?_⟩
-    exact hwords
 
 end TNLean.MPS.AreaLaw
 
@@ -310,8 +255,8 @@ theorem exists_independent_long_middle_actual_dg_family :
   classical
   intro m q ell t g epsilon Delta hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
     D L p r hpr hrL hlong Jtarget Tm Φ h0 h1 mu H hH G hmu hgap
-  obtain ⟨T, N, CW, hN, hTG, hGT, hdim, hpower⟩ :=
-    exists_independent_long_middle_actual_dg_word_family m q ell t g epsilon Delta
+  obtain ⟨T, N, CW, hN, hTG, hGT, hdim, _, _, _, _, _, _, _, hpower⟩ :=
+    exists_independent_long_middle_actual_dg_filter_family m q ell t g epsilon Delta
       hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
       L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
   obtain ⟨_f, F, _hF, _hzero, hspan⟩ :=

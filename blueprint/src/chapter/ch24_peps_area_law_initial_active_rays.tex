@@ -50,6 +50,10 @@ $b_s^+=b_t^-$ and $\sigma(s)\ne\sigma(t)$; let $\mathcal A$ be the set of such p
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_actual_sector_assignment,thm:area_law_finite_cover_frontier,thm:area_law_cell_fan_regularity,thm:area_law_cell_fan_cover,thm:area_law_centered_dyadic_cell_ball,thm:area_law_initial_birth_regularity,thm:area_law_initial_open_disjoint,thm:area_law_initial_sector_no_active,thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections}
+    Near $v$, each birth region is a union of triangles of the fan around $v$.
+    Two adjacent triangles meet in a radial segment, and such a segment lies on a
+    region boundary exactly when the two triangles belong to different regions.
+
     With $K=\sigma(\mathcal J)$ and
     $E_i=\bigcup_{\sigma(s)=i}P_s$ for each $i\in K$, the sets $E_i$ form
     a finite closed family covering

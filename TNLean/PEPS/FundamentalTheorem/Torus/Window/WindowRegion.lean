@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
 import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!

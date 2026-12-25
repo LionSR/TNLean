@@ -25,6 +25,8 @@ arXiv:1606.00608, Section 4.2, lines 709--729 (`PEPSTransfer`, `FigureDavid0`,
   `TNLean.PEPS.IsRowTransferFixedPoint`: the single-site ket--bra transfer
   matrix, the periodic $N$-site row-to-row transfer operator, and its fixed
   points.
+* `TNLean.PEPS.IsPEPSHorizontalBlocking`: the two-site horizontal blocking relation
+  with an arbitrary insert matrix.
 * `TNLean.PEPS.IsPEPSBoundaryRFP`: algebraic two-site horizontal PEPS
   renormalization fixed-point relation with vertical unitary `U`, physical
   isometry `V`, and unit-Frobenius-norm insert `B`.
@@ -500,10 +502,9 @@ theorem isRowTransferFixedPoint_mpo_localBoundaryMPOTensor
 
 /-! ### Algebraic PEPS boundary renormalization fixed-point relation -/
 
-/-- The algebraic two-site horizontal PEPS renormalization fixed-point relation
-for a homogeneous square-lattice tensor `A`, with vertical two-site unitary
-`U ∈ U(Dv²)`, physical isometry `V : ℂ^d → ℂ^d ⊗ ℂ^d`, and local insert matrix
-`B ∈ M_{Dv}(ℂ)` of unit Frobenius norm `tr(B B†) = 1`.
+/-- The two-site horizontal PEPS blocking relation for a homogeneous square-lattice
+tensor `A`, with vertical two-site unitary `U ∈ U(Dv²)`, physical isometry
+`V : ℂ^d → ℂ^d ⊗ ℂ^d`, and an arbitrary local insert matrix `B ∈ M_{Dv}(ℂ)`.
 
 In components matching `localBoundaryMPOTensor A`,
 ```
@@ -514,7 +515,7 @@ In components matching `localBoundaryMPOTensor A`,
 
 Source: arXiv:1606.00608, Section 4.2, lines 716--720 (`FigureDavid0`) and
 `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
-structure IsPEPSBoundaryRFP
+structure IsPEPSHorizontalBlocking
     (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
     (U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ)
     (V : Matrix (Fin d × Fin d) (Fin d) ℂ)
@@ -523,13 +524,24 @@ structure IsPEPSBoundaryRFP
   unitary : Uᴴ * U = 1
   /-- The physical coarse-graining map `V` is an isometry. -/
   isometry : Vᴴ * V = 1
-  /-- The inserted local matrix has unit squared Frobenius norm `tr(B B†) = 1`. -/
-  trace_insert : (B * Bᴴ).trace = 1
   /-- The two-site horizontal blocking equation in component form. -/
   blocking : ∀ (l r : Fin Dh) (u₁ u₂ b₁ b₂ : Fin Dv) (s₁ s₂ : Fin d),
     ∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m,
         U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂) =
       (∑ s, V (s₁, s₂) s * A l r u₁ b₁ s) * B u₂ b₂
+
+/-- The algebraic two-site horizontal PEPS renormalization fixed-point relation: the
+blocking relation with a local insert matrix of unit Frobenius norm `tr(B B†) = 1`.
+
+Source: arXiv:1606.00608, Section 4.2, lines 716--720 (`FigureDavid0`) and
+`docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
+structure IsPEPSBoundaryRFP
+    (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
+    (U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ)
+    (V : Matrix (Fin d × Fin d) (Fin d) ℂ)
+    (B : Matrix (Fin Dv) (Fin Dv) ℂ) : Prop extends IsPEPSHorizontalBlocking A U V B where
+  /-- The inserted local matrix has unit squared Frobenius norm `tr(B B†) = 1`. -/
+  trace_insert : (B * Bᴴ).trace = 1
 
 /-! ### Boundary coarse-graining and refinement channels -/
 
@@ -638,6 +650,12 @@ private theorem oneSiteSlice_eq_sum_mul_conjTranspose
     Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     oneSiteVerticalMatrix, Complex.star_def]
 
+section Blocking
+
+variable {A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ}
+variable {U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ}
+variable {V : Matrix (Fin d × Fin d) (Fin d) ℂ} {B : Matrix (Fin Dv) (Fin Dv) ℂ}
+
 /-- Exact two-site physical-closure factorization from the horizontal PEPS
 blocking relation (without any normalization assumption on `B`):
 `U * M₂(X) * U† = M₁(X) ⊗ (B B†)` for every virtual matrix `X`.
@@ -645,14 +663,7 @@ blocking relation (without any normalization assumption on `B`):
 Source: arXiv:1606.00608, Section 4.2, lines 716--729 (`FigureDavid0` and
 `FigureDavid2`) and `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
 theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
-    (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
-    (U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ)
-    (V : Matrix (Fin d × Fin d) (Fin d) ℂ) (B : Matrix (Fin Dv) (Fin Dv) ℂ)
-    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1)
-    (hblock : ∀ (l r : Fin Dh) (u₁ u₂ b₁ b₂ : Fin Dv) (s₁ s₂ : Fin d),
-      ∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m,
-          U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂) =
-        (∑ s, V (s₁, s₂) s * A l r u₁ b₁ s) * B u₂ b₂)
+    (h : IsPEPSHorizontalBlocking A U V B)
     (X : Matrix (Fin (Dh * Dh)) (Fin (Dh * Dh)) ℂ) :
     U * MPOTensor.physClose2 (localBoundaryMPOTensor A) X * Uᴴ =
       MPOTensor.physClose1 (localBoundaryMPOTensor A) X ⊗ₖ (B * Bᴴ) := by
@@ -663,7 +674,7 @@ theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, twoSiteVerticalMatrix, Matrix.of_apply,
       Matrix.kroneckerMap_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
       oneSiteVerticalMatrix]
-    rw [← hblock l r u₁ u₂ b₁ b₂ s₁ s₂]
+    rw [← h.blocking l r u₁ u₂ b₁ b₂ s₁ s₂]
     simp only [Finset.sum_mul, Finset.mul_sum]
     rw [sum_comm_2_2 fun b'₁ b'₂ u'₁ u'₂ ↦ ∑ m : Fin Dh,
       U (u₁, u₂) (u'₁, u'₂) * (A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂) * Uᴴ (b'₁, b'₂) (b₁, b₂)]
@@ -684,7 +695,7 @@ theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
           (U * twoSiteVerticalMatrix A l r s₁ s₂ * Uᴴ) *
             (U * twoSiteVerticalMatrix A l' r' s₁ s₂ * Uᴴ)ᴴ := by
       simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc Uᴴ U, hU, Matrix.one_mul]
+      rw [← Matrix.mul_assoc Uᴴ U, h.unitary, Matrix.one_mul]
     simp_rw [hterm, hmat, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
       ← sum_kronecker]
     congr 1
@@ -693,7 +704,7 @@ theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
     have horth (s' s : Fin d) :
         (∑ s₁, ∑ s₂, star (V (s₁, s₂) s') * V (s₁, s₂) s) = if s' = s then 1 else 0 := by
       simpa only [Fintype.sum_prod_type] using
-        Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one V hV s' s
+        Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one V h.isometry s' s
     rw [sum_comm_2_2 fun s₁ s₂ s' s ↦
       (star (V (s₁, s₂) s') * V (s₁, s₂) s) •
         (oneSiteVerticalMatrix A l r s * (oneSiteVerticalMatrix A l' r' s')ᴴ)]
@@ -721,15 +732,12 @@ theorem conj_physClose2_localBoundaryMPOTensor_eq_kronecker
 
 Source: arXiv:1606.00608, Section 4.2, lines 725--729 (`FigureDavid2`). -/
 theorem pepsBoundaryCoarseGraining_physClose2
-    {A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ}
-    {U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ}
-    {V : Matrix (Fin d × Fin d) (Fin d) ℂ} {B : Matrix (Fin Dv) (Fin Dv) ℂ}
     (h : IsPEPSBoundaryRFP A U V B)
     (X : Matrix (Fin (Dh * Dh)) (Fin (Dh * Dh)) ℂ) :
     pepsBoundaryCoarseGraining U (MPOTensor.physClose2 (localBoundaryMPOTensor A) X) =
       MPOTensor.physClose1 (localBoundaryMPOTensor A) X := by
   rw [pepsBoundaryCoarseGraining_apply,
-    conj_physClose2_localBoundaryMPOTensor_eq_kronecker A U V B h.unitary h.isometry h.blocking X,
+    conj_physClose2_localBoundaryMPOTensor_eq_kronecker h.toIsPEPSHorizontalBlocking X,
     Matrix.partialTraceRight_kronecker, h.trace_insert, one_smul]
 
 /-- Under `IsPEPSBoundaryRFP A U V B`, `pepsBoundaryRefinement U B` satisfies
@@ -737,16 +745,12 @@ theorem pepsBoundaryCoarseGraining_physClose2
 
 Source: arXiv:1606.00608, Section 4.2, lines 725--729 (`FigureDavid2`). -/
 theorem pepsBoundaryRefinement_physClose1
-    {A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ}
-    {U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ}
-    {V : Matrix (Fin d × Fin d) (Fin d) ℂ} {B : Matrix (Fin Dv) (Fin Dv) ℂ}
     (h : IsPEPSBoundaryRFP A U V B)
     (X : Matrix (Fin (Dh * Dh)) (Fin (Dh * Dh)) ℂ) :
     pepsBoundaryRefinement U B (MPOTensor.physClose1 (localBoundaryMPOTensor A) X) =
       MPOTensor.physClose2 (localBoundaryMPOTensor A) X := by
   rw [pepsBoundaryRefinement_apply,
-    ← conj_physClose2_localBoundaryMPOTensor_eq_kronecker
-      A U V B h.unitary h.isometry h.blocking X]
+    ← conj_physClose2_localBoundaryMPOTensor_eq_kronecker h.toIsPEPSHorizontalBlocking X]
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc Uᴴ U, h.unitary, Matrix.one_mul, Matrix.mul_one]
 
@@ -759,9 +763,6 @@ Source: arXiv:1606.00608, Section 4.2, lines 716--729 (`FigureDavid0`,
 `FigureDavid1`, `FigureDavid2`) and
 `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
 theorem localBoundaryMPOTensor_isRFPViaTS
-    {A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ}
-    {U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ}
-    {V : Matrix (Fin d × Fin d) (Fin d) ℂ} {B : Matrix (Fin Dv) (Fin Dv) ℂ}
     (h : IsPEPSBoundaryRFP A U V B) :
     MPOTensor.IsRFPViaTS (localBoundaryMPOTensor A) :=
   ⟨pepsBoundaryCoarseGraining U, pepsBoundaryRefinement U B,
@@ -789,22 +790,15 @@ boundary physical-trace transfer to equal `tr(B B†)` times itself.
 
 Source: `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
 theorem physTraceTransfer_sq_localBoundaryMPOTensor_eq_smul
-    (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
-    (U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ)
-    (V : Matrix (Fin d × Fin d) (Fin d) ℂ) (B : Matrix (Fin Dv) (Fin Dv) ℂ)
-    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1)
-    (hblock : ∀ (l r : Fin Dh) (u₁ u₂ b₁ b₂ : Fin Dv) (s₁ s₂ : Fin d),
-      ∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m,
-          U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂) =
-        (∑ s, V (s₁, s₂) s * A l r u₁ b₁ s) * B u₂ b₂) :
+    (h : IsPEPSHorizontalBlocking A U V B) :
     MPOTensor.physTraceTransfer (localBoundaryMPOTensor A) *
         MPOTensor.physTraceTransfer (localBoundaryMPOTensor A) =
       (B * Bᴴ).trace • MPOTensor.physTraceTransfer (localBoundaryMPOTensor A) := by
   apply Matrix.ext_iff_trace_mul_right.mpr
   intro X
   have htr := congrArg Matrix.trace
-    (conj_physClose2_localBoundaryMPOTensor_eq_kronecker A U V B hU hV hblock X)
-  rw [Matrix.trace_mul_cycle, hU, Matrix.one_mul, Matrix.trace_kronecker,
+    (conj_physClose2_localBoundaryMPOTensor_eq_kronecker h X)
+  rw [Matrix.trace_mul_cycle, h.unitary, Matrix.one_mul, Matrix.trace_kronecker,
     MPOTensor.trace_physClose2_eq, MPOTensor.trace_physClose1_eq] at htr
   rw [htr, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, mul_comm]
 
@@ -815,18 +809,11 @@ physical-trace transfer, then `(B * Bᴴ).trace = 1`.
 
 Source: `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
 theorem trace_insert_eq_one_of_isRFPViaTS
-    (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
-    (U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ)
-    (V : Matrix (Fin d × Fin d) (Fin d) ℂ) (B : Matrix (Fin Dv) (Fin Dv) ℂ)
-    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1)
-    (hblock : ∀ (l r : Fin Dh) (u₁ u₂ b₁ b₂ : Fin Dv) (s₁ s₂ : Fin d),
-      ∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m,
-          U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂) =
-        (∑ s, V (s₁, s₂) s * A l r u₁ b₁ s) * B u₂ b₂)
+    (h : IsPEPSHorizontalBlocking A U V B)
     (hRFP : MPOTensor.IsRFPViaTS (localBoundaryMPOTensor A))
     (h0 : MPOTensor.physTraceTransfer (localBoundaryMPOTensor A) ≠ 0) :
     (B * Bᴴ).trace = 1 := by
-  have h1 := physTraceTransfer_sq_localBoundaryMPOTensor_eq_smul A U V B hU hV hblock
+  have h1 := physTraceTransfer_sq_localBoundaryMPOTensor_eq_smul h
   have h2 := MPOTensor.physTraceTransfer_sq_of_isRFPViaTS (localBoundaryMPOTensor A) hRFP
   have hsub :
       ((B * Bᴴ).trace - 1) • MPOTensor.physTraceTransfer (localBoundaryMPOTensor A) = 0 := by
@@ -840,14 +827,7 @@ representative with `tr(B' (B')†) = 1`.
 
 Source: `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
 theorem isPEPSBoundaryRFP_rescaled_of_blocking
-    (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
-    (U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ)
-    (V : Matrix (Fin d × Fin d) (Fin d) ℂ) (B : Matrix (Fin Dv) (Fin Dv) ℂ)
-    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1)
-    (hblock : ∀ (l r : Fin Dh) (u₁ u₂ b₁ b₂ : Fin Dv) (s₁ s₂ : Fin d),
-      ∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m,
-          U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂) =
-        (∑ s, V (s₁, s₂) s * A l r u₁ b₁ s) * B u₂ b₂)
+    (h : IsPEPSHorizontalBlocking A U V B)
     (hB : B ≠ 0) :
     let c : ℝ := (Real.sqrt ((B * Bᴴ).trace.re))⁻¹
     IsPEPSBoundaryRFP (fun l r u b s ↦ (c : ℂ) * A l r u b s) U V ((c : ℂ) • B) := by
@@ -865,7 +845,8 @@ theorem isPEPSBoundaryRFP_rescaled_of_blocking
         ⟨b₀, Finset.mem_univ _, Complex.normSq_pos.mpr hne⟩⟩
   have hc_sq : c * c * (B * Bᴴ).trace.re = 1 := by
     dsimp [c]; rw [← mul_inv, Real.mul_self_sqrt hpos.le, inv_mul_cancel₀ (ne_of_gt hpos)]
-  refine ⟨hU, hV, ?_, ?_⟩
+  refine ⟨⟨h.unitary, h.isometry, ?_⟩, ?_⟩
+  rotate_left
   · rw [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, Matrix.smul_mul,
       Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul, smul_eq_mul, smul_eq_mul, htr, ← hre]
     have hcast : (c : ℂ) * ((c : ℂ) * ((B * Bᴴ).trace.re : ℂ)) =
@@ -884,7 +865,7 @@ theorem isPEPSBoundaryRFP_rescaled_of_blocking
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ by ring
-    rw [hlhs, hblock l r u₁ u₂ b₁ b₂ s₁ s₂]
+    rw [hlhs, h.blocking l r u₁ u₂ b₁ b₂ s₁ s₂]
     simp only [Matrix.smul_apply, smul_eq_mul]
     calc
       (c : ℂ) * (c : ℂ) * ((∑ s, V (s₁, s₂) s * A l r u₁ b₁ s) * B u₂ b₂)
@@ -898,20 +879,15 @@ satisfying `MPOTensor.IsRFPViaTS`.
 
 Source: `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
 theorem localBoundaryMPOTensor_rescaled_isRFPViaTS_of_blocking
-    (A : Fin Dh → Fin Dh → Fin Dv → Fin Dv → Fin d → ℂ)
-    (U : Matrix (Fin Dv × Fin Dv) (Fin Dv × Fin Dv) ℂ)
-    (V : Matrix (Fin d × Fin d) (Fin d) ℂ) (B : Matrix (Fin Dv) (Fin Dv) ℂ)
-    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1)
-    (hblock : ∀ (l r : Fin Dh) (u₁ u₂ b₁ b₂ : Fin Dv) (s₁ s₂ : Fin d),
-      ∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m,
-          U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂) =
-        (∑ s, V (s₁, s₂) s * A l r u₁ b₁ s) * B u₂ b₂)
+    (h : IsPEPSHorizontalBlocking A U V B)
     (hB : B ≠ 0) :
     let c : ℝ := (Real.sqrt ((B * Bᴴ).trace.re))⁻¹
     MPOTensor.IsRFPViaTS
       (localBoundaryMPOTensor (fun l r u b s ↦ (c : ℂ) * A l r u b s)) :=
   localBoundaryMPOTensor_isRFPViaTS
-    (isPEPSBoundaryRFP_rescaled_of_blocking A U V B hU hV hblock hB)
+    (isPEPSBoundaryRFP_rescaled_of_blocking h hB)
+
+end Blocking
 
 /-! ### Counterexample: horizontal blocking alone does not force a row-transfer fixed point -/
 
@@ -944,7 +920,7 @@ theorem exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
     simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, B, hr0]
     norm_num
   have hRFP : IsPEPSBoundaryRFP A U V B := by
-    refine ⟨by simp [U], ?_, hBtr, ?_⟩
+    refine ⟨⟨by simp [U], ?_, ?_⟩, hBtr⟩
     · ext i j; fin_cases i; fin_cases j
       rw [Matrix.mul_apply, Matrix.one_apply_eq]
       simp [V, Matrix.conjTranspose_apply]

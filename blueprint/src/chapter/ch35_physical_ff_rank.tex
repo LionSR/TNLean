@@ -186,6 +186,11 @@
 \begin{proof}
     \leanok
     \uses{lem:physical_ff_rank_counterexample_spectrum, thm:physical_ff_regional_corrected_rank}
+    Expanding the projection $I-h_3$ on the bond at the cut in four products of
+    single-site matrices writes $\widetilde H_J$ as a sum of seven tensor products.
+    The rank is seven because the seven left factors, and likewise the seven right
+    factors, are linearly independent.
+
     The upper bound $\operatorname{OSR}(\widetilde H_J)\le 2^2+3=7$ is
     Lemma~\ref{thm:physical_ff_regional_corrected_rank}. For the lower
     bound, split the eight-qubit configuration space across the cut
@@ -228,10 +233,7 @@
     $(2,2)$, $(4,4)$, $(1,1)$ forces every coefficient to vanish. Since
     all seven scalar coefficients in the decomposition are nonzero, both
     the scaled left family and the right family are linearly independent
-    over $\mathbb{C}$. Extending each coordinate functional of the left
-    basis to the left matrix algebra places every right factor in the
-    image of the operator-Schmidt map, so
-    $\operatorname{OSR}(\widetilde H_J)\ge 7$. Combining exact rank seven
-    with Lemma~\ref{lem:physical_ff_rank_counterexample_spectrum} gives
-    the existential refutation.
+    over $\mathbb{C}$. Hence $\operatorname{OSR}(\widetilde H_J)=7$. The spectral
+    properties of the example are
+    Lemma~\ref{lem:physical_ff_rank_counterexample_spectrum}.
 \end{proof}

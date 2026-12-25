@@ -34,8 +34,9 @@ The stripe statement uses the two coordinate-zero stripes. The parent terms
 are the existing positive interactions whose kernels equal the actual
 plaquette ranges. The isometric conclusions use local G-isometry; the rank
 and zero-order Rényi entropy conclusion only uses local G-injectivity.
-No smaller-period or arbitrary semi-regular extension is claimed. See
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+The statements for all periods at least two, on the torus with labelled bonds,
+are `IsGIsometric.exists_torusGroundState_common_density` and the theorems that
+follow it. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807v3, Theorem 5.7,
 Theorem 6.7, Corollary 6.8, Theorem 6.9, and Corollary 6.10;

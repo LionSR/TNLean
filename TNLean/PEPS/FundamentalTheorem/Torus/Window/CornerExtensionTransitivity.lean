@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import QICLean.Algebra.Combinatorics.FinSum
 
 /-!

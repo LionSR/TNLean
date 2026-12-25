@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.VirtualOperationFamily
 public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndOperation
 
@@ -52,16 +51,6 @@ section RegionPhysicalOperation
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
-
-/-- Separate one boundary bond coordinate from the remaining boundary coordinates. -/
-noncomputable def regionBoundaryConfigSplitAt
-    (A : Tensor G d) (R : Finset V)
-    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
-    RegionBoundaryConfig (G := G) A R ≃
-      Fin (A.bondDim f.val) ×
-        ((g : {g : {g : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R g} // g ≠ f}) →
-          Fin (A.bondDim g.val.val)) :=
-  Equiv.piSplitAt f (fun g ↦ Fin (A.bondDim g.val))
 
 omit [Fintype V] in
 private theorem sameAwayFromBond_iff_splitAt_snd_eq
@@ -395,24 +384,22 @@ theorem existsUnique_crossTensorVirtualOperation_of_staircasePhysicalOp_sameStat
     let s : TorusVertex width height := ((a : ZMod width), (b : ZMod height))
     let Wleft := horizontalStaircaseLeftWindow s L K
     let Wright := horizontalStaircaseRightWindow s L K
-    let Eleft := horizontalStaircaseLeftWindowBoundaryConfigEquiv B
-      (by omega) (by omega) ha0 haw hbh
-    let Eright := horizontalStaircaseRightWindowBoundaryConfigEquiv B
-      (by omega) (by omega) ha0 haw hbh
+    let h := isSingleBondPair_horizontalStaircaseEndWindows
+      (width := width) (height := height) (L := L) (K := K) (by omega) (by omega) ha0 haw hbh
     ∃! Y : Matrix
         (Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)))
         (Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K))) ℂ,
-      (∀ etaLeft : HorizontalStaircaseLeftExternalBoundaryConfig B (L := L) (K := K) s,
+      (∀ etaLeft : AwayBoundaryConfig B Wleft h.bond,
         IsO1VirtualOperation
           (fun k : Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)) ↦
             regionBlockedWeight (G := torusGraph width height) B Wleft
-              (Eleft.symm (k, etaLeft)))
+              ((regionBoundaryConfigSplitAt B Wleft h.bond).symm (k, etaLeft)))
           (staircaseO1PhysicalOp A hA (by omega) (by omega) haw (by omega) X) Y) ∧
-      ∀ etaRight : HorizontalStaircaseRightExternalBoundaryConfig B (L := L) (K := K) s,
+      ∀ etaRight : AwayBoundaryConfig B Wright h.symm.bond,
         IsO3TransposeVirtualOperation
           (fun k : Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)) ↦
             regionBlockedWeight (G := torusGraph width height) B Wright
-              (Eright.symm (k, etaRight)))
+              ((regionBoundaryConfigSplitAt B Wright h.symm.bond).symm (k, etaRight)))
           (staircaseO3PhysicalOp A hA (by omega) (by omega) haw (by omega) X) Y := by
   classical
   dsimp only
@@ -565,23 +552,21 @@ theorem staircaseCrossTensorVirtualOperation_spec
     let s : TorusVertex width height := ((a : ZMod width), (b : ZMod height))
     let Wleft := horizontalStaircaseLeftWindow s L K
     let Wright := horizontalStaircaseRightWindow s L K
-    let Eleft := horizontalStaircaseLeftWindowBoundaryConfigEquiv B
-      (by omega) (by omega) ha0 haw hbh
-    let Eright := horizontalStaircaseRightWindowBoundaryConfigEquiv B
-      (by omega) (by omega) ha0 haw hbh
-    (∀ etaLeft : HorizontalStaircaseLeftExternalBoundaryConfig B (L := L) (K := K) s,
+    let h := isSingleBondPair_horizontalStaircaseEndWindows
+      (width := width) (height := height) (L := L) (K := K) (by omega) (by omega) ha0 haw hbh
+    (∀ etaLeft : AwayBoundaryConfig B Wleft h.bond,
         IsO1VirtualOperation
           (fun k : Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)) ↦
             regionBlockedWeight (G := torusGraph width height) B Wleft
-              (Eleft.symm (k, etaLeft)))
+              ((regionBoundaryConfigSplitAt B Wleft h.bond).symm (k, etaLeft)))
           (staircaseO1PhysicalOp A hA (by omega) (by omega) haw (by omega) X)
           (staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB hposA hposB
             hL hK ha0 haw hbh hxw hyh X)) ∧
-      ∀ etaRight : HorizontalStaircaseRightExternalBoundaryConfig B (L := L) (K := K) s,
+      ∀ etaRight : AwayBoundaryConfig B Wright h.symm.bond,
         IsO3TransposeVirtualOperation
           (fun k : Fin (B.bondDim (horizontalStaircaseReferenceEdge s L K)) ↦
             regionBlockedWeight (G := torusGraph width height) B Wright
-              (Eright.symm (k, etaRight)))
+              ((regionBoundaryConfigSplitAt B Wright h.symm.bond).symm (k, etaRight)))
           (staircaseO3PhysicalOp A hA (by omega) (by omega) haw (by omega) X)
           (staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB hposA hposB
             hL hK ha0 haw hbh hxw hyh X) := by

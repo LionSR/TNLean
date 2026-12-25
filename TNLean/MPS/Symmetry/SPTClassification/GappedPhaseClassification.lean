@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GappedPath.DifferentiablePath
+public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
+public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ProductStatePreparation
-public import QICLean.Algebra.Cohomology.CocycleCohomology
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
-import TNLean.MPS.Symmetry.SPTClassification.DifferentiableCommonPhysicalPath
 import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import TNLean.MPS.Tensor.Physical.Blocking
@@ -21,26 +20,20 @@ import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
 
 Two normal matrix product tensors with on-site symmetries are in the same symmetric gapped phase if,
 after blocking to injective tensors and in a common physical space, their parent interactions are
-joined by a continuously differentiable path of symmetric two-site interactions whose Hamiltonians
-on the rings of `N ≥ 2` sites have a gap bounded below uniformly in the parameter and in `N`.
-Nothing is asked of the ground states between the two ends of the path.
+joined by a continuous path of symmetric two-site interactions whose Hamiltonians on the rings of `N
+≥ 2` sites have a gap bounded below uniformly in the parameter and in `N`. Nothing is asked of the
+ground states between the two ends of the path.
 
 The main theorem is that the phases are classified by `H²(G, ℂˣ)`: two tensors are in the same
 phase if and only if the factor systems of their virtual representations have the same class.
 
-* If the classes agree, the path of arXiv:1010.3732, Section II.F.2, consists of finitely many
-  differentiable pieces, which can be joined to a differentiable path.
-* If there is a path, its spectral flow is a quasi-local unitary that carries the first ground state
-  to the second and factorizes at the ends of an arc into symmetric factors, so the class is the
-  same at the two ends.
+* If the classes agree, the path of arXiv:1010.3732, Section II.F.2, joins the parent interactions.
+* If there is a path, the edge operators of its ground states on long rings have factor systems that
+  differ by coboundaries, so the class is the same at the two ends.
 
 The theorems of `TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase` classify the paths
-that are only continuous, but whose ground states are injective matrix product states of bounded
-bond dimension at every parameter.
-
-**Scope restriction (differentiable path):** arXiv:1010.3732, Section II.C.1, lines 413--426, asks
-only that the path of interactions be continuous; see
-`docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+whose ground states are injective matrix product states of bounded bond dimension at every
+parameter.
 
 ## Main results
 
@@ -68,21 +61,20 @@ variable {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
 /-- **The same symmetric gapped phase.** After blocking a common number of sites to injective
 tensors, and in a common physical space containing the two on-site representations, up to
 characters, as orthogonal subrepresentations, the parent interactions of the two tensors are joined
-by a continuously differentiable path of symmetric interactions with a uniform gap on the rings of
-at least two sites. arXiv:1010.3732, Section II.A, lines 326--355, for the blocking to the standard
-form, and Section II.C, lines 407--466, with a differentiable path. There is no condition on the
-ground states along the path. -/
+by a continuous path of symmetric interactions with a uniform gap on the rings of at least two
+sites. arXiv:1010.3732, Section II.A, lines 326--355, for the blocking to the standard form, and
+Section II.C, lines 407--466. There is no condition on the ground states along the path. -/
 def IsSameSymmetricGappedPhase (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
     (U₀ : G →* unitaryGroup (Fin d₀) ℂ) (U₁ : G →* unitaryGroup (Fin d₁) ℂ) : Prop :=
   RelatedInCommonPhysicalSpace (fun _ U B₀ B₁ ↦ Kraus.IsInjective B₀ ∧ Kraus.IsInjective B₁ ∧
-    JoinedByDifferentiableGappedPath U (LinearMap.toMatrix' (parentInteraction B₀ 2))
-      (LinearMap.toMatrix' (parentInteraction B₁ 2))) A₀ A₁ U₀ U₁
+    Nonempty (SymmetricGappedInteractionPath U (LinearMap.toMatrix' (parentInteraction B₀ 2))
+      (LinearMap.toMatrix' (parentInteraction B₁ 2)))) A₀ A₁ U₀ U₁
 
 /-- The relation is symmetric. -/
 theorem IsSameSymmetricGappedPhase.symm {A₀ : MPSTensor d₀ D₀} {A₁ : MPSTensor d₁ D₁}
     {U₀ : G →* unitaryGroup (Fin d₀) ℂ} {U₁ : G →* unitaryGroup (Fin d₁) ℂ}
     (h : IsSameSymmetricGappedPhase A₀ A₁ U₀ U₁) : IsSameSymmetricGappedPhase A₁ A₀ U₁ U₀ :=
-  h.flip.mono fun _ _ _ _ ⟨h₀, h₁, h⟩ ↦ ⟨h₁, h₀, h.symm⟩
+  h.flip.mono fun _ _ _ _ ⟨h₀, h₁, ⟨P⟩⟩ ↦ ⟨h₁, h₀, ⟨P.reverse⟩⟩
 
 variable [NeZero D₀] [NeZero D₁]
 
@@ -112,8 +104,7 @@ private theorem isSameSymmetricGappedPhase_of_isInjective_cohomologous {ω₀ ω
     (fun ρ₀ ρ₁ h₀ h₁ B₀ hB₀ B₁ hB₁ hCov₀ hCov₁ ↦
       ⟨isInjective_kraus_isometry _ _ (commonPhysicalEmbeddingLeft_isometry d₁ D₁ hB₀) hB₀,
         isInjective_kraus_isometry _ _ (commonPhysicalEmbeddingRight_isometry d₀ D₀ hB₁) hB₁,
-        joinedByDifferentiableGappedPath_of_unitary_common_factor ρ₀ ρ₁ h₀ h₁ U₀ U₁ B₀ hB₀ B₁ hB₁
-          hCov₀ hCov₁⟩)
+        ⟨commonPhysicalInjectiveGappedPath ρ₀ ρ₁ h₀ h₁ U₀ U₁ B₀ hB₀ B₁ hB₁ hCov₀ hCov₁⟩⟩)
     ρ₀ ρ₁ A₀ hA₀ A₁ hA₁ hρ₀ hρ₁ hCoh
 
 /-- **Normal tensors with cohomologous virtual representations are in the same symmetric gapped
@@ -164,8 +155,8 @@ theorem IsSameSymmetricGappedPhase.cohomologousTo {A₀ : MPSTensor d₀ D₀} {
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos D₁))) =
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀))) := by
-  obtain ⟨k, -, m, U, χ₀, χ₁, -, -, E₀, E₁, -, -, -, hCov₀, hCov₁, hB₀, hB₁, P, hP⟩ := h
-  exact (P.cohomologousTo hP
+  obtain ⟨k, -, m, U, χ₀, χ₁, -, -, E₀, E₁, -, -, -, hCov₀, hCov₁, hB₀, hB₁, ⟨P⟩⟩ := h
+  exact (P.cohomologousTo
     (isUniqueGroundLine_parent_of_isInjective hB₀).isEventuallyUniqueGroundLine
     (isUniqueGroundLine_parent_of_isInjective hB₁).isEventuallyUniqueGroundLine
     hB₀.isNormal hB₁.isNormal (NeZero.pos D₀) (NeZero.pos D₁) ρ₀ ρ₁
@@ -176,8 +167,7 @@ theorem IsSameSymmetricGappedPhase.cohomologousTo {A₀ : MPSTensor d₀ D₀} {
 on-site symmetries act on the normal tensors `A₀` and `A₁`, up to characters `χ₀` and `χ₁` of
 modulus one, through the projective representations `ρ₀` and `ρ₁` on the bond spaces. The tensors
 are in the same symmetric gapped phase if and only if the factor systems of `ρ₀` and `ρ₁` have the
-same class. arXiv:1010.3732, Section II.F.2 and Appendix B, lines 2596--2632, for differentiable
-paths. -/
+same class. arXiv:1010.3732, Section II.F.2 and Appendix B, lines 2596--2632. -/
 theorem isSameSymmetricGappedPhase_iff_cohomologous {A₀ : MPSTensor d₀ D₀} {A₁ : MPSTensor d₁ D₁}
     {U₀ : G →* unitaryGroup (Fin d₀) ℂ} {U₁ : G →* unitaryGroup (Fin d₁) ℂ}
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁) {ω₀ ω₁ : ScalarCocycle G}
