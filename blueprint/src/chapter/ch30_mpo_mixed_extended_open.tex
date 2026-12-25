@@ -26,12 +26,14 @@
     For $N\geq1$, put
     \begin{tnmath}
         \begin{align*}
-            B_W^{i_1\cdots i_N} & =A^{i_1}WA^{i_2}W\cdots WA^{i_N}= \tn{ A : up=i_1 & W & A : up=i_2 & W & \cdots & W & A : up=i_N }, \\
-            \Gamma'_{W,N}(X)_{i_1\cdots i_N} & =\tr(B_W^{i_1\cdots i_N}X)= \tn[trace]{ A : up=i_1 & W & A : up=i_2 & W & \cdots & W & A : up=i_N & X },
+            B_W^{i_1\cdots i_N} & = \tn{ 
+A : up=i_1 & W & A : up=i_2 & W & \cdots & W & A : up=i_N }, \\
+            \Gamma'_{W,N}(X)_{i_1\cdots i_N} & = \tn[trace]{ 
+A : up=i_1 & W & A : up=i_2 & W & \cdots & W & A : up=i_N & X },
         \end{align*}
     \end{tnmath}
     and $\mathcal S'_{W,N}=\operatorname{range}\Gamma'_{W,N}$.
-    The empty product is $I$. For $N=2$, this agrees with
+    The empty product is $I$. For $N=2$ this is
     (\ref{eq:mpo_inserted_boundary}).
 \end{definition}
 
@@ -57,23 +59,20 @@
     boundary maps and orthogonal support projections.
     In particular, if both endpoint tensors are injective and $D_0,D_1>0$,
     the boundary maps of the mixed tensor with insertion $W(\gamma)$ are
-    injective and continuous for every real $\gamma$, including
-    $\gamma=0,1$.
+    injective and continuous for every real $\gamma$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:one_block_injective_of_injective,lem:block_injective_two_sided_word_span,thm:mpo_mixed_interior,thm:spt_normalized_bond_interpolation,lem:uncle_local_projector_continuity}
-    The one-letter assertion is injectivity of $A$. If the length-$N$
+    At $N=1$ this is injectivity of $A$. If the length-$N$
     extended products span all matrices, then their products on the left
-    by $A^iW$ span all $RWS$. A nonzero entry $W_{ab}$ yields every
+    by $A^iW$ span all $RWS$, and a nonzero entry $W_{ab}$ yields every
     matrix unit through
     $|i\rangle\langle a|W|b\rangle\langle j|=W_{ab}|i\rangle\langle j|$.
-    Induction proves the span assertion even if $W$ is singular or nilpotent.
-    The nondegenerate trace pairing proves injectivity and the dimension.
-    Entries of the boundary map are continuous finite products; its
+    The nondegenerate trace pairing gives injectivity and the dimension.
+    The boundary map is a polynomial in the entries, and the
     inverse-Gram formula gives continuity of its orthogonal range projector.
-    For the mixed family, the mixed-letter span and nonvanishing of
-    $W(\gamma)$ give the required hypotheses.
+    For the mixed family the letters span and $W(\gamma)\neq0$.
 \end{proof}
 
 \begin{lemma}[Exact intersection of extended supports]
@@ -121,8 +120,7 @@
     \begin{tnmath}
         \[ \tn{ Y_i } = \sum_j\, \tn{ R_j & W & A : up=j & Y_i } = \sum_j\, \tn{ R_j & Z_j & A : up=i & W } = \tn{ X & A : up=i & W }. \]
     \end{tnmath}
-    The first-site recursion reconstructs the vector as
-    $\Gamma'_{W,L+1}(X)$. No inverse of $W$ is used.
+    So the vector is $\Gamma'_{W,L+1}(X)$.
 \end{proof}
 
 \begin{lemma}[The extended open-chain kernel]
@@ -154,14 +152,10 @@
 \begin{proof}
     \leanok
     \uses{thm:mpo_mixed_extended_intersection,thm:mpo_mixed_extended_boundary_rank}
-    Each summand is positive, so zero total energy is equivalent to
-    membership in every local kernel. In coordinates, extending a local
-    interaction by the identity means applying it to every exterior
-    configuration fiber. Thus the kernel conditions are exactly that all
-    two-site contiguous restrictions lie in $\mathcal S'_{W,2}$.
-    Iterating the previous intersection theorem gives $\mathcal S'_{W,N}$.
-    Conversely, the first-site and last-site recursions show that every
-    contiguous restriction of an extended boundary vector belongs to its
-    corresponding extended support. The rank and continuity statements
-    follow from the boundary-map theorem.
+    Each summand is positive, so a vector is in the kernel exactly if all its
+    two-site contiguous restrictions lie in $\mathcal S'_{W,2}$. By
+    Lemma~\ref{thm:mpo_mixed_extended_intersection}, iterated, it then lies in
+    $\mathcal S'_{W,N}$. Conversely, fixing the first or the last letter of an
+    extended boundary vector gives one again. Rank and continuity are
+    Lemma~\ref{thm:mpo_mixed_extended_boundary_rank}.
 \end{proof}
