@@ -49,10 +49,20 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
               entries of $S_{\pi(j)}$ with
               $Z_j\left(\xi_jR_j\right)=T_jS_{\pi(j)}T_j^\dagger$.
     \end{enumerate}
+    \begin{tnmath}
+        \[ \tn{ A_j } = \xi_j\,\tn{ Y_j & B_{\pi(j)} & Y_j^{-1} } \qquad\qquad
+            Z_j\left(\xi_jR_j\right)=T_jS_{\pi(j)}T_j^\dagger \]
+    \end{tnmath}
     Setting $Z=\bigoplus_j Z_j\otimes\Id_{D_j}$ one has
     $Z^{\operatorname{lcm}_jm_j}=\Id$, $[A^i,Z]=0$ for every $i$,
     $\mc{V}(A)=\mc{V}(ZA)$, and there is an invertible matrix $Y$ with
-    $ZA^i=YB^iY^{-1}$ for all $i$.
+    $ZA^i=YB^iY^{-1}$ for all $i$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ Z & A } = \tn{ A & Z } = \tn{ Y & B & Y^{-1} } \\
+            \tn[trace]{ Z & A & Z & A & \cdots & Z & A } = \tn[trace]{ A & A & \cdots & A }
+        \end{gather*}
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -137,10 +147,9 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     For a scalar $\zeta$, two tensors $A$ and $B$ are \emph{similar carrying
         $\zeta$} if they have the same bond dimension and there is an invertible
     matrix $Y$ with
-    \begin{align}
-        A^i=\zeta\,YB^iY^{-1}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A } = \zeta\,\tn{ Y & B & Y^{-1} } \]
+    \end{tnmath}
     for every physical index $i$. This is the repeated-block relation of
     \cite[def.~\emph{repeated}, lines~276--284]{DeLasCuevas2017Irreducible}
     with the scalar named instead of quantified away, so that one statement can
@@ -279,10 +288,9 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     For a scalar $\zeta$, two tensors $A$ and $B$ are \emph{unitarily similar
         carrying $\zeta$} if they have the same bond dimension $D$ and there is
     a unitary matrix $U\in\MN{D}$ with
-    \begin{align}
-        A^i & =\zeta\,UB^iU^\dagger
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A } = \zeta\,\tn{ U & B & U^\dagger } \]
+    \end{tnmath}
     for every physical index~$i$
     (\cite[lines~332 and~625]{DeLasCuevas2017Irreducible}).
 \end{definition}
@@ -405,6 +413,9 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
         \E_A(\rho)=\rho.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( } \qquad\qquad \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Positive bond dimension of an irreducible form~II block]

@@ -127,10 +127,9 @@
     \uses{def:spectral_periodic_tensor,def:periodic_tensor}
     Let $A$ be spectrally $m$-periodic.  There is a positive definite matrix
     $\sigma$ such that
-    \begin{align}
-        B^i & =\sigma^{1/2}A^i\sigma^{-1/2}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ \sigma^{\frac12} & A & \sigma^{-\frac12} } \]
+    \end{tnmath}
     is a left-canonical $m$-periodic tensor.  The similarity is pure, so it
     leaves every matrix-product vector unchanged and introduces no scalar
     weight into the normalization.
@@ -282,8 +281,11 @@ follows.
 
 \begin{proof}\leanok
     \uses{lem:unitary_kraus_mixing}
-    This is the unitary freedom of Kraus representations from
-    \cite[Theorem~2.1(4)]{Wolf2012Quantum}.
+    The two factors on the physical leg meet, which is the unitary freedom of Kraus representations
+    from \cite[Theorem~2.1(4)]{Wolf2012Quantum}:
+    \begin{tnmath}
+        \[ \tn{ A_u \\ \bar A_u } = \tn{ A \\ u \\ \bar u \\ \bar A } = \tn{ A \\ \bar A } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Left-canonical preserved by physical rotation]%

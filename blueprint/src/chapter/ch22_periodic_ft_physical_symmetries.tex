@@ -10,9 +10,9 @@
     at every positive length, then there are complex numbers $c_j$ with
     $c_j^{m_j}=1$ and a matrix $W$ with $WW^\dagger=\Id$ and
     $W^\dagger W=\Id$ such that, for every $i$,
-    \begin{align}
-        \bigoplus_jc_j\mu_jA_j^i & =W\Bigl(\bigoplus_k\nu_kB_k^i\Bigr)W^\dagger. \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \bigoplus_jc_j\mu_jA_j : gray } = \tn{ W & \bigoplus_k\nu_kB_k : blue & W^\dagger } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -43,12 +43,16 @@
     Let $A^i=\bigoplus_j\mu_jA_j^i$ with nonzero weights $\mu_j$, where every
     $A_j$ is irreducible with spectral radius one and has a trace-preserving
     transfer map. Let $u$ be a unitary $d\times d$ matrix with
-    $u^{\otimes N}\ket{V_N(A)}=\ket{V_N(A)}$ for every $N>0$. Then there are a
+    $u^{\otimes N}\ket{V_N(A)}=\ket{V_N(A)}$ for every $N>0$,
+    \begin{tnmath}
+        \[ \tn[trace]{ u & u & \cdots & u \\ A & A & \cdots & A } = \tn[trace]{ A & A & \cdots & A } \]
+    \end{tnmath}
+    Then there are a
     diagonal unitary $Z$ with $[A^i,Z]=0$ for all $i$ and
     $\mc V(A)=\mc V(ZA)$, and a unitary $U$, such that for every $i'$
-    \begin{align}
-        \sum_iu^{i',i}A^i & =ZUA^{i'}U^\dagger. \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \tn{ Z & U & A & U^\dagger } \]
+    \end{tnmath}
     Here $Z=\bigoplus_jz_j\Id$ with $z_j^{m_j}=1$, where $m_j$ is the
     period of $A_j$; this establishes the symmetry corollary of
     \cite[lines~834--845]{DeLasCuevas2017Irreducible} without requiring the

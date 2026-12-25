@@ -10,9 +10,15 @@
               for all physical indices~$i$, and
         \item $Z^m=\Id_D$.
     \end{enumerate}
+    \begin{tnmath}
+        \[ \tn{ Z & A } = \tn{ A & Z } \qquad\qquad \tn{ Z & Z & \cdots & Z } = \tn{ - } \]
+    \end{tnmath}
     Two tensors $A,B$ are \emph{$Z$-gauge equivalent} if there exists
     an invertible $Y$ and a $Z$-gauge transformation $Z$ for $A$ such that
-    $ZA^i=YB^iY^{-1}$ for all~$i$.
+    $ZA^i=YB^iY^{-1}$ for all~$i$:
+    \begin{tnmath}
+        \[ \tn{ Z & A } = \tn{ Y & B & Y^{-1} } \]
+    \end{tnmath}
     Theorem~\ref{thm:periodic_ft} refines this global relation to block-multiplicity diagonal gauges $Z_j$.
 \end{definition}
 
@@ -36,10 +42,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In the $\Z_m$-gauge relation $ZA^i=YB^iY^{-1}$ with $Z^m=\Id$ and
-    $[A^i,Z]=0$, commuting one factor of $Z$ past each physical letter of a
-    length-$m$ blocked word collects the prefactor $Z^m=\Id$, leaving the
-    entire blocked word conjugated by the ordinary gauge $Y$.
+    In a product of $m$ letters the gauges $Y$ cancel, and the $m$ factors $Z$ meet and give $Z^m=\Id$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ Y & B & B & \cdots & B & Y^{-1} }
+             & = \tn{ Z & A & Z & A & \cdots & Z & A } \\
+             & = \tn{ Z^m & A & A & \cdots & A } = \tn{ A & A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Blocking a $\Z_m$-gauge preserves the MPV family]
