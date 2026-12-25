@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
+import QICLean.Algebra.Matrix.MatrixAux
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
@@ -60,12 +61,6 @@ private theorem blkEqv_symm_apply {d M g : ℕ} (s : Cfg d (M * g)) (k : Fin M) 
 theorem groupCfgEquiv_symm_apply {d g n M : ℕ} (e : Fin n ≃ Cfg d g) (s : Cfg d (M * g))
     (k : Fin M) : (groupCfgEquiv e M).symm s k = e.symm (fun r ↦ s (finProdFinEquiv (k, r))) := by
   change e.symm ((blkEqv d M g).symm s k) = _; congr 1
-
-private theorem reindex_mulVec_comp {α β : Type*} [Fintype α] [Fintype β]
-    (e : α ≃ β) (U : Matrix α α ℂ) (v : α → ℂ) :
-    Matrix.reindex e e U *ᵥ (fun b ↦ v (e.symm b)) = fun b ↦ (U *ᵥ v) (e.symm b) := by
-  ext b; simp only [Matrix.mulVec, dotProduct, Matrix.reindex_apply, Matrix.submatrix_apply]
-  exact e.symm.sum_comp fun a ↦ U (e.symm b) a * v a
 
 private theorem reindex_groupCfgEquiv_eq {d g n M : ℕ} (e : Fin n ≃ Cfg d g)
     (U : Matrix (Cfg n M) (Cfg n M) ℂ) :
@@ -435,9 +430,9 @@ theorem exists_isOneRoundConversion_group_of_isInjectiveOn
       (Matrix.reindex (groupCfgEquiv e M) (groupCfgEquiv e M) U) by
     rw [reindex_groupCfgEquiv_eq]; exact hKu M (hU.relabelBasis fun _ ↦ e))
   rw [zero_add, show windowGHZState hN hr' (fun u ↦ α' ((groupCfgEquiv e r₁).symm u)) =
-      fun s ↦ windowGHZState hM hr α' ((groupCfgEquiv e M).symm s) from
+      windowGHZState hM hr α' ∘ (groupCfgEquiv e M).symm from
         funext (windowGHZState_groupCfgEquiv e he0 hM hr hN hr' α'),
-    reindex_mulVec_comp, mulVec_windowGHZState_of_registerCfg dig₀.injective hj α] at hconv
+    Matrix.reindex_mulVec, mulVec_windowGHZState_of_registerCfg dig₀.injective hj α] at hconv
   have hKT : Ku * (T + 1) ≤ Ku * ((CU + 1) * L) :=
     Nat.mul_le_mul_left Ku (by rw [Nat.add_mul, Nat.one_mul]; omega)
   exact ⟨CG * (L * g), Ku * (T + 1), (Nat.add_le_add_left hKT _).trans_eq (by ring), v, hconv⟩
