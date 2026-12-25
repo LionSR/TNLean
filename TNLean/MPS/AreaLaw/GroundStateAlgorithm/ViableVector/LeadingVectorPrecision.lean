@@ -237,9 +237,8 @@ theorem exists_rationalSpanViableMPSData_of_leadingCoordinates
       ‖⟪physicalRightApply W (gluingLeftCoordinates L q k m u), Γ⟫_ℂ‖ := by
     rw [physicalRightApply_gluingLeftCoordinates, norm_inner_symm]
     exact hoverlap
-  exact exists_rationalSpanViableMPSData_of_mulVec_atTarget S hS hΓ
-    (by norm_num : (0 : ℝ) < 1 / 8112) (by norm_num : (1 : ℝ) / 8112 < 1)
-    (density_and_rationalization_overlap_budget hL hΔ hε) Z hZ hZZ z hz W hW hu ha
+  exact exists_rationalSpanViableMPSData_of_mulVec_atTarget S hΓ Z hZ hZZ z hz W hW hu ha
+    (by norm_num) (by norm_num) (density_and_rationalization_overlap_budget hL hΔ hε) hS
 
 end TNLean.MPS.AreaLaw
 

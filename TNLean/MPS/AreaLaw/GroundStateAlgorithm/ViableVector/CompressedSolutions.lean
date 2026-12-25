@@ -228,7 +228,7 @@ theorem exists_rationalSpanColumnFamily_of_compressed_boundary_solution_with_sla
       HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ hZZ
       σ hσ hσtrace hσenergy hσboundary herr
   refine exists_rational_spanColumnFamily_of_mulVec_atTarget S hΩ
-    hξrat hξrat1 hbudget Z hZ hZZ z hz W hW ?_ ?_ <;>
+    Z hZ hZZ z hz W hW ?_ ?_ hξrat hξrat1 hbudget <;>
     rw [physicalRightApply_gluingLeftCoordinates, hZz]
   exacts [hvnorm, by rwa [norm_inner_symm]]
 
