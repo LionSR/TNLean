@@ -25,8 +25,6 @@ slowly than every positive power of `n`. The threshold beyond which
 
 noncomputable section
 
-open Filter Asymptotics
-
 namespace TNLean.PEPS.AreaLaw.Scan
 
 /-- The rounded splitting radius from `08-scanner.tex`, line 49. -/
@@ -68,25 +66,11 @@ theorem const_mul_roundedLogRadius_pow_le_rpow_of_threshold_le {C ε : ℝ} (hC 
     _ = max A 0 * (C + 1) ^ j * Real.log n ^ (2 * j) := by rw [mul_pow, ← pow_mul]; ring
     _ ≤ (n : ℝ) ^ ε := by simpa only [one_mul] using hlog
 
-/-- Every fixed multiple of the source radius is eventually below any positive
-power, as required for the cutoffs in `08-scanner.tex`. -/
-theorem eventually_const_mul_roundedLogRadius_le_rpow {C ε : ℝ}
-    (hC : 0 ≤ C) (hε : 0 < ε) (A : ℝ) :
-    ∀ᶠ n : ℕ in atTop, A * (roundedLogRadius C n : ℝ) ≤ (n : ℝ) ^ ε :=
-  eventually_atTop.2 ⟨roundedLogRadiusThreshold C ε A 1, fun _ hn => by
-    simpa only [pow_one] using const_mul_roundedLogRadius_pow_le_rpow_of_threshold_le hC hε A 1 hn⟩
-
 /-- A positive source constant makes the rounded splitting radius positive at every
 `n ≥ 2` (`08-scanner.tex`, line 49). -/
 theorem one_le_roundedLogRadius_of_two_le {C : ℝ} (hC : 0 < C) {n : ℕ} (hn : 2 ≤ n) :
     1 ≤ roundedLogRadius C n :=
   Nat.one_le_ceil_iff.mpr
     (mul_pos hC (sq_pos_of_pos (Real.log_pos (by exact_mod_cast hn))))
-
-/-- A positive source constant makes the rounded splitting radius positive for
-all sufficiently large system sizes (`08-scanner.tex`, line 49). -/
-theorem eventually_one_le_roundedLogRadius {C : ℝ} (hC : 0 < C) :
-    ∀ᶠ n : ℕ in atTop, 1 ≤ roundedLogRadius C n :=
-  eventually_atTop.2 ⟨2, fun _ => one_le_roundedLogRadius_of_two_le hC⟩
 
 end TNLean.PEPS.AreaLaw.Scan

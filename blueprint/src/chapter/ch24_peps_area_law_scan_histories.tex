@@ -1386,7 +1386,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Common logarithmic step coefficients]
     \label{thm:al_scan_transport_coefficients_log}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_transport_coefficients_log_bound}
+    \lean{TNLean.PEPS.AreaLaw.Scan.transport_coefficients_log_bound}
     \leanok
     \uses{def:al_scan_physical_dimension_cap}
     For $q\ge1$, $C_r\ge0$, and
@@ -1411,8 +1411,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \begin{lemma}[Radius smallness and physical dimension]
     \label{thm:al_scan_radius_dimension_smallness}
     \lean{TNLean.PEPS.AreaLaw.Scan.transportLogDimBound_le_radius_sq,
-        TNLean.PEPS.AreaLaw.Scan.mul_transportLogDimBound_le_of_radius_small,
-        TNLean.PEPS.AreaLaw.Scan.exists_pos_radius_smallness_threshold}
+        TNLean.PEPS.AreaLaw.Scan.mul_transportLogDimBound_le_of_radius_small}
     \leanok
     \uses{def:al_scan_physical_dimension_cap}
     For $q\ge1$ and $r\ge1$, $\ell_q(r)\le(1+9\log q)r^2$; thus for $a\ge0$,
@@ -2274,7 +2273,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{lemma}[Old-prefix probability and the counting margin]
     \label{thm:al_scan_uniform_bad_old}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_old_le_bad_through,
-        TNLean.PEPS.AreaLaw.Scan.eventually_split_counting_scale_separation,
+        TNLean.PEPS.AreaLaw.Scan.split_counting_scale_separation_of_threshold_le,
         TNLean.PEPS.AreaLaw.Scan.ScannerExponents.badOldHistory_of_badOldHistoryThreshold_le}
     \leanok
     For $s\le H$ and $M>0$, the bad old-history weight $b_s$ after $s$ pairs is

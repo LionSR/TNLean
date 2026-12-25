@@ -325,12 +325,13 @@ theorem eventually_historyProperties {ell kappa mu Cr C1 Ct : ℝ} (hell : 0 < e
       S.HasSourceScales hT ell kappa mu Cr C1 Ct b n →
       S.HistoryProperties ⌊(n : ℝ) ^ (1 - ell)⌋₊ b p := by
   filter_upwards [eventually_ge_atTop (badHistoryThreshold kappa Cr C1 Ct b p),
-    eventually_split_counting_scale_separation (ell := ell) hCr.le hkappa hkappamu,
-    eventually_const_mul_roundedLogRadius_le_rpow hCr.le hkappa 2]
-    with n hbad hscale hr2
+    eventually_ge_atTop (splitCountingThreshold Cr kappa mu),
+    eventually_ge_atTop (roundedLogRadiusThreshold Cr kappa 2 1)] with n hbad hscale hr2
   intro I _ _ Λ T hT S hS
-  dsimp only at hscale
-  obtain ⟨hn, -, hDpos, hmargin, -⟩ := hscale
+  obtain ⟨hn, -, hDpos, hmargin, -⟩ :=
+    split_counting_scale_separation_of_threshold_le (ell := ell) hCr.le hkappa hkappamu hscale
+  replace hr2 := const_mul_roundedLogRadius_pow_le_rpow_of_threshold_le hCr.le hkappa 2 1 hr2
+  rw [pow_one] at hr2
   have hbad' := bad_history_probability_le_of_threshold_le hell hkappa hkappamu hmu hCr hC1 hCt
     b p hbad I Λ T hT S hS
   obtain ⟨hSn, hm, hK, hD, hR, hC, -, hgraph, hdepth, hclear, hrows, hmult⟩ := hS
