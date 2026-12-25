@@ -23,6 +23,24 @@
     for some $m_k\ge1$.
 \end{proof}
 
+\begin{lemma}[Injectivity length of a period-one tensor]
+    \label{lem:period_one_injectivity_length}
+    \lean{MPSTensor.IsPeriodic.isNBlkInjective_of_period_one}
+    \leanok
+    \uses{def:periodic_tensor,def:l_blk_injective}
+    A tensor of period one whose bond dimension is at most $D$ is injective
+    after $(D^2+1)^2$ blocked sites.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_general}
+    Let $n\le D$ be the bond dimension. A tensor of period one is
+    trace-preserving, irreducible and primitive, so
+    Theorem~\ref{thm:wielandt_general} makes it injective at every length from
+    $(n^2-r+1)n^2$ on, where $r$ is the dimension of the span of its matrices,
+    and $(n^2-r+1)n^2\le(D^2+1)D^2\le(D^2+1)^2$.
+\end{proof}
+
 \begin{lemma}[Primitive sectors at a fixed chain length]
     \label{lem:finite_length_primitive_blocks}
     \lean{MPSTensor.exists_primitive_blocks_at_gcd_factorial}
@@ -45,7 +63,7 @@
     \uses{thm:periodic_positive_decomposition, thm:periodic_period_le_bondDim,
         thm:pgvwc07_normalized_periodic_state_vector_decomposition,
         lem:periodic_family_blocking, thm:periodic_weighted_block_refinement,
-        thm:wielandt_general}
+        lem:period_one_injectivity_length}
     Write $V^{(N)}(A)=\sum_k\mu_k^NV^{(N)}(A_k)$ with
     $\sum_kD_k\le D$ using Lemma~\ref{thm:periodic_positive_decomposition}.
     If the period $m_k$ does not divide $N$, the $k$th vector vanishes by
@@ -56,7 +74,7 @@
     dimensions sum to $D_k$. Collect these sectors using
     Lemma~\ref{thm:periodic_weighted_block_refinement}. Their coefficients
     are $(\mu_k^p)^M\ne0$. Their total dimension is at most $D$, and
-    Theorem~\ref{thm:wielandt_general} gives the common injectivity length.
+    Lemma~\ref{lem:period_one_injectivity_length} gives the common injectivity length.
 \end{proof}
 
 \begin{definition}[$p$-divisible CP map]
