@@ -12,7 +12,7 @@ The empty tensor product is $\C$.
 For $X\subseteq V$, use the regional extension $\widehat K_X$ of
 Definition~\ref{def:peps_regional_operator_extension}.
 Fix regions $X_0,\ldots,X_{m-1}$ and a unit vector $\Omega\in\mathcal H_V$.
-The following argument proves attainment and the elementary norm bounds in the
+Attainment and the elementary norm bounds below are for the
 \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L68-L99}{regularized variational problem}
 of the September 24, 2026 polynomial-PEPS manuscript.
 % Source: 03-patches.tex, lines 51--114, commit
@@ -39,11 +39,9 @@ of the September 24, 2026 polynomial-PEPS manuscript.
     \end{align*}
     (with $M(x)=I$ and $F(x)=1$ when $m=0$).
 
-    For two occurrences $X_0=X_1=X$ with $K_j=(x_j+bI_X)^{-a_j/2}$, the upper
-    line below carries $\mathcal H_X$ and the lower line carries
-    $\mathcal H_{V\setminus X}$; reading right to left from $\Omega$,
+    For two occurrences $X_0=X_1=X$,
     \begin{tnmath}
-        \[ \Psi(x)=(K_1\otimes I)(K_0\otimes I)\Omega = \tn[left={i,\alpha}]{ K_1 & K_0 & \Omega \\ - & - & }\,. \]
+        \[ \Psi(x)=\tn[left={X,V\setminus X}]{ K_1 & K_0 & \Omega \\ - & - & }\,. \]
     \end{tnmath}
 \end{definition}
 

@@ -1,7 +1,6 @@
 \section{Regional support of physical bond transformations}
 \label{sec:peps_semiregular_parent_support}
 
-
 \begin{tntensors}
     \tndeclare{F,F_f}{gate, yellow, wide=2}
     \tndeclare{C_f}{gate, yellow}
@@ -86,8 +85,7 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     In the forward implication $Y$ need not be finite.
     For any matrix $P:\C^Y\to\C^Y$ with $Y$ finite, if
     $P\psi_{v,\tau}=\psi_{v,\tau}$ for every $v,\tau$, then
-    $P^{\otimes S}\psi=\psi$; idempotence of $P$ is unnecessary.
-    The assertions allow empty sets and impose no rank condition on $F$.
+    $P^{\otimes S}\psi=\psi$.
 \end{lemma}
 \begin{proof}\leanok
     Each slice $(F^{\otimes S}\chi)_{v,\tau}=F(\sum_{\sigma_{S\setminus\{v\}}}\chi(\sigma)\prod_{w\ne v}F_{\tau_w,\sigma_w})$
@@ -397,20 +395,11 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     Fix exterior configurations $\tau,\sigma$, and put
     $\gamma_Y=\gamma_R^{e^Y}(\tau)$,
     $\gamma_X=\gamma_R^{e^X}(\sigma)$.
-    The matrix on the inside endpoint of a crossing edge is
-    \begin{align}
-        C_f(y,x)=
-        \begin{cases}
-            (F_f)_{(\gamma_Y(f),y),(\gamma_X(f),x)}, & t(f)\in R, \\
-            (F_f)_{(y,\gamma_Y(f)),(x,\gamma_X(f))}, & h(f)\in R.
-        \end{cases}
-        \label{eq:peps_parent_support_crossing_matrix}
-    \end{align}
-    In pictures, with the head leg of $F_f$ on the left, two of its four legs carry the fixed exterior labels:
+    The matrix on the inside endpoint of a crossing edge is, with the head leg of $F_f$ on the left,
     \begin{tnmath}
-        \[ C_f=\tn{ F_f : up_1=\gamma_Y(f), up_2, down_1=\gamma_X(f), down_2 }\ \ (t(f)\in R),
+        \begin{equation} C_f(y,x)=\tn[gap=1.6]{ F_f : up_1=\gamma_Y(f), up_2=y, down_1=\gamma_X(f), down_2=x }\ \ (t(f)\in R),
             \qquad
-            C_f=\tn{ F_f : up_1, up_2=\gamma_Y(f), down_1, down_2=\gamma_X(f) }\ \ (h(f)\in R). \]
+            C_f(y,x)=\tn[gap=1.6]{ F_f : up_1=y, up_2=\gamma_Y(f), down_1=x, down_2=\gamma_X(f) }\ \ (h(f)\in R). \label{eq:peps_parent_support_crossing_matrix} \end{equation}
     \end{tnmath}
     Decode the exterior endpoint labels as $\tau_{h,f},\tau_{t,f}$
     and $\sigma_{h,f},\sigma_{t,f}$. Define the exterior scalar and,

@@ -28,16 +28,13 @@ with marginals taken in the final normalized vector of
     \uses{def:peps_regularized_patch_objective}
     Fix $0\le j<m$ and a unitary $U$ on $\mathcal H_{X_j}$.
     Define $x^{j,U}$ by $(x^{j,U})_j=Ux_jU^*$ and $(x^{j,U})_k=x_k$ for $k\ne j$, and set
-    \begin{align}
+    \begin{align*}
         P_j^+           & =L_{m-1}\cdots L_{j+1},            &
-        P_j^-           & =L_{j-1}\cdots L_0,\notag            \\
-        \mathcal I_j(K) & =P_j^+\widehat K_{X_j}P_j^-\Omega,
-        \label{eq:peps_coordinate_insertion}
-    \end{align}
-    with empty products equal to $I$. With the upper line $\mathcal H_{X_j}$ and the lower
-    line $\mathcal H_{V\setminus X_j}$, read from right to left,
+        P_j^-              & =L_{j-1}\cdots L_0,
+    \end{align*}
+    with empty products equal to $I$, and
     \begin{tnmath}
-        \[ \mathcal I_j(K) = \tn[left={X_j,V\setminus X_j}]{ P_j^+ & K & P_j^- & \Omega \\ & - & & }\,, \]
+        \begin{equation} \mathcal I_j(K) = \tn[left={X_j,V\setminus X_j}]{ P_j^+ & K & P_j^- & \Omega \\ & - & & }\,, \label{eq:peps_coordinate_insertion} \end{equation}
     \end{tnmath}
     where $P_j^\pm$ need not be supported on $X_j$. Then $\mathcal I_j$ is $\C$-linear,
     $\mathcal I_j(K_j)=\Psi(x)$, and $U(t)=e^{tB}$ is unitary for $B^*=-B$ and $t\in\R$.
@@ -76,20 +73,16 @@ with marginals taken in the final normalized vector of
     \leanok
     \uses{def:peps_patch_coordinate_insertion}
     Let $x\in\mathcal D$, $b>0$, $a_j\in\R$, and $B^*=-B$ on $\mathcal H_{X_j}$. Then
-    \begin{align}
-        \left.\frac{d}{dt}\Psi(x^{j,e^{tB}})\right|_{t=0}
-         & =\mathcal I_j(BK_j-K_jB).
-        \label{eq:peps_coordinate_derivative}
-    \end{align}
+    \begin{tnmath}
+        \begin{align} \left.\frac{d}{dt}\Psi(x^{j,e^{tB}})\right|_{t=0}
+            &=\mathcal I_j(BK_j-K_jB) \label{eq:peps_coordinate_derivative} \\
+            &= \tn{ P_j^+ & B & K_j & P_j^- & \Omega \\ & - & - & & } - \tn{ P_j^+ & K_j & B & P_j^- & \Omega \\ & - & - & & }\,. \notag \end{align}
+    \end{tnmath}
     If $F(x)\le F(y)$ for all $y\in\mathcal D$, then
     \begin{align*}
         \operatorname{Re}\langle\Psi(x),\mathcal I_j(BK_j-K_jB)\rangle=0.
     \end{align*}
 
-    In pictures, the derivative is
-    \begin{tnmath}
-        \[ \mathcal I_j(BK_j-K_jB) = \tn{ P_j^+ & B & K_j & P_j^- & \Omega \\ & - & - & & } - \tn{ P_j^+ & K_j & B & P_j^- & \Omega \\ & - & - & & }\,. \]
-    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -140,15 +133,11 @@ with marginals taken in the final normalized vector of
     \lean{ManyBody.normalizedRegularizedPatchMarginal}
     \leanok
     \uses{def:peps_regularized_patch_minimum}
-    For $\phi=\widehat\Psi(x)$ from Definition~\ref{def:peps_regularized_patch_minimum} and $X\subseteq V$, define
-    \begin{align}
-        \rho_X=\operatorname{Tr}_{V\setminus X}
-        \ketbra{\phi}{\phi}.
-        \label{eq:peps_canonical_marginal}
-    \end{align}
-    With the first leg of $\phi$ in $\mathcal H_X$ and the second in $\mathcal H_{V\setminus X}$,
+    For $\phi=\widehat\Psi(x)$ from Definition~\ref{def:peps_regularized_patch_minimum} and $X\subseteq V$, define,
+    with the first leg of $\phi$ in $\mathcal H_X$ and the second in $\mathcal H_{V\setminus X}$,
     \begin{tnmath}
-        \[ \rho_X = \tn[trace=y_2]{ \phi & \\ \bar\phi : down & }\,. \]
+        \begin{equation} \rho_X=\operatorname{Tr}_{V\setminus X}
+            \ketbra{\phi}{\phi} = \tn[trace=y_2]{ \phi & \\ \bar\phi : down & }\,. \label{eq:peps_canonical_marginal} \end{equation}
     \end{tnmath}
 \end{definition}
 
@@ -272,9 +261,9 @@ with marginals taken in the final normalized vector of
 \begin{proof}
     \leanok
     \uses{thm:peps_regularized_patch_minimum}
-    In the splitting of configurations into those on $X$ and on $V\setminus X$, $\widehat K_X$ is $K\otimes I_{V\setminus X}$, so both sides of (\ref{eq:peps_complex_expectation}) are the contraction
+    Both sides of (\ref{eq:peps_complex_expectation}) are the contraction
     \begin{tnmath}
-        \[ \langle\xi,\widehat K_X\xi\rangle = \tn{ \bar\xi & \\ K : gate & | \\ \xi & } = \tr\left(\operatorname{Tr}_{V\setminus X}\ketbra{\xi}{\xi}\,K\right). \]
+        \[ \langle\xi,\widehat K_X\xi\rangle = \tn{ \bar\xi & \\ K : gate & | \\ \xi & } \,. \]
     \end{tnmath}
     Partial trace preserves positivity and trace, and $\|\phi\|=1$ by Lemma~\ref{thm:peps_regularized_patch_minimum}.
 \end{proof}

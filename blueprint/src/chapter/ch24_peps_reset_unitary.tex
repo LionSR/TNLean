@@ -8,10 +8,10 @@
 
 The information reset of \cite{OpenAI2026PolynomialPEPS} combines a
 relative-entropy overlap bound, a two-sided Gaussian energy filter,
-Lieb--Robinson localization, and a polar unitary correction.
+Lieb--Robinson localization, and a polar unitary correction; the filter and
+the correction are in Chapter~\ref{ch:finite_site_reset}.
 Throughout, $\mathcal X_D=[q]^D$ denotes the configurations on a region $D$,
-and $F_R$ denotes the replica swap on a region $R$. The finite-site filter
-and polar correction were proved in Chapter~\ref{ch:finite_site_reset}.
+and $F_R$ denotes the replica swap on a region $R$.
 
 \begin{definition}[The constants of the information reset]
     \label{def:peps_reset_constants}
@@ -103,8 +103,7 @@ and polar correction were proved in Chapter~\ref{ch:finite_site_reset}.
     \leanok
     \uses{def:polynomial_peps_model,def:peps_frame_sheet_swap,def:peps_reset_constants}
     In the setting of Lemma~\ref{thm:peps_reset_localized_filter_explicit}, there exists a unitary $U$ supported on $B$ with $\|U\Psi-\Phi\|\le C_U(J,\Delta,r)L^{-r}$.
-    Thus $U$, which acts only on the two copies of $B$, exchanges the two
-    copies of $R$ up to this error; with $R'=R\setminus B$, $C'=C_0\setminus B$
+    With $R'=R\setminus B$, $C'=C_0\setminus B$
     and the swap $F$ of the two copies of $R\cap B$,
     \begin{tnmath}
         \[ U\Psi = \tn[up={R',C',B,B,C',R'}]{ | & | & U & & | & | \\ \Omega & & & \Omega & & } \approx \tn[up={R',C',B,B,C',R'}]{ \times : perm={6,2,3,4,5,1} & & & & & \\ | & | & F & & | & | \\ \Omega & & & \Omega & & } = \Phi\,. \]
