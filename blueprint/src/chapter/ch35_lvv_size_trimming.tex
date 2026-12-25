@@ -777,7 +777,7 @@ parameter and the input set, and not on the ground state.
     denominator $M$ and entry norms at most $C$.
     Zero-padding preserves these bounds. Each weighted mixed-transfer
     entry has denominator $M^3$ and norm at most $q^2C^3$.
-    For paired virtual dimension $D_aD_b$, the actual boundary-started
+    For paired virtual dimension $D_aD_b$, the boundary-started
     row after $t$ sites therefore has denominator $M^{3t}$, norm bound
     $(D_aD_bq^2C^3)^t$, and coordinate height at most
     $M^{3t}\max\{1,(D_aD_bq^2C^3)^t\}$.
@@ -808,7 +808,7 @@ parameter and the input set, and not on the ground state.
         Q=D_aD_bq^2(2H)^3.
     \]
     There is a common input denominator $M\le H^{2P}$, including both
-    scalar caps. At every prefix $t\le n$, each entry of the actual
+    scalar caps. At every prefix $t\le n$, each entry of the
     weighted-contraction row has denominator $M^{3t}$, norm at most
     $Q^t$, and coordinate height at most $H^{6Pt}\max\{1,Q^t\}$.
     If $H\le2^h$, these stored coordinate heights are at most
@@ -818,7 +818,7 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lvv_common_rational_denominator,lem:lvv_weighted_transfer_intermediate_bounds}
-    The caps and actual local entries form a finite family of at most
+    The caps and local entries form a finite family of at most
     $P$ complex parameters. Clear their denominators together, and
     use the entry norm bound $2H$ in
     Lemma~\ref{lem:lvv_weighted_transfer_intermediate_bounds}.
@@ -859,7 +859,7 @@ parameter and the input set, and not on the ground state.
     \[
         Q=D_aD_bq^2C^3,\qquad R=C^2Q^n.
     \]
-    The actual rational weighted overlap, including both scalar caps,
+    The rational weighted overlap, including both scalar caps,
     has denominator $M^{3n+2}$, norm at most $R$, and both coordinate
     heights at most $M^{3n+2}\max\{1,R\}$.
 \end{lemma}
@@ -881,7 +881,7 @@ parameter and the input set, and not on the ground state.
     at most $C$. Multiplying the conjugate first tensor entry by the
     weight gives denominator $M^2$ and norm at most $C^2$; multiplying
     by the second entry gives denominator $M^3$ and norm at most $C^3$.
-    The actual accumulator after $a\le q^2$ physical-pair summands
+    The accumulator after $a\le q^2$ physical-pair summands
     has denominator $M^3$, norm at most $aC^3$, and both coordinate
     heights at most $M^3\max\{1,aC^3\}$.
 \end{lemma}
@@ -935,7 +935,7 @@ parameter and the input set, and not on the ground state.
     \]
     Every computed matrix-unit contribution, including its local
     coefficient, has denominator $M^{3n+3}$ and norm at most $R$.
-    The actual accumulator after $t\le q^4$ contributions to one
+    The accumulator after $t\le q^4$ contributions to one
     local matrix element has the same denominator and norm at most
     $tR$. The full local matrix element has norm at most $q^4R$.
     After $a\le m$ local terms, the full energy accumulator has
@@ -968,7 +968,7 @@ parameter and the input set, and not on the ground state.
         E & =6hP(n+1)+mq^2+2q+3h+3
         +(D_aD_b+2q+3h+3)n.
     \end{align*}
-    Both rational coordinates of every actual accumulator after
+    Both rational coordinates of every accumulator after
     $a\le m$ local terms have height at most $2^E$. The same bound
     holds for the computed matrix element of the full local operator
     sum. The exponent is independent of the prefix length $a$.
@@ -1046,7 +1046,7 @@ parameter and the input set, and not on the ground state.
     \[
         ac,\quad bd,\quad ad,\quad bc,\quad ac-bd,\quad ad+bc,
     \]
-    where each record retains its two actual operands. Complex
+    where each record retains its two operands. Complex
     addition records its two coordinate additions, and conjugation
     records the subtraction of the imaginary coordinate from zero.
 \end{lemma}
@@ -1236,7 +1236,7 @@ parameter and the input set, and not on the ground state.
     at most $D$ has at most $kqD^2$ local entries. Suppose a scalar-capped
     representation has bond budget $b$ and all parameter coordinates
     have height at most $H$. There are reduced rational coordinates for
-    its scalar and every actual local entry whose total binary length is
+    its scalar and every local entry whose total binary length is
     at most
     \[
         6\bigl(1+kq\max\{1,b\}^2\bigr)(\lfloor\log_2 H\rfloor+1).
@@ -1463,7 +1463,7 @@ parameter and the input set, and not on the ground state.
         \eta & =c/(2L).\notag
     \end{align}
     For every integer $0\le m\le D$, let $N_m$ be the chosen $\eta$-net on the
-    actual boundary space of a bond of dimension $m$
+    boundary space of a bond of dimension $m$
     (Definition~\ref{def:chain_boundary_trace_norm_net}), and let $T_m$ be the
     family of minimizing boundary states of
     Definition~\ref{def:lvv_finite_boundary_selection} for $S$, the left part
@@ -1527,7 +1527,7 @@ parameter and the input set, and not on the ground state.
 
     Now fix a ground-state pair $E_0,\Gamma$ for which $S$ is
     $(k,c/L)$-viable. Lemma~\ref{thm:lvv_uniform_leading_bounds_library_bond}
-    supplies an actual bond $m\le D$, an isometry $W$ and a unit left
+    supplies a bond $m\le D$, an isometry $W$ and a unit left
     state $x$ fixed by the left support projection. Write $\mathcal A$
     for the Hilbert space on $\lbrack0,\max\{k-1,0\})$, intersected with the chain. For
     $\rho_x=|x\rangle\langle x|$ and its boundary state $Y$, one has
@@ -2622,7 +2622,7 @@ parameter and the input set, and not on the ground state.
         p & =2(qD)^2, & A & =\lceil2(qD)^2/c\rceil.
     \end{align*}
     For every $0\le m\le D$, there is a $c/(2L)$-net $N_m$ of the
-    trace-norm unit ball on the actual site-and-bond boundary space, and
+    trace-norm unit ball on the site-and-bond boundary space, and
     these nets can be chosen so that
     \begin{align*}
         |N_m| & \le(2A+1)^pL^p,

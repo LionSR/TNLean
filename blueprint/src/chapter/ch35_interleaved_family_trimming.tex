@@ -39,7 +39,7 @@ regional energy estimates and matrix product states of polynomial bond.
         +(1+\theta^{-1})\varepsilon.
         \label{eq:interval_family_trim_error}
     \end{align}
-    The actual space $S'$ is $E(\delta)$-viable for that same $T$.
+    The space $S'$ is $E(\delta)$-viable for that same $T$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv-interval-reference-weighted,lem:interval_recorded_generator_bounds}
@@ -66,7 +66,7 @@ regional energy estimates and matrix product states of polynomial bond.
         TNLean.MPS.AreaLaw.isViable_intervalFamilyTrimIterate_of_tensor_decomposition}
     \leanok
     Retain one fixed target, reference, operator family and threshold as
-    in Lemma~\ref{lem:interval_family_trim_step}. Starting at the actual
+    in Lemma~\ref{lem:interval_family_trim_step}. Starting at the
     initial space $S_0$, define
     \begin{align}
         S_{j+1}=\operatorname{Trim}_{\xi}
@@ -175,7 +175,7 @@ regional energy estimates and matrix product states of polynomial bond.
     local terms are positive contractions, with distinct lowest spectral
     values and gap lower bound $\gamma>0$. Put $r=\dim G$ and
     $g=\min\{\gamma,1\}$. For every $0<a\le1$, let $\tau=a^2/2^{20}$.
-    There is an actual space $U$ of dimension $r$, mutually $\tau$-close
+    There is a space $U$ of dimension $r$, mutually $\tau$-close
     to $G$, whose every vector is an MPS of bond $D_{\rm ref}=r^2B$.
     A universal $K_{\rm ref}>0$ bounds $B\ge1$ by
     \begin{align}
@@ -229,11 +229,11 @@ regional energy estimates and matrix product states of polynomial bond.
         TNLean.MPS.AreaLaw.measurableSet_isViable_intervalFamilyTrimIterate}
     \leanok
     Fix an interval, an operator family and the collective-trimming
-    threshold. The actual orthonormal-basis step of
+    threshold. The orthonormal-basis step of
     Lemma~\ref{lem:interval_family_trim_step} agrees with the canonical
-    range trim of its actual family-image projection. Hence a constructed
-    initial space with Borel actual projection has a Borel actual
-    projection after every finite number of literal rounds. Its true
+    range trim of its family-image projection. Hence a constructed
+    initial space with Borel projection has a Borel
+    projection after every finite number of rounds. Its true
     viability event is Borel for every fixed global target and real
     error, retaining the whole interval exterior. Empty families, zero
     spaces and zero rounds are included.
@@ -253,11 +253,11 @@ regional energy estimates and matrix product states of polynomial bond.
     \leanok
     Fix the interval configuration space $\C^C$, where $d=|C|$, and the
     prescribed coordinate equivalence $e:\{1,\ldots,d\}\simeq C$.
-    Let $\Omega_C=\prod_{j=0}^d U(j)$. For an actual candidate space $W$,
-    relabel its actual orthogonal projection to a matrix on $\C^d$ and
+    Let $\Omega_C=\prod_{j=0}^d U(j)$. For a candidate space $W$,
+    relabel its orthogonal projection to a matrix on $\C^d$ and
     take the canonical range-basis sample using the actual-rank coordinate
     of $\omega\in\Omega_C$. Retain its first $\min(s,\dim W)$ columns and
-    carry this sample back through $e$. Apply the existing literal
+    carry this sample back through $e$. Apply the existing
     interleaved iteration, with fixed family and threshold, for
     $\lceil\log_D(D^2s)\rceil$ rounds when $D\ge2$ and $s\ge1$.
     This retains the corrected integer count and current-space assignment
@@ -270,8 +270,8 @@ regional energy estimates and matrix product states of polynomial bond.
         TNLean.MPS.AreaLaw.measurableSet_isViable_canonicalSampledIntervalInterleavedTrim}
     \leanok
     Fix the family, threshold, nominal sample bound and number of rounds
-    before the candidate and unitary variables. If the actual projection
-    of $W(x)$ is Borel, then the actual projection of the preceding
+    before the candidate and unitary variables. If the projection
+    of $W(x)$ is Borel, then the projection of the preceding
     canonical sampled parent is jointly Borel in $(x,\omega)$. For every
     fixed global target $G$ and real error $\delta$, the event that this
     exact parent is $\delta$-viable for $G$ is Borel, with the whole parent
@@ -350,9 +350,9 @@ regional energy estimates and matrix product states of polynomial bond.
     \lean{TNLean.MPS.AreaLaw.canonicalIntervalSamplingTreeGood}
     \leanok
     For fixed families, radius, global target and root interval $[p,r)$,
-    let $\mathcal G$ be the event that the literal sampled retained space
+    let $\mathcal G$ be the event that the sampled retained space
     is $\delta$-viable at the root and at every internal interval of its
-    actual midpoint subdivision. No condition is imposed on other
+    midpoint subdivision. No condition is imposed on other
     overlapping intervals.
     For a root of eight sites with leaves of two sites, $s=p+4$, the internal
     intervals are
@@ -372,7 +372,7 @@ regional energy estimates and matrix product states of polynomial bond.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_interval_sampling_tree_good,lem:independent_interval_tree_sections,lem:borel_canonical_sampled_interval_interleaved_parent}
-    Each actual retained-space viability event is Borel. Intersect the
+    Each retained-space viability event is Borel. Intersect the
     root event with those for the finite list of its internal intervals.
 \end{proof}
 
@@ -1016,7 +1016,7 @@ extraction.
     and the Borel $(L-1)\beta$ failure bound~(\ref{eq:ch35_so_tree_failure}) hold at $\xi$,
     and for every product Haar choice in the joint success event $\mathcal{G}$, letting
     $S_0$ be its root space on $[0, L)$, $W_0$ its native full-chain image,
-    $S$ the $n$-step literal raw-filter-and-trim iterate of $S_0$ under $K_{\mathrm{raw}}$
+    $S$ the $n$-step raw-filter-and-trim iterate of $S_0$ under $K_{\mathrm{raw}}$
     at radius $\xi$, $W$ the native image of $S$, and $R \le W$ the $r$-dimensional Ritz
     subspace of $H$ compressed to $W$, we have:
     \begin{enumerate}
@@ -1168,8 +1168,8 @@ $\delta$-closeness.
         \item on every long interval $J = [l, r)$ in the balanced merge list with midpoint
               $\mathrm{mid} = l + \lfloor(r - l)/2\rfloor$, $e(l, r)$ has width $49/16$,
               any short child has exact width $0$, and $e(l, r)$ is realized from the child
-              estimates $e(l, \mathrm{mid})$, $e(\mathrm{mid}, r)$ and the actual sample-once
-              child spaces by the literal raw soft-compression update of the same family $F_J$
+              estimates $e(l, \mathrm{mid})$, $e(\mathrm{mid}, r)$ and the sample-once
+              child spaces by the raw soft-compression update of the same family $F_J$
               on collars of width $\ell$.
     \end{enumerate}
 \end{lemma}
@@ -1230,7 +1230,7 @@ $\delta$-closeness.
               conclusions of Lemma~\ref{lem:alvv_sample_once_root_energy};
         \item a $3/200$-close native root $W_0$ of all-span open-MPS bond at most
               $B_{\mathrm{out}}$;
-        \item the $n$-step literal raw-filter-and-trim iterate $S$ ($\dim S \le M \le D s^2$)
+        \item the $n$-step raw-filter-and-trim iterate $S$ ($\dim S \le M \le D s^2$)
               whose native image $W$ is $\rho$-close to $G$ and whose $r$-dimensional Ritz
               subspace $R \le W$ is mutually $\eta/2$-close to $G$ with all-span open-MPS
               bond at most $B_{\mathrm{out}}$.
@@ -1328,7 +1328,7 @@ $\delta$-closeness.
     \end{align}
     and $B_{\mathrm{out}} \le C((L + 1)(r + 1)(1 + \delta^{-1}))^{k_{\mathrm{poly}}}$ whenever
     $(L + 1)^{-2} \le \beta$. For every product-Haar choice in $\mathcal{G}$, letting
-    $S$ be the $n_{\mathrm{printed}}$-step literal raw-filter-and-trim iterate of the root
+    $S$ be the $n_{\mathrm{printed}}$-step raw-filter-and-trim iterate of the root
     $S_0$ under $K_{\mathrm{raw}} = I - \|H\|^{-1} H$ at radius $\xi$ and $W$ its native
     full-chain image, we have $n_{\mathrm{printed}} > 0$, $\dim S \le M \le D s^2$, $W$ is
     $\delta$-close to $G$ (equivalently $S$ is $\delta$-viable for $G$), and every vector of
