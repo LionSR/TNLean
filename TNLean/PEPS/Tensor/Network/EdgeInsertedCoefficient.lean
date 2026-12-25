@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Matrix.Defs
 public import TNLean.PEPS.Tensor.Network.Defs
 
 /-!

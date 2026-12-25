@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
 public import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Transitivity of the corner extension across nested regions
