@@ -114,6 +114,7 @@
     \lean{TNLean.PEPS.iInf_comap_iSup_regionGroundSpace_eq_span,
         TNLean.PEPS.regionParentGroundSpace_coherentSum_eq_span,
         TNLean.PEPS.ker_hamiltonian_ofPlace_edgePairs_coherentSum_eq_span,
+        TNLean.PEPS.exists_isRegionBoundaryEdge,
         TNLean.PEPS.linearIndependent_stateCoeff_of_vertex,
         TNLean.PEPS.finrank_span_stateCoeff_eq_card}
     \leanok
@@ -145,4 +146,40 @@
     a multiple of $\Psi(A_k)$ by Theorem~\ref{thm:peps_injective_covering_parent_ground_space}.
     Applying $Q_{v,k}$ to a linear relation between the nonzero vectors $\Psi(A_j)$ shows that they
     are linearly independent.
+\end{proof}
+
+\begin{theorem}[The GHZ state has no local topological order]\label{thm:peps_ghz_no_local_order}
+    \lean{TNLean.PEPS.half_le_of_hasLocalTQO,
+        TNLean.PEPS.constantTensor,
+        TNLean.PEPS.ghzEdgeTerm,
+        TNLean.PEPS.ghzInteraction,
+        TNLean.PEPS.isRegionParentInteraction_ghzEdgeTerm,
+        TNLean.PEPS.isStarProjection_ghzInteraction_term,
+        TNLean.PEPS.commute_ghzInteraction_term,
+        TNLean.PEPS.half_le_of_hasLocalTQO_ghzInteraction,
+        TNLean.PEPS.ghzInteraction_add_field_mulVec}
+    \leanok
+    \uses{lem:peps_coherent_sum_region}
+    Let $d\ge2$ and let $T$ be the coherent sum, with nonzero amplitudes, of the product states
+    $\ket{k\cdots k}$, $k<d$, on a connected graph with at least three vertices. The projections
+    $h_e=\Id-\sum_k\ketbra{kk}{kk}$ on the pairs of neighbours satisfy $\ker h_e=\mathcal G_{R_e}(T)$
+    and commute. Take balls for the distance of any graph on the vertices, and suppose that
+    \begin{align}
+        \Bigl\lVert POP-\frac{\tr(PO)}{\tr P}P\Bigr\rVert & \le\lVert O\rVert\,\Delta(\ell) \notag
+    \end{align}
+    for all $r\le M$ and $1\le\ell\le M$, all operators $O$ on a ball of radius $r$, and the projection $P$
+    onto the ground space of the ball of radius $r+\ell$ with the same centre. Then
+    $\Delta(\ell)\ge\frac12$ for $1\le\ell\le M$. In the field
+    $\varepsilon\sum_v\ketbra{0}{0}_v$ the energy of $\ket{0\cdots0}$ is $\varepsilon|V|$, and that of
+    $\ket{k\cdots k}$ is zero for $k\ne0$.
+
+    So commuting terms alone do not imply local topological order, contrary to
+    \cite[Section~IV.C.3]{Cirac2021Matrix}; see~\cite{gap:cpgsv21_commuting_parent_local_order}.
+\end{theorem}
+
+\begin{proof}\leanok
+    By Lemma~\ref{lem:peps_coherent_sum_region} the space $\mathcal G_{R_e}(T)$ is spanned by the vectors
+    $\ket{kk}$. The $h_e$ are diagonal, so they commute. For $O=\ketbra00$ on one site and any number $z$, the
+    operator $POP-zP$ multiplies $\ket{0\cdots0}$ by $1-z$ and $\ket{1\cdots1}$ by $-z$. Its norm is at
+    least $\max(|1-z|,|z|)\ge\frac12$. The energies in the field are read off from the diagonal.
 \end{proof}

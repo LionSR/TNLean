@@ -633,6 +633,8 @@ public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
 public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
 public import TNLean.MPS.Examples.CriticalVBS.ExchangeChain
+public import TNLean.MPS.Examples.CriticalVBS.NeelVBS
+public import TNLean.MPS.Examples.CriticalVBS.ZeroVBS
 public import TNLean.MPS.Examples.DiagonalRepresentations
 public import TNLean.MPS.Examples.Dimer
 public import TNLean.MPS.Examples.Dimer.BellBond
@@ -1738,6 +1740,7 @@ public import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorProjectorTr
 public import TNLean.MPS.ParentHamiltonian.Interaction.PrimeLengthBondDimensionDichotomy
 public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalMarginalOverlap
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
@@ -2851,6 +2854,7 @@ public import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
 public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
 public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
 public import TNLean.PEPS.Examples.GHZ
+public import TNLean.PEPS.Examples.GHZLocalOrder
 public import TNLean.PEPS.Examples.GaussianFermionic
 public import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianChernNumber
 public import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianPEPS

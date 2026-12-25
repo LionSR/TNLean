@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Lagrange
 import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
@@ -82,71 +82,40 @@ noncomputable def coeff (S : SectorWeightData g) (N : ℕ) (j : Fin g) : ℂ :=
 /-! ### Extrapolation of power-sum sequences
 
 The connection between "eventually equal coefficients" (for `N > N₀`) and
-"equal coefficients for every positive `k`" rests on a **telescoping induction**
-on linear combinations of geometric sequences.
-
-For a finite sum `N ↦ ∑ᵢ cᵢ · wᵢᴺ` with every `wᵢ` nonzero, vanishing for all
-sufficiently large `N` forces vanishing for every exponent.  The proof subtracts
-`w₀` times the equation at `N` from the equation at `N+1`, eliminating the first
-base and reducing the number of terms.  The induction gives the shorter identity
-for all exponents, and the original sequence then satisfies a geometric
-recurrence whose value at the eventual-vanishing cutoff is zero.
+"equal coefficients for every `k`" rests on one fact about linear combinations of
+geometric sequences: for a finite sum `N ↦ ∑ᵢ cᵢ · wᵢᴺ` with every `wᵢ` nonzero, vanishing for all
+sufficiently large `N` forces vanishing for every exponent.
 
 Applying this to the signed union of two weight families converts eventual
-equality of their power sums into equality at every positive exponent.
+equality of their power sums into equality at every exponent.
 -/
 
 /-- A linear combination of geometric sequences `∑ cᵢ wᵢᵏ` with all bases `wᵢ ≠ 0` that
 vanishes for all `k ≥ M` vanishes identically.
 
-See the section documentation above for the proof idea (telescoping induction). -/
+Let `b` be a polynomial with `b(wᵢ) = wᵢ⁻ᴹ` for all `i`. Then `wᵢᵏ = b(wᵢ) wᵢᵏ⁺ᴹ`, so `∑ cᵢ wᵢᵏ` is
+a linear combination of the sums with exponents `k + M + l`, `l ≥ 0`. -/
 lemma geom_sum_eventually_zero
-    {n : ℕ} (w : Fin n → ℂ) (c : Fin n → ℂ)
+    {ι : Type*} [Fintype ι] (w c : ι → ℂ)
     (hw : ∀ i, w i ≠ 0)
     {M : ℕ}
     (hEv : ∀ N, M ≤ N → ∑ i, c i * w i ^ N = 0) :
     ∀ k, ∑ i, c i * w i ^ k = 0 := by
-  induction n with
-  | zero => intro k; simp
-  | succ n ih =>
-    have hTailEv : ∀ N, M ≤ N →
-        ∑ i : Fin n, c i.succ * (w i.succ - w 0) * w i.succ ^ N = 0 := by
-      intro N hN
-      have key : ∑ i : Fin (n + 1), c i * (w i - w 0) * w i ^ N = 0 := by
-        have eq : ∑ i : Fin (n + 1), c i * (w i - w 0) * w i ^ N =
-                  (∑ i, c i * w i ^ (N + 1)) - w 0 * (∑ i, c i * w i ^ N) := by
-          rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-          congr 1; ext i; ring
-        rw [eq, hEv (N + 1) (by omega), hEv N hN, mul_zero, sub_zero]
-      rw [Fin.sum_univ_succ] at key
-      simpa [sub_self] using key
-    have hTailAll := ih _ _ (fun i => hw i.succ) hTailEv
-    have hRec : ∀ k, (∑ i : Fin (n + 1), c i * w i ^ (k + 1)) =
-                      w 0 * (∑ i : Fin (n + 1), c i * w i ^ k) := by
-      intro k
-      suffices h : (∑ i : Fin (n + 1), c i * w i ^ (k + 1)) -
-                    w 0 * (∑ i : Fin (n + 1), c i * w i ^ k) = 0 from
-        sub_eq_zero.mp h
-      have eq : (∑ i : Fin (n + 1), c i * w i ^ (k + 1)) -
-                 w 0 * (∑ i : Fin (n + 1), c i * w i ^ k) =
-                ∑ i : Fin (n + 1), c i * (w i - w 0) * w i ^ k := by
-        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-        congr 1; ext i; ring
-      rw [eq, Fin.sum_univ_succ]
-      simpa [sub_self] using hTailAll k
-    have hGeom : ∀ k, (∑ i : Fin (n + 1), c i * w i ^ k) =
-                        w 0 ^ k * (∑ i : Fin (n + 1), c i * w i ^ 0) := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ihk => rw [hRec, ihk, pow_succ]; ring
-    have hS0 : (∑ i : Fin (n + 1), c i * w i ^ 0) = 0 := by
-      have hSM := hEv M (le_refl M)
-      have hGM := hGeom M
-      rw [hSM] at hGM
-      exact (mul_eq_zero.mp hGM.symm).resolve_left (pow_ne_zero M (hw 0))
-    intro k
-    rw [hGeom, hS0, mul_zero]
+  classical
+  intro k
+  obtain ⟨b, hb⟩ : ∃ b : Polynomial ℂ, ∀ i, b.eval (w i) * w i ^ M = 1 :=
+    ⟨Lagrange.interpolate (Finset.univ.image w) id fun z ↦ (z ^ M)⁻¹, fun i ↦ by
+      have h := Lagrange.eval_interpolate_at_node (v := id) (fun z : ℂ ↦ (z ^ M)⁻¹)
+        Function.injective_id.injOn
+        (Finset.mem_image_of_mem w (Finset.mem_univ i))
+      rw [id_eq] at h
+      rw [h, inv_mul_cancel₀ (pow_ne_zero M (hw i))]⟩
+  calc ∑ i, c i * w i ^ k = ∑ i, c i * w i ^ k * (b.eval (w i) * w i ^ M) := by simp [hb]
+    _ = ∑ l ∈ Finset.range (b.natDegree + 1), b.coeff l * ∑ i, c i * w i ^ (k + M + l) := by
+      simp only [Polynomial.eval_eq_sum_range, Finset.sum_mul, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
+    _ = 0 := Finset.sum_eq_zero fun l _ ↦ by rw [hEv _ (by omega), mul_zero]
 
 /-- If two nonzero finite weight families have equal power sums for all sufficiently
 large exponents, then their power sums agree for every exponent.
@@ -157,15 +126,11 @@ lemma power_sums_eq_of_eventually_eq_hetero {ι κ : Type*} [Fintype ι] [Fintyp
     (a : ι → ℂ) (b : κ → ℂ) (ha : ∀ i, a i ≠ 0) (hb : ∀ i, b i ≠ 0) {M : ℕ}
     (hEv : ∀ N, M ≤ N → ∑ i, a i ^ N = ∑ i, b i ^ N) (k : ℕ) :
     ∑ i, a i ^ k = ∑ i, b i ^ k := by
-  let e := (Fintype.equivFin (ι ⊕ κ)).symm
-  have hsum : ∀ N, ∑ i, Sum.elim (fun _ ↦ 1) (fun _ ↦ -1) (e i) * Sum.elim a b (e i) ^ N =
-      ∑ i, a i ^ N - ∑ i, b i ^ N := fun N ↦ by
-    rw [e.sum_comp fun x ↦ Sum.elim (fun _ ↦ 1) (fun _ ↦ -1) x * Sum.elim a b x ^ N]
-    simp [Finset.sum_neg_distrib, sub_eq_add_neg]
-  refine sub_eq_zero.1 ((hsum k).symm.trans (geom_sum_eventually_zero (M := M) _ _ (fun i ↦ ?_)
-    (fun N hN ↦ (hsum N).trans (sub_eq_zero.2 (hEv N hN))) k))
-  rcases e i with i | i
-  exacts [ha i, hb i]
+  have hsum (N : ℕ) : ∑ i, Sum.elim (fun _ ↦ 1) (fun _ ↦ -1) i * Sum.elim a b i ^ N =
+      ∑ i, a i ^ N - ∑ i, b i ^ N := by
+    simp [sub_eq_add_neg]
+  exact sub_eq_zero.1 <| (hsum k).symm.trans <| geom_sum_eventually_zero (M := M) _ _
+    (Sum.forall.2 ⟨ha, hb⟩) (fun N hN ↦ (hsum N).trans (sub_eq_zero.2 (hEv N hN))) k
 
 end SectorWeightData
 
@@ -207,66 +172,34 @@ abbrev weight_ne_zero (P : SectorDecomposition α) : ∀ j q, P.weight j q ≠ 0
 noncomputable def coeff (P : SectorDecomposition α) (N : ℕ) (j : Fin P.basisCount) : ℂ :=
   P.sectors.coeff N j
 
-/-- A sector coefficient with nonzero copy weights cannot vanish at all
-sufficiently large exponents.
-
-This is the coefficient nonvanishing used in the CPSV16 Appendix MPV argument,
-lines 1182--1188. If the coefficient vanished eventually, geometric
-extrapolation would make it vanish at exponent zero, where it equals the
-positive number of copies in the sector. -/
-lemma coeff_not_eventually_zero (P : SectorDecomposition α)
-    (j : Fin P.basisCount) :
-    ¬ (∀ᶠ N in Filter.atTop, P.coeff N j = 0) := by
-  classical
-  intro hEv
-  rw [Filter.eventually_atTop] at hEv
-  obtain ⟨M, hM⟩ := hEv
-  have hAll : ∀ k,
-      ∑ q : Fin (P.copies j), (1 : ℂ) * (P.weight j q) ^ k = 0 := by
-    refine SectorWeightData.geom_sum_eventually_zero
-      (w := P.weight j) (c := fun _ ↦ 1) (P.weight_ne_zero j) (M := M) ?_
-    intro N hN
-    simpa [SectorDecomposition.coeff, SectorWeightData.coeff] using hM N hN
-  have h0 := hAll 0
-  have hcard :
-      (∑ q : Fin (P.copies j), (1 : ℂ) * (P.weight j q) ^ 0) =
-        (P.copies j : ℂ) := by
-    simp
-  rw [hcard] at h0
-  exact (Nat.cast_ne_zero.mpr (P.copies_pos j).ne') h0
-
-/-- Along every positive arithmetic subsequence, a sector coefficient cannot vanish at all
+/-- Along the multiples of any `p`, a sector coefficient cannot vanish at all
 sufficiently large indices.
 
-For a positive integer `p`, the subsequence is the geometric sum with nonzero bases
+The subsequence is the geometric sum with nonzero bases
 `(P.weight j q) ^ p`. Geometric extrapolation therefore reduces eventual vanishing to exponent
 zero, where the sum is the positive number of copies in the sector.
 
 This is the common-period coefficient input in the proof of arXiv:1708.00029,
 theorem `thm:bd`, line 631. -/
 lemma coeff_mul_not_eventually_zero (P : SectorDecomposition α)
-    (p : ℕ) (hp : 0 < p) (j : Fin P.basisCount) :
+    (p : ℕ) (j : Fin P.basisCount) :
     ¬ (∀ᶠ N in Filter.atTop, P.coeff (p * N) j = 0) := by
-  classical
-  obtain ⟨p₀, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hp)
   intro hEv
-  rw [Filter.eventually_atTop] at hEv
-  obtain ⟨M, hM⟩ := hEv
-  have hAll : ∀ k,
-      ∑ q : Fin (P.copies j), (1 : ℂ) * ((P.weight j q) ^ (p₀ + 1)) ^ k = 0 := by
-    refine SectorWeightData.geom_sum_eventually_zero
-      (w := fun q ↦ (P.weight j q) ^ (p₀ + 1)) (c := fun _ ↦ 1) (M := M) ?_ ?_
-    · intro q
-      exact pow_ne_zero (p₀ + 1) (P.weight_ne_zero j q)
-    · intro N hN
-      simpa [SectorDecomposition.coeff, SectorWeightData.coeff, pow_mul] using hM N hN
-  have h0 := hAll 0
-  have hcard :
-      (∑ q : Fin (P.copies j), (1 : ℂ) * ((P.weight j q) ^ (p₀ + 1)) ^ 0) =
-        (P.copies j : ℂ) := by
-    simp
-  rw [hcard] at h0
-  exact (Nat.cast_ne_zero.mpr (P.copies_pos j).ne') h0
+  obtain ⟨M, hM⟩ := Filter.eventually_atTop.1 hEv
+  have h := SectorWeightData.geom_sum_eventually_zero (fun q ↦ P.weight j q ^ p) (fun _ ↦ 1)
+    (fun q ↦ pow_ne_zero p (P.weight_ne_zero j q)) (M := M) (fun N hN ↦ by
+      simpa [SectorDecomposition.coeff, SectorWeightData.coeff, pow_mul] using hM N hN) 0
+  exact (P.copies_pos j).ne' (by simpa using h)
+
+/-- A sector coefficient with nonzero copy weights cannot vanish at all
+sufficiently large exponents.
+
+This is the coefficient nonvanishing used in the CPSV16 Appendix MPV argument,
+lines 1182--1188. -/
+lemma coeff_not_eventually_zero (P : SectorDecomposition α)
+    (j : Fin P.basisCount) :
+    ¬ (∀ᶠ N in Filter.atTop, P.coeff N j = 0) := by
+  simpa only [one_mul] using P.coeff_mul_not_eventually_zero 1 j
 
 /-! ### Re-indexing the sector weights along an arithmetic progression -/
 
@@ -528,7 +461,7 @@ theorem exists_rel_of_mpvState_eq_sum [Finite α] {κ : Type*} [Fintype κ]
   let T : Finset (Fin P.basisCount) := Finset.univ.filter fun j => ∀ k, ¬ R j k
   have hmul : Filter.Tendsto (p * ·) Filter.atTop Filter.atTop :=
     Filter.tendsto_id.const_mul_atTop' hp
-  refine P.coeff_mul_not_eventually_zero p hp j ?_
+  refine P.coeff_mul_not_eventually_zero p j ?_
   filter_upwards [hmul.eventually hLI, hmul.eventually hv, Filter.eventually_gt_atTop 0]
     with N hLIN ⟨b, hb⟩ hN
   have hT : ∀ c : {j // j ∉ T}, ∃ k, ∃ a : ℂ,

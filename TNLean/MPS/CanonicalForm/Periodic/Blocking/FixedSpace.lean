@@ -9,13 +9,12 @@ public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
 import QICLean.Channel.KrausMap.SingleKrausPositivity
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Transfer
@@ -50,74 +49,37 @@ open Fin.NatCast
 
 namespace MPSTensor
 
-private theorem pow_fixed_of_peripheral_roots {M : Type*} [AddCommGroup M] [Module ℂ M]
+open Polynomial in
+/-- If every eigenvalue of `f` of modulus one is an `m`-th root of unity, a vector fixed by `f ^ p`
+is fixed by `f ^ gcd(m, p)`. Write `t ^ p - 1 = (t ^ gcd(m, p) - 1) q`; no root of `q` is an
+eigenvalue of `f`, so `q(f)` is invertible. -/
+private theorem pow_gcd_fixed_of_peripheral_roots {M : Type*} [AddCommGroup M] [Module ℂ M]
     [FiniteDimensional ℂ M] (f : M →ₗ[ℂ] M) {m p : ℕ} (hp : 0 < p)
     (hroots : ∀ z, Module.End.HasEigenvalue f z → ‖z‖ = 1 → z ^ m = 1)
-    {x : M} (hx : (f ^ p) x = x) : (f ^ m) x = x := by
-  let S := Module.End.eigenspace (f ^ p) 1
-  have hS : ∀ y ∈ S, f y ∈ S := by
-    intro y hy
-    simp only [S, Module.End.mem_eigenspace_iff, one_smul] at hy ⊢
-    rw [← mul_apply_eq_comp, ← pow_succ, pow_succ', mul_apply_eq_comp, hy]
-  let g := f.restrict hS
-  have hg : g ^ p = 1 := by
-    apply LinearMap.ext
-    intro y
-    apply Subtype.ext
-    change (((f.restrict hS) ^ p) y : M) = (y : M)
-    rw [Module.End.pow_restrict]
-    exact (Module.End.mem_eigenspace_iff.mp y.property).trans (one_smul ℂ (y : M))
-  have hsemi : Module.End.IsSemisimple g := by
-    apply Module.End.isSemisimple_of_squarefree_aeval_eq_zero
-      ((Polynomial.X_pow_sub_one_separable_iff.mpr
-        (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hp) : (p : ℂ) ≠ 0)).squarefree)
-    simp only [map_sub, map_pow, Polynomial.aeval_X, map_one, hg, sub_self]
-  have hle : (⨆ z : ℂ, Module.End.eigenspace g z) ≤ Module.End.eigenspace (g ^ m) 1 := by
-    apply iSup_le
-    intro z y hy
-    by_cases hy0 : y = 0
-    · subst y
-      exact Submodule.zero_mem _
-    have hv : Module.End.HasEigenvector g z y :=
-      Module.End.hasEigenvector_iff.mpr ⟨hy, hy0⟩
+    {x : M} (hx : (f ^ p) x = x) : (f ^ m.gcd p) x = x := by
+  rcases subsingleton_or_nontrivial M with _ | _
+  · exact Subsingleton.elim _ _
+  obtain ⟨q, hq⟩ : (X ^ m.gcd p - 1 : ℂ[X]) ∣ X ^ p - 1 := by
+    obtain ⟨k, hk⟩ := Nat.gcd_dvd_right m p
+    nth_rewrite 2 [hk]
+    simpa only [pow_mul, one_pow] using sub_dvd_pow_sub_pow (X ^ m.gcd p : ℂ[X]) 1 k
+  obtain ⟨a, b, hab⟩ : IsCoprime (X ^ m.gcd p - 1 : ℂ[X]) q :=
+    Separable.isCoprime (hq ▸ X_pow_sub_one_separable_iff.2 (Nat.cast_ne_zero.2 hp.ne'))
+  have hunit : IsUnit (aeval f q) := by
+    by_contra h
+    rw [← spectrum.zero_mem_iff ℂ, spectrum.map_polynomial_aeval_of_nonempty f q
+      ((Module.End.exists_eigenvalue f).imp fun _ h => h.mem_spectrum)] at h
+    obtain ⟨z, hz, hqz⟩ := h
     have hzp : z ^ p = 1 := by
-      have he := hv.pow_apply p
-      rw [hg, one_apply_eq_self] at he
-      exact smul_left_injective ℂ hy0 (he.symm.trans (one_smul ℂ y).symm)
-    have hnorm : ‖z‖ = 1 := by
-      apply (pow_eq_one_iff_of_nonneg (norm_nonneg z) (Nat.ne_of_gt hp)).mp
-      simpa only [norm_pow, norm_one] using congrArg norm hzp
-    have hyne : (y : M) ≠ 0 := fun h => hy0 (Subtype.ext h)
-    have hfy : f (y : M) = z • (y : M) := congrArg Subtype.val hv.apply_eq_smul
-    have hzm := hroots z (hasEigenvalue_of_eigenvector_eq f z y hfy hyne) hnorm
-    rw [Module.End.mem_eigenspace_iff, hv.pow_apply m, hzm]
-  have hxS : x ∈ S := by
-    simpa only [S, Module.End.mem_eigenspace_iff, one_smul] using hx
-  have hxg : (⟨x, hxS⟩ : S) ∈ Module.End.eigenspace (g ^ m) 1 :=
-    hle (by rw [hsemi.iSup_eigenspace_eq_top]; trivial)
-  have he := congrArg Subtype.val (Module.End.mem_eigenspace_iff.mp hxg)
-  simp only [one_smul] at he
-  change (((f.restrict hS) ^ m) ⟨x, hxS⟩ : M) = x at he
-  rw [Module.End.pow_restrict] at he
-  exact he
-
-/-- Any vector fixed by a positive power of the adjoint transfer map is fixed
-by its m-th power. This is a spectral reduction in the prescribed-blocking argument
-of arXiv:1708.00029, Lemma 6. -/
-theorem IsPeriodic.adjoint_pow_fixed_of_pow_fixed {α : Type*} [Fintype α] {D m : ℕ}
-    {A : MPTensor α (Fin D)}
-    (hA : IsPeriodic m A) {p : ℕ} (hp : 0 < p)
-    {X : Matrix (Fin D) (Fin D) ℂ}
-    (hX : (Kraus.mapLM (fun i => (A i)ᴴ) ^ p) X = X) :
-    (Kraus.mapLM (fun i => (A i)ᴴ) ^ m) X = X := by
-  refine pow_fixed_of_peripheral_roots _ hp ?_ hX
-  intro z hz hnorm
-  have he := (Kraus.hasEigenvalue_mapLM_conjTranspose_iff A z).mp hz
-  have hper : star z ∈ peripheralEigenvalues (Kraus.mapLM A) :=
-    ⟨he, by simpa only [norm_star] using hnorm⟩
-  rw [hA.peripheral_eq] at hper
-  change (star z) ^ m = 1 at hper
-  simpa only [star_pow, star_star, star_one] using congrArg star hper
+      simpa [hqz, sub_eq_zero] using congrArg (eval z) hq
+    have hzm := hroots z (Module.End.hasEigenvalue_iff_mem_spectrum.2 hz)
+      (Complex.norm_eq_one_of_pow_eq_one hzp hp.ne')
+    simpa [hqz, pow_gcd_eq_one.2 ⟨hzm, hzp⟩] using congrArg (eval z) hab
+  have h := congrArg (fun P => aeval f P x) hq
+  rw [mul_comm] at h
+  simp only [map_mul, map_sub, map_pow, aeval_X, map_one, LinearMap.sub_apply, hx,
+    one_apply_eq_self, sub_self, mul_apply_eq_comp] at h
+  exact ((Module.End.isUnit_iff _).1 hunit).1 (sub_eq_zero.1 h.symm)
 
 /-- Positive powers have the same adjoint fixed space as the gcd of the power
 and the original period. Source: the periodic spectral structure used in
@@ -128,23 +90,26 @@ theorem IsPeriodic.adjoint_pow_fixed_iff_gcd {α : Type*} [Fintype α] {D m : �
     (X : Matrix (Fin D) (Fin D) ℂ) :
     (Kraus.mapLM (fun i => (A i)ᴴ) ^ p) X = X ↔
       (Kraus.mapLM (fun i => (A i)ᴴ) ^ m.gcd p) X = X := by
-  let f := Kraus.mapLM (fun i => (A i)ᴴ)
-  constructor
-  · intro hX
-    have hm : Function.IsPeriodicPt f m X := by
-      simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, pow_apply_eq_iterate]
-        using hA.adjoint_pow_fixed_of_pow_fixed hp hX
-    have hpX : Function.IsPeriodicPt f p X := by
-      simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, pow_apply_eq_iterate]
-        using hX
-    simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, pow_apply_eq_iterate]
-      using hm.gcd hpX
-  · intro hX
-    have hg : Function.IsPeriodicPt f (m.gcd p) X := by
-      simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, pow_apply_eq_iterate]
-        using hX
-    simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, pow_apply_eq_iterate]
-      using hg.trans_dvd (Nat.gcd_dvd_right m p)
+  refine ⟨pow_gcd_fixed_of_peripheral_roots _ hp fun z hz hnorm => ?_, fun hX => ?_⟩
+  · have hper : star z ∈ peripheralEigenvalues (Kraus.mapLM A) :=
+      ⟨(Kraus.hasEigenvalue_mapLM_conjTranspose_iff A z).mp hz, by rwa [norm_star]⟩
+    rw [hA.peripheral_eq] at hper
+    simpa only [star_pow, star_star, star_one] using congrArg star (show star z ^ m = 1 from hper)
+  · rw [pow_apply_eq_iterate] at hX ⊢
+    exact Function.IsPeriodicPt.trans_dvd hX (Nat.gcd_dvd_right m p)
+
+/-- Any vector fixed by a positive power of the adjoint transfer map is fixed
+by its m-th power. This is a spectral reduction in the prescribed-blocking argument
+of arXiv:1708.00029, Lemma 6. -/
+theorem IsPeriodic.adjoint_pow_fixed_of_pow_fixed {α : Type*} [Fintype α] {D m : ℕ}
+    {A : MPTensor α (Fin D)}
+    (hA : IsPeriodic m A) {p : ℕ} (hp : 0 < p)
+    {X : Matrix (Fin D) (Fin D) ℂ}
+    (hX : (Kraus.mapLM (fun i => (A i)ᴴ) ^ p) X = X) :
+    (Kraus.mapLM (fun i => (A i)ᴴ) ^ m) X = X := by
+  have h := (hA.adjoint_pow_fixed_iff_gcd hp X).1 hX
+  rw [pow_apply_eq_iterate] at h ⊢
+  exact Function.IsPeriodicPt.trans_dvd h (Nat.gcd_dvd_left m p)
 
 /-- The adjoint transfer map moves a cyclic family of matrices by one step at each power. -/
 private theorem adjoint_pow_apply_cyclic {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]

@@ -27,9 +27,9 @@ import QICLean.Analysis.Order.PosSemidefCommute
 Let a positive finite-range interaction have zero expectation under every
 translate of a positive functional. Its commutator energies are nonnegative.
 If a coarse interaction is the original open Hamiltonian on \(KL\) sites,
-positive comparison bounds its commutator energy by \(KL+1-R\) times the
+positive comparison bounds its commutator energy by \(\lfloor (KL-R)/L\rfloor+1\) times the
 original energy. Consequently a supplied coarse gap \(\gamma\) gives an
-original gap \(\gamma/(KL+1-R)\).
+original gap \(\gamma/(\lfloor (KL-R)/L\rfloor+1)\).
 
 Every original finite interval observable has a blocked interval
 representation, including intervals with negative or unaligned endpoints.
@@ -181,7 +181,7 @@ theorem blocking_localCommutator_energy_le
       (quasiLocalIntervalObservable (Fin L → α) (a - ((K - 1 : ℕ) : ℤ))
         ((K - 1 + k) + (K - 1))
         (localCommutatorObservable (blockedInteractionMatrix h L K) Y)) ≤
-    ((K * L + 1 - R : ℕ) : ℂ) *
+    (((K * L - R) / L + 1 : ℕ) : ℂ) *
       φ (quasiLocalIntervalObservable α (a * L - ((R - 1 : ℕ) : ℤ))
         ((R - 1 + k * L) + (R - 1))
         (localCommutatorObservable h
@@ -207,7 +207,7 @@ theorem blocking_localCommutator_energy_le
   have hBound := (hamiltonian_chainTranslates_blockedInteractionMatrix_comparison
     h hh hKN hcover).2
   have hEnergy := PositiveLinearMap.apply_conjTranspose_commutator_le
-    f C H Z hC hH hfH ((K * L + 1 - R : ℕ) : ℝ) (by simpa [C, H] using hBound)
+    f C H Z hC hH hfH (((K * L - R) / L + 1 : ℕ) : ℝ) (by simpa [C, H] using hBound)
   have hLeft : f (Zᴴ * (C * Z - Z * C)) =
       (quasiLocalBlockingFunctional α L).symm φ
         (quasiLocalIntervalObservable (Fin L → α)
@@ -279,7 +279,7 @@ theorem quasiLocalCommutator_gap_of_blocking
             (localCommutatorObservable (blockedInteractionMatrix h L K) Y))).re) :
     ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
       0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
-      (γ / (K * L + 1 - R : ℕ)) *
+      (γ / ((K * L - R) / L + 1 : ℕ)) *
         (φ (star (quasiLocalIntervalObservable α a k X) *
           quasiLocalIntervalObservable α a k X)).re ≤
         (φ (quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
@@ -312,15 +312,13 @@ theorem quasiLocalCommutator_gap_of_blocking
     (Matrix.reindex (Kraus.blockConfigEquiv α t L) (Kraus.blockConfigEquiv α t L) Y) X hDecoded
   rw [hEnergyEq] at hEnergy
   have hEnergyRe := (Complex.le_def.mp hEnergy).1
-  have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
-    have hL := NeZero.pos L
-    exact_mod_cast (show 0 < K * L + 1 - R by omega)
+  have hM : 0 < (((K * L - R) / L + 1 : ℕ) : ℝ) := by positivity
   have hReal :
       ((quasiLocalBlockingFunctional α L).symm φ
         (quasiLocalIntervalObservable (Fin L → α) (b - ((K - 1 : ℕ) : ℤ))
           ((K - 1 + t) + (K - 1))
           (localCommutatorObservable (blockedInteractionMatrix h L K) Y))).re ≤
-      ((K * L + 1 - R : ℕ) : ℝ) *
+      (((K * L - R) / L + 1 : ℕ) : ℝ) *
         (φ (quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
           ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X))).re := by
     simpa only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
@@ -418,10 +416,8 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
       μ B hμ ρ hP hρ hDistinct hK (blockedInteractionMatrix h L K)
       (blockedInteractionMatrix_posSemidef h hh L K) hkerB
-  have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
-    exact_mod_cast Nat.sub_pos_of_lt
-      ((Nat.lt_add_of_pos_right (NeZero.pos L)).trans_le hcover)
-  refine ⟨γ / (K * L + 1 - R : ℕ), div_pos hγ hM, ?_⟩
+  have hM : 0 < (((K * L - R) / L + 1 : ℕ) : ℝ) := by positivity
+  refine ⟨γ / ((K * L - R) / L + 1 : ℕ), div_pos hγ hM, ?_⟩
   intro φ hφ hφPure
   have hSupport := (mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
     A h hR hh hker φ).mp hφ

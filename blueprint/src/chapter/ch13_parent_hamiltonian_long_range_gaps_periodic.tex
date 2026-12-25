@@ -668,11 +668,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Then
     \begin{align}
         H_h(NL)\leq\mathcal R_{N,L}\bigl(H_{h_B}(N)\bigr)
-        \leq(KL-R+1)H_h(NL).
+        \leq\Bigl(\Bigl\lfloor\frac{KL-R}L\Bigr\rfloor+1\Bigr)H_h(NL).
     \end{align}
     The decoded operators have equal kernels. Equivalently, the
     configuration isometry maps $\ker H_{h_B}(N)$ onto $\ker H_h(NL)$.
     These are counting consequences of \cite[Section~3, equations~(3.12)--(3.14)]{Nachtergaele1996Spectral}.
+    For $K=2$ and $1\leq R\leq L$ the factor is $2$, as in
+    \cite[lines~1467--1480]{PerezGarcia2007Matrix}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:blocked_interaction_expansion}
@@ -680,10 +682,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $i=\min(\lfloor s/L\rfloor,N-K)$ and $j=s-iL$.
     The covering condition gives $0\leq j\leq KL-R$, and the pair
     $(i,j)$ determines $s$, giving the lower bound by a positive subsum.
-    For each fixed $j$, the starts $iL+j$ are distinct and nonwrapping,
-    so their sum is bounded by $H_h(NL)$. Sum this bound over the
-    $KL-R+1$ internal offsets. Two-sided positive comparison gives kernel
-    equality, and the configuration isometry carries that kernel.
+    Conversely, the start $s$ occurs for those $i$ with
+    $iL\leq s\leq iL+KL-R$. These are at most $\lfloor(KL-R)/L\rfloor+1$
+    values, which gives the upper bound. Two-sided positive comparison gives
+    kernel equality, and the configuration isometry carries that kernel.
 \end{proof}
 
 \begin{lemma}[Eventual MPS kernels persist under grouping]
@@ -789,7 +791,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Let $\widehat h$ be the interaction obtained by regrouping $H_h(KL)$.
     If every nonzero eigenvalue of $H_{\widehat h}(N)$ is at least
     $\gamma\in\mathbb R$, then every nonzero eigenvalue of $H_h(NL)$ is at least
-    $\gamma/(KL+1-R)$.
+    $\gamma/(\lfloor(KL-R)/L\rfloor+1)$.
     This is a finite-volume consequence of
     \cite[Section~3, equations~(3.12)--(3.14)]{Nachtergaele1996Spectral}.
 \end{lemma}
@@ -1022,7 +1024,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \leanok
     Let $d,L,R,K>0$, let $h\geq0$ have range $R$, and assume $R+L\leq KL+1$.
     On the grouped chain, let $h_B$ be the original open interaction sum on $KL$
-    sites expressed in grouped coordinates, and put $M=KL+1-R$.
+    sites expressed in grouped coordinates, and put
+    $M=\lfloor(KL-R)/L\rfloor+1$.
     Let $\varphi$ be positive on squares and vanish on every original translate
     of $h$, and let $\psi=\varphi\circ\mathcal B_L$ be its functional on the grouped
     quasi-local algebra. For every grouped interval observable $Y$, with original
@@ -1136,7 +1139,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     joint primitive space. Obtain one positive coarse gap for all sectors.
     The eventual original kernel identifies every pure zero-energy state
     with a pulled-back sector. Positive comparison transfers the coarse
-    inequality with divisor $KL+1-R>0$. The coarse constant is chosen
+    inequality with divisor $\lfloor(KL-R)/L\rfloor+1$. The coarse constant is chosen
     before any state, observable, or exhaustion. Finite-range locality
     gives the finite-volume limit and positivity gives its reality.
 \end{proof}

@@ -124,7 +124,9 @@ square lattice on a torus and is counted as proved in that form.
 - [1861] \(A_k=e^{i\phi}XA_jX^\dagger\) needs a common unital gauge, and the eigenvector is
   \(X^\dagger\rho_k\).
 - [2256] A commuting parent Hamiltonian does not give local topological order: the GHZ state in two
-  dimensions.
+  dimensions (`cpgsv21_commuting_parent_local_order.tex`,
+  `TNLean.PEPS.half_le_of_hasLocalTQO_ghzInteraction`). ✓ The named examples are not affected: for
+  the quantum doubles stability is proved (`TNLean.PEPS.exists_quantumDoubleK_stability`).
 - [2531] \(c_{2n}c_{2n+1}|\Omega\rangle=0\) forces \(|\Omega\rangle=0\), since the product is
   invertible; \((c_{2n}+ic_{2n+1})|\Omega\rangle=0\) is meant. The order of the fermions is not
   fixed: the printed tensors give the paired state on the ring when the fermions are created from
