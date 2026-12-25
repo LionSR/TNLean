@@ -852,6 +852,30 @@ virtual representations.
     Theorem~\ref{thm:spt_gapped_phase_classification}.
 \end{proof}
 
+\begin{corollary}[Several copies of any two states are in the same phase]
+    \label{cor:spt_copies_same_phase}
+    \lean{MPSTensor.isSameSymmetricGappedPhase_copies,
+        MPSTensor.isSameSymmetricGappedPhase_of_isMulCoboundary₂,
+        MPSTensor.copies, MPSTensor.copiesAction, MPSTensor.mpv_copies,
+        MPSTensor.isNormal_copies}
+    \leanok
+    \uses{def:spt_symmetric_gapped_phase,def:normal}
+    Let $A_0,A_1$ be normal tensors of bond dimensions $D_0,D_1\geq1$ whose states
+    are invariant, up to phases, under on-site unitary representations $U^0,U^1$ of
+    a group $G$. Then $D_0$ copies of the first state and $D_1$ copies of the second,
+    with the actions $(U^0)^{\otimes D_0}$ and $(U^1)^{\otimes D_1}$, are in the same
+    symmetric gapped phase \cite[Section~IV.C]{Schuch2011Phases}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:spt_gapped_phase_classification,thm:projective_tensor_power_linear}
+    Copies of a normal tensor are normal, because the products of words of length $N$
+    span a tensor product of full matrix algebras. If $V$ is the virtual
+    representation of one copy, with factor system $\omega$, then $V^{\otimes D}$ has
+    the factor system $\omega^D$, which is the coboundary of $\det V$. So both
+    classes are trivial.
+\end{proof}
+
 \begin{remark}[Comparison with the classification by matrix product states]
     \label{rem:spt_gapped_path_class}
     Theorems~\ref{thm:spt_gapped_path_class}

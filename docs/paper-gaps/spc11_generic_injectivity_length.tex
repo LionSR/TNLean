@@ -24,22 +24,23 @@ number $d$ of matrices. For $d=1$ and $D\geq2$ no block is injective.
 If the words of length $N$ span all matrices for one tensor, they do so outside the zeros
 of a nonzero polynomial in the entries. For $D\leq q^k$ and $d\geq2q$ the shifts
 $\ket x\mapsto\ket{qx+i}$ and their transposes are such a tensor with $N=2k$. So for $d\geq4$ a
-generic tensor is injective on blocks of $2\lceil\log_2D\rceil$ sites.\footnote{Results:
+generic tensor is injective on blocks of $2\lceil\log_2D\rceil$ sites. For every $d\geq2$ a
+tensor with two nonzero matrices, which are partial injections of the basis, gives
+$5\lfloor\log_2D\rfloor+2$ sites.\footnote{Results:
     \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective},
     \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_of_le_pow},
-    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_clog}.}
+    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_clog},
+    \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_log}.}
+This is the length $O(\log D)$ of~\cite{Schuch2011Phases} for every $d\geq2$.
 
 \section{What is missing}
-\begin{itemize}
-    \item For $d=2$ and $d=3$ it is only known here that a generic tensor is injective on some
-          block. If $D=d^k$, the tensor
-          $A^i=\sum_xg(x_1,i)\ket{x_2\cdots x_ki}\bra{x_1\cdots x_k}$ with an invertible matrix
-          $g$ without zero entries has injective blocks of $2k=2\log_dD$ sites: a word $w$ of
-          length $k$ gives $\ket w\bra{c_w}$ with $c_w(x)=\prod_tg(x_t,w_t)$. This is not
-          formalized. For the other $D$ a tensor is still to be found.
-    \item The length $2\lceil\log_2D\rceil$ is larger than $2\log_dD$ for $d>2$. For $d\geq2q$ the
-          theorem gives $2\lceil\log_qD\rceil$.
-\end{itemize}
+The length $2\log_dD$ of~\cite{Schuch2010PEPS} is not proved. There are $d^N$ words of length
+$N$, so no block with $N<2\log_dD$ is injective. If $D=d^k$, the tensor
+$A^i=\sum_xg(x_1,i)\ket{x_2\cdots x_ki}\bra{x_1\cdots x_k}$ with an invertible matrix
+$g$ without zero entries has injective blocks of $2k=2\log_dD$ sites: a word $w$ of
+length $k$ gives $\ket w\bra{c_w}$ with $c_w(x)=\prod_tg(x_t,w_t)$. This is not
+formalized. For the other $D$ a tensor with injective blocks of $\lceil2\log_dD\rceil$ sites is
+still to be found.
 
 \bibliographystyle{alpha}
 \bibliography{references}

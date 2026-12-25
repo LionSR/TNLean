@@ -1004,6 +1004,107 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
     the endpoint blocking and symmetry-compatible embeddings are chosen before.
 \end{definition}
 
+\begin{theorem}[The degeneracy is constant along a gapped path]
+    \label{thm:gapped_path_constant_degeneracy}
+    \lean{ManyBody.finrank_groundSpace_eq_of_isGapped_path,
+        ManyBody.exists_equiv_groundSpace_of_isGapped_path,
+        MPSTensor.GappedInteractionPath.finrank_groundSpace_eq,
+        MPSTensor.GappedInteractionPath.exists_equiv_groundSpace}
+    \leanok
+    \uses{def:spt_common_space_gapped_path}
+    Let $H(t)$ be Hermitian matrices depending continuously on $t$ in a connected space,
+    all with a gap at least $\Delta>0$ above the ground energy. Then all their ground
+    spaces have the same dimension. More precisely, any two of them are isomorphic by a
+    map that commutes with every matrix that commutes with all $H(t)$. In particular, if a
+    gapped path joins two interactions, their Hamiltonians on each ring of $N\ge2$ sites
+    have the same ground state degeneracy \cite[Section~II.E]{Schuch2011Phases}, and a
+    symmetry of the path acts on the two ground spaces by equivalent representations.
+\end{theorem}
+\begin{proof}\leanok
+    Let $H$ and $K$ have ground energies $E$ and $F$ and let $\|H-K\|<\Delta/2$. The
+    energy of a ground state of $K$ gives $E\le F+\|H-K\|$. A unit ground vector $v$ of
+    $H$ orthogonal to the ground space of $K$ would satisfy
+    $F+\Delta\le\langle v,Kv\rangle\le E+\|H-K\|<F+\Delta$. So the projection onto the
+    ground space of $K$ is injective on that of $H$. By symmetry the dimensions are
+    equal, so this projection is an isomorphism between the two ground spaces. It commutes
+    with every matrix that commutes with $K$. Since the parameter space is connected, any
+    two parameters are joined by finitely many such steps.
+\end{proof}
+
+\begin{definition}[Symmetric gapped phases with several ground states]
+    \label{def:degenerate_gapped_phase}
+    \lean{MPSTensor.IsSameDegenerateGappedPhase}
+    \leanok
+    \uses{def:spt_common_space_gapped_path,def:normal}
+    Let $(A^0_x)_{x\le s_0}$ and $(A^1_x)_{x\le s_1}$ be finite families of tensors, and
+    let $U^0,U^1$ be on-site unitary representations of a group $G$. The two families are
+    in the same symmetric gapped phase if there are a number $k\ge1$, a unitary
+    representation $U$ of $G$ and isometries $E_0,E_1$ with orthogonal ranges into its
+    space, such that
+    \begin{enumerate}
+        \item the words of length $k$ of each family span the product of the matrix
+              algebras of its blocks;
+        \item $U(g)E_i=\chi_i(g)E_iU^i(g)^{\otimes k}$ with characters $\chi_i$ of modulus
+              one;
+        \item a symmetric gapped path joins the parent interactions of the two families
+              after blocking $k$ sites and inclusion by $E_0$ and $E_1$.
+    \end{enumerate}
+    This is the relation of \cite[Sections~II.C.1--2]{Schuch2011Phases}.
+\end{definition}
+
+\begin{theorem}[Classification of phases without symmetry]
+    \label{thm:degenerate_phases_without_symmetry}
+    \lean{MPSTensor.isSameDegenerateGappedPhase_one_iff_card_eq,
+        MPSTensor.isSameDegenerateGappedPhase_one_of_card_eq,
+        MPSTensor.IsSameDegenerateGappedPhase.card_eq}
+    \leanok
+    \uses{def:degenerate_gapped_phase,def:normal}
+    Let $(A^0_x)_{x\le s_0}$ and $(A^1_x)_{x\le s_1}$ be nonempty finite families of normal
+    tensors of positive bond dimensions, such that no two tensors of one family are related by a gauge
+    transformation and a scalar. If the group acts trivially, the two families are in the
+    same gapped phase if and only if $s_0=s_1$, that is, if and only if the ground state
+    degeneracies agree \cite[Section~II.E.3]{Schuch2011Phases}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gapped_path_constant_degeneracy,thm:normal_blocks_simultaneous_span,thm:normal_block_sum_parent_gap}
+    By Theorem~\ref{thm:normal_blocks_simultaneous_span} the words of every large length
+    span the product of the matrix algebras. Then the parent Hamiltonian of a family of
+    $s$ tensors has an $s$-dimensional ground space on every ring of at least two blocked
+    sites and a uniform gap (Theorem~\ref{thm:normal_block_sum_parent_gap}). So
+    Theorem~\ref{thm:gapped_path_constant_degeneracy} gives $s_0=s_1$.
+
+    Conversely let $s_0=s_1$. For each $x$ take the path of tensors with bond space
+    $\C^{D^0_x}\oplus\C^{D^1_x}$ that joins $A^0_x$ to $A^1_x$ by weights on the two bond
+    summands. Along the path the words still span the product of the matrix algebras, and
+    the parent Hamiltonians have a uniform gap up to the end points. Segments of positive
+    interactions with equal ground spaces lead from the end points to the parent
+    interactions of the two families.
+\end{proof}
+
+\begin{theorem}[The two Ising chains are in different phases]
+    \label{thm:ising_chains_different_phases}
+    \lean{MPSTensor.not_isSameDegenerateGappedPhase_ising,
+        MPSTensor.IsSameDegenerateGappedPhase.exists_scalar_action,
+        MPSTensor.isingZBlocks, MPSTensor.isingXBlocks, MPSTensor.isingXX,
+        MPSTensor.parentInteraction_isingZBlocks,
+        MPSTensor.parentInteraction_isingXBlocks}
+    \leanok
+    \uses{def:degenerate_gapped_phase}
+    The parent interactions of the families $\{\ket{0\cdots0},\ket{1\cdots1}\}$ and
+    $\{\ket{+\cdots+},\ket{-\cdots-}\}$ are $\tfrac12(\Id-\sigma^z\otimes\sigma^z)$ and
+    $\tfrac12(\Id-\sigma^x\otimes\sigma^x)$. If a group with an element that acts by $\sigma^x$
+    on every site is imposed, the two families are not in the same symmetric gapped phase
+    \cite[Section~II.G.2]{Schuch2011Phases}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gapped_path_constant_degeneracy}
+    Take a ring of two blocked sites, that is, $2k$ sites. The symmetry
+    $(\sigma^x)^{\otimes2k}$ fixes $\ket{\pm\cdots\pm}$, so up to the character it acts on the
+    second ground space by a scalar. By Theorem~\ref{thm:gapped_path_constant_degeneracy} it
+    would act on the first ground space by a scalar as well. But it exchanges
+    $\ket{0\cdots0}$ and $\ket{1\cdots1}$.
+\end{proof}
+
 \begin{definition}[Unitary on-site action after blocking]
     \label{def:spc_aux_block_unitary_action}
     \lean{MPSTensor.blockUnitaryPhysicalAction}

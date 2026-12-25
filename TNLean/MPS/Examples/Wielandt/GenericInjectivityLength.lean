@@ -23,8 +23,10 @@ transposes. If `u` and `v` are the numbers with the digits of two words of lengt
 shifts times the transposed one is `|u⟩⟨v|`. Hence a generic tensor with `d ≥ 2 q` letters is
 injective after blocking `2 k` sites, and `2 ⌈log₂ D⌉` sites are enough for `d ≥ 4`.
 
-**Scope restriction (at least four letters):** the sources state the length `O(log D)` for typical
-tensors without a condition on `d`. The tensors used here need `d ≥ 4`; see
+For two or three letters see `MPSTensor.exists_mvPolynomial_isNBlkInjective_log`.
+
+**Scope restriction (constant of the length):** the second source states the length `2 log_d D`.
+The lengths proved here are larger for most `d`; see
 `docs/paper-gaps/spc11_generic_injectivity_length.tex`.
 
 ## References

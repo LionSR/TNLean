@@ -14,8 +14,7 @@ import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.Irreducible.SpectralRadius
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.Examples.Wielandt.CyclicIndex
-import TNLean.MPS.Examples.Wielandt.GenericInjectivityLength
+import TNLean.MPS.Examples.Wielandt.GenericInjectivityTwoLetters
 import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
@@ -29,8 +28,7 @@ of the characteristic polynomial, and all other eigenvalues have a smaller modul
 tensor has a unique largest eigenvalue without Jordan blocks. With one matrix this fails for
 `D ≥ 2`.
 
-The polynomial is the determinant of a fixed system of combinations of products, chosen so that
-they are the matrix units for the cyclic tensor of the Wielandt bound.
+The first part follows from `MPSTensor.exists_mvPolynomial_isNBlkInjective_log`.
 
 ## References
 
@@ -47,31 +45,14 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-private lemma exists_isNBlkInjective (hd : 2 ≤ d) (hD : 0 < D) :
-    ∃ (A : MPSTensor d D) (N : ℕ), 0 < N ∧ Kraus.IsNBlkInjective A N := by
-  have : NeZero D := ⟨hD.ne'⟩
-  obtain ⟨B, N, hN, hB⟩ : ∃ (B : MPSTensor 2 D) (N : ℕ), 0 < N ∧ Kraus.IsNBlkInjective B N := by
-    rcases Nat.lt_or_ge 1 D with h | h
-    · exact ⟨_, CyclicWielandt.isNormal h⟩
-    · obtain rfl : D = 1 := by omega
-      refine ⟨fun _ ↦ 1, 1, one_pos, eq_top_iff.mpr fun X _ ↦ ?_⟩
-      have h1 : X = X 0 0 • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-        ext i j; fin_cases i; fin_cases j; simp
-      rw [h1]
-      refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨fun _ ↦ 0, ?_⟩)
-      simp [Kraus.evalWord]
-  obtain ⟨A, hA⟩ := exists_isNBlkInjective_of_embedding hB (Fin.castLEEmb hd)
-  exact ⟨A, N, hN, hA⟩
-
 /-- **A generic tensor is normal.** There is a nonzero polynomial in the entries of `d ≥ 2` matrices
 of size `D ≥ 1` such that all tensors at which it does not vanish are normal.
 Source: CPGSV21, line 434. -/
 theorem exists_mvPolynomial_isNormal (hd : 2 ≤ d) (hD : 0 < D) :
     ∃ p : MvPolynomial (Fin d × Fin D × Fin D) ℂ, p ≠ 0 ∧ ∀ A : MPSTensor d D,
       MvPolynomial.eval (fun q ↦ A q.1 q.2.1 q.2.2) p ≠ 0 → Kraus.IsNormal A := by
-  obtain ⟨A₀, N, hN, hA₀⟩ := exists_isNBlkInjective hd hD
-  obtain ⟨p, hp, h⟩ := exists_mvPolynomial_isNBlkInjective hA₀
-  exact ⟨p, hp, fun A hA ↦ ⟨N, hN, h A hA⟩⟩
+  obtain ⟨p, hp, h⟩ := exists_mvPolynomial_isNBlkInjective_log hd hD
+  exact ⟨p, hp, fun A hA ↦ ⟨_, Nat.succ_pos _, h A hA⟩⟩
 
 /-- **The largest eigenvalue of a normal tensor.** The transfer map has an eigenvalue `r > 0` that
 is a simple root of the characteristic polynomial, and all other eigenvalues have a smaller modulus.

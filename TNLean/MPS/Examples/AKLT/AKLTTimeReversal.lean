@@ -150,6 +150,30 @@ theorem aklt_reflection_index_eq_neg_one (X : Matrix.unitaryGroup (Fin 2) ℂ) {
     akltTensor_reflection]
   exact akltAntisymmetricGauge_mul_map_star
 
+/-- No unitary matrix `U` satisfies `(Aⁱ)ᵀ = U† Aⁱ U` for the AKLT tensor, although the AKLT state
+is invariant under reflection: the sign in `akltTensor_reflection` cannot be removed.
+Counterexample to arXiv:cond-mat/9410110, lines 2357--2364. See
+`docs/paper-gaps/nachtergaele96_reflection_criterion.tex`. -/
+theorem aklt_not_exists_transpose_eq :
+    ¬ ∃ U : Matrix.unitaryGroup (Fin 2) ℂ,
+      ∀ i, (akltTensor i)ᵀ = (U : Matrix (Fin 2) (Fin 2) ℂ)ᴴ * akltTensor i * U := by
+  rintro ⟨U, h⟩
+  have hU : U.val * U.valᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.property
+  -- the trace of `A⁰ A¹ A²` changes its sign under reflection
+  have h1 : (akltTensor 0 * akltTensor 1 * akltTensor 2).trace =
+      (akltTensor 2 * akltTensor 1 * akltTensor 0).trace := by
+    calc _ = ((akltTensor 2)ᵀ * (akltTensor 1)ᵀ * (akltTensor 0)ᵀ).trace := by
+          rw [← Matrix.trace_transpose]; simp only [Matrix.transpose_mul, Matrix.mul_assoc]
+      _ = (U.valᴴ * akltTensor 2 * (U.val * U.valᴴ) * akltTensor 1 * (U.val * U.valᴴ) *
+          akltTensor 0 * U.val).trace := by simp only [h, Matrix.mul_assoc]
+      _ = _ := by
+          rw [hU, Matrix.mul_one, Matrix.mul_one, Matrix.trace_mul_comm]
+          simp only [← Matrix.mul_assoc]
+          rw [hU, Matrix.one_mul]
+  norm_num [akltTensor, Matrix.trace_fin_two] at h1
+  have h2 : ((√2 : ℝ) : ℂ) / (√3 : ℝ) * ((√2 : ℝ) / (√3 : ℝ)) * ((√3 : ℝ) : ℂ)⁻¹ ≠ 0 := by simp
+  exact h2 (by linear_combination (-(1 : ℂ) / 2) * h1)
+
 /-- **Time reversal protects the AKLT state.** A continuous path of time-reversal invariant normal
 tensors of bond dimension two that starts at the AKLT tensor ends at a tensor of index `-1`.
 Source: arXiv:1010.3732, lines 2046–2055. -/
