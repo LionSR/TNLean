@@ -3375,6 +3375,7 @@ public import TNLean.QCA.State.CompatibleLocalState
 public import TNLean.QCA.State.StateSpace
 public import TNLean.QCA.SupportAlgebra.ChainPairGeometry
 public import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
+public import TNLean.QCA.SupportAlgebra.GNVWCircuit
 public import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
 public import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
 public import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
