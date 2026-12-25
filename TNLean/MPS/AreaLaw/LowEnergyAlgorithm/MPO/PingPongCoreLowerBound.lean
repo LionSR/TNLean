@@ -118,8 +118,8 @@ private def pinKet {q : ℕ} (hq : 2 ≤ q) (p : Fin 2) : Fin q → ℂ :=
   Pi.single ⟨p.val, by omega⟩ 1
 
 /-- The vector `A_{w₁} ⋯ A_{w_r} (|0⟩ + |1⟩)` of a word `w`. -/
-private def wordKet {q K : ℕ} (hq : 2 ≤ q) (w : List (Fin K)) : Fin q → ℂ :=
-  wordProdMat hq (w.map Fin.val) *ᵥ coneInitVec hq
+private def wordKet {K : ℕ} (q : ℕ) (w : List (Fin K)) : Fin q → ℂ :=
+  wordProdMat q (w.map Fin.val) *ᵥ coneInitVec q
 
 /-- The product vector recording the end states `p`, `p'` and the word `l`: its letters
 `(α, b, β)` are written into the left clock, the bulk and the right clock. -/
@@ -127,10 +127,10 @@ private def coreKet {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) (p : Fin 2)
     (l : List (Fin 2 × Fin B × Fin 2)) (p' : Fin 2) (v : Fin (pingPongCoreLen B k)) :
     Fin q → ℂ :=
   if v.val = 0 then pinKet hq p
-  else if v.val < 1 + wordSiteCount 2 k then wordKet hq (l.map (·.1))
-  else if v.val < 1 + wordSiteCount 2 k + 2 * wordSiteCount B k then wordKet hq (l.map (·.2.1))
+  else if v.val < 1 + wordSiteCount 2 k then wordKet q (l.map (·.1))
+  else if v.val < 1 + wordSiteCount 2 k + 2 * wordSiteCount B k then wordKet q (l.map (·.2.1))
   else if v.val < 1 + 2 * wordSiteCount 2 k + 2 * wordSiteCount B k then
-    wordKet hq (l.map (·.2.2))
+    wordKet q (l.map (·.2.2))
   else pinKet hq p'
 
 private theorem segment_last {B k : ℕ} {α : Type*} (a b c d e : α) (v : Fin (pingPongCoreLen B k))
@@ -150,19 +150,19 @@ private theorem pinProj_mulVec {q : ℕ} (hq : 2 ≤ q) (a p : Fin 2) :
   · simp [pinProj, Fin.val_inj, hap]
 
 private theorem pinWindowOp_mulVec {q : ℕ} (hq : 2 ≤ q) (p : Fin 2) :
-    pinWindowOp hq *ᵥ pinKet hq p = (1 / 2 : ℂ) • (pinKet hq 0 + pinKet hq 1) := by
+    pinWindowOp q *ᵥ pinKet hq p = (1 / 2 : ℂ) • (pinKet hq 0 + pinKet hq 1) := by
   rw [pinKet, Matrix.mulVec_single_one]
   ext i
   have hp := p.isLt
   by_cases h0 : i.val = 0
-  · fin_cases p <;> simp [pinWindowOp, padMat2, pinKet, Pi.single_apply, Fin.ext_iff, h0]
+  · fin_cases p <;> simp [pinWindowOp, Matrix.zeroPad, pinKet, Pi.single_apply, Fin.ext_iff, h0]
   · by_cases h1 : i.val = 1
-    · fin_cases p <;> simp [pinWindowOp, padMat2, pinKet, Pi.single_apply, Fin.ext_iff, h1]
-    · simp [pinWindowOp, padMat2, pinKet, Fin.ext_iff, h0, h1]
+    · fin_cases p <;> simp [pinWindowOp, Matrix.zeroPad, pinKet, Pi.single_apply, Fin.ext_iff, h1]
+    · simp [pinWindowOp, Matrix.zeroPad, pinKet, Fin.ext_iff, h0, h1]
       omega
 
-private theorem coneMat_mulVec_wordKet {q K : ℕ} (hq : 2 ≤ q) (b : Fin K) (w : List (Fin K)) :
-    coneMat hq b.val *ᵥ wordKet hq w = wordKet hq (b :: w) := by
+private theorem coneMat_mulVec_wordKet {q K : ℕ} (b : Fin K) (w : List (Fin K)) :
+    coneMat q b.val *ᵥ wordKet q w = wordKet q (b :: w) := by
   simp [wordKet, wordProdMat, Matrix.mulVec_mulVec]
 
 private theorem singleSiteProductOp_mulVec {N q : ℕ} (O : Fin N → Matrix (Fin q) (Fin q) ℂ)
@@ -392,10 +392,10 @@ private abbrev toBoundedWord {K j k : ℕ} (hj : j ≤ k) (w : Fin j → Fin K) 
 
 private theorem wordIsolatorBra_dotProduct_ne_zero_iff {q K j k : ℕ} (hq : 2 ≤ q) (hj : j ≤ k)
     (w : Fin j → Fin K) (l : List (Fin K)) (hl : l.length ≤ k) :
-    (∀ site, wordIsolatorBra hq K k (toBoundedWord hj w) site ⬝ᵥ wordKet hq l ≠ 0) ↔
+    (∀ site, wordIsolatorBra q K k (toBoundedWord hj w) site ⬝ᵥ wordKet q l ≠ 0) ↔
       l = List.ofFn w := by
-  have hket (x : BoundedWord K k) : wordKet hq (List.ofFn x.2) =
-      wordProdMat hq (boundedWordList x) *ᵥ coneInitVec hq := by
+  have hket (x : BoundedWord K k) : wordKet q (List.ofFn x.2) =
+      wordProdMat q (boundedWordList x) *ᵥ coneInitVec q := by
     rw [wordKet, List.map_ofFn]; rfl
   constructor
   · intro h
@@ -417,14 +417,14 @@ private def coreBra {q B j k : ℕ} (hq : 2 ≤ q) (hj : j ≤ k) (α : Fin j �
     (w : Fin j → Fin B) (v : Fin (pingPongCoreLen B k)) : Fin q → ℂ :=
   if h0 : v.val = 0 then pinKet hq 0
   else if h1 : v.val < 1 + wordSiteCount 2 k then
-    wordIsolatorBra hq 2 k (toBoundedWord hj α) ⟨v.val - 1, by omega⟩
+    wordIsolatorBra q 2 k (toBoundedWord hj α) ⟨v.val - 1, by omega⟩
   else if h2 : v.val < 1 + wordSiteCount 2 k + wordSiteCount B k then
-    wordIsolatorBra hq B k (toBoundedWord hj w) ⟨v.val - (1 + wordSiteCount 2 k), by omega⟩
+    wordIsolatorBra q B k (toBoundedWord hj w) ⟨v.val - (1 + wordSiteCount 2 k), by omega⟩
   else if h3 : v.val < 1 + wordSiteCount 2 k + 2 * wordSiteCount B k then
-    wordIsolatorBra hq B k (toBoundedWord hj w)
+    wordIsolatorBra q B k (toBoundedWord hj w)
       ⟨v.val - (1 + wordSiteCount 2 k + wordSiteCount B k), by omega⟩
   else if h4 : v.val < 1 + 2 * wordSiteCount 2 k + 2 * wordSiteCount B k then
-    wordIsolatorBra hq 2 k (toBoundedWord hj α)
+    wordIsolatorBra q 2 k (toBoundedWord hj α)
       ⟨v.val - (1 + wordSiteCount 2 k + 2 * wordSiteCount B k), by omega⟩
   else pinKet hq 0
 

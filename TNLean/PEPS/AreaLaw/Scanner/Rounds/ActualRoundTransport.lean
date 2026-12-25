@@ -151,7 +151,7 @@ end Family
 at most `transportLogDimBound q r₀`, when interaction supports use the graph metric of the
 domain. Source: `08-scanner.tex`, lines 83–154. -/
 theorem actualRoundData_logDim_move_le {Λ : Finset (ℤ × ℤ)} {q R : ℕ} [NeZero q]
-    [LinearOrder (AdmissibleSupport Λ R)] (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
+    [LinearOrder (AdmissibleSupport Λ R)] (aux : Bool → ℕ)
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (hgraph : S.graph = planeDomainGraph Λ)
     (hm : 0 < S.m) (hM : 0 < S.M) (j : Fin (2 * S.n * S.m)) :
     ∀ hist c g, logDim (augmentedDimensions (V := ↥Λ) q aux)

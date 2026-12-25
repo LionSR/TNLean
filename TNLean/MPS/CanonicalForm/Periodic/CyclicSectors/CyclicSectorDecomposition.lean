@@ -127,136 +127,49 @@ theorem compressedTensor_adjointTransferMap_cornerBridge
   classical
   set F_C : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
     Kraus.mapLM (ι := β) (n := Fin n) (fun i => (C i)ᴴ) with hF_C_def
-  have hPherm : Pᴴ = P := hPproj.1.eq
-  -- On the corner, the ambient `T` and the `P*B`-adjoint transfer map agree.
-  have hTeq :
-      ∀ Y : MatrixAlg D, P * Y * P = Y →
-        Kraus.mapLM (ι := β) (n := Fin D) (fun i => (P * B i)ᴴ) Y = T Y := by
-    intro Y hY
-    have hstep :
-        Kraus.mapLM (ι := β) (n := Fin D) (fun i => (P * B i)ᴴ) Y =
-          Kraus.mapLM (ι := β) (n := Fin D) (fun i => (B i)ᴴ) Y := by
-      simp only [Kraus.transferMap_apply]
-      refine Finset.sum_congr rfl ?_
-      intro i _
-      have hPBi : ((P * B i)ᴴ) = (B i)ᴴ * P := by
-        rw [Matrix.conjTranspose_mul, hPherm]
-      simp only [Matrix.conjTranspose_conjTranspose]
-      rw [hPBi]
-      calc
-        (B i)ᴴ * P * Y * (P * B i)
-            = (B i)ᴴ * (P * Y * P) * B i := by
-              simp [Matrix.mul_assoc]
-        _ = (B i)ᴴ * Y * B i := by rw [hY]
-    rw [hstep, hT]
-  -- `cornerRestriction P T hInv = φ.conj F_C`.
-  have hConj :
-      cornerRestriction P T hInv = φ.conj F_C := by
-    refine LinearMap.ext ?_
-    intro Y
-    refine Subtype.ext ?_
-    change T Y.val = (φ.conj F_C Y).val
-    rw [LinearEquiv.conj_apply_apply]
-    have hkey := hIntertwine (φ.symm Y)
-    have hφsy : (φ (φ.symm Y)).val = Y.val :=
-      congrArg Subtype.val (LinearEquiv.apply_symm_apply φ Y)
-    rw [hφsy] at hkey
-    rw [hkey]
-    exact (hTeq Y.val Y.property).symm
+  -- On the corner, `φ` carries `F_C` to the ambient map `T`.
+  have hφT (X : Matrix (Fin n) (Fin n) ℂ) : (φ (F_C X)).val = T (φ X).val := by
+    rw [hIntertwine, ← hT]
+    simp only [Kraus.transferMap_apply, Matrix.conjTranspose_mul,
+      Matrix.conjTranspose_conjTranspose, hPproj.1.eq]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    conv_rhs => rw [← show P * (φ X).val * P = (φ X).val from (φ X).property]
+    simp only [Matrix.mul_assoc]
+  have hφsymm {Y : MatrixAlg D} (hY : P * Y * P = Y) : ∃ X, (φ X).val = Y :=
+    ⟨φ.symm ⟨Y, hY⟩, congrArg Subtype.val (φ.apply_symm_apply _)⟩
   -- Primitivity: transport from the corner via cross-space conjugation.
+  have hConj : cornerRestriction P T hInv = φ.conj F_C := by
+    refine LinearMap.ext fun Y ↦ Subtype.ext ?_
+    rw [LinearEquiv.conj_apply_apply, hφT, LinearEquiv.apply_symm_apply]
+    rfl
   have hPrim_F_C : _root_.IsPrimitive F_C :=
     (IsPrimitive.conj_iff φ F_C).mp (hConj ▸ hCornerPrim)
-  -- Irreducibility: map orthogonal projections `Q'` in `M_n(ℂ)` to corner projections.
-  -- `(φ 1).1 = P` since `(φ 1).1` is the identity of `cornerSubmodule P`.
+  -- `φ 1` is the identity `P` of the corner.
   have hφ1_eq_P : (φ 1).val = P := by
-    have hPcorn : P * P * P = P := by rw [hPproj.2, hPproj.2]
-    set Yinv : Matrix (Fin n) (Fin n) ℂ := φ.symm ⟨P, hPcorn⟩
-    have hφYinv : (φ Yinv).val = P :=
-      congrArg Subtype.val (LinearEquiv.apply_symm_apply φ ⟨P, hPcorn⟩)
-    have hPleft : (φ 1).val * P = P := by
-      have hmul := hMul 1 Yinv
-      rw [one_mul, hφYinv] at hmul
-      exact hmul.symm
-    calc
-      (φ 1).val = P * (φ 1).val * P := ((φ 1).property).symm
-      _ = P * ((φ 1).val * P) := by simp [Matrix.mul_assoc]
-      _ = P * P := by rw [hPleft]
-      _ = P := hPproj.2
+    obtain ⟨Y, hY⟩ := hφsymm (Y := P) (by rw [hPproj.2, hPproj.2])
+    have hleft : (φ 1).val * P = P := by simpa [hY] using (hMul 1 Y).symm
+    calc (φ 1).val = P * ((φ 1).val * P) := by
+          rw [← Matrix.mul_assoc]; exact (φ 1).property.symm
+      _ = P := by rw [hleft, hPproj.2]
   have hIrr : IsIrreducibleMap F_C := by
     intro Q' hQ'proj hQ'preserves
     set Q : MatrixAlg D := (φ Q').val with hQ_def
     have hQ_corner : P * Q * P = Q := (φ Q').property
-    have hQherm : Qᴴ = Q := by
-      have hstar := hStar Q'
-      rw [hQ'proj.1.eq] at hstar
-      exact hstar.symm
-    have hQidem : Q * Q = Q := by
-      have h1 := hMul Q' Q'
-      rw [hQ'proj.2] at h1
-      exact h1.symm
-    have hQP : Q * P = Q := by
-      calc Q * P = P * Q * P * P := by rw [hQ_corner]
-        _ = P * Q * (P * P) := by simp [Matrix.mul_assoc]
-        _ = P * Q * P := by rw [hPproj.2]
-        _ = Q := hQ_corner
+    have hQproj : IsOrthogonalProjection Q :=
+      ⟨by rw [Matrix.IsHermitian, ← hStar, hQ'proj.1.eq], by rw [← hMul, hQ'proj.2]⟩
+    have hQP : Q * P = Q := by rw [← hQ_corner, Matrix.mul_assoc, hPproj.2]
     have hPQ : P * Q = Q := by
-      calc P * Q = P * (P * Q * P) := by rw [hQ_corner]
-        _ = (P * P) * Q * P := by simp [Matrix.mul_assoc]
-        _ = P * Q * P := by rw [hPproj.2]
-        _ = Q := hQ_corner
-    have hQproj : IsOrthogonalProjection Q := ⟨hQherm, hQidem⟩
-    -- PreservesCorner Q T: use `hIntertwine`, `hMul`, and Q'-invariance of F_C.
+      rw [← hQ_corner, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hPproj.2]
+    -- `Q Y Q` is the image of some `Z` in the corner of `Q'`, which `F_C` preserves.
     have hQinv : PreservesCorner Q T := by
       intro Y
-      set W : MatrixAlg D := P * Y * P with hW_def
-      have hW_corner : P * W * P = W := by
-        change P * (P * Y * P) * P = P * Y * P
-        calc
-          P * (P * Y * P) * P = (P * P) * Y * (P * P) := by simp [Matrix.mul_assoc]
-          _ = P * Y * P := by rw [hPproj.2]
-      have hQYQ_eq : Q * Y * Q = Q * W * Q := by
-        calc Q * Y * Q
-            = (Q * P) * Y * (P * Q) := by rw [hQP, hPQ]
-          _ = Q * (P * Y * P) * Q := by simp [Matrix.mul_assoc]
-          _ = Q * W * Q := rfl
-      set W' : Matrix (Fin n) (Fin n) ℂ := φ.symm ⟨W, hW_corner⟩
-      have hφW' : (φ W').val = W :=
-        congrArg Subtype.val (LinearEquiv.apply_symm_apply φ ⟨W, hW_corner⟩)
-      set Z' : Matrix (Fin n) (Fin n) ℂ := Q' * W' * Q' with hZ'_def
-      have hQWQ_φZ' : Q * W * Q = (φ Z').val := by
-        have hZ'assoc : Z' = Q' * (W' * Q') := by
-          simp [hZ'_def, Matrix.mul_assoc]
-        calc
-          Q * W * Q = (φ Q').val * W * (φ Q').val := rfl
-          _ = (φ Q').val * (φ W').val * (φ Q').val := by rw [hφW']
-          _ = (φ Q').val * ((φ W').val * (φ Q').val) := by simp [Matrix.mul_assoc]
-          _ = (φ Q').val * (φ (W' * Q')).val := by rw [hMul W' Q']
-          _ = (φ (Q' * (W' * Q'))).val := by rw [hMul Q' (W' * Q')]
-          _ = (φ Z').val := by rw [← hZ'assoc]
-      have hQYQ_φZ' : Q * Y * Q = (φ Z').val := hQYQ_eq.trans hQWQ_φZ'
-      -- F_C Z' ∈ corner(Q') by Q'-invariance of F_C.
-      have hF_C_fix : Q' * F_C Z' * Q' = F_C Z' := by
-        have := hQ'preserves W'
-        simpa [hZ'_def, hF_C_def] using this
-      -- Transport Q'-invariance of F_C via φ.
-      have hφF_C_fix : (φ (F_C Z')).val = Q * (φ (F_C Z')).val * Q := by
-        have key : (φ (Q' * F_C Z' * Q')).val = Q * (φ (F_C Z')).val * Q := by
-          calc
-            (φ (Q' * F_C Z' * Q')).val
-                = (φ (Q' * (F_C Z' * Q'))).val := by rw [Matrix.mul_assoc]
-              _ = (φ Q').val * (φ (F_C Z' * Q')).val := hMul _ _
-              _ = (φ Q').val * ((φ (F_C Z')).val * (φ Q').val) := by rw [hMul (F_C Z') Q']
-              _ = Q * (φ (F_C Z')).val * Q := by simp [hQ_def, Matrix.mul_assoc]
-        rw [hF_C_fix] at key
-        exact key
-      -- `T ((φ Z').1) = (φ (F_C Z')).1`.
-      have hTφZ' : T ((φ Z').val) = (φ (F_C Z')).val := by
-        have hZ'corner : P * (φ Z').val * P = (φ Z').val := (φ Z').property
-        have hIw := (hIntertwine Z').symm
-        rw [hTeq _ hZ'corner] at hIw
-        exact hIw
-      rw [hQYQ_φZ', hTφZ']
-      exact hφF_C_fix.symm
+      obtain ⟨Z, hZ⟩ := hφsymm (Y := Q * Y * Q) (by
+        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hPQ, Matrix.mul_assoc, hQP])
+      have hZ' : Q' * Z * Q' = Z := φ.injective <| Subtype.ext <| by
+        rw [hMul, hMul, hZ, ← hQ_def, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hQproj.2,
+          Matrix.mul_assoc, hQproj.2]
+      have h := congrArg (fun X ↦ (φ X).val) (hQ'preserves Z)
+      simpa only [hZ', hMul, hφT, hZ] using h
     rcases hCornerIrr Q hQproj hQP hPQ hQinv with hQ0 | hQP_eq
     · left
       apply φ.injective

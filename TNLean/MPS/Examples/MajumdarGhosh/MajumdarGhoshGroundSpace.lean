@@ -309,22 +309,7 @@ private lemma majumdarGhosh_mem_groundSpace_four {ψ : NSiteSpace (Fin 2) (3 + 1
   rcases h01 a with rfl | rfl <;> rcases h01 b with rfl | rfl <;>
     rcases h01 c with rfl | rfl <;> rcases h01 e with rfl | rfl <;>
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-  · linear_combination -hL0a
-  · linear_combination -hL1a
-  · linear_combination hL1a - hR0c + (-2*ψ ![0, 1, 0, 0]) * hs
-  · linear_combination (2*ψ ![0, 0, 1, 1]) * hs
-  · linear_combination (2*ψ ![0, 1, 0, 0]) * hs
-  · linear_combination -hR0d + (-2*ψ ![0, 0, 1, 1] - 2*ψ ![0, 1, 1, 0]) * hs
-  · linear_combination (2*ψ ![0, 1, 1, 0]) * hs
-  · linear_combination -hR0b
-  · linear_combination -hL0c - hL1a + hR0c
-  · linear_combination -hL1c + hR0d + (2*ψ ![0, 1, 1, 0]) * hs
-  · linear_combination -hL0d + (-2*ψ ![0, 1, 1, 0] - 2*ψ ![1, 1, 0, 0]) * hs
-  · linear_combination (2*ψ ![1, 0, 1, 1]) * hs
-  · linear_combination (2*ψ ![1, 1, 0, 0]) * hs
-  · linear_combination -hL1d + hR0b + (-2*ψ ![1, 0, 1, 1]) * hs
-  · linear_combination -hL0b
-  · linear_combination -hL1b
+  all_goals grind
 
 /-- The intersection property from four sites on: the overlap comparison of
 the two restrictions is decided by graded injectivity at \(M-1\ge3\) sites,

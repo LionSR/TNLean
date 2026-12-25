@@ -74,8 +74,6 @@ Appendix C.2, Proposition `prop3to4`, lines 1786--1796.  See
 `docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
 theorem nonempty_orthogonalCommutingSectorFamily_of_bntSectorSAL
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q')
     {R : (s : Fin S.basisCount) →
       Matrix (Fin (S.basisDim s)) (Fin (S.basisDim s)) ℂ}
     {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
@@ -86,16 +84,16 @@ theorem nonempty_orthogonalCommutingSectorFamily_of_bntSectorSAL
     (hη : EtaStructure ρ) (hR : ∀ s : Fin S.basisCount, R s ≠ 0)
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hSectorSAL : ∀ s : Fin S.basisCount,
-      IsSAL (S.commonWeightAbsorbedBasis hWeight s)) :
+      IsSAL (S.commonWeightAbsorbedBasis s)) :
     Nonempty (OrthogonalCommutingSectorFamily
-      (fun s ↦ S.commonWeightAbsorbedBasis hWeight s)) :=
+      (fun s ↦ S.commonWeightAbsorbedBasis s)) :=
   nonempty_orthogonalCommutingSectorFamily_of_isSAL _
     (fun s ↦ bntSectorProjection hC hρ hη hR s)
     (fun s ↦ bntSectorProjection_isOrthogonal hC hρ hη hR s)
     (fun hst ↦ bntSectorProjection_mul_eq_zero hC hρ hη hR hst)
-    (fun s ↦ commonWeightAbsorbedBasis_isInjective S hWeight hSpan s)
+    (fun s ↦ commonWeightAbsorbedBasis_isInjective S hSpan s)
     (fun s ↦ bntSectorProjection_twoSided_physicalSlice_commonWeightAbsorbedBasis
-      S hWeight hC hρ hη hR s)
+      S hC hρ hη hR s)
     hSectorSAL
 
 /-- Once the absorbed BNT representatives satisfy SAL, their supported
@@ -125,11 +123,11 @@ theorem hasGSNNCHForm_of_bntSectorSAL
     (hη : EtaStructure ρ) (hR : ∀ s : Fin S.basisCount, R s ≠ 0)
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (hSectorSAL : ∀ s : Fin S.basisCount,
-      IsSAL (S.commonWeightAbsorbedBasis hWeight s)) :
+      IsSAL (S.commonWeightAbsorbedBasis s)) :
     HasGSNNCHForm M := by
   obtain ⟨F⟩ :=
     nonempty_orthogonalCommutingSectorFamily_of_bntSectorSAL
-      S hWeight hC hρ hη hR hSpan hSectorSAL
+      S hC hρ hη hR hSpan hSectorSAL
   exact hasGSNNCHForm_of_commonWeightAbsorbedBasis
     M S hM hWeight F
 

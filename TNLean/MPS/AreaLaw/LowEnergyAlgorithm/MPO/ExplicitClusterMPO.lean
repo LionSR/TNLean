@@ -271,7 +271,7 @@ theorem explicitClusterMPOTensorOnStates_interior {N q r : ℕ} (hq : 1 ≤ q)
 /-- The explicit `eq:Atensor` MPO reindexed and zero-padded into `MPOTensor q (r ^ 2 * q ^ r)`.
 ALVV, arXiv:1602.08828v2, Theorem `thm:cluster` and `eq:Atensor`, lines 1298–1302 and
 2078–2118. -/
-noncomputable def explicitClusterMPOTensor {N q r : ℕ} (hq : 1 ≤ q) (_hr : 0 < r)
+noncomputable def explicitClusterMPOTensor {N q r : ℕ} (hq : 1 ≤ q)
     (h : Fin N → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ)
     (hs : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h i) {i.castSucc, i.succ})
     (β : ℝ) (a : Fin (N + 1)) : MPOTensor q (r ^ 2 * q ^ r) :=
@@ -702,16 +702,16 @@ theorem traceChainOperator_explicitClusterMPOTensor_eq (hq : 1 ≤ q) (hr : 0 < 
     (h : Fin N → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ)
     (hs : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h i) {i.castSucc, i.succ})
     (β : ℝ) :
-    MPOTensor.traceChainOperator (explicitClusterMPOTensor hq hr h hs β) 1 =
+    MPOTensor.traceChainOperator (explicitClusterMPOTensor (r := r) hq h hs β) 1 =
       truncatedExp (pathGraph N) (fun C ↦ r ≤ C.card) h β := by
   ext σ τ
   change Matrix.trace ((1 : Matrix (Fin (r ^ 2 * q ^ r)) (Fin (r ^ 2 * q ^ r)) ℂ) *
     (List.ofFn (fun a : Fin (N + 1) ↦
-      explicitClusterMPOTensor hq hr h hs β a (σ a, τ a))).prod) = _
+      explicitClusterMPOTensor (r := r) hq h hs β a (σ a, τ a))).prod) = _
   rw [Matrix.one_mul]
   let e := Fintype.equivFin (ClusterSignalState r q)
   have hmap : List.ofFn (fun a : Fin (N + 1) ↦
-      explicitClusterMPOTensor hq hr h hs β a (σ a, τ a)) =
+      explicitClusterMPOTensor (r := r) hq h hs β a (σ a, τ a)) =
       (List.ofFn (fun a : Fin (N + 1) ↦
         (explicitClusterMPOTensorOnStates (r := r) hq h hs β a (σ a, τ a)).reindex e e)).map
         (Matrix.zeroPad (r ^ 2 * q ^ r)) := by

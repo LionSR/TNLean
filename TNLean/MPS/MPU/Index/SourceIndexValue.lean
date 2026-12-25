@@ -233,7 +233,7 @@ $$
 This is the final arithmetic implication in arXiv:2502.20257, line 1547. The
 rank-product identity and vanishing of the source-index value are explicit
 hypotheses; no finite-order or blocking-independent index statement is asserted. -/
-theorem sourceRanks_eq_physDim_of_sourceIndexValue_eq_zero [Finite α]
+theorem sourceRanks_eq_physDim_of_sourceIndexValue_eq_zero
     (U : MPTensor (α × α) (Fin D)) (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) {d : ℕ} (hd : 0 < d)
     (hprod : r[U] * ℓ[U] = d ^ 2) (hindex : sourceIndexValue U = 0) :
     r[U] = d ∧ ℓ[U] = d := by
