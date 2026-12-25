@@ -55,22 +55,6 @@ open scoped Matrix BigOperators Matrix.Norms.Operator
 
 namespace MPSTensor
 
-/-- Physical mixing commutes with a weighted direct sum, letter by letter.
-Source: arXiv:1708.00029, Section 4.2, lines 834--845. -/
-theorem toTensorFromBlocks_sum_smul {α β : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (B : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (W : Matrix β α ℂ) (τ : β) :
-    ∑ σ, W τ σ • toTensorFromBlocks μ B σ =
-      toTensorFromBlocks μ (fun k τ ↦ ∑ σ, W τ σ • B k σ) τ := by
-  classical
-  ext x y
-  simp only [toTensorFromBlocks, Matrix.sum_apply, Matrix.smul_apply,
-    Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.blockDiagonal'_apply]
-  split_ifs with h
-  · rw [Finset.smul_sum]
-    exact Finset.sum_congr rfl fun σ _ ↦ smul_comm _ _ _
-  · simp
-
 /-- Unit-modulus block scalars define a unitary on the flattened bond space.
 Source: arXiv:1708.00029, Section 4.2, lines 834--845. -/
 theorem blockScalarMatrix_mem_unitaryGroup {r : ℕ} {dim : Fin r → ℕ}

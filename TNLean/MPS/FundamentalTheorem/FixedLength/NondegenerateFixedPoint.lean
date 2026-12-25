@@ -7,11 +7,12 @@ module
 
 public import QICLean.Algebra.Matrix.MonomialMatrix
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
-import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Kraus.Transfer
 import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
 import QICLean.Channel.KrausMap.KrausMap
+import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 
 /-!
 # Uniqueness of the canonical form for a nondegenerate fixed point
@@ -168,62 +169,47 @@ theorem pgvwc07_uniqueness_of_nondegenerate {B C : MPSTensor d D} {L₀ N : ℕ}
     ∃ (σ : Equiv.Perm (Fin D)) (φ : Fin D → ℂ) (ξ : ℂ), (∀ a, ‖φ a‖ = 1) ∧ ‖ξ‖ = 1 ∧ ξ ^ N = 1 ∧
       ∀ i, B i = ξ • (Matrix.monomial σ φ * C i * (Matrix.monomial σ φ)ᴴ) := by
   classical
-  obtain ⟨U, ξ, hξ, hξN, hconj⟩ :=
-    pgvwc07_uniqueness_of_canonical_form ⟨hB⟩ hC hC1 hN hstate hnonzero
-  obtain ⟨hC⟩ := hC
+  have hletter := exists_apply_ne_zero_of_mpv_ne_zero B (by omega) hnonzero
   have : NeZero D := by
     obtain ⟨σ₀, hσ₀⟩ := hnonzero
     exact ⟨fun hD => hσ₀ (by subst hD; simp [mpv, coeff, Matrix.trace])⟩
-  obtain ⟨V, hV⟩ := U
+  obtain ⟨hC⟩ := hC
+  obtain ⟨lam, hlam, -, hBsum⟩ := hB.exists_weight_sum_mul_conjTranspose_eq_of_isNBlkInjective hC1
+  obtain ⟨lam', hlam', -, hCsum⟩ := hC.exists_weight_sum_mul_conjTranspose_eq_of_isNBlkInjective
+    (isNBlkInjective_of_fixedLength_mpv_eq hletter hC1 hN.le hstate)
+  obtain ⟨rfl, ⟨V, hV⟩, ξ, hξ, hξN, hconj⟩ :=
+    pgvwc07_uniqueness_of_weighted hlam hlam' hBsum hCsum hC1 hN hstate hnonzero
   simp only at hconj
   have hVV : V * Vᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hV
   have hVV' : Vᴴ * V = 1 := Matrix.mem_unitaryGroup_iff'.mp hV
-  have hξξ : starRingEnd ℂ ξ * ξ = 1 := by rw [Complex.conj_mul', hξ]; simp
   choose ΛB hBpos hBdiag hBfix hBinj using hnondeg
   choose ΛC hCpos hCdiag hCfix using hC.dual_fixedPoint
-  obtain ⟨lam, hlam, -, hBsum⟩ := hB.exists_weight_sum_mul_conjTranspose_eq_of_isNBlkInjective hC1
-  have hCsum : ∑ i, C i * (C i)ᴴ = ((lam : ℂ) ^ 2) • 1 := by
-    have hi : ∀ i, C i * (C i)ᴴ = Vᴴ * (B i * (B i)ᴴ) * V := fun i => by
-      have hBB : B i * (B i)ᴴ = V * C i * Vᴴ * (V * C i * Vᴴ)ᴴ := by
-        rw [hconj i, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-          Complex.star_def, mul_comm ξ, hξξ, one_smul]
-      rw [hBB]
-      simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc,
-        hVV', Matrix.mul_one]
-      simp only [← Matrix.mul_assoc Vᴴ V, hVV', Matrix.one_mul]
-    rw [Finset.sum_congr rfl fun i _ => hi i, ← Finset.sum_mul, ← Finset.mul_sum, hBsum,
-      Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hVV']
   set ΛB' := Matrix.diagonal (hB.dualDiag ΛB)
   set ΛC' := Matrix.diagonal (hC.dualDiag ΛC)
   have hBeig := hB.sum_conjTranspose_mul_diagonal_mul hBdiag hBfix hBsum
   have hCeig := hC.sum_conjTranspose_mul_diagonal_mul hCdiag hCfix hCsum
   -- `V Λ_C V†` is another positive eigenvector of the dual map of `B`.
-  have hVeig : ∑ i, (B i)ᴴ * (V * ΛC' * Vᴴ) * B i = ((lam : ℂ) ^ 2) • (V * ΛC' * Vᴴ) := by
-    have hi : ∀ i, (B i)ᴴ * (V * ΛC' * Vᴴ) * B i = V * ((C i)ᴴ * ΛC' * C i) * Vᴴ := fun i => by
-      rw [hconj i, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul,
-        smul_smul, Complex.star_def, hξξ, one_smul]
-      simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-      simp only [← Matrix.mul_assoc Vᴴ V, hVV', Matrix.one_mul]
-    rw [Finset.sum_congr rfl fun i _ => hi i, ← Finset.sum_mul, ← Finset.mul_sum, hCeig,
-      Matrix.mul_smul, Matrix.smul_mul]
-  have hVpos : (V * ΛC' * Vᴴ).PosDef :=
-    (Matrix.IsUnit.posDef_star_right_conjugate_iff
-      (IsUnit.of_mul_eq_one _ hVV)).mpr (hC.posDef_diagonal_dualDiag hCpos)
+  have hVeig := mapLM_mul_mul_conjTranspose_eq_smul (A := fun i => (C i)ᴴ) (B := fun i => (B i)ᴴ)
+    (S := V) (τ := ΛC') (ζ := star ξ) (a := lam ^ 2)
+    (fun i => by simp [hconj i, Matrix.mul_assoc, hVV'])
+    (by simpa only [Kraus.mapLM_apply, Kraus.map, Matrix.conjTranspose_conjTranspose,
+      Complex.ofReal_pow] using hCeig)
   have hirr : IsIrreducibleMap (Kraus.mapLM fun i => (B i)ᴴ) :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose B
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B
         (Kraus.isIrreducibleFamily_of_isIrreducibleAction B
           (isIrreducibleAction_of_isNBlkInjective hC1)))
-  obtain ⟨c, hc⟩ := eigenvector_eq_smul_of_irreducible_positive
-    (Kraus.mapLM fun i => (B i)ᴴ) (Kraus.isPositiveMap_mapLM _) hirr (sq_nonneg lam) hVpos
-    (Z := ΛB')
-    (by simpa only [Kraus.mapLM_apply, Kraus.map, Matrix.conjTranspose_conjTranspose,
-      Complex.ofReal_pow] using hVeig)
+  obtain ⟨-, c, -, hc⟩ := eq_and_exists_pos_smul_of_posDef_eigenvectors
+    (Kraus.isPositiveMap_mapLM _) hirr
+    (by simpa [Complex.normSq_eq_norm_sq, hξ] using pow_pos hlam 2) (pow_pos hlam 2)
+    ((Matrix.IsUnit.posDef_star_right_conjugate_iff
+      (IsUnit.of_mul_eq_one _ hVV)).mpr (hC.posDef_diagonal_dualDiag hCpos))
+    (hB.posDef_diagonal_dualDiag hBpos) hVeig
     (by simpa only [Kraus.mapLM_apply, Kraus.map, Matrix.conjTranspose_conjTranspose,
       Complex.ofReal_pow] using hBeig)
-  have hinter : ΛB' * V = V * Matrix.diagonal (c • hC.dualDiag ΛC) := by
-    rw [hc, Matrix.diagonal_smul, Matrix.smul_mul, Matrix.mul_assoc, hVV', Matrix.mul_one,
-      Matrix.mul_smul]
+  have hinter : ΛB' * V = V * Matrix.diagonal ((c : ℂ) • hC.dualDiag ΛC) := by
+    rw [show ΛB' = (c : ℂ) • (V * ΛC' * Vᴴ) from hc, Matrix.diagonal_smul, Matrix.smul_mul,
+      Matrix.mul_assoc, hVV', Matrix.mul_one, Matrix.mul_smul]
   -- Condition C1 leaves one block, so the entries of `Λ_B` on the whole bond space are distinct.
   have hinj : Function.Injective (hB.dualDiag ΛB) := fun a b hab => by
     apply hB.index.symm.injective

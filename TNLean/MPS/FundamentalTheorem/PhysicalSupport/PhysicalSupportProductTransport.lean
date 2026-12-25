@@ -12,8 +12,6 @@ import QICLean.Channel.KrausMap.SingleKrausPositivity
 import TNLean.MPS.Tensor.CyclicWindowIndex
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import QICLean.Channel.KrausMap.SingleKrausMap
-import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
 
 /-!
 # Finite-chain products on an isometric physical support
@@ -590,38 +588,9 @@ theorem CommutingForm.exists_positive_cyclic_eta_block_decomposition
           (Matrix.piKronecker fun _ : Fin N ↦ U) := by
     simp only [singleKrausMap_apply, ← Matrix.conjTranspose_piKronecker,
       Matrix.conjTranspose_conjTranspose, Matrix.star_eq_conjTranspose]
-  have hcyclic := reindex_product_placeAlong_ringWindow_of_etaPair_decomposition
-    hN dl dr e η (star (U ⊗ₖ U) * data.pairBond * (U ⊗ₖ U)) hB
-  calc
-    Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (star (Matrix.piKronecker fun _ : Fin N ↦ U) * mpo M N *
-          (Matrix.piKronecker fun _ : Fin N ↦ U)) =
-      Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ Uᴴ) (mpo M N)) :=
-          congrArg (Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-            (Matrix.etaCyclicEdgeEquiv dl dr e)) hglobal.symm
-    _ = Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (Matrix.etaCyclicEdgeEquiv dl dr e)
-        ((c : ℂ) • (List.ofFn fun i : Fin N ↦
-          ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-            (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
-              (finTwoArrowEquiv (Fin d)).symm
-              (star (U ⊗ₖ U) * data.pairBond * (U ⊗ₖ U)))).prod) :=
-          congrArg (Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-            (Matrix.etaCyclicEdgeEquiv dl dr e)) hconj
-    _ = (c : ℂ) • Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (Matrix.etaCyclicEdgeEquiv dl dr e)
-        (List.ofFn fun i : Fin N ↦
-          ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-            (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
-              (finTwoArrowEquiv (Fin d)).symm
-              (star (U ⊗ₖ U) * data.pairBond * (U ⊗ₖ U)))).prod := by
-          rfl
-    _ = (c : ℂ) • Matrix.blockDiagonal' fun k : Fin N → Fin K ↦
-        fun x y ↦ ∏ n : Fin N, η (k n) (k (n + 1)) (x n) (y n) :=
-          congrArg ((c : ℂ) • ·) hcyclic
+  rw [← hglobal, hconj]
+  exact congrArg ((c : ℂ) • ·) (reindex_product_placeAlong_ringWindow_of_etaPair_decomposition
+    hN dl dr e η (star (U ⊗ₖ U) * data.pairBond * (U ⊗ₖ U)) hB)
 
 end MPOTensor
 
