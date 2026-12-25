@@ -94,9 +94,9 @@ For any gapped nearest-neighbour chain `0 ≤ hᵢ ≤ 1` with spectral gap `γ 
 `log(1/β) ≤ 2(L + 2)`, setting `w = min 1 (γ / 4)`, `etaLD = 3 w < γ`, `β' = β / (L + r + 10)`
 for any `r ≥ dim G`, and `R = c + 1` sequential `power = 1` macro-rounds, the tree begun at single
 sites gives Borel measurability, joint failure probability at most `(L - 1) β`, unconditional root
-dimension `≤ D s`, and root `3 / 200`-closeness to `G` on `Good`. The program finds the energy estimates
-that `Generate` needs by itself. Supporting ALVV, arXiv:1602.08828v2,
-Theorem `t:alg1`, lines 1777–1818. -/
+dimension `≤ D s`, and root `3 / 200`-closeness to `G` on `Good`. The program finds the energy
+estimates that `Generate` needs by itself. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1`,
+lines 1777–1818. -/
 theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
     (hq : 2 ≤ q) (hγ : 0 < γ) (hbeta : 0 < beta) (hbeta1 : beta < 1)
     (hlogb : Real.log (1 / beta) ≤ 2 * ((L : ℝ) + 2))
