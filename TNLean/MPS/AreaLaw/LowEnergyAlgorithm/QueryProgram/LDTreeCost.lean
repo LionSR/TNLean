@@ -202,10 +202,10 @@ noncomputable def ldAlgorithmOutputBond (L q : ℕ) (etaLD w c₀ δ : ℝ) (r :
 
 /-- **The low-energy algorithm under Assumption (LD)**, with all its parameters fixed. The inputs
 are the interaction `Φ`, the window `η_LD`, the buffer `w` lost at each level of the tree, the
-cutoff `c₀` of the output, the accuracy `δ`, the number `r` of eigenvalues within `η_LD` of the
-least one, the number `k` of states to return, and the random choices `U`. All other parameters are
-explicit functions of `q, η_LD, w, c₀, L, r, δ`, and `Φ` enters only through the queries. ALVV,
-arXiv:1602.08828v2, Figure `fig:algo1` (lines 1620–1645) and Theorem 6.3 (`t:alg2`,
+cutoff `c₀` of the output, the accuracy `δ`, an upper bound `r` of the number of eigenvalues within
+`η_LD` of the least one, the number `k` of states to return, and the random choices `U`. The number
+`k` enters only in the last extraction; all other parameters are explicit functions of
+`q, η_LD, w, c₀, L, r, δ`, and `Φ` enters only through the queries. ALVV, arXiv:1602.08828v2, Figure `fig:algo1` (lines 1620–1645) and Theorem 6.3 (`t:alg2`,
 lines 1869–1878). -/
 noncomputable def ldAlgorithm (hq : 2 ≤ q) (etaLD w c₀ δ : ℝ) (r k : ℕ)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (U : IntervalSamplingChoices L q) :
@@ -227,7 +227,7 @@ end NamedAlgorithm
 section HeadlineTheorems
 
 /-- **Theorem 6.3 (`t:alg2`) for the algorithm `ldAlgorithm`, at every margin.** At fixed `q ≥ 2`
-and `η_LD > 0`, let the number of eigenvalues within `η_LD` of the least one be
+and `η_LD > 0`, let the number of eigenvalues within `η_LD` of the least one be at most
 `r ≤ C_r (L + 1)^{p_r}` and let `1 / δ ≤ C_δ (L + 1)^{p_δ}`. There is a constant `C > 0`,
 independent of `(L, μ, Φ, δ, o)`, such that for every `L ≥ 2`, every margin `0 < μ ≤ η_LD` and
 **every valid oracle `o`** the program `ldAlgorithm` with buffer `w = μ / (3 (⌈log₂ L⌉ + 1))` and
@@ -256,7 +256,7 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
           (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
         let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
           hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-        ∀ r k : ℕ, Module.finrank ℂ (G etaLD) = r → Module.finrank ℂ (G (etaLD - μ)) = k →
+        ∀ r k : ℕ, Module.finrank ℂ (G etaLD) ≤ r → Module.finrank ℂ (G (etaLD - μ)) = k →
         (r : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
         let Λ := Real.log ((L : ℝ) + 2) * max 1 (1 / μ)
         let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
@@ -287,12 +287,12 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
     hK hq hLD hCr hCδ
   obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
   refine ⟨C', hC.trans_le hCC', ?_⟩
-  rintro L hL μ hμ hμLD Φ h0 h1 δ hδ hδ1 config hRaw G _ _ rfl rfl hrG hδ_hi Λ Q w Bout prog
+  rintro L hL μ hμ hμLD Φ h0 h1 δ hδ hδ1 config hRaw G r _ hGr rfl hrG hδ_hi Λ Q w Bout prog
   set LL := Real.log ((L : ℝ) + 2)
   obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
   let : Nonempty (Fin L → Fin q) := config
-  have hrG1 : 1 ≤ Module.finrank ℂ (G etaLD) :=
-    Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  have hrG1 : 1 ≤ r :=
+    (Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)).trans hGr
   have hclog1 : 1 ≤ Nat.clog 2 L := by
     have : 0 < Nat.clog 2 L := Nat.clog_pos (by decide) (by omega)
     omega
@@ -331,15 +331,14 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
     nlinarith only [hμ, hclogR]
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
   obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 c₀ hc₀_nn
-    hc₀₁ (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1
-  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ (G etaLD)) μ w c₀ c₁ δ Λ hL hμ
+    hc₀₁ (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1 r _ hGr rfl
+  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r μ w c₀ c₁ δ Λ hL hμ
     hμLD hΛ hΛμ hrG1 hrG hw hw_lo hw_hi hc₀_nn hc₀₁ hc₁_lt hsep htop hδ hδ1 hδ_hi
-  let rG := Module.finrank ℂ (G etaLD)
   let D := softLDGenerateCount q w etaLD
-  let Dref := rG ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q rG etaLD (3 * w) (1 / 10000))⌋₊
+  let Dref := r ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q r etaLD (3 * w) (1 / 10000))⌋₊
   let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-  let s := Nat.ceil (4096 * (rG : ℝ) *
-    (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
+  let s := Nat.ceil (4096 * (r : ℝ) *
+    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
   let power := Nat.clog D s
   let delta' := ldOutputAccuracy c₀ (L : ℝ) δ
   let τ := ldAffineRefinementSteps L etaLD c₀ c₁ delta'
@@ -349,7 +348,7 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
     positivity
   refine ⟨hBout_le.trans (Real.exp_le_exp.mpr
     (mul_le_mul_of_nonneg_right hCC' hQ0)), ?_⟩
-  have htot := htotal L rG power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ hCost_le
+  have htot := htotal L r power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ hCost_le
   intro o ho
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
@@ -379,7 +378,7 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
         let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
           hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
         let x := etaLD - 3 * (μ / (3 * Real.log (L : ℝ))) * ((Nat.clog 2 L : ℝ) + 1)
-        ∀ r k : ℕ, Module.finrank ℂ (G etaLD) = r → Module.finrank ℂ (G x) = k →
+        ∀ r k : ℕ, Module.finrank ℂ (G etaLD) ≤ r → Module.finrank ℂ (G x) = k →
         (r : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
         let Λ := Real.log ((L : ℝ) + 2) * max 1 (1 / μ)
         let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
@@ -410,13 +409,13 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
     hK hq hLD hCr hCδ
   obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
   refine ⟨C', hC.trans_le hCC', ?_⟩
-  rintro L hL μ hμ hbuf Φ h0 h1 δ hδ hδ1 config hRaw G x _ _ rfl rfl hrG hδ_hi Λ Q w Bout
+  rintro L hL μ hμ hbuf Φ h0 h1 δ hδ hδ1 config hRaw G x r _ hGr rfl hrG hδ_hi Λ Q w Bout
     prog
   set LL := Real.log ((L : ℝ) + 2)
   obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
   let : Nonempty (Fin L → Fin q) := config
-  have hrG1 : 1 ≤ Module.finrank ℂ (G etaLD) :=
-    Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
+  have hrG1 : 1 ≤ r :=
+    (Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)).trans hGr
   have hlogL : 0 < Real.log (L : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
   have hlogLL : Real.log (L : ℝ) ≤ LL :=
     Real.log_le_log (by exact_mod_cast (by omega : 0 < L)) (by linarith)
@@ -455,15 +454,14 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
   have hwin := shortened_window_le_source_window hL hμ.le etaLD (minEigenvalue hRaw) δ
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
   obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 x hx_nn
-    hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1
-  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ (G etaLD)) μ w x c₁ δ Λ hL hμ
+    hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1 r _ hGr rfl
+  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r μ w x c₁ δ Λ hL hμ
     hμLD hΛ hΛμ hrG1 hrG hw hw_lo le_rfl hx_nn hx_lt hc₁_lt hsep htop hδ hδ1 hδ_hi
-  let rG := Module.finrank ℂ (G etaLD)
   let D := softLDGenerateCount q w etaLD
-  let Dref := rG ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q rG etaLD (3 * w) (1 / 10000))⌋₊
+  let Dref := r ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q r etaLD (3 * w) (1 / 10000))⌋₊
   let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-  let s := Nat.ceil (4096 * (rG : ℝ) *
-    (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
+  let s := Nat.ceil (4096 * (r : ℝ) *
+    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
   let power := Nat.clog D s
   let delta' := ldOutputAccuracy x (L : ℝ) δ
   let τ := ldAffineRefinementSteps L etaLD x c₁ delta'
@@ -473,7 +471,7 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
     positivity
   refine ⟨hBout_le.trans (Real.exp_le_exp.mpr
     (mul_le_mul_of_nonneg_right hCC' hQ0)), ?_⟩
-  have htot := htotal L rG power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ hCost_le
+  have htot := htotal L r power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ hCost_le
   intro o ho
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
