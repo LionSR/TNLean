@@ -3124,6 +3124,7 @@ public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 public import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
 public import TNLean.PEPS.Injectivity.Normal.NormalSquareComparisonRegion
 public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
+public import TNLean.PEPS.Injectivity.PhysicalProjectionFamily
 public import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
 public import TNLean.PEPS.Injectivity.Region.CycleMPSInjectivity
 public import TNLean.PEPS.Injectivity.Region.DisjointUnion

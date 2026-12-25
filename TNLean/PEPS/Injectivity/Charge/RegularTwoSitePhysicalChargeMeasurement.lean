@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeDetector
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
 import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+import TNLean.PEPS.Injectivity.PhysicalProjectionFamily
 import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
 import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 
@@ -84,75 +85,6 @@ theorem regularTwoSitePhysicalChargeColumn_eq_image (i : ι) (j : κ)
   simp_rw [Matrix.mulVec_smul, Matrix.mulVec_single_one]
   funext s
   simp [regularTwoSitePhysicalChargeColumn, Matrix.kroneckerMap, mul_assoc]
-
-omit [Group G] [Fintype G] [DecidableEq G] [Fintype ι] [Fintype κ]
-  [DecidableEq ι] [DecidableEq κ] [Fintype A] [Fintype B] in
-/-- A complete commuting virtual projection family induces a complete physical
-measurement through a supported scaled isometry. The extra outcome is the
-orthogonal complement of the physical image. Source: the local physical
-isometry argument in SCP10, lines 2464–2486; auxiliary finite-dimensional form. -/
-theorem exists_physicalProjectionFamily {H K L : Type*}
-    [Fintype H] [Fintype K] [Fintype L]
-    [DecidableEq H] [DecidableEq K] [DecidableEq L]
-    (T : Matrix H K ℂ) (P : Matrix K K ℂ) (D : L → Matrix K K ℂ)
-    (c : ℝ) (hc : 0 < c)
-    (hGram : T.conjTranspose * T = (c : ℂ) • P) (hTP : T * P = T)
-    (hDh : ∀ l, (D l).IsHermitian)
-    (hDD : ∀ l m, D l * D m = if l = m then D l else 0)
-    (hDP : ∀ l, Commute (D l) P) (hDsum : ∑ l, D l = 1) :
-    ∃ Q : Option L → Matrix H H ℂ,
-      (∀ l, (Q l).IsHermitian ∧ (Q l).PosSemidef) ∧
-      (∀ l m, Q l * Q m = if l = m then Q l else 0) ∧
-      (∑ l, Q l = 1) ∧ (Q none*T = 0) ∧
-      ∀ l, Q (some l)*T = T*D l := by
-  classical
-  let F : L → Matrix H H ℂ := fun l => (c : ℂ)⁻¹ • (T*D l*T.conjTranspose)
-  have hF (l : L) : (F l).IsHermitian ∧ (F l).PosSemidef ∧
-      F l*F l = F l ∧ F l*T = T*D l :=
-    Matrix.scaledProjectionTransport_properties T P (D l) c hc hGram hTP (hDP l).eq
-      (hDh l) (by simpa using hDD l l)
-  have hFF (l m : L) : F l*F m = if l=m then F l else 0 := by
-    change F l*((c : ℂ)⁻¹ • (T*D m*T.conjTranspose)) = _
-    rw [Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, (hF l).2.2.2,
-      Matrix.mul_assoc T (D l) (D m), hDD]
-    split_ifs <;> simp [F]
-  let S : Matrix H H ℂ := ∑ l, F l
-  have hSh : S.IsHermitian := by
-    change (∑ l, F l).conjTranspose = ∑ l, F l
-    rw [Matrix.conjTranspose_sum]
-    exact Finset.sum_congr rfl fun l _ => (hF l).1.eq
-  have hFS (l : L) : F l*S = F l := by
-    simp only [S, Matrix.mul_sum, hFF]
-    simp
-  have hSF (l : L) : S*F l = F l := by
-    simp only [S, Matrix.sum_mul, hFF]
-    simp
-  have hSI : S*S = S := by
-    simp only [S, Matrix.sum_mul]
-    exact Finset.sum_congr rfl fun l _ => hFS l
-  have hST : S*T = T := by
-    simp only [S, Matrix.sum_mul]
-    simp_rw [(hF _).2.2.2]
-    rw [← Matrix.mul_sum, hDsum, Matrix.mul_one]
-  let C : Matrix H H ℂ := 1-S
-  have hCh : C.IsHermitian := Matrix.isHermitian_one.sub hSh
-  have hCI : C*C=C := by
-    simp only [C, Matrix.mul_sub, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_one,
-      hSI, sub_self, sub_zero]
-  have hCp : C.PosSemidef := by
-    simpa only [hCh.eq, hCI] using Matrix.posSemidef_self_mul_conjTranspose C
-  let Q : Option L → Matrix H H ℂ := fun l => l.elim C F
-  refine ⟨Q, ?_, ?_, ?_, ?_, fun l => (hF l).2.2.2⟩
-  · rintro (_ | l)
-    · exact ⟨hCh, hCp⟩
-    · exact ⟨(hF l).1, (hF l).2.1⟩
-  · rintro (_ | l) (_ | m)
-    · exact hCI
-    · simp [Q, C, Matrix.sub_mul, hSF]
-    · simp [Q, C, Matrix.mul_sub, hFS]
-    · simpa [Q] using hFF l m
-  · simp [Q, C, S]
-  · simp [Q, C, Matrix.sub_mul, hST]
 
 private theorem two_site_matrix_data
     (a : (ι → G) → A → ℂ) (b : (κ → G) → B → ℂ)
