@@ -847,7 +847,7 @@ boundary-spanning split-index state at sufficiently large ring size.
 \begin{tntensors}
     \tndeclare{Z}{gate, yellow}
     \tndeclare{s}{matrix, yellow}
-    \tndeclare{C,C^\dagger}{gate, gray, wide=8}
+    \tndeclare{C}{gate, gray, wide=8}
     \tndeclare{M_L,M_R,E_L,E_R}{gate, orange, wide=2}
     \tndeclare{O_L,O_R}{gate, green, wide=2}
     \tndeclare{\psi_{\mathrm{SI}}(S,N),\varphi}{state, violet, wide=8}
@@ -2112,15 +2112,14 @@ three defect domains and maps, which the displayed matrices do not specify.
 \subsection{The blocked GHZ state and its CZX invariance}
 
 \begin{tntensors}
-    \tndeclare{A^{\mathrm{GHZ}}}{mps, gray}
     \tndeclare{\widehat A}{mps, gray}                 % the blocked GHZ tensor
     \tndeclare{A_x,A_{1-x},A_{hx}}{state, orange}     % its two sectors, of bond dimension one
-    \tndeclare{B,\mathcal U_g,\mathcal U_h,\mathcal U_k,\mathcal U_{h_1}}{mpo, gray}
+    \tndeclare{B,\mathcal U_g,\mathcal U_h}{mpo, gray}
     \tndeclare{T}{mpo, gray}
     \tndeclare{B_x}{mps, blue}                        % CZX on a sector
     \tndeclare{C_x}{matrix, blue}
     \tndeclare{p_x,p_{1-x},V_x,V_{1-x}}{matrix, taper-left, green, left=none}
-    \tndeclare{q_x,q_{1-x},W_x,W_{1-x}}{matrix, taper-right, green, right=none}
+    \tndeclare{q_x,q_{1-x},W_x}{matrix, taper-right, green, right=none}
     \tndeclare{F^<_{g,g}}{split, orange, left=none}   % onto the trivial bond
     \tndeclare{F^>_{g,g}}{fuse, orange, right=none}
     \tndeclare{Y^{\mathsf T}}{matrix, red}
@@ -3124,7 +3123,6 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
     \tndeclare{X_2}{outputleft, orange, down[orange, heavy]}
     \tndeclare{Y_2}{outputright, orange, up[orange, heavy]}
     \tndeclare{w,w^\dagger}{gate, wide=2, violet}
-    \tndeclare{G_j,G_{j+1}}{gate, wide=2, red}
 \end{tntensors}
 \begin{definition}[The displayed CZX circuit tuple]
     \label{def:mpug_czx_circuit_tuple}
@@ -4003,8 +4001,8 @@ subspaces and prescribed maps are evaluated by finite contraction in
 
 \begin{tntensors}
     \tndeclare{a,b,ab,g,e}{state, gray}
-    \tndeclare{w,\lambda,\tilde\lambda,U^{\mathrm{CZX}}_{a,b},U^\star_{a,b}}{gate, wide=2, violet}
-    \tndeclare{D_{a,b},D_{a,b}^\dagger}{gate, wide=2, orange}
+    \tndeclare{w,\lambda,\tilde\lambda}{gate, wide=2, violet}
+    \tndeclare{D_{a,b}}{gate, wide=2, orange}
 \end{tntensors}
 \begin{definition}[Two-site CZX defect vectors]
     \label{def:mpug_czx_defect_vectors}
@@ -4498,7 +4496,7 @@ Lemma~\ref{thm:mpug_czx_dimension}.
 
 \begin{tntensors}
     \tndeclare{G}{mps, red}                           % the gauge matrices, with the gauge label
-    \tndeclare{G_a,G_{\alpha_1},G_{\alpha_2},G_{\alpha_N}}{matrix, red}
+    \tndeclare{G_{\alpha_1},G_{\alpha_2},G_{\alpha_N}}{matrix, red}
     \tndeclare{\widehat A}{mps, gray}
     \tndeclare{\widetilde{\mathcal G}_g}{gate, wide=4, red}
     \tndeclare{G_j,G_{j+1}}{gate, wide=2, red}

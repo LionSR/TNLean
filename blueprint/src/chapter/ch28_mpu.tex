@@ -85,12 +85,12 @@ Theorem~\ref{thm:mpu_bounded_simple_blocking}.
 
 \begin{tntensors}
     \tndeclare{\mathcal U,\mathcal U^\sharp}{mpo, gray}
-    \tndeclare{\mathcal V,\mathcal V^\sharp}{mpo, blue}
+    \tndeclare{\mathcal V}{mpo, blue}
     \tndeclare{\mathcal W}{mpo, gray}                       % the double layer has bond[double]
     \tndeclare{E,R}{matrix, gray}
     \tndeclare{X,X_0,X_1,X_{N-1},\sigma_\alpha}{gate, yellow}
     \tndeclare{S_\alpha}{matrix, orange}
-    \tndeclare{\rho,\rho^{\mathsf T},\Phi,a,b}{matrix, red}  % vectors of the doubled bond, at a bend
+    \tndeclare{\rho,\Phi,a,b}{matrix, red}  % vectors of the doubled bond, at a bend
 \end{tntensors}
 Let $\mathcal U=\{U^{ij}\}_{i,j=0}^{d-1}$ be a matrix product operator tensor of
 bond dimension $D$, and write $U^{(N)}$ for the periodic operator obtained by
@@ -4788,7 +4788,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 \begin{tntensors}
     \tndeclare{\mathcal U,\mathcal W,\mathcal W^\sharp}{mpo, gray}
     \tndeclare{\mathcal B}{mpo, blue}
-    \tndeclare{A,B,L,R,T,T^{-1},\rho,\sigma}{matrix, red}
+    \tndeclare{A,B,L,R,T,T^{-1}}{matrix, red}
 \end{tntensors}
 
 \begin{definition}[Virtual sandwich]

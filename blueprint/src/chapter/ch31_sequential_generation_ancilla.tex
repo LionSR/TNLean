@@ -26,13 +26,11 @@ upper one is starred.
 \begin{tntensors}
     \tntype{operation}{left, up, right, down}
     \tntype{prefix}{up, right}[taper-right]
-    \tndeclare{A,\widetilde A,M,P,Y}{mps, gray}
+    \tndeclare{A,\widetilde A,P,Y}{mps, gray}
     \tndeclare{Q}{mps, blue}
-    \tndeclare{R,W}{matrix, green}
+    \tndeclare{R}{matrix, green}
     \tndeclare{v,\bar v,w,r,r'}{matrix, left, right=none, green}
     \tndeclare{U,U^*}{operation, violet}
-    \tndeclare{U^{[1]},U^{[2]},U^{[3]},U^{[k]},U^{[N-1-p]}}{gate, wide=2, violet}
-    \tndeclare{\chi}{gate, gray, down=none}
     \tndeclare{e^{(k)},e^{(k+1)}}{prefix, blue, up_1[heavy]}
 \end{tntensors}
 
@@ -1286,18 +1284,12 @@ the left carries a configuration $\sigma$ of the first $k$ sites, a thick line o
 A second canonical form $B$ is blue, and the unitaries between the bonds are green.
 
 \begin{tntensors}
-    \tndeclare{A,A^*}{mps, gray}
+    \tndeclare{A}{mps, gray}
     \tndeclare{B}{mps, blue}
     \tndeclare{\Lambda}{matrix, yellow}
-    \tndeclare{P,P^A,V}{matrix, taper-right, gray, left[heavy]}
-    \tndeclare{P^\dagger,V^\dagger,(P^A)^\dagger}{matrix, taper-left, gray, right[heavy]}
-    \tndeclare{H,H^A}{matrix, taper-left, gray, right[heavy]}
-    \tndeclare{H^\dagger,(H^A)^\dagger}{matrix, taper-right, gray, left[heavy]}
-    \tndeclare{P^B}{matrix, taper-right, blue, left[heavy]}
-    \tndeclare{(P^B)^\dagger}{matrix, taper-left, blue, right[heavy]}
-    \tndeclare{H^B}{matrix, taper-left, blue, right[heavy]}
-    \tndeclare{(H^B)^\dagger}{matrix, taper-right, blue, left[heavy]}
-    \tndeclare{U,U^\dagger}{matrix, green}
+    \tndeclare{P,V}{matrix, taper-right, gray, left[heavy]}
+    \tndeclare{H}{matrix, taper-left, gray, right[heavy]}
+    \tndeclare{U}{matrix, green}
 \end{tntensors}
 
 This section packages the canonical gauge of
