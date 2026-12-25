@@ -67,14 +67,14 @@ stays bounded. The variants ending in `_mul` state the `O`-bound itself for all 
    condition `q = o(N)` is needed.
 5. **Second order.** This step is a project result. The error is at most
    `2 (‖φ_N‖² - |⟨φ'_N|φ_N⟩|²)`, which is of second order in `‖P_q - P_∞‖`. Since `τ_∞` is the
-   rank-one idempotent `X ↦ Tr(X) σ`, `τ_∞ τ_q τ_∞ = α τ_∞` with `1 - |α| = O(‖P_q - P_∞‖²)`,
-   and `τ_q = α (τ_∞ + Z)` with `τ_∞ Z τ_∞ = 0`. The trace of `(τ_∞ + Z)^M` is `1` up to
-   `O(M ‖Z‖²)` for `M ≥ 2` (`IsIdempotentElem.norm_trace_add_pow_sub_le_of_le`). This gives the
-   rate `e^{-2γ q/ξ}` for every `γ < 1`. The normalization is used at rate `γ` and
-   `N = Mq ≥ 2q`, and `M = 1` is a direct estimate. For comparison, arXiv:2606.24475, App. B4,
-   eq. (S52), bounds the trace linearly in the residual, which gives the rate `e^{-q/ξ}`. The
-   error observed numerically decays as `e^{-γ q/ξ}` with `γ ≈ 2` (arXiv:2307.01696,
-   Supplemental Material, discussion of Fig. S1; arXiv:2503.14645, eq. (4)).
+   rank-one idempotent `X ↦ Tr(X) σ`, `τ_∞ τ_q τ_∞ = α τ_∞` with `α` real and
+   `0 ≤ 1 - α = O(‖P_q - P_∞‖²)`. Hence `Tr τ_q^M` is `1` up to `O(M ‖P_q - P_∞‖²)` for `M ≥ 2`
+   (`IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq`). This gives the rate `e^{-2γ q/ξ}` for
+   every `γ < 1`. The normalization is used at rate `γ` and `N = Mq ≥ 2q`, and `M = 1` is a direct
+   estimate. For comparison, arXiv:2606.24475, App. B4, eq. (S52), bounds the trace linearly in
+   the residual, which gives the rate `e^{-q/ξ}`. The error observed numerically decays as `e^{-γ
+   q/ξ}` with `γ ≈ 2` (arXiv:2307.01696, Supplemental Material, discussion of Fig. S1;
+   arXiv:2503.14645, eq. (4)).
 
 ## Main declarations
 

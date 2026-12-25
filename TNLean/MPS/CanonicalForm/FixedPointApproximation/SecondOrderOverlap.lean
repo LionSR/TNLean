@@ -10,6 +10,8 @@ public import TNLean.MPS.Tensor.Physical.BlockedPolar
 public import TNLean.MPS.Transfer.Correlation.Correlations
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
 public import QICLean.Channel.TransferMatrix.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
@@ -27,12 +29,12 @@ than `1`, with correlation length `ξ = -1/log|λ₂|`. Let `P_q` be the positiv
 `e^{-2γ q/ξ}` of `TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError`.
 
 The overlap is `Tr τ_q^M` for the mixed transfer matrix `τ_q` of `P_q` against `P_∞`. Since `τ_∞`
-is the rank-one idempotent `X ↦ Tr(X) σ`, `τ_∞ τ_q τ_∞ = α τ_∞` with `1 - |α| = O(‖P_q - P_∞‖²)`,
-and `τ_q = α (τ_∞ + Z)` with `τ_∞ Z τ_∞ = 0`. The trace of `(τ_∞ + Z)^M` is `1` up to
-`O(M ‖Z‖²)` for `M ≥ 2` (`IsIdempotentElem.norm_trace_add_pow_sub_le_of_le`). This is a project
-result: arXiv:2103.13367, Supplemental Material, eq. (34), and arXiv:2307.01696, eq. (S9), bound
-the overlap to first order, and arXiv:2606.24475, App. B4, eq. (S52), bounds the trace linearly in
-the residual.
+is the rank-one idempotent `X ↦ Tr(X) σ`, `τ_∞ τ_q τ_∞ = α τ_∞` with `α` real and
+`0 ≤ 1 - α = O(‖P_q - P_∞‖²)`. Hence `Tr τ_q^M` is `1` up to `O(M ‖P_q - P_∞‖²)` for `M ≥ 2`
+(`IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq`). This is a project result:
+arXiv:2103.13367, Supplemental Material, eq. (34), and arXiv:2307.01696, eq. (S9), bound the
+overlap to first order, and arXiv:2606.24475, App. B4, eq. (S52), bounds the trace linearly in the
+residual.
 
 ## Main declarations
 
@@ -43,6 +45,9 @@ the residual.
   vectors `(Xⁱ √σ)ᵢ` of norm one.
 * `MPSTensor.exists_norm_map_polarPosTensor_sub_le` — linear images of `P_q` converge to those of
   `P_∞` at rate `e^{-γ q/ξ}`.
+* `MPSTensor.mixedMapLM_polarPosTensor_fixedPointTensor_trace_nonneg`,
+  `MPSTensor.mixedMapLM_polarPosTensor_fixedPointTensor_trace_geometry` — the compression
+  coefficient `α` of a positive polar factor is nonnegative, and `1 - α` is half a squared distance.
 * `MPSTensor.exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq` — the overlap to second order,
   for `M ≥ 2`.
 * `MPSTensor.exists_norm_mpvState_sq_sub_norm_mpvOverlap_sq_le` — the case `M = 1`.
@@ -239,37 +244,91 @@ theorem norm_sq_sub_norm_inner_sq_le {F : Type*} [NormedAddCommGroup F]
     ‖u‖ ^ 2 - ‖⟪w, u⟫_ℂ‖ ^ 2 ≤ ‖u - w‖ ^ 2 := by
   simpa using norm_sq_sub_norm_inner_sq_div_le (u := u) one_pos (by rw [hw, one_pow])
 
+/-! ### Positivity of the compression coefficient
+
+The compression coefficient `α = Tr(E_{P,P_∞}(σ))` of the positive part `P` of a tensor `B`
+against the fixed-point tensor is the trace of the product of `P` with `(√σ)ᵀ ⊗ σ`, so it is real
+and nonnegative. If `Tr σ = Tr(E_B(σ)) = 1`, then `α ≤ 1` and `1 - α` is half the squared distance
+of the unit vectors `(Pⁱ√σ)ᵢ` and `(P_∞ⁱ√σ)ᵢ`. Neither injectivity nor normality is needed. -/
+
+variable {α : Type*} [Fintype α]
+
+/-- The compression coefficient of a tensor `X` read from a `D² × D²` matrix `H`, against the
+fixed-point tensor of `σ`, is a trace: `Tr(∑ᵢ Xⁱ σ (P_∞ⁱ)†) = Tr(H ((√σ)ᵀ ⊗ σ))`. -/
+theorem trace_mixedMapLM_ofPhysicalMatrixLM_fixedPointTensor
+    (H : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) (σ : Matrix (Fin D) (Fin D) ℂ) :
+    (Kraus.mixedMapLM (ofPhysicalMatrixLM H) (fixedPointTensor σ) σ).trace =
+      (H * ((CFC.sqrt σ)ᵀ ⊗ₖ σ)).trace := by
+  rw [Kraus.mixedMapLM_apply, Matrix.trace_sum]
+  rw [← (virtualPairEquiv D).symm.sum_comp]
+  have hS : (CFC.sqrt σ)ᴴ = CFC.sqrt σ := Matrix.conjTranspose_cfc_sqrt σ
+  simp only [ofPhysicalMatrixLM, LinearMap.coe_mk, AddHom.coe_mk, fixedPointTensor,
+    virtualPairEquiv, Equiv.symm_symm, Equiv.symm_apply_apply, Matrix.conjTranspose_mul, hS,
+    Matrix.conjTranspose_single, star_one]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, ofPhysicalMatrix, Matrix.submatrix_apply,
+    Equiv.symm_apply_apply, id, Matrix.kroneckerMap_apply, Matrix.transpose_apply,
+    Matrix.single_apply, Fintype.sum_prod_type, ite_and, ite_mul, one_mul, zero_mul,
+    Finset.sum_mul]
+  simp only [Finset.sum_ite_irrel, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+    Finset.sum_const_zero, mul_ite, mul_zero]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+    Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+
+/-- For a Hermitian `H` and a Hermitian `σ`, the compression coefficient of
+`trace_mixedMapLM_ofPhysicalMatrixLM_fixedPointTensor` is real: `Tr(H W)` with `W = (√σ)ᵀ ⊗ σ`
+Hermitian. -/
+theorem im_trace_mixedMapLM_ofPhysicalMatrixLM_fixedPointTensor
+    {H : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ} (hH : H.IsHermitian)
+    {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.IsHermitian) :
+    (Kraus.mixedMapLM (ofPhysicalMatrixLM H) (fixedPointTensor σ) σ).trace.im = 0 := by
+  rw [trace_mixedMapLM_ofPhysicalMatrixLM_fixedPointTensor]
+  have hW : ((CFC.sqrt σ)ᵀ ⊗ₖ σ)ᴴ = (CFC.sqrt σ)ᵀ ⊗ₖ σ := by
+    rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_transpose_eq_transpose_conjTranspose,
+      Matrix.conjTranspose_cfc_sqrt, hσ.eq]
+  have h : star (H * ((CFC.sqrt σ)ᵀ ⊗ₖ σ)).trace = (H * ((CFC.sqrt σ)ᵀ ⊗ₖ σ)).trace := by
+    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hW, hH.eq, Matrix.trace_mul_comm]
+  exact Complex.conj_eq_iff_im.1 h
+
+/-- The compression coefficient of a positive polar factor against the fixed-point tensor
+is nonnegative: it is `Tr(P ((√σ)ᵀ ⊗ σ))`, a trace product of positive matrices.
+
+Project refinement of the polar-factor overlap comparison in arXiv:2307.01696,
+eqs. `eq:B_TM` and `eq:app_error`. -/
+theorem mixedMapLM_polarPosTensor_fixedPointTensor_trace_nonneg (B : MPTensor α (Fin D))
+    {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef) :
+    0 ≤ (Kraus.mixedMapLM (polarPosTensor B) (fixedPointTensor σ) σ).trace := by
+  change 0 ≤ (Kraus.mixedMapLM (ofPhysicalMatrixLM (Matrix.polarPos (physicalMatrix B)))
+    (fixedPointTensor σ) σ).trace
+  rw [trace_mixedMapLM_ofPhysicalMatrixLM_fixedPointTensor]
+  exact (Matrix.posSemidef_polarPos _).trace_mul_nonneg
+    ((Matrix.nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg σ)).transpose.kronecker hσ)
+
+/-- If the weighted positive and fixed-point tensors are normalized, their real compression
+coefficient is at most one, and its deficit is exactly half their squared distance.
+
+Project second-order identity for the polar factors in arXiv:2307.01696,
+eqs. `eq:B_TM` and `eq:app_error`. -/
+theorem mixedMapLM_polarPosTensor_fixedPointTensor_trace_geometry (B : MPTensor α (Fin D))
+    {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1)
+    (hB : (Kraus.mapLM B σ).trace = 1) :
+    (Kraus.mixedMapLM (polarPosTensor B) (fixedPointTensor σ) σ).trace.re ≤ 1 ∧
+      1 - (Kraus.mixedMapLM (polarPosTensor B) (fixedPointTensor σ) σ).trace.re =
+        ‖sqrtWeightLM σ (polarPosTensor B) - sqrtWeightLM σ (fixedPointTensor σ)‖ ^ 2 / 2 := by
+  have hi := norm_sqrtWeightLM_fixedPointTensor hσ htr
+  have hq : ‖sqrtWeightLM σ (polarPosTensor B)‖ = 1 :=
+    norm_sqrtWeightLM_eq_one hσ (by rw [transferMap_polarPosTensor]; exact hB)
+  have hdist := one_sub_re_inner_eq_norm_sub_sq_div_two (𝕜 := ℂ) hi hq
+  rw [inner_sqrtWeightLM hσ, norm_sub_rev] at hdist
+  have hre : RCLike.re (Kraus.mixedMapLM (polarPosTensor B)
+      (fixedPointTensor σ) σ).trace =
+      (Kraus.mixedMapLM (polarPosTensor B) (fixedPointTensor σ) σ).trace.re := rfl
+  rw [hre] at hdist
+  constructor
+  · linarith [sq_nonneg ‖sqrtWeightLM σ (polarPosTensor B) -
+      sqrtWeightLM σ (fixedPointTensor σ)‖]
+  · exact hdist
+
 /-! ### The overlap to second order -/
-
-/-- Bernoulli's inequality for a number whose distance below one is at most `κ δ² / 2`. -/
-private lemma one_sub_mul_le_pow_of_one_sub_le {a κ δ : ℝ} (ha : 1 / 2 ≤ a)
-    (h : 1 - a ≤ κ * δ ^ 2 / 2) (M : ℕ) : 1 - κ * (M * δ ^ 2) / 2 ≤ a ^ M := by
-  have h1 := one_add_mul_le_pow (show (-2 : ℝ) ≤ a - 1 by linarith only [ha]) M
-  rw [add_sub_cancel] at h1
-  linarith only [h1, mul_le_mul_of_nonneg_left h (Nat.cast_nonneg (α := ℝ) M)]
-
-/-- If `p ≥ 1 - κ y / 2` and `t ≥ 1 - 2 E z y e^{2 z y}`, then `1 - p t ≤ C y e^{C y}` as soon as
-`C ≥ κ + 2 E z` and `C ≥ 2 z`. -/
-private lemma one_sub_mul_le_mul_exp {κ E z y C p t : ℝ} (hκ : 0 ≤ κ) (hE : 0 ≤ E) (hz : 0 ≤ z)
-    (hy : 0 ≤ y) (hC : κ + 2 * E * z ≤ C) (hC' : 2 * z ≤ C) (hp : 0 ≤ p) (ht : 0 ≤ t)
-    (hpκ : 1 - κ * y / 2 ≤ p) (htE : 1 - E * (2 * z * y) * Real.exp (2 * z * y) ≤ t) :
-    1 - p * t ≤ C * y * Real.exp (C * y) := by
-  have hκy : 0 ≤ κ * y := mul_nonneg hκ hy
-  have hEzy : 0 ≤ E * (2 * z * y) := by positivity
-  have hCy : 0 ≤ C * y := mul_nonneg ((mul_nonneg two_pos.le hz).trans hC') hy
-  have hexp : 1 ≤ Real.exp (C * y) := Real.one_le_exp hCy
-  have hEb := mul_le_mul_of_nonneg_left
-    (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hC' hy)) hEzy
-  have hCb := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC hy)
-    (Real.exp_pos (C * y)).le
-  have hlow : 1 - p * t ≤ κ * y / 2 + E * (2 * z * y) * Real.exp (2 * z * y) := by
-    have hEb0 := mul_nonneg hEzy (Real.exp_pos (2 * z * y)).le
-    generalize E * (2 * z * y) * Real.exp (2 * z * y) = e at htE hEb0
-    by_cases h1 : 1 - e ≤ 0
-    · linarith only [h1, hκy, mul_nonneg hp ht]
-    · linarith only [mul_le_mul_of_nonneg_right hpκ (not_le.1 h1).le,
-        mul_le_mul_of_nonneg_left htE hp, mul_nonneg hκy hEb0]
-  linarith only [hlow, hEb, hCb, mul_le_mul_of_nonneg_left hexp hκy, hκy]
 
 open scoped Matrix.Norms.L2Operator in
 /-- **Overlap of the positive part with the fixed point, to second order.** In the setting of
@@ -283,9 +342,10 @@ eq. (34) (cited as eq. (S29) there by arXiv:2307.01696), quoted as arXiv:2307.01
 App. B4, eq. (S52), which is linear in the residual. The overlap
 is `Tr τ_q^M` for the mixed transfer matrix `τ_q` of `P_q` against `P_∞`. Since `τ_∞` is the
 rank-one idempotent `X ↦ Tr(X) σ`, `τ_∞ τ_q τ_∞ = α τ_∞` with `α = ⟨ι(P_∞)|ι(P_q)⟩` for the
-vectors `ι(X) = (Xⁱ √σ)ᵢ` of norm one; hence `1 - |α| ≤ ‖ι(P_q) - ι(P_∞)‖²/2`, of second order.
-Writing `τ_q = α (τ_∞ + Z)` with `τ_∞ Z τ_∞ = 0`, the trace of `(τ_∞ + Z)^M` is `1` up to second
-order (`IsIdempotentElem.norm_trace_add_pow_sub_le_of_le`), and `|α|^M ≥ 1 - M (1 - |α|)`. -/
+vectors `ι(X) = (Xⁱ √σ)ᵢ` of norm one. This number is real, and
+`0 ≤ 1 - α = ‖ι(P_q) - ι(P_∞)‖²/2`
+(`mixedMapLM_polarPosTensor_fixedPointTensor_trace_geometry`), so the trace of `τ_q^M` is `1` up
+to second order (`IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq`). -/
 theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
@@ -301,159 +361,41 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
     (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor σ))
   obtain ⟨Kι, hKι, hι⟩ := exists_norm_map_polarPosTensor_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
     (sqrtWeightLM (n := D * D) σ)
-  set x := Real.exp (-γ / correlationLength lam₂) with hxdef
-  set trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
-  set K₄ := ‖trL‖
-  have hK₄ : 0 ≤ K₄ := norm_nonneg _
-  have htrace : ∀ G : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ,
-      ‖Matrix.traceAddMonoidHom (Fin D × Fin D) ℂ G‖ ≤ K₄ * ‖G‖ := trL.le_opNorm
-  clear_value K₄
-  -- `τ_∞` is an idempotent of trace one, and `Tr E_{P_∞}(σ) = 1`.
-  set τ := transferMatrix (Kraus.mixedMapLM (fixedPointTensor σ) (fixedPointTensor σ))
-    with hτdef
-  have hτ : IsIdempotentElem τ :=
-    isIdempotentElem_transferMatrix_fixedPointTensor hσ.posSemidef htr
-  have hτtr : τ.trace = 1 := by
-    have h := trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap (fixedPointTensor σ)
-      (fixedPointTensor σ) 1
-    rwa [pow_one, mpvOverlap_fixedPointTensor_self hσ.posSemidef htr] at h
-  have hfinf : (Kraus.mixedMapLM (fixedPointTensor σ) (fixedPointTensor σ) σ).trace = 1 := by
-    rw [Kraus.mixedMapLM_self, show Kraus.mapLM (fixedPointTensor σ) σ = σ.trace • σ from
-      transferMap_fixedPointTensor_apply hσ.posSemidef σ, Matrix.trace_smul, htr, one_smul]
-  -- The constants.
-  set t₁ := ‖τ‖
-  set t₂ := ‖(1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) - τ‖
-  have ht₁0 : 0 ≤ t₁ := norm_nonneg _
-  have ht₂0 : 0 ≤ t₂ := norm_nonneg _
-  set c₄ := 2 * (Kt + Kι * t₁) with hc₄def
-  set c₅ := t₁ + t₂
-  have hc₄0 : 0 ≤ c₄ := by positivity
-  have hc₅0 : 0 ≤ c₅ := by positivity
-  have ht₁ : t₁ ≤ c₅ := le_add_of_nonneg_right ht₂0
-  have ht₂ : t₂ ≤ c₅ := le_add_of_nonneg_left ht₁0
-  clear_value c₄ c₅
-  set zc := c₅ ^ 4 * c₄ ^ 2 with hzcdef
-  set E₀ := K₄ * (t₁ + 3 * t₂) with hE₀def
-  have hzc : 0 ≤ zc := by positivity
-  have hE₀ : 0 ≤ E₀ := by positivity
-  clear_value zc E₀
-  set C := 1 + Kι ^ 2 + 4 * zc + 2 * E₀ * zc
-  have hC0 : 0 ≤ 2 * E₀ * zc := by positivity
-  have hKι2 := sq_nonneg Kι
-  have hC1 : Kι ^ 2 ≤ C := by simp only [C]; linarith only [hzc, hC0]
-  have hC2 : 4 * zc ≤ C := by simp only [C]; linarith only [hKι2, hC0]
-  have hC3 : Kι ^ 2 + 2 * E₀ * zc ≤ C := by simp only [C]; linarith only [hzc]
-  have hC4 : 2 * zc ≤ C := by linarith only [hC2, hzc]
-  have hCpos : 0 < C := by positivity
-  clear_value C
-  refine ⟨C, hCpos, fun q M hM2 hsmall => ?_⟩
-  have hM : (1 : ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M by omega)
-  set δ := x ^ q with hδdef
-  set y := (M : ℝ) * (x ^ 2) ^ q with hydef
+  set x := Real.exp (-γ / correlationLength lam₂)
   have hx0 : 0 ≤ x := (Real.exp_pos _).le
-  have hδ0 : 0 ≤ δ := pow_nonneg hx0 q
-  have hδ2 : (x ^ 2) ^ q = δ ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm]
-  have hy0 : 0 ≤ y := by rw [hydef, hδ2]; positivity
-  have hδy : δ ^ 2 ≤ y := by rw [← hδ2]; exact le_mul_of_one_le_left (by positivity) hM
-  clear_value y δ x
-  have hKιy : Kι ^ 2 * y < 1 := lt_of_le_of_lt (mul_le_mul_of_nonneg_right hC1 hy0) hsmall
-  have hzcy : 4 * zc * y < 1 := lt_of_le_of_lt (mul_le_mul_of_nonneg_right hC2 hy0) hsmall
-  -- Write `τ_q = α (τ_∞ + Z)` with `τ_∞ Z τ_∞ = 0`.
-  set Pq := polarPosTensor (Kraus.block A q) with hPq
-  set T := transferMatrix (Kraus.mixedMapLM Pq (fixedPointTensor σ)) with hTdef
-  set α := (Kraus.mixedMapLM Pq (fixedPointTensor σ) σ).trace with hαdef
-  have hTτ : ‖T - τ‖ ≤ Kt * δ := by rw [hδdef]; exact hT q
-  have hιd : ‖sqrtWeightLM σ Pq - sqrtWeightLM σ (fixedPointTensor σ)‖ ≤ Kι * δ := by
-    rw [hδdef]; exact hι q
-  have hιi := norm_sqrtWeightLM_fixedPointTensor hσ.posSemidef htr
-  have hιq : ‖sqrtWeightLM σ Pq‖ = 1 := by
-    refine norm_sqrtWeightLM_eq_one hσ.posSemidef ?_
-    change (Kraus.mapLM (polarPosTensor (Kraus.block A q)) σ).trace = 1
-    rw [transferMap_polarPosTensor_block, pow_apply_eq_iterate,
-      Function.iterate_fixed hfix, htr]
-  have hαι : α = ⟪sqrtWeightLM σ (fixedPointTensor σ), sqrtWeightLM σ Pq⟫_ℂ :=
-    (inner_sqrtWeightLM hσ.posSemidef Pq (fixedPointTensor σ)).symm
-  clear_value τ T α
-  -- `1 - |α| ≤ ‖ι(P_q) - ι(P_∞)‖² / 2` and `|1 - α| ≤ ‖ι(P_q) - ι(P_∞)‖`.
-  have hre : 1 - ‖α‖ ≤ Kι ^ 2 * δ ^ 2 / 2 := by
-    have h := one_sub_re_inner_eq_norm_sub_sq_div_two (𝕜 := ℂ) hιi hιq
-    rw [← hαι, norm_sub_rev] at h
-    have h1 : α.re ≤ ‖α‖ := Complex.re_le_norm α
-    have h2 := pow_le_pow_left₀ (norm_nonneg _) hιd 2
-    rw [mul_pow] at h2
-    have h3 : RCLike.re α = α.re := rfl
-    linarith only [h, h1, h2, h3]
-  have hα1 : ‖1 - α‖ ≤ Kι * δ := by
-    have h : 1 - α = ⟪sqrtWeightLM σ (fixedPointTensor σ),
-        sqrtWeightLM σ (fixedPointTensor σ) - sqrtWeightLM σ Pq⟫_ℂ := by
-      rw [inner_sub_right, ← hαι, inner_sqrtWeightLM hσ.posSemidef, hfinf]
-    rw [h]
-    refine (norm_inner_le_norm _ _).trans ?_
-    rw [hιi, one_mul, norm_sub_rev]
-    exact hιd
-  have hKιδ : Kι ^ 2 * δ ^ 2 ≤ Kι ^ 2 * y := mul_le_mul_of_nonneg_left hδy (sq_nonneg _)
-  have hαhalf : 1 / 2 ≤ ‖α‖ := by linarith only [hre, hKιδ, hKιy]
-  have hα0 : α ≠ 0 := by
-    rintro h; rw [h, norm_zero] at hαhalf; norm_num at hαhalf
-  set Z := α⁻¹ • T - τ with hZdef
-  have hZ : τ * Z * τ = 0 := by
-    have h := transferMatrix_fixedPointTensor_mul_mul hσ.posSemidef Pq (fixedPointTensor σ)
-    rw [← hτdef, ← hTdef, ← hαdef] at h
-    rw [hZdef, mul_sub, sub_mul, Matrix.mul_smul, Matrix.smul_mul, h, smul_smul,
-      inv_mul_cancel₀ hα0, one_smul, hτ.eq, hτ.eq, sub_self]
-  have hTZ : T = α • (τ + Z) := by
-    rw [hZdef, add_sub_cancel, smul_smul, mul_inv_cancel₀ hα0, one_smul]
-  have hZn : ‖Z‖ ≤ c₄ * δ := by
-    have h : Z = α⁻¹ • ((T - τ) + (1 - α) • τ) := by
-      rw [hZdef, smul_add, sub_smul, one_smul, smul_sub, smul_sub, smul_smul,
-        inv_mul_cancel₀ hα0, one_smul]
-      abel
-    rw [h, norm_smul, norm_inv]
-    have h1 : ‖(T - τ) + (1 - α) • τ‖ ≤ Kt * δ + Kι * δ * t₁ :=
-      (norm_add_le _ _).trans (add_le_add hTτ (by
-        rw [norm_smul]; exact mul_le_mul_of_nonneg_right hα1 (norm_nonneg _)))
-    have h2 : ‖α‖⁻¹ ≤ 2 := by
-      rw [inv_le_comm₀ (by linarith only [hαhalf]) (by norm_num)]; linarith only [hαhalf]
-    calc ‖α‖⁻¹ * ‖(T - τ) + (1 - α) • τ‖ ≤ 2 * (Kt * δ + Kι * δ * t₁) :=
-          mul_le_mul h2 h1 (norm_nonneg _) (by norm_num)
-      _ = c₄ * δ := by rw [hc₄def]; ring
-  -- The blocks of `Z` are bounded by `z = c₅² c₄ δ`, and `z ≤ 1/2`.
-  set z := c₅ * (c₄ * δ) * c₅ with hzdef
-  have hblock : ∀ a b : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ, ‖a‖ ≤ c₅ → ‖b‖ ≤ c₅ →
-      ‖a * Z * b‖ ≤ z := fun a b ha hb =>
-    (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul ha hZn
-      (norm_nonneg _) (by positivity))) hb (norm_nonneg _) (by positivity))
-  have hz2 : z ^ 2 = zc * δ ^ 2 := by rw [hzdef, hzcdef]; ring
-  have hz0 : 0 ≤ z := by positivity
-  clear_value z
-  have hz : z ≤ 1 / 2 := by
-    have h1 : zc * δ ^ 2 ≤ zc * y := mul_le_mul_of_nonneg_left hδy hzc
-    have h2 : z ^ 2 < (1 / 2) ^ 2 := by rw [hz2]; linarith only [h1, hzcy]
-    exact (pow_lt_pow_iff_left₀ hz0 (by norm_num) two_ne_zero).1 h2 |>.le
-  have hpert := IsIdempotentElem.norm_trace_add_pow_sub_le_of_le hτ hZ
-    (tr := Matrix.traceAddMonoidHom (Fin D × Fin D) ℂ) (fun a b => Matrix.trace_mul_comm a b)
-    hK₄ htrace (hblock _ _ ht₂ ht₁) (hblock _ _ ht₁ ht₂) (hblock _ _ ht₂ ht₂) hz hM2
-  simp only [Matrix.traceAddMonoidHom_apply, hτtr] at hpert
-  have hMz : (M : ℝ) * (2 * z ^ 2) = 2 * zc * y := by
-    rw [hz2, hydef, hδ2]; ring
-  rw [hMz] at hpert
-  -- `|⟨φ_M(P_∞)|φ_M(P_q)⟩| = |α|^M |Tr(τ_∞ + Z)^M| ≥ 1 - Kι² y/2 - E`.
-  set Eb := E₀ * (2 * zc * y) * Real.exp (2 * zc * y) with hEb
-  have ha : mpvOverlap Pq (fixedPointTensor σ) M = α ^ M * ((τ + Z) ^ M).trace := by
-    rw [← trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap, ← hTdef, hTZ, smul_pow,
-      Matrix.trace_smul, smul_eq_mul]
-  have hpowα : 1 - Kι ^ 2 * y / 2 ≤ ‖α‖ ^ M := by
-    rw [hydef, hδ2]
-    exact one_sub_mul_le_pow_of_one_sub_le hαhalf hre M
-  have htrZ : 1 - Eb ≤ ‖((τ + Z) ^ M).trace‖ := by
-    have h := norm_sub_norm_le (1 : ℂ) (((τ + Z) ^ M).trace)
-    rw [norm_one, norm_sub_rev] at h
-    have h' : ‖Matrix.trace ((τ + Z) ^ M) - 1‖ ≤ Eb := by
-      rw [hEb, hE₀def]; exact hpert
-    linarith only [h, h']
-  rw [ha, norm_mul, norm_pow]
-  exact one_sub_mul_le_mul_exp hKι2 hE₀ hzc hy0 hC3 hC4 (pow_nonneg (norm_nonneg _) _)
-    (norm_nonneg _) hpowα htrZ
+  set trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
+  obtain ⟨C, hC, hG⟩ := IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq
+    (isIdempotentElem_transferMatrix_fixedPointTensor hσ.posSemidef htr)
+    (tr := Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ) (fun a b => Matrix.trace_mul_comm a b)
+    (norm_nonneg trL) trL.le_opNorm (by
+      have h := trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap (fixedPointTensor σ)
+        (fixedPointTensor σ) 1
+      rwa [pow_one, mpvOverlap_fixedPointTensor_self hσ.posSemidef htr] at h)
+  -- Both distances are at most `K x^q` with `K = K_τ + K_ι + 1`.
+  set K := Kt + Kι + 1
+  refine ⟨C * K ^ 2, by positivity, fun q M hM2 hsmall => ?_⟩
+  have hy : C * K ^ 2 * (M * (x ^ 2) ^ q) = C * (M * (K * x ^ q) ^ 2) := by
+    rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm q 2]; ring
+  rw [hy] at hsmall ⊢
+  set α := (Kraus.mixedMapLM (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) σ).trace
+  have hα : (α.re : ℂ) = α := Complex.ext rfl (Complex.nonneg_iff.1
+    (mixedMapLM_polarPosTensor_fixedPointTensor_trace_nonneg (Kraus.block A q) hσ.posSemidef)).2
+  obtain ⟨hα1, hα2⟩ := mixedMapLM_polarPosTensor_fixedPointTensor_trace_geometry
+    (Kraus.block A q) hσ.posSemidef htr (by
+      rw [Kraus.transferMap_block, pow_apply_eq_iterate, Function.iterate_fixed hfix, htr])
+  have h := hG (transferMatrix (Kraus.mixedMapLM (polarPosTensor (Kraus.block A q))
+      (fixedPointTensor σ))) α.re (K * x ^ q) M hM2
+    (by rw [hα]; exact transferMatrix_fixedPointTensor_mul_mul hσ.posSemidef _ _)
+    ((hT q).trans (by gcongr; simp only [K]; linarith)) hα1
+    (by
+      have h2 := pow_le_pow_left₀ (norm_nonneg _)
+        ((hι q).trans (show _ ≤ K * x ^ q by gcongr; simp only [K]; linarith)) 2
+      rw [hα2]
+      linarith only [h2, sq_nonneg (K * x ^ q)]) hsmall
+  rw [Matrix.traceLinearMap_apply, trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap] at h
+  refine le_trans ?_ h
+  rw [norm_sub_rev]
+  simpa using norm_sub_norm_le (1 : ℂ) _
 
 /-- **One block, to second order.** In the setting of `exists_norm_polarPos_block_sub_le`,
 with `0 < γ < 1` and `x = e^{-γ/ξ}`, there is `K ≥ 0` with

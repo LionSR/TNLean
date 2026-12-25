@@ -440,7 +440,7 @@
     \lean{MPSTensor.ResidualFamilyAppendixBData.twoSiteBondSupportProjection_eq_complement}
     \lean{MPSTensor.IsLeftCanonicalBNTPresentation.exists_residualFamilyAppendixBData}
     \leanok
-    \uses{def:residual_family_two_site_support,thm:appendixB_two_site_basic_embedding_range,def:parent_interaction}
+    \uses{def:residual_family_two_site_support,thm:appendixB_two_site_basic_embedding_range,def:parent_interaction,def:sector_bnt_cf}
     The common physical map is an isometry, $V^*V=1$. In addition, the
     equal-sector bond embedding and the physical support projector satisfy
     \begin{align}
@@ -456,7 +456,8 @@
     \end{align}
     and
     $P_{2,\mathrm{res}} = 1-q_2\!\left(\bigoplus_j B_j\right)$.
-    If the $B_j$ form a basis of normal tensors and their direct sum is a
+    If the $B_j$ are the basis tensors of a BNT canonical form
+    (Definition~\ref{def:sector_bnt_cf}) and their direct sum is a
     renormalization fixed point, the sectorwise Appendix~B decompositions and
     the common residual isometry required above exist.
     % Scope restriction (multiplicity-one canonical form): repeated copies remain
