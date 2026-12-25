@@ -744,8 +744,8 @@ theorem isMPOIntertwiningEmbedding_extFamily {m L₀ : ℕ} (hL₀ : 0 < L₀)
     simp [Eblk, hE y₀]
   suffices h : ∀ l r : Fin (combinedFamily.bondDim g),
       (∑ k, (E0 * Eblk) k j • (extFamily hL₀ E₁ E₂ U).tensor g (i, k)) l r =
-        (∑ j', (E0 * Eblk) i j' • (groupFamilyBlockFin combinedFamily (k₀ + 1)).tensor g (j', j)) l r
-    from Matrix.ext h
+        (∑ j', (E0 * Eblk) i j' •
+          (groupFamilyBlockFin combinedFamily (k₀ + 1)).tensor g (j', j)) l r from Matrix.ext h
   intro l r
   -- On the image of `E0` the site matrix acts by a diagonal matrix of the block.
   let M : Matrix (Fin (4 ^ (k₀ + 1))) (Fin (4 ^ (k₀ + 1))) ℂ :=
