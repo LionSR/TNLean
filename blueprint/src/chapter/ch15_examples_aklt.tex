@@ -770,7 +770,7 @@ chain the two end spins remain as boundary data.
         MPSTensor.akltCartesian_isNormal,
         MPSTensor.so3Unitary, MPSTensor.spinOneSU2}
     \leanok
-    \uses{def:spt_symmetric_gapped_phase}
+    \uses{def:spt_symmetric_gapped_phase,def:aklt_cartesian}
     Let the rotation group act by spin $1$ on the AKLT chain, and by a unitary
     representation on the sites of another chain. Let $v$ be a nonzero vector of a site
     of that chain.
@@ -785,7 +785,7 @@ chain the two end spins remain as boundary data.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{cor:spt_not_product_phase,thm:spt_gapped_phase_classification}
+    \uses{cor:spt_not_product_phase,thm:spt_gapped_phase_classification,lem:aklt_virtual_so3_intertwines,thm:aklt_so3_symmetric}
     The bonds carry spin $1/2$. The rotations by $\pi$ about two orthogonal axes commute
     in $\mathrm{SO}(3)$, and their actions $i\sigma_x$, $i\sigma_z$ on a bond
     anticommute. If the factor system were a coboundary, a multiple of the action would
