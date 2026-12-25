@@ -50,7 +50,7 @@ result. Virtual legs are horizontal, and physical legs point up or down. A heavy
 \begin{proof}
     \leanok
     \uses{def:eval_word}
-    By induction on $N$ from the recursive definition of word evaluation.
+    This follows by induction on $N$ from the recursive definition of word evaluation.
 \end{proof}
 
 \begin{lemma}[Multiplicativity of word evaluation]\label{lem:eval_word_append}
@@ -177,8 +177,7 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 \end{lemma}
 
 \begin{proof}\leanok
-    $\operatorname{vec}(AXB)=(B^{\mathsf T}\otimes A)\operatorname{vec}(X)$
-    for each summand $A^iX(A^i)^\dagger$.
+    Apply $\operatorname{vec}(AXB)=(B^{\mathsf T}\otimes A)\operatorname{vec}(X)$ to each summand $A^iX(A^i)^\dagger$.
 \end{proof}
 
 \begin{lemma}[Trace adjointness of a transfer map]
@@ -388,7 +387,7 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 
 \begin{proof}\leanok
     \uses{def:eval_word}
-    By induction on $w$: each letter gives one factor of $\zeta$.
+    Induct on $w$: each letter gives one factor of $\zeta$.
 \end{proof}
 
 \begin{lemma}[Scaling of MPV components]\label{lem:mpv_smul}
@@ -516,7 +515,7 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
 \end{lemma}
 
 \begin{proof}\leanok\uses{lem:eval_word_smul,lem:eval_word_gauge}
-    Lemmas~\ref{lem:eval_word_gauge} and~\ref{lem:eval_word_smul}, and the trace.
+    Take the trace in Lemmas~\ref{lem:eval_word_gauge} and~\ref{lem:eval_word_smul}.
 \end{proof}
 
 \section{Injectivity and normality}
@@ -698,7 +697,7 @@ In \cite[Section~2.3, lines~324--331]{Cirac2016MPDO_arXiv}, this is written $A^{
 
 \begin{proof}\leanok
     \uses{lem:eval_word_append}
-    By induction on $m$, with Lemma~\ref{lem:eval_word_append} for the first block word.
+    Induct on $m$, applying Lemma~\ref{lem:eval_word_append} to the first block word.
 \end{proof}
 
 \begin{lemma}[Blocking preserves MPV coefficients]\label{lem:mpv_block}
