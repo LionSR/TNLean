@@ -5,7 +5,7 @@
     \tndeclare{B,B_k,B_{v+1},\widetilde B}{mps, blue}
     \tndeclare{C}{mps, yellow}
     \tndeclare{F,W_1,W_2,G}{mps, gray}
-    \tndeclare{X,Y,Z,\varphi_k(X),P}{matrix, red}
+    \tndeclare{X,X^{-1},Y,Z,\varphi_k(X),P}{matrix, red}
     \tndeclare{K}{matrix, green}
     \tndeclare{C_k,C_{k+1}}{matrix, yellow}
 \end{tntensors}
@@ -318,20 +318,23 @@ holds on at least three sites; on two sites the printed corollary is false
     (Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}),
     $\varphi_k(X)=Z_k^{-1} X Z_k$ for some $Z_k\in\GL_{D_k}(\C)$, and trace
     nondegeneracy yields $B_{(k)}^w=Z_k A_{(k)}^w Z_k^{-1}$ for all $|w|=n$.
-    For any site $p$ and length $m$ with $L\le m\le n-L$, putting $q:=n-m\ge L$
-    gives $(Z_p^{-1} B_{(p)}^u)(B_{(p+m)}^v Z_p) = A_{(p)}^u A_{(p+m)}^v$ for
-    all $|u|=m$ and $|v|=q$. Since $\{A_{(p)}^u\}$ and $\{B_{(p+m)}^v Z_p\}$
-    span $M_{D_p\times D_{p+m}}(\C)$ and $M_{D_{p+m}\times D_p}(\C)$
-    (Lemma~\ref{lem:varying_isWindowInjective_arc_span}),
-    Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(2)
-    extracts $X\in\MN{D_{p+m}}$ with $B_{(p)}^u=Z_p A_{(p)}^u X$ and
-    $X B_{(p+m)}^v Z_p = A_{(p+m)}^v$; left multiplication by $X$ maps onto a
-    spanning rectangular family with $D_p>0$, so $X\in\GL_{D_{p+m}}(\C)$.
-    Recombining $B_{(p+m)}^v B_{(p)}^u$ shows that
-    $X^{-1} A_{(p+m)}^w X = Z_{p+m} A_{(p+m)}^w Z_{p+m}^{-1}$ for all $|w|=n$,
-    so $X Z_{p+m}$ commutes with the spanning family $\{A_{(p+m)}^w:|w|=n\}$
-    and is therefore a nonzero scalar $c_{p,m}\Id_{D_{p+m}}$, yielding
-    $B_{(p)}^u = c_{p,m} Z_p A_{(p)}^u Z_{p+m}^{-1}$. Comparing $m=L+1$ with
+    Cut the ring at a site $p$ into arcs of lengths $m$ and $n-m$, both at least $L$. All arcs span
+    (Lemma~\ref{lem:varying_isWindowInjective_arc_span}), so
+    Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(2) gives $X\in\MN{D_{p+m}}$ with
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[physical[heavy]]{ Z_p^{-1} & B_{(p)} & B_{(p+m)} & Z_p } = \tn[physical[heavy]]{ A_{(p)} & A_{(p+m)} } \\
+            \Longrightarrow\quad \tn[physical[heavy]]{ B_{(p)} } = \tn[physical[heavy]]{ Z_p & A_{(p)} & X }\,, \quad
+            \tn[physical[heavy]]{ A_{(p+m)} } = \tn[physical[heavy]]{ X & B_{(p+m)} & Z_p }\,.
+        \end{gather*}
+    \end{tnmath}
+    By the second equation left multiplication by $X$ maps onto a spanning family, and $D_p>0$, so
+    $X\in\GL_{D_{p+m}}(\C)$. Read from $p+m$, the ring $B_{(p+m)}B_{(p)}$ is
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ Z_{p+m} & A_{(p+m)} & A_{(p)} & Z_{p+m}^{-1} } = \tn[physical[heavy]]{ X^{-1} & A_{(p+m)} & A_{(p)} & X }\,. \]
+    \end{tnmath}
+    So $XZ_{p+m}$ commutes with a spanning family and is a nonzero scalar $c_{p,m}\Id$, whence
+    $B_{(p)}^u = c_{p,m} Z_p A_{(p)}^u Z_{p+m}^{-1}$ for $|u|=m$. Comparing $m=L+1$ with
     $m=L$ strips one site by right cancellation
     (Lemma~\ref{lem:varying_exists_bondOperator_of_intertwine_span_rect}(1))
     to give $B_k^i=\mu_k Z_k A_k^i Z_{k+1}^{-1}$ with

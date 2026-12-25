@@ -488,7 +488,7 @@
     Absorb the two end fragments into the adjacent intervals. Each side has
     length between $m$ and $3m$, and each site belongs to exactly one rectangle.
     For $w<m$, each rectangle contains a register of exactly $w(m-1)$ sites
-    on rows of residues $t+1,\ldots,t+w$, away from the marker columns. For $m=4$ and $w=1$, a register in yellow:
+    on rows of residues $t+1,\ldots,t+w$, away from the marker columns. For $m=4$ and $w=1$, with the registers in yellow:
     \begin{tnmath}
         \[ \tn[gap=.35, dot=.3]{ \wire (x,0), (x,15) : red, heavy, end=t \for x=2..14..4 \\
             \wire (0,y), (15,y) : blue, end=t \for y=2..14..4 \\ : region, yellow \on (x,y)..(x+2,y) \for x=3..11..4, y=3..11..4 \\ : point, gray \at (x,y) \for x=1..14, y=1..14 \\
