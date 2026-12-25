@@ -153,12 +153,14 @@ private lemma isVertexInjective_of_family (A : κ → Tensor Γ d)
   (hA v).comp (fun η ↦ (⟨k, η⟩ : (k : κ) × LocalVirtualConfig (A k) v))
     fun _ _ h ↦ by simpa using h
 
+omit [Fintype κ] in
 /-- **Ground space of a sum of injective PEPS.** Let `A k` be tensors on a connected graph for which
 at every vertex the vectors of all the tensors together are linearly independent. The vectors whose
 slices on every region lie in the sum of the ground spaces of the `A k` are the linear combinations
 of the states of the `A k`, if the regions are not empty and cover all vertices and edges.
 Source: CPGSV21, line 2132. -/
-theorem iInf_comap_iSup_regionGroundSpace_eq_span [Nonempty V] (hΓ : Γ.Preconnected)
+theorem iInf_comap_iSup_regionGroundSpace_eq_span [Nonempty V] [Finite κ]
+    (hΓ : Γ.Preconnected)
     (A : κ → Tensor Γ d)
     (hA : ∀ v, LinearIndependent ℂ fun p : (k : κ) × LocalVirtualConfig (A k) v ↦
       (A p.1).component v p.2) {ι : Type*} (R : ι → Finset V) (hR : ∀ i, (R i).Nonempty)
@@ -167,6 +169,7 @@ theorem iInf_comap_iSup_regionGroundSpace_eq_span [Nonempty V] (hΓ : Γ.Preconn
     (⨅ i, ⨅ τ, (⨆ k, regionGroundSpace (A k) (R i)).comap (regionSliceMap (R i) τ)) =
       Submodule.span ℂ (Set.range fun k ↦ stateCoeff (A k)) := by
   classical
+  have := Fintype.ofFinite κ
   apply le_antisymm
   swap
   · rw [Submodule.span_le]
@@ -241,12 +244,14 @@ private lemma siteOp_stateCoeff {A : Tensor Γ d} {v : V} {Q : Matrix (Fin d) (F
     rw [regionSliceMap_siteOp (Finset.mem_singleton_self v), map_smul]
     exact siteOp_of_mem_regionGroundSpace _ h (stateCoeff_slice_mem_regionGroundSpace A {v} τ)
 
+omit [Fintype κ] in
 /-- The states of the blocks are linearly independent if no bond space is zero. -/
-theorem linearIndependent_stateCoeff_of_vertex [Nonempty V] (A : κ → Tensor Γ d)
+theorem linearIndependent_stateCoeff_of_vertex [Nonempty V] [Finite κ] (A : κ → Tensor Γ d)
     (hA : ∀ v, LinearIndependent ℂ fun p : (k : κ) × LocalVirtualConfig (A k) v ↦
       (A p.1).component v p.2) (hpos : ∀ k e, 0 < (A k).bondDim e) :
     LinearIndependent ℂ fun k ↦ stateCoeff (A k) := by
   classical
+  have := Fintype.ofFinite κ
   obtain ⟨v⟩ := ‹Nonempty V›
   obtain ⟨Q, hQ⟩ := exists_selector v (hA v)
   rw [Fintype.linearIndependent_iff]
