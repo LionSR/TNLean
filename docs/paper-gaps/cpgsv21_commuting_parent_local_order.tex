@@ -1,0 +1,71 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{./command}
+
+\title{Commuting Parent Hamiltonians and Local Topological Order}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The source statement}
+
+On stability in two dimensions the review says about local topological quantum order (LTQO):
+``Specific cases in which it holds are PEPS with commuting parent Hamiltonians, such as isometric
+PEPS, $G$-isometric PEPS, or MPO-isometric PEPS, which are therefore robust against local
+perturbations'' \cite[line~2256]{Cirac2021Matrix}. In the form of Michalakis and Zwolak
+\cite[Definition~\path{def:local_tqo}]{Michalakis2013Stability}, LTQO asks that for operators $O$ on a
+ball of radius $r$ and the ground projection $P$ of the ball of radius $r+l$ with the same centre,
+\begin{align*}
+    \Bigl\|POP-\frac{\operatorname{Tr}(PO)}{\operatorname{Tr}P}P\Bigr\|\le\|O\|\,\Delta(l),
+\end{align*}
+where $\Delta$ decays and does not depend on the size of the system.
+
+\section{The counterexample}
+
+Commuting terms are not enough. The GHZ state $\sum_kc_k\ket{k\cdots k}$ with $d\ge2$ letters and
+$c_k\ne0$ is a PEPS on every connected graph, for instance on a torus: the direct sum of the product
+states $\ket{k\cdots k}$. If the graph has at least three vertices, the projections
+\begin{align*}
+    h_e=1-\sum_k\ketbra{kk}{kk}
+\end{align*}
+on the pairs of neighbours form a parent Hamiltonian, and they commute. Let $O=\ketbra00$ on one site.
+Every ground projection $P$ of a region fixes $\ket{0\cdots0}$ and $\ket{1\cdots1}$, so
+\begin{align*}
+    (POP-zP)\ket{0\cdots0}=(1-z)\ket{0\cdots0},\qquad
+    (POP-zP)\ket{1\cdots1}=-z\ket{1\cdots1}
+\end{align*}
+for every number $z$. The norm is at least $\max(|1-z|,|z|)\ge\frac12$, and $\Delta(l)\ge\frac12$ for all
+$l$. The degeneracy is not robust either: in the field $\varepsilon\sum_v\ketbra00_v$ the energy of
+$\ket{0\cdots0}$ becomes $\varepsilon$ times the number of sites, and that of $\ket{1\cdots1}$ stays
+zero.\footnote{Formal declarations in
+    \doclink{TNLean/PEPS/Examples/GHZLocalOrder}:
+    \leanid{TNLean.PEPS.isRegionParentInteraction_ghzEdgeTerm},
+    \leanid{TNLean.PEPS.commute_ghzInteraction_term},
+    \leanid{TNLean.PEPS.half_le_of_hasLocalTQO_ghzInteraction} and
+    \leanid{TNLean.PEPS.ghzInteraction_add_field_mulVec}.}
+
+\section{What is true}
+
+The error is in the general clause ``PEPS with commuting parent Hamiltonians'', not in the examples that
+follow it. The GHZ state above is none of them, and nothing here speaks against LTQO for isometric,
+$G$-isometric or MPO-isometric PEPS.
+
+An additional condition on the ground spaces is needed. For commuting projections the two conditions of
+Bravyi, Hastings and Michalakis \cite{BravyiHastingsMichalakis2010} suffice: an operator on a ball,
+compressed to the ground space of the whole system, is a multiple of the projection (TQO-1), and the
+reduced matrices on a ball of the ground projections of the system and of a neighbourhood of fixed width
+have the same kernel (TQO-2). Then $POP$ is a multiple of $P$ for all $l$ beyond a fixed distance. The
+GHZ state violates TQO-1. The quantum double models of all finite groups on the torus satisfy the
+condition on $POP$, and the stability of their spectrum is proved.\footnote{Formal declaration in
+    \doclink{TNLean/PEPS/Examples/QuantumDouble/QuantumDoubleStability}:
+    \leanid{TNLean.PEPS.exists_quantumDoubleK_stability}.} The statement for all isometric,
+$G$-isometric and MPO-isometric PEPS is not formalized.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

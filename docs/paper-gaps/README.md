@@ -97,6 +97,7 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_block_diagonal_parent_ground_space`](cpgsv21_block_diagonal_parent_ground_space.tex) (open gap, resolved): Block-Diagonal Boundary Conditions in the Degenerate Parent-Hamiltonian Ground Space
 - [`cpgsv21_block_parent_interaction_range`](cpgsv21_block_parent_interaction_range.tex) (scope restriction, resolved): The Interaction Range in the Block-Injective Parent-Hamiltonian Gap
 - [`cpgsv21_boundary_partial_isometry`](cpgsv21_boundary_partial_isometry.tex) (local correction, resolved): The Boundary Isometry of a PEPS Region Is a Partial Isometry
+- [`cpgsv21_commuting_parent_local_order`](cpgsv21_commuting_parent_local_order.tex) (false source, resolved): Commuting Parent Hamiltonians and Local Topological Order
 - [`cpgsv21_correlator_diagonalizable_expansion`](cpgsv21_correlator_diagonalizable_expansion.tex) (false source, resolved): Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21
 - [`cpgsv21_ghz_type_peps_injectivity`](cpgsv21_ghz_type_peps_injectivity.tex) (local correction, resolved): Injectivity of the Blocks of a GHZ-Type PEPS
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
