@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.OperatorSchmidt.Basic
 public import QICLean.Analysis.Norm.SchattenNorm
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
-public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 import QICLean.Algebra.OperatorSchmidt.Bounds
