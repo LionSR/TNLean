@@ -307,7 +307,8 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
         TNLean.PEPS.AreaLaw.Geometry.repairChildParentCode_succ_of_inside_eq,
         TNLean.PEPS.AreaLaw.Geometry.repairChildParentCode_succ_of_inside_ne,
         TNLean.PEPS.AreaLaw.Geometry.exists_outer_child_cone,
-        TNLean.PEPS.AreaLaw.Geometry.exists_inner_child_cone}
+        TNLean.PEPS.AreaLaw.Geometry.exists_inner_child_cone,
+        TNLean.PEPS.AreaLaw.Geometry.dist_lt_of_mem_ball_repairChild}
     \leanok
     \uses{lem:area_law_repair_fan_cones,def:area_law_repair_children}
     Let $d>0$, $e\in\{-1,0,1\}^2$, and $c=v+de$. For $e\ne0$, let $k$ be the wedge with $b_k=e$,
@@ -317,6 +318,7 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
     $c+K_t$ lies in $v+K_{\pi(t)}$, inner cones lie in $v+[-d,d]^2$, outer cones avoid $v+(-d,d)^2$
     (with strict inclusions for open cones), and consecutive child wedges $t,t+1$ have equal or
     adjacent parent wedges (equal when one is inner and one is outer).
+    Every point $x$ of $c+(-d/2,d/2)^2$ satisfies $\|x-v\|_\infty<3d/2$.
     For $e=(1,0)$ and $e=(1,1)$, with the wedges of $c+[-d/2,d/2]^2$ numbered by $r$, the inner ones shaded, the boundary of
     $v+[-d,d]^2$ heavy and the two parent rays red,
     \begin{tnmath}
@@ -324,13 +326,13 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
             0 : text \at (5.35,-.6) \\ 1 : text \at (5.35,.6) \\ 2 : text \at (4.6,1.35) \\ 3 : text \at (3.4,1.35) \\ 4 : text \at (2.65,.6) \\ 5 : text \at (2.65,-.6) \\ 6 : text \at (3.4,-1.35) \\ 7 : text \at (4.6,-1.35) \\
             7 : text \at (5.35,3.4) \\ 0 : text \at (5.35,4.6) \\ 1 : text \at (4.6,5.35) \\ 2 : text \at (3.4,5.35) \\ 3 : text \at (2.65,4.6) \\ 4 : text \at (2.65,3.4) \\ 5 : text \at (3.4,2.65) \\ 6 : text \at (4.6,2.65) \\ d : arrow, <->, below \on (0,-2.9)..(4,-2.9) } \]
     \end{tnmath}
-    
 \end{lemma}
 
 \begin{proof}
     \leanok
     In $c+(-d/2,d/2)^2$ about $c=v+de$ ($e\ne0$), the only parent ray is $v+\mathbb R_{\ge0}e$,
     and each inclusion reduces to a finite system of linear inequalities in $x-v$ and $d$.
+    The last bound is the triangle inequality, since $\|c-v\|_\infty\le d$.
 \end{proof}
 
 % Source: 10-geometry.tex, lines 393--417, and geometry:repair-induction,

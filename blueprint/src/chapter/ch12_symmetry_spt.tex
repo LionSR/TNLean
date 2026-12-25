@@ -2188,3 +2188,32 @@ Lemma~\ref{lem:gauge_phase_unique_normal} \cite[Section~III.A]{Cirac2021Matrix}.
     argues instead through the alternation of integer and half-integer virtual
     spins.
 \end{proof}
+
+\begin{theorem}[Alternation of integer and half-integer virtual spins]
+    \label{thm:virtual_spin_alternation}
+    \lean{MPSTensor.spinParityProjector, MPSTensor.map_negOne_mul_spinParityProjector,
+        MPSTensor.spinParityProjector_add, MPSTensor.spinParityProjector_mul,
+        MPSTensor.commute_spinParityProjector, MPSTensor.mul_spinParityProjector,
+        MPSTensor.commute_mul_spinParityProjector, MPSTensor.spinParityProjector_ne_zero}
+    \leanok
+    \uses{def:twisted_tensor}
+    Let $U$ be a half-integer representation of $\mathrm{SU}(2)$, $U(-\Id)=-\Id$, and let $V$ be a
+    representation of $\mathrm{SU}(2)$ on the virtual space under which $A$ is covariant. Then
+    $P_\pm=\tfrac12\bigl(\Id\pm V(-\Id)\bigr)$ are complementary projectors that commute with $V$: they
+    project onto the parts of integer and of half-integer spin. Every matrix exchanges these parts:
+    \begin{tnmath}
+        \[ \tn{ U(g) : gate, yellow \\ A } = \tn{ V(g) & A & V(g)^{-1} } \qquad\Longrightarrow\qquad \tn{ A & P_\pm : matrix } = \tn{ P_\mp : matrix & A } \]
+    \end{tnmath}
+    Hence both parts are invariant under all products $A^iA^j$, and
+    neither of them is zero if $A\ne0$ \cite[Section~III.A]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Since $V(-\Id)^2=\Id$ and $-\Id$ is central, $P_\pm$ are complementary projectors that commute
+    with $V$. For $g=-\Id$ the covariance is
+    \begin{tnmath}
+        \[ -\,\tn{ A } = \tn{ V(-\Id) & A & V(-\Id)^{-1} }, \]
+    \end{tnmath}
+    so $A^i$ anticommutes with
+    $V(-\Id)$. If $P_+=0$, then $P_-=\Id$ and $A^i=A^iP_-=P_+A^i=0$; the other case is the same.
+\end{proof}

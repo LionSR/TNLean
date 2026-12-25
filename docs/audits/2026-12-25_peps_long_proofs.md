@@ -58,3 +58,36 @@ Geometry with different cases, where no two cases share an argument:
 
 The bound of the truncated target entropy, `S(X) ≤ C n^(1+e) + n^(-247)`, is derived three times in
 these files. Each derivation takes two or three lines, so a common lemma would not shorten them.
+
+## Third reading of the area-law proofs
+
+The remaining proofs of seventy lines or more in `TNLean/PEPS/AreaLaw/` were read. No public
+declaration was removed or restated.
+
+Shortened: `finalSelectedEnergyCap_le`, `roughBudget_le_source_power`, `goodOld_le_capacity`,
+`energySum_le_of_leaf_bounds`, `mutualInformation_ancillaCopy_eq`,
+`initialRegionColor_ne_of_segment_subset_inter`, `exists_unique_initialRegion_sector_run_assignment`,
+`exists_unique_initialRegion_of_no_active_sector`, `exists_mem_facetPolygon_of_le_add`,
+`actualScan_root_compressed_bandProduct`, and the private `exists_approximate_groundProjection` and
+`restored_entropy_le_of_selected_rough_comparisons`. The distance from a point near a repair child to
+the repaired mark, derived twice before, is now `dist_lt_of_mem_ball_repairChild`.
+
+Read and left alone:
+
+- `exists_actualScan_sharp_lower_norm` is used only by
+  `exists_actualScan_suppliedPrevector_sharp_lower`, but it is the lower bound at a finite number of
+  copies, with its explicit error, for an arbitrary prevector. The later theorem does not contain it.
+- `eventually_actualScan_suppliedPrevector_rough_upper` and
+  `eventually_actualScan_suppliedPrevector_sharp_upper` apply the same root decomposition to different
+  norm estimates. A common statement would be as long as the two applications.
+- `sourceBootstrap_entropy_le_of_rough_points`,
+  `eventually_actualCharge_suppliedPrevector_sharp_comparison`,
+  `actualCharge_energyError_le_planeDomainGraph`, `regionEntropy_le_of_rough_typical_comparisons`,
+  `exists_initialBuffer_and_real_boxEntropy_recurrence`,
+  `regionEntropy_le_of_collar_amplification_twoFamilies_at`, `mutualInformation_le_of_ancilla_unitary`,
+  `amplification_scale_bounds_of_threshold_le` and
+  `sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGraph` combine estimates proved
+  elsewhere, each used once.
+- `fineLayer_elementary_contact_match`, `beltCellFanRuns_interface_colors_ne`,
+  `exists_elementarySide_opponent`, `initialRegion_isIsolatedStar`, `isIsolatedStar_repairChild` and
+  `RepairMetricHypotheses.isIsolatedStar_succ` treat different geometric cases or conditions.

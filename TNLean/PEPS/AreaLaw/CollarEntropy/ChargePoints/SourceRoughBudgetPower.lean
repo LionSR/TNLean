@@ -73,18 +73,13 @@ theorem roughBudget_le_source_power
   have hnpos : (0 : ℝ) < n := zero_lt_one.trans_le hn1
   have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
   have h100 : (n : ℝ) ^ (-100 : ℝ) ≤ 1 / 2 := by
-    calc
-      (n : ℝ) ^ (-100 : ℝ) ≤ (n : ℝ) ^ (-1 : ℝ) :=
-        Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num)
-      _ = (n : ℝ)⁻¹ := Real.rpow_neg_one _
-      _ ≤ 1 / 2 := by rw [one_div]; exact inv_anti₀ (by norm_num) hn2
+    refine (Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num : (-100 : ℝ) ≤ -1)).trans ?_
+    rw [Real.rpow_neg_one, one_div]
+    exact inv_anti₀ two_pos hn2
   have hzh : 1 / 2 ≤ z := by linarith only [hmass, h100]
-  have hinvz : z⁻¹ ≤ 2 := by
-    rw [inv_le_comm₀ hz (by norm_num)]
-    linarith only [hmass, h100]
   have hlogz : -1 ≤ Real.log z := by
-    have h := Real.one_sub_inv_le_log_of_pos hz
-    linarith only [hinvz, h]
+    have hinvz : z⁻¹ ≤ 2 := (inv_le_comm₀ hz two_pos).mpr (by linarith only [hzh])
+    linarith only [hinvz, Real.one_sub_inv_le_log_of_pos hz]
   let N := (n : ℝ) ^ (1 + e)
   have hNsplit : N = (n : ℝ) * (n : ℝ) ^ e := by
     dsimp only [N]
@@ -97,28 +92,20 @@ theorem roughBudget_le_source_power
     Real.rpow_le_one_of_one_le_of_nonpos hn1 (by norm_num)
   have hwidth : (n : ℝ) ^ (3 / 5 : ℝ) ≤ N :=
     Real.rpow_le_rpow_of_exponent_le hn1 (by linarith only [he])
-  have hLpower : (L : ℝ) ^ e ≤ (n : ℝ) ^ e :=
-    Real.rpow_le_rpow (Nat.cast_nonneg L) (Nat.cast_le.mpr hL) he
-  have hshell : (n : ℝ) * (L : ℝ) ^ e + n ≤ 2 * N := by
-    have h := mul_le_mul_of_nonneg_left hLpower hnpos.le
-    rw [← hNsplit] at h
-    linarith only [hnN, h]
   have hB : Bsh ≤ 2 * (Ce + 1) * N := by
-    have h := mul_le_mul_of_nonneg_left hshell hCe
-    nlinarith only [hBsh, hn2, hnN, hsmall, h]
+    have h : Ce * ((n : ℝ) * (L : ℝ) ^ e + n) ≤ Ce * (n * (n : ℝ) ^ e + N) := by gcongr
+    rw [← hNsplit] at h
+    linarith only [hBsh, hsmall, hN1, h]
   have hBz : Bsh / z ≤ 4 * (Ce + 1) * N := by
     rw [div_le_iff₀ hz]
     have h := mul_le_mul_of_nonneg_left hzh
       (show 0 ≤ 4 * (Ce + 1) * N by positivity)
     nlinarith only [hB, h]
   have hnD : (n : ℝ) * D ≤ 2 * N := by
-    calc
-      (n : ℝ) * D ≤ (n : ℝ) * (2 * (n : ℝ) ^ e) :=
-        mul_le_mul_of_nonneg_left hDpower hnpos.le
-      _ = 2 * N := by rw [hNsplit]; ring
-  have hD1 : (1 : ℝ) ≤ D := by exact_mod_cast hD
+    rw [hNsplit, mul_left_comm]
+    exact mul_le_mul_of_nonneg_left hDpower hnpos.le
   have hnD1 : (1 : ℝ) ≤ (n : ℝ) * D :=
-    one_le_mul_of_one_le_of_one_le hn1 hD1
+    one_le_mul_of_one_le_of_one_le hn1 (by exact_mod_cast hD)
   have hexc : 1 + 3 * (n : ℝ) * D * Real.log q ≤
       2 * (1 + 3 * Real.log q) * N := by
     have h := mul_le_mul_of_nonneg_right hnD (by linarith only [hlq] : 0 ≤ 1 + 3 * Real.log q)

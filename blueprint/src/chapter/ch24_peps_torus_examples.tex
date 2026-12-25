@@ -135,6 +135,67 @@ The matrices $X$ are multiplied along the string in the direction of the arrow; 
     summand.
 \end{proof}
 
+\section{Matrix product operator symmetries of the transfer operator}%
+\label{sec:peps_transfer_symmetry}
+
+\begin{definition}[Rows and operators that can be pulled through]
+    \label{def:peps_pulled_through}
+    \lean{TNLean.PEPS.horizontalMatrix, TNLean.PEPS.rowOperator,
+        TNLean.PEPS.IsPulledThrough}
+    \leanok
+    \uses{def:peps_transfer_fixed_point}
+    Let $A$ be a square-lattice tensor. The row of circumference $N$ with physical
+    configuration $s$ is an operator on the vertical bonds, for $N=3$
+    \begin{tnmath}
+        \[ (R_s)_{u,b} = \tn[lattice, periodic=x, gap=1.4]{ A : up=s_1, back=u_1, front=b_1 & A : up=s_2, back=u_2, front=b_2 & A : up=s_3, back=u_3, front=b_3 }. \]
+    \end{tnmath}
+    A matrix product operator with tensor $M$ can be \emph{pulled
+        through} $A$, up to a matrix $w$ on the physical space, if there is an invertible $Z$
+    with \cite[Section~III.B, ``Entanglement Hamiltonians'']{Cirac2021Matrix}
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.6]{ M : peps, orange, up=none \\ A : up } = \tn[lattice, gap=1.6]{ Z : tall=2, matrix, red & A : up & Z^{-1} : tall=2, matrix, red \\ & M : peps, orange, up=none & \\ w : matrix, yellow \at A.up }. \]
+    \end{tnmath}
+\end{definition}
+
+\begin{theorem}[Symmetries of the transfer operator]
+    \label{thm:peps_transfer_symmetry}
+    \lean{TNLean.PEPS.rowTransferOperator_eq_sum_rowOperator,
+        TNLean.PEPS.rowTransferOperator_mul_mul_conjTranspose,
+        TNLean.PEPS.IsPulledThrough.mpo_mul_rowOperator,
+        TNLean.PEPS.rowTransferOperator_mpo_mul_mul_conjTranspose,
+        TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose,
+        TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose_eq_self}
+    \leanok
+    \uses{def:peps_pulled_through}
+    The transfer operator of circumference $N$ is $\mathbb E(\rho)=\sum_sR_s\rho R_s^\dagger$.
+    Let $O$ and $O'$ be matrix product operators that can be pulled through $A$ up to the same
+    unitary $w$. Then
+    \begin{align}
+        \mathbb E(O\rho O'^\dagger) & =O\,\mathbb E(\rho)\,O'^\dagger
+        \notag
+    \end{align}
+    for every $\rho$. In particular $O\rho O'^\dagger$ is a fixed point whenever $\rho$ is. If $O$ is
+    unitary, $\tr\rho\ne0$, and every fixed point is a multiple of $\rho$, then
+    $O\rho O^\dagger=\rho$ \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Exchanging the trace of a product of sums with the sum over the physical configurations gives
+    the first formula. When the relation of Definition~\ref{def:peps_pulled_through}
+    is used at every site of the ring, the matrices $Z$ cancel:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=x, gap=1.6]{ M : peps, orange, up=none & M : peps, orange, up=none & M : peps, orange, up=none \\ A : up & A : up & A : up } = \tn[lattice, periodic=x, gap=1.6]{ A : up & A : up & A : up \\ M : peps, orange, up=none & M : peps, orange, up=none & M : peps, orange, up=none \\ w : matrix, yellow \at (x,2).up \for x=1..3 }, \]
+    \end{tnmath}
+    that is $OR_s=\sum_{s'}(w^{\otimes N})_{ss'}R_{s'}O$, and the same for $O'$. Hence
+    \begin{align}
+        O\,\mathbb E(\rho)\,O'^\dagger
+         & =\sum_{s',s''}\Bigl(\sum_s(w^{\otimes N})_{ss'}\overline{(w^{\otimes N})_{ss''}}\Bigr)
+        R_{s'}O\rho O'^\dagger R_{s''}^\dagger=\mathbb E(O\rho O'^\dagger).
+        \notag
+    \end{align}
+    If the fixed point is unique, $O\rho O^\dagger=c\rho$, and comparing traces gives $c=1$.
+\end{proof}
+
 \section{The GHZ state}%
 \label{sec:peps_ghz}
 
@@ -476,6 +537,42 @@ The brick wall is the honeycomb on tori of even width and height
     column, so the vertical bond of every site is shared with exactly one
     neighbour; for $w\geq3$ the horizontal neighbours $(x+1,y)$ and
     $(x-1,y)$ differ. The origin has the two neighbours $(1,0)$ and $(0,1)$.
+\end{proof}
+
+\begin{theorem}[The symmetry $Y^{\otimes N}$ of the honeycomb cluster state]
+    \label{thm:peps_honeycomb_cluster_y_symmetry}
+    \lean{TNLean.PEPS.piKronecker_pauliY_mulVec,
+        TNLean.PEPS.piKronecker_pauliY_mulVec_graphCircuitSign,
+        TNLean.PEPS.foldr_graphStabilizer_eq_piKronecker_pauliY,
+        TNLean.PEPS.piKronecker_pauliY_mulVec_honeycombClusterPEPS,
+        TNLean.PEPS.honeycombPairTensor,
+        TNLean.PEPS.honeycombPairTensor_pauliY}
+    \leanok
+    \uses{def:peps_honeycomb_cluster,def:peps_graph_stabilizers}
+    Let every vertex of a finite graph have three neighbours. The product of all
+    stabilizers $K_v=X_v\prod_{w\sim v}Z_w$, in any order, is $Y^{\otimes V}$, and the
+    cluster state of the graph satisfies $Y^{\otimes V}\ket\psi=\ket\psi$. This holds for the
+    honeycomb cluster state on a $w\times h$ torus with $h$ even and $w\ge3$
+    \cite[Section~III.B]{Cirac2021Matrix}. For the block of two neighbouring sites,
+    with $H$ the Hadamard matrix, the action of $Y\otimes Y$ on the two spins equals the action of $Y$ on
+    each of the four other legs:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.4]{ \copyfive : front=none, up & H & \copyfive : back=none, up & H \\ & & H & \\ Y : matrix, orange \at (1,2).up \\ Y : matrix, orange \at (3,2).up }
+            = \tn[lattice, gap=1.4]{ & Y : matrix, orange & & & & \\ Y : matrix, orange & \copyfive : front=none, up & H & \copyfive : back=none, up & H & Y : matrix, orange \\ & & & H & & \\ & & & Y : matrix, orange & & }\,. \]
+    \end{tnmath}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_graph_stabilizer_line,thm:peps_honeycomb_cluster_state}
+    Let $g(s)=\prod_{\{u,v\}\in E}(-1)^{s_us_v}$ be the coefficients of the cluster state up to a
+    constant, and let $\bar s$ be $s$ with all bits flipped. Then
+    $(Y^{\otimes V}g)(s)=\prod_v\bigl(-i(-1)^{s_v}\bigr)\,g(\bar s)$. Since
+    $-i(-1)^{s}=\bigl(i(-1)^{s}\bigr)^3$, the factor of a vertex is a product of
+    $i(-1)^{s_v}$ over its three edges, so an edge $\{u,v\}$ contributes
+    $-(-1)^{s_u+s_v}(-1)^{(1-s_u)(1-s_v)}=(-1)^{s_us_v}$. Hence $Y^{\otimes V}g=g$. The product
+    of all stabilizers flips every bit and multiplies by a sign that does not depend on the state. It
+    also fixes $g$, and $g$ has no zero coefficient, so its sign is the phase of $Y^{\otimes V}$.
+    The identity for the block is a finite computation.
 \end{proof}
 
 \begin{lemma}[General hexagonal-plaquette partition and brick injectivity]

@@ -13,7 +13,6 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParame
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGFilterTrimming
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
@@ -263,20 +262,6 @@ end SampleOnceEnergy
 
 section SampleOnceUnifiedOutput
 
-private theorem bondInteraction_norm_sub_mu_le {L q : ℕ} (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    {mu : ℝ} (hmu : mu ∈ spectrum ℝ Φ.hamiltonian) :
-    0 ≤ mu ∧ ‖Φ.hamiltonian‖ - mu ≤ (L : ℝ) + 1 := by
-  have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
-    (show 0 ≤ Φ.hamiltonian from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
-  have hnorm : ‖Φ.hamiltonian‖ ≤ ((L - 1 : ℕ) : ℝ) := by
-    simpa only [ManyBody.LocalInteraction.hamiltonian, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul, mul_one] using
-      norm_sum_le_of_le (Finset.univ : Finset (Fin (L - 1)))
-        (fun i _ ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i))
-  have hlen : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (show L - 1 ≤ L + 1 by omega)
-  exact ⟨hmu0, by linarith only [hnorm, hmu0, hlen]⟩
-
 /-- **Unified sample-once interleaved `D s²` theorem with energy estimation, Ritz extraction, and
 uniform polynomial MPS bond.** For any nearest-neighbour chain satisfying Assumption (DG) and any
 per-merge failure `beta ∈ (0, 1)`, constructs the single-base sample-once families (`N J ≤ D`)
@@ -408,7 +393,7 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   obtain ⟨_, hA, hc, hc1, _⟩ :=
     physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
   have hgammaA : gamma ≤ ‖H‖ - mu := (div_le_one hA).mp hc1
-  obtain ⟨_, hAL⟩ := bondInteraction_norm_sub_mu_le Φ h0 h1 hmu
+  obtain ⟨_, hAL⟩ := nonneg_and_norm_hamiltonian_sub_le_of_mem_spectrum Φ h0 h1 hmu
   obtain ⟨⟨hDpoly, hSpoly, hMpoly⟩, hRegA0, hBoutPoly⟩ :=
     hpoly L rG D s M (‖H‖ - mu) beta hrG hD4 hs2 hMle hgammaA hAL hbeta hbeta1
       (by with_reducible exact hlogD) (by with_reducible exact hsUpper)
@@ -597,7 +582,7 @@ theorem exists_physical_dg_sampleOnce_printed_step_closeness :
   obtain ⟨_, hA, hc, hc1, _⟩ :=
     physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
   have hgammaA : gamma ≤ ‖H‖ - mu := (div_le_one hA).mp hc1
-  obtain ⟨hmu0, hAL⟩ := bondInteraction_norm_sub_mu_le Φ h0 h1 hmu
+  obtain ⟨hmu0, hAL⟩ := nonneg_and_norm_hamiltonian_sub_le_of_mem_spectrum Φ h0 h1 hmu
   obtain ⟨_, _, hBoutPoly⟩ :=
     hpoly L rG D s M (‖H‖ - mu) beta hrG hD4 hs2 hMle hgammaA hAL hbeta hbeta1
       (by with_reducible exact hlogD) (by with_reducible exact hsUpper)

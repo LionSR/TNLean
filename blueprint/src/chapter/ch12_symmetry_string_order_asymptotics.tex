@@ -106,6 +106,46 @@ $V$, and $|\mu|=1$ satisfying
     By Lemma~\ref{thm:physical_string_phase_retaining_asymptotics} the limit is $|\alpha_y|\,|\beta_x|$.
 \end{proof}
 
+\begin{theorem}[Charges of the endpoints of a string]
+    \label{thm:string_order_charge_selection}
+    \lean{MPSTensor.HasPhysicalStringOrderWith.charge_eq,
+        MPSTensor.HasPhysicalStringOrderWith.charge_eq_commPhase,
+        MPSTensor.not_hasPhysicalStringOrderWith_of_charge_ne_one}
+    \leanok
+    \uses{thm:physical_string_fixed_endpoint_selection,def:comm_phase}
+    Let $G$ be an Abelian group acting on the tensor of the data above by
+    unitaries $U_g$, with unitary virtual actions $V_g$ satisfying
+    $V_gV_h=\omega(g,h)V_{gh}$. Let the endpoints transform as
+    $U_h^\dagger xU_h=\alpha(h)x$ and $U_h^\dagger yU_h=\beta(h)y$. If the string
+    of $U_g$ with these endpoints has string order, then for all $h\in G$
+    \begin{align}
+        \alpha(h) & =\frac{\omega(g,h)}{\omega(h,g)},
+                  & \beta(h)                          & =\frac{\omega(h,g)}{\omega(g,h)}.
+        \notag
+    \end{align}
+    In particular, if the virtual actions commute and $\alpha$ is not trivial, there
+    is no string order for any $g$
+    \cite[Section~III.A, ``String order parameters for SPT phases'']{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:physical_string_fixed_endpoint_selection}
+    Pulling the symmetry to the virtual level gives
+    \begin{tnmath}
+        \[ \E_{U_h^\dagger xU_h}(X) = \tn{ A & X) : tall=5 \\ U_h : gate, yellow & \\ x & \\ U_h^\dagger : gate, yellow & \\ \bar A & } = \tn{ V_h & A & V_h^\dagger & X) : tall=3 \\ & x & & \\ \bar V_h & \bar A & \bar V_h^\dagger & }. \]
+    \end{tnmath}
+    The stationary functional $X\mapsto\tr(\Lambda X)$ is the limit of the powers of
+    the transfer map, which commute with conjugation by $V_h$, so it is invariant under
+    this conjugation. Hence
+    \begin{tnmath}
+        \[ \alpha(h)\,\tn{ (\Lambda : tall=3 & A & V_g) : tall=3 \\ & x & \\ & \bar A & } = \tn{ (\Lambda : tall=3 & A & V_h^\dagger & V_g & V_h) : tall=3 \\ & x & & & \\ & \bar A & - & - & } = \frac{\omega(g,h)}{\omega(h,g)}\,\tn{ (\Lambda : tall=3 & A & V_g) : tall=3 \\ & x & \\ & \bar A & }. \]
+    \end{tnmath}
+    The same computation
+    applies to $\tr(\Lambda V_g^\dagger\E_y(\Id))$. By
+    Lemma~\ref{thm:physical_string_fixed_endpoint_selection} neither endpoint coefficient
+    vanishes, so both can be cancelled.
+\end{proof}
+
 \begin{lemma}[Physical endpoint pairing and phase removal]
     \label{lem:physical_string_endpoint_pairing}
     \lean{MPSTensor.phaseShiftedPhysicalUnitary_mul_conjTranspose,
