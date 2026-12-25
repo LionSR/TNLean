@@ -57,7 +57,8 @@ noncomputable def dgAlgorithmConst : ℝ :=
   Classical.choose exists_dgAlgorithmProgram_valid_oracle_spec
 
 /-- The number `s` of vectors sampled at a merge for a ground space of dimension at most `r`, at
-failure probability `1 / L²` per merge. Supporting ALVV, arXiv:1602.08828v2, Theorem 6.1 (`t:alg1`). -/
+failure probability `1 / L²` per merge. Supporting ALVV, arXiv:1602.08828v2, Theorem 6.1
+(`t:alg1`). -/
 noncomputable def dgAlgorithmSampleSize (L q : ℕ) (γ : ℝ) (r : ℕ) : ℕ :=
   let w := min (1 : ℝ) (γ / 4)
   let D := softLDGenerateCount q w (3 * w)
@@ -146,7 +147,7 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
         (7e29 : ℝ) * ((1 + 4 / γ) ^ 2 * Real.log (q : ℝ) * S ^ 4 + (p_r : ℝ) + (p_δ : ℝ) + 1) ∧
       ∀ (L : ℕ) (_ : 2 ≤ L)
         (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
-        (δ : ℝ), 0 < δ → δ < 1 →
+        (δ : ℝ), 0 < δ →
         let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
         let hRaw : Φ.hamiltonian.IsHermitian :=
           (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
@@ -189,7 +190,7 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
   let P_B := Nat.ceil (110 * (ell : ℝ) ^ 2 * Real.log (q : ℝ))
   let P_cost := 3 * P_B + 40 * p_r + 6 * p_δ + 46
   refine ⟨P_cost, C_out, C_cost, hCout, hCcost, hPcost_le, ?_⟩
-  rintro L hL Φ h0 h1 δ hδ hδ1 config hRaw G hgap r _ hGr rfl hrG hδ_hi R Bout prog
+  rintro L hL Φ h0 h1 δ hδ config hRaw G hgap r _ hGr rfl hrG hδ_hi R Bout prog
   let : Nonempty (Fin L → Fin q) := config
   have hrG1 : 1 ≤ r := by
     obtain ⟨i0, hi0⟩ := minEigenvalue_achieved hRaw
@@ -201,8 +202,8 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
       hne ((Submodule.eq_bot_iff G).mp h _ hmem)).trans hGr
   obtain ⟨hbeta0, hbeta1, hlogb⟩ := dgAlgorithm_inv_sq_beta_bounds hL
   obtain ⟨⟨_, _, _, _, _, hR, _⟩, hall⟩ := hspec K le_rfl L q hL hq Φ h0 h1 γ hγ hgap
-    (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hlogb hδ hδ1 r _ hGr rfl
-  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r δ hL hrG1 hrG hδ hδ1 hδ_hi
+    (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hlogb hδ r _ hGr rfl
+  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r δ hL hrG1 hrG hδ hδ_hi
   refine ⟨hR, hBout_le, ?_⟩
   intro o ho
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho

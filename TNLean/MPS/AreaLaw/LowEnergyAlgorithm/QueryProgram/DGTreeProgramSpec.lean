@@ -92,8 +92,8 @@ private lemma mul_self_le_dgMacroInputDim {D c s : ℕ} (hs : s ≤ D ^ c) :
 For any gapped nearest-neighbour chain `0 ≤ hᵢ ≤ 1` with spectral gap `γ > 0`, valid oracle `o`,
 `1/10000`-close DG reference subspace of bond `Dref`, and `β ∈ (0, 1)` with
 `log(1/β) ≤ 2(L + 2)`, setting `w = min 1 (γ / 4)`, `etaLD = 3 w < γ`, `β' = β / (L + r + 10)`
-for any `r ≥ dim G`, and `R = c + 1` sequential `power = 1` macro-rounds, the tree begun at single sites gives Borel
-measurability, joint failure probability at most `(L - 1) β`, unconditional root dimension
+for any `r ≥ dim G`, and `R = c + 1` sequential `power = 1` macro-rounds, the tree begun at single
+sites gives Borel measurability, joint failure probability at most `(L - 1) β`, unconditional root dimension
 `≤ D s`, and root `3 / 200`-closeness to `G` on `Good`. The program finds the energy estimates
 that `Generate` needs by itself. Supporting ALVV, arXiv:1602.08828v2,
 Theorem `t:alg1`, lines 1777–1818. -/
@@ -262,7 +262,7 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
 /-- **Valid-oracle high-probability specification of `dgAlgorithmProgram` (ALVV Theorem `t:alg1`).**
 The merge tree starts at single sites. One universal constant `K > 0` supplies, for every
 `K' ≥ K`, `L, q ≥ 2`, spectral gap `γ > 0`,
-`0 < β < 1` with `log(1/β) ≤ 2(L + 2)`, `0 < δ < 1`, every upper bound `rG` of `k = dim G`, and
+`0 < β < 1` with `log(1/β) ≤ 2(L + 2)`, `0 < δ`, every upper bound `rG` of `k = dim G`, and
 **every valid oracle `o`**:
 - unconditional MPS/MPO bond certification `ForallQueries o IsBondBounded` and declared cost bound
   on `cost`, which is at least `countQueries`, for every multi-round Haar sample `U`; and
@@ -282,7 +282,7 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
           (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
         (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = minEigenvalue hRaw ∨ minEigenvalue hRaw + γ ≤ z) →
         ∀ (beta δ : ℝ), 0 < beta → beta < 1 → Real.log (1 / beta) ≤ 2 * ((L : ℝ) + 2) →
-        0 < δ → δ < 1 →
+        0 < δ →
         let G := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
           (minEigenvalue hRaw)
         ∀ rG k : ℕ, Module.finrank ℂ G ≤ rG → Module.finrank ℂ G = k →
@@ -328,7 +328,7 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   obtain ⟨K1, hK1, href⟩ := exists_dg_isOpenMPS_reference_subspace_of_gap
   obtain ⟨K2, hK2, hrefine⟩ := exists_dg_affine_filter_trim_ritz_output
   refine ⟨max K1 K2, lt_of_lt_of_le hK1 (le_max_left _ _), ?_⟩
-  rintro K' hKK' L q hL hq Φ h0 h1 γ hγ config hRaw hgap beta δ hbeta hbeta1 hlogb hδ hδ1
+  rintro K' hKK' L q hL hq Φ h0 h1 γ hγ config hRaw hgap beta δ hbeta hbeta1 hlogb hδ
     G rG _ hrG_le rfl w etaLD ell D Bop Dref xi beta' s c delta' A τ xiR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hK1' : K1 ≤ K' := (le_max_left _ _).trans hKK'
@@ -354,7 +354,7 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   replace hDs1 : 1 ≤ D * s := by convert hDs1 using 0
   replace hc_le : c + 1 ≤ L + rG + 10 := by convert hc_le using 0
   obtain ⟨⟨_, _, hτ1, _, _, hxiR0, hBout1⟩, hstep3⟩ :=
-    hrefine K' hK2' L q (by omega) Φ h0 h1 γ hγ hgap (D * s) hDs1 δ hδ hδ1 rG hrG_le
+    hrefine K' hK2' L q (by omega) Φ h0 h1 γ hγ hgap (D * s) hDs1 δ hδ rG hrG_le
   replace hxiR0 : 0 < xiR := by convert hxiR0 using 0
   replace hBout1 : 1 ≤ Bout := by convert hBout1 using 0
   have hD2 : 2 ≤ D := (by decide : 2 ≤ 20 ^ 20).trans hD20

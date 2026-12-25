@@ -173,7 +173,7 @@ in~\cite{gap:alvv16_cost_model}.
     such that for every $K'\ge K$, $\eta_{\rm LD}>0$, $L\in\mathbb N$, $q\ge 1$,
     nearest-neighbour interaction $0\le h_i\le I$, cutoffs
     $0\le c_0<c_1<\eta_{\rm LD}$, root dimension budget $M_0\ge 1$, and
-    accuracy $0<\delta<1$, letting $\delta'$ be the output accuracy
+    accuracy $\delta>0$, letting $\delta'$ be the output accuracy
     $\min\{1/2,\delta/(3((1+3c_0/\delta+1)L+c_0+\delta+1))\}$, $\tau$ and
     $\zeta$ be given by~(\ref{eq:alvv_affine_step_tau})--(\ref{eq:alvv_affine_step_params}),
     $r\ge\dim G(\eta_{\rm LD})$ be any integer,
@@ -675,7 +675,7 @@ in~\cite{gap:alvv16_cost_model}.
     buffer $w>0$ satisfying $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, nearest-neighbour
     interaction $0\le h_i\le I$, target cutoff
     $0\le c_0<c_1=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$, failure parameter
-    $0<\beta<1$, accuracy $0<\delta<1$, and integer $r\ge\dim G(\eta_{\rm LD})$,
+    $0<\beta<1$, accuracy $\delta>0$, and integer $r\ge\dim G(\eta_{\rm LD})$,
     the deterministic query computation of
     Lemma~\ref{lem:alvv_ld_tree_program} (with single sites as leaves, $w_{\rm leaf}=1$,
     soft-\textsc{Generate} budgets $D$ and $B_{\rm op}$, sample size
@@ -754,7 +754,7 @@ in~\cite{gap:alvv16_cost_model}.
     $1\le r_G\le C_r(L+1)^{p_r}$, leaf width $w_{\rm leaf}=4\ell$, buffer
     $\mu/(12\lambda)\le w\le\mu/(3\log L)$, cutoffs
     $0\le c_0<c_1<\eta_{\rm LD}$ with $\mu/(8\lambda)\le c_1-c_0$ and
-    $\mu/2\le\eta_{\rm LD}-c_1$, precision $0<\delta<1$ with
+    $\mu/2\le\eta_{\rm LD}-c_1$, precision $\delta>0$ with
     $1/\delta\le C_\delta(L+1)^{p_\delta}$, and failure parameter
     $\beta=1/L^2$:
     \begin{enumerate}
@@ -848,7 +848,7 @@ in~\cite{gap:alvv16_cost_model}.
     independent of $(L,\mu,\Phi,\delta,o)$, such that for every $L\ge 2$, every
     $0<\mu\le\eta_{\rm LD}$, every
     nearest-neighbour interaction $0\le h_i\le I$, every integer $r$ satisfying
-    $\dim G(\eta_{\rm LD})\le r\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$
+    $\dim G(\eta_{\rm LD})\le r\le C_r(L+1)^{p_r}$, and every accuracy $\delta>0$
     satisfying $1/\delta\le C_\delta(L+1)^{p_\delta}$, the output
     bond of the algorithm $\mathcal A_{\rm ld}$ of
     Definition~\ref{def:alvv_ld_algorithm} with

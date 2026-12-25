@@ -285,7 +285,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
         let G := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
           (minEigenvalue hRaw)
         let r := Module.finrank ℂ G
-        ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ → δ < 1 → ∀ rb : ℕ, r ≤ rb →
+        ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ → ∀ rb : ℕ, r ≤ rb →
         let delta' := dgStep3TargetCloseness δ γ L
         let A := affineFilterScale L γ
         let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
@@ -315,7 +315,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
   classical
   obtain ⟨K, hK, href⟩ := exists_dg_isOpenMPS_reference_subspace_of_gap
   refine ⟨K, hK, ?_⟩
-  intro K' hKK' L q hq Φ h0 h1 γ hγ config hRaw hgap G r count hcount δ hδ hδ1
+  intro K' hKK' L q hq Φ h0 h1 γ hγ config hRaw hgap G r count hcount δ hδ
     rb hrb delta' A τ Dref1 xiR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hG_eq_half : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues

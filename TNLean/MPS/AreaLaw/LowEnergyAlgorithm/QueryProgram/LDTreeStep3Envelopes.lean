@@ -42,7 +42,7 @@ section Step3Bounds
 most polynomially in `L + 2`. -/
 theorem ldOutputAccuracy_inv_le_exp {L p_δ : ℕ} {etaLD c₀ δ C_δ : ℝ}
     (hL : 2 ≤ L) (hLD : 0 < etaLD) (hc₀ : 0 ≤ c₀) (hc₀_le : c₀ ≤ etaLD)
-    (hδ : 0 < δ) (hδ1 : δ < 1) (hCδ : 1 ≤ C_δ)
+    (hδ : 0 < δ) (hCδ : 1 ≤ C_δ)
     (hδ_hi : 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ) :
     let LL := Real.log ((L : ℝ) + 2)
     let cDelta : ℝ := 4 + Real.log (etaLD + 2) + 2 * Real.log C_δ + 2 * (p_δ : ℝ)
@@ -54,32 +54,27 @@ theorem ldOutputAccuracy_inv_le_exp {L p_δ : ℕ} {etaLD c₀ δ C_δ : ℝ}
   have hcCδ_nn : 0 ≤ Real.log C_δ := Real.log_nonneg hCδ
   have h1δ : 1 / δ ≤ C_δ * ((L : ℝ) + 2) ^ p_δ :=
     hδ_hi.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-        (by linarith only [hδ, hδ1]) p_δ)
+        (by linarith only [hδ]) p_δ)
       (by linarith only [hCδ]))
-  have hinvδ_ge1 : 1 ≤ 1 / δ := (one_le_div hδ).mpr hδ1.le
+  set X : ℝ := C_δ * ((L : ℝ) + 2) ^ p_δ with hX
+  have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
+  have hX1 : 1 ≤ X := one_le_mul_of_one_le_of_one_le hCδ
+    (one_le_pow₀ (by linarith only [hL0]))
   have hden_le : 3 * ((1 + (3 * c₀ / δ + 1)) * (L : ℝ) + c₀ + δ + 1) / δ ≤
       15 * (etaLD + 2) * C_δ ^ 2 * ((L : ℝ) + 2) ^ (2 * p_δ + 1) := by
-    have hnum : (1 + (3 * c₀ / δ + 1)) * (L : ℝ) + c₀ + δ + 1 ≤
-        5 * (etaLD + 2) * ((L : ℝ) + 2) * (1 / δ) := by
-      have hL2 : (L : ℝ) ≤ (L : ℝ) + 2 := by linarith only [hδ, hδ1]
-      have hL2_1 : (1 : ℝ) ≤ (L : ℝ) + 2 := by linarith only [Nat.cast_nonneg (α := ℝ) L, hδ, hδ1]
-      have h1 : 3 * c₀ / δ * (L : ℝ) ≤ 3 * (etaLD + 2) * ((L : ℝ) + 2) * (1 / δ) := by
-        rw [show 3 * c₀ / δ * (L : ℝ) = (3 * c₀ * (L : ℝ)) * (1 / δ) by ring]
-        refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-        have h3c : 3 * c₀ ≤ 3 * (etaLD + 2) := by linarith only [hc₀_le]
-        exact mul_le_mul h3c hL2 (Nat.cast_nonneg L) (by positivity)
-      have h2 : 2 * (L : ℝ) + c₀ + δ + 1 ≤ 2 * (etaLD + 2) * ((L : ℝ) + 2) * (1 / δ) := by
-        have hA : 2 * (L : ℝ) + c₀ + δ + 1 ≤ 2 * (etaLD + 2) * ((L : ℝ) + 2) := by
-          nlinarith only [hc₀_le, hδ1, hL2, hL2_1, hLD]
-        exact hA.trans (le_mul_of_one_le_right (by positivity) hinvδ_ge1)
-      linarith only [h1, h2]
     calc 3 * ((1 + (3 * c₀ / δ + 1)) * (L : ℝ) + c₀ + δ + 1) / δ
-        = 3 * ((1 + (3 * c₀ / δ + 1)) * (L : ℝ) + c₀ + δ + 1) * (1 / δ) := by ring
-      _ ≤ 3 * (5 * (etaLD + 2) * ((L : ℝ) + 2) * (1 / δ)) * (1 / δ) := by gcongr
-      _ = 15 * (etaLD + 2) * ((L : ℝ) + 2) * (1 / δ) ^ 2 := by ring
-      _ ≤ 15 * (etaLD + 2) * ((L : ℝ) + 2) * (C_δ * ((L : ℝ) + 2) ^ p_δ) ^ 2 := by gcongr
+        = 3 * ((2 * (L : ℝ) + c₀ + 1) * (1 / δ) + 3 * c₀ * L * (1 / δ) ^ 2 + 1) := by
+          field_simp; ring
+      _ ≤ 3 * ((2 * (L : ℝ) + etaLD + 1) * X ^ 2 + 3 * etaLD * L * X ^ 2 + X ^ 2) := by
+          have hX2 : 1 / δ ≤ X ^ 2 := h1δ.trans (le_self_pow₀ hX1 two_ne_zero)
+          gcongr
+          exact one_le_pow₀ hX1
+      _ ≤ 3 * (5 * (etaLD + 2) * ((L : ℝ) + 2) * X ^ 2) := by
+          rw [← add_mul, ← add_one_mul]
+          gcongr
+          nlinarith only [mul_nonneg hLD.le hL0, hLD, hL0]
       _ = 15 * (etaLD + 2) * C_δ ^ 2 * ((L : ℝ) + 2) ^ (2 * p_δ + 1) := by
-          rw [mul_pow, ← pow_mul, pow_succ]; ring
+          rw [hX, mul_pow, ← pow_mul, pow_succ]; ring
   have h15_exp : 15 * (etaLD + 2) * C_δ ^ 2 * ((L : ℝ) + 2) ^ (2 * p_δ + 1) ≤
       Real.exp (cDelta * LL) := by
     have h15 : (15 : ℝ) ≤ Real.exp 3 := by
@@ -270,7 +265,7 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD C_r C_δ cCnt : ℝ} {q p
         (count : ℝ) ≤ Real.exp (cCnt * (Λ ^ 3 * (Real.log (Λ + 2)) ^ 5)) →
         0 ≤ c₀ → c₀ < c₁ → c₁ < etaLD →
         1 / (8 * Λ) ≤ c₁ - c₀ → 1 / (2 * Λ) ≤ etaLD - c₁ →
-        0 < δ → δ < 1 → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
+        0 < δ → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
         let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
         let delta' := ldOutputAccuracy c₀ (L : ℝ) δ
         let τ := ldAffineRefinementSteps L etaLD c₀ c₁ delta'
@@ -301,7 +296,7 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD C_r C_δ cCnt : ℝ} {q p
   have hcDref1_nn : 0 ≤ cDref1 := by positivity
   have hcXiR_nn : 0 ≤ cXiR := by positivity
   refine ⟨cBout, by dsimp only [cBout]; linarith only [hcCnt, hcXiR_nn], ?_⟩
-  intro L rG count c₀ c₁ δ Λ hL hΛ _hrG1 hrG hcount_exp hc₀ hc₀₁ hc₁ hsep htop hδ hδ1 hδ_hi
+  intro L rG count c₀ c₁ δ Λ hL hΛ _hrG1 hrG hcount_exp hc₀ hc₀₁ hc₁ hsep htop hδ hδ_hi
     Q delta' τ Bout
   have hΛ1 : 1 ≤ Λ := (one_le_log_add_two hL).trans hΛ
   have hLLL1 : 1 ≤ Real.log (Λ + 2) := one_le_log_add_two_of_one_le hΛ1
@@ -329,7 +324,7 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD C_r C_δ cCnt : ℝ} {q p
   have hrG_exp : (rG : ℝ) ≤ Real.exp (cR * Q) := by
     have h1 : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
       hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-          (by linarith only [hδ, hδ1]) p_r)
+          (by linarith only [hδ]) p_r)
         (by linarith only [hCr]))
     have h2 : C_r * ((L : ℝ) + 2) ^ p_r =
         Real.exp (Real.log C_r + (p_r : ℝ) * Real.log ((L : ℝ) + 2)) := by
@@ -345,7 +340,7 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD C_r C_δ cCnt : ℝ} {q p
   obtain ⟨hinvDelta_exp, hlog4d_le⟩ :
       1 / delta' ≤ Real.exp (cDelta * Λ) ∧ Real.log (4 / delta') ≤ (2 + cDelta) * Λ := by
     obtain ⟨h1, h2⟩ :=
-      ldOutputAccuracy_inv_le_exp hL hLD hc₀ (by linarith only [hc₀₁, hc₁]) hδ hδ1 hCδ hδ_hi
+      ldOutputAccuracy_inv_le_exp hL hLD hc₀ (by linarith only [hc₀₁, hc₁]) hδ hCδ hδ_hi
     exact ⟨h1.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hΛ hcDelta_nn)),
       h2.trans (mul_le_mul_of_nonneg_left hΛ (by linarith only [hcDelta_nn]))⟩
   obtain ⟨htau_exp, hAmp_exp⟩ : (τ : ℝ) ≤ Real.exp (cTau * Λ) ∧

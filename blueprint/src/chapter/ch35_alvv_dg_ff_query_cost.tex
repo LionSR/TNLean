@@ -62,7 +62,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
               $\varepsilon$-close to $G$. Moreover $E_{\rm dg}$ and $D_{\rm dg}$ do not
               decrease when $r_G\ge1$ is replaced by a larger integer.
         \item For every root dimension budget $M_0\ge 1$, target precision
-              $0<\delta<1$, integer $r\ge r_G$, and subspace $S_0$ on the full chain that is
+              $\delta>0$, integer $r\ge r_G$, and subspace $S_0$ on the full chain that is
               $3/200$-close to $G$ with $\dim S_0\le M_0$, setting
               $\delta'=\min\{1/2,\min\{\delta\gamma/4,\delta/4\}/(L+1)\}$,
               $c_0=0$, $c_1=\gamma/2$, $A=2(L+\gamma+1)$,
@@ -300,7 +300,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $L\ge 2$, $q\ge 2$, nearest-neighbour interaction $0\le h_i\le I$ with
     ground space $G=\ker(H-E_0 I)$ of dimension $r_G\ge 1$ and spectral gap
     $\gamma>0$, integer $r\ge r_G$, $0<\beta<1$ with $\log(1/\beta)\le 2(L+2)$, and
-    $0<\delta<1$, setting $w=\min\{1,\gamma/4\}$, $\eta_{\rm LD}=3w<\gamma$,
+    $\delta>0$, setting $w=\min\{1,\gamma/4\}$, $\eta_{\rm LD}=3w<\gamma$,
     $\beta'=\beta/(L+r+10)$,
     $s=\lceil 4096r(1+\log r+\log D+\log(1/\beta'))\rceil$,
     $c=\lceil\log_D s\rceil$, and $R=c+1$, the deterministic computation of
@@ -374,7 +374,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \end{align}
     and there exist constants $C_{\rm out},C_{\rm cost}>0$ independent of
     $(L,r_G,\delta)$ such that whenever $L\ge 2$, $1\le r_G\le C_r(L+1)^{p_r}$,
-    $0<\delta<1$, $1/\delta\le C_\delta(L+1)^{p_\delta}$, and $\beta=1/L^2$,
+    $\delta>0$, $1/\delta\le C_\delta(L+1)^{p_\delta}$, and $\beta=1/L^2$,
     one has $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$ and
     $L\,C_E+C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$, where $C_E$ is the
     cost~(\ref{eq:alvv_energy_estimate_cost}) of an energy estimate at $d=Ds$
@@ -436,7 +436,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $C_{\rm out},C_{\rm cost}>0$, all independent of $(L,\Phi,\delta,o)$, such
     that for every $L\ge 2$, every nearest-neighbour interaction
     $0\le h_i\le I$ with spectral gap $\gamma$ and ground-space dimension $r_G$,
-    every integer $r$ with $r_G\le r\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$ with
+    every integer $r$ with $r_G\le r\le C_r(L+1)^{p_r}$, and every accuracy $\delta>0$ with
     $1/\delta\le C_\delta(L+1)^{p_\delta}$, the output bond
     of the algorithm $\mathcal A_{\rm dg}$ of
     Definition~\ref{def:alvv_dg_algorithm} with inputs $r$ and $k=r_G$ obeys

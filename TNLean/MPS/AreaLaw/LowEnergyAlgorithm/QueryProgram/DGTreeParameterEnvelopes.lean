@@ -336,7 +336,7 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
     ∃ C_s C_τ C_out : ℝ, 1 ≤ C_s ∧ 1 ≤ C_τ ∧ 1 ≤ C_out ∧
       ∀ (L rG : ℕ) (δ : ℝ), 2 ≤ L → 1 ≤ rG →
         (rG : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
-        0 < δ → δ < 1 → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
+        0 < δ → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
         let beta' := (1 / (L : ℝ) ^ 2) / ((L : ℝ) + (rG : ℝ) + 10)
         let s := Nat.ceil (4096 * (rG : ℝ) *
           (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')))
@@ -370,12 +370,12 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
   let C_xiR : ℝ := C_ζ * C_Dref1
   let C_out : ℝ := max 1 ((D : ℝ) * C_s * ((D : ℝ) * C_s * C_xiR ^ 2 + 1))
   refine ⟨C_s, C_τ, C_out, hCs1, hCτ1, le_max_left _ _, ?_⟩
-  intro L rG δ hL hrG1 hrG hδ0 hδ1 hδinv beta' s delta' τ Bout
+  intro L rG δ hL hrG1 hrG hδ0 hδinv beta' s delta' τ Bout
   have hs_le : (s : ℝ) ≤ C_s * ((L : ℝ) + 2) ^ (p_r + 1) := hs_poly L rG hL hrG1 hrG
   clear_value s beta' D
   have hrG_le : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
     hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
-        (by linarith only [hδ0, hδ1]) p_r)
+        (by linarith only [hδ0]) p_r)
       (by linarith only [hCr]))
   have hd0 : 0 < delta' := lt_min (by norm_num) (div_pos (lt_min (by positivity) (by positivity))
     (by positivity))

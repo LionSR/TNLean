@@ -151,7 +151,7 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {etaLD w beta : ℝ} {Dref : 
 /-- **Valid-oracle high-probability specification of `ldAlgorithmProgram`.** One universal constant
 `K > 0` quantified before `etaLD > 0` supplies, for every `K' ≥ K`, `etaLD > 0`, `L, q ≥ 2`,
 `w > 0` with `3 w ⌈log₂ L⌉ ≤ etaLD`, `0 ≤ c₀ < c₁ = etaLD - 3 w ⌈log₂ L⌉`, `0 < β < 1`,
-`0 < δ < 1`, every upper bound `rG` of `dim G(etaLD)`, `k = dim G(c₀)`, and **every valid oracle
+`0 < δ`, every upper bound `rG` of `dim G(etaLD)`, `k = dim G(c₀)`, and **every valid oracle
 `o`**:
 - unconditional MPS/MPO bond certification `ForallQueries o IsBondBounded` and declared cost bound
   on `cost`, which is at least `countQueries`, for every Haar sample `U`; and
@@ -174,7 +174,7 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
       let c₁ := etaLD - 3 * w * (Nat.clog 2 L : ℝ)
       ∀ (c₀ : ℝ), 0 ≤ c₀ → c₀ < c₁ →
-      ∀ (beta δ : ℝ), 0 < beta → beta < 1 → 0 < δ → δ < 1 →
+      ∀ (beta δ : ℝ), 0 < beta → beta < 1 → 0 < δ →
       ∀ rG k : ℕ, Module.finrank ℂ (G etaLD) ≤ rG → Module.finrank ℂ (G c₀) = k →
       let ell := softLDTreeEll q w etaLD
       let D := softLDGenerateCount q w etaLD
@@ -216,7 +216,7 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
   obtain ⟨K2, hK2, hrefine⟩ := exists_affine_filter_trim_root_refinement_orthonormal_ritz_output
   refine ⟨max K1 K2, lt_of_lt_of_le hK1 (le_max_left _ _), ?_⟩
   rintro K' hKK' etaLD hLD L q w hL hq hw hdepth Φ h0 h1 config hRaw G c₁ c₀ hc₀ hc₀₁
-    beta δ hbeta hbeta1 hδ hδ1 rG _ hrG_le rfl ell D Bop Etree Dref xi s power count delta' A τ
+    beta δ hbeta hbeta1 hδ rG _ hrG_le rfl ell D Bop Etree Dref xi s power count delta' A τ
     xiR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hK1' : K1 ≤ K' := (le_max_left _ _).trans hKK'
@@ -251,7 +251,7 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
     have hclogR : (1 : ℝ) ≤ (Nat.clog 2 L : ℝ) := by exact_mod_cast hclog1
     dsimp only [c₁]; nlinarith only [hw, hclogR]
   obtain ⟨⟨_, _, hτ1, _, hxiR0, hBout1⟩, hstep3⟩ :=
-    hrefine K' hK2' etaLD hLD L q (by omega) Φ h0 h1 c₀ c₁ hc₀ hc₀₁ hc₁_lt count hcount1 δ hδ hδ1
+    hrefine K' hK2' etaLD hLD L q (by omega) Φ h0 h1 c₀ c₁ hc₀ hc₀₁ hc₁_lt count hcount1 δ hδ
       rG hrG_le
   replace hτ1 : 1 ≤ τ := by with_reducible exact hτ1
   replace hxiR0 : 0 < xiR := by with_reducible exact hxiR0

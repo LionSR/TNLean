@@ -205,8 +205,9 @@ are the interaction `Φ`, the window `η_LD`, the buffer `w` lost at each level 
 cutoff `c₀` of the output, the accuracy `δ`, an upper bound `r` of the number of eigenvalues within
 `η_LD` of the least one, the number `k` of states to return, and the random choices `U`. The number
 `k` enters only in the last extraction; all other parameters are explicit functions of
-`q, η_LD, w, c₀, L, r, δ`, and `Φ` enters only through the queries. ALVV, arXiv:1602.08828v2, Figure `fig:algo1` (lines 1620–1645) and Theorem 6.3 (`t:alg2`,
-lines 1869–1878). -/
+`q, η_LD, w, c₀, L, r, δ`, and `Φ` enters only through the queries. ALVV,
+arXiv:1602.08828v2, Figure `fig:algo1` (lines 1620–1645) and Theorem 6.3 (`t:alg2`, lines
+1869–1878). -/
 noncomputable def ldAlgorithm (hq : 2 ≤ q) (etaLD w c₀ δ : ℝ) (r k : ℕ)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (U : IntervalSamplingChoices L q) :
     ALVVProgram L q (Fin k → EuclideanSpace ℂ (Fin L → Fin q)) :=
@@ -250,7 +251,7 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
     ∃ C : ℝ, 0 < C ∧
       ∀ (L : ℕ) (hL : 2 ≤ L) (μ : ℝ), 0 < μ → μ ≤ etaLD →
         ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-        (δ : ℝ), 0 < δ → δ < 1 →
+        (δ : ℝ), 0 < δ →
         let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
         let hRaw : Φ.hamiltonian.IsHermitian :=
           (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
@@ -287,7 +288,7 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
     hK hq hLD hCr hCδ
   obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
   refine ⟨C', hC.trans_le hCC', ?_⟩
-  rintro L hL μ hμ hμLD Φ h0 h1 δ hδ hδ1 config hRaw G r _ hGr rfl hrG hδ_hi Λ Q w Bout prog
+  rintro L hL μ hμ hμLD Φ h0 h1 δ hδ config hRaw G r _ hGr rfl hrG hδ_hi Λ Q w Bout prog
   set LL := Real.log ((L : ℝ) + 2)
   obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
   let : Nonempty (Fin L → Fin q) := config
@@ -331,9 +332,9 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
     nlinarith only [hμ, hclogR]
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
   obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 c₀ hc₀_nn
-    hc₀₁ (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1 r _ hGr rfl
+    hc₀₁ (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ r _ hGr rfl
   obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r μ w c₀ c₁ δ Λ hL hμ
-    hμLD hΛ hΛμ hrG1 hrG hw hw_lo hw_hi hc₀_nn hc₀₁ hc₁_lt hsep htop hδ hδ1 hδ_hi
+    hμLD hΛ hΛμ hrG1 hrG hw hw_lo hw_hi hc₀_nn hc₀₁ hc₁_lt hsep htop hδ hδ_hi
   let D := softLDGenerateCount q w etaLD
   let Dref := r ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q r etaLD (3 * w) (1 / 10000))⌋₊
   let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
@@ -371,7 +372,7 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
       ∀ (L : ℕ) (hL : 2 ≤ L) (μ : ℝ), 0 < μ →
         μ * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD * Real.log (L : ℝ) →
         ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-          (δ : ℝ), 0 < δ → δ < 1 →
+          (δ : ℝ), 0 < δ →
         let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
         let hRaw : Φ.hamiltonian.IsHermitian :=
           (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
@@ -409,7 +410,7 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
     hK hq hLD hCr hCδ
   obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
   refine ⟨C', hC.trans_le hCC', ?_⟩
-  rintro L hL μ hμ hbuf Φ h0 h1 δ hδ hδ1 config hRaw G x r _ hGr rfl hrG hδ_hi Λ Q w Bout
+  rintro L hL μ hμ hbuf Φ h0 h1 δ hδ config hRaw G x r _ hGr rfl hrG hδ_hi Λ Q w Bout
     prog
   set LL := Real.log ((L : ℝ) + 2)
   obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
@@ -454,9 +455,9 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
   have hwin := shortened_window_le_source_window hL hμ.le etaLD (minEigenvalue hRaw) δ
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
   obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 x hx_nn
-    hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1 r _ hGr rfl
+    hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ r _ hGr rfl
   obtain ⟨hBout_le, hCost_le⟩ := hcostBound L r μ w x c₁ δ Λ hL hμ
-    hμLD hΛ hΛμ hrG1 hrG hw hw_lo le_rfl hx_nn hx_lt hc₁_lt hsep htop hδ hδ1 hδ_hi
+    hμLD hΛ hΛμ hrG1 hrG hw hw_lo le_rfl hx_nn hx_lt hc₁_lt hsep htop hδ hδ_hi
   let D := softLDGenerateCount q w etaLD
   let Dref := r ^ 2 * ⌊Real.exp (uniformLDBasisLogBound K L q r etaLD (3 * w) (1 / 10000))⌋₊
   let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))

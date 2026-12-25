@@ -71,7 +71,7 @@ section AffineRefinementHeadline
 
 /-- **Bandwidth-uniform Step 3 affine filter-and-trim root refinement and Ritz extraction.**
 One universal constant `K > 0`, quantified before `etaLD > 0`, supplies for every `K' ≥ K`,
-`etaLD > 0`, `q ≥ 1`, `0 ≤ c₀ < c₁ < etaLD`, `count ≥ 1`, `0 < δ < 1`, and every upper bound `rG`
+`etaLD > 0`, `q ≥ 1`, `0 ≤ c₀ < c₁ < etaLD`, `count ≥ 1`, `0 < δ`, and every upper bound `rG`
 of `dim G(etaLD)`:
 1. positivity and finiteness of the deterministic parameters `delta' = ldOutputAccuracy c₀ L δ`,
    `τ = ldAffineRefinementSteps`, `Dref1 = ldAffineRefinementRefBond`,
@@ -98,7 +98,7 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
       ∀ (c₀ c₁ : ℝ), 0 ≤ c₀ → c₀ < c₁ → c₁ < etaLD →
-      ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ → δ < 1 →
+      ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ →
       ∀ rG : ℕ, Module.finrank ℂ (G etaLD) ≤ rG →
       let delta' := ldOutputAccuracy c₀ (L : ℝ) δ
       let A := affineFilterScale L etaLD
@@ -125,7 +125,7 @@ theorem exists_affine_filter_trim_root_refinement_orthonormal_ritz_output :
   classical
   obtain ⟨K, hK, hbasis⟩ := exists_uniform_bandwidth_low_density_orthonormal_mps_basis
   refine ⟨K, hK, ?_⟩
-  intro K' hKK' etaLD hLD L q hq Φ h0 h1 config hRaw G c₀ c₁ hc₀ hsep hc₁ count hcount δ hδ _hδ1
+  intro K' hKK' etaLD hLD L q hq Φ h0 h1 config hRaw G c₀ c₁ hc₀ hsep hc₁ count hcount δ hδ
     rG hrG_le delta' A τ Dref1 xiR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hv1 : 0 < etaLD - c₁ := sub_pos.mpr hc₁
