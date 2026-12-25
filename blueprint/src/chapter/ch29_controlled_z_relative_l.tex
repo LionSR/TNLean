@@ -773,6 +773,44 @@
     $L$-site tensor-power blocking.
 \end{definition}
 
+\begin{theorem}[The virtual class is determined by the periodic vectors]
+    \label{thm:virtual_class_of_same_mpv}
+    \lean{MPSTensor.H2π_eq_of_sameMPV₂Pos}
+    \leanok
+    \uses{thm:cocycle_gauge_independence}
+    Let $B$ be a normal tensor and $C$ any tensor, both of positive bond
+    dimension, with the same periodic vectors at every positive length. Suppose
+    that an on-site symmetry $U$ of a group $G$ acts on both by virtual
+    projective representations,
+    \begin{align}
+        (U(g)\cdot C)^i & =\rho(g^{-1})\,C^i\,\rho(g^{-1})^{-1}, &
+        (U(g)\cdot B)^i & =\rho'(g^{-1})\,B^i\,\rho'(g^{-1})^{-1},
+        \notag
+    \end{align}
+    with factor systems $\omega$ and $\omega'$. Then $[\omega']=[\omega]$ in
+    $H^2(G,\C^\times)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mps_equality_reduction_exists,thm:mps_reduction_boundary_dressed_uniqueness}
+    There is a reduction $V,W$ from $C$ to $B$: $VW=\Id$ and
+    $VC^{\mathbf w}W=B^{\mathbf w}$ for every word $\mathbf w$. The symmetry
+    takes $C^{\mathbf w}$ and $B^{\mathbf w}$ to the same combination of words
+    of the same length, so
+    $\rho'(g)^{-1}V\rho(g)$ and $\rho(g)^{-1}W\rho'(g)$ also form a reduction
+    from $C$ to $B$. Two reductions agree up to a nonzero scalar on long words.
+    Hence there are $c_g\in\C^\times$ with
+    \begin{align}
+        V\rho(g)\,C^{\mathbf w} & =c_g\,\rho'(g)V\,C^{\mathbf w}
+        \notag
+    \end{align}
+    for all long words $\mathbf w$. Since $\rho(h)C^{\mathbf w}\rho(h)^{-1}$ is
+    a combination of words of the same length,
+    $V\rho(g)\rho(h)C^{\mathbf w}=c_gc_h\,\rho'(g)\rho'(h)VC^{\mathbf w}$.
+    Choosing $\mathbf w$ with $VC^{\mathbf w}\neq0$ and comparing with the
+    relation for $gh$ gives
+    $\omega(g,h)\,c_{gh}=c_gc_h\,\omega'(g,h)$.
+\end{proof}
+
 \begin{lemma}[Toffoli disentangling of split-index projective classes]
     \label{lem:mpug_block_isometry_and_disentangled_rep}
     \lean{Matrix.piKronecker_const_isometry,
@@ -782,7 +820,7 @@
         ControlledZGauging.exists_disentangled_injective_rep}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_toffoli_disentangling, def:mpug_simps_to_mps, lem:mpo_sec6_klein_h2}
+    \uses{def:mpug_toffoli_disentangling, def:mpug_simps_to_mps}
     \begin{enumerate}
         \item If $E^\dagger E=\Id$, then $(E^{[L]})^\dagger E^{[L]}=\Id$; in
               particular $J^\dagger J=\Id$. For every matrix product tensor
@@ -809,6 +847,7 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
+    \uses{thm:virtual_rep_injective,thm:virtual_class_of_same_mpv}
     The first item follows from $(E^{\otimes L})^\dagger E^{\otimes L}=(E^\dagger E)^{\otimes L}$
     and linearity of word evaluation. For the second item, define the explicit
     bond-$2D_S$ disentangled matrix product tensor $C$ on $\C^4$ by
@@ -822,16 +861,16 @@
     $\ket{V^{(N)}(C)} = O_N(T_{\mathrm{Tof}})\,J^{\otimes N}\ket{\psi_{\mathrm{SI}}(S,N)}
         = \ket{V^{(N)}(B)}$, so $C^{[L_0]}$ and $B^{[L_0]}$ share all positive-length
     periodic vectors. On $C$, the matrices
-    $X_C(p,q) = \diag(1,(-1)^p)\otimes\rho(p,q)^{-1}$ satisfy
+    $X_C(p,q) = \diag(1,(-1)^p)\otimes\rho(p,q)$ form a projective
+    representation with factor system $\omega$ and satisfy
     $(U_{\mathrm{on}}(g)\cdot C)^y = X_C(g)\,C^y\,X_C(g)^{-1}$ by split-index
     symmetry of $S$ (since $(-1)^{p x + q a x} = (-1)^{p(x\oplus a)}\chi_{(p,q)}(a,x)$),
     and the same conjugation holds on $C^{[L_0]}$ under $U_{\mathrm{on}}^{[L_0]}$.
     Because $B^{[L_0]}$ is injective and has the same periodic vectors as
-    $C^{[L_0]}$, compressing $C^{[L_0]}$ onto $B^{[L_0]}$ yields an invertible
-    virtual gauge $\rho'(g^{-1})$ satisfying (\ref{eq:mpug_disentangled_cov}),
-    and comparing the two commutator phases on the generators $(1,0)$ and
-    $(0,1)$ preserves $\chi(\omega')=\chi(\omega)$, hence $[\omega']=[\omega]$
-    by Lemma~\ref{lem:mpo_sec6_klein_h2}.
+    $C^{[L_0]}$, it is symmetric as well, and
+    Theorem~\ref{thm:virtual_rep_injective} gives a virtual projective
+    representation $\rho'$ satisfying (\ref{eq:mpug_disentangled_cov}). By
+    Theorem~\ref{thm:virtual_class_of_same_mpv}, $[\omega']=[\omega]$.
 \end{proof}
 
 \begin{definition}[Blocked Toffoli boundary and internal operators]
