@@ -1,3 +1,14 @@
+\begin{tntensors}
+    \tndeclare{A,A_j,A_k}{mps, gray}
+    \tndeclare{A_{j'}}{mps, blue, bond[blue]}
+    \tndeclare{O,O_1,O_2}{gate, orange}
+    \tndeclare{C_j}{mps, orange}
+    \tndeclare{c,\bar e}{state, orange}
+    \tndeclare{X,X_{j,j}}{matrix, red}
+    \tndeclare{Z}{matrix, violet}
+    \tndeclare{\Lambda,\rho_j}{matrix, green}
+\end{tntensors}
+
 \section{Zero-correlation-length conditions}
 
 \begin{definition}[BNT local orthogonality]%
@@ -9,27 +20,9 @@
     \cite[Definition~3.5]{Cirac2016MPDO_arXiv}, a basis of normal tensors
     $(A_j)_j$ is \emph{locally orthogonal} if for every pair of distinct
     components $j\ne j'$,
-    \begin{align}
-        \E_{j,j'}
-         & =\sum_i A_j^i\otimes\overline{A_{j'}^i}=0.
-        \notag
-    \end{align}
-    Diagrammatically,
-    \begin{center}
-        % E_{j,j'} = sum_i A_j^i (x) conj(A_{j'}^i) = 0 for j != j'
-        % (CPSV16 Definition 3.5, lines 470--474).  The upper node is
-        % A_j, the lower node is the conjugate of A_{j'}, and the rung sums
-        % the shared physical index i.  The two west and two east virtual
-        % legs stay open.  Boundary signature of the picture:
-        % (virtual-west=2 | virtual-east=2 | physical-up=0 |
-        % physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open, east=open]
-            \tn[label pos=n]{A_j} \\
-            \tn[label pos=s, conjugate]{\overline{A_{j'}}}
-        \end{tenkz}
-        $ = 0.$
-    \end{center}
+    \begin{tnmath}
+        \[ \E_{j,j'} = \sum_i A_j^i\otimes\overline{A_{j'}^i} = \tn{ A_j \\ \bar A_{j'} } = 0 \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Virtual-insertion auxiliary BNT condition]%
@@ -234,49 +227,23 @@
     \uses{def:physical_two_point_expectation,def:source_physical_cid,def:mps_transfer_idempotence,def:nt_cpsv}
     Let $A$ be the tensor with physical index pairs
     $(\alpha,\beta)\in\{0,1\}^{2}$ and letters
-    \begin{align}
-        A^{(\alpha,\beta)}_{\gamma,\delta}
-         & =\delta_{\gamma,\alpha}\,\delta_{\delta,\beta}\,\sqrt{\tfrac12},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ A^{(\alpha,\beta)}_{\gamma,\delta} = \delta_{\gamma,\alpha}\,\delta_{\delta,\beta}\,\sqrt{\tfrac12}, \qquad\quad
+            \tn{ A : up*2={\alpha,\beta}, left=\gamma, right=\delta }
+            = \sqrt{\tfrac12}\;\tn[up={\alpha,\beta}, left=\gamma, right=\delta]{ \lrcorner & \llcorner } \]
+    \end{tnmath}
     the canonical normal-tensor renormalization fixed point with maximally
     mixed spectrum $\Lambda=(1/2,1/2)$: each node carries two spins, and the
     pair $(\ket{00}+\ket{11})/\sqrt 2$ is shared between the second spin of
-    one node and the first spin of the next. The transfer map is
-    \begin{align}
-        \E_A(X) & =\tr(X)\operatorname{diag}(\Lambda)
-        =\tfrac12\tr(X)\,\Id,
-        \notag
-    \end{align}
-    Diagrammatically, the transfer map is the rank-one map whose output legs
-    carry $\operatorname{diag}(\Lambda)$ and whose input legs are traced:
-    \begin{tenkzequation}
-        % E_A(X) = tr(X) diag(Lambda) (CPSV16, lines 1295--1298: an RFP
-        % normal tensor has E = |R)(L| with |R) = sum_a Lambda_a |a,a) and
-        % (L| = sum_a (a,a|).  Left: the doubled column of A and its
-        % conjugate with the physical pair (alpha,beta) summed on the
-        % rung.  Right: the west output pair closes on a cup carrying the
-        % diagonal matrix diag(Lambda), written Lambda on the bead, and the
-        % east input pair closes on a bare cup, which is the trace of X.
-        % Both sides carry the boundary signature (virtual-west=2 |
-        % virtual-east=2 | physical-up=0 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open, east=open]
-            \tn[label pos=n]{A} \\
-            \tn[label pos=s, conjugate]{\overline{A}}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire,wire}, cols=1, west=open,
-                east={cup=$\Lambda$}, bonds=none]
-            \tn[skin=none]{} \\ \tn[skin=none]{}
-        \end{tenkz}
-        $\;\otimes\;$
-        \begin{tenkz}[rows={wire,wire}, cols=1, west=cup, east=open,
-                bonds=none]
-            \tn[skin=none]{} \\ \tn[skin=none]{}
-        \end{tenkz}
-    \end{tenkzequation}
-    which is idempotent since $\tr\operatorname{diag}(\Lambda)=1$, and $A$ is
+    one node and the first spin of the next. The transfer map is the rank-one
+    map whose output legs carry $\operatorname{diag}(\Lambda)$ and whose input
+    legs are traced,
+    \begin{tnmath}
+        \[ \E_A(X) = \tn{ A & X) \\ \bar A & } = \tn{ \Lambda) & ( & X) \\ & & }
+            = \tr(X)\operatorname{diag}(\Lambda) \]
+    \end{tnmath}
+    that is, $\E_A(X)=\tfrac12\tr(X)\,\Id$.
+    It is idempotent since $\tr\operatorname{diag}(\Lambda)=1$, and $A$ is
     a single normal tensor, so no copy weights are involved. With the Pauli
     matrix $Z$ on the second spin of one node and on the first spin of the
     next node, the two regions are adjacent, and the two-region expectation is
@@ -301,15 +268,25 @@
 \end{lemma}
 \begin{proof}\leanok
     The letters are the rescaled matrix units
-    $A^{(\alpha,\beta)}=\sqrt{1/2}\,\ketbra{\alpha}{\beta}$, so a conjugated
-    letter product collapses to a diagonal matrix unit and the transfer map
-    sums to $\E_A(X)=\frac12\tr(X)\,\Id$. Idempotence follows from
-    $\frac12\tr(\Id)=1$. The one-letter observable transfer maps are
-    $\E_{Z\otimes I}(X)=\frac12\tr(X)\,Z$ and
-    $\E_{I\otimes Z}(X)=\frac12\tr(ZX)\,\Id$. With zero middle gap the
-    composition reduces by $\tr(Z^{2})=2$ to the transfer map itself, whose
-    operator trace is $1$; with one idempotent block on each side the
-    composition is the zero map, since $\tr(Z)=0$.
+    $A^{(\alpha,\beta)}=\sqrt{1/2}\,\ketbra{\alpha}{\beta}$, so the transfer
+    map and the one-letter observable transfer maps are
+    \begin{tnmath}
+        \[ \E_A = \tfrac12\,\tn{ ) & ( \\ & } \qquad\quad
+            \E_{Z\otimes I} = \tfrac12\,\tn{ Z) & ( \\ & } \qquad\quad
+            \E_{I\otimes Z} = \tfrac12\,\tn{ ) & (Z \\ & } \]
+    \end{tnmath}
+    that is, $\E_A(X)=\frac12\tr(X)\,\Id$, $\E_{Z\otimes I}(X)=\frac12\tr(X)\,Z$
+    and $\E_{I\otimes Z}(X)=\frac12\tr(ZX)\,\Id$. Idempotence follows from
+    $\frac12\tr(\Id)=1$. With zero middle gap the closed loop is
+    $\tr(Z^2)=2$, and the composition is the transfer map itself, whose
+    operator trace is~$1$; with one idempotent block on each side the two
+    closed loops are $\tr(Z)=0$:
+    \begin{tnmath}
+        \begin{align*}
+            \E_{I\otimes Z}\circ\E_{Z\otimes I} & = \tfrac14\,\tn{ ) & (Z & Z) & ( \\ & & & } = \tfrac12\,\tn{ ) & ( \\ & } = \E_A, \\
+            \E_{I\otimes Z}\circ\E_A\circ\E_{Z\otimes I} & = \tfrac18\,\tn{ ) & (Z & ) & ( & Z) & ( \\ & & & & & } = 0
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Source BNT zero correlation length implies its positive-gap form]%
@@ -388,11 +365,10 @@
     let $A=\bigoplus_j A_j$ be their direct sum with one unit-weight copy of
     each sector. Then $(A_j)_j$ is a basis of normal tensors for $A$: every
     $A_j$ is a normal tensor, at every positive system length $N$
-    \begin{align}
-        V^{(N)}(A)
-         & =\sum_j V^{(N)}(A_j),
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ V^{(N)}(A) = \tn[trace]{ A & A & \cdots & A } = \sum_j\;\tn[trace]{ A_j & A_j & \cdots & A_j }
+            = \sum_j V^{(N)}(A_j), \]
+    \end{tnmath}
     and the states $\{|V^{(N)}(A_j)\rangle\}_j$ are linearly independent for
     all sufficiently large $N$.
 \end{lemma}
@@ -421,10 +397,9 @@
     length: its physical correlations are independent of separation whenever
     both complementary gaps are positive, and for all distinct BNT components
     $j\ne j'$,
-    \begin{align}
-        \E_{j,j'} & =0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_{j,j'} = \tn{ A_j \\ \bar A_{j'} } = 0 \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:bnt_cf_basis_is_bnt_for_direct_sum,thm:is_positive_gap_bnt_zcl_of_is_rfp_direct_sum}
@@ -443,11 +418,13 @@
     Suppose the simultaneous length-$L$ word evaluations of $(A_j)_j$ span
     $\bigoplus_j\MN{D_j}$. There are coefficients
     $C_{(j,a,b),w}$ such that, for every sector $k$,
-    \begin{align}
-        \sum_{|w|=L} C_{(j,a,b),w}(A_k^w)_{x,y}
-         & =\delta_{j,k}\delta_{a,x}\delta_{b,y}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_{|w|=L} C_{(j,a,b),w}(A_k^w)_{x,y}
+            = \tn[left={a,x}, right={b,y}]{ C_j : down[heavy] \\ A_k : up[heavy] }
+            = \delta_{j,k}\;\tn[left={a,x}, right={b,y}]{ ) & ( \\ & }
+            = \delta_{j,k}\delta_{a,x}\delta_{b,y} \]
+    \end{tnmath}
+    where the thick leg is the word $w$.
 \end{lemma}
 \begin{proof}\leanok
     The tuple whose $j$-th component is the matrix unit
@@ -467,15 +444,21 @@
     \cite[Appendix~C]{Cirac2017MPDO_AnnPhys} and
     \cite[Lemma~2]{Malz2024Preparation}, there is an operator $O$ on $L$
     physical sites whose inserted transfer map implements the two-sided
-    multiplication $\E_O(X)=MXN^\dagger$ for every virtual matrix $X$.
+    multiplication $\E_O(X)=MXN^\dagger$ for every virtual matrix $X$,
+    \begin{tnmath}
+        \[ \tn{ A : down[heavy] & X) : tall=3 \\ O : physical[heavy] & \\ \bar A : up[heavy] & } = \tn{ M & X) \\ \bar N & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Write $M=\sum_\sigma c_\sigma A^\sigma$ and
     $N=\sum_\tau e_\tau A^\tau$. Set
-    $O_{\tau,\sigma}=c_\sigma\overline{e_\tau}$. Expanding the inserted
-    transfer map gives
+    $O_{\tau,\sigma}=c_\sigma\overline{e_\tau}$. Then
     $\E_O(X)=\sum_{\sigma,\tau}c_\sigma\overline{e_\tau}
-        A^\sigma X(A^\tau)^\dagger=MXN^\dagger$.
+        A^\sigma X(A^\tau)^\dagger$, which is
+    \begin{tnmath}
+        \[ \tn{ A : down[heavy] & X) : tall=4 \\ c : up[heavy] & \\ \bar e : down[heavy] & \\ \bar A : up[heavy] & }
+            = \tn{ M & X) \\ \bar N & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Sector-supported physical observable realization]%
@@ -494,6 +477,10 @@
          & =R\,\tr(lX_{j,j}).
         \label{eq:zcl_sector_rank_one}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ A_j : down[heavy] & X_{j,j}) : tall=3 \\ O : physical[heavy] & \\ \bar A_j : up[heavy] & }
+            = \tn{ R) & (l & X_{j,j}) \\ & & } \]
+    \end{tnmath}
     In particular, arbitrary virtual matrix-unit maps supported on one sector
     are realized by physical observables.
 \end{lemma}
@@ -546,10 +533,11 @@
         \notag
     \end{align}
     Finally, if $\E_j^*(l)=\lambda l$, then
-    \begin{align}
-        \tr\!\bigl(l\E_j^n(X)\bigr) & =\lambda^n\tr(lX).
-        \notag
-    \end{align}
+    $\tr\bigl(l\E_j^n(X)\bigr)=\lambda^n\tr(lX)$:
+    \begin{tnmath}
+        \[ \tn{ (l & A_j \\ & \bar A_j } = \lambda\,\tn{ (l \\ } \qquad\Longrightarrow\qquad
+            \tn{ (l & A_j & \cdots & A_j & X) \\ & \bar A_j & \cdots & \bar A_j & } = \lambda^n\,\tn{ (l & X) \\ & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The inclusion is the trace-pairing adjoint of compression; expanding it in
@@ -568,11 +556,12 @@
     $A=\bigoplus_k A_k$, and fix a
     sector $j$. Suppose there are matrices $r,l\in\MN{D_j}$ and a scalar
     $\lambda\ne0$ with $|\lambda|<1$ such that
-    \begin{align}
-        \bigl(\E_j(r),\E_j^*(l),\tr(lr)\bigr)
-         & =\bigl(\lambda r,\lambda l,1\bigr).
-        \notag
-    \end{align}
+    $\E_j(r)=\lambda r$, $\E_j^*(l)=\lambda l$ and $\tr(lr)=1$:
+    \begin{tnmath}
+        \[ \tn{ A_j & r) \\ \bar A_j & } = \lambda\,\tn{ r) \\ } \qquad\quad
+            \tn{ (l & A_j \\ & \bar A_j } = \lambda\,\tn{ (l \\ } \qquad\quad
+            \tn{ (l & r) \\ & } = 1 \]
+    \end{tnmath}
     Then $A$ does not have positive-gap physical correlations independent of
     distance (Definition~\ref{def:is_positive_gap_physical_cid}).
 \end{lemma}
@@ -580,18 +569,18 @@
     \uses{lem:zcl_direct_sum_sector_calculus}
     Let $\rho_j$ be the trace-one positive fixed point of $\E_j$. At the
     common blocking length, choose physical observables with inserted transfer
-    maps
-    \begin{align}
-        \bigl(\E_{O_1}(X),\E_{O_2}(X)\bigr)
-         & =\bigl(\rho_j\tr(lX_{j,j}),r\tr(X_{j,j})\bigr).
-        \notag
-    \end{align}
+    maps $\E_{O_1}(X)=\rho_j\tr(lX_{j,j})$ and $\E_{O_2}(X)=r\tr(X_{j,j})$,
+    \begin{tnmath}
+        \[ \E_{O_1} = \tn{ \rho_j) & (l \\ & } \qquad\qquad \E_{O_2} = \tn{ r) & ( \\ & } \]
+    \end{tnmath}
     The left eigenvector equation, together with
     $\E_j(\rho_j)=\rho_j$, $\tr(\rho_j)=1$, and $\tr(lr)=1$, gives
-    \begin{align}
-        \langle O_1 O_2\rangle_{n_1,n_2} & =\lambda^{n_1}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \langle O_1 O_2\rangle_{n_1,n_2}
+            = \tn{ ( & A_j & \cdots & A_j & \rho_j) \\ & \bar A_j & \cdots & \bar A_j & \\ n_2 : brace, below \on (2,1)..(4,1) }
+            \;\cdot\;\tn{ (l & A_j & \cdots & A_j & r) \\ & \bar A_j & \cdots & \bar A_j & \\ n_1 : brace, below \on (2,1)..(4,1) }
+            = \lambda^{n_1} \]
+    \end{tnmath}
     Positive-gap CID compares $(n_1,n_2)=(1,2)$ with $(2,1)$, so
     $\lambda=\lambda^2$. Since $\lambda\ne0$, this forces $\lambda=1$,
     contrary to $|\lambda|<1$.
@@ -606,12 +595,11 @@
     $A=\bigoplus_j A_j$, and fix a sector $j$. For every
     $u,v\in\MN{D_j}$, there are a positive integer $L$ and observables
     $O_1,O_2$ on $L$ sites such that, for all $n_1,n_2\in\N$,
-    \begin{align}
-        \operatorname{Tr}_{\MN{D}}\!\left(
-        \E_{O_2}\E_A^{n_2}\E_{O_1}\E_A^{n_1}\right)
-        =\tr\!\left(u\E_{A_j}^{n_1}(v)\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \operatorname{Tr}_{\MN{D}}\!\left(\E_{O_2}\E_A^{n_2}\E_{O_1}\E_A^{n_1}\right)
+            = \tr\!\left(u\E_{A_j}^{n_1}(v)\right)
+            = \tn{ (u & A_j & \cdots & A_j & v) \\ & \bar A_j & \cdots & \bar A_j & \\ n_1 : brace, below \on (2,1)..(4,1) } \]
+    \end{tnmath}
     % **Local fix (arXiv:1606.00608, line 1250):** this lemma replaces the
     % unjustified nonzero-subleading-eigenvalue inference by arbitrary trace probes.
     % See docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex.
@@ -620,19 +608,19 @@
     \uses{lem:zcl_direct_sum_sector_calculus}
     Choose the trace-one stationary state $\rho_j$ of $\E_{A_j}$. Simultaneous
     block injectivity gives observables with inserted maps
-    \begin{align}
-        \E_{O_1} & =\ket{\rho_j}\!\bra{u},
-                 &
-        \E_{O_2} & =\ket{v}\!\bra{\Id}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_{O_1} = \ket{\rho_j}\!\bra{u} = \tn{ \rho_j) & (u \\ & } \qquad\qquad
+            \E_{O_2} = \tn{ v) & ( \\ & } \]
+    \end{tnmath}
+    where $\E_{O_2}=\ket{v}\!\bra{\Id}$ closes its input.
     Compression to sector $j$ intertwines powers of $\E_A$ with powers of
-    $\E_{A_j}$. Hence $\E_A^{n_2}$ fixes the middle state $\rho_j$, and the
-    composed inserted map is
-    \begin{align}
-        \ket{v}\!\bra{(\E_{A_j}^{n_1})^*(u)}.
-        \notag
-    \end{align}
+    $\E_{A_j}$. Hence $\E_A^{n_2}$ fixes the middle state $\rho_j$, whose
+    trace is one, and the composed inserted map is
+    \begin{tnmath}
+        \[ \tn{ v) & ( & \rho_j) & (u & A_j & \cdots & A_j \\ & & & & \bar A_j & \cdots & \bar A_j }
+            = \tn{ v) & (u & A_j & \cdots & A_j \\ & & \bar A_j & \cdots & \bar A_j }
+            = \ket{v}\!\bra{(\E_{A_j}^{n_1})^*(u)} \]
+    \end{tnmath}
     The operator trace of this rank-one map is
     $\tr((\E_{A_j}^{n_1})^*(u)v)
         =\tr(u\E_{A_j}^{n_1}(v))$.
@@ -656,11 +644,10 @@
     positive-gap CID to the observables of
     Lemma~\ref{lem:positive_gap_bnt_rank_one_probe_expectation} at
     complementary gaps $(1,2)$ and $(2,1)$ gives
-    \begin{align}
-        \tr\!\left(u\E_{A_j}(v)\right)
-        =\tr\!\left(u\E_{A_j}^2(v)\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left(u\E_{A_j}(v)\right) = \tn{ (u & A_j & v) \\ & \bar A_j & }
+            = \tn{ (u & A_j & A_j & v) \\ & \bar A_j & \bar A_j & } = \tr\!\left(u\E_{A_j}^2(v)\right) \]
+    \end{tnmath}
     Since $u$ and $v$ are arbitrary and the trace pairing is nondegenerate,
     $\E_{A_j}^2=\E_{A_j}$. Local orthogonality makes every mixed map
     $\E_{A_j,A_k}$ with $j\ne k$ equal to zero. Therefore every diagonal and
@@ -755,8 +742,9 @@
     Let $A_1,\ldots,A_g$ be the distinct basis tensors of a BNT canonical
     form, and set $A=\bigoplus_{j=1}^g A_j$. Then
     \begin{align}
-        A\text{ has positive-gap BNT zero correlation length}
-        \quad\Longleftrightarrow\quad
+         & A\text{ has positive-gap BNT zero correlation length}
+        \notag \\
+         & \quad\Longleftrightarrow\quad
         A\text{ has all-chain commuting parent ground spaces spanned by }(A_j)_j. \notag
     \end{align}
     This equivalence holds for the multiplicity-one direct sum of distinct BNT

@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{A,A_j,B,B_j,C_j}{mps, gray}
+    \tndeclare{A_{j'},B_{j'},C_{j'}}{mps, blue, bond[blue]}
+    \tndeclare{U,U_j}{mps, orange}
+    \tndeclare{V,U_{j'}}{mps, violet}
+    \tndeclare{X_j,X_j^{-1},X_A,X_B,X_A^{-1},X_B^{-1},X_{j,q},X_{j,q}^{-1}}{matrix, red}
+    \tndeclare{D_A,D_B,\sqrt{\rho_j}}{matrix, green}
+\end{tntensors}
+
 \section{Direct sums and the joint isometry condition}
 
 \begin{lemma}[Block decomposition of the direct-sum transfer map]%
@@ -8,38 +17,17 @@
     Let $(B_k)_k$ be a family of tensors and let $\bigoplus_k B_k$ be their
     direct sum on the total bond space. For every bond matrix $X$ and every pair
     of blocks, the $(j,j')$ bond block of the transfer sum
-    \begin{align}
-        \sum_i \left(\bigoplus_k B_k^i\right)X
-        \left(\bigoplus_k B_k^i\right)^\dagger
-        \notag
-    \end{align}
-    equals $\E_{j,j'}$ applied to the $(j,j')$ bond block of $X$:
-    \begin{center}
-        % E_{j,j'}(X_{j,j'}) = sum_i B_j^i X_{j,j'} (B_{j'}^i)^dagger.
-        % The upper node is B_j and the lower node is the conjugate of
-        % B_{j'}; the rung sums the physical index i.  The (j,j') bond block
-        % X_{j,j'} rides the east cup (the input), and the west pair stays
-        % open as the (j,j') block of the output.  Boundary signature:
-        % (virtual-west=2 | virtual-east=0 | physical-up=0 |
-        % physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open,
-                east={cup=$X_{j,j'}$}]
-            \tn[label pos=n]{B_j} \\
-            \tn[label pos=s, conjugate]{\overline{B_{j'}}}
-        \end{tenkz}
-    \end{center}
+    $\sum_i\left(\bigoplus_k B_k^i\right)X\left(\bigoplus_k B_k^i\right)^\dagger$
+    equals $\E_{j,j'}$ applied to the $(j,j')$ bond block of $X$: with
+    $B=\bigoplus_kB_k$,
+    \begin{tnmath}
+        \[ \Bigl(\;\tn{ B & X) \\ \bar B & }\;\Bigr)_{j,j'} = \tn{ B_j & X_{j,j'}) \\ \bar B_{j'} & } = \E_{j,j'}(X_{j,j'}) \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     A block-diagonal factor connects only matching blocks, so the $(j,j')$ block
     of the product is
-    \begin{align}
-        \left(\sum_i \left(\bigoplus_k B_k^i\right)X
-        \left(\bigoplus_k B_k^i\right)^\dagger\right)_{j,j'}
-         & = \sum_i B_j^i X_{j,j'}(B_{j'}^i)^\dagger
-        = \E_{j,j'}(X_{j,j'}).
-        \notag
-    \end{align}
+    $\sum_i B_j^i X_{j,j'}(B_{j'}^i)^\dagger$.
 \end{proof}
 
 \begin{lemma}[Reindexing the direct-sum transfer map]%
@@ -107,17 +95,14 @@
         mixedMapLM_comp_self_eq_smul_of_transferMap_comp_self_eq_smul}
     \leanok
     \uses{def:mixed_transfer_rect,def:transfer_map}
-    Let $(B_k)_k$ be a family of tensors and let $c\in\C$. If
-    \begin{align}
-        \E_{\oplus_k B_k}^2 & =c\E_{\oplus_k B_k},
-        \notag
-    \end{align}
+    Let $B=\bigoplus_kB_k$ be the direct sum of a family of tensors and let
+    $c\in\C$. If $\E_B^2=c\E_B$,
     then, for every ordered pair of blocks $(j,j')$ whose two bond dimensions
-    are positive,
-    \begin{align}
-        \E_{j,j'}^2 & =c\E_{j,j'}.
-        \notag
-    \end{align}
+    are positive, $\E_{j,j'}^2=c\E_{j,j'}$:
+    \begin{tnmath}
+        \[ \tn{ B & B \\ \bar B & \bar B } = c\;\tn{ B \\ \bar B } \qquad\Longrightarrow\qquad
+            \tn{ B_j & B_j \\ \bar B_{j'} & \bar B_{j'} } = c\;\tn{ B_j \\ \bar B_{j'} } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -128,13 +113,12 @@
     Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}.
     Lemma~\ref{thm:block_transfer_sum_quasi_idempotent_of_direct_sum} gives
     $\mathcal S_B^2=c\mathcal S_B$, and hence
-    \begin{align}
-        \E_{j,j'}(\E_{j,j'}(Z))
-         & =[\mathcal S_B(\mathcal S_B(Y))]_{j,j'}
-        =[c\mathcal S_B(Y)]_{j,j'}
-        =c\E_{j,j'}(Z).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B_j & B_j & Z) \\ \bar B_{j'} & \bar B_{j'} & }
+            = \Bigl(\;\tn{ B & B & Y) \\ \bar B & \bar B & }\;\Bigr)_{j,j'}
+            = c\,\Bigl(\;\tn{ B & Y) \\ \bar B & }\;\Bigr)_{j,j'}
+            = c\;\tn{ B_j & Z) \\ \bar B_{j'} & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Pairwise idempotence of the block transfer sum]%
@@ -166,14 +150,12 @@
     \leanok
     \uses{def:mps_transfer_idempotence,def:mixed_transfer_rect,lem:block_diagonal_transfer_sum_to_block,lem:block_transfer_sum_idempotent_of_pairwise_mixed}
     Suppose every bond dimension is positive. The transfer map of
-    $\bigoplus_k B_k$ is idempotent if and only if, for every pair $j,j'$,
+    $B=\bigoplus_k B_k$ is idempotent if and only if, for every pair $j,j'$,
     the mixed transfer operator is idempotent:
-    \begin{align}
-        \E_{\oplus_k B_k}^2=\E_{\oplus_k B_k}
-        \quad\Longleftrightarrow\quad
-        \E_{j,j'}^2=\E_{j,j'}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B & B \\ \bar B & \bar B } = \tn{ B \\ \bar B } \qquad\Longleftrightarrow\qquad
+            \tn{ B_j & B_j \\ \bar B_{j'} & \bar B_{j'} } = \tn{ B_j \\ \bar B_{j'} } \quad\text{for all } j,j' \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{lem:block_diagonal_transfer_sum_to_block}, the $(j,j')$
@@ -212,9 +194,12 @@
     dimensions, $\E_{cA,eB}=c\overline e\,\E_{A,B}$.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugate transposition changes the second scalar to its complex conjugate:
+    Conjugate transposition changes the second scalar to its complex conjugate,
     $\sum_i(cA^i)X(eB^i)^\dagger
-        =c\overline e\sum_iA^iX(B^i)^\dagger$.
+        =c\overline e\sum_iA^iX(B^i)^\dagger$:
+    \begin{tnmath}
+        \[ \tn{ cA : mps, gray \\ \overline{eB} : mps, gray } = c\overline e\;\tn{ A \\ \bar B } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Phase coherence for repeated blocks]%
@@ -271,10 +256,9 @@
     two of which are gauge-phase equivalent, and suppose the direct sum
     $\bigoplus_j A_j$ is a renormalization fixed point. Then for every pair of
     distinct components $j\ne j'$, the mixed transfer operator vanishes:
-    \begin{align}
-        \E_{j,j'}=\sum_i A_j^i\otimes\overline{A_{j'}^i}=0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_{j,j'}=\sum_i A_j^i\otimes\overline{A_{j'}^i} = \tn{ A_j \\ \bar A_{j'} } = 0 \]
+    \end{tnmath}
     This cross-block orthogonality
     (\cite[Theorem~3.11 and Corollary~3.12]{Cirac2016MPDO_arXiv}) passes to
     the residual isometry tensors $U_j$ in
@@ -306,40 +290,14 @@
     \lean{MPSTensor.IsResidualIsometryFamily}
     \leanok
     A family $(U_j)_j$ satisfies the \emph{joint isometry condition} if
-    \begin{align}
-        \sum_i(U_j^i)_{\alpha,\beta}
-        \overline{(U_{j'}^i)_{\alpha',\beta'}}
-         & =\delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
-    Diagrammatically, contracting $U_j$ with the conjugate of $U_{j'}$ over
+    contracting $U_j$ with the conjugate of $U_{j'}$ over
     the physical index identifies the virtual legs pairwise:
-    \begin{tenkzequation}
-        % sum_i (U_j^i)_{a,b} conj((U_{j'}^i)_{a',b'})
-        %   = delta_{j,j'} delta_{a,a'} delta_{b,b'}
-        % (CPSV16 Theorem 3.11, eq. III_isometry, lines 549--552).  Left:
-        % U_j above the conjugate of U_{j'}, the rung summing i; the west
-        % legs are a (upper) and a' (lower), the east legs b and b'.
-        % Right: the first factor joins a to a' (delta_{a,a'}), the second
-        % joins b to b' (delta_{b,b'}).  Both sides carry the boundary
-        % signature (virtual-west=2 | virtual-east=2 | physical-up=0 |
-        % physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open, east=open]
-            \tn[skin=box, label pos=n]{U_j} \\
-            \tn[skin=box, label pos=s, conjugate]{\overline{U_{j'}}}
-        \end{tenkz}
-        $ = \delta_{j,j'}\,$
-        \begin{tenkz}[rows={wire,wire}, cols=1, west=open, east=cup,
-                bonds=none]
-            \tn[skin=none]{} \\ \tn[skin=none]{}
-        \end{tenkz}
-        $ \otimes $
-        \begin{tenkz}[rows={wire,wire}, cols=1, west=cup, east=open,
-                bonds=none]
-            \tn[skin=none]{} \\ \tn[skin=none]{}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \[ \sum_i(U_j^i)_{\alpha,\beta}\overline{(U_{j'}^i)_{\alpha',\beta'}}
+            = \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ U_j \\ \bar U_{j'} }
+            = \delta_{j,j'}\;\tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ ) & ( \\ & }
+            = \delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'} \]
+    \end{tnmath}
     As in \cite[Theorem~3.11]{Cirac2016MPDO_arXiv}, each block satisfies unit
     pair-index orthonormality ($j=j'$), while the cross-block sums between
     distinct blocks vanish ($j\ne j'$).
@@ -354,16 +312,18 @@
     $B^i=X_BD_BV^iX_B^{-1}$, the mixed transfer operator of $A,B$ is the
     mixed transfer operator of the tensors $U,V$ conjugated by the outer
     factors:
-    \begin{align}
-        \E_{A,B}(Y)
-         & =X_AD_A\,\E_{U,V}\!\left(X_A^{-1}Y(X_B^{-1})^\dagger\right)(X_BD_B)^\dagger.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \E_{A,B}(Y) & = \tn{ A & Y) \\ \bar B & }
+                = \tn{ X_A & D_A & U & X_A^{-1} & Y) \\ \bar X_B & \bar D_B & \bar V & \bar X_B^{-1} & } \\
+                & = X_AD_A\,\E_{U,V}\!\left(X_A^{-1}Y(X_B^{-1})^\dagger\right)(X_BD_B)^\dagger
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Substituting the two decompositions into
-    $\E_{A,B}(Y)=\sum_iA^iY(B^i)^\dagger$ and collecting the index-independent
-    outer factors outside the sum gives the displayed identity.
+    Substitute the two decompositions into
+    $\E_{A,B}(Y)=\sum_iA^iY(B^i)^\dagger$. The outer factors do not depend on
+    the physical index.
 \end{proof}
 
 \begin{lemma}[Vanishing after removing the diagonal factors]%
@@ -388,12 +348,10 @@
     \leanok
     \uses{def:mixed_transfer_rect}
     If $\E_{U,V}=0$, then, for all virtual indices,
-    \begin{align}
-        \sum_i(U^i)_{\alpha,\beta}
-        \overline{(V^i)_{\alpha',\beta'}}
-         & =0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_i(U^i)_{\alpha,\beta}\overline{(V^i)_{\alpha',\beta'}}
+            = \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ U \\ \bar V } = 0 \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Applying $\E_{U,V}=0$ to the matrix unit supported at $(\beta,\beta')$ and
@@ -426,30 +384,9 @@
     the direct sum $\bigoplus_j A_j$ is a renormalization fixed point, then
     there exist invertible matrices $X_j$, trace-one positive diagonal
     matrices $\rho_j=\diag(\lambda_{j,\alpha})$, and tensors $U_j$ with
-    \begin{align}
-        A_j^i & =X_j\sqrt{\rho_j}\,U_j^iX_j^{-1},
-        \notag
-    \end{align}
-    that is,
-    \begin{tenkzequation}
-        % A_j^i = X_j sqrt(rho_j) U_j^i X_j^{-1} (CPSV16 Corollary 3.12,
-        % lines 583--590, with the square-root weight of
-        % docs/paper-gaps/cpsv16_rfp_isometry_scope.tex).  X_j, sqrt(rho_j)
-        % and X_j^{-1} are matrices on the bond; U_j carries the physical
-        % leg i.  Both sides carry the boundary signature
-        % (virtual-west=1 | virtual-east=1 | physical-up=1 |
-        % physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-            \tn[label pos=s, ports={90:physical:$i$}]{A_j}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={wire}, cols=4, west=open, east=open]
-            \tn[skin=ring]{X_j} & \tn[skin=ring]{\sqrt{\rho_j}} &
-            \tn[label pos=s, ports={90:physical:$i$}]{U_j} &
-            \tn[skin=ring]{X_j^{-1}}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \[ A_j^i = X_j\sqrt{\rho_j}\,U_j^iX_j^{-1}, \qquad\quad \tn{ A_j } = \tn{ X_j & \sqrt{\rho_j} & U_j & X_j^{-1} } \]
+    \end{tnmath}
     such that $(U_j)_j$ satisfies the joint isometry condition of
     \cite[Corollary~3.12]{Cirac2016MPDO_arXiv}
     (Definition~\ref{def:is_residual_isometry_family}) across the distinct
@@ -474,7 +411,12 @@
     factors $\E_{U_j,U_{j'}}=0$, and reading the entry of this operator at a
     matrix unit yields the cross-block sum
     $\sum_i(U_j^i)_{\alpha,\beta}
-        \overline{(U_{j'}^i)_{\alpha',\beta'}}=0$.
+        \overline{(U_{j'}^i)_{\alpha',\beta'}}=0$:
+    \begin{tnmath}
+        \[ \tn{ A_j \\ \bar A_{j'} }
+            = \tn{ X_j & \sqrt{\rho_j} & U_j & X_j^{-1} \\ \bar X_{j'} & \sqrt{\rho_{j'}} & \bar U_{j'} & \bar X_{j'}^{-1} } = 0
+            \qquad\Longrightarrow\qquad \tn{ U_j \\ \bar U_{j'} } = 0 \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Direct sum of square-root fixed-point blocks]%
@@ -578,6 +520,20 @@
     and~\ref{thm:residual_isometry_of_rfp_direct_sum} give the two assertions.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A,A_k,C_j}{mps, gray}
+    \tndeclare{B,\bigoplus_k\mu_kA_k}{mps, blue, bond[blue]}
+    \tndeclare{C_{j'}}{mps, blue, bond[blue]}
+    \tndeclare{U}{matrix, red, taper-left, left[blue]}             % onto the retained bond space
+    \tndeclare{U^\dagger}{matrix, red, taper-right, right[blue]}
+    \tndeclare{\bar U}{matrix, red, taper-left, left[blue]}
+    \tndeclare{\bar U^\dagger}{matrix, red, taper-right, right[blue]}
+    \tndeclare{U_j}{mps, orange}
+    \tndeclare{U_{j'}}{mps, violet}
+    \tndeclare{X,X_j,X_j^{-1},X_{j,q},X_{j,q}^{-1}}{matrix, red}
+    \tndeclare{\sqrt{\rho_j}}{matrix, green}
+\end{tntensors}
+
 \begin{lemma}[Transfer idempotence under coisometric reconstruction]%
     \label{thm:rfp_coisometry_reconstruction_iff}
     \lean{MPSTensor.isTransferIdempotent_coisometry_reconstruction_iff}
@@ -585,24 +541,26 @@
     \uses{def:mps_transfer_idempotence}
     Let $A$ and $B$ be tensors with bond dimensions $D$ and $R$. Suppose that
     $U\in\C^{R\times D}$ satisfies $UU^\dagger=I_R$ and, for every physical
-    index $i$,
-    \begin{align}
-        A^i & =U^\dagger B^iU.
-        \notag
-    \end{align}
+    index $i$, $A^i=U^\dagger B^iU$:
+    \begin{tnmath}
+        \[ \tn{ U & U^\dagger } = \tn[bond[blue]]{ - } \qquad\qquad \tn{ A } = \tn{ U^\dagger & B & U } \]
+    \end{tnmath}
     Then $A$ is a renormalization fixed point if and only if $B$ is a
     renormalization fixed point.
 \end{lemma}
 \begin{proof}\leanok
-    For every bond matrix $X$,
-    \begin{align}
-        \E_A(X)
-         & =U^\dagger\E_B(UXU^\dagger)U.
-        \notag
-    \end{align}
-    The identity $UU^\dagger=I_R$ gives
-    $U(U^\dagger YU)U^\dagger=Y$. Applying these two identities twice proves
-    each implication.
+    For every bond matrix $X$, $\E_A(X)=U^\dagger\E_B(UXU^\dagger)U$, and the
+    identity $UU^\dagger=I_R$ gives $U(U^\dagger YU)U^\dagger=Y$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ A \\ \bar A } & = \tn{ U^\dagger & B & U \\ \bar U^\dagger & \bar B & \bar U }
+            & \tn{ B \\ \bar B } & = \tn{ U & A & U^\dagger \\ \bar U & \bar A & \bar U^\dagger } \\
+            \tn{ A & A \\ \bar A & \bar A } & = \tn{ U^\dagger & B & B & U \\ \bar U^\dagger & \bar B & \bar B & \bar U }
+            & \tn{ B & B \\ \bar B & \bar B } & = \tn{ U & A & A & U^\dagger \\ \bar U & \bar A & \bar A & \bar U^\dagger }
+        \end{align*}
+    \end{tnmath}
+    The left column proves that $\E_B^2=\E_B$ implies $\E_A^2=\E_A$, and the
+    right column the converse.
 \end{proof}
 
 \begin{lemma}[A fixed nonzero scaling of a normal tensor]%
@@ -637,12 +595,11 @@
     \leanok
     \uses{def:cpsv_canonical_form,def:mps_transfer_idempotence,thm:rfp_coisometry_reconstruction_iff,thm:normal_scaled_rfp,lem:isrfp_block_of_rfp_direct_sum}
     Suppose $A$ has CPSV canonical-form data
-    \begin{align}
-        A^i
-         & =U^\dagger\!\left(\bigoplus_{k=1}^r\mu_kA_k^i\right)U,
-         & UU^\dagger                                             & =I,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ A^i = U^\dagger\Bigl(\bigoplus_{k=1}^r\mu_kA_k^i\Bigr)U, \qquad
+            \tn{ A } = \tn{ U^\dagger & \bigoplus_k\mu_kA_k & U } \qquad\quad
+            \tn{ U & U^\dagger } = \tn[bond[blue]]{ - } \]
+    \end{tnmath}
     where every $A_k$ is normal. If $A$ is a renormalization fixed point, then
     every block $k$ satisfies
     \begin{align}
@@ -674,17 +631,18 @@
     representative $C_j$ from each matrix-product-vector phase class.
     Then there are invertible matrices $X_j$, positive numbers
     $\lambda_{j,\alpha}$ with $\sum_\alpha\lambda_{j,\alpha}=1$, and tensors
-    $U_j$ such that
-    \begin{align}
-        C_j^i
-         & =X_j\diag\!\left(\sqrt{\lambda_{j,\alpha}}\right)
-        U_j^iX_j^{-1},
-        \notag                                                         \\
-        \sum_i(U_j^i)_{\alpha,\beta}
-        \overline{(U_{j'}^i)_{\alpha',\beta'}}
-         & =\delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
+    $U_j$ such that, with
+    $\sqrt{\rho_j}=\diag\left(\sqrt{\lambda_{j,\alpha}}\right)$,
+    \begin{tnmath}
+        \begin{align*}
+            C_j^i & = X_j\sqrt{\rho_j}\,U_j^iX_j^{-1}, &
+            \tn{ C_j } & = \tn{ X_j & \sqrt{\rho_j} & U_j & X_j^{-1} } \\
+            \sum_i(U_j^i)_{\alpha,\beta}\overline{(U_{j'}^i)_{\alpha',\beta'}}
+                & = \delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}, &
+            \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ U_j \\ \bar U_{j'} }
+                & = \delta_{j,j'}\;\tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ ) & ( \\ & }
+        \end{align*}
+    \end{tnmath}
     If no classes are present, the statement holds vacuously.
 
     \textbf{Local fix (square-root factor in canonical form):}
@@ -704,11 +662,9 @@
     representatives are not gauge-phase equivalent. Since the direct sum is a
     fixed point, Lemma~\ref{thm:bnt_locally_orthogonal_of_rfp_direct_sum}
     gives
-    \begin{align}
-        \E_{\mu_jC_j,\mu_{j'}C_{j'}} & =0
-        \qquad (j\ne j').
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_{\mu_jC_j,\mu_{j'}C_{j'}} = \mu_j\overline{\mu_{j'}}\;\tn{ C_j \\ \bar C_{j'} } = 0 \qquad (j\ne j') \]
+    \end{tnmath}
     Cancelling the unit-modulus scalars and gauge transformations yields
     $\E_{C_j,C_{j'}}=0$. Removing the positive diagonal factors and evaluating
     on matrix units gives the off-diagonal residual orthogonality. Combined
@@ -730,20 +686,19 @@
     Cirac et al.~\cite[Theorem~3.11]{Cirac2016MPDO_arXiv} assert that a tensor $A$
     in canonical form is a renormalization fixed point if and only if it can be
     written as
-    \begin{align}
-        A^i
-         & =\bigoplus_{j=1}^g\bigoplus_{q=1}^{r_j}
-        \mu_{j,q}X_{j,q}\sqrt{\rho_j}\,U_j^iX_{j,q}^{-1},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            A^i & = \bigoplus_{j=1}^g\bigoplus_{q=1}^{r_j}\mu_{j,q}X_{j,q}\sqrt{\rho_j}\,U_j^iX_{j,q}^{-1}, \\
+            \tn{ A } & = \bigoplus_{j=1}^g\bigoplus_{q=1}^{r_j}\mu_{j,q}\;\tn{ X_{j,q} & \sqrt{\rho_j} & U_j & X_{j,q}^{-1} }
+        \end{align*}
+    \end{tnmath}
     where $|\mu_{j,q}|=1$, each $\rho_j$ is positive diagonal with
     $\tr(\rho_j)=1$, and
-    \begin{align}
-        \sum_i(U_j^i)_{\alpha,\beta}
-        \overline{(U_{j'}^i)_{\alpha',\beta'}}
-         & =\delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_i(U_j^i)_{\alpha,\beta}\overline{(U_{j'}^i)_{\alpha',\beta'}}
+            = \tn[left={\alpha,\alpha'}, right={\beta,\beta'}]{ U_j \\ \bar U_{j'} }
+            = \delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'} \]
+    \end{tnmath}
     The source specifies that $\bigoplus_{j,q}$ is a simultaneous direct sum in
     both the physical and virtual spaces \cite[lines~561--562]{Cirac2016MPDO_arXiv}.
     The physical routing of $q$ would require a coordinate embedding and

@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X_k,X_k^{-1},X_{k+1},X_{k+1}^{-1}}{matrix, red}
+\end{tntensors}
+
 %% ---------------------------------------------------------
 \section{Finite-length MPV agreement}%
 \label{sec:finite_length_mpv}
@@ -15,7 +21,11 @@ agreement from any threshold $N_0$ onward already implies full agreement.
     \emph{finite-length MPV agreement from $N_0$ onward} if they generate
     the same MPV family for all system sizes $N \ge N_0$, meaning that
     $V^{(N)}(A)_\sigma = V^{(N)}(B)_\sigma$ for every $N \ge N_0$ and
-    $\sigma \in [d]^N$.
+    $\sigma \in [d]^N$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up=\sigma_1 & A : up=\sigma_2 & \cdots & A : up=\sigma_N }
+            = \tn[trace]{ B : up=\sigma_1 & B : up=\sigma_2 & \cdots & B : up=\sigma_N } \qquad\text{for all } N\ge N_0 \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Single-block Fundamental Theorem from finite lengths]%
@@ -37,16 +47,17 @@ agreement from any threshold $N_0$ onward already implies full agreement.
     Let $k\ge1$ with $k\ge N_0$. The blocked tensors $A^{[k]}$ and $B^{[k]}$
     generate the same MPV family, and $A^{[k]}$ is injective. By
     Theorem~\ref{thm:ft_single} there is $X_k\in\GL_D(\C)$ with
-    $B^w=X_kA^wX_k^{-1}$ for every word $w$ of length $k$. Hence
-    \begin{align}
-        X_kA^wX_k^{-1}B^i
-         & =B^{wi}
-        =X_{k+1}A^wA^iX_{k+1}^{-1}
-        \qquad(|w|=k,\ 0\le i<d).
-        \notag
-    \end{align}
+    $B^w=X_kA^wX_k^{-1}$ for every word $w$ of length $k$. Hence, for
+    $|w|=k$ and $0\le i<d$,
+    \begin{tnmath}
+        \[ \tn{ X_k & A : up[heavy]=w & X_k^{-1} & B : up=i } = \tn{ B : up[heavy]=w & B : up=i }
+            = \tn{ X_{k+1} & A : up[heavy]=w & A : up=i & X_{k+1}^{-1} } \]
+    \end{tnmath}
     The matrices $A^w$ with $|w|=k$ span $\MN{D}$, so $A^w$ may be replaced by
-    $\Id$, which gives $B^i=X_{k+1}A^iX_{k+1}^{-1}$.
+    $\Id$, which gives
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ X_{k+1} & A & X_{k+1}^{-1} } \]
+    \end{tnmath}
 \end{proof}
 
 %% ---------------------------------------------------------

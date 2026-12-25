@@ -1,3 +1,12 @@
+\begin{tntensors}
+    \tndeclare{M,M^\dagger}{mpo, gray}
+    \tndeclare{N}{mpo, blue, bond[blue]}
+    \tndeclare{A}{mpo, blue}                       % the spin above, the ancilla below; \bar A the other way round
+    \tndeclare{e}{split}
+    \tndeclare{e^{-1}}{fuse}
+    \tndeclare{\diag(c)}{gate, yellow}
+\end{tntensors}
+
 \section{MPO tensors}
 
 \begin{definition}[MPO tensor]\label{def:mpo_tensor}
@@ -5,19 +14,11 @@
     \leanok
     An \emph{MPO tensor} is a family of matrices
     $\{M^{ij}\}_{i,j=0}^{d-1}$ with $M^{ij} \in \MN{D}$, indexed by a ket
-    index $i$ and a bra index $j$. Diagrammatically,
-    \begin{center}
-        \tenkzkernel
-        % Formula: (M^{ij})_{\alpha\beta}, with M^{ij}\in\operatorname{Mat}_D.
-        % Ink/index correspondence: the west and east legs carry the free
-        % virtual indices \alpha and \beta; the upper and lower legs carry the
-        % free physical indices i and j.  Nothing is contracted, so the
-        % boundary signature (virtual-west,virtual-east,physical-up,physical-down)
-        % is (1,1,1,1).
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-            \tn[skin=mpo, ports={90:physical:$i$, 270:physical:$j$}]{M}
-        \end{tenkz}
-    \end{center}
+    index $i$ and a bra index $j$. The ket index is drawn above, the bra index
+    below, and the two indices of the matrix at the sides:
+    \begin{tnmath}
+        \[ (M^{ij})_{\alpha\beta} = \tn{ M : left=\alpha, right=\beta, up=i, down=j } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Doubled-index MPS view]\label{def:mpo_to_mps}
@@ -25,8 +26,10 @@
     \uses{def:mpo_tensor}
     By reading the pair $(i,j)$ as a single physical letter of the pair
     alphabet $\{0,\ldots,d{-}1\}\times\{0,\ldots,d{-}1\}$, of $d^2$
-    letters, one obtains an MPS tensor with bond dimension $D$, with
-    $M^{\mathrm{MPS}}_{(i,j)}=M^{ij}$.
+    letters, one obtains an MPS tensor with bond dimension $D$:
+    \begin{tnmath}
+        \[ M^{\mathrm{MPS}}_{(i,j)} = \tn{ M^{\mathrm{MPS}} : mps, gray, up[heavy]={(i,j)} } = \tn{ M : up=i, down=j } = M^{ij} \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Word evaluation]\label{def:mpo_eval_word}
@@ -35,11 +38,10 @@
     \uses{def:mpo_tensor}
     For words $u=(i_1,\ldots,i_N)$ and $v=(j_1,\ldots,j_N)$ in
     $\{0,\ldots,d{-}1\}^N$, the \emph{word evaluation} is
-    \begin{align}
-        M^{u,v}
-         & :=M^{i_1j_1}M^{i_2j_2}\cdots M^{i_Nj_N}\in\MN{D}.
-        \label{eq:mpdo_word_eval}
-    \end{align}
+    \begin{tnmath}
+        \[ M^{u,v} := M^{i_1j_1}M^{i_2j_2}\cdots M^{i_Nj_N} = \tn{ M : up=i_1, down=j_1 & M : up=i_2, down=j_2 & \cdots & M : up=i_N, down=j_N }
+            = \tn{ M : up[heavy]=u, down[heavy]=v } \in\MN{D} \]
+    \end{tnmath}
     The empty pair of words evaluates to the identity,
     $M^{\varnothing,\varnothing}=\Id_D$, and word pairs of different
     lengths evaluate to $0$.
@@ -50,22 +52,24 @@
     \leanok
     \uses{def:mpo_eval_word}
     For words $u_1,v_1$ of equal length and arbitrary words $u_2,v_2$,
-    word evaluation factors as
-    $M^{u_1u_2,\,v_1v_2}=M^{u_1,v_1}M^{u_2,v_2}$.
+    word evaluation factors as $M^{u_1u_2,\,v_1v_2}=M^{u_1,v_1}M^{u_2,v_2}$:
+    \begin{tnmath}
+        \[ \tn{ M : up[heavy]=u_1u_2, down[heavy]=v_1v_2 }
+            = \tn{ M : up[heavy]=u_1, down[heavy]=v_1 & M : up[heavy]=u_2, down[heavy]=v_2 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok\uses{def:mpo_eval_word}
     We argue by induction on the common length of $u_1$ and $v_1$. For the
     empty prefix, $M^{u_2,v_2}=\Id_D M^{u_2,v_2}$. If $u_1=iu$ and
-    $v_1=jv$, then
-    \begin{align}
-        M^{iuu_2,\,jvv_2}
-         & =M^{ij}M^{uu_2,\,vv_2}
-        =M^{ij}M^{u,v}M^{u_2,v_2}
-        =M^{iu,jv}M^{u_2,v_2},
-        \notag
-    \end{align}
-    using associativity of matrix multiplication.
+    $v_1=jv$, then the definition for the longer word, the induction hypothesis
+    and the definition for $iu,jv$ give
+    \begin{tnmath}
+        \[ \tn{ M : up[heavy]=iuu_2, down[heavy]=jvv_2 }
+            = \tn{ M : up=i, down=j & M : up[heavy]=uu_2, down[heavy]=vv_2 }
+            = \tn{ M : up=i, down=j & M : up[heavy]=u, down[heavy]=v & M : up[heavy]=u_2, down[heavy]=v_2 }
+            = \tn{ M : up[heavy]=iu, down[heavy]=jv & M : up[heavy]=u_2, down[heavy]=v_2 } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Trace cyclicity of the closed MPO word]\label{lem:mpo_trace_evalWord_cyclic}
@@ -75,20 +79,16 @@
     Let $a,b\in\{0,\ldots,d{-}1\}$, and let $u,v$ be words of equal length.
     Writing $au,bv$ for adding the letters at the beginning and $ua,vb$ for
     adding them at the end, one has
-    $\tr\!\left(M^{au,\,bv}\right)=\tr\!\left(M^{ua,\,vb}\right)$.
+    \begin{tnmath}
+        \[ \tr\bigl(M^{au,\,bv}\bigr) = \tn[trace]{ M : up=a, down=b & M : up[heavy]=u, down[heavy]=v }
+            = \tn[trace]{ M : up[heavy]=u, down[heavy]=v & M : up=a, down=b } = \tr\bigl(M^{ua,\,vb}\bigr) \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok\uses{def:mpo_eval_word,lem:mpo_eval_word_append}
-    Lemma~\ref{lem:mpo_eval_word_append} gives
-    $M^{ua,\,vb}=M^{u,v}M^{ab}$ and
-    $M^{au,\,bv}=M^{ab}M^{u,v}$. Hence, by cyclicity of the trace,
-    \begin{align}
-        \tr\!\left(M^{ua,\,vb}\right)
-         & =\tr\!\left(M^{u,v}M^{ab}\right)
-        =\tr\!\left(M^{ab}M^{u,v}\right)
-        =\tr\!\left(M^{au,\,bv}\right).
-        \notag
-    \end{align}
+    Lemma~\ref{lem:mpo_eval_word_append} gives $M^{au,\,bv}=M^{ab}M^{u,v}$ and
+    $M^{ua,\,vb}=M^{u,v}M^{ab}$, and the trace is cyclic: the ring may be read
+    from either tensor.
 \end{proof}
 
 \begin{definition}[MPO operator family]\label{def:mpo_family}
@@ -98,35 +98,11 @@
     The operator generated by $M$ on $N$ sites is the matrix
     $\rho^{(N)}(M)$ indexed by configurations
     $\sigma,\tau\in\{0,\ldots,d{-}1\}^N$ and given by
-    \begin{align}
-        \rho^{(N)}(M)_{\sigma,\tau}
-         & =\tr(M^{\sigma,\tau}).
-        \label{eq:mpdo_family}
-    \end{align}
+    \begin{tnmath}
+        \[ \rho^{(N)}(M)_{\sigma,\tau} = \tr(M^{\sigma,\tau})
+            = \tn[trace]{ M : up=\sigma_1, down=\tau_1 & M : up=\sigma_2, down=\tau_2 & \cdots & M : up=\sigma_N, down=\tau_N } \]
+    \end{tnmath}
 \end{definition}
-
-Diagrammatically,
-\begin{center}
-    \tenkzkernel
-    % Formula: \rho^{(N)}(M)_{\sigma,\tau}
-    % = \tr(M^{\sigma_1\tau_1}\cdots
-    % M^{\sigma_N\tau_N})
-    % = \sum_{\alpha_1,\ldots,\alpha_N}
-    % M^{\sigma_1\tau_1}_{\alpha_1\alpha_2}\cdots
-    % M^{\sigma_N\tau_N}_{\alpha_N\alpha_1}.
-    % Ink/index correspondence: every horizontal virtual index is contracted,
-    % including the return bond \alpha_{N+1}=\alpha_1.  The upper legs carry
-    % the free indices \sigma_1,\ldots,\sigma_N and the lower legs carry
-    % \tau_1,\ldots,\tau_N, hence the semantic boundary signature is
-    % (0,0,N,N).  The skin=dots atom abbreviates the omitted cells, so the drawn
-    % and logged physical arities are necessarily schematic rather than N.
-    \begin{tenkz}[rows={wire}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$\sigma_1$, 270:physical:$\tau_1$}]{M} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_2$, 270:physical:$\tau_2$}]{M} &
-        \tn[skin=dots]{} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_N$, 270:physical:$\tau_N$}]{M}
-    \end{tenkz}
-\end{center}
 
 \begin{lemma}[Dressing by a diagonal on-site operator]%
     \label{thm:mpo_diagonal_dressing}
@@ -142,9 +118,13 @@ Diagrammatically,
     \leanok
     \uses{def:mpo_tensor,def:mpo_family,def:mpo_to_mps,def:normal}
     Let $M$ be a matrix product operator tensor with periodic operators
-    $O_L$, and let $c\in\C^d$. The tensor with letters $c_jM^{ij}$ has
-    periodic operators $O_L\,\operatorname{diag}(c)^{\otimes L}$. If
-    every $c_j$ is nonzero, its doubled-index tensor is normal exactly when
+    $O_L$, and let $c\in\C^d$. The tensor with letters $c_jM^{ij}$, on the left,
+    has the periodic operators $O_L\,\operatorname{diag}(c)^{\otimes L}$, on the
+    right:
+    \begin{tnmath}
+        \[ \tn{ M \\ \diag(c) } \qquad\qquad \tn[trace]{ M & M & \cdots & M \\ \diag(c) & \diag(c) & \cdots & \diag(c) } \]
+    \end{tnmath}
+    If every $c_j$ is nonzero, its doubled-index tensor is normal exactly when
     that of $M$ is.
 \end{lemma}
 
@@ -163,12 +143,10 @@ Diagrammatically,
     \uses{def:mpo_tensor}
     The \emph{direct sum} of two MPO tensors is block diagonal on the bond
     space $\C^{D_1}\oplus\C^{D_2}$: every letter is the block-diagonal sum
-    of the two letters,
-    \begin{align}
-        (M\oplus N)^{ik}
-         & =M^{ik}\oplus N^{ik}.
-        \label{eq:mpdo_direct_sum}
-    \end{align}
+    of the two letters, $(M\oplus N)^{ij}=M^{ij}\oplus N^{ij}$,
+    \begin{tnmath}
+        \[ \tn{ M\oplus N : mpo } = \tn{ M } \oplus \tn{ N } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Word evaluation of the direct sum]\label{lem:mpo_direct_sum_eval_word}
@@ -190,14 +168,17 @@ Diagrammatically,
     \leanok
     \uses{def:mpo_direct_sum,def:mpo_family,lem:mpo_direct_sum_eval_word}
     The operator generated by the direct sum is the sum of the two
-    operators, at every system size:
-    $\rho^{(N)}(M\oplus N)=\rho^{(N)}(M)+\rho^{(N)}(N)$.
+    operators, at every system size,
+    $\rho^{(N)}(M\oplus N)=\rho^{(N)}(M)+\rho^{(N)}(N)$:
+    \begin{tnmath}
+        \[ \tn[trace]{ M\oplus N : mpo & \cdots & M\oplus N : mpo }
+            = \tn[trace]{ M & \cdots & M } + \tn[trace]{ N & \cdots & N } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok\uses{lem:mpo_direct_sum_eval_word}
-    Because the trace of a block-diagonal sum is the sum of the block traces,
-    applying Lemma~\ref{lem:mpo_direct_sum_eval_word} and taking traces
-    entrywise gives $\rho^{(N)}(M\oplus N)=\rho^{(N)}(M)+\rho^{(N)}(N)$.
+    By Lemma~\ref{lem:mpo_direct_sum_eval_word} every entry of the left side is
+    the trace of a block-diagonal sum, which is the sum of the two traces.
 \end{proof}
 
 \begin{definition}[Cyclic-shift reindexing]\label{def:mpo_rotate_config}
@@ -219,22 +200,13 @@ Diagrammatically,
 \end{lemma}
 
 \begin{proof}\leanok
-    The entry is a closed bond trace,
-    $\rho^{(N)}(M)_{\sigma,\tau}
-        =\tr(M^{\sigma_1\tau_1}\cdots M^{\sigma_N\tau_N})$.
-    Shifting both configurations by $r$ rotates the matrix product by one factor,
-    and the trace is invariant under that cyclic rotation:
-    \begin{align}
-        \tr\bigl(        M^{\sigma_2\tau_2}\cdots
-        M^{\sigma_N\tau_N}M^{\sigma_1\tau_1}
-        \bigr)
-         & =
-        \tr\bigl(        M^{\sigma_1\tau_1}\cdots M^{\sigma_N\tau_N}
-        \bigr),
-        \notag
-    \end{align}
-    so $\rho^{(N)}(M)_{r\sigma,\,r\tau}
-        =\rho^{(N)}(M)_{\sigma,\tau}$.
+    Shifting both configurations by $r$ turns the ring by one tensor:
+    \begin{tnmath}
+        \[ \rho^{(N)}(M)_{r\sigma,\,r\tau}
+            = \tn[trace]{ M : up=\sigma_2, down=\tau_2 & \cdots & M : up=\sigma_N, down=\tau_N & M : up=\sigma_1, down=\tau_1 }
+            = \tn[trace]{ M : up=\sigma_1, down=\tau_1 & M : up=\sigma_2, down=\tau_2 & \cdots & M : up=\sigma_N, down=\tau_N }
+            = \rho^{(N)}(M)_{\sigma,\tau} \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Hermitian MPO tensor]\label{def:mpo_hermitian}
@@ -243,7 +215,10 @@ Diagrammatically,
     \uses{def:mpo_tensor}
     An MPO tensor is \emph{Hermitian} if
     $M^{ij}=(M^{ji})^\dagger$ for all
-    $i,j\in\{0,\ldots,d{-}1\}$.
+    $i,j\in\{0,\ldots,d{-}1\}$:
+    \begin{tnmath}
+        \[ \tn{ M : left=\alpha, right=\beta, up=i, down=j } = \overline{\tn{ M : left=\beta, right=\alpha, up=j, down=i }} \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Adjoint MPO tensor]\label{def:mpo_adjoint_tensor}
@@ -253,7 +228,11 @@ Diagrammatically,
     \uses{def:mpo_tensor,def:mpo_hermitian}
     The \emph{adjoint tensor} $M^\dagger$ of an MPO tensor $M$ exchanges the
     ket and bra physical indices and conjugate-transposes each virtual
-    matrix: $(M^\dagger)^{ij}=(M^{ji})^\dagger$.
+    matrix, $(M^\dagger)^{ij}=(M^{ji})^\dagger$:
+    \begin{tnmath}
+        \[ \tn{ M^\dagger : left=\alpha, right=\beta, up=i, down=j }
+            = \overline{\tn{ M : left=\beta, right=\alpha, up=j, down=i }} \]
+    \end{tnmath}
     A tensor equals its adjoint tensor, $M^\dagger=M$, precisely when it
     is Hermitian.
 \end{definition}
@@ -291,30 +270,14 @@ Diagrammatically,
 
 \begin{proof}
     \leanok
-    At the level of word evaluations, the conjugate transpose of a product
-    reverses the factors, so
-    \begin{align}
-        (M^\dagger)^{\sigma,\tau}
-         & =
-        \bigl(        M^{\tau\circ\mathrm{rev},
-            \sigma\circ\mathrm{rev}}
-        \bigr)^\dagger.
-        \notag
-    \end{align}
-    Taking traces gives the entrywise identity
-    \begin{align}
-        \rho^{(N)}(M^\dagger)_{\sigma,\tau}
-         & =
-        \tr\!\bigl(        (M^{\tau\circ\mathrm{rev},
-                \sigma\circ\mathrm{rev}})^\dagger
-        \bigr)
-        =
-        \overline{
-            \rho^{(N)}(M)_{\tau\circ\mathrm{rev},
-                    \sigma\circ\mathrm{rev}}
-        }.
-        \notag
-    \end{align}
+    The conjugate transpose of a product reverses the factors, so
+    $(M^\dagger)^{\sigma,\tau}$ is the adjoint of
+    $M^{\tau\circ\mathrm{rev},\sigma\circ\mathrm{rev}}$, and in the trace the
+    ring is read in the other direction:
+    \begin{tnmath}
+        \[ \tn[trace]{ M^\dagger : up=\sigma_1, down=\tau_1 & \cdots & M^\dagger : up=\sigma_N, down=\tau_N }
+            = \overline{\tn[trace]{ M : up=\tau_N, down=\sigma_N & \cdots & M : up=\tau_1, down=\sigma_1 }} \]
+    \end{tnmath}
     For an MPDO, $\rho^{(N)}(M)$ is Hermitian, so
     \begin{align}
         \overline{
@@ -333,10 +296,12 @@ Diagrammatically,
 \section{Transfer maps}
 
 Since an MPO tensor $M$ is an MPS tensor on the pair alphabet
-$\{0,\ldots,d-1\}^2$, its transfer map is the Kraus transfer map
-$\E_M(X)=\sum_{i,j=0}^{d-1}M^{ij}X(M^{ij})^\dagger$ of
-Definition~\ref{def:transfer_map}, which preserves positive semidefiniteness
-by Remark~\ref{rem:transfer_pos}.
+$\{0,\ldots,d-1\}^2$, its transfer map is the Kraus transfer map of
+Definition~\ref{def:transfer_map},
+\begin{tnmath}
+    \[ \E_M(X) = \sum_{i,j=0}^{d-1}M^{ij}X(M^{ij})^\dagger = \tn[trace=y]{ M & X) \\ \bar M & } \]
+\end{tnmath}
+which preserves positive semidefiniteness by Remark~\ref{rem:transfer_pos}.
 
 \section{MPDOs and LPDOs}
 
@@ -366,41 +331,14 @@ by Remark~\ref{rem:transfer_pos}.
     (equivalently, $D$ and $(D')^2$
     have the same cardinality), and matrices $A^{(i,k)}\in\MN{D'}$ such that,
     for all physical indices $i,j$,
-    \begin{align}
-        M^{ij}
-         & =
-        \left(\sum_{k=0}^{d_K-1}
-        A^{(i,k)}\otimes\overline{A^{(j,k)}}\right)_{e,e},
-        \label{eq:mpdo_lpdo_factorization}
-    \end{align}
-    where $\otimes$ denotes the Kronecker product, $\overline{(\cdot)}$
-    denotes entrywise complex conjugation, and $(\cdot)_{e,e}$ denotes
-    reindexing along $e$ back to $\{0,\ldots,D-1\}$.
-    % Coefficient identity:
-    % M^{ij}_{\alpha\beta}
-    %   = \sum_{k,a,a',b,b'} e^{aa'}_{\alpha}
-    %       A^{(i,k)}_{ab}\overline{A^{(j,k)}_{a'b'}}
-    %       (e^{-1})^{\beta}_{bb'}.
-    % Both sides have boundary signature (1,1,1,1): alpha and beta are the
-    % west and east virtual indices, while i and j are the upper and lower
-    % physical indices.  The west e wedge splits alpha into a,a'; the east
-    % e^{-1} wedge combines b,b' into beta.  The unique inter-row pairleg is
-    % the ancillary contraction k; a,a',b,b' are the remaining contracted
-    % virtual indices.  No east cup is present, since beta remains free.
-    The local contraction is
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-            \tn[skin=mpo, ports={90:physical:$i$, 270:physical:$j$}]{M}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={op,op}, cols=3]
-            \tnfuse[at=(1,1), name=e, skin=pill]{e} \tnwire{open w}{e.180}
-            \tn[at=(1,2), skin=box, ports={90:physical:$i$}]{A}
-            \tn[at=(2,2), skin=box, ports={270:physical:$j$}]{\overline{A}}
-            \tnfuse[at=(1,3), name=ei, skin=pill]{e^{-1}} \tnwire{ei.0}{open e}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \[ \tn{ M : up=i, down=j } = \tn{ e : split & A : up=i & e^{-1} : fuse \\ & \bar A : down=j & } \]
+    \end{tnmath}
+    that is,
+    $M^{ij}=\sum_{k=0}^{d_K-1}A^{(i,k)}\otimes\overline{A^{(j,k)}}$, reindexed
+    along $e$ back to $\{0,\ldots,D-1\}$, where $\otimes$ is the Kronecker
+    product and $\overline{(\cdot)}$ the entrywise complex conjugate. The index
+    $k$ joins $A$ to $\overline A$.
 \end{definition}
 
 \begin{lemma}[LPDOs are MPDOs]\label{thm:lpdo_is_mpdo}
@@ -413,36 +351,20 @@ by Remark~\ref{rem:transfer_pos}.
 \begin{proof}
     \leanok
     \uses{def:lpdo,def:mpdo}
-    By the mixed-product property
-    $(A\otimes B)(C\otimes D)=(AC)\otimes(BD)$, the $N$-site product
-    decomposes as a sum of Kronecker products after reindexing along the
-    bond-space identification $e$:
-    \begin{align}
-        M^{\sigma_1\tau_1}\cdots M^{\sigma_N\tau_N}
-         & =
-        \left(\sum_{\kappa}
-        P_\kappa\otimes\overline{Q_\kappa}\right)\big|_e,
-        \notag
-    \end{align}
+    In the product of $N$ sites every $e^{-1}$ meets the next $e$, in the ring
+    the last one the first, and the two rows are joined by the ancilla indices
+    $\kappa=(\kappa_1,\ldots,\kappa_N)$ alone:
+    \begin{tnmath}
+        \begin{align*}
+            \rho^{(N)}(M)_{\sigma,\tau}
+             & = \tn[trace]{ A : up=\sigma_1 & \cdots & A : up=\sigma_N \\ \bar A : down=\tau_1 & \cdots & \bar A : down=\tau_N } \\
+             & = \sum_\kappa\,\tn[trace]{ A : up=\sigma_1, down=\kappa_1 & \cdots & A : up=\sigma_N, down=\kappa_N }\;
+            \overline{\tn[trace]{ A : up=\tau_1, down=\kappa_1 & \cdots & A : up=\tau_N, down=\kappa_N }}
+            = \sum_\kappa\psi_\kappa(\sigma)\,\overline{\psi_\kappa(\tau)},
+        \end{align*}
+    \end{tnmath}
     where
-    $P_\kappa
-        =A^{(\sigma_1,\kappa_1)}\cdots A^{(\sigma_N,\kappa_N)}$
-    and
-    $Q_\kappa
-        =A^{(\tau_1,\kappa_1)}\cdots A^{(\tau_N,\kappa_N)}$.
-    Since the trace is invariant under the reindexing by~$e$, we apply
-    $\tr(X\otimes Y)=\tr(X)\tr(Y)$ to obtain
-    \begin{align}
-        \rho^{(N)}(M)_{\sigma,\tau}
-         & =
-        \sum_\kappa
-        \tr(P_\kappa)\overline{\tr(Q_\kappa)}
-        =
-        \sum_\kappa
-        \psi_\kappa(\sigma)\overline{\psi_\kappa(\tau)},
-        \notag
-    \end{align}
-    where $\psi_\kappa(\sigma)=\tr(P_\kappa)$.
+    $\psi_\kappa(\sigma)=\tr(A^{(\sigma_1,\kappa_1)}\cdots A^{(\sigma_N,\kappa_N)})$.
     Hence
     $\rho^{(N)}(M)
         =\sum_\kappa\ketbra{\psi_\kappa}{\psi_\kappa}\ge0$.
