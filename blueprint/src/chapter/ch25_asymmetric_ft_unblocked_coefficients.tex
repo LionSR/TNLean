@@ -1,13 +1,10 @@
 \section{Structure coefficients at every positive length}
 \label{sec:asym_unblocked_coefficients}
 
-Structure coefficients in an expansion of an arbitrary tensor over
-inequivalent normal tensors are power sums of fixed finite multisets of
-complex weights, at every positive length and without blocking. Normality
-means injectivity after some blocking (Definition~\ref{def:normal}), with no
-spectral-radius normalization required, and pairwise inequivalence excludes
-gauge equivalence up to any nonzero complex scalar rather than only a
-unit-modulus phase.
+The coefficients of an arbitrary tensor in an expansion over inequivalent normal tensors are power sums of
+fixed multisets of complex weights, at every positive length and without blocking. Normality
+means injectivity after some blocking (Definition~\ref{def:normal}), with no spectral-radius normalization, and
+inequivalence excludes gauge equivalence up to any nonzero scalar, not only up to a phase.
 
 \begin{tntensors}
     \tndeclare{B}{mps, gray}
@@ -30,26 +27,22 @@ unit-modulus phase.
         \[ \tn{ M_\delta } = z\,\tn{ X & M_\gamma & X^{-1} } \]
     \end{tnmath}
     Suppose that for every $N>0$ there are coefficients $c_\gamma^{(N)}$
-    satisfying
-    \begin{align}
-        \ket{V^{(N)}(B)}
-         & =\sum_{\gamma\in\Gamma}c_\gamma^{(N)}
-        \ket{V^{(N)}(M_\gamma)}.
-        \label{eq:asym_unblocked_span}
-    \end{align}
+    satisfying, on $N$ sites,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace]{ B & \cdots & B } = \sum_{\gamma\in\Gamma} c_\gamma^{(N)}\, \tn[trace]{ M_\gamma & \cdots & M_\gamma }
+            \label{eq:asym_unblocked_span}
+        \end{equation}
+    \end{tnmath}
     Then there are integers $n_\gamma\geq0$ and nonzero complex weights
     $\mu_{\gamma k}$, indexed by $0\leq k<n_\gamma$, such that for every
     $N>0$,
-    \begin{align}
-        \ket{V^{(N)}(B)}
-         & =\sum_{\gamma\in\Gamma}
-        \left(\sum_{k=0}^{n_\gamma-1}\mu_{\gamma k}^{N}\right)
-        \ket{V^{(N)}(M_\gamma)}.
-        \label{eq:asym_unblocked_expansion}
-    \end{align}
     \begin{tnmath}
-        \[ \tn[trace]{ B & \cdots & B } = \sum_{\gamma\in\Gamma} \Bigl(\sum_{k=0}^{n_\gamma-1}\mu_{\gamma k}^{N}\Bigr)
-            \tn[trace]{ M_\gamma & \cdots & M_\gamma } \]
+        \begin{equation}
+            \tn[trace]{ B & \cdots & B } = \sum_{\gamma\in\Gamma} \Bigl(\sum_{k=0}^{n_\gamma-1}\mu_{\gamma k}^{N}\Bigr)
+            \tn[trace]{ M_\gamma & \cdots & M_\gamma }
+            \label{eq:asym_unblocked_expansion}
+        \end{equation}
     \end{tnmath}
     The multiplicities satisfy $\sum_{\gamma\in\Gamma}n_\gamma D_\gamma\leq D_B$.
     There is a positive threshold $N_0$ such that, for every $N\geq N_0$,
@@ -70,12 +63,10 @@ unit-modulus phase.
     non-repeated left-canonical periodic tensors $A_j$ of dimensions $d_j$,
     positive multiplicities $r_j$ and nonzero weights $a_{jq}$ such that, for
     every $N>0$,
-    \begin{align}
-        \ket{V^{(N)}(B)}
-                      & =\sum_j\left(\sum_{q=0}^{r_j-1}a_{jq}^{N}\right)
-        \ket{V^{(N)}(A_j)}, \label{eq:asym_periodic_expansion}           \\
-        \sum_j r_jd_j & \leq D_B.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B } = \sum_j \Bigl(\sum_{q=0}^{r_j-1}a_{jq}^{N}\Bigr) \tn[trace]{ A_j & \cdots & A_j }
+            \qquad\qquad \sum_j r_jd_j \leq D_B \]
+    \end{tnmath}
     A gauge and a nonzero scalar carry each $M_\gamma$ to a left-canonical normal
     tensor $C_\gamma$, which is periodic of period one; the $C_\gamma$ are
     pairwise non-repeated. By~(\ref{eq:asym_unblocked_span}) the vectors of $B$
@@ -125,12 +116,6 @@ unit-modulus phase.
     Ref.~\cite[Section~4.5]{Cirac2016MPDO_arXiv}, there are complex diagonal
     matrices $\chi_{\alpha,\beta,\gamma}$ of sizes $n_\gamma\geq0$, with
     nonzero diagonal entries, such that for every $L>0$,
-    \begin{align}
-        O_L(M_\alpha)O_L(M_\beta)
-         & =\sum_{\gamma\in\Gamma}
-        \tr(\chi_{\alpha,\beta,\gamma}^{L})O_L(M_\gamma).
-        \label{eq:asym_operator_expansion}
-    \end{align}
     \begin{tnmath}
         \[ \tn[trace]{ M_\alpha & \cdots & M_\alpha \\ M_\beta & \cdots & M_\beta }
             = \sum_{\gamma\in\Gamma} \tn[trace]{ \chi_{\alpha,\beta,\gamma} & \cdots & \chi_{\alpha,\beta,\gamma} }\;
@@ -149,18 +134,11 @@ unit-modulus phase.
 \begin{proof}
     \leanok
     \uses{thm:mpdo_operator_product_mpo,thm:asym_unblocked_coefficients}
-    For the stacked product tensor
-    $P^{ij}=\sum_s M_\alpha^{is}\otimes M_\beta^{sj}$ of bond dimension
-    $D_\alpha D_\beta$,
+    The stacked product tensor of bond dimension $D_\alpha D_\beta$,
     \begin{tnmath}
         \[ \tn{ P : up=i, down=j } = \tn{ M_\alpha : up=i \\ M_\beta : down=j } \]
     \end{tnmath}
-    Lemma~\ref{thm:mpdo_operator_product_mpo} gives
-    $O_L(P)=O_L(M_\alpha)O_L(M_\beta)$. Because operator equality coincides
-    entry by entry with equality of periodic vectors on the paired physical
-    alphabet, Lemma~\ref{thm:asym_unblocked_coefficients} applied to $P$
-    produces nonzero weights $\{\mu_{\gamma k}\}_{k=0}^{n_\gamma-1}$; placing
-    them on the diagonal of $\chi_{\alpha,\beta,\gamma}$ carries the
-    power-sum expansion, eventual coefficient uniqueness, dimension bound, and
-    multiset uniqueness directly to the periodic operators.
+    generates $O_L(P)=O_L(M_\alpha)O_L(M_\beta)$ by Lemma~\ref{thm:mpdo_operator_product_mpo}. Read the pair $(i,j)$ as
+    one physical index and apply Lemma~\ref{thm:asym_unblocked_coefficients} to $P$; the weights
+    $\{\mu_{\gamma k}\}_{k=0}^{n_\gamma-1}$ are the diagonal entries of $\chi_{\alpha,\beta,\gamma}$.
 \end{proof}
