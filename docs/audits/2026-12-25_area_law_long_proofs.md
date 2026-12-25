@@ -116,6 +116,32 @@ Three further proofs were compared with their neighbours.
   `exists_uniform_preparation_family` and
   `exists_physical_sampled_network_with_prefixCrossingLinks_le_1600` are most of their length.
 
+## Not read individually
+
+The proofs of 55 to 80 lines below were listed by length only. They are explicit estimates or
+one-time constructions, and are expected not to be compressible.
+
+- `ChebyshevAGSP/`: `exists_frustrationFree_chain_chebyshev_filter`,
+  `operatorSchmidtRank_one_marker_of_chain_supports_le`,
+  `exists_aklv_low_frequency_power_decomposition`, `ff_clipped_hamiltonian_eq`.
+- `LowEnergyAlgorithm/`: `exists_sampleOnce_root_energy_of_calibrated_words`,
+  `isCloseTo_nativeFullIntervalSpace_filterTrimStep`,
+  `restrictedEnergyCounterexample_spectral_properties`, `pi_energyIntervalTree_joint_failure_le`,
+  `exists_ff_half_scale_scalar_parameters`, `exists_supportProj_interaction`,
+  `exists_long_frustrationFree_family`, `oddParityProj_reindex_splitFourEquiv`,
+  `isOpenMPS_affineFilterMatrix`, `coreBra_dotProduct_ne_zero_iff`,
+  `exists_native_interval_slice_of_mpo_approximation`, `uniformLDBasisLogBound_isBigO`,
+  `softLDGenerateMPOBond_dg_le_poly`, `isExpBigO_refinement`.
+- `LocalSolution/`: `exists_periodicPhysicalTruncatedTerm_localization`,
+  `card_roundedPeriodicEdge_fibre_le`.
+- `GroundStateAlgorithm/`: `exists_huangFilter_count_polynomials`,
+  `exists_huangFilter_uniform_polynomial`, `exists_huangFilter_log_bounds`,
+  `IsLeftOpenMPS.exists_dyadic_rational_approximation_of_norm_le_one`,
+  `measureReal_norm_sampledProjector_sub_le_counterexample`,
+  `measureReal_le_norm_sampledProjector_sub_le`.
+- `SweepPreparation/`: `afterRightTransfer_eq_stageFrame`, `exchange_regions`.
+- `Approximation/`: `operatorSchmidtRank_cutOperator_ordered_prod_le`.
+
 ## Left for a later change
 
 In `ChebyshevAGSP/FrustrationFree/FrustrationFreeMPSApproximation.lean` the filter of degree `s²` on a
