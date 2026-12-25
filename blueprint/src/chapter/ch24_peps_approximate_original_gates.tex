@@ -196,26 +196,6 @@ trace-norm estimates do not involve private dimensions.
     $4L^{-q}N\le(16C/L^s)L^{-\lceil p\rceil_+}/4\le L^{-p}/4$.
 \end{proof}
 
-\begin{lemma}[Approximate original gates at real inverse-power accuracy]
-    \label{thm:peps_approximate_original_real_accuracy}
-    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le_real_pow}
-    \leanok
-    Suppose a chronological contraction circuit has $N\le C L^n$ nonprivate
-    gate occurrences, where $L\ge2$. Fix $p\in\R$, choose $q$ as in
-    Lemma~\ref{thm:peps_approximate_gate_real_accuracy}, let each original
-    gate $G_g$ be approximated in operator norm to accuracy $\delta=L^{-q}$ by
-    an allowed expansion $T_g$, and rescale its coefficients by $(1+L^{-q})^{-1}$.
-    Then for $\|x\|\le1$,
-    $\|\widetilde\rho_{L^{-q}}(x)-\rho_G(x)\|_1\le L^{-p}/4$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_approximate_gate_real_accuracy,thm:peps_approximate_physical_error}
-    Lemmas~\ref{thm:peps_approximate_physical_error} and
-    \ref{thm:peps_approximate_gate_real_accuracy} give
-    $\|\widetilde\rho_{L^{-q}}(x)-\rho_G(x)\|_1\le4L^{-q}N\le L^{-p}/4$.
-\end{proof}
-
 \begin{definition}[Termwise bounds on the original gate expansions]
     \label{def:peps_original_termwise_bounds}
     \lean{QuantumCircuit.Party.OriginalCircuit.IsTermwiseBounded}

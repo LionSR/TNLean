@@ -12,36 +12,6 @@ For $d\in\N$, write $[d]=\{0,\ldots,d-1\}$ (with $[0]=\varnothing$). With local 
     For finite $A\subseteq P$, the physical configurations of $A$ are $\mathcal X_A:=\prod_{p\in A}[d_p]$ (with $d_p=d$ in the constant-dimension case). They index the standard orthonormal basis of the physical space $\bigotimes_{p\in A}\C^{d_p}$ of $A$.
 \end{definition}
 
-\begin{definition}[Physical and regional coordinate isometries]
-    \label{def:peps_basis_physical_readouts}
-    \uses{def:peps_party_partition,def:peps_physical_component}
-    \lean{QuantumCircuit.Party.regionalReadout}
-    \leanok
-    At each party $p$, let the output consist of the physical register $\C^{d_p}$ followed by a private register with basis labels $V_p$, so that the output configurations are $\prod_{p\in P}([d_p]\times V_p)$, and write $\mathcal V=\prod_{p\in P}V_p$. Define the coordinate isometry $R:\C^{\prod_p([d_p]\times V_p)}\to\C^{\mathcal X\times\mathcal V}$ and, for finite $A\subseteq P$ under the restriction bijection $\mathcal X\simeq\mathcal X_A\times\mathcal X_{P\setminus A}$ ($s\sqcup t\leftrightarrow(s,t)$), the regional coordinate isometry $R_A:\C^{\prod_p([d_p]\times V_p)}\to\C^{\mathcal X_A\times(\mathcal X_{P\setminus A}\times\mathcal V)}$ by
-    \begin{align}
-        R(v)(x,i)       & = v\bigl((x_p,i_p)_{p\in P}\bigr), &
-        R_A(v)(s,(t,i)) & = R(v)(s\sqcup t,i).
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Regional coordinate formulas and contraction bounds]
-    \label{thm:peps_basis_regional_readouts}
-    \lean{QuantumCircuit.Party.norm_regionalReadout_le_one,
-        QuantumCircuit.Party.toEuclideanLin_regionalReadout_apply}
-    \leanok
-    In the setting of Definition~\ref{def:peps_basis_physical_readouts}, for every $v\in\C^{\prod_p([d_p]\times V_p)}$, $s\in\mathcal X_A$, $t\in\mathcal X_{P\setminus A}$, and $i\in\mathcal V$, both general and constant local dimensions satisfy
-    \begin{align}
-        R_A(v)(s,(t,i))  & = R(v)(s\sqcup t,i), &
-        \|R_A\|_{\rm op} & \le 1. \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:peps_basis_physical_readouts}
-    Both properties follow directly from Definition~\ref{def:peps_basis_physical_readouts} since $R_A$ is a reindexed coordinate isometry.
-\end{proof}
-
 \subsubsection{Party tensor coordinates}
 
 \begin{lemma}[Matrix entries of party tensor products]
