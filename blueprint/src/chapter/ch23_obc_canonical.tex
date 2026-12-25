@@ -23,29 +23,26 @@
     \uses{def:varying_bond_obc_chain}
     Let $M_k$ be the physical coefficient matrix of a finite state at cut
     $k$, with rank $r_k$. Its compact singular-value decomposition
-    $M_k=V_k^\dagger D_kU_k$ gives a basis of its column space consisting
-    of the columns of $F_k=V_k^\dagger D_k$. In this basis the suffix
-    coefficient matrix is $G_k=U_k$, so
+    gives a basis of its column space, the columns of $F_k=V_k^\dagger D_k$, in
+    which the suffix coefficient matrix is $G_k=U_k$:
     \begin{tnmath}
         \begin{gather*}
-            \tn{ \psi & & & & \\ k : cut \on (2.5,.4)..(2.5,1.6) } = \tn{ V_k^\dagger & D_k & U_k } = \tn{ F_k & G_k } \\
-            F_k^\dagger F_k = \tn{ F_k \\ \bar F_k } = \tn{ (D_k^2 \\ } > 0 \qquad\qquad
-            G_kG_k^\dagger = \tn{ G_k \\ \bar G_k } = \tn{ ) } = I_{r_k}
+            M_k = \tn{ \psi & & & & \\ k : cut \on (2.5,.4)..(2.5,1.6) } = \tn{ V_k^\dagger & D_k & U_k } = \tn{ F_k & G_k }, \\
+            \tn{ F_k \\ \bar F_k } = \tn{ (D_k^2 \\ } > 0, \qquad\qquad
+            \tn{ G_k \\ \bar G_k } = \tn{ ) }.
         \end{gather*}
     \end{tnmath}
     For a normalized state on a positive number of sites, these bases
-    can be chosen simultaneously with endpoint vectors $1$ and $\psi$.
-    The endpoint Gram matrices are both the scalar identity, and the
-    endpoint suffix factors are row coisometries as well.
+    can be chosen simultaneously with endpoint vectors $1$ and $\psi$. Both
+    endpoint Gram matrices are then the scalar $1$, and the endpoint suffix factors
+    are also row coisometries.
 \end{lemma}
 \begin{proof}
     \leanok
-    The inverse $D_k^{-1}V_k$ proves independence of the weighted left
-    singular vectors. The equation $F_k=M_kU_k^\dagger$ places them
-    in the physical column space, whose dimension is $r_k$. Their
-    coordinates reconstruct the right factor $U_k$. At the two
-    one-dimensional endpoints choose $1$ and the actual normalized
-    state; normalization gives the same unit Gram and suffix equations.
+    Since $D_k^{-1}V_kF_k=I$, the columns of $F_k$ are independent, and
+    $F_k=M_kU_k^\dagger$ places them in the column space of $M_k$, whose
+    dimension is $r_k$. The coordinates of $M_k$ in them are $U_k$. The endpoint
+    spaces are one-dimensional; choose $1$ and $\psi$ there.
 \end{proof}
 
 \begin{lemma}[Physical configuration bijections and endpoint Grams]
@@ -60,21 +57,20 @@
         MPSPreparation.cutSuffixMatrix_last_coisometry}
     \leanok
     \uses{lem:obc_weighted_schmidt_cut_bases}
-    Adjoining one physical letter gives bijections from the preceding
-    prefix configurations times the letter to the next prefix
-    configurations, and from the letter times the next suffix
-    configurations to the preceding suffix configurations. The final
-    prefixes and initial suffixes are each in bijection with the full
-    physical configurations. Thus all sums in the endpoint normalization
-    and adjacent-cut Gram identities enumerate the actual configurations
+    Adjoining one physical letter is a bijection from pairs of a
+    prefix configuration and a letter to the next prefix
+    configurations, and from pairs of a letter and a suffix
+    configuration to the preceding suffix configurations. The final
+    prefixes and the initial suffixes are in bijection with the full
+    physical configurations. Thus the sums in the endpoint normalization
+    and in the Gram identities at adjacent cuts run over every configuration
     exactly once.
 \end{lemma}
 \begin{proof}
     \leanok
-    Restrict a configuration away from the cut site and record the
-    letter at that site. These operations are inverse to adjoining
-    that letter. At the endpoints the empty configuration spaces are
-    singletons, and the remaining configuration is the full chain.
+    Restricting a configuration away from the cut site and recording the
+    letter there is the inverse. At the endpoints the empty configuration
+    spaces are singletons.
 \end{proof}
 
 \begin{lemma}[Canonical equations from adjacent physical cut factors]
@@ -89,37 +85,30 @@
     \leanok
     \uses{lem:obc_weighted_schmidt_cut_bases,lem:obc_canonical_configurations_endpoints}
     Let $A_k^i$ be the coordinate matrices between the chosen adjacent
-    cut bases, and put $\Lambda_k=F_k^\dagger F_k$. The actual prefix
-    and suffix recursions
+    cut bases,
     \begin{tnmath}
-        \[ \tn{ F_{k+1} } = \tn{ F_k & A_k } \qquad\qquad \tn{ G_k } = \tn{ A_k & G_{k+1} } \]
+        \[ \tn{ F_{k+1} } = \tn{ F_k & A_k }, \qquad\qquad \tn{ G_k } = \tn{ A_k & G_{k+1} }, \]
     \end{tnmath}
-    give
-    \begin{align}
-        \sum_i(A_k^i)^\dagger\Lambda_kA_k^i=\Lambda_{k+1},
-        \qquad
-        G_kG_k^\dagger=
-        \sum_i A_k^i(G_{k+1}G_{k+1}^\dagger)(A_k^i)^\dagger.
-        \notag
-    \end{align}
+    and put $\Lambda_k=F_k^\dagger F_k$. Then
+    \begin{tnmath}
+        \[ \tn{ (\Lambda_k & A_k \\ & \bar A_k } = \tn{ (\Lambda_{k+1} \\ }, \qquad\qquad
+            \tn{ G_k \\ \bar G_k } = \tn{ A_k & G_{k+1} \\ \bar A_k & \bar G_{k+1} }. \]
+    \end{tnmath}
     In particular, if both suffix factors are row coisometries, then
     $\sum_i A_k^i(A_k^i)^\dagger=I$ and
     $\operatorname{tr}\Lambda_{k+1}=\operatorname{tr}\Lambda_k$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Expand the physical prefix and suffix factors by the same coordinate
-    slicing matrices, and use the preceding bijections to take their
-    Grams:
+    The second equation squares the recursion of $G_k$. For the first,
     \begin{tnmath}
-        \begin{gather*}
-            \tn{ (\Lambda_k & A_k \\ & \bar A_k } = \tn{ F_k & A_k \\ \bar F_k & \bar A_k }
-                = \tn{ F_{k+1} \\ \bar F_{k+1} : left=none, down[heavy], gray } = \tn{ (\Lambda_{k+1} \\ } \\
-            \tn{ G_k \\ \bar G_k } = \tn{ A_k & G_{k+1} \\ \bar A_k & \bar G_{k+1} }
-        \end{gather*}
+        \[ \tn{ (\Lambda_k & A_k \\ & \bar A_k } = \tn{ F_k & A_k \\ \bar F_k & \bar A_k }
+            = \tn{ F_{k+1} \\ \bar F_{k+1} : left=none, down[heavy], gray } = \tn{ (\Lambda_{k+1} \\ }. \]
     \end{tnmath}
-    Cyclicity of the trace and the right-canonical equation
-    give trace preservation.
+    The sums over the physical legs are those of
+    Lemma~\ref{lem:obc_canonical_configurations_endpoints}.
+    Cyclicity of the trace and $\sum_i A_k^i(A_k^i)^\dagger=I$
+    give $\operatorname{tr}\Lambda_{k+1}=\operatorname{tr}\Lambda_k$.
 \end{proof}
 
 \begin{theorem}[Simultaneous OBC Schmidt canonical form]
@@ -128,21 +117,17 @@
     \leanok
     \uses{lem:obc_canonical_cut_recurrences,thm:seqanc_cut_rank_bounds}
     Let $N>0$, and let $\psi$ be a normalized state on $N$ sites of
-    physical dimension $d$. There is an exact OBC representation
+    physical dimension $d$. There is an OBC representation
     \begin{tnmath}
         \[ \psi = c_A = \tn[left=none, right=none]{ A_0 & A_1 & \cdots & A_{N-1} } \]
     \end{tnmath}
     with bonds
-    \begin{align}
-        D_k=\operatorname{rank}_k\psi\le d^{\lfloor N/2\rfloor}
-    \end{align}
+    \[ D_k=\operatorname{rank}_k\psi\le d^{\lfloor N/2\rfloor} \]
     and matrices $\Lambda_k\in\mathrm M_{D_k}(\mathbb C)$ satisfying,
     for every site $k$,
     \begin{tnmath}
-        \begin{gather*}
-        \sum_i A_k^i(A_k^i)^\dagger = \tn{ A_k & ) \\ \bar A_k & } = \tn{ ) } = I_{D_k} \\
-        \sum_i(A_k^i)^\dagger\Lambda_kA_k^i = \tn{ (\Lambda_k & A_k \\ & \bar A_k } = \tn{ (\Lambda_{k+1} \\ } = \Lambda_{k+1}
-        \end{gather*}
+        \[ \tn{ A_k & ) \\ \bar A_k & } = \tn{ ) }, \qquad\qquad
+            \tn{ (\Lambda_k & A_k \\ & \bar A_k } = \tn{ (\Lambda_{k+1} \\ }. \]
     \end{tnmath}
     Both endpoint densities are the scalar identity. Every
     $\Lambda_k$ is diagonal with strictly positive real diagonal
@@ -152,13 +137,13 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    Use the weighted Schmidt cut bases from the first lemma in the
-    existing exact minimal-bond construction. The endpoint basis vectors
-    give the original coefficient tensor without changing its phase.
-    The preceding recurrences prove both canonical equations. The Gram
-    diagonals are the squares of the retained positive singular values.
-    The initial trace is one and is preserved at every site. The physical
-    cut-rank bound gives the stated common bond bound.
+    Take the bases of Lemma~\ref{lem:obc_weighted_schmidt_cut_bases} at all cuts, and
+    the coordinate matrices between them. The endpoint vectors $1$ and $\psi$
+    give $c_A=\psi$, phase included, and
+    Lemma~\ref{lem:obc_canonical_cut_recurrences} both equations. The diagonal of
+    $\Lambda_k$ consists of the squares of the positive singular values. The
+    initial trace is one and is preserved at every site. A cut rank is at most
+    $d^{\min(k,N-k)}$.
 \end{proof}
 
 \begin{lemma}[Original OBC prefix and suffix factors]
@@ -172,30 +157,24 @@
         OBCChainTensor.cutColumnSpace_le_range_physicalPrefixMatrix}
     \leanok
     \uses{def:varying_bond_obc_coeff}
-    For any OBC representation $B$, let $P_k$ and $H_k$ be its actual
-    prefix and suffix contractions through the original $k$th bond.
-    The physical coefficient matrix factors as
+    For any OBC representation $B$, let $P_k$ and $H_k$ be its
+    prefix and suffix contractions through the $k$th bond. The physical
+    coefficient matrix factors as
     \begin{tnmath}
         \[ M_k = \tn[left=none, right=none]{ B_0 & \cdots & B_{k-1} & B_k & \cdots & B_{N-1} \\ k : cut \on (3.5,.4)..(3.5,1.6) }
-            = \tn{ P_k & H_k } = P_kH_k, \]
+            = \tn{ P_k & H_k }, \]
     \end{tnmath}
-    so its
-    column space lies in the range of $P_k$. The adjacent prefix
-    factors satisfy
+    so its column space lies in the range of $P_k$, and
     \begin{tnmath}
-        \[ P_{k+1}(\sigma i,\beta) = \tn{ P_{k+1} : up[heavy]=\sigma i, right=\beta } = \tn{ P_k : up[heavy]=\sigma & B_k : up=i, right=\beta }
-            = \bigl(P_kB_k^i\bigr)(\sigma,\beta). \]
+        \[ \tn{ P_{k+1} : up[heavy]=\sigma i } = \tn{ P_k : up[heavy]=\sigma & B_k : up=i }. \]
     \end{tnmath}
-    The initial prefix is the scalar identity, and the final prefix is
-    the actual physical state, with its complete complex amplitude.
+    The initial prefix is the scalar $1$, and the final prefix is the state itself.
 \end{lemma}
 \begin{proof}
     \leanok
-    Split the actual ordered site product at the cut. Its prefix has
-    zero columns outside the current original bond, including the
-    scalar left endpoint case. Restricting the contraction to that bond
-    gives the factorization. Splitting off the last prefix site gives
-    the adjacent recurrence.
+    Split the ordered product at the cut, and split off the last site of a prefix.
+    The prefix has zero columns outside the $k$th bond space, so the contraction may be
+    restricted to that bond.
 \end{proof}
 
 \begin{lemma}[Local rectangular maps to any physical cut bases]
@@ -209,25 +188,21 @@
     every OBC representation $B$ of the same state there are rectangular
     matrices $Y_k,Z_k$ such that
     \begin{tnmath}
-        \[ Y_kZ_k = \tn{ Y_k & Z_k } = \tn{ - } = I, \qquad
-            A_k^i = \tn{ A_k : up=i } = \tn{ Y_k & B_k : up=i & Z_{k+1} } = Y_kB_k^iZ_{k+1}. \]
+        \[ \tn{ Y_k & Z_k } = \tn{ - }, \qquad\qquad
+            \tn{ A_k } = \tn{ Y_k & B_k & Z_{k+1} }. \]
     \end{tnmath}
-    The initial $Y_0$ and final $Z_N$ are the scalar endpoint
-    identifications. These conclusions require no square invertibility
-    or additional full-rank assumption on the original representation.
+    Here $Y_0=1$ and $Z_N=1$ are scalars. The representation $B$ need not have
+    full-rank bonds.
 \end{lemma}
 \begin{proof}
     \leanok
-    The physical cut-space inclusion supplies $Z_k$ with $P_kZ_k=F_k$.
-    Basis independence gives a left inverse $T_kF_k=I$. Set $Y_k=T_kP_k$;
-    then $Y_kZ_k=I$. The two actual prefix recurrences give
-    $F_kA_k^i=P_kB_k^iZ_{k+1}$,
+    The column space of $M_k$ lies in the range of $P_k$, so there is $Z_k$ with
+    $P_kZ_k=F_k$; choose $Z_N=1$. The columns of $F_k$ are independent, so there is
+    $T_k$ with $T_kF_k=I$. Set $Y_k=T_kP_k$; then $Y_kZ_k=I$, and $Y_0=1$. Multiply
     \begin{tnmath}
-        \[ \tn{ F_k & A_k } = \tn{ F_{k+1} } = \tn{ P_{k+1} & Z_{k+1} } = \tn{ P_k & B_k & Z_{k+1} }, \]
+        \[ \tn{ F_k & A_k } = \tn{ F_{k+1} } = \tn{ P_{k+1} & Z_{k+1} } = \tn{ P_k & B_k & Z_{k+1} } \]
     \end{tnmath}
-    and multiplying by $T_k$ gives the
-    site formula. Fix $Z_N$ to the scalar identity; the initial prefix
-    equation forces $Y_0$ to be the scalar identity as well.
+    by $T_k$.
 \end{proof}
 
 \begin{theorem}[Rectangular freedom of OBC representations]
@@ -252,16 +227,12 @@
         \[ \tn[left=none, right=none]{ A_0 & A_1 & \cdots & A_{N-1} }
             = \tn[left=none, right=none]{ B_0 & Z_1 : taper-right, left[blue] & Y_1 : taper-left, right[blue] & B_1 & Z_2 : taper-right, left[blue] & \cdots & Y_{N-1} : taper-left, right[blue] & B_{N-1} } \]
     \end{tnmath}
-    The initial and final endpoint maps are the scalar identities,
-    giving precisely the first-site, interior-site and last-site
+    The initial and final maps $Y_0$ and $Z_N$ are the scalar identities; these are the
+    first-site, interior-site and last-site
     formulas of \cite[Theorem~2]{PerezGarcia2007Matrix}.
 \end{theorem}
 \begin{proof}
     \leanok
-    Use the weighted Schmidt cut bases in the construction of
-    Theorem~\ref{thm:obc_schmidt_canonical}. Apply the preceding lemma to
-    the actual original representation and these same physical bases.
-    The resulting local rectangular maps act on the actual constructed
-    canonical chain, so both its coefficient identity and its simultaneous
-    density conditions hold without additional hypotheses.
+    Apply Lemma~\ref{lem:obc_rectangular_cut_maps} to $B$ and to the bases
+    from which Theorem~\ref{thm:obc_schmidt_canonical} constructs $A$.
 \end{proof}

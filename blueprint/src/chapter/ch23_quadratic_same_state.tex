@@ -22,20 +22,17 @@
         \widehat Y_j=\xi^{-j}Y_j,\qquad
         \widehat Z_j=\xi^{j+1}Z_j.
     \end{align}
-    If $\xi^N=1$, the actual length-$N$ vectors of $B$ and
+    If $\xi^N=1$, the length-$N$ vectors of $B$ and
     $\widehat B$ are equal.
 \end{lemma}
 \begin{proof}
     \leanok
-    The scalar product at a site is $\xi^{-j}\xi^{j+1}=\xi$,
-    whereas the scalar product at an internal inverse equation is
-    $\xi^{-(j+1)}\xi^{j+1}=1$. Unit modulus preserves row
-    normalization. A length-$N$ periodic trace is multiplied by
-    $\xi^N$,
+    The scalars multiply to $\xi^{-j}\xi^{j+1}=\xi$ at a site and to
+    $\xi^{-(j+1)}\xi^{j+1}=1$ in an inverse equation, and $|\xi|=1$ preserves
+    row normalization. Finally
     \begin{tnmath}
-        \[ \tn[trace]{ \widehat B & \widehat B & \cdots & \widehat B } = \xi^N\,\tn[trace]{ B & B & \cdots & B }, \]
+        \[ \tn[trace]{ \widehat B & \widehat B & \cdots & \widehat B } = \xi^N\,\tn[trace]{ B & B & \cdots & B }. \]
     \end{tnmath}
-    proving the vector equality.
 \end{proof}
 
 \begin{lemma}[Corrected converse for an actual same-state solution]
@@ -46,29 +43,23 @@
     \uses{def:pgvwc07_quadratic_system,thm:pgvwc07_fixed_length_intertwiner}
     Let $A$ be a translation-invariant canonical tensor satisfying
     condition C1 at length $L_0$, and let $B$ be the tensor of a solution
-    over a supplied OBC window. Assume
+    over a given OBC window. Assume
     \begin{tnmath}
-        \[ N>2L_0+D^4, \quad V^{(N)}(A) = \tn[trace]{ A & A & \cdots & A } = \tn[trace]{ B & B & \cdots & B } = V^{(N)}(B) \ne 0. \]
+        \[ N>2L_0+D^4, \qquad \tn[trace]{ A & A & \cdots & A } = \tn[trace]{ B & B & \cdots & B } \ne 0 \quad\text{on $N$ sites}. \]
     \end{tnmath}
     Then $A$ is row normalized and there are a unitary $U$ and a scalar
     $\xi$ with $|\xi|=1$, $\xi^N=1$ and
     \begin{tnmath}
-        \[ A_i = \tn{ A : up=i } = \xi\;\tn{ U & B : up=i & U^\dagger } = \xi UB_iU^\dagger \]
+        \[ \tn{ A } = \xi\;\tn{ U & B & U^\dagger }. \]
     \end{tnmath}
-    for every letter. No injectivity or canonical-form hypothesis on
-    the solution tensor $B$ is added. The size condition provides both
-    endpoint cuts through the actual fixed-length state equality;
-    these cuts are not inferred from the internal quadratic equations.
 \end{lemma}
 \begin{proof}
     \leanok
-    Condition C1 reduces the canonical tensor to one positive weighted
-    block, with row sum $\lambda^2I$. The solution equation gives
-    the row sum $I$ for $B$. The corrected weighted finite-length
-    uniqueness theorem gives $\lambda=1$ and the displayed unitary
-    conjugation and phase. Its complete-cut argument constructs all
-    $D^4+1$ intertwiners, including the two endpoint cuts. Equality of
-    the actual nonzero vectors forces $\xi^N=1$.
+    Condition C1 leaves $A$ with one block, of positive weight $\lambda$ and row sum
+    $\lambda^2I$, and the row sum of $B$ is $I$. Uniqueness for a single block
+    (Lemma~\ref{lem:pgvwc07_ti_uniqueness_single_block}) gives $\lambda=1$, $U$ and $\xi$.
+    It uses all $D^4+1$ intertwiners, those at the two endpoint cuts coming from the
+    equality of the two states, which also forces $\xi^N=1$.
 \end{proof}
 
 \begin{lemma}[An actual rephased solution with exact unitary gauge]
@@ -76,30 +67,24 @@
     \lean{MPSTensor.QuadraticReconstructionSolution.exists_rephased_solution_exact_gauge_of_same_state}
     \leanok
     \uses{lem:quadratic_solution_rephasing,lem:quadratic_same_state_unitary_phase}
-    Under the preceding hypotheses, the explicitly rephased solution
-    over the same window has tensor $\widehat B_i=\xi B_i$, preserves
-    the actual length-$N$ state, and satisfies
+    Under the hypotheses of Lemma~\ref{lem:quadratic_same_state_unitary_phase}, the
+    rephased solution over the same window has tensor $\widehat B_i=\xi B_i$, represents
+    the same length-$N$ state, and is gauge equivalent to $A$:
     \begin{tnmath}
-        \[ \tn{ A } = \tn{ U & \widehat B & U^\dagger }, \qquad\text{that is,}\qquad A_i=U\widehat B_iU^\dagger. \]
+        \[ \tn{ A } = \tn{ U & \widehat B & U^\dagger }. \]
     \end{tnmath}
-    In particular $\widehat B$ is exactly gauge equivalent to $A$.
-    This is the corrected same-state converse over an arbitrary window.
-    Over the canonical window the same-state hypothesis is unnecessary
-    for the unitary-phase classification
-    (Lemma~\ref{thm:pgvwc07_quadratic_reconstruction}), but the rephasing
-    multiplies the length-$N$ vector of the solution by $\xi^N$, so
-    preserving that vector still requires $\xi^N=1$;
-    see \cite{gap:pgvwc07_quadratic_reconstruction_phase} and
-    \cite{gap:pgvwc07_intertwiner_chain_off_by_one}.
+    Over the canonical window the unitary and the phase exist without the
+    hypothesis that the states agree
+    (Lemma~\ref{thm:pgvwc07_quadratic_reconstruction}), but the state is preserved
+    only if $\xi^N=1$ \cite{gap:pgvwc07_quadratic_reconstruction_phase, gap:pgvwc07_intertwiner_chain_off_by_one}.
 \end{lemma}
 \begin{proof}
     \leanok
-    Apply the two preceding lemmas with the derived root of unity.
-    A unitary matrix is a unit of the matrix ring, with its adjoint
-    as inverse, so the same matrix gives the exact gauge equivalence.
+    Apply Lemmas~\ref{lem:quadratic_solution_rephasing}
+    and~\ref{lem:quadratic_same_state_unitary_phase} with this $\xi$.
 \end{proof}
 
-\subsection{Actual cut ranks and physical window gauges}
+\subsection{Cut ranks and physical window gauges}
 \label{sec:quadratic_physical_cut_window}
 
 \begin{lemma}[Exact rank and basis of an injective physical cut]
@@ -117,10 +102,9 @@
     \uses{thm:pgvwc07_fixed_length_intertwiner}
     Let $A$ be a canonical tensor of positive bond dimension satisfying
     condition C1 at length $L_0$. Every physical cut at $k$ with
-    $L_0\leq k\leq N-L_0$ has Schmidt rank exactly $D^2$.
-    Its prefix column space has the actual left virtual cut vectors
-    as a basis. In particular all $D^4+1$ cuts of the quadratic
-    reconstruction window have rank $D^2$ when $N>2L_0+D^4$.
+    $L_0\leq k\leq N-L_0$ has Schmidt rank exactly $D^2$, and the left cut
+    vectors are a basis of its prefix column space. In particular all $D^4+1$ cuts of
+    the quadratic reconstruction window have rank $D^2$ when $N>2L_0+D^4$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -131,11 +115,10 @@
                 k : brace, below \on (1,1)..(3,1) \\ N-k : brace, below \on (4,1)..(7,1) } \]
     \end{tnmath}
     The two bonds between them have $D^2$ values.
-    Suffix injectivity gives a right inverse of $G$. Therefore the
-    column spaces of $FG$ and $F$ agree. Prefix injectivity makes the
-    $D^2$ columns of $F$ independent. A positive canonical block weight
-    is removed internally to propagate C1 to every longer length, and
-    then restored to retain the original tensor.
+    Injectivity of the suffix gives a right inverse of $G$, so $FG$ and $F$ have the
+    same column space, and injectivity of the prefix makes the
+    $D^2$ columns of $F$ independent. To pass C1 to longer lengths, divide by the
+    positive weight of the block.
 \end{proof}
 
 \begin{lemma}[Physical slicing in the virtual cut bases]
@@ -148,7 +131,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Number the sites before each cut. Appending the letter $i$ multiplies
+    Appending the letter $i$ multiplies
     the virtual product by $A_i$ and leaves the second virtual index fixed:
     \begin{tnmath}
         \[ \tn{ ( & A & \cdots & A & A : up=i \\ & - & - & - & - \\ F_k : region, label=below \on (1,1)..(4,2) \\
@@ -168,29 +151,24 @@
     \leanok
     \uses{def:pgvwc07_quadratic_system,lem:quadratic_virtual_cut_slicing}
     Let $A$ be a canonical condition-C1 tensor as above. Choose any
-    bases of its actual physical prefix column spaces. On an interior
+    bases of its physical prefix column spaces. On an interior
     window, the physical slicing matrices in these bases are
     \begin{tnmath}
-        \[ \tn{ A^{[j]} : up=i \\ } = \tn{ P_j^{-1} & A : up=i & P_{j+1} \\ & - & } = P_j^{-1}(A_i\otimes I_D)P_{j+1} \]
+        \[ \tn{ A^{[j]} \\ } = \tn{ P_j^{-1} & A & P_{j+1} \\ & - & } \]
     \end{tnmath}
     for invertible matrices
-    $P_0,\ldots,P_m$ attached to all cuts of the window, and they admit a
-    solution of the quadratic system. The window matrices are exactly
-    the minimal open-boundary site matrices after the proved
-    $D^2$-dimensional coordinate reindexing. No window gauges or
-    quadratic solution are assumed.
+    $P_0,\ldots,P_m$, one at each cut of the window, and they admit a
+    solution of the quadratic system. They are the site matrices of the
+    minimal open-boundary representation, with bond spaces identified with
+    $\C^D\otimes\C^D$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Let $C_j$ be the chosen physical cut bases and $Q_j$ the derived
-    virtual bases. The matrices of the identity from $C_j$ to $Q_j$
-    and from $Q_{j+1}$ to $C_{j+1}$ supply the matrices $P_j$, $P_{j+1}^{-1}$
-    and the two gauges. Composition
-    of these identity maps gives each internal inverse relation and
-    converts physical slicing to $A_i\otimes I_D$. If the canonical
-    tensor has weight $\lambda>0$, rescale the two gauges by
-    $\lambda^j$ and $\lambda^{-(j+1)}$. The resulting tensor is
-    $\lambda^{-1}A$, which is row normalized. The physical window
-    and the prescribed state used to form its column spaces are
-    retained throughout this construction.
+    Let $P_j$ be the matrix of the change of basis at cut $j$ between the chosen
+    basis and the left cut vectors of Lemma~\ref{lem:quadratic_injective_physical_cut}.
+    By Lemma~\ref{lem:quadratic_virtual_cut_slicing} the slicing matrix is
+    $A_i\otimes I_D$ in the latter. For a canonical
+    tensor of weight $\lambda>0$, take $Y_j=\lambda^jP_j$ and
+    $Z_j=\lambda^{-(j+1)}P_{j+1}^{-1}$. These solve the system with the tensor
+    $\lambda^{-1}A$, which is row normalized.
 \end{proof}
