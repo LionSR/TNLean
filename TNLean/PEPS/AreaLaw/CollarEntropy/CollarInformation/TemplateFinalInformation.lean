@@ -41,107 +41,6 @@ It also contains the following results.
 open ManyBody (Template boundaryEndpoints card_anchor_fiber_le latticeTruncationRadiusConstant
   latticeTruncationRadiusConstant_pos template_card_le template_layer_card_le)
 
-section SourceRoundedInformation
-
-noncomputable section
-
-open Matrix TensorPower TensorPower.ReplicaTransport PermutationRepresentation Filter
-open ManyBody (IsGapped groundSpace PlaneInteraction ambientDepth supDist
-  AdmissibleSupport ambientDilation planeDomainGraph)
-open scoped BigOperators Matrix Kronecker ComplexOrder MatrixOrder
-  Matrix.Norms.L2Operator Topology
-
-namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
-
-open SpectralFilter ActualTerminals
-
-/-- The explicit threshold of the final-scale source information at the literal rounded
-scales: the final-scale source information threshold and the final scanner admissibility
-threshold (`08-scanner.tex`, lines 32--58 and 808--941). -/
-noncomputable def sourceRoundedInformationThreshold (q R : ℕ) (g C_T C₁ : ℝ)
-    (multiplicity : ℕ) (P Ce Ctr : ℝ) : ℕ :=
-  max (sourceFinalInformationThreshold q R g C_T C₁ multiplicity P Ce Ctr)
-    (finalScannerAdmissibilityThreshold Ctr)
-
-/-- The rounded-scale source information threshold is at least two. -/
-theorem two_le_sourceRoundedInformationThreshold (q R : ℕ) (g C_T C₁ : ℝ)
-    (multiplicity : ℕ) (P Ce Ctr : ℝ) :
-    2 ≤ sourceRoundedInformationThreshold q R g C_T C₁ multiplicity P Ce Ctr :=
-  (two_le_sourceFinalInformationThreshold _ _ _ _ _ _ _ _ _).trans (le_max_left _ _)
-
-open Classical in
-/-- **Collar information at the rounded final scales.** The original-state collar information is
-bounded by both final powers of `n`; the only scale hypotheses are the rounded final scales of the
-scanner, and all geometric and entropy premises are retained. The bound holds at the named
-truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only
-on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 32--58 and 808--941. -/
-theorem sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
-    (hP : (Exponents.scannerNu : ℝ) ≤ P)
-    {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
-      ∀ Ce : ℝ, 0 ≤ Ce →
-        ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)]
-          (hT : T.Nonempty) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-              (_ : ∀ X, ‖h.term X‖ ≤ J)
-          (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-          ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) →
-          sourceRoundedInformationThreshold q R (Δ / positiveNormalization 1 (Δ / 2) J) C_T C₁
-            multiplicity P Ce Ctr ≤ S.n →
-          S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
-          S.m = ⌊(S.n : ℝ) ^ (Exponents.scannerMu : ℝ)⌋₊ →
-          S.D = ⌈(S.n : ℝ) ^ (Exponents.scannerKappa : ℝ)⌉₊ →
-          S.K = ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ / (8 * S.m) →
-          S.C₁ = C₁ → (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
-          S.depth = (fun x ↦ ambientDepth T hT x.val) →
-          (∀ r : ℕ, 1 ≤ r →
-            r ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
-            (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ S.n) →
-          (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ multiplicity) →
-          (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-            ((2 * ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ +
-              10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-          ManyBody.regionEntropy Ω (S.A.filter fun x ↦ x.val ∈ T) ≤
-            Ce * (S.n : ℝ) ^ (1 + (Exponents.boxError : ℝ)) →
-          (∀ j : ℕ, j ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
-            ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
-              Ce * ((S.n : ℝ) *
-                ((⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ : ℕ) : ℝ) ^
-                  (Exponents.boxError : ℝ) + S.n)) →
-          let L := ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
-          let X := S.A.filter fun x ↦ x.val ∈ T
-          2 * ManyBody.regionMutualInformation Ω X (S.truncationSet L)ᶜ ≤
-              sourceFinalInformationConstant q (Δ / positiveNormalization 1 (Δ / 2) J) C_T Ce *
-                (S.n : ℝ) ^ (62497 / 62500 : ℝ) ∧
-            2 * ManyBody.regionMutualInformation Ω X (S.truncationSet L)ᶜ ≤
-              sourceFinalInformationConstant q (Δ / positiveNormalization 1 (Δ / 2) J) C_T Ce *
-                (S.n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) := by
-  classical
-  have hsource := sourceTarget_finalScale_mutualInformation_explicit hq R hΔ hC_T hC₁
-    multiplicity hmultiplicity P hP hCtrEq
-  have hCtr : 0 < Ctr := by
-    rw [hCtrEq]; exact latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  intro Ce hCe Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
-    hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix
-  have hscales := finalScanner_admissibility_of_threshold_le hCtr.le
-    ((le_max_right _ _).trans hn)
-  simp only [roundedLogRadius, ← hmScale, ← hDScale, ← hKScale, ← hr] at hscales
-  exact hsource Ce hCe Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor
-      ((le_max_left _ _).trans hn) hr
-    hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix
-    hscales.1 hscales.2.1 hscales.2.2.1
-
-end TNLean.PEPS.AreaLaw.Scan.CollarScan
-
-end
-
-end SourceRoundedInformation
-
 section TemplateScanner
 
 /-!
@@ -268,21 +167,21 @@ noncomputable def collarConstant (q : ℕ) (J Δ Cbox : ℝ) : ℝ :=
     (templateSourceEntropyConstant q (Exponents.boxError : ℝ) Cbox)
 
 /-- The explicit collar size threshold `N₁` of Proposition 9.6 at the safe-box constant `Cbox`:
-the rounded-scale source information threshold at target-volume constant `9`, charge constant
-`3 μ`, multiplicity `μ = collarMultiplicity R`, rate `P = 1` and source-entropy coefficient
-`templateSourceEntropyConstant q ε_box Cbox`. The truncation constant `Ctr` is its remaining
-input (`08-scanner.tex`,
-lines 808--944). -/
+the final-scale source information threshold at target-volume constant `9`, charge constant
+`3 μ`, multiplicity `μ = collarMultiplicity R` and source-entropy coefficient
+`templateSourceEntropyConstant q ε_box Cbox`, and the final scanner admissibility threshold. The
+truncation constant `Ctr` is the remaining input (`08-scanner.tex`, lines 32--58 and 808--944). -/
 noncomputable def collarThreshold (q R : ℕ) (J Δ Cbox Ctr : ℝ) : ℕ :=
-  CollarScan.sourceRoundedInformationThreshold q R
-    (Δ / SpectralFilter.positiveNormalization 1 (Δ / 2) J) 9
-    (3 * (collarMultiplicity R : ℝ)) (collarMultiplicity R) 1
-    (templateSourceEntropyConstant q (Exponents.boxError : ℝ) Cbox) Ctr
+  max (CollarScan.sourceFinalInformationThreshold q R
+      (Δ / SpectralFilter.positiveNormalization 1 (Δ / 2) J) 9
+      (3 * (collarMultiplicity R : ℝ)) (collarMultiplicity R)
+      (templateSourceEntropyConstant q (Exponents.boxError : ℝ) Cbox) Ctr)
+    (finalScannerAdmissibilityThreshold Ctr)
 
 /-- The collar size threshold is at least two. -/
 theorem two_le_collarThreshold (q R : ℕ) (J Δ Cbox Ctr : ℝ) :
     2 ≤ collarThreshold q R J Δ Cbox Ctr :=
-  CollarScan.two_le_sourceRoundedInformationThreshold _ _ _ _ _ _ _ _ _
+  (CollarScan.two_le_sourceFinalInformationThreshold _ _ _ _ _ _ _ _).trans (le_max_left _ _)
 
 /-- The safe-box estimate at the improved exponent implies both final information powers for every
 separated template in the original gapped ground state. The scanner, its anchors and all geometric
@@ -321,10 +220,8 @@ theorem template_final_mutualInformation_of_boxEntropy_explicit
   set Ctr := latticeTruncationRadiusConstant R J Δ 10 with hCtrDef
   have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by norm_num)
   have hsource :=
-    CollarScan.sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit
-      hq R hΔ (by norm_num : (0 : ℝ) ≤ 9) hC₁ μ le_rfl 1
-      (by norm_num [Exponents.scannerNu]) (J := J) (Ctr := Ctr)
-      (by norm_num [hCtrDef])
+    CollarScan.sourceTarget_finalScale_mutualInformation_explicit hq R hΔ
+      (by norm_num : (0 : ℝ) ≤ 9) hC₁ μ le_rfl (J := J) (Ctr := Ctr) (by norm_num [hCtrDef])
   have hentropy := template_final_source_entropy_bounds_of_boxEntropy q R D₀ hq hD₀ hCbox hbox
   have hbound := hsource _ (templateSourceEntropyConstant_nonneg q (Exponents.boxError : ℝ) Cbox)
   intro n s₀ hn Λ h hh hhJ E₀ Ω hΩ hgap hspan A T hsep hL
@@ -333,16 +230,12 @@ theorem template_final_mutualInformation_of_boxEntropy_explicit
       (Fintype.equivFin (AdmissibleSupport Λ R)).injective
   let S := finalTemplateScanner T.nonempty A R n Ctr C₁
   let L := ⌊(n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
-  have hnS : collarThreshold q R J Δ Cbox Ctr ≤ n := hn
-  have hnG : finalScannerAdmissibilityThreshold Ctr ≤ n := by
-    unfold collarThreshold CollarScan.sourceRoundedInformationThreshold at hn
-    exact (le_max_right _ _).trans hn
   have hn2 : 2 ≤ n := (two_le_collarThreshold q R J Δ Cbox Ctr).trans hn
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
   have hLpos : 1 ≤ L := Nat.le_floor (by
     simpa only [Nat.cast_one] using Real.one_le_rpow hnR
       (by norm_num [Exponents.scannerEll] : 0 ≤ 1 - (Exponents.scannerEll : ℝ)))
-  have hscales := finalScanner_admissibility_of_threshold_le hCtr.le hnG
+  have hscales := finalScanner_admissibility_of_threshold_le hCtr.le ((le_max_right _ _).trans hn)
   change 2 * S.r₀ ≤ S.D ∧ 1 ≤ S.D ∧ 4 * S.D ≤ S.m ∧
     1 ≤ S.K ∧ 8 * S.K * S.m ≤ L at hscales
   have hanchor : ∀ i, S.anchor i ∈ i.val := fun i ↦ i.property.1.choose_spec
@@ -357,15 +250,17 @@ theorem template_final_mutualInformation_of_boxEntropy_explicit
     template_scanner_clearance T hsep (by exact_mod_cast hD₀) hL
       hscales.1 hscales.2.2.1 hscales.2.2.2.1 hscales.2.2.2.2
   obtain ⟨htarget, hprefix⟩ := hentropy Λ h hh hhJ E₀ Ω hΩ hgap hspan S T hCtpl hsep rfl L hLpos hL
-  have hinfo := hbound Λ T.points T.nonempty h hh hhJ S E₀ Ω hΩ hgap hspan rfl hanchor hnS
+  have hinfo := hbound Λ T.points T.nonempty h hh hhJ S E₀ Ω hΩ hgap hspan rfl hanchor
+    ((le_max_left _ _).trans hn)
     rfl rfl rfl rfl rfl (template_target_volume T hCtpl) rfl
-    hrows hmult hclear htarget hprefix
+    hrows hmult hclear htarget hprefix hscales.1 hscales.2.1
+    hscales.2.2.1
   have htrunc (r : ℕ) : S.truncationSet r =
       A.filter fun x ↦ x.val ∈ ambientDilation T.points r :=
     finalTemplateScanner_truncationSet T.nonempty A R n Ctr C₁ r
   dsimp only at hinfo
   rw [htrunc] at hinfo
-  simpa only [S, finalTemplateScanner, collarConstant] using hinfo
+  exact hinfo
 
 end TNLean.PEPS.AreaLaw.Scan
 
