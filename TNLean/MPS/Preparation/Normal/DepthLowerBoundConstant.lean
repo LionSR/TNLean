@@ -89,6 +89,7 @@ theorem exists_mul_log_le_of_infidelity_le_one_half_of_isNormal {A : MPSTensor d
     have h := Real.log_le_sub_one_of_pos (mul_pos hl hT1)
     rw [Real.log_mul hl.ne' hT1.ne'] at h
     linarith
+  -- `θ` times the bound `h`, plus `a` times the tangent-line bound `ht`.
   linear_combination mul_le_mul_of_nonneg_left h hθ0 + mul_le_mul_of_nonneg_left ht ha.le +
     ((T : ℝ) + 1) * hal + (Real.log ((T : ℝ) + 1) - Real.log N) * hθξ
 
@@ -144,8 +145,13 @@ theorem exists_depth_isTheta_log {A : MPSTensor d D}
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       exact mul_le_mul_of_nonneg_left hlogN hlε
     have hpos : 0 ≤ Real.log (N / ε) := by rw [hsplit]; linarith
-    linear_combination hT + mul_le_mul_of_nonneg_right (le_abs_self c₀) hpos +
-      mul_le_mul_of_nonneg_left hεN (abs_nonneg c₀) + |c₀| * hsplit
+    calc (T : ℝ) ≤ c₀ * Real.log (N / ε) := hT
+      _ ≤ |c₀| * Real.log (N / ε) := mul_le_mul_of_nonneg_right (le_abs_self _) hpos
+      _ ≤ |c₀| * ((1 + Real.log ε⁻¹ / Real.log 2) * Real.log N) := by
+          refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+          rw [hsplit]
+          linarith
+      _ = _ := by ring
   · have := hC T N ψ hψ hψ1 (herr.trans hε2)
     linarith
 
