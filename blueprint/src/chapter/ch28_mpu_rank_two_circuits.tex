@@ -2266,8 +2266,8 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below. The c
     For interval matrices $A_{ab}:\mathbb C^s\to\mathbb C^r$, put
     \begin{tnmath}
         \begin{align*}
-            \mathcal T_\rho(P) & = \sum_{a,b,c}\rho_{cb}A_{ab}^\dagger PA_{ac} = \tn[trace=y]{ (P & \bar A \\ & A \\ & \rho }, \\
-            K(P,Q)_{bc} & = \sum_a\operatorname{Tr}(A_{ab}^\dagger PA_{ac}Q) = \tn{ (P & \bar A : up=b & Q) \\ & A : down=c & }.
+            \mathcal T_\rho(P) & = \sum_{a,b,c}\rho_{cb}A_{ab}^\dagger PA_{ac} = \tn[trace=y]{ (P^{\mathsf T} & \bar A \\ & A \\ & \rho }, \\
+            K(P,Q)_{bc} & = \sum_a\operatorname{Tr}(A_{ab}^\dagger PA_{ac}Q) = \tn{ (P^{\mathsf T} & \bar A : up=b & Q^{\mathsf T}) \\ & A : down=c & }.
         \end{align*}
     \end{tnmath}
     The first map is linear in $P$. For prefix rows $F_{ab}$, their
@@ -2290,7 +2290,7 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below. The c
     Expanding the finite sums, using $(AB)^\dagger=B^\dagger A^\dagger$,
     and permuting the independent physical indices gives the identity. Both sides are the network
     \begin{tnmath}
-        \[ \tn[trace=y]{ (P & \bar A & \bar B \\ & A & B \\ & \rho & \sigma : gate, red, physical[heavy] }, \]
+        \[ \tn[trace=y]{ (P^{\mathsf T} & \bar A & \bar B \\ & A & B \\ & \rho & \sigma : gate, red, physical[heavy] }, \]
     \end{tnmath}
     read as one transfer on the concatenated interval or from left to right.
 \end{proof}
@@ -2311,7 +2311,7 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below. The c
     Trace cyclicity and permutation of the finite sums give the
     pairing identity
     \begin{tnmath}
-        \[ \operatorname{Tr}(Q\mathcal T_\rho(P)) = \tn[trace=y]{ (P & \bar A & Q) \\ & A & \\ & \rho & } = \operatorname{Tr}(\rho K(P,Q)). \]
+        \[ \operatorname{Tr}(Q\mathcal T_\rho(P)) = \tn[trace=y]{ (P^{\mathsf T} & \bar A & Q^{\mathsf T}) \\ & A & \\ & \rho & } = \operatorname{Tr}(\rho K(P,Q)). \]
     \end{tnmath}
     For every nonzero vector $v$, test against
     $|v\rangle\langle v|/\langle v,v\rangle$ to obtain
@@ -2394,7 +2394,7 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below. The c
     Hilbert--Schmidt trace pairing; summing this identity over the
     physical output index gives
     \begin{tnmath}
-        \[ V^\dagger V = \tn{ ( & \bar L & \bar A & \bar R & ) \\ & L & A & R & } = \tn{ (L^\dagger L & \bar A & RR^\dagger) \\ & A & } = K(L^\dagger L,RR^\dagger), \]
+        \[ V^\dagger V = \tn{ ( & \bar L & \bar A & \bar R & ) \\ & L & A & R & } = \tn{ ((L^\dagger L)^{\mathsf T} & \bar A & (RR^\dagger)^{\mathsf T}) \\ & A & } = K(L^\dagger L,RR^\dagger), \]
     \end{tnmath}
     and applying density separation gives the equivalence.
 \end{proof}
@@ -2409,7 +2409,7 @@ Gram matrix is on them, that of a suffix Gram matrix on the tensors below. The c
     The interval map with amplitudes $\sqrt P A_{ab}\sqrt Q$ is
     an isometry:
     \begin{tnmath}
-        \[ \tn{ (P & \bar A & Q) \\ & A & } = \tn{ | : up[heavy], down[heavy] }. \]
+        \[ \tn{ (P^{\mathsf T} & \bar A & Q^{\mathsf T}) \\ & A & } = \tn{ | : up[heavy], down[heavy] }. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -4642,7 +4642,7 @@ remain separate assertions.
     defines the positive transfer
     \begin{tnmath}
         \[ \mathcal T_\sigma(P) = \sum_{\mathbf a,\mathbf b,\mathbf b'}\sigma_{\mathbf b',\mathbf b}\,T_{\mathbf a,\mathbf b}^\dagger PT_{\mathbf a,\mathbf b'}
-            = \tn[trace=y]{ (P & \bar T \\ & T \\ & \sigma : gate, red, physical[heavy] }. \]
+            = \tn[trace=y]{ (P^{\mathsf T} & \bar T \\ & T \\ & \sigma : gate, red, physical[heavy] }. \]
     \end{tnmath}
     The identity
     \begin{tnmath}

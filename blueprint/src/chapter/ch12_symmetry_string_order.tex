@@ -25,7 +25,7 @@ virtual-boundary nondecay and virtual local covariance.
         A_n\, X\, A_{n'}^\dagger.
         \label{eq:symmetry_twisted_transfer}
     \end{align}
-    The operator $u$ stands between the physical index $n$ of $A$ and the index $n'$ of $\bar A$:
+    The operator $u$ takes the physical index $n$ of $A$, its column index, to the index $n'$ of $\bar A$, its row index:
     \begin{tnmath}
         \[ \E_u(X) = \tn{ A & X) : tall=3 \\ u & \\ \bar A & } \qquad\qquad \E_u = \tn{ A \\ u \\ \bar A } \]
     \end{tnmath}
@@ -301,7 +301,7 @@ virtual-boundary nondecay and virtual local covariance.
     $u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}=\varrho_N(A,\Lambda)$ for all $N$ if and only if
     $\rho(\E_u)=1$:
     \begin{tnmath}
-        \[ \tn{ & u & \cdots & u & \\ (\Lambda & A & \cdots & A & ) \\ & \bar A & \cdots & \bar A & \\ & \bar u & \cdots & \bar u & }
+        \[ \tn{ & u & \cdots & u & \\ (\Lambda & A & \cdots & A & ) \\ & \bar A & \cdots & \bar A & \\ & u^\dagger & \cdots & u^\dagger & }
             = \tn{ (\Lambda & A : up, down=none & \cdots & A : up, down=none & ) \\ & \bar A : down, up=none & \cdots & \bar A : down, up=none & }
             \quad\text{for all }N \qquad\Longleftrightarrow\qquad \rho(\E_u)=1 \]
     \end{tnmath}
@@ -1007,7 +1007,7 @@ canonical regime of \cite[lines~147--162]{PerezGarcia2008StringOrder}.
               $u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}=\varrho_N(A,\Lambda)$
               for every block length $N\in\N$:
               \begin{tnmath}
-                  \[ \tn{ & u & \cdots & u & \\ (\Lambda & A & \cdots & A & ) \\ & \bar A & \cdots & \bar A & \\ & \bar u & \cdots & \bar u & }
+                  \[ \tn{ & u & \cdots & u & \\ (\Lambda & A & \cdots & A & ) \\ & \bar A & \cdots & \bar A & \\ & u^\dagger & \cdots & u^\dagger & }
                       = \tn{ (\Lambda & A : up, down=none & \cdots & A : up, down=none & ) \\ & \bar A : down, up=none & \cdots & \bar A : down, up=none & } \]
               \end{tnmath}
     \end{enumerate}

@@ -3,6 +3,8 @@
 \begin{tntensors}
     \tndeclare{A,A_j}{mps, gray}
     \tndeclare{B,B_j}{mps, blue}
+    \tndeclare{u}{gate, yellow}
+    \tndeclare{X}{matrix, green}
 \end{tntensors}
 
 The central result is the Fundamental Theorem for translation-invariant
@@ -15,7 +17,13 @@ $\sigma=(i_1,\ldots,i_N)$,
         V^{(N)}(A)_\sigma = \tr(A^{i_1}\cdots A^{i_N}) = \tn[trace]{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_N } \]
 \end{tnmath}
 In a picture a tensor is a shape, each of its legs is an index, and a line that joins two tensors is a sum over the
-common index.
+common index. An operator on a physical line has its row index above and its column index below. Between a tensor $A$ and
+a conjugate tensor $\bar A$ it takes the index of $A$, its column index, to that of $\bar A$, whichever of the two is
+drawn on top. A matrix that joins two rows at an end is read along the upper row, from left to right:
+\begin{tnmath}
+    \[ \tn{ A \\ u \\ \bar A } = \sum_{i,j}u_{ji}\,A^i\otimes\bar A^j, \qquad \tn{ A & X) \\ \bar A & } = \sum_iA^iX(A^i)^\dagger, \qquad
+        \tn{ (X & A \\ & \bar A } = \sum_i(A^i)^\dagger XA^i. \]
+\end{tnmath}
 The main argument, for translation-invariant tensors, follows the canonical-form and
 basis-of-normal-tensors argument of~\cite{Cirac2016MPDO_arXiv,Cirac2021Matrix},
 with the single-block injective case anchored in the earlier representation

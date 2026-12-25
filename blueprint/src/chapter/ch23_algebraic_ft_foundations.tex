@@ -290,7 +290,7 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
     coordinate~$k$ is a line of its own, which selects the matrices~$A_k$ at
     the dot and is then shifted by~$P$:
     \begin{tnmath}
-        \[ \tn{ B } = N^{-1/N}\;\tn[left={,k}, right={,k+1}]{ - & A : up, down & - \\ - & \bullet : down=none & P } \]
+        \[ \tn{ B } = N^{-1/N}\;\tn[left={,k}, right={,k+1}]{ - & A : up, down & - \\ - & \bullet : left, right & P } \]
     \end{tnmath}
     The tensor $B$
     depends on the fixed length $N$.
@@ -345,7 +345,7 @@ begin with a varying-bond open chain. Both fixed-length constructions are define
         \begin{align*}
             V^{(N)}(B)_\sigma
                 & = \frac1N\;\tn[trace]{ A : up=\sigma_0, down & - & A : up=\sigma_1, down & - & \cdots & A : up=\sigma_{N-1}, down & - \\
-                    \bullet : down=none & P & \bullet : down=none & P & \cdots & \bullet : down=none & P } \\
+                    \bullet : left, right & P & \bullet : left, right & P & \cdots & \bullet : left, right & P } \\
                 & = \frac1N\sum_{k=0}^{N-1}\;\tn[trace]{ A_k : up=\sigma_0 & A_{k+1} : up=\sigma_1 & \cdots & A_{k+N-1} : up=\sigma_{N-1} }
         \end{align*}
     \end{tnmath}
