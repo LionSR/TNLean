@@ -9,9 +9,11 @@ tend to zero (Theorem~\ref{thm:spt_quasilocal_invariance}). Consequently
 symmetric circuits of bounded depth preserve the class
 (Corollary~\ref{cor:spt_symmetric_circuit_invariance}) and do not prepare a
 state of nontrivial class from a product state
-(Corollary~\ref{cor:spt_no_symmetric_preparation}). The spectral flow of a
-gapped symmetric path of interactions is such a unitary, so the class agrees at
-the two ends of the path, whatever the ground states between them
+(Corollary~\ref{cor:spt_no_symmetric_preparation}). For the unique ground
+states of a gapped symmetric interaction, which need not be matrix product
+states, a class is defined as well (Theorem~\ref{thm:spt_ground_state_class}).
+It is constant along continuous gapped symmetric paths, and for normal tensors
+at the two ends of such a path the virtual classes agree
 (Theorem~\ref{thm:spt_gapped_path_class}). The symmetry on an arc of
 the ring acts on the state by operators at the two ends of the arc, and their
 multiplication law is the factor system of the virtual representation.
@@ -349,163 +351,320 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     class of $B$ is trivial.
 \end{proof}
 
-\begin{lemma}[The ends of a gapped symmetric path]
-    \label{lem:spt_gapped_path_transform}
-    \lean{MPSTensor.isSymmetricQuasiLocalTransform_of_gappedPath,
-        MPSTensor.IsEventuallyUniqueGroundLine,
-        MPSTensor.IsUniqueGroundLine.isEventuallyUniqueGroundLine,
+The next statements concern interactions. Let $h$ be a Hermitian two-site
+operator with $\|h\|\leq J$, and let $H_N$ be the sum of its translates on the
+ring of length $N$. A unit vector $\psi$ is a \emph{gapped ground state} of $h$
+on the ring if it spans the lowest eigenspace of $H_N$ and all other
+eigenvalues lie at least $\delta$ above the lowest one. The interaction is
+\emph{symmetric} if $H_N$ commutes with $u(g)^{\otimes N}$ for all $g$ and
+$N\geq2$. Constants depend only on $d$, $J$ and $\delta$. In
+\cite{Schuch2011Phases} the ground states are matrix product states; for the
+infinite chain the class of a gapped ground state is that
+of~\cite{Ogata2018Z2Index}.
+
+\begin{lemma}[Entropy and correlations of ground states on a ring]
+    \label{lem:spt_ring_area_law}
+    \lean{TNLean.MPS.AreaLaw.exists_regionEntropy_blockPreimage_le,
+        TNLean.MPS.AreaLaw.exists_regionEntropy_ring_le,
+        MPSTensor.IsGappedRingState,
+        MPSTensor.exists_projection_regionState_le,
+        MPSTensor.exists_le_norm_regionState,
+        MPSTensor.exists_hasCorrelationsLE}
+    \leanok
+    Let $\psi$ be a gapped ground state on a ring of length $N$, with $N$ even
+    in (1)--(3).
+    \begin{enumerate}
+        \item The entropy of every arc in $\psi$ is at most a constant $S$.
+        \item For every arc and every $w\geq0$ there is a projection of rank at
+              most $e^{S+w}$ on the arc outside which the reduced state of the
+              arc has weight at most $Ce^{-cw}$.
+        \item The norm of the reduced state of every arc is at least a constant
+              $p>0$.
+        \item The correlations of $\psi$ between two regions at distance at
+              least $r$ are at most $C(N+1)e^{-cr}\|P\|\|Q\|$ for operators
+              $P$, $Q$ on them.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:hastings_area_law}
+    Fold the ring in the middle of the arc, so that each site is paired with
+    its reflection. The pairs form an open chain of local dimension $d^2$ with
+    nearest-neighbour interactions, and the arc is an initial segment of it.
+    This gives (1) by Lemma~\ref{thm:hastings_area_law}. A state of entropy at
+    most $S$ has an eigenvalue at least $e^{-S}$, which is (3). For (2),
+    take the spectral projection onto the eigenvalues at least $e^{-(S+w)}$. An
+    arc is crossed by a bounded number of terms, so the weight of the
+    eigenvalues below $e^{-(s+w)}$, with $s$ the entropy, decays exponentially in
+    $w$ in the ground state of a gapped Hamiltonian~\cite[``Marginal moment and tail
+    bounds'']{QICLean2026Blueprint}.
+    Statement (4) is the decay of correlations in a gapped ground
+    state~\cite{QICLean2026Blueprint}.
+\end{proof}
+
+\begin{theorem}[Edge operators of a gapped symmetric ground state]
+    \label{thm:spt_ground_edge_operators}
+    \lean{MPSTensor.exists_unitary_norm_sub_regionOp_le,
+        MPSTensor.exists_edgeOperators}
+    \leanok
+    \uses{lem:spt_ring_area_law}
+    There are $C,c>0$ and $K$ such that the following holds. Let $\psi$ be a
+    gapped ground state on a ring of even length $N$, and let $v$ be a unitary
+    of one site with $v^{\otimes N}\psi=\chi\psi$. Let $I=\{a,\ldots,b\}$ be an
+    arc such that $I$ and its complement have at least $K(r+1)$ sites. Then
+    there are operators $L$ on $B_r(a)$ and $R$ on $B_r(b)$ of norm at most one
+    with
+    \begin{align}
+        \|v_I\psi-LR\psi\| & \leq C(N+1)e^{-cr}.
+        \label{eq:spt_ground_edge_action}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:spt_ring_area_law}
+    The complement of $B_r(a)\cup B_r(b)$ has a component $P$ inside $I$ and a
+    component $Q$ outside $I$. On $P$ the operator $v_I$ acts as $v^{\otimes N}$
+    and on $Q$ as the identity, so $\psi$ and $v_I\psi$ have the same reduced state
+    on $P$ and the same on $Q$. By the decay of correlations their expectations of
+    products $A\otimes B$ of operators on $P$ and $Q$ nearly agree. A subspace of
+    small dimension carries most of the state on $P$, by part~(2) of
+    Lemma~\ref{lem:spt_ring_area_law}, so the two reduced states on $P\cup Q$ are
+    close in trace norm. Hence Uhlmann's theorem gives a unitary on $B_r(a)\cup B_r(b)$ that
+    carries $\psi$ nearly to $v_I\psi$~\cite[``Two vectors that agree on
+    products'']{QICLean2026Blueprint}. The unitary $v_I$ is a product over the
+    sites, and the correlations between the two balls are small. Hence the
+    unitary may be replaced by a product $LR$~\cite[``Operators near two far
+    regions are products'']{QICLean2026Blueprint}, where part~(3) bounds the
+    norms of the reduced states from below.
+\end{proof}
+
+\begin{definition}[Factor systems up to an error]
+    \label{def:spt_factor_close}
+    \lean{FactorClose, HasCorrelations, IsEdgeFamily, MPSTensor.IsEdgeFactor,
+        MPSTensor.arcSymmetry}
+    \leanok
+    A function $\omega:G\times G\to\C$ with $|\omega|=1$ is a \emph{factor
+    system of $\psi$ up to $\varepsilon$}, for the arc $I=\{a,\ldots,b\}$ and the
+    radius $r$, if there are operators $L_g$ on $B_r(a)$ and $R_g$ on $B_r(b)$ of
+    norm at most one with
+    \begin{align}
+        \|u_I(g)\psi-L_gR_g\psi\| & \leq\varepsilon,
+                                  &
+        \|u_I(g)L_hu_I(g)^\dagger L_g\psi-\omega(g,h)L_{gh}\psi\|
+                                  & \leq\varepsilon.
+        \label{eq:spt_edge_factor}
+    \end{align}
+    Two functions $\omega$, $\omega'$ are \emph{cohomologous up to $e$} if there
+    are $c(g)$ of modulus one with
+    $|c(g)c(h)\omega(g,h)-\omega'(g,h)c(gh)|\leq e$ for all $g,h$.
+\end{definition}
+
+\begin{lemma}[Existence, uniqueness and transport of factor systems]
+    \label{lem:spt_factor_system_estimates}
+    \lean{MPSTensor.exists_isEdgeFactor, IsEdgeFamily.factorClose,
+        HasCorrelations.exists_norm_sub_smul_le, HasCorrelations.exists_factor,
+        IsEdgeFamily.transport, FactorClose.trans,
+        MPSTensor.exists_hasCorrelations_ballAlgebra}
+    \leanok
+    \uses{def:spt_factor_close}
+    \begin{enumerate}
+        \item There are $C,c>0$ and $K$ such that every gapped ground state of a
+              symmetric interaction on a ring of even length $N$ has a factor
+              system up to $C(N+1)e^{-cr}$ on every arc $I$ such that $I$ and
+              its complement have at least $K(r+1)$ sites.
+        \item If the correlations of $\psi$ between the two balls are at most
+              $\eta$, two factor systems of $\psi$ up to $\varepsilon$ are
+              cohomologous up to $58\sqrt{\eta+2\varepsilon}$.
+        \item Let a symmetric unitary factorized at the ends of $I$, with error
+              $\beta$ in (\ref{eq:spt_cut_quasilocal}), carry $\psi$ to
+              $\theta\psi'$ up to $\beta$. Then a factor system of $\psi$ up to
+              $\varepsilon$ is one of $\psi'$ up to $\varepsilon+O(\beta)$, for
+              the larger radius.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:spt_ground_edge_operators,def:spt_quasilocal_transform}
+    The ground state is unique, so $u(g)^{\otimes N}$ acts on it by a scalar and
+    Theorem~\ref{thm:spt_ground_edge_operators} gives $L_g$ and $R_g$. Both
+    $u_I(g)L_hu_I(g)^\dagger L_g$ and $L_{gh}$, together with the corresponding
+    operators at $b$, carry $\psi$ nearly to $u_I(gh)\psi$. If
+    $LR\psi$ and $L'R'\psi$ are close to the same unit vector and the
+    correlations are small, equality nearly holds in the Cauchy--Schwarz
+    inequality for $L\psi$ and $L'\psi$, so $L'\psi$ is close to a multiple of
+    $L\psi$ by a phase. This gives $\omega$, and (2) by comparing
+    (\ref{eq:spt_edge_factor}) for the two families. For (3) proceed as in
+    Theorem~\ref{thm:spt_quasilocal_invariance}, keeping the errors.
+\end{proof}
+
+\begin{lemma}[The flow between two nearby interactions]
+    \label{lem:spt_short_flow}
+    \lean{MPSTensor.IsSymmetricInteraction,
+        MPSTensor.exists_isSymmetricCutFactorization_of_norm_sub_le,
         ManyBody.isUniformlyLocal_translationInvariant,
         ManyBody.exists_continuousLinearMap_translationInvariant_term}
     \leanok
     \uses{def:spt_quasilocal_transform}
-    Let $h_\gamma$, $0\leq\gamma\leq1$, be Hermitian two-site interactions,
-    continuously differentiable in $\gamma$, whose Hamiltonians $H_N(\gamma)$
-    on the rings of $N\geq2$ sites commute with $u(g)^{\otimes N}$. Let
-    $\delta>0$ and $N_0$ be such that for $N\geq N_0$ and all $\gamma$ every
-    eigenvalue of $H_N(\gamma)$ other than the lowest one lies at least
-    $\delta$ above it. If for all sufficiently large $N$
-    the lowest eigenspaces of $H_N(0)$ and $H_N(1)$ are spanned by the nonzero
-    vectors $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$, then symmetric
-    quasi-local unitaries transform $A$ into $B$.
+    There are $C,c,\alpha>0$ such that the following holds. Let $h$ and $h'$ be
+    symmetric interactions of norm at most $J$ with a gap $\delta$ on the ring of
+    length $N$, with $4N\|h'-h\|\leq\delta$, and let $\psi$ be the gapped ground
+    state of $h$. Then $h'$ has a gapped ground state $\psi'$, and for every arc
+    $I$ whose ends have disjoint balls of radius $l$ a symmetric unitary
+    factorized at the ends of $I$ with radii $l$ and $2l$ carries $\psi$ to a
+    phase times $\psi'$, with error $\beta=(2l+1)Ce^{-cl^\alpha}$ here and in
+    (\ref{eq:spt_cut_quasilocal}).
 \end{lemma}
 
 \begin{proof}\leanok
-    The Hamiltonians commute with $u(g)^{\otimes N}$, but $h_\gamma$ need not
-    commute with $u(g)\otimes u(g)$. There is a linear map $S$ on two-site
-    operators such that $S(h)$ has the same ring Hamiltonians as $h$, is
-    Hermitian if $h$ is, and commutes with $u(g)\otimes u(g)$ if all ring
-    Hamiltonians of $h$ commute with $u(g)^{\otimes N}$: the projection onto
-    the orthogonal complement, for the inner product $\tr(x^\dagger y)$, of
-    the operators whose ring Hamiltonians all
-    vanish~\cite[``A symmetric local operator for symmetric
-    Hamiltonians'']{QICLean2026Blueprint}. Replace $h_\gamma$ by $S(h_\gamma)$.
+    The Hamiltonians on the ring differ by at most $N\|h'-h\|\leq\delta/4$ in
+    norm, so the segment from $h$ to $h'$ has a unique ground state and a gap
+    $\delta/2$. The segment consists of symmetric interactions, but its elements
+    need not commute with $u(g)\otimes u(g)$. There is a linear map $S$ on
+    two-site operators such that $S(h)$ has the same ring Hamiltonians as $h$,
+    is Hermitian if $h$ is, and commutes with $u(g)\otimes u(g)$ if $h$ is
+    symmetric~\cite[``A symmetric local operator for symmetric
+    Hamiltonians'']{QICLean2026Blueprint}. Apply $S$ to the segment, and take the
+    spectral flow, which factorizes at the ends of an
+    arc~\cite[``The spectral flow on a ring, cut at the ends of an
+    arc'']{QICLean2026Blueprint}. Its generator is bounded because $h'-h$ is
+    bounded, uniformly in $N$.
+\end{proof}
 
-    Let $P_\gamma$ be the projection onto the lowest eigenspace of
-    $H_N(\gamma)$. It is continuous in $\gamma$ because of the gap. The
-    spectral flow gives a unitary $U$ with $P_1=UP_0U^\dagger$, and for sites
-    $a,b$ whose balls of radius $l$ are far apart it gives unitaries $U_I$,
-    $U_{I^c}$ that commute with the symmetry, and $K_1$ on $B_l(a)$ and $K_2$
-    on $B_l(b)$, with
+\begin{theorem}[Factor systems along a continuous path on one ring]
+    \label{thm:spt_factor_system_path}
+    \lean{MPSTensor.exists_factorClose_of_continuousOn}
+    \leanok
+    \uses{def:spt_factor_close}
+    There are $C,c,\alpha>0$ and $m,K$ such that the following holds on every
+    ring of even length $N$. Let $h_\gamma$, $0\leq\gamma\leq1$, be a continuous
+    path of symmetric interactions of norm at most $J$ with a gap $\delta$ on the
+    ring, and let $h_0$ have the gapped ground state $\psi$. Then $h_1$ has a
+    gapped ground state. If $\omega$ and $\omega'$ are factor systems up to
+    $\varepsilon$ of $\psi$ and of a gapped ground state of $h_1$, for an arc $I$
+    such that $I$ and its complement have at least $K(r+1)$ sites, then they are
+    cohomologous up to
     \begin{align}
-        \|U-U_IU_{I^c}K_1K_2\| & \leq Ce^{-cl^\alpha},
+        C(N+1)^m\sqrt{\varepsilon+e^{-cr^\alpha}}.
+        \label{eq:spt_factor_system_path}
+    \end{align}
+    The path may have infinite length.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:spt_factor_system_estimates,lem:spt_short_flow}
+    The path lies in a ball of a space of dimension $m$, the two-site operators.
+    So there are at most $(CN)^m$ points of the path, starting at $h_0$ and ending
+    at $h_1$, whose consecutive distances are at most
+    $\delta/4N$~\cite[``Short chains along a continuous
+    path'']{QICLean2026Blueprint}. The points need not follow the order of the
+    path. For two consecutive points apply Lemma~\ref{lem:spt_short_flow} and
+    parts (3) and (2) of Lemma~\ref{lem:spt_factor_system_estimates}: any factor
+    systems of the two ground states are cohomologous up to
+    $C\sqrt{\varepsilon+(N+1)e^{-cr^\alpha}}$. At each point choose a factor system
+    by part (1), so that the errors of the transport do not accumulate. Add the
+    errors of all steps.
+\end{proof}
+
+\begin{definition}[Arc sequences and the class of a sequence of states]
+    \label{def:spt_edge_class}
+    \lean{MPSTensor.IsArcSequence, MPSTensor.isArcSequence_sqrt,
+        MPSTensor.IsEdgeClass, IsApproxEdgeFamily, IsClusteringFamily}
+    \leanok
+    \uses{def:h2_cx,def:spt_factor_close}
+    An \emph{arc sequence} consists of rings of even lengths $N_n$, arcs
+    $I_n=\{a_n,\ldots,b_n\}$ and radii $r_n$ such that, along a given filter, the
+    length of $I_n$ and that of its complement exceed every multiple of
+    $r_n+1$ and $N_n^me^{-cr_n^\alpha}\to0$ for all $m$ and $c,\alpha>0$. For
+    example $N_n=4(n+1)$, $a_n=0$, $b_n=2(n+1)$ and $r_n=\lfloor\sqrt n\rfloor$.
+    A class $x\in H^2(G,\C^\times)$ is a \emph{class of the states $\psi_n$}
+    along an ultrafilter if there are a cocycle $\omega$ in $x$ and uniformly
+    bounded operators $L_g$ on $B_{r_n}(a_n)$ and $R_g$ on $B_{r_n}(b_n)$ that
+    satisfy (\ref{eq:spt_edge_factor}) with errors that tend to zero along the
+    ultrafilter.
+\end{definition}
+
+\begin{theorem}[The class of a gapped symmetric ground state]
+    \label{thm:spt_ground_state_class}
+    \lean{MPSTensor.IsArcSequence.existsUnique_isEdgeClass,
+        MPSTensor.IsArcSequence.isEdgeClass_eq_of_continuousOn,
+        MPSTensor.IsArcSequence.isClusteringFamily,
+        MPSTensor.IsArcSequence.exists_isApproxEdgeFamily,
+        MPSTensor.IsArcSequence.exists_factor_eq_of_continuousOn,
+        IsApproxEdgeFamily.factor_mul_eq,
+        IsApproxEdgeFamily.exists_factor_eq}
+    \leanok
+    \uses{def:spt_edge_class}
+    Fix an arc sequence and an ultrafilter.
+    \begin{enumerate}
+        \item The gapped ground states of a symmetric interaction on the rings of
+              the sequence have exactly one class in $H^2(G,\C^\times)$.
+        \item Let $h_\gamma$, $0\leq\gamma\leq1$, be a continuous path of symmetric
+              interactions with a gap $\delta>0$ for all $\gamma$ on all rings of
+              the sequence. If $h_0$ and $h_1$ have unique ground states on
+              these rings, the classes of the ground states agree.
+    \end{enumerate}
+    The ground states need not be matrix product states. It is not claimed
+    that the class in (1) is independent of the arc sequence and the
+    ultrafilter.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:spt_factor_system_estimates,thm:spt_factor_system_path,lem:spt_factor_uniqueness,lem:spt_ring_area_law}
+    On each ring take a factor system $\omega_n$ from
+    Lemma~\ref{lem:spt_factor_system_estimates}. The numbers $\omega_n(g,h)$
+    have modulus one and converge along the ultrafilter to $\omega(g,h)$. Put
+    $\alpha_g(T)=u_I(g)Tu_I(g)^\dagger$. Up to errors that tend to zero,
+    \begin{align}
+        \alpha_{gh}(L_k)\alpha_g(L_h)L_g\psi
+         & =\omega(g,h)\,\omega(gh,k)\,L_{ghk}\psi,
+        \notag \\
+        R_g\,\alpha_g\bigl(\alpha_h(L_k)L_h\bigr)L_g\psi
+         & =u_I(g)\,\alpha_h(L_k)L_h\psi
+        =\omega(h,k)\,\omega(g,hk)\,R_gL_{ghk}\psi.
         \notag
     \end{align}
-    where conjugation by $U_IU_{I^c}$ carries an operator $O$ on $B_l(a)$ or
-    $B_l(b)$ into the ball of radius $2l$ up to
-    $(2l+1)Ce^{-cl^\alpha}\|O\|$~\cite[``The spectral flow on a ring, cut at
-    the ends of an arc'']{QICLean2026Blueprint}. The constants $C,c,\alpha>0$
-    do not depend on $N$. Since $P_0$ and $P_1$ project onto lines,
-    $U\varphi_N(A)=\theta\varphi_N(B)$ for a phase $\theta$. Given
-    $\varepsilon$ and $\ell$, choose $l\geq\ell$ with
-    $(2l+1)Ce^{-cl^\alpha}\leq\varepsilon$, take $N\geq2(1+4l+\ell)$ even and
-    so large that the assumptions on the gap and on the two ends apply, and take $a$ and $b$
-    opposite to each other.
+    The left sides agree after multiplication of the first by $R_g$, and
+    $R_gL_{ghk}\psi$ does not tend to zero because the correlations between the
+    two ends do. So $\omega$ is a cocycle. Its class is unique by
+    Lemma~\ref{lem:spt_factor_uniqueness}. For (2), the bound
+    (\ref{eq:spt_factor_system_path}) tends to zero along the arc sequence, so the
+    limits of the phases $c_n(g)$ along the ultrafilter relate the two limiting
+    factor systems by a coboundary.
 \end{proof}
 
 \begin{theorem}[The class is constant along a gapped symmetric path]
     \label{thm:spt_gapped_path_class}
     \lean{MPSTensor.cohomologousTo_of_gappedPath,
-        MPSTensor.SymmetricGappedInteractionPath.cohomologousTo}
+        MPSTensor.SymmetricGappedInteractionPath.cohomologousTo,
+        MPSTensor.IsEventuallyUniqueGroundLine,
+        MPSTensor.IsUniqueGroundLine.isEventuallyUniqueGroundLine}
     \leanok
-    \uses{def:normal,def:h2_cx,def:projective_rep}
+    \uses{def:normal,def:h2_cx,def:projective_rep,def:spt_common_space_gapped_path}
     Let $A$ and $B$ be normal tensors of positive bond dimension, symmetric
     under $u$ in the sense of (\ref{eq:spt_flow_covariance}) with virtual
     representations $\rho_A$, $\rho_B$ and characters $\chi_A$, $\chi_B$. Let
-    $h_\gamma$, $0\leq\gamma\leq1$, be a path of two-site interactions as in
-    Lemma~\ref{lem:spt_gapped_path_transform}, with a uniform gap on all
-    sufficiently long rings and with lowest eigenspaces at its ends spanned by
-    $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$. Then the factor systems of
+    $h_\gamma$, $0\leq\gamma\leq1$, be a continuous path of symmetric Hermitian
+    two-site interactions. Let $\delta>0$ and $N_0$ be such that for $N\geq N_0$
+    and all $\gamma$ every eigenvalue of $H_N(\gamma)$ other than the lowest one
+    lies at least $\delta$ above it. If for all sufficiently large $N$ the lowest
+    eigenspaces of $H_N(0)$ and $H_N(1)$ are spanned by the nonzero vectors
+    $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$, then the factor systems of
     $\rho_A$ and $\rho_B$ have the same class in $H^2(G,\C^\times)$. In
-    particular this holds for the differentiable symmetric gapped paths of
+    particular this holds for the symmetric gapped paths of
     Definition~\ref{def:spt_common_space_gapped_path}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:spt_gapped_path_transform,thm:spt_quasilocal_invariance}
-    Combine Lemma~\ref{lem:spt_gapped_path_transform} with
-    Theorem~\ref{thm:spt_quasilocal_invariance}.
+    \uses{thm:spt_ground_state_class,lem:spt_edge_operators,lem:spt_ball_clustering}
+    The operators of Lemma~\ref{lem:spt_edge_operators} at the ends of the arcs
+    of an arc sequence satisfy (\ref{eq:spt_edge_factor}) for the periodic states
+    of $A$ with $\omega=\omega_A$, and likewise for $B$. Apply
+    Theorem~\ref{thm:spt_ground_state_class}(2).
 \end{proof}
 
-The converse holds as well: the path of \cite[Section~II.F.2]{Schuch2011Phases}
-between two tensors with cohomologous virtual representations can be made
-differentiable.
-
-\begin{lemma}[Differentiable families of parent interactions]
-    \label{lem:spt_smooth_parent_interaction}
-    \lean{MPSTensor.contDiffOn_matrix,
-        MPSTensor.contDiffOn_evalWord_apply,
-        MPSTensor.contDiffOn_groundSpaceMapES,
-        MPSTensor.contDiffOn_toMatrix'_parentInteraction}
-    \leanok
-    \uses{def:parent_interaction,def:l_blk_injective}
-    Let the entries of the matrices $A^i_x$ be $n$ times continuously
-    differentiable functions of $x$, and let every word map
-    $X\mapsto\sum_{i_1,\dots,i_L}\tr(XA^{i_1}_x\cdots A^{i_L}_x)
-        \ket{i_1\cdots i_L}$ be injective. Then the parent interaction of
-    $A_x$ on $L$ sites is $n$ times continuously differentiable in $x$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The matrix entries of the word map $T_x$ are polynomials in the entries of
-    the tensor. The parent interaction is $\Id-P_x$, where
-    $P_x=T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$ projects onto the range of
-    $T_x$, and inversion is infinitely differentiable at invertible
-    operators~\cite[``Differentiability of injective range
-    projectors'']{QICLean2026Blueprint}.
-\end{proof}
-
-\begin{lemma}[Joining differentiable gapped paths]
-    \label{lem:spt_differentiable_concatenation}
-    \lean{MPSTensor.JoinedByDifferentiableGappedPath,
-        MPSTensor.JoinedByDifferentiableGappedPath.symm,
-        MPSTensor.JoinedByDifferentiableGappedPath.trans}
-    \leanok
-    \uses{def:spt_common_space_gapped_path}
-    For a fixed on-site representation, let $h_0\sim h_1$ mean that $h_0$ and
-    $h_1$ are joined by a continuously differentiable symmetric gapped path.
-    This relation is symmetric and transitive.
-\end{lemma}
-
-\begin{proof}\leanok
-    Reverse the parameter for the symmetry. For the transitivity, let $P$ and
-    $Q$ join $h_0$ to $h_1$ and $h_1$ to $h_2$, and let $\sigma$ be an
-    infinitely differentiable function with $\sigma=0$ on $(-\infty,0]$,
-    $\sigma=1$ on $[1,\infty)$ and values in $[0,1]$. The path
-    $P(\sigma(2\gamma))+Q(\sigma(2\gamma-1))-h_1$ is continuously
-    differentiable, and it is $P(\sigma(2\gamma))$ for $\gamma\leq1/2$ and
-    $Q(\sigma(2\gamma-1))$ for $\gamma\geq1/2$.
-\end{proof}
-
-\begin{lemma}[The interpolation is differentiable]
-    \label{lem:spt_differentiable_interpolation}
-    \lean{MPSTensor.contDiff_polarDeformation_apply,
-        MPSTensor.contDiffOn_parentInteraction_rotatePhysical_polarDeformation,
-        MPSTensor.contDiff_normalizedBondInterpolationVector_apply,
-        MPSTensor.contDiff_normalizedBondInteraction,
-        MPSTensor.contDiff_commonPhysicalNormalizedBondInteraction,
-        MPSTensor.joinedByDifferentiableGappedPath_of_unitary_common_factor}
-    \leanok
-    \uses{def:spt_common_space_gapped_path,def:spt_polar_gapped_interaction_path,def:spt_common_physical_injective_ground_path}
-    Let $A_0,A_1$ be injective tensors of positive bond dimension on which the
-    on-site symmetries act by conjugation with unitary projective
-    representations with the same factor system. In the common physical space
-    of Definition~\ref{def:spt_common_physical_injective_ground_path}, the
-    parent interactions of the two included tensors are joined by a
-    continuously differentiable symmetric gapped path.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:spt_smooth_parent_interaction,lem:spt_differentiable_concatenation,thm:spt_normalized_bond_interpolation}
-    The path of~\cite[Section~II.F.2]{Schuch2011Phases} has five pieces. The
-    two polar paths are parent interactions of tensors that are affine in the
-    parameter and injective, so Lemma~\ref{lem:spt_smooth_parent_interaction}
-    applies. The two comparisons of parent interactions are affine in the
-    parameter. The interpolation of the bonds is a polynomial in the entries of
-    the unit vector of Lemma~\ref{thm:spt_normalized_bond_interpolation} and
-    their conjugates; these are infinitely differentiable because
-    $D_0(1-\gamma)^2+D_1\gamma^2>0$. Join the five pieces by
-    Lemma~\ref{lem:spt_differentiable_concatenation}.
-\end{proof}
+The converse holds as well, by the path of
+\cite[Section~II.F.2]{Schuch2011Phases} between two tensors with cohomologous
+virtual representations.
 
 \begin{definition}[The same symmetric gapped phase]
     \label{def:spt_symmetric_gapped_phase}
@@ -516,12 +675,11 @@ differentiable.
     phase} if, in a common physical space
     (Definition~\ref{def:spt_common_physical_relation}), the blocked tensors
     are injective and their two-site parent interactions are joined by a
-    continuously differentiable symmetric gapped path
+    continuous symmetric gapped path
     (Definition~\ref{def:spt_common_space_gapped_path}). There is no
     condition on the lowest eigenspaces inside the path. This is the notion of
     \cite[Section~II.C]{Schuch2011Phases}, for tensors blocked to the standard
-    form of its Section~II.A, with a differentiable instead of a continuous
-    path~\cite{gap:spc11_gapped_path_differentiable}.
+    form of its Section~II.A.
 \end{definition}
 
 \begin{theorem}[Classification of symmetric gapped phases]
@@ -541,14 +699,14 @@ differentiable.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:spt_gapped_path_class,lem:spt_differentiable_interpolation,lem:spt_common_physical_relation,lem:spt_common_physical_blocking,thm:spt_exact_phase_forward,thm:spt_exact_phase_gauge_invariance,thm:spt_canonical_injective_ground_path}
+    \uses{thm:spt_gapped_path_class,thm:spt_common_physical_injective_path,lem:spt_common_physical_relation,lem:spt_common_physical_blocking,thm:spt_exact_phase_forward,thm:spt_exact_phase_gauge_invariance,thm:spt_canonical_injective_ground_path}
     By Lemma~\ref{lem:spt_common_physical_relation} the characters may be
     removed from the on-site representations. Suppose the classes agree. By
     Lemma~\ref{lem:spt_common_physical_blocking} the tensors may be replaced by
     blocked tensors, with the same virtual representations, which are injective
     for a suitable length. Then Lemma~\ref{thm:spt_exact_phase_forward} reduces the claim to unitary
     virtual representations with the same factor system, which is
-    Lemma~\ref{lem:spt_differentiable_interpolation}. Conversely, blocking and
+    Lemma~\ref{thm:spt_common_physical_injective_path}. Conversely, blocking and
     isometric inclusion preserve the virtual representations, up to a
     character. The lowest eigenspaces of the parent Hamiltonians on the
     rings of $N\geq2$ sites are spanned by the periodic states of the included
@@ -587,8 +745,5 @@ differentiable.
     Theorem~\ref{thm:spt_classification} assumes that they are spanned by
     injective matrix product states of bounded bond dimension;
     \cite{Schuch2011Phases} expects cohomology classes to label gapped phases
-    beyond matrix product states. On the other hand, the path in
-    Theorem~\ref{thm:spt_classification} is only continuous, whereas the
-    spectral flow is generated by the derivative of the
-    path~\cite{gap:spc11_gapped_path_differentiable}.
+    beyond matrix product states.
 \end{remark}

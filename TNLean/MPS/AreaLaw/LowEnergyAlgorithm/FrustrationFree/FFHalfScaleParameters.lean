@@ -10,6 +10,7 @@ public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import QICLean.Analysis.Parameter.PolynomialFilterCounts
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -78,16 +79,11 @@ theorem exists_ff_half_scale_scalar_parameters :
     Real.exists_dg_scalar_parameters 720 0 (by norm_num)
   refine ⟨2 * A₀ + 2, by linarith only [hA₀1], ?_⟩
   intro d g hd hg hg1 u ℓ D
-  have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith only [hdR]
-  have hd1 : (1 : ℝ) ≤ d := by linarith only [hdR]
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast (by omega : 1 ≤ d)
   have hlogd : 0 ≤ Real.log (d : ℝ) := Real.log_nonneg hd1
   have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
   have hu : u = 1 + Real.log (d : ℝ) + Real.log (1 / g) := rfl
   have hu1 : 1 ≤ u := by linarith only [hu, hlogd, hlogg]
-  have hu2g : 1 ≤ u ^ 2 / g := by
-    rw [le_div_iff₀ hg]
-    nlinarith only [hu1, hg, hg1]
   obtain ⟨hlower', hupper', hscale', -, -, htrade', -⟩ := hall d g hd hg hg1
   let ℓ' : ℕ := ⌈A₀ * u ^ 2 / g⌉₊
   let D' : ℕ := (d * ℓ' ^ 2) ^ (22 * ℓ')
@@ -95,8 +91,16 @@ theorem exists_ff_half_scale_scalar_parameters :
   refine ⟨ℓ', ?_⟩
   have hℓ'21 : 21 ≤ ℓ' := by
     exact_mod_cast (hA₀21.trans hscale' : (21 : ℝ) ≤ (ℓ' : ℝ))
-  have hℓLower : (2 * A₀ + 2) * u ^ 2 / g ≤ (ℓ : ℝ) := Nat.le_ceil _
-  have hℓlt : (ℓ : ℝ) < (2 * A₀ + 2) * u ^ 2 / g + 1 := Nat.ceil_lt_add_one (by positivity)
+  have hA1 : 1 ≤ 2 * A₀ + 2 := by linarith only [hA₀1]
+  obtain ⟨hℓLower, hℓUpper, hAℓ, -, -, hlogD⟩ :=
+    Real.polynomial_filter_count_bounds (2 * A₀ + 2) d g hA1 hd hg hg1
+  have hlogBond : Real.log (((d ^ 2 + 4) ^ (ℓ ^ 2 + 1) : ℕ) : ℝ) ≤
+      4 * ((2 * A₀ + 2) + 1) ^ 2 / g ^ 2 * u ^ 5 :=
+    log_bond_le (2 * A₀ + 2) hA1 d hd g hg hg1 ℓ (by exact_mod_cast hA1.trans hAℓ) hℓUpper
+  change (2 * A₀ + 2) * u ^ 2 / g ≤ (ℓ : ℝ) at hℓLower
+  change (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g at hℓUpper
+  change Real.log (D : ℝ) ≤
+    22 * ((2 * A₀ + 2) + 1) * (6 + 2 * Real.log ((2 * A₀ + 2) + 1)) / g * u ^ 3 at hlogD
   have hD : D = (d * ℓ ^ 2) ^ (22 * ℓ) := rfl
   have hD' : D' = (d * ℓ' ^ 2) ^ (22 * ℓ') := rfl
   change A₀ * u ^ 2 / g ≤ (ℓ' : ℝ) at hlower'
@@ -110,9 +114,6 @@ theorem exists_ff_half_scale_scalar_parameters :
       _ ≤ (ℓ : ℝ) := hℓLower
   have h2ℓ' : 2 * ℓ' ≤ ℓ := by exact_mod_cast h2ℓ'R
   have hℓ21 : 21 ≤ ℓ := by omega
-  have hℓUpper : (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g := by
-    rw [show ((2 * A₀ + 2) + 1) * u ^ 2 / g = (2 * A₀ + 2) * u ^ 2 / g + u ^ 2 / g by ring]
-    linarith only [hℓlt, hu2g]
   have hℓ3R : (ℓ : ℝ) ≤ 3 * (ℓ' : ℝ) := by
     calc (ℓ : ℝ) ≤ ((2 * A₀ + 2) + 1) * u ^ 2 / g := hℓUpper
       _ ≤ (3 * A₀) * u ^ 2 / g := by
@@ -151,81 +152,6 @@ theorem exists_ff_half_scale_scalar_parameters :
       _ ≤ (d * ℓ' ^ 2) ^ (22 * ℓ' * 36) :=
             Nat.pow_le_pow_right (by omega) (by omega)
       _ = D' ^ 36 := by rw [hD', pow_mul]
-  -- Logarithmic upper bound on `D`.
-  have hlogD : Real.log (D : ℝ) ≤
-      22 * ((2 * A₀ + 2) + 1) * (6 + 2 * Real.log ((2 * A₀ + 2) + 1)) / g * u ^ 3 := by
-    set C : ℝ := 2 * A₀ + 2
-    have hC1 : 1 ≤ C + 1 := by linarith only [hA₀1]
-    have hCpos : 0 < C + 1 := by linarith only [hC1]
-    have hℓpos : (0 : ℝ) < ℓ := by exact_mod_cast (show 0 < ℓ by omega)
-    have hlogu : Real.log u ≤ u - 1 := Real.log_le_sub_one_of_pos (by linarith only [hu1])
-    have hlogℓ : Real.log (ℓ : ℝ) ≤ Real.log (C + 1) + 2 * Real.log u + Real.log (1 / g) := by
-      calc Real.log (ℓ : ℝ) ≤ Real.log ((C + 1) * u ^ 2 / g) :=
-              Real.log_le_log hℓpos hℓUpper
-        _ = Real.log ((C + 1) * u ^ 2 * (1 / g)) := by rw [div_eq_mul_one_div]
-        _ = Real.log (C + 1) + 2 * Real.log u + Real.log (1 / g) := by
-              rw [Real.log_mul (by positivity) (by positivity),
-                Real.log_mul hCpos.ne' (by positivity), Real.log_pow]
-              ring
-    have hlogbase : Real.log ((d : ℝ) * (ℓ : ℝ) ^ 2) ≤ (6 + 2 * Real.log (C + 1)) * u := by
-      have hlogC0 : 0 ≤ Real.log (C + 1) := Real.log_nonneg hC1
-      rw [Real.log_mul hd0.ne' (by positivity), Real.log_pow]
-      push_cast
-      have hsum : Real.log (d : ℝ) + 2 * Real.log (ℓ : ℝ) ≤
-          2 * Real.log (C + 1) + 6 * u - 4 := by
-        have h1 : Real.log (d : ℝ) + 2 * Real.log (1 / g) ≤ 2 * u := by
-          linarith only [hu, hlogd, hlogg]
-        linarith only [hlogℓ, hlogu, h1]
-      nlinarith only [hsum, hlogC0, hu1]
-    have hlogD_eq : Real.log (D : ℝ) = (22 * (ℓ : ℝ)) * Real.log ((d : ℝ) * (ℓ : ℝ) ^ 2) := by
-      rw [hD]
-      push_cast
-      rw [Real.log_pow]
-      push_cast
-      ring
-    rw [hlogD_eq]
-    have hnonneg : 0 ≤ 6 + 2 * Real.log (C + 1) := by
-      have hlogC : 0 ≤ Real.log (C + 1) := Real.log_nonneg hC1
-      linarith only [hlogC]
-    calc (22 * (ℓ : ℝ)) * Real.log ((d : ℝ) * (ℓ : ℝ) ^ 2)
-        ≤ (22 * ((C + 1) * u ^ 2 / g)) * ((6 + 2 * Real.log (C + 1)) * u) :=
-            mul_le_mul (by linarith only [hℓUpper]) hlogbase
-              (Real.log_nonneg (by
-                have : (1 : ℝ) ≤ (ℓ : ℝ) ^ 2 := by
-                  have : (1 : ℝ) ≤ ℓ := by exact_mod_cast (show 1 ≤ ℓ by omega)
-                  nlinarith only [this]
-                nlinarith only [hd1, this]))
-              (by positivity)
-      _ = 22 * (C + 1) * (6 + 2 * Real.log (C + 1)) / g * u ^ 3 := by ring
-  -- Logarithmic upper bound on the operator Schmidt rank bound `(d² + 4)^{ℓ² + 1}`.
-  have hlogBond : Real.log (((d ^ 2 + 4) ^ (ℓ ^ 2 + 1) : ℕ) : ℝ) ≤
-      4 * ((2 * A₀ + 2) + 1) ^ 2 / g ^ 2 * u ^ 5 := by
-    have hlogBase : Real.log ((d : ℝ) ^ 2 + 4) ≤ 2 * u := by
-      have h4 : (d : ℝ) ^ 2 + 4 ≤ 2 * (d : ℝ) ^ 2 := by nlinarith only [hdR]
-      calc Real.log ((d : ℝ) ^ 2 + 4) ≤ Real.log (2 * (d : ℝ) ^ 2) :=
-              Real.log_le_log (by positivity) h4
-        _ = Real.log 2 + 2 * Real.log (d : ℝ) := by
-              rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
-              push_cast
-              ring
-        _ ≤ 2 * u := by
-              linarith only [hu, Real.log_two_lt_d9, hlogg]
-    have hℓ1R : (1 : ℝ) ≤ ℓ := by exact_mod_cast (show 1 ≤ ℓ by omega)
-    set X : ℝ := ((2 * A₀ + 2) + 1) * u ^ 2 / g
-    have hsq : (ℓ : ℝ) ^ 2 + 1 ≤ 2 * X ^ 2 := by nlinarith only [hℓ1R, hℓUpper]
-    have hcast : (((d ^ 2 + 4) ^ (ℓ ^ 2 + 1) : ℕ) : ℝ) = ((d : ℝ) ^ 2 + 4) ^ (ℓ ^ 2 + 1) := by
-      push_cast
-      ring
-    rw [hcast, Real.log_pow]
-    have hlog0 : 0 ≤ Real.log ((d : ℝ) ^ 2 + 4) := Real.log_nonneg (by nlinarith only [hdR])
-    calc ((ℓ ^ 2 + 1 : ℕ) : ℝ) * Real.log ((d : ℝ) ^ 2 + 4)
-        ≤ (2 * X ^ 2) * (2 * u) := by
-          push_cast
-          exact mul_le_mul hsq hlogBase hlog0 (by positivity)
-      _ = 4 * ((2 * A₀ + 2) + 1) ^ 2 / g ^ 2 * u ^ 5 := by
-          dsimp only [X]
-          field_simp
-          ring
   -- Single-base Chebyshev budget `D⁶ · Δ' ≤ 10⁻⁵` from `htrade'` at `1440 ℓ' = 2 · 720 ℓ'`.
   have hbudget : (D : ℝ) ^ 6 * Δ' ≤ 1 / 100000 := by
     have hℓ'pos : (0 : ℝ) < ℓ' := by exact_mod_cast (show 0 < ℓ' by omega)

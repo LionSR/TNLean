@@ -435,10 +435,10 @@ canonical form.
     \label{thm:cyclic_sector_decomp_after_blocking_isometry}
     \lean{MPSTensor.exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry}
     \leanok
-    \uses{def:blocked_tensor,def:transfer_map,def:left_canonical_tensor,def:irreducible_tensor}
-    Let $A$ be a left-canonical irreducible tensor, and suppose the adjoint
-    transfer map $\E_{A^\dagger}$ has a positive-definite fixed point, is
-    irreducible as a positive map, and has peripheral spectrum
+    \uses{def:blocked_tensor,def:transfer_map,def:left_canonical_tensor}
+    Let $A$ be a left-canonical tensor of positive bond dimension, and suppose
+    the adjoint transfer map $\E_{A^\dagger}$ is irreducible as a positive map
+    and has peripheral spectrum
     \begin{align}
         \sigma_\partial(\E_{A^\dagger})
          & =
@@ -552,7 +552,7 @@ refines them into primitive irreducible blocks.
     (\ref{eq:canonical_primitive_block_decomp}).
 \end{proof}
 
-\begin{lemma}[Unconditional common primitive block decompositions]%
+\begin{lemma}[Common primitive block decompositions]%
     \label{thm:unconditional_common_primitive_irreducible_blocks}
     \lean{MPSTensor.unconditional_commonPrimitiveIrreducibleBlocks}
     \leanok

@@ -28,6 +28,12 @@ polynomial of degree at most `k`. The derived forms are consequences of this pro
 | `exists_common_physical_aeval_periodic_family_fin_bond_one` | `exists_common_physical_aeval_mpo_family_fin_bond_one` with `TwoWindowCore.IsPolynomialFamily.exists_traceChainOperator` |
 | `exists_common_physical_chebyshev_viable_family_fin` | `exists_common_physical_aeval_mpo_family_fin` with `TwoWindowCore.IsPolynomialFamily.chebyshev_viable` |
 
+## The improving family at independent scales
+
+| Removed | Replacement |
+|---------|-------------|
+| `exists_independent_long_middle_actual_dg_word_family` | `exists_independent_long_middle_actual_dg_filter_family`, whose conclusion contains it |
+
 ## Soft truncation of one interval
 
 `SoftWindowComparison` states the comparison of the two low-energy windows, and
