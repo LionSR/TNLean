@@ -152,7 +152,7 @@ theorem fnwTransferMap_sub_fnwLimitMap_pow (A : MPTensor α (Fin D)) (ρ : Mat)
 omit [DecidableEq α] in
 /-- A primitive MPS tensor supplies the trace nonvanishing, left-canonical
 normalization, and stationarity hypotheses for the FNW remainder identity. -/
-theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwTransferMap_sub_fnwLimitMap_pow [NeZero D]
+theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwTransferMap_sub_fnwLimitMap_pow
     {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ)
     {n : ℕ} (hn : 1 ≤ n) :
     (fnwTransferMap A - fnwLimitMap ρ) ^ n =

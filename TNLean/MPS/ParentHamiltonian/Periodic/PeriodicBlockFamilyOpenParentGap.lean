@@ -400,7 +400,7 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma commutation (ii).
 This is an auxiliary criterion with explicit
 algebraic, kernel, and aligned-gap assumptions. -/
 theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution
-    [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
+    {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
     (A : MPSTensor d D) (B : ∀ j, MPTensor (Fin L → Fin d) (Fin (dim j)))
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)

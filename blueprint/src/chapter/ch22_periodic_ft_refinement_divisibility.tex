@@ -1226,65 +1226,6 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $S$ into $S^p$.
 \end{proof}
 
-\begin{lemma}[Invertible squares of $(d-1,1)$-compressed irreducible subspaces]
-    \label{lem:periodic_single_block_subspace_product_expansion}
-    \lean{Matrix.exists_isUnit_mem_sq_of_compressed_pred_one}
-    \leanok
-    Let $d\ge 3$ and let $S_0\subseteq M_d(\C)$ be an irreducible
-    $(d-1,1)$-compressed complex matrix subspace, meaning there exist
-    subspaces $V,W\subseteq\C^d$ with $\dim V=d-1$, $\dim W=1$, and
-    $MV\subseteq W$ for all $M\in S_0$. Then $S_0^2$ contains an invertible
-    matrix.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances}
-    In a basis adapted to the compression, every element of $S_0$ has a
-    vanishing upper-left block, so a product of two elements has a rank-one
-    upper-left block, and these rank-one matrices span as much as
-    irreducibility allows. This gives the invertible element and the dimension
-    bound.
-
-    Write $d=m+1$ with $m\ge 2$. Irreducibility forces $V\cap W=\{0\}$
-    (otherwise $W\subseteq V$ makes $V$ a proper nonzero $S_0$-invariant
-    subspace), so choosing a basis of $V$ followed by a nonzero vector in $W$
-    conjugates $S_0$ by an invertible matrix to a standardized irreducible
-    subspace of matrices with vanishing upper-left $m\times m$ block:
-    \begin{align}
-        M = \begin{pmatrix} 0 & u(M) \\ v(M)^T & c(M) \end{pmatrix},
-        \qquad u(M),v(M)\in\C^m,\; c(M)\in\C. \notag
-    \end{align}
-    Irreducibility implies $u(S_0)=v(S_0)=\C^m$: if $u(S_0)\neq\C^m$ then
-    $\{x\in\C^{m+1}:(x_0,\ldots,x_{m-1})\in u(S_0)\}$ is a proper nonzero
-    invariant subspace, while if $v(S_0)\neq\C^m$ then a nonzero linear
-    functional vanishing on $v(S_0)$ produces a nonzero vector annihilated by
-    every element of $S_0$.
-
-    To exhibit an invertible matrix in $S_0^2$, pick $A_i,B_i\in S_0$ with
-    $u(A_i)=e_i$ and $v(B_i)=e_i$, set $\alpha_i=c(A_i)$, $\beta_i=c(B_i)$,
-    $H_0=\sum_i A_i B_i\in S_0^2$, and form the unit-determinant shear matrices
-    $L=\begin{pmatrix}I_m & 0 \\ -\alpha^T & 1\end{pmatrix}$ and
-    $R=\begin{pmatrix}I_m & -\beta \\ 0 & 1\end{pmatrix}$. Direct block
-    multiplication gives
-    \begin{align}
-        L(XY)R
-        = \operatorname{diag}(0,\ldots,0,v(X)^T u(Y))
-        + \begin{pmatrix} u(X) \\ p(X) \end{pmatrix}
-        \begin{pmatrix} v(Y)^T & q(Y) \end{pmatrix}, \notag
-    \end{align}
-    where $p(X)=c(X)-\alpha^T u(X)$ and $q(Y)=c(Y)-v(Y)^T\beta$. Assuming
-    towards a contradiction that every element of $S_0^2$ is singular,
-    $p(A_k)=q(B_k)=0$ implies $L H_0 R=\operatorname{diag}(1,\ldots,1,0)$. For
-    arbitrary $X,Y\in S_0$, writing $e_0=v(X)^T u(Y)$, $e=e_0+p(X)q(Y)$, and
-    $s=v(Y)^T u(X)$, the matrix $L(tH_0+XY)R$ equals
-    $\operatorname{diag}(t,\ldots,t,e_0)+\begin{pmatrix}u(X)\\p(X)\end{pmatrix}\begin{pmatrix}v(Y)^T&q(Y)\end{pmatrix}$,
-    which has trivial kernel whenever $t\neq 0$ and $te+se_0\neq 0$. Choosing
-    $t\in\{1,2\}$ forces $e=0$ for all $X,Y\in S_0$. Evaluating at
-    $(B_0,A_0)$, $(B_0,A_1)$, and $(B_1,A_1)$ using $m\ge 2$ yields
-    $1+p(B_0)q(A_0)=0$, $p(B_0)q(A_1)=0$, and $1+p(B_1)q(A_1)=0$, a
-    contradiction.
-\end{proof}
-
 \begin{lemma}[Refinement from a unital channel root]
     \label{lem:periodic_refinement_unital_root}
     \lean{MPSTensor.isPRefinable_of_unital_channel_root}

@@ -315,8 +315,7 @@ theorem uncleTwoWallTransfer_factorization_bound
     (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef) (htrA : Matrix.trace ρA = 1)
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef) (htrB : Matrix.trace ρB = 1)
     (hFA : Kraus.adjointMap A ρA = ρA) (hFB : Kraus.adjointMap B ρB = ρB)
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C z : ℝ, 0 < C ∧ 0 < z ∧ z < 1 ∧ ∀ N : ℕ, 0 < N →
       ‖LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
           (uncleTwoWallTransfer A B R L (2 * N) (N + 1) (2 * N - 1) (N + 1) 0) -
@@ -324,6 +323,7 @@ theorem uncleTwoWallTransfer_factorization_bound
         C * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N := by
   classical
   have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
+  have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   obtain ⟨cA, rA, hcA, hrA, hrA1, hdecA⟩ :=
     uncleTransfer_pow_sub_projection_bound A hIA hUA ρA htrA hFA
   obtain ⟨cB, rB, hcB, hrB, hrB1, hdecB⟩ :=
@@ -424,15 +424,17 @@ theorem uncleTwoWallTrialSource_normalized_norm_sq_tendsto
     (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef) (htrA : Matrix.trace ρA = 1)
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef) (htrB : Matrix.trace ρB = 1)
     (hFA : Kraus.adjointMap A ρA = ρA) (hFB : Kraus.adjointMap B ρB = ρB)
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     Tendsto (fun N : ℕ ↦
       ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
         (uncleTwoWallTrialSource A B R L N)‖ ^ 2 / ((N + 1 : ℕ) : ℝ) ^ 2) atTop
       (𝓝 ((uncleWallNormSlope A B R ρA * uncleWallNormSlope B A L ρB).re)) := by
   classical
+  have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
+  have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
+  have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   obtain ⟨C, z, _, hz, hz1, hbound⟩ := uncleTwoWallTransfer_factorization_bound
-    A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB hBA
+    A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB
   let m := fun N : ℕ ↦ ((N + 1 : ℕ) : ℝ)
   let s := fun N : ℕ ↦
     ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm

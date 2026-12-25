@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.HalfChain.HalfChainSpectrum
 public import TNLean.MPS.CanonicalForm.Definitions
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Channel.Schwarz.Closure
+import QICLean.Channel.Schwarz.RussoDye
 import TNLean.MPS.CanonicalForm.TranslationInvariant
 import QICLean.Kraus.Transfer
 import QICLean.Channel.Irreducible.AdjointFamily
@@ -210,9 +211,6 @@ theorem isNormalTensor_of_pgvwc07_canonical_c2
     (hfix : ∑ i, (A i)ᴴ * (Matrix.diagonal fun a => (lam a : ℂ)) * A i =
       Matrix.diagonal fun a => (lam a : ℂ))
     (hscalar : ∀ X, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1)
-    (hRadius : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM A)) = 1)
     (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ = 1 → μ = 1) :
     IsNormalTensor A := by
   have hD : D ≠ 0 := by
@@ -228,7 +226,7 @@ theorem isNormalTensor_of_pgvwc07_canonical_c2
       (Matrix.diagonal fun a => (lam a : ℂ)) = Matrix.diagonal fun a => (lam a : ℂ) := by
     simpa only [Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose] using hfix
   exact ⟨isIrreducibleFamily_of_unital_of_dualFixedPoint A hU hΛ hΛfix hscalar,
-    hRadius,
+    (Kraus.isPositiveMap_mapLM A).spectralRadius_eq_one_of_map_one_eq_one hOne,
     isPrimitive_of_unique_norm_one (Kraus.mapLM A) 1 hOne one_ne_zero hC2⟩
 
 /-- Half-chain interpretation of the diagonal dual fixed point from the
@@ -244,16 +242,13 @@ theorem tendsto_halfChainEigenvalues_of_pgvwc07_canonical_c2
     (hfix : ∑ i, (A i)ᴴ * (Matrix.diagonal fun a => (lam a : ℂ)) * A i =
       Matrix.diagonal fun a => (lam a : ℂ))
     (hscalar : ∀ X, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1)
-    (hRadius : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM A)) = 1)
     (hC2 : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → ‖μ‖ = 1 → μ = 1)
     (k : ℕ) :
     Tendsto (fun L => halfChainEigenvalues A L k) atTop
       (𝓝 ((posSemidef_halfChainSpectrumLimit lam
         (fun a => (hlam a).le)).isHermitian.paddedEigenvalues k)) :=
   tendsto_halfChainEigenvalues_unital A
-    (isNormalTensor_of_pgvwc07_canonical_c2 A lam hlam htr hU hfix hscalar hRadius hC2)
+    (isNormalTensor_of_pgvwc07_canonical_c2 A lam hlam htr hU hfix hscalar hC2)
     lam (fun a => (hlam a).le) htr hU hfix k
 
 end MPSTensor

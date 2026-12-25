@@ -61,7 +61,7 @@ noncomputable def pairConfigurationReindex (β : ι → Type*) [∀ k, Fintype (
 
 /-- The boundary map \(X\mapsto(\operatorname{tr}(XA_xB_y))_{x,y}\) of two adjacent sites.
 Source: PGVWC07, Theorem 9, lines 1201–1205. -/
-noncomputable def rectangularPairBoundary {I K : Type*} [Fintype I] [Fintype K]
+noncomputable def rectangularPairBoundary {I K : Type*}
     (A : I → Matrix a b ℂ) (B : K → Matrix b c ℂ) :
     Matrix c a ℂ →ₗ[ℂ] EuclideanSpace ℂ (I × K) :=
   (WithLp.linearEquiv 2 ℂ ((I × K) → ℂ)).symm.toLinearMap.comp

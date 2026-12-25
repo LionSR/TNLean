@@ -57,7 +57,7 @@ Proposition 9.5:
 * `C₂ = amplificationConstant q R J Δ C₀ 100` and
   `N₂ = max (amplificationThreshold q R J Δ C₀ 100) (Exponents.collarRadiusThreshold C₂
   1)` with `C₀ = max C₁ 1` (Proposition 10.2);
-* `C₃ = twoFamilyDecompositionConstant (2R + 11) 24 n_* c₁` at the lower scale
+* `C₃ = twoFamilyDecompositionConstant (2R + 11) 24 n_*` at the lower scale
   `n_* = uniformAreaLawScale N₁ N₂ C₂` and the birth-separation constant
   `c₁ = Geometry.birthTemplateSeparationConstant = 1/112` (Proposition 11.2);
 and the constant is `uniformAreaLawConstantOf q C₂ C₃ = c_D log q + c_M c_D / 2` with
@@ -71,7 +71,7 @@ noncomputable def uniformAreaLawConstantAt (q R : ℕ) (J Δ Cbox : ℝ) : ℝ :
   let N₂ := max (amplificationThreshold q R J Δ C₀ 100)
     (Exponents.collarRadiusThreshold C₂ 1)
   uniformAreaLawConstantOf q C₂ (twoFamilyDecompositionConstant (2 * (R : ℝ) + 11) 24
-    (uniformAreaLawScale N₁ N₂ C₂) Geometry.birthTemplateSeparationConstant)
+    (uniformAreaLawScale N₁ N₂ C₂))
 
 /-- **The area law at any upper bound for the safe-box constant.** Fix `q ≥ 1`, `R`, `J ≥ 0`
 and `Δ > 0`, and let `B` be at least the safe-box constant
@@ -108,8 +108,7 @@ theorem uniformAreaLaw_explicit_of_le (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (h
       hq hΔ (by linarith) le_rfl hB₀ hbox)
     (amplificationBoundAt_explicit (J := J) (C₀ := max (sublinearCollarConstant q J Δ B) 1)
       q R hΔ (lt_max_of_lt_right one_pos) 100)
-    (isTwoFamilyDecompositionConstant_twoFamilyDecompositionConstant _ _ _
-      Geometry.isBirthSeparationConstant_birthTemplateSeparationConstant)
+    (isTwoFamilyDecompositionConstant_twoFamilyDecompositionConstant _ _ _)
     ⟨H, hH, hHJ, E₀, hΩ, hgap, hspan⟩
 
 /-- The constant of Theorem 1.1 as a closed-form function of `q, R, J, Δ` alone:
