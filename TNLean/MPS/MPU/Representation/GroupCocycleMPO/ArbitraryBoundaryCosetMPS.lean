@@ -648,7 +648,7 @@ theorem mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor {ω : G × G × G �
   rw [mpo_boundaryTensor_one e hn, halfSiteEmbedding_mulVec_printedCosetMPSTensor]
 
 /-- **Action of `O_g` on the printed state**: `O_g |ψ_x^{printed}⟩ = |ψ_{g • x}⟩` for every
-three-cocycle `ω`, compatible `L`, and `N > 0`. -/
+`ω`, compatible `L`, and `N > 0`. -/
 theorem mpo_boundaryTensor_mulVec_printedCosetMPSTensor {ω : G × G × G → ℂˣ}
     {L : G × G → representation G X ℂˣ}
     (hL : groupCohomology.d₂₃ (representation G X ℂˣ) L = constCochain (G := G) (X := X) ω)

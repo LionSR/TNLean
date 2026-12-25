@@ -512,7 +512,7 @@ private theorem straddling_cell_subset_endpoints [NeZero N] {L R r : ℕ} (hLR :
   · exact .inr (hend _ (by omega))
 
 /-- Conjugation by a circuit of depth at most `T` enlarges the radius of a ball by `T * r`. -/
-theorem IsBoundedRangeGeometry.mul_mul_conjTranspose_mem_supportedOperators [NeZero N]
+theorem IsBoundedRangeGeometry.mul_mul_conjTranspose_mem_supportedOperators
     {Γ : Geometry (Fin N)} [Finite Γ.Cell] {r T m n : ℕ} (hΓ : IsBoundedRangeGeometry Γ r)
     (c : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)) (hcT : c.depth ≤ T) (hmn : m + T * r ≤ n)
     {x : Fin N} {A : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
@@ -561,7 +561,7 @@ private theorem truncZ_conj_mem_supportedOperators (I D : Finset (Fin N))
   exact (supportedOperators _ D).mul_mem ((supportedOperators _ D).mul_mem hID hA) hID
 
 /-- The unitaries supported on `D` that commute with the combined symmetry operators. -/
-private def symmetricOps [NeZero N] (D : Finset (Fin N)) :
+private def symmetricOps (D : Finset (Fin N)) :
     Submonoid (Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) where
   carrier := {K | K ∈ unitaryGroup (Fin N → Fin 2) ℂ ∧
     K ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) D ∧
