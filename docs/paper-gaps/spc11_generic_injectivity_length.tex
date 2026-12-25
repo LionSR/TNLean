@@ -33,6 +33,14 @@ $5\lfloor\log_2D\rfloor+2$ sites.\footnote{Results:
     \leanid{MPSTensor.exists_mvPolynomial_isNBlkInjective_log}.}
 This is the length $O(\log D)$ of~\cite{Schuch2011Phases} for every $d\geq2$.
 
+P\'erez-Garc\'ia, Verstraete, Wolf and Cirac~\cite{PerezGarcia2007Matrix} state that the parent
+Hamiltonians have a range of about $2\log D/\log d$.\footnote{Source traceability:
+    \path{Papers/quant-ph_0608197/MPSarchive.tex}, lines 331--337.} For generic tensors the
+ground state on a ring is unique for every range above $\max(1,2\lceil\log_2D\rceil)$ if $d\geq4$
+and above $5\lfloor\log_2D\rfloor+2$ if $d\geq2$.\footnote{Results:
+    \leanid{MPSTensor.exists_mvPolynomial_parentHamiltonian_unique_gs_clog},
+    \leanid{MPSTensor.exists_mvPolynomial_parentHamiltonian_unique_gs_log}.}
+
 \section{What is missing}
 The length $2\log_dD$ of~\cite{Schuch2010PEPS} is not proved. There are $d^N$ words of length
 $N$, so no block with $N<2\log_dD$ is injective. If $D=d^k$, the tensor

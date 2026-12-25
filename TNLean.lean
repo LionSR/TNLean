@@ -905,6 +905,7 @@ public import TNLean.MPS.Examples.Wielandt.CyclicSpanning
 public import TNLean.MPS.Examples.Wielandt.GenericInjectivityLength
 public import TNLean.MPS.Examples.Wielandt.GenericInjectivityTwoLetters
 public import TNLean.MPS.Examples.Wielandt.GenericNormal
+public import TNLean.MPS.Examples.Wielandt.GenericParentHamiltonian
 public import TNLean.MPS.Examples.Wielandt.PauliWielandt
 public import TNLean.MPS.Examples.Z2Z2
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
