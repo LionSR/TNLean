@@ -116,17 +116,3 @@ The original gate operators, private operations, and physical output are fixed t
     \end{align}
     Applying Lemma~\ref{thm:peps_uniform_approximate_operator_network} to these expanded lists gives (\ref{eq:peps_uniform_msg_compression_bound}).
 \end{proof}
-
-\begin{lemma}[Uniform compression of exact original message expansions]
-    \label{thm:peps_uniform_exact_original_message_compression}
-    \lean{QuantumCircuit.Party.GateMapConstruction.exists_uniform_exact_message_sampled_network}
-    \leanok
-    \uses{def:peps_original_gate_construction,def:peps_message_gate_lists,def:peps_message_gate_approximation,def:peps_message_gate_resources}
-    Under the setup and bounds (\ref{eq:peps_uniform_msg_poly_inputs}) of Lemma~\ref{thm:peps_uniform_original_message_compression}, if there exist fixed $r,m,C_K,C_C,C_M,u,v,z$ such that every original gate admits an exact ($\delta=0$) local expansion with resource bounds $(r,m,C_KL^u,C_ML^z,C_CL^v)$, then for every $p>0$ there exist $r_p$, $C_p\ge0$, and an integer $\alpha_p>0$ such that every construction of size $L\ge2$ admits an operator tensor network $\sigma_L$ satisfying (\ref{eq:peps_uniform_msg_compression_bound}) (\cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}).
-    % Source: 04-compression.tex, lines 132--175.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_uniform_original_message_compression,thm:peps_message_gate_bounds_mono}
-    An exact expansion ($\delta=0$) satisfies $\delta\le L^{-q}$ for every integer $q$ by Lemma~\ref{thm:peps_message_gate_bounds_mono}, so Lemma~\ref{thm:peps_uniform_original_message_compression} applies directly.
-\end{proof}
