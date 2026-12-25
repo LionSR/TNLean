@@ -4,10 +4,8 @@
 The grouping into supersites in
 \cite[lines 609--639]{Hastings2006Solving} gives pair-operator bounds
 proportional to the projection radius, rather than to the total number
-of physical sites. This yields the quadratic logarithmic range in one
-dimension. The construction below retains the physical periodic boundary
-and includes arbitrary physical chain lengths. The hierarchy uses the
-corrected deficiency and the additional closing window of
+of physical sites, hence a quadratic logarithmic range in one
+dimension, on a periodic chain of any length
 \cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
 
 \begin{definition}[Regular periodic grouping]
@@ -226,8 +224,7 @@ corrected deficiency and the additional closing window of
     $\|\phi-\psi\|\le2(3^{h+1}-1)e^{-r/8}$.
     Every finite orthonormal family in its final retained space has at
     most $2\dim\ker(H-E_0)$ members. The residual hypothesis is equation
-    (low); the third hypothesis is the preceding Gaussian-localization
-    estimate, rather than an estimate comparing $H_i$ directly with $M_i$.
+    (low).
     More generally, the same conclusions hold at any integer $\ell\ge1$
     with $r=\eta\ell$ satisfying the explicit length inequality for its
     own hierarchy depth.
@@ -323,8 +320,6 @@ corrected deficiency and the additional closing window of
     Every finite orthonormal family retained by the final projection
     has at most $2\operatorname{tr}P_0$ members. Moreover,
     $\ell<\lceil R\rceil+A_M/\eta+1$.
-    No localization estimate, pair-norm estimate, length inequality,
-    or gap of an approximating Hamiltonian is an additional premise.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_periodic_physical_metric,thm:hastings_periodic_physical_log_squared,thm:hastings_periodic_chosen_radius}
@@ -366,8 +361,7 @@ corrected deficiency and the additional closing window of
         \|\phi-\Omega\|\le2(3^{h+1}-1)e^{-r/8}.
     \end{align*}
     It belongs to every descendant retained space, and the final
-    retained space has dimension at most two. The local residual
-    condition is derived from the original gap.
+    retained space has dimension at most two.
 \end{lemma}
 \begin{proof}\leanok
     Start with the localization constants $c_1,\eta_{\rm loc},C$ and
@@ -384,11 +378,6 @@ corrected deficiency and the additional closing window of
     physical-gap count bounds the retained dimension by two.
 \end{proof}
 
-The filters and pair assignment depend on the interactions and the chosen
-parameters. The spectral-window centres use the specified ground vector.
-The result is a representation theorem for that vector; it does not give
-an algorithm to obtain these centres without ground-state data. The
-general degenerate-ground-space construction remains separate
-\cite{gap:hastings05_two_dim_ground_basis}. The corrected deficiency
-recurrence and periodic closing window are retained
-\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchical_energy}.
+The window centres are expectations in the specified ground vector, so this represents that
+vector rather than computes it; for degenerate ground spaces
+see~\cite{gap:hastings05_two_dim_ground_basis}.

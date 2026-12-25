@@ -40,14 +40,7 @@ Only copies partially intersected by the region need be estimated.
         \Psi(a,b,c) & =\eta_i(a,b)\nu(c),
                     & \sum_c|\nu(c)|^2    & =1.
     \end{align}
-    Taking the partial trace therefore gives
-    \begin{align}
-        \label{eq:chain_copy_region_partial_trace}
-        \rho_{R_i}(a,a')
-         & =\sum_{b,c}\eta_i(a,b)\overline{\eta_i(a',b)}|\nu(c)|^2 \\
-         & =\sum_b\eta_i(a,b)\overline{\eta_i(a',b)},
-    \end{align}
-    that is, as the loop of $\nu$ with its conjugate has value one,
+    The loop of $\nu$ with its conjugate has value one, so
     \begin{tnmath}
         \[ \rho_{R_i} = \tn[up=a, down=a']{ | & \ulcorner & \urcorner & \ulcorner & \urcorner \\ \eta_i & & | & \nu & | \\ \bar\eta_i & & | & \bar\nu & | \\ | & \llcorner & \lrcorner & \llcorner & \lrcorner }
             = \tn[up=a, down=a']{ | & \ulcorner & \urcorner \\ \eta_i & & | \\ \bar\eta_i & & | \\ | & \llcorner & \lrcorner }. \]
@@ -83,7 +76,6 @@ Only copies partially intersected by the region need be estimated.
         \label{eq:chain_copy_interval_entropy}
         S_{\eta^{\otimes K}}(I)\le2B.
     \end{align}
-    No positivity assumption on $L$ or the local dimension is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_copy_regions_entropy_sum}

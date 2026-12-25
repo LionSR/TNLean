@@ -4,13 +4,10 @@
 % Hastings, arXiv:0705.2024v4, law16.tex: statement of Lemma 1 at lines 246--267,
 % proof in the appendix at lines 763--910, note added on positivity at lines 912--1003.
 
-Lemma~1 of \cite{Hastings2007AreaLaw} approximates the ground-state projector
-$P_0$ of a gapped finite-range chain by a product $O_BO_LO_R$ of contractions
-supported on the $2l$ sites around a cut $j$, the left sites $X_{1,j}$, and
-the right sites $X_{j+1,N}$. Following the appendix of
-\cite{Hastings2007AreaLaw} and the three-way Hamiltonian splitting of
+With the three-way splitting of
 Section~\ref{sec:hastings_three_way_splitting}, let $H=H^\dagger$ have ground
-energy $E_0$ and spectral gap $\Delta E>0$, with operator norm $\|\cdot\|$.
+energy $E_0$, spectral gap $\Delta E>0$ and ground-state projector $P_0$, with operator
+norm $\|\cdot\|$.
 Under the index shift $\{1,\dots,N\}\mapsto\{0,\dots,L-1\}$ ($N=L$) of
 Section~\ref{sec:hastings_three_way_splitting}, $X_{1,j}=\{0,\dots,j-1\}$ and
 $X_{j+1,N}=\{j,\dots,L-1\}$. For the Lieb--Robinson parameters $(v,\xi_C)$ of
@@ -19,10 +16,9 @@ $X_{j+1,N}=\{j,\dots,L-1\}$. For the Lieb--Robinson parameters $(v,\xi_C)$ of
     \xi & =\max(2v/\Delta E,\xi_C)
     \label{eq:hastings_lemma1_xi}
 \end{align}
-and $\xi'=6\xi$. At the length used in the appendix argument, the bound
-obtained directly has a polynomial factor in $l$. The strict inequality
-$\xi'>6\xi$ absorbs this factor. Enlarging the admissible Lieb--Robinson
-length gives the rate $\xi'=6\xi$ in Theorem~\ref{lem:hastings_lemma1}.
+and $\xi'=6\xi$. The argument of the appendix gives an error with a polynomial factor in
+$l$, which a rate $\xi'>6\xi$ absorbs; enlarging the Lieb--Robinson
+length gives $\xi'=6\xi$ in Theorem~\ref{lem:hastings_lemma1}.
 
 Henceforth $H_L,H_B,H_R$ denote the centered parts
 $H_\bullet-\langle\Psi_0,H_\bullet\Psi_0\rangle$ of
@@ -110,8 +106,6 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     $80c_RJ/\Delta E$ and $80$, and hence at least their average
     $40(1+c_RJ/\Delta E)=2\tilde\xi$.
 \end{proof}
-
-\subsection*{Gaussian-filtered operators}
 
 \subsection*{The localized parts and the cut-offs}
 
@@ -417,31 +411,13 @@ $X_{j-l+1,j+l}$.
     $\mathcal O(\Delta E^{-2}J^2\sqrt q\,e^{-l/(6\xi)})$
     \cite[lines 903--907]{Hastings2007AreaLaw}, a polynomial in $l$ times
     $e^{-l/(6\xi)}$, since the localization of the boundary average carries
-    the factor $\sqrt q$, proportional to $\sqrt l$. Every rate $\xi'>6\xi$
-    absorbs the polynomial, but the rate $\xi'=6\xi$ of
-    \cite[lines 124--144]{Hastings2007AreaLaw} does not follow; both the
-    doubled $q$ and the condition $\xi'>6\xi$ are recorded in
-    \cite{gap:hastings07_gaussian_average_exponent}. This is a quantitatively
-    weaker version of Theorem~\ref{lem:hastings_lemma1}, also without the
-    positivity of $O_B$; the note
-    added to \cite{Hastings2007AreaLaw} (lines 912--913) records that the
-    construction need not give a Hermitian positive $O_B$, while its other
-    properties hold.
-
-    Here the length is $\xi=8\max(2v_0/\Delta E,1)$, with $v_0$ the
-    velocity in the chain localization estimate. The commutator bound behind
-    that estimate is linear in the size of the support, as in the source. The
-    quadratic factor of the localization enters with supports of at most $6R$
-    sites for the parts and of $O(R+l)$ sites for the boundary operator, where
-    the faster decay of that term absorbs the resulting polynomial in $l$; it
-    changes the constant, not the length or the rate.
-    The numerical finite-support estimate of
-    Lemma~\ref{thm:hastings_chain_lieb_robinson} shows that the physical
-    pair $(8v_0,8)$ is admissible. The constant $C_1$
-    depends only on $R$, $J$, $\Delta E$ and $\xi'$: it is the same for every
-    length of the chain, every local dimension and every gapped ground state.
-    No polynomial bound on $C_1$ in $\xi$ alone is asserted here, unlike
-    Theorem~\ref{lem:hastings_lemma1}.
+    the factor $\sqrt q$, proportional to $\sqrt l$. This is why $\xi'>6\xi$ stands in
+    place of the $\xi'=6\xi$ of
+    \cite[lines 124--144]{Hastings2007AreaLaw}
+    \cite{gap:hastings07_gaussian_average_exponent}. The $O_B$ constructed here need not be
+    positive, as the note added to \cite{Hastings2007AreaLaw} (lines 912--913) observes.
+    By Lemma~\ref{thm:hastings_chain_lieb_robinson} the physical
+    pair $(8v_0,8)$ is admissible.
     Replacing $O_B$ by $O_B^\dagger O_B$ gives the positive version at the rate
     $e^{-l/(2\xi')}$, as in Lemma~\ref{thm:hastings_positive_factorization}.
 \end{lemma}
@@ -512,14 +488,12 @@ $X_{j-l+1,j+l}$.
     and the rate $e^{-l/(2\kappa\hat\xi)}$, as in
     Lemma~\ref{thm:hastings_positive_factorization}
     and~\cite{gap:hastings07_lemma1_positivity_rate}.
-    So the constant of the factorization at the rate $\xi'=\kappa\hat\xi$ is
-    bounded by a polynomial in $\hat\xi$, as Theorem~\ref{lem:hastings_lemma1}
-    requires~\cite[lines 258--262]{Hastings2007AreaLaw}. For the source's
+    The polynomial bound on the constant is the one
+    of~\cite[lines 258--262]{Hastings2007AreaLaw}. For the source's
     nearest-neighbour terms ($R=1$) the constant $K$ depends only on
-    $\kappa$. The rate $\xi'=6\hat\xi$ is not reached at $\hat\xi$ itself.
-    The physical pair giving $\hat\xi$ is identified in
-    Lemma~\ref{thm:hastings_source_lengths}; the fixed-length restriction is
-    recorded in~\cite{gap:hastings07_gaussian_average_exponent}.
+    $\kappa$. The rate $\xi'=6\hat\xi$ is not reached at $\hat\xi$
+    itself~\cite{gap:hastings07_gaussian_average_exponent};
+    Lemma~\ref{thm:hastings_source_lengths} gives the physical pair of $\hat\xi$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_projector_factorization_scaled,thm:hastings_projector_factorization,thm:hastings_positive_factorization_rate,thm:hastings_factorization_mono}
@@ -673,9 +647,8 @@ rate $e^{-l/(2\xi')}$ by Lemma~\ref{thm:hastings_positive_repair}
         \le Ks^3e^{-l/\xi'}.
         \label{eq:hastings_positive_source_factorization}
     \end{align}
-    The positive semidefinite factors have the same source rate at this
-    choice of length. The correction at a fixed length is recorded in
-    \cite{gap:hastings07_lemma1_positivity_rate}.
+    At a fixed length the rate of the positive factors is
+    halved~\cite{gap:hastings07_lemma1_positivity_rate}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_lemma1_endpoint,thm:hastings_factorization_mono}
@@ -688,5 +661,4 @@ rate $e^{-l/(2\xi')}$ by Lemma~\ref{thm:hastings_positive_repair}
         K\zeta^3e^{-l/(12\zeta)}\le Ks^3e^{-l/(6s)}.
         \label{eq:hastings_positive_source_comparison}
     \end{align}
-    Increase the error bound without changing any of the operators.
 \end{proof}

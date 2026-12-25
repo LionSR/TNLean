@@ -1,18 +1,16 @@
 \chapter{Finite-site swaps, information reset, and product ground states}
 \label{ch:finite_site_reset}
 
-The arguments in this chapter hold on arbitrary finite tensor products.
-They will be used for both chains and two-dimensional lattices. Let
+On any finite tensor product, the information reset
+\cite{OpenAI2026PolynomialPEPS} is a two-sided Gaussian filter
+(Theorem~\ref{thm:peps_reset_regional_filter_explicit}), and a gapped ground vector of a
+sum of Hamiltonians on two factors is a product vector
+(Theorem~\ref{thm:area_law_product_ground_state}, \cite[Lemma~2.2]{OpenAI2026AreaLaw}).
+Both are used for chains and for two-dimensional lattices. Let
 $\Lambda$ be a finite set of sites of local dimension $q$, with
 $\mathcal H_\Lambda=(\C^q)^{\otimes\Lambda}$. A sheet is one copy of
 this tensor product. Write $\mathcal X_D=[q]^D$ for configurations on a
 region $D$ and $F_R$ for the swap of the two sheets on $R$.
-The chapter proves the two-sided Gaussian filter of the information reset
-(Theorem~\ref{thm:peps_reset_regional_filter_explicit}), following
-\cite{OpenAI2026PolynomialPEPS}, and shows that a gapped ground vector of a
-sum of Hamiltonians on two factors is a product vector
-(Theorem~\ref{thm:area_law_product_ground_state}), which is Lemma~2.2 of
-\cite{OpenAI2026AreaLaw}.
 
 \begin{tntensors}
     \tndeclare{\Omega}{block, gray}
@@ -156,21 +154,19 @@ sum of Hamiltonians on two factors is a product vector
     supported on $R$, the replica-term exchange identity of
     \cite{OpenAI2026PolynomialPEPS} (\texttt{02-information.tex}, lines 416--424)
     is
-    \begin{align}
-        F_R(A\otimes B)=(B\otimes A)F_R.
-        \label{eq:peps_sheet_swap_supported_exchange}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            F_R(A\otimes B) = \tn[up={R,R}, down={R,R}]{ \times & \\ A & B } = \tn[up={R,R}, down={R,R}]{ B & A \\ \times & } = (B\otimes A)F_R.
+            \label{eq:peps_sheet_swap_supported_exchange}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:peps_frame_split_forms,lem:lattice_sheet_split_swap}
-    By Lemma~\ref{lem:peps_frame_split_forms}, $A=A_R\otimes I_{R^c}$ and
-    $B=B_R\otimes I_{R^c}$, while $F_R$ swaps the two copies of $\mathcal H_R$
-    and acts as $I$ on $\mathcal H_{R^c}^{\otimes 2}$. On the two copies of
-    $\mathcal H_R$ this is~(\ref{eq:peps_sheet_swap_supported_exchange}):
-    \begin{tnmath}
-        \[ \tn{ \times & \\ A_R & B_R } = \tn{ B_R & A_R \\ \times & } \]
-    \end{tnmath}
+    By Lemma~\ref{lem:peps_frame_split_forms}, $A$, $B$ and $F_R$ act as the identity on
+    the two copies of $\mathcal H_{R^c}$, and on those of $\mathcal H_R$ the operators
+    slide through the swap.
 \end{proof}
 
 \begin{lemma}[Cancellation of a noncrossing doubled interaction]
@@ -216,8 +212,7 @@ sum of Hamiltonians on two factors is a product vector
         \label{eq:peps_swap_interaction_restriction}
     \end{align}
     This is the support reduction used in the boundary perturbation argument
-    of \cite{OpenAI2026PolynomialPEPS}. Neither Hermiticity nor a positive
-    local dimension is required.
+    of \cite{OpenAI2026PolynomialPEPS}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -446,9 +441,7 @@ sum of Hamiltonians on two factors is a product vector
         H_A-aI & \ge\Delta(I-|u\rangle\langle u|),       &
         H_B-bI & \ge\Delta(I-|v\rangle\langle v|).\notag
     \end{align}
-    The phase is included in the chosen factors, so the product equality
-    is exact. Both factors retain the same lower gap bound $\Delta$.
-    These factor gap inequalities are the spectral step in the reduction
+    The factor gap inequalities are the spectral step in the reduction
     to connected domains in \cite[Part~I]{TNLean2026OneDimensional}.
 \end{theorem}
 
@@ -480,6 +473,5 @@ sum of Hamiltonians on two factors is a product vector
     Positivity is preserved under rectangular compression, so the last
     operator is positive semidefinite. Compressing instead along
     $B_u\eta=u\otimes\eta$ gives the second factor inequality.
-    No factor is lost in $\Delta$, since both inclusions are isometries.
 \end{proof}
 

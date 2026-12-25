@@ -73,14 +73,8 @@
     the lower bound. Subtracting three gives the stated estimate.
 \end{proof}
 
-The loss bound in this lemma is explicit. A constant-accuracy viable
-space does not alone satisfy it: in particular, a recorded loss of
-$3/200$ is insufficient. The energy-estimation step of
+A viable space of constant accuracy, for example with loss $3/200$, does not satisfy this
+loss bound. The energy-estimation step of
 \cite[Figure~\texttt{fig:algo1}, lines 1631--1632, and lines
-    1793--1807]{Arad2016RigorousRG} uses a separate untrimmed powered image of the child product as
-its energy candidate, and compresses the generated soft regional
-Hamiltonian on that space. Its smaller operator norm and the accuracy
-of that same construction require a separate argument. The present
-lemma proves a conditional estimate for the original regional
-Hamiltonian; it does not complete the recursive energy invariant,
-the generation procedure, or its running-time estimate.
+    1793--1807]{Arad2016RigorousRG} therefore compresses a soft regional Hamiltonian of
+smaller norm to an untrimmed powered image of the child product.
