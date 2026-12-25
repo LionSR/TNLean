@@ -47,3 +47,33 @@ its spectral data.
 | Removed | Replacement |
 |---------|-------------|
 | `exists_single_region_original_soft_truncation_residual` | `exists_single_region_soft_truncation_residuals`, which gives the residual on the original and on the soft window |
+
+## Soft improving families
+
+`HasSoftApproximants` states the approximants of the soft Hamiltonians by one tensor family, and
+`HasUniformSoftFamily` the resulting improving family.
+
+| Removed | Replacement |
+|---------|-------------|
+| `exists_uniform_physical_soft_filter_family` | `exists_uniform_physical_soft_improving_family`, whose conclusion contains it |
+| `exists_five_region_low_energy_targets_of_residual_budget` | `exists_five_region_low_energy_targets_of_residual_budget_at_error` at `delta = 1 / 200` |
+
+## The balanced interval tree
+
+`FixedChildFailureLE` and `CanonicalNodeFailureLE` state the hypothesis on a parent and its two
+children, and the bounds hold for one global target per interval. The canonical sampled tree is an
+interval operation with independent coordinates, so the general statements apply to it.
+
+| Removed | Replacement |
+|---------|-------------|
+| `root_failure_subset_iUnion_guardedIntervalFailure` | `exists_guardedIntervalFailure_of_root_failure`, the same statement for one choice |
+| `pi_guardedIntervalFailure_union_le`, `intervalSamplingMeasure_guarded_failure_union_le` | `pi_iUnion_balancedIntervalMergeList_le`, for arbitrary listed events |
+| `pi_balancedIntervalSpace_root_failure_le`, `intervalSamplingMeasure_root_failure_le` | `pi_balancedIntervalSpace_joint_failure_le`, whose event contains root failure |
+| `balancedIntervalMergeCoordinate` | `LongIntervalIndex.coordinate` |
+| `ALVV.measurableSet_guardedIntervalFailure_independentIntervalTree_of_targets` | `measurableSet_guardedIntervalFailure_independentIntervalTree`, now for one target per interval |
+| `ALVV.measure_guarded_independentIntervalTree_update_le_of_targets` | `measure_guarded_independentIntervalTree_update_le`, now for an arbitrary property |
+| `measurable_projectionMatrix_canonicalIntervalSamplingTree`, `dependsOn_canonicalIntervalSamplingTree` | `measurable_projectionMatrix_and_dependsOn_independentIntervalTree` for `canonicalIntervalSamplingParent` |
+| `canonicalIntervalSamplingTree_update_of_length_lt`, `canonicalIntervalSamplingTree_update_parent` | `independentIntervalTree_update_of_length_lt`, `independentIntervalTree_update_parent` |
+| `measurableSet_isViable_canonicalIntervalSamplingTree`, `measurableSet_guardedIntervalFailure_canonicalSamplingTree` | `measurableSet_isViable_independentIntervalTree`, `measurableSet_guardedIntervalFailure_independentIntervalTree` |
+| `rankUnitaryHaar_guarded_canonicalIntervalSamplingTree_update_le` | `measure_guarded_independentIntervalTree_update_le` for `canonicalIntervalSamplingParent` |
+| `ALVV.finrank_balancedIntervalSpace_canonicalWordTrimOperation_le`, `ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le`, `ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le` | the statements with suffix `_of_bound`, at `B = D ^ 2` |

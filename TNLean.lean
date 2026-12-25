@@ -214,7 +214,6 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCa
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.UniformPhysicalSoftImprovingFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailure
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailureProbability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalIntervalSamplingTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
@@ -985,6 +984,8 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
+public import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
@@ -994,9 +995,7 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurject
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
