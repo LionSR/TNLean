@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 
 /-!
@@ -68,16 +69,6 @@ theorem blockKron_one_eq_submatrix {α β : Type*} (U : Matrix α β ℂ) :
   ext i j
   simp
 
-/-- Inclusion after one-site blocking is the original physical inclusion. -/
-theorem rotatePhysical_submatrix_funUnique_block_one {d m D : ℕ}
-    (E : Matrix (Fin m) (Fin d) ℂ) (A : MPSTensor d D) :
-    rotatePhysical (E.submatrix id (Equiv.funUnique (Fin 1) (Fin d))) (Kraus.block A 1) =
-      rotatePhysical E A := by
-  funext i
-  simp only [rotatePhysical, Matrix.submatrix_apply, id]
-  exact Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin d)) _ _ fun j ↦ by
-    simp [Kraus.block_apply, List.ofFn_succ, Kraus.evalWord_cons]
-
 /-- **The virtual action on a blocked and included tensor.** Suppose the symmetry acts on the tensor
 `A` as conjugation by `X`, and `E` intertwines `c` times the `k`-fold tensor power of the on-site
 action with the action `U` on a larger space. Then the symmetry acts on the blocked tensor included
@@ -103,6 +94,23 @@ theorem twistedTensor_rotatePhysical_block {d m D k : ℕ} {A : MPSTensor d D}
     (blockKronAction k ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp V)) g j) = _
   simp only [hBlocked, rotatePhysical, Matrix.mul_sum, Matrix.sum_mul,
     Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum, Matrix.smul_apply, smul_eq_mul, mul_smul]
+
+/-- **The virtual action on a blocked tensor in a relabelled basis.** The symmetry acts on the
+blocked tensor by conjugation with the same matrix as on the tensor itself. -/
+theorem twistedTensor_reindexPhysical_block {d a D k : ℕ} {A : MPSTensor d D}
+    (e : (Fin k → Fin d) ≃ Fin a) {V : G →* Matrix.unitaryGroup (Fin d) ℂ} {g : G}
+    {X : GL (Fin D) ℂ}
+    (hX : ∀ i, twistedTensor A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp V) g i =
+      (X : Matrix (Fin D) (Fin D) ℂ) * A i * ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
+    (i : Fin a) :
+    twistedTensor (Kraus.reindexPhysical e.symm (Kraus.block A k)) ((Matrix.unitaryGroup (Fin a)
+        ℂ).subtype.comp (unitaryRepReindex e (blockUnitaryPhysicalAction V k))) g i =
+      (X : Matrix (Fin D) (Fin D) ℂ) * Kraus.reindexPhysical e.symm (Kraus.block A k) i *
+        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) :=
+  (e.symm.sum_comp fun j ↦ (Matrix.piKronecker fun _ : Fin k ↦ (V g : Matrix (Fin d) (Fin d) ℂ))
+    (e.symm i) j • Kraus.block A k j).trans
+    (twistedTensor_block_eq_gauge (U := (Matrix.unitaryGroup (Fin d) ℂ).subtype.comp V) hX k
+      (e.symm i))
 
 namespace RelatedInCommonPhysicalSpace
 
@@ -166,6 +174,52 @@ theorem physicalCharacterUntwist_iff (χ₀ χ₁ : G →* ℂ) (hχ₀ : ∀ g,
     exact ((h.of_smul_left _ (hinv χ₀ hχ₀) fun _ ↦ rfl).flip.of_smul_left _
       (hinv χ₁ hχ₁) fun _ ↦ rfl).flip
 
+/-- **Relabelled blocks.** The definition with the basis of the blocked physical spaces relabelled:
+the tensors blocked in `k` sites have physical indices `ι₀` and `ι₁`, on which the blocked on-site
+representations are `V₀` and `V₁`. -/
+theorem of_equiv {k m : ℕ} (hk : 0 < k) {ι₀ ι₁ : Type} [Fintype ι₀] [DecidableEq ι₀]
+    [Fintype ι₁] [DecidableEq ι₁] (f₀ : (Fin k → Fin d₀) ≃ ι₀) (f₁ : (Fin k → Fin d₁) ≃ ι₁)
+    {V₀ : G → Matrix ι₀ ι₀ ℂ} {V₁ : G → Matrix ι₁ ι₁ ℂ}
+    (hV₀ : ∀ g, (V₀ g).submatrix f₀ f₀ =
+      Matrix.piKronecker fun _ : Fin k ↦ (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ))
+    (hV₁ : ∀ g, (V₁ g).submatrix f₁ f₁ =
+      Matrix.piKronecker fun _ : Fin k ↦ (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ))
+    (U : G →* Matrix.unitaryGroup (Fin m) ℂ) {χ₀ χ₁ : G →* ℂ} (hχ₀ : ∀ g, ‖χ₀ g‖ = 1)
+    (hχ₁ : ∀ g, ‖χ₁ g‖ = 1) (E₀ : Matrix (Fin m) ι₀ ℂ) (E₁ : Matrix (Fin m) ι₁ ℂ)
+    (hE₀ : E₀ᴴ * E₀ = 1) (hE₁ : E₁ᴴ * E₁ = 1) (hE : E₀ᴴ * E₁ = 0)
+    (hCov₀ : ∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₀ = E₀ * (χ₀ g • V₀ g))
+    (hCov₁ : ∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₁ = E₁ * (χ₁ g • V₁ g))
+    (h : R U (rotatePhysical E₀ (Kraus.reindexPhysical f₀.symm (Kraus.block A₀ k)))
+      (rotatePhysical E₁ (Kraus.reindexPhysical f₁.symm (Kraus.block A₁ k)))) :
+    RelatedInCommonPhysicalSpace R A₀ A₁ U₀ U₁ := by
+  have hGram {α β P Q : Type} [Fintype α] [Fintype β] (E : Matrix (Fin m) α ℂ)
+      (F : Matrix (Fin m) β ℂ) (r : P → α) (c : Q → β) :
+      (E.submatrix id r)ᴴ * F.submatrix id c = (Eᴴ * F).submatrix r c := by
+    rw [Matrix.conjTranspose_submatrix]
+    exact (Matrix.submatrix_mul Eᴴ F r id c Function.bijective_id).symm
+  have hCov {d : ℕ} {ι : Type} [Fintype ι] (f : (Fin k → Fin d) ≃ ι) (E : Matrix (Fin m) ι ℂ)
+      {V : Matrix ι ι ℂ} {W : Matrix (Fin d) (Fin d) ℂ} {M : Matrix (Fin m) (Fin m) ℂ} {c : ℂ}
+      (hV : V.submatrix f f = Matrix.piKronecker fun _ : Fin k ↦ W) (hE : M * E = E * (c • V)) :
+      M * E.submatrix id f =
+        E.submatrix id f * (c • Matrix.piKronecker fun _ : Fin k ↦ W) := by
+    rw [← hV]
+    refine (Matrix.submatrix_mul_equiv M E id (Equiv.refl _) f).trans ?_
+    rw [hE]
+    exact (Matrix.submatrix_mul_equiv E (c • V) id f f).symm
+  have hrot {d D : ℕ} {ι : Type} [Fintype ι] (f : (Fin k → Fin d) ≃ ι) (E : Matrix (Fin m) ι ℂ)
+      (A : MPSTensor d D) : rotatePhysical (E.submatrix id f) (Kraus.block A k) =
+        rotatePhysical E (Kraus.reindexPhysical f.symm (Kraus.block A k)) := by
+    funext i
+    simp only [rotatePhysical, Matrix.submatrix_apply, id]
+    exact Fintype.sum_equiv f _ _ fun j ↦ by simp [Kraus.reindexPhysical]
+  refine ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀.submatrix id f₀, E₁.submatrix id f₁, ?_, ?_, ?_,
+    fun g ↦ hCov f₀ E₀ (hV₀ g) (hCov₀ g), fun g ↦ hCov f₁ E₁ (hV₁ g) (hCov₁ g), ?_⟩
+  · rw [hGram, hE₀, Matrix.submatrix_one_equiv]
+  · rw [hGram, hE₁, Matrix.submatrix_one_equiv]
+  · rw [hGram, hE]
+    rfl
+  · rwa [hrot, hrot]
+
 /-- **The case of a single site.** If the two on-site representations are included as orthogonal
 subrepresentations of `U`, and `R` holds between the included tensors, then the tensors are related
 by `R` in a common physical space, with blocking length one and trivial characters. -/
@@ -177,36 +231,54 @@ theorem of_oneSite {m : ℕ} (U : G →* Matrix.unitaryGroup (Fin m) ℂ)
     (hCov₁ : ∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₁ =
       E₁ * (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ))
     (h : R U (rotatePhysical E₀ A₀) (rotatePhysical E₁ A₁)) :
+    RelatedInCommonPhysicalSpace R A₀ A₁ U₀ U₁ :=
+  have hblock {d D : ℕ} (A : MPSTensor d D) :
+      Kraus.reindexPhysical (Equiv.funUnique (Fin 1) (Fin d)).symm (Kraus.block A 1) = A := by
+    funext i
+    simp [Kraus.reindexPhysical, Kraus.block_apply, List.ofFn_succ, Kraus.evalWord_cons]
+  of_equiv one_pos (Equiv.funUnique (Fin 1) (Fin d₀)) (Equiv.funUnique (Fin 1) (Fin d₁))
+    (fun g ↦ (blockKron_one_eq_submatrix _).symm) (fun g ↦ (blockKron_one_eq_submatrix _).symm)
+    U (χ₀ := 1) (χ₁ := 1) (by simp) (by simp) E₀ E₁ hE₀ hE₁ hE (by simpa using hCov₀)
+    (by simpa using hCov₁) (by rwa [hblock, hblock])
+
+/-- **Blocking first.** If the tensors blocked in `k` sites, with the `k`-fold tensor powers of the
+two on-site representations, in bases of the blocked physical spaces labelled by `Fin a₀` and
+`Fin a₁`, are related in a common physical space, so are the tensors themselves. -/
+theorem of_block {k a₀ a₁ : ℕ} (hk : 0 < k) (e₀ : (Fin k → Fin d₀) ≃ Fin a₀)
+    (e₁ : (Fin k → Fin d₁) ≃ Fin a₁)
+    (h : RelatedInCommonPhysicalSpace R (Kraus.reindexPhysical e₀.symm (Kraus.block A₀ k))
+      (Kraus.reindexPhysical e₁.symm (Kraus.block A₁ k))
+      (unitaryRepReindex e₀ (blockUnitaryPhysicalAction U₀ k))
+      (unitaryRepReindex e₁ (blockUnitaryPhysicalAction U₁ k))) :
     RelatedInCommonPhysicalSpace R A₀ A₁ U₀ U₁ := by
-  have hGram {a b : ℕ} {P Q : Type} (E : Matrix (Fin m) (Fin a) ℂ)
-      (F : Matrix (Fin m) (Fin b) ℂ) (r : P → Fin a) (c : Q → Fin b) :
-      (E.submatrix id r)ᴴ * F.submatrix id c = (Eᴴ * F).submatrix r c := by
-    rw [Matrix.conjTranspose_submatrix]
-    exact (Matrix.submatrix_mul Eᴴ F r id c Function.bijective_id).symm
-  have hCov {a : ℕ} (E : Matrix (Fin m) (Fin a) ℂ) (V : G →* Matrix.unitaryGroup (Fin a) ℂ)
-      (hV : ∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E = E * (V g : Matrix (Fin a) (Fin a) ℂ))
-      (g : G) : (U g : Matrix (Fin m) (Fin m) ℂ) *
-          E.submatrix id (Equiv.funUnique (Fin 1) (Fin a)) =
-        E.submatrix id (Equiv.funUnique (Fin 1) (Fin a)) * ((1 : G →* ℂ) g •
-          Matrix.piKronecker fun _ : Fin 1 ↦ (V g : Matrix (Fin a) (Fin a) ℂ)) := by
-    rw [MonoidHom.one_apply, one_smul, blockKron_one_eq_submatrix]
-    have hL := Matrix.submatrix_mul_equiv (U g : Matrix (Fin m) (Fin m) ℂ) E
-      id (Equiv.refl _) (Equiv.funUnique (Fin 1) (Fin a))
-    have hR := Matrix.submatrix_mul_equiv E (V g : Matrix (Fin a) (Fin a) ℂ)
-      id (Equiv.funUnique (Fin 1) (Fin a)) (Equiv.funUnique (Fin 1) (Fin a))
-    simpa only [Equiv.coe_refl, Matrix.submatrix_id_id] using
-      hL.trans ((congrArg (fun M ↦ M.submatrix id (Equiv.funUnique (Fin 1) (Fin a)))
-        (hV g)).trans hR.symm)
-  refine ⟨1, zero_lt_one, m, U, 1, 1, by simp, by simp,
-    E₀.submatrix id (Equiv.funUnique (Fin 1) (Fin d₀)),
-    E₁.submatrix id (Equiv.funUnique (Fin 1) (Fin d₁)), ?_, ?_, ?_, hCov E₀ U₀ hCov₀,
-    hCov E₁ U₁ hCov₁, ?_⟩
-  · rw [hGram, hE₀, Matrix.submatrix_one_equiv]
-  · rw [hGram, hE₁, Matrix.submatrix_one_equiv]
-  · rw [hGram, hE]
-    rfl
-  · rwa [rotatePhysical_submatrix_funUnique_block_one,
-      rotatePhysical_submatrix_funUnique_block_one]
+  obtain ⟨n, hn, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁, hE₀, hE₁, hE, hCov₀, hCov₁, h⟩ := h
+  -- words of `k * n` letters as words of `n` labels of blocks
+  let f {d a : ℕ} (e : (Fin k → Fin d) ≃ Fin a) : (Fin (k * n) → Fin d) ≃ (Fin n → Fin a) :=
+    (nestedBlockEquiv (Fin d) rfl).trans (Equiv.arrowCongr (Equiv.refl _) e)
+  have hf {d a : ℕ} (e : (Fin k → Fin d) ≃ Fin a) (W : Matrix (Fin d) (Fin d) ℂ) :
+      (Matrix.piKronecker fun _ : Fin n ↦
+          Matrix.reindex e e (Matrix.piKronecker fun _ : Fin k ↦ W)).submatrix (f e) (f e) =
+        Matrix.piKronecker fun _ : Fin (k * n) ↦ W := by
+    ext σ τ
+    simp only [Matrix.submatrix_apply, Matrix.piKronecker_apply, f, Equiv.trans_apply,
+      Equiv.arrowCongr_apply, Equiv.refl_symm, Equiv.coe_refl, Function.comp_apply, id,
+      Matrix.reindex_apply, Equiv.symm_apply_apply]
+    rw [← Fintype.prod_prod_type']
+    exact Fintype.prod_equiv (finProdFinEquiv.trans (finCongr (Nat.mul_comm n k))) _ _
+      fun _ ↦ rfl
+  have hblock {d a D : ℕ} (e : (Fin k → Fin d) ≃ Fin a) (A : MPSTensor d D) :
+      Kraus.reindexPhysical (f e).symm (Kraus.block A (k * n)) =
+        Kraus.block (Kraus.reindexPhysical e.symm (Kraus.block A k)) n := by
+    rw [← reindexPhysical_nestedBlockEquiv_block_block A (rfl : k * n = k * n)]
+    funext σ
+    change Kraus.evalWord (Kraus.block A k)
+        (List.ofFn (nestedBlockEquiv (Fin d) rfl ((f e).symm σ))) =
+      Kraus.evalWord (Kraus.reindexPhysical e.symm (Kraus.block A k)) (List.ofFn σ)
+    rw [Kraus.evalWord_reindexPhysical, List.map_ofFn]
+    exact congrArg (fun τ ↦ Kraus.evalWord (Kraus.block A k) (List.ofFn τ))
+      ((nestedBlockEquiv (Fin d) rfl).apply_symm_apply _)
+  exact of_equiv (Nat.mul_pos hk hn) (f e₀) (f e₁) (fun g ↦ hf e₀ (U₀ g))
+    (fun g ↦ hf e₁ (U₁ g)) U hχ₀ hχ₁ E₀ E₁ hE₀ hE₁ hE hCov₀ hCov₁ (by rwa [hblock, hblock])
 
 end RelatedInCommonPhysicalSpace
 
