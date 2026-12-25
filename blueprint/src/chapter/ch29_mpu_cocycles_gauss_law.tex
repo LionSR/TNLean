@@ -1,8 +1,7 @@
 \section{Source decompositions and Gauss operators}
 
-In pictures a source factor is a triangle, the first cut $M_1=X_1Y_1$ in blue and
-the second cut $M_2=X_2Y_2$ in orange; the thick leg is the intermediate index of
-the factorization, $r$ blue and $l$ orange:
+The two source factorizations $M_1=X_1Y_1$ and $M_2=X_2Y_2$, with thick legs for
+their intermediate indices $r$ (blue) and $l$ (orange), are
 \begin{tntensors}
     \tntype{outputright}{up, right, down}[tri-right]
     \tntype{outputleft}{up, left, down}[tri-left]
@@ -20,6 +19,8 @@ the factorization, $r$ blue and $l$ orange:
     \tndeclare{Y_2^\dagger}{outputright, orange, down[orange, heavy]}
     \tndeclare{K_1}{gate, green, up[blue, heavy], down[blue, heavy]}
     \tndeclare{K_2}{gate, green, up[orange, heavy], down[orange, heavy]}
+    \tndeclare{A}{mpo, gray}
+    \tndeclare{A^\dagger}{mpo, gray}
     \tndefine{\gateu}{u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
     \tndefine{\gateut}{\widetilde u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
 \end{tntensors}
@@ -38,25 +39,18 @@ the factorization, $r$ blue and $l$ orange:
     For an arbitrary tensor $A$ of physical dimension $d$ and bond
     dimension $D$, and an arbitrary $D\times D$ matrix $\rho$, put
     $M=M_1(A)$ and $W=I_d\otimes\rho$. Then
-    \begin{align}
+    \begin{align*}
         M_1(s(A,\rho)) & =MM^\dagger W^{\mathsf T}M.
-        \label{eq:mpug_raw_first_cut_contraction}
-    \end{align}
-    No positivity, canonical-form, or simplicity hypothesis is needed.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpu_source_matrix_one,def:mpu_source_weight,def:mpug_adjoint_simple_contraction}
-    In the first-cut coordinates, multiplication and the physical
-    Kronecker delta in $W^{\mathsf T}$ give
-    \begin{align}
-        (MM^\dagger W^{\mathsf T}M)_{(i,b),(a,j)}
-         & =\sum_{p,q=0}^{d-1}\sum_{x,r,t=0}^{D-1}
-        A^{i,p}_{xb}\,\overline{A^{q,p}_{xr}}\,
-        A^{q,j}_{at}\,\rho_{tr}                    \\
-         & =s(A,\rho)^{i,j}_{ab}.
-    \end{align}
-    The transpose preserves the boundary entry $\rho_{tr}$ in the
-    defining contraction.
+    The three rows of
+    \begin{tnmath}
+        \[ s(A,\rho) = \tn{ ( & A & \\ & A^\dagger & \rho^{\mathsf T}) \\ & A & } \]
+    \end{tnmath}
+    are $M$, $M^\dagger$ and $M$ in the first cut, and the bond on the right is
+    $W^{\mathsf T}$.
 \end{proof}
 
 \begin{lemma}[The first cut of the adjoint-simple contraction]
@@ -70,10 +64,9 @@ the factorization, $r$ blue and $l$ orange:
     same $\rho$. Construct $s$ from $\mathcal U,\rho$ as in
     Definition~\ref{def:mpug_adjoint_simple_contraction}. With the first
     cut convention $(M_1(A))_{(i,b),(a,j)}=A^{i,j}_{ab}$,
-    \begin{align}
+    \begin{align*}
         M_1(s) & =X_1(Y_1Y_1^\dagger)Y_1.
-        \label{eq:mpug_first_cut_adjoint_contraction}
-    \end{align}
+    \end{align*}
     In the source-factor expansion of
     \cite[lines~1326--1374]{FrancoRubio2025MPUGauging}, this factorization
     requires no simplicity assumption.
@@ -101,19 +94,18 @@ the factorization, $r$ blue and $l$ orange:
     source factors from $\mathcal U$ and its recorded fixed matrix
     $\rho$. If $d_r$ is the first source-cut rank, then, as in the scalar
     Gram identity of \cite[lines~1375--1397]{FrancoRubio2025MPUGauging},
-    there is a scalar $\delta\in\C$ such that $Y_1Y_1^\dagger=\delta I_{d_r}$:
+    there is a scalar $\delta\in\C$ such that
     \begin{tnmath}
-        \[ \tn{ ( & Y_1 \\ & Y_1^\dagger } = \delta\, \tn{ | : physical[blue, heavy] }. \]
+        \[ Y_1Y_1^\dagger = \tn{ ( & Y_1 \\ & Y_1^\dagger } = \delta\, \tn{ | : physical[blue, heavy] }. \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_adjoint_simple_scalar,thm:mpug_first_cut_adjoint_contraction,thm:mpu_source_factor_normalizations,thm:mpu_source_factor_right_inverses,thm:mpu_source_factorizations}
-    By Lemma~\ref{thm:mpug_adjoint_simple_scalar}, $s=\delta\mathcal U$.
-    Applying the first cut and
-    Lemma~\ref{thm:mpug_first_cut_adjoint_contraction} gives
+    By Lemmas~\ref{thm:mpug_adjoint_simple_scalar}
+    and~\ref{thm:mpug_first_cut_adjoint_contraction},
     \begin{tnmath}
-        \[ \tn{ & X_1 \\ ( & Y_1 \\ & Y_1^\dagger \\ & Y_1 } = \delta\, \tn{ X_1 \\ Y_1 }. \]
+        \[ \tn{ & X_1 \\ ( & Y_1 \\ & Y_1^\dagger \\ & Y_1 } = s = \delta\, \mathcal U = \delta\, \tn{ X_1 \\ Y_1 }. \]
     \end{tnmath}
     Multiplying on the left by $X_1^\dagger(I_d\otimes\rho)$ and on the
     right by $Z_1$ cancels the two outer factors via
@@ -131,16 +123,12 @@ the factorization, $r$ blue and $l$ orange:
     \cite[line~1398]{FrancoRubio2025MPUGauging}, which does not require
     simplicity of $\mathcal U^\dagger$, its chosen first source factor
     satisfies
-    \begin{align}
-        \operatorname{tr}(Y_1Y_1^\dagger) & =d.
-    \end{align}
+    $\operatorname{tr}(Y_1Y_1^\dagger)=d$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_source_y_physical_contractions}
-    Cyclic invariance gives
-    $\operatorname{tr}(Y_1Y_1^\dagger)=\operatorname{tr}(Y_1^\dagger Y_1)$.
-    Grouping the latter sum by its physical index gives
+    The trace is cyclic; group it by the physical index:
     \begin{tnmath}
         \[ \operatorname{tr}(Y_1^\dagger Y_1)
             = \sum_{p=0}^{d-1} \tn{ ( & Y_1^\dagger : up=p \\ & Y_1 : down=p } = \sum_{p=0}^{d-1}1=d \]
@@ -191,29 +179,23 @@ the factorization, $r$ blue and $l$ orange:
     $\mathcal U^\dagger$ and this same $\rho$. Then, in the reflected
     factorization for $Y_2(I_d\otimes\rho)Y_2^\dagger$ in the normalization
     proposition of \cite[lines~1064--1119 and 1398]{FrancoRubio2025MPUGauging},
-    \begin{align}
+    \begin{align*}
         M_1(s_\dagger) & =Y_2^\dagger(Y_2WY_2^\dagger)X_2^\dagger,
-    \end{align}
+    \end{align*}
     without any simplicity hypothesis.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_raw_first_cut_contraction,thm:mpu_physical_adjoint_source_cuts,thm:mpu_source_factorizations,thm:mpu_source_factor_normalizations,def:mpu_weighted_source_factors,def:mpu_source_weight}
-    Lemma~\ref{thm:mpug_raw_first_cut_contraction} gives
-    \begin{align}
-        M_1(s(A,\rho)) & =M_1(A)M_1(A)^\dagger W^{\mathsf T}M_1(A).
-    \end{align}
-    The transpose records the boundary coefficient $\rho_{tr}$. Here
-    $\rho$ is diagonal, so $W^{\mathsf T}=W$. Substituting
+    By Lemma~\ref{thm:mpug_raw_first_cut_contraction}, with $W^{\mathsf T}=W$
+    because $\rho$ is diagonal, with
     $M_1(\mathcal U^\dagger)=M_2(\mathcal U)^\dagger=Y_2^\dagger X_2^\dagger$
-    and canceling $X_2^\dagger X_2=I$ gives the factorization,
+    and with $X_2^\dagger X_2=I$,
     \begin{tnmath}
         \[ s_\dagger = \tn{ ( & \mathcal U^\dagger & \\ & \mathcal U & \rho) \\ & \mathcal U^\dagger & }
             = \tn{ & Y_2^\dagger & \\ ( & X_2^\dagger & \\ & X_2 & \\ & Y_2 & \rho) \\ & Y_2^\dagger & \\ & X_2^\dagger & }
             = \tn{ Y_2^\dagger & \\ Y_2 & \rho) \\ Y_2^\dagger & \\ X_2^\dagger & }. \]
     \end{tnmath}
-    All factors
-    are those of $\mathcal U$, not newly chosen factors of its adjoint.
 \end{proof}
 
 \begin{lemma}[The weighted second source Gram matrix is scalar]
@@ -226,28 +208,26 @@ the factorization, $r$ blue and $l$ orange:
     $\mathcal U^\dagger$ are simple. Let $Y_2$ be its chosen second
     source factor and $d_l$ its second source-cut rank. There is a scalar
     $\varepsilon\in\C$ such that
-    $Y_2(I_d\otimes\rho)Y_2^\dagger=\varepsilon I_{d_l}$:
     \begin{tnmath}
-        \[ \tn{ Y_2 & \rho) \\ Y_2^\dagger & } = \varepsilon\, \tn{ | : physical[orange, heavy] }. \]
+        \[ Y_2(I_d\otimes\rho)Y_2^\dagger = \tn{ Y_2 & \rho) \\ Y_2^\dagger & } = \varepsilon\, \tn{ | : physical[orange, heavy] }. \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_adjoint_canonical_boundaries,thm:mpug_adjoint_simple_scalar,thm:mpu_physical_adjoint_identities,thm:mpug_adjoint_cut_second_gram,thm:mpu_physical_adjoint_source_cuts,thm:mpu_source_factorizations,thm:mpu_source_factor_normalizations,thm:mpu_source_factor_right_inverses}
-    Passing canonical form II to $\mathcal U^\dagger$ with the same
-    $\rho$, Lemma~\ref{thm:mpug_adjoint_simple_scalar} gives
-    $s_\dagger=\varepsilon\mathcal U^\dagger$, since physical adjunction
-    is involutive and both required simplicity hypotheses hold.
-    Taking the first cut and applying
-    Lemma~\ref{thm:mpug_adjoint_cut_second_gram} gives
+    By Definition~\ref{def:mpug_adjoint_canonical_boundaries},
+    $\mathcal U^\dagger$ is in canonical form II with the same
+    $\rho$, and $(\mathcal U^\dagger)^\dagger=\mathcal U$, so
+    Lemma~\ref{thm:mpug_adjoint_simple_scalar} gives
+    $s_\dagger=\varepsilon\mathcal U^\dagger$. By
+    Lemma~\ref{thm:mpug_adjoint_cut_second_gram},
     \begin{tnmath}
         \[ \tn{ Y_2^\dagger & \\ Y_2 & \rho) \\ Y_2^\dagger & \\ X_2^\dagger & }
             = \varepsilon\, \tn{ Y_2^\dagger \\ X_2^\dagger }. \]
     \end{tnmath}
     Multiplying on the left by $Z_2^\dagger$ and on the right by $X_2$
     cancels the outer factors via $Z_2^\dagger Y_2^\dagger=I$ and
-    $X_2^\dagger X_2=I$. The scalar comes from the adjoint contraction; it
-    has not been identified with the scalar for the original tensor.
+    $X_2^\dagger X_2=I$.
 \end{proof}
 
 \begin{lemma}[Trace of the weighted second source Gram matrix]
@@ -260,14 +240,12 @@ the factorization, $r$ blue and $l$ orange:
     source factor $Y_2$. Then, as in the physical-trace calculation for
     $Y_2$ in \cite[line~1398]{FrancoRubio2025MPUGauging}, which does not
     require simplicity of $\mathcal U^\dagger$,
-    \begin{align}
-        \operatorname{tr}\bigl(Y_2(I_d\otimes\rho)Y_2^\dagger\bigr) & =d.
-    \end{align}
+    $\operatorname{tr}\bigl(Y_2(I_d\otimes\rho)Y_2^\dagger\bigr)=d$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_source_y_physical_contractions,def:mpu_source_weight}
-    Cyclic invariance and expanding $I_d\otimes\rho$ give
+    The trace is cyclic; group it by the physical index:
     \begin{tnmath}
         \[ \operatorname{tr}\bigl(Y_2(I_d\otimes\rho)Y_2^\dagger\bigr)
             = \sum_{p=0}^{d-1} \tn{ Y_2^\dagger : up=p & \rho) \\ Y_2 : down=p & } = \sum_{p=0}^{d-1}1=d \]
@@ -316,25 +294,19 @@ the factorization, $r$ blue and $l$ orange:
     $d$ and bond dimension $D$, with recorded fixed matrix $\rho$.
     Suppose that $\mathcal U^\dagger$ is simple. For $0\leq i,j<d$,
     \begin{tnmath}
-        \[ \sum_{x,\alpha,\beta=0}^{D-1}\sum_{p=0}^{d-1}
-            \mathcal U^{i,p}_{x\alpha}\,
-            \overline{\mathcal U^{j,p}_{x\beta}}\,\rho_{\beta\alpha}
-            = \tn{ ( & \mathcal U : up=i & \rho) \\ & \mathcal U^\dagger : down=j & } = \delta_{i,j}. \]
+        \[ \tn{ ( & \mathcal U : up=i & \rho) \\ & \mathcal U^\dagger : down=j & } = \delta_{i,j}. \]
     \end{tnmath}
-    In the reflected one-letter contraction used for the physical
+    This is the reflected one-letter contraction used for the physical
     source-factor normalizations in
-    \cite[lines~1120--1162 and 1398]{FrancoRubio2025MPUGauging}, the open
-    indices are the physical output indices and simplicity of $\mathcal U$
-    is not required.
+    \cite[lines~1120--1162 and 1398]{FrancoRubio2025MPUGauging}; simplicity of
+    $\mathcal U$ is not required.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_adjoint_canonical_boundaries,thm:mpug_one_letter_physical_contraction,def:mpdo_physical_adjoint}
-    Applying Lemma~\ref{thm:mpug_one_letter_physical_contraction} to
-    $\mathcal U^\dagger$ with its canonical presentation carrying the
-    same $\rho$, where
-    $(\mathcal U^\dagger)^{p,i}_{x\alpha}=\overline{\mathcal U^{i,p}_{x\alpha}}$,
-    and taking double conjugates gives the displayed sum.
+    This is Lemma~\ref{thm:mpug_one_letter_physical_contraction} for
+    $\mathcal U^\dagger$, whose canonical presentation has the
+    same $\rho$.
 \end{proof}
 
 \begin{lemma}[Physical normalization of the first source X factor]
@@ -349,14 +321,10 @@ the factorization, $r$ blue and $l$ orange:
     constructed from $\mathcal U$ and its recorded fixed matrix $\rho$,
     and let $d_r$ be the first source-cut rank. For $0\leq i,j<d$,
     \begin{tnmath}
-        \[ \sum_{r=0}^{d_r-1}\sum_{\alpha,\beta=0}^{D-1}
-            (X_1)_{(i,\alpha),r}\,\rho_{\beta\alpha}\,
-            \overline{(X_1)_{(j,\beta),r}}
-            = \tn{ X_1 : up=i & \rho) \\ X_1^\dagger : down=j & } = \frac{d_r}{d}\,\delta_{i,j}. \]
+        \[ \tn{ X_1 : up=i & \rho) \\ X_1^\dagger : down=j & } = \frac{d_r}{d}\,\delta_{i,j}, \]
     \end{tnmath}
-    In this first physical source-factor normalization of
-    \cite[lines~1120--1162]{FrancoRubio2025MPUGauging}, the matrix $\rho$
-    acts on the virtual legs and the identity acts on the physical space.
+    the first physical source-factor normalization of
+    \cite[lines~1120--1162]{FrancoRubio2025MPUGauging}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -368,9 +336,8 @@ the factorization, $r$ blue and $l$ orange:
         \[ \delta_{i,j} = \tn{ ( & \mathcal U : up=i & \rho) \\ & \mathcal U^\dagger : down=j & }
             = \frac{d}{d_r}\, \tn{ X_1 : up=i & \rho) \\ X_1^\dagger : down=j & }. \]
     \end{tnmath}
-    The trace identity in Lemma~\ref{thm:mpug_source_y_one_gram_trace}
-    gives $d_r\ne0$, and canonical form II gives $d>0$. Multiplication by
-    $d_r/d$ gives the required physical contraction.
+    Here $d_r\ne0$ by Lemma~\ref{thm:mpug_source_y_one_gram_trace}, and $d>0$ in
+    canonical form II.
 \end{proof}
 
 \begin{lemma}[Physical normalization of the second source X factor]
@@ -386,9 +353,7 @@ the factorization, $r$ blue and $l$ orange:
     the second physical source-factor normalization in
     \cite[lines~1120--1162]{FrancoRubio2025MPUGauging} holds:
     \begin{tnmath}
-        \[ \sum_{l=0}^{d_l-1}\sum_{x=0}^{D-1}
-            (X_2)_{(x,i),l}\,\overline{(X_2)_{(x,j),l}}
-            = \tn{ ( & X_2 : up=i \\ & X_2^\dagger : down=j } = \frac{d_l}{d}\,\delta_{i,j}. \]
+        \[ \tn{ ( & X_2 : up=i \\ & X_2^\dagger : down=j } = \frac{d_l}{d}\,\delta_{i,j}. \]
     \end{tnmath}
 \end{lemma}
 
@@ -402,18 +367,17 @@ the factorization, $r$ blue and $l$ orange:
         \[ \delta_{i,j} = \tn{ ( & \mathcal U : up=i & \rho) \\ & \mathcal U^\dagger : down=j & }
             = \frac{d}{d_l}\, \tn{ ( & X_2 : up=i \\ & X_2^\dagger : down=j }. \]
     \end{tnmath}
-    The trace identity in Lemma~\ref{thm:mpug_source_y_two_gram_trace}
-    gives $d_l\ne0$ with $d>0$, so multiplying by $d_l/d$ yields the result.
+    Here $d_l\ne0$ by Lemma~\ref{thm:mpug_source_y_two_gram_trace}, since $d>0$.
 \end{proof}
 
 Lemmas~\ref{thm:mpug_source_y_one_normalization},
 \ref{thm:mpug_source_y_two_normalization},
 \ref{thm:mpug_source_x_one_physical_normalization}, and
-\ref{thm:mpug_source_x_two_physical_normalization} establish all four
+\ref{thm:mpug_source_x_two_physical_normalization} are the four
 identities of the source-factor normalization proposition in
-\cite[lines~1064--1162]{FrancoRubio2025MPUGauging} for the compact source
+\cite[lines~1064--1162]{FrancoRubio2025MPUGauging}, for the compact source
 factors under canonical form~II and simplicity of $\mathcal U$ and
-$\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
+$\mathcal U^\dagger$.
 % This establishes prop:MPUsplus for the constructed source factors.
 % It does not identify arbitrary separately supplied factors or modify
 % the scope of the earlier raw proportionality theorem.
@@ -434,21 +398,17 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     $K_2\in\operatorname{Mat}_\ell(\C)$, suppose that
     $\widetilde Y_i=K_iY_i$ for $i=1,2$. Define
     $u,\widetilde u\colon\C^d\otimes\C^d\to\C^\ell\otimes\C^r$ by
-    \begin{align}
-        u_{(l,r'),(p,q)}
-         & =\sum_{\beta=0}^{D-1}(Y_2)_{l,(p,\beta)}(Y_1)_{r',(\beta,q)}, \\
-        \widetilde u_{(l,r'),(p,q)}
-         & =\sum_{\beta=0}^{D-1}(\widetilde Y_2)_{l,(p,\beta)}
-        (\widetilde Y_1)_{r',(\beta,q)}.
-        \label{eq:mpug_raw_source_contractions}
-    \end{align}
-    Here $0\leq l<\ell$, $0\leq r'<r$, and $0\leq p,q<d$.
+    \begin{tnmath}
+        \begin{equation} \tn{ \gateu : up={l,r'}, down={p,q} & } = \tn{ Y_2 : up=l, down=p & Y_1 : up=r', down=q }, \qquad
+            \tn{ \gateut : up={l,r'}, down={p,q} & } = \tn{ \widetilde Y_2 : up=l, down=p & \widetilde Y_1 : up=r', down=q }
+            \label{eq:mpug_raw_source_contractions} \end{equation}
+    \end{tnmath}
+    for $0\leq l<\ell$, $0\leq r'<r$, and $0\leq p,q<d$.
     Then $\widetilde u=(K_2\otimes K_1)u$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Substituting $\widetilde Y_i=K_iY_i$ into
-    (\ref{eq:mpug_raw_source_contractions}) gives
+    By (\ref{eq:mpug_raw_source_contractions}),
     \begin{tnmath}
         \[ \tn{ \gateut & } = \tn{ \widetilde Y_2 & \widetilde Y_1 }
             = \tn{ K_2 & K_1 \\ Y_2 & Y_1 } = \tn{ K_2 & K_1 \\ \gateu & }. \]
@@ -464,27 +424,22 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     Let $U$ have physical dimension $d$ and bond dimension $D$, with
     $r=\operatorname{rank}M_1(U)$ and $\ell=\operatorname{rank}M_2(U)$.
     Suppose that
-    \begin{align}
+    \begin{align*}
         X_1,\widetilde X_1 & \in\operatorname{Mat}_{(d\times D)\times r}(\C),   &
         Y_1,\widetilde Y_1 & \in\operatorname{Mat}_{r\times(D\times d)}(\C),      \\
         X_2,\widetilde X_2 & \in\operatorname{Mat}_{(D\times d)\times\ell}(\C), &
         Y_2,\widetilde Y_2 & \in\operatorname{Mat}_{\ell\times(d\times D)}(\C)
-    \end{align}
+    \end{align*}
     satisfy $X_iY_i=\widetilde X_i\widetilde Y_i=M_i(U)$ for $i=1,2$.
     Suppose there are matrices $L_i,R_i$ with
     $L_i\widetilde X_i=I$ and $Y_iR_i=I$.
     Assume that the maps $u,\widetilde u\colon\C^d\otimes\C^d\to
-        \C^\ell\otimes\C^r$ with coordinates
-    \begin{tnmath}
-        \[ \tn{ \gateu : up={l,r'}, down={p,q} & } = \tn{ Y_2 : up=l, down=p & Y_1 : up=r', down=q }, \qquad
-            \tn{ \gateut : up={l,r'}, down={p,q} & } = \tn{ \widetilde Y_2 : up=l, down=p & \widetilde Y_1 : up=r', down=q } \]
-    \end{tnmath}
-    are unitary. The indices range over $0\leq l<\ell$, $0\leq r'<r$,
-    and $0\leq p,q<d$. Then there exist $\delta>0$ and unitaries
+        \C^\ell\otimes\C^r$ of (\ref{eq:mpug_raw_source_contractions})
+    are unitary. Then there exist $\delta>0$ and unitaries
     $W_1\in\operatorname{Mat}_r(\C)$, $W_2\in\operatorname{Mat}_\ell(\C)$ such that
     \begin{align}
         \widetilde X_1 & =\delta^{-1}X_1W_1,          &
-        \widetilde Y_1 & =\delta W_1^\dagger Y_1,       \\
+        \widetilde Y_1 & =\delta W_1^\dagger Y_1, \notag \\
         \widetilde X_2 & =\delta X_2W_2,              &
         \widetilde Y_2 & =\delta^{-1}W_2^\dagger Y_2.
         \label{eq:mpug_source_decomposition_gauges}
@@ -526,19 +481,19 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \uses{thm:mpug_source_decomposition_gauges}
     Under the hypotheses of Lemma~\ref{thm:mpug_source_decomposition_gauges},
     suppose in addition that
-    \begin{align}
+    \begin{align*}
         X_2^\dagger X_2 & =I_\ell,
                         & \widetilde X_2^\dagger\widetilde X_2 & =I_\ell.
-    \end{align}
+    \end{align*}
     In this isometrically normalized specialization of
     \cite[lines~1052--1066]{FrancoRubio2025MPUGauging}, the additional
     isometry hypotheses remove the scalar freedom: there exist unitaries
     $W_1\in\operatorname{Mat}_r(\C)$ and
     $W_2\in\operatorname{Mat}_\ell(\C)$ such that, for $i=1,2$,
-    \begin{align}
+    \begin{align*}
         \widetilde X_i & =X_iW_i,
                        & \widetilde Y_i & =W_i^\dagger Y_i.
-    \end{align}
+    \end{align*}
 \end{corollary}
 
 \begin{proof}\leanok
@@ -571,9 +526,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \end{align}
     % Source anchor: arXiv:2502.20257, Corollary after Proposition 3,
     % lines 2782--2821, especially the defining formula at line 2820.
-    In that corollary, $I=G$ and comparisons are used when $ab=cd$; this
-    equality selects the factorizations and is not needed in the unitary
-    calculation.
+    In that corollary, $I=G$ and $ab=cd$.
     This is~\cite[``Unitary factorization comparison'']{QICLean2026Blueprint}.
 \end{definition}
 
@@ -588,10 +541,9 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     Let $G$ be a group. Following the two gauge-leg labels in the local Gauss
     operator of \cite[lines~3380--3387]{FrancoRubio2025MPUGauging}, for
     $g\in G$ define the permutation $T_g\colon G^2\to G^2$ by
-    \begin{align}
+    \begin{align*}
         T_g(a,b) & =\left(ag^{-1},gb\right).
-        \label{eq:mpug_gauss_leg_action}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Local Gauss operator]
@@ -613,9 +565,8 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
         \otimes\ket{ag^{-1},gb}\!\bra{a,b}.
         \label{eq:mpug_gauss_operator}
     \end{align}
-    Equivalently, the block from $(a,b)$ to $T_g(a,b)$ is
-    $(R_{T_g(a,b)})^{-1}R_{a,b}$ and every other block in that column
-    vanishes.
+    The block from $(a,b)$ to $T_g(a,b)$ is
+    $(R_{T_g(a,b)})^{-1}R_{a,b}$.
     This is~\cite[``Local Gauss operator'']{QICLean2026Blueprint}.
 \end{definition}
 
@@ -635,8 +586,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \end{align}
     This is the local average introduced in
     \cite[lines~3494--3499]{FrancoRubio2025MPUGauging}, before a position on
-    the chain is chosen. This definition neither places the kernel on
-    $(j,j+1)$ nor asserts invariance of the gauged matrix product state.
+    the chain is chosen.
 \end{definition}
 
 \begin{definition}[Gauss projector on a periodic chain]
@@ -651,15 +601,15 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \uses{def:mpug_gauss_projector}
     Let the matter degree of freedom at one site have dimension $d$.  The
     local kernel has row and column coordinates
-    \begin{align}
+    \begin{align*}
         \bigl((i_0,i_1),(a,b)\bigr)
          & \in (\{0,\ldots,d-1\}^{\{0,1\}})\times G^2.
-    \end{align}
+    \end{align*}
     Identifying these with two site coordinates by the bijection
-    \begin{align}
+    \begin{align*}
         \kappa\bigl((i_0,i_1),(a,b)\bigr)
          & =\bigl((i_0,a),(i_1,b)\bigr),
-    \end{align}
+    \end{align*}
     followed at each site by a fixed enumeration of
     $\{0,\ldots,d-1\}\times G$, let $\widetilde P_G(R)$ denote the matrix
     obtained from $P_G(R)$ by this simultaneous row and column relabelling.
@@ -683,63 +633,25 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \uses{def:mpug_placed_gauss_projector}
     For every $N\geq2$ and every position $j$, the operator
     in~(\ref{eq:mpug_placed_gauss_projector}) satisfies
-    \begin{align}
+    \begin{align*}
         P_j(R)^2       & =P_j(R), \\
         P_j(R)^\dagger & =P_j(R).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpdo_cyclic_local_embedding_reindex}
-    Let $U_\kappa$ be the permutation unitary determined by the coordinate
-    bijection in Definition~\ref{def:mpug_placed_gauss_projector}, with the
-    orientation
-    \begin{align}
-        U_\kappa\ket{((i_0,i_1),(a,b))}
-         & =\ket{\kappa((i_0,i_1),(a,b))}.
-        \notag
-    \end{align}
-    Simultaneous row and column reindexing is therefore the conjugation
-    \begin{align}
-        \widetilde P_G(R)
-         & =U_\kappa P_G(R)U_\kappa^{-1}.
-        \label{eq:mpug_gauss_reindex_conjugation}
-    \end{align}
-    Since $U_\kappa^{-1}=U_\kappa^\dagger$, Lemma~\cite[``The local Gauss average is a projection'']{QICLean2026Blueprint}
-    and~(\ref{eq:mpug_gauss_reindex_conjugation}) give
-    \begin{align}
-        \widetilde P_G(R)^2
-         & =U_\kappa P_G(R)^2U_\kappa^{-1}
-        =\widetilde P_G(R),
-        \label{eq:mpug_gauss_reindexed_idempotent} \\
-        \widetilde P_G(R)^\dagger
-         & =U_\kappa P_G(R)^\dagger U_\kappa^{-1}
-        =\widetilde P_G(R).
-        \label{eq:mpug_gauss_reindexed_adjoint}
-    \end{align}
-    Let $V_j$ be the permutation unitary that sends a chain configuration to
-    its restriction to the cyclic window $(j,j+1)$ followed by its restriction
-    to the complement. By Lemma~\ref{thm:mpdo_cyclic_local_embedding_reindex},
-    \begin{align}
-        V_jP_j(R)V_j^{-1}
-         & =\widetilde P_G(R)\otimes\Id_{\mathrm{comp}}.
-        \label{eq:mpug_gauss_window_tensor_identity}
-    \end{align}
-    Using $V_j^{-1}=V_j^\dagger$ and
-    (\ref{eq:mpug_gauss_reindexed_idempotent})--(\ref{eq:mpug_gauss_reindexed_adjoint})
-    in~(\ref{eq:mpug_gauss_window_tensor_identity}), we obtain
-    \begin{align}
-        V_jP_j(R)^2V_j^{-1}
-         & =\bigl(\widetilde P_G(R)\otimes\Id_{\mathrm{comp}}\bigr)^2
-        =\widetilde P_G(R)^2\otimes\Id_{\mathrm{comp}}
-        =V_jP_j(R)V_j^{-1},                                                 \\
-        V_jP_j(R)^\dagger V_j^{-1}
-         & =\bigl(\widetilde P_G(R)\otimes\Id_{\mathrm{comp}}\bigr)^\dagger
-        =\widetilde P_G(R)^\dagger\otimes\Id_{\mathrm{comp}}
-        =V_jP_j(R)V_j^{-1}.
-    \end{align}
-    Conjugating by $V_j^{-1}$ gives $P_j(R)^2=P_j(R)$ and
-    $P_j(R)^\dagger=P_j(R)$.
+    The relabelling of coordinates is conjugation by the permutation unitary
+    $U_\kappa$ of $\kappa$, and by
+    Lemma~\ref{thm:mpdo_cyclic_local_embedding_reindex} the embedding is a tensor
+    product with the identity after the permutation unitary $V_j$ that separates
+    the window $(j,j+1)$ from its complement:
+    \begin{align*}
+        \widetilde P_G(R) & =U_\kappa P_G(R)U_\kappa^{-1}, &
+        V_jP_j(R)V_j^{-1} & =\widetilde P_G(R)\otimes\Id_{\mathrm{comp}}.
+    \end{align*}
+    Both operations preserve products and adjoints, and $P_G(R)$ is a projection by
+    Lemma~\cite[``The local Gauss average is a projection'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{definition}[Common fixed subspace]
@@ -749,16 +661,14 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     Let $\mathcal H$ be a complex vector space and let $(P_j)_{j\in J}$ be any
     family of endomorphisms of $\mathcal H$. Define
     their common fixed subspace by
-    \begin{align}
+    \begin{align*}
         \mathcal V(P)
          & =\bigcap_{j\in J}\ker(P_j-\Id_{\mathcal H}).
-    \end{align}
+    \end{align*}
     No commutativity of the operators is required. For the averaged Gauss
     projectors, this is the common $+1$ eigenspace called the gauge-invariant
     subspace in
     \cite[lines~4327--4335 and line~5198]{FrancoRubio2025MPUGauging}.
-    Here $P_j$ is an averaged projector, not an individual Gauss operator
-    $\mathcal G_g$.
     % Source anchors: arXiv:2502.20257, lines 4327--4335 and line 5198.
 \end{definition}
 
@@ -778,9 +688,9 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \discussion{7569}
     Let $\mathcal H_{\mathrm m}$ be the matter space of two sites. Prescribed
     defect maps assign to every ordered pair $(a,b)\in G^2$ a defect subspace
-    \begin{align}
+    \begin{align*}
         \mathcal K_{a,b} & \subseteq\mathcal H_{\mathrm m}
-    \end{align}
+    \end{align*}
     together with a map $D_{a,b}$ of $\mathcal H_{\mathrm m}$ whose
     restriction to that subspace is an isometry: for every
     $\ket{\xi}\in\mathcal K_{a,b}$,
@@ -854,18 +764,9 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     Identity~(\ref{eq:mpug_completion_agrees}) is the defining property of a
     completion on the defect subspace. Applying it at $(a,b)$ and at $(c,d)$
     and inserting~(\ref{eq:mpug_prescribed_covariance})
-    gives~(\ref{eq:mpug_completion_covariance}), an equality of vectors in the
-    whole matter space. Multiplying that equality by $U_{c,d}^\dagger$ and
-    using $U_{c,d}^\dagger U_{c,d}=\Id$ gives
-    \begin{align}
-        \lambda_{a,b}^{c,d}\ket{\xi}
-         & =U_{c,d}^\dagger U_{a,b}\ket{\xi}
-        =U_{c,d}^\dagger U_{c,d}\ket{\eta}
-        =\ket{\eta}.
-    \end{align}
-    The adjoint is applied only after the equality in the whole matter space
-    is available; no step asserts that $U_{c,d}^\dagger$ restricts to
-    $D_{c,d}^\dagger$ on a defect subspace.
+    gives~(\ref{eq:mpug_completion_covariance}), an equality in the
+    whole matter space. Multiplying it by $U_{c,d}^\dagger$ gives
+    (\ref{eq:mpug_completion_transport}).
 \end{proof}
 
 \begin{definition}[Label action at one window]
@@ -879,9 +780,9 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     Let $\alpha=(a_1,\ldots,a_N)$ be a configuration of gauge labels on a
     periodic chain of length $N\geq2$. For a window $(j,j+1)$ and $g\in G$,
     the configuration $T_{j,g}\alpha$ carries the labels
-    \begin{align}
+    \begin{align*}
         \left(a_jg^{-1},ga_{j+1}\right)
-    \end{align}
+    \end{align*}
     on that window and agrees with $\alpha$ at every other site.
 \end{definition}
 
@@ -896,7 +797,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \uses{def:mpug_chain_label_action}
     For all $g,h\in G$,
     \begin{align}
-        T_{j,e}        & =\id,      \\
+        T_{j,e}        & =\id, \notag \\
         T_{j,g}T_{j,h} & =T_{j,gh}.
         \label{eq:mpug_chain_label_action_mul}
     \end{align}
@@ -906,15 +807,8 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 
 \begin{proof}\leanok
     \uses{def:mpug_chain_label_action}
-    Outside the window both sides leave $\alpha$ unchanged. On the window,
-    replacing the labels twice keeps only the second replacement, and the two
-    labels are
-    \begin{align}
-        \left(a_jh^{-1}g^{-1},gha_{j+1}\right)
-         & =\left(a_j(gh)^{-1},(gh)a_{j+1}\right).
-    \end{align}
-    At $g=e$ the labels are unchanged, so $T_{j,e}=\id$, and the composition
-    law with $h=g^{-1}$ gives the inverse.
+    Outside the window both sides leave $\alpha$ unchanged. On the window both give
+    $\bigl(a_j(gh)^{-1},(gh)a_{j+1}\bigr)$, and $g=e$ changes nothing.
 \end{proof}
 
 \begin{definition}[Placed Gauss operator of a completion]
@@ -930,11 +824,10 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     $\mathcal G_g$ by the bijection $\kappa$ of
     Definition~\ref{def:mpug_placed_gauss_projector} and embedding the result
     on the periodic window $(j,j+1)$ defines
-    \begin{align}
+    \begin{align*}
         \widetilde{\mathcal G}^{j,j+1}_g(R)
          & =\operatorname{Embed}_{j,j+1}\bigl(\widetilde{\mathcal G}_g(R)\bigr),
-        \label{eq:mpug_placed_gauss_operator}
-    \end{align}
+    \end{align*}
     the modified Gauss law
     of~\cite[lines~4325--4335]{FrancoRubio2025MPUGauging}, whose block from
     $(a,b)$ to $T_g(a,b)$ is $U_{T_g(a,b)}^\dagger U_{a,b}$.
@@ -956,11 +849,8 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 
 \begin{proof}\leanok
     \uses{def:mpug_gauss_projector,def:mpug_placed_gauss_operator}
-    Comparing matrix entries, the relabelling is entrywise and the embedding
-    multiplies each entry by the indicator that the two chain configurations
-    agree outside the window. Both operations commute with the normalized sum
-    over $G$ defining the local projector kernel
-    in~(\ref{eq:mpug_gauss_projector}).
+    The relabelling and the embedding are linear, so they commute with the
+    normalized sum over $G$ in~(\ref{eq:mpug_gauss_projector}).
 \end{proof}
 
 \begin{definition}[Gauged vector of matter defect states]
@@ -995,9 +885,9 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     The matter defect states have local defect support when, for every
     $\alpha$ and every window $(j,j+1)$ whose adjacent labels are
     $(a_j,a_{j+1})$, the matter support of $\ket{\Psi_\alpha}$ lies in
-    \begin{align}
+    \begin{align*}
         \mathcal K_{a_j,a_{j+1}}\otimes\mathcal H_{\mathrm{rest}}.
-    \end{align}
+    \end{align*}
     They satisfy exact defect covariance when
     \begin{align}
         \left(D_{a_j,a_{j+1}}\otimes\id_{\mathrm{rest}}\right)
@@ -1018,53 +908,33 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \discussion{7569}
     \uses{def:mpug_placed_gauss_operator,def:mpug_placed_gauss_projector,def:mpug_completion_class,def:mpug_gauged_vector,def:mpug_defect_state_hypotheses}
     Assume local defect support and exact defect
-    covariance~(\ref{eq:mpug_exact_defect_covariance}); these hypotheses are
-    discharged for locally orthogonal matrix product state blocks in
+    covariance~(\ref{eq:mpug_exact_defect_covariance}); for locally orthogonal
+    matrix product state blocks these hypotheses are
     Lemma~\ref{lem:mpug_concrete_defect_support_covariance} below, resolving
     the scope restriction~\cite{gap:fbc25_state_level_gauging_covariance}. For
     every
-    $R\in\mathfrak C(D)$, every window $(j,j+1)$, and every $g\in G$,
-    \begin{align}
-        \widetilde{\mathcal G}^{j,j+1}_g(R)\ket{\Psi_{\mathrm{gauged}}}
-         & =\ket{\Psi_{\mathrm{gauged}}},
-        \label{eq:mpug_universal_invariant_vector} \\
-        \widetilde P_j(R)\ket{\Psi_{\mathrm{gauged}}}
-         & =\ket{\Psi_{\mathrm{gauged}}}.
-        \label{eq:mpug_universal_invariant_proj}
-    \end{align}
-    With one leg for the matter index and the gauge label of a site, the first
-    equation is
+    $R\in\mathfrak C(D)$, every window $(j,j+1)$, and every $g\in G$, with one leg
+    for the matter index and the gauge label of a site,
     \begin{tnmath}
-        \[ \tn{ | : up=1 & \cdots & \widetilde{\mathcal G}^{j,j+1}_g(R) : up={j,j{+}1} & & \cdots & | : up=N \\ \Psi_{\mathrm{gauged}} : wide=6 & & & & & }
-            = \tn{ | : up=1 & \cdots & | : up=j & | : up=j{+}1 & \cdots & | : up=N \\ \Psi_{\mathrm{gauged}} : wide=6 & & & & & }. \]
+        \begin{align}
+            \tn{ | : up=1 & \cdots & \widetilde{\mathcal G}^{j,j+1}_g(R) : up={j,j{+}1} & & \cdots & | : up=N \\ \Psi_{\mathrm{gauged}} : wide=6 & & & & & }
+            &= \tn{ | : up=1 & \cdots & | : up=j & | : up=j{+}1 & \cdots & | : up=N \\ \Psi_{\mathrm{gauged}} : wide=6 & & & & & },
+            \label{eq:mpug_universal_invariant_vector} \\
+            \widetilde P_j(R)\ket{\Psi_{\mathrm{gauged}}} &= \ket{\Psi_{\mathrm{gauged}}}.
+            \label{eq:mpug_universal_invariant_proj}
+        \end{align}
     \end{tnmath}
 \end{lemma}
-
-
-
 \begin{proof}\leanok
     \uses{thm:mpug_completion_transport,thm:mpug_chain_label_action_mul,thm:mpug_placed_gauss_projector_average,def:mpug_gauss_operator}
     Fix an output chain configuration and let $\alpha$ be its gauge-label part,
-    with $(a,b)=(a_j,a_{j+1})$ the two labels adjacent to the window. Among the
-    columns contributing to this fixed output row of
-    $\widetilde{\mathcal G}^{j,j+1}_g(R)$, only the gauge labels
-    $T_{j,g^{-1}}\alpha$ survive. Thus, with
-    $\beta=T_{j,g^{-1}}\alpha$, the component of
-    $\widetilde{\mathcal G}^{j,j+1}_g(R)\ket{\Psi_{\mathrm{gauged}}}$ equals
-    the component of
-    \begin{align}
-        \left(U_{a,b}^\dagger U_{ag,g^{-1}b}
-        \otimes\id_{\mathrm{rest}}\right)\ket{\Psi_\beta},
-    \end{align}
-    since the labels of $\beta$ adjacent to the window are $(ag,g^{-1}b)$ and
-    $T_g(ag,g^{-1}b)=(a,b)$, whence $T_{j,g}\beta=\alpha$ by the composition
-    law~(\ref{eq:mpug_chain_label_action_mul}). Local defect support puts the
-    matter slices of $\ket{\Psi_\beta}$ and $\ket{\Psi_\alpha}$ over that
-    window in $\mathcal K_{ag,g^{-1}b}$ and $\mathcal K_{a,b}$, where the
-    completions agree with the prescribed maps, and exact
-    covariance~(\ref{eq:mpug_exact_defect_covariance}) relates them, so the
-    comparison identity~(\ref{eq:mpug_completion_transport}) turns that vector
-    into $\ket{\Psi_\alpha}$:
+    with $(a,b)=(a_j,a_{j+1})$ the two labels adjacent to the window. Only the
+    column labels $\beta=T_{j,g^{-1}}\alpha$ contribute to this row of
+    $\widetilde{\mathcal G}^{j,j+1}_g(R)$. The labels of $\beta$ on the window are
+    $(ag,g^{-1}b)$, with $T_g(ag,g^{-1}b)=(a,b)$ and $T_{j,g}\beta=\alpha$ by
+    (\ref{eq:mpug_chain_label_action_mul}). So the component of
+    $\widetilde{\mathcal G}^{j,j+1}_g(R)\ket{\Psi_{\mathrm{gauged}}}$ is that of the
+    first picture in
     \begin{tnmath}
         \[ \tn{ U_{a,b}^\dagger & & | : physical[heavy] \\ U_{ag,g^{-1}b} & & | : physical[heavy] \\ \Psi_\beta : wide=3, up_3[heavy] & & }
             = \tn{ U_{a,b}^\dagger & & | : physical[heavy] \\ D_{ag,g^{-1}b} & & | : physical[heavy] \\ \Psi_\beta : wide=3, up_3[heavy] & & }
@@ -1072,10 +942,14 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
             = \tn{ U_{a,b}^\dagger & & | : physical[heavy] \\ U_{a,b} & & | : physical[heavy] \\ \Psi_\alpha : wide=3, up_3[heavy] & & }
             = \tn{ \Psi_\alpha : wide=3, up_3[heavy] & & }, \]
     \end{tnmath}
-    where the thick leg stands for the sites outside the window. Identifying the label configuration $\beta$ with
-    $\alpha$ through the bijection $T_{j,g}$ is the reindexing of the sum
-    over gauge-label configurations in~(\ref{eq:mpug_gauged_vector}). Averaging~(\ref{eq:mpug_universal_invariant_vector})
-    over $g$ via~(\ref{eq:mpug_placed_gauss_projector_average}) yields~(\ref{eq:mpug_universal_invariant_proj}).
+    where the thick leg stands for the sites outside the window. By local defect
+    support the slices over the window lie in $\mathcal K_{ag,g^{-1}b}$ and
+    $\mathcal K_{a,b}$, where the completions agree with the prescribed maps; the
+    second step is exact covariance~(\ref{eq:mpug_exact_defect_covariance}), and
+    together they are the comparison identity~(\ref{eq:mpug_completion_transport}).
+    This gives~(\ref{eq:mpug_universal_invariant_vector}), and averaging over $g$
+    via~(\ref{eq:mpug_placed_gauss_projector_average})
+    yields~(\ref{eq:mpug_universal_invariant_proj}).
 \end{proof}
 
 \begin{definition}[Gauge-invariant subspace of a completion]
@@ -1106,17 +980,10 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \uses{def:mpug_gauge_invariant_subspace,def:mpug_completion_class,def:mpug_gauged_vector,def:mpug_defect_state_hypotheses}
     Under local defect support and exact defect
     covariance~(\ref{eq:mpug_exact_defect_covariance}),
-    \begin{align}
-        \ket{\Psi_{\mathrm{gauged}}} & \in\mathcal V_N(R)
-    \end{align}
+    $\ket{\Psi_{\mathrm{gauged}}}\in\mathcal V_N(R)$
     for every $R\in\mathfrak C(D)$. If $\ket{\Psi_{\mathrm{gauged}}}\neq0$, then
-    \begin{align}
-        \dim_{\C}\mathcal V_N(R) & \geq1.
-    \end{align}
-    Whereas \cite[line~5198]{FrancoRubio2025MPUGauging} asks how
-    $\dim_{\C}\mathcal V_N(R)$ grows with $N$, neither the minimum nor the
-    maximum of $\dim_{\C}\mathcal V_N(R)$ over $\mathfrak C(D)$ is asserted
-    here.
+    $\dim_{\C}\mathcal V_N(R)\geq1$. How this dimension grows with $N$ is the
+    question of \cite[line~5198]{FrancoRubio2025MPUGauging}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1128,8 +995,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 
 \subsection{Modified fusion and state-level gauging from locally orthogonal blocks}
 
-In pictures $M_g$ is the tensor with the letters $M(g,i)$ of the next definition,
-and the upper of two contracted layers is complex conjugate.
+Write $M_g$ for the tensor with the letters $M(g,i)$ of the next definition.
 \begin{tntensors}
     \tndeclare{A}{mps, blue}
     \tndeclare{M}{mps, gray}
@@ -1173,21 +1039,14 @@ and the upper of two contracted layers is complex conjugate.
               \cite[lines~3303--3346]{FrancoRubio2025MPUGauging}: for all
               $g,h\in G$ and all open virtual indices $u,v$, the two-site
               defect vectors
-              \begin{align}
-                  v(g,h)_{u,v}(i_0,i_1)
-                   & =\bigl(M(g,i_0)M(h,i_1)\bigr)_{u,v}
-                  \label{eq:mpug_two_site_defect_vec}
-              \end{align}
-              satisfy
-              \begin{align}
-                  \lambda^R_{g,h}\,v(g,h)_{u,v}
-                   & =L^{x(v)}_{g,h}\,v(e,gh)_{u,v},
-                  \label{eq:mpug_right_fusion_eq}
-              \end{align}
-              where $x(v)\in X$ is the block label of $v$:
               \begin{tnmath}
-                  \[ \tn{ \lambda^R_{g,h} & \\ M_g : left=u & M_h : right=v }
-                      = L^{x(v)}_{g,h}\, \tn{ M_e : left=u & M_{gh} : right=v }. \]
+                  \[ v(g,h)_{u,v} = \tn{ M_g : left=u & M_h : right=v } \]
+              \end{tnmath}
+              satisfy, with $x(v)\in X$ the block label of $v$,
+              \begin{tnmath}
+                  \begin{equation} \tn{ \lambda^R_{g,h} & \\ M_g : left=u & M_h : right=v }
+                      = L^{x(v)}_{g,h}\, \tn{ M_e : left=u & M_{gh} : right=v }.
+                      \label{eq:mpug_right_fusion_eq} \end{equation}
               \end{tnmath}
     \end{enumerate}
 \end{definition}
@@ -1204,14 +1063,9 @@ and the upper of two contracted layers is complex conjugate.
     \begin{enumerate}
         \item for distinct blocks $x\neq y$ and all virtual indices
               $\alpha,\beta$ of $x$ and $\alpha',\beta'$ of $y$,
-              \begin{align}
-                  \sum_{i=0}^{d-1}\overline{(A_y^i)_{\alpha',\beta'}}\,
-                  (A_x^i)_{\alpha,\beta} & =0;
-                  \label{eq:mpug_entrywise_local_orthog}
-              \end{align}
-              in a picture,
               \begin{tnmath}
-                  \[ \tn{ \bar A_y : left=\alpha', right=\beta' \\ A_x : left=\alpha, right=\beta } = 0; \]
+                  \begin{equation} \tn{ \bar A_y : left=\alpha', right=\beta' \\ A_x : left=\alpha, right=\beta } = 0;
+                      \label{eq:mpug_entrywise_local_orthog} \end{equation}
               \end{tnmath}
         \item a block-monomial matrix assembled from rectangular defects
               $g[x]^i$ shifts sector $x$ to $gx$ and restricts at $g=e$ to
@@ -1240,17 +1094,15 @@ and the upper of two contracted layers is complex conjugate.
     \uses{def:mpug_locally_orthogonal_defect_system,def:peps_coordinate_projector,def:mpug_defect_maps}
     For a locally orthogonal defect system and each ordered pair
     $(a,b)\in G^2$, define the sector defect subspace
-    \begin{align}
+    \begin{align*}
         \mathcal K_{a,b,x}
          & =\spn_{\C}\bigl\{v(a,b)_{u,(x,\beta)}:u,\beta\bigr\},
-        \label{eq:mpug_sector_defect_subspace}
-    \end{align}
+    \end{align*}
     the total defect subspace
-    \begin{align}
+    \begin{align*}
         \mathcal K_{a,b}
          & =\spn_{\C}\bigl\{v(a,b)_{u,v}:u,v\bigr\},
-        \label{eq:mpug_concrete_defect_subspace}
-    \end{align}
+    \end{align*}
     and the canonical prescribed defect map
     \begin{align}
         D_{a,b}
@@ -1274,7 +1126,7 @@ and the upper of two contracted layers is complex conjugate.
     In a locally orthogonal defect system, for every $a,b\in G$ and all open
     virtual indices $u,v,u',v'$ with $x(v)\neq x(v')$,
     \begin{align}
-        \braket{v(e,ab)_{u',v'}}{v(e,ab)_{u,v}} & =0, \\
+        \braket{v(e,ab)_{u',v'}}{v(e,ab)_{u,v}} & =0, \notag \\
         \braket{v(a,b)_{u',v'}}{v(a,b)_{u,v}}   & =0.
         \label{eq:mpug_sector_orthogonality}
     \end{align}
@@ -1287,10 +1139,8 @@ and the upper of two contracted layers is complex conjugate.
     By Lemma~\ref{lem:mpug_local_orthogonality_sector_support}, the vectors
     $v(e,k)_{u,v}$ and $v(e,k)_{u',v'}$ vanish unless $x(u)=kx(v)$ and
     $x(u')=kx(v')$. When both equalities hold, $x(v)\neq x(v')$ implies
-    $x(u)\neq x(u')$ because left multiplication by $k$ is injective on $X$.
-    Expanding $M(e,i_0)=\bigoplus_x A_x^{i_0}$ and summing over $i_0$ first
-    produces the contraction~(\ref{eq:mpug_entrywise_local_orthog}), which
-    vanishes:
+    $x(u)\neq x(u')$, since $k$ acts injectively on $X$, and
+    (\ref{eq:mpug_entrywise_local_orthog}) applies on the first site:
     \begin{tnmath}
         \[ \braket{v(e,k)_{u',v'}}{v(e,k)_{u,v}}
             = \tn{ \bar M_e : left=u' & \bar M_k : right=v' \\ M_e : left=u & M_k : right=v }
@@ -1324,23 +1174,20 @@ and the upper of two contracted layers is complex conjugate.
     \begin{enumerate}
         \item the canonical prescribed map~(\ref{eq:mpug_concrete_prescribed_map})
               removes the $L$-symbols on all two-site defect vectors,
-              \begin{align}
-                  D_{a,b}\,v(a,b)_{u,v} & =v(e,ab)_{u,v};
-                  \label{eq:mpug_prescribed_without_l}
-              \end{align}
+              \begin{tnmath}
+                  \begin{equation} \tn{ D_{a,b} & \\ M_a : left=u & M_b : right=v } = \tn{ M_e : left=u & M_{ab} : right=v };
+                      \label{eq:mpug_prescribed_without_l} \end{equation}
+              \end{tnmath}
         \item $D_{a,b}^\dagger D_{a,b}=\sum_{x\in X}P_{\mathcal K_{a,b,x}}$, so
               $D_{a,b}$ is an isometry on $\mathcal K_{a,b}$ and
               $(\mathcal K_{a,b},D_{a,b})$ forms a family of prescribed defect
               maps;
         \item a unitary family $R=(U_{a,b})_{a,b\in G}$ belongs to
-              $\mathfrak C(D)$ if and only if
-              \begin{align}
-                  U_{a,b}\,v(a,b)_{u,v} & =v(e,ab)_{u,v}
-                  \label{eq:mpug_modified_fusion_without_l}
-              \end{align}
-              for all $a,b\in G$ and all open virtual indices $u,v$, that is,
+              $\mathfrak C(D)$ if and only if, for all $a,b\in G$ and all open
+              virtual indices $u,v$,
               \begin{tnmath}
-                  \[ \tn{ U_{a,b} & \\ M_a & M_b } = \tn{ M_e & M_{ab} }; \]
+                  \begin{equation} \tn{ U_{a,b} & \\ M_a : left=u & M_b : right=v } = \tn{ M_e : left=u & M_{ab} : right=v };
+                      \label{eq:mpug_modified_fusion_without_l} \end{equation}
               \end{tnmath}
         \item there exists a unitary family $R\in\mathfrak C(D)$ satisfying
               (\ref{eq:mpug_modified_fusion_without_l}), establishing the
@@ -1357,12 +1204,12 @@ and the upper of two contracted layers is complex conjugate.
     Lemma~\ref{lem:peps_coordinate_projector_laws}, $P_{\mathcal K_{a,b,y}}$
     fixes $v(a,b)_{u,v}$ when $y=x(v)$ and annihilates it when $y\neq x(v)$.
     Hence~(\ref{eq:mpug_right_fusion_eq}) and $|L^{x(v)}_{a,b}|=1$ yield
-    \begin{align}
+    \begin{align*}
         D_{a,b}\,v(a,b)_{u,v}
          & =\overline{L^{x(v)}_{a,b}}\,\lambda^R_{a,b}\,v(a,b)_{u,v}
         =\overline{L^{x(v)}_{a,b}}\,L^{x(v)}_{a,b}\,v(e,ab)_{u,v}
         =v(e,ab)_{u,v}.
-    \end{align}
+    \end{align*}
     Using $(\lambda^R_{a,b})^\dagger\lambda^R_{a,b}=\Id$, $|L^x_{a,b}|=1$,
     self-adjointness, idempotence, and pairwise orthogonality
     $P_{\mathcal K_{a,b,y}}P_{\mathcal K_{a,b,x}}=\delta_{x,y}P_{\mathcal K_{a,b,x}}$
@@ -1388,18 +1235,15 @@ and the upper of two contracted layers is complex conjugate.
               at site coordinate $(i,a)$ is $M(a,i)\in\operatorname{End}(\mathcal H_v)$;
         \item for a chain length $N$ and gauge-label configuration
               $\alpha=(a_0,\ldots,a_{N-1})\in G^N$, the matter defect state
-              \begin{align}
-                  \Psi_\alpha(m)
-                   & =\tr\bigl(M(a_0,m_0)\cdots M(a_{N-1},m_{N-1})\bigr);
-                  \label{eq:mpug_concrete_matter_state}
-              \end{align}
+              \begin{tnmath}
+                  \begin{equation} \Psi_\alpha(m) = \tn[trace]{ M_{a_0} : up=m_0 & M_{a_1} : up=m_1 & \cdots & M_{a_{N-1}} : up=m_{N-1} };
+                      \label{eq:mpug_concrete_matter_state} \end{equation}
+              \end{tnmath}
         \item for $N\geq2$, a window $(j,j+1)$, and configurations $\alpha,x$,
               the complementary virtual environment matrix
-              \begin{align}
-                  E_{\alpha,j,x}
-                   & =\prod_{r=0}^{N-3}M\bigl(a_{j+r+2},x_{j+r+2}\bigr),
-                  \label{eq:mpug_window_environment}
-              \end{align}
+              \begin{tnmath}
+                  \[ E_{\alpha,j,x} = \tn{ M_{a_{j+2}} : up=x_{j+2} & M_{a_{j+3}} : up=x_{j+3} & \cdots & M_{a_{j+N-1}} : up=x_{j+N-1} }, \]
+              \end{tnmath}
               with site indices modulo $N$ and the empty product equal to $\Id$
               at $N=2$.
     \end{enumerate}
@@ -1429,33 +1273,27 @@ and the upper of two contracted layers is complex conjugate.
               environment: $E_{T_{j,g}\alpha,j,x}=E_{\alpha,j,x}$ for every
               $g\in G$.
         \item For every exterior matter configuration $x$, the two-site matter
-              slice of $\ket{\Psi_\alpha}$ over $(j,j+1)$ expands as
-              \begin{align}
-                  m\longmapsto\Psi_\alpha\bigl(\operatorname{Repl}_{j}(x,m)\bigr)
-                   & =\sum_{u,v}\bigl(E_{\alpha,j,x}\bigr)_{v,u}\,
-                  v(a_j,a_{j+1})_{u,v}.
-                  \label{eq:mpug_slice_expansion}
-              \end{align}
+              slice of $\ket{\Psi_\alpha}$ over $(j,j+1)$ is the combination of
+              the vectors $v(a_j,a_{j+1})_{u,v}$ with the coefficients
+              $(E_{\alpha,j,x})_{v,u}$,
+              \begin{tnmath}
+                  \begin{equation} \Psi_\alpha\bigl(\operatorname{Repl}_{j}(x,m)\bigr)
+                      = \tn[trace]{ M_{a_j} : up=m_0 & M_{a_{j+1}} : up=m_1 & E_{\alpha,j,x} }.
+                      \label{eq:mpug_slice_expansion} \end{equation}
+              \end{tnmath}
     \end{enumerate}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_concrete_gauged_tensor,def:mpug_chain_label_action,def:mpug_gauged_vector}
-    Decoding each site into its matter and gauge parts identifies
-    $V^{(N)}(C)_\sigma$ directly with $\Psi_\alpha(m)$. At
-    $\alpha=(e,\ldots,e)$, every factor is block-diagonal
-    $M(e,m_k)=\bigoplus_x A_x^{m_k}$, so the trace of the product is the sum of
-    the block traces~(\ref{eq:mpug_identity_gauge_projection}). Every site
-    $j+r+2$ ($0\leq r<N-2$) has cyclic offset $r+2\geq2$ from $j$, so window
-    replacement on $(j,j+1)$ leaves both $\alpha$ and $x$ unchanged there,
-    proving $E_{T_{j,g}\alpha,j,x}=E_{\alpha,j,x}$. Splitting the $N$-factor list
-    at index $j$, applying cyclicity of the trace $\tr(PQ)=\tr(QP)$, and
-    separating the first two rotated factors yields
-    \begin{tnmath}
-        \[ \tr\bigl(M(a_j,m_0)M(a_{j+1},m_1)E_{\alpha,j,x}\bigr)
-            = \tn[trace]{ M_{a_j} : up=m_0 & M_{a_{j+1}} : up=m_1 & E_{\alpha,j,x} }, \]
-    \end{tnmath}
-    whose entrywise expansion is~(\ref{eq:mpug_slice_expansion}).
+    Splitting each site into its matter and gauge parts identifies
+    $V^{(N)}(C)_\sigma$ with $\Psi_\alpha(m)$. At
+    $\alpha=(e,\ldots,e)$ every factor is
+    $M(e,m_k)=\bigoplus_x A_x^{m_k}$, which gives
+    (\ref{eq:mpug_identity_gauge_projection}). The sites of
+    $E_{\alpha,j,x}$ have cyclic offset at least two from $j$, so replacements on the
+    window do not change it. Rotating the trace until the window stands
+    first gives~(\ref{eq:mpug_slice_expansion}).
 \end{proof}
 
 \begin{lemma}[Local defect support and exact defect covariance]
@@ -1473,20 +1311,17 @@ and the upper of two contracted layers is complex conjugate.
 
 \begin{proof}\leanok
     \uses{lem:mpug_concrete_window_factorization,thm:mpug_modified_fusion_lemma,lem:mpug_sector_defect_orthogonality,thm:mpug_universal_invariant_vector,def:mpug_chain_label_action}
-    Each term of~(\ref{eq:mpug_slice_expansion}) is a scalar multiple of a
-    generator $v(a_j,a_{j+1})_{u,v}\in\mathcal K_{a_j,a_{j+1}}$, establishing
-    local defect support. For exact defect covariance at window $(j,j+1)$ and
-    $g\in G$, write $(a,b)=(a_j,a_{j+1})$. Evaluating the placed operator on
-    the two-site slice via~(\ref{eq:mpug_slice_expansion}), using
-    $E_{T_{j,g}\alpha,j,x}=E_{\alpha,j,x}$,
-    (\ref{eq:mpug_prescribed_without_l}), and $(ag^{-1})(gb)=ab$ gives
+    By~(\ref{eq:mpug_slice_expansion}) every slice is a combination of the
+    generators $v(a_j,a_{j+1})_{u,v}\in\mathcal K_{a_j,a_{j+1}}$, which is
+    local defect support. For exact defect covariance at the window $(j,j+1)$ and
+    $g\in G$, write $(a,b)=(a_j,a_{j+1})$. By (\ref{eq:mpug_prescribed_without_l}),
+    $E_{T_{j,g}\alpha,j,x}=E_{\alpha,j,x}$ and $(ag^{-1})(gb)=ab$,
     \begin{tnmath}
         \[ \tn[trace]{ D_{a,b} & & \\ M_a & M_b & E_{\alpha,j,x} }
             = \tn[trace]{ M_e & M_{ab} & E_{\alpha,j,x} }
             = \tn[trace]{ D_{ag^{-1},gb} & & \\ M_{ag^{-1}} & M_{gb} & E_{T_{j,g}\alpha,j,x} }, \]
     \end{tnmath}
-    which yields~(\ref{eq:mpug_exact_defect_covariance}) at every chain
-    configuration.
+    which is~(\ref{eq:mpug_exact_defect_covariance}).
 \end{proof}
 
 \begin{theorem}[State-level gauging invariance for locally orthogonal blocks]
@@ -1505,19 +1340,19 @@ and the upper of two contracted layers is complex conjugate.
     $(j,j+1)$, and every $g\in G$:
     \begin{align}
         \widetilde{\mathcal G}^{j,j+1}_g(R)\ket{V^{(N)}(C)}
-         & =\ket{V^{(N)}(C)},  \\
+         & =\ket{V^{(N)}(C)}, \notag \\
         \widetilde P_j(R)\ket{V^{(N)}(C)}
-         & =\ket{V^{(N)}(C)},  \\
+         & =\ket{V^{(N)}(C)}, \notag \\
         \ket{V^{(N)}(C)}
          & \in\mathcal V_N(R).
         \label{eq:mpug_concrete_gauged_invariance}
     \end{align}
     Such a unitary family $R$ always exists. If the original
     block-sum state $\sum_{x\in X}\ket{V^{(N)}(A_x)}$ is nonzero, then
-    $\dim_{\C}\mathcal V_N(R)\geq1$ for every $R\in\mathfrak C(D)$. This
-    formalizes the state-level gauging invariance of
-    \cite[lines~4215--4335]{FrancoRubio2025MPUGauging} without assuming defect
-    support or covariance as external hypotheses.
+    $\dim_{\C}\mathcal V_N(R)\geq1$ for every $R\in\mathfrak C(D)$. This is
+    the state-level gauging invariance of
+    \cite[lines~4215--4335]{FrancoRubio2025MPUGauging}, without defect
+    support or covariance as hypotheses.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1541,8 +1376,9 @@ and the upper of two contracted layers is complex conjugate.
 \subsection{Commutation of adjacent Gauss projectors and anomaly trivialization}
 
 \begin{tntensors}
-    \tndeclare{R}{gate, wide=2, violet}
-
+    \tndeclare{R,R^\dagger}{gate, wide=2, violet}
+    \tndeclare{\lambda}{gate, wide=2, green}
+    \tndeclare{A,B,C,D,E,K,\widetilde A}{gate, wide=2, orange}
     \tndeclare{T}{gate, wide=3, gray}
 \end{tntensors}
 
@@ -1567,18 +1403,10 @@ and the upper of two contracted layers is complex conjugate.
     embeddings of a two-site operator $A$ onto sites $(0,1)$ and $(1,2)$,
     respectively. For $g_1,g_2,g_3\in G$, the two unitary three-site fusion
     paths of \cite[lines~3607--3646 and 6045]{FrancoRubio2025MPUGauging} are
-    \begin{align}
-        T_{(g_1g_2)g_3}
-         & =(\Id_0\otimes R_{g_1g_2,g_3})(R_{g_1,g_2}\otimes\Id_2),
-        \label{eq:mpug_left_associated_fusion}                      \\
-        T_{g_1(g_2g_3)}
-         & =(\Id_0\otimes R_{g_1,g_2g_3})(R_{g_1,e}\otimes\Id_2)
-        (\Id_0\otimes R_{g_2,g_3}),
-        \label{eq:mpug_right_associated_fusion}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ T_{(g_1g_2)g_3} & & } = \tn{ | & R_{g_1g_2,g_3} & \\ R_{g_1,g_2} & & | }, \qquad
-            \tn{ T_{g_1(g_2g_3)} & & } = \tn{ | & R_{g_1,g_2g_3} & \\ R_{g_1,e} & & | \\ | & R_{g_2,g_3} & }. \]
+        \begin{equation} \tn{ T_{(g_1g_2)g_3} & & } = \tn{ | & R_{g_1g_2,g_3} & \\ R_{g_1,g_2} & & | }, \qquad
+            \tn{ T_{g_1(g_2g_3)} & & } = \tn{ | & R_{g_1,g_2g_3} & \\ R_{g_1,e} & & | \\ | & R_{g_2,g_3} & }.
+            \label{eq:mpug_left_associated_fusion} \end{equation}
     \end{tnmath}
     A scalar function $F\colon G^3\to\C$ is a three-defect associator for $R$
     if for all $g_1,g_2,g_3\in G$,
@@ -1625,22 +1453,14 @@ and the upper of two contracted layers is complex conjugate.
 
 \begin{proof}\leanok
     \uses{def:mpug_three_defect_associator}
-    Taking $M^\dagger M$ of both sides of
-    (\ref{eq:mpug_three_defect_associator}) and using unitarity of
-    $T_{g_1(g_2g_3)}$ and $T_{(g_1g_2)g_3}$ gives
+    By unitarity of the two paths,
+    (\ref{eq:mpug_three_defect_associator}) gives
     $\Id=|F(g_1,g_2,g_3)|^2\Id$ on the nonempty space $(\C^d)^{\otimes3}$, so
     $|F(g_1,g_2,g_3)|=1$. When $R_{e,x}=\Id$ for all $x$, setting $g_1=e$ or
-    $g_2=e$ makes (\ref{eq:mpug_left_associated_fusion}) and
-    (\ref{eq:mpug_right_associated_fusion}) identical unitary operators,
-    forcing $F(e,g,h)=F(g,e,h)=1$. On four matter sites, denote by
-    $R^{(01)}_{u,v}$, $R^{(12)}_{u,v}$, and $R^{(23)}_{u,v}$ the placements
-    of $R_{u,v}$ on consecutive pairs; operators on $(0,1)$ and $(2,3)$
-    commute by disjoint support. Starting from the unitary operator
-    $O=R^{(23)}_{abc,k}R^{(12)}_{ab,c}R^{(01)}_{a,b}$ and applying
-    (\ref{eq:mpug_three_defect_associator}) along the two four-site
-    reassociation routes to
-    $Q=R^{(23)}_{a,bck}R^{(12)}_{a,e}R^{(01)}_{a,e}R^{(23)}_{bc,k}R^{(12)}_{b,c}$
-    gives, first on the sites $0,1,2$ and then on $1,2,3$,
+    $g_2=e$ makes the two paths (\ref{eq:mpug_left_associated_fusion}) equal, so
+    $F(e,g,h)=F(g,e,h)=1$. On four sites, apply
+    (\ref{eq:mpug_three_defect_associator}) first on the sites $0,1,2$ and then on
+    $1,2,3$; operators on $(0,1)$ and $(2,3)$ commute:
     \begin{tnmath}
         \[ F(a,bc,k)\,F(a,b,c)\,
             \tn{ | & | & R_{abc,k} & \\ | & R_{ab,c} & & | \\ R_{a,b} & & | & | }
@@ -1662,8 +1482,9 @@ and the upper of two contracted layers is complex conjugate.
             \tn{ | & | & R_{a,bck} & \\ | & R_{a,e} & & | \\ R_{a,e} & & R_{bc,k} & \\ | & R_{b,c} & & | }.
         \end{gather*}
     \end{tnmath}
-    Cancelling the unitary matrix $O$ yields
-    (\ref{eq:mpug_associator_pentagon}), which reduces to the three-cocycle
+    The left and the right ends agree, and the first pictures are the same unitary
+    operator, which gives
+    (\ref{eq:mpug_associator_pentagon}). It reduces to the three-cocycle
     equation (\ref{eq:mpug_three_cocycle}) whenever $F(a,b,e)=1$.
 \end{proof}
 
@@ -1682,16 +1503,16 @@ and the upper of two contracted layers is complex conjugate.
     two-site Gauss projectors placed on sites $(0,1)$ and $(1,2)$,
     respectively. For gauge triples $(h_1,h_2,h_3)$ and $(g_1,g_2,g_3)$ in
     $G^3$, define the two three-site matter sector blocks
-    \begin{align}
-        M_{RL}(h_1,h_2,h_3;g_1,g_2,g_3)
-         & =\bigl(\Id_0\otimes\lambda^{h_2,h_3}_{h_2h_3g_3^{-1},g_3}\bigr)
-        \bigl(\lambda^{h_1,h_2h_3g_3^{-1}}_{g_1,g_2}\otimes\Id_2\bigr),
-        \label{eq:mpug_adjacent_sector_rl}                                 \\
-        M_{LR}(h_1,h_2,h_3;g_1,g_2,g_3)
-         & =\bigl(\lambda^{h_1,h_2}_{g_1,g_1^{-1}h_1h_2}\otimes\Id_2\bigr)
-        \bigl(\Id_0\otimes\lambda^{g_1^{-1}h_1h_2,h_3}_{g_2,g_3}\bigr),
-        \label{eq:mpug_adjacent_sector_lr}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            M_{RL}(h_1,h_2,h_3;g_1,g_2,g_3)
+            &= \tn{ | & \lambda^{h_2,h_3}_{h_2h_3g_3^{-1},g_3} & \\ \lambda^{h_1,h_2h_3g_3^{-1}}_{g_1,g_2} & & | },
+            \label{eq:mpug_adjacent_sector_rl} \\
+            M_{LR}(h_1,h_2,h_3;g_1,g_2,g_3)
+            &= \tn{ \lambda^{h_1,h_2}_{g_1,g_1^{-1}h_1h_2} & & | \\ | & \lambda^{g_1^{-1}h_1h_2,h_3}_{g_2,g_3} & },
+            \label{eq:mpug_adjacent_sector_lr}
+        \end{align}
+    \end{tnmath}
     where $\lambda^{c,d}_{a,b}=R_{c,d}^\dagger R_{a,b}$ is the unitary
     factorization comparison~(\ref{eq:mpug_unitary_factorization_comparison}).
 \end{definition}
@@ -1740,14 +1561,11 @@ and the upper of two contracted layers is complex conjugate.
     $|G|^2P_RP_L$ and $|G|^2P_LP_R$ vanish unless $h_1h_2h_3=g_1g_2g_3$, in
     which case a unique intermediate triple survives: namely
     $(h_1,h_2h_3g_3^{-1},g_3)$ for $P_RP_L$, giving $M_{RL}$, and
-    $(g_1,g_1^{-1}h_1h_2,h_3)$ for $P_LP_R$, giving $M_{LR}$. Setting
-    $x=h_2h_3g_3^{-1}$ (so $xg_3=h_2h_3$ and $h_1x=g_1g_2$), applying
-    (\ref{eq:mpug_three_defect_associator}) to
-    $F(h_1,h_2,h_3)T_{(h_1h_2)h_3}=T_{h_1(h_2h_3)}$ cancels
-    $R_{h_2,h_3}$ against its adjoint,
-    reforms $T_{h_1(xg_3)}=F(h_1,x,g_3)T_{(h_1x)g_3}$, and cancels
-    $R_{h_1,x}$ against its adjoint, giving
-    (\ref{eq:mpug_sector_rl_eval}):
+    $(g_1,g_1^{-1}h_1h_2,h_3)$ for $P_LP_R$, giving $M_{LR}$. With
+    $x=h_2h_3g_3^{-1}$, so that $xg_3=h_2h_3$ and $h_1x=g_1g_2$,
+    adjoint pairs cancel and (\ref{eq:mpug_three_defect_associator}) gives
+    (\ref{eq:mpug_sector_rl_eval}), since
+    $F(h_1,h_2,h_3)T_{(h_1h_2)h_3}=T_{h_1(h_2h_3)}$:
     \begin{tnmath}
         \begin{gather*}
             T_{h_1(h_2h_3)}M_{RL}
@@ -1757,13 +1575,8 @@ and the upper of two contracted layers is complex conjugate.
             = F(h_1,x,g_3)\, \tn{ | & R_{g_1g_2,g_3} & \\ R_{g_1,g_2} & & | }.
         \end{gather*}
     \end{tnmath}
-    Similarly, setting $y=g_1^{-1}h_1h_2$ (so
-    $g_1y=h_1h_2$ and $yh_3=g_2g_3$) cancels
-    $R_{h_1,h_2}$ against its adjoint, rewrites
-    $F(g_1,y,h_3)T_{(g_1y)h_3}=T_{g_1(yh_3)}$, cancels
-    $R_{y,h_3}$ against its adjoint, and
-    reapplies (\ref{eq:mpug_three_defect_associator}) to $T_{g_1(g_2g_3)}$,
-    giving (\ref{eq:mpug_sector_lr_eval}):
+    Similarly, with $y=g_1^{-1}h_1h_2$, so that
+    $g_1y=h_1h_2$ and $yh_3=g_2g_3$, (\ref{eq:mpug_sector_lr_eval}) is
     \begin{tnmath}
         \begin{gather*}
             F(g_1,y,h_3)\,T_{(h_1h_2)h_3}M_{LR}
@@ -1823,11 +1636,10 @@ and the upper of two contracted layers is complex conjugate.
     (\ref{eq:mpug_associator_ratio}). Finally, when $F(e,g,h)=F(g,e,h)=1$,
     setting $(h_1,h_2,h_3)=(e,g_1,g_2g_3)$ in
     (\ref{eq:mpug_associator_ratio}) gives
-    \begin{align}
+    \begin{align*}
         \frac{F(e,g_1g_2,g_3)}{F(g_1,g_2,g_3)}
          & =\frac{F(e,g_1,g_2g_3)}{F(g_1,e,g_2g_3)}=1,
-        \label{eq:mpug_associator_specialization}
-    \end{align}
+    \end{align*}
     forcing $F(g_1,g_2,g_3)=1$; the converse is immediate from
     (\ref{eq:mpug_associator_ratio}). When $R_{e,x}=\Id$,
     Lemma~\ref{lem:mpug_associator_pentagon} supplies both identity-axis
@@ -1871,19 +1683,17 @@ and the upper of two contracted layers is complex conjugate.
 \begin{proof}\leanok
     \uses{def:mpug_three_defect_associator, def:mpug_fusion_gauge}
     Since $|\beta(a,b)|=1$, scalar multiplication preserves unitarity; pulling
-    the phase factors out of (\ref{eq:mpug_left_associated_fusion}) and
-    (\ref{eq:mpug_right_associated_fusion}) gives
+    the phase factors out of (\ref{eq:mpug_left_associated_fusion}) gives
     (\ref{eq:mpug_phase_regauge_associator}). For part~2, if
     $\alpha\colon G^2\to\C^\times$ satisfies $\delta\alpha=\omega$,
     evaluating $\delta\alpha$ at $(e,e,g)$ and $(g,e,e)$ using
     $\omega(e,e,g)=\omega(g,e,e)=1$ yields $\alpha(e,g)=\alpha(e,e)$ and
     $\alpha(g,e)=\alpha(e,e)$. Applying the multiplicative polar retraction
     $q(z)=z/|z|\colon\C^\times\to U(1)$ and defining
-    \begin{align}
+    \begin{align*}
         \beta(a,b)
          & =q\bigl(\alpha(a,b)\bigr)\,q\bigl(\alpha(e,e)\bigr)^{-1}
-        \label{eq:mpug_normalized_circle_coboundary}
-    \end{align}
+    \end{align*}
     produces a $U(1)$-valued two-cochain with $\beta(e,g)=\beta(g,e)=1$ and
     $\delta\beta=q(\delta\alpha)=q(\omega)=\omega$. The converse embeds
     $U(1)\hookrightarrow\C^\times$.
@@ -1966,11 +1776,12 @@ and the upper of two contracted layers is complex conjugate.
         MPOTensor.wrappedSectorBlockLeftRight}
     \leanok
     \uses{def:mpug_unitary_factorization_comparison}
-    Let $\tau\colon\{0,1\}\to\{0,1\}$ be the involution $\tau(0)=1$,
-    $\tau(1)=0$. For a two-site matter operator $A$ on $(\C^d)^{\otimes2}$,
-    define its site-swapped conjugate $\widetilde A$ entrywise by
-    $\widetilde A_{u',u}=A_{u'\circ\tau,\,u\circ\tau}$ for
-    $u',u\in\{0,\ldots,d-1\}^2$; the map $A\mapsto\widetilde A$ preserves the
+    For a two-site matter operator $A$ on $(\C^d)^{\otimes2}$,
+    let $\widetilde A$ be its conjugate by the swap of the two sites,
+    \begin{tnmath}
+        \[ \tn{ \widetilde A & } = \tn{ \times & \\ A & \\ \times & }; \]
+    \end{tnmath}
+    the map $A\mapsto\widetilde A$ preserves the
     identity, multiplication, adjoint, and unitarity. Given a finite group $G$ and a unitary family
     $R\colon G\times G\to U((\C^d)^{\otimes2})$, for every
     $(h_0,h_1,g_0,g_1)\in G^4$ define the two wrapped gauge-sector blocks
@@ -2002,23 +1813,21 @@ and the upper of two contracted layers is complex conjugate.
     Let $d\in\N$ and let $G$ be a group.
     \begin{enumerate}
         \item For all two-site matter operators $A,B,C,D,E,K$ on
-              $(\C^d)^{\otimes2}$ and configurations
-              $u',u\in\{0,\ldots,d-1\}^2$,
-              \begin{align}
-                  (\widetilde B A)_{u',u}
-                   & =\sum_{x=0}^{d-1}
-                  \bigl((\Id_0\otimes B)(A\otimes\Id_2)\bigr)_{(x,u'_1,u'_0),(u_0,u_1,x)},
-                  \label{eq:mpug_trace_close_rl} \\
-                  \sum_{x=0}^{d-1}
-                  \bigl((C\otimes\Id_2)(\Id_0\otimes D)\bigr)_{(x,u'_1,u'_0),(u_0,u_1,x)}
-                   & =\sum_{y=0}^{d-1}
-                  \bigl((D\otimes\Id_2)(\Id_0\otimes C)\bigr)_{(y,u'_0,u'_1),(u_1,u_0,y)},
-                  \label{eq:mpug_trace_swap_lr}  \\
-                  (E\widetilde K)_{u',u}
-                   & =\sum_{y=0}^{d-1}
-                  \bigl((\Id_0\otimes E)(K\otimes\Id_2)\bigr)_{(y,u'_0,u'_1),(u_1,u_0,y)}.
-                  \label{eq:mpug_trace_close_lr}
-              \end{align}
+              $(\C^d)^{\otimes2}$, with the outer legs of the three-site products
+              joined as drawn,
+              \begin{tnmath}
+                  \begin{align}
+                      \tn{ \times : up={u'_0,u'_1} & \\ B & \\ \times & \\ A : down={u_0,u_1} & }
+                      &= \tn{ \ulcorner & + : up=u'_1 & + : up=u'_0 & \urcorner \\ | & B & & | \\ A & & | & | \\ | : down=u_0 & | : down=u_1 & \llcorner & \lrcorner },
+                      \label{eq:mpug_trace_close_rl} \\
+                      \tn{ \ulcorner & + : up=u'_1 & + : up=u'_0 & \urcorner \\ C & & | & | \\ | & D & & | \\ | : down=u_0 & | : down=u_1 & \llcorner & \lrcorner }
+                      &= \tn{ \ulcorner & + : up=u'_0 & + : up=u'_1 & \urcorner \\ D & & | & | \\ | & C & & | \\ | : down=u_1 & | : down=u_0 & \llcorner & \lrcorner },
+                      \label{eq:mpug_trace_swap_lr} \\
+                      \tn{ E : up={u'_0,u'_1} & \\ \times & \\ K & \\ \times : down={u_0,u_1} & }
+                      &= \tn{ \ulcorner & + : up=u'_0 & + : up=u'_1 & \urcorner \\ | & E & & | \\ K & & | & | \\ | : down=u_1 & | : down=u_0 & \llcorner & \lrcorner }.
+                      \label{eq:mpug_trace_close_lr}
+                  \end{align}
+              \end{tnmath}
         \item Suppose $R\colon G\times G\to U((\C^d)^{\otimes2})$ has
               three-defect associator $F$. For all $h_1,h_2,h_3,g_1,g_2,g_3\in G$
               with $h_1h_2h_3=g_1g_2g_3$,
@@ -2049,17 +1858,11 @@ and the upper of two contracted layers is complex conjugate.
 
 \begin{proof}\leanok
     \uses{def:mpug_wrapped_two_site_sector_blocks,def:mpug_adjacent_sector_blocks,lem:mpug_adjacent_sector_ratio}
-    For~(\ref{eq:mpug_trace_close_rl}), expanding the intermediate three-site
-    sum constrains the outer indices to $w_0=x$ and $w_2=x$, leaving
-    $\sum_{x,y}B_{(u'_1,u'_0),(y,x)}A_{(x,y),(u_0,u_1)}=(\widetilde BA)_{u',u}$.
-    For~(\ref{eq:mpug_trace_swap_lr}), both sides expand to
-    $\sum_{x,y}C_{(x,u'_1),(u_0,y)}D_{(y,u'_0),(u_1,x)}$ after exchanging the
-    summation indices $x$ and $y$. Applying~(\ref{eq:mpug_trace_close_rl}) at
-    $(u'\circ\tau,u\circ\tau)$ and reindexing the product sum by $\tau$ yields
-    (\ref{eq:mpug_trace_close_lr}). Left-multiplying
+    The three pictures of part~1 are the same contractions with the wires moved.
+    Left-multiplying
     (\ref{eq:mpug_sector_rl_eval}) and (\ref{eq:mpug_sector_lr_eval}) of
-    Lemma~\ref{lem:mpug_adjacent_sector_ratio} by the unitary inverse
-    $T_{(h_1h_2)h_3}^\dagger$ and matching coefficients of
+    Lemma~\ref{lem:mpug_adjacent_sector_ratio} by
+    $T_{(h_1h_2)h_3}^\dagger$ and comparing the coefficients of
     $T_{(h_1h_2)h_3}^\dagger T_{(g_1g_2)g_3}$ gives
     (\ref{eq:mpug_adjacent_sector_smul}). Finally, when
     $k_0^{-1}(g_0g_1)k_0=h_1h_0$, the triples $(k_0,h_1,h_0;g_0,g_1,k_0)$ and

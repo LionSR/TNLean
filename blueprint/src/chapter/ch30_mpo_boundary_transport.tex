@@ -8,6 +8,7 @@
 
 \begin{tntensors}
     \tndeclare{T,P,Q,R,T_c}{mpo, orange, bond[orange]}
+    \tndeclare{T\cdot A}{mps, blue}
     \tndeclare{A,A_c,A_b,B_c}{mps, gray}
     \tndeclare{B}{mps, blue}
     \tndeclare{X,Y,Z,X\otimes Y}{matrix, red}
@@ -17,14 +18,10 @@
 \end{tntensors}
 For $N\geq1$, an operator tensor $T$ and a state tensor $A$ define
 \begin{tnmath}
-    \begin{align*}
-        O^N_{T,X}(\sigma,\tau) & =\tr\!\left(XT^{\sigma_1\tau_1}\cdots T^{\sigma_N\tau_N}\right)
-        = \tn[trace]{ X & T : up=\sigma_1, down=\tau_1 & \cdots & T : up=\sigma_N, down=\tau_N }, \\
-        \psi^N_{A,Y}(\sigma) & =\tr\!\left(YA^{\sigma_1}\cdots A^{\sigma_N}\right)
-        = \tn[trace]{ Y & A : up=\sigma_1 & \cdots & A : up=\sigma_N }.
-    \end{align*}
+    \[ O^N_{T,X}(\sigma,\tau) = \tn[trace]{ X & T : up=\sigma_1, down=\tau_1 & \cdots & T : up=\sigma_N, down=\tau_N }, \qquad
+        \psi^N_{A,Y}(\sigma) = \tn[trace]{ Y & A : up=\sigma_1 & \cdots & A : up=\sigma_N }. \]
 \end{tnmath}
-No commutation condition is imposed on $X$ or $Y$. Cyclicity of trace
+The boundary matrices $X$ and $Y$ are arbitrary. Cyclicity of trace
 identifies $\psi^N_{A,Y}$ with the usual boundary parametrization
 $\Gamma_N(Y)$ of the MPS ground space.
 
@@ -37,21 +34,19 @@ $\Gamma_N(Y)$ of the MPS ground space.
         MPOTensor.mpvWithBoundary_actTensor,
         MPOTensor.mpoWithBoundary_mulVec_mpvWithBoundary}
     \leanok
-    Write $R^{ik}=\sum_jP^{ij}\otimes Q^{jk}$ and
-    $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$.
+    Let $R$ and $T\cdot A$ be the stacked tensors
+    \begin{tnmath}
+        \[ \tn{ R : up=i, down=k } = \tn{ P : up=i \\ Q : down=k }, \qquad \tn{ T\cdot A : up=i } = \tn{ T : up=i \\ A }. \]
+    \end{tnmath}
     For all boundary matrices and all lengths, including zero,
-    \begin{align}
-        O^N_{P,X}O^N_{Q,Y}    & =O^N_{R,X\otimes Y},
-        \label{eq:glm_boundary_stack}                          \\
-        O^N_{T,X}\psi^N_{A,Y} & =\psi^N_{T\cdot A,X\otimes Y}.
-        \label{eq:glm_boundary_action}
-    \end{align}
-        \begin{tnmath}
-            \begin{align*}
-                \tn[trace]{ X & P & \cdots & P \\ Y & Q & \cdots & Q } & = \tn[trace]{ X\otimes Y & R & \cdots & R }, \\
-                \tn[trace]{ X & T & \cdots & T \\ Y & A & \cdots & A } & = \tn[trace]{ X\otimes Y & T\cdot A : mps, blue & \cdots & T\cdot A : mps, blue }.
-            \end{align*}
-        \end{tnmath}
+    \begin{tnmath}
+        \begin{align}
+            O^N_{P,X}O^N_{Q,Y} & = \tn[trace]{ X & P & \cdots & P \\ Y & Q & \cdots & Q } = \tn[trace]{ X\otimes Y & R & \cdots & R } = O^N_{R,X\otimes Y},
+            \label{eq:glm_boundary_stack} \\
+            O^N_{T,X}\psi^N_{A,Y} & = \tn[trace]{ X & T & \cdots & T \\ Y & A & \cdots & A } = \tn[trace]{ X\otimes Y & T\cdot A & \cdots & T\cdot A } = \psi^N_{T\cdot A,X\otimes Y}.
+            \label{eq:glm_boundary_action}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -71,16 +66,16 @@ $\Gamma_N(Y)$ of the MPS ground space.
     \leanok
     The closedness condition of \cite[Section~2]{GarreRubio2023MPOSym}
     requires, for every $X,Y\in\MN{\chi}$, a single $Z\in\MN{\chi}$
-    such that $O^N_{T,X}O^N_{T,Y}=O^N_{T,Z}$ for every $N\geq1$,
-        \begin{tnmath}
-            \[ \tn[trace]{ X & T & \cdots & T \\ Y & T & \cdots & T } = \tn[trace]{ Z & T & \cdots & T }. \]
-        \end{tnmath}
-        Compatibility requires, for every operator boundary $X\in\MN{\chi}$
-        and state boundary $Y\in\MN{D}$, a single $Z\in\MN{D}$ such that
-        $O^N_{T,X}\psi^N_{A,Y}=\psi^N_{A,Z}$ for every $N\geq1$,
-        \begin{tnmath}
-            \[ \tn[trace]{ X & T & \cdots & T \\ Y & A & \cdots & A } = \tn[trace]{ Z & A & \cdots & A }. \]
-        \end{tnmath}
+    such that, for every $N\geq1$,
+    \begin{tnmath}
+        \[ \tn[trace]{ X & T & \cdots & T \\ Y & T & \cdots & T } = \tn[trace]{ Z & T & \cdots & T }. \]
+    \end{tnmath}
+    Compatibility requires, for every operator boundary $X\in\MN{\chi}$
+    and state boundary $Y\in\MN{D}$, a single $Z\in\MN{D}$ such that, for
+    every $N\geq1$,
+    \begin{tnmath}
+        \[ \tn[trace]{ X & T & \cdots & T \\ Y & A & \cdots & A } = \tn[trace]{ Z & A & \cdots & A }. \]
+    \end{tnmath}
     In both statements, the output boundary is chosen before the length.
     At each positive length, the operator range is therefore closed under
     multiplication, and every operator preserves the state ground space.
@@ -91,9 +86,7 @@ $\Gamma_N(Y)$ of the MPS ground space.
     \lean{MPOTensor.productBoundary_single, MPOTensor.eq_iff_trace_productBoundary}
     \leanok
     Let $U,V$ be matrices on $\C^{D_1}\otimes\C^{D_2}$.
-    They are equal if and only if
-    $\tr((X\otimes Y)U)=\tr((X\otimes Y)V)$ for all matrices $X,Y$
-        on the two factors:
+    They are equal if and only if, for all matrices $X,Y$ on the two factors,
         \begin{tnmath}
             \[ \tn[trace]{ X & U \\ Y & } = \tn[trace]{ X & V \\ Y & }. \]
         \end{tnmath}
@@ -140,15 +133,14 @@ $\Gamma_N(Y)$ of the MPS ground space.
     action equations of \cite[Section~2]{GarreRubio2023MPOSym}, a biorthogonal
     decomposition consists of rectangular matrices $V_c:\C^D\to\C^{D_c}$ and
     $W_c:\C^{D_c}\to\C^D$ satisfying
-    \begin{align}
-        V_cW_c & =\Id_{D_c},         & V_cW_b & =0\quad(c\ne b),
-        \label{eq:glm_boundary_biorthogonal}                     \\
-        B^i    & =\sum_cW_cA_c^iV_c,
-        \label{eq:glm_boundary_letter}
-    \end{align}
-        \begin{tnmath}
-            \[ \tn{ V_c & W_b } = \delta_{cb}\, \tn{ - }, \qquad \tn{ B } = \sum_c\, \tn{ W_c & A_c & V_c }, \]
-        \end{tnmath}
+    \begin{tnmath}
+        \begin{align}
+            \tn{ V_c & W_b } & = \delta_{cb}\, \tn{ - },
+            \label{eq:glm_boundary_biorthogonal} \\
+            \tn{ B } & = \sum_c\, \tn{ W_c & A_c & V_c },
+            \label{eq:glm_boundary_letter}
+        \end{align}
+    \end{tnmath}
     where the index $c$ may combine a block label with its multiplicity index.
 \end{definition}
 
@@ -163,23 +155,28 @@ $\Gamma_N(Y)$ of the MPS ground space.
     \leanok
     \uses{def:glm_boundary_decomposition}
     Under (\ref{eq:glm_boundary_biorthogonal}) and
-    (\ref{eq:glm_boundary_letter}), each nonempty word $w$ satisfies
-    \begin{align}
-        B^w       & =\sum_cW_cA_c^wV_c,                      &
-        \tr(XB^w) & =\sum_c\tr\!\left((V_cXW_c)A_c^w\right).
-        \label{eq:glm_boundary_word}
-    \end{align}
-    In particular, an exact fusion decomposition of $PQ$ yields
-    \begin{align}
-        O^N_{P,X}O^N_{Q,Y}
-         & =\sum_c O^N_{T_c,V_c(X\otimes Y)W_c},
-        \label{eq:glm_boundary_fusion_transport}  \\
-        O^N_{T,X}\psi^N_{A,Y}
-         & =\sum_c\psi^N_{B_c,V_c(X\otimes Y)W_c}
-        \label{eq:glm_boundary_action_transport}
-    \end{align}
-    for $N\geq1$, where the second identity uses an exact action
-    decomposition of $T\cdot A$ into the tensors $B_c$.
+    (\ref{eq:glm_boundary_letter}), every chain of $N\geq1$ letters satisfies
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ B & \cdots & B } = \sum_c\, \tn{ W_c & A_c & \cdots & A_c & V_c }, \notag \\
+            \tn[trace]{ X & B & \cdots & B } = \sum_c\, \tn[trace]{ V_c & X & W_c & A_c & \cdots & A_c }.
+            \label{eq:glm_boundary_word}
+        \end{gather}
+    \end{tnmath}
+    In particular, an exact fusion decomposition of $PQ$ into the tensors $T_c$ and an exact action
+    decomposition of $T\cdot A$ into the tensors $B_c$ yield
+    \begin{tnmath}
+        \begin{align}
+            \tn[trace]{ X & P & \cdots & P \\ Y & Q & \cdots & Q }
+             & = \sum_c\, \tn[trace]{ V_c : split, box & X & W_c : fuse, box & T_c : mid & \cdots : mid & T_c : mid \\ & Y & & & & },
+            \label{eq:glm_boundary_fusion_transport} \\
+            \tn[trace]{ X & T & \cdots & T \\ Y & A & \cdots & A }
+             & = \sum_c\, \tn[trace]{ V_c : split, box & X & W_c : fuse, box & B_c : mid & \cdots : mid & B_c : mid \\ & Y & & & & },
+            \label{eq:glm_boundary_action_transport}
+        \end{align}
+    \end{tnmath}
+    that is, $O^N_{P,X}O^N_{Q,Y}=\sum_c O^N_{T_c,V_c(X\otimes Y)W_c}$ and
+    $O^N_{T,X}\psi^N_{A,Y}=\sum_c\psi^N_{B_c,V_c(X\otimes Y)W_c}$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -188,20 +185,10 @@ $\Gamma_N(Y)$ of the MPS ground space.
         \begin{tnmath}
             \[ \tn{ B & B } = \sum_{c,b}\, \tn{ W_c & A_c & V_c & W_b & A_b & V_b } = \sum_c\, \tn{ W_c & A_c & A_c & V_c }, \]
         \end{tnmath}
-        and induction gives every nonempty word. With a boundary the product is closed to a ring,
-        \begin{tnmath}
-            \[ \tn[trace]{ X & B & \cdots & B } = \sum_c\, \tn[trace]{ V_c & X & W_c & A_c & \cdots & A_c }. \]
-        \end{tnmath}
-        For $B=PQ$ and $B=T\cdot A$, (\ref{eq:glm_boundary_stack}) and (\ref{eq:glm_boundary_action}) turn this into the
-        operator and state decompositions:
-        \begin{tnmath}
-            \begin{align*}
-                \tn[trace]{ X & P & \cdots & P \\ Y & Q & \cdots & Q }
-                 & = \sum_c\, \tn[trace]{ V_c : split, box & X & W_c : fuse, box & T_c : mid & \cdots : mid & T_c : mid \\ & Y & & & & }, \\
-                \tn[trace]{ X & T & \cdots & T \\ Y & A & \cdots & A }
-                 & = \sum_c\, \tn[trace]{ V_c : split, box & X & W_c : fuse, box & B_c : mid & \cdots : mid & B_c : mid \\ & Y & & & & }.
-            \end{align*}
-        \end{tnmath}
+    and induction gives every nonempty word. Closing it with $X$ and moving $W_c$
+    around the ring gives the second identity of (\ref{eq:glm_boundary_word}).
+    For $B=PQ$ and $B=T\cdot A$, (\ref{eq:glm_boundary_stack}) and (\ref{eq:glm_boundary_action}) turn this into the
+    operator and state decompositions.
 \end{proof}
 
 \begin{lemma}[Closedness from copies of one target]
@@ -214,7 +201,6 @@ $\Gamma_N(Y)$ of the MPS ground space.
     then $T$ is boundary closed. If $T\cdot A$ has such a decomposition
     into copies of $A$, then $T$ and $A$ are boundary compatible.
     In either case the output boundary is
-    $Z=\sum_cV_c(X\otimes Y)W_c$:
         \begin{tnmath}
             \[ \tn{ Z } = \sum_c\, \tn{ V_c : split, box & X & W_c : fuse, box \\ & Y & }. \]
         \end{tnmath}

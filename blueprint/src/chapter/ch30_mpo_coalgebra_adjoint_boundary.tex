@@ -4,9 +4,8 @@
 Let $H$ be a complex coalgebra with a conjugate-linear involution satisfying
 the coproduct compatibility $\Delta(x^*)=(*\otimes*)\Delta(x)$ of a
 $C^*$-weak Hopf algebra \cite[Definition~5.8]{Molnar2022MPOAlgebrasI}.
-The construction below uses only this coalgebra, a physical linear map, and
-a dual representation, requiring neither an antipode nor an integral. Unlike
-the dual $C^*$-algebra involution of
+The construction uses only this coalgebra, a physical linear map, and
+a dual representation. Unlike the dual $C^*$-algebra involution of
 \cite[Equation~(5.38)]{Molnar2022MPOAlgebrasI}, which composes with the
 antipode, the involution $\kappa$ defined below preserves convolution order.
 
@@ -57,15 +56,10 @@ antipode, the involution $\kappa$ defined below preserves convolution order.
     configurations $\sigma,\tau$ of length $N\geq0$, put
     $f_{\sigma,\tau}=f_{\sigma_0\tau_0}\cdots f_{\sigma_{N-1}\tau_{N-1}}$,
     with the empty product equal to $1$. Then
-    \begin{align}
-        T^{\sigma_0\tau_0}\cdots T^{\sigma_{N-1}\tau_{N-1}}
-                                & =\psi(f_{\sigma,\tau}), \notag \\
-        \kappa(f_{\sigma,\tau}) & =f_{\tau,\sigma}.
-        \label{eq:glm_dual_representation_words}
-    \end{align}
-        \begin{tnmath}
-            \[ \tn{ T : up=\sigma_0, down=\tau_0 & T : up=\sigma_1, down=\tau_1 & \cdots & T : up=\sigma_{N-1}, down=\tau_{N-1} } = \tn{ \psi(f_{\sigma,\tau}) }. \]
-        \end{tnmath}
+    \begin{tnmath}
+        \[ \tn{ T : up=\sigma_0, down=\tau_0 & T : up=\sigma_1, down=\tau_1 & \cdots & T : up=\sigma_{N-1}, down=\tau_{N-1} } = \tn{ \psi(f_{\sigma,\tau}) }, \qquad
+            \kappa(f_{\sigma,\tau}) = f_{\tau,\sigma}. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -76,21 +70,6 @@ antipode, the involution $\kappa$ defined below preserves convolution order.
 \end{proof}
 
 
-% TENKZ-COALGEBRA-WORDS-BEGIN
-% Formula: (T^{sigma_0 tau_0} ... T^{sigma_{N-1} tau_{N-1}})_{alpha beta}
-% = psi(f_{sigma_0 tau_0} ... f_{sigma_{N-1} tau_{N-1}})_{alpha beta},
-% the first identity of eq:glm_dual_representation_words, coefficientwise
-% in fixed configurations sigma, tau of length N.
-% Ink-to-index map: box n is T^{sigma_n tau_n}; its north physical leg
-% sigma_n is the output (row) index and its south physical leg tau_n the
-% input (column) index of phi(x). West ports are matrix rows, east ports
-% are matrix columns. External alpha, beta range over Fin D.
-% Contracted legs: the D-dimensional virtual bonds between adjacent boxes.
-% Three sites are drawn and the dots atom stands for the remaining ones.
-% On the right, sigma and tau are labels of the functional, not legs.
-% Boundary signature: left open:w, open:e, phys:n=N, phys:s=N; right
-% open:w, open:e.
-% TENKZ-COALGEBRA-WORDS-END
 
 \begin{lemma}[One adjoint boundary at every length]
     \label{thm:glm_coalgebra_adjoint_boundary}
@@ -128,33 +107,14 @@ antipode, the involution $\kappa$ defined below preserves convolution order.
     $\operatorname{tr}(Y)=\overline{\operatorname{tr}(X)}$.
 \end{proof}
 
-Coefficientwise, (\ref{eq:glm_coalgebra_adjoint_boundary}) says for $N\geq1$ that the adjoint, which exchanges
-the upper and lower physical legs of every letter and conjugates every entry without a
-virtual transpose, is the same ring closed by the single boundary $Y$:
-% TENKZ-COALGEBRA-ADJOINT-BEGIN
-% Formula: tr(Y T^{sigma_0 tau_0} ... T^{sigma_{N-1} tau_{N-1}})
-% = tr(conj(X) conj(T^{tau_0 sigma_0}) ... conj(T^{tau_{N-1} sigma_{N-1}})),
-% the (sigma, tau) coefficient of eq:glm_coalgebra_adjoint_boundary,
-% where conj is entrywise complex conjugation.
-% Ink-to-index map: a box M has west virtual row index and east virtual
-% column index; adjacent east/west legs are contracted, and the periodic
-% closure contracts the final east leg with the first west leg, so the
-% row reads as a trace from left to right. North physical legs are
-% output indices and south physical legs are input indices: on the left,
-% site n carries sigma_n north and tau_n south; on the right the same
-% labels appear exchanged, tau_n north and sigma_n south, on the
-% conjugated letters. The boundary boxes have virtual legs only.
-% Three sites are drawn and the dots atom stands for the remaining ones.
-% Boundary signature on both sides: virtual-west=0, virtual-east=0,
-% physical-north=N, physical-south=N.
+In coefficients, for $N\geq1$, the adjoint exchanges the upper and lower legs of
+every letter and conjugates its entries, without a virtual transpose:
 \begin{tnmath}
     \begin{align*}
-        & \tr(YT^{\sigma_0\tau_0}\cdots T^{\sigma_{N-1}\tau_{N-1}})=\overline{\tr(XT^{\tau_0\sigma_0}\cdots T^{\tau_{N-1}\sigma_{N-1}})}, \\
         & \tn[trace]{ Y & T : up=\sigma_0, down=\tau_0 & T : up=\sigma_1, down=\tau_1 & \cdots & T : up=\sigma_{N-1}, down=\tau_{N-1} } \\
         & \qquad = \tn[trace]{ \overline X & \overline T : up=\tau_0, down=\sigma_0 & \overline T : up=\tau_1, down=\sigma_1 & \cdots & \overline T : up=\tau_{N-1}, down=\sigma_{N-1} }.
     \end{align*}
 \end{tnmath}
-% TENKZ-COALGEBRA-ADJOINT-END
 
 \begin{lemma}[Canonical parent symmetry of a dual representation]
     \label{thm:glm_dual_representation_parent}

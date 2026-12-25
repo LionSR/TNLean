@@ -3,24 +3,16 @@
 
 Theorem~\ref{thm:mpo_fusion_weak_hopf_realization} builds a weak-Hopf
 representation on the dual convolution pre-bialgebra $H=B^*$ of a complete
-zipper fusion family $\{T_c\}_{c\in\mathcal{I}}$ using the candidate antipode
+zipper fusion family $\{T_c\}_{c\in\mathcal{I}}$ from the candidate antipode
 $T=S^*$ dual to $S(X)=\sigma(X)^\dagger$ and the unit-block trace functional
-$\Omega_{e_0}(X)=\tr(X_{e_0})$, leaving open which full $C^*$-weak-Hopf
-antipode axioms, second convolution identities, and two-sided Haar invariance
-properties hold beyond the row-orthonormality condition
+$\Omega_{e_0}(X)=\tr(X_{e_0})$. This section determines which of the
+$C^*$-weak-Hopf antipode axioms, the second convolution identity, and the
+two-sided Haar invariance hold beyond the row-orthonormality condition
 (\ref{eq:mpo_active_unit_row_ortho})~\cite{Molnar2022MPOAlgebrasI,
-    GarreRubio2023MPOSym, gap:glm23_mixed_weak_hopf_realization}. This section
-resolves all three questions: Theorem~\ref{thm:mpo_fusion_dual_antipode}
-separates the unconditional antipode identities from those requiring unitary
-physical-adjoint gauges, isometric fusion tensors, or Hermitian counits;
-Theorem~\ref{thm:mpo_fusion_second_convolution} characterizes the second
-convolution identity by column-orthonormality of the unit block and identifies
-automatic sufficiency regimes; Theorem~\ref{thm:mpo_fusion_haar_invariance}
-characterizes Hopf and weak-Hopf two-sided Haar invariance of $\Omega_{e_0}$
-and proves a multi-block obstruction to Hopf Haar invariance; and
+    GarreRubio2023MPOSym, gap:glm23_mixed_weak_hopf_realization}, and
 Lemmas~\ref{lem:mpo_dual_antipode_pair_groupoid}
 and~\ref{lem:mpo_dual_antipode_haar_models} exhibit finite models separating
-every hypothesis.
+the hypotheses.
 
 \begin{tntensors}
     \tndeclare{T_c,T_{e_0}}{mpo, orange, bond[orange]}
@@ -107,7 +99,7 @@ every hypothesis.
         \item The coalgebra, algebra, involution, star-commutation, and
               weak-Hopf antipode axioms for $T$ correspond by exact duality to
               those for $S$:
-              \begin{align}
+              \begin{align*}
                   \Delta_H\circ T=\tau\circ(T\otimes T)\circ\Delta_H
                    & \iff \forall x,y\in B,\; S(xy)=S(y)S(x),                 \\
                   \varepsilon_H\circ T=\varepsilon_H
@@ -126,7 +118,7 @@ every hypothesis.
                   \\
                   m_H\circ(T\otimes\id)\circ\Delta_H=\varepsilon_s
                    & \iff m_B\circ(S\otimes\id)\circ\Delta_B=\varepsilon_s.
-              \end{align}
+              \end{align*}
         \item For every $\Omega\in H$ and $x\in B$, the left convolution
               evaluates as
               \begin{align}
@@ -198,11 +190,11 @@ every hypothesis.
               boundary star involution $\sigma$, $S(XY)=S(Y)S(X)$ and
               $S(1_B)=1_B$; hence $T$ is a coalgebra anti-homomorphism
               preserving the counit,
-              \begin{align}
+              \begin{align*}
                   \Delta_H(T(f)) & =\tau\bigl((T\otimes T)(\Delta_H(f))\bigr),
                   \qquad
                   \varepsilon_H(T(f)) =\varepsilon_H(f),
-              \end{align}
+              \end{align*}
               and satisfies the twisted involutions
               $(*\circ T)^2=\id_H$ and $(T\circ *)^2=\id_H$ for all $f\in H$.
         \item \emph{Involution and star-commutation.} The four conditions
@@ -288,20 +280,17 @@ every hypothesis.
               $\tau(\Delta_H(\Omega_{e_0}))=\Delta_H(\Omega_{e_0})$.
         \item The right and left integral convolution identities are equivalent
               to row- and column-orthonormality of block $e_0$, respectively:
-              \begin{align}
-                  m_H\bigl((\id\otimes T)(\Delta_H(\Omega_{e_0}))\bigr)=1_H
-                   & \iff \forall i,k,\;
-                  \tr\Bigl(\sum_{j=0}^{d-1}T_{e_0}^{ij}(T_{e_0}^{kj})^\dagger\Bigr)=\delta_{ik},
-                  \label{eq:mpo_antipode_right_conv_iff} \\
-                  m_H\bigl((T\otimes\id)(\Delta_H(\Omega_{e_0}))\bigr)=1_H
-                   & \iff \forall i,k,\;
-                  \tr\Bigl(\sum_{j=0}^{d-1}(T_{e_0}^{ji})^\dagger T_{e_0}^{jk}\Bigr)=\delta_{ik}.
-                  \label{eq:mpo_antipode_left_conv_iff}
-              \end{align}
-              Row- and column-orthonormality are the contractions
               \begin{tnmath}
-                  \[ \tn{ ( & T_{e_0} : up=i & ) \\ & \bar T_{e_0} : down=k & } = \delta_{ik}, \qquad
-                      \tn{ ( & \bar T_{e_0} : up=i & ) \\ & T_{e_0} : down=k & } = \delta_{ik}. \]
+                  \begin{align}
+                      m_H\bigl((\id\otimes T)(\Delta_H(\Omega_{e_0}))\bigr)=1_H
+                       & \iff \forall i,k,\;
+                      \tr\Bigl(\sum_{j=0}^{d-1}T_{e_0}^{ij}(T_{e_0}^{kj})^\dagger\Bigr) = \tn{ ( & T_{e_0} : up=i & ) \\ & \bar T_{e_0} : down=k & } = \delta_{ik},
+                      \label{eq:mpo_antipode_right_conv_iff} \\
+                      m_H\bigl((T\otimes\id)(\Delta_H(\Omega_{e_0}))\bigr)=1_H
+                       & \iff \forall i,k,\;
+                      \tr\Bigl(\sum_{j=0}^{d-1}(T_{e_0}^{ji})^\dagger T_{e_0}^{jk}\Bigr) = \tn{ ( & \bar T_{e_0} : up=i & ) \\ & T_{e_0} : down=k & } = \delta_{ik}.
+                      \label{eq:mpo_antipode_left_conv_iff}
+                  \end{align}
               \end{tnmath}
         \item If $\chi_{e_0}=1$, then row- and column-orthonormality of $e_0$
               are equivalent, so row-orthonormality implies
@@ -362,22 +351,16 @@ every hypothesis.
               \end{align}
         \item Hopf left and right Haar invariance of $\Omega_{e_0}$ are
               characterized across all blocks $c\in\mathcal{I}$ and all $i,k$ by
-              \begin{align}
-                  \forall f\in H,\; f\,\Omega_{e_0}=\varepsilon_H(f)\,\Omega_{e_0}
-                   & \iff \forall c,i,k,\;
-                  \sum_{j=0}^{d-1}\tr(T_{e_0}^{jk})\,T_c^{ij}
-                  =\tr(T_{e_0}^{ik})\,I_{\chi_c},
-                  \label{eq:mpo_antipode_hopf_left_haar} \\
-                  \forall f\in H,\; \Omega_{e_0}\,f=\varepsilon_H(f)\,\Omega_{e_0}
-                   & \iff \forall c,i,k,\;
-                  \sum_{j=0}^{d-1}\tr(T_{e_0}^{ij})\,T_c^{jk}
-                  =\tr(T_{e_0}^{ik})\,I_{\chi_c}.
-                  \label{eq:mpo_antipode_hopf_right_haar}
-              \end{align}
-              As pictures, the two conditions on the right are
               \begin{tnmath}
-                  \[ \tn{ T_c : up=i \\ T_{e_0} : down=k, left=@x, right=@x } = \tr(T_{e_0}^{ik})\, \tn{ - : orange }, \qquad
-                      \tn{ T_{e_0} : up=i, left=@x, right=@x \\ T_c : down=k } = \tr(T_{e_0}^{ik})\, \tn{ - : orange }. \]
+                  \begin{align}
+                      \forall f\in H,\; f\,\Omega_{e_0}=\varepsilon_H(f)\,\Omega_{e_0}
+                       & \iff \forall c,i,k,\;
+                      \tn{ T_c : up=i \\ T_{e_0} : down=k, left=@x, right=@x } = \tr(T_{e_0}^{ik})\, \tn{ - : orange },
+                      \label{eq:mpo_antipode_hopf_left_haar} \\
+                      \forall f\in H,\; \Omega_{e_0}\,f=\varepsilon_H(f)\,\Omega_{e_0}
+                       & \iff \forall c,i,k,\;
+                      \tn{ T_{e_0} : up=i, left=@x, right=@x \\ T_c : down=k } = \tr(T_{e_0}^{ik})\, \tn{ - : orange }. \notag
+                  \end{align}
               \end{tnmath}
         \item Weak-Hopf left and right Haar invariance of $\Omega_{e_0}$ are
               characterized across all blocks $c\in\mathcal{I}$ and all $i,k$ by
@@ -385,8 +368,7 @@ every hypothesis.
                   \forall f\in H,\; f\,\Omega_{e_0}=\varepsilon_t(f)\,\Omega_{e_0}
                    & \iff \forall c,i,k,\;
                   \sum_{j=0}^{d-1}\tr(T_{e_0}^{jk})\,T_c^{ij}
-                  =\sum_{j=0}^{d-1}\tr(T_{e_0}^{jk})\,\varepsilon_t(T^{ij})_c,
-                  \label{eq:mpo_antipode_wh_left_haar} \\
+                  =\sum_{j=0}^{d-1}\tr(T_{e_0}^{jk})\,\varepsilon_t(T^{ij})_c, \notag \\
                   \forall f\in H,\; \Omega_{e_0}\,f=\Omega_{e_0}\,\varepsilon_s(f)
                    & \iff \forall c,i,k,\;
                   \sum_{j=0}^{d-1}\tr(T_{e_0}^{ij})\,T_c^{jk}
@@ -470,7 +452,7 @@ every hypothesis.
         \item The left and right weak-unit comultiplication laws in $H$,
               \begin{align}
                   (\Delta_H(1_H)\otimes 1_H)(1_H\otimes\Delta_H(1_H))
-                   & =\Delta_H^{(2)}(1_H), \\
+                   & =\Delta_H^{(2)}(1_H), \notag \\
                   (1_H\otimes\Delta_H(1_H))(\Delta_H(1_H)\otimes 1_H)
                    & =\Delta_H^{(2)}(1_H),
                   \label{eq:mpo_dual_weak_unit_laws}
@@ -656,12 +638,12 @@ every hypothesis.
     and $(\Omega_0\,e_{1,0,0})(T^{01})=1\neq 0$ via
     (\ref{eq:mpo_antipode_haar_letter}) refutes Hopf and weak-Hopf left and
     right Haar invariance. For item~2, defining
-    \begin{align}
+    \begin{align*}
         T^{00} & =\tfrac{12}{13}\diag\bigl(\tfrac{1+\mathrm{i}}{2},\tfrac{1-\mathrm{i}}{2}\bigr),
                & T^{01}                                                                           & =\tfrac{5}{13}E_{01},                                                            \\
         T^{10} & =\tfrac{16}{65}E_{10},
                & T^{11}                                                                           & =\tfrac{63}{65}\diag\bigl(\tfrac{1-\mathrm{i}}{2},\tfrac{1+\mathrm{i}}{2}\bigr),
-    \end{align}
+    \end{align*}
     yields a basis of $M_2(\C)$ obeying $\overline{T^{ki}}=G T^{ik} G$ for
     $G=\bigl(\begin{smallmatrix}0 & 5/4\\4/5 & 0\end{smallmatrix}\bigr)$ with
     $G^2=I_2$. Direct evaluation confirms
