@@ -6,9 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeSectorSum
-public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-public import QICLean.Channel.TransferMatrix.Basic
-import QICLean.Analysis.Norm.NormedRingTelescoping
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
@@ -195,14 +192,11 @@ theorem exists_norm_sector_overlap_sub_weight_le (D : ℕ) :
         C₁ * (M * Real.sqrt δ) * Real.exp (C₁ * (M * Real.sqrt δ)) := by
   classical
   obtain ⟨c, hc, hb⟩ := exists_uniform_reference_bounds D
-  let trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   let L : ℝ := c * (D : ℝ) ^ 3
   have hc0 : 0 ≤ c := by linarith
-  have hL : 0 ≤ L := by positivity
-  let K : ℝ := c * L
-  have hK : 0 ≤ K := mul_nonneg hc0 hL
-  let C₁ : ℝ := ‖trL‖ * c * K + K + 1
-  refine ⟨C₁, by dsimp [C₁]; positivity,
+  obtain ⟨C₁, hC₁, hbound⟩ := exists_norm_trace_prod_sub_trace_prod_le_of_reference_bounds D c L hc
+    (by positivity)
+  refine ⟨C₁, hC₁,
     fun {d N M b} _ {Dj} Aj ι μ σ ℓ hN hℓ hι hdisj hμ hσ htr δ hδ hdiag hoff j => ?_⟩
   have hDj : ∀ k, 0 < Dj k := fun k => by
     have := Matrix.neZero_of_trace_eq_one (htr k 0)
@@ -349,24 +343,8 @@ theorem exists_norm_sector_overlap_sub_weight_le (D : ℕ) :
       rw [List.getElem_range]
       simp only [X, hm', ↓reduceDIte]
     rw [h1, hlist]
-  rw [hinner, ← htraceY, ← Matrix.trace_sub]
-  change ‖trL (((List.range M).map X).prod - ((List.range M).map Y).prod)‖ ≤ _
-  have ht := norm_prod_range_sub_prod_range_le_of_forall_norm_prod_le hY hXY M
-  have hgeom := one_add_pow_sub_one_le_mul_exp
-    (show 0 ≤ c * (L * Real.sqrt δ) by positivity) M
-  calc ‖trL (((List.range M).map X).prod - ((List.range M).map Y).prod)‖
-      ≤ ‖trL‖ * ‖((List.range M).map X).prod - ((List.range M).map Y).prod‖ := trL.le_opNorm _
-    _ ≤ ‖trL‖ * (c * ((1 + c * (L * Real.sqrt δ)) ^ M - 1)) := by gcongr
-    _ ≤ ‖trL‖ * (c * (M * (c * (L * Real.sqrt δ)) *
-        Real.exp (M * (c * (L * Real.sqrt δ))))) := by gcongr
-    _ = ‖trL‖ * c * K * (M * Real.sqrt δ) * Real.exp (K * (M * Real.sqrt δ)) := by
-        dsimp [K]; ring_nf
-    _ ≤ C₁ * (M * Real.sqrt δ) * Real.exp (C₁ * (M * Real.sqrt δ)) := by
-        have hKC : K ≤ C₁ := by
-          dsimp [C₁]
-          linarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc0) hK]
-        have hKC' : ‖trL‖ * c * K ≤ C₁ := by dsimp [C₁]; linarith
-        gcongr
+  rw [hinner, ← htraceY]
+  exact hbound X Y hδ hY hXY M
 
 end SectorOverlap
 

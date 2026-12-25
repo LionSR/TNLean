@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 import QICLean.Analysis.Projection.TwoProjectionCompression
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The projection defect of two overlapping intervals
