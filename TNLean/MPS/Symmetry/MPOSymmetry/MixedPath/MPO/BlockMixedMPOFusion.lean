@@ -354,10 +354,10 @@ theorem isBiorthogonalDecomposition_blockMixedMPO (a b : Fin r)
         (operatorSector_fusion_entry O₀ VF₀ WF₀ a b (hF₀ a b) y x)
         (operatorSector_fusion_entry O₁ VF₁ WF₁ a b (hF₁ a b) y x)
         (blockCrossEndpoint_fusion_entry VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁
-          hF₀ hA₀ hF₁ hA₁ hInj₀' hInj₁' hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁ a b x y
+          hF₀ hA₀ hF₁ hA₁ hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁ a b x y
           (hL x y))
         (blockCrossEndpoint_fusion_entry VF₁ WF₁ VA₁ WA₁ VF₀ WF₀ VA₀ WA₀
-          hF₁ hA₁ hF₀ hA₀ hInj₁' hInj₀' hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀ a b x y
+          hF₁ hA₁ hF₀ hA₀ hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀ a b x y
           (hL x y).symm)
         p₁ p₂ q₁ q₂ α γ β δ
 

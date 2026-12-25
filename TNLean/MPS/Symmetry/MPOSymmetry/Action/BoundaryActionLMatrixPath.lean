@@ -137,7 +137,7 @@ private theorem sequentialActionAnalysis_eq_sum_actionLMatrix
       MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A x))
         (fun q : (y : Fin s) × Fin (M a x y) ↦ A q.1)
         (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
-    (hInj : ∀ x, Kraus.IsInjective (A x)) (hne : MPSTensor.BlocksNotGaugePhaseEquiv A)
+    (hNormal : ∀ x, Kraus.IsNormal (A x)) (hne : MPSTensor.BlocksNotGaugePhaseEquiv A)
     (hD : ∀ x, 0 < D x) (a b : Fin r) (x y : Fin s)
     (p : SequentialActionMultiplicity M a b x y) :
     (sequentialActionAnalysis VA a b x ⟨⟨p.1, p.2.2⟩, ⟨y, p.2.1⟩⟩ :
@@ -146,9 +146,8 @@ private theorem sequentialActionAnalysis_eq_sum_actionLMatrix
         (fusionThenActionAnalysis VF VA a b x ⟨⟨q.1, q.2.2⟩, ⟨y, q.2.1⟩⟩ :
           Matrix (Fin (D y)) (Fin (χ a * χ b * D x)) ℂ) := by
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj x).isNormal) hD hne
-  have h := actionLMatrix_analysis VF WF VA WA hF hA (fun y ↦ (hInj y).isNormal) hD a b x hL
-    hSpan
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hD hne
+  have h := actionLMatrix_analysis VF WF VA WA hF hA hD a b x hL hSpan
   refine Matrix.ext fun (u : Fin (D y)) w ↦ ?_
   have hu := congrFun (congrFun h ⟨y, p, u⟩) w
   rw [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_eq_single y] at hu
@@ -198,14 +197,14 @@ private theorem sequentialPairing_eq_mul
       MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A x))
         (fun q : (y : Fin s) × Fin (M a x y) ↦ A q.1)
         (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
-    (hInj : ∀ x, Kraus.IsInjective (A x)) (hne : MPSTensor.BlocksNotGaugePhaseEquiv A)
+    (hNormal : ∀ x, Kraus.IsNormal (A x)) (hne : MPSTensor.BlocksNotGaugePhaseEquiv A)
     (hD : ∀ x, 0 < D x) (a b : Fin r) (x y : Fin s) :
     sequentialPairing WF VA WA₀ a b x y =
       actionLMatrix WF VA WA a b x y * fusionPairing VF WF VA WA₀ a b x y := by
   refine Matrix.ext fun p q' ↦ ?_
   rw [Matrix.mul_apply]
   simp only [sequentialPairing, fusionPairing, Matrix.of_apply]
-  rw [sequentialActionAnalysis_eq_sum_actionLMatrix VF WF hF hA hInj hne hD a b x y p]
+  rw [sequentialActionAnalysis_eq_sum_actionLMatrix VF WF hF hA hNormal hne hD a b x y p]
   simp only [Matrix.sum_mul, Matrix.smul_mul, Matrix.trace_sum, Matrix.trace_smul,
     smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
@@ -259,7 +258,7 @@ private theorem fusionPairing_self
 
 /-- **The first-order change of the L-symbols is a gauge transformation.**
 Fix the operator blocks `O`, the exact fusion maps `VF, WF`, and positive
-bond dimensions `D`. Let the state blocks `A γ` be injective and pairwise
+bond dimensions `D`. Let the state blocks `A γ` be normal and pairwise
 inequivalent near `γ₀`, with exact action maps `VA γ, WA γ`. If the
 analysis maps are differentiable at `γ₀` with derivative in the span of the
 action tensors at `γ₀`, `dV^i = ∑_{i'} X[i,i'] V^{i'}`, then every L entry
@@ -287,7 +286,7 @@ $L'^{zij}_{c\mu k} = \sum_{\hat i,\hat j,\hat k}
 that the $L'$-symbol is in the same class as the $L$-symbol since they are
 related by a (differentiable) gauge transformation."
 
-The hypotheses are the source's:
+The hypotheses are the source's, with normality in place of injectivity:
 * fixed operators and fusion maps: "by assumption, the symmetry operators
   are the same along such path" (line 1359);
 * exact action tensors near `γ₀`: "We further assume that there are action
@@ -295,10 +294,10 @@ The hypotheses are the source's:
   satisfied", for paths "that have an exact MPS ground space through the
   whole path, so that a set of L-symbols can also be defined all along"
   (lines 1269--1272);
-* injective, pairwise inequivalent blocks: "we restrict w.l.o.g. to MPSs
-  whose blocks are injective and orthogonal between each other"
+* normal, pairwise inequivalent blocks; the source assumes injective ones:
+  "we restrict w.l.o.g. to MPSs whose blocks are injective and orthogonal between each other"
   (line 317) and "we can assume that the MPS tensors are injective and
-  orthogonal between them" (line 1332); for injective blocks,
+  orthogonal between them" (line 1332); for normal blocks,
   orthogonality in the thermodynamic limit is pairwise
   non-proportionality, `BlocksNotGaugePhaseEquiv`;
 * a fixed bond dimension: "we assume for now that the bond dimension does
@@ -320,7 +319,7 @@ theorem hasDerivAt_actionLMatrix
       MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A γ x))
         (fun q : (y : Fin s) × Fin (M a x y) ↦ A γ q.1)
         (fun q ↦ VA γ a x q.1 q.2) (fun q ↦ WA γ a x q.1 q.2))
-    (hInj : ∀ᶠ γ in 𝓝 γ₀, ∀ x, Kraus.IsInjective (A γ x))
+    (hNormal : ∀ᶠ γ in 𝓝 γ₀, ∀ x, Kraus.IsNormal (A γ x))
     (hne : ∀ᶠ γ in 𝓝 γ₀, MPSTensor.BlocksNotGaugePhaseEquiv (A γ))
     (hD : ∀ x, 0 < D x)
     (X : ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ)
@@ -376,7 +375,7 @@ theorem hasDerivAt_actionLMatrix
       (hdV _ _ _ _) (hasDerivAt_const_entries _) u v
   have hRP : ∀ᶠ γ in 𝓝 γ₀, sequentialPairing WF (VA γ) (WA γ₀) a b x y =
       actionLMatrix WF (VA γ) (WA γ) a b x y * fusionPairing VF WF (VA γ) (WA γ₀) a b x y := by
-    filter_upwards [hA, hInj, hne] with γ h₁ h₂ h₃
+    filter_upwards [hA, hNormal, hne] with γ h₁ h₂ h₃
     exact sequentialPairing_eq_mul VF WF hF h₁ h₂ h₃ hD a b x y
   have key := Matrix.hasDerivAt_entries_of_eventually_eq_mul hRP
     (fusionPairing_self VF WF hF hA₀ hD a b x y) hRd hPd ⟨z, i, j⟩ ⟨c, k, μ⟩
@@ -472,7 +471,7 @@ private theorem actionAnalysis_mul_synthesis
 /-- **The class of the L-symbols is constant along a symmetric path.**
 Fix the operator blocks `O`, the exact fusion maps `VF, WF`, and positive
 bond dimensions `D`. On a connected open parameter set `U`, let the state
-blocks `A γ` be injective and pairwise inequivalent with exact action maps
+blocks `A γ` be normal and pairwise inequivalent with exact action maps
 `VA γ, WA γ`, and let the analysis maps be differentiable at every `γ ∈ U`
 with derivative in the span of the action tensors at `γ`,
 `dV^i = ∑_{i'} X(γ)[i,i'] V^{i'}(γ)`. Then for any `γ₀, γ ∈ U` there are
@@ -492,8 +491,8 @@ transformation."
 
 The hypotheses are those of `hasDerivAt_actionLMatrix`, the source's, at
 every point of the path: fixed operators and fusion maps (line 1359), exact
-action tensors along the whole path (lines 1269--1272), injective blocks
-orthogonal between each other (lines 317 and 1332), a fixed bond dimension
+action tensors along the whole path (lines 1269--1272), normal blocks
+(injective in the source) orthogonal between each other (lines 317 and 1332), a fixed bond dimension
 (line 1361), and the span assumption on the derivative of the action
 tensors at every point (lines 1387--1405). The last two are the source's
 assumptions at line 1361, "we assume for now that the bond dimension does
@@ -518,7 +517,7 @@ theorem exists_actionLMatrix_regauge_of_hasDerivAt
       MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A γ x))
         (fun q : (y : Fin s) × Fin (M a x y) ↦ A γ q.1)
         (fun q ↦ VA γ a x q.1 q.2) (fun q ↦ WA γ a x q.1 q.2))
-    (hInj : ∀ γ ∈ U, ∀ x, Kraus.IsInjective (A γ x))
+    (hNormal : ∀ γ ∈ U, ∀ x, Kraus.IsNormal (A γ x))
     (hne : ∀ γ ∈ U, MPSTensor.BlocksNotGaugePhaseEquiv (A γ))
     (hD : ∀ x, 0 < D x)
     (X : ℝ → ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ)
@@ -584,7 +583,7 @@ theorem exists_actionLMatrix_regauge_of_hasDerivAt
         obtain ⟨rfl, h⟩ := h
         simpa using (Prod.ext_iff.1 (eq_of_heq h)).2)]
       simp [kronId]
-  have hseq := sequentialPairing_eq_mul VF WF (WA₀ := WA') hF (hA γ hγ) (hInj γ hγ)
+  have hseq := sequentialPairing_eq_mul VF WF (WA₀ := WA') hF (hA γ hγ) (hNormal γ hγ)
     (hne γ hγ) hD a b x y
   rw [hfus, Matrix.mul_one] at hseq
   have hL : actionLMatrix WF (VA γ) (WA γ) a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ =
@@ -625,7 +624,7 @@ theorem actionLMatrix_gaugeEquiv_of_continuous
       MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A γ x))
         (fun q : (y : Fin s) × Fin (M a x y) ↦ A γ q.1)
         (fun q ↦ VA γ a x q.1 q.2) (fun q ↦ WA γ a x q.1 q.2))
-    (hInj : ∀ t ∈ Set.Icc α β, ∀ᶠ γ in 𝓝 t, ∀ x, Kraus.IsInjective (A γ x))
+    (hNormal : ∀ t ∈ Set.Icc α β, ∀ᶠ γ in 𝓝 t, ∀ x, Kraus.IsNormal (A γ x))
     (hne : ∀ t ∈ Set.Icc α β, ∀ᶠ γ in 𝓝 t, MPSTensor.BlocksNotGaugePhaseEquiv (A γ))
     (hD : ∀ x, 0 < D x)
     (X g : ℝ → ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ)
@@ -653,7 +652,7 @@ theorem actionLMatrix_gaugeEquiv_of_continuous
     fun u p q ↦ actionLMatrix WF (VA u) (WA u) a b x y ⟨z, p.1, p.2⟩ ⟨c, q, μ⟩
   have hL := Matrix.eq_kronecker_mul_initial_mul_inv_of_hasDerivAt (L := L)
     (hX a z y) (hX b x z) (hX c x y) (hg' a z y) (hg' b x z) (hg' c x y)
-    (fun u hu i j k ↦ hasDerivAt_actionLMatrix VF WF hF (hA u hu) (hInj u hu)
+    (fun u hu i j k ↦ hasDerivAt_actionLMatrix VF WF hF (hA u hu) (hNormal u hu)
       (hne u hu) hD (X u) (hdV u hu) a b c x y z i j k μ)
     hγ₀ (hg₀ a z y) (hg₀ b x z) (hg₀ c x y) ht
   have heq := congrFun (congrFun hL (i, j)) k
@@ -709,7 +708,7 @@ theorem exists_actionLMatrix_gaugeEquiv_of_contDiff
       MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A γ x))
         (fun q : (y : Fin s) × Fin (M a x y) ↦ A γ q.1)
         (fun q ↦ VA γ a x q.1 q.2) (fun q ↦ WA γ a x q.1 q.2))
-    (hInj : ∀ t ∈ Set.Icc α β, ∀ᶠ γ in 𝓝 t, ∀ x, Kraus.IsInjective (A γ x))
+    (hNormal : ∀ t ∈ Set.Icc α β, ∀ᶠ γ in 𝓝 t, ∀ x, Kraus.IsNormal (A γ x))
     (hne : ∀ t ∈ Set.Icc α β, ∀ᶠ γ in 𝓝 t, MPSTensor.BlocksNotGaugePhaseEquiv (A γ))
     (hD : ∀ x, 0 < D x)
     (X : ℝ → ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ)
@@ -745,7 +744,7 @@ theorem exists_actionLMatrix_gaugeEquiv_of_contDiff
     have h := HasDerivAt.comp_sub_const t γ₀ (hU a x y (t - γ₀))
     rwa [hshift] at h
   refine ⟨g, hg₀, hg, fun t ht ↦ ?_⟩
-  exact actionLMatrix_gaugeEquiv_of_continuous VF WF hF hγ₀ hA hInj hne hD X g
+  exact actionLMatrix_gaugeEquiv_of_continuous VF WF hF hγ₀ hA hNormal hne hD X g
     (fun a x y ↦ (hX a x y).continuous.continuousOn) hdV hg₀
     (fun u _ a x y i j ↦ hasDerivAt_pi.mp (hasDerivAt_pi.mp (hg u a x y) i) j) ht
 

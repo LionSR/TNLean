@@ -147,7 +147,6 @@ theorem continuous_blockPeriodicMpvMapES_family
 interaction on the ring is the range of the component-vector map, including at the shortest ring
 containing the interaction. Source: arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem ker_hamiltonian_parentRingInteraction_toTensorFromBlocks_eq_range_blockPeriodicMpvMapES
-    [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S R N : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)

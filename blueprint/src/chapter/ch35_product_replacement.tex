@@ -80,10 +80,14 @@ coefficient matrices $M_k(\psi)$ and their ranks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_normalized_product_replacement,thm:chain_product_replacement_ranks}
-    Induct on $|S|$, applying
-    Lemma~\ref{thm:chain_normalized_product_replacement} at each cut and
-    preserving prior rank bounds via
-    Lemma~\ref{thm:chain_product_replacement_ranks}.
+    Treat the cuts of $S$ one after another, starting from $\chi=\psi$. At
+    $k\in S$ write $\xi=a\otimes b$ across $k$;
+    Lemma~\ref{thm:chain_normalized_product_replacement} replaces $\chi$ by a
+    unit MPS $\chi'$ with $M_k(\chi')=uv^{\mathsf T}$ and
+    $|\langle\xi,\chi\rangle|\le|\langle a,u\rangle|\,|\langle b,v\rangle|
+        =|\langle\xi,\chi'\rangle|$.
+    No cut rank increases (Lemma~\ref{thm:chain_product_replacement_ranks}), so
+    the cuts already treated keep rank at most one.
 \end{proof}
 
 \begin{definition}[Consecutive block products]
@@ -295,8 +299,12 @@ coefficient matrices $M_k(\psi)$ and their ranks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_copy_boundary_replacement,thm:chain_unit_copy_factors,thm:chain_copy_product_factor_mps}
-    Combine Lemmas~\ref{thm:chain_copy_boundary_replacement},
-    \ref{thm:chain_unit_copy_factors}, and~\ref{thm:chain_copy_product_factor_mps}.
+    Lemma~\ref{thm:chain_copy_boundary_replacement} replaces $\psi$ by a unit
+    MPS $\chi$ of no smaller overlap whose rank at every block boundary is at
+    most one. By Lemma~\ref{thm:chain_unit_copy_factors},
+    $\chi=\bigotimes_i\theta_i$ with unit $\theta_i$, and each $\theta_i$, being
+    a slice of $\chi$ up to a scalar, has bond dimension at most $D$
+    (Lemma~\ref{thm:chain_copy_product_factor_mps}).
 \end{proof}
 
 \begin{lemma}[Scalar amplification from an arbitrary MPS approximant]
@@ -316,6 +324,10 @@ coefficient matrices $M_k(\psi)$ and their ranks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_unit_mps_copy_replacement,thm:chain_copy_product_inner,thm:chain_copy_error_amplification}
-    Combine Lemmas~\ref{thm:chain_unit_mps_copy_replacement},
-    \ref{thm:chain_copy_product_inner}, and~\ref{thm:chain_copy_error_amplification}.
+    By Lemma~\ref{thm:chain_unit_mps_copy_replacement} there are unit block MPS
+    $\theta_i$ whose product has squared overlap $F'\ge F$ with
+    $\bigotimes_i\eta$, and $F'=\prod_i|\langle\eta,\theta_i\rangle|^2$ by
+    Lemma~\ref{thm:chain_copy_product_inner}. Since $T$ is nonincreasing,
+    $T(F')\le T(F)<1$, and Lemma~\ref{thm:chain_copy_error_amplification}
+    selects $\theta=\theta_i$.
 \end{proof}

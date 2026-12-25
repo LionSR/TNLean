@@ -32,17 +32,11 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Proposition 9.2, `08-scanner.tex`, lines 349–397 and 480–490, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
-## Source-power decay at the unchanged selected point
+## Absorbing the replica remainder
 
-The original target and shell entropy conclusions, target spectral window,
-fixed logarithmic transport cap and literal final scales bound the raw selected
-density. Its replica remainder is absorbed only after fixing the physical data.
-An attached proposition retains the energy and sharp-comparison conclusions
-already proved at the same selected point; it cannot change that point.
-
-The coefficient and the entropy input precede the size threshold. No endpoint
-estimate or density-power estimate is a premise. The raw selection inequality
-is exactly the output to be supplied by the source scanner.
+When the principal term is at most half of a positive bound, the budget is at most that bound
+for all sufficiently large replica counts. The threshold in the replica count depends on the
+physical data.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 457–490 and 839–865, revision
@@ -201,6 +195,24 @@ theorem selectedDensity_budget_le_principal
           (2 * (C₁ + 1) / (W * ((n * m : ℕ) : ℝ) * ε)) * R :=
       _root_.add_le_add (mul_le_mul_of_nonneg_left hprincipal (by positivity)) le_rfl
     _ = _ := by ring
+
+/-- When half of `η` bounds the principal term and the replica remainder `R` vanishes, the
+selected-density budget is eventually at most `η`. Source: `08-scanner.tex`, lines 480–490. -/
+theorem eventually_selectedDensity_budget_le
+    {n m : ℕ} (hn : 0 < n) (hm : 0 < m) {W a ε C₁ Cr Ct Cl e B G η : ℝ}
+    (hW : 0 < W) (ha : 0 ≤ a) (hε : 0 < ε) (hC₁ : 0 < C₁)
+    (hCr : 0 ≤ Cr) (hCt : 0 ≤ Ct) (hB : B ≤ Cr * W * (n : ℝ) ^ (1 + e))
+    (hG : G ≤ Ct * Real.log (n : ℝ) ^ Cl) (hη : 0 < η)
+    (hprincipal : 2 * (C₁ + 1) * (Cr + 2 * Ct) *
+      ((n : ℝ) ^ e / (m : ℝ) + a ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Cl) / ε ≤ η / 2)
+    {R : ℕ → ℝ} (hR : Filter.Tendsto R Filter.atTop (nhds 0)) :
+    ∀ᶠ k : ℕ in Filter.atTop, (2 * (C₁ + 1) / (W * ((n * m : ℕ) : ℝ) * ε)) *
+      (B + ((2 * n * m : ℕ) : ℝ) * G * W * a ^ (1 / 4 : ℝ) + R k) ≤ η := by
+  have hrem := hR.const_mul (2 * (C₁ + 1) / (W * ((n * m : ℕ) : ℝ) * ε))
+  rw [mul_zero] at hrem
+  filter_upwards [(tendsto_order.mp hrem).2 (η / 2) (by positivity)] with k hk
+  linarith only [hk, hprincipal,
+    selectedDensity_budget_le_principal hn hm hW ha hε hC₁ hCr hCt hB hG (R := R k)]
 
 end TNLean.PEPS.AreaLaw.Scan
 end

@@ -35,7 +35,7 @@ machinery (`GroupFamily.FusionData`, `ClosedFusion`, `AssociatorCohomology`,
    `ClosedFusion.FusionData.isMulCoboundary₃_omega_of_closed_fusion`, and
    `ClosedFusion.anomalyClass_eq_zero_of_closed_fusion`.
 2. **Direct derivation from arbitrary-boundary closedness (`IsBoundaryClosed`):**
-   combining `IsBoundaryClosed.exists_blockFusionDecomposition_of_isInjective` with
+   combining `IsBoundaryClosed.exists_blockFusionDecomposition_of_isNormal` with
    `linearIndependent_mpo_of_wordTupleSpanTop` derives the group multiplicities
    `δ_{c, eG (g * h)}` and exact closed `FusionData` directly from
    `IsBoundaryClosed` and the periodic product law `O_g O_h = O_{gh}`, with no
@@ -203,24 +203,24 @@ theorem isOnSite_and_anomalyClass_eq_zero_of_groupBiorthogonal
 
 /-- **Exact closed `FusionData` directly from arbitrary-boundary closedness (`IsBoundaryClosed`).**
 Given an arbitrary-boundary closed block-sum MPO tensor `T = toTensorFromBlocks (fun _ ↦ 1) O`
-with individually injective, positive-dimensional, gauge-phase-separated blocks obeying the
+with individually normal, positive-dimensional, gauge-phase-separated blocks obeying the
 periodic group product law `O_g O_h = O_{gh}`, block-fusion reconstruction
-(`IsBoundaryClosed.exists_blockFusionDecomposition_of_isInjective`) and simultaneous linear
+(`IsBoundaryClosed.exists_blockFusionDecomposition_of_isNormal`) and simultaneous linear
 independence force group fusion multiplicities `δ_{c, eG (g * h)}` and yield an exact closed
 `FusionData`. Source: GLM23, Appendix A and lines 641–656, 1211–1216. -/
 theorem exists_closed_fusionData_of_isBoundaryClosed_group
     {T : MPOTensor d (∑ a : Fin r, χ a)} (hT : IsBoundaryClosed T)
     (hBlocks : T = MPTensor.toTensorFromBlocks (fun _ ↦ 1) O)
-    (hInj : ∀ a, Kraus.IsInjective (O a))
+    (hNormal : ∀ a, Kraus.IsNormal (O a))
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (hmul : ∀ g h L, 0 < L → mpo (O (eG g)) L * mpo (O (eG h)) L = mpo (O (eG (g * h))) L) :
     ∃ fd : (groupFamilyOfEquiv eG hχ O).FusionData, fd.IsClosed := by
   classical
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun a ↦ (hInj a).isNormal) hχ hne
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hχ hne
   have hli := linearIndependent_mpo_of_wordTupleSpanTop hSpan hχ
   choose m V W hVW using fun a b ↦
-    hT.exists_blockFusionDecomposition_of_isInjective O hBlocks hInj hχ hne a b
+    hT.exists_blockFusionDecomposition_of_isNormal O hBlocks hNormal hχ hne a b
   have hm_eq : ∀ g h c, m (eG g) (eG h) c = if c = eG (g * h) then 1 else 0 := by
     intro g h c
     have hfus := isMPOFusionAlgebra_of_biorthogonalDecompositions V W hVW (eG g) (eG h) L hL
@@ -252,7 +252,7 @@ theorem isOnSite_and_anomalyClass_eq_zero_of_isBoundaryClosed_group
   let F := groupFamilyOfEquiv eG hχ O
   let hRep : F.IsNormalRepresentation := ⟨fun g ↦ (hInj (eG g)).isNormal, hmul⟩
   obtain ⟨fd, hcl⟩ := exists_closed_fusionData_of_isBoundaryClosed_group eG hχ O hT hBlocks
-    hInj hne hmul
+    (fun a ↦ (hInj a).isNormal) hne hmul
   exact ⟨isOnSite_of_closed_fusion (F := F) (fun g ↦ hInj (eG g)) hone hcl,
     fun g ↦ bondDim_eq_one_of_closed_fusion (F := F) (fun g ↦ hInj (eG g)) hone hcl g,
     anomalyClass_eq_zero_of_closed_fusion (F := F) hRep (fun g ↦ hInj (eG g)) hone hcl⟩
@@ -769,7 +769,7 @@ theorem actionLMatrix_eq_blockActionData_lSymbol
 include hD in
 /-- **Complete arbitrary-boundary group-action adapter and stabilizer classification.**
 From arbitrary-boundary closedness (`IsBoundaryClosed T`) and compatibility
-(`IsBoundaryCompatible T B`) of unweighted block sums with injective, positive-dimensional,
+(`IsBoundaryCompatible T B`) of unweighted block sums with normal, positive-dimensional,
 gauge-phase-separated blocks obeying periodic group fusion `O_g O_h = O_{gh}` and periodic
 block permutation `CarriesMPV`, constructs exact closed `FusionData` and exact
 `BlockActionData`, proves `d₂₃ (ad.lSymbol fd) = constCochain fd.omega`, trivializes
@@ -781,8 +781,8 @@ theorem exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group
     (hT : IsBoundaryClosed T) (hB : IsBoundaryCompatible T B)
     (hOp : T = MPTensor.toTensorFromBlocks (fun _ ↦ 1) O)
     (hState : B = MPTensor.toTensorFromBlocks (fun _ ↦ 1) A)
-    (hInjO : ∀ a, Kraus.IsInjective (O a)) (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
-    (hInjA : ∀ x, Kraus.IsInjective (A x)) (hneA : MPSTensor.BlocksNotGaugePhaseEquiv A)
+    (hNormalO : ∀ a, Kraus.IsNormal (O a)) (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
+    (hNormalA : ∀ x, Kraus.IsNormal (A x)) (hneA : MPSTensor.BlocksNotGaugePhaseEquiv A)
     (hmul : ∀ g h L, 0 < L → mpo (O (eG g)) L * mpo (O (eG h)) L = mpo (O (eG (g * h))) L)
     (hperm : ∀ g x, CarriesMPV (O (eG g)) (A (eX x)) (A (eX (g • x)))) :
     ∃ (fd : (groupFamilyOfEquiv eG hχ O).FusionData)
@@ -796,14 +796,14 @@ theorem exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group
           (fd.omega ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype))) := by
   classical
   let F := groupFamilyOfEquiv eG hχ O
-  have hRep : F.IsNormalRepresentation := ⟨fun g ↦ (hInjO (eG g)).isNormal, hmul⟩
+  have hRep : F.IsNormalRepresentation := ⟨fun g ↦ hNormalO (eG g), hmul⟩
   obtain ⟨fd, hcl⟩ := exists_closed_fusionData_of_isBoundaryClosed_group eG hχ O hT hOp
-    hInjO hneO hmul
+    hNormalO hneO hmul
   obtain ⟨L, hL, hSpanA⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInjA x).isNormal) hD hneA
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormalA hD hneA
   have hliA := hSpanA.linearIndependent_mpv hD
   choose M VA WA hA using fun a x ↦
-    hB.exists_blockActionDecomposition_of_isInjective O A hOp hState hInjA hD hneA a x
+    hB.exists_blockActionDecomposition_of_isNormal O A hOp hState hNormalA hD hneA a x
   have hM_eq : ∀ g x y, M (eG g) (eX x) y = if y = eX (g • x) then 1 else 0 := by
     intro g x y
     have hsym := isMPOSymmetricFamily_of_biorthogonalDecompositions VA WA hA (eG g) (eX x) L hL
@@ -820,10 +820,10 @@ theorem exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group
     exact_mod_cast Fintype.linearIndependent_iffₛ.1 hliA _ _ heq y
   let ad := blockActionDataOfGroupBiorthogonal eG eX hχ O A hM_eq VA WA hA
   refine ⟨fd, ad, hcl, fd.isMulCocycle₃_omega hRep,
-    ad.d₂₃_lSymbol hRep (fun x ↦ (hInjA (eX x)).isNormal) (fun x ↦ hD (eX x)) hperm,
+    ad.d₂₃_lSymbol hRep (fun x ↦ hNormalA (eX x)) (fun x ↦ hD (eX x)) hperm,
     fun x₀ H hfix ↦ ?_⟩
   exact hRep.isMulCoboundary₃_comap_omega_of_fixed fd
-    (fun x ↦ (hInjA (eX x)).isNormal) (fun x ↦ hD (eX x)) hperm H.subtype x₀
+    (fun x ↦ hNormalA (eX x)) (fun x ↦ hD (eX x)) hperm H.subtype x₀
     (fun h ↦ hfix h h.property)
 
 end ExactScalarIdentification

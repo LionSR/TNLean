@@ -43,8 +43,8 @@ fusion identity for their mixed operator. The rectangular action-tree
 contraction is evaluated against a matrix unit, and its independent finite
 sums are reordered into the operator-product contraction.
 
-The case of one block, represented by `Fin 1`, is stated separately: there an
-injective tensor has a positive word span, so no span is assumed.
+The case of one block, represented by `Fin 1`, is stated separately: there a
+normal tensor has a positive word span, so no span is assumed.
 
 ### References
 
@@ -82,9 +82,9 @@ variable {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
     MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A x))
       (fun q : (y : Fin s) × Fin (M a x y) ↦ A q.1)
       (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
-  (hNormal : ∀ y, Kraus.IsNormal (A y)) (hD : ∀ y, 0 < D y)
+  (hD : ∀ y, 0 < D y)
 
-include hF hA hNormal hD in
+include hF hA hD in
 /-- Sequential synthesis composed with the actual L matrix is
 fusion-then-action synthesis. Source: GLM23 `eq:F_symbol2` and `1Fsymbol`.
 The common support is derived from exact decompositions and a positive
@@ -97,6 +97,8 @@ theorem actionLMatrix_synthesis (a b : Fin r) (x : Fin s)
         (1 : Matrix (Fin (D y)) (Fin (D y)) ℂ)) =
       (MPSTensor.decompositionSynthesis (fusionThenActionSynthesis WF WA a b x)).submatrix
         id (fusionActionCoordinateEquiv (D := D) a b x) := by
+  have hNormal y : Kraus.IsNormal (A y) :=
+    ⟨L, hL, MPSTensor.isNBlkInjective_of_wordTupleSpanTop A hSpan y⟩
   rw [← fusionToSequentialComparison_eq_blockDiagonal VF WF VA WA hF hA hNormal hD
       a b x hSpan, Matrix.submatrix_mul_equiv]
   exact congrArg
@@ -218,11 +220,11 @@ variable {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
     IsBiorthogonalDecomposition (MPOTensor.actTensor (O a) (A x))
       (fun q : (y : Fin s) × Fin (M a x y) ↦ A q.1)
       (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
-  (hInj : ∀ y, Kraus.IsInjective (A y)) (hD : ∀ y, 0 < D y)
+  (hD : ∀ y, 0 < D y)
   {L : ℕ} (hL : 0 < L) (hSpan : WordTupleSpanTop A L)
 
-include hF hA hInj hD hL hSpan in
-/-- The two L relations of one fixed initial and final block, for injective
+include hF hA hD hL hSpan in
+/-- The two L relations of one fixed initial and final block, for
 blocks with a positive simultaneous word span. Source: GLM23
 `eq:F_symbol2` and `1Fsymbol`. -/
 theorem block_actionLMatrix_relations (a b : Fin r) (x y : Fin s) :
@@ -241,7 +243,7 @@ theorem block_actionLMatrix_relations (a b : Fin r) (x y : Fin s) :
     refine Matrix.ext fun u v => ?_
     have h := congrArg (fun Z ↦ Z ⟨y, p, u⟩ v)
       (MPOTensor.actionLMatrix_analysis VF WF VA WA
-        hF hA (fun y ↦ (hInj y).isNormal) hD a b x hL hSpan)
+        hF hA hD a b x hL hSpan)
     rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single y
       (fun y' _ hy' => Finset.sum_eq_zero fun w _ => by
         rw [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hy'), zero_mul])
@@ -259,7 +261,7 @@ theorem block_actionLMatrix_relations (a b : Fin r) (x y : Fin s) :
     refine Matrix.ext fun u v => ?_
     have h := congrArg (fun Z ↦ Z u ⟨y, q, v⟩)
       (MPOTensor.actionLMatrix_synthesis VF WF VA WA
-        hF hA (fun y ↦ (hInj y).isNormal) hD a b x hL hSpan)
+        hF hA hD a b x hL hSpan)
     rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single y
       (fun y' _ hy' => Finset.sum_eq_zero fun w _ => by
         rw [Matrix.blockDiagonal'_apply_ne _ _ _ hy', mul_zero])
@@ -306,12 +308,11 @@ variable {d₀ d₁ r s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s 
     IsBiorthogonalDecomposition (MPOTensor.actTensor (O₁ a) (A₁ x))
       (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
       (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
-  (hInj₀ : ∀ y, Kraus.IsInjective (A₀ y)) (hInj₁ : ∀ y, Kraus.IsInjective (A₁ y))
   (hD₀ : ∀ y, 0 < D₀ y) (hD₁ : ∀ y, 0 < D₁ y)
   {L₀ L₁ : ℕ} (hL₀ : 0 < L₀) (hL₁ : 0 < L₁)
   (hSpan₀ : WordTupleSpanTop A₀ L₀) (hSpan₁ : WordTupleSpanTop A₁ L₁)
 
-include hF₀ hA₀ hF₁ hA₁ hInj₀ hInj₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ in
+include hF₀ hA₀ hF₁ hA₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ in
 /-- Equal actual raw L matrices of a pair of corresponding blocks identify
 the two endpoint-crossed tree contractions for every rectangular final-bond
 matrix. Source: GLM23, `REsubmission.tex`, lines 1695--1726, using
@@ -326,9 +327,9 @@ theorem blockCrossEndpoint_actionTree_contraction (a b : Fin r) (x y : Fin s)
       blockFusionThenActionSynthesis WF₀ WA₀ a b x y q * X *
         blockFusionThenActionAnalysis VF₁ VA₁ a b x y q := by
   have hS := (block_actionLMatrix_relations VF₀ WF₀ VA₀ WA₀
-    hF₀ hA₀ hInj₀ hD₀ hL₀ hSpan₀ a b x y).2
+    hF₀ hA₀ hD₀ hL₀ hSpan₀ a b x y).2
   have hH := (block_actionLMatrix_relations VF₁ WF₁ VA₁ WA₁
-    hF₁ hA₁ hInj₁ hD₁ hL₁ hSpan₁ a b x y).1
+    hF₁ hA₁ hD₁ hL₁ hSpan₁ a b x y).1
   calc
     _ = ∑ p : MPOTensor.SequentialActionMultiplicity M a b x y,
         blockSequentialSynthesis WA₀ a b x y p * X *
@@ -344,7 +345,7 @@ theorem blockCrossEndpoint_actionTree_contraction (a b : Fin r) (x y : Fin s)
       rw [Finset.sum_comm]
     _ = _ := by simp_rw [hS]
 
-include hF₀ hA₀ hF₁ hA₁ hInj₀ hInj₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ in
+include hF₀ hA₀ hF₁ hA₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ in
 /-- The block cross-endpoint contraction in physical leg coordinates.
 Source: GLM23, lines 1695--1726. -/
 theorem blockCrossEndpoint_actionTree_contraction_apply (a b : Fin r) (x y : Fin s)
@@ -374,13 +375,13 @@ theorem blockCrossEndpoint_actionTree_contraction_apply (a b : Fin r) (x y : Fin
       (finProdFinEquiv (finProdFinEquiv (xa₁, xb₁), x₁)))
     (blockCrossEndpoint_actionTree_contraction
       VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hF₀ hA₀ hF₁ hA₁
-      hInj₀ hInj₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ a b x y hL X)
+      hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ a b x y hL X)
   rw [MPOTensor.sum_rectangular_sandwich_apply, MPOTensor.sum_rectangular_sandwich_apply] at h
   simpa only [Fintype.sum_sigma, Fintype.sum_prod_type, blockSequentialSynthesis_apply,
     blockSequentialAnalysis_apply, blockFusionThenActionSynthesis_apply,
     blockFusionThenActionAnalysis_apply] using h
 
-include hF₀ hA₀ hF₁ hA₁ hInj₀ hInj₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ in
+include hF₀ hA₀ hF₁ hA₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ in
 /-- The cross-sector fusion identity of a pair of corresponding blocks, with
 the intermediate block `z` summed. It follows by selecting one matrix unit in
 the block cross-endpoint contraction. Source: GLM23, `REsubmission.tex`,
@@ -407,7 +408,7 @@ theorem blockCrossEndpoint_fusion_entry (a b : Fin r) (x y : Fin s)
   classical
   have h := blockCrossEndpoint_actionTree_contraction_apply
     VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hF₀ hA₀ hF₁ hA₁
-    hInj₀ hInj₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ a b x y hL (Matrix.single r₀ s₁ 1)
+    hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ a b x y hL (Matrix.single r₀ s₁ 1)
     α₀ γ₀ k₀ β₁ δ₁ l₁
   simp only [Matrix.single_apply, ite_and, mul_ite, ite_mul, mul_one, mul_zero,
     zero_mul, Finset.sum_ite_irrel, Finset.sum_ite_eq, Finset.sum_const_zero,
@@ -482,10 +483,10 @@ variable {d₀ d₁ r D₀ D₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ}
       (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
   (hA₁ : ∀ a, MPSTensor.IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
     (fun _ : Fin (m a) ↦ A₁) (VA₁ a) (WA₁ a))
-  (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
+  (hNormal₀ : Kraus.IsNormal A₀) (hNormal₁ : Kraus.IsNormal A₁)
   (hD₀ : 0 < D₀) (hD₁ : 0 < D₁)
 
-include hF₀ hA₀ hF₁ hA₁ hInj₀ hInj₁ hD₀ hD₁ in
+include hF₀ hA₀ hF₁ hA₁ hNormal₀ hNormal₁ hD₀ hD₁ in
 /-- The mixed cross-sector fusion identity, with both physical matrix entries
 and all operator bonds explicit. It is the case of one block of
 `MPSTensor.MPOSymmetry.blockCrossEndpoint_fusion_entry`. Source: GLM23, `REsubmission.tex`,
@@ -515,17 +516,17 @@ theorem crossEndpoint_fusion_entry_of_actionLMatrix_eq
           VF₁ a b c mu η (finProdFinEquiv (β₁, δ₁)) := by
   let e a := (Equiv.sigmaEquivProd (Fin 1) (Fin (m a))).trans (Equiv.uniqueProd _ _)
   obtain ⟨L₀, hL₀, hSpan₀⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal
-    (A := fun _ : Fin 1 ↦ A₀) (fun _ ↦ hInj₀.isNormal) (fun _ ↦ hD₀)
+    (A := fun _ : Fin 1 ↦ A₀) (fun _ ↦ hNormal₀) (fun _ ↦ hD₀)
     (fun y z hyz ↦ (hyz (Subsingleton.elim _ _)).elim)
   obtain ⟨L₁, hL₁, hSpan₁⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal
-    (A := fun _ : Fin 1 ↦ A₁) (fun _ ↦ hInj₁.isNormal) (fun _ ↦ hD₁)
+    (A := fun _ : Fin 1 ↦ A₁) (fun _ ↦ hNormal₁) (fun _ ↦ hD₁)
     (fun y z hyz ↦ (hyz (Subsingleton.elim _ _)).elim)
   simpa only [Fin.sum_univ_one] using MPSTensor.MPOSymmetry.blockCrossEndpoint_fusion_entry
     VF₀ WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
     VF₁ WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) hF₀
     (fun a _ ↦ (hA₀ a).reindex (e a)) hF₁
     (fun a _ ↦ (hA₁ a).reindex (e a))
-    (fun _ ↦ hInj₀) (fun _ ↦ hInj₁) (fun _ ↦ hD₀) (fun _ ↦ hD₁)
+    (fun _ ↦ hD₀) (fun _ ↦ hD₁)
     hL₀ hL₁ hSpan₀ hSpan₁ a b 0 0 hL r₀ k₀ s₁ l₁ α₀ γ₀ β₁ δ₁
 
 end SingleState

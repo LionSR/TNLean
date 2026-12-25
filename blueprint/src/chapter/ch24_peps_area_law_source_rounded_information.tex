@@ -23,15 +23,13 @@ size~\cite[Section~9, lines~32--58]{OpenAI2026AreaLaw}.
         2r_0\leq D,\qquad 1\leq D,\qquad 4D\leq m,\qquad
         1\leq K,\qquad 8Km\leq L.
     \]
-    The division defining $K$ is natural-number division.
+    Here $K$ is rounded down.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:al_scan_status_scale_separation,thm:al_scan_positive_source_bands}
-    The accepted logarithmic-radius estimate gives
-    $2r_0\leq n^\kappa$ eventually, so the ceiling bound yields
-    $2r_0\leq D$, while the accepted rounded-scale separation and positive
-    band-count estimates give the remaining inequalities on a common threshold because
-    $0<\kappa<\mu<1-\ell$.
+    Eventually $2r_0\leq n^\kappa\leq D$. Since $0<\kappa<\mu<1-\ell$,
+    Lemmas~\ref{thm:al_scan_status_scale_separation}
+    and~\ref{thm:al_scan_positive_source_bands} give the other inequalities.
 \end{proof}
