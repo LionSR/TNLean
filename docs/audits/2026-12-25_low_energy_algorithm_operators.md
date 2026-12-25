@@ -18,8 +18,8 @@ the exterior terms.
 | `operatorSchmidtRank_physicalParityProduct_le_sq`, `operatorSchmidtRank_physicalParityProduct_le_one`, `sum_operatorSchmidtRank_physicalParityProduct_le` | `rank_regionalProjectionMatrix_le_sq`, `rank_regionalProjectionMatrix_le_one`, `rank_evenBonds_add_rank_oddBonds_le` |
 | `exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants`, `exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob` | `exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy`; the second is the failure probability `1 / L ^ 2` |
 | `exists_softTruncation_mpo_of_accuracy` | `exists_softTruncation_mpo_of_accuracy_of_base` with `softHeat_base_bounds` |
-| `exists_regional_softTruncations_hermitian_mpo_of_accuracy`, `exists_regional_softTruncations_mpo_buffered_spectral_comparison` | `exists_selected_regional_softTruncations_hermitian_mpo_of_accuracy`; for the spectral comparison, the regional comparison theorem applied to the same operators |
-| `exists_interval_physical_soft_closeness_and_mpo` | the closeness theorem and the operator theorem it joined |
+| `exists_regional_softTruncations_hermitian_mpo_of_accuracy`, `exists_regional_softTruncations_mpo_buffered_spectral_comparison` | `exists_selected_regional_softTruncations_hermitian_mpo_of_accuracy`; its spectral comparison is QICLean's `Matrix.IsHermitian.isCloseTo_spectralSpanLE_pair_of_norm_sub_le` |
+| `exists_interval_physical_soft_closeness_and_mpo` | `exists_interval_physical_scaled_soft_low_energy_closeness` and `exists_softTruncatedHamiltonian_mpo_of_accuracy`, which it joined |
 | `exists_five_region_soft_middle_mpo_approximation`, `exists_native_soft_middle_mpo_approximation`, `exists_physical_soft_middle_cluster` | `exists_uniform_native_soft_middle_mpo`, whose tensors do not depend on the energy centres |
 | `changingRegionalMiddleFamily_trace_and_global_decomposition`, `exists_retainedStackCore_traceChainOperator` | `changingRegionalMiddleFamily_mpo_and_global_decomposition`; the trace presentation is the general one for operators with small cut ranks |
 
