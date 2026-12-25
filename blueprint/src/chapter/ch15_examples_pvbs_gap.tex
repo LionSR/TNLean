@@ -1055,6 +1055,37 @@ ones~\cite{gap:bn12_pvbs_periodic_gap}.
     kernel, and the dimensions give equality.
 \end{proof}
 
+\begin{theorem}[Spectrum of the PVBS transfer operator]
+    \label{thm:pvbs_multi_transfer_spectrum}
+    \lean{MPSTensor.mapLM_pvbsMultiMatrix_apply,
+        MPSTensor.charpoly_mapLM_pvbsMultiMatrix,
+        MPSTensor.spectrum_mapLM_pvbsMultiMatrix,
+        MPSTensor.rootMultiplicity_charpoly_mapLM_pvbsMultiMatrix}
+    \leanok
+    \uses{def:pvbs_multi_matrices}
+    The transfer operator $\mathbb E(Y)=\sum_{a=0}^nM_aYM_a^\dagger$ has the
+    characteristic polynomial
+    \begin{align}
+        \det(t-\mathbb E)
+         & =\prod_{S,T\subseteq\{1,\ldots,n\}}
+        \Bigl(t-\prod_{j\in S}q_j\prod_{j\in T}\overline{q_j}\Bigr).
+        \label{eq:pvbs_multi_transfer_charpoly}
+    \end{align}
+    In particular its spectrum consists of the products with one factor out of
+    $1,q_j,\overline{q_j},|q_j|^2$ for every species $j$. If $q_j\neq0$ and
+    $|q_j|\neq1$ for all $j$, then $\prod_{j:|q_j|>1}|q_j|^2$ is a simple root,
+    and every other eigenvalue has smaller modulus
+    \cite[Section~3.2]{BachmannNachtergaele2014PVBSPhases}.
+\end{theorem}
+\begin{proof}\leanok
+    By (\ref{eq:pvbs_multi_matrices}), $\mathbb E(Y)_{S,T}$ is the sum of
+    $\prod_{j\in S}q_j\prod_{j\in T}\overline{q_j}\,Y_{S,T}$ and of multiples of
+    $Y_{S\setminus\{i\},T\setminus\{i\}}$ with $i\in S\cap T$. Ordered by $|S|$ the
+    matrix of $\mathbb E$ is therefore triangular, which gives
+    (\ref{eq:pvbs_multi_transfer_charpoly}). When no modulus is one,
+    $\bigl|\prod_{j\in S}q_j\bigr|$ is largest only for $S=\{j:|q_j|>1\}$.
+\end{proof}
+
 \begin{theorem}[Small-ring symmetric zero-energy state and vacuum non-uniqueness]
     \label{thm:pvbs_multi_ring_small_degeneracy}
     \lean{MPSTensor.pvbsMultiRingSymmState,
@@ -1252,6 +1283,7 @@ each sector.
         MPSTensor.pvbsPartitionFn_le_succ,
         MPSTensor.sum_wtSq_at_site_le,
         MPSTensor.pvbsPartitionFn_insert_le,
+        MPSTensor.pvbsPartitionFn_insert_ge,
         MPSTensor.pvbsPartitionFn_insert_ge_right,
         MPSTensor.pvbsPartitionFn_insert_ge_left,
         MPSTensor.pvbsPartitionFn_le_mul_insert_right,
@@ -1294,6 +1326,12 @@ each sector.
                   Z_L(S\cup\{a\})
                    & \le\Bigl(\sum_{x=0}^{L-1}|q_a|^{2x}\Bigr)Z_L(S),
                   \label{eq:pvbs_multi_insert_le}
+              \end{align}
+              the lower bound, with $m=\max(L-n,0)$,
+              \begin{align}
+                  \min(1,|q_a|^2)^n\Bigl(\sum_{x=0}^{m-1}|q_a|^{2x}\Bigr)Z_L(S)
+                   & \le Z_L(S\cup\{a\}),
+                  \label{eq:pvbs_multi_insert_ge}
               \end{align}
               and whenever $n\le L$ the right-boundary and left-boundary lower
               bounds
@@ -1338,16 +1376,90 @@ each sector.
     Write $g_L=\sum_{x<L}|q_a|^{2x}$. The induction hypothesis bounds the right
     side by $g_{L+1}Z_L(S)+g_L\sum_{b\in S}|q_b|^{2L}Z_L(S\setminus\{b\})\le
         g_{L+1}Z_{L+1}(S)$, which is (\ref{eq:pvbs_multi_insert_le}). For the
-    lower bounds, we show that
-    $|q_a|^{2(L-1-|S|)}Z_L(S)\le Z_L(S\cup\{a\})$ if $|q_a|\ge1$ and
-    $|q_a|^{2|S|}Z_L(S)\le Z_L(S\cup\{a\})$ if $|q_a|\le1$, whenever $|S|<L$.
-    In both cases the hypothesis for $S\setminus\{b\}$ bounds each term of the
-    sum in (\ref{eq:pvbs_multi_partition_insert_succ}). If $|q_a|\ge1$, the
-    second term bounds $|q_a|^{2(L-|S|)}Z_L(S)$. If $|q_a|\le1$, the first term
-    bounds $|q_a|^{2|S|}Z_L(S)$ when $|S|<L$, and the second one does when
-    $|S|=L$. Since $a\notin S$ gives $|S|<n\le L$, the two bounds imply
-    (\ref{eq:pvbs_multi_insert_ge_right}) and
-    (\ref{eq:pvbs_multi_insert_ge_left}).
+    lower bounds put $r=|q_a|^2$, $c=\min(1,r)$ and $k=|S|$. We show that
+    $c^kg_{L-k}Z_L(S)\le Z_L(S\cup\{a\})$, where $g_m=0$ for $m\le0$. In the step
+    from $L$ to $L+1$ let $k\le L$, since otherwise the left side vanishes. The
+    first two terms of (\ref{eq:pvbs_multi_partition_insert_succ}) are at least
+    $(c^kg_{L-k}+r^L)Z_L(S)\ge c^kg_{L+1-k}Z_L(S)$, because $r^k\ge c^k$, and the
+    hypothesis for $S\setminus\{b\}$ bounds each term of the sum. Since $a\notin S$
+    gives $k<n$, this implies (\ref{eq:pvbs_multi_insert_ge}). Keeping the last
+    power of $r$ if $r>1$, and the first one if $r<1$, gives
+    (\ref{eq:pvbs_multi_insert_ge_right}) and (\ref{eq:pvbs_multi_insert_ge_left}).
+\end{proof}
+
+\begin{theorem}[Thermodynamic limits of the PVBS ground states]
+    \label{thm:pvbs_multi_thermodynamic_limits}
+    \lean{MPSTensor.pvbsWindowExpectation,
+        MPSTensor.norm_pvbsWindowExpectation_le,
+        MPSTensor.pvbsWindowExpectation_empty,
+        MPSTensor.tendsto_pvbsWindowExpectation_bulk,
+        MPSTensor.tendsto_pvbsWindowExpectation_left_edge,
+        MPSTensor.tendsto_pvbsWindowExpectation_right_edge}
+    \leanok
+    \uses{def:pvbs_multi_open_ground_states}
+    Let $q_i\neq0$ for all $i$ and let $\eta$ be admissible. For an observable
+    $A$ on $L$ consecutive sites write $\langle A\rangle_{x,y}^S$ for its
+    expectation value in $\Psi_{x+L+y}(S)$ when it is placed with $x$ sites to its
+    left and $y$ sites to its right, and let
+    $S_L=\{i\in S:|q_i|<1\}$ and $S_R=\{i\in S:|q_i|>1\}$. Then
+    \begin{align}
+        \lim_{x,y\to\infty}\langle A\rangle_{x,y}^S
+         & =\bra{0\cdots0}A\ket{0\cdots0}, \label{eq:pvbs_multi_limit_bulk}   \\
+        \lim_{y\to\infty}\bigl(\langle A\rangle_{x,y}^S
+        -\langle A\rangle_{x,y}^{S_L}\bigr)
+         & =0\quad\text{for every }x, \label{eq:pvbs_multi_limit_left} \\
+        \lim_{x\to\infty}\bigl(\langle A\rangle_{x,y}^S
+        -\langle A\rangle_{x,y}^{S_R}\bigr)
+         & =0\quad\text{for every }y. \label{eq:pvbs_multi_limit_right}
+    \end{align}
+    This is the proposition on limits of expectation values in
+    \cite[Section~3.2]{BachmannNachtergaele2014PVBSPhases}. Parameters of modulus
+    one are allowed.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_partition_identities}
+    Cut the chain into $K$ and $M$ sites. By
+    (\ref{eq:pvbs_multi_append_decomp}) and orthogonality, the expectation value of
+    an observable on one part is the average of its expectation values in the
+    vectors of that part, where the species in $B\subseteq S$ lie in the second
+    part with weight
+    $Z_{K+M}(S)^{-1}Z_K(S\setminus B)Z_M(B)\prod_{j\in B}|q_j|^{2K}$. For $i\in S$ let
+    $r=|q_i|^2$ and $g_m=\sum_{x<m}r^x$. The bounds (\ref{eq:pvbs_multi_insert_le}) and
+    (\ref{eq:pvbs_multi_insert_ge}) for the insertion of $i$ show that this weight is
+    at most $c\,r^Kg_M/g_{K+M-n}$ if $i\in B$ and at most $c\,g_K/g_{K+M-n}$ if
+    $i\notin B$, with $c=\min(1,r)^{-n}$.
+
+    For (\ref{eq:pvbs_multi_limit_left}) cut to the right of $A$, first with $K$ large
+    and then $M\to\infty$. The weight tends to zero unless $S\setminus B=S_L$, so that
+    both expectation values approach the one in $\Psi_K(S_L)$. The proof of
+    (\ref{eq:pvbs_multi_limit_right}) is the same with a cut to the left of $A$. For
+    (\ref{eq:pvbs_multi_limit_bulk}) cut immediately to the right of $A$. As
+    $y\to\infty$ the weight vanishes, uniformly in $x$, unless every species in the
+    first part has modulus at most one, and for these sets
+    (\ref{eq:pvbs_multi_limit_right}) with $y=0$ gives the vacuum value.
+\end{proof}
+
+\begin{theorem}[Asymptotics of the PVBS norms]
+    \label{thm:pvbs_multi_norm_asymptotics}
+    \lean{MPSTensor.exists_tendsto_norm_sq_pvbsMultiOpenGroundState_div}
+    \leanok
+    \uses{def:pvbs_multi_open_ground_states}
+    Let $\eta$ be admissible, and let $q_i\neq0$ and $|q_i|\neq1$ for all $i$. For
+    every $S$ there is a constant $C>0$ with
+    \begin{align}
+        \lim_{N\to\infty}\frac{\|\Psi_N(S)\|^2}{\prod_{i\in S,\,|q_i|>1}|q_i|^{2N}}
+         & =C. \label{eq:pvbs_multi_norm_asymptotics}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:pvbs_multi_partition_identities}
+    Let $X_N(S)$ be the quotient. By (\ref{eq:pvbs_multi_insert_le}) it is bounded.
+    If all species of $S$ are of one kind, $X_N(S)$ is nondecreasing in $N$ by
+    (\ref{eq:pvbs_multi_partition_add}), and so it converges to a positive number. In
+    general split the chain into $K=\lfloor N/2\rfloor$ and $M=N-K$ sites in
+    (\ref{eq:pvbs_multi_partition_add}). The term in which the species with
+    $|q_i|>1$ are in the second part and the others in the first gives
+    $X_K(S\setminus S_R)X_M(S_R)$, and all other terms have vanishing weight.
 \end{proof}
 
 \begin{definition}[Multi-species decay rate and boundary scales]
