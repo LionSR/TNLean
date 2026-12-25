@@ -429,8 +429,14 @@ gap is established in Subsection~\ref{sec:pvbs_open_chain_gap}.
     $\varepsilon_N^{\mathrm{open}}(|q|;m)>0$, establishing the first claim.
 
     Setting $v_m=B_q^\dagger u_m$ yields
-    $(B_q^\dagger B_q)v_m=\varepsilon_N^{\mathrm{open}}(|q|;m)v_m$ and
-    $\langle v_{m_1},v_{m_2}\rangle=\varepsilon_N^{\mathrm{open}}(|q|;m_1)\langle u_{m_1},u_{m_2}\rangle$,
+    \begin{align}
+        (B_q^\dagger B_q)v_m
+         & =\varepsilon_N^{\mathrm{open}}(|q|;m)v_m,
+        \notag \\
+        \langle v_{m_1},v_{m_2}\rangle
+         & =\varepsilon_N^{\mathrm{open}}(|q|;m_1)\langle u_{m_1},u_{m_2}\rangle,
+        \notag
+    \end{align}
     so the $N-1$ vectors $v_m$ are nonzero and pairwise orthogonal. The
     geometric boundary vector $g_j=q^j$ satisfies $g_0=1$, $B_qg=0$, and
     $\langle g,v_m\rangle=\langle B_qg,u_m\rangle=0$. Together,
@@ -1344,8 +1350,11 @@ dichotomy.
     \leanok
     \uses{thm:pvbs_multi_partition_identities}
     Induct on $L$; for $L=0$ all three expressions vanish. Write
-    $s_L(T)=\sum_{i\in T}|q_i|^{2L}Z_L(T\setminus\{i\})$, so that
-    $Z_{L+1}(T)=Z_L(T)+s_L(T)$ by (\ref{eq:pvbs_multi_partition_succ}), and let
+    \begin{align}
+        s_L(T) & =\sum_{i\in T}|q_i|^{2L}Z_L(T\setminus\{i\}),
+        \notag
+    \end{align}
+    so that $Z_{L+1}(T)=Z_L(T)+s_L(T)$ by (\ref{eq:pvbs_multi_partition_succ}), and let
     $D_L(A,C)$ be the defect. Then
     \begin{align}
         D_{L+1}(A,C)
@@ -2195,8 +2204,11 @@ approaches~$1$.
 
     For part~(2), swapping the two sites in (\ref{eq:pvbs_multi_local_step})
     and clearing $|\tilde q_a|^{-2}$ and $|\tilde q_b|^{-2}$ verifies
-    $\mathcal L_{\vec q,\eta}(b,a;x,y)
-        =\mathcal L_{\vec q^{-1},\eta^\top}(a,b;x,y)$
+    \begin{align}
+        \mathcal L_{\vec q,\eta}(b,a;x,y)
+         & =\mathcal L_{\vec q^{-1},\eta^\top}(a,b;x,y)
+        \notag
+    \end{align}
     for all labels with $\tilde q_a,\tilde q_b\ne0$. Reindexing the open-chain
     bond sum by $i\mapsto N-2-i$ yields
     (\ref{eq:pvbs_multi_open_site_reversal}), and unitary intertwining preserves
