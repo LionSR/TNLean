@@ -1,0 +1,78 @@
+\section{Chains with exchange terms}\label{sec:critical_vbs}
+
+The results of this section are the tools for the two families of
+\cite[Example~2]{Nachtergaele1996Spectral}. Write $H_N(h)=\sum_{i=1}^{N-1}h_{i,i+1}$ for the Hamiltonian
+of an open chain of $N$ sites with the two-site term $h$.
+
+\begin{theorem}[A diagonal lower bound gives the kernel and a gap]\label{thm:diagonal_bound_kernel_gap}
+    \lean{MPSTensor.kernel_and_gap_of_smul_diagonal_le,MPSTensor.isHermitian_smul_diagonal,MPSTensor.vecTwo_eta,MPSTensor.sum_vecTwo,MPSTensor.quadraticForm_pair}
+    \leanok
+    Let $B$ be a set of pairs of letters, $P$ the projection onto the span of the vectors $\ket{ab}$ with
+    $ab\in B$, and $\gamma>0$. Suppose that $h\ge\gamma P$ and that $h\ket{ab}=0$ for $ab\notin B$. Then
+    for every $N$ the kernel of $H_N(h)$ consists of the vectors that vanish on every configuration with
+    a neighbouring pair in $B$, and every nonzero eigenvalue of $H_N(h)$ is at least $\gamma$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Let $n(\sigma)$ be the number of neighbouring pairs of $\sigma$ that lie in $B$. The assumption gives
+    $H_N(h)\ge\gamma\sum_\sigma n(\sigma)\ketbra{\sigma}{\sigma}$, and $H_N(h)\ket\sigma=0$ if
+    $n(\sigma)=0$. On the span of the $\ket\sigma$ with $n(\sigma)\ge1$ the operator is therefore at
+    least $\gamma$, and it vanishes on the orthogonal complement.
+\end{proof}
+
+\begin{theorem}[A letter that hops along the chain]\label{thm:hopping_letter}
+    \lean{MPSTensor.hasEigenvalue_particle,MPSTensor.hamiltonian_mulVec_alternating,MPSTensor.hamiltonian_mulVec_eq_zero_of_term,MPSTensor.term_mulVec_single_of_exchange,MPSTensor.term_mulVec_single_eq_zero,MPSTensor.comp_swap_eq_of_exchange,MPSTensor.sum_alternating_single_apply,MPSTensor.eventually_not_hasGapAboveKernel}
+    \leanok
+    Let $c_1,\dots,c_N$ be configurations with
+    \begin{align}
+        h_{i,i+1}\ket{c_j}
+         & =\begin{cases}
+                \kappa(\ket{c_i}+\ket{c_{i+1}}) & \text{if } j\in\{i,i+1\}, \\
+                0                               & \text{otherwise.}
+            \end{cases}
+        \notag
+    \end{align}
+    Then $H_N(h)\sum_j(-1)^j\ket{c_j}=0$. If $N\ge2$ and $c_j\ne c_1$ for $j\ne1$, then
+    $2\kappa\bigl(1-\cos\frac\pi N\bigr)$ is an eigenvalue of $H_N(h)$. Hence, if
+    $\kappa>0$ and there are such configurations for every $N$, no $\gamma>0$ is a lower bound for the
+    nonzero eigenvalues on all long chains.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    For coefficients $g_j$,
+    \begin{align}
+        H_N(h)\sum_j(-1)^jg_j\ket{c_j}
+         & =\kappa\sum_{i=1}^{N-1}(-1)^i(g_i-g_{i+1})(\ket{c_i}+\ket{c_{i+1}}).
+        \notag
+    \end{align}
+    For $g=1$ this vanishes. In general the coefficient of $(-1)^j\ket{c_j}$ is
+    $\kappa(2g_j-g_{j-1}-g_{j+1})$ with $g_0=g_1$ and $g_{N+1}=g_N$. These equations hold with the
+    eigenvalue $2\kappa(1-\cos\theta)$ for $g_j=\cos\bigl((j-\frac12)\theta\bigr)$ and $\theta=\pi/N$, and
+    $g_1\ne0$. The eigenvalue is positive and tends to zero as $N\to\infty$.
+\end{proof}
+
+\begin{lemma}[Amplitudes fixed by exchange relations]\label{lem:exchange_relations}
+    \lean{MPSTensor.relation_of_hamiltonian_mulVec_eq_zero,MPSTensor.comp_chainWindow_two,MPSTensor.eq_zero_of_move,MPSTensor.eq_zero_of_two,MPSTensor.kernel_basis_of_representatives}
+    \leanok
+    Let $h\ge0$ and $H_N(h)\psi=0$. Then for each pair of neighbouring sites and each choice of the other
+    letters, the amplitudes of $\psi$ form a vector in the kernel of $h$. Suppose that these relations
+    change the sign of $\psi$ when a letter $s$ is moved one site to the left past a different letter.
+    \begin{enumerate}
+        \item If $\psi$ vanishes on the configurations with $s$ at one site, it vanishes on those with $s$
+              to the right of this site.
+        \item If $\psi$ vanishes on the configurations with $s$ on two neighbouring sites, it vanishes on
+              those in which $s$ occurs twice.
+    \end{enumerate}
+    If $\xi_1,\dots,\xi_k$ are in the kernel, if there are configurations $\sigma_1,\dots,\sigma_k$ with
+    $\xi_i(\sigma_j)=0$ for $i\ne j$ and $\xi_i(\sigma_i)\ne0$, and if a vector in the kernel that
+    vanishes at all $\sigma_j$ is zero, then the $\xi_i$ form a basis of the kernel.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    A sum of positive operators annihilates $\psi$ only if each of them does, which gives the relations.
+    Both statements about $s$ follow by induction on the position of the right-most $s$ considered. For
+    the last statement subtract from $\psi$ the combination $\sum_i\psi(\sigma_i)\xi_i(\sigma_i)^{-1}\xi_i$.
+\end{proof}
