@@ -205,7 +205,7 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
       ∃ C_out C_cost : ℝ, 0 < C_out ∧ 0 < C_cost ∧
         ∀ (L rG : ℕ) (δ : ℝ), 2 ≤ L → 1 ≤ rG →
           (rG : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
-          0 < δ → δ < 1 → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
+          0 < δ → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
           let Bop := softLDGenerateMPOBond L q w etaLD
           let Dref := dgReferenceBond K' L q rG γ (1 / 10000)
           let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
@@ -283,8 +283,8 @@ theorem dgAlgorithmCostBound_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
         (pow_pos (by linarith only [hCF1]) 3))
   refine ⟨hPcost_le, C_out, 17 * C_B ^ 3 * C_E ^ 40 + 6 * C_E ^ 10 * C_F ^ 3,
     by linarith only [hCout1], hCcost_pos, ?_⟩
-  intro L rG δ hL hrG1 hrG hδ0 hδ1 hδinv Bop Dref xi beta' s c delta' τ Bout
-  obtain ⟨hs_le, hτ_le, hBout_le⟩ := hstep3_poly L rG δ hL hrG1 hrG hδ0 hδ1 hδinv
+  intro L rG δ hL hrG1 hrG hδ0 hδinv Bop Dref xi beta' s c delta' τ Bout
+  obtain ⟨hs_le, hτ_le, hBout_le⟩ := hstep3_poly L rG δ hL hrG1 hrG hδ0 hδinv
   have hrG_le : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
     hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_r)
       (by linarith only [hCr]))

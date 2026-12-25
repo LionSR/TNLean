@@ -37,14 +37,13 @@ $e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$.
     local coefficients $F_v$ depending only on $\{\alpha_j:\mathrm{near}(v,j)\}$,
     assign virtual alphabet $I_{\mathrm{tail}(e)}$ to each edge
     $e\in E_{\mathrm{near}}$ and identity bond matrices $B_e=\Id$. When every
-    $I_j$ is nonempty, the local tensor $A_v$ at a site $v$ with at least one
-    outgoing edge checks that all outgoing tail labels agree with a common
-    value $a\in I_v$ and outputs $F_v(\widetilde\alpha)\,\rho_v(a)_{\tau_v\sigma_v}$
-    (and $0$ otherwise), where $\widetilde\alpha$ agrees with $a$ at $v$ and with
-    the incoming head labels at every $j\ne v$ satisfying $\mathrm{near}(v,j)$;
-    at a site $v$ with no outgoing edge, $A_v$ sums
-    $F_v(\widetilde\alpha)\,\rho_v(a)_{\tau_v\sigma_v}$ over $a\in I_v$. When
-    some $I_j$ is empty, $A_v=0$.
+    $I_j$ is nonempty, the local tensor $A_v$ at a site $v$ is the sum of
+    $F_v(\widetilde\alpha)\,\rho_v(a)_{\tau_v\sigma_v}$ over the indices
+    $a\in I_v$ that agree with every outgoing tail label at $v$. Here
+    $\widetilde\alpha$ agrees with $a$ at $v$ and with the incoming head labels
+    at every $j\ne v$ satisfying $\mathrm{near}(v,j)$. Thus at most one index
+    contributes at a site with an outgoing edge, and all of $I_v$ contributes at
+    a site without one. When some $I_j$ is empty, $A_v=0$.
 \end{definition}
 
 \begin{lemma}[Operator network contraction of a matrix product form]
@@ -66,17 +65,14 @@ $e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$.
     of the network contraction vanish because the factor at $v_0$ is zero.
     Otherwise, contracting the identity bond matrices equates the head and tail
     labels of each edge $e\in E_{\mathrm{near}}$, leaving a sum over edge
-    assignments $\gamma$. The consistency check at vertices with outgoing edges
-    restricts the nonzero terms to broadcast assignments
-    $\gamma(e)=\alpha_0(\mathrm{tail}(e))$ indexed by $\alpha_0$ on the set
-    $V_{\mathrm{out}}$ of vertices with at least one outgoing edge. Every
-    site $j\ne v$ with $\mathrm{near}(v,j)$ lies in $V_{\mathrm{out}}$, so the
-    incoming head labels at $v$ read $\alpha_0(j)$ directly. Expanding the
-    product of internal sums over $V\setminus V_{\mathrm{out}}$ combines
-    $\alpha_0$ and the isolated-site indices into a global assignment
-    $\alpha\in\prod_v I_v$; locality of each $F_v$ identifies
-    $F_v(\widetilde\alpha)=F_v(\alpha)$, and factoring the sitewise product
-    recovers $\sum_\alpha\bigl(\prod_v F_v(\alpha)\bigr)\prod_v\rho_v(\alpha_v)_{\tau_v\sigma_v}
+    assignments $\gamma$. Expanding the product of the local sums and
+    exchanging the two summations gives a sum over index assignments
+    $\alpha\in\prod_v I_v$ and edge assignments $\gamma$, in which a term
+    vanishes unless $\gamma(e)=\alpha(\mathrm{tail}(e))$ for every edge $e$.
+    For this $\gamma$ the incoming head labels at $v$ are the $\alpha_j$ with
+    $j\ne v$ and $\mathrm{near}(v,j)$, so that
+    $F_v(\widetilde\alpha)=F_v(\alpha)$ by locality. The sum is therefore
+    $\sum_\alpha\bigl(\prod_v F_v(\alpha)\bigr)\prod_v\rho_v(\alpha_v)_{\tau_v\sigma_v}
         =\rho_{\tau\sigma}$.
 \end{proof}
 
