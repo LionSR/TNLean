@@ -8,7 +8,7 @@ module
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
-import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Block-level image coincidence for the normal PEPS Fundamental Theorem
@@ -497,10 +497,8 @@ family at every vertex (`A_v = c_v · gaugeVertex B Z v`), then under
 block are both blocked-tensor injective, the nonvanishing closed state equality
 forces `∏_v c_v = 1`.
 
-This is the region-injective analogue of `prod_perVertexScalar_eq_one`: the
-nonvanishing state coefficient comes from region injectivity of `R` and its set
-complement (`exists_stateCoeff_ne_zero_of_regionInjective`) rather than from vertex
-injectivity. The remaining argument depends on neither injectivity hypothesis and is
+The nonvanishing state coefficient comes from injectivity of `R` and its set complement
+(`exists_stateCoeff_ne_zero_of_regionInjective`). The remaining argument is
 run once in `prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero`.
 
 Source: arXiv:1804.04964, Section 3, Theorem 3, the passage after

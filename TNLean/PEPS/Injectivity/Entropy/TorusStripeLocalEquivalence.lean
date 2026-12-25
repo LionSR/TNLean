@@ -19,7 +19,9 @@ coherent physical closure states are related by a unitary on those stripes.
 
 **Scope restriction (regular native torus):** Both periods are at least three.
 The statements concern the actual coherent closure vectors. The identification
-of this family with a parent-Hamiltonian ground space is a separate result.
+of this family with a parent-Hamiltonian ground space is a separate result;
+`IsGIsometric.torusGroundState_stripes_local_equivalence` treats all ground states
+for all periods at least two.
 Source: SCP10, arXiv:1001.3807, Theorem 6.7, lines 1995–2015;
 see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 

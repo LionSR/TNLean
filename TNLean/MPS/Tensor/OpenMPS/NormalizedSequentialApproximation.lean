@@ -7,9 +7,12 @@ module
 
 public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.Subspace.ViableSubspace
 import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
 import TNLean.Algebra.RegionTensorCoordinates
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import QICLean.Analysis.Real.LogRankRounding
 
 /-!
 # One normalized sequential MPS from actual marginal tails
@@ -34,6 +37,13 @@ their coefficient matrix has rank at most one.
 
 This supplies the simultaneous approximation reading of ALVV,
 arXiv:1602.08828v2, Theorem `thm:al-ld`, lines 1096–1105.
+
+## From fixed-cut approximations to one state and to a basis
+
+`exists_unit_mps_of_prefix_log_rank` starts from approximations at each prefix cut whose
+logarithmic Schmidt rank is bounded by a function of the accuracy, and
+`exists_orthonormal_mps_basis_of_single_vector_mps` starts from approximations of the unit vectors
+of a subspace. The gapped and the low-density approximations both follow from these two statements.
 -/
 
 @[expose] public section
@@ -185,6 +195,98 @@ theorem exists_unit_mps_of_designated_prefix_mass
     · rcases lt_or_ge k0 L with hkL | hLk
       · simpa only [D, ite_true] using hrank k0 hk0 hkL
       · exact (rank_cutMatrix_le_one_of_le hLk Φ).trans hDs
+
+/-- Fixed-cut approximations give one matrix product state. Suppose that at every prefix cut and
+every accuracy `eps` the unit vector `ψ` has a unit approximation with logarithmic Schmidt rank at
+most `log r + E eps`. Then one unit open-boundary matrix product state is within `delta` of `ψ`,
+with rank factor `⌈exp (E (delta / 64))⌉₊` at the designated cut and
+`⌈exp (E (delta / (64 (L + 1))))⌉₊` at all cuts.
+Supporting ALVV, arXiv:1602.08828v2, Theorem 4.9, lines 1080–1086, and Theorem `thm:al-ld`,
+lines 1096–1105. -/
+theorem exists_unit_mps_of_prefix_log_rank
+    {L q r : ℕ} (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (hψ : ‖ψ‖ = 1) (hr : 1 ≤ r) (E : ℝ → ℝ)
+    (hcut : ∀ k ≤ L, ∀ eps : ℝ, 0 < eps → eps ≤ 1 →
+      ∃ φ : EuclideanSpace ℂ (Fin L → Fin q), ‖φ‖ = 1 ∧ 1 - eps ≤ ‖⟪φ, ψ⟫_ℂ‖ ∧
+        Real.log (Matrix.schmidtRank (WithLp.ofLp
+          (Entropy.regionConfigurationSplit q (interval L 0 k) φ)) : ℝ) ≤
+          Real.log (r : ℝ) + E eps)
+    (k0 : ℕ) (delta : ℝ) (hdelta : 0 < delta) (hdelta1 : delta ≤ 1)
+    (hE : E (delta / 64) ≤ E (delta / (64 * ((L : ℝ) + 1)))) :
+    ∃ Φ : EuclideanSpace ℂ (Fin L → Fin q), ‖Φ‖ = 1 ∧
+      IsOpenMPS L q (r * ⌈Real.exp (E (delta / (64 * ((L : ℝ) + 1))))⌉₊) (fun x ↦ Φ x) ∧
+      (cutMatrix (interval L 0 k0) Φ).rank ≤ r * ⌈Real.exp (E (delta / 64))⌉₊ ∧
+      1 - delta < ‖⟪Φ, ψ⟫_ℂ‖ ∧ ‖Φ - ψ‖ ^ 2 ≤ delta / 2 := by
+  have hmass (k : ℕ) (hk : k ∈ Finset.Ico 1 L) (eps : ℝ) (heps : 0 < eps) (heps1 : eps ≤ 1) :
+      1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q)
+        (interval L 0 k) ψ).kyFanNorm (r * ⌈Real.exp (E eps)⌉₊) ≤ 2 * eps := by
+    obtain ⟨φ, hφ, hoverlap, hrank⟩ := hcut k (Finset.mem_Ico.mp hk).2.le eps heps heps1
+    exact one_sub_regional_kyFanNorm_le_twice_error (interval L 0 k) ψ φ hφ eps heps1 _
+      (Nat.le_mul_ceil_exp_of_log_le hr _ hrank) hoverlap
+  have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg L
+  refine exists_unit_mps_of_designated_prefix_mass ψ hψ k0 _ _
+    (Nat.mul_pos hr (Nat.ceil_pos.mpr (Real.exp_pos _)))
+    (Nat.mul_le_mul_left _ (Nat.ceil_mono (Real.exp_le_exp.mpr hE))) delta hdelta hdelta1 ?_ ?_
+  · intro hk0
+    exact (hmass k0 hk0 _ (by positivity) (by linarith only [hdelta1])).trans_eq (by ring)
+  · intro k hk _
+    refine (hmass k hk _ (by positivity) ?_).trans_eq (by field_simp; ring)
+    exact (div_le_one (by positivity)).mpr (by linarith only [hdelta1, hL])
+
+/-- Matrix product approximations of the standard orthonormal basis of a subspace `G`, each with
+squared error at most `delta / (16 (dim G + 1))`, span a subspace of the same dimension that is
+`delta`-close to `G` in both directions. Every vector of that subspace, in particular its standard
+orthonormal basis, is an open-boundary matrix product state whose bond dimension is `dim G` times
+that of the approximations.
+Supporting ALVV, arXiv:1602.08828v2, line 288, Theorem 4.9, lines 1048–1086, and Theorem
+`thm:al-ld`, lines 1096–1105. -/
+theorem exists_orthonormal_mps_basis_of_single_vector_mps
+    {L q D M : ℕ} (G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+    (hM : Module.finrank ℂ G * D = M) {delta : ℝ} (hdelta : 0 < delta) (hdelta1 : delta ≤ 1)
+    (hvec : ∀ ψ : EuclideanSpace ℂ (Fin L → Fin q), ψ ∈ G → ‖ψ‖ = 1 →
+      ∃ φ : EuclideanSpace ℂ (Fin L → Fin q), ‖φ‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ φ x) ∧
+        ‖φ - ψ‖ ^ 2 ≤ (delta / (8 * ((Module.finrank ℂ G : ℝ) + 1))) / 2) :
+    ∃ phi : Fin (Module.finrank ℂ G) → EuclideanSpace ℂ (Fin L → Fin q),
+      (∀ i, ‖phi i‖ = 1 ∧ IsOpenMPS L q D (fun x ↦ phi i x) ∧
+        ‖phi i - (stdOrthonormalBasis ℂ G i : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 ≤
+          (delta / (8 * ((Module.finrank ℂ G : ℝ) + 1))) / 2) ∧
+    let F := (stdOrthonormalBasis ℂ G).toBasis.constr ℂ phi
+    let V := LinearMap.range F
+    Function.Injective F ∧ Module.finrank ℂ V = Module.finrank ℂ G ∧
+      V = Submodule.span ℂ (Set.range phi) ∧
+      Submodule.IsCloseTo delta V G ∧ Submodule.IsCloseTo delta G V ∧
+      (∀ x ∈ V, IsOpenMPS L q M (fun w ↦ x w)) ∧
+    let basis := stdOrthonormalBasis ℂ V
+    ∀ i, IsOpenMPS L q M (fun w ↦ (basis i : EuclideanSpace ℂ (Fin L → Fin q)) w) := by
+  classical
+  set r := Module.finrank ℂ G
+  let targetBasis := stdOrthonormalBasis ℂ G
+  choose phi hnorm hmps herr using fun i : Fin r ↦
+    hvec (targetBasis i) (targetBasis i).property (targetBasis.norm_eq_one i)
+  refine ⟨phi, fun i ↦ ⟨hnorm i, hmps i, herr i⟩, ?_⟩
+  intro F V
+  have hsum : (∑ i, ‖phi i -
+      (targetBasis i : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2) ≤ delta / 16 := by
+    refine (Finset.sum_le_sum fun i _ ↦ herr i).trans ?_
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      show (r : ℝ) * (delta / (8 * ((r : ℝ) + 1)) / 2) = r * delta / (16 * ((r : ℝ) + 1)) by
+        field_simp; ring]
+    apply (div_le_iff₀ (by positivity : 0 < 16 * ((r : ℝ) + 1))).mpr
+    linarith only [hdelta]
+  obtain ⟨hinj, hdim, hspan, hVG, hGV⟩ :=
+    OrthonormalBasis.range_constr_isCloseTo_of_sum_norm_sq_le G
+      targetBasis phi (delta / 16) (by linarith only [hdelta1]) hsum
+  have hall : ∀ x ∈ V, IsOpenMPS L q M (fun w ↦ x w) := by
+    intro x hx
+    let R : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ] ((Fin L → Fin q) → ℂ) :=
+      (WithLp.linearEquiv 2 ℂ ((Fin L → Fin q) → ℂ)).toLinearMap
+    have hxspan : x ∈ Submodule.span ℂ (Set.range phi) := by rw [← hspan]; exact hx
+    have hxread : R x ∈ Submodule.span ℂ (Set.range (fun i ↦ R (phi i))) := by
+      simpa only [← Set.range_comp, Function.comp_def] using
+        Submodule.apply_mem_span_image_of_mem_span R hxspan
+    have h := isOpenMPS_of_mem_span_range (fun i ↦ R (phi i)) hmps hxread
+    rwa [Fintype.card_fin, hM] at h
+  exact ⟨hinj, hdim, hspan, hVG.of_le (by linarith only [hdelta]),
+    hGV.of_le (by linarith only [hdelta]), hall, fun i ↦ hall _ (Subtype.property _)⟩
 
 end TNLean.MPS.AreaLaw
 
