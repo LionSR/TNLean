@@ -168,6 +168,40 @@ injectivity condition together with the local inverse it provides.
     $\Coeff_A(\sigma)=\Coeff_B(\sigma)$ for all $\sigma$.
 \end{definition}
 
+\begin{lemma}[Definition by fiducial states]
+    \label{thm:peps_fiducial_states}
+    \lean{TNLean.PEPS.stateCoeff_eq_sum_fiducial}
+    \leanok
+    \uses{def:peps_stateCoeff}
+    Let $\ket{\phi_v}=\sum_{\alpha,s}A_v(\alpha,s)\ket{\alpha}\otimes\ket{s}$ be the fiducial state of
+    the vertex $v$, with one virtual particle for every edge at $v$, and let
+    $\ket\Phi=\bigotimes_{e\in E}\sum_i\ket{ii}$ be the pairs of the virtual particles at the two ends
+    of the edges. Then the PEPS is $\bra\Phi\bigl(\bigotimes_v\ket{\phi_v}\bigr)$
+    \cite[Section~II.C]{Cirac2021Matrix}.
+\end{lemma}
+\begin{proof}\leanok
+    The product of the pairs is $1$ if the two labels of every edge agree and $0$ otherwise. Such
+    labels are the virtual configurations.
+\end{proof}
+
+\begin{theorem}[Entanglement swapping]
+    \label{thm:entanglement_swapping}
+    \lean{TNLean.swappedPair, TNLean.swappedPair_apply, TNLean.swappedPair_omegaVec}
+    \leanok
+    Take $n+1$ maximally entangled pairs $d^{-1/2}\sum_i\ket{ii}$ in a row, and project the right
+    particle of the $k$th pair and the left particle of the next pair onto
+    $\ket{v_k}=\sum_{ij}(v_k)_{ij}\ket{ij}$, for $k=1,\ldots,n$. The two particles at the ends are
+    left in the vector with the coefficient matrix $d^{-(n+1)/2}\,\bar v_1\bar v_2\cdots\bar v_n$. If
+    every $v_k$ is maximally entangled, this is $d^{-n}$ times the maximally entangled vector.
+
+    So local maps on neighbouring pairs can entangle remote particles
+    \cite[Section~II.C]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    By induction on $n$: the projection on $v_1$ replaces the left label of the remaining chain by its
+    product with $\bar v_1$. For $v_k=d^{-1/2}\Id$ the matrix is $d^{-(n+1)/2}d^{-n/2}\Id$.
+\end{proof}
+
 \subsection{Coherent sums and local measurements}
 
 \begin{theorem}[Coherent sum on a connected graph]

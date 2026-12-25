@@ -13,13 +13,13 @@ the signature before starting work on one of them.
 
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
-| 90–643 | networks, area laws, approximation | 45 | 17 | 38 | 14 | 18 |
+| 90–643 | networks, area laws, approximation | 47 | 16 | 37 | 14 | 18 |
 | 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 60 | 11 | 15 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 33 | 23 | 27 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
 | 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
-| | total | 259 | 73 | 127 | 62 | 86 |
+| | total | 261 | 72 | 126 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -140,13 +140,12 @@ physical \(\sigma_y\); this depends on how \(\sigma_y\otimes1\) is read and is n
 ## Narrower in Lean
 
 **90–643.** [179] blocking to nearest neighbours (s); [236] the bound in \(\alpha^{-3}/\Delta\) (s)
-and \(\epsilon(D)\) (s); [240] corrections beyond finite groups; [300] fiducial states (s); [345]
-Gibbs distributions on general lattices (s); [400] cellular automata without translation
-covariance, evolutions as unitary operators (s); [403] pulling through between two networks (s);
-[430, 442] block spectrum on the infinite chain (s); [475] the two types of graded algebras (s);
-[525] MERA with disentanglers in every layer (s); [561, 603] dependence of the Gibbs operator on
-\(\beta\); [572] Rényi index below 1 (s); [606, 609] other approximation theorems; [612] degenerate
-infinite chains (s).
+and \(\epsilon(D)\) (s); [240] corrections beyond finite groups; [345] Gibbs distributions on
+general lattices (s); [400] cellular automata without translation covariance, evolutions as unitary
+operators (s); [403] pulling through between two networks (s); [430, 442] block spectrum on the
+infinite chain (s); [475] the two types of graded algebras (s); [525] MERA with disentanglers in
+every layer (s); [561, 603] dependence of the Gibbs operator on \(\beta\); [572] Rényi index below
+1 (s); [606, 609] other approximation theorems; [612] degenerate infinite chains (s).
 
 **644–1069.** [700, 761] boundary isometry for a general region (s); [817, 834] boundary states of
 operator-injective PEPS; [819] boundary symmetries of PEPS regions (s); [876] zero correlation
@@ -204,13 +203,13 @@ taken as its definition; deriving it by contraction needs the theory of Gaussian
 
 **90–643.** [194] convexity of the marginals and the tangent Hamiltonian (s); [194, 336, 559]
 complexity; [199] frustration of the Heisenberg chain (s), de Finetti; [218, 230, 232] free fields,
-long range, volume law, integrable spectra; [290] entanglement swapping (s; teleportation circuits
-are in QICLean); [336] contraction cost (s); [375] two counterexamples on purifications; [401] zero
-index of circuits (s); [434] generic uniqueness (s); [443] squared Schmidt coefficients (s); [451,
-571] critical models; [480] the classification by 8; [482] fermionic unitaries; [489, 494]
-continuous matrix product states; [500, 504] vertex-operator states; [523] entropy of trees (s) and
-their contraction (s); [532] Kähler structure; [556, 602, 605, 607, 609] cited approximation
-theorems; [623, 624, 626] the translation-invariant operator (first part s).
+long range, volume law, integrable spectra; [336] contraction cost (s); [375] two counterexamples
+on purifications; [401] zero index of circuits (s); [434] generic uniqueness (s); [443] squared
+Schmidt coefficients (s); [451, 571] critical models; [480] the classification by 8; [482]
+fermionic unitaries; [489, 494] continuous matrix product states; [500, 504] vertex-operator
+states; [523] entropy of trees (s) and their contraction (s); [532] Kähler structure; [556, 602,
+605, 607, 609] cited approximation theorems; [623, 624, 626] the translation-invariant operator
+(first part s).
 
 **644–1069.** [649] bundle and Kähler structure; [651] corrected tangent dimension (s); [657, 658]
 canonical gauges and the tangent projector; [677] conservation laws (s) and symplectic form; [686]
