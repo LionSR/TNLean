@@ -186,7 +186,7 @@ be fixed independently when reading off the corner extension. -/
 `R ⊆ S`: a vertex of `S` lies in `R` (read the `R`-leg) or in `S \ R` (read the added-block
 leg).
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
 Step 3. -/
 def assembleSubRegionσ {R S : Finset V}
@@ -233,7 +233,7 @@ The nested geometry's host `univ \ R = univ \ g.red` carries `bdry`, and reindex
 sum along the complement boundary equivalence presents the corner extension as the
 `c`-combination of the blue coupling.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
 Step 3. -/
 theorem blueCoeff_combination_eq_zero_of_extendInsert_zero {R S : Finset V} (hRS : R ⊆ S)

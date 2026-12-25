@@ -66,25 +66,48 @@ On a torus with a period equal to two, neighbouring sites are joined by two bond
     A lift $L:R\to\mathbb Z^2$ satisfies $L(x+1,y)=L(x,y)+(1,0)$ whenever both sites lie in $R$. If $R$ contained the row $y$, summing the first coordinates over $x\in\mathbb Z_w$ would give $w=0$. The argument for columns is the same. If a period is one, every site is a complete row or a complete column. If $w=2$, two horizontal neighbours form a complete row, so all steps between neighbouring sites of $R$ are vertical.
 \end{proof}
 
-\begin{lemma}[Entropy of a segment of a row or column]%
-    \label{thm:peps_torus_strip_density}
-    \lean{TNLean.PEPS.torusClosureSumCut,
-        TNLean.PEPS.torusClosureSumCut_ne_zero,
-        TNLean.PEPS.IsGIsometric.exists_common_density_of_column,
-        TNLean.PEPS.IsGIsometric.exists_common_density_of_row}
+\begin{lemma}[Intertwiners of two closures outside a region]%
+    \label{thm:peps_torus_closure_intertwiners}
+    \lean{TNLean.PEPS.ClosureIntertwinersExtend,
+        TNLean.PEPS.closureIntertwinersExtend_of_column,
+        TNLean.PEPS.closureIntertwinersExtend_of_row,
+        TNLean.PEPS.closureIntertwinersExtend_of_isSimplyConnected}
     \leanok
-    \uses{def:peps_labelled_crossing_bonds,def:peps_labelled_closure,def:peps_torus_g_closure,def:peps_renyi_entropy}
-    Let $w,\ell\geq2$, let $A$ be $G$-isometric for the regular representation, and let $R$ be a connected set of sites in one column, or in one row, that misses a site of this column or row. All nonzero superpositions of the closures $\lvert A;(g,h)\rangle$ with $(g,h)\in G^2$, commuting or not, have the same normalized reduced density on $R$, and it satisfies (\ref{eq:peps_labelled_twisted_density}) with $D=R$.
+    \uses{def:peps_labelled_bonds,def:peps_labelled_closure,def:peps_torus_g_closure}
+    Let $w,\ell\geq2$, and let $R$ be a set of sites that is connected by nearest-neighbour bonds and whose closed cells have a simply connected union. Let $u,u'$ be the bond twists of two commuting closures. Every assignment $k$ of group elements to the sites outside $R$ with $u_ek_{s(e)}=k_{t(e)}u'_e$ on all bonds outside $R$ extends to all sites such that the relation holds on all bonds.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_labelled_twisted_density}
-    Let $R$ lie in the column $c$ and miss $(c,r)$. The bonds inside $R$ are vertical, and cutting the column at $(c,r)$ shows that the seam element is removable on them. The row $r$ and all columns other than $c$ lie outside $R$, and every site outside $R$ is joined to them by a bond that does not cross a seam. An assignment $k$ with $u_ek_{s(e)}=k_{t(e)}u'_e$ on the bonds outside $R$ is therefore equal to a constant $y$, and the seam bonds in the row $r$ and in another column give $hy=yh'$ and $gy=yg'$. The constant assignment satisfies the relation on all bonds. Apply Lemma~\ref{thm:peps_labelled_twisted_density}. The argument for rows is the same.
+    \uses{thm:peps_simply_connected_no_full_ring,lem:peps_simply_connected_walk_avoidance,thm:peps_torus_walk_winding}
+    Let $u,u'$ belong to the closures $(g,h),(g',h')$. It suffices to show that $k$ is equal to a constant $y$ with $hy=yh'$ and $gy=yg'$.
+
+    Suppose first that $w,\ell\geq3$. Along a walk outside $R$ from $v$ to $v'$ with crossing numbers $(n,m)$ the relation gives
+    \begin{align}
+        h^ng^{-m}k_v & =k_{v'}h'^ng'^{-m}.
+        \label{eq:peps_closure_intertwiner_walk}
+    \end{align}
+    Every walk of the torus between two sites outside $R$ may be replaced by one outside $R$ with the same crossing numbers. Two sites are joined by a walk that crosses no seam, and there are closed walks with crossing numbers $(1,0)$ and $(0,1)$. Hence $k$ is constant and has the two properties.
+
+    If $w=2$, then $R$ lies in one column and misses a site $(c,r)$ of it by Lemma~\ref{thm:peps_simply_connected_no_full_ring}. The row $r$ and the other column lie outside $R$, and every site outside $R$ is joined to them by a bond that does not cross a seam. Hence $k$ is constant, and the seam bonds of the row and of the column give the two properties. The case $\ell=2$ is the same with rows.
+\end{proof}
+
+\begin{lemma}[Reduced density of superpositions of closures]%
+    \label{thm:peps_torus_closure_common_density}
+    \lean{TNLean.PEPS.torusClosureSumCut,
+        TNLean.PEPS.torusClosureSumCut_ne_zero,
+        TNLean.PEPS.IsGIsometric.exists_common_density_of_closureIntertwinersExtend,
+        TNLean.PEPS.IsGIsometric.exists_torusRegion_common_density}
+    \leanok
+    \uses{def:peps_labelled_crossing_bonds,def:peps_labelled_closure,def:peps_torus_g_closure,def:peps_renyi_entropy}
+    Let $w,\ell\geq2$, let $A$ be $G$-isometric for the regular representation, and let $R$ be as in Lemma~\ref{thm:peps_torus_closure_intertwiners}. All nonzero superpositions of the closures $\lvert A;(g,h)\rangle$ with $gh=hg$ have the same normalized reduced density on $R$, and it satisfies (\ref{eq:peps_labelled_twisted_density}) with $D=R$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_labelled_twisted_density,thm:peps_torus_closure_intertwiners,thm:peps_torus_region_realization,thm:peps_torus_region_integer_lift_gauge}
+    Apply Lemma~\ref{thm:peps_labelled_twisted_density}. A lift of $R$ to $\mathbb Z^2$ gives group elements at the sites of $R$ that remove the twists of a commuting closure inside $R$, which is the first condition. The second is Lemma~\ref{thm:peps_torus_closure_intertwiners}.
 \end{proof}
 
 \begin{theorem}[Topological entropy of $G$-isometric states]%
     \label{thm:peps_torus_topological_entropy}
-    \lean{TNLean.PEPS.IsGIsometric.exists_torusRegion_common_density,
-        TNLean.PEPS.regionCoefficients,
+    \lean{TNLean.PEPS.regionCoefficients,
         TNLean.PEPS.IsGIsometric.exists_torusGroundState_common_density}
     \leanok
     \uses{def:peps_labelled_crossing_bonds,def:peps_torus_labelled_network_plaquette,def:peps_renyi_entropy}
@@ -98,8 +121,8 @@ On a torus with a period equal to two, neighbouring sites are joined by two bond
     for every finite $\alpha\geq0$ \cite[Theorem~6.9]{Schuch2010PEPS}. By Lemma~\ref{thm:peps_simply_connected_no_full_ring} there is no such region if a period is one.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:peps_torus_labelled_parent_ground_space,thm:peps_simply_connected_no_full_ring,thm:peps_torus_strip_density,thm:peps_torus_simply_connected_physical_density}
-    By Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} every ground state is a superposition of commuting closures. If a period is two, Lemma~\ref{thm:peps_simply_connected_no_full_ring} shows that $D$ is a segment of a column or row, and Lemma~\ref{thm:peps_torus_strip_density} applies. If both periods are at least three, use Lemma~\ref{thm:peps_torus_simply_connected_physical_density}.
+    \uses{thm:peps_torus_labelled_parent_ground_space,thm:peps_torus_closure_common_density}
+    By Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} every ground state is a superposition of commuting closures, and Lemma~\ref{thm:peps_torus_closure_common_density} applies.
 \end{proof}
 
 \begin{theorem}[Local equivalence and local indistinguishability of ground states]%
@@ -131,6 +154,6 @@ On a torus with a period equal to two, neighbouring sites are joined by two bond
     \cite[Corollary~6.10]{Schuch2010PEPS}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:peps_torus_topological_entropy,thm:peps_torus_labelled_parent_ground_space,thm:peps_regular_g_injective_closure_rank_transport}
-    A ground state is a superposition of commuting closures. Linear maps on the sites take it to the superposition with the same coefficients for a $G$-isometric tensor, and back. Hence the two coefficient matrices across the boundary of $D$ have the same rank, which is given by Theorem~\ref{thm:peps_torus_topological_entropy}.
+    \uses{thm:peps_torus_closure_common_density,thm:peps_torus_labelled_parent_ground_space,thm:peps_regular_g_injective_closure_rank_transport}
+    A ground state is a superposition of commuting closures. Linear maps on the sites take it to the superposition with the same coefficients for a $G$-isometric tensor, and back. Hence the two coefficient matrices across the boundary of $D$ have the same rank, which is given by Lemma~\ref{thm:peps_torus_closure_common_density}.
 \end{proof}

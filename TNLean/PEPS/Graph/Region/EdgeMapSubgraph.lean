@@ -23,7 +23,7 @@ endpoints, independently of the sorting. In particular a non-tree bond remains
 outside the transported tree.
 
 The edge action is the geometric input to the transport of PEPS tensors along
-graph isomorphisms (arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+graph isomorphisms (arXiv:1804.04964, Section 4, proof of Theorem 3, lines
 1407--1572 of `Papers/1804.04964/paper_normal.tex`).
 
 Auxiliary to SCP10, arXiv:1001.3807, the finite blocking and adjacent-flux
@@ -365,7 +365,7 @@ This is the region-restricted analogue of `prod_incident_eq_prod_edge`.  An edge
 endpoints in `R` contributes both factors; a boundary edge of `R` contributes exactly one; an edge
 disjoint from `R` contributes nothing.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem prod_region_incident_eq_prod_edge (R : Finset V) (f : (w : V) → IncidentEdge G w → ℂ) :
     (∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.val, f w.val ie) =

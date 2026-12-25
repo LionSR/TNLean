@@ -13,7 +13,7 @@ import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
 # Region proportionalities from the edge-level absorbed equality
 
 This file performs the orientation-reconciliation step of the normal PEPS Fundamental Theorem's
-final comparison (arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+final comparison (arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`).
 
 Throughout, `B'` abbreviates the gauged tensor `applyGauge B X`, which the source writes
@@ -49,7 +49,7 @@ It also contains the following results.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -66,7 +66,7 @@ section RegionComplementComparison
 ## Region-versus-complement comparison for the normal PEPS Fundamental Theorem
 
 This file performs the final `R`/`S` comparison step of the normal PEPS
-Fundamental Theorem (arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+Fundamental Theorem (arXiv:1804.04964, Section 4, proof of Theorem 3, lines
 1519--1571 of `Papers/1804.04964/paper_normal.tex`).
 
 After the per-edge gauges are absorbed into the second tensor, the source compares
@@ -93,7 +93,7 @@ post-absorption insertion equality, supplied by the per-edge gauge family.
 ### References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964) -/
 
 namespace PEPS
@@ -125,7 +125,7 @@ region-inserted coefficients are turned into equal one-bond two-block insertions
 The region-inserted-coefficient equality is the conditional kernel input; see the
 module docstring.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1544 of
 `Papers/1804.04964/paper_normal.tex`: `A_R ∝ B'_R`. -/
 theorem regionComplement_comparison (A Btilde : Tensor G d)
     (R : Finset V) (hbd : A.bondDim = Btilde.bondDim)
@@ -187,7 +187,7 @@ identity into the region absorbed equality at `R`) followed by
 `edgeInsertedCoeff_eq_applyGauge_of_region` (cancelling the shared positive interior multiplicity
 to the bare-edge identity).
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem edgeAbsorbed_of_conjIdentity (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
@@ -224,7 +224,7 @@ inserting `M` on `A` over `R` at a boundary edge `f` matches inserting the reind
 This is the `hregion` hypothesis of `regionComplement_comparison`, here packaged from the
 region-independent edge-level identity `regionInsertedCoeff_eq_applyGauge_of_edge`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionAbsorbed_of_edgeAbsorbed (A B : Tensor G d)
     (hbd : A.bondDim = B.bondDim)
@@ -254,7 +254,7 @@ reindexed `applyGauge B X` are scalar proportional: there is a nonzero `c` with 
 This is `regionComplement_comparison` fed the region absorbed equality of
 `regionAbsorbed_of_edgeAbsorbed`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1544 of
 `Papers/1804.04964/paper_normal.tex`: `A_R ∝ B'_R`. -/
 theorem twoBlockProportional_of_edgeAbsorbed (A B : Tensor G d)
     (hbd : A.bondDim = B.bondDim)
@@ -289,7 +289,7 @@ This restriction is what the open square lattice provides: the blocking frames r
 edges with interior margins, so the absorbed equality is available on the boundary edges of a
 comparison region placed in the interior window, not on every lattice edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1544 of
 `Papers/1804.04964/paper_normal.tex`: `A_R ∝ B'_R`. -/
 theorem twoBlockProportional_of_boundaryEdgeAbsorbed (A B : Tensor G d)
     (hbd : A.bondDim = B.bondDim)

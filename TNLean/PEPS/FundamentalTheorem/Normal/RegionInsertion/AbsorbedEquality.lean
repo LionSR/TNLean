@@ -14,7 +14,7 @@ public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 This file performs the first step of the normal PEPS Fundamental Theorem's final comparison
 on a single comparison region: it turns the per-edge gauge's *conjugation*-form region-inserted
 coefficient identity into the *absorbed plain* equality the region comparison
-`regionComplement_comparison` consumes (arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+`regionComplement_comparison` consumes (arXiv:1804.04964, Section 4, proof of Theorem 3, lines
 1519--1571 of `Papers/1804.04964/paper_normal.tex`).
 
 The per-edge gauge engine delivers, at a region `R` with single boundary edge `f`, the
@@ -121,7 +121,7 @@ coefficient identity becomes the absorbed plain equality.  The matrix reconcilia
 `regionEdgeOrient_absorbedBoundaryGauge`; the bond cancellation is
 `regionInsertedCoeff_applyGauge`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_eq_applyGauge_of_conjIdentity (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
@@ -187,7 +187,7 @@ of the assembled configuration with the orientation-corrected matrix; cancelling
 and running over the assembled configurations and the orientation involution gives the edge-level
 identity over the bare edge `f.1`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem edgeInsertedCoeff_eq_applyGauge_of_region (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
@@ -268,7 +268,7 @@ multiplies the edge-level identity back up by the (shared) interior multiplicity
 the two directions express the region-independence the route note records: the absorbed plain
 equality over any region follows from the single edge-level identity at the boundary edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_eq_applyGauge_of_edge (A B : Tensor G d)
     (hbd : A.bondDim = B.bondDim)

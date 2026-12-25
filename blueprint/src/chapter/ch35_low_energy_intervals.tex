@@ -1,5 +1,17 @@
 \section{Short-region spanning family}
 
+\begin{lemma}[Configurations of a short region]
+    \label{lem:short_region_configuration_count}
+    \lean{Nat.pow_le_polynomial_count_sq}
+    \leanok
+    Let $1\le q\le m$, $\ell\ge1$ and $n\le44\ell$, and put
+    $D=(m\ell^2)^{22\ell}$. Then $q^n\le D^2$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    One has $q\le m\ell^2$ and $D^2=(m\ell^2)^{44\ell}$.
+\end{proof}
+
 \begin{lemma}[One spanning family on a short region]
     \label{lem:short_region_spanning_family}
     \lean{TNLean.MPS.AreaLaw.exists_short_actual_region_spanning_family}
@@ -13,8 +25,11 @@
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{lem:short_region_configuration_count}
     Configuration matrix units send every nonzero subspace onto a family
     spanning the entire regional space. Viability below one for a nonzero
-    target forces $S\ne0$. There are $q^{2|J|}\le q^{8\ell}$ matrix
-    units; extend their family by zero to the stated count.
+    target forces $S\ne0$. There are $q^{2|J|}$ matrix
+    units, at most $D^2$ by
+    Lemma~\ref{lem:short_region_configuration_count}; extend their family by
+    zero to the stated count.
 \end{proof}

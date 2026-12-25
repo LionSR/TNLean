@@ -119,24 +119,6 @@ Proposition~\cpsvref{prop3to4}:
 above are in the same file. The conditions on the traces of the $\eta_{k,h}$ in
 Theorem~\cpsvref{thm:main-simple}(iv) are hypotheses of the source and are kept.
 
-\section{Compression to the support}
-
-The library also contains the compression of $\mathcal K$ to its physical support.
-For active $k$ let $V_k^L$ and $V_k^R$ be isometries onto the ranges of $Q_k^L$ and
-$Q_k^R$, and assign the zero space to the other sectors. Their direct sum, composed
-with $U^*$, is an isometry $V:\C^e\to\C^d$ with $VV^*=Q$. The tensor
-$V^*\mathcal KV$ is injective, it has the factors $(V_k^L)^*l_{k,\beta}V_k^L$ and
-$(V_k^R)^*r_{k,\alpha}V_k^R$, and its neighboring operators are obtained from
-$\eta_{k,h}$ by congruence with $V_k^R\otimes V_h^L$. If
-$\tr(\eta_{k,h})=a_kb_h$ and $\sum_ka_kb_k=1$, the same identities hold for the
-active sectors alone, since $\eta_{k,k}=0$ and $a_kb_k=0$ for the others
-(\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveRestriction},
-\doclink{TNLean/MPS/MPDO/PhysicalSector/PhysicalSectorActiveNeighboring}).
-
-This construction does not occur in the source. It is not used in the proof above,
-only in a counterexample,
-\doclink{TNLean/MPS/Examples/NonCartesianSectors/NeighboringTraceObstructionAmbientCounterexample}.
-
 \bibliographystyle{alpha}
 \bibliography{references}
 

@@ -24,6 +24,29 @@
     has norm at most $C$. Its norm estimate gives the claimed map and bound.
 \end{proof}
 
+\begin{lemma}[Exponential moment above a projection threshold]
+    \label{lem:regional_exp_low_of_barrier}
+    \lean{TNLean.MPS.AreaLaw.norm_regional_exp_low_of_barrier}
+    \leanok
+    \uses{thm:nearest_neighbour_weighted_low_restriction}
+    Let $A,Y,C,X$ and $G$ be as in
+    Lemma~\ref{thm:nearest_neighbour_weighted_low_restriction}, with $X$
+    commuting with $A$, and put $u=e+C+1$. If
+    $u\,\mathbf1_{[r+u,\infty)}(A)\le X$, then for every real $\varepsilon'$
+    \begin{align}
+        \bigl\|e^{(A-\varepsilon'\Id)/8}|_G\bigr\|
+         & \le(1+C)\,e^{(r+u-\varepsilon')/8}.
+        \label{eq:regional_exp_low_of_barrier}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:nearest_neighbour_weighted_low_restriction}
+    Let $W=e^{(A-(r+u)\Id)/8}$ and $Q=\mathbf1_{[r+u,\infty)}(A)$. Since
+    $u-e-C=1$, Lemma~\ref{thm:nearest_neighbour_weighted_low_restriction} gives
+    $\|WQ|_G\|\le C$, while $\|W(\Id-Q)\|\le1$. Hence $\|W|_G\|\le1+C$, and
+    $e^{(A-\varepsilon'\Id)/8}=e^{(r+u-\varepsilon')/8}W$.
+\end{proof}
+
 \begin{lemma}[A physical interval exponential moment]
     \label{thm:interval_regional_exponential_moment}
     \lean{TNLean.MPS.AreaLaw.exists_interval_regional_exponential_moment}
@@ -57,19 +80,16 @@
     \cite{gap:alvv16_soft_truncation_energy_estimate}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:five_region_bond_partition,thm:nearest_neighbour_weighted_low_restriction}
+    \uses{def:five_region_bond_partition,lem:consecutive_regional_truncation_residual,lem:regional_exp_low_of_barrier}
     Use repeated cuts to realize the three intervals as a consecutive
     five-region partition with two empty regions. Its actual crossing
-    set has at most two bonds. Disjoint regional minimizers give
-    $0\le E_0\le2$.
-
-    Put $C=2|J_{\mathrm{cross}}|\le4$,
-    $e=E_0+\eta$, $u=e+C+1$, and $s=1/8$.
-    The preceding theorem bounds the high part of
-    $W=e^{s(A_J-(e_J+u)\Id)}$ on $G_\eta$ by $C$.
-    Its low part has norm at most one. Thus
-    $\|W|_{G_\eta}\|\le1+C\le5$.
-    Since $u\le7+\eta$ and $e_J-\varepsilon'_J\le10$, scalar shifting
-    contributes at most $e^{(17+\eta)/8}$, proving
-    (\ref{eq:interval_regional_exponential_moment}).
+    set $J_{\mathrm{cross}}$ has at most two bonds, so
+    Lemma~\ref{lem:consecutive_regional_truncation_residual} gives the attained
+    minima and $0\le E_0\le2$. The centered sum
+    $X=\sum_i(A_i-e_i\Id)$ commutes with $A_J$ and satisfies
+    $u\,\mathbf1_{[e_J+u,\infty)}(A_J)\le X$ for $u\ge0$.
+    Apply Lemma~\ref{lem:regional_exp_low_of_barrier} with $r=e_J$,
+    $e=E_0+\eta$ and $C=2|J_{\mathrm{cross}}|\le4$. Then $u\le7+\eta$ and
+    $e_J-\varepsilon'_J\le10$, so~(\ref{eq:regional_exp_low_of_barrier}) is at
+    most the right side of~(\ref{eq:interval_regional_exponential_moment}).
 \end{proof}

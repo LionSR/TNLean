@@ -51,7 +51,7 @@ It also contains the following results.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair
-  states generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3,
+  states generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3,
   lines 1449--1500 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -79,7 +79,7 @@ is `(xStart + 1, yStart + 2)`--`(xStart + 2, yStart + 2)`, the distinguished edg
 ### References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1449--1500 of `Papers/1804.04964/paper_normal.tex`; the red and
   blue blocks share exactly the distinguished edge](https://arxiv.org/abs/1804.04964)
 -/
@@ -102,7 +102,7 @@ horizontal edge block) of the translated horizontal edge blocking meet only alon
 distinguished edge `normalSquareHorizontalTranslatedEdge`.  Hence an edge crosses
 between them if and only if it is that edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem isCrossingEdge_normalSquareHorizontalTranslatedEdge
     (A : Tensor (squareLatticeGraph width height) d) {xStart yStart : ℕ}
@@ -177,7 +177,7 @@ occupies the two columns `xStart + 1, xStart + 2` and the three rows
 each is `(xStart + 2, yStart + 1)`--`(xStart + 2, yStart + 2)`, the distinguished
 edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem isCrossingEdge_normalSquareVerticalTranslatedEdge
     (A : Tensor (squareLatticeGraph width height) d) {xStart yStart : ℕ}
@@ -238,7 +238,7 @@ variable {width height d : ℕ}
 its blue and complementary blocks.  This is the host region whose blocked-tensor
 injectivity the gauge interface consumes alongside the red injectivity.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex` (the three blocks partition the lattice). -/
 theorem blockingData_univ_sdiff_red {V : Type*} [Fintype V] [DecidableEq V] [LinearOrder V]
     {ι : RegionInjectivityData V} {G : SimpleGraph V} {e : Edge G}
@@ -262,7 +262,7 @@ and complementary injectivities and positive bond dimensions via
 `regionBlockedTensorInjective_union_overlap`.  This is the second host
 injectivity the gauge interface consumes for the second tensor.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_host {V : Type*} [Fintype V] [DecidableEq V]
     [LinearOrder V] {G : SimpleGraph V} [DecidableRel G.Adj] {B : Tensor G d} {e : Edge G}
