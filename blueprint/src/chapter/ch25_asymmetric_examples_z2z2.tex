@@ -28,11 +28,11 @@ symmetry-protected context is~\cite[Section~III.B.1]{Cirac2021Matrix}. The
 group matrix product operators of~\cite{GarreRubio2023MPOSym} and the
 anomalous representations of~\cite{GarreRubioSchuch2024DomainWall} are exact representations, whereas the
 tensors defined below compose only projectively on odd rings, built from the CZX
-letters of Section~\ref{sec:asymex_czx}. The sum
-$\mathcal C_L = \sum_{g\in\Z_2\times\Z_2} U_{g,L}$ over the group is a
+letters of Section~\ref{sec:asymex_czx}. The sum over the group,
+$\mathcal C_L = \sum_{g\in\Z_2\times\Z_2} U_{g,L}$, is a
 condensation defect in the sense of~\cite{Roumpedakis2023Condensation}.
-Throughout this section the chain length is written $L$ rather than $N$,
-because $N$ denotes the direct-sum tensor that generates the condensation defect.
+The chain length is written $L$, and $N$ is the direct-sum tensor that
+generates the condensation defect.
 
 \begin{tntensors}
     \tndeclare{M}{mpo, blue}                                              % the symmetry tensors
@@ -77,22 +77,17 @@ Then
 For $L\geq3$, $D_{2,L}$ is the product of controlled-$Z$ gates
 between neighboring second qubits.
 Thus $U_{x,L}$ flips the first bits and applies a controlled phase
-to the second bits; it does not flip the second bits and is not
-the CZX operator on those qubits.
-The operator $U_{xy,L}$ flips both bits, with the diagonal phase
-acting first. Operator products act from right to left.
+to the second bits, and
+$U_{xy,L}$ flips both bits after the diagonal phase.
 
-The cyclic convention in~(\ref{eq:asymex_z2z2_action}) also specifies
-the short rings. For $L=1$, the phase exponent is
+For $L=1$, the phase exponent is
 $t_{0,2}^2=t_{0,2}$, so $D_{2,1}=Z^{(2)}$ and
 $U_{xy,1}=X^{(1)}X^{(2)}Z^{(2)}$, where
 $Z\ket{b}=(-1)^b\ket{b}$.
 For $L=2$, the exponent is $2t_{0,2}t_{1,2}$, so $D_{2,2}=\Id$.
-There is one self-loop at length one and two cyclic bonds at length
-two; these are not replaced by the edges of a simple graph.
 
-The local tensors are matrix product operator tensors whose first
-physical index is the output, or matrix row, and whose second is the
+In the local tensors the first
+physical index is the output, or matrix row, and the second the
 input, or matrix column.
 
 \begin{definition}[The four symmetry tensors]%
@@ -127,35 +122,16 @@ input, or matrix column.
     encodings of $o$ and $i$.
 \end{definition}
 
-Every entry lies in $\{0,\pm1\}$.
 The matrices $T_0,T_1$ are those of the bond-two symmetry tensor in
-Section~\ref{sec:asymex_czx}, but the physical output constraints
-are different.
-The tensor $M_{xy}$ is obtained from $M_x$ by relabeling the outgoing
-physical index as $o\mapsto o\oplus y$.
-The boundary convention is the ordinary, unnormalized trace:
-\begin{align}
-    \rho^{(L)}(M_g)_{s,t}
-     & =\tr\left(M_g^{(s_0,t_0)}\cdots
-    M_g^{(s_{L-1},t_{L-1})}\right).
-    \label{eq:asymex_z2z2_trace_boundary}
-\end{align}
+Section~\ref{sec:asymex_czx}, with other physical output constraints, and
+$M_{xy}$ is $M_x$ with the outgoing index relabeled $o\mapsto o\oplus y$.
+The periodic operators are
 \begin{tnmath}
-    \[ \rho^{(L)}(M_g)_{s,t} = \tn[trace]{ M_g : up=s_0, down=t_0 & M_g : up=s_1, down=t_1 & \cdots & M_g : up=s_{L-1}, down=t_{L-1} } \]
+    \begin{equation}
+        \rho^{(L)}(M_g)_{s,t} = \tn[trace]{ M_g : up=s_0, down=t_0 & M_g : up=s_1, down=t_1 & \cdots & M_g : up=s_{L-1}, down=t_{L-1} }\,.
+        \label{eq:asymex_z2z2_trace_boundary}
+    \end{equation}
 \end{tnmath}
-There are no open boundary vectors.
-
-Lemma~\ref{thm:asymex_z2z2_normal} establishes the word spans, with
-one-site injectivity for the bond-one tensors and two-site injectivity
-for the bond-two tensors. The multiplication phases are retained in
-Lemma~\ref{thm:asymex_z2z2_fusion}. The dressed exact representation
-is given in Lemma~\ref{thm:asymex_z2z2_exact}, and its nontrivial
-anomaly detectors in Lemma~\ref{thm:asymex_z2z2_anomaly_class}.
-Lemma~\ref{lem:asymex_z2z2_blocked_anomaly} identifies the class of the
-original family after two-site blocking, retaining its odd-ring obstruction.
-
-The first property is that the periodic contraction of each tensor
-reproduces the operator of~(\ref{eq:asymex_z2z2_action}).
 
 \begin{lemma}[Periodic contraction and unitarity]%
     \label{thm:asymex_z2z2_physical}
@@ -225,11 +201,6 @@ reproduces the operator of~(\ref{eq:asymex_z2z2_action}).
 Equation~(\ref{eq:asymex_z2z2_flip_phase}) also fixes the gate order:
 $D_{2,L}\prod_nX_n^{(1)}X_n^{(2)}
     =(-1)^LU_{xy,L}$.
-At length zero, the trace of the empty product is $D_g$.
-The bond-one tensors therefore give the scalar $1$, while the
-bond-two tensors give $2$, not a unitary operator.
-All unitarity and group-multiplication assertions here concern
-positive lengths.
 
 The basis action also determines multiplication. For $g,h\in G$,
 \begin{align}
@@ -244,12 +215,6 @@ fact that the parity of $g_1+h_1$ is the first bit of $gh$.
 Thus $\lambda(g,h)=(-1)^{g_1h_2}$ gives a length-dependent
 scalar factor, reflecting the non-trivial projective 2-cocycle class of
 $\Z_2\times\Z_2$~\cite{ChenGuWen2011,GarreRubio2023MPOSym}.
-The tensor proof of this law, through word traces,
-is given in Lemma~\ref{thm:asymex_z2z2_fusion}.
-
-The second property concerns the word spans of the four tensors,
-which the compression results of
-Section~\ref{sec:asymex_z2z2_pairs} require.
 
 \begin{lemma}[Injectivity after blocking of the four symmetry tensors]%
     \label{thm:asymex_z2z2_normal}
@@ -309,15 +274,12 @@ Definition~\ref{def:mpo_direct_sum}, with bond dimension six.
     $N=((M_e\oplus M_x)\oplus M_y)\oplus M_{xy}$ of bond dimension six.
     Its periodic operator is the sum of the four periodic operators of
     Definition~\ref{def:asymex_z2z2_tensors}:
-    \begin{align}
-        \rho^{(L)}(N)
-         & =\rho^{(L)}(M_e)+\rho^{(L)}(M_x)
-        +\rho^{(L)}(M_y)+\rho^{(L)}(M_{xy}).
-        \label{eq:asymex_z2z2_defect_sum}
-    \end{align}
     \begin{tnmath}
-        \[ \tn[trace]{ N : up=o_1, down=i_1 & N : up=o_2, down=i_2 & \cdots & N : up=o_L, down=i_L }
-            = \sum_{g\in\{e,x,y,xy\}} \tn[trace]{ M_g : up=o_1, down=i_1 & M_g : up=o_2, down=i_2 & \cdots & M_g : up=o_L, down=i_L } \]
+        \begin{equation}
+            \tn[trace]{ N : up=o_1, down=i_1 & \cdots & N : up=o_L, down=i_L }
+            = \sum_{g\in\{e,x,y,xy\}} \tn[trace]{ M_g : up=o_1, down=i_1 & \cdots & M_g : up=o_L, down=i_L }\,.
+            \label{eq:asymex_z2z2_defect_sum}
+        \end{equation}
     \end{tnmath}
     This identity holds at every system size, including length zero.
     For $L>0$, it reads $\rho^{(L)}(N)=A_L$.
@@ -331,9 +293,8 @@ Definition~\ref{def:mpo_direct_sum}, with bond dimension six.
     of the four periodic operators.
 \end{proof}
 
-The multiplication law~(\ref{eq:asymex_z2z2_basis_product}) of the
-four operators is now derived from the tensors themselves, through
-word traces of their stacked products.
+The tensors give the multiplication law~(\ref{eq:asymex_z2z2_basis_product})
+through word traces of their stacked products.
 
 \begin{lemma}[The periodic fusion table]%
     \label{thm:asymex_z2z2_fusion}
@@ -345,13 +306,11 @@ word traces of their stacked products.
     \uses{def:asymex_z2z2_tensors,lem:asym_mpo_trace_eq}
     For every $L\geq1$ and every $g,h\in\Z_2\times\Z_2$, the periodic
     operators satisfy
-    \begin{align}
-        \rho^{(L)}(M_g)\rho^{(L)}(M_h)
-         & =\lambda(g,h)^L\rho^{(L)}(M_{gh}),
-        \label{eq:asymex_z2z2_fusion}
-    \end{align}
     \begin{tnmath}
-        \[ \tn[trace]{ M_g & \cdots & M_g \\ M_h & \cdots & M_h } = \lambda(g,h)^L\; \tn[trace]{ M_{gh} & \cdots & M_{gh} } \]
+        \begin{equation}
+            \tn[trace]{ M_g & \cdots & M_g \\ M_h & \cdots & M_h } = \lambda(g,h)^L\; \tn[trace]{ M_{gh} & \cdots & M_{gh} }\,,
+            \label{eq:asymex_z2z2_fusion}
+        \end{equation}
     \end{tnmath}
     where
     \begin{align*}
@@ -371,9 +330,9 @@ word traces of their stacked products.
 \begin{proof}
     \leanok
     \uses{lem:asym_mpo_trace_eq}
-    The stacked tensor is defined by
+    The stacked tensor is
     \begin{tnmath}
-        \[ (M_g\cdot M_h)^{(o,i)} = \sum_{j=0}^3M_g^{(o,j)}\otimes M_h^{(j,i)} = \tn{ M_g : up=o \\ M_h : down=i }. \]
+        \[ (M_g\cdot M_h)^{(o,i)} = \tn{ M_g : up=o \\ M_h : down=i }. \]
     \end{tnmath}
     For each of the sixteen pairs, the pair-block compression gives
     \begin{align}
@@ -560,19 +519,12 @@ ring of $L$ sites.
 \subsection{The sixteen pair blocks of the stacked defect}%
 \label{sec:asymex_z2z2_pairs}
 
-The operator identities of the fusion table have word-trace
-counterparts, to which the multi-block compression theorem applies.
-The stacked product $B=N\cdot N$ has local matrices
+The stacked product $B=N\cdot N$,
 \begin{tnmath}
-    \[ B^{(o,i)} = \tn{ B : up=o, down=i } = \sum_{j=0}^3N^{(o,j)}\otimes N^{(j,i)} = \tn{ N : up=o \\ N : down=i }. \]
+    \[ \tn{ B : up=o, down=i } = \tn{ N : up=o \\ N : down=i }\,, \]
 \end{tnmath}
-Its bond dimension is thirty-six, and its periodic operator is $A_L^2$
-for $L>0$:
-\begin{tnmath}
-    \[ \tn[trace]{ N : up=o_1 & N : up=o_2 & \cdots & N : up=o_L \\ N : down=i_1 & N : down=i_2 & \cdots & N : down=i_L }
-        = \tn[trace]{ B : up=o_1, down=i_1 & B : up=o_2, down=i_2 & \cdots & B : up=o_L, down=i_L } \]
-\end{tnmath}
-After grouping bond indices by $(g,h)\in G^2$, it is block diagonal
+has bond dimension thirty-six, and its periodic operator is $A_L^2$
+for $L>0$. After grouping bond indices by $(g,h)\in G^2$, it is block diagonal
 with sixteen blocks
 $B_{g,h}=M_g\cdot M_h$, each generating $U_{g,L}U_{h,L}$.
 
@@ -646,8 +598,7 @@ If $B$ denotes one such pair block and $s=(g,h)$, then
     Lemma~\ref{thm:asymex_explicit_gauge} gives the compression
     maps $W=S^{-1}$ and $V=S$ in these two cases, and identity maps
     in the other ten.
-    In every case $B^{(o,i)}=VC_s^{(o,i)}W$ on the entire bond
-    space,
+    In every case, on the entire bond space,
     \begin{tnmath}
         \[ \tn{ B : up=o, down=i } = \tn{ V_s & C_s : up=o, down=i & W_s }. \]
     \end{tnmath}
@@ -687,8 +638,7 @@ bond directions.
         W & =(0,0,0,1), \\
         V & =(1,-1,-1,1)^{\mathsf T},
     \end{align*}
-    with $WV=1$ and $WB^{ij}V=\delta^{ij}$ for every physical-index
-    pair:
+    with, for every physical-index pair,
     \begin{tnmath}
         \[ \tn{ W & V } = 1 \qquad\qquad \tn{ W & B : up=i, down=j & V } = \tn{ | : up=i, down=j } \]
     \end{tnmath}
@@ -779,16 +729,13 @@ the full stacked tensor.
         Z2Z2Condensation.condensationSquare_compression_z}
     \leanok
     \uses{def:asymex_z2z2_pairs,thm:asym_multiblock,thm:asymex_z2z2_split,thm:asymex_z2z2_nonsplit}
-    For every nonempty word $w$, the stacked defect tensor $B=N\cdot N$
-    satisfies
-    \begin{align}
-        \tr(B^w)
-         & =\sum_{g,h\in\Z_2\times\Z_2}
-        \lambda(g,h)^{|w|}\tr(M_{gh}^w).
-        \label{eq:asymex_z2z2_assembled_trace}
-    \end{align}
+    For every length $L\geq1$ and all physical indices, the stacked defect
+    tensor $B=N\cdot N$ satisfies
     \begin{tnmath}
-        \[ \tn[trace]{ B & \cdots & B } = \sum_{g,h\in\Z_2\times\Z_2}\lambda(g,h)^{|w|}\; \tn[trace]{ M_{gh} & \cdots & M_{gh} } \]
+        \begin{equation}
+            \tn[trace]{ B & \cdots & B } = \sum_{g,h\in\Z_2\times\Z_2}\lambda(g,h)^L\; \tn[trace]{ M_{gh} & \cdots & M_{gh} }\,.
+            \label{eq:asymex_z2z2_assembled_trace}
+        \end{equation}
     \end{tnmath}
     Consequently $B$ admits a multi-block compression, in the sense of
     Theorem~\ref{thm:asym_multiblock}, onto the sixteen weighted
@@ -909,8 +856,7 @@ According to~\cite{GarreRubio2023MPOSym}, the values
 $\omega(g,g,g)$ in a normalized gauge at the three elements of order two
 distinguish the eight classes of
 $H^3(\Z_2\times\Z_2,\C^\times)\cong\Z_2^3$, and the type-II class has the
-values $(+1,+1,-1)$ at $x$, $y$ and $xy$. The theorem below states these
-detector values for the dressed representation.
+values $(+1,+1,-1)$ at $x$, $y$ and $xy$.
 Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} proves that the three
 products distinguish all cohomology classes. The distinction between the dressed
 representation and the original odd-ring projective family remains as described
@@ -1037,7 +983,6 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     \uses{def:asymex_z2z2_tensors}
     Pair adjacent physical sites of the original tensors, with ket and bra
     labels paired separately. For $O=(o_0,o_1)$ and $I=(i_0,i_1)$, put
-    $B_g^{(O,I)}=M_g^{(o_0,i_0)}M_g^{(o_1,i_1)}$:
     \begin{tnmath}
         \[ \tn{ B_g : up[heavy]=O, down[heavy]=I } = \tn{ M_g : up=o_0, down=i_0 & M_g : up=o_1, down=i_1 } \]
     \end{tnmath}
@@ -1158,9 +1103,8 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     Thus $U_a=\prod_i CZ_{i,i+1}Z_i$ and $U_b=\prod_i X_i$, as in
     \cite[Section~6]{GarreRubio2023MPOSym}. Define
     $U_{a^p b^q}=U_a^pU_b^q$ for $p,q\in\{0,1\}$.
-    If $\widehat T^{ij}$ is the decorated CZX tensor, the tensors
-    $A^{ij}=\widehat T^{i,1-j}$ and $B^{ij}=\delta_{i,1-j}$ have bond dimensions
-    two and one, respectively:
+    With $\widehat T$ the decorated CZX tensor, the tensors
+    $A$ and $B$, of bond dimensions two and one, are
     \begin{tnmath}
         \[ \tn{ A : up=i, down=j } = \tn{ \widehat T : up=i \\ X : down=j } \qquad\qquad B^{ij} = \tn{ X : up=i, down=j } \]
     \end{tnmath}
