@@ -720,8 +720,12 @@ trace illustrates this failure.
          & \le \sum_{j=1}^b \dim\mathcal C^*(Q^{(j)},R) \le 2.
         \notag
     \end{align}
-    Since every cyclic sector of each surviving block has positive dimension,
-    the left-hand side is at least $\sum_{j=1}^b m_j$, forcing either
+    Every cyclic sector of each surviving block has positive dimension, and
+    $xy\ge x+y-1$ for integers $x,y\ge1$. Summing over $u$ with
+    $\sum_u\dim(\operatorname{im}Q^{(j)}_u)=d_j$ shows that the left-hand side
+    is at least $\sum_{j=1}^b(2(d_j-m_j)+m_j)$. Since $m_j\ge1$, this forces
+    $d_j=m_j$, so every sector is one-dimensional, and
+    $\sum_{j=1}^bm_j\le2$. There remain either
     at most two period-$1$ scalar blocks (contradicting
     Lemma~\ref{thm:w_state_two_product_states}) or a single period-$2$ block
     with two one-dimensional cyclic sectors at even length $N=2k\ge 6$. In
