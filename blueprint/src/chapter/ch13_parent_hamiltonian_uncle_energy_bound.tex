@@ -3,11 +3,21 @@
 
 \begin{lemma}[Pinned-trial norm bounds]
     \label{lem:uncle_pinned_trial_linear_norm}
-    \lean{MPSTensor.norm_uncleTwoWallTrial_one_wall_sq_le_mul,
+    \lean{MPSTensor.norm_uncleTwoWallTrial_sq_le_trace_mul_trace,
+        MPSTensor.norm_uncleTwoWallTrial_one_wall_sq_le_mul,
         MPSTensor.norm_uncleTwoWallTrial_second_wall_sq_le_mul}
     \leanok
     \uses{def:uncle_two_wall_trial,lem:uncle_wall_gram_linear_bounds,lem:uncle_trial_norm_transfer}
-    Suppose the transfers of $A$ and $B$ are unital. If $B$ has a faithful
+    Suppose the transfers of $A$ and $B$ are unital. Let $Y^R_r$ and $Y^L_s$
+    be the wall Gram matrices of $R$ and $L$ on $r$ and $s$ sites. For all
+    lengths,
+    \begin{align}
+        \|\varphi_{p,r,q,s,t}\|^2
+        \le a^2\operatorname{Re}\operatorname{tr}(Y^R_r)
+        \operatorname{Re}\operatorname{tr}(Y^L_s).
+        \label{eq:uncle_trial_norm_gram_traces}
+    \end{align}
+    If $B$ has a faithful
     stationary dual density and the mixed $B/A$ transfer spectral radius
     is below one, the five-segment trial with lengths $p,1,q,s,t$
     has squared norm at most $Cs$ for some $C>0$, uniformly in all lengths.
@@ -19,24 +29,19 @@
     \leanok
     By Lemma~\ref{lem:uncle_trial_norm_transfer},
     \begin{align}
-        \|\varphi_{p,1,q,s,t}\|^2
-        =\operatorname{Re}\operatorname{Tr}\bigl(E_A^p\circ\mathcal G_R^{(1)}
+        \|\varphi_{p,r,q,s,t}\|^2
+        =\operatorname{Re}\operatorname{Tr}\bigl(E_A^p\circ\mathcal G_R^{(r)}
         \circ E_B^q\circ\mathcal G_L^{(s)}\circ E_A^t\bigr).
         \label{eq:uncle_pinned_trial_norm_trace}
     \end{align}
-    The moving wall map satisfies $\|\mathcal G_L^{(s)}(X)\|\le Cs\|X\|$,
-    the pinned wall map satisfies $\|\mathcal G_R^{(1)}(X)\|\le K\|X\|$,
+    By Lemma~\ref{lem:uncle_wall_gram_linear_bounds} the wall maps satisfy
+    $\|\mathcal G_R^{(r)}(X)\|\le\operatorname{Re}\operatorname{tr}(Y^R_r)\|X\|$
+    and $\|\mathcal G_L^{(s)}(X)\|\le\operatorname{Re}\operatorname{tr}(Y^L_s)\|X\|$,
     and unital complete positivity gives $\|E_A^n(X)\|\le\|X\|$ and
-    $\|E_B^n(X)\|\le\|X\|$. Expanding the trace on the matrix units
-    $e_{kl}$ therefore gives
-    \begin{align}
-        \|\varphi_{p,1,q,s,t}\|^2
-        \le\sum_{k,l}\bigl\|\bigl(E_A^p\circ\mathcal G_R^{(1)}
-        \circ E_B^q\circ\mathcal G_L^{(s)}\circ E_A^t\bigr)(e_{kl})\bigr\|
-        \le a^2KCs.
-        \label{eq:uncle_pinned_trial_norm_bound}
-    \end{align}
-    The second bound is symmetric, with the roles of the two walls exchanged.
+    $\|E_B^n(X)\|\le\|X\|$. Expanding the trace on the $a^2$ matrix units
+    gives \eqref{eq:uncle_trial_norm_gram_traces}. For $r=1$ the first trace
+    is a constant, and the second is at most $Cs$ by the same lemma.
+    The bound for $s=1$ is the same with the roles of the two walls exchanged.
 \end{proof}
 
 \begin{lemma}[Linear energy of the source trial]
