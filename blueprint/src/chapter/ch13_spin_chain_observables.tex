@@ -836,6 +836,82 @@ algebra.
 
 \section{Grouping sites into blocks}
 
+Relabelling the on-site alphabets, moving the sites, and collecting sites into
+cells are all given by a map between two sets of sites. For a finite region
+$\Lambda$ of a set of sites $V$ with finite nonempty alphabets
+$(X_v)_{v\in V}$, write $\mathcal A^X_\Lambda$ for the algebra of matrices
+indexed by $\prod_{v\in\Lambda}X_v$, with the inclusions
+$\iota_{\Lambda,\Gamma}(A)=A\otimes\mathbf 1_{\Gamma\setminus\Lambda}$, and
+$\mathcal A^X$ for the norm completion of their union.
+
+\begin{lemma}[Quasi-local algebras and compatible local isomorphisms]
+    \label{lem:qca_equiv_of_local}
+    \lean{SpinSystem.algebraicEquivOfLocal,
+        SpinSystem.quasiLocalEquivOfLocal,
+        SpinSystem.quasiLocalEquivOfLocal_quasiLocalObservable,
+        SpinSystem.quasiLocalEquivOfLocal_range}
+    \leanok
+    \uses{def:completion_star_alg_equiv}
+    Let $R$ be a monotone map from the finite regions of $V$ to those of $W$
+    such that every finite region of $W$ lies in some $R(\Lambda)$. Let
+    $e_\Lambda\colon\mathcal A^X_\Lambda\to\mathcal A^Y_{R(\Lambda)}$ be
+    star-algebra isomorphisms such that for $\Lambda\subseteq\Gamma$ the diagram
+    \begin{tnmath}
+        \[ \diagram{ \mathcal A^X_\Lambda & \mathcal A^X_\Gamma \\ \mathcal A^Y_{R(\Lambda)} & \mathcal A^Y_{R(\Gamma)} \\
+            \iota_{\Lambda,\Gamma} : above \wire \mathcal A^X_\Lambda, \mathcal A^X_\Gamma \\ \iota_{R(\Lambda),R(\Gamma)} : below \wire \mathcal A^Y_{R(\Lambda)}, \mathcal A^Y_{R(\Gamma)} \\
+            e_\Lambda : left \wire \mathcal A^X_\Lambda, \mathcal A^Y_{R(\Lambda)} \\ e_\Gamma : right \wire \mathcal A^X_\Gamma, \mathcal A^Y_{R(\Gamma)} } \]
+    \end{tnmath}
+    commutes. Then there is a star-algebra isomorphism
+    $\Phi\colon\mathcal A^X\to\mathcal A^Y$ which restricts to $e_\Lambda$ on
+    the observables of every finite region $\Lambda$. It restricts to an
+    isomorphism of the algebras of local observables, and maps the observables
+    of $\Lambda$ onto those of $R(\Lambda)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:completion_star_alg_equiv}
+    By compatibility, the $e_\Lambda$ define a star homomorphism on the union
+    of the local algebras. It is isometric, since each $e_\Lambda$ is, and
+    surjective, since every finite region of $W$ lies in some $R(\Lambda)$ and
+    $e_\Lambda$ is onto. Both it and its inverse are continuous, so it extends
+    to the completions.
+\end{proof}
+
+\begin{lemma}[Sites as fibres of a map]
+    \label{lem:qca_equiv_of_fibers}
+    \lean{SpinSystem.fiberConfigEquiv,
+        SpinSystem.fiberLocalEquiv,
+        SpinSystem.fiberLocalEquiv_localInclusion,
+        SpinSystem.quasiLocalEquivOfFibers,
+        SpinSystem.quasiLocalEquivOfFibers_range}
+    \leanok
+    \uses{lem:qca_equiv_of_local}
+    Let $\pi\colon W\to V$ be a map with finite fibres,
+    \begin{tnmath}
+        \[ \tn[gap=1.4, rowgap=2]{ : region, gray, label=none \on (1,2)..(2,2) \\ : region, gray, label=none \on (3,2) \\ : region, gray, label=none \on (4,2)..(6,2) \\ : point, blue \at (x,2) \for x=1..6 \\ : point \at (1.5,1) \\ : point \at (3,1) \\ : point \at (5,1) \\
+            \wire (1.5,1.75), (1.5,1.1) : -> \\ \wire (3,1.75), (3,1.1) : -> \\ \wire (5,1.75), (5,1.1) : -> \\ "$W$" \at (0,2) \\ "$V$" \at (0,1) \\ "$\pi$" \at (0,1.45) } \]
+    \end{tnmath}
+    and let $X_v\cong\prod_{w\in\pi^{-1}(v)}Y_w$ for every $v\in V$. For every finite
+    region $\Lambda$ of $V$ the induced bijection of configurations gives a
+    star-algebra isomorphism
+    $\mathcal A^X_\Lambda\cong\mathcal A^Y_{\pi^{-1}(\Lambda)}$, and these
+    isomorphisms commute with the inclusions of finite regions. They extend to
+    a star-algebra isomorphism $\mathcal A^X\cong\mathcal A^Y$ which maps the
+    observables of $\Lambda$ onto those of $\pi^{-1}(\Lambda)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:qca_equiv_of_local}
+    A configuration on $\Lambda$ is a choice of an element of
+    $\prod_{w\in\pi^{-1}(v)}Y_w$ for every $v\in\Lambda$, that is, a
+    configuration on $\pi^{-1}(\Lambda)$. Two configurations on $\Gamma$ agree
+    outside $\Lambda$ exactly when the corresponding ones on
+    $\pi^{-1}(\Gamma)$ agree outside $\pi^{-1}(\Lambda)$, which gives the
+    compatibility with inclusions. Every finite region $\Delta$ of $W$ lies in
+    $\pi^{-1}(\pi(\Delta))$, so
+    Lemma~\ref{lem:qca_equiv_of_local} applies.
+\end{proof}
+
 \begin{definition}[Expansion of a blocked region]
     \label{def:qca_expanded_region}
     \lean{SpinChain.expandedRegion,SpinChain.blockSiteEquiv}
@@ -1018,122 +1094,39 @@ algebra.
     added sites.
 \end{proof}
 
-\begin{definition}[Forward and reverse algebraic-local blocking maps]
-    \label{def:qca_algebraic_blocking_maps}
-    \lean{SpinChain.algebraicLocalBlockingHom,
-        SpinChain.algebraicLocalUnblockingHom}
-    \leanok
-    \uses{def:qca_algebraic_local_algebra,def:qca_local_blocking,def:qca_block_hull}
-    Let $L>0$.  The compatible finite blocking maps induce a star-algebra
-    homomorphism
-    \begin{align}
-        \mathcal B_L:\mathcal A_{\mathrm{loc}}^{(d^L)}
-        \longrightarrow\mathcal A_{\mathrm{loc}}^{(d)}.
-    \end{align}
-    In the reverse direction there is a star-algebra homomorphism
-    \begin{align}
-        \mathcal U_L:\mathcal A_{\mathrm{loc}}^{(d)}
-        \longrightarrow\mathcal A_{\mathrm{loc}}^{(d^L)}.
-    \end{align}
-    A representative on an arbitrary original region $\Delta$ is included into
-    $\widehat{\operatorname{Hull}_L(\Delta)}_L$ before inverting the finite
-    blocking.
-\end{definition}
-
-\begin{proof}\leanok
-    \uses{lem:qca_block_hull_properties,lem:qca_local_blocking_inclusion,thm:qca_algebraic_local_algebra_universal}
-    For $\Lambda\subseteq\Gamma$, the finite commuting square gives
-    \begin{align}
-        \iota_{\widehat\Gamma_L}
-        \mathcal B_{L,\Gamma}(\iota_{\Lambda,\Gamma}(A))
-         & =\iota_{\widehat\Lambda_L}\mathcal B_{L,\Lambda}(A),
-    \end{align}
-    so the forward finite-region maps form a compatible family.  For the
-    reverse family, block-hull monotonicity sends $\Delta\subseteq\Theta$ to
-    $\operatorname{Hull}_L(\Delta)\subseteq
-        \operatorname{Hull}_L(\Theta)$.  Transitivity of the canonical inclusions
-    and the inverse commuting square then give
-    \begin{align}
-        \iota_{\operatorname{Hull}_L(\Theta)}
-        \mathcal U_{L,\Theta}(\iota_{\Delta,\Theta}(A))
-         & =\iota_{\operatorname{Hull}_L(\Delta)}
-        \mathcal U_{L,\Delta}(A).
-    \end{align}
-    The universal property of the algebraic direct limit therefore induces
-    both star-algebra homomorphisms.
-\end{proof}
-
-\begin{lemma}[Evaluation of the algebraic-local blocking maps]
-    \label{lem:qca_algebraic_blocking_maps_evaluation}
-    \lean{SpinChain.algebraicLocalBlockingHom_localObservable,
-        SpinChain.algebraicLocalUnblockingHom_localObservable,
-        SpinChain.algebraicLocalBlockingHom_comp_unblockingHom}
-    \leanok
-    \uses{def:qca_algebraic_blocking_maps,lem:qca_block_hull_properties}
-    Let $L>0$.  The forward map applies finite blocking to a representative on
-    $\Lambda$ and regards the result as supported on $\widehat\Lambda_L$.  The
-    reverse map enlarges a representative on $\Delta$ to the expansion of its
-    block hull, applies the inverse finite blocking equivalence, and regards
-    the result as supported on $\operatorname{Hull}_L(\Delta)$.  The forward
-    composite is the identity,
-    \begin{align}
-        \mathcal B_L\mathcal U_L
-         & =\operatorname{id}_{\mathcal A_{\mathrm{loc}}^{(d)}}.
-    \end{align}
-    This holds for every on-site dimension $d$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:qca_local_blocking_inclusion,lem:qca_block_hull_properties}
-    These are the evaluation formulas for the two compatible-family lifts.
-    Forward compatibility is the commuting square.  Reverse compatibility
-    follows by monotonicity of block hulls, composition of local inclusions,
-    and the same square applied in the inverse direction.  Forward blocking
-    after the reverse map reduces to the canonical inclusion of $\Delta$ into
-    its expanded block hull.
-\end{proof}
-
 \begin{definition}[Algebraic-local site-blocking equivalence]
     \label{def:qca_algebraic_blocking}
     \lean{SpinChain.algebraicLocalBlocking}
     \leanok
-    \uses{def:qca_algebraic_blocking_maps}
-    For $d>0$ and $L>0$, forward blocking gives a star-algebra equivalence
+    \uses{def:qca_algebraic_local_algebra,def:qca_local_blocking,def:qca_block_hull}
+    For $d>0$ and $L>0$, the finite blocking maps induce a star-algebra
+    equivalence
     \begin{align}
-        \mathcal A_{\mathrm{loc}}^{(d^L)}
+        \mathcal B_L:\mathcal A_{\mathrm{loc}}^{(d^L)}
          & \simeq \mathcal A_{\mathrm{loc}}^{(d)}.
     \end{align}
     See \cite[lines~2308 and 2313--2320]{Cirac2017MPU}.
 \end{definition}
 
 \begin{proof}\leanok
-    \uses{lem:qca_algebraic_blocking_maps_evaluation,thm:qca_local_observable_finite_support,lem:qca_local_blocking_inclusion}
-    The identity $\mathcal B_L\mathcal U_L=\operatorname{id}$ makes
-    $\mathcal B_L$ surjective.  For injectivity, represent two blocked
-    observables on finite regions $\Lambda$ and $\Gamma$, enlarge both to
-    $\Omega=\Lambda\cup\Gamma$, and suppose their images under
-    $\mathcal B_L$ agree.  Injectivity of the canonical map from the finite
-    algebra on $\widehat\Omega_L$, followed by injectivity of
-    $\mathcal B_{L,\Omega}$ and the finite commuting square, gives equality of
-    the two representatives in the algebra on $\Omega$.  Thus
-    $\mathcal B_L$ is bijective, with inverse $\mathcal U_L$, and defines the
-    stated star-algebra equivalence.
+    \uses{lem:qca_equiv_of_local,lem:qca_block_hull_properties,lem:qca_local_blocking_inclusion}
+    The finite blocking maps commute with the inclusions, and every finite
+    region $\Delta$ lies in the expansion of its block hull.
+    Lemma~\ref{lem:qca_equiv_of_local} with $R(\Lambda)=\widehat\Lambda_L$
+    gives $\mathcal B_L$.
 \end{proof}
 
 \begin{lemma}[Algebraic-local blocking formulas and norm]
     \label{lem:qca_algebraic_blocking_formulas}
-    \lean{SpinChain.algebraicLocalBlocking_apply,
-        SpinChain.algebraicLocalBlocking_localObservable,
-        SpinChain.algebraicLocalBlocking_symm_apply,
+    \lean{SpinChain.algebraicLocalBlocking_localObservable,
         SpinChain.algebraicLocalBlocking_symm_localObservable,
         SpinChain.algebraicLocalBlocking_symm_localObservable_expandedRegion,
         SpinChain.algebraicLocalBlocking_norm,
         SpinChain.algebraicLocalBlocking_isometry,
         SpinChain.algebraicLocalBlocking_symm_isometry}
     \leanok
-    \uses{def:qca_algebraic_blocking,lem:qca_algebraic_blocking_maps_evaluation}
-    Let $d>0$ and $L>0$.  The equivalence agrees with the forward lift, and
-    its inverse agrees with the block-hull unblocking map.  For
+    \uses{def:qca_algebraic_blocking}
+    Let $d>0$ and $L>0$.  For
     $A\in\mathcal A^{(d^L)}_\Lambda$ and
     $C\in\mathcal A^{(d)}_\Delta$,
     \begin{align}
@@ -1156,10 +1149,11 @@ algebra.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:qca_algebraic_blocking_maps_evaluation,lem:qca_block_hull_properties,thm:qca_local_blocking_formulas,def:qca_algebraic_local_operator_norm}
-    The first two formulas are the evaluation identities for the forward and
-    reverse maps.  For an expanded region, the block-hull identity removes the
-    enlargement and leaves the inverse finite blocking equivalence.  On a
+    \uses{lem:qca_block_hull_properties,thm:qca_local_blocking_formulas,def:qca_algebraic_local_operator_norm}
+    The first formula is the definition of the map induced on the direct limit.
+    Applying $\mathcal B_L$ to the right-hand sides of the other two and using
+    the first formula gives the representative $C$, enlarged to
+    $\widehat{\operatorname{Hull}_L(\Delta)}_L$ in the second.  On a
     finite representative, forward norm preservation reduces to norm
     preservation by finite blocking and by the canonical local inclusion;
     distance preservation follows by applying the norm identity to

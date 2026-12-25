@@ -117,8 +117,7 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
-    {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {L N : ℕ} [NeZero N] (hN : 0 < N) (hLN : L ≤ N) :
     bntMPSVectorSpan A N ≤
       LinearMap.ker
         (Matrix.toLin'
@@ -127,7 +126,6 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
   rw [bntMPSVectorSpan]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨j, rfl⟩
-  have : NeZero N := ⟨by omega⟩
   refine LinearMap.mem_ker.mpr ?_
   rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ManyBody.LocalInteraction.hamiltonian,
     Matrix.sum_mulVec]

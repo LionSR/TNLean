@@ -585,7 +585,7 @@ theorem exists_three_bulk_hard_truncation_good_projector
   intro k I A J Y K jmin
   have : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low, hE0ge, hE0le4,
-      hnorm, hres⟩ :=
+      hnorm, -, hBle, hres⟩ :=
     TNLean.MPS.AreaLaw.exists_five_region_independent_truncation_residual
       L q a b ell t hq hell ht0 (by omega) (by omega) Φ h0 h1
   with_reducible_and_instances
@@ -596,23 +596,12 @@ theorem exists_three_bulk_hard_truncation_good_projector
   intro S H Ht F
   let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
   have hAh (j : Fin 5) : (A j).IsHermitian := (hApos j).1.isHermitian
-  have hX (j : Fin 5) :
-      (if j ∈ K then cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) ≤ A j := by
-    split_ifs
-    · exact (hAh j).energyTruncation_le (e j + t)
-    · exact le_rfl
   have hHB : H = (∑ j, (A j - (e j : ℂ) • 1)) + Y := by
     change Φ.hamiltonian - ((∑ j, e j : ℝ) : ℂ) • 1 = _
     rw [← hcenter]
     simp only [Finset.notMem_empty, ite_false]
     rfl
-  have hle : Ht ≤ H := by
-    rw [hHB]
-    change (∑ j, ((if j ∈ K then cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) -
-      (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ))) + Y ≤ _
-    have hsum := Finset.sum_le_sum (s := Finset.univ) fun j (_ : j ∈ Finset.univ) ↦
-      sub_le_sub_right (hX j) ((e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ))
-    exact add_le_add_left hsum Y
+  have hle : Ht ≤ H := (hBle K).trans_eq hcenter
   have hH : H.IsHermitian := by
     rw [hHB]
     exact isHermitian_of_posSemidef_sub_smul (by simpa only [Finset.notMem_empty, ite_false]

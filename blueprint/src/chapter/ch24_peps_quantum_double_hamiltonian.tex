@@ -480,6 +480,31 @@ perturbations by the theorem of Bravyi, Hastings and Michalakis
     the complement of $A$.
 \end{proof}
 
+\begin{corollary}[Zero correlation length]%
+    \label{cor:peps_qd_zero_correlation_length}
+    \lean{TNLean.PEPS.quantumDoubleK_correlation_eq_mul}
+    \leanok
+    \uses{def:peps_qd_lattice_hamiltonian}
+    Let $2r+6\le\min(W,H)$ and let $\psi$ be a normalized vector annihilated by
+    (\ref{eq:qd_lattice_hamiltonian}). If $O$ is supported on $\Lambda_x(r)$ and $Y$ on a set that
+    does not meet $B=\Lambda_x(r+2)$, then
+    \begin{tnmath}
+        \begin{equation*} \tn[lattice, gap=1.2]{ : region, orange, label=none \on (4,3)..(5,4) \\ : region, gray, label=none \on (2,1)..(7,6) \\ : region, blue, label=none \on (9,2)..(10,5) \\ : site, dot, gray, label=none \for x=1..11, y=1..6 \\
+                "$O$" : orange \at (4.5,3.5) \\ "$B$" \at (2.5,5.5) \\ "$Y$" : blue \at (9.5,3.5) }
+            \qquad \langle\psi,OY\psi\rangle=\langle\psi,O\psi\rangle\langle\psi,Y\psi\rangle . \end{equation*}
+    \end{tnmath}
+    So these models have zero correlation length
+    \cite[Section~II.E]{Cirac2021Matrix}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_qd_local_order}
+    One has $P_B\psi=\psi$, and $P_B$ commutes with $Y$. By
+    Theorem~\ref{thm:peps_qd_local_order} there is $z$ with $P_BOP_B=zP_B$, so
+    $\langle\psi,OY\psi\rangle=\langle\psi,P_BOP_BY\psi\rangle=z\langle\psi,Y\psi\rangle$. For $Y=1$
+    this gives $z=\langle\psi,O\psi\rangle$.
+\end{proof}
+
 \begin{lemma}[Uniform locality]%
     \label{lem:peps_qd_uniformly_local}
     \lean{TNLean.PEPS.isUniformlyLocal_quantumDoubleKInteraction,

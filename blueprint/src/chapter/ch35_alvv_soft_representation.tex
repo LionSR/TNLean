@@ -9,7 +9,7 @@
     \label{lem:alvv_same_soft_representation}
     \lean{TNLean.MPS.AreaLaw.ALVV.exists_five_region_soft_representation}
     \leanok
-    \uses{lem:alvv_five_soft_residuals,lem:selected_regional_soft_mpo}
+    \uses{lem:alvv_five_soft_residuals,lem:regional_soft_hermitian_mpo}
     On an $N+1$-site chain, retain the hypotheses and choices
     $e_j,E,H,S,p_j,t,m,G,\mu$ of
     Lemma~\ref{lem:alvv_five_soft_residuals}.
@@ -82,7 +82,7 @@
     The lower bounds $p_j\leq e_j$ and $A_j-e_jI\geq0$ give
     $p_jI\leq A_j$. Positivity and $h_i\leq I$ give Hermiticity and
     $\|h_i\|\leq1$. Apply
-    Lemma~\ref{lem:selected_regional_soft_mpo} to exactly the displayed
+    Lemma~\ref{lem:regional_soft_hermitian_mpo} to exactly the displayed
     matrix, with scalar shift $-\sum_j e_j$.
 \end{proof}
 

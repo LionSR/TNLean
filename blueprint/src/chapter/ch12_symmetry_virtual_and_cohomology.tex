@@ -505,6 +505,21 @@ establishes non-triviality of the class.
     This is~\cite[``Commutator phase'']{QICLean2026Blueprint}.
 \end{definition}
 
+\begin{lemma}[The commutator phase as a trace]\label{lem:comm_phase_trace}
+    \lean{ProjectiveRepresentation.trace_commutator}
+    \leanok
+    \uses{def:comm_phase,def:projective_rep}
+    Let $X$ be a projective representation of dimension $D$ with factor system
+    $\omega$, and let $gh=hg$. Then \cite[Section~III.A]{Cirac2021Matrix}
+    \begin{tnmath}
+        \[ \tn[trace]{ X_g & X_h & X_g^{-1} & X_h^{-1} } = D\,\beta_\omega(g,h). \]
+    \end{tnmath}
+\end{lemma}
+\begin{proof}\leanok
+    Both $\omega(g,h)^{-1}X_gX_h$ and $\omega(h,g)^{-1}X_hX_g$ equal $X_{gh}$, so
+    $X_gX_h=\beta_\omega(g,h)X_hX_g$.
+\end{proof}
+
 \begin{definition}[Non-trivial cohomology class]\label{def:nontrivial_class}
     \mathlibok % Mathlib: groupCohomology.H2π applied to the cocycle is nonzero.
     \uses{def:cohomologous_to,def:h2_cx}

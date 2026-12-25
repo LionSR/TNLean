@@ -141,7 +141,7 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
   have hk : Monotone (![0, l, r, L] : Fin 4 → ℕ) := by
     refine Fin.monotone_iff_le_succ.mpr fun i ↦ ?_
     fin_cases i <;> simp [hlr, hrL]
-  obtain ⟨e, x, hx, hxe, he, hsum, hground, hres⟩ :=
+  obtain ⟨e, x, hx, hxe, he, hsum, hBle, hground, hres⟩ :=
     exists_consecutive_regional_truncation_residual hq _ hk J 2
       (Fin.card_filter_two_cut_crossing_le L l r) Φ h0 h1
   let H := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
@@ -163,13 +163,7 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
     push_cast
     rw [add_smul, add_smul]
     abel
-  have hFH : F ≤ H := by
-    rw [← hcenter t, ← hmiddle]
-    refine add_le_add_left (Finset.sum_le_sum fun j _ ↦ sub_le_sub_right ?_ _) Y
-    rw [ite_eq_right (Finset.notMem_empty j)]
-    split_ifs
-    · exact (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef.isHermitian.energyTruncation_le _
-    · exact le_rfl
+  have hFH : F ≤ H := hcenter t ▸ hmiddle ▸ hBle t {1}
   obtain ⟨hFpos, -, E', z', hz', hFz', hE', hE'0, hE'2⟩ :
       (B t {1}).PosSemidef ∧ _ ∧ ∃ (E : ℝ) (z : (Fin L → Fin q) → ℂ), star z ⬝ᵥ z = 1 ∧
         B t {1} *ᵥ z = (E : ℂ) • z ∧ (B t {1} - (E : ℂ) • 1).PosSemidef ∧ 0 ≤ E ∧
@@ -669,7 +663,7 @@ theorem exists_interval_regional_exponential_moment
   obtain ⟨hk, -, -, -, -, -, -, hH⟩ :=
     five_region_original_bond_data L q p r r r hpr le_rfl le_rfl hrL Φ h0 h1
   have hJ : J.card ≤ 2 := by simpa [J] using Fin.card_filter_two_cut_crossing_le L p r
-  obtain ⟨e, x, hxunit, hx, he, hsum, hground, -⟩ :=
+  obtain ⟨e, x, hxunit, hx, he, hsum, -, hground, -⟩ :=
     exists_consecutive_regional_truncation_residual hq k hk J 2 hJ Φ h0 h1
   let X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := ∑ j, (A j - (e j : ℂ) • 1)
   have hcenter : X + Y = Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1 := by

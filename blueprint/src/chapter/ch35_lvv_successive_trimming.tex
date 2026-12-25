@@ -286,7 +286,8 @@ printed~\cite{gap:lvv13_trimming_radius}.
     \label{lem:lvv_bond_trimming_radius_polynomial}
     \lean{TNLean.MPS.AreaLaw.lvvReferenceBond_le_mul_rpow,
         TNLean.MPS.AreaLaw.bondTrimmingRadius_lvvReferenceBond_le_mul_rpow,
-        TNLean.MPS.AreaLaw.exists_bondTrimmingRadius_lvvReferenceBond_polynomial}
+        TNLean.MPS.AreaLaw.exists_bondTrimmingRadius_lvvReferenceBond_polynomial,
+        TNLean.MPS.AreaLaw.exists_max_one_bondTrimmingRadius_lvvReferenceBond_le}
     \leanok
     \uses{lem:lvv_bond_trimming_reference}
     Fix $q$ and $\Delta$, and put
@@ -303,7 +304,8 @@ printed~\cite{gap:lvv13_trimming_radius}.
     \]
     In particular, there are $C_1\ge0$ and $p_1\in\mathbb N$, depending
     only on $q,\Delta$, such that $(48L)^2r(L)\le C_1L^{p_1}$ for
-    every $L\ge1$.
+    every $L\ge1$. Hence $\max\{1,(48L)^2r(L)\}\le M_1L^{p_1}$ for the
+    natural number $M_1=\max\{1,\lceil C_1\rceil\}$.
 \end{lemma}
 \begin{proof}
     \leanok

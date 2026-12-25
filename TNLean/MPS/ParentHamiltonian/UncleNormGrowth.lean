@@ -318,8 +318,7 @@ private theorem ker_hamiltonian_uncleInteraction_eq_span_mpvState
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R L))
-    (M : ℕ) (hM : 2 ≤ M) :
-    haveI : NeZero M := ⟨by omega⟩;
+    (M : ℕ) [NeZero M] (hM : 2 ≤ M) :
     LinearMap.ker (Matrix.toEuclideanLin
         (translationInvariant M (uncleInteraction A B R L)).hamiltonian) =
       Submodule.span ℂ ({mpvState A M, mpvState B M} :

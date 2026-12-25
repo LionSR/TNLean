@@ -4,7 +4,7 @@
     \tndeclare{U,U_j}{mps, orange}            % its physical leg is a pair of bond indices up to an isometry
     \tndeclare{V}{coisometry, yellow}         % from two indices to one
     \tndeclare{X,X^{-1},X_{j,q},X_{j,q}^{-1},Y,Y^{-1},YX,(YX)^{-1}}{matrix, red}
-    \tndeclare{\Lambda,\sqrt\rho,\sqrt{\rho_0},\sqrt{\rho_j}}{matrix, green}
+    \tndeclare{\Lambda,\sqrt\rho,\sqrt\sigma,\sqrt{\rho_0},\sqrt{\rho_j}}{matrix, green}
 \end{tntensors}
 
 \section{Normal tensors and fixed-point isometries}
@@ -332,6 +332,35 @@
     square-root form by Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt}, and so has $A$ by
     Lemma~\ref{lem:isometry_canonical_form_gauge_invariant}. The converse is
     Lemma~\ref{thm:is_rfp_of_isometry_canonical_form}.
+\end{proof}
+
+\begin{theorem}[Normal fixed points are products of entangled pairs]%
+    \label{thm:normal_rfp_iff_pair_product}
+    \lean{MPTensor.IsNormalTensor.isTransferIdempotent_iff_exists_pairProductState}
+    \leanok
+    \uses{def:nt_cpsv,def:mps_transfer_idempotence,def:prep_pair_product_state}
+    Let $A$ be a normal tensor. Then $\E_A^2=\E_A$ if and only if there are a
+    positive definite $\sigma\in\MN{D}$ with $\tr\sigma=1$ and an isometry
+    $V\colon\C^D\otimes\C^D\to\C^d$ such that for every $N\ge1$
+    \begin{tnmath}
+        \[ \ket{V^{(N)}(A)} = \tn[trace]{ & V & & & V & & & & V & \\ \sqrt\sigma & \lrcorner & \llcorner & \sqrt\sigma & \lrcorner & \llcorner & \cdots & \sqrt\sigma & \lrcorner & \llcorner }, \]
+    \end{tnmath}
+    the image under $V^{\otimes N}$ of entangled pairs $\sum_{a,b}(\sqrt\sigma)_{ab}\ket{a,b}$
+    shared by neighbouring sites \cite[Section~II.E]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:normal_rfp_iff_isometry_canonical_form,thm:prep_mpv_fixed_point_tensor,lem:rfp_parent_gauge_invariance}
+    By Lemma~\ref{thm:normal_rfp_iff_isometry_canonical_form}, idempotence gives, with the
+    isometry $V_{i,(l,r)}=U^i_{lr}$,
+    \begin{tnmath}
+        \[ \tn{ A } = \tn{ X & \sqrt\rho & U & X^{-1} } = \tn{ & & V & & \\ X & \sqrt\rho & \lrcorner & \llcorner & X^{-1} } \]
+    \end{tnmath}
+    and $X$ cancels on every bond of the ring
+    (Lemma~\ref{thm:prep_mpv_fixed_point_tensor}). Conversely, let $B$ be $V$
+    applied to the fixed-point tensor of $\sigma$. Its transfer map
+    $Y\mapsto\tr(Y)\sigma$ is idempotent. Since $A$ is normal and has the states
+    and the bond dimension of $B$, the two tensors are gauge equivalent, so
+    $\E_A$ is idempotent.
 \end{proof}
 
 Across all blocks, the repaired trace-normalized decomposition

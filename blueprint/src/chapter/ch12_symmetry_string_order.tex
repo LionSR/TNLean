@@ -434,14 +434,16 @@ states they correspond to virtual-boundary nondecay and virtual local covariance
     \uses{lem:unitary_kraus_mixing, lem:twisted_transfer_eq_mixed_transfer,
         thm:modulus_one_gauge_irr_tp}
     By Lemma~\ref{lem:twisted_transfer_eq_mixed_transfer}, $\E_u=F_{A,B_u}$.
-    The transfer maps of $A$ and $B_u$ coincide by unitary mixing, so the two adjoint channels
-    share a positive definite fixed point, and
-    gauging both families by it gives a common
-    trace-preserving gauge.
-    There (\ref{eq:symmetry_twisted_eigen_mod_one}) is a
-    modulus-one peripheral eigenvalue of an irreducible mixed transfer
-    operator, and Lemma~\ref{thm:modulus_one_gauge_irr_tp} gives
-    gauge-phase equivalence.
+    The transfer maps of $A$ and $B_u$ coincide by unitary mixing, so the adjoint families
+    $(A^i)^\dagger$ and $(B_u^i)^\dagger$ are both irreducible and trace-preserving. Read from the
+    left, the network
+    \begin{tnmath}
+        \[ \operatorname{tr}\bigl(Y\,\E_u(X)\bigr) = \tn{ (Y & A & X) \\ & \bar B_u & } \]
+    \end{tnmath}
+    applies their mixed transfer map $Y\mapsto\sum_i(B_u^i)^\dagger YA^i$, the transpose
+    of $\E_u$, so $\lambda$ is also an eigenvalue of it. Lemma~\ref{thm:modulus_one_gauge_irr_tp} gives
+    gauge-phase equivalence of the adjoint families, and taking adjoints gives
+    the claim for $A$ and $B_u$.
 \end{proof}
 
 \begin{lemma}[Gauge-phase equivalence with the companion tensor yields a virtual unitary]%

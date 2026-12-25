@@ -542,35 +542,23 @@ theorem quasiLocalSupportedIn_iff_commute_disjoint (x : QuasiLocalAlgebra X) (Λ
     let U (a b : ZMod dC) : LocalAlgebra X Δ :=
       CStarMatrix.ofMatrix (Matrix.reindex e.symm e.symm
         ((1 : Matrix S S ℂ) ⊗ₖ Matrix.reindexedWeyl eC ζ a b))
-    have hUlocal (a b : ZMod dC) :
-        U a b = localInclusion (Finset.sdiff_subset : Δ \ Λ ⊆ Δ) (W a b) :=
-      reindex_one_kronecker_eq_localInclusion_sdiff hΛΔ (W a b)
-    have hWunitary (a b : ZMod dC) : W a b ∈ unitary (LocalAlgebra X (Δ \ Λ)) := by
-      have hM := Unitary.mem_iff.mp
+    have hWunitary (a b : ZMod dC) : W a b ∈ unitary (LocalAlgebra X (Δ \ Λ)) :=
+      Unitary.map_mem CStarMatrix.ofMatrixStarAlgEquiv
         (Matrix.reindex_mem_unitaryGroup eC.symm _ (Matrix.weyl_mem_unitary hζ a b))
-      rw [Unitary.mem_iff]
-      refine ⟨?_, ?_⟩
-      · rw [← map_star, ← map_mul]
-        exact (congrArg CStarMatrix.ofMatrixStarAlgEquiv hM.1).trans (map_one _)
-      · rw [← map_star, ← map_mul]
-        exact (congrArg CStarMatrix.ofMatrixStarAlgEquiv hM.2).trans (map_one _)
+    have hUW (a b : ZMod dC) :
+        quasiLocalObservable X Δ (U a b) = quasiLocalObservable X (Δ \ Λ) (W a b) := by
+      rw [show U a b = localInclusion (Finset.sdiff_subset : Δ \ Λ ⊆ Δ) (W a b) from
+        reindex_one_kronecker_eq_localInclusion_sdiff hΛΔ (W a b),
+        quasiLocalObservable_localInclusion]
     have hUunitary (a b : ZMod dC) :
-        quasiLocalObservable X Δ (U a b) ∈ unitary (QuasiLocalAlgebra X) := by
-      have hWu := hWunitary a b
-      rw [Unitary.mem_iff] at hWu ⊢
-      rw [hUlocal, quasiLocalObservable_localInclusion X (Finset.sdiff_subset : Δ \ Λ ⊆ Δ)]
-      exact ⟨by rw [← map_star, ← map_mul, hWu.1, map_one],
-        by rw [← map_star, ← map_mul, hWu.2, map_one]⟩
+        quasiLocalObservable X Δ (U a b) ∈ unitary (QuasiLocalAlgebra X) :=
+      hUW a b ▸ Unitary.map_mem _ (hWunitary a b)
     have hUfix (a b : ZMod dC) :
         quasiLocalObservable X Δ (U a b) * x * star (quasiLocalObservable X Δ (U a b)) = x := by
-      have hcomm := hout (Δ \ Λ) Finset.sdiff_disjoint
-        (quasiLocalObservable X (Δ \ Λ) (W a b))
+      have hcomm := hout (Δ \ Λ) Finset.sdiff_disjoint _
         (QuasiLocalSupportedIn.quasiLocalObservable (W a b))
-      rw [hUlocal, quasiLocalObservable_localInclusion X (Finset.sdiff_subset : Δ \ Λ ⊆ Δ)]
-      have hunit := hUunitary a b
-      rw [hUlocal, quasiLocalObservable_localInclusion X
-        (Finset.sdiff_subset : Δ \ Λ ⊆ Δ)] at hunit
-      rw [hcomm.eq.symm, mul_assoc, (Unitary.mem_iff.mp hunit).2, mul_one]
+      rw [← hUW] at hcomm
+      rw [← hcomm.eq, mul_assoc, (Unitary.mem_iff.mp (hUunitary a b)).2, mul_one]
     have hTavg : T = ((dC : ℂ) ^ 2)⁻¹ •
         ∑ a : ZMod dC, ∑ b : ZMod dC, U a b * M * star (U a b) :=
       reindex_complementaryWeylTwirl e eC ζ M

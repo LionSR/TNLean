@@ -121,27 +121,16 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
   unfold HasBufferedLowEnergyTargets
   intro k A Cross Y K B
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0, hE04, hnorm, hres⟩ :=
+    hE0, hE04, hnorm, hpos, -, hres⟩ :=
     exists_five_region_independent_truncation_residual L q a b ell t
       (by omega) hell ht (hab.trans (Nat.le_succ b))
       (hbL.trans (Nat.sub_le L 1)) Φ h0 h1
-  have hpos (T : Finset (Fin 5)) : (B t e T).PosSemidef :=
-    (Matrix.centered_partially_clipped_sum_posSemidef_and_mulVec_eq_zero
-      A e t T
-      (fun j ↦ (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian)
-      (fun j ↦ Matrix.le_iff.mpr (hlo j)) x hx ht).1.add
-      (show Y.PosSemidef from Matrix.nonneg_iff_posSemidef.mp
-        (Finset.sum_nonneg fun i _ ↦ h0 i))
   refine ⟨e, E0, x, z, (hpos ∅).isHermitian, (hpos K).isHermitian,
     hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
     hE0, hE04, hnorm, ?_⟩
   intro eta hbuffer hetaLD lower higher
-  have heigen (T : Finset (Fin 5)) (j : Fin L → Fin q) :
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (B t e T)
-          ((hpos T).isHermitian.eigenvectorBasis j) =
-        ((hpos T).isHermitian.eigenvalues j : ℂ) •
-          (hpos T).isHermitian.eigenvectorBasis j :=
-    (hpos T).isHermitian.toEuclideanCLM_eigenvectorBasis j
+  have heigen (T : Finset (Fin 5)) :=
+    Matrix.IsHermitian.toEuclideanCLM_eigenvectorBasis (hpos T).isHermitian
   have hresBound (T : Finset (Fin 5)) (c : ℝ) (hc : 0 ≤ c) (hce : c ≤ etaLD) :
       ‖(Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
           (B t e ∅ - B t e K)).domRestrict

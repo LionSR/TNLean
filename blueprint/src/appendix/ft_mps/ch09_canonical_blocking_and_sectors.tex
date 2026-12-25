@@ -570,32 +570,27 @@ multiple cyclic-sector families into a single common blocked alphabet.
     \end{tnmath}
 \end{proof}
 
-\begin{lemma}[Adjoint-fixed projections give sector isometries]%
-    \label{thm:adjoint_fixed_projection_block_decomp_isometry}
-    \lean{MPSTensor.exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry}
+\begin{lemma}[Adjoint-fixed projections commute with the letters]%
+    \label{thm:adjoint_fixed_projection_commutes}
+    \lean{MPSTensor.commutes_letters_of_adjoint_fixed_projection}
     \leanok
-    \uses{thm:commuting_projection_block_decomp_isometry}
-    Let $A$ be left-canonical and let $(P_k)$ be orthogonal projections
-    summing to $\Id$ and fixed by the adjoint transfer map. Then the same
-    sector decomposition and support isometries of
-    Lemma~\ref{thm:commuting_projection_block_decomp_isometry} exist. In
-    particular, the adjoint fixed-point condition
-    $\E_A^\dagger(P_k)=P_k$ gives $P_kA^i=A^iP_k$,
+    Let $A$ be left-canonical and let $P$ be an orthogonal projection with
+    $\E_A^\dagger(P)=P$. Then $PA^i=A^iP$ for every letter $A^i$:
     \begin{tnmath}
-        \[ \tn{ (P_k & A \\ & \bar A } = \tn{ (P_k \\ } \qquad\Longrightarrow\qquad \tn{ P_k & A } = \tn{ A & P_k }, \]
+        \[ \tn{ (P & A \\ & \bar A } = \tn{ (P \\ } \qquad\Longrightarrow\qquad \tn{ P & A } = \tn{ A & P } \]
     \end{tnmath}
-    which gives the
-    corner-letter identity $\varphi_k(C_k^i)=P_kA^iP_k$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:commuting_projection_block_decomp_isometry}
-    The fixed-point identity $\E_A^\dagger(P_k)=P_k$, together with
-    left-canonicality $\sum_i(A^i)^\dagger A^i=\Id$, places $P_k$ in the
+    The fixed-point identity $\E_A^\dagger(P)=P$, together with
+    left-canonicality $\sum_i(A^i)^\dagger A^i=\Id$, places $P$ in the
     multiplicative domain of $\E_A^\dagger$, forcing
-    $P_kA^i=A^iP_k$ for every letter $A^i$. The result then follows from
-    Lemma~\ref{thm:commuting_projection_block_decomp_isometry}.
+    $PA^i=A^iP$ for every letter $A^i$.
 \end{proof}
+
+Consequently, Lemma~\ref{thm:commuting_projection_block_decomp_isometry}
+applies to a left-canonical tensor $A$ and orthogonal projections $(P_k)$ with
+$\sum_kP_k=\Id$ and $\E_A^\dagger(P_k)=P_k$.
 
 \begin{lemma}[Cyclic sectors after removing zero blocks]%
     \label{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks}

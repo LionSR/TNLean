@@ -348,12 +348,13 @@ canonical form.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
+    \uses{thm:adjoint_fixed_projection_commutes,thm:commuting_projection_block_decomp_isometry}
     Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}, applied to
     $\E_{A^\dagger}$, provides projections $P_k$ with
     $\E_{A^\dagger}(P_{k+1})=P_k$. Then $P_k$ is fixed by
-    $(\E_{A^\dagger})^m=\E_{(A^{[m]})^\dagger}$. Apply
-    Lemma~\ref{thm:adjoint_fixed_projection_block_decomp_isometry} to
+    $(\E_{A^\dagger})^m=\E_{(A^{[m]})^\dagger}$, so it commutes with the letters of $A^{[m]}$
+    by Lemma~\ref{thm:adjoint_fixed_projection_commutes}. Apply
+    Lemma~\ref{thm:commuting_projection_block_decomp_isometry} to
     $A^{[m]}$.
 \end{proof}
 

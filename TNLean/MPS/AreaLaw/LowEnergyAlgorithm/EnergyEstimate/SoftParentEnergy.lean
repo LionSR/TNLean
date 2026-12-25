@@ -25,6 +25,7 @@ import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Regional coordinates and energy of the central soft replacement
@@ -575,9 +576,8 @@ private theorem ne_bot_of_finrank_eq_groundSpace {σ : Type*} [Fintype σ] [Deci
     {T : Submodule ℂ (EuclideanSpace ℂ σ)} (hT : Module.finrank ℂ T = Module.finrank ℂ
       (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH))) :
     T ≠ ⊥ := by
-  obtain ⟨j, hj⟩ := minEigenvalue_achieved hH
-  have hGne := hH.spectralSpanLE_ne_bot_of_mem_spectrum
-    (hj ▸ hH.eigenvalues_mem_spectrum_real j) le_rfl
+  have hGne := hH.spectralSpanLE_minEigenvalue_add_ne_bot le_rfl
+  rw [add_zero] at hGne
   exact Submodule.one_le_finrank_iff.mp (hT ▸ Submodule.one_le_finrank_iff.mpr hGne)
 
 /-- The literal soft replacement of a positive middle term in a positive parent term is

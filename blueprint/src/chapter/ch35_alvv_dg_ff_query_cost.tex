@@ -337,24 +337,15 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 
 \begin{lemma}[Polynomial $n^{\widetilde O(\gamma^{-2})}$ parameter, bond, and cost envelopes for the degenerate-gap computation]
     \label{lem:alvv_dg_poly_cost_envelopes}
-    \lean{TNLean.MPS.AreaLaw.ALVV.one_le_add_two_pow,
-        TNLean.MPS.AreaLaw.ALVV.pow_add_two_mono,
-        TNLean.MPS.AreaLaw.ALVV.le_mul_add_two_pow_of_const,
-        TNLean.MPS.AreaLaw.ALVV.mul_le_mul_add_two_pow,
-        TNLean.MPS.AreaLaw.ALVV.pow_le_mul_add_two_pow,
-        TNLean.MPS.AreaLaw.ALVV.ceil_le_mul_add_two_pow,
-        TNLean.MPS.AreaLaw.ALVV.dg_log_inv_beta_le,
-        TNLean.MPS.AreaLaw.ALVV.dg_sampling_size_le_poly,
+    \lean{TNLean.IsPolyBigO,
+        TNLean.MPS.AreaLaw.ALVV.DGCostData,
+        TNLean.MPS.AreaLaw.ALVV.DGCostData.isPolyBigO_sampleSize,
+        TNLean.MPS.AreaLaw.ALVV.DGCostData.isPolyBigO_trimRadius_inv,
+        TNLean.MPS.AreaLaw.ALVV.DGCostData.isPolyBigO_refinement,
         TNLean.MPS.AreaLaw.ALVV.softLDGenerateMPOBond_dg_le_poly,
-        TNLean.MPS.AreaLaw.ALVV.dgTree_step3_bout_le_poly,
-        TNLean.MPS.AreaLaw.ALVV.dgMergeNodeCost_le_mul_pow,
-        TNLean.MPS.AreaLaw.ALVV.dgStep3Cost_le_mul_pow,
-        TNLean.MPS.AreaLaw.ALVV.dgTree_node_and_loop_bonds_le_poly,
-        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostDegree_le,
         TNLean.MPS.AreaLaw.ALVV.sq_regionalEnergyMPOBond_le,
-        TNLean.MPS.AreaLaw.ALVV.max_mul_energyEstimateCost_le_mul_pow,
-        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_assemble_poly,
-        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_le_poly_of_bounds,
+        TNLean.MPS.AreaLaw.ALVV.isPolyBigO_dgAlgorithm_cost,
+        TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostDegree_le,
         TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_le_poly}
     \leanok
     \uses{lem:alvv_dg_tree_program,thm:alvv_dg_affine_filter_refinement}
@@ -391,12 +382,14 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
     bonds at $\gamma$-independent exponent $\alpha=1$, giving
     $B_{\rm node}=O((L+2)^{6p_r+6})$, $B_{\rm loop}=O((L+2)^{8p_r+8})$,
     $\tau=O((L+2)^2)$, and $B_{\rm out}=O((L+2)^{6p_r+2p_\delta+12})$.
-    Evaluating the abstract merge-node bound $11B^3E^{39}$ and Step~3 bound
-    $6E^{10}F^3$ bounds $C_{\rm dg}$. For the energy estimates,
-    $B_E^2\le q^{320}(L+2)^{60\log q}$ is at most $B$ after enlarging the
-    constant, since $60\log q\le P_B$, so that $L\,C_E\le5B^3E^{35}$. Hence
-    $L\,C_E+C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$ with
-    degree~(\ref{eq:alvv_dg_cost_degree}).
+    For the energy operators, $B_E^2\le q^{320}(L+2)^{60\log q}=O((L+2)^{P_B})$,
+    since $60\log q\le P_B$. Here every constant is uniform in $(L,r_G,\delta)$.
+    Degrees in $L+2$ add under products and take the maximum under sums, and
+    $L\,C_E+C_{\rm dg}$ is a polynomial in these parameters. With $t=p_r+1$ and
+    $F=6p_r+2p_\delta+12$, the summands of the merge tree and of the energy
+    estimates have degree at most $3P_B+40t$, and those of Step~3 have degree at
+    most $3F+10t$. Both numbers are at most $P_{\rm cost}$, whose
+    bound~(\ref{eq:alvv_dg_cost_degree}) is that of $P_B$.
 \end{proof}
 
 \begin{definition}[The algorithm for a gapped degenerate ground space]

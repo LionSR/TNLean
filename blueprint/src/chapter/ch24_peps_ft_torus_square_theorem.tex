@@ -56,6 +56,7 @@
     \lean{TNLean.PEPS.edgeGaugeAt_torusEdgeGaugeOfHV_left}
     \lean{TNLean.PEPS.eq_torusEdgeGaugeOfHV_of_isTranslationCovariant}
     \lean{TNLean.PEPS.gaugeVertex_torusEdgeGaugeOfHV_fourLeg}
+    \lean{TNLean.PEPS.exists_smul_of_torusEdgeGaugeOfHV_smul}
     \leanok
     \uses{def:peps_torus_translation_invariant,def:gaugeVertex,def:peps_common_four_leg_coordinates}
     Let $A$ be a translation-invariant tensor on the $n\times m$ torus with
@@ -70,6 +71,8 @@
     \begin{tnmath}
         \[ \tn[lattice]{ & Y & \\ X & A & X^{-1} \\ & Y^{-1} & } \]
     \end{tnmath}
+    If two such families are proportional on the right edge and on the up edge of the
+    origin, then their matrices $X$, and their matrices $Y$, are proportional.
 \end{lemma}
 \begin{proof}\leanok
     A covariant family is determined by its values at the right edge and the up

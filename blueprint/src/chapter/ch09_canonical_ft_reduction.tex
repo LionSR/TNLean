@@ -252,7 +252,7 @@ after the restriction to each corner is shown to be irreducible.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
+    \uses{thm:adjoint_fixed_projection_commutes,thm:commuting_projection_block_decomp_isometry}
     The peripheral spectrum of an irreducible map is a cyclic group, which gives the period and projections $P_k$ with
     $\E_{A^\dagger}(P_{k+1})=P_k$. So $P_k$ is a fixed point of the adjoint transfer
     map of $A^{[m]}$:
@@ -260,7 +260,9 @@ after the restriction to each corner is shown to be irreducible.
         \[ \tn{ (P_k & A & A & \cdots & A \\ & \bar A & \bar A & \cdots & \bar A } = \tn{ (P_{k-1} & A & \cdots & A \\ & \bar A & \cdots & \bar A }
             = \cdots = \tn{ (P_k \\ } \]
     \end{tnmath}
-    Such projections split a tensor into blocks, which are the $C_k$ with their
+    By Lemma~\ref{thm:adjoint_fixed_projection_commutes} it commutes with the letters of
+    $A^{[m]}$. Such projections split a tensor into blocks
+    (Lemma~\ref{thm:commuting_projection_block_decomp_isometry}), which are the $C_k$ with their
     compression maps.
 \end{proof}
 

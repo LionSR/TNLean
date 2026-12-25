@@ -17,6 +17,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSProduct
 import Mathlib.Analysis.Complex.ExponentialBounds
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Viability-improving matrix product operators on an arbitrary interval
@@ -420,7 +421,7 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
     · rw [h]; exact hUB j
   · rcases lt_or_ge eta 0 with hneg | hpos
     · have hbot (c : ℝ) (hc : c < 0) : G c = ⊥ :=
-        spectralSpanLE_eq_bot_of_lt_minEigenvalue hH (by linarith only [hc])
+        hH.spectralSpanLE_eq_bot_of_lt_minEigenvalue (by linarith only [hc])
       obtain ⟨Delta, hDelta, -, hDD⟩ :=
         exists_pos_contraction (one_le_two.trans hDc2) le_rfl (by norm_num)
       exact ⟨⊥, ⊥, Delta, le_rfl, Submodule.isCloseTo_of_le (by norm_num) bot_le,

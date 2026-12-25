@@ -112,15 +112,6 @@ theorem boxBootstrapConstant_nonneg {V C₀ : ℝ} {G : ℝ → ℝ} {N : ℝ �
   | zero => exact hC₀
   | succ j hj => exact add_nonneg (hG _ hj) (mul_nonneg hV (sq_nonneg _))
 
-/-- The bootstrap constants stay positive when the initial constant and every improved constant
-are positive. Source: proof of Proposition 9.5, `08-scanner.tex`, lines 788–803. -/
-theorem boxBootstrapConstant_pos {V C₀ : ℝ} {G : ℝ → ℝ} {N : ℝ → ℕ} (hV : 0 ≤ V)
-    (hC₀ : 0 < C₀) (hG : ∀ C, 0 ≤ C → 0 < G C) (j : ℕ) :
-    0 < boxBootstrapConstant V G N C₀ j := by
-  induction j with
-  | zero => exact hC₀
-  | succ j hj => exact add_pos_of_pos_of_nonneg (hG _ hj.le) (mul_nonneg hV (sq_nonneg _))
-
 /-- **Finite bootstrap with explicit constants.** Suppose a family has a uniform quadratic bound
 `V n²` and an initial bound `C₀ n^(1 + e₀)`, and that every bound `C n^(1 + e)` at all
 positive scales, with `0 ≤ C` and `ε < e ≤ e₀`, improves to `G C n^(1 + (1 - ℓ)e)` from the

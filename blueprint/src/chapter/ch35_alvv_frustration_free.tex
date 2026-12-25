@@ -242,14 +242,18 @@ seven instead of the stated bound six, as shown in
     \label{lem:alvv_ff_matrix_product_rank}
     \lean{TNLean.MPS.AreaLaw.ALVV.regionalProjectionMatrix_supported,
         TNLean.MPS.AreaLaw.ALVV.rank_regionalProjectionMatrix_le_one,
-        TNLean.MPS.AreaLaw.ALVV.rank_regionalProjectionMatrix_le_sq}
+        TNLean.MPS.AreaLaw.ALVV.rank_regionalProjectionMatrix_le_sq,
+        TNLean.MPS.AreaLaw.ALVV.operatorSchmidtRank_cutOperator_sub_le,
+        TNLean.MPS.AreaLaw.ALVV.rank_evenBonds_add_rank_oddBonds_le}
     \leanok
     \uses{def:alvv_ff_matrix_replacement}
     Suppose each $h_i$ is supported on $\lbrack i,i+2)$.
     A parity product is supported on any set containing every selected
     bond support. If no selected bond crosses a cut, its operator Schmidt
     rank at that cut is at most one. If $d\ge1$, its operator Schmidt rank
-    at each cut is at most $d^2$.
+    at each cut is at most $d^2$, and the ranks of the even and the odd
+    parity product of one region add up to at most $d^2+1$. The rank of a
+    difference is at most the sum of the ranks.
 \end{lemma}
 \begin{proof}\leanok
     Induct on the product length. A factor $I-h_i$ remains supported on
@@ -263,7 +267,9 @@ seven instead of the stated bound six, as shown in
         \[ \tn{ e_0 & & e_2 & & e_4 & \\ k : cut \on (3.5,.4)..(3.5,1.6) } \qquad\qquad
             \tn{ | & e_1 & & e_3 & & | \\ k : cut \on (3.5,.4)..(3.5,1.6) } \]
     \end{tnmath}
-    Products of these decompositions give the asserted bounds.
+    Products of these decompositions give the asserted bounds. The crossing
+    bond belongs to at most one of the two parities, which gives the bound
+    on the sum.
 \end{proof}
 
 \begin{theorem}[Corrected rank bound for interval replacement]

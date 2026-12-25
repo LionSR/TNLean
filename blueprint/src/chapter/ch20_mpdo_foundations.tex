@@ -329,3 +329,25 @@ which preserves positive semidefiniteness by Remark~\ref{rem:transfer_pos}.
     $\rho^{(N)}(M)
         =\sum_\kappa\ketbra{\psi_\kappa}{\psi_\kappa}\ge0$.
 \end{proof}
+
+\begin{lemma}[Local purification up to a gauge]\label{thm:gauged_lpdo_is_mpdo}
+    \lean{MPOTensor.IsLPDO.isMPDO_of_gauge}
+    \leanok
+    \uses{def:lpdo,def:mpdo}
+    Let $O$ be an LPDO tensor and let $Y,Z$ be rectangular matrices with $ZY=\Id$, for
+    instance $Y=X^{-1}$ and $Z=X$. Then \cite[Section~II.B]{Cirac2021Matrix}
+    \begin{tnmath}
+        \[ \tn{ M } = \tn{ Y : matrix, red & O : mpo, green & Z : matrix, red } \qquad\text{is an MPDO.} \]
+    \end{tnmath}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:lpdo_is_mpdo}
+    The factors $ZY=\Id$ cancel on every bond of the ring,
+    \begin{tnmath}
+        \[ \tn[trace]{ Y : matrix, red & O : mpo, green & Z : matrix, red & \cdots & Y : matrix, red & O : mpo, green & Z : matrix, red } = \tn[trace]{ O : mpo, green & \cdots & O : mpo, green }, \]
+    \end{tnmath}
+    and the right-hand side is positive semidefinite
+    by Lemma~\ref{thm:lpdo_is_mpdo}.
+\end{proof}
