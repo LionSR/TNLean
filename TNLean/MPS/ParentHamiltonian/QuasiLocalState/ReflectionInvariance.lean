@@ -19,13 +19,14 @@ import TNLean.MPS.Tensor.Words.ScaledNormality
 /-!
 # Reflection-invariant matrix product states
 
-The state of a normal tensor `A` is invariant under the reflection of the chain if and only if
-`(A i)ᵀ = ε X⁻¹ (A i) X` for all `i`, with one invertible matrix `X` and a sign `ε`.
+The state of a normal tensor \(A\) is invariant under the reflection of the chain if and only if
+\((A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX\) for all \(i\), with one invertible matrix \(X\) and a
+sign \(\varepsilon\).
 
 **Local fix (reflection criterion):** the source states the criterion with a unitary matrix and
-without the sign, for matrices with `∑ (V a)† V a = 1`. Then `∑ V a (V a)† = 1` as well
-(`sum_mul_conjTranspose_eq_one_of_transpose_eq`), which need not hold, and the sign `-1` occurs for
-the state of Affleck, Kennedy, Lieb and Tasaki. Documented in
+without the sign, for matrices with \(\sum_aV_a^\dagger V_a=1\). Then \(\sum_aV_aV_a^\dagger=1\) as
+well (`sum_mul_conjTranspose_eq_one_of_transpose_eq`), which need not hold, and the sign \(-1\)
+occurs for the state of Affleck, Kennedy, Lieb and Tasaki. Documented in
 `docs/paper-gaps/nachtergaele96_reflection_criterion.tex`.
 
 ## References
@@ -66,7 +67,7 @@ theorem isNormal_transpose {A : MPTensor α (Fin D)} (hA : Kraus.IsNormal A) :
   simpa using Kraus.evalWord_mem_wordSpan (fun i ↦ (A i)ᵀ) (List.ofFn σ).reverse
 
 /-- If the transposed matrices of a normal tensor are related to the tensor by a gauge and a scalar,
-then the scalar is `1` or `-1`, because two transpositions give its square. -/
+then the scalar is \(1\) or \(-1\), because two transpositions give its square. -/
 private theorem exists_transpose_eq_of_gaugePhaseEquiv [NeZero D] {A : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A) (h : GaugePhaseEquiv A fun i ↦ (A i)ᵀ) :
     ∃ (X : GL (Fin D) ℂ) (ε : ℂ), (ε = 1 ∨ ε = -1) ∧
@@ -89,9 +90,10 @@ private theorem exists_transpose_eq_of_gaugePhaseEquiv [NeZero D] {A : MPTensor 
   exact mul_self_eq_one_iff.mp h1
 
 /-- **Reflection-invariant normal tensors.** Suppose that for infinitely many lengths of the ring
-the reflected matrix product vector of a normal tensor `A` is a multiple of the vector itself. Then
-`(A i)ᵀ = ε X⁻¹ (A i) X` with an invertible matrix `X` and `ε = 1` or `ε = -1`.
-Source: arXiv:cond-mat/9410110, lines 2334--2368, corrected. -/
+the reflected matrix product vector of a normal tensor \(A\) is a multiple of the vector itself.
+Then \((A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX\) with an invertible matrix \(X\) and
+\(\varepsilon=1\) or \(\varepsilon=-1\). Source: arXiv:cond-mat/9410110, lines 2334--2368,
+corrected. -/
 theorem exists_transpose_eq_of_frequently_reflection [Finite α] [NeZero D] {A : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A)
     (h : ∃ᶠ N in atTop, ∃ c : ℂ, ∀ σ : Fin N → α, mpv A (σ ∘ Fin.rev) = c * mpv A σ) :
@@ -101,8 +103,9 @@ theorem exists_transpose_eq_of_frequently_reflection [Finite α] [NeZero D] {A :
     (h.mono fun N ⟨c, hc⟩ ↦ ⟨c, fun σ ↦ by rw [mpv_transpose_apply, hc]⟩)
   exists_transpose_eq_of_gaugePhaseEquiv hA hG
 
-/-- Conversely, matrices with `(A i)ᵀ = ε X⁻¹ (A i) X` give on every ring of `N` sites a vector that
-the reflection multiplies by `ε ^ N`. Source: arXiv:cond-mat/9410110, lines 2334--2368. -/
+/-- Conversely, matrices with \((A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX\) give on every ring of
+\(N\) sites a vector that the reflection multiplies by \(\varepsilon^N\). Source:
+arXiv:cond-mat/9410110, lines 2334--2368. -/
 theorem mpv_comp_rev_eq_of_transpose_eq {A : MPTensor α (Fin D)} {X : GL (Fin D) ℂ} {ε : ℂ}
     (h : ∀ i, (A i)ᵀ = ε • (X⁻¹.val * A i * X.val)) {N : ℕ} (σ : Fin N → α) :
     mpv A (σ ∘ Fin.rev) = ε ^ N * mpv A σ := by
@@ -129,12 +132,12 @@ private theorem mem_groundSpace_transpose_iff {A : MPTensor α (Fin D)} {k : ℕ
     rw [← h, hY]
     simp [Function.comp_assoc, Fin.rev_involutive.comp_self]
 
-/-- **Reflection-invariant pure states.** Let `ω` be the state of the infinite chain given by a
-normal tensor `A` with `∑ (A i)† A i = 1` and its invariant density matrix `ρ`. Then `ω` is
-invariant under the reflection `x ↦ -x` of the chain if and only if
-`(A i)ᵀ = ε X⁻¹ (A i) X` for all `i`, with an invertible matrix `X` and `ε = 1` or `ε = -1`.
-The reflection takes an observable `Y` of the `k` sites from `a` on to the one of the `k` sites from
-`1 - a - k` on with the reversed configurations.
+/-- **Reflection-invariant pure states.** Let \(\omega\) be the state of the infinite chain given by
+a normal tensor \(A\) with \(\sum_iA^{i\dagger}A^i=1\) and its invariant density matrix \(\rho\).
+Then \(\omega\) is invariant under the reflection \(x\mapsto-x\) of the chain if and only if
+\((A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX\) for all \(i\), with an invertible matrix \(X\) and
+\(\varepsilon=1\) or \(\varepsilon=-1\). The reflection takes an observable \(Y\) of the \(k\) sites
+from \(a\) on to the one of the \(k\) sites from \(1-a-k\) on with the reversed configurations.
 Source: arXiv:cond-mat/9410110, lines 2334--2368, corrected. -/
 theorem quasiLocalExpectation_reflection_iff [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
     {A : MPTensor α (Fin D)} (hA : Kraus.IsNormal A) (hTP : ∑ i, (A i)ᴴ * A i = 1)
@@ -198,7 +201,7 @@ theorem quasiLocalExpectation_reflection_iff [Fintype α] [DecidableEq α] [None
     have hXA (i) : A i * X.val = ε • (X.val * (A i)ᵀ) := by
       rw [hX, Matrix.mul_smul, smul_smul, show ε * ε = 1 by rcases hε with rfl | rfl <;> simp,
         one_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hXi', Matrix.one_mul]
-    -- the density matrix is a multiple of `X X†`
+    -- the density matrix is a multiple of \(XX^\dagger\)
     obtain ⟨c, hc⟩ : ∃ c : ℂ, X.val * X.valᴴ = c • ρ := by
       obtain ⟨q, -, hq⟩ := exists_vectorSpreadSpan_eq_top_of_isNormal A hA
       refine Kraus.posSemidef_pow_fixedPoint_unique A hq ρ _ hρ.posSemidef (fun h0 ↦ ?_)
@@ -262,9 +265,9 @@ theorem quasiLocalExpectation_reflection_iff [Fintype α] [DecidableEq α] [None
     refine Fintype.sum_equiv e _ _ fun s ↦ Fintype.sum_equiv e _ _ fun t ↦ ?_
     exact congrArg (Y (t ∘ Fin.rev) (s ∘ Fin.rev) • ·) (key s t).symm
 
-/-- If `∑ (V a)† V a = 1` and the matrices are transposed by a unitary matrix, up to a sign, then
-`∑ V a (V a)† = 1`. So the criterion of arXiv:cond-mat/9410110, lines 2357--2364, holds only for
-states whose virtual density matrix is a multiple of the identity. -/
+/-- If \(\sum_aV_a^\dagger V_a=1\) and the matrices are transposed by a unitary matrix, up to a
+sign, then \(\sum_aV_aV_a^\dagger=1\). So the criterion of arXiv:cond-mat/9410110, lines 2357--2364,
+holds only for states whose virtual density matrix is a multiple of the identity. -/
 theorem sum_mul_conjTranspose_eq_one_of_transpose_eq [Fintype α] {V : MPTensor α (Fin D)}
     (hV : ∑ a, (V a)ᴴ * V a = 1) (U : unitaryGroup (Fin D) ℂ) {ε : ℂ} (hε : ε = 1 ∨ ε = -1)
     (h : ∀ a, (V a)ᵀ = ε • (U.valᴴ * V a * U.val)) : ∑ a, V a * (V a)ᴴ = 1 := by
@@ -283,10 +286,11 @@ theorem sum_mul_conjTranspose_eq_one_of_transpose_eq [Fintype α] {V : MPTensor 
   simp only [h1]
   rw [← Matrix.sum_mul, ← Matrix.mul_sum, hV, Matrix.mul_one, hU']
 
-/-- A normal tensor with `∑ (V a)† V a = 1` whose vectors on all rings are invariant under
+/-- A normal tensor with \(\sum_aV_a^\dagger V_a=1\) whose vectors on all rings are invariant under
 reflection, although no unitary matrix satisfies the printed criterion
-`(V a)ᵀ = U† (V a) U`, with either sign. The matrices are `diag(4/5, 0)` and
-`!![0, 1; 3/5, 0]`. Counterexample to arXiv:cond-mat/9410110, lines 2357--2364. -/
+\(V_a^{\mathsf T}=U^\dagger V_aU\), with either sign. The matrices are
+\(\operatorname{diag}(4/5,0)\) and \(\begin{pmatrix}0&1\\3/5&0\end{pmatrix}\). Counterexample to
+arXiv:cond-mat/9410110, lines 2357--2364. -/
 theorem exists_reflection_invariant_not_unitary_transpose :
     ∃ V : MPTensor (Fin 2) (Fin 2), Kraus.IsNormal V ∧ ∑ a, (V a)ᴴ * V a = 1 ∧
       (∀ (N : ℕ) (σ : Fin N → Fin 2), mpv V (σ ∘ Fin.rev) = mpv V σ) ∧

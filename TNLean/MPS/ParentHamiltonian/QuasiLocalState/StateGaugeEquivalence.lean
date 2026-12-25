@@ -35,10 +35,10 @@ namespace MPSTensor
 
 variable {α : Type*} {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
 
-/-- **Normal tensors with the same state.** Let `A` and `B` be normal tensors with
-`∑ (A i)† A i = 1` and `∑ (B i)† B i = 1`, and let `ρ` and `τ` be their positive definite invariant
-matrices. If they give the same state of the infinite chain, then they have the same bond dimension
-and are related by a gauge and a phase. -/
+/-- **Normal tensors with the same state.** Let \(A\) and \(B\) be normal tensors with
+\(\sum_iA^{i\dagger}A^i=1\) and \(\sum_iB^{i\dagger}B^i=1\), and let \(\rho\) and \(\tau\) be their
+positive definite invariant matrices. If they give the same state of the infinite chain, then they
+have the same bond dimension and are related by a gauge and a phase. -/
 theorem exists_unitGaugePhaseEquiv_of_quasiLocalExpectation_eq [Fintype α] [DecidableEq α]
     [Nonempty α] {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (hA : Kraus.IsNormal A) (hB : Kraus.IsNormal B)
