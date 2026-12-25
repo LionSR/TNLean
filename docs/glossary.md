@@ -2814,7 +2814,7 @@ operators on the configurations. The scope of the local channel model relative t
 - **Sanctioned bridges:**
   `MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable` (preparation
   in depth at most `C L` with error at most `δ` against the normalized state of
-  the chain, when the block lengths lie between `3D` and `L`; the blocked
+  the chain, when the block lengths lie between `2 ⌈log_d D⌉` and `L`; the blocked
   tensors need not be injective).
 - **Caveat:** the source's condition is asymptotic, an error tending to `0` as
   `N → ∞` after blocking `q = O(log N)` sites; the predicate fixes one ring and
@@ -3608,6 +3608,31 @@ involve no boundary.
   identification. Neither construction assumes continuity of the canonical
   projections as the interpolation parameter varies.
 
+### `MPSTensor.IsSameSymmetricGappedPhase`
+
+- **Declaration:** `IsSameSymmetricGappedPhase A₀ A₁ U₀ U₁`.
+- **Defined in:** `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`.
+- **Meaning:** after blocking a common number of sites to injective tensors,
+  and in a common physical space containing the two on-site representations,
+  up to characters, as orthogonal subrepresentations, the two-site parent
+  interactions are joined by a continuously differentiable path of symmetric
+  interactions with a uniform gap on the rings of at least two sites. Nothing
+  is assumed of the ground states inside the path.
+- **Source:** arXiv:1010.3732, Section II.A, lines 326–355, and Section II.C,
+  lines 407–466.
+- **Classification:** for normal tensors,
+  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` identifies the
+  relation with equality of the classes in $H^2(G,\mathbb C^\times)$;
+  `MPSTensor.not_isSameSymmetricGappedPhase_productTensor` separates a
+  nontrivial class from every product state. For Hamiltonians that need not be
+  parent Hamiltonians, use the theorems on gapped paths in
+  `TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath.lean`: they ask for the gap and
+  for the endpoint ground states (`MPSTensor.IsEventuallyUniqueGroundLine`) on
+  long rings only.
+- **Caveat:** the source asks for a continuous path. The restriction to
+  differentiable paths is recorded in
+  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+
 ### Independent symmetric phases within exact MPS families
 
 - **Declarations:** `MPSTensor.ExactMPSGroundPath`,
@@ -3633,7 +3658,7 @@ involve no boundary.
   It derives orthogonal physical inclusions and an exact MPS ground
   realization of the full polar and fixed-point path. Unitary virtual
   actions are obtained by preparation rather than assumed.
-  `MPSTensor.IsSameExactMPSGappedPhase.of_smul_gaugeEquiv` preserves the
+  `MPSTensor.RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv` preserves the
   condition under nonzero scalar rescaling and invertible bond conjugation.
   `MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath`
   derives endpoint cohomology for a continuous one-site injective tensor path
@@ -3671,6 +3696,33 @@ involve no boundary.
   (resolving `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`);
   the obstruction to using raw tensor continuity alone is documented in
   `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
+
+### Symmetric gapped phases
+
+- **Declarations:** `MPSTensor.IsSameSymmetricGappedPhase`,
+  `MPSTensor.JoinedByDifferentiableGappedPath` and
+  `MPSTensor.RelatedInCommonPhysicalSpace`.
+- **Defined in:**
+  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`,
+  `TNLean/MPS/Symmetry/GappedPath/DifferentiablePath.lean` and
+  `TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`.
+- **Meaning:** `RelatedInCommonPhysicalSpace R` blocks a common number of sites,
+  includes the two physical representations, up to characters of modulus one,
+  as orthogonal subrepresentations of one representation, and asks for the
+  relation `R` between the two included tensors. For the symmetric gapped
+  phase, `R` says that the two-site parent interactions are joined by a
+  continuously differentiable path of symmetric interactions with a gap on the
+  rings of `N ≥ 2` sites bounded below uniformly.
+- **Source:** arXiv:1010.3732, Section II.C, lines 407–466.
+- **Sanctioned bridges:**
+  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` classifies the phases
+  of injective tensors by the class in `H²(G, ℂˣ)`. The exact MPS relations
+  `MPSTensor.IsSameExactMPSGappedPhase` and
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` are the same construction with
+  other relations `R`.
+- **Caveat:** nothing is asked of the ground states inside the path. The path
+  is continuously differentiable, where the source asks for continuity; see
+  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
 
 ### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
 

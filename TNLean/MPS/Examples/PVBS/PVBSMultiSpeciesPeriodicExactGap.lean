@@ -390,7 +390,7 @@ private theorem re_inner_ring_ge_binary_partition {q : Fin n → ℂ} {η : Fin 
             if p (σ k) = true ∧ p (σ (cyclicForwardSite k 1)) = false then
               B * ‖v σ‖ ^ 2 else 0))) ≤
       (⟪v, toEuclideanLin (Hring q η N).hamiltonian v⟫_ℂ).re := by
-    rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum]
+    rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum]
     exact Finset.sum_le_sum fun k _ => hterm k
   calc ((1 - l) ^ 2 / (1 + l ^ 2)) * ‖v‖ ^ 2
       ≤ ((1 - l) ^ 2 / (1 + l ^ 2)) * ∑ σ : Cfg (n + 1) N,
@@ -437,7 +437,8 @@ private theorem re_inner_ring_split_of_swap_inv {q : Fin n → ℂ} {η : Fin n 
     exact Finset.sum_congr rfl fun σ _ => by dsimp only [v₁, v₂]; split_ifs <;> simp
   have hHv₂_zero (σ : Cfg (n + 1) N) (hσ : P σ) :
       toEuclideanLin (Hring q η N).hamiltonian v₂ σ = 0 := by
-    rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply]
+    rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+      Finset.sum_apply]
     refine Finset.sum_eq_zero fun k _ => ?_
     rw [toEuclideanLin_pvbsMultiRingInteraction_term_apply q hη hN k]
     simp [v₂, hσ, (hP σ k _).mpr hσ, pvbsLocalStep]
@@ -636,7 +637,7 @@ private theorem re_inner_ring_block_ge_open {q : Fin n → ℂ} {η : Fin n → 
       _ = ∑ ρ : Out → Fin (n + 1),
             ⟪slice ρ, toEuclideanLin (Hopen q η B).hamiltonian (slice ρ)⟫_ℂ :=
           Finset.sum_congr rfl fun ρ _ => by
-            rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
+            rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
             exact Fintype.sum_equiv (finCongr (by dsimp [B]; omega)) _ _ fun _ => rfl
   have hHopen_psd := Interaction.posSemidef_hamiltonian_chainTranslates
     (posSemidef_pvbsMultiLocalMatrix q η) B
@@ -681,7 +682,7 @@ theorem re_inner_pvbsMultiRing_ge_mul_open_of_zeroVac {q : Fin n → ℂ} {η : 
   have hdrop : (∑ b : Fin m, ∑ j : Fin n,
         (⟪v, toEuclideanLin ((Hring q η N).term (bondMap (b, j))) v⟫_ℂ).re) ≤
       (⟪v, toEuclideanLin (Hring q η N).hamiltonian v⟫_ℂ).re := by
-    rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum,
+    rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, Complex.re_sum,
       ← Fintype.sum_prod_type', ← Finset.sum_image (f := fun k : Fin N =>
         (⟪v, toEuclideanLin ((Hring q η N).term k) v⟫_ℂ).re) (fun _ _ _ _ h => hbond_inj h)]
     exact Finset.sum_le_univ_sum_of_nonneg fun k =>

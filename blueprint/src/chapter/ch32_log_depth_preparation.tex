@@ -1161,43 +1161,19 @@ Chapter~\ref{ch:local_quantum_circuits}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:normalized_primitive_gauge, lem:ldp_normalized_state_rescaling,
-        thm:ldp_block_approximation_error, thm:ldp_approximating_state_depth,
-        thm:ldp_short_chain_preparation, lem:ldp_periodic_state_nonzero,
-        lem:ldp_block_isometry_state_overlap, thm:wordspan_blk_inj_succ,
-        lem:isNBlkInjective_iff_blockTensor_isInjective, thm:gauge_invariance_normal,
-        thm:normality_rescaling_invariance, thm:is_normal_tensor_of_is_normal_left_canonical,
-        thm:eigenvalue_bound, thm:primitive_fixed_point_trace_normalization}
-    Bringing $A$ into the gauge~(\ref{eq:ldp_normal_gauge}) as in the proof of
-    Lemma~\ref{thm:ldp_depth_upper_bound_divisible} gives a fixed point $\sigma$,
-    a bound $t<1$ on the moduli of the eigenvalues other than $1$, and
-    $r=-\log t$, while leaving the error unchanged by
-    Lemma~\ref{lem:ldp_normalized_state_rescaling}. Let $K$ be the constant of
-    Lemma~\ref{thm:ldp_block_approximation_error} at $\gamma=1/2$, so the error
-    is at most $KMe^{-rq}$, and let $L_0$ be a length at which the blocked
-    tensor is injective. Put $a=1/r$, $b=\max(\log K,0)/r+L_0+3D+1$,
-    $Q=a\log(N/\varepsilon)+b$ and $q=\lceil Q\rceil$, so $Q\le q<2Q$ and
-    $Q\le(a+b/\log2)\log(N/\varepsilon)$.
-
-    If $q\le N$, write $N=(M-1)q+q'$ with $M=\lfloor N/q\rfloor$ and
-    $q'=q+(N\bmod q)$, so $q\le q'<2q$, and cut the ring into $M-1$ blocks of
-    length $q$ followed by one of length $q'$, as in the Supplemental Material
-    of \cite{Malz2024Preparation}, also used in its lower-bound proof of
-    Theorem~1. All blocked tensors are
-    injective since $q\ge L_0$, and
-    Lemma~\ref{thm:ldp_block_approximation_error} gives error at most
-    $KMe^{-rq}\le KNe^{-rQ}=Ke^{-rb}\varepsilon\le\varepsilon$. By
-    Lemma~\ref{thm:ldp_approximating_state_depth} with $L=2q$ the depth is at
-    most $2Cq\le4CQ$.
-
-    If $N<q$, then $N<Q$. If $N\ge L_0+3D$, the state $\ket{\phi_N}$ is prepared
-    exactly in depth at most $C'N\le C'Q$ by
-    Lemma~\ref{thm:ldp_short_chain_preparation}; otherwise $N$ is bounded by a
-    constant depending only on $A$, and the same theorem prepares $\ket{\phi_N}$
-    exactly in depth at most $K'\le(K'/\log2)\log(N/\varepsilon)$. In every case
-    the depth is at most
-    $c\log(N/\varepsilon)$ with $c=(4C+C')(a+b/\log2)+K'/\log2$. The second
-    statement follows from Lemma~\ref{lem:ldp_periodic_state_nonzero}.
+    \uses{lem:ldp_normal_tensor_accuracy, thm:ldp_short_chain_preparation,
+        lem:ldp_periodic_state_nonzero}
+    This is Lemma~\ref{lem:ldp_normal_tensor_accuracy} for unitary circuits and
+    $f(x)=x$; unit vectors on rings of bounded length are prepared in bounded
+    depth by Lemma~\ref{thm:ldp_short_chain_preparation}. In detail, the block
+    length is $q=\lceil a\log(N/\varepsilon)+b\rceil$ with $a$ and $b$ depending
+    only on $A$. If $q\le N$, the ring is cut into $M=\lfloor N/q\rfloor$ blocks,
+    all of length $q$ except the last one, of length $q+(N\bmod q)<2q$, as in the
+    Supplemental Material of \cite{Malz2024Preparation}, also used in its
+    lower-bound proof of Theorem~1. If $N<q$, the state $\ket{\phi_N}$ is
+    prepared exactly, as a single block or in bounded depth. For $d=0$ the
+    periodic states vanish. The second statement follows from
+    Lemma~\ref{lem:ldp_periodic_state_nonzero}.
 \end{proof}
 
 \begin{lemma}[The periodic state does not vanish on long chains]
@@ -1677,7 +1653,8 @@ $A$ along $w$.
         MPSTensor.mpvConnectedCorrelator_eq_of_compl,
         Complex.norm_div_sub_div_mul_div_sub_le,
         Matrix.norm_linearMap_trace_le_mul_norm,
-        MPSTensor.exp_neg_div_correlationLength_le_norm_pow}
+        MPSTensor.exp_neg_div_correlationLength_le_norm_pow,
+        MPSTensor.exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le}
     \leanok
     \uses{lem:ldp_two_window_trace,thm:wielandt_proposition_three,def:correlation_length}
     Let $A$ be in the gauge (\ref{eq:ldp_normal_gauge}), with the products of
@@ -1705,6 +1682,13 @@ $A$ along $w$.
               depending only on $D$ times its operator norm, and
               $e^{-(s-1)/\xi}\le\lvert\lambda_2\rvert^t$ whenever $t+1\le s$ and
               $0<\lvert\lambda_2\rvert<1$.
+        \item For $\lvert\lambda_2\rvert<r\le1$ and $M\ge0$ there is $C>0$ such
+              that for all operators $X,Y$ of norm at most $M$ on windows of
+              $w$ sites, separated by $t\ge1$ and $n\ge1$ sites around the
+              ring, $\lvert G_\infty\rvert\le Cr^t$, and the connected
+              correlator on the ring of $2w+t+n$ sites differs from
+              $G_\infty$ by at most $Cr^n$. The constant does not depend on
+              $w$, $t$, $n$, $X$ or $Y$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -1717,7 +1701,12 @@ $A$ along $w$.
     trace formula of Lemma~\ref{lem:ldp_two_window_trace} and into the
     one-point functions and the normalization. Part (3) is elementary
     algebra with $\lvert1/z\rvert\le2$, and part (4) expands the trace in
-    matrix units and uses $\xi=-1/\log\lvert\lambda_2\rvert$.
+    matrix units and uses $\xi=-1/\log\lvert\lambda_2\rvert$. For (5), the
+    norm of $\E_X$ is at most $D^3\lVert X\rVert$, so by (1) and (4) the
+    numbers $\alpha$, $\beta$ are bounded by a constant $K$, $G_\infty$ by
+    $Kr^t$, and each correction in (2) by $\varepsilon=Kr^n$. If
+    $\varepsilon\le\tfrac12$, apply (3); otherwise the correlator is at most
+    $2M^2$ and the difference at most $2(2M^2+K)\varepsilon$.
 \end{proof}
 
 \begin{lemma}[Exponentially decaying correlations]
@@ -1792,7 +1781,8 @@ $A$ along $w$.
     formula gives $\lVert(\E_A-P)^n\rVert\le C_rr^n$. Replacing the last power
     $\E_A^{\,N-s-L+1}$ by $P$, and likewise in the normalization
     $\operatorname{tr}\E_A^{\,N}$ and in the one-point functions, changes
-    $G_N(X,Y;s)$ by at most $C_{X,Y}\,r^{N-s-L+1}$, which is at most
+    $G_N(X,Y;s)$ by at most $C_{X,Y}\,r^{N-s-L+1}$
+    (Lemma~\ref{lem:ldp_finite_size_correction}), which is at most
     $C_{X,Y}\,r^{2(s-L-1)}$ when $N\ge3s$. The remaining term is
     \begin{align}
         G_\infty(X,Y;s)
@@ -2063,6 +2053,7 @@ $A$ along $w$.
         MPSTensor.norm_toContinuousLinearMap_physicalObservableTransfer_le,
         MPSPreparation.norm_sub_inner_smul_sq_le,
         MPSPreparation.norm_sub_inner_smul_sq_le_of_isPreparedInDepth,
+        MPSTensor.HasAverageDeviationBound,
         MPSTensor.exists_norm_sub_inner_smul_add_le_div_sqrt,
         MPSPreparation.isGraphSeparated_window}
     \leanok
@@ -2103,8 +2094,8 @@ $A$ along $w$.
     the offset and the trace absorbs it. For (2), the entry of $\E_X$ applied
     to a matrix unit is $\bra{p}X\ket{q}$ for vectors $p,q$ of entries of
     products of matrices of $A$, and $\sum_i(A^i)^\dagger A^i=\Id$ makes their
-    norms at most one. Part (3) substitutes $\E_A^{\,k}=P+(\E_A-P)^k$ into
-    the trace formulas, as in Lemma~\ref{lem:ldp_finite_size_correction}. For
+    norms at most one. Part (3) adds the two bounds of
+    Lemma~\ref{lem:ldp_finite_size_correction}(5). For
     (4) and (5), $\lVert(Z-\langle Z\rangle)\chi\rVert^2$ is the double sum
     of $c_kc_l$ times the connected correlations of $X^{(k)}$ and $X^{(l)}$;
     in $\ket{\phi_N}$ these are bounded by (3) with $g\ge l-k$ and
