@@ -165,3 +165,94 @@ construction of the matrices follows the theory of finitely correlated states
     semidefinite, so $H_N\sigma_N=0$ and the rank of $\sigma_N$ is at most
     $\dim\ker H_N\le C$. Apply Theorem~\ref{thm:bounded_rank_normal_generators}.
 \end{proof}
+
+\section{Finitely correlated states}
+
+Let every site carry a system $\C^d$ and an ancilla $\C^r$. For a matrix $X$ on the systems of an
+interval and a function $g$ of the basis configurations of its ancillas write
+$X\otimes g=X\otimes\sum_cg(c)\ket c\bra c$, and $X\otimes c$ if $g$ is the indicator function
+of $c$.
+
+\begin{lemma}[Restriction of a state to the systems]
+    \label{lem:restriction_of_ancillas}
+    \lean{SpinChain.ancillaObservable, SpinChain.exists_restriction_of_ancillas,
+        SpinChain.exists_ancilla_configuration_of_isPure}
+    \leanok
+    \uses{def:qca_quasi_local_algebra}
+    Let $\varphi$ be a state of the infinite chain of systems and ancillas. There is a state
+    $\omega$ of the chain of systems with $\omega(X)=\varphi(X\otimes 1)$ for every observable $X$
+    of an interval. If $\omega$ is pure, then for every interval there are a basis configuration
+    $c$ of its ancillas and a number $q\ne0$ with $\varphi(X\otimes c)=q\,\omega(X)$ for all
+    observables $X$ of this interval.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:finite_pure_state_decomposition}
+    Let $P$ be a projection that commutes with all $X\otimes 1$, and let $\varphi(P)\ne0$. The
+    functional $X\mapsto\varphi(P(X\otimes 1))/\varphi(P)$ on the local observables is normalized,
+    compatible with inclusions of regions, and nonnegative on $X^\dagger X$, because
+    $P(X^\dagger X\otimes1)=((X\otimes1)P)^\dagger(X\otimes1)P$. So it extends to a state
+    $\omega_P$. Take $P=1$ for $\omega$.
+
+    For an interval let $P_c=1\otimes c$. These projections have the sum $1$. If
+    $\varphi(P_c)=0$, then $\varphi(P_cY)=0$ for all $Y$ by the Cauchy--Schwarz inequality.
+    Therefore $\omega=\sum_c\varphi(P_c)\,\omega_{P_c}$, where the sum runs over the $c$ with
+    $\varphi(P_c)\ne0$. By Lemma~\ref{thm:finite_pure_state_decomposition} a pure $\omega$ is equal
+    to one of the $\omega_{P_c}$, and $q=\varphi(P_c)$.
+\end{proof}
+
+\begin{theorem}[The state defined by a channel and a fixed point]
+    \label{thm:finitely_correlated_state}
+    \lean{MPSTensor.iteratedSiteChannel, MPSTensor.finitelyCorrelatedDensity,
+        MPSTensor.existsUnique_finitelyCorrelatedState,
+        MPSTensor.quasiLocalTranslation_eq_of_forall_interval}
+    \leanok
+    \uses{def:mps_quasi_local_expectation}
+    Let $\mathbb E:M_D(\C)\to M_D(\C)\otimes M_d(\C)$ be completely positive and trace preserving,
+    and let $\Lambda\ge0$ be a matrix of trace one with
+    $\operatorname{Tr}_B\mathbb E(\Lambda)=\Lambda$, where $\operatorname{Tr}_B$ is the trace over
+    $\C^d$. Let $\mathbb E^n(\Lambda)$ be the matrix on $\C^D\otimes(\C^d)^{\otimes n}$ obtained by
+    applying $\mathbb E$ to the first factor $n$ times, where the new site is always put directly
+    after $\C^D$. There is exactly one state $\omega$ of the infinite chain with
+    $\omega(X)=\operatorname{Tr}(\rho_nX)$ for all observables $X$ of all intervals of $n$ sites,
+    where
+    \[ \rho_n=\operatorname{Tr}_A\mathbb E^n(\Lambda) \]
+    and $\operatorname{Tr}_A$ is the trace over $\C^D$ \cite[Section~II]{PerezGarcia2007Matrix}.
+    This state is invariant under translations.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:restriction_of_ancillas}
+    Let $\mathbb E(X)=\sum_{k=1}^rK_kXK_k^\dagger$, and let $A_{(s,k)}$ be the $D\times D$ matrix
+    with entries $(K_k)_{(i,s),j}$. Then $\sum_{s,k}A_{(s,k)}^\dagger A_{(s,k)}=1$ because
+    $\mathbb E$ preserves the trace, and
+    $\sum_{s,k}A_{(s,k)}\Lambda A_{(s,k)}^\dagger=\operatorname{Tr}_B\mathbb E(\Lambda)=\Lambda$.
+    Let $\varphi=\omega_{A,\Lambda}$ be the state of the chain with local dimension $dr$. By
+    induction on $n$ the block of $\mathbb E^n(\Lambda)$ at the configurations $\sigma,\tau$ is
+    $\sum_kA_{(\sigma,k)}\Lambda A_{(\tau,k)}^\dagger$, where the sum runs over the words
+    $k=(k_1,\dots,k_n)$. So $\varphi(X\otimes1)=\operatorname{Tr}(\rho_nX)$, and the restriction of
+    Lemma~\ref{lem:restriction_of_ancillas} is the state $\omega$. The observables of the intervals
+    are dense, which gives uniqueness. Since $\rho_n$ does not depend on the position of the
+    interval, $\omega$ is invariant under translations.
+\end{proof}
+
+\begin{theorem}[Pure finitely correlated states are purely generated]
+    \label{thm:finitely_correlated_pure_iff}
+    \lean{MPSTensor.isPureQuasiLocalState_finitelyCorrelated_iff}
+    \leanok
+    \uses{def:normal}
+    The state $\omega$ of Theorem~\ref{thm:finitely_correlated_state} is pure if and only if
+    $\omega=\omega_{B,\sigma}$ for a normal tensor $B$ with $\sum_sB_s^\dagger B_s=1$ and a positive
+    definite matrix $\sigma$ of trace one with $\sum_sB_s\sigma B_s^\dagger=\sigma$. The bond
+    dimension of $B$ is then at most $D$
+    \cite[Section~II]{PerezGarcia2007Matrix}\cite{Fannes1992Finitely}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finitely_correlated_state,lem:restriction_of_ancillas,thm:bounded_rank_normal_generators,thm:purity_iff_normal_generators}
+    Let $\omega$ be pure, and let $\varphi$ and $A$ be as in the proof of
+    Theorem~\ref{thm:finitely_correlated_state}. For $n$ sites choose $c$ and $q$ as in
+    Lemma~\ref{lem:restriction_of_ancillas}. Then
+    \[ (\rho_n)_{\sigma\tau}=q^{-1}\operatorname{Tr}\bigl(A_{(\sigma,c)}\Lambda
+        A_{(\tau,c)}^\dagger\bigr), \]
+    which is a product of a $d^n\times D^2$ and a $D^2\times d^n$ matrix. So the rank of $\rho_n$ is
+    at most $D^2$ for every $n$, and Theorem~\ref{thm:bounded_rank_normal_generators} gives $B$ and
+    $\sigma$. The converse is Theorem~\ref{thm:purity_iff_normal_generators}.
+\end{proof}

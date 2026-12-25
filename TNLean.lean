@@ -1671,6 +1671,7 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.ChainObservables
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.CornerIsometry
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.FinitelyCorrelatedState
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.HalfChainLetters
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.MatsuiTheorem
 public import TNLean.MPS.ParentHamiltonian.BoundedRank.PureRepresentation
@@ -3465,6 +3466,7 @@ public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 public import TNLean.QCA.QuasiLocal.SiteQuasiLocal
 public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+public import TNLean.QCA.State.AncillaRestriction
 public import TNLean.QCA.State.BlockingStateTransport
 public import TNLean.QCA.State.CompatibleLocalState
 public import TNLean.QCA.State.StateSpace

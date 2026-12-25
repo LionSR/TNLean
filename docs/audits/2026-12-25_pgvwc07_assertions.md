@@ -18,12 +18,12 @@ of one argument. The entries on canonical forms, gaps and ground spaces overlap
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| Section 2: definitions, examples, finitely correlated states | 7 | 5 | 1 | 2 | 0 |
+| Section 2: definitions, examples, finitely correlated states | 9 | 3 | 1 | 2 | 0 |
 | Section 3: canonical forms | 12 | 1 | 0 | 4 | 0 |
 | Section 4: parent Hamiltonians, gap, sequential generation | 11 | 0 | 0 | 0 | 0 |
 | Section 5: simulation | 4 | 2 | 5 | 0 | 2 |
 | Appendix | 5 | 0 | 0 | 2 | 0 |
-| total | 39 | 8 | 6 | 8 | 2 |
+| total | 41 | 6 | 6 | 8 | 2 |
 
 ## Section 2: definitions, examples, finitely correlated states
 
@@ -31,11 +31,11 @@ of one argument. The entries on canonical forms, gaps and ground spaces overlap
 |---|---|---|---|
 | 60–235 | every state is an open-boundary matrix product state, bond dimension the largest cut rank | proved | `hasOBCRep_iff_cutRank_le` |
 | 240–248 | expectation values of product operators as traces of products of `E_S` | proved | `MPSChainTensor.prod_weightedTransferMatrix_apply`: different tensors and operators at the sites, for every boundary entry; for one tensor and one operator also `mpvExpectation_piKronecker_const_eq_trace_div` |
-| 263–285 | a completely positive map with a fixed density defines a translation-invariant state on the infinite chain | narrower | `quasiLocalExpectation`, `stationaryBlockDensity`: purely generated states only |
+| 263–285 | a completely positive map with a fixed density defines a translation-invariant state on the infinite chain | proved | `existsUnique_finitelyCorrelatedState`, `quasiLocalTranslation_eq_of_forall_interval` |
 | 287–289 | purely generated states are weakly dense in the translation-invariant states | missing | |
 | 290–294 | ergodic if and only if the eigenvalue 1 of `E` is nondegenerate | wrong or imprecise | see below; `pgvwc07_printed_statements.tex`; the corrected statement is missing |
 | 295–299 | unique ergodic decomposition; an ergodic state is an average of `p` periodic states | narrower | `average_translates_blockedState`, `directSum_faithful_stationary_of_periodic_weights`: the averages, without uniqueness or extremality |
-| 299–301 | pure if and only if purely generated with trivial peripheral spectrum | narrower | `isPureQuasiLocalState_iff_exists_isNormal_generators`: a purely generated state is pure if and only if a normal tensor generates it. That a pure state defined by a general completely positive map is purely generated is missing |
+| 299–301 | pure if and only if purely generated with trivial peripheral spectrum | proved | `isPureQuasiLocalState_finitelyCorrelated_iff`: for every completely positive map; `isPureQuasiLocalState_iff_exists_isNormal_generators`: for purely generated states. The spectral condition is read for a minimal representation, as in [290–294] |
 | 301–309 | exponential clustering of such states, with rate `\|ν₂\|` | proved | `exists_rate_physicalConnectedCorrelator_le_geometric`: every rate above `\|ν₂\|`, observables on arbitrary intervals, no one-site injectivity; `physicalConnectedCorrelator_exists_jordan_expansion`: the exact expansion. The printed rate needs a power of the distance if `ν₂` has a Jordan block |
 | 326–329 | gapped Hamiltonians are approximated by frustration-free ones of range `O(log N)` | narrower | QICLean `ManyBody/Hamiltonian/Constraint/PositiveConstraints`: positive terms with approximate locality; the statement with a range `O(log N)` was not located |
 | 331–337 | every such state has a frustration-free parent Hamiltonian of range about `2 log D / log d` | narrower | `exists_mvPolynomial_parentHamiltonian_unique_gs_clog`: for generic tensors every range `L > max(1, 2 ⌈log₂ D⌉)` if `d ≥ 4`; `exists_mvPolynomial_parentHamiltonian_unique_gs_log`: every range `L > 5 ⌊log₂ D⌋ + 2` if `d ≥ 2`. The printed range is `2 ln D / ln d`, see [898–903] |
@@ -147,8 +147,6 @@ The notes named in this and the other tables are in `docs/paper-gaps/`.
 
 ## Left
 
-- To be proved: the state on the infinite chain defined by a general completely positive map
-  [263–285], and that it is purely generated if it is pure [299–301].
 - Larger: ergodic decomposition and extremality for finitely correlated states.
 - Not planned: the complexity statements, `♯P`-completeness, the entropy of critical chains, weak
   density.
