@@ -26,7 +26,7 @@ module itself uses were not read.
 
 ## Defects
 
-The first two groups are repaired together with this note; the others are open.
+The groups marked as repaired are repaired; the others are open.
 
 ### A witness not tied to the Hamiltonian (repaired)
 
@@ -56,6 +56,17 @@ did not select them. In each case the proof already chose the witness early enou
   (`MPS/CanonicalForm/Periodic/Overlap/SectorContraction.lean:269`) gave the lifted right inverse
   after the letters and the inserted matrices. It is now chosen before both.
 
+### A refinement whose number of rounds was not bounded (repaired)
+
+`exists_physical_same_root_polynomial_refinement`
+(`LowEnergyAlgorithm/DegenerateGround/PhysicalDGFilterTrimming.lean:697`; blueprint
+`lem:same_root_polynomial_refinement`; arXiv:1602.08828v2, lines 1809–1817) is called a polynomial
+refinement, but it gave `rounds`, `xi` and `Bscale` after `L` and `Φ` and bounded only `Bscale`. It
+now bounds `rounds`, `1 / xi ^ 2` and `Bscale` by `C * Z ^ k` with
+`Z = (L + 1) (r + 1) (1 + 1 / η)` and `C`, `k` chosen before `L`. The parameters are those of the
+earlier proof, where `1 / xi ^ 2 = Bscale`. The new step is
+`rounds ≤ 8 A ^ 2 / (γ ^ 2 η) + 2`, from `log x ≤ x - 1`.
+
 ### Programs chosen after the Hamiltonian
 
 `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/`:
@@ -71,22 +82,6 @@ constructs, as in `exists_theorem_one_of_valid` for arXiv:1307.5143, where `grou
 named. In `exists_dgAlgorithmProgram_success_poly_cost` the number `R` of sampling rounds is also
 chosen after the instance and has no upper bound. With the program named, `R` should be either an
 explicit function of the parameters or bounded by a polynomial in `L`.
-
-### A refinement whose number of rounds is not bounded
-
-`exists_physical_same_root_polynomial_refinement`
-(`LowEnergyAlgorithm/DegenerateGround/PhysicalDGFilterTrimming.lean:697`; blueprint
-`lem:same_root_polynomial_refinement`; arXiv:1602.08828v2, lines 1809–1817) is called a polynomial
-refinement. It gives `rounds`, `xi` and `Bscale` after `L` and `Φ`, and bounds only `Bscale`. The
-bound on the bond dimension is a real statement, but the number of filtering rounds and the
-trimming threshold are not controlled. The conclusion should also contain
-
-    (rounds : ℝ) ≤ C * Z ^ k ∧ 1 / xi ^ 2 ≤ C * Z ^ k
-
-with `Z = (L + 1) (r + 1) (1 + 1 / η)` and `C`, `k` chosen before `L`. The parameters of the
-existing proof satisfy this. There `1 / xi ^ 2` equals `Bscale`. With `c = γ / A`, `A ≤ L + 1` and
-`ρ = η γ / (2 A + η γ)`, the number of rounds is at most `(4 / c) log (1 / ρ) + 2`, and
-`log (1 / ρ) ≤ 1 / ρ = 1 + 2 A / (η γ)`.
 
 ### Several existence statements about one object
 
