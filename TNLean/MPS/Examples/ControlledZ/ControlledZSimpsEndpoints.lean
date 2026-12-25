@@ -199,7 +199,7 @@ private theorem exists_charged_left_span_coeffs {D ℓ : ℕ} (hD : 0 < D)
   let Z : Matrix (Fin D) (Fin D) ℂ := (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ)
   have hXXinv : X * Xinv = 1 := Units.mul_inv (ρ.X zmod2SqGenCZ)
   obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1
-    ((hspan a b).ge (Submodule.mem_top (x := simpsWordProd S a u b * Z)))
+    ((hspan.right a b).ge (Submodule.mem_top (x := simpsWordProd S a u b * Z)))
   let lam : ℂ := simpsWordCZSign a u b * β
   have hlam_sq : lam * lam = 1 := by
     calc lam * lam = (simpsWordCZSign a u b * simpsWordCZSign a u b) * β ^ 2 := by ring
@@ -273,7 +273,7 @@ theorem exists_charged_truncZ_endpoints_of_uniformBoundarySpanning {D N ℓ L R 
   have hZZinv : Z * Zinv = 1 := Units.mul_inv (ρ.X zmod2SqGenZ)
   choose cL hcL_sum hcL_charge using exists_charged_left_span_coeffs hD hS hspan
   choose cR hcR_sum using fun a b u ↦ (Submodule.mem_span_range_iff_exists_fun ℂ).1
-    ((hspan a b).ge (Submodule.mem_top (x := Zinv * simpsWordProd S a u b)))
+    ((hspan.right a b).ge (Submodule.mem_top (x := Zinv * simpsWordProd S a u b)))
   let sL := L - ℓ - 1
   have hsL_end : sL + ℓ + 1 = L := by omega
   have hsL_lt : sL + ℓ + 1 < N := by omega

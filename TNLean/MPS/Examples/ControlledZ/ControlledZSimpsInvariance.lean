@@ -16,8 +16,7 @@ import QICLean.ManyBody.Sites.Lattice.Ring
 This module proves that locally `combinedFamily`-symmetric bounded-range finite-depth unitary
 circuits preserve the split-index `H²(ℤ₂ × ℤ₂, ℂˣ)` cohomology class of split-index matrix
 product states (SIMPS), and cannot connect any nonzero `∏ Z`-invariant product state to a
-nontrivial-class uniformly boundary-spanning SIMPS (in either direction) at sufficiently large ring
-size.
+nontrivial-class pinned-zero-spanning SIMPS (in either direction) at sufficiently large ring size.
 
 Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-Rubio
 (`arXiv:2502.20257`, line 3970).
@@ -28,7 +27,7 @@ Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-
   bounded-range FDLU invariance of the split-index `H²(ℤ₂ × ℤ₂, ℂˣ)` class.
 * `ControlledZGauging.not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero`: no
   locally symmetric bounded-range FDLU transforms any nonzero `∏ Z`-invariant product state into a
-  nontrivial-class uniformly boundary-spanning SIMPS at sufficiently large `N`.
+  nontrivial-class pinned-zero-spanning SIMPS at sufficiently large `N`.
 * `ControlledZGauging.not_locallySymmetricCircuit_to_zInvariantProduct_of_H2π_ne_zero`: the reverse
   direction (via `UnitaryCircuit.adjoint`), ruling out disentangling a nontrivial-class SIMPS to
   any nonzero `∏ Z`-invariant product state.
@@ -73,16 +72,16 @@ theorem IsLocallySymmetricCircuit.adjoint {G : Type*} {N : ℕ} {Γ : Geometry (
     rwa [← hplace]
 
 /-- **Charge rigidity through a circuit.** Suppose a locally symmetric circuit of depth at most `T`
-takes `φ` to a nonzero multiple of a uniformly boundary-spanning split-index state, and that near
-`φ` the truncated string is a product `A_L * A_R` of operators close to its two ends, where `A_L`
-has charge `β`. Then `β` is the commutator phase of the split-index state. -/
+takes `φ` to a nonzero multiple of a pinned-zero-spanning split-index state, and that near `φ` the
+truncated string is a product `A_L * A_R` of operators close to its two ends, where `A_L` has
+charge `β`. Then `β` is the commutator phase of the split-index state. -/
 private theorem commPhase_eq_of_circuit {D N W w r T ℓ : ℕ} [NeZero N] (hD : 0 < D)
     {Γ : Geometry (Fin N)} [Finite Γ.Cell] (hΓ : IsBoundedRangeGeometry Γ r)
     (hN : 4 * W + 2 * ℓ + 6 ≤ N) (hW : (2 * T + 2) * r ≤ W) (hw : w + T * r ≤ W)
     {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D) ω}
-    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S ℓ)
+    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsPinnedZeroSpanning S ℓ)
     (c : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)) (hcT : c.depth ≤ T)
     (hsym : IsLocallySymmetricCircuit (fun g ↦ mpo (combinedFamily.tensor g) N) c)
     {φ : (Fin N → Fin 2) → ℂ} {α β : ℂ} (hα : α ≠ 0) (heq : c.op *ᵥ φ = α • simpsState S N)
@@ -151,8 +150,8 @@ private theorem commPhase_eq_of_circuit {D N W w r T ℓ : ℕ} [NeZero N] (hD :
 /-- **Locally symmetric FDLU invariance of split-index `H²(ℤ₂ × ℤ₂, ℂˣ)`.**
 If a locally `combinedFamily`-symmetric unitary circuit `c` of depth at most `T` on a range-`r`
 ring geometry transforms a uniformly boundary-spanning SIMPS `S₁` (length `ℓ₁`, class `ω₁`) into a
-nonzero scalar multiple of a uniformly boundary-spanning SIMPS `S₂` (length `ℓ₂`, class `ω₂`) at
-ring size `N ≥ 4 * ((2 * T + 2) * r + ℓ₁ + 2) + 2 * ℓ₂ + 6`, then `ω₁` and `ω₂` represent the same
+nonzero scalar multiple of a pinned-zero-spanning SIMPS `S₂` (length `ℓ₂`, class `ω₂`) at ring
+size `N ≥ 4 * ((2 * T + 2) * r + ℓ₁ + 2) + 2 * ℓ₂ + 6`, then `ω₁` and `ω₂` represent the same
 class in Mathlib's `H²(ℤ₂ × ℤ₂, ℂˣ)`.
 Source: `arXiv:2404.15883`, Sections 3.4 and 3.4.4. -/
 theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ : ℕ} [NeZero N]
@@ -165,7 +164,7 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
     {ρ₁ : ProjectiveRepresentation (D := D₁) ω₁}
     {ρ₂ : ProjectiveRepresentation (D := D₂) ω₂}
     (hS₁ : IsSplitIndexSymmetric S₁ ρ₁) (hS₂ : IsSplitIndexSymmetric S₂ ρ₂)
-    (hspan₁ : IsUniformBoundarySpanning S₁ ℓ₁) (hspan₂ : IsUniformBoundarySpanning S₂ ℓ₂)
+    (hspan₁ : IsUniformBoundarySpanning S₁ ℓ₁) (hspan₂ : IsPinnedZeroSpanning S₂ ℓ₂)
     (c : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)) (hcT : c.depth ≤ T)
     (hsym : IsLocallySymmetricCircuit (fun g ↦ mpo (combinedFamily.tensor g) N) c)
     {α : ℂ} (hα : α ≠ 0) (heq : c.op *ᵥ simpsState S₁ N = α • simpsState S₂ N) :
@@ -195,8 +194,8 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
 a locally symmetric bounded-range FDLU.**
 For any nonzero product state `φ σ = ∏ k, v k (σ k)` fixed by `∏ Z`, no locally
 `combinedFamily`-symmetric unitary circuit `c` of depth at most `T` on a range-`r` ring geometry
-transforms `φ` into a nonzero scalar multiple of a uniformly boundary-spanning SIMPS with
-nontrivial `H²(ℤ₂ × ℤ₂, ℂˣ)` class at ring size `N ≥ 4 * ((2 * T + 2) * r + 1) + 2 * ℓ + 6`.
+transforms `φ` into a nonzero scalar multiple of a pinned-zero-spanning SIMPS with nontrivial
+`H²(ℤ₂ × ℤ₂, ℂˣ)` class at ring size `N ≥ 4 * ((2 * T + 2) * r + 1) + 2 * ℓ + 6`.
 Source: `arXiv:2404.15883`, Sections 3.4 and 3.4.4. -/
 theorem not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero
     {D N r T ℓ : ℕ} [NeZero N] (hD : 0 < D)
@@ -205,7 +204,7 @@ theorem not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero
     {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D) ω}
-    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S ℓ)
+    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsPinnedZeroSpanning S ℓ)
     (hclass : groupCohomology.H2π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
       (groupCohomology.cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)) ≠ 0)
     (v : Fin N → Fin 2 → ℂ)
@@ -271,8 +270,8 @@ theorem not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero
 
 /-- **Reverse obstruction (disentangling a nontrivial-class SIMPS).**
 No locally `combinedFamily`-symmetric bounded-range unitary circuit transforms a nontrivial-class
-uniformly boundary-spanning SIMPS into a nonzero scalar multiple of any nonzero `∏ Z`-invariant
-product state at ring size `N ≥ 4 * ((2 * T + 2) * r + 1) + 2 * ℓ + 6`.
+pinned-zero-spanning SIMPS into a nonzero scalar multiple of any nonzero `∏ Z`-invariant product
+state at ring size `N ≥ 4 * ((2 * T + 2) * r + 1) + 2 * ℓ + 6`.
 Source: `arXiv:2404.15883`, Sections 3.4 and 3.4.4. -/
 theorem not_locallySymmetricCircuit_to_zInvariantProduct_of_H2π_ne_zero
     {D N r T ℓ : ℕ} [NeZero N] (hD : 0 < D)
@@ -281,7 +280,7 @@ theorem not_locallySymmetricCircuit_to_zInvariantProduct_of_H2π_ne_zero
     {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
     {ρ : ProjectiveRepresentation (D := D) ω}
-    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsUniformBoundarySpanning S ℓ)
+    (hS : IsSplitIndexSymmetric S ρ) (hspan : IsPinnedZeroSpanning S ℓ)
     (hclass : groupCohomology.H2π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
       (groupCohomology.cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)) ≠ 0)
     (v : Fin N → Fin 2 → ℂ)
