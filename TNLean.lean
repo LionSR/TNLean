@@ -1602,6 +1602,13 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.ChainObservables
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.CornerIsometry
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.HalfChainLetters
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.MatsuiTheorem
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.PureRepresentation
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.PureStateTensor
+public import TNLean.MPS.ParentHamiltonian.BoundedRank.WeakClosure
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
