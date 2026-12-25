@@ -41,10 +41,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Regroup the sites as the interval and its complement. The translated
-    operator becomes the same $W$-site operator acting independently at
-    each fixed outside configuration. Taking any such section preserves
-    its zero equation.
+    On the interval and its complement the translated operator acts as the same $W$-site operator at each fixed outside configuration.
 \end{proof}
 
 \section{Embeddings of physical coordinate spaces}
@@ -206,7 +203,7 @@ be the periodic sums of the complementary projections of these spaces.
         P_{U^{\perp}}E_R v & =E_R P_{S^{\perp}}v.
     \end{align}
     Interchanging the two alphabets gives the analogous identity on the
-    second sector. No range or projector identity is assumed.
+    second sector.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -228,7 +225,7 @@ be the periodic sums of the complementary projections of these spaces.
         H_UE_Mv=0 & \quad\Longleftrightarrow\quad H_Sv=0.
     \end{align}
     The second-sector assertions follow by interchanging the embeddings
-    and local spaces. All operators are the periodic sums.
+    and local spaces.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -250,7 +247,6 @@ be the periodic sums of the complementary projections of these spaces.
         H_U(E_Mv+F_Mw)=0
         \quad\Longleftrightarrow\quad H_Sv=0\ \text{and}\ H_Tw=0.
     \end{align}
-    No whole-kernel decomposition or dynamics relation is a premise.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -273,12 +269,7 @@ be the periodic sums of the complementary projections of these spaces.
 \end{lemma}
 \begin{proof}
     \leanok
-    Every kernel vector has zero mixed-sector coefficients and therefore
-    splits into its two coefficient restrictions. The component
-    kernel equivalence puts each restriction in its respective kernel.
-    Conversely, the component kernel equivalence and linearity show that
-    the sum of any two embedded component kernel vectors is killed by
-    the combined Hamiltonian.
+    Every kernel vector has zero mixed-sector coefficients and therefore splits into its two coefficient restrictions. Apply Lemma~\ref{lem:physical_sector_sum_kernel_iff}.
 \end{proof}
 
 \begin{lemma}[Physical extension of a periodic tensor]
@@ -290,28 +281,14 @@ be the periodic sums of the complementary projections of these spaces.
     and let $A_i$ be $D\times D$ matrices. Set $\widetilde A_{e(i)}=A_i$
     and $\widetilde A_j=0$ outside the image. At every length $N\ge0$,
     the periodic matrix product vectors satisfy
-    \begin{align}
-        \ket{V^{(N)}(\widetilde A)} & =E_N\ket{V^{(N)}(A)},
-    \end{align}
-    where $E_N$ is extension by zero along the sitewise configuration
-    embedding:
     \begin{tnmath}
-        \[ \tn[trace]{ \widetilde A & \widetilde A & \cdots & \widetilde A } = \tn[trace]{ E & E & & E \\ A & A & \cdots & A } \]
+        \[ \tn[trace]{ \widetilde A & \widetilde A & \cdots & \widetilde A } = \tn[trace]{ E & E & & E \\ A & A & \cdots & A }, \]
     \end{tnmath}
+    where $E$ extends by zero one letter at a time.
     The bond dimension is unchanged.
 \end{lemma}
 \begin{proof}
     \leanok
-    For $\sigma=e\circ\rho$ in the image, $\widetilde A_{\sigma_k}=A_{\rho_k}$
-    at every site $k$, so
-    \begin{align}
-        V^{(N)}(\widetilde A)_\sigma
-         & =\tr(\widetilde A_{\sigma_0}\cdots\widetilde A_{\sigma_{N-1}})
-        =\tr(A_{\rho_0}\cdots A_{\rho_{N-1}})=V^{(N)}(A)_\rho.
-    \end{align}
-    If some $\sigma_k$ lies outside the image, then
-    $\widetilde A_{\sigma_k}=0$, so the product and
-    $V^{(N)}(\widetilde A)_\sigma$ vanish. At $N=0$ the empty
-    configuration belongs to the image, and both coefficients equal
-    $\tr(\mathbb 1_D)$.
+    At one site $\widetilde A_j=\sum_iE_{ji}A_i$, which is $A_i$ for $j=e(i)$ and $0$ for $j$ outside the image. At
+    $N=0$ both coefficients equal $\tr(\mathbb 1_D)$.
 \end{proof}
