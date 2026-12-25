@@ -22,8 +22,10 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
         S_g(A)^i & =\sum_j U(g)_{ij}T_{t(g),r(g)}(A^j).
         \label{eq:spt_mixed_tensor_action}
     \end{align}
-    A tensor has mixed symmetry with phase $\phi(g)$ and virtual gauge $X_g$
-    when \tninline{ \tn{ S_g(A) } = \phi(g)\,\tn{ X_g^\dagger & A & X_g } }.
+    A tensor has mixed symmetry with phase $\phi(g)$ and virtual gauge $X_g$ when
+    \begin{tnmath}
+        \[ \tn{ S_g(A) } = \phi(g)\,\tn{ X_g^\dagger & A & X_g }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The two symmetry parities]
@@ -229,7 +231,8 @@ transform with $\alpha=t+r$ \cite[Section~III.A, local TeX lines~1120--1130]{Cir
 \end{lemma}
 \begin{proof}\leanok
     Let $\beta_s(g)$ be a continuous $D$th root of $\det V_s(g)$. Then
-    $\omega_s(g,h)\beta_s(gh)\,[\beta_s(g)\theta_g(\beta_s(h))]^{-1}$ is a $D$th root of unity which
+    \[ \omega_s(g,h)\,\beta_s(gh)\,\bigl[\beta_s(g)\,\theta_g(\beta_s(h))\bigr]^{-1} \]
+    is a $D$th root of unity which
     is continuous in $s$, hence constant, and $\xi=\beta_1/\beta_0$. For the second part let
     $P_s=\prod_k\varphi_s(k)$. The product of the equation over $h$ gives
     $\theta_g(P_s)\varphi_s(g)^{|G|}=P_s$. With a continuous root $\gamma_s$ of $P_s$ of order $|G|$,
