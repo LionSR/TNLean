@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongCoreMPO
 import Mathlib.Data.Nat.Choose.Vandermonde
+import QICLean.ManyBody.Sites.Product.ProductVector
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 
 /-!
 # Exact midpoint operator Schmidt rank lower bound for the core Ping-Pong Hamiltonian
@@ -16,8 +18,8 @@ This module proves the exact exponential midpoint operator Schmidt rank lower bo
 dimension `q ≥ 2`, and every polynomial `P ∈ ℂ[X]` of degree `k = j + 4 * s` with nonzero
 degree-`k` coefficient `P.coeff k ≠ 0`:
 
-* `card_le_operatorSchmidtRank_of_bilinear_injective`: bilinear test-pairing lower bound on
-  operator Schmidt rank.
+* `operatorSchmidtRank_cutOperator_pingPongCoreMPO_eq`: for `B ≥ 2`, `q ≥ 2`, and `k ≥ 1`, the
+  midpoint operator Schmidt rank of `pingPongCoreMPO hq B k` is exactly `B`.
 * `operatorSchmidtRank_cutOperator_aeval_pingPongCoreHam_ge`:
   `B ^ j * (j + 1).choose (2 * s) ≤ operatorSchmidtRank (cutOperator midCut (aeval H_core P))`.
 * `operatorSchmidtRank_cutOperator_aeval_pingPongCoreHam_bond_two_ge`:
@@ -25,6 +27,11 @@ degree-`k` coefficient `P.coeff k ≠ 0`:
 * `operatorSchmidtRank_cutOperator_aeval_pingPongCoreHam_general_ge`:
   at general `B ≥ 2`, `s = m`, `j = 4 * B ^ 2 * m`, `k = (4 * B ^ 2 + 4) * m`,
   `4 ^ m * B ^ k ≤ B ^ j * j.choose (2 * s) ≤ rank`.
+
+The core Hamiltonian maps a product vector labelled by the two end states and a word to a sum of
+such vectors: `H_M` writes one letter, whose clock labels are the end states, and each endpoint
+projection resets one end state. Product functionals built from word isolators detect a single
+word, and the coefficient they read off satisfies the recursion solved in `transfer_eq`.
 
 ## References
 
@@ -36,651 +43,658 @@ Supporting the `B ≥ 2` exponential refutation of ALVV, arXiv:1602.08828v2, Pro
 @[expose] public section
 
 open ManyBody (interval mem_interval)
-open Matrix
+open Matrix QuantumCircuit
 open scoped BigOperators Kronecker Matrix
 
 noncomputable section
 
 namespace TNLean.MPS.AreaLaw
 
-/-! ## Bilinear test-pairing lower bound on operator Schmidt rank -/
+/-! ## Test vectors and the operator Schmidt rank -/
 
-private def siteBilin {N q : ℕ} (u v : Fin N → Fin q → ℂ)
-    (X : Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ) : ℂ :=
-  ∑ σ : Fin N → Fin q, ∑ τ : Fin N → Fin q,
-    (∏ i : Fin N, u i (σ i)) * X σ τ * (∏ i : Fin N, v i (τ i))
+private theorem productVector_dotProduct {N q : ℕ} (φ ψ : Fin N → Fin q → ℂ) :
+    productVector φ ⬝ᵥ productVector ψ = ∏ v, φ v ⬝ᵥ ψ v := by
+  simp only [dotProduct, productVector, ← Finset.prod_mul_distrib]
+  exact (Fintype.prod_sum fun v y ↦ φ v y * ψ v y).symm
 
-private theorem siteBilin_singleSiteProductOp {N q : ℕ} (u v : Fin N → Fin q → ℂ)
-    (O : Fin N → Matrix (Fin q) (Fin q) ℂ) :
-    siteBilin u v (singleSiteProductOp O) =
-      ∏ i : Fin N, (u i ⬝ᵥ (O i *ᵥ v i)) := by
-  unfold siteBilin singleSiteProductOp
-  have h1 : ∀ σ τ : Fin N → Fin q,
-      (∏ i : Fin N, u i (σ i)) * (∏ i : Fin N, O i (σ i) (τ i)) *
-        (∏ i : Fin N, v i (τ i)) =
-      ∏ i : Fin N, (u i (σ i) * O i (σ i) (τ i) * v i (τ i)) := fun σ τ ↦ by
-    rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-  simp_rw [h1]
-  calc
-    ∑ σ : Fin N → Fin q, ∑ τ : Fin N → Fin q,
-        ∏ i : Fin N, (u i (σ i) * O i (σ i) (τ i) * v i (τ i))
-        = ∑ σ : Fin N → Fin q, ∏ i : Fin N, ∑ b : Fin q,
-            (u i (σ i) * O i (σ i) b * v i b) := by
-          refine Finset.sum_congr rfl fun σ _ ↦
-            (Fintype.prod_sum (fun i b ↦ u i (σ i) * O i (σ i) b * v i b)).symm
-    _ = ∏ i : Fin N, ∑ a : Fin q, ∑ b : Fin q, (u i a * O i a b * v i b) :=
-          (Fintype.prod_sum (fun i a ↦ ∑ b : Fin q, u i a * O i a b * v i b)).symm
-    _ = ∏ i : Fin N, (u i ⬝ᵥ (O i *ᵥ v i)) := by
-          refine Finset.prod_congr rfl fun i _ ↦ ?_
-          simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
-          ring
-
-private theorem siteBilin_sum {N q : ℕ} {ι' : Type*} [Fintype ι']
-    (u v : Fin N → Fin q → ℂ) (f : ι' → Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ) :
-    siteBilin u v (∑ x, f x) = ∑ x, siteBilin u v (f x) := by
-  simp only [siteBilin, Matrix.sum_apply, Finset.mul_sum, Finset.sum_mul]
-  trans ∑ σ : Fin N → Fin q, ∑ x : ι', ∑ τ : Fin N → Fin q,
-      (∏ i : Fin N, u i (σ i)) * f x σ τ * (∏ i : Fin N, v i (τ i))
-  · refine Finset.sum_congr rfl fun σ _ ↦ Finset.sum_comm
-  · exact Finset.sum_comm
-
-private theorem siteBilin_smul {N q : ℕ} (u v : Fin N → Fin q → ℂ) (c : ℂ)
-    (X : Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ) :
-    siteBilin u v (c • X) = c * siteBilin u v X := by
-  simp only [siteBilin, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun σ _ ↦ Finset.sum_congr rfl fun τ _ ↦ by ring
-
-private theorem cutOperator_bilin_eq_siteBilin {N q : ℕ} (S : Finset (Fin N))
-    (uL vL : (v : S) → Fin q → ℂ) (uR vR : (v : {v : Fin N // v ∉ S}) → Fin q → ℂ)
-    (X : Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ) :
-    (∑ a₁ : S → Fin q, ∑ a₂ : S → Fin q,
-      ∑ b₁ : {v : Fin N // v ∉ S} → Fin q, ∑ b₂ : {v : Fin N // v ∉ S} → Fin q,
-        (∏ v : S, uL v (a₁ v)) * (∏ v : {v : Fin N // v ∉ S}, uR v (b₁ v)) *
-          ManyBody.cutOperator (X := fun _ ↦ Fin q) S X (a₁, b₁) (a₂, b₂) *
-          (∏ v : S, vL v (a₂ v)) * (∏ v : {v : Fin N // v ∉ S}, vR v (b₂ v))) =
-      siteBilin (fun v ↦ if hv : v ∈ S then uL ⟨v, hv⟩ else uR ⟨v, hv⟩)
-        (fun v ↦ if hv : v ∈ S then vL ⟨v, hv⟩ else vR ⟨v, hv⟩) X := by
-  let eS := ManyBody.cutEquiv (fun _ : Fin N ↦ Fin q) S
-  let uFull : Fin N → Fin q → ℂ :=
-    fun v ↦ if hv : v ∈ S then uL ⟨v, hv⟩ else uR ⟨v, hv⟩
-  let vFull : Fin N → Fin q → ℂ :=
-    fun v ↦ if hv : v ∈ S then vL ⟨v, hv⟩ else vR ⟨v, hv⟩
-  change _ = siteBilin uFull vFull X
-  rw [siteBilin, ← eS.symm.sum_comp]
-  simp_rw [← eS.symm.sum_comp, Fintype.sum_prod_type]
-  have hprodU (a : S → Fin q) (b : {v : Fin N // v ∉ S} → Fin q) :
-      ∏ i : Fin N, uFull i (eS.symm (a, b) i) =
-        (∏ v : S, uL v (a v)) * (∏ v : {v : Fin N // v ∉ S}, uR v (b v)) := by
-    rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_coe_sort S, ← Finset.prod_coe_sort Sᶜ]
-    congr 1
-    · refine Finset.prod_congr rfl fun v _ ↦ ?_
-      simp [uFull, eS, ManyBody.cutEquiv, v.property]
-    · refine Fintype.prod_equiv (Equiv.subtypeEquivRight fun v ↦ Finset.mem_compl)
-        _ _ fun v ↦ ?_
-      have hv : v.val ∉ S := Finset.mem_compl.mp v.property
-      simp [uFull, eS, ManyBody.cutEquiv, hv]; rfl
-  have hprodV (a : S → Fin q) (b : {v : Fin N // v ∉ S} → Fin q) :
-      ∏ i : Fin N, vFull i (eS.symm (a, b) i) =
-        (∏ v : S, vL v (a v)) * (∏ v : {v : Fin N // v ∉ S}, vR v (b v)) := by
-    rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_coe_sort S, ← Finset.prod_coe_sort Sᶜ]
-    congr 1
-    · refine Finset.prod_congr rfl fun v _ ↦ ?_
-      simp [vFull, eS, ManyBody.cutEquiv, v.property]
-    · refine Fintype.prod_equiv (Equiv.subtypeEquivRight fun v ↦ Finset.mem_compl)
-        _ _ fun v ↦ ?_
-      have hv : v.val ∉ S := Finset.mem_compl.mp v.property
-      simp [vFull, eS, ManyBody.cutEquiv, hv]; rfl
-  simp_rw [hprodU, hprodV]
-  refine Finset.sum_congr rfl fun a₁ _ ↦ ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun b₁ _ ↦ Finset.sum_congr rfl fun a₂ _ ↦
-    Finset.sum_congr rfl fun b₂ _ ↦ ?_
-  have hcut : ManyBody.cutOperator (X := fun _ ↦ Fin q) S X (a₁, b₁) (a₂, b₂) =
-      X (eS.symm (a₁, b₁)) (eS.symm (a₂, b₂)) := rfl
-  rw [hcut]; ring
-
-/-- If a bipartite matrix `M` has an injective `ι × ι` bilinear pairing matrix against product
-left/right test vectors, then `Fintype.card ι ≤ Matrix.operatorSchmidtRank M`. -/
-theorem card_le_operatorSchmidtRank_of_bilinear_injective
-    {α β ι : Type*} [Fintype α] [Fintype β] [Fintype ι]
-    (M : Matrix (α × β) (α × β) ℂ)
-    (uL vL : ι → α → ℂ) (uR vR : ι → β → ℂ)
+/-- Pairing an operator with product vectors whose left factors depend on the row label and whose
+right factors depend on the column label bounds its operator Schmidt rank from below by the rank
+of the pairing matrix. -/
+private theorem card_le_operatorSchmidtRank_cutOperator_of_pairing {N q : ℕ} {ι : Type*} [Fintype ι]
+    (S : Finset (Fin N)) (X : Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ)
+    (u : ι → Fin N → Fin q → ℂ) (φ : Fin N → Fin q → ℂ)
     (hinj : Function.Injective (Matrix.of fun i j : ι ↦
-      ∑ a₁ : α, ∑ a₂ : α, ∑ b₁ : β, ∑ b₂ : β,
-        uL i a₁ * uR j b₁ * M (a₁, b₁) (a₂, b₂) * vL i a₂ * vR j b₂).mulVec) :
-    Fintype.card ι ≤ Matrix.operatorSchmidtRank M := by
+      productVector (fun v ↦ if v ∈ S then u i v else u j v) ⬝ᵥ
+        (X *ᵥ productVector φ)).mulVec) :
+    Fintype.card ι ≤ Matrix.operatorSchmidtRank
+      (ManyBody.cutOperator (X := fun _ ↦ Fin q) S X) := by
   classical
-  let G : Matrix ι ι ℂ := Matrix.of fun i j ↦
-    ∑ a₁ : α, ∑ a₂ : α, ∑ b₁ : β, ∑ b₂ : β,
-      uL i a₁ * uR j b₁ * M (a₁, b₁) (a₂, b₂) * vL i a₂ * vR j b₂
-  obtain ⟨X, Y, hM⟩ := Matrix.hasOperatorSchmidtDecomposition_operatorSchmidtRank M
-  let R := Matrix.operatorSchmidtRank M
-  let U : Matrix ι (Fin R) ℂ :=
-    fun i r ↦ ∑ a₁ : α, ∑ a₂ : α, uL i a₁ * X r a₁ a₂ * vL i a₂
-  let V : Matrix (Fin R) ι ℂ :=
-    fun r j ↦ ∑ b₁ : β, ∑ b₂ : β, uR j b₁ * Y r b₁ b₂ * vR j b₂
-  have hG : G = U * V := by
+  rw [Matrix.operatorSchmidtRank_eq_rank_realignment]
+  set R : Matrix ((S → Fin q) × (S → Fin q))
+      (({v // v ∉ S} → Fin q) × ({v // v ∉ S} → Fin q)) ℂ := fun ij kl ↦
+    ManyBody.cutOperator (X := fun _ ↦ Fin q) S X (ij.1, kl.1) (ij.2, kl.2)
+  let U : Matrix ι ((S → Fin q) × (S → Fin q)) ℂ := fun i a ↦
+    productVector (fun v : S ↦ u i v) a.1 * productVector (fun v : S ↦ φ v) a.2
+  let W : Matrix (({v // v ∉ S} → Fin q) × ({v // v ∉ S} → Fin q)) ι ℂ := fun b j ↦
+    productVector (fun v : {v // v ∉ S} ↦ u j v) b.1 *
+      productVector (fun v : {v // v ∉ S} ↦ φ v) b.2
+  have hfac : (Matrix.of fun i j : ι ↦
+      productVector (fun v ↦ if v ∈ S then u i v else u j v) ⬝ᵥ
+        (X *ᵥ productVector φ)) = U * R * W := by
     ext i j
-    symm
-    simp only [G, U, V, Matrix.of_apply, hM, Matrix.sum_apply, Matrix.kroneckerMap_apply]
-    calc
-      (U * V) i j = ∑ r : Fin R, (∑ a₁, ∑ a₂, uL i a₁ * X r a₁ a₂ * vL i a₂) *
-          (∑ b₁, ∑ b₂, uR j b₁ * Y r b₁ b₂ * vR j b₂) := rfl
-      _ = ∑ r : Fin R, ∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂,
-            uL i a₁ * uR j b₁ * (X r a₁ a₂ * Y r b₁ b₂) * vL i a₂ * vR j b₂ := by
-          refine Finset.sum_congr rfl fun r _ ↦ ?_
-          simp_rw [Finset.sum_mul, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun a₁ _ ↦ Finset.sum_congr rfl fun a₂ _ ↦
-            Finset.sum_congr rfl fun b₁ _ ↦ Finset.sum_congr rfl fun b₂ _ ↦ by ring
-      _ = ∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂, ∑ r : Fin R,
-            uL i a₁ * uR j b₁ * (X r a₁ a₂ * Y r b₁ b₂) * vL i a₂ * vR j b₂ := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun a₁ _ ↦ ?_
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun a₂ _ ↦ ?_
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun b₁ _ ↦ Finset.sum_comm
-      _ = ∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂,
-            uL i a₁ * uR j b₁ * (∑ r : Fin R, X r a₁ a₂ * Y r b₁ b₂) *
-              vL i a₂ * vR j b₂ := by
-          refine Finset.sum_congr rfl fun a₁ _ ↦ Finset.sum_congr rfl fun a₂ _ ↦
-            Finset.sum_congr rfl fun b₁ _ ↦ Finset.sum_congr rfl fun b₂ _ ↦ ?_
-          rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
-  have hrankG : G.rank = Fintype.card ι := by
-    rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_of_inj hinj, Module.finrank_pi]
+    let e := ManyBody.cutEquiv (fun _ : Fin N ↦ Fin q) S
+    have hu (a : S → Fin q) (b : {v // v ∉ S} → Fin q) :
+        productVector (fun v ↦ if v ∈ S then u i v else u j v) (e.symm (a, b)) =
+          productVector (fun v : S ↦ u i v) a *
+            productVector (fun v : {v // v ∉ S} ↦ u j v) b := by
+      rw [productVector_cutEquiv_symm]
+      congr 2 <;> funext v
+      · rw [ite_eq_left v.property]
+      · rw [ite_eq_right v.property]
+    simp only [Matrix.of_apply, dotProduct, Matrix.mulVec, Matrix.mul_apply, Finset.sum_mul,
+      Finset.mul_sum]
+    rw [← e.symm.sum_comp]
+    simp_rw [← e.symm.sum_comp (fun τ ↦ _ * (X _ τ * _))]
+    simp only [Fintype.sum_prod_type, hu, e, productVector_cutEquiv_symm]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ ↦ ?_
+    simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (S → Fin q)))
+      (t := (Finset.univ : Finset ({v // v ∉ S} → Fin q)))]
+    refine Finset.sum_congr rfl fun b' _ ↦ Finset.sum_congr rfl fun a _ ↦
+      Finset.sum_congr rfl fun a' _ ↦ ?_
+    simp only [U, W, R, ManyBody.cutOperator, Matrix.reindex_apply, Matrix.submatrix_apply]
+    ring
   calc
-    Fintype.card ι = G.rank := hrankG.symm
-    _ = (U * V).rank := by rw [hG]
-    _ ≤ V.rank := Matrix.rank_mul_le_right U V
-    _ ≤ Fintype.card (Fin R) := Matrix.rank_le_card_height V
-    _ = Matrix.operatorSchmidtRank M := Fintype.card_fin R
+    Fintype.card ι = (U * R * W).rank := by
+      rw [← hfac, ← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_of_inj hinj,
+        Module.finrank_pi]
+    _ ≤ (U * R).rank := Matrix.rank_mul_le_left _ _
+    _ ≤ R.rank := Matrix.rank_mul_le_right _ _
 
-/-! ## Test-vector basis for the core Ping-Pong chain -/
+/-! ## Action of the core Hamiltonian on product vectors -/
 
-private abbrev PingPongIdx (B j s : ℕ) :=
-  (Fin j → Fin B) × {A : Finset (Fin (j + 1)) // A.card = 2 * s}
+/-- The basis vector `|p⟩` at an end site. -/
+private def pinKet {q : ℕ} (hq : 2 ≤ q) (p : Fin 2) : Fin q → ℂ :=
+  Pi.single ⟨p.val, by omega⟩ 1
 
-private def targetBulkWord {B j s : ℕ} (w : Fin j → Fin B) : BoundedWord B (j + 4 * s) :=
+/-- The vector `A_{w₁} ⋯ A_{w_r} (|0⟩ + |1⟩)` of a word `w`. -/
+private def wordKet {q K : ℕ} (hq : 2 ≤ q) (w : List (Fin K)) : Fin q → ℂ :=
+  wordProdMat hq (w.map Fin.val) *ᵥ coneInitVec hq
+
+/-- The product vector recording the end states `p`, `p'` and the word `l`: its letters
+`(α, b, β)` are written into the left clock, the bulk and the right clock. -/
+private def coreKet {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) (p : Fin 2)
+    (l : List (Fin 2 × Fin B × Fin 2)) (p' : Fin 2) (v : Fin (pingPongCoreLen B k)) :
+    Fin q → ℂ :=
+  if v.val = 0 then pinKet hq p
+  else if v.val < 1 + wordSiteCount 2 k then wordKet hq (l.map (·.1))
+  else if v.val < 1 + wordSiteCount 2 k + 2 * wordSiteCount B k then wordKet hq (l.map (·.2.1))
+  else if v.val < 1 + 2 * wordSiteCount 2 k + 2 * wordSiteCount B k then
+    wordKet hq (l.map (·.2.2))
+  else pinKet hq p'
+
+private theorem segment_last {B k : ℕ} {α : Type*} (a b c d e : α) (v : Fin (pingPongCoreLen B k))
+    (hv : v.val = pingPongCoreLen B k - 1) :
+    (if v.val = 0 then a else if v.val < 1 + wordSiteCount 2 k then b
+      else if v.val < 1 + wordSiteCount 2 k + 2 * wordSiteCount B k then c
+      else if v.val < 1 + 2 * wordSiteCount 2 k + 2 * wordSiteCount B k then d else e) = e := by
+  simp only [pingPongCoreLen] at hv
+  split_ifs <;> first | rfl | omega
+
+private theorem pinProj_mulVec {q : ℕ} (hq : 2 ≤ q) (a p : Fin 2) :
+    pinProj hq a *ᵥ pinKet hq p = if a = p then pinKet hq p else 0 := by
+  rw [pinKet, Matrix.mulVec_single_one]
+  ext i
+  by_cases hap : a = p
+  · subst hap; simp [pinProj, Matrix.single_apply, Pi.single_apply, eq_comm]
+  · simp [pinProj, Fin.val_inj, hap]
+
+private theorem pinWindowOp_mulVec {q : ℕ} (hq : 2 ≤ q) (p : Fin 2) :
+    pinWindowOp hq *ᵥ pinKet hq p = (1 / 2 : ℂ) • (pinKet hq 0 + pinKet hq 1) := by
+  rw [pinKet, Matrix.mulVec_single_one]
+  ext i
+  have hp := p.isLt
+  by_cases h0 : i.val = 0
+  · simp [pinWindowOp, padMat2, pinKet, Pi.single_apply, Fin.ext_iff, h0]
+    fin_cases p <;> simp
+  · by_cases h1 : i.val = 1
+    · simp [pinWindowOp, padMat2, pinKet, Pi.single_apply, Fin.ext_iff, h1]
+      fin_cases p <;> simp
+    · simp [pinWindowOp, padMat2, pinKet, Fin.ext_iff, h0, h1]
+      omega
+
+private theorem coneMat_mulVec_wordKet {q K : ℕ} (hq : 2 ≤ q) (b : Fin K) (w : List (Fin K)) :
+    coneMat hq b.val *ᵥ wordKet hq w = wordKet hq (b :: w) := by
+  simp [wordKet, wordProdMat, Matrix.mulVec_mulVec]
+
+private theorem singleSiteProductOp_mulVec {N q : ℕ} (O : Fin N → Matrix (Fin q) (Fin q) ℂ)
+    (φ : Fin N → Fin q → ℂ) :
+    singleSiteProductOp O *ᵥ productVector φ = productVector fun v ↦ O v *ᵥ φ v :=
+  piKronecker_mulVec_productVector _ _
+
+private theorem productVector_eq_zero {N q : ℕ} {φ : Fin N → Fin q → ℂ} (v : Fin N)
+    (h : φ v = 0) : productVector φ = 0 :=
+  funext fun _ ↦ Finset.prod_eq_zero (Finset.mem_univ v) (congrFun h _)
+
+private theorem productVector_eq_half_add {N q : ℕ} {φ φ₀ φ₁ : Fin N → Fin q → ℂ} (i : Fin N)
+    (hi : φ i = (1 / 2 : ℂ) • (φ₀ i + φ₁ i)) (h₀ : ∀ v ≠ i, φ v = φ₀ v)
+    (h₁ : ∀ v ≠ i, φ v = φ₁ v) :
+    productVector φ = (1 / 2 : ℂ) • (productVector φ₀ + productVector φ₁) := by
+  funext σ
+  simp only [productVector, Pi.smul_apply, Pi.add_apply]
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
+    ← Finset.mul_prod_erase _ (fun v ↦ φ₀ v (σ v)) (Finset.mem_univ i),
+    ← Finset.mul_prod_erase _ (fun v ↦ φ₁ v (σ v)) (Finset.mem_univ i),
+    ← Finset.prod_congr rfl fun v hv ↦ congrFun (h₀ v (Finset.ne_of_mem_erase hv)) (σ v),
+    ← Finset.prod_congr rfl fun v hv ↦ congrFun (h₁ v (Finset.ne_of_mem_erase hv)) (σ v), hi]
+  simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+  ring
+
+/-- The operator `H_M` writes one more letter, whose clock labels are the end states. -/
+private theorem pingPongCoreMPO_mulVec {q B k : ℕ} (hq : 2 ≤ q) (p : Fin 2)
+    (l : List (Fin 2 × Fin B × Fin 2)) (p' : Fin 2) :
+    pingPongCoreMPO hq B k *ᵥ productVector (coreKet hq B k p l p') =
+      ∑ b, productVector (coreKet hq B k p ((p, b, p') :: l) p') := by
+  have hlen : 0 < pingPongCoreLen B k := by simp [pingPongCoreLen]
+  simp only [pingPongCoreMPO, Matrix.sum_mulVec, singleSiteProductOp_mulVec]
+  rw [Finset.sum_eq_single p]
+  · refine Finset.sum_congr rfl fun b _ ↦ ?_
+    rw [Finset.sum_eq_single p']
+    · congr 1
+      funext v
+      simp only [pingPongCoreFactor, coreKet, List.map_cons]
+      split_ifs <;> simp [pinProj_mulVec, coneMat_mulVec_wordKet]
+    · intro β _ hβ
+      refine productVector_eq_zero ⟨pingPongCoreLen B k - 1, by omega⟩ ?_
+      rw [show pingPongCoreFactor hq B k p b β _ = pinProj hq β from
+          segment_last _ _ _ _ _ _ rfl,
+        show coreKet hq B k p l p' _ = pinKet hq p' from segment_last _ _ _ _ _ _ rfl,
+        pinProj_mulVec, ite_eq_right hβ]
+    · simp
+  · intro α _ hα
+    refine Finset.sum_eq_zero fun b _ ↦ Finset.sum_eq_zero fun β _ ↦
+      productVector_eq_zero ⟨0, hlen⟩ ?_
+    simp [pingPongCoreFactor, coreKet, pinProj_mulVec, hα]
+  · simp
+
+/-- The core Hamiltonian writes a letter or resets one of the end states. -/
+private theorem pingPongCoreHam_mulVec {q B k : ℕ} (hq : 2 ≤ q) (p : Fin 2)
+    (l : List (Fin 2 × Fin B × Fin 2)) (p' : Fin 2) :
+    pingPongCoreHam hq B k *ᵥ productVector (coreKet hq B k p l p') =
+      ∑ b, productVector (coreKet hq B k p ((p, b, p') :: l) p') +
+        (1 / 2 : ℂ) • (productVector (coreKet hq B k 0 l p') +
+          productVector (coreKet hq B k 1 l p')) +
+        (1 / 2 : ℂ) • (productVector (coreKet hq B k p l 0) +
+          productVector (coreKet hq B k p l 1)) := by
+  have hlen : 0 < pingPongCoreLen B k := by simp [pingPongCoreLen]
+  rw [pingPongCoreHam, Matrix.add_mulVec, Matrix.add_mulVec, pingPongCoreMPO_mulVec,
+    pingPongLeftPin, pingPongRightPin, singleSiteProductOp_mulVec, singleSiteProductOp_mulVec]
+  congr 1
+  · congr 1
+    refine productVector_eq_half_add ⟨0, hlen⟩ (by simp [coreKet, pinWindowOp_mulVec])
+      (fun v hv ↦ ?_) (fun v hv ↦ ?_) <;>
+    · have hv0 : v.val ≠ 0 := fun h ↦ hv (Fin.ext h)
+      simp [coreKet, hv0]
+  · have hlast (r : Fin 2) :
+        coreKet hq B k p l r ⟨pingPongCoreLen B k - 1, by omega⟩ = pinKet hq r :=
+      segment_last _ _ _ _ _ _ rfl
+    refine productVector_eq_half_add ⟨pingPongCoreLen B k - 1, by omega⟩
+      (by simp [hlast, pinWindowOp_mulVec]) (fun v hv ↦ ?_) (fun v hv ↦ ?_) <;>
+    · have hv0 : v.val ≠ pingPongCoreLen B k - 1 := fun h ↦ hv (Fin.ext h)
+      have hv1 : v.val < 1 + 2 * wordSiteCount 2 k + 2 * wordSiteCount B k := by
+        have := v.isLt
+        simp only [pingPongCoreLen] at this hv0
+        omega
+      simp [coreKet, hv0, hv1]
+
+/-! ## The transfer recursion -/
+
+private def mismatch (a b : Fin 2) : ℕ := if a = b then 0 else 1
+
+private def stepWeight (a b a' b' : Fin 2) : ℂ := if a = b ∧ a' = b' then 1 else 1 / 2
+
+/-- Let `F d p l p'` be the pairing of a test functional with the `d`-th power of the core
+Hamiltonian applied to the state `(p, l, p')`, where the functional detects only the state
+`(0, T 0, 0)`. To reach it from `(p, T r, p')` one has to write `r` letters, and to reset an end
+state at each change of its label. With fewer steps the pairing vanishes. With exactly as many
+steps as needed it is a product of one factor for each letter, `1 / 2` if some label changes. -/
+private theorem transfer_eq {B j K : ℕ}
+    {F : ℕ → Fin 2 → List (Fin 2 × Fin B × Fin 2) → Fin 2 → ℂ} {c : ℂ} {C C' : ℕ → Fin 2}
+    {T : ℕ → List (Fin 2 × Fin B × Fin 2)}
+    (hstep : ∀ d p l p', F (d + 1) p l p' = ∑ b, F d p ((p, b, p') :: l) p' +
+      1 / 2 * (F d 0 l p' + F d 1 l p') + 1 / 2 * (F d p l 0 + F d p l 1))
+    (hbase : ∀ p l p', l.length ≤ K → F 0 p l p' = if p = 0 ∧ p' = 0 ∧ l = T 0 then c else 0)
+    (hC : C 0 = 0) (hC' : C' 0 = 0) (hTj : T j = [])
+    (hT : ∀ r < j, ∃ b, T r = (C (r + 1), b, C' (r + 1)) :: T (r + 1)) (d : ℕ) (hd : d ≤ K)
+    (hdj : d ≤ mismatch (C j) 0 + mismatch (C' j) 0 +
+      (j + ∑ u ∈ Finset.range j, (mismatch (C u) (C (u + 1)) + mismatch (C' u) (C' (u + 1))))) :
+    F d 0 [] 0 = if d = mismatch (C j) 0 + mismatch (C' j) 0 +
+        (j + ∑ u ∈ Finset.range j,
+          (mismatch (C u) (C (u + 1)) + mismatch (C' u) (C' (u + 1)))) then
+      c * stepWeight (C j) 0 (C' j) 0 *
+        ∏ u ∈ Finset.range j, stepWeight (C u) (C (u + 1)) (C' u) (C' (u + 1)) else 0 := by
+  have hlen (r : ℕ) (hr : r ≤ j) : (T r).length = j - r := by
+    induction hr using Nat.decreasingInduction with
+    | self => simp [hTj]
+    | of_succ r hr ih =>
+      obtain ⟨b, hb⟩ := hT r hr
+      rw [hb, List.length_cons, ih]
+      omega
+  -- A word that is not one of the `T r` cannot be completed to `T 0`.
+  have hoff (d : ℕ) : ∀ p l p', l.length + d ≤ K → (∀ r ≤ j, l ≠ T r) → F d p l p' = 0 := by
+    induction d with
+    | zero =>
+      intro p l p' hl h
+      rw [hbase p l p' hl, ite_eq_right fun h' ↦ h 0 (Nat.zero_le _) h'.2.2]
+    | succ d ih =>
+      intro p l p' hl h
+      rw [hstep, ih _ _ _ (by omega) h, ih _ _ _ (by omega) h, ih _ _ _ (by omega) h,
+        ih _ _ _ (by omega) h, Finset.sum_eq_zero fun b _ ↦ ih _ _ _ ?_ fun r hr hr' ↦ ?_]
+      · simp
+      · rw [List.length_cons]; omega
+      · rcases hr.lt_or_eq with hr | rfl
+        · obtain ⟨b', hb'⟩ := hT r hr
+          exact h (r + 1) hr (List.cons.inj (hr'.trans hb')).2
+        · simp [hTj] at hr'
+  have htwo (f : Fin 2 → ℂ) (a : Fin 2) : f 0 + f 1 = f a + f (a + 1) := by
+    fin_cases a
+    · rfl
+    · exact add_comm _ _
+  have hself (a : Fin 2) : mismatch a a = 0 := by simp [mismatch]
+  have hflip (a : Fin 2) : mismatch a (a + 1) = 1 := by fin_cases a <;> decide
+  have hne (a : Fin 2) : (a = a + 1) = False := by fin_cases a <;> decide
+  have hw₀ (a b : Fin 2) : stepWeight a a b b = 1 := by simp [stepWeight]
+  have hw₁ (a b b' : Fin 2) : stepWeight a (a + 1) b b' = 1 / 2 := by simp [stepWeight]
+  have hw₁' (a a' b : Fin 2) : stepWeight a a' b (b + 1) = 1 / 2 := by simp [stepWeight]
+  have key (d : ℕ) : ∀ r p p', r ≤ j → j - r + d ≤ K →
+      d ≤ mismatch (C r) p + mismatch (C' r) p' + (r + ∑ u ∈ Finset.range r,
+        (mismatch (C u) (C (u + 1)) + mismatch (C' u) (C' (u + 1)))) →
+      F d p (T r) p' = if d = mismatch (C r) p + mismatch (C' r) p' + (r + ∑ u ∈ Finset.range r,
+          (mismatch (C u) (C (u + 1)) + mismatch (C' u) (C' (u + 1)))) then
+        c * stepWeight (C r) p (C' r) p' *
+          ∏ u ∈ Finset.range r, stepWeight (C u) (C (u + 1)) (C' u) (C' (u + 1)) else 0 := by
+    induction d with
+    | zero =>
+      intro r p p' hr hK _
+      rw [hbase _ _ _ (by rw [hlen r hr]; omega)]
+      by_cases hr0 : r = 0
+      · subst hr0
+        by_cases hp : p = 0 <;> by_cases hp' : p' = 0 <;>
+          simp [hC, hC', hp, hp', mismatch, stepWeight, eq_comm]
+      · have hne : T r ≠ T 0 := fun h ↦ by
+          have := congrArg List.length h
+          rw [hlen r hr, hlen 0 (Nat.zero_le _)] at this
+          omega
+        rw [ite_eq_right fun h ↦ hne h.2.2, ite_eq_right (by omega)]
+    | succ d ih =>
+      intro r p p' hr hK hle
+      set base := r + ∑ u ∈ Finset.range r,
+        (mismatch (C u) (C (u + 1)) + mismatch (C' u) (C' (u + 1)))
+      set W := ∏ u ∈ Finset.range r, stepWeight (C u) (C (u + 1)) (C' u) (C' (u + 1))
+      -- Writing a letter helps only if both end states carry the labels of the next letter.
+      have hwrite : ∑ b, F d p ((p, b, p') :: T r) p' =
+          if C r = p ∧ C' r = p' ∧ d + 1 = base then c * W else 0 := by
+        by_cases h : r ≠ 0 ∧ C r = p ∧ C' r = p'
+        · obtain ⟨hr0, rfl, rfl⟩ := h
+          obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr0
+          obtain ⟨b, hb⟩ := hT r (by omega)
+          simp only [hself, zero_add] at hle
+          have hb' : base = mismatch (C r) (C (r + 1)) + mismatch (C' r) (C' (r + 1)) +
+              (r + ∑ u ∈ Finset.range r,
+                (mismatch (C u) (C (u + 1)) + mismatch (C' u) (C' (u + 1)))) + 1 := by
+            simp only [base, Finset.sum_range_succ, Nat.succ_eq_add_one]
+            omega
+          rw [Finset.sum_eq_single b, Nat.succ_eq_add_one, ← hb,
+            ih r _ _ (by omega) (by omega) (by omega)]
+          · simp only [true_and, hb', add_left_inj]
+            split_ifs
+            · simp only [W, Finset.prod_range_succ]; ring
+            · rfl
+          · intro b' _ hne
+            refine hoff d _ _ _ (by rw [List.length_cons, hlen _ hr]; omega) fun s hs h ↦ ?_
+            have hl := congrArg List.length h
+            rw [List.length_cons, hlen _ hr, hlen _ hs] at hl
+            obtain rfl : s = r := by omega
+            rw [hb] at h
+            simp only [List.cons.injEq, Prod.mk.injEq] at h
+            exact hne h.1.2.1
+          · simp
+        · rw [ite_eq_right]
+          · refine Finset.sum_eq_zero fun b _ ↦
+              hoff d _ _ _ (by rw [List.length_cons, hlen r hr]; omega) fun s hs hs' ↦ h ?_
+            have hl := congrArg List.length hs'
+            rw [List.length_cons, hlen _ hr, hlen _ hs] at hl
+            obtain rfl : r = s + 1 := by omega
+            obtain ⟨b', hb'⟩ := hT s (by omega)
+            rw [hb'] at hs'
+            simp only [List.cons.injEq, Prod.mk.injEq] at hs'
+            exact ⟨by omega, hs'.1.1.symm, hs'.1.2.2.symm⟩
+          · rintro ⟨h1, h2, h3⟩
+            refine h ⟨?_, h1, h2⟩
+            rintro rfl
+            simp [base] at h3
+      have hreset (x x' : Fin 2) (hx : d ≤ mismatch (C r) x + mismatch (C' r) x' + base) :
+          F d x (T r) x' = if d = mismatch (C r) x + mismatch (C' r) x' + base then
+            c * stepWeight (C r) x (C' r) x' * W else 0 :=
+        ih r x x' hr (by omega) hx
+      have hcases : ∀ a x : Fin 2, x = a ∨ x = a + 1 := by decide
+      rw [hstep, hwrite, htwo (fun x ↦ F d x (T r) p') (C r), htwo (fun x ↦ F d p (T r) x) (C' r)]
+      obtain rfl | rfl := hcases (C r) p <;> obtain rfl | rfl := hcases (C' r) p' <;>
+      · simp only [hself, hflip] at hle ⊢
+        repeat rw [hreset _ _ (by simp only [hself, hflip]; omega)]
+        simp only [hself, hflip, hw₀, hw₁, hw₁', hne, true_and, false_and, and_false]
+        split_ifs <;> first | (exfalso; omega) | ring
+  simpa only [hTj] using key d j 0 0 le_rfl (by omega) hdj
+
+/-! ## Test functionals -/
+
+/-- The word `w` as a bounded word. -/
+private abbrev toBoundedWord {K j k : ℕ} (hj : j ≤ k) (w : Fin j → Fin K) : BoundedWord K k :=
   ⟨⟨j, by omega⟩, w⟩
 
-private def targetClockWord {j s : ℕ}
-    (A : {A : Finset (Fin (j + 1)) // A.card = 2 * s}) : BoundedWord 2 (j + 4 * s) :=
-  ⟨⟨j, by omega⟩, parityWord A.val⟩
+private theorem wordIsolatorBra_dotProduct_ne_zero_iff {q K j k : ℕ} (hq : 2 ≤ q) (hj : j ≤ k)
+    (w : Fin j → Fin K) (l : List (Fin K)) (hl : l.length ≤ k) :
+    (∀ site, wordIsolatorBra hq K k (toBoundedWord hj w) site ⬝ᵥ wordKet hq l ≠ 0) ↔
+      l = List.ofFn w := by
+  have hket (x : BoundedWord K k) : wordKet hq (List.ofFn x.2) =
+      wordProdMat hq (boundedWordList x) *ᵥ coneInitVec hq := by
+    rw [wordKet, List.map_ofFn]; rfl
+  constructor
+  · intro h
+    by_contra hne
+    have hx := hket (toBoundedWord hl l.get)
+    rw [show List.ofFn (toBoundedWord hl l.get).2 = l from List.ofFn_get l] at hx
+    refine Finset.prod_ne_zero_iff.mpr (fun site _ ↦ hx ▸ h site)
+      (wordIsolator_prod_eq_zero_of_ne hq fun h' ↦ hne ?_)
+    have := congrArg (fun x : BoundedWord K k ↦ List.ofFn x.2) h'
+    simpa using this
+  · rintro rfl site
+    rw [hket (toBoundedWord hj w)]
+    exact Finset.prod_ne_zero_iff.mp (wordIsolator_prod_ne_zero_self hq (toBoundedWord hj w))
+      site (Finset.mem_univ _)
 
-private def isoBulkScalar {q B j s : ℕ} (hq : 2 ≤ q) (w : Fin j → Fin B) : ℂ :=
-  ∏ site : Fin (wordSiteCount B (j + 4 * s)),
-    (wordIsolatorBra hq B (j + 4 * s) (targetBulkWord (s := s) w) site ⬝ᵥ
-      (wordProdMat hq (boundedWordList (targetBulkWord (s := s) w)) *ᵥ coneInitVec hq))
+/-- The product functional that reads the clock word `α` in both clocks, the bulk word `w` in both
+halves of the bulk, and the state `|0⟩` at both ends. -/
+private def coreBra {q B j k : ℕ} (hq : 2 ≤ q) (hj : j ≤ k) (α : Fin j → Fin 2)
+    (w : Fin j → Fin B) (v : Fin (pingPongCoreLen B k)) : Fin q → ℂ :=
+  if h0 : v.val = 0 then pinKet hq 0
+  else if h1 : v.val < 1 + wordSiteCount 2 k then
+    wordIsolatorBra hq 2 k (toBoundedWord hj α) ⟨v.val - 1, by omega⟩
+  else if h2 : v.val < 1 + wordSiteCount 2 k + wordSiteCount B k then
+    wordIsolatorBra hq B k (toBoundedWord hj w) ⟨v.val - (1 + wordSiteCount 2 k), by omega⟩
+  else if h3 : v.val < 1 + wordSiteCount 2 k + 2 * wordSiteCount B k then
+    wordIsolatorBra hq B k (toBoundedWord hj w)
+      ⟨v.val - (1 + wordSiteCount 2 k + wordSiteCount B k), by omega⟩
+  else if h4 : v.val < 1 + 2 * wordSiteCount 2 k + 2 * wordSiteCount B k then
+    wordIsolatorBra hq 2 k (toBoundedWord hj α)
+      ⟨v.val - (1 + wordSiteCount 2 k + 2 * wordSiteCount B k), by omega⟩
+  else pinKet hq 0
 
-private def isoClockScalar {q j s : ℕ} (hq : 2 ≤ q)
-    (A : {A : Finset (Fin (j + 1)) // A.card = 2 * s}) : ℂ :=
-  ∏ site : Fin (wordSiteCount 2 (j + 4 * s)),
-    (wordIsolatorBra hq 2 (j + 4 * s) (targetClockWord A) site ⬝ᵥ
-      (wordProdMat hq (boundedWordList (targetClockWord A)) *ᵥ coneInitVec hq))
+/-- The sites to the left of the midpoint cut. -/
+private abbrev leftHalf (B k : ℕ) : Finset (Fin (pingPongCoreLen B k)) :=
+  interval (pingPongCoreLen B k) 0 (pingPongMidCut B k)
 
-private def e0Vec (q : ℕ) : Fin q → ℂ := fun a ↦ if a.val = 0 then 1 else 0
+private abbrev coreWord {B j : ℕ} (α : Fin j → Fin 2) (w : Fin j → Fin B) (α' : Fin j → Fin 2) :
+    List (Fin 2 × Fin B × Fin 2) :=
+  List.ofFn fun t ↦ (α t, w t, α' t)
 
-private def ppFullBra {q B j s : ℕ} (hq : 2 ≤ q) (idxL idxR : PingPongIdx B j s)
-    (v : Fin (pingPongCoreLen B (j + 4 * s))) : Fin q → ℂ :=
-  let k := j + 4 * s
-  let NL := wordSiteCount 2 k
-  let NM := wordSiteCount B k
-  if hv0 : v.val = 0 then e0Vec q
-  else if hv1 : v.val < 1 + NL then
-    wordIsolatorBra hq 2 k (targetClockWord idxL.2) ⟨v.val - 1, by omega⟩
-  else if hv2 : v.val < 1 + NL + NM then
-    wordIsolatorBra hq B k (targetBulkWord (s := s) idxL.1) ⟨v.val - (1 + NL), by omega⟩
-  else if hv3 : v.val < 1 + NL + 2 * NM then
-    wordIsolatorBra hq B k (targetBulkWord (s := s) idxR.1) ⟨v.val - (1 + NL + NM), by omega⟩
-  else if hv4 : v.val < 1 + 2 * NL + 2 * NM then
-    wordIsolatorBra hq 2 k (targetClockWord idxR.2) ⟨v.val - (1 + NL + 2 * NM), by omega⟩
-  else e0Vec q
+private theorem pinKet_dotProduct {q : ℕ} (hq : 2 ≤ q) (p : Fin 2) :
+    pinKet hq 0 ⬝ᵥ pinKet hq p = if p = 0 then 1 else 0 := by
+  rw [pinKet, single_one_dotProduct, pinKet, Pi.single_apply]
+  exact if_congr (by rw [Fin.ext_iff, Fin.ext_iff, eq_comm]) rfl rfl
 
-private def ppFullKet {q B j s : ℕ} (hq : 2 ≤ q)
-    (v : Fin (pingPongCoreLen B (j + 4 * s))) : Fin q → ℂ :=
-  let k := j + 4 * s
-  let NL := wordSiteCount 2 k
-  let NM := wordSiteCount B k
-  if v.val = 0 ∨ 1 + 2 * NL + 2 * NM ≤ v.val then e0Vec q else coneInitVec hq
+/-- The left functional of `(α, w)` and the right functional of `(α', w')` together detect only
+the word with clock labels `α`, `α'` and bulk word `w = w'`, and only the end states `0`. -/
+private theorem coreBra_dotProduct_ne_zero_iff {q B j k : ℕ} (hq : 2 ≤ q) (hj : j ≤ k)
+    (α α' : Fin j → Fin 2) (w w' : Fin j → Fin B) (p : Fin 2)
+    (l : List (Fin 2 × Fin B × Fin 2)) (p' : Fin 2) (hl : l.length ≤ k) :
+    (∀ v, (if v ∈ leftHalf B k then coreBra hq hj α w v else coreBra hq hj α' w' v) ⬝ᵥ
+        coreKet hq B k p l p' v ≠ 0) ↔
+      w = w' ∧ p = 0 ∧ p' = 0 ∧ l = coreWord α w α' := by
+  have hNL := wordSiteCount_pos 2 k
+  have hiso {K : ℕ} (x : Fin j → Fin K) (f : Fin 2 × Fin B × Fin 2 → Fin K) :=
+    wordIsolatorBra_dotProduct_ne_zero_iff hq hj x (l.map f) (by simpa using hl)
+  constructor
+  · intro h
+    have h₁ := (hiso α (·.1)).mp fun s ↦ by
+      have := h ⟨1 + s.val, by simp only [pingPongCoreLen]; omega⟩
+      simp only [coreBra, coreKet, mem_interval, pingPongMidCut] at this
+      split_ifs at this <;> first | (exfalso; omega) | simpa using this
+    have h₂ := (hiso w (·.2.1)).mp fun s ↦ by
+      have := h ⟨1 + wordSiteCount 2 k + s.val, by simp only [pingPongCoreLen]; omega⟩
+      simp only [coreBra, coreKet, mem_interval, pingPongMidCut] at this
+      split_ifs at this <;> first | (exfalso; omega) | simpa using this
+    have h₃ := (hiso w' (·.2.1)).mp fun s ↦ by
+      have := h ⟨1 + wordSiteCount 2 k + wordSiteCount B k + s.val, by
+        simp only [pingPongCoreLen]; omega⟩
+      simp only [coreBra, coreKet, mem_interval, pingPongMidCut] at this
+      split_ifs at this <;> first | (exfalso; omega) | simpa using this
+    have h₄ := (hiso α' (·.2.2)).mp fun s ↦ by
+      have := h ⟨1 + wordSiteCount 2 k + 2 * wordSiteCount B k + s.val, by
+        simp only [pingPongCoreLen]; omega⟩
+      simp only [coreBra, coreKet, mem_interval, pingPongMidCut] at this
+      split_ifs at this <;> first | (exfalso; omega) | simpa using this
+    have h₀ : p = 0 := by
+      have := h ⟨0, by simp only [pingPongCoreLen]; omega⟩
+      simpa [coreBra, coreKet, pinKet_dotProduct] using this
+    have h₅ : p' = 0 := by
+      have hlast (α : Fin j → Fin 2) (w : Fin j → Fin B) :
+          coreBra hq hj α w ⟨pingPongCoreLen B k - 1, by simp only [pingPongCoreLen]; omega⟩ =
+            pinKet hq 0 := by
+        simp only [coreBra]
+        split_ifs with h0 h1 h2 h3 h4 <;> first
+          | rfl
+          | (exfalso; simp only [pingPongCoreLen] at *; omega)
+      have := h ⟨pingPongCoreLen B k - 1, by simp only [pingPongCoreLen]; omega⟩
+      rw [hlast, hlast, ite_self, show coreKet hq B k p l p' _ = pinKet hq p' from
+        segment_last _ _ _ _ _ _ rfl, pinKet_dotProduct] at this
+      simpa using this
+    refine ⟨List.ofFn_injective (h₂.symm.trans h₃), h₀, h₅, List.ext_getElem ?_ fun t ht _ ↦ ?_⟩
+    · simpa using congrArg List.length h₁
+    · have e₁ := List.getElem_of_eq h₁ (i := t) (by simpa using ht)
+      have e₂ := List.getElem_of_eq h₂ (i := t) (by simpa using ht)
+      have e₄ := List.getElem_of_eq h₄ (i := t) (by simpa using ht)
+      simp only [List.getElem_map, List.getElem_ofFn] at e₁ e₂ e₄ ⊢
+      exact Prod.ext e₁ (Prod.ext e₂ e₄)
+  · rintro ⟨rfl, rfl, rfl, rfl⟩ v
+    have h₁ := (hiso α (·.1)).mpr (by simp [List.map_ofFn, Function.comp_def])
+    have h₂ := (hiso w (·.2.1)).mpr (by simp [List.map_ofFn, Function.comp_def])
+    have h₄ := (hiso α' (·.2.2)).mpr (by simp [List.map_ofFn, Function.comp_def])
+    have hpin : pinKet hq 0 ⬝ᵥ pinKet hq 0 ≠ 0 := by simp [pinKet_dotProduct]
+    have hv := v.isLt
+    simp only [pingPongCoreLen] at hv
+    simp only [coreBra, coreKet, mem_interval, pingPongMidCut]
+    split_ifs <;> first
+      | (exfalso; omega)
+      | with_reducible first | exact hpin | exact h₁ _ | exact h₂ _ | exact h₄ _
 
-private theorem ppFullBra_cut_eq {q B j s : ℕ} (hq : 2 ≤ q)
-    (idxL idxR : PingPongIdx B j s) (v : Fin (pingPongCoreLen B (j + 4 * s))) :
-    (if v ∈ interval (pingPongCoreLen B (j + 4 * s)) 0 (pingPongMidCut B (j + 4 * s)) then
-      ppFullBra hq idxL idxL v
-    else ppFullBra hq idxR idxR v) = ppFullBra hq idxL idxR v := by
-  by_cases hv : v ∈ interval (pingPongCoreLen B (j + 4 * s)) 0 (pingPongMidCut B (j + 4 * s))
-  · rw [ite_eq_left hv]
-    have hlt := (mem_interval.mp hv).2
-    dsimp only [pingPongMidCut] at hlt
-    unfold ppFullBra
-    by_cases h0 : v.val = 0
-    · simp [h0]
-    · by_cases h1 : v.val < 1 + wordSiteCount 2 (j + 4 * s)
-      · simp [h0, h1]
-      · simp [h0, h1, hlt]
-  · rw [ite_eq_right hv]
-    have hge : pingPongMidCut B (j + 4 * s) ≤ v.val := by
-      have := mt mem_interval.mpr hv; omega
-    dsimp only [pingPongMidCut] at hge
-    unfold ppFullBra
-    have h0 : v.val ≠ 0 := by omega
-    have h1 : ¬v.val < 1 + wordSiteCount 2 (j + 4 * s) := by omega
-    have h2 : ¬v.val < 1 + wordSiteCount 2 (j + 4 * s) + wordSiteCount B (j + 4 * s) := by omega
-    simp [h0, h1, h2]
+/-- The value of the pairing is a product of two nonzero constants, one for each side of the
+midpoint cut. -/
+private theorem exists_coreBra_dotProduct_eq {q B j k : ℕ} (hq : 2 ≤ q) (hj : j ≤ k) :
+    ∃ cL cR : (Fin j → Fin 2) → (Fin j → Fin B) → ℂ, (∀ α w, cL α w ≠ 0) ∧ (∀ α w, cR α w ≠ 0) ∧
+      ∀ α w α' w' p l p', l.length ≤ k →
+        productVector (fun v ↦ if v ∈ leftHalf B k then coreBra hq hj α w v
+            else coreBra hq hj α' w' v) ⬝ᵥ productVector (coreKet hq B k p l p') =
+          if p = 0 ∧ p' = 0 ∧ l = coreWord α w α' then
+            (if w = w' then cL α w * cR α' w' else 0) else 0 := by
+  let g (α : Fin j → Fin 2) (w : Fin j → Fin B) (v : Fin (pingPongCoreLen B k)) : ℂ :=
+    coreBra hq hj α w v ⬝ᵥ coreKet hq B k 0 (coreWord α w α) 0 v
+  have hg α w v : g α w v ≠ 0 := by
+    simpa using (coreBra_dotProduct_ne_zero_iff hq hj α α w w 0 (coreWord α w α) 0
+      (by simpa using hj)).mpr ⟨rfl, rfl, rfl, rfl⟩ v
+  refine ⟨fun α w ↦ ∏ v ∈ leftHalf B k, g α w v, fun α w ↦ ∏ v ∈ (leftHalf B k)ᶜ, g α w v,
+    fun α w ↦ Finset.prod_ne_zero_iff.mpr fun v _ ↦ hg α w v,
+    fun α w ↦ Finset.prod_ne_zero_iff.mpr fun v _ ↦ hg α w v, fun α w α' w' p l p' hl ↦ ?_⟩
+  rw [productVector_dotProduct]
+  have hiff := coreBra_dotProduct_ne_zero_iff hq hj α α' w w' p l p' hl
+  by_cases h : w = w' ∧ p = 0 ∧ p' = 0 ∧ l = coreWord α w α'
+  · obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+    rw [ite_eq_left ⟨rfl, rfl, rfl⟩, ite_eq_left rfl,
+      ← Finset.prod_mul_prod_compl (leftHalf B k)]
+    congr 1 <;> refine Finset.prod_congr rfl fun v hv ↦ ?_
+    · rw [ite_eq_left hv]
+      have hv' := mem_interval.mp hv
+      simp only [pingPongMidCut] at hv'
+      simp only [g, coreKet, List.map_ofFn, Function.comp_def]
+      split_ifs <;> first | rfl | omega
+    · rw [ite_eq_right (Finset.mem_compl.mp hv)]
+      have hv' := mt mem_interval.mpr (Finset.mem_compl.mp hv)
+      simp only [pingPongMidCut] at hv'
+      simp only [g, coreKet, List.map_ofFn, Function.comp_def]
+      split_ifs <;> first | rfl | omega
+  · have h0 : ∏ v, (if v ∈ leftHalf B k then coreBra hq hj α w v else coreBra hq hj α' w' v) ⬝ᵥ
+        coreKet hq B k p l p' v = 0 := by
+      by_contra h0
+      exact h (hiff.mp fun v ↦ Finset.prod_ne_zero_iff.mp h0 v (Finset.mem_univ v))
+    rw [h0]
+    split_ifs with h₁ h₂
+    · exact absurd ⟨h₂, h₁⟩ h
+    · rfl
+    · rfl
 
-private theorem e0Vec_dot_mulVec {q : ℕ} (hq : 2 ≤ q) (M : Matrix (Fin q) (Fin q) ℂ) :
-    e0Vec q ⬝ᵥ (M *ᵥ e0Vec q) = M ⟨0, by omega⟩ ⟨0, by omega⟩ := by
-  simp only [dotProduct, Matrix.mulVec, e0Vec]
-  rw [Finset.sum_eq_single ⟨0, by omega⟩]
-  · rw [Finset.sum_eq_single ⟨0, by omega⟩]
+/-! ## Midpoint rank of the core operator -/
+
+/-- For `B ≥ 2`, `q ≥ 2`, and `k ≥ 1`, the midpoint operator Schmidt rank of
+`pingPongCoreMPO hq B k` is exactly `B`. Combined with `pingPongCoreMPO_isOpenMPS`, this
+certifies exact open-boundary MPO bond dimension `B`. -/
+theorem operatorSchmidtRank_cutOperator_pingPongCoreMPO_eq
+    {q B k : ℕ} (hq : 2 ≤ q) (hB : 2 ≤ B) (hk : 1 ≤ k) :
+    Matrix.operatorSchmidtRank
+        (ManyBody.cutOperator (X := fun _ ↦ Fin q)
+          (interval (pingPongCoreLen B k) 0 (pingPongMidCut B k))
+          (pingPongCoreMPO hq B k)) = B := by
+  classical
+  refine le_antisymm ((MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le _).mp
+    (pingPongCoreMPO_isOpenMPS hq hB k) _ (by simp only [pingPongMidCut]; omega)
+    (by simp only [pingPongMidCut, pingPongCoreLen]; omega)) ?_
+  obtain ⟨cL, cR, hcL, hcR, hc⟩ := exists_coreBra_dotProduct_eq (q := q) (B := B) hq hk
+  have h := card_le_operatorSchmidtRank_cutOperator_of_pairing (leftHalf B k)
+    (pingPongCoreMPO hq B k) (fun b : Fin B ↦ coreBra hq hk (fun _ ↦ 0) fun _ ↦ b)
+    (coreKet hq B k 0 [] 0) ?_
+  · simpa using h
+  have hpair : (Matrix.of fun b b' : Fin B ↦
+      productVector (fun v ↦ if v ∈ leftHalf B k then coreBra hq hk (fun _ ↦ 0) (fun _ ↦ b) v
+        else coreBra hq hk (fun _ ↦ 0) (fun _ ↦ b') v) ⬝ᵥ
+          (pingPongCoreMPO hq B k *ᵥ productVector (coreKet hq B k 0 [] 0))) =
+      Matrix.diagonal fun b ↦ cL (fun _ ↦ 0) (fun _ ↦ b) * cR (fun _ ↦ 0) fun _ ↦ b := by
+    ext b b'
+    simp only [Matrix.of_apply, pingPongCoreMPO_mulVec, dotProduct_sum, Matrix.diagonal_apply]
+    rw [Finset.sum_eq_single b, hc _ _ _ _ _ _ _ (by simpa using hk)]
+    · by_cases hb : b = b'
+      · subst hb; simp
+      · simp [hb, funext_iff]
+    · intro x _ hx
+      rw [hc _ _ _ _ _ _ _ (by simpa using hk), ite_eq_right]
+      simpa using hx
     · simp
-    · intro b _ hb; have hbv : b.val ≠ 0 := fun h ↦ hb (Fin.ext h); simp [hbv]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  · intro a _ ha; have hav : a.val ≠ 0 := fun h ↦ ha (Fin.ext h); simp [hav]
-  · intro h; exact absurd (Finset.mem_univ _) h
+  rw [hpair]
+  refine Matrix.mulVec_injective_of_isUnit (Matrix.isUnit_diagonal.mpr (Pi.isUnit_iff.mpr
+    fun b ↦ ?_))
+  exact (mul_ne_zero (hcL _ _) (hcR _ _)).isUnit
 
-/-- A product over an interval of a chain, reindexed by the positions inside the interval. -/
-theorem prod_interval_eq_prod_fin {N M : ℕ} (a : ℕ) (ha : a + M ≤ N)
-    (f : Fin N → ℂ) :
-    ∏ i ∈ interval N a (a + M), f i = ∏ site : Fin M, f ⟨a + site.val, by omega⟩ := by
-  refine Finset.prod_bij (fun i hi ↦ (⟨i.val - a, by
-      have := mem_interval.mp hi; omega⟩ : Fin M)) (fun _ _ ↦ Finset.mem_univ _) ?_ ?_ ?_
-  · intro i₁ hi₁ i₂ hi₂ h
-    have h1 := mem_interval.mp hi₁; have h2 := mem_interval.mp hi₂
-    exact Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)
-  · intro site _
-    exact ⟨⟨a + site.val, by omega⟩, mem_interval.mpr ⟨by dsimp; omega, by dsimp; omega⟩,
-      Fin.ext (by dsimp; omega)⟩
-  · intro i hi
-    have h1 := mem_interval.mp hi
-    congr 1; exact Fin.ext (by dsimp; omega)
+/-! ## Label words with prescribed changes -/
 
-private theorem prod_ppWordSiteMat_eval {q B j s : ℕ} (hq : 2 ≤ q)
-    (idxL idxR : PingPongIdx B j s) (l : List (Fin 3)) (hcnt : l.count 0 ≤ j + 4 * s)
-    (α : Fin (l.count 0) → Fin 2) (w : Fin (l.count 0) → Fin B)
-    (β : Fin (l.count 0) → Fin 2) :
-    (∏ i : Fin (pingPongCoreLen B (j + 4 * s)),
-      (ppFullBra hq idxL idxR i ⬝ᵥ
-        (pingPongWordSiteMat hq B (j + 4 * s) l α w β i *ᵥ ppFullKet hq i))) =
-      (pinGapProduct hq α (gapLeftCount l) ⟨0, by omega⟩ ⟨0, by omega⟩) *
-      (∏ site : Fin (wordSiteCount 2 (j + 4 * s)),
-        (wordIsolatorBra hq 2 (j + 4 * s) (targetClockWord idxL.2) site ⬝ᵥ
-          (wordProdMat hq (boundedWordList (⟨⟨l.count 0, by omega⟩, α⟩ :
-            BoundedWord 2 (j + 4 * s))) *ᵥ coneInitVec hq))) *
-      (∏ site : Fin (wordSiteCount B (j + 4 * s)),
-        (wordIsolatorBra hq B (j + 4 * s) (targetBulkWord (s := s) idxL.1) site ⬝ᵥ
-          (wordProdMat hq (boundedWordList (⟨⟨l.count 0, by omega⟩, w⟩ :
-            BoundedWord B (j + 4 * s))) *ᵥ coneInitVec hq))) *
-      (∏ site : Fin (wordSiteCount B (j + 4 * s)),
-        (wordIsolatorBra hq B (j + 4 * s) (targetBulkWord (s := s) idxR.1) site ⬝ᵥ
-          (wordProdMat hq (boundedWordList (⟨⟨l.count 0, by omega⟩, w⟩ :
-            BoundedWord B (j + 4 * s))) *ᵥ coneInitVec hq))) *
-      (∏ site : Fin (wordSiteCount 2 (j + 4 * s)),
-        (wordIsolatorBra hq 2 (j + 4 * s) (targetClockWord idxR.2) site ⬝ᵥ
-          (wordProdMat hq (boundedWordList (⟨⟨l.count 0, by omega⟩, β⟩ :
-            BoundedWord 2 (j + 4 * s))) *ᵥ coneInitVec hq))) *
-      (pinGapProduct hq β (gapRightCount l) ⟨0, by omega⟩ ⟨0, by omega⟩) := by
-  set k := j + 4 * s
-  let N := pingPongCoreLen B k
-  set NL := wordSiteCount 2 k
-  set NM := wordSiteCount B k
-  have hNL : wordSiteCount 2 (j + 4 * s) = NL := rfl
-  have hNM : wordSiteCount B (j + 4 * s) = NM := rfl
-  let f (i : Fin N) : ℂ :=
-    ppFullBra hq idxL idxR i ⬝ᵥ (pingPongWordSiteMat hq B k l α w β i *ᵥ ppFullKet hq i)
-  change ∏ i : Fin N, f i = _
-  have hN : N = 2 * NL + 2 * NM + 2 := rfl
-  have hpart : ∀ {a b c' : ℕ}, a ≤ b → b ≤ c' →
-      (∏ i ∈ interval N a c', f i) =
-        (∏ i ∈ interval N a b, f i) * (∏ i ∈ interval N b c', f i) :=
-    fun {a b c'} hab hbc ↦ by
-    have hun : interval N a c' = interval N a b ∪ interval N b c' := by
-      ext v; simp only [mem_interval, Finset.mem_union]; omega
-    rw [hun, Finset.prod_union (ManyBody.disjoint_interval_interval a b c')]
-  have huniv : (Finset.univ : Finset (Fin N)) = interval N 0 N := by
-    ext v; simp [mem_interval, v.isLt]
-  rw [huniv, hpart (show 0 ≤ 1 + 2 * NL + 2 * NM by omega) (by omega),
-    hpart (show 0 ≤ 1 + NL + 2 * NM by omega) (by omega),
-    hpart (show 0 ≤ 1 + NL + NM by omega) (by omega),
-    hpart (show 0 ≤ 1 + NL by omega) (by omega),
-    hpart (show 0 ≤ 1 by omega) (by omega)]
-  have h0 : ∏ i ∈ interval N 0 1, f i =
-      pinGapProduct hq α (gapLeftCount l) ⟨0, by omega⟩ ⟨0, by omega⟩ := by
-    have hI0 : interval N 0 1 = {⟨0, by omega⟩} := by
-      ext v; simp only [mem_interval, Finset.mem_singleton, Fin.ext_iff]; omega
-    rw [hI0, Finset.prod_singleton]
-    dsimp only [f, ppFullBra, ppFullKet, pingPongWordSiteMat]
-    rw [dite_eq_left rfl, ite_eq_left rfl, ite_eq_left (Or.inl rfl)]
-    exact e0Vec_dot_mulVec hq _
-  have h1 : ∏ i ∈ interval N 1 (1 + NL), f i =
-      ∏ site : Fin NL, (wordIsolatorBra hq 2 k (targetClockWord idxL.2) site ⬝ᵥ
-        (wordProdMat hq (boundedWordList (⟨⟨l.count 0, by omega⟩, α⟩ :
-          BoundedWord 2 k)) *ᵥ coneInitVec hq)) := by
-    rw [prod_interval_eq_prod_fin 1 (by omega) f]
-    refine Finset.prod_congr rfl fun site _ ↦ ?_
-    dsimp only [f, ppFullBra, ppFullKet, pingPongWordSiteMat]
-    rw [dite_eq_right (by omega), dite_eq_left (by omega), ite_eq_right (by omega),
-      ite_eq_left (by omega), ite_eq_right (by omega)]
-    rw [show (⟨1 + site.val - 1, by omega⟩ : Fin NL) = site from Fin.ext (by dsimp; omega)]
-    rfl
-  have h2 : ∏ i ∈ interval N (1 + NL) (1 + NL + NM), f i =
-      ∏ site : Fin NM, (wordIsolatorBra hq B k (targetBulkWord (s := s) idxL.1) site ⬝ᵥ
-        (wordProdMat hq (boundedWordList (⟨⟨l.count 0, by omega⟩, w⟩ :
-          BoundedWord B k)) *ᵥ coneInitVec hq)) := by
-    rw [prod_interval_eq_prod_fin (1 + NL) (by omega) f]
-    refine Finset.prod_congr rfl fun site _ ↦ ?_
-    dsimp only [f, ppFullBra, ppFullKet, pingPongWordSiteMat]
-    rw [dite_eq_right (by omega), dite_eq_right (by omega), dite_eq_left (by omega),
-      ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
-      ite_eq_right (by omega)]
-    rw [show (⟨1 + NL + site.val - (1 + NL), by omega⟩ : Fin NM) = site from
-      Fin.ext (by dsimp; omega)]
-    rfl
-  have h3 : ∏ i ∈ interval N (1 + NL + NM) (1 + NL + 2 * NM), f i =
-      ∏ site : Fin NM, (wordIsolatorBra hq B k (targetBulkWord (s := s) idxR.1) site ⬝ᵥ
-        (wordProdMat hq (boundedWordList (⟨⟨l.count 0, by omega⟩, w⟩ :
-          BoundedWord B k)) *ᵥ coneInitVec hq)) := by
-    rw [show 1 + NL + 2 * NM = 1 + NL + NM + NM by omega,
-      prod_interval_eq_prod_fin (1 + NL + NM) (by omega) f]
-    refine Finset.prod_congr rfl fun site _ ↦ ?_
-    dsimp only [f, ppFullBra, ppFullKet, pingPongWordSiteMat]
-    rw [dite_eq_right (by omega), dite_eq_right (by omega), dite_eq_right (by omega),
-      dite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-      ite_eq_left (by omega), ite_eq_right (by omega)]
-    rw [show (⟨1 + NL + NM + site.val - (1 + NL + NM), by omega⟩ : Fin NM) = site from
-      Fin.ext (by dsimp; omega)]
-    rfl
-  have h4 : ∏ i ∈ interval N (1 + NL + 2 * NM) (1 + 2 * NL + 2 * NM), f i =
-      ∏ site : Fin NL, (wordIsolatorBra hq 2 k (targetClockWord idxR.2) site ⬝ᵥ
-        (wordProdMat hq (boundedWordList (⟨⟨l.count 0, by omega⟩, β⟩ :
-          BoundedWord 2 k)) *ᵥ coneInitVec hq)) := by
-    rw [show 1 + 2 * NL + 2 * NM = 1 + NL + 2 * NM + NL by omega,
-      prod_interval_eq_prod_fin (1 + NL + 2 * NM) (by omega) f]
-    refine Finset.prod_congr rfl fun site _ ↦ ?_
-    dsimp only [f, ppFullBra, ppFullKet, pingPongWordSiteMat]
-    rw [dite_eq_right (by omega), dite_eq_right (by omega), dite_eq_right (by omega),
-      dite_eq_right (by omega), dite_eq_left (by omega), ite_eq_right (by omega),
-      ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
-      ite_eq_right (by omega)]
-    rw [show (⟨1 + NL + 2 * NM + site.val - (1 + NL + 2 * NM), by omega⟩ : Fin NL) = site from
-      Fin.ext (by dsimp; omega)]
-    rfl
-  have h5 : ∏ i ∈ interval N (1 + 2 * NL + 2 * NM) N, f i =
-      pinGapProduct hq β (gapRightCount l) ⟨0, by omega⟩ ⟨0, by omega⟩ := by
-    have hI5 : interval N (1 + 2 * NL + 2 * NM) N = {⟨1 + 2 * NL + 2 * NM, by omega⟩} := by
-      ext v; simp only [mem_interval, Finset.mem_singleton, Fin.ext_iff]
-      have hv := v.isLt; omega
-    rw [hI5, Finset.prod_singleton]
-    dsimp only [f, ppFullBra, ppFullKet, pingPongWordSiteMat]
-    rw [dite_eq_right (by omega), dite_eq_right (by omega), dite_eq_right (by omega),
-      dite_eq_right (by omega), dite_eq_right (by omega), ite_eq_right (by omega),
-      ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-      ite_eq_left (Or.inr le_rfl)]
-    exact e0Vec_dot_mulVec hq _
-  rw [h0, h1, h2, h3, h4, h5]
+/-- The parity of the number of elements of `A` below `u`. -/
+private def parity {n : ℕ} (A : Finset (Fin n)) (u : ℕ) : Fin 2 :=
+  ⟨(A.filter (·.val < u)).card % 2, Nat.mod_lt _ two_pos⟩
 
-private theorem siteBilin_pingPongCoreTerm_prod {q B j s d : ℕ} (hq : 2 ≤ q)
-    (idxL idxR : PingPongIdx B j s) (hd : d ≤ j + 4 * s) (l : List (Fin 3))
-    (hlen : l.length = d) :
-    siteBilin (ppFullBra hq idxL idxR) (ppFullKet hq)
-        (l.map (pingPongCoreTerm hq B (j + 4 * s))).prod =
-      if ∃ hcj : l.count 0 = j, idxL.1 = idxR.1 ∧
-          (∀ u : Fin (j + 1), gapLeftCount l (Fin.cast (by omega) u) =
-            if u ∈ idxL.2.val then 1 else 0) ∧
-          (∀ u : Fin (j + 1), gapRightCount l (Fin.cast (by omega) u) =
-            if u ∈ idxR.2.val then 1 else 0) then
-        (isoBulkScalar hq (s := s) idxL.1) ^ 2 * isoClockScalar hq idxL.2 *
-          isoClockScalar hq idxR.2 * (1 / 2 : ℂ) ^ (4 * s)
-      else 0 := by
-  let k := j + 4 * s
-  rw [prod_pingPongCoreTerm_eq_sum, siteBilin_sum]
-  simp_rw [siteBilin_sum, siteBilin_singleSiteProductOp]
-  have hcntle : l.count 0 ≤ k := List.count_le_length.trans (hlen.le.trans hd)
-  simp_rw [prod_ppWordSiteMat_eval hq idxL idxR l hcntle]
-  by_cases hcj : l.count 0 = j
-  · by_cases hw : idxL.1 = idxR.1
-    · let α₀ : Fin (l.count 0) → Fin 2 := fun i ↦ parityWord idxL.2.val (Fin.cast hcj i)
-      let w₀ : Fin (l.count 0) → Fin B := fun i ↦ idxL.1 (Fin.cast hcj i)
-      let β₀ : Fin (l.count 0) → Fin 2 := fun i ↦ parityWord idxR.2.val (Fin.cast hcj i)
-      have hbwα :
-          (⟨⟨l.count 0, by omega⟩, α₀⟩ : BoundedWord 2 k) = targetClockWord idxL.2 := by
-        refine Sigma.ext (Fin.ext hcj) ?_; subst hcj; rfl
-      have hbww :
-          (⟨⟨l.count 0, by omega⟩, w₀⟩ : BoundedWord B k) =
-            targetBulkWord (s := s) idxL.1 := by
-        refine Sigma.ext (Fin.ext hcj) ?_; subst hcj; rfl
-      have hbwβ :
-          (⟨⟨l.count 0, by omega⟩, β₀⟩ : BoundedWord 2 k) = targetClockWord idxR.2 := by
-        refine Sigma.ext (Fin.ext hcj) ?_; subst hcj; rfl
-      rw [Finset.sum_eq_single α₀]
-      · rw [Finset.sum_eq_single w₀]
-        · rw [Finset.sum_eq_single β₀]
-          · rw [hbwα, hbww, hbwβ, ← hw]
-            change pinGapProduct hq α₀ (gapLeftCount l) ⟨0, by omega⟩ ⟨0, by omega⟩ *
-                isoClockScalar hq idxL.2 * isoBulkScalar hq (s := s) idxL.1 *
-                isoBulkScalar hq (s := s) idxL.1 * isoClockScalar hq idxR.2 *
-                pinGapProduct hq β₀ (gapRightCount l) ⟨0, by omega⟩ ⟨0, by omega⟩ = _
-            by_cases hLR :
-                (∀ u : Fin (j + 1), gapLeftCount l (Fin.cast (by omega) u) =
-                  if u ∈ idxL.2.val then 1 else 0) ∧
-                (∀ u : Fin (j + 1), gapRightCount l (Fin.cast (by omega) u) =
-                  if u ∈ idxR.2.val then 1 else 0)
-            · rw [ite_eq_left ⟨hcj, rfl, hLR.1, hLR.2⟩]
-              have hpL :
-                  pinGapProduct hq α₀ (gapLeftCount l) ⟨0, by omega⟩ ⟨0, by omega⟩ =
-                    (1 / 2 : ℂ) ^ (2 * s) := by
-                subst hcj
-                rw [show gapLeftCount l = fun u ↦ if u ∈ idxL.2.val then 1 else 0 from
-                  funext hLR.1]
-                exact pinGapProduct_parityWord_indicator hq idxL.2.property
-              have hpR :
-                  pinGapProduct hq β₀ (gapRightCount l) ⟨0, by omega⟩ ⟨0, by omega⟩ =
-                    (1 / 2 : ℂ) ^ (2 * s) := by
-                subst hcj
-                rw [show gapRightCount l = fun u ↦ if u ∈ idxR.2.val then 1 else 0 from
-                  funext hLR.2]
-                exact pinGapProduct_parityWord_indicator hq idxR.2.property
-              rw [hpL, hpR]
-              have h4s : (1 / 2 : ℂ) ^ (2 * s) * (1 / 2 : ℂ) ^ (2 * s) =
-                  (1 / 2 : ℂ) ^ (4 * s) := by
-                rw [← pow_add]; congr 1; omega
-              linear_combination
-                (isoBulkScalar hq (s := s) idxL.1 ^ 2 * isoClockScalar hq idxL.2 *
-                  isoClockScalar hq idxR.2) * h4s
-            · rw [ite_eq_right (fun ⟨_, _, h1, h2⟩ ↦ hLR ⟨h1, h2⟩)]
-              have hmiss :
-                  (∃ u ∈ idxL.2.val, gapLeftCount l (Fin.cast (by omega) u) = 0) ∨
-                  (∃ u ∈ idxR.2.val, gapRightCount l (Fin.cast (by omega) u) = 0) := by
-                by_contra hboth
-                push Not at hboth
-                rcases hboth with ⟨hgeL, hgeR⟩
-                have hside (g : Fin (l.count 0 + 1) → ℕ)
-                    (C : {C : Finset (Fin (j + 1)) // C.card = 2 * s})
-                    (hge : ∀ u ∈ C.val, g (Fin.cast (by omega) u) ≠ 0) :
-                    2 * s ≤ ∑ u : Fin (l.count 0 + 1), g u ∧
-                      ((∑ u : Fin (l.count 0 + 1), g u = 2 * s) →
-                        ∀ u : Fin (j + 1), g (Fin.cast (by omega) u) =
-                          if u ∈ C.val then 1 else 0) := by
-                  have hle : ∀ x ∈ (Finset.univ : Finset (Fin (j + 1))),
-                      (if x ∈ C.val then 1 else 0) ≤ g (Fin.cast (by omega) x) := fun x _ ↦ by
-                    by_cases hx : x ∈ C.val
-                    · have := hge x hx; simp [hx]; omega
-                    · simp [hx]
-                  have hre : ∑ u : Fin (j + 1), g (Fin.cast (by omega) u) =
-                      ∑ u : Fin (l.count 0 + 1), g u :=
-                    Equiv.sum_comp (finCongr (by omega)) g
-                  refine ⟨?_, fun hsumEq u ↦ ?_⟩
-                  · calc
-                      2 * s = ∑ u : Fin (j + 1), if u ∈ C.val then 1 else 0 := by
-                            simp [C.property]
-                      _ ≤ ∑ u : Fin (j + 1), g (Fin.cast (by omega) u) :=
-                            Finset.sum_le_sum hle
-                      _ = ∑ u : Fin (l.count 0 + 1), g u := hre
-                  · have hEq : ∑ x : Fin (j + 1), (if x ∈ C.val then 1 else 0) =
-                        ∑ x : Fin (j + 1), g (Fin.cast (by omega) x) := by
-                      rw [hre, hsumEq]; simp [C.property]
-                    exact ((Finset.sum_eq_sum_iff_of_le hle).mp hEq u
-                      (Finset.mem_univ u)).symm
-                have hL := hside (gapLeftCount l) idxL.2 hgeL
-                have hR := hside (gapRightCount l) idxR.2 hgeR
-                have htot := sum_gap_counts_eq_length l
-                exact hLR ⟨hL.2 (by omega), hR.2 (by omega)⟩
-              rcases hmiss with hmissL | hmissR
-              · have hzL : pinGapProduct hq α₀ (gapLeftCount l)
-                    ⟨0, by omega⟩ ⟨0, by omega⟩ = 0 := by
-                  subst hcj
-                  exact pinGapProduct_parityWord_eq_zero hq idxL.2.property hmissL
-                simp [hzL]
-              · have hzR : pinGapProduct hq β₀ (gapRightCount l)
-                    ⟨0, by omega⟩ ⟨0, by omega⟩ = 0 := by
-                  subst hcj
-                  exact pinGapProduct_parityWord_eq_zero hq idxR.2.property hmissR
-                simp [hzR]
-          · intro β _ hβ
-            have hne : (⟨⟨l.count 0, by omega⟩, β⟩ : BoundedWord 2 k) ≠
-                targetClockWord idxR.2 := fun h ↦ hβ <|
-              eq_of_heq (Sigma.mk.inj_iff.mp (h.trans hbwβ.symm)).2
-            rw [wordIsolator_prod_eq_zero_of_ne hq hne]; ring
-          · intro h; exact absurd (Finset.mem_univ _) h
-        · intro w _ hw'
-          refine Finset.sum_eq_zero fun β _ ↦ ?_
-          have hne : (⟨⟨l.count 0, by omega⟩, w⟩ : BoundedWord B k) ≠
-              targetBulkWord (s := s) idxL.1 := fun h ↦ hw' <|
-            eq_of_heq (Sigma.mk.inj_iff.mp (h.trans hbww.symm)).2
-          rw [wordIsolator_prod_eq_zero_of_ne hq hne]; ring
-        · intro h; exact absurd (Finset.mem_univ _) h
-      · intro α _ hα
-        refine Finset.sum_eq_zero fun w _ ↦ Finset.sum_eq_zero fun β _ ↦ ?_
-        have hne : (⟨⟨l.count 0, by omega⟩, α⟩ : BoundedWord 2 k) ≠
-            targetClockWord idxL.2 := fun h ↦ hα <|
-          eq_of_heq (Sigma.mk.inj_iff.mp (h.trans hbwα.symm)).2
-        rw [wordIsolator_prod_eq_zero_of_ne hq hne]; ring
-      · intro h; exact absurd (Finset.mem_univ _) h
-    · rw [ite_eq_right (fun ⟨_, h, _⟩ ↦ hw h)]
-      refine Finset.sum_eq_zero fun α _ ↦ Finset.sum_eq_zero fun w _ ↦
-        Finset.sum_eq_zero fun β _ ↦ ?_
-      by_cases h1 :
-          (⟨⟨l.count 0, by omega⟩, w⟩ : BoundedWord B k) = targetBulkWord (s := s) idxL.1
-      · have h2 : (⟨⟨l.count 0, by omega⟩, w⟩ : BoundedWord B k) ≠
-            targetBulkWord (s := s) idxR.1 := fun h2 ↦
-          hw (eq_of_heq (Sigma.mk.inj_iff.mp (h1.symm.trans h2)).2)
-        rw [wordIsolator_prod_eq_zero_of_ne hq h2]; ring
-      · rw [wordIsolator_prod_eq_zero_of_ne hq h1]; ring
-  · rw [ite_eq_right (fun ⟨h, _⟩ ↦ hcj h)]
-    refine Finset.sum_eq_zero fun α _ ↦ Finset.sum_eq_zero fun w _ ↦
-      Finset.sum_eq_zero fun β _ ↦ ?_
-    have hne :
-        (⟨⟨l.count 0, by omega⟩, w⟩ : BoundedWord B k) ≠ targetBulkWord (s := s) idxL.1 :=
-      fun h ↦ hcj (congrArg (fun x : BoundedWord B k ↦ x.1.val) h)
-    rw [wordIsolator_prod_eq_zero_of_ne hq hne]; ring
-
-private theorem pingPongCoreHam_pow_eq_sum {q B k : ℕ} (hq : 2 ≤ q) (d : ℕ) :
-    pingPongCoreHam hq B k ^ d =
-      ∑ z : Fin d → Fin 3, ((List.ofFn z).map (pingPongCoreTerm hq B k)).prod := by
-  induction d with
-  | zero =>
-    simp only [pow_zero]
-    rw [Finset.sum_eq_single Fin.elim0]
-    · simp
-    · intro z _ hz; exact absurd (funext fun i ↦ Fin.elim0 i) hz
-    · intro h; exact absurd (Finset.mem_univ _) h
-  | succ d ih =>
-    rw [pow_succ', ih]
-    have hsum : pingPongCoreHam hq B k = ∑ a : Fin 3, pingPongCoreTerm hq B k a := by
-      simp [pingPongCoreHam, pingPongCoreTerm, Fin.sum_univ_three]
-    rw [hsum, Finset.sum_mul]
-    simp_rw [Finset.mul_sum]
-    conv_rhs => rw [← (Fin.consEquiv (fun _ : Fin (d + 1) ↦ Fin 3)).sum_comp,
-      Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun z _ ↦ ?_
-    simp [List.ofFn_succ]
-
-private theorem siteBilin_aeval_pingPongCoreHam {q B j s : ℕ} (hq : 2 ≤ q)
-    (P : Polynomial ℂ) (hdeg : P.natDegree ≤ j + 4 * s)
-    (idxL idxR : PingPongIdx B j s) :
-    siteBilin (ppFullBra hq idxL idxR) (ppFullKet hq)
-        (Polynomial.aeval (pingPongCoreHam hq B (j + 4 * s)) P) =
-      if idxL.1 = idxR.1 then
-        P.coeff (j + 4 * s) * (isoBulkScalar hq (s := s) idxL.1) ^ 2 *
-          isoClockScalar hq idxL.2 * isoClockScalar hq idxR.2 * (1 / 2 : ℂ) ^ (4 * s) *
-          (overlapGramMatrix (j + 1) (2 * s) idxL.2 idxR.2)
-      else 0 := by
-  rw [Polynomial.aeval_eq_sum_range' (Nat.lt_succ_of_le hdeg), Finset.sum_range, siteBilin_sum]
-  simp_rw [siteBilin_smul, pingPongCoreHam_pow_eq_sum, siteBilin_sum]
-  rw [Finset.sum_eq_single (Fin.last (j + 4 * s))]
-  · simp only [Fin.val_last]
-    have htop : ∀ z : Fin (j + 4 * s) → Fin 3,
-        siteBilin (ppFullBra hq idxL idxR) (ppFullKet hq)
-          ((List.ofFn z).map (pingPongCoreTerm hq B (j + 4 * s))).prod =
-        if ∃ hcj : (List.ofFn z).count 0 = j, idxL.1 = idxR.1 ∧
-            (∀ u : Fin (j + 1), gapLeftCount (List.ofFn z) (Fin.cast (by omega) u) =
-              if u ∈ idxL.2.val then 1 else 0) ∧
-            (∀ u : Fin (j + 1), gapRightCount (List.ofFn z) (Fin.cast (by omega) u) =
-              if u ∈ idxR.2.val then 1 else 0) then
-          (isoBulkScalar hq (s := s) idxL.1) ^ 2 * isoClockScalar hq idxL.2 *
-            isoClockScalar hq idxR.2 * (1 / 2 : ℂ) ^ (4 * s)
-        else 0 := fun z ↦
-      siteBilin_pingPongCoreTerm_prod hq idxL idxR le_rfl (List.ofFn z) (List.length_ofFn)
-    simp_rw [htop]
-    by_cases hw : idxL.1 = idxR.1
-    · rw [ite_eq_left hw]
-      have hcond (z : Fin (j + 4 * s) → Fin 3) :
-          (∃ hcj : (List.ofFn z).count 0 = j, idxL.1 = idxR.1 ∧
-            (∀ u : Fin (j + 1), gapLeftCount (List.ofFn z) (Fin.cast (by omega) u) =
-              if u ∈ idxL.2.val then 1 else 0) ∧
-            (∀ u : Fin (j + 1), gapRightCount (List.ofFn z) (Fin.cast (by omega) u) =
-              if u ∈ idxR.2.val then 1 else 0)) ↔
-          (∃ hcj : (List.ofFn z).count 0 = j,
-            (∀ u : Fin (j + 1), gapLeftCount (List.ofFn z) (Fin.cast (by omega) u) =
-              if u ∈ idxL.2.val then 1 else 0) ∧
-            (∀ u : Fin (j + 1), gapRightCount (List.ofFn z) (Fin.cast (by omega) u) =
-              if u ∈ idxR.2.val then 1 else 0)) :=
-        ⟨fun ⟨hc, _, h1, h2⟩ ↦ ⟨hc, h1, h2⟩,
-          fun ⟨hc, h1, h2⟩ ↦ ⟨hc, hw, h1, h2⟩⟩
-      simp_rw [hcond, Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const,
-        nsmul_eq_mul]
-      rw [card_interleaving_words idxL.2.val idxR.2.val idxL.2.property idxR.2.property]
-      simp only [overlapGramMatrix, Nat.cast_pow, Nat.cast_ofNat]
-      ring
-    · rw [ite_eq_right hw]
-      have hz : ∑ z : Fin (j + 4 * s) → Fin 3,
-          (if ∃ hcj : (List.ofFn z).count 0 = j, idxL.1 = idxR.1 ∧
-              (∀ u : Fin (j + 1), gapLeftCount (List.ofFn z) (Fin.cast (by omega) u) =
-                if u ∈ idxL.2.val then 1 else 0) ∧
-              (∀ u : Fin (j + 1), gapRightCount (List.ofFn z) (Fin.cast (by omega) u) =
-                if u ∈ idxR.2.val then 1 else 0) then
-            isoBulkScalar hq (s := s) idxL.1 ^ 2 * isoClockScalar hq idxL.2 *
-              isoClockScalar hq idxR.2 * (1 / 2 : ℂ) ^ (4 * s)
-          else 0) = 0 :=
-        Finset.sum_eq_zero fun z _ ↦ ite_eq_right fun ⟨_, h, _⟩ ↦ hw h
-      rw [hz, mul_zero]
-  · intro d _ hd
-    have hdlt : d.val < j + 4 * s := lt_of_le_of_ne (Nat.le_of_lt_succ d.isLt)
-      (fun h ↦ hd (Fin.ext h))
-    have hz : ∑ z : Fin d.val → Fin 3,
-        siteBilin (ppFullBra hq idxL idxR) (ppFullKet hq)
-          ((List.ofFn z).map (pingPongCoreTerm hq B (j + 4 * s))).prod = 0 := by
-      refine Finset.sum_eq_zero fun z _ ↦ ?_
-      rw [siteBilin_pingPongCoreTerm_prod hq idxL idxR hdlt.le (List.ofFn z) (List.length_ofFn)]
-      refine ite_eq_right fun ⟨hc, _, hL, hR⟩ ↦ ?_
-      have htot := sum_gap_counts_eq_length (List.ofFn z)
-      have hsumL : ∑ u : Fin ((List.ofFn z).count 0 + 1), gapLeftCount (List.ofFn z) u =
-          2 * s := by
-        rw [← (finCongr (show j + 1 = (List.ofFn z).count 0 + 1 by omega)).sum_comp]
-        simp_rw [finCongr_apply, hL, Finset.sum_boole, Finset.filter_mem_eq_inter,
-          Finset.univ_inter, Nat.cast_id, idxL.2.property]
-      have hsumR : ∑ u : Fin ((List.ofFn z).count 0 + 1), gapRightCount (List.ofFn z) u =
-          2 * s := by
-        rw [← (finCongr (show j + 1 = (List.ofFn z).count 0 + 1 by omega)).sum_comp]
-        simp_rw [finCongr_apply, hR, Finset.sum_boole, Finset.filter_mem_eq_inter,
-          Finset.univ_inter, Nat.cast_id, idxR.2.property]
-      simp only [List.length_ofFn] at htot
-      omega
-    rw [hz, mul_zero]
-  · intro h; exact absurd (Finset.mem_univ _) h
+private theorem parity_eq_succ_iff {n : ℕ} (A : Finset (Fin n)) (u : Fin n) :
+    parity A u = parity A (u + 1) ↔ u ∉ A := by
+  have h : A.filter (·.val < u.val + 1) = A.filter (·.val < u.val) ∪ A.filter (· = u) := by
+    rw [← Finset.filter_or]
+    refine Finset.filter_congr fun v _ ↦ ?_
+    rw [Nat.lt_succ_iff_lt_or_eq, Fin.ext_iff]
+  have hdis : Disjoint (A.filter (·.val < u.val)) (A.filter (· = u)) :=
+    Finset.disjoint_filter.mpr fun v _ hv h ↦ hv.ne (congrArg Fin.val h)
+  simp only [parity, Fin.ext_iff]
+  rw [h, Finset.card_union_of_disjoint hdis, Finset.filter_eq']
+  by_cases hu : u ∈ A
+  · simp only [hu, ↓reduceIte, Finset.card_singleton, not_true_eq_false, iff_false]
+    omega
+  · simp [hu]
 
 /-! ## Exact midpoint cut-rank lower bound -/
+
+/-- The pairing of the test functionals with `P(H_core)`: only the leading coefficient of `P`
+contributes, with one factor `1 / 2` for each change of a label and a factor `2` for each
+position at which both labels change. -/
+private theorem coreBra_dotProduct_aeval {q B j s : ℕ} (hq : 2 ≤ q) (P : Polynomial ℂ)
+    (hdeg : P.natDegree ≤ j + 4 * s) {A A' : Finset (Fin (j + 1))} (hA : A.card = 2 * s)
+    (hA' : A'.card = 2 * s) (w w' : Fin j → Fin B) {c : ℂ}
+    (hc : ∀ p l p', l.length ≤ j + 4 * s →
+      productVector (fun v ↦ if v ∈ leftHalf B (j + 4 * s) then
+          coreBra hq (Nat.le_add_right _ _) (fun t : Fin j ↦ parity A (t + 1)) w v
+        else coreBra hq (Nat.le_add_right _ _) (fun t : Fin j ↦ parity A' (t + 1)) w' v) ⬝ᵥ
+          productVector (coreKet hq B (j + 4 * s) p l p') =
+        if p = 0 ∧ p' = 0 ∧
+            l = coreWord (fun t ↦ parity A (t + 1)) w (fun t ↦ parity A' (t + 1)) then c else 0) :
+    productVector (fun v ↦ if v ∈ leftHalf B (j + 4 * s) then
+          coreBra hq (Nat.le_add_right _ _) (fun t : Fin j ↦ parity A (t + 1)) w v
+        else coreBra hq (Nat.le_add_right _ _) (fun t : Fin j ↦ parity A' (t + 1)) w' v) ⬝ᵥ
+      (Polynomial.aeval (pingPongCoreHam hq B (j + 4 * s)) P *ᵥ
+        productVector (coreKet hq B (j + 4 * s) 0 [] 0)) =
+      P.coeff (j + 4 * s) * (c * ((1 / 2) ^ (4 * s) * 2 ^ (A ∩ A').card)) := by
+  set φ := productVector fun v ↦ if v ∈ leftHalf B (j + 4 * s) then
+      coreBra hq (Nat.le_add_right _ _) (fun t : Fin j ↦ parity A (t + 1)) w v
+    else coreBra hq (Nat.le_add_right _ _) (fun t : Fin j ↦ parity A' (t + 1)) w' v
+  set H := pingPongCoreHam hq B (j + 4 * s)
+  have hzero (A : Finset (Fin (j + 1))) : parity A 0 = 0 := by simp [parity]
+  have hend {A : Finset (Fin (j + 1))} (hA : A.card = 2 * s) : parity A (j + 1) = 0 := by
+    have h : A.filter (·.val < j + 1) = A := Finset.filter_true_of_mem fun v _ ↦ v.isLt
+    refine Fin.ext ?_
+    simp only [parity, h, hA, Nat.mul_mod_right, Fin.val_zero]
+  have hmis (A : Finset (Fin (j + 1))) (u : Fin (j + 1)) :
+      mismatch (parity A u) (parity A (u + 1)) = if u ∈ A then 1 else 0 := by
+    by_cases hu : u ∈ A <;> simp [mismatch, parity_eq_succ_iff, hu]
+  have hcost : mismatch (parity A j) 0 + mismatch (parity A' j) 0 +
+      (j + ∑ u ∈ Finset.range j, (mismatch (parity A u) (parity A (u + 1)) +
+        mismatch (parity A' u) (parity A' (u + 1)))) = j + 4 * s := by
+    have h : ∑ u ∈ Finset.range (j + 1), (mismatch (parity A u) (parity A (u + 1)) +
+        mismatch (parity A' u) (parity A' (u + 1))) = 4 * s := by
+      rw [Finset.sum_range]
+      simp only [hmis, Finset.sum_add_distrib, Finset.sum_boole, Finset.filter_mem_eq_inter,
+        Finset.univ_inter, hA, hA', Nat.cast_id]
+      omega
+    rw [Finset.sum_range_succ, hend hA, hend hA'] at h
+    omega
+  have hweight : stepWeight (parity A j) 0 (parity A' j) 0 *
+      ∏ u ∈ Finset.range j, stepWeight (parity A u) (parity A (u + 1)) (parity A' u)
+        (parity A' (u + 1)) = (1 / 2) ^ (4 * s) * 2 ^ (A ∩ A').card := by
+    have h : ∏ u ∈ Finset.range (j + 1), stepWeight (parity A u) (parity A (u + 1))
+        (parity A' u) (parity A' (u + 1)) = (1 / 2) ^ (4 * s) * 2 ^ (A ∩ A').card := by
+      have hterm (u : Fin (j + 1)) : stepWeight (parity A u) (parity A (u + 1)) (parity A' u)
+          (parity A' (u + 1)) = (if u ∈ A then 1 / 2 else 1) * (if u ∈ A' then 1 / 2 else 1) *
+            if u ∈ A ∩ A' then 2 else 1 := by
+        by_cases hu : u ∈ A <;> by_cases hu' : u ∈ A' <;>
+          simp [stepWeight, parity_eq_succ_iff, hu, hu']
+      rw [Finset.prod_range]
+      simp only [hterm, Finset.prod_mul_distrib, Finset.prod_ite_mem, Finset.univ_inter,
+        Finset.prod_const, hA, hA']
+      rw [← pow_add]
+      congr 2
+      omega
+    rw [Finset.prod_range_succ, hend hA, hend hA'] at h
+    rw [← h, mul_comm]
+  have hF (d : ℕ) (hd : d ≤ j + 4 * s) :
+      φ ⬝ᵥ (H ^ d *ᵥ productVector (coreKet hq B (j + 4 * s) 0 [] 0)) =
+        if d = j + 4 * s then c * ((1 / 2) ^ (4 * s) * 2 ^ (A ∩ A').card) else 0 := by
+    have h := transfer_eq (K := j + 4 * s) (j := j) (c := c) (C := parity A) (C' := parity A')
+      (F := fun d p l p' ↦ φ ⬝ᵥ (H ^ d *ᵥ productVector (coreKet hq B (j + 4 * s) p l p')))
+      (T := fun r ↦ (coreWord (fun t ↦ parity A (t + 1)) w (fun t ↦ parity A' (t + 1))).drop r)
+      (fun d p l p' ↦ by
+        rw [pow_succ, ← Matrix.mulVec_mulVec, pingPongCoreHam_mulVec]
+        simp only [Matrix.mulVec_add, Matrix.mulVec_sum, Matrix.mulVec_smul, dotProduct_add,
+          dotProduct_sum, dotProduct_smul, smul_eq_mul])
+      (fun p l p' hl ↦ by rw [pow_zero, Matrix.one_mulVec, hc p l p' hl, List.drop_zero])
+      (hzero A) (hzero A') (by simp)
+      (fun r hr ↦ ⟨w ⟨r, hr⟩, by rw [List.drop_eq_getElem_cons (by simpa using hr)]; simp⟩)
+      d hd (by rw [hcost]; exact hd)
+    simpa only [hcost, mul_assoc, hweight] using h
+  rw [Polynomial.aeval_eq_sum_range' (Nat.lt_succ_of_le hdeg), Matrix.sum_mulVec, dotProduct_sum,
+    Finset.sum_range_succ, Finset.sum_eq_zero fun d hd ↦ ?_, zero_add, Matrix.smul_mulVec,
+    dotProduct_smul, hF _ le_rfl, ite_eq_left rfl, smul_eq_mul]
+  have hd := Finset.mem_range.mp hd
+  rw [Matrix.smul_mulVec, dotProduct_smul, hF d hd.le, ite_eq_right hd.ne, smul_zero]
 
 /-- **Core Ping-Pong midpoint cut-rank lower bound:** for every bond dimension `B`, local
 dimension `q ≥ 2`, `j s : ℕ`, `k = j + 4 * s`, and every polynomial `P ∈ ℂ[X]` of degree at
@@ -699,101 +713,38 @@ theorem operatorSchmidtRank_cutOperator_aeval_pingPongCoreHam_ge
           (interval (pingPongCoreLen B (j + 4 * s)) 0 (pingPongMidCut B (j + 4 * s)))
           (Polynomial.aeval (pingPongCoreHam hq B (j + 4 * s)) P)) := by
   classical
-  let k := j + 4 * s
-  let N := pingPongCoreLen B k
-  let S := interval N 0 (pingPongMidCut B k)
-  have hcardIdx : Fintype.card (PingPongIdx B j s) = B ^ j * (j + 1).choose (2 * s) := by
-    have he : {A : Finset (Fin (j + 1)) // A.card = 2 * s} ≃
-        ↥(Finset.powersetCard (2 * s) (Finset.univ : Finset (Fin (j + 1)))) :=
-      { toFun := fun A ↦
-          ⟨A.val, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, A.property⟩⟩
-        invFun := fun A ↦ ⟨A.val, (Finset.mem_powersetCard.mp A.property).2⟩
-        left_inv := fun _ ↦ rfl
-        right_inv := fun _ ↦ rfl }
-    simp only [PingPongIdx, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin,
-      Fintype.card_congr he, Fintype.card_coe, Finset.card_powersetCard, Finset.card_univ]
-  rw [← hcardIdx]
-  let uL : PingPongIdx B j s → (S → Fin q) → ℂ :=
-    fun idx σL ↦ ∏ v : S, ppFullBra hq idx idx v.val (σL v)
-  let vL : PingPongIdx B j s → (S → Fin q) → ℂ :=
-    fun _ τL ↦ ∏ v : S, ppFullKet (B := B) (j := j) (s := s) hq v.val (τL v)
-  let uR : PingPongIdx B j s → ({v : Fin N // v ∉ S} → Fin q) → ℂ :=
-    fun idx σR ↦ ∏ v : {v : Fin N // v ∉ S}, ppFullBra hq idx idx v.val (σR v)
-  let vR : PingPongIdx B j s → ({v : Fin N // v ∉ S} → Fin q) → ℂ :=
-    fun _ τR ↦
-      ∏ v : {v : Fin N // v ∉ S}, ppFullKet (B := B) (j := j) (s := s) hq v.val (τR v)
-  refine card_le_operatorSchmidtRank_of_bilinear_injective _ uL vL uR vR ?_
-  intro x y hxy
-  have hsub : (Matrix.of fun i j' : PingPongIdx B j s ↦
-      ∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂, uL i a₁ * uR j' b₁ *
-        ManyBody.cutOperator (X := fun _ ↦ Fin q) S
-          (Polynomial.aeval (pingPongCoreHam hq B k) P) (a₁, b₁) (a₂, b₂) *
-        vL i a₂ * vR j' b₂) *ᵥ (x - y) = 0 := by
-    rw [Matrix.mulVec_sub, hxy, sub_self]
-  suffices h0 : x - y = 0 from sub_eq_zero.mp h0
-  let v := x - y
+  let ι := (Fin j → Fin B) × {A : Finset (Fin (j + 1)) // A.card = 2 * s}
+  have hcard : Fintype.card ι = B ^ j * (j + 1).choose (2 * s) := by
+    simp [ι, Fintype.card_prod]
+  let α (A : {A : Finset (Fin (j + 1)) // A.card = 2 * s}) (t : Fin j) : Fin 2 :=
+    parity A.val (t + 1)
+  obtain ⟨cL, cR, hcL, hcR, hc⟩ := exists_coreBra_dotProduct_eq (q := q) (B := B) hq
+    (Nat.le_add_right j (4 * s))
+  rw [← hcard]
+  refine card_le_operatorSchmidtRank_cutOperator_of_pairing (leftHalf B (j + 4 * s)) _
+    (fun i : ι ↦ coreBra hq (Nat.le_add_right _ _) (α i.2) i.1)
+    (coreKet hq B (j + 4 * s) 0 [] 0) ?_
+  refine (injective_iff_map_eq_zero (Matrix.mulVecLin _)).mpr fun x hx ↦ ?_
   funext ⟨w, A⟩
-  have hisoM_ne : isoBulkScalar hq (s := s) w ≠ 0 :=
-    wordIsolator_prod_ne_zero_self hq (targetBulkWord (s := s) w)
-  have hisoL_ne (B' : {B' : Finset (Fin (j + 1)) // B'.card = 2 * s}) :
-      isoClockScalar hq B' ≠ 0 :=
-    wordIsolator_prod_ne_zero_self hq (targetClockWord B')
-  let z : {B' : Finset (Fin (j + 1)) // B'.card = 2 * s} → ℂ :=
-    fun B' ↦ isoClockScalar hq B' * v (w, B')
-  have hz0 : overlapGramMatrix (j + 1) (2 * s) *ᵥ z = 0 := by
+  have hz : overlapGramMatrix (j + 1) (2 * s) *ᵥ (fun A' ↦ cR (α A') w * x (w, A')) = 0 := by
     funext A'
-    have hrow := congrFun hsub (w, A')
-    simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply] at hrow
-    have hrewrite (idxR : PingPongIdx B j s) :
-        (∑ a₁, ∑ a₂, ∑ b₁, ∑ b₂, uL (w, A') a₁ * uR idxR b₁ *
-          ManyBody.cutOperator (X := fun _ ↦ Fin q) S
-            (Polynomial.aeval (pingPongCoreHam hq B k) P) (a₁, b₁) (a₂, b₂) *
-          vL (w, A') a₂ * vR idxR b₂) =
-        if w = idxR.1 then
-          P.coeff k * isoBulkScalar hq (s := s) w ^ 2 * isoClockScalar hq A' *
-            isoClockScalar hq idxR.2 * (1 / 2 : ℂ) ^ (4 * s) *
-            overlapGramMatrix (j + 1) (2 * s) A' idxR.2
-        else 0 := by
-      rw [cutOperator_bilin_eq_siteBilin S (fun v ↦ ppFullBra hq (w, A') (w, A') v.val)
-        (fun v ↦ ppFullKet (B := B) (j := j) (s := s) hq v.val)
-        (fun v ↦ ppFullBra hq idxR idxR v.val)
-        (fun v ↦ ppFullKet (B := B) (j := j) (s := s) hq v.val)]
-      have hu : (fun v : Fin N ↦ if v ∈ S then ppFullBra hq (w, A') (w, A') v else
-          ppFullBra hq idxR idxR v) = ppFullBra hq (w, A') idxR :=
-        funext (ppFullBra_cut_eq hq (w, A') idxR)
-      have hv : (fun v : Fin N ↦ if v ∈ S then ppFullKet (B := B) (j := j) (s := s) hq v else
-          ppFullKet (B := B) (j := j) (s := s) hq v) =
-          ppFullKet (B := B) (j := j) (s := s) hq := by
-        funext i; split_ifs <;> rfl
-      simp only [dite_eq_ite, hu, hv]
-      exact siteBilin_aeval_pingPongCoreHam hq P hdeg (w, A') idxR
-    simp_rw [hrewrite] at hrow
-    have hfac :
-        (∑ j' : PingPongIdx B j s,
-            (if w = j'.1 then
-              P.coeff k * isoBulkScalar hq (s := s) w ^ 2 * isoClockScalar hq A' *
-                isoClockScalar hq j'.2 * (1 / 2 : ℂ) ^ (4 * s) *
-                overlapGramMatrix (j + 1) (2 * s) A' j'.2
-            else 0) * v j') =
-          (P.coeff k * isoBulkScalar hq (s := s) w ^ 2 * isoClockScalar hq A' *
-            (1 / 2 : ℂ) ^ (4 * s)) *
-            (overlapGramMatrix (j + 1) (2 * s) *ᵥ z) A' := by
-      simp only [PingPongIdx, Fintype.sum_prod_type]
-      rw [Finset.sum_eq_single w]
-      · simp only [↓reduceIte, Matrix.mulVec, dotProduct, z, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun B' _ ↦ by ring
-      · intro w' _ hw'; simp [Ne.symm hw']
-      · intro h; exact absurd (Finset.mem_univ w) h
-    rw [hfac] at hrow
-    have hscale : P.coeff k * isoBulkScalar hq (s := s) w ^ 2 * isoClockScalar hq A' *
-        (1 / 2 : ℂ) ^ (4 * s) ≠ 0 := by
-      refine mul_ne_zero (mul_ne_zero (mul_ne_zero hlead (pow_ne_zero 2 hisoM_ne))
-        (hisoL_ne A')) (pow_ne_zero (4 * s) (by norm_num))
-    exact (mul_eq_zero.mp hrow).resolve_left hscale
-  have hz_eq : z = 0 := overlapGramMatrix_mulVec_injective (j + 1) (2 * s)
-    (by rw [hz0, Matrix.mulVec_zero])
-  have hA0 : isoClockScalar hq A * v (w, A) = 0 := congrFun hz_eq A
-  exact (mul_eq_zero.mp hA0).resolve_left (hisoL_ne A)
+    have hrow := congrFun hx (w, A')
+    simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
+      Matrix.of_apply, Pi.zero_apply, ι, Fintype.sum_prod_type] at hrow
+    have hterm (w' : Fin j → Fin B) (A'' : {A : Finset (Fin (j + 1)) // A.card = 2 * s}) :=
+      coreBra_dotProduct_aeval hq P hdeg A'.property A''.property w w'
+        (hc (α A') w (α A'') w')
+    simp only [dotProduct, Matrix.mulVec] at hterm
+    simp only [α, hterm] at hrow
+    rw [Finset.sum_eq_single w (fun w' _ hw' ↦ by simp [hw'.symm]) (by simp)] at hrow
+    refine (mul_eq_zero.mp (Eq.trans ?_ hrow)).resolve_left
+      (mul_ne_zero (mul_ne_zero hlead (hcL (α A') w))
+        (pow_ne_zero (4 * s) (one_div_ne_zero (two_ne_zero (α := ℂ)))))
+    simp only [Matrix.mulVec, dotProduct, Finset.mul_sum, ↓reduceIte, overlapGramMatrix, α]
+    exact Finset.sum_congr rfl fun A'' _ ↦ by ring
+  have := congrFun (overlapGramMatrix_mulVec_injective (j + 1) (2 * s)
+    (hz.trans (Matrix.mulVec_zero _).symm)) A
+  exact (mul_eq_zero.mp this).resolve_left (hcR _ _)
 
 /-! ## Explicit exponential bounds for `B = 2` and general `B ≥ 2` -/
 
