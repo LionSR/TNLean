@@ -47,10 +47,6 @@ namespace TNLean.PEPS
 
 section CommutingProjectorHelpers
 
-private theorem isStarProjection_posSemidef {α : Type*} [Fintype α]
-    {P : Matrix α α ℂ} (hP : IsStarProjection P) : P.PosSemidef := by
-  classical exact Matrix.nonneg_iff_posSemidef.mp hP.nonneg
-
 private theorem commuting_projectors_list_gap {α ι : Type*} [Fintype α] [DecidableEq α]
     (P : ι → Matrix α α ℂ) (l : List ι)
     (hproj : ∀ i ∈ l, IsStarProjection (P i))
@@ -92,8 +88,8 @@ private theorem commuting_projectors_list_gap {α ι : Type*} [Fintype α] [Deci
           ((t.map P).sum - (1 - Qt)) + P a * (1 - Qt) := by
         rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one]; abel
       rw [hid]
-      exact hgapQt.add (isStarProjection_posSemidef
-        (hpa.mul hQt.one_sub ((Commute.one_right _).sub_right hcaQt)))
+      exact hgapQt.add (Matrix.nonneg_iff_posSemidef.mp
+        (hpa.mul hQt.one_sub ((Commute.one_right _).sub_right hcaQt)).nonneg)
 
 private theorem isometry_conj_isStarProjection {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] {E : Matrix β α ℂ} (hE : Eᴴ * E = 1)
@@ -624,7 +620,8 @@ theorem posSemidef_twoByTwoLocalAncillaHamiltonian (ι : (Fin 4 → G) ↪ (Fin 
   classical
   rw [twoByTwoLocalAncillaHamiltonian, ManyBody.LocalInteraction.hamiltonian]
   exact Matrix.posSemidef_sum _ fun i _ ↦
-    isStarProjection_posSemidef (isStarProjection_twoByTwoLocalAncillaInteraction_term ι i)
+    Matrix.nonneg_iff_posSemidef.mp
+      (isStarProjection_twoByTwoLocalAncillaInteraction_term ι i).nonneg
 
 /-- **Uniform unit spectral gap of `H_anc^loc` (`width, height ≥ 1`):**
 `1 - |Ω_anc⟩⟨Ω_anc| ≤ H_anc^loc`, independent of system size, group `G`, and dimension `|P|`.
@@ -685,8 +682,8 @@ theorem isFrustrationFree_twoByTwoLocalAncillaInteraction (ι : (Fin 4 → G) �
     (twoByTwoLocalAncillaInteraction (width := width) (height := height) ι).IsFrustrationFree := by
   classical
   refine ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
-    (fun i ↦ isStarProjection_posSemidef
-      (isStarProjection_twoByTwoLocalAncillaInteraction_term ι i))
+    (fun i ↦ Matrix.nonneg_iff_posSemidef.mp
+      (isStarProjection_twoByTwoLocalAncillaInteraction_term ι i).nonneg)
     ((Submodule.ne_bot_iff _).mpr ⟨Ωanc ι,
       ManyBody.Interaction.mem_zeroSpace_iff.mpr
         (twoByTwoLocalAncillaInteraction_term_mulVec_bell ι),
@@ -705,7 +702,7 @@ theorem posSemidef_and_ker_twoByTwoGlobalAncillaProjector (ι : (Fin 4 → G) �
       IsStarProjection (twoByTwoGlobalAncillaProjector (width := width) (height := height) ι) := by
     exact (Matrix.isStarProjection_vecMulVec_of_norm_eq_one
       (norm_twoByTwoEmbeddedBellState (width := width) (height := height) ι)).one_sub
-  refine ⟨isStarProjection_posSemidef hproj, le_antisymm (fun ψ hψ ↦ ?_) ?_⟩
+  refine ⟨Matrix.nonneg_iff_posSemidef.mp hproj.nonneg, le_antisymm (fun ψ hψ ↦ ?_) ?_⟩
   · have hPψ : twoByTwoGlobalAncillaProjector (width := width) (height := height) ι *ᵥ ψ.ofLp = 0 :=
       congrArg WithLp.ofLp hψ
     rw [Submodule.mem_span_singleton]

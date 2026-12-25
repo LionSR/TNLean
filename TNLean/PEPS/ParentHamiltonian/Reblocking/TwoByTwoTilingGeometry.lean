@@ -24,8 +24,9 @@ excited-spectrum / semi-regular reblocking modules):
    `toEuclideanLin_conjTranspose_of_isometryEquiv`, `physicalStateProductRight`,
    `physicalStateProductRightIsometry`, `starProjection_map_physicalStateProductRight`,
    `toMatrix_starProjection_map_physicalStateProductRight`,
-   `unitary_conjugate_kernel_and_projector`, `physicalSubspaceProduct`,
-   `finrank_physicalSubspaceProduct`, and `submoduleIsometryEquiv`.
+   `unitary_conjugate_starProjectionMatrix`, `unitary_conjugate_kernel_and_projector`,
+   `physicalSubspaceProduct`, `finrank_physicalSubspaceProduct`, `submoduleIsometryEquiv`, and
+   `physicalStateProduct_factorization_of_step`.
 2. **Unified depth-1 blockwise ambient unitaries and open-network combinatorics:**
    `twoByTwoBlockSplitEquiv`, `openLegConfig`, `openNetPhysEquiv`, `openNetBondPackEquiv`,
    `twoByTwoDepthOneSplitEquiv`, `twoByTwoDepthOneAmbientMatrix`, `onSiteUnitary`,
@@ -158,6 +159,41 @@ def submoduleIsometryEquiv {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerP
      norm_map' := fun x ↦ U.norm_map x.val } : S₁ ≃ₗᵢ[ℂ] Submodule.map U.toLinearMap S₁).trans
     (LinearIsometryEquiv.ofEq _ _ hmap)
 
+/-- Tensoring with a unit vector `ω` identifies `K` isometrically with `K ⊗ ℂ ω`. SCP10, 6.6. -/
+def physicalStateProductRightEquiv [Fintype ι] [Fintype κ] (ω : EuclideanSpace ℂ κ) (hω : ‖ω‖ = 1)
+    (K : Submodule ℂ (EuclideanSpace ℂ ι)) : K ≃ₗᵢ[ℂ] K.map (physicalStateProductRight ω) :=
+  let J := (physicalStateProductRightIsometry (ι := ι) ω hω).comp K.subtypeₗᵢ
+  J.equivRange.trans <| LinearIsometryEquiv.ofEq _ _ <| Submodule.ext fun _ ↦
+    ⟨fun ⟨⟨y, hy⟩, hz⟩ ↦ ⟨y, hy, hz⟩, fun ⟨y, hy, hz⟩ ↦ ⟨⟨y, hy⟩, hz⟩⟩
+
+/-- A unitary carrying a subspace `S` onto `L` conjugates the orthogonal projector onto `S` into
+the one onto `L`. Source: SCP10, Observation 6.6. -/
+theorem unitary_conjugate_starProjectionMatrix {α β : Type*} [Fintype α] [Fintype β]
+    [DecidableEq α] [DecidableEq β] (U : EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ β)
+    (M : Matrix β α ℂ) (hM : Matrix.toEuclideanLin M = U.toLinearMap)
+    (S : Submodule ℂ (EuclideanSpace ℂ α)) (L : Submodule ℂ (EuclideanSpace ℂ β))
+    (hmap : Submodule.map U.toLinearMap S = L) :
+    M * S.starProjectionMatrix * Mᴴ = L.starProjectionMatrix := by
+  subst hmap
+  apply Matrix.toEuclideanLin.injective; ext1 y
+  rw [Submodule.toEuclideanLin_starProjectionMatrix, Matrix.toLpLin_mul_same,
+    Matrix.toLpLin_mul_same, LinearMap.comp_apply, LinearMap.comp_apply, hM,
+    toEuclideanLin_conjTranspose_of_isometryEquiv U M hM,
+    Submodule.toEuclideanLin_starProjectionMatrix]
+  exact (U.toLinearIsometry.map_starProjection S (U.symm y)).trans
+    (congrArg (S.map U.toLinearMap).starProjection (U.apply_symm_apply y))
+
+/-- A unitary carrying `S` onto `K ⊗ ℂ ω` identifies `S` isometrically with `K`. SCP10, 6.6. -/
+theorem exists_isometryEquiv_physicalStateProduct {α : Type*} [Fintype α] [Fintype ι] [Fintype κ]
+    (U : EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ (ι × κ))
+    (S : Submodule ℂ (EuclideanSpace ℂ α)) (K : Submodule ℂ (EuclideanSpace ℂ ι))
+    (ω : EuclideanSpace ℂ κ) (hω : ‖ω‖ = 1)
+    (hmap : Submodule.map U.toLinearMap S = Submodule.map (physicalStateProductRight ω) K) :
+    ∃ Φ : S ≃ₗᵢ[ℂ] K, ∀ x : S, U x.val = physicalStateProduct (Φ x).val ω :=
+  ⟨(submoduleIsometryEquiv U S _ hmap).trans (physicalStateProductRightEquiv ω hω K).symm,
+    fun x ↦ (congrArg Subtype.val ((physicalStateProductRightEquiv ω hω K).apply_symm_apply
+      (submoduleIsometryEquiv U S _ hmap x))).symm⟩
+
 /-- Unitary conjugation of a PSD operator and its kernel/orthogonal projector onto `K ⊗ ℂ ω`.
 Source: SCP10, Observation 6.6. -/
 theorem unitary_conjugate_kernel_and_projector
@@ -176,37 +212,18 @@ theorem unitary_conjugate_kernel_and_projector
         Matrix.kroneckerMap (· * ·) (Gc.starProjectionMatrix)
           (Matrix.vecMulVec ω.ofLp (star ω.ofLp)) ∧
       ∃ Φ : Gf ≃ₗᵢ[ℂ] Gc, ∀ x : Gf, U x.val = physicalStateProduct (Φ x).val ω := by
-  dsimp only; let Gf := (Matrix.toEuclideanLin Hf).ker; let Gc := (Matrix.toEuclideanLin Hc).ker
-  have hadj := toEuclideanLin_conjTranspose_of_isometryEquiv U M hM
-  refine ⟨hHf.mul_mul_conjTranspose_same M, ?_, ?_, ?_⟩
-  · rw [← hmap]; ext y
-    change Matrix.toEuclideanLin (M * Hf * Mᴴ) y = 0 ↔ y ∈ Submodule.map U.toLinearMap Gf
-    rw [show Matrix.toEuclideanLin (M * Hf * Mᴴ) y = U (Matrix.toEuclideanLin Hf (U.symm y)) by
-        rw [Matrix.toLpLin_mul_same, Matrix.toLpLin_mul_same, LinearMap.comp_apply,
-          LinearMap.comp_apply, hM, hadj]; rfl, Submodule.mem_map]
-    exact ⟨fun hy ↦ ⟨U.symm y, U.injective (by simpa only [map_zero,
-      EmbeddingLike.map_eq_zero_iff] using hy), U.apply_symm_apply y⟩,
-      fun ⟨x, hx, hxy⟩ ↦ by rw [← hxy]; change U (Matrix.toEuclideanLin Hf (U.symm (U x))) = 0
-                            rw [U.symm_apply_apply, hx, map_zero]⟩
-  · rw [← toMatrix_starProjection_map_physicalStateProductRight Gc ω hω]
-    apply Matrix.toEuclideanLin.injective
-    rw [Submodule.toEuclideanLin_starProjectionMatrix]; ext1 y
+  refine ⟨hHf.mul_mul_conjTranspose_same M, ?_,
+    (unitary_conjugate_starProjectionMatrix U M hM _ _ hmap).trans
+      (toMatrix_starProjection_map_physicalStateProductRight _ ω hω),
+    exists_isometryEquiv_physicalStateProduct U _ _ ω hω hmap⟩
+  rw [← hmap]; ext y
+  change Matrix.toEuclideanLin (M * Hf * Mᴴ) y = 0 ↔ _
+  rw [show Matrix.toEuclideanLin (M * Hf * Mᴴ) y = U (Matrix.toEuclideanLin Hf (U.symm y)) by
     rw [Matrix.toLpLin_mul_same, Matrix.toLpLin_mul_same, LinearMap.comp_apply,
-      LinearMap.comp_apply, hM, hadj, Submodule.toEuclideanLin_starProjectionMatrix]
-    change U (Gf.starProjection (U.symm y)) = _
-    rw [show U (Gf.starProjection (U.symm y)) =
-        (Submodule.map U.toLinearMap Gf).starProjection (U (U.symm y)) from
-      U.toLinearIsometry.map_starProjection Gf (U.symm y), U.apply_symm_apply]
-    exact (show ∀ {K₁ K₂ : Submodule ℂ _}, K₁ = K₂ →
-      K₁.starProjection y = K₂.starProjection y from by rintro K _ rfl; rfl) hmap
-  · let J := (physicalStateProductRightIsometry (ι := β) ω hω).comp Gc.subtypeₗᵢ
-    have hJ : LinearMap.range J.toLinearMap = Submodule.map (physicalStateProductRight ω) Gc := by
-      ext z; simp only [LinearMap.mem_range, Submodule.mem_map]
-      exact ⟨fun ⟨⟨y, hy⟩, hz⟩ ↦ ⟨y, hy, hz⟩, fun ⟨y, hy, hz⟩ ↦ ⟨⟨y, hy⟩, hz⟩⟩
-    exact ⟨((submoduleIsometryEquiv U Gf _ hmap).trans
-        (LinearIsometryEquiv.ofEq _ _ hJ.symm)).trans J.equivRange.symm,
-      fun x ↦ (congrArg Subtype.val (LinearIsometryEquiv.apply_symm_apply J.equivRange
-        (LinearIsometryEquiv.ofEq _ _ hJ.symm (submoduleIsometryEquiv U Gf _ hmap x)))).symm⟩
+      LinearMap.comp_apply, hM, toEuclideanLin_conjTranspose_of_isometryEquiv U M hM]; rfl,
+    map_eq_zero_iff U U.injective]
+  exact ⟨fun hy ↦ ⟨U.symm y, hy, U.apply_symm_apply y⟩, fun ⟨x, hx, hxy⟩ ↦ by
+    rw [← hxy]; change Matrix.toEuclideanLin Hf (U.symm (U x)) = 0; rwa [U.symm_apply_apply]⟩
 
 /-- Tensor product of two physical subspaces inside `EuclideanSpace ℂ (ι × κ)`. SCP10, 6.5–6.6. -/
 def physicalSubspaceProduct (K : Submodule ℂ (EuclideanSpace ℂ ι))
@@ -263,6 +280,60 @@ theorem finrank_physicalSubspaceProduct [Finite ι] [Finite κ]
     exact physicalSubspaceProduct_span_range (Subtype.val ∘ bK) (Subtype.val ∘ bL)
   rw [hspan, finrank_span_eq_card hortho.linearIndependent, Fintype.card_prod,
     Fintype.card_fin, Fintype.card_fin]
+
+/-- A linear map sending a spanning family to nonzero multiples of another family maps one span
+onto the other. -/
+theorem map_span_range_eq_of_smul {S E F : Type*} [AddCommMonoid E] [Module ℂ E]
+    [AddCommMonoid F] [Module ℂ F] (f : E →ₗ[ℂ] F) {u : S → E} {v : S → F} {r : ℂ} (hr : r ≠ 0)
+    (h : ∀ i, f (u i) = r • v i) :
+    Submodule.map f (Submodule.span ℂ (Set.range u)) = Submodule.span ℂ (Set.range v) := by
+  rw [Submodule.map_span, ← Set.range_comp]
+  refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_le.mpr ?_) <;> rintro _ ⟨i, rfl⟩
+  · rw [Function.comp_apply, h i]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+  · rw [← inv_smul_smul₀ hr (v i), ← h i]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+
+/-- **Consequences of a factorizing renormalization step.** Let a unitary `U` send every state of
+a family `ψf` to a positive multiple of a product of a state of `ψc` and a unit vector of `Ω`, and
+let every pair of labels of `ψc` and `Ω` occur. Then the normalized states, all superpositions and
+the whole span factorize in the same way. Source: SCP10, Observations 6.5–6.6. -/
+theorem physicalStateProduct_factorization_of_step {S F J K γ : Type*} [Fintype S] [Fintype ι]
+    [Fintype κ] [Fintype γ] (U : EuclideanSpace ℂ γ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (ι × κ))
+    (ψf : F → EuclideanSpace ℂ γ) (ψc : J → EuclideanSpace ℂ ι) (Ω : K → EuclideanSpace ℂ κ)
+    {s : S → F} (hs : Function.Surjective s) {p : S → J × K} (hp : Function.Surjective p)
+    {R : ℝ} (hR : 0 < R) (hΩ : ∀ δ, ‖Ω δ‖ = 1)
+    (hstep : ∀ i, U (ψf (s i)) = (R : ℂ) • physicalStateProduct (ψc (p i).1) (Ω (p i).2)) :
+    let Imf := Submodule.span ℂ (Set.range ψf)
+    let Imc := Submodule.span ℂ (Set.range ψc)
+    let Lanc := Submodule.span ℂ (Set.range Ω)
+    (∀ i,
+      U.symm (physicalStateProduct (ψc (p i).1) (Ω (p i).2)) = (R : ℂ)⁻¹ • ψf (s i) ∧
+      U ((‖ψf (s i)‖ : ℂ)⁻¹ • ψf (s i)) =
+        physicalStateProduct ((‖ψc (p i).1‖ : ℂ)⁻¹ • ψc (p i).1) (Ω (p i).2) ∧
+      U.symm (physicalStateProduct ((‖ψc (p i).1‖ : ℂ)⁻¹ • ψc (p i).1) (Ω (p i).2)) =
+        (‖ψf (s i)‖ : ℂ)⁻¹ • ψf (s i)) ∧
+      (∀ z : S → ℂ, U (∑ i, z i • ψf (s i)) =
+        (R : ℂ) • ∑ i, z i • physicalStateProduct (ψc (p i).1) (Ω (p i).2)) ∧
+      Submodule.map U.toLinearMap Imf = physicalSubspaceProduct Imc Lanc ∧
+      (∃ Φ : Imf ≃ₗᵢ[ℂ] physicalSubspaceProduct Imc Lanc, ∀ x : Imf, (Φ x).val = U x.val) ∧
+      Module.finrank ℂ Imf = Module.finrank ℂ Imc * Module.finrank ℂ Lanc := by
+  dsimp only
+  have hR' : (R : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hR.ne'
+  have hmap : Submodule.map U.toLinearMap (Submodule.span ℂ (Set.range ψf)) =
+      physicalSubspaceProduct (Submodule.span ℂ (Set.range ψc))
+        (Submodule.span ℂ (Set.range Ω)) := by
+    rw [physicalSubspaceProduct_span_range, ← hs.range_comp ψf, ← hp.range_comp]
+    exact map_span_range_eq_of_smul U.toLinearMap hR' hstep
+  let Φ := submoduleIsometryEquiv U _ _ hmap
+  refine ⟨fun i ↦ ?_, fun z ↦ ?_, hmap, ⟨Φ, fun _ ↦ rfl⟩,
+    by rw [Φ.toLinearEquiv.finrank_eq, finrank_physicalSubspaceProduct]⟩
+  · have hnorm := LinearIsometry.normalized_physicalStateProduct U.toLinearIsometry _ _ _ hR
+      (hΩ _) (hstep i)
+    exact ⟨U.symm_apply_eq.mpr (by rw [map_smul, hstep i, inv_smul_smul₀ hR']), hnorm,
+      U.symm_apply_eq.mpr hnorm.symm⟩
+  · rw [map_sum, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, hstep i, smul_comm]
 
 end HilbertSpaceProjectors
 
