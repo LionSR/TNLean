@@ -18,8 +18,8 @@ the signature before starting work on one of them.
 | 1070–1424 | symmetries in one dimension | 43 | 17 | 26 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 21 | 25 | 37 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
-| 2321–2630 | examples | 34 | 5 | 7 | 13 | 4 |
-| | total | 216 | 91 | 152 | 62 | 86 |
+| 2321–2630 | examples | 35 | 4 | 7 | 13 | 4 |
+| | total | 217 | 90 | 152 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -86,9 +86,10 @@ spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-inte
   \(\mathrm{Spin}(8)\to\mathrm{PSO}(8)\).
 - [1138] A unique gapped ground state is approximated by matrix product states, not equal to one.
 - [1399–1417] A normal tensor can have a matrix product operator symmetry with nontrivial \(F\) even
-  if all \(N_{ab}^c\le1\). For \(\mathrm{Rep}(S_3)\), \(O_\alpha|e\cdots e\rangle=d_\alpha|e\cdots
-  e\rangle\). The proof needs action multiplicity one; that form is
-  `exists_fusionFMatrix_eq_one_of_singleBlock`. The consequence for Hamiltonians fails with it.
+  if all \(N_{ab}^c\le1\): for \(\mathrm{Rep}(S_3)\), \(O_\alpha|e\cdots e\rangle=d_\alpha|e\cdots
+  e\rangle\) (`repS3MPO_isMPOSymmetric_repS3UnitState`, `exists_fusionFMatrix_ne_one_repS3MPO`). The
+  proof needs action multiplicity one; that form is `exists_fusionFMatrix_eq_one_of_singleBlock`.
+  The consequence for Hamiltonians fails with it (`glm23_mpo_symmetric_mps_scope.tex`).
 - [1468] The entries of the operators are the cocycle only for the canonical representative.
 - [1561] "Exactly \(N\) fixed points" holds in the deconfined phase only, as [1564] itself implies.
 - [1572] Lagrangian subgroups exist for abelian anyons; in general one needs a Lagrangian algebra.
@@ -111,9 +112,10 @@ spectrum [1171], and the Lieb–Schultz–Mattis obstruction for every half-inte
 - [2256] A commuting parent Hamiltonian does not give local topological order: the GHZ state in two
   dimensions.
 - [2531] \(c_{2n}c_{2n+1}|\Omega\rangle=0\) forces \(|\Omega\rangle=0\), since the product is
-  invertible; \((c_{2n}+ic_{2n+1})|\Omega\rangle=0\) is meant. With the usual ordering of the modes
-  the printed tensors do not give the paired state for \(N=3,4,5\), while \(A^1\to\pm iA^1\) does, the
-  closing pair included. The second statement is a numerical check, not a proof.
+  invertible; \((c_{2n}+ic_{2n+1})|\Omega\rangle=0\) is meant. The order of the fermions is not
+  fixed: the printed tensors give the paired state on the ring when the fermions are created from
+  the last site to the first (`kitaevRingState_pairing`), and not in the opposite order for
+  \(N\ge3\) (`kitaevTwistedCoeff_not_eigenvector`; `rmp_kitaev_chain_bosonic_scope.tex`).
 
 The other imprecise passages are corrected in Lean or in a note: [440, 752, 886, 894, 952, 978,
 1149, 1445, 1472, 1563, 2036, 2123, 2168, 2185, 2275, 2387, 2402, 2447, 2452, 2460, 2514, 2548,
@@ -166,8 +168,8 @@ in the adjoint normalization \(\sum A^{i\dagger}A^i=1\) (s) ✓; [1964] symmetri
 [2256] stability of isometric PEPS (s); [2287]
 uncle Hamiltonians, all lengths (s).
 
-**2321–2630.** [2452] coefficients of the primal quantum-double network for general groups (s); [2530]
-Kitaev ring (s); [2540] the correlation formula is a definition; [2609] the shift and time-dependent
+**2321–2630.** [2452] coefficients of the primal quantum-double network for general groups (s);
+[2540] the correlation formula is a definition; [2609] the shift and time-dependent
 evolutions (s) ✓; [2615] string-net tensors with multiplicities.
 
 ## Missing

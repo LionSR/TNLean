@@ -180,6 +180,33 @@ The graded claims hold in the following form, proved in
               \leanid{MPSTensor.kitaevDouble_twistedCoeff_eq_reduced_gradedCoeff}.}
 \end{enumerate}
 
+\section{The vacuum and the order of the fermions}
+The source defines the vacuum by $c_{2n}c_{2n+1}\ket\Omega=0$ with
+$\{c_j,c_k\}=2\delta_{jk}$. The product $c_{2n}c_{2n+1}$ is invertible, so the
+condition is read as $(c_{2n}+ic_{2n+1})\ket\Omega=0$ for $n=1,\ldots,N$, with
+$c_{2N+1}=c_1$.\footnote{Source traceability:
+    \path{Papers/2011.12127/TN-Review-main.tex}, lines 2526--2532.}
+
+The source does not say in which order the fermions of
+$\ket{i_1}\otimes_g\cdots\otimes_g\ket{i_N}$ are created, and the printed
+matrices depend on it. Let $k$ be the number of occupied sites. In the
+increasing order $(a_1^\dagger)^{i_1}\cdots(a_N^\dagger)^{i_N}\ket0$ one has
+$-ic_{2n}c_{2n+1}=X_nX_{n+1}$ for $n<N$, so the amplitudes of $\ket\Omega$ are
+constant on odd $k$. The printed amplitudes are $2(-1)^{(k+1)/2}$. They are not
+an eigenvector of $-ic_2c_3$ for $N\ge3$. In the reversed order
+$(a_N^\dagger)^{i_N}\cdots(a_1^\dagger)^{i_1}\ket0$ they are multiplied by
+$(-1)^{k(k-1)/2}$ and become the constant $-2$, which satisfies all $N$
+conditions, the closing bond included.\footnote{Results:
+    \leanid{MPSTensor.kitaevRingState_eq},
+    \leanid{MPSTensor.kitaevRingState_pairing}, and
+    \leanid{MPSTensor.kitaevTwistedCoeff_not_eigenvector}, in
+    \path{TNLean/MPS/Examples/KitaevChain/KitaevRing.lean}.}
+The printed tensor is therefore correct for the reversed order. For the
+increasing order one takes $A^1=Y=\sigma_y$, as the source does in
+Section~III.A.4: then $\tr(YA^{i_1}\cdots A^{i_N})=\tr\sigma_y^{k+1}=2$ for odd
+$k$.\footnote{Source traceability:
+    \path{Papers/2011.12127/TN-Review-main.tex}, line 1261.}
+
 \bibliographystyle{alpha}
 \bibliography{references}
 \end{document}

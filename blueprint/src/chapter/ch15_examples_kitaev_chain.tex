@@ -36,7 +36,9 @@ where $\otimes_g$ is the graded tensor product; the state has odd fermion
 parity~\cite[Section~II.B.4]{Cirac2021Matrix}.
 
 The ordinary matrix contraction gives the coefficients
-of~(\ref{eq:kitaev_chain_state}) in the ordered graded product basis:
+of~(\ref{eq:kitaev_chain_state}) in the ordered graded product basis.
+Theorem~\ref{thm:kitaev_ring_pairing} determines the order for which this is
+the paired state on a ring.
 Lemma~\ref{thm:kitaev_amplitudes} and
 Corollary~\ref{cor:kitaev_parity_supports} compute both twisted and
 untwisted coefficients and their parity supports, while
@@ -1194,6 +1196,61 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
         = U_S(\ker H_{\mathrm{open},N}^{\mathrm{FF}})$ by
     Theorem~\ref{thm:kitaev_hadamard_ground_space}(3). Unitarity of $U_S$ then
     gives the second equality in~(\ref{eq:kitaev_open_mps_ground_space}).
+\end{proof}
+
+\begin{definition}[Kitaev-chain state in reversed order]%
+    \label{def:kitaev_ring_state}
+    \lean{MPSTensor.kitaevRingState}
+    \leanok
+    \uses{def:kitaev_twisted_coeff}
+    Let $k(\sigma)$ be the number of occupied sites of $\sigma$. Creating the
+    fermions of $\sigma$ from the last site to the first, instead of from the
+    first to the last, changes the vector of $\sigma$ by
+    $(-1)^{k(\sigma)(k(\sigma)-1)/2}$. Put
+    \begin{align}
+        \Omega_N(\sigma)
+         & =(-1)^{k(\sigma)(k(\sigma)-1)/2}
+        \tr\bigl(YA^{\sigma_0}\cdots A^{\sigma_{N-1}}\bigr).
+        \label{eq:kitaev_ring_state}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[The Kitaev chain on a ring]%
+    \label{thm:kitaev_ring_pairing}
+    \lean{MPSTensor.kitaevRingState_eq,
+        MPSTensor.kitaevRingState_pairing,
+        MPSTensor.kitaevTwistedCoeff_not_eigenvector}
+    \leanok
+    \uses{def:kitaev_ring_state,def:kitaev_open_hamiltonian,def:kitaev_edge_modes}
+    The amplitude $\Omega_N(\sigma)$ is $-2$ if $k(\sigma)$ is odd and $0$ if
+    it is even. For $N\ge2$,
+    \begin{align}
+        -i\gamma_{2j+1}\gamma_{2j+2}\Omega_N & =\Omega_N
+        \quad(0\le j<N-1),                                \\
+        -i\gamma_{2N-1}\gamma_0\Omega_N      & =\Omega_N.
+        \label{eq:kitaev_ring_pairing}
+    \end{align}
+    Equivalently, $(\gamma_{2j+1}+i\gamma_{2j+2})\Omega_N=0$ on every bond of
+    the ring. Without the sign in~(\ref{eq:kitaev_ring_state}) and for
+    $N\ge3$, the amplitudes
+    $\tr(YA^{\sigma_0}\cdots A^{\sigma_{N-1}})$ are not an eigenvector of
+    $-i\gamma_1\gamma_2$~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:kitaev_amplitudes,thm:kitaev_open_hamiltonian_props,thm:kitaev_edge_modes,thm:kitaev_fermion_parity_props}
+    For odd $k$ the amplitude is $2(-1)^{(k+1)/2}$ by
+    Lemma~\ref{thm:kitaev_amplitudes}, and
+    $(-1)^{k(k-1)/2}=(-1)^{(k-1)/2}$. This gives the first statement. The
+    operator $-i\gamma_{2j+1}\gamma_{2j+2}$ is $X_jX_{j+1}$, which preserves
+    the parity of $k$ and so fixes $\Omega_N$. The closing operator
+    $-i\gamma_0\gamma_{2N-1}$ is $P_FX_0X_{N-1}$, and
+    $P_F\Omega_N=-\Omega_N$; anticommuting the two modes gives the second
+    identity. Without the sign, $X_0X_1$ sends the
+    configuration with only site $0$ occupied to the one with only site $1$
+    occupied, whose amplitudes agree. It sends the one with only site $2$
+    occupied to the one with sites $0,1,2$ occupied, whose amplitudes are
+    opposite.
 \end{proof}
 
 \begin{definition}[First excited single-domain-wall state]%
