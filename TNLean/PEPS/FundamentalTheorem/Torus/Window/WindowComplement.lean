@@ -99,7 +99,7 @@ theorem zmod_val_sub_shift (n : ℕ) [NeZero n] (v s : ZMod n) (L : ℕ) (hL : L
 `TNLean/PEPS/Graph/Torus/TorusRectangleRegion.lean`: when the offsets and positive lengths
 avoid the seam, the cyclic distances are the plain coordinate offsets.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem torusArcRectangle_eq_torusContiguousRectangle
     (xStart yStart xLen yLen : ℕ) (hxl : 0 < xLen) (hyl : 0 < yLen)
@@ -125,7 +125,7 @@ theorem torusArcRectangle_eq_torusContiguousRectangle
 exceeding the torus dimensions) is the union of the cyclic `L × K` windows
 sliding over it.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1322--1430 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1322--1430 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem torusArcRectangle_eq_biUnion_window {L K : ℕ} (hL : 0 < L) (hK : 0 < K)
     (s : TorusVertex width height) (xLen yLen : ℕ)

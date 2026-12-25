@@ -28,7 +28,7 @@ In the injective case the region is a single vertex.
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Theorem 3
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Theorem 3
   and the theorem labelled `normal`, lines 1407--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 - `Papers/1804.04964/paper_normal.tex`, lines 1205--1210 (one block against its

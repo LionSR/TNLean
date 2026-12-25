@@ -57,7 +57,7 @@ conjugation coefficient identity on `e` realized by a gauge `Z` (`hid`), the dat
 `EdgeCoeffIdentityWitness` whose region is the left end
 window.  The reference gauge is taken to be `Z` as well, so both witness identities are `hid`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1572 of
 `Papers/1804.04964/paper_normal.tex`; the corollary at lines 2297--2318;
 `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 5. -/
 noncomputable def windowEdgeCoeffIdentityWitness
@@ -111,7 +111,7 @@ conjugation coefficient identity `hid`.  The window and host injectivity
 conditions required by `windowEdgeCoeffIdentityWitness` then follow from the window hypotheses and
 `regionBlockedTensorInjective_windowComplement`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1572 of
 `Papers/1804.04964/paper_normal.tex`; the corollary at lines 2297--2318;
 `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 5. -/
 noncomputable def windowEdgeCoeffIdentityWitness_of_hypotheses

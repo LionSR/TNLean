@@ -748,7 +748,7 @@ out.
   Fundamental Theorem: shared edge blockings and one-site comparison regions,
   each region injective for both tensors, and every virtual bond space of both
   tensors nonzero.
-- **Source:** arXiv:1804.04964 §3, theorem labelled `normal`,
+- **Source:** arXiv:1804.04964 §4, theorem labelled `normal`,
   `Papers/1804.04964/paper_normal.tex:1576-1583`, with normality as defined at
   line 1318; the nonzero bond spaces are recorded as a Local fix in
   `docs/paper-gaps/peps_injective_ft_section3_route.tex`.

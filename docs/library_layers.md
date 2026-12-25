@@ -349,7 +349,7 @@ excluded from the root import and from the checks. It holds three counterexample
 | `PEPS/Injectivity/Entropy` | entropy and reduced densities of torus closures, simply connected regions, local equivalence of superpositions, controlled boundary densities |
 | `PEPS/Injectivity/Flux` | flux excitations: creation and measurement of conjugacy classes, cycle permutations, two-cycle moves, plaquette moves, measurement of joint fluxes, the double exchange |
 | `PEPS/Injectivity/FluxString` | swept flux strings and endpoint routes on the torus |
-| `PEPS/Injectivity/GInjective` | G-injective and G-isometric tensors in general: concatenation, matrix product states, ranges, virtual comparison, cuts, strips, link contraction, support coordinates, the native torus site |
+| `PEPS/Injectivity/GInjective` | G-injective and G-isometric tensors in general: concatenation, matrix product states, ranges, virtual comparison, cuts, strips, link contraction, support coordinates, physical measurements induced by virtual projections, the native torus site |
 | `PEPS/Injectivity/Multiplicity` | restoration of representation multiplicities on bonds: semi-regular bond isometries, coherent and product transports, theta coordinates, averaging and inserted graph states, weighted torus states |
 | `PEPS/Injectivity/Normal` | normal PEPS on the square lattice: blocking hypotheses, rectangular covers and tilings, translated edge blockings and their margins, region injectivity of rectangles |
 | `PEPS/Injectivity/Region` | injective vertices and regions: singleton regions, kernel descent, union closure, the lemmas for disjoint and overlapping unions, reindexing, arc injectivity of cycle tensors and closed MPS chains, one-edge blocking data |
