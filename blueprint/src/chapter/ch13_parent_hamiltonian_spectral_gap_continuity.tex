@@ -437,7 +437,7 @@ is recorded in
         MPSTensor.isParentInteraction_toEuclideanLin_isometricDeformationInteraction,
         MPSTensor.exists_uniform_isometricDeformation_parent_gap,
         MPSTensor.exists_uniform_isometricDeformation_interaction_gap,
-        MPSTensor.exists_blocked_isometricDeformation_parent_gap_of_isNormalTensor}
+        MPSTensor.exists_blocked_isometricDeformation_parent_gap_of_isNormal}
     \leanok
     \uses{thm:parent_left_polar_support,thm:positive_affine_physical_deformation_gap}
     Let $(A^j)_j$ be simultaneously one-site injective blocks of positive
@@ -459,8 +459,9 @@ is recorded in
     The interactions are continuous and have the deformed local
     ground spaces as their kernels.
 
-    As in \cite[lines~575--625, Appendix~A]{Schuch2011Phases}, for pairwise
-    inequivalent normalized normal blocks there is a positive initial blocking length $L$
+    As in \cite[lines~575--625, Appendix~A]{Schuch2011Phases}, for normal
+    blocks of positive bond dimension, no two of which are related by a gauge
+    transformation and a nonzero scalar, there is a positive initial blocking length $L$
     satisfying $L+1\leq3\max(\sum_jD_j,1)^5$, after which the constructed path
     has the canonical uniform gap just stated.
 \end{lemma}
@@ -883,8 +884,8 @@ is recorded in
     \label{thm:constructed_isometric_deformation_open_gap}
     \lean{MPSTensor.exists_uniform_isometricDeformation_open_parent_gap,
         MPSTensor.exists_uniform_isometricDeformation_open_interaction_gap,
-        MPSTensor.exists_blocked_isometricDeformation_open_parent_gap_of_isNormalTensor,
-        MPSTensor.exists_blocked_isometricDeformation_open_interaction_gap_of_isNormalTensor}
+        MPSTensor.exists_blocked_isometricDeformation_open_parent_gap_of_isNormal,
+        MPSTensor.exists_blocked_isometricDeformation_open_interaction_gap_of_isNormal}
     \leanok
     Let $(A^j)_j$ be simultaneously one-site injective blocks of positive
     bond dimensions, and form their joint polar decomposition $P=QW$.
@@ -896,7 +897,8 @@ is recorded in
     two-site parent projection of the unweighted sum of the polar blocks.
 
     Along the path of \cite[lines~575--625, Appendix~A]{Schuch2011Phases}, for
-    pairwise inequivalent normalized normal blocks each gap assertion applies
+    normal blocks of positive bond dimension, no two of which are related by a
+    gauge transformation and a nonzero scalar, each gap assertion applies
     after finite initial blocking at a positive length $L$ with
     $L+1\leq3\max(\sum_jD_j,1)^5$, where the chain length counts blocked
     sites.
