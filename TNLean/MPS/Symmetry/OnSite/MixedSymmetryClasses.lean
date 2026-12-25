@@ -166,15 +166,14 @@ def IsMixedSymmetricState (A : MPSTensor d D) : Prop :=
 
 variable {t r U}
 
-/-- For an invariant state of a balanced tensor, every symmetry acts by a phase and a unitary
-gauge. Source: arXiv:2011.12127, lines 1116–1120. -/
-theorem IsMixedSymmetricState.exists_unitary_gauge [NeZero D] {A : MPSTensor d D}
-    {σ : Matrix (Fin D) (Fin D) ℂ} (hA : Kraus.IsNormal A) (hσ : IsBalanced A σ)
-    (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
+/-- For an invariant state of a normal tensor, every symmetry acts by a nonzero factor and an
+invertible gauge. Source: arXiv:2011.12127, lines 1116–1120. -/
+theorem IsMixedSymmetricState.exists_gauge [NeZero D] {A : MPSTensor d D}
+    (hA : Kraus.IsNormal A) (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hmul : ∀ g h, U (g * h) = U g * parityConjMatrix (t g) (U h))
     (hsym : IsMixedSymmetricState t r U A) (g : G) :
-    ∃ φ : unitary ℂ, ∃ X ∈ Matrix.unitaryGroup (Fin D) ℂ, ∀ i,
-      mixedTensorAction A (U g) (t g) (r g) i = (φ : ℂ) • (Xᴴ * A i * X) := by
+    ∃ (c : ℂˣ) (X : GL (Fin D) ℂ), ∀ i,
+      mixedTensorAction A (U g) (t g) (r g) i = (c : ℂ) • (X⁻¹.val * A i * X.val) := by
   have hU1 : U 1 = 1 := by
     have h1 := hmul 1 1
     rw [mul_one, map_one, parityConjMatrix_one] at h1
@@ -195,9 +194,20 @@ theorem IsMixedSymmetricState.exists_unitary_gauge [NeZero D] {A : MPSTensor d D
     rw [h1, mpv_mixedTensorAction]
     exact Finset.sum_eq_zero fun τ _ ↦ by rw [not_not.1 (h0 _), map_zero, mul_zero]
   obtain ⟨c, hc, X, hX⟩ := exists_gaugeEquiv_smul_of_mpv_eq_smul_of_isNormal hA (hsym g) hne
-  obtain ⟨hcc, W, hW, h⟩ := hσ.exists_unitary_gauge hA (hσ.mixedTensorAction (hU g) (t g) (r g))
-    (c := c) (X := X⁻¹) fun i => by
-      rw [hX, inv_inv, Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul]
+  exact ⟨Units.mk0 c hc, X⁻¹, fun i => by
+    rw [hX, inv_inv, Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul, Units.val_mk0]⟩
+
+/-- For an invariant state of a balanced tensor, every symmetry acts by a phase and a unitary
+gauge. Source: arXiv:2011.12127, lines 1116–1120. -/
+theorem IsMixedSymmetricState.exists_unitary_gauge [NeZero D] {A : MPSTensor d D}
+    {σ : Matrix (Fin D) (Fin D) ℂ} (hA : Kraus.IsNormal A) (hσ : IsBalanced A σ)
+    (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
+    (hmul : ∀ g h, U (g * h) = U g * parityConjMatrix (t g) (U h))
+    (hsym : IsMixedSymmetricState t r U A) (g : G) :
+    ∃ φ : unitary ℂ, ∃ X ∈ Matrix.unitaryGroup (Fin D) ℂ, ∀ i,
+      mixedTensorAction A (U g) (t g) (r g) i = (φ : ℂ) • (Xᴴ * A i * X) := by
+  obtain ⟨c, X, hX⟩ := hsym.exists_gauge hA hU hmul g
+  obtain ⟨hcc, W, hW, h⟩ := hσ.exists_unitary_gauge hA (hσ.mixedTensorAction (hU g) (t g) (r g)) hX
   exact ⟨⟨c, Unitary.mem_iff.mpr ⟨hcc, by rw [mul_comm]; exact hcc⟩⟩, W, hW, h⟩
 
 /-- **The cocycles of an invariant state.** Let the balanced normal tensor `A` generate states that

@@ -77,6 +77,7 @@ public import TNLean.MPS.AreaLaw.EntropyScaling.QutritEntropy
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritMiddleTail
 public import TNLean.MPS.AreaLaw.EntropyScaling.RenyiApproximation
+public import TNLean.MPS.AreaLaw.EntropyScaling.RenyiMonotonicity
 public import TNLean.MPS.AreaLaw.EntropyScaling.RenyiObstruction
 public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
@@ -981,6 +982,7 @@ public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
 public import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
 public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.FundamentalTheorem.Periodic.TwoSiteUnitCell
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
@@ -1917,6 +1919,9 @@ public import TNLean.MPS.RFP.ResidualWordSpan
 public import TNLean.MPS.RFP.VirtualBondProjector
 public import TNLean.MPS.RFP.ZCLCharacterization
 public import TNLean.MPS.Symmetry.ContinuousFamily.CompactUnitalTensors
+public import TNLean.MPS.Symmetry.ContinuousFamily.GaugePath
+public import TNLean.MPS.Symmetry.ContinuousFamily.IndexPath
+public import TNLean.MPS.Symmetry.ContinuousFamily.MixedSymmetryPath
 public import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportCompression
 public import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
 public import TNLean.MPS.Symmetry.ContinuousFamily.TensorPathInvariance
@@ -2129,6 +2134,7 @@ public import TNLean.MPS.Symmetry.OnSite.GInjective
 public import TNLean.MPS.Symmetry.OnSite.GaugeFieldTensor
 public import TNLean.MPS.Symmetry.OnSite.IntegerFilling
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
+public import TNLean.MPS.Symmetry.OnSite.MixedSymmetryBlocking
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetryClasses
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
@@ -2143,6 +2149,7 @@ public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
 public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 public import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
 public import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
+public import TNLean.MPS.Symmetry.Projective.SemilinearPathInvariance
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateEdgeFamily
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateProductVectors
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
