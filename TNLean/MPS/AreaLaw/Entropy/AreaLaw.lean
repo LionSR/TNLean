@@ -494,6 +494,63 @@ private theorem abs_sitePos_sub_le_of_edist_le
   apply abs_sub_le_iff.mpr
   constructor <;> exact_mod_cast (by assumption)
 
+/-- **Two buffers in a graph.** Let `T` and `E` be regions at graph distance at least
+`(3 C (2 + b) + 4) log n`, with `b = 4 K`, and let every graph neighbourhood of `T` have entropy
+at most `K`. The neighbourhood `D` of `T` of radius `⌈w + 1⌉`, with `w = C (1 + b + log n)`, and the
+complement of the neighbourhood of twice that radius satisfy the hypotheses of information reset.
+Source: TNLean note, proof of Lemma `lem:logsep`, `part2a_mps_information.tex`, lines 477–488. -/
+private theorem mutualInformation_le_of_information_reset {n q : ℕ}
+    (G : SimpleGraph (Fin n)) {Ω : EuclideanSpace ℂ (Fin n → Fin q)} (hΩ : ‖Ω‖ = 1)
+    {T E : Finset (Fin n)} {K C I : ℝ} (hK : 0 ≤ K) (hC : 0 < C) (hn : Real.exp 1 ≤ (n : ℝ))
+    (hS : ∀ m : ℕ, ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω
+      (ManyBody.graphNeighborhood G T m) ≤ K)
+    (hsep : ∀ x ∈ T, ∀ y ∈ E, ∀ d : ℕ, G.edist x y ≤ d →
+      (3 * C * (2 + 4 * K) + 4) * Real.log n ≤ d)
+    (hreset : ∀ D D' : Finset (Fin n), Disjoint D D' → T ⊆ D → E ⊆ D' →
+      ManyBody.regionMutualInformation Ω D D' ≤ 4 * K →
+      (∀ x ∈ T, ∀ y ∉ D, ∀ d : ℕ, G.edist x y = d → C * (1 + 4 * K + Real.log n) < d) →
+      (∀ x ∈ E, ∀ y ∉ D', ∀ d : ℕ, G.edist x y = d → C * (1 + 4 * K + Real.log n) < d) →
+      ManyBody.regionMutualInformation Ω T E ≤ I) :
+    ManyBody.regionMutualInformation Ω T E ≤ I := by
+  have hlog : 1 ≤ Real.log n := (Real.le_log_iff_exp_le ((Real.exp_pos 1).trans_le hn)).mpr hn
+  set w := C * (1 + 4 * K + Real.log n) with hwdef
+  have hw : 0 < w := mul_pos hC (by linarith only [hK, hlog])
+  have hsep' : 3 * w + 4 ≤ (3 * C * (2 + 4 * K) + 4) * Real.log n := by
+    rw [hwdef]
+    nlinarith only [mul_nonneg (show 0 ≤ 3 * C * (1 + 4 * K) + 4 by positivity)
+      (sub_nonneg.mpr hlog)]
+  obtain ⟨m, hmlo, hmhi⟩ : ∃ m : ℕ, w + 1 ≤ m ∧ (m : ℝ) < w + 2 :=
+    ⟨⌈w + 1⌉₊, Nat.le_ceil _, (Nat.ceil_lt_add_one (by positivity)).trans_eq (by ring)⟩
+  have hfar {x y : Fin n} (hx : x ∈ T) (hy : y ∈ E) {d : ℕ} (hd : G.edist x y ≤ d) :
+      3 * w + 4 ≤ d := hsep'.trans (hsep x hx y hy d hd)
+  have hdisj : Disjoint (ManyBody.graphNeighborhood G T m)
+      (ManyBody.graphNeighborhood G T (2 * m))ᶜ := by
+    refine Finset.disjoint_left.mpr fun y hy hy' ↦ Finset.mem_compl.mp hy' ?_
+    obtain ⟨x, hx, h⟩ := ManyBody.mem_graphNeighborhood.mp hy
+    exact ManyBody.mem_graphNeighborhood.mpr
+      ⟨x, hx, h.trans (by exact_mod_cast (show m ≤ 2 * m by omega))⟩
+  refine hreset _ _ hdisj
+    (fun x hx ↦ ManyBody.mem_graphNeighborhood.mpr ⟨x, hx, by simp⟩) (fun y hy ↦ ?_) ?_
+    (fun x hx y hy d hd ↦ ?_) fun e he y hy d hd ↦ ?_
+  · refine Finset.mem_compl.mpr fun hyN ↦ ?_
+    obtain ⟨x, hx, h⟩ := ManyBody.mem_graphNeighborhood.mp hyN
+    have h3 := hfar hx hy h
+    push_cast at h3
+    linarith only [h3, hmhi, hw]
+  · linarith only [hS m, hK, ManyBody.regionMutualInformation_le_two_regionEntropy
+      (fun _ : Fin n ↦ Fin q) Ω hΩ _ _ hdisj]
+  · have h : m < d := by
+      exact_mod_cast hd ▸ ManyBody.lt_edist_of_notMem_graphNeighborhood hy hx
+    have : (m : ℝ) < d := by exact_mod_cast h
+    linarith only [this, hmlo]
+  · obtain ⟨x, hx, h⟩ := ManyBody.mem_graphNeighborhood.mp (not_not.mp (mt Finset.mem_compl.mpr hy))
+    have h3 := hfar hx he (d := 2 * m + d) (by
+      push_cast
+      exact G.edist_triangle.trans (add_le_add (by exact_mod_cast h)
+        (by rw [SimpleGraph.edist_comm, hd])))
+    push_cast at h3
+    linarith only [h3, hmhi]
+
 /-- A union of at most k₀ relative intervals has polynomially small mutual
 information with a region separated in the original physical integer positions.
 This extends the chain lemma in the TNLean note, Lemma lem:logsep,
@@ -516,93 +573,26 @@ theorem _root_.ManyBody.DomainInteraction.mutualInformation_le_of_logarithmic_se
               |(sitePos Λ x : ℝ) - (sitePos Λ y : ℝ)|) →
           ManyBody.regionMutualInformation Ω T E ≤
             (Λ.card : ℝ) ^ (-p) := by
-  classical
   let c := max 0 (chainIntervalEntropyBound q R J Δ)
   have hc : 0 ≤ c := le_max_left _ _
-  let b := 4 * (k₀ : ℝ) * c
-  have hk₀r : 0 ≤ (k₀ : ℝ) := by exact_mod_cast (Nat.zero_le 1).trans hk₀
-  have hb : 0 ≤ b := mul_nonneg (mul_nonneg (by norm_num) hk₀r) hc
   obtain ⟨Cp, Lreset, hCp, hLreset, hreset⟩ :=
     ManyBody.DomainInteraction.information_reset q hq R J Δ hΔ p hp
-  refine ⟨3 * Cp * (2 + b) + 4, max Lreset ⌈Real.exp 1⌉₊,
+  refine ⟨3 * Cp * (2 + 4 * (k₀ * c)) + 4, max Lreset ⌈Real.exp 1⌉₊,
     by positivity, hLreset.trans (le_max_left _ _), ?_⟩
-  intro Λ hL h hh hhJ Ω E₀ hΩ hgap hspan T E hT hdist
-  have hLn : 1 ≤ Λ.card := hLreset.trans ((le_max_left _ _).trans hL)
-  have hL1 : (1 : ℝ) ≤ Λ.card := by exact_mod_cast hLn
-  have hLexp : Real.exp 1 ≤ (Λ.card : ℝ) :=
-    (Nat.le_ceil (Real.exp 1)).trans (by exact_mod_cast (le_max_right _ _).trans hL)
-  have hlog : 1 ≤ Real.log (Λ.card : ℝ) :=
-    (Real.le_log_iff_exp_le (zero_lt_one.trans_le hL1)).mpr hLexp
-  let w := Cp * (1 + b + Real.log (Λ.card : ℝ))
-  have hw : 0 < w := mul_pos hCp (by linarith only [hb, hlog])
-  have hsep : 3 * w + 4 ≤ (3 * Cp * (2 + b) + 4) * Real.log (Λ.card : ℝ) := by
-    dsimp only [w]
-    nlinarith only [mul_nonneg (show 0 ≤ 3 * Cp * (1 + b) + 4 by positivity)
-      (sub_nonneg.mpr hlog)]
-  let n := ⌈w + 1⌉₊
-  have hnlo : w + 1 ≤ (n : ℝ) := Nat.le_ceil _
-  have hnhi : (n : ℝ) < w + 2 := by
-    simpa only [add_assoc, one_add_one_eq_two] using Nat.ceil_lt_add_one (by
-        linarith only [hw] : 0 ≤ w + 1)
-  let N := fun (j : ℕ) (S : Finset (Fin Λ.card)) ↦
-    S.biUnion (fun x ↦ ManyBody.graphBall (lineDomainGraph Λ) x j)
-  let D := N n T
-  let C := (N (2 * n) T)ᶜ
-  have hDC : Disjoint D C := by
-    apply Finset.disjoint_left.mpr
-    intro y hyD hyC
-    obtain ⟨x, hx, hxy⟩ := Finset.mem_biUnion.mp hyD
-    exact (Finset.mem_compl.mp hyC) (Finset.mem_biUnion.mpr
-      ⟨x, hx, ManyBody.mem_graphBall.mpr ((ManyBody.mem_graphBall.mp hxy).trans
-        (by exact_mod_cast (show n ≤ 2 * n by omega)))⟩)
-  have hTD : T ⊆ D := by
-    intro x hx
-    exact Finset.mem_biUnion.mpr ⟨x, hx, ManyBody.mem_graphBall.mpr (by simp)⟩
-  have hEC : E ⊆ C := by
-    intro y hy
-    apply Finset.mem_compl.mpr
-    intro hyN
-    obtain ⟨x, hx, hxy⟩ := Finset.mem_biUnion.mp hyN
-    have hcoord := abs_sitePos_sub_le_of_edist_le x y (2 * n) (ManyBody.mem_graphBall.mp hxy)
-    push_cast at hcoord
-    linarith only [hcoord, hdist x hx y hy, hsep, hnhi, hw]
-  have hmarginT : ∀ x ∈ T, ∀ y : Fin Λ.card, y ∉ D → ∀ d : ℕ,
-      (lineDomainGraph Λ).edist x y = (d : ℕ∞) → w < (d : ℝ) := by
-    intro x hx y hy d hd
-    by_contra hnot
-    have hdn : d ≤ n := by exact_mod_cast (show (d : ℝ) ≤ n by linarith only [not_lt.mp hnot, hnlo])
-    exact hy (Finset.mem_biUnion.mpr ⟨x, hx, ManyBody.mem_graphBall.mpr (hd ▸ (by exact_mod_cast
-        hdn))⟩)
-  have hmarginE : ∀ e ∈ E, ∀ y : Fin Λ.card, y ∉ C → ∀ d : ℕ,
-      (lineDomainGraph Λ).edist e y = (d : ℕ∞) → w < (d : ℝ) := by
-    intro e he y hy d hd
-    have hyN : y ∈ N (2 * n) T := by simpa only [C, Finset.mem_compl, not_not] using hy
-    obtain ⟨x, hx, hxy⟩ := Finset.mem_biUnion.mp hyN
-    have htri : (lineDomainGraph Λ).edist x e ≤ ((2 * n + d : ℕ) : ℕ∞) := by
-      calc
-        _ ≤ (lineDomainGraph Λ).edist x y + (lineDomainGraph Λ).edist y e :=
-            (lineDomainGraph Λ).edist_triangle
-        _ ≤ ((2 * n : ℕ) : ℕ∞) + (d : ℕ∞) := add_le_add (ManyBody.mem_graphBall.mp hxy)
-          (by rw [SimpleGraph.edist_comm, hd])
-        _ = _ := by simp only [Nat.cast_add]
-    have hcoord := abs_sitePos_sub_le_of_edist_le x e (2 * n + d) htri
-    push_cast at hcoord
-    linarith only [hcoord, hdist x hx e he, hsep, hnhi]
-  have hJ : 0 ≤ J := h.norm_bound_nonneg hhJ ⟨0, hLn⟩
-  have hD : ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω D ≤ (k₀ : ℝ) * c := by
-    obtain ⟨n₀, a, z, hn₀, hT⟩ := hT
-    have hbound := h.regionEntropy_neighborhood_biUnion_intervals_le hh hhJ hq hJ hΔ hΩ hgap hspan
-      (Finset.univ : Finset (Fin n₀)) a z n
-    rw [← hT, Finset.card_univ, Fintype.card_fin] at hbound
-    exact hbound.trans ((mul_le_mul_of_nonneg_left (le_max_right _ _) (by positivity)).trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast hn₀) hc))
-  have hMI : ManyBody.regionMutualInformation Ω D C ≤ b := by
-    have hbound := ManyBody.regionMutualInformation_le_two_regionEntropy
-      (fun _ : Fin Λ.card ↦ Fin q) Ω hΩ D C hDC
-    dsimp only [b]
-    linarith only [hbound, hD, mul_nonneg hk₀r hc]
-  exact hreset Λ ((le_max_left _ _).trans hL) h hh hhJ Ω E₀ hΩ hgap hspan
-    D C T E hDC hTD hEC b hMI hmarginT hmarginE
+  rintro Λ hL h hh hhJ Ω E₀ hΩ hgap hspan T E ⟨n, a, z, hn, rfl⟩ hdist
+  have hL' := (le_max_left _ _).trans hL
+  have hJ : 0 ≤ J := h.norm_bound_nonneg hhJ ⟨0, hLreset.trans hL'⟩
+  refine mutualInformation_le_of_information_reset (lineDomainGraph Λ) hΩ
+    (K := k₀ * c) (by positivity) hCp (Nat.ceil_le.mp ((le_max_right _ _).trans hL))
+    (fun m ↦ ?_)
+    (fun x hx y hy d hd ↦ (hdist x hx y hy).trans (abs_sitePos_sub_le_of_edist_le x y d hd))
+    fun D C hDC hT hE hMI hmT hmE ↦ hreset Λ hL' h hh hhJ Ω E₀ hΩ hgap hspan D C _ E
+      hDC hT hE _ hMI hmT hmE
+  refine (h.regionEntropy_neighborhood_biUnion_intervals_le hh hhJ hq hJ hΔ hΩ hgap hspan
+    (Finset.univ : Finset (Fin n)) a z m).trans ?_
+  rw [Finset.card_univ, Fintype.card_fin]
+  exact (mul_le_mul_of_nonneg_left (le_max_right _ _) (by positivity)).trans
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast hn) hc)
 
 end TNLean.MPS.AreaLaw
 
@@ -652,92 +642,29 @@ theorem _root_.ManyBody.ChainInteraction.mutualInformation_le_of_logarithmic_sep
             Dp * Real.log (L : ℝ) ≤ (Nat.dist x.val y.val : ℝ)) →
           ManyBody.regionMutualInformation Ω T E ≤
             (L : ℝ) ^ (-p) := by
-  classical
   let c := max 0 (chainIntervalEntropyBound q R J Δ)
   have hc : 0 ≤ c := le_max_left _ _
-  let b := 4 * (k₀ : ℝ) * c
-  have hk₀r : 0 ≤ (k₀ : ℝ) := by exact_mod_cast (Nat.zero_le 1).trans hk₀
-  have hb : 0 ≤ b := mul_nonneg (mul_nonneg (by norm_num) hk₀r) hc
   obtain ⟨Cp, Lreset, hCp, hLreset, hreset⟩ :=
     ManyBody.ChainInteraction.information_reset q hq R J Δ hΔ p hp
-  refine ⟨3 * Cp * (2 + b) + 3, max Lreset ⌈Real.exp 1⌉₊,
+  refine ⟨3 * Cp * (2 + 4 * (k₀ * c)) + 4, max Lreset ⌈Real.exp 1⌉₊,
     by positivity, hLreset.trans (le_max_left _ _), ?_⟩
-  intro L hL h hh hhJ Ω E₀ hΩ hgap hspan T E hT hdist
-  have hLn : 1 ≤ L := hLreset.trans ((le_max_left _ _).trans hL)
-  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hLn
-  have hLexp : Real.exp 1 ≤ (L : ℝ) :=
-    (Nat.le_ceil (Real.exp 1)).trans (by exact_mod_cast (le_max_right _ _).trans hL)
-  have hlog : 1 ≤ Real.log (L : ℝ) :=
-    (Real.le_log_iff_exp_le (zero_lt_one.trans_le hL1)).mpr hLexp
-  let w := Cp * (1 + b + Real.log (L : ℝ))
-  have hw : 0 < w := mul_pos hCp (by linarith only [hb, hlog])
-  have hsep : 3 * w + 3 ≤ (3 * Cp * (2 + b) + 3) * Real.log (L : ℝ) := by
-    dsimp only [w]
-    nlinarith only [mul_nonneg (show 0 ≤ 3 * Cp * (1 + b) + 3 by positivity)
-      (sub_nonneg.mpr hlog)]
-  let N := fun (ρ : ℝ) (S : Finset (Fin L)) ↦
-    ManyBody.graphNeighborhood (SimpleGraph.pathGraph L) S ⌊ρ⌋₊
-  have hmem {ρ : ℝ} (hρ : 0 ≤ ρ) (S : Finset (Fin L)) (y : Fin L) :
-      y ∈ N ρ S ↔ ∃ x ∈ S, (Nat.dist x.val y.val : ℝ) ≤ ρ := by
-    simp only [N, ManyBody.mem_graphNeighborhood, SimpleGraph.pathGraph_edist,
-      ENat.natCast_le_natCast, Nat.le_floor_iff hρ]
-  have hw1 : 0 ≤ w + 1 := by linarith only [hw]
-  have hw2 : 0 ≤ 2 * w + 2 := by linarith only [hw]
-  let D := N (w + 1) T
-  let C := (N (2 * w + 2) T)ᶜ
-  have hDC : Disjoint D C := by
-    apply Finset.disjoint_left.mpr
-    intro y hyD hyC
-    obtain ⟨x, hx, hxy⟩ := (hmem hw1 T y).mp hyD
-    exact (Finset.mem_compl.mp hyC)
-      ((hmem hw2 T y).mpr ⟨x, hx, by linarith only [hxy, hw]⟩)
-  have hTD : T ⊆ D := by
-    intro x hx
-    exact (hmem hw1 T x).mpr ⟨x, hx, by simpa using hw1⟩
-  have hEC : E ⊆ C := by
-    intro y hy
-    apply Finset.mem_compl.mpr
-    intro hyN
-    obtain ⟨x, hx, hxy⟩ := (hmem hw2 T y).mp hyN
-    linarith only [hdist x hx y hy, hsep, hxy, hw]
-  have hmarginT : ∀ x ∈ T, ∀ y : Fin L, y ∉ D →
-      w < (Nat.dist x.val y.val : ℝ) := by
-    intro x hx y hy
-    by_contra hnot
-    exact hy ((hmem hw1 T y).mpr ⟨x, hx, by linarith only [not_lt.mp hnot]⟩)
-  have hmarginE : ∀ e ∈ E, ∀ y : Fin L, y ∉ C →
-      w < (Nat.dist e.val y.val : ℝ) := by
-    intro e he y hy
-    have hyN : y ∈ N (2 * w + 2) T := by
-      simpa only [C, Finset.mem_compl, not_not] using hy
-    obtain ⟨x, hx, hxy⟩ := (hmem hw2 T y).mp hyN
-    have htri : (Nat.dist x.val e.val : ℝ) ≤
-        (Nat.dist x.val y.val : ℝ) + (Nat.dist e.val y.val : ℝ) := by
-      exact_mod_cast (Nat.dist.triangle_inequality x.val y.val e.val).trans_eq
-        (congrArg (Nat.dist x.val y.val + ·) (Nat.dist_comm y.val e.val))
-    linarith only [htri, hxy, hsep, hdist x hx e he]
-  have hJ : 0 ≤ J := h.norm_bound_nonneg hhJ ⟨0, hLn⟩
-  have hI : ∀ a z : ℕ,
-      ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L a z) ≤ c :=
-    fun a z ↦ (regionEntropy_interval_le hq hJ hΔ h hh hhJ hΩ hgap hspan a z).trans
-        (le_max_right _ _)
-  have hD : ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω D ≤ (k₀ : ℝ) * c := by
-    obtain ⟨n, a, z, hn, hT⟩ := hT
-    have hbound := ManyBody.regionEntropy_graphNeighborhood_pathGraph_biUnion_intervals_le hΩ hI
-      (Finset.univ : Finset (Fin n)) a z (w + 1)
-    dsimp only at hbound
-    change ManyBody.regionEntropy (X := fun _ ↦ Fin q)
-      Ω (N (w + 1) (Finset.univ.biUnion (fun i ↦ interval L (a i) (z i)))) ≤
-        ((Finset.univ : Finset (Fin n)).card : ℝ) * c at hbound
-    rw [← hT, Finset.card_univ, Fintype.card_fin] at hbound
+  rintro L hL h hh hhJ Ω E₀ hΩ hgap hspan T E ⟨n, a, z, hn, rfl⟩ hdist
+  have hL' := (le_max_left _ _).trans hL
+  have hJ : 0 ≤ J := h.norm_bound_nonneg hhJ ⟨0, hLreset.trans hL'⟩
+  refine mutualInformation_le_of_information_reset (SimpleGraph.pathGraph L) hΩ
+    (K := k₀ * c) (by positivity) hCp (Nat.ceil_le.mp ((le_max_right _ _).trans hL))
+    (fun m ↦ ?_)
+    (fun x hx y hy d hd ↦ (hdist x hx y hy).trans ?_)
+    fun D C hDC hT hE hMI hmT hmE ↦ hreset L hL' h hh hhJ Ω E₀ hΩ hgap hspan D C _ E
+      hDC hT hE _ hMI (fun x hx y hy ↦ hmT x hx y hy _ (SimpleGraph.pathGraph_edist L x y))
+      (fun x hx y hy ↦ hmE x hx y hy _ (SimpleGraph.pathGraph_edist L x y))
+  · have hbound := ManyBody.regionEntropy_graphNeighborhood_pathGraph_biUnion_intervals_le hΩ
+      (fun a z ↦ (regionEntropy_interval_le hq hJ hΔ h hh hhJ hΩ hgap hspan a z).trans
+        (le_max_right 0 _)) (Finset.univ : Finset (Fin n)) a z m
+    simp only [Nat.floor_natCast, Finset.card_univ, Fintype.card_fin] at hbound
     exact hbound.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hn) hc)
-  have hMI : ManyBody.regionMutualInformation Ω D C ≤ b := by
-    have hbound := ManyBody.regionMutualInformation_le_two_regionEntropy
-      (fun _ : Fin L ↦ Fin q) Ω hΩ D C hDC
-    dsimp only [b]
-    nlinarith only [hbound, hD, mul_nonneg hk₀r hc]
-  exact hreset L ((le_max_left _ _).trans hL) h hh hhJ Ω E₀ hΩ hgap hspan
-    D C T E hDC hTD hEC b hMI hmarginT hmarginE
+  · rw [SimpleGraph.pathGraph_edist] at hd
+    exact_mod_cast hd
 
 end TNLean.MPS.AreaLaw
 
