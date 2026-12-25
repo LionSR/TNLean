@@ -154,3 +154,59 @@ virtual and physical register tracked explicitly.
     \uses{thm:peps_qd_global_renormalization,thm:peps_qd_torus_kernel}
     Substitute (\ref{eq:qd_global_to_k}) into (\ref{eq:qd_kernel_span}).
 \end{proof}
+
+\begin{definition}[The Hamiltonian of the double model on the original spins]%
+    \label{def:peps_qd_spin_hamiltonian}
+    \lean{TNLean.PEPS.quantumDoubleArrowTail, TNLean.PEPS.quantumDoubleArrowHead,
+        TNLean.PEPS.quantumDoubleSpinHolonomy, TNLean.PEPS.quantumDoubleSpinAction,
+        TNLean.PEPS.quantumDoubleSpinTerm, TNLean.PEPS.quantumDoubleSpinHamiltonian}
+    \leanok
+    \uses{def:peps_qd_global_tiling}
+    Put a spin with basis $G$ on every vertex of the torus with periods $2W$ and
+    $2H$. The plaquettes inside the $2\times2$ blocks and those between four
+    blocks are the A plaquettes; the others are the B plaquettes. Every vertex
+    has an arrow from one of its B plaquettes to the other, counterclockwise
+    around the blocks and hence clockwise around the other A plaquettes. For an A
+    plaquette $p$ let $h_p$ be one minus the projection onto the configurations
+    whose product along the arrows is $1$. For a B plaquette $p$ let
+    \begin{align}
+        h_p=1-\frac1{|G|}\sum_{s\in G}U_p(s),
+        \notag
+    \end{align}
+    where $U_p(s)$ multiplies a spin by $s$ from the left if its arrow points
+    away from $p$, and by $s^{-1}$ from the right if its arrow points towards $p$.
+    The Hamiltonian is $H=\sum_ph_p$
+    \cite[Section~7, ``The double models'']{Schuch2010PEPS},
+    \cite{gap:scp10_quantum_double_local_hamiltonian}.
+\end{definition}
+
+\begin{theorem}[The double model on the original spins]%
+    \label{thm:peps_qd_spin_hamiltonian}
+    \lean{TNLean.PEPS.reindex_quantumDoubleSpinHamiltonian,
+        TNLean.PEPS.isStarProjection_quantumDoubleSpinTerm,
+        TNLean.PEPS.commute_quantumDoubleSpinTerm,
+        TNLean.PEPS.ker_quantumDoubleSpinHamiltonian,
+        TNLean.PEPS.quantumDoubleSpinHamiltonian_mulVec_network,
+        TNLean.PEPS.quantumDoublePeriodicElementaryClosure_ne_zero,
+        TNLean.PEPS.finrank_ker_quantumDoubleSpinHamiltonian}
+    \leanok
+    \uses{def:peps_qd_spin_hamiltonian,def:peps_qd_lattice_hamiltonian,thm:peps_qd_global_renormalization}
+    Let $W,H\geq3$. The terms $h_p$ are commuting orthogonal projections, and
+    $U_{T\to K}$ takes the Hamiltonian to $H_{\rm QD}$. Its ground space is
+    \begin{align}
+        \operatorname{span}_{\C}\{\Psi_T^{(g,h)}:gh=hg\},
+        \notag
+    \end{align}
+    where all these vectors are nonzero. In particular the network $\Psi_T^{(1,1)}$
+    of elementary tensors is a ground state. The dimension of the ground space is
+    the number of classes of commuting pairs under simultaneous conjugation.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:peps_qd_global_renorm_ground_space,lem:peps_qd_lattice_hamiltonian_commute,lem:peps_qd_closure_sector_formula,thm:peps_qd_torus_kernel}
+    Group the spins of each block and invert them. The inverse of the product
+    along the arrows is the clockwise product of the inverted spins, so the A
+    terms become the single-site and the hole terms. A left multiplication
+    becomes a right multiplication by the inverse and conversely, so the B terms
+    become the bond terms. The claims follow from those for $H_{\rm QD}$.
+\end{proof}

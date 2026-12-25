@@ -22,6 +22,60 @@
     Its four physical spins are ordered clockwise from the upper-right site.
 \end{definition}
 
+\begin{theorem}[The elementary tensor is not $\mathbb Z_2$-injective]%
+    \label{thm:peps_kitaev_elementary_not_injective}
+    \lean{TNLean.PEPS.kitaevElementaryMap,
+        TNLean.PEPS.kitaevElementaryMap_comp_regularLegRepresentation,
+        TNLean.PEPS.bitSign_mul_kitaevElementaryTensor,
+        TNLean.PEPS.not_isGInjective_kitaevElementaryMap}
+    \leanok
+    \uses{def:peps_kitaev_checkerboard_tensor}
+    The maps from the four virtual legs to the spin given by $T_0$ and $T_1$
+    are invariant under $X^{\otimes4}$, and under $Z\otimes Z$ on each of the
+    two pairs of legs that carry equal labels. They are not
+    $\mathbb Z_2$-injective for the action by $X^{\otimes4}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    A flip of all labels preserves the three equations in the definition. The
+    function on the labels that is $0$ if the first pair of legs agrees and $1$
+    otherwise is nonzero, invariant under the flip, and orthogonal to all
+    entries of the tensor.
+\end{proof}
+
+\begin{theorem}[The network of Kitaev's code state]%
+    \label{thm:peps_kitaev_network_ground_state}
+    \lean{TNLean.PEPS.kitaevNetworkState,
+        TNLean.PEPS.kitaevNetworkState_apply,
+        TNLean.PEPS.kitaevNetworkState_ne_zero,
+        TNLean.PEPS.starOperator_mulVec_kitaevNetworkState,
+        TNLean.PEPS.plaquetteOperator_mulVec_kitaevNetworkState,
+        TNLean.PEPS.hamiltonian_mulVec_kitaevNetworkState}
+    \leanok
+    \uses{def:peps_kitaev_checkerboard_tensor}
+    Put a spin on every edge of the $L\times L$ square lattice with periodic
+    boundary conditions, $L\geq1$. Join consecutive edges around each vertex by
+    a bond, and put $T_1$ on the horizontal and $T_0$ on the vertical edges. The
+    contraction of this network is
+    \begin{align}
+        \ket\psi=\sum_{c}\Bigl|\sum_vc_v\,\partial v\Bigr\rangle ,
+    \end{align}
+    where $c$ runs over the $\mathbb Z_2$-valued functions on the vertices and
+    $\partial v$ is the indicator of the edges at $v$. The vector $\ket\psi$ is
+    nonzero, and it is annihilated by every term of Kitaev's Hamiltonian
+    $\sum_v\frac12(1-X_{\partial v})+\sum_p\frac12(1-Z_{\partial p})$
+    \cite[Section~7, ``Kitaev's code state'']{Schuch2010PEPS}.
+\end{theorem}
+
+\begin{proof}\leanok
+    The tensors force the four bonds at a vertex $v$ to agree. If $c_v$ is their
+    value, the spin of an edge is the sum of the values at its two ends. This is
+    the formula for $\ket\psi$; the term $c=0$ shows that the amplitude of
+    $\ket{0,\dots,0}$ is positive. The operator $X_{\partial v}$ shifts $c_v$ by
+    one. The number of edges shared by a star and a plaquette is even, so
+    $Z_{\partial p}$ acts trivially on every term.
+\end{proof}
+
 \begin{definition}[The four-site checkerboard contraction]%
     \label{def:peps_kitaev_checkerboard_block}
     \lean{TNLean.PEPS.kitaevCheckerboardBlock, TNLean.PEPS.kitaevBoundaryCNOT}

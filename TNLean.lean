@@ -2815,6 +2815,7 @@ public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePrimalState
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleSpinHamiltonian
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleStability
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
@@ -2831,6 +2832,7 @@ public import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
 public import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
 public import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
 public import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
+public import TNLean.PEPS.Examples.ToricCode.KitaevUnblockedState
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
 public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes

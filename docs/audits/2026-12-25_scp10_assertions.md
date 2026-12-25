@@ -16,8 +16,8 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | Injective tensors with a group symmetry in two dimensions | 9 | 0 | 0 | 0 | 0 |
 | Isometric tensors with a group symmetry | 9 | 0 | 0 | 0 | 0 |
 | Anyons | 9 | 3 | 1 | 0 | 0 |
-| Examples and outlook | 5 | 0 | 5 | 1 | 2 |
-| total | 51 | 5 | 16 | 1 | 2 |
+| Examples and outlook | 9 | 0 | 1 | 1 | 2 |
+| total | 55 | 5 | 12 | 1 | 2 |
 
 ## Conventions of the comparison
 
@@ -115,12 +115,12 @@ fewer; the estimates are untested. An entry can bundle the parts of one numbered
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
 | 2625–2666 | Kitaev's Hamiltonian on the spins; its terms commute | proved | `ManyBody.ToricCode.commute_interaction_term` |
-| 2668–2748 | the PEPS is a ground state of this Hamiltonian | missing (s) | the network and the Hamiltonian exist separately |
-| 2750–2754 | the elementary tensor is invariant but not \(\mathbb Z_2\)-injective | missing (s) | |
+| 2668–2748 | the PEPS is a ground state of this Hamiltonian | proved | `TNLean.PEPS.hamiltonian_mulVec_kitaevNetworkState`, `TNLean.PEPS.kitaevNetworkState_ne_zero` |
+| 2750–2754 | the elementary tensor is invariant but not \(\mathbb Z_2\)-injective | proved | `TNLean.PEPS.not_isGInjective_kitaevElementaryMap` |
 | 2755–2827 | blocking, the CNOT gates and the tensor \(K\) | proved | `kitaevCheckerboardBlock_boundaryCNOT`, `KitaevGlobalPhysicalSupportTiling.lean` |
 | 2829–2855 | the parent Hamiltonian splits into three kinds of terms | proved | `ker_quantumDoubleKHamiltonianFin_eq_torusParentKernel`, with \(G=\mathbb Z_2\) |
-| 2858–2882 | Hamiltonian of the double models on the unblocked lattice | missing (s) | |
-| 2883–2894 | its ground state by projecting \(\ket{1,\dots,1}\) | missing (s) | only the resulting tensor |
+| 2858–2882 | Hamiltonian of the double models on the unblocked lattice | proved | `reindex_quantumDoubleSpinHamiltonian`, periods \(2w,2h\) with \(w,h\ge3\) |
+| 2883–2894 | its ground state by projecting \(\ket{1,\dots,1}\) | proved | `quantumDoubleSpinHamiltonian_mulVec_network`, for the network of the resulting tensors |
 | 2896–2935 | renormalized tensor and the blocked Hamiltonian | proved | `quantumDoubleRenorm_unitary`, `quantumDoubleKInteraction_commute`, `finrank_ker_quantumDoubleKHamiltonian` |
 | 2938–3016 | smaller bond dimension with a semi-regular representation | proved | `exists_isometric_multiplicityOneSemiRegular_torusState` |
 | 3038–3043 | three and more dimensions: degeneracy, entropy, indistinguishability, fixed points, commutation | missing | |
@@ -149,7 +149,5 @@ Without a note:
 
 ## Notes marked resolved while the printed assertion is wider
 
-- `scp10_quantum_double_local_hamiltonian.tex`: the note covers the blocked lattice with periods at
-  least 3. The Hamiltonian on the original spins [2858–2882] is not covered.
-
-No other note of this paper was found to be in this state.
+None was found. `scp10_quantum_double_local_hamiltonian.tex` was in this state until the Hamiltonian
+on the original spins [2858–2882] was added.
