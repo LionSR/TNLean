@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
@@ -31,23 +32,12 @@ namespace MPSTensor
 
 open scoped Topology
 
-/-- The periodic MPS vector, viewed in the Euclidean configuration Hilbert
-space, varies continuously with a continuous tensor family. -/
-theorem continuous_mpvES_family
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Finite α] {D : ℕ}
-    (A : X → MPTensor α (Fin D)) (hA : Continuous A) (N : ℕ) :
-    Continuous fun x =>
-      (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv (A x)) := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  let e := EuclideanSpace.equiv (Fin N → α) ℂ
-  apply e.symm.continuous.comp
-  apply continuous_pi
-  intro σ
-  have hTrace := (continuous_evalWord_family A hA (List.ofFn σ)).matrix_trace
-  convert hTrace using 1
-  ext x
-  rfl
+/-- The periodic state of a tensor depends continuously on the tensor. -/
+theorem continuous_mpvState {X : Type*} [TopologicalSpace X] {α : Type*} [Finite α] {D : ℕ}
+    {A : X → MPTensor α (Fin D)} (hA : Continuous A) (N : ℕ) :
+    Continuous fun x ↦ mpvState (A x) N :=
+  (PiLp.continuous_toLp 2 _).comp <| continuous_pi fun σ ↦
+    (continuous_evalWord_family A hA (List.ofFn σ)).matrix_trace
 
 /-! ### The parent interaction on the ring -/
 
