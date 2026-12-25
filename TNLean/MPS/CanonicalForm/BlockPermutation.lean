@@ -118,7 +118,6 @@ theorem componentMap_map_mul
     componentMap T σ i (M * N) = componentMap T σ i M * componentMap T σ i N := by
   simp only [componentMap, blockComponentMap, Pi.single_mul, map_mul, Pi.mul_apply]
 
-omit [∀ i, NeZero (D i)] in
 theorem componentMap_map_one
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃+* _} {σ : ι ≃ ι}
     (hσ : ∀ i, T.mapTwoSidedIdeal
