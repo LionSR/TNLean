@@ -1,6 +1,3 @@
-\begin{tntensors}
-    \tndeclare{D_i(g)}{matrix, red}
-\end{tntensors}
 
 \begin{lemma}[Unitary Fourier decomposition of the regular matrices]
     \label{thm:peps_regular_unitary_fourier}
@@ -16,13 +13,7 @@
         \bigoplus_i D_i(g)\otimes I_{d_i}.
         \label{eq:peps_regular_unitary_fourier}
     \end{align}
-    In the sector $i$, with the row index $j$ above and the multiplicity index $a$ below,
-    \begin{tnmath}
-        \[ D_i(g)\otimes I_{d_i} = \tn[left={j,a}, right={j',a'}]{ D_i(g) \\ - }\,. \]
-    \end{tnmath}
-    The matrices $D_i$ and the orthonormal change of basis are derived
-    from the finite group, yielding the regular block form of
-    \cite[Section~7]{Schuch2010PEPS}.
+    This is the regular block form of \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     The regular permutation matrices are unitary, so $\mathbb C^G$ has an

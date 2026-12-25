@@ -20,9 +20,7 @@
         \langle Jx,Jy\rangle=\langle x,y\rangle.
     \end{align*}
     Thus $J$ restricts to the support-restricted Hilbert-space isometry of
-    \cite[Observation~6.4]{Schuch2010PEPS} on the physical range, retaining the
-    positive local normalization factor without requiring surjectivity onto the
-    ambient physical space.
+    \cite[Observation~6.4]{Schuch2010PEPS} on the physical range.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -237,18 +235,14 @@
         \Psi_{0,h}\otimes\Omega_K.
         \label{eq:peps_multigraph_physical_sep}
     \end{align}
-    Neither $c_v$, $I$, nor the unit Bell product $\Omega_K$ depends on $h$,
-    and no ambient surjectivity, uniformity, or graph-simplicity hypothesis is
-    required. For one surplus element on every edge, two bonds between neighbours become one bond and a separate Bell
-    pair:
+    Neither $c_v$, $I$, nor the unit Bell product $\Omega_K$ depends on $h$.
+    For one surplus element on every edge,
     \begin{tnmath}
         \[ \graph[gap=2.4]{ \wire (.55,y+.05), (3.45,y+.05) \for y=1..2 \\ \wire (.55,y-.05), (3.45,y-.05) \for y=1..2 \\ \wire (x+.05,.55), (x+.05,2.45) \for x=1..3 \\ \wire (x-.05,.55), (x-.05,2.45) \for x=1..3 \\ \sites{3}{2} }
             \;\longrightarrow\;
             \graph[gap=2.4]{ \wire (.55,y), (3.45,y) \for y=1..2 \\ \wire (x,.55), (x,2.45) \for x=1..3 \\ \sites{3}{2} \\ \wire (x+.3,y+.13), (x+.7,y+.13) : blue \for x=1..2, y=1..2 \\ : dot, blue \at (x+.3,y+.13) \for x=1..2, y=1..2 \\ : dot, blue \at (x+.7,y+.13) \for x=1..2, y=1..2 \\ \wire (x+.13,1.3), (x+.13,1.7) : blue \for x=1..3 \\ : dot, blue \at (x+.13,1.3) \for x=1..3 \\ : dot, blue \at (x+.13,1.7) \for x=1..3 } \]
     \end{tnmath}
-    This formalizes \cite[Observations~6.4--6.5]{Schuch2010PEPS} for
-    arbitrary finite directed multigraphs, edge-dependent surplus families, and
-    simultaneous edge closures.
+    See \cite[Observations~6.4--6.5]{Schuch2010PEPS}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -307,11 +301,7 @@
     Theorem~\ref{thm:peps_regular_multigraph_physical_blocking}.
 \end{proof}
 
-Theorem~\ref{thm:peps_regular_multigraph_physical_blocking} and
-Corollary~\ref{cor:peps_regular_multigraph_coherent} lift the uniform-surplus,
-simple-graph, and untwisted restrictions of the regular physical bond-separation
-step in \cite[Observations~6.4--6.5]{Schuch2010PEPS}, resolving the scope
-restrictions recorded in \cite{gap:scp10_general_group_physical_blocking}. The
-separate geometric $2\times2$ lattice reblocking and identification with the
+On the scope of these statements see \cite{gap:scp10_general_group_physical_blocking}. The
+geometric $2\times2$ lattice reblocking and the
 original coarse tensor of \cite[Observation~6.6]{Schuch2010PEPS} are treated in
 the sections that follow.

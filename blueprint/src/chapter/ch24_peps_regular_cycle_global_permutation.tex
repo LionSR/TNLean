@@ -14,8 +14,7 @@
     with simultaneous conjugation. For a cycle assignment $\omega$ and arbitrary
     common exterior and crossing operators $u$, let $\widetilde u_\omega$ use
     $\omega$ on internal non-tree bonds, the identity on tree bonds, and $u$
-    on every other bond. For a region of six sites on a square grid (blue), with the tree in thick lines, $\omega$ is on
-    the red dots and $u$ on the orange ones:
+    on every other bond. For a region of six sites, with the tree in thick lines and $u$ on the orange points,
     \begin{tnmath}
         \[ \widetilde u_\omega\ =\ \tn[lattice, closed, gap=1.9]{ : region, blue, label=none \on (2,2)..(4,3) \\ \exterior \\ \spanning \\ \omega_{e_0} : matrix, dot, red, label=right \at (2,2.5) \\ \omega_{e_1} : matrix, dot, red, label=right \at (3,2.5) } \]
     \end{tnmath}
@@ -28,8 +27,6 @@
         \widehat W_\phi\Psi(\widetilde u_\omega)
          & =\Psi(\widetilde u_{\phi\omega}).
     \end{align*}
-    Both vectors are contractions. The unitary is chosen before all
-    cycle assignments, boundary configurations and common exterior data.
 \end{lemma}
 \begin{proof}\leanok
     Local $G$-isometry gives the all-boundary-column unitary. The identity
@@ -51,11 +48,9 @@
     $\omega$ and arbitrary common exterior and crossing assignment, where
     $\Phi$ replaces $\omega_{e_1}$ by
     $\omega_{e_0}\omega_{e_1}\omega_{e_0}^{-1}$ and retains all other labels.
-    This auxiliary contraction identity implements controlled cycle conjugation.
-    The prescribed lattice string crossing, inverse partner and measurement
-    loop in \cite[Section 6.6, fluxon braiding]{Schuch2010PEPS} are not asserted.
+    See \cite[Section 6.6, fluxon braiding]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    Applying the global permutation theorem to the conjugation-equivariant
-    controlled conjugation $\Phi$ gives the unitary.
+    Apply Lemma~\ref{thm:peps_regular_cycle_global_permutation} to $\Phi$,
+    which commutes with simultaneous conjugation.
 \end{proof}

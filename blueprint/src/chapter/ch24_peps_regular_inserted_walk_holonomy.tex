@@ -14,19 +14,17 @@
     assignment $w$. Its restriction to the induced graph on $R$ equals
     the restriction of $u$. Consequently every walk in that induced
     graph has the same holonomy as its ambient image evaluated with $u$.
-    In the picture $R$ is blue, the values of $u$ are red, those of $w$ orange, and the walk is the thick line:
+    With $u$ on the red points and $w$ on the orange ones,
     \begin{tnmath}
-        \[ \tn[lattice, closed, gap=1.9]{ : region, blue, label=none \on (2,2)..(4,4) \\ \sites{5}{5}
+        \[ \tn[lattice, closed, gap=1.9]{ R : region, blue, label=none \on (2,2)..(4,4) \\ \sites{5}{5}
             \\ \wire (2,2)--(3,2) : green, heavy, > \\ \wire (3,2)--(4,2) : green, heavy, > \\ \wire (4,2)--(4,3) : green, heavy, > \\ \wire (4,3)--(3,3) : green, heavy, > \\ \wire (3,3)--(3,4) : green, heavy, >
             \\ : matrix, dot, red, label=none \at (x+.5,y) \for x=2..3, y=2..4 \\ : matrix, dot, red, label=none \at (x,y+.5) \for x=2..4, y=2..3
             \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..4, y=1..5 \where x=1 or x=4 or y=1 or y=5 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..5, y=1..4 \where x=1 or x=5 or y=1 or y=4 } \]
     \end{tnmath}
-    This elementary restriction identity is auxiliary to the
-    closed-walk flux measurements of
+    See the closed-walk flux measurements of
     \cite[\S6.6, local lines 2380--2415]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
-    The extension selects $u$ on every internal edge. Apply this identity
-    edge by edge in the walk product.
+    The extension is $u$ on every internal edge.
 \end{proof}

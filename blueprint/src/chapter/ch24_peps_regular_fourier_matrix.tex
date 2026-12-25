@@ -30,23 +30,16 @@
     \uses{thm:peps_regular_minimal_representation,lem:peps_positive_dimension_bounds}
     For every finite group $G$, there are positive dimensions $d_i$,
     pairwise inequivalent irreducible unitary matrix representations $D_i$,
-    and an isometric matrix $Q$ such that
-    \begin{align*}
-        U_{\mathrm{reg}}(g)
-        =Q\left(\bigoplus_i D_i(g)\otimes I_{d_i}\right)Q^\dagger
-        \qquad(g\in G).
-    \end{align*}
-    With $Q_i$ the columns of $Q$ that belong to $i$, whose index is a row index of $D_i$ (above) and a multiplicity index (below),
+    and an isometric matrix $Q$ such that, with $Q_i$ the columns of $Q$ that belong to $i$, whose index is a row index of $D_i$ (above) and a multiplicity index (below),
     \begin{tnmath}
-        \[ \tn{ U_{\mathrm{reg}}(g) } = \sum_i\ \tn{ Q_i & D_i(g) & Q_i^\dagger : fuse \\ & - & }\,. \]
+        \[ \tn{ U_{\mathrm{reg}}(g) } = Q\Bigl(\bigoplus_i D_i(g)\otimes I_{d_i}\Bigr)Q^\dagger = \sum_i\ \tn{ Q_i & D_i(g) & Q_i^\dagger : fuse \\ & - & }\qquad(g\in G). \]
     \end{tnmath}
     The same matrices give a unitary semi-regular representation
     $U_{\min}=\bigoplus_iD_i$ with character multiplicity one in each sector.
     The dimensions satisfy $|G|=\sum_i d_i^2$ and
     $\sum_i d_i\leq |G|$, with strict inequality exactly when some $d_i>1$.
-    In this matrix form of the Fourier decomposition of
-    \cite[Section~7]{Schuch2010PEPS}, the representation and coordinate matrix
-    depend only on $G$.
+    The representation and the coordinate matrix depend only on $G$; see
+    \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
