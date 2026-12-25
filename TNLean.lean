@@ -662,6 +662,7 @@ public import TNLean.MPS.Examples.GHZCluster
 public import TNLean.MPS.Examples.GHZCluster.GHZCluster
 public import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
 public import TNLean.MPS.Examples.GHZCluster.GHZClusterLSymbol
+public import TNLean.MPS.Examples.GroupProjectorMPO
 public import TNLean.MPS.Examples.HardTruncationCutoff
 public import TNLean.MPS.Examples.IdentityPlusZString
 public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
@@ -2119,6 +2120,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SU24PhaseClass
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
 public import TNLean.MPS.Symmetry.OnSite.GInjective
 public import TNLean.MPS.Symmetry.OnSite.GaugeFieldTensor
+public import TNLean.MPS.Symmetry.OnSite.IntegerFilling
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist

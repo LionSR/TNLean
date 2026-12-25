@@ -417,3 +417,32 @@ GHZ state to arbitrary groups.
 \end{proof}
 
 %% ===================================================================
+
+\begin{theorem}[The projector of a group as an operator network]
+    \label{thm:group_projector_mpo}
+    \lean{MPOTensor.groupProjectorTensor,
+        MPOTensor.mpo_groupProjectorTensor,
+        MPOTensor.piKronecker_mul_mpo_groupProjectorTensor,
+        MPOTensor.isIdempotentElem_mpo_groupProjectorTensor,
+        MPOTensor.piKronecker_kronecker_one_mul_sum}
+    \leanok
+    Let $U$ be a representation of a finite group $G$ by matrices on one site. The operator tensor
+    $\sum_g|g)(g|\otimes U_g$, with bond dimension $|G|$, generates $\sum_gU_g^{\otimes N}$ on $N$
+    sites. The operator $P_N=\frac1{|G|}\sum_gU_g^{\otimes N}$ satisfies $P_N^2=P_N$ and
+    $U_h^{\otimes N}P_N=P_N$ for every $h$. Moreover, for all $N,M$ and $h$,
+    \begin{align}
+        (U_h^{\otimes N}\otimes\Id)\sum_gU_g^{\otimes N}\otimes U_{g^{-1}}^{\otimes M}
+         & =\Bigl(\sum_gU_g^{\otimes N}\otimes U_{g^{-1}}^{\otimes M}\Bigr)
+        (\Id\otimes U_h^{\otimes M}).
+        \label{eq:group_pulling_through}
+    \end{align}
+    For the regular representation $P_N$ is the $G$-injective operator of
+    \cite[Section~III.B]{Cirac2021Matrix}, which prints~(\ref{eq:group_pulling_through}) for
+    $N=M=2$.
+\end{theorem}
+
+\begin{proof}\leanok
+    The tensor is block diagonal with one block for each $g$, so the trace over the bonds is a sum
+    over $g$ of the products of the entries of $U_g$. The other statements follow from the
+    substitution $g\mapsto hg$.
+\end{proof}
