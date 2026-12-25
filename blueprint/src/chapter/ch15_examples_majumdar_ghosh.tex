@@ -7,8 +7,7 @@ Majumdar--Ghosh point $J_2 = J_1 / 2$~\cite{MajumdarGhosh1969,MajumdarGhosh1969I
 $H=\sum \boldsymbol{S}_i\cdot\boldsymbol{S}_{i+1}
     +\tfrac12\sum\boldsymbol{S}_i\cdot\boldsymbol{S}_{i+2}$.
 On an even periodic chain it is the symmetric superposition of the two
-nearest-neighbour singlet coverings $(1,2)(3,4)\cdots$ and
-$(2,3)(4,5)\cdots(N,1)$, forming the one-dimensional prototype of a
+nearest-neighbour singlet coverings, the one-dimensional prototype of a
 resonating valence-bond state. The review
 \cite[Appendix~A, ``The Majumdar-Ghosh model'']{Cirac2021Matrix} writes it as a
 matrix product state with a tensor built from the singlet matrix
@@ -40,9 +39,8 @@ $\ket{10}-\ket{01}$.
         B^0 & = E_{02}+E_{20},
             & B^1              & = E_{12}+E_{21}.
         \label{eq:mg_review_bond}
-    \end{align}
-    In \cite[Appendix~A, ``The Majumdar-Ghosh model'']{Cirac2021Matrix}, the
-    review prints the tensor
+    \end{align}    The review~\cite[Appendix~A, ``The Majumdar-Ghosh model'']{Cirac2021Matrix}
+    prints the tensor
     $A=\bigl[\ket0{\bigl[(02|+(20|\bigr]}+\ket1{\bigl[(12|+(21|\bigr]}\bigr]\otimes Y$.
     Read directly, with $(ab|$ the bra $E_{ab}$ of the pair of virtual indices,
     $\otimes$ the Kronecker product, and $Y$ as in~(\ref{eq:mg_singlet_matrix}),
@@ -51,35 +49,19 @@ $\ket{10}-\ket{01}$.
     $\C^3\otimes\C^2\cong\C^6$.
 \end{definition}
 
-The periodic coefficients are traces of products of these matrices.
-As recorded in \cite{gap:rmp_majumdar_ghosh_tensor_gap} and
-Lemma~\ref{thm:majumdar_ghosh_review_mpv}, the direct reading above and the
-singlet-bond reading produce different periodic vectors.
-Lemma~\ref{thm:majumdar_ghosh_dimer_superposition} identifies the
-singlet-covering state, and Lemmas~\ref{thm:majumdar_ghosh_left_canonical},
-\ref{thm:majumdar_ghosh_not_injective}, and \ref{thm:majumdar_ghosh_not_normal}
-show that its bond-dimension-three tensor is left-canonical, non-injective, and
-non-normal. Finally, Lemma~\ref{thm:majumdar_ghosh_ground_space} establishes
-its two-dimensional parent ground space on even rings of at least four sites,
-and Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian} compares the parent
-Hamiltonian with the physical Majumdar--Ghosh Hamiltonian.
-
 \begin{lemma}[Coefficients of the review tensor factor]%
     \label{thm:majumdar_ghosh_review_coeff}
     \lean{MPSTensor.majumdarGhoshReview_coeff}
     \leanok
-    \uses{def:majumdar_ghosh_review_tensor,def:eval_word}
-    For every word $w$,
+    \uses{def:majumdar_ghosh_review_tensor,def:eval_word}    For every word $w=i_1\cdots i_N$,
     $\tr\bigl(\widetilde A^{w}\bigr)=\tr\bigl(B^{w}\bigr)\,\tr\bigl(Y^{|w|}\bigr)$.
 \end{lemma}
 
 \begin{proof}
-    \leanok
-        The bond $\C^6\cong\C^3\otimes\C^2$ is two lines, one for $B$ and one for $Y$,
-    and each of them closes into a ring of its own: for $w=i_1\cdots i_N$,
+    \leanok    The two factors of the bond $\C^6\cong\C^3\otimes\C^2$ close into two rings:
     \begin{tnmath}
         \[ \tr\bigl(\widetilde A^{w}\bigr) = \tn[trace, up={i_1,i_N}]{ B & \cdots & B \\ Y : left, right & \cdots & Y : left, right }
-            = \tn[trace, up={i_1,i_N}]{ B & \cdots & B }\;\; \tn[trace]{ Y & \cdots & Y } = \tr\bigl(B^{w}\bigr)\,\tr\bigl(Y^{N}\bigr). \]
+            = \tn[trace, up={i_1,i_N}]{ B & \cdots & B }\;\; \tn[trace]{ Y & \cdots & Y }. \]
     \end{tnmath}
 \end{proof}
 
@@ -94,16 +76,14 @@ Hamiltonian with the physical Majumdar--Ghosh Hamiltonian.
         P^{\mathrm{even}}_f(\sigma) & = \prod_{k=0}^{\lfloor N/2\rfloor-1}
         f(\sigma_{2k},\sigma_{2k+1}),
                                     &
-        P^{\mathrm{odd}}_f(\sigma)  & = \prod_{k=0}^{\lfloor N/2\rfloor-1}
-        f(\sigma_{2k+1},\sigma_{(2k+2)\bmod N}).
-        \label{eq:mg_pair_covering}
+        P^{\mathrm{odd}}_f(\sigma)  & = \prod_{k=0}^{\lfloor N/2\rfloor-1}        f(\sigma_{2k+1},\sigma_{(2k+2)\bmod N}).
+        \notag
     \end{align}
-    For even $N$ these are the coverings $(1,2)(3,4)\cdots(N-1,N)$ and
-    $(2,3)(4,5)\cdots(N,1)$ of the periodic chain by the pair state
-    $\sum_{ab}f(a,b)\ket{ab}$. With $f^{T}(a,b)=f(b,a)$, on six sites they are
+    For even $N$, with $f^{T}(a,b)=f(b,a)$, these are the coverings
+    $(1,2)(3,4)\cdots(N-1,N)$ and $(2,3)(4,5)\cdots(N,1)$ of the ring:
     \begin{tnmath}
-        \[ P^{\mathrm{even}}_f = \tn{ f & & f & & f & }, \qquad
-            P^{\mathrm{odd}}_f = \tn{ | & f & & f & & | \\ f^{T} : state, gray, wide=6, up_{2..5}=none & & & & & }. \]
+        \[ P^{\mathrm{even}}_f = \tn{ f & & f & & \cdots & f & }, \qquad
+            P^{\mathrm{odd}}_f = \tn{ | & f & & \cdots & f & & | \\ f^{T} : state, gray, wide=7, up_{2..6}=none & & & & & & }. \]
     \end{tnmath}
     The normalized singlet amplitude is
     $s(a,b)=Y_{ab}/\sqrt2$. For a word $w$, the pair product is the product of
@@ -128,7 +108,7 @@ Hamiltonian with the physical Majumdar--Ghosh Hamiltonian.
     For even $N>0$,
     \begin{align}
         \ket{V^{(N)}(K)} & = P^{\mathrm{even}}_f+P^{\mathrm{odd}}_f,
-        \label{eq:mg_pair_vector}
+        \notag
     \end{align}
     and for odd $N$ the periodic vector vanishes.
 \end{lemma}
@@ -138,12 +118,10 @@ Hamiltonian with the physical Majumdar--Ghosh Hamiltonian.
     The row $z$ of $K^aK^b$ is $f(a,b)$ times the $z$-th unit row, since a path
     leaving $z$ must enter a level $x\neq z$ and then return to $z$. Induction
     on the word in steps of two letters gives the entry $(K^w)_{zz}$, and a word
-    of length one has $(K^a)_{zz}=0$. For a word $a\,w$,
-    \begin{align}
+    of length one has $(K^a)_{zz}=0$. For a word $a\,w$,    \begin{align*}
         \tr(K^aM) & = (K^aM)_{zz}+(MK^a)_{zz},
         \qquad M=K^{w},
-        \label{eq:mg_pair_trace}
-    \end{align}
+    \end{align*}
     because the rows $x\neq z$ of $K^a$ are supported in column $z$ and
     $K^a_{zz}=0$. The two terms are the $(z,z)$ entries for $a\,w$ and for its
     rotation $w\,a$, which are the two pair coverings of the configuration.
@@ -180,9 +158,7 @@ Hamiltonian with the physical Majumdar--Ghosh Hamiltonian.
     $C$.
 \end{proof}
 
-The representative used below has the same structure, with the distinguished
-level $0$ and the normalized singlet as pair amplitude.
-
+The tensor used below has the distinguished level $0$ and the normalized singlet as pair amplitude.
 \begin{definition}[Majumdar--Ghosh tensor]\label{def:majumdar_ghosh_tensor}
     \lean{MPSTensor.majumdarGhoshTensor}
     \leanok
@@ -240,9 +216,7 @@ level $0$ and the normalized singlet as pair amplitude.
 \end{lemma}
 
 \begin{proof}
-    \leanok
-    Both vectors are sums of the two pair coverings, with amplitudes $Y_{ab}$
-    and $Y_{ab}/\sqrt2$; each covering is a product of $N/2$ amplitudes.
+    \leanok    Each covering is a product of $N/2$ amplitudes, $Y_{ab}$ for $C$ and $Y_{ab}/\sqrt2$ for $A$.
 \end{proof}
 
 \begin{lemma}[The printed review tensor does not give the dimer superposition]%
@@ -268,9 +242,8 @@ level $0$ and the normalized singlet as pair amplitude.
 \begin{proof}
     \leanok
     The level $z=2$ satisfies the hypotheses of
-    Lemma~\ref{thm:mps_pair_covering_form} for $\{B^0,B^1\}$, with
-    $(B^aB^b)_{22}=\delta_{ab}$,
-    so Lemma~\ref{thm:mps_pair_covering_form} gives
+    Lemma~\ref{thm:mps_pair_covering_form} for $\{B^0,B^1\}$,    with
+    $(B^aB^b)_{22}=\delta_{ab}$, so
     $\tr(B^{\sigma})=P^{\mathrm{even}}_\delta(\sigma)+P^{\mathrm{odd}}_\delta(\sigma)$.
     Since $Y^2=-I_2$, $\tr(Y^{2m})=2(-1)^m$, and
     Lemma~\ref{thm:majumdar_ghosh_review_coeff} gives~(\ref{eq:mg_review_vector}).
@@ -290,9 +263,7 @@ level $0$ and the normalized singlet as pair amplitude.
 \end{lemma}
 
 \begin{proof}
-    \leanok
-    Direct multiplication of the two displayed matrices gives
-    $(A^0)^\dagger A^0=\diag(\tfrac12,1,0)$ and
+    \leanok    $(A^0)^\dagger A^0=\diag(\tfrac12,1,0)$ and
     $(A^1)^\dagger A^1=\diag(\tfrac12,0,1)$.
 \end{proof}
 
@@ -306,9 +277,7 @@ level $0$ and the normalized singlet as pair amplitude.
 \end{lemma}
 
 \begin{proof}
-    \leanok
-    Evaluating $\E_A(\Id)=A^0(A^0)^\dagger+A^1(A^1)^\dagger$ on the two
-    displayed matrices gives $\diag(2,\tfrac12,\tfrac12)$.
+    \leanok    $A^0(A^0)^\dagger=\diag(1,0,\tfrac12)$ and $A^1(A^1)^\dagger=\diag(1,\tfrac12,0)$.
 \end{proof}
 
 \begin{lemma}[Majumdar--Ghosh tensor is not injective]%
@@ -322,9 +291,7 @@ level $0$ and the normalized singlet as pair amplitude.
 \end{lemma}
 
 \begin{proof}
-    \leanok
-    The matrix unit $E_{22}$ has nonzero $(2,2)$ entry, while every linear
-    combination of $A^0$ and $A^1$ has zero $(2,2)$ entry.
+    \leanok    $A^0_{22}=A^1_{22}=0$, so $E_{22}$ is not in the span.
 \end{proof}
 
 \begin{lemma}[Majumdar--Ghosh tensor is not normal]%
@@ -332,50 +299,19 @@ level $0$ and the normalized singlet as pair amplitude.
     \lean{MPSTensor.majumdarGhosh_not_isNormal}
     \leanok
     \uses{def:majumdar_ghosh_tensor,def:normal}
-    The Majumdar--Ghosh tensor is not normal: no blocking length makes the
-    products of that length span the full matrix algebra~$\MN{3}$. This
-    non-normality is the algebraic signature expected from the two-periodic
-    dimer-covering structure.
+    The Majumdar--Ghosh tensor is not normal: no blocking length makes the    products of that length span the full matrix algebra~$\MN{3}$.
 \end{lemma}
 
 \begin{proof}
-    \leanok
-    The bond carries a two-periodic grading with complementary support sets
-    \begin{align}
-         & \{(0,1),(0,2),(1,0),(2,0)\}, \notag \\
-         & \{(0,0),(1,1),(1,2),(2,1),(2,2)\}.
-        \notag
-    \end{align}
-    Left multiplication with a generator exchanges these sets. Let $E_{ij}$
-    denote the $(i,j)$ matrix
-    unit. Then, for every blocking length $N$,
-    \begin{align}
-        N\text{ odd}
-         & \Rightarrow
-        (\forall w,\ |w|=N \Rightarrow (A^w)_{22}=0)
-        \Rightarrow
-        E_{22}\notin\spn_{\C}\{A^w: |w|=N\},
-        \notag         \\
-        N\text{ even}
-         & \Rightarrow
-        (\forall w,\ |w|=N \Rightarrow (A^w)_{10}=0)
-        \Rightarrow
-        E_{10}\notin\spn_{\C}\{A^w: |w|=N\}.
-        \notag
-    \end{align}
-    Hence no fixed-length word span is all of $\MN{3}$.
+    \leanok    Each $A^i$ takes the level $0$ to the levels $1,2$ and these to the level $0$. A word $w$ of odd length thus has
+    $(A^w)_{22}=0$, and one of even length has $(A^w)_{10}=0$. So $E_{22}$ or $E_{10}$ is not in the span.
 \end{proof}
 
-\begin{remark}\label{rem:majumdar_ghosh_bond_dimension}
-    Read directly, the valence-bond formula of \cite{Cirac2021Matrix}
-    specifies the six-dimensional tensor of
-    Definition~\ref{def:majumdar_ghosh_review_tensor}, which by
-    Lemma~\ref{thm:majumdar_ghosh_review_mpv} gives coverings by
-    $\ket{00}+\ket{11}$ rather than by singlets. As detailed in
-    \cite{gap:rmp_majumdar_ghosh_tensor_gap}, placing the singlet on the spin
-    levels of a three-level bond
-    (Definition~\ref{def:majumdar_ghosh_bond_singlet_tensor}) recovers the
-    Majumdar--Ghosh superposition.
+\begin{remark}\label{rem:majumdar_ghosh_bond_dimension}    The formula printed in \cite{Cirac2021Matrix} thus gives coverings by
+    $\ket{00}+\ket{11}$ and not by singlets. The singlet belongs on the spin
+    levels of the three-level bond, as in
+    Definition~\ref{def:majumdar_ghosh_bond_singlet_tensor}
+    \cite{gap:rmp_majumdar_ghosh_tensor_gap}.
 \end{remark}
 
 \begin{definition}[Majumdar--Ghosh Hamiltonian]\label{def:majumdar_ghosh_hamiltonian}
@@ -402,11 +338,9 @@ level $0$ and the normalized singlet as pair amplitude.
     \lean{MPSTensor.spinExchange_spinHalfOperator_apply, MPSTensor.spinHalfOperator_sum}
     \leanok
     \uses{def:majumdar_ghosh_hamiltonian}
-    For distinct sites $j\neq k$,
-    \begin{tnmath}
-        \[ \mathbf S_j\cdot\mathbf S_k = \tfrac12\;\tn{ \times & } - \tfrac14\;\tn{ | & | } = \tfrac12P_{jk}-\tfrac14, \]
+    For distinct sites $j\neq k$,    \begin{tnmath}
+        \[ \mathbf S_j\cdot\mathbf S_k = \tfrac12\;\tn{ \times : down={j,k} & } - \tfrac14\;\tn{ | & | } = \tfrac12P_{jk}-\tfrac14. \]
     \end{tnmath}
-    where $P_{jk}$ exchanges the spins at $j$ and $k$.
 \end{lemma}
 
 \begin{proof}
@@ -450,24 +384,20 @@ level $0$ and the normalized singlet as pair amplitude.
     \lean{MPSTensor.twistedMPV_window_mem_groundSpace,
         MPSTensor.twistedMPV_mem_chainGroundSpace}
     \leanok
-    \uses{def:chain_ground_space}
-    Let $G\in\MN{D}$ and $c\in\C$ satisfy $GA^i=c\,A^iG$ for every $i$. Then
-    for $0<N$ and $L\le N$ the vector
-    $\sigma\mapsto\tr(A^{\sigma_0}\cdots A^{\sigma_{N-1}}G)$ lies in
-    $\mathcal G_{N,L}(A)$.
+    \uses{def:chain_ground_space}    Let $G\in\MN{D}$ and $c\in\C$ satisfy $GA^i=c\,A^iG$ for every $i$. Then
+    for $0<N$ and $L\le N$ the vector on $N$ sites
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A & G } \in \mathcal G_{N,L}(A). \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
-    \leanok
-    For the window starting at site $i$, splitting the configuration as $u\,v$
-    with $|u|=i$ ensures that $v\,u$ begins with the window. Turn the ring and
-    move $G$ through the $i$ sites of $u$:
+    \leanok    For the window that starts at site $i$, let $u$ be the first $i$ sites and $v$ the others. Turn the ring and
+    move $G$ through $u$:
     \begin{tnmath}
         \[ \tn[trace]{ A : up[heavy]=u & A : up[heavy]=v & G } = \tn[trace]{ A : up[heavy]=v & G & A : up[heavy]=u } = c^{i}\;\tn[trace]{ A : up[heavy]=v & A : up[heavy]=u & G }. \]
-    \end{tnmath}
-    Here $A^{vu}G$ is the window
-    word followed by the boundary matrix $c^i A^{\mathrm{out}}G$, where
-    $A^{\mathrm{out}}$ is the product over the sites outside the window.
+    \end{tnmath}    Now the window comes first. Its boundary matrix is $c^i A^{\mathrm{out}}G$ with the product
+    $A^{\mathrm{out}}$ over the sites outside the window.
 \end{proof}
 
 \begin{lemma}[Each dimer covering lies in the chain ground space]%
@@ -520,11 +450,10 @@ level $0$ and the normalized singlet as pair amplitude.
         -\tfrac{3N}{8}\psi=-\tfrac{3N}{8}\psi$.
 \end{proof}
 
-Because the Majumdar--Ghosh tensor is non-normal
-(Lemma~\ref{thm:majumdar_ghosh_not_normal}), the intersection property of
+The Majumdar--Ghosh tensor is not normal, so
 Lemma~\ref{thm:ground_space_intersection} does not apply to it. The bond
-grading $G=\diag(1,-1,-1)$, which satisfies $GA^i=-A^iG$, takes the place of
-normality in the following two theorems.
+grading $G=\diag(1,-1,-1)$, with $GA^i=-A^iG$, takes the place of
+normality in the following two lemmas.
 
 \begin{lemma}[Graded injectivity of the boundary map]%
     \label{lem:majumdar_ghosh_graded_injectivity}
@@ -793,26 +722,19 @@ normality in the following two theorems.
     $\ker H_{N,\mathrm{MG}}^{(3)}=\mathcal G_{N,3}(A)=0$.
 \end{proof}
 
-\begin{remark}\label{rem:majumdar_ghosh_review_hamiltonian}
-    By Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian}, on an even ring the
-    ground space of $H_{N}$ is two-dimensional. The one-site translation
-    exchanges the two singlet coverings, so this degeneracy reflects the
-    spontaneous breaking of the one-site translation symmetry of the chain.
+\begin{remark}\label{rem:majumdar_ghosh_review_hamiltonian}    The one-site translation exchanges the two singlet coverings: the twofold ground space on an even ring
+    (Lemma~\ref{thm:majumdar_ghosh_review_hamiltonian}) is the spontaneous breaking of this symmetry.
 \end{remark}
 
 %% ===================================================================
 \subsection{Uniform spectral gap}\label{subsec:majumdar_ghosh_spectral_gap}
 %% ===================================================================
 
-We now establish explicit, length-independent positive lower bounds on the
-spectral gap of the Majumdar--Ghosh parent Hamiltonian on every open chain
-$N\ge 3$ and every even periodic ring $N\ge 4$, and transfer the periodic bound
-to the spin-$\tfrac12$ Heisenberg Majumdar--Ghosh Hamiltonian $H_N$
-\cite{AKLT1988ValenceBond,Nachtergaele1996Spectral,Cirac2021Matrix}. The
-open-chain bound follows Nachtergaele's martingale
-method~\cite{Nachtergaele1996Spectral} on two-site blocks ($p=2$, range
-$2p=4$), where the local overlap norm equals $1/\sqrt3 < 1/\sqrt2$; the odd
-open chains and even periodic rings are then obtained by two-interval covers.
+The gap is bounded below by a constant on all open chains $N\ge 3$ and on all
+even rings $N\ge 4$ \cite{AKLT1988ValenceBond,Nachtergaele1996Spectral,Cirac2021Matrix}.
+Even open chains follow by the martingale
+method~\cite{Nachtergaele1996Spectral} on blocks of two sites; two intervals
+then cover an odd open chain or an even ring.
 
 \begin{lemma}[Open-chain ground space and dimer form]%
     \label{lem:majumdar_ghosh_open_ground_space}
@@ -829,7 +751,7 @@ open chains and even periodic rings are then obtained by two-interval covers.
     parent Hamiltonian on $N$ sites. For every $3\le R\le N$,
     \begin{align}
         \ker H_{N,\mathrm{MG}}^{\mathrm{open},(R)} = \mathcal G_N(A_{\mathrm{MG}}) \neq \{0\},
-        \label{eq:mg_open_kernel}
+        \notag
     \end{align}
     with $\dim\mathcal G_N(A_{\mathrm{MG}})=5$ for even $N\ge 4$ and
     $\dim\mathcal G_N(A_{\mathrm{MG}})=4$ for odd $N\ge 3$. Let $p_s(w)$ denote
@@ -840,40 +762,24 @@ open chains and even periodic rings are then obtained by two-interval covers.
               lies in $\mathcal G_{M+2}(A_{\mathrm{MG}})$ if and only if there exist
               $c\in\C$ and a boundary matrix $t:\{0,1\}^2\to\C$ such that
         \begin{tnmath}
-            \[ \ket{\psi} = c\;\tn{ s & & s & & \cdots & s & } + \tn{ | & s & & \cdots & s & & | \\ t : state, orange, wide=7, up_{2..6}=none & & & & & & }, \]
-        \end{tnmath}
-              that is, every configuration $\sigma=(\sigma_0,\ldots,\sigma_{M+1})$ satisfies
-              \[
-                  \braket{\sigma}{\psi}
-                  = c\,p_s(\sigma_0\cdots\sigma_{M+1})
-                  + t(\sigma_0,\sigma_{M+1})\,p_s(\sigma_1\cdots\sigma_M).
-              \]
-        \item For every $M\in\N$ and functions $l,r:\{0,1\}\to\C$, the vector
-              $\ket{\psi}\in(\C^2)^{\otimes(M+1)}$ with amplitudes
-              $\braket{\sigma}{\psi} = l(\sigma_0)\,p_s(\sigma_1\cdots\sigma_M)
-                  + r(\sigma_M)\,p_s(\sigma_0\cdots\sigma_{M-1})$
-              belongs to $\mathcal G_{M+1}(A_{\mathrm{MG}})$. For even $M$ it is
+            \[ \ket{\psi} = c\;\tn{ s & & s & & \cdots & s & } + \tn{ | & s & & \cdots & s & & | \\ t : state, orange, wide=7, up_{2..6}=none & & & & & & }. \]
+              \end{tnmath}
+        \item For every $M\in\N$ and functions $l,r:\{0,1\}\to\C$, the vector              on $M+1$ sites
         \begin{tnmath}
-            \[ \ket{\psi} = \tn{ l : state, orange & s & & \cdots & s & } + \tn{ s & & \cdots & s & & r : state, orange }. \]
+            \[ \tn{ l : state, orange & s & & \cdots & s & } + \tn{ s & & \cdots & s & & r : state, orange } \]
         \end{tnmath}
+              belongs to $\mathcal G_{M+1}(A_{\mathrm{MG}})$; for odd $M$ it is zero, as is $p_s$.
     \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-    \leanok
-    By Lemma~\ref{lem:majumdar_ghosh_intersection}, the Majumdar--Ghosh tensor
-    satisfies the open-chain intersection property from length $R\ge 3$, so the
-    open-chain parent kernel coincides with $\mathcal G_N(A_{\mathrm{MG}})$.
-    Every boundary matrix $X\in\MN{3}$ decomposes into its commuting and
-    anticommuting parts with respect to the grading $G=\diag(1,-1,-1)$; because
-    $G A^a = -A^a G$, only the $(-1)^N$-parity part contributes to the trace
-    $\tr(X A^\sigma)$, which spans a $5$-dimensional space for even $N$ (the
-    matrix units $E_{00}$ and $E_{ab}$ for $a,b\in\{1,2\}$) and a
-    $4$-dimensional space for odd $N$ ($E_{0a}$ and $E_{a0}$ for
-    $a\in\{1,2\}$). By Lemma~\ref{lem:majumdar_ghosh_graded_injectivity}, the
-    ground-space map is injective on that parity subspace for $N\ge 3$, giving
-    the exact dimensions $5$ (even $N\ge 4$) and $4$ (odd $N\ge 3$) and in
-    particular $\mathcal G_N(A_{\mathrm{MG}})\neq\{0\}$. Evaluating
+    \leanok    The kernel is $\mathcal G_N(A_{\mathrm{MG}})$ by the intersection property for $R\ge 3$
+    (Lemma~\ref{lem:majumdar_ghosh_intersection}). Because $G A^a = -A^a G$, only
+    the part of a boundary matrix $X\in\MN{3}$ with $GX=(-1)^NXG$ contributes to
+    $\tr(X A^\sigma)$. These parts are spanned by $E_{00}$ and $E_{ab}$ for even $N$ and by
+    $E_{0a}$ and $E_{a0}$ for odd $N$, with $a,b\in\{1,2\}$, and the ground-space map is injective on
+    them for $N\ge 3$ (Lemma~\ref{lem:majumdar_ghosh_graded_injectivity}): the
+    dimensions are $5$ and $4$. Evaluating
     $\tr(E_{00}A^\sigma)=p_s(\sigma)$ and the $2\times 2$ block
     $\tr(E_{ab}A^\sigma)=A^{\sigma_0}_{b0}\,p_s(\sigma_1\cdots\sigma_M)\,
         A^{\sigma_{M+1}}_{0a}$
@@ -1007,7 +913,7 @@ open chains and even periodic rings are then obtained by two-interval covers.
               \begin{align}
                   \gamma_{\mathrm{MG}}^{\mathrm{even}}
                   := \frac{1}{3}\Bigl(1 - \sqrt{\frac{2}{3}}\Bigr)^2.
-                  \label{eq:mg_even_open_gap_const}
+                  \notag
               \end{align}
               Then $\gamma_{\mathrm{MG}}^{\mathrm{even}} > \tfrac{1}{90} > 0$, and for
               every even $N\ge 4$, every nonzero eigenvalue of
@@ -1017,12 +923,13 @@ open chains and even periodic rings are then obtained by two-interval covers.
 \end{proposition}
 
 \begin{proof}
-    \leanok
-    For $n<2$ the increment projection vanishes; for $n=k+2$, the overlap norm
-    reduces by spectator-site truncation to a chain of length $2k+6$, with
-    $U=\mathcal G_{2k+4}(A_{\mathrm{MG}})\otimes(\C^2)^{\otimes 2}$,
-    $V=(\C^2)^{\otimes(2k+2)}\otimes\mathcal G_4(A_{\mathrm{MG}})$, and
-    $W=\mathcal G_{2k+6}(A_{\mathrm{MG}})$. By
+    \leanok    For $n<2$ the increment projection vanishes. For $n=k+2$, the sites outside a chain of length $2k+6$
+    are spectators, and the subspaces on this chain are the ground spaces of
+    \begin{tnmath}
+        \[ \tn{ | & | & \cdots & | & | & | & | & | \\ "$U$" : brace, above \on (1,1)..(6,1) \\ "$V$" : brace, below \on (5,1)..(8,1) }\,, \qquad W = \mathcal G_{2k+6}(A_{\mathrm{MG}}), \]
+    \end{tnmath}
+    that is, $U=\mathcal G_{2k+4}(A_{\mathrm{MG}})\otimes(\C^2)^{\otimes 2}$ and
+    $V=(\C^2)^{\otimes(2k+2)}\otimes\mathcal G_4(A_{\mathrm{MG}})$. By
     Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, every $\ket{e}\in U$
     differs from an element of $W$ by a vector $\ket{w}$ whose last five site
     amplitudes on every prefix of length $2k+1$ take the form
@@ -1071,7 +978,7 @@ open chains and even periodic rings are then obtained by two-interval covers.
         \gamma_{\mathrm{MG}}^{\mathrm{open}}
         := \frac{1}{4}\gamma_{\mathrm{MG}}^{\mathrm{even}}
         = \frac{1}{12}\Bigl(1 - \sqrt{\frac{2}{3}}\Bigr)^2.
-        \label{eq:mg_open_gap_const}
+        \notag
     \end{align}
     Then $\gamma_{\mathrm{MG}}^{\mathrm{open}} > \tfrac{1}{360} > 0$, and for
     every $N\ge 3$ (even or odd), the open-chain parent Hamiltonian
@@ -1084,19 +991,19 @@ open chains and even periodic rings are then obtained by two-interval covers.
     On four sites, direct evaluation of the projection onto
     $\mathcal G_4(A_{\mathrm{MG}})$ on any vector of the form
     $Y_{\omega_0\omega_1}t(\omega_2,\omega_3)$ with $t$ symmetric shows
-    $\lVert P_{\mathcal G_4}\ket{v}\rVert^2 = \tfrac14\lVert\ket{v}\rVert^2$
-    (indeed, $t$ lies in the triplet subspace and the projection onto the
-    singlet covering $(0,1)(2,3)$ vanishes while the $(1,2)$-singlet component
-    has squared norm $\tfrac14$ of the total). Summing over prefixes
+    $\lVert P_{\mathcal G_4}\ket{v}\rVert^2 = \tfrac14\lVert\ket{v}\rVert^2$    ($t$ is a triplet, so the covering $(0,1)(2,3)$ does not contribute, and the component with a singlet
+    on $(1,2)$ has a quarter of the squared norm). Summing over prefixes
     $\tau\in\{0,1\}^K$ proves~(\ref{eq:mg_tail_four_bound}).
 
     For $N=3$, $H_{3,\mathrm{MG}}^{\mathrm{open},(3)}$ is a single orthogonal
     projector, so its nonzero eigenvalues equal $1\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
     For even $N\ge 4$, Proposition~\ref{prop:majumdar_ghosh_even_open_gap} gives
     gap at least
-    $\gamma_{\mathrm{MG}}^{\mathrm{even}}\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.
-    For odd $N=2r+5\ge 5$, cover the chain by $H_1$ (the first $2r+4$ sites,
-    even open chain) and $H_2$ (the rightmost four sites). Both satisfy
+    $\gamma_{\mathrm{MG}}^{\mathrm{even}}\ge\gamma_{\mathrm{MG}}^{\mathrm{open}}$.    For odd $N=2r+5\ge 5$, cover the chain by an even open chain of $2r+4$ sites and the last four sites:
+    \begin{tnmath}
+        \[ \tn{ | & | & \cdots & | & | & | & | \\ "$H_1$" : brace, above \on (1,1)..(6,1) \\ "$H_2$" : brace, below \on (4,1)..(7,1) } \]
+    \end{tnmath}
+    Both satisfy
     $0\le H_i\le H_{2r+5,\mathrm{MG}}^{\mathrm{open},(3)}$ and have spectral gap
     at least $\kappa=\gamma_{\mathrm{MG}}^{\mathrm{even}}$ (since
     $\tfrac23\ge\gamma_{\mathrm{MG}}^{\mathrm{even}}$ on four sites). By
@@ -1133,35 +1040,21 @@ open chains and even periodic rings are then obtained by two-interval covers.
 \end{lemma}
 
 \begin{proof}
-    \leanok
-    Write $N=2r+4$. By Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, any
-    vector in $U=\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ is a linear
-    combination of the even singlet covering $P_s^{\mathrm{even}}$ and a vector
-    with amplitudes $t(\sigma_0,\sigma_{N-1})p_s(\sigma_1\cdots\sigma_{N-2})$.
-    Decomposing $t$ into its antisymmetric (singlet) part and its symmetric
-    (triplet) part places the antisymmetric part along $P_s^{\mathrm{odd}}$, so
-    every $\ket{v}\in U$ decomposes as $\ket{v}=\ket{w}+\ket{u}$ with
-    $\ket{w}\in W=\ker H_{N,\mathrm{MG}}^{(3)}$ (spanned by
-    $P_s^{\mathrm{even}}$ and $P_s^{\mathrm{odd}}$ by
-    Lemma~\ref{thm:majumdar_ghosh_ground_space}) and $\ket{u}$ in the boundary
-    triplet set $S_0$ of vectors
-    $t(\sigma_0,\sigma_{N-1})p_s(\sigma_1\cdots\sigma_{N-2})$ with $t$
-    symmetric.
-
-    Under spatial reversal $\sigma\mapsto\sigma^{\mathrm{rev}}$ (reversing the
-    order of all $2r+4$ sites), every singlet pair picks up a factor $-1$, so
-    any $\ket{u}\in S_0$ transforms with parity $(-1)^{r+1}$ (there are $r+1$
-    interior singlet pairs and the symmetric boundary matrix $t$ is invariant).
-    On the other hand, every vector in $W$ is spanned by two coverings of $r+2$
-    singlet pairs and therefore transforms with opposite parity $(-1)^{r+2}$;
-    hence $S_0\perp W$. Similarly, for any $\ket{u},\ket{u'}\in S_0$, swapping
-    sites $1$ and $2$ negates $\ket{u}$ (which carries a singlet on $(1,2)$) and
-    fixes $T^2\ket{u'}$ (whose amplitude at $\sigma$ evaluates the symmetric
-    boundary matrix of $\ket{u'}$ at $(\sigma_2,\sigma_1)$ and leaves all other
-    indices outside $\{1,2\}$), so pairing $\sigma$ with $\sigma\circ(1,2)$
-    gives $\braket{T^2 u'}{u}=0$. Since every element of
-    $V=\ker(T^2 H_{N,\mathrm{MG}}^{\mathrm{open},(3)} T^{-2})=T^2 U$ lies in
-    $W + T^2 S_0$, we obtain $S_0\perp V$, so $P_V\ket{u}=0$ for all
+    \leanok    Write $N=2r+4$, $U=\ker H_{N,\mathrm{MG}}^{\mathrm{open},(3)}$ and $W=\ker H_{N,\mathrm{MG}}^{(3)}$, which
+    is spanned by $P_s^{\mathrm{even}}$ and $P_s^{\mathrm{odd}}$ (Lemma~\ref{thm:majumdar_ghosh_ground_space}).
+    By Lemma~\ref{lem:majumdar_ghosh_open_ground_space}, a vector of $U$ is a multiple of $P_s^{\mathrm{even}}$ plus
+    \begin{tnmath}
+        \[ \ket{u} = \tn{ | & s & & \cdots & s & & | \\ t : state, orange, wide=7, up_{2..6}=none & & & & & & }. \]
+    \end{tnmath}
+    The antisymmetric (singlet) part of $t$ gives a multiple of $P_s^{\mathrm{odd}}$. So $U=W+S_0$, where $S_0$ is the
+    set of the vectors $\ket{u}$ with symmetric $t$ (a triplet).    Reversing the order of the sites changes the sign of every singlet. Hence $\ket{u}\in S_0$, with $r+1$
+    singlets and the invariant $t$, has the parity $(-1)^{r+1}$, and $W$, with $r+2$ singlets in both
+    coverings, has the parity $(-1)^{r+2}$: $S_0\perp W$. For $\ket{u},\ket{u'}\in S_0$, the
+    sites $1,2$ carry a singlet in $\ket{u}$ and the symmetric $t'$ in $T^2\ket{u'}$. The exchange of these
+    two sites negates the one and fixes the other, so
+    $\braket{T^2 u'}{u}=0$. Since
+    $V=\ker(T^2 H_{N,\mathrm{MG}}^{\mathrm{open},(3)} T^{-2})=T^2 U
+        = W + T^2 S_0$, we obtain $S_0\perp V$, so $P_V\ket{u}=0$ for all
     $\ket{u}\in S_0$. Applying
     Lemma~\ref{lem:mg_two_sub_hamiltonian_gap}(1)--(2) with $c=0$ gives
     $\lVert P_{\mathrm{ring}} - P_A P_B\rVert = 0$, proving
@@ -1182,7 +1075,7 @@ open chains and even periodic rings are then obtained by two-interval covers.
         \gamma_{\mathrm{MG}}^{\mathrm{per}}
         := \frac{1}{2}\gamma_{\mathrm{MG}}^{\mathrm{even}}
         = \frac{1}{6}\Bigl(1 - \sqrt{\frac{2}{3}}\Bigr)^2.
-        \label{eq:mg_periodic_gap_const}
+        \notag
     \end{align}
     Then $\gamma_{\mathrm{MG}}^{\mathrm{per}} > \tfrac{1}{180} > 0$, and on
     every even periodic ring of length $N\ge 4$, the range-three parent
@@ -1223,7 +1116,7 @@ open chains and even periodic rings are then obtained by two-interval covers.
         \gamma_{\mathrm{MG}}
         := \frac{3}{4}\gamma_{\mathrm{MG}}^{\mathrm{per}}
         = \frac{1}{8}\Bigl(1 - \sqrt{\frac{2}{3}}\Bigr)^2.
-        \label{eq:mg_physical_gap_const}
+        \notag
     \end{align}
     Then $\gamma_{\mathrm{MG}} > \tfrac{1}{240} > 0$, and on every even periodic
     ring of length $N\ge 4$, the spin-$\tfrac12$ Majumdar--Ghosh Hamiltonian
