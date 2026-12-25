@@ -1379,7 +1379,7 @@ is the swap $\mathbb S$ of two spins. A heavy line is a pair of spins.
     \lean{MPOTensor.shiftExampleTildeU₂_isMPU}
     \lean{MPOTensor.shiftExampleTildeU₃_isMPU}
     \leanok
-    \uses{threeMPU2,thm:threeMPU_chain_formulas,def:mpdo_sitewise_physical_matrix,def:mpu}
+    \uses{threeMPU2,thm:threeMPU_chain_formulas,def:finite_kronecker_product,def:mpu}
     On every nonempty chain,
     \begin{align}
         \widetilde U_1^{(N)} & =\mathbb S^{\otimes N}, \\
@@ -1393,7 +1393,7 @@ is the swap $\mathbb S$ of two spins. A heavy line is a pair of spins.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{threeMPU2,thm:threeMPU_chain_formulas,def:mpdo_sitewise_physical_matrix,def:mpu}
+    \uses{threeMPU2,thm:threeMPU_chain_formulas,def:finite_kronecker_product,def:mpu}
     Acting by a one-site matrix $P$ on every output physical index gives
     \begin{tnmath}
         \[ \operatorname{MPO}_N(P\mathcal M) = \tn[trace]{ P & P & \cdots & P \\ \mathcal M & \mathcal M & \cdots & \mathcal M }

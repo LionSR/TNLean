@@ -205,7 +205,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \label{thm:ldp_overlapping_unequal_blocks_error}
     \lean{MPSTensor.exists_one_sub_norm_inner_sum_blockIsometryState_le}
     \leanok
-    \uses{lem:ldp_overlapping_block_states,lem:ldp_overlapping_block_overlaps_limit,lem:ldp_shared_overlap_estimates,thm:ldp_approximation_error_repeated_overlapping,def:correlation_length}
+    \uses{lem:ldp_overlapping_block_states,lem:ldp_overlapping_block_overlaps_limit,lem:ldp_shared_overlap_estimates,def:correlation_length}
     Let $0<\gamma<1$. There is $C>0$ such that the following holds for all
     weights $\beta\in\C^b\setminus\{0\}$ and every cut of a ring of $N$ sites
     into $M\geq1$ blocks of lengths $\ell_k\geq q$ at which every blocked map
@@ -242,16 +242,17 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     and $\ket{\psi}=\sum_j\alpha_j\ket{\psi_j}$. By
     Lemma~\ref{lem:ldp_overlapping_block_states}(2),
     $\braket\psi\phi=w^{-1/2}S$ with
-    $S=\sum_{j,j'}\overline{\beta_j}\beta_{j'}z_{jj'}$. Since
-    $\lvert\beta_j\beta_{j'}\rvert\leq w$,
-    Lemma~\ref{lem:ldp_overlapping_block_overlaps_limit}(3) gives
-    $\lvert S/w-1\rvert\leq b^2C_0y\,e^{C_0y}$, a bound relative to $w$, with
+    $S=\sum_{j,j'}\overline{\beta_j}\beta_{j'}z_{jj'}$. By
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(8) and
+    Lemma~\ref{lem:ldp_overlapping_block_overlaps_limit}(3),
+    $\lvert S/w-1\rvert\leq\sum_{j,j'}\lvert z_{jj'}-\delta_{jj'}\rvert
+        \leq C_0y\,e^{C_0y}$, with $C_0$ the sum of the constants of the pairs and
     $y=Me^{-\gamma q/\xi}$.
     Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) with $R=\sqrt w$ gives
-    $\lvert\lVert\phi\rVert^2/w-1\rvert\leq Ke^{-\gamma N/\xi}\leq Ky$. The
-    elementary inequality in the proof of
-    Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}, applied to
-    $S/w$ and $\lVert\phi\rVert/\sqrt w$, gives the bound.
+    $\lvert\lVert\phi\rVert^2/w-1\rvert\leq Ke^{-\gamma N/\xi}\leq Ky$. The second
+    statement of Lemma~\ref{lem:ldp_shared_overlap_estimates}(8) with $s=\sqrt w$ gives the
+    error bound $(C_0+K)y\,e^{(C_0+K)y}$, and the trivial bound one removes the
+    exponential factor.
 \end{proof}
 
 \begin{lemma}[The state of a tensor injective on a set of bond pairs, with

@@ -8,8 +8,8 @@ $H^2(G,\mathrm{U}(1))$ of the symmetry group, appearing as the cohomology class
 of the virtual projective representation.
 
 \begin{tntensors}
-    \tndeclare{A,A^{w}}{mps, gray}
-    \tndeclare{B,B^{w}}{mps, blue}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
     \tndeclare{U,U(g),V,V_g,W_g^{T}}{gate, yellow}
     \tndeclare{E}{gate, green}                                            % a map between physical spaces
 \end{tntensors}
@@ -2295,26 +2295,19 @@ $\E_A$ itself is used, describes the same spectrum.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:injective}
-    Put $B^i=\sum_ju_{ij}A^j$, so that $B^iX=\zeta\,XA^i$. Since $u$ is
-    unitary, $\E_B=\E_A$ and $\E_B^\dagger=\E_A^\dagger$. Hence
-    $\E_A(XX^\dagger)=|\zeta|^2XX^\dagger$ and
-    $|\zeta|^2\E_A^\dagger(X^\dagger\Lambda X)=X^\dagger\Lambda X$:
+    \uses{def:injective,lem:unital_irreducible_unitary_gauge}
+    Put $B^i=\sum_ju_{ij}A^j=\zeta\,XA^iX^{-1}$. Since $u$ is unitary,
+    $\E_B=\E_A$ and $\E_B^\dagger=\E_A^\dagger$, and the transfer map of an
+    injective tensor is irreducible. By
+    Lemma~\ref{lem:unital_irreducible_unitary_gauge}, $|\zeta|=1$ and $X=cW$
+    with $W$ unitary and $B^i=\zeta WA^iW^\dagger$. Hence
+    $\E_A^\dagger(W\Lambda W^\dagger)=W\Lambda W^\dagger$:
     \begin{tnmath}
-        \begin{align*}
-            \tn{ A & X & ) \\ \bar A & \bar X & } = \tn{ B & X & ) \\ \bar B & \bar X & }
-             & = |\zeta|^2\,\tn{ X & A & ) \\ \bar X & \bar A & } = |\zeta|^2\,\tn{ X & ) \\ \bar X & } \\
-            |\zeta|^2\,\tn{ (\Lambda & X & A \\ & \bar X & \bar A } = \tn{ (\Lambda & B & X \\ & \bar B & \bar X }
-             & = \tn{ (\Lambda & A & X \\ & \bar A & \bar X } = \tn{ (\Lambda & X \\ & \bar X }
-        \end{align*}
+        \[ \tn{ (\Lambda & W^\dagger & A \\ & W^T & \bar A } = \tn{ (\Lambda & W^\dagger & B \\ & W^T & \bar B }
+            = \tn{ (\Lambda & A & W^\dagger \\ & \bar A & W^T } = \tn{ (\Lambda & W^\dagger \\ & W^T } \]
     \end{tnmath}
-    The transfer map of an injective tensor is irreducible, and so is its
-    adjoint. An irreducible positive map has only one eigenvalue with a nonzero
-    positive semidefinite eigenvector, and this eigenvector is unique up to a
-    scalar. Therefore $|\zeta|=1$, $XX^\dagger=q\Id$ and
-    $X^\dagger\Lambda X=a\Lambda$. Here $q>0$ because $X$ is invertible, and
-    $a\tr\Lambda=\tr(\Lambda XX^\dagger)=q\tr\Lambda$ gives $a=q$. The matrix
-    $W=q^{-1/2}X$ is unitary with $W^\dagger\Lambda W=\Lambda$, which is
+    The adjoint of an irreducible map is irreducible, so its fixed points are
+    the multiples of $\Lambda$, and comparing traces gives
     $W\Lambda W^\dagger=\Lambda$. Thus $W$, and with it $X$, commutes with
     $\Lambda$.
 \end{proof}

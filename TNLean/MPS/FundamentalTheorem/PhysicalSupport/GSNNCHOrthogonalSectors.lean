@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
 public import TNLean.MPS.Operator.Simple.CommutingForm
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-import TNLean.MPS.Operator.PhysicalSector.GSNNCHSectorSum
 import QICLean.Algebra.Word.OrderedProduct
 
 /-!
@@ -23,10 +22,6 @@ multiplicity of each sector remains outside its bond product.
 * `MPOTensor.OrthogonalCommutingSectorFamily`: orthogonally supported commuting
   bond products realizing a finite family of MPO tensors up to positive
   length-dependent scalars.
-* `MPOTensor.OrthogonalCommutingSectorFamily.mpo_posSemidef_of_two_le`:
-  every sector operator of length at least two is positive semidefinite.
-* `MPOTensor.OrthogonalCommutingSectorFamily.isMPDO_of_mpo_one_pos`:
-  one-site positivity completes the sector MPDO property.
 * `MPOTensor.OrthogonalCommutingSectorFamily.toGSNNCHData`: the corresponding
   finite-chain GSNNCH sector decomposition.
 * `MPOTensor.hasGSNNCHForm_of_orthogonalCommutingSectorFamily`: the outer-sector
@@ -108,42 +103,6 @@ theorem mpo_eq_scale_smul_product (F : OrthogonalCommutingSectorFamily K)
     (s : Fin g) (N : ℕ) (hN : 2 ≤ N) :
     mpo (K s) N = (F.scale s N hN : ℂ) • (F.bondData s).product hN :=
   ((F.realizes_mpo s N hN).choose_spec).right
-
-/-- Every chain of length at least two in an orthogonal commuting sector family
-is positive semidefinite. The positive commuting bond gives a positive product,
-and the realization rescales it by a positive real number.
-
-Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665. -/
-theorem mpo_posSemidef_of_two_le
-    (F : OrthogonalCommutingSectorFamily K)
-    (s : Fin g) (N : ℕ) (hN : 2 ≤ N) :
-    (mpo (K s) N).PosSemidef := by
-  let B := F.bondData s
-  have hproduct : (B.product hN).PosSemidef := by
-    have h := (GSNNCHData.ofBond hN B.bond B.bond_pos
-      (B.bond_comm hN _ _)).unnormalizedState_posSemidef
-    rw [GSNNCHData.ofBond_unnormalizedState] at h
-    exact h
-  obtain ⟨c, hc, hreal⟩ := F.realizes_mpo s N hN
-  rw [hreal]
-  exact hproduct.smul (by exact_mod_cast hc.le)
-
-/-- One-site positivity completes the positive commuting-product realization
-to MPDO positivity at every nonempty chain length.
-
-The commuting bond controls exactly the source-defined lengths $N \ge 2$; the
-one-site case is therefore retained as the sharp additional boundary.
-
-Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665. -/
-theorem isMPDO_of_mpo_one_pos
-    (F : OrthogonalCommutingSectorFamily K)
-    (hOne : ∀ s, (mpo (K s) 1).PosSemidef) :
-    ∀ s, IsMPDO (K s) := by
-  intro s N hN
-  by_cases hN1 : N = 1
-  · subst N
-    exact hOne s
-  · exact F.mpo_posSemidef_of_two_le s N (by omega)
 
 /-- The finite-chain GSNNCH decomposition determined by orthogonally supported
 commuting sector bonds and their natural multiplicities, absorbing each sector's

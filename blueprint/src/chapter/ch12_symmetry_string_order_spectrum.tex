@@ -44,12 +44,13 @@ channel, whose fixed space is multidimensional.
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{lem:unital_irreducible_unitary_gauge}
     The faithful stationary dual matrix yields a common positive similarity
     putting both families in trace-preserving form. The mixed transfer bound
     then gives the unit-disk estimate and its equality relations give the
-    virtual intertwiner. In the unital gauge the squared modulus of the
-    intertwiner is fixed, hence scalar by irreducibility. Normalize the
-    intertwiner to be unitary. Conjugation by it preserves the stationary
+    virtual intertwiner. In the unital gauge
+    Lemma~\ref{lem:unital_irreducible_unitary_gauge} makes the intertwiner
+    unitary up to a scalar. Conjugation by it preserves the stationary
     dual density by uniqueness and trace normalization.
 \end{proof}
 

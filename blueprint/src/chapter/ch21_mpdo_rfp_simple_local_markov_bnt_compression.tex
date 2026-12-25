@@ -598,26 +598,11 @@ strong subadditivity for a normalized three-site reduced state.
     support.
 \end{proof}
 
-\begin{definition}[Sitewise physical action and BNT coefficients]
-    \label{def:mpdo_sitewise_physical_matrix}
-    \leanok
-    \uses{def:finite_kronecker_product}
-    For a one-site matrix $V$, write $V^{\otimes N}$ in the configuration
-    basis as
-    \begin{align}
-        (V^{\otimes N})_{s,t}
-         & =\prod_{n=1}^{N}V_{s_n,t_n}.
-        \notag
-    \end{align}
-    If the copies of the $j$-th normal tensor have common coefficient
-    $\mu_j$, set $\mathcal K_j=\mu_j A_j$.
-\end{definition}
-
 \begin{lemma}[Products and adjoints of tensor powers]
     \label{lem:mpdo_tensor_power_laws}
     \lean{Matrix.piKronecker_one}
     \leanok
-    \uses{def:mpdo_sitewise_physical_matrix}
+    \uses{def:finite_kronecker_product}
     Let $I,J,K$ be finite sets, $X\in\C^{I\times J}$,
     $Y\in\C^{J\times K}$, and $N\ge0$. Then
     $X^{\otimes N}Y^{\otimes N}=(XY)^{\otimes N}$ and
@@ -625,7 +610,7 @@ strong subadditivity for a normalized three-site reduced state.
     On every configuration space, $\Id^{\otimes N}=\Id$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:mpdo_sitewise_physical_matrix}
+    \uses{def:finite_kronecker_product}
     Distributing finite products over sums gives
     \begin{align}
         \sum_{r\in J^N}\prod_{n=1}^{N}X_{s_n,r_n}Y_{r_n,t_n}
@@ -673,75 +658,30 @@ strong subadditivity for a normalized three-site reduced state.
     over the Hayashi sectors gives the asserted $P_sA_iP_t$ identities.
 \end{proof}
 
-\begin{definition}[Completion on the zero-weight Markov sectors]
-    \label{def:mpdo_completed_bnt_sector_projection}
-    \lean{MPOTensor.completedBntSectorLabel}
-    \lean{MPOTensor.completedBntSectorProjection}
+\begin{lemma}[Completion of pairwise orthogonal projections]
+    \label{thm:pairwise_orthogonal_projections_resolution}
+    \lean{MPOTensor.exists_resolution_of_pairwise_orthogonal}
     \leanok
-    \uses{def:mpdo_bnt_sector_projection}
-    Fix a BNT label $s_0$. Each positive-weight Markov sector retains its
-    unique BNT label, while every zero-weight Markov sector is assigned the
-    label $s_0$. If $\widehat S_s$ is the set of Markov sectors with completed
-    label $s$, define
+    Let $P_1,\ldots,P_g$, with $g\geq1$, be pairwise orthogonal projections on
+    $\C^d$. There are pairwise orthogonal projections
+    $\widehat P_1,\ldots,\widehat P_g$ with $\sum_s\widehat P_s=\Id$ such that,
+    whenever $P_iA=A=AP_i$ for a label $i$ and a matrix $A$,
     \begin{align}
-        \widehat P_s
-         & =\sum_{k\in\widehat S_s}Q_k.
-        \notag
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Separating projectors with copy-independent weights]
-    \label{thm:mpdo_sal_bnt_separating_projectors_copy_independent}
-    \lean{MPOTensor.completedBntSectorProjection_isOrthogonal}
-    \lean{MPOTensor.completedBntSectorProjection_mul_eq_zero}
-    \lean{MPOTensor.sum_completedBntSectorProjection}
-    \lean{MPOTensor.%
-        completedBntSectorProjection_mul_physicalSlice_mul_eq_zero}
-    \lean{MPOTensor.%
-        exists_bntSeparatingProjectors_of_sameMPV₂Pos_isSAL_of_weight_copy_independent}
-    \leanok
-    \uses{def:mpdo_completed_bnt_sector_projection,thm:mpdo_bnt_projector_local_selection}
-    Let $K$ be simple, in biCF, and satisfy SAL. Assume in addition that the
-    common blocking has been performed, the copy weights over each BNT
-    representative agree, and the representatives have a simultaneous
-    one-site span. Specializing the separating-projector lemma of
-    \cite[Appendix~C.2, lines~1680--1737]{Cirac2016MPDO_arXiv} to
-    copy-independent weights, there is a distinguished BNT label $s_0$ such
-    that the completed projectors are orthogonal, satisfy
-    \begin{align}
-        \widehat P_s\widehat P_t & =0 \quad (s\ne t),
-        \notag                                        \\
-        \sum_s\widehat P_s       & =\Id,
-        \notag
-    \end{align}
-    and annihilate every mismatched physical slice of the $i$-th BNT
-    representative whenever $s\ne t$ or $i\ne s$:
-    \begin{align}
-        \widehat P_sK_i^{\beta\alpha}\widehat P_t & =0.
+        \widehat P_sA\widehat P_t & =0
+        \quad\text{if }s\ne t\text{ or }i\ne s.
         \notag
     \end{align}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_four_site_sal_bnt_sector_projectors,thm:mpdo_bnt_projector_local_selection}
-    A unit-modulus BNT weight gives the label $s_0$. The Markov-sector
-    projections $Q_k$ are mutually orthogonal and sum to the identity, so
-    partitioning all labels by $\widehat S_s$ proves orthogonality and the
-    identity resolution. If $p_k=0$, then
-    $Q_kK_i^{\beta\alpha}Q_k=0$ for every $i,\beta,\alpha$. If $p_k\ne0$, then
-    $Q_kK_i^{\beta\alpha}Q_k=0$ whenever the BNT label of sector $k$ is not
-    $i$. For distinct Markov sectors,
-    $Q_kK_i^{\beta\alpha}Q_l=0$ whenever $k\ne l$. Hence, whenever $s\ne t$
-    or $i\ne s$,
-    \begin{align}
-        \widehat P_sK_i^{\beta\alpha}\widehat P_t
-         & =\sum_{k\in\widehat S_s}\sum_{l\in\widehat S_t}
-        Q_kK_i^{\beta\alpha}Q_l
-        =0,
-        \notag
-    \end{align}
-    since every summand vanishes by one of the three preceding cases.
+    Put $R=\Id-\sum_tP_t$. It is a projection with $RP_i=0=P_iR$ for every $i$.
+    Fix a label $s_0$ and set $\widehat P_{s_0}=P_{s_0}+R$ and
+    $\widehat P_s=P_s$ for $s\ne s_0$. These are pairwise orthogonal
+    projections with sum $\Id$. Moreover
+    $\widehat P_sP_i=\delta_{s,i}P_i=P_i\widehat P_s$, so
+    $\widehat P_sA\widehat P_t
+        =\widehat P_sP_iAP_i\widehat P_t=\delta_{s,i}\delta_{i,t}A$.
 \end{proof}
 
 \begin{lemma}[Separating projectors for a simple tensor satisfying ZCL and SAL]
@@ -749,7 +689,7 @@ strong subadditivity for a normalized three-site reduced state.
     \lean{MPOTensor.%
         exists_bntSeparatingProjectors_of_horizontalCF_isSourceZCL_isSAL}
     \leanok
-    \uses{thm:mpdo_scale_invariant_weight_copy_independent,thm:mpdo_sal_bnt_separating_projectors_copy_independent}
+    \uses{def:is_sal,def:mpo_source_zcl}
     As in the separating-projector lemma of
     \cite[Appendix~C.2, lines~1626--1691]{Cirac2016MPDO_arXiv}, let $K$ be a
     simple tensor in block-injective canonical form which satisfies ZCL and
@@ -764,13 +704,18 @@ strong subadditivity for a normalized three-site reduced state.
 
 \begin{proof}
     \leanok
+    \uses{thm:mpdo_scale_invariant_weight_copy_independent,thm:mpdo_four_site_sal_bnt_sector_projectors,thm:mpdo_bnt_projector_local_selection,thm:pairwise_orthogonal_projections_resolution}
     Writing the horizontal canonical form as
     $K=G(\bigoplus_{j,q}\mu_{j,q}\mathcal K_j)G^{-1}$, restricting the ZCL
     equation to the $(j,q)$-th block and using the non-nilpotence given by
     simplicity gives $\mu_{j,q}=\mu_{j,q'}$ for all $j,q,q'$.
     The block-diagonal gauge preserves every positive-length periodic state,
-    so the canonical-form tensor and $K$ generate the same such states. The
-    preceding copy-independent-weight theorem now provides the projectors.
+    so the canonical-form tensor and $K$ generate the same such states. Since
+    the weights are copy independent, saturation of the area law gives the BNT
+    projectors on the positive-weight Markov support, and the projector of
+    label $i$ absorbs every $K_i^{\beta\alpha}$ on both sides.
+    Lemma~\ref{thm:pairwise_orthogonal_projections_resolution} completes them
+    to a resolution of the identity.
 \end{proof}
 
 \begin{lemma}[Positive-length BNT-sector compression]
@@ -780,10 +725,11 @@ strong subadditivity for a normalized three-site reduced state.
     \lean{MPOTensor.%
         exists_bntProjectorSelection_positiveLength_of_sameMPV₂Pos_isSAL}
     \leanok
-    \uses{def:mpdo_sitewise_physical_matrix,thm:mpdo_bnt_projector_local_selection}
+    \uses{def:finite_kronecker_product,thm:mpdo_bnt_projector_local_selection}
     Under the hypotheses of
     Lemma~\ref{thm:mpdo_four_site_sal_bnt_sector_projectors}, let $n_s$ be the
-    copy number of the label $s$. As in equation~\textup{sigmaNKj} of
+    copy number of the label $s$, let $\mu_s$ be the common coefficient of its
+    copies, and put $\mathcal K_s=\mu_sA_s$. As in equation~\textup{sigmaNKj} of
     \cite[Appendix~C.2, lines~1756--1759]{Cirac2016MPDO_arXiv}, for every
     nonempty periodic chain (here and throughout the MPDO discussion, periodic
     chains have positive length) and every normal-sector label $s$,
@@ -929,32 +875,6 @@ strong subadditivity for a normalized three-site reduced state.
     absorbed transfer is nonzero.
 \end{proof}
 
-\begin{remark}[Sectorwise hypotheses in the canonical BNT application]
-    \label{rem:mpdo_prop4to2_sectorwise_zcl_boundary}
-    \uses{thm:mpdo_absorbed_bnt_sector_zcl,thm:mpdo_bnt_physical_support_restriction,thm:mpdo_proportional_commuting_sector_positivity,thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}
-    In the canonical absorbed BNT presentation, ambient source zero
-    correlation length gives source zero correlation length for every
-    absorbed representative by
-    Lemma~\ref{thm:mpdo_absorbed_bnt_sector_zcl}. The standing biCF
-    one-letter span and the nonzero common weights give one-site injectivity by
-    Lemma~\ref{thm:mpdo_bnt_physical_support_restriction}.
-
-    The positive commuting-bond realization begins at length two. It therefore
-    proves positivity of $\rho^{(N)}(K_x)$ for all $N\geq2$, while positivity
-    of $\rho^{(1)}(K_x)$ remains the only separate sector-positivity
-    hypothesis. Theorem~\ref{thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}
-    combines these facts and proves SAL at every original cut, without a
-    normality hypothesis on the absorbed sectors. The printed GSNNCH-only
-    proposition remains incomplete because it omits ambient source zero
-    correlation length; an arbitrary GSNNCH presentation need not inherit this
-    tensor-level property.
-
-    % **Scope restriction (ambient source ZCL and one-site positivity):**
-    % Proposition `prop4to2` omits ambient source ZCL, and its commuting-bond
-    % identity begins at length two. See
-    % docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
-\end{remark}
-
 \begin{lemma}[Strict normalization at positive length]
     \label{thm:mpdo_source_zcl_strict_positive_length_normalization}
     \lean{MPOTensor.trace_mpo_ne_zero_of_isSourceZCL}
@@ -991,14 +911,6 @@ strong subadditivity for a normalized three-site reduced state.
 
 \begin{lemma}[Saturated area law for the absorbed BNT elements]
     \label{thm:mpdo_absorbed_bnt_sector_sal}
-    \lean{MPOTensor.bntSectorProbability}
-    \lean{MPOTensor.bntSectorProbability_pos}
-    \lean{MPOTensor.normalizedMPO_eq_sum_bntSectorProbability_smul}
-    \lean{MPOTensor.reducedBlockState_eq_sum_bntSectorProbability_smul}
-    \lean{MPOTensor.blockEntropy_eq_sum_bntSectorProbability}
-    \lean{MPOTensor.blockEntropy_add_blockEntropy_eq_bntSector}
-    \lean{MPOTensor.%
-        commonWeightAbsorbedBasis_isSAL_of_projectorSelection}
     \lean{MPOTensor.%
         commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos}
     \leanok
@@ -1011,19 +923,7 @@ strong subadditivity for a normalized three-site reduced state.
     simultaneous one-letter word tuples of the $A_s$ span the direct sum of
     their full matrix algebras. Put $\mathcal K_s=\mu_sA_s$.
 
-    For every nonempty chain, define
-    \begin{align}
-        p_s^{(N)}
-         & =
-        \frac{n_s\,\tr\!\left(\sigma^{(N)}(\mathcal K_s)\right)}
-        {\tr\!\left(\sigma^{(N)}(K)\right)}.
-        \notag
-    \end{align}
-    Then $p_s^{(N)}>0$, and every nonempty prefix marginal has the same sector
-    decomposition with these probabilities. Translation invariance
-    identifies the other contiguous blocks of the same length.
-    Consequently, every absorbed representative $\mathcal K_s$ saturates the
-    area law.
+    Then every absorbed representative $\mathcal K_s$ saturates the area law.
 
     The one-letter simultaneous span is the block-injective canonical-form
     hypothesis imposed at the start of Case II in
@@ -1035,23 +935,14 @@ strong subadditivity for a normalized three-site reduced state.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:sal_const,thm:mpdo_tripartite_block_entropy_identifications,thm:mpdo_bnt_projector_local_selection,cor:mpdo_absorbed_bnt_sector_is_mpdo,thm:mpdo_source_zcl_strict_positive_length_normalization}
-    The BNT projections carry every normalized marginal on mutually
-    annihilating supports, so the preceding support form of entropy
-    additivity gives
-    \begin{align}
-        S_L(K)
-         & =H\!\left(p^{(N)}\right)
-        +\sum_s p_s^{(N)}S_L(\mathcal K_s),
-        \qquad 1\leq L\leq N.
-        \notag
-    \end{align}
-    The four marginals entering strong subadditivity have the same
-    probabilities. Substitution in the equality for $K$ cancels all four
-    Shannon terms. Strong subadditivity gives the corresponding inequality
-    in each sector, and strict positivity of every $p_s^{(N)}$ forces every
-    such inequality to be an equality. Comparing the equalities for block
-    lengths $L$ and $L+1$ proves saturation for $\mathcal K_s$.
+    \uses{thm:mpdo_local_orthogonal_sum_sal,thm:mpdo_bnt_projector_local_selection,cor:mpdo_absorbed_bnt_sector_is_mpdo,thm:mpdo_source_zcl_strict_positive_length_normalization}
+    For every $N\geq1$ one has
+    $\sigma^{(N)}(K)=\sum_sn_s\sigma^{(N)}(\mathcal K_s)$, where the operators
+    $\sigma^{(N)}(\mathcal K_s)$ are positive with positive trace. The BNT
+    projections are pairwise orthogonal, and the projection of $s$ acts as the
+    identity on the physical space of $\mathcal K_s$. The claim is therefore the
+    implication from the sum to its summands in
+    Lemma~\ref{thm:mpdo_local_orthogonal_sum_sal}.
 \end{proof}
 
 % Source: arXiv:1606.00608, Appendix C.2, lines 1740--1782.
@@ -1079,7 +970,7 @@ strong subadditivity for a normalized three-site reduced state.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:global_gauge_of_blocks,def:gauge_equiv,thm:gauge_invariance,lem:mpdo_trace_loop_chain,thm:mpo_source_zcl_of_physical_trace_idempotent,thm:mpdo_bnt_physical_support_restriction,cor:mpdo_absorbed_bnt_sector_is_mpdo,thm:mpdo_absorbed_bnt_sector_sal,thm:mpdo_absorbed_bnt_sector_literal_zcl}
+    \uses{def:global_gauge_of_blocks,def:gauge_equiv,thm:gauge_invariance,lem:mpdo_trace_loop_chain,thm:mpo_source_zcl_of_physical_trace_idempotent,thm:mpdo_bnt_representatives_on_projectors,cor:mpdo_absorbed_bnt_sector_is_mpdo,thm:mpdo_absorbed_bnt_sector_sal,thm:mpdo_absorbed_bnt_sector_literal_zcl}
     The block-diagonal gauge identifies the MPV families of $K$ and its
     weighted BNT direct sum. Saturation gives $\tr(\sigma^{(1)}(K))>0$. Since
     $\tr(\sigma^{(1)}(K))=\tr(\mathcal T_K)$, one has

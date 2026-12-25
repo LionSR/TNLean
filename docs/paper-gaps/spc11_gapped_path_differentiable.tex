@@ -9,11 +9,11 @@
 \title{Schuch--P\'erez-Garc{\'\i}a--Cirac SPT Phases beyond Matrix Product
     States: Differentiable Paths}
 \author{}
-\date{2026-12-24}
+\date{2026-12-25}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the source states}
 
@@ -33,57 +33,66 @@ classes label gapped phases beyond MPS''.\footnote{Lines~949--956. The source
     theorem below uses the lower bound on the gap for all $N$ at once and
     compares the two ends on arbitrarily long rings.}
 
-\section{What is proved}
+\section{The former restriction}
 
-Let $h_\gamma$ be a path as above, with $[H_\gamma,U_g^{\otimes N}]=0$ and with
-a gap at least $\delta>0$ for all $N\ge2$ and all $\gamma$. Suppose that for
-all sufficiently large $N$ the ground spaces at $\gamma=0$ and $\gamma=1$ are
-spanned by the periodic states of two normal tensors $A$ and $B$. If
-$\gamma\mapsto h_\gamma$ is continuously differentiable, the virtual
-representations of $A$ and $B$ have the same class in
-$H^2(G,\mathbb C^\times)$.\footnote{Formal declaration:
-    \leanid{MPSTensor.SymmetricGappedInteractionPath.cohomologousTo} in
-    \doclink{TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath}; blueprint
-    Theorem~\path{thm:spt_gapped_path_class}.}
-Nothing is assumed about the ground spaces for $0<\gamma<1$, not even their
-dimension.
-
-Conversely, the interpolating path of Section~II.F.2 can be chosen continuously
-differentiable. Hence two normal tensors with on-site symmetries are joined,
-after blocking to injective tensors and in a common physical space, by a continuously differentiable
-path as above if and only if the virtual representations have the same
-class.\footnote{Formal declaration:
-    \leanid{MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous} in
-    \doclink{TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification};
-    blueprint Theorem~\path{thm:spt_gapped_phase_classification}.}
-
-\section{The restriction}
-
-The source asks for a continuous path and calls it smooth in its
-summary.\footnote{Lines~413--426 and 1069--1072.} The proof here transports the
-ground state by the spectral flow, whose generator
+The invariance of the class for paths of interactions was first formalized for
+continuously differentiable paths. The proof transported the ground state by
+the spectral flow, whose generator
 \begin{align}
     D_\gamma & =\int W_\delta(t)\,e^{itH_\gamma}
     (\partial_\gamma H_\gamma)e^{-itH_\gamma}\,dt
     \label{eq:spc11_flow_generator}
 \end{align}
-contains the derivative of the path. Approximating a continuous path by smooth
-ones does not remove the hypothesis: a change of $h_\gamma$ by $\eta$ in norm
-changes $H_\gamma$ by up to $N\eta$, and a gap that is uniform in $N$ is not
-known to survive it. The available stability theorem needs local
-indistinguishability of the ground states, which is not assumed along the path.
+contains the derivative of the path. A continuous path need not have finite
+length, and its approximation by smooth paths does not preserve the gap: a
+change of $h_\gamma$ by $\eta$ in norm changes $H_\gamma$ by up to $N\eta$.
 
-The classification for paths of matrix product states does not have this
-restriction; its paths are only continuous.\footnote{Blueprint
-    Theorem~\path{thm:spt_classification}; see
-    \path{spc11_spt_classification_continuous_realization.tex}.}
+\section{What is proved}
 
-\section{Elimination}
+Let $h_\gamma$ be a continuous path with $[H_\gamma,U_g^{\otimes N}]=0$ and with
+a gap at least $\delta>0$ for all $N\ge2$ and all $\gamma$. Suppose that for
+all sufficiently large $N$ the ground spaces at $\gamma=0$ and $\gamma=1$ are
+spanned by the periodic states of two normal tensors $A$ and $B$. Then the
+virtual representations of $A$ and $B$ have the same class in
+$H^2(G,\mathbb C^\times)$.\footnote{Formal declaration:
+    \leanid{MPSTensor.SymmetricGappedInteractionPath.cohomologousTo} in
+    \doclink{TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath}; blueprint
+    Theorem~\path{thm:spt_gapped_path_class}.}
+Nothing is assumed about the ground spaces for $0<\gamma<1$. Two normal tensors
+with on-site symmetries are joined, after blocking to injective tensors and in a
+common physical space, by such a path if and only if the virtual representations
+have the same class.\footnote{Formal declaration:
+    \leanid{MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous} in
+    \doclink{TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification};
+    blueprint Theorem~\path{thm:spt_gapped_phase_classification}.}
 
-It would suffice to relate the ground projections of $H_\gamma$ and
-$H_{\gamma'}$, for $|\gamma-\gamma'|$ small and with constants independent of
-$N$, by a quasi-local symmetric unitary without assuming a gap for the
-Hamiltonians between them. No such statement is formalized.
+\section{How the restriction was removed}
+
+The class is read off from any gapped ground state, without a path. On a ring of
+$N$ sites the symmetry applied on an arc acts on the ground state $\psi$ by a
+product $L_gR_g$ of operators within distance $r$ of the two ends of the arc, up
+to an error $C(N+1)e^{-cr}$. The proof uses the area law and the decay of
+correlations. The operators $L_g$ multiply on $\psi$ with a factor system, unique
+up to a coboundary and an error of the same kind.\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_edgeOperators} in
+    \doclink{TNLean/MPS/Symmetry/QuasiLocalFlow/GroundStateEdgeOperators} and
+    \leanid{MPSTensor.exists_isEdgeFactor} in
+    \doclink{TNLean/MPS/Symmetry/QuasiLocalFlow/GroundStateFactor}.}
+
+For fixed $N$ the path passes through at most $(CN)^m$ balls of diameter
+$\delta/4N$, where $m$ is the dimension of the space of two-site operators.
+Hence its ends are joined by a chain of as many points of the path with
+consecutive distances at most $\delta/4N$, so that the Hamiltonians of
+consecutive points differ by at most $\delta/4$ in norm. The segment between
+them is gapped, and its spectral flow (\ref{eq:spc11_flow_generator}) has bounds
+independent of $N$. At each point of the chain new edge operators are chosen from
+the ground state itself, so the errors of the flows do not accumulate in the
+operators. The factor systems at the two ends agree up to a coboundary and an
+error $C(N+1)^{m'}e^{-cr^\alpha}$, which vanishes for $r=\sqrt N$ and
+$N\to\infty$.\footnote{Formal declaration:
+    \leanid{MPSTensor.exists_factorClose_of_continuousOn} in
+    \doclink{TNLean/MPS/Symmetry/QuasiLocalFlow/GroundStateFactor}; blueprint
+    Theorem~\path{thm:spt_factor_system_path}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

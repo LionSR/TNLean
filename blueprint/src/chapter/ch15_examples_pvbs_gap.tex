@@ -950,6 +950,7 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
         MPSTensor.inner_pvbsMultiOpenGroundState_eq_zero,
         MPSTensor.pvbsMultiOpenGroundState_ne_zero,
         MPSTensor.ker_pvbsMultiOpenInteraction_eq_span,
+        MPSTensor.exists_sum_smul_pvbsMultiOpenGroundState_eq,
         MPSTensor.finrank_ker_pvbsMultiOpenInteraction,
         MPSTensor.finrank_ker_pvbsMultiOpenInteraction_of_le}
     \leanok
@@ -1523,6 +1524,34 @@ dichotomy.
     \end{align}
 \end{definition}
 
+\begin{lemma}[Norm of a suffix projection]
+    \label{lem:pvbs_multi_suffix_norm}
+    \lean{MPSTensor.norm_sq_sum_smul_pvbsMultiAppendVec}
+    \leanok
+    \uses{def:pvbs_multi_open_ground_states}
+    Suppose $q_i\ne0$ for all $i$, let $\eta$ be an admissible exchange phase
+    matrix, and let $L\ge n$. Let $S\subseteq\{1,\ldots,n\}$, let $R$ be a finite
+    family of subsets of $\{1,\ldots,n\}$, let $f$ be injective on $R$ with
+    values in the subsets of $\{1,\ldots,n\}$, and let $z_B\in\mathbb C$. With
+    $\gamma_B=c_K(S\setminus B,B)$ the coefficient of
+    (\ref{eq:pvbs_multi_append_decomp}),
+    \begin{align}
+        \Bigl\|\sum_{B\in R}\frac{\gamma_Bz_B}{Z_L(f(B))}\,
+        \Psi_K(S\setminus B)\otimes\Psi_L(f(B))\Bigr\|^2
+         & =\sum_{B\in R}\Bigl(\prod_{j\in B}|q_j|^{2K}\Bigr)
+        \frac{Z_K(S\setminus B)\,|z_B|^2}{Z_L(f(B))}.
+        \label{eq:pvbs_multi_suffix_norm}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities}
+    The states $\Psi_L(f(B))$ are pairwise orthogonal because $f$ is injective,
+    so the squared norms of the terms add. Moreover
+    $\|\Psi_K(T)\|^2=Z_K(T)$, $\|\Psi_L(T)\|^2=Z_L(T)$, and
+    $|\gamma_B|^2=\prod_{j\in B}|q_j|^{2K}$.
+\end{proof}
+
 \begin{theorem}[Sector-by-sector active-volume martingale C3 bound and sub-threshold overlap]
     \label{thm:pvbs_multi_sector_martingale}
     \lean{MPSTensor.pvbsMultiC3Const_nonneg,
@@ -1537,7 +1566,6 @@ dichotomy.
         MPSTensor.norm_sq_pvbsMultiSingleSectorVec,
         MPSTensor.inner_groundState_pvbsMultiSingleSectorVec,
         MPSTensor.norm_sq_starProjection_tailGroundSpace_single_eq,
-        MPSTensor.pvbsMulti_singleSector_goodIgt_le,
         MPSTensor.norm_sq_starProjection_tailGroundSpace_single_le,
         MPSTensor.norm_pvbsMulti_tail_comp_martingaleDifference_le,
         MPSTensor.exists_pvbsMulti_martingale_overlap}
@@ -1589,7 +1617,7 @@ dichotomy.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities,thm:pvbs_multi_decoupling,def:pvbs_multi_active_subspaces}
+    \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities,thm:pvbs_multi_decoupling,def:pvbs_multi_active_subspaces,lem:pvbs_multi_suffix_norm}
     All operators involved preserve the number of particles of each species, so
     the overlap is estimated in each such sector. A species is localized at the
     right or the left end according to $|q_a|>1$ or $|q_a|<1$, and any
@@ -1617,7 +1645,8 @@ dichotomy.
         \qquad \sum_{B\subseteq S}W(B)=Z_{K+\ell}(S),
         \notag
     \end{align}
-    by (\ref{eq:pvbs_multi_partition_add}). The squared norm of
+    by (\ref{eq:pvbs_multi_partition_add}). By
+    Lemma~\ref{lem:pvbs_multi_suffix_norm}, the squared norm of
     $P_{\mathcal V_{K,\ell+1}}(\Psi_{K+\ell}(S)\otimes\ket{a})$ is the sum over
     $B\subseteq S\setminus\{a\}$ of
     $W(B)\,|q_a|^{2\ell}Z_\ell(B)/Z_{\ell+1}(B\cup\{a\})$. If $|q_a|<1$, the
@@ -1640,16 +1669,28 @@ dichotomy.
     ($S_{>}\not\subseteq B$, placing a right-localized species in $[0,K)$) and
     every $I_{<}$-column term (placing a left-localized species at site
     $K+\ell$) is damped by $O(r(\vec q)^{2\ell})$ relative to the diagonal
-    norm weights. On the remaining good splits $B=S_{>}\cup C$
-    ($C\subseteq S_{<}$) and $t\in I_{>}$, the left-right decoupling bound
-    (\ref{eq:pvbs_multi_union_decouple}) approximates each row weight by the
-    factored product $Z_\ell(C)\,p(S_{>},t)$ up to relative error
-    $O(C_{\mathrm{err}}(\vec q)\,r(\vec q)^\ell)$. Summing over all
-    $C\subseteq S_{<}$ reduces the leading contribution to a single linear
-    functional in $t\in I_{>}$ proportional to the $S_{>}$-profile, which
-    cancels against the orthogonality condition
-    $\braket{\Psi_{K+\ell+1}(S)}{v_S(c_0,c)}=0$ up to the bad-split,
-    $I_{<}$-column, and decoupling remainders, proving
+    norm weights $w(t)$, where $w(\varnothing)=Z_{K+\ell}(S)$ and
+    $w(a)=|q_a|^{2(K+\ell)}Z_{K+\ell}(S\setminus\{a\})$. It remains to treat the
+    good splits $B=S_{>}\cup C$ ($C\subseteq S_{<}$) and $t\in I_{>}$. Let
+    $p_C(t)$ be the entries of the row $C$ and $m_C$ its weight, and put
+    $\Lambda=\sum_{C\subseteq S_{<}}m_CZ_\ell(C)$ and
+    $\rho_C=Z_\ell(C)/\Lambda$, so that $\sum_Cm_C\rho_C=1$. The left-right
+    decoupling bound (\ref{eq:pvbs_multi_union_decouple}) compares $p_C(t)$ with
+    $Z_\ell(C)\,p_\varnothing(t)$; summing over $C$ and the bad splits compares
+    $w(t)$ with $\Lambda\,p_\varnothing(t)$. Together,
+    \begin{align}
+        |p_C(t)-\rho_Cw(t)|
+         & \le C_{\mathrm{err}}(\vec q)\,r(\vec q)^\ell\,\rho_Cw(t)
+        \qquad(t\in I_{>}).
+        \notag
+    \end{align}
+    With $d(t)$ the rescaled amplitudes of $v_S(c_0,c)$, the condition
+    $\braket{\Psi_{K+\ell+1}(S)}{v_S(c_0,c)}=0$ reads $\sum_tw(t)d(t)=0$.
+    Subtracting $\rho_C$ times this sum from $\sum_tp_C(t)d(t)$ leaves the
+    remainder above and the $I_{<}$ entries of $w$ and $p_C$. The
+    Cauchy--Schwarz inequality bounds the square of the row by
+    $O(r(\vec q)^{2\ell})\,\rho_C\|v_S(c_0,c)\|^2$ and its $I_{<}$ part, and
+    summing with the weights $m_C$ proves
     (\ref{eq:pvbs_multi_c3_single}).
 
     Because both $P_{\mathcal V_{K,\ell+1}}$ and

@@ -734,7 +734,7 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unit_vector_deficit}
+    \uses{thm:ldp_unit_vector_deficit,thm:ldp_polar_compression_nonnegative,thm:ldp_polar_compression_deficit}
     By Lemma~\ref{thm:ldp_positive_part_rate}, every linear function of the
     tensor $P_q$ is within $K'e^{-\gamma q/\xi}$ of its value at $P_\infty$. Let
     $\tau_q$ and $\tau_\infty$ be as in the proof of
@@ -750,16 +750,14 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
     \end{tnmath}
     where
     $v_q$ and $v_\infty$ are the vectors $(P^i\sqrt\rho)_i$. Both are unit
-    vectors, because $\E_{P_q}=\E_A^q$ fixes $\rho$ and $\Tr\rho=1$. Hence
-    $1-\lvert\alpha\rvert\le1-\operatorname{Re}\alpha
-        =\tfrac12\lVert v_q-v_\infty\rVert^2=O(e^{-2\gamma q/\xi})$, and
-    $\lvert1-\alpha\rvert\le\lVert v_q-v_\infty\rVert$. Write
-    $\tau_q=\alpha(\tau_\infty+Z)$. Then $\tau_\infty Z\tau_\infty=0$ and
-    $\lVert Z\rVert=O(e^{-\gamma q/\xi})$, so
-    Lemma~\cite[``Powers of a perturbed idempotent without first-order term'']{QICLean2026Blueprint} bounds
-    $\lvert\Tr(\tau_\infty+Z)^M-1\rvert$ by a multiple of $y\,e^{c y}$, and
-    $\lvert\alpha\rvert^M\ge1-M(1-\lvert\alpha\rvert)$ is at least $1$ minus a
-    multiple of $y$.
+    vectors, because $\E_{P_q}=\E_A^q$ fixes $\rho$ and $\Tr\rho=1$. By
+    Lemmas~\ref{thm:ldp_polar_compression_nonnegative}
+    and~\ref{thm:ldp_polar_compression_deficit}, $\alpha$ is real and
+    $0\le1-\alpha=\tfrac12\lVert v_q-v_\infty\rVert^2=O(e^{-2\gamma q/\xi})$.
+    Since also $\lVert\tau_q-\tau_\infty\rVert=O(e^{-\gamma q/\xi})$,
+    Lemma~\cite[``Powers of an element compressed by an idempotent'']{QICLean2026Blueprint}
+    bounds $\lvert\Tr\tau_q^M-1\rvert$ by $Cy\,e^{Cy}$, and
+    $1-\lvert\Tr\tau_q^M\rvert\le\lvert\Tr\tau_q^M-1\rvert$.
     For $M=1$, the vector $\phi_1(P_\infty)$ is a unit vector, and
     $\lVert u\rVert^2-\lvert\braket wu\rvert^2\le\lVert u-w\rVert^2$ for every
     unit vector $w$; here

@@ -2,9 +2,6 @@
     \tndeclare{A,B}{mps, gray}
     \tndeclare{X,X^{-1}}{matrix, red}
     \tndeclare{U}{gate, orange, up*2}                       % one site as two
-    \tndeclare{U_j}{coisometry, orange}              % the residual isometry of a sector, from two bonds to a site
-    \tndeclare{U_j^\dagger}{isometry, orange}
-    \tndeclare{P_{\varphi_j}}{gate, wide=2}                 % the bond projector of a sector
 \end{tntensors}
 
 \begin{lemma}[Zero-energy BNT vectors lie in the parent-Hamiltonian kernel]
@@ -138,7 +135,7 @@
     \label{thm:rfp_multiplicity_one_bnt_nncph}
     \lean{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_implies_nncph_basisDirectSum}
     \leanok
-    \uses{def:sector_bnt_cf,def:mps_transfer_idempotence,def:is_nncph,lem:nncph_from_adjacent_two_site_commutation}
+    \uses{def:sector_bnt_cf,def:mps_transfer_idempotence,def:is_nncph}
     Let $A_1,\ldots,A_g$ be the distinct basis tensors of a BNT canonical
     form, and let $B=\bigoplus_{j=1}^g A_j$ contain one copy of every basis
     tensor. If $B$ is a renormalization fixed point, then for every $N>2$
@@ -147,34 +144,15 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The fixed-point equation gives residual tensors $U_j$ whose matrix-entry
-    columns form one orthonormal family on the disjoint union of the sector
-    matrix spaces. On the tensor square of this disjoint union, let $Q$ be the
-    sum of the sector bond projectors, extended by zero between unequal
-    sectors. For the left and right overlapping lifts $L_j$ and $R_j$
-    of the sector-$j$ bond projector, the single-sector relation and the
-    mixed-sector orthogonality give
-    \begin{align}
-        L_jR_j & =R_jL_j, \notag \\
-        L_jR_k & =0=R_jL_k
-        \label{eq:ph_rfp_projector_orthog_diff}
-    \end{align}
-    for $j\ne k$, where (\ref{eq:ph_rfp_projector_orthog_diff}) follows from the shared one-site factor
-    $E_j^*E_k=0$ for the canonical summand inclusions $E_j$. Summing over the
-    sectors shows that the two adjacent placements of $Q$ commute.
-
-    If $U$ is the common isometry, then conjugation by $U\otimes U$ gives the identity
-    $(U\otimes U)Q(U^*\otimes U^*) =P_{G_2(B)}$,
-    since the range on either side is
-    $\bigvee_j G_2(A_j)=G_2(B)$:
-    \begin{tnmath}
-        \[ P_{G_2(B)} = \sum_j \tn{ U_j & & U_j & \\ | & P_{\varphi_j} & & | \\ U_j^\dagger & & U_j^\dagger & } \]
-    \end{tnmath}
-     Hence it is the complement of the canonical
-    two-site parent interaction of $B$. The two adjacent three-site parent
-    terms therefore commute. Cyclic translation gives adjacent commutation on
-    every chain with $N>2$; disjoint local terms commute by locality, which
-    proves the claim.
+    \uses{thm:appendixB_physical_isometry_left_inverse,thm:appendixB_overlapping_two_site_commutation,thm:appendixB_adjacent_chain_commutation}
+    By Lemma~\ref{thm:appendixB_physical_isometry_left_inverse}, the $A_j$ have
+    structural forms whose residual tensors form one isometry. The two-site
+    ground space of a direct sum is the sum of those of its summands, so
+    $G_2(B)=\sum_jG_2(A_j)$. By
+    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}, the two placements
+    of $q_2(B)$ on three sites commute, and
+    Lemma~\ref{thm:appendixB_adjacent_chain_commutation} gives pairwise
+    commutation on every chain with $N>2$.
 \end{proof}
 
 \begin{lemma}[Nearest-neighbor parent ground spaces for distinct multiplicity-one RFP sectors]%

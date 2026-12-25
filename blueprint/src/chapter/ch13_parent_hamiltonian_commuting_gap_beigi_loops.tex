@@ -62,8 +62,8 @@
     \lean{MPSTensor.BeigiSectorGraphData.loopProductState}
     \leanok
     \uses{def:beigi_sector_graph}
-    For a positive loop $a\to a$ and a nonzero vector
-    $\varphi_a\in\ran P_{a,a}$, the matrix product tensor in sector coordinates
+    For each positive loop $a\to a$ fix a nonzero vector
+    $\varphi_a\in\ran P_{a,a}$. The matrix product tensor in sector coordinates
     is defined by $(C_a^{(r,l)})_{x,y}=\delta_{x,l}\varphi_a(r,y)$ inside
     sector~$a$ and zero outside sector~$a$. With the matrix
     $\Phi_a=(\varphi_a(r,l))_{r,l}$,
@@ -89,7 +89,7 @@
     \leanok
     \uses{def:beigi_loop_product_state}
     For $\Phi_a=(\varphi_a(r,l))_{r,l}$ of rank
-    $r_a=\rank\Phi_a$ with rank factorization
+    $r_a=\rank\Phi_a$ with a fixed rank factorization
     \begin{align}
         \Phi_a & = X_aY_a, \notag                        \\
         X_a    & \in M_{D_a^{\mathrm R},r_a}(\C), \notag \\
@@ -441,8 +441,8 @@
     \lean{MPSTensor.nncph_implies_rfp}
     \leanok
     \uses{def:mps_transfer_idempotence,def:bnt_cpsv,def:has_nncph_ground_spaces,def:normal,thm:beigi_loop_product_states_span_ground_space,thm:beigi_normalized_minimal_loop_tensor_rfp}
-    Let $B$ be normal and in left-canonical form. Suppose that the matrix
-    product vectors $V^{(N)}(A_j)$ of a finite family $(A_j)_{j=1}^g$ are
+    Let $B$ be normal, of positive bond dimension, and in left-canonical
+    form. Suppose that the matrix product vectors $V^{(N)}(A_j)$ of a finite family $(A_j)_{j=1}^g$ are
     linearly independent for all sufficiently large $N$ (as for a basis of
     normal tensors of $B$, Definition~\ref{def:bnt_cpsv}), and that the
     nearest-neighbor parent Hamiltonian
@@ -453,13 +453,8 @@
     energy, and
     $\ker H_2^{(N)}(B) = \spn\{V^{(N)}(A_j):j=1,\ldots,g\}$.
     Then $B$ is a renormalization fixed point.
-
-    \textbf{Scope restriction (NNCPH representative):}
-    As documented in \cite{gap:cpsv16_nncph_ground_state_scope}, these two
-    reverse-implication results cover only normal left-canonical and
-    multiplicity-one unit-weight representatives, whereas
-    \cite[Theorem~3.10]{Cirac2016MPDO_arXiv} is stated for general
-    canonical-form tensors with repeated copies and general weights.
+    Theorem~\ref{thm:nncph_iff_rfp_basis_direct_sum} extends this to repeated
+    copies and general weights.
 \end{lemma}
 
 \begin{proof}
@@ -576,7 +571,7 @@
     \label{thm:nncph_implies_rfp_basis_direct_sum}
     \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isTransferIdempotent_basisDirectSum_of_hasNNCPHGroundSpaces}
     \leanok
-    \uses{def:mps_transfer_idempotence,def:has_nncph_ground_spaces,thm:bnt_cf_basis_is_bnt_for_direct_sum,thm:beigi_loop_product_states_span_ground_space,thm:beigi_normalized_minimal_loop_tensor_rfp,lem:beigi_normalized_minimal_loop_mixed_transfer_zero,lem:mixed_transfer_gauge_phase_zero,thm:cpsv_normal_mpv_phase_gauge,thm:direct_sum_transfer_idempotent_iff_pairwise_mixed}
+    \uses{def:mps_transfer_idempotence,def:has_nncph_ground_spaces,def:sector_bnt_cf,thm:beigi_loop_product_states_span_ground_space,thm:beigi_normalized_minimal_loop_tensor_rfp,lem:beigi_normalized_minimal_loop_mixed_transfer_zero,lem:mixed_transfer_gauge_phase_zero,thm:cpsv_normal_mpv_phase_gauge,thm:direct_sum_transfer_idempotent_iff_pairwise_mixed}
     Let $A_1,\ldots,A_g$ be the distinct basis tensors of a BNT canonical
     form, and set
     \[
@@ -626,26 +621,57 @@
     for every pair $j,k$, and proves the claim.
 \end{proof}
 
-\begin{theorem}[Fixed points and commuting parent ground spaces for the basis direct sum]
-    \label{thm:rfp_multiplicity_one_bnt_iff_nncph_ground_spaces}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isTransferIdempotent_basisDirectSum_iff_hasNNCPHGroundSpaces}
+\begin{lemma}[Local spaces of a presented tensor]
+    \label{lem:ground_space_basis_direct_sum}
+    \lean{MPSTensor.IsBNTSectorPresentation.groundSpace_eq_directSumTensor_basis}
     \leanok
-    \uses{thm:rfp_multiplicity_one_bnt_has_nncph_ground_spaces,thm:nncph_implies_rfp_basis_direct_sum}
-    Let $A_1,\ldots,A_g$ be the distinct basis tensors of a BNT canonical
-    form, and set $A=\bigoplus_{j=1}^g A_j$. Then
+    \uses{def:cpsv_canonical_form,def:cpsv_bnt_sector_presentation}
+    Let $A$ be a tensor in canonical form
+    \cite[lines~237--301]{Cirac2016MPDO_arXiv} with a basis of normal tensors
+    $(A_j)_j$, arbitrary nonzero weights and arbitrary multiplicities. For every
+    $L>0$,
     \begin{align}
-        \mathcal E_A^2=\mathcal E_A
-        \quad\Longleftrightarrow\quad
-        A\text{ has all-chain commuting parent ground spaces spanned by }(A_j)_j.
+        G_L(A) & =G_L\Bigl(\bigoplus_jA_j\Bigr). \notag
     \end{align}
-    This statement concerns the multiplicity-one, unit-weight direct sum; it
-    does not include repeated copies or arbitrary nonzero weights.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:ph_canonical_representative_local_spaces,thm:cpsv_representative_sector_decomposition,thm:cpsv_normal_mpv_phase_gauge,thm:block_sum_local_ground_space}
+    By Lemma~\ref{thm:ph_canonical_representative_local_spaces}, $G_L(A)$ is the
+    sum of the spaces $G_L(C_k)$ of the representatives $C_k$ of the canonical
+    form. Two bases of normal tensors of the same tensor correspond to each
+    other bijectively up to a nonzero scalar and a virtual change of basis,
+    neither of which changes $G_L$. Hence the sum equals $\sum_jG_L(A_j)$.
+\end{proof}
+
+\begin{theorem}[Fixed points and commuting parent Hamiltonians]
+    \label{thm:nncph_iff_rfp_basis_direct_sum}
+    \lean{MPSTensor.hasNNCPHGroundSpaces_congr,
+        MPSTensor.IsBNTSectorPresentation.hasNNCPHGroundSpaces_iff_isTransferIdempotent}
+    \leanok
+    \uses{def:cpsv_canonical_form,def:cpsv_bnt_sector_presentation,def:has_nncph_ground_spaces,def:mps_transfer_idempotence}
+    Let $A$ be a tensor in canonical form with a basis of normal tensors
+    $(A_j)_{j=1}^g$, arbitrary nonzero weights and arbitrary multiplicities. The
+    two-site parent interactions of $A$ commute and satisfy
+    \begin{align}
+        \ker H_2^{(N)}(A) & =\spn\{V^{(N)}(A_j):j=1,\ldots,g\} \notag
+    \end{align}
+    for every $N>2$ if and only if $\bigoplus_jA_j$ is a renormalization fixed
+    point. This corrects the equivalence of the first and the third condition
+    of \cite[Theorem~3.10]{Cirac2016MPDO_arXiv}; see
+    \cite{gap:cpsv16_nncph_ground_state_scope}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The forward implication is
-    Lemma~\ref{thm:rfp_multiplicity_one_bnt_has_nncph_ground_spaces}, and the
-    reverse implication is
-    Lemma~\ref{thm:nncph_implies_rfp_basis_direct_sum}.
+    \uses{lem:ground_space_basis_direct_sum,lem:bnt_presentation_left_canonical_gauge,thm:rfp_multiplicity_one_bnt_has_nncph_ground_spaces,thm:nncph_implies_rfp_basis_direct_sum}
+    The parent interactions of $A$ depend only on $G_2(A)$, which is
+    $G_2(\bigoplus_jA_j)$ by Lemma~\ref{lem:ground_space_basis_direct_sum}. Both
+    conditions are therefore statements about $\bigoplus_jA_j$. Neither changes
+    when each $A_j$ is brought into left-canonical gauge
+    (Lemma~\ref{lem:bnt_presentation_left_canonical_gauge}). For left-canonical
+    basis tensors, one implication is
+    Lemma~\ref{thm:rfp_multiplicity_one_bnt_has_nncph_ground_spaces} and the
+    other is Lemma~\ref{thm:nncph_implies_rfp_basis_direct_sum}.
 \end{proof}

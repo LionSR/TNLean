@@ -273,7 +273,8 @@ $D_{\mathrm v}$.
 
 \begin{definition}[Algebraic PEPS renormalization fixed-point relation]
     \label{def:peps_rfp_relation}
-    \lean{TNLean.PEPS.IsPEPSBoundaryRFP}
+    \lean{TNLean.PEPS.IsPEPSHorizontalBlocking,
+        TNLean.PEPS.IsPEPSBoundaryRFP}
     \leanok
     \discussion{7371}
     \uses{def:peps_local_boundary_tensor}
@@ -305,6 +306,8 @@ $D_{\mathrm v}$.
         \[ \tn[peps]{ U \on (1,2)..(2,2) \\ A \at (x,1) \for x=1..2 \\ U^\dagger \on (1,0)..(2,0) }
             = \tn[peps]{ A : up[heavy] \at (1,1) \\ B \at (3,1) } \]
     \end{tnmath}
+    Without~(\ref{eq:peps_insert_normalization}), for an arbitrary insert $B$,
+    it is the \emph{unnormalized horizontal blocking relation}.
     This specifies the algebraic spaces, leg ordering, and normalization
     omitted from the PEPS renormalization diagram at
     \cite[lines~716--720]{Cirac2016MPDO_arXiv}

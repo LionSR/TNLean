@@ -9,6 +9,8 @@ public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 import QICLean.Kraus.Transfer
+import TNLean.MPS.RFP.BoundaryClosure
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Raw BNT weights obstruct the unrestricted pure ZCL equivalence
@@ -75,32 +77,11 @@ theorem halvedWeightTensor_mpv {N : ℕ} (σ : Fin N → Fin 1) :
     1 + (1 / 2 : ℂ) ^ N
   norm_num
 
-private theorem physicalObservableTransfer_one
-    {D : ℕ} (A : MPSTensor 1 D) (L : ℕ)
-    (O : Matrix (Fin L → Fin 1) (Fin L → Fin 1) ℂ) :
-    physicalObservableTransfer A L O =
-      O (0 : Fin L → Fin 1) (0 : Fin L → Fin 1) • (Kraus.mapLM A) ^ L := by
-  apply LinearMap.ext
-  intro X
-  change physicalObservableTransfer A L O X =
-    O (0 : Fin L → Fin 1) (0 : Fin L → Fin 1) • ((Kraus.mapLM A) ^ L) X
-  rw [Kraus.mapLM_pow_apply]
-  simp only [physicalObservableTransfer, Finset.univ_unique, Pi.default_def,
-    Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton, List.ofFn_const]
-  rw [Matrix.mul_assoc]
-  congr 1
-
+/-- A tensor with one physical letter has correlations independent of distance. -/
 private theorem isPhysicalCID_one {D : ℕ} (A : MPSTensor 1 D) :
-    IsPhysicalCID A := by
-  intro L₁ L₂ O₁ O₂ n₁ n₂ m₁ m₂ hL₁ hL₂ hsum
-  simp only [physicalTwoPointExpectation, physicalObservableTransfer_one]
-  congr 1
-  simp only [← Module.End.mul_eq_comp]
-  simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
-  congr 1
-  simp only [← pow_add]
-  congr 1
-  omega
+    IsPhysicalCID A :=
+  isPhysicalCID_of_commute A A (fun i j ↦ by rw [Subsingleton.elim i j]) (fun _ ↦ 1)
+    fun _ _ σ ↦ by simp [groundSpaceMap_apply, mpv_eq, coeff_eq]
 
 /-- The raw-weight decomposition of `halvedWeightTensor` is a presentation of its
 assembled tensor in left-canonical gauge (arXiv:1606.00608, lines 281--301). -/
@@ -151,96 +132,21 @@ theorem halvedWeightTensor_isPhysicalBNTZCL :
   · intro j k hjk
     exact absurd (Subsingleton.elim j k) hjk
 
-/-- The raw weights `1` and `1/2` obstruct the one-letter blocking equation:
-the two diagonal blocks would force the same scalar to be both `1` and `1/2`.
-This is the failure missed at arXiv:1606.00608, lines 1248--1251. -/
-private theorem halvedWeightTensor_no_blocking_coefficient :
-    ¬ ∃ v : ℂ,
-      halvedWeightTensor 0 * halvedWeightTensor 0 = v • halvedWeightTensor 0 := by
-  rintro ⟨v, hv⟩
-  let P := SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))
-  let B : (s : Fin P.totalCopies) →
-      Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ :=
-    fun s => (P.flatWeight s) • (P.flatBasis s 0)
-  let e : ((s : Fin P.totalCopies) × Fin (P.flatDim s)) ≃ Fin P.totalDim :=
-    finSigmaFinEquiv
-  change (Matrix.reindex e e (Matrix.blockDiagonal' B)) *
-      (Matrix.reindex e e (Matrix.blockDiagonal' B)) =
-        v • Matrix.reindex e e (Matrix.blockDiagonal' B) at hv
-  change (Matrix.reindexAlgEquiv ℂ ℂ e (Matrix.blockDiagonal' B)) *
-      (Matrix.reindexAlgEquiv ℂ ℂ e (Matrix.blockDiagonal' B)) =
-        v • Matrix.reindexAlgEquiv ℂ ℂ e (Matrix.blockDiagonal' B) at hv
-  rw [← map_mul, ← map_smul] at hv
-  have hbase : Matrix.blockDiagonal' B * Matrix.blockDiagonal' B =
-      v • Matrix.blockDiagonal' B :=
-    (Matrix.reindexAlgEquiv ℂ ℂ e).injective hv
-  rw [← Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_smul] at hbase
-  let s0 : Fin P.totalCopies := P.flatIndexEquiv ⟨0, 0⟩
-  let s1 : Fin P.totalCopies := P.flatIndexEquiv ⟨0, 1⟩
-  let z0 : Fin (P.flatDim s0) :=
-    ⟨0, by simp [P, SectorDecomposition.flatDim]⟩
-  let z1 : Fin (P.flatDim s1) :=
-    ⟨0, by simp [P, SectorDecomposition.flatDim]⟩
-  have h0 := congrFun (congrFun hbase ⟨s0, z0⟩) ⟨s0, z0⟩
-  have h1 := congrFun (congrFun hbase ⟨s1, z1⟩) ⟨s1, z1⟩
-  have hdim0 : P.flatDim s0 = 1 := by
-    simp [P, SectorDecomposition.flatDim]
-  have hdim1 : P.flatDim s1 = 1 := by
-    simp [P, SectorDecomposition.flatDim]
-  have hsub0 (x : Fin (P.flatDim s0)) : x = z0 := by
-    apply Fin.ext
-    have hx := x.isLt
-    omega
-  have hsub1 (x : Fin (P.flatDim s1)) : x = z1 := by
-    apply Fin.ext
-    have hx := x.isLt
-    omega
-  have hone0 :
-      (1 : Matrix (Fin (P.flatDim s0)) (Fin (P.flatDim s0)) ℂ) z0 z0 = 1 := by
-    rw [Matrix.one_apply]
-    simp
-  have hone1 :
-      (1 : Matrix (Fin (P.flatDim s1)) (Fin (P.flatDim s1)) ℂ) z1 z1 = 1 := by
-    rw [Matrix.one_apply]
-    simp
-  simp only [Matrix.blockDiagonal'_apply_eq] at h0 h1
-  dsimp [B] at h0 h1
-  simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul] at h0 h1
-  simp_rw [hsub0] at h0
-  simp_rw [hsub1] at h1
-  dsimp [P, s0, s1, z0, z1] at h0 h1
-  simp only [SectorDecomposition.flatWeight, SectorDecomposition.flatBasis] at h0 h1
-  rw [Equiv.symm_apply_apply] at h0 h1
-  dsimp [SectorBNT.Examples.halvedDecomp, scalarUnitTensor] at h0 h1
-  dsimp [SectorDecomposition.weight, SectorWeightData.weight] at h0 h1
-  norm_num [SectorDecomposition.flatDim] at h0 h1
-  rcases h0 with h0 | h0
-  · rcases h1 with h1 | h1
-    · have hv1 : v = 1 := h0.symm.trans hone0
-      have hvhalf : (1 / 2 : ℂ) = v := by
-        calc
-          (1 / 2 : ℂ) = (1 / 2) * 1 := by ring
-          _ = (1 / 2) * (1 : Matrix (Fin (P.flatDim s1))
-              (Fin (P.flatDim s1)) ℂ) z1 z1 :=
-            congrArg (fun x : ℂ => (1 / 2) * x) hone1.symm
-          _ = v := h1
-      rw [hv1] at hvhalf
-      norm_num at hvhalf
-    · exact one_ne_zero (hone1.symm.trans h1)
-  · exact one_ne_zero (hone0.symm.trans h0)
-
-/-- The concrete raw-weight tensor is not a renormalization fixed point.
-
-The Kraus-isometry characterization of arXiv:1606.00608, Theorem 3.1,
-would give a scalar one-letter blocking coefficient, contradicting
-`halvedWeightTensor_no_blocking_coefficient`. -/
+/-- The concrete raw-weight tensor is not a renormalization fixed point: the trace of the powers of
+an idempotent transfer map is constant, whereas the squared norm $(1+2^{-N})^2$ of the vector on
+$N$ sites is not. This is the failure missed at arXiv:1606.00608, lines 1248--1251. -/
 theorem halvedWeightTensor_not_isTransferIdempotent :
     ¬ IsTransferIdempotent halvedWeightTensor := by
   intro hRFP
-  apply halvedWeightTensor_no_blocking_coefficient
-  obtain ⟨V, _, hprod⟩ := (isTransferIdempotent_iff_kraus_isometry halvedWeightTensor).mp hRFP
-  refine ⟨V ((0 : Fin 1), (0 : Fin 1)) (0 : Fin 1), ?_⟩
-  simpa using hprod (0 : Fin 1) (0 : Fin 1)
+  have : NeZero (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).totalDim :=
+    ⟨by simp [SectorDecomposition.totalDim_eq_sum]⟩
+  have h (N : ℕ) : LinearMap.trace ℂ _ (Kraus.mapLM halvedWeightTensor ^ N) =
+      (1 + (1 / 2 : ℂ) ^ N) ^ 2 := by
+    rw [← Kraus.mixedMapLM_self, trace_mixedMapLM_rect_pow_eq_mpvOverlap, mpvOverlap]
+    simp only [halvedWeightTensor_mpv]
+    simp [sq]
+  have h12 := (h 1).symm.trans (.trans (by rw [pow_one, pow_two, hRFP]) (h 2))
+  norm_num at h12
 
 /-- The tensor `halvedWeightTensor` is a counterexample to the unrestricted
 pure-state zero-correlation-length equivalence asserted in arXiv:1606.00608,

@@ -9,30 +9,31 @@ public import TNLean.MPS.Operator.Periodic.FirstSite
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 
 /-!
 # Saturated area law for local orthogonal sums
 
-A finite sum of matrix product density operators supported on pairwise
-orthogonal one-site subspaces satisfies the saturated area law whenever every
-summand does, even when the sum is known only up to a positive
-length-dependent scalar. The sector label remains visible in every nonempty
-marginal, so the entropy of each marginal is the Shannon entropy of the sector
-weights plus the probability-weighted sector entropies. The Shannon term is
-independent of the marginal length and cancels in the comparison of mutual
-informations.
+Let the periodic operators of `M` be sums, with positive weights, of matrix product density
+operators supported on pairwise orthogonal subspaces of the first site. The weights may depend on
+the chain length. The sector label remains visible in every nonempty marginal, so the entropy of a
+marginal is the Shannon entropy of the sector probabilities plus the averaged sector entropies.
+Hence, for `1 ≤ L < N`,
 
-This is the final local direct-sum argument in Appendix C.2 of
-arXiv:1606.00608.  It is separate from the assertion that a commuting
-nearest-neighbor form and zero correlation length imply the saturated area
-law for each normal sector.
+`I_L(M) = H(p) + ∑ s, p s * I_L(K s)`,
+
+where `p` does not depend on `L`. Since each `I_L(K s)` is nondecreasing in `L` below half the
+chain, `M` satisfies the saturated area law if and only if every sector does.
+
+## Main results
+
+* `MPOTensor.mutualInfoChain_eq_of_localOrthogonalSum`: the displayed identity.
+* `MPOTensor.isSAL_iff_of_localOrthogonalSum`: the saturated area law in the sum and in the sectors.
 
 ## References
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
-  Appendix C.2, Proposition `prop4to2`, lines 1801--1808.
+  Appendix C.2, lines 1748--1781 and Proposition `prop4to2`, lines 1801--1808.
 -/
 
 @[expose] public section
@@ -41,552 +42,218 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor
 
-variable {d D g : ℕ} {dim : Fin g → ℕ}
+variable {d D : ℕ} {ι : Type*} [Fintype ι] {dim : ι → ℕ}
 
-private theorem mul_eq_self_of_isHermitian_of_mul_eq_self
-    {n : Type*} [Fintype n]
-    {A P : Matrix n n ℂ} (hA : A.IsHermitian) (hP : P.IsHermitian)
-    (hleft : P * A = A) :
-    A * P = A := by
-  classical
-  have hstar := congrArg Matrix.conjTranspose hleft
-  simpa only [Matrix.conjTranspose_mul, hA.eq, hP.eq] using hstar
+/-- A one-site matrix fixing the local tensor on the ket index fixes the periodic operators.
 
-/-- Support of the first site of a normalized chain is preserved by every
-nonempty prefix marginal.
+Source: arXiv:1606.00608, Appendix C.2, lines 1733--1770. -/
+theorem firstSiteMatrix_mul_mpo_of_ketLeftMul_eq
+    (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) (hPM : ketLeftMul M P = M) (n : ℕ) :
+    firstSiteMatrix P n * mpo M (n + 1) = mpo M (n + 1) := by
+  ext σ τ
+  obtain ⟨a, σ, rfl⟩ : ∃ a σ', σ = Fin.cons a σ' := ⟨_, _, (Fin.cons_self_tail σ).symm⟩
+  obtain ⟨b, τ, rfl⟩ : ∃ b τ', τ = Fin.cons b τ' := ⟨_, _, (Fin.cons_self_tail τ).symm⟩
+  have h : ∑ i, P a i • M (i, b) = M (a, b) := congrFun hPM (a, b)
+  rw [firstSiteMatrix_mul_apply]
+  simp only [Fin.cons_zero, Function.comp_def, Fin.cons_succ, mpo_cons_cons]
+  rw [← h, Matrix.sum_mul, Matrix.trace_sum]
+  simp
 
-This is the elementary marginalization step used in CPSV16, Appendix C.2,
-lines 1760--1770 and 1801--1808. -/
-theorem firstSiteMatrix_mul_reducedBlockState_of_mul_normalizedMPO
-    (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    {N' L : ℕ} (hL : L + 1 ≤ N' + 1)
-    (hfull : firstSiteMatrix P N' * normalizedMPO M (N' + 1) =
-      normalizedMPO M (N' + 1)) :
-    firstSiteMatrix P L * reducedBlockState M (N' + 1) (L + 1) hL =
-      reducedBlockState M (N' + 1) (L + 1) hL := by
+/-- Support on the first site passes to every nonempty marginal.
+
+Source: arXiv:1606.00608, Appendix C.2, lines 1760--1770. -/
+private theorem firstSiteMatrix_mul_reducedBlockState
+    {M : MPOTensor d D} {P : Matrix (Fin d) (Fin d) ℂ} {n L : ℕ} (hL : L + 1 ≤ n + 1)
+    (hP : firstSiteMatrix P n * mpo M (n + 1) = mpo M (n + 1)) :
+    firstSiteMatrix P L * reducedBlockState M (n + 1) (L + 1) hL =
+      reducedBlockState M (n + 1) (L + 1) hL := by
+  have hP' : firstSiteMatrix P n * normalizedMPO M (n + 1) = normalizedMPO M (n + 1) := by
+    rw [normalizedMPO, Matrix.mul_smul, hP]
   ext u v
-  obtain ⟨a, u', rfl⟩ : ∃ a u', u = Fin.cons a u' :=
-    ⟨u 0, u ∘ Fin.succ, (Fin.cons_self_tail u).symm⟩
-  obtain ⟨b, v', rfl⟩ : ∃ b v', v = Fin.cons b v' :=
-    ⟨v 0, v ∘ Fin.succ, (Fin.cons_self_tail v).symm⟩
+  rw [firstSiteMatrix_mul_apply]
+  simp_rw [reducedBlockState_eq_sum, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun w _ ↦ ?_
+  have h (x : Fin d) (u' : Fin L → Fin d) :
+      (Fin.append (Fin.cons x u' : Fin (L + 1) → Fin d) w ∘
+        Fin.cast (show n + 1 = L + 1 + (n + 1 - (L + 1)) by omega) : Fin (n + 1) → Fin d) =
+      Fin.cons x (Fin.append u' w ∘ Fin.cast (by omega)) := by
+    rw [Fin.append_cons]
+    funext i
+    refine Fin.cases rfl (fun j ↦ rfl) i
+  obtain ⟨a, u, rfl⟩ : ∃ a u', u = Fin.cons a u' := ⟨_, _, (Fin.cons_self_tail u).symm⟩
+  simp only [Fin.cons_zero, Function.comp_def, Fin.cons_succ] at h ⊢
+  simp only [h]
+  refine Eq.trans ?_ (congrFun (congrFun hP' _) _)
   rw [firstSiteMatrix_mul_apply]
   simp only [Fin.cons_zero, Function.comp_def, Fin.cons_succ]
-  simp_rw [MPOTensor.reducedBlockState_eq_sum]
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro w _
-  let z : Fin N' → Fin d :=
-    Fin.append u' w ∘ Fin.cast (show N' = L + (N' + 1 - (L + 1)) by omega)
-  let full (x : Fin d) : Fin (N' + 1) → Fin d :=
-    Fin.append (Fin.cons x u') w ∘
-      Fin.cast (show N' + 1 = L + 1 + (N' + 1 - (L + 1)) by omega)
-  let full' : Fin (N' + 1) → Fin d :=
-    Fin.append (Fin.cons b v') w ∘
-      Fin.cast (show N' + 1 = L + 1 + (N' + 1 - (L + 1)) by omega)
-  change (∑ x : Fin d, P a x * normalizedMPO M (N' + 1) (full x) full') =
-    normalizedMPO M (N' + 1) (full a) full'
-  have htail (x : Fin d) : full x ∘ Fin.succ = z := by
-    funext i
-    simp only [full, z, Function.comp_apply]
-    by_cases hi : i.val < L
-    · have hleft : Fin.cast
-          (show N' + 1 = L + 1 + (N' + 1 - (L + 1)) by omega) i.succ =
-          Fin.castAdd (N' + 1 - (L + 1)) (Fin.succ ⟨i.val, hi⟩) := by
-        apply Fin.ext
-        simp
-      have hright : Fin.cast
-          (show N' = L + (N' + 1 - (L + 1)) by omega) i =
-          Fin.castAdd (N' + 1 - (L + 1)) ⟨i.val, hi⟩ := by
-        apply Fin.ext
-        simp
-      rw [hleft, hright, Fin.append_left, Fin.append_left, Fin.cons_succ]
-    · let k : Fin (N' + 1 - (L + 1)) := ⟨i.val - L, by omega⟩
-      have hleft : Fin.cast
-          (show N' + 1 = L + 1 + (N' + 1 - (L + 1)) by omega) i.succ =
-          Fin.natAdd (L + 1) k := by
-        apply Fin.ext
-        simp [k]
-        omega
-      have hright : Fin.cast
-          (show N' = L + (N' + 1 - (L + 1)) by omega) i =
-          Fin.natAdd L k := by
-        apply Fin.ext
-        simp [k]
-        omega
-      rw [hleft, hright, Fin.append_right, Fin.append_right]
-  have hfull_eq (x : Fin d) : full x = Fin.cons x z := by
-    funext i
-    refine Fin.cases ?_ (fun j ↦ ?_) i
-    · simp only [full, Function.comp_apply]
-      have hzero : Fin.cast
-          (show N' + 1 = L + 1 + (N' + 1 - (L + 1)) by omega) 0 =
-          Fin.castAdd (N' + 1 - (L + 1)) (0 : Fin (L + 1)) := by
-        apply Fin.ext
-        simp
-      rw [hzero, Fin.append_left, Fin.cons_zero]
-      simp
-    · exact congrFun (htail x) j
-  have hentry := congrFun (congrFun hfull (full a)) full'
-  rw [firstSiteMatrix_mul_apply] at hentry
-  simpa only [hfull_eq, Fin.cons_zero, Function.comp_def, Fin.cons_succ] using hentry
 
-/-- Left local invariance fixes the first site of every normalized periodic
-state.  This is the common local step in the BNT-sector entropy decomposition
-and the orthogonal-sector ambient assembly.
+/-- The probability of a sector in the normalized length-`N` state.
 
-Source: arXiv:1606.00608, Appendix C.2, lines 1733--1770. -/
-private theorem firstSiteMatrix_mul_normalizedMPO_of_ketLeftMul_eq
-    (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    (hPM : ketLeftMul M P = M) (N : ℕ) :
-    firstSiteMatrix P N * normalizedMPO M (N + 1) = normalizedMPO M (N + 1) := by
-  ext σ τ
-  obtain ⟨a, σ', rfl⟩ : ∃ a σ', σ = Fin.cons a σ' :=
-    ⟨σ 0, σ ∘ Fin.succ, (Fin.cons_self_tail σ).symm⟩
-  obtain ⟨b, τ', rfl⟩ : ∃ b τ', τ = Fin.cons b τ' :=
-    ⟨τ 0, τ ∘ Fin.succ, (Fin.cons_self_tail τ).symm⟩
-  rw [firstSiteMatrix_mul_apply]
-  simp only [Fin.cons_zero, Function.comp_def, Fin.cons_succ, normalizedMPO,
-    Matrix.smul_apply, smul_eq_mul, mpo_cons_cons]
-  have hPMab := congrFun hPM (a, b)
-  simp only [ketLeftMul] at hPMab
-  calc
-    ∑ i : Fin d, P a i *
-        ((mpo M (N + 1)).trace⁻¹ *
-          Matrix.trace (M (i, b) * evalWord M (List.ofFn σ') (List.ofFn τ')))
-        = (mpo M (N + 1)).trace⁻¹ *
-            ∑ i : Fin d, P a i *
-              Matrix.trace (M (i, b) * evalWord M (List.ofFn σ') (List.ofFn τ')) := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro i _hi
-          ring
-    _ = (mpo M (N + 1)).trace⁻¹ *
-        Matrix.trace ((∑ i : Fin d, P a i • M (i, b)) *
-          evalWord M (List.ofFn σ') (List.ofFn τ')) := by
-      rw [sum_mul_trace_eq_trace_sum_smul]
-    _ = (mpo M (N + 1)).trace⁻¹ *
-        Matrix.trace (M (a, b) * evalWord M (List.ofFn σ') (List.ofFn τ')) := by
-      rw [hPMab]
-
-/-- Left local invariance is preserved by taking a nonempty contiguous
-marginal.  It supplies the supported-marginal hypothesis in both the
-BNT-sector and ambient local orthogonal-sum SAL arguments.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1733--1770. -/
-theorem firstSiteMatrix_mul_reducedBlockState_of_ketLeftMul_eq
-    (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    (hPM : ketLeftMul M P = M) {N L : ℕ} (hL : L + 1 ≤ N) :
-    firstSiteMatrix P L * reducedBlockState M N (L + 1) hL =
-      reducedBlockState M N (L + 1) hL := by
-  obtain ⟨N', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : N ≠ 0)
-  exact firstSiteMatrix_mul_reducedBlockState_of_mul_normalizedMPO M P hL
-    (firstSiteMatrix_mul_normalizedMPO_of_ketLeftMul_eq M P hPM N')
-
-/-- The probability of a local orthogonal sector in the normalized
-length-`N` state.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1753--1770 and 1791--1808. -/
+Source: arXiv:1606.00608, Appendix C.2, lines 1753--1770. -/
 noncomputable def localOrthogonalSectorProbability
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (N : ℕ) (s : Fin g) : ℝ :=
-  (multiplicity s : ℝ) * (Matrix.trace (mpo (K s) N)).re /
-    (Matrix.trace (mpo M N)).re
+    (M : MPOTensor d D) (K : (s : ι) → MPOTensor d (dim s)) (w : ι → ℝ) (N : ℕ) (s : ι) : ℝ :=
+  w s * (mpo (K s) N).trace.re / (mpo M N).trace.re
 
-private noncomputable def proportionalLocalOrthogonalSectorProbability
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (c : ℝ) (N : ℕ) (s : Fin g) : ℝ :=
-  c * (multiplicity s : ℝ) * (Matrix.trace (mpo (K s) N)).re /
-    (Matrix.trace (mpo M N)).re
+section FixedLength
 
-private theorem proportionalLocalOrthogonalSectorProbability_pos
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (hmultiplicity : ∀ s, 0 < multiplicity s)
-    {c : ℝ} (hc : 0 < c) {N : ℕ} (hMtrace : 0 < Matrix.trace (mpo M N))
-    (hSectorTrace : ∀ s, 0 < Matrix.trace (mpo (K s) N)) (s : Fin g) :
-    0 < proportionalLocalOrthogonalSectorProbability M K multiplicity c N s := by
-  rw [proportionalLocalOrthogonalSectorProbability]
-  exact div_pos
-    (mul_pos (mul_pos hc (by exact_mod_cast hmultiplicity s))
-      (RCLike.pos_iff.mp (hSectorTrace s)).1)
-    (RCLike.pos_iff.mp hMtrace).1
+variable {M : MPOTensor d D} {K : (s : ι) → MPOTensor d (dim s)}
+  {P : ι → Matrix (Fin d) (Fin d) ℂ} {w : ι → ℝ} {N : ℕ}
 
-private theorem normalizedMPO_eq_sum_proportionalLocalOrthogonalSectorProbability_smul
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) {c : ℝ} (hc : 0 < c) {N : ℕ}
-    (hM : mpo M N =
-      (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hMtrace : 0 < Matrix.trace (mpo M N))
-    (hSectorTrace : ∀ s, 0 < Matrix.trace (mpo (K s) N)) :
-    normalizedMPO M N = ∑ s : Fin g,
-      (proportionalLocalOrthogonalSectorProbability M K multiplicity c N s : ℂ) •
-        normalizedMPO (K s) N := by
-  classical
-  have hMtraceEq : Matrix.trace (mpo M N) =
-      ((Matrix.trace (mpo M N)).re : ℂ) := by
-    apply Complex.ext
-    · rfl
-    · simpa using (RCLike.pos_iff.mp hMtrace).2
-  have hSectorTraceEq : ∀ s,
-      Matrix.trace (mpo (K s) N) = ((Matrix.trace (mpo (K s) N)).re : ℂ) :=
-    fun s ↦ by
-      apply Complex.ext
-      · rfl
-      · simpa using (RCLike.pos_iff.mp (hSectorTrace s)).2
-  have hpComplex (s : Fin g) :
-      (proportionalLocalOrthogonalSectorProbability M K multiplicity c N s : ℂ) =
-        (c : ℂ) * (multiplicity s : ℂ) * Matrix.trace (mpo (K s) N) /
-          Matrix.trace (mpo M N) := by
-    rw [proportionalLocalOrthogonalSectorProbability, hMtraceEq, hSectorTraceEq s]
-    norm_num
-  rw [normalizedMPO]
-  nth_rewrite 2 [hM]
-  rw [Finset.smul_sum, Finset.smul_sum]
-  apply Finset.sum_congr rfl
-  intro s _
-  rw [normalizedMPO, hpComplex]
-  simp only [smul_smul]
-  congr 1
-  field_simp [(ne_of_gt hMtrace), (ne_of_gt (hSectorTrace s))]
+omit [Fintype ι] in
+/-- Every sector has positive probability.
 
-private theorem
-    reducedBlockState_eq_sum_proportionalLocalOrthogonalSectorProbability_smul
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) {c : ℝ} (hc : 0 < c) {N L : ℕ} (hL : L ≤ N)
-    (hM : mpo M N =
-      (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hMtrace : 0 < Matrix.trace (mpo M N))
-    (hSectorTrace : ∀ s, 0 < Matrix.trace (mpo (K s) N)) :
-    reducedBlockState M N L hL = ∑ s : Fin g,
-      (proportionalLocalOrthogonalSectorProbability M K multiplicity c N s : ℂ) •
-        reducedBlockState (K s) N L hL := by
-  classical
-  have hfull :=
-    normalizedMPO_eq_sum_proportionalLocalOrthogonalSectorProbability_smul
-      M K multiplicity hc hM hMtrace hSectorTrace
+Source: arXiv:1606.00608, Appendix C.2, lines 1753--1770. -/
+theorem localOrthogonalSectorProbability_pos (hw : ∀ s, 0 < w s)
+    (hMtr : 0 < (mpo M N).trace) (hKtr : ∀ s, 0 < (mpo (K s) N).trace) (s : ι) :
+    0 < localOrthogonalSectorProbability M K w N s :=
+  div_pos (mul_pos (hw s) (Complex.pos_iff.mp (hKtr s)).1) (Complex.pos_iff.mp hMtr).1
+
+/-- Every marginal of the sum is the average of the sector marginals, with the same probabilities
+at every block length.
+
+Source: arXiv:1606.00608, Appendix C.2, equation `entropiesj`, lines 1760--1770. -/
+theorem reducedBlockState_eq_sum_localOrthogonalSectorProbability_smul
+    (hM : mpo M N = ∑ s, (w s : ℂ) • mpo (K s) N)
+    (hMtr : 0 < (mpo M N).trace) (hKtr : ∀ s, 0 < (mpo (K s) N).trace) {L : ℕ} (hL : L ≤ N) :
+    reducedBlockState M N L hL = ∑ s,
+      (localOrthogonalSectorProbability M K w N s : ℂ) • reducedBlockState (K s) N L hL := by
+  have hre {z : ℂ} (hz : 0 < z) : (z.re : ℂ) = z :=
+    Complex.ext rfl (by simpa using (Complex.pos_iff.mp hz).2)
+  have hfull : normalizedMPO M N = ∑ s,
+      (localOrthogonalSectorProbability M K w N s : ℂ) • normalizedMPO (K s) N := by
+    simp only [normalizedMPO, localOrthogonalSectorProbability, smul_smul, Complex.ofReal_div,
+      Complex.ofReal_mul, hre hMtr, hre (hKtr _)]
+    nth_rewrite 2 [hM]
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
+    rw [smul_smul]
+    congr 1
+    field_simp [hMtr.ne', (hKtr s).ne']
   ext u v
-  rw [MPOTensor.reducedBlockState_eq_sum]
-  simp_rw [hfull, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-  simp_rw [MPOTensor.reducedBlockState_eq_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro s _
-  rw [Finset.mul_sum]
+  simp_rw [Matrix.sum_apply, Matrix.smul_apply, reducedBlockState_eq_sum, hfull,
+    Matrix.sum_apply, Matrix.smul_apply, Finset.smul_sum]
+  exact Finset.sum_comm
 
-private theorem blockEntropy_eq_sum_proportionalLocalOrthogonalSectorProbability
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (P : Fin g → Matrix (Fin d) (Fin d) ℂ)
-    (hmultiplicity : ∀ s, 0 < multiplicity s)
-    (hP : ∀ s, IsOrthogonalProjection (P s))
-    (hPorthogonal : ∀ {s t}, s ≠ t → P s * P t = 0)
-    (hMpdo : IsMPDO M) (hSectorMpdo : ∀ s, IsMPDO (K s))
-    {c : ℝ} (hc : 0 < c) {N L : ℕ} (hN : 0 < N) (hL : L + 1 ≤ N)
-    (hM : mpo M N =
-      (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hMtrace : 0 < Matrix.trace (mpo M N))
-    (hSectorTrace : ∀ s, 0 < Matrix.trace (mpo (K s) N))
-    (hsupport : ∀ s,
-      firstSiteMatrix (P s) L * reducedBlockState (K s) N (L + 1) hL =
-        reducedBlockState (K s) N (L + 1) hL) :
-    blockEntropy M N (L + 1) hL (hMpdo N hN) =
-      ∑ s : Fin g,
-        (Real.negMulLog
-            (proportionalLocalOrthogonalSectorProbability M K multiplicity c N s) +
-          proportionalLocalOrthogonalSectorProbability M K multiplicity c N s *
-            blockEntropy (K s) N (L + 1) hL (hSectorMpdo s N hN)) := by
-  classical
-  let p : Fin g → ℝ := fun s ↦
-    proportionalLocalOrthogonalSectorProbability M K multiplicity c N s
-  let ρ : Fin g → Matrix (Fin (L + 1) → Fin d) (Fin (L + 1) → Fin d) ℂ :=
-    fun s ↦ reducedBlockState (K s) N (L + 1) hL
-  let Q : Fin g → Matrix (Fin (L + 1) → Fin d) (Fin (L + 1) → Fin d) ℂ :=
-    fun s ↦ firstSiteMatrix (P s) L
-  have hp : ∀ s, 0 < p s := fun s ↦
-    proportionalLocalOrthogonalSectorProbability_pos M K multiplicity
-      hmultiplicity hc hMtrace hSectorTrace s
-  have hρpos : ∀ s, (ρ s).PosSemidef := fun s ↦
-    reducedBlockState_posSemidef (K s) N (L + 1) hL (hSectorMpdo s N hN)
-  have hρtrace : ∀ s, Matrix.trace (ρ s) = 1 := fun s ↦
-    MPOTensor.reducedBlockState_trace (K s) N (L + 1) hL (ne_of_gt (hSectorTrace s))
-  have hQherm : ∀ s, (Q s).IsHermitian := fun s ↦
-    firstSiteMatrix_isHermitian (hP s).1 L
-  have hQρ : ∀ s, Q s * ρ s = ρ s := by
-    intro s
-    simpa only [Q, ρ] using hsupport s
-  have hρQ : ∀ s, ρ s * Q s = ρ s := fun s ↦
-    mul_eq_self_of_isHermitian_of_mul_eq_self (hρpos s).isHermitian
-      (hQherm s) (hQρ s)
-  have hQorthogonal : ∀ s t, s ≠ t → Q s * Q t = 0 := by
-    intro s t hst
-    change firstSiteMatrix (P s) L * firstSiteMatrix (P t) L = 0
-    rw [firstSiteMatrix_mul_firstSiteMatrix, hPorthogonal hst]
+/-- The entropy of a nonempty marginal is the Shannon entropy of the sector probabilities plus the
+averaged sector entropies.
+
+Source: arXiv:1606.00608, Appendix C.2, equation `entropiesj`, lines 1760--1780. -/
+theorem blockEntropy_eq_sum_localOrthogonalSectorProbability
+    (hw : ∀ s, 0 < w s) (hP : ∀ s, IsOrthogonalProjection (P s))
+    (hPP : ∀ {s t}, s ≠ t → P s * P t = 0)
+    (hM : mpo M N = ∑ s, (w s : ℂ) • mpo (K s) N)
+    (hsupp : ∀ s n, N = n + 1 → firstSiteMatrix (P s) n * mpo (K s) (n + 1) = mpo (K s) (n + 1))
+    (hMpos : (mpo M N).PosSemidef) (hKpos : ∀ s, (mpo (K s) N).PosSemidef)
+    (hMtr : 0 < (mpo M N).trace) (hKtr : ∀ s, 0 < (mpo (K s) N).trace)
+    {L : ℕ} (hL0 : 0 < L) (hL : L ≤ N) :
+    blockEntropy M N L hL hMpos = ∑ s,
+      (Real.negMulLog (localOrthogonalSectorProbability M K w N s) +
+        localOrthogonalSectorProbability M K w N s * blockEntropy (K s) N L hL (hKpos s)) := by
+  obtain ⟨L, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hL0.ne'
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (show N ≠ 0 by omega)
+  have hρ s := reducedBlockState_posSemidef (K s) (n + 1) (L + 1) hL (hKpos s)
+  have hQρ s := firstSiteMatrix_mul_reducedBlockState hL (hsupp s n rfl)
+  have hρQ s : reducedBlockState (K s) (n + 1) (L + 1) hL * firstSiteMatrix (P s) L =
+      reducedBlockState (K s) (n + 1) (L + 1) hL := by
+    simpa only [Matrix.conjTranspose_mul, (hρ s).isHermitian.eq,
+      (firstSiteMatrix_isHermitian (hP s).1 L).eq] using congrArg Matrix.conjTranspose (hQρ s)
+  have hp s := localOrthogonalSectorProbability_pos (M := M) hw hMtr hKtr s
+  refine (vonNeumannEntropy_eq_sum_of_pairwise_annihilating_supports
+    (reducedBlockState M (n + 1) (L + 1) hL) (reducedBlockState_isHermitian M _ _ hL hMpos)
+    (fun s ↦ (localOrthogonalSectorProbability M K w (n + 1) s : ℂ) •
+      reducedBlockState (K s) (n + 1) (L + 1) hL) (fun s ↦ firstSiteMatrix (P s) L)
+    (fun s ↦ ((hρ s).smul (by exact_mod_cast (hp s).le)).isHermitian)
+    (reducedBlockState_eq_sum_localOrthogonalSectorProbability_smul hM hMtr hKtr hL)
+    (fun s ↦ ⟨by rw [Matrix.mul_smul, hQρ], by rw [Matrix.smul_mul, hρQ]⟩)
+    fun s t hst ↦ ?_).trans (Finset.sum_congr rfl fun s _ ↦ ?_)
+  · rw [firstSiteMatrix_mul_firstSiteMatrix, hPP hst]
     ext u v
     simp [firstSiteMatrix]
-  have hsum : reducedBlockState M N (L + 1) hL =
-      ∑ s, (p s : ℂ) • ρ s := by
-    exact reducedBlockState_eq_sum_proportionalLocalOrthogonalSectorProbability_smul
-      M K multiplicity hc hL hM hMtrace hSectorTrace
-  have hadd := vonNeumannEntropy_eq_sum_of_pairwise_annihilating_supports
-    (reducedBlockState M N (L + 1) hL)
-    (reducedBlockState_isHermitian M N (L + 1) hL (hMpdo N hN))
-    (fun s ↦ (p s : ℂ) • ρ s) Q
-    (fun s ↦ ((hρpos s).smul (a := (p s : ℂ))
-      (by exact_mod_cast (hp s).le)).isHermitian)
-    hsum (fun s ↦ ⟨by rw [Matrix.mul_smul, hQρ],
-      by rw [Matrix.smul_mul, hρQ]⟩) hQorthogonal
-  calc
-    blockEntropy M N (L + 1) hL (hMpdo N hN) =
-        ∑ s, vonNeumannEntropy ((p s : ℂ) • ρ s)
-          (((hρpos s).smul (a := (p s : ℂ))
-            (by exact_mod_cast (hp s).le)).isHermitian) := hadd
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro s _
-      simpa only [p, ρ, blockEntropy, add_comm] using
-        vonNeumannEntropy_smul (hρpos s) (hρtrace s) (p s)
+  · refine Eq.trans ?_ (add_comm _ _)
+    rw [blockEntropy]
+    convert vonNeumannEntropy_smul (hρ s) (reducedBlockState_trace (K s) _ _ hL (hKtr s).ne')
+      (localOrthogonalSectorProbability M K w (n + 1) s)
 
-private theorem proportionalLocalOrthogonalSectorProbability_one
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (N : ℕ) :
-    proportionalLocalOrthogonalSectorProbability M K multiplicity 1 N =
-      localOrthogonalSectorProbability M K multiplicity N := by
-  funext s
-  simp only [proportionalLocalOrthogonalSectorProbability,
-    localOrthogonalSectorProbability, one_mul]
+/-- The mutual information of a local orthogonal sum is the Shannon entropy of the sector
+probabilities plus the averaged sector mutual informations.
 
-/-- Every local orthogonal sector has positive probability when its
-multiplicity and the full and sector normalizations are positive.
+Source: arXiv:1606.00608, Appendix C.2, lines 1760--1780. -/
+theorem mutualInfoChain_eq_of_localOrthogonalSum
+    (hw : ∀ s, 0 < w s) (hP : ∀ s, IsOrthogonalProjection (P s))
+    (hPP : ∀ {s t}, s ≠ t → P s * P t = 0)
+    (hM : mpo M N = ∑ s, (w s : ℂ) • mpo (K s) N)
+    (hsupp : ∀ s n, N = n + 1 → firstSiteMatrix (P s) n * mpo (K s) (n + 1) = mpo (K s) (n + 1))
+    (hMpos : (mpo M N).PosSemidef) (hKpos : ∀ s, (mpo (K s) N).PosSemidef)
+    (hMtr : 0 < (mpo M N).trace) (hKtr : ∀ s, 0 < (mpo (K s) N).trace)
+    {L : ℕ} (hL0 : 0 < L) (hL : L < N) :
+    mutualInfoChain M N L hL.le hMpos =
+      ∑ s, Real.negMulLog (localOrthogonalSectorProbability M K w N s) +
+        ∑ s, localOrthogonalSectorProbability M K w N s *
+          mutualInfoChain (K s) N L hL.le (hKpos s) := by
+  have hS {l : ℕ} (hl0 : 0 < l) (hl : l ≤ N) :=
+    blockEntropy_eq_sum_localOrthogonalSectorProbability hw hP hPP hM hsupp hMpos hKpos hMtr hKtr
+      hl0 hl
+  simp only [mutualInfoChain_eq]
+  rw [hS hL0 hL.le, hS (by omega) (Nat.sub_le N L), hS (by omega) le_rfl]
+  rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun s _ ↦ by ring
 
-Source: arXiv:1606.00608, Appendix C.2, lines 1753--1770 and 1791--1808. -/
-theorem localOrthogonalSectorProbability_pos
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (hmultiplicity : ∀ s, 0 < multiplicity s)
-    {N : ℕ} (hMtrace : 0 < Matrix.trace (mpo M N))
-    (hSectorTrace : ∀ s, 0 < Matrix.trace (mpo (K s) N)) (s : Fin g) :
-    0 < localOrthogonalSectorProbability M K multiplicity N s := by
-  have h := proportionalLocalOrthogonalSectorProbability_pos M K multiplicity
-    hmultiplicity (c := 1) one_pos hMtrace hSectorTrace s
-  rwa [proportionalLocalOrthogonalSectorProbability_one] at h
+end FixedLength
 
-/-- The normalized full chain is the probability-weighted sum of its local
-orthogonal sectors.
+/-- **Saturated area law of a local orthogonal sum.** Let the operators of `M` on at least two sites
+be sums, with positive weights that may depend on the chain length, of the operators of tensors
+`K s` that are positive with nonzero trace and supported on pairwise orthogonal projections of the
+first site. Then `M` satisfies the saturated area law if and only if every `K s` does.
 
-Source: arXiv:1606.00608, Appendix C.2, lines 1753--1770 and 1791--1808. -/
-theorem normalizedMPO_eq_sum_localOrthogonalSectorProbability_smul
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) {N : ℕ}
-    (hM : mpo M N = ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hMtrace : 0 < Matrix.trace (mpo M N))
-    (hSectorTrace : ∀ s, 0 < Matrix.trace (mpo (K s) N)) :
-    normalizedMPO M N = ∑ s : Fin g,
-      (localOrthogonalSectorProbability M K multiplicity N s : ℂ) •
-        normalizedMPO (K s) N := by
-  have h := normalizedMPO_eq_sum_proportionalLocalOrthogonalSectorProbability_smul
-    M K multiplicity (c := 1) one_pos (by simpa using hM) hMtrace hSectorTrace
-  rwa [proportionalLocalOrthogonalSectorProbability_one] at h
-
-/-- Every nonempty marginal has the same local-sector probabilities as the
-normalized full chain.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1753--1770 and 1791--1808. -/
-theorem reducedBlockState_eq_sum_localOrthogonalSectorProbability_smul
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) {N L : ℕ} (hL : L ≤ N)
-    (hM : mpo M N = ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hMtrace : 0 < Matrix.trace (mpo M N))
-    (hSectorTrace : ∀ s, 0 < Matrix.trace (mpo (K s) N)) :
-    reducedBlockState M N L hL = ∑ s : Fin g,
-      (localOrthogonalSectorProbability M K multiplicity N s : ℂ) •
-        reducedBlockState (K s) N L hL := by
-  have h :=
-    reducedBlockState_eq_sum_proportionalLocalOrthogonalSectorProbability_smul
-      M K multiplicity (c := 1) one_pos hL (by simpa using hM) hMtrace hSectorTrace
-  rwa [proportionalLocalOrthogonalSectorProbability_one] at h
-
-/-- Entropy of a nonempty marginal of a local orthogonal sum is the Shannon
-entropy of the sector probabilities plus the probability-weighted sector
-entropies.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1760--1780 and 1806--1808. -/
-theorem blockEntropy_eq_sum_localOrthogonalSectorProbability
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (P : Fin g → Matrix (Fin d) (Fin d) ℂ)
-    (hmultiplicity : ∀ s, 0 < multiplicity s)
-    (hP : ∀ s, IsOrthogonalProjection (P s))
-    (hPorthogonal : ∀ {s t}, s ≠ t → P s * P t = 0)
-    (hMpdo : IsMPDO M) (hSectorMpdo : ∀ s, IsMPDO (K s))
-    {N L : ℕ} (hN : 0 < N) (hL : L + 1 ≤ N)
-    (hM : mpo M N = ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hMtrace : 0 < Matrix.trace (mpo M N))
-    (hSectorTrace : ∀ s, 0 < Matrix.trace (mpo (K s) N))
-    (hsupport : ∀ s,
-      firstSiteMatrix (P s) L * reducedBlockState (K s) N (L + 1) hL =
-        reducedBlockState (K s) N (L + 1) hL) :
-    blockEntropy M N (L + 1) hL (hMpdo N hN) =
-      ∑ s : Fin g,
-        (Real.negMulLog
-            (localOrthogonalSectorProbability M K multiplicity N s) +
-          localOrthogonalSectorProbability M K multiplicity N s *
-            blockEntropy (K s) N (L + 1) hL (hSectorMpdo s N hN)) := by
-  have h := blockEntropy_eq_sum_proportionalLocalOrthogonalSectorProbability
-    M K multiplicity P hmultiplicity hP hPorthogonal hMpdo hSectorMpdo
-    (c := 1) one_pos hN hL (by simpa using hM) hMtrace hSectorTrace hsupport
-  rwa [proportionalLocalOrthogonalSectorProbability_one] at h
-
-/-- A finite local orthogonal sum known up to a positive scalar at each chain
-length satisfies the saturated area law whenever every sector does.
-
-This is the conditional last inference in CPSV16, Appendix C.2, Proposition
-`prop4to2`, lines 1806--1808, with the proportional outer sum in equation
-`ApprhoNComm`, lines 1641--1665. It does not prove the printed assertion from
-the GSNNCH form alone: sectorwise SAL and the one-site support identities remain
-explicit hypotheses.
-
-The support condition starts at chain length two. This is sufficient because
-the mutual-information comparison in `IsSAL` has `1 ≤ L < N / 2`, and hence
-only invokes marginal support when `N ≥ 4`.
-
-**Local fix (global proportionality):** The positive length-dependent scalar
-in the outer sector sum cancels from the normalized chain and every marginal.
-This is documented in
+The forward implication is the sectorwise entropy argument of arXiv:1606.00608, Appendix C.2,
+lines 1748--1781. The backward implication is the final sentence of Proposition `prop4to2`,
+lines 1801--1808, with the sectorwise saturated area law as an explicit hypothesis; see
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
-theorem isSAL_of_proportionalLocalOrthogonalSum
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (P : Fin g → Matrix (Fin d) (Fin d) ℂ)
-    [Nonempty (Fin g)]
-    (hmultiplicity : ∀ s, 0 < multiplicity s)
-    (hP : ∀ s, IsOrthogonalProjection (P s))
-    (hPorthogonal : ∀ {s t}, s ≠ t → P s * P t = 0)
-    (hM : ∀ (N : ℕ), 0 < N → ∃ c : ℝ, 0 < c ∧
-      mpo M N =
-        (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hsupport : ∀ (s : Fin g) (N L : ℕ), 2 ≤ N → (hL : L + 1 ≤ N) →
-      firstSiteMatrix (P s) L * reducedBlockState (K s) N (L + 1) hL =
-        reducedBlockState (K s) N (L + 1) hL)
-    (hSectorSAL : ∀ s, IsSAL (K s)) :
-    IsSAL M := by
-  classical
-  let hSectorMpdo : ∀ s, IsMPDO (K s) := fun s ↦ Classical.choose (hSectorSAL s)
-  have hSectorTrace : ∀ (N : ℕ), 0 < N → ∀ s,
-      0 < Matrix.trace (mpo (K s) N) := by
-    intro N hN s
-    apply Matrix.PosSemidef.trace_pos_of_ne_zero (hSectorMpdo s N hN)
-    intro hzero
-    exact (Classical.choose_spec (hSectorSAL s)).1 N hN (by
-      rw [hzero, Matrix.trace_zero])
-  let hMpdo : IsMPDO M := by
-    intro N hN
-    obtain ⟨c, hc, hMN⟩ := hM N hN
-    rw [hMN]
-    have hsum :
-        (∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N).PosSemidef := by
-      refine Finset.sum_induction _ Matrix.PosSemidef (fun A B hA hB ↦ hA.add hB)
-        Matrix.PosSemidef.zero (fun s _ ↦ ?_)
-      exact (hSectorMpdo s N hN).smul
-        (by exact_mod_cast Nat.zero_le (multiplicity s))
-    exact hsum.smul (by exact_mod_cast hc.le)
-  have hMtrace : ∀ (N : ℕ), 0 < N → 0 < Matrix.trace (mpo M N) := by
-    intro N hN
-    obtain ⟨c, hc, hMN⟩ := hM N hN
-    have hre : 0 < (Matrix.trace (mpo M N)).re := by
-      rw [hMN, Matrix.trace_smul]
-      norm_num
-      apply mul_pos hc
-      apply Finset.sum_pos'
-      · intro s _
-        exact mul_nonneg (by exact_mod_cast Nat.zero_le (multiplicity s))
-          (RCLike.nonneg_iff.mp (hSectorMpdo s N hN).trace_nonneg).1
-      · let s : Fin g := Classical.choice inferInstance
-        refine ⟨s, Finset.mem_univ s, ?_⟩
-        exact mul_pos (by exact_mod_cast hmultiplicity s)
-          (RCLike.pos_iff.mp (hSectorTrace N hN s)).1
-    apply RCLike.pos_iff.mpr
-    exact ⟨hre, (RCLike.nonneg_iff.mp (hMpdo N hN).trace_nonneg).2⟩
-  refine ⟨hMpdo, fun N hN ↦ ne_of_gt (hMtrace N hN), ?_⟩
-  intro N L hL hLN
-  obtain ⟨c, hc, hMN⟩ := hM N (by omega)
-  let p : Fin g → ℝ := fun s ↦
-    proportionalLocalOrthogonalSectorProbability M K multiplicity c N s
-  have hMI (m : ℕ) (hm1 : 1 ≤ m) (hmN : m ≤ N / 2) :
-      mutualInfoChain M N m (hmN.trans (Nat.div_le_self N 2))
-          (hMpdo N (by omega)) =
-        ∑ s : Fin g, Real.negMulLog (p s) +
-          ∑ s : Fin g, p s *
-            mutualInfoChain (K s) N m (hmN.trans (Nat.div_le_self N 2))
-              (hSectorMpdo s N (by omega)) := by
-    have hEntropy (l : ℕ) (hlpos : 0 < l) (hlN : l ≤ N) :
-        blockEntropy M N l hlN (hMpdo N (by omega)) =
-          ∑ s : Fin g,
-            (Real.negMulLog
-                (proportionalLocalOrthogonalSectorProbability
-                  M K multiplicity c N s) +
-              proportionalLocalOrthogonalSectorProbability
-                  M K multiplicity c N s *
-                blockEntropy (K s) N l hlN (hSectorMpdo s N (by omega))) := by
-      obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hlpos)
-      exact blockEntropy_eq_sum_proportionalLocalOrthogonalSectorProbability
-        M K multiplicity P hmultiplicity hP hPorthogonal hMpdo hSectorMpdo
-        hc (N := N) (L := l) (by omega) hlN hMN
-        (hMtrace N (by omega)) (hSectorTrace N (by omega))
-        (fun s ↦ hsupport s N l (by omega) hlN)
-    have hEm := hEntropy m (by omega) (hmN.trans (Nat.div_le_self N 2))
-    have hEcomp := hEntropy (N - m) (by omega) (Nat.sub_le N m)
-    have hEN := hEntropy N (by omega) (le_refl N)
-    simp only [mutualInfoChain_eq]
-    rw [hEm, hEcomp, hEN]
-    rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib,
-      ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro s _
-    simp only [p]
-    ring
-  rw [hMI L hL (Nat.le_of_lt hLN), hMI (L + 1) (by omega) (by omega)]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro s _
-  congr 1
-  exact (Classical.choose_spec (hSectorSAL s)).2 N L hL hLN
-
-/-- A finite local orthogonal sum of saturated-area-law sectors satisfies the
-saturated area law.
-
-This is the conditional final sentence of CPSV16, Appendix C.2, Proposition
-`prop4to2`, lines 1806--1808.  It does not formalize the printed assertion that
-the GSNNCH form alone implies SAL: the proof there applies the single-sector
-Proposition `4to2`, whose hypotheses include ZCL.  The omission and the later
-conditional statement are recorded in
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
-
-The support hypothesis states the mathematical content of locality needed in
-the entropy argument.  In particular, it is independent of the BNT projectors
-whose present construction assumes SAL.
-
-The support condition starts at chain length two.  This is sufficient because
-the mutual-information comparison in `IsSAL` has `1 ≤ L < N / 2`, and hence
-only invokes marginal support when `N ≥ 4`.
-
-This is the scalar-one specialization of
-`isSAL_of_proportionalLocalOrthogonalSum`; the latter matches the positive
-length-dependent proportionality in the source. -/
-theorem isSAL_of_localOrthogonalSum
-    (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
-    (multiplicity : Fin g → ℕ) (P : Fin g → Matrix (Fin d) (Fin d) ℂ)
-    [Nonempty (Fin g)]
-    (hmultiplicity : ∀ s, 0 < multiplicity s)
-    (hP : ∀ s, IsOrthogonalProjection (P s))
-    (hPorthogonal : ∀ {s t}, s ≠ t → P s * P t = 0)
-    (hM : ∀ (N : ℕ), 0 < N →
-      mpo M N = ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hsupport : ∀ (s : Fin g) (N L : ℕ), 2 ≤ N → (hL : L + 1 ≤ N) →
-      firstSiteMatrix (P s) L * reducedBlockState (K s) N (L + 1) hL =
-        reducedBlockState (K s) N (L + 1) hL)
-    (hSectorSAL : ∀ s, IsSAL (K s)) :
-    IsSAL M := by
-  apply isSAL_of_proportionalLocalOrthogonalSum M K multiplicity P
-    hmultiplicity hP hPorthogonal
-  · intro N hN
-    exact ⟨1, zero_lt_one, by simpa using hM N hN⟩
-  · exact hsupport
-  · exact hSectorSAL
+theorem isSAL_iff_of_localOrthogonalSum [Nonempty ι]
+    (M : MPOTensor d D) (K : (s : ι) → MPOTensor d (dim s))
+    (P : ι → Matrix (Fin d) (Fin d) ℂ) (hP : ∀ s, IsOrthogonalProjection (P s))
+    (hPP : ∀ {s t}, s ≠ t → P s * P t = 0)
+    (hM : ∀ N, 0 < N → ∃ w : ι → ℝ, (∀ s, 0 < w s) ∧ mpo M N = ∑ s, (w s : ℂ) • mpo (K s) N)
+    (hsupp : ∀ s n, 0 < n → firstSiteMatrix (P s) n * mpo (K s) (n + 1) = mpo (K s) (n + 1))
+    (hK : ∀ s, IsMPDO (K s)) (hKtr : ∀ s N, 0 < N → (mpo (K s) N).trace ≠ 0) :
+    IsSAL M ↔ ∀ s, IsSAL (K s) := by
+  have hKtr' {N : ℕ} (hN : 0 < N) (s : ι) : 0 < (mpo (K s) N).trace :=
+    (hK s N hN).trace_nonneg.lt_of_ne' (hKtr s N hN)
+  have hMpdo : IsMPDO M := fun N hN ↦ by
+    obtain ⟨w, hw, hMN⟩ := hM N hN
+    exact hMN ▸ Matrix.posSemidef_sum _ fun s _ ↦ (hK s N hN).smul (by exact_mod_cast (hw s).le)
+  have hMtr {N : ℕ} (hN : 0 < N) : 0 < (mpo M N).trace := by
+    obtain ⟨w, hw, hMN⟩ := hM N hN
+    rw [hMN, Matrix.trace_sum]
+    exact Finset.sum_pos (fun s _ ↦ by
+      rw [Matrix.trace_smul]
+      exact mul_pos (by exact_mod_cast hw s) (hKtr' hN s)) Finset.univ_nonempty
+  have hstep (N L : ℕ) (hL : 1 ≤ L) (hLN : L < N / 2) : ∃ p : ι → ℝ, (∀ s, 0 < p s) ∧
+      (mutualInfoChain M N L (by omega) (hMpdo N (by omega)) =
+          mutualInfoChain M N (L + 1) (by omega) (hMpdo N (by omega)) ↔
+        ∑ s, p s * mutualInfoChain (K s) N L (by omega) (hK s N (by omega)) =
+          ∑ s, p s * mutualInfoChain (K s) N (L + 1) (by omega) (hK s N (by omega))) := by
+    obtain ⟨w, hw, hMN⟩ := hM N (by omega)
+    have hI {l : ℕ} (hl0 : 0 < l) (hl : l < N) :=
+      mutualInfoChain_eq_of_localOrthogonalSum hw hP hPP hMN
+        (fun s n hn ↦ hsupp s n (by omega)) (hMpdo N (by omega)) (fun s ↦ hK s N (by omega))
+        (hMtr (by omega)) (hKtr' (by omega)) hl0 hl
+    exact ⟨_, localOrthogonalSectorProbability_pos (N := N) hw (hMtr (by omega))
+      (hKtr' (by omega)), by
+      rw [hI hL (by omega), hI (l := L + 1) (by omega) (by omega), add_right_inj]⟩
+  constructor
+  · rintro ⟨_, _, hSAL⟩ s
+    refine ⟨hK s, hKtr s, fun N L hL hLN ↦ ?_⟩
+    obtain ⟨p, hp, h⟩ := hstep N L hL hLN
+    exact eq_of_weighted_sum_eq_of_pos_of_le p _ _ hp
+      (fun t ↦ mutualInfoChain_monotone (K t) (by omega) (hK t N (by omega))
+        (hKtr t N (by omega))) (h.mp (hSAL N L hL hLN)) s
+  · intro hSAL
+    refine ⟨hMpdo, fun N hN ↦ (hMtr hN).ne', fun N L hL hLN ↦ ?_⟩
+    obtain ⟨p, -, h⟩ := hstep N L hL hLN
+    refine h.mpr (Finset.sum_congr rfl fun s _ ↦ ?_)
+    obtain ⟨_, _, hs⟩ := hSAL s
+    rw [hs N L hL hLN]
 
 end MPOTensor

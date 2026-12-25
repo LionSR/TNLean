@@ -513,7 +513,6 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
 \begin{lemma}[Commuting form from a positive physical-sector factorization]
     \label{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
     \lean{MPOTensor.PhysicalSectorFactorization.commutingForm}
-    \lean{MPOTensor.PhysicalSectorFactorization.fixedProductTensorData}
     \leanok
     \uses{thm:mpdo_exact_physical_sector_bond_product,thm:mpdo_positive_translation_invariant_bond_data,def:mpdo_eta_local_structure_data}
     Conditional on a physical-sector factorization of $K$ in which every
@@ -522,9 +521,6 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     determines a commuting form of $K$ whose translated copies
     commute pairwise and satisfy
     $\rho_N=B_0B_1\cdots B_{N-1}$ for every $N\geq2$.
-    If the virtual dimension of $K$ is positive, then $K$ itself is a fixed
-    tensor representation of this product family with the same virtual
-    dimension and normalization scalar $1$.
 \end{lemma}
 
 \begin{proof}
@@ -553,29 +549,4 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     physical-sector factorization, to which
     Lemma~\ref{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
     applies.
-\end{proof}
-
-\begin{corollary}[Normal representative for the SAL-selected bond]%
-    \label{cor:mpdo_normal_fixed_product_tensor_of_is_sal}
-    \lean{MPOTensor.exists_normal_fixedProductTensorData_of_isSAL}
-    \leanok
-    \uses{def:mpdo_fixed_bond_product_tensor,def:mpdo_physical_sector_factorization,def:nt_cpsv}
-    Let $K$ be injective and satisfy SAL, and suppose that its doubled-index
-    matrix-product tensor is normal. As in Proposition~C.8 of
-    \cite{Cirac2016MPDO_arXiv}, there is a positive physical-sector
-    factorization whose selected two-site bond $B$ has $K$ itself as a normal
-    fixed tensor representation of the same virtual dimension, with
-    normalization scalar one:
-    $\rho_N(K)=B_0B_1\cdots B_{N-1}$ for every $N\geq2$.
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_exact_physical_sector_bond_product,thm:mpdo_eta_coherent_positive_choice}
-    SAL implies that the virtual dimension is positive. The positive
-    physical-sector factorization is given by
-    Lemma~\ref{thm:mpdo_eta_coherent_positive_choice}, with $K$ serving as
-    the fixed tensor for its selected bond. The exact product identity is
-    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}, and normality
-    is the given hypothesis on the doubled-index tensor.
 \end{proof}

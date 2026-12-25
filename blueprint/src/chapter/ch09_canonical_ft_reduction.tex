@@ -248,8 +248,8 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \lean{MPSTensor.exists_cyclic_sector_decomp_after_blocking_of_TP_of_isIrreducibleFamily}
     \leanok
     \uses{def:blocked_tensor,def:same_mpv,def:transfer_map,def:left_canonical_tensor,def:irreducible_tensor}
-    Let $A$ be a left-canonical irreducible tensor. Then there is a
-    period-removing length $m\ge1$ such that $A^{[m]}$ admits:
+    Let $A$ be a left-canonical irreducible tensor of positive bond dimension.
+    Then there is a period-removing length $m\ge1$ such that $A^{[m]}$ admits:
     \begin{enumerate}
         \item left-canonical sector tensors $(C_k)_{k=1}^m$ of nonzero bond
               dimension,
@@ -296,7 +296,7 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     compression maps.
 \end{proof}
 
-\begin{lemma}[Unconditional primitive blocked sectors]%
+\begin{lemma}[Primitivity and irreducibility of the blocked sectors]%
     \label{thm:blocked_sector_unconditional}
     \lean{MPSTensor.primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking}
     \leanok
@@ -357,10 +357,11 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \lean{MPSTensor.exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducibleFamily}
     \leanok
     \uses{thm:cyclic_sector_decomp_after_blocking,thm:blocked_sector_unconditional}
-    Let $A$ be a left-canonical irreducible tensor. Then there is a period
-    $m\ge1$ and a unit-weight decomposition of $A^{[m]}$ into sector blocks
-    $(C_k)_{k=1}^m$, each of which is left-canonical, has primitive transfer map,
-    is tensor-irreducible, and has nonzero bond dimension.
+    Let $A$ be a left-canonical irreducible tensor of positive bond dimension.
+    Then there is a period $m\ge1$ and a unit-weight decomposition of $A^{[m]}$
+    into sector blocks $(C_k)_{k=1}^m$, each of which is left-canonical, has
+    primitive transfer map, is tensor-irreducible, and has nonzero bond
+    dimension.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -379,10 +380,13 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     \lean{MPSTensor.afterBlocking_commonLengthCommonSectorData_of_sameMPV₂Pos}
     \leanok
     \uses{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks,def:same_mpv2_pos,thm:exists_common_blocked_cyclic_sector_family_common_multiple,thm:same_mpv2_pos_block_tensor_to_tensor_from_blocks,thm:same_mpv2_pos_to_tensor_from_blocks_block_power,thm:common_blocked_cyclic_sector_derived_properties}
-    If two tensors generate the same MPV family at every positive length, then
-    the cyclic-sector decompositions on the two sides can be expressed at one
-    common positive blocking length $p$. For every $N\ge1$ and every blocked
-    $\sigma$, each blocked tensor equals its powered nonzero part:
+    Let $A$ and $B$ generate the same MPV family at every positive length. Then
+    there are nonzero weights $\mu_j^A,\mu_k^B$, tensors $A_j,B_k$, and one
+    blocking length $p\ge1$ with the following properties. Each of $A_j^{[p]}$
+    and $B_k^{[p]}$ generates the same MPV family as a unit-weight direct sum of
+    tensors on the $p$-blocked alphabet which are left-canonical and
+    tensor-irreducible and have primitive transfer map and positive bond
+    dimension. For every $N\ge1$ and every blocked $\sigma$,
     \begin{align}
         V^{(N)}(A^{[p]})_\sigma
          & =
@@ -393,7 +397,7 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
         V^{(N)}\!\left(\bigoplus_k(\mu_k^B)^p(B_k)^{[p]}\right)_\sigma.
         \label{eq:canonical_powered_part_b}
     \end{align}
-    The two powered nonzero parts agree:
+    The two weighted direct sums agree:
     \begin{align}
         V^{(N)}\!\left(\bigoplus_j(\mu_j^A)^p(A_j)^{[p]}\right)_\sigma
          & =
@@ -451,31 +455,26 @@ sector families are placed over a common blocked alphabet.
     zero. Since $\rho>0$, the difference vanishes.
 \end{proof}
 
-\begin{lemma}[Fixed-point algebra rigidity on cyclic sectors]%
-    \label{thm:sector_fixed_point_algebra_rigidity}
-    \lean{MPSTensor.sectorFixedPointAlgebraRigidity_of_irreducible_tp}
+\begin{lemma}[Fixed points of the period power on a cyclic sector]%
+    \label{thm:sector_fixed_point_scalar}
+    \lean{MPSTensor.sector_supported_pow_fixed_eq_smul_projection}
     \leanok
-    \uses{def:irreducible_tensor,def:transfer_map}
-    Let $A$ be an irreducible MPS tensor with positive bond dimension and
-    $\sum_i(A^i)^\dagger A^i=\Id$. Let $(P_k)_{k\in\Z/m\Z}$ be orthogonal
-    projections such that
+    \uses{def:transfer_map}
+    Let $A$ be an MPS tensor with positive bond dimension,
+    $\sum_i(A^i)^\dagger A^i=\Id$, and $\E_{A^\dagger}$ irreducible. Let
+    $(P_k)_{k\in\Z/m\Z}$ be orthogonal projections such that
     \begin{align}
         \sum_kP_k & =\Id,
                   & \E_{A^\dagger}(P_{k+1}) & =P_k.
         \notag
     \end{align}
-    If $X,Y\in P_k\MN{D}P_k$ are fixed by $(\E_{A^\dagger})^m$, then
-    \begin{align}
-        \E_{A^\dagger}(XY)
-         & =\E_{A^\dagger}(X)\E_{A^\dagger}(Y).
-        \notag
-    \end{align}
+    If $X\in P_k\MN{D}P_k$ is fixed by $(\E_{A^\dagger})^m$, then $X=cP_k$ for
+    some $c\in\C$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:irreducible_unital_scalar_fixed_point}
-    Irreducibility passes to the adjoint transfer map. The cyclic relation
-    gives equality in both Kadison--Schwarz inequalities:
+    The cyclic relation gives equality in both Kadison--Schwarz inequalities:
     \begin{align}
         \E_{A^\dagger}(P_k^\dagger P_k)
          & =\E_{A^\dagger}(P_k)^\dagger\E_{A^\dagger}(P_k),
@@ -493,18 +492,16 @@ sector families are placed over a common blocked alphabet.
          & =\E_{A^\dagger}(Z)\E_{A^\dagger}(P_k).
         \notag
     \end{align}
-    If $X\in P_k\MN{D}P_k$ is fixed by
-    $(\E_{A^\dagger})^m$, then its orbit sum
+    Let $X\in P_k\MN{D}P_k$ be fixed by $(\E_{A^\dagger})^m$. Its orbit sum
     \begin{align}
         R_X & =\sum_{\ell=0}^{m-1}(\E_{A^\dagger})^\ell(X)
         \notag
     \end{align}
     is fixed by $\E_{A^\dagger}$. By
-    Lemma~\ref{thm:irreducible_unital_scalar_fixed_point}, $R_X=c\Id$.
-    Orthogonality of the cyclic sectors and the multiplicative-domain
-    identities give $X=P_kR_XP_k=cP_k$. Similarly, $Y=c'P_k$. Since
-    $\E_{A^\dagger}(P_k)=P_{k-1}$, both sides of the required identity equal
-    $cc'P_{k-1}$.
+    Lemma~\ref{thm:irreducible_unital_scalar_fixed_point}, $R_X=c\Id$. By the
+    identities above, $(\E_{A^\dagger})^\ell(X)$ is supported on the sector
+    $k-\ell$, so the compression to $P_k$ keeps only the term $\ell=0$, and
+    $X=P_kR_XP_k=cP_k$.
 \end{proof}
 
 \begin{lemma}[Sector irreducibility for the adjoint blocked map]%
@@ -519,14 +516,13 @@ sector families are placed over a common blocked alphabet.
     of $(\E_{A^\dagger})^m$ to each corner $P_u\MN{D}P_u$ is irreducible.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The unital adjoint transfer permutes the cyclic projections, so each
-    lies in its multiplicative domain. A fixed subprojection of the $m$-step
-    map in one corner lies in the corner fixed-point algebra. Its cyclic
-    translates give mutually orthogonal projections whose sum is fixed by
-    the one-step map. Irreducibility forces the sum to be zero or the
-    identity. Compression to the original corner gives the conclusion.
+\begin{proof}\leanok
+    \uses{thm:adjoint_corner_fixed_of_preserved,thm:sector_fixed_point_scalar}
+    Let $Q\le P_u$ be an orthogonal projection whose corner is preserved by
+    $(\E_{A^\dagger})^m$. By
+    Lemma~\ref{thm:adjoint_corner_fixed_of_preserved}, $Q$ is fixed by this
+    map, so $Q=cP_u$ by Lemma~\ref{thm:sector_fixed_point_scalar}. Since
+    $Q^2=Q$, either $Q=0$ or $Q=P_u$.
 \end{proof}
 
 \begin{definition}[Primitive irreducible cyclic-sector decomposition]%

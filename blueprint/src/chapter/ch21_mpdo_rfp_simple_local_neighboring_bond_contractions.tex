@@ -816,56 +816,27 @@ $R_k\otimes L_h$ is traced out:
     same identities.
 \end{proof}
 
-% These presentation-independence statements are project-derived.  CPSV16
-% supplies the transported data and the source settings for gauge and support
-% restriction, but does not state either equivalence below.
-\begin{lemma}[Gauge and support-coordinate independence of neighboring trace factorizations]
+% This statement is project-derived.  CPSV16 supplies the transported data and
+% the gauge transformation, but does not state the equivalence below.
+\begin{lemma}[Gauge independence of neighboring trace factorizations]
     \label{thm:mpdo_neighboring_trace_factorization_presentation_invariant}
     \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.ofGaugeEquiv,
-        MPOTensor.PhysicalSectorFactorization.exists_neighboringTraceFactorization_iff_of_gaugeEquiv,
-        MPOTensor.PhysicalSupportRestrictionData.supportCoordinateChange,
-        MPOTensor.PhysicalSupportRestrictionData.supportCoordinateChange_isUnitaryBetween,
-        MPOTensor.PhysicalSupportRestrictionData.changePhysicalBasis_supportCoordinateChange,
-        MPOTensor.PhysicalSupportRestrictionData.exists_neighboringTraceFactorization_restriction_iff}
+        MPOTensor.PhysicalSectorFactorization.exists_neighboringTraceFactorization_iff_of_gaugeEquiv}
     \leanok
-    \uses{def:gauge_equiv,def:mpdo_neighboring_trace_factorization,def:mpdo_physical_support_restriction}
+    \uses{def:gauge_equiv,def:mpdo_neighboring_trace_factorization}
     Suppose that two MPO tensors of the same physical and virtual dimensions
     differ by an invertible virtual gauge.  One admits a physical-sector
     factorization with neighboring data $\eta_{k,h}$, $a_k$, and $b_h$ if and
     only if the other does.  The same neighboring operators and the same
     numbers $a_k,b_h$ may be used on both sides.
 
-    Let $V_F:\C^{d_F}\to\C^d$ and
-    $V_G:\C^{d_G}\to\C^d$ be two isometric inclusions with the same range
-    projection $P$:
-    \begin{align}
-        V_F^\dagger V_F & =\Id_{d_F},
-                        & V_G^\dagger V_G & =\Id_{d_G},
-        \notag                                          \\
-        V_FV_F^\dagger  & =P,
-                        & V_GV_G^\dagger  & =P.
-        \label{eq:mpdo_support_coordinate_ranges}
-    \end{align}
-    Setting $Q=V_F^\dagger V_G$ gives
-    \begin{align}
-        Q^\dagger Q & =\Id_{d_G},
-                    & QQ^\dagger                & =\Id_{d_F},
-        \notag                                                \\
-        Q\bigl(V_G^\dagger {\cal K}V_G\bigr)Q^\dagger
-                    & =V_F^\dagger {\cal K}V_F.
-        \label{eq:mpdo_support_coordinate_tensor}
-    \end{align}
-    Consequently, the restrictions of ${\cal K}$ along $V_F$ and $V_G$
-    admit neighboring trace factorizations simultaneously (both equivalences
-    are project-derived rather than stated in \cite{Cirac2016MPDO_arXiv}, where
-    the gauge transformation is discussed in Section~2.3, lines~187--195 and
-    the support-restriction setting is that of Appendix~C.2, lines~1680--1691
-    and 1733--1770).
+    This equivalence is not stated in \cite{Cirac2016MPDO_arXiv}, where the
+    gauge transformation is discussed in Section~2.3, lines~187--195.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_physical_sector_factorization_gauge,thm:mpdo_neighboring_trace_factorization_physical_basis_invariant}
+    \uses{thm:mpdo_physical_sector_factorization_gauge}
     For the virtual gauge $L^i=XK^iX^{-1}$, let
     $\eta^K_{k,h}(M)$ denote the neighboring contraction with $M$ inserted
     between the conjugated virtual factors.  Their composition is
@@ -876,30 +847,6 @@ $R_k\otimes L_h$ is traced out:
     The families $a_k$ and $b_h$ are retained unchanged, together with their
     positivity, trace, and normalization identities.  The reverse implication
     uses the inverse gauge.
-
-    For the support coordinates,
-    (\ref{eq:mpdo_support_coordinate_ranges}) gives
-    \begin{align}
-        Q^\dagger Q
-         & =V_G^\dagger(V_FV_F^\dagger)V_G
-        =V_G^\dagger PV_G
-        =\Id_{d_G},
-        \notag                             \\
-        QQ^\dagger
-         & =V_F^\dagger(V_GV_G^\dagger)V_F
-        =V_F^\dagger PV_F
-        =\Id_{d_F},
-        \notag                             \\
-        QV_G^\dagger
-         & =V_F^\dagger(V_GV_G^\dagger)
-        =V_F^\dagger P
-        =V_F^\dagger.
-        \notag
-    \end{align}
-    The last identity gives
-    (\ref{eq:mpdo_support_coordinate_tensor}) by composition of physical
-    coordinate changes.  The unitary-between invariance above, with the
-    resulting equivalence reversed, proves the claim.
 \end{proof}
 
 \begin{lemma}[Trace of the three-site neighboring operator]

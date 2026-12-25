@@ -3,8 +3,12 @@
 
 
 \begin{tntensors}
-    \tndeclare{A_1,A_2,A_3,A_{\mathrm L},A_{\mathrm R}}{mps, gray, up[heavy]}
-    \tndeclare{C_1,C_2,C_{\mathrm L},C_{\mathrm R}}{mps, yellow, up[heavy]}
+    \tndeclare{A_1,A_2,A_3}{mps, gray, up[heavy]}
+    \tndeclare{A_R}{mps, gray, up[heavy], left[heavy]}
+    \tndeclare{A_T}{mps, gray, up[heavy], right[heavy]}
+    \tndeclare{C_1,C_2}{mps, yellow, up[heavy]}
+    \tndeclare{C}{mps, yellow, up[heavy], left[heavy]}
+    \tndeclare{C'}{mps, yellow, up[heavy], right[heavy]}
     \tndeclare{X,Y}{matrix, red}
     \tndeclare{O_1,O_3,P_1,P_3}{gate, green, up[heavy], down[heavy]}
     \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
@@ -23,129 +27,66 @@
     \end{tnmath}
 \end{definition}
 
-\begin{lemma}[The reference edge is the unique crossing of the two end windows]
+\begin{definition}[Two regions joined by a single bond]
+    \label{def:peps_single_bond_pair}
+    \lean{TNLean.PEPS.IsSingleBondPair}
+    \leanok
+    Two disjoint regions $R$ and $T$ of a graph, with union $S$, are joined by
+    the single bond $e$ when
+    \begin{align}
+        \partial R\cap\partial T=\{e\}.
+        \label{eq:peps_single_bond_pair}
+    \end{align}
+    The condition is symmetric in $R$ and $T$. For example, with $e$ in red,
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, orange, label=left \on (2,1)..(3,2) \\ T : region, blue, label=right \on (4,2)..(5,4) \\ \sites{6}{4} \\ \wire (3,2), (4,2) : red, heavy } \]
+    \end{tnmath}
+\end{definition}
+
+\begin{lemma}[The end windows are joined by the reference edge]
     \label{thm:peps_horizontal_staircase_reference_edge_crossing}
     \lean{TNLean.PEPS.isCrossingEdge_horizontalStaircaseEndWindows}
     \lean{TNLean.PEPS.isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge}
-    \lean{TNLean.PEPS.isRegionBoundaryEdge_horizontalStaircaseRightWindow_referenceEdge}
-    \lean{TNLean.PEPS.not_isRegionBoundaryEdge_horizontalStaircaseEndPair_referenceEdge}
+    \lean{TNLean.PEPS.isSingleBondPair_horizontalStaircaseEndWindows}
     \leanok
-    \uses{def:peps_horizontal_staircase_reference_edge,def:peps_horizontal_staircase_patch}
+    \uses{def:peps_horizontal_staircase_reference_edge,def:peps_horizontal_staircase_patch,lem:peps_horizontal_staircase_end_pair_disjoint,def:peps_single_bond_pair}
     Assume $1<W$, $1<H$, $0<L$, $0<K$, $1\le a$, $a+2L\le W$, and
-    $b+2K-1\le H$, and set $S=W_{\mathrm{left}}\cup W_{\mathrm{right}}$. Then
-    \begin{align}
-        f\in\partial W_{\mathrm{left}}\cap\partial W_{\mathrm{right}}
-        \quad\Longleftrightarrow\quad
-        f=e,
-        \label{eq:peps_reference_edge_unique_crossing}
-    \end{align}
-    so $e\in\partial W_{\mathrm{left}}\cap\partial W_{\mathrm{right}}$ and
-    $e\notin\partial S$.
+    $b+2K-1\le H$. Then $W_{\mathrm{left}}$ and $W_{\mathrm{right}}$ are joined
+    by the single bond $e$.
 \end{lemma}
 \begin{proof}\leanok
-    Direct coordinate inspection identifies $e$ (Definition~\ref{def:peps_horizontal_staircase_reference_edge})
-    as the unique horizontal edge joining $W_{\mathrm{left}}$ and
-    $W_{\mathrm{right}}$, giving~(\ref{eq:peps_reference_edge_unique_crossing});
-    since both endpoints of $e$ lie in $S$, $e\notin\partial S$.
+    The windows have disjoint column ranges, which are adjacent only between
+    the columns $a+L-1$ and $a+L$, and their row ranges meet only in the row
+    $b+K-1$. So $e$ is the only edge between them.
 \end{proof}
 
-\begin{lemma}[Boundary edges of the end pair come from the end windows]
-    \label{lem:peps_horizontal_staircase_end_pair_boundary_from_windows}
-    \lean{TNLean.PEPS.isRegionBoundaryEdge_endPair_of_leftWindow}
-    \lean{TNLean.PEPS.isRegionBoundaryEdge_endPair_of_rightWindow}
-    \lean{TNLean.PEPS.isRegionBoundaryEdge_window_of_endPair}
-    \lean{TNLean.PEPS.ne_referenceEdge_of_isRegionBoundaryEdge_endPair}
+\begin{definition}[Separating one boundary coordinate]
+    \label{def:peps_boundary_split}
+    \lean{TNLean.PEPS.regionBoundaryConfigSplitAt}
     \leanok
-    \uses{thm:peps_horizontal_staircase_reference_edge_crossing}
-    Under $1<W$, $1<H$, $0<L$, $0<K$, $1\le a$, $a+2L\le W$, and $b+2K-1\le H$:
-    if $f\in\partial S$, then
-    $f\in(\partial W_{\mathrm{left}}\cup\partial W_{\mathrm{right}})\setminus\{e\}$;
-    conversely, any
-    $f\in(\partial W_{\mathrm{left}}\cup\partial W_{\mathrm{right}})\setminus\{e\}$
-    lies in $\partial S$.
-\end{lemma}
-\begin{proof}\leanok
-    If $f\in\partial S$, its endpoint in $S=W_{\mathrm{left}}\cup W_{\mathrm{right}}$
-    lies in one window while the other endpoint lies in $V\setminus S$, so
-    $f\in\partial W_{\mathrm{left}}\cup\partial W_{\mathrm{right}}$ and $f\ne e$
-    by Lemma~\ref{thm:peps_horizontal_staircase_reference_edge_crossing}.
-    Conversely, any $f\in\partial W_{\mathrm{left}}\setminus\{e\}$ (or
-    $\partial W_{\mathrm{right}}\setminus\{e\}$) cannot enter the opposite
-    window by~(\ref{eq:peps_reference_edge_unique_crossing}), so $f\in\partial S$.
-\end{proof}
-
-\begin{lemma}[Boundary of the staircase end pair]
-    \label{thm:peps_horizontal_staircase_end_pair_boundary}
-    \lean{TNLean.PEPS.eq_referenceEdge_of_isRegionBoundaryEdge_both_endWindows}
-    \leanok
-    \uses{lem:peps_horizontal_staircase_end_pair_boundary_from_windows}
-    Under $1<W$, $1<H$, $0<L$, $0<K$, $1\le a$, $a+2L\le W$, and $b+2K-1\le H$,
-    \begin{align}
-        f\in\partial S
-        \quad\Longleftrightarrow\quad
-        \bigl(f\in\partial W_{\mathrm{left}}
-        \ \text{or}\
-        f\in\partial W_{\mathrm{right}}\bigr)
-        \ \text{and}\ f\ne e,
-        \label{eq:peps_end_pair_boundary_iff}
-    \end{align}
-    and $\partial S=(\partial W_{\mathrm{left}}\setminus\{e\})\sqcup(\partial W_{\mathrm{right}}\setminus\{e\})$.
-\end{lemma}
-\begin{proof}\leanok
-    Lemma~\ref{lem:peps_horizontal_staircase_end_pair_boundary_from_windows}
-    gives~(\ref{eq:peps_end_pair_boundary_iff}), and~(\ref{eq:peps_reference_edge_unique_crossing})
-    gives $\partial W_{\mathrm{left}}\cap\partial W_{\mathrm{right}}=\{e\}$.
-\end{proof}
-
-\begin{definition}[Boundary configurations of the staircase end windows]
-    \label{def:peps_horizontal_staircase_end_window_boundary_config}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindowBoundaryConfigEquiv}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindowBoundaryConfigEquiv}
-    \lean{TNLean.PEPS.horizontalStaircaseEndPairBoundaryConfigEquiv}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindowBoundaryConfigEquiv_fst}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindowBoundaryConfigEquiv_snd}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindowBoundaryConfigEquiv_fst}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindowBoundaryConfigEquiv_snd}
-    \lean{TNLean.PEPS.horizontalStaircaseEndPairBoundaryConfigEquiv_fst}
-    \lean{TNLean.PEPS.horizontalStaircaseEndPairBoundaryConfigEquiv_snd}
-    \leanok
-    \uses{thm:peps_horizontal_staircase_end_pair_boundary,thm:peps_horizontal_staircase_reference_edge_crossing}
-    Under the bounds of Lemma~\ref{thm:peps_horizontal_staircase_end_pair_boundary},
-    set $\partial_{\mathrm{left}}S=\partial S\cap\partial W_{\mathrm{left}}$ and
-    $\partial_{\mathrm{right}}S=\partial S\cap\partial W_{\mathrm{right}}$.
-    Splitting at $e$ and reindexing along~(\ref{eq:peps_end_pair_boundary_iff})
-    gives canonical label-preserving equivalences
-    \begin{align}
-        \operatorname{Conf}(\partial W_{\mathrm{left}})
-         & \cong \operatorname{Conf}(e)
-        \times\operatorname{Conf}(\partial_{\mathrm{left}}S),
-        \notag                          \\
-        \operatorname{Conf}(\partial W_{\mathrm{right}})
-         & \cong \operatorname{Conf}(e)
-        \times\operatorname{Conf}(\partial_{\mathrm{right}}S),
-        \notag                          \\
-        \operatorname{Conf}(\partial S)
-         & \cong
-        \operatorname{Conf}(\partial_{\mathrm{left}}S)
-        \times\operatorname{Conf}(\partial_{\mathrm{right}}S),
-        \label{eq:peps_end_window_conf_equiv}
-    \end{align}
-    isolating $e$ as the sole contracted virtual bond between
-    $W_{\mathrm{left}}$ and $W_{\mathrm{right}}$.
+    For $f\in\partial R$, let $E_f:\mu\mapsto(\mu_f,\mu|_{\partial R\setminus\{f\}})$
+    be the boundary coordinate split.
 \end{definition}
 
-\begin{lemma}[The end pair without one end window]
-    \label{lem:peps_horizontal_staircase_end_window_complement_split}
-    \lean{TNLean.PEPS.horizontalStaircaseEndPair_sdiff_leftWindow}
-    \lean{TNLean.PEPS.horizontalStaircaseEndPair_sdiff_rightWindow}
+\begin{lemma}[Boundary of the union]
+    \label{thm:peps_horizontal_staircase_end_pair_boundary}
+    \lean{TNLean.PEPS.IsSingleBondPair.isRegionBoundaryEdge_union_iff}
+    \lean{TNLean.PEPS.IsSingleBondPair.exists_awayLabels_eq}
     \leanok
-    \uses{def:peps_horizontal_staircase_patch,lem:peps_horizontal_staircase_end_pair_disjoint}
-    If $2L\le W$, then $S\setminus W_{\mathrm{left}}=W_{\mathrm{right}}$ and
-    $S\setminus W_{\mathrm{right}}=W_{\mathrm{left}}$.
+    \uses{def:peps_single_bond_pair,def:peps_boundary_split}
+    If $R$ and $T$ are joined by the single bond $e$ and $S=R\sqcup T$, then
+    \begin{align}
+        \partial S=(\partial R\setminus\{e\})\sqcup(\partial T\setminus\{e\}).
+        \label{eq:peps_end_pair_boundary_iff}
+    \end{align}
+    A boundary configuration of $S$ is therefore a pair $(\eta_R,\eta_T)$, while
+    those of $R$ and $T$ are $(k,\eta_R)$ and $(k,\eta_T)$ with $k$ an index
+    of $e$.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_horizontal_staircase_end_pair_disjoint},
-    $S=W_{\mathrm{left}}\sqcup W_{\mathrm{right}}$.
+    An edge of $\partial R$ leaves $S$ unless its other endpoint lies in $T$,
+    and then it belongs to $\partial R\cap\partial T=\{e\}$. Conversely, an
+    edge that leaves $S$ starts in $R$ or in $T$.
 \end{proof}
 
 \begin{lemma}[Open-boundary equality on the staircase end pair]
@@ -259,131 +200,117 @@
     \end{tnmath}
 \end{proof}
 
-\begin{lemma}[Normalized coupling of the highlighted end windows]
-    \label{thm:peps_horizontal_staircase_normalized_blue_coupling}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindow_isExternalCrossingEdge_iff}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindow_isExternalCrossingEdge_iff}
-    \lean{TNLean.PEPS.horizontalStaircaseEndWindows_externalCrossingBondProd_eq}
+Let $R$ and $T$ be joined by the single bond $e$, let $S=R\sqcup T$, and write
+$A_R$, $A_T$ for the blocked tensors. Everything below is symmetric in $R$ and
+$T$ and is proved for $R$.
+
+\begin{lemma}[Extension over a single bond]
+    \label{thm:peps_horizontal_staircase_end_pair_single_bond_contraction}
+    \lean{TNLean.PEPS.IsSingleBondPair.extensionNorm}
+    \lean{TNLean.PEPS.IsSingleBondPair.extensionNorm_mul_bondDim}
+    \lean{TNLean.PEPS.IsSingleBondPair.normalized_threeBlockBlueCoeff}
+    \lean{TNLean.PEPS.IsSingleBondPair.extendInsert_eq}
+    \lean{TNLean.PEPS.IsSingleBondPair.interiorBondProd_mul_extensionNorm}
+    \lean{TNLean.PEPS.IsSingleBondPair.extendInsert_eq_iff}
     \lean{TNLean.PEPS.ThreeBlockGeometry.threeBlockBlueCoeff_eq_swap_threeBlockComplCoeff}
     \lean{TNLean.PEPS.ThreeBlockGeometry.crossingBondProd_smul_threeBlockBlueCoeff_eq}
     \lean{TNLean.PEPS.ThreeBlockGeometry.regionBoundaryLabel_blue_eq_of_host_eq_of_complement_eq}
     \lean{TNLean.PEPS.ThreeBlockGeometry.crossingBondProd_smul_threeBlockBlueCoeff_eq_regionBlockedWeight}
     \lean{TNLean.PEPS.ThreeBlockGeometry.threeBlockBlueCoeff_eq_zero_of_no_compatible_boundary}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindow_threeBlockBlueCoeff_factorization}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindow_threeBlockBlueCoeff_factorization}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindow_threeBlockBlueCoeff_eq_zero_of_external_ne}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindow_threeBlockBlueCoeff_eq_zero_of_external_ne}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindow_normalized_threeBlockBlueCoeff_factorization}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindow_normalized_threeBlockBlueCoeff_factorization}
     \leanok
-    \uses{def:peps_horizontal_staircase_end_window_boundary_config,lem:peps_horizontal_staircase_end_window_complement_split}
-    In the coordinates~(\ref{eq:peps_end_window_conf_equiv}), write
-    $\mu_{\mathrm L}=(k,\eta_{\mathrm L})$,
-    $\mu_{\mathrm R}=(k,\eta_{\mathrm R})$, and
-    $\nu=(\eta'_{\mathrm L},\eta'_{\mathrm R})$ with $k\in\operatorname{Conf}(e)$.
-    In extending a left-window insert to $S$, the normalized coupling to
-    $W_{\mathrm{right}}$ equals
+    \uses{thm:peps_horizontal_staircase_end_pair_boundary}
+    Let all bond dimensions be positive. The extension to $S$ of an insert $C$
+    on $R$ is
     \begin{align}
-        \delta_{\eta_{\mathrm L},\eta'_{\mathrm L}}\Lambda_{\mathrm L}^{-1}
-        A_{\mathrm R}(k,\eta'_{\mathrm R}),
-        \label{eq:peps_normalized_blue_coupling}
-    \end{align}
-    where $A_{\mathrm R}$ is the blocked tensor on $W_{\mathrm{right}}$ and
-    $\Lambda_{\mathrm L}$ is the product of the exterior interior-bond factor
-    and external bond dimensions of $W_{\mathrm{left}}$ (and symmetrically for
-    $\mathrm L\leftrightarrow\mathrm R$). If the tensor is translation invariant
-    with positive bond dimensions, then $\Lambda_{\mathrm L}=\Lambda_{\mathrm R}$.
-\end{lemma}
-\begin{proof}\leanok
-    By Definition~\ref{def:peps_horizontal_staircase_end_window_boundary_config}
-    and Lemma~\ref{lem:peps_horizontal_staircase_end_window_complement_split},
-    the external crossing edges of $W_{\mathrm{left}}$ are
-    $\partial W_{\mathrm{left}}\setminus\{e\}$, so compatibility forces
-    $\eta_{\mathrm L}=\eta'_{\mathrm L}$ and reduces the coupling to~(\ref{eq:peps_normalized_blue_coupling}).
-    Since $W_{\mathrm{left}}$ and $W_{\mathrm{right}}$ are translates,
-    translation invariance equates their full boundary products and cancelling
-    $D(e)>0$ gives $\Lambda_{\mathrm L}=\Lambda_{\mathrm R}$.
-\end{proof}
-
-\begin{lemma}[The end-pair extensions contract over one bond]
-    \label{thm:peps_horizontal_staircase_end_pair_single_bond_contraction}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindow_extendInsert_eq_singleBondContraction}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindow_extendInsert_eq_singleBondContraction}
-    \lean{TNLean.PEPS.singleBondContraction_eq_of_horizontalStaircaseEndPair_extendInsert_eq}
-    \leanok
-    \uses{thm:peps_horizontal_staircase_normalized_blue_coupling}
-    For inserts $C_{\mathrm L}$ on $W_{\mathrm{left}}$ and $C_{\mathrm R}$ on
-    $W_{\mathrm{right}}$, their extensions to $S$ in coordinates~(\ref{eq:peps_end_window_conf_equiv})
-    are
-    \begin{align}
-        \Ext(C_{\mathrm L})
-         & =\Lambda_{\mathrm L}^{-1}
-        \sum_k C_{\mathrm L}(k,\eta_{\mathrm L})
-        A_{\mathrm R}(k,\eta_{\mathrm R}),
+        \Ext(C)(\eta_R,\eta_T)
+        =\Lambda_R^{-1}\sum_k C(k,\eta_R)\,A_T(k,\eta_T),
         \qquad
-        \Ext(C_{\mathrm R})
-        =\Lambda_{\mathrm R}^{-1}
-        \sum_k A_{\mathrm L}(k,\eta_{\mathrm L})
-        C_{\mathrm R}(k,\eta_{\mathrm R}).
+        \Lambda_R\,D(e)=\prod_{f\notin\partial S}D(f)\prod_{f\in\partial R}D(f).
         \label{eq:peps_end_pair_single_bond_ext}
     \end{align}
-    With the labels $\eta_{\mathrm L},\eta_{\mathrm R}$ of the outer bonds on the heavy lines,
     \begin{tnmath}
-        \[ \Ext(C_{\mathrm L}) = \Lambda_{\mathrm L}^{-1}\; \tn{ C_{\mathrm L} : left[heavy]=\eta_{\mathrm L} & A_{\mathrm R} : right[heavy]=\eta_{\mathrm R} }\,, \qquad
-            \Ext(C_{\mathrm R}) = \Lambda_{\mathrm R}^{-1}\; \tn{ A_{\mathrm L} : left[heavy]=\eta_{\mathrm L} & C_{\mathrm R} : right[heavy]=\eta_{\mathrm R} }\,. \]
+        \[ \Lambda_R\Ext(C)(\eta_R,\eta_T) = \tn{ C : left=\eta_R & A_T : right=\eta_T }\,. \]
     \end{tnmath}
-    For a translation-invariant tensor with positive bond dimensions,
-    $\Ext(C_{\mathrm L})=\Ext(C_{\mathrm R})$ implies
+    Inserts $C$ on $R$ and $C'$ on $T$ satisfy
+    $\Lambda_R\Ext(C)=\Lambda_T\Ext(C')$ if and only if, for all $\eta_R$ and
+    $\eta_T$,
     \begin{align}
-        \sum_k C_{\mathrm L}(k,\eta_{\mathrm L})
-        A_{\mathrm R}(k,\eta_{\mathrm R})
+        \sum_k C(k,\eta_R)\,A_T(k,\eta_T)
         =
-        \sum_k A_{\mathrm L}(k,\eta_{\mathrm L})
-        C_{\mathrm R}(k,\eta_{\mathrm R}).
+        \sum_k A_R(k,\eta_R)\,C'(k,\eta_T).
         \label{eq:peps_end_pair_single_bond_id}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ C : left=\eta_R & A_T : right=\eta_T } = \tn{ A_R : left=\eta_R & C' : right=\eta_T }\,. \]
+    \end{tnmath}
+    Moreover $\Lambda_R\prod_{f\notin\partial R}D(f)
+        =\Lambda_T\prod_{f\notin\partial T}D(f)$.
 \end{lemma}
 \begin{proof}\leanok
-    Reindexing the extension sums via~(\ref{eq:peps_end_window_conf_equiv}) and
-    substituting~(\ref{eq:peps_normalized_blue_coupling}) gives~(\ref{eq:peps_end_pair_single_bond_ext});
-    cancelling $\Lambda_{\mathrm L}=\Lambda_{\mathrm R}>0$
-    (Lemma~\ref{thm:peps_horizontal_staircase_normalized_blue_coupling})
-    yields~(\ref{eq:peps_end_pair_single_bond_id}).
+    The extension couples a boundary configuration $(k,\eta_R)$ of $R$ to a
+    boundary configuration $(\eta'_R,\eta'_T)$ of $S$ by the sum of the products
+    of the tensors in $S\setminus R=T$ over all virtual configurations with
+    these labels. There are none unless $\eta_R=\eta'_R$. If
+    $\eta_R=\eta'_R$, the labels on $\partial T$ are $(k,\eta'_T)$, so the sum
+    is a multiple of $A_T(k,\eta'_T)$; the multiple, combined with the
+    normalization of the extension, is $\Lambda_R^{-1}$. This
+    gives~(\ref{eq:peps_end_pair_single_bond_ext}). The labels $\eta_R$ and
+    $\eta_T$ and the physical indices of $R$ and $T$ are independent, which
+    gives the equivalence. Both sides of the last identity, multiplied by
+    $D(e)$, equal $\prod_fD(f)\prod_{f\notin\partial S}D(f)$.
+\end{proof}
+
+\begin{theorem}[The matrix on a single bond]
+    \label{thm:peps_single_bond_virtual_operation}
+    \lean{TNLean.PEPS.RegionBlockedTensorInjective.linearIndependent_splitAt}
+    \lean{TNLean.PEPS.IsSingleBondPair.existsUnique_virtualOperation_of_smul_eq}
+    \lean{TNLean.PEPS.IsSingleBondPair.existsUnique_virtualOperation}
+    \leanok
+    \uses{def:peps_end_operations_realizing_virtual_matrix,thm:peps_existsUnique_virtualOperation_of_endPair,thm:peps_horizontal_staircase_end_pair_single_bond_contraction}
+    Let $R$ and $T$ be joined by the single bond $e$, with all $D(f)>0$, and let
+    $A_R$ and $A_T$ be injective. If
+    $\Lambda_R\Ext(O_1A_R)=\Lambda_T\Ext(O_3A_T)$ on $S$, then
+    there is a unique matrix $X$ on $e$ such that, for all $\eta_R$ and
+    $\eta_T$,
+    \begin{align}
+        O_1A_R(k,\eta_R)
+         & =\sum_j A_R(j,\eta_R)X_{jk},
+         &
+        O_3A_T(k,\eta_T)
+         & =\sum_j X_{kj}A_T(j,\eta_T).
+        \label{eq:peps_staircase_ref_edge_op}
+    \end{align}
+    \begin{tnmath}
+        \[ \tn{ O_1 \\ A_R : left=\eta_R, right=k } = \tn{ A_R : left=\eta_R & X : right=k }\,, \qquad
+            \tn{ O_3 \\ A_T : left=k, right=\eta_T } = \tn{ X : left=k & A_T : right=\eta_T }\,. \]
+    \end{tnmath}
+    Nothing is assumed about $S$ or its complement. If
+    $\prod_{\partial R}D(f)=\prod_{\partial T}D(f)$, then
+    $\Lambda_R=\Lambda_T$ and the two normalizations can be omitted.
+\end{theorem}
+\begin{proof}\leanok
+    Read $A_R(k,\cdot)$ as a function of $\eta_R$ and the physical indices, and
+    likewise $A_T(k,\cdot)$. By injectivity both families are linearly
+    independent in $k$, and~(\ref{eq:peps_end_pair_single_bond_id}) is the
+    hypothesis~(\ref{eq:peps_open_contraction_id}) of
+    Lemma~\ref{thm:peps_existsUnique_virtualOperation_of_endPair}.
 \end{proof}
 
 \begin{lemma}[Lemma 5 operation on the staircase reference edge]
     \label{thm:peps_existsUnique_virtualOperation_of_horizontal_staircase_end_pair}
-    \lean{TNLean.PEPS.existsUnique_virtualOperation_of_horizontalStaircaseEndPair}
     \lean{TNLean.PEPS.existsUnique_virtualOperation_of_horizontalStaircaseEndPhysicalOperations}
     \leanok
-    \uses{def:peps_end_operations_realizing_virtual_matrix,thm:peps_existsUnique_virtualOperation_of_endPair,thm:peps_horizontal_staircase_end_pair_single_bond_contraction}
-    Suppose the tensor is translation invariant with positive bond dimensions
-    and $A_{\mathrm L},A_{\mathrm R}$ are injective. If inserts $C_{\mathrm L},C_{\mathrm R}$
-    satisfy $\Ext(C_{\mathrm L})=\Ext(C_{\mathrm R})$ on $S$ (with no
-    injectivity assumed on $C_{\mathrm L},C_{\mathrm R}$, single vertices, $S$,
-    or $V\setminus S$), then there is a unique matrix $X$ on $e$ such that
-    \begin{align}
-        C_{\mathrm L}(k,\eta_{\mathrm L})
-         & =\sum_j A_{\mathrm L}(j,\eta_{\mathrm L})X_{jk},
-         &
-        C_{\mathrm R}(k,\eta_{\mathrm R})
-         & =\sum_j X_{kj}A_{\mathrm R}(j,\eta_{\mathrm R}).
-        \label{eq:peps_staircase_ref_edge_op}
-    \end{align}
-    \begin{tnmath}
-        \[ \tn{ C_{\mathrm L} : left[heavy]=\eta_{\mathrm L}, right=k } = \tn{ A_{\mathrm L} : left[heavy]=\eta_{\mathrm L} & X : right=k }\,, \qquad
-            \tn{ C_{\mathrm R} : left=k, right[heavy]=\eta_{\mathrm R} } = \tn{ X : left=k & A_{\mathrm R} : right[heavy]=\eta_{\mathrm R} } \]
-    \end{tnmath}
-    In particular, if $C_{\mathrm L}=O_1(A_{\mathrm L})$ and
-    $C_{\mathrm R}=O_3(A_{\mathrm R})$, then $O_1$ and $O_3^{\mathsf T}$ realize
-    the same unique $X$ (Definition~\ref{def:peps_end_operations_realizing_virtual_matrix}).
+    \uses{thm:peps_single_bond_virtual_operation,thm:peps_horizontal_staircase_reference_edge_crossing}
+    Let the tensor be translation invariant with positive bond dimensions and
+    injective on $W_{\mathrm{left}}$ and $W_{\mathrm{right}}$. If
+    $\Ext(O_1A_{\mathrm{left}})=\Ext(O_3A_{\mathrm{right}})$ on the end pair,
+    then $O_1$ and $O_3^{\mathsf T}$ realize the same unique matrix on the
+    reference edge (Definition~\ref{def:peps_end_operations_realizing_virtual_matrix}).
 \end{lemma}
 \begin{proof}\leanok
-    Lemma~\ref{thm:peps_horizontal_staircase_end_pair_single_bond_contraction}
-    gives~(\ref{eq:peps_end_pair_single_bond_id}), and injectivity of
-    $A_{\mathrm L},A_{\mathrm R}$ makes the $k$-indexed families linearly
-    independent, so Lemma~\ref{thm:peps_existsUnique_virtualOperation_of_endPair}
-    yields~(\ref{eq:peps_staircase_ref_edge_op}) and uniqueness of $X$.
+    The windows are translates of each other, so their boundary products agree.
+    By Lemma~\ref{thm:peps_horizontal_staircase_reference_edge_crossing},
+    Theorem~\ref{thm:peps_single_bond_virtual_operation} applies.
 \end{proof}
 
 \input{chapter/ch24_peps_ft_torus_window_independence}

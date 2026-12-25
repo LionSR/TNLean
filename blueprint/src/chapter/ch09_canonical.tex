@@ -106,28 +106,28 @@ for $p\mid N$ as a sum of $p$ cyclic component chains, and gives zero when $p\nm
 \end{proof}
 
 % The normalized companion is retained for the periodic-form consumers below.
-\begin{theorem}[Normalized periodic state-vector decomposition]
+\begin{theorem}[Periodic state-vector decomposition in the left-canonical gauge]
     \label{thm:pgvwc07_normalized_periodic_state_vector_decomposition}
     \lean{MPSTensor.pgvwc07_periodic_stateVector_boundary_decomposition_of_dvd,
         MPSTensor.pgvwc07_periodic_stateVector_decomposition_of_dvd,
         MPSTensor.pgvwc07_stateVector_eq_zero_of_not_dvd}
     \leanok
     \uses{def:pgvwc07_projector_component_chain,def:periodic_tensor}
-    In a normalized form of the state-vector conclusion of
-    \cite[Theorem~5]{PerezGarcia2007Matrix}, let $A$ be an irreducible
+    As in the state-vector conclusion of
+    \cite[Theorem~5]{PerezGarcia2007Matrix}, stated here for left-canonical
+    tensors, let $A$ be an irreducible
     left-canonical tensor whose peripheral transfer spectrum is the set of
-    $p$-th roots of unity. If $p\mid N$, there are orthogonal cyclic
+    $p$-th roots of unity, and let $N\geq0$. If $p\mid N$, there are orthogonal
     projections $(Q_u)_{u\in\mathbb Z/p\mathbb Z}$ such that
-    $\sum_uQ_u=\Id$, $Q_uA^i=A^iQ_{u+1}$, and $Q_{u+N}=Q_u$. For every
-    ring length $N\geq0$, its coefficients satisfy the boundary-aware
-    decomposition
+    $\sum_uQ_u=\Id$, $Q_uA^i=A^iQ_{u+1}$, and $Q_{u+N}=Q_u$, for
+    which the coefficients of length $N$ are
     \begin{align}
         V^{(N)}(A)_\sigma
          & =\sum_{u\in\mathbb Z/p\mathbb Z}\tr F_u(\sigma).
         \label{eq:pgvwc07_periodic_boundary_decomposition}
     \end{align}
-    For $N>0$, this becomes the source's decomposition into the $p$ explicit
-    component chains:
+    If $p\mid N$ and $N>0$, there are projections with the same properties for
+    which the vector is the sum of the $p$ component chains of the source:
     \begin{align}
         \ket{V^{(N)}(A)}
          & =\sum_{u\in\mathbb Z/p\mathbb Z}\ket{V^{(N)}(B_u)}.

@@ -473,18 +473,7 @@ eigenvectors to be transferred to single-index eigenvectors of blocked tensors.
               $\varphi\psi^T\in S_m(A^{[L]})$
               for some $m$.
     \end{enumerate}
-    In pictures, with $\bra{\bar\psi}=\psi^T$,
-    \begin{tnmath}
-        \[ \tn{ A : up[heavy]=w_0 & |\varphi\rangle } = \mu\,\tn{ - & |\varphi\rangle } \qquad
-            \tn{ \langle\bar\psi| & A : up[heavy]=\tau_0 } = \nu\,\tn{ \langle\bar\psi| & - } \qquad
-            \tn{ - & |\varphi\rangle }\ \tn{ \langle\bar\psi| & - } \in S_m(A^{[L]}). \]
-    \end{tnmath}
-    Then there exists $N$ such that $S_N(A)=\MN{D}$.
-
-    \noindent\emph{Remark.}
-    The proof gives the explicit bound
-    $N=((D{-}1)+m+(D{-}1))L$; the theorem states only the
-    existential conclusion.
+    Then $S_{((D-1)+m+(D-1))L}(A)=\MN{D}$.
 \end{lemma}
 
 \begin{proof}

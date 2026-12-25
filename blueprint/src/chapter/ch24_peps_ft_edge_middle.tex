@@ -1,325 +1,40 @@
-\section{Edge-Middle Reduction}\label{sec:peps_edge_middle}
+\section{Edge Insertions}\label{sec:peps_edge_middle}
 
 \begin{tntensors}
-    \tndeclare{A,A_u,A_v,A_1,A_5}{mps, gray}
-    \tndeclare{B_u,B_v}{mps, blue}
+    \tndeclare{A}{mps, gray}
     \tndeclare{X}{matrix, red}
-    \tndeclare{M_e}{mps, gray, up[heavy], left[heavy], right[heavy]}
-    \tndeclare{A'_1}{mps, orange, left[heavy]}
-    \tndeclare{A'_2}{mps, green, right[heavy]}
-    \tndeclare{A'_3}{mps, blue, up[heavy], left[heavy], right[heavy]}
     % five tensors on a cycle, each with its physical leg, and the chord between 2 and 5
     \tndefine{\five}[1]{ {#1_{k}} : node, name=q_{k}, (162-72*k:.8)=\sigma_{k} \at (162-72*k:1.7) \for k=1..5 \\
         \wire q_{k}, q_{mod(k,5)+1} \for k=1..5 }
 \end{tntensors}
 
-Fixing an edge $e=(u,v)$ and blocking the whole complementary middle region
-$V\setminus\{u,v\}$ presents the state coefficient as a three-site contraction:
-the endpoint tensors at $u$ and $v$ joined through one blocked middle tensor.
-Inserting the identity on the bond $e$ recovers the original coefficient, so a
-matrix inserted on $e$ records the difference between two tensors that generate
-the same state. Injectivity of this middle tensor provides the foundation
-used by the edge-kernel argument of Section~\ref{sec:peps_edge_kernel_gauges}.
-In the pictures $M_e$ is the open middle tensor with the endpoint indices $\rho$ and $\lambda$ on its heavy bonds and
-the physical configuration on its heavy leg; the thin bond is the edge~$e$. The chain of three tensors is closed:
-\begin{tnmath}
-    \[ \Coeff_A(\sigma) = \tn[trace]{ A_u & A_v & M_e }, \qquad C_A(e,X;\sigma) = \tn[trace]{ A_u & X & A_v & M_e } \]
-\end{tnmath}
-
-\begin{definition}[Open middle tensor at an edge]%
-    \label{def:peps_edgeOpenMiddleWeight}
-    \lean{TNLean.PEPS.edgeOpenMiddleWeight}
-    \leanok
-    \uses{def:peps_edgeInsertedBoundaryConfig,def:peps_edgeMiddleVertices}
-    For an edge $e=(u,v)$, $M_e=V\setminus\{u,v\}$, and residual endpoint
-    configurations $(\lambda,\rho)$, the open middle tensor is
-    $C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\sigma)
-        =\sum_{\eta\in\mathcal C_e(\lambda,\rho)}\prod_{x\in M_e}A_x(\eta|_x,\sigma_x)$,
-    summed over virtual configurations $\eta$ on $E\setminus\{e\}$ matching
-    $(\lambda,\rho)$:
-    \begin{tnmath}
-        \[ C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\sigma) = \tn{ M_e : left=\rho, right=\lambda, up=\sigma } \]
-    \end{tnmath}
-\end{definition}
-
-\begin{definition}[Middle physical configurations at an edge]%
-    \label{def:peps_edgeMiddlePhysicalConfig}
-    \lean{TNLean.PEPS.EdgeMiddlePhysicalConfig}
-    \lean{TNLean.PEPS.edgeMiddlePhysicalConfigOf}
-    \leanok
-    \uses{def:peps_edgeMiddleVertices}
-    For $e=(u,v)$, a middle physical configuration is an assignment
-    $\tau:M_e\to\{0,\ldots,d-1\}$, and a global configuration $\sigma$
-    restricts to $\sigma|_{M_e}$.
-\end{definition}
-
-\begin{definition}[Middle tensor with middle physical index]%
-    \label{def:peps_edgeMiddleWeightOn}
-    \lean{TNLean.PEPS.edgeOpenMiddleWeightOn}
-    \leanok
-    \uses{def:peps_edgeMiddlePhysicalConfig,def:peps_edgeMiddleConfig,def:peps_edgeOpenMiddleWeight}
-    For the middle tensor in the three-site chain of
-    \cite[Section~3]{Molnar2018NormalPEPS}, write
-    $C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\tau)$ for the open middle
-    contraction evaluated on a middle physical configuration
-    $\tau:M_e\to\{0,\ldots,d-1\}$.
-\end{definition}
-
-\begin{lemma}[Middle restriction of the blocked tensor]%
-    \label{thm:peps_edgeMiddleWeight_eq_on}
-    \lean{TNLean.PEPS.edgeOpenMiddleWeight_eq_on}
-    \leanok
-    \uses{def:peps_edgeMiddleWeightOn,def:peps_edgeMiddlePhysicalConfig}
-    For every global physical configuration $\sigma$,
-    $C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\sigma)=C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\sigma|_{M_e})$.
-\end{lemma}
-\begin{proof}\leanok
-    Each vertex product ranges over $x\in M_e$, where $\sigma_x=(\sigma|_{M_e})_x$.
-\end{proof}
-
-\begin{definition}[Restricting middle configurations away from the edge]%
-    \label{def:peps_edgeMiddleConfigToOpenMiddleConfig}
-    \lean{TNLean.PEPS.edgeMiddleConfigToOpenMiddleConfig}
-    \leanok
-    \uses{def:peps_edgeMiddleConfig,def:peps_edgeOpenMiddleWeight}
-    An ordinary middle configuration $\eta$ compatible with
-    $\beta=(a,\lambda,\rho)$ restricts to
-    $\eta|_{E\setminus\{e\}}\in\mathcal C_e(\lambda,\rho)$.
-\end{definition}
-
-\begin{definition}[Restoring the distinguished edge index]%
-    \label{def:peps_edgeOpenMiddleConfigToMiddleConfig}
-    \lean{TNLean.PEPS.edgeOpenMiddleConfigToMiddleConfig}
-    \leanok
-    \uses{def:peps_edgeBoundaryConfig,def:peps_edgeMiddleConfigToOpenMiddleConfig}
-    Conversely, extending $\eta\in\mathcal C_e(\lambda,\rho)$ by $\eta(e)=a$
-    yields a middle configuration compatible with $\beta=(a,\lambda,\rho)$.
-\end{definition}
-
-\begin{definition}[Open-middle reindexing equivalence]%
-    \label{def:peps_edgeMiddleConfigEquivOpenMiddleConfig}
-    \lean{TNLean.PEPS.edgeMiddleConfigEquivOpenMiddleConfig}
-    \leanok
-    \uses{def:peps_edgeMiddleConfigToOpenMiddleConfig,def:peps_edgeOpenMiddleConfigToMiddleConfig}
-    For fixed $\beta=(a,\lambda,\rho)$, the maps of
-    Definitions~\ref{def:peps_edgeMiddleConfigToOpenMiddleConfig}
-    and~\ref{def:peps_edgeOpenMiddleConfigToMiddleConfig} form a bijection
-    $\{\eta:\partial_e(\eta)=\beta\}\simeq\mathcal C_e(\lambda,\rho)$.
-\end{definition}
+Two networks that generate the same state are compared by inserting a matrix on
+one bond. The coefficient with an inserted matrix, as a linear function of that
+matrix, records everything the rest of the network sees of the bond.
 
 \begin{definition}[Edge insertion coefficient]%
     \label{def:peps_edgeInsertedCoeff}
+    \lean{TNLean.PEPS.EdgeComplementConfig}
+    \lean{TNLean.PEPS.localOfDoubled}
     \lean{TNLean.PEPS.edgeInsertedCoeff}
     \leanok
-    \uses{def:peps_edgeInsertedBoundaryConfig,def:peps_edgeOpenMiddleWeight}
-    For an edge $e=(u,v)$ and $X\in\MN{D_e}$, the edge insertion coefficient is
+    \uses{def:peps_tensor,def:peps_stateCoeff}
+    Let $e=(u,v)$ be an edge and $X\in\MN{D_e}$. For indices $i,k$ of $e$ and an
+    assignment $\zeta$ of virtual indices to the other edges, let
+    $\zeta^{i,k}$ be the family of local configurations that reads $i$ at the end
+    $u$ of $e$, $k$ at the end $v$ of $e$, and $\zeta$ on every other edge. The
+    edge insertion coefficient is \cite[Section~3]{Molnar2018NormalPEPS}
     \begin{align}
         C_A(e,X;\sigma)
          & =
-        \sum_{\beta}
-        A_u(\beta_u,\sigma_u)
-        X_{\beta_{e,u},\beta_{e,v}}
-        C^{\mathrm{open}}_{A,M_e}
-        (\beta_{\widehat e,u},\beta_{\widehat e,v};
-        \sigma|_{M_e})
-        A_v(\beta_v,\sigma_v),
+        \sum_{i,k,\zeta}X_{ik}\prod_{w\in V}A_w(\zeta^{i,k}|_w,\sigma_w).
         \notag
     \end{align}
+    For $X=\Id$ it is $\Coeff_A(\sigma)$. On the five-site graph of the source it
+    is
     \begin{tnmath}
-        \[ C_A(e,X;\sigma) = \tn[trace]{ A_u : up=\sigma_u & X & A_v : up=\sigma_v & M_e : up=\sigma|_{M_e} } \]
+        \[ C_A(e,X;\sigma) = \tn{ \five{A} \\ X \at q_2--q_5 \\ \wire q_2, q_5 }, \qquad e=(2,5). \]
     \end{tnmath}
-\end{definition}
-
-\begin{lemma}[Middle tensor reindexing for an opened edge]%
-    \label{thm:peps_edgeMiddleWeight_eq_edgeOpenMiddleWeight}
-    \lean{TNLean.PEPS.edgeMiddleWeight_eq_edgeOpenMiddleWeight}
-    \leanok
-    \uses{def:peps_edgeOpenMiddleWeight,def:peps_edgeMiddleConfigEquivOpenMiddleConfig}
-    For $\beta=(a,\lambda,\rho)$,
-    $C_{A,M_e}(\beta,\sigma)=C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\sigma|_{M_e})$.
-\end{lemma}
-\begin{proof}\leanok
-    Reindex by Definition~\ref{def:peps_edgeMiddleConfigEquivOpenMiddleConfig}
-    and compare the local factors $A_x(\eta|_x,\sigma_x)$ for $x\in M_e$.
-\end{proof}
-
-\begin{lemma}[Diagonal summand of the identity insertion]%
-    \label{thm:peps_edgeInsertedCoeff_identity_diagonal_summand}
-    \lean{TNLean.PEPS.edgeInsertedCoeff_identity_diagonal_summand}
-    \leanok
-    \uses{def:peps_edgeBoundaryToInsertedBoundaryConfig,thm:peps_edgeMiddleWeight_eq_edgeOpenMiddleWeight}
-    On the diagonal datum $\Delta(\beta)=(a,a,\lambda,\rho)$ of
-    Definition~\ref{def:peps_edgeBoundaryToInsertedBoundaryConfig}, the
-    $\Id$-inserted summand equals the ordinary edge-blocked summand at $\beta$.
-\end{lemma}
-\begin{proof}\leanok
-    Substitute $\Id_{a,a}=1$ and
-    $C_{A,M_e}(\beta,\sigma)=C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\sigma|_{M_e})$
-    from Lemma~\ref{thm:peps_edgeMiddleWeight_eq_edgeOpenMiddleWeight}.
-\end{proof}
-
-\begin{lemma}[Off-diagonal summands of the identity insertion]%
-    \label{thm:peps_edgeInsertedCoeff_identity_offDiagonal_summand}
-    \lean{TNLean.PEPS.edgeInsertedCoeff_identity_offDiagonal_summand}
-    \leanok
-    \uses{def:peps_edgeInsertedCoeff}
-    For $\beta=(a,b,\lambda,\rho)$ with $a\ne b$, the $\Id$-inserted summand in
-    Definition~\ref{def:peps_edgeInsertedCoeff} vanishes.
-\end{lemma}
-\begin{proof}\leanok
-    For $a\ne b$, $\Id_{a,b}=0$.
-\end{proof}
-
-\begin{lemma}[Identity insertion recovers the edge-blocked coefficient]%
-    \label{thm:peps_edgeInsertedCoeff_identity}
-    \lean{TNLean.PEPS.edgeInsertedCoeff_identity}
-    \leanok
-    \uses{def:peps_edgeInsertedCoeff,def:peps_edgeBlockedCoeff,def:peps_edgeBoundaryToInsertedBoundaryConfig,def:peps_edgeBoundaryConfigEquivDiagonalInsertedBoundaryConfig,thm:peps_edgeInsertedCoeff_identity_diagonal_summand,thm:peps_edgeInsertedCoeff_identity_offDiagonal_summand}
-    For every $e$ and $\sigma$, $C_A(e,\Id;\sigma)=C_A(e;\sigma)$:
-    \begin{tnmath}
-        \[ \tn[trace]{ A_u & \Id : matrix, red & A_v & M_e } = \tn[trace]{ A_u & A_v & M_e } \]
-    \end{tnmath}
-\end{lemma}
-\begin{proof}\leanok
-    Splitting the sum in Definition~\ref{def:peps_edgeInsertedCoeff} into
-    $a=b$ and $a\ne b$ gives
-    \begin{align}
-        C_A(e,\Id;\sigma)
-         & =
-        \sum_{\beta:\,a=b}
-        A_u(\beta_u,\sigma_u)
-        C^{\mathrm{open}}_{A,M_e}(\beta,\sigma|_{M_e})
-        A_v(\beta_v,\sigma_v)
-        +\sum_{\beta:\,a\ne b}0,
-        \notag
-    \end{align}
-    which reindexes to $C_A(e;\sigma)$ via
-    Definition~\ref{def:peps_edgeBoundaryConfigEquivDiagonalInsertedBoundaryConfig}
-    and Lemmas~\ref{thm:peps_edgeInsertedCoeff_identity_diagonal_summand}
-    and~\ref{thm:peps_edgeInsertedCoeff_identity_offDiagonal_summand}.
-\end{proof}
-
-\begin{definition}[Blocked middle tensor at an edge]%
-    \label{def:peps_edgeMiddleWeight}
-    \lean{TNLean.PEPS.edgeMiddleWeight}
-    \leanok
-    \uses{def:peps_edgeBoundaryMatches,def:peps_edgeMiddleConfig,def:peps_edgeMiddleVertices}
-    For boundary data $\beta$, the blocked middle tensor is
-    $C_{A,M_e}(\beta,\sigma)=\sum_{\eta:\partial_e(\eta)=\beta}\prod_{x\in M_e}A_x(\eta|_x,\sigma_x)$,
-    presenting the contraction as a three-site chain. On five vertices, with $e$ the edge between $1$ and~$5$,
-    $A'_1=A_5$, $A'_2=A_1$, and $A'_3$ the contraction of $A_2$, $A_3$ and~$A_4$:
-    \begin{tnmath}
-        \[ \tn[let={b(k)=(162-72*k:1.7)}, node[gray]]{ A'_1 : region, orange, above \on q_5 \\ A'_2 : region, green, upright \on q_1 \\
-            A'_3 : region, blue, below \face b(2), b(3), b(4) \\ \five{A} \\ \wire q_2, q_5 }
-            \quad=\quad \tn[trace]{ A'_1 & A'_2 & A'_3 } \]
-    \end{tnmath}
-\end{definition}
-
-\begin{definition}[Edge-blocked PEPS coefficient]%
-    \label{def:peps_edgeBlockedCoeff}
-    \lean{TNLean.PEPS.edgeBlockedCoeff}
-    \leanok
-    \uses{def:peps_edgeLeftLocalConfig,def:peps_edgeMiddleWeight,def:peps_edgeRightLocalConfig}
-    At $e=(u,v)$, the edge-blocked coefficient is
-    $C_A(e;\sigma)=\sum_{\beta}A_u(\beta_u,\sigma_u)C_{A,M_e}(\beta,\sigma)A_v(\beta_v,\sigma_v)$:
-    \begin{tnmath}
-        \[ C_A(e;\sigma) = \tn[trace]{ A_u : up=\sigma_u & A_v : up=\sigma_v & M_e : up=\sigma|_{M_e} } \]
-    \end{tnmath}
-\end{definition}
-
-\begin{lemma}[Edge-blocked coefficient equals the PEPS coefficient]%
-    \label{thm:peps_edgeBlockedCoeff_eq_stateCoeff}
-    \lean{TNLean.PEPS.edgeBlockedCoeff_eq_stateCoeff}
-    \leanok
-    \uses{def:peps_edgeBlockedCoeff,thm:peps_stateCoeff_splitAtEdge,def:peps_virtualConfigEquivEdgeBoundary}
-    For every edge $e$, $C_A(e;\sigma)=\Coeff_A(\sigma)$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:peps_virtualConfigEquivEdgeBoundary,thm:peps_edgeLeftLocalConfig_eq_of_boundaryMatches,thm:peps_edgeRightLocalConfig_eq_of_boundaryMatches}
-    Reindexing Lemma~\ref{thm:peps_stateCoeff_splitAtEdge} by
-    $\omega\leftrightarrow(\beta,\omega_{M_e})$ from
-    Definition~\ref{def:peps_virtualConfigEquivEdgeBoundary} and using
-    $\omega|_u=\beta_u$, $\omega|_v=\beta_v$ from
-    Lemmas~\ref{thm:peps_edgeLeftLocalConfig_eq_of_boundaryMatches}
-    and~\ref{thm:peps_edgeRightLocalConfig_eq_of_boundaryMatches} gives
-    \begin{align}
-        \sum_{\omega}
-        A_u(\omega|_u,\sigma_u)
-        \left(\prod_{x\in M_e}A_x(\omega|_x,\sigma_x)\right)
-        A_v(\omega|_v,\sigma_v)
-         & =
-        \sum_{\beta}
-        A_u(\beta_u,\sigma_u)
-        C_{A,M_e}(\beta,\sigma|_{M_e})
-        A_v(\beta_v,\sigma_v).
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Identity insertion equals the PEPS coefficient]%
-    \label{thm:peps_edgeInsertedCoeff_identity_eq_stateCoeff}
-    \lean{TNLean.PEPS.edgeInsertedCoeff_identity_eq_stateCoeff}
-    \leanok
-    \uses{thm:peps_edgeInsertedCoeff_identity,thm:peps_edgeBlockedCoeff_eq_stateCoeff}
-    For every $e$ and $\sigma$, $C_A(e,\Id;\sigma)=\Coeff_A(\sigma)$.
-\end{lemma}
-\begin{proof}\leanok
-    Combine Lemmas~\ref{thm:peps_edgeInsertedCoeff_identity}
-    and~\ref{thm:peps_edgeBlockedCoeff_eq_stateCoeff}:
-    $C_A(e,\Id;\sigma)=C_A(e;\sigma)=\Coeff_A(\sigma)$.
-\end{proof}
-
-\begin{lemma}[Same state gives the same edge-blocked coefficients]%
-    \label{thm:peps_sameState_edgeBlockedCoeff_eq}
-    \lean{TNLean.PEPS.SameState.edgeBlockedCoeff_eq}
-    \leanok
-    \uses{def:peps_same_state,thm:peps_edgeBlockedCoeff_eq_stateCoeff}
-    If $\Coeff_A=\Coeff_B$, then $C_A(e;\sigma) = C_B(e;\sigma)$ for all $e,\sigma$.
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_edgeBlockedCoeff_eq_stateCoeff},
-    $C_A(e;\sigma)=\Coeff_A(\sigma)=\Coeff_B(\sigma)=C_B(e;\sigma)$.
-\end{proof}
-
-\begin{lemma}[Same state gives the same identity insertions]%
-    \label{thm:peps_sameState_edgeInsertedCoeff_identity_eq}
-    \lean{TNLean.PEPS.SameState.edgeInsertedCoeff_identity_eq}
-    \leanok
-    \uses{def:peps_same_state,thm:peps_edgeInsertedCoeff_identity_eq_stateCoeff}
-    If $\Coeff_A=\Coeff_B$, then $C_A(e,\Id;\sigma) = C_B(e,\Id;\sigma)$ for all
-    $e,\sigma$:
-    \begin{tnmath}
-        \[ \tn[trace]{ A_u & \Id : matrix, red & A_v & M_e } = \tn[trace]{ B_u & \Id : matrix, red & B_v & M_e : blue } \]
-    \end{tnmath}
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_edgeInsertedCoeff_identity_eq_stateCoeff},
-    $C_A(e,\Id;\sigma)=\Coeff_A(\sigma)=\Coeff_B(\sigma)=C_B(e,\Id;\sigma)$.
-\end{proof}
-
-\begin{definition}[Middle tensor family at an edge]%
-    \label{def:peps_edgeMiddleTensorFamily}
-    \lean{TNLean.PEPS.edgeMiddleTensorFamily}
-    \lean{TNLean.PEPS.EdgeMiddleTensorInjective}
-    \leanok
-    \uses{def:peps_edgeMiddleWeightOn}
-    At $e=(u,v)$ with $M_e=V\setminus\{u,v\}$, the edge-middle tensor family is
-    $T_{A,M_e}=(T_{A,M_e}^{\rho})_{\rho=(\beta_{\mathrm{L}},\beta_{\mathrm{R}})}$,
-    where $T_{A,M_e}^{\rho}(\tau)=C_{\mathrm{mid}}(\tau;\beta_{\mathrm{L}},\beta_{\mathrm{R}})$,
-    \begin{tnmath}
-        \[ T_{A,M_e}^{(\beta_{\mathrm L},\beta_{\mathrm R})}(\tau) = \tn{ M_e : left=\beta_{\mathrm R}, right=\beta_{\mathrm L}, up=\tau } \]
-    \end{tnmath}
-    and its injectivity is $\inj(T_{A,M_e})$.
-\end{definition}
-
-\begin{definition}[Edge-blocked three-site injectivity]%
-    \label{def:peps_edgeBlockedThreeSiteInjective}
-    \lean{TNLean.PEPS.EdgeBlockedThreeSiteInjective}
-    \leanok
-    \uses{def:peps_localTensorMap,def:peps_edgeMiddleTensorFamily}
-    At $e=(u,v)$ with $M_e=V\setminus\{u,v\}$, edge-blocked three-site
-    injectivity is the conjunction
-    $\inj(T_{A,u})\wedge\inj(T_{A,M_e})\wedge\inj(T_{A,v})$.
 \end{definition}
 
 \begin{definition}[Injectivity predicate for blocked regions]%
@@ -341,18 +56,3 @@ the physical configuration on its heavy leg; the thin bond is the edge~$e$. The 
     asserts that the blocked-region tensor family $\{T_{A,R}^\mu\}_\mu$ is
     linearly independent.
 \end{definition}
-
-\begin{lemma}[Reducing edge-blocked injectivity to the middle block]%
-    \label{thm:peps_edgeBlockedThreeSiteInjective_of_middle}
-    \lean{TNLean.PEPS.IsVertexInjective.edgeBlockedThreeSiteInjective_of_middle}
-    \leanok
-    \uses{def:IsVertexInjective,def:peps_edgeBlockedThreeSiteInjective,def:peps_edgeMiddleTensorFamily}
-    If $A$ is vertex-injective and $e=(u,v)$ with $M_e=V\setminus\{u,v\}$, then
-    $\inj(T_{A,M_e})\Longrightarrow
-        \inj(T_{A,u})\wedge\inj(T_{A,M_e})\wedge\inj(T_{A,v})$.
-\end{lemma}
-\begin{proof}\leanok
-    Combine $\inj(T_{A,M_e})$ with $\inj(T_{A,u})\wedge\inj(T_{A,v})$ from
-    Definition~\ref{def:IsVertexInjective}.
-\end{proof}
-
