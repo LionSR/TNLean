@@ -37,8 +37,7 @@ Theorem 6.2 (`t:unique`):
 - `dg_reference_bond_le_rpow`: via Young's inequality on `b^{3/4} (1 + log b)`, bounds the
   reference bond factor `⌊exp E_ref⌋₊` by `C * (L + 2) ^ α` for any target exponent `α > 0`
   independent of `(q, γ)`.
-- `inv_dgStep3TargetCloseness_le_poly` and `two_le_uniform_sample_size`: shared scalar parameter
-  bounds for `1 / dgStep3TargetCloseness` and uniform merge-tree sample thresholds.
+- `inv_dgStep3TargetCloseness_le_poly`: a polynomial bound for `1 / dgStep3TargetCloseness`.
 
 **Scope restriction (gap dependence):** The reference bond envelope uses the clipped gap
 `min γ 1`; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
@@ -697,25 +696,6 @@ theorem inv_dgStep3TargetCloseness_le_poly {γ C_δ δ : ℝ} {L p_δ : ℕ}
   · exact (show (2 : ℝ) ≤ C_d by dsimp only [C_d]; linarith only [hC4nn]).trans
       (le_mul_of_one_le_right (by linarith only [hCd1]) hpow1)
   · exact hbranch2.trans (mul_le_mul_of_nonneg_right (by linarith only []) (by positivity))
-
-/-- Elementary lower bound `2 ≤ ⌈4096 r (1 + log r + log D + log (1 / β))⌉₊` for `1 ≤ D`,
-`1 ≤ r`, and `0 < β ≤ 1`. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1` and
-Theorem `t:unique`. -/
-theorem two_le_uniform_sample_size {D r : ℕ} {beta : ℝ}
-    (hD : 1 ≤ D) (hr : 1 ≤ r) (hbeta : 0 < beta) (hbeta1 : beta ≤ 1) :
-    2 ≤ Nat.ceil (4096 * (r : ℝ) *
-      (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta))) := by
-  set s := Nat.ceil (4096 * (r : ℝ) *
-    (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
-  have h1r : 0 ≤ Real.log (r : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
-  have h2r : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast hD)
-  have h3r : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div hbeta).2 hbeta1)
-  have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hA : 1 ≤ 1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta) := by
-    linarith only [h1r, h2r, h3r]
-  have hceil : 4096 * (r : ℝ) *
-      (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) := Nat.le_ceil _
-  exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [hrR, hA, hceil])
 
 end SubpolynomialReferenceBound
 

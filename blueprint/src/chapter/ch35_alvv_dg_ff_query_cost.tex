@@ -222,21 +222,22 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
         TNLean.MPS.AreaLaw.ALVV.dgMacroLoopProgram,
         TNLean.MPS.AreaLaw.ALVV.dgMergeTreeProgram,
         TNLean.MPS.AreaLaw.ALVV.dgAlgorithmProgram,
-        TNLean.MPS.AreaLaw.ALVV.dgFactorDTreeOperation,
+        TNLean.MPS.AreaLaw.ALVV.dgTreeSpace,
         TNLean.MPS.AreaLaw.ALVV.eval_dgMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_dgMergeTreeProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.forallQueries_isBondBounded_dgAlgorithmProgram_of_valid,
         TNLean.MPS.AreaLaw.ALVV.cost_dgMergeTreeProgram_le,
         TNLean.MPS.AreaLaw.ALVV.cost_dgAlgorithmProgram_le}
     \leanok
-    \uses{def:alvv_query_model,def:soft_ld_tree_scale,lem:alvv_ld_tree_program,lem:alvv_dg_factor_d_macro_step}
+    \uses{def:alvv_query_model,def:soft_ld_tree_scale,lem:alvv_energy_merge_tree,lem:alvv_ld_tree_program,lem:alvv_dg_factor_d_macro_step}
     Let each interval coordinate $I$ carry an independent $R$-tuple of
     rank-indexed Haar unitaries under the product probability measure on
     multi-round interval choices. For each internal merge node $[p,r)$, define
     the query computation that merges the two child subspaces (dimensions at
     most $Ds$), invokes the \textsc{Generate} operation once, and executes $R=c+1$ sequential macro-rounds (each issuing
     one sampling query, one length-$1$ word-family query, and one collective
-    trimming query), followed on $[0,L)$ by the $\tau$-step Step~3 affine
+    trimming query), and computes the energy estimate of the interval as in
+    Lemma~\ref{lem:alvv_energy_merge_tree}, followed on $[0,L)$ by the $\tau$-step Step~3 affine
     filter-and-trim computation of Lemma~\ref{lem:alvv_ld_tree_program} and
     compressed Ritz extraction of $k_{\rm out}\in\mathbb N$ states. Set
     \begin{align}
@@ -254,7 +255,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \begin{enumerate}
         \item Under every valid oracle $o$, evaluating the merge-tree
               computation yields the balanced multi-round factor-$D$ tree
-              operation driven by $o$'s \textsc{Generate} families, and every query issued along the full computation is
+              with energy estimates driven by $o$'s \textsc{Generate} families, and every query issued along the full computation is
               bond-bounded (certifying both MPS vector bonds and MPO operator
               bonds) whenever $h_i\le I$, $w>0$, $\eta_{\rm LD}\ge 0$,
               $w_{\rm leaf}\ge 1$, $D$ and $B_{\rm op}$
@@ -264,7 +265,10 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
               $q^{w_{\rm leaf}}\le Ds$, $s\le D^c$, $\xi>0$, $\tau\ge 1$,
               $\xi_R>0$, and $B_{\rm out}=Ds\lceil Ds/\xi_R^2\rceil$.
         \item Under every oracle $o$, the total declared cost of the full
-              computation is at most $C_{\rm dg}$ whenever $D\ge 1$.
+              computation is at most $\max\{1,L\}\,C_E+C_{\rm dg}$ whenever
+              $D\ge 1$, with $C_E$ as
+              in~(\ref{eq:alvv_energy_estimate_cost}) at $d=Ds$ and
+              $b=B_{\rm node}$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
@@ -282,8 +286,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
 
 \begin{theorem}[Valid-oracle high-probability specification of the degenerate-gap computation]
     \label{thm:alvv_dg_tree_program_spec}
-    \lean{TNLean.MPS.AreaLaw.ALVV.dgFactorDTreeGood,
-        TNLean.MPS.AreaLaw.ALVV.valid_oracle_dg_tree_good,
+    \lean{TNLean.MPS.AreaLaw.ALVV.valid_oracle_dg_tree_good,
         TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_valid_oracle_spec}
     \leanok
     \uses{lem:alvv_dg_tree_program,thm:alvv_dg_affine_filter_refinement}
@@ -300,7 +303,8 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     for every valid oracle $o$:
     \begin{enumerate}
         \item Every query issued along every run is bond-bounded, and the query
-              count is at most the declared cost, which is at most $C_{\rm dg}$.
+              count is at most the declared cost, which is at most
+              $L\,C_E+C_{\rm dg}$.
         \item There exists a Borel event $\mathcal G$ of multi-round choices
               with $\mathbb P(\mathcal G^c)\le(L-1)\beta$ such that for every
               $U\in\mathcal G$, the output is a pairwise orthonormal family of
@@ -309,10 +313,10 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:alvv_dg_factor_d_macro_step,lem:independent_interval_parent_probability,thm:precenter_collar_count}
+    \uses{lem:alvv_dg_factor_d_macro_step,lem:alvv_energy_merge_tree,thm:precenter_collar_count}
     Since $\eta_{\rm LD}=3\min\{1,\gamma/4\}<\gamma$, the spectral gap forces
-    $G(\eta_{\rm LD})=G(0)=G$. Combining the independent-interval product
-    union bound of Lemma~\ref{lem:independent_interval_parent_probability} with
+    $G(\eta_{\rm LD})=G(0)=G$. Combining Lemma~\ref{lem:alvv_energy_merge_tree},
+    with the target $G$ on every interval, with
     the per-node $R\beta'\le\beta$ failure bound of
     Lemma~\ref{lem:alvv_dg_factor_d_macro_step} yields a Borel event
     $\mathcal G$ with $\mathbb P(\mathcal G^c)\le(L-1)\beta$ on which the root
@@ -321,7 +325,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     on $\mathcal G$ yields the mutual $\delta/2$-closeness, open-MPS bond
     $B_{\rm out}$, and energy bound $E_0+\delta$, while
     Lemma~\ref{lem:alvv_dg_tree_program} gives unconditional bond certification
-    and the cost bound $C_{\rm dg}$.
+    and the cost bound.
 \end{proof}
 
 \begin{lemma}[Polynomial $n^{\widetilde O(\gamma^{-2})}$ parameter, bond, and cost envelopes for the degenerate-gap computation]
@@ -340,6 +344,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
         TNLean.MPS.AreaLaw.ALVV.dgStep3Cost_le_mul_pow,
         TNLean.MPS.AreaLaw.ALVV.dgTree_node_and_loop_bonds_le_poly,
         TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostDegree_le,
+        TNLean.MPS.AreaLaw.ALVV.sq_regionalEnergyMPOBond_le,
         TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_assemble_poly,
         TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_le_poly_of_bounds,
         TNLean.MPS.AreaLaw.ALVV.dgAlgorithmCostBound_le_poly}
@@ -360,7 +365,9 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $(L,r_G,\delta)$ such that whenever $L\ge 2$, $1\le r_G\le C_r(L+1)^{p_r}$,
     $0<\delta<1$, $1/\delta\le C_\delta(L+1)^{p_\delta}$, and $\beta=1/L^2$,
     one has $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$ and
-    $C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$.
+    $L\,C_E+C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$, where $C_E$ is the
+    cost~(\ref{eq:alvv_energy_estimate_cost}) of an energy estimate at $d=Ds$
+    and $b=B_{\rm node}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:soft_ld_tree_calibration,lem:alvv_dg_factor_d_macro_step}
@@ -377,7 +384,10 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $B_{\rm node}=O((L+2)^{6p_r+6})$, $B_{\rm loop}=O((L+2)^{8p_r+8})$,
     $\tau=O((L+2)^2)$, and $B_{\rm out}=O((L+2)^{6p_r+2p_\delta+12})$.
     Evaluating the abstract merge-node bound $11B^3E^{39}$ and Step~3 bound
-    $6E^{10}F^3$ yields $C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$ with
+    $6E^{10}F^3$ bounds $C_{\rm dg}$. For the energy estimates,
+    $B_E^2\le q^{320}(L+2)^{60\log q}$ is at most $B$ after enlarging the
+    constant, since $60\log q\le P_B$, so that $L\,C_E\le5B^3E^{35}$. Hence
+    $L\,C_E+C_{\rm dg}\le C_{\rm cost}(L+2)^{P_{\rm cost}}$ with
     degree~(\ref{eq:alvv_dg_cost_degree}).
 \end{proof}
 
