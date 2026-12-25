@@ -16,14 +16,10 @@ constraint on the tensor restricts the rectangular matrix of these amplitudes.
         TNLean.SymmetricQubit.symmetricCutMatrix,
         TNLean.SymmetricQubit.pairContraction}
     \leanok
-    For a sequence $s$ over a field, put $M_{ij}=s_{i+j}$ for
-    $0\le i\le a$ and $0\le j\le b$. The physical coefficient matrix has
-    entries $s_{|x|+|y|}$ on binary words $x,y$, where $|x|$ is the number
-    of ones in $x$. For $p=(p_0,\ldots,p_k)$ define the matrix with rows
-    $i=0,\ldots,n$ by placing $p_d$ in column $i+d$ and zeros outside the
-    shifted window. For a two-site bra $f$, its contraction at a
-    spectator word $x$ is $\sum_{i,j=0}^1f_{ij}s_{|x|+i+j}$.
-    For $a=2$ and $b=1$, a coefficient across the cut and the contraction with $f$ are
+    For a sequence $s$ over a field, put $M_{ij}=s_{i+j}$ for    $0\le i\le a$ and $0\le j\le b$. For $p=(p_0,\ldots,p_k)$ define the matrix with rows
+    $i=0,\ldots,n$ by placing $p_d$ in column $i+d$ and zeros outside the    shifted window. With $|x|$ the number of ones in a binary word $x$, the entries of the physical coefficient
+    matrix on words $x,y$ and the contraction with a two-site bra $f$ at a spectator word $x$ are,
+    here for $a=2$ and $b=1$,
     \begin{tnmath}
         \[ s_{|x|+|y|} = \tn[up={x_1,x_2,y_1}]{ s & & \\ a : cut \on (2.5,.4)..(2.5,1.6) }, \qquad\qquad
             \sum_{i,j=0}^1f_{ij}s_{|x|+i+j} = \tn[up=x_1]{ | & f & \\ s & & }. \]
@@ -62,13 +58,7 @@ constraint on the tensor restricts the rectangular matrix of these amplitudes.
     \[
         (CM)_{ij}=\sum_{d=0}^k p_d s_{i+j+d}=0,\qquad
         \operatorname{rank}C+\operatorname{rank}M\le a+1 .
-    \]
-    For $a=3$, $b=2$ and $k=2$ this is
-    \[
-        \begin{pmatrix} p_0 & p_1 & p_2 & 0 \\ 0 & p_0 & p_1 & p_2 \end{pmatrix}
-        \begin{pmatrix} s_0 & s_1 & s_2 \\ s_1 & s_2 & s_3 \\ s_2 & s_3 & s_4 \\ s_3 & s_4 & s_5 \end{pmatrix}=0 .
-    \]
-    Since $\operatorname{rank}C=a-k+1$, it follows that
+    \]    Since $\operatorname{rank}C=a-k+1$, it follows that
     $\operatorname{rank}M\le k$.
     Pulling back the row and column indices along the Hamming weights
     preserves the upper bound. Every admissible spectator weight occurs
