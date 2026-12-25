@@ -750,7 +750,7 @@ theorem exists_physical_same_root_polynomial_refinement
     have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
       (show 0 ≤ H from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
     have hnorm : ‖H‖ ≤ ((L - 1 : ℕ) : ℝ) := by
-      simpa [H, ManyBody.Interaction.hamiltonian] using
+      simpa [H, ManyBody.LocalInteraction.hamiltonian] using
         norm_sum_le_of_le (Finset.univ : Finset (Fin (L - 1)))
           (fun i _ ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i))
     have hAL : A ≤ (L : ℝ) + 1 := by

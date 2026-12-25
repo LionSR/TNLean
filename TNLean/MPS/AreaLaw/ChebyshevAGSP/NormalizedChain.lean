@@ -138,7 +138,7 @@ theorem normalizedCutBlock_sum {L q : ℕ}
     Finset.mem_univ, ite_true] at hsum
   simp only [← Finset.sum_filter] at hsum
   dsimp [leftCutBlock, middleCutBlock, rightCutBlock, ManyBody.Interaction.partialHamiltonian,
-    ManyBody.Interaction.hamiltonian]
+    ManyBody.LocalInteraction.hamiltonian]
   simp only [add_smul]
   rw [← hsum]
   abel

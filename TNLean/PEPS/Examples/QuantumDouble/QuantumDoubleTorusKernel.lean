@@ -84,6 +84,29 @@ noncomputable def quantumDoubleKSectorVector (C : CommutingPairConjugacyClass G)
     if quantumDoubleKHolonomyClass x hx = C then 1 else 0
   else 0
 
+omit [Fintype G] [DecidableEq G] in
+/-- A function on a cycle that is transported by `c`, except for the factor `a` on the closing
+edge, is determined by its value at `0`, and the transport around the cycle is conjugate to `a`. -/
+private theorem apply_eq_zmodTransport_mul_of_seam {n : ℕ} [NeZero n] {c l : ZMod n → G} {a : G}
+    (h : ∀ i, l (i + 1) * (if i + 1 = 0 then a else 1) = c i * l i) :
+    (∀ i, l i = zmodTransport c i.val * l 0) ∧ zmodTransport c n * l 0 = l 0 * a := by
+  have key (k : ℕ) (hk : k < n) : l k = zmodTransport c k * l 0 := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hz : (k : ZMod n) + 1 ≠ 0 := by
+        rw [← Nat.cast_succ, Ne, ZMod.natCast_eq_zero_iff]
+        exact Nat.not_dvd_of_pos_of_lt k.succ_pos hk
+      have hs := h k
+      rw [ite_eq_right hz, mul_one, ih (by omega)] at hs
+      rw [Nat.cast_succ, hs, zmodTransport_succ, mul_assoc]
+  refine ⟨fun i => by simpa using key i.val i.val_lt, ?_⟩
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
+  have hz : (m : ZMod (m + 1)) + 1 = 0 := by exact_mod_cast ZMod.natCast_self (m + 1)
+  have hs := h m
+  rw [hz, ite_eq_left rfl, key m m.lt_succ_self] at hs
+  rw [zmodTransport_succ, mul_assoc, hs]
+
 omit [Fact (2 < width)] [Fact (2 < height)] [Fintype G] [DecidableEq G] in
 private theorem twistedSection_iff_treeGauge
     {x : QuantumDoubleKLatticeConfig width height G} {g h : G} (hgh : Commute g h)
@@ -98,7 +121,6 @@ private theorem twistedSection_iff_treeGauge
               (quantumDoubleKColTransport x) v * l (0 : TV)) ∧
           (quantumDoubleKVertHolonomy x)⁻¹ = l (0 : TV) * g * (l (0 : TV))⁻¹ ∧
           quantumDoubleKHorizHolonomy x = l (0 : TV) * h * (l (0 : TV))⁻¹ := by
-  have h0 : ((0 : ZMod width), (0 : ZMod height)) = (0 : TV) := rfl
   constructor
   · rintro ⟨hloc, hstep⟩
     have hflatT : IsTorusFlat (quantumDoubleKRowTransport x) (quantumDoubleKColTransport x) := by
@@ -129,86 +151,19 @@ private theorem twistedSection_iff_treeGauge
       exact mul_right_cancel heq
     have hx : IsQuantumDoubleKFlat x :=
       (isQuantumDoubleKFlat_iff_isTorusFlat x).mpr ⟨hloc, hflatT⟩
-    have hrow_k (k : ℕ) (hk : k ≤ width) :
-        l ((k : ZMod width), 0) * (if k = width then h else 1) =
-          zmodTransport (fun i => quantumDoubleKRowTransport x (i, 0)) k * l (0 : TV) := by
-      induction k with
-      | zero =>
-        have hne : (0 : ℕ) ≠ width := (NeZero.ne width).symm
-        simp [hne, h0]
-      | succ k ih =>
-        have hne : k ≠ width := by omega
-        have ih' := ih (by omega)
-        simp only [hne, ite_false, mul_one] at ih'
-        have hs := (hstep ((k : ZMod width), 0)).1
-        simp only at hs
-        rw [Nat.cast_succ, hs, ih', zmodTransport_succ]
-        by_cases hkw : k + 1 = width
-        · have hz : (k : ZMod width) + 1 = 0 := by
-            rw [← Nat.cast_succ, Nat.succ_eq_add_one, hkw, ZMod.natCast_self]
-          simp [hkw, torusHorizontalClosureElement, hz, mul_assoc]
-        · have hz : (k : ZMod width) + 1 ≠ 0 := by
-            intro hzero
-            have hv := congrArg ZMod.val hzero
-            rw [← Nat.cast_succ, ZMod.val_natCast_of_lt (by omega),
-              ZMod.val_zero] at hv
-            omega
-          simp [hkw, torusHorizontalClosureElement, hz, mul_assoc]
-    have hcol_m (i : ZMod width) (m : ℕ) (hm : m ≤ height) :
-        l (i, (m : ZMod height)) * (if m = height then g⁻¹ else 1) =
-          zmodTransport (fun j => quantumDoubleKColTransport x (i, j)) m * l (i, 0) := by
-      induction m with
-      | zero =>
-        have hne : (0 : ℕ) ≠ height := (NeZero.ne height).symm
-        simp [hne]
-      | succ m ih =>
-        have hne : m ≠ height := by omega
-        have ih' := ih (by omega)
-        simp only [hne, ite_false, mul_one] at ih'
-        have hs := (hstep (i, (m : ZMod height))).2
-        simp only at hs
-        rw [Nat.cast_succ, hs, ih', zmodTransport_succ]
-        by_cases hmh : m + 1 = height
-        · have hz : (m : ZMod height) + 1 = 0 := by
-            rw [← Nat.cast_succ, Nat.succ_eq_add_one, hmh, ZMod.natCast_self]
-          simp [hmh, torusVerticalClosureElement, hz, mul_assoc]
-        · have hz : (m : ZMod height) + 1 ≠ 0 := by
-            intro hzero
-            have hv := congrArg ZMod.val hzero
-            rw [← Nat.cast_succ, ZMod.val_natCast_of_lt (by omega),
-              ZMod.val_zero] at hv
-            omega
-          simp [hmh, torusVerticalClosureElement, hz, mul_assoc]
-    have hl : l = fun v => torusTreeGauge (quantumDoubleKRowTransport x)
-        (quantumDoubleKColTransport x) v * l (0 : TV) := by
-      funext v
-      have hr := hrow_k v.1.val (le_of_lt v.1.val_lt)
-      have hc := hcol_m v.1 v.2.val (le_of_lt v.2.val_lt)
-      have h1 : v.1.val ≠ width := ne_of_lt v.1.val_lt
-      have h2 : v.2.val ≠ height := ne_of_lt v.2.val_lt
-      simp only [h1, h2, ite_false, mul_one, ZMod.natCast_zmod_val] at hr hc
-      simpa [torusTreeGauge, mul_assoc, hr] using hc
-    have hA : quantumDoubleKHorizHolonomy x = l (0 : TV) * h * (l (0 : TV))⁻¹ := by
-      have hr := hrow_k width le_rfl
-      simp only [ite_true, ZMod.natCast_self, h0] at hr
-      unfold quantumDoubleKHorizHolonomy
-      calc
-        zmodTransport (fun i => quantumDoubleKRowTransport x (i, 0)) width
-            = (zmodTransport (fun i => quantumDoubleKRowTransport x (i, 0)) width * l (0 : TV)) *
-                (l (0 : TV))⁻¹ := by group
-        _ = l (0 : TV) * h * (l (0 : TV))⁻¹ := by rw [← hr]
-    have hBinv : (quantumDoubleKVertHolonomy x)⁻¹ = l (0 : TV) * g * (l (0 : TV))⁻¹ := by
-      have hc := hcol_m 0 height le_rfl
-      simp only [ite_true, ZMod.natCast_self, h0] at hc
-      have hB : quantumDoubleKVertHolonomy x = l (0 : TV) * g⁻¹ * (l (0 : TV))⁻¹ := by
-        unfold quantumDoubleKVertHolonomy
-        calc
-          zmodTransport (fun j => quantumDoubleKColTransport x (0, j)) height
-              = (zmodTransport (fun j => quantumDoubleKColTransport x (0, j)) height *
-                  l (0 : TV)) * (l (0 : TV))⁻¹ := by group
-          _ = l (0 : TV) * g⁻¹ * (l (0 : TV))⁻¹ := by rw [← hc]
-      rw [hB]; group
-    exact ⟨hx, hl, hBinv, hA⟩
+    have hrow := apply_eq_zmodTransport_mul_of_seam (a := h) (l := fun i => l (i, 0))
+      (c := fun i => quantumDoubleKRowTransport x (i, 0)) fun i => by
+        rw [(hstep (i, 0)).1, torusHorizontalClosureElement]
+        split_ifs <;> simp
+    have hcol (i : ZMod width) := apply_eq_zmodTransport_mul_of_seam (a := g⁻¹)
+      (l := fun j => l (i, j)) (c := fun j => quantumDoubleKColTransport x (i, j)) fun j => by
+        rw [(hstep (i, j)).2, torusVerticalClosureElement]
+        split_ifs <;> simp
+    have hB : quantumDoubleKVertHolonomy x = l (0 : TV) * g⁻¹ * (l (0 : TV))⁻¹ :=
+      eq_mul_inv_of_mul_eq (hcol 0).2
+    refine ⟨hx, funext fun v => ?_, by rw [hB]; group, eq_mul_inv_of_mul_eq hrow.2⟩
+    exact ((hcol v.1).1 v.2).trans
+      ((congrArg (_ * ·) (hrow.1 v.1)).trans (mul_assoc _ _ _).symm)
   · rintro ⟨hx, hl, hBinv, hA⟩
     have hflatT := ((isQuantumDoubleKFlat_iff_isTorusFlat x).mp hx).2
     have hB : quantumDoubleKVertHolonomy x = l (0 : TV) * g⁻¹ * (l (0 : TV))⁻¹ := by
@@ -395,37 +350,10 @@ theorem torusGClosure_quantumDoubleKTensor_eq {g h : G} (hgh : Commute g h) :
       dsimp only at hB1 hA1
       rw [Finset.sum_boole, ← Fintype.card_subtype, Nat.card_eq_fintype_card]
       congr 1
-      have hmem (q₀ : G)
-          (hq : (quantumDoubleKVertHolonomy x)⁻¹ = q₀ * g * q₀⁻¹ ∧
-            quantumDoubleKHorizHolonomy x = q₀ * h * q₀⁻¹) :
-          q₁⁻¹ * q₀ ∈ Subgroup.centralizer ({g, h} : Set G) := by
-        rw [← conj_fixed_iff_mem_centralizer (g, h)]
-        constructor
-        · calc
-            g = q₁⁻¹ * (quantumDoubleKVertHolonomy x)⁻¹ * q₁ := by rw [hB1]; group
-            _ = q₁⁻¹ * (q₀ * g * q₀⁻¹) * q₁ := by rw [hq.1]
-            _ = (q₁⁻¹ * q₀) * g * (q₁⁻¹ * q₀)⁻¹ := by group
-        · calc
-            h = q₁⁻¹ * quantumDoubleKHorizHolonomy x * q₁ := by rw [hA1]; group
-            _ = q₁⁻¹ * (q₀ * h * q₀⁻¹) * q₁ := by rw [hq.2]
-            _ = (q₁⁻¹ * q₀) * h * (q₁⁻¹ * q₀)⁻¹ := by group
-      have hinv (z : G) (hz : z ∈ Subgroup.centralizer ({g, h} : Set G)) :
-          (quantumDoubleKVertHolonomy x)⁻¹ = (q₁ * z) * g * (q₁ * z)⁻¹ ∧
-            quantumDoubleKHorizHolonomy x = (q₁ * z) * h * (q₁ * z)⁻¹ := by
-        have hzc := (conj_fixed_iff_mem_centralizer (g, h) z).mpr hz
-        dsimp only at hzc
-        constructor
-        · rw [hB1]
-          conv_lhs => rw [hzc.1]
-          group
-        · rw [hA1]
-          conv_lhs => rw [hzc.2]
-          group
-      refine Fintype.card_congr
-        { toFun := fun q₀ => ⟨q₁⁻¹ * q₀.val, hmem q₀.val q₀.property⟩
-          invFun := fun z => ⟨q₁ * z.val, hinv z.val z.property⟩
-          left_inv := fun q₀ => Subtype.ext (by group)
-          right_inv := fun z => Subtype.ext (by group) }
+      refine Fintype.card_congr ((Equiv.mulLeft q₁).subtypeEquiv fun z => ?_).symm
+      rw [← conj_fixed_iff_mem_centralizer (g, h), hB1, hA1]
+      simp only [Equiv.coe_mulLeft, mul_inv_rev, mul_assoc, mul_right_inj]
+      simp only [← mul_assoc, mul_left_inj]
     · rw [ite_eq_right hC, mul_zero]
       apply Finset.sum_eq_zero
       intro q₀ _
@@ -617,25 +545,29 @@ theorem finrank_ker_quantumDoubleKHamiltonian :
     finrank_span_eq_card linearIndependent_quantumDoubleKSectorVector,
     Nat.card_eq_fintype_card]
 
+/-- The full-lattice quantum-double interaction has a nonzero zero-energy ground space. -/
+theorem zeroSpace_quantumDoubleKInteraction_ne_bot :
+    (quantumDoubleKInteraction G width height).zeroSpace ≠ ⊥ := by
+  intro hbot
+  let C₀ : CommutingPairConjugacyClass G := ⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩
+  let ψ := WithLp.toLp 2 (quantumDoubleKSectorVector (width := width) (height := height) C₀)
+  have hmem : ψ ∈ (quantumDoubleKInteraction G width height).zeroSpace := by
+    rw [ManyBody.Interaction.mem_zeroSpace_iff]
+    have hker := quantumDoubleKSectorVector_mem_ker (width := width) (height := height) C₀
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, quantumDoubleKHamiltonian,
+      ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
+        (fun i => quantumDoubleKInteraction_posSemidef i)] at hker
+    exact hker
+  rw [hbot, Submodule.mem_bot] at hmem
+  exact quantumDoubleKSectorVector_ne_zero C₀ (congrArg WithLp.ofLp hmem)
+
 /-- The full-lattice quantum-double interaction is frustration free, with a
 nonzero zero-energy ground space. -/
 theorem isFrustrationFree_quantumDoubleKInteraction :
-    (quantumDoubleKInteraction G width height).IsFrustrationFree := by
-  apply ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
-    (Φ := quantumDoubleKInteraction G width height)
-  · exact quantumDoubleKInteraction_posSemidef
-  · intro hbot
-    let C₀ : CommutingPairConjugacyClass G := ⟨pairConjugacyClass G (1, 1), Commute.one_left 1⟩
-    let ψ := WithLp.toLp 2 (quantumDoubleKSectorVector (width := width) (height := height) C₀)
-    have hmem : ψ ∈ (quantumDoubleKInteraction G width height).zeroSpace := by
-      rw [ManyBody.Interaction.mem_zeroSpace_iff]
-      have hker := quantumDoubleKSectorVector_mem_ker (width := width) (height := height) C₀
-      rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, quantumDoubleKHamiltonian,
-        ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
-          (fun i => quantumDoubleKInteraction_posSemidef i)] at hker
-      exact hker
-    rw [hbot, Submodule.mem_bot] at hmem
-    exact quantumDoubleKSectorVector_ne_zero C₀ (congrArg WithLp.ofLp hmem)
+    (quantumDoubleKInteraction G width height).IsFrustrationFree :=
+  ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot
+    (Φ := quantumDoubleKInteraction G width height) quantumDoubleKInteraction_posSemidef
+    zeroSpace_quantumDoubleKInteraction_ne_bot
 
 /-- For a finite abelian group `G`, the torus quantum-double ground-space
 degeneracy is `|G|²`. -/

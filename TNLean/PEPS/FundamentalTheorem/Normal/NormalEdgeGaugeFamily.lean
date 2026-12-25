@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
 public import TNLean.PEPS.Tensor.Region.CrossingEdge

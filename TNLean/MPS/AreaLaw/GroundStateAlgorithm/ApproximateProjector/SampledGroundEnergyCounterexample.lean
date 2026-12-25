@@ -245,7 +245,8 @@ private theorem sum_bond_range (b : ℕ → ℝ) : ∀ r : ℕ, 1 ≤ r →
 private theorem counterexampleInteraction_hamiltonian_eq_diagonal (r : ℕ) (hr : 1 ≤ r) :
     (counterexampleInteraction r).hamiltonian =
       Matrix.diagonal fun σ ↦ (counterexampleTotalEnergy r σ : ℂ) := by
-  ext σ τ; simp only [ManyBody.Interaction.hamiltonian, counterexampleInteraction, Matrix.sum_apply]
+  ext σ τ; simp only [ManyBody.LocalInteraction.hamiltonian, counterexampleInteraction,
+    Matrix.sum_apply]
   by_cases h : σ = τ
   · subst h; simp only [Matrix.diagonal_apply_eq, ← Complex.ofReal_sum]; congr 1
     let b : ℕ → ℝ := fun k ↦ if hk : k < 2 * r + 1 then ((σ ⟨k, hk⟩).val : ℝ) else 0

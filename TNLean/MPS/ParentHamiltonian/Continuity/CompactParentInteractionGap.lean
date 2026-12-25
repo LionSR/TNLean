@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.Algebra.InstanceShortcuts
@@ -42,35 +43,6 @@ open MPTensor
 open scoped Topology ComplexOrder MatrixOrder
 
 namespace MPSTensor
-
-/-- A compact continuous family of positive parent interactions, given by their matrices, bounds
-the canonical parent projections below by one positive constant. Source:
-arXiv:1010.3732, Appendix A; arXiv:2011.12127, lines 2170--2172. -/
-theorem exists_uniform_pos_toMatrix'_parentInteraction_le_of_compact
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D R : ℕ}
-    (A : X → MPTensor α (Fin D))
-    (hProj : Continuous fun x => ((groundSpace (A x) R).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap).starProjection)
-    (H : X → Matrix (Fin R → α) (Fin R → α) ℂ)
-    (hH : Continuous H) (hParent : ∀ x, IsParentInteraction (A x) R (Matrix.toEuclideanLin (H x)))
-    {S : Set X} (hS : IsCompact S) :
-    ∃ κ : ℝ, 0 < κ ∧ ∀ x ∈ S,
-      (κ : ℂ) • LinearMap.toMatrix' (parentInteraction (A x) R) ≤ H x := by
-  let e := (Matrix.toEuclideanCLM : Matrix (Fin R → α) (Fin R → α) ℂ ≃⋆ₐ[ℂ] _)
-  have hH' : Continuous fun x ↦ e (H x) :=
-    e.toAlgEquiv.toLinearMap.continuous_of_finiteDimensional.comp hH
-  have hParent' : ∀ x, IsParentInteraction (A x) R (e (H x)).toLinearMap := hParent
-  have hK : Continuous fun x ↦ (LinearMap.ker (e (H x)).toLinearMap).starProjection := by
-    simpa only [(hParent' _).ker_eq] using hProj
-  obtain ⟨κ, hκ, hGap⟩ :=
-    ContinuousLinearMap.exists_uniform_norm_gap_of_compact (fun x ↦ e (H x)) hH' hK hS
-  refine ⟨κ, hκ, fun x hx ↦ ?_⟩
-  rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_smul,
-    toEuclideanLin_toMatrix'_parentInteraction]
-  have h := (hParent' x).isPositive.smul_orthogonal_ker_projection_le_of_norm_gap
-    (hGap x hx)
-  rw [(hParent' x).ker_eq] at h
-  exact h
 
 /-- A gap of the canonical parent Hamiltonians uniform on a compact parameter set transfers to
 a continuous family of positive parent interactions with the same local kernels: every eigenvalue

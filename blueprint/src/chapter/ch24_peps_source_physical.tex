@@ -456,8 +456,12 @@ traces are used.
 
 \begin{proof}\leanok
     By Lemma~\ref{thm:peps_actual_physical_integrability}, the finite sum of
-    nonnegative random variables $\sum_{\varnothing\ne S\subseteq\mathcal E}\|\operatorname{tr}_{\rm disc}F_S(\Delta(\omega))\|_1$
-    is integrable and hence $\le$ its expectation at some $\omega$;
+    nonnegative random variables
+    \begin{align*}
+        \sum_{\varnothing\ne S\subseteq\mathcal E}
+        \|\operatorname{tr}_{\rm disc}F_S(\Delta(\omega))\|_1
+    \end{align*}
+    is integrable, so at some $\omega$ it is at most its expectation;
     Lemma~\ref{thm:peps_sampled_physical_error} then gives (\ref{eq:peps_sampled_error_integral_bound}).
 \end{proof}
 

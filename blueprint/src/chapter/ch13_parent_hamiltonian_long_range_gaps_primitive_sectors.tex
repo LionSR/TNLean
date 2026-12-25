@@ -1435,7 +1435,9 @@
     \leanok
     Let $T=\bigoplus_j\mu_jA_j$ with every $\mu_j\neq0$. For every block
     $\alpha$ and every length $L$, the boundary space $G_L(A_\alpha)$ is
-    contained in $G_L(T)$ \cite[Lemma~commutation~(ii)]{Nachtergaele1996Spectral}.
+    contained in $G_L(T)$. In \cite[Section~4]{Nachtergaele1996Spectral} the
+    space of a convex combination is defined as the sum of the spaces of its
+    pure components.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:block_sum_local_ground_space}
@@ -1520,10 +1522,12 @@
     and, for every sector, position, and centered observable $X$ on $k>0$
     sites,
     \begin{align}
-        \gamma\omega_\alpha(X^*X)
-        \leq\omega_\alpha(X^*[H_{\mathrm{patch}},X]).
+        \gamma\operatorname{Re}\omega_\alpha(X^*X)
+        \leq\operatorname{Re}\omega_\alpha(X^*[H_{\mathrm{patch}},X]),
         \notag
     \end{align}
+    where $H_{\mathrm{patch}}$ is the open Hamiltonian on the support of $X$
+    enlarged by $R-1$ sites on each side.
     The same inequality holds for the finite-interval insertion expectations.
     No local parent-kernel equality or lower bound on $R$ in terms of an
     injectivity length is assumed. This is the primitive-sector specialization

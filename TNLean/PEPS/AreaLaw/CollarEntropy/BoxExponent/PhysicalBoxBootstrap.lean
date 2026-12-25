@@ -456,20 +456,9 @@ theorem boxEntropy_power_le_of_succ_clearance
     have hbound : ∀ i : ι, ManyBody.regionEntropy Ω (Xs i) ≤ C * (Q.size : ℝ) ^ p := fun i ↦
       (regionEntropy_le_boxEntropy hq h hh hhJ hΩ hgap hspan (hsafe_child i)
         (IntRect.size_le_of_subset (hsub i))).trans (hbox Q.size Q.one_le_size)
-    have hunion : Finset.univ.biUnion Xs = rectRegion A Q := by
-      ext x
-      simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Xs, mem_rectRegion]
-      constructor
-      · rintro ⟨i, hxA, hx⟩; exact ⟨hxA, hsub i hx⟩
-      · rintro ⟨hxA, hx⟩
-        obtain ⟨a, ha, b, hb, hab⟩ := IntRect.exists_mem_child hr hx
-        exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), hxA, hab⟩
-    have hdisj : Pairwise fun i j ↦ Disjoint (Xs i) (Xs j) := by
-      intro i j hij
-      refine Finset.disjoint_left.mpr fun x hxi hxj ↦ hij ?_
-      rw [mem_rectRegion] at hxi hxj
-      obtain ⟨h1, h2⟩ := IntRect.eq_of_mem_child hr i.1.isLt i.2.isLt j.1.isLt j.2.isLt hxi.2 hxj.2
-      exact Prod.ext (Fin.ext h1) (Fin.ext h2)
+    obtain ⟨hunion, hdisj⟩ : Finset.univ.biUnion Xs = rectRegion A Q ∧
+        Pairwise fun i j ↦ Disjoint (Xs i) (Xs j) :=
+      biUnion_rectRegion_child A Q hr
     have hsumEntropy : ManyBody.regionEntropy Ω (rectRegion A Q) ≤
         ∑ i : ι, ManyBody.regionEntropy Ω (Xs i) := by
       have hu := Entropy.OrderedSetFunction.union_biUnion_le_sum

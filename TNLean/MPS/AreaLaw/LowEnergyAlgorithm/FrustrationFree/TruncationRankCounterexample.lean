@@ -354,7 +354,7 @@ private theorem hamiltonian_sub_groundProj_posSemidef :
     posSemidef_of_isStarProjection (isStarProjection_ffRankCounterexample_term i)
   rw [show ffRankCounterexample.hamiltonian - P₀ =
       (h 0 + (1 - evenParityProj) + h 6 - P₀) + (h 2 + h 4 - (1 - evenParityProj)) +
-      h 1 + h 3 + h 5 from by rw [ManyBody.Interaction.hamiltonian, Fin.sum_univ_seven]; abel]
+      h 1 + h 3 + h 5 from by rw [ManyBody.LocalInteraction.hamiltonian, Fin.sum_univ_seven]; abel]
   exact (((cover_sub_groundProj_posSemidef.add h24).add (hpsd 1)).add (hpsd 3)).add (hpsd 5)
 
 /-- Operator lower bound `H'_J ≥ I - |0⁸⟩⟨0⁸|` from `h_0 + (I - Q_e) + h_6 ≥ P₀` and
@@ -412,9 +412,9 @@ private theorem hamiltonian_groundState_and_gap :
         Submodule.span ℂ {ffRankCounterexampleGroundState} ∧
       ∀ Δ : ℝ, ManyBody.IsGapped ffRankCounterexample.hamiltonian 0 Δ ↔ Δ ≤ 1 := by
   refine unique_groundState_and_exact_gap_one ?_ hamiltonian_sub_groundProj_posSemidef ?_
-  · rw [ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+  · rw [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec]
     exact Finset.sum_eq_zero fun i _ ↦ ffRankCounterexample_term_mulVec_zeroConfig i
-  · rw [ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec, Fin.sum_univ_seven]
+  · rw [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mulVec, Fin.sum_univ_seven]
     simp [ffRankCounterexample_term_mulVec_firstSiteFlipped]
 
 /-- Unique ground state `|0⁸⟩` and exact spectral gap `1` for `H'_J`. -/

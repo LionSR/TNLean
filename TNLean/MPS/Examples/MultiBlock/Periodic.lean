@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 public import QICLean.Kraus.Injectivity
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The periodic tensor: irreducible but not normal

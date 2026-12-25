@@ -163,23 +163,5 @@ $0<a\leq1/2$ for $K\geq8$).
     $a=4/K$.
 \end{proof}
 
-\begin{lemma}[Rough lower rate for the physical label sequence]
-    \label{thm:actual_scan_supplied_prevector_rough_lower}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_suppliedPrevector_rough_lower}
-    \leanok
-    Under the hypotheses of Lemma~\ref{thm:actual_scan_rough_lower_weight} with $K\geq8$ and $a=4/K$, so that $0<a\leq1/2$ and $W=4$, for
-    a label sequence $\ell_k$ with $\log\dim\ell_k-kS'=o(k)$ whose physical
-    prevector satisfies $0<\|\mathrm{pre}_k\|\leq1$ for all $k>0$ (with $c,C_f$
-    fixed before the scanner and physical vector), every fill and charge before
-    the full horizon satisfies (\ref{eq:actual_rough_weight_rate}) with
-    $R_k\to0$, $\|v_k\|=1$, and $\delta_k\geq0$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:actual_supplied_rough_lower_weight,def:actual_rough_lower_remainder}
-    Specialize Lemma~\ref{thm:actual_supplied_rough_lower_weight} to
-    $a=4/K\in(0,1/2]$ and $W=4$.
-\end{proof}
-
 In the physical application, $E$ and $\psi$ are chosen with $\widetilde\Omega$
 and $S'=S(\operatorname{Tr}_{\rm left}|\psi\rangle\langle\psi|)$.

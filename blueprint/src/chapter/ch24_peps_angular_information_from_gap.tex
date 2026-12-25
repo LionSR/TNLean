@@ -12,8 +12,11 @@ The multi-scale argument uses the Hamiltonian only through the cell bound and th
     \uses{def:peps_closed_collar_constants,def:peps_cell_information_constants,def:peps_angular_information_constants,def:peps_angular_single_scale_constants,def:peps_angular_cell_reset_constants,def:peps_reset_width,def:peps_collar_amplification_constants}
     For $q,R\in\mathbb N$ and $J,\Delta\in\mathbb R$, let $(C,N)=(C(q,R,J,\Delta),N(q,R,J,\Delta))$ from Definition~\ref{def:peps_closed_collar_constants} and $(C_a,N_a)=(C_a(q,R,J,\Delta,C),N_a(q,R,J,\Delta,C))$ from Definition~\ref{def:peps_collar_amplification_constants}. Let $C_{\rm cell}(q,R,J,\Delta,c)$ and $K_{\rm cell}(q,R,J,\Delta,c)$ be the cell constants of Definition~\ref{def:peps_cell_information_constants} at $(24,N,C_a,N_a)$. With $a'=a'(a)$, $d=d(a)$, $c=c_{\rm ang}(a,a',d)$ and $C_p=C_p(J,\Delta,p)$, set
     \begin{align}
-        L_{\rm ang}(q,J,\Delta,a,A_0,m_0,p) & =\max\bigl\{L_{\rm cell}\bigl(a',d,C_p,
+        L_{\rm ang}(q,J,\Delta,a,A_0,m_0,p)
+         & =\max\bigl\{L_{\rm cell}\bigl(a',d,C_p,
         C_{\rm cell}(q,1,J,\Delta,c),N_{\rm cell}(a,A_0,m_0),
+        \notag                                                  \\
+         & \qquad
         K_{\rm cell}(q,1,J,\Delta,c)\bigr),L_0(q,J,\Delta,p)\bigr\}.
         \notag
     \end{align}
@@ -166,6 +169,8 @@ The following extends \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} from $R=1
         D_R(J,\Delta,a,p)           & =D_{\rm cell}(C_{p,R},a',d), \notag         \\
         L_R(q,J,\Delta,a,A_0,m_0,p) & =\max\bigl\{L_{\rm cell}\bigl(a',d,C_{p,R},
         C_{\rm cell}(q,R,J,\Delta,c),N_{\rm cell}(a,A_0,m_0),
+        \notag                                                                      \\
+                                    & \qquad
         K_{\rm cell}(q,R,J,\Delta,c)\bigr),L_{0,R}(q,J,\Delta,p)\bigr\}.
         \label{eq:peps_angular_constants_range}
     \end{align}

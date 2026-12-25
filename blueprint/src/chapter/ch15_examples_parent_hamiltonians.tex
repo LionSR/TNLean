@@ -20,15 +20,49 @@ Then $\ker h_L = \mathcal G_L(A)$, the range-$L$ parent Hamiltonian is
 $H_N^{(L)} = \sum_i (h_L)_i$, and $\GS(H)=\ker(H-E_0(H)\Id)$ denotes the ground
 eigenspace.
 
+\begin{lemma}[Hamiltonians equal to a shifted multiple of a parent Hamiltonian]
+    \label{lem:shifted_parent_hamiltonian}
+    \lean{MPSTensor.parentInteraction_eq_of_isHermitian_involution,
+        MPSTensor.hamiltonian_translationInvariant_add_eq_smul_parentHamiltonian,
+        MPSTensor.groundSpace_neg_eq_of_add_eq_smul_parentHamiltonian}
+    \leanok
+    \uses{def:ground_space_parent,def:parent_interaction,def:parent_hamiltonian}
+    Let $h_L(A)$ be the range-$L$ parent interaction of a tensor $A$ and
+    $H_N^{(L)}(A)$ its parent Hamiltonian on a ring of $N\ge1$ sites.
+    \begin{enumerate}
+        \item If $K$ is a Hermitian involution on $L$ sites with
+              $\mathcal G_L(A)=\{v:Kv=v\}$, then
+              $h_L(A)=\tfrac12(\Id-K)$.
+        \item If $L\le N$ and an $L$-site operator $h$ satisfies
+              $h+\Id=s\,h_L(A)$ with $s\in\C$, then the sum $H$ of the $N$
+              cyclic translates of $h$ satisfies
+              $H+N\Id=s\,H_N^{(L)}(A)$.
+        \item If $H+c\Id=s\,H_N^{(L)}(A)$ with $c,s\in\R$ and $s\ne0$, then
+              $\ker(H+c\Id)=\ker H_N^{(L)}(A)$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    For the first statement, $Q=\tfrac12(\Id-K)$ is Hermitian, satisfies
+    $Q^2=Q$, and has kernel $\{v:Kv=v\}=\mathcal G_L(A)$. It is therefore the
+    orthogonal projector onto $\mathcal G_L(A)^\perp$, which is $h_L(A)$.
+    For the second, sum the identity $h+\Id=s\,h_L(A)$ over the $N$ cyclic
+    windows; each window contributes one identity operator. The third holds
+    because a nonzero multiple of an operator has the same kernel.
+\end{proof}
+
 \begin{lemma}[GHZ two-site parent space]\label{thm:ghz_ground_space_two}
-    \lean{MPSTensor.ghz_groundSpace_two_eq_span}
+    \lean{MPSTensor.ghz_groundSpace_two_eq_span,
+        MPSTensor.mem_ghz_groundSpace_two_iff}
     \leanok
     \uses{def:ghz_tensor,def:ground_space_parent,def:two_site_ket}
     For the GHZ tensor $A$ of Definition~\ref{def:ghz_tensor},
     \begin{align}
         \mathcal G_2(A)
          & =
-        \spn_{\C}\{\ket{00},\ket{11}\}.
+        \spn_{\C}\{\ket{00},\ket{11}\}
+        =\{v:v(0,1)=v(1,0)=0\}.
         \notag
     \end{align}
 \end{lemma}
@@ -189,21 +223,16 @@ eigenspace.
 
 \begin{proof}
     \leanok
-    \uses{thm:ghz_ground_space_two}
+    \uses{thm:ghz_ground_space_two,lem:shifted_parent_hamiltonian}
     By (\ref{eq:ghz_ising_zz_apply}), $Z \otimes Z$ is diagonal in the
     computational basis with real entries $(-1)^{s_0 + s_1} \in \{\pm 1\}$, so
     $(Z \otimes Z)^2 = \Id$ and $(Z \otimes Z)^\dagger = Z \otimes Z$.
     Its diagonal entries equal $+1$ on $\ket{00}, \ket{11}$ and $-1$ on
     $\ket{01}, \ket{10}$, so its $+1$ eigenspace is
     $\spn_{\C}\{\ket{00}, \ket{11}\} = \mathcal G_2(A_{\mathrm{GHZ}})$ by
-    Lemma~\ref{thm:ghz_ground_space_two}. Set
-    $Q = \tfrac{1}{2}(\Id - Z \otimes Z)$. Because $Z \otimes Z$ is a
-    self-adjoint involution, $Q$ is self-adjoint, satisfies
-    $Q^2 = \tfrac{1}{4}(\Id - 2 Z \otimes Z + \Id) = Q$, and has
-    $\ker Q = \{v : (Z \otimes Z)v = v\} = \mathcal G_2(A_{\mathrm{GHZ}})$.
-    Thus $Q$ maps into $\mathcal G_2(A_{\mathrm{GHZ}})^\perp$ and satisfies
-    $v - Qv \in \mathcal G_2(A_{\mathrm{GHZ}})$ for every $v$, identifying $Q$
-    with the orthogonal projector $h_2(A_{\mathrm{GHZ}})$. Substituting
+    Lemma~\ref{thm:ghz_ground_space_two}. Hence
+    $h_2(A_{\mathrm{GHZ}}) = \tfrac{1}{2}(\Id - Z \otimes Z)$ by
+    Lemma~\ref{lem:shifted_parent_hamiltonian}. Substituting
     $h_{\mathrm{Ising}} = -(Z \otimes Z)$ and evaluating on the four two-qubit
     basis vectors gives (\ref{eq:ghz_parent_interaction_ising}).
 \end{proof}
@@ -251,7 +280,7 @@ eigenspace.
 
 \begin{proof}
     \leanok
-    \uses{lem:ghz_ising_parent_interaction,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:ghz_chain_ground_space_two,thm:aklt_polynomial_ground_state}
+    \uses{lem:shifted_parent_hamiltonian,lem:ghz_ising_parent_interaction,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:ghz_chain_ground_space_two,thm:aklt_polynomial_ground_state}
     Placing the Hermitian diagonal two-site interaction $h_{\mathrm{Ising}}$ on
     each cyclic bond $(i, i + 1)$ yields a Hermitian diagonal operator with
     diagonal entries $E(\sigma)$. Summing the local identity
@@ -508,6 +537,32 @@ eigenspace.
     defining condition for $\psi\in\mathcal G_{N,3}(A_{\mathrm{src}})$.
 \end{proof}
 
+\begin{lemma}[The source cluster matrices are normal]
+    \label{thm:cluster_source_normal}
+    \lean{MPSTensor.clusterSource_isNBlkInjective_two}
+    \leanok
+    \uses{def:cluster_tensor,def:injective}
+    The four products $A_{\mathrm{src}}^sA_{\mathrm{src}}^t$ span $\MN{2}$.
+    Thus $A_{\mathrm{src}}$ is injective after blocking two sites.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The products are
+    \begin{align}
+        A_{\mathrm{src}}^0A_{\mathrm{src}}^0
+         & =\begin{pmatrix}0&0\\1&1\end{pmatrix}, &
+        A_{\mathrm{src}}^0A_{\mathrm{src}}^1
+         & =\begin{pmatrix}0&0\\1&-1\end{pmatrix},\notag \\
+        A_{\mathrm{src}}^1A_{\mathrm{src}}^0
+         & =\begin{pmatrix}-1&-1\\0&0\end{pmatrix}, &
+        A_{\mathrm{src}}^1A_{\mathrm{src}}^1
+         & =\begin{pmatrix}1&-1\\0&0\end{pmatrix}.\notag
+    \end{align}
+    The first two span the matrices supported on the second row, and the last
+    two span those supported on the first row.
+\end{proof}
+
 \begin{lemma}[Source cluster ground state]\label{thm:cluster_source_periodic_ground_state}
     \lean{MPSTensor.clusterSource_mpv_eq_globalZ, MPSTensor.clusterSource_mpv_ne_zero, MPSTensor.clusterSource_iInf_eigenspace_eq_mpvSubmodule, MPSTensor.clusterSource_hamiltonian_eigenspace_eq_mpvSubmodule, MPSTensor.clusterSource_energy_lower_bound}
     \leanok
@@ -535,10 +590,13 @@ eigenspace.
 
 \begin{proof}
     \leanok
-    \uses{thm:cluster_stabilizer_unique_gs,thm:cluster_normal,thm:gauge_invariance,lem:mpv_smul}
-    Applying $\sigma^z$ at every site changes every stabilizer eigenvalue from
-    $+1$ to $-1$. To relate $\ket{V^{(N)}(A_{\mathrm{cl}})}$ to
-    $\ket{V^{(N)}(A_{\mathrm{src}})}$, let
+    \uses{thm:cluster_source_normal,thm:mpv_ne_zero_blk_injective,thm:gauge_invariance,lem:mpv_smul,thm:cluster_source_stabilizer_chain_ground_space,thm:chain_ground_space_eq_mpv_normal,lem:cluster_stabilizer_parent_interaction,lem:cluster_hamiltonian_ground_space_and_gap}
+    The two tensors differ by a gauge, the factor $\sqrt2$, and the sign
+    $(-1)^t$, which is the action of $\sigma^z$. So $U$ relates the two vectors.
+    Up to a shift and a factor $2$, $H$ is the parent Hamiltonian of
+    $A_{\mathrm{src}}$, which gives the ground space.
+
+    To relate the vectors, let
     \begin{align}
         G=\begin{pmatrix}1&-1\\1&1\end{pmatrix},\qquad
         G^{-1}=\frac12\begin{pmatrix}1&1\\-1&1\end{pmatrix}.\notag
@@ -556,48 +614,36 @@ eigenspace.
         G\bigl(A_{\mathrm{cl}}^{s_0}\cdots A_{\mathrm{cl}}^{s_{N-1}}\bigr)G^{-1}.
         \label{eq:cluster_source_product}
     \end{align}
-    Taking the trace in (\ref{eq:cluster_source_product}) and using
-    $\operatorname{tr}(GBG^{-1})=\operatorname{tr}(B)$ gives
+    Taking the trace in (\ref{eq:cluster_source_product}), where $G$ and $G^{-1}$
+    cancel by cyclicity, gives
     \begin{align}
         V^{(N)}(A_{\mathrm{src}})_s
-         & =\operatorname{tr}\bigl(A_{\mathrm{src}}^{s_0}\cdots A_{\mathrm{src}}^{s_{N-1}}\bigr)\notag \\
-         & =(\sqrt2)^N(-1)^{\sum_j s_j}
-        \operatorname{tr}\bigl(A_{\mathrm{cl}}^{s_0}\cdots A_{\mathrm{cl}}^{s_{N-1}}\bigr)\notag       \\
          & =(\sqrt2)^N(-1)^{\sum_j s_j}V^{(N)}(A_{\mathrm{cl}})_s.\notag
     \end{align}
     The parity factor is precisely the action of $U$ on the coefficient at
-    $s$. This proves (\ref{eq:cluster_source_vector}); nonvanishing follows
-    from the nonzero cluster vector, since $(\sqrt2)^N\ne0$ and $U^2=\Id$.
+    $s$. This proves (\ref{eq:cluster_source_vector}). The vector is
+    nonzero because $A_{\mathrm{src}}$ is injective after blocking two sites
+    (Lemmas~\ref{thm:cluster_source_normal}
+    and~\ref{thm:mpv_ne_zero_blk_injective}).
 
-    Conjugating by $\sigma^z$ fixes $\sigma^z$ and sends $\sigma^x$ to
-    $-\sigma^x$. The three sites in each $K_i$ are distinct, so $UK_iU=-K_i$.
-    If $K_iv=v$ for every $i$, then $K_i(Uv)=-Uv$ for every $i$.
-    Conversely, if $K_iw=-w$ for every $i$, then $K_i(Uw)=Uw$; applying $U$
-    again returns $w$. Thus $U$ maps the common $+1$ eigenspace bijectively
-    onto the common $-1$ eigenspace. By
-    Lemma~\ref{thm:cluster_stabilizer_unique_gs} and
-    (\ref{eq:cluster_source_vector}),
+    By Lemma~\ref{thm:cluster_source_stabilizer_chain_ground_space} and
+    Lemma~\ref{thm:chain_ground_space_eq_mpv_normal} with $L=3\le N$,
     \begin{align}
-        \bigcap_i\{v:K_iv=-v\} & =\C\ket{V^{(N)}(A_{\mathrm{src}})}.\notag
+        \bigcap_i\{v:K_iv=-v\}
+         & =\mathcal G_{N,3}(A_{\mathrm{src}})
+        =\C\ket{V^{(N)}(A_{\mathrm{src}})}.\notag
     \end{align}
-    This space is one-dimensional.
+    The three-site parent interaction of $A_{\mathrm{src}}$ is
+    $\tfrac12(\Id+K)$ (Lemma~\ref{lem:cluster_stabilizer_parent_interaction}),
+    so $H+N\Id$ is twice the parent Hamiltonian by
+    (\ref{eq:cluster_source_hamiltonian_parent_sum}), whose kernel is
+    $\mathcal G_{N,3}(A_{\mathrm{src}})$. Hence
+    $\ker(H+N\Id)=\C\ket{V^{(N)}(A_{\mathrm{src}})}$.
 
-    % The formal argument below uses norm preservation and the real quadratic
-    % form; it does not invoke a separately formalized Hermiticity theorem.
-    Each $K_i$ changes coefficient signs and permutes the computational basis,
-    so it preserves the norm. Expanding the squares gives
-    \begin{align}
-        \frac12\sum_i\|(\Id+K_i)v\|^2
-         & =N\|v\|^2+\operatorname{Re}\langle v,Hv\rangle\ge0.
-        \label{eq:cluster_source_energy}
-    \end{align}
-    Equality holds exactly when every $(\Id+K_i)v$ vanishes, that is, when
-    $v\in\C\ket{V^{(N)}(A_{\mathrm{src}})}$. Conversely, summing the equations
-    $K_i\ket{V^{(N)}(A_{\mathrm{src}})}=-\ket{V^{(N)}(A_{\mathrm{src}})}$
-    gives $H\ket{V^{(N)}(A_{\mathrm{src}})}=-N\ket{V^{(N)}(A_{\mathrm{src}})}$.
-    Together with (\ref{eq:cluster_source_energy}), this identifies $-N$ as
-    the attained ground energy and its eigenspace as
-    $\C\ket{V^{(N)}(A_{\mathrm{src}})}$.
+    Finally, each $K_i$ changes coefficient signs and permutes the
+    computational basis, so it preserves the norm, and therefore
+    $\operatorname{Re}\langle v,K_iv\rangle\ge-\|v\|^2$ for every $v$. Summing
+    over $i$ gives the energy bound.
 \end{proof}
 
 \begin{definition}[Periodic cluster stabilizer Hamiltonian]
@@ -648,13 +694,14 @@ eigenspace.
 
 \begin{proof}
     \leanok
-    \uses{thm:cluster_ground_space_three_eigenspace,thm:cluster_source_ground_space_three_eigenspace}
+    \uses{thm:cluster_ground_space_three_eigenspace,thm:cluster_source_ground_space_three_eigenspace,lem:shifted_parent_hamiltonian}
     Evaluating the composition $\sigma^z_0 \sigma^x_1 \sigma^z_2$ on each of
     the eight three-qubit basis configurations reproduces the coordinate formula
     of Definition~\ref{def:cluster_stabilizer}. Flipping the middle qubit twice
     returns the configuration and squares the sign $(-1)^{s_0 + s_2}$ to $1$,
-    giving $K^2 = \Id$. Reindexing the $\ell^2$ pairing by the middle-qubit
-    flip involution shows that $K$ is symmetric, hence Hermitian. For
+    giving $K^2 = \Id$. The matrix of $K$ is real, and it is symmetric because
+    the middle-qubit flip is an involution that preserves the sign; hence $K$ is
+    Hermitian. For
     $\varepsilon \in \{+1, -1\}$ and $Q_\varepsilon = \tfrac{1}{2}(\Id - \varepsilon K)$,
     the involution and self-adjointness properties give
     $Q_\varepsilon^\dagger = Q_\varepsilon$, $Q_\varepsilon^2 = Q_\varepsilon$,
@@ -715,7 +762,12 @@ eigenspace.
 
 \begin{proof}
     \leanok
-    \uses{lem:cluster_stabilizer_parent_interaction,thm:cluster_normal,thm:parent_hamiltonian_unique_gs,thm:cluster_stabilizer_unique_gs,thm:mpv_ne_zero_blk_injective,thm:aklt_polynomial_ground_state}
+    \uses{lem:shifted_parent_hamiltonian,lem:cluster_stabilizer_parent_interaction,thm:cluster_normal,thm:parent_hamiltonian_unique_gs,thm:cluster_stabilizer_unique_gs,thm:mpv_ne_zero_blk_injective,thm:aklt_polynomial_ground_state}
+    Up to a shift and a factor $2$, the Hamiltonian is a sum of commuting
+    projections, so its spectrum lies in $-N+2\{0,\ldots,N\}$. The ground space is
+    known from the parent Hamiltonian, and a single $\sigma^z$ applied to the
+    cluster state violates exactly one stabilizer.
+
     Placing the Hermitian three-site operator $-K$ on each cyclic window
     $(i, i + 1, i + 2)$ gives the Hermitian operator $-K_i$, so
     $H_{\mathrm{cluster}, N} = -\sum_i K_i$. Summing
@@ -740,16 +792,11 @@ eigenspace.
     the parity sign of $K_i$. Hence $K_i K_j = K_j K_i$, and therefore
     $P_i = \tfrac{1}{2}(\Id - K_i)$ pairwise commute as well.
 
-    Let $\{P_i\}_{i \in S}$ be any finite family of pairwise commuting
-    idempotents. By induction on $|S|$, every eigenvalue $\lambda$ of
-    $\sum_{i \in S} P_i$ is an integer $k \in \{0, \ldots, |S|\}$: for
-    $S = \varnothing$ the only eigenvalue is $0$, and for
-    $S = \{a\} \cup S'$ with $a \notin S'$ and $T = \sum_{i \in S'} P_i$,
-    if $(P_a + T)v = \lambda v$ with $v \neq 0$, then either $P_a v \neq 0$
-    and $T(P_a v) = P_a(Tv) = P_a(\lambda v - P_a v) = (\lambda - 1) P_a v$,
-    so $\lambda - 1 \in \{0, \ldots, |S'|\}$, or $P_a v = 0$ and
-    $Tv = \lambda v$, so $\lambda \in \{0, \ldots, |S'|\}$. Applying this to
-    the commuting orthogonal projectors $P_i$ in
+    The eigenvalues of a sum of $n$ commuting idempotents are integers in
+    $\{0,\ldots,n\}$, by induction on $n$. Let $P$ be one of them, $T$ the sum of
+    the others, and $(P+T)v=\lambda v$ with $v\ne0$. If $Pv\ne0$, then $Pv$ is an
+    eigenvector of $T$ with eigenvalue $\lambda-1$; if $Pv=0$, then $Tv=\lambda v$.
+    Applying this to the projections $P_i$ in
     (\ref{eq:cluster_hamiltonian_parent_sum}) shows that every eigenvalue of
     $H_{\mathrm{cluster}, N}$ equals $-N + 2k$ for some $0 \le k \le N$. In
     particular, every eigenvalue different from $-N$ is at least $-N + 2$, so
@@ -891,11 +938,15 @@ eigenspace.
         \Gamma_3(X)
          & = c^3(X_{00}-X_{11})\ket{000}
         + c^2b\,X_{10}\bigl(\ket{001}-\ket{010}+\ket{100}\bigr)
+        \notag                           \\
+         & \quad
         - c^2b\,X_{01}\bigl(\ket{002}-\ket{020}+\ket{200}\bigr)
         \notag                           \\
          & \quad
         + cb^2X_{00}\bigl(\ket{102}-\ket{012}-\ket{120}\bigr)
         + cb^2X_{11}\bigl(\ket{021}-\ket{201}+\ket{210}\bigr)
+        \notag                           \\
+         & \quad
         - b^3X_{10}\ket{121}
         + b^3X_{01}\ket{212}.
         \label{eq:aklt_gamma_three}
@@ -932,10 +983,7 @@ eigenspace.
     As noted in \cite[line~2095]{Cirac2021Matrix}, the two-site parent
     Hamiltonian therefore has a unique ground state, the AKLT state being
     nonzero and spanning its ground space at energy $0$, even though the AKLT
-    tensor becomes injective only after blocking $L_0 = 2$ sites. On two
-    periodic sites the two-site chain ground space is
-    $\mathcal G_2(A_{\mathrm{AKLT}})$ itself, so the condition $N\ge3$ is
-    necessary.
+    tensor becomes injective only after blocking $L_0 = 2$ sites.
 \end{lemma}
 
 \begin{proof}
@@ -959,6 +1007,10 @@ eigenspace.
     $V^{(N)}(A_{\mathrm{AKLT}})\ne0$, so
     $\dim\mathcal G_{N,2}(A_{\mathrm{AKLT}}) = 1$.
 \end{proof}
+
+On two periodic sites the two-site chain ground space is
+$\mathcal G_2(A_{\mathrm{AKLT}})$ itself, so the condition $N\ge3$ in
+Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
 
 \begin{lemma}[Fourfold open-boundary degeneracy of the AKLT chain]
     \label{thm:aklt_open_ground_space}

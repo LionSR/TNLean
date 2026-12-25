@@ -126,12 +126,8 @@ theorem hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv
     LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N
       (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian) =
       Submodule.span ℂ
-        {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A)} := by
-  refine (ker_hamiltonian_parentRingInteraction_two_eq_range_periodicMpvLineMap A hA hN).trans ?_
-  simpa only [periodicMpvLineMap] using
-    ContinuousLinearMap.range_smulRight_apply
-      (by norm_num : (1 : ℂ →L[ℂ] ℂ) ≠ 0)
-      ((WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A))
+        {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A)} :=
+  ker_hamiltonian_parentRingInteraction_two_eq_span_mpv A hA hN
 
 /-- A continuous one-site injective tensor family certifies the exact MPS
 ground lines of any physical path with its canonical parent interactions.
@@ -175,6 +171,21 @@ noncomputable def exactMPSGroundPath_of_canonicalInjective
       · simpa using (Complex.le_def.mp h).1
     simpa only [Complex.ofReal_zero, zero_smul, sub_zero] using
       hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv (A γ) (hInj γ hγ) hN
+
+/-- For any one-site injective tensor `B`, the canonical two-site parent interaction has unique
+periodic ground line spanned by `mpv B` for all `N ≥ 2`.
+Source: SPC11, `arXiv:1010.3732`, §II.F.2; GLM23, `arXiv:2203.12563v3`, §5. -/
+theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
+    {B : MPSTensor d D} (hB : Kraus.IsInjective B) :
+    IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction B 2)) B :=
+  IsUniqueGroundLine.of_posSemidef (posSemidef_toMatrix'_parentInteraction B 2) B
+    (fun _ hN ↦ hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN)
+    (fun N hN ↦ by
+      have : NeZero N := ⟨by omega⟩
+      rw [hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN]
+      refine finrank_span_singleton fun hz ↦ ?_
+      obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hB (by omega : 0 < N)
+      exact hσ (congrFun (congrArg WithLp.ofLp hz) σ))
 
 end MPSTensor
 

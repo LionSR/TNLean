@@ -26,14 +26,15 @@ limit and its generic quadratic growth.
 
 \begin{lemma}[Mixed damping from perturbation span]
     \label{lem:uncle_mixed_damping_from_span}
-    \lean{MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_lt_one,
+    \lean{MPSTensor.mixedMapSpectralRadius_comm,
+        MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_lt_one,
         MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one}
     \leanok
     \uses{def:uncle_boundary_space}
     Suppose that the one-site perturbation letters span the full block
     algebra, the diagonal transfers are unital, and they have faithful
     stationary dual densities. Both mixed transfers have spectral radius
-    strictly below one.
+    strictly below one. The two spectral radii are equal, for any two tensors.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -55,8 +56,9 @@ limit and its generic quadratic growth.
     \begin{align}
         X=X\sum_ic_iB_i^*=\mu\Bigl(\sum_ic_iA_i^*\Bigr)X=0,
     \end{align}
-    contradicting $X\ne0$. Conjugate transpose treats the reverse
-    orientation.
+    contradicting $X\ne0$. Conjugate transposition maps the eigenvectors of
+    one mixed transfer to those of the other with conjugate eigenvalues, so
+    the two spectral radii are equal.
 \end{proof}
 
 \begin{lemma}[Geometric convergence of a normalized injective block]

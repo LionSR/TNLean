@@ -215,9 +215,9 @@ theorem amplificationConstant_nonneg (q R : ℕ) (J Δ : ℝ) {C₀ : ℝ} (hC�
   le_max_of_le_right (by have := Real.log_natCast_nonneg q; positivity)
 
 /-- The filter-locality tail of the positive constraints at the amplification power, with
-constants `C₃, c₃`, in the form of `latticePositiveConstraints_of_locality`: the hypothesis
-of `amplificationBound_of_locality`. Source: `09-amplification.tex`, lines 42–72. -/
-private def AmplificationTail (R : ℕ) (J Δ C₃ c₃ : ℝ) : Prop :=
+constants `C₃, c₃`, in the form of `latticePositiveConstraints_of_locality`. Source:
+`09-amplification.tex`, lines 42–72. -/
+def AmplificationTail (R : ℕ) (J Δ C₃ c₃ : ℝ) : Prop :=
   ∀ {n : Type} [Fintype n] [DecidableEq n]
   {H : Matrix n n ℂ} {Ω : EuclideanSpace ℂ n} {h : Matrix n n ℂ},
   H.IsHermitian → ‖Ω‖ = 1 → h.IsHermitian → ‖h‖ ≤ J →
@@ -665,25 +665,7 @@ M`. At the named constants `C₃ = latticePositiveConstraintConst R J Δ p` and
 `amplificationBoundAt_explicit`. -/
 theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (hΔ : 0 < Δ)
     (hC₀ : 0 < C₀) (hC₃ : 0 ≤ C₃) (hc₃ : 0 < c₃)
-    (htail : ∀ {n : Type} [Fintype n] [DecidableEq n]
-      {H : Matrix n n ℂ} {Ω : EuclideanSpace ℂ n} {h : Matrix n n ℂ},
-      H.IsHermitian → ‖Ω‖ = 1 → h.IsHermitian → ‖h‖ ≤ J →
-      ∀ (L : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ), (∀ X, ‖L X‖ ≤ ‖X‖) → L 1 = 1 →
-      (∀ X, X.IsHermitian → (L X).IsHermitian) →
-      L (CFC.abs (L (centeredFilter Exponents.amplificationPower (Δ / 2) H Ω h))) =
-        CFC.abs (L (centeredFilter Exponents.amplificationPower (Δ / 2) H Ω h)) →
-      ∀ {l : ℝ}, 0 ≤ l →
-      (∀ t : ℝ, ‖Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t) -
-          L (Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t))‖ ≤
-        ‖h‖ * min 2 (localizationPrefactor R 2 2 * Real.exp (localizationVelocity R
-          (1 + 2 * R * (R + 1)) (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J) * |t| -
-            1 / 2 * l))) →
-      ‖positiveConstraint (positiveNormalization Exponents.amplificationPower (Δ / 2) J)
-          (centeredFilter Exponents.amplificationPower (Δ / 2) H Ω h) -
-          L (positiveConstraint (positiveNormalization Exponents.amplificationPower (Δ / 2) J)
-            (centeredFilter Exponents.amplificationPower (Δ / 2) H Ω h))‖ ≤
-        C₃ * Real.exp (-(c₃ * l ^ kernelExponent Exponents.amplificationPower)))
-    (M : ℕ) :
+    (htail : AmplificationTail R J Δ C₃ c₃) (M : ℕ) :
     AmplificationBoundAt q R J Δ C₀ M (amplificationConstant q R J Δ C₀ C₃ c₃ M)
       (max (amplificationThreshold q R J Δ C₀ C₃ c₃ M)
         (Exponents.collarRadiusThreshold (amplificationConstant q R J Δ C₀ C₃ c₃ M) 1)) := by

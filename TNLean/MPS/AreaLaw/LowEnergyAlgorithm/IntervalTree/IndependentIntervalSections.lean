@@ -18,14 +18,6 @@ spaces and that fresh coordinate. These statements concern the existing
 balanced interval recursion. Joint parent measurability is an explicit
 analytic hypothesis. Supporting ALVV, arXiv:1602.08828v2,
 Figure `fig:algo1`, lines 1777–1817.
-
-## Sections of the actual sampled interval recursion
-
-Replacing a long parent's sampling coordinate leaves both shorter child
-spaces unchanged. The resulting parent is the actual canonical sampled
-merge of those fixed children. This identifies the local sections used
-in the ALVV probability estimate, arXiv:1602.08828v2,
-Figure `fig:algo1` and lines 1777–1817.
 -/
 
 @[expose] public section
@@ -39,21 +31,18 @@ open scoped Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
 
+/-- Viability of a space on `[a, b)` for the global target `T a b` of that interval, with the
+whole exterior retained. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg2`,
+lines 1869–1878. -/
+abbrev intervalViability {L q : ℕ} (T : ℕ → ℕ → Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+    (delta : ℝ) (a b : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (interval L a b → Fin q))) : Prop :=
+  Submodule.IsViable delta S
+    ((T a b).map (Entropy.regionTensorCoordinates q (interval L a b)).toLinearEquiv.toLinearMap)
+
 variable
   {L q width : ℕ} {Ω : Fin (L + 1) × Fin (L + 1) → Type*}
   [∀ J, MeasurableSpace (Ω J)]
-  (parent : ∀ J : LongIntervalIndex L width,
-    Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)) →
-    Ω (LongIntervalIndex.coordinate J) →
-    Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)))
-  (hparent : ∀ (J : LongIntervalIndex L width)
-    (W : (∀ I, Ω I) →
-    Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))),
-    Measurable (fun U ↦ (Matrix.toEuclideanCLM
-    (n := interval L J.val.1 J.val.2 → Fin q) (𝕜 := ℂ)).symm (W U).starProjection) →
-    Measurable (fun x : (∀ I, Ω I) × Ω (LongIntervalIndex.coordinate J) ↦
-    (Matrix.toEuclideanCLM (n := interval L J.val.1 J.val.2 → Fin q) (𝕜 := ℂ)).symm
-      (parent J (W x.1) x.2).starProjection))
+  (parent : IntervalParent L q width Ω) (hparent : HasMeasurableParent parent)
   (hwidth : 1 ≤ width)
 
 include hparent
@@ -120,97 +109,43 @@ theorem measurableSet_isViable_independentIntervalTree
     (measurable_projectionMatrix_and_dependsOn_independentIntervalTree
       parent hparent hwidth p r hpr hrL).1 delta _
 
-/-- The guarded failure event of the actual parent and its children is
-Borel for the same global target. Supporting ALVV, arXiv:1602.08828v2,
-Figure `fig:algo1`, lines 1777–1817. -/
+/-- Viability of the root and of its listed internal intervals, each for its own global
+target, is a Borel event. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg2`,
+lines 1869–1878. -/
+theorem measurableSet_isViable_independentIntervalTree_mergeList
+    (T : ℕ → ℕ → Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+    (delta : ℝ) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
+    MeasurableSet {U : ∀ I, Ω I |
+      intervalViability T delta p r
+        (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth p r) ∧
+      ∀ J ∈ balancedIntervalMergeList width hwidth p r, intervalViability T delta J.1 J.2
+        (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)} := by
+  have hnodes (J : {J : ℕ × ℕ // J ∈ balancedIntervalMergeList width hwidth p r}) :=
+    let ⟨_, h12, h2r, _⟩ :=
+      bounds_of_mem_balancedIntervalMergeList width hwidth p r hpr J.property
+    measurableSet_isViable_independentIntervalTree parent hparent hwidth
+      (T J.val.1 J.val.2) delta J.val.1 J.val.2 h12 (h2r.trans hrL)
+  convert (measurableSet_isViable_independentIntervalTree parent hparent hwidth
+    (T p r) delta p r hpr hrL).inter (MeasurableSet.iInter hnodes) using 1
+  ext U
+  simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter, Subtype.forall]
+
+/-- The guarded failure event of a parent and its two children, measured against one global
+target per interval, is Borel. Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1`,
+lines 1777–1817. -/
 theorem measurableSet_guardedIntervalFailure_independentIntervalTree
-    (G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+    (T : ℕ → ℕ → Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
     (delta : ℝ) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
-    let P := fun (a b : ℕ) (S : Submodule ℂ
-      (EuclideanSpace ℂ (interval L a b → Fin q))) ↦
-      Submodule.IsViable delta S
-        (G.map (Entropy.regionTensorCoordinates q (interval L a b)).toLinearEquiv.toLinearMap)
-    MeasurableSet (guardedIntervalFailure
-      (independentIntervalOperation parent) width hwidth P (p, r)) := by
-  intro P
+    MeasurableSet (guardedIntervalFailure (independentIntervalOperation parent) width hwidth
+      (intervalViability T delta) (p, r)) := by
+  have hleft := measurableSet_isViable_independentIntervalTree parent hparent hwidth
+    (T p (p + (r - p) / 2)) delta p (p + (r - p) / 2) (by omega) (by omega)
+  have hright := measurableSet_isViable_independentIntervalTree parent hparent hwidth
+    (T (p + (r - p) / 2) r) delta (p + (r - p) / 2) r (by omega) hrL
+  have hnode := measurableSet_isViable_independentIntervalTree parent hparent hwidth
+    (T p r) delta p r hpr hrL
   dsimp only [guardedIntervalFailure]
-  have hleft := measurableSet_isViable_independentIntervalTree parent hparent hwidth G
-    delta p (p + (r - p) / 2) (by omega) (by omega)
-  have hright := measurableSet_isViable_independentIntervalTree parent hparent hwidth G
-    delta (p + (r - p) / 2) r (by omega) hrL
-  have hnode := measurableSet_isViable_independentIntervalTree parent hparent hwidth G
-    delta p r hpr hrL
   exact hleft.inter (hright.inter hnode.compl)
-
-end TNLean.MPS.AreaLaw
-
-end
-
-section
-
-open ManyBody (interval)
-
-namespace TNLean.MPS.AreaLaw
-
-/-- The true parent section uses exactly the same two child spaces and
-its fresh sampling coordinate. No independent comparison tree is used.
-Supporting ALVV, arXiv:1602.08828v2, lines 1777–1817. -/
-theorem canonicalIntervalSamplingTree_update_parent {L q width : ℕ}
-    (D s : ℕ) (hwidth : 1 ≤ width) (N : LongIntervalIndex L width → ℕ)
-    (F : ∀ J : LongIntervalIndex L width,
-      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
-        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
-    (xi : ℝ) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (hlong : width < r - p) :
-    let k := p + (r - p) / 2
-    let hpk : p ≤ k := by dsimp only [k]; omega
-    let hkr : k ≤ r := by dsimp only [k]; omega
-    let J : LongIntervalIndex L width := ⟨(p, r), hpr, hrL, hlong⟩
-    let coord : Fin (L + 1) × Fin (L + 1) :=
-      (⟨p, Nat.lt_succ_of_le (hpr.trans hrL)⟩, ⟨r, Nat.lt_succ_of_le hrL⟩)
-    ∀ (U : IntervalSamplingChoices L q)
-      (v : Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q))),
-      balancedIntervalSpace
-        (canonicalIntervalSamplingOperation D s N F xi (Function.update U coord v))
-        width hwidth p r =
-      canonicalSampledIntervalInterleavedTrim L q p r D s (F J) xi
-        (adjacentIntervalMerge L q p k r hpk hkr
-          (balancedIntervalSpace (canonicalIntervalSamplingOperation D s N F xi U)
-            width hwidth p k)
-          (balancedIntervalSpace (canonicalIntervalSamplingOperation D s N F xi U)
-            width hwidth k r)) v := by
-  unfold canonicalIntervalSamplingOperation
-  exact independentIntervalTree_update_parent
-    (Ω := fun J ↦ Matrix.rankUnitaryProduct
-      (Fintype.card (interval L J.1.val J.2.val → Fin q)))
-    (fun J W v ↦ canonicalSampledIntervalInterleavedTrim L q J.val.1 J.val.2 D s
-      (F J) xi W v)
-    (fun J W hW ↦ measurable_projectionMatrix_canonicalSampledIntervalInterleavedTrim
-      D s (F J) xi W hW) hwidth p r hpr hrL hlong
-
-/-- The actual guarded failure event is Borel for the specified global
-target and its entire regional exterior. Supporting ALVV,
-arXiv:1602.08828v2, lines 1777–1817. -/
-theorem measurableSet_guardedIntervalFailure_canonicalSamplingTree {L q width : ℕ}
-    (D s : ℕ) (hwidth : 1 ≤ width) (N : LongIntervalIndex L width → ℕ)
-    (F : ∀ J : LongIntervalIndex L width,
-      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
-        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
-    (xi : ℝ) (G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
-    (delta : ℝ) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
-    let P := fun (a b : ℕ) (S : Submodule ℂ
-      (EuclideanSpace ℂ (interval L a b → Fin q))) ↦
-      Submodule.IsViable delta S
-        (G.map (Entropy.regionTensorCoordinates q (interval L a b)).toLinearEquiv.toLinearMap)
-    MeasurableSet (guardedIntervalFailure
-      (canonicalIntervalSamplingOperation D s N F xi) width hwidth P (p, r)) := by
-  unfold canonicalIntervalSamplingOperation
-  exact measurableSet_guardedIntervalFailure_independentIntervalTree
-    (Ω := fun J ↦ Matrix.rankUnitaryProduct
-      (Fintype.card (interval L J.1.val J.2.val → Fin q)))
-    (fun J W v ↦ canonicalSampledIntervalInterleavedTrim L q J.val.1 J.val.2 D s
-      (F J) xi W v)
-    (fun J W hW ↦ measurable_projectionMatrix_canonicalSampledIntervalInterleavedTrim
-      D s (F J) xi W hW) hwidth G delta p r hpr hrL
 
 end TNLean.MPS.AreaLaw
 

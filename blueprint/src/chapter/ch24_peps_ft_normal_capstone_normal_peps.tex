@@ -80,8 +80,18 @@ product states, and the square lattice.
     Then $A$ and $B$ are gauge equivalent (Definition~\ref{def:GaugeEquivPEPS}):
     there exist invertible matrices $X_e$ ($e\in E$) such that $B_v=(A^X)_v$
     for every $v\in V$.
-    At each edge $e$, the three-site isomorphism transfer $T_e$ on $R_1=R_e$
-    satisfies
+    This is the general normal theorem of
+    \cite[Section~4]{Molnar2018NormalPEPS} under the stated connectedness and
+    single-crossing conditions (cf.\ Theorem~\ref{thm:fundamentalTheorem_PEPS}).
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_bondDim_eq_of_normalBlocking,lem:peps_injectiveRegion_union_pos,thm:peps_two_sides_of_a_bond,thm:peps_region_edge_gauge_of_coeff_transfer}
+    By Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking}, $D_A=D_B$, and
+    by Lemma~\ref{lem:peps_injectiveRegion_union_pos}, injective regions of
+    $A$ and $B$ are closed under unions. At each edge $e$, the three-site
+    isomorphism transfer $T_e$ on $R_1=R_e$ satisfies
     \begin{align}
         C_A(R_1,e,X;\sigma,\tau)
          & =C_B(R_1,e,T_e(X);\sigma,\tau),
@@ -90,33 +100,24 @@ product states, and the square lattice.
          & =Z_e\,\iota_e(X)\,Z_e^{-1},
         \label{eq:peps_normal_ft_transfer}
     \end{align}
-    for an invertible $Z_e$ and every insertion $X$ on $e$, where $D_A=D_B$
-    follows from Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking}
-    \cite[Section~4]{Molnar2018NormalPEPS} (cf.\ Theorem~\ref{thm:fundamentalTheorem_PEPS}).
-    \begin{proof}
-        \leanok
-        \uses{thm:peps_bondDim_eq_of_normalBlocking,thm:peps_two_sides_of_a_bond,lem:peps_injectiveRegion_union_pos,thm:peps_region_edge_gauge_of_coeff_transfer}
-        By Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking}, $D_A=D_B$, and
-        by Lemma~\ref{lem:peps_injectiveRegion_union_pos}, injective regions of
-        $A$ and $B$ are closed under unions. At each $e\in E$,
-        Lemma~\ref{thm:peps_region_edge_gauge_of_coeff_transfer} yields an
-        invertible gauge $X_e$ via (\ref{eq:peps_normal_ft_transfer}) whose
-        orientation-adapted absorption $\widetilde B=B^X$ satisfies
-        $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$ for all $M$ and $\sigma$.
-        Since gauge absorption preserves region injectivity, comparing $R_v$ and
-        $S_v=R_v\cup\{v\}$ at each $v\in V$ yields nonzero scalars $c_R(v),c_S(v)$
-        and $\lambda_v=c_S(v)/c_R(v)\ne 0$ such that
-        $A_v=\lambda_v\widetilde B_v$ (with scalar $1$ when $R_v=\varnothing$ or
-        $S_v=V$, and a boundary edge guaranteed by connectivity otherwise).
-        Contracting against the nonzero closed state gives
-        $\prod_{v\in V}\lambda_v=1$; a spanning-tree factorization on the
-        connected graph absorbs $\lambda_v^{-1}$ into the edge gauges:
-        nonzero edge scalars $s_e$ with
-        $\prod_{e\ni v}s_e^{\pm1}=\lambda_v^{-1}$, the sign being given by the
-        orientation of $e$ at $v$, exist exactly because the graph is connected
-        and the product of the $\lambda_v$ is $1$.
-    \end{proof}
-\end{theorem}
+    for an invertible $Z_e$ and every insertion $X$ on $e$. Hence
+    Lemma~\ref{thm:peps_region_edge_gauge_of_coeff_transfer} yields an
+    invertible gauge $X_e$ via (\ref{eq:peps_normal_ft_transfer}) whose
+    orientation-adapted absorption $\widetilde B=B^X$ satisfies
+    $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$ for all $M$ and $\sigma$.
+    Since gauge absorption preserves region injectivity, comparing $R_v$ and
+    $S_v=R_v\cup\{v\}$ at each $v\in V$ yields nonzero scalars $c_R(v),c_S(v)$
+    and $\lambda_v=c_S(v)/c_R(v)\ne 0$ such that
+    $A_v=\lambda_v\widetilde B_v$ (with scalar $1$ when $R_v=\varnothing$ or
+    $S_v=V$, and a boundary edge guaranteed by connectivity otherwise).
+    Contracting against the nonzero closed state gives
+    $\prod_{v\in V}\lambda_v=1$; a spanning-tree factorization on the
+    connected graph absorbs $\lambda_v^{-1}$ into the edge gauges:
+    nonzero edge scalars $s_e$ with
+    $\prod_{e\ni v}s_e^{\pm1}=\lambda_v^{-1}$, the sign being given by the
+    orientation of $e$ at $v$, exist exactly because the graph is connected
+    and the product of the $\lambda_v$ is $1$.
+\end{proof}
 
 \begin{lemma}[A disconnected normal PEPS counterexample]
     \label{lem:normalPEPS_disconnected_counterexample}
@@ -193,21 +194,22 @@ product states, and the square lattice.
     $c_e\in\C^\times$ such that $X'_e=c_e X_e$
     \cite[Section~4, following Theorem~3]{Molnar2018NormalPEPS}. Neither same-state
     equality nor graph connectivity is needed.
-    \begin{proof}
-        \leanok
-        \uses{thm:peps_gaugeConj_eq_of_coeffIdentities,lem:peps_injectiveRegion_union_pos}
-        Multilinearity of the edge-inserted coefficient in the site tensors gives
-        $C_B(e,M;\sigma)=C_{A^X}(e,M;\sigma)=C_{A^{X'}}(e,M;\sigma)$ at every
-        $e\in E$. By the blocking hypotheses and
-        Lemma~\ref{lem:peps_injectiveRegion_union_pos}, both $R_e$ and
-        $V\setminus R_e=B_e\cup C_e$ are injective for $A$. By
-        Lemma~\ref{thm:peps_gaugeConj_eq_of_coeffIdentities}, the orientation-adapted
-        absorbing gauges $X_{\mathrm{abs},e}$ and $X'_{\mathrm{abs},e}$ induce
-        equal conjugations on $\MN{D_A(e)}$, so
-        $X'_{\mathrm{abs},e}=c_e X_{\mathrm{abs},e}$ for some $c_e\in\C^\times$;
-        unwinding the orientation adaptation gives $X'_e=c_e X_e$.
-    \end{proof}
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_gaugeConj_eq_of_coeffIdentities,lem:peps_injectiveRegion_union_pos}
+    Multilinearity of the edge-inserted coefficient in the site tensors gives
+    $C_B(e,M;\sigma)=C_{A^X}(e,M;\sigma)=C_{A^{X'}}(e,M;\sigma)$ at every
+    $e\in E$. By the blocking hypotheses and
+    Lemma~\ref{lem:peps_injectiveRegion_union_pos}, both $R_e$ and
+    $V\setminus R_e=B_e\cup C_e$ are injective for $A$. By
+    Lemma~\ref{thm:peps_gaugeConj_eq_of_coeffIdentities}, the orientation-adapted
+    absorbing gauges $X_{\mathrm{abs},e}$ and $X'_{\mathrm{abs},e}$ induce
+    equal conjugations on $\MN{D_A(e)}$, so
+    $X'_{\mathrm{abs},e}=c_e X_{\mathrm{abs},e}$ for some $c_e\in\C^\times$;
+    unwinding the orientation adaptation gives $X'_e=c_e X_e$.
+\end{proof}
 
 \begin{definition}[A common physical action on a tensor network]%
     \label{def:peps_physical_tensor_action}

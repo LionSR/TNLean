@@ -24,29 +24,6 @@ the length needed to hold the two bond indices of a block. How the depth depends
 conditions imply the approximation, is discussed
 in~\cite{gap:mswc24_inhomogeneous_long_range}.
 
-\begin{lemma}[Isometric extensions with a chosen register size]
-    \label{lem:ldp_isometric_extension_encoding}
-    \lean{MPSPreparation.exists_blockUnitary_isometricExtension_of_encoding}
-    \leanok
-    \uses{lem:ldp_projector_basis,lem:ldp_block_unitary_gate,thm:ldp_sequential_factorization_partial}
-    Let $D\ge1$, $r\ge1$ and $d\ge1$, and encode the $D$ bond indices
-    injectively in $r$ sites of dimension $d$. There is $C$, depending only on
-    these dimensions and the encoding, such that every chain of $q\ge3r$
-    tensors of bond dimension $D$ has a unitary $U$ on its $q$ sites and an
-    isometry $X\colon\C^{D^2}\to\C^{d^q}$ satisfying $X\Pi=V$ for the
-    blocked polar factor $V$ and its initial projection $\Pi$. The unitary
-    sends the encoded input $\ket{l,0\cdots0,r'}$ to $X\ket{l,r'}$ and is
-    a product of at most $Cq$ gates on neighbouring sites.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Diagonalize $\Pi=T\Lambda T^\dagger$ by Lemma~\ref{lem:ldp_projector_basis},
-    factor the first $\operatorname{rank}\Pi$ columns of $VT$ sequentially by
-    Lemma~\ref{thm:ldp_sequential_factorization_partial}, and apply $T^\dagger$
-    on the input registers using Lemma~\ref{lem:ldp_block_unitary_gate}. The
-    unused columns of the resulting unitary complete $V$ to an isometry.
-\end{proof}
-
 \begin{lemma}[Linearity and overlap under isometric extensions]
     \label{lem:ldp_inhomogeneous_long_range_overlap}
     \lean{MPSPreparation.blockMatVector_zero,
@@ -100,7 +77,7 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     \label{lem:ldp_inhomogeneous_long_range_long_blocks}
     \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange_of_long_blocks}
     \leanok
-    \uses{lem:ldp_isometric_extension_encoding,thm:ldp_window_ghz_measurement,
+    \uses{thm:ldp_isometric_extension_unitary,thm:ldp_window_ghz_measurement,
         lem:ldp_inhomogeneous_long_range_overlap}
     Fix $d\ge2$, $D\ge1$ and $b\ge0$. There are $C$ and $L_0$ depending
     only on $d,D,b$ with the following property. Cut a ring of $N\ge1$ sites
@@ -120,7 +97,7 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     Lemma~\ref{thm:ldp_window_ghz_measurement}. On window $k$, orthonormality
     allows a unitary sending the encoded label $j$ to $\omega_j^k$. Apply these
     unitaries in parallel and then the block unitaries implementing $X_k$ from
-    Lemma~\ref{lem:ldp_isometric_extension_encoding}. The same block unitaries
+    Lemma~\ref{thm:ldp_isometric_extension_unitary}. The same block unitaries
     act on every label, preserving the amplitudes by linearity
     (Lemma~\ref{lem:ldp_inhomogeneous_long_range_overlap}). The three depths
     are bounded by $C_gL$, $K_w$ and $C_bL$, independently of $N$ and $M$.
@@ -195,8 +172,8 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange}
     \leanok
     \uses{lem:ldp_inhomogeneous_long_range_long_blocks,lem:ldp_placed_pairs_chain,
-        lem:ldp_merged_blocks_orthonormal,lem:ldp_isometric_extension_two_mul,
-        lem:ldp_optimal_block_threshold,
+        lem:ldp_merged_blocks_orthonormal,thm:ldp_isometric_extension_unitary,
+        thm:ldp_isometric_extension_depth,
         lem:ldp_inhomogeneous_long_range_overlap,lem:ldp_inhomogeneous_long_range_norm,
         thm:ldp_inhomogeneous_exact}
     Fix $d\ge2$, $D\ge1$ and $b\ge0$. There is $C$ depending only on $d,D,b$
@@ -214,7 +191,7 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
 \end{lemma}
 \begin{proof}\leanok
     Let $D\ge2$ and encode the bond indices in $r=\lceil\log_dD\rceil$ sites.
-    By Lemma~\ref{lem:ldp_isometric_extension_two_mul}, every block of $q\ge2r$
+    By Lemma~\ref{thm:ldp_isometric_extension_unitary}, every block of $q\ge2r$
     sites has a unitary of at most $C_bq$ gates on neighbouring sites which
     sends the placed input $\ket{l,0\cdots0,r'}$ to $X_k\ket{l,r'}$. It
     remains to prepare the placed state
@@ -246,7 +223,7 @@ $\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
     depth $O(L)$.
 
     For $D=1$ the pairs span one dimension and $\psi$ is a product state by
-    Lemma~\ref{lem:ldp_optimal_block_threshold}. The norm and the overlap follow from
+    Lemma~\ref{thm:ldp_isometric_extension_depth}. The norm and the overlap follow from
     Lemmas~\ref{lem:ldp_inhomogeneous_long_range_norm}
     and~\ref{lem:ldp_inhomogeneous_long_range_overlap}.
 \end{proof}

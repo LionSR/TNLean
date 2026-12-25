@@ -433,7 +433,8 @@ theorem twoByTwoReblockedParentHamiltonian_conj
   have hsum :
       twoByTwoReblockedParentHamiltonian (width := width) (height := height) Uloc Pc ι =
       Mᴴ * S * M := by
-    rw [twoByTwoReblockedParentHamiltonian, ManyBody.Interaction.hamiltonian, Fintype.sum_sum_type]
+    rw [twoByTwoReblockedParentHamiltonian, ManyBody.LocalInteraction.hamiltonian,
+      Fintype.sum_sum_type]
     change (∑ q : TV, Mᴴ * Matrix.kroneckerMap (· * ·)
           (ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (Pc q)) 1 * M) +
         (∑ i : TV ⊕ TB, Mᴴ * Matrix.kroneckerMap (· * ·) 1
@@ -443,7 +444,7 @@ theorem twoByTwoReblockedParentHamiltonian_conj
       ← Matrix.add_mul, ← Matrix.mul_add]
     congr 2; ext ⟨c₁, r₁⟩ ⟨c₂, r₂⟩
     simp only [S, Hc, Hanc, ManyBody.Interaction.hamiltonian_ofPlace,
-      twoByTwoLocalAncillaHamiltonian, ManyBody.Interaction.hamiltonian, Matrix.add_apply,
+      twoByTwoLocalAncillaHamiltonian, ManyBody.LocalInteraction.hamiltonian, Matrix.add_apply,
       Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul, Finset.mul_sum]
   rw [hsum]
   calc M * (Mᴴ * S * M) * Mᴴ = (M * Mᴴ) * S * (M * Mᴴ) := by simp only [Matrix.mul_assoc]
@@ -590,14 +591,7 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
   have hHc_psd : Hc.PosSemidef := by
     rw [show Hc = ∑ q : TV, ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (Pc q) from
       ManyBody.Interaction.hamiltonian_ofPlace _ _]
-    have hsum : ∀ s : Finset TV,
-        (∑ q ∈ s, ManyBody.place (X := fun _ : TV ↦ Fin d) (PR q) (Pc q)).PosSemidef := by
-      intro s; induction s using Finset.induction_on with
-      | empty => simpa using Matrix.PosSemidef.zero
-      | @insert q t hq ih =>
-        rw [Finset.sum_insert hq]
-        exact (ManyBody.posSemidef_place (hPc q).1).add ih
-    exact hsum Finset.univ
+    exact Matrix.posSemidef_sum _ fun q _ ↦ ManyBody.posSemidef_place (hPc q).1
   have hS_psd : S.PosSemidef :=
     (hHc_psd.kronecker Matrix.PosSemidef.one).add (Matrix.PosSemidef.one.kronecker (hHanc ι).1)
   have hconj : M * Hren * Mᴴ = S := by
@@ -609,31 +603,8 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
     ker_kronecker_tensorSum_of_ker_singleton hHc_psd (hHanc ι).1 hω (hHanc ι).2
   have hker_ren : (Matrix.toEuclideanLin Hren).ker = Gf := by
     have hM_lin : Matrix.toEuclideanLin M = Uren.toLinearMap := LinearEquiv.apply_symm_apply _ _
-    have hmap_ker : Submodule.map Uren.toLinearMap (Matrix.toEuclideanLin Hren).ker =
-        (Matrix.toEuclideanLin S).ker := by
-      ext y; simp only [Submodule.mem_map, LinearMap.mem_ker]
-      constructor
-      · rintro ⟨x, hx, rfl⟩; apply WithLp.ofLp_injective 2
-        have hx' : Hren *ᵥ x.ofLp = 0 := congrArg WithLp.ofLp hx
-        have hMx : (Uren x).ofLp = M *ᵥ x.ofLp :=
-          congrArg WithLp.ofLp (congrFun (congrArg DFunLike.coe hM_lin.symm) x)
-        change S *ᵥ (Uren x).ofLp = 0; rw [hMx, ← hconj, Matrix.mulVec_mulVec,
-          Matrix.mul_assoc (M * Hren), hM.1, Matrix.mul_one, ← Matrix.mulVec_mulVec,
-          hx', Matrix.mulVec_zero]
-      · intro hy; refine ⟨Uren.symm y, ?_, Uren.apply_symm_apply y⟩
-        apply WithLp.ofLp_injective 2
-        have hy' : S *ᵥ y.ofLp = 0 := congrArg WithLp.ofLp hy
-        have hMsy : M *ᵥ (Uren.symm y).ofLp = y.ofLp := by
-          have := congrArg WithLp.ofLp (congrFun (congrArg DFunLike.coe hM_lin) (Uren.symm y))
-          simpa using this
-        change Hren *ᵥ (Uren.symm y).ofLp = 0
-        rw [show Hren *ᵥ (Uren.symm y).ofLp = Mᴴ *ᵥ (S *ᵥ (M *ᵥ (Uren.symm y).ofLp)) by
-          simp only [Hren, Matrix.mulVec_mulVec, Matrix.mul_assoc], hMsy,
-          hy', Matrix.mulVec_zero]
-    ext x; have hx := SetLike.ext_iff.mp (hmap_ker.trans (hkerS.trans hmap.symm)) (Uren x)
-    simp only [Submodule.mem_map] at hx
-    exact ⟨fun h ↦ by obtain ⟨x', hx', hxx⟩ := hx.mp ⟨x, h, rfl⟩; exact Uren.injective hxx ▸ hx',
-      fun h ↦ by obtain ⟨x', hx', hxx⟩ := hx.mpr ⟨x, h, rfl⟩; exact Uren.injective hxx ▸ hx'⟩
+    rw [ker_toEuclideanLin_conjTranspose_mul_mul hM, hM_lin, hkerS, ← hmap,
+      Submodule.comap_map_eq_of_injective Uren.injective]
   have hker_eq : (Matrix.toEuclideanLin Hren).ker = (Matrix.toEuclideanLin Hplaq).ker :=
     hker_ren.trans hker_plaq.symm
   refine ⟨ι, Uloc, hM, hconj, hHren_psd, hker_ren, hker_eq,
@@ -643,26 +614,8 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
     fun γ δ hγ hδ ↦ ?_, exists_pos_smul_le_of_posSemidef_of_ker_eq hHren_psd hHplaq_psd hker_eq⟩
   have hPcProj : IsStarProjection (Gc.starProjectionMatrix) :=
     Gc.isStarProjection_starProjectionMatrix
-  have hPω_proj : IsStarProjection (Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp)) := by
-    have hdot : star (Ωanc ι).ofLp ⬝ᵥ (Ωanc ι).ofLp = 1 := by
-      have hsq : ‖Ωanc ι‖ ^ 2 = 1 := by rw [hω]; norm_num
-      rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
-        EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at hsq
-      refine Complex.ext hsq ?_
-      simp only [dotProduct, Pi.star_apply, Complex.im_sum, Complex.mul_im, Complex.star_def,
-        Complex.conj_re, Complex.conj_im, Complex.one_im]
-      exact Finset.sum_eq_zero fun _ _ ↦ by ring
-    refine ⟨?_, ?_⟩
-    · change Matrix.vecMulVec _ _ * Matrix.vecMulVec _ _ = _
-      ext r₁ r₂; rw [Matrix.mul_apply]; simp only [Matrix.vecMulVec_apply, Pi.star_apply]
-      calc ∑ r', (Ωanc ι).ofLp r₁ * star ((Ωanc ι).ofLp r') *
-              ((Ωanc ι).ofLp r' * star ((Ωanc ι).ofLp r₂)) =
-            (Ωanc ι).ofLp r₁ * (star (Ωanc ι).ofLp ⬝ᵥ (Ωanc ι).ofLp) *
-              star ((Ωanc ι).ofLp r₂) := by
-              simp only [dotProduct, Pi.star_apply, Finset.mul_sum, Finset.sum_mul]
-              exact Finset.sum_congr rfl fun _ _ ↦ by ring
-        _ = (Ωanc ι).ofLp r₁ * star ((Ωanc ι).ofLp r₂) := by rw [hdot, mul_one]
-    · ext r₁ r₂; simp [Matrix.vecMulVec_apply, mul_comm]
+  have hPω_proj : IsStarProjection (Matrix.vecMulVec (Ωanc ι).ofLp (star (Ωanc ι).ofLp)) :=
+    Matrix.isStarProjection_vecMulVec_of_norm_eq_one hω
   have hgapS := spectralGap_kronecker_tensorSum hHc_psd (hHanc ι).1 hPcProj hPω_proj hγ hδ
   rw [Matrix.le_iff] at hgapS ⊢
   have hpull : Hren - ((min γ δ : ℝ) : ℂ) •

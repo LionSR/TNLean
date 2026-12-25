@@ -177,12 +177,7 @@ positive terminal regions, uniformly in history and band. Source:
 theorem terminalPartition_positiveEntropy_le
     {I : Type} [Fintype I] [LinearOrder I] {Λ T : Finset (ℤ × ℤ)} {q : ℕ}
     (hT : T.Nonempty) (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-    (hn : 0 < S.n) (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (L : ℕ) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    (L : ℕ) (hS : S.PrefixGeometry hT L)
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1) (Bsh : ℝ)
     (hsh : ∀ i : Fin (L + 1),
       ManyBody.regionEntropy Ωt (positiveDepthPrefix S.A S.depth (i.val : ℤ)) ≤ Bsh)
@@ -193,6 +188,7 @@ theorem terminalPartition_positiveEntropy_le
       ManyBody.regionEntropy Ωt (positiveNearMiddle S.depth σ) ≤
         Bsh + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log q := by
   classical
+  obtain ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩ := hS
   intro σ
   have hpref : ∃ iN iF : Fin (L + 1),
       positiveDepthPrefix S.A S.depth (iN.val : ℤ) ⊆ positiveNear S.depth σ ∧
@@ -269,12 +265,7 @@ is the complement of the middle region. Source: `08-scanner.tex`, 868--877. -/
 theorem terminalPartition_preEntropy_bounds
     {I : Type} [Fintype I] [LinearOrder I] {Λ T : Finset (ℤ × ℤ)} {q : ℕ}
     (hT : T.Nonempty) (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-    (hn : 0 < S.n) (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (L : ℕ) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    (L : ℕ) (hS : S.PrefixGeometry hT L)
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1) (Bsh : ℝ)
     (hsh : ∀ i : Fin (L + 1),
       ManyBody.regionEntropy Ωt (positiveDepthPrefix S.A S.depth (i.val : ℤ)) ≤ Bsh)
@@ -293,7 +284,7 @@ theorem terminalPartition_preEntropy_bounds
   let U := positiveNear S.depth σ
   let V := receiving σ true
   obtain ⟨hnear, hUYeq, hfar, hXU, hXY, hXV, _, hUV, _, _, _⟩ :=
-    terminalPartition_collar_geometry hT S hdepth (S.n * S.m) L hL j g
+    terminalPartition_collar_geometry hT S hS.depth (S.n * S.m) L hS.bands_le j g
   change Q = X ∪ U at hnear
   change U ∪ Y = positiveNearMiddle S.depth σ at hUYeq
   change V = (Q ∪ Y)ᶜ at hfar
@@ -319,8 +310,7 @@ theorem terminalPartition_preEntropy_bounds
     · exact Finset.disjoint_left.mp hXY hx hy
   have hN := ManyBody.regionEntropy_union_le β Ωt hΩt X U hXU
   have hF := ManyBody.regionEntropy_union_le β Ωt hΩt X (U ∪ Y) hXUY
-  obtain ⟨hU, hUY⟩ := terminalPartition_positiveEntropy_le hT S hgraph hdepth hn hr
-    hDpos hD L hL hrows Ωt hΩt Bsh hsh j g
+  obtain ⟨hU, hUY⟩ := terminalPartition_positiveEntropy_le hT S L hS Ωt hΩt Bsh hsh j g
   have hY := regionEntropy_nonneg hΩt Y
   rw [← hUYeq] at hUY
   constructor
@@ -339,13 +329,7 @@ introduced. Source: `08-scanner.tex`, lines 868--890. -/
 theorem terminalPartition_preEntropy_max_average_bounds
     {I : Type} [Fintype I] [LinearOrder I] {Λ T : Finset (ℤ × ℤ)} {q : ℕ}
     (hT : T.Nonempty) (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-    (hn : 0 < S.n) (hK : 0 < S.K)
-    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (L : ℕ) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    (hK : 0 < S.K) (L : ℕ) (hS : S.PrefixGeometry hT L)
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1) (Bsh : ℝ)
     (hsh : ∀ i : Fin (L + 1),
       ManyBody.regionEntropy Ωt (positiveDepthPrefix S.A S.depth (i.val : ℤ)) ≤ Bsh) :
@@ -366,8 +350,7 @@ theorem terminalPartition_preEntropy_max_average_bounds
         0 ≤ Gpre ∧ Gpre ≤ B := by
   classical
   intro X σ gpre gaps gmax B
-  have hb := terminalPartition_preEntropy_bounds hT S hgraph hdepth hn hr hDpos hD
-    L hL hrows Ωt hΩt Bsh hsh
+  have hb := terminalPartition_preEntropy_bounds hT S L hS Ωt hΩt Bsh hsh
   refine ⟨Finset.le_max' _ _ (Finset.mem_insert_self _ _), ?_, ?_⟩
   · apply Finset.max'_le
     intro x hx
@@ -424,12 +407,7 @@ theorem source_actualTerminal_preEntropy_bounds_of_truncationEntropyThreshold_le
     (hthr : truncationEntropyThreshold q gap Cvol ≤ n) :
     ∀ (I : Type) [Fintype I] [LinearOrder I] (Λ T : Finset (ℤ × ℤ))
       (hT : T.Nonempty) (S : CollarScan ↥Λ I),
-    S.n = n → S.graph = planeDomainGraph Λ →
-    S.depth = (fun x ↦ ambientDepth T hT x.val) →
-    0 < S.n → 0 < S.K → S.r₀ ≤ S.D → 1 ≤ S.D → 4 * S.D ≤ S.m →
-    ∀ L : ℕ, 8 * S.K * S.m ≤ L →
-    (∀ d : ℕ, 1 ≤ d → d ≤ L →
-      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
+    S.n = n → 0 < S.K → ∀ L : ℕ, S.PrefixGeometry hT L →
     ∀ Ω Ωt : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → ‖Ωt‖ = 1 →
     ((depthPrefix S.A S.depth (L : ℤ)).card : ℝ) ≤ Cvol * (n : ℝ) ^ 2 →
     Matrix.traceDistance (Matrix.vecMulVec Ωt (star Ωt))
@@ -458,15 +436,13 @@ theorem source_actualTerminal_preEntropy_bounds_of_truncationEntropyThreshold_le
   classical
   have htransfer := regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le
     q hq gap Cvol hgap hthr
-  intro I _ _ Λ T hT S hSn hgraph hdepth hn hK hr hDpos hD
-    L hL hrows Ω Ωt hΩ hΩt hcard htrace Ce η hsource X σ gpre gaps gmax Bsh B
+  intro I _ _ Λ T hT S hSn hK L hS Ω Ωt hΩ hΩt hcard htrace Ce η hsource X σ gpre gaps gmax Bsh B
   have hsh : ∀ i : Fin (L + 1),
       ManyBody.regionEntropy Ωt (positiveDepthPrefix S.A S.depth (i.val : ℤ)) ≤ Bsh := by
     intro i
     exact htransfer Λ Ω Ωt hΩ hΩt S.A S.depth L hcard htrace Ce η hsource
       i.val (Nat.le_of_lt_succ i.isLt)
-  have hbound := terminalPartition_preEntropy_max_average_bounds hT S hgraph hdepth
-    hn hK hr hDpos hD L hL hrows Ωt hΩt Bsh hsh
+  have hbound := terminalPartition_preEntropy_max_average_bounds hT S hK L hS Ωt hΩt Bsh hsh
   simpa only [hSn] using hbound
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan
