@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
+import QICLean.Analysis.Support.ProjectiveUpperScale
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 
 /-!
@@ -155,144 +156,32 @@ theorem spectrum_kronecker_tensorSum_of_isHermitian {α β : Type*} [Fintype α]
   · rintro ⟨⟨i, j⟩, rfl⟩; exact ⟨_, ⟨_, ⟨i, rfl⟩, rfl⟩, _, ⟨_, ⟨j, rfl⟩, rfl⟩, rfl⟩
   · rintro ⟨_, ⟨_, ⟨i, rfl⟩, rfl⟩, _, ⟨_, ⟨j, rfl⟩, rfl⟩, rfl⟩; exact ⟨(i, j), rfl⟩
 
+open scoped Matrix.Norms.L2Operator in
 /-- Any two PSD matrices with the same kernel are comparable by positive scalar multiples. -/
 theorem exists_pos_smul_le_of_posSemidef_of_ker_eq {α : Type*} [Fintype α] [DecidableEq α]
     {A B : Matrix α α ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
     (hker : (Matrix.toEuclideanLin A).ker = (Matrix.toEuclideanLin B).ker) :
     ∃ κ C : ℝ, 0 < κ ∧ 0 < C ∧ (κ : ℂ) • A ≤ B ∧ B ≤ (C : ℂ) • A := by
-  have hproj_bounds : ∀ {X : Matrix α α ℂ} (hX : X.PosSemidef),
-      ∃ (Q : Matrix α α ℂ) (m M : ℝ), IsStarProjection Q ∧
-        (Matrix.toEuclideanLin Q).ker = (Matrix.toEuclideanLin X).ker ∧
-        0 < m ∧ 0 < M ∧ (m : ℂ) • Q ≤ X ∧ X ≤ (M : ℂ) • Q := by
-    intro X hX
-    let U : Matrix α α ℂ := hX.isHermitian.eigenvectorUnitary
-    let eig := hX.isHermitian.eigenvalues
-    let Dsupp : Matrix α α ℂ := Matrix.diagonal fun i ↦ if eig i = 0 then (0 : ℂ) else 1
-    let Q : Matrix α α ℂ := U * Dsupp * Uᴴ
-    have hU : U.IsUnitaryBetween :=
-      isUnitaryBetween_of_mem_unitaryGroup hX.isHermitian.eigenvectorUnitary.property
-    have hXdiag : X = U * Matrix.diagonal (fun i ↦ (eig i : ℂ)) * Uᴴ := by
-      simpa [U, eig, Matrix.star_eq_conjTranspose, Function.comp_def] using
-        hX.isHermitian.spectral_theorem
-    have hQproj : IsStarProjection Q := by
-      refine ⟨?_, ?_⟩
-      · change U * Dsupp * Uᴴ * (U * Dsupp * Uᴴ) = U * Dsupp * Uᴴ
-        calc U * Dsupp * Uᴴ * (U * Dsupp * Uᴴ) = U * (Dsupp * (Uᴴ * U) * Dsupp) * Uᴴ := by
-              simp only [Matrix.mul_assoc]
-          _ = U * (Dsupp * Dsupp) * Uᴴ := by rw [hU.1, Matrix.mul_one]
-          _ = U * Dsupp * Uᴴ := by
-              congr 2; rw [Matrix.diagonal_mul_diagonal]; congr 1; funext i; split_ifs <;> simp
-      · change (U * Dsupp * Uᴴ)ᴴ = U * Dsupp * Uᴴ
-        rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-          Matrix.mul_assoc]
-        congr 2; ext i j
-        simp only [Matrix.conjTranspose_apply, Dsupp, Matrix.diagonal_apply]
-        by_cases h : i = j
-        · subst h; split_ifs <;> simp
-        · simp [h, Ne.symm h]
-    have hQker : (Matrix.toEuclideanLin Q).ker = (Matrix.toEuclideanLin X).ker := by
-      ext ψ; simp only [LinearMap.mem_ker]
-      have hiff (f : α → ℂ) :
-          Matrix.toEuclideanLin (U * Matrix.diagonal f * Uᴴ) ψ = 0 ↔
-            ∀ i, f i * (Uᴴ *ᵥ ψ.ofLp) i = 0 := by
-        constructor
-        · intro h0 i
-          have h1 := congrArg (Uᴴ *ᵥ ·) (congrArg WithLp.ofLp h0)
-          change Uᴴ *ᵥ ((U * Matrix.diagonal f * Uᴴ) *ᵥ ψ.ofLp) = Uᴴ *ᵥ 0 at h1
-          rw [Matrix.mulVec_zero, Matrix.mulVec_mulVec, ← Matrix.mul_assoc Uᴴ,
-            ← Matrix.mul_assoc Uᴴ, hU.1, Matrix.one_mul, ← Matrix.mulVec_mulVec] at h1
-          simpa [Matrix.mulVec_diagonal] using congrFun h1 i
-        · intro hf; apply WithLp.ofLp_injective 2
-          change (U * Matrix.diagonal f * Uᴴ) *ᵥ ψ.ofLp = 0
-          rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-          have hd : Matrix.diagonal f *ᵥ (Uᴴ *ᵥ ψ.ofLp) = 0 :=
-            funext fun i ↦ by rw [Matrix.mulVec_diagonal]; exact hf i
-          rw [hd, Matrix.mulVec_zero]
-      rw [hXdiag]; dsimp only [Q, Dsupp]; rw [hiff, hiff]
-      refine forall_congr' fun i ↦ ?_
-      by_cases h0 : eig i = 0
-      · simp [h0]
-      · simp [h0, Complex.ofReal_ne_zero.mpr h0]
-    let S : Finset α := Finset.univ.filter fun i ↦ eig i ≠ 0
-    have hconj_le (f g : α → ℝ) (hfg : ∀ i, f i ≤ g i) :
-        U * Matrix.diagonal (fun i ↦ (f i : ℂ)) * Uᴴ ≤
-          U * Matrix.diagonal (fun i ↦ (g i : ℂ)) * Uᴴ := by
-      rw [Matrix.le_iff, ← Matrix.sub_mul, ← Matrix.mul_sub, Matrix.diagonal_sub]
-      have hpsd : (Matrix.diagonal fun i ↦ ((g i : ℂ) - (f i : ℂ))).PosSemidef := by
-        have : (fun i ↦ (g i : ℂ) - (f i : ℂ)) = fun i ↦ ((g i - f i : ℝ) : ℂ) :=
-          funext fun i ↦ (Complex.ofReal_sub _ _).symm
-        rw [this]
-        exact Matrix.PosSemidef.diagonal fun i ↦ Complex.zero_le_real.mpr (sub_nonneg.mpr (hfg i))
-      exact hpsd.mul_mul_conjTranspose_same U
-    by_cases hS : S.Nonempty
-    · let m := S.inf' hS eig; let M := S.sup' hS eig
-      have hm : 0 < m := (Finset.lt_inf'_iff hS).mpr fun i hi ↦
-        lt_of_le_of_ne (hX.eigenvalues_nonneg i) (Ne.symm (Finset.mem_filter.mp hi).2)
-      obtain ⟨i₀, hi₀⟩ := hS
-      have hM : 0 < M :=
-        lt_of_lt_of_le (lt_of_lt_of_le hm (Finset.inf'_le eig hi₀)) (Finset.le_sup' eig hi₀)
-      refine ⟨Q, m, M, hQproj, hQker, hm, hM, ?_, ?_⟩
-      · rw [hXdiag]; dsimp only [Q, Dsupp]
-        rw [← Matrix.smul_mul, ← Matrix.mul_smul, ← Matrix.diagonal_smul]
-        have heq : ((m : ℂ) • fun i ↦ if eig i = 0 then (0 : ℂ) else 1) =
-            fun i ↦ (((if eig i = 0 then 0 else m) : ℝ) : ℂ) :=
-          funext fun i ↦ by by_cases h : eig i = 0 <;> simp [h]
-        rw [heq]; refine hconj_le _ _ fun i ↦ ?_
-        by_cases hi : eig i = 0
-        · simp [hi]
-        · simp only [hi, ↓reduceIte]
-          exact Finset.inf'_le eig (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩)
-      · rw [hXdiag]; dsimp only [Q, Dsupp]
-        rw [← Matrix.smul_mul, ← Matrix.mul_smul, ← Matrix.diagonal_smul]
-        have heq : ((M : ℂ) • fun i ↦ if eig i = 0 then (0 : ℂ) else 1) =
-            fun i ↦ (((if eig i = 0 then 0 else M) : ℝ) : ℂ) :=
-          funext fun i ↦ by by_cases h : eig i = 0 <;> simp [h]
-        rw [heq]; refine hconj_le _ _ fun i ↦ ?_
-        by_cases hi : eig i = 0
-        · simp [hi]
-        · simp only [hi, ↓reduceIte]
-          exact Finset.le_sup' eig (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩)
-    · have hall0 : ∀ i : α, eig i = 0 := fun i ↦ by
-        by_contra hne; exact hS ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne⟩⟩
-      have hX0 : X = 0 := by rw [hXdiag]; simp [hall0]
-      have hQ0 : Q = 0 := by dsimp only [Q, Dsupp]; simp [hall0]
-      refine ⟨Q, 1, 1, hQproj, hQker, one_pos, one_pos, by simp [hX0, hQ0], by simp [hX0, hQ0]⟩
-  obtain ⟨QA, mA, MA, hQA, hkerA, hmA, hMA, hleA, hgeA⟩ := hproj_bounds hA
-  obtain ⟨QB, mB, MB, hQB, hkerB, hmB, hMB, hleB, hgeB⟩ := hproj_bounds hB
-  have hQeq : QA = QB := by
-    have hkeq : (Matrix.toEuclideanLin QA).ker = (Matrix.toEuclideanLin QB).ker :=
-      hkerA.trans (hker.trans hkerB.symm)
-    have hmul (P R : Matrix α α ℂ) (hP : IsStarProjection P)
-        (hk : (Matrix.toEuclideanLin P).ker ≤ (Matrix.toEuclideanLin R).ker) : R * P = R := by
-      have h0 : R * (1 - P) = 0 := by
-        ext i j
-        have hv : WithLp.toLp 2 ((1 - P) *ᵥ Pi.single j 1) ∈ (Matrix.toEuclideanLin P).ker := by
-          rw [LinearMap.mem_ker]; apply WithLp.ofLp_injective 2
-          change P *ᵥ ((1 - P) *ᵥ Pi.single j 1) = 0
-          rw [Matrix.mulVec_mulVec, Matrix.mul_sub, Matrix.mul_one, hP.isIdempotentElem.eq,
-            sub_self, Matrix.zero_mulVec]
-        have hr : R *ᵥ ((1 - P) *ᵥ Pi.single j 1) = 0 := congrArg WithLp.ofLp (hk hv)
-        rw [Matrix.mulVec_mulVec] at hr
-        simpa [Matrix.mulVec_single_one] using congrFun hr i
-      rw [Matrix.mul_sub, Matrix.mul_one] at h0; exact (sub_eq_zero.mp h0).symm
-    have h1 := hmul QA QB hQA hkeq.le
-    have h2 := hmul QB QA hQB hkeq.ge
-    have h2' := congrArg Matrix.conjTranspose h2
-    rw [Matrix.conjTranspose_mul, show QAᴴ = QA from hQA.isSelfAdjoint,
-      show QBᴴ = QB from hQB.isSelfAdjoint] at h2'
-    exact h2'.symm.trans h1
-  subst hQeq
-  refine ⟨mB / MA, MB / mA, div_pos hmB hMA, div_pos hMB hmA, ?_, ?_⟩
-  · have h1 : ((mB / MA : ℝ) : ℂ) • A ≤ ((mB / MA : ℝ) : ℂ) • ((MA : ℂ) • QA) := by
-      rw [Matrix.le_iff, ← smul_sub]
-      exact (Matrix.le_iff.mp hgeA).smul (Complex.zero_le_real.mpr (div_pos hmB hMA).le)
-    rw [smul_smul, ← Complex.ofReal_mul, div_mul_cancel₀ _ hMA.ne'] at h1
-    exact h1.trans hleB
-  · have h1 : ((MB / mA : ℝ) : ℂ) • ((mA : ℂ) • QA) ≤ ((MB / mA : ℝ) : ℂ) • A := by
-      rw [Matrix.le_iff, ← smul_sub]
-      exact (Matrix.le_iff.mp hleA).smul (Complex.zero_le_real.mpr (div_pos hMB hmA).le)
-    rw [smul_smul, ← Complex.ofReal_mul, div_mul_cancel₀ _ hmA.ne'] at h1
-    exact hgeB.trans h1
+  have hk : ∀ {X Y : Matrix α α ℂ},
+      (Matrix.toEuclideanLin X).ker = (Matrix.toEuclideanLin Y).ker →
+        ∀ v : α → ℂ, X *ᵥ v = 0 → Y *ᵥ v = 0 := fun {X Y} h v hv ↦ by
+    have : WithLp.toLp 2 v ∈ (Matrix.toEuclideanLin X).ker := by
+      rw [LinearMap.mem_ker]; exact congrArg (WithLp.toLp 2) hv
+    rw [h] at this
+    exact congrArg WithLp.ofLp (LinearMap.mem_ker.mp this)
+  have hle : ∀ {X Y : Matrix α α ℂ}, X.PosSemidef → Y.PosSemidef →
+      (Matrix.toEuclideanLin X).ker = (Matrix.toEuclideanLin Y).ker →
+        ∃ r : ℝ, 0 < r ∧ Y ≤ r • X := fun {X Y} hX hY h ↦ by
+    let r : ℝ := ‖hX.supportInvSqrt * Y * hX.supportInvSqrt‖ + 1
+    have hr : 0 < r := by positivity
+    exact ⟨r, hr, (hY.le_smul_iff_kernel_le_and_norm_supportInvSqrt hX hr.le).2
+      ⟨hk h, le_add_of_nonneg_right zero_le_one⟩⟩
+  obtain ⟨r, hr, hBA⟩ := hle hA hB hker
+  obtain ⟨s, hs, hAB⟩ := hle hB hA hker.symm
+  refine ⟨s⁻¹, r, inv_pos.mpr hs, hr, ?_, by rwa [Complex.coe_smul]⟩
+  have h := smul_le_smul_of_nonneg_left hAB (inv_pos.mpr hs).le
+  rw [smul_smul, inv_mul_cancel₀ hs.ne', one_smul] at h
+  rwa [Complex.coe_smul]
 
 /-- Uniform spectral-gap inheritance under tensor-sum Hamiltonians `H_c ⊗ 1 + 1 ⊗ H_anc` for all
 real gap bounds `γ, δ : ℝ`. -/
