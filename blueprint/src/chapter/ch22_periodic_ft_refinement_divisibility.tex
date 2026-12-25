@@ -2931,8 +2931,11 @@ transposition exhaust all irreducible spaces.
     $S$ is irreducible and hence word-expanding by
     Lemma~\ref{lem:periodic_quartic_word_expansion}.
 
-    For~(2), let $V_k$ be orthogonal isometries intertwining $K_i V_k=V_k B_k^i$ on
-    blocks $B_k$ of dimensions $d_k$ whose operator spans are word-expanding, and let
+    For~(2), let $V_k$ be isometries with $\sum_kV_kV_k^\dagger=\Id$ intertwining
+    $K_i V_k=V_k B_k^i$ on blocks $B_k$ of dimensions $d_k$ whose operator spans are
+    word-expanding. Their ranges are automatically orthogonal: with
+    $M_k=V_k^\dagger V_l$ one has $\sum_kM_k^\dagger M_k=V_l^\dagger V_l=\Id$ and
+    $M_l=\Id$, so $\tr(M_k^\dagger M_k)=0$ and $M_k=0$ for $k\ne l$. Let
     $S=\spn_{\C}\{(B_k^i)_k\}\subseteq\prod_k M_{d_k}(\C)$. The orthogonal block
     embedding $\Phi(X)=\sum_k V_k X_k V_k^\dagger$ is an injective $\C$-algebra
     homomorphism from $\prod_k M_{d_k}(\C)$ into $\MD$ mapping $S$ onto

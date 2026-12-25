@@ -4332,8 +4332,7 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
   [immutable manuscript](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/04-compression.tex#L565-L588).
 - **Sanctioned bridges:** `card_pairSampleLabels` gives `choose n 2` sample
   links at a gate of arity `n`; `card_gateLinkLabels` gives `n - 1 + choose n 2`
-  total labels when the star root participates. `card_distributedLinkParties`
-  proves two distinct endpoints. `distributedLinkParties_subset` and
+  total labels when the star root participates. `distributedLinkParties_subset` and
   `exists_common_gate_of_mem_distributedLinkParties` derive original-gate
   locality. `card_incidentDistributedLinks_le` gives degree at most
   `2 * b * (b - 1)` from gate arity at most `b` and whole-lifetime participation
@@ -4640,22 +4639,6 @@ source's Proposition 4.1.
   lemma itself permits arbitrary real C and e. The final shell theorem
   assumes the pointwise safe-box estimate and derives the selected squares'
   safety and covering; it does not prove the physical exponent improvement.
-
-## Initial-exponent entropy of safe rectangles
-
-- **Declaration:** `TNLean.PEPS.AreaLaw.exists_regionEntropy_safe_rect_le_rpow`.
-- **Meaning:** for fixed q ≥ 1, R, J ≥ 0 and Δ > 0, one nonnegative constant
-  C and one exponent 0 < e₀ < 1 bound the physical entropy of every safe
-  rectangle. These witnesses precede the safety parameter D₀ > 2R + 10, domain,
-  Hamiltonian, energy, ground vector, cut and rectangle.
-- **Source:** OpenAI, *A two-dimensional area law from a global spectral gap*,
-  Proposition 3.3, 02-initial.tex, lines 590–604, and the proof of
-  Proposition 9.5, 08-scanner.tex, lines 717–729, at
-  openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-- **Scope:** the safe-rectangle estimate is obtained from the original
-  gapped ground state. This is the initial existential-exponent consequence;
-  the arbitrary-exponent estimate and physical exponent improvement remain
-  separate results.
 
 ## Fixed-scale replica limit in the entropy bootstrap
 
