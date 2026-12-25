@@ -193,13 +193,13 @@ in~\cite{gap:alvv16_cost_model}.
     such that for every $K'\ge K$, $\eta_{\rm LD}>0$, $L\in\mathbb N$, $q\ge 1$,
     nearest-neighbour interaction $0\le h_i\le I$, cutoffs
     $0\le c_0<c_1<\eta_{\rm LD}$, root dimension budget $M_0\ge 1$, and
-    accuracy $0<\delta<1$, letting $\delta'$ be the output accuracy
+    accuracy $\delta>0$, letting $\delta'$ be the output accuracy
     $\min\{1/2,\delta/(3((1+3c_0/\delta+1)L+c_0+\delta+1))\}$, $\tau$ and
     $\zeta$ be given by~(\ref{eq:alvv_affine_step_tau})--(\ref{eq:alvv_affine_step_params}),
-    $r_G=\dim G(\eta_{\rm LD})$,
-    $D_{\rm ref,1}=r_G^2\lfloor\exp E_{\rm ref,1}\rfloor$ be the uniform
+    $r\ge\dim G(\eta_{\rm LD})$ be any integer,
+    $D_{\rm ref,1}=r^2\lfloor\exp E_{\rm ref,1}\rfloor$ be the uniform
     reference bond of Lemma~\ref{lem:ld_unif_tree_ref_and_ritz} at deficit
-    $\eta_{\rm LD}-c_1$ and precision $\zeta^2$,
+    $\eta_{\rm LD}-c_1$, precision $\zeta^2$ and $r_{\rm in}=r$,
     $\xi_R=\zeta/(D_{\rm ref,1}\sqrt{L+1})$, and
     $B_{\rm out}=M_0\lceil M_0/\xi_R^2\rceil$, the following holds for every
     subspace $S_0$ on the full chain that is $3/200$-close to $G(c_1)$ with
@@ -695,9 +695,11 @@ in~\cite{gap:alvv16_cost_model}.
     buffer $w>0$ satisfying $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, nearest-neighbour
     interaction $0\le h_i\le I$, target cutoff
     $0\le c_0<c_1=\eta_{\rm LD}-3w\lceil\log_2 L\rceil$, failure parameter
-    $0<\beta<1$, and accuracy $0<\delta<1$, the deterministic query computation
-    of Lemma~\ref{lem:alvv_ld_tree_program} (with single sites as leaves, $w_{\rm leaf}=1$,
-    soft-\textsc{Generate} budgets $D$ and $B_{\rm op}$, sample size $s$, word
+    $0<\beta<1$, accuracy $\delta>0$, and integer $r\ge\dim G(\eta_{\rm LD})$,
+    the deterministic query computation of
+    Lemma~\ref{lem:alvv_ld_tree_program} (with single sites as leaves, $w_{\rm leaf}=1$,
+    soft-\textsc{Generate} budgets $D$ and $B_{\rm op}$, sample size
+    $s=\lceil4096r(1+\log r+\log D+\log(1/\beta))\rceil$, word
     power $c=\lceil\log_D s\rceil$, node dimension bound $M_0=D^cs\le Ds^2$,
     uniform tree trimming radius $\xi$, affine scale $A=2(L+\eta_{\rm LD}+1)$,
     Step~3 iterations $\tau$, trimming radius $\xi_R$, and output bond
@@ -772,7 +774,7 @@ in~\cite{gap:alvv16_cost_model}.
     $1\le r_G\le C_r(L+1)^{p_r}$, leaf width $w_{\rm leaf}=4\ell$, buffer
     $\mu/(12\lambda)\le w\le\mu/(3\log L)$, cutoffs
     $0\le c_0<c_1<\eta_{\rm LD}$ with $\mu/(8\lambda)\le c_1-c_0$ and
-    $\mu/2\le\eta_{\rm LD}-c_1$, precision $0<\delta<1$ with
+    $\mu/2\le\eta_{\rm LD}-c_1$, precision $\delta>0$ with
     $1/\delta\le C_\delta(L+1)^{p_\delta}$, and failure parameter
     $\beta=1/L^2$:
     \begin{enumerate}
@@ -839,13 +841,14 @@ in~\cite{gap:alvv16_cost_model}.
     \uses{thm:alvv_ld_tree_program_spec}
     The algorithm $\mathcal A_{\rm ld}$ has as inputs the interaction $\Phi$, the
     bandwidth $\eta_{\rm LD}$, the buffer $w$, the cutoff $c_0$, the accuracy
-    $\delta$, the number $r$ of eigenvalues within $\eta_{\rm LD}$ of the least
-    one, the number $k$ of states to return, and a Haar coordinate $U$. It is the
-    program of Theorem~\ref{thm:alvv_ld_tree_program_spec} at $\beta=1/L^2$, with
-    $\dim G(\eta_{\rm LD})$ and $\dim G(c_0)$ replaced by the inputs $r$ and $k$
-    and with $K'$ equal to one universal constant $K$ fixed once and for all. All
-    other parameters are explicit functions of
-    $(q,\eta_{\rm LD},w,c_0,L,r,\delta)$, and $\Phi$ enters only through the
+    $\delta$, an upper bound $r$ of the number of eigenvalues within
+    $\eta_{\rm LD}$ of the least one, the number $k$ of states to return, and a
+    Haar coordinate $U$. It is the program of
+    Theorem~\ref{thm:alvv_ld_tree_program_spec} at $\beta=1/L^2$, with the integer
+    $r$ of that theorem, with $\dim G(c_0)$ replaced by the input $k$, and with
+    $K'$ equal to one universal constant $K$ fixed once and for all. All other
+    parameters are explicit functions of $(q,\eta_{\rm LD},w,c_0,L,r,\delta)$, $k$
+    enters only in the last extraction, and $\Phi$ enters only through the
     queries.
 \end{definition}
 
@@ -864,13 +867,13 @@ in~\cite{gap:alvv16_cost_model}.
     and $Q=\Lambda^3(\log(\Lambda+2))^5$. There exists a constant $C>0$,
     independent of $(L,\mu,\Phi,\delta,o)$, such that for every $L\ge 2$, every
     $0<\mu\le\eta_{\rm LD}$, every
-    nearest-neighbour interaction $0\le h_i\le I$ satisfying
-    $\dim G(\eta_{\rm LD})\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$
+    nearest-neighbour interaction $0\le h_i\le I$, every integer $r$ satisfying
+    $\dim G(\eta_{\rm LD})\le r\le C_r(L+1)^{p_r}$, and every accuracy $\delta>0$
     satisfying $1/\delta\le C_\delta(L+1)^{p_\delta}$, the output
     bond of the algorithm $\mathcal A_{\rm ld}$ of
     Definition~\ref{def:alvv_ld_algorithm} with
     $w=\mu/(3(\lceil\log_2 L\rceil+1))$, $c_0=\eta_{\rm LD}-\mu$,
-    $r=\dim G(\eta_{\rm LD})$ and $k=\dim G(c_0)$ obeys
+    this $r$ and $k=\dim G(c_0)$ obeys
     $B_{\rm out}\le\exp(C\,Q)$, and for every valid oracle $o$ its computation
     $\mathcal P(U)$ satisfies:
     \begin{enumerate}
