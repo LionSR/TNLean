@@ -87,10 +87,11 @@ mathematical obstruction.
   operators, which give injectivity and SAL. An exact positive test-matrix
   estimate puts the Perron normalization coefficient strictly between zero
   and one and supplies the required normal representative.
-- Universal obstruction: the scalar slice and two simple-spectrum slices
-  force the left and right factors in every possible sector decomposition to
-  be one-dimensional. The resulting neighboring trace matrix has a nonzero
-  two-by-two minor and therefore cannot be of the form $(a_kb_h)_{k,h}$.
+- Universal obstruction: a factorization with normalized rank-one neighboring
+  traces makes the two-site blocking a renormalization fixed point, hence gives
+  a channel from the two-site to the four-site closures. For one virtual
+  boundary the trace norms of these closures are $337/250$ and $27/20$, so no
+  such channel exists.
 - Prepared pair: a project-derived five-dimensional extension adjoins a
   bond-one terminal block. The two blocks form a normalized BNT decomposition
   with one copy per block, raw weights $(\mu,1)$, and disjoint physical
@@ -99,14 +100,14 @@ mathematical obstruction.
   biCF. The weighted direct sum is an MPDO with positive normalization at every
   positive length, SAL, literal physical-trace ZCL, and simple canonical form.
   The terminal coefficient is one and all coefficient norms are at most one.
-  Virtual-gauge invariance followed by isometric physical descent carries any
-  factorization of the absorbed obstruction back
-  to the four-letter tensor, contradicting its universal obstruction. Thus the
+  By virtual-gauge invariance a factorization of the absorbed obstruction is one
+  of the embedded tensor, and the resulting channel descends through the sitewise
+  embedding to the four-letter tensor, where it does not exist. Thus the
   source-context representativewise assertion is false.
 
 ### SAL and ZCL do not imply the Proposition C.15 blocking channels
 
-- Locations: `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelEmbeddedCounterexample.lean`,
+- Locations: `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelObstruction.lean`,
   `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelEmbeddedCounterexample.lean`, and
   `TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelAmbientCounterexample.lean`
 - Main declaration:
@@ -211,7 +212,7 @@ mathematical obstruction.
 
 ### PEPS gauge uniqueness is not global-scalar uniqueness
 
-- Locations: `TNLean/PEPS/FundamentalTheorem/Injective/FundamentalTheorem.lean`,
+- Locations: `TNLean/PEPS/FundamentalTheorem/Injective/Uniqueness.lean`,
   `blueprint/src/chapter/ch23_algebraic_ft.tex`
 - Statement refuted: two PEPS gauge families differ by one global scalar.
 - Witness: the connected triangle, bond-dimension-`1` counterexample from

@@ -2,8 +2,9 @@
 
 The area-law development stated the data and the conclusions of several constructions of
 arXiv:1602.08828v2 once per use, with near-copies of the same proof. Each now has one statement.
-This note lists the public declarations that were removed and what replaces them. In every case
-the removed conclusion is an instance of, or a part of, the replacement; no hypothesis was added.
+This note lists the public declarations that were removed and what replaces them. Except for
+the proof steps listed in the last section, the removed conclusion is an instance of, or a part of,
+the replacement; no hypothesis was added.
 
 ## Two-window supports, cut ranks and hard truncation (#11470)
 
@@ -26,6 +27,12 @@ polynomial of degree at most `k`. The derived forms are consequences of this pro
 | `exists_common_physical_aeval_periodic_family_fin` | `exists_common_physical_aeval_mpo_family_fin` with `TwoWindowCore.IsPolynomialFamily.exists_traceChainOperator` |
 | `exists_common_physical_aeval_periodic_family_fin_bond_one` | `exists_common_physical_aeval_mpo_family_fin_bond_one` with `TwoWindowCore.IsPolynomialFamily.exists_traceChainOperator` |
 | `exists_common_physical_chebyshev_viable_family_fin` | `exists_common_physical_aeval_mpo_family_fin` with `TwoWindowCore.IsPolynomialFamily.chebyshev_viable` |
+
+## The improving family at independent scales
+
+| Removed | Replacement |
+|---------|-------------|
+| `exists_independent_long_middle_actual_dg_word_family` | `exists_independent_long_middle_actual_dg_filter_family`, whose conclusion contains it |
 
 ## Soft truncation of one interval
 
@@ -77,3 +84,18 @@ interval operation with independent coordinates, so the general statements apply
 | `measurableSet_isViable_canonicalIntervalSamplingTree`, `measurableSet_guardedIntervalFailure_canonicalSamplingTree` | `measurableSet_isViable_independentIntervalTree`, `measurableSet_guardedIntervalFailure_independentIntervalTree` |
 | `rankUnitaryHaar_guarded_canonicalIntervalSamplingTree_update_le` | `measure_guarded_independentIntervalTree_update_le` for `canonicalIntervalSamplingParent` |
 | `ALVV.finrank_balancedIntervalSpace_canonicalWordTrimOperation_le`, `ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le`, `ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le` | the statements with suffix `_of_bound`, at `B = D ^ 2` |
+
+## The Ping-Pong counterexample
+
+These declarations were steps of a word-by-word expansion of the powers of the core Hamiltonian,
+which counted interleavings of its three summands. The proof now follows the action of the core
+Hamiltonian on product vectors, and the steps no longer occur in it. The statements they served,
+`operatorSchmidtRank_cutOperator_aeval_pingPongCoreHam_ge` and
+`operatorSchmidtRank_cutOperator_pingPongCoreMPO_eq`, are unchanged.
+
+| Removed | Replacement |
+|---------|-------------|
+| `pinGapProduct`, `parityWord`, `pinGapProduct_parityWord_eq_zero`, `pinGapProduct_parityWord_indicator` | the recursion `transfer_eq` in `PingPongCoreLowerBound` |
+| `splitGaps`, `gapLeftCount`, `gapRightCount`, `sum_gap_counts_eq_length`, `card_interleaving_words` | the same recursion; no words in the three summands occur |
+| `pingPongCoreTerm`, `pingPongWordSiteMat`, `prod_pingPongCoreTerm_eq_sum` | the action `pingPongCoreHam_mulVec` in `PingPongCoreLowerBound` |
+| `card_le_operatorSchmidtRank_of_bilinear_injective`, `prod_interval_eq_prod_fin` | `card_le_operatorSchmidtRank_cutOperator_of_pairing` in `PingPongCoreLowerBound`, for product vectors |

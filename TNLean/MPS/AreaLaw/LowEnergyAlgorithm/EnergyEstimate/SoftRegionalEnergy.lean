@@ -350,9 +350,11 @@ theorem exists_isRegionalEnergyOperator_mpo {L q l r : ℕ} [NeZero q] (hL : 0 <
 /-- **The regional energy from an estimate accurate to `10`.** Let `H_M` be the restriction of a
 nearest-neighbour Hamiltonian with `0 ≤ h_i ≤ 1` to an interval `M` of a chain of `L` sites, with
 least energy `ε_M`. For every estimate `|ε_M - ε'| ≤ 10` there is a Hermitian matrix product
-operator `Z` on the sites of `M`, of norm at most `144` and bond dimension at most
+operator `Z` on the sites of `M`, within `1 / 8` of the soft truncation
+`h_{4,60}(H_M - (ε' - 10))`, of norm at most `144` and bond dimension at most
 `q ^ (30 log(L + 2) + 160)`, whose least eigenvalue satisfies
-`|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`.
+`|ε_M - (ε' - 10 + λ₁(Z))| < 1 / 2`. The approximation of `H_M` is part of the statement because a
+multiple of the identity satisfies the norm, bond and energy bounds.
 
 This is the correct form of the energy assertion of ALVV, arXiv:1602.08828v2, Theorems
 `t:aisefficient` and `t:aisgaplessefficient`, lines 1360–1457: the bounded operator is centred
@@ -364,15 +366,17 @@ theorem exists_centered_regional_energy_mpo {L q l r : ℕ} [NeZero q] (hL : 0 <
     let hHM := (posSemidef_regionalHamiltonian hlr hrL h0).isHermitian
     ∃ B : ℕ, 1 ≤ B ∧ Real.log B ≤ (30 * Real.log ((L : ℝ) + 2) + 160) * Real.log q ∧
       ∀ epsHat : ℝ, |minEigenvalue hHM - epsHat| ≤ 10 →
-        ∃ (Z : Matrix (Fin (r - l) → Fin q) (Fin (r - l) → Fin q) ℂ) (hZ : Z.IsHermitian),
+        ∃ (Z : Matrix (Fin (r - l) → Fin q) (Fin (r - l) → Fin q) ℂ)
+          (hZ : IsRegionalEnergyOperator hlr hrL Φ epsHat Z),
           IsOpenMPS (r - l) (q * q) B (fun w ↦ Z
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) ∧
-          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ)| < 1 / 2 := by
+          ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ.isHermitian)| <
+            1 / 2 := by
   intro hHM
   obtain ⟨B, hB, hlogB, h⟩ := exists_isRegionalEnergyOperator_mpo hL hlr hrL Φ h0 h1
   refine ⟨B, hB, hlogB, fun epsHat hest ↦ ?_⟩
   obtain ⟨Z, hZ, hopen⟩ := h epsHat hest
-  exact ⟨Z, hZ.isHermitian, hopen, hZ.norm_le_and_energy h0 hest⟩
+  exact ⟨Z, hZ, hopen, hZ.norm_le_and_energy h0 hest⟩
 
 end TNLean.MPS.AreaLaw.ALVV

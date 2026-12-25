@@ -47,10 +47,8 @@ adapted to a spanning tree of the region.
     \label{thm:peps_region_internal_bond_count}
     \lean{TNLean.PEPS.sum_boundaryRestriction_eq_card,
         TNLean.PEPS.sum_translated_boundaryRestriction_eq_card,
-        TNLean.PEPS.sum_boundaryRestriction_translations_eq_card,
         TNLean.PEPS.regionInternalEdgeEquiv,
-        TNLean.PEPS.card_regionIncident_not_boundary,
-        TNLean.PEPS.sum_regionBoundary_translations_eq_card}
+        TNLean.PEPS.card_regionIncident_not_boundary}
     \leanok
     Fix the crossing configurations $\mu,\nu$ and a simultaneous
     translation $g$. Pairs of incident configurations satisfying
@@ -224,8 +222,7 @@ adapted to a spanning tree of the region.
 \begin{lemma}[Canonical regular block in spanning-tree coordinates]%
     \label{thm:peps_regular_region_projector_coordinates}
     \lean{TNLean.PEPS.regularRegionCoordinates_rootLabels_of_tree_compatibility,
-        TNLean.PEPS.regularProjectorOpenRegionMatrix_coordinates,
-        TNLean.PEPS.regularProjectorOpenRegionMatrix_exists_normalized_ancilla}
+        TNLean.PEPS.regularProjectorOpenRegionMatrix_coordinates}
     \leanok
     \uses{def:peps_regular_region_coordinates}
     Let $R$ have a spanning tree $T$ rooted at $o$, and let every local
@@ -239,14 +236,8 @@ adapted to a spanning tree of the region.
         \mathbf 1_{\{z=1\}}.
         \label{eq:peps_region_projector_coordinates}
     \end{align}
-    No nonempty-boundary assumption is required.
-
-    Let $N$ be the number of pairs $(a,r)$, with $r_o=1$, and put
-    $\phi(a,r,z)=N^{-1/2}\mathbf 1_{\{z=1\}}$. In the coefficient form of the regular blocking construction
-    of \cite[\S6.2--6.3]{Schuch2010PEPS}, $\|\phi\|^2=1$,
-    and (\ref{eq:peps_region_projector_coordinates}) factors as
-    $\gamma P_{\partial R}(y,\theta)\phi(a,r,z)$, where
-    $\gamma=|G|^{1-|R|}\sqrt N>0$.
+    No nonempty-boundary assumption is required. This is the coefficient form of the regular
+    blocking construction of \cite[\S6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_open_region_projector}
@@ -262,9 +253,7 @@ adapted to a spanning tree of the region.
     The bond labels are then uniquely determined by $x$, and boundary
     compatibility is precisely $y=x\theta$. Consequently the coefficient
     is $|G|^{-|R|}\sum_x\mathbf 1_{\{y=x\theta,\ z=1\}}$,
-    which is (\ref{eq:peps_region_projector_coordinates}). There are
-    exactly $N$ nonzero ancillary coefficients, each of modulus
-    $N^{-1/2}$, proving the stated normalization.
+    which is (\ref{eq:peps_region_projector_coordinates}).
 \end{proof}
 
 \begin{lemma}[Isometry of a connected regular block]%

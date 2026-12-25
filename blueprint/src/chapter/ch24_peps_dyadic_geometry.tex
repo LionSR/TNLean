@@ -892,7 +892,7 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
         \mathcal P(v,t)=\{v+(\sigma t,jt/1000),\ v+(jt/1000,\sigma t):\sigma\in\{\pm1\},\ j\in\mathbb Z,\ |j|\le6\}
         \label{eq:pdg_rim_pattern}
     \end{align}
-    consists of $52$ points at sup distance $t$ from $v$, with pairwise sup
+    is a finite set of points at sup distance $t$ from $v$, with pairwise sup
     distance at least $t/1000$. Every unmodified guide is locally constant off the
     grid lines and the curves $x\in\{-6,\dots,1\}$ of the four edges. For $2t<n$
     and $v\in n\mathbb Z^2$, every rim point $p$ with $|p-v|=t$ at which an
@@ -1004,7 +1004,7 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     depend neither on $n$ nor on $t$. Homogenizing on
     $\bigcup_{w\in\mathcal M}B(w,t)$ for a finite set
     $\mathcal M\subset n\mathbb Z^2$ with $v\in\mathcal M$ agrees with homogenizing
-    on $B(v,t)$ in $\overline B(v,4t)$
+    on $B(v,t)$ in $B(v,4t)$
     (\cite[Section~7, lines 464--505]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
 \begin{proof}
@@ -1018,7 +1018,7 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     label-equality types preserves true vertices. For
     $w\in\mathcal M\setminus\{v\}$, $B(w,t)$ lies at distance $>n-t>7t>4t$ from
     $v$, so simultaneous homogenization agrees with homogenization at one corner
-    on $\overline B(v,4t)$.
+    on $B(v,4t)$.
 \end{proof}
 
 \begin{lemma}[Block positions in a window]
@@ -1276,7 +1276,7 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     most $32$ such repaintings), and every junction resize using $(j,r,s)$ is
     $1$-near $(j,r,s)$ and is one of at most $9$ junctions. Consequently, if each
     event has at most $G$ gates and each gate involves only parties used by its
-    event, every block party participates in at most $41G\le64G$ gates
+    event, every block party participates in at most $64G$ gates
     (\cite[Proposition~7.1, item~2, lines 597--618]{OpenAI2026PolynomialPEPS}).
 \end{lemma}
 

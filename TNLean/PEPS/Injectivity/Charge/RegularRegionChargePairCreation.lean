@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularChargePair
-public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
 import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 import QICLean.Algebra.Matrix.MonomialMatrix

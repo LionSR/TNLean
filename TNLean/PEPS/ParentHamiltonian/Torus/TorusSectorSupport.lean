@@ -14,6 +14,7 @@ import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
 import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
 import QICLean.Channel.Schmidt.MaximalOverlap
+import TNLean.PEPS.Injectivity.Entropy.TorusRegionDensity
 
 /-!
 # Coherent torus sectors recover interior regional ground spaces
@@ -101,7 +102,8 @@ theorem IsGInjective.range_torusClosureSuperpositionCut_eq_regionGroundSpace_int
   have hSC := isSimplyConnected_torusRegionRealization_rectangle
     xStart yStart xLen yLen hxPos hyPos hxLen hyLen hxEnd.le hyEnd.le
   obtain ⟨hpos, -, -, hrank, -, -⟩ :=
-    ha.torusPhysicalCut_rank_zeroEntropy_of_isSimplyConnected R hR hSC pairs hcomm μ hne
+    ha.torusRegion_rank_zeroEntropy R hR hSC pairs hcomm μ hne
+  rw [card_torusCrossingBond] at hrank
   let Ψ := ∑ i, μ i • torusGClosure (width := width) (height := height)
     (leftRegularMatrix G) a (pairs i).1 (pairs i).2
   let K := ManyBody.cutMatrix R Ψ

@@ -11,7 +11,7 @@ public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
 # The comparison region of the open-lattice normal PEPS Fundamental Theorem
 
 The final comparison of the normal PEPS Fundamental Theorem runs over a region `R` and the
-one-site-larger region `S = R ∪ {v}` (arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+one-site-larger region `S = R ∪ {v}` (arXiv:1804.04964, Section 4, proof of Theorem 3, lines
 1519--1571 of `Papers/1804.04964/paper_normal.tex`).  This file builds that pair on the finite
 open square lattice at a parametric offset `(a, b)`: the **comparison region** is the `3 × 3`
 coordinate square at `(a, b)` minus its lower-left corner, so that
@@ -35,7 +35,7 @@ window is the set of offsets the open blocking geometry reaches.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1571
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1571
   of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -59,7 +59,7 @@ def normalSquareComparisonSquare (a b : ℕ) : Finset (SquareLatticeVertex width
 /-- The comparison region: the `3 × 3` square at `(a, b)` minus its lower-left corner,
 presented as the union of a `2 × 3` rectangle and a `3 × 2` rectangle.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex` (the displayed regions `R` and `S`). -/
 def normalSquareComparisonRegion (a b : ℕ) : Finset (SquareLatticeVertex width height) :=
   squareLatticeContiguousRectangle (a + 1) b 2 3 ∪
@@ -69,7 +69,7 @@ def normalSquareComparisonRegion (a b : ℕ) : Finset (SquareLatticeVertex width
 boundary edge of the comparison square and the comparison region carries the interior margins of
 the open edge-blocking geometry.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1571 of
 `Papers/1804.04964/paper_normal.tex`; the window records which offsets the open-lattice blocking
 frames reach. -/
 def IsNormalSquareComparisonWindow (width height a b : ℕ) : Prop :=
@@ -157,7 +157,7 @@ variable {κ : RegionInjectivityData (SquareLatticeVertex width height)}
 /-- The comparison region is injective: it is the union of a `2 × 3` and a `3 × 2` source
 rectangle.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union` and proof of Theorem 3, lines
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union` and proof of Theorem 3, lines
 1322--1544 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem comparisonRegion_injective (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hUnion : RegionInjectivityUnionClosure κ) {a b : ℕ}
@@ -169,7 +169,7 @@ theorem comparisonRegion_injective (h : NormalSquareLatticeRectangleInjectivityH
 
 /-- The comparison square is injective: it is a `3 × 3` rectangle.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union` and proof of Theorem 3, lines
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union` and proof of Theorem 3, lines
 1322--1544 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem comparisonSquare_injective (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hUnion : RegionInjectivityUnionClosure κ) {a b : ℕ}
@@ -182,7 +182,7 @@ theorem comparisonSquare_injective (h : NormalSquareLatticeRectangleInjectivityH
 bands, each of source shape.  These are the placement margins of the source's "if the PEPS is at
 least `5 × 5`, their complement regions `R^c` and `S^c` are also injective" (line 1543).
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union` and proof of Theorem 3, lines
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union` and proof of Theorem 3, lines
 1322--1544 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem compl_comparisonSquare_injective
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
@@ -202,7 +202,7 @@ theorem compl_comparisonSquare_injective
 /-- The complement of the comparison region is injective: it is the union of the four bands and
 a `3 × 2` corner rectangle.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union` and proof of Theorem 3, lines
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union` and proof of Theorem 3, lines
 1322--1544 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem compl_comparisonRegion_injective
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
@@ -263,7 +263,7 @@ bare-edge absorbed equality of the interior gauge family is available on all of 
 
 /-- Every boundary edge of the comparison square at a window offset is an interior edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1571 of
 `Papers/1804.04964/paper_normal.tex`; the open-lattice placement margins. -/
 theorem normalSquareInteriorEdgeDatum_of_boundary_comparisonSquare {a b : ℕ}
     (hwin : IsNormalSquareComparisonWindow width height a b)
@@ -292,7 +292,7 @@ theorem normalSquareInteriorEdgeDatum_of_boundary_comparisonSquare {a b : ℕ}
 
 /-- Every boundary edge of the comparison region at a window offset is an interior edge.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1571 of
 `Papers/1804.04964/paper_normal.tex`; the open-lattice placement margins. -/
 theorem normalSquareInteriorEdgeDatum_of_boundary_comparisonRegion {a b : ℕ}
     (hwin : IsNormalSquareComparisonWindow width height a b)

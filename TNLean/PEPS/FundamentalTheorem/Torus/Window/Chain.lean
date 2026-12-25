@@ -14,9 +14,9 @@ import Mathlib.Data.ZMod.Basic
 The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
 `Papers/1804.04964/paper_normal.tex`) chains the consecutive-window comparisons of
-`TNLean/PEPS/FundamentalTheorem/Torus/Window/DeformedWindow.lean` across the staircase patch around
-a lattice edge, then strips the patch down to the two end windows by completing and inverting
-the corner block.  This file is the geometry of that chaining and stripping, scoped
+`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/DeformedWindow.lean` across the staircase
+patch around a lattice edge, then strips the patch down to the two end windows by completing
+and inverting the corner block.  This file is the geometry of that chaining and stripping, scoped
 in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Steps 2--3.
 
 ## The staircase patch and the corner block

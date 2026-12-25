@@ -187,81 +187,43 @@ theorem isMulCoboundary₂_klein_of_commPhase_eq_one
   have hbc : kb * kc = ka := by decide
   have hcb : kc * kb = ka := by decide
   have hcc : kc * kc = 1 := by decide
-  have h13 : ω (ka, kc) * ω (ka, kb) = ω (ka, ka) * ω (1, 1) := by
-    have h := hc ka ka kb; rw [haa, habc, h1L] at h; exact h.symm
-  have h31 : ω (ka, kb) * ω (kc, ka) = ω (1, 1) * ω (ka, ka) := by
-    have h := hc kb ka ka; rw [hbac, haa, hab, h1R] at h; exact h
-  have h32 : ω (ka, kb) * ω (kc, kb) = ω (1, 1) * ω (kb, kb) := by
-    have h := hc ka kb kb; rw [habc, hbb, h1R] at h; exact h
-  have h23 : ω (kb, kc) * ω (ka, kb) = ω (kb, kb) * ω (1, 1) := by
-    have h := hc kb kb ka; rw [hbb, hbac, hab, h1L] at h; exact h.symm
-  have h33 : ω (ka, kb) * ω (kc, kc) = ω (ka, ka) * ω (kb, kc) := by
-    have h := hc ka kb kc; rw [habc, hbc] at h; exact h
   obtain ⟨ra, hra⟩ := exists_unit_sq_eq (ω (1, 1) * ω (ka, ka))
   obtain ⟨rb, hrb⟩ := exists_unit_sq_eq (ω (1, 1) * ω (kb, kb))
+  -- All values of `ω` are monomials in `ω (1, 1)`, `ω (ka, kb)`, `ra` and `rb`.
+  have h11 : ω (ka, ka) = ra * ra * (ω (1, 1))⁻¹ := by rw [hra, mul_inv_cancel_comm]
+  have h22 : ω (kb, kb) = rb * rb * (ω (1, 1))⁻¹ := by rw [hrb, mul_inv_cancel_comm]
+  have h13 : ω (ka, kc) = ra * ra * (ω (ka, kb))⁻¹ := by
+    have h := hc ka ka kb
+    rw [haa, habc, h1L] at h; rw [eq_mul_inv_iff_mul_eq, ← h, hra, mul_comm]
+  have h31 : ω (kc, ka) = ra * ra * (ω (ka, kb))⁻¹ := by
+    have h := hc kb ka ka
+    rw [hbac, haa, hab, h1R] at h; rw [eq_mul_inv_iff_mul_eq, mul_comm, h, hra]
+  have h32 : ω (kc, kb) = rb * rb * (ω (ka, kb))⁻¹ := by
+    have h := hc ka kb kb
+    rw [habc, hbb, h1R] at h; rw [eq_mul_inv_iff_mul_eq, mul_comm, h, hrb]
+  have h23 : ω (kb, kc) = rb * rb * (ω (ka, kb))⁻¹ := by
+    have h := hc kb kb ka
+    rw [hbb, hbac, hab, h1L] at h; rw [eq_mul_inv_iff_mul_eq, ← h, hrb, mul_comm]
+  have h33 : ω (kc, kc) = ω (ka, ka) * ω (kb, kc) * (ω (ka, kb))⁻¹ := by
+    have h := hc ka kb kc
+    rw [habc, hbc] at h; rw [eq_mul_inv_iff_mul_eq, mul_comm, h]
   let φ : Multiplicative (ZMod 2 × ZMod 2) → ℂˣ := fun x ↦
     if x = 1 then ω (1, 1)
     else if x = ka then ra
     else if x = kb then rb
     else ra * rb * (ω (ka, kb))⁻¹
-  refine ⟨φ, fun x y ↦ ?_⟩
-  change φ y / φ (x * y) * φ x = ω (x, y)
   have hφ1 : φ 1 = ω (1, 1) := by simp [φ]
   have hφa : φ ka = ra := by simp [φ, show ka ≠ 1 by decide]
   have hφb : φ kb = rb := by simp [φ, show kb ≠ 1 by decide, show kb ≠ ka by decide]
   have hφc : φ kc = ra * rb * (ω (ka, kb))⁻¹ := by
     simp [φ, show kc ≠ 1 by decide, show kc ≠ ka by decide, show kc ≠ kb by decide]
-  have mul_eq_of_unit : ∀ u v w : ℂˣ, u * w = v * w → u = v := fun _ _ _ h ↦ mul_right_cancel h
+  refine ⟨φ, fun x y ↦ ?_⟩
+  change φ y / φ (x * y) * φ x = ω (x, y)
   rcases klein_cases x with rfl | rfl | rfl | rfl <;>
-    rcases klein_cases y with rfl | rfl | rfl | rfl
-  · simp [hφ1]
-  · simp [hφ1, hφa, h1L]
-  · simp [hφ1, hφb, h1L]
-  · simp [hφ1, hφc, h1L]
-  · simp [hφ1, hφa, h1R]
-  · rw [haa, hφa, hφ1, div_mul_eq_mul_div, hra, mul_div_cancel_left]
-  · rw [habc, hφa, hφb, hφc]; apply Units.ext; push_cast; field_simp
-  · rw [hac, hφa, hφb, hφc]
-    apply mul_eq_of_unit _ _ (ω (ka, kb))
-    rw [h13]; apply Units.ext; push_cast
-    have hra' := congrArg Units.val hra; push_cast at hra'
-    field_simp; linear_combination hra'
-  · simp [hφ1, hφb, h1R]
-  · rw [hbac, hφa, hφb, hφc, hab]; apply Units.ext; push_cast; field_simp
-  · rw [hbb, hφb, hφ1, div_mul_eq_mul_div, hrb, mul_div_cancel_left]
-  · rw [hbc, hφa, hφb, hφc]
-    apply mul_eq_of_unit _ _ (ω (ka, kb))
-    rw [h23]; apply Units.ext; push_cast
-    have hrb' := congrArg Units.val hrb; push_cast at hrb'
-    field_simp; linear_combination hrb'
-  · simp [hφ1, hφc, h1R]
-  · rw [hca, hφa, hφb, hφc]
-    apply mul_eq_of_unit _ _ (ω (ka, kb))
-    rw [mul_comm (ω (kc, ka)), h31]; apply Units.ext; push_cast
-    have hra' := congrArg Units.val hra; push_cast at hra'
-    field_simp; linear_combination hra'
-  · rw [hcb, hφa, hφb, hφc]
-    apply mul_eq_of_unit _ _ (ω (ka, kb))
-    rw [mul_comm (ω (kc, kb)), h32]; apply Units.ext; push_cast
-    have hrb' := congrArg Units.val hrb; push_cast at hrb'
-    field_simp; linear_combination hrb'
-  · rw [hcc, hφ1, hφc]
-    apply mul_eq_of_unit _ _ (ω (ka, kb) * ω (ka, kb))
-    have h33' : ω (kc, kc) * (ω (ka, kb) * ω (ka, kb)) =
-        ω (ka, ka) * (ω (kb, kb) * ω (1, 1)) := by
-      calc ω (kc, kc) * (ω (ka, kb) * ω (ka, kb))
-          = (ω (ka, kb) * ω (kc, kc)) * ω (ka, kb) := by ac_rfl
-        _ = ω (ka, ka) * (ω (kb, kc) * ω (ka, kb)) := by rw [h33]; ac_rfl
-        _ = ω (ka, ka) * (ω (kb, kb) * ω (1, 1)) := by rw [h23]
-    rw [h33']; apply Units.ext; push_cast
-    have hra' := congrArg Units.val hra; push_cast at hra'
-    have hrb' := congrArg Units.val hrb; push_cast at hrb'
-    field_simp
-    calc (ra : ℂ) ^ 2 * (rb : ℂ) ^ 2
-        = ((ra : ℂ) * (ra : ℂ)) * ((rb : ℂ) * (rb : ℂ)) := by ring
-      _ = ((ω (1, 1) : ℂ) * (ω (ka, ka) : ℂ)) * ((ω (1, 1) : ℂ) * (ω (kb, kb) : ℂ)) := by
-          rw [hra', hrb']
-      _ = _ := by ring
+    rcases klein_cases y with rfl | rfl | rfl | rfl <;>
+    simp only [one_mul, mul_one, haa, hbb, habc, hbac, hac, hca, hbc, hcb, hcc, hφ1, hφa, hφb,
+      hφc, h1L, h1R, hab, h33, h11, h22, h13, h31, h32, h23, div_self', div_mul_cancel] <;>
+    (apply Units.ext; push_cast; field_simp)
 
 /-- Two 2-cocycles on `ℤ₂ × ℤ₂` have the same class in `H²(ℤ₂ × ℤ₂, ℂˣ)` iff they have the same
 commutator phase on the generators `(1, 0)` and `(0, 1)`. -/

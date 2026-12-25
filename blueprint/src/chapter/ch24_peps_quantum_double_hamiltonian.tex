@@ -381,7 +381,7 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
     \lean{TNLean.PEPS.quantumDoubleKHamiltonianFin_stripe_local_equivalence,
         TNLean.PEPS.exists_quantumDoubleKHamiltonianFin_common_density_of_isSimplyConnected}
     \leanok
-    \uses{thm:peps_qd_parent_comparison,thm:peps_parent_ground_state_density,thm:peps_parent_ground_state_local_equivalence}
+    \uses{thm:peps_qd_parent_comparison,thm:peps_torus_topological_entropy,thm:peps_torus_ground_state_local_equivalence}
     Under the hypotheses of Theorem~\ref{thm:peps_qd_parent_comparison}, for
     every two nonzero vectors $\psi,\phi\in\ker H_{\rm QD}^{\rm fin}$, their
     unit-norm normalizations $\psi/\|\psi\|$ and $\phi/\|\phi\|$ (equivalently,
@@ -396,12 +396,12 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:peps_qd_parent_comparison,lem:peps_qd_k_tensor_g_isometric,thm:peps_parent_ground_state_density,thm:peps_parent_ground_state_local_equivalence}
+    \uses{thm:peps_qd_parent_comparison,lem:peps_qd_k_tensor_g_isometric,thm:peps_torus_topological_entropy,thm:peps_torus_ground_state_local_equivalence}
     By Theorem~\ref{thm:peps_qd_parent_comparison},
-    $\ker H_{\rm QD}^{\rm fin}$ equals the canonical left-regular parent
-    Hamiltonian kernel of the $G$-isometric tensor $K^{\rm L}$. Applying
-    Lemmas~\ref{thm:peps_parent_ground_state_local_equivalence} and
-    \ref{thm:peps_parent_ground_state_density} yields both conclusions directly.
+    $\ker H_{\rm QD}^{\rm fin}$ is the ground space of the plaquette parent
+    Hamiltonian of the $G$-isometric tensor $K^{\rm L}$. Applying
+    Theorems~\ref{thm:peps_torus_ground_state_local_equivalence} and
+    \ref{thm:peps_torus_topological_entropy} yields both conclusions directly.
 \end{proof}
 
 \paragraph{Stability under local perturbations.}
@@ -492,11 +492,12 @@ perturbations by the theorem of Bravyi, Hastings and Michalakis
         TNLean.PEPS.isHermitian_quantumDoubleKHamiltonian}
     \leanok
     \uses{def:peps_qd_lattice_hamiltonian,def:peps_pair_conjugacy}
-    \cite{BravyiHastingsMichalakis2010}. Let $\kappa\in\N$, let
-    $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$, and let $0<\beta<\alpha$.
-    There are $J_0>0$, $c_1\ge0$, $C,c>0$, $L_0\in\N$ and a function $\varepsilon$ with
-    $\lvert\varepsilon(L)\rvert\le Ce^{-cL^\beta}$ such that the following holds for every finite
-    group $G$, every $L\ge L_0$ and all periods $L\le W,H\le\kappa L$. Let
+    \cite{BravyiHastingsMichalakis2010}. Let $\kappa\in\N$, let $f:\N\to[0,\infty)$ decay faster
+    than every power, that is, $\sup_r(r+1)^qf(r)<\infty$ for every $q\in\N$, and let
+    $0<\beta<\alpha\le1$. There are $J_0>0$, $c_1\ge0$, $L_0\in\N$ and a function $\varepsilon$ that
+    decays faster than every power, with $\lvert\varepsilon(L)\rvert\le Ce^{-cL^\beta}$ for some
+    $C,c>0$ if $f(r)\le C_fe^{-c_fr^\alpha}$ for some $C_f,c_f>0$, such that the following holds for
+    every finite group $G$, every $L\ge L_0$ and all periods $L\le W,H\le\kappa L$. Let
     $Y=\sum_{x\in V}\sum_{r<N}Y_{x,r}$, where $Y_{x,r}$ is a Hermitian operator supported on
     $\Lambda_x(r)$ with $\lVert Y_{x,r}\rVert\le Jf(r)$ and $0\le J\le J_0$. Then there is $e\in\R$
     such that $H_{\rm QD}+Y$ has exactly $\lvert\mathcal K_G\rvert$ eigenvalues in
@@ -517,8 +518,9 @@ perturbations by the theorem of Bravyi, Hastings and Michalakis
 
 \begin{proof}\leanok
     \uses{thm:peps_qd_local_order,lem:peps_qd_uniformly_local,thm:peps_qd_torus_kernel,lem:peps_qd_lattice_hamiltonian_commute}
-    The terms of $H_{\rm QD}$ are commuting projections with a common kernel vector. Let $M$ be the
-    largest integer with $2M+6\le L$. Then $\lvert V\rvert=WH\le49\kappa^2(M+1)^2$, and by
+    The terms of $H_{\rm QD}$ are commuting projections with a common kernel vector. Let
+    $M=\lfloor L/4\rfloor$ and $L\ge12$. Then $2M+6\le L$ and
+    $\lvert V\rvert=WH\le16\kappa^2(M+1)^2$, and by
     Theorem~\ref{thm:peps_qd_local_order} the ground states of a ball of radius $r+l$ cannot be
     distinguished on the ball of radius $r$ for $r\le M$ and $l\ge2$. With the constants of
     Lemma~\ref{lem:peps_qd_uniformly_local}, the stability theorem for commuting projections with

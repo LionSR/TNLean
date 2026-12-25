@@ -223,7 +223,7 @@ private theorem sq_pow_le_bond (q ℓ : ℕ) (hℓ : 4 ≤ ℓ) :
 
 /-- The logarithm of the bond-dimension bound is `O(u⁵ / g²)`, the form `2^{Õ(γ⁻² log⁵ d)}` of
 ALVV, arXiv:1602.08828v2, Theorem `t:aisff`, line 1586. -/
-private theorem log_bond_le (A : ℝ) (hA : 1 ≤ A) (d : ℕ) (hd : 2 ≤ d) (g : ℝ) (hg : 0 < g)
+theorem log_bond_le (A : ℝ) (hA : 1 ≤ A) (d : ℕ) (hd : 2 ≤ d) (g : ℝ) (hg : 0 < g)
     (hg1 : g ≤ 1) (ℓ : ℕ) (hℓ : 1 ≤ ℓ)
     (hupper : (ℓ : ℝ) ≤ (A + 1) * (1 + Real.log d + Real.log (1 / g)) ^ 2 / g) :
     Real.log (((d ^ 2 + 4) ^ (ℓ ^ 2 + 1) : ℕ) : ℝ) ≤

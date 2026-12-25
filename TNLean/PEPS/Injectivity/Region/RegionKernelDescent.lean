@@ -295,60 +295,13 @@ theorem regionBoundaryLabel_regionBoundaryWitness (hpos : ∀ f : Edge G, 0 < A.
   have h : ManyBody.IsRegionBoundaryEdge (G := G) R f.val := f.property
   rw [regionBoundaryWitness, dite_eq_left h]
 
-/-- An edge touches `R` when at least one of its endpoints lies in `R`. The edges
-touching `R` are the crossing edges together with the internal edges of `R`. -/
-def IsTouchingEdge (R : Finset V) (f : Edge G) : Prop :=
-  f.val.1 ∈ R ∨ f.val.2 ∈ R
-
-instance (R : Finset V) (f : Edge G) : Decidable (IsTouchingEdge (G := G) R f) := by
-  unfold IsTouchingEdge; infer_instance
-
-/-- Labels on the edges touching `R`. The terminal kernel condition fixes these. -/
-abbrev TouchConfig (A : Tensor G d) (R : Finset V) : Type _ :=
-  (f : {f : Edge G // IsTouchingEdge (G := G) R f}) → Fin (A.bondDim f.val)
-
-/-- Labels on the edges entirely outside `R` (neither endpoint in `R`). The
-terminal kernel condition leaves these free. -/
-abbrev ExteriorConfig (A : Tensor G d) (R : Finset V) : Type _ :=
-  (f : {f : Edge G // ¬ IsTouchingEdge (G := G) R f}) → Fin (A.bondDim f.val)
-
-/-- A global virtual configuration is the labels on the edges touching `R`
-together with the labels on the edges entirely outside `R`. -/
-noncomputable def regionTouchSplit (A : Tensor G d) (R : Finset V) :
-    VirtualConfig A ≃ TouchConfig (G := G) A R × ExteriorConfig (G := G) A R :=
-  Equiv.piEquivPiSubtypeProd (fun f : Edge G => IsTouchingEdge (G := G) R f)
-    (fun f => Fin (A.bondDim f))
-
-omit [Fintype V] in
-@[simp] theorem regionTouchSplit_symm_apply_touch (A : Tensor G d) (R : Finset V)
-    (t : TouchConfig (G := G) A R) (x : ExteriorConfig (G := G) A R)
-    (f : {f : Edge G // IsTouchingEdge (G := G) R f}) :
-    (regionTouchSplit (G := G) A R).symm (t, x) f.val = t f := by
-  rw [regionTouchSplit, Equiv.piEquivPiSubtypeProd_symm_apply, dite_eq_left f.property]
-
-omit [Fintype V] in
-/-- The boundary label of a split configuration depends only on the touching
-part: every crossing edge touches `R`. -/
-theorem regionBoundaryLabel_regionTouchSplit_symm (A : Tensor G d) (R : Finset V)
-    (t : TouchConfig (G := G) A R) (x x' : ExteriorConfig (G := G) A R) :
-    regionBoundaryLabel (G := G) A R ((regionTouchSplit (G := G) A R).symm (t, x)) =
-      regionBoundaryLabel (G := G) A R ((regionTouchSplit (G := G) A R).symm (t, x')) := by
-  funext f
-  have ht : IsTouchingEdge (G := G) R f.val := ManyBody.isRegionBoundaryEdge_touches (G :=
-      G) R f.property
-  change (regionTouchSplit (G := G) A R).symm (t, x) f.val =
-    (regionTouchSplit (G := G) A R).symm (t, x') f.val
-  rw [regionTouchSplit_symm_apply_touch (G := G) A R t x ⟨f.val, ht⟩,
-    regionTouchSplit_symm_apply_touch (G := G) A R t x' ⟨f.val, ht⟩]
-
 /-- The kernel condition at the empty region forces the coefficient family to
 vanish.
 
-At the empty region the agreement indicator constrains exactly the edges
-touching `R`. The boundary witness pins those edges, so the sum collapses to a
-positive multiple (the number of exterior configurations) of the coefficient at
-the given boundary label, and the multiplicity is nonzero because every bond
-dimension is positive. -/
+At the empty region the agreement indicator constrains every edge touching `R`,
+hence the boundary label. The sum is therefore the coefficient at the given
+boundary label times the number of configurations that agree with the boundary
+witness on these edges, which is positive. -/
 theorem regionKernelCondition_empty_eq_zero (hA : IsVertexInjective A)
     (hpos : ∀ f : Edge G, 0 < A.bondDim f)
     (c : RegionBoundaryConfig (G := G) A R →₀ ℂ)
@@ -368,95 +321,29 @@ theorem regionKernelCondition_empty_eq_zero (hA : IsVertexInjective A)
       exact ⟨fun _ => τ0⟩
   obtain ⟨τ⟩ := hτ
   ext ρ
-  set W := regionBoundaryWitness (G := G) A R hpos ρ with hW
-  set tW : TouchConfig (G := G) A R := fun f => W f.val with htW
-  have hKρ := hK W τ
-  -- The product over the empty region is `1`.
-  have hKρ' : (∑ ζ : VirtualConfig A,
-      rbExposedIndicator (G := G) A R ∅ ζ W *
-        c (regionBoundaryLabel (G := G) A R ζ)) = 0 := by
-    rw [← hKρ]
-    refine Finset.sum_congr rfl ?_
-    intro ζ _
+  let W := regionBoundaryWitness (G := G) A R hpos ρ
+  -- The indicator pins every edge touching `R`, hence the boundary label.
+  have hterm : ∀ ζ : VirtualConfig A, rbExposedIndicator (G := G) A R ∅ ζ W *
+      c (regionBoundaryLabel (G := G) A R ζ) * ∏ v ∈ (∅ : Finset V),
+        A.component v (fun ie => ζ ie.val) (τ v) =
+          rbExposedIndicator (G := G) A R ∅ ζ W * c ρ := by
+    intro ζ
     rw [Finset.prod_empty, mul_one]
-  -- Split the sum over the touching/exterior parts of the configuration.
-  rw [← Equiv.sum_comp (regionTouchSplit (G := G) A R).symm, Fintype.sum_prod_type] at hKρ'
-  -- The exposed indicator at `∅` constrains exactly the touching edges, so it
-  -- depends only on the touching part `t`.
-  have hExp : ∀ (t : TouchConfig (G := G) A R) (x : ExteriorConfig (G := G) A R),
-      rbExposedIndicator (G := G) A R ∅
-          ((regionTouchSplit (G := G) A R).symm (t, x)) W =
-        if t = tW then 1 else 0 := by
-    intro t x
     unfold rbExposedIndicator
-    congr 1
-    apply propext
-    constructor
-    · intro h
-      funext f
-      have ht : IsTouchingEdge (G := G) R f.val := f.property
-      have := h f.val ht (by simp) (by simp)
-      rwa [regionTouchSplit_symm_apply_touch (G := G) A R t x f] at this
-    · intro h f hf _ _
-      have ht : IsTouchingEdge (G := G) R f := hf
-      rw [regionTouchSplit_symm_apply_touch (G := G) A R t x ⟨f, ht⟩]
-      exact congrFun h ⟨f, ht⟩
-  -- The boundary label of the split configuration depends only on `t`; pin it.
-  have hBdry : ∀ (x : ExteriorConfig (G := G) A R),
-      regionBoundaryLabel (G := G) A R
-          ((regionTouchSplit (G := G) A R).symm (tW, x)) = ρ := by
-    intro x
-    rw [regionBoundaryLabel_regionTouchSplit_symm (G := G) A R tW x
-      (fun f => ⟨0, hpos f.val⟩)]
-    have hWlabel : regionBoundaryLabel (G := G) A R W = ρ :=
-      regionBoundaryLabel_regionBoundaryWitness (G := G) A R hpos ρ
-    rw [← hWlabel]
-    funext f
-    have ht : IsTouchingEdge (G := G) R f.val :=
-      ManyBody.isRegionBoundaryEdge_touches (G := G) R f.property
-    change (regionTouchSplit (G := G) A R).symm (tW, _) f.val = W f.val
-    rw [regionTouchSplit_symm_apply_touch (G := G) A R tW _ ⟨f.val, ht⟩]
-  -- Carry out the inner exterior sum to expose the multiplicity.
-  simp_rw [hExp] at hKρ'
-  -- Factor the configuration-independent indicator out of the inner sum.
-  rw [show (∑ t : TouchConfig (G := G) A R, ∑ x : ExteriorConfig (G := G) A R,
-        (if t = tW then (1 : ℂ) else 0) *
-          c (regionBoundaryLabel (G := G) A R
-            ((regionTouchSplit (G := G) A R).symm (t, x)))) =
-      ∑ t : TouchConfig (G := G) A R,
-        (if t = tW then (1 : ℂ) else 0) *
-          ∑ x : ExteriorConfig (G := G) A R,
-            c (regionBoundaryLabel (G := G) A R
-              ((regionTouchSplit (G := G) A R).symm (t, x))) from by
-    refine Finset.sum_congr rfl ?_
-    intro t _
-    rw [Finset.mul_sum]] at hKρ'
-  simp_rw [ite_mul, one_mul, zero_mul] at hKρ'
-  rw [Finset.sum_ite_eq' Finset.univ tW
-      (fun t => ∑ x : ExteriorConfig (G := G) A R,
-        c (regionBoundaryLabel (G := G) A R
-          ((regionTouchSplit (G := G) A R).symm (t, x))))] at hKρ'
-  simp only [Finset.mem_univ, ite_true] at hKρ'
-  -- After pinning `t`, every summand equals `c ρ`.
-  rw [show (∑ x : ExteriorConfig (G := G) A R,
-        c (regionBoundaryLabel (G := G) A R
-          ((regionTouchSplit (G := G) A R).symm (tW, x)))) =
-      ∑ _x : ExteriorConfig (G := G) A R, c ρ from by
-    refine Finset.sum_congr rfl ?_
-    intro x _
-    rw [hBdry x]] at hKρ'
-  rw [Finset.sum_const, nsmul_eq_mul] at hKρ'
-  -- The multiplicity is a positive natural number, hence nonzero in `ℂ`.
-  have hcard : (Finset.univ : Finset (ExteriorConfig (G := G) A R)).Nonempty :=
-    ⟨fun f => ⟨0, hpos f.val⟩, Finset.mem_univ _⟩
-  have hmul : ((Finset.univ : Finset (ExteriorConfig (G := G) A R)).card : ℂ) ≠ 0 := by
-    rw [Ne, Nat.cast_eq_zero]
-    exact Finset.card_ne_zero_of_mem hcard.choose_spec
-  have hcρ : c ρ = 0 := by
-    rcases mul_eq_zero.mp hKρ' with h | h
-    · exact absurd h hmul
-    · exact h
-  simpa using hcρ
+    split_ifs with h
+    · rw [← regionBoundaryLabel_regionBoundaryWitness (G := G) A R hpos ρ]
+      refine congrArg (1 * c ·) (funext fun f => ?_)
+      exact h f.val (ManyBody.isRegionBoundaryEdge_touches (G := G) R f.property) (by simp)
+        (by simp)
+    · rw [zero_mul, zero_mul]
+  have hsum : (∑ ζ : VirtualConfig A, rbExposedIndicator (G := G) A R ∅ ζ W) * c ρ = 0 := by
+    rw [Finset.sum_mul]
+    exact (Finset.sum_congr rfl fun ζ _ => hterm ζ).symm.trans (hK W τ)
+  -- The number of configurations with these labels is positive.
+  refine (mul_eq_zero.mp hsum).resolve_left ?_
+  simp only [rbExposedIndicator, Finset.sum_boole]
+  exact Nat.cast_ne_zero.mpr (Finset.card_ne_zero_of_mem
+    (Finset.mem_filter.mpr ⟨Finset.mem_univ W, fun _ _ _ _ => rfl⟩))
 
 /-! ### The initial relation -/
 

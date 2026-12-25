@@ -11,7 +11,7 @@
         MPSTensor.GVBSData.finiteChainExpectation,
         MPSTensor.IsGVBSBoundaryLimit}
     \leanok
-    Fix physical dimension $d$ and auxiliary dimension $k$. A raw
+    Fix a physical dimension $d\geq1$ and an auxiliary dimension $k$. A raw
     \emph{generalized valence bond solid (GVBS) datum} $G=(W,\phi)$ consists of
     a linear map $W:\mathbb{C}^d\to\mathbb{C}^k\otimes\mathbb{C}^k$ (with matrix
     slices $(W_s)_{ab}=W_{(a,b),s}\in M_k(\mathbb{C})$) and a bond vector
@@ -311,7 +311,8 @@
         Section~3, and Section~4, lines~1703--1738]{Nachtergaele1996Spectral}.
     Then $\omega$ admits faithful left-canonical stationary generating data
     $(D',A',\rho')$ with $0<D'\le k$, minimal auxiliary dimension, and
-    normalized GVBS representation $G'$ such that:
+    normalized GVBS representation $G'$. Each of the following holds for
+    suitable such data:
     \begin{itemize}
         \item For every interval length $n$, the finite-interval restriction of
               $\omega$ is represented on every translate $[a,a+n)$ by a density

@@ -29,14 +29,12 @@ arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
 1. `Matrix.submatrix_four_det_eq_zero_of_rank_le_three_rect`: every `4 × 4` minor of a rectangular
    matrix of rank at most `3` vanishes.
-2. `Matrix.finrank_range_le_one_of_two_minor`: a rectangular complex matrix whose `2 × 2` minors
-   all vanish has rank at most `1`.
-3. `Matrix.compressed_transpose_rect`: rectangular transpose duality sending an `(a, b)`-compressed
+2. `Matrix.compressed_transpose_rect`: rectangular transpose duality sending an `(a, b)`-compressed
    subspace of `M_{m × n}(ℂ)` to an `(m - b, n - a)`-compressed subspace of `M_{n × m}(ℂ)`.
-4. `Matrix.rank_le_three_compressed_rect`: for `m ≥ 5` and `n ≥ 5`, every kernel-free subspace
+3. `Matrix.rank_le_three_compressed_rect`: for `m ≥ 5` and `n ≥ 5`, every kernel-free subspace
    `S ≤ M_{m × n}(ℂ)` whose elements all have rank at most `3` is either `(n - 2, 1)`-compressed
    or `(n - 1, 2)`-compressed.
-5. `Matrix.allSingular_rank_le_three_compressed_codim_two_or_transpose`: for `d ≥ 5`, every
+4. `Matrix.allSingular_rank_le_three_compressed_codim_two_or_transpose`: for `d ≥ 5`, every
    kernel-free subspace `S ≤ M_d(ℂ)` whose elements all have rank at most `3` is either
    `(d - 2, 1)`-compressed or its transpose is `(d - 2, 1)`-compressed.
 
@@ -240,18 +238,6 @@ private lemma antidiag_mul_inv {z : ℂ} (hz : z ≠ 0) :
   rw [Matrix.mul_fin_three, Matrix.one_fin_three]
   simp [hz]
 
-private lemma lower_col_one_mul_inv {x y : ℂ} (hx : x ≠ 0) :
-    (!![1, 0, 0; 0, x, 0; 0, y, 1] * !![1, 0, 0; 0, x⁻¹, 0; 0, -y * x⁻¹, 1] :
-      Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
-  rw [Matrix.mul_fin_three, Matrix.one_fin_three]
-  simp [hx]
-
-private lemma swap_col_one_mul_inv {y : ℂ} (hy : y ≠ 0) :
-    (!![1, 0, 0; 0, 0, 1; 0, y, 0] * !![1, 0, 0; 0, 0, y⁻¹; 0, 1, 0] :
-      Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
-  rw [Matrix.mul_fin_three, Matrix.one_fin_three]
-  simp [hy]
-
 /-- Every nonzero vector `a : Fin 3 → ℂ` can be sent to `e₀` by an invertible `3 × 3` matrix.
 Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_unit_fin_three_map_zero {a : Fin 3 → ℂ} (ha : a ≠ 0) :
@@ -273,33 +259,6 @@ theorem exists_unit_fin_three_map_zero {a : Fin 3 → ℂ} (ha : a ≠ 0) :
       exact mk _ _ (antidiag_mul_inv h2)
         ((Matrix.mulVec_single_one _ _).trans
           (funext fun | 0 => h0.symm | 1 => h1.symm | 2 => rfl))
-
-/-- For any nonzero `u : Fin 2 → ℂ`, there is a block-diagonal `1 ⊕ GL₂(ℂ)` matrix `T` fixing
-`e₀` (in both row `0` and column `0`) whose second column is `![0, u 0, u 1]`, so
-`Tinv *ᵥ ![0, u 0, u 1] = e₁`. Source context: arXiv:1708.00029, Theorem 4.1. -/
-theorem exists_unit_fin_three_fix_zero_col1 {u : Fin 2 → ℂ} (hu : u ≠ 0) :
-    ∃ T Tinv : Matrix (Fin 3) (Fin 3) ℂ,
-      T * Tinv = 1 ∧ Tinv * T = 1 ∧ T 0 1 = 0 ∧ T 0 2 = 0 ∧ Tinv 0 0 = 1 ∧
-      (∀ i : Fin 3, T i 0 = if i = 0 then 1 else 0) ∧
-      (∀ i : Fin 3, Tinv i 0 = if i = 0 then 1 else 0) ∧
-      T 1 1 = u 0 ∧ T 2 1 = u 1 ∧ Tinv *ᵥ ![0, u 0, u 1] = Pi.single 1 1 := by
-  have hvec (T Tinv : Matrix (Fin 3) (Fin 3) ℂ) (hTiT : Tinv * T = 1)
-      (h01 : T 0 1 = 0) (h11 : T 1 1 = u 0) (h21 : T 2 1 = u 1) :
-      Tinv *ᵥ ![0, u 0, u 1] = Pi.single 1 1 := by
-    have hcol : T *ᵥ Pi.single 1 1 = ![0, u 0, u 1] :=
-      (Matrix.mulVec_single_one _ _).trans (funext fun | 0 => h01 | 1 => h11 | 2 => h21)
-    rw [← hcol, Matrix.mulVec_mulVec, hTiT, Matrix.one_mulVec]
-  by_cases h0 : u 0 ≠ 0
-  · have h1 := lower_col_one_mul_inv (y := u 1) h0
-    have h2 := mul_eq_one_comm.mp h1
-    exact ⟨_, _, h1, h2, rfl, rfl, rfl, fun | 0 => rfl | 1 => rfl | 2 => rfl,
-      fun | 0 => rfl | 1 => rfl | 2 => rfl, rfl, rfl, hvec _ _ h2 rfl rfl rfl⟩
-  · push Not at h0
-    have h1u : u 1 ≠ 0 := fun h1 => hu (funext fun | 0 => h0 | 1 => h1)
-    have h1 := swap_col_one_mul_inv h1u
-    have h2 := mul_eq_one_comm.mp h1
-    exact ⟨_, _, h1, h2, rfl, rfl, rfl, fun | 0 => rfl | 1 => rfl | 2 => rfl,
-      fun | 0 => rfl | 1 => rfl | 2 => rfl, h0.symm, rfl, hvec _ _ h2 rfl h0.symm rfl⟩
 
 /-! ## Section 3: Rectangular rank-`≤ 3` compression (`m ≥ 5`, `n ≥ 5`) -/
 

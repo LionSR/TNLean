@@ -5,43 +5,30 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
 public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
 
 /-!
 # Region-level matrix insertion for the normal PEPS Fundamental Theorem
 
 For an arbitrary finite region `R`, this file inserts a matrix `M` on one of the
 edges crossing the boundary of `R` and contracts the lattice as the two blocks
-`R` and its complement `Vᶜ = univ \ R`. This is the region analogue of the
-edge-centred insertion chain of `TNLean.PEPS.Tensor.Network.Blocking` and
-`TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison`.
+`R` and its complement `Vᶜ = univ \ R`.
+In the injective case the region is a single vertex.
 
-There the two blocks are a single vertex `v` and its complement `V\{v}`, the
-shared bonds are the edges incident to `v`, and `edgeInsertedCoeff` inserts a
-matrix on one such edge. Here the two blocks are an arbitrary region `R` and its
-complement, the shared bonds are the edges crossing the boundary of `R`, and
-`regionInsertedCoeff` inserts a matrix on one such crossing edge.
-
-The development mirrors the edge-level chain piece by piece:
-
-* `regionInsertedCoeff` is the region analogue of `edgeInsertedCoeff`: insert `M`
-  on a boundary edge `f`, contract the region `R` on one side and its complement
-  on the other.
-* `twoBlockInsertedCoeff_eq_regionInsertedCoeff` is the region analogue of
-  `twoBlockInsertedCoeff_eq_edgeInsertedCoeff`: the abstract two-block inserted
+* `regionInsertedCoeff` inserts `M` on a boundary edge `f`, contracting the region `R` on one
+  side and its complement on the other.
+* `twoBlockInsertedCoeff_eq_regionInsertedCoeff`: the abstract two-block inserted
   coefficient of the `R`/complement two-block pair equals `regionInsertedCoeff`.
-* `sameTwoBlockInsertions_of_regionInsertedCoeff_eq` is the region analogue of
-  `sameTwoBlockInsertions_of_edgeInsertedCoeff_eq`: equal region-inserted
+* `sameTwoBlockInsertions_of_regionInsertedCoeff_eq`: equal region-inserted
   coefficients of two tensors give `SameTwoBlockInsertions` of the two
-  `R`/complement two-block pairs, which is the input the abstract two-injective
-  comparison (`one_vertex_complement_comparison`,
-  `two_injective_tensor_insertion_comparison`) consumes.
+  `R`/complement two-block pairs, the input of
+  `two_injective_tensor_insertion_comparison`.
 
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Theorem 3
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Theorem 3
   and the theorem labelled `normal`, lines 1407--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 - `Papers/1804.04964/paper_normal.tex`, lines 1205--1210 (one block against its
@@ -65,16 +52,12 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
 The complement block of `R` is the blocked tensor of the set complement
 `univ \ R`, reindexed so that its open boundary legs are indexed by the boundary
-edges of `R`. This is the second block in the region analogue of the
-one-vertex-versus-complement comparison. -/
+edges of `R`. -/
 
 /-- The complement region `univ \ R`, viewed as an abstract two-block tensor over
 the edges crossing the boundary of `R`.
 
-This is the region analogue of `complementTwoBlock` from
-`TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison`: the role played there by the
-single vertex `v` and its complement `V\{v}` is played here by the region `R` and
-its set complement `univ \ R`, with the open boundary legs reindexed to the
+The open boundary legs are reindexed to the
 boundary edges of `R`.
 
 Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
@@ -304,9 +287,7 @@ theorem regionInsertedCoeff_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
 If two tensors share their bond dimensions and have equal region-inserted
 coefficients on every boundary edge, then the region/complement two-block
 insertions of the two tensors coincide. This is the load-bearing output: it lets
-the abstract two-injective comparison consume the region blocks.
-
-This is the region analogue of `sameTwoBlockInsertions_of_edgeInsertedCoeff_eq`. -/
+the abstract two-injective comparison consume the region blocks. -/
 
 open scoped Classical in
 /-- **Same region two-block insertions from a region-insertion equality.** If two

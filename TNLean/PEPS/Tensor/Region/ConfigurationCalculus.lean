@@ -422,10 +422,7 @@ blocked-region weight of `R` is a sum over *all* global virtual configurations
 restricting to a given boundary configuration -- including free values on the
 edges internal to the complement, which the region vertex product ignores -- the
 contraction overcounts the closed state coefficient by the product of the bond
-dimensions over the edges *not* crossing the boundary of `R`. This is the
-region analogue of `stateCoeff_eq_vertexComplement`, where the single-vertex
-star contraction has no such overcounting because its complement product reads
-every edge. -/
+dimensions over the edges *not* crossing the boundary of `R`. -/
 
 /-- The global vertex product of the assembled physical configuration splits as
 the region vertex product (reading `σ`) times the complement vertex product

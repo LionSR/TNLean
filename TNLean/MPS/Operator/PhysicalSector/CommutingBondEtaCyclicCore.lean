@@ -385,177 +385,70 @@ theorem reindex_placeAlong_ringWindow_etaPairBond {K N : ℕ} [NeZero N]
   ext ⟨k, x⟩ ⟨h, y⟩
   by_cases hkh : k = h
   · subst h
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, placeAlong_apply]
-    rw [← MPSTensor.extractWindow_eq_comp_ringWindow hN,
-      ← MPSTensor.extractWindow_eq_comp_ringWindow hN]
-    rw [Matrix.blockDiagonal'_apply_eq]
-    let sx := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).symm x
-    let sy := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).symm y
-    have hxchain : (Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨k, x⟩ =
-        fun n ↦ e ⟨k n, sx n⟩ := by
+    obtain ⟨x, rfl⟩ := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).surjective x
+    obtain ⟨y, rfl⟩ := (Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).surjective y
+    have hchain (s : (n : Fin N) → Fin (dr (k n)) × Fin (dl (k n))) :
+        (Matrix.etaCyclicEdgeEquiv dl dr e).symm
+          ⟨k, Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k s⟩ = fun n ↦ e ⟨k n, s n⟩ := by
       funext n
-      exact Matrix.etaCyclicEdgeEquiv_symm_apply dl dr e k x n
-    have hychain : (Matrix.etaCyclicEdgeEquiv dl dr e).symm ⟨k, y⟩ =
-        fun n ↦ e ⟨k n, sy n⟩ := by
-      funext n
-      exact Matrix.etaCyclicEdgeEquiv_symm_apply dl dr e k y n
-    rw [hxchain, hychain]
-    simp only [Equiv.symm_symm, MPSTensor.extractWindow, finTwoArrowEquiv_apply,
-      Equiv.toFun_as_coe,
-      piFinTwoEquiv_apply, Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.zero_mod,
-      Nat.add_zero, Nat.reduceMod, etaEdgePartialProduct, Finset.mem_singleton]
-    rw [fin_mk_val_mod, fin_mk_val_add_one_mod]
-    have hlocal :
-        B (e ⟨k i, sx i⟩, e ⟨k (i + 1), sx (i + 1)⟩)
-            (e ⟨k i, sy i⟩, e ⟨k (i + 1), sy (i + 1)⟩) =
-          (1 : Matrix (Fin (dl (k i))) (Fin (dl (k i))) ℂ)
-              (sx i).2 (sy i).2 *
-            η (k i) (k (i + 1)) ((sx i).1, (sx (i + 1)).2)
-              ((sy i).1, (sy (i + 1)).2) *
-            (1 : Matrix (Fin (dr (k (i + 1)))) (Fin (dr (k (i + 1)))) ℂ)
-              (sx (i + 1)).1 (sy (i + 1)).1 := by
-      have hentry := congrFun (congrFun hB
-        ⟨(k i, k (i + 1)),
-          (((sx i).2, ((sx i).1, (sx (i + 1)).2)), (sx (i + 1)).1)⟩)
-        ⟨(k i, k (i + 1)),
-          (((sy i).2, ((sy i).1, (sy (i + 1)).2)), (sy (i + 1)).1)⟩
-      simpa [Matrix.reindex_apply, Matrix.etaPairSpatialBlockEquiv,
-        Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply] using hentry
-    rw [hlocal]
-    simp only [Matrix.one_apply]
-    have hxedge : ∀ n : Fin N,
-        x n = ((sx n).1, (sx (n + 1)).2) := by
-      intro n
-      simpa only [sx, Matrix.etaFixedSectorCyclicEdgeEquiv_apply] using
-        (congrFun
-          ((Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).apply_symm_apply x)
-          n).symm
-    have hyedge : ∀ n : Fin N,
-        y n = ((sy n).1, (sy (n + 1)).2) := by
-      intro n
-      simpa only [sy, Matrix.etaFixedSectorCyclicEdgeEquiv_apply] using
-        (congrFun
-          ((Matrix.etaFixedSectorCyclicEdgeEquiv dl dr k).apply_symm_apply y)
-          n).symm
+      rw [Matrix.etaCyclicEdgeEquiv_symm_apply, Equiv.symm_apply_apply]
     have hj : MPSTensor.cyclicForwardSite i 1 = i + 1 := by
       ext
       simp [MPSTensor.cyclicForwardSite, Fin.add_def]
     have hij : i + 1 ≠ i := Fin.add_one_ne_self hN i
-    have hcondition :
-        ((∀ v, (∀ u, ringWindow hN i u ≠ v) → e ⟨k v, sx v⟩ = e ⟨k v, sy v⟩) ∧
-          ((sx i).2, (sx (i + 1)).1) = ((sy i).2, (sy (i + 1)).1)) ↔
-          ∀ n : Fin N, n ≠ i → x n = y n := by
+    have hv (v : Fin N) : (∀ u, ringWindow hN i u ≠ v) ↔ v ≠ i ∧ v ≠ i + 1 := by
+      rw [MPSTensor.forall_ringWindow_ne_iff hN, ← MPSTensor.mem_cyclicWindowSupport_iff hN,
+        mem_cyclicWindowSupport_two, hj, not_or]
+    -- Both conditions say that the right factors agree away from `i` and the left factors agree
+    -- away from `i + 1`.
+    have hcond : ((∀ v, (∀ u, ringWindow hN i u ≠ v) → e ⟨k v, x v⟩ = e ⟨k v, y v⟩) ∧
+        (x i).2 = (y i).2 ∧ (x (i + 1)).1 = (y (i + 1)).1) ↔
+        ∀ n, n ≠ i → ((x n).1, (x (n + 1)).2) = ((y n).1, (y (n + 1)).2) := by
+      simp only [hv, e.injective.eq_iff, Sigma.mk.injEq, true_and, heq_eq_eq, Prod.ext_iff]
       constructor
-      · rintro ⟨ha, hb⟩ n hni
-        rw [hxedge, hyedge]
-        apply Prod.ext
-        · by_cases hnj : n = i + 1
-          · subst n
-            exact congrArg (fun z ↦ z.2) hb
-          · have hs := (MPSTensor.forall_ringWindow_ne_imp_iff hN i
-                (fun n ↦ e ⟨k n, sx n⟩) (fun n ↦ e ⟨k n, sy n⟩)).mp ha n (by
-                rw [← MPSTensor.mem_cyclicWindowSupport_iff hN,
-                  mem_cyclicWindowSupport_two, hj]
-                simp [hni, hnj])
-            have hs' := congrArg e.symm hs
-            simp only [Equiv.symm_apply_apply, Sigma.mk.injEq, true_and] at hs'
-            exact congrArg
-              (fun z : Fin (dr (k n)) × Fin (dl (k n)) ↦ z.1)
-              (eq_of_heq hs').symm
-        · by_cases hn1i : n + 1 = i
-          · rw [hn1i]
-            exact congrArg (fun z ↦ z.1) hb
-          · have hn1j : n + 1 ≠ i + 1 := by
-              intro hn
-              exact hni (add_right_cancel hn)
-            have hs := (MPSTensor.forall_ringWindow_ne_imp_iff hN i
-                (fun n ↦ e ⟨k n, sx n⟩) (fun n ↦ e ⟨k n, sy n⟩)).mp ha (n + 1) (by
-                rw [← MPSTensor.mem_cyclicWindowSupport_iff hN,
-                  mem_cyclicWindowSupport_two, hj]
-                simp [hn1i, hn1j])
-            have hs' := congrArg e.symm hs
-            simp only [Equiv.symm_apply_apply, Sigma.mk.injEq, true_and] at hs'
-            exact congrArg
-              (fun z : Fin (dr (k (n + 1))) × Fin (dl (k (n + 1))) ↦ z.2)
-              (eq_of_heq hs').symm
-      · intro he
-        constructor
-        · rw [MPSTensor.forall_ringWindow_ne_imp_iff hN]
-          intro q hq
-          have hqi : q ≠ i := by
-            intro h
-            subst q
-            exact hq (by simp)
-          have hqj : q ≠ i + 1 := by
-            intro h
-            subst q
-            apply hq
-            rw [← MPSTensor.mem_cyclicWindowSupport_iff hN,
-              mem_cyclicWindowSupport_two, hj]
-            simp
-          congr 1
-          refine Sigma.ext rfl (heq_of_eq ?_)
-          apply Prod.ext
-          · have hqedge := congrArg Prod.fst (he q hqi).symm
-            rw [hxedge q, hyedge q] at hqedge
-            exact hqedge
-          · let p : Fin N := q - 1
-            have hpnext : p + 1 = q := by simp [p]
-            have hpne : p ≠ i := by
-              intro hp
-              have : q = i + 1 := by rw [← hpnext, hp]
-              exact hqj this
-            have hpedge := congrArg Prod.snd (he p hpne).symm
-            rw [hxedge p, hyedge p, hpnext] at hpedge
-            exact hpedge
-        · apply Prod.ext
-          · let p : Fin N := i - 1
-            have hpnext : p + 1 = i := by simp [p]
-            have hpne : p ≠ i := by
-              intro hp
-              have hpnext' := hpnext
-              rw [hp] at hpnext'
-              exact hij hpnext'
-            have hpedge := he p hpne
-            rw [hxedge p, hyedge p, hpnext] at hpedge
-            exact congrArg
-              (fun z : Matrix.EtaEdgeIndex dl dr (k p) (k i) ↦ z.2) hpedge
-          · have hedge := he (i + 1) hij
-            rw [hxedge (i + 1), hyedge (i + 1)] at hedge
-            exact (Prod.ext_iff.mp hedge).1
-    by_cases he : ∀ n : Fin N, n ≠ i → x n = y n
-    · obtain ⟨ha, hb⟩ := hcondition.mpr he
-      rw [ite_eq_left ha]
-      simp only [Prod.ext_iff] at hb
-      rw [ite_eq_left hb.1, ite_eq_left hb.2, one_mul, mul_one]
-      rw [Finset.prod_eq_single i]
-      · rw [ite_eq_left rfl, hxedge i, hyedge i]
-      · intro n _ hni
-        rw [ite_eq_right hni, ite_eq_left (he n hni)]
-      · simp
-    · have hnot : ¬ ((∀ v, (∀ u, ringWindow hN i u ≠ v) →
-            e ⟨k v, sx v⟩ = e ⟨k v, sy v⟩) ∧
-          ((sx i).2, (sx (i + 1)).1) = ((sy i).2, (sy (i + 1)).1)) :=
-        fun hc ↦ he (hcondition.mp hc)
+      · refine fun ⟨h, h₂, h₁⟩ n hn ↦ ⟨?_, ?_⟩
+        · by_cases hn' : n = i + 1
+          · exact hn' ▸ h₁
+          · exact (h n ⟨hn, hn'⟩).1
+        · by_cases hn' : n + 1 = i
+          · rw [hn', h₂]
+          · exact (h (n + 1) ⟨hn', fun h ↦ hn (add_right_cancel h)⟩).2
+      · intro h
+        have hleft (n : Fin N) (hn : n ≠ i + 1) : (x n).2 = (y n).2 := by
+          obtain ⟨m, rfl⟩ : ∃ m, m + 1 = n := ⟨n - 1, sub_add_cancel n 1⟩
+          exact (h m fun hm ↦ hn (hm ▸ rfl)).2
+        exact ⟨fun n hn ↦ ⟨(h n hn.1).1, hleft n hn.2⟩, hleft i hij.symm, (h _ hij).1⟩
+    have hlocal := congrFun (congrFun hB
+      ⟨(k i, k (i + 1)), (((x i).2, ((x i).1, (x (i + 1)).2)), (x (i + 1)).1)⟩)
+      ⟨(k i, k (i + 1)), (((y i).2, ((y i).1, (y (i + 1)).2)), (y (i + 1)).1)⟩
+    rw [Matrix.blockDiagonal'_apply_eq] at hlocal
+    change B (e ⟨k i, x i⟩, e ⟨k (i + 1), x (i + 1)⟩) (e ⟨k i, y i⟩, e ⟨k (i + 1), y (i + 1)⟩) =
+      (1 : Matrix _ _ ℂ) (x i).2 (y i).2 * η _ _ ((x i).1, (x (i + 1)).2)
+        ((y i).1, (y (i + 1)).2) * (1 : Matrix _ _ ℂ) (x (i + 1)).1 (y (i + 1)).1 at hlocal
+    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, placeAlong_apply]
+    rw [← MPSTensor.extractWindow_eq_comp_ringWindow hN,
+      ← MPSTensor.extractWindow_eq_comp_ringWindow hN, Matrix.blockDiagonal'_apply_eq, hchain,
+      hchain]
+    simp only [Equiv.symm_symm, MPSTensor.extractWindow, finTwoArrowEquiv_apply,
+      Equiv.toFun_as_coe,
+      piFinTwoEquiv_apply, Fin.isValue, Fin.coe_ofNat_eq_mod, Nat.zero_mod,
+      Nat.add_zero, Nat.reduceMod, etaEdgePartialProduct, Finset.mem_singleton,
+      Matrix.etaFixedSectorCyclicEdgeEquiv_apply]
+    rw [fin_mk_val_mod, fin_mk_val_add_one_mod, hlocal]
+    by_cases he : ∀ n, n ≠ i → ((x n).1, (x (n + 1)).2) = ((y n).1, (y (n + 1)).2)
+    · obtain ⟨ha, hb, hc⟩ := hcond.mpr he
+      rw [ite_eq_left ha, hb, hc, Matrix.one_apply_eq, Matrix.one_apply_eq, one_mul, mul_one,
+        Finset.prod_eq_single i (fun n _ hn ↦ by rw [ite_eq_right hn, ite_eq_left (he n hn)])
+          (by simp), ite_eq_left rfl]
+    · have hL := mt hcond.mp he
       push Not at he
-      obtain ⟨n, hni, hnxy⟩ := he
-      have hprod : (∏ q : Fin N,
-          if q = i then η (k q) (k (q + 1)) (x q) (y q)
-          else if x q = y q then 1 else 0) = 0 := by
-        apply Finset.prod_eq_zero (Finset.mem_univ n)
-        simp [hni, hnxy]
-      rw [hprod]
-      by_cases ha : ∀ v, (∀ u, ringWindow hN i u ≠ v) →
-          e ⟨k v, sx v⟩ = e ⟨k v, sy v⟩
-      · rw [ite_eq_left ha]
-        have hb : ((sx i).2, (sx (i + 1)).1) ≠
-            ((sy i).2, (sy (i + 1)).1) := fun hb ↦ hnot ⟨ha, hb⟩
-        by_cases hbL : (sx i).2 = (sy i).2
-        · have hbR : (sx (i + 1)).1 ≠ (sy (i + 1)).1 :=
-            fun hbR ↦ hb (Prod.ext hbL hbR)
-          rw [ite_eq_left hbL, ite_eq_right hbR, mul_zero]
-        · rw [ite_eq_right hbL, zero_mul, zero_mul]
-      · rw [ite_eq_right ha]
+      obtain ⟨n, hn, hxy⟩ := he
+      rw [Finset.prod_eq_zero (Finset.mem_univ n) (by rw [ite_eq_right hn, ite_eq_right hxy]),
+        ite_eq_right_iff]
+      intro ha
+      by_contra h
+      exact hL ⟨ha, by_contra fun h' ↦ h (by rw [Matrix.one_apply_ne h', zero_mul, zero_mul]),
+        by_contra fun h' ↦ h (by rw [Matrix.one_apply_ne h', mul_zero])⟩
   · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hkh, Matrix.reindex_apply, Matrix.submatrix_apply]
     exact placeAlong_ringWindow_etaPairBond_apply_ne hN dl dr e η B hB i hkh x y
 

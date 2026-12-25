@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Injective.IndependentLegContraction
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensorCoordinates
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 
 /-!
 # Native torus edges and independent incidence products
@@ -354,30 +354,15 @@ private theorem torusDirectionPortConfigEquiv_tail_val
     (z : Bool × TorusVertex width height) :
     (torusDirectionPortConfigEquiv A hU z.2 (x z.2) (torusOutgoingTailIncident z)).val =
       (x z.2 z.1 true).val := by
-  rcases z with ⟨r, p⟩
-  let y := (fourLegConfigEquivDirectionPorts (A.bondDim (torusRightEdge 0))
-    (A.bondDim (torusUpEdge 0))).symm (x p)
+  obtain ⟨r, p⟩ := z
+  let y := (fourLegConfigEquivDirectionPorts _ _).symm (x p)
   cases r
-  · have htail : torusOutgoingTailIncident (false, p) = torusRightLeg p := by
-      apply Subtype.ext
-      exact torusOutgoingEdgeEquiv_horizontal p
-    change (torusFourLegConfigEquiv A hU p y
-      (torusOutgoingTailIncident (false, p))).val = _
-    rw [htail]
-    have hval := congrArg Fin.val (torusFourLegConfigEquiv_apply_leg A hU p y 1)
-    change (torusFourLegConfigEquiv A hU p y (torusRightLeg p)).val =
-      (x p false true).val at hval
-    exact hval
-  · have htail : torusOutgoingTailIncident (true, p) = torusDownLeg p := by
-      apply Subtype.ext
-      exact torusOutgoingEdgeEquiv_vertical p
-    change (torusFourLegConfigEquiv A hU p y
-      (torusOutgoingTailIncident (true, p))).val = _
-    rw [htail]
-    have hval := congrArg Fin.val (torusFourLegConfigEquiv_apply_leg A hU p y 2)
-    change (torusFourLegConfigEquiv A hU p y (torusDownLeg p)).val =
-      (x p true true).val at hval
-    exact hval
+  · rw [show torusOutgoingTailIncident (false, p) = torusIncidentLeg p 1 from
+      Subtype.ext (torusOutgoingEdgeEquiv_horizontal p)]
+    exact congrArg Fin.val (torusFourLegConfigEquiv_apply_leg A hU p y 1)
+  · rw [show torusOutgoingTailIncident (true, p) = torusIncidentLeg p 2 from
+      Subtype.ext (torusOutgoingEdgeEquiv_vertical p)]
+    exact congrArg Fin.val (torusFourLegConfigEquiv_apply_leg A hU p y 2)
 
 /-- Incoming port values at the native head are unchanged by the canonical
 finite casts. Supporting coordinates for arXiv:1804.04964, lines 1891–1894. -/
@@ -391,36 +376,19 @@ private theorem torusDirectionPortConfigEquiv_head_val
     (torusDirectionPortConfigEquiv A hU (torusOutgoingNeighbor z.1 z.2)
       (x (torusOutgoingNeighbor z.1 z.2)) (torusOutgoingHeadIncident z)).val =
       (x (torusOutgoingNeighbor z.1 z.2) z.1 false).val := by
-  rcases z with ⟨r, p⟩
+  obtain ⟨r, p⟩ := z
+  let y := fun q ↦ (fourLegConfigEquivDirectionPorts _ _).symm (x q)
   cases r
-  · let q := torusOutgoingNeighbor false p
-    let y := (fourLegConfigEquivDirectionPorts (A.bondDim (torusRightEdge 0))
-      (A.bondDim (torusUpEdge 0))).symm (x q)
-    have hhead : torusOutgoingHeadIncident (false, p) = torusLeftLeg q := by
-      apply Subtype.ext
-      change torusOutgoingEdgeEquiv (false, p) = torusLeftEdge q
-      simp [q, torusOutgoingNeighbor, torusLeftEdge, translateEquiv_apply]
-    change (torusFourLegConfigEquiv A hU q y
-      (torusOutgoingHeadIncident (false, p))).val = _
-    rw [hhead]
-    have hval := congrArg Fin.val (torusFourLegConfigEquiv_apply_leg A hU q y 3)
-    change (torusFourLegConfigEquiv A hU q y (torusLeftLeg q)).val =
-      (x q false false).val at hval
-    exact hval
-  · let q := torusOutgoingNeighbor true p
-    let y := (fourLegConfigEquivDirectionPorts (A.bondDim (torusRightEdge 0))
-      (A.bondDim (torusUpEdge 0))).symm (x q)
-    have hhead : torusOutgoingHeadIncident (true, p) = torusTopLeg q := by
-      apply Subtype.ext
-      change torusOutgoingEdgeEquiv (true, p) = torusUpEdge q
-      simp [q, torusOutgoingNeighbor, torusDownEdge, translateEquiv_apply, sub_eq_add_neg]
-    change (torusFourLegConfigEquiv A hU q y
-      (torusOutgoingHeadIncident (true, p))).val = _
-    rw [hhead]
-    have hval := congrArg Fin.val (torusFourLegConfigEquiv_apply_leg A hU q y 0)
-    change (torusFourLegConfigEquiv A hU q y (torusTopLeg q)).val =
-      (x q true false).val at hval
-    exact hval
+  · rw [show torusOutgoingHeadIncident (false, p) =
+        torusIncidentLeg (torusOutgoingNeighbor false p) 3 from Subtype.ext <| by
+      change torusOutgoingEdgeEquiv (false, p) = torusLeftEdge (torusOutgoingNeighbor false p)
+      simp [torusOutgoingNeighbor, torusLeftEdge, translateEquiv_apply]]
+    exact congrArg Fin.val (torusFourLegConfigEquiv_apply_leg A hU _ (y _) 3)
+  · rw [show torusOutgoingHeadIncident (true, p) =
+        torusIncidentLeg (torusOutgoingNeighbor true p) 0 from Subtype.ext <| by
+      change torusOutgoingEdgeEquiv (true, p) = torusUpEdge (torusOutgoingNeighbor true p)
+      simp [torusOutgoingNeighbor, torusDownEdge, translateEquiv_apply, sub_eq_add_neg]]
+    exact congrArg Fin.val (torusFourLegConfigEquiv_apply_leg A hU _ (y _) 0)
 
 /-- The actual graph coefficient equals the native product on every independent
 port assignment. In particular, this does not restrict to the original diagonal

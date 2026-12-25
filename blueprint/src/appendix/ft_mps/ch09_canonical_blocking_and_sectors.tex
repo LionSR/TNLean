@@ -25,14 +25,15 @@ through its own period agrees with the directly $p$-blocked block.
     \leanok
     \uses{def:blocked_tensor}
     Let $(B_k)_{k=1}^r$ be a finite family of positive-bond-dimension MPS
-    tensors, each admitting a blocking period $p_k$ making its transfer map
-    primitive. Then $p=\lcm(p_1,\ldots,p_r)$ is a common
-    period: $\E_{B_k^{[p]}}$ is primitive for every~$k$.
+    tensors, each admitting a blocking length $p_k\ge1$ for which
+    $\E_{B_k^{[p_k]}}$ is primitive. Then there is one length $p\ge1$ such that
+    $\E_{B_k^{[p]}}$ is primitive for every~$k$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each $p_k$ divides $p$, so primitivity of $\E_{B_k^{[p_k]}}$ carries over
-    to $\E_{B_k^{[p]}}$ via the divisibility identity for transfer-map powers.
+    Let $p=\lcm(p_1,\ldots,p_r)$. Each $p_k$ divides $p$, so primitivity of
+    $\E_{B_k^{[p_k]}}$ carries over to $\E_{B_k^{[p]}}$ via the divisibility
+    identity for transfer-map powers.
 \end{proof}
 
 \begin{lemma}[Common primitive blocking for irreducible left-canonical blocks]%
@@ -174,11 +175,11 @@ through its own period agrees with the directly $p$-blocked block.
     \leanok
     \uses{def:blocked_tensor, def:irreducible_tensor, def:primitive_mps,
         thm:left_canonical_blocking, thm:channel_posdef_fixed_point_unique_irreducible}
-    Let $A$ be left-canonical, tensor-irreducible, and have primitive transfer
-    map. Then $A$ has primitive fixed-point data $(\rho,P_\rho,N)$ with
-    $\rho>0$ and $N^n\to0$. For every blocking length~$P$, the tensor
-    $A^{[P]}$ is left-canonical, its transfer map is $\E_A^P$, and $\rho$ is
-    fixed by this blocked map. For every $n\ge1$,
+    Let $A$ have positive bond dimension, be left-canonical and
+    tensor-irreducible, and have primitive transfer map. Then $A$ has primitive
+    fixed-point data $(\rho,P_\rho,N)$ with $\rho>0$ and $N^n\to0$. For every
+    blocking length~$P$, the tensor $A^{[P]}$ is left-canonical, its transfer
+    map is $\E_A^P$, and $\rho$ is fixed by this blocked map. For every $n\ge1$,
     \begin{align}
         \E_A^n
          & =P_\rho+N^n.
@@ -460,26 +461,27 @@ multiple cyclic-sector families into a single common blocked alphabet.
         \tr\!(PA^{\sigma_1}\cdots A^{\sigma_N}).
         \label{eq:canonical_corner_trace}
     \end{align}
-    \begin{proof}\leanok
-
-        Theorem~\cite[``Compression of a supported finite Kraus family'']{QICLean2026Blueprint},
-        applied to the family $(A^i)_i$, produces $C$, $\varphi$, and $V$
-        satisfying (\ref{eq:canonical_support_isometry}) and
-        $\varphi(C^i)=A^i$. For each word $\sigma=(\sigma_1,\ldots,\sigma_N)$,
-        cyclicity of the trace and $VV^\dagger=P$ then give
-        \begin{align}
-            V^{(N)}(C)_\sigma
-             & =
-            \tr(C^{\sigma_1}\cdots C^{\sigma_N})
-            =
-            \tr(V^\dagger A^{\sigma_1}\cdots A^{\sigma_N}V)
-            =
-            \tr(PA^{\sigma_1}\cdots A^{\sigma_N}),
-            \notag
-        \end{align}
-        which proves (\ref{eq:canonical_corner_trace}).
-    \end{proof}
 \end{lemma}
+
+\begin{proof}\leanok
+
+    Theorem~\cite[``Compression of a supported finite Kraus family'']{QICLean2026Blueprint},
+    applied to the family $(A^i)_i$, produces $C$, $\varphi$, and $V$
+    satisfying (\ref{eq:canonical_support_isometry}) and
+    $\varphi(C^i)=A^i$. For each word $\sigma=(\sigma_1,\ldots,\sigma_N)$,
+    cyclicity of the trace and $VV^\dagger=P$ then give
+    \begin{align}
+        V^{(N)}(C)_\sigma
+         & =
+        \tr(C^{\sigma_1}\cdots C^{\sigma_N})
+        =
+        \tr(V^\dagger A^{\sigma_1}\cdots A^{\sigma_N}V)
+        =
+        \tr(PA^{\sigma_1}\cdots A^{\sigma_N}),
+        \notag
+    \end{align}
+    which proves (\ref{eq:canonical_corner_trace}).
+\end{proof}
 
 \begin{lemma}[Commuting projections give sector isometries]%
     \label{thm:commuting_projection_block_decomp_isometry}
@@ -504,26 +506,27 @@ multiple cyclic-sector families into a single common blocked alphabet.
         \label{eq:canonical_sector_isometries}
     \end{align}
     The sector letters obey $\varphi_k(C_k^i)=P_kA^iP_k$.
-    \begin{proof}\leanok
-        Lemma~\ref{thm:supported_corner_compression_isometry} compresses $A$
-        on each sector $P_k$, and orthogonality together with $\sum_kP_k=\Id$
-        assembles the sectors into a direct sum. For every word
-        $\sigma=(\sigma_1,\ldots,\sigma_N)$, the partition of unity and
-        (\ref{eq:canonical_corner_trace}) establish the unit-weight
-        matrix-product-vector identity:
-        \begin{align}
-            V^{(N)}(A)_\sigma
-             & =
-            \tr\!\left(\left(\sum_kP_k\right)
-            A^{\sigma_1}\cdots A^{\sigma_N}\right)
-            =
-            \sum_k\tr(P_kA^{\sigma_1}\cdots A^{\sigma_N})
-            =
-            \sum_kV^{(N)}(C_k)_\sigma.
-            \notag
-        \end{align}
-    \end{proof}
 \end{lemma}
+
+\begin{proof}\leanok
+    Lemma~\ref{thm:supported_corner_compression_isometry} compresses $A$
+    on each sector $P_k$, and orthogonality together with $\sum_kP_k=\Id$
+    assembles the sectors into a direct sum. For every word
+    $\sigma=(\sigma_1,\ldots,\sigma_N)$, the partition of unity and
+    (\ref{eq:canonical_corner_trace}) establish the unit-weight
+    matrix-product-vector identity:
+    \begin{align}
+        V^{(N)}(A)_\sigma
+         & =
+        \tr\!\left(\left(\sum_kP_k\right)
+        A^{\sigma_1}\cdots A^{\sigma_N}\right)
+        =
+        \sum_k\tr(P_kA^{\sigma_1}\cdots A^{\sigma_N})
+        =
+        \sum_kV^{(N)}(C_k)_\sigma.
+        \notag
+    \end{align}
+\end{proof}
 
 \begin{lemma}[Adjoint-fixed projections give sector isometries]%
     \label{thm:adjoint_fixed_projection_block_decomp_isometry}
@@ -537,15 +540,16 @@ multiple cyclic-sector families into a single common blocked alphabet.
     particular, the adjoint fixed-point condition
     $\E_A^\dagger(P_k)=P_k$ gives $P_kA^i=A^iP_k$, which gives the
     corner-letter identity $\varphi_k(C_k^i)=P_kA^iP_k$.
-    \begin{proof}\leanok
-        \uses{thm:commuting_projection_block_decomp_isometry}
-        The fixed-point identity $\E_A^\dagger(P_k)=P_k$, together with
-        left-canonicality $\sum_i(A^i)^\dagger A^i=\Id$, places $P_k$ in the
-        multiplicative domain of $\E_A^\dagger$, forcing
-        $P_kA^i=A^iP_k$ for every letter $A^i$. The result then follows from
-        Lemma~\ref{thm:commuting_projection_block_decomp_isometry}.
-    \end{proof}
 \end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:commuting_projection_block_decomp_isometry}
+    The fixed-point identity $\E_A^\dagger(P_k)=P_k$, together with
+    left-canonicality $\sum_i(A^i)^\dagger A^i=\Id$, places $P_k$ in the
+    multiplicative domain of $\E_A^\dagger$, forcing
+    $P_kA^i=A^iP_k$ for every letter $A^i$. The result then follows from
+    Lemma~\ref{thm:commuting_projection_block_decomp_isometry}.
+\end{proof}
 
 \begin{lemma}[Cyclic sectors after removing zero blocks]%
     \label{thm:ft_after_blocking_per_block_cyclic_nonzero_blocks}

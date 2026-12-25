@@ -66,7 +66,7 @@
     \label{lem:five_region_independent_residual}
     \lean{TNLean.MPS.AreaLaw.exists_five_region_independent_truncation_residual}
     \leanok
-    \uses{thm:five_region_original_bond_bounds,thm:five_region_independent_budget,thm:consecutive_regional_truncation_low}
+    \uses{thm:five_region_original_bond_bounds,thm:five_region_independent_budget,lem:consecutive_regional_truncation_residual}
     Let $q\ge1$, $\ell\ge1$, $t\ge0$, $a+2\ell\le b+1$ and
     $b+2\ell\le L$. Let $H$ be an original nearest-neighbour Hamiltonian
     with supported positive contraction terms. Use the five cuts
@@ -91,13 +91,12 @@
     the window length $\ell$.
 \end{lemma}
 \begin{proof}\leanok
-    The original regional minima give simultaneous centered positive
-    regional sums. The two retained windows and at most four crossing
-    bonds give the norm budget $3t+4\ell$.
-    At each of the three clipped regions use the original-bond restricted
-    estimate with $s=1/8$ and cutoff $19+\eta$.
-    Its prefactor is at most $96e^{11/8}$: the connecting set has at most
-    six bonds and the denominator is at least one. Sum the three estimates.
+    Apply Lemma~\ref{lem:consecutive_regional_truncation_residual} to these five
+    cuts with $C=4$ and $K=\{0,2,4\}$. The two retained windows and at most four
+    crossing bonds give the norm budget $3t+4\ell$. The hypothesis
+    $19+\eta\le t$ is stronger than $\eta+13\le t$, and the constant
+    in~(\ref{eq:consecutive_truncation_residual}) is
+    $16\cdot4\cdot3\,e^{5/8}=192e^{5/8}\le288e^{11/8}$.
 \end{proof}
 
 \begin{lemma}[The full physical low cluster at independent scales]

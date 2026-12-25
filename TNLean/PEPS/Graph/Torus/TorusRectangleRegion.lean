@@ -31,7 +31,7 @@ through the cyclic distance from a base vertex.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -59,7 +59,7 @@ When the offsets and lengths avoid wraparound (`xStart + xLen ≤ width`, `yStar
 this is the contiguous block at `(xStart, yStart)`; a full-coordinate band (length `width` or
 `height`) is the whole coordinate range, which the value embedding covers without wraparound.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def torusContiguousRectangle (xStart yStart xLen yLen : ℕ) :
     Finset (TorusVertex width height) :=
@@ -78,7 +78,7 @@ def torusContiguousRectangle (xStart yStart xLen yLen : ℕ) :
 
 /-- Contiguous torus rectangles of width two and height three.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the theorem assumes injectivity for contiguous
 $2\times3$ rectangular blocks. -/
 def IsTwoByThreeContiguousTorusRectangle
@@ -89,7 +89,7 @@ def IsTwoByThreeContiguousTorusRectangle
 
 /-- Contiguous torus rectangles of width three and height two.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the theorem assumes injectivity for contiguous
 $3\times2$ rectangular blocks. -/
 def IsThreeByTwoContiguousTorusRectangle
@@ -101,7 +101,7 @@ def IsThreeByTwoContiguousTorusRectangle
 /-- A bounded contiguous torus rectangle of width two and height three has the $2\times3$ source
 shape.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem isTwoByThreeContiguousTorusRectangle_of_bounds
     {xStart yStart : ℕ} (hx : xStart + 2 ≤ width) (hy : yStart + 3 ≤ height) :
@@ -116,7 +116,7 @@ $2\times3$ and $3\times2$ block is injective.  This is the torus specialization 
 region-injectivity hypotheses to the vertex set `TorusVertex width height`, matching the
 open-lattice `NormalSquareLatticeRectangleInjectivityHypotheses`.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3 and proof, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, Theorem 3 and proof, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 structure NormalTorusRectangleInjectivityHypotheses
     (κ : RegionInjectivityData (TorusVertex width height)) where
@@ -136,7 +136,7 @@ variable {κ : RegionInjectivityData (TorusVertex width height)}
 /-- A bounded contiguous $2\times3$ coordinate rectangle is injective under the torus rectangular
 injectivity hypotheses.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3 and proof, lines 1407--1452 of
+Source: arXiv:1804.04964, Section 4, Theorem 3 and proof, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem rect23_injective
     (h : NormalTorusRectangleInjectivityHypotheses κ)

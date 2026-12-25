@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
 public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 import Mathlib.Tactic.Group
 
 /-!
