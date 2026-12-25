@@ -232,7 +232,8 @@ of measurements on the cluster state; [1470] PEPS of a 3-cocycle (s); [1508, 151
 bimodule, graded and Majorana tensors, order parameters; [1534, 1540, 1541] decay, edge modes and
 obstructions for chiral states; [1597] that the sector of a torus state can be measured in either
 of two cylinders (s; given this, the states of definite sector have minimal entanglement,
-`TNLean.sum_mul_vonNeumannEntropy_le_superposition`); [1659, 1664] topological spin and the fermion
+`TNLean.sum_mul_vonNeumannEntropy_le_superposition`,
+`cpgsv21_minimally_entangled_states.tex`); [1659, 1664] topological spin and the fermion
 (s); [1666, 1689] fusion of anyons, equivalences of models (partly s); [1699] confinement (s);
 [1701] the rules of anyon condensation beyond abelian groups (for abelian groups
 `TNLean.PEPS.AbelianAnyon.restrict_eq_iff` and the results beside it); [1703] all SET phases from

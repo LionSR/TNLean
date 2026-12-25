@@ -20,6 +20,11 @@ states of a topological phase the ones with a definite charge have minimal entan
 A vector `ψ` is given by its matrix `M` of coefficients, and its reduced density matrix on the first
 factor is `M * Mᴴ`.
 
+**Scope restriction (measurable sectors):** that the topological sector of a ground state on the
+torus can be measured on either side of the cut is a hypothesis here, in the form of the projections
+`P a` and `Q a`. The source states the consequence without this step. Documented in
+`docs/paper-gaps/cpgsv21_minimally_entangled_states.tex`.
+
 ## References
 
 * [Cirac, Pérez-García, Schuch, Verstraete, *Matrix product states and projected entangled pair

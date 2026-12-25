@@ -100,6 +100,7 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
 - [`cpgsv21_martingale_overlap`](cpgsv21_martingale_overlap.tex) (false source, resolved): The Martingale Principal-Angle Estimate for MPS Parent Hamiltonians
 - [`cpgsv21_matsui_pure_ground_state`](cpgsv21_matsui_pure_ground_state.tex) (local correction, resolved): Matsui's Theorem on Frustration-Free Ground States: Purity of the State
+- [`cpgsv21_minimally_entangled_states`](cpgsv21_minimally_entangled_states.tex) (scope restriction, open): Topological Sectors and Ground States with Minimal Entanglement
 - [`cpgsv21_normal_range_reduction`](cpgsv21_normal_range_reduction.tex) (scope restriction, open): Normal Parent-Hamiltonian Range Reduction in Cirac–Perez-Garcia–Schuch–Verstraete 2021
 - [`cpgsv21_period_divides_bond_dimension`](cpgsv21_period_divides_bond_dimension.tex) (false source, resolved): The Period of an Irreducible Transfer Map and the Bond Dimension in CPGSV21
 - [`cpgsv21_physical_deformation_general_graph`](cpgsv21_physical_deformation_general_graph.tex) (clarification, resolved): Graph Physical Deformation and Its Periodic-Chain Comparison
