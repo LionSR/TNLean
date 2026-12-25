@@ -77,30 +77,26 @@ Section~\ref{sec:app_spectral_periodicity}.
 \begin{lemma}[Self-overlap along peripheral-period multiples]
     \label{thm:bnt_periodic_self_overlap_tendsto}
     \label{thm:periodic_self_overlap_tendsto}
-    \lean{MPSTensor.periodicSelfOverlap_tendsto}
+    \lean{MPSTensor.IsSpectrallyPeriodic.tendsto_mpvOverlap_self}
     \leanok
-    \uses{def:mpv_overlap,def:irreducible_tensor,def:left_canonical_tensor,def:blocked_tensor}
-    Let $D>0$ and $m>0$. Let $A$ be a left-canonical irreducible MPS tensor
-    with bond dimension $D$, and suppose that the peripheral eigenvalues of
-    its transfer map are exactly $\{z\in\C:z^m=1\}$. Then
-    $O_{AA}(mn)\longrightarrow m$.
+    \uses{def:mpv_overlap,def:spectral_periodic_tensor}
+    Let $A$ be an irreducible tensor whose transfer map has spectral radius
+    one and peripheral spectrum $\{z\in\C:z^m=1\}$ with $m\ge1$. Then
+    $O_{AA}(mn)\longrightarrow m$ as $n\to\infty$. No normalization of $A$ is
+    required.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:cyclic_sector_decomp_after_blocking_isometry,thm:blocked_sector_unconditional,thm:primitive_overlap,thm:overlap_decay_irr_tp,thm:overlap_decay_rect_irr_tp}
-    Lemma~\ref{thm:cyclic_sector_decomp_after_blocking_isometry} for the
-    period-$m$ blocking $A^{[m]}$ gives $m$ nonzero left-canonical
-    tensors $C_0,\ldots,C_{m-1}$, whose unit-weight direct
-    sum has the same MPV family as $A^{[m]}$. By the cyclic-sector relations
-    every $C_u$ is primitive and irreducible, and distinct sectors are not
-    gauge-phase equivalent. The primitive self-overlap limit and the
-    equal- and unequal-dimension overlap-decay theorems give
-    \begin{align*}
-        O_{AA}(mn)=O_{A^{[m]}A^{[m]}}(n)
-        =\sum_{u,v\in\Z_m}O_{C_uC_v}(n)
-        \longrightarrow\sum_{u,v\in\Z_m}\delta_{uv}=m.
-    \end{align*}
+    \uses{thm:peripheral_multiplicities}
+    The overlap is a trace of a power,
+    \begin{tnmath}
+        \[ O_{AA}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } = \tr(\E_A^N) = \sum_{\lambda}\lambda^N, \]
+    \end{tnmath}
+    summed over the eigenvalues of $\E_A$ with multiplicity. Let $N=mn$. By
+    Lemma~\ref{thm:peripheral_multiplicities} the $m$ peripheral eigenvalues
+    are simple, and each contributes $1$. The remaining eigenvalues have
+    modulus less than one, so their finitely many terms tend to zero.
 \end{proof}
 
 \begin{lemma}[Primitivity and normality from normalized self-overlap]

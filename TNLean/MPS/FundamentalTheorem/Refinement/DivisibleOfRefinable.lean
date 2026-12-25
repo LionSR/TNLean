@@ -135,7 +135,8 @@ private theorem sum_dim_eq_of_sameMPV₂Pos {α : Type*} [Fintype α]
     (hSame : SameMPV₂Pos (toTensorFromBlocks μ A) Q.toTensor) :
     (∑ k, dim k) = Q.totalDim := by
   let classes := mpvPhaseClassData A
-  obtain ⟨ξ, hξ, hdim, hgroup, -⟩ := classes.exists_unitary_sectorDecomposition μ hμ hper
+  obtain ⟨ξ, hξ, hdim, hgroup, -⟩ := classes.exists_sectorDecomposition μ hμ
+    fun k ↦ (hper k).isSpectrallyPeriodic
   obtain ⟨_, _, _, Y, _, _, _, hY⟩ := fundamentalTheorem_periodic_equalCase_leftCanonical
     (classes.toSectorDecomposition μ ξ hμ hξ) Q (fun j ↦ hper (classes.repr j)) hPerQ
     classes.not_hetRepeatedBlocks hNonRepQ (hgroup.symm.trans hSame)
@@ -499,7 +500,8 @@ theorem exists_isLeftCanonical_block_eq_toTensorFromBlocks
   have hν0 (k : Fin s) : ν k ≠ 0 := Complex.ne_zero_of_norm_eq_one (hν k)
   -- group the target into a basis of periodic tensors with unit-modulus weights
   let classes := mpvPhaseClassData B
-  obtain ⟨ξ, hξ, hdimQ, hSameQ, -⟩ := classes.exists_unitary_sectorDecomposition ν hν0 hPer
+  obtain ⟨ξ, hξ, hdimQ, hSameQ, -⟩ := classes.exists_sectorDecomposition ν hν0
+    fun k ↦ (hPer k).isSpectrallyPeriodic
   -- normalize the periodic blocks of `A`
   obtain ⟨r, dim, A₁, period₁, hPer₁, _, _, hSameA⟩ :=
     exists_unitWeight_periodic_presentation_of_blocked_sameMPV₂Pos A hp

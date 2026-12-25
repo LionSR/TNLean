@@ -158,8 +158,8 @@
 \begin{lemma}[Periodic overlap dichotomy]\label{thm:periodic_overlap_dichotomy}
     \lean{MPSTensor.periodicOverlapDichotomy}
     \leanok
-    \uses{def:periodic_tensor,def:mpv_overlap}
-    Let $A$ and $B$ be periodic tensors. Then at least one of the following
+    \uses{def:spectral_periodic_tensor,def:mpv_overlap}
+    Let $A$ and $B$ be spectrally periodic tensors. Then at least one of the following
     alternatives holds:
     \begin{enumerate}
         \item $\braket{V^{(N)}(A)}{V^{(N)}(B)} \to 0$ as $N\to\infty$;
@@ -168,8 +168,10 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:overlap_decay_irr_tp,thm:overlap_decay_rect_irr_tp,lem:left_canonical_irreducible_phase_norm}
-    Periodic tensors are irreducible and left-canonical. If $D_A\ne D_B$, the
+    \uses{thm:spectral_periodic_normalization,thm:overlap_decay_irr_tp,thm:overlap_decay_rect_irr_tp,lem:left_canonical_irreducible_phase_norm}
+    The similarity of Lemma~\ref{thm:spectral_periodic_normalization} changes
+    neither the vectors nor the alternatives, so assume that both tensors are
+    left-canonical. If $D_A\ne D_B$, the
     overlap tends to zero by Lemma~\ref{thm:overlap_decay_rect_irr_tp}. Assume
     $D_A=D_B$. If $A$ and $B$ are not gauge-phase equivalent, the overlap tends
     to zero by Lemma~\ref{thm:overlap_decay_irr_tp}. Otherwise
@@ -188,15 +190,15 @@
     \lean{MPSTensor.%
         periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_zero}
     \leanok
-    \uses{def:periodic_tensor}
-    Let $\{A_j\}_{j\in J}$ be a finite family of periodic tensors whose
+    \uses{def:spectral_periodic_tensor}
+    Let $\{A_j\}_{j\in J}$ be a finite family of spectrally periodic tensors whose
     periods divide a common positive integer $p$. If
     \[ \braket{V^{(N)}(A_i)}{V^{(N)}(A_j)}\longrightarrow0 \qquad (i\ne j), \]
     then the vectors $\{\ket{V^{(pN)}(A_j)}\}_{j\in J}$ are linearly
     independent for every sufficiently large $N$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:periodic_bond_dimension_pos,thm:periodic_self_overlap_tendsto}
+    \uses{thm:periodic_self_overlap_tendsto}
     At lengths $pN$ the Gram matrix converges to the diagonal matrix of the positive
     periods, so its determinant is nonzero for every large $N$.
 \end{proof}
@@ -218,10 +220,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_bond_dimension_pos,thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy,thm:spectral_periodic_normalization,lem:pure_gauge_het_repeated_blocks}
-    By Lemma~\ref{thm:spectral_periodic_normalization} assume that the $A_j$ are
-    left-canonical: the similarity changes neither the vectors nor the
-    non-repetition. By Lemma~\ref{thm:periodic_overlap_dichotomy} the cross overlaps
+    \uses{thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy}
+    By Lemma~\ref{thm:periodic_overlap_dichotomy} and non-repetition the cross overlaps
     of distinct $A_i$ and $A_j$ tend to zero.
     For each of the finitely many subfamilies $S\subseteq J$,
     Lemma~\ref{thm:periodic_family_li_of_cross_overlap_decay} at the
@@ -594,48 +594,55 @@
     This is the multiplicity form of \cite[Section~2.1]{DeLasCuevas2017Irreducible}.
 \end{definition}
 
-\begin{lemma}[Unitary grouping of periodic blocks]
+\begin{lemma}[Grouping of periodic blocks]
     \label{thm:periodic_grouped_unitary}
-    \lean{MPSTensor.MPVPhaseClassData.exists_unitary_sectorDecomposition}
+    \lean{MPSTensor.MPVPhaseClassData.exists_sectorDecomposition}
     \leanok
-    \uses{thm:periodic_phase_class_unitary_match,def:periodic_grouped_multiplicities,def:periodic_tensor,def:same_mpv2_pos,def:block_diagonal_tensor}
-    Let $A_k$ be left-canonical periodic blocks and let every $\mu_k$ be
+    \uses{thm:periodic_phase_class_unitary_match,def:periodic_grouped_multiplicities,def:spectral_periodic_tensor,def:same_mpv2_pos,def:block_diagonal_tensor}
+    Let $A_k$ be spectrally periodic blocks and let every $\mu_k$ be
     nonzero. Set $T^i=\bigoplus_k\mu_k A_k^i$.
     There are phases $\xi_{j,q}$ in
     Definition~\ref{def:periodic_grouped_multiplicities} such that $P$
     has the same total bond dimension as $T$, its representative blocks
     are periodic and pairwise non-repeated, and
     $|\mu'_{j,q}|=|\mu_{e(j,q)}|$ for every original copy.
-    There is a matrix $Y$ from the grouped bond space to the original bond
-    space with $YY^\dagger=I$ and $Y^\dagger Y=I$, satisfying
+    There is an invertible matrix $Y$ from the grouped bond space to the
+    original bond space with
     \begin{tnmath}
-        \[ \tn{ T : mps, gray } = \tn{ Y & P : mps, blue & Y^\dagger }. \]
+        \[ \tn{ T : mps, gray } = \tn{ Y & P : mps, blue & Y^{-1} }. \]
     \end{tnmath}
+    If all $A_k$ are left-canonical, then $Y$ is unitary.
     In particular, $V^{(N)}(T)_\sigma=V^{(N)}(P)_\sigma$ at every positive length.
     The same $Y$ conjugates multiplicity scalars: for all scalars $c_{j,q}$,
     with $Z_c=\bigoplus_j\operatorname{diag}(c_{j,0},\ldots,c_{j,n_j-1})\otimes\Id$,
-    \[ \bigoplus_kc_{e^{-1}(k)}\mu_kA_k^i =Y\,Z_cP^i\,Y^\dagger. \]
-    This gives the grouping of \cite[Section~2.1 and the paragraph after
-        Theorem~3.4]{DeLasCuevas2017Irreducible} in a unitary gauge.
+    \[ \bigoplus_kc_{e^{-1}(k)}\mu_kA_k^i =Y\,Z_cP^i\,Y^{-1}. \]
+    This is the grouping of
+    \cite[lines~286--305]{DeLasCuevas2017Irreducible}, with the unitary
+    similarity of the paragraph after Theorem~3.4 there.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:periodic_phase_class_unitary_match,thm:coisometry_reconstruction_same_mpv_pos,thm:periodic_matched_blocks_global_similarity}
-    Choose the phases and unitaries of
+    \uses{thm:periodic_phase_class_unitary_match,thm:periodic_proportional_single_block,thm:coisometry_reconstruction_same_mpv_pos,thm:periodic_matched_blocks_global_similarity}
+    Two blocks of one class have proportional vectors, so by
+    Lemma~\ref{thm:periodic_proportional_single_block} they are repeated: there are
+    invertible $U_{j,q}$ and phases $\xi_{j,q}$ with
+    $A_{e(j,q)}^i=\xi_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}$. For left-canonical
+    blocks take the unitaries of
     Lemma~\ref{thm:periodic_phase_class_unitary_match}. Multiplying
-    (\ref{eq:periodic_phase_class_unitary}) by $\mu_{e(j,q)}$ gives
-    \[ \mu_{e(j,q)}A_{e(j,q)}^i=\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^\dagger. \]
+    by $\mu_{e(j,q)}$ gives
+    \[ \mu_{e(j,q)}A_{e(j,q)}^i=\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}. \]
     Let $\Pi$ be the permutation matrix sending the copy $(j,q)$ to the
-    block $e(j,q)$. Then $Y=\Pi\bigl(\bigoplus_{j,q}U_{j,q}\bigr)$ is unitary, and
+    block $e(j,q)$. Then $Y=\Pi\bigl(\bigoplus_{j,q}U_{j,q}\bigr)$ is invertible, and unitary
+    when all $U_{j,q}$ are, and
     \[
-        YP^iY^\dagger
-        =\Pi\Bigl(\bigoplus_{j,q}\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^\dagger\Bigr)\Pi^\dagger
+        YP^iY^{-1}
+        =\Pi\Bigl(\bigoplus_{j,q}\mu'_{j,q}U_{j,q}A_{\rho_j}^iU_{j,q}^{-1}\Bigr)\Pi^{-1}
         =\bigoplus_k\mu_kA_k^i=T^i.
     \]
     With $c_{j,q}\mu_{e(j,q)}$ and $c_{j,q}\mu'_{j,q}$ in place of the weights this is
     the relation for $Z_c$. Matched blocks have equal dimensions, the phases have
-    modulus one, and in the ring $Y^\dagger$ meets $Y$ on every bond.
+    modulus one, and in the ring $Y^{-1}$ meets $Y$ on every bond.
 \end{proof}
 
 \begin{lemma}[Unit weight moduli before grouping]

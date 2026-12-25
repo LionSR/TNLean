@@ -127,37 +127,36 @@ theorem evalWord_toTensorFromBlocks_eq_reindex_blockDiagonal {α : Type*}
       congr 1
       simpa [BD] using Kraus.evalWord_blockDiagonal'_smul (μ := μ) (A := A) w
 
-/-- A tensor reconstructed through a coisometry has the same positive-length
-closed-chain coefficients as the tensor on the retained space.
+/-- If `T v = V * B v * U` with `U * V = 1`, then `T` and `B` have the same closed-chain
+coefficients at every positive length.
 
 The positive-length restriction is necessary because the tensors may have
 different bond dimensions, hence different length-zero traces. -/
+theorem sameMPV₂Pos_of_reconstruction
+    {κ m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+    (T : MPTensor κ m) (B : MPTensor κ n) (U : Matrix n m ℂ) (V : Matrix m n ℂ) (hUV : U * V = 1)
+    (hT : ∀ v, T v = V * B v * U) : SameMPV₂Pos T B := by
+  mpv_ext
+  have hword (w : List κ) : U * Kraus.evalWord T w = Kraus.evalWord B w * U := by
+    induction w with
+    | nil => simp
+    | cons v w ih =>
+      rw [Kraus.evalWord_cons, Kraus.evalWord_cons, hT, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+        ← Matrix.mul_assoc, hUV, Matrix.one_mul, Matrix.mul_assoc, ih, Matrix.mul_assoc]
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
+  simp only [mpv, coeff, List.ofFn_succ, Kraus.evalWord_cons, hT]
+  rw [Matrix.mul_assoc, hword, ← Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc V,
+    ← Matrix.mul_assoc U, hUV, Matrix.one_mul]
+
+/-- A tensor reconstructed through a coisometry has the same positive-length
+closed-chain coefficients as the tensor on the retained space. -/
 theorem sameMPV₂Pos_of_coisometry_reconstruction
     {κ m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (T : MPTensor κ m) (B : MPTensor κ n) (U : Matrix n m ℂ)
     (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ v, T v = Uᴴ * B v * U) :
-    SameMPV₂Pos T B := by
-  mpv_ext
-  have hEval : ∀ (v : κ) (w : List κ),
-      Kraus.evalWord T (v :: w) = Uᴴ * Kraus.evalWord B (v :: w) * U := by
-    intro v w
-    induction w generalizing v with
-    | nil => simp [hReconstruct]
-    | cons v' w ih =>
-      change T v * Kraus.evalWord T (v' :: w) =
-        Uᴴ * (B v * Kraus.evalWord B (v' :: w)) * U
-      rw [hReconstruct v, ih v']
-      simp only [Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc U Uᴴ, hU, Matrix.one_mul]
-  have hword : List.ofFn σ ≠ [] := by
-    intro hzero
-    have hlength := congrArg List.length hzero
-    simp only [List.length_ofFn, List.length_nil] at hlength
-    omega
-  obtain ⟨v, w, hw⟩ := List.exists_cons_of_ne_nil hword
-  simp only [mpv, coeff, hw]
-  rw [hEval v w, Matrix.trace_mul_cycle, hU, Matrix.one_mul]
+    SameMPV₂Pos T B :=
+  sameMPV₂Pos_of_reconstruction T B U Uᴴ hU hReconstruct
 
 /-- The matrix product vectors of a weighted direct sum are the weighted sums of those of the
 summands. -/

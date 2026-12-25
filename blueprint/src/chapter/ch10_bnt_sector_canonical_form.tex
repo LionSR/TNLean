@@ -545,22 +545,23 @@ sectors gives the canonical form of Definition~\ref{def:sector_bnt_cf}.
     Lemma~\ref{lem:tensor_from_blocks_globalGauge_conj} combines the gauges of the blocks.
 \end{proof}
 
-\begin{lemma}[Positive-length MPVs under coisometric reconstruction]%
+\begin{lemma}[Positive-length MPVs under reconstruction]%
     \label{thm:coisometry_reconstruction_same_mpv_pos}
-    \lean{MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction}
+    \lean{MPSTensor.sameMPV₂Pos_of_reconstruction,
+        MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction}
     \leanok
     \uses{def:same_mpv2_pos}
     Let $A$ and $B$ be MPS tensors, possibly with different bond dimensions.
-    Suppose that $UU^\dagger=\Id$ and
-    \tninline{ \tn{ A } = \tn{ U^\dagger & B & U } }. Then $A$ and $B$
-    generate the same matrix product vectors at every positive length.
+    Suppose that $UV=\Id$ and \tninline{ \tn{ A } = \tn{ V & B & U } }. Then
+    $A$ and $B$ generate the same matrix product vectors at every positive
+    length. This includes the case $V=U^\dagger$ of a coisometry $U$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpv}
-    On a ring of positive length every $U$ meets a $U^\dagger$:
+    On a ring of positive length every $U$ meets a $V$:
     \begin{tnmath}
-        \[ \tn[trace]{ A & \cdots & A } = \tn[trace]{ U^\dagger & B & U & \cdots & U^\dagger & B & U }
+        \[ \tn[trace]{ A & \cdots & A } = \tn[trace]{ V & B & U & \cdots & V & B & U }
             = \tn[trace]{ B & \cdots & B } \]
     \end{tnmath}
 \end{proof}
