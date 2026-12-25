@@ -14,28 +14,27 @@ every fusion ring
 operators or symbols, no restriction on multiplicities, and no weak-Hopf
 structure is assumed.
 
-The necessity rests on an algebraic rigidity theorem. The $L$-symbols of exact
-actions solve the coupled pentagon equation
+Necessity is a rigidity theorem. The $L$-symbols of exact actions solve the
+coupled pentagon equation
 (Theorem~\ref{thm:mpo_cap_realized_subset_coupled_pentagon}), and over a fusion
-ring every solution has a neighbourhood in the solution set that consists of
-gauge-equivalent solutions
+ring the solutions near a given one are gauge equivalent to it
 (Section~\ref{sec:mpo_cap_multi_block_ocneanu_rigidity}). Along a gapped path
-of ground states the $L$-symbols converge after a change of gauge
+the $L$-symbols converge after a change of gauge
 (Section~\ref{sec:mpo_cap_multi_block_pointwise_stability}), so their class is
-constant (Section~\ref{sec:mpo_cap_multi_block_phase_classification}). The
-sufficiency is an explicit path
-(Section~\ref{sec:mpo_crossing_metric}). For a finite group the invariant is the
-class of $L_0/L_1$ in $H^2(G,\C^\times)$
-(Corollary~\ref{cor:mpo_phase_classification_group}); the regular module of
-$\mathrm{Rep}(S_3)$ is an example with an operator that has no inverse
-(Corollary~\ref{cor:mpo_mb_rep_s3_regular_phase_classification}). The chapter
-begins with the exact reconstruction of group actions, where an operator family
-closed for arbitrary boundaries is on-site with vanishing anomaly
-(Theorem~\ref{thm:mpo_cap_boundary_closed_onsite}).
+constant (Section~\ref{sec:mpo_cap_multi_block_phase_classification}).
+Sufficiency is an explicit path (Section~\ref{sec:mpo_crossing_metric}). For a
+finite group the invariant is the class of $L_0/L_1$ in $H^2(G,\C^\times)$
+(Corollary~\ref{cor:mpo_phase_classification_group}). The regular module of
+$\mathrm{Rep}(S_3)$ has an operator without inverse
+(Corollary~\ref{cor:mpo_mb_rep_s3_regular_phase_classification}).
 
 \section{Differentiable paths at fixed bond dimension}
 \label{sec:mpo_cap_phase_classification}
 
+\begin{tntensors}
+    \tndeclare{L_\gamma,L_{\gamma_0}}{matrix, tall=2, gray}
+    \tndeclare{G}{matrix, red}
+\end{tntensors}
 \begin{lemma}[Fixed-bond differentiable necessity for action $L$-symbols]
     \label{lem:mpo_cap_fixed_bond_necessity}
     \lean{MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt}
@@ -50,40 +49,34 @@ closed for arbitrary boundaries is on-site with vanishing anomaly
     $D_x$ on $U$ admitting exact biorthogonal action decompositions
     $(V^A(\gamma),W^A(\gamma))$ with constant multiplicities $M_{a,x}^y$.
     Suppose every analysis map $V^A_{a,x,y,i}(\gamma)$ is differentiable on
-    $U$ with derivative lying in the linear span of
-    $\{V^A_{a,x,y,i'}(\gamma)\}_{i'=0}^{M_{a,x}^y-1}$:
-    \begin{align}
-        \frac{\mathrm d}{\mathrm d\gamma}V^A_{a,x,y,i}(\gamma)
-         & =\sum_{i'=0}^{M_{a,x}^y-1}X_{a,x,y}(\gamma)_{i,i'}\,V^A_{a,x,y,i'}(\gamma).
-        \label{eq:mpo_cap_deriv_span}
-    \end{align}
+    $U$ with derivative in the linear span of
+    $\{V^A_{a,x,y,i'}(\gamma)\}_{i'=0}^{M_{a,x}^y-1}$.
     Then for any $\gamma_0,\gamma\in U$, the action $L$-matrices at $\gamma$
     and $\gamma_0$ are action-multiplicity gauge equivalent: there exist
-    invertible matrices $G_{a,x,y}\in\GL_{M_{a,x}^y}(\C)$ such that
-    \begin{align}
-        (L_\gamma)_{ab,xy,(z,i,j),(c,k,\mu)}
-         & =\sum_{i',j',k'}
-        (G_{a,z,y})_{i,i'}(G_{b,x,z})_{j,j'}(G_{c,x,y}^{-1})_{k',k}\,
-        (L_{\gamma_0})_{ab,xy,(z,i',j'),(c,k',\mu)}.
-        \label{eq:mpo_cap_l_regauge}
-    \end{align}
+    invertible matrices $G_{a,x,y}\in\GL_{M_{a,x}^y}(\C)$ such that the entries
+    $(L_\gamma)_{ab,xy,(z,i,j),(c,k,\mu)}$ are
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ L_\gamma : left={i,j}, right={k,\mu} } = \tn{ G_{a,z,y} : left=i & L_{\gamma_0} & G_{c,x,y}^{-1} : right=k \\ G_{b,x,z} : left=j & & - : right=\mu }
+            \label{eq:mpo_cap_l_regauge}
+        \end{equation}
+    \end{tnmath}
+    for all $a,b,x,y$ and all $z,c$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:glm_l_path_invariance, def:mpo_action_l_matrix_gauge_equiv}
-    Theorem~\ref{thm:glm_l_path_invariance} gives invertible matrices with
-    (\ref{eq:mpo_cap_l_regauge}), which is the relation of
-    Definition~\ref{def:mpo_action_l_matrix_gauge_equiv}.
+    This is Theorem~\ref{thm:glm_l_path_invariance}.
 \end{proof}
 
 \section{Exact closed-group fusion, associators, and stabilizer classification}
 \label{sec:mpo_cap_exact_group}
 
-This section connects the exact arbitrary-boundary fusion and action
-reconstructions of Chapter~\ref{ch:mpo_boundaries} directly to the one-channel
-closed-group on-site theorem (Theorem~\ref{thm:mposym_closed_fusion_onsite})
-and the boundary-dressed associator and permuted-block $L$-symbol cohomology
-of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+For a finite group, the exact fusion and action maps of
+Chapter~\ref{ch:mpo_boundaries} give the on-site theorem
+(Theorem~\ref{thm:mposym_closed_fusion_onsite}) and the associators and
+$L$-symbols of
+Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
 
 \begin{tntensors}
     \tndeclare{O_{e_G(g)},O_{e_G(h)},O_{e_G(gh)}}{mpo, orange, bond[orange]}
@@ -108,31 +101,26 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
     Let $G$ be a finite group with labelling $e_G:G\xrightarrow{\sim}\{0,\dots,r-1\}$,
     let $\{O_a\}$ be positive-bond operator tensors, and suppose biorthogonal
     fusion decompositions $(V^F,W^F)$ have group multiplicities
-    $N_{e_G(g),e_G(h)}^{c}=\delta_{c,e_G(gh)}$. Since each active multiplicity
-    space is a singleton, the letterwise expansion collapses to the exact closed
-    fusion identity
-    \begin{align}
-        (O_{e_G(g)}\cdot O_{e_G(h)})^{(i,j)}
-         & =W^F_{g,h}\,O_{e_G(gh)}^{(i,j)}\,V^F_{g,h},
-        \qquad
-        V^F_{g,h}W^F_{g,h}=\Id_{\chi_{gh}},
-        \label{eq:mpo_cap_exact_closed_fusion}
-    \end{align}
+    $N_{e_G(g),e_G(h)}^{c}=\delta_{c,e_G(gh)}$. Each active multiplicity
+    space is a singleton, so there is a single term,
     \begin{tnmath}
-        \[ \tn{ O_{e_G(g)} : up=i \\ O_{e_G(h)} : down=j } = \tn{ W^F_{g,h} & O_{e_G(gh)} : mid, up=i, down=j & V^F_{g,h} \\ & & }, \]
+        \begin{equation}
+            \tn{ O_{e_G(g)} : up=i \\ O_{e_G(h)} : down=j } = \tn{ W^F_{g,h} & O_{e_G(gh)} : mid, up=i, down=j & V^F_{g,h} \\ & & }, \qquad
+            \tn{ V^F_{g,h} & W^F_{g,h} \\ & } = \tn{ - : orange },
+            \label{eq:mpo_cap_exact_closed_fusion}
+        \end{equation}
     \end{tnmath}
-    yielding closed fusion reductions and, when each $O_a$ is normal, a normal
+    which gives closed fusion reductions and, when each $O_a$ is normal, a normal
     group representation $O^{(N)}_{e_G(g)}O^{(N)}_{e_G(h)}=O^{(N)}_{e_G(gh)}$.
     Similarly, for a finite $G$-set $X$ with labelling
     $e_X:X\xrightarrow{\sim}\{0,\dots,s-1\}$ and biorthogonal action
     decompositions $(V^A,W^A)$ with permutation multiplicities
-    $M_{e_G(g),e_X(x)}^y=\delta_{y,e_X(g\cdot x)}$, the letterwise action
-    collapses to
+    $M_{e_G(g),e_X(x)}^y=\delta_{y,e_X(g\cdot x)}$,
     \begin{tnmath}
         \[ \tn{ O_{e_G(g)} : up=p \\ A_{e_X(x)} } = \tn{ W^A_{g,x} : left_1[orange] & A_{e_X(g\cdot x)} : mid, up=p & V^A_{g,x} : right_1[orange] \\ & & },
-            \qquad V^A_{g,x}W^A_{g,x}=\Id_{D_{g\cdot x}}, \]
+            \qquad \tn{ V^A_{g,x} : right_1[orange] & W^A_{g,x} \\ & } = \tn{ - }, \]
     \end{tnmath}
-    yielding exact permuted-block action reductions and periodic covariance
+    which gives exact permuted-block action reductions and periodic covariance
     $O^{(N)}_{e_G(g)}\ket{\psi^{(N)}_{A_{e_X(x)}}}=\ket{\psi^{(N)}_{A_{e_X(g\cdot x)}}}$.
 \end{definition}
 
@@ -180,17 +168,17 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
     Keep the exact biorthogonal group fusion and action data of
     Definition~\ref{def:mpo_cap_exact_group_data} with normal blocks.
     \begin{enumerate}
-        \item The group-indexed exact fusion $F$-matrix entry equals the
-              boundary-dressed associator verbatim:
+        \item The exact fusion $F$-matrix entry is the
+              boundary-dressed associator,
               \begin{align}
                   F^{e_G(g),e_G(h),e_G(k)}_{e_G(ghk);(e_G(gh),\eta,\chi'),(e_G(hk),\mu,\nu)}
                    & =\omega(g,h,k),
                   \label{eq:mpo_cap_f_eq_omega}
               \end{align}
-              so these entries directly satisfy the multiplicative $3$-cocycle
-              identity without assuming a nonempty state family.
-        \item The group-indexed exact action $L$-matrix entry equals the
-              permuted-block $L$-symbol in label coordinates verbatim:
+              so these entries satisfy the multiplicative $3$-cocycle
+              identity.
+        \item The exact action $L$-matrix entry is the
+              permuted-block $L$-symbol,
               \begin{align}
                   L^{e_G(g),e_G(h)}_{e_X(x),e_X((gh)\cdot x);(e_X(h\cdot x),i,j),(e_G(gh),k,\mu)}
                    & =L^x_{g,h}.
@@ -222,9 +210,8 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
     $\Id_{\chi_{ghk}}$ lies in the word span at a sufficiently large length $L$)
     gives $V^{\mathrm{L}}_{g,h,k}W^{\mathrm{R}}_{g,h,k}=\omega(g,h,k)\Id_{\chi_{ghk}}$.
     Taking normalized traces proves~(\ref{eq:mpo_cap_f_eq_omega}).
-    The same right-intertwining argument for the fusion-then-action synthesis
-    tree together with trace cyclicity under the associativity index cast
-    $(gh)\cdot x=g\cdot(h\cdot x)$ proves~(\ref{eq:mpo_cap_l_eq_lsymbol}).
+    The same argument for the fusion-then-action synthesis tree, with
+    $(gh)\cdot x=g\cdot(h\cdot x)$, proves~(\ref{eq:mpo_cap_l_eq_lsymbol}).
     For~(3), linear independence of the periodic state vectors fixes
     $M_{e_G(g),e_X(x)}^y=\delta_{y,e_X(g\cdot x)}$, and
     Theorem~\ref{thm:mpug_permuted_block_l_compatibility} and
@@ -236,6 +223,14 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
 \section{Boundary compatibility of block sums}
 \label{sec:mpo_cap_joint_commutation}
 
+\begin{tntensors}
+    \tndeclare{T}{mpo, orange, bond[orange]}
+    \tndeclare{B_x,B_y}{mps, gray}
+    \tndeclare{V_{x,y,\mu}}{split, violet, right_1[orange]}
+    \tndeclare{W_{x,y,\mu}}{fuse, violet, left_1[orange]}
+    \tndeclare{X}{matrix, red, bond[orange]}
+    \tndeclare{Y_{xx},Z_y}{matrix, red}
+\end{tntensors}
 \begin{lemma}[Block-sum boundary compatibility]
     \label{lem:mpo_cap_joint_boundary_compat}
     \lean{MPSTensor.MPOSymmetry.isBoundaryCompatible_toTensorFromBlocks_of_biorthogonalDecomposition}
@@ -243,16 +238,21 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
     \uses{def:glm_boundary_decomposition}
     If an operator tensor $T$ acts on each block $B_x$ of a finite family
     $\{B_x\}_{x=0}^{s-1}$ by an exact biorthogonal decomposition
-    $T\cdot B_x=\sum_{y,\mu}W_{x,y,\mu}B_y V_{x,y,\mu}$, then $T$ is
-    arbitrary-boundary compatible with the unweighted direct sum
-    $B=\bigoplus_x B_x$, with length-independent block-diagonal output boundary
-    $Z_y=\sum_{x,\mu}V_{x,y,\mu}(X\otimes Y_{xx})W_{x,y,\mu}$.
+    \begin{tnmath}
+        \[ \tn{ T : up \\ B_x } = \sum_{y,\mu}\; \tn{ W_{x,y,\mu} & B_y : mid, up & V_{x,y,\mu} \\ & & }, \]
+    \end{tnmath}
+    then $T$ is arbitrary-boundary compatible with the unweighted direct sum
+    $B=\bigoplus_x B_x$. For the boundaries $X$ and $Y$, the output boundary is
+    block diagonal and does not depend on the length:
+    \begin{tnmath}
+        \[ \tn{ Z_y } = \sum_{x,\mu}\; \tn{ V_{x,y,\mu} & X & W_{x,y,\mu} \\ & Y_{xx} & }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    Splitting the boundary vector of $\bigoplus_x B_x$ into its diagonal blocks
-    $Y_{xx}$, applying the biorthogonal boundary transport formula to each
-    block, and exchanging the sums over $x$ and $y$ gives the formula.
+    Only the diagonal blocks $Y_{xx}$ contribute. In each of them the maps
+    $V_{x,y,\mu}W_{x,y',\mu'}$ between neighbouring sites cancel by
+    biorthogonality, and those at the two ends close around $X\otimes Y_{xx}$.
 \end{proof}
 
 \section{Finite-group symmetries}
@@ -291,6 +291,17 @@ is multiplication by a coboundary.
     scalar $L$-symbol $L_{g,h}\in\C^\times$.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{F_g,F_{0,g}}{mpo, orange, bond[orange]}
+    \tndeclare{A_0}{mps, gray}
+    \tndeclare{E}{gate, green}
+    \tndeclare{I_g}{matrix, taper-right, violet, bond[orange]}
+    \tndeclare{P_g,P_h}{matrix, taper-left, violet, bond[orange]}
+    \tndeclare{P_{gh}}{matrix, taper-left, violet, bond[orange], size=2}
+    \tndeclare{V^F_{g,h},V^{F_0}_{g,h}}{split, violet, bond[orange]}
+    \tndeclare{V'_g,V_{0,g}}{split, violet, right_1[orange]}
+    \tndeclare{W'_g,W_{0,g}}{fuse, violet, left_1[orange]}
+\end{tntensors}
 \begin{definition}[Fusion-compatible endpoint embedding]
     \label{def:mpo_cap_endpoint_fusion_embedding}
     \lean{MPSTensor.MPOSymmetry.EndpointFusionEmbedding,
@@ -305,18 +316,14 @@ is multiplication by a coboundary.
     $(A_0,F_0,V^{F_0})$ into $(F,V^F)$ along $E$ consists of virtual matrices
     $P_g\in\C^{\chi_0(g)\times\chi(g)}$ and $I_g\in\C^{\chi(g)\times\chi_0(g)}$
     for each $g\in G$ satisfying
-    \begin{align}
-        P_g I_g
-         & =\Id_{\chi_0(g)},
-        \label{eq:mpo_cap_emb_retract}                                                   \\
-        (F_g\cdot EA_0)^i
-         & =(I_g\otimes\Id_{D_0})\bigl(E(F_{0,g}\cdot A_0)\bigr)^i(P_g\otimes\Id_{D_0}),
-        \label{eq:mpo_cap_emb_act}                                                       \\
-        P_{gh}V^F_{g,h}
-         & =V^{F_0}_{g,h}(P_g\otimes P_h)
-        \label{eq:mpo_cap_emb_fusion}
-    \end{align}
-    for all $g,h\in G$ and $i\in\{0,\dots,d-1\}$
+    \begin{tnmath}
+        \begin{align}
+            \tn{ P_g & I_g } & = \tn{ - : orange }, \label{eq:mpo_cap_emb_retract} \\
+            \tn{ F_g \\ E \\ A_0 } & = \tn{ & E & \\ I_g & F_{0,g} & P_g \\ - & A_0 & - }, \label{eq:mpo_cap_emb_act} \\
+            \tn{ P_{gh} : mid & V^F_{g,h} \\ & } & = \tn{ V^{F_0}_{g,h} & P_g \\ & P_h } \label{eq:mpo_cap_emb_fusion}
+        \end{align}
+    \end{tnmath}
+    for all $g,h\in G$
     \cite[lines~1255--1264 and~1600--1685]{GarreRubio2023MPOSym}. Taking
     $E=\Id_{d_0}$ and $P_g=I_g=\Id_{\chi_0(g)}$ yields the identity embedding
     of $(A_0,F_0,V^{F_0})$ into itself.
@@ -333,8 +340,7 @@ is multiplication by a coboundary.
     and action reductions $(V_0,W_0)$ satisfy the exact letterwise relation
     $(F_{0,g}\cdot A_0)^j=W_{0,g}A_0^j V_{0,g}$. Then every $F_g$ fixes
     $\ket{V^{(N)}(EA_0)}$ for all $N\ge 1$, and $(F,V^F)$ admits action
-    reductions $(V',W')$ on $EA_0$ whose scalar $L$-symbol matches that of
-    $(V_0,W_0)$ verbatim:
+    reductions $(V',W')$ on $EA_0$ with the scalar $L$-symbol of $(V_0,W_0)$:
     \begin{align}
         L'_{g,h}
          & =L_{0;g,h}
@@ -345,13 +351,15 @@ is multiplication by a coboundary.
 \begin{proof}
     \leanok
     \uses{def:mpo_cap_endpoint_fusion_embedding,thm:mpug_single_block_l_symbol_spec,thm:mpo_physical_basis_action}
-    Set $V'_g=V_{0,g}(P_g\otimes\Id_{D_0})$ and
-    $W'_g=(I_g\otimes\Id_{D_0})W_{0,g}$. By~(\ref{eq:mpo_cap_emb_retract}) and
-    $V_{0,g}W_{0,g}=\Id_{D_0}$, one has $V'_g W'_g=\Id_{D_0}$. Substituting
-    $(F_{0,g}\cdot A_0)^j=W_{0,g}A_0^j V_{0,g}$ into~(\ref{eq:mpo_cap_emb_act})
-    yields $(F_g\cdot EA_0)^i=W'_g(EA_0)^i V'_g$, which directly gives both
-    the reduction property on every word and periodic invariance
-    $F_g^{(N)}\ket{V^{(N)}(EA_0)}=\ket{V^{(N)}(EA_0)}$ for all $N\ge 1$.
+    Put
+    \begin{tnmath}
+        \[ \tn{ V'_g \\ & } = \tn{ V_{0,g} & P_g \\ & - }, \qquad \tn{ W'_g \\ & } = \tn{ I_g & W_{0,g} \\ - & }. \]
+    \end{tnmath}
+    By~(\ref{eq:mpo_cap_emb_retract}) and $V_{0,g}W_{0,g}=\Id_{D_0}$, one has
+    $V'_g W'_g=\Id_{D_0}$. By~(\ref{eq:mpo_cap_emb_act}) and
+    $(F_{0,g}\cdot A_0)^j=W_{0,g}A_0^j V_{0,g}$, one has
+    $(F_g\cdot EA_0)^i=W'_g(EA_0)^i V'_g$. This is the reduction property and
+    gives $F_g^{(N)}\ket{V^{(N)}(EA_0)}=\ket{V^{(N)}(EA_0)}$ for all $N\ge 1$.
     Since $E^\dagger E=\Id_{d_0}$ preserves one-site injectivity, both $A_0$
     and $EA_0$ span $\MN{D_0}$ at every positive length $N\ge N_0$. Multiplying
     the long-word proportionality of Lemma~\ref{thm:mpug_single_block_l_symbol_spec}
@@ -365,9 +373,8 @@ is multiplication by a coboundary.
     $L_{0;g,h}\,V^{\mathrm{fuse}}_{0;g,h}W^{\mathrm{act}}_{0;g,h}=\Id_{D_0}$.
     Applying~(\ref{eq:mpo_cap_emb_fusion}) and~(\ref{eq:mpo_cap_emb_retract})
     collapses $V^{\mathrm{fuse}}_{g,h}W^{\mathrm{act}}_{g,h}$ to
-    $V^{\mathrm{fuse}}_{0;g,h}W^{\mathrm{act}}_{0;g,h}$, and since
-    $\Id_{D_0}\neq 0$ (as $D_0>0$), cancelling the common matrix yields
-    (\ref{eq:mpo_cap_emb_lsymbol_eq}).
+    $V^{\mathrm{fuse}}_{0;g,h}W^{\mathrm{act}}_{0;g,h}$. As
+    $\Id_{D_0}\neq 0$, this is (\ref{eq:mpo_cap_emb_lsymbol_eq}).
 \end{proof}
 
 \begin{lemma}[Cohomological identification of multiplicity-one action $L$-matrix gauge equivalence]
@@ -382,8 +389,7 @@ is multiplication by a coboundary.
     with multiplicity $m_a=1$ and normal state tensors $A_0,A_1$.
     \begin{enumerate}
         \item For each $p\in\{0,1\}$ and $g,h\in G$, the single-block
-              group-indexed action $L$-matrix entry equals $L_{p;g,h}$
-              verbatim.
+              action $L$-matrix entry is $L_{p;g,h}$.
         \item Single-block action-multiplicity gauge equivalence between
               $\mathcal E_0$ and $\mathcal E_1$ holds if and only if $L_0/L_1$
               is a multiplicative $2$-coboundary: there exists
@@ -409,8 +415,8 @@ is multiplication by a coboundary.
     Claim~(1) specializes Theorem~\ref{thm:mpo_cap_exact_group_symbols}(2) to
     the trivial one-point $G$-set. For~(2), since $m_a=1$ every gauge matrix
     $G_{a,0,0}\in\GL_1(\C)$ is a nonzero scalar $u(e_G^{-1}(a))\in\C^\times$,
-    and the unique fusion channel $c=e_G(gh)$ collapses the multilinear gauge
-    relation~(\ref{eq:mpo_cap_l_regauge}) directly to
+    and with the unique fusion channel $c=e_G(gh)$ the gauge
+    relation~(\ref{eq:mpo_cap_l_regauge}) is
     $L_{0;g,h}=u(g)u(h)u(gh)^{-1}L_{1;g,h}$, equivalent to
     (\ref{eq:mpo_cap_relative_lsymbol_coboundary}). For~(3),
     Lemma~\ref{thm:mpug_single_block_l_compatibility} yields
@@ -476,6 +482,10 @@ $N^c_{ab}$.
     $(\Tr(\ell_\mu r_\nu))$ of any right basis.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{L}{matrix, tall=2, gray}
+    \tndeclare{G}{matrix, red}
+\end{tntensors}
 \begin{definition}[Single-block action $L$-symbols and $\GL$ gauge equivalence]
     \label{def:mpo_cap_single_block_l_symbols}
     \lean{MPSTensor.MPOSymmetry.SingleBlockLSymbols,
@@ -488,19 +498,21 @@ $N^c_{ab}$.
     $\mathcal L(N,m)$ for the finite-dimensional product space of single-block
     action $L$-matrix tuples
     $L=\{L_{ab}\}_{a,b\in\Fin{r}}$, where $L_{ab}$ has entries
-    $L_{ab;i,j}^{c,k,\mu}\in\C$ indexed by
-    $(i,j)\in\Fin{m_a}\times\Fin{m_b}$ and
-    $(c,k,\mu)$ with $k\in\Fin{m_c}$, $\mu\in\Fin{N^c_{ab}}$. For exact
+    \begin{tnmath}
+        \[ L_{ab;i,j}^{c,k,\mu} = \tn{ L_{ab}^c : left={i,j}, right={k,\mu} } \in\C, \]
+    \end{tnmath}
+    with rows $(i,j)\in\Fin{m_a}\times\Fin{m_b}$ and columns
+    $(c,k,\mu)$, $k\in\Fin{m_c}$, $\mu\in\Fin{N^c_{ab}}$. For exact
     single-block action maps $(V^A,W^A)$ and fusion synthesis maps $W^F$,
     denote by $L(W^F,V^A,W^A)\in\mathcal L(N,m)$ the single-block action
     $L$-matrix of Definition~\ref{def:glm_boundary_action_l_matrix}. The gauge
     group $\prod_{a=0}^{r-1}\GL_{m_a}(\C)$ acts on $\mathcal L(N,m)$ by
-    \begin{align}
-        \label{eq:mpo_cap_fusion_l_regauge}
-        (G\cdot L)_{ab;i,j}^{c,k,\mu}
-         & =\sum_{i'=0}^{m_a-1}\sum_{j'=0}^{m_b-1}\sum_{k'=0}^{m_c-1}
-        (G_a)_{ii'}(G_b)_{jj'}(G_c^{-1})_{k'k}\,L_{ab;i',j'}^{c,k',\mu}.
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            (G\cdot L)_{ab;i,j}^{c,k,\mu} = \tn{ G_a : left=i & L_{ab}^c & G_c^{-1} : right=k \\ G_b : left=j & & - : right=\mu }.
+            \label{eq:mpo_cap_fusion_l_regauge}
+        \end{equation}
+    \end{tnmath}
     Two elements $L_0,L_1\in\mathcal L(N,m)$ are \emph{single-block gauge
         equivalent}, written $L_0\sim_{\GL} L_1$, if $L_0=G\cdot L_1$ for some
     $G\in\prod_a\GL_{m_a}(\C)$~\cite[Section~3]{GarreRubio2023MPOSym}.
@@ -578,19 +590,18 @@ $N^c_{ab}$.
 \section{Coupled pentagon loci}
 \label{sec:mpo_cap_local_ocneanu_rigidity}
 
-This section defines the algebraic coupled pentagon locus, proves that the
-$L$-symbol of every exact action on a normal tensor lies in it, defines the
-fixed-$F$ pointwise exact-MPS phase relation, and shows that for the
-non-abelian, non-invertible, multiplicity-$2$ single-block phase of
-$\mathrm{Rep}(S_3)$ the locus is a single gauge
-orbit~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
-Local Ocneanu rigidity of the locus for every fusion ring is proved in
-Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
+The $L$-symbols of exact actions solve a coupled pentagon
+equation~\cite[Sections~3 and~5]{GarreRubio2023MPOSym}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+For the single-block phase of $\mathrm{Rep}(S_3)$ all its invertible solutions
+are gauge equivalent; for every fusion ring they are rigid
+(Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}).
 
 \begin{tntensors}
     \tndeclare{V^A_{a,i},V^A_{b,j},V^A_{c,k},V^A_{v,n},V^A_{f,l}}{split, violet}
     \tndeclare{W^A_{c,k},W^A_{e,l'}}{fuse, violet}
     \tndeclare{W^F_{ab,v,\eta},W^F_{ab,c,\mu},W^F_{bc,f,\mu},W^F_{af,e,\nu},W^F_{vc,e,\chi'}}{fuse, violet, bond[orange]}
+    \tndeclare{L}{matrix, tall=2, gray}
+    \tndeclare{F}{matrix, tall=2, yellow}
 \end{tntensors}
 \begin{definition}[Single-block coupled pentagon locus and fusion synthesis $F$-move]
     \label{def:mpo_cap_single_block_coupled_pentagon}
@@ -617,13 +628,14 @@ Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
               \emph{single-block coupled pentagon equation} for $F$ if for all
               labels $a,b,c,e,f$, all action indices $i,j,k,l'$, and all
               right-tree fusion labels $\mu<N^f_{bc}$, $\nu<N^e_{af}$,
-              \begin{equation}
-                  \label{eq:mpo_cap_single_block_coupled_pentagon}
-                  \sum_{v,n,\eta,\chi'}
-                  L^{ab}_{(i,j),(v,n,\eta)}L^{vc}_{(n,k),(e,l',\chi')}
-                  (F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}
-                  =\sum_{l} L^{bc}_{(j,k),(f,l,\mu)}L^{af}_{(i,l),(e,l',\nu)}.
-              \end{equation}
+              \begin{tnmath}
+                  \begin{equation}
+                      \sum_v\; \tn{ L^{ab} : left={i,j}, right={n,\eta} & - & L^{vc} : right_2=\chi' & - : right=l' \\
+                              & \times : tall=2 & & F^{abc}_e : right={\nu,\mu} \\ - : left=k & & - & }
+                      = \tn{ - : left=i & L^{af} : right={l',\nu} \\ L^{bc} : left={j,k}, right_1=l & \\ & - : right=\mu }\,.
+                      \label{eq:mpo_cap_single_block_coupled_pentagon}
+                  \end{equation}
+              \end{tnmath}
               The \emph{coupled pentagon locus}
               $\mathcal P(F,m)\subseteq\mathcal L(N,m)$ is the set of all
               invertible $L\in\mathcal L(N,m)$ solving
@@ -632,17 +644,15 @@ Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
               $W^F_{ab,c,\mu}:\C^{\chi_c}\to\C^{\chi_a\chi_b}$ satisfies the
               \emph{fusion synthesis $F$-move} for $F$ if for all $a,b,c,e,f$,
               $\mu<N^f_{bc}$, and $\nu<N^e_{af}$,
-              \begin{equation}
-                  \label{eq:mpo_cap_fusion_synthesis_fmove}
-                  \sum_{v,\eta,\chi'}
-                  \bigl((W^F_{ab,v,\eta}\otimes\Id_{\chi_c})W^F_{vc,e,\chi'}\bigr)
-                  (F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}
-                  =(\Id_{\chi_a}\otimes W^F_{bc,f,\mu})W^F_{af,e,\nu},
-              \end{equation}
               \begin{tnmath}
-                  \[ \sum_{v,\eta,\chi'}(F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}\, \tree{ ((a b)_{v\eta:left} c)_{e\chi'} } = \tree{ (a (b c)_{f\mu:right})_{e\nu} }, \]
+                  \begin{equation}
+                      \sum_{v,\eta,\chi'}(F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}\,
+                      \tn{ W^F_{ab,v,\eta} & W^F_{vc,e,\chi'} : tall=3 \\ & \\ - : orange & }
+                      = \tn{ - : orange & W^F_{af,e,\nu} : tall=3 \\ W^F_{bc,f,\mu} & \\ & }\,,
+                      \label{eq:mpo_cap_fusion_synthesis_fmove}
+                  \end{equation}
               \end{tnmath}
-              matching the boundary fusion $F$-matrix orientation of
+              with the $F$-matrix orientation of
               Definition~\ref{def:glm_boundary_fusion_f_matrix}~\cite[Section~3]{GarreRubio2023MPOSym}~\cite{gap:glm23_multiplicity_l_indices}.
     \end{enumerate}
 \end{definition}
@@ -664,15 +674,11 @@ Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
 \begin{proof}
     \leanok
     \uses{def:mpo_cap_single_block_coupled_pentagon,def:mpo_cap_single_block_l_symbols}
-    On each pair $(a,b)$, regauging acts by pre-multiplication with the
-    invertible Kronecker matrix $G_a\otimes G_b$ on sequential indices and
-    post-multiplication with the block-diagonal invertible matrix
-    $\bigoplus_{c,\mu} G_c^{-1}$ on fusion-action indices, so invertibility of
-    $L^{ab}$ is preserved. Substituting (\ref{eq:mpo_cap_fusion_l_regauge})
-    into (\ref{eq:mpo_cap_single_block_coupled_pentagon}) contracts the
-    internal $G_v^{-1}G_v=\Id_{m_v}$ on the left-hand side and
-    $G_f^{-1}G_f=\Id_{m_f}$ on the right-hand side, leaving common outer
-    factors $G_a,G_b,G_c,G_e^{-1}$ on both sides.
+    Regauging multiplies $L^{ab}$ by the invertible matrices $G_a\otimes G_b$
+    and $\bigoplus_{c,\mu} G_c^{-1}$. In
+    (\ref{eq:mpo_cap_single_block_coupled_pentagon}) it puts $G_v^{-1}G_v=\Id$
+    on the wire $n$, $G_f^{-1}G_f=\Id$ on the wire $l$, and
+    $G_a,G_b,G_c,G_e^{-1}$ on the open legs $i,j,k,l'$ of both sides.
 \end{proof}
 
 \begin{theorem}[Coupled pentagon realization for exact single-block actions]
@@ -707,12 +713,6 @@ Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
 \begin{proof}
     \leanok
     \uses{def:mpo_cap_single_block_coupled_pentagon,def:glm_boundary_fusion_f_matrix,thm:glm_boundary_action_l_exists,thm:glm_boundary_action_l_factor,thm:mpdo_complete_zipper_printed_fmove,thm:glm_source_fusion_comparison}
-    Part~(1) inverts the $L$-symbol by contracting the fusion and action tensors
-    in the opposite order, and part~(2) identifies the $F$-matrix that relates the
-    two ways of fusing three blocks. For~(3), one scalar contraction of three
-    successive actions is evaluated in the two orders of fusion; the coupled
-    pentagon is the equality of the two results.
-
     For~(1), normality of $A$ supplies a length $L_0\ge 1$ at which the
     length-$L_0$ word evaluations of $A$ span $M_D(\C)$, so the single-block
     family $(A)$ has full simultaneous word span at length $L_0$.
@@ -750,17 +750,15 @@ Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
         \[ \tn{ V^A_{a,i} : tall=3 & - : orange & W^F_{ab,v,\eta} \\ & V^A_{b,j} & \\ & & - }
             = \sum_n L^{ab}_{(i,j),(v,n,\eta)}\, \tn{ V^A_{v,n} : right_1[orange] \\ & }, \]
     \end{tnmath}
-    while the scalar cross-contraction identity
-    (\ref{eq:glm_boundary_action_l_factor}) of
-    Lemma~\ref{thm:glm_boundary_action_l_factor} gives
+    while (\ref{eq:glm_boundary_action_l_factor}) of
+    Lemma~\ref{thm:glm_boundary_action_l_factor} is
     \begin{tnmath}
         \[ \tn{ V^A_{a,i} : tall=3 & - : orange & W^F_{ab,c,\mu} & W^A_{c,k} : tall=3 \\ & V^A_{b,j} & & \\ & & - & }
             = L^{ab}_{(i,j),(c,k,\mu)}\, \tn{ - }. \]
     \end{tnmath}
-    Consider now the contraction $S\in\MN{D}$ of three analysis maps with the
-    right-associated synthesis maps. Substituting
-    (\ref{eq:mpo_cap_fusion_synthesis_fmove}) for the $W^F$ product and then
-    contracting $V^A_{a,i},V^A_{b,j}$ with the first identity above gives
+    Three analysis maps with the right-associated synthesis maps give
+    $S\in\MN{D}$. Apply (\ref{eq:mpo_cap_fusion_synthesis_fmove}), and then the
+    first and the second identity above:
     \begin{tnmath}
         \begin{align*}
             S & = \tn{ V^A_{a,i} : tall=4 & - : orange & - : orange & - : orange & W^F_{af,e,\nu} : tall=3 & W^A_{e,l'} : tall=4 \\
@@ -778,8 +776,8 @@ Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
             (F^{abc}_e)_{(v,\eta,\chi'),(f,\mu,\nu)}\, \tn{ - }.
         \end{align*}
     \end{tnmath}
-    Conversely, contracting $V^A_{b,j},V^A_{c,k}$ directly in $S$ with the first
-    identity for $(b,c)$, and then applying the second for $(a,f)$, gives
+    Without the $F$-move, the first identity for $(b,c)$ and the second for
+    $(a,f)$ give
     \begin{tnmath}
         \begin{align*}
             S & = \sum_l L^{bc}_{(j,k),(f,l,\mu)}\,
@@ -843,11 +841,11 @@ Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
 \begin{proof}
     \leanok
     \uses{def:mpo_cap_reps3_symbols,def:mpo_cap_single_block_coupled_pentagon}
-    Explicit half-integer inverse blocks $M^{ab}\in\frac{1}{2}\Z$ satisfy
-    $L^{ab}M^{ab}=\Id$ and $M^{ab}L^{ab}=\Id$ on all nine label pairs, and
-    clearing the factor of $2$ reduces
-    (\ref{eq:mpo_cap_single_block_coupled_pentagon}) on all allowed tuples
-    $(a,b,c,e,f,i,j,k,l')$ to exact integer identities verified exhaustively.
+    The nine blocks have inverses with entries in $\frac{1}{2}\Z$. After
+    multiplication by $2$,
+    (\ref{eq:mpo_cap_single_block_coupled_pentagon}) is an integer identity for
+    each of the finitely many tuples $(a,b,c,e,f,i,j,k,l')$; all of them are
+    checked.
 \end{proof}
 
 \begin{theorem}[The coupled pentagon locus of $\mathrm{Rep}(S_3)$ at multiplicities $(1,2,1)$ is one orbit]
@@ -884,7 +882,7 @@ Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}.
     $B_0$ to be off-diagonal; the $\pi\pi\pi\to\pi$ pentagon equation then
     forces $(B_0)_{01}=(B_0)_{10}=t_0 t_1$. Finally, choosing a cube root
     $d_1$ of $(t_0^2 t_1)^{-1}$ and setting $d_0=d_1^2 t_0$, the diagonal
-    $\GL_2(\C)$ gauge $\operatorname{diag}(d_0,d_1)$ transforms $L$ verbatim
+    $\GL_2(\C)$ gauge $\operatorname{diag}(d_0,d_1)$ transforms $L$
     into $L^{\mathrm{can}}_{\mathrm{Rep}(S_3)}$.
 \end{proof}
 
