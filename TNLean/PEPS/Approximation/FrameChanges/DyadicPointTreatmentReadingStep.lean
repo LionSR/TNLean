@@ -161,14 +161,14 @@ theorem pointTreatment_step_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
       field_simp
       ring
     rwa [e]
-  exact pointTreatment_step hn ht (by positivity) (by positivity)
-    (by nlinarith only [hε₀, ht, htn, hνle]) hg Q₀ hQS hM L₀
-    hL₀ hg₁ hg₂ own ph rank hV hV' hVV' hole patch hhole hpatch hpV hpV' hW
+  exact pointTreatment_step
     (H := {c | c ∈ closedBall (blockCorner n Q₀) (3 * t) ∧ IsTrueVertex g₁ c})
     (H' := {c | c ∈ closedBall (blockCorner n Q₀) (3 * t) ∧ IsTrueVertex g₂ c})
-    (fun c hc => hVc c hc.1 hc.2) (fun c hc => hVc' c hc.1 hc.2)
-    ((H ν hν hνν hv hn ht htn hg M₁ hQ₀ L₀ hL₀ g₁ hg₁).mono hδ)
-    ((H ν hν hνν hv hn ht htn hg M₂ hQ₀ L₀ hL₀ g₂ hg₂).mono hδ) hL hcHole hcPatch hb'
-    hb53 hΩ hεp hεh
+    ⟨ht, by positivity, by positivity, by nlinarith only [hε₀, ht, htn, hνle], hg, hM, hg₁, hg₂,
+      hV, hV', hVV', hhole, hpatch, hpV, hpV', hW, fun c hc => hVc c hc.1 hc.2,
+      fun c hc => hVc' c hc.1 hc.2,
+      (H ν hν hνν hv hn ht htn hg M₁ hQ₀ L₀ hL₀ g₁ hg₁).mono hδ,
+      (H ν hν hνν hv hn ht htn hg M₂ hQ₀ L₀ hL₀ g₂ hg₂).mono hδ⟩
+    hQS hL₀ own ph rank hL hcHole hcPatch hb' hb53 hΩ hεp hεh
 
 end TNLean.PEPS.Approximation
