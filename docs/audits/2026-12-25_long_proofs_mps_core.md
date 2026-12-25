@@ -95,7 +95,8 @@ The existence theorems for cyclic sector decompositions conclude `IsCyclicSector
 `IsCyclicSectorDecompWith`. Their hypotheses are the same, except that the versions for periodic tensors
 take `[NeZero m]`, which periodicity implies.
 `primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking` and
-`sectorBlocks_not_gaugePhaseEquiv_of_ne` take the predicate as a hypothesis. The first thereby assumes
+`sectorBlocks_not_gaugePhaseEquiv_of_ne` (since replaced, see
+`2026-12-25_irreducible_forms_assertions.md`) take the predicate as a hypothesis. The first thereby assumes
 the commutation and trace relations, which it did not need. Neither assumes any longer that the
 sectors are nonzero, and the second no longer assumes that they are left-canonical.
 

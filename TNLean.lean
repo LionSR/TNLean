@@ -441,6 +441,7 @@ public import TNLean.MPS.CanonicalForm.Periodic.Blocking.SectorPhaseWord
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicIdempotents
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
@@ -466,6 +467,7 @@ public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatch
 public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
 public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchPropagation
 public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+public import TNLean.MPS.CanonicalForm.Periodic.PeripheralMultiplicity
 public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 public import TNLean.MPS.CanonicalForm.PhysicalReindex
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality

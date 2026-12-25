@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
@@ -21,7 +23,8 @@ polynomial, counted with multiplicity. Two matrices, of any sizes, whose traces 
 from some exponent on have the same nonzero roots with the same multiplicities, hence the same
 trace.
 
-These statements concern matrices only. They belong in QICLean and move there with its next update.
+These statements concern matrices and endomorphisms only. They belong in QICLean and move there with
+its next update.
 
 ## Main results
 
@@ -29,6 +32,9 @@ These statements concern matrices only. They belong in QICLean and move there wi
 * `Matrix.filter_roots_charpoly_eq_of_forall_le_trace_pow_eq`,
   `Matrix.rootMultiplicity_charpoly_eq_of_forall_le_trace_pow_eq`.
 * `Matrix.trace_eq_of_forall_le_trace_pow_eq`.
+* `Module.End.finrank_maxGenEigenspace_eq_sum_of_trace_pow_eq`: multiplicities of the nonzero
+  eigenvalues of an endomorphism whose traces of powers are sums of such traces.
+* `Module.End.finrank_maxGenEigenspace_pow`: multiplicities of the eigenvalues of a power.
 -/
 
 public section
@@ -75,16 +81,20 @@ theorem trace_pow_eq_sum_roots_charpoly (A : Matrix n n ℂ) (k : ℕ) :
   rw [trace_pow_eq_of_charpoly_eq hchar, diagonal_pow, trace_diagonal, ← hv, Multiset.map_map]
   rfl
 
-/-- At a positive exponent the zero roots do not contribute to the power sum. -/
-theorem trace_pow_eq_sum_filter_roots_charpoly (A : Matrix n n ℂ) {k : ℕ} (hk : 0 < k) :
-    trace (A ^ k) = ((A.charpoly.roots.filter (· ≠ 0)).map (· ^ k)).sum := by
-  rw [trace_pow_eq_sum_roots_charpoly]
-  conv_lhs => rw [← Multiset.filter_add_not (· ≠ 0) A.charpoly.roots]
-  rw [Multiset.map_add, Multiset.sum_add, add_eq_left]
+/-- At a positive exponent zeros do not contribute to a power sum. -/
+private theorem sum_map_pow_filter_ne_zero (s : Multiset ℂ) {k : ℕ} (hk : 0 < k) :
+    ((s.filter (· ≠ 0)).map (· ^ k)).sum = (s.map (· ^ k)).sum := by
+  conv_rhs => rw [← Multiset.filter_add_not (· ≠ 0) s]
+  rw [Multiset.map_add, Multiset.sum_add, left_eq_add]
   refine Multiset.sum_eq_zero fun x hx => ?_
   obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.mp hx
   have : a = 0 := by simpa using (Multiset.mem_filter.mp ha).2
   simp [this, hk.ne']
+
+/-- At a positive exponent the zero roots do not contribute to the power sum. -/
+theorem trace_pow_eq_sum_filter_roots_charpoly (A : Matrix n n ℂ) {k : ℕ} (hk : 0 < k) :
+    trace (A ^ k) = ((A.charpoly.roots.filter (· ≠ 0)).map (· ^ k)).sum := by
+  rw [trace_pow_eq_sum_roots_charpoly, sum_map_pow_filter_ne_zero _ hk]
 
 /-- Two complex matrices, of any sizes, whose traces of powers agree from some exponent on have
 the same nonzero roots of the characteristic polynomial, with the same multiplicities. -/
@@ -115,3 +125,60 @@ theorem trace_eq_of_forall_le_trace_pow_eq (A : Matrix m m ℂ) (B : Matrix n n 
     filter_roots_charpoly_eq_of_forall_le_trace_pow_eq A B K h]
 
 end Matrix
+
+namespace Module.End
+
+variable {ι : Type*} [Fintype ι] {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+  {W : ι → Type*} [∀ i, AddCommGroup (W i)] [∀ i, Module ℂ (W i)] [∀ i, FiniteDimensional ℂ (W i)]
+
+/-- The trace of a power of an endomorphism is the power sum of the roots of its characteristic
+polynomial, counted with multiplicity. -/
+theorem trace_pow_eq_sum_roots_charpoly (f : End ℂ V) (k : ℕ) :
+    LinearMap.trace ℂ V (f ^ k) = (f.charpoly.roots.map (· ^ k)).sum := by
+  rw [LinearMap.trace_eq_matrix_trace ℂ (Module.finBasis ℂ V), ← LinearMap.toMatrix_pow,
+    Matrix.trace_pow_eq_sum_roots_charpoly, LinearMap.charpoly_toMatrix]
+
+/-- If the traces of the positive powers of `f` are the sums of those of finitely many
+endomorphisms `F i`, then the multiplicity of a nonzero number as an eigenvalue of `f` is the sum
+of its multiplicities for the `F i`. -/
+theorem finrank_maxGenEigenspace_eq_sum_of_trace_pow_eq (f : End ℂ V) (F : ∀ i, End ℂ (W i))
+    (h : ∀ k, 0 < k → LinearMap.trace ℂ V (f ^ k) = ∑ i, LinearMap.trace ℂ (W i) (F i ^ k))
+    {z : ℂ} (hz : z ≠ 0) :
+    finrank ℂ (f.maxGenEigenspace z) = ∑ i, finrank ℂ ((F i).maxGenEigenspace z) := by
+  classical
+  have key : f.charpoly.roots.filter (· ≠ 0) = (∑ i, (F i).charpoly.roots).filter (· ≠ 0) := by
+    refine Multiset.eq_of_notMem_zero_of_forall_sum_map_pow_eq (by simp) (by simp)
+      ⟨1, fun k hk ↦ ?_⟩
+    rw [Matrix.sum_map_pow_filter_ne_zero _ hk, Matrix.sum_map_pow_filter_ne_zero _ hk,
+      ← trace_pow_eq_sum_roots_charpoly, h k hk]
+    simp only [trace_pow_eq_sum_roots_charpoly]
+    exact (map_sum (Multiset.sumAddMonoidHom.comp (Multiset.mapAddMonoidHom (· ^ k))) _ _).symm
+  have hcount := congrArg (Multiset.count z) key
+  rw [Multiset.count_filter_of_pos (p := (· ≠ 0)) hz,
+    Multiset.count_filter_of_pos (p := (· ≠ 0)) hz, Multiset.count_sum'] at hcount
+  simpa only [LinearMap.finrank_maxGenEigenspace_eq, Polynomial.count_roots] using hcount
+
+/-- The multiplicity of a nonzero number as an eigenvalue of `f ^ p` is the sum of the
+multiplicities of its `p`-th roots among the eigenvalues of `f`. -/
+theorem finrank_maxGenEigenspace_pow (f : End ℂ V) (p : ℕ) {z : ℂ} (hz : z ≠ 0) :
+    finrank ℂ ((f ^ p).maxGenEigenspace z) =
+      ∑ w ∈ f.charpoly.roots.toFinset with w ^ p = z, finrank ℂ (f.maxGenEigenspace w) := by
+  classical
+  have key : (f ^ p).charpoly.roots.filter (· ≠ 0) =
+      (f.charpoly.roots.map (· ^ p)).filter (· ≠ 0) := by
+    refine Multiset.eq_of_notMem_zero_of_forall_sum_map_pow_eq (by simp) (by simp)
+      ⟨1, fun k hk ↦ ?_⟩
+    rw [Matrix.sum_map_pow_filter_ne_zero _ hk, Matrix.sum_map_pow_filter_ne_zero _ hk,
+      ← trace_pow_eq_sum_roots_charpoly, ← pow_mul, trace_pow_eq_sum_roots_charpoly,
+      Multiset.map_map]
+    simp only [Function.comp_def, pow_mul]
+  have hcount := congrArg (Multiset.count z) key
+  rw [Multiset.count_filter_of_pos (p := (· ≠ 0)) hz,
+    Multiset.count_filter_of_pos (p := (· ≠ 0)) hz, Multiset.count_map,
+    ← Multiset.toFinset_sum_count_eq, Multiset.toFinset_filter, Polynomial.count_roots] at hcount
+  rw [LinearMap.finrank_maxGenEigenspace_eq, hcount]
+  refine Finset.sum_congr (by ext; simp [eq_comm]) fun w hw ↦ ?_
+  rw [LinearMap.finrank_maxGenEigenspace_eq, ← Polynomial.count_roots,
+    Multiset.count_filter_of_pos (p := fun a ↦ z = a ^ p) (Finset.mem_filter.mp hw).2.symm]
+
+end Module.End

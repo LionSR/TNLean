@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import QICLean.Analysis.Topology.MatrixRankClosed
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import Mathlib.Analysis.InnerProductSpace.l2Space
@@ -49,46 +50,44 @@ variable {α : Type*} [Fintype α]
 
 /-! ## Main dichotomy from `equal-or-orthogonal-generalized` -/
 
-/-- **Periodic overlap dichotomy** (arXiv:1708.00029,
-proposition `equal-or-orthogonal-generalized`).
+/-- **Periodic overlap dichotomy.** For two irreducible blocks of spectral radius one, either the
+overlap of their matrix product vectors tends to zero, or the bond dimensions agree and the blocks
+are related by a similarity and a phase. The second case forces equal periods,
+`IsSpectrallyPeriodic.period_eq_of_hetRepeatedBlocks`.
 
-For two periodic tensors `A` and `B` with periods `m_a` and `m_b` in
-irreducible form II, either their overlap decays to zero, or `D_a = D_b` and
-they are related by a gauge transformation up to a unit-modulus phase (which
-forces m_a = m_b).
-
-This is the core technical result of the paper: all subsequent theorems
-(proportional FT, equal FT with Z-gauge, symmetry corollary) depend on it.
-
-Source: arXiv:1708.00029, Proposition equal-or-orthogonal-generalized
-(statement, lines 589--609; appendix proof, lines 903--1118).
+Source: arXiv:1708.00029, Proposition equal-or-orthogonal-generalized, lines 589--609; appendix
+proof, lines 903--1118.
 
 **Local fix (proof route):** the source compares the cyclic sectors of the two
-blocked tensors. Here only irreducibility and left-canonical normalization are
+blocked tensors. Here only irreducibility and the trace-preserving normalization are
 used: the overlap decays unless the bond dimensions agree and the tensors are
 gauge-phase equivalent, and then the phase has modulus one. See
 `docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex`. -/
-theorem periodicOverlapDichotomy
-    {D₁ D₂ : ℕ}
-    (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
-    {m_a m_b : ℕ}
-    (hA : IsPeriodic m_a A) (hB : IsPeriodic m_b B) :
-    Tendsto (fun N => mpvOverlap A B N) atTop (nhds 0)
-      ∨ ∃ (hdim : D₁ = D₂),
-          UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
+theorem periodicOverlapDichotomy {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    {m_a m_b : ℕ} (hA : IsSpectrallyPeriodic m_a A) (hB : IsSpectrallyPeriodic m_b B) :
+    Tendsto (fun N ↦ mpvOverlap A B N) atTop (nhds 0) ∨
+      ∃ hdim : D₁ = D₂,
+        UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
   have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
   have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
+  obtain ⟨σ, -, -, hGA, hA'⟩ := hA.exists_isPeriodic_tpGauge
+  obtain ⟨τ, -, -, hGB, hB'⟩ := hB.exists_isPeriodic_tpGauge
+  have hov : mpvOverlap A B = mpvOverlap (Kraus.tpGauge A σ) (Kraus.tpGauge B τ) := by
+    ext N
+    simp only [mpvOverlap, GaugeEquiv.sameMPV hGA N, GaugeEquiv.sameMPV hGB N]
+  rw [hov]
   by_cases hD : D₁ = D₂
   · subst hD
-    by_cases h : GaugePhaseEquiv A B
+    by_cases h : GaugePhaseEquiv (Kraus.tpGauge A σ) (Kraus.tpGauge B τ)
     · obtain ⟨X, ζ, hζ, hX⟩ := h
-      exact .inr ⟨rfl, .of_norm_eq_one X
+      exact .inr ⟨rfl, (hGA.toUnitGaugePhaseEquiv.trans (.of_norm_eq_one X
         (gaugePhase_scalar_norm_eq_one_of_leftCanonical_irreducible
-          hA.leftCanonical hB.leftCanonical hB.irreducible hζ hX) hX⟩
-    · exact .inl (mpvOverlap_tendsto_zero_of_irreducible_TP A B hA.irreducible hB.irreducible
-        hA.leftCanonical hB.leftCanonical h)
-  · exact .inl (mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP A B hA.irreducible
-      hB.irreducible hA.leftCanonical hB.leftCanonical hD)
+          hA'.leftCanonical hB'.leftCanonical hB'.irreducible hζ hX) hX)).trans
+        hGB.symm.toUnitGaugePhaseEquiv⟩
+    · exact .inl (mpvOverlap_tendsto_zero_of_irreducible_TP _ _ hA'.irreducible hB'.irreducible
+        hA'.leftCanonical hB'.leftCanonical h)
+  · exact .inl (mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP _ _ hA'.irreducible
+      hB'.irreducible hA'.leftCanonical hB'.leftCanonical hD)
 
 /-- A finite periodic family is eventually linearly independent along a common
 period when every cross overlap tends to zero.
@@ -101,7 +100,7 @@ theorem periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_ze
     {dim : ι → ℕ}
     (A : (k : ι) → MPTensor α (Fin (dim k)))
     (period : ι → ℕ)
-    (hPer : ∀ k, IsPeriodic (period k) (A k))
+    (hPer : ∀ k, IsSpectrallyPeriodic (period k) (A k))
     (p : ℕ) [NeZero p]
     (hDiv : ∀ k, period k ∣ p)
     (hCross : ∀ i j, i ≠ j →
@@ -111,7 +110,7 @@ theorem periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_ze
   -- Lem1t-style Gram argument (arXiv:1708.00029 lines 511--519, 604--608): the
   -- states `mpvState (A k) (p·N)` have Gram matrix converging to the
   -- nondegenerate diagonal `diag(period k)` — the diagonal from
-  -- `periodicSelfOverlap_tendsto`, the off-diagonal from `hCross` — so they are
+  -- `tendsto_mpvOverlap_self`, the off-diagonal from `hCross` — so they are
   -- eventually linearly independent by
   -- `eventually_linearIndependent_of_gram_tendsto_nondegenerate`.
   classical
@@ -145,7 +144,7 @@ theorem periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_ze
         tendsto_atTop_mono (fun n => le_mul_of_one_le_left (Nat.zero_le n) hcpos) tendsto_id
       have hcomp : Tendsto (fun N => mpvOverlap (α := α) (A i) (A i) (p * N)) atTop
           (nhds (period i : ℂ)) :=
-        ((periodicSelfOverlap_tendsto (A i) (hPer i)).comp hmap).congr fun N => by
+        ((hPer i).tendsto_mpvOverlap_self.comp hmap).congr fun N => by
           simp only [Function.comp]; rw [hc, mul_assoc]
       simpa using hcomp.star
     · have hLij : L i j = 0 := by simp [hLdef, Matrix.diagonal_apply_ne _ hij]
@@ -230,7 +229,7 @@ theorem periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent
     {ι : Type*} [Finite ι] {dim : ι → ℕ}
     (A : (j : ι) → MPTensor α (Fin (dim j)))
     (period : ι → ℕ)
-    (hPer : ∀ j, IsPeriodic (period j) (A j))
+    (hPer : ∀ j, IsSpectrallyPeriodic (period j) (A j))
     (hNonrep : ∀ i j, i ≠ j →
       ∀ (hdim : dim i = dim j),
         ¬ UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (A i)) (A j)) :
@@ -257,7 +256,7 @@ theorem periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent
       (fun k => hPer ↑k) (S.lcm period) (fun k => Finset.dvd_lcm k.property) ?_
     intro i j hij
     have hij' : (i : ι) ≠ (j : ι) := fun h => hij (Subtype.ext h)
-    rcases periodicOverlapDichotomy (A ↑i) (A ↑j) (hPer ↑i) (hPer ↑j) with
+    rcases periodicOverlapDichotomy (hPer ↑i) (hPer ↑j) with
       hdecay | ⟨hdim, hrep⟩
     · exact hdecay
     · exact absurd hrep (hNonrep ↑i ↑j hij' hdim)
