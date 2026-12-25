@@ -185,12 +185,11 @@ the periodic ground space of its distinct normal representatives. The
 supplied simultaneous injectivity length is retained. Source: CPGSV21,
 arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem _root_.MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ}
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ} [NeZero N]
     (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) =
       bntMPSVectorSpan (fun j ↦ data.blocks (data.representativeIndex j)) N := by
   let B := fun j ↦ data.blocks (data.representativeIndex j)

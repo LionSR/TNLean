@@ -90,6 +90,7 @@ theorem _root_.MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_three_bond
       bntMPSVectorSpan (fun j ↦ data.blocks (data.representativeIndex j)) N := by
   obtain ⟨S, hS, hBound, hSpan⟩ :=
     data.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five
+  have : NeZero N := ⟨by omega⟩
   exact data.ker_parentHamiltonian_eq_of_wordTupleSpanTop hS hSpan (hBound.trans hL) hLN
 
 /-- A nontrivial physical alphabet has enough words at the uniform range

@@ -178,8 +178,7 @@ theorem HasNNCPHGroundSpace.hasParentHamiltonianGroundSpaceSpanning
 /-- The all-chain NNCPH ground-space condition gives the fixed-chain condition. -/
 theorem HasNNCPHGroundSpaces.hasNNCPHGroundSpace {B : MPTensor α (Fin D)}
     {r : ℕ} {dim : Fin r → ℕ} {A : (j : Fin r) → MPTensor α (Fin (dim j))}
-    {N : ℕ} (h : HasNNCPHGroundSpaces B A) (hN : 2 < N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (h : HasNNCPHGroundSpaces B A) (hN : 2 < N) :
     HasNNCPHGroundSpace B A N :=
   h N hN
 
@@ -250,9 +249,8 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_mem_zeroSpace
   exact Finset.sum_eq_zero fun i _ => ManyBody.Interaction.mem_zeroSpace_iff.mp (h j) i
 
 /-- The commuting condition is symmetric: if `h i j` holds, then `h j i` holds. -/
-theorem IsCommutingParentHam.symm {A : MPTensor α (Fin D)} {L N : ℕ}
+theorem IsCommutingParentHam.symm {A : MPTensor α (Fin D)} {L N : ℕ} [NeZero N]
     (h : IsCommutingParentHam A L N) (i j : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toLin' ((parentRingInteraction A L N).term j) *
         Matrix.toLin' ((parentRingInteraction A L N).term i) =
       Matrix.toLin' ((parentRingInteraction A L N).term i) *
@@ -261,14 +259,13 @@ theorem IsCommutingParentHam.symm {A : MPTensor α (Fin D)} {L N : ℕ}
 
 /-- If the parent Hamiltonian commutes, then the Hamiltonian commutes with
 each local term. -/
-theorem IsCommutingParentHam.ham_comm_parentRingInteraction_term {A : MPTensor α (Fin D)} {L N : ℕ}
+theorem IsCommutingParentHam.ham_comm_parentRingInteraction_term {A : MPTensor α (Fin D)}
+    {L N : ℕ} [NeZero N]
     (h : IsCommutingParentHam A L N) (i : Fin N) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toLin' (parentRingInteraction A L N).hamiltonian *
         Matrix.toLin' ((parentRingInteraction A L N).term i) =
       Matrix.toLin' ((parentRingInteraction A L N).term i) *
         Matrix.toLin' (parentRingInteraction A L N).hamiltonian := by
-  have : NeZero N := NeZero.of_pos i.pos
   simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => h j i
 
