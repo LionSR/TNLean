@@ -16,6 +16,7 @@ public import TNLean.Algebra.EntanglementSwapping
 public import TNLean.Algebra.FiniteGroupCohomology
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.GInjective
+public import TNLean.Algebra.GenericCentralElement
 public import TNLean.Algebra.GroupTubeAlgebra
 public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
@@ -27,6 +28,7 @@ public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.Algebra.ParityCohomology
 public import TNLean.Algebra.PolyGrowth
 public import TNLean.Algebra.PowerConvergence
+public import TNLean.Algebra.ProjectedSchrodinger
 public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.Algebra.SpectralGapWindow
@@ -3240,6 +3242,7 @@ public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoPlaquetteN
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
+public import TNLean.PEPS.ParentHamiltonian.Region.BoundaryTheory
 public import TNLean.PEPS.ParentHamiltonian.Region.PaddedPhysicalParent
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting

@@ -1874,3 +1874,25 @@ $\mathcal A^X$ for the norm completion of their union.
     \uses{def:qca_blocking_functional,thm:qca_state_purity_star_equivalence}
     The star-algebra equivalence theorem applied to $\mathcal B_L$ gives all stated properties.
 \end{proof}
+
+\section{The projected Schr\"odinger equation}
+
+\begin{theorem}[Conservation laws of the time-dependent variational principle]
+    \label{thm:tdvp_conservation}
+    \lean{ProjectedSchrodinger.IsSolution, ProjectedSchrodinger.IsSolution.energy_eq,
+        ProjectedSchrodinger.IsSolution.expectation_eq, ProjectedSchrodinger.IsSolution.norm_eq}
+    \leanok
+    Let $H$ be a bounded self-adjoint operator, let $P(t)$ be orthogonal projections, and let
+    $\psi$ be a differentiable curve with $i\psi'(t)=P(t)H\psi(t)$. This is the equation of motion on a
+    manifold of states, with the projection $P(t)$ onto the tangent space at $\psi(t)$. Then
+    $\langle\psi,H\psi\rangle$ is constant. If $K$ is bounded, self-adjoint, commutes with $H$, and
+    $K\psi(t)$ lies in the range of $P(t)$ for all $t$, then $\langle\psi,K\psi\rangle$ is constant. In
+    particular the norm is constant if $\psi(t)$ lies in the range of $P(t)$
+    \cite[Section~III]{Cirac2021Matrix}. The tangent space of the matrix product states is not
+    constructed here.
+\end{theorem}
+\begin{proof}\leanok
+    The derivative of $\langle\psi,K\psi\rangle$ is $2\operatorname{Im}\langle PK\psi,H\psi\rangle$. For
+    $K=H$ this vanishes since $P$ is self-adjoint. If $PK\psi=K\psi$, it is
+    $2\operatorname{Im}\langle\psi,KH\psi\rangle$, which vanishes since $KH$ is self-adjoint.
+\end{proof}
