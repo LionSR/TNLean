@@ -127,6 +127,7 @@ notes, are in the QICLean repository and are published at
 ## De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of matrix product states: theory and applications*, arXiv:1708.00029
 
 - [`dccsp17_blocking_peripheral_roots`](dccsp17_blocking_peripheral_roots.tex) (local correction, resolved): Peripheral Roots after Blocking a Periodic Tensor
+- [`dccsp17_errata`](dccsp17_errata.tex) (local correction, resolved): Errata for "Irreducible Forms of Matrix Product States"
 - [`dccsp17_normal_canonical_irreducible_form_weights`](dccsp17_normal_canonical_irreducible_form_weights.tex) (clarification, resolved): Phase-Normalized Weights in the Normal-Canonical Implication to Irreducible Form
 - [`dccsp17_orbit_phase_wraparound`](dccsp17_orbit_phase_wraparound.tex) (local correction, resolved): Wraparound in the Orbit-Phase Telescoping Product
 - [`dccsp17_periodic_overlap_route_alignment`](dccsp17_periodic_overlap_route_alignment.tex) (scope restriction, resolved): Proof-Route Alignment for the Periodic Overlap Dichotomy (de las Cuevas–Cirac–Schuch–Pérez-García)
@@ -159,6 +160,8 @@ notes, are in the QICLean repository and are published at
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
+- [`spc11_faithful_power_finite_group`](spc11_faithful_power_finite_group.tex) (scope restriction, open): Tensor Powers of a Faithful Representation in Schuch–Pérez-García–Cirac: Finite Groups
+- [`spc11_gap_deformation_bound`](spc11_gap_deformation_bound.tex) (local correction, resolved): The Two-Dimensional Gap Bound of Schuch–Pérez-García–Cirac: Unstated Conditions
 - [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path

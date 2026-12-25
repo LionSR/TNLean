@@ -22,14 +22,14 @@ questions and expectations are not counted.
 | 150–412 | introduction | 4 | 0 | 2 | 0 | 3 |
 | 425–697 | viable sets and their operations | 12 | 0 | 1 | 3 | 0 |
 | 700–771 | overview | 3 | 1 | 0 | 0 | 0 |
-| 776–1008 | Chebyshev operator and hard truncation | 14 | 1 | 0 | 2 | 0 |
+| 776–1008 | Chebyshev operator and hard truncation | 15 | 0 | 0 | 2 | 0 |
 | 1010–1128 | existence of good operators, area laws | 4 | 4 | 0 | 2 | 0 |
 | 1137–1334 | soft truncation, cluster expansion, Chebyshev as MPO | 8 | 0 | 4 | 5 | 0 |
 | 1340–1609 | efficient operators | 7 | 1 | 3 | 4 | 1 |
 | 1612–1881 | algorithms | 6 | 5 | 2 | 2 | 3 |
 | 1883–1902 | discussion | 2 | 1 | 0 | 0 | 0 |
 | 1918–2118 | appendix | 5 | 0 | 0 | 1 | 0 |
-| | total | 65 | 13 | 12 | 19 | 7 |
+| | total | 66 | 12 | 12 | 19 | 7 |
 
 "False, corrected" means that the printed form fails; the remark names the paper-gap note, and
 the declaration is the corrected statement or the refutation.
@@ -60,14 +60,14 @@ the declaration is the corrected statement or the refutation.
    `alvv16_cost_model` and, for frustration-free chains, `alvv16_unique_ground_state_tree`. The
    second also covers the exponent n^{1+o(1)}M(n), the accuracy beyond polynomial and the start of
    the tree from blocks instead of single sites.
-3. **Not covered by a note:** [732], [982] and the footnote at [1779].
+3. **Not covered by a note:** [732] and the footnote at [1779].
 
 ## Refutations proved only on paper
 
-These notes refute a printed statement by an argument that is not in Lean: the energy estimate
-[1199] and the enlargement of the low-energy space [1203] of Lemma `lem:exp-approx`
-(`alvv16_soft_truncation_energy_estimate`) and the two refutations of
-Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
+These notes contain a refutation that is not in Lean: the enlargement of the low-energy space
+[1203] of Lemma `lem:exp-approx` (`alvv16_soft_truncation_energy_estimate`), and, for
+Theorem `thm:cluster-approx` [1284], which is refuted in Lean, the example showing that a cutoff
+counting labels does not repair it for terms without a sign (`alvv16_cluster_approximation`).
 
 ## Introduction [150–412]
 
@@ -131,9 +131,9 @@ Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
 | 910 | comparison of the low eigenvalues | proved |  | `ManyBody.Interaction.exists_region_hard_truncation_spectral_comparison` |
 | 933 | ground energy | proved |  | `ManyBody.Interaction.exists_region_hard_truncation_spectral_comparison` |
 | 944 | two-sided closeness with η′ | proved | explicit η′ | `ManyBody.Interaction.exists_region_hard_truncation_spectral_comparison` |
-| 982 | one H̃ for every η₀ < η₁, with D and Δ | narrower | (s) three nonempty bulks: both cuts far enough from the ends and from each other. The source allows any contiguous decomposition | `TNLean.MPS.AreaLaw.ALVV.exists_three_bulk_hard_truncation_good_projector` |
-| 987 | closeness of ε₀, ε₁ | proved | exponent t−η with η ≥ ε₁−ε₀ | `TNLean.MPS.AreaLaw.ALVV.exists_three_bulk_hard_truncation_good_projector` |
-| 990 | closeness of the low-energy spaces | proved | with the constants of the previous theorem | `TNLean.MPS.AreaLaw.ALVV.exists_three_bulk_hard_truncation_good_projector` |
+| 982 | one H̃ for every η₀ < η₁, with D and Δ | proved | for every division into three contiguous regions, short or empty ones included | `TNLean.MPS.AreaLaw.ALVV.exists_hard_truncation_good_projector` |
+| 987 | closeness of ε₀, ε₁ | proved | exponent t−η with η ≥ ε₁−ε₀ | `TNLean.MPS.AreaLaw.ALVV.exists_hard_truncation_good_projector` |
+| 990 | closeness of the low-energy spaces | proved | with the constants of the previous theorem | `TNLean.MPS.AreaLaw.ALVV.exists_hard_truncation_good_projector` |
 
 ## Existence of good operators, area laws [1010–1128]
 
@@ -157,13 +157,13 @@ Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
 | 1167 | \|h(x)−x\| ≤ (t/t′)(x/t)^{t′} | proved |  | `Real.softTruncation_bounds` |
 | 1167 | \|h(x)\| ≤ t log t′ | false, corrected | fails for t′ = 1; t(1+log t′) (`alvv16_soft_truncation_log_bound`) | `Real.softTruncation_bounds` |
 | 1197 | H̃ ≤ H | proved |  | `TNLean.MPS.AreaLaw.ALVV.exists_single_region_soft_truncation_residuals` |
-| 1199 | energies of eigenvectors of H and H̃ | false, corrected | `alvv16_soft_truncation_energy_estimate`; replaced by residuals on spectral subspaces | `TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_residuals` |
+| 1199 | energies of eigenvectors of H and H̃ | false, corrected | `alvv16_soft_truncation_energy_estimate`; replaced by residuals on spectral subspaces | `TNLean.MPS.AreaLaw.exists_softTruncation_energy_defect_gt`, `TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_residuals` |
 | 1201 | H̃ has a gap between γ/2 and 2γ when t = Ω(1/γ) | proved | without the false energy estimate [1199]. For a ground energy of multiplicity r > 1 the r lowest eigenvalues may split, by at most γ/4; for γ > 1, which needs r ≥ d, the condition is t ≥ C(γ + 1/γ) | `TNLean.MPS.AreaLaw.exists_softHamiltonian_spectral_gap`, `TNLean.MPS.AreaLaw.exists_softHamiltonian_cluster_gap` |
 | 1203 | closeness of the low-energy spaces, η′−η = O(((η+10)/t)^{t′−1}/(t′√δ)) | false, corrected | `alvv16_soft_truncation_energy_estimate`: no constant is uniform in t′ (by hand; a factor K^{t′} is not excluded). Proved with an exponential error for t = 3t′ | `TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_low_energy_closeness` |
 | 1262 | MPO for H̃ of bond poly(t′2^{t′}n/ξ) | proved |  | `TNLean.MPS.AreaLaw.ALVV.exists_softTruncatedHamiltonian_mpo_scaleFree` |
 | 1264 | constructed in time polynomial in its size | missing | declared cost |  |
 | 1273 | e^{−βH} = Σ_w f(w) | proved |  | `ClusterExpansion.hasSum_words_clusterPart` |
-| 1284 | error of the truncated cluster expansion | false, corrected | needs a lower bound of H and 2(e^β−1) in place of e^β−1 (`alvv16_cluster_approximation`) | `TNLean.MPS.AreaLaw.exists_mpo_cluster_approximation` |
+| 1284 | error of the truncated cluster expansion | false, corrected | needs a lower bound of H and 2(e^β−1) in place of e^β−1 (`alvv16_cluster_approximation`) | `TNLean.MPS.AreaLaw.printed_cluster_approximation_lt_error`, `TNLean.MPS.AreaLaw.exists_mpo_cluster_approximation` |
 | 1298 | M_r(H) has bond ≤ r²d^r | proved | support means the union of the edges; for the set of sites on which h_w acts nontrivially it is false | `TNLean.MPS.AreaLaw.operatorSchmidtRank_cluster_truncation_all_cuts_le`, `TNLean.MPS.AreaLaw.not_exists_mpo_physicalSupportTruncatedExp_le` |
 | 1301 | computed in time nd^{O(r)} | missing | the tensor is explicit, its cost is not counted | `TNLean.MPS.AreaLaw.explicitClusterMPOTensor` |
 | 1316 | D² ≤ (dk)^{O(ℓ+k/ℓ)} operators A_i | proved |  | `TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin` |
@@ -214,7 +214,7 @@ Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
 | 1863 | a viable set for T is viable for T′ ⊆ T, and an operator with cutoffs η−μ, η improves it for T′ | proved |  | `Submodule.IsViable.of_target_le`, `Submodule.IsViable.spectralProjector_between_cutoffs` |
 | 1869 | Theorem t:alg2 (LD): r orthonormal states of energy ≤ ε₀+η−μ+δ | false, corrected | false for r = dim H_{[ε₀,ε₀+η]}; proved for dim H_{[ε₀,ε₀+η−μ]} (`alvv16_low_energy_family_scope`) | `TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost`, `TNLean.MPS.AreaLaw.ALVV.exists_chain_no_orthonormal_full_window_energy_le` |
 | 1869 | its running time 2^{polylog n} | narrower | cost model | `TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost`, `TNLean.MPS.AreaLaw.ALVV.exists_marginScale_exponent_le_log_pow` |
-| 1880 | the states need not be low-energy eigenstates | missing | (s) no example |  |
+| 1880 | the states need not be low-energy eigenstates | missing | by hand: for energies 0 < ε₀+η−μ < E, a normalized ψ₀ + sψ_E with s small satisfies every stated bound and is not an eigenvector |  |
 
 ## Discussion [1883–1902]
 

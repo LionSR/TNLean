@@ -145,6 +145,112 @@
     set of $m$-th roots of unity.
 \end{proof}
 
+\begin{lemma}[Multiplicities from traces of powers]
+    \label{lem:multiplicities_from_trace_powers}
+    \lean{Module.End.trace_pow_eq_sum_roots_charpoly,
+        Module.End.finrank_maxGenEigenspace_eq_sum_of_trace_pow_eq,
+        Module.End.finrank_maxGenEigenspace_pow}
+    \leanok
+    Write $\nu_z(T)$ for the algebraic multiplicity of $z$ as an eigenvalue of
+    an endomorphism $T$ of a finite-dimensional complex vector space.
+    \begin{enumerate}
+        \item If $\tr(T^k)=\sum_{x}\tr(T_x^k)$ for every $k\geq1$ and a finite
+              family $(T_x)$, then $\nu_z(T)=\sum_x\nu_z(T_x)$ for every
+              $z\neq0$.
+        \item For $z\neq0$, $\nu_z(T^p)=\sum_{w^p=z}\nu_w(T)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:asym_long_word_traces}
+    The trace of $T^k$ is the sum of the $k$-th powers of the eigenvalues with
+    multiplicity, and the power sums at all $k\geq1$ determine a finite
+    multiset of nonzero numbers. For the second part, $\tr((T^p)^k)$ is the
+    $k$-th power sum of the numbers $\lambda^p$.
+\end{proof}
+
+\begin{lemma}[Multiplicities of the peripheral eigenvalues]
+    \label{thm:peripheral_multiplicities}
+    \lean{MPSTensor.finrank_maxGenEigenspace_eq_one_of_isUnital,
+        MPSTensor.IsSpectrallyPeriodic.finrank_maxGenEigenspace_eq_one,
+        MPSTensor.IsSpectrallyPeriodic.finrank_maxGenEigenspace_pow}
+    \leanok
+    \uses{def:spectral_periodic_tensor}
+    Let $A$ be spectrally $m$-periodic and let $p\geq1$. Every eigenvalue
+    $z$ of $\E_A$ with $z^m=1$ has algebraic multiplicity one, and every
+    eigenvalue $z$ of $\E_A^p$ with $z^{m/\gcd(m,p)}=1$ has algebraic
+    multiplicity $\gcd(m,p)$. These are the multiplicities used in
+    \cite[lines~257, 404 and~451]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:spectral_periodic_normalization,lem:multiplicities_from_trace_powers,thm:periodic_blocking_peripheral_roots}
+    For a unital irreducible transfer map the peripheral eigenspaces are lines
+    and carry no Jordan blocks~\cite[Proposition~6.2 and
+        Theorem~6.6]{Wolf2012Quantum}. Let $B$ be the trace-preserving tensor
+    similar to $A$ of Lemma~\ref{thm:spectral_periodic_normalization}. The
+    conjugate transposes of its matrices form a unital irreducible family, whose
+    transfer map is the adjoint of $\E_B$. Since
+    \begin{align}
+        \tr(\E_A^N)
+         & =\braket{V^{(N)}(A)}{V^{(N)}(A)}
+        =\braket{V^{(N)}(B)}{V^{(N)}(B)}
+        =\tr(\E_B^N),
+        \notag
+    \end{align}
+    Lemma~\ref{lem:multiplicities_from_trace_powers} transfers the
+    multiplicities to $\E_A$. For the powers, the map $w\mapsto w^p$ from the
+    $m$-th roots of unity onto the $m/\gcd(m,p)$-th roots of unity is a
+    homomorphism of groups, so each of its fibres has $\gcd(m,p)$ elements.
+\end{proof}
+
+\begin{lemma}[Blocks of period one]
+    \label{thm:spectral_period_one_normal}
+    \lean{MPSTensor.isSpectrallyPeriodic_one_iff,
+        MPSTensor.isCanonicalForm_toTensorFromBlocks_of_period_one}
+    \leanok
+    \uses{def:spectral_periodic_tensor,def:nt_cpsv,def:cpsv_canonical_form}
+    A tensor is spectrally $1$-periodic if and only if it is normal. If every
+    block of $\bigoplus_k\mu_kA_k$ is spectrally $1$-periodic and every $\mu_k$
+    is nonzero, then the direct sum is in canonical form. See
+    \cite[lines~258 and~271]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    A normal tensor is an irreducible tensor whose transfer map has spectral
+    radius one and $1$ as its only peripheral eigenvalue. For $m=1$ the set
+    $\{\mu\in\C:\mu^m=1\}$ is $\{1\}$. The second statement is the definition
+    of the canonical form.
+\end{proof}
+
+\begin{lemma}[Off-diagonal structure and translation]
+    \label{thm:spectral_periodic_cyclic_idempotents}
+    \lean{MPSTensor.IsSpectrallyPeriodic.exists_cyclic_idempotents,
+        MPSTensor.mpv_eq_sum_trace_mul_evalWord,
+        MPSTensor.trace_mul_evalWord_comp_finRotate}
+    \leanok
+    \uses{def:spectral_periodic_tensor}
+    Let $A$ be spectrally $m$-periodic. There are nonzero idempotents $P_u$,
+    $u\in\Z_m$, not necessarily Hermitian, with
+    \begin{align}
+        P_uP_v          & =\delta_{uv}P_u,\qquad
+        \sum_uP_u=\Id,\qquad P_uA^i=A^iP_{u+1}, \notag                                    \\
+        A^i             & =\sum_uP_uA^iP_{u+1}, \notag                                    \\
+        V^{(N)}(A)_\sigma & =\sum_u\tr(P_uA^{\sigma_0}\cdots A^{\sigma_{N-1}}). \notag
+    \end{align}
+    Translation by one site takes the term of $u$ in the last sum to the term
+    of $u+1$:
+    \begin{align}
+        \tr(P_{u+1}A^{\sigma_1}\cdots A^{\sigma_{N-1}}A^{\sigma_0})
+         & =\tr(P_uA^{\sigma_0}\cdots A^{\sigma_{N-1}}). \notag
+    \end{align}
+    See \cite[lines~336--357]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:spectral_periodic_normalization,thm:offdiag_shift_adjoint_cyclic_shift}
+    For a trace-preserving tensor the $P_u$ are the cyclic projections. The
+    similarity of Lemma~\ref{thm:spectral_periodic_normalization} carries them
+    to idempotents with the same relations. The translation formula follows
+    from cyclicity of the trace and $A^{\sigma_0}P_{u+1}=P_uA^{\sigma_0}$.
+\end{proof}
+
 \begin{definition}[Replacement of the representative family]
     \label{def:periodic_sector_basis_replacement}
     \lean{MPSTensor.SectorDecomposition.replaceBasis}

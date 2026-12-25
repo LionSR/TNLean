@@ -52,8 +52,9 @@ uniformly over the Hamiltonian family. The separate condition on $t$ in the
 subsequent gap assertion does not qualify this first displayed estimate;
 the counterexample also applies to arbitrarily large fixed parameters.
 
-The counterexample is a calculation in this note and is not proved in \Lean.
-It concerns this first estimate only. The lemma goes on to a statement on the
+The three-qubit family below is a calculation in this note. A simpler family,
+whose two terms act on the middle qubit only, is formalized and refutes the
+same estimate; see (\ref{eq:alvv_soft_simple}). The refutation concerns this first estimate only. The lemma goes on to a statement on the
 spectral gap, which is true and is proved below by another argument, and to a
 statement on the low-energy spaces, whose printed rate fails for a different
 reason, also given below.
@@ -121,6 +122,17 @@ For the explicitly admissible choice $m=t=2$,
 where positivity follows from (\ref{eq:alvv_soft_defect_integral}).
 The displayed source scale is then $\lambda_c^2/4$, and the ratio is
 $4a_{2,2}/\lambda_c\to\infty$ as $c\uparrow1$.
+
+The formalized family replaces the two terms by $P_2$ and $Q_{c,2}$, again on
+three qubits. Then $\lambda_c=1-c$, the ground energy of each term is zero, and
+\begin{align}
+    \lambda_c-\langle\psi_c,\widetilde H_c\psi_c\rangle
+    =\bigl(1-h_{m,t}(1)\bigr)\frac{\lambda_c}{2}.
+    \label{eq:alvv_soft_simple}
+\end{align}
+Hence for all integers $t\ge m\ge2$ and every constant $C$ some $c$ makes the
+defect larger than
+$C\lambda_c^m/(mt^{m-1})$.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_softTruncation_energy_defect_gt}.}
 
 More generally, for every fixed admissible $(m,t)$ the ratio is
 \begin{align}
