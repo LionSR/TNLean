@@ -90,7 +90,7 @@ theorem padBond_apply {D' : ℕ} (W : MPTensor (α × α) (Fin D)) (h : D ≤ D'
       if ha : (a : ℕ) < D then if hc : (c : ℕ) < D then W (i, j) ⟨a, ha⟩ ⟨c, hc⟩ else 0
       else 0 := by
   have hB : ∀ (a₀ : Fin D') (b : Fin D), bondInclusion D D' h a₀ b =
-      if (a₀ : ℕ) = b then 1 else 0 := fun _ _ ↦ rfl
+      if (a₀ : ℕ) = b then 1 else 0 := bondInclusion_apply h
   have hin : ∀ (ha : (a : ℕ) < D) (b₀ : Fin D),
       ∑ b : Fin D, bondInclusion D D' h a b * W (i, j) b b₀ = W (i, j) ⟨a, ha⟩ b₀ := by
     intro ha b₀

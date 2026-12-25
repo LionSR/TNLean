@@ -157,17 +157,6 @@ lemma offDiag_eigenvector_eq_zero_of_isPeriodic
   have : NeZero D := ⟨hP.bondDim_ne_zero⟩
   classical
   set E := Kraus.mapLM (ι := α) (n := Fin D) A with hE_def
-  -- The original transfer map is irreducible and trace preserving.
-  have hNorm : ∑ i : α, (A i)ᴴ * A i = 1 := hP.leftCanonical
-  -- Trace preservation: `tr (E X) = tr X` for every `X`.
-  have hTrace_pres : ∀ X : MatrixAlg D, Matrix.trace (E X) = Matrix.trace X := by
-    intro X
-    have hsum : Matrix.trace (E X) =
-        Matrix.trace ((∑ i : α, (A i)ᴴ * A i) * X) := by
-      simp only [hE_def, Kraus.transferMap_apply, Finset.sum_mul, Matrix.trace_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Matrix.trace_mul_cycle (A i) X (A i)ᴴ, Matrix.mul_assoc]
-    rw [hsum, hNorm, Matrix.one_mul]
   -- Step 1: `ζ = 1`.  `ζ` is a modulus-one eigenvalue of `E ^ m`, whose peripheral
   -- spectrum is the singleton `{1}` (the period-`m` peripheral spectrum of `E`
   -- raised to the `m`-th power).
@@ -193,97 +182,48 @@ lemma offDiag_eigenvector_eq_zero_of_isPeriodic
   have hζ_one : ζ = 1 := by rw [hsingleton] at hζ_mem; simpa using hζ_mem
   -- So `U` is a genuine fixed point of `E ^ m`.
   have hFix : (E ^ m) U = U := by rw [hEig, hζ_one, one_smul]
-  -- Step 3a: `tr U = 0`.
-  have hOrth' : P v * P u = 0 := by
-    have := congrArg Matrix.conjTranspose hOrth
-    simpa [Matrix.conjTranspose_mul, (hPproj u).1.eq, (hPproj v).1.eq] using this
-  have htrU : Matrix.trace U = 0 := by
-    have heq : Matrix.trace U = Matrix.trace (P v * P u * U) := by
-      conv_lhs => rw [hSupp]
-      rw [Matrix.trace_mul_cycle (P u) U (P v)]
-    rw [heq, hOrth', Matrix.zero_mul, Matrix.trace_zero]
-  -- The single-site off-diagonal shift `P (k+1) * A i = A i * P k`.
-  have hShiftLetter : ∀ (k : Fin m) (i : α), P (k + 1) * A i = A i * P k :=
-    offDiag_shift_of_adjoint_cyclic_shift A hP.leftCanonical hPproj hCyclic
-  -- By induction, `E^t U` is supported on the `(u + t • 1, v + t • 1)` block.
+  have hPairwise := pairwise_mul_zero_of_orthogonalProjection_sum_one P hPproj hPsum
+  have huv : u ≠ v := by
+    rintro rfl
+    rw [(hPproj u).2] at hOrth
+    exact hU_ne (by rw [hSupp, hOrth, Matrix.zero_mul, Matrix.zero_mul])
+  -- By the single-site shift `P (k+1) * A i = A i * P k`, `E^t U` is supported on the
+  -- `(u + t • 1, v + t • 1)` block.
   have hEt_supp : ∀ t : ℕ,
       (E ^ t) U = P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m)) :=
-    offDiag_pow_supp_of_cyclic_shift A hPproj hShiftLetter hSupp
-  -- `tr (E^t U) = tr U = 0` for all `t`.
-  have htrEt : ∀ t : ℕ, Matrix.trace ((E ^ t) U) = 0 := by
-    intro t
-    induction t with
-    | zero => simpa using htrU
-    | succ t ih =>
-        rw [pow_succ', mul_apply_eq_comp, hTrace_pres, ih]
+    offDiag_pow_supp_of_cyclic_shift A hPproj
+      (offDiag_shift_of_adjoint_cyclic_shift A hP.leftCanonical hPproj hCyclic) hSupp
   -- `W := ∑_{t < m} E^t U` is an `E`-fixed point of trace zero, hence zero.
-  set W : MatrixAlg D := ∑ t : Fin m, (E ^ (t : ℕ)) U with hW_def
+  set W : MatrixAlg D := ∑ t ∈ Finset.range m, (E ^ t) U with hW_def
   have hW_fix : E W = W := by
-    have hEW : E W = ∑ t : Fin m, (E ^ ((t : ℕ) + 1)) U := by
-      rw [hW_def, map_sum]
-      refine Finset.sum_congr rfl fun t _ => ?_
-      rw [pow_succ', mul_apply_eq_comp]
-    rw [hEW]
-    -- Reindex `t ↦ t + 1` over `Fin m`, using `E ^ m U = U` for the wrap-around.
-    have hcycle : (E ^ m) U = U := hFix
-    rw [hW_def]
-    -- `∑_{t} E^{t+1} U = ∑_{t} E^t U` since the orbit has period `m`.
-    have key : ∀ N : ℕ, ∑ t ∈ Finset.range N, (E ^ (t + 1)) U =
-        (∑ t ∈ Finset.range N, (E ^ t) U) - U + (E ^ N) U := by
-      intro N
-      induction N with
-      | zero => simp
-      | succ N ihN =>
-          rw [Finset.sum_range_succ, Finset.sum_range_succ (fun t => (E ^ t) U), ihN]
-          ring_nf
-          abel
-    have hsum_eq : ∑ t : Fin m, (E ^ ((t : ℕ) + 1)) U = ∑ t : Fin m, (E ^ (t : ℕ)) U := by
-      rw [Fin.sum_univ_eq_sum_range (fun t => (E ^ (t + 1)) U) m,
-        Fin.sum_univ_eq_sum_range (fun t => (E ^ t) U) m, key m, hcycle]
-      abel
-    exact hsum_eq
+    have h := (Finset.sum_range_succ (fun t ↦ (E ^ t) U) m).symm.trans
+      (Finset.sum_range_succ' (fun t ↦ (E ^ t) U) m)
+    simp only [hFix, pow_zero, one_apply_eq_self, add_left_inj] at h
+    simpa only [hW_def, map_sum, ← mul_apply_eq_comp, ← pow_succ'] using h.symm
   have hW_tr : Matrix.trace W = 0 := by
     rw [hW_def, Matrix.trace_sum]
-    exact Finset.sum_eq_zero fun t _ => htrEt (t : ℕ)
+    refine Finset.sum_eq_zero fun t _ ↦ ?_
+    rw [hEt_supp t, Matrix.trace_mul_cycle, hPairwise (by simpa using huv.symm), Matrix.zero_mul,
+      Matrix.trace_zero]
   have hW_zero : W = 0 :=
     Kraus.mapLM_fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible A hP.irreducible
-      hNorm W hW_fix hW_tr
-  -- Step 3d: `U = P u * W * P v`, because only the `t = 0` term survives the
-  -- compression to the `(u, v)` block.
-  have hPairwise : Pairwise fun i j : Fin m => P i * P j = 0 :=
-    pairwise_mul_zero_of_orthogonalProjection_sum_one P hPproj hPsum
-  -- `(n • (1 : Fin m)).val = n % m`, hence `(t : ℕ) • (1 : Fin m) = t`.
-  have hnsmul_val : ∀ n : ℕ, ((n • (1 : Fin m)) : Fin m).val = n % m := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ k ih => rw [succ_nsmul, Fin.val_add, ih]; simp
-  have hnsmul : ∀ t : Fin m, (t : ℕ) • (1 : Fin m) = t := by
-    intro t
-    apply Fin.ext
-    rw [hnsmul_val, Nat.mod_eq_of_lt t.is_lt]
-  have hUW : U = P u * W * P v := by
-    rw [hW_def, Finset.mul_sum, Finset.sum_mul]
-    rw [Finset.sum_eq_single (0 : Fin m)]
-    · -- `t = 0` term equals `U`.
-      simp only [Fin.val_zero, pow_zero, one_apply_eq_self]
-      exact hSupp
-    · -- `t ≠ 0` terms vanish.
-      intro t _ ht
-      rw [hEt_supp (t : ℕ), hnsmul t]
-      have hne : u + t ≠ u := by
-        intro heq
-        apply ht
-        have hut : u + t = u + 0 := by rw [add_zero]; exact heq
-        exact (add_right_inj u).mp hut
-      have hzero_left : P u * P (u + t) = 0 := hPairwise (Ne.symm hne)
-      calc
-        P u * (P (u + t) * ((E ^ (t : ℕ)) U) * P (v + t)) * P v
-            = (P u * P (u + t)) * ((E ^ (t : ℕ)) U) * P (v + t) * P v := by
-              simp only [Matrix.mul_assoc]
-        _ = 0 := by rw [hzero_left]; simp
-    · simp
-  rw [hUW, hW_zero, Matrix.mul_zero, Matrix.zero_mul]
+      hP.leftCanonical W hW_fix hW_tr
+  -- Only the term `t = 0` survives the compression to the `(u, v)` block.
+  calc U = P u * W * P v := by
+        rw [hW_def, Finset.mul_sum, Finset.sum_mul, Finset.sum_eq_single 0]
+        · simpa using hSupp
+        · intro t ht ht0
+          have hval (n : ℕ) : (n • (1 : Fin m)).val = n % m := by
+            induction n with
+            | zero => simp
+            | succ n ih => rw [succ_nsmul, Fin.val_add, ih]; simp
+          have hne : u ≠ u + t • (1 : Fin m) := fun h ↦ ht0 <| by
+            have h0 := congrArg Fin.val (left_eq_add.mp h)
+            rwa [hval, Nat.mod_eq_of_lt (Finset.mem_range.mp ht)] at h0
+          rw [hEt_supp t, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hPairwise hne]
+          simp
+        · exact fun h ↦ absurd (Finset.mem_range.mpr (NeZero.pos m)) h
+    _ = 0 := by rw [hW_zero, Matrix.mul_zero, Matrix.zero_mul]
 
 end MPSTensor
 
@@ -453,97 +393,33 @@ theorem periodicSelfOverlap_tendsto
       Tendsto (fun N => mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) N)
         atTop (nhds (if u = v then (1 : ℂ) else 0)) := by
     intro u v
-    by_cases huv : u = v
+    have : NeZero (dim u) := ⟨hNondeg u⟩
+    have : NeZero (dim v) := ⟨hNondeg v⟩
+    obtain ⟨hPrim, hIrr_u⟩ :=
+      primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hP blocks hCyclic u
+    have hIrr_v := (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hP blocks hCyclic v).2
+    split_ifs with huv
     · subst v
-      have : NeZero (dim u) := ⟨hNondeg u⟩
-      obtain ⟨hPrim, hIrr⟩ :=
-        primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-          A hP blocks hCyclic u
       obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix, htr, hgap⟩ :=
         Kraus.spectralRadius_compl_lt_one_of_peripheralPrimitive_of_irreducible
-          (blocks u) hIrr (hBlocks_lc u) hPrim
-      have hSelf :
-          Tendsto
-            (fun k =>
-              mpvOverlap (α := (Fin m → α)) (blocks u) (blocks u) k)
-            atTop (nhds (1 : ℂ)) :=
-        mpvOverlap_tendsto_one_of_transfer_spectralRadius_compl_lt_one
-          (blocks u) (hBlocks_lc u) ρ hρ_fix hρ_ne hρ_psd (by
-            simpa using hgap)
-      simpa using hSelf
-    · have hIrr_u : Kraus.IsIrreducibleFamily (blocks u) :=
-        (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-          A hP blocks hCyclic u).2
-      have hIrr_v : Kraus.IsIrreducibleFamily (blocks v) :=
-        (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-          A hP blocks hCyclic v).2
-      have : NeZero (dim u) := ⟨hNondeg u⟩
-      have : NeZero (dim v) := ⟨hNondeg v⟩
-      by_cases hdim : dim u = dim v
-      · have hNot :
-            ¬ GaugePhaseEquiv
-              (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim) (blocks u))
-              (blocks v) :=
-          sectorBlocks_not_gaugePhaseEquiv_of_ne
+          (blocks u) hIrr_u (hBlocks_lc u) hPrim
+      exact mpvOverlap_tendsto_one_of_transfer_spectralRadius_compl_lt_one
+        (blocks u) (hBlocks_lc u) ρ hρ_fix hρ_ne hρ_psd (by simpa using hgap)
+    · by_cases hdim : dim u = dim v
+      · exact mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
+          hdim (blocks u) (blocks v) hIrr_u hIrr_v (hBlocks_lc u) (hBlocks_lc v)
+          (sectorBlocks_not_gaugePhaseEquiv_of_ne
             A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
-            hIntertwine hMul hStar hLetterRaw hV_iso hV_range hEmbed hNondeg huv hdim
-        have hZero :
-            Tendsto
-              (fun k =>
-                mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) k)
-              atTop (nhds (0 : ℂ)) :=
-          mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
-            hdim (blocks u) (blocks v) hIrr_u hIrr_v
-            (hBlocks_lc u) (hBlocks_lc v) hNot
-        simpa [huv] using hZero
-      · have hZero :
-            Tendsto
-              (fun k =>
-                mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) k)
-              atTop (nhds (0 : ℂ)) :=
-          mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
-            (blocks u) (blocks v) hIrr_u hIrr_v
-            (hBlocks_lc u) (hBlocks_lc v) hdim
-        simpa [huv] using hZero
-  have hBlocked :
-      Tendsto
-        (fun k => mpvOverlap (α := (Fin m → α))
-          (Kraus.block A m)
-          (Kraus.block A m) k)
-        atTop (nhds (m : ℂ)) := by
-    have hOverlap_eq : ∀ N,
-        mpvOverlap (α := (Fin m → α))
-            (Kraus.block A m)
-            (Kraus.block A m) N =
-          ∑ u : Fin m, ∑ v : Fin m,
-            mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) N := by
-      intro N
-      exact mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
-        (Kraus.block A m)
-        (Kraus.block A m)
-        blocks blocks hBlocks_mpv hBlocks_mpv N
-    have hInner : ∀ u : Fin m,
-        Tendsto
-          (fun N => ∑ v : Fin m,
-            mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) N)
-          atTop (nhds (∑ v : Fin m, if u = v then (1 : ℂ) else 0)) := by
-      intro u
-      exact tendsto_finsetSum (s := Finset.univ) fun v _ => hSector u v
-    have hSum :
-        Tendsto
-          (fun N => ∑ u : Fin m, ∑ v : Fin m,
-            mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) N)
-          atTop (nhds (∑ u : Fin m, ∑ v : Fin m, if u = v then (1 : ℂ) else 0)) := by
-      exact tendsto_finsetSum (s := Finset.univ) fun u _ => hInner u
-    have hLimit :
-        (∑ u : Fin m, ∑ v : Fin m, if u = v then (1 : ℂ) else 0) = (m : ℂ) := by
-      simp
-    simpa [hLimit] using Filter.Tendsto.congr (fun N => (hOverlap_eq N).symm) hSum
-  refine hBlocked.congr' ?_
-  filter_upwards with k
-  rw [mpvOverlap_block_self_eq]
-  simp [Nat.mul_comm]
-
+            hIntertwine hMul hStar hLetterRaw hV_iso hV_range hEmbed hNondeg huv hdim)
+      · exact mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
+          (blocks u) (blocks v) hIrr_u hIrr_v (hBlocks_lc u) (hBlocks_lc v) hdim
+  have hSum := tendsto_finsetSum Finset.univ fun u _ ↦
+    tendsto_finsetSum Finset.univ fun v _ ↦ hSector u v
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_one] at hSum
+  refine hSum.congr fun k ↦ ?_
+  rw [← mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one (Kraus.block A m) (Kraus.block A m)
+    blocks blocks hBlocks_mpv hBlocks_mpv k, mpvOverlap_block_self_eq, Nat.mul_comm]
 
 end MPSTensor
 

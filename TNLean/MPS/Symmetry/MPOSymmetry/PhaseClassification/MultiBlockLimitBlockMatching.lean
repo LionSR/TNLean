@@ -97,7 +97,7 @@ conjugates every trace-one adjoint stationary matrix of `C₂` to that of `C₁`
 Source: CPSV16, `arXiv:1606.00608`, Theorem `Th:FT` & Lemma `Lem:uni`. -/
 theorem exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital {d D : ℕ} [NeZero D]
     {C₁ C₂ : MPSTensor d D} (hN₁ : Kraus.IsNormal C₁) (hU₁ : Kraus.IsUnital C₁)
-    (_hN₂ : Kraus.IsNormal C₂) (hU₂ : Kraus.IsUnital C₂) (hGP : GaugePhaseEquiv C₁ C₂) :
+    (hU₂ : Kraus.IsUnital C₂) (hGP : GaugePhaseEquiv C₁ C₂) :
     ∃ (ω : ℂ) (U : Matrix.unitaryGroup (Fin D) ℂ), ‖ω‖ = 1 ∧
       (∀ i, C₁ i = ω • (U : Matrix _ _ ℂ) * C₂ i * (U : Matrix _ _ ℂ)ᴴ) ∧
       (∀ τ₁ τ₂ : Matrix (Fin D) (Fin D) ℂ,
@@ -257,9 +257,7 @@ theorem mem_range_blockPeriodicMpvMapES_of_tendsto {d s : ℕ} {D₀ k : Fin s �
   change mpvState (B n x) N ∈
     ManyBody.groundSpace (Interaction.translationInvariant N (h n)).hamiltonian (En n)
   rw [hEnRange n]
-  refine ⟨EuclideanSpace.single x 1, ?_⟩
-  ext σ
-  simp [blockPeriodicMpvMapES_apply, EuclideanSpace.single, PiLp.single_apply]
+  exact mpvState_mem_range_blockPeriodicMpvMapES (B n) x N
 
 private theorem limit_block_compression_props {d k E : ℕ} [NeZero k]
     {B : ℕ → MPSTensor d k} (hBNorm : ∀ n, Kraus.IsNormal (B n)) (hBU : ∀ n, Kraus.IsUnital (B n))
@@ -495,7 +493,7 @@ theorem exists_limit_block_match_of_groundSpace {d s : ℕ} {D₀ k E : Fin s �
         (Kraus.IsUnital T → Kraus.IsUnital (cast (congrArg (MPSTensor d) h) T)) := by
       rintro n₁ _ rfl T; exact ⟨id, id⟩
     obtain ⟨ω, U, hω, hU, _⟩ := exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital
-      ((hCast hdim (C x)).1 hCN) ((hCast hdim (C x)).2 hCU) (hA₀Norm y) (hA₀U y) hGP
+      ((hCast hdim (C x)).1 hCN) ((hCast hdim (C x)).2 hCU) (hA₀U y) hGP
     exact ⟨y, hdim, ω, U, hω, hU⟩
   choose σ hdim ω U hω hU using hMatch
   exact ⟨σ, hdim, ω, U, hω, hU⟩
