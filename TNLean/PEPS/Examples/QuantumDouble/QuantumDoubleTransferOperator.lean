@@ -23,6 +23,11 @@ the orthogonal projection onto the span of the operators `U_g^{⊗N}`. These are
 so `T` has exactly `|G|` independent fixed points, although `ρ ↦ U_a^{⊗N} ρ U_b^{⊗N †}` maps fixed
 points to fixed points for all `|G|²` pairs `(a, b)`.
 
+**Scope restriction (renormalization fixed point):** the source asserts the number of fixed points
+for a whole topological phase. The statements here treat the group-isometric tensor of a unitary
+representation whose characters vanish away from the identity. Documented in
+`docs/paper-gaps/rmp_peps_transfer_fixed_points_scope.tex`.
+
 ## References
 
 * [Cirac, Pérez-García, Schuch, Verstraete, *Matrix product states and projected entangled pair
