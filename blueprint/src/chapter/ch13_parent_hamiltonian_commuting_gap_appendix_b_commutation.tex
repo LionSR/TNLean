@@ -18,11 +18,10 @@
     \uses{thm:appendixB_virtual_bond_projectors_commute,thm:appendixB_two_site_basic_support_projector,def:overlapping_two_site_supports,def:parent_interaction}
     Let $B_1,\ldots,B_g$ be tensors in structural form whose residual tensors
     form one isometry, and let $A$ be a tensor with $G_2(A)=\sum_jG_2(B_j)$. Then
-    $q_2(A)_{AX}\,q_2(A)_{XB}=q_2(A)_{XB}\,q_2(A)_{AX}$,
     \begin{tnmath}
         \[ \tn{ q_2(A) & & | \\ | & q_2(A) & } = \tn{ | & q_2(A) & \\ q_2(A) & & | }, \]
     \end{tnmath}
-    and the pair $(q_2(A),q_2(A))$ satisfies the overlapping two-site condition
+    that is, the pair $(q_2(A),q_2(A))$ satisfies the overlapping two-site condition
     of Definition~\ref{def:overlapping_two_site_supports}. In particular, this
     holds for every tensor $A^i=X\Lambda U^iX^{-1}$ in structural form.
 \end{lemma}
@@ -30,17 +29,13 @@
 \begin{proof}
     \leanok
     By Lemma~\ref{thm:appendixB_two_site_basic_support_projector}, the projector
-    onto $G_2(A)$ is $P=(V\otimes V)Q(V\otimes V)^*$. On three sites, the middle
-    factors of the two adjacent placements cancel by $V^*V=1$. Hence
-    $P_{01}P_{12}=V^{\otimes3}Q_{01}Q_{12}(V^*)^{\otimes3}$ and
-    $P_{12}P_{01}=V^{\otimes3}Q_{12}Q_{01}(V^*)^{\otimes3}$. By
-    Lemma~\ref{thm:appendixB_virtual_bond_projectors_commute}, both are
+    onto $G_2(A)$ is $P=(V\otimes V)Q(V\otimes V)^*$. On the middle site of three, $V^*V=1$ cancels between the two
+    placements of $P$, and by Lemma~\ref{thm:appendixB_virtual_bond_projectors_commute} those of $Q$ commute:
     \begin{tnmath}
         \[ P_{01}P_{12} = P_{12}P_{01} = \sum_j\;
             \tn{ V & & V & & V & \\ | & w_j & & w_j & & | \\ | & \bar w_j & & \bar w_j & & | \\ V^* & & V^* & & V^* & } \]
     \end{tnmath}
-    The placements of $q_2(A)=1-P$ therefore commute as well. For a single
-    tensor take $g=1$.
+    Hence those of $q_2(A)=1-P$ commute as well. For a single tensor take $g=1$.
 \end{proof}
 
 \begin{lemma}[Three-site intersection of adjacent parent kernels]
@@ -108,24 +103,16 @@
          & =h_1^{(3)}R_{i,\tau}^{(3)}.
         \notag
     \end{align}
-    Thus the same local $A\!X\!B$ calculation is placed at every cyclic
-    translate through the two restriction identities above.
-    Because the two cyclic windows at $N=2$ (which is not part of
-    \cite[Theorem~3.10]{Cirac2016MPDO_arXiv}) contain the same sites in
-    opposite orders, the hypothesis $N>2$ is essential to this translation.
+    At $N=2$, which is not part of \cite[Theorem~3.10]{Cirac2016MPDO_arXiv}, the two cyclic windows contain the
+    same sites in opposite orders, so $N>2$ is needed.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:local_term_parent}
-    When an $N$-site vector is restricted to the cyclic window $(i,i+1,i+2)$
-    with all other physical indices held fixed, window extraction and
-    replacement identify the two restricted local terms with
-    $h_0^{(3)}$ and $h_1^{(3)}$. Applying the three-site commutator to the
-    restricted vector and evaluating at the original three-site
-    configuration then recovers the original $N$-site configuration, because
-    replacing a window by the values extracted from that configuration is the
-    identity.
+    Restricted to the window $(i,i+1,i+2)$, with all other physical indices fixed, the two terms are
+    $h_0^{(3)}$ and $h_1^{(3)}$, which commute. As $\tau$ runs over all exterior configurations, the restrictions
+    determine the $N$-site vector.
 \end{proof}
 
 \begin{lemma}[Commuting terms on periodic chains]
@@ -206,8 +193,7 @@
     $(\C^\alpha)^{\otimes 3}\cong\C^\alpha\otimes(\C^\alpha\otimes\C^\alpha)$,
     their matrix actions are
     \begin{tnmath}
-        \[ [h_{AX}] = [q_2(A)]\otimes\Id = \tn{ q_2(A) & & | } \qquad\qquad
-            [h_{XB}] = \Id\otimes[q_2(A)] = \tn{ | & q_2(A) & } \]
+        \[ [h_{AX}] = \tn{ q_2(A) & & | } \qquad\qquad [h_{XB}] = \tn{ | & q_2(A) & } \]
     \end{tnmath}
     Both $h_{AX}$ and $h_{XB}$ are self-adjoint orthogonal projectors.
     Whenever $A$ is injective, their common kernel
@@ -267,11 +253,8 @@
     Lemma~\ref{thm:tripartite_ground_space_intersection_iff_product} then
     yields the complementary projector product identity, and
     Theorem~\ref{thm:tripartite_parent_iff_decorrelated} yields decorrelation
-    of $\{0\}$ and $\{2\}$ in $P_{G_3(A)}$. Evaluating the resulting operator
-    identity between $\varphi,\varphi'\in G_3(A)=\ran P_{G_3(A)}$ using
-    $P_{G_3(A)}^\dagger=P_{G_3(A)}$ and
-    $P_{G_3(A)}\varphi=\varphi$, $P_{G_3(A)}\varphi'=\varphi'$ gives the
-    inner-product identity.
+    of $\{0\}$ and $\{2\}$ in $P_{G_3(A)}$. The second picture is the first between
+    $\varphi=P_{G_3(A)}\varphi$ and $\varphi'=P_{G_3(A)}\varphi'$, as $P_{G_3(A)}^\dagger=P_{G_3(A)}$.
 \end{proof}
 
 \begin{theorem}[Tripartite commuting parent Hamiltonian and decorrelation for Appendix B and RFP tensors]
@@ -290,8 +273,7 @@
     and $\{2\}$ are decorrelated in $P_{G_3(A)}$, that is, for all single-site
     operators $O_0,O_2$,
     \begin{tnmath}
-        \[ P_{G_3(A)}(O_0\otimes\Id\otimes\Id)(\Id-P_{G_3(A)})(\Id\otimes\Id\otimes O_2)P_{G_3(A)}
-            = \tn{ P_{G_3(A)} & & \\ O_0 & | & | \\ \Id-P_{G_3(A)} & & \\ | & | & O_2 \\ P_{G_3(A)} & & } = 0. \]
+        \[ \tn{ P_{G_3(A)} & & \\ O_0 & | & | \\ \Id-P_{G_3(A)} & & \\ | & | & O_2 \\ P_{G_3(A)} & & } = 0. \]
     \end{tnmath}
     The same holds for every normal
     renormalization fixed-point tensor, instantiating

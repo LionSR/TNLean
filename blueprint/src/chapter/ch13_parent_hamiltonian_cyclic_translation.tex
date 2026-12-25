@@ -92,18 +92,16 @@ yields the intertwining relations used in the periodic closure of block sums.
     $\prod_j\MN{D_j}$, then, for every block $j$ and every word $\alpha$ of
     length $S$,
     \begin{tnmath}
-        \[ X_jA^j_\alpha = \tn{ X_j & A^j : up[heavy]=\alpha } = \tn{ A^j : up[heavy]=\alpha & Y_j } = A^j_\alpha Y_j. \]
+        \[ \tn{ X_j & A^j : up[heavy]=\alpha } = \tn{ A^j : up[heavy]=\alpha & Y_j }. \]
     \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Evaluating the translated equality on the word $\beta\alpha$ with
-    $|\beta|=K$ and using cyclicity of the trace gives
+    Evaluate the translated equality on the word $\beta\alpha$ with $|\beta|=K$:
     \begin{tnmath}
         \[ \sum_j\;\tn[trace]{ X_j & A^j : up[heavy]=\alpha & A^j : up[heavy]=\beta }
             = \sum_j\;\tn[trace]{ A^j : up[heavy]=\alpha & Y_j & A^j : up[heavy]=\beta } \]
     \end{tnmath}
-    from which the simultaneous spanning hypothesis separates the blocks and
-    gives the asserted matrix identities.
+    The words $\beta$ span $\prod_j\MN{D_j}$, so they separate the blocks and give the asserted identities.
 \end{proof}
