@@ -50,13 +50,13 @@ noncomputable def appendixBRightPairMatrixAux
 
 /-- A square pair matrix on the first two factors. -/
 noncomputable abbrev appendixBLeftPairMatrix
-    {a : Type*} [Fintype a] [DecidableEq a]
+    {a : Type*} [DecidableEq a]
     (B : Matrix (a × a) (a × a) ℂ) :=
   appendixBLeftPairMatrixAux (s := a) B
 
 /-- A square pair matrix on the final two factors. -/
 noncomputable abbrev appendixBRightPairMatrix
-    {a : Type*} [Fintype a] [DecidableEq a]
+    {a : Type*} [DecidableEq a]
     (B : Matrix (a × a) (a × a) ℂ) :=
   appendixBRightPairMatrixAux (s := a) B
 

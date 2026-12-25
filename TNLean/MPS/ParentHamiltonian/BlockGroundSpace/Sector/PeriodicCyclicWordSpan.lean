@@ -102,7 +102,7 @@ private theorem proj_shift_evalWord {α : Type*} {D m : ℕ}
 
 /-- For an irreducible tensor with cyclic sectors, the words of the length required by the shift
 relation span all matrices from sector `v` to sector `u`, by Burnside's theorem. -/
-private theorem mem_span_sector_evalWord {α : Type*} {D m : ℕ} [NeZero m] [NeZero D]
+private theorem mem_span_sector_evalWord {α : Type*} {D m : ℕ} [NeZero D]
     (A : MPTensor α (Fin D)) (hIrr : Kraus.IsIrreducibleFamily A) {dim : ZMod m → ℕ}
     {P : ZMod m → Matrix (Fin D) (Fin D) ℂ} {V : (u : ZMod m) → Matrix (Fin D) (Fin (dim u)) ℂ}
     (hOrtho : ∀ u v, u ≠ v → P u * P v = 0) (hShift : ∀ u i, P (u + 1) * A i = A i * P u)

@@ -81,7 +81,7 @@ theorem prefixInputGram_posSemidef
 
 /-- Every physical prefix Gram is positive semidefinite. Source: Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
-theorem posSemidef_of_mem_densityPrefixGrams [Finite m]
+theorem posSemidef_of_mem_densityPrefixGrams
     (F : o → i → Matrix Unit m ℂ) {P : Matrix m m ℂ}
     (hP : P ∈ densityPrefixGrams F) : P.PosSemidef := by
   rcases hP with ⟨ρ, hρ, _, rfl⟩

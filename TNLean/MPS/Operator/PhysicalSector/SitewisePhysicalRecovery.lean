@@ -76,7 +76,7 @@ theorem sitewisePhysicalRecovery_isChannel
 sitewise isometry. -/
 theorem sitewisePhysicalRecovery_apply_singleKrausMap
     (V : Matrix (Fin e) (Fin d) ℂ) (hV : Vᴴ * V = 1) (N : ℕ)
-    [NeZero d] (X : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ) :
+    (X : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ) :
     sitewisePhysicalRecovery V N
         (singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) X) = X := by
   let W := (Matrix.piKronecker fun _ : Fin N ↦ V)
