@@ -246,10 +246,9 @@ of length $N-1$, which suffices on every ring with $N\ge L_0+1$; see
     $N\ge L_0+1$, extending the finite-size range $N\ge 2L_0$ of
     \cite[Theorem~10]{PerezGarcia2007Matrix}.
     The case $L=L_0+1$ is the translation-invariant case of the uniqueness
-    theorem for matrix product states in
-    \cite[Section~IV.C]{Cirac2021Matrix}. The source also allows tensors that
-    vary from site to site; see
-    \cite{gap:cpgsv21_normal_range_reduction}.
+    theorem for matrix product states in \cite[Section~IV.C]{Cirac2021Matrix};
+    Theorem~\ref{thm:site_dependent_ring_unique_gs} covers tensors that vary
+    from site to site.
 \end{theorem}
 
 \begin{proof}
@@ -267,6 +266,69 @@ of length $N-1$, which suffices on every ring with $N\ge L_0+1$; see
     By Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space}, the
     ground space at energy $0$ of the parent Hamiltonian on the ring is
     $\mathcal G_{N,L}(A)$, which proves the claim.
+\end{proof}
+
+\begin{definition}[Matrix product states with site-dependent tensors]
+    \label{def:site_dependent_ring}
+    \lean{MPSTensor.ringWord, MPSTensor.ringState,
+        MPSTensor.ringWindowGroundSpace}
+    \leanok
+    On a ring of $N$ sites let the site $k\in\Z/N\Z$ carry a finite alphabet
+    $X_k$, a bond dimension $D_k$ and matrices
+    $A^{[k]}_x\in\MN{D_k\times D_{k+1}}$, $x\in X_k$. For $n\ge0$ put
+    \begin{align}
+        W_{c,n}(\sigma)
+         & =A^{[c]}_{\sigma_c}A^{[c+1]}_{\sigma_{c+1}}\cdots
+        A^{[c+n-1]}_{\sigma_{c+n-1}}.
+    \end{align}
+    The matrix product vector is $\Psi(\sigma)=\tr W_{0,N}(\sigma)$, and the
+    ground space of the window $c,\ldots,c+n-1$ consists of the vectors
+    $\sigma\mapsto\tr\bigl(Y\,W_{c,n}(\sigma)\bigr)$ with
+    $Y\in\MN{D_{c+n}\times D_c}$.
+\end{definition}
+
+\begin{theorem}[Unique ground state for site-dependent tensors]
+    \label{thm:site_dependent_ring_unique_gs}
+    \lean{MPSTensor.ker_hamiltonian_ringWindow_eq_span}
+    \leanok
+    \uses{def:site_dependent_ring}
+    Let all bond dimensions be positive and let $0<L_0<L\le N$. Suppose that
+    for every site $c$ the matrices $W_{c,L_0}(\sigma)$ span
+    $\MN{D_c\times D_{c+L_0}}$. For every $c$ let $h_c$ be a positive operator
+    on the $L$ sites $c,\ldots,c+L-1$ of the ring whose kernel is the ground
+    space of that window. Then $\Psi\ne0$ and
+    $\ker\sum_ch_c=\C\,\Psi$.
+    For $L=L_0+1$ this is the uniqueness theorem for matrix product states of
+    \cite[Section~IV.C]{Cirac2021Matrix}, which holds independent of
+    translational invariance.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The products over every window of $n\ge L_0$ sites span: by the
+    hypothesis there are $C_x$ with $\sum_xA^{[c]}_xC_x=\Id$, so every $M$ is
+    $\sum_xA^{[c]}_x(C_xM)$, and $C_xM$ is in the span of the products over
+    the next $n-1$ sites.
+
+    Let $\sum_ch_c\psi=0$. Then on every window of $L$ sites $\psi$ has a
+    boundary matrix depending only on the letters outside the window. Suppose
+    this holds for all windows of $m+1$ sites, where $m\ge L_0$ and $m+2\le N$.
+    For the windows starting at $c$ and $c+1$, with boundary matrices $X$ and
+    $Y$, let $x$ and $z$ be the letters at $c$ and $c+m+1$. The products over
+    the $m$ common sites span, so
+    \begin{align}
+        X_zA^{[c]}_x & =A^{[c+m+1]}_zY_x.
+    \end{align}
+    Hence $X_z=A^{[c+m+1]}_z\sum_xY_xC_x$, and $\sum_xY_xC_x$ is a boundary
+    matrix on the $m+2$ sites starting at $c$. By induction $\psi$ has a
+    boundary matrix $X_c$ on the whole ring cut open at each site $c$.
+
+    Moving the cut by one site and using that the products over the other
+    $N-1\ge L_0$ sites span gives $X_cA^{[c]}_x=A^{[c]}_xX_{c+1}$. After one
+    circuit $X_c$ commutes with all products over $N$ sites, which span, so
+    $X_0$ is scalar and $\psi\in\C\,\Psi$. Conversely, cutting the ring at $c$
+    writes $\Psi$ with a boundary matrix on every window. Finally $\Psi\ne0$,
+    since the trace does not vanish on the span of the $W_{0,N}(\sigma)$.
 \end{proof}
 
 \begin{lemma}[Unique ground state on the periodic chain]%
