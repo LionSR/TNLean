@@ -126,7 +126,9 @@ square lattice on a torus and is counted as proved in that form.
 - [2256] A commuting parent Hamiltonian does not give local topological order: the GHZ state in two
   dimensions (`cpgsv21_commuting_parent_local_order.tex`,
   `TNLean.PEPS.half_le_of_hasLocalTQO_ghzInteraction`). ✓ The named examples are not affected: for
-  the quantum doubles stability is proved (`TNLean.PEPS.exists_quantumDoubleK_stability`).
+  the quantum doubles stability is proved (`TNLean.PEPS.exists_quantumDoubleK_stability`). It also
+  holds for the parent Hamiltonian of an isometric PEPS on every graph of polynomial growth without
+  isolated vertices (`TNLean.PEPS.exists_isometricPEPS_stability`). ✓
 - [2531] \(c_{2n}c_{2n+1}|\Omega\rangle=0\) forces \(|\Omega\rangle=0\), since the product is
   invertible; \((c_{2n}+ic_{2n+1})|\Omega\rangle=0\) is meant. The order of the fermions is not
   fixed: the printed tensors give the paired state on the ring when the fermions are created from
@@ -180,9 +182,8 @@ Hamiltonians; [1563, 1581, 1582, 1591] operators beyond groups; [1695] stability
 the \(N\) fixed points away from the fixed point of the quantum double.
 
 **1710–2320.** Besides the numbered statements: [1964] spatial symmetries of normal PEPS on a torus
-(s); [2190] clustering on general graphs (s); [2256] stability of isometric PEPS (s); [2287] uncle
-Hamiltonians, all lengths (s). Proved after the table was made: [2196] Knabe's bound for an
-arbitrary projection,
+(s); [2190] clustering on general graphs (s); [2287] uncle Hamiltonians, all lengths (s). Proved
+after the table was made: [2196] Knabe's bound for an arbitrary projection,
 `ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor` ✓; [2100] injective
 images of a general unique ground state, `TNLean.PEPS.ker_hamiltonian_ofPlace_eq_span_piKronecker`
 ✓, with semi-injective PEPS as a case,
@@ -200,7 +201,7 @@ entries on Section IV.C.2 with a gap criterion or stability are treated in #1158
 
 **A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 475, 525, 572, 612, 1007, 1020
 (circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643,
-1652, 1666 (groups), 2042, 2190, 2256, 2287, 2609], [1964] for spatial symmetries, and [918] from a
+1652, 1666 (groups), 2042, 2190, 2287, 2609], [1964] for spatial symmetries, and [918] from a
 circuit to a path. Long ones: [240, 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348,
 1354, 1453, 1458, 1474, 1488, 1543, 1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from a
 path to a circuit. The gap in [1458] is an open problem, `docs/open_problems.md`.

@@ -739,6 +739,21 @@ out.
   structure; the span and kernel descriptions of the parent ground space keep
   `IsVertexInjective` alone.
 
+#### `TNLean.PEPS.Tensor.IsIsometric`
+
+- **Declaration:** `TNLean.PEPS.Tensor.IsIsometric (A : Tensor Γ d) : Prop`, a
+  structure with fields `bondDim_pos : ∀ e, 0 < A.bondDim e` and `isometry`.
+- **Defined in:**
+  `TNLean/PEPS/ParentHamiltonian/Injective/IsometricParentStability.lean`.
+- **Meaning:** no bond space is zero, and at every vertex the physical vectors
+  indexed by incident virtual configurations are orthonormal. The site tensors
+  are normalized; a constant factor does not change the regional ground spaces.
+- **Source:** arXiv:2011.12127, Section IV.C.3, line 2256; the injective case of
+  `G`-isometry, arXiv:1001.3807, Definition `def:iso:isopeps`.
+- **Sanctioned bridges:** `TNLean.PEPS.Tensor.IsIsometric.isInjective`.
+- **Caveat:** `TNLean.PEPS.IsGIsometric` constrains one map on the invariant
+  subspace of a representation and allows a positive factor.
+
 #### `TNLean.PEPS.NormalPEPSPairHypotheses`
 
 - **Declaration:** `TNLean.PEPS.NormalPEPSPairHypotheses (A B : Tensor G d)`, a

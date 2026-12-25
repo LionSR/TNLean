@@ -3282,6 +3282,7 @@ public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveParentReconstruct
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveRegionParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveRegionSupport
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Injective.IsometricParentStability
 public import TNLean.PEPS.ParentHamiltonian.Injective.RangePhysicalParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
