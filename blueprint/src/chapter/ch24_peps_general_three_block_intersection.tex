@@ -1,6 +1,16 @@
 \subsection{The open intersection for three four-legged tensors}
 \label{sec:peps_general_three_block_intersection}
 
+\begin{tntensors}
+    \tntype{three}{left, right, up!, down}[wide=3, tint=gray]
+    \tntype{two}{left, right, up!, down}[wide=2, tint=blue]
+    \tndeclare{A_0}{three, left=none}
+    \tndeclare{A_1}{two}
+    \tndeclare{A_2}{three, green, right=none}
+    \tndeclare{X}{block, yellow, wide=8, up}
+    \tndeclare{M,N}{block, yellow, wide=7, up}
+\end{tntensors}
+
 \begin{definition}[The labelled three-block path]%
     \label{def:peps_general_three_block_geometry}
     \lean{TNLean.PEPS.ThreeBlockDependent.Vertex,TNLean.PEPS.ThreeBlockDependent.Bond,TNLean.PEPS.ThreeBlockDependent.tail,TNLean.PEPS.ThreeBlockDependent.head,TNLean.PEPS.ThreeBlockDependent.exteriorBonds,
@@ -20,6 +30,11 @@
     $|C_0|=8$. Give each edge its own finite alphabet $X_e$ and write
     $\mathcal X_v=\prod_{p\in I_v}X_{e(p)}$ for its local virtual
     configurations. No equality between different $X_e$ is imposed.
+    \begin{tnmath}
+        \[ \graph{ R : region, red \on (0,0)..(3,0) \\ S : region, blue, label=right \on (3,0)..(6,0) \\ 0 : node, gray \at (0,0) \\ 1 : node, gray \at (3,0) \\ 2 : node, gray \at (6,0) \\
+            3 \at (-1.3,0) \\ 4 \at (-.7,-1.3) \\ 5 \at (.7,-1.3) \\ 6 \at (2.3,-1.3) \\ 7 \at (3.7,-1.3) \\ 8 \at (5.3,-1.3) \\ 9 \at (6.7,-1.3) \\ 10 \at (7.3,0) \\
+            \wire 0, 1 : -> \\ \wire 1, 2 : -> \\ \wire 0, 3 : -> \\ \wire 0, 4 : -> \\ \wire 0, 5 : -> \\ \wire 1, 6 : -> \\ \wire 1, 7 : -> \\ \wire 2, 8 : -> \\ \wire 2, 9 : -> \\ \wire 2, 10 : -> } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Core actions and trivial exterior actions]%
@@ -148,7 +163,9 @@
 \end{lemma}
 \begin{proof}\leanok
     Evaluating $J_T\psi=J_T\chi$ at $a_T(s,\tau)$ gives
-    $\psi(s)=(J_T\psi)(a_T(s,\tau))=(J_T\chi)(a_T(s,\tau))=\chi(s)$.
+    \[
+        \psi(s)=(J_T\psi)(a_T(s,\tau))=(J_T\chi)(a_T(s,\tau))=\chi(s).
+    \]
 \end{proof}
 
 \begin{definition}[Lifted contractions on the core physical space]%
@@ -308,7 +325,9 @@
     leaves $w_C(a_Q(\eta,\xi))=w_{Q,C}(\eta)$ and $\prod_{v\in Q}A_v(\eta_v,s_v)$
     independent of $\xi$, so summing $\xi$ gives~(\ref{eq:peps_three_block_regional_marginal})
     inside~(\ref{eq:peps_three_block_regional_boundary}), while
-    $K_{A,Q,C}(j_{\xi_0}M)=\Gamma_{A,Q,C}(m_{Q,C}(j_{\xi_0}M))=\Gamma_{A,Q,C}(M)$.
+    \[
+        K_{A,Q,C}(j_{\xi_0}M)=\Gamma_{A,Q,C}(m_{Q,C}(j_{\xi_0}M))=\Gamma_{A,Q,C}(M).
+    \]
 \end{proof}
 
 \begin{lemma}[Core-localized intersection of the doubled cuts]%
@@ -360,7 +379,18 @@
     \begin{align}
         \{\alpha(M):M\}\cap\{\beta(N):N\}
          & =\{\zeta(X):X\},
-        \label{eq:peps_general_three_block_intersection} \\
+        \label{eq:peps_general_three_block_intersection}
+    \end{align}
+    where, with every contracted bond marked by its index,
+    \begin{tnmath}
+        \begin{align*}
+            \alpha(M)_{ijk} &= \tn{ A_0 : up=i, down={x_2,x_3,x_4}, right=a & & & A_1 : up=j, down={x_5,x_6}, right=b & & \urcorner & | \\ M : up_7=k & & & & & & }\,, \\
+            \beta(N)_{ijk} &= \tn{ | & \ulcorner & A_1 : up=j, down={x_5,x_6}, left=a, right=b & & A_2 : up=k, down={x_7,x_8,x_9} & & \\ N : up_1=i & & & & & & }\,, \\
+            \zeta(X)_{ijk} &= \tn{ A_0 : up=i, down={x_2,x_3,x_4}, right=a & & & A_1 : up=j, right=b, down={x_5,x_6} & & A_2 : up=k, down={x_7,x_8,x_9} & & \\ X & & & & & & & }\,,
+        \end{align*}
+    \end{tnmath}
+    that is,
+    \begin{align}
         \alpha(M)_{ijk}
          & =\sum_{a,b,\mathbf x,\mathbf y}
         A_0^i(a,\mathbf x)A_1^j(a,b,\mathbf y)
@@ -380,53 +410,7 @@
     This is the intersection property of
     \cite[Theorem~5.4]{Schuch2010PEPS}, allowing the endpoint tensors to
     differ as well (recovering the $A$--$B$--$A$ case when $A_0=A_2$).
-    In the incidence diagram for $\zeta(X)$, the eight legs carry
-    $x_2,\ldots,x_9$ in clockwise order along the upper boundary of $X$,
-    starting at its left horizontal leg.
-    % Formula: zeta(X)_{ijk}=sum A0^i(a,x2,x3,x4) A1^j(a,b,x5,x6)
-    % A2^k(b,x7,x8,x9) X(x2,...,x9).
-    % Source: SCP10 figs3/grow-intersect, paper_v3.tex:1373--1420.
-    % Ink-to-index: horizontal joins carry a,b; the other eight joins
-    % carry x2,...,x9 clockwise around the upper boundary of X,
-    % starting at its 180-degree port and ending at its 0-degree port.
-    % A0,A1,A2 have four virtual and one physical incidence each;
-    % X has eight virtual incidences. External signature: (virtual,physical)=(0,3).
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-            \tn[at=1 e of (1,1), name=generalThreeA, skin=box,
-                ports={0:virtual,180:virtual,240:virtual,300:virtual,90:physical}]{A_0}
-            \tn[at=3 e of generalThreeA, name=generalThreeB, skin=box,
-                ports={180:virtual,0:virtual,240:virtual,300:virtual,90:physical}]{A_1}
-            \tn[at=3 e of generalThreeB, name=generalThreeC, skin=box,
-                ports={180:virtual,0:virtual,240:virtual,300:virtual,90:physical}]{A_2}
-            \tn[at=3 s of generalThreeB, name=generalThreeX, skin=ring,
-                ports={180:virtual,150:virtual,120:virtual,105:virtual,
-                        75:virtual,60:virtual,30:virtual,0:virtual}]{X}
-            \tnwire[name=generalThreePhysicalA]{generalThreeA.90}{open n}
-            \tnmark[form=label, label pos=e]{on generalThreePhysicalA 0.6}{$i$}
-            \tnwire[name=generalThreePhysicalB]{generalThreeB.90}{open n}
-            \tnmark[form=label, label pos=e]{on generalThreePhysicalB 0.6}{$j$}
-            \tnwire[name=generalThreePhysicalC]{generalThreeC.90}{open n}
-            \tnmark[form=label, label pos=e]{on generalThreePhysicalC 0.6}{$k$}
-            \tnwire[name=generalThreeInternalA]{generalThreeA.0}{generalThreeB.180}
-            \tnmark[form=label, label pos=n]{on generalThreeInternalA 0.5}{$a$}
-            \tnwire[name=generalThreeInternalB]{generalThreeB.0}{generalThreeC.180}
-            \tnmark[form=label, label pos=n]{on generalThreeInternalB 0.5}{$b$}
-            \tnwire[name=generalThreeXtwo, route=arc]{generalThreeA.180}{generalThreeX.180}
-            \tnwire[name=generalThreeXthree]{generalThreeA.240}{generalThreeX.150}
-            \tnwire[name=generalThreeXfour]{generalThreeA.300}{generalThreeX.120}
-            \tnwire[name=generalThreeXfive]{generalThreeB.240}{generalThreeX.105}
-            \tnwire[name=generalThreeXsix]{generalThreeB.300}{generalThreeX.75}
-            \tnwire[name=generalThreeXseven]{generalThreeC.240}{generalThreeX.60}
-            \tnwire[name=generalThreeXeight]{generalThreeC.300}{generalThreeX.30}
-            \tnwire[name=generalThreeXnine, route=arc]{generalThreeC.0}{generalThreeX.0}
-        \end{tenkz}
-    \end{tenkzequation}
-    % Source: Papers/1001.3807/paper_v3.tex:1373--1420,
-    % figs3/grow-N, figs3/grow-M, figs3/grow-intersect, figs3/prove-grow.
-    % The source's incoming exterior arrows are expressed by the
-    % contragredient representation when an exterior edge is oriented outward.
+
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_semiregular_alphabet_nonempty,thm:peps_three_block_regional_boundary_exact,thm:peps_three_block_core_lifted_intersection}

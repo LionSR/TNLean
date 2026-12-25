@@ -1,3 +1,14 @@
+\begin{tntensors}
+    \tndeclare{A,A_v,A_R,A_S,A_C}{mps, gray}
+    \tndeclare{B,\widetilde B,\widetilde B_v,B_R,B_S,B_C}{mps, blue}
+    \tndeclare{X,Y,M}{matrix, red}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+    % the three blocks around a horizontal edge
+    \tndefine{\blockededge}{ A_1 : region, red, label=left \on (2,2)..(3,4) \\ A_2 : region, blue, label=right \on (4,4)..(6,5) \\
+        A_3 : region, gray, label=above \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,6)..(7,7), (2,5)..(3,5), (4,2)..(6,3) \\
+        \sites{7}{7} \\ \wire (3,4), (4,4) : red, heavy }
+\end{tntensors}
+
 \begin{definition}[Normal one-site separation hypotheses]%
     \label{def:peps_normalOneSiteSeparationHypotheses}
     \lean{TNLean.PEPS.NormalOneSiteSeparationHypotheses}
@@ -12,31 +23,11 @@
     (Definition~\ref{def:peps_regionComplement}).
     In the square-lattice proof this compares the source regions $R$ and
     $S=R\cup\{v\}$:
-    \begin{tenkzequation}
-        % Source verdict: paper_normal.tex:1519--1544 compares the injective
-        % regions R and S=R\cup\{v\}; their complements are injective as well.
-        % Type verdict: this is a lattice/set schematic, not a tensor
-        % contraction. The marked site v remains present with all its bonds.
-        % Cell-set audit: R=(2-4,2-4)-(4,4) has eight selected cells, while
-        % S=(2-4,2-4) has nine; v=(4,4) is marked in both pictures.
-        % Contraction/boundary audit: there are no tensor contractions and no
-        % tensor boundary signature; the boundary legs are cut lattice edges.
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tn[at=(4,4), species=marked, name=vSite, label pos=sw]{v}
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4) - (4,4)}{$R$}
-        \end{tenkz}
-        $\qquad$
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tn[at=(4,4), species=marked, name=vSite, label pos=sw]{v}
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4)}{$S$}
-        \end{tenkz}
-        $\qquad R\subset S=R\cup\{v\}$
-    \end{tenkzequation}
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, orange, label=left \on (2,2)..(3,4), (2,3)..(4,4) \\ \sites{5}{5} \\ v : site, dot, red, label=downright \at (4,2) }
+            \;\subset\; \tn[lattice]{ S : region, orange, label=left \on (2,2)..(4,4) \\ \sites{5}{5} \\ v : site, dot, red, label=downright \at (4,2) }
+            \qquad S=R\cup\{v\} \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Membership in a one-site separated region]%
@@ -71,104 +62,18 @@
     Definition~\ref{def:peps_normalOneSiteSeparationHypotheses} (for each
     $v\in V$, regions $R_v$ and $S_v=R_v\cup\{v\}$ with $v\notin R_v$ and
     $\inj(R_v)$, $\inj(V\setminus R_v)$, $\inj(S_v)$, $\inj(V\setminus S_v)$).
-    Thus $w\in S_v\Longleftrightarrow w=v\lor w\in R_v$. The following two
-    panels show their square-lattice source realization; they do not restrict
-    the abstract definition to this lattice.
-    \begin{tenkzequation}
-        % Formula verdict: A1=(4-6,2-3), A2=(3-4,4-6), and A3 is their
-        % complement in the 7-by-7 source frame; the marked edge
-        % (4,3)-(4,4) has one endpoint in A1 and the other in A2.
-        % Ink-to-index verdict: every dot is an ordinary tensor, every lattice
-        % edge is a virtual contraction, and the three fills encode the
-        % edge-centred disjoint cover used by the blocking hypothesis.
-        % Contraction/boundary verdict: the panel has 84 internal virtual
-        % contractions and 28 cut virtual bonds, with no exposed physical
-        % indices, hence boundary type (V,P)=(28,0).
-        % Source verdict: exact square-lattice specialization of the first
-        % hypothesis in arXiv:1804.04964, paper_normal.tex:1475--1499.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire,wire,wire}, cols=7,
-                west=open, east=open, north=open, south=open]
-            \tndeclare{species}{blocked-edge}{hue=source:red!65!black}
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{}
-            \tnwire[species=blocked-edge]{(4,3)}{(4,4)}
-            \tnmark[form=enclosure, species=selected, tint]
-            {(4,2) .. (6,3)}{$A_1$}
-            \tnmark[form=enclosure, species=secondary, tint]
-            {(3,4) .. (4,6)}{$A_2$}
-            \tnmark[form=enclosure, species=complement, label pos=n]
-            {(1,1) .. (7,7) - (4,2) .. (6,3) - (3,4) .. (4,6)}{$A_3$}
-        \end{tenkz}
-        $\qquad\text{edge blocking}$
-    \end{tenkzequation}
-    \begin{tenkzequation}
-        % Formula verdict: R=(2-4,2-4)-(4,4), S=(2-4,2-4), and
-        % S=R union {v} for v=(4,4); the marked site is present in both panels.
-        % Ink-to-index verdict: every dot is an ordinary tensor and every
-        % lattice edge is a virtual contraction; region fills encode only the
-        % one-site set comparison, while the marked site identifies v.
-        % Contraction/boundary verdict: each 5-by-5 panel has 40 internal
-        % virtual contractions and 20 cut virtual bonds, with no exposed
-        % physical indices, hence boundary type (V,P)=(20,0).
-        % Source verdict: exact discrete form of the one-site comparison in
-        % arXiv:1804.04964, paper_normal.tex:1405--1429 and 1519--1544.
-        $\text{and}\qquad$
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tndeclare{species}{marked-site}{hue=source:blue}
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot, species=marked-site]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{}
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4) - (4,4)}{$R$}
-        \end{tenkz}
-        $\qquad\subset\qquad$
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tndeclare{species}{marked-site}{hue=source:blue}
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot, species=marked-site]{} & \tn[skin=dot]{} \\
-            \tn[skin=dot]{} & \tn[skin=dot]{} & \tn[skin=dot]{} &
-            \tn[skin=dot]{} & \tn[skin=dot]{}
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4)}{$S$}
-        \end{tenkz}
-        $\qquad S=R\cup\{v\}$
-    \end{tenkzequation}
+    Thus $w\in S_v\Longleftrightarrow w=v\lor w\in R_v$. On the square lattice the regions are those of the
+    source, the marked edge being~$e$; they do not restrict the abstract definition to this lattice:
+    \begin{tnmath}
+        \[ \tn[lattice]{ \blockededge } \]
+    \end{tnmath}
+    around the edge, and
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, orange, label=left \on (2,2)..(3,4), (2,3)..(4,4) \\ \sites{5}{5} \\ v : site, dot, red, label=downright \at (4,2) }
+            \;\subset\; \tn[lattice]{ S : region, orange, label=left \on (2,2)..(4,4) \\ \sites{5}{5} \\ v : site, dot, red, label=downright \at (4,2) }
+            \qquad S=R\cup\{v\} \]
+    \end{tnmath}
+    at the vertex.
 \end{definition}
 
 \begin{definition}[Doubly injective regions]%
@@ -219,7 +124,12 @@
         \uses{thm:peps_edgeBlockedThreeSiteInjective,thm:peps_edgeBlockedInsertionAlgebraIsomorphism}
         Fix $e\in E$. Blocking $A$ and $B$ into $(R_e,B_e,C_e)$ yields two
         three-site chains on $K_3$ with injective super-sites
-        (Lemma~\ref{thm:peps_edgeBlockedThreeSiteInjective}). The coarse state
+        (Lemma~\ref{thm:peps_edgeBlockedThreeSiteInjective}): with the blocked tensors on $R_e$, $B_e$ and~$C_e$,
+        \begin{tnmath}
+            \[ \tn[trace]{ A_{R_e} : up[heavy], left[heavy] & X & A_{B_e} : up[heavy], right[heavy] & A_{C_e} : up[heavy], left[heavy], right[heavy] }
+                = \tn[trace]{ B_{R_e} : up[heavy], left[heavy] & Y & B_{B_e} : up[heavy], right[heavy] & B_{C_e} : up[heavy], left[heavy], right[heavy] } \]
+        \end{tnmath}
+        for matched insertions $X\mapsto Y$ on the bond between $R_e$ and~$B_e$, once the states agree. The coarse state
         coefficients satisfy
         $\Coeff_{\mathrm{coarse}}(A)=c_A\Coeff_A$ and
         $\Coeff_{\mathrm{coarse}}(B)=c_B\Coeff_B$ with positive merge-collapse
@@ -253,10 +163,21 @@
               $3\le y\le m-7$ for vertical $e$ at $(x,y)$), every matrix $M$,
               and every physical configuration $\sigma$,
               $C_A(e,M;\sigma)=C_{\widetilde B}(e,M;\sigma)$
-              (Definition~\ref{def:peps_edgeInsertedCoeff}); and
+              (Definition~\ref{def:peps_edgeInsertedCoeff}),
+              \begin{tnmath}
+                  \[ \tn[peps, closed]{ A : peps, dot, label=none \for x=1..5, y=1..3 \\ M : dot, label=above \at (3.5,2) }
+                      = \tn[peps, closed]{ \widetilde B : peps, dot, label=none \for x=1..5, y=1..3 \\ M : dot, label=above \at (3.5,2) }\,; \]
+              \end{tnmath}
+              and
         \item for every vertex $v=(x,y)$ in the interior window
               $4\le x\le n-9$, $4\le y\le m-9$, there exists
               $\lambda_v\in\C^\times$ such that $A_v=\lambda_v\widetilde B_v$.
+              With the matrices $X_1,\ldots,X_4$ of the four edges at $v$ (or their transposed inverses,
+              Definition~\ref{def:applyGauge}),
+              \begin{tnmath}
+                  \[ \tn[lattice]{ A_v : peps } = \lambda_v\;
+                      \tn[lattice]{ & X_3 & \\ X_1 & B_v : peps, blue & X_2 \\ & X_4 & } \]
+              \end{tnmath}
     \end{enumerate}
     This open-lattice counterpart of \cite[Theorem~3]{Molnar2018NormalPEPS} is
     restricted to interior margins and uses site-dependent scalars $\lambda_v$

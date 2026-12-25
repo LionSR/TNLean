@@ -1,5 +1,22 @@
 \section{Finite Graph Tensor Networks}\label{sec:peps_foundations}
 
+\begin{tntensors}
+    \tndeclare{A,A_u,A_v,A_w,A_1,A_5}{mps, gray}
+    \tndeclare{X_e,X_e^\top,(X_e^{-1})^\top,M}{matrix, red}
+    \tndeclare{\Phi}{coisometry, gray, wide=3}
+    \tndeclare{\Psi}{isometry, gray, hollow, wide=3}
+    \tndeclare{c}{gate, yellow, wide=3, down=none}
+
+    \tndeclare{O,O_T}{gate, green}
+    \tndeclare{P_v}{gate, gray}
+    \tndeclare{C}{matrix, yellow}
+    \tndeclare{P}{matrix, green}
+    \tndeclare{M_e}{mps, gray, up[heavy], left[heavy], right[heavy]}
+    % five tensors on a cycle, each with its physical leg, and the chord between 2 and 5
+    \tndefine{\five}[1]{ {#1_{k}} : node, name=q_{k}, (162-72*k:.8)=\sigma_{k} \at (162-72*k:1.7) \for k=1..5 \\
+        \wire q_{k}, q_{mod(k,5)+1} \for k=1..5 }
+\end{tntensors}
+
 We establish the tensor-network setting on finite graphs: the local tensors,
 the state they generate, the gauge freedom on the bonds, and the vertex
 injectivity condition together with the local inverse it provides.
@@ -33,8 +50,10 @@ injectivity condition together with the local inverse it provides.
     A PEPS tensor $A$ on $G=(V,E)$ with physical dimension $d$ consists of a bond
     dimension $D_e$ for each $e\in E$ and a local tensor
     $A_v:\prod_{e\ni v}\{0,\ldots,D_e-1\}\times\{0,\ldots,d-1\}\to\C$ at each
-    $v\in V$, with one physical leg and one virtual leg per incident edge:
-    \input{figures/peps_tensor}
+    $v\in V$, with one physical leg and one virtual leg for each incident edge $e_1,\ldots,e_n$, $n=\deg(v)$:
+    \begin{tnmath}
+        \[ \tn{ A_v : node, (0,1)=\sigma(v), (195:1.2)=e_1, (235:1.2)=e_2, (345:1.2)=e_n \\ "$\cdots$" \at (1.3,.2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Virtual configuration]
@@ -93,7 +112,14 @@ injectivity condition together with the local inverse it provides.
     \emph{piecewise merge} $m_p(\eta,\xi)$ is defined by
     $m_p(\eta,\xi)(e)=\eta(e)$ if $p(e)$ and $\xi(e)$ otherwise. For a region
     $R\subseteq V$, the \emph{regionwise merge} $m_R(\eta,\xi)$ takes $p(e)$ to
-    hold iff $e$ is incident to $R$.
+    hold iff $e$ is incident to $R$. In the picture the red edges have the values of~$\eta$ and the blue ones those
+    of~$\xi$:
+    \begin{tnmath}
+        \[ m_R(\eta,\xi) = \tn{ R : region, red, inside \on (3,2)..(4,3) \\ : point \for x=1..6, y=1..4 \\
+            \wire (x,y), (x+1,y) : blue \for x=1..5, y=1..4 \where not (x>1 and x<5 and y>1 and y<4) \\
+            \wire (x,y), (x,y+1) : blue \for x=1..6, y=1..3 \where x<3 or x>4 \\
+            \wire (x,y), (x+1,y) : red, heavy \for x=2..4, y=2..3 \\ \wire (x,y), (x,y+1) : red, heavy \for x=3..4, y=1..3 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Readback laws for merged configurations]
@@ -156,7 +182,11 @@ injectivity condition together with the local inverse it provides.
     \uses{def:peps_tensor,def:peps_virtual_config}
     For a physical configuration $\sigma:V\to\{0,\ldots,d-1\}$, the PEPS state
     coefficient is
-    $\Coeff_A(\sigma)=\sum_{\eta}\prod_{v\in V}A_v(\eta|_v,\sigma_v)$.
+    $\Coeff_A(\sigma)=\sum_{\eta}\prod_{v\in V}A_v(\eta|_v,\sigma_v)$: every edge is contracted, and the physical leg
+    at $v$ has the value $\sigma_v$. On a square lattice,
+    \begin{tnmath}
+        \[ \Coeff_A(\sigma) = \tn[peps, closed]{ A : peps \for x=1..4, y=1..3 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Equality of PEPS states]
@@ -187,13 +217,19 @@ injectivity condition together with the local inverse it provides.
 \begin{proof}
     \leanok
     A virtual index on $e$ is a pair $(i,a_e)$ with $0\leq a_e<D_{i,e}$.
-    Fixing a root vertex $v_0$, set the local tensor at each vertex $v$ to
+    Fixing a root vertex $v_0$, the local tensor at each vertex $v$ vanishes unless all its virtual legs have the same
+    label $i$, and then it is that of~$A_i$:
     \begin{align}
         T_v(\eta,\sigma_v)
          & =\sum_i\Bigl(\prod_{e\ni v}\mathbf 1[\eta(e)_1=i]\Bigr)
-        c_i^{[v=v_0]}\,(A_i)_v(\eta_e,\sigma_v).
+        c_i^{[v=v_0]}\,(A_i)_v(\eta_e,\sigma_v),
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ T_v : node, blue, (0,1)=\sigma_v, (195:1.4)={{(i_1,a_1)}}, (245:1.4)={{(i_2,a_2)}}, (345:1.4)={{(i_n,a_n)}} }
+            = \delta_{i_1=\cdots=i_n}\, c_{i_1}^{[v=v_0]}\;
+            \tn{ (A_{i_1})_v : node, gray, (0,1)=\sigma_v, (195:1.4)=a_1, (245:1.4)=a_2, (345:1.4)=a_n } \]
+    \end{tnmath}
     Because the graph is connected, $\prod_v\mathbf 1[\forall e\ni v,\,\eta(e)_1=i]\neq 0$
     if and only if every edge label $\eta(e)_1$ equals the same constant $i$.
     Expanding the contraction therefore collapses to the sum over constant-label
@@ -232,8 +268,11 @@ injectivity condition together with the local inverse it provides.
         P & = \operatorname{diag}\bigl(y\mapsto\mathbf 1[y(t)=a]\bigr),
         \notag
     \end{align}
-    which is Hermitian and satisfies $C_iP=C_i$ and $C_jP=0$. For any separating operator,
-    $C_iC_j^*=C_iPC_j^*=C_i(C_jP)^*=0$.
+    which is Hermitian and satisfies $C_iP=C_i$ and $C_jP=0$. The left legs in the picture are configurations on~$R$ and
+    the bonds configurations on~$R^c$. For any separating operator,
+    \begin{tnmath}
+        \[ \tn{ C_i & C_j^\dagger } = \tn{ C_i & P & C_j^\dagger } = \tn{ C_i & (C_jP)^\dagger : matrix, yellow } = 0. \]
+    \end{tnmath}
     With the inner product conjugate-linear in its first argument,
     \begin{align}
         \operatorname{tr}(C_i C_j^*) & = \sum_\sigma \overline{u_j(\sigma)}u_i(\sigma)
@@ -467,7 +506,13 @@ injectivity condition together with the local inverse it provides.
     Absorb the two end fragments into the adjacent intervals. Each side has
     length between $m$ and $3m$, and each site belongs to exactly one rectangle.
     For $w<m$, each rectangle contains a register of exactly $w(m-1)$ sites
-    on rows of residues $t+1,\ldots,t+w$, away from the marker columns.
+    on rows of residues $t+1,\ldots,t+w$, away from the marker columns. For $m=4$ and $w=1$, with the columns of
+    residue~$t$ in red, the rows of residue~$t$ in blue, the registers in yellow and the sides of the rectangles dashed:
+    \begin{tnmath}
+        \[ \tn[gap=.35, dot=.3]{ \wire (x,0), (x,15) : red, heavy \for x=2..14..4 \\ \wire (0,y), (15,y) : blue \for y=2..14..4 \\
+            : region, yellow \on (x,y)..(x+2,y) \for x=3..11..4, y=3..11..4 \\ : point, gray \at (x,y) \for x=1..14, y=1..14 \\
+            : cut, gray \on (x,.5)..(x,14.5) \for x=5.5,9.5 \\ : cut, gray \on (.5,y)..(14.5,y) \for y=5.5,9.5 } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -688,7 +733,13 @@ injectivity condition together with the local inverse it provides.
     \leanok
     Route the index at position $a$ of path $P_j$ to its middle vertex.
     Its copy tensor is $C_{j,a}(z,\sigma)=\mathbf{1}[z=\sigma(P_j(a))]$.
-    The middle vertex evaluates $f_j$ on the delivered indices. Contracting
+    The middle vertex evaluates $f_j$ on the delivered indices, here for five sites:
+    \begin{tnmath}
+        \[ \tn[gap=1.1]{ f_j : block, yellow, wide=5, up*5 & & & & } = \tn[gap=1.1]{ f_j : block, yellow, up, left*2, right*2 \on (3,1)..(3,2) \\
+            \wire (1,3), (1,1), f_j.left_2 \\ \wire (2,3), (2,2), f_j.left_1 \\
+            \wire (4,3), (4,2), f_j.right_1 \\ \wire (5,3), (5,1), f_j.right_2 } \]
+    \end{tnmath}
+    Contracting
     the copy tensors fixes every routed index and gives
     \begin{align}
         \Coeff_A(\sigma)
@@ -901,7 +952,8 @@ injectivity condition together with the local inverse it provides.
 
 An invertible matrix $X_e\in\GL(D_e)$ on an edge acts on its two endpoint
 tensors by opposite oriented insertions; absorbing $X_e$ on every edge gives a
-gauge transformation preserving $\Coeff_A$.
+gauge transformation preserving $\Coeff_A$. In a picture the matrices on a bond are multiplied from left to right, so
+that a matrix that acts on the bond index of the tensor on its left is transposed.
 
 \begin{definition}[Edge gauge at a vertex]%
     \label{def:edgeGaugeAt}
@@ -909,11 +961,6 @@ gauge transformation preserving $\Coeff_A$.
     \leanok
     For an edge $e=(u,w)$ with $u<w$ and $X_e\in\GL(D_e)$, the endpoint gauge
     matrix at $v\in\{u,w\}$ is
-    % Formula: the two endpoint actions of the ordered edge e=(u,w) are X_e and
-    % (X_e^{-1})^top.  No standalone source figure states this convention.
-    % Ink-to-index/type verdict: the old scalar picture suppressed the physical and
-    % external virtual legs; the actual two-vertex object would have boundary
-    % (V,P)=(deg(u)+deg(w)-2,2).  The exact convention is therefore kept as algebra.
     \begin{align}
         X_{v,e}
          & =
@@ -923,6 +970,10 @@ gauge transformation preserving $\Coeff_A$.
         \end{cases}
         \notag
     \end{align}
+    It acts by $\sum_{j}(X_{v,e})_{ij}(A_v)_j$ on the index of $A_v$ at~$e$, the leg $i$ in
+    \begin{tnmath}
+        \[ \tn{ A_u : left*2 & X_e^\top : right=i }\,, \qquad \tn{ (X_e^{-1})^\top : left=i & A_w : right*2 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Gauge vertex action]%
@@ -932,11 +983,6 @@ gauge transformation preserving $\Coeff_A$.
     \uses{def:edgeGaugeAt}
     Writing $M_{ie}=X_{v,e}$ from Definition~\ref{def:edgeGaugeAt} for each
     incident edge $ie=(v,e)$, the gauged vertex tensor $(A^X)_v$ is
-    % Formula: the displayed component equation is the gauge action at v.
-    % Ink-to-index/type verdict: Papers/1804.04964/paper_normal.tex:1212--1314
-    % draws only particular vertices.  The general object has boundary
-    % (V,P)=(deg(v),1), whereas the old picture hard-coded degree four; retain the
-    % valence-independent equation rather than asserting a universal star picture.
     \begin{align}
         (A^X)_v(\eta,\sigma)
          & =
@@ -945,6 +991,12 @@ gauge transformation preserving $\Coeff_A$.
         M_{ie}(\eta(ie),\eta'(ie))\right)A_v(\eta',\sigma).
         \notag
     \end{align}
+    With $M_k=M_{(v,e_k)}$ on the incident edges $e_1,\ldots,e_n$,
+    \begin{tnmath}
+        \[ \tn{ (A^X)_v : node, gray, (0,1.2)=\sigma, (195:1.6)=e_1, (240:1.4)=e_2, (345:1.6)=e_n \\ "$\cdots$" \at (1.35,.2) }
+            = \tn{ A_v : node, (0,1.2)=\sigma, (190:2.8)=e_1, (235:2.8)=e_2, (350:2.8)=e_n \\ "$\cdots$" \at (1.4,-.1)
+                \\ M_1 \at A_v.(190:2.8) \\ M_2 \at A_v.(235:2.8) \\ M_n \at A_v.(350:2.8) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Apply gauge]%
@@ -1007,15 +1059,10 @@ gauge transformation preserving $\Coeff_A$.
     \uses{def:applyGauge,def:peps_stateCoeff}
     For every $\sigma$, $\Coeff_{A^X}(\sigma)=\Coeff_A(\sigma)$, since on each
     edge $e=(u,w)$ the endpoint insertions satisfy
-    % Formula: contraction of X_e with the transposed inverse on the other endpoint
-    % gives the Kronecker delta.  Ink-to-index/type verdict: i and k remain free, so
-    % this identity kernel has (V,P)=(2,0).  It has no separate source figure; the
-    % old two-star drawing introduced unrelated external legs.
-    \begin{align}
-        \sum_j X_e(j,i)((X_e^{-1})^\top)(j,k)
-         & =\delta_{ik}.
-        \notag
-    \end{align}
+    $\sum_j X_e(j,i)((X_e^{-1})^\top)(j,k)=\delta_{ik}$:
+    \begin{tnmath}
+        \[ \tn{ A_u : left*2 & X_e^\top & (X_e^{-1})^\top & A_w : right*2 } = \tn{ A_u : left*2 & A_w : right*2 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1041,7 +1088,8 @@ gauge transformation preserving $\Coeff_A$.
 
 When the local tensor map $\Phi_v:\eta_v\mapsto A_v(\eta_v,\cdot)\in\C^d$ is
 injective, a left inverse $\Psi_v$ converts virtual bond insertions at $v$ into
-physical operators on $\C^d$.
+physical operators on $\C^d$. In the pictures these maps are read upward; the lower legs of $\Phi_v$ are the
+edges incident to~$v$, three of them drawn, and the upper leg is the physical index.
 
 \begin{definition}[Vertex injectivity]%
     \label{def:IsVertexInjective}
@@ -1052,25 +1100,10 @@ physical operators on $\C^d$.
     $\eta\in\mathcal V_v=\prod_{e\ni v}\{0,\ldots,D_e-1\}$ is linearly
     independent in $\C^d$, i.e., its linear extension has $\ker A_v=\{0\}$ as in
     \cite[Section~3]{Molnar2018NormalPEPS}.
-    % Formula: A_v : tensor_{e incident to v} C^{D_e} -> C^d and ker(A_v)=0.
-    % Ink-to-index: the west wire bundles the virtual indices on every edge
-    % incident to v; the east wire is the physical vector A_v(eta,cdot).
-    % Contraction and boundary signature: no index is summed in this local map;
-    % its bundled signature is (V,P)=(1,1), for arbitrary deg(v).
-    % Source verdict: exact injectivity map of
-    % Papers/1804.04964/paper_normal.tex:961--981; no square-lattice valence is
-    % assumed.
-    \begin{center}
-        \tenkzkernel
-        % The domain and the codomain name the two open ends of the map, so
-        % each is the tip label of the port whose type it belongs to.
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[skin=box,
-                ports={180:virtual:$\bigotimes_{e\ni v}\C^{D_e}$,
-                        0:physical:$\C^d$}]{A_v}
-        \end{tenkz}
-        \qquad $\ker A_v=\{0\}$.
-    \end{center}
+    \begin{tnmath}
+        \[ \Phi_v:\bigotimes_{e\ni v}\C^{D_e}\to\C^d, \qquad
+            \tn[gap=.4]{ \Phi_v & & \\ c & & } = 0 \quad\Longrightarrow\quad c=0. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Local tensor map]%
@@ -1079,7 +1112,10 @@ physical operators on $\C^d$.
     \leanok
     \uses{def:peps_tensor,def:peps_incident_edge}
     At $v\in V$, the local tensor map $\Phi_v:\C^{\mathcal V_v}\to\C^d$ is
-    $\Phi_v(c)(\tau)=\sum_{\eta\in\mathcal V_v}c(\eta)A_v(\eta,\tau)$.
+    $\Phi_v(c)(\tau)=\sum_{\eta\in\mathcal V_v}c(\eta)A_v(\eta,\tau)$:
+    \begin{tnmath}
+        \[ \Phi_v(c)(\tau) = \tn[gap=.4]{ \Phi_v : up=\tau & & \\ c & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Trivial kernel in explicit coordinates]%
@@ -1101,7 +1137,10 @@ physical operators on $\C^d$.
     \leanok
     \uses{def:peps_localTensorMap}
     When $\Phi_v$ is injective, choose a linear map
-    $\Psi_v:\C^d\to\C^{\mathcal V_v}$ with $\Psi_v\circ\Phi_v=\Id$.
+    $\Psi_v:\C^d\to\C^{\mathcal V_v}$ with $\Psi_v\circ\Phi_v=\Id$:
+    \begin{tnmath}
+        \[ \tn[gap=.4]{ \Psi_v & & \\ \Phi_v & & } = \tn[gap=.4]{ | & | & | } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Physical realization of a local virtual operator]%
@@ -1110,7 +1149,10 @@ physical operators on $\C^d$.
     \leanok
     \uses{def:peps_localTensorMap,def:peps_localLeftInverse}
     For $T\in\End(\C^{\mathcal V_v})$, define the physical realization
-    $O_T=\Phi_v\circ T\circ\Psi_v\in\End(\C^d)$.
+    $O_T=\Phi_v\circ T\circ\Psi_v\in\End(\C^d)$:
+    \begin{tnmath}
+        \[ \tn{ O_T } = \tn[gap=.4]{ \Phi_v & & \\ T : gate, red, wide=3 & & \\ \Psi_v & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Local virtual operations on the image]%
@@ -1123,7 +1165,10 @@ physical operators on $\C^d$.
 \begin{proof}\leanok
     By Definitions~\ref{def:peps_localLeftInverse}
     and~\ref{def:peps_physRealizeLocalOp},
-    $O_T\Phi_v=\Phi_vT\Psi_v\Phi_v=\Phi_vT$.
+    \begin{tnmath}
+        \[ \tn[gap=.4]{ & O_T & \\ \Phi_v & & } = \tn[gap=.4]{ \Phi_v & & \\ T : gate, red, wide=3 & & \\ \Psi_v & & \\ \Phi_v & & }
+            = \tn[gap=.4]{ \Phi_v & & \\ T : gate, red, wide=3 & & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Local projector]%
@@ -1131,7 +1176,10 @@ physical operators on $\C^d$.
     \lean{TNLean.PEPS.localProjectorAt}
     \leanok
     \uses{def:peps_physRealizeLocalOp}
-    The local projector is $P_v=O_{\Id}=\Phi_v\circ\Psi_v$.
+    The local projector is $P_v=O_{\Id}=\Phi_v\circ\Psi_v$:
+    \begin{tnmath}
+        \[ \tn{ P_v } = \tn[gap=.4]{ \Phi_v & & \\ \Psi_v & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Virtual pullback of a local physical operator]%
@@ -1141,7 +1189,10 @@ physical operators on $\C^d$.
     \uses{def:peps_localTensorMap,def:peps_localLeftInverse}
     In the physical-to-virtual step of \cite[Section~3]{Molnar2018NormalPEPS},
     for $O\in\End(\C^d)$ at $v$, define its virtual pullback
-    $T_O=\Psi_v\circ O\circ\Phi_v\in\End(\C^{\mathcal V_v})$.
+    $T_O=\Psi_v\circ O\circ\Phi_v\in\End(\C^{\mathcal V_v})$:
+    \begin{tnmath}
+        \[ \tn[gap=.4]{ T_O : gate, red, wide=3 & & } = \tn[gap=.4]{ \Psi_v & & \\ & O & \\ \Phi_v & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Virtual pullback realizes the projected physical action]%
@@ -1155,7 +1206,10 @@ physical operators on $\C^d$.
 \begin{proof}\leanok
     By Definitions~\ref{def:peps_localProjector}
     and~\ref{def:peps_localVirtualOpOfPhysicalOp},
-    $\Phi_vT_O=\Phi_v\Psi_vO\Phi_v=P_vO\Phi_v$.
+    \begin{tnmath}
+        \[ \tn[gap=.4]{ \Phi_v & & \\ T_O : gate, red, wide=3 & & } = \tn[gap=.4]{ \Phi_v & & \\ \Psi_v & & \\ & O & \\ \Phi_v & & }
+            = \tn[gap=.4]{ & P_v & \\ & O & \\ \Phi_v & & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Recovery of a virtual operation from a physical realization]%
@@ -1180,7 +1234,11 @@ physical operators on $\C^d$.
     Under the split $\eta\leftrightarrow(i,\eta_{\widehat e})$ at an incident
     edge $e\ni v$ from Definition~\ref{def:peps_localVirtualConfigSplitAt}, a
     matrix $M\in\MN{D_e}$ defines $T_{v,e}(M)\in\End(\C^{\mathcal V_v})$ by
-    $(T_{v,e}(M)c)(i,\eta_{\widehat e})=\sum_j M_{ij}c(j,\eta_{\widehat e})$.
+    $(T_{v,e}(M)c)(i,\eta_{\widehat e})=\sum_j M_{ji}c(j,\eta_{\widehat e})$: the row index of $M$ is
+    contracted with $c$ on the edge $e$, and the other edges are left alone,
+    \begin{tnmath}
+        \[ \tn[gap=.4]{ T_{v,e}(M) : gate, red, wide=3 & & \\ c & & } = \tn[gap=.4]{ M : gate & | & | \\ c & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[One-edge matrix action on a basis configuration]%
@@ -1189,7 +1247,7 @@ physical operators on $\C^d$.
     \leanok
     \uses{def:peps_localIncidentMatrixOp,def:peps_localVirtualConfigSplitAt}
     For the basis vector $e_{(j,\lambda)}\in\C^{\mathcal V_v}$,
-    $T_{v,e}(M)e_{(j,\lambda)}=\sum_i M_{ij}e_{(i,\lambda)}$.
+    $T_{v,e}(M)e_{(j,\lambda)}=\sum_i M_{ji}e_{(i,\lambda)}$.
 \end{lemma}
 \begin{proof}\leanok
     Evaluate Definition~\ref{def:peps_localIncidentMatrixOp} on $(i,\eta_{\widehat e})$
@@ -1202,7 +1260,7 @@ physical operators on $\C^d$.
     \leanok
     \uses{thm:peps_localIncidentMatrixOp_single,def:peps_localTensorMap}
     For every $(j,\lambda)$ and physical index $\tau$,
-    $\Phi_v(T_{v,e}(M)e_{(j,\lambda)})(\tau)=\sum_i M_{ij}A_v((i,\lambda),\tau)$.
+    $\Phi_v(T_{v,e}(M)e_{(j,\lambda)})(\tau)=\sum_i M_{ji}A_v((i,\lambda),\tau)$.
 \end{lemma}
 \begin{proof}\leanok
     Apply $\Phi_v$ to Lemma~\ref{thm:peps_localIncidentMatrixOp_single} by
@@ -1243,7 +1301,12 @@ Section~\ref{sec:peps_edge_middle}.
     \lean{TNLean.PEPS.edgeMiddleVertices}
     \leanok
     \uses{def:peps_edge}
-    For an edge $e=(u,v)$, the middle region is $M_e=V\setminus\{u,v\}$.
+    For an edge $e=(u,v)$, the middle region is $M_e=V\setminus\{u,v\}$. For the edge between $1$ and~$5$ of
+    \begin{tnmath}
+        \[ \tn[let={b(k)=(162-72*k:1.7)}, node[gray]]{ M_e : region, blue, below \face b(2), b(3), b(4) \\ \five{A} \\ \wire q_2, q_5
+            \\ e : text \at (126:1.75) } \]
+    \end{tnmath}
+    it consists of $2$, $3$ and~$4$.
 \end{definition}
 
 \begin{lemma}[Product splitting at an edge]%
@@ -1284,7 +1347,10 @@ Section~\ref{sec:peps_edge_middle}.
     For an edge $e=(u,v)$, an edge-boundary configuration is a triple
     $\beta=(a,\lambda,\rho)$ consisting of $a\in\{0,\ldots,D_e-1\}$ on $e$ and
     residual configurations $\lambda$ on $\{f\ni u:f\ne e\}$ and $\rho$ on
-    $\{f\ni v:f\ne e\}$.
+    $\{f\ni v:f\ne e\}$, that is, of the indices at
+    \begin{tnmath}
+        \[ \tn{ A_u : left[heavy]=\lambda, right=a }\,, \qquad \tn{ A_v : left=a, right[heavy]=\rho }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Boundary data read from a virtual configuration]%
@@ -1380,7 +1446,10 @@ Section~\ref{sec:peps_edge_middle}.
     \uses{def:peps_tensor,def:peps_localVirtualConfigSplitAt}
     For an edge $e=(u,v)$, inserted-edge boundary data are quadruples
     $\beta=(a,b,\lambda,\rho)$ with $a,b\in\{0,\ldots,D_e-1\}$ on $e$ and
-    residual configurations $\lambda$ at $u$ and $\rho$ at $v$.
+    residual configurations $\lambda$ at $u$ and $\rho$ at $v$:
+    \begin{tnmath}
+        \[ \tn{ A_u : left[heavy]=\lambda, right=a }\,, \qquad \tn{ A_v : left=b, right[heavy]=\rho }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Diagonal inserted-edge boundary data]%

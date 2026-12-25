@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{K}{peps, gray}
+    \tndeclare{T_0}{peps, gray}
+    \tndeclare{T_1}{peps, blue}
+    \tndeclare{B}{block, yellow, wide=2, tall=2}
+\end{tntensors}
+
 \begin{definition}[Periodic checkerboard tiling]%
     \label{def:peps_kitaev_periodic_tiling}
     \lean{TNLean.PEPS.kitaevCornerEquiv,
@@ -17,7 +24,10 @@
     The site correspondence is $E(v,i)=2v+c_i$.
     Place $T_1$ at corners $0,2$ and $T_0$ at corners $1,3$.
     Contract every periodic bond with the identity and denote the resulting
-    untwisted PEPS coefficient by $\Psi_T(\sigma)$.
+    untwisted PEPS coefficient by $\Psi_T(\sigma)$; for $w=h=2$, with the four squares shaded,
+    \begin{tnmath}
+        \[ \Psi_T(\sigma) = \tn[lattice, periodic=xy]{ : region, orange, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..2, y=1..2 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 }\,. \]
+    \end{tnmath}
     This is the periodic version of the elementary tensor in
     \cite[Section~7, ``Kitaev's code state'']{Schuch2010PEPS}.
 \end{definition}
@@ -50,47 +60,11 @@
     orientations alternate in both cases.
 \end{proof}
 
-\begin{center}
-    % Source: SCP10 Section 7.1, actual neighboring 2x2 checkerboard blocks.
-    % All eight physical indices are fixed. Every tensor has virtual ports
-    % top/right/bottom/left = 90/0/270/180. Ten internal bonds and twelve
-    % open virtual ports give boundary signature (V,P)=(12,0).
-    % The long horizontal bonds are the two labels crossing between blocks.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire,wire},cols=5,bonds=none]
-        \tn[at=(1,1),skin=box,name=A,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_0}
-        \tn[at=(1,2),skin=box,name=B,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_1}
-        \tn[at=(2,1),skin=box,name=C,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_1}
-        \tn[at=(2,2),skin=box,name=D,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_0}
-        \tn[at=(1,4),skin=box,name=E,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_0}
-        \tn[at=(1,5),skin=box,name=F,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_1}
-        \tn[at=(2,4),skin=box,name=G,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_1}
-        \tn[at=(2,5),skin=box,name=H,ports={0:virtual,90:virtual,180:virtual,270:virtual}]{T_0}
-        \tnwire{A.0}{B.180}
-        \tnwire{C.0}{D.180}
-        \tnwire{A.270}{C.90}
-        \tnwire{B.270}{D.90}
-        \tnwire{E.0}{F.180}
-        \tnwire{G.0}{H.180}
-        \tnwire{E.270}{G.90}
-        \tnwire{F.270}{H.90}
-        \tnwire{B.0}{E.180}
-        \tnwire{D.0}{G.180}
-        \tnwire{open n}{A.90}
-        \tnwire{open n}{B.90}
-        \tnwire{open n}{E.90}
-        \tnwire{open n}{F.90}
-        \tnwire{C.270}{open s}
-        \tnwire{D.270}{open s}
-        \tnwire{G.270}{open s}
-        \tnwire{H.270}{open s}
-        \tnwire{open w}{A.180}
-        \tnwire{open w}{C.180}
-        \tnwire{F.0}{open e}
-        \tnwire{H.0}{open e}
-    \end{tenkz}
-\end{center}
-The eight physical indices are fixed. The two long bonds connect neighboring blocks. Their labels are read
+Two neighboring blocks at fixed physical indices:
+\begin{tnmath}
+    \[ \tn[lattice, up=none]{ : region, orange, label=none \on (1,1)..(2,2) \\ : region, orange, label=none \on (3,1)..(4,2) \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 } \]
+\end{tnmath}
+The two bonds between the shaded squares connect neighboring blocks. Their labels are read
 from top to bottom on the eastern boundary of the left block and from
 bottom to top on the western boundary of the right block. The vertical
 pairs obey the corresponding reversed-order convention.
@@ -134,6 +108,10 @@ pairs obey the corresponding reversed-order convention.
         \prod_v K(b_v,a_v,b_{v-e_y},a_{v-e_x};\sigma_v).
         \label{eq:peps_kitaev_global_blocking}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ : region, orange, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..2, y=1..2 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 \\ T_0 & T_1 & T_0 & T_1 \\ T_1 & T_0 & T_1 & T_0 }
+            = \tn[lattice, periodic=xy, coarse=2]{ K & K \\ K & K } \]
+    \end{tnmath}
     Thus the full fine-lattice state is the coarse color-difference PEPS
     under physical regrouping. The tensor $K$ is the dual toric-code tensor
     with physical order $(\sigma_3,\sigma_0,\sigma_1,\sigma_2)$.

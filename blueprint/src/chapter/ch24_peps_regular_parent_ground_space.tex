@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{L_h,L_{g^{-1}}}{matrix, red}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{lemma}[Topology of native plaquettes]%
     \label{thm:peps_torus_plaquette_realization}
     \lean{TNLean.PEPS.torusVertexPoint_add,
@@ -12,7 +18,11 @@
     $R_v=v+\{(0,0),(1,0),(1,1),(0,1)\}$.
     The graph induced on $R_v$ is connected, and the union of its
     closed unit cells in $\mathbb R^2/(m\mathbb Z\times n\mathbb Z)$
-    is simply connected, including when $R_v$ crosses a periodic seam.
+    is simply connected, including when $R_v$ crosses a periodic seam:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ R_v : region, orange, inside \on (2,2)..(3,3) \\ \sites{5}{4} } \qquad
+            \tn[lattice, periodic=xy]{ : region, orange \on (1,2)..(1,3), (5,2)..(5,3) \\ \sites{5}{4} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The four-step plaquette walk has support $R_v$, so its induced graph
@@ -66,43 +76,13 @@
     The horizontal native seam label is $h$ and the upward native
     seam label is $g^{-1}$. Reversing the seam edges to the ordered-edge
     convention gives $h^{-1}$ and $g$, respectively. The closure is
-    % Formula: |A;(g,h)> = sum_{ell,r,b,t} B_{g,h}(ell,r,b,t)
-    % times the open 3x3 patch; gh=hg. Every sum runs independently over G^3.
-    % Source: SCP10 paper_v3.tex:1515--1525 (close-AAAA-ug-uh), 1623--1655;
-    % TorusFlatConnectionGauge.lean, native right/up closure transport lemmas.
-    % Ink-to-index: column x increases rightward, row y increases up the plane;
-    % the displayed top row is y=2, bottom row y=0. The left/right/top/bottom
-    % exposed virtual legs are ell_y/r_y/t_x/b_x. The nine transverse legs
-    % are the physical indices. Unmarked internal bonds contract by identity.
-    % Patch boundary signature: (V,P)=(12,9). The four explicit G^3 sums
-    % contract all twelve virtual indices against B, giving the full state
-    % with (V,P)=(0,9). No normalization or unshown seam contraction is used.
-    \begin{tenkzequation}
-        \tenkzkernel
-        $\displaystyle\lvert A;(g,h)\rangle=
-            \sum_{\ell,r,b,t\in G^3}B_{g,h}(\ell,r,b,t)$
-        % Tenkz lattice dimensions are literal DSL tokens, not printed products.
-        \begin{tenkz}[lattice={3x3}, frame=plane, physical=up] % chktex 29
-            \tn[at=(1,1), name=parentSeam,
-                ports={180:virtual:$\ell_2$,0:virtual,90:virtual:$t_0$,270:virtual}, label pos=sw]{}
-            \tn[at=(1,2), name=seam12,
-                ports={180:virtual,0:virtual,90:virtual:$t_1$,270:virtual}, label pos=sw]{}
-            \tn[at=(1,3), name=seam13,
-                ports={180:virtual,0:virtual:$r_2$,90:virtual:$t_2$,270:virtual}, label pos=sw]{}
-            \tn[at=(2,1), name=seam21,
-                ports={180:virtual:$\ell_1$,0:virtual,90:virtual,270:virtual}, label pos=sw]{}
-            \tn[at=(2,2), name=seam22,
-                ports={180:virtual,0:virtual,90:virtual,270:virtual}, label pos=sw]{}
-            \tn[at=(2,3), name=seam23,
-                ports={180:virtual,0:virtual:$r_1$,90:virtual,270:virtual}, label pos=sw]{}
-            \tn[at=(3,1), name=seam31,
-                ports={180:virtual:$\ell_0$,0:virtual,90:virtual,270:virtual:$b_0$}, label pos=sw]{}
-            \tn[at=(3,2), name=seam32,
-                ports={180:virtual,0:virtual,90:virtual,270:virtual:$b_1$}, label pos=sw]{}
-            \tn[at=(3,3), name=seam33,
-                ports={180:virtual,0:virtual:$r_0$,90:virtual,270:virtual:$b_2$}, label pos=sw]{}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \begin{align*}
+            \lvert A;(g,h)\rangle &= \tn[lattice, periodic=xy, gap=1.5]{ A : peps \for x=1..3, y=1..3 \\ L_h : pad=0 \at (3.65,y) \for y=1..3 \\ L_{g^{-1}} : pad=0 \at (x,3.65) \for x=1..3 } \\
+            &= \sum_{\ell,r,b,t\in G^3} B_{g,h}(\ell,r,b,t)\;
+            \tn[lattice, left={\ell_2,\ell_1,\ell_0}, right={r_2,r_1,r_0}, back={t_0,t_1,t_2}, front={b_0,b_1,b_2}]{ A : peps \for x=1..3, y=1..3 }
+        \end{align*}
+    \end{tnmath}
     Closures in the same simultaneous conjugacy class coincide,
     and one closure per commuting class forms a linearly independent
     family. These statements give both the equality and its dimension.
@@ -119,7 +99,10 @@
     plaquette $q\in X$ the exterior bond cut
     $C_q=E\setminus E_q^{\mathrm{int}}$, consisting of all labelled bonds
     outside the four internal labelled bonds $E_q^{\mathrm{int}}$ of
-    $S_q^{\mathrm{lab}}$.
+    $S_q^{\mathrm{lab}}$. In the picture $E_q^{\mathrm{int}}$ is red and $C_q$ consists of the other bonds:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ S_q^{\mathrm{lab}} : region, orange, label=none \on (2,2)..(3,3) \\ \sites{5}{4} \\ \wire (2,2), (3,2), (3,3), (2,3), (2,2) : red, heavy } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exposed cut-space lift of labelled plaquette ground vectors]%
@@ -188,7 +171,10 @@
         \item Every labelled bond $e=(v,b)\in E$ satisfies $e\notin C_v$. If
               $p:E\to G$ with horizontal and vertical components $(a,b)$
               satisfies $p_e=r_{h(e)}r_{t(e)}^{-1}$ for every $e\notin C_q$,
-              then $b_{x+1,y}a_{x,y+1}=a_{x,y}b_{x,y}$ at $q=(x,y)$.
+              then $b_{x+1,y}a_{x,y+1}=a_{x,y}b_{x,y}$ at $q=(x,y)$:
+              \begin{tnmath}
+                  \[ \diagram{ (x,y+1) & (x+1,y+1) \\ (x,y) & (x+1,y) \\ a_{x,y+1} \wire (1,2), (2,2) \\ b_{x+1,y} : label=right \wire (2,2), (2,1) \\ b_{x,y} : label=left \wire (1,2), (1,1) \\ a_{x,y} : label=below \wire (1,1), (2,1) } \]
+              \end{tnmath}
         \item If $U$ is semi-regular and $\chi\in\mathcal S_{A^0,C_q}$ for
               every $q\in X$, then $c_p(\chi)=0$ for every non-flat bond
               assignment $p:E\to G$.

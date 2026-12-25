@@ -2,6 +2,12 @@
 % Region-transport covariance and torus translation covariance
 %======================================================================
 
+\begin{tntensors}
+    \tndeclare{A,A_v,A_R,A_S}{mps, gray}
+    \tndeclare{B,\widetilde B,\widetilde B_v,\widetilde B_R,\widetilde B_S}{mps, blue}
+    \tndeclare{M,X}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Relabelling of the complement-side blocked weight]%
     \label{thm:peps_regionComplementWeight_transport}
     \lean{TNLean.PEPS.regionComplementWeight_transport}
@@ -114,7 +120,16 @@
         T_{a,b}\cdot\sigma,T_{a,b}\cdot\tau\bigr),
         \label{eq:peps_translate_coeff}
     \end{align}
-    where $\widehat{g}(M')=(T_{a,b}^{-1})^*g(T_{a,b}^*M')$.
+    where $\widehat{g}(M')=(T_{a,b}^{-1})^*g(T_{a,b}^*M')$. With the matrices on the edge $f$ between $R$ and its
+    complement, the hypothesis and the conclusion are
+    \begin{tnmath}
+        \begin{align*}
+            \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,1)..(3,2) \\ A : site, dot, label=none, gray \for x=1..6, y=1..4 \\ M : dot, label=upright \at (3.5,2) }
+            &= \tn[lattice, periodic=xy]{ R : region, orange, inside \on (2,1)..(3,2) \\ B : site, dot, label=none, blue \for x=1..6, y=1..4 \\ g(M) : matrix, dot, label=upright, red \at (3.5,2) } \\
+            \tn[lattice, periodic=xy]{ R : region, orange, inside \on (4,2)..(5,3) \\ A : site, dot, label=none, gray \for x=1..6, y=1..4 \\ M' : dot, label=upright \at (5.5,3) }
+            &= \tn[lattice, periodic=xy]{ R : region, orange, inside \on (4,2)..(5,3) \\ B : site, dot, label=none, blue \for x=1..6, y=1..4 \\ \widehat g(M') : matrix, dot, label=upright, red \at (5.5,3) }
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Combining $A^{T_{a,b}}=A$ and $B^{T_{a,b}}=B$ with
@@ -250,6 +265,10 @@
         (b,X;\eta_v,\eta_{v^c},\sigma_v,\sigma_{v^c}).
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ A_v : block, gray, tall=3, up=\sigma_v & X & A_{v^c} : block, gray, tall=3, up[heavy]=\sigma_{v^c} \\ & - & \\ & - & }
+            = \tn{ \widetilde B_v : block, blue, tall=3, up=\sigma_v & X & \widetilde B_{v^c} : block, blue, tall=3, up[heavy]=\sigma_{v^c} \\ & - & \\ & - & } \]
+    \end{tnmath}
     Then there exists $\lambda_v\in\C^\times$ such that
     $A_v=\lambda_v\widetilde B_v$.
 \end{lemma}
@@ -264,41 +283,9 @@
     $R\subset S=R\cup\{v\}$. If the region comparisons give
     $A_R=\lambda_R\widetilde B_R$ and
     $A_S=\lambda_S\widetilde B_S$, the source-paper comparison is
-    % Formula: A_R A_v=A_S\propto\widetilde B_S=\widetilde B_R\widetilde B_v.
-    % Source verdict: Molnar et al., arXiv:1804.04964, page 16, lines
-    %   1544--1570 of paper_normal.tex.  The source labels the tensors at v
-    %   simply by A and \widetilde B.
-    % Ink-to-index map: the horizontal bond in each two-tensor panel is the
-    %   contracted boundary index between R and v.  The upper stubs are free
-    %   physical indices, and the outer horizontal stubs are free virtual
-    %   boundary indices.
-    % Type verdict: the single upper leg of A_S or \widetilde B_S denotes the
-    %   fused physical space H_R\otimes H_v; the source draws that composite
-    %   leg once, while the factored panels expose its H_R and H_v factors.
-    % Contraction audit: the two-tensor panels have one internal virtual
-    %   contraction; the one-tensor panels have none.
-    % Two-tensor boundary signature:
-    %   boundary|virtual-west=1|virtual-east=1|physical-up=2|physical-down=0.
-    % One-tensor boundary signature:
-    %   boundary|virtual-west=1|virtual-east=1|physical-up=1|physical-down=0.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open, physical=up]
-            \tn[label pos=s]{A_R} & \tn[label pos=s]{A}
-        \end{tenkz}
-        \quad$=$\quad
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open, physical=up]
-            \tn[label pos=s]{A_S}
-        \end{tenkz}
-        \quad$\propto$\quad
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open, physical=up]
-            \tn[label pos=s]{\widetilde B_S}
-        \end{tenkz}
-        \quad$=$\quad
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open, physical=up]
-            \tn[label pos=s]{\widetilde B_R} & \tn[label pos=s]{\widetilde B}
-        \end{tenkz}.
-    \end{center}
+    \begin{tnmath}
+        \[ \tn{ A_R & A_v } = \tn{ A_S } = \lambda_S\; \tn{ \widetilde B_S } = \lambda_S\; \tn{ \widetilde B_R & \widetilde B_v }\,. \]
+    \end{tnmath}
     Applying the left inverse given by injectivity of the block
     $A_R=\lambda_R\widetilde B_R$ gives
     $A_v=(\lambda_S/\lambda_R)\widetilde B_v$.
@@ -324,7 +311,12 @@
     On a connected graph with identified virtual bond spaces $D_A=D_B$, if $A,B$
     are injective PEPS tensors with $\Coeff_A=\Coeff_B$, then $A$ and $B$ are
     gauge equivalent via invertible edge matrices $(X_e)_{e\in E}$:
-    $B=A^X$.
+    $B=A^X$, that is, at every vertex $v$ with incident edges $e_1,\ldots,e_n$
+    \begin{tnmath}
+        \[ \tn{ B_v : node, blue, (0,1.2)=\sigma, (190:1.4)=e_1, (235:1.4)=e_2, (350:1.4)=e_n \\ "$\cdots$" \at (1.35,.2) }
+            = \tn{ A_v : node, (0,1.2)=\sigma, (190:3.2)=e_1, (235:3.2)=e_2, (350:3.2)=e_n \\ "$\cdots$" \at (1.4,-.2)
+                \\ X_{v,e_1} \at A_v.(190:3.2) \\ X_{v,e_2} \at A_v.(235:3.2) \\ X_{v,e_n} \at A_v.(350:3.2) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Combine Lemma~\ref{thm:gaugeConsistency} and

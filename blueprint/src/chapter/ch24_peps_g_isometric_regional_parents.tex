@@ -1,6 +1,14 @@
 \subsection{Coordinate projectors, regional extensions, and product-site transport}
 \label{sec:peps_isometric_regional_parents}
 
+\begin{tntensors}
+    \tndeclare{E_X,E_C}{matrix, hollow}
+    \tndeclare{K,K'}{matrix, green}
+    \tndeclare{H,H_R}{matrix, orange}
+    \tndeclare{I_C,I'_C}{matrix, gray}
+    \tndeclare{F_R,F_{V\setminus R}}{matrix, blue}
+    \tndeclare{\xi}{matrix, yellow}
+\end{tntensors}
 This subsection collects the finite-dimensional linear-algebra and tensor-product
 lemmas used to lift local orthogonal projectors and transport commutation relations
 through rectangular product site maps onto a finite site set $V$ with local
@@ -93,7 +101,11 @@ $\C^{G^{\operatorname{Inc}(v)}}$.
     $\mathcal H_R=\C^{X_R}$, and write $(\alpha,\tau)\in X_R\times X_{V\setminus R}$.
     For $K\in\End(\mathcal H_R)$, define $\widehat K_R=K\otimes I_{V\setminus R}$ by
     $\widehat K_R((\alpha,\tau),(\beta,\rho))=K(\alpha,\beta)\delta_{\tau,\rho}$,
-    and for $R\subseteq U$, its extension inside $U$ by $K\otimes I_{U\setminus R}$.
+    and for $R\subseteq U$, its extension inside $U$ by $K\otimes I_{U\setminus R}$. With the region on the upper
+    line and its complement on the lower one,
+    \begin{tnmath}
+        \[ \widehat K_R((\alpha,\tau),(\beta,\rho)) = \tn{ K : left=\alpha, right=\beta \\ I : matrix, gray, left=\tau, right=\rho }\,. \]
+    \end{tnmath}
 \end{definition}
 
 In the following statement and proof, $X$ denotes the region $R$ of
@@ -134,7 +146,9 @@ notation below.
     \end{align}
     The extension on the right of~(\ref{eq:peps_lift_basis_relabelling})
     uses the relabelled bases; equivalently,
-    $E_V(\widehat K_X\xi)=\widehat{E_XKE_X^*}_XE_V\xi$.
+    \[
+        E_V(\widehat K_X\xi)=\widehat{E_XKE_X^*}_XE_V\xi.
+    \]
     No Hermiticity or normalization is required; the identities include
     empty regions, empty alphabets, and empty site sets.
 
@@ -142,61 +156,11 @@ notation below.
     in the relabelled complementary basis. In product coordinates
     $E_V=E_X\otimes E_C$, and (\ref{eq:peps_lift_basis_relabelling}) is the
     following equality.
-    % Formula: (E_X tensor E_C)(K tensor I_C)(E_X^* tensor E_C^*)
-    % = (E_X K E_X^*) tensor I'_C = K' tensor I'_C.
-    % Ink-to-index map: upper row is H_X, lower row is H_C.
-    % E_X and E_C relabel the regional and complementary bases; starred
-    % boxes are their inverses. The middle lower box is exactly I_C.
-    % Contracted legs: two original-basis indices on each left-panel row.
-    % Open legs: i,j in the relabelled region and alpha,beta in its complement.
-    % Boundary signature in each panel: phys:w, phys:e, phys:w, phys:e.
-    % Both panels express the same operator in the same relabelled bases;
-    % this is a passive coordinate identity, not time evolution or commutation.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire}, cols=5, bonds=none]
-            \tn[at=(1,1), name=regionbasis, skin=box,
-                ports={180:physical, 0:physical}]{E_X}
-            \tn[at=(1,3), name=regionmatrix, skin=box,
-                ports={180:physical, 0:physical}]{K}
-            \tn[at=(1,5), name=regioninverse, skin=box,
-                ports={180:physical, 0:physical}]{E_X^*}
-            \tn[at=(2,1), name=complementbasis, skin=box,
-                ports={180:physical, 0:physical}]{E_C}
-            \tn[at=(2,3), name=complementidentity, skin=box,
-                ports={180:physical, 0:physical}]{I_C}
-            \tn[at=(2,5), name=complementinverse, skin=box,
-                ports={180:physical, 0:physical}]{E_C^*}
-            \tnwire[name=regionout]{open w}{regionbasis.180}
-            \tnwire{regionbasis.0}{regionmatrix.180}
-            \tnwire{regionmatrix.0}{regioninverse.180}
-            \tnwire[name=regionin]{regioninverse.0}{open e}
-            \tnwire[name=complementout]{open w}{complementbasis.180}
-            \tnwire{complementbasis.0}{complementidentity.180}
-            \tnwire{complementidentity.0}{complementinverse.180}
-            \tnwire[name=complementin]{complementinverse.0}{open e}
-            \tnmark[form=label, label pos=n]{on regionout 0.5}{$i$}
-            \tnmark[form=label, label pos=n]{on regionin 0.5}{$j$}
-            \tnmark[form=label, label pos=s]{on complementout 0.5}{$\alpha$}
-            \tnmark[form=label, label pos=s]{on complementin 0.5}{$\beta$}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=relabelledmatrix, skin=box,
-                ports={180:physical, 0:physical}]{K'}
-            \tn[at=(2,1), name=relabelledidentity, skin=box,
-                ports={180:physical, 0:physical}]{I'_C}
-            \tnwire[name=relabelledregionout]{open w}{relabelledmatrix.180}
-            \tnwire[name=relabelledregionin]{relabelledmatrix.0}{open e}
-            \tnwire[name=relabelledcomplementout]{open w}{relabelledidentity.180}
-            \tnwire[name=relabelledcomplementin]{relabelledidentity.0}{open e}
-            \tnmark[form=label, label pos=n]{on relabelledregionout 0.5}{$i$}
-            \tnmark[form=label, label pos=n]{on relabelledregionin 0.5}{$j$}
-            \tnmark[form=label, label pos=s]{on relabelledcomplementout 0.5}{$\alpha$}
-            \tnmark[form=label, label pos=s]{on relabelledcomplementin 0.5}{$\beta$}
-        \end{tenkz}
-    \end{tenkzequation}
-    The upper and lower lines carry the region and its complement; both panels
+    \begin{tnmath}
+        \[ \tn{ E_X : left=i & K & E_X^* : right=j \\ E_C : left=\alpha & I_C & E_C^* : right=\beta }
+            = \tn{ K' : left=i, right=j \\ I'_C : left=\alpha, right=\beta } \]
+    \end{tnmath}
+    The upper and lower lines carry the region and its complement; both sides
     represent the same operator after a change of coordinate labels.
 \end{lemma}
 \begin{proof}
@@ -206,7 +170,11 @@ notation below.
     $(E_X\otimes E_C)(K\otimes I_C)(E_X^*\otimes E_C^*)=(E_XKE_X^*)\otimes I'_C$,
     giving (\ref{eq:peps_lift_basis_relabelling}). In the partial trace,
     $E_C$ permutes the summed index on $C$ while $E_X$ relabels the retained
-    indices on $X$, giving (\ref{eq:peps_marginal_basis_relabelling}) for the same vector $\xi$ under the
+    indices on $X$: with $\xi$ written as a matrix whose rows belong to $X$ and columns to~$C$,
+    \begin{tnmath}
+        \[ \tn{ E_X & \xi & E_C^{\mathsf T} & \overline{E_C} & \xi^* & E_X^* } = \tn{ E_X & \xi & \xi^* & E_X^* }\,, \]
+    \end{tnmath}
+    giving (\ref{eq:peps_marginal_basis_relabelling}) for the same vector $\xi$ under the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L80-L99}{identity-extension and partial-trace conventions}
     of the regularized patch problem.
 \end{proof}
@@ -285,7 +253,11 @@ notation below.
         \widehat K_RF_V & =(KF_R)\otimes F_{V\setminus R}.
         \label{eq:peps_product_split}
     \end{align}
-    Thus $HF_R=F_RK\Longrightarrow\widehat H_RF_V=F_V\widehat K_R$.
+    Thus $HF_R=F_RK\Longrightarrow\widehat H_RF_V=F_V\widehat K_R$:
+    \begin{tnmath}
+        \[ \tn{ H & F_R } = \tn{ F_R & K } \quad\Longrightarrow\quad
+            \tn{ H & F_R \\ - & F_{V\setminus R} } = \tn{ F_R & K \\ F_{V\setminus R} & - } \]
+    \end{tnmath}
     If $L\ne0$, then $M\otimes L=0\iff M=0$; hence if $F_{V\setminus R}\ne0$,
     $\widehat K_RF_V=0\iff KF_R=0$ (so $\widehat K_RF_V=0$ and $KF_R=K$ imply
     $K=0$). Moreover, $\forall v\in R,\ F_v\ne0\Longrightarrow F_R\ne0$.

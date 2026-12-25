@@ -1,6 +1,24 @@
 \section{Contracting \texorpdfstring{$G$}{G}-injective and \texorpdfstring{$G$}{G}-isometric tensors}%
 \label{sec:peps_g_injective_contraction}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{C}{mps, orange}
+    % maps read upward: virtual legs below, physical leg above
+    \tndeclare{\mathcal P(A)}{coisometry, gray, wide=2}
+    \tndeclare{\mathcal P(B)}{coisometry, blue, wide=2}
+    \tndeclare{L_A}{isometry, gray, hollow, wide=2}
+    \tndeclare{L_B}{isometry, blue, hollow, wide=2}
+    \tndeclare{\mathcal P(C)}{gate, orange, wide=2}
+    \tndeclare{L_C}{gate, orange, hollow, wide=2}
+    \tndeclare{\mathcal P}{coisometry, gray, wide=3}
+    \tndeclare{L}{isometry, gray, hollow, wide=3}
+    \tndeclare{x,y}{block, yellow, up, down=none}
+    \tndeclare{U,L_g}{matrix, red}
+    \tndeclare{\sigma_A(g),\sigma_B(g),\sigma_B(h),\sigma(g)}{gate, red}
+    \tndeclare{\Delta,M}{matrix, green}
+\end{tntensors}
 In two dimensions every link of the network carries its own representation,
 and the two tensors on a link act with the same one
 \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}. A
@@ -34,14 +52,23 @@ $\mathcal{P}$ from the virtual to the physical system.
 
 \begin{proof}\leanok
     Expanding $\tau^*(g)e_i^*$ in the dual basis,
-    $(\tau^*(g)\otimes\tau(g))\,\omega
+    \[
+        (\tau^*(g)\otimes\tau(g))\,\omega
         =\sum_j e_j^*\otimes\tau(g)\sum_ie_i^*\big(\tau(g^{-1})e_j\big)e_i
-        =\sum_je_j^*\otimes e_j$. The pairing of $\omega$ is
+        =\sum_je_j^*\otimes e_j.
+    \]
+    The pairing of $\omega$ is
     $\sum_ie_i^*(Me_i)=\tr M$, and the pairing of
     $(\tau^*(g)\otimes\tau(h))\,\omega$ is
     $\sum_ie_i^*\big(\tau(g^{-1})M\tau(h)e_i\big)$. For $M=\Delta$ this is
     $\tr[U_hU_{g^{-1}}\Delta]=\delta_{g,h}$ by
     Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint}.
+    With the operators on $E$ multiplied from left to right, $E$ at the left end of a line and $E^*$ at its right end,
+    \begin{tnmath}
+        \[ \tn{ U_g & U_{g^{-1}} } = \tn{ - & - }\,, \qquad
+            \tn[trace]{ M } = \tr M, \qquad
+            \tn[trace]{ U_{g^{-1}} & \Delta & U_h } = \delta_{g,h}. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Stability of $G$-injectivity under concatenation]%
@@ -66,15 +93,23 @@ $\mathcal{P}$ from the virtual to the physical system.
     indices blocked:
     \begin{align*}
         \mathcal{P}(C)(x\otimes y)
-        =\sum_i\mathcal{P}(A)(x\otimes e_i^*)\otimes\mathcal{P}(B)(e_i\otimes y).
+        =\sum_i\mathcal{P}(A)(x\otimes e_i^*)\otimes\mathcal{P}(B)(e_i\otimes y),
     \end{align*}
+    \begin{tnmath}
+        \[ \tn[gap=.62]{ \mathcal P(C) & \\ x & y } = \tn[gap=.62]{ \mathcal P(A) & & & \mathcal P(B) & \\ x & \llcorner & - & \lrcorner & y } \]
+    \end{tnmath}
     If $A$ and $B$ are $G$-injective, then $C$ is $G$-injective for
     $\sigma_A\otimes\sigma_B$. Precisely, if
     $L_A\mathcal{P}(A)=\Pi_{\sigma_A\otimes\tau^*}$ and
     $L_B\mathcal{P}(B)=\Pi_{\tau\otimes\sigma_B}$, then the map $L_C$ that
     applies $L_A\otimes L_B$ and contracts the two inner legs through $\Delta$,
     $(x\otimes f)\otimes(e\otimes y)\mapsto|G|\,f(\Delta e)\,x\otimes y$,
-    satisfies $L_C\mathcal{P}(C)=\Pi_{\sigma_A\otimes\sigma_B}$. If in addition
+    satisfies $L_C\mathcal{P}(C)=\Pi_{\sigma_A\otimes\sigma_B}$:
+    \begin{tnmath}
+        \[ L_C = |G|\; \tn[gap=.62]{ | & \ulcorner & \Delta & \urcorner & | \\ L_A & & & L_B & }\,, \qquad
+            \tn[gap=.62]{ L_C & \\ \mathcal P(C) & } = \frac1{|G|}\sum_g \tn[gap=.62]{ \sigma_A(g) & \sigma_B(g) } \]
+    \end{tnmath}
+    If in addition
     $\sigma_A$ and $\sigma_B$ are semi-regular, then so is
     $\sigma_A\otimes\sigma_B$ \cite[Lemma~5.2]{Schuch2010PEPS}.
 \end{lemma}
@@ -91,12 +126,13 @@ $\mathcal{P}$ from the virtual to the physical system.
     $L_B\mathcal{P}(B)(e\otimes y)
         =\frac{1}{|G|}\sum_h\tau(h)e\otimes\sigma_B(h)y$. Contracting through
     $\Delta$ gives
-    \begin{align*}
-        L_C\mathcal{P}(C)(x\otimes y)
-        =\frac{1}{|G|}\sum_{g,h}\tr[U_{g^{-1}}\Delta U_h]\,
-        \sigma_A(g)x\otimes\sigma_B(h)y
-        =\frac{1}{|G|}\sum_g\sigma_A(g)x\otimes\sigma_B(g)y
-    \end{align*}
+    \begin{tnmath}
+        \begin{align*}
+            |G|\; \tn[gap=.62]{ | & \ulcorner & \Delta & \urcorner & | \\ L_A & & & L_B & \\ \mathcal P(A) & & & \mathcal P(B) & \\ x & \llcorner & - & \lrcorner & y }
+            &= \frac1{|G|}\sum_{g,h} \tn[trace]{ U_{g^{-1}} & \Delta & U_h }\; \tn[gap=.62]{ \sigma_A(g) & \sigma_B(h) \\ x & y } \\
+            &= \frac1{|G|}\sum_g \tn[gap=.62]{ \sigma_A(g) & \sigma_B(g) \\ x & y }
+        \end{align*}
+    \end{tnmath}
     by Lemma~\ref{lem:peps_link_contraction}. Lemma~\ref{thm:peps_g_injective_left_inverse}
     turns invariance and the left inverse into $G$-injectivity, and
     Lemma~\cite[``Tensor products of semi-regular representations'']{QICLean2026Blueprint} gives the last claim.
@@ -114,7 +150,11 @@ $\mathcal{P}$ from the virtual to the physical system.
     Let a tensor have virtual system $W\otimes E^*\otimes E$ with group action
     $\sigma\otimes\tau^*\otimes\tau$, as for the up leg of $A$ and the down leg
     of $B$ in the block $C$ above. Contracting the legs $E^*$ and $E$ gives
-    the map $x\mapsto\sum_i\mathcal{P}(x\otimes e_i^*\otimes e_i)$. If
+    the map $x\mapsto\sum_i\mathcal{P}(x\otimes e_i^*\otimes e_i)$,
+    \begin{tnmath}
+        \[ \tn[gap=.4]{ \mathcal P & & \\ x & \llcorner & \lrcorner } \]
+    \end{tnmath}
+    If
     $L\mathcal{P}=\Pi_{\sigma\otimes\tau^*\otimes\tau}$ and $\tr M\ne0$, then
     contracting the corresponding legs of $L$ through $M$ and dividing by
     $\tr M$ gives a left inverse of the contracted map up to $\Pi_\sigma$.
@@ -128,7 +168,12 @@ $\mathcal{P}$ from the virtual to the physical system.
     $\omega$ is invariant under $\tau^*(g)\otimes\tau(g)$. Hence
     $\Pi_{\sigma\otimes\tau^*\otimes\tau}(x\otimes\omega)
         =\frac{1}{|G|}\sum_g\sigma(g)x\otimes\omega$, and pairing $\omega$
-    through $M$ gives $\tr M$. By Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint}
+    through $M$ gives $\tr M$:
+    \begin{tnmath}
+        \[ \tn[gap=.4]{ | & \ulcorner & M & \urcorner \\ L : wide=4, up_3=none & & & \\ \mathcal P : wide=4, down_3=none & & & \\ x & \llcorner & - & \lrcorner }
+            = \frac1{|G|}\sum_g \tn[gap=.4]{ \sigma(g) \\ x }\; \tn[trace]{ M } = \tr M\;\Pi_\sigma x. \]
+    \end{tnmath}
+    By Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint}
     with $g=h=1$, $\tr\Delta=1$ for semi-regular $\tau$.
 \end{proof}
 
@@ -148,10 +193,18 @@ $\mathcal{P}(A^\dagger)\ket{i}=(A^i)^\dagger$ under the identification above
     \leanok
     \uses{def:peps_mps_g_injective}
     A matrix product tensor $A$ with bond space $\mathbb{C}[G]$ is
-    $G$-isometric if $L_gA^iL_g^{-1}=A^i$ for all $g$ and $i$ and
+    $G$-isometric if
+    \begin{tnmath}
+        \[ \tn{ L_g & A : up=i & L_g^{-1} } = \tn{ A : up=i } \qquad\text{for all $g$ and $i$} \]
+    \end{tnmath}
+    and
     $\mathcal{P}(A^\dagger)\mathcal{P}(A)=c\,\sigma$ for one constant $c>0$,
     where $\sigma$ is the twirl onto the commutant of the left-regular
-    representation. For $c=1$ this is the condition
+    representation, that is, for every operator $X$ on $\mathbb{C}[G]$,
+    \begin{tnmath}
+        \[ \sum_i \tn[trace]{ A^i : matrix, gray & X : matrix, yellow }\; \tn{ (A^i)^\dagger : matrix, gray } = \frac{c}{|G|}\sum_g \tn{ L_g & X : matrix, yellow & L_g^{-1} }\,. \]
+    \end{tnmath}
+    For $c=1$ this is the condition
     $\mathcal{P}(A)^{-1}=\mathcal{P}(A^\dagger)$ of the source; the constant
     absorbs the normalization of the tensor
     \cite[Definition~6.1]{Schuch2010PEPS},
@@ -186,7 +239,11 @@ $\mathcal{P}(A^\dagger)\ket{i}=(A^i)^\dagger$ under the identification above
     For the left-regular representation $|G|\,\Delta=\mathbb{1}$. Hence the
     left inverse of a concatenation $C^{ij}=A^iB^j$ of matrix product tensors
     built from left inverses $L_A$ and $L_B$ is
-    $L_C\ket{i,j}=(L_B\ket{j})(L_A\ket{i})$, and if the contracted link of two
+    $L_C\ket{i,j}=(L_B\ket{j})(L_A\ket{i})$,
+    \begin{tnmath}
+        \[ \tn{ C : up*2={i,j} } = \tn{ A : up=i & B : up=j }\,, \]
+    \end{tnmath}
+    and if the contracted link of two
     tensors in two dimensions carries the left-regular representation, the left
     inverse of the contracted tensor applies $L_A\otimes L_B$ and contracts the
     two ends of the link directly \cite[Lemma~6.2]{Schuch2010PEPS}.
@@ -254,7 +311,10 @@ where $L$ is the left-regular representation on $\mathbb{C}[G]$. In the
 group-element basis of $\mathbb{C}[G]$, its dual basis on $\mathbb{C}[G]^{*}$,
 and orthonormal bases of $W_{A}$, $W_{B}$, and the physical systems, the
 contracted tensor has matrix entries
-$C_{(k,l),(a,b)}=\sum_{g}A_{k,(a,g)}B_{l,(g,b)}$.
+$C_{(k,l),(a,b)}=\sum_{g}A_{k,(a,g)}B_{l,(g,b)}$, with the legs of $W_A$ and $W_B$ heavy:
+\begin{tnmath}
+    \[ \tn{ C : up*2={k,l}, left[heavy]=a, right[heavy]=b } = \tn{ A : up=k, left[heavy]=a & B : up=l, right[heavy]=b } \]
+\end{tnmath}
 
 \begin{lemma}[Stability of isometry under the contraction of one link]%
     \label{thm:peps_g_isometric_link_contraction}
@@ -282,26 +342,10 @@ $C_{(k,l),(a,b)}=\sum_{g}A_{k,(a,g)}B_{l,(g,b)}$.
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
     In particular, contracting the right leg of one four-leg regular PEPS
     tensor with the left leg of another preserves $G$-isometry with
-    constant $c_Ac_B$, leaving the other six virtual legs open.
-
-    \begin{center}
-        % Source: SCP10 Lemma 6.2; coefficient C_(i,j),(a,b)=sum_k A_i,(a,k)B_j,(k,b).
-        % Right virtual leg of A pairs with the left virtual leg of B.
-        % Six virtual legs remain open; physical labels i,j are fixed.
-        % Boundary signature: (V,P)=(6,0).
-        \tenkzkernel
-        \begin{tenkz}[rows={wire},cols=2,bonds=none]
-            \tn[at=(1,1),skin=box,name=A,ports={180:virtual,0:virtual,90:virtual,270:virtual}]{A^i}
-            \tn[at=(1,2),skin=box,name=B,ports={180:virtual,0:virtual,90:virtual,270:virtual}]{B^j}
-            \tnwire{open w}{A.180}
-            \tnwire{A.0}{B.180}
-            \tnwire{B.0}{open e}
-            \tnwire{open n}{A.90}
-            \tnwire{open n}{B.90}
-            \tnwire{A.270}{open s}
-            \tnwire{B.270}{open s}
-        \end{tenkz}
-    \end{center}
+    constant $c_Ac_B$, leaving the other six virtual legs open:
+    \begin{tnmath}
+        \[ \tn[lattice]{ A^i : peps, gray, up=none & B^j : peps, blue, up=none } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -325,9 +369,11 @@ $C_{(k,l),(a,b)}=\sum_{g}A_{k,(a,g)}B_{l,(g,b)}$.
     $c_{A}^{-1}\mathcal{P}(A)^{\dagger}$ and
     $c_{B}^{-1}\mathcal{P}(B)^{\dagger}$ directly, yielding
     $(c_{A}c_{B})^{-1}\mathcal{P}(C)^{\dagger}\mathcal{P}(C)
-        =\Pi_{\sigma_{A}\otimes\sigma_{B}}$, hence
-    $\mathcal{P}(C)^{\dagger}\mathcal{P}(C)
-        =c_{A}c_{B}\Pi_{\sigma_{A}\otimes\sigma_{B}}$.
+        =\Pi_{\sigma_{A}\otimes\sigma_{B}}$, hence, with $A$ and $B$ for $\mathcal P(A)$ and $\mathcal P(B)$,
+    \begin{tnmath}
+        \[ \tn[gap=.7]{ | & \ulcorner & \urcorner & | \\ A^\dagger : isometry, gray, wide=2 & & B^\dagger : isometry, blue, wide=2 & \\ A : coisometry, gray, wide=2 & & B : coisometry, blue, wide=2 & \\ | & \llcorner & \lrcorner & | }
+            = \frac{c_Ac_B}{|G|}\sum_g \tn[gap=.62]{ \sigma_A(g) & \sigma_B(g) }\,. \]
+    \end{tnmath}
     Since invariance of $C$ under $\sigma_{A}\otimes\sigma_{B}$ follows
     from Lemma~\ref{thm:peps_g_injective_concatenation},
     Lemma~\ref{thm:peps_isometric_adjoint} concludes that $C$ is

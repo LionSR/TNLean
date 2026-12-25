@@ -1,3 +1,6 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
 On the square lattice, the injective regions are built from $2\times 3$ and
 $3\times 2$ coordinate rectangles: the nested regions $R\subseteq S$ with
 $S\setminus R=\{(x_0+2,y_0)\}$ for the one-site comparison, and the two
@@ -71,31 +74,23 @@ the injectivity of $R$ and $S$, and of $A_3$ around an interior edge.
     $(x_0+1,y_0+2)$ to $(x_0+2,y_0+2)$. For a vertical edge the two blocks are
     transposed, and the complementary block is
     $A_3^{\mathrm v}=V\setminus\bigl(R(x_0+2,y_0;3,2)\cup R(x_0+1,y_0+2;2,3)\bigr)$.
-    The source shapes are:
-    \begin{tenkzequation}
-        % Source/formula verdict: Molnar et al., arXiv:1804.04964,
-        % paper_normal.tex:1405--1429 and source PDF p. 15 depict
-        % R=(2-4,2-4)\{(4,4)} and S=(2-4,2-4).
-        % Ink-to-index verdict: every dot is an ordinary tensor; every lattice
-        % edge is a virtual index, and the selected fill records membership only.
-        % Structural count verdict (not mechanically emitted as a lattice
-        % signature): each 5-by-5 panel has 25 sites, 40 internal virtual
-        % contractions, and 20 cut virtual bonds; (4,4) remains ordinary.
-        % Structurally derived boundary/type verdict: no physical index is
-        % exposed, so each panel has (V,P)=(20,0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4) - (4,4)}{$R$}
-        \end{tenkz}
-        $\qquad\text{and}\qquad$
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4)}{$S$}
-        \end{tenkz}
-    \end{tenkzequation}
+    The first two regions are
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, orange, label=left \on (2,2)..(3,4), (2,3)..(4,4) \\ \sites{5}{5} \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) }
+            \qquad\text{and}\qquad
+            \tn[lattice]{ S : region, orange, label=left \on (2,2)..(4,4) \\ \sites{5}{5} \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) } \]
+    \end{tnmath}
+    and the blocks around a horizontal edge (left) and around a vertical edge (right), with $A_3$ and
+    $A_3^{\mathrm v}$ the gray regions, are
+    \begin{tnmath}
+        \[ \tn[lattice]{ B_{\mathrm v} : region, red, label=left \on (2,4)..(3,6) \\ B_{\mathrm h} : region, blue, label=right \on (4,3)..(6,4) \\
+                : region, gray \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,7)..(7,7), (4,5)..(6,6), (2,2)..(3,3), (4,2)..(6,2) \\
+                \sites{7}{7} \\ \wire (3,4), (4,4) : red, heavy \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) }
+            \qquad
+            \tn[lattice]{ : region, blue \on (4,2)..(6,3) \\ : region, red \on (3,4)..(4,6) \\
+                : region, gray \on (1,1)..(7,1), (1,1)..(1,7), (7,1)..(7,7), (1,7)..(7,7), (5,4)..(6,6), (2,2)..(3,3), (2,4)..(2,6) \\
+                \sites{7}{7} \\ \wire (4,3), (4,4) : red, heavy \\ "$x_0$" \at (2,0) \\ "$y_0$" \at (0,2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Basic identities for square-lattice coordinate regions]%
@@ -146,7 +141,12 @@ the injectivity of $R$ and $S$, and of $A_3$ around an interior edge.
     $R=R_1\cup R_2$ with $R_1=R(x_0,y_0;2,3)\in\mathcal R_{2\times 3}$ and
     $R_2=R(x_0,y_0+1;3,2)\in\mathcal R_{3\times 2}$, while
     $S=S_1\cup S_2$ with $S_1=R(x_0,y_0;2,3)\in\mathcal R_{2\times 3}$ and
-    $S_2=R(x_0+1,y_0;2,3)\in\mathcal R_{2\times 3}$.
+    $S_2=R(x_0+1,y_0;2,3)\in\mathcal R_{2\times 3}$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ R_1 : region, red, label=below \on (2,2)..(3,4) \\ R_2 : region, blue, label=above \on (2,3)..(4,4) \\ \sites{5}{5} }
+            \qquad
+            \tn[lattice]{ S_1 : region, red, label=below \on (2,2)..(3,4) \\ S_2 : region, blue, label=above \on (3,2)..(4,4) \\ \sites{5}{5} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Combine Definition~\ref{def:peps_squareLatticeCoordinateRegions} with the

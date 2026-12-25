@@ -1,6 +1,10 @@
 \section{Minimum norm of regularized regional filters}
 \label{sec:peps_regularized_patch_minimum}
 
+\begin{tntensors}
+    \tndeclare{K}{matrix, yellow}
+    \tndeclare{\Omega}{block, gray, tall=2, left, right=none}
+\end{tntensors}
 Let $V$ be a finite ordered set of sites, with finite-dimensional coordinate
 Hilbert spaces $\mathcal H_v$, and set
 $\mathcal H_X=\bigotimes_{v\in X}\mathcal H_v$.
@@ -39,44 +43,11 @@ of the September 24, 2026 polynomial-PEPS manuscript.
     (with $M(x)=I$ and $F(x)=1$ when $m=0$).
 
     For two occurrences $X_0=X_1=X$ with $K_j=(x_j+bI_X)^{-a_j/2}$, the upper
-    wire below carries $\mathcal H_X$ and the lower wire carries
-    $\mathcal H_{V\setminus X}$:
-    % Formula: ((K_1 tensor I)(K_0 tensor I) Omega)_{i,alpha}
-    % = sum_{j,k} (K_1)_{i,j}(K_0)_{j,k} Omega_{k,alpha}.
-    % Source: 03-patches.tex lines 73--90 at adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-    % Ink-to-index map: upper row is the repeated regional physical space;
-    % lower row is its complement. Omega has those two physical output legs.
-    % Each K_j acts only on the upper row; the aligned lower I is the
-    % complementary identity in that factor. Action starts at Omega on the right.
-    % Contractions: the four internal physical wires; no swaps or crossings.
-    % Open legs: i on the upper left and alpha on the lower left.
-    % Boundary signature: phys:w, phys:w; output lies in H_X tensor H_(V\X).
-    % This repeated-region example assumes no commutation and asserts no nesting
-    % condition for the general family of regions.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire}, cols=5, bonds=none]
-            \tn[at=(1,1), name=filterone, skin=box,
-                ports={180:physical, 0:physical}]{K_1}
-            \tn[at=(1,3), name=filterzero, skin=box,
-                ports={180:physical, 0:physical}]{K_0}
-            \tn[at=(2,1), name=identityone, skin=box,
-                ports={180:physical, 0:physical}]{I}
-            \tn[at=(2,3), name=identityzero, skin=box,
-                ports={180:physical, 0:physical}]{I}
-            \tn[at=(1,5), name=reference, skin=box, wires=2,
-                ports={180@1:physical, 180@2:physical}]{\Omega}
-            \tnwire[name=insideoutput]{open w}{filterone.180}
-            \tnwire{filterone.0}{filterzero.180}
-            \tnwire{filterzero.0}{reference.180@1}
-            \tnwire[name=outsideoutput]{open w}{identityone.180}
-            \tnwire{identityone.0}{identityzero.180}
-            \tnwire{identityzero.0}{reference.180@2}
-            \tnmark[form=label, label pos=n]{on insideoutput 0.5}{$i$}
-            \tnmark[form=label, label pos=s]{on outsideoutput 0.5}{$\alpha$}
-        \end{tenkz}
-    \end{center}
-    Reading right to left from $\Omega$, $\Psi(x)=(K_1\otimes I)(K_0\otimes I)\Omega$.
+    line below carries $\mathcal H_X$ and the lower line carries
+    $\mathcal H_{V\setminus X}$; reading right to left from $\Omega$,
+    \begin{tnmath}
+        \[ \Psi(x)=(K_1\otimes I)(K_0\otimes I)\Omega = \tn[left={i,\alpha}]{ K_1 & K_0 & \Omega \\ - & - & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 For a single-qubit example ($X=V$, $b=1$, $a_0=a_1=2$,

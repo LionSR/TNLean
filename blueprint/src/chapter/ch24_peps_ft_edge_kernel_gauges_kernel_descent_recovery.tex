@@ -1,10 +1,20 @@
+\begin{tntensors}
+    \tndeclare{A,A_u,A_v,A_1,A_2,A_3}{mps, gray}
+    \tndeclare{B,B_u,B_v,B_1,B_2,B_3}{mps, blue}
+    \tndeclare{M,M',W,X}{matrix, red}
+    \tndeclare{O}{gate, green}
+    \tndeclare{M_e}{mps, gray, up[heavy], left[heavy], right[heavy]}
+\end{tntensors}
 When the endpoint tensors are injective, a matrix inserted on the bond $e$ is
 realized by a physical operation on a neighbouring physical leg, and conversely.
 This sets up an isomorphism between the bond-$e$ matrix algebra of $A$ and that
 of $B$, which by the Skolem--Noether theorem is conjugation by an invertible
 matrix $X_e$, the edge gauge: for every physical configuration $\sigma$ and bond
 matrix $M$,
-$C_A(e,\sigma,M)=C_B(e,\sigma,X_eMX_e^{-1})$.
+$C_A(e,\sigma,M)=C_B(e,\sigma,X_eMX_e^{-1})$. As in Section~\ref{sec:peps_edge_middle}, $M_e$ is the open middle tensor:
+\begin{tnmath}
+    \[ \tn[trace]{ A_u & M & A_v & M_e } = \tn[trace]{ B_u & X_e & M & X_e^{-1} & B_v & M_e : blue } \]
+\end{tnmath}
 Collecting the $X_e$ over all edges and reconciling them on the shared bonds
 produces the global gauge family that relates the two tensors.
 
@@ -91,40 +101,9 @@ produces the global gauge family that relates the two tensors.
     there exist physical operators $O_1$ at $u$ and $O_2$ at $v$ such that
     $O_1\Phi_u=\Phi_uT_{u,e}(M^{\mathsf T})$ and $O_2\Phi_v=\Phi_vT_{v,e}(M)$.
     On a closed three-site chain, the corresponding state equality is
-    % Formula (paper_normal.tex:303--352): inserting M on the (1,2) bond equals
-    % applying O_1 to the physical leg of A_1 and also equals applying O_2 to the
-    % physical leg of A_2.  Ink-to-index: the M panel has four virtual joins,
-    % while each O panel has the three virtual joins of the closed chain; their
-    % three north legs are the physical indices, with O_1 or O_2 inserted on the
-    % indicated physical leg.
-    % Boundary signature: every panel has (V,P)=(0,3).  This is the exact
-    % closed-chain consequence drawn in Papers/1804.04964/paper_normal.tex:303--330,
-    % not the boundary signature of the theorem's general local tensor.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={ket}, cols=3, physical=up, boundary=periodic]
-            \tn{A_1} & \tn{A_2} & \tn{A_3}
-            \tn[skin=ring, species=operator, at=on bond-1-1-1-2 0.5]{M}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={ket}, cols=3, physical=up, boundary=periodic]
-            \tn[name=opSite]{A_1} & \tn{A_2} & \tn{A_3}
-            \tn[at=1 n of opSite, skin=ring, species=operator,
-                name=opRing, ports={270:physical, 90:physical}]{O_1}
-            \tnwire{opSite.90}{opRing.270}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={ket}, cols=3, physical=up, boundary=periodic]
-            \tn{A_1} & \tn[name=opSite]{A_2} & \tn{A_3}
-            \tn[at=1 n of opSite, skin=ring, species=operator,
-                name=opRing, ports={270:physical, 90:physical}]{O_2}
-            \tnwire{opSite.90}{opRing.270}
-        \end{tenkz}
-    \end{center}
-
-    % This is the local endpoint part of Molnar2018NormalPEPS, Section 3. The corresponding
-    % coefficient identity is
-    % thm:peps_edgeInsertedCoeff_endpointPhysicalRealization.
+    \begin{tnmath}
+        \[ \tn[trace]{ A_1 & M & A_2 & A_3 } = \tn[trace]{ O_1 & & \\ A_1 & A_2 & A_3 } = \tn[trace]{ & O_2 & \\ A_1 & A_2 & A_3 } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Apply Lemma~\ref{thm:peps_localIncidentMatrixOp_physicalRealization} at
@@ -145,6 +124,9 @@ produces the global gauge family that relates the two tensors.
         O_2(A_v(\beta_v))_{\sigma_v}.
         \label{eq:peps_edgeInsertedCoeff_right_realization}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A_u & M & A_v & M_e } = \tn[trace]{ & O_2 & \\ A_u & A_v & M_e } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Expand $O_2(A_v(\beta_v))_{\sigma_v}$ via
@@ -168,6 +150,9 @@ produces the global gauge family that relates the two tensors.
         A_v(\beta_v)_{\sigma_v}.
         \label{eq:peps_edgeInsertedCoeff_left_realization}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A_u & M & A_v & M_e } = \tn[trace]{ O_1 & & \\ A_u & A_v & M_e } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Expand $O_1(A_u(\beta_u))_{\sigma_u}$ via
@@ -219,42 +204,20 @@ produces the global gauge family that relates the two tensors.
     then there exists $M\in\MN{D(e)}$ such that
     $O_1\Phi_u=\Phi_uT_{u,e}(M^{\mathsf T})$ and $O_2\Phi_v=\Phi_vT_{v,e}(M)$.
     In \cite[Section~3]{Molnar2018NormalPEPS} (where $M$ is denoted $W$), this
-    converse implication is represented diagrammatically by:
-    % Formula (paper_normal.tex:355--485): O_1 acting at B_1 and O_2 acting at
-    % B_2 give the same three-site state only if both arise from one bond matrix W.
-    % Ink-to-index: each panel is the same closed virtual three-cycle; the first two
-    % panels place O_1 and O_2 on physical legs, and the last splits the (1,2) bond
-    % by W.  The three north legs remain the physical indices in every panel.
-    % Boundary signature: each panel has (V,P)=(0,3).  Source verdict: exact
-    % implication assembled from paper_normal.tex:355--375 and 422--485.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={ket}, cols=3, physical=up, boundary=periodic]
-            \tn[name=opSite]{B_1} & \tn{B_2} & \tn{B_3}
-            \tn[at=1 n of opSite, skin=ring, species=operator,
-                name=opRing, ports={270:physical, 90:physical}]{O_1}
-            \tnwire{opSite.90}{opRing.270}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={ket}, cols=3, physical=up, boundary=periodic]
-            \tn{B_1} & \tn[name=opSite]{B_2} & \tn{B_3}
-            \tn[at=1 n of opSite, skin=ring, species=operator,
-                name=opRing, ports={270:physical, 90:physical}]{O_2}
-            \tnwire{opSite.90}{opRing.270}
-        \end{tenkz}
-        $ \Longrightarrow $
-        \begin{tenkz}[rows={ket}, cols=3, physical=up, boundary=periodic]
-            \tn{B_1} & \tn{B_2} & \tn{B_3}
-            \tn[skin=ring, species=operator, at=on bond-1-1-1-2 0.5]{W}
-        \end{tenkz}
-    \end{center}
+    converse implication reads: if the first two states agree, there is a matrix $W$ with
+    \begin{tnmath}
+        \[ \tn[trace]{ O_1 & & \\ B_1 & B_2 & B_3 } = \tn[trace]{ & O_2 & \\ B_1 & B_2 & B_3 }
+            = \tn[trace]{ B_1 & W & B_2 & B_3 } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Injectivity of $T_{A,M_e}$ strips $C_{\mathrm{mid}}$ from
-    (\ref{eq:peps_equal_neighboring_physical_actions}), leaving
-    $\sum_{i}O_1(A_u(i,\beta_{\mathrm{L}}))\otimes A_v(i,\beta_{\mathrm{R}})
-        =\sum_{i}A_u(i,\beta_{\mathrm{L}})\otimes O_2(A_v(i,\beta_{\mathrm{R}}))$
-    for all $(\beta_{\mathrm{L}},\beta_{\mathrm{R}})$. Applying the left
+    (\ref{eq:peps_equal_neighboring_physical_actions}), leaving, for all $(\beta_{\mathrm{L}},\beta_{\mathrm{R}})$,
+    \begin{tnmath}
+        \[ \tn{ O_1 & \\ A_u : left[heavy]=\beta_{\mathrm L} & A_v : right[heavy]=\beta_{\mathrm R} }
+            = \tn{ & O_2 \\ A_u : left[heavy]=\beta_{\mathrm L} & A_v : right[heavy]=\beta_{\mathrm R} } \]
+    \end{tnmath}
+    Applying the left
     inverses of $\Phi_v$ and $\Phi_u$ (using $D(f)>0$ to fix reference residuals)
     expresses $O_1\Phi_u=\Phi_uT_{u,e}(M^{\mathsf T})$ and
     $O_2\Phi_v=\Phi_vT_{v,e}(W)$, and applying both left inverses identifies
@@ -268,7 +231,10 @@ produces the global gauge family that relates the two tensors.
     \uses{def:peps_edgeBlockedThreeSiteInjective,def:peps_edgeInsertedCoeff,thm:peps_edgeInsertedCoeff_leftPhysicalRealization,thm:peps_edgeInsertedCoeff_rightPhysicalRealization,thm:peps_physical_to_virtual_insertion}
     Assume edge-blocked three-site injectivity of $B$ at $e$ and
     $\forall f\in E,\ D_B(f)>0$. If $M,M'\in\MN{D_B(e)}$ satisfy
-    $\forall\sigma,\ C_B(e,M;\sigma)=C_B(e,M';\sigma)$, then $M=M'$.
+    $\forall\sigma,\ C_B(e,M;\sigma)=C_B(e,M';\sigma)$, then $M=M'$:
+    \begin{tnmath}
+        \[ \tn[trace]{ B_u & M & B_v & M_e : blue } = \tn[trace]{ B_u & M' & B_v & M_e : blue } \quad\Longrightarrow\quad \tn{ M } = \tn{ M' } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Realizing $M'^{\mathsf T}$ by $O_1$ at $u$ via

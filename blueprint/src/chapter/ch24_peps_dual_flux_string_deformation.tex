@@ -3,6 +3,12 @@
 % Exact scope: finite generated dual homotopies on labelled periodic lattices.
 % This fragment does not mark the unrestricted source lemma as formalized.
 
+\begin{tntensors}
+    \tndeclare{A_s,A_v}{peps, gray}
+    \tndeclare{U}{matrix, red}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{definition}[Oriented dual paths and signed crossings]%
     \label{def:peps_dual_flux_path}
     \lean{TNLean.PEPS.TorusDualStep,
@@ -33,7 +39,11 @@
     \end{align}
     extended by $n(p^{-1})=-n(p)$ and $n(pq)=n(p)+n(q)$ (so east steps insert
     $U_g$ on downward bonds and south steps insert $U_{g^{-1}}$ on rightward
-    bonds \cite[Definition~6.13]{Schuch2010PEPS}).
+    bonds \cite[Definition~6.13]{Schuch2010PEPS}). For a path of east and north steps from $a$ to $b$ the crossed bonds,
+    each with a $U_g$, are the red ones:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : face, orange \face (1,1)..(2,2) \\ : face, orange \face (4,2)..(5,3) \\ \sites{5}{4} \\ U_g : red, label=none, -> \along (1.5,1.5), (3.5,1.5), (3.5,2.5), (4.5,2.5) \\ "$a$" \at (1.3,1.7) \\ "$b$" \at (4.75,2.75) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Finite deformations with prescribed swept vertices]%
@@ -55,8 +65,8 @@
     \begin{align}
         (x,y)\to(x+1,y)\to(x+1,y+1)
         \quad\longleftrightarrow\quad
-        (x,y)\to(x,y+1)\to(x+1,y+1)
-        \qquad\bigl((x+1,y+1)\in R\bigr).
+        &(x,y)\to(x,y+1)\to(x+1,y+1) \notag \\
+        &\bigl((x+1,y+1)\in R\bigr).
         \label{eq:peps_dual_square_move}
     \end{align}
     For $f:X\to\mathbb Z$, define $\nabla f=((\nabla f)_h,(\nabla f)_v)$ by
@@ -67,59 +77,11 @@
     \end{align}
 \end{definition}
 
-% Formula: n(NE)-n(EN)=grad(delta_s), s=(x+1,y+1).
-% Source: SCP10 figs5/def-flux-pair.pdf and eq:2d:move-strings.
-% Ink-to-index: centre A_s; solid horizontal arrows point right and vertical
-% arrows down. EN crosses the bottom and right native bonds; NE crosses the
-% left and top bonds. Each crossed bond contains the actual matrix U_g.
-% The dotted path is a dual geometric route, not an additional tensor index.
-% Contracted legs: each U_g has its inner virtual index summed with A_s.
-% Open boundary: four virtual indices and one physical index per panel.
-% Both dual routes have the same two geometric endpoints a,b.
-\begin{tenkzequation}
-    \tenkzkernel
-    \begin{tenkz}[size=m, rows={wire,wire,wire,wire,wire,wire,wire}, cols=7, bonds=none]
-        \tn[at=(4,4), name=fluxA, skin=box,
-            ports={0:virtual,90:virtual,180:virtual,270:virtual,45:physical:$\sigma_s$}]{A_s}
-        \tn[at=(4,6), name=fluxE, skin=box, ports={0:virtual,180:virtual}]{U_g}
-        \tn[at=(6,4), name=fluxS, skin=box, ports={90:virtual,270:virtual}]{U_g}
-        \tnwire[dir=from]{fluxA.180}{open w}
-        \tnwire[dir=from]{fluxA.90}{open n}
-        \tnwire[dir=to, name=fluxEin]{fluxA.0}{fluxE.180}
-        \tnwire[dir=to, name=fluxEout]{fluxE.0}{open e}
-        \tnwire[dir=to, name=fluxSin]{fluxA.270}{fluxS.90}
-        \tnwire[dir=to, name=fluxSout]{fluxS.270}{open s}
-        \tnwire[kind=string, stroke=dotted, route=orth, dir=to,
-            name=fluxEN, via={(6,6)},
-            cross={under at crossing of fluxEN and fluxEin,
-                    under at crossing of fluxEN and fluxEout,
-                    under at crossing of fluxEN and fluxSin,
-                    under at crossing of fluxEN and fluxSout}]{(6,2)}{(2,6)}
-        \tnmark[form=label, label pos=225]{(6,2)}{$a$}
-        \tnmark[form=label, label pos=45]{(2,6)}{$b$}
-    \end{tenkz}
-    $\qquad\longleftrightarrow\qquad$
-    \begin{tenkz}[size=m, rows={wire,wire,wire,wire,wire,wire,wire}, cols=7, bonds=none]
-        \tn[at=(4,4), name=fluxA, skin=box,
-            ports={0:virtual,90:virtual,180:virtual,270:virtual,45:physical:$\sigma_s$}]{A_s}
-        \tn[at=(4,2), name=fluxW, skin=box, ports={0:virtual,180:virtual}]{U_g}
-        \tn[at=(2,4), name=fluxN, skin=box, ports={90:virtual,270:virtual}]{U_g}
-        \tnwire[dir=from, name=fluxWin]{fluxA.180}{fluxW.0}
-        \tnwire[dir=from, name=fluxWout]{fluxW.180}{open w}
-        \tnwire[dir=from, name=fluxNin]{fluxA.90}{fluxN.270}
-        \tnwire[dir=from, name=fluxNout]{fluxN.90}{open n}
-        \tnwire[dir=to]{fluxA.0}{open e}
-        \tnwire[dir=to]{fluxA.270}{open s}
-        \tnwire[kind=string, stroke=dotted, route=orth, dir=to,
-            name=fluxNE, via={(2,2)},
-            cross={under at crossing of fluxNE and fluxWin,
-                    under at crossing of fluxNE and fluxWout,
-                    under at crossing of fluxNE and fluxNin,
-                    under at crossing of fluxNE and fluxNout}]{(6,2)}{(2,6)}
-        \tnmark[form=label, label pos=225]{(6,2)}{$a$}
-        \tnmark[form=label, label pos=45]{(2,6)}{$b$}
-    \end{tenkz}
-\end{tenkzequation}
+With the matrices $U_g$, the red dots, on the crossed bonds, incoming from the left and from above and outgoing to the right and downward,
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.8]{ A_s : up=\sigma_s, back=<, left=<, right=>, front=> \at (0,0) \\ U_g : red, label=none, -> \along (-.5,-.5), (.5,-.5), (.5,.5) \\ "$a$" \at (-.65,-.5) \\ "$b$" \at (.5,.7) } \quad\longleftrightarrow\quad
+        \tn[lattice, gap=1.8]{ A_s : up=\sigma_s, back=<, left=<, right=>, front=> \at (0,0) \\ U_g : red, label=none, -> \along (-.5,-.5), (-.5,.5), (.5,.5) \\ "$a$" \at (-.65,-.55) \\ "$b$" \at (.7,.5) } \]
+\end{tnmath}
 The two routes in (\ref{eq:peps_dual_square_move}) cross opposite pairs
 of bonds incident to $s=(x+1,y+1)$.
 
@@ -170,7 +132,10 @@ of bonds incident to $s=(x+1,y+1)$.
     \leanok
     \uses{def:peps_dual_flux_homotopy,def:peps_dual_flux_displacement}
     If $p\sim_R q$, then $d(p)=d(q)$ (so equal endpoints in $X$ do not imply
-    $p\sim_R q$).
+    $p\sim_R q$), as for the two paths
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \sites{5}{3} \\ p : red, label=none, -> \along (1.5,1.5), (4.5,1.5) } \qquad \tn[lattice, periodic=xy]{ \sites{5}{3} \\ : blue, label=none \along (1.5,1.5), (.5,1.5) \\ : blue, label=none \along (5.5,1.5), (4.5,1.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Since $d(ee^{-1})=(0,0)$ and both sides of~(\ref{eq:peps_dual_square_move})
@@ -260,7 +225,10 @@ of bonds incident to $s=(x+1,y+1)$.
 \begin{proof}\leanok
     Expanding~(\ref{eq:peps_dual_matrix_gauge}) in the bond sum and grouping the
     four adjacent factors at each vertex $v$ absorbs them into $A_v$ when
-    $k(v)\ne1$, while $U_{k(v)}=I$ when $k(v)=1$.
+    $k(v)\ne1$, while $U_{k(v)}=I$ when $k(v)=1$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ & U_{k(v)} & \\ U_{k(v)} & A_v : back=<, left=<, right=>, front=> & U_{k(v)^{-1}} \\ & U_{k(v)^{-1}} & } = \tn[lattice]{ A_v : back=<, left=<, right=>, front=> } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Physical invariance under finite dual-path deformation]%
@@ -276,7 +244,10 @@ of bonds incident to $s=(x+1,y+1)$.
     \cite[Lemma~6.14]{Schuch2010PEPS}, if $p\sim_R q$ and every $A_v$ ($v\in R$)
     is virtually $G$-invariant (for arbitrary $w,h\ge1$, nonabelian $G$, and
     site-dependent $A_v$), then $\Psi_p^E(\sigma)=\Psi_q^E(\sigma)$ for all
-    $\sigma$ and exterior data $E$.
+    $\sigma$ and exterior data $E$. In the picture the paths cross $U_g$ into the bonds, and $R$ is the region between them:
+    \begin{tnmath}
+        \[ \tn[lattice]{ R : region, orange, inside \on (2,2)..(4,3) \\ \sites{5}{4} \\ p : red, -> \along (1.5,1.5), (4.5,1.5), (4.5,3.5) } = \tn[lattice]{ R : region, orange, inside \on (2,2)..(4,3) \\ \sites{5}{4} \\ q : red, -> \along (1.5,1.5), (1.5,3.5), (4.5,3.5) } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_dual_flux_potential,thm:peps_dual_flux_gauge_absorption}
@@ -308,7 +279,10 @@ of bonds incident to $s=(x+1,y+1)$.
         \label{eq:peps_dual_native_curl}
     \end{align}
     so $\operatorname{curl}$ is additive and
-    $H_{(g^{n_h},g^{n_v})}(z)=g^{(\operatorname{curl}n)(z)}$.
+    $H_{(g^{n_h},g^{n_v})}(z)=g^{(\operatorname{curl}n)(z)}$. The word $H_u(z)$ is read, from right to left, clockwise around the plaquette from its lower-left corner:
+    \begin{tnmath}
+        \[ \diagram{ (x,y+1) & (x+1,y+1) \\ (x,y) & (x+1,y) \\ u_h(x,y+1) \wire (1,2), (2,2) \\ u_v(x+1,y) : label=right \wire (2,2), (2,1) \\ u_v(x,y) : label=left \wire (1,2), (1,1) \\ u_h(x,y) : label=below \wire (1,1), (2,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Flux is supported at the two path endpoints]%
@@ -329,7 +303,10 @@ of bonds incident to $s=(x+1,y+1)$.
         H_{u^p}(z)              & =g^{\delta_a(z)-\delta_b(z)}.
         \label{eq:peps_dual_endpoint_flux}
     \end{align}
-    In particular, $H_{u^p}\equiv1$ whenever $a=b$.
+    In particular, $H_{u^p}\equiv1$ whenever $a=b$. The two plaquettes with a flux are shaded:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : face, orange \face (1,1)..(2,2) \\ : face, orange \face (4,2)..(5,3) \\ \sites{5}{3} \\ U_g : red, label=none, -> \along (1.5,1.5), (3.5,1.5), (3.5,2.5), (4.5,2.5) \\ "$g$" \at (1.3,1.7) \\ "$g^{-1}$" \at (4.7,2.75) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     By~(\ref{eq:peps_dual_step_counts}) and~(\ref{eq:peps_dual_native_curl}), each
@@ -409,6 +386,13 @@ of bonds incident to $s=(x+1,y+1)$.
 
 \input{chapter/ch24_peps_labelled_open_coefficient}
 
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{U}{matrix, red}
+    \tndeclare{\alpha_0,\alpha_1,\alpha_2,\alpha_3}{node, gray}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{definition}[Nonabelian dual seam word based at a vertex]%
     \label{def:peps_based_dual_seam_word}
     \lean{TNLean.PEPS.torusDualSeamWordAt,
@@ -428,7 +412,11 @@ of bonds incident to $s=(x+1,y+1)$.
     $W_c(p)$ of a labelled dual path is defined by $W_c(\mathrm{nil})=1$ and
     $W_c(pe)=W_c(p)\omega_c(e)$; write $W(p)=W_{(0,0)}(p)$ for the origin
     specialization. This homotopy invariant is independent of any physical flux
-    insertion assigned to $p$.
+    insertion assigned to $p$. A path collects $u$ when it crosses the line $x=c_x$ eastward and $v$ when it crosses the line
+    $y=c_y$ northward; the loop around $c$ reads $uvu^{-1}v^{-1}$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ \sites{5}{5} \\ \wire (3,.5), (3,5.5) : blue, heavy, start=u \\ \wire (.5,3), (5.5,3) : green, heavy, end=v \\ : red, label=none, > \along (2.5,2.5)..(3.5,3.5), cycle } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Restricted moves preserve the based seam word]%
@@ -509,10 +497,11 @@ of bonds incident to $s=(x+1,y+1)$.
     \uses{def:peps_dual_flux_path,def:peps_dual_flux_homotopy}
     Given $R\subseteq X$, assign a fibre $Y_a$ to each dual vertex $a\in X$ and
     a map $F_e:Y_a\to Y_b$ to each labelled step $e:a\to b$ such that
-    $F_{e^{-1}}\circ F_e=\mathrm{id}_{Y_a}$ and
-    $F_{\mathrm{N}(x+1,y)}\circ F_{\mathrm{E}(x,y)}
-        =F_{\mathrm{E}(x,y+1)}\circ F_{\mathrm{N}(x,y)}$ whenever
-    $(x+1,y+1)\in R$. Define transport $F_p:Y_a\to Y_b$ along a dual path by
+    $F_{e^{-1}}\circ F_e=\mathrm{id}_{Y_a}$ and, whenever $(x+1,y+1)\in R$, the square
+    \begin{tnmath}
+        \[ \diagram{ Y_{(x,y+1)} & Y_{(x+1,y+1)} \\ Y_{(x,y)} & Y_{(x+1,y)} \\ F_{\mathrm E(x,y+1)} \wire (1,2), (2,2) \\ F_{\mathrm N(x+1,y)} : label=right \wire (2,1), (2,2) \\ F_{\mathrm N(x,y)} : label=left \wire (1,1), (1,2) \\ F_{\mathrm E(x,y)} : label=below \wire (1,1), (2,1) } \]
+    \end{tnmath}
+    commutes. Define transport $F_p:Y_a\to Y_b$ along a dual path by
     ordered composition of its step maps.
 \end{definition}
 
@@ -706,7 +695,10 @@ of bonds incident to $s=(x+1,y+1)$.
     \uses{def:peps_dual_path_word,def:peps_dual_finite_presentation}
     For a dual square with lower-left base $v\in X$, denote its bottom, right,
     left, and top positive generators in $\mathrm{FG}(X\sqcup X)$ by
-    $A,B,C,D$, so its face relator is $r_v^{\rm face}=BAC^{-1}D^{-1}$.
+    $A,B,C,D$, so its face relator is $r_v^{\rm face}=BAC^{-1}D^{-1}$:
+    \begin{tnmath}
+        \[ \diagram{ v+(0,1) & v+(1,1) \\ v & v+(1,0) \\ D \wire (1,2), (2,2) \\ B : label=right \wire (2,1), (2,2) \\ C : label=left \wire (1,1), (1,2) \\ A : label=below \wire (1,1), (2,1) } \]
+    \end{tnmath}
     Define free-group endomorphisms $\sigma_v^{\rm W}$ and $\sigma_v^{\rm S}$
     fixing all other generators by
     \begin{align}
@@ -1126,7 +1118,10 @@ primal corners.
     coefficient at every fixed perimeter configuration $\theta$ agrees for $p$
     and $q$, and hence contraction against any arbitrary (possibly correlated)
     joint boundary tensor $B$ is unchanged
-    \cite[Lemma~6.14]{Schuch2010PEPS}.
+    \cite[Lemma~6.14]{Schuch2010PEPS}:
+    \begin{tnmath}
+        \[ \tn[lattice]{ V_{\rm int} : region, orange, inside \on (2,2)..(4,3) \\ \sites{5}{4} \\ p : red, -> \along (1.5,1.5), (4.5,1.5), (4.5,3.5) } = \tn[lattice]{ V_{\rm int} : region, orange, inside \on (2,2)..(4,3) \\ \sites{5}{4} \\ q : red, -> \along (1.5,1.5), (1.5,3.5), (4.5,3.5) } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:peps_square_dual_homotopy_complete,thm:peps_labelled_open_delta}
@@ -1157,7 +1152,10 @@ primal corners.
     plaquette $q$ defines a four-step counterclockwise closed walk around its
     four-vertex corner region; on the open $7\times7$ lattice, the twelve-site
     perimeter of $[0,3]\times[0,3]$ forms an annular observation walk around
-    the four-step eastward dual string from $(1,1)$ to $(5,1)$.
+    the four-step eastward dual string from $(1,1)$ to $(5,1)$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=.75]{ : region, orange, label=none \on (0,0)..(3,0), (0,3)..(3,3), (0,1)..(0,2), (3,1)..(3,2)  \\ : site, dot, gray, label=none \for x=0..6, y=0..6 \\ U_g : red, label=none, -> \along (1.5,1.5), (5.5,1.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Open-square graph detection, immobility, vacuum density, and annular obstruction]%
@@ -1263,11 +1261,14 @@ primal corners.
     lattice, a finite set $E(p)$ of crossed primal internal edges, and the
     uncrossed primal subgraph $\Delta_p$ obtained by deleting $E(p)$ from the
     $(W+1)\times(H+1)$ square-lattice graph. Adjoining one degree-one perimeter
-    vertex per dangling leg in the $2(W+H+2)$-element perimeter set
+    vertex per dangling leg (the open legs of the picture) in the $2(W+H+2)$-element perimeter set
     $\mathcal L_{W,H}$ yields the extended open-square graph
     $\widetilde\Gamma_{W,H}$ on the physical region $P_{\rm phys}$ together
     with $\mathcal L_{W,H}$, equipped with edge and boundary bijections and
-    its uncrossed internal subgraph $\widetilde\Delta_p$.
+    its uncrossed internal subgraph $\widetilde\Delta_p$. A bulk region $R$, the neighborhood $B(R)$ around it, and a dual path $p$ that avoids $B(R)$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=.75]{ : region, yellow, label=none \face (3.3,3.3)..(5.7,5.7) \\ R : region, orange, inside \on (4,4)..(5,5) \\ \sites{8}{8} \\ p : red, -> \along (2.5,4.5), (2.5,6.5), (6.5,6.5), (6.5,4.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Open-square avoiding detours and connected uncrossed complement]%
@@ -1525,7 +1526,11 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
     adjacent corners around $q$. Contracting the four copies of $A$ along these
     internal bonds with identity bond weights over every open perimeter boundary
     assignment $\theta\in V^{4\times 2}$ spans the local plaquette ground space
-    $\mathcal G_q^{\rm lab}\subseteq(\C^d)^{S_q^{\rm lab}}$. A local plaquette
+    $\mathcal G_q^{\rm lab}\subseteq(\C^d)^{S_q^{\rm lab}}$:
+    \begin{tnmath}
+        \[ \mathcal G_q^{\rm lab} = \operatorname{span}\Bigl\{ \tn[lattice, left={\theta_1,\theta_2}, front={\theta_3,\theta_4}, right={\theta_6,\theta_5}, back={\theta_8,\theta_7}]{ A & A \\ A & A } \;:\; \theta\in V^{4\times2} \Bigr\}. \]
+    \end{tnmath}
+    A local plaquette
     parent interaction $P_q$ is a positive semidefinite operator on
     $(\C^d)^{S_q^{\rm lab}}$ with $\ker P_q=\mathcal G_q^{\rm lab}$, and
     $\Pi_q^{\rm lab}$ denotes the orthogonal projector onto
@@ -1649,7 +1654,10 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
               $H_{u_{g,h}}(-1,-1)=h^{-1}ghg^{-1}$; hence whenever $gh=hg$,
               every plaquette parent $P_q$ annihilates the torus closure
               $\Psi_{g,h}$ \cite[Theorem~5.5, Definition~5.6, and
-                  Lemma~6.14]{Schuch2010PEPS}.
+                  Lemma~6.14]{Schuch2010PEPS}. The two seams meet in the plaquette $(-1,-1)$:
+              \begin{tnmath}
+                  \[ \Psi_{g,h} = \tn[lattice, periodic=xy]{ : face, orange \face (2,2)..(3,3) \\ \sites{4}{4} \\ U_h : blue, label=below \along (2.5,.5), (2.5,4.5)  \\ U_g : red, label=left \along (.5,2.5), (4.5,2.5) } \]
+              \end{tnmath}
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
@@ -1721,6 +1729,10 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
         = l_1^{-1}t_1\,d_2^{-1}l_2\,r_3^{-1}d_3\,t_0^{-1}r_0.
         \label{eq:peps_torus_labelled_virtual_holonomy}
     \end{align}
+    with the eight labels between neighboring corners in the order in which they are met around $q$:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ \alpha_0 : (90:1)=t_0, (0:1)=r_0 \at (0,0) \\ \alpha_1 : (90:1)=t_1, (180:1)=l_1 \at (3,0) \\ \alpha_2 : (270:1)=d_2, (180:1)=l_2 \at (3,3) \\ \alpha_3 : (270:1)=d_3, (0:1)=r_3 \at (0,3) } \]
+    \end{tnmath}
     Then $\mathcal H$ is invariant under independent left $G$-translations at
     the four corners and satisfies $\mathcal H=1$ on every identity-bond open
     plaquette tuple. At every plaquette $q\in X$, there exists a fixed complete

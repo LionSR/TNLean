@@ -21,70 +21,27 @@ terminal metrics. The endpoint substitutions are
     \label{eq:al_scan_recursive_substitution}
 \end{align}
 
+\begin{tntensors}
+    \tndeclare{T_k}{coisometry, gray, wide=2}
+    \tndeclare{T_{k+1}}{coisometry, gray, wide=4}
+    \tndeclare{C}{coisometry, yellow, wide=2}
+    \tndeclare{A_0,A_1,A_{00},A_{01},A_{10},A_{11}}{state, blue}
+    \tndeclare{\widetilde A_0,\widetilde A_1}{state, orange}
+\end{tntensors}
 \begin{figure}[ht]
     \centering
-    % Evaluation schematic, not a tensor contraction. Each box denotes a
-    % whole fixed tree (T_k or C) or a terminal matrix (A_i or A_ij).
-    % A dotted string abbreviates an evaluation path, directed toward the
-    % root box. It is not an index: no contracted or open tensor legs occur,
-    % so every panel has empty tensor boundary signature.
-    % Two representative histories and two representative charges are drawn;
-    % no claim is made that either actual finite tree has only two leaves.
-    % A_i = A_(h_i); tilde A_i = tilde A_(h_i);
-    % A_ij = A_(extendHistory h_i c_j). The two C boxes are the same fixed tree.
-    % All labels are inside boxes. Empty grid rows and columns separate them;
-    % no warning, label, bounding-box, or equation check is disabled.
-    % Native relative endpoints keep incoming strings separate outside each
-    % root box: bare names would meet at its center and violate the string
-    % crossing rule, even though the opaque box would hide that meeting.
-    \tenkzkernel
-    \begin{tenkzequation}
-        \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none, west=none, east=none]
-            \tn[at=(1,2), name=fillOldRoot, skin=box]{T_k}
-            \tn[at=(3,1), name=fillOldZero, skin=box]{A_0}
-            \tn[at=(3,3), name=fillOldOne, skin=box]{A_1}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=fillOldPathZero]{0.5 n of fillOldZero}{0.5 sw of fillOldRoot}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=fillOldPathOne]{0.5 n of fillOldOne}{0.5 se of fillOldRoot}
-        \end{tenkz}
-        $\xrightarrow{\mathrm{fill}}$
-        \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none, west=none, east=none]
-            \tn[at=(1,2), name=fillNewRoot, skin=box]{T_k}
-            \tn[at=(3,1), name=fillNewZero, skin=box]{\widetilde A_0}
-            \tn[at=(3,3), name=fillNewOne, skin=box]{\widetilde A_1}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=fillNewPathZero]{0.5 n of fillNewZero}{0.5 sw of fillNewRoot}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=fillNewPathOne]{0.5 n of fillNewOne}{0.5 se of fillNewRoot}
-        \end{tenkz}
-    \end{tenkzequation}
-    \begin{tenkzequation}
-        \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none, west=none, east=none]
-            \tn[at=(1,2), name=chargeOldRoot, skin=box]{T_k}
-            \tn[at=(3,1), name=chargeOldZero, skin=box]{\widetilde A_0}
-            \tn[at=(3,3), name=chargeOldOne, skin=box]{\widetilde A_1}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=chargeOldPathZero]{0.5 n of chargeOldZero}{0.5 sw of chargeOldRoot}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=chargeOldPathOne]{0.5 n of chargeOldOne}{0.5 se of chargeOldRoot}
-        \end{tenkz}
-        $\xrightarrow{\mathrm{charge}}$
-        \begin{tenkz}[rows={wire,wire,wire,wire,wire}, cols=7, bonds=none, west=none, east=none]
-            \tn[at=(1,4), name=chargeNewRoot, skin=box]{T_k}
-            \tn[at=(3,2), name=chargeNewChoiceZero, skin=box]{C}
-            \tn[at=(3,6), name=chargeNewChoiceOne, skin=box]{C}
-            \tn[at=(5,1), name=chargeNewZeroZero, skin=box]{A_{00}}
-            \tn[at=(5,3), name=chargeNewZeroOne, skin=box]{A_{01}}
-            \tn[at=(5,5), name=chargeNewOneZero, skin=box]{A_{10}}
-            \tn[at=(5,7), name=chargeNewOneOne, skin=box]{A_{11}}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=chargeNewHistoryZero]{0.5 n of chargeNewChoiceZero}{0.5 sw of chargeNewRoot}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=chargeNewHistoryOne]{0.5 n of chargeNewChoiceOne}{0.5 se of chargeNewRoot}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=chargeNewPathZeroZero]{0.5 n of chargeNewZeroZero}{0.5 sw of chargeNewChoiceZero}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=chargeNewPathZeroOne]{0.5 n of chargeNewZeroOne}{0.5 se of chargeNewChoiceZero}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=chargeNewPathOneZero]{0.5 n of chargeNewOneZero}{0.5 sw of chargeNewChoiceOne}
-            \tnwire[kind=string, stroke=dotted, dir=to, name=chargeNewPathOneOne]{0.5 n of chargeNewOneOne}{0.5 se of chargeNewChoiceOne}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ T_k & \\ A_0 & A_1 } \quad\xrightarrow{\ \mathrm{fill}\ }\quad \tn{ T_k & \\ \widetilde A_0 & \widetilde A_1 } \\
+            \tn{ T_k & \\ \widetilde A_0 & \widetilde A_1 } \quad\xrightarrow{\ \mathrm{charge}\ }\quad
+            \tn{ T_k : wide=4 & & & \\ C & & C & \\ A_{00} & A_{01} & A_{10} & A_{11} } = \tn{ T_{k+1} & & & \\ A_{00} & A_{01} & A_{10} & A_{11} }
+        \end{gather*}
+    \end{tnmath}
     \caption{Schematic of the recursive scan trees in
         (\ref{eq:al_scan_recursive_substitution}). Here $A_i=A_{h_i}$,
         $\widetilde A_i=\widetilde A_{h_i}$, and
-        $A_{ij}=A_{h_i\frown c_j}$. Dotted arrows abbreviate whole evaluation
-        paths; only two histories and two choices per history are shown.
+        $A_{ij}=A_{h_i\frown c_j}$. Each trapezoid is a whole fixed tree, evaluated from its leaves below to its root above;
+        only two histories and two choices per history are shown.
         The deterministic fill changes terminal metrics on the same tree.
         The charge attaches the same fixed choice tree at every history leaf
         and relabels $(h,c)$ by $h\frown c$, giving $T_{k+1}$.
