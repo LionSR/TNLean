@@ -254,13 +254,13 @@ theorem quasiLocalExpectation_groundSpaceProjection_eq_one_of_le {E : ℕ}
     (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
     (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) (a : ℤ) (N : ℕ)
-    (hle : (groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap ≤
-      (groundSpace B N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :
+    (hle : groundSpace A N ≤ groundSpace B N) :
     quasiLocalExpectation A hTP hρ hfix htr
       (quasiLocalIntervalObservable α a N (groundSpaceProjectionMatrix B N)) = 1 := by
   have hzero := quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
     A hTP hρ hfix htr a (1 - groundSpaceProjectionMatrix B N) fun v hv =>
-      (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff B N v).mpr (hle hv)
+      (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff B N v).mpr
+        (Submodule.map_mono hle hv)
   rw [map_sub, map_one, map_sub,
     (quasiLocalExpectation_isState A hTP hρ hfix htr).2.1] at hzero
   exact (sub_eq_zero.mp hzero).symm
