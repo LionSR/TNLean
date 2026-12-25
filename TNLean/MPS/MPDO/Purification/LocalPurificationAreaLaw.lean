@@ -212,19 +212,6 @@ theorem trace_purificationDensity_eq_pureState
     _ = Matrix.trace (MPSTensor.pureState (purificationTensor A) N) :=
       Matrix.trace_submatrix_equiv finFunctionFinEquiv.symm _
 
-/-- A purifying MPS with nonzero finite-chain norm has positive bond
-dimension. -/
-theorem purifyingBondDimension_pos_of_trace_ne_zero
-    {dP DP N : ℕ} (A : MPSTensor dP DP)
-    (htr : Matrix.trace (MPSTensor.pureState A N) ≠ 0) :
-    0 < DP := by
-  by_contra hDP
-  have hDP0 : DP = 0 := Nat.eq_zero_of_not_pos hDP
-  subst DP
-  apply htr
-  simp [MPSTensor.pureState, MPTensor.mpv, MPTensor.coeff, Matrix.trace,
-    Matrix.vecMulVec_apply]
-
 /-- The normalized-form finite-chain operator of an explicit local purification
 is the image of the corresponding purifying operator under the two block
 ancillary traces across any contiguous cut. The identity also holds at common
@@ -294,7 +281,10 @@ using the local purification of arXiv:1606.00608, Section 4.3. -/
 theorem IsLPDO.exists_forall_bipartitionedNormalizedMPO_eq_blockAncillaryTrace
     {M : MPOTensor d D} (hLPDO : IsLPDO M) :
     ∃ (dK D' : ℕ)
-      (A : Fin d → Fin dK → Matrix (Fin D') (Fin D') ℂ),
+      (A : Fin d → Fin dK → Matrix (Fin D') (Fin D') ℂ)
+      (e : Fin D ≃ Fin D' × Fin D'),
+      (∀ i j : Fin d, M (i, j) = (∑ k : Fin dK,
+        (A i k) ⊗ₖ ((A j k).map (starRingEnd ℂ))).submatrix ↑e ↑e) ∧
       ∀ (N L K : ℕ) (h : N = L + K),
         bipartitionedNormalizedMPO M N L K h =
           Matrix.tensorMapBoth
@@ -303,7 +293,7 @@ theorem IsLPDO.exists_forall_bipartitionedNormalizedMPO_eq_blockAncillaryTrace
             (bipartitionedNormalizedMPO
               (doubledTensor (purificationTensor A)) N L K h) := by
   obtain ⟨dK, D', A, e, hcoeff⟩ := hLPDO
-  exact ⟨dK, D', A, fun N L K h ↦
+  exact ⟨dK, D', A, e, hcoeff, fun N L K h ↦
     bipartitionedNormalizedMPO_eq_tensorMapBoth_blockAncillaryTraceMap
       M A e hcoeff N L K h⟩
 
@@ -327,7 +317,7 @@ theorem mutualInfoChain_le_of_bipartitioned_channel_image
     (himage : bipartitionedNormalizedMPO M N L (N - L) (by omega) =
       Matrix.tensorMapBoth S T
         (bipartitionedNormalizedMPO (doubledTensor A) N L (N - L) (by omega)))
-    (hM : (mpo M N).PosSemidef) (hD' : 0 < D')
+    (hM : (mpo M N).PosSemidef)
     (htrA : Matrix.trace (MPSTensor.pureState A N) ≠ 0) :
     mutualInfoChain M N L hL hM ≤ 4 * Real.log D' := by
   rw [mutualInfoChain]
@@ -350,7 +340,7 @@ theorem mutualInfoChain_le_of_bipartitioned_channel_image
           · apply bipartitionedNormalizedMPO_trace
             simpa [mpo_doubledTensor] using htrA
     _ = (doubledTensor A).mutualInfoChain N L hL (doubledTensor_posSemidef A N) := rfl
-    _ ≤ 4 * Real.log D' := mutualInfoChain_doubledTensor_le A N L hL hD' htrA
+    _ ≤ 4 * Real.log D' := mutualInfoChain_doubledTensor_le A N L hL htrA
 
 /-- **Mutual-information bound from explicit local-purification data.** If an
 MPO tensor is the ancillary contraction of a purifying MPS tensor, then its
@@ -378,7 +368,6 @@ theorem mutualInfoChain_le_of_lpdoWitness
   · exact blockAncillaryTraceMap_isChannel d dK (N - L)
   · exact bipartitionedNormalizedMPO_eq_tensorMapBoth_blockAncillaryTraceMap
       M A e hcoeff N L (N - L) (by omega)
-  · exact purifyingBondDimension_pos_of_trace_ne_zero (purificationTensor A) htrA
   · exact htrA
 
 /-- An LPDO with nonzero finite-chain trace admits purifying data whose bond
