@@ -805,6 +805,7 @@ public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicGap
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicObstruction
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesUniformGap
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
 public import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
 public import TNLean.MPS.Examples.PVBS.PVBSOpenChainGap
