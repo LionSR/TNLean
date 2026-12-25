@@ -2807,6 +2807,7 @@ public import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
 public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
 public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeTubeProjectors
 public import TNLean.PEPS.Examples.ValenceBondSolid
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
@@ -3152,6 +3153,7 @@ public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorBasis
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+public import TNLean.PEPS.Injectivity.TorusSector.GroupTubeAlgebra
 public import TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram

@@ -126,3 +126,105 @@
     $\sum_C|\operatorname{Cl}(Z_G(g_C))|$, which is the number of pairs
     $(C,\chi)$, so the vectors are linearly independent.
 \end{proof}
+
+\begin{definition}[Enlarged operators]%
+    \label{def:peps_group_tube}
+    \lean{TNLean.PEPS.groupTube,
+        TNLean.PEPS.groupTubeProjector}
+    \leanok
+    Let $\rho\colon G\to\mathcal A$ be a homomorphism of a finite group to the
+    units of a complex algebra, for instance $\rho(g)=L_g^{\otimes N}$. The
+    enlarged operators are
+    \begin{align}
+        T_{g,h}=\rho(g)\otimes\ket{ghg^{-1}}\bra h,\qquad g,h\in G.
+        \label{eq:peps_group_tube}
+    \end{align}
+    For $h\in G$ and a function $\chi$ on the centralizer $Z_G(h)$ let
+    \begin{align}
+        P_{h,\chi}=\frac{\chi(1)}{|Z_G(h)|^2}\sum_{k\in G}\sum_{g\in Z_G(h)}
+        \chi(g^{-1})\,\rho(k^{-1}gk)\otimes\ket{k^{-1}hk}\bra{k^{-1}hk}.
+        \label{eq:peps_group_tube_projector}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Multiplication of the quantum double]%
+    \label{lem:peps_group_tube_mul}
+    \lean{TNLean.PEPS.groupTube_mul_groupTube,
+        TNLean.PEPS.conjTranspose_groupTube,
+        TNLean.PEPS.linearIndependent_groupTube}
+    \leanok
+    \uses{def:peps_group_tube}
+    One has $T_{g,h}T_{g',h'}=\delta_{h,\,g'h'g'^{-1}}\,T_{gg',h'}$, the product
+    of the Drinfeld double of $G$ \cite[Section~III.B]{Cirac2021Matrix}. If
+    $\rho(g)^*=\rho(g^{-1})$, then $T_{g,h}^*=T_{g^{-1},\,ghg^{-1}}$. If the
+    $\rho(g)$ are linearly independent, so are the $T_{g,h}$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The first two claims are immediate from (\ref{eq:peps_group_tube}). In a
+    vanishing combination $\sum c_{g,h}T_{g,h}$ the entry between $\ket x$ and
+    $\bra h$ is $\sum_{ghg^{-1}=x}c_{g,h}\rho(g)=0$, so all coefficients vanish.
+\end{proof}
+
+\begin{theorem}[Minimal central idempotents of the quantum double]%
+    \label{thm:peps_group_tube_idempotents}
+    \lean{TNLean.PEPS.groupTubeProjector_mul_self,
+        TNLean.PEPS.groupTubeProjector_mul_of_ne,
+        TNLean.PEPS.groupTubeProjector_mul_of_not_isConj,
+        TNLean.PEPS.sum_groupTubeProjector,
+        TNLean.PEPS.commute_groupTubeProjector,
+        TNLean.PEPS.groupTubeProjector_mem_span,
+        TNLean.PEPS.exists_eq_sum_groupTubeProjector,
+        TNLean.PEPS.eq_zero_or_eq_groupTubeProjector}
+    \leanok
+    \uses{def:peps_group_tube}
+    Let $\mathcal T$ be the span of the $T_{g,h}$. Choose one representative $h$
+    of each conjugacy class, and let $\chi$ run over the irreducible characters
+    of $Z_G(h)$. The operators $P_{h,\chi}$ lie in $\mathcal T$, commute with
+    $\mathcal T$, are idempotent and mutually orthogonal, and have sum $1$. They
+    span the centre of $\mathcal T$, and a central idempotent $E$ of
+    $\mathcal T$ with $EP_{h,\chi}=E$ is $0$ or $P_{h,\chi}$
+    \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:class_function_fourier_inversion}
+    Let $e_\chi=\frac{\chi(1)}{|Z_G(h)|}\sum_{g\in Z_G(h)}\chi(g^{-1})\rho(g)$.
+    These are the images of the isotypic projections of the regular
+    representation of $Z_G(h)$, so they are orthogonal idempotents with sum $1$
+    and commute with $\rho(Z_G(h))$. Hence $\rho(k)^{-1}e_\chi\rho(k)$ depends
+    only on $k^{-1}hk$, and $P_{h,\chi}$ is the diagonal operator with this entry
+    at $k^{-1}hk$ and with entry $0$ outside the class of $h$. This gives the
+    relations between the $P_{h,\chi}$, and that they commute with every
+    $T_{g,y}$.
+
+    Let $z\in\mathcal T$ commute with $\mathcal T$. By commutation with
+    $T_{1,h}$ it is diagonal, $z=\sum_h z_h\otimes\ket h\bra h$ with $z_h$ in
+    the span of $\rho(Z_G(h))$, and by commutation with $T_{g,h}$ one has
+    $z_{ghg^{-1}}\rho(g)=\rho(g)z_h$. So $z_h$ commutes with $\rho(Z_G(h))$ and
+    equals its average over conjugations. By
+    Lemma~\ref{lem:class_function_fourier_inversion} this average is a
+    combination $\sum_\chi c_{h,\chi}e_\chi$, and $z=\sum c_{h,\chi}P_{h,\chi}$.
+    In particular $zP_{h,\chi}=c_{h,\chi}P_{h,\chi}$. If $z^2=z$ and
+    $zP_{h,\chi}=z$, then $c_{h,\chi}\in\{0,1\}$ or $P_{h,\chi}=0$.
+\end{proof}
+
+\begin{corollary}[Sector projectors of the toric code]%
+    \label{cor:toric_code_tube_projectors}
+    \lean{TNLean.PEPS.groupTubeProjector_toricCode,
+        TNLean.PEPS.monoidHom_mem_irreducibleCharacters}
+    \leanok
+    \uses{def:peps_group_tube}
+    Let $G=\mathbb Z_2$ and let $X$ be the image of the generator. For the two
+    characters of $\mathbb Z_2$ and $h\in\{0,1\}$ the idempotents
+    (\ref{eq:peps_group_tube_projector}) are
+    $\tfrac12(1\pm X)\otimes\ket h\bra h$. For $\rho(g)=L_g^{\otimes N}$ these are
+    the projections $(1\pm X^{\otimes N})\otimes\ket h\bra h$ of
+    \cite[Section~III.B]{Cirac2021Matrix}, which leaves out the factor
+    $\tfrac12$.
+\end{corollary}
+
+\begin{proof}\leanok
+    The group is commutative, so $Z_G(h)=G$ and all conjugations in
+    (\ref{eq:peps_group_tube_projector}) are trivial.
+\end{proof}
