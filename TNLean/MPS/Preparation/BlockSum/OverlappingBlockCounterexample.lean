@@ -299,7 +299,8 @@ theorem nonNormalApproxOverlap_overlappingBlockTensor {q M : ℕ} (hq : q ≠ 0)
 and `1/2 ≤ u² ≤ 1`. -/
 private theorem overlappingBlockU_V_bounds (q : ℕ) :
     0 ≤ overlappingBlockV q ∧ 0 ≤ overlappingBlockU q ∧ overlappingBlockU q ≤ 1 ∧
-      1 / 2 ≤ overlappingBlockU q ^ 2 ∧ overlappingBlockOverlap q ^ 2 / 4 ≤ overlappingBlockV q ^ 2 ∧
+      1 / 2 ≤ overlappingBlockU q ^ 2 ∧
+      overlappingBlockOverlap q ^ 2 / 4 ≤ overlappingBlockV q ^ 2 ∧
       overlappingBlockV q ^ 2 ≤ overlappingBlockOverlap q ^ 2 / 2 := by
   have huv := overlappingBlockU_sq_add_overlappingBlockV_sq q
   have hv0 : 0 ≤ overlappingBlockV q := div_nonneg (sub_nonneg.2 (Real.sqrt_le_sqrt
@@ -330,8 +331,8 @@ theorem le_one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor {q M : ℕ
         (ghzAmplitude (bntWeight overlappingBlockWeight (M * q)))
         (fun j => embedPair (fun _ : Fin 1 => j)
           (fixedPointPair (1 : Matrix (Fin 1) (Fin 1) ℂ)))‖ := by
-  rw [nonNormalApproxOverlap_overlappingBlockTensor hq (by omega), Complex.norm_real, Real.norm_eq_abs,
-    nine_div_pow_eq]
+  rw [nonNormalApproxOverlap_overlappingBlockTensor hq (by omega), Complex.norm_real,
+    Real.norm_eq_abs, nine_div_pow_eq]
   set s := overlappingBlockOverlap q
   set u := overlappingBlockU q
   set v := overlappingBlockV q
