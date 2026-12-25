@@ -17,6 +17,7 @@
     \tndeclare{U}{gate, yellow, wide=3, up[heavy]}
     \tndeclare{V_j}{gate, yellow, wide=2, up=none, up[heavy], down[blue]}
     \tndeclare{B_j}{mps, gray, bond[blue]}
+    \tndeclare{C_{j,k}}{mps, gray}
     \tndeclare{X_{j,k}}{matrix, yellow, right[blue]}
     \tndeclare{X_{j,k}^{-1}}{matrix, yellow, left[blue]}
 \end{tntensors}
@@ -28,18 +29,14 @@ measurements and then applying the isometries
 $W\colon\ket j\mapsto\ket{\omega_j}$ and the isometries of the blocked tensor
 as circuits. With the block length $q\propto\log(N/\varepsilon)$, ``If instead
 measurements are only used for the preparation of $\ket{\chi_{N/q}}$, the depth
-is $O(\log(N/\varepsilon))$''. This subsection develops the register GHZ-type
-state preparation, block-unitary primitives, and the full original-site
-preparation for arbitrary translation-invariant tensors
-(Theorem~\ref{thm:ldp_all_ti_measurement_source})
+is $O(\log(N/\varepsilon))$''. Theorem~\ref{thm:ldp_all_ti_measurement_source}
+proves this for all translation-invariant tensors, on the original sites
 \cite{gap:mswc24_measurement_preparation_scope};
-Section~\ref{sec:ldp_overlapping_measurements} proves the overlapping-block
-measurement preparation for direct sums of normal blocks. On the chain of
-$N$ sites the label of each block is stored in the last sites of the block, and
-the one-round construction prepares the GHZ-type state in depth $O(q)$,
-while Lemma~\ref{thm:ldp_sparse_window_ghz} prepares it in constant depth
-using additional measurement rounds. The sequential block isometries take
-depth $O(q)$.
+Section~\ref{sec:ldp_overlapping_measurements} treats overlapping blocks for
+direct sums of normal blocks. The label of each block is stored in its last
+sites. One round of measurements prepares the GHZ-type state in depth $O(q)$,
+as deep as the sequential block isometries; more rounds do it in constant
+depth (Lemma~\ref{thm:ldp_sparse_window_ghz}).
 
 \begin{definition}[Registers and the GHZ-type state on them]
     \label{def:ldp_window_ghz_state}
@@ -72,8 +69,8 @@ depth $O(q)$.
     Definition~\ref{def:ldp_pair_family_fixed_point}, with the label of each
     block stored in its register,
     \begin{tnmath}
-        \[ \ket{\chi_M} = \sum_j\alpha_j\ket j_{R_1}\otimes\cdots\otimes\ket j_{R_M}
-            = \tn{ \alpha & \bullet : up=R_1, down=none & \bullet : up=R_2, down=none & \cdots & \bullet : up=R_M, right=none, down=none }. \]
+        \[ \ket{\chi_M} = \tn{
+\alpha & \bullet : up=R_1, down=none & \bullet : up=R_2, down=none & \cdots & \bullet : up=R_M, right=none, down=none }. \]
     \end{tnmath}
     The configuration $x_j$ carries
     $(\delta(j),0,\dots,0)$ on every pair window and $0$ outside the windows.
@@ -97,7 +94,7 @@ depth $O(q)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    The blocks are pairwise disjoint, and so are the pair windows; this is
+    The blocks are disjoint, and so are the pair windows; apply
     Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint}.
 \end{proof}
 
@@ -158,7 +155,7 @@ depth $O(q)$.
                 \meter(a_0); \meter(a_1); \meter(a_2) } \]
     \end{tnmath}
     The circuit has depth $O(L)$. Measuring every
-    ancilla, with outcomes $m_k\in\mathbb Z_d^{r_1}$ and partial sums
+    ancilla, with outcomes $m_k\in\mathbb Z_d^{r_1}$ and
     $p_k=m_0+\cdots+m_{k-1}$, and correcting by adding $m_k$ on the ancilla of $R_k$ and
     $-p_k$ on $R_k$ site by site gives, by Lemma~\cite[``Placed operators acting on configurations'']{QICLean2026Blueprint},
     a corrected vector with amplitude $\alpha(x|_{R_0})$ at a
@@ -166,8 +163,8 @@ depth $O(q)$.
     $m_k+(x|_{R_{k+1}}-p_{k+1})-(x|_{R_k}-p_k)=0$ for every $k$, cyclically, and
     amplitude $0$ elsewhere. These conditions hold exactly when
     $\sum_km_k=0$ and all the registers of $x$ agree. So every outcome with
-    $\sum_km_k=0$ gives the GHZ-type state, and every other outcome gives the
-    zero vector, which has probability zero.
+    $\sum_km_k=0$ gives the GHZ-type state, and every other one has
+    probability zero.
 \end{proof}
 
 \begin{lemma}[Constant-depth GHZ preparation on sparse registers]
@@ -204,9 +201,7 @@ depth $O(q)$.
     partition into $M\ge1$ blocks of lengths $\ell_k\ge3r_1$ and every unit
     vector $\alpha$ on $(\C^d)^{\otimes r_1}$, the GHZ-type state of
     Definition~\ref{def:ldp_window_ghz_state} is prepared by measurement rounds
-    of total quantum depth at most $C$. There is no upper bound on $\ell_k$.
-    Every site outside the specified registers ends in $\ket0$. The statement
-    includes $M=1$ and every combination of even and odd block lengths.
+    of total quantum depth at most $C$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -228,11 +223,9 @@ depth $O(q)$.
     Measuring and correcting the ancillas as in
     Lemma~\ref{thm:ldp_window_ghz_measurement} enforces the cyclic consistency
     condition $\sum_k m_k=0$; every other outcome has zero probability.
-    The same correction acts on every label amplitude, preserving coherent
-    superpositions. Quantum layers on neighbouring sites are counted;
-    on-site measurements, outcome-dependent on-site corrections, and global
-    classical communication are free. No postselection, additional physical
-    sites, or free unitary on an entire block is used.
+    The correction is the same for all labels. Quantum layers on neighbouring
+    sites are counted; on-site measurements, on-site corrections that depend on
+    the outcomes, and classical communication are free.
 \end{proof}
 
 \begin{lemma}[Sequential factorization on the first inputs]
@@ -249,10 +242,7 @@ depth $O(q)$.
     tensor $B=VP$ of tensors $A_1,\dots,A_q$, one on each site,
     $V=BP^{-1}$ has the matrix elements
     $\bra{i_1\cdots i_q}V\ket x=\sum_{\alpha,\beta}
-        (A_1^{i_1}\cdots A_q^{i_q})_{\alpha\beta}(P^{-1})_{(\alpha,\beta),x}$;
-    for equal tensors $A_p=A$ this reads
-    $\sum_{\alpha,\beta}(A^{i_1}\cdots A^{i_q})_{\alpha\beta}
-        (P^{-1})_{(\alpha,\beta),x}$ with $B=\mathcal B_q$.
+        (A_1^{i_1}\cdots A_q^{i_q})_{\alpha\beta}(P^{-1})_{(\alpha,\beta),x}$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -279,7 +269,6 @@ depth $O(q)$.
     block length $q\geq3r_1$ at which every blocked tensor $B_j=V_jP_j$ is
     injective and $B_j^\dagger B_{j'}=0$ for $j\neq j'$, some unitary $U$ on $q$
     sites, a product of at most $Cq$ gates on neighbouring sites, satisfies
-    $U\ket{\iota_j(l),0,\iota_j(r)}=V_j\ket{l,r}$,
     \begin{tnmath}
         \[ \tn{ U : down_1=\iota_j(l), down_3=\iota_j(r) & & \\ & |0\rangle & }
             = \tn[down={l,r}]{ V_j & }, \]
@@ -313,8 +302,7 @@ depth $O(q)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Lemma~\ref{lem:ldp_normal_gap} gives such a bound $t_j$ for every block;
-    taking $t=\max_jt_j$ bounds them all.
+    Take the largest of the bounds of Lemma~\ref{lem:ldp_normal_gap}.
 \end{proof}
 
 \begin{lemma}[Normal sectors after fixed blocking]
@@ -340,21 +328,15 @@ depth $O(q)$.
     Lemma~\ref{thm:cpsv_canonical_form_representative_after_blocking}
     gives left-canonical normal blocks $C_{j,k}$ with weights $\lambda_{j,k}$.
     By Lemma~\ref{thm:cpsv_canonical_form_bnt_refinement}, choose one
-    representative $B_j$ per phase class and invertible gauges $X_{j,k}$ such that
-    \[
-        C_{j,k}^{i}=z_{j,k}X_{j,k}B_j^{i}X_{j,k}^{-1},
-        \qquad |z_{j,k}|=1,\qquad \mu_{j,k}=\lambda_{j,k}z_{j,k}.
-    \]
-    Cancellation of adjacent gauges around the ring gives
+    representative $B_j$ per phase class and invertible gauges $X_{j,k}$ such that,
+    with $|z_{j,k}|=1$ and $\mu_{j,k}=\lambda_{j,k}z_{j,k}$,
     \begin{tnmath}
-        \begin{align*}
-            \lambda_{j,k}^{M}\ket{\phi_M(C_{j,k})}
-             & = \mu_{j,k}^{M}\;\tn[trace]{ X_{j,k} & B_j & X_{j,k}^{-1} & X_{j,k} & B_j & X_{j,k}^{-1} & \cdots & X_{j,k} & B_j & X_{j,k}^{-1} } \\
-             & = \mu_{j,k}^{M}\;\tn[trace]{ B_j & B_j & \cdots & B_j }
-            = \mu_{j,k}^{M}\ket{\phi_M(B_j)}.
-        \end{align*}
+        \begin{gather*}
+            \tn{ C_{j,k} } = z_{j,k}\;\tn{ X_{j,k} & B_j & X_{j,k}^{-1} }, \\
+            \lambda_{j,k}^{M}\;\tn[trace]{ C_{j,k} & \cdots & C_{j,k} } = \mu_{j,k}^{M}\;\tn[trace]{ B_j & \cdots & B_j }.
+        \end{gather*}
     \end{tnmath}
-    Summing over the copies proves (\ref{eq:ldp_arbitrary_blocked_sectors}).
+    The sum over $j,k$ is (\ref{eq:ldp_arbitrary_blocked_sectors}).
     The representatives remain left-canonical and normal. Their irreducible
     trace-preserving transfer maps have faithful stationary density matrices,
     $\mathcal E_j(\sigma_j)=\sigma_j>0$ and $\operatorname{tr}\sigma_j=1$.
@@ -397,10 +379,9 @@ depth $O(q)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Apply the two normal-sector preparation estimates to
-    (\ref{eq:ldp_arbitrary_blocked_sectors}), with its derived stationary
-    matrices and mixed gaps. All sector data and the blocking length are
-    fixed before $M$ and $\varepsilon$ are chosen.
+    Apply Lemma~\ref{lem:ldp_measurement_sector_expansion} and
+    Theorem~\ref{thm:ldp_nonnormal_loglog} to
+    (\ref{eq:ldp_arbitrary_blocked_sectors}).
 \end{proof}
 
 \begin{definition}[Contiguous grouping of ring configurations]
@@ -431,16 +412,12 @@ depth $O(q)$.
     Let $K_1$ and $K_2$ be the universal nearest-neighbour chain compilation
     depths for $g$-site and $2g$-site unitaries of local dimension $d$, and
     set $K=K_2+K_1$. For $M=1$, the operator acts on $g$ sites and compiles
-    in depth $K_1\le K(T+1)$. For $M\ge2$, proceed by induction on the layers
-    of a depth-$T$ circuit carrying a pending product of $g$-site on-site
-    unitaries. A depth-$0$ layer consists solely of on-site grouped gates and
-    fuses into the pending product with zero added depth. A depth-$1$ layer
-    factors into a product of pairwise-disjoint $2g$-site arc unitaries
-    followed by a product of $g$-site unitaries on the uncovered sites; the
-    latter fuses with the pending product, while the disjoint $2g$-site arcs
-    compile in parallel in depth $K_2$ and the fused $g$-site layer compiles
-    in depth $K_1$. Each depth-$1$ layer therefore contributes at most
-    $K_2+K_1=K$, plus one terminal $g$-site layer of depth $K_1\le K$.
+    in depth $K_1\le K(T+1)$. For $M\ge2$, induct on the layers. Gates on
+    single grouped sites are absorbed into a pending product of $g$-site
+    unitaries, compiled in depth $K_1$; the disjoint gates of a layer on pairs
+    of grouped sites are $2g$-site unitaries, compiled in parallel in depth
+    $K_2$. So each layer contributes at most $K_2+K_1=K$, and the last pending
+    product $K_1\le K$.
 \end{proof}
 
 \begin{lemma}[One-round original-site preparation for grouped tensors]
@@ -536,8 +513,8 @@ depth $O(q)$.
     one, with weights $\nu_k^M$. Such tensors are primitive, hence normal. Relabelling
     by $e$ and applying Lemma~\ref{thm:cpsv_canonical_form_bnt_refinement}
     groups these blocks by gauge-phase equivalence into inequivalent
-    left-canonical normal representatives $B_j$ with exact power-sum
-    coefficients $\beta_j(M)$, proving (\ref{eq:ldp_divisor_normal_sectors}).
+    left-canonical normal representatives $B_j$, with power sums as the
+    coefficients $\beta_j(M)$.
     Irreducibility of the trace-preserving transfer maps yields faithful
     trace-one stationary matrices $\sigma_j$, and
     Lemma~\ref{thm:ldp_inequivalent_mixed_gap} gives $|z|<1$ for every
