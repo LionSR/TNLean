@@ -58,10 +58,7 @@ cell in a layer $k\ge k_0$ participates in this subdivision rule.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_indexed_side_interpolation}
-    In the affine parametrization of $[a,b]$ by $[0,1]$, the endpoints
-    $(u,v)$ have parameters $(0,1)$ for an undivided side,
-    $(0,1/2)$ for the first half, and $(1/2,1)$ for the second half.
-    Each interval is contained in $[0,1]$.
+    The endpoints $(u,v)$ have the affine parameters $(0,1)$, $(0,1/2)$ or $(1/2,1)$.
 \end{proof}
 
 \begin{definition}[Midpoint subdivision by opposing corners]
@@ -112,12 +109,9 @@ cell in a layer $k\ge k_0$ participates in this subdivision rule.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_corner_side_subdivision,def:area_law_actual_side_mask,thm:area_law_elementary_side_geometry}
-    Every elementary segment lies on its full side $[a_s,b_s]$, so any corner
-    of cell $w$ on $[a_s,b_s]$ is $a_s$, $(a_s+b_s)/2$, or $b_s$. If side $s$
-    is undivided, the midpoint $(a_s+b_s)/2$ cannot be a corner of cell $w$ by
-    definition of the subdivision rule. If side $s$ is subdivided, each
-    half-side excludes the opposite endpoint of $[a_s,b_s]$ and has the
-    remaining two points as its endpoints.
+    A corner of the cell $w$ on the full side $[a_s,b_s]$ is $a_s$, $(a_s+b_s)/2$, or $b_s$. If side $s$
+    is undivided, the midpoint is no corner by the subdivision rule. If it is subdivided, each
+    half contains only two of these points, its endpoints.
 \end{proof}
 
 The threshold $k\ge50\,000\,000$ makes ``sufficiently large'' in \cite[Section~11]{OpenAI2026AreaLaw} explicit.

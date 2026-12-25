@@ -106,22 +106,14 @@ This local construction appears in
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_belt_marks_closed_cell,thm:area_law_fine_cell_containment,thm:area_law_fine_belt_scales,thm:area_law_dyadic_layer_distance,thm:area_law_initial_closed_cover,thm:area_law_initial_birth_regularity,thm:area_law_initial_open_disjoint,thm:area_law_initial_frontier_near_mark,thm:area_law_cell_fan_regularity,thm:area_law_cell_fan_cover,thm:area_law_cell_fan_sector_directions,thm:area_law_concentric_fan_restriction,thm:area_law_dyadic_closures,thm:area_law_adjacent_fine_meshes,def:area_law_cell_fan}
-    Since $v$ belongs to the closed fine cell, it belongs to the closed layer
-    $\overline{D_k}$. The distance condition defining $D_k$ shows that $Z$ is
-    nonempty, so the closed initial regions $X_i^0$ cover $\mathbb R^2$. From
-    $k\ge k_0$ we obtain $\ell_k\ge5$ and $2r=t_k/32$.
+    The point $v$ lies in the closed layer $\overline{D_k}$, so $Z\ne\varnothing$ and the closed initial regions $X_i^0$
+    cover $\mathbb R^2$.
 
-    Set $S_s=\operatorname{int}(P_s^{\rm L})$ and $W=B_\infty(v,2r)$. Because
-    $\bigcup_sP_s^{\rm L}=\overline B_\infty(v,2r)$, taking interiors gives
-    $S_s\subseteq W$. Each $S_s$ is nonempty and connected.
+    Set $S_s=\operatorname{int}(P_s^{\rm L})$ and $W=B_\infty(v,2r)$, so $S_s\subseteq W$. Each $S_s$ is nonempty and connected.
 
-    No $S_s$ meets the boundary $\partial X_i^0$ of any initial region: a point
-    $x\in S_s\cap\partial X_i^0$ would satisfy $\|x-v\|_\infty<t_k/32$, forcing
-    $x-v$ to lie along one of the four allowed directions through $v$, whereas
-    the open triangle $S_s$ is disjoint from those four lines. Since the sets
-    $X_i^0=\overline{U_i}$ cover $S_s$ and $\partial X_i^0\cap S_s=\varnothing$,
-    connectedness of $S_s$ and pairwise disjointness of the open sets $U_i$
-    imply that $S_s\subseteq U_{\sigma(s)}$ for a unique $\sigma(s)\in\mathcal I$.
+    Within distance $2r=t_k/32$ of $v$, every boundary $\partial X_i^0$ lies on the four allowed lines through $v$, which miss
+    the open triangle $S_s$. So the disjoint open sets $U_i$ cover the connected set $S_s$, and $S_s\subseteq U_{\sigma(s)}$
+    for a unique $\sigma(s)\in\mathcal I$.
 
     Put $D=\bigcup_sS_s$, so $\overline D=\bigcup_sP_s^{\rm L}=\overline B_\infty(v,2r)$.
     For $i\in\mathcal I$, the finite union $E_i=\bigcup_{\sigma(s)=i}P_s^{\rm L}$

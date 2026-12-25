@@ -38,16 +38,7 @@ through $c$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_unsplit_side_endpoints,thm:area_law_elementary_side_geometry}
-    Let $\phi\in\Phi$. From the whole-side endpoint and midpoint-subdivision
-    formulas, the two perimeter
-    vertices $a_e,b_e$ of $P_e$ lie in a single closed half-plane through $c$:
-    either $\phi(a_e),\phi(b_e)\ge\phi(c)$ or
-    $\phi(a_e),\phi(b_e)\le\phi(c)$.
-
-    In the first case, convexity places $P_e$ in
-    $\phi^{-1}([\phi(c),\infty))$. Because $\phi$ is a surjective continuous
-    linear functional, it is an open map, so the interior of this half-plane
-    is $\phi^{-1}((\phi(c),\infty))$. Hence $\phi(x)>\phi(c)$ for every
-    $x\in\operatorname{int}(P_e)$. Replacing $\phi$ by $-\phi$ handles the
-    second case.
+    Let $\phi\in\Phi$. The vertices $a_e,b_e$ of $P_e$ lie on one side of the line through $c$: up to the sign of $\phi$,
+    $\phi(a_e),\phi(b_e)\ge\phi(c)$. By convexity $P_e$ lies in the closed half-plane $\phi\ge\phi(c)$, and its interior in
+    the open one.
 \end{proof}

@@ -9,12 +9,7 @@ ordered elementary bases $[a_i,b_i]$.
 By Lemma~\ref{thm:area_law_cell_fan_base_radius}, every final endpoint
 satisfies $\|b_i-c\|_\infty=2^\ell/2>0$.
 
-For nonzero vectors $u,w\in\R^2$, write $u\sim w$ if
-$w=\lambda u$ for some $\lambda>0$. Let
-$\mathcal R=(\R^2\setminus\{0\})/{\sim}$ be the set of directed rays,
-and write $[u]$ for the class of $u$.
-These are the directions from a cell center in the fan construction of
-\cite[Section~11]{OpenAI2026AreaLaw}.
+The rays from $c$ through the $b_i$ are the directions of the fan construction of \cite[Section~11]{OpenAI2026AreaLaw}.
 
 % Source: 10-geometry.tex, prop:two-families, lines 299--323,
 % and geometry:initial-stars, lines 333--370;
@@ -33,11 +28,7 @@ These are the directions from a cell center in the fan construction of
     \lean{TNLean.PEPS.AreaLaw.Geometry.cellFan_mem_radial_iff_sameRay_of_mem_closedBall}
     \leanok
     \uses{def:area_law_cell_fan,thm:area_law_cell_fan_base_radius}
-    Let $o\in\R^2$, $\ell\in\N$ and $z\in\Z^2$.
-    Let $c$ be the center of the closed dyadic square
-    $Q=o+2^\ell(z+[0,1]^2)$, and choose independently on each side
-    either the whole side or its two midpoint halves.
-    For an elementary base $[a_s,b_s]$, put $r=2^\ell/2$ and
+    For an elementary base $[a_s,b_s]$ of the fan of $Q$, put $r=2^\ell/2$ and
     $R_s=\{c+\lambda(b_s-c):\lambda\ge0\}$.
     Then
     \begin{align*}
@@ -53,15 +44,6 @@ These are the directions from a cell center in the fan construction of
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_cell_fan_base_radius}
-    Every point of $[c,b_s]$ belongs to $R_s$.
-    Conversely, let $x\in R_s$ satisfy $\|x-c\|_\infty\le r$.
-    Since $x$ and $b_s$ lie on the same ray from $c$, either
-    $x\in[c,b_s]$ or $b_s\in[c,x]$.
-    In the second case, additivity of the norm along the segment gives
-    \begin{align*}
-        \|x-c\|_\infty
-         & =\|b_s-c\|_\infty+\|x-b_s\|_\infty
-        =r+\|x-b_s\|_\infty.
-    \end{align*}
-    Thus $\|x-b_s\|_\infty=0$ and $x=b_s\in[c,b_s]$.
+    A point $x=c+\lambda(b_s-c)$ of $R_s$ has $\|x-c\|_\infty=\lambda\|b_s-c\|_\infty=\lambda r$, so it lies in the ball if
+    and only if $\lambda\le1$, that is, $x\in[c,b_s]$.
 \end{proof}

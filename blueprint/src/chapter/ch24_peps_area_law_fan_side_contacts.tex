@@ -34,11 +34,8 @@ fine cell only along its elementary base.
 \begin{proof}\leanok
     \uses{def:area_law_cell_fan,thm:area_law_cell_fan_cover,thm:area_law_elementary_side_boundary_geometry}
     Let $Q$ be the half-open square and $c$ its center.
-    Since $e_i\subseteq\overline Q$, $P_i$ is the convex join of $\{c\}$ and
-    $e_i$, and $c\in\operatorname{int}Q$, every point of $P_i\setminus e_i$
-    lies in $\operatorname{int}Q$. Any side $E$ of $\overline Q$ is disjoint
-    from $\operatorname{int}Q$, so $P_i\cap E\subseteq e_i\cap E$; the reverse
-    inclusion follows from $e_i\subseteq P_i$.
+    Since $c\in\operatorname{int}Q$ and $e_i\subseteq\overline Q$, every point of $P_i=\operatorname{conv}(\{c\}\cup e_i)$
+    outside $e_i$ lies in $\operatorname{int}Q$, which no side $E$ meets.
 \end{proof}
 
 \begin{lemma}[Contact with a distinct cell passes through the base]
@@ -63,10 +60,6 @@ fine cell only along its elementary base.
 \begin{proof}\leanok
     \uses{thm:area_law_fine_cells_disjoint,thm:area_law_cell_fan_cover}
     The half-open fine cells $Q_{\ell_k}(z)$ and $Q_{\ell_h}(w)$ are disjoint,
-    so $\operatorname{int}Q_{\ell_k}(z)$ is disjoint from
-    $\overline{Q_{\ell_h}(w)}$. Every point of $P_i\setminus e_i$ lies in
-    $\operatorname{int}Q_{\ell_k}(z)$ and therefore outside
-    $\overline{Q_{\ell_h}(w)}$, giving
-    $P_i\cap\overline{Q_{\ell_h}(w)}\subseteq e_i\cap\overline{Q_{\ell_h}(w)}$.
-    The reverse inclusion follows from $e_i\subseteq P_i$.
+    so $\operatorname{int}Q_{\ell_k}(z)$, which contains $P_i\setminus e_i$, is disjoint from
+    $\overline{Q_{\ell_h}(w)}$.
 \end{proof}
