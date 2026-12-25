@@ -152,16 +152,6 @@ theorem trace_transferMatrix_sectorResetMap {D D' : ℕ} [NeZero D]
     (b := 1) (Dj := fun _ => D') (ι := fun _ => ι) (σ := fun _ => σ) (fun _ => hι) 0
   simpa using h
 
-private noncomputable def blockSiteSigmaEquiv {M N : ℕ} {ℓ : Fin M → ℕ} (hN : ∑ m, ℓ m = N) :
-    ((m : Fin M) × Fin (ℓ m)) ≃ Fin N :=
-  Equiv.ofBijective (fun p => blockSite hN p.1 p.2)
-    ⟨fun ⟨m₁, i₁⟩ ⟨m₂, i₂⟩ h => by
-      obtain ⟨rfl, hv⟩ := (blockSite_eq_iff hN).mp h
-      exact Sigma.ext rfl (heq_of_eq (Fin.ext hv)),
-     fun s => by
-      obtain ⟨m, i, hm⟩ := exists_blockSite hN s
-      exact ⟨⟨m, i⟩, hm⟩⟩
-
 /-- Uniform ordered-telescoping bound for one sector's overlap with `chainPosState`.
 The constant `C₁ > 0` depends only on the ambient bond dimension `D`. -/
 theorem exists_norm_sector_overlap_sub_weight_le (D : ℕ) :
@@ -210,13 +200,8 @@ theorem exists_norm_sector_overlap_sub_weight_le (D : ℕ) :
     rw [norm_prod]
     exact prod_le_one_of_mem _ (fun i _ => norm_nonneg _) (fun i _ => hμ k _)
   have hprod_cBlock : ∏ m : Fin M, ‖cBlock j m‖ = ‖∏ i : Fin N, μ j i‖ := by
-    rw [← norm_prod]
-    congr 1
-    dsimp [cBlock]
-    have heq := Fintype.prod_equiv (blockSiteSigmaEquiv hN)
-      (fun p : (m : Fin M) × Fin (ℓ m) => μ j (blockSite hN p.1 p.2))
-      (fun i : Fin N => μ j i) (fun _ => rfl)
-    rw [← heq, Fintype.prod_sigma]
+    rw [← norm_prod, ← Fintype.prod_equiv (blockSigmaEquiv hN)
+      (fun p => μ j (blockSite hN p.1 p.2)) (μ j) (fun _ => rfl), Fintype.prod_sigma]
   let P_inf : Fin M → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun m =>
     blockSumPosLimit ι (fun k => (((‖cBlock k m‖ ^ 2 : ℝ) : ℂ) • σ k m))
   have hpolar : ∀ m : Fin M,
@@ -235,116 +220,49 @@ theorem exists_norm_sector_overlap_sub_weight_le (D : ℕ) :
     (hσ j m).mul_mul_conjTranspose_same (coordEmbedding (ι j))
   have hσ'_tr : ∀ m, (σ' m).trace = 1 := fun m => by
     rw [trace_embeddedBlockState (hι j), htr j m]
-  let ρ : ℕ → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ := fun m =>
-    if h : m < M then σ j ⟨m, h⟩ else σ j 0
-  let t : ℕ → ℝ := fun m => if h : m < M then ‖cBlock j ⟨m, h⟩‖ else 1
-  have ht0 : ∀ m, 0 ≤ t m := fun m => by dsimp [t]; split_ifs <;> positivity
-  have ht1 : ∀ m, t m ≤ 1 := fun m => by
-    dsimp [t]
-    split_ifs with h
-    · exact hcBlock j _
-    · exact le_rfl
-  have hρ_psd : ∀ m, (ρ m).PosSemidef := fun m => by dsimp [ρ]; split_ifs <;> exact hσ j _
-  have hρ_tr : ∀ m, (ρ m).trace = 1 := fun m => by dsimp [ρ]; split_ifs <;> exact htr j _
-  let Y : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun m =>
-    (t m : ℂ) • transferMatrix (sectorResetMap (ι j) (embeddedBlockState (ι j) (ρ m)))
-  let X : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun m =>
-    if h : m < M then
-      transferMatrix (Kraus.mixedMapLM
-        (polarPosTensor (chainBlockTensor A hN ⟨m, h⟩)) (fixedPointTensor (σ' ⟨m, h⟩)))
-    else Y m
-  have hY : ∀ a n : ℕ, ‖((List.range n).map (fun k => Y (a + k))).prod‖ ≤ c := fun a n => by
-    cases n with
+  let ρ : ℕ → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ := fun m => σ j (Fin.ofNat M m)
+  let t : ℕ → ℝ := fun m => ‖cBlock j (Fin.ofNat M m)‖
+  have hY := prod_range_smul_sectorResetMap (hι j) t ρ (fun _ => htr j _)
+  have h := hbound
+    (fun m => transferMatrix (Kraus.mixedMapLM
+      (polarPosTensor (chainBlockTensor A hN m)) (fixedPointTensor (σ' m))))
+    (fun m => (t m : ℂ) • transferMatrix (sectorResetMap (ι j) (embeddedBlockState (ι j) (ρ m))))
+    (Real.sqrt_nonneg δ) (fun a n => ?_) (fun m => ?_)
+  · obtain ⟨M', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne M)
+    have h0 := hY 0 M'
+    simp only [zero_add] at h0
+    rw [h0, Matrix.trace_smul, trace_transferMatrix_sectorResetMap (hι j),
+      show (ρ 0).trace = 1 from htr j _, smul_eq_mul, mul_one,
+      ← Fin.prod_univ_eq_prod_range t (M' + 1)] at h
+    simp only [t, Fin.ofNat_val_eq_self, hprod_cBlock] at h
+    refine le_of_eq_of_le (congrArg (fun z => ‖z - _‖) ?_) h
+    rw [← sum_mpvFamily_mul_star_mpvFamily, PiLp.inner_apply]
+    simp only [RCLike.inner_apply, mpvFamily_fixedPointTensor]
+    rfl
+  · cases n with
     | zero => simpa using hc
     | succ n =>
-      rw [prod_range_smul_sectorResetMap (hι j) t ρ hρ_tr a n, norm_smul,
-        Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg (Finset.prod_nonneg fun k _ => ht0 _)]
-      have hp1 : ∏ k ∈ Finset.range (n + 1), t (a + k) ≤ 1 :=
-        prod_le_one_of_mem _ (fun k _ => ht0 _) (fun k _ => ht1 _)
-      have hpsd' : (embeddedBlockState (ι j) (ρ a)).PosSemidef :=
-        (hρ_psd a).mul_mul_conjTranspose_same (coordEmbedding (ι j))
-      have htr' : (embeddedBlockState (ι j) (ρ a)).trace = 1 := by
-        rw [trace_embeddedBlockState (hι j), hρ_tr a]
-      have hnormS := (norm_transferMatrix_sectorResetMap_le (hι j) hpsd').trans
-        (hb _ hpsd' htr').1
-      calc (∏ k ∈ Finset.range (n + 1), t (a + k)) *
-            ‖transferMatrix (sectorResetMap (ι j) (embeddedBlockState (ι j) (ρ a)))‖
-          ≤ 1 * c := mul_le_mul hp1 hnormS (norm_nonneg _) zero_le_one
-        _ = c := one_mul c
-  have hXY : ∀ m, ‖X m - Y m‖ ≤ L * Real.sqrt δ := fun m => by
-    dsimp only [X]
-    split_ifs with hm
-    · set m' : Fin M := ⟨m, hm⟩
-      have hYm : Y m = transferMatrix (Kraus.mixedMapLM
-          (ofPhysicalMatrixLM (P_inf m')) (fixedPointTensor (σ' m'))) := by
-        dsimp only [Y, t, ρ, P_inf, σ']
-        rw [dite_eq_left hm, dite_eq_left hm]
-        have hsmul : ((‖cBlock j m'‖ : ℝ) : ℂ) •
-            transferMatrix (sectorResetMap (ι j) (embeddedBlockState (ι j) (σ j m'))) =
-            transferMatrix (((‖cBlock j m'‖ : ℝ) : ℂ) •
-              sectorResetMap (ι j) (embeddedBlockState (ι j) (σ j m'))) := by
-          ext p q; simp [transferMatrix]
-        rw [hsmul]
-        congr 1
-        ext Z : 1
-        rw [LinearMap.smul_apply, sectorResetMap_apply,
-          mixedMapLM_blockSumPosLimit_smul_apply hι hdisj (fun k => hσ k m')
-            (fun k => ‖cBlock k m'‖) (fun k => norm_nonneg _) j Z]
-      rw [hYm]
-      let Ψ := LinearMap.toContinuousLinearMap
-        (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor (σ' m')) ∘ₗ
-          (ofPhysicalMatrixLM (D := D)))
-      have hdiff : transferMatrix (Kraus.mixedMapLM
-            (polarPosTensor (chainBlockTensor A hN m')) (fixedPointTensor (σ' m'))) -
-          transferMatrix (Kraus.mixedMapLM
-            (ofPhysicalMatrixLM (P_inf m')) (fixedPointTensor (σ' m'))) =
-          Ψ (Matrix.polarPos (physicalMatrix (chainBlockTensor A hN m')) - P_inf m') := by
-        rw [map_sub]
-        rfl
-      rw [hdiff]
-      calc ‖Ψ (Matrix.polarPos (physicalMatrix (chainBlockTensor A hN m')) - P_inf m')‖
-          ≤ ‖Ψ‖ * ‖Matrix.polarPos (physicalMatrix (chainBlockTensor A hN m')) - P_inf m'‖ :=
-            Ψ.le_opNorm _
-        _ ≤ c * ((D : ℝ) ^ 3 * Real.sqrt δ) :=
-            mul_le_mul (hb _ (hσ'_psd m') (hσ'_tr m')).2 (hpolar m') (norm_nonneg _) hc0
-        _ = L * Real.sqrt δ := by dsimp [L]; ring
-    · rw [sub_self, norm_zero]
-      positivity
-  have htraceY : Matrix.trace ((List.range M).map Y).prod = (‖∏ i, μ j i‖ : ℂ) := by
-    obtain ⟨M', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne M)
-    have hprod := prod_range_smul_sectorResetMap (hι j) t ρ hρ_tr 0 M'
-    simp only [zero_add] at hprod
-    change Matrix.trace (((List.range (M' + 1)).map Y).prod) = _
-    rw [hprod, Matrix.trace_smul, trace_transferMatrix_sectorResetMap (hι j), hρ_tr 0,
-      smul_eq_mul, mul_one]
-    congr 1
-    rw [← hprod_cBlock, ← Fin.prod_univ_eq_prod_range t (M' + 1)]
-    refine Finset.prod_congr rfl fun k _ => ?_
-    simp only [t, k.isLt, ↓reduceDIte]
-  have hinner : ⟪pairFamilyVector (fun m =>
-        fixedPointPair (embeddedBlockState (ι j) (σ j (finRotate M m)))),
-      chainPosState A hN⟫_ℂ = Matrix.trace ((List.range M).map X).prod := by
-    have h1 : ⟪pairFamilyVector (fun m =>
-          fixedPointPair (embeddedBlockState (ι j) (σ j (finRotate M m)))),
-        chainPosState A hN⟫_ℂ =
-        Matrix.trace (List.ofFn fun m => transferMatrix
-          (Kraus.mixedMapLM (polarPosTensor (chainBlockTensor A hN m))
-            (fixedPointTensor (σ' m)))).prod := by
-      rw [← sum_mpvFamily_mul_star_mpvFamily, PiLp.inner_apply]
-      simp only [RCLike.inner_apply, mpvFamily_fixedPointTensor]
-      rfl
-    have hlist : (List.ofFn fun m => transferMatrix
-          (Kraus.mixedMapLM (polarPosTensor (chainBlockTensor A hN m))
-            (fixedPointTensor (σ' m)))) = (List.range M).map X := by
-      refine List.ext_getElem (by simp) fun m hm _ => ?_
-      have hm' : m < M := by simpa using hm
-      simp only [List.getElem_ofFn, List.getElem_map]
-      rw [List.getElem_range]
-      simp only [X, hm', ↓reduceDIte]
-    rw [h1, hlist]
-  rw [hinner, ← htraceY]
-  exact hbound X Y hδ hY hXY M
+      have ht : ‖((∏ k ∈ Finset.range (n + 1), t (a + k) : ℝ) : ℂ)‖ ≤ 1 := by
+        rw [Complex.norm_real, Real.norm_of_nonneg (Finset.prod_nonneg fun _ _ => norm_nonneg _)]
+        exact prod_le_one_of_mem _ (fun _ _ => norm_nonneg _) (fun _ _ => hcBlock j _)
+      rw [hY a n, norm_smul]
+      exact (mul_le_mul ht ((norm_transferMatrix_sectorResetMap_le (hι j) (hσ'_psd _)).trans
+        (hb _ (hσ'_psd _) (hσ'_tr _)).1) (norm_nonneg _) zero_le_one).trans_eq (one_mul c)
+  · let Ψ := LinearMap.toContinuousLinearMap
+      (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor (σ' m)) ∘ₗ
+        (ofPhysicalMatrixLM (D := D)))
+    have hYm : (t m : ℂ) • transferMatrix (sectorResetMap (ι j) (embeddedBlockState (ι j) (ρ m))) =
+        Ψ (P_inf m) := by
+      simp only [t, ρ, Fin.ofNat_val_eq_self]
+      refine (map_smul transferMatrixLM (‖cBlock j m‖ : ℂ) (sectorResetMap (ι j) (σ' m))).symm.trans
+        (congrArg transferMatrixLM (LinearMap.ext fun Z => ?_))
+      exact (mixedMapLM_blockSumPosLimit_smul_apply hι hdisj (fun k => hσ k m)
+        (fun k => ‖cBlock k m‖) (fun k => norm_nonneg _) j Z).symm
+    rw [hYm]
+    change ‖Ψ (Matrix.polarPos (physicalMatrix (chainBlockTensor A hN m))) - Ψ _‖ ≤ _
+    rw [← map_sub, mul_assoc c]
+    exact (Ψ.le_opNorm _).trans
+      (mul_le_mul (hb _ (hσ'_psd m) (hσ'_tr m)).2 (hpolar m) (norm_nonneg _) hc0)
 
 end SectorOverlap
 

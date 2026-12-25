@@ -10,7 +10,9 @@ public import TNLean.PEPS.Tensor.Network.VirtualInsertion
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
-import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 
 /-!
 # Four-leg coordinates, repeated tensors and the local translation orbit
