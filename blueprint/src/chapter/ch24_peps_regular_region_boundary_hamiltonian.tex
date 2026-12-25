@@ -15,10 +15,12 @@
     and number its $n+1$ boundary edges. Write $T_R$ for the
     open-region contraction and $U$ for the normalized invariant-boundary
     embedding. With the $n+1$ regular bonds on the thick lines and their
-    $n$ relative labels on the thin ones, define $H_R$ by
+    $n$ relative labels on the thin ones, let $H_R=-\log\bigl((T_RU)^\dagger T_RU\bigr)$ in the
+    sense of Definition~\ref{def:peps_regular_boundary_support_embedding}, so that for positive
+    definite $(T_RU)^\dagger T_RU$
     \begin{tnmath}
         \[ \tn[lattice, closed, gap=1.3]{ R : region, blue, label=left \on (2,2)..(4,2), (2,2)..(2,4), (4,2)..(4,4), (2,4)..(4,4) \\ \sites{5}{5} \\ \wire (x,1)--(x,2) : red, heavy \for x=2..4 \\ \wire (x,4)--(x,5) : red, heavy \for x=2..4 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..4 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..4 \\ \wire (3,2)--(3,3)--(3,4) : red, heavy \\ \wire (2,3)--(3,3)--(4,3) : red, heavy }
-            \qquad\quad e^{-H_R}=\tn{ U^\dagger & T_R^\dagger & T_R & U } \]
+            \qquad\quad e^{-H_R}=\tn{ U^\dagger & T_R^\dagger & T_R & U }\,. \]
     \end{tnmath}
 \end{definition}
 
