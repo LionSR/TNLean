@@ -5106,9 +5106,9 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.PrefixGeometry S hT L` | The scanner lies on the plane domain with the ambient target depth; `n > 0`, `r₀ ≤ D`, `1 ≤ D`, `4D ≤ m`, `8Km ≤ L`; each ambient target layer up to depth `L` has at most `n` sites | `08-scanner.tex`, lines 32–58. Hypothesis of the terminal entropy and rough comparison bounds. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SamplingGeometry S hT L μ` | The graph, depth, layer and scale conditions above with `2 ≤ n` and `2r₀ ≤ D`, together with `3μ ≤ C₁`, anchor multiplicity at most `μ` and clearance `2L + 10r₀` from the cut | `08-scanner.tex`, lines 32–58, 212–219 and 331–337. Its fields imply those of `PrefixGeometry`; no bridge lemma is stated. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceScales S hT ell kappa mu Cr C1 Ct b n` | The scales of the scanner are the rounded powers of the source at size `n`, the target has at most `Ct n²` sites, and the layer, clearance and multiplicity conditions hold | `08-scanner.tex`, lines 32–58, 212–219 and 309–329. The inequalities of `SamplingGeometry` follow only for large `n`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal S P` and `HasStatusMoments S Ωt K r` | A property of all marginal regions of the completed and pre-charge statuses; the quadratic bound with coefficient `K` for the surprisal moments on them, for `\|u\| ≤ r` | `08-scanner.tex`, lines 400–414; `07-comparators.tex`, lines 70–85. `ForallStatusMarginal.terminalPartition` passes to the terminal partitions. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasRoughEndpointBudget S hm hM a Ωt E ell Bsh` | The normalized logarithmic loss between the initial and final fill is at most the rough budget with prefix entropy `Bsh`, up to a remainder vanishing in the replica count | `08-scanner.tex`, lines 457–490. Proved by `CollarScan.eventually_actualScan_suppliedPrevector_endpoint_budget` under its mass and normalization hypotheses. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus S g r t σ` | The partition `σ` keeps the initial assignments of band `g` at offset `r`, its unassigned sites are not behind the fronts after `t` fills, and its assigned sites lead them by at most `D + r₀` | `08-scanner.tex`, lines 225–284. Proved for completed and pre-charge statuses by `CollarScan.isBandStatus_state` and `CollarScan.isBandStatus_oldChargeState`; not a characterization of them. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal S P` and `HasStatusMoments S Ωt K r` | A property of all marginal regions of the completed and pre-charge statuses; the quadratic bound with coefficient `K` for the surprisal moments on them, for `\|u\| ≤ r` | `08-scanner.tex`, lines 400–414; `07-comparators.tex`, lines 70–85. `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal.terminalPartition` passes to the terminal partitions. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasRoughEndpointBudget S hm hM a Ωt E ell Bsh` | The normalized logarithmic loss between the initial and final fill is at most the rough budget with prefix entropy `Bsh`, up to a remainder vanishing in the replica count | `08-scanner.tex`, lines 457–490. Proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.eventually_actualScan_suppliedPrevector_endpoint_budget` under its mass and normalization hypotheses. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus S g r t σ` | The partition `σ` keeps the initial assignments of band `g` at offset `r`, its unassigned sites are not behind the fronts after `t` fills, and its assigned sites lead them by at most `D + r₀` | `08-scanner.tex`, lines 225–284. Proved for completed and pre-charge statuses by `TNLean.PEPS.AreaLaw.Scan.CollarScan.isBandStatus_state` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.isBandStatus_oldChargeState`; not a characterization of them. |
 | `TNLean.PEPS.Approximation.HasTwoOwnersNearSet g B s u V hole` | Among any three points of a footprint of radius `2u`, each within `s` of a point of `B` and outside the inner holes at `V`, two have the same label; the hypothesis of `exists_local_planeConditions` | `06-geometry.tex`, lines 447–505. |
 | `TNLean.PEPS.Approximation.HasTwoOwnersNear g c₀ N u hole` | Among any three points of a footprint of radius `2u` in the ball of radius `N` about `c₀`, outside the inner holes, two have the same label | `06-geometry.tex`, lines 447–479. |
 | `TNLean.PEPS.Approximation.ResizeSetting` | The labels, true vertices, holes and patches at the resize of the holes at one grid corner | `06-geometry.tex`, lines 529–541. |
@@ -5119,7 +5119,7 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `HasOperatorNetwork.mono` enlarges the bound. |
+| `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `TNLean.Network.HasOperatorNetwork.mono` enlarges the bound. |
 | `TNLean.Network.IsThermalApproximation Φ β ε σ` | `σ` is positive semidefinite with nonzero trace, its trace approximates `Z = Tr e^{-βH}` within `ε Z`, and its normalization approximates the Gibbs state in trace norm within `2ε` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1347. Obtained in `TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le` when the cluster expansion converges and its error is less than one. |
 
 ## Growth estimates
@@ -5153,8 +5153,9 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
   `X f : ι → ℝ` over any index type and a natural number `a`.
 - **Defined in:**
   `TNLean/Algebra/PolyGrowth.lean`.
-- **Meaning:** there is one constant $C\ge0$ with $|f_i|\le C X_i^a$ for every
-  index $i$; in short, $f=O(X^a)$ uniformly in the index.
+- **Meaning:** Mathlib's `f =O[⊤] fun i ↦ X i ^ a`, that is, there is one
+  constant $C$ with $|f_i|\le C|X_i^a|$ for every index $i$; in short,
+  $f=O(X^a)$ uniformly in the index.
 - **Source:** the polynomial running time of arXiv:1602.08828v2, Theorem
   `t:alg1`. The source does not name the predicate.
 - **Sanctioned bridge:**

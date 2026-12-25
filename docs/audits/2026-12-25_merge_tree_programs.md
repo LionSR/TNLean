@@ -28,10 +28,12 @@ A statement "node cost at most `C s^a` implies polynomial total cost" would be a
 parameters through every sum and product. The constants play no role in the theorems, only the
 exponents do.
 
-`IsPolyBigO X a f` says that `f ≤ C X^a` with one constant for all instances. Degrees add under
-products and take the maximum under sums, and the tactic `poly_growth` computes the degree of an
-expression from those of its atoms. It is the polynomial counterpart of `IsExpBigO`, which the
-low-density algorithm uses. For the degenerate gapped algorithm the proof is now:
+`IsPolyBigO X a f` is Mathlib's `f =O[⊤] X^a`: `f ≤ C X^a` with one constant for all instances.
+Degrees add under products and take the maximum under sums, and the tactic `poly_growth` computes
+the degree of an expression from those of its atoms. The low-density algorithm uses `IsExpBigO` for
+the parameters that grow exponentially and `=O[⊤]` for the exponents. The latter are bounds by `Λ^a
+(log Λ)^b` in two scales, so `poly_growth` does not apply to them. For the degenerate gapped
+algorithm the proof is now:
 
 1. the degree in `L + 2` of each parameter, on the type `DGCostData` of instances: sample size
    `p_r + 1`, inverse trimming radii `2 p_r + 2` and `2 p_r + p_δ + 5`, number of steps `2`, bond
