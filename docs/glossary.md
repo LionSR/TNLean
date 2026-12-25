@@ -5166,3 +5166,23 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 - **Caveat:** the bound holds at every index, not only eventually along a
   filter. Sums, maxima, rounding up and logarithms need $X\ge1$. The exponent is
   explicit, the constant is not computed.
+
+## Matrix product operator symmetries of the PEPS transfer operator
+
+### `TNLean.PEPS.IsPulledThrough`
+
+- **Declaration:** `TNLean.PEPS.IsPulledThrough A M w`, for a square-lattice tensor `A`, a matrix
+  product operator tensor `M` on its vertical bonds, and a matrix `w` on the physical space.
+- **Mathematical meaning:** there is an invertible $Z$ from the horizontal bond of `A` and the bond
+  of `M` to the same pair in the opposite order, with
+  $\sum_c M^{uc}\otimes A^s_{cb}=Z\bigl(\sum_{s'}w_{ss'}\sum_c A^{s'}_{uc}\otimes M^{cb}\bigr)Z^{-1}$
+  for all $u,b,s$. This is a condition on one site.
+- **Source:** arXiv:2011.12127, Section III.B, lines 1556--1560 (blueprint
+  `def:peps_pulled_through`).
+- **Consequences:** `TNLean.PEPS.IsPulledThrough.mpo_mul_rowOperator` pulls the operator through a
+  row of any circumference. For a unitary `w`,
+  `TNLean.PEPS.rowTransferOperator_mpo_mul_mul_conjTranspose` gives the covariance of the transfer
+  operator, and `TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose` its action on
+  fixed points.
+- **Caveats:** no converse is stated. The relations for rows are traces and do not give the matrix
+  `Z`, so do not replace the local condition by one of its consequences.
