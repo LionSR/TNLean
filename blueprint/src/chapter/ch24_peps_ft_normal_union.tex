@@ -10,23 +10,8 @@
     \tndeclare{G,X_e}{matrix, red}
 \end{tntensors}
 
-A normal PEPS is injective only after blocking certain regions, so the injective
-theorem applies once those regions are available. The closure property that
-makes them available is that, for positive bond dimensions, the union of two
-injective regions is again injective,
-$\inj(A)\wedge\inj(B)\Longrightarrow\inj(A\cup B)$.
-Writing $P_0=A\setminus B$, $P_1=A\cap B$, $P_2=B\setminus A$, and
-$P_3=(A\cup B)^c$, a boundary operator $X$ attached to $P_3$ that is annihilated
-by the contraction over $A\cup B$ descends through the contraction chain
-\begin{align}
-    \mathcal C_{\{0,1,2\}}(X)=0
-    \Longrightarrow \mathcal C_{\{2\}}(X)=0
-    \Longrightarrow \mathcal C_{\{1,2\}}(X)=0
-    \Longrightarrow X=0,
-    \notag
-\end{align}
-so the union contraction has trivial kernel. Iterating gives injectivity of
-every finite union of injective regions.
+A normal PEPS is injective only after blocking certain regions. For positive bond dimensions, unions of
+injective regions are injective.
 
 \begin{definition}[Four-region decomposition for a union of regions]%
     \label{def:peps_regionUnionDecomposition}
@@ -90,10 +75,7 @@ every finite union of injective regions.
     and $D_f>0$ for all $f$, then $\inj(S\cup T)$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $S\cap T=\varnothing$, setting $R=(S\cup T)^c$, $B=S$, and $C=T$
-    forms a three-part partition $V=R\sqcup B\sqcup C$, and the two-step
-    inversion proof of Lemma~\ref{lem:peps_injectiveRegion_union_edgeBlocked}
-    gives $\inj(S\cup T)$.
+    This is Lemma~\ref{lem:peps_injectiveRegion_union_edgeBlocked} for $R=(S\cup T)^c$, $B=S$ and $C=T$.
 \end{proof}
 
 \begin{lemma}[Union of two injective regions with positive bonds]%
@@ -109,19 +91,9 @@ every finite union of injective regions.
     assertion that the PEPS tensor blocked to the region $R\subseteq V$ is
     injective. For two possibly overlapping regions $A,B\subseteq V$,
     $\inj(A)\wedge\inj(B)\Longrightarrow\inj(A\cup B)$.
-    The union-injectivity proof in \cite[Section~4]{Molnar2018NormalPEPS}
-    blocks the network into four parts $A\setminus B$, $A\cap B$, $B\setminus A$, and
-    $(A\cup B)^c$,
-    \begin{tnmath}
-        \[ \tn{ P_0 : (-1,.3) \at (0,0) \\ P_1 : (0,1) \at (2,1.6) \\ P_2 : (1,.3) \at (4,0) \\ P_3 : (0,-1) \at (2,-1.6) \\
-            \wire P_0, P_1 \\ \wire P_0, P_2 \\ \wire P_0, P_3 \\ \wire P_1, P_2 \\ \wire P_1, P_3 \\ \wire P_2, P_3 }
-            \qquad \begin{aligned} P_0&=A\setminus B, & P_1&=A\cap B, \\ P_2&=B\setminus A, & P_3&=(A\cup B)^c, \end{aligned} \]
-    \end{tnmath}
-    and applies the two available left inverses in sequence.
-    Taking a boundary tensor $X$ on $(A\cup B)^c$ with
-    $\mathcal C_{\{0,1,2\}}(X)=0$, injectivity of $A$ gives
-    $\mathcal C_{\{2\}}(X)=0$; reinserting $A\cap B$ and applying
-    injectivity of $B$ then gives $X=0$:
+    As in \cite[Section~4]{Molnar2018NormalPEPS}, with the regions $P_0,\ldots,P_3$ of
+    Definition~\ref{def:peps_regionUnionDecomposition}, a boundary tensor $X$ on $P_3$ that $A\cup B$ annihilates
+    vanishes:
     \begin{tnmath}
         \begin{align*}
             \tn{ P_0 : (-1,.3) \at (0,0) \\ P_1 : (0,1) \at (1.5,1.3) \\ P_2 : (1,.3) \at (3,0) \\ X \at (1.5,-1.3) \\
@@ -177,9 +149,9 @@ every finite union of injective regions.
         \label{eq:peps_gauged_global_sum}
     \end{align}
     where $\zeta$ ranges over global virtual configurations and $G_f^X$ is the
-    boundary gauge on $f\in\partial R$. For a rectangle of six vertices, with $G_f^X$ in red,
+    boundary gauge on $f\in\partial R$. For a rectangle of six vertices,
     \begin{tnmath}
-        \[ \tn[lattice]{ \widetilde B : site, blue \for x=1..3, y=1..2 } = \tn[lattice, leg=1.3]{ B : site \for x=1..3, y=1..2 \\ G : red, label=none \around (1,1)..(3,2) } \]
+        \[ \tn[lattice]{ \widetilde B : site, blue \for x=1..3, y=1..2 } = \tn[lattice, leg=1.3]{ B : site \for x=1..3, y=1..2 \\ G : red, label=none \around (1,1)..(3,2) \\ "$G_f^X$" : red \at (4.2,2.55) } \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -197,15 +169,9 @@ every finite union of injective regions.
     \uses{thm:peps_regionBlockedWeight_applyGauge_eq_globalSum}
     With $K_R^X(\mu,\nu):=\prod_{f\in\partial R}G_f^X(\mu_f,\nu_f)$ as in
     \cite[Section~4, proof of Theorem~3]{Molnar2018NormalPEPS},
-    \begin{align}
-        T_{\widetilde B,R}^{\mu}(\tau)
-         & =
-        \sum_{\nu}K_R^X(\mu,\nu)\,T_{B,R}^{\nu}(\tau).
-        \label{eq:peps_boundary_coupling}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ T_{\widetilde B,R} : mps, blue, left[heavy]=\mu, right=none, up[heavy]=\tau }
-            = \tn[bond[heavy]]{ K_R^X : matrix, red, left=\mu & T_{B,R} : mps, blue, right=none, up[heavy]=\tau } \]
+        \begin{equation} \tn{ T_{\widetilde B,R} : mps, blue, left[heavy]=\mu, right=none, up[heavy]=\tau }
+            = \tn[bond[heavy]]{ K_R^X : matrix, red, left=\mu & T_{B,R} : mps, blue, right=none, up[heavy]=\tau }\,. \label{eq:peps_boundary_coupling} \end{equation}
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -220,28 +186,15 @@ every finite union of injective regions.
     \leanok
     For $K_R^X(\mu,\nu)=\prod_{f\in\partial R}G_f^X(\mu_f,\nu_f)$ and
     $(K_R^X)^{-1}(\nu,\rho)=\prod_{f\in\partial R}(G_f^X)^{-1}(\nu_f,\rho_f)$,
-    \begin{align}
-        \sum_{\nu}K_R^X(\mu,\nu)\,(K_R^X)^{-1}(\nu,\rho)
-         & =
-        \delta_{\mu,\rho}.
-        \label{eq:peps_boundary_coupling_inverse}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn[bond[heavy]]{ K_R^X : matrix, red & (K_R^X)^{-1} : matrix, red } = \tn[bond[heavy]]{ - }\,. \label{eq:peps_boundary_coupling_inverse} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The matrices on the edges $f_1,\ldots,f_n$ of $\partial R$ are multiplied one by one,
     \begin{tnmath}
-        \[ \tn{ G_{f_1}^X : left, right & (G_{f_1}^X)^{-1} : red \\ "$\vdots$" & "$\vdots$" \\ G_{f_n}^X & (G_{f_n}^X)^{-1} : red } = \tn{ - \\ "$\vdots$" \\ - }\,; \]
+        \[ \tn{ G_{f_1}^X : left, right & (G_{f_1}^X)^{-1} : red \\ "$\vdots$" & "$\vdots$" \\ G_{f_n}^X & (G_{f_n}^X)^{-1} : red } = \tn{ - \\ "$\vdots$" \\ - }\,. \]
     \end{tnmath}
-    factoring the sum over $f\in\partial R$ gives
-    \begin{align}
-        \sum_{\nu}K_R^X(\mu,\nu)\,(K_R^X)^{-1}(\nu,\rho)
-         & =
-        \prod_{f\in\partial R}
-        \sum_a G_f^X(\mu_f,a)\,(G_f^X)^{-1}(a,\rho_f)
-        = \prod_{f\in\partial R}\delta_{\mu_f,\rho_f}
-        = \delta_{\mu,\rho}.
-        \notag
-    \end{align}
 \end{proof}
 
 \begin{lemma}[Gauge preservation of blocked-region injectivity]
@@ -254,10 +207,8 @@ every finite union of injective regions.
 \end{lemma}
 \begin{proof}\leanok
     If $\sum_\mu c_\mu T_{\widetilde B,R}^{\mu}=0$, then (\ref{eq:peps_boundary_coupling})
-    and linear independence of $\{T_{B,R}^{\nu}\}_{\nu}$ give
-    $\sum_{\mu}c_\mu K_R^X(\mu,\nu)=0$ for all $\nu$; multiplying by
-    $(K_R^X)^{-1}(\nu,\rho)$ and applying (\ref{eq:peps_boundary_coupling_inverse})
-    yields $c_\rho=0$.
+    and linear independence of $\{T_{B,R}^{\nu}\}_{\nu}$ give $cK_R^X=0$, and $c=0$
+    by (\ref{eq:peps_boundary_coupling_inverse}).
 \end{proof}
 
 \begin{lemma}[Kernel descent for blocked regions]%

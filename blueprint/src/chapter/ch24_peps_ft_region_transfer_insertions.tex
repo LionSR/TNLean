@@ -56,22 +56,13 @@
     \lean{TNLean.PEPS.regionInsertedCoeff}
     \leanok
     \uses{def:peps_regionTwoBlock,def:peps_regionComplementTwoBlock}
-    For $f\in\partial R$ and $M\in\MN{D_f}$, the region insertion coefficient is
-    \begin{align}
-        C_A(R,f,M;\sigma,\tau)
-         & =
-        \sum_{\substack{\mu,\nu\in\partial R \\
-                \mu|_{\partial R\setminus\{f\}}
-                =\nu|_{\partial R\setminus\{f\}}}}
-        M_{\mu_f,\nu_f}
-        T_{A,R}^{\mu}(\sigma)
-        T_{A,V\setminus R}^{\nu^c}(\tau).
-        \label{eq:peps_regionInsertedCoeff_def}
-    \end{align}
-    The two regions are joined along all bonds of~$\partial R$, and $M$ stands on the bond~$f$, the upper line:
+    For $f\in\partial R$ and $M\in\MN{D_f}$, the region insertion coefficient has $M$ on the bond $f$ and joins all
+    other bonds of $\partial R$:
     \begin{tnmath}
-        \[ C_A(R,f,M;\sigma,\tau) = \tn{ T_{A,R} : up[heavy]=\sigma & M & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & } \]
+        \begin{equation} C_A(R,f,M;\sigma,\tau) = \tn{ T_{A,R} : up[heavy]=\sigma & M & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & \\ "$f$" \at (2.42,2.35) \\ "$\partial R\setminus\{f\}$" \at (2,.4) }\,, \label{eq:peps_regionInsertedCoeff_def} \end{equation}
     \end{tnmath}
+    the sum of $M_{\mu_f,\nu_f}T_{A,R}^{\mu}(\sigma)T_{A,V\setminus R}^{\nu^c}(\tau)$ over the boundary configurations
+    $\mu,\nu$ that agree on $\partial R\setminus\{f\}$.
 \end{definition}
 
 \begin{lemma}[Region insertion coefficients determine the inserted matrix]%
@@ -97,18 +88,9 @@
     \leanok
     For $f\in\partial R$ and $M\in\MN{D_f}$, the bond-inserted region insert
     $I_{A,R,f,M}$ on $R$ (\cite[Section~3]{Molnar2018NormalPEPS}) is
-    \begin{align}
-        (I_{A,R,f,M})_{\nu,\sigma}
-         & =
-        \sum_{\substack{\mu\in\partial R \\
-                \mu|_{\partial R\setminus\{f\}}
-                =\nu|_{\partial R\setminus\{f\}}}}
-        M_{\mu_f,\nu_f}\,T_{A,R}^{\mu}(\sigma).
-        \label{eq:peps_bond_inserted_region_insert_def}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ I_{A,R,f,M} : up[heavy]=\sigma, right_1=\nu_f, right_2[heavy]=\nu|_{\partial R\setminus\{f\}} & \\ & }
-            = \tn{ T_{A,R} : up[heavy]=\sigma & M : right=\nu_f \\ & - : heavy, right=\nu|_{\partial R\setminus\{f\}} } \]
+        \begin{equation} \tn{ I_{A,R,f,M} : up[heavy]=\sigma, right_1=\nu_f, right_2[heavy]=\nu|_{\partial R\setminus\{f\}} & \\ & }
+            = \tn{ T_{A,R} : up[heavy]=\sigma & M : right=\nu_f \\ & - : heavy, right=\nu|_{\partial R\setminus\{f\}} }\,. \label{eq:peps_bond_inserted_region_insert_def} \end{equation}
     \end{tnmath}
 \end{definition}
 
@@ -121,11 +103,9 @@
     $\Psi_{A,R,I_{A,R,f,M}}(\sigma,\tau)=C_A(R,f,M;\sigma,\tau)$.
 \end{lemma}
 \begin{proof}\leanok
-    In $\Psi_{A,R,I_{A,R,f,M}}(\sigma,\tau)=\sum_{\nu\in\partial R}(I_{A,R,f,M})_{\nu,\sigma}T_{A,V\setminus
-    R}^{\nu^c}(\tau)$ substitute~(\ref{eq:peps_bond_inserted_region_insert_def}):
     \begin{tnmath}
-        \[ \tn{ I_{A,R,f,M} : up[heavy]=\sigma & - & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & }
-            = \tn{ T_{A,R} : up[heavy]=\sigma & M & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & } = C_A(R,f,M;\sigma,\tau). \]
+        \[ \Psi_{A,R,I_{A,R,f,M}}(\sigma,\tau) = \tn{ I_{A,R,f,M} : up[heavy]=\sigma & - & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & }
+            \by{\eqref{eq:peps_bond_inserted_region_insert_def}} \tn{ T_{A,R} : up[heavy]=\sigma & M & T_{A,V\setminus R} : up[heavy]=\tau \\ & - : heavy & } = C_A(R,f,M;\sigma,\tau). \]
     \end{tnmath}
 \end{proof}
 
@@ -184,9 +164,8 @@ $\omega_{R,\sigma,\tau}|_{V\setminus R}=\tau$.
     $C_{B_{A,R},B_{A,R^c}}(f,M;*,*,\sigma,\tau)=C_A(R,f,M;\sigma,\tau)$.
 \end{lemma}
 \begin{proof}\leanok
-    Unfold Definitions~\ref{def:peps_regionTwoBlock},
-    \ref{def:peps_regionComplementTwoBlock},
-    and~\ref{def:peps_regionInsertedCoeff}.
+    Insert Definitions~\ref{def:peps_regionTwoBlock}
+    and~\ref{def:peps_regionComplementTwoBlock} into (\ref{eq:peps_regionInsertedCoeff_def}).
 \end{proof}
 
 \begin{lemma}[Region insertion under bond-dimension identification]%
@@ -220,12 +199,7 @@ $\omega_{R,\sigma,\tau}|_{V\setminus R}=\tau$.
 \end{lemma}
 \begin{proof}\leanok
     By Lemmas~\ref{thm:peps_twoBlockInsertedCoeff_eq_regionInsertedCoeff}
-    and~\ref{thm:peps_regionInsertedCoeff_reindexTensor},
-    \begin{align*}
-        C_{B_{A,R},B_{A,R^c}}(f,N;*,*,\sigma,\tau)
-         & =C_A(R,f,N;\sigma,\tau)=C_B(R,f,\phi_f(N);\sigma,\tau) \\
-         & =C_{B_{B^h,R},B_{B^h,R^c}}(f,N;*,*,\sigma,\tau).
-    \end{align*}
+    and~\ref{thm:peps_regionInsertedCoeff_reindexTensor} both sides equal $C_A(R,f,N;\sigma,\tau)$.
 \end{proof}
 
 \begin{definition}[Blocked-region map and its left inverse]

@@ -42,7 +42,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Apply (\ref{eq:peps_prod_region_insert_split}) of Lemma~\ref{thm:peps_prod_region_insert_split} to each summand of $T_{A,R\cup\{v\}}^{\mu}(\sigma)$.
+    Apply (\ref{eq:peps_prod_region_insert_split}) to each summand.
 \end{proof}
 
 \begin{lemma}[A non-incident crossing edge survives the insertion]%
@@ -117,14 +117,8 @@
 \label{subsec:peps_absorbed_equality}
 
 % Companion to docs/paper-gaps/peps_normal_ft_section3_route.tex.
-At $f\in\partial R$, the per-edge gauge identity takes the conjugation form
-\begin{align*}
-    C_A(R,f,M;\sigma,\tau) & =C_B(R,f,Z\,\phi_{h_f}(M)\,Z^{-1};\sigma,\tau),
-\end{align*}
-which the region comparison of \cite[Section~3]{Molnar2018NormalPEPS} converts into the absorbed form
-\begin{align*}
-    C_A(R,f,M;\sigma,\tau) & =C_{B^X}(R,f,\phi_{h_f}(M);\sigma,\tau).
-\end{align*}
+The conjugation by $Z$ in $C_A(R,f,M;\sigma,\tau)=C_B(R,f,Z\,\phi_{h_f}(M)\,Z^{-1};\sigma,\tau)$, $f\in\partial R$, is
+absorbed into the tensor $B$, as in \cite[Section~3]{Molnar2018NormalPEPS}.
 
 \begin{definition}[Orientation-adapted absorbing gauge]%
     \label{def:peps_absorbedBoundaryGauge}
