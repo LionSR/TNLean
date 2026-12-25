@@ -268,6 +268,20 @@ the two sites between $a$ and $a+3$ return to $\ket0$:
             "depth $2$" : brace, below \on (2,1)..(5,1) \\ "depth $3$" : brace, below \on (6,1)..(10,1) } \]
 \end{tnmath}
 
+\begin{theorem}[Teleportation chain of a sequentially generated state]
+    \label{thm:qc_sequential_teleportation_chain}
+    \lean{MPSPreparation.SequentialTeleportation.control_bellRingVec,
+        MPSPreparation.SequentialTeleportation.isOrderedBoundedSequentialControl_control}
+    \leanok
+    \uses{def:seqanc_deterministic}
+    Let $N\ge1$ and let $\ket\psi$ on $N$ sites of dimension $d$ be generated deterministically by unitaries $U^{[1]},\dots,U^{[N]}$ on a $D$-dimensional ancilla, starting in $\ket{\varphi_I}$ and decoupling in $\ket{\varphi_F}$. Let every site carry two registers $l,r$ of dimension $D$, and start from maximally entangled pairs on all bonds of the ring, between $r$ at the site $p$ and $l$ at the site $p-1$, including the bond between the sites $0$ and $N-1$. Visit the sites $N-1,\dots,0$ in turn. At each site, correct $l$ according to the previous outcomes, apply the interaction producing the physical state of the site out of $l$, and measure the produced ancilla with $r$ in the Bell basis. At the first site the correction is $\ket{\varphi_I}\bra j$, after a measurement of $l$ with outcome $j$. Then every branch of the outcomes ends in a multiple of $\ket\psi$, and the protocol prepares $\ket\psi\bra\psi$ with probability one~\cite[Supplemental Material, the teleportation chain of the W state]{Piroli2021LOCC}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    After the site $p$ the ancilla state, up to a generalized Pauli matrix fixed by the outcome, sits in the register $l$ of the site $p-1$: contracting a Bell measurement with a maximally entangled pair transfers the state and multiplies it by $D^{-1}$. The next correction undoes the Pauli matrix. At the site $0$ the ancilla is in $\ket{\varphi_F}$, and the last measurement only contributes the overlap of the outcome's Bell vector with $\ket{\varphi_F}\otimes\ket j$. The weights of the branches sum to one by the completeness of the Bell basis.
+\end{proof}
+
 \section{Expectations onto regions and Lieb--Robinson bounds}
 \label{sec:qc_lieb_robinson}
 
