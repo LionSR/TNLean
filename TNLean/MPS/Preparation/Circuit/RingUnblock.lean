@@ -618,7 +618,7 @@ private theorem windowGHZState_extend_eq_sum {d b K N s : ℕ} [NeZero d] [NeZer
   simp [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
 
 private theorem blockLayerOp_pairLayerOp_mulVec_windowGHZ_blockMatVector
-    {d D b r₁ K N : ℕ} [NeZero d] [NeZero K] [NeZero N] {ℓ : Fin K → ℕ}
+    {d D b r₁ K N : ℕ} [NeZero d] [NeZero K] {ℓ : Fin K → ℕ}
     (hN : ∑ k, ℓ k = N) (hr : ∀ k, r₁ + r₁ ≤ ℓ k) {dig : Fin D → Cfg d r₁}
     (hdig : Function.Injective dig) {dig₀ : Fin b → Cfg d r₁} (hdig₀ : Function.Injective dig₀)
     (X : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ) (S : Finset (Fin D × Fin D))

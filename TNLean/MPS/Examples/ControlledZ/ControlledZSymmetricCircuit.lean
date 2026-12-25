@@ -569,11 +569,11 @@ private def symmetricOps (D : Finset (Fin N)) :
   one_mem' := ⟨one_mem _, one_mem _, fun _ ↦ Commute.one_left _⟩
   mul_mem' h h' := ⟨mul_mem h.1 h'.1, mul_mem h.2.1 h'.2.1, fun g ↦ (h.2.2 g).mul_left (h'.2.2 g)⟩
 
-private theorem symmetricOps_mono [NeZero N] {D D' : Finset (Fin N)} (h : D ⊆ D') :
+private theorem symmetricOps_mono {D D' : Finset (Fin N)} (h : D ⊆ D') :
     symmetricOps D ≤ symmetricOps D' :=
   fun _ hK ↦ ⟨hK.1, supportedOperators_mono h hK.2.1, hK.2.2⟩
 
-private theorem commute_of_mem_symmetricOps [NeZero N] {D D' : Finset (Fin N)} (h : Disjoint D D')
+private theorem commute_of_mem_symmetricOps {D D' : Finset (Fin N)} (h : Disjoint D D')
     {A B : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ} (hA : A ∈ symmetricOps D)
     (hB : B ∈ symmetricOps D') : Commute A B :=
   commute_of_mem_supportedOperators_of_disjoint hA.2.1 hB.2.1 h
