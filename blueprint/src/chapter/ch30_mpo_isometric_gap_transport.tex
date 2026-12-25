@@ -5,6 +5,11 @@
 \section{Physical isometries and periodic gaps}
 \label{sec:mpo_isometric_gap_transport}
 
+\begin{tntensors}
+    \tndeclare{E}{gate, violet}
+    \tndeclare{E^\dagger}{gate, violet}
+    \tndeclare{h}{gate, green, wide=2}
+\end{tntensors}
 The physical-support reduction in
 \cite[Section~5]{GarreRubio2023MPOSym} restricts each endpoint to the
 subspace spanned by its tensor. To compare Hamiltonians before and after
@@ -33,11 +38,8 @@ The conjugated term $C=ThT^\dagger$ in
     \overline{E_{\beta_0b_0}E_{\beta_1b_1}}.
     \label{eq:mpo_isometry_components}
 \end{align}
-The north legs are output indices $\alpha_0,\alpha_1$ and the south
-legs are input indices $\beta_0,\beta_1$, each of dimension $m$.
-The four internal legs have dimension $d$; the lower tensors are
-$E^\dagger$, so their coefficients are complex conjugated as in
-(\ref{eq:mpo_isometry_components}).
+The outer legs, the output indices $\alpha_0,\alpha_1$ and the input indices $\beta_0,\beta_1$, have dimension $m$,
+and the four inner ones dimension $d$:
 % TENKZ-ISOMETRIC-GAP-BEGIN
 % Formula: C = (E tensor E) h (E tensor E)^dagger.
 % Ink: upper boxes E_{alpha_i,a_i}; center h_{a_0 a_1,b_0 b_1};
@@ -46,31 +48,9 @@ $E^\dagger$, so their coefficients are complex conjugated as in
 % Open alpha_0,alpha_1 (north outputs) and beta_0,beta_1 (south inputs)
 % each range over Fin m. No virtual bonds and no inter-isometry edge.
 % Boundary signature on each panel: phys:n, phys:n, phys:s, phys:s.
-\begin{tenkzequation}
-    \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=C, skin=box, wide=2, size=l,
-            ports={90@1:physical:$\alpha_0$, 90@2:physical:$\alpha_1$,
-                    270@1:physical:$\beta_0$, 270@2:physical:$\beta_1$}]{C}
-    \end{tenkz}
-    $=$
-    \begin{tenkz}[rows={wire,wire,wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=Ezero, skin=box,
-            ports={90:physical:$\alpha_0$, 270:physical}]{E}
-        \tn[at=(1,2), name=Eone, skin=box,
-            ports={90:physical:$\alpha_1$, 270:physical}]{E}
-        \tn[at=(2,1), name=h, skin=box, wide=2, size=l,
-            ports={90@1:physical, 90@2:physical,
-                    270@1:physical, 270@2:physical}]{h}
-        \tn[at=(3,1), name=Fzero, skin=box,
-            ports={90:physical, 270:physical:$\beta_0$}]{E^\dagger}
-        \tn[at=(3,2), name=Fone, skin=box,
-            ports={90:physical, 270:physical:$\beta_1$}]{E^\dagger}
-        \tnwire{Ezero.270}{h.90@1}
-        \tnwire{Eone.270}{h.90@2}
-        \tnwire{h.270@1}{Fzero.90}
-        \tnwire{h.270@2}{Fone.90}
-    \end{tenkz}
-\end{tenkzequation}
+\begin{tnmath}
+    \[ C = ThT^\dagger = \tn{ E : up=\alpha_0 & E : up=\alpha_1 \\ h & \\ E^\dagger : down=\beta_0 & E^\dagger : down=\beta_1 } \]
+\end{tnmath}
 % TENKZ-ISOMETRIC-GAP-END
 
 \subsection{Commuting support penalties}

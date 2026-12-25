@@ -11,6 +11,13 @@ $\Gamma'_2$ be the joint extended map in
 (\ref{eq:mpo_joint_mixed_boundary}). All sums over $x$ retain the physical
 overlaps of the original endpoint blocks.
 
+\begin{tntensors}
+    \tndeclare{C_x,B_x}{mps, gray}
+    \tndeclare{W_x,P_x}{matrix, yellow}
+    \tndeclare{X_x,Y_x}{matrix, red}
+    \tndeclare{V_x}{matrix, taper-right, violet}
+    \tndeclare{V_x^*}{matrix, taper-left, violet}
+\end{tntensors}
 \begin{definition}[Physical phase projections]
     \label{def:mpo_joint_phase_projections}
     \lean{MPSTensor.MPOSymmetry.jointMixedRowWeight,
@@ -64,8 +71,15 @@ overlaps of the original endpoint blocks.
     \uses{def:mpo_joint_mixed_family}
     Each mixed letter occupies its indicated virtual corner. Multiplication
     by $P_x$ therefore selects its row or column phase. Cyclicity of the
-    trace moves the first row projection to the right of $X_x$;
-    the last column projection multiplies $X_x$ on the left. The internal
+    trace moves the first row projection to the right of $X_x$, and
+    the last column projection multiplies $X_x$ on the left:
+    \begin{tnmath}
+        \begin{align*}
+            r(\mu)\, \tn[trace]{ C_x : up=\mu & W_x & C_x : up=\nu & X_x } & = \tn[trace]{ P_x & C_x : up=\mu & W_x & C_x : up=\nu & X_x }, \\
+            c(\nu)\, \tn[trace]{ C_x : up=\mu & W_x & C_x : up=\nu & X_x } & = \tn[trace]{ C_x : up=\mu & W_x & C_x : up=\nu & P_x & X_x }.
+        \end{align*}
+    \end{tnmath}
+    The internal
     insertion $P_x$ already fixes the first column and last row phases.
 \end{proof}
 
@@ -116,11 +130,13 @@ overlaps of the original endpoint blocks.
     \uses{thm:mpo_joint_phase_boundary,thm:mpo_joint_phase_reducing,thm:mpo_joint_mixed_compression}
     If $V_x:\C^{D_x^0}\to E_x$ is the first coordinate inclusion, then
     $P_x=V_xV_x^*$ and
-    \begin{align}
-        \Gamma'_2((V_xY_xV_x^*)_x)_{\mu\nu}
-         & =\sum_x\tr(B_x^\mu B_x^\nu Y_x).
-        \label{eq:mpo_joint_canonical_boundary}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \Gamma'_2((V_xY_xV_x^*)_x)_{\mu\nu}
+             & =\sum_x\, \tn[trace]{ V_x^* & C_x : up=\mu & V_x & V_x^* & C_x : up=\nu & V_x & Y_x } \\
+             & =\sum_x\, \tn[trace]{ B_x : up=\mu & B_x : up=\nu & Y_x }.
+        \end{align*}
+    \end{tnmath}
     The outer selectors replace $X_x$ by $P_xX_xP_x$
     $=V_x(V_x^*X_xV_x)V_x^*$, and every tuple $Y_x$ occurs this way.
     Hence their image is precisely $G$. The commuting product

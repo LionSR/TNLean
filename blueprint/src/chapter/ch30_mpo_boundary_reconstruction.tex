@@ -5,6 +5,23 @@
 \section{Reconstruction from arbitrary boundaries}
 \label{sec:glm_boundary_reconstruction}
 
+\begin{tntensors}
+    \tndeclare{T_a,T_b,T_c,C_{ab}}{mpo, orange, bond[orange]}
+    \tndeclare{A_c,A_x,A_y}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{C}{mps, gray}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{M_c,\rho(M)}{matrix, green}
+    \tndeclare{V}{matrix, taper-left, violet}
+    \tndeclare{W}{matrix, taper-right, violet}
+    \tndeclare{V_{c\mu},V_{c\nu},W_{c\mu},W_{d\nu},W_{c\nu},\tilde V_{c\mu},\tilde W_{c\kappa}}{matrix, box, violet}
+    \tndeclare{V_{ab}^{c\mu}}{split, violet, bond[orange]}
+    \tndeclare{W_{ab}^{c\mu}}{fuse, violet, bond[orange]}
+    \tndeclare{V_{ax}^{y\mu}}{split, violet}
+    \tndeclare{W_{ax}^{y\mu},W_{ax}^{z\nu}}{fuse, violet}
+    \tndeclare{H_{ab}}{split, violet, left[heavy,orange], right[orange]}
+    \tndeclare{S_{ab}}{fuse, violet, left[orange], right[heavy,orange]}
+\end{tntensors}
 Write $\mathcal D=\prod_c\MN{D_c}$ and
 $A^w=(A_c^{i_1}\cdots A_c^{i_n})_c$ for a simultaneous word tuple.
 The product and scalar operations on $\mathcal D$ are componentwise.
@@ -69,11 +86,15 @@ The product and scalar operations on $\mathcal D$ are componentwise.
     \begin{align}
         V_{c\mu}W_{d\nu}
                 & =\delta_{cd}\delta_{\mu\nu}I_{D_c},
-        \label{eq:glm_boundary_matrix_orthogonal}       \\
+        \notag       \\
         \rho(M) & =\sum_{c,\mu}W_{c\mu}M_cV_{c\mu},   &
         \rho(1) & =\sum_{c,\mu}W_{c\mu}V_{c\mu}.
         \label{eq:glm_boundary_matrix_reconstruct}
     \end{align}
+        \begin{tnmath}
+            \[ \tn{ V_{c\mu} & W_{d\nu} } = \delta_{cd}\delta_{\mu\nu}\, \tn{ - }, \qquad
+                \tn{ \rho(M) } = \sum_{c,\mu}\, \tn{ W_{c\mu} & M_c & V_{c\mu} }. \]
+        \end{tnmath}
     Zero-dimensional factors and zero multiplicities are allowed.
 \end{lemma}
 \begin{proof}
@@ -104,7 +125,10 @@ The product and scalar operations on $\mathcal D$ are componentwise.
     \uses{def:glm_boundary_closedness,def:glm_boundary_decomposition}
     A length-independent block boundary map with a positive simultaneous
     spanning length gives an exact biorthogonal decomposition
-    $B^i=\sum_{c,\mu}W_{c\mu}A_c^iV_{c\mu}$.
+        $B^i=\sum_{c,\mu}W_{c\mu}A_c^iV_{c\mu}$,
+        \begin{tnmath}
+            \[ \tn{ B } = \sum_{c,\mu}\, \tn{ W_{c\mu} & A_c & V_{c\mu} }. \]
+        \end{tnmath}
     Consequently, arbitrary-boundary closedness gives such a decomposition
     of $TT$, and arbitrary-boundary compatibility gives one of $T\cdot A$,
     when the target tensor is the unweighted direct sum of these blocks.
@@ -119,25 +143,6 @@ The product and scalar operations on $\mathcal D$ are componentwise.
     the exact decomposition.
 \end{proof}
 
-\begin{center}
-    \tenkzkernel
-    % Formula: B^i = sum_{c,mu} W_{c,mu} A_c^i V_{c,mu}.
-    % Ink-to-index map: W and V have no physical leg; A and B each
-    % have one physical index i. West/east external bonds have dimension D.
-    % Internal bonds on the right have dimension D_c.
-    % Boundary signature on each side: (virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0).
-    \begin{tenkz}[rows={ket}, cols=1, west=open, east=open]
-        \tn[ports={90:physical:$i$}]{B}
-    \end{tenkz}
-    \quad $=\displaystyle\sum_{c,\mu}$ \quad
-    \begin{tenkz}[rows={ket}, cols=3, west=open, east=open]
-        \tn[skin=box,ports={180:virtual,0:virtual}]{W_{c\mu}} &
-        \tn[ports={90:physical:$i$}]{A_c} &
-        \tn[skin=box,ports={180:virtual,0:virtual}]{V_{c\mu}}
-    \end{tenkz}
-\end{center}
-
 \begin{lemma}[Restriction to incoming bond blocks]
     \label{thm:glm_boundary_incoming_blocks}
     \lean{MPSTensor.mpvWithBoundary_sandwich_of_intertwiner,
@@ -151,8 +156,12 @@ The product and scalar operations on $\mathcal D$ are componentwise.
         MPOTensor.IsBoundaryCompatible.exists_blockActionDecomposition}
     \leanok
     \uses{def:glm_boundary_closedness,def:glm_boundary_decomposition}
-    If $B^iW=WC^i$ and $VW=I$, the boundary $X$ of $C$ is represented
-    by $WXV$ on $B$ at every length. Applying this to the coordinate
+    If $B^iW=WC^i$ and $VW=I$,
+        \begin{tnmath}
+            \[ \tn{ B & W } = \tn{ W & C }, \qquad \tn{ V & W } = \tn{ - }, \]
+        \end{tnmath}
+        the boundary $X$ of $C$ is represented by $WXV$ on $B$ at every length.
+    Applying this to the coordinate
     inclusions of the incoming blocks gives, for each pair $a,b$,
     exact fusion tensors of $T_aT_b$, and for each pair $a,x$, exact
     action tensors of $T_a\cdot A_x$, with their respective biorthogonality
@@ -162,12 +171,14 @@ The product and scalar operations on $\mathcal D$ are componentwise.
 \begin{proof}
     \leanok
     \uses{thm:glm_boundary_reverse}
-    The intertwining identity extends to words, and cyclicity of trace
-    gives
-    \begin{align}
-        \tr(WXV B^w) & =\tr(XV B^wW)=\tr(XC^w).
-        \label{eq:glm_boundary_restricted_trace}
-    \end{align}
+    The matrix $W$ moves around the ring and through every letter until it meets $V$:
+        \begin{tnmath}
+            \begin{align*}
+                \tn[trace]{ W & X & V & B & \cdots & B } & = \tn[trace]{ X & V & B & \cdots & B & W } \\
+                 & = \tn[trace]{ X & V & W & C & \cdots & C } \\
+                 & = \tn[trace]{ X & C & \cdots & C }.
+            \end{align*}
+        \end{tnmath}
     Since tensor products of the incoming coordinate inclusions intertwine
     the stacked or acted-on letters, composing the original boundary map with
     $X\mapsto WXV$ and applying exact reconstruction yields the blockwise
@@ -185,13 +196,16 @@ The product and scalar operations on $\mathcal D$ are componentwise.
     arbitrary-boundary closedness gives exact biorthogonal fusion tensors
     for every incoming pair $a,b$, with finite multiplicities $N_{ab}^c$:
     \begin{align}
-        \sum_j T_a^{ij}\otimes T_b^{jk}
-         & =\sum_{c,\mu}W_{ab}^{c\mu}T_c^{ik}V_{ab}^{c\mu},
-        \label{eq:glm_boundary_source_fusion}               \\
-        V_{ab}^{c\mu}W_{ab}^{e\nu}
+            \sum_j T_a^{ij}\otimes T_b^{jk}
+             & =\sum_{c,\mu}W_{ab}^{c\mu}T_c^{ik}V_{ab}^{c\mu},
+            \notag                                              \\
+            V_{ab}^{c\mu}W_{ab}^{e\nu}
          & =\delta_{ce}\delta_{\mu\nu}I_{\chi_c}.
         \label{eq:glm_boundary_source_fusion_ortho}
     \end{align}
+        \begin{tnmath}
+            \[ \tn{ T_a : up=i \\ T_b : down=k } = \sum_{c,\mu}\, \tn{ W_{ab}^{c\mu} & T_c : mid, up=i, down=k & V_{ab}^{c\mu} \\ & & }. \]
+        \end{tnmath}
     Here $W_{ab}^{c\mu}:\mathbb C^{\chi_c}\to
         \mathbb C^{\chi_a}\otimes\mathbb C^{\chi_b}$ and $V_{ab}^{c\mu}$ has the
     reverse direction; when $c\ne e$, the right side of
@@ -201,14 +215,14 @@ The product and scalar operations on $\mathcal D$ are componentwise.
     biorthogonal action tensors for every incoming pair $a,x$ if the state
     blocks satisfy those injectivity, dimension, and separation assumptions.
     With finite multiplicities $M_{ax}^y$, they obey
-    \begin{align}
-        \sum_j T_a^{ij}\otimes A_x^j
-         & =\sum_{y,\mu}W_{ax}^{y\mu}A_y^iV_{ax}^{y\mu},
-        \label{eq:glm_boundary_source_action}            \\
-        V_{ax}^{y\mu}W_{ax}^{z\nu}
-         & =\delta_{yz}\delta_{\mu\nu}I_{D_y}.
-        \label{eq:glm_boundary_source_action_ortho}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \sum_j T_a^{ij}\otimes A_x^j & = \sum_{y,\mu}W_{ax}^{y\mu}A_y^iV_{ax}^{y\mu}, \qquad
+            \tn{ T_a : up=i \\ A_x } = \sum_{y,\mu}\, \tn{ W_{ax}^{y\mu} : left_1[orange] & A_y : mid, up=i & V_{ax}^{y\mu} : right_1[orange] \\ & & }, \\
+            V_{ax}^{y\mu}W_{ax}^{z\nu} & = \delta_{yz}\delta_{\mu\nu}I_{D_y}, \qquad
+            \tn{ V_{ax}^{y\mu} & W_{ax}^{z\nu} : left_1[orange] \\ & } = \delta_{yz}\delta_{\mu\nu}\, \tn{ - }.
+        \end{align*}
+    \end{tnmath}
     Realizing the existence and orthogonality assertions of
     \cite[Appendix~A]{GarreRubio2023MPOSym}, these action maps have incoming
     bond space $\mathbb C^{\chi_a}\otimes\mathbb C^{D_x}$ and outgoing bond
@@ -249,6 +263,14 @@ The product and scalar operations on $\mathcal D$ are componentwise.
         H_{ab}B_{ab}^{ik} & =C_{ab}^{ik}H_{ab}.
         \label{eq:glm_boundary_zipper_identities}
     \end{align}
+        \begin{tnmath}
+            \begin{gather*}
+                \tn{ H_{ab} & S_{ab} \\ & } = \tn{ - : orange, heavy }, \qquad
+                \tn{ T_a \\ T_b } = \tn{ S_{ab} & C_{ab} : mid & H_{ab} \\ & & }, \\
+                \tn{ T_a & S_{ab} \\ T_b & } = \tn{ S_{ab} & C_{ab} : mid, right[heavy] \\ & }, \qquad
+                \tn{ H_{ab} & T_a \\ & T_b } = \tn{ C_{ab} : mid, left[heavy] & H_{ab} \\ & }.
+            \end{gather*}
+        \end{tnmath}
     The product $S_{ab}H_{ab}$ may be a proper, non-self-adjoint idempotent.
 \end{lemma}
 \begin{proof}
@@ -387,13 +409,10 @@ The common final-bond identity factor is suppressed in these formulas.
     and separated positive-dimensional injective target blocks differ
     by a unique family $Y_c\in\mathrm{GL}_{N_c}(\mathbb C)$ on the
     letter support:
-    \begin{align}
-        \widetilde V_{c\mu}B^i
-         & =\sum_\nu(Y_c)_{\mu\nu}V_{c\nu}B^i,         \\
-        B^i\widetilde W_{c\kappa}
-         & =\sum_\nu(Y_c^{-1})_{\nu\kappa}B^iW_{c\nu}.
-        \label{eq:glm_boundary_multiplicity_gauge}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \tilde V_{c\mu} & B } = \sum_\nu(Y_c)_{\mu\nu}\, \tn{ V_{c\nu} & B }, \qquad
+            \tn{ B & \tilde W_{c\kappa} } = \sum_\nu(Y_c^{-1})_{\nu\kappa}\, \tn{ B & W_{c\nu} }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -420,6 +439,12 @@ The common final-bond identity factor is suppressed in these formulas.
         O_a^n\ket{\psi_x^n} & =\sum_yM_{ax}^y\ket{\psi_y^n}.
         \label{eq:glm_boundary_periodic_expansions}
     \end{align}
+        \begin{tnmath}
+            \begin{align*}
+                \tn[trace]{ T_a & \cdots & T_a \\ T_b & \cdots & T_b } & = \sum_cN_{ab}^c\, \tn[trace]{ T_c & \cdots & T_c }, \\
+                \tn[trace]{ T_a & \cdots & T_a \\ A_x & \cdots & A_x } & = \sum_yM_{ax}^y\, \tn[trace]{ A_y & \cdots & A_y }.
+            \end{align*}
+        \end{tnmath}
     Both identities concern the original, unblocked tensors.
 \end{lemma}
 \begin{proof}

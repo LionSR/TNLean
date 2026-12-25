@@ -6,6 +6,15 @@
 \subsection{Injectivity of the mixed operator}
 \label{sec:mpo_mixed_normality}
 
+\begin{tntensors}
+    \tndeclare{A,A_p}{mps, gray}
+    \tndeclare{T,T_p}{mpo, orange, bond[orange]}
+    \tndeclare{V_{0,\nu},V_{1,\mu},V_p,V_\mu}{split, violet}
+    \tndeclare{W_{0,\mu},W_{1,\nu},W_p,W_\mu}{fuse, violet}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{C}{matrix, box, orange, bond[orange]}
+    \tndeclare{E_{au},E_{vb},E_{ab}}{matrix, red, bond[orange]}
+\end{tntensors}
 Let $E_p=\C^{D_p}$ and $K_p=\C^{\chi_p}$ for $p\in\{0,1\}$,
 with $D_0,D_1>0$. Take operator tensors $T_p$ with physical space
 $E_p\otimes E_p$ and bond space $K_p$, and a common multiplicity
@@ -46,6 +55,9 @@ right denotes the span of all matrix products.
         (V_{0,\nu}W_{0,\mu})X(V_{1,\mu}W_{1,\nu})=X.
         \label{eq:mpo_mix_normal_recovery}
     \end{align}
+        \begin{tnmath}
+            \[ \sum_{\mu=0}^{m-1}\, \tn{ V_{0,\nu} & W_{0,\mu} : left_1[orange] & X : mid & V_{1,\mu} & W_{1,\nu} : left_1[orange] \\ & & & & } = \tn{ X }. \]
+        \end{tnmath}
     For a nonzero matrix unit $X=|r\rangle\langle s|$,
     the matrix inside parentheses in
     (\ref{eq:mpo_mix_normal_recovery}) is nonzero, so
@@ -63,74 +75,15 @@ right denotes the span of all matrix products.
                       & E_{ab}         & =C_{uv}^{-1}E_{au}CE_{vb}\in\mathcal S_3.
         \label{eq:mpo_mix_normal_sandwich}
     \end{align}
+        \begin{tnmath}
+            \[ \tn{ E_{au} & C & E_{vb} } = C_{uv}\, \tn{ E_{ab} }. \]
+        \end{tnmath}
     For $a,b$ in the same sector,
     $E_{ab}=E_{ab}E_{bb}E_{bb}\in\mathcal S_3$.
     Hence every matrix unit belongs to $\mathcal S_3$.
 \end{proof}
 
-In the first diagram $i\in E_0$ and $j\in E_1$ are the open row
-and column indices. The four internal bonds range, from left to right,
-over $K_0\otimes E_0$, $E_0$, $E_1$, and $K_1\otimes E_1$.
-The displayed sum contracts the common multiplicity; $\nu$ is fixed.
-% TENKZ-MIXED-NORMALITY-RECOVERY-BEGIN
-% Formula: sum_mu V0nu W0mu X V1mu W1nu = X.
-% Ink: five boxes are the five ordered rectangular matrix factors.
-% Contractions: four internal matrix indices and the displayed multiplicity sum.
-% Boundary: i west in E0; j east in E1. No adjoints or normalization.
-\tenkzkernel
-\begin{tenkzequation}
-    $\displaystyle\sum_{\mu=0}^{m-1}$
-    \begin{tenkz}[rows={wire}, cols=5, bonds=none]
-        \tn[at=(1,1), name=va, skin=box,
-            ports={180:virtual:$i$, 0:virtual}]{V_{0,\nu}}
-        \tn[at=(1,2), name=wb, skin=box,
-            ports={180:virtual, 0:virtual}]{W_{0,\mu}}
-        \tn[at=(1,3), name=rect, skin=box,
-            ports={180:virtual, 0:virtual}]{X}
-        \tn[at=(1,4), name=vc, skin=box,
-            ports={180:virtual, 0:virtual}]{V_{1,\mu}}
-        \tn[at=(1,5), name=wd, skin=box,
-            ports={180:virtual, 0:virtual:$j$}]{W_{1,\nu}}
-        \tnwire{va.0}{wb.180}
-        \tnwire{wb.0}{rect.180}
-        \tnwire{rect.0}{vc.180}
-        \tnwire{vc.0}{wd.180}
-    \end{tenkz}
-    $=$
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=recovered, skin=box,
-            ports={180:virtual:$i$, 0:virtual:$j$}]{X}
-    \end{tenkz}
-\end{tenkzequation}
-% TENKZ-MIXED-NORMALITY-RECOVERY-END
 
-For (\ref{eq:mpo_mix_normal_sandwich}), the middle box is a fixed
-letter $C$. The two internal matrix indices are summed. The outer
-matrix units force those indices to be $u$ and $v$, respectively.
-% TENKZ-MIXED-NORMALITY-SANDWICH-BEGIN
-% Formula: E_au C E_vb = C_uv E_ab.
-% Ink: left/right boxes are diagonal-sector matrix units; C is a cross letter.
-% Contractions: two internal K indices, fixed to u,v by the matrix units.
-% Boundary: i west in Kp; j east in Kq. The scalar C_uv is written explicitly.
-\tenkzkernel
-\begin{tenkzequation}
-    \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-        \tn[at=(1,1), name=left, skin=box,
-            ports={180:virtual:$i$, 0:virtual}]{E_{au}}
-        \tn[at=(1,2), name=cross, skin=box,
-            ports={180:virtual, 0:virtual}]{C}
-        \tn[at=(1,3), name=right, skin=box,
-            ports={180:virtual, 0:virtual:$j$}]{E_{vb}}
-        \tnwire{left.0}{cross.180}
-        \tnwire{cross.0}{right.180}
-    \end{tenkz}
-    $=C_{uv}$
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=unit, skin=box,
-            ports={180:virtual:$i$, 0:virtual:$j$}]{E_{ab}}
-    \end{tenkz}
-\end{tenkzequation}
-% TENKZ-MIXED-NORMALITY-SANDWICH-END
 
 \begin{lemma}[Positive action multiplicity]
     \label{thm:mpo_mixed_positive_multiplicity}
@@ -190,9 +143,10 @@ matrix units force those indices to be $u$ and $v$, respectively.
     dimension $\chi_p$. Suppose both exact actions have multiplicity
     $m=1$ with biorthogonal maps $V_p:K_p\otimes E_p\to E_p$ and
     $W_p:E_p\to K_p\otimes E_p$,
-    \begin{align*}
-        (T_p\cdot A_p)^x & =W_p A_p^x V_p, & V_p W_p & =\Id_{E_p}.
-    \end{align*}
+    \begin{tnmath}
+        \[ \tn{ T_p \\ A_p } = \tn{ W_p : left_1[orange] & A_p : mid & V_p : right_1[orange] \\ & & }, \qquad
+            \tn{ V_p & W_p : left_1[orange] \\ & } = \tn{ - }. \]
+    \end{tnmath}
     Then the mixed operator $T$ on $K_0\oplus K_1$ is already one-site
     injective, $\mathcal S_1=\End(K_0\oplus K_1)$. In particular, the
     same holds at every element $g$ of two group-indexed MPO families

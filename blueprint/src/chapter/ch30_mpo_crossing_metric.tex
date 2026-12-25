@@ -50,6 +50,10 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
     onto it.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A_x}{mps, gray}
+    \tndeclare{\rho_x,\Lambda_x}{matrix, yellow}
+\end{tntensors}
 \begin{lemma}[Transfer eigenvectors]
     \label{lem:mpo_transfer_metric}
     \lean{MPSTensor.MPOSymmetry.exists_transferMetric,
@@ -63,6 +67,10 @@ whose operators with arbitrary boundary are the adjoints of those of $T_a$.
         \sum_i(A_x^i)^\dagger\Lambda_xA_x^i & =r_x\Lambda_x.
         \label{eq:mpo_transfer_metric}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ A_x & \rho_x) \\ \bar A_x & } = r_x\, \tn{ - & \rho_x) \\ - & }, \qquad
+            \tn{ (\Lambda_x & A_x \\ & \bar A_x } = r_x\, \tn{ (\Lambda_x & - \\ & - }. \]
+    \end{tnmath}
     If $T$ acts with adjoints, then $r_x=r_y$ whenever $M_{a,x}^y>0$ for
     some $a$. For normal operators
     over a fusion ring whose unit fixes every block, $r_x=r_y$ whenever

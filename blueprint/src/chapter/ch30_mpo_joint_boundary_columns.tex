@@ -16,6 +16,12 @@ coordinates are
                  & \mathcal B_R                                      & =\coprod_x\bigl(\Fin{D_x^0}\times\Fin{D_x}\bigr).
 \end{align}
 
+\begin{tntensors}
+    \tndeclare{C_x,C_y,A_x^0}{mps, gray}
+    \tndeclare{W_x(0)}{matrix, yellow}
+    \tndeclare{V_x,V_y}{matrix, taper-right, violet}
+    \tndeclare{V_x^*,V_y^*}{matrix, taper-left, violet}
+\end{tntensors}
 \begin{definition}[Joint rectangular boundary matrices]
     \label{def:mpo_joint_boundary_columns}
     \lean{MPSTensor.MPOSymmetry.JointMixedFirstBoundaryIndex,
@@ -28,10 +34,10 @@ coordinates are
     \uses{def:mpo_joint_mixed_family}
     Define $L:\C^{\mathcal B_L}\to\C^{\mathcal I}$ and
     $R:\C^{\mathcal B_R}\to\C^{\mathcal I}$ by
-    \begin{align}
-        L_{i;(x,a,b)} & =(C_x^iV_x)_{ab},
-                      & R_{j;(x,c,e)}     & =(V_x^*C_x^j)_{ce}.
-    \end{align}
+    \begin{tnmath}
+        \[ L_{i;(x,a,b)} =(C_x^iV_x)_{ab}= \tn{ C_x : up=i, left=a & V_x : right=b }, \qquad
+            R_{j;(x,c,e)} =(V_x^*C_x^j)_{ce}= \tn{ V_x^* : left=c & C_x : up=j, right=e }. \]
+    \end{tnmath}
     Both matrices use the single common physical alphabet $\mathcal I$.
 \end{definition}
 
@@ -126,7 +132,13 @@ coordinates are
     \uses{thm:mpo_joint_mixed_compression,def:mpo_joint_boundary_columns}
     Substituting $W_x(0)=V_xV_x^*$ between neighboring letters makes
     every interior compression
-    $V_x^*C_x^{\iota(k)}V_x=(A_x^0)^k$.
+    $V_x^*C_x^{\iota(k)}V_x=(A_x^0)^k$, so that
+    \begin{tnmath}
+        \begin{align*}
+             & \tn{ C_x : up=i & W_x(0) & C_x : up=\iota(k_1) & W_x(0) & \cdots & W_x(0) & C_x : up=\iota(k_n) & W_x(0) & C_x : up=j } \\
+             & \qquad = \tn{ C_x : up=i & V_x & A_x^0 : up=k_1 & \cdots & A_x^0 : up=k_n & V_x^* & C_x : up=j }.
+        \end{align*}
+    \end{tnmath}
     Associativity leaves $C_x^iV_x$ at the first site and
     $V_x^*C_x^j$ at the last; expanding their product gives the formula.
 \end{proof}

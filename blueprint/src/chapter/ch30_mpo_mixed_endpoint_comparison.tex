@@ -23,6 +23,12 @@ Definition~\ref{def:mpo_mixed_extended_support}.
     $\mathcal S'_\gamma$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A,B_0}{mps, gray}
+    \tndeclare{W(0)}{matrix, yellow}
+    \tndeclare{V_0}{matrix, taper-right, violet}
+    \tndeclare{V_0^*}{matrix, taper-left, violet}
+\end{tntensors}
 \begin{definition}[Exchanging endpoint sectors]
     \label{def:mpo_mixed_endpoint_swap}
     \lean{MPSTensor.MPOSymmetry.mixedEndpointBondSwap,
@@ -135,7 +141,14 @@ Definition~\ref{def:mpo_mixed_extended_support}.
     \leanok
     \uses{thm:mpo_mixed_first_support}
     Since $W(0)=V_0V_0^*$, each inserted projection splits, and the interior
-    factors are the compressions $V_0^*A^kV_0=B_0^k$. The two boundary letters
+    factors are the compressions $V_0^*A^kV_0=B_0^k$. For $w=w_1\cdots w_n$,
+    \begin{tnmath}
+        \begin{align*}
+            B_{W(0)}^{iwj} & = \tn{ A : up=i & W(0) & A : up=w_1 & W(0) & \cdots & W(0) & A : up=w_n & W(0) & A : up=j } \\
+             & = \tn{ A : up=i & V_0 & B_0 : up=w_1 & \cdots & B_0 : up=w_n & V_0^* & A : up=j }.
+        \end{align*}
+    \end{tnmath}
+    The two boundary letters
     in the stated sectors are matrix units between the summands.
 \end{proof}
 

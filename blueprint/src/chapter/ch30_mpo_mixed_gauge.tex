@@ -62,6 +62,12 @@ class, and specializes the coefficients to scalar symbols for groups.
     fusion maps, which gives (\ref{eq:glm_mixed_gauge_f}).
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A_c}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{V'^{\mu}_c}{matrix, box, violet}
+    \tndeclare{\alpha}{circle, green, down}
+\end{tntensors}
 \begin{lemma}[Exact multiplicity gauges]
     \leanok
     \label{lem:glm_mixed_gauge_exact}
@@ -85,9 +91,12 @@ class, and specializes the coefficients to scalar symbols for groups.
     $V'^{\mu}_cB^i=\sum_\nu(Y_c)_{\mu\nu}V^\nu_cB^i$ for every letter $i$.
     Both sides intertwine $B^i$ with $A_c^i$, since $V^\nu_cB^i=A_c^iV^\nu_c$.
     Injectivity of $A_c$ gives coefficients $\alpha_i$ with
-    $\sum_i\alpha_iA_c^i=1$, so
-    $V'^{\mu}_c=\sum_i\alpha_iA_c^iV'^{\mu}_c=\sum_i\alpha_iV'^{\mu}_cB^i$,
-    and the same computation for $\sum_\nu(Y_c)_{\mu\nu}V_c^\nu$ gives the
+        $\sum_i\alpha_iA_c^i=1$, so
+        \begin{tnmath}
+            \[ \tn{ V'^{\mu}_c } = \tn{ \alpha & \\ A_c & V'^{\mu}_c } = \tn{ & \alpha \\ V'^{\mu}_c & B }, \]
+        \end{tnmath}
+        and
+    the same computation for $\sum_\nu(Y_c)_{\mu\nu}V_c^\nu$ gives the
     first identity. The synthesis identity is the mirror image, using
     $B^iW^\nu_c=W^\nu_cA_c^i$.
 \end{proof}

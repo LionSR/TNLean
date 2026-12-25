@@ -4,6 +4,18 @@
 \subsection{Fusion of the mixed operator family}
 \label{sec:mpo_mixed_fusion}
 
+\begin{tntensors}
+    \tndeclare{A_p}{mps, gray}
+    \tndeclare{T_{p,a},T_{p,b},T_{p,c},T_a,T_b,T_c}{mpo, orange, bond[orange]}
+    \tndeclare{V^F_{p,ab;c\mu},\tilde V_{ab;c\mu}}{split, violet, bond[orange]}
+    \tndeclare{W^F_{p,ab;c\mu},W^F_{p,ab;d\nu},\tilde W_{ab;c\mu}}{fuse, violet, bond[orange]}
+    \tndeclare{V^A_{p,a;i},V^A_{p,b;j},V^A_{p,c;k}}{split, violet}
+    \tndeclare{W^A_{p,a;i},W^A_{p,b;j},W^A_{p,c;k},W^A_{p,a;j}}{fuse, violet}
+    \tndeclare{H_{1,i},Q_{1,q}}{split, violet, tall=3}
+    \tndeclare{S_{0,i},R_{0,q}}{fuse, violet, tall=3}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{Y,Z_{c\mu}(X{,}Y)}{matrix, red, bond[orange]}
+\end{tntensors}
 For $p\in\{0,1\}$, let $E_p=\C^{D_p}$ with $D_p>0$, and let
 $A_p$ be an injective tensor with physical space $E_p\otimes E_p$
 and bond space $E_p$. Fix a common finite label set $a,b,c\in I$,
@@ -21,6 +33,14 @@ Write the exact fusion and action decompositions as
      & =\sum_{i=0}^{m_a-1}W^A_{p,a;i}A_p^\rho V^A_{p,a;i}.
     \label{eq:mpo_mix_fusion_action}
 \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ T_{p,a} : up=\rho \\ T_{p,b} : down=\sigma } = \sum_{c\in I}\sum_{\mu=0}^{N_{ab}^c-1}\,
+                \tn{ W^F_{p,ab;c\mu} & T_{p,c} : mid, up=\rho, down=\sigma & V^F_{p,ab;c\mu} \\ & & }, \\
+            \tn{ T_{p,a} : up=\rho \\ A_p } = \sum_{i=0}^{m_a-1}\,
+                \tn{ W^A_{p,a;i} : left_1[orange] & A_p : mid, up=\rho & V^A_{p,a;i} : right_1[orange] \\ & & }.
+        \end{gather*}
+    \end{tnmath}
 Here $V^F_{p,ab;c\mu}:K_{p,a}\otimes K_{p,b}\to K_{p,c}$,
 $W^F_{p,ab;c\mu}:K_{p,c}\to K_{p,a}\otimes K_{p,b}$,
 $V^A_{p,a;i}:K_{p,a}\otimes E_p\to E_p$, and
@@ -52,9 +72,21 @@ the fusion-then-action maps. Their entries are
     \label{eq:mpo_mix_fusion_tree}                                     \\
     Q_{p,ck\mu} & =V^A_{p,c;k}(V^F_{p,ab;c\mu}\otimes\Id_{E_p}).\notag
 \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            S_{p,ij} & = \tn{ - : orange & W^A_{p,a;i} : tall=3 \\ W^A_{p,b;j} : left_1[orange] & \\ & }, &
+            H_{p,ij} & = \tn{ V^A_{p,a;i} : tall=3 & - : orange \\ & V^A_{p,b;j} : right_1[orange] \\ & }, \\
+            R_{p,ck\mu} & = \tn{ W^F_{p,ab;c\mu} & W^A_{p,c;k} : tall=3 \\ & \\ - & }, &
+            Q_{p,ck\mu} & = \tn{ V^A_{p,c;k} : tall=3 & V^F_{p,ab;c\mu} \\ & \\ & - }.
+        \end{align*}
+    \end{tnmath}
 The comparison matrix $L_p$, with rows $P_{ab}$ and columns
 $Q_{ab}$, is determined by
-$H_{p,ij}R_{p,ck\mu}=(L_p)_{ij,ck\mu}\Id_{E_p}$.
+$H_{p,ij}R_{p,ck\mu}=(L_p)_{ij,ck\mu}\Id_{E_p}$,
+\begin{tnmath}
+    \[ \tn{ V^A_{p,a;i} : tall=3 & - : orange & W^F_{p,ab;c\mu} & W^A_{p,c;k} : tall=3 \\ & V^A_{p,b;j} & & \\ & & - & }
+        = (L_p)_{ij,ck\mu}\, \tn{ - }. \]
+\end{tnmath}
 Its entries are equivalently the trace of this product divided by $D_p$.
 This fixes the orientation of the $L$-symbols without choosing a new
 change of basis.
@@ -82,6 +114,10 @@ change of basis.
          & =\sum_{q\in Q_{ab}}R_{0,q}XQ_{1,q}.
         \label{eq:mpo_mix_fusion_cross}
     \end{align}
+        \begin{tnmath}
+            \[ \sum_{i\in P_{ab}}\, \tn{ S_{0,i} : left_1[orange], left_2[orange] & & H_{1,i} : right_1[orange], right_2[orange] \\ & X & \\ & & }
+                = \sum_{q\in Q_{ab}}\, \tn{ R_{0,q} : left_1[orange], left_2[orange] & & Q_{1,q} : right_1[orange], right_2[orange] \\ & X & \\ & & }. \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -99,44 +135,6 @@ change of basis.
     \end{align}
     No inverse of $L_p$ enters this contraction.
 \end{proof}
-
-% TENKZ-MIXED-FUSION-CROSS-BEGIN
-% Formula: sum_i S0_i X H1_i = sum_q R0_q X Q1_q.
-% Ink: S/H are sequential action maps; R/Q are fusion-then-action maps.
-% Open row legs west: alpha in K0a, gamma in K0b, k in E0.
-% Open column legs east: beta in K1a, delta in K1b, l in E1.
-% Internal legs are the row/column of X in E0/E1; i and q are explicit sums.
-% Boundary signature: three open west and three open east; no conjugation.
-\tenkzkernel
-\begin{tenkzequation}
-    $\displaystyle\sum_{i\in P_{ab}}$
-    \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none]
-        \tn[at=(1,1), name=seqs, skin=box, size=l, wires=3,
-            ports={180@1:virtual:$\alpha$, 180@2:virtual:$\gamma$,
-                    180@3:virtual:$k$, 0:virtual}]{S_{0,i}}
-        \tn[at=(1,2), name=rect, skin=box, size=l, wires=3,
-            ports={180:virtual, 0:virtual}]{X}
-        \tn[at=(1,3), name=seqh, skin=box, size=l, wires=3,
-            ports={180:virtual, 0@1:virtual:$\beta$,
-                    0@2:virtual:$\delta$, 0@3:virtual:$l$}]{H_{1,i}}
-        \tnwire{seqs.0}{rect.180}
-        \tnwire{rect.0}{seqh.180}
-    \end{tenkz}
-    $=\displaystyle\sum_{q\in Q_{ab}}$
-    \begin{tenkz}[rows={wire,wire,wire}, cols=3, bonds=none]
-        \tn[at=(1,1), name=fuss, skin=box, size=l, wires=3,
-            ports={180@1:virtual:$\alpha$, 180@2:virtual:$\gamma$,
-                    180@3:virtual:$k$, 0:virtual}]{R_{0,q}}
-        \tn[at=(1,2), name=rectf, skin=box, size=l, wires=3,
-            ports={180:virtual, 0:virtual}]{X}
-        \tn[at=(1,3), name=fush, skin=box, size=l, wires=3,
-            ports={180:virtual, 0@1:virtual:$\beta$,
-                    0@2:virtual:$\delta$, 0@3:virtual:$l$}]{Q_{1,q}}
-        \tnwire{fuss.0}{rectf.180}
-        \tnwire{rectf.0}{fush.180}
-    \end{tenkz}
-\end{tenkzequation}
-% TENKZ-MIXED-FUSION-CROSS-END
 
 \begin{definition}[Fusion maps on matching direct-sum sectors]
     \label{def:mpo_mixed_fusion_maps}
@@ -207,6 +205,9 @@ change of basis.
         \widetilde V_{ab;c\mu}.
         \label{eq:mpo_mix_fusion_exact}
     \end{align}
+        \begin{tnmath}
+            \[ \tn{ T_a : up=\rho \\ T_b : down=\sigma } = \sum_{c,\mu}\, \tn{ \tilde W_{ab;c\mu} & T_c : mid, up=\rho, down=\sigma & \tilde V_{ab;c\mu} \\ & & } \]
+        \end{tnmath}
     Together with (\ref{eq:mpo_mix_fusion_retract}), this is a
     biorthogonal decomposition into the labelled tensors $T_c$, with
     the original multiplicities $N_{ab}^c$.
@@ -238,41 +239,6 @@ change of basis.
     Lemma~\ref{thm:mpo_mixed_fusion_maps} gives biorthogonality.
 \end{proof}
 
-% TENKZ-MIXED-FUSION-LOCAL-BEGIN
-% Formula: sum_tau T_a[rho,tau](alpha,beta) T_b[tau,sigma](gamma,delta)
-% = sum_c,mu,xi,eta Wtilde((alpha,gamma),xi) T_c[rho,sigma](xi,eta)
-% Vtilde(eta,(beta,delta)). rho=(r,s), sigma=(k,l), tau=(u,v).
-% LHS contraction: the physical pair tau. RHS: c-bonds xi and eta.
-% Boundary: alpha,gamma west; beta,delta east; rho north; sigma south.
-% W is synthesis on the left, V analysis on the right. No adjoints.
-\tenkzkernel
-\begin{tenkzequation}
-    \begin{tenkz}[rows={wire,wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=opa, skin=box, size=l,
-            ports={180:virtual:$\alpha$, 0:virtual:$\beta$,
-                    90:physical:$\rho$, 270:physical}]{T_a}
-        \tn[at=(2,1), name=opb, skin=box, size=l,
-            ports={180:virtual:$\gamma$, 0:virtual:$\delta$,
-                    90:physical, 270:physical:$\sigma$}]{T_b}
-        \tnwire{opa.270}{opb.90}
-    \end{tenkz}
-    $=\displaystyle\sum_{c,\mu}$
-    \begin{tenkz}[rows={wire,wire}, cols=3, bonds=none]
-        \tn[at=(1,1), name=fsyn, skin=box, size=l, wires=2,
-            ports={180@1:virtual:$\alpha$, 180@2:virtual:$\gamma$,
-                    0:virtual}]{\widetilde W_{ab;c\mu}}
-        \tn[at=(1,2), name=target, skin=box, size=l, wires=2,
-            ports={180:virtual, 0:virtual, 90:physical:$\rho$,
-                    270:physical:$\sigma$}]{T_c}
-        \tn[at=(1,3), name=fana, skin=box, size=l, wires=2,
-            ports={180:virtual, 0@1:virtual:$\beta$,
-                    0@2:virtual:$\delta$}]{\widetilde V_{ab;c\mu}}
-        \tnwire{fsyn.0}{target.180}
-        \tnwire{target.0}{fana.180}
-    \end{tenkz}
-\end{tenkzequation}
-% TENKZ-MIXED-FUSION-LOCAL-END
-
 \begin{lemma}[Length-independent boundaries for the labelled family]
     \label{thm:mpo_mixed_fusion_boundary}
     \lean{MPSTensor.MPOSymmetry.mpoWithBoundary_mixedEndpointMPO_mul}
@@ -285,6 +251,9 @@ change of basis.
         \widetilde W_{ab;c\mu}.
         \label{eq:mpo_mix_fusion_boundary}
     \end{align}
+        \begin{tnmath}
+            \[ \tn{ Z_{c\mu}(X{,}Y) } = \tn{ \tilde V_{ab;c\mu} & X : bond[orange] & \tilde W_{ab;c\mu} \\ & Y & }. \]
+        \end{tnmath}
     These boundaries are independent of the chain length. For every
     $n>0$, the arbitrary-boundary operators satisfy
     \begin{align}
@@ -303,45 +272,16 @@ change of basis.
     adjacent analysis-synthesis pair removes unequal channels. Thus
     $(T_aT_b)^w=\sum_{c,\mu}\widetilde W_{ab;c\mu}T_c^w
         \widetilde V_{ab;c\mu}$ for $|w|>0$.
-    The boundary of the product is $X\otimes Y$. Cyclicity of the
-    rectangular trace gives
-    $\tr((X\otimes Y)\widetilde W_{ab;c\mu}T_c^w
-        \widetilde V_{ab;c\mu})=\tr(Z_{c\mu}(X,Y)T_c^w)$,
-    and summing over the channels and physical configurations yields
+    The boundary of the product is $X\otimes Y$, and cyclicity of the
+        rectangular trace gives
+        \begin{tnmath}
+            \[ \tn[trace]{ X & T_a & \cdots & T_a \\ Y & T_b & \cdots & T_b }
+                = \sum_{c,\mu}\, \tn[trace]{ \tilde V_{ab;c\mu} & X & \tilde W_{ab;c\mu} & T_c : mid & \cdots : mid & T_c : mid \\ & Y & & & & }. \]
+        \end{tnmath}
+        Summing
+    over the channels and physical configurations yields
     the operator-product decomposition.
 \end{proof}
-
-% TENKZ-MIXED-FUSION-BOUNDARY-BEGIN
-% Formula: Z_cmu(xi,eta)=sum_alpha,gamma,beta,delta
-% Vtilde(xi,(alpha,gamma)) X(alpha,beta) Y(gamma,delta)
-% Wtilde((beta,delta),eta). All four internal indices are virtual.
-% Boundary: xi west in K_c, eta east in K_c. X precedes Y in X tensor Y.
-% Analysis V is now on the left; synthesis W on the right, with no transpose.
-\tenkzkernel
-\begin{tenkzequation}
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=closed, skin=box, size=l,
-            ports={180:virtual:$\xi$, 0:virtual:$\eta$}]{Z_{c\mu}}
-    \end{tenkz}
-    $=$
-    \begin{tenkz}[rows={wire,wire}, cols=3, bonds=none]
-        \tn[at=(1,1), name=bana, skin=box, size=l, wires=2,
-            ports={180:virtual:$\xi$, 0@1:virtual,
-                    0@2:virtual}]{\widetilde V_{ab;c\mu}}
-        \tn[at=(1,2), name=bx, skin=box, size=l,
-            ports={180:virtual, 0:virtual}]{X}
-        \tn[at=(2,2), name=by, skin=box, size=l,
-            ports={180:virtual, 0:virtual}]{Y}
-        \tn[at=(1,3), name=bsyn, skin=box, size=l, wires=2,
-            ports={180@1:virtual, 180@2:virtual,
-                    0:virtual:$\eta$}]{\widetilde W_{ab;c\mu}}
-        \tnwire{bana.0@1}{bx.180}
-        \tnwire{bana.0@2}{by.180}
-        \tnwire{bx.0}{bsyn.180@1}
-        \tnwire{by.0}{bsyn.180@2}
-    \end{tenkz}
-\end{tenkzequation}
-% TENKZ-MIXED-FUSION-BOUNDARY-END
 
 \begin{lemma}[Periodic mixed fusion with the original multiplicities]
     \label{thm:mpo_mixed_fusion_periodic}

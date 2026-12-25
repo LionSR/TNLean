@@ -3,6 +3,12 @@
 \section{Identifying the fusion and action comparisons}
 \label{sec:glm_mixed_comparison}
 
+\begin{tntensors}
+    \tndeclare{W_{ab}^{c,\mu},W_{ab}^{e,\mu},W_{ec}^{d,\nu}}{split, violet, bond[orange]}          % fusion: analysis, synthesis
+    \tndeclare{\widehat W_{ab}^{c,\mu},\widehat W_{bc}^{f,\lambda},\widehat W_{af}^{d,\sigma}}{fuse, violet, bond[orange]}
+    \tndeclare{V_{cx}^{y,k},V_{at}^{y,i},V_{bx}^{t,j}}{split, violet}        % action: analysis, synthesis
+    \tndeclare{\widehat V_{cx}^{y,k},\widehat V_{at}^{y,i},\widehat V_{bx}^{t,j}}{fuse, violet}
+\end{tntensors}
 \begin{lemma}[Entries of the two action trees]
     \leanok
     \label{thm:glm_action_tree_entries}
@@ -36,6 +42,14 @@
         \widehat V_{at}^{y,i}[(\alpha,v),z].
         \label{eq:glm_action_tree_entries}
     \end{align}
+        \begin{tnmath}
+            \begin{align*}
+                S_{\rm fus}[u,z] & = \tn{ \widehat W_{ab}^{c,\mu} : left={\alpha,\beta}, right=v & \widehat V_{cx}^{y,k} : tall=3, right=z \\ & \\ - : left=\xi & }, &
+                H_{\rm seq}[z,u] & = \tn{ V_{at}^{y,i} : tall=3, left=z & - : orange, right=\alpha \\ & V_{bx}^{t,j} : left=v, right_1[orange]=\beta, right_2=\xi \\ & }, \\
+                H_{\rm fus}[z,u] & = \tn{ V_{cx}^{y,k} : tall=3, left=z & W_{ab}^{c,\mu} : left=v, right={\alpha,\beta} \\ & \\ & - : right=\xi }, &
+                S_{\rm seq}[u,z] & = \tn{ - : orange, left=\alpha & \widehat V_{at}^{y,i} : tall=3, right=z \\ \widehat V_{bx}^{t,j} : left_1[orange]=\beta, left_2=\xi, right=v & \\ & }.
+            \end{align*}
+        \end{tnmath}
     These formulas hold for arbitrary matrices of the indicated shapes.
     Empty intermediate bond spaces give empty sums.
 \end{lemma}
@@ -104,14 +118,16 @@
     \end{align}
     Multiplicity indices are nonnegative integers. For fusion analysis
     $W$ and synthesis $\widehat W$, form the contractions
-    \begin{align}
-        H_{\rm L}^{e,\mu,\nu}[z,((\alpha,\beta),\gamma)]
-         & =\sum_{v<\chi_e}W_{ec}^{d,\nu}[z,(v,\gamma)]
-        W_{ab}^{e,\mu}[v,(\alpha,\beta)],\notag                          \\
-        S_{\rm R}^{f,\lambda,\sigma}[((\alpha,\beta),\gamma),z]
-         & =\sum_{v<\chi_f}\widehat W_{bc}^{f,\lambda}[(\beta,\gamma),v]
-        \widehat W_{af}^{d,\sigma}[(\alpha,v),z].\notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            H_{\rm L}^{e,\mu,\nu}[z,((\alpha,\beta),\gamma)]
+             & =\sum_{v<\chi_e}W_{ec}^{d,\nu}[z,(v,\gamma)]W_{ab}^{e,\mu}[v,(\alpha,\beta)]
+            = \tn{ W_{ec}^{d,\nu} : tall=3, left=z & W_{ab}^{e,\mu} : left=v, right={\alpha,\beta} \\ & \\ & - : right=\gamma }, \\
+            S_{\rm R}^{f,\lambda,\sigma}[((\alpha,\beta),\gamma),z]
+             & =\sum_{v<\chi_f}\widehat W_{bc}^{f,\lambda}[(\beta,\gamma),v]\widehat W_{af}^{d,\sigma}[(\alpha,v),z]
+            = \tn{ - : left=\alpha & \widehat W_{af}^{d,\sigma} : tall=3, right=z \\ \widehat W_{bc}^{f,\lambda} : left={\beta,\gamma}, right=v & \\ & }.
+        \end{align*}
+    \end{tnmath}
     Following the analysis direction of
     \cite[Section~2]{GarreRubio2023MPOSym}, the source-oriented matrix has
     left-tree rows, right-tree columns, and entries
@@ -121,6 +137,10 @@
         (H_{\rm L}^{e,\mu,\nu}S_{\rm R}^{f,\lambda,\sigma}).
         \label{eq:glm_boundary_fusion_f_matrix}
     \end{align}
+        \begin{tnmath}
+            \[ F_{abc}^{d}[(e,\mu,\nu),(f,\lambda,\sigma)] = \chi_d^{-1}\,
+                \tn[trace]{ W_{ec}^{d,\nu} : tall=3 & W_{ab}^{e,\mu} & - & \widehat W_{af}^{d,\sigma} : tall=3 \\ & & \widehat W_{bc}^{f,\lambda} & \\ & - & & }. \]
+        \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Identification of the source fusion matrix]

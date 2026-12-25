@@ -6,6 +6,14 @@
 \section{Symmetry and endpoint projections in arbitrary alphabets}
 \label{sec:mpo_arbitrary_physical_symmetry}
 
+\begin{tntensors}
+    \tndeclare{T,S,T_p,S_p,T_{\mathrm{mix}},\widetilde T}{mpo, orange, bond[orange]}
+    \tndeclare{B,G^\dagger B,A_p,\mathcal B(\gamma),\widetilde A(\gamma)}{mps, gray}
+    \tndeclare{G,U,J,F_p,u_p}{gate, green}
+    \tndeclare{V_\mu}{split, violet}
+    \tndeclare{W_\mu}{fuse, violet}
+    \tndeclare{Y_p,Y_p^{-1}}{matrix, red}
+\end{tntensors}
 We keep the notation of Section~\ref{sec:mpo_arbitrary_physical_path}:
 $A_p=F_pB_p$ is the physical polar factorization of $A_p$, with
 $F_p^\dagger F_p=\Pi_p$ the projection onto the support of the positive
@@ -13,8 +21,10 @@ factor, $J$ includes $\C^{D^2}$ into
 $\mathcal H=\C^{D^2}\oplus\C^{d_0}\oplus\C^{d_1}$, $E_p$ are the full
 endpoint embeddings, and $\widetilde A(\gamma)=J\mathcal B(\gamma)$.
 For a matrix $G:\C^{d}\to\C^{e}$ and an operator tensor $T$ with
-physical space $\C^d$, write $GTG^\dagger$ for the operator tensor with
-entries $(GTG^\dagger)^{xy}=\sum_{u,v}G_{xu}\overline{G_{yv}}\,T^{uv}$.
+physical space $\C^d$, write $GTG^\dagger$ for the operator tensor
+\begin{tnmath}
+    \[ (GTG^\dagger)^{xy}=\sum_{u,v}G_{xu}\overline{G_{yv}}\,T^{uv} = \tn{ G : up=x \\ T \\ G^\dagger : down=y }. \]
+\end{tnmath}
 
 \cite[Section~5]{GarreRubio2023MPOSym} first restricts each local
 Hilbert space to the span of the tensor. Here that restriction is
@@ -53,12 +63,17 @@ the operator to preserve the physical support.
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding one coefficient of either side of
-    (\ref{eq:mpo_physical_basis_action}) gives the same triple sum.
+    Both sides of (\ref{eq:mpo_physical_basis_action}) are the same contraction,
+    \begin{tnmath}
+        \[ \tn{ G : up=x \\ T \\ G^\dagger \\ B } = \tn{ G : up=x \\ T \\ G^\dagger B }. \]
+    \end{tnmath}
     Mixing the letters $B^x=\sum_cW_cA_c^xV_c$ by $G$ commutes with the
     left and right multiplications. For products, the physical slice of
     a stacked product is the product of the slices, so the intermediate
-    factor $G^\dagger G$ is absorbed by the stated identity.
+    factor $G^\dagger G$ is absorbed by the stated identity:
+    \begin{tnmath}
+        \[ \tn{ G \\ T \\ G^\dagger \\ G \\ S \\ G^\dagger } = \tn{ G \\ T \\ S \\ G^\dagger }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Support invariance from an exact action]
@@ -81,7 +96,11 @@ the operator to preserve the physical support.
 \begin{proof}
     \leanok
     Mixing by $G$ fixes the right side of the decomposition, hence also
-    $T\cdot(UB)$. Comparing coefficients gives
+    $T\cdot(UB)$:
+    \begin{tnmath}
+        \[ \tn{ G \\ T \\ U \\ B } = \tn{ T \\ U \\ B }. \]
+    \end{tnmath}
+    On every slice $s$ of $T$ this reads
     $\sum_k(GsU)_{xk}B^k=\sum_k(sU)_{xk}B^k$, and linear independence
     identifies the coefficients. For the polar factorization,
     $F^\dagger A=F^\dagger FB=\Pi B=B$. Injectivity of $B$ means that
@@ -99,7 +118,10 @@ the operator to preserve the physical support.
     $\C^{D_p^2}$. Given action maps $V_{p,\mu},W_{p,\mu}$, let
     $T_{\mathrm{mix}}$ be the mixed operator of
     Definition~\ref{def:mpo_mixed_action_tensor} built from $S_0,S_1$,
-    and define $\widetilde T=JT_{\mathrm{mix}}J^\dagger$.
+    and define $\widetilde T=JT_{\mathrm{mix}}J^\dagger$:
+    \begin{tnmath}
+        \[ \tn{ S_p } = \tn{ F_p^\dagger \\ T_p \\ F_p }, \qquad \tn{ \widetilde T } = \tn{ J \\ T_{\mathrm{mix}} \\ J^\dagger }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact covariance of the arbitrary-alphabet path]
@@ -135,8 +157,13 @@ the operator to preserve the physical support.
     Lemma~\ref{thm:mpo_physical_basis_action} transfers the action to
     $S_p$ and $B_p$ without any injectivity. Lemma~\ref{thm:mpo_mixed_action_exact}
     gives the action of $T_{\mathrm{mix}}$ on $\mathcal B(\gamma)$.
-    Since $J^\dagger\widetilde A(\gamma)=\mathcal B(\gamma)$, the same
-    lemma, applied with $G=J$, gives (\ref{eq:mpo_arbitrary_mixed_action}).
+    Since $J^\dagger\widetilde A(\gamma)=\mathcal B(\gamma)$ and
+    $J\mathcal B(\gamma)=\widetilde A(\gamma)$, Lemma~\ref{thm:mpo_physical_basis_action}
+    with $G=J$ gives (\ref{eq:mpo_arbitrary_mixed_action}):
+    \begin{tnmath}
+        \[ \tn{ \widetilde T : up=x \\ \widetilde A(\gamma) } = \tn{ J : up=x \\ T_{\mathrm{mix}} \\ \mathcal B(\gamma) }
+            = \sum_{\mu=0}^{m-1}\, \tn{ W_\mu : left_1[orange] & \widetilde A(\gamma) : mid, up=x & V_\mu : right_1[orange] \\ & & }. \]
+    \end{tnmath}
     Biorthogonality gives the boundary transport and, with identity
     boundaries, the eigenvalue $m$. At $\gamma=p$ the periodic vectors
     are those of $E_pA_p$ by Lemma~\ref{thm:mpo_arbitrary_endpoint_vectors}.
@@ -222,7 +249,11 @@ that $V_pY_p=\Id$. The matrix $Y_p$ is the \emph{action gauge}.
         MPSTensor.MPOSymmetry.physicalAdjointTensor_mixedEndpointMPO_apply}
     \leanok
     \uses{def:mpo_arbitrary_mixed_operator,def:mpo_mixed_action_tensor,def:mpdo_physical_adjoint,thm:glm_boundary_physical_adjoint,thm:glm_boundary_similarity}
-    The action identity reads $\sum_j(u_p)_{ij}A_p^j=Y_pA_p^iY_p^{-1}$. Write
+    The action identity reads
+    \begin{tnmath}
+        \[ \tn{ u_p : up=i \\ A_p } = \tn{ Y_p & A_p : up=i & Y_p^{-1} }. \]
+    \end{tnmath}
+    Write
     $K^\sharp$ for the tensor with letters
     $(K^\sharp)^{ij}_{\beta\alpha}=\overline{K^{ji}_{\beta\alpha}}$, and let
     primed letters denote a second pair of on-site operators acting on the same

@@ -11,6 +11,10 @@ length do. The mixed operators need the second form, by
 Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
 \cite{gap:glm23_mixed_operator_one_site_injectivity}.
 
+\begin{tntensors}
+    \tndeclare{T_{\bar c},T_{e_0}}{mpo, orange, bond[orange]}
+    \tndeclare{G_c,H_c}{matrix, red, bond[orange]}
+\end{tntensors}
 \begin{definition}[Boundary star involution and dual convolution pre-bialgebra]
     \label{def:mpo_prebialgebra_dual}
     \leanok
@@ -135,7 +139,10 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
               $c\mapsto\bar c$ and matrices $G_c,H_c$ satisfy
               $H_c G_c=I_{\chi_{\bar c}}$ and the entrywise-conjugate physical
               adjoint gauge relation
-              $\overline{T_c^{ki}}=G_c T_{\bar c}^{ik} H_c$ for all $c,i,k$,
+              \begin{tnmath}
+                  \[ \overline{T_c^{ki}}=G_c T_{\bar c}^{ik} H_c= \tn{ G_c & T_{\bar c} : up=i, down=k & H_c } \]
+              \end{tnmath}
+              for all $c,i,k$,
               then $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$
               defines such a boundary star involution.
         \item For $H=B^*$, the map $\phi:H\to M_d(\C)$ given by
@@ -204,6 +211,9 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
                   \tr\Bigl(\sum_{j=0}^{d-1}T_{e_0}^{ij}(T_{e_0}^{kj})^\dagger\Bigr) & =\delta_{ik}
                   \label{eq:mpo_active_unit_row_ortho}
               \end{align}
+              \begin{tnmath}
+                  \[ \tn{ ( & T_{e_0} : up=i & ) \\ & \bar T_{e_0} : down=k & } = \delta_{ik} \]
+              \end{tnmath}
               for all $i,k$, then $\Omega(X)=\tr(X_{e_0})$ and the
               complex-linear map $S(X)=\sigma(X)^\dagger$ satisfy
               (\ref{eq:mpo_active_boundary_integral}), yielding a weak-Hopf

@@ -5,6 +5,11 @@
 
 \subsection{Joint extended boundary spaces}
 
+\begin{tntensors}
+    \tndeclare{A_x}{mps, gray}
+    \tndeclare{W_x}{matrix, yellow}
+    \tndeclare{X_x,Y_{i,x},Z_{j,x},R_{x,j}}{matrix, red}
+\end{tntensors}
 \begin{definition}[Joint extended boundary map]
     \label{def:mpo_joint_inserted_boundary}
     \lean{MPSTensor.MPOSymmetry.blockInsertedGroundSpaceMap,
@@ -24,6 +29,10 @@
         \label{eq:mpo_joint_inserted_map}                                            \\
         \mathcal S'_{W,N} & =\operatorname{range}\Gamma'_{W,N}.
     \end{align}
+    As a picture,
+    \begin{tnmath}
+        \[ \Gamma'_{W,N}((X_x)_x) = \sum_x\, \tn[trace]{ A_x & W_x & A_x & W_x & \cdots & W_x & A_x & X_x }. \]
+    \end{tnmath}
     The boundary domain is $\prod_x\MN{D_x}$, forming the joint extended
     boundary space for the block construction of
     \cite[Section~5]{GarreRubio2023MPOSym}.
@@ -88,9 +97,17 @@
     $W_xA_x^jX_x$, respectively. Conversely, for boundary tuples
     $Y_{i,x}$ and $Z_{j,x}$ of the first and last restrictions of a
     vector, joint injectivity on the common interior gives
-    $W_xA_x^jY_{i,x}=Z_{j,x}A_x^iW_x$ for every $i,j,x$.
-    Setting $X_x=\sum_jR_{x,j}Z_{j,x}$ yields
-    $Y_{i,x}=X_xA_x^iW_x$, reconstructing the vector as
+    \begin{tnmath}
+        \[ \tn{ W_x & A_x : up=j & Y_{i,x} } = \tn{ Z_{j,x} & A_x : up=i & W_x } \]
+    \end{tnmath}
+    for every $i,j,x$. Setting $X_x=\sum_jR_{x,j}Z_{j,x}$ yields
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ Y_{i,x} } & = \sum_j\, \tn{ R_{x,j} & W_x & A_x : up=j & Y_{i,x} } \\
+             & = \sum_j\, \tn{ R_{x,j} & Z_{j,x} & A_x : up=i & W_x } = \tn{ X_x & A_x : up=i & W_x },
+        \end{align*}
+    \end{tnmath}
+    reconstructing the vector as
     $\Gamma'_{W,L+1}(X)$. Iterating the two endpoint restriction formulas
     proves closure under contiguous restrictions.
 \end{proof}

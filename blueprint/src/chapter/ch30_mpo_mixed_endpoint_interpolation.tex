@@ -11,6 +11,13 @@ be the disjoint index sets of the two standard bases.
 The interpolation of \cite[Section~5]{GarreRubio2023MPOSym} retains the
 original endpoint tensors in the two diagonal sectors of $V\otimes V$.
 
+\begin{tntensors}
+    \tndeclare{A,A(\gamma),B,B_0}{mps, gray}
+    \tndeclare{W,W(\gamma),W(0)}{matrix, yellow}
+    \tndeclare{X,W(\gamma)X}{matrix, red}
+    \tndeclare{V_0}{matrix, taper-right, violet}
+    \tndeclare{V_0^*}{matrix, taper-left, violet}
+\end{tntensors}
 \begin{definition}[Mixed endpoint tensor]
     \label{def:mpo_mixed_endpoint_tensor}
     \lean{MPSTensor.MPOSymmetry.mixedEndpointLetter,
@@ -32,30 +39,14 @@ original endpoint tensors in the two diagonal sectors of $V\otimes V$.
                   & A^{ij}(\gamma)                          & =A^{ij}W(\gamma).
         \label{eq:mpo_mixed_weight}
     \end{align}
+        \begin{tnmath}
+            \[ \tn{ A(\gamma) : up=ij } = \tn{ A : up=ij & W(\gamma) } \]
+        \end{tnmath}
 \end{definition}
 
 The combined physical index is $\mu=(i,j)$; the inserted weight acts on
 only the outgoing virtual bond. In particular, no inverse of $W(\gamma)$
-is used to define the tensor at either endpoint. In the diagram,
-$W_\gamma$ denotes $W(\gamma)$.
-\begin{tenkzequation}
-    % Formula: A^mu(gamma)_{ab} = sum_r A^mu_{ar} W(gamma)_{rb}.
-    % Source: defAgamma, GLM23v3 lines 1586--1601.
-    % Boundary on each side: virtual a west, virtual b east, physical mu north.
-    % The only internal contraction is r between A and W; mu=(i,j) has dimension D^2.
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=B, skin=box, size=l,
-            ports={180:virtual:$a$, 0:virtual:$b$, 90:physical:$\mu$}]{A(\gamma)}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=A, skin=box, size=l,
-            ports={180:virtual:$a$, 0:virtual, 90:physical:$\mu$}]{A}
-        \tn[at=(1,2), name=W, skin=box, size=l,
-            ports={180:virtual, 0:virtual:$b$}]{W_\gamma}
-        \tnwire{A.0}{W.180}
-    \end{tenkz}
-\end{tenkzequation}
+is used to define the tensor at either endpoint. 
 
 The source asserts \cite[Section~5]{GarreRubio2023MPOSym}:
 \begin{quote}
@@ -107,6 +98,9 @@ physical-support coordinates and $0<\gamma<1$.
                              & \mathcal S'_{B,W} & =\operatorname{range}\Gamma_{B,W}.
         \label{eq:mpo_inserted_boundary}
     \end{align}
+        \begin{tnmath}
+            \[ \Gamma_{B,W}(X) = \tn[trace]{ B & W & B & X }. \]
+        \end{tnmath}
     For the unweighted tensor in (\ref{eq:mpo_mixed_letters}), set
     $\mathcal S'_\gamma=\mathcal S'_{A,W(\gamma)}$ and
     $h_\gamma=I-\Pi_{\mathcal S'_\gamma}$, including at $\gamma=0,1$.
@@ -173,9 +167,14 @@ physical-support coordinates and $0<\gamma<1$.
     \end{align}
     is continuous by Lemma~\ref{lem:uncle_local_projector_continuity}.
     In the open interval, $W(\gamma)$ is invertible.
-    The boundary substitution $X\mapsto W(\gamma)X$ identifies
-    $\tr(A^iW(\gamma)A^jW(\gamma)X)$ with
-    (\ref{eq:mpo_inserted_boundary}), giving the equality of supports.
+    The boundary substitution $X\mapsto W(\gamma)X$,
+        \begin{tnmath}
+            \begin{align*}
+                \tn[trace]{ A(\gamma) & A(\gamma) & X } & = \tn[trace]{ A & W(\gamma) & A & W(\gamma) & X } \\
+                 & = \tn[trace]{ A & W(\gamma) & A & W(\gamma)X },
+            \end{align*}
+        \end{tnmath}
+        therefore gives the equality of supports.
 \end{proof}
 
 \subsection{The first endpoint}
@@ -196,7 +195,10 @@ physical-support coordinates and $0<\gamma<1$.
         MPSTensor.MPOSymmetry.mixedEndpointBase_first_compression}
     \leanok
     \uses{def:mpo_mixed_first_endpoint,def:mpo_mixed_endpoint_tensor}
-    One has $V_0V_0^*=W(0)$ and $V_0^*A^iV_0=B_0^i$ for every letter $i$.
+    One has $V_0V_0^*=W(0)$ and $V_0^*A^iV_0=B_0^i$ for every letter $i$:
+        \begin{tnmath}
+            \[ \tn{ V_0 & V_0^* } = \tn{ W(0) }, \qquad \tn{ V_0^* & A & V_0 } = \tn{ B_0 }. \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

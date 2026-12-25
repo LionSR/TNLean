@@ -22,6 +22,9 @@ Lemmas~\ref{lem:mpo_dual_antipode_pair_groupoid}
 and~\ref{lem:mpo_dual_antipode_haar_models} exhibit finite models separating
 every hypothesis.
 
+\begin{tntensors}
+    \tndeclare{T_c,T_{e_0}}{mpo, orange, bond[orange]}
+\end{tntensors}
 \begin{definition}[Target and source counits, dual candidate antipode, and block functionals]
     \label{def:mpo_dual_antipode_counits}
     \leanok
@@ -295,6 +298,11 @@ every hypothesis.
                   \tr\Bigl(\sum_{j=0}^{d-1}(T_{e_0}^{ji})^\dagger T_{e_0}^{jk}\Bigr)=\delta_{ik}.
                   \label{eq:mpo_antipode_left_conv_iff}
               \end{align}
+              Row- and column-orthonormality are the contractions
+              \begin{tnmath}
+                  \[ \tn{ ( & T_{e_0} : up=i & ) \\ & \bar T_{e_0} : down=k & } = \delta_{ik}, \qquad
+                      \tn{ ( & \bar T_{e_0} : up=i & ) \\ & T_{e_0} : down=k & } = \delta_{ik}. \]
+              \end{tnmath}
         \item If $\chi_{e_0}=1$, then row- and column-orthonormality of $e_0$
               are equivalent, so row-orthonormality implies
               $m_H((T\otimes\id)(\Delta_H(\Omega_{e_0})))=1_H$.
@@ -366,6 +374,11 @@ every hypothesis.
                   =\tr(T_{e_0}^{ik})\,I_{\chi_c}.
                   \label{eq:mpo_antipode_hopf_right_haar}
               \end{align}
+              As pictures, the two conditions on the right are
+              \begin{tnmath}
+                  \[ \tn{ T_c : up=i \\ T_{e_0} : down=k, left=@x, right=@x } = \tr(T_{e_0}^{ik})\, \tn{ - : orange }, \qquad
+                      \tn{ T_{e_0} : up=i, left=@x, right=@x \\ T_c : down=k } = \tr(T_{e_0}^{ik})\, \tn{ - : orange }. \]
+              \end{tnmath}
         \item Weak-Hopf left and right Haar invariance of $\Omega_{e_0}$ are
               characterized across all blocks $c\in\mathcal{I}$ and all $i,k$ by
               \begin{align}

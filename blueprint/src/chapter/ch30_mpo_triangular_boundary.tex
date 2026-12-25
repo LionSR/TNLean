@@ -12,6 +12,11 @@ disjoint union $\Lambda$. The padding of
 Definition~\ref{def:glm_triangular_padding} puts both kinds of tensors on
 one physical alphabet.
 
+\begin{tntensors}
+    \tndeclare{T_u,T_v,T_w}{mpo, orange, bond[orange]}
+    \tndeclare{\tilde V_{uv}^{w\mu}}{split, violet, bond[orange]}
+    \tndeclare{\tilde W_{uv}^{w\mu},\tilde W_{uv}^{w'\nu}}{fuse, violet, bond[orange]}
+\end{tntensors}
 \begin{definition}[The disjoint-union family]
     \leanok
     \label{def:glm_triangular_boundary_family}
@@ -49,7 +54,11 @@ one physical alphabet.
     into the $A_y$ channels. For every $u,v\in\Lambda$, the matrices
     $\widetilde V_{uv}^{w\mu},\widetilde W_{uv}^{w\mu}$ give an exact
     biorthogonal decomposition of $T_uT_v$ into the $T_w$ channels with
-    multiplicities $\widetilde N_{uv}^w$.
+        multiplicities $\widetilde N_{uv}^w$:
+        \begin{tnmath}
+            \[ \tn{ T_u \\ T_v } = \sum_{w,\mu}\, \tn{ \tilde W_{uv}^{w\mu} & T_w : mid & \tilde V_{uv}^{w\mu} \\ & & }, \qquad
+                \tn{ \tilde V_{uv}^{w\mu} & \tilde W_{uv}^{w'\nu} \\ & } = \delta_{ww'}\delta_{\mu\nu}\, \tn{ - : orange }. \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

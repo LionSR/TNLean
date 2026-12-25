@@ -8,6 +8,10 @@ Write $A_x=A_x^0$ and $D_x=D_x^0$ in this subsection. The exterior
 multiplicities $E_x,F_x$ are arbitrary nonnegative integers. The shared
 physical alphabet remains $\Fin{d_0}$ throughout the interior.
 
+\begin{tntensors}
+    \tndeclare{A_x}{mps, gray}
+    \tndeclare{u}{matrix, red}
+\end{tntensors}
 \begin{definition}[Original-tensor boundary cores]
     \label{def:mpo_original_boundary_cores}
     \lean{MPSTensor.MPOSymmetry.endpointLeftCoreMap,
@@ -19,10 +23,10 @@ physical alphabet remains $\Fin{d_0}$ throughout the interior.
     \leanok
     Define $L_x:\C^{D_x}\to\C^{D_x\times d_0}$ and
     $R_x:\C^{D_x}\to\C^{d_0\times D_x}$ by
-    \begin{align}
-        (L_xu)_{b,i} & =\sum_c A_x^i[b,c]u_c,  &
-        (R_xu)_{i,c} & =\sum_b u_b A_x^i[b,c].
-    \end{align}
+    \begin{tnmath}
+        \[ (L_xu)_{b,i} =\sum_c A_x^i[b,c]u_c= \tn{ A_x : up=i, left=b & u : right=none }, \qquad
+            (R_xu)_{i,c} =\sum_b u_b A_x^i[b,c]= \tn{ u : left=none & A_x : up=i, right=c }. \]
+    \end{tnmath}
     Put $S_{L,x}=\operatorname{ran}L_x$,
     $S_{R,x}=\operatorname{ran}R_x$, and let
     $p_{L,x}=\Pi_{S_{L,x}^{\perp}}$,

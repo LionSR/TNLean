@@ -51,6 +51,11 @@ pentagon locus of every fusion ring
 \subsection{Multi-block coupled pentagon, Haar cointegral, and local rigidity}
 \label{subsec:mpo_cap_multi_block_haar_rigidity}
 
+\begin{tntensors}
+    \tndeclare{V^A_{a,z,y,i},V^A_{b,w,z,j},V^A_{c,x,w,k},V^A_{v,w,y,n},V^A_{f,x,z,l}}{split, violet}
+    \tndeclare{W^A_{e,x,y,l'}}{fuse, violet}
+    \tndeclare{W^F_{bc,f,\mu},W^F_{af,e,\nu},W^F_{vc,e,\chi'}}{fuse, violet, bond[orange]}
+\end{tntensors}
 \begin{definition}[Multi-block $L$-symbols, coupled pentagon locus, gauge equivalence, and local rigidity]
     \label{def:mpo_cap_multi_block_coupled_pentagon}
     \lean{MPSTensor.MPOSymmetry.MultiBlockLSymbols,
@@ -211,19 +216,13 @@ pentagon locus of every fusion ring
     \uses{thm:glm_boundary_action_l_exists,thm:glm_boundary_action_l_factor,thm:mpo_cap_realized_subset_coupled_pentagon}
     Claim~(1) applies Lemma~\ref{thm:glm_boundary_action_l_exists} directly to
     obtain $K^{ab}_{xy}$ as the two-sided inverse of $L^{ab}_{xy}$. For~(2),
-    fix $u_0\in\Fin{D_y}$ (nonempty since $D_y>0$) and evaluate the scalar
-    contraction
-    \begin{align}
-        S
-         & = \sum_{x_a,x_b,x_c,u}
-        \Bigl(\sum_{t_1,t_2}(V^A_{a,z,y,i})_{u_0,(x_a,t_1)}
-            (V^A_{b,w,z,j})_{t_1,(x_b,t_2)}(V^A_{c,x,w,k})_{t_2,(x_c,u)}\Bigr)
-        \notag                    \\
-         & \qquad\cdot
-        \sum_{z_e,y_f} (W^F_{bc,f,\mu})_{(x_b,x_c),y_f}\,
-        (W^F_{af,e,\nu})_{(x_a,y_f),z_e}\,(W^A_{e,x,y,l'})_{(z_e,u),u_0}
-        \notag
-    \end{align}
+    evaluate the contraction
+    \begin{tnmath}
+        \[ S = \tn{ V^A_{a,z,y,i} : tall=4 & - : orange & - : orange & - : orange & W^F_{af,e,\nu} : tall=3 & W^A_{e,x,y,l'} : tall=4 \\
+                & V^A_{b,w,z,j} : tall=3 & - : orange & W^F_{bc,f,\mu} & & \\
+                & & V^A_{c,x,w,k} & & & \\
+                & & & - & - & } \in\MN{D_y} \]
+    \end{tnmath}
     in two ways. First, substituting the fusion synthesis $F$-move
     (\ref{eq:mpo_cap_fusion_synthesis_fmove}) replaces the synthesis factor by
     a sum over $(v,\eta,\chi')$ with coefficient
@@ -231,12 +230,20 @@ pentagon locus of every fusion ring
     analysis map $V^A_{a,z,y,i}V^A_{b,w,z,j}$ against $W^F_{ab,v,\eta}\otimes\Id_{D_w}$
     via Lemma~\ref{thm:glm_boundary_action_l_exists} and biorthogonality of
     $(V^F,W^F)$ yields $\sum_n L^{ab}_{wy,(z,i,j),(v,n,\eta)}V^A_{v,w,y,n}$,
-    and Lemma~\ref{thm:glm_boundary_action_l_factor} collapses the remaining
-    contraction to $L^{vc}_{xy,(w,n,k),(e,l',\chi')}$, giving the left-hand
-    side of (\ref{eq:mpo_cap_mb_coupled_pentagon}). Second, contracting
-    $V^A_{b,w,z,j}V^A_{c,x,w,k}$ against $W^F_{bc,f,\mu}\otimes\Id_{D_x}$ first
-    and applying Lemma~\ref{thm:glm_boundary_action_l_factor} to the outer
-    contraction evaluates $S$ to the right-hand side of
+    and Lemma~\ref{thm:glm_boundary_action_l_factor} evaluates what remains:
+    \begin{tnmath}
+        \[ \tn{ V^A_{v,w,y,n} : tall=3 & - : orange & W^F_{vc,e,\chi'} & W^A_{e,x,y,l'} : tall=3 \\ & V^A_{c,x,w,k} & & \\ & & - & }
+            = L^{vc}_{xy,(w,n,k),(e,l',\chi')}\, \tn{ - }. \]
+    \end{tnmath}
+    This gives the left-hand
+    side of (\ref{eq:mpo_cap_mb_coupled_pentagon}) times $\Id_{D_y}$. Second,
+    contracting $V^A_{b,w,z,j}V^A_{c,x,w,k}$ against
+    $W^F_{bc,f,\mu}\otimes\Id_{D_x}$ first leaves
+    \begin{tnmath}
+        \[ S = \sum_l L^{bc}_{xz,(w,j,k),(f,l,\mu)}\, \tn{ V^A_{a,z,y,i} : tall=3 & - : orange & W^F_{af,e,\nu} & W^A_{e,x,y,l'} : tall=3 \\ & V^A_{f,x,z,l} & & \\ & & - & }, \]
+    \end{tnmath}
+    and Lemma~\ref{thm:glm_boundary_action_l_factor} evaluates $S$ to the
+    right-hand side times $\Id_{D_y}$. As $D_y>0$, this is
     (\ref{eq:mpo_cap_mb_coupled_pentagon}). Claim~(3) combines~(2) with
     Theorem~\ref{thm:mpo_cap_realized_subset_coupled_pentagon}(2).
 \end{proof}

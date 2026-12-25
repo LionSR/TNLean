@@ -331,6 +331,13 @@ $L$-matrices.
     to~(\ref{eq:mpo_mb_limit_match}).
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2,B_1,B_2,B_{n,x},B_{n,y}}{mps, gray}
+    \tndeclare{M,X,Y,Z,X_1,X_2,Y_1,Y_2}{matrix, red}
+    \tndeclare{h}{gate, green, wide=3, up_2=none, down_2=none}
+    \tndeclare{O_a}{mpo, orange, bond[orange]}
+    \tndeclare{W^A_{n,a,x,y,\mu}}{fuse, violet}
+\end{tntensors}
 \begin{definition}[Domain-wall states, bond transfer operators, and half-ring energies]
     \label{def:mpo_mb_domain_wall_ops}
     \lean{MPSTensor.MPOSymmetry.conjLM,
@@ -349,12 +356,11 @@ $L$-matrices.
               by $\operatorname{Conj}_{L,R}(Z)=L Z R^\dagger$.
         \item For $M\in M_{k_1\times k_2}(\C)$, the \emph{bond transfer
                   operator} $W_{B_1,B_2,M,h}:\MN{k_2}\to\MN{k_1}$ is
-              \begin{align}
-                  W_{B_1,B_2,M,h}(Z)
-                   & = \sum_{s,t\in\Fin{d}^2} h_{s,t}\,
-                  (B_1^{t_0} M B_2^{t_1})\,Z\,(B_1^{s_0} M B_2^{s_1})^\dagger.
-                  \label{eq:mpo_mb_bond_transfer}
-              \end{align}
+              \begin{tnmath}
+                  \[ W_{B_1,B_2,M,h}(Z) = \sum_{s,t\in\Fin{d}^2} h_{s,t}\,
+                      (B_1^{t_0} M B_2^{t_1})\,Z\,(B_1^{s_0} M B_2^{s_1})^\dagger
+                      = \tn{ B_1 & M & B_2 & Z) \\ h & & & \\ \bar B_1 & \bar M & \bar B_2 & }. \]
+              \end{tnmath}
         \item On a ring of length $N=2m$, the \emph{domain-wall state}
               $\ket{\Phi_{2m}(B_1,B_2,X,Y)}\in(\C^d)^{\otimes 2m}$ has
               amplitudes
@@ -363,6 +369,9 @@ $L$-matrices.
                    & = \tr\bigl(B_1^{w_1}\,X\,B_2^{w_2}\,Y\bigr),
                   \label{eq:mpo_mb_dw_state}
               \end{align}
+              \begin{tnmath}
+                  \[ \ket{\Phi_{2m}(B_1,B_2,X,Y)} = \tn[trace]{ B_1 & \cdots & B_1 & X & B_2 & \cdots & B_2 & Y }, \]
+              \end{tnmath}
               where $w_1,w_2\in\Fin{d}^m$ denote the first and second halves of
               the ring.
         \item For $m\ge 2$, the \emph{half-ring energy} $E^{\mathrm{half}}_{2m}(B_1,B_2,X,Y,h)$
@@ -433,8 +442,12 @@ $L$-matrices.
     For~(1), expanding the traces in~(\ref{eq:mpo_mb_dw_state}) and
     summing independently over the first $m$ and last $m$ physical letters
     contracts into $\E_{B_1,A_1}^m$ and $\E_{B_2,A_2}^m$ separated by
-    $\operatorname{Conj}_{X_2,X_1}$ and $\operatorname{Conj}_{Y_2,Y_1}$, giving
-    (\ref{eq:mpo_mb_dw_inner}).
+    $\operatorname{Conj}_{X_2,X_1}$ and $\operatorname{Conj}_{Y_2,Y_1}$:
+    \begin{tnmath}
+        \[ \tn[trace]{ B_1 & \cdots & B_1 & X_2 & B_2 & \cdots & B_2 & Y_2 \\
+                \bar A_1 & \cdots & \bar A_1 & \bar X_1 & \bar A_2 & \cdots & \bar A_2 & \bar Y_1 }. \]
+    \end{tnmath}
+    This is (\ref{eq:mpo_mb_dw_inner}).
 
     For~(2), cyclicity of the matrix trace gives both
     $T_{2m}^m\ket{\Phi_{2m}(B_1,B_2,X,Y)}=\ket{\Phi_{2m}(B_2,B_1,Y,X)}$ and
@@ -448,8 +461,14 @@ $L$-matrices.
     $T_{2m}^m(H_{2m}(h)-E_0\Id)^{1/2}\ket{\Phi_{2m}}$ gives the factor $4$ in
     (\ref{eq:mpo_mb_dw_gap_bound}).
 
-    For~(3), evaluating the single-bond contractions on the cut bond $(m-1,m)$
-    and bulk bonds $(j,j+1)$ produces (\ref{eq:mpo_mb_cut_term}) and
+    For~(3), on the cut bond $(m-1,m)$ the interaction acts across $X$,
+    \begin{tnmath}
+        \[ \bra{\Phi_{2m}}h_{m-1,m}\ket{\Phi_{2m}} = \tn[trace]{ B_1 & \cdots & B_1 & X & B_2 & \cdots & B_2 & Y \\
+                | & & h & & & & | & \\
+                \bar B_1 & \cdots & \bar B_1 & \bar X & \bar B_2 & \cdots & \bar B_2 & \bar Y }, \]
+    \end{tnmath}
+    which is (\ref{eq:mpo_mb_cut_term}). On a bulk bond $(j,j+1)$ it acts on two
+    neighbouring tensors $B_1$, which gives
     (\ref{eq:mpo_mb_bulk_term}); conjugating the second-half bonds by the
     unitary half-ring shift $T_{2m}^m$ identifies their sum with
     $E^{\mathrm{half}}_{2m}(B_2,B_1,Y,X,h)$.
@@ -888,7 +907,10 @@ $L$-matrices.
     \leanok
     \uses{lem:mpo_cap_fusion_semisimple_fixed_basis,lem:mpo_mb_multiplicity_phase_locking}
     Claim~(1) follows directly from the exact biorthogonal intertwining
-    identity $(O_a\cdot B_{n,x})^i W^A_{n,a,x,y,\mu}=W^A_{n,a,x,y,\mu} B_{n,y}^i$
+    identity
+    \begin{tnmath}
+        \[ \tn{ O_a : up=i & W^A_{n,a,x,y,\mu} \\ B_{n,x} & } = \tn{ W^A_{n,a,x,y,\mu} : left_1[orange] & B_{n,y} : mid, up=i \\ & } \]
+    \end{tnmath}
     together with unitality $\sum_i B_{n,y}^i(B_{n,y}^i)^\dagger=\Id$, while
     linear independence of $\{W^A_{n,a,x,y,\mu}\}$ and
     (\ref{eq:mpo_mb_root_mult}) pin down the fixed-space dimension. Claim~(2)

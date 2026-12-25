@@ -14,6 +14,13 @@ $S=\operatorname{ran}\Gamma'_2$, where
 \end{align}
 The local parent interaction is $h=I-P_S$.
 
+\begin{tntensors}
+    \tndeclare{C_x}{mps, gray}
+    \tndeclare{L_x,R_x}{mps, blue}
+    \tndeclare{V_x}{matrix, taper-right, violet}
+    \tndeclare{V_x^*}{matrix, taper-left, violet}
+    \tndeclare{X_x}{matrix, red}
+\end{tntensors}
 \begin{definition}[The full product frame and its boundary coefficients]
     \label{def:mpo_joint_full_frame}
     \lean{MPSTensor.MPOSymmetry.jointMixedTwoSiteBoundaryColumns,
@@ -56,8 +63,11 @@ The local parent interaction is $h=I-P_S$.
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_boundary_original_bulk,def:mpo_joint_boundary_columns}
-    The empty interior word gives
-    $(C_x^iV_xV_x^*C_x^j)_{ae}=\sum_bL_{i;(x,a,b)}R_{j;(x,b,e)}$.
+    Write $L_x$ and $R_x$ for the columns of $L$ and $R$ with block label $x$. The empty interior word gives
+        $(C_x^iV_xV_x^*C_x^j)_{ae}=\sum_bL_{i;(x,a,b)}R_{j;(x,b,e)}$,
+        \begin{tnmath}
+            \[ \tn{ C_x : left=a, up=i & V_x & V_x^* & C_x : right=e, up=j } = \tn{ L_x : left=a, right=b, up=i & R_x : right=e, up=j }. \]
+        \end{tnmath}
     Multiplying by $(X_x)_{ea}$ and summing $x,a,e$ turns
     (\ref{eq:mpo_joint_full_trace}) into
     (\ref{eq:mpo_joint_full_frame_factor}). Polar reconstruction gives
@@ -66,39 +76,7 @@ The local parent interaction is $h=I-P_S$.
     first endpoint fibers are empty.
 \end{proof}
 
-The open virtual legs in the following identity are $a,e\in\Fin{D_x}$;
-the block label $x$ is fixed. The left contractions have dimension
-$D_x$, while the right contracted leg is $b\in\Fin{D_x^0}$.
-\begin{tenkzequation}
-    % Formula: (C_x^i V_x V_x^* C_x^j)_{ae}
-    % = sum_b L_{i;(x,a,b)} R_{j;(x,b,e)}.
-    % Source: GLM23v3, REsubmission.tex, lines 1695--1704.
-    % Ink: W_x(0)=V_x V_x^*, L_x=C_x V_x, R_x=V_x^* C_x.
-    % Open legs: virtual a west, virtual e east, physical i and j north.
-    % Contracted legs: the virtual bonds joining C_x to W_x(0) on each side
-    % (left), and the bond b joining L_x to R_x (right).
-    % The label x is a parameter, not an independent physical leg.
-    % Boundary signature on both sides: west=1, east=1, up=2, down=0.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-        \tn[at=(1,1), name=Cleft, skin=box, size=l,
-            ports={180:virtual:$a$, 0:virtual, 90:physical:$i$}]{C_x}
-        \tn[at=(1,2), name=W, skin=box, size=l,
-            ports={180:virtual, 0:virtual}]{W_x(0)}
-        \tn[at=(1,3), name=Cright, skin=box, size=l,
-            ports={180:virtual, 0:virtual:$e$, 90:physical:$j$}]{C_x}
-        \tnwire{Cleft.0}{W.180}
-        \tnwire{W.0}{Cright.180}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=L, skin=box, size=l,
-            ports={180:virtual:$a$, 0:virtual, 90:physical:$i$}]{L_x}
-        \tn[at=(1,2), name=R, skin=box, size=l,
-            ports={180:virtual, 0:virtual:$e$, 90:physical:$j$}]{R_x}
-        \tnwire{L.0}{R.180}
-    \end{tenkz}
-\end{tenkzequation}
+
 
 \begin{definition}[The full-frame projection]
     \label{def:mpo_joint_full_frame_projection}

@@ -369,6 +369,16 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
 \subsection{Multi-block endpoint embeddings and three-stage canonical parent path}
 \label{subsec:mpo_mb_endpoint_embedding_and_path}
 
+\begin{tntensors}
+    \tndeclare{O_a,O_{0,a}}{mpo, orange, bond[orange]}
+    \tndeclare{A_{0,x}}{mps, gray}
+    \tndeclare{E}{gate, green}
+    \tndeclare{I_a,I_c}{matrix, taper-right, violet, bond[orange]}
+    \tndeclare{P_a,P_b}{matrix, taper-left, violet, bond[orange]}
+    \tndeclare{V^A_{a,x,y,\mu},V^{A_0}_{a,x,y,\mu}}{split, violet}
+    \tndeclare{W^A_{a,x,y,\mu},W^{A_0}_{a,x,y,\mu}}{fuse, violet}
+    \tndeclare{W^F_{a,b,c,\mu},W^{F_0}_{a,b,c,\mu}}{fuse, violet, bond[orange]}
+\end{tntensors}
 \begin{definition}[Isometric multi-block fusion endpoint embedding and joint mixed physical embeddings]
     \label{def:mpo_mb_fusion_endpoint_embedding}
     \lean{MPSTensor.MPOSymmetry.MultiBlockFusionEndpointEmbedding,
@@ -392,7 +402,11 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
                   \label{eq:mpo_mb_emb_act}
               \end{align}
               and $(P_a\otimes P_b)\,W^F_{a,b,c,\mu}\,I_c=W^{F_0}_{a,b,c,\mu}$
-              for all $a,b,c,\mu,x,i$.
+              for all $a,b,c,\mu,x,i$. As pictures, the last two conditions are
+              \begin{tnmath}
+                  \[ \tn{ O_a : up=i \\ E \\ A_{0,x} } = \tn{ & E : up=i & \\ I_a & O_{0,a} & P_a \\ - & A_{0,x} & - }, \qquad
+                      \tn{ P_a & W^F_{a,b,c,\mu} & I_c : mid \\ P_b & & } = \tn{ W^{F_0}_{a,b,c,\mu} \\ & }. \]
+              \end{tnmath}
         \item On the joint mixed physical space of dimension
               $d_{\mathrm{mix}}=d_0+d_1+2\sum_{x\in\Fin{s}}D_{0,x}D_{1,x}$,
               the \emph{left} and \emph{right physical coordinate embeddings}
@@ -441,8 +455,11 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     \leanok
     \uses{def:mpo_mb_fusion_endpoint_embedding}
     Claim~(1) is immediate from the defining equations. For~(2), define
-    $V^A_{a,x,y,\mu}=V^{A_0}_{a,x,y,\mu}(P_a\otimes\Id_{D_{0,x}})$ and
-    $W^A_{a,x,y,\mu}=(I_a\otimes\Id_{D_{0,x}})W^{A_0}_{a,x,y,\mu}$. Using
+    \begin{tnmath}
+        \[ \tn{ V^A_{a,x,y,\mu} : right_1[orange] \\ & } = \tn{ V^{A_0}_{a,x,y,\mu} & P_a \\ & - }, \qquad
+            \tn{ W^A_{a,x,y,\mu} : left_1[orange] \\ & } = \tn{ I_a & W^{A_0}_{a,x,y,\mu} \\ - & }. \]
+    \end{tnmath}
+    Using
     $P_a I_a=\Id$ gives the retraction and orthogonality equations directly,
     substituting~(\ref{eq:mpo_mb_emb_act}) gives the exact letter
     decomposition, and applying $(P_a\otimes P_b)W^F I_c=W^{F_0}$ inside the

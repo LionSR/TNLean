@@ -6,15 +6,24 @@
 \section{Arbitrary boundary maps}
 \label{sec:mpo_boundary_transport}
 
+\begin{tntensors}
+    \tndeclare{T,P,Q,R,T_c}{mpo, orange, bond[orange]}
+    \tndeclare{A,A_c,A_b,B_c}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X,Y,Z,X\otimes Y}{matrix, red}
+    \tndeclare{V_c,V_b}{matrix, taper-left, violet}
+    \tndeclare{W_c,W_b}{matrix, taper-right, violet}
+    \tndeclare{U,V}{block, tall=2, left*2, right*2, blue}
+\end{tntensors}
 For $N\geq1$, an operator tensor $T$ and a state tensor $A$ define
-\begin{align}
-    O^N_{T,X}(\sigma,\tau)
-     & =\tr\!\left(XT^{\sigma_1\tau_1}\cdots T^{\sigma_N\tau_N}\right),
-    \label{eq:glm_boundary_operator}                                    \\
-    \psi^N_{A,Y}(\sigma)
-     & =\tr\!\left(YA^{\sigma_1}\cdots A^{\sigma_N}\right).
-    \label{eq:glm_boundary_state}
-\end{align}
+\begin{tnmath}
+    \begin{align*}
+        O^N_{T,X}(\sigma,\tau) & =\tr\!\left(XT^{\sigma_1\tau_1}\cdots T^{\sigma_N\tau_N}\right)
+        = \tn[trace]{ X & T : up=\sigma_1, down=\tau_1 & \cdots & T : up=\sigma_N, down=\tau_N }, \\
+        \psi^N_{A,Y}(\sigma) & =\tr\!\left(YA^{\sigma_1}\cdots A^{\sigma_N}\right)
+        = \tn[trace]{ Y & A : up=\sigma_1 & \cdots & A : up=\sigma_N }.
+    \end{align*}
+\end{tnmath}
 No commutation condition is imposed on $X$ or $Y$. Cyclicity of trace
 identifies $\psi^N_{A,Y}$ with the usual boundary parametrization
 $\Gamma_N(Y)$ of the MPS ground space.
@@ -37,6 +46,12 @@ $\Gamma_N(Y)$ of the MPS ground space.
         O^N_{T,X}\psi^N_{A,Y} & =\psi^N_{T\cdot A,X\otimes Y}.
         \label{eq:glm_boundary_action}
     \end{align}
+        \begin{tnmath}
+            \begin{align*}
+                \tn[trace]{ X & P & \cdots & P \\ Y & Q & \cdots & Q } & = \tn[trace]{ X\otimes Y & R & \cdots & R }, \\
+                \tn[trace]{ X & T & \cdots & T \\ Y & A & \cdots & A } & = \tn[trace]{ X\otimes Y & T\cdot A : mps, blue & \cdots & T\cdot A : mps, blue }.
+            \end{align*}
+        \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -46,38 +61,7 @@ $\Gamma_N(Y)$ of the MPS ground space.
     $\tr(XU\otimes YV)=\tr(XU)\tr(YV)$.
 \end{proof}
 
-For the diagram, write $R=PQ$ and $C=X\otimes Y$.
-\begin{center}
-    \tenkzkernel
-    % Formula: (\ref{eq:glm_boundary_stack}).
-    % Ink-to-index map: the first boxes carry X and Y and have no physical
-    % legs; every other box is an operator letter. The two operator rows
-    % contract the shared physical indices. Horizontal loops contract the
-    % virtual indices through the displayed boundary matrices. Bonds are
-    % authored explicitly: X and Y have no connecting physical edge.
-    % Boundary signature on either side: (virtual-west=0 | virtual-east=0 |
-    % physical-up=2 | physical-down=2). Dots denote the omitted sites.
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic, bonds=none]
-        \tn[skin=box,ports={180:virtual,0:virtual}]{X} &
-        \tn[skin=mpo,ports={90:physical:$i_1$,270:physical}]{P} &
-        \tn[skin=dots,ports={180:virtual,0:virtual}]{} &
-        \tn[skin=mpo,ports={90:physical:$i_N$,270:physical}]{P} \\
-        \tn[skin=box,ports={180:virtual,0:virtual}]{Y} &
-        \tn[skin=mpo,ports={90:physical,270:physical:$k_1$}]{Q} &
-        \tn[skin=dots,ports={180:virtual,0:virtual}]{} &
-        \tn[skin=mpo,ports={90:physical,270:physical:$k_N$}]{Q}
-        \tnwire{(1,1)}{(1,2)} \tnwire{(1,2)}{(1,3)} \tnwire{(1,3)}{(1,4)}
-        \tnwire{(2,1)}{(2,2)} \tnwire{(2,2)}{(2,3)} \tnwire{(2,3)}{(2,4)}
-        \tnwire{(1,2)}{(2,2)} \tnwire{(1,4)}{(2,4)}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=box,ports={180:virtual,0:virtual}]{C} &
-        \tn[skin=mpo,ports={90:physical:$i_1$,270:physical:$k_1$}]{R} &
-        \tn[skin=dots,ports={180:virtual,0:virtual}]{} &
-        \tn[skin=mpo,ports={90:physical:$i_N$,270:physical:$k_N$}]{R}
-    \end{tenkz}
-\end{center}
+
 
 \begin{definition}[Length-independent boundary closedness and compatibility]
     \label{def:glm_boundary_closedness}
@@ -87,10 +71,16 @@ For the diagram, write $R=PQ$ and $C=X\otimes Y$.
     \leanok
     The closedness condition of \cite[Section~2]{GarreRubio2023MPOSym}
     requires, for every $X,Y\in\MN{\chi}$, a single $Z\in\MN{\chi}$
-    such that $O^N_{T,X}O^N_{T,Y}=O^N_{T,Z}$ for every $N\geq1$.
-    Compatibility requires, for every operator boundary $X\in\MN{\chi}$
-    and state boundary $Y\in\MN{D}$, a single $Z\in\MN{D}$ such that
-    $O^N_{T,X}\psi^N_{A,Y}=\psi^N_{A,Z}$ for every $N\geq1$.
+    such that $O^N_{T,X}O^N_{T,Y}=O^N_{T,Z}$ for every $N\geq1$,
+        \begin{tnmath}
+            \[ \tn[trace]{ X & T & \cdots & T \\ Y & T & \cdots & T } = \tn[trace]{ Z & T & \cdots & T }. \]
+        \end{tnmath}
+        Compatibility requires, for every operator boundary $X\in\MN{\chi}$
+        and state boundary $Y\in\MN{D}$, a single $Z\in\MN{D}$ such that
+        $O^N_{T,X}\psi^N_{A,Y}=\psi^N_{A,Z}$ for every $N\geq1$,
+        \begin{tnmath}
+            \[ \tn[trace]{ X & T & \cdots & T \\ Y & A & \cdots & A } = \tn[trace]{ Z & A & \cdots & A }. \]
+        \end{tnmath}
     In both statements, the output boundary is chosen before the length.
     At each positive length, the operator range is therefore closed under
     multiplication, and every operator preserves the state ground space.
@@ -103,7 +93,10 @@ For the diagram, write $R=PQ$ and $C=X\otimes Y$.
     Let $U,V$ be matrices on $\C^{D_1}\otimes\C^{D_2}$.
     They are equal if and only if
     $\tr((X\otimes Y)U)=\tr((X\otimes Y)V)$ for all matrices $X,Y$
-    on the two factors.
+        on the two factors:
+        \begin{tnmath}
+            \[ \tn[trace]{ X & U \\ Y & } = \tn[trace]{ X & V \\ Y & }. \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -153,6 +146,9 @@ For the diagram, write $R=PQ$ and $C=X\otimes Y$.
         B^i    & =\sum_cW_cA_c^iV_c,
         \label{eq:glm_boundary_letter}
     \end{align}
+        \begin{tnmath}
+            \[ \tn{ V_c & W_b } = \delta_{cb}\, \tn{ - }, \qquad \tn{ B } = \sum_c\, \tn{ W_c & A_c & V_c }, \]
+        \end{tnmath}
     where the index $c$ may combine a block label with its multiplicity index.
 \end{definition}
 
@@ -188,12 +184,24 @@ For the diagram, write $R=PQ$ and $C=X\otimes Y$.
 \begin{proof}
     \leanok
     \uses{thm:glm_boundary_stack}
-    By induction on the nonempty word $w$, multiplying two reconstructed
-    products inserts $V_cW_b$, and (\ref{eq:glm_boundary_biorthogonal})
-    removes all unequal intermediate labels. Cyclicity of trace then moves
-    $V_c$ to the left of the boundary, and substituting this trace formula
-    into (\ref{eq:glm_boundary_stack}) and (\ref{eq:glm_boundary_action})
-    yields the operator and state decompositions.
+    By (\ref{eq:glm_boundary_biorthogonal}) the unequal labels between two reconstructed letters drop out,
+        \begin{tnmath}
+            \[ \tn{ B & B } = \sum_{c,b}\, \tn{ W_c & A_c & V_c & W_b & A_b & V_b } = \sum_c\, \tn{ W_c & A_c & A_c & V_c }, \]
+        \end{tnmath}
+        and induction gives every nonempty word. With a boundary the product is closed to a ring,
+        \begin{tnmath}
+            \[ \tn[trace]{ X & B & \cdots & B } = \sum_c\, \tn[trace]{ V_c & X & W_c & A_c & \cdots & A_c }. \]
+        \end{tnmath}
+        For $B=PQ$ and $B=T\cdot A$, (\ref{eq:glm_boundary_stack}) and (\ref{eq:glm_boundary_action}) turn this into the
+        operator and state decompositions:
+        \begin{tnmath}
+            \begin{align*}
+                \tn[trace]{ X & P & \cdots & P \\ Y & Q & \cdots & Q }
+                 & = \sum_c\, \tn[trace]{ V_c : split, box & X & W_c : fuse, box & T_c : mid & \cdots : mid & T_c : mid \\ & Y & & & & }, \\
+                \tn[trace]{ X & T & \cdots & T \\ Y & A & \cdots & A }
+                 & = \sum_c\, \tn[trace]{ V_c : split, box & X & W_c : fuse, box & B_c : mid & \cdots : mid & B_c : mid \\ & Y & & & & }.
+            \end{align*}
+        \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Closedness from copies of one target]
@@ -206,7 +214,10 @@ For the diagram, write $R=PQ$ and $C=X\otimes Y$.
     then $T$ is boundary closed. If $T\cdot A$ has such a decomposition
     into copies of $A$, then $T$ and $A$ are boundary compatible.
     In either case the output boundary is
-    $Z=\sum_cV_c(X\otimes Y)W_c$.
+    $Z=\sum_cV_c(X\otimes Y)W_c$:
+        \begin{tnmath}
+            \[ \tn{ Z } = \sum_c\, \tn{ V_c : split, box & X & W_c : fuse, box \\ & Y & }. \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

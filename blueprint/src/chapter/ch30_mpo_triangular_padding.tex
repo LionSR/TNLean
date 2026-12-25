@@ -10,6 +10,12 @@ For the fusion and action equations of
 expresses operator multiplication and operator action as products in a
 single physical alphabet.
 
+\begin{tntensors}
+    \tndeclare{O,T_c,E(O),E(P),E(O P),E(T_c)}{mpo, orange, bond[orange]}
+    \tndeclare{J(A),J(B),J(O\cdot A),J(A_c)}{mpo, gray}
+    \tndeclare{V_c}{matrix, taper-left, violet}
+    \tndeclare{W_c}{matrix, taper-right, violet}
+\end{tntensors}
 \begin{definition}[Corner and column padding]
     \leanok
     \label{def:glm_triangular_padding}
@@ -47,16 +53,10 @@ single physical alphabet.
     \uses{def:glm_triangular_padding,def:mpdo_operator_product,def:mpug_action_tensor}
     For operator tensors $O,P$ and state tensors $A,B$ on the same original
     physical alphabet, the products obey
-    \begin{align}
-        E(O)E(P) & =E(OP),
-        \label{eq:glm_padding_operator_product} \\
-        E(O)J(A) & =J(O\cdot A),
-        \label{eq:glm_padding_action_product}   \\
-        J(A)E(O) & =0,
-        \label{eq:glm_padding_state_operator}   \\
-        J(A)J(B) & =0.
-        \label{eq:glm_padding_state_state}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ E(O) \\ E(P) } = \tn{ E(O P) }, \qquad \tn{ E(O) \\ J(A) } = \tn{ J(O\cdot A) }, \qquad
+            \tn{ J(A) \\ E(O) } = 0 = \tn{ J(A) \\ J(B) }. \]
+    \end{tnmath}
     Every equality retains the original ordered tensor product of virtual
     bond spaces. No positivity of physical or virtual dimensions is needed.
 \end{lemma}
@@ -96,15 +96,13 @@ single physical alphabet.
     Let $c$ range over any finite set, possibly empty. Suppose rectangular
     matrices satisfy $V_cW_c=\Id$ and $V_cW_b=0$ for $c\ne b$.
     If $O^{ij}=\sum_c W_cT_c^{ij}V_c$, then
-    \begin{align}
-        E(O)^{ij} & =\sum_c W_cE(T_c)^{ij}V_c.
-        \label{eq:glm_padding_operator_decomposition}
-    \end{align}
+    \begin{tnmath}
+        \[ E(O)^{ij}=\sum_c W_cE(T_c)^{ij}V_c, \qquad \tn{ E(O) } = \sum_c\, \tn{ W_c & E(T_c) & V_c }. \]
+    \end{tnmath}
     If $B^i=\sum_c W_cA_c^iV_c$, then
-    \begin{align}
-        J(B)^{ij} & =\sum_c W_cJ(A_c)^{ij}V_c.
-        \label{eq:glm_padding_state_decomposition}
-    \end{align}
+    \begin{tnmath}
+        \[ J(B)^{ij}=\sum_c W_cJ(A_c)^{ij}V_c, \qquad \tn{ J(B) } = \sum_c\, \tn{ W_c & J(A_c) & V_c }. \]
+    \end{tnmath}
     Thus both padded decompositions use the same target indices and the
     same analysis and synthesis matrices, with no ambient completeness
     requirement.

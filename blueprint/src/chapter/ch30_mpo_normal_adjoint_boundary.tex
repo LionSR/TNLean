@@ -5,8 +5,16 @@
 \section{Normal blocks and arbitrary-boundary adjoints}
 \label{sec:glm_normal_adjoint_boundary}
 
+\begin{tntensors}
+    \tndeclare{T,T_a,P,T^\sharp,T_a^\sharp}{mpo, orange, bond[orange]}
+    \tndeclare{Q,T_{a^\vee}}{mpo, blue, bond[orange]}
+    \tndeclare{X,\overline X,X_{aa},V_a\overline XW_a}{matrix, red, bond[orange]}
+    \tndeclare{V,V_a}{matrix, taper-left, violet, bond[orange]}
+    \tndeclare{W,W_a}{matrix, taper-right, violet, bond[orange]}
+\end{tntensors}
 For an operator tensor $T$ of bond dimension $\chi$, write
-$O^N_{T,X}(\sigma,\tau)=\tr(XT^{\sigma_1\tau_1}\cdots
+$O^N_{T,X}
+(\sigma,\tau)=\tr(XT^{\sigma_1\tau_1}\cdots
     T^{\sigma_N\tau_N})$ and $O_T^N=O^N_{T,I}$.
 The physical adjoint tensor is
 $(T^\sharp)^{ij}=\overline{T^{ji}}$, where the bar denotes entrywise
@@ -32,6 +40,9 @@ structure considered in \cite[Section~5]{GarreRubio2023MPOSym}.
         (O^N_{T,X})^\dagger & =O^N_{T^\sharp,\overline X}.
         \label{eq:glm_boundary_physical_adjoint}
     \end{align}
+        \begin{tnmath}
+            \[ \Bigl(\, \tn[trace]{ X & T & \cdots & T }\, \Bigr)^{\!\dagger} = \tn[trace]{ \overline X & T^\sharp & \cdots & T^\sharp }. \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The $(\sigma,\tau)$ entry of the left side is
@@ -53,9 +64,14 @@ structure considered in \cite[Section~5]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}\leanok
     Cancelling successive factors $WV$ extends the letter identity to
-    every word. Equivalently, $P^w=WQ^wV$, including the empty word
-    because $WV=I_\chi$. Cyclicity of the rectangular trace gives
-    $\tr(XWQ^wV)=\tr(VXWQ^w)$.
+    every word: $P^w=WQ^wV$, including the empty word
+    because $WV=I_\chi$. The map $V$ then moves around the ring:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ X & P & \cdots & P } & = \tn[trace]{ X & W & Q & \cdots & Q & V } \\
+             & = \tn[trace]{ V & X & W & Q & \cdots & Q }.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Periodic physical adjoint duality]
@@ -119,6 +135,12 @@ structure considered in \cite[Section~5]{GarreRubio2023MPOSym}.
          & =O^N_{T_{a^\vee},\,V_a\overline XW_a}.
         \label{eq:glm_dual_boundary}
     \end{align}
+        \begin{tnmath}
+            \begin{gather*}
+                \tn{ T_a^\sharp : up=i, down=j } = \tn{ W_a & T_{a^\vee} : up=i, down=j & V_a }, \\
+                \Bigl(\, \tn[trace]{ X & T_a & \cdots & T_a }\, \Bigr)^{\!\dagger} = \tn[trace]{ V_a & \overline X & W_a & T_{a^\vee} & \cdots & T_{a^\vee} }.
+            \end{gather*}
+        \end{tnmath}
     No one-site injectivity, canonical normalization, or inequivalence
     between distinct blocks is required.
 \end{lemma}
@@ -134,12 +156,7 @@ structure considered in \cite[Section~5]{GarreRubio2023MPOSym}.
     (\ref{eq:glm_dual_boundary}) for every $N\geq0$, including $N=0$.
 \end{proof}
 
-In the following diagrams, a west virtual leg is a matrix row and an
-east virtual leg is a matrix column. The north physical leg $i$ is
-an output, and the south physical leg $j$ is an input. The first
-identity contracts $p,q$ of dimension $\chi_{a^\vee}$; the second
-contracts $\alpha,\beta$ of dimension $\chi_a$ and writes
-$B=V_a\overline XW_a$.
+
 % TENKZ-NORMAL-ADJOINT-LETTERS-BEGIN
 % Formula: (T_a^sharp)^{ij}_{alpha beta}
 % = sum_{p,q} (W_a)_{alpha p} (T_{a^vee}^{ij})_{pq} (V_a)_{q beta}.
@@ -148,25 +165,6 @@ $B=V_a\overline XW_a$.
 % Fin chi_{a^vee}. West ports are matrix rows; east ports are columns.
 % There is no conjugation or transpose on W_a and V_a.
 % Boundary signature: open:e, open:w, phys:n, phys:s.
-\begin{tenkzequation}
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[name=S, skin=box,size=l,
-            ports={180:virtual:$\alpha$,0:virtual:$\beta$,
-                    90:physical:$i$,270:physical:$j$}]{T_a^\sharp}
-    \end{tenkz}
-    $=$
-    \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-        \tn[at=(1,1),name=W,skin=box,size=l,
-            ports={180:virtual:$\alpha$,0:virtual}]{W_a}
-        \tn[at=(1,2),name=T,skin=box,size=l,
-            ports={180:virtual,0:virtual,
-                    90:physical:$i$,270:physical:$j$}]{T_{a^\vee}}
-        \tn[at=(1,3),name=V,skin=box,size=l,
-            ports={180:virtual,0:virtual:$\beta$}]{V_a}
-        \tnwire{W.0}{T.180}
-        \tnwire{T.0}{V.180}
-    \end{tenkz}
-\end{tenkzequation}
 % TENKZ-NORMAL-ADJOINT-LETTERS-END
 % TENKZ-NORMAL-ADJOINT-BOUNDARY-BEGIN
 % Formula: B_{pq} = sum_{alpha,beta}
@@ -175,23 +173,6 @@ $B=V_a\overline XW_a$.
 % over Fin chi_a. Conjugation is entrywise, with no virtual transpose.
 % West ports are matrix rows; east ports are columns. No physical legs.
 % Boundary signature: open:e, open:w.
-\begin{tenkzequation}
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[name=B,skin=box,size=l,
-            ports={180:virtual:$p$,0:virtual:$q$}]{B}
-    \end{tenkz}
-    $=$
-    \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-        \tn[at=(1,1),name=V,skin=box,size=l,
-            ports={180:virtual:$p$,0:virtual}]{V_a}
-        \tn[at=(1,2),name=X,skin=box,size=l,
-            ports={180:virtual,0:virtual}]{\overline X}
-        \tn[at=(1,3),name=W,skin=box,size=l,
-            ports={180:virtual,0:virtual:$q$}]{W_a}
-        \tnwire{V.0}{X.180}
-        \tnwire{X.0}{W.180}
-    \end{tenkz}
-\end{tenkzequation}
 % TENKZ-NORMAL-ADJOINT-BOUNDARY-END
 
 \subsection{Direct-sum blocks and canonical parents}
@@ -211,6 +192,9 @@ arbitrary $X\in\MN{\chi}$.
         O^N_{T,X} & =\sum_aO^N_{T_a,X_{aa}}.
         \label{eq:glm_adjoint_block_diagonal}
     \end{align}
+        \begin{tnmath}
+            \[ \tn[trace]{ X & T & \cdots & T } = \sum_a\, \tn[trace]{ X_{aa} & T_a & \cdots & T_a }. \]
+        \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Each word in $T$ is block diagonal with blocks the corresponding

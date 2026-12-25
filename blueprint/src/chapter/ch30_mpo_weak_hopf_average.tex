@@ -16,6 +16,10 @@ integral $\Omega\in H$ and a linear map $T_\Omega:H\to H$ normalized by
 \end{align}
 No other weak-Hopf axiom is used.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{Z}{matrix, red}
+\end{tntensors}
 \begin{definition}[Represented iterated coproduct]
     \label{def:glm_wha_represented_coproduct}
     \lean{MPOTensor.weakHopfCoeff,MPOTensor.weakHopfRep}
@@ -206,9 +210,15 @@ No other weak-Hopf axiom is used.
     fixed by $Q_m$.
 
     Let $\mathcal F$ be the space of $Z\in\MN{D_A}$ with
-    $Q_m\Gamma_m(Z)=\Gamma_m(Z)$ for every $m>0$. Since
-    $\Gamma_{m+1}(Z)(j\sigma)=\Gamma_m(ZA^j)(\sigma)$ and
-    $\Gamma_{m+1}(Z)(\sigma j)=\Gamma_m(A^jZ)(\sigma)$, the space
+    $Q_m\Gamma_m(Z)=\Gamma_m(Z)$ for every $m>0$.
+    Since
+        $\Gamma_{m+1}(Z)(j\sigma)=\Gamma_m(ZA^j)(\sigma)$ and
+        $\Gamma_{m+1}(Z)(\sigma j)=\Gamma_m(A^jZ)(\sigma)$,
+        \begin{tnmath}
+            \[ \Gamma_{m+1}(Z)(j\,\cdot\,) = \tn[trace]{ Z & A : up=j & A & \cdots & A }, \quad
+            \Gamma_{m+1}(Z)(\,\cdot\,j) = \tn[trace]{ A : up=j & Z & A & \cdots & A }, \]
+        \end{tnmath}
+        the space
     $\mathcal F$ is closed under multiplication by each $A^j$ on either side,
     hence by every word. By (\ref{eq:mps_block_injective}) the words of
     length $L$ span $\MN{D_A}$, so $\mathcal F$ is a two-sided ideal.
@@ -445,7 +455,12 @@ No other weak-Hopf axiom is used.
         \epsilon(e_{ij,kl}) & =r\,\delta_{ij}\delta_{kl},                   \\
         S(e_{ij,kl})        & =e_{lk,ji},
     \end{align*}
-    let $\Omega=\frac1r\sum_{i,k}e_{ii,kk}$ be the projection onto the
+    that is,
+        \begin{tnmath}
+            \[ \Delta\bigl(|i,j\rangle\langle k,l|\bigr) = \frac1r\; \tn[upward, gap=.6]{ |i\rangle & \cup & & |j\rangle \\ \langle k| & \cap & & \langle l| }, \]
+        \end{tnmath}
+        let $\Omega=\frac1r\sum_{i,k}e_{ii,kk}$ be the projection
+    onto the
     normalized Bell pair, and put $T_\Omega=S$. Let $\phi$ be the defining
     representation of $H$ on $V$, and let
     $\psi(f)_{(i,k),(j,l)}=r^{-1}f(e_{ij,kl})$ for $f\in H^*$
@@ -522,7 +537,10 @@ No other weak-Hopf axiom is used.
     $u_p\in V^{\otimes n}$ be the vector with entries $(E_\sigma)_{ij}$. Thus
     $u_p(\sigma)=1$ exactly when $s_1=i$, $t_k=s_{k+1}$ for $k<n$ and $t_n=j$,
     and $u_p=\sqrt r^{\,n-1}\,W_n|i,j\rangle$ for the map $W_n$ inserting $n-1$
-    normalized Bell pairs.
+    normalized Bell pairs,
+        \begin{tnmath}
+            \[ u_{(i,j)} = \tn[upward, gap=.6]{ |i\rangle & \cup & & \cdots & \cup & & |j\rangle }. \]
+        \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The represented coproduct of the Bell-pair algebra]

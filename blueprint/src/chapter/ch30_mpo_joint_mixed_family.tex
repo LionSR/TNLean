@@ -27,6 +27,13 @@ its blocks. The mixed construction of
 Write these four kinds of physical letters as $(00,i)$, $(01,x,a,b)$,
 $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
 
+\begin{tntensors}
+    \tndeclare{C_x,A_x(\gamma),B_x,B_xW_x}{mps, gray}
+    \tndeclare{W_x,W_x(\gamma)}{matrix, yellow}
+    \tndeclare{X_x,W_xX_x}{matrix, red}
+    \tndeclare{V_{x,0}}{matrix, taper-right, violet}
+    \tndeclare{V_{x,0}^*}{matrix, taper-left, violet}
+\end{tntensors}
 \begin{definition}[Mixed block family]
     \label{def:mpo_joint_mixed_family}
     \lean{MPSTensor.MPOSymmetry.JointMixedPhysical,
@@ -58,37 +65,16 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
                     & A_x^\mu(\gamma)                             & =C_x^\mu W_x(\gamma).
         \label{eq:mpo_joint_mixed_weight}
     \end{align}
+        \begin{tnmath}
+            \[ \tn{ A_x(\gamma) : up=\mu } = \tn{ C_x : up=\mu & W_x(\gamma) }. \]
+        \end{tnmath}
     The full tensor is $A^\mu(\gamma)=\bigoplus_xA_x^\mu(\gamma)$.
     Its physical dimension is $d=d_0+d_1+2\sum_xD_x^0D_x^1$.
     Let $B_x^\mu=(A_x^0)^i$ when $\mu=(00,i)$, and
     $B_x^\mu=0$ in the other three physical sectors.
 \end{definition}
 
-The physical index $\mu$ in the following identity belongs to
-$\mathcal I$; the block label $x$ is fixed on both sides.
-\begin{tenkzequation}
-    % Formula: A_x^mu(gamma)_{ab} = sum_t C_x^mu_{at} W_x(gamma)_{tb}.
-    % Source: GLM23v3, REsubmission.tex, lines 1695--1704.
-    % Ink: A_x is the actual mixed block; C_x is its unweighted base;
-    % W_x is the diagonal insertion. The block label x is a parameter, not a leg.
-    % Contracted leg: t in E_x, from C_x east to W_x west.
-    % Open legs: virtual a west, virtual b east, physical mu north in I.
-    % Boundary signature on each side: virtual-west=1, virtual-east=1,
-    % physical-up=1, physical-down=0. No sum over x occurs in this identity.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[at=(1,1), name=A, skin=box, size=l,
-            ports={180:virtual:$a$, 0:virtual:$b$, 90:physical:$\mu$}]{A_x(\gamma)}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=C, skin=box, size=l,
-            ports={180:virtual:$a$, 0:virtual, 90:physical:$\mu$}]{C_x}
-        \tn[at=(1,2), name=W, skin=box, size=l,
-            ports={180:virtual, 0:virtual:$b$}]{W_x(\gamma)}
-        \tnwire{C.0}{W.180}
-    \end{tenkz}
-\end{tenkzequation}
+
 
 \begin{lemma}[Compression of a simultaneous one-site span]
     \label{thm:mpo_joint_one_site_span}
@@ -158,7 +144,10 @@ $\mathcal I$; the block label $x$ is fixed on both sides.
     \leanok
     \uses{def:mpo_joint_mixed_family,def:blockwise_product_word_span}
     For every $x$ and every physical letter $\mu$, the first virtual
-    compression is $V_{x,0}^*C_x^\mu V_{x,0}=B_x^\mu$.
+    compression is
+        \begin{tnmath}
+            \[ V_{x,0}^*C_x^\mu V_{x,0}=B_x^\mu, \qquad \tn{ V_{x,0}^* & C_x : up=\mu & V_{x,0} } = \tn{ B_x : up=\mu }. \]
+        \end{tnmath}
     Under~(\ref{eq:mpo_joint_mixed_endpoint_span}), the extended first
     family $(B_x)_x$ has simultaneous one-site span
     $\prod_x\MN{D_x^0}$.
@@ -186,6 +175,9 @@ $\mathcal I$; the block label $x$ is fixed on both sides.
         \label{eq:mpo_joint_mixed_boundary}                               \\
         \mathcal S'_{\gamma,N} & =\operatorname{range}\Gamma'_{\gamma,N}.
     \end{align}
+    \begin{tnmath}
+        \[ \Gamma'_{\gamma,N}((X_x)_x) = \sum_x\, \tn[trace]{ C_x & W_x(\gamma) & C_x & W_x(\gamma) & \cdots & C_x & X_x }. \]
+    \end{tnmath}
     The domain is $\prod_x\MN{D_x}$. Set
     $h'_\gamma=I-\Pi_{\mathcal S'_{\gamma,2}}$ and
     $H'^{\mathrm{open}}_{\gamma,N}=\sum_{i=0}^{N-2}h'_{\gamma,i,i+1}$.
@@ -201,10 +193,12 @@ $\mathcal I$; the block label $x$ is fixed on both sides.
     \uses{def:mpo_joint_inserted_boundary,def:mpo_joint_mixed_support,def:block_ground_space_map}
     Let $(B_x)_x$ be any block family and $W_x$ any square insertion
     matrices of the matching sizes. At every length $N\geq1$,
-    \begin{align}
-        (B_x^{i_1}W_xB_x^{i_2}\cdots W_xB_x^{i_N})W_x
-         & =(B_x^{i_1}W_x)\cdots(B_x^{i_N}W_x).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            (B_x^{i_1}W_xB_x^{i_2}\cdots W_xB_x^{i_N})W_x & =(B_x^{i_1}W_x)\cdots(B_x^{i_N}W_x), \\
+            \tn[trace]{ B_x & W_x & \cdots & W_x & B_x & W_xX_x } & = \tn[trace]{ B_xW_x & \cdots & B_xW_x & X_x }.
+        \end{align*}
+    \end{tnmath}
     \begin{align}
         \Gamma^{\oplus}_{BW,N}((X_x)_x)
          & =\Gamma'_{B,W,N}((W_xX_x)_x).

@@ -41,6 +41,14 @@ The common operators are then described as follows:
     space is spanned by $\{ |\psi_{A_x(\gamma)}\rangle\}$.''
 \end{quote}
 
+\begin{tntensors}
+    \tndeclare{A^p_x,A^p_y,A_x(\gamma),A_y(\gamma)}{mps, gray}
+    \tndeclare{T_{p,a},T_{p,b},T_{p,c},T_a,T_b,T_c,W^A_p,V^A_q}{mpo, orange, bond[orange]}
+    \tndeclare{V^A_{p,a;xy,i},V_{a;xy,i}}{split, violet}
+    \tndeclare{W^A_{p,a;xy,i},W_{a;xy,i}}{fuse, violet}
+    \tndeclare{V^F_{p,ab;c\mu},V^F_{ab;c\mu}}{split, violet, bond[orange]}
+    \tndeclare{W^F_{p,ab;c\mu},W^F_{ab;c\mu}}{fuse, violet, bond[orange]}
+\end{tntensors}
 Throughout, the blocks of both endpoints are labelled by one finite set
 $x,y,z\in X$, which records the correspondence $x_0\leftrightarrow x_1$,
 and the action multiplicities $M_{a,xy}$ are common to both endpoints,
@@ -65,6 +73,10 @@ from the summand $x$ to the summand $y$. The action decompositions are
     W^A_{p,a;xy,i}\,(A^p_y)^\rho\,V^A_{p,a;xy,i},
     \label{eq:mpo_block_action_input}
 \end{align}
+\begin{tnmath}
+    \[ \tn{ T_{p,a} : up=\rho \\ A^p_x } = \sum_{y\in X}\sum_{i=0}^{M_{a,xy}-1}\,
+        \tn{ W^A_{p,a;xy,i} : left_1[orange] & A^p_y : mid, up=\rho & V^A_{p,a;xy,i} : right_1[orange] \\ & & } \]
+\end{tnmath}
 with maps $V^A_{p,a;xy,i}:K_{p,a}\otimes E^p_x\to E^p_y$ and
 $W^A_{p,a;xy,i}:E^p_y\to K_{p,a}\otimes E^p_x$ satisfying
 $V^A_{p,a;xy,i}W^A_{p,a;xy',j}=\delta_{(y,i),(y',j)}\Id$. No synthesis
@@ -144,7 +156,13 @@ map is assumed to be an adjoint.
             \end{cases}
         \label{eq:mpo_block_mixed_operator}
     \end{align}
-    and every entry with unmatched sectors vanishes. The analysis and
+    and every entry with unmatched sectors vanishes. For $p\ne q$ the line
+    between the two tensors carries $i<M_{a,xy}$:
+    \begin{tnmath}
+        \[ \tn{ T_a : block, wide=2, left[orange]=\alpha, right[orange]=\beta, up*2={r,s}, down*2={k,l} & }
+            = \tn{ W^A_p : violet, left=\alpha, right[black]=i, up=r, down=k & V^A_q : violet, right=\beta, up=s, down=l }, \]
+    \end{tnmath}
+    where $W^A_p=W^A_{p,a;xy,i}$ and $V^A_q=V^A_{q,a;xy,i}$. The analysis and
     synthesis maps $V_{a;xy,i}$ and $W_{a;xy,i}$ are the direct sums of
     the endpoint maps on matching sectors and vanish on unmatched ones.
 \end{definition}
@@ -162,12 +180,10 @@ map is assumed to be an adjoint.
     \uses{def:mpo_block_mixed_operator,def:glm_boundary_decomposition}
     Assume (\ref{eq:mpo_block_action_input}). Then for every real $\gamma$,
     every label $a$ and every block $x$,
-    \begin{align}
-        (T_a\cdot A_x(\gamma))^\rho
-         & =\sum_{y\in X}\sum_{i=0}^{M_{a,xy}-1}
-        W_{a;xy,i}\,A_y(\gamma)^\rho\,V_{a;xy,i},
-        \label{eq:mpo_block_mixed_action}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ T_a : up=\rho \\ A_x(\gamma) } = \sum_{y\in X}\sum_{i=0}^{M_{a,xy}-1}\,
+            \tn{ W_{a;xy,i} : left_1[orange] & A_y(\gamma) : mid, up=\rho & V_{a;xy,i} : right_1[orange] \\ & & }, \]
+    \end{tnmath}
     and these maps are biorthogonal. Consequently, for every $N\geq1$, the
     periodic operator of $T_a$ maps
     $\ket{V^{(N)}(A_x(\gamma))}$ to
@@ -255,6 +271,10 @@ Definition~\ref{def:glm_boundary_action_l_matrix}.
         W^F_{ab;c\mu}T_c^{\rho\sigma}V^F_{ab;c\mu},
         \label{eq:mpo_block_mixed_fusion}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ T_a : up=\rho \\ T_b : down=\sigma } = \sum_c\sum_{\mu=0}^{N_{ab}^c-1}\,
+            \tn{ W^F_{ab;c\mu} & T_c : mid, up=\rho, down=\sigma & V^F_{ab;c\mu} \\ & & } \]
+    \end{tnmath}
     with the biorthogonal direct sums $V^F_{ab;c\mu}$ and $W^F_{ab;c\mu}$
     of the endpoint fusion maps. If the comparison matrices agree for all
     labels and blocks, the periodic operators of the family $T_a$ satisfy
