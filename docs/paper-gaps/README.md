@@ -316,6 +316,7 @@ notes, are in the QICLean repository and are published at
 - [`bn12_pvbs_periodic_gap`](bn12_pvbs_periodic_gap.tex) (scope restriction, resolved): PVBS Periodic, Open-Chain, and Multi-Species Spectral Gaps
 - [`knabe88_finite_range_coefficient`](knabe88_finite_range_coefficient.tex) (clarification, resolved): Finite-Range Knabe Coefficients for Cyclic and Open Chains
 - [`nachtergaele96_infinite_volume_ground_projection`](nachtergaele96_infinite_volume_ground_projection.tex) (open gap, resolved): Ground-Space Subtraction in the Infinite-Volume Gap Argument
+- [`nachtergaele96_reflection_criterion`](nachtergaele96_reflection_criterion.tex) (false source, resolved): Reflection-Invariant Finitely Correlated States: a Sign and a Non-Unitary Matrix
 
 ## Hastings, *Solving gapped Hamiltonians locally*, arXiv:cond-mat/0508554, and *An area law for one-dimensional quantum systems*, arXiv:0705.2024
 
