@@ -55,6 +55,7 @@ feeds the telescoping estimate in
 ## Main declarations
 
 * `MPSTensor.exp_neg_div_correlationLength_le_one` — `e^{-γ/ξ} ≤ 1` for `|λ₂| ≤ 1`.
+* `MPSTensor.norm_le_exp_neg_div_correlationLength` — `|λ₂| ≤ e^{-γ/ξ}` for `γ ≤ 1`.
 * `MPSTensor.exists_norm_transferMap_pow_sub_le` — the transfer-map gap.
 * `MPSTensor.exists_norm_gram_transferMatrix_sub_le` — uniform two-sided Gram/transfer bounds.
 * `MPSTensor.exists_norm_polarPos_block_sub_le` — the rate of `P_q → P_∞`.
@@ -150,6 +151,28 @@ theorem lt_exp_neg_div_correlationLength {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 
     calc a ≤ ‖lam₂‖ := ha
       _ = Real.exp (Real.log ‖lam₂‖) := (Real.exp_log ht).symm
       _ < Real.exp (γ * Real.log ‖lam₂‖) := Real.exp_lt_exp.2 (by nlinarith)
+
+/-- For `γ ≤ 1` and `|λ₂| ≤ 1`, `|λ₂| ≤ e^{-γ/ξ} = |λ₂|^γ`: a bound at the exact rate
+`|λ₂|ᴺ = e^{-N/ξ}` implies one at the rate `e^{-γ N/ξ}`. -/
+theorem norm_le_exp_neg_div_correlationLength {γ : ℝ} (hγ : γ ≤ 1)
+    {lam₂ : ℂ} (hl : ‖lam₂‖ ≤ 1) : ‖lam₂‖ ≤ Real.exp (-γ / correlationLength lam₂) := by
+  rw [neg_div_correlationLength]
+  rcases (norm_nonneg lam₂).eq_or_lt with h | ht
+  · rw [← h]; exact (Real.exp_pos _).le
+  have hlog := Real.log_nonpos ht.le hl
+  calc ‖lam₂‖ = Real.exp (Real.log ‖lam₂‖) := (Real.exp_log ht).symm
+    _ ≤ Real.exp (γ * Real.log ‖lam₂‖) := Real.exp_le_exp.2 (by nlinarith)
+
+/-- A bound `f N ≤ C tᴺ` for `N ≥ 1` with `0 ≤ t ≤ s` gives `f N ≤ K sᴺ` for every `N`, with
+`K` absorbing the value at `N = 0`. -/
+theorem exists_le_mul_pow_of_le_mul_pow {f : ℕ → ℝ} {C t s : ℝ} (hC : 0 ≤ C) (ht : 0 ≤ t)
+    (hts : t ≤ s) (h : ∀ N, 1 ≤ N → f N ≤ C * t ^ N) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ N, f N ≤ K * s ^ N := by
+  refine ⟨max C (f 0), le_max_of_le_left hC, fun N => ?_⟩
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp
+  · exact (h N hN).trans (mul_le_mul (le_max_left _ _) (pow_le_pow_left₀ ht hts N)
+      (pow_nonneg ht N) (le_max_of_le_left hC))
 
 /-- **Nonzero eigenvalues of `E - |σ⟩⟨1|`.** For a trace-preserving `E`, an eigenvector `X` of
 `E - |σ⟩⟨1|` with eigenvalue `μ ≠ 0` has trace zero and is an eigenvector of `E` with eigenvalue

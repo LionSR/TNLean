@@ -12,20 +12,19 @@ space, including inputs entangled with an external reference.
     \leanok
     \uses{def:ldp_sector_encoder,def:correlation_length}
     Let $A_j$ be finitely many normal left-canonical sectors with faithful
-    stationary densities $\sigma_j$ of trace one. Suppose $|\lambda_2|<1$
-    bounds all nontrivial diagonal-transfer eigenvalues and every
-    mixed-transfer eigenvalue between distinct sectors. For $0<\gamma<1$,
-    put $x=\exp(-\gamma/\xi(\lambda_2))$. There is $K_G\ge0$, independent
-    of $N$, such that
+    stationary densities $\sigma_j$ of trace one. Suppose $|\lambda_2|$
+    bounds the moduli of all nontrivial diagonal-transfer eigenvalues and
+    of every mixed-transfer eigenvalue between distinct sectors. There is
+    $K_G\ge0$, independent of $N$, such that
     \begin{align*}
-        \|V_{A,N}^\dagger V_{A,N}-I_b\|\le K_G x^N.
+        \|V_{A,N}^\dagger V_{A,N}-I_b\|\le K_G\lvert\lambda_2\rvert^N.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_approximation_error_normal,lem:ldp_mixed_transfer_decay,thm:ldp_sector_gram_cross_entries}
+    \uses{thm:ldp_exact_rate_trace_powers,thm:ldp_sector_gram_cross_entries}
     The diagonal entries are the squared sector norms minus one; the
-    off-diagonal entries are complex periodic overlaps. Their existing
-    transfer estimates give entry bounds $K_{ij}x^N$, and summing these bounds
+    off-diagonal entries are complex periodic overlaps. The exact-rate
+    trace estimates give entry bounds $K_{ij}\lvert\lambda_2\rvert^N$, and summing these bounds
     weighted by the norms of the logical matrix units over the fixed
     indices $i,j$ yields $K_G$ without any sum over the physical dimension.
 \end{proof}
@@ -35,8 +34,10 @@ space, including inputs entangled with an external reference.
     \lean{MPSTensor.exists_norm_cross_blockIsometryEncoder_sectorColumnMatrix_sub_one_le}
     \leanok
     \uses{def:ldp_sector_encoder,def:ldp_embedded_sectors}
-    Under the preceding canonical and common-spectrum hypotheses, embed
-    the sectors with injective coordinate maps of disjoint ranges. Let
+    Under the preceding canonical and common-spectrum hypotheses, with
+    $|\lambda_2|<1$, embed
+    the sectors with injective coordinate maps of disjoint ranges. For
+    $0<\gamma<1$, put $x=\exp(-\gamma/\xi(\lambda_2))$. Let
     $W_A$ be their simultaneous blocked-polar encoder, with pairs from
     the embedded fixed densities. There is $K_Z>0$, chosen before the
     partition, such that for every partition into $M\ge1$ supported-

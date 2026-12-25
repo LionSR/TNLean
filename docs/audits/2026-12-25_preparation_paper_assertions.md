@@ -113,9 +113,15 @@ The two narrower entries of the row 958–1106, [1060] and [1068], and the missi
 `MPSTensor.abs_norm_mpvState_sq_sub_one_le_pow`, `MPSTensor.abs_norm_mpvState_sub_one_le_pow`
 and `MPSTensor.norm_mpvOverlap_le_pow`. They give the bounds D²|λ₂|^N for the normalization and
 D₁D₂ q^N for the overlap, where q bounds the mixed spectrum. The proof uses that the trace of a
-power of the transfer map is the power sum of its eigenvalues. Their consumers in the block-sum
-files, which use the γ < 1 forms, keep the old statements until an open pull request on those
-files lands; the old forms are then replaced.
+power of the transfer map is the power sum of its eigenvalues. The consumers now use the exact
+rates, and the γ < 1 forms are removed: `MPSTensor.exists_abs_norm_mpvState_sq_sub_one_le` is
+replaced by `MPSTensor.abs_norm_mpvState_sq_sub_one_le_pow`, and
+`MPSTensor.exists_norm_mpvOverlap_le_of_mixedMapLM` by `MPSTensor.norm_mpvOverlap_le_pow`. The
+norm of a combination of block states (`MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le`, and
+`MPSTensor.exists_abs_norm_div_sqrt_sq_sub_one_le` built on it) and the logical Gram matrix
+(`MPSTensor.exists_norm_gram_sectorColumnMatrix_sub_one_le`) are now stated at the rate |λ₂|^N,
+without γ. Consumers whose other ingredients only have the rate e^{−γq/ξ} weaken |λ₂| to
+e^{−γ/ξ} for γ ≤ 1 (`MPSTensor.norm_le_exp_neg_div_correlationLength`).
 
 ### Missing
 
