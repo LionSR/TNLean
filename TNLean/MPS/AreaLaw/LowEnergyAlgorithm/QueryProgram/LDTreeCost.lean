@@ -369,7 +369,7 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
     (q p_r p_δ : ℕ) (etaLD C_r C_δ : ℝ)
     (hq : 2 ≤ q) (hLD : 0 < etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
     ∃ C : ℝ, 0 < C ∧
-      ∀ (L : ℕ) (hL : 2 ≤ L) (μ : ℝ), 0 < μ → μ ≤ etaLD →
+      ∀ (L : ℕ) (hL : 2 ≤ L) (μ : ℝ), 0 < μ →
         μ * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD * Real.log (L : ℝ) →
         ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
           (δ : ℝ), 0 < δ → δ < 1 →
@@ -410,7 +410,7 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
     hK hq hLD hCr hCδ
   obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
   refine ⟨C', hC.trans_le hCC', ?_⟩
-  rintro L hL μ hμ hμLD hbuf Φ h0 h1 δ hδ hδ1 config hRaw G x _ _ rfl rfl hrG hδ_hi Λ Q w Bout
+  rintro L hL μ hμ hbuf Φ h0 h1 δ hδ hδ1 config hRaw G x _ _ rfl rfl hrG hδ_hi Λ Q w Bout
     prog
   set LL := Real.log ((L : ℝ) + 2)
   obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
@@ -420,6 +420,10 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
   have hlogL : 0 < Real.log (L : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
   have hlogLL : Real.log (L : ℝ) ≤ LL :=
     Real.log_le_log (by exact_mod_cast (by omega : 0 < L)) (by linarith)
+  have hμLD : μ ≤ etaLD := by
+    refine le_of_mul_le_mul_right (hbuf.trans (mul_le_mul_of_nonneg_left ?_ hLD.le))
+      (by positivity : (0 : ℝ) < (Nat.clog 2 L : ℝ) + 1)
+    linarith only [log_le_clog_cost hL]
   have hw : 0 < w := by dsimp only [w]; positivity
   have hw_lo : μ / (12 * LL) ≤ w := by
     dsimp only [w]
