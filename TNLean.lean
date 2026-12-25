@@ -625,7 +625,6 @@ public import TNLean.MPS.Examples.Dimer.TwistedDimerSymmetry
 public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
 public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 public import TNLean.MPS.Examples.Dimer.TwistedDimerViaTS
-public import TNLean.MPS.Examples.EvenParity
 public import TNLean.MPS.Examples.Fibonacci
 public import TNLean.MPS.Examples.Fibonacci.Fibonacci
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
