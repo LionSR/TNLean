@@ -20,12 +20,10 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGro
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 import TNLean.Tactic.MatrixReciprocalSmul
-import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
@@ -253,26 +251,9 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
       (hPflat i₀) (hρflat i₁) (hρflat i₀) (hBsep.forall_ne_transport i₁ i₀ hne)
       (by norm_num : (0 : ℝ) < 1 / 2)
     obtain ⟨N, hN⟩ := hEv.exists
-    obtain ⟨σ, _hσpsd, hσtr, _hσrep, hσrange⟩ :=
-      exists_local_density_range_eq_map_groundSpace (Bflat i₁) (hPflat i₁).norm (hρflat i₁) N
-    have hNonBot : ((groundSpace (Bflat i₁) N).map
-        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≠ ⊥ := by
-      intro hbot
-      rw [← hσrange] at hbot
-      have hσ0 : σ = 0 := by
-        apply (Matrix.toEuclideanLin (n := Fin N → Fin L → Fin d) (𝕜 := ℂ)).injective
-        apply LinearMap.ext; intro x
-        have hx : Matrix.toEuclideanLin σ x ∈ LinearMap.range (Matrix.toEuclideanLin σ) := ⟨x, rfl⟩
-        rw [hbot] at hx
-        simpa only [map_zero, LinearMap.zero_apply, Submodule.mem_bot] using hx
-      rw [hσ0, Matrix.trace_zero] at hσtr
-      exact zero_ne_one hσtr
-    obtain ⟨v, hvMem, hvNe⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hNonBot
-    have hbound := hN v hvMem v (hLeGS N hvMem)
-    have hnormPos : 0 < ‖v‖ := norm_pos_iff.mpr hvNe
-    have hinnerEq : ‖inner ℂ v v‖ = ‖v‖ * ‖v‖ := by simp [inner_self_eq_norm_sq_to_K, sq]
-    rw [hinnerEq] at hbound
-    nlinarith only [hbound, hnormPos]
+    exact not_groundSpace_le_of_forall_norm_inner_le (hPflat i₁).norm (by norm_num) hN
+      ((Submodule.map_le_map_iff_of_injective
+        (WithLp.linearEquiv 2 ℂ _).symm.injective _ _).1 (hLeGS N))
   simpa using Fintype.card_eq_one_iff.mpr ⟨i₀, hSub⟩
 
 /-- A tensor of minimal auxiliary dimension does not split into several copies of one tensor

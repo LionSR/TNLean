@@ -39,7 +39,6 @@ Definition~\ref{def:physical_string_order_param}.
     operators term by term.
 \end{proof}
 
-
 \begin{lemma}[The companion tensor has the same transfer map]
     \label{lem:transfer_map_twisted_companion}
     \lean{MPSTensor.transferMap_twistedMixedCompanion_eq}
@@ -108,7 +107,6 @@ Definition~\ref{def:physical_string_order_param}.
     convergence to $0$.
 \end{proof}
 
-
 \section{Kraus mixing and transfer expansions}
 \label{sec:app_symmetry_kraus_mixing}
 
@@ -151,37 +149,4 @@ Definition~\ref{def:physical_string_order_param}.
     In finite dimension, $\rho(\E_u) < 1$ implies $\E_u^L \to 0$ in operator
     norm. Composing with the fixed trace pairing
     $Z \mapsto \tr(\Lambda X Z)$ gives the stated scalar convergence.
-\end{proof}
-
-\section{Universality of virtual-boundary nondecay}
-\label{sec:app_symmetry_universality}
-
-For injective on-site symmetric tensors with canonical normalizations,
-virtual-boundary nondecay is invariant under symmetry-preserving equivalences.
-
-\begin{lemma}[Virtual-boundary nondecay agrees for two injective MPV-symmetric tensors]%
-    \label{thm:has_string_order_iff_of_symmetric_injective}
-    \lean{MPSTensor.hasStringOrder_iff_of_symmetric_injective}
-    \leanok
-    \uses{def:has_string_order,def:on_site_symmetric,def:injective}
-    If $A$ and $B$ are injective, both on-site symmetric under a
-    unitary representation $U$, and if $\E_A(\Id)=\Id$,
-    $\E_B(\Id)=\Id$, $\Lambda_A$ and $\Lambda_B$ are positive
-    definite, $\tr(\Lambda_A)=1$, $\tr(\Lambda_B)=1$,
-    $\E_A^\dagger(\Lambda_A)=\Lambda_A$, and
-    $\E_B^\dagger(\Lambda_B)=\Lambda_B$, then for every $g \in G$,
-    virtual-boundary nondecay holds for $A$ with twist $U(g)$ if and only if it
-    holds for~$B$. In particular, since
-    Definition~\ref{def:is_same_spt_phase} implies on-site symmetry
-    for both tensors, this theorem applies to tensors in the same SPT
-    phase; it applies equally to symmetric tensors in different SPT
-    phases.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:has_string_order_of_symmetric_injective}
-    Both directions follow from
-    Theorem~\ref{thm:has_string_order_of_symmetric_injective}, which
-    shows that virtual-boundary nondecay holds universally for injective
-    symmetric tensors with canonical normalisations.
 \end{proof}

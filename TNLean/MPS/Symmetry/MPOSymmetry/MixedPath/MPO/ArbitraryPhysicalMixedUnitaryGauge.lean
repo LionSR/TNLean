@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInteraction
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedAdjoint
+import QICLean.Kraus.Transfer
 import TNLean.MPS.Operator.Boundary.BoundaryCut
 import TNLean.Tactic.MatrixReciprocalSmul
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
@@ -298,8 +299,9 @@ theorem exists_smul_bondOneActionGauge_mem_unitaryGroup
   have huu : physicalSlice T 0 0 * (physicalSlice T 0 0)ᴴ = 1 := by
     rw [← Matrix.star_eq_conjTranspose]
     exact Matrix.mem_unitaryGroup_iff.mp hu
-  obtain ⟨Z, -, hZZ, -, c, hc, hYc⟩ := exists_unitary_gauge_of_symmetry hA hNorm hΛpos
-    hΛfix huu (X := X) one_ne_zero fun i => by
+  obtain ⟨Z, -, hZZ, -, c, hc, hYc⟩ := exists_unitary_gauge_of_symmetry
+    (Kraus.injective_implies_irreducibleCP A hA) hNorm hΛpos hΛfix huu (X := X)
+    one_ne_zero fun i => by
       rw [one_smul, sum_smul_eq_bondOneActionGauge_mul_mul h i]; rfl
   change Y = c • Z at hYc
   refine ⟨c⁻¹, inv_ne_zero hc, ?_⟩

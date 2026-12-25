@@ -17,6 +17,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Complex.ExponentialBounds
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Entropy.RegionEntropy
 
@@ -314,11 +315,7 @@ theorem relent_of_projectorFactorization
   have hE1 : (1 - OBᴴ * OB).PosSemidef :=
     Matrix.le_iff.mp ((CStarAlgebra.norm_le_one_iff_of_nonneg _ hE.nonneg).mp hEn)
   have hSBh : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OBᴴ SB :=
-    ⟨fun σ τ ⟨v, hv, hne⟩ ↦ by
-      rw [conjTranspose_apply, hSB.1 τ σ ⟨v, hv, hne.symm⟩, star_zero],
-      fun σ τ σ' τ' h1 h2 h3 h4 ↦ by
-        rw [conjTranspose_apply, conjTranspose_apply,
-          hSB.2 τ σ τ' σ' h2 h1 (fun v hv ↦ (h3 v hv).symm) (fun v hv ↦ (h4 v hv).symm)]⟩
+    star_mem (show OB ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) SB from hSB)
   have hEsupp : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (OBᴴ * OB) (A ∪ B) :=
     (hSBh.mul hSB).mono (hU ▸ hSBi)
   -- the expectation of `E` in `Ω`
@@ -334,16 +331,10 @@ theorem relent_of_projectorFactorization
   -- the expectation `x` of `E` in the product state `σ`
   have hσ := cutProductState_posSemidef c Ω
   have hσ1 := trace_cutProductState c hΩ
-  have hP₀ : IsStarProjection (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) := by
-    have hunit : star (WithLp.ofLp Ω) ⬝ᵥ WithLp.ofLp Ω = 1 := by
-      have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) Ω
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, hΩ] at h
-      simpa only [Complex.coe_algebraMap, Complex.ofReal_one, one_pow] using h
-    exact ⟨by simp only [IsIdempotentElem, vecMulVec_mul_vecMulVec, hunit, one_smul],
-      (posSemidef_vecMulVec_self_star _).isHermitian⟩
   have hZEZ : ‖OL * OR * (OBᴴ * OB) * (OL * OR) -
       vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤ 2 * ε + ε ^ 2 := by
-    have h := Matrix.norm_mul_conjTranspose_mul_self_mul_sub_le hP₀ hZ hprodZ
+    have h := Matrix.norm_mul_conjTranspose_mul_self_mul_sub_le
+      (Matrix.isStarProjection_vecMulVec_of_norm_eq_one hΩ) hZ hprodZ
     rwa [Matrix.mul_assoc (OL * OR) OBᴴ OB] at h
   have hx := Matrix.re_trace_mul_le_of_projection_sandwich hσ hσ1 hE hEn hZ hZEZ
   have hy := one_sub_two_mul_sq_le_re_trace_cutProductState_mul hΩ hOL hOR

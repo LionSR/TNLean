@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
-import QICLean.Channel.Schwarz.Closure
 import QICLean.Channel.KrausMap.SingleKrausPositivity
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
@@ -20,6 +19,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
 
 /-!
 # Periods of fixed points after blocking
@@ -146,6 +146,20 @@ theorem IsPeriodic.adjoint_pow_fixed_iff_gcd {α : Type*} [Fintype α] {D m : �
     simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, pow_apply_eq_iterate]
       using hg.trans_dvd (Nat.gcd_dvd_right m p)
 
+/-- The adjoint transfer map moves a cyclic family of matrices by one step at each power. -/
+private theorem adjoint_pow_apply_cyclic {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]
+    {P : Fin m → Matrix (Fin D) (Fin D) ℂ} {A : MPTensor α (Fin D)} (hA : IsLeftCanonical A)
+    (hshift : ∀ u i, P u * A i = A i * P (u + 1)) (j : ℕ) (u : Fin m) :
+    (Kraus.mapLM (fun i => (A i)ᴴ) ^ j) (P u) = P (u + (j : Fin m)) := by
+  have hstep (u : Fin m) : Kraus.mapLM (fun i => (A i)ᴴ) (P u) = P (u + 1) := by
+    simp only [Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose,
+      Matrix.mul_assoc, hshift]
+    simp only [← Matrix.mul_assoc, ← Finset.sum_mul]
+    rw [show (∑ i, (A i)ᴴ * A i) = 1 from hA, Matrix.one_mul]
+  induction j with
+  | zero => simp
+  | succ j ih => rw [pow_succ', mul_apply_eq_comp, ih, hstep, Nat.cast_succ, add_assoc]
+
 /-- Averaging one grouped projection over gcd(m,p) consecutive adjoint iterates
 recovers the identity. Source: the cyclic projections in arXiv:1708.00029, Lemma 6. -/
 theorem sum_adjoint_pow_stepOrbitProjection {α : Type*} [Fintype α] {D m : ℕ} [NeZero m]
@@ -157,17 +171,6 @@ theorem sum_adjoint_pow_stepOrbitProjection {α : Type*} [Fintype α] {D m : ℕ
       (stepOrbitProjection P p a) = 1 := by
   let f := Kraus.mapLM (fun i => (A i)ᴴ)
   let e := Fin.stepOrbitEquiv m p (Nat.pos_of_ne_zero (NeZero.ne m))
-  have hstep (u : Fin m) : f (P u) = P (u + 1) := by
-    simp only [f, Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose,
-      Matrix.mul_assoc, hshift]
-    simp only [← Matrix.mul_assoc, ← Finset.sum_mul]
-    rw [show (∑ i, (A i)ᴴ * A i) = 1 from hA, Matrix.one_mul]
-  have hpow (j : ℕ) (u : Fin m) : (f ^ j) (P u) = P (u + (j : Fin m)) := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ', mul_apply_eq_comp, ih, hstep]
-      simp only [Nat.cast_add, Nat.cast_one, add_assoc]
   have hcoord (j : Fin (m.gcd p)) (k : Fin (m / m.gcd p)) :
       e (a, k) + (j.val : Fin m) = e (j, k) + (a.val : Fin m) := by
     apply Fin.ext
@@ -177,7 +180,7 @@ theorem sum_adjoint_pow_stepOrbitProjection {α : Type*} [Fintype α] {D m : ℕ
     congr 1
     omega
   change ∑ j : Fin (m.gcd p), (f ^ j.val) (stepOrbitProjection P p a) = 1
-  simp only [stepOrbitProjection, map_sum, hpow]
+  simp only [stepOrbitProjection, map_sum, f, adjoint_pow_apply_cyclic hA hshift]
   change ∑ j : Fin (m.gcd p), ∑ k : Fin (m / m.gcd p), P (e (a, k) + (j.val : Fin m)) = 1
   simp_rw [hcoord]
   calc
@@ -220,17 +223,9 @@ theorem IsPeriodic.adjoint_pow_fixed_eq_smul_stepOrbitProjection
     | succ j ih =>
       simp only [pow_succ', mul_apply_eq_comp, ih, hmulstep, Nat.cast_add,
         Nat.cast_one, add_assoc]
-  have hf1 : f 1 = 1 := by
-    simpa only [f, Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose,
-      Matrix.mul_one] using (show (∑ i, (A i)ᴴ * A i) = 1 from hA.leftCanonical)
-  have hpow1 (j : ℕ) : (f ^ j) 1 = 1 := by
-    induction j with
-    | zero => rfl
-    | succ j ih => rw [pow_succ', mul_apply_eq_comp, ih, hf1]
-  have hPj (j : ℕ) (u : Fin m) : (f ^ j) (P u) = P (u + (j : Fin m)) := by
-    simpa only [Matrix.mul_one, hpow1] using hiter j u 1
   have hR (j : Fin (m.gcd p)) : (f ^ j.val) Q = R j := by
-    simp only [Q, stepOrbitProjection, map_sum, hPj, R, e]
+    simp only [Q, stepOrbitProjection, map_sum, f, adjoint_pow_apply_cyclic hA.leftCanonical hshift,
+      R, e]
   have hRproj (j : Fin (m.gcd p)) : IsOrthogonalProjection (R j) := by
     apply isOrthogonalProjection_sum_of_pairwise_mul_eq_zero
     · exact fun k => hproj _
@@ -290,10 +285,8 @@ theorem IsPeriodic.isIrreducibleFamily_compressed_stepOrbit
   let : NeZero D := ⟨hA.bondDim_ne_zero⟩
   let f := Kraus.mapLM (fun i => (A i)ᴴ)
   let g := Kraus.mapLM (fun i => (C i)ᴴ)
-  have hpow : Kraus.mapLM (fun i => (Kraus.block A p i)ᴴ) = f ^ p := by
-    have h := congrArg Matrix.traceAdjointMap (Kraus.transferMap_block A p)
-    simpa only [Matrix.traceAdjointMap_pow,
-      Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose] using h
+  have hpow : Kraus.mapLM (fun i => (Kraus.block A p i)ᴴ) = f ^ p :=
+    LinearMap.ext (transferMap_adjoint_blocked_eq_pow A p)
   have hint (i) : (Kraus.block A p i)ᴴ * V = V * (C i)ᴴ := by
     have hcomm : (V * Vᴴ) * Kraus.block A p i = Kraus.block A p i * (V * Vᴴ) := by
       rw [hV]
