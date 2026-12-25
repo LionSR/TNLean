@@ -233,7 +233,13 @@
     with columns indexed by configurations on $R^c$. Let $J$ be a subset of the
     branch labels. Suppose that for each $i\in J$ and $j\ne i$ there is a
     Hermitian operator $P$ on $R^c$ with $C_iP=C_i$ and $C_jP=0$.
-    Writing $\rho_R(u)=\operatorname{Tr}_{R^c}|u\rangle\langle u|$, one has
+    For a vector $u$ with coefficient matrix $C$ put
+    \begin{tnmath}
+        \[ \rho_R(u)=\operatorname{Tr}_{R^c}|u\rangle\langle u|
+            = \tn[trace=y_2]{ u : state, yellow, wide=2, up_1=R, up_2=R^c & \\ \bar u : state, yellow, wide=2, up=none, down & }
+            = \tn[gap=1.2]{ C : left=R & C^\dagger : right=R \\ R^c : above \wire C, C^\dagger }\,. \]
+    \end{tnmath}
+    Then
     \begin{align}
         \rho_R\!\left(\sum_i u_i\right)
          & =\sum_{i\in J}\rho_R(u_i)+\rho_R\!\left(\sum_{j\notin J}u_j\right). \notag
@@ -255,12 +261,7 @@
         \[ \tn{ C_i : left=R & C_j^\dagger : right=R \\ R^c : above \wire C_i, C_j^\dagger }
             = \tn{ C_i & P & C_j^\dagger } = \tn{ C_i & (C_jP)^\dagger : matrix, yellow } = 0. \]
     \end{tnmath}
-    With the inner product conjugate-linear in its first argument,
-    \begin{align}
-        \operatorname{tr}(C_i C_j^*) & = \sum_\sigma \overline{u_j(\sigma)}u_i(\sigma)
-        = \langle u_j,u_i\rangle . \notag
-    \end{align}
-    Taking adjoints gives $C_jC_i^*=0$. Writing $C_{\mathrm b}=\sum_{j\notin J}C_j$,
+    Closing the line gives $\langle u_j,u_i\rangle=\operatorname{tr}(C_iC_j^*)=0$, and the adjoint is $C_jC_i^*=0$. Writing $C_{\mathrm b}=\sum_{j\notin J}C_j$,
     the remaining blocks give
     \begin{align}
         \Bigl(\sum_i C_i\Bigr)\Bigl(\sum_j C_j\Bigr)^*
@@ -411,14 +412,14 @@
     $q^{2(|S|+|U|)}$ entries bounds the full trace norm.
 \end{proof}
 
-\begin{theorem}[Clustering over all separated pieces of one test]
+\begin{theorem}[Clustering over all separated subsets of one test]
     \label{thm:peps_open_square_separated_product}
     \lean{TNLean.PEPS.Approximation.regionalEntry,TNLean.PEPS.Approximation.norm_regionalEntry_le,TNLean.PEPS.Approximation.productOfMarginals,TNLean.PEPS.Approximation.traceNorm_productOfMarginals_le,TNLean.PEPS.Approximation.exists_open_square_separated_product}
     \leanok
     \uses{thm:peps_open_square_two_region_clustering}
     Under the same interaction range, strength and ground-gap hypotheses, choose
     $C,\kappa>0$ before the open square, the local dimension $q>0$ and the
-    unit ground state. Let the pieces
+    unit ground state. Let the subsets
     $S\in\mathcal P$ be disjoint nonempty site sets with every pair separated
     by at least $n\geq1$ graph steps. Set $R=\bigcup\mathcal P$ and $k=|R|$.
     Writing the tensor product in the physical basis of $R$, we have
@@ -426,13 +427,13 @@
         \Bigl\|\rho_R-\bigotimes_{S\in\mathcal P}\rho_S\Bigr\|_1
          & \leq 2 C k q^{2k} e^{-\kappa n}. \notag
     \end{align}
-    This includes the empty family of pieces.
+    The family $\mathcal P$ may be empty.
 \end{theorem}
 \begin{proof}
     \leanok
     Fix two physical basis configurations and denote the corresponding
     restricted marginal entry on $S$ by $a_S$. Its matrix-unit expectation
-    gives $|a_S|\leq1$. If $U$ is the union of the remaining pieces and $p$
+    gives $|a_S|\leq1$. If $U$ is the union of the remaining subsets and $p$
     their product entry, splitting off $S$ gives
     \begin{align}
         |a_{S\cup U}-a_S p|
@@ -457,8 +458,16 @@
         |B_{R,n}| & \leq |R|(4n+k+1). \notag
     \end{align}
     For any surviving shift, every test site is data. The nonempty intersections
-    $S$ of $R$ with its tiles partition $R$, and distinct pieces are separated
-    by at least $n$ graph steps. Under the preceding range, strength and gap
+    $S$ of $R$ with its tiles partition $R$, and distinct subsets are separated
+    by at least $n$ graph steps, here for $m=8$, $n=2$, $k=2$ in four tiles with their registers $P$, the excluded sites in gray:
+    \begin{tnmath}
+        \[ \tn[gap=.8]{ : gray \face (.5,.5)..(16.5,16.5) \\ : paper, full, bare \face (x,y)..(x+5,y+4) \for x=2.5,10.5, y=3.5,11.5 \\
+            P : yellow \face (x,y)..(x+7,y+2) \for x=1.5,9.5, y=1.5,9.5 \\
+            S_1 : blue \face (2.5,4.5)..(5.5,6.5) \\ S_2 : blue \face (10.5,4.5)..(13.5,7.5) \\ S_3 : blue \face (3.5,12.5)..(6.5,14.5) \\
+            \wire (x,0), (x,17) : red, heavy, end=t \for x=1,9 \\ \wire (0,y), (17,y) : blue, end=t \for y=1,9 \\
+            \wire (8.5,0), (8.5,17) : gray, dashes \\ \wire (0,8.5), (17,8.5) : gray, dashes \\
+            \wire (5.5,5), (10.5,5) : <-> \\ "$\ge n$" \at (6.6,6.1) } \]
+    \end{tnmath} Under the preceding range, strength and gap
     assumptions, the unit target ground state therefore satisfies
     \begin{align}
         \Bigl\|\rho_R(\Omega)-\bigotimes_{S}\rho_S(\Omega)\Bigr\|_1
@@ -474,7 +483,7 @@
     $t$ lies between the endpoints, because that residue occurs at a
     forbidden offset from the first endpoint. Thus a walk shorter than $n$
     keeps both endpoints in the same tile. The separated-product estimate
-    applies to the actual nonempty tile pieces.
+    applies to the nonempty intersections with the tiles.
 \end{proof}
 
 \subsection{Shifted tiles and physical records on the open square}
@@ -816,8 +825,8 @@
     $\bigotimes_i M_i/p_i$. For operators $A,B$ meeting disjoint sets of
     tiles, taking its trace against $AB$ gives
     $\langle AB\rangle=\langle A\rangle\langle B\rangle$.
-    Apply this identity successively to matrix units on the distinct pieces.
-    Each piece $S$ of a surviving shift is data in a single tile, and
+    Apply this identity successively to matrix units on the distinct sets $S$.
+    Each $S$ of a surviving shift is data in a single tile, and
     $|S|\leq k$ gives $(\phi_t)_S=\Omega_S$ by physical purification.
 \end{proof}
 
