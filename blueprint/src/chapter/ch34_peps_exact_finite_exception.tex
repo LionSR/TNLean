@@ -1,6 +1,10 @@
 \section{Removing finitely many exceptional sizes}
 \label{sec:peps_exact_finite_exception}
 
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+\end{tntensors}
+
 For $q,L\in\N$, $C,c\in\R$, and $\Omega\in(\mathbb C^q)^{\otimes L^2}$ on the
 open $L\times L$ square, write $\mathcal A_{C,c}(L,\Omega)$ if there exist a
 nonzero PEPS $\Phi$ on the square graph with bond dimensions
@@ -9,6 +13,10 @@ $1\le D_e\le CL^c$ and $\theta\in\R$ such that (with $0^{-1}=0$)
     \bigl\|\|\Phi\|^{-1}\Phi-e^{i\theta}\Omega\bigr\|\le L^{-1}.
     \label{eq:peps_finite_error}
 \end{align}
+For $L=3$,
+\begin{tnmath}
+    \[ \Phi = \tn[peps, closed]{ A : label=none \for x=1..3, y=1..3 }\,, \qquad 1\le D_e\le C3^c \text{ on every edge } e. \]
+\end{tnmath}
 
 For $J,\Delta\in\R$, let $\mathcal G_{q,J,\Delta}(L)$ be the set of triples
 $(H,E_0,\Omega)$ where $H=H^\dagger=\sum_X h_X$ is a sum of site and
@@ -111,8 +119,8 @@ For large $L$, \cite[Section~8.1]{OpenAI2026PolynomialPEPS}
 (\texttt{07-assembly.tex}, lines 9--63) combines Proposition~7.1 and the
 compression theorem to obtain a party operator network with polynomial link
 dimensions within $CL^{-5}$ of $|\Omega\rangle\langle\Omega|$ in trace norm.
-The statements below derive the large-size approximation from this network
-assumption as one step toward Theorem~\ref{thm:openai_polynomial_peps}.
+Such networks give the large-size approximation, one step toward
+Theorem~\ref{thm:openai_polynomial_peps}.
 
 \begin{lemma}[Increasing the polynomial exponent]
     \label{thm:peps_exponent_monotone}
@@ -175,10 +183,9 @@ assumption as one step toward Theorem~\ref{thm:openai_polynomial_peps}.
     $k\chi+1>0$.
 \end{proof}
 
-The next three statements derive
-Definition~\ref{def:peps_large_size_dyadic_operator_network} from the protocol
-bounds of Definition~\ref{def:peps_dyadic_protocol}
-(supplied by Lemma~\ref{prop:peps_dyadic_protocol}) and
+The networks come from the protocol
+bounds of Definition~\ref{def:peps_dyadic_protocol}, which
+Lemma~\ref{prop:peps_dyadic_protocol} supplies
 \cite[Proposition~7.1, Theorem~5.2, and Section~8.1]{OpenAI2026PolynomialPEPS}.
 
 \begin{lemma}[Operator party networks from compressed protocol densities]

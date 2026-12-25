@@ -1,26 +1,20 @@
 \chapter{Approximating thermal states by a cluster expansion}
 \label{ch:hastings_cluster_expansion}
 
-The last part of~\cite{Hastings2006Solving} approximates the thermal
-operator $e^{-\beta H}$ of a finite-range Hamiltonian by an operator in
-matrix product form: a sum of products of single-site operators whose
-coefficients have finite range. Trotter products have such a form. Expanding
-$e^{-\beta H}$ into words in the terms of $H$ and discarding the words that
-contain a large cluster of terms gives a truncated operator of the same form.
-At high temperature its error is controlled by a bound on a single cluster
-and by a percolation estimate, which rests on counting connected clusters in
-a graph of bounded degree (Theorem~\cite[``The single-cluster
-bound'']{QICLean2026Blueprint}). The bound on expectation values then becomes a
-bound in trace norm (Theorem~\cite[``Trace-norm duality over any finite
-index'']{QICLean2026Blueprint}), and products of truncated operators at high temperature
-extend the matrix product form and the error estimate to every temperature.
-The cluster expansion itself, its matrix product form and its error at every
-temperature are developed in the companion
+The last part of~\cite{Hastings2006Solving} approximates $e^{-\beta H}$, for a
+finite-range Hamiltonian, by an operator in matrix product form: a sum of
+products of single-site operators whose coefficients have finite range. Expand
+$e^{-\beta H}$ into words in the terms of $H$ and discard those that contain a
+large cluster of terms. At high temperature the error is controlled by a bound
+on a single cluster and by counting connected clusters in a graph of bounded
+degree (Theorem~\cite[``The single-cluster bound'']{QICLean2026Blueprint}), in
+trace norm by duality (Theorem~\cite[``Trace-norm duality over any finite
+    index'']{QICLean2026Blueprint}); products of truncated operators reach every
+temperature. The expansion itself is in the companion
 volume~\cite[``The high-temperature cluster expansion'']{QICLean2026Blueprint}.
-This chapter keeps the matrix product operator constructions built on it and
-the native operator and purification tensor networks
-approximating the thermal state. For chains it ends with a matrix product
-operator of polynomial bond dimension at every temperature.
+This chapter has the operator and purification networks built on it, and for
+chains a matrix product operator of polynomial bond dimension at every
+temperature.
 
 \input{chapter/ch35_soft_interval_mpo}
 \input{chapter/ch35_hermitian_mpo}

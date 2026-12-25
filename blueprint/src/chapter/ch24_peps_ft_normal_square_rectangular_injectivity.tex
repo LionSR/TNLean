@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndefine{\removed}{ B_{\mathrm v} : region, red, inside \on (3,5)..(4,7) \\ B_{\mathrm h} : region, blue, inside \on (5,4)..(7,5) }
+\end{tntensors}
+
 \begin{definition}[Normal rectangular injectivity hypotheses]%
     \label{def:peps_normalRectangleInjectivityHypotheses}
     \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses}
@@ -8,7 +13,10 @@
     lattice, the \emph{normal rectangular injectivity hypotheses} assert
     $\inj(R)$ for every $R\in\mathcal R_{2\times 3}\cup\mathcal R_{3\times 2}$,
     the contiguous coordinate $2\times 3$ and $3\times 2$ rectangles of
-    Definition~\ref{def:peps_squareLatticeCoordinateRegions}.
+    Definition~\ref{def:peps_squareLatticeCoordinateRegions}, such as
+    \begin{tnmath}
+        \[ \tn[lattice, closed]{ : region, red, label=none \on (2,2)..(3,4) \\ : region, blue, label=none \on (4,1)..(6,2) \\ \sites{6}{4} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Normal square-lattice tensor with injective rectangles]%
@@ -21,9 +29,8 @@
     (Definition~\ref{def:peps_regionInjectivityDataOf}) satisfies the coordinate
     rectangular injectivity hypotheses of
     Definition~\ref{def:peps_normalRectangleInjectivityHypotheses} and
-    $D_A(e)>0$ for every edge $e$. This is the open-lattice form of the
-    hypothesis of \cite[Theorem~3]{Molnar2018NormalPEPS}, with positivity
-    recorded explicitly \cite{gap:peps_injective_ft_section3_route}.
+    $D_A(e)>0$ for every edge $e$ \cite{gap:peps_injective_ft_section3_route}. This is the open-lattice form of the
+    hypothesis of \cite[Theorem~3]{Molnar2018NormalPEPS}.
 \end{definition}
 
 \begin{lemma}[Coordinate rectangular injectivity gives injective rectangles]%
@@ -56,11 +63,8 @@
     $2\times 3$ block and the horizontal $3\times 2$ block at $(x_0,y_0)$.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_normalSquareRegionTHole_rectangular_decomposition},
     $B_{\mathrm v}\in\mathcal R_{2\times 3}$ and
-    $B_{\mathrm h}\in\mathcal R_{3\times 2}$, so
-    Definition~\ref{def:peps_normalRectangleInjectivityHypotheses} gives
-    $\inj(B_{\mathrm v})$ and $\inj(B_{\mathrm h})$.
+    $B_{\mathrm h}\in\mathcal R_{3\times 2}$ by Lemma~\ref{lem:peps_normalSquareRegionTHole_rectangular_decomposition}.
 \end{proof}
 
 \begin{lemma}[A large rectangle is injective]%
@@ -85,7 +89,14 @@
     \end{align}
     so Lemma~\ref{lem:peps_squareLatticeRectangleInjectivity_rectangles} and
     finite union closure give $\inj(R)$ (and similarly using $3\times 2$
-    windows when $w\ge 3$, $h\ge 2$).
+    windows when $w\ge 3$, $h\ge 2$). For $w=3$ and $h=4$ the four windows are
+    \begin{tnmath}
+        \[ \tn[lattice, closed]{ : region, orange, label=none \on (1,1)..(3,4) \\ \sites{4}{5} }
+            =\tn[lattice, closed]{ : region, orange, label=none \on (1,1)..(2,3) \\ \sites{4}{5} }
+            \cup\tn[lattice, closed]{ : region, orange, label=none \on (2,1)..(3,3) \\ \sites{4}{5} }
+            \cup\tn[lattice, closed]{ : region, orange, label=none \on (1,2)..(2,4) \\ \sites{4}{5} }
+            \cup\tn[lattice, closed]{ : region, orange, label=none \on (2,2)..(3,4) \\ \sites{4}{5} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Interior edge-complement injectivity]%
@@ -100,9 +111,8 @@
     $\inj(A_3^{\mathrm v})$ for the vertical complementary block.
 
     \textbf{Scope restriction (open-boundary interior edges):}
-    These edge-blocking constructions apply only to edges with interior margins
-    in the open rectangular model, whereas \cite[Theorem~3]{Molnar2018NormalPEPS}
-    obtains every edge via periodic translations on the torus; documented in
+    only edges with interior margins of the open lattice are treated; \cite[Theorem~3]{Molnar2018NormalPEPS}
+    obtains every edge by translations on the torus
     \cite{gap:peps_normal_ft_section3_route}.
 \end{lemma}
 % Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
@@ -113,7 +123,13 @@
     $3\times 2$ filler rectangles inside that box. Each band is injective by
     Lemma~\ref{lem:peps_normalSquareWideRectangle_injective} and each filler by
     Lemma~\ref{lem:peps_squareLatticeRectangleInjectivity_rectangles}, so union
-    closure gives $\inj(A_3)$ (and transposed for $A_3^{\mathrm v}$).
+    closure gives $\inj(A_3)$ (and transposed for $A_3^{\mathrm v}$). For $x_0=y_0=2$ and $n=m=10$ the bands and the
+    fillers are
+    \begin{tnmath}
+        \[ \tn[lattice, closed]{ : region, gray, label=none \on (1,1)..(10,3), (1,8)..(10,10), (1,1)..(2,10), (8,1)..(10,10) \\ \removed \\ \sites{10}{10} \\ \wire (4,5), (5,5) : red, heavy }
+            \qquad
+            \tn[lattice, closed]{ : region, orange, label=none \on (3,2)..(4,4) \\ : region, orange, label=none \on (5,6)..(7,7) \\ \removed \\ \sites{10}{10} \\ \wire (4,5), (5,5) : red, heavy } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Edges with interior margins]%
@@ -124,9 +140,7 @@
     An edge $e$ of the open $n\times m$ square lattice whose lower or left
     endpoint is $(x,y)$ has interior margins if it is horizontal with
     $3\le x$, $x+7\le n$, $4\le y$ and $y+6\le m$, or vertical with
-    $4\le x$, $x+6\le n$, $3\le y$ and $y+7\le m$. These are the edges that
-    occur as the distinguished edge of a translated blocking window with
-    interior margins.
+    $4\le x$, $x+6\le n$, $3\le y$ and $y+7\le m$.
 \end{definition}
 % Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
 
@@ -156,13 +170,9 @@
     Lemma~\ref{lem:peps_normalSquareInteriorEdgeComplement_injective}.
 \end{lemma}
 \begin{proof}\leanok
-    Endpoint memberships, horizontal orientation, and the single-crossing
-    identity follow from the coordinate definitions
-    (Definition~\ref{def:peps_squareLatticeCoordinateRegions}); disjointness
-    and covering follow from
-    Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion}; and injectivity of
-    the red and blue blocks is
-    Lemma~\ref{lem:peps_normalSquareRegionT_edgeBlocks_injective}.
+    The coordinates of Definition~\ref{def:peps_squareLatticeCoordinateRegions} give the single crossing edge,
+    Lemma~\ref{lem:peps_normalSquareEdgeComplementRegion} the partition, and
+    Lemma~\ref{lem:peps_normalSquareRegionT_edgeBlocks_injective} the injectivity of the red and blue blocks.
 \end{proof}
 
 \begin{lemma}[Translated vertical edge-blocking data]%

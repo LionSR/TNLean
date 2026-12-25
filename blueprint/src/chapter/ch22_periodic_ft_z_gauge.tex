@@ -3,16 +3,16 @@
     \lean{MPSTensor.ZGaugeEquiv}
     \leanok
     Let $A$ be an $m$-periodic irreducible tensor of bond dimension $D$.
-    A global finite-order intertwining relation is given by a matrix
-    $Z\in\MN{D}$ satisfying:
-    \begin{enumerate}
-        \item $Z$ commutes with every tensor matrix: $[A^i,Z]=0$
-              for all physical indices~$i$, and
-        \item $Z^m=\Id_D$.
-    \end{enumerate}
-    Two tensors $A,B$ are \emph{$Z$-gauge equivalent} if there exists
+    A \emph{$Z$-gauge transformation} for $A$ is a matrix
+    $Z\in\MN{D}$ with $Z^m=\Id_D$ that commutes with every tensor matrix,
+    \begin{tnmath}
+        \[ \tn{ Z & A } = \tn{ A & Z }. \]
+    \end{tnmath}
+    Two tensors $A,B$ are \emph{$Z$-gauge equivalent} if there exist
     an invertible $Y$ and a $Z$-gauge transformation $Z$ for $A$ such that
-    $ZA^i=YB^iY^{-1}$ for all~$i$.
+    \begin{tnmath}
+        \[ \tn{ Z & A } = \tn{ Y & B & Y^{-1} }. \]
+    \end{tnmath}
     Theorem~\ref{thm:periodic_ft} refines this global relation to block-multiplicity diagonal gauges $Z_j$.
 \end{definition}
 
@@ -20,10 +20,8 @@
     \label{rem:z_gauge_trivial_period1}
     \lean{MPSTensor.ZGaugeEquiv.of_period_one}
     \leanok
-    When $m=1$, the condition $Z^1=\Id$ forces $Z=\Id$,
-    so a $Z$-gauge equivalence is an ordinary gauge equivalence
-    (Definition~\ref{def:gauge_equiv}).
-    Nontrivial $Z$-gauges can only appear when $m>1$.
+    For $m=1$ one has $Z=\Id$, and a $Z$-gauge equivalence is an ordinary gauge
+    equivalence (Definition~\ref{def:gauge_equiv}).
 \end{remark}
 
 \begin{lemma}[Blocking a $\Z_m$-gauge gives an ordinary gauge]
@@ -36,10 +34,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In the $\Z_m$-gauge relation $ZA^i=YB^iY^{-1}$ with $Z^m=\Id$ and
-    $[A^i,Z]=0$, commuting one factor of $Z$ past each physical letter of a
-    length-$m$ blocked word collects the prefactor $Z^m=\Id$, leaving the
-    entire blocked word conjugated by the ordinary gauge $Y$.
+    In a product of $m$ letters the gauges $Y$ cancel, and the $m$ factors $Z$ meet and give $Z^m=\Id$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ Y & B & B & \cdots & B & Y^{-1} }
+             & = \tn{ Z & A & Z & A & \cdots & Z & A } \\
+             & = \tn{ Z^m & A & A & \cdots & A } = \tn{ A & A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Blocking a $\Z_m$-gauge preserves the MPV family]
@@ -52,7 +54,6 @@
 \end{corollary}
 
 \begin{proof}\leanok
-    Lemma~\ref{thm:z_gauge_blockTensor_gauge_equiv} makes $A^{[m]}$ and
-    $B^{[m]}$ gauge equivalent, and gauge invariance of MPV families then
-    identifies their state vectors at every length.
+    Gauge equivalent tensors
+    (Lemma~\ref{thm:z_gauge_blockTensor_gauge_equiv}) have the same MPV family.
 \end{proof}

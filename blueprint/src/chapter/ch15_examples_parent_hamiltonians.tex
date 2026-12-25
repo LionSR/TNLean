@@ -1,21 +1,21 @@
 \section{Parent Hamiltonian statements for the examples}\label{sec:example_parent_hamiltonians}
 %% ===================================================================
 
-Following the parent-Hamiltonian construction of
-\cite[lines~1988--2000]{Cirac2021Matrix} reviewed in
-Chapter~\ref{ch:parent_hamiltonian}, originally introduced for finitely
-correlated states by Fannes, Nachtergaele, and Werner~\cite{Fannes1992Finitely}
-and developed for matrix product states by Perez-Garcia et
-al.~\cite{PerezGarcia2007Matrix}, the range-$L$ local parent space is
-\begin{align}
-    \mathcal G_L(A)
-     & =
-    \left\{\sum_{i_1,\ldots,i_L}
-    \tr(A^{i_1}\cdots A^{i_L}X)
-    \ket{i_1\cdots i_L}
-    : X\in \MN{D}\right\}.
-    \notag
-\end{align}
+In the parent-Hamiltonian construction of
+Chapter~\ref{ch:parent_hamiltonian}
+\cite{Fannes1992Finitely,PerezGarcia2007Matrix},
+\cite[lines~1988--2000]{Cirac2021Matrix}, the range-$L$ local parent space is
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_{\mathrm{cl}},A_{\mathrm{src}}}{mps, gray}
+    \tndeclare{G,G^{-1}}{matrix, red}
+    \tndeclare{J^\alpha}{matrix, red}                         % the spin on the bond
+    \tndeclare{\sigma^x,\sigma^z,S^\alpha}{gate, yellow}
+\end{tntensors}
+
+\begin{tnmath}
+    \[ \mathcal G_L(A) = \left\{\tn[trace]{ A & A & \cdots & A & X } : X\in \MN{D}\right\}. \]
+\end{tnmath}
 Then $\ker h_L = \mathcal G_L(A)$, the range-$L$ parent Hamiltonian is
 $H_N^{(L)} = \sum_i (h_L)_i$, and $\GS(H)=\ker(H-E_0(H)\Id)$ denotes the ground
 eigenspace.
@@ -44,12 +44,9 @@ eigenspace.
 
 \begin{proof}
     \leanok
-    For the first statement, $Q=\tfrac12(\Id-K)$ is Hermitian, satisfies
-    $Q^2=Q$, and has kernel $\{v:Kv=v\}=\mathcal G_L(A)$. It is therefore the
-    orthogonal projector onto $\mathcal G_L(A)^\perp$, which is $h_L(A)$.
-    For the second, sum the identity $h+\Id=s\,h_L(A)$ over the $N$ cyclic
-    windows; each window contributes one identity operator. The third holds
-    because a nonzero multiple of an operator has the same kernel.
+    For (1), $\tfrac12(\Id-K)$ is the orthogonal projector with kernel $\{v:Kv=v\}=\mathcal G_L(A)$.
+    For (2), sum $h+\Id=s\,h_L(A)$ over the $N$ cyclic windows. For (3), a nonzero multiple has the
+    same kernel.
 \end{proof}
 
 \begin{lemma}[GHZ two-site parent space]\label{thm:ghz_ground_space_two}
@@ -70,13 +67,7 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{def:ghz_tensor,def:ground_space_map,def:ground_space_parent,def:two_site_ket}
-    By definition,
-    $\Gamma_2(X)(\sigma_1,\sigma_2)
-        =\tr(A^{\sigma_1}A^{\sigma_2}X)$.
-    For the GHZ matrices $A^0=\diag(1,0)$ and $A^1=\diag(0,1)$, whenever
-    $\sigma_1\ne\sigma_2$, one has $A^{\sigma_1}A^{\sigma_2}=0$. Hence
-    $\Gamma_2(X)=X_{00}\ket{00}+X_{11}\ket{11}$, and the image of~$\Gamma_2$
-    is $\spn_{\C}\{\ket{00},\ket{11}\}$.
+    $A^aA^b=\delta_{ab}\ketbra aa$, so $\Gamma_2(X)=X_{00}\ket{00}+X_{11}\ket{11}$.
 \end{proof}
 
 \begin{lemma}[Constant GHZ product vectors satisfy the cyclic constraints]
@@ -91,21 +82,10 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{thm:ghz_ground_space_two}
-    For a cyclic nearest-neighbour window and outside assignment $\tau$, set
-    $R_{i,\tau}:=\left.\ket{a}^{\otimes N}\right|_{[i,i+1],\tau}$.
-    For $b,c\in\{0,1\}$ with $b\ne c$, the completed configuration is not
-    constant, hence $R_{i,\tau}(b,c)=0$. Therefore
-    \begin{align}
-        R_{i,\tau}
-         & \in
-        \{v:v(0,1)=v(1,0)=0\}
-        =
-        \spn_{\C}\{\ket{00},\ket{11}\}
-        =
-        \mathcal G_2(A_{\mathrm{GHZ}}),
-        \notag
-    \end{align}
-    so $\ket{a}^{\otimes N}\in\mathcal G_{N,2}(A_{\mathrm{GHZ}})$.
+    Two different neighbours do not occur in a constant configuration. So for every
+    nearest-neighbour window and
+    every assignment of the other sites, $\ket{a}^{\otimes N}$ restricts to a vector of
+    $\spn_{\C}\{\ket{00},\ket{11}\}=\mathcal G_2(A_{\mathrm{GHZ}})$.
 \end{proof}
 
 \begin{lemma}[GHZ periodic nearest-neighbour ground space]
@@ -130,38 +110,11 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{thm:ghz_ground_space_two,thm:constant_ket_mem_ghz_chain_ground_space}
-    Let $\psi\in\mathcal G_{N,2}(A_{\mathrm{GHZ}})$. For every cyclic
-    nearest-neighbour window and outside assignment $\tau$, one has
-    \begin{align}
-        \left.\psi\right|_{[i,i+1],\tau}
-         & \in
-        \mathcal G_2(A_{\mathrm{GHZ}})
-        =
-        \spn_{\C}\{\ket{00},\ket{11}\}.
-        \notag
-    \end{align}
-    Taking the outside assignment from the word $\sigma$ gives
-    $\left.\psi\right|_{[i,i+1],\sigma}
-        (\sigma_i,\sigma_{i+1})=\psi(\sigma)$.
-    Hence a mixed nearest-neighbour word has zero coefficient:
-    $\sigma_i\ne\sigma_{i+1}\Longrightarrow\psi(\sigma)=0$.
-    A nonconstant binary cyclic word has a mixed edge:
-    $\sigma\notin\{(0,\ldots,0),(1,\ldots,1)\}
-        \Longrightarrow\exists i,\ \sigma_i\ne\sigma_{i+1}$.
-    Therefore
-    \begin{align}
-        \psi
-         & =
-        \psi(0,\ldots,0)\ket{0}^{\otimes N}
-        +
-        \psi(1,\ldots,1)\ket{1}^{\otimes N}.
-        \notag
-    \end{align}
-    Conversely, Lemma~\ref{thm:constant_ket_mem_ghz_chain_ground_space}
-    gives
-    $\ket{0}^{\otimes N},\ket{1}^{\otimes N}
-        \in\mathcal G_{N,2}(A_{\mathrm{GHZ}})$, and hence their span lies in
-    $\mathcal G_{N,2}(A_{\mathrm{GHZ}})$.
+    Let $\psi\in\mathcal G_{N,2}(A_{\mathrm{GHZ}})$. All its restrictions to two neighbours lie in
+    $\mathcal G_2(A_{\mathrm{GHZ}})=\spn_{\C}\{\ket{00},\ket{11}\}$, so $\psi(\sigma)=0$ whenever
+    $\sigma_i\ne\sigma_{i+1}$ for some $i$, that is, for every nonconstant $\sigma$. Conversely, the two
+    constant vectors lie in $\mathcal G_{N,2}(A_{\mathrm{GHZ}})$ by
+    Lemma~\ref{thm:constant_ket_mem_ghz_chain_ground_space}.
 \end{proof}
 
 \begin{definition}[Ferromagnetic Ising interaction and Hamiltonian]
@@ -181,9 +134,7 @@ eigenspace.
     and define the two-site ferromagnetic Ising interaction
     $h_{\mathrm{Ising}} = -(Z \otimes Z)$. Following
     \cite[lines~1194--1196 and line~2205]{Cirac2021Matrix}, on a periodic ring
-    of $N \ge 2$ qubits the translation-invariant Ising interaction places
-    $h_{\mathrm{Ising}}$ on each cyclic nearest-neighbour bond $(i, i + 1)$,
-    giving the periodic ferromagnetic Ising Hamiltonian
+    of $N \ge 2$ qubits the ferromagnetic Ising Hamiltonian is
     \begin{align}
         H_{\mathrm{Ising}, N}
          & = -\sum_{i=0}^{N-1} Z_i Z_{i+1}.
@@ -281,9 +232,7 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{lem:shifted_parent_hamiltonian,lem:ghz_ising_parent_interaction,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:ghz_chain_ground_space_two,thm:aklt_polynomial_ground_state}
-    Placing the Hermitian diagonal two-site interaction $h_{\mathrm{Ising}}$ on
-    each cyclic bond $(i, i + 1)$ yields a Hermitian diagonal operator with
-    diagonal entries $E(\sigma)$. Summing the local identity
+    The Hamiltonian is real and diagonal with entries $E(\sigma)$. Summing
     $h_{\mathrm{Ising}} + \Id = 2 h_2(A_{\mathrm{GHZ}})$ from
     (\ref{eq:ghz_parent_interaction_ising}) over the $N$ cyclic bonds gives
     (\ref{eq:ghz_ising_parent_sum}). Positivity of
@@ -307,7 +256,7 @@ eigenspace.
          & = \prod_{i=0}^{N-1} (-1)^{\sigma_i + \sigma_{i+1}}
         = \Bigl(\prod_{i=0}^{N-1} (-1)^{\sigma_i}\Bigr)^2
         = 1,
-        \label{eq:ghz_ising_domain_wall_parity}
+        \notag
     \end{align}
     so $|W(\sigma)|$ is even. Because $H_{\mathrm{Ising}, N}$ is diagonal,
     every eigenvalue equals $E(\sigma)$ for some $\sigma$: either
@@ -372,27 +321,22 @@ eigenspace.
 \end{proof}
 
 \begin{remark}[GHZ parent interaction]\label{rem:ghz_parent_interaction}
-    Lemmas~\ref{lem:ghz_ising_parent_interaction}
-    and~\ref{lem:ghz_ising_ground_space_and_gap} formalize the operator
-    equivalence between the canonical two-site GHZ parent Hamiltonian and the
+    Up to a shift and a factor, the two-site GHZ parent Hamiltonian is the
     ferromagnetic Ising model of
     \cite[lines~1194--1196 and line~2205]{Cirac2021Matrix} and
-    \cite[Section~3]{FernandezGonzalez2015Uncle}, together with its twofold
-    ground-space degeneracy and exact periodic spectral gap $4$.
+    \cite[Section~3]{FernandezGonzalez2015Uncle}
+    (Lemmas~\ref{lem:ghz_ising_parent_interaction}
+    and~\ref{lem:ghz_ising_ground_space_and_gap}).
 \end{remark}
 
 \begin{definition}[Cluster-state stabilizer]\label{def:cluster_stabilizer}
     \lean{MPSTensor.clusterStabilizer}
     \leanok
     The three-site stabilizer of \cite[local TeX lines~374--387]{PerezGarcia2007Matrix}
-    is $K = \sigma^z_1\sigma^x_2\sigma^z_3$. In the computational basis, with
-    $\sigma^z\ket{s} = (-1)^s\ket{s}$ and $\sigma^x\ket{s} = \ket{s+1}$, it acts
-    on a three-site vector $v$ by
-    \begin{align}
-        (Kv)(s_1,s_2,s_3)
-         & = (-1)^{s_1+s_3}\, v(s_1, s_2+1, s_3).
-        \notag
-    \end{align}
+    is
+    \begin{tnmath}
+        \[ K = \tn{ \sigma^z & \sigma^x & \sigma^z }, \qquad \sigma^z\ket{s} = (-1)^s\ket{s},\quad \sigma^x\ket{s} = \ket{s+1}. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Cluster three-site parent space is the stabilizer eigenspace]
@@ -421,9 +365,18 @@ eigenspace.
         \bigl(X_{s_30} + (-1)^{s_1}X_{s_31}\bigr).
         \label{eq:cluster_gamma_three}
     \end{align}
-    Replacing $s_2$ by $s_2+1$ changes the sign $(-1)^{s_1s_2+s_2s_3}$ by
-    $(-1)^{s_1+s_3}$, so (\ref{eq:cluster_gamma_three}) gives
-    $K\Gamma_3(X) = \Gamma_3(X)$. Conversely, if $Kv = v$, then
+    With the black dot and $H$ of Section~\ref{sec:cluster}, $\sigma^x$ on the middle leg becomes
+    $\sigma^x$ on the two bonds beside its dot, and by $H\sigma^x=\sigma^zH$ these are $\sigma^z$ at the
+    outer dots, where they cancel those of $K$:
+    \begin{tnmath}
+        \begin{align*}
+            K\Gamma_3(X)
+             & = 2^{-3/2}\;\tn[trace]{ & \sigma^z & & \sigma^x & & \sigma^z & \\ H & \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & H & \bullet : left, right, up, down=none & X } \\
+             & = 2^{-3/2}\;\tn[trace]{ & \sigma^z & & & & & & \sigma^z & \\ H & \bullet : left, right, up, down=none & \sigma^z : matrix, red & H & \bullet : left, right, up, down=none & H & \sigma^z : matrix, red & \bullet : left, right, up, down=none & X }
+            = \Gamma_3(X).
+        \end{align*}
+    \end{tnmath}
+    Conversely, if $Kv = v$, then
     $v(s_1,1,s_3) = (-1)^{s_1+s_3}v(s_1,0,s_3)$, and by
     (\ref{eq:cluster_gamma_three}) the matrix $X$ with rows
     $X_{s0} = v(0,0,s) + v(1,0,s)$, $X_{s1} = v(0,0,s) - v(1,0,s)$ satisfies
@@ -438,14 +391,13 @@ eigenspace.
     Let $A_{\mathrm{src}}$ be the tensor with the two matrices displayed in
     \cite[local TeX lines~378--387]{PerezGarcia2007Matrix}, the source's
     physical labels $1,2$ written as $0,1$:
-    \begin{align}
+    \begin{align*}
         A_{\mathrm{src}}^0
          & = \begin{pmatrix} 0 & 0 \\ 1 & 1 \end{pmatrix},
         \qquad
         A_{\mathrm{src}}^1
         = \begin{pmatrix} 1 & -1 \\ 0 & 0 \end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
     Then
     \begin{align}
         \mathcal G_3(A_{\mathrm{src}})
@@ -478,8 +430,7 @@ eigenspace.
 \begin{definition}[Translated cluster stabilizers]\label{def:cluster_chain_stabilizer}
     \lean{MPSTensor.clusterChainStabilizer}
     \leanok
-    On a periodic chain of $N$ sites, the stabilizer at site $i$ is the
-    operator
+    On a periodic chain of $N$ sites, the stabilizer at site $i$ is
     \begin{align}
         (K_i\psi)(\sigma)
          & = (-1)^{\sigma_i+\sigma_{i+2}}\,
@@ -508,14 +459,9 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{thm:cluster_ground_space_three_eigenspace,rem:cyclic_window_operators}
-    For a cyclic three-site window at $i$ and an outside assignment $\tau$,
-    the restriction $\psi|_{[i,i+2],\tau}$ satisfies
-    $K\bigl(\psi|_{[i,i+2],\tau}\bigr) = (K_i\psi)|_{[i,i+2],\tau}$, since
-    $K_i$ reads $\sigma_i$, $\sigma_{i+2}$ and flips $\sigma_{i+1}$ inside the
-    window. Thus $K_i\psi = \psi$ implies that every restriction is fixed by
-    $K$; conversely, if every restriction is fixed by $K$, then evaluating at
-    the window extracted from $\sigma$ with outside assignment $\sigma$ itself
-    gives $(K_i\psi)(\sigma) = \psi(\sigma)$. By
+    $K_i$ acts inside the window $[i,i+2]$, so for every assignment $\tau$ of the other sites
+    $K\bigl(\psi|_{[i,i+2],\tau}\bigr) = (K_i\psi)|_{[i,i+2],\tau}$. Every coefficient of $\psi$ occurs in
+    one of these restrictions, so $K_i\psi = \psi$ exactly when all of them are fixed by $K$. By
     Lemma~\ref{thm:cluster_ground_space_three_eigenspace}, a restriction is
     fixed by $K$ exactly when it lies in $\mathcal G_3(A_{\mathrm{cl}})$.
 \end{proof}
@@ -561,32 +507,10 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{thm:cluster_source_ground_space_three_eigenspace,rem:cyclic_window_operators,def:chain_ground_space}
-    The three-site calculation in
-    Lemma~\ref{thm:cluster_source_ground_space_three_eigenspace} identifies
-    $\mathcal G_3(A_{\mathrm{src}})$ with the $-1$ eigenspace of $K=ZXZ$.
-    The periodic ground space imposes this local condition at every position
-    around the ring. Because each translated operator $K_i$ acts only on its
-    three sites, the local calculation applies with the outside spins fixed.
-
-    For a site $i$ and an assignment $\tau$ of the spins outside $[i,i+2]$,
-    the remaining coefficients form a three-site vector
-    $\psi|_{[i,i+2],\tau}$. The operator $K_i$ acts only on these three
-    sites: it flips the middle spin and multiplies by the two endpoint
-    signs. Since $N\ge3$, these sites are distinct, and therefore
-    \begin{align}
-        K\bigl(\psi|_{[i,i+2],\tau}\bigr)
-         & = (K_i\psi)|_{[i,i+2],\tau}.\notag
-    \end{align}
-    It follows that $K_i\psi=-\psi$ if and only if
-    $K\bigl(\psi|_{[i,i+2],\tau}\bigr)
-        =-\psi|_{[i,i+2],\tau}$ for every $\tau$. For the reverse implication,
-    every coefficient of $K_i\psi+\psi$ occurs in one of these
-    three-site vectors, so all its coefficients vanish.
-
-    Substituting the local ground-space identity shows that
-    $K_i\psi=-\psi$ for every $i$ exactly when every three-site
-    restriction belongs to $\mathcal G_3(A_{\mathrm{src}})$, which is the
-    defining condition for $\psi\in\mathcal G_{N,3}(A_{\mathrm{src}})$.
+    As in the proof of Lemma~\ref{thm:cluster_stabilizer_chain_ground_space}, $K_i\psi=-\psi$ exactly when
+    $K\bigl(\psi|_{[i,i+2],\tau}\bigr)=-\psi|_{[i,i+2],\tau}$ for every assignment $\tau$ of the other sites.
+    By Lemma~\ref{thm:cluster_source_ground_space_three_eigenspace}, this says that the restrictions lie in
+    $\mathcal G_3(A_{\mathrm{src}})$.
 \end{proof}
 
 \begin{lemma}[The source cluster matrices are normal]
@@ -601,16 +525,16 @@ eigenspace.
 \begin{proof}
     \leanok
     The products are
-    \begin{align}
+    \begin{align*}
         A_{\mathrm{src}}^0A_{\mathrm{src}}^0
          & =\begin{pmatrix}0&0\\1&1\end{pmatrix}, &
         A_{\mathrm{src}}^0A_{\mathrm{src}}^1
-         & =\begin{pmatrix}0&0\\1&-1\end{pmatrix},\notag \\
+         & =\begin{pmatrix}0&0\\1&-1\end{pmatrix}, \\
         A_{\mathrm{src}}^1A_{\mathrm{src}}^0
          & =\begin{pmatrix}-1&-1\\0&0\end{pmatrix}, &
         A_{\mathrm{src}}^1A_{\mathrm{src}}^1
-         & =\begin{pmatrix}1&-1\\0&0\end{pmatrix}.\notag
-    \end{align}
+         & =\begin{pmatrix}1&-1\\0&0\end{pmatrix}.
+    \end{align*}
     The first two span the matrices supported on the second row, and the last
     two span those supported on the first row.
 \end{proof}
@@ -627,9 +551,8 @@ eigenspace.
         \label{eq:cluster_source_vector}
     \end{align}
     The common $-1$ eigenspace of the $K_i$ and the ground eigenspace of $H$
-    are both $\C\ket{V^{(N)}(A_{\mathrm{src}})}$. More precisely, with the
-    usual inner product $\langle v,w\rangle=\sum_s\overline{v_s}w_s$, the
-    bound below holds for every vector $v$:
+    are both $\C\ket{V^{(N)}(A_{\mathrm{src}})}$: with the
+    usual inner product $\langle v,w\rangle=\sum_s\overline{v_s}w_s$, for every vector $v$,
     \begin{align}
         \operatorname{Re}\langle v,Hv\rangle & \ge-N\|v\|^2,\notag                       \\
         \ker(H+N\Id)                         & =\C\ket{V^{(N)}(A_{\mathrm{src}})}.\notag
@@ -643,37 +566,16 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{thm:cluster_source_normal,thm:mpv_ne_zero_blk_injective,thm:gauge_invariance,lem:mpv_smul,thm:cluster_source_stabilizer_chain_ground_space,thm:chain_ground_space_eq_mpv_normal,lem:cluster_stabilizer_parent_interaction,lem:cluster_hamiltonian_ground_space_and_gap}
-    The two tensors differ by a gauge, the factor $\sqrt2$, and the sign
-    $(-1)^t$, which is the action of $\sigma^z$. So $U$ relates the two vectors.
-    Up to a shift and a factor $2$, $H$ is the parent Hamiltonian of
-    $A_{\mathrm{src}}$, which gives the ground space.
-
-    To relate the vectors, let
-    \begin{align}
+    The two tensors differ by a gauge transformation, a factor $\sqrt2$ and $\sigma^z$ on the site: with
+    \begin{align*}
         G=\begin{pmatrix}1&-1\\1&1\end{pmatrix},\qquad
-        G^{-1}=\frac12\begin{pmatrix}1&1\\-1&1\end{pmatrix}.\notag
-    \end{align}
-    Direct multiplication gives, for $t=0,1$,
-    \begin{align}
-        A_{\mathrm{src}}^t
-         & =\sqrt2\,(-1)^tG A_{\mathrm{cl}}^tG^{-1}.\notag
-    \end{align}
-    For a configuration $s=(s_0,\ldots,s_{N-1})$, adjacent inverse factors
-    cancel in the ordered product:
-    \begin{align}
-        A_{\mathrm{src}}^{s_0}\cdots A_{\mathrm{src}}^{s_{N-1}}
-         & =(\sqrt2)^N(-1)^{\sum_j s_j}
-        G\bigl(A_{\mathrm{cl}}^{s_0}\cdots A_{\mathrm{cl}}^{s_{N-1}}\bigr)G^{-1}.
-        \label{eq:cluster_source_product}
-    \end{align}
-    Taking the trace in (\ref{eq:cluster_source_product}), where $G$ and $G^{-1}$
-    cancel by cyclicity, gives
-    \begin{align}
-        V^{(N)}(A_{\mathrm{src}})_s
-         & =(\sqrt2)^N(-1)^{\sum_j s_j}V^{(N)}(A_{\mathrm{cl}})_s.\notag
-    \end{align}
-    The parity factor is precisely the action of $U$ on the coefficient at
-    $s$. This proves (\ref{eq:cluster_source_vector}). The vector is
+        G^{-1}=\frac12\begin{pmatrix}1&1\\-1&1\end{pmatrix}.
+    \end{align*}
+    \begin{tnmath}
+        \[ \tn{ A_{\mathrm{src}} } = \sqrt2\;\tn{ & \sigma^z & \\ G & A_{\mathrm{cl}} & G^{-1} }, \quad
+            \tn[trace]{ A_{\mathrm{src}} & \cdots & A_{\mathrm{src}} } = \sqrt2^N\;\tn[trace]{ \sigma^z & \cdots & \sigma^z \\ A_{\mathrm{cl}} & \cdots & A_{\mathrm{cl}} }. \]
+    \end{tnmath}
+    This is (\ref{eq:cluster_source_vector}). The vector is
     nonzero because $A_{\mathrm{src}}$ is injective after blocking two sites
     (Lemmas~\ref{thm:cluster_source_normal}
     and~\ref{thm:mpv_ne_zero_blk_injective}).
@@ -703,11 +605,8 @@ eigenspace.
     \lean{MPSTensor.clusterRingInteraction, MPSTensor.clusterHamiltonian}
     \leanok
     \uses{def:cluster_stabilizer}
-    On a periodic ring of $N \ge 3$ qubits, the translation-invariant
-    three-body cluster stabilizer interaction places
-    $-K = -\sigma^z_0\sigma^x_1\sigma^z_2$ on each cyclic three-site window
-    $(i, i + 1, i + 2)$. Its Hamiltonian is the periodic cluster stabilizer
-    Hamiltonian
+    On a periodic ring of $N \ge 3$ qubits, the cluster stabilizer
+    Hamiltonian has the interaction $-K = -\sigma^z_0\sigma^x_1\sigma^z_2$ on each window:
     \begin{align}
         H_{\mathrm{cluster}, N}
          & = -\sum_{i=0}^{N-1} Z_i X_{i+1} Z_{i+2},
@@ -747,17 +646,10 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{thm:cluster_ground_space_three_eigenspace,thm:cluster_source_ground_space_three_eigenspace,lem:shifted_parent_hamiltonian}
-    Evaluating the composition $\sigma^z_0 \sigma^x_1 \sigma^z_2$ on each of
-    the eight three-qubit basis configurations reproduces the coordinate formula
-    of Definition~\ref{def:cluster_stabilizer}. Flipping the middle qubit twice
-    returns the configuration and squares the sign $(-1)^{s_0 + s_2}$ to $1$,
-    giving $K^2 = \Id$. The matrix of $K$ is real, and it is symmetric because
-    the middle-qubit flip is an involution that preserves the sign; hence $K$ is
-    Hermitian. For
-    $\varepsilon \in \{+1, -1\}$ and $Q_\varepsilon = \tfrac{1}{2}(\Id - \varepsilon K)$,
-    the involution and self-adjointness properties give
-    $Q_\varepsilon^\dagger = Q_\varepsilon$, $Q_\varepsilon^2 = Q_\varepsilon$,
-    and $\ker Q_\varepsilon = \{v : Kv = \varepsilon v\}$. Identifying
+    $K$ is a tensor product of three Hermitian involutions. Hence, for
+    $\varepsilon \in \{+1, -1\}$, $Q_\varepsilon = \tfrac{1}{2}(\Id - \varepsilon K)$
+    is an orthogonal projector with
+    $\ker Q_\varepsilon = \{v : Kv = \varepsilon v\}$. Identifying
     $\ker Q_\varepsilon$ with $\mathcal G_3(A_{\mathrm{cl}})$ for
     $\varepsilon = +1$ (Lemma~\ref{thm:cluster_ground_space_three_eigenspace})
     and with $\mathcal G_3(A_{\mathrm{src}})$ for $\varepsilon = -1$
@@ -819,10 +711,7 @@ eigenspace.
     projections, so its spectrum lies in $-N+2\{0,\ldots,N\}$. The ground space is
     known from the parent Hamiltonian, and a single $\sigma^z$ applied to the
     cluster state violates exactly one stabilizer.
-
-    Placing the Hermitian three-site operator $-K$ on each cyclic window
-    $(i, i + 1, i + 2)$ gives the Hermitian operator $-K_i$, so
-    $H_{\mathrm{cluster}, N} = -\sum_i K_i$. Summing
+    Summing
     (\ref{eq:cluster_parent_interaction_projector}) and
     (\ref{eq:cluster_source_parent_interaction_projector}) over the $N$ cyclic
     windows yields (\ref{eq:cluster_hamiltonian_parent_sum}) and
@@ -834,15 +723,14 @@ eigenspace.
     that $\ket{V^{(N)}(A_{\mathrm{cl}})} \neq 0$ and that the ground space at
     $-N$ equals $\ker H^{(3)}_{N, \mathrm{cl}} = \C\ket{V^{(N)}(A_{\mathrm{cl}})}$,
     which has dimension $1$ and witnesses that $-N$ is attained.
-
-    For pairwise commutation, the bit flips at sites $i + 1$ and $j + 1$
-    commute, and flipping site $i + 1$ changes the parity sign of $K_j$ at site
-    $j$ or $j + 2$ precisely when $j = i + 1$ or $j + 2 = i + 1$. Because the
-    cyclic shift $k \mapsto k + 1$ is bijective on $\Z / N\Z$, these two
-    conditions are equivalent respectively to $j + 1 = i + 2$ and $j + 1 = i$,
-    which are the exact conditions under which flipping site $j + 1$ changes
-    the parity sign of $K_i$. Hence $K_i K_j = K_j K_i$, and therefore
-    $P_i = \tfrac{1}{2}(\Id - K_i)$ pairwise commute as well.
+    The stabilizers commute, because $\sigma^x_{j+1}$ meets a $\sigma^z$ of $K_i$ exactly when
+    $\sigma^x_{i+1}$ meets
+    one of $K_j$, and the two signs cancel; for neighbouring stabilizers on $N\ge4$ sites,
+    \begin{tnmath}
+        \[ K_iK_{i+1} = \tn{ \sigma^z & \sigma^x & \sigma^z & | \\ | & \sigma^z & \sigma^x & \sigma^z }
+            = (-1)^2\;\tn{ | & \sigma^z & \sigma^x & \sigma^z \\ \sigma^z & \sigma^x & \sigma^z & | } = K_{i+1}K_i. \]
+    \end{tnmath}
+    Hence the $P_i = \tfrac{1}{2}(\Id - K_i)$ commute as well.
 
     The eigenvalues of a sum of $n$ commuting idempotents are integers in
     $\{0,\ldots,n\}$, by induction on $n$. Let $P$ be one of them, $T$ the sum of
@@ -864,10 +752,9 @@ eigenspace.
     $K_0 w = -w$ and $K_i w = w$ for all $i \neq 0$. Summing gives
     $H_{\mathrm{cluster}, N} w = (-N + 2)w$, proving that $-N + 2$ is an
     eigenvalue and that gap $\Delta$ holds if and only if $\Delta \le 2$.
-    Finally, the diagonal unitary $U = (\sigma^z)^{\otimes N}$ satisfies
-    $U K_i U^\dagger = -K_i$ for every $i$, so
-    $U H_{\mathrm{cluster}, N} U^\dagger = -H_{\mathrm{cluster}, N} = H_{ZXZ, N}$,
-    transporting the exact gap $2$ to the source Hamiltonian.
+    Finally, $U = (\sigma^z)^{\otimes N}$ satisfies
+    $U K_i U^\dagger = -K_i$ for every $i$, so $H_{ZXZ, N}=U H_{\mathrm{cluster}, N} U^\dagger$ has
+    the same gap.
 \end{proof}
 
 \begin{remark}[Cluster-state stabilizer convention]\label{rem:cluster_stabilizer_convention}
@@ -876,14 +763,6 @@ eigenspace.
     \cite[lines~2364--2369]{Cirac2021Matrix}. By (\ref{eq:cluster_gamma_three})
     and its reflected counterpart, the three-site parent space of either
     convention is the $+1$ eigenspace of $\sigma^z_1\sigma^x_2\sigma^z_3$.
-    Lemmas~\ref{lem:cluster_stabilizer_parent_interaction}
-    and~\ref{lem:cluster_hamiltonian_ground_space_and_gap} formalize the
-    self-adjoint involution property of $K$, the exact projector identities
-    $h_3(A_{\mathrm{cl}}) = \tfrac{1}{2}(\Id - K)$ and
-    $h_3(A_{\mathrm{src}}) = \tfrac{1}{2}(\Id + K)$, the periodic Hamiltonian
-    shift identities, the unique ground state of
-    $H_{\mathrm{cluster}, N} = -\sum_i K_i$ at energy $-N$, and the exact
-    periodic spectral gap $2$.
 
     In \cite[local TeX lines~374--387]{PerezGarcia2007Matrix}, the older
     review states instead that cluster states are unique ground states of
@@ -895,13 +774,11 @@ eigenspace.
     $A_{\mathrm{src}}^t = \sqrt2\,\sigma^x A^t$ for the tensor $A$ of
     \cite[lines~2364--2369]{Cirac2021Matrix}, and since
     $\bra{\pm}\sigma^x = \pm\bra{\pm}$ the states differ by $\sigma^z$ on
-    every site, which conjugates each $K_i$ to $-K_i$ and exchanges the two
-    Hamiltonians $\sum_i K_i$ and $-\sum_i K_i = \sum_i(\Id-K_i) - N\Id$.
-    As recorded in \cite{gap:rmp_example_parent_hamiltonian_scope},
-    Lemma~\ref{thm:cluster_source_periodic_ground_state} and
-    Lemma~\ref{lem:cluster_hamiltonian_ground_space_and_gap} establish this
-    on-site unitary relation, the ground energy $-N$, the unique ground space,
-    and the exact spectral gap $2$ for both conventions.
+    every site, which exchanges the two
+    Hamiltonians $\sum_i K_i$ and $-\sum_i K_i$
+    (Lemmas~\ref{thm:cluster_source_periodic_ground_state}
+    and~\ref{lem:cluster_hamiltonian_ground_space_and_gap},
+    \cite{gap:rmp_example_parent_hamiltonian_scope}).
 \end{remark}
 
 \begin{lemma}[AKLT two-site parent space]\label{thm:aklt_ground_space_two}
@@ -1033,8 +910,8 @@ eigenspace.
         \notag
     \end{align}
     As noted in \cite[line~2095]{Cirac2021Matrix}, the two-site parent
-    Hamiltonian therefore has a unique ground state, the AKLT state being
-    nonzero and spanning its ground space at energy $0$, even though the AKLT
+    Hamiltonian therefore has a unique ground state, the AKLT state, which is nonzero, at energy
+    $0$, even though the AKLT
     tensor becomes injective only after blocking $L_0 = 2$ sites.
 \end{lemma}
 
@@ -1080,27 +957,12 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
         \notag
     \end{align}
     and it is four-dimensional. The count is for this open-chain projector
-    parent Hamiltonian. The passage
-    \cite[lines~1171--1174]{Cirac2021Matrix} states a fourfold degeneracy for
-    the AKLT chain with open boundary conditions, whose displayed Hamiltonian
-    is the polynomial spin interaction. Summing the local identity
-    $P^{(2)}=\frac12\bigl(h_{\mathrm{poly}}+\frac23 I\bigr)$ over the
-    $N-1$ open bonds gives
-    $H_{\mathrm{proj}}=\frac12\bigl(H_{\mathrm{poly}}+\frac{2(N-1)}{3}I\bigr)$.
-    The projector kernel is the ground eigenspace of the polynomial
-    Hamiltonian, equivalently the kernel of this shifted operator, and not
-    the kernel of the polynomial Hamiltonian itself. For $N=2$ the
-    polynomial interaction has eigenvalues $-\frac23$ and $\frac43$, so its
-    kernel is trivial, while the projector kernel is four-dimensional. The identification of the projector kernel with the
-    open-boundary matrix-product space uses the boundary vectors of that
-    passage together with the three-site intersection check of
-    \cite[line~2095]{Cirac2021Matrix}, which the review prints for the
-    periodic chain. As a consequence of
-    Lemma~\ref{thm:open_parent_hamiltonian_kernel_finrank} at $L_{0}=2$,
-    and not as a statement of the review, the three-site open-chain parent
-    Hamiltonian also has a four-dimensional kernel for $N\ge3$.
-    Lemma~\ref{thm:aklt_parent_hamiltonian} proves the spin-$0$ statement of
-    the same passage.
+    parent Hamiltonian. The fourfold degeneracy of
+    \cite[lines~1171--1174]{Cirac2021Matrix} is that of the polynomial spin interaction, for which
+    $H_{\mathrm{proj}}=\frac12\bigl(H_{\mathrm{poly}}+\frac{2(N-1)}{3}I\bigr)$
+    (Lemma~\ref{thm:aklt_open_polynomial_ground_space}). The three-site open-chain parent
+    Hamiltonian also has a four-dimensional kernel for $N\ge3$, by
+    Lemma~\ref{thm:open_parent_hamiltonian_kernel_finrank} at $L_{0}=2$.
 \end{lemma}
 
 \begin{proof}
@@ -1246,9 +1108,6 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
     \cite[local TeX lines~340--349]{PerezGarcia2007Matrix}, for $N\ge3$ the
     eigenspace for $-\tfrac{2N}{3}$ is $\C\,V^{(N)}(A_{\mathrm{AKLT}})$, so
     the AKLT state is the unique ground state of $H_{\mathrm{AKLT},N}$.
-    The ground energy $-\tfrac{2N}{3}$ is derived here from the identity above;
-    the local source states only the ground-state property, for no specified
-    boundary condition.
 \end{lemma}
 
 \begin{proof}
@@ -1304,11 +1163,10 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
         \dim G_N^{\mathrm{ES}}(A_{\mathrm{AKLT}})
          & =4.\notag
     \end{align}
-    The degeneracy is the open-boundary statement
-    of~\cite[lines~1171--1174]{Cirac2021Matrix}; the explicit energy is
-    the consequence of the polynomial normalization used here.
+    The degeneracy is that of~\cite[lines~1171--1174]{Cirac2021Matrix}.
 \end{lemma}
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{thm:aklt_open_ground_space,thm:aklt_spin_two_projector,lem:open_parent_hamiltonian_es_positive}
     Summing the local identity $h+\frac23I=2P^{(2)}$ over the $N-1$
     nonwrapping bonds gives
@@ -1348,12 +1206,15 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
     The singlet count is stated in~\cite[lines~1171--1174]{Cirac2021Matrix};
     the triplet description follows from the displayed action.
 \end{lemma}
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{thm:aklt_open_polynomial_ground_space,thm:aklt_normal,thm:ground_space_map_injective_blk,thm:wordspan_blk_inj_succ}
     In the chosen bond basis let
     $J^x=\sigma^x/2$, $J^y=-\sigma^y/2$ and $J^z=-\sigma^z/2$.
     The local identity
-    $\sum_a(S^\alpha)_{ia}A^a=A^iJ^\alpha-J^\alpha A^i$
+    \begin{tnmath}
+        \[ \tn{ S^\alpha \\ A } = \tn{ A & J^\alpha } - \tn{ J^\alpha & A } \]
+    \end{tnmath}
     telescopes along the open chain. Cyclicity of the trace then gives
     $S^\alpha_{\mathrm{tot}}\Gamma_N(X)=\Gamma_N([J^\alpha,X])$.
     The Pauli identities yield
@@ -1377,7 +1238,10 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
     \begin{enumerate}
         \item There are Hermitian observables $O_1,O_2$ on $L$ sites such that their connected
               correlation at the two ends of an open chain with state $\Gamma_N(C)$ converges to a
-              nonzero number as $N\to\infty$.
+              nonzero number as $N\to\infty$:
+              \begin{tnmath}
+                  \[ \tn[trace]{ O_2 : gate, green, wide=3 & & & & O_1 : gate, green, wide=3 & & & \\ A & \cdots & A & \cdots & A & \cdots & A & C : matrix, red }. \]
+              \end{tnmath}
         \item If matrices $X_g$ have no common invariant subspace except $0$ and $\C^D$, if $D\ge2$,
               and if $X_gC=\chi_g\,CX_g$ with $C\neq0$, then $C$ is not of the form $uv^{\mathsf T}$.
     \end{enumerate}

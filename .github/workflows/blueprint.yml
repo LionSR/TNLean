@@ -33,15 +33,14 @@ jobs:
         blueprint/print/*.fdb_latexmk
         blueprint/print/*.out
         blueprint/print/*.toc
-        blueprint/web/tenkz_svg
-        blueprint/src/.tenkz_svg_cache
+        blueprint/web/tnmath
     steps:
       - uses: actions/checkout@v7
 
       # The month in the key drops the pictures of edited figures.
       - name: Name the cache
         id: cache
-        run: echo "key=blueprint-${{ hashFiles('blueprint/src/Packages/tenkz_pic.py') }}-$(date +%Y-%m)-" >> "$GITHUB_OUTPUT"
+        run: echo "key=blueprint-$(date +%Y-%m)-" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache/restore@v6
         with:
@@ -59,11 +58,8 @@ jobs:
           ./scripts/blueprint/generate_paper_aux.sh 1606.00608
           ./scripts/blueprint/generate_paper_aux.sh 2502.20257
           texra-blueprint web 2>&1 | tee web.log
-          # The build itself succeeds on unresolved labels, missing files and missing pictures.
-          if grep -E '^ERROR:|WARNING: File not found:' web.log ||
-              grep -R 'tenkz SVG unavailable' blueprint/web --include='*.html'; then
-            exit 1
-          fi
+          # The build itself succeeds on unresolved labels and missing files.
+          if grep -E '^ERROR:|WARNING: File not found:' web.log; then exit 1; fi
 
       - name: Add search
         run: |

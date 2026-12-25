@@ -129,7 +129,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     Finset.dvd_prod_of_mem per₀ (Finset.mem_univ j)
   let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
   let : ∀ j, NeZero (per₀ j) := fun j => ⟨Nat.ne_of_gt (hPer₀ j).period_pos⟩
-  choose sdimB hsdimB Bblk Pblk Vblk ρblk hPblk hρblk hSepBlk hProjBlk hSumBlk hShiftBlk
+  choose sdimB hsdimB Bblk Pblk Vblk ρblk hPblk hρblk hSepBlk _ hSumBlk _
     hIsoBlk hVblk hIntBlk hCoIntBlk using fun j : Fin g₀ =>
       (hPer₀ j).exists_powered_cyclic_primitive_sector_resolution L hLpos (hdiv j)
   let : ∀ j u, NeZero (sdimB j u) := fun j u => ⟨Nat.ne_of_gt (hsdimB j u)⟩
@@ -214,10 +214,8 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
             (by rw [hTrE (eS i).1]; exact one_ne_zero) Z := by
       rw [← Finset.mul_sum, mul_left_comm]
       congr 1
-      exact (periodic_cyclic_sector_shift_and_average (hPer₀ (eS i).1) hLpos (hdiv (eS i).1)
-        (hρE (eS i).1) (hTrE (eS i).1) (hFixE (eS i).1) (hPblk (eS i).1) (hProjBlk (eS i).1)
-        (hSumBlk (eS i).1) (hShiftBlk (eS i).1) (hIsoBlk (eS i).1) (hVblk (eS i).1)
-        (hIntBlk (eS i).1) (hCoIntBlk (eS i).1)).2 (eS i).2 Z
+      exact average_translates_blockedState (hPer₀ (eS i).1) (hρE (eS i).1) (hTrE (eS i).1)
+        (hFixE (eS i).1) (hIsoBlk (eS i).1 (eS i).2) (hIntBlk (eS i).1 (eS i).2) _ _ _ _ Z
     simp_rw [hterm]
     rw [Fintype.sum_equiv eS
       (fun i => (wFlat i : ℂ) * quasiLocalExpectation (E₀ (eS i).1) (hTPE₀ (eS i).1)

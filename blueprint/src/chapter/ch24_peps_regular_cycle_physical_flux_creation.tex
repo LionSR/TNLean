@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{E}{isometry, gray, wide=5}
+    \tndeclare{U_g}{gate, yellow}
+    \tndefine{\plaquette}{ \wire (0,0), (1,0), (1,1), (0,1) : heavy \\ : dot, gray \at (x,y) \for x=0..1, y=0..1 }
+\end{tntensors}
+
 \begin{lemma}[A commutation criterion for the local projector]%
     \label{lem:peps_regular_projector_commutation}
     \lean{TNLean.PEPS.commute_regionLocalProjector_of_vertexTranslation}
@@ -22,6 +28,10 @@
     apply the class creation unitary $U_g$ to $z_e$ and the identity to every
     other coordinate. Conjugate this operator by the coordinate
     bijection and denote the resulting half-edge operator by $Q_{g,e}$.
+    With $E$ this bijection, from the half-edge labels (thick) to the coordinates, and $z'$ the labels of the other bonds outside $T$,
+    \begin{tnmath}
+        \[ Q_{g,e}=\tn{ E^{-1} : coisometry, up[heavy] & & & & \\ | : heavy & | : heavy & | : heavy & U_g & | : heavy \\ E : up={y,a,r,z_e,z'}, down[heavy] & & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Creation preserves the locally invariant support]%
@@ -49,13 +59,11 @@
     \uses{def:peps_regular_region_flux_creation,thm:peps_regular_two_cycle_flux_move,thm:peps_regular_flux_creation_norm}
     Write $u_e(t)$ for the assignment equal to $t$ on $e$ and to the identity
     on every other bond. For every boundary configuration $\theta$,
-    \begin{align}
+    \begin{align*}
         Q_{g,e}\Psi_R^{\mathrm{can}}(1,\theta)
         =(\kappa c_g)^{-1/2}\sum_{z\in G}
         \Psi_R^{\mathrm{can}}(u_e(zgz^{-1}),\theta).
-    \end{align}
-    Both sides are contractions of the canonical tensors; the column identity
-    follows from the coordinate expansion.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Isolate the selected cycle coordinate using the tree bijection.
@@ -74,14 +82,16 @@
     Suppose each original tensor is $G$-isometric for the regular incident-edge
     action. For each requested class $g$ there exists a unitary $W_{g,e}$ on
     the original spins of $R$, chosen before every boundary configuration, with
-    \begin{align}
+    \begin{align*}
         W_{g,e}\Psi_R(1,\theta)
         =(\kappa c_g)^{-1/2}\sum_{z\in G}\Psi_R(u_e(zgz^{-1}),\theta).
-    \end{align}
+    \end{align*}
+    For a plaquette, with $T$ in thick lines and $h=zgz^{-1}$ on $e$,
+    \begin{tnmath}
+        \[ W_{g,e}\ \graph[gap=2]{ \plaquette \\ \wire (0,0), (0,1) }\;=\;(\kappa c_g)^{-1/2}\sum_{z\in G}\ \graph[gap=2]{ \plaquette \\ h : right, blue \wire (0,0), (0,1) : blue, heavy, > }\,. \]
+    \end{tnmath}
     This is a local coherent creation identity of the kind used in
-    \cite[Theorem 6.17]{Schuch2010PEPS}, for the explicitly chosen tree and cycle
-    bond. The native two-plaquette geometry and global identity extension are
-    separate assertions.
+    \cite[Theorem 6.17]{Schuch2010PEPS}, for the chosen tree and cycle bond.
 \end{lemma}
 \begin{proof}\leanok
     The product physical map has a positive scalar-projector Gram matrix,

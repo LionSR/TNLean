@@ -27,12 +27,10 @@ estimates support the energy-estimation step of~\cite{Arad2016RigorousRG}.
         \quad(v\in P_U G).
     \]
     There is also a nonzero $v\in U$ satisfying this energy bound.
-    The statement includes empty intervals and chain endpoints, and
-    makes no assumption of a gap or a unique ground vector.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:alvv_single_region_residuals}
-    Let $e_0,e_1,e_2$ be the actual minima on the three disjoint regions,
+    Let $e_0,e_1,e_2$ be the minima on the three disjoint regions,
     with $e_1=e_J$. The original regional ground data give
     \[
         0\le\lambda_0-(e_0+e_1+e_2)\le2,
@@ -53,12 +51,9 @@ estimates support the energy-estimation step of~\cite{Arad2016RigorousRG}.
     projection inequality bounds the projected norm from below. Thus
     the energy on the image is at most
     $(9/4+9L\delta)/(1-\delta)$ per unit squared norm, which is at
-    most three. Project an actual unit ground eigenvector to obtain
+    most three. Project a unit ground eigenvector to obtain
     the nonzero candidate vector; $\delta<1$ ensures it does not vanish.
 \end{proof}
-
-The compressed regional minimum and the recursive update of its energy
-estimate are subsequent conclusions.
 
 \begin{lemma}[Energy estimates under joining disjoint regions]
     \label{lem:disjoint_regional_energy_merge}
@@ -90,7 +85,7 @@ estimate are subsequent conclusions.
     \cite[Figure \texttt{fig:algo1}, lines 1627--1632]{Arad2016RigorousRG}.
 \end{proof}
 
-\begin{lemma}[Actual adjacent-interval energy estimates]
+\begin{lemma}[Adjacent-interval energy estimates]
     \label{lem:adjacent_interval_energy_merge}
     \lean{TNLean.MPS.AreaLaw.exists_adjacent_interval_energy_merge}
     \leanok

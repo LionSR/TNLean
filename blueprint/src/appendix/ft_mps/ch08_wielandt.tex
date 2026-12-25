@@ -5,6 +5,11 @@ The quantitative Wielandt argument of Chapter~\ref{ch:wielandt} rests on
 structural properties of exact-word spans, cumulative spans, one-step
 augmentations, blocking, and complementary transfer-map gaps.
 
+\begin{tntensors}
+    \tndeclare{A,\widetilde A,B}{mps, gray}
+    \tndeclare{c,c'}{block, wide=3, yellow}                               % the coefficients of a combination of words
+    \tndeclare{X}{matrix}
+\end{tntensors}
 \section{Exact-word and block-injectivity support}
 \label{sec:app_wielandt_exact_word_support}
 
@@ -21,9 +26,10 @@ bounds in low dimensions.
 \end{lemma}
 
 \begin{proof}\leanok
-    Every product $A^{w_1}A^{w_2}$ with $|w_1|=m$
-    and $|w_2|=n$ equals $A^{w_1w_2}$, where
-    $|w_1w_2|=m+n$.
+    Two words side by side are one word: for $|w_1|=m$ and $|w_2|=n$,
+    \begin{tnmath}
+        \[ \tn{ A : up[heavy]=w_1 & A : up[heavy]=w_2 } = \tn{ A : up[heavy]=w_1w_2 }\,, \qquad |w_1w_2|=m+n. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Exact factorization of word spans]
@@ -36,11 +42,11 @@ bounds in low dimensions.
 
 \begin{proof}
     \leanok
-    For words $w_1,w_2$ of lengths $m,n$, concatenation satisfies
-    \begin{align}
-        A^{w_1w_2} & =A^{w_1}A^{w_2}.
-        \notag
-    \end{align}
+    For words $w_1,w_2$ of lengths $m,n$, concatenation satisfies $A^{w_1w_2}=A^{w_1}A^{w_2}$:
+    \begin{tnmath}
+        \[ \tn{ A & A & \cdots & A & A \\ m+n : brace, below \on (1,1)..(5,1) }
+            = \tn{ A & \cdots & A & A & \cdots & A \\ m : brace, below \on (1,1)..(3,1) \\ n : brace, below \on (4,1)..(6,1) } \]
+    \end{tnmath}
     Splitting each word of length $m+n$ after its first $m$ letters gives one
     inclusion, and concatenating words of lengths $m$ and $n$ gives the other.
 \end{proof}
@@ -80,11 +86,9 @@ bounds in low dimensions.
     \leanok
     \uses{def:l_blk_injective}
     If $A$ is $L$-block injective and $X\neq0$, then
-    \begin{align}
-        \spn_{\C}\{A^uXA^v:|u|=|v|=L\}
-         & =\MN{D}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \spn_{\C}\Bigl\{\ \tn{ A : up[heavy]=u & X & A : up[heavy]=v }\ :\ |u|=|v|=L\,\Bigr\} = \MN{D}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -174,7 +178,11 @@ span used throughout Chapter~\ref{ch:wielandt}.
     \leanok
     Every matrix $M\in\MN{D}$ lies in $T_N(A)$, so in particular every
     rank-one matrix sending $\varphi$ to any target vector~$v$ lies in
-    $T_N(A)$. Applying such matrices to $\varphi$ recovers all of~$\C^D$.
+    $T_N(A)$. With the coefficients $c_w$ of such a matrix,
+    \begin{tnmath}
+        \[ \sum_{|w|\le N} c_w\,\tn{ A : up[heavy]=w & |\varphi\rangle } = \tn{ - & |v\rangle }, \]
+    \end{tnmath}
+    and these vectors are all of~$\C^D$.
 \end{proof}
 
 \section{One-step augmentation}
@@ -193,14 +201,9 @@ eigenvector.
     The \emph{one-step augmentation} of $A$ by $X$ is the tensor
     $\widetilde A$ with physical dimension $d+1$ whose first Kraus operator
     is $X$ and whose remaining Kraus operators are those of $A$:
-    \begin{align}
-        \widetilde A^0
-         & =X,
-        \notag   \\
-        \widetilde A^{i+1}
-         & =A^i.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \widetilde A : up=0 } = \tn{ X } \qquad\qquad \tn{ \widetilde A : up=i+1 } = \tn{ A : up=i } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Kraus operators lie in the one-step span]\label{lem:kraus_mem_word_span_one}
@@ -229,7 +232,11 @@ eigenvector.
 \begin{proof}
     \leanok
     \uses{lem:kraus_mem_word_span_one}
-    The new generator $X$ is already in $S_1(A)$, and each original
+    The new generator is already in $S_1(A)$,
+    \begin{tnmath}
+        \[ \tn{ \widetilde A : up=0 } = \tn{ X } = \tn{ c : wide=1 \\ A } \quad\text{for some coefficients } c, \]
+    \end{tnmath}
+    and each original
     generator remains in the augmented family. Hence the one-step spans
     agree. Multiplying word spans and arguing by induction on the word
     length gives equality at every length.
@@ -284,6 +291,11 @@ those of the original tensor at multiples of the blocking length.
         \subseteq S_{2N}(A).
         \label{eq:wld_blocknormal_self_inclusion}
     \end{align}
+    In pictures, with the coefficients $c'$ of $M$ and $c$ of $\Id$ in $S_N(A)$,
+    \begin{tnmath}
+        \[ \tn{ M } = \tn{ c' & & & c & & \\ A & \cdots & A & A & \cdots & A
+                \\ N : brace, below \on (1,2)..(3,2) \\ N : brace, below \on (4,2)..(6,2) } \]
+    \end{tnmath}
     By Lemma~\ref{lem:word_span_mul}, iterating
     (\ref{eq:wld_blocknormal_self_inclusion}) gives
     $S_N(A)\subseteq S_{kN}(A)$ for every $k\ge1$.
@@ -309,7 +321,12 @@ those of the original tensor at multiples of the blocking length.
     can be split into $n$ consecutive chunks of length~$L$,
     each of which is a single blocked Kraus operator by
     (\ref{eq:mps_blocked_tensor}); conversely, a length-$n$ word of blocked
-    operators is a length-$nL$ word of~$A$.
+    operators is a length-$nL$ word of~$A$:
+    \begin{tnmath}
+        \[ \tn{ A^{[L]} : up[heavy] & \cdots & A^{[L]} : up[heavy] \\ n : brace, below \on (1,1)..(3,1) }
+            = \tn{ A & \cdots & A & \cdots & A & \cdots & A
+                \\ L : brace, below \on (1,1)..(3,1) \\ L : brace, below \on (5,1)..(7,1) \\ nL : brace, above \on (1,1)..(7,1) } \]
+    \end{tnmath}
     The claim follows by induction on~$n$, using
     Lemma~\ref{lem:word_span_mul}.
 \end{proof}
@@ -325,7 +342,10 @@ uniqueness.
     \lean{Kraus.HasComplementaryFixedPointGap.overlap_tendsto_one}
     \leanok
     \uses{def:primitive_mps,def:mpv_overlap}
-    If $A$ is a primitive MPS tensor, then $O_{AA}(N)\to1$.
+    If $A$ is a primitive MPS tensor, then $O_{AA}(N)\to1$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \longrightarrow 1 \qquad(N\to\infty) \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok\uses{thm:primitive_overlap}
@@ -341,7 +361,9 @@ uniqueness.
     \leanok
     \uses{def:irreducible_tensor,def:mpv_overlap}
     Let $A$ have positive bond dimension and satisfy
-    $\sum_i(A^i)^\dagger A^i=\Id$.
+    \begin{tnmath}
+        \[ \sum_i(A^i)^\dagger A^i = \tn{ ( & A \\ & \bar A } = \tn{ ( } = \Id. \]
+    \end{tnmath}
     If $A$ is tensor-irreducible and the transfer map is primitive, then
     $O_{AA}(N)\to1$.
 \end{lemma}
@@ -364,10 +386,13 @@ uniqueness.
 
 \begin{proof}\leanok
     The PSD fixed point $\rho$ of $\E_A$ satisfies
-    $\E_A^n(\rho)=\rho\neq0$.
-    Since
-    $\E_A^n(\rho)=\sum_{|w|=n}A^w\rho(A^w)^\dagger$,
-    at least one summand is nonzero, hence some $A^w\neq0$.
+    $\E_A^n(\rho)=\rho\neq0$:
+    \begin{tnmath}
+        \[ \sum_{|w|=n}A^w\rho(A^w)^\dagger
+            = \tn{ A & \cdots & A & \rho) \\ \bar A & \cdots & \bar A & \\ n : brace, below \on (1,2)..(3,2) }
+            = \cdots = \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \neq 0 \]
+    \end{tnmath}
+    At least one summand is nonzero, hence some $A^w\neq0$.
 \end{proof}
 
 \begin{lemma}[Iterated transfer does not vanish]\label{lem:transfer_pow_ne_zero}
@@ -382,8 +407,10 @@ uniqueness.
     By Lemma~\ref{lem:prim_nonzero_word}, there exists a word~$w$ of
     length~$n$ with $A^w\neq0$.
     The expansion
-    $\E_A^n(\Id)=\sum_{|u|=n}A^u(A^u)^\dagger$
-    contains the nonzero positive semidefinite summand
+    \begin{tnmath}
+        \[ \E_A^n(\Id) = \tn{ A & \cdots & A & ) \\ \bar A & \cdots & \bar A & } = \sum_{|u|=n}A^u(A^u)^\dagger \]
+    \end{tnmath}
+    is a sum of positive semidefinite matrices and contains the nonzero summand
     $A^w(A^w)^\dagger$, so $\E_A^n(\Id)\neq0$.
 \end{proof}
 
@@ -399,7 +426,7 @@ uniqueness.
 \end{lemma}
 
 \begin{proof}\leanok
-    The traceless difference $\sigma'=\sigma-\frac{\tr(\sigma)}{\tr(\rho)}\rho$
+    Here $P_\rho(X)=\frac{\tr(X)}{\tr(\rho)}\rho$. The traceless difference $\sigma'=\sigma-\frac{\tr(\sigma)}{\tr(\rho)}\rho$
     satisfies $\tr(\sigma')=0$ and $(\E_A-P_\rho)(\sigma')=\sigma'$.
     If $\sigma'\neq0$, then $1$ is an eigenvalue of $\E_A-P_\rho$,
     contradicting the complementary transfer-map gap
@@ -418,7 +445,11 @@ uniqueness.
 \begin{proof}\leanok
     Because the complementary transfer-map gap hypothesis gives
     $\rho_{\spec}(\E_A-P_\rho)<1$, the powers $(\E_A-P_\rho)^n$ tend to zero
-    in operator norm.
+    in operator norm. Since $\E_A$ preserves the trace and fixes $\rho$, $(\E_A-P_\rho)^n=\E_A^n-P_\rho$ for $n\ge1$, so
+    \begin{tnmath}
+        \[ \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A \\ n : brace, below \on (1,2)..(4,2) }
+            \longrightarrow \frac{1}{\tr(\rho)}\;\tn{ \rho) & ( \\ & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Primitive tensors with positive-definite fixed point have irreducible transfer map]%
@@ -479,8 +510,12 @@ grow monotonically and coincide with cumulative spans.
 \end{lemma}
 
 \begin{proof}\leanok\uses{lem:word_span_mul}
-    For any $M\in S_n(A)$, one has
-    $M=M\Id\in S_n(A)S_L(A)\subseteq S_{n+L}(A)$ by
+    For any $M\in S_n(A)$, with coefficients $c'$ of $M$ in $S_n(A)$ and $c$ of $\Id$ in $S_L(A)$,
+    \begin{tnmath}
+        \[ \tn{ M } = \tn{ c' & & & c & & \\ A & \cdots & A & A & \cdots & A
+                \\ n : brace, below \on (1,2)..(3,2) \\ L : brace, below \on (4,2)..(6,2) } \]
+    \end{tnmath}
+    that is, $M=M\Id\in S_n(A)S_L(A)\subseteq S_{n+L}(A)$ by
     Lemma~\ref{lem:word_span_mul}.
 \end{proof}
 

@@ -13,6 +13,12 @@ and let $\iota_0:\Fin{d_0}\to\mathcal I$ denote the shared first physical
 alphabet. The spaces $\C^{\mathcal B_L}$ and $\C^{\mathcal B_R}$ include
 all block labels jointly.
 
+\begin{tntensors}
+    \tndeclare{C_x,A_x^0}{mps, gray}
+    \tndeclare{X_x,Y_x,Z_x}{matrix, red}
+    \tndeclare{V_x}{matrix, taper-right, violet}
+    \tndeclare{V_x^*}{matrix, taper-left, violet}
+\end{tntensors}
 \begin{definition}[One-sided supports with exterior multiplicities]
     \label{def:mpo_joint_edge_cores}
     \lean{MPSTensor.MPOSymmetry.jointEndpointFirstEdgeCoreMap,
@@ -22,12 +28,12 @@ all block labels jointly.
     $\mathcal B_L(E)=\coprod_x(\Fin{E_x}\times\Fin{D_x^0})$ and
     $\mathcal B_R(E)=\coprod_x(\Fin{D_x^0}\times\Fin{E_x})$.
     Define two linear maps by
-    \begin{align}
-        \Phi_{L,E}(Y)_{(x,a,b),j} & =((A_x^0)^jY_x)_{ba},
-                                  & Y_x                   & \in\C^{D_x^0\times E_x}, \\
-        \Phi_{R,E}(Z)_{i,(x,c,e)} & =(Z_x(A_x^0)^i)_{ec},
-                                  & Z_x                   & \in\C^{E_x\times D_x^0}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \Phi_{L,E}(Y)_{(x,a,b),j} & = \tn{ A_x^0 : up=j, left=b & Y_x : right=a }, & Y_x & \in\C^{D_x^0\times E_x}, \\
+            \Phi_{R,E}(Z)_{i,(x,c,e)} & = \tn{ Z_x : left=e & A_x^0 : up=i, right=c }, & Z_x & \in\C^{E_x\times D_x^0}.
+        \end{align*}
+    \end{tnmath}
     Their ranges are the respective one-sided core supports.
 \end{definition}
 
@@ -38,12 +44,12 @@ all block labels jointly.
     \leanok
     \uses{def:mpo_joint_mixed_family}
     For $X_x\in\MN{D_x}$, define
-    \begin{align}
-        B_L(X)_{i,j} & =\sum_x\tr(C_x^iV_xV_x^*C_x^{\iota_0(j)}X_x), \\
-        B_R(X)_{i,j} & =\sum_x\tr(C_x^{\iota_0(i)}V_xV_x^*C_x^jX_x).
-    \end{align}
-    Only the adjacent bulk site is restricted to the shared alphabet;
-    it retains all $d_0$ coordinates.
+    \begin{tnmath}
+        \begin{align*}
+            B_L(X)_{i,j} & =\sum_x\, \tn[trace]{ C_x : up=i & V_x & V_x^* & C_x : up=\iota_0(j) & X_x }, \\
+            B_R(X)_{i,j} & =\sum_x\, \tn[trace]{ C_x : up=\iota_0(i) & V_x & V_x^* & C_x : up=j & X_x }.
+        \end{align*}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Shared letters at the virtual inclusion]
@@ -53,15 +59,16 @@ all block labels jointly.
     \leanok
     \uses{def:mpo_joint_mixed_family}
     Every shared first-endpoint letter satisfies
-    $C_x^{\iota_0(i)}V_x=V_x(A_x^0)^i$ and
-    $V_x^*C_x^{\iota_0(i)}=(A_x^0)^iV_x^*$.
+    \begin{tnmath}
+        \[ \tn{ C_x : up=\iota_0(i) & V_x } = \tn{ V_x & A_x^0 : up=i }, \qquad \tn{ V_x^* & C_x : up=\iota_0(i) } = \tn{ A_x^0 : up=i & V_x^* }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:mpo_joint_mixed_family}
     In the virtual sum $\C^{D_x^0}\oplus\C^{D_x^1}$, the letter
-    $C_x^{\iota_0(i)}$ is $\operatorname{diag}((A_x^0)^i,0)$.
-    Multiplication by the first coordinate inclusion gives both identities.
+    $C_x^{\iota_0(i)}$ is $\operatorname{diag}((A_x^0)^i,0)$, and $V_x$ is
+    the inclusion of the first summand.
 \end{proof}
 
 \begin{lemma}[Cropped edge coefficients factor through one-sided cores]
@@ -79,24 +86,19 @@ all block labels jointly.
         B_R(X) & =(I_{d_0}\otimes R)\Phi_{R,D}((X_xV_x)_x).
         \label{eq:mpo_joint_last_core_factor}
     \end{align}
-    No spanning or positive-dimension hypothesis is required.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_shared_letter_inclusion,def:mpo_joint_boundary_columns}
-    Substituting the virtual inclusion identities and expanding the trace
-    gives
-    \begin{align}
-        B_L(X)_{i,j}
-         & =\sum_{x,a,b}L_{i;(x,a,b)}
-        ((A_x^0)^jV_x^*X_x)_{ba},     \\
-        B_R(X)_{i,j}
-         & =\sum_{x,c,e}R_{j;(x,c,e)}
-        (X_xV_x(A_x^0)^i)_{ec}.
-    \end{align}
-    The second equality uses cyclicity of the trace. These are
-    (\ref{eq:mpo_joint_first_core_factor}) and
-    (\ref{eq:mpo_joint_last_core_factor}) in coordinates.
+    By Lemma~\ref{thm:mpo_joint_shared_letter_inclusion},
+    \begin{tnmath}
+        \begin{align*}
+            B_L(X)_{i,j} & =\sum_x\, \tn[trace]{ C_x : up=i & V_x & A_x^0 : up=j & V_x^* & X_x
+                \\ "$L$" : brace, below \on (1,1)..(2,1) \\ "$\Phi_{L,D}$" : brace, below \on (3,1)..(5,1) }, \\
+            B_R(X)_{i,j} & =\sum_x\, \tn[trace]{ X_x & V_x & A_x^0 : up=i & V_x^* & C_x : up=j
+                \\ "$\Phi_{R,D}$" : brace, below \on (1,1)..(3,1) \\ "$R$" : brace, below \on (4,1)..(5,1) }.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Every rectangular boundary is attained]
@@ -106,14 +108,12 @@ all block labels jointly.
     \leanok
     The maps $(X_x)_x\mapsto(V_x^*X_x)_x$ and
     $(X_x)_x\mapsto(X_xV_x)_x$ are surjective onto their respective
-    rectangular boundary spaces. The assertion includes empty label
-    sets and zero-dimensional fibers.
+    rectangular boundary spaces.
 \end{lemma}
 \begin{proof}
     \leanok
-    For $Y_x\in\C^{D_x^0\times D_x}$ and $Z_x\in\C^{D_x\times D_x^0}$,
-    setting $X_x=V_xY_x$ and $X_x=Z_xV_x^*$ respectively gives both
-    claims via $V_x^*V_x=I$.
+    Since $V_x^*V_x=I$, preimages of $Y_x\in\C^{D_x^0\times D_x}$ and
+    $Z_x\in\C^{D_x\times D_x^0}$ are $V_xY_x$ and $Z_xV_x^*$.
 \end{proof}
 
 \begin{definition}[Compression into joint polar coordinates]
@@ -147,17 +147,14 @@ all block labels jointly.
         (I_{d_0}\otimes P_R^{-1})\widehat B_R(X)
                         & =\Phi_{R,D}((X_xV_x)_x).
     \end{align}
-    The matrices $P_L,P_R$ retain all cross-label entries.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_boundary_polar,thm:mpo_joint_edge_factors}
-    The polar decomposition $L=U_LP_L$ gives $U_L^*L=P_L$, and
-    likewise $U_R^*R=P_R$; applying these identities to
+    Apply $U_L^*L=P_L$ and $U_R^*R=P_R$ to
     (\ref{eq:mpo_joint_first_core_factor}) and
-    (\ref{eq:mpo_joint_last_core_factor}) gives the first two equations.
-    Under the spanning hypothesis the two weights are positive definite, so
-    multiplying by their inverses gives the normalized coefficients.
+    (\ref{eq:mpo_joint_last_core_factor}). Under the spanning hypothesis the
+    weights are positive definite, hence invertible.
 \end{proof}
 
 \begin{lemma}[Exact normalized edge supports]
@@ -173,21 +170,18 @@ all block labels jointly.
         (I_{d_0}\otimes P_R^{-1})\operatorname{ran}\widehat B_R
          & =\operatorname{ran}\Phi_{R,D}.
     \end{align}
-    Neither equality changes an interior tensor or assumes that the
-    polar frame fills its ambient physical alphabet.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_polar_edge_coefficients,thm:mpo_joint_boundary_extraction}
-    The coefficient identities give the forward inclusions.
-    The reverse inclusions follow by choosing the padded square
-    boundaries from Lemma~\ref{thm:mpo_joint_boundary_extraction}.
+    The inclusions $\subseteq$ are the last two equations of
+    Lemma~\ref{thm:mpo_joint_polar_edge_coefficients}; they are equalities by
+    Lemma~\ref{thm:mpo_joint_boundary_extraction}.
 \end{proof}
 
 For a chain of length at least three, the first and last constraints
-act on distinct edges. At length two they are descriptions of a single
+act on distinct edges. At length two they describe a single
 edge, whose kernel must be transformed by both boundary changes at once.
-No sum of edge operators is asserted here.
 
 \begin{definition}[Euclidean boundary normalization and support]
     \label{def:mpo_joint_edge_normalization_equiv}
@@ -221,8 +215,7 @@ No sum of edge operators is asserted here.
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_normalized_edge_supports}
-    The underlying coefficient vectors are unchanged when their
-    Euclidean norms are specified, so the two range equalities apply directly.
+    This is Lemma~\ref{thm:mpo_joint_normalized_edge_supports}.
 \end{proof}
 
 \begin{lemma}[Canonical constraints in both directions]
@@ -242,6 +235,5 @@ No sum of edge operators is asserted here.
     \leanok
     \uses{thm:mpo_joint_edge_euclidean_support}
     Since $\ker h_S=S$ and $\ker h_T=T$, the two pulled-back kernels
-    are $e(S)=T$ and $e^{-1}(T)=S$. Orthogonal projection onto their
-    complements gives the asserted equalities.
+    are $e(S)=T$ and $e^{-1}(T)=S$.
 \end{proof}

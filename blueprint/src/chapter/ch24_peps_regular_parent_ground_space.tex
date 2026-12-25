@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{L_h,L_{g^{-1}}}{matrix, red}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{lemma}[Topology of native plaquettes]%
     \label{thm:peps_torus_plaquette_realization}
     \lean{TNLean.PEPS.torusVertexPoint_add,
@@ -12,7 +18,11 @@
     $R_v=v+\{(0,0),(1,0),(1,1),(0,1)\}$.
     The graph induced on $R_v$ is connected, and the union of its
     closed unit cells in $\mathbb R^2/(m\mathbb Z\times n\mathbb Z)$
-    is simply connected, including when $R_v$ crosses a periodic seam.
+    is simply connected, including when $R_v$ crosses a periodic seam:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ R_v : region, orange, inside \on (2,2)..(3,3) \\ \sites{5}{4} } \qquad
+            \tn[lattice, periodic=xy]{ : region, orange \on (1,2)..(1,3), (5,2)..(5,3) \\ \sites{5}{4} } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The four-step plaquette walk has support $R_v$, so its induced graph
@@ -35,12 +45,10 @@
     periods at least three. For each native plaquette $R_v$, let
     $P_v\ge0$ have kernel equal to the image of the regional PEPS map,
     and let $H=\sum_v(P_v\otimes\mathbf1_{R_v^c})$. Then
-    \begin{align}
-        \ker H     & =\operatorname{span}\{\lvert A;(g,h)\rangle:gh=hg\},
-        \label{eq:peps_regular_parent_kernel}                             \\
-        \dim\ker H & =\#\bigl(\{(g,h):gh=hg\}/G\bigr).
-        \label{eq:peps_regular_parent_dimension}
-    \end{align}
+    \begin{align*}
+        \ker H     & =\operatorname{span}\{\lvert A;(g,h)\rangle:gh=hg\},                             \\
+        \dim\ker H & =\#\bigl(\{(g,h):gh=hg\}/G\bigr),
+    \end{align*}
     where $G$ acts by simultaneous conjugation, specializing
     \cite[Theorems~5.7 and~5.9]{Schuch2010PEPS}
     to the regular representation and the indicated torus periods.
@@ -51,58 +59,15 @@
     Conversely, reconstruction from regular inverse coordinates and
     flat-connection reduction express every vector in $\ker H$
     as a linear combination of commuting closures.
-    Every site carries $A$. Cut the two seams of the illustrative $3\times3$ torus.
-    The coordinate $x$ increases rightward and $y$ increases toward
-    the top of the square. Write $\ell_y,r_y$ for the left and right boundary indices and
-    $b_x,t_x$ for the bottom and top indices. For $x,y\in\{0,1,2\}$,
-    define
-    \begin{align}
-        B_{g,h}(\ell,r,b,t)
-         & =\prod_{y=0}^2 L_h(\ell_y,r_y)
-        \prod_{x=0}^2 L_{g^{-1}}(b_x,t_x),
-        \label{eq:peps_regular_seam_coefficients}
-    \end{align}
-    where $L_q(\beta,\alpha)=\mathbf1_{\{\beta=q\alpha\}}$.
-    The horizontal native seam label is $h$ and the upward native
-    seam label is $g^{-1}$. Reversing the seam edges to the ordered-edge
-    convention gives $h^{-1}$ and $g$, respectively. The closure is
-    % Formula: |A;(g,h)> = sum_{ell,r,b,t} B_{g,h}(ell,r,b,t)
-    % times the open 3x3 patch; gh=hg. Every sum runs independently over G^3.
-    % Source: SCP10 paper_v3.tex:1515--1525 (close-AAAA-ug-uh), 1623--1655;
-    % TorusFlatConnectionGauge.lean, native right/up closure transport lemmas.
-    % Ink-to-index: column x increases rightward, row y increases up the plane;
-    % the displayed top row is y=2, bottom row y=0. The left/right/top/bottom
-    % exposed virtual legs are ell_y/r_y/t_x/b_x. The nine transverse legs
-    % are the physical indices. Unmarked internal bonds contract by identity.
-    % Patch boundary signature: (V,P)=(12,9). The four explicit G^3 sums
-    % contract all twelve virtual indices against B, giving the full state
-    % with (V,P)=(0,9). No normalization or unshown seam contraction is used.
-    \begin{tenkzequation}
-        \tenkzkernel
-        $\displaystyle\lvert A;(g,h)\rangle=
-            \sum_{\ell,r,b,t\in G^3}B_{g,h}(\ell,r,b,t)$
-        % Tenkz lattice dimensions are literal DSL tokens, not printed products.
-        \begin{tenkz}[lattice={3x3}, frame=plane, physical=up] % chktex 29
-            \tn[at=(1,1), name=parentSeam,
-                ports={180:virtual:$\ell_2$,0:virtual,90:virtual:$t_0$,270:virtual}, label pos=sw]{}
-            \tn[at=(1,2), name=seam12,
-                ports={180:virtual,0:virtual,90:virtual:$t_1$,270:virtual}, label pos=sw]{}
-            \tn[at=(1,3), name=seam13,
-                ports={180:virtual,0:virtual:$r_2$,90:virtual:$t_2$,270:virtual}, label pos=sw]{}
-            \tn[at=(2,1), name=seam21,
-                ports={180:virtual:$\ell_1$,0:virtual,90:virtual,270:virtual}, label pos=sw]{}
-            \tn[at=(2,2), name=seam22,
-                ports={180:virtual,0:virtual,90:virtual,270:virtual}, label pos=sw]{}
-            \tn[at=(2,3), name=seam23,
-                ports={180:virtual,0:virtual:$r_1$,90:virtual,270:virtual}, label pos=sw]{}
-            \tn[at=(3,1), name=seam31,
-                ports={180:virtual:$\ell_0$,0:virtual,90:virtual,270:virtual:$b_0$}, label pos=sw]{}
-            \tn[at=(3,2), name=seam32,
-                ports={180:virtual,0:virtual,90:virtual,270:virtual:$b_1$}, label pos=sw]{}
-            \tn[at=(3,3), name=seam33,
-                ports={180:virtual,0:virtual:$r_0$,90:virtual,270:virtual:$b_2$}, label pos=sw]{}
-        \end{tenkz}
-    \end{tenkzequation}
+    On a $3\times3$ torus the closure is, with
+    $L_q(\beta,\alpha)=\mathbf1_{\{\beta=q\alpha\}}$, where $\beta$ is the left or
+    bottom leg of a site in the first column or row and $\alpha$ the right or top leg of
+    the site in the last one that it is joined to,
+    \begin{tnmath}
+        \[ \lvert A;(g,h)\rangle = \tn[lattice, periodic=xy, gap=1.5]{ A : peps \for x=1..3, y=1..3 \\ L_h : pad=0 \at (3.65,y) \for y=1..3 \\ L_{g^{-1}} : pad=0 \at (x,3.65) \for x=1..3 }\,. \]
+    \end{tnmath}
+    In the ordered-edge convention the seam edges are reversed and carry
+    $h^{-1}$ and $g$.
     Closures in the same simultaneous conjugacy class coincide,
     and one closure per commuting class forms a linearly independent
     family. These statements give both the equality and its dimension.
@@ -119,7 +84,10 @@
     plaquette $q\in X$ the exterior bond cut
     $C_q=E\setminus E_q^{\mathrm{int}}$, consisting of all labelled bonds
     outside the four internal labelled bonds $E_q^{\mathrm{int}}$ of
-    $S_q^{\mathrm{lab}}$.
+    $S_q^{\mathrm{lab}}$:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ S_q^{\mathrm{lab}} : region, orange, label=none \on (2,2)..(3,3) \\ \sites{5}{4} \\ \wire (2,2), (3,2), (3,3), (2,3), (2,2) : red, heavy \\ E_q^{\mathrm{int}} : text, red \at (2.5,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Uncut plaquette bonds and flatness on labelled tori]%
@@ -131,7 +99,10 @@
     Let $G$ be a group and $w,h\ge1$. Every labelled bond $e=(v,b)\in E$
     satisfies $e\notin C_v$. If $p:E\to G$ with horizontal and vertical
     components $(a,b)$ satisfies $p_e=r_{h(e)}r_{t(e)}^{-1}$ for every
-    $e\notin C_q$, then $b_{x+1,y}a_{x,y+1}=a_{x,y}b_{x,y}$ at $q=(x,y)$.
+    $e\notin C_q$, then $b_{x+1,y}a_{x,y+1}=a_{x,y}b_{x,y}$ at $q=(x,y)$:
+    \begin{tnmath}
+        \[ \diagram{ (x,y+1) & (x+1,y+1) \\ (x,y) & (x+1,y) \\ a_{x,y+1} \wire (1,2), (2,2) \\ b_{x+1,y} : label=right \wire (2,2), (2,1) \\ b_{x,y} : label=left \wire (1,2), (1,1) \\ a_{x,y} : label=below \wire (1,1), (2,1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Each bond $(v,b)$ belongs to $E_v^{\mathrm{int}}$, so $(v,b)\notin C_v$.
@@ -152,9 +123,9 @@
         TNLean.PEPS.ker_torusLabelledPlaquetteHamiltonian_of_isSemiRegular}
     \leanok
     \uses{def:peps_torus_labelled_network_plaquette,def:peps_semiregular,def:peps_g_injective,def:peps_torus_g_closure,def:peps_pair_conjugacy}
-    Let $w,h\ge2$ (including $w=2$ or $h=2$), let $G$ be a finite group with
+    Let $w,h\ge2$, let $G$ be a finite group with
     a semi-regular virtual representation $U$ (in particular, the left
-    regular representation, without assuming unitarity or $G$-isometry), let
+    regular representation), let
     $A$ be a $G$-injective four-leg site tensor, and let $\{P_q\}_{q\in X}$
     be positive semidefinite four-spin labelled plaquette parent operators
     ($\ker P_q=\mathcal G_q^{\mathrm{lab}}$) with total parent Hamiltonian
@@ -209,11 +180,9 @@
               $H=\sum_{q\in X}(P_q\otimes I_{(S_q^{\mathrm{lab}})^c})$ and
               any $g,h\in G$ (\cite[Theorem~5.5 and
                   Definition~5.6]{Schuch2010PEPS}),
-              \begin{align}
-                  H\lvert A;(g,h)\rangle=0\iff gh=hg,
-                  \label{eq:peps_labelled_closure_iff}
-              \end{align}
-              without assuming $G$-isometry.
+              \begin{align*}
+                  H\lvert A;(g,h)\rangle=0\iff gh=hg.
+              \end{align*}
     \end{enumerate}
 \end{corollary}
 \begin{proof}\leanok

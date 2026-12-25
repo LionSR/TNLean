@@ -188,4 +188,21 @@ and for $w,h\ge 3$ the images of the commuting elementary closures span the
 entire common kernel of $H_{\mathrm{QD}}$
 (\leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_renormalizedElementary}).
 
+\section{The Hamiltonian on the original spins}
+Source lines 2858--2882 define the Hamiltonian on the lattice before
+blocking, with one spin per vertex and arrows as in \path{tc-lattice.pdf}. In
+this drawing the arrows run counterclockwise around one half of the A
+plaquettes and clockwise around the other half. Take the blocks around the
+counterclockwise ones, as for the network of elementary tensors above. With the
+factor $|G|^{-1}$ in the B terms, the regrouping and inversion of the spins
+$U_{T\to K}$ takes each A term to a single-site or a hole term of the blocked
+lattice and each B term to a bond term, one by one. So the terms are commuting
+projections, and the ground space on the original spins is the span of the
+closures of the elementary network with commuting
+$g,h$.\footnote{\leanid{TNLean.PEPS.reindex_quantumDoubleSpinHamiltonian},
+    \leanid{TNLean.PEPS.commute_quantumDoubleSpinTerm},
+    \leanid{TNLean.PEPS.ker_quantumDoubleSpinHamiltonian}.}
+This is for periods $2w,2h$ with $w,h\ge3$. The two colors of the plaquettes
+require even periods; the periods two and four are not covered.
+
 \end{document}

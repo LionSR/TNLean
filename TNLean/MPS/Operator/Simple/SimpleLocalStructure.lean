@@ -162,8 +162,8 @@ theorem exists_etaStructure_reducedBlockState_three_of_isSAL
         ((K.reducedBlockState N 3 (by omega)).submatrix
           (fun p : Fin d × Fin d × Fin d ↦ ![p.1, p.2.1, p.2.2])
           (fun p : Fin d × Fin d × Fin d ↦ ![p.1, p.2.1, p.2.2]))) := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hN
-  let N := 4 + n
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hN
+  let N := n + 4
   let hM : (mpo K N).PosSemidef := (Classical.choose hSAL) N (by omega)
   let hNm1 : 1 + 1 + (N - 3) ≤ N := by omega
   let ρflat :=
@@ -192,61 +192,33 @@ theorem exists_etaStructure_reducedBlockState_three_of_isSAL
   have hηLarge : Nonempty (EtaStructure (ρflat.submatrix E E)) :=
     Matrix.hayashi_ssa_equality_characterization_forward (ρflat.submatrix E E)
       ⟨hρflatPos.submatrix E, hρsiteTrace⟩ hEqSite
-  let eC : Fin (d ^ (N - 3)) ≃ Fin d × (Fin (N - 4) → Fin d) :=
-    finFunctionFinEquiv.symm |>.trans
-      (Equiv.arrowCongr (finCongr (show N - 3 = 1 + (N - 4) by omega)) (Equiv.refl _)) |>.trans
-      (MPOTensor.blockSplitEquiv d 1 (N - 4)) |>.trans
-      (finFunctionFinEquiv.prodCongr (Equiv.refl _)) |>.trans
-      (eSite.symm.prodCongr (Equiv.refl _))
+  let eC : Fin (d ^ (N - 3)) ≃ Fin d × (Fin n → Fin d) :=
+    finFunctionFinEquiv.symm.trans (Fin.consEquiv fun _ : Fin (n + 1) ↦ Fin d).symm
   have hηSmall := Entropy.exists_quantumMarkovDecomposition_rightMarginalAlong
     eC (ρflat.submatrix E E) hηLarge
   have hstate : Entropy.rightMarginalAlong eC (ρflat.submatrix E E) =
       (K.reducedBlockState N 3 (by omega)).submatrix
         (fun p : Fin d × Fin d × Fin d ↦ ![p.1, p.2.1, p.2.2])
         (fun p : Fin d × Fin d × Fin d ↦ ![p.1, p.2.1, p.2.2]) := by
-    ext p q
-    simp only [Entropy.rightMarginalAlong, Matrix.submatrix_apply]
-    simp only [ρflat, Matrix.submatrix_apply]
-    have hconfig (r : Fin d × Fin d × Fin d) (x : Fin (N - 4) → Fin d) :
-        (tripartiteSplitEquiv d 1 1 (N - 3)).symm
-              (E (r.1, r.2.1, eC.symm (r.2.2, x))) ∘
-            Fin.cast (show 3 + (N - 4) = 1 + 1 + (N - 3) by omega) =
+    have hconfig (r : Fin d × Fin d × Fin d) (x : Fin n → Fin d) :
+        (tripartiteSplitEquiv d 1 1 (N - 3)).symm (E (r.1, r.2.1, eC.symm (r.2.2, x))) ∘
+            Fin.cast (show 3 + n = 1 + 1 + (N - 3) by omega) =
           Fin.append ![r.1, r.2.1, r.2.2] x := by
-      dsimp only [tripartiteSplitEquiv, E, eC, eSite, N]
-      simp only [Equiv.symm_trans, Equiv.prodCongr_symm, Equiv.refl_symm,
-        Equiv.prodCongr_apply, Equiv.coe_trans, Equiv.funUnique_symm_apply,
-        Equiv.trans_apply, Equiv.prodAssoc_symm_apply, Function.comp_apply,
-        Equiv.symm_apply_apply, Equiv.symm_symm, Equiv.coe_refl, Prod.map_apply,
-        id_eq, Nat.succ_eq_add_one]
-      rw [MPOTensor.blockSplitEquiv_symm_apply, MPOTensor.blockSplitEquiv_symm_apply,
+      simp only [tripartiteSplitEquiv, E, eC, eSite, Equiv.symm_trans_apply, Equiv.trans_apply,
+        Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map_apply, Equiv.symm_symm,
+        Equiv.symm_apply_apply, Equiv.prodAssoc_symm_apply, Equiv.refl_symm, Equiv.refl_apply,
         MPOTensor.blockSplitEquiv_symm_apply]
       funext i
-      refine Fin.addCases (fun j : Fin 3 ↦ ?_) (fun j : Fin (N - 4) ↦ ?_) i
-      · fin_cases j <;>
-          simp [Fin.append, Fin.addCases, Equiv.arrowCongr, Function.comp_def]
-      · simp only [Nat.reduceAdd, Fin.append, Equiv.arrowCongr, Equiv.coe_refl,
-          finCongr_symm, Function.comp_def, finCongr_apply,
-          Equiv.refl_symm, Equiv.symm_mk, Equiv.coe_fn_mk, Fin.addCases,
-          Fin.val_cast, Order.lt_one_iff, uniqueElim_const, Fin.cast_cast,
-          eq_rec_constant, Function.comp_apply, Fin.val_natAdd, Order.lt_two_iff,
-          Fin.val_castLT, Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, false_and,
-          ↓reduceDIte, Fin.cast_eq_self, Fin.val_subNat, add_lt_iff_neg_left,
-          not_lt_zero, Fin.cast_natAdd, Fin.subNat_addNat]
-        split
-        · omega
-        · split
-          · omega
-          · apply congrArg x
-            apply Fin.ext
-            simp only [Fin.val_subNat, Fin.val_cast, Fin.val_natAdd]
-            omega
-    simp_rw [reducedBlockState_cast K
-      (show 3 + (N - 4) = 1 + 1 + (N - 3) by omega) hNm1]
-    simp_rw [hconfig]
-    simpa only [Nat.add_zero] using
-      (collapse_last K (N := N) (a := 3) (b := 0) (c := N - 4)
-        (show 3 + 0 + (N - 4) ≤ N by omega)
-        ![p.1, p.2.1, p.2.2] ![q.1, q.2.1, q.2.2])
+      refine Fin.addCases (fun j ↦ ?_) (fun j ↦ ?_) i
+      · fin_cases j <;> rfl
+      · rw [Fin.append_right, Function.comp_apply,
+          show Fin.cast _ (Fin.natAdd 3 j) = Fin.natAdd (1 + 1) j.succ from
+            Fin.ext (by simp; omega), Fin.append_right]
+        rfl
+    ext p q
+    simp only [Entropy.rightMarginalAlong, ρflat, Matrix.submatrix_apply]
+    simp_rw [reducedBlockState_cast K (show 3 + n = 1 + 1 + (N - 3) by omega) hNm1, hconfig]
+    exact collapse_last K (N := N) (a := 3) (b := 0) (c := n) (by omega) _ _
   rwa [hstate] at hηSmall
 
 /-- **Four-site specialization of Lemma Lsigma3.** If `K` saturates the area

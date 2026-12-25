@@ -1,4 +1,4 @@
-\section{The actual native compressed regional minimum}
+\section{The native compressed regional minimum}
 
 \begin{lemma}[Energy of a placed operator and the compressed minimum]
     \label{lem:placed_energy_compressed_minimum}
@@ -35,7 +35,7 @@
     Let $H=\sum_i h_i$ be a chain of $L$ sites of positive local
     dimension, with $0\le h_i\le I$ supported on sites $i,i+1$.
     Fix an interval $J$ and let $G$ be the full ground space of $H$.
-    There is an actual Hermitian matrix $K_J$ on the native Hilbert
+    There is a Hermitian matrix $K_J$ on the native Hilbert
     space of $J$ whose extension by the identity equals the sum of
     the bonds internal to $J$. Set $e_J=\lambda_{\min}(K_J)$.
     These data are chosen before every candidate subspace below.
@@ -47,12 +47,12 @@
     \[
         0\le\delta\le\frac{1}{100(L+1)}.
     \]
-    Then $S$ has positive dimension. Its actual orthogonal compression
+    Then $S$ has positive dimension. Its orthogonal compression
     $P_SK_J|_S$ has least eigenvalue $\lambda_S$ satisfying
     \[
         e_J\le\lambda_S\le e_J+3.
     \]
-    Thus the actual estimate $p_S=\lambda_S-3$ satisfies
+    Thus the estimate $p_S=\lambda_S-3$ satisfies
     $e_J-3\le p_S\le e_J$. Empty intervals and chain endpoints are
     included; no gap or unique ground vector is assumed.
 \end{lemma}
@@ -64,23 +64,17 @@
     of $K_J$ back to the full space, identifies the two regional minima.
 
     Pull $S\otimes\mathcal H_{J^c}$ back to the physical space. The
-    preceding lemma gives an actual nonzero candidate vector of
+    preceding lemma gives a nonzero candidate vector of
     centered regional energy at most three times its squared norm.
     Transport it by $T_J$ and expand along an orthonormal basis of
     the complementary factor. One nonzero slice lies in $S$ and
-    has Rayleigh quotient at most $e_J+3$. This bounds the actual
+    has Rayleigh quotient at most $e_J+3$. This bounds the
     compressed minimum from above. Positivity of $K_J-e_JI$ gives
     the lower bound. Subtracting three gives the stated estimate.
 \end{proof}
 
-The loss bound in this lemma is explicit. A constant-accuracy viable
-space does not alone satisfy it: in particular, a recorded loss of
-$3/200$ is insufficient. The energy-estimation step of
+A viable space of constant accuracy, for example with loss $3/200$, does not satisfy this
+loss bound. The energy-estimation step of
 \cite[Figure~\texttt{fig:algo1}, lines 1631--1632, and lines
-    1793--1807]{Arad2016RigorousRG} uses a separate untrimmed powered image of the child product as
-its energy candidate, and compresses the generated soft regional
-Hamiltonian on that space. Its smaller operator norm and the accuracy
-of that same construction require a separate argument. The present
-lemma proves a conditional estimate for the original regional
-Hamiltonian; it does not complete the recursive energy invariant,
-the generation procedure, or its running-time estimate.
+    1793--1807]{Arad2016RigorousRG} therefore compresses a soft regional Hamiltonian of
+smaller norm to an untrimmed powered image of the child product.

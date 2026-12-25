@@ -11,6 +11,10 @@ length do. The mixed operators need the second form, by
 Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
 \cite{gap:glm23_mixed_operator_one_site_injectivity}.
 
+\begin{tntensors}
+    \tndeclare{T_a,T_b,T_{\bar c},T_{e_0}}{mpo, orange, bond[orange]}
+    \tndeclare{G_c,H_c}{matrix, red, bond[orange]}
+\end{tntensors}
 \begin{definition}[Boundary star involution and dual convolution pre-bialgebra]
     \label{def:mpo_prebialgebra_dual}
     \leanok
@@ -135,7 +139,10 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
               $c\mapsto\bar c$ and matrices $G_c,H_c$ satisfy
               $H_c G_c=I_{\chi_{\bar c}}$ and the entrywise-conjugate physical
               adjoint gauge relation
-              $\overline{T_c^{ki}}=G_c T_{\bar c}^{ik} H_c$ for all $c,i,k$,
+              \begin{tnmath}
+                  \[ \overline{T_c^{ki}} = \tn{ G_c & T_{\bar c} : up=i, down=k & H_c } \]
+              \end{tnmath}
+              for all $c,i,k$,
               then $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$
               defines such a boundary star involution.
         \item For $H=B^*$, the map $\phi:H\to M_d(\C)$ given by
@@ -161,13 +168,12 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
     Because the letters $\{T^{ik}\}$ span $B$ linearly, both
     $\sigma^2=\id_B$ and (\ref{eq:mpo_active_star_coprod}) follow by verifying
     them on letters, where $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$ and
-    $\sigma(T^{ik})=T^{ki}$. Under the entrywise-conjugate gauge relation
-    $\overline{T_c^{ki}}=G_c T_{\bar c}^{ik} H_c$ with $H_c G_c=I_{\chi_{\bar c}}$,
-    entrywise conjugation preserves matrix products and gives
+    $\sigma(T^{ik})=T^{ki}$. Under the gauge relation, entrywise conjugation
+    preserves matrix products and gives
     $\overline{H_c}\,\overline{G_c}=I_{\chi_{\bar c}}$, so the conjugate-linear
     map $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$ is
     multiplicative and sends $T^{ik}$ to
-    $\overline{G_c T_{\bar c}^{ik} H_c}=T^{ki}$. Unitality and multiplicativity of $\phi$
+    $\overline{G_c T_{\bar c}^{ik} H_c}=T_c^{ki}$. Unitality and multiplicativity of $\phi$
     follow from $\varepsilon_B(T^{ik})=\delta_{ik}$ and
     $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$; faithfulness follows from
     spanning of $\{T^{ik}\}$; and $\phi(f^*)=\phi(f)^\dagger$ follows from
@@ -199,11 +205,14 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
               representation whose operator tensor is
               (\ref{eq:mpo_active_reconstructed_tensor}).
         \item In particular, if there is a unit block $e_0\in\mathcal{I}$ whose
-              letters satisfy the row-orthonormality identity
-              \begin{align}
-                  \tr\Bigl(\sum_{j=0}^{d-1}T_{e_0}^{ij}(T_{e_0}^{kj})^\dagger\Bigr) & =\delta_{ik}
-                  \label{eq:mpo_active_unit_row_ortho}
-              \end{align}
+              letters are row-orthonormal,
+              \begin{tnmath}
+                  \begin{equation}
+                      \tr\Bigl(\sum_{j=0}^{d-1}T_{e_0}^{ij}(T_{e_0}^{kj})^\dagger\Bigr)
+                      = \tn{ ( & T_{e_0} : up=i & ) \\ & \bar T_{e_0} : down=k & } = \delta_{ik}
+                      \label{eq:mpo_active_unit_row_ortho}
+                  \end{equation}
+              \end{tnmath}
               for all $i,k$, then $\Omega(X)=\tr(X_{e_0})$ and the
               complex-linear map $S(X)=\sigma(X)^\dagger$ satisfy
               (\ref{eq:mpo_active_boundary_integral}), yielding a weak-Hopf
@@ -255,15 +264,16 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
         \item Blocking each tensor to length $L$ retains the same fusion maps
               $(V_{ab},W_{ab})$ and defines a complete zipper fusion family on
               the blocked alphabet $(\Fin{d})^L$ with boundary algebra $B$ whose
-              multiplicative, coassociative coproduct $\Delta_B$ satisfies both
-              the length-$L$ identity
+              coproduct $\Delta_B$, multiplicative and coassociative, satisfies
               $\Delta_B(T^{(u,v)})=\sum_{w\in(\Fin{d})^L}T^{(u,w)}\otimes T^{(w,v)}$
-              and the unblocked length-$1$ identity
-              \begin{align}
-                  \Delta_B(T^{ik}) & =\sum_{j=0}^{d-1}T^{ij}\otimes T^{jk}
-                  \label{eq:mpo_mb_single_letter_comul}
-              \end{align}
-              for all $i,k\in\Fin{d}$.
+              for the blocked letters and also, for all $i,k\in\Fin{d}$,
+              \begin{tnmath}
+                  \begin{equation}
+                      \Delta_B(T^{ik}) = \sum_{j=0}^{d-1}T^{ij}\otimes T^{jk}, \qquad
+                      \Delta_B(T^{ik})_{ab} = \tn{ T_a : up=i \\ T_b : down=k }.
+                      \label{eq:mpo_mb_single_letter_comul}
+                  \end{equation}
+              \end{tnmath}
         \item Any linear functional $\varepsilon_B:B\to\C$ satisfying the
               word-level counit identities
               \begin{align}
@@ -276,23 +286,21 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
               makes $(B,\Delta_B,\varepsilon_B)$ a complex pre-bialgebra.
         \item Any conjugate-linear multiplicative map $\sigma:B\to B$ obeying
               $\sigma(T^{(u,v)})=T^{(v,u)}$ for all $u,v\in(\Fin{d})^L$ is a
-              boundary star involution on $B$. In particular, if a label map
-              $c\mapsto\bar c$ and matrices $G_c,H_c$ satisfy
-              $H_c G_c=I_{\chi_{\bar c}}$ and the length-$1$ entrywise-conjugate
-              gauge relation $\overline{T_c^{ki}}=G_c T_{\bar c}^{ik} H_c$ for
-              all $c,i,k$, then
+              boundary star involution on $B$. In particular, for a label map
+              $c\mapsto\bar c$ and matrices $G_c,H_c$ with
+              $H_c G_c=I_{\chi_{\bar c}}$ and
+              $\overline{T_c^{ki}}=G_c T_{\bar c}^{ik} H_c$ for all $c,i,k$, the map
               $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$
-              defines a boundary star involution satisfying both
-              $\sigma(T^{ik})=T^{ki}$ at length $1$ and
-              $\sigma(T^{(u,v)})=T^{(v,u)}$ at length $L$.
+              is a boundary star involution with $\sigma(T^{ik})=T^{ki}$ at
+              length $1$ and $\sigma(T^{(u,v)})=T^{(v,u)}$ at length $L$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:glm_boundary_zipper_blocking,thm:glm_boundary_complete_family,def:mpo_prebialgebra_dual}
-    By Theorem~\ref{thm:glm_boundary_zipper_blocking}, the length-$1$
-    biorthogonal fusion maps $(V_{ab},W_{ab})$ also yield an exact biorthogonal
-    decomposition of the length-$L$ blocked products $T_a^{[L]} T_b^{[L]}$.
+    By Theorem~\ref{thm:glm_boundary_zipper_blocking}, the length-$1$ fusion
+    maps $(V_{ab},W_{ab})$ also decompose the length-$L$ blocked products
+    $T_a^{[L]} T_b^{[L]}$ exactly and biorthogonally.
     Simultaneous length-$L$ spanning gives injectivity of each blocked tensor
     $T_c^{[L]}$ and a simultaneous left inverse on $B$, so
     Theorem~\ref{thm:glm_boundary_complete_family} assembles $\{T_c^{[L]}\}$
@@ -375,8 +383,8 @@ Lemma~\ref{lem:mpo_mixed_one_site_obstruction}
     \uses{lem:mpo_word_counit_prebialgebra,lem:mpo_prebialgebra_dual_props}
     Unitality, multiplicativity, and the $*$-homomorphism identity for $\phi_1$
     follow directly from $\varepsilon_B(T^{ik})=\delta_{ik}$,
-    (\ref{eq:mpo_mb_single_letter_comul}), and $\sigma(T^{ik})=T^{ki}$; note
-    that Definition~\ref{def:glm_wha_representation} requires faithfulness only
+    (\ref{eq:mpo_mb_single_letter_comul}), and $\sigma(T^{ik})=T^{ki}$.
+    Definition~\ref{def:glm_wha_representation} requires faithfulness only
     of $\psi_e$, not of $\phi_1$. Faithfulness of $\psi_e$ follows from the
     double-duality isomorphism $H^*\simeq B$ and injectivity of block-diagonal
     embedding, and double duality identifies the coordinate functional

@@ -13,8 +13,8 @@
         \frac{16}{3}\log(80/\rho)\right\rceil,
         \qquad t=3m.
     \end{align*}
-    This order is chosen before every physical chain and interval.
-    The actual soft replacement has $0\leq E_0-E_s\leq\rho$.
+    This order is chosen before every chain and interval.
+    The soft replacement has $0\leq E_0-E_s\leq\rho$.
     Its window below $E_s+\eta+w$ is $\delta$-close to the original
     window below $E_0+\eta$, and the original window below
     $E_0+\eta+w$ is $\delta$-close to its window below $E_s+\eta$.
@@ -22,7 +22,7 @@
 \begin{proof}\leanok
     \uses{thm:interval_physical_scaled_soft_residuals}
     The chosen order ensures $\alpha\leq3/4$, the reverse cutoff,
-    and both residuals at most $\rho$. The existing finite-window
+    and both residuals at most $\rho$. The finite-window
     perturbation theorem applies in both directions because
     $2(\eta+2)\rho\leq\delta w^2$ and $\rho\leq w/2$.
 \end{proof}
@@ -31,11 +31,11 @@ At this scale Theorem~\ref{thm:soft_hamiltonian_mpo_accuracy} applies to the
 same soft Hamiltonian and gives, for every $\xi>0$, operator tensors of the
 dimension stated there within norm $\xi$; the cluster order depends only on
 $N,m,\xi$.
-These are corrected one-interval results, using scale three times order,
-the proved exponential-moment residual and the interaction-label cluster
-estimate. The false printed uniform energy and physical-support cluster
-claims remain unmarked and their counterexamples remain in
-\cite{gap:alvv16_soft_truncation_energy_estimate,gap:alvv16_cluster_approximation}.
+
+These one-interval results use a scale of three times the order, the
+exponential-moment residual and the cluster estimate in interaction labels. The
+printed uniform energy and physical-support cluster claims are
+false~\cite{gap:alvv16_soft_truncation_energy_estimate,gap:alvv16_cluster_approximation}.
 
 
 \section{The spectral gap after soft truncation}
@@ -98,8 +98,12 @@ claims remain unmarked and their counterexamples remain in
     \uses{lem:truncation_eigenvalue_count}
     Subtract $\varepsilon'_J$ and the ground energies of the sums on the two sides of $J$.
     Then $H$ becomes $X+R+B$ with $X=A_J-\varepsilon'_J\ge0$, a positive operator $R$ that
-    commutes with $X$, and the sum $0\le B\le2$ of the terms across the ends of $J$, and
-    its ground energy lies in $[0,12]$. By Lemma~\ref{lem:truncation_eigenvalue_count}
+    commutes with $X$, and the sum $0\le B\le2$ of the terms across the ends of $J$,
+    \begin{tnmath}
+        \[ \tn[gap=.85]{ : point, gray \at (x,1) \for x=1..14 \\ R : region, orange, label=below \on (1,1)..(4,1) \\ X : region, blue, label=below \on (5,1)..(10,1) \\
+                R : region, orange, label=below \on (11,1)..(14,1) \\ B : cut \on (4.5,.4)..(4.5,1.6) \\ B : cut \on (10.5,.4)..(10.5,1.6) }, \]
+    \end{tnmath}
+    and its ground energy lies in $[0,12]$. By Lemma~\ref{lem:truncation_eigenvalue_count}
     with $\beta=2$ and $w=\gamma+12$, the number of eigenvalues of $\widetilde H$ up to
     $c\le\mu+\gamma$ is at most the number of eigenvalues of $H$ up to $c+\gamma/4$. It is
     at least the number of eigenvalues of $H$ up to $c$, because $\widetilde H\le H$. The

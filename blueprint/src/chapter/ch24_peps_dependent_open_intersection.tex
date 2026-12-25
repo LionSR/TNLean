@@ -1,73 +1,28 @@
 \subsection{Partial averaging and unrestricted exterior bonds}
 \label{sec:peps_dependent_open_support}
 
-Let $\mathcal V$ and $\mathcal E$ be finite sets of vertices and labelled
-oriented bonds, with tail and head maps $t,h:\mathcal E\to\mathcal V$.
-Each bond has its own finite virtual alphabet $X_e$, and each vertex its
-own physical alphabet $Y_v$. Parallel bonds and self-bonds are allowed;
-the two incidences of a self-bond remain distinct. Write
-$v(e,-)=t(e)$, $v(e,+)=h(e)$,
-$I_v=\{(e,\epsilon):v(e,\epsilon)=v\}$, and
-$\mathcal X_v=\prod_{(e,\epsilon)\in I_v}X_e$.
-An endpoint configuration $\beta$ specifies all $\beta_{e,\epsilon}$.
-The bijection $R$ groups these endpoints by vertex,
-$(R\beta)_v=\beta|_{I_v}$, while $S$ groups them into head--tail pairs,
-$(S\beta)_e=(\beta_{e,+},\beta_{e,-})$.
+\begin{tntensors}
+    \tntype{sitemap}{up!, down}
+    \tndeclare{A_1,A_2}{block, gray}
+    \tntype{sitepair}{up, down!}
+    \tndeclare{A_3}{sitemap, gray, wide=2}
+    \tndeclare{L_3}{sitepair, blue, wide=2}
+    \tndeclare{M}{block, yellow}
+\end{tntensors}
 
-The tensor $A_v(\eta,s)$ defines
-$T_vx(s)=\sum_{\eta\in\mathcal X_v}A_v(\eta,s)x(\eta)$.
-Its network contraction with matrices $B_e$ is
-\begin{align}
-    \mathcal N_A(B)(\sigma)
-    =\sum_\beta\prod_e B_e(\beta_{e,+},\beta_{e,-})
-    \prod_v A_v((R\beta)_v,\sigma_v).
-    \label{eq:peps_open_network_notation}
-\end{align}
-For a cut $C\subseteq\mathcal E$, put
-$\mathcal X_{\partial C}=\prod_{e\in C,\epsilon\in\{-,+\}}X_e$,
-$r_C\beta=\beta|_{C\times\{-,+\}}$, and
-$w_C(\beta)=\prod_{e\notin C}\delta_{\beta_{e,+},\beta_{e,-}}$.
-The cut map and its full range are
-\begin{align}
-    \mathcal C_{A,C}(M)(\sigma)
-                     & =\sum_\beta M(r_C\beta)w_C(\beta)
-    \prod_v A_v((R\beta)_v,\sigma_v),
-    \label{eq:peps_open_cut_notation}                      \\
-    \mathcal S_{A,C} & =\operatorname{im}\mathcal C_{A,C}.
-    \nonumber
-\end{align}
-The boundary $M:\mathcal X_{\partial C}\to\C$ is arbitrary.
-Expanding it in coordinate vectors shows that $\mathcal S_{A,C}$ is
-spanned by networks with matrix units on $C$ and identities elsewhere.
-
-When the physical alphabets are $\mathcal X_v$, put $J=SR^{-1}$ and
-$(\mathcal R\psi)(\gamma)=\psi(J^{-1}\gamma)$. Define
-$b_B(\sigma)=\prod_eB_e((J\sigma)_e^+,(J\sigma)_e^-)$ and the bond slice
-$S_{e,\tau}\psi(s)=(\mathcal R\psi)(\tau[e\leftarrow s])$.
-Let $G$ be a finite group and let
-$U_e:G\to\operatorname{GL}(\C^{X_e})$ be a representation on each bond,
-matched at its two ends. Write
-$F_e((a,b),g)=U_e(g)_{a,b}$, so
-$\operatorname{im}F_e=\spn_{\C}\{U_e(g):g\in G\}$ in matrix coordinates.
-The incident representation $\rho_v$ acts by
-\begin{align}
-    W_v(g)_{s,\eta}
-    =\prod_{(e,+)\in I_v}U_e(g)_{s_{e,+},\eta_{e,+}}
-    \prod_{(e,-)\in I_v}U_e(g^{-1})_{\eta_{e,-},s_{e,-}}.
-    \label{eq:peps_open_incident_notation}
-\end{align}
-For any representations on these local spaces, use
-$P_v=|G|^{-1}\sum_g\rho_v(g)$, $A_v^0(\eta,s)=(P_v)_{s,\eta}$,
-and $\mathcal P=\bigotimes_vP_v$.
-
-Products of finite-coordinate maps act in coefficient coordinates by
-$(\bigotimes_vF_v)x(\sigma)=\sum_\eta\prod_vF_v(\sigma_v,\eta_v)x(\eta)$
-and compose coordinatewise. In finite dimensions, $\psi\in\operatorname{im}(\bigotimes_vF_v)$
-iff every one-coordinate slice at $v$ lies in $\operatorname{im}F_v$: choosing
-$L_v$ with $F_vL_v|_{\operatorname{im}F_v}=\Id$, each single-coordinate map
-$F_vL_v$ fixes $\psi$, so $(\bigotimes_vF_v)(\bigotimes_vL_v)\psi=\psi$.
-By the same coordinatewise argument, $(\bigotimes_vM_v)\psi=\psi$ whenever
-$M_v$ fixes every slice of $\psi$ at $v$.
+Retain the incidence sets $I_v$, the spaces $\mathcal X_v$ and the bijections $R$ and $S$ of
+Definition~\ref{def:peps_dependent_incidence}, the contraction $\mathcal N_A(B)$ of
+Definition~\ref{def:peps_dependent_network}, the cut map $\mathcal C_{A,C}$ with $r_C$, $w_C$ and range
+$\mathcal S_{A,C}$ of Definition~\ref{def:peps_dependent_cut}, the regrouping $\mathcal R$ and the bond products $b_B$ of
+Definition~\ref{def:peps_dependent_bond_product}, and the slices $S_{e,\tau}$ and maps $F_e$ of
+Definition~\ref{def:peps_dependent_bond_slice}, so that $\operatorname{im}F_e=\spn_{\C}\{U_e(g):g\in G\}$ for a
+representation $U_e$ of a finite group $G$ on each bond. The incident representation $\rho_v$, its matrices $W_v$ and the
+local maps $T_v$ are those of Definition~\ref{def:peps_dependent_incident_action}, and $P_v$, $A_v^0$ those of
+Definition~\ref{def:peps_dependent_averaging_site}; put $\mathcal P=\bigotimes_vP_v$. By
+Lemma~\ref{thm:peps_dependent_cut_basis}, $\mathcal S_{A,C}$ is spanned by networks with matrix units on $C$ and
+identities elsewhere. Lemma~\ref{thm:peps_dependent_product_range} determines the range of a product
+$\bigotimes_vF_v$ by the slices at each $v$, and by Lemma~\ref{thm:peps_dependent_product_calculus}
+$(\bigotimes_vM_v)\psi=\psi$ whenever $M_v$ fixes every slice of $\psi$ at $v$.
 
 These support and reconstruction statements provide the open-boundary
 steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
@@ -149,8 +104,8 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
 \begin{proof}\leanok
     \uses{def:peps_partial_averaging_site}
     Substitute (\ref{eq:peps_partial_average}) into
-    (\ref{eq:peps_open_network_notation}), expand over
-    $q\in G^{\mathcal V}$, and contract (\ref{eq:peps_open_incident_notation})
+    Definition~\ref{def:peps_dependent_network}, expand over
+    $q\in G^{\mathcal V}$, and contract the matrices $W_v$
     along each $e\in\mathcal E$ to obtain $B_e^f(q)$; applying $\mathcal R$ and
     the definition of $b_B$ gives (\ref{eq:peps_partial_network_sum}).
 \end{proof}
@@ -191,7 +146,7 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
     When $B_e=I$, $B_e^f(q)=U_e(f_{h(e)}(q_{h(e)})f_{t(e)}(q_{t(e)})^{-1})\in\operatorname{im}F_e$,
     so each term of $S_{e,\tau}\mathcal N_{A^f}(B)$ in
     (\ref{eq:peps_partial_network_sum}) lies in $\operatorname{im}F_e$.
-    Expanding $M$ in (\ref{eq:peps_open_cut_notation}) in coordinate vectors
+    Expanding the boundary $M$ of Definition~\ref{def:peps_dependent_cut} in coordinate vectors
     expresses $\psi\in\mathcal S_{A^f,C}$ as a linear combination of networks
     $\mathcal N_{A^f}(B)$ with $B_e=I$ for $e\notin C$.
 \end{proof}
@@ -266,7 +221,7 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     For $M_B(\eta)=\prod_{e\in C}B_e(\eta_{e,+},\eta_{e,-})$,
-    (\ref{eq:peps_open_network_notation}) and (\ref{eq:peps_open_cut_notation})
+    Definition~\ref{def:peps_dependent_network} and Definition~\ref{def:peps_dependent_cut}
     give $\mathcal C_{A,C}(M_B)=\mathcal N_A(B)$.
 \end{proof}
 
@@ -292,7 +247,7 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
     $(\bigotimes_v F_v)(\mathcal S_{A,C})=\mathcal S_{FA,C}$.
 \end{lemma}
 \begin{proof}\leanok
-    By (\ref{eq:peps_open_cut_notation}),
+    By Definition~\ref{def:peps_dependent_cut},
     $(\bigotimes_vF_v)\mathcal C_{A,C}(M)=\mathcal C_{FA,C}(M)$ for all $M$;
     taking images gives the claim.
 \end{proof}
@@ -307,7 +262,7 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     Since $b_B=\mathcal N_I(B)$ and $P_vI=A_v^0$, applying
-    $\mathcal P=\bigotimes_vP_v$ to (\ref{eq:peps_open_network_notation}) gives
+    $\mathcal P=\bigotimes_vP_v$ to the contraction of Definition~\ref{def:peps_dependent_network} gives
     $\mathcal P b_B=\mathcal N_{A^0}(B)$.
 \end{proof}
 
@@ -363,11 +318,10 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
     $\psi=\sum_a c(a)b_{Q^{C_0}(a)}$. Since $I\ne\varnothing$ and
     $(P_v^f)^2=P_v^f$, $\mathcal P^f\psi=\psi$, and
     Lemma~\ref{thm:peps_open_product_in_cut} gives
-    \begin{align}
+    \begin{align*}
         \psi=\sum_a c(a)\mathcal P^f b_{Q^{C_0}(a)}
         \in\mathcal S_{A^f,C_0}.
-        \label{eq:peps_partial_projected_sum}
-    \end{align}
+    \end{align*}
     Conversely, $C_0\subseteq C_i$ implies
     $\mathcal S_{A^f,C_0}\subseteq\mathcal S_{A^f,C_i}$ by
     Lemma~\ref{thm:peps_cut_space_mono}.
@@ -381,10 +335,9 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
     Suppose every $Y_v$ is finite and $T_v$ is $G$-injective for $\rho_v^f$.
     Under the hypotheses of Lemma~\ref{thm:peps_partial_open_cut_intersection}
     on $(C_i)_{i\in I}$ and $C_0$,
-    \begin{align}
+    \begin{align*}
         \bigcap_{i\in I}\mathcal S_{A,C_i}=\mathcal S_{A,C_0}.
-        \label{eq:peps_open_cut_intersection}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_g_injective_left_inverse,thm:peps_partial_open_cut_intersection,thm:peps_cut_space_physical_image}
@@ -396,21 +349,19 @@ steps of \cite[Theorem~5.4]{Schuch2010PEPS}.
     $\mathcal T(\mathcal S_{A^f,C})=\mathcal S_{A,C}$, and
     $\mathcal T\mathcal L|_{\mathcal S_{A,C}}=\Id$. Applying
     (\ref{eq:peps_partial_open_intersection}) gives
-    \begin{align}
+    \begin{align*}
         \bigcap_i\mathcal S_{A,C_i}
         =\mathcal T\left(\bigcap_i\mathcal S_{A^f,C_i}\right)
         =\mathcal T(\mathcal S_{A^f,C_0})
         =\mathcal S_{A,C_0}.
-        \label{eq:peps_open_inverse_transport}
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \subsection{Lifted regional contractions and physical support}
 \label{sec:peps_lifted_cut_support}
 
-The constructions in this subsection and the reconstruction below require
-no group action. Retain finite incidence and virtual alphabets, but allow
-arbitrary physical alphabets unless finiteness is explicitly assumed.
+Here and in the reconstruction below no group acts, and the physical alphabets are arbitrary unless they are assumed
+finite.
 A region $\Omega\subseteq\mathcal V$ retains all physical coordinates
 outside $\Omega$ as part of one joint boundary.
 
@@ -440,7 +391,14 @@ outside $\Omega$ as part of one joint boundary.
         \prod_{v\in\Omega}A_v((R\beta)_v,\sigma_v)
         \label{eq:peps_lifted_cut}
     \end{align}
-    with range $\widehat{\mathcal S}_{A,\Omega,C}=\operatorname{im}\widehat\Gamma_{A,\Omega,C}$.
+    with range $\widehat{\mathcal S}_{A,\Omega,C}=\operatorname{im}\widehat\Gamma_{A,\Omega,C}$. On three vertices in
+    a ring, with $\Omega=\{1,2\}$ and $C$ the two bonds at the vertex $3$,
+    \begin{tnmath}
+    \[ \mathcal C_{A,C}(M) = \tn{ A_1 : up, down & - & A_2 : up, down & A_3 \\ M : wide=5 }\,,
+    \qquad
+    \widehat\Gamma_{A,\Omega,C}(M) = \tn{ A_1 : up, down & - & A_2 : up, down & \bullet : down, up=none & \bullet : down, up=none & | : up \\ M : wide=6 }\,, \]
+    \end{tnmath}
+    where the points are the sums over the two endpoint labels at the vertex $3$, which no tensor reads.
 \end{definition}
 
 \begin{lemma}[Regional slices lie in local tensor ranges]%
@@ -459,16 +417,15 @@ outside $\Omega$ as part of one joint boundary.
     Since $(\sigma[v\leftarrow s])_{\Omega^c}=\sigma_{\Omega^c}$ by
     Definition~\ref{def:peps_outside_physical_config}, separating the factor at
     $v\in\Omega$ in (\ref{eq:peps_lifted_cut}) gives
-    \begin{align}
+    \begin{align*}
         \psi(\sigma[v\leftarrow s])
          & =\sum_\beta a_\beta A_v((R\beta)_v,s)\in\operatorname{im}T_v,
-        \label{eq:peps_lifted_local_slice}                               \\
+                               \\
         a_\beta
          & =M(r_C\beta,\sigma_{\Omega^c})w_C(\beta)
         \prod_{w\in\Omega\setminus\{v\}}
         A_w((R\beta)_w,\sigma_w).
-        \nonumber
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Covering regions force product physical support]%
@@ -522,7 +479,7 @@ outside $\Omega$ as part of one joint boundary.
     and using $o_v(r_C\beta)=(R\beta)_v$ in (\ref{eq:peps_lifted_cut}) gives
     $\widehat\Gamma_{A,\Omega,C}(\widetilde M)=\mathcal C_{A,C}(M)$.
     Setting $x(\eta)=M(r_CR^{-1}\eta)w_C(R^{-1}\eta)$ gives
-    $(\bigotimes_vT_v)x=\mathcal C_{A,C}(M)$ by (\ref{eq:peps_open_cut_notation}).
+    $(\bigotimes_vT_v)x=\mathcal C_{A,C}(M)$ by Definition~\ref{def:peps_dependent_cut}.
 \end{proof}
 
 \subsection{Reconstructing full cuts from lifted vectors}
@@ -592,18 +549,22 @@ outside $\Omega$ as part of one joint boundary.
 \begin{proof}\leanok
     \uses{def:peps_reconstructed_cut_boundary,def:peps_lifted_cut,def:peps_replace_outside_physical}
     Expand $\mathcal C_{A,C}(K_{L,M})(\sigma)$ via
-    (\ref{eq:peps_open_cut_notation}) and (\ref{eq:peps_reconstructed_boundary})
+    Definition~\ref{def:peps_dependent_cut} and (\ref{eq:peps_reconstructed_boundary})
     over $(\beta,\xi,\tau)$ and swap $((R\beta)_v)_{v\notin\Omega}\leftrightarrow\xi$.
     Since $C$ exposes $\Omega^c$, every $e\notin C$ has both endpoints in
     $\Omega$, so $w_C(\beta)$ is invariant and
     $(r_C\beta)[\Omega^c\leftarrow\xi]$ becomes $r_C\beta$. Summing the new
     outside virtual indices yields
-    \begin{align}
+    \begin{align*}
         (T_vL_v)_{\sigma_v,\tau_v}
         =\sum_{\eta\in\mathcal X_v}A_v(\eta,\sigma_v)L_v(\eta,\tau_v),
-        \label{eq:peps_outside_local_composition}
-    \end{align}
-    and interchanging the remaining sums gives (\ref{eq:peps_reconstructed_contraction}).
+    \end{align*}
+    and interchanging the remaining sums gives (\ref{eq:peps_reconstructed_contraction}). On the ring of
+    Definition~\ref{def:peps_lifted_cut},
+    \begin{tnmath}
+    \[ \mathcal C_{A,C}(K_{L,M}) = \tn{ A_1 : up, down & - & A_2 : up, down & & & A_3 & \\
+        | & & | & \bullet : down, up=none & \bullet : down, up=none & L_3 & \\ M : wide=7 }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Full cut reconstruction inside product physical support]%
@@ -654,12 +615,11 @@ outside $\Omega$ as part of one joint boundary.
     In particular, $\widehat{\mathcal S}_{A,\Omega,C}=\mathcal S_{A,C}$ if
     $T_v$ is surjective for all $v\notin\Omega$, and for two pairs
     $(\Omega,C),(\Xi,E)$ with $v\in\Omega\cup\Xi$ or $T_v$ surjective for all $v$,
-    \begin{align}
+    \begin{align*}
         \widehat{\mathcal S}_{A,\Omega,C}
         \cap\widehat{\mathcal S}_{A,\Xi,E}
         =\mathcal S_{A,C}\cap\mathcal S_{A,E}.
-        \label{eq:peps_two_lifted_intersection}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_lifted_cover_support,thm:peps_lifted_cut_reconstruction,thm:peps_full_cut_in_lifted_support}

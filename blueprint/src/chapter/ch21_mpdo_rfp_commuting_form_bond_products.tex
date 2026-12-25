@@ -1,4 +1,11 @@
 \section{Single-bond commuting form from the local structure}
+\begin{tntensors}
+    \tndeclare{B,\widetilde B,\widehat B}{gate, wide=2, yellow}
+    \tndeclare{\eta,R_q,S_q}{gate, wide=2, yellow}
+    \tndeclare{U,U^*}{gate, violet}
+    \tndeclare{E}{gate, violet, taper-down}                       % from the smaller space into the larger one
+    \tndeclare{E^\dagger}{gate, violet, taper-up}
+\end{tntensors}
 
 \begin{definition}[Commuting two-site bond]
     \label{def:mpdo_translation_invariant_bond_data}
@@ -9,7 +16,11 @@
     \leanok
     A commuting bond is a positive semidefinite two-site operator $B\ge0$ whose
     translated copies commute pairwise on the periodic $N$-site chain at
-    every chain length $N\ge2$: $[B_{i,i+1},B_{j,j+1}]=0$. At each such length
+    every chain length $N\ge2$: $[B_{i,i+1},B_{j,j+1}]=0$. For neighbors this is
+    \begin{tnmath}
+        \[ \tn{ B & & | \\ | & B & } = \tn{ | & B & \\ B & & | } \]
+    \end{tnmath}
+    At each such length
     it determines the commuting product $\prod_{i=0}^{N-1}B_{i,i+1}$.
 \end{definition}
 
@@ -21,15 +32,12 @@
     The commuting form of an MPO tensor $M$, as constructed in
     \cite[Appendix~C.2, Proposition~C.8]{Cirac2016MPDO_arXiv}, consists of
     one commuting bond $B$ as in
-    Definition~\ref{def:mpdo_translation_invariant_bond_data} together with,
-    for every chain length $N\ge2$, a constant $c>0$ such that
-    \begin{align}
-        \rho^{(N)}(M)
-         & =c\prod_{i=0}^{N-1}B_{i,i+1}.
-        \notag
-    \end{align}
-    The bond acts on the full two-site space and is the same for every chain
-    length; see \cite{gap:cpsv16_commuting_form_to_sal}.
+Definition~\ref{def:mpdo_translation_invariant_bond_data}, the same for every
+chain length, together with, for every $N\ge2$, a constant $c>0$ such that
+\[
+\rho^{(N)}(M)=c\prod_{i=0}^{N-1}B_{i,i+1};
+\]
+see \cite{gap:cpsv16_commuting_form_to_sal}.
 \end{definition}
 
 \begin{definition}[Common three-site coordinates for overlapping bonds]
@@ -61,55 +69,29 @@
     Let $B$ be a commuting two-site bond, written as an
     operator $\widehat B$ on an ordered pair of physical spaces.
     Under the same three-site identification for both translates,
-    \begin{align}
-        B_{0,1}
-         & =\widehat B\otimes\Id,
-        \notag                    \\
-        B_{1,2}
-         & =\Id\otimes\widehat B.
-        \notag
-    \end{align}
-    Thus these two operators are respectively the left and right overlapping
-    lifts of $\widehat B$. In addition, $\widehat B$ is Hermitian and the two
-    lifts commute. These are exactly the local hypotheses needed for the
-    Bravyi--Vyalyi decomposition invoked at
+    \begin{tnmath}
+        \[ B_{0,1} = \widehat B\otimes\Id = \tn{ \widehat B & & | }, \qquad\quad
+            B_{1,2} = \Id\otimes\widehat B = \tn{ | & \widehat B & }. \]
+    \end{tnmath}
+    In addition, $\widehat B$ is Hermitian and the two
+lifts commute. These are the hypotheses of the
+Bravyi--Vyalyi decomposition invoked at
     \cite[Appendix~C.2, lines~1599--1605]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $\Phi$ be the matrix reindexing induced by the common three-site
-    identification, and write $B_{0,1}=\Phi(B_0)$ and
-    $B_{1,2}=\Phi(B_1)$ for the two reindexed translates. For three-site
-    configurations $x$ and $y$, the two outside-window conditions are
-    \begin{align}
-        (\forall r\notin\{0,1\},\ x_r=y_r)
-         & \Longleftrightarrow x_2=y_2,
-        \notag                          \\
-        (\forall r\notin\{1,2\},\ x_r=y_r)
-         & \Longleftrightarrow x_0=y_0.
-        \notag
-    \end{align}
-    Hence evaluation at a pair of left-associated triples gives
-    \begin{align}
-        (B_{0,1})_{(i,j,k),(i',j',k')}
-         & =\widehat B_{(i,j),(i',j')}\delta_{k,k'}
-        =(\widehat B\otimes\Id)_{(i,j,k),(i',j',k')},
-        \notag                                      \\
-        (B_{1,2})_{(i,j,k),(i',j',k')}
-         & =\delta_{i,i'}\widehat B_{(j,k),(j',k')}
-        =(\Id\otimes\widehat B)_{(i,j,k),(i',j',k')}.
-        \notag
-    \end{align}
-    Positivity of $B$ gives $\widehat B^*=\widehat B$. Finally, matrix
-    reindexing is multiplicative, so $\Phi(XY)=\Phi(X)\Phi(Y)$, and
-    \begin{align}
-        B_0B_1=B_1B_0
-         & \Longrightarrow
-        \Phi(B_0)\Phi(B_1)=\Phi(B_1)\Phi(B_0).
-        \notag
-    \end{align}
-    Substituting the two entrywise identities proves that the left and right
-    overlapping lifts commute.
+    In the common coordinates, a translate acts as the identity on the site
+outside its window:
+\begin{align}
+(B_{0,1})_{(i,j,k),(i',j',k')}
+& =\widehat B_{(i,j),(i',j')}\delta_{k,k'},
+&
+(B_{1,2})_{(i,j,k),(i',j',k')}
+& =\delta_{i,i'}\widehat B_{(j,k),(j',k')}.
+\notag
+\end{align}
+Positivity of $B$ gives $\widehat B^*=\widehat B$. Reindexing is
+multiplicative, so the lifts commute because the translates do.
 \end{proof}
 
 \begin{lemma}[A commuting bond admits unitary block actions]
@@ -124,16 +106,16 @@
     $H\cong\bigoplus_{q=0}^{K-1}H_{q,l}\otimes H_{q,r}$,
     and Hermitian operators $R_q$ on $H\otimes H_{q,l}$ and $S_q$ on
     $H_{q,r}\otimes H$ such that
-    \begin{align}
-        (\Id_H\otimes U^*)\widehat B(\Id_H\otimes U)
-         & =\bigoplus_{q=0}^{K-1}
-        (R_q\otimes\Id_{H_{q,r}}),
-        \notag                    \\
-        (U^*\otimes\Id_H)\widehat B(U\otimes\Id_H)
-         & =\bigoplus_{q=0}^{K-1}
-        (\Id_{H_{q,l}}\otimes S_q).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            (\Id_H\otimes U^*)\widehat B(\Id_H\otimes U)
+             & = \tn{ | & U^* \\ \widehat B & \\ | & U }
+            = \bigoplus_{q=0}^{K-1}\;\tn[gap=1.4]{ R_q : up_1=H, up_2=H_{q,l} & & | : up=H_{q,r} }, \\
+            (U^*\otimes\Id_H)\widehat B(U\otimes\Id_H)
+             & = \tn{ U^* & | \\ \widehat B & \\ U & | }
+            = \bigoplus_{q=0}^{K-1}\;\tn[gap=1.4]{ | : up=H_{q,l} & S_q : up_1=H_{q,r}, up_2=H & }.
+        \end{align*}
+    \end{tnmath}
     The basis bijection for each sector enumerates the numerical indices in
     right--left order,
     \begin{align}
@@ -150,10 +132,8 @@
         \notag                        \\
         (q,(s,(r,k)))
          & \longmapsto(e(q,(r,s)),k).
-        \notag
-    \end{align}
-    Hence the tensor factors in the displayed block actions occur in
-    left--right order.
+\notag
+\end{align}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -178,14 +158,11 @@
     two-site coordinates, the $(q,h)$-sector is
     $H_{q,l}\otimes(H_{q,r}\otimes H_{h,l})\otimes H_{h,r}$,
     and in these regrouped coordinates
-    \begin{align}
-        (U^*\otimes U^*)B(U\otimes U)
-         & =\bigoplus_{q,h}
-        \Id_{H_{q,l}}\otimes\eta_{q,h}\otimes\Id_{H_{h,r}}.
-        \notag
-    \end{align}
-    The unitary and the neighboring operators depend only on the fixed bond,
-    and hence are independent of a chain length or bond position.
+    \begin{tnmath}
+        \[ (U^*\otimes U^*)B(U\otimes U) = \tn{ U^* & U^* \\ B & \\ U & U }
+            = \bigoplus_{q,h}\;\tn{ | & \eta_{q,h} & & | }. \]
+\end{tnmath}
+The unitary and the neighboring operators depend only on the bond.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -202,8 +179,7 @@
                 (q,r',\ell_q^0;h,r_h^0,\ell')}.
         \notag
     \end{align}
-    Thus $\eta_{q,h}$ is a principal compression of the positive operator
-    $B'$, and is therefore positive semidefinite.
+    It is a principal compression of the positive operator $B'$.
 \end{proof}
 
 \begin{lemma}[Cyclic product of a locally decomposed bond]
@@ -215,12 +191,10 @@
     $H\cong\bigoplus_q H_{q,r}\otimes H_{q,l}$,
     after regrouping the two-site coordinates according to this decomposition,
     a two-site operator has the form
-    \begin{align}
-        B
-         & =\bigoplus_{q,h}
-        \Id_{H_{q,l}}\otimes\eta_{q,h}\otimes\Id_{H_{h,r}}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ B
+= \bigoplus_{q,h}\;\tn{ | & \eta_{q,h} & & | }. \]
+    \end{tnmath}
     For every $N\ge2$, regroup the cyclic chain as
     \begin{align}
         H^{\otimes N}
@@ -231,15 +205,11 @@
         \notag
     \end{align}
     Then, in these coordinates and with $k_N=k_0$,
-    \begin{align}
-        \prod_{n=0}^{N-1}B_{n,n+1}
-         & =
-        \bigoplus_k\bigotimes_{n=0}^{N-1}\eta_{k_n,k_{n+1}}.
-        \notag
-    \end{align}
-    At $N=2$, the two translated windows have the opposite orders $(0,1)$
-    and $(1,0)$ and give the two oriented factors
-    $\eta_{k_0,k_1}$ and $\eta_{k_1,k_0}$.
+    \begin{tnmath}
+        \[ \prod_{n=0}^{N-1}B_{n,n+1}
+= \bigoplus_k\;\tn{ \eta_{k_0,k_1} & & \eta_{k_1,k_2} & & \cdots & \eta_{k_{N-1},k_0} & }. \]
+    \end{tnmath}
+    At $N=2$ the two factors are $\eta_{k_0,k_1}$ and $\eta_{k_1,k_0}$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -247,8 +217,7 @@
     $(r_n,l_n)$ to the edge factors $(r_n,l_{n+1})$. The translate beginning
     at $n$ acts by $\eta_{k_n,k_{n+1}}$ on the $n$th edge factor and by the
     identity on every other edge factor. Different sector configurations do
-    not mix. Multiplying the translated operators therefore gives the stated
-    direct sum of tensor products.
+not mix.
 \end{proof}
 
 \begin{lemma}[Periodic commuting products under an isometric inclusion]
@@ -257,7 +226,10 @@
         MPOTensor.singleKrausMap_bondProduct_of_isometry}
     \leanok
     Let $E:H\to H'$ be an isometry and $B$ a Hermitian two-site
-    matrix. Put $\widetilde B=(E\otimes E)B(E\otimes E)^\dagger$.
+    matrix. Put
+    \begin{tnmath}
+        \[ \widetilde B = \tn{ E & E \\ B & \\ E^\dagger & E^\dagger }. \]
+    \end{tnmath}
     Suppose its periodic translates commute on a ring of length $N\ge2$.
     As in the physical-support passage of
     \cite[Appendix~C.2]{Cirac2016MPDO_arXiv}, their complete product is
@@ -271,14 +243,13 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Each lifted bond is supported on the included physical space at
-    both ends. Commutation permits that factor to be placed first in
-    the full product, so the product has the support constraint at
-    every site. Because isometric conjugation preserves nonempty products,
-    conjugating one original translate gives its lifted translate
-    multiplied by the full included-space projection, which
-    commutes with each lifted Hermitian translate and acts as the
-    identity on their complete product.
+    Each lifted bond is supported on the included space at
+both ends, and by commutation it can be placed first in
+the product, so the product is supported there at
+every site. Conjugation by $E^{\otimes N}$ preserves nonempty products and
+sends $B_{n,n+1}$ to $\widetilde B_{n,n+1}$ times the full included-space
+projection, which commutes with each lifted Hermitian translate and acts as
+the identity on their complete product.
 \end{proof}
 
 % **Local fix (proportionality scalar):** The converse at source lines
@@ -298,57 +269,40 @@
     translates of one positive commuting bond. There are one unitary $U$,
     positive sector dimensions, and positive semidefinite operators
     $\eta_{q,h}$, all independent of $N$, such that for every $N\ge2$ there
-    is a constant $c_N>0$ satisfying, with $k_N=k_0$,
-    \begin{align}
-        E_N^*(U^*)^{\otimes N}\sigma^{(N)}(\mathcal K)
-        U^{\otimes N}E_N
-         & =
-        c_N\bigoplus_{k_0,\ldots,k_{N-1}}
-        \bigotimes_{n=0}^{N-1}\eta_{k_n,k_{n+1}}.
-        \notag
-    \end{align}
-    Here $E_N$ is the cyclic regrouping from the edge factors
+    is a constant $c_N>0$ satisfying
+\begin{tnmath}
+\[ E_N^*(U^*)^{\otimes N}\sigma^{(N)}(\mathcal K)
+U^{\otimes N}E_N
+= c_N\bigoplus_{k_0,\ldots,k_{N-1}}\;\tn{ \eta_{k_0,k_1} & & \eta_{k_1,k_2} & & \cdots & \eta_{k_{N-1},k_0} & }. \]
+\end{tnmath}
+Here $E_N$ is the cyclic regrouping from the edge factors
     $H_{k_n,r}\otimes H_{k_{n+1},l}$ to the site factors
     $H_{k_n,r}\otimes H_{k_n,l}$. The factor $c_N$ is retained from the
     proportionality relation in
-    \cite[Appendix~C.2, lines~1571--1576]{Cirac2016MPDO_arXiv}, whereas the
-    subsequent passage at
-    \cite[Appendix~C.2, lines~1603--1605]{Cirac2016MPDO_arXiv} suppresses this
-    factor when invoking equation \emph{sigmaNK2}.
+    \cite[Appendix~C.2, lines~1571--1576]{Cirac2016MPDO_arXiv};
+\cite[Appendix~C.2, lines~1603--1605]{Cirac2016MPDO_arXiv} suppresses it
+when invoking equation \emph{sigmaNK2}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpdo_commuting_bond_positive_eta_decomposition,thm:mpdo_eta_pair_bond_cyclic_product_transport,lem:mpdo_tensor_power_laws}
-    Choosing the unitary $U$ and the neighboring operators $\eta_{q,h}$ from
-    the commuting-bond positive $\eta$-decomposition, the identities of
-    Lemma~\ref{lem:mpdo_tensor_power_laws} show that conjugation by
-    $(U^*)^{\otimes N}$ carries the product of the bond translates to the
-    product of the conjugated two-site bonds, which then expands into the
-    displayed direct sum. Applying both transformations to
-    $\sigma^{(N)}(\mathcal K)=c_N\prod_n B_{n,n+1}$ preserves the
-    positive scalar $c_N$.
+    Take $U$ and $\eta_{q,h}$ from the positive $\eta$-decomposition of the
+commuting bond. By Lemma~\ref{lem:mpdo_tensor_power_laws}, conjugating
+$\sigma^{(N)}(\mathcal K)=c_N\prod_n B_{n,n+1}$ by
+$(U^*)^{\otimes N}$ conjugates each two-site bond, and the product expands
+into the displayed direct sum.
 \end{proof}
 
 \begin{remark}[An arbitrary proportional presentation need not have unit scalar]
-    The proportional commuting-bond form alone does not permit one common
-    local normalization. Indeed, take physical dimension $d=1$ and bond
-    dimension $D=2$, with sole matrix-product letter $M^{00}=I_2$, and take
-    the two-site bond to be the scalar $B=1$. Then
-    \begin{align}
-        \sigma^{(N)}
-         & =\tr(I_2^N)=2
-        =c_N\prod_{n=0}^{N-1}B_{n,n+1},
-         & c_N           & =2.
-        \notag
-    \end{align}
-    Any positive neighboring decomposition of the one-dimensional physical
-    space has one sector and one scalar $a\ge0$. A coefficient-free identity
-    at lengths two and four would give $a^2=2$ and $a^4=2$, a contradiction.
-    This example is not a normal injective block. More generally, an arbitrary
-    proportional commuting-bond presentation need not be made coefficient-free
-    by a single local rescaling. In the SAL-to-commuting-form direction, the proof
-    chooses the neighboring operators from the source tensor and obtains scalar one
-    directly; see Theorem~\ref{cor:mpdo_eta_local_structure_of_is_sal}.
+    Take physical dimension $d=1$ and bond
+dimension $D=2$, with $M^{00}=I_2$ and $B=1$. Then
+$\sigma^{(N)}=\tr(I_2^N)=2$, so $c_N=2$ for every $N$.
+Any positive neighboring decomposition of the one-dimensional physical
+space has one sector and one scalar $a\ge0$, and an identity without
+coefficient at lengths two and four would give $a^2=2$ and $a^4=2$.
+This tensor is not a normal injective block. For a tensor that saturates the
+area law the neighboring operators chosen in
+Theorem~\ref{cor:mpdo_eta_local_structure_of_is_sal} give the scalar one.
 \end{remark}
 
 \begin{definition}[Cyclic edge-weight tensor]
@@ -359,9 +313,8 @@
     \leanok
     A scalar weight $w(i,j;i',j')$ on two consecutive ket--bra pairs
     determines a translation-invariant matrix-product tensor with virtual
-    dimension $d^2$. Its incoming virtual pair is constrained to equal the
-    current physical ket--bra pair, while its outgoing pair records the
-    following physical pair.
+dimension $d^2$: the incoming virtual pair equals the current physical
+ket--bra pair, and the outgoing pair is the following one.
 \end{definition}
 
 \begin{lemma}[Closed cyclic edge-weight identity]
@@ -384,9 +337,8 @@
 \begin{proof}
     \leanok
     The row of the matrix unit at site $n$ forces the virtual label there
-    to be $(\sigma_n,\tau_n)$. The column required at site $n$ is then
-    $(\sigma_{n+1},\tau_{n+1})$ by cyclic contraction. Thus the trace sum
-    reduces to the product of the stated weights.
+    to be $(\sigma_n,\tau_n)$, and the cyclic contraction forces the column to be
+$(\sigma_{n+1},\tau_{n+1})$.
 \end{proof}
 
 \begin{lemma}[Bond products from cyclic edge weights]
@@ -400,13 +352,10 @@
     given by the matrix entries of $\bigoplus_{q,h}\eta_{q,h}$ on the right
     coordinate of one site and the left coordinate of the next. For every
     $N\ge1$, after the cyclic regrouping of the chain, the closed operator of the
-    cyclic edge-weight tensor of $w$ is
-    \begin{align}
-        \bigoplus_{k_0,\ldots,k_{N-1}}
-        \bigotimes_{n=0}^{N-1}\eta_{k_n,k_{n+1}},
-        \qquad k_N=k_0.
-        \notag
-    \end{align}
+    cyclic edge-weight tensor of $w$ is, with $k_N=k_0$,
+    \begin{tnmath}
+        \[ \bigoplus_{k_0,\ldots,k_{N-1}}\;\tn{ \eta_{k_0,k_1} & & \eta_{k_1,k_2} & & \cdots & \eta_{k_{N-1},k_0} & }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -420,20 +369,12 @@
 \begin{remark}[The scalar edge formula depends on the one-site coordinates]
     A cyclic scalar edge formula need not hold in the original physical basis.
     For $d=2$, let $X$ be the Pauli flip and set $B=\Id+X\otimes X$. This bond
-    is positive semidefinite and its periodic translates commute. For every
-    $N\ge2$,
-    \begin{align}
-        \bra{0^N}
-        \left(\prod_n B_{n,n+1}\right)
-        \ket{0^N}
-         & =2.
-        \notag
-    \end{align}
-    At $N=2$ the periodic product is $B^2=2B$; for $N\ge3$, the empty edge
-    set and the full cycle are the two terms with zero boundary. An
-    original-coordinate scalar edge weight would make this entry equal to
-    $a^N$. The cases $N=2$ and $N=3$ would give $a^2=2$ and $a^3=2$, a
-    contradiction. Equation \emph{sigmaNK2} in
+    is positive semidefinite and its periodic translates commute, and
+$\bra{0^N}\prod_n B_{n,n+1}\ket{0^N}=2$ for every $N\ge2$:
+at $N=2$ the product is $B^2=2B$; for $N\ge3$, the empty edge
+set and the full cycle are the two terms with zero boundary. An
+original-coordinate scalar edge weight would make this entry $a^N$, so that
+$a^2=2$ and $a^3=2$. Equation \emph{sigmaNK2} in
     \cite[Appendix~C.2, lines~1581--1589]{Cirac2016MPDO_arXiv} is stated only
     after the one-site unitary coordinate change, as used in the theorem.
 \end{remark}

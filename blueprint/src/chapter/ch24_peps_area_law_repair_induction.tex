@@ -1,6 +1,10 @@
 \section{The uniform repair induction}
 \label{sec:area_law_repair_induction}
 
+\begin{tntensors}
+    \tndefine{\child}[1]{ \wire #1-(0,2), #1+(0,2) : gray \\ \wire #1+(-2,2), #1+(2,-2) : gray \\ \wire #1-(2,2)..#1+(2,2) }
+\end{tntensors}
+
 We keep the recursive family $(\mathcal D_j)_{j\ge0}$ of
 Definition~\ref{def:area_law_repair_stage}, with stopping scale $S_*$.
 Distances are maximum-norm distances. The square
@@ -18,13 +22,11 @@ $v+[-r,r]^2$ is the closed ball of radius $r$ about $v$.
     \leanok
     \uses{def:area_law_repair_stage,def:area_law_repair_children,def:area_law_repair_successor_regions}
     A mark occurrence $q\in K_{j+1}$ of $\mathcal D_{j+1}$ (Definition~\ref{def:area_law_repair_stage})
-    consists of a nonterminal parent $p=\pi_j(q)\in K_j$ and an offset; for $n\ge0$, its ancestor at
-    generation $i$ is given by
-    \begin{align}
-        \alpha_{i,0} & =\mathrm{id},
-                     & \alpha_{i,n+1} & =\alpha_{i,n}\circ\pi_{i+n}.
-        \label{eq:area_law_repair_ancestor_map}
-    \end{align}
+    consists of a nonterminal parent $p=\pi_j(q)\in K_j$ and an offset. The ancestor of a mark at
+    generation $i$ is given by $\alpha_{i,0}=\mathrm{id}$ and, for $n\ge1$,
+    \begin{tnmath}
+    \begin{equation} \diagram[gap=4]{ K_i & K_{i+1} & "$\cdots$" & K_{i+n} \\ {\pi_i} \wire (2,1), (1,1) \\ {\pi_{i+1}} \wire (3,1), (2,1) \\ {\pi_{i+n-1}} \wire (4,1), (3,1) \\ {\alpha_{i,n}} : bend=30, below \wire (4,1), (1,1) } \label{eq:area_law_repair_ancestor_map} \end{equation}
+    \end{tnmath}
     Each fresh identifier of $\mathcal D_{j+1}$ has a unique parent in $K_j$ (retained identifiers
     have none); the descendants of $p\in K_i$ are the marks and fresh identifiers with ancestor $p$.
     Set $\mathcal E_j=\bigcup_{i<j}\bigcup_{p\in K_i,\,d(S_p)<S_*}Q(v_p,S_p)$ for the union of earlier
@@ -102,11 +104,10 @@ $v+[-r,r]^2$ is the closed ball of radius $r$ about $v$.
     Children of a nonterminal parent of scale $S$ have scale $d(S)\ge S_*$, lie within $d(S)$ of $v$,
     and are $\ge d(S)\ge a_0d(S)$ apart for distinct offsets; for children of distinct parents of
     scales $S,T$ with $M=\max(S,T)$,
-    \begin{align}
+    \begin{align*}
         a_0M-d(S)-d(T) & \ge\Bigl(1-\frac{2}{1000}\Bigr)a_0M
         \ge a_0\max\bigl(d(S),d(T)\bigr),
-        \notag
-    \end{align}
+    \end{align*}
     giving (2) by induction, and (4) since $d(S)+d(T)<a_0M$. Since $2d(S)\le S$, induction along a
     branch gives $\lVert v_q-v\rVert+S_q\le2d(S)$ for every positive-generation descendant $q$ of
     $(v,S)$, giving (6). Since $d(S)\le S/2$ and scales stay $\ge S_*$, every branch terminates (7).
@@ -217,12 +218,11 @@ $v+[-r,r]^2$ is the closed ball of radius $r$ about $v$.
     \uses{def:area_law_repair_stage,def:area_law_dyadic_origin,def:area_law_repair_terminal_children,lem:area_law_repair_metric_invariants}
     At $o=(\sqrt2,\sqrt3)$, under the hypotheses of Lemma~\ref{lem:area_law_repair_metric_invariants}
     with $S_*\ge1$ and $b=|\partial_\Lambda A|>0$, every $j\in\mathbb N$ satisfies
-    \begin{align}
+    \begin{align*}
         \mathbb Z^2
          & \subseteq\Bigl(\bigcup_{i\in I_j}R_i^{(j)}\Bigr)
         \cup\Bigl(\bigcup_{0\le t<j}E_{\mathrm{term}}(\mathcal D_t)\Bigr).
-        \label{eq:area_law_repair_lattice_cover_before}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -317,8 +317,15 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
     (corner); for $e=0$, every $t$ is inner with $\pi(t)=t$. On $c+(-d/2,d/2)^2$, every child cone
     $c+K_t$ lies in $v+K_{\pi(t)}$, inner cones lie in $v+[-d,d]^2$, outer cones avoid $v+(-d,d)^2$
     (with strict inclusions for open cones), and consecutive child wedges $t,t+1$ have equal or
-    adjacent parent wedges (equal when one is inner and one is outer). Every point $x$ of
-    $c+(-d/2,d/2)^2$ satisfies $\|x-v\|_\infty<3d/2$.
+    adjacent parent wedges (equal when one is inner and one is outer).
+    Every point $x$ of $c+(-d/2,d/2)^2$ satisfies $\|x-v\|_\infty<3d/2$.
+    For $e=(1,0)$ and $e=(1,1)$, with the wedges of $c+[-d/2,d/2]^2$ numbered by $r$, the inner ones shaded, the boundary of
+    $v+[-d,d]^2$ heavy and the two parent rays red,
+    \begin{tnmath}
+        \[ \graph[gap=.95]{ : face, orange \face (2,-2)..(4,4) \\ \child{(4,0)} \\ \child{(4,4)} \\ \wire (2,-2), (6,2) : gray \\ \wire (2,4), (6,4) : gray \\ \wire (4,-2.8), (4,4), (-.8,4) : heavy \\ \wire (0,0), (6.8,0) : red, heavy \\ \wire (0,0), (6.8,6.8) : red, heavy \\ : point \at p \for p={(0,0),(4,0),(4,4)} \\ v : note, left \on (0,0) \\
+            0 : text \at (5.35,-.6) \\ 1 : text \at (5.35,.6) \\ 2 : text \at (4.6,1.35) \\ 3 : text \at (3.4,1.35) \\ 4 : text \at (2.65,.6) \\ 5 : text \at (2.65,-.6) \\ 6 : text \at (3.4,-1.35) \\ 7 : text \at (4.6,-1.35) \\
+            7 : text \at (5.35,3.4) \\ 0 : text \at (5.35,4.6) \\ 1 : text \at (4.6,5.35) \\ 2 : text \at (3.4,5.35) \\ 3 : text \at (2.65,4.6) \\ 4 : text \at (2.65,3.4) \\ 5 : text \at (3.4,2.65) \\ 6 : text \at (4.6,2.65) \\ d : arrow, <->, below \on (0,-2.9)..(4,-2.9) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -522,10 +529,10 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
     Lemma~\ref{thm:area_law_initial_repair_weighted_sum} at exponent $K$, and $M=576KB$.
     With $w_N(p)=\sum_{0\le j<N}|F_j(p)|\le K(k+1)^K$ when $S_p^{(0)}\le2^k$, partitioning
     $K_j=\bigsqcup_{p\in K_0}F_j(p)$ gives
-    \begin{align}
+    \begin{align*}
         \sum_{0\le j<N}|K_j|
-         & =\sum_{p\in K_0}w_N(p)\le576KB(2C_0+1)^2b=M(2C_0+1)^2b.\notag
-    \end{align}
+         & =\sum_{p\in K_0}w_N(p)\le576KB(2C_0+1)^2b=M(2C_0+1)^2b.
+    \end{align*}
 \end{proof}
 
 % Source: 10-geometry.tex, initial marks, lines 325--363, and
@@ -542,11 +549,10 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
     \uses{lem:area_law_repair_metric_invariants,thm:area_law_repair_finite_marks}
     Since $K_0$ is finite (Lemma~\ref{thm:area_law_repair_finite_marks}), choose $M$ with
     $S_0(p)\le M$ for all $p\in K_0$, and choose $N$ with $M<S_*2^N$. Any $q\in K_N$ would satisfy
-    \begin{align}
+    \begin{align*}
         S_*2^N\le S_N(q)2^N
         \le S_0\bigl(\alpha_{0,N}(q)\bigr)\le M
-        \label{eq:area_law_repair_common_empty_contradiction}
-    \end{align}
+    \end{align*}
     by Lemma~\ref{lem:area_law_repair_metric_invariants}, a contradiction.
 \end{proof}
 

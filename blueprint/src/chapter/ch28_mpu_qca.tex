@@ -1,5 +1,30 @@
 \section{Supports and commutants of local observables}
 
+An operator has its row index above and its column index below.
+
+\begin{tntensors}
+    % operators on two factors, on one factor
+    \tndeclare{X,M}{gate, wide=2, gray}
+    \tndeclare{Y}{gate, wide=2, blue}
+    \tndeclare{A,B,C,S,T}{gate, red}
+    \tndeclare{W_{a,b},W_{a,b}^\dagger}{gate, green}
+    \tndeclare{e_{tr},e_{st},e_{ki},e_{jk}}{gate, green}
+    % matrix product operators
+    \tndeclare{U,U^\sharp}{mpo, gray}
+    \tndefine{\word}[1]{#1 : mpo, gray, physical[heavy]}
+    % the gates of a standard form: lines of dimension l orange, lines of dimension r blue
+    \tndefine{\gateu}{u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gateudag}{u^\dagger : gate, wide=2, violet, down_1[orange, heavy], down_2[blue, heavy]}
+    \tndefine{\gatev}{v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\gatevdag}{v^\dagger : gate, wide=2, violet, up_1[blue, heavy], up_2[orange, heavy]}
+    \tndefine{\liner}{| : up[blue, heavy], down[blue, heavy]}
+    \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
+    % a site of a chain with its number
+    \tndefine{\site}[2]{ {#2} : point, label=below, label[scale=.65] \at (#1,1)}
+    % numbers of sites
+    \tndeclare{p,k,2k,s}{gate, gray}
+\end{tntensors}
+
 \begin{lemma}[Disjoint finite-region observables commute]
     \label{thm:qca_disjoint_local_inclusion_commute}
     \lean{SpinSystem.localInclusion_commute_of_disjoint}
@@ -7,32 +32,22 @@
     \uses{def:qca_local_inclusion}
     If $\Lambda\cap\Gamma=\varnothing$, $A\in\mathcal A_\Lambda$, and
     $B\in\mathcal A_\Gamma$, then their images in the algebra of the union
-    satisfy
-    \begin{align}
-        \iota_{\Lambda,\Lambda\cup\Gamma}(A)
-        \iota_{\Gamma,\Lambda\cup\Gamma}(B)
-         & =\iota_{\Gamma,\Lambda\cup\Gamma}(B)
-        \iota_{\Lambda,\Lambda\cup\Gamma}(A).
-    \end{align}
-    In \cite[lines~2292--2300]{Cirac2017MPU}, this identity provides the local commutativity of disjoint regions in the
-    quasi-local algebra.
+    commute \cite[lines~2292--2300]{Cirac2017MPU}:
+    \begin{tnmath}
+        \[ \iota_{\Lambda,\Lambda\cup\Gamma}(A)\,\iota_{\Gamma,\Lambda\cup\Gamma}(B)
+            = \tn{ A : up=\Lambda & | : up=\Gamma \\ | & B } = \tn{ | : up=\Lambda & B : up=\Gamma \\ A & | }
+            = \iota_{\Gamma,\Lambda\cup\Gamma}(B)\,\iota_{\Lambda,\Lambda\cup\Gamma}(A). \]
+    \end{tnmath}
     % Source context: paper_v2.tex 2292--2300.
 \end{lemma}
 
 \begin{proof}\leanok
-    For configurations $x,y$ on $\Lambda\cup\Gamma$, split each intermediate
-    configuration $z$ into $(z|_\Lambda,z|_\Gamma)$.  The matrix entry of the
-    left-hand side is
-    \begin{align}
-        \sum_{z_\Lambda,z_\Gamma}
-        A(x|_\Lambda,z_\Lambda)
-        \delta_{x|_\Gamma,z_\Gamma}
-        B(z_\Gamma,y|_\Gamma)
-        \delta_{z_\Lambda,y|_\Lambda}
-         & =A(x|_\Lambda,y|_\Lambda)
-        B(x|_\Gamma,y|_\Gamma).
-    \end{align}
-    Reversing the two factors gives the same scalar product.
+    For configurations $x,y$ on $\Lambda\cup\Gamma$ the entry of either product is
+    \begin{tnmath}
+        \[ \tn{ A : up=x|_\Lambda & | : up=x|_\Gamma \\ | : down=y|_\Lambda & B : down=y|_\Gamma }
+            = A(x|_\Lambda,y|_\Lambda)\,B(x|_\Gamma,y|_\Gamma)
+            = \tn{ | : up=x|_\Lambda & B : up=x|_\Gamma \\ A : down=y|_\Lambda & | : down=y|_\Gamma }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Finite relative commutant]
@@ -43,68 +58,51 @@
     Let $\Lambda\subseteq\Gamma$ be finite regions and
     $A\in\mathcal A_\Gamma$. Then $A$ acts trivially outside $\Lambda$ if
     and only if it commutes with the full observable algebra on the complement:
-    \begin{align}
-        A\in\iota_{\Lambda,\Gamma}(\mathcal A_\Lambda)
-         & \iff
-        \forall B\in\mathcal A_{\Gamma\setminus\Lambda},\quad
-        A\iota_{\Gamma\setminus\Lambda,\Gamma}(B)
-        =\iota_{\Gamma\setminus\Lambda,\Gamma}(B)A.
-    \end{align}
-    Unlike the results of Schumacher--Werner or the QCA appendix of \cite{Cirac2017MPU}, this lemma is a finite-dimensional tensor-factor
-    identity.
+    \begin{tnmath}
+        \[ A\in\iota_{\Lambda,\Gamma}(\mathcal A_\Lambda) \iff
+            \forall B\in\mathcal A_{\Gamma\setminus\Lambda},\quad
+            \tn{ A : gate, wide=2, gray, up_1=\Lambda, up_2=\Gamma\setminus\Lambda & \\ | & B }
+            = \tn{ | : up=\Lambda & B : up=\Gamma\setminus\Lambda \\ A : gate, wide=2, gray & }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:amplified_center_scalar}
-    Splitting configurations gives
-    $\mathcal A_\Gamma\cong
-        \mathcal A_\Lambda\otimes\mathcal A_{\Gamma\setminus\Lambda}$. Under this
-    identification, the two inclusions are $C\mapsto C\otimes\mathbf 1$ and
-    $B\mapsto\mathbf 1\otimes B$. For an arbitrary matrix written in blocks indexed
-    by configurations on $\Lambda$, commuting with every
-    $\mathbf 1\otimes B$ forces each block to commute with the full matrix algebra on
-    $\Gamma\setminus\Lambda$ and is therefore scalar. Thus the matrix is
-    $C\otimes\mathbf 1$ for some $C\in\mathcal A_\Lambda$. The converse follows
-    from
-    \begin{align}
-        (C\otimes\mathbf 1)(\mathbf 1\otimes B)
-         & =C\otimes B
-        =(\mathbf 1\otimes B)(C\otimes\mathbf 1).
-    \end{align}
+    Under $\mathcal A_\Gamma\cong\mathcal A_\Lambda\otimes\mathcal A_{\Gamma\setminus\Lambda}$ the two inclusions are
+    $C\mapsto C\otimes\mathbf 1$ and $B\mapsto\mathbf 1\otimes B$. Write $A$ in blocks indexed by configurations on
+    $\Lambda$. If $A$ commutes with every $\mathbf 1\otimes B$, each block commutes with the full matrix algebra on
+    $\Gamma\setminus\Lambda$ and is therefore scalar, so $A=C\otimes\mathbf 1$ for some $C\in\mathcal A_\Lambda$. Conversely,
+    \begin{tnmath}
+        \[ \tn{ C & | \\ | & B } = \tn{ C & B } = \tn{ | & B \\ C & | }. \]
+    \end{tnmath}
 \end{proof}
 
 \subsection{Bipartite support algebras}
 
 Let $I$ and $J$ be finite sets.  For
-$X\in M_{I\times J}(\mathbb C)$, the existing left coefficient slice and
+$X\in M_{I\times J}(\mathbb C)$, $i,j\in I$ and $r,s\in J$, the left coefficient slice and
 right operator block are the matrices
-\begin{align}
-    X^{\mathrm L}_{rs}(i,j) & =X((i,r),(j,s)), &
-    X^{\mathrm R}_{ij}(r,s) & =X((i,r),(j,s)).
-\end{align}
+\begin{tnmath}
+    \[ X^{\mathrm L}_{rs} = \tn{ X : up_2=r, down_2=s & }, \qquad X^{\mathrm R}_{ij} = \tn{ X : up_1=i, down_1=j & }, \qquad
+        X((i,r),(j,s)) = \tn{ X : up={i,r}, down={j,s} & }. \]
+\end{tnmath}
 For a star-subalgebra $\mathcal D\subseteq M_K(\mathbb C)$, write
 $\mathcal D'=\{Y\in M_K(\mathbb C)\mid [Y,Z]=0\text{ for every }Z\in\mathcal D\}$
-for its commutant.  The construction below is the full complex matrix-algebra
-specialization of the coefficient construction in
-\cite[Section~4.3]{SchumacherWerner2004QCA} and in \cite[Lemma~7]{Gross2012IndexTheory} of the leastness and commutant
-statements.
-
-The commutant characterization of \cite[Lemma~7]{Gross2012IndexTheory} requires
-star-closure \cite[lines~1161--1171]{SchumacherWerner2004QCA}, as documented
-in \cite{gap:gnvw12_support_algebra_star_closure}. For the MPU spin chain, full
-matrix factors $\mathcal B_1=M_I(\mathbb C)$ and $\mathcal B_2=M_J(\mathbb C)$
-as in \cite[lines~2320--2334]{Cirac2017MPU} and \cite{gap:gnvw12_support_algebra_full_matrix_scope}
-suffice.
+for its commutant. The construction is that of \cite[Section~4.3]{SchumacherWerner2004QCA} for full matrix algebras, and the
+minimality and commutant statements are those of \cite[Lemma~7]{Gross2012IndexTheory}. The latter requires
+star-closure \cite[lines~1161--1171]{SchumacherWerner2004QCA}, see \cite{gap:gnvw12_support_algebra_star_closure}. For the
+MPU spin chain, full matrix factors $\mathcal B_1=M_I(\mathbb C)$ and $\mathcal B_2=M_J(\mathbb C)$ suffice
+\cite[lines~2320--2334]{Cirac2017MPU}, \cite{gap:gnvw12_support_algebra_full_matrix_scope}.
 
 \begin{lemma}[Adjoint of a right coefficient block]
     \label{thm:qca_operator_block_adjoint}
     \lean{Matrix.operatorBlock_conjTranspose}
     \leanok
     For every $X\in M_{I\times J}(\mathbb C)$ and $i,j\in I$,
-    \begin{align}
+    \begin{align*}
         (X^\dagger)^{\mathrm R}_{ij}
          & =\bigl(X^{\mathrm R}_{ji}\bigr)^\dagger.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -118,12 +116,12 @@ suffice.
     \leanok
     Let $\mathcal A\subseteq M_{I\times J}(\mathbb C)$ be a star-subalgebra.
     Its set of left coefficients is
-    \begin{align}
+    \begin{align*}
         \operatorname{Coeff}_{\mathrm L}(\mathcal A)
          & =\bigl\{X^{\mathrm L}_{rs}\ \bigm|\
         X\in\mathcal A,\ r,s\in J\bigr\}
         \subseteq M_I(\mathbb C).
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Right coefficient set]
@@ -132,12 +130,12 @@ suffice.
     \leanok
     Let $\mathcal A\subseteq M_{I\times J}(\mathbb C)$ be a star-subalgebra.
     Its set of right coefficients is
-    \begin{align}
+    \begin{align*}
         \operatorname{Coeff}_{\mathrm R}(\mathcal A)
          & =\bigl\{X^{\mathrm R}_{ij}\ \bigm|\
         X\in\mathcal A,\ i,j\in I\bigr\}
         \subseteq M_J(\mathbb C).
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Left support algebra]
@@ -146,12 +144,12 @@ suffice.
     \leanok
     \uses{def:qca_left_coefficient_set}
     The left support algebra of $\mathcal A$ is the star-subalgebra
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}_{\mathrm L}(\mathcal A)
          & =\operatorname{alg}^*
         \bigl(\operatorname{Coeff}_{\mathrm L}(\mathcal A)\bigr)
         \subseteq M_I(\mathbb C)
-    \end{align}
+    \end{align*}
     generated by all left coefficients.
 \end{definition}
 
@@ -161,12 +159,12 @@ suffice.
     \leanok
     \uses{def:qca_right_coefficient_set}
     The right support algebra of $\mathcal A$ is the star-subalgebra
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}_{\mathrm R}(\mathcal A)
          & =\operatorname{alg}^*
         \bigl(\operatorname{Coeff}_{\mathrm R}(\mathcal A)\bigr)
         \subseteq M_J(\mathbb C)
-    \end{align}
+    \end{align*}
     generated by all right coefficients.
 \end{definition}
 
@@ -176,10 +174,10 @@ suffice.
     \leanok
     \uses{def:qca_left_support_algebra}
     If $X\in\mathcal A$ and $r,s\in J$, then
-    \begin{align}
+    \begin{align*}
         X^{\mathrm L}_{rs}
          & \in\operatorname{Spp}_{\mathrm L}(\mathcal A).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -194,10 +192,10 @@ suffice.
     \leanok
     \uses{def:qca_right_support_algebra}
     If $X\in\mathcal A$ and $i,j\in I$, then
-    \begin{align}
+    \begin{align*}
         X^{\mathrm R}_{ij}
          & \in\operatorname{Spp}_{\mathrm R}(\mathcal A).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -212,12 +210,12 @@ suffice.
     \leanok
     \uses{def:qca_left_support_algebra}
     For every star-subalgebra $\mathcal B\subseteq M_I(\mathbb C)$,
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}_{\mathrm L}(\mathcal A)\subseteq\mathcal B
         \quad\Longleftrightarrow\quad
          & X^{\mathrm L}_{rs}\in\mathcal B
         \quad\text{for every }X\in\mathcal A\text{ and }r,s\in J.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -232,12 +230,12 @@ suffice.
     \leanok
     \uses{def:qca_right_support_algebra}
     For every star-subalgebra $\mathcal C\subseteq M_J(\mathbb C)$,
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}_{\mathrm R}(\mathcal A)\subseteq\mathcal C
         \quad\Longleftrightarrow\quad
          & X^{\mathrm R}_{ij}\in\mathcal C
         \quad\text{for every }X\in\mathcal A\text{ and }i,j\in I.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -252,14 +250,12 @@ suffice.
     \leanok
     For submodules $S\subseteq M_I(\mathbb C)$ and
     $T\subseteq M_J(\mathbb C)$, define
-    \begin{align}
+    \begin{align*}
         S\boxtimes T
          & =\operatorname{span}_{\mathbb C}
         \{A\otimes B\mid A\in S,\ B\in T\}
         \subseteq M_{I\times J}(\mathbb C).
-    \end{align}
-    This is the tensor-product subspace used below, rather than a
-    conjunction of two one-sided containment conditions.
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Coefficient criterion for the Kronecker-product submodule]
@@ -268,7 +264,7 @@ suffice.
     \leanok
     \uses{def:qca_kronecker_submodule}
     For $X\in M_{I\times J}(\mathbb C)$,
-    \begin{align}
+    \begin{align*}
         X\in S\boxtimes T
         \quad\Longleftrightarrow\quad
          & X^{\mathrm L}_{rs}\in S
@@ -276,16 +272,16 @@ suffice.
          & \text{and}\quad
         X^{\mathrm R}_{ij}\in T
         \quad\text{for every }i,j\in I.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_kronecker_submodule}
     For $A\in S$ and $B\in T$, direct evaluation gives
-    \begin{align}
-        (A\otimes B)^{\mathrm L}_{rs} & =B_{rs}A, &
-        (A\otimes B)^{\mathrm R}_{ij} & =A_{ij}B.
-    \end{align}
+    \begin{tnmath}
+        \[ (A\otimes B)^{\mathrm L}_{rs} = \tn{ A & B : up=r, down=s } = B_{rs}A, \qquad
+            (A\otimes B)^{\mathrm R}_{ij} = \tn{ A : up=i, down=j & B } = A_{ij}B. \]
+    \end{tnmath}
     Thus the forward implication extends by linearity.
     Conversely, expand the right blocks in a basis of $T$.  Applying the dual
     coordinate functionals to those blocks produces matrices in $S$ from the
@@ -299,21 +295,15 @@ suffice.
     \leanok
     \uses{def:qca_left_support_algebra,def:qca_right_support_algebra,def:qca_kronecker_submodule}
     Every bipartite star-subalgebra satisfies the two-sided containment
-    \begin{align}
+    \begin{align*}
         \mathcal A
          & \subseteq
         \operatorname{Spp}_{\mathrm L}(\mathcal A)
         \boxtimes
         \operatorname{Spp}_{\mathrm R}(\mathcal A).
-    \end{align}
-    This is the full complex matrix-algebra specialization of the
-    support-algebra containment in Schumacher--Werner Section~4.3 and of
-    Gross--Nesme--Vogts--Werner equation~(22).  The latter follows after
-    applying Lemma~7 to both tensor factors.  The displayed assertion is an
-    inclusion in the tensor-product span itself, not merely the conjunction of
-    the two one-sided inclusions.  In \cite[lines~2320--2334]{Cirac2017MPU}, the MPU appendix applies this construction
-    to
-    $\mathcal R_{2x}$.
+    \end{align*}
+    For full matrix algebras, this is the containment of Schumacher--Werner, Section~4.3, and
+    Gross--Nesme--Vogts--Werner, equation~(22). In \cite[lines~2320--2334]{Cirac2017MPU} it is applied to $\mathcal R_{2x}$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -329,26 +319,20 @@ suffice.
     \lean{Matrix.commute_left_kronecker_embed_iff}
     \leanok
     For $B\in M_I(\mathbb C)$ and $X\in M_{I\times J}(\mathbb C)$,
-    \begin{align}
+    \begin{align*}
         [B\otimes\mathbf 1_J,X]=0
         \quad\Longleftrightarrow\quad
         [B,X^{\mathrm L}_{rs}] & =0
         \quad\text{for every }r,s\in J.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     For $i,j\in I$ and $r,s\in J$, the two product entries are
-    \begin{align}
-        [(B\otimes\mathbf 1_J)X]_{(i,r),(j,s)}
-         & =\sum_{k\in I}B_{ik}X_{(k,r),(j,s)}
-        =(BX^{\mathrm L}_{rs})_{ij},           \\
-        [X(B\otimes\mathbf 1_J)]_{(i,r),(j,s)}
-         & =\sum_{k\in I}X_{(i,r),(k,s)}B_{kj}
-        =(X^{\mathrm L}_{rs}B)_{ij}.
-    \end{align}
-    Equality of the two products is therefore equivalent to
-    $[B,X^{\mathrm L}_{rs}]=0$ for every $r,s\in J$.
+    \begin{tnmath}
+        \[ \tn{ B : up=i & | : up=r \\ X : down={j,s} & } = (BX^{\mathrm L}_{rs})_{ij}, \qquad
+            \tn{ X : up={i,r} & \\ B : down=j & | : down=s } = (X^{\mathrm L}_{rs}B)_{ij}. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Right Kronecker commutation is coefficientwise]
@@ -356,26 +340,20 @@ suffice.
     \lean{Matrix.commute_right_kronecker_embed_iff}
     \leanok
     For $C\in M_J(\mathbb C)$ and $X\in M_{I\times J}(\mathbb C)$,
-    \begin{align}
+    \begin{align*}
         [\mathbf 1_I\otimes C,X]=0
         \quad\Longleftrightarrow\quad
         [C,X^{\mathrm R}_{ij}] & =0
         \quad\text{for every }i,j\in I.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     For $i,j\in I$ and $r,s\in J$, the two product entries are
-    \begin{align}
-        [(\mathbf 1_I\otimes C)X]_{(i,r),(j,s)}
-         & =\sum_{t\in J}C_{rt}X_{(i,t),(j,s)}
-        =(CX^{\mathrm R}_{ij})_{rs},           \\
-        [X(\mathbf 1_I\otimes C)]_{(i,r),(j,s)}
-         & =\sum_{t\in J}X_{(i,r),(j,t)}C_{ts}
-        =(X^{\mathrm R}_{ij}C)_{rs}.
-    \end{align}
-    Equality of the two products is therefore equivalent to
-    $[C,X^{\mathrm R}_{ij}]=0$ for every $i,j\in I$.
+    \begin{tnmath}
+        \[ \tn{ | : up=i & C : up=r \\ X : down={j,s} & } = (CX^{\mathrm R}_{ij})_{rs}, \qquad
+            \tn{ X : up={i,r} & \\ | : down=j & C : down=s } = (X^{\mathrm R}_{ij}C)_{rs}. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Left support-algebra centralizer]
@@ -384,16 +362,16 @@ suffice.
     \leanok
     \uses{def:qca_left_support_algebra}
     For $B\in M_I(\mathbb C)$,
-    \begin{align}
+    \begin{align*}
         B\otimes\mathbf 1_J\in\mathcal A'
         \quad\Longleftrightarrow\quad
         B & \in\operatorname{Spp}_{\mathrm L}(\mathcal A)'.
-    \end{align}
+    \end{align*}
     Equivalently,
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}_{\mathrm L}(\mathcal A)'
          & =\{B\in M_I(\mathbb C)\mid B\otimes\mathbf 1_J\in\mathcal A'\}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -414,16 +392,16 @@ suffice.
     \leanok
     \uses{def:qca_right_support_algebra}
     For $C\in M_J(\mathbb C)$,
-    \begin{align}
+    \begin{align*}
         \mathbf 1_I\otimes C\in\mathcal A'
         \quad\Longleftrightarrow\quad
         C & \in\operatorname{Spp}_{\mathrm R}(\mathcal A)'.
-    \end{align}
+    \end{align*}
     Equivalently,
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}_{\mathrm R}(\mathcal A)'
          & =\{C\in M_J(\mathbb C)\mid \mathbf 1_I\otimes C\in\mathcal A'\}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -443,17 +421,18 @@ suffice.
     \leanok
     \uses{def:qca_left_support_algebra,def:qca_right_support_algebra}
     Let $I$, $J$, and $K$ be finite sets, and let
-    \begin{align}
+    \begin{align*}
         \mathcal A_1 & \subseteq M_{I\times J}(\mathbb C), &
         \mathcal A_2 & \subseteq M_{J\times K}(\mathbb C)
-    \end{align}
+    \end{align*}
     be star-subalgebras.  Suppose that, for every
     $X\in\mathcal A_1$ and $Y\in\mathcal A_2$,
-    \begin{align}
-        (X\otimes\mathbf 1_K)(\mathbf 1_I\otimes Y)
-         & =(\mathbf 1_I\otimes Y)(X\otimes\mathbf 1_K).
-        \label{eq:qca_overlapping_support_lifts}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ X : up={I,J} & & | : up=K \\ | & Y & } = \tn{ | : up=I & Y : up={J,K} & \\ X & & | }.
+            \label{eq:qca_overlapping_support_lifts}
+        \end{equation}
+    \end{tnmath}
     Then the two support algebras on the common factor commute:
     \begin{align}
         RL & =LR
@@ -462,19 +441,12 @@ suffice.
         L\in\operatorname{Spp}_{\mathrm L}(\mathcal A_2).
         \label{eq:qca_overlapping_support_conclusion}
     \end{align}
-    This is the full complex matrix-algebra specialization of
-    Schumacher--Werner Lemma \texttt{sppcomm}
-    \cite[lines~1174--1194]{SchumacherWerner2004QCA} and of \cite[Section~7.1, lines~1221--1246]{Gross2012IndexTheory} (GNVW Lemma
-    \texttt{sppcomm})
-    for commuting support algebras.
-
-    The input star-subalgebra must be closed under involution, and the basis
-    element belongs to the third factor; see the notes
-    \cite{gap:gnvw12_support_algebra_star_closure} and
-    \cite{gap:gnvw12_support_algebra_outer_factor_basis}. The statement treats
-    full complex matrix algebras, which as documented in \cite[lines~2300--2306, 2313--2334]{Cirac2017MPU} and \cite{gap:gnvw12_support_algebra_full_matrix_scope} suffices for the MPU
-    application to homogeneous spin
-    chains.
+    For full matrix algebras, this is \cite[Lemma \texttt{sppcomm}, lines~1174--1194]{SchumacherWerner2004QCA} and
+    \cite[Section~7.1, lines~1221--1246]{Gross2012IndexTheory}, which suffices for the MPU
+    application to homogeneous spin chains \cite[lines~2300--2306, 2313--2334]{Cirac2017MPU},
+    \cite{gap:gnvw12_support_algebra_full_matrix_scope}. The subalgebras must be closed under involution, and the basis
+    element belongs to the third factor; see \cite{gap:gnvw12_support_algebra_star_closure} and
+    \cite{gap:gnvw12_support_algebra_outer_factor_basis}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -483,11 +455,10 @@ suffice.
     $k,k'\in K$, applying
     Theorem~\cite[``Middle-factor coefficients of commuting overlapping operators'']{QICLean2026Blueprint} to
     (\ref{eq:qca_overlapping_support_lifts}) gives
-    \begin{align}
-        X^{\mathrm R}_{ii'}Y^{\mathrm L}_{kk'}
-         & =Y^{\mathrm L}_{kk'}X^{\mathrm R}_{ii'}.
-        \label{eq:qca_overlapping_support_coefficients}
-    \end{align}
+    \begin{tnmath}
+        \[ X^{\mathrm R}_{ii'}Y^{\mathrm L}_{kk'} = \tn{ X : up_1=i, down_1=i' & & \\ & Y : up_2=k, down_2=k' & }
+            = \tn{ & Y : up_2=k, down_2=k' & \\ X : up_1=i, down_1=i' & & } = Y^{\mathrm L}_{kk'}X^{\mathrm R}_{ii'}. \]
+    \end{tnmath}
     Applying the same identity to $Y^\dagger\in\mathcal A_2$, with $k$ and
     $k'$ exchanged, also gives commutation with
     $(Y^{\mathrm L}_{kk'})^\dagger$.  Hence every generator of
@@ -522,13 +493,13 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
         StarSubalgebra.commutingMulMap_tmul}
     \leanok
     Multiplication defines a unital star-algebra homomorphism
-    \begin{align}
+    \begin{align*}
         \mu_{\mathcal A,\mathcal B}
         \colon \mathcal A\otimes_{\mathbb C}\mathcal B
-         & \longrightarrow \mathcal C, \notag \\
+         & \longrightarrow \mathcal C, \\
         \mu_{\mathcal A,\mathcal B}(a\otimes b)
          & =ab.
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Algebraic product of commuting factors]
@@ -555,10 +526,10 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
         factors'']{QICLean2026Blueprint}.
     The involution reverses products.  Since $a^*\in\mathcal A$ and
     $b^*\in\mathcal B$ commute,
-    \begin{align}
+    \begin{align*}
         \mu_{\mathcal A,\mathcal B}\bigl((a\otimes b)^*\bigr)
          & =a^*b^*=b^*a^*=(ab)^*.
-    \end{align}
+    \end{align*}
     The image contains both factors because $a=a\mathbf 1$ and
     $b=\mathbf 1b$.  Conversely, every pure tensor maps to an element of
     the join, and linearity gives the reverse inclusion.  The description
@@ -589,14 +560,11 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{thm:qca_commuting_factor_product}
     If $I$ or $J$ is empty, the ambient matrix space is zero, so both
     subspaces in the claimed equality are zero.  Assume that both sets are
-    nonempty.  The two canonical factors commute, and their products satisfy
-    \begin{align}
-        (S\otimes\mathbf 1_J)(\mathbf 1_I\otimes T)
-         & =S\otimes T.
-    \end{align}
-    Equation~(\ref{eq:qca_commuting_factor_product_span}) therefore becomes
-    exactly
-    (\ref{eq:qca_commuting_factor_kronecker_coordinates}).
+    nonempty.  The two factors commute, and
+    \begin{tnmath}
+        \[ \tn{ S & | \\ | & T } = \tn{ S & T }, \]
+    \end{tnmath}
+    so (\ref{eq:qca_commuting_factor_product_span}) becomes (\ref{eq:qca_commuting_factor_kronecker_coordinates}).
 \end{proof}
 
 \section{Periodic matrix product unitaries on a finite chain}
@@ -627,11 +595,16 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     Fix a positive block length $L$ and an integer anchor $a$. The number
     of sites from $a$ to the next globally aligned block boundary is
     $q(a,L)=(-a)\bmod L$. If an interval of length $N$ has the decomposition
-    $N=p+mL+s$, its configuration may be specified by a prefix word of
+    $N=p+mL+s$,
+    \begin{tnmath}
+        \[ I_{a,N} = \graph[gap=.4]{ : point \at (x,1) \for x=1..11 \\ p : brace, below \on (1,1)..(2,1) \\ L : brace, below \on (3,1)..(5,1)
+            \\ L : brace, below \on (6,1)..(8,1) \\ s : brace, below \on (9,1)..(11,1) \\ a : note, above \on (1,1)
+            \\ m : brace, above \on (3,1)..(8,1) } \]
+    \end{tnmath}
+    the ordered concatenation of a prefix word of
     length $p$, a word of $m$ blocked letters, and a suffix word of length
-    $s$. Their ordered concatenation defines a configuration on
-    $I_{a,N}$, including when $m=0$. This concatenation is a bijection
-    from triples of such words to configurations on the interval.
+    $s$ is a bijection from triples of such words to configurations on
+    $I_{a,N}$, including when $m=0$.
 \end{definition}
 
 \begin{lemma}[Decomposition of an arbitrary anchored interval]
@@ -649,9 +622,9 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:mpu_anchored_residual_configurations,def:mpu_finite_chain_realization}
     For every $a\in\mathbb Z$, $N\in\mathbb N$, and $L>0$, there are
     $p,m,s\in\mathbb N$ such that
-    \begin{align}
+    \begin{align*}
         p,s & <L, & N & =p+mL+s.
-    \end{align}
+    \end{align*}
     If $m>0$, then $a+p$ is divisible by $L$; the site at residue $r$ of
     the $t$th complete middle block has integer coordinate
     $a+p+tL+r$. If $N<q(a,L)$, then $p=N$ and $m=s=0$. The anchored
@@ -682,15 +655,12 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     configurations with residual prefix words $i^-,j^-$, blocked middle
     words $\sigma,\tau$, and residual suffix words $i^+,j^+$, the entry
     of the finite-chain matrix is
-    \begin{align}
-        (U_a^{(N)})_{i^-\widehat\sigma i^+,\,
-                j^-\widehat\tau j^+}
-         & =\operatorname{tr}\!\left(
-        U^{i^-,j^-}(U^{[L]})^{\sigma,\tau}U^{i^+,j^+}\right).
-    \end{align}
-    This holds at every integer anchor and for arbitrary $L,p,m,s$,
-    including an empty middle word. Neither unitarity nor divisibility
-    of $N$ by $L$ is assumed.
+    \begin{tnmath}
+        \[ (U_a^{(N)})_{i^-\widehat\sigma i^+,\,j^-\widehat\tau j^+}
+            = \tn[trace]{ \word{U}, up=i^-, down=j^- & \word{U^{[L]}}, up=\sigma, down=\tau & \word{U}, up=i^+, down=j^+ }, \]
+    \end{tnmath}
+    where a tensor with heavy legs is the product of the matrices of the letters of its two words.
+    This holds at every integer anchor and for arbitrary $L,p,m,s$, including an empty middle word.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -709,12 +679,11 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:mpu,def:mpu_finite_chain_realization}
     If $\mathcal U$ is an MPU and $N>1$, then $U_a^{(N)}$ is unitary and
     defines the star-algebra automorphism
-    \begin{align}
-        \operatorname{Ad}_{U_a^{(N)}}(B)
-         & =U_a^{(N)}B\,U_a^{(N)\dagger}.
-    \end{align}
-    In \cite[lines~2300--2306]{Cirac2017MPU}, this conjugation uses the same factor
-    order.
+    \begin{tnmath}
+        \[ \operatorname{Ad}_{U_a^{(N)}}(B) = U_a^{(N)}B\,U_a^{(N)\dagger}
+            = \tn[trace]{ U & U & \cdots & U \\ B : wide=4 & & & \\ U^\sharp & U^\sharp & \cdots & U^\sharp }, \qquad (U^\sharp)^{ij} = \overline{U^{ji}}. \]
+    \end{tnmath}
+    This is the order of the factors in \cite[lines~2300--2306]{Cirac2017MPU}.
 \end{definition}
 
 \begin{proof}\leanok
@@ -734,34 +703,28 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     for $\Lambda\subseteq I_{a,N}$. Write $\widehat x$ for the anchored
     configuration represented by a triple $x=(x^-,x^0,x^+)$ of residual
     prefix, complete-block, and residual suffix words, and put
-    \begin{align}
-        T(x,y) & =\operatorname{tr}\!\left(
-        U^{x^-,y^-}(U^{[L]})^{x^0,y^0}U^{x^+,y^+}\right).
-    \end{align}
+    \begin{tnmath}
+        \[ T(x,y) = \tn[trace]{ \word{U}, up=x^-, down=y^- & \word{U^{[L]}}, up=x^0, down=y^0 & \word{U}, up=x^+, down=y^+ }. \]
+    \end{tnmath}
     For all such triples $x,y$, the matrix coefficient of finite-chain
     conjugation is
-    \begin{align}
+    \begin{align*}
         \bigl(U_a^{(N)}\iota_{\Lambda,I_{a,N}}(A)
         U_a^{(N)\dagger}\bigr)_{\widehat x,\widehat y}
          & =\sum_{z,w} T(x,z)A_{\widehat z|_\Lambda,\widehat w|_\Lambda}
-        \notag                                                           \\
+                                                           \\
          & \qquad\cdot
         \delta_{\widehat z|_{I_{a,N}\setminus\Lambda},
             \widehat w|_{I_{a,N}\setminus\Lambda}}
         \overline{T(y,w)}.
-    \end{align}
-    Both MPO factors retain their residual prefix and suffix products.
-    This finite-chain identity does not assert independence of the
-    interval or support of the conjugated observable.
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpu_anchored_residual_mpo_entry,def:mpu_finite_chain_conjugation,def:qca_local_inclusion}
-    Expanding conjugation as a double sum over intermediate configurations shows that
-    the local inclusion contributes the matrix entry of $A$ on $\Lambda$
-    and the equality condition on its complement. Reindexing both sums by
-    the residual-word bijection and applying the finite-chain residual-trace
-    identity to each MPO coefficient completes the proof.
+    The entry of $\iota_{\Lambda,I_{a,N}}(A)$ is that of $A$ on $\Lambda$ times equality on the complement. Index the two
+    intermediate configurations of the conjugation by residual words and apply
+    Lemma~\ref{thm:mpu_anchored_residual_mpo_entry} to each factor $U_a^{(N)}$.
 \end{proof}
 
 \begin{definition}[Three-block coordinates on an anchored finite chain]
@@ -779,13 +742,15 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:mpu_anchored_residual_configurations,def:mpu_finite_chain_realization,def:mpu_two_site_open_three_block}
     Fix $k,p,s\geq0$ and an integer anchor $a$. On the interval of length
     $N=p+3(2k)+s$, distinguish three consecutive complete blocks of
-    length $2k$ between an arbitrary prefix and suffix. Let $H=d^k$.
-    On the output side, the four neighboring half-blocks form a factor
-    $X$ of dimension $H^4$; the prefix, suffix, and two exposed outer
-    half-blocks form the exterior factor $E_{\mathrm{out}}$. On the input
-    side, the central complete block forms a factor $J$ of dimension
-    $H^2$; the prefix, suffix, and the two outer complete blocks form
-    $E_{\mathrm{in}}$. Ordered concatenation gives bijections from
+    length $2k$ between an arbitrary prefix and suffix. Let $H=d^k$. The output sites (above) split into $X$, of
+    dimension $H^4$, and the exterior factor $E_{\mathrm{out}}$; the input sites (below) into $J$, of dimension
+    $H^2$, and $E_{\mathrm{in}}$ (gray):
+    \begin{tnmath}
+        \[ \tn[gap=.15, closed]{ p & k & k : blue & k : blue & k : blue & k : blue & k & s
+            \\ p & 2k : wide=2 & & 2k : wide=2, red & & 2k : wide=2 & & s
+            \\ X : brace, above \on (3,2)..(6,2) \\ J : brace, below \on (4,1)..(5,1) } \]
+    \end{tnmath}
+    Ordered concatenation gives bijections from
     $E_{\mathrm{out}}\times X$ and $E_{\mathrm{in}}\times J$ to the
     respective configuration bases of the same finite interval. Write
     $M_{a;p,k,s}$ for the finite-chain MPO matrix in these two bases.
@@ -802,24 +767,27 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     Suppose the two-site blocking of $U$ at length $k$ is equipped with
     standard-form factors $u,v$. For every observable $A$ on the central
     input block, let $B(A)$ be the corresponding observable on the two
-    neighboring output links. Then
-    \begin{align}
-        M_{a;p,k,s}(I_{E_{\mathrm{in}}}\otimes A)
-         & =(I_{E_{\mathrm{out}}}\otimes B(A))M_{a;p,k,s}.
-        \label{eq:mpu_finite_chain_intertwiner}
-    \end{align}
-    This identity holds for arbitrary original-site prefix and suffix
+    neighboring output links,
+    \begin{tnmath}
+        \[ B(A) = \tn{ \gatev, down_1=r & & \gatev, down_2=\ell & \\ \liner & \gateu & & \linel \\ \liner & A : wide=2 & & \linel \\ \liner & \gateudag & & \linel \\ \gatevdag & & \gatevdag & }. \]
+    \end{tnmath}
+    With $M=M_{a;p,k,s}$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ M : up={E_{\mathrm{out}},X} & \\ | : down=E_{\mathrm{in}} & A : down=J }
+            = \tn{ | : up=E_{\mathrm{out}} & B(A) : gate, red, up=X \\ M : down={E_{\mathrm{in}},J} & }.
+            \label{eq:mpu_finite_chain_intertwiner}
+        \end{equation}
+    \end{tnmath}
+    This holds for arbitrary original-site prefix and suffix
     words; $U$ need not be an MPU. If $U$ is an MPU and $N>1$, then
-    \begin{align}
-        M_{a;p,k,s}(I_{E_{\mathrm{in}}}\otimes A)M_{a;p,k,s}^{\dagger}
-         & =I_{E_{\mathrm{out}}}\otimes B(A).
-        \label{eq:mpu_finite_chain_conjugation}
-    \end{align}
-    Thus the conjugated operator is the identity on every exterior
-    output coordinate. This statement assumes the displayed given
-    standard form and does not yet identify the right-hand side with
-    a site-indexed local inclusion or prove independence of the
-    enclosing interval.
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ M : up={E_{\mathrm{out}},X} & \\ | & A \\ M^\dagger : down={E_{\mathrm{out}},X} & }
+            = \tn{ | : up=E_{\mathrm{out}} & B(A) : gate, red, up=X }.
+            \label{eq:mpu_finite_chain_conjugation}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -828,7 +796,7 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     $M_{a;p,k,s}$ equal to the original-site three-block window.
     The open-word identity intertwines each slice with the same $B(A)$.
     Summing over exterior coordinates yields~(\ref{eq:mpu_finite_chain_intertwiner}).
-    When $U$ is an MPU, $M_{a;p,k,s}$ is unitary; postmultiplying~(\ref{eq:mpu_finite_chain_intertwiner}) by $M_{a;p,k,s}^\dagger$ yields~(\ref{eq:mpu_finite_chain_conjugation}).
+    When $U$ is an MPU, $M_{a;p,k,s}$ is unitary, and (\ref{eq:mpu_finite_chain_intertwiner}) times $M_{a;p,k,s}^\dagger$ is~(\ref{eq:mpu_finite_chain_conjugation}).
 \end{proof}
 
 \begin{definition}[Finite-chain term on a local observable]
@@ -840,12 +808,11 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     Let $\Lambda\subseteq I_{a,N}$ and $A\in\mathcal A_\Lambda$.  Set
     $A_L=\iota_{\Lambda,I_{a,N}}(A)$.  For $N>1$, the finite-chain term in
     \cite[lines~2300--2306]{Cirac2017MPU} is the star-algebra map
-    \begin{align}
+    \begin{align*}
         \mathcal A_\Lambda & \longrightarrow\mathcal A_{\mathrm{loc}}, \\
         A                  & \longmapsto
         \iota_{I_{a,N}}\!\left(U_a^{(N)}A_LU_a^{(N)\dagger}\right).
-    \end{align}
-    No stabilization in $N$ is asserted.
+    \end{align*}
 \end{definition}
 
 \section{Locality and translation covariance}
@@ -858,28 +825,25 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:qca_supported_in}
     If $X,Y\in\mathcal A_{\mathrm{loc}}$ are supported in finite regions
     $\Lambda$ and $\Gamma$ with $\Lambda\cap\Gamma=\varnothing$, then
-    \begin{align}
+    \begin{align*}
         XY & =YX.
-    \end{align}
+    \end{align*}
     In particular, for $A\in\mathcal A_\Lambda$ and
     $B\in\mathcal A_\Gamma$,
-    \begin{align}
+    \begin{align*}
         \iota_\Lambda(A)\iota_\Gamma(B)
          & =\iota_\Gamma(B)\iota_\Lambda(A).
-    \end{align}
-    This is the algebraic-local form of the tensor-factor identity underlying
-    the construction in \cite[lines~2292--2300]{Cirac2017MPU}, not a named
-    theorem of the appendix.
+    \end{align*}
+    This underlies the construction in \cite[lines~2292--2300]{Cirac2017MPU}.
     % Source context: paper_v2.tex 2292--2300.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:qca_disjoint_local_inclusion_commute}
     For representatives $X=\iota_\Lambda(A)$ and
-    $Y=\iota_\Gamma(B)$, embedding both into
-    $\mathcal A_{\Lambda\cup\Gamma}$ reduces the commutator to
-    Lemma~\ref{thm:qca_disjoint_local_inclusion_commute} gives
-    \begin{align}
+    $Y=\iota_\Gamma(B)$, Lemma~\ref{thm:qca_disjoint_local_inclusion_commute} in
+    $\mathcal A_{\Lambda\cup\Gamma}$ gives
+    \begin{align*}
         XY
          & =\iota_{\Lambda\cup\Gamma}
         \bigl(\iota_{\Lambda,\Lambda\cup\Gamma}(A)
@@ -888,7 +852,7 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
         \bigl(\iota_{\Gamma,\Lambda\cup\Gamma}(B)
         \iota_{\Lambda,\Lambda\cup\Gamma}(A)\bigr)
         =YX.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Algebraic-local relative commutant]
@@ -899,15 +863,13 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     Assume $d>0$. A local observable $X\in\mathcal A_{\mathrm{loc}}$ is
     supported in a finite region $\Lambda$ if and only if it commutes with every
     local observable having a finite support disjoint from $\Lambda$:
-    \begin{align}
+    \begin{align*}
         X\in\iota_\Lambda(\mathcal A_\Lambda)
          & \iff
         \forall \Gamma,\ \forall Y,\quad
         \bigl(\Gamma\cap\Lambda=\varnothing\ \land\
         Y\in\iota_\Gamma(\mathcal A_\Gamma)\bigr)\Longrightarrow XY=YX.
-    \end{align}
-    This characterizes locally supported observables on the inductive limit
-    algebra.
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -933,22 +895,22 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:qca_quasi_local_translation}
     For $d>0$, the quasi-local automorphisms form an additive action of
     $\mathbb Z$:
-    \begin{align}
+    \begin{align*}
         \tau_0            & =\operatorname{id}, \\
         \tau_b\circ\tau_a & =\tau_{a+b},        \\
         \tau_a^{-1}       & =\tau_{-a}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_quasi_local_translation,lem:qca_algebraic_local_translation_action}
     On the canonical image of the algebraic-local algebra,
-    \begin{align}
+    \begin{align*}
         \tau_b\bigl(\tau_a(j(A))\bigr)
                      & =j\bigl(\tau_b(\tau_a(A))\bigr)
         =j(\tau_{a+b}(A)),                             \\
         \tau_0(j(A)) & =j(A).
-    \end{align}
+    \end{align*}
     Continuity extends these identities to the completion.  Taking
     $(a,b)=(a,-a)$ and $(-a,a)$ identifies the inverse of $\tau_a$ with
     $\tau_{-a}$.
@@ -961,11 +923,10 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:qca_quasi_local_translation,def:qca_quasi_local_algebra}
     For $d>0$, a star-algebra automorphism $\omega$ of the quasi-local algebra
     $\mathcal A$ is translation covariant if
-    \begin{align}
+    \begin{align*}
         \omega\circ\tau_a=\tau_a\circ\omega
-    \end{align}
-    for every $a\in\mathbb Z$.  In \cite[line~2298]{Cirac2017MPU}, this commutation relation is the translation-covariance condition in the
-    definition of a one-dimensional QCA.
+    \end{align*}
+    for every $a\in\mathbb Z$ \cite[line~2298]{Cirac2017MPU}.
 \end{definition}
 
 \begin{lemma}[Pointwise characterization of translation covariance]
@@ -975,16 +936,15 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:qca_translation_covariant}
     For $d>0$, a star-algebra automorphism $\omega$ of $\mathcal A$ is
     translation covariant if and only if
-    \begin{align}
+    \begin{align*}
         \omega\bigl(\tau_a(A)\bigr)=\tau_a\bigl(\omega(A)\bigr)
-    \end{align}
+    \end{align*}
     for every $a\in\mathbb Z$ and every $A\in\mathcal A$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_translation_covariant}
-    Two automorphisms are equal if and only if they agree on every observable,
-    which applies directly to the two composites in the definition.
+    Two automorphisms are equal if and only if they agree on every observable.
 \end{proof}
 
 \begin{lemma}[Translation covariance from unit translation]
@@ -994,9 +954,9 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:qca_translation_covariant}
     For $d>0$, a star-algebra automorphism $\omega$ of $\mathcal A$ commutes with
     every integer translation if and only if it commutes with unit translation:
-    \begin{align}
+    \begin{align*}
         \omega\circ\tau_1=\tau_1\circ\omega.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1005,22 +965,22 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     Conversely, use two-sided integer induction.  The zero case follows from
     $\tau_0=\operatorname{id}$.  For the successor step, the additive action law
     gives $\tau_{i+1}=\tau_1\circ\tau_i$, and
-    \begin{align}
+    \begin{align*}
         \omega\circ\tau_{i+1}
          & =\omega\circ\tau_1\circ\tau_i
         =\tau_1\circ\omega\circ\tau_i    \\
          & =\tau_1\circ\tau_i\circ\omega
         =\tau_{i+1}\circ\omega.
-    \end{align}
+    \end{align*}
     For the predecessor step, $\tau_{-1}=\tau_1^{-1}$ transfers commutation
     to $\tau_{-1}$, while $\tau_{i-1}=\tau_{-1}\circ\tau_i$, so
-    \begin{align}
+    \begin{align*}
         \omega\circ\tau_{i-1}
          & =\omega\circ\tau_{-1}\circ\tau_i
         =\tau_{-1}\circ\omega\circ\tau_i    \\
          & =\tau_{-1}\circ\tau_i\circ\omega
         =\tau_{i-1}\circ\omega.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Identity and composition of translation-covariant automorphisms]
@@ -1032,9 +992,9 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     For $d>0$, the identity automorphism of $\mathcal A$ is translation
     covariant.  If $\omega$ and $\eta$ are translation covariant, then so is
     the composite
-    \begin{align}
+    \begin{align*}
         A\longmapsto\eta\bigl(\omega(A)\bigr),
-    \end{align}
+    \end{align*}
     which first applies $\omega$ and then $\eta$.
 \end{lemma}
 
@@ -1042,11 +1002,11 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:qca_translation_covariant}
     The identity commutes pointwise with every translation.  For the composite,
     translation covariance gives
-    \begin{align}
+    \begin{align*}
         \eta\bigl(\omega(\tau_a(A))\bigr)
          & =\eta\bigl(\tau_a(\omega(A))\bigr)
         =\tau_a\bigl(\eta(\omega(A))\bigr).
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Norm isometry of quasi-local translation]
@@ -1057,21 +1017,21 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:qca_quasi_local_translation,def:qca_quasi_local_algebra}
     For $d>0$, every quasi-local translation preserves the operator norm and
     distance:
-    \begin{align}
+    \begin{align*}
         \lVert\tau_a(A)\rVert           & =\lVert A\rVert,   \\
         \lVert\tau_a(A)-\tau_a(B)\rVert & =\lVert A-B\rVert.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_quasi_local_translation,def:qca_quasi_local_algebra}
     A star-algebra equivalence between complex C-star algebras preserves the
     C-star norm.  Since $\tau_a$ is linear,
-    \begin{align}
+    \begin{align*}
         \lVert\tau_a(A)-\tau_a(B)\rVert
          & =\lVert\tau_a(A-B)\rVert
         =\lVert A-B\rVert.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{definition}[Finite-region support in the quasi-local algebra]
@@ -1085,20 +1045,19 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     finite region $\Lambda\subset\mathbb Z$ if it belongs to the image of the
     canonical embedding $j_\Lambda\colon\mathcal A_\Lambda\to\mathcal A$.
     Equivalently,
-    \begin{align}
+    \begin{align*}
         x\text{ is supported in }\Lambda
          & \iff x\in j_\Lambda(\mathcal A_\Lambda)         \\
          & \iff \text{there exists }A\in\mathcal A_\Lambda
         \text{ such that }j_\Lambda(A)=x.
-    \end{align}
+    \end{align*}
     In particular, $j_\Lambda(A)$ is supported in $\Lambda$ for every
     $A\in\mathcal A_\Lambda$.
 \end{definition}
 
 \begin{proof}\leanok
     \uses{def:qca_quasi_local_observable}
-    These assertions follow directly from membership in the range of
-    $j_\Lambda$.
+    This is membership in the range of $j_\Lambda$.
 \end{proof}
 
 \begin{lemma}[Monotonicity of quasi-local support]
@@ -1125,33 +1084,24 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:qca_quasi_local_supported_in}
     Let $d>0$.  If $x,y\in\mathcal A$ are supported in finite regions
     $\Lambda$ and $\Gamma$ with $\Lambda\cap\Gamma=\varnothing$, then
-    \begin{align}
+    \begin{align*}
         xy & =yx.
-    \end{align}
+    \end{align*}
     Equivalently, for $A\in\mathcal A_\Lambda$ and
     $B\in\mathcal A_\Gamma$,
-    \begin{align}
+    \begin{align*}
         j_\Lambda(A)j_\Gamma(B) & =j_\Gamma(B)j_\Lambda(A).
-    \end{align}
-    This is finite-support infrastructure for the quasi-local algebra in
-    \cite[lines~2292--2300]{Cirac2017MPU}; it is not stated there as a separate
-    theorem.
+    \end{align*}
+    This is used without proof in \cite[lines~2292--2300]{Cirac2017MPU}.
     % Source context: paper_v2.tex 2292--2300.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:qca_disjoint_supported_local_commute}
-    The completion map is a star-algebra homomorphism.  Applying it to the
-    algebraic-local identity gives
-    \begin{align}
-        j(XY)=j(YX),
-    \end{align}
-    and finite-region support provides representatives
-    $x=j_\Lambda(A)$ and $y=j_\Gamma(B)$.
+    Represent $x=j_\Lambda(A)$ and $y=j_\Gamma(B)$, and apply the star-algebra homomorphism $j$ to the identity of
+    Lemma~\ref{thm:qca_disjoint_supported_local_commute}.
 \end{proof}
 
-Commutation with observables on the complementary tensor factor characterizes
-exact local support via the Weyl twirl.
 
 \begin{definition}[Complementary-factor Weyl twirl]
     \label{def:qca_complementary_weyl_twirl}
@@ -1161,12 +1111,9 @@ exact local support via the Weyl twirl.
     $e\colon C\simeq\mathbb Z/n\mathbb Z$ and a primitive $n$-th root of unity
     $\zeta$.  If $W_{a,b}$ is the corresponding reindexed Weyl operator on
     $\mathbb C^C$, define
-    \begin{align}
-        \mathcal E_C(M)
-         & = \frac{1}{n^2}\sum_{a,b\in\mathbb Z/n\mathbb Z}
-        (\mathbf 1_S\otimes W_{a,b})M
-        (\mathbf 1_S\otimes W_{a,b})^\dagger.
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal E_C(M) = \frac{1}{n^2}\sum_{a,b\in\mathbb Z/n\mathbb Z}\tn{ | : up=S & W_{a,b} : up=C \\ M & \\ | & W_{a,b}^\dagger }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Complementary-factor Weyl average]
@@ -1176,11 +1123,10 @@ exact local support via the Weyl twirl.
     \leanok
     \uses{def:qca_complementary_weyl_twirl}
     For every $M\in\operatorname{Mat}_{S\times C}(\mathbb C)$,
-    \begin{align}
-        \mathcal E_C(M)
-         & = \operatorname{tr}_C(M)\otimes\frac{\mathbf 1_C}{n}                \\
-         & = \left(\frac{1}{n}\operatorname{tr}_C(M)\right)\otimes\mathbf 1_C.
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal E_C(M) = \frac1n\,\tn{ | & : wires={down-right} & : wires={left-down} & | \\ M & & | & | \\ | & : wires={up-right} & : wires={left-up} & | }
+            = \frac{1}{n}\operatorname{tr}_C(M)\otimes\mathbf 1_C. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1196,15 +1142,14 @@ exact local support via the Weyl twirl.
     \uses{def:qca_quasi_local_supported_in}
     Let $d>0$, let $\Lambda\subset\mathbb Z$ be finite, and let
     $x\in\mathcal A$.  Then
-    \begin{align}
+    \begin{align*}
         x\in\mathcal A_\Lambda
         \quad\Longleftrightarrow\quad
         [x,y]=0
         \text{ for every }y\in\mathcal A_\Gamma
         \text{ and every finite }\Gamma\cap\Lambda=\varnothing.
-    \end{align}
-    As in \cite{Cirac2017MPU,SchumacherWerner2004QCA}, this equivalence characterizes local support through commutants on complementary
-    regions in the UHF algebra.
+    \end{align*}
+    This is the characterization of local support in \cite{Cirac2017MPU,SchumacherWerner2004QCA}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1215,19 +1160,17 @@ exact local support via the Weyl twirl.
     $\Delta=\Lambda\sqcup(\Delta\setminus\Lambda)$, and averaging $A$ over Weyl
     unitaries on the second factor produces an approximant in $\mathcal A_\Lambda$: every such conjugation fixes $x$ by the
     commutation hypothesis, so unitary invariance and convexity give
-    \begin{align}
+    \begin{align*}
         \lVert\mathcal E_{\Delta\setminus\Lambda}(A)-x\rVert
          & \le \lVert A-x\rVert.
-    \end{align}
+    \end{align*}
     The Weyl identity writes the average as $B\otimes\mathbf 1$ for some
     $B\in\mathcal A_\Lambda$.  Thus elements of $\mathcal A_\Lambda$ approximate
     $x$ arbitrarily well.  The embedding of $\mathcal A_\Lambda$ is isometric,
     hence has closed range, and therefore $x\in\mathcal A_\Lambda$.
 \end{proof}
 
-As used in \cite{Cirac2017MPU,Gross2012IndexTheory,SchumacherWerner2004QCA}, the homogeneous quasi-local UHF algebra has a trivial center consisting of
-scalar multiples of the
-identity.
+The homogeneous quasi-local UHF algebra has a trivial center \cite{Cirac2017MPU,Gross2012IndexTheory,SchumacherWerner2004QCA}.
 
 \begin{lemma}[Scalar center of the homogeneous quasi-local algebra]
     \label{thm:qca_quasi_local_center_scalar}
@@ -1238,20 +1181,20 @@ identity.
     \leanok
     \uses{def:qca_quasi_local_algebra,def:qca_quasi_local_observable}
     Let $d>0$ and let $z\in\mathcal A$.  If
-    \begin{align}
+    \begin{align*}
         \forall\Gamma\subset\mathbb Z\text{ finite},\quad
         \forall A\in\mathcal A_\Gamma,\qquad
         z j_\Gamma(A) & =j_\Gamma(A)z,
-    \end{align}
+    \end{align*}
     then there is a unique $c\in\mathbb C$ such that
-    \begin{align}
+    \begin{align*}
         z & =c\mathbf 1.
-    \end{align}
+    \end{align*}
     Consequently,
-    \begin{align}
+    \begin{align*}
         \{z\in\mathcal A\mid za=az\text{ for every }a\in\mathcal A\}
          & =\mathbb C\mathbf 1.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1264,42 +1207,22 @@ identity.
     canonical isomorphism and write $A=e(c)$.  If also
     $z=j_\varnothing(e(c'))$, then injectivity of $j_\varnothing$ and of $e$
     give
-    \begin{align}
+    \begin{align*}
         j_\varnothing(e(c))=j_\varnothing(e(c'))
          & \Longrightarrow e(c)=e(c')
         \Longrightarrow c=c'.
-    \end{align}
+    \end{align*}
     Thus $c$ is the unique scalar for which $z=c\mathbf 1$.
 
-    With $Z(\mathcal A)$ denoting the center, since every
-    $j_\Gamma(B)$ belongs to $\mathcal A$, the two inclusions are
-    \begin{align}
-        z\in Z(\mathcal A)
-         & \Longrightarrow
-        \bigl(\forall \Gamma\subset\mathbb Z\text{ finite},\
-        \forall B\in\mathcal A_\Gamma,\
-        z j_\Gamma(B)=j_\Gamma(B)z\bigr)
-        \Longrightarrow z\in\mathbb C\mathbf 1, \\
-        z=c\mathbf 1\quad(c\in\mathbb C)
-         & \Longrightarrow
-        \bigl(\forall a\in\mathcal A,\
-        (c\mathbf 1)a=a(c\mathbf 1)\bigr)
-        \Longrightarrow z\in Z(\mathcal A).
-    \end{align}
-    Hence $Z(\mathcal A)=\mathbb C\mathbf 1$.
+    A central $z$ commutes with every $j_\Gamma(B)\in\mathcal A$ and is therefore scalar; conversely, scalars are central.
 \end{proof}
 
 \section{Quantum cellular automata}
 
-The appendix requires that ``there exists a finite subset
-$\mathcal N\subset\mathbb Z$'' such that, for every finite
-$\Lambda\subset\mathbb Z$,
-\begin{align}
-    \omega(\mathcal A_\Lambda) & \subset
-    \mathcal A_{\Lambda+\mathcal N}.
-\end{align}
-In \cite[line~2298]{Cirac2017MPU}, this inclusion is the forward propagation
-condition.
+An automorphism $\omega$ propagates forward if ``there exists a finite subset
+$\mathcal N\subset\mathbb Z$'' such that
+$\omega(\mathcal A_\Lambda)\subset\mathcal A_{\Lambda+\mathcal N}$ for every finite
+$\Lambda\subset\mathbb Z$ \cite[line~2298]{Cirac2017MPU}.
 
 \begin{definition}[Propagation within a fixed neighborhood]
     \label{def:qca_propagates_within}
@@ -1313,11 +1236,11 @@ condition.
     alphabets, and let $\mathcal N\subset\mathbb Z$ be finite.  The
     automorphism $\omega$ propagates within $\mathcal N$ if, for every finite
     region $\Lambda$ and every $x\in\mathcal A$,
-    \begin{align}
+    \begin{align*}
         x\text{ supported in }\Lambda
          & \implies
         \omega(x)\text{ supported in }\Lambda+\mathcal N.
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Finite forward propagation]
@@ -1343,7 +1266,7 @@ condition.
     Let $d>0$, let $\omega\colon\mathcal A\to\mathcal A$ be a star-algebra
     automorphism, and let $\mathcal N\subset\mathbb Z$ be finite.  The following
     conditions are equivalent:
-    \begin{align}
+    \begin{align*}
          & \omega\text{ propagates within }\mathcal N; \tag{a}              \\
          & \forall\Lambda\Subset\mathbb Z,\ \forall A\in\mathcal A_\Lambda,
         \quad \omega(j_\Lambda(A))\text{ is supported in }
@@ -1355,10 +1278,8 @@ condition.
          & \forall\Lambda\Subset\mathbb Z,\ \forall A\in\mathcal A_\Lambda,
         \ \exists B\in\mathcal A_{\Lambda+\mathcal N},\quad
         \omega(j_\Lambda(A))=j_{\Lambda+\mathcal N}(B). \tag{d}
-    \end{align}
-    Thus condition~\textup{(c)} is precisely the range-inclusion formula from
-    line~2298 of \cite{Cirac2017MPU}, expressed inside the quasi-local algebra,
-    and condition~\textup{(d)} is its finite-region approximation form.
+    \end{align*}
+    Condition~\textup{(c)} is that of \cite[line~2298]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1380,25 +1301,16 @@ condition.
     \uses{def:qca_propagates_within,def:qca_finite_propagation}
     Let $d>0$ and let $\omega\colon\mathcal A\to\mathcal A$ be a star-algebra
     automorphism.  If $\mathcal N\subseteq\mathcal M$ and $\omega$ propagates
-    within $\mathcal N$, then $\omega$ propagates within $\mathcal M$.  More
-    explicitly, for every finite region $\Lambda$,
-    \begin{align}
-        \Lambda+\mathcal N & \subseteq\Lambda+\mathcal M,                              \\
-        x\text{ supported in }\Lambda
-                           & \implies \omega(x)\text{ supported in }\Lambda+\mathcal N
-        \implies \omega(x)\text{ supported in }\Lambda+\mathcal M.
-    \end{align}
+    within $\mathcal N$, then $\omega$ propagates within $\mathcal M$.
     Consequently, if $\omega$ has finite forward propagation, then for every
     prescribed finite set $\mathcal N\subset\mathbb Z$ there is a finite set
     $\mathcal M\subset\mathbb Z$ such that
-    \begin{align}
+    \begin{align*}
         \mathcal N & \subseteq\mathcal M,                 \\
                    & \forall\Lambda\Subset\mathbb Z,\quad
         \omega(\mathcal A_\Lambda)\subseteq
         \mathcal A_{\Lambda+\mathcal M}.
-    \end{align}
-    For the propagation condition at Appendix line~2298 of \cite{Cirac2017MPU}, this monotonicity is the neighborhood-enlargement
-    consequence.
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1420,28 +1332,16 @@ condition.
     Let $d>0$, let $\omega,\eta\colon\mathcal A\to\mathcal A$ be star-algebra
     automorphisms, and let $\mathcal N,\mathcal M\subset\mathbb Z$ be finite.
     Suppose that $\omega$ propagates within $\mathcal N$ and $\eta$ propagates
-    within $\mathcal M$.  The composite $\eta\circ\omega$ first applies
-    $\omega$ and then $\eta$, so
-    \begin{align}
-        (\eta\circ\omega)(x) & =\eta(\omega(x)),                                         \\
-        x\text{ supported in }\Lambda
-                             & \implies \omega(x)\text{ supported in }\Lambda+\mathcal N \\
-                             & \implies \eta(\omega(x))\text{ supported in }
-        (\Lambda+\mathcal N)+\mathcal M
-        =\Lambda+(\mathcal N+\mathcal M).
-    \end{align}
-    Hence $\eta\circ\omega$ propagates within $\mathcal N+\mathcal M$.
+    within $\mathcal M$. Then $\eta\circ\omega$ propagates within $\mathcal N+\mathcal M$.
     In particular, if $\omega$ and $\eta$ have finite forward propagation, then
-    $\eta\circ\omega$ has finite forward propagation, establishing for Appendix line~2298 of \cite{Cirac2017MPU} the composition
-    closure of the finite-neighborhood
-    condition.
+    $\eta\circ\omega$ has finite forward propagation.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_region_sumset,def:qca_propagates_within,def:qca_finite_propagation}
-    Successive application of the two propagation bounds and associativity of finite
-    region sumsets give the containment; for the existential assertion, choosing one finite propagation
-    neighborhood for each automorphism and taking their sumset completes the proof.
+    If $x$ is supported in $\Lambda$, then $\omega(x)$ is supported in $\Lambda+\mathcal N$ and $\eta(\omega(x))$ in
+    $(\Lambda+\mathcal N)+\mathcal M=\Lambda+(\mathcal N+\mathcal M)$. For the second assertion, choose one finite
+    propagation neighborhood for each automorphism.
 \end{proof}
 
 \begin{lemma}[Symmetric-interval normalization of finite propagation]
@@ -1455,16 +1355,16 @@ condition.
     $[-R,R]\cap\mathbb Z$ for some $R\in\mathbb N$.  This includes
     $\mathcal N=\varnothing$, for which one may take $R=0$.  If $\omega$
     propagates within a fixed set $\mathcal N$, then $R$ may be chosen so that
-    \begin{align}
+    \begin{align*}
         \mathcal N & \subseteq[-R,R]\cap\mathbb Z,                  \\
         \omega     & \text{ propagates within }[-R,R]\cap\mathbb Z.
-    \end{align}
+    \end{align*}
     Consequently, finite forward propagation admits a symmetric-interval
     bound:
-    \begin{align}
+    \begin{align*}
         \exists R\in\mathbb N,\qquad
         \omega & \text{ propagates within }[-R,R]\cap\mathbb Z.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1472,10 +1372,8 @@ condition.
     Let $R$ be the maximum of $|n|$ over $n\in\mathcal N$, with value $0$
     when $\mathcal N$ is empty.  Then $-R\leq n\leq R$ for every
     $n\in\mathcal N$, which gives
-    $\mathcal N\subseteq[-R,R]\cap\mathbb Z$.  Enlargement of propagation
-    neighborhoods gives the fixed-neighborhood assertion.  Finally, choose a
-    finite propagation neighborhood and apply this enlargement to its symmetric
-    interval.
+    $\mathcal N\subseteq[-R,R]\cap\mathbb Z$.  Apply
+    Lemma~\ref{lem:qca_propagation_neighborhood_mono} to a given propagation neighborhood, or to any finite one.
 \end{proof}
 
 \begin{lemma}[Disjointness for reflected neighborhoods]
@@ -1484,11 +1382,11 @@ condition.
     \leanok
     \uses{def:qca_region_sumset}
     Let $\Gamma,\Lambda,\mathcal N\subset\mathbb Z$ be finite.  Then
-    \begin{align}
+    \begin{align*}
         \Gamma\cap(\Lambda+(-\mathcal N))=\varnothing
         \quad\Longleftrightarrow\quad
         (\Gamma+\mathcal N)\cap\Lambda=\varnothing.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1516,7 +1414,7 @@ condition.
 
     Schumacher and Werner \cite[Theorem~6, Corollary~7]{SchumacherWerner2004QCA}
     derive inverse locality through generalized Margolus partitioning; the
-    proof here establishes it via commutants on complementary regions.
+    proof here uses commutants on complementary regions.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1528,17 +1426,17 @@ condition.
     $\Gamma+\mathcal N$ and $\Lambda$ are disjoint, so $x$ commutes with
     $\omega(y)$.  Applying $\omega^{-1}$ shows that $\omega^{-1}(x)$ commutes
     with $y$.  The exact outside-commutant characterization now gives
-    \begin{align}
+    \begin{align*}
         \omega^{-1}(x) & \in\mathcal A_{\Lambda+(-\mathcal N)}.
-    \end{align}
+    \end{align*}
     Choosing the reflected finite neighborhood proves the existential statement.
     For each lattice translation $\tau_a$, multiplying the covariance identity
     on the left and right by $\omega^{-1}$ gives
-    \begin{align}
+    \begin{align*}
         \omega\circ\tau_a=\tau_a\circ\omega
          & \implies
         \omega^{-1}\circ\tau_a=\tau_a\circ\omega^{-1}.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{definition}[One-dimensional quantum cellular automaton]
@@ -1549,15 +1447,8 @@ condition.
     Let $d>0$ and let $\omega\colon\mathcal A\to\mathcal A$ be a star-algebra
     automorphism.  The automorphism $\omega$ is a one-dimensional quantum
     cellular automaton if it is translation covariant and has finite forward
-    propagation.  Thus there exists a finite set $\mathcal N\subset\mathbb Z$
-    such that, for every finite $\Lambda\subset\mathbb Z$,
-    \begin{align}
-        \omega(\mathcal A_\Lambda) & \subseteq
-        \mathcal A_{\Lambda+\mathcal N}.
-    \end{align}
-    At line~2298 of \cite{Cirac2017MPU}, this definition imposes only
-    the displayed forward propagation condition and makes no locality claim for
-    $\omega^{-1}$.
+    propagation \cite[line~2298]{Cirac2017MPU}: for some finite set $\mathcal N\subset\mathbb Z$ and
+    every finite $\Lambda\subset\mathbb Z$, $\omega(\mathcal A_\Lambda)\subseteq\mathcal A_{\Lambda+\mathcal N}$.
 \end{definition}
 
 \begin{lemma}[Exact interface for quantum cellular automata]
@@ -1569,14 +1460,12 @@ condition.
     \uses{def:qca}
     For $d>0$, a star-algebra automorphism $\omega$ of $\mathcal A$ is a
     quantum cellular automaton if and only if it is translation covariant and
-    has finite forward propagation.  These two properties therefore construct an
-    automaton, and every quantum cellular automaton satisfies each of them.
+    has finite forward propagation.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca}
-    This is the conjunction defining a quantum cellular automaton, together with
-    its introduction and elimination rules.
+    This is Definition~\ref{def:qca}.
 \end{proof}
 
 \begin{lemma}[Identity quantum cellular automaton]
@@ -1601,19 +1490,13 @@ condition.
     \leanok
     \uses{def:qca}
     Let $d>0$.  If $\omega$ and $\eta$ are quantum cellular automata on
-    $\mathcal A$, then $\eta\circ\omega$ is a quantum cellular automaton.  This
-    composite first applies $\omega$ and then $\eta$.  No propagation condition
-    for either inverse is required.
+    $\mathcal A$, then $\eta\circ\omega$ is a quantum cellular automaton.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:qca_iff_mk_projections,thm:qca_translation_covariant_identity_composition,lem:qca_forward_propagation_comp}
-    Both defining properties are closed under composition in the stated order.
-    Translation covariance of $\omega$ and $\eta$ gives translation covariance
-    of $\eta\circ\omega$.  If $\mathcal N$ and $\mathcal M$ are forward
-    propagation neighborhoods for $\omega$ and $\eta$, respectively, then
-    $\mathcal N+\mathcal M$ is a forward propagation neighborhood for
-    $\eta\circ\omega$.  Hence the composite is a quantum cellular automaton.
+    Both defining properties are closed under composition
+    (Lemmas~\ref{thm:qca_translation_covariant_identity_composition} and~\ref{lem:qca_forward_propagation_comp}).
 \end{proof}
 
 \begin{lemma}[Inverse quantum cellular automaton]
@@ -1627,9 +1510,7 @@ condition.
 
 \begin{proof}\leanok
     \uses{thm:qca_iff_mk_projections,thm:qca_inverse_propagation}
-    Translation covariance and finite forward propagation are both preserved by
-    inversion.  These are the two defining properties of a quantum cellular
-    automaton.
+    Inversion preserves both defining properties (Lemma~\ref{thm:qca_inverse_propagation}).
 \end{proof}
 
 \section{Grouping the sites of a quantum cellular automaton}
@@ -1647,25 +1528,24 @@ condition.
     $\Delta$, then $\overline{\mathcal B}_L^{-1}(Y)$ is supported in
     $\operatorname{Hull}_L(\Delta)$.  In particular, support preservation is exact
     on expanded regions:
-    \begin{align}
+    \begin{align*}
         \overline{\mathcal B}_L(X)
         \text{ is supported in }\widehat\Lambda_L
         \quad\Longleftrightarrow\quad
         X\text{ is supported in }\Lambda.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:qca_quasi_local_blocking_formulas,lem:qca_block_hull_properties}
-    Applying the corresponding forward or inverse finite evaluation formula to a finite-region representative
-    gives the forward support bounds.  For the reverse implication in the
-    exact statement, apply inverse blocking and simplify the inverse composite
-    and the block hull of the expanded region.
+    The finite evaluation formulas for a finite-region representative
+    give the two support bounds.  For the reverse implication in the
+    exact statement, apply inverse blocking and
+    $\operatorname{Hull}_L(\widehat\Lambda_L)=\Lambda$.
 \end{proof}
 
-In the representation theorem of \cite[line~2308]{Cirac2017MPU}, finite blocking preserves the one-dimensional quantum cellular automaton
-structure and provides the blocked site
-grouping.
+Blocking is the first step of the representation theorem of \cite[line~2308]{Cirac2017MPU}.
+
 
 \begin{definition}[Blocked automorphism]
     \label{def:qca_blocked_automorphism}
@@ -1675,13 +1555,13 @@ grouping.
     Let $d,L>0$, let
     $\overline{\mathcal B}_L\colon\mathcal A^{(d^L)}\simeq\mathcal A^{(d)}$
     be the quasi-local blocking equivalence, and let $\omega$ be a star-algebra
-    automorphism of $\mathcal A^{(d)}$.  The induced automorphism of the blocked
-    chain is
-    \begin{align}
-        \omega^{[L]}
-         & =\overline{\mathcal B}_L^{-1}\circ\omega\circ
-        \overline{\mathcal B}_L.
-    \end{align}
+    automorphism of $\mathcal A^{(d)}$.  The induced automorphism $\omega^{[L]}$ of the blocked
+    chain is that for which the square commutes:
+    \begin{tnmath}
+        \[ \diagram{ \mathcal A^{(d^L)} & \mathcal A^{(d^L)} \\ \mathcal A^{(d)} & \mathcal A^{(d)}
+                \\ \omega^{[L]} : above, dashes \wire (1,2), (2,2) \\ \omega : below \wire (1,1), (2,1)
+                \\ \overline{\mathcal B}_L : left \wire (1,2), (1,1) \\ \overline{\mathcal B}_L : right \wire (2,2), (2,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Evaluation of the blocked automorphism]
@@ -1690,16 +1570,16 @@ grouping.
     \leanok
     \uses{def:qca_blocked_automorphism}
     For every $X\in\mathcal A^{(d^L)}$,
-    \begin{align}
+    \begin{align*}
         \omega^{[L]}(X)
          & =\overline{\mathcal B}_L^{-1}
         \bigl(\omega(\overline{\mathcal B}_L(X))\bigr).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_blocked_automorphism}
-    This is the evaluation formula for the defining conjugation.
+    This is Definition~\ref{def:qca_blocked_automorphism}.
 \end{proof}
 
 \begin{lemma}[Inverse of the blocked automorphism]
@@ -1708,10 +1588,10 @@ grouping.
     \leanok
     \uses{def:qca_blocked_automorphism}
     The inverse of the blocked automorphism is the blocked inverse:
-    \begin{align}
+    \begin{align*}
         (\omega^{[L]})^{-1}
          & =(\omega^{-1})^{[L]}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1738,11 +1618,11 @@ grouping.
     Forward blocking sends support in $\Lambda$ to support in
     $\widehat\Lambda_L$, and applying the propagation bound for $\omega$ followed by
     inverse blocking places the image in
-    \begin{align}
+    \begin{align*}
         \operatorname{Hull}_L
         \bigl(\widehat\Lambda_L+\mathcal N\bigr)
          & =\Lambda+\mathcal C_L(\mathcal N)
-    \end{align}
+    \end{align*}
     by the exact carry-aware block-hull identity.
 \end{proof}
 
@@ -1769,15 +1649,13 @@ grouping.
     \uses{def:qca_blocked_automorphism,def:qca_translation_covariant,def:qca_quasi_local_translation}
     The blocked automorphism is translation covariant if and only if the
     original automorphism commutes with translation by one whole block:
-    \begin{align}
+    \begin{align*}
         \omega^{[L]}\text{ is translation covariant}
         \quad\Longleftrightarrow\quad
         \omega\circ\overline\tau^{(d)}_L
          & =\overline\tau^{(d)}_L\circ\omega.
-    \end{align}
-    Thus blocked unit-translation covariance records commutation of $\omega$
-    with translation by $L$, not necessarily commutation with original unit
-    translation.  For $L\neq1$, the latter condition can be strictly stronger.
+    \end{align*}
+    For $L\neq1$, commutation with the original unit translation can be strictly stronger.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1812,25 +1690,22 @@ grouping.
     \uses{def:qca,def:qca_blocked_automorphism,lem:qca_finite_propagation_blocked,lem:qca_translation_covariant_blocked}
     Let $d,L>0$.  If $\omega$ is a one-dimensional QCA on
     $\mathcal A^{(d)}$, then
-    \begin{align}
+    \begin{align*}
         \omega^{[L]}
          & =\overline{\mathcal B}_L^{-1}\circ\omega\circ
         \overline{\mathcal B}_L
-    \end{align}
+    \end{align*}
     is a one-dimensional QCA on $\mathcal A^{(d^L)}$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:qca_finite_propagation_blocked,lem:qca_translation_covariant_blocked}
-    The two defining properties of a one-dimensional QCA are finite forward
-    propagation and translation covariance.  They are preserved by
-    Lemma~\ref{lem:qca_finite_propagation_blocked} and
-    Lemma~\ref{lem:qca_translation_covariant_blocked}, respectively.
+    Both defining properties are preserved, by Lemmas~\ref{lem:qca_finite_propagation_blocked}
+    and~\ref{lem:qca_translation_covariant_blocked}.
 \end{proof}
 
-As in \cite[line~2308]{Cirac2017MPU} and \cite{SchumacherWerner2004QCA}, regrouping sites normalizes the finite propagation neighborhood of a QCA to
-$[-1,1]\cap\mathbb Z$ and sets up the depth-two circuit
-representation.
+Grouping enough sites reduces the propagation neighborhood of a QCA to $[-1,1]\cap\mathbb Z$, as in
+\cite[line~2308]{Cirac2017MPU} and \cite{SchumacherWerner2004QCA}.
 
 \begin{lemma}[Nearest-neighbor carries from a strict displacement bound]
     \label{lem:qca_blocked_neighborhood_subset_nearest_neighbor}
@@ -1839,9 +1714,9 @@ representation.
     \uses{def:qca_blocked_neighborhood}
     Let $L>0$ and let $\mathcal N\subset\mathbb Z$ be finite.  If
     $|n|<L$ for every $n\in\mathcal N$, then
-    \begin{align}
+    \begin{align*}
         \mathcal C_L(\mathcal N) & \subseteq[-1,1]\cap\mathbb Z.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1850,9 +1725,9 @@ representation.
     $\mathcal C_L(\mathcal N)$ is impossible.  In general, a point
     $b\in\mathcal C_L(\mathcal N)$ yields residues $0\leq r,s<L$ and
     $n\in\mathcal N$ such that
-    \begin{align}
+    \begin{align*}
         r+n & =bL+s.
-    \end{align}
+    \end{align*}
     Since $-L<n<L$, the equality is incompatible with $b\leq-2$ and with
     $b\geq2$.  Thus $-1\leq b\leq1$, including for negative displacements.
 \end{proof}
@@ -1863,13 +1738,13 @@ representation.
     \leanok
     \uses{def:qca_blocked_neighborhood}
     Let $L>0$ and let $\mathcal N\subset\mathbb Z$ be finite.  If
-    \begin{align}
+    \begin{align*}
         \sup_{n\in\mathcal N}|n| & <L,
-    \end{align}
+    \end{align*}
     then
-    \begin{align}
+    \begin{align*}
         \mathcal C_L(\mathcal N) & \subseteq[-1,1]\cap\mathbb Z.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1886,14 +1761,14 @@ representation.
     \leanok
     \uses{def:qca_blocked_neighborhood}
     For every finite $\mathcal N\subset\mathbb Z$, define
-    \begin{align}
+    \begin{align*}
         L_{\mathcal N} & =1+\sup_{n\in\mathcal N}|n|.
-    \end{align}
+    \end{align*}
     Then $L_{\mathcal N}>0$ and
-    \begin{align}
+    \begin{align*}
         \mathcal C_{L_{\mathcal N}}(\mathcal N)
          & \subseteq[-1,1]\cap\mathbb Z.
-    \end{align}
+    \end{align*}
     With the finite-supremum convention, $L_{\varnothing}=1$.
 \end{lemma}
 
@@ -1913,9 +1788,9 @@ representation.
     For every finite blocked region $\Lambda$ and every observable
     $X\in\mathcal A^{(d^L)}$ supported in $\Lambda$, the observable
     $\omega^{[L]}(X)$ is supported in
-    \begin{align}
+    \begin{align*}
         \Lambda+([-1,1]\cap\mathbb Z).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1935,9 +1810,9 @@ representation.
     a positive integer $L$ such that, for every finite blocked region
     $\Lambda$ and every observable $X\in\mathcal A^{(d^L)}$ supported in
     $\Lambda$, the observable $\omega^{[L]}(X)$ is supported in
-    \begin{align}
+    \begin{align*}
         \Lambda+([-1,1]\cap\mathbb Z).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1960,9 +1835,9 @@ representation.
     blocked region $\Lambda$ and every observable
     $X\in\mathcal A^{(d^L)}$ supported in $\Lambda$, the observable
     $\omega^{[L]}(X)$ is supported in
-    \begin{align}
+    \begin{align*}
         \Lambda+([-1,1]\cap\mathbb Z).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1976,15 +1851,9 @@ representation.
 
 \section{Support algebras of a quantum cellular automaton}
 
-Lines~2292--2298 of \cite{Cirac2017MPU} specify the finite local
-algebras, their canonical inclusions, translation covariance, and the locality
-inclusion
-\begin{align}
-    \omega(\mathcal A_\Lambda)
-     & \subseteq \mathcal A_{\Lambda+\mathcal N}.
-\end{align}
-Following \cite{Gross2012IndexTheory}, the finite-dimensional maps determined by this locality inclusion use the
-adjacent-pair ordering convention.
+The local algebras, their inclusions and the locality inclusion
+$\omega(\mathcal A_\Lambda)\subseteq\mathcal A_{\Lambda+\mathcal N}$ are those of
+\cite[lines~2292--2298]{Cirac2017MPU}; adjacent pairs are ordered as in \cite{Gross2012IndexTheory}.
 
 \begin{definition}[Finite-region restriction]
     \label{def:qca_finite_region_restriction}
@@ -1994,19 +1863,14 @@ adjacent-pair ordering convention.
     \uses{def:qca_local_algebra,def:qca_local_inclusion,def:qca_region_sumset,def:qca_quasi_local_observable,def:qca_propagates_within}
     Let $d>0$, let $\omega$ be a star-algebra automorphism of
     $\mathcal A^{(d)}$, and suppose that $\omega$ propagates within the finite
-    neighborhood $\mathcal N$.  For every finite region $\Lambda$, define
-    the finite-region restriction
-    \begin{align}
-        \omega_{\Lambda,\mathcal N}\colon\mathcal A_\Lambda
-         & \longrightarrow\mathcal A_{\Lambda+\mathcal N}
-    \end{align}
-    to be the unique star-algebra homomorphism satisfying
-    \begin{align}
-        \iota_{\Lambda+\mathcal N}
-        \bigl(\omega_{\Lambda,\mathcal N}(A)\bigr)
-         & =\omega\bigl(\iota_\Lambda(A)\bigr)
-        \qquad(A\in\mathcal A_\Lambda).
-    \end{align}
+    neighborhood $\mathcal N$.  For every finite region $\Lambda$, the
+    finite-region restriction $\omega_{\Lambda,\mathcal N}$ is the unique star-algebra homomorphism for which the square
+    commutes:
+    \begin{tnmath}
+        \[ \diagram{ \mathcal A_\Lambda & \mathcal A_{\Lambda+\mathcal N} \\ \mathcal A & \mathcal A
+            \\ \omega_{\Lambda,\mathcal N} : above, dashes \wire (1,2), (2,2) \\ \omega : below \wire (1,1), (2,1)
+            \\ \iota_\Lambda : left \wire (1,2), (1,1) \\ \iota_{\Lambda+\mathcal N} : right \wire (2,2), (2,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Finite-region restriction is an embedding]
@@ -2018,11 +1882,11 @@ adjacent-pair ordering convention.
     \uses{def:qca_finite_region_restriction}
     The finite-region restriction is injective, and for every
     $A\in\mathcal A_\Lambda$ one has
-    \begin{align}
+    \begin{align*}
         \iota_{\Lambda+\mathcal N}
         \bigl(\omega_{\Lambda,\mathcal N}(A)\bigr)
          & =\omega\bigl(\iota_\Lambda(A)\bigr).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2039,14 +1903,12 @@ adjacent-pair ordering convention.
     \lean{SpinSystem.PropagatesWithin.localRestriction_localInclusion}
     \leanok
     \uses{def:qca_finite_region_restriction}
-    If $\Lambda\subseteq\Gamma$, then for every
-    $A\in\mathcal A_\Lambda$,
-    \begin{align}
-        \omega_{\Gamma,\mathcal N}
-        \bigl(\iota_{\Lambda,\Gamma}(A)\bigr)
-         & =\iota_{\Lambda+\mathcal N,\Gamma+\mathcal N}
-        \bigl(\omega_{\Lambda,\mathcal N}(A)\bigr).
-    \end{align}
+    If $\Lambda\subseteq\Gamma$, then the square commutes:
+    \begin{tnmath}
+        \[ \diagram{ \mathcal A_\Lambda & \mathcal A_{\Lambda+\mathcal N} \\ \mathcal A_\Gamma & \mathcal A_{\Gamma+\mathcal N}
+            \\ \omega_{\Lambda,\mathcal N} : above \wire (1,2), (2,2) \\ \omega_{\Gamma,\mathcal N} : below \wire (1,1), (2,1)
+            \\ \iota_{\Lambda,\Gamma} : left \wire (1,2), (1,1) \\ \iota_{\Lambda+\mathcal N,\Gamma+\mathcal N} : right \wire (2,2), (2,1) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2063,14 +1925,14 @@ adjacent-pair ordering convention.
     \uses{def:qca_translation_covariant,def:qca_finite_local_translation,def:qca_finite_region_restriction}
     Suppose in addition that $\omega$ is translation covariant.  For
     $a\in\mathbb Z$ and $A\in\mathcal A_\Lambda$,
-    \begin{align}
+    \begin{align*}
         \iota_{(\Lambda+a)+\mathcal N}
         \bigl(\omega_{\Lambda+a,\mathcal N}
             (\tau_{a,\Lambda}(A))\bigr)
          & =\iota_{(\Lambda+\mathcal N)+a}
         \bigl(\tau_{a,\Lambda+\mathcal N}
             (\omega_{\Lambda,\mathcal N}(A))\bigr).
-    \end{align}
+    \end{align*}
     Here $(\Lambda+a)+\mathcal N=(\Lambda+\mathcal N)+a$.
 \end{lemma}
 
@@ -2091,18 +1953,18 @@ adjacent-pair ordering convention.
     Let $\Gamma,\Delta\subset\mathbb Z$ be disjoint finite regions.  Writing
     $\mathcal C_\Gamma$ and $\mathcal C_\Delta$ for their configuration
     spaces, restriction to the two regions gives
-    \begin{align}
+    \begin{align*}
         \mathcal C_{\Gamma\cup\Delta}
          & \simeq \mathcal C_\Gamma\times\mathcal C_\Delta,
-    \end{align}
+    \end{align*}
     with the $\Gamma$-configuration first.  Reindexing matrix rows and
     columns gives a star-algebra equivalence
-    \begin{align}
+    \begin{align*}
         \beta_{\Gamma,\Delta}\colon
         \mathcal A_{\Gamma\cup\Delta}
          & \simeq
         M_{\mathcal C_\Gamma\times\mathcal C_\Delta}(\mathbb C).
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Canonical inclusions in bipartite coordinates]
@@ -2112,21 +1974,16 @@ adjacent-pair ordering convention.
     \leanok
     \uses{def:qca_bipartite_local_algebra_coordinates,def:qca_local_inclusion}
     For $A\in\mathcal A_\Gamma$ and $B\in\mathcal A_\Delta$,
-    \begin{align}
-        \beta_{\Gamma,\Delta}(\iota_{\Gamma,\Gamma\cup\Delta}(A))
-         & =A\otimes\mathbf 1,  \\
-        \beta_{\Gamma,\Delta}(\iota_{\Delta,\Gamma\cup\Delta}(B))
-         & =\mathbf 1\otimes B.
-    \end{align}
+    \begin{tnmath}
+        \[ \beta_{\Gamma,\Delta}(\iota_{\Gamma,\Gamma\cup\Delta}(A)) = \tn{ A : up=\Gamma & | : up=\Delta }, \qquad
+            \beta_{\Gamma,\Delta}(\iota_{\Delta,\Gamma\cup\Delta}(B)) = \tn{ | : up=\Gamma & B : up=\Delta }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_bipartite_local_algebra_coordinates}
-    Evaluating both matrices on pairs of configurations shows that, for the first local
-    inclusion, restriction to $\Gamma$ gives the matrix coefficient of $A$,
-    while equality of the complementary $\Delta$-configurations gives the
-    matrix coefficient of the identity.  This is $A\otimes\mathbf 1$.
-    Interchanging the two regions gives $\mathbf 1\otimes B$.
+    The entry of the first inclusion at two configurations is the coefficient of $A$ on $\Gamma$ if they agree on
+    $\Delta$, and zero otherwise. The second is alike.
 \end{proof}
 
 \begin{lemma}[Inclusions of overlapping regions in tripartite coordinates]
@@ -2139,20 +1996,20 @@ adjacent-pair ordering convention.
     Let $\Lambda,\Gamma,\Delta$ be pairwise disjoint finite regions and let
     $\Theta=\Lambda\cup\Gamma\cup\Delta$. Restriction to the three regions
     gives a star-algebra equivalence
-    \begin{align}
+    \begin{align*}
         \beta_{\Lambda,\Gamma,\Delta}\colon\mathcal A_\Theta
          & \simeq
         M_{(\mathcal C_\Lambda\times\mathcal C_\Gamma)\times\mathcal C_\Delta}(\mathbb C).
-    \end{align}
+    \end{align*}
     For $A\in\mathcal A_{\Lambda\cup\Gamma}$ and
     $B\in\mathcal A_{\Gamma\cup\Delta}$, up to the associativity of the
     product of configuration spaces,
-    \begin{align}
-        \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Lambda\cup\Gamma,\Theta}(A))
-         & =\beta_{\Lambda,\Gamma}(A)\otimes\mathbf 1_\Delta, \\
-        \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Gamma\cup\Delta,\Theta}(B))
-         & =\mathbf 1_\Lambda\otimes\beta_{\Gamma,\Delta}(B).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Lambda\cup\Gamma,\Theta}(A)) & = \tn{ A : wide=2, up={\Lambda,\Gamma} & & | : up=\Delta }, \\
+            \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Gamma\cup\Delta,\Theta}(B)) & = \tn{ | : up=\Lambda & B : wide=2, up={\Gamma,\Delta} & }.
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2171,41 +2028,40 @@ adjacent-pair ordering convention.
     \leanok
     \uses{def:qca_finite_region_restriction,thm:qca_finite_region_restriction_embedding,def:qca_bipartite_local_algebra_coordinates}
     Define the finite local image by
-    \begin{align}
+    \begin{align*}
         \mathcal R_{\Lambda,\mathcal N}
          & =\omega_{\Lambda,\mathcal N}(\mathcal A_\Lambda)
         \subseteq\mathcal A_{\Lambda+\mathcal N}.
-    \end{align}
+    \end{align*}
     It is a star-subalgebra star-isomorphic to $\mathcal A_\Lambda$.  If
     $\Lambda+\mathcal N=\Gamma\cup\Delta$ with
     $\Gamma\cap\Delta=\varnothing$, then
-    \begin{align}
+    \begin{align*}
         \beta_{\Gamma,\Delta}
         (\mathcal R_{\Lambda,\mathcal N})
          & \subseteq
         M_{\mathcal C_\Gamma\times\mathcal C_\Delta}(\mathbb C)
-    \end{align}
+    \end{align*}
     is the bipartite matrix star-subalgebra to which the left and right
-    support-algebra constructions apply.  No support algebra is defined in
-    this statement.
+    support-algebra constructions apply.
 \end{definition}
 
 \begin{definition}[Nearest-neighbour pair regions]
     \label{def:qca_nearest_neighbor_pair_regions}
     \lean{SpinChain.evenPair,SpinChain.leftPair,SpinChain.rightPair}
     \leanok
-    For $x\in\mathbb Z$, set
-    \begin{align}
-        E_x & =\{2x,2x+1\},   &
-        L_x & =\{2x-1,2x\},   &
-        P_x & =\{2x+1,2x+2\}.
-        \label{eq:qca_pair_regions}
-    \end{align}
-    The order $L_x,P_x$ is the left--right factor order in equation
+    For $x\in\mathbb Z$, let $E_x=\{2x,2x+1\}$ and
+    \begin{tnmath}
+        \begin{equation}
+            \graph[gap=2]{ \site{1}{2x-1} \\ \site{2}{2x} \\ \site{3}{2x+1} \\ \site{4}{2x+2}
+                \\ L_x : region, blue, above \on (1,1)..(2,1) \\ P_x : region, orange, above \on (3,1)..(4,1)
+                \\ E_x : brace, below \on (2,1)..(3,1) }
+            \label{eq:qca_pair_regions}
+        \end{equation}
+    \end{tnmath}
+    The order $L_x,P_x$ is that of equation
     \texttt{RR2x} of
-    \cite[lines~1251--1266]{Gross2012IndexTheory}, and \cite[lines~2313--2318]{Cirac2017MPU} uses the same four-site
-    pair
-    localization.
+    \cite[lines~1251--1266]{Gross2012IndexTheory}; see also \cite[lines~2313--2318]{Cirac2017MPU}.
 \end{definition}
 
 \begin{lemma}[Geometry of the nearest-neighbour pair image]
@@ -2216,24 +2072,16 @@ adjacent-pair ordering convention.
     \leanok
     \uses{def:qca_nearest_neighbor_pair_regions}
     For the neighbourhood $\mathcal N=\{-1,0,1\}$,
-    \begin{align}
+    \begin{align*}
         E_x+\mathcal N & =L_x\cup P_x, &
         L_x\cap P_x    & =\varnothing, &
         P_x            & =L_{x+1}.
-        \label{eq:qca_pair_geometry}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
-    By (\ref{eq:qca_pair_regions}), adding $-1,0,1$ to the two
-    points of $E_x$ gives
-    \begin{align}
-        E_x+\{-1,0,1\}
-         & =\{2x-1,2x,2x+1,2x+2\}=L_x\cup P_x.
-    \end{align}
-    The largest point of $L_x$ is $2x$, while the smallest point of $P_x$
-    is $2x+1$, so the two sets are disjoint.  Finally,
-    $L_{x+1}=\{2x+1,2x+2\}=P_x$.
+    Read (\ref{eq:qca_pair_regions}): the neighbours of the two points of $E_x$ are
+    $\{2x-1,2x,2x+1,2x+2\}$, and $L_{x+1}=\{2x+1,2x+2\}$.
 \end{proof}
 
 \begin{definition}[Site-indexed support algebras]
@@ -2270,26 +2118,13 @@ adjacent-pair ordering convention.
         \subseteq M_{\mathcal C_{P_x}}(\mathbb C).
         \label{eq:qca_RR2x}
     \end{align}
-    After the canonical finite-region embeddings, these form one family of
-    star-subalgebras of the quasi-local algebra.  Here the matrix embedding is
-    the composition
-    \begin{align}
-        M_{\mathcal C_\Lambda}(\mathbb C)
-        \cong \mathcal A_\Lambda
-        \longrightarrow \mathcal A.
-    \end{align}
-    Under this identification, the canonical local inclusion in
-    \cite[lines~2292--2298]{Cirac2017MPU} is exactly the displayed
-    composition.
+    The canonical embeddings $M_{\mathcal C_\Lambda}(\mathbb C)\cong\mathcal A_\Lambda\to\mathcal A$ of
+    \cite[lines~2292--2298]{Cirac2017MPU} make them one family of
+    star-subalgebras of the quasi-local algebra.
     Formula (\ref{eq:qca_RR2x}) is equation \texttt{RR2x} in
-    \cite[lines~1261--1266]{Gross2012IndexTheory}.  Cirac et al. use the
-    homogeneous even factor in
-    \cite[lines~2322--2328]{Cirac2017MPU}; the odd factor and unified family
-    are given by the GNVW construction.
-
-    While GNVW allow the cell size $d(y)$ to depend on $y$, as documented in \cite{gap:gnvw12_site_dependent_adjacent_generation_scope} the present
-    definition treats a homogeneous chain with fixed cell size
-    $d$.
+    \cite[lines~1261--1266]{Gross2012IndexTheory}, for a fixed cell size $d$
+    \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}; its even factor is that of
+    \cite[lines~2322--2328]{Cirac2017MPU}.
 \end{definition}
 
 \begin{lemma}[Adjacent-pair support containment]
@@ -2306,13 +2141,9 @@ adjacent-pair ordering convention.
         M_{\mathcal C_{L_x}\times\mathcal C_{P_x}}(\mathbb C).
         \label{eq:qca_adjacent_pair_containment}
     \end{align}
-    This is the homogeneous, full-matrix instance used in the two-sided
-    containment at
-    \cite[lines~1276--1278]{Gross2012IndexTheory} (see \cite{gap:gnvw12_site_dependent_adjacent_generation_scope} for the homogeneous-chain scope),
-    whereas
-    at \cite[lines~2322--2328]{Cirac2017MPU} Cirac et al. state only the weaker inclusion in the left support algebra
-    tensored with the unrestricted right physical
-    factor.
+    This is the containment of \cite[lines~1276--1278]{Gross2012IndexTheory} for a homogeneous chain
+    \cite{gap:gnvw12_site_dependent_adjacent_generation_scope};
+    \cite[lines~2322--2328]{Cirac2017MPU} states the weaker inclusion with an unrestricted right factor.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2333,16 +2164,14 @@ adjacent-pair ordering convention.
     \uses{def:qca_site_indexed_support_algebras,def:qca_quasi_local_supported_in}
     If $\widehat{\mathcal R}_y$ denotes the canonical quasi-local copy of
     $\mathcal R_y$, then for every $x\in\mathbb Z$,
-    \begin{align}
+    \begin{align*}
         \widehat{\mathcal R}_{2x}   & \subseteq\mathcal A_{L_x}, &
         \widehat{\mathcal R}_{2x+1} & \subseteq\mathcal A_{P_x}.
-    \end{align}
+    \end{align*}
     More generally, the canonical image of any matrix on a finite region
     $\Lambda$ is supported in $\Lambda$.
-    This is the homogeneous specialization of the localization accompanying
-    equation \texttt{RR2x} in \cite[lines~1261--1274]{Gross2012IndexTheory}, with \cite{gap:gnvw12_site_dependent_adjacent_generation_scope} recording the
-    fixed-$d$
-    scope.
+    This is \cite[lines~1261--1274]{Gross2012IndexTheory} for fixed $d$
+    \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2369,10 +2198,8 @@ adjacent-pair ordering convention.
         \vee\iota_\Gamma(\mathcal A_\Gamma).
         \label{eq:qca_disjoint_region_generation}
     \end{align}
-    This is the expansion of an observable on several cells into a product of
-    observables on disjoint groups of cells used in \cite[lines~592--596]{Gross2012IndexTheory} and proved in \cite[lines~341--364]{SchumacherWerner2004QCA} for finite
-    cell
-    partitions.
+    See \cite[lines~592--596]{Gross2012IndexTheory} and, for finite cell partitions,
+    \cite[lines~341--364]{SchumacherWerner2004QCA}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2433,8 +2260,6 @@ adjacent-pair ordering convention.
          & =\mathcal A_{\mathrm{loc}}.
         \label{eq:qca_even_pair_algebraic_generation}
     \end{align}
-    The completion is not involved: this is an equality of algebras of local
-    observables.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2467,15 +2292,12 @@ adjacent-pair ordering convention.
     \uses{def:qca_site_indexed_support_algebras}
     For a star-algebra automorphism $\omega$ of the quasi-local algebra
     propagating within $\{-1,0,1\}$, define
-    \begin{align}
+    \begin{align*}
         G & =\bigvee_{y\in\mathbb Z}\widehat{\mathcal R}_y
         \subseteq\mathcal A.
-        \label{eq:qca_support_algebra_join}
-    \end{align}
-    Each $\widehat{\mathcal R}_y$ is contained in $G$.  This is the algebraic
-    join associated with the algebra generated by all $\mathcal R_y$ in
-    \cite[lines~1276--1279]{Gross2012IndexTheory}.  No claim that $G$ is
-    proper or that it fails to be norm closed is made here.
+    \end{align*}
+    Each $\widehat{\mathcal R}_y$ is contained in $G$; compare
+    \cite[lines~1276--1279]{Gross2012IndexTheory}.
 \end{definition}
 
 \begin{lemma}[Images of the pair algebras lie in the join]
@@ -2491,13 +2313,11 @@ adjacent-pair ordering convention.
     \end{align}
     and consequently
     $\omega\bigl(j(\mathcal A_{\mathrm{loc}})\bigr)\subseteq G$.
-    Inclusion (\ref{eq:qca_evenPair_image_in_support_algebra_join}) is the
-    containment
+    Inclusion (\ref{eq:qca_evenPair_image_in_support_algebra_join}) is
     $\alpha(\mathcal A_{2x}\otimes\mathcal A_{2x+1})\subseteq
         \mathcal R_{2x}\otimes\mathcal R_{2x+1}$
-    at \cite[lines~1276--1278]{Gross2012IndexTheory}, specialized as in \cite{gap:gnvw12_site_dependent_adjacent_generation_scope} to the homogeneous
-    fixed-$d$
-    setting.
+    of \cite[lines~1276--1278]{Gross2012IndexTheory} for fixed $d$
+    \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2529,14 +2349,10 @@ adjacent-pair ordering convention.
         \overline{G}^{\lVert\cdot\rVert} & =\mathcal A.
         \label{eq:qca_support_algebra_topological_generation}
     \end{align}
-    In \cite[lines~1276--1279]{Gross2012IndexTheory} the algebras
-    $\mathcal R_y$ are said to generate an algebra containing
-    $\alpha(\mathcal A(\mathbb Z))$, which equals $\mathcal A(\mathbb Z)$
-    because $\alpha$ is an automorphism.  Here this generation statement is
-    expressed by the norm-closure equality
-    (\ref{eq:qca_support_algebra_topological_generation}), specialized as in \cite{gap:gnvw12_site_dependent_adjacent_generation_scope} to the homogeneous
-    fixed-$d$
-    setting.
+    In \cite[lines~1276--1279]{Gross2012IndexTheory}, for fixed $d$
+    \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}, the algebras
+    $\mathcal R_y$ generate an algebra containing
+    $\alpha(\mathcal A(\mathbb Z))=\mathcal A(\mathbb Z)$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2557,10 +2373,8 @@ adjacent-pair ordering convention.
     \uses{def:qca_support_algebra_join,thm:qca_support_algebra_topological_generation}
     If $z\in\mathcal A$ satisfies $[z,R]=0$ for every $y\in\mathbb Z$ and
     every $R\in\widehat{\mathcal R}_y$, then $[z,A]=0$ for every
-    $A\in\mathcal A$.  This is the step from commutation with all
-    $\mathcal R_y$ to commutation in the quasi-local algebra at \cite[lines~1279--1282]{Gross2012IndexTheory}, under the homogeneous scope recorded in \cite{gap:gnvw12_site_dependent_adjacent_generation_scope} for fixed
-    cell
-    size.
+    $A\in\mathcal A$ \cite[lines~1279--1282]{Gross2012IndexTheory}, for fixed cell size
+    \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}.
 \end{corollary}
 
 \begin{proof}\leanok
@@ -2581,15 +2395,18 @@ adjacent-pair ordering convention.
     \leanok
     \uses{def:qca_nearest_neighbor_pair_regions}
     Let $T_x=(L_x\cup P_x)\cup P_{x+1}$. The three regions
-    $L_x,P_x,P_{x+1}$ are pairwise disjoint, and
-    \begin{align}
-        T_x & =\{2x-1,2x,2x+1,2x+2,2x+3,2x+4\}.
-    \end{align}
+    $L_x,P_x,P_{x+1}$ are pairwise disjoint, and $T_x=\{2x-1,\dots,2x+4\}$:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ \site{1}{2x-1} \\ \site{2}{2x} \\ \site{3}{2x+1} \\ \site{4}{2x+2} \\ \site{5}{2x+3} \\ \site{6}{2x+4}
+            \\ L_x : region, blue, above \on (1,1)..(2,1) \\ P_x : region, orange, above \on (3,1)..(4,1)
+            \\ P_{x+1} : region, green, above \on (5,1)..(6,1)
+            \\ E_x : brace, below \on (2,1)..(3,1) \\ E_{x+1} : brace, below \on (4,1)..(5,1) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_nearest_neighbor_pair_regions,lem:qca_nearest_neighbor_pair_geometry}
-    Unfolding the three pair definitions and comparing their six sites gives both disjointness relations.
+    Compare the six sites.
 \end{proof}
 
 \begin{lemma}[Commutation across the common physical pair]
@@ -2609,10 +2426,9 @@ adjacent-pair ordering convention.
     quasi-local observables commute.  Multiplicativity of $\omega$ preserves
     this equality.  Embed the two finite images into $\mathcal A_{T_x}$ and
     use the tripartite coordinates above to obtain
-    \begin{align}
-        (X\otimes\mathbf 1)(\mathbf 1\otimes Y)
-         & =(\mathbf 1\otimes Y)(X\otimes\mathbf 1).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[gap=1.3]{ X : up={L_x,P_x} & & | : up=P_{x+1} \\ | & Y & } = \tn[gap=1.3]{ | : up=L_x & Y : up={P_x,P_{x+1}} & \\ X & & | }. \]
+    \end{tnmath}
     The overlapping-support theorem, in the order
     $\operatorname{Spp}_{\mathrm R}(S_x)$ followed by
     $\operatorname{Spp}_{\mathrm L}(S_{x+1})$, gives the claim.
@@ -2640,7 +2456,7 @@ adjacent-pair ordering convention.
     \uses{def:qca_support_algebra_region,thm:qca_site_indexed_support_regions}
     Splitting according to the parity of $y$ and applying the corresponding
     localization of $\widehat{\mathcal R}_{2x}$ or
-    $\widehat{\mathcal R}_{2x+1}$ gives the three-site support.
+    $\widehat{\mathcal R}_{2x+1}$ gives the claim.
 \end{proof}
 
 \begin{lemma}[Classification of overlapping support regions]
@@ -2649,9 +2465,9 @@ adjacent-pair ordering convention.
     \leanok
     \uses{def:qca_support_algebra_region}
     If $y\ne z$, then $Q_y$ and $Q_z$ are disjoint unless
-    \begin{align}
+    \begin{align*}
         (y,z) & =(2x+1,2x+2)
-    \end{align}
+    \end{align*}
     for some $x$, or unless this ordered pair is reversed.
 \end{lemma}
 
@@ -2668,19 +2484,15 @@ adjacent-pair ordering convention.
     \leanok
     \uses{def:qca_site_indexed_support_algebras}
     Distinct members of the canonically embedded family commute elementwise:
-    \begin{align}
+    \begin{align*}
         [X,Y] & =0,
               & X\in\widehat{\mathcal R}_y,\quad
         Y\in\widehat{\mathcal R}_z,\quad y\ne z.
-    \end{align}
-    This is the homogeneous fixed-$d$ specialization of the
-    consecutive/disjoint argument in
-    \cite[lines~1270--1274]{Gross2012IndexTheory}, using Lemma
-    \texttt{sppcomm} from lines~1221--1246; compare
-    \cite[lines~1174--1194]{SchumacherWerner2004QCA}.  The four-site localization is established in
-    \cite[lines~2313--2329]{Cirac2017MPU}; see
-    \cite{gap:gnvw12_site_dependent_adjacent_generation_scope} for the
-    homogeneous scope of the adjacent-generation theorem.
+    \end{align*}
+    This is \cite[lines~1221--1246, 1270--1274]{Gross2012IndexTheory} for fixed $d$
+    \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}; compare
+    \cite[lines~1174--1194]{SchumacherWerner2004QCA} and
+    \cite[lines~2313--2329]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2722,29 +2534,24 @@ adjacent-pair ordering convention.
     \uses{def:qca_left_coefficient_set,def:qca_right_coefficient_set}
     Let $X\in M_{I\times J}(\mathbb C)$ and write $e_{rs}$ for the matrix
     units of either factor.  Then
-    \begin{align}
-        X^{\mathrm L}_{rs}\otimes\mathbf 1
-         & =\sum_{t\in J}
-        (\mathbf 1\otimes e_{tr})\,X\,(\mathbf 1\otimes e_{st}),
-        \label{eq:qca_left_coefficient_compression} \\
-        \mathbf 1\otimes X^{\mathrm R}_{ij}
-         & =\sum_{k\in I}
-        (e_{ki}\otimes\mathbf 1)\,X\,(e_{jk}\otimes\mathbf 1).
-        \label{eq:qca_right_coefficient_compression}
-    \end{align}
-    Every coefficient of the expansion used at
+    \begin{tnmath}
+        \begin{align}
+            X^{\mathrm L}_{rs}\otimes\mathbf 1 &= \tn{ X : up_2=r, down_2=s & & | } = \sum_{t\in J}\tn{ | & e_{tr} \\ X & \\ | & e_{st} }
+            \label{eq:qca_left_coefficient_compression} \\
+            \mathbf 1\otimes X^{\mathrm R}_{ij} &= \tn{ | & X : up_1=i, down_1=j & } = \sum_{k\in I}\tn{ e_{ki} & | \\ X & \\ e_{jk} & | }
+            \label{eq:qca_right_coefficient_compression}
+        \end{align}
+    \end{tnmath}
+    so the coefficients used at
     \cite[lines~1188--1191]{Gross2012IndexTheory} and
-    \cite[lines~1137--1169]{SchumacherWerner2004QCA} is therefore a sum of
-    products formed inside the ambient algebra.
+    \cite[lines~1137--1169]{SchumacherWerner2004QCA} are sums of
+    products inside the ambient algebra.
 \end{lemma}
 
 \begin{proof}\leanok
-    Entrywise comparison proves both formulas: on the left of
-    (\ref{eq:qca_left_coefficient_compression}), the entry at
-    $((i,t),(j,u))$ equals $X((i,r),(j,s))$ when $t=u$ and vanishes
-    otherwise.  On the right, the summand indexed by $t$ contributes
-    $X((i,r),(j,s))$ exactly when both second coordinates equal $t$, so the
-    sum over $t$ reproduces the same entry.  Exchanging the roles of the two factors yields~(\ref{eq:qca_right_coefficient_compression}).
+    The entry of the left-hand side of (\ref{eq:qca_left_coefficient_compression}) at
+    $((i,t),(j,u))$ is $X((i,r),(j,s))\,\delta_{tu}$. On the right, only the summand of index $t$ contributes to it, and
+    only for $t=u$, with the same value. The second formula is alike.
 \end{proof}
 
 \begin{lemma}[Quasi-local form of the coefficient compressions]
@@ -2768,18 +2575,16 @@ adjacent-pair ordering convention.
         \widehat{e^\Gamma_{ki}}\ \widehat A\ \widehat{e^\Gamma_{jk}},
         \label{eq:qca_quasi_local_right_compression}
     \end{align}
-    where a hat denotes the canonical image in the quasi-local algebra.  Both
-    right-hand sides are formed inside the quasi-local algebra alone.
+    where a hat denotes the canonical image in the quasi-local algebra.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:qca_support_coefficient_compression,thm:qca_bipartite_local_algebra_inclusions,lem:qca_quasi_local_observable}
-    In the bipartite coordinates the inclusion of $\mathcal A_\Gamma$ is
-    $X\mapsto X\otimes\mathbf 1$ and the inclusion of $\mathcal A_\Delta$ is
-    $Y\mapsto\mathbf 1\otimes Y$.  Passing
+    In the bipartite coordinates the inclusions of $\mathcal A_\Gamma$ and $\mathcal A_\Delta$ are
+    $X\mapsto X\otimes\mathbf 1$ and $Y\mapsto\mathbf 1\otimes Y$. Apply to
     (\ref{eq:qca_left_coefficient_compression}) and
-    (\ref{eq:qca_right_coefficient_compression}) through the inverse of the
-    bipartite coordinate equivalence, then apply the canonical map of
+    (\ref{eq:qca_right_coefficient_compression}) the inverse of the
+    coordinate equivalence and the canonical map of
     $\mathcal A_{\Gamma\cup\Delta}$ into the quasi-local algebra, under which
     a finite-region inclusion leaves the quasi-local observable unchanged.
 \end{proof}
@@ -2808,28 +2613,19 @@ adjacent-pair ordering convention.
          & =\widehat{\mathcal R}_{2x+3}.
         \label{eq:qca_two_site_covariance_parities}
     \end{align}
-    The displacement is two sites of the original chain (one blocked cell); the
-    shift automorphism in \cite[lines~1267--1268]{Gross2012IndexTheory} shows
-    that single-site translation exchanges the inequivalent even and odd support
-    algebras.
+    Two sites are one blocked cell; translation by one site exchanges the inequivalent even and odd support
+    algebras of a shift \cite[lines~1267--1268]{Gross2012IndexTheory}.
 
-    Covariance of the support algebras under translation is the identity
-    displayed at
-    \cite[lines~1218--1226]{SchumacherWerner2004QCA} for the algebras defined
-    at \cite[lines~1199--1206]{SchumacherWerner2004QCA}, and the ordered even
-    and odd factors are equation \texttt{RR2x} at
-    \cite[lines~1251--1266]{Gross2012IndexTheory}, while \cite[lines~2292--2298]{Cirac2017MPU} sets up the translation-covariant
-    fixed-$d$
-    chain.
-
-    This statement treats the one-dimensional invertible, homogeneous-$d$
-    setting; the arbitrary-dimensional, non-invertible homomorphism
-    generalization resolving \cite{gap:sw04_support_covariance_scope} is proved
+    Covariance is \cite[lines~1199--1206, 1218--1226]{SchumacherWerner2004QCA}, and the ordered even
+    and odd factors are equation \texttt{RR2x} of
+    \cite[lines~1251--1266]{Gross2012IndexTheory}, for the translation-covariant fixed-$d$
+    chain of \cite[lines~2292--2298]{Cirac2017MPU}
+    \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}.
+    Homomorphisms that are not invertible, in arbitrary dimension
+    \cite{gap:sw04_support_covariance_scope}, are treated
     in Section~\ref{sec:qca_arbitrary_dim_support_covariance}
     (Theorems~\ref{thm:qca_sw04_quasi_local_translated_support_covariance} and
-    \ref{thm:qca_spin_chain_hom_two_site_covariance}), while the separate
-    restriction from site-dependent GNVW cell sizes to a homogeneous chain is
-    recorded in \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}.
+    \ref{thm:qca_spin_chain_hom_two_site_covariance}).
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2875,18 +2671,11 @@ adjacent-pair ordering convention.
 \section{Arbitrary-dimensional support-algebra covariance}
 \label{sec:qca_arbitrary_dim_support_covariance}
 
-The coefficient-compression proof of support-algebra covariance does not use
-one-dimensionality or invertibility of the dynamics. We formulate local
-observable nets over an arbitrary additive lattice $V$ with finite nonempty
-on-site alphabet $\alpha$, construct their direct-limit and quasi-local
-$C^*$-algebras together with translation automorphisms, and prove translation
-covariance of embedded support algebras for an arbitrary unital star-algebra
-homomorphism $\gamma$ satisfying finite propagation and translation
-commutation \cite[lines~262--318, 920--941, 1137--1169,
-    1199--1226]{SchumacherWerner2004QCA}. Specializing to $V=\mathbb Z^s$ yields
-Schumacher--Werner's translated-support identity in every dimension $s$, and
-instantiating on the one-dimensional quasi-local algebra recovers two-site
-covariance without invertibility.
+The proof of covariance by coefficient compression uses neither
+one-dimensionality nor invertibility of the dynamics. It holds for every unital star-algebra
+homomorphism with finite propagation that commutes with the translations of an additive lattice $V$
+\cite[lines~262--318, 920--941, 1137--1169,
+    1199--1226]{SchumacherWerner2004QCA}; $V=\mathbb Z^s$ is the theorem of Schumacher and Werner.
 
 \begin{definition}[Lattice local observable algebras and translations]
     \label{def:qca_lattice_local_algebras}
@@ -2911,20 +2700,18 @@ covariance without invertibility.
     which acts on $\Lambda$ and acts as the identity on $\Gamma\setminus\Lambda$.
     Configuration reindexing along $y\mapsto y+a$ induces the local translation
     star-algebra isomorphism
-    \begin{align}
+    \begin{align*}
         \tau_{a,\Lambda}\colon\mathcal A(\Lambda)
          & \xrightarrow{\ \sim\ }\mathcal A(\Lambda+a).
-        \label{eq:qca_lattice_local_translation}
-    \end{align}
+    \end{align*}
     For disjoint finite regions $\Delta,\Gamma\subset V$, splitting
     $\mathcal C_{\Delta\cup\Gamma}\simeq\mathcal C_\Delta\times\mathcal C_\Gamma$
     induces the bipartite matrix coordinate star-algebra isomorphism
-    \begin{align}
+    \begin{align*}
         \Phi_{\Delta,\Gamma}\colon\mathcal A(\Delta\cup\Gamma)
          & \xrightarrow{\ \sim\ }
         M_{\mathcal C_\Delta\times\mathcal C_\Gamma}(\mathbb C).
-        \label{eq:qca_lattice_bipartite_coords}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Lattice algebraic local and quasi-local observable algebras]
@@ -2949,11 +2736,10 @@ covariance without invertibility.
         \iota^{\mathrm{loc}}_{\Lambda+a}\circ\tau_{a,\Lambda}$. The quasi-local
     $C^*$-algebra $\mathcal A(V)$ is the metric completion of
     $\mathcal A_{\mathrm{loc}}(V)$, with canonical local embeddings
-    \begin{align}
+    \begin{align*}
         \iota_\Lambda\colon\mathcal A(\Lambda)
          & \longrightarrow\mathcal A(V)
-        \label{eq:qca_lattice_quasi_local_embed}
-    \end{align}
+    \end{align*}
     and continuous translation star-automorphisms
     $\tau_a\colon\mathcal A(V)\xrightarrow{\sim}\mathcal A(V)$ extending
     $\tau^{\mathrm{loc}}_a$ \cite[lines~273--293]{SchumacherWerner2004QCA}.
@@ -3134,12 +2920,11 @@ covariance without invertibility.
     \uses{def:qca_net_embedded_support_algebra}
     For every homomorphism $\gamma\colon\mathcal A\to\mathcal A$ propagating
     within $\mathcal N$ and all finite regions $\Lambda,\Delta\subset V$,
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}\bigl(\gamma(\mathcal A(\Lambda)),
         \mathcal A(\Delta)\bigr)
          & \subseteq\iota_\Delta\bigl(\mathcal A(\Delta)\bigr).
-        \label{eq:qca_net_embedded_support_range}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -3215,14 +3000,20 @@ covariance without invertibility.
     For every dimension $s\in\mathbb N$, on the cubic lattice $\mathbb Z^s$
     define the nearest-neighbour scheme $\mathcal N$, the unit cube $\Box$, the
     quadrant shift set $Q$, and the positive quadrant vector $\mathbf 1$ by
-    \begin{align}
+    \begin{align*}
         \mathcal N & =\{-1,0,1\}^s, &
         \Box       & =\{0,1\}^s,    &
         Q          & =\{-1,+1\}^s,  &
         \mathbf 1  & =(+1,\dots,+1)
-        \label{eq:qca_cubic_lattice_geometry}
-    \end{align}
-    \cite[lines~920--941]{SchumacherWerner2004QCA}.
+    \end{align*}
+    \cite[lines~920--941]{SchumacherWerner2004QCA}. For $s=2$ the four cubes $\Box+q$ are
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : point \at (x,y) \for x=-1..2, y=-1..2
+            \\ \Box+(-1,+1) : region, blue, left \on (-1,1)..(0,2) \\ \Box+(+1,+1) : region, orange, right \on (1,1)..(2,2)
+            \\ \Box+(-1,-1) : region, green, left \on (-1,-1)..(0,0) \\ \Box+(+1,-1) : region, violet, right \on (1,-1)..(2,0)
+            \\ \wire (-.3,-.3)..(1.3,1.3) : dashes } \]
+    \end{tnmath}
+    with $\Box$ dashed.
 \end{definition}
 
 \begin{lemma}[Cardinality of the unit cube]
@@ -3317,11 +3108,10 @@ covariance without invertibility.
     \leanok
     \uses{thm:qca_quadrant_unit_cubes_cover,thm:qca_quadrant_unit_cubes_disjoint}
     For every $s\in\mathbb N$ and every $q\in Q$,
-    \begin{align}
+    \begin{align*}
         (\Box+\mathcal N)\setminus(\Box+q)
          & =\bigcup_{q'\in Q\setminus\{q\}}(\Box+q')
-        \label{eq:qca_unit_cube_sdiff_quadrant}
-    \end{align}
+    \end{align*}
     \cite[lines~938--940 and 1199--1206]{SchumacherWerner2004QCA}.
 \end{lemma}
 
@@ -3341,12 +3131,11 @@ covariance without invertibility.
     $\mathbb Z^s$, a unital star-algebra homomorphism $\gamma$ propagating
     within $\mathcal N=\{-1,0,1\}^s$, and any vector $q\in\mathbb Z^s$ (in
     particular $q\in Q$), define the quadrant support algebra
-    \begin{align}
+    \begin{align*}
         \mathcal B_q
          & =\operatorname{Spp}\bigl(\gamma(\mathcal A(\Box)),
         \mathcal A(\Box+q)\bigr)\subseteq\mathcal A(\Box+q)
-        \label{eq:qca_quadrant_support_algebra}
-    \end{align}
+    \end{align*}
     \cite[lines~1199--1206]{SchumacherWerner2004QCA}.
 \end{definition}
 
@@ -3361,12 +3150,11 @@ covariance without invertibility.
     propagating within $\mathcal N=\{-1,0,1\}^s$ and commuting with all
     translations $(\tau_a)_{a\in\mathbb Z^s}$. Then for all
     $q,q_1\in\mathbb Z^s$,
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}\bigl(\gamma(\mathcal A(\Box+q_1-q)),
         \mathcal A(\Box+q_1)\bigr)
          & =\tau_{q_1-q}(\mathcal B_q)
-        \label{eq:qca_sw04_translated_support_covariance}
-    \end{align}
+    \end{align*}
     \cite[lines~309--318, 920--941, and 1199--1226]{SchumacherWerner2004QCA}.
 \end{theorem}
 
@@ -3387,13 +3175,12 @@ covariance without invertibility.
     $\gamma\colon\mathcal A(\mathbb Z^s)\to\mathcal A(\mathbb Z^s)$ propagating
     within $\mathcal N=\{-1,0,1\}^s$ and commuting with all quasi-local
     translations $\tau_a$,
-    \begin{align}
+    \begin{align*}
         \operatorname{Spp}\bigl(\gamma(\mathcal A(\Box+q_1-q)),
         \mathcal A(\Box+q_1)\bigr)
          & =\tau_{q_1-q}(\mathcal B_q)
         \qquad(q,q_1\in\mathbb Z^s)
-        \label{eq:qca_sw04_quasi_local_covariance}
-    \end{align}
+    \end{align*}
     in the quasi-local $C^*$-algebra $\mathcal A(\mathbb Z^s)$
     \cite[lines~309--318, 920--941, and 1199--1226]{SchumacherWerner2004QCA}.
 \end{theorem}
@@ -3417,13 +3204,12 @@ covariance without invertibility.
     homomorphism $\gamma\colon\mathcal A\to\mathcal A$ propagating within
     $\{-1,0,1\}$, define the site-indexed embedded support-algebra family
     $(\widehat{\mathcal R}^{\gamma}_y)_{y\in\mathbb Z}$ by
-    \begin{align}
+    \begin{align*}
         \widehat{\mathcal R}^{\gamma}_{2x}
          & =\operatorname{Spp}\bigl(\gamma(\mathcal A_{E_x}),\mathcal A_{L_x}\bigr), &
         \widehat{\mathcal R}^{\gamma}_{2x+1}
          & =\operatorname{Spp}\bigl(\gamma(\mathcal A_{E_x}),\mathcal A_{P_x}\bigr)
-        \label{eq:qca_hom_embedded_support}
-    \end{align}
+    \end{align*}
     \cite[lines~1199--1206]{SchumacherWerner2004QCA},
     \cite[lines~1251--1266]{Gross2012IndexTheory}.
 \end{definition}
@@ -3471,11 +3257,10 @@ covariance without invertibility.
     homomorphism of the one-dimensional quasi-local algebra that propagates
     within $\{-1,0,1\}$ and commutes with all translations. Then for every
     $y\in\mathbb Z$,
-    \begin{align}
+    \begin{align*}
         \tau_2\bigl(\widehat{\mathcal R}^{\gamma}_y\bigr)
          & =\widehat{\mathcal R}^{\gamma}_{y+2}
-        \label{eq:qca_hom_two_site_covariance}
-    \end{align}
+    \end{align*}
     \cite[lines~309--318 and 1218--1226]{SchumacherWerner2004QCA},
     \cite[lines~1251--1266]{Gross2012IndexTheory}.
 \end{theorem}
@@ -3521,12 +3306,11 @@ covariance without invertibility.
 
 \section{Quantum cellular automata from finite-local data}
 
-In \cite[lines~2300--2306]{Cirac2017MPU}, eventual constancy of finite-chain
-conjugation defines a norm-preserving star-algebra automorphism of
-$\mathcal A_{\mathrm{loc}}$ satisfying the support bound
-$\mathcal N=[-4D^4,4D^4]\cap\mathbb Z$ and translation covariance, extending
-uniquely to $\mathcal A$. The following statements develop this direct-limit
-completion from compatible forward and inverse finite-local actions.
+In \cite[lines~2300--2306]{Cirac2017MPU}, finite-chain conjugations that are eventually constant define a
+norm-preserving automorphism of
+$\mathcal A_{\mathrm{loc}}$, with support bound
+$\mathcal N=[-4D^4,4D^4]\cap\mathbb Z$ and translation covariant, which extends
+uniquely to $\mathcal A$. This section carries out the extension.
 
 \begin{definition}[Compatible finite-local automorphism data]
     \label{def:qca_compatible_local_automorphism}
@@ -3534,23 +3318,23 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{thm:qca_algebraic_local_algebra_universal}
     For each finite region $\Lambda$, let
-    \begin{align}
+    \begin{align*}
         f_\Lambda,g_\Lambda\colon\mathcal A_\Lambda
          & \longrightarrow\mathcal A_{\mathrm{loc}}
-    \end{align}
+    \end{align*}
     be star-algebra homomorphisms such that, whenever
     $\Lambda\subseteq\Gamma$,
-    \begin{align}
+    \begin{align*}
         f_\Gamma\circ\iota_{\Lambda,\Gamma} & =f_\Lambda, &
         g_\Gamma\circ\iota_{\Lambda,\Gamma} & =g_\Lambda.
-    \end{align}
+    \end{align*}
     Let $f,g\colon\mathcal A_{\mathrm{loc}}\to
         \mathcal A_{\mathrm{loc}}$ be the maps induced by these compatible
     families.  Compatible finite-local automorphism data require
-    \begin{align}
+    \begin{align*}
         g(f_\Lambda(A)) & =\iota_\Lambda(A), &
         f(g_\Lambda(A)) & =\iota_\Lambda(A)
-    \end{align}
+    \end{align*}
     for every $A\in\mathcal A_\Lambda$.
 \end{definition}
 
@@ -3561,15 +3345,15 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{def:qca_compatible_local_automorphism,thm:qca_algebraic_local_algebra_universal}
     The compatible families induce star-algebra homomorphisms
-    \begin{align}
+    \begin{align*}
         f,g\colon\mathcal A_{\mathrm{loc}}
          & \longrightarrow\mathcal A_{\mathrm{loc}}.
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{proof}\leanok
     \uses{thm:qca_algebraic_local_algebra_universal}
-    The star-algebra universal property applied to each compatible family produces both homomorphisms.
+    Apply the universal property of $\mathcal A_{\mathrm{loc}}$ to each family.
 \end{proof}
 
 \begin{lemma}[Evaluation of the induced homomorphisms]
@@ -3579,10 +3363,10 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{def:qca_compatible_local_homs}
     For every finite region $\Lambda$ and $A\in\mathcal A_\Lambda$,
-    \begin{align}
+    \begin{align*}
         f(\iota_\Lambda(A)) & =f_\Lambda(A), &
         g(\iota_\Lambda(A)) & =g_\Lambda(A).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -3597,10 +3381,10 @@ completion from compatible forward and inverse finite-local actions.
     \uses{def:qca_compatible_local_automorphism,def:qca_compatible_local_homs}
     Compatible finite-local automorphism data determine a star-algebra
     equivalence
-    \begin{align}
+    \begin{align*}
         F\colon\mathcal A_{\mathrm{loc}}
          & \simeq\mathcal A_{\mathrm{loc}}
-    \end{align}
+    \end{align*}
     whose forward and inverse maps are $f$ and $g$, respectively.
 \end{definition}
 
@@ -3608,10 +3392,10 @@ completion from compatible forward and inverse finite-local actions.
     \uses{def:qca_compatible_local_automorphism,lem:qca_compatible_local_homs_evaluation}
     By induction on finite-region representatives in the algebraic direct limit,
     the two inverse assumptions give
-    \begin{align}
+    \begin{align*}
         g(f(\iota_\Lambda(A))) & =g(f_\Lambda(A))=\iota_\Lambda(A), \\
         f(g(\iota_\Lambda(A))) & =f(g_\Lambda(A))=\iota_\Lambda(A).
-    \end{align}
+    \end{align*}
     Thus $f$ and $g$ are mutually inverse.
 \end{proof}
 
@@ -3622,9 +3406,9 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{def:qca_compatible_algebraic_equiv,def:qca_compatible_local_homs}
     For every $A\in\mathcal A_{\mathrm{loc}}$,
-    \begin{align}
+    \begin{align*}
         F(A) & =f(A), & F^{-1}(A) & =g(A).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -3638,9 +3422,9 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{def:qca_compatible_local_automorphism,def:qca_algebraic_local_operator_norm}
     Assume $d>0$.  The forward local norm hypothesis is
-    \begin{align}
+    \begin{align*}
         \lVert f_\Lambda(A)\rVert & =\lVert A\rVert
-    \end{align}
+    \end{align*}
     for every finite region $\Lambda$ and every $A\in\mathcal A_\Lambda$.
 \end{definition}
 
@@ -3651,21 +3435,21 @@ completion from compatible forward and inverse finite-local actions.
     \uses{def:qca_compatible_algebraic_equiv,def:qca_compatible_local_norm,def:qca_algebraic_local_operator_norm}
     Under the forward local norm hypothesis, every
     $A\in\mathcal A_{\mathrm{loc}}$ satisfies
-    \begin{align}
+    \begin{align*}
         \lVert F(A)\rVert & =\lVert A\rVert.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:qca_compatible_algebraic_equiv_evaluation,lem:qca_compatible_local_homs_evaluation,def:qca_algebraic_local_operator_norm}
     By induction on finite-region representatives, for
     $A=\iota_\Lambda(A_\Lambda)$,
-    \begin{align}
+    \begin{align*}
         \lVert F(A)\rVert
          & =\lVert f_\Lambda(A_\Lambda)\rVert
         =\lVert A_\Lambda\rVert
         =\lVert A\rVert.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Forward and inverse algebraic isometries]
@@ -3676,10 +3460,10 @@ completion from compatible forward and inverse finite-local actions.
     \uses{lem:qca_compatible_algebraic_norm,def:qca_compatible_algebraic_equiv}
     Under the forward local norm hypothesis, for all
     $A,B\in\mathcal A_{\mathrm{loc}}$,
-    \begin{align}
+    \begin{align*}
         \lVert F(A)-F(B)\rVert           & =\lVert A-B\rVert, &
         \lVert F^{-1}(A)-F^{-1}(B)\rVert & =\lVert A-B\rVert.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -3696,9 +3480,9 @@ completion from compatible forward and inverse finite-local actions.
     \uses{lem:qca_compatible_algebraic_isometry}
     Under the forward local norm hypothesis, every
     $A\in\mathcal A_{\mathrm{loc}}$ satisfies
-    \begin{align}
+    \begin{align*}
         \lVert F^{-1}(A)\rVert & =\lVert A\rVert.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -3714,9 +3498,9 @@ completion from compatible forward and inverse finite-local actions.
     \uses{def:qca_compatible_algebraic_equiv,lem:qca_compatible_algebraic_isometry,def:completion_star_alg_equiv}
     Under the forward local norm hypothesis, the algebraic equivalence extends
     to a star-algebra equivalence
-    \begin{align}
+    \begin{align*}
         \overline F\colon\mathcal A & \simeq\mathcal A
-    \end{align}
+    \end{align*}
     of the quasi-local completion.
 \end{definition}
 
@@ -3734,11 +3518,15 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{def:qca_compatible_quasi_local_equiv,def:completion_star_alg_equiv}
     Let $j\colon\mathcal A_{\mathrm{loc}}\to\mathcal A$ be the canonical
-    completion map.  For every $A\in\mathcal A_{\mathrm{loc}}$,
-    \begin{align}
-        \overline F(j(A))      & =j(F(A)),      &
-        \overline F^{-1}(j(A)) & =j(F^{-1}(A)).
-    \end{align}
+    completion map. Then both squares commute:
+    \begin{tnmath}
+        \[ \diagram{ \mathcal A_{\mathrm{loc}} & \mathcal A_{\mathrm{loc}} \\ \mathcal A & \mathcal A
+            \\ F : above \wire (1,2), (2,2) \\ \overline F : below \wire (1,1), (2,1)
+            \\ j : left \wire (1,2), (1,1) \\ j : right \wire (2,2), (2,1) } \qquad\qquad
+            \diagram{ \mathcal A_{\mathrm{loc}} & \mathcal A_{\mathrm{loc}} \\ \mathcal A & \mathcal A
+            \\ F^{-1} : above \wire (1,2), (2,2) \\ \overline F^{-1} : below \wire (1,1), (2,1)
+            \\ j : left \wire (1,2), (1,1) \\ j : right \wire (2,2), (2,1) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -3754,18 +3542,18 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{lem:qca_compatible_quasi_local_dense_evaluation,lem:qca_compatible_algebraic_equiv_evaluation,lem:qca_compatible_local_homs_evaluation,def:qca_quasi_local_observable}
     For every finite region $\Lambda$ and $A\in\mathcal A_\Lambda$,
-    \begin{align}
+    \begin{align*}
         \overline F(j_\Lambda(A))      & =j(f_\Lambda(A)), &
         \overline F^{-1}(j_\Lambda(A)) & =j(g_\Lambda(A)).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:qca_compatible_quasi_local_dense_evaluation,lem:qca_compatible_algebraic_equiv_evaluation,lem:qca_compatible_local_homs_evaluation}
-    Substituting $j_\Lambda=j\circ\iota_\Lambda$ into the dense evaluation
-    formulas and using
-    $F(\iota_\Lambda(A))=f_\Lambda(A)$ and
-    $F^{-1}(\iota_\Lambda(A))=g_\Lambda(A)$.
+    Substitute $j_\Lambda=j\circ\iota_\Lambda$ into
+    Lemma~\ref{lem:qca_compatible_quasi_local_dense_evaluation}, and use
+    $F\circ\iota_\Lambda=f_\Lambda$ and
+    $F^{-1}\circ\iota_\Lambda=g_\Lambda$.
 \end{proof}
 
 \begin{definition}[Finite-local support bound]
@@ -3775,11 +3563,11 @@ completion from compatible forward and inverse finite-local actions.
     \uses{def:qca_compatible_local_automorphism,def:qca_supported_in,def:qca_region_sumset}
     For a finite neighborhood $\mathcal N\subset\mathbb Z$, the forward family
     has support bound $\mathcal N$ if
-    \begin{align}
+    \begin{align*}
         f_\Lambda(A) & \in
         \iota_{\Lambda+\mathcal N}
         (\mathcal A_{\Lambda+\mathcal N})
-    \end{align}
+    \end{align*}
     for every finite region $\Lambda$ and every $A\in\mathcal A_\Lambda$.
 \end{definition}
 
@@ -3797,11 +3585,11 @@ completion from compatible forward and inverse finite-local actions.
     For $X=j_\Lambda(A)$ supported in $\Lambda$, the local support bound gives
     $B\in\mathcal A_{\Lambda+\mathcal N}$ such that
     $f_\Lambda(A)=\iota_{\Lambda+\mathcal N}(B)$.  Then
-    \begin{align}
+    \begin{align*}
         \overline F(X)
          & =j(f_\Lambda(A))
         =j_{\Lambda+\mathcal N}(B),
-    \end{align}
+    \end{align*}
     so the image is supported in $\Lambda+\mathcal N$.
 \end{proof}
 
@@ -3812,10 +3600,10 @@ completion from compatible forward and inverse finite-local actions.
     \uses{def:qca_compatible_local_automorphism,def:qca_algebraic_local_translation}
     The forward family commutes with unit translation if, for every finite
     region $\Lambda$ and every $A\in\mathcal A_\Lambda$,
-    \begin{align}
+    \begin{align*}
         f_{\Lambda+1}(\tau_{1,\Lambda}(A))
          & =\tau_1(f_\Lambda(A)).
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Algebraic commutation with unit translation]
@@ -3825,21 +3613,20 @@ completion from compatible forward and inverse finite-local actions.
     \uses{def:qca_compatible_local_unit_translation,def:qca_compatible_algebraic_equiv,def:qca_algebraic_local_translation}
     If the finite-local unit-translation formula holds, then every
     $A\in\mathcal A_{\mathrm{loc}}$ satisfies
-    \begin{align}
+    \begin{align*}
         F(\tau_1(A)) & =\tau_1(F(A)).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_compatible_local_unit_translation,lem:qca_compatible_algebraic_equiv_evaluation,lem:qca_compatible_local_homs_evaluation,def:qca_algebraic_local_translation}
-    By induction on finite-region representatives, for
-    $A=\iota_\Lambda(A_\Lambda)$.  Then
-    \begin{align}
+    For $A=\iota_\Lambda(A_\Lambda)$,
+    \begin{align*}
         F(\tau_1(A))
          & =f_{\Lambda+1}(\tau_{1,\Lambda}(A_\Lambda))
         =\tau_1(f_\Lambda(A_\Lambda))
         =\tau_1(F(A)).
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Translation covariance from unit translation]
@@ -3856,12 +3643,12 @@ completion from compatible forward and inverse finite-local actions.
     By Lemma~\ref{thm:qca_translation_covariant_iff_commute_one}, it suffices
     to prove that $\overline F$ commutes with translation by one site.  By continuity
     on the completion, on every $A\in\mathcal A_{\mathrm{loc}}$,
-    \begin{align}
+    \begin{align*}
         \overline F(\overline\tau_1(j(A)))
          & =j(F(\tau_1(A)))
         =j(\tau_1(F(A)))
         =\overline\tau_1(\overline F(j(A))).
-    \end{align}
+    \end{align*}
     The equality set is closed because both composites are continuous, so the
     identity extends from the canonical dense subalgebra to the completion.
 \end{proof}
@@ -3879,9 +3666,7 @@ completion from compatible forward and inverse finite-local actions.
 
 \begin{proof}\leanok
     \uses{thm:qca_compatible_local_propagation,thm:qca_compatible_translation_covariant}
-    The support hypothesis gives a finite forward propagation neighborhood,
-    while the unit-translation formula gives translation covariance.  These
-    are exactly the two defining properties of a one-dimensional QCA.
+    These are Lemmas~\ref{thm:qca_compatible_local_propagation} and~\ref{thm:qca_compatible_translation_covariant}.
 \end{proof}
 
 \input{chapter/ch28_qca_support_factors}
@@ -3890,6 +3675,23 @@ completion from compatible forward and inverse finite-local actions.
 
 \input{chapter/ch28_qca_margolus_gates}
 
+
+\begin{tntensors}
+    \tntype{outputright}{up, right, down}[tri-right]
+    \tntype{outputleft}{up, left, down}[tri-left]
+    \tndeclare{W}{mpo, gray, wide=2, up*2, down*2}
+    \tndeclare{X_1,X_1',Y_1}{outputright, blue, down[blue, heavy]}
+    \tndeclare{X_2,X_2',Y_2}{outputleft, orange, down[orange, heavy]}
+    \tndefine{\gateu}{u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gateuprime}{u' : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gatev}{v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\gatevprime}{v' : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\gateV}{V : gate, wide=2, violet, down_1[orange, heavy], down_2[blue, heavy]}
+    \tndeclare{\mathcal U}{mpo, gray}
+    \tndeclare{x,x^\dagger}{gate, green, up[orange, heavy], down[orange, heavy]}
+    \tndeclare{y,y^\dagger}{gate, green, up[blue, heavy], down[blue, heavy]}
+\end{tntensors}
+
 \begin{definition}[A two-site tensor constructed from two unitary gates]
     \label{def:mpu_tensor_from_two_gates}
     \lean{MPOTensor.standardFormTensorOfGates,
@@ -3897,24 +3699,26 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{def:mpu_supplied_two_site_standard_form}
     Let $d,\ell,r>0$ and let
-    \begin{align}
+    \begin{align*}
         u                                 & : \mathbb C^d\otimes\mathbb C^d\longrightarrow
         \mathbb C^\ell\otimes\mathbb C^r, &
         v                                 & : \mathbb C^r\otimes\mathbb C^\ell\longrightarrow
         \mathbb C^d\otimes\mathbb C^d
-    \end{align}
+    \end{align*}
     be unitary. Set $D=dr$ and identify a virtual coordinate with
     $\beta=(x,s)\in\{1,\ldots,d\}\times\{1,\ldots,r\}$. Define
-    \begin{align}
-        (X_1)_{(i,\beta),s'} & =\delta_{\beta,(i,s')},           &
-        (X_2)_{(\beta,i),t}  & =v_{(x,i),(s,t)},                   \\
-        W_{(i_1,i_2),(j_1,j_2);\alpha,\gamma}
-                             & =\sum_{t,s}(X_2)_{(\alpha,i_1),t}
-        u_{(t,s),(j_1,j_2)}(X_1)_{(i_2,\gamma),s}.
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ X_1 : up=i, right=\beta, down=s' } = \tn{ \llcorner : up=i, right=x \\ \ulcorner : down[blue,heavy]=s', right[blue,heavy]=s } \qquad
+            \tn{ X_2 : up=i, left=\beta, down=t } = \tn{ \urcorner : left=x & \\ \gatev, up_2=i, down_2=t & \\ \lrcorner : up[blue,heavy], left[blue,heavy]=s & } \\
+            \tn{ W : up={i_1,i_2}, down={j_1,j_2} & } = \tn{ X_2 : up=i_1 & X_1 : up=i_2 \\ \gateu : down={j_1,j_2} & }
+        \end{gather*}
+    \end{tnmath}
+    where $\ell$ is the dimension of the orange lines and $r$ that of the blue ones.
     The half factors satisfy
-    $v_{(i_1,i_2),(s,t)}=\sum_\beta
-        (X_1)_{(i_1,\beta),s}(X_2)_{(\beta,i_2),t}$.
+    \begin{tnmath}
+        \[ \tn{ X_1 & X_2 } = \tn{ \gatev & }. \]
+    \end{tnmath}
     Thus $W$ has the supplied standard form of
     \cite[equation~\textup{StandardForm}, lines~603--622]{Cirac2017MPU}.
     The physical site of $W$ is an ordered pair of the original sites.
@@ -3927,18 +3731,20 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{def:mpu_tensor_from_two_gates,thm:mpu_supplied_two_site_periodic_circuit}
     At every positive ring length $N$, the periodic operator of the
-    constructed tensor is, in ordered pair coordinates,
-    \begin{align}
-        U_W^{(N)}=V_{\rm shifted}^{(N)}U_{\rm unshifted}^{(N)}.
-    \end{align}
-    Consequently $W$ is a matrix product unitary. This includes $N=1$;
-    periodic unitarity is derived from the two gates.
+    constructed tensor is, in ordered pair coordinates (drawn for $N=3$),
+    \begin{tnmath}
+        \begin{align*}
+            U_W^{(N)} & = \tn[trace]{ X_2 & X_1 & X_2 & X_1 & X_2 & X_1 \\ \gateu & & \gateu & & \gateu & } \\
+                & = \tn[trace]{ X_2 & \gatev & & \gatev & & X_1 \\ \gateu & & \gateu & & \gateu & }
+                  = V_{\rm shifted}^{(N)}U_{\rm unshifted}^{(N)}.
+        \end{align*}
+    \end{tnmath}
+    Consequently $W$ is a matrix product unitary. This includes $N=1$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Use the supplied standard form constructed in
-    Definition~\ref{def:mpu_tensor_from_two_gates} in the general periodic
-    circuit identity. Both layers are unitary, and their product is unitary.
+    The bond between $X_1$ and $X_2$ contracts to $v$, by Definition~\ref{def:mpu_tensor_from_two_gates}. Both layers are
+    unitary.
 \end{proof}
 
 \begin{lemma}[A tensor in canonical form for given standard-form gates]
@@ -3965,9 +3771,10 @@ completion from compatible forward and inverse finite-local actions.
     with the vectors $x_{i,t}=((X_2)_{(k,i),t})_k$ spanning $\mathbb C^K$ and the
     vectors $y_{i,s}=((X_1)_{(i,k),s})_k$ spanning its dual, which is possible at
     the rank $K$. The tensor contracted through $u$ has letters
-    \begin{align}
-        W^{(i_1,i_2),j}=\sum_{t,s}u_{(t,s),j}\,x_{i_1,t}y_{i_2,s}^{\mathsf T}.
-    \end{align}
+    \begin{tnmath}
+        \[ W^{(i_1,i_2),j} = \tn{ X_2 : up=i_1 & X_1 : up=i_2 \\ \gateu : down={j_1,j_2} & }
+            = \sum_{t,s}u_{(t,s),j}\,x_{i_1,t}y_{i_2,s}^{\mathsf T}, \qquad j=(j_1,j_2). \]
+    \end{tnmath}
     Pairing with the conjugate rows of the unitary $u$ isolates every outer
     product $x_{i_1,t}y_{i_2,s}^{\mathsf T}$, so the letters span all
     $K\times K$ matrices. An invariant projection $P$ would satisfy
@@ -4013,9 +3820,11 @@ completion from compatible forward and inverse finite-local actions.
     replacing the half factors by $X_1X^{-1}$ and $XX_2$ preserves the
     standard-form gates $(u,v)$ and all periodic operators. For the second
     part, cyclicity of the trace gives
-    $\tr(\mathcal U^{(0,0)}\mathcal U^{(0,0)}\mathcal U^{(1,1)}\mathcal U^{(1,1)})
-        =\tr(\mathcal U^{(1,1)}\mathcal U^{(0,0)}\mathcal U^{(0,0)}\mathcal U^{(1,1)})$,
-    contradicting $+1=-1$ on the alternating circuit of $(u,v)$ at $N=2$
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal U : up=0, down=0 & \mathcal U : up=0, down=0 & \mathcal U : up=1, down=1 & \mathcal U : up=1, down=1 }
+            = \tn[trace]{ \mathcal U : up=1, down=1 & \mathcal U : up=0, down=0 & \mathcal U : up=0, down=0 & \mathcal U : up=1, down=1 }, \]
+    \end{tnmath}
+    whereas the alternating circuit of $(u,v)$ at $N=2$ gives $+1$ and $-1$
     (evaluated by Lemma~\ref{lem:mpu_tensor_from_gates_periodic_circuit}).
 \end{proof}
 
@@ -4025,18 +3834,19 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{def:mpu_tensor_from_two_gates}
     If $x\in U(\ell)$ and $y\in U(r)$, replace the supplied gates by
-    \begin{align}
-        u'=(x\otimes y)u,\qquad v'=v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \gateuprime & } = \tn{ x & y \\ \gateu & }, \qquad \tn{ \gatevprime & } = \tn{ \gatev & \\ y^\dagger & x^\dagger }. \]
+    \end{tnmath}
     The tensors constructed from $(u,v)$ and $(u',v')$ generate identical
-    periodic operators at every positive length. These are the cancelling
-    intermediate basis changes in the generalized Margolus construction.
+    periodic operators at every positive length.
 \end{lemma}
 \begin{proof}
     \leanok
-    Apply the gate sufficiency direction of the fundamental theorem to
-    the two constructed supplied standard forms. Each intermediate basis
-    change cancels its adjoint in the adjacent circuit layer.
+    By the sufficiency direction of the fundamental theorem for the two standard forms. Each
+    basis change cancels its adjoint in the next layer of the circuit:
+    \begin{tnmath}
+        \[ \tn{ \gatevprime & \\ y & x } = \tn{ \gatev & \\ y^\dagger & x^\dagger \\ y & x } = \tn{ \gatev & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Paths of tensors constructed from unitary gates]
@@ -4072,8 +3882,10 @@ completion from compatible forward and inverse finite-local actions.
     Let Schumacher--Werner's unitary gates be
     $U:(\mathbb C^d)^{\otimes2}\to\mathbb C^\ell\otimes\mathbb C^r$ and
     $V:\mathbb C^\ell\otimes\mathbb C^r\to(\mathbb C^d)^{\otimes2}$.
-    Set $u=U$ and $v=V\circ\operatorname{swap}_{r,\ell}$, explicitly
-    $v_{(i_1,i_2),(s,t)}=V_{(i_1,i_2),(t,s)}$.
+    Set $u=U$ and $v=V\circ\operatorname{swap}_{r,\ell}$,
+    \begin{tnmath}
+        \[ \tn{ \gatev : up={i_1,i_2}, down={s,t} & } = \tn{ \gateV : up={i_1,i_2} & \\ \times : down={s,t} & }. \]
+    \end{tnmath}
     There is a positive bond dimension and a tensor on the two-site
     physical alphabet with the supplied standard form for $u,v$; its
     periodic operator is the alternating circuit at every positive length.
@@ -4127,16 +3939,16 @@ completion from compatible forward and inverse finite-local actions.
     $D_2$ in supplied standard form with the same gates $u$ and $v$, through
     half factors $(X_1,X_2)$ and $(X_1',X_2')$. For $c,s\in\mathbb C$ define
     half factors of bond dimension $D_1+D_2$ by
-    \begin{align}
+    \begin{align*}
         Y_1 & =\begin{pmatrix}cX_1 & sX_1'\end{pmatrix},  &
         Y_2 & =\begin{pmatrix}cX_2 \\ sX_2'\end{pmatrix},
-    \end{align}
+    \end{align*}
     and let $W(c,s)$ be the contraction of $Y_2$, $u$ and $Y_1$ of
     equation StandardForm in \cite[lines~603--617]{Cirac2017MPU}. If
     $c^2+s^2=1$, the half factors contract to
-    \begin{align}
-        c^2v+s^2v & =v,
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Y_1 & Y_2 } = c^2\,\tn{ X_1 & X_2 } + s^2\,\tn{ X_1' & X_2' } = \tn{ \gatev & }, \]
+    \end{tnmath}
     so $W(c,s)$ is again in supplied standard form with gates $u$ and $v$.
 \end{definition}
 

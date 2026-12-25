@@ -198,8 +198,9 @@ private theorem operatorSchmidtRank_aeval_exterior_cut_le {B' c : ℕ} (hq : 1 �
 end TwoWindowCore
 
 /-- **The exterior factors are matrix product operators** (ALVV, arXiv:1602.08828v2,
-Proposition `prop:Cheby-AGSP-eff`, line 1319). There are at most `D ^ 2` operators `W r` on the
-middle interval, of bond dimension at most `(B + 2) ^ k`, such that for all exterior operators
+Proposition `prop:Cheby-AGSP-eff`, line 1319). With `D = (q k) ^ (18 ℓ + 2 ⌊k / ℓ⌋)` there
+are at most `D ^ 2` operators `W r` on the middle interval, of bond dimension at most
+`(B + 2) ^ k`, such that for all exterior operators
 `H_L`, `H_R` of bond dimension at most `B'` and every polynomial `P` of degree at most `k` one has
 `P(H) = ∑ r, M r ⊗ W r`, and the `M r` have bond dimension at most `q ^ (2 ℓ) (B' + 2) ^ (k + 1)`
 in the increasing order `e` of the sites outside the interval. -/
