@@ -22,11 +22,9 @@
     decomposition, and let $l_k,r_k$ be the sector tensors of
     Definition~\ref{def:mpdo_sector_tensors}. Following
     \cite[Appendix~C.2, lines~1441--1445]{Cirac2016MPDO_arXiv}, for each pair
-    of sectors $(k,h)$, the neighboring operator on $B_k^{R}\otimes B_h^{L}$
-    contracts the right sector tensor of one site with the left sector tensor
-    of the following site over the virtual bond they share:
+    of sectors $(k,h)$, the neighboring operator on $B_k^{R}\otimes B_h^{L}$ is
     \begin{tnmath}
-        \[ \eta_{k,h} = \sum_{\gamma}(r_k)_{\gamma}\otimes(l_h)_{\gamma} = \tn{ r_k : right=\gamma & l_h } \]
+        \[ \eta_{k,h} = \tn{ r_k : right=\gamma & l_h } = \sum_{\gamma}(r_k)_{\gamma}\otimes(l_h)_{\gamma}. \]
     \end{tnmath}
 \end{definition}
 
@@ -45,22 +43,15 @@
         MPOTensor.PhysicalSectorFactorization.transformedPhysicalSlice_apply_ne}
     \leanok
     \uses{def:mpo_tensor}
-    Following \cite[Appendix~C.2, lines~1381--1388]{Cirac2016MPDO_arXiv}
-    (without imposing positivity, trace factorization, or a quantum-Markov
-    decomposition), a physical-sector factorization of an MPO tensor $\mc K$
-    consists of a finite decomposition
-    \begin{align}
-        \C^d
-         & \simeq\bigoplus_k(B_k^L\otimes B_k^R),
-        \notag
-    \end{align}
-    whose left and right factors are nonzero,
-    an isometry $U$ on the physical space, and matrix families
+    Following \cite[Appendix~C.2, lines~1381--1388]{Cirac2016MPDO_arXiv},
+    a physical-sector factorization of an MPO tensor $\mc K$ consists of a finite
+    decomposition $\C^d\simeq\bigoplus_k(B_k^L\otimes B_k^R)$ whose left and right
+    factors are nonzero, an isometry $U$ on the physical space, and matrix families
     $(l_k)_\beta$ and $(r_k)_\alpha$ such that every physical slice satisfies
     \begin{tnmath}
-        \[ U\kappa_{\beta,\alpha}U^\dagger = \bigoplus_k(l_k)_\beta\otimes(r_k)_\alpha, \qquad\quad
-            \tn{ U : up*2 \\ \mathcal K : left=\beta, right=\alpha \\ U^\dagger : down*2 }
-            = \bigoplus_k\;\tn{ l_k : left=\beta & r_k : right=\alpha } \]
+        \[ U\kappa_{\beta,\alpha}U^\dagger
+            = \tn{ U : up*2 \\ \mathcal K : left=\beta, right=\alpha \\ U^\dagger : down*2 }
+            = \bigoplus_k\;\tn{ l_k : left=\beta & r_k : right=\alpha }. \]
     \end{tnmath}
 \end{definition}
 
@@ -70,13 +61,10 @@
         MPOTensor.PhysicalSectorFactorization.neighboringOperator_apply}
     \leanok
     \uses{def:mpdo_physical_sector_factorization}
-    For sectors $k,h$, contracting the common virtual index of the right and
-    left sector tensors defines the operator on $B_k^R\otimes B_h^L$
+    For sectors $k,h$, the neighboring contraction on $B_k^R\otimes B_h^L$ is
     \begin{tnmath}
-        \[ \eta_{k,h} = \sum_a(r_k)_a\otimes(l_h)_a = \tn{ r_k : right=a & l_h } \]
+        \[ \eta_{k,h} = \tn{ r_k : right=a & l_h }. \]
     \end{tnmath}
-    Positivity is not part of this definition; it is a separate hypothesis in
-    Proposition~C.7.
 \end{definition}
 
 \begin{definition}[Matrix-weighted neighboring contraction]
@@ -88,10 +76,8 @@
     \uses{def:mpdo_physical_sector_factorization,def:mpdo_minimal_neighboring_operator}
     For a virtual matrix $P$, define
     \begin{tnmath}
-        \[ \eta_{k,h}(P) = \sum_{\delta,\gamma}P_{\delta,\gamma} (r_k)_\delta\otimes(l_h)_\gamma
-            = \tn{ r_k : right=\delta & P & l_h : left=\gamma } \]
+        \[ \eta_{k,h}(P) = \tn{ r_k : right=\delta & P & l_h : left=\gamma }, \qquad \eta_{k,h}=\eta_{k,h}(\Id). \]
     \end{tnmath}
-    The ordinary neighboring contraction is the case $P=I$.
 \end{definition}
 
 \begin{definition}[Virtual-matrix transformation of a physical-sector factorization]
@@ -99,12 +85,10 @@
     \lean{MPOTensor.PhysicalSectorFactorization.ofVirtualMatrices}
     \leanok
     \uses{def:mpdo_physical_sector_factorization}
-    Let $K$ and $L$ have virtual dimensions $D$ and $E$, respectively.
-    Suppose that matrices $X\in M_{E\times D}(\C)$ and
-    $Y\in M_{D\times E}(\C)$ satisfy the following identity for every
-    physical index $i$:
+    Let $K$ and $L$ have virtual dimensions $D$ and $E$, respectively, and let
+    $X\in M_{E\times D}(\C)$ and $Y\in M_{D\times E}(\C)$ satisfy
     \begin{tnmath}
-        \[ L^i = XK^iY, \qquad\quad \tn{ L } = \tn{ X & K & Y } \]
+        \[ \tn{ L } = \tn{ X & K & Y }. \]
     \end{tnmath}
     Abstracting the virtual corner in
     \cite[Section~2.3, lines~195--219]{Cirac2016MPDO_arXiv} and the
@@ -113,10 +97,7 @@
     physical-sector factorization of $K$ induces one of $L$ with the same
     physical decomposition and virtual tensor families
     \begin{tnmath}
-        \begin{align*}
-            (l_k^L)_\beta & = \sum_\gamma X_{\beta,\gamma}(l_k^K)_\gamma, & (r_k^L)_\alpha & = \sum_\delta Y_{\delta,\alpha}(r_k^K)_\delta, \\
-            \tn{ l_k^L } & = \tn{ X & l_k^K }, & \tn{ r_k^L } & = \tn{ r_k^K & Y }
-        \end{align*}
+        \[ \tn{ l_k^L } = \tn{ X & l_k^K }, \qquad\quad \tn{ r_k^L } = \tn{ r_k^K & Y }. \]
     \end{tnmath}
 \end{definition}
 
@@ -130,19 +111,14 @@
     neighboring contraction in
     \cite[Appendix~C.2, lines~1441--1450]{Cirac2016MPDO_arXiv}, the neighboring
     operators of the transformed factorization satisfy
-    \begin{align}
-        \eta^L_{k,h}
-         & =\eta^K_{k,h}(YX).
-        \notag
-    \end{align}
+    \[ \eta^L_{k,h}=\eta^K_{k,h}(YX). \]
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Insert the two transformed tensors. The matrices $Y$ and $X$ meet on the
-    contracted bond:
+    The matrices $Y$ and $X$ meet on the contracted bond:
     \begin{tnmath}
-        \[ \eta^L_{k,h} = \tn{ r_k^L & l_h^L } = \tn{ r_k^K & Y & X & l_h^K } = \eta^K_{k,h}(YX) \]
+        \[ \tn{ r_k^L & l_h^L } = \tn{ r_k^K & Y & X & l_h^K } \]
     \end{tnmath}
 \end{proof}
 
@@ -152,10 +128,9 @@
     \leanok
     \uses{def:mpdo_physical_sector_factorization_virtual_matrices}
     Let $K$ and $L$ have virtual dimensions $D$ and $E$, respectively, and
-    suppose that a rectangular matrix $V\in M_{D\times E}(\C)$ satisfies the
-    following identity for every physical index $i$:
+    let $V\in M_{D\times E}(\C)$ satisfy
     \begin{tnmath}
-        \[ L^i = V^\dagger K^iV, \qquad\quad \tn{ L } = \tn{ V^\dagger & K & V } \]
+        \[ \tn{ L } = \tn{ V^\dagger & K & V }. \]
     \end{tnmath}
     Combining the virtual corner in
     \cite[Section~2.3, lines~195--219]{Cirac2016MPDO_arXiv} with the
@@ -174,8 +149,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The identity follows by computing the entries of the inclusion and its
-    conjugate transpose.
+    Compute the entries of $V_s$ and of its conjugate transpose.
 \end{proof}
 
 \begin{lemma}[Flattened sector as an isometric virtual corner]
@@ -195,34 +169,19 @@
     block $s$, the canonical inclusion $V_s$ and the corresponding flattened
     block projection $P_s$ satisfy
     \begin{tnmath}
-        \[ \tn{ V_s^\dagger & V_s } = \tn{ - }, \qquad\quad \tn{ V_s & V_s^\dagger } = P_s, \qquad\quad
-            \tn{ V_s^\dagger & A & V_s } = \mu_s\;\tn{ A_s } \]
+        \begin{gather*}
+            \tn{ V_s^\dagger & V_s } = \tn{ - : blue }, \qquad\quad \tn{ V_s & V_s^\dagger } = P_s, \qquad\quad
+            \tn{ V_s^\dagger & A & V_s } = \mu_s\;\tn{ A_s }, \\
+            \tn{ A & V_s } = \mu_s\;\tn{ V_s & A_s }, \qquad\quad \tn{ V_s^\dagger & A } = \mu_s\;\tn{ A_s & V_s^\dagger }.
+        \end{gather*}
     \end{tnmath}
-    that is, $V_s^\dagger V_s=1$, $V_sV_s^\dagger=P_s$ and
-    $V_s^\dagger A^iV_s=\mu_s A_s^i$, together with the intertwining relations
-    \begin{tnmath}
-        \[ \tn{ A & V_s } = \mu_s\;\tn{ V_s & A_s }, \qquad\quad \tn{ V_s^\dagger & A } = \mu_s\;\tn{ A_s & V_s^\dagger } \]
-    \end{tnmath}
-    or $A^iV_s=V_s(\mu_sA_s^i)$ and $V_s^\dagger A^i=(\mu_sA_s^i)V_s^\dagger$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Let $E_s$ be the canonical inclusion of the $s$-th summand in the
-    dependent direct sum, let $Q_s$ be the corresponding unflattened block
-    projection, and let $e$ flatten the direct-sum coordinates.  Thus $V_s$
-    is the reindexing of $E_s$, while $P_s$ is the reindexing of $Q_s$.
-    Multiplicativity of reindexing carries
-    \begin{align}
-        E_s^\dagger E_s & =1, \notag \\
-        E_sE_s^\dagger  & =Q_s
-        \notag
-    \end{align}
-    to the two corresponding identities for $V_s$.  Block diagonality of $A$
-    gives the two intertwining relations, and therefore
-    \begin{tnmath}
-        \[ \tn{ V_s^\dagger & A & V_s } = \mu_s\;\tn{ V_s^\dagger & V_s & A_s } = \mu_s\;\tn{ A_s } \]
-    \end{tnmath}
+    The first two identities hold for the inclusion of the $s$-th summand in the
+    direct sum, and flattening the coordinates preserves them. Block diagonality of
+    $A$ gives the last two, and with $V_s^\dagger V_s=1$ they give the third.
 \end{proof}
 
 \begin{lemma}[Neighboring operators under virtual compression]
@@ -235,21 +194,15 @@
     neighboring contraction in
     \cite[Appendix~C.2, lines~1441--1450]{Cirac2016MPDO_arXiv}, the neighboring
     operators of the factorization obtained by virtual compression satisfy
-    \begin{align}
-        \eta^L_{k,h}
-         & =\eta^K_{k,h}(VV^\dagger).
-        \notag
-    \end{align}
+    \[ \eta^L_{k,h}=\eta^K_{k,h}(VV^\dagger). \]
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mpdo_physical_sector_factorization_virtual_matrices_neighbor}
-    This is the virtual-matrix transformation identity with $X=V^\dagger$ and
-    $Y=V$:
-    \begin{tnmath}
-        \[ \eta^L_{k,h} = \tn{ r_k^L & l_h^L } = \tn{ r_k^K & V & V^\dagger & l_h^K } = \eta^K_{k,h}(VV^\dagger) \]
-    \end{tnmath}
+    This is
+    Lemma~\ref{thm:mpdo_physical_sector_factorization_virtual_matrices_neighbor}
+    with $X=V^\dagger$ and $Y=V$.
 \end{proof}
 
 \begin{lemma}[Virtual-gauge invariance of physical-sector factorizations]
@@ -272,11 +225,10 @@
 \begin{proof}
     \leanok
     \uses{def:mpdo_matrix_weighted_neighboring_operator,thm:mpdo_physical_sector_factorization_virtual_matrices_neighbor}
-    In the virtual-matrix neighboring identity the gauge meets its inverse,
+    The gauge meets its inverse:
     \begin{tnmath}
         \[ \tn{ r_k & X^{-1} & X & l_h } = \tn{ r_k & l_h } \]
     \end{tnmath}
-    which recovers the ordinary neighboring operator.
 \end{proof}
 
 \begin{definition}[One-site matrix spaces of sector sets]%
@@ -290,12 +242,7 @@
     sector-coordinate tensor. Following the matrix spaces associated with the
     physical projections in
     \cite[Appendix~C.2, lines~1463--1467]{Cirac2016MPDO_arXiv}, for a set $S$
-    of sectors define
-    \begin{align}
-        \mc A_S
-         & =\spn\{A_{k;x,y}:k\in S\}.
-        \notag
-    \end{align}
+    of sectors let $\mc A_S=\spn\{A_{k;x,y}:k\in S\}$.
 \end{definition}
 
 \begin{lemma}[Directed-cut annihilation of one-site matrix spaces]%
@@ -316,12 +263,9 @@
     The product of a generating matrix of sector $k$ and one of sector $h$ has
     the entries
     \begin{tnmath}
-        \[ \sum_{\gamma} (l_k)_\beta (r_k)_\gamma (l_h)_\gamma (r_h)_\alpha
-            = \tn{ l_k : left=\beta & r_k : right=\gamma & l_h & r_h : right=\alpha } \]
+        \[ \tn{ l_k : left=\beta & r_k & l_h & r_h : right=\alpha }, \]
     \end{tnmath}
-    The middle contraction is a matrix entry of $\eta_{k,h}$ and therefore
-    vanishes. Bilinearity extends the conclusion from the generators to the
-    two linear spans.
+    whose middle bond is an entry of $\eta_{k,h}=0$. The product is bilinear.
 \end{proof}
 
 \begin{definition}[Vertex rephasing of the sector tensors]%
@@ -329,14 +273,9 @@
     \lean{MPOTensor.PhysicalSectorFactorization.rephase}
     \leanok
     \uses{def:mpdo_physical_sector_factorization,def:mpdo_minimal_neighboring_operator}
-    Let $z_k\in\C$ satisfy $|z_k|=1$ for every sector. Replacing
-    \begin{align}
-        (l_k)_a & \longmapsto z_k(l_k)_a,
-        \notag                                \\
-        (r_k)_a & \longmapsto z_k^{-1}(r_k)_a
-        \notag
-    \end{align}
-    leaves every physical-slice factorization unchanged.
+    Let $z_k\in\C$ satisfy $|z_k|=1$ for every sector. Replacing $(l_k)_a$ by
+    $z_k(l_k)_a$ and $(r_k)_a$ by $z_k^{-1}(r_k)_a$ leaves every physical-slice
+    factorization unchanged.
 \end{definition}
 
 \begin{lemma}[Rephasing identities for the sector data]%
@@ -357,10 +296,9 @@
 
 \begin{proof}
     \leanok
-    The contraction pairs $z_k^{-1}r_k$ with $z_hl_h$, giving the factor
-    $z_k^{-1}z_h$. It is nonzero and the factors telescope around each
-    cycle. Within a single sector the factors multiplying $l_k$ and $r_k$
-    cancel.
+    The bond pairs $z_k^{-1}r_k$ with $z_hl_h$. The nonzero factors
+    $z_k^{-1}z_h$ telescope around each cycle, and within a sector $z_k$ and
+    $z_k^{-1}$ cancel.
 \end{proof}
 
 \begin{definition}[Vanishing right tensors on inactive sectors]
@@ -373,29 +311,12 @@
     and suppose that $(l_k)_\beta=0$ for every $k\notin S$ and every $\beta$.
     Using the reparameterization freedom in the factorization and neighboring
     contraction of \cite[Appendix~C.2, lines~1434--1445]{Cirac2016MPDO_arXiv},
-    retain every physical summand and define
-    \begin{align}
-        \widehat l_k & =l_k,
-        \notag               \\
-        \widehat r_k & =
-        \begin{cases}
-            r_k, & k\in S,    \\
-            0,   & k\notin S.
-        \end{cases}
-        \notag
-    \end{align}
+    retain every physical summand and define $\widehat l_k=l_k$, with
+    $\widehat r_k=r_k$ for $k\in S$ and $\widehat r_k=0$ for $k\notin S$.
     Then $\widehat l_k\otimes\widehat r_k=l_k\otimes r_k$ for every $k$,
     so the physical-slice factorization is unchanged, and the neighboring
-    operators become
-    \begin{align}
-        \widehat\eta_{k,h}
-         & =
-        \begin{cases}
-            \eta_{k,h}, & k\in S,    \\
-            0,          & k\notin S.
-        \end{cases}
-        \notag
-    \end{align}
+    operators become $\widehat\eta_{k,h}=\eta_{k,h}$ for $k\in S$ and
+    $\widehat\eta_{k,h}=0$ for $k\notin S$.
 \end{definition}
 
 \begin{definition}[Inverse-map physical-sector factorization]
@@ -405,10 +326,9 @@
     \uses{thm:mpdo_sector_factorization,def:mpdo_physical_sector_factorization,lem:mpdo_trace_one_nonempty}
     Let $\mc K$ be injective, let $\rho$ be its three-site closure against
     a virtual tail $R$, and choose a Hayashi decomposition of $\rho$. Fix
-    outer indices such that $R_{\beta_3,\alpha_1}\ne0$. Because the
-    corresponding Hayashi density matrices have trace one, the left and right
-    factor spaces have nonzero dimensions as a conclusion rather than a
-    hypothesis, and the inverse-map tensors $l_k,r_k$, together with the
+    outer indices such that $R_{\beta_3,\alpha_1}\ne0$. The Hayashi density
+    matrices have trace one, so the left and right factor spaces are nonzero, and
+    the inverse-map tensors $l_k,r_k$, together with the
     Hayashi physical decomposition and unitary, determine the physical-sector
     factorization of $\mc K$ in
     \cite[Appendix~C.2, equations \texttt{AppUkU=rl} and \texttt{formK},
@@ -423,17 +343,13 @@
     As in equation \texttt{etarl} of
     \cite[Appendix~C.2, lines~1441--1445]{Cirac2016MPDO_arXiv}, for all sectors
     $k,h$, the neighboring contraction of the resulting physical-sector
-    factorization is the inverse-map operator
-    \begin{tnmath}
-        \[ \eta_{k,h} = \sum_\gamma (r_k)_\gamma\otimes(l_h)_\gamma = \tn{ r_k : right=\gamma & l_h } \]
-    \end{tnmath}
+    factorization is the inverse-map operator $\eta_{k,h}$ of
+    Definition~\ref{def:mpdo_sector_eta}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Substitute the left and right tensors of the inverse-map factorization.
-    The sum over their common virtual coordinate is the defining sum for
-    $\eta_{k,h}$.
+    Both are the contraction of $r_k$ with $l_h$ over their common virtual index.
 \end{proof}
 
 \begin{definition}[Zero-weight inverse-map reparameterization]
@@ -444,18 +360,8 @@
     To resolve the zero-weight freedom left by the Hayashi decomposition used
     in \cite[Appendix~C.2, lines~1415--1445]{Cirac2016MPDO_arXiv}, retain every
     physical sector and its factor spaces in the inverse-map factorization and
-    set
-    \begin{align}
-        \widehat l_k & =l_k,
-        \notag               \\
-        \widehat r_k & =
-        \begin{cases}
-            r_k, & p_k\ne0, \\
-            0,   & p_k=0,
-        \end{cases}
-        \notag
-    \end{align}
-    leaving the physical-slice factorization unchanged.
+    set $\widehat l_k=l_k$, with $\widehat r_k=r_k$ if $p_k\ne0$ and
+    $\widehat r_k=0$ if $p_k=0$. The physical-slice factorization is unchanged.
 \end{definition}
 
 \begin{lemma}[Neighboring operators after zero-weight reparameterization]
@@ -465,24 +371,14 @@
     \leanok
     \uses{def:mpdo_zero_weight_reparameterized_inverse_map_factorization,thm:mpdo_inverse_map_factorization_neighboring_operator}
     The neighboring operators of the reparameterized factorization are
-    \begin{align}
-        \widehat\eta_{k,h}
-         & =
-        \begin{cases}
-            \eta_{k,h}, & p_k\ne0, \\
-            0,          & p_k=0.
-        \end{cases}
-        \notag
-    \end{align}
-    Thus a zero-weight sector has no outgoing support edge. Since
+    $\widehat\eta_{k,h}=\eta_{k,h}$ if $p_k\ne0$ and $\widehat\eta_{k,h}=0$ if
+    $p_k=0$. Thus a zero-weight sector has no outgoing support edge. Since
     $p_h=0$ also gives $l_h=0$, it has no incoming support edge either.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The neighboring contraction uses $r_k$ at its source and $l_h$ at its
-    target. The first assertion follows from the definition of
-    $\widehat r_k$, and the last assertion follows from
+    The operator contracts $\widehat r_k$ with $l_h$, and $l_h=0$ for $p_h=0$ by
     Lemma~\ref{lem:mpdo_sector_tensor_left_zero_of_weight_zero}.
 \end{proof}
 
@@ -492,18 +388,15 @@
     \leanok
     \uses{thm:mpdo_four_site_sal_eta_structure,thm:mpdo_normalized_four_site_tail_entry_ne_zero,def:mpdo_inverse_map_physical_sector_factorization}
     Every injective MPO tensor satisfying SAL admits a physical-sector
-    factorization. This is only the algebraic factorization from Lemma C.4
-    and equations \texttt{formK} and \texttt{etarl}; coherent positivity of
-    the neighboring operators, recurrence, and primitivity are not part of
-    this conclusion.
+    factorization, the algebraic part of Lemma C.4 with equations \texttt{formK}
+    and \texttt{etarl}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Saturation of the area law gives the four-site neighboring
-    decomposition. Normalization gives a nonzero entry of the four-site
-    tail. Use this entry and three-site closure in the inverse-map
-    construction, which applies by injectivity of $K$.
+    SAL gives the four-site neighboring decomposition, and normalization a nonzero
+    entry of the four-site tail. With them and the three-site closure, the
+    inverse-map construction applies because $K$ is injective.
 \end{proof}
 
 \begin{definition}[Finite-chain coordinates of a physical-sector factorization]
@@ -515,29 +408,14 @@
     \leanok
     \uses{def:mpdo_physical_sector_factorization,def:mpdo_minimal_neighboring_operator}
     Let $N\geq1$. For a cyclic sector configuration
-    $k=(k_0,\ldots,k_{N-1})$, write
-    \begin{align}
-        I_k
-         & =\prod_{n=0}^{N-1}(B_{k_n}^L\times B_{k_n}^R).
-        \notag
-    \end{align}
-    Applying the one-site sector decomposition at every site gives a
-    bijection
-    \begin{align}
-        \Phi_N:\Fin{d}^{\,N}
-         & \longrightarrow
-        \coprod_{k_0,\ldots,k_{N-1}}I_k.
-        \notag
-    \end{align}
-    On $I_k$, define the cyclic neighboring product by
-    \begin{align}
-        \Omega_k(x,y)
-         & =\prod_{n=0}^{N-1}
-        \eta_{k_n,k_{n+1}}
-        ((x_n^R,x_{n+1}^L),(y_n^R,y_{n+1}^L)),
-        \notag
-    \end{align}
-    where site labels are read modulo $N$.
+    $k=(k_0,\ldots,k_{N-1})$, let
+    $I_k=\prod_{n=0}^{N-1}(B_{k_n}^L\times B_{k_n}^R)$.
+    The one-site sector decomposition at every site gives a bijection
+    \[ \Phi_N:\Fin{d}^{\,N}\longrightarrow\coprod_{k_0,\ldots,k_{N-1}}I_k. \]
+    On $I_k$, with site labels read modulo $N$, the cyclic neighboring product is
+    \begin{tnmath}
+        \[ \Omega_k(x,y) = \prod_{n=0}^{N-1}\;\tn{ r_{k_n} : up=x_n^R, down=y_n^R & l_{k_{n+1}} : up=x_{n+1}^L, down=y_{n+1}^L }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Finite-chain decomposition of a physical-sector factorization]
@@ -551,25 +429,22 @@
     \cite[Appendix~C.2, lines~1435--1450]{Cirac2016MPDO_arXiv} holds: for every
     $N\geq1$, the physically transformed MPO is block diagonal in the cyclic
     sector configurations, and
-    \begin{align}
+    \[
         \reindex_{\Phi_N}(M_N(\widetilde{\mc K}))
-         & =\bigoplus_{k_0,\ldots,k_{N-1}}\Omega_k.
-        \notag
-    \end{align}
+        =\bigoplus_{k_0,\ldots,k_{N-1}}\Omega_k.
+    \]
 \end{lemma}
 
 \begin{proof}
     \leanok
-    For a fixed sector configuration $k$, the closed horizontal contraction is
+    For a fixed sector configuration $k$, the ring is a product over its bonds,
     \begin{tnmath}
         \[ \tn[trace]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} }
-            = \tn{ r_{k_0} & l_{k_1} }\otimes\cdots\otimes\tn{ r_{k_{N-1}} & l_{k_0} } \]
+            = \tn{ r_{k_0} & l_{k_1} }\otimes\cdots\otimes\tn{ r_{k_{N-1}} & l_{k_0} }, \]
     \end{tnmath}
-    since a bond joins $r_{k_n}$ to $l_{k_{n+1}}$ and none joins $l_{k_n}$ to
-    $r_{k_n}$. Its entry at $x,y\in I_k$ is $\Omega_k(x,y)$. If the row and
-    column sector configurations differ,
-    one transformed physical slice lies between distinct direct summands and
-    vanishes. Thus all off-diagonal sector blocks vanish.
+    with the entry $\Omega_k(x,y)$ at $x,y\in I_k$. If the row and column
+    configurations differ, one transformed physical slice lies between distinct
+    direct summands and vanishes.
 \end{proof}
 
 \begin{corollary}[SAL gives positive cyclic sector products]
@@ -577,25 +452,20 @@
     \lean{MPOTensor.exists_physicalSectorFactorization_with_cyclicNeighboringProduct_posSemidef_of_isSAL}
     \leanok
     \uses{cor:mpdo_sal_raw_physical_sector_factorization,thm:mpdo_conjugated_chain_congruence,thm:mpdo_physical_sector_chain_decomposition}
-    Establishing the projected-chain inequality of
+    As in the projected-chain inequality of
     \cite[Appendix~C.2, Lemma~C.4, lines~1446--1450]{Cirac2016MPDO_arXiv},
     every injective MPO tensor satisfying SAL admits a physical-sector
     factorization such that, for every $N\geq1$ and every cyclic sector
     configuration $k=(k_0,\ldots,k_{N-1})$ with $k_N=k_0$,
-    \begin{align}
-        \bigotimes_{n=0}^{N-1}\eta_{k_n,k_{n+1}}
-         & \geq0.
-        \notag
-    \end{align}
+    \[ \bigotimes_{n=0}^{N-1}\eta_{k_n,k_{n+1}}\geq0. \]
 \end{corollary}
 
 \begin{proof}
     \leanok
     \uses{cor:mpdo_sal_raw_physical_sector_factorization,thm:mpdo_conjugated_chain_congruence,thm:mpdo_physical_sector_chain_decomposition}
-    For the algebraic physical-sector factorization given by SAL, the physical
-    basis change sends the positive $N$-site MPO to a positive congruence.
-    Each cyclic neighboring product is a diagonal sector compression of this
-    congruence and is therefore positive semidefinite.
+    For the factorization given by SAL, the product is a diagonal sector block of
+    the $N$-site MPO after the physical basis change, which is a positive
+    congruence.
 \end{proof}
 
 \begin{definition}[Boundary contraction against a virtual matrix]
@@ -607,13 +477,12 @@
         MPOTensor.PhysicalSectorFactorization.boundaryOperator_smul}
     \leanok
     \uses{def:mpdo_physical_sector_factorization}
-    For an arbitrary virtual matrix $X$, define the outer boundary operator
-    on $B_k^L\otimes B_h^R$ by
+    For an arbitrary virtual matrix $X$, the outer boundary operator on
+    $B_k^L\otimes B_h^R$ is
     \begin{tnmath}
-        \[ B_{k,h}(X) = \sum_{a,b}X_{b,a}\,(l_k)_a\otimes(r_h)_b = \tn[trace]{ l_k & r_h : right=b & X : right=a } \]
+        \[ B_{k,h}(X) = \tn[trace]{ l_k & r_h : right=b & X : right=a } = \sum_{a,b}X_{b,a}\,(l_k)_a\otimes(r_h)_b. \]
     \end{tnmath}
-    The map $X\mapsto B_{k,h}(X)$ is complex-linear. No positivity of $X$ or
-    $B_{k,h}(X)$ is assumed.
+    It is complex-linear in $X$.
 \end{definition}
 
 \begin{definition}[Regrouped two-site sector closure]
@@ -624,17 +493,12 @@
         MPOTensor.PhysicalSectorFactorization.twoSiteSectorClosure}
     \leanok
     \uses{def:phys_close,def:mpdo_physical_sector_factorization}
-    Passing to the physical basis selected by $U$ so that each slice is written
-    in the sector coordinates of
-    Definition~\ref{def:mpdo_physical_sector_factorization}, form the two-site
-    closure of this sector-coordinate tensor, restrict it to the physical
-    sectors $(k,h)$, and reindex its physical factors by
-    \begin{align}
-        ((L_k,R_k),(L_h,R_h))
-         & \longmapsto ((L_k,R_h),(R_k,L_h)),
-        \notag
-    \end{align}
-    denoting the resulting matrix by $\mc K_{2;k,h}(X)$.
+    In the physical basis selected by $U$, with the sector coordinates of
+    Definition~\ref{def:mpdo_physical_sector_factorization}, restrict the two-site
+    closure to the physical sectors $(k,h)$ and reindex its physical factors by
+    $((L_k,R_k),(L_h,R_h))\longmapsto((L_k,R_h),(R_k,L_h))$, following
+    \cite[lines~638--655 and Appendix~C.2, lines~1435--1448]
+    {Cirac2016MPDO_arXiv}. The resulting matrix is $\mc K_{2;k,h}(X)$.
 \end{definition}
 
 \begin{lemma}[Two-site closure factorization]
@@ -644,24 +508,18 @@
     \uses{def:mpdo_two_site_sector_closure,def:mpdo_minimal_neighboring_operator,def:mpdo_sector_boundary_operator}
     For every virtual matrix $X$ and every sector pair $(k,h)$,
     \begin{tnmath}
-        \[ \mc K_{2;k,h}(X) = B_{k,h}(X)\otimes\eta_{k,h}
-            = \tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_h } \]
+        \[ \mc K_{2;k,h}(X) = \tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_h }
+            = B_{k,h}(X)\otimes\eta_{k,h}. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:mpdo_two_site_sector_closure,def:mpdo_minimal_neighboring_operator,def:mpdo_sector_boundary_operator,def:phys_close,def:mpdo_physical_sector_factorization}
-    In the sector coordinates the closure of two sites is a row of four
-    tensors, closed by $X$. It has a bond between $r_k$ and $l_h$, and the
-    chain $r_h$, $X$, $l_k$, but nothing between $l_k$ and $r_k$ or between
-    $l_h$ and $r_h$:
+    The closure is a row of four tensors, closed by $X$. Its bonds join $r_k$ to
+    $l_h$, and $r_h$ to $X$ and $l_k$:
     \begin{tnmath}
         \[ \tn[trace]{ l_k & r_k & l_h & r_h & X } = \tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_h } \]
     \end{tnmath}
-    At the regrouped matrix entry indexed by
-    $((\lambda_k,\rho_h),(\rho_k,\lambda_h))$ and
-    $((\lambda'_k,\rho'_h),(\rho'_k,\lambda'_h))$ the two factors are the
-    entries of $B_{k,h}(X)$ and of $\eta_{k,h}$.
 \end{proof}
 
 \begin{definition}[Regrouped three-site sector closure]
@@ -672,16 +530,15 @@
         MPOTensor.PhysicalSectorFactorization.threeSiteSectorClosure}
     \leanok
     \uses{def:phys_close,def:mpdo_physical_sector_factorization}
-    Passing to the physical basis selected by $U$ and forming the three-site
-    closure of the resulting sector-coordinate tensor, restrict this closure
-    to the sectors $(k,l,h)$ and reindex its physical factors by
-    \begin{align}
+    In the physical basis selected by $U$, restrict the three-site closure of the
+    sector-coordinate tensor to the sectors $(k,l,h)$ and reindex its physical
+    factors by
+    \[
         ((L_k,R_k),((L_l,R_l),(L_h,R_h)))
-         & \longmapsto
-        ((L_k,R_h),((R_k,L_l),(R_l,L_h))),
-        \notag
-    \end{align}
-    denoting the resulting matrix by $\mc K_{3;k,l,h}(X)$.
+        \longmapsto
+        ((L_k,R_h),((R_k,L_l),(R_l,L_h))).
+    \]
+    The resulting matrix is $\mc K_{3;k,l,h}(X)$.
 \end{definition}
 
 \begin{lemma}[Three-site closure factorization]
@@ -691,12 +548,9 @@
     \uses{def:mpdo_three_site_sector_closure,def:mpdo_minimal_neighboring_operator,def:mpdo_sector_boundary_operator}
     For every virtual matrix $X$ and fixed sectors $(k,l,h)$,
     \begin{tnmath}
-        \begin{align*}
-            \mc K_{3;k,l,h}(X) & = B_{k,h}(X)\otimes (\eta_{k,l}\otimes\eta_{l,h}) \\
-             & = \tn[trace]{ l_k : up=L_k, down=L_k & r_h : up=R_h, down=R_h & X }
-            \otimes\tn{ r_k : up=R_k, down=R_k & l_l : up=L_l, down=L_l }
-            \otimes\tn{ r_l : up=R_l, down=R_l & l_h : up=L_h, down=L_h }
-        \end{align*}
+        \[ \mc K_{3;k,l,h}(X)
+            = \tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_l }\otimes\tn{ r_l & l_h }
+            = B_{k,h}(X)\otimes (\eta_{k,l}\otimes\eta_{l,h}). \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -707,9 +561,6 @@
         \[ \tn[trace]{ l_k & r_k & l_l & r_l & l_h & r_h & X }
             = \tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_l }\otimes\tn{ r_l & l_h } \]
     \end{tnmath}
-    The entry at $((\lambda_k,\rho_h),((\rho_k,\lambda_l),(\rho_l,\lambda_h)))$
-    and its primed counterpart is the product of the entries of the three
-    factors on the right-hand side.
 \end{proof}
 
 \begin{definition}[Three-site neighboring operator]
@@ -719,30 +570,12 @@
     \uses{def:mpdo_minimal_neighboring_operator}
     Following the three-site closure factorization in
     \cite[Appendix~C.2, lines~1510--1516]{Cirac2016MPDO_arXiv}, for every
-    outer-sector pair $(k,h)$ define the direct sum of the two neighboring
-    contractions:
+    outer-sector pair $(k,h)$ let
     \begin{tnmath}
-        \[ \Omega_{k,h} = \bigoplus_l (\eta_{k,l}\otimes\eta_{l,h})
-            = \bigoplus_l\;\tn{ r_k & l_l }\otimes\tn{ r_l & l_h } \]
+        \[ \Omega_{k,h} = \bigoplus_l\;\tn{ r_k & l_l }\otimes\tn{ r_l & l_h }
+            = \bigoplus_l (\eta_{k,l}\otimes\eta_{l,h}). \]
     \end{tnmath}
 \end{definition}
-
-First each slice is conjugated by $U$ and expressed in the corresponding
-sector coordinates. After restriction to fixed sectors and the displayed
-regroupings, the arbitrary-$X$ two- and three-site closures separate into the
-boundary factor and respectively one or two neighboring contractions, following
-\cite[lines~638--655 and Appendix~C.2, lines~1435--1448]
-{Cirac2016MPDO_arXiv}. In the first formula the inner bond space
-$R_k\otimes L_h$ is traced out:
-\begin{tnmath}
-    \begin{align*}
-        \mathfrak R_2(\mc K_2(X))_{k,h}
-         & = \tn[trace]{ l_k & r_h & X }\;\tn{ r_k : trace & l_h : trace } = a_kb_hB_{k,h}(X), \\
-        \mathfrak R_3(\mc K_3(X))_{k,l,h}
-         & = \tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_l }\otimes\tn{ r_l & l_h }
-        = B_{k,h}(X)\otimes\eta_{k,l}\otimes\eta_{l,h}
-    \end{align*}
-\end{tnmath}
 
 \begin{definition}[Neighboring-operator trace factorization]
     \label{def:mpdo_neighboring_trace_factorization}
@@ -758,12 +591,7 @@ $R_k\otimes L_h$ is traced out:
     neighboring-operator trace factorization requires that every neighboring
     operator be positive semidefinite and that there be real numbers $a_k,b_h$
     such that
-    \begin{align}
-        \tr(\eta_{k,h}) & =a_kb_h,
-        \notag                     \\
-        \sum_k a_kb_k   & =1.
-        \notag
-    \end{align}
+    \[ \tr(\eta_{k,h})=a_kb_h, \qquad \sum_k a_kb_k=1. \]
 \end{definition}
 
 % This coordinate-invariance theorem is project-derived.  It transports the
@@ -785,14 +613,7 @@ $R_k\otimes L_h$ is traced out:
     ${\cal K}^V_{\beta,\alpha}
         =V{\cal K}_{\beta,\alpha}V^\dagger$.  Then ${\cal K}$ admits a
     physical-sector factorization with
-    \begin{align}
-        \eta_{k,h}      & \geq 0,
-        \notag                     \\
-        \tr(\eta_{k,h}) & =a_kb_h,
-        \notag                     \\
-        \sum_k a_kb_k   & =1
-        \notag
-    \end{align}
+    \[ \eta_{k,h}\geq 0, \qquad \tr(\eta_{k,h})=a_kb_h, \qquad \sum_k a_kb_k=1 \]
     if and only if ${\cal K}^V$ admits one, with the same sector spaces,
     tensors $l_k,r_k$, neighboring operators $\eta_{k,h}$, and numbers
     $a_k,b_h$ on both sides (where the transformed data are those of
@@ -803,17 +624,12 @@ $R_k\otimes L_h$ is traced out:
 
 \begin{proof}
     \leanok
-    The two one-sided unitary identities give $d\leq e$ and $e\leq d$,
-    respectively, so $d=e$.  If the physical isometry for
-    ${\cal K}$ is $U$, then $UV^\dagger$ serves as the physical isometry for
-    ${\cal K}^V$, since
+    The two unitary identities give $d=e$. If $U$ is the physical isometry for
+    ${\cal K}$, then $UV^\dagger$ is one for ${\cal K}^V$, since
     $(UV^\dagger){\cal K}^V_{\beta,\alpha}(UV^\dagger)^\dagger
         =U{\cal K}_{\beta,\alpha}U^\dagger$; conversely, an isometry $U'$ for
-    ${\cal K}^V$ gives $U'V$ for ${\cal K}$.  In both directions the
-    tensors $l_k,r_k$ are unchanged, so
-    $\eta_{k,h}=\sum_\gamma(r_k)_\gamma\otimes(l_h)_\gamma$ is unchanged.
-    The positivity, trace, and normalization identities therefore remain the
-    same identities.
+    ${\cal K}^V$ gives $U'V$ for ${\cal K}$. The tensors $l_k,r_k$ are unchanged,
+    and so are $\eta_{k,h}$ and its identities.
 \end{proof}
 
 % This statement is project-derived.  CPSV16 supplies the transported data and
@@ -837,16 +653,11 @@ $R_k\otimes L_h$ is traced out:
 \begin{proof}
     \leanok
     \uses{thm:mpdo_physical_sector_factorization_gauge}
-    For the virtual gauge $L^i=XK^iX^{-1}$, let
-    $\eta^K_{k,h}(M)$ denote the neighboring contraction with $M$ inserted
-    between the conjugated virtual factors.  Their composition is
-    $X^{-1}X$, and hence
+    For the virtual gauge $L^i=XK^iX^{-1}$,
     \begin{tnmath}
-        \[ \eta^L_{k,h} = \tn{ r_k^K & X^{-1} & X & l_h^K } = \eta^K_{k,h}(\Id) = \eta^K_{k,h} \]
+        \[ \eta^L_{k,h} = \tn{ r_k^K & X^{-1} & X & l_h^K } = \eta^K_{k,h}, \]
     \end{tnmath}
-    The families $a_k$ and $b_h$ are retained unchanged, together with their
-    positivity, trace, and normalization identities.  The reverse implication
-    uses the inverse gauge.
+    so $a_k$ and $b_h$ may be kept. The reverse implication uses the inverse gauge.
 \end{proof}
 
 \begin{lemma}[Trace of the three-site neighboring operator]
@@ -860,26 +671,18 @@ $R_k\otimes L_h$ is traced out:
     outer-sector pair $(k,h)$ satisfies the normalization used in the
     coarse-graining channel of
     \cite[Appendix~C.2]{Cirac2016MPDO_arXiv}, lines~1547--1555:
-    \begin{align}
-        \tr(\Omega_{k,h})
-         & =\sum_l\tr(\eta_{k,l})\tr(\eta_{l,h})
-        =a_kb_h.
-        \notag
-    \end{align}
+    \[ \tr(\Omega_{k,h})=\sum_l\tr(\eta_{k,l})\tr(\eta_{l,h})=a_kb_h. \]
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:mpdo_neighboring_trace_factorization}
-    The trace of a direct sum is the sum of the traces of its blocks, and the
-    trace of a tensor product is the product of the traces. Hence
-    \begin{align}
+    \[
         \tr(\Omega_{k,h})
-         & =\sum_l(a_kb_l)(a_lb_h)
+        =\sum_l(a_kb_l)(a_lb_h)
         =a_kb_h\sum_l a_lb_l
         =a_kb_h.
-        \notag
-    \end{align}
+    \]
 \end{proof}
 
 \begin{lemma}[Unit closure traces from a neighboring trace factorization]
@@ -897,28 +700,19 @@ $R_k\otimes L_h$ is traced out:
     \uses{def:mpdo_physical_sector_factorization,def:mpdo_neighboring_trace_factorization,def:mpo_physical_trace_transfer,def:mpo_family}
     Let $M$ be an MPO tensor admitting a physical-sector factorization whose
     neighboring operators satisfy the trace factorization of
-    Definition~\ref{def:mpdo_neighboring_trace_factorization}. Closing the
-    physical legs of the factorized slices writes the physical-trace transfer
-    as a rectangular product
-    \begin{align}
-        \mathcal T_M & =LQ,
-                     & L_{\beta,k}  & =\tr\bigl((l_k)_\beta\bigr),
-                     & Q_{k,\alpha} & =\tr\bigl((r_k)_\alpha\bigr),
-        \notag
-    \end{align}
-    whose opposite product is the rank-one coefficient matrix
-    \begin{align}
-        (QL)_{k,h} & =\tr(\eta_{k,h})=a_kb_h.
-        \notag
-    \end{align}
-    Consequently every positive power of the physical-trace transfer and
-    every nonempty closed chain has unit trace:
-    \begin{align}
-        \tr\bigl(\mathcal T_M^{\,N}\bigr) & =1,
-                                          & \tr\rho^{(N)}(M) & =1,
-                                          & N                & \geq1.
-        \notag
-    \end{align}
+    Definition~\ref{def:mpdo_neighboring_trace_factorization}. Then
+    \[
+        \mathcal T_M=LQ,\qquad
+        L_{\beta,k}=\tr\bigl((l_k)_\beta\bigr),\qquad
+        Q_{k,\alpha}=\tr\bigl((r_k)_\alpha\bigr),\qquad
+        (QL)_{k,h}=\tr(\eta_{k,h})=a_kb_h,
+    \]
+    and every positive power of the physical-trace transfer and every nonempty
+    closed chain has unit trace:
+    \[
+        \tr\bigl(\mathcal T_M^{\,N}\bigr)=1,\qquad
+        \tr\rho^{(N)}(M)=1,\qquad N\geq1.
+    \]
     In particular, a tensor whose closed chains do not all have unit trace
     admits no physical-sector factorization with positive neighboring
     operators and normalized rank-one trace coefficients. The normalization
@@ -934,23 +728,14 @@ $R_k\otimes L_h$ is traced out:
 \begin{proof}
     \leanok
     \uses{def:mpdo_neighboring_trace_factorization,def:mpo_physical_trace_transfer,thm:mpdo_closed_sector_physical_trace_transfer,lem:mpdo_trace_loop_chain}
-    Closing the physical legs of each factorized slice and using unitary
-    invariance of the trace gives
+    By unitary invariance of the trace,
     \begin{tnmath}
-        \[ \tn{ M : trace, left=\beta, right=\alpha } = \sum_k\;\tn{ l_k : trace, left=\beta & r_k : trace, right=\alpha }
-            = \sum_k\tr((l_k)_\beta)\tr((r_k)_\alpha), \]
+        \[ \mathcal T_M = \tn{ M : trace } = \sum_k\;\tn{ l_k : trace & r_k : trace } = LQ, \qquad
+            (QL)_{k,h} = \tn{ r_k : trace & l_h : trace } = \tr(\eta_{k,h})=a_kb_h. \]
     \end{tnmath}
-    which is the rectangular product $LQ$. The entries of the opposite product
-    are the contractions
-    \begin{tnmath}
-        \[ (QL)_{k,h} = \sum_\alpha\tr\bigl((r_k)_\alpha\bigr)\tr\bigl((l_h)_\alpha\bigr)
-            = \tn{ r_k : trace & l_h : trace } = \tr(\eta_{k,h})=a_kb_h \]
-    \end{tnmath}
-    Cyclic invariance of the trace gives
-    $\tr((LQ)^N)=\tr((QL)^N)$ for every $N\geq1$, and every positive power
-    of the rank-one matrix $(a_kb_h)_{k,h}$ with $\sum_ka_kb_k=1$ equals the
-    matrix itself, of trace one. The closed chain of length $N$ has trace
-    $\tr(\mathcal T_M^{\,N})$.
+    The rank-one matrix $(a_kb_h)_{k,h}$ with $\sum_ka_kb_k=1$ is idempotent and
+    has trace one, so
+    $\tr\rho^{(N)}(M)=\tr(\mathcal T_M^{\,N})=\tr((LQ)^N)=\tr((QL)^N)=1$.
 \end{proof}
 
 \begin{lemma}[Partial traces of the sector closures]
@@ -962,36 +747,26 @@ $R_k\otimes L_h$ is traced out:
     \leanok
     \uses{thm:mpdo_two_site_sector_closure_factorization,thm:mpdo_three_site_sector_closure_factorization,def:mpdo_neighboring_trace_factorization}
     For every virtual matrix $X$,
-    \begin{align}
+    \begin{align*}
         \tr_{R_k\otimes L_h}\!\left(\mc K_{2;k,h}(X)\right)
          & =\tr(\eta_{k,h})B_{k,h}(X)
-        =a_kb_h B_{k,h}(X).
-        \notag
-    \end{align}
-    Similarly,
-    \begin{align}
+        =a_kb_h B_{k,h}(X),
+        \\
         \tr_{(R_k\otimes L_l)\otimes(R_l\otimes L_h)}
         \!\left(\mc K_{3;k,l,h}(X)\right)
          & =\tr(\eta_{k,l})\tr(\eta_{l,h})B_{k,h}(X),
-        \notag
-    \end{align}
-    and summing the scalar coefficient over $l$ gives $a_kb_h$.
+    \end{align*}
+    and summing the last scalar coefficient over $l$ gives $a_kb_h$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mpdo_two_site_sector_closure_factorization,thm:mpdo_three_site_sector_closure_factorization}
-    The partial trace of $A\otimes B$ is $\tr(B)A$, so that
+    The inner bonds are closed:
     \begin{tnmath}
         \[ \tr_{R_k\otimes L_h}\!\left(\mc K_{2;k,h}(X)\right)
-            = \tn[trace]{ l_k & r_h & X }\;\tn{ r_k : trace & l_h : trace } \]
+            = \tn[trace]{ l_k & r_h & X }\;\tn{ r_k : trace & l_h : trace }. \]
     \end{tnmath}
-    is the two-site identity. For three sites there is one closed pair for each
-    of the two inner bonds, and the coefficient is
-    \begin{align}
-        \sum_l (a_kb_l)(a_lb_h)
-         & =a_k\left(\sum_l a_lb_l\right)b_h
-        =a_kb_h.
-        \notag
-    \end{align}
+    For three sites there is one closed pair for each of the two inner bonds, and
+    $\sum_l (a_kb_l)(a_lb_h)=a_k\left(\sum_l a_lb_l\right)b_h=a_kb_h$.
 \end{proof}

@@ -10,8 +10,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Writing each $A_i=B_i^*B_i$ via its positive square root gives the
-    dependent block-diagonal factorization
+    With $A_i=B_i^*B_i$ one has
     $\bigoplus_i A_i=(\bigoplus_i B_i)^*(\bigoplus_i B_i)$.
 \end{proof}
 
@@ -24,8 +23,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    A matrix on an empty index space has trace zero, contrary to the
-    hypothesis.
+    A matrix on an empty index space has trace zero.
 \end{proof}
 
 The generic controlled dependent partial trace, its diagonal blocks, and its
@@ -52,24 +50,17 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
     \uses{def:mpdo_physical_sector_factorization}
     Following the reorderings in
     \cite[Appendix~C.2, lines~1521--1522 and~1555--1559]
-    {Cirac2016MPDO_arXiv}, regroup two sites in sector-adapted coordinates by
-    \begin{align}
-        ((l_k,r_k),(l_h,r_h))
-         & \longmapsto ((l_k,r_h),(r_k,l_h)), \notag
-    \end{align}
-    which globally gives the dependent-sum equivalence
-    \begin{align}
+    {Cirac2016MPDO_arXiv}, regroup two sites in sector-adapted coordinates by the
+    equivalence
+    \[
         \left(\bigoplus_k L_k\otimes R_k\right)^{\!\otimes2}
-         & \simeq
-        \bigoplus_{k,h}(L_k\otimes R_h)\otimes(R_k\otimes L_h). \notag
-    \end{align}
-    On the summand $(k,h)$ it is the exchange of lines, read upward,
+        \simeq
+        \bigoplus_{k,h}(L_k\otimes R_h)\otimes(R_k\otimes L_h),
+    \]
+    which on the summand $(k,h)$, read upward, is
     \begin{tnmath}
         \[ \Phi_2 = \tn{ \regroup, down={l_k,r_k,l_h,r_h}, up={l_k,r_h,r_k,l_h} & & & }. \]
     \end{tnmath}
-    The forward equivalence prepares the neighboring factors
-    $R_k\otimes L_h$ for the partial trace in $\mathcal T_0$, while its inverse
-    is the shift $\mathcal S_2$.
 \end{definition}
 
 \begin{definition}[The two-site partial-trace map $\mathcal T_0$]
@@ -77,10 +68,9 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
     \lean{MPOTensor.PhysicalSectorFactorization.t0Map}
     \leanok
     \uses{def:mpdo_two_site_subspin_regrouping}
-    Define $\mathcal T_0$ by the two-site regrouping followed, in each pair
-    $(k,h)$, by the partial trace over $R_k\otimes L_h$. Its output is indexed
-    by the retained outer factors $L_k\otimes R_h$. Thus, writing $R_{\Phi_2}$
-    for the regrouping reindexing,
+    Write $R_{\Phi_2}$ for the regrouping reindexing. The map $\mathcal T_0$ is the
+    regrouping followed, in each pair $(k,h)$, by the partial trace over
+    $R_k\otimes L_h$:
     \begin{align}
         \mathcal T_0
          & =\CTr_{(R_k\otimes L_h)_{k,h}}\circ R_{\Phi_2}.
@@ -89,9 +79,8 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
     For $Y\in\End\bigl((\bigoplus_kL_k\otimes R_k)^{\otimes2}\bigr)$, on the summand $(k,h)$,
     \begin{tnmath}
         \[ R_{\Phi_2}(Y) = \tn{ \regroup & & & \\ Y : wide=4 & & & \\ \shift & & & }, \qquad
-            \mathcal T_0(Y) = \tn{ R_{\Phi_2}(Y) : up_1=L_k\otimes R_h, down_1=L_k\otimes R_h, up_2=@a, down_2=@a & }, \]
+            \mathcal T_0(Y) = \tn{ R_{\Phi_2}(Y) : up_1=L_k\otimes R_h, down_1=L_k\otimes R_h, up_2=@a, down_2=@a & \\ "$R_k\otimes L_h$" : right \on (1,1)..(2,1) }. \]
     \end{tnmath}
-    where the closed line is that of $R_k\otimes L_h$.
 \end{definition}
 
 \begin{lemma}[$\mathcal T_0$ is trace-preserving completely positive]
@@ -104,12 +93,10 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 \begin{proof}
     \leanok
 
-    By (\ref{eq:rfp_t0_factorization}), $\mathcal T_0$ is the composition of
-    the controlled dependent partial trace with reindexing along the two-site
-    equivalence. The first map is trace-preserving and completely positive by
-    Theorem~\cite[``The controlled dependent partial trace is trace-preserving completely positive'']{QICLean2026Blueprint}, and the
-    second by Theorem~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}. Their composition is
-    therefore trace-preserving and completely positive.
+    In (\ref{eq:rfp_t0_factorization}) the controlled trace is trace-preserving and
+    completely positive by
+    Theorem~\cite[``The controlled dependent partial trace is trace-preserving completely positive'']{QICLean2026Blueprint}, and
+    the reindexing by Theorem~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{definition}[The two-site shift $\mathcal S_2$]
@@ -120,11 +107,7 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
     \leanok
     \uses{def:mpdo_two_site_subspin_regrouping}
     The map $\mathcal S_2$ is matrix reindexing along the inverse two-site
-    equivalence. Thus
-    \begin{align}
-        ((l_k,r_h),(r_k,l_h))
-         & \longmapsto ((l_k,r_k),(l_h,r_h)). \notag
-    \end{align}
+    equivalence:
     \begin{tnmath}
         \[ \mathcal S_2(Z) = \tn{ \shift, up={L_k,R_k,L_h,R_h} & & & \\ Z : wide=4 & & & \\ \regroup, down={L_k,R_k,L_h,R_h} & & & }. \]
     \end{tnmath}
@@ -140,9 +123,8 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 \begin{proof}
     \leanok
 
-    If $\Phi_2$ is the two-site regrouping, then
-    $\mathcal S_2=R_{\Phi_2^{-1}}$. It is therefore trace-preserving and
-    completely positive by Theorem~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}.
+    $\mathcal S_2=R_{\Phi_2^{-1}}$; apply
+    Theorem~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{definition}[Three-site subspin regrouping]
@@ -154,26 +136,18 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
     \leanok
     \uses{def:mpdo_two_site_subspin_regrouping,def:mpdo_physical_sector_factorization}
     Following \cite[Appendix~C.2, lines~1535--1540 and~1547]
-    {Cirac2016MPDO_arXiv}, regroup three sites by
-    \begin{align}
-        ((l_k,r_k),((l_l,r_l),(l_h,r_h)))
-         & \longmapsto
-        ((l_k,r_h),((r_k,l_l),(r_l,l_h))), \notag
-    \end{align}
-    or equivalently
-    \begin{align}
+    {Cirac2016MPDO_arXiv}, regroup three sites by the equivalence
+    \[
         \left(\bigoplus_k L_k\otimes R_k\right)^{\!\otimes3}
-         & \simeq
+        \simeq
         \bigoplus_{k,h}(L_k\otimes R_h)\otimes
         \left[\bigoplus_l
-            (R_k\otimes L_l)\otimes(R_l\otimes L_h)\right]. \notag
-    \end{align}
-    On the summand $(k,l,h)$,
+            (R_k\otimes L_l)\otimes(R_l\otimes L_h)\right],
+    \]
+    which on the summand $(k,l,h)$ is
     \begin{tnmath}
         \[ \Phi_3 = \tn{ \regroupthree, down={l_k,r_k,l_l,r_l,l_h,r_h}, up={l_k,r_h,r_k,l_l,r_l,l_h} & & & & & }. \]
     \end{tnmath}
-    The forward equivalence prepares the four middle subspins for
-    $\mathcal S_0$, while its inverse is the shift $\mathcal T_2$.
 \end{definition}
 
 \begin{definition}[The three-site partial-trace map $\mathcal S_0$]
@@ -182,23 +156,19 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
         MPOTensor.PhysicalSectorFactorization.s0Map_sameBlock_apply}
     \leanok
     \uses{def:mpdo_three_site_subspin_regrouping}
-    Define $\mathcal S_0$ by the three-site regrouping followed, for every
-    outer pair $(k,h)$, by the partial trace over
-    \begin{align}
-        \bigoplus_l(R_k\otimes L_l)\otimes(R_l\otimes L_h). \notag
-    \end{align}
-    Thus, writing $R_{\Phi_3}$ for the regrouping reindexing,
+    Write $R_{\Phi_3}$ for the regrouping reindexing and
+    $M_{k,h}=\bigoplus_l(R_k\otimes L_l)\otimes(R_l\otimes L_h)$. The map
+    $\mathcal S_0$ is the regrouping followed, for every outer pair $(k,h)$, by the
+    partial trace over $M_{k,h}$:
     \begin{align}
         \mathcal S_0
-         & =\CTr_{\left(\bigoplus_l(R_k\otimes L_l)\otimes(R_l\otimes L_h)\right)_{k,h}}\circ R_{\Phi_3}.
+         & =\CTr_{(M_{k,h})_{k,h}}\circ R_{\Phi_3}.
         \label{eq:rfp_s0_factorization}
     \end{align}
     For $Y\in\End\bigl((\bigoplus_kL_k\otimes R_k)^{\otimes3}\bigr)$, on the outer pair $(k,h)$,
     \begin{tnmath}
-        \[ \mathcal S_0(Y) = \tn{ R_{\Phi_3}(Y) : up_1=L_k\otimes R_h, down_1=L_k\otimes R_h, up_2=@a, down_2=@a & }, \]
+        \[ \mathcal S_0(Y) = \tn{ R_{\Phi_3}(Y) : up_1=L_k\otimes R_h, down_1=L_k\otimes R_h, up_2=@a, down_2=@a & \\ "$M_{k,h}$" : right \on (1,1)..(2,1) }. \]
     \end{tnmath}
-    where the closed line is the whole space
-    $\bigoplus_l(R_k\otimes L_l)\otimes(R_l\otimes L_h)$.
 \end{definition}
 % The source prose at line 1547 repeats 2l; the diagram forces the final
 % traced factor to be 3l. The correction is documented in
@@ -214,13 +184,10 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 \begin{proof}
     \leanok
 
-    By (\ref{eq:rfp_s0_factorization}), $\mathcal S_0$ is the composition of
-    the controlled dependent partial trace with reindexing along the three-site
-    equivalence. The controlled trace and equivalence reindexing are
+    In (\ref{eq:rfp_s0_factorization}) the controlled trace and the reindexing are
     trace-preserving and completely positive by
     Theorems~\cite[``The controlled dependent partial trace is trace-preserving completely positive'']{QICLean2026Blueprint}
-    and~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}, respectively. Their composition
-    has the same property.
+    and~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{definition}[The three-site shift $\mathcal T_2$]
@@ -229,12 +196,7 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
     \leanok
     \uses{def:mpdo_three_site_subspin_regrouping}
     The map $\mathcal T_2$ is matrix reindexing along the inverse three-site
-    equivalence. On each summand it sends
-    \begin{align}
-        ((l_k,r_h),((r_k,l_l),(r_l,l_h)))
-         & \longmapsto
-        ((l_k,r_k),((l_l,r_l),(l_h,r_h))). \notag
-    \end{align}
+    equivalence:
     \begin{tnmath}
         \[ \mathcal T_2(Z) = \tn{ \shiftthree, up={L_k,R_k,L_l,R_l,L_h,R_h} & & & & & \\ Z : wide=6 & & & & & \\ \regroupthree, down={L_k,R_k,L_l,R_l,L_h,R_h} & & & & & }. \]
     \end{tnmath}
@@ -250,43 +212,35 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 \begin{proof}
     \leanok
 
-    If $\Phi_3$ is the three-site regrouping, then
-    $\mathcal T_2=R_{\Phi_3^{-1}}$. It is therefore trace-preserving and
-    completely positive by Theorem~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}.
+    $\mathcal T_2=R_{\Phi_3^{-1}}$; apply
+    Theorem~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}.
 \end{proof}
 
 To record the domains and codomains, set
-\begin{align}
-    \mathcal H^{\Omega}_{k,h}
-     & =\bigoplus_l
-    (B_k^R\otimes B_l^L)\otimes(B_l^R\otimes B_h^L), \notag
-\end{align}
+\[ \mathcal H^{\Omega}_{k,h} =\bigoplus_l (B_k^R\otimes B_l^L)\otimes(B_l^R\otimes B_h^L), \]
 and introduce the matrix algebras
-\begin{align}
+\begin{align*}
     \mathcal A_2
      & =\End\!\left(\left[\bigoplus_j(B_j^L\otimes B_j^R)\right]^{\!\otimes2}\right),
      &
     \mathcal A_{\partial}
-     & =\End\!\left(\bigoplus_{k,h}B_k^L\otimes B_h^R\right), \notag                  \\
+     & =\End\!\left(\bigoplus_{k,h}B_k^L\otimes B_h^R\right),                  \\
     \mathcal A_{\eta}
      & =\End\!\left(\bigoplus_{k,h}\bigl[(B_k^L\otimes B_h^R)\otimes
             (B_k^R\otimes B_h^L)\bigr]\right),
      &
     \mathcal A_{\Omega}
      & =\End\!\left(\bigoplus_{k,h}\bigl[(B_k^L\otimes B_h^R)\otimes
-    \mathcal H^{\Omega}_{k,h}\bigr]\right), \notag                                    \\
+    \mathcal H^{\Omega}_{k,h}\bigr]\right),                                    \\
     \mathcal A_3
      & =\End\!\left(\left[\bigoplus_j(B_j^L\otimes B_j^R)\right]^{\!\otimes3}\right).
-    \notag
-\end{align}
-Thus the global maps have types
+\end{align*}
+Thus
 \begin{tnmath}
     \[ \diagram{ \mathcal A_{\eta} & \mathcal A_2 & \mathcal A_{\partial} & \mathcal A_3 & \mathcal A_{\Omega} \\
         \mathcal S_2 \wire (1,1), (2,1) \\ \mathcal T_0 \wire (2,1), (3,1) \\ \mathcal S_0 : above \wire (4,1), (3,1) \\ \mathcal T_2 : above \wire (5,1), (4,1) } \]
 \end{tnmath}
 The controlled maps $\mathcal T_0$ and $\mathcal S_0$ discard coherences
-between distinct outer-sector pairs. For fixed $(k,h)$, the global map
-$\mathcal S_0$ traces the entire carrier $\mathcal H^{\Omega}_{k,h}$, including
-its direct sum over $l$. The shifts $\mathcal S_2$ and $\mathcal T_2$ are
-global reindexings, with all displayed tensor factors present at their inputs
+between distinct outer-sector pairs, and $\mathcal S_0$ traces all of
+$\mathcal H^{\Omega}_{k,h}$, including its direct sum over $l$
 \cite[Appendix~C.2, lines~1521--1559]{Cirac2016MPDO_arXiv}.

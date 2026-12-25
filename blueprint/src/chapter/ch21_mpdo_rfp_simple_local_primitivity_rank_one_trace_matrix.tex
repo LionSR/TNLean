@@ -18,10 +18,8 @@
 
 \begin{proof}
     \leanok
-    For an idempotent endomorphism $f$, one has
-    $\tr(f)=\dim(\range(f))$. Hence the range of $T$ has dimension one.
-    Choosing a nonzero vector $a$ spanning it expresses every column of $T$ as
-    $b_j a$ for a scalar $b_j$, and therefore $T=ab^\top$.
+    An idempotent has trace equal to its rank, so the range of $T$ is spanned by
+    one vector $a\neq0$. Every column of $T$ is $b_j a$ for a scalar $b_j$.
 \end{proof}
 
 \begin{lemma}[Rank of a strictly positive idempotent]
@@ -35,17 +33,12 @@
 
 \begin{proof}
     \leanok
-    Setting $u=P\mathbf 1$ makes every coordinate of $u$ positive and gives
-    $Pu=u$. For a fixed vector $x$ satisfying $Px=x$, let $k$ be an index at
-    which $x_i/u_i$ is maximal and set $c=x_k/u_k$. Then $y=cu-x$ is
-    non-negative, $y_k=0$, and $Py=y$. Hence
-    \begin{align}
-        0=y_k=(Py)_k=\sum_jP_{k,j}y_j.
-        \notag
-    \end{align}
-    Since every $P_{k,j}$ is strictly positive, all coordinates of $y$ vanish.
-    Thus every fixed vector is proportional to $u$. The range of an idempotent
-    is its fixed space, so it is one-dimensional.
+    Every coordinate of $u=P\mathbf 1$ is positive, and $Pu=u$. For a fixed vector
+    $x$, let $k$ be an index at which $x_i/u_i$ is maximal and set $c=x_k/u_k$. Then
+    $y=cu-x$ is non-negative, $y_k=0$, and $Py=y$, so
+    \[ 0=y_k=(Py)_k=\sum_jP_{k,j}y_j \]
+    with every $P_{k,j}>0$. Hence $y=0$: every fixed vector is proportional to $u$,
+    and the range of an idempotent is its fixed space.
 \end{proof}
 
 \begin{lemma}[Rank and factorization of a stationary primitive square]
@@ -58,29 +51,24 @@
     Multiplication by a positive scalar preserves primitivity. If $T^2=T^3$,
     then $\rank(T^2)=1$. There are vectors $a,b\in\mathbb R^N$ such that
     \begin{tnmath}
-        \[ T^2 = \tn{ T & T } = \tn{ a & b } = ab^{\mathsf T}, \qquad\qquad \sum_i a_i b_i = \tn{ b & a } = 1. \]
+        \[ \tn{ T & T } = \tn{ a & b }, \qquad\qquad \tn{ b & a } = 1. \]
     \end{tnmath}
-    This finite-dimensional matrix lemma supports the argument sought at
-    \cite[Appendix~C.2, line~1613]{Cirac2016MPDO_arXiv}; it is not a theorem
-    asserted there.
+    This supports the argument sought at
+    \cite[Appendix~C.2, line~1613]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:matrix_positive_idempotent_rank_one,thm:matrix_idempotent_trace_one_rank_one}
-    Primitivity gives $m\geq1$ such that $(T^m)_{i,j}>0$ for every $i,j$.
-    The identity $T^2=T^3$ gives $T^N=T^2$ for every $N\geq2$ by induction, so
-    $T^{2m}=T^2$. Thus, for every $i,j$,
+    Primitivity gives $m\geq1$ with $(T^m)_{i,j}>0$ for every $i,j$, and $T^2=T^3$
+    gives $T^N=T^2$ for every $N\geq2$. Hence $T^2=T^{2m}$ is idempotent, and for
+    every $i,j$
     \begin{tnmath}
-        \[ (T^2)_{i,j} = (T^{2m})_{i,j} = \tn{ T^m : left=i & T^m : right=j } = \sum_k(T^m)_{i,k}(T^m)_{k,j}>0. \]
+        \[ \tn{ T^2 : left=i, right=j } = \tn{ T^m : left=i & T^m : right=j } = \sum_k(T^m)_{i,k}(T^m)_{k,j}>0. \]
     \end{tnmath}
-    The same stabilization identity gives $(T^2)^2=T^2$.
-    Lemma~\ref{thm:matrix_positive_idempotent_rank_one} applied to $P=T^2$ gives
-    $\rank(T^2)=1$.
-    Since an idempotent has trace equal to its rank, $\tr(T^2)=1$.
-    Factoring its one-dimensional range gives $T^2=ab^{\mathsf T}$, and taking
-    the trace yields
+    By Lemma~\ref{thm:matrix_positive_idempotent_rank_one},
+    $\rank(T^2)=1$, so $T^2=ab^{\mathsf T}$. The trace of an idempotent is its rank:
     \begin{tnmath}
-        \[ 1 = \tr(T^2) = \tn[trace]{ a & b } = \tn{ b & a } = \sum_i a_i b_i. \]
+        \[ 1 = \tn[trace]{ T^2 } = \tn[trace]{ a & b } = \tn{ b & a }. \]
     \end{tnmath}
 \end{proof}
