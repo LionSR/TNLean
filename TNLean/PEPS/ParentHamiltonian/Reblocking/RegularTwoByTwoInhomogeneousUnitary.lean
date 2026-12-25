@@ -547,11 +547,25 @@ private theorem range_splitPair {α : Type*} (e : B × Fin 2 ≃ BF) (f : (BF �
     by dsimp only; rw [← hβf]; congr 1; funext b'; obtain ⟨⟨b, k⟩, rfl⟩ := e.surjective b'
        fin_cases k <;> simp [splitPair]⟩⟩
 
-private theorem openNet_linComb {ι α β : Type*} [Fintype ι] [AddCommMonoid α] [Module ℂ α]
-    [AddCommMonoid β] [Module ℂ β] (U : α →ₗ[ℂ] β) {f : ι → α} {g : ι → β} {r : ℂ}
-    (h : ∀ i, U (f i) = r • g i) (z : ι → ℂ) : U (∑ i, z i • f i) = r • ∑ i, z i • g i := by
-  rw [map_sum, Finset.smul_sum]
-  exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, h i, smul_comm]
+private theorem openNet_linComb {ι κ : Type*} {α : Type*} [Fintype ι] [Fintype κ] [Fintype α]
+    (U : EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ κ) {f : ι → EuclideanSpace ℂ α}
+    {g : ι → EuclideanSpace ℂ κ} {R : ℝ} (hR : 0 < R) (h : ∀ i, U (f i) = (R : ℂ) • g i)
+    (z : ι → ℂ) :
+    U (∑ i, z i • f i) = (R : ℂ) • ∑ i, z i • g i ∧
+      U.symm (∑ i, z i • g i) = (R : ℂ)⁻¹ • ∑ i, z i • f i ∧
+      U ((‖∑ i, z i • f i‖ : ℂ)⁻¹ • ∑ i, z i • f i) =
+        (‖∑ i, z i • g i‖ : ℂ)⁻¹ • ∑ i, z i • g i := by
+  have hR' : (R : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hR.ne'
+  have hU : U (∑ i, z i • f i) = (R : ℂ) • ∑ i, z i • g i := by
+    rw [map_sum, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, h i, smul_comm]
+  have hnorm : ‖∑ i, z i • f i‖ = R * ‖∑ i, z i • g i‖ := by
+    rw [← U.norm_map, hU, norm_smul, Complex.norm_real, Real.norm_of_nonneg hR.le]
+  refine ⟨hU, U.injective ?_, ?_⟩
+  · rw [LinearIsometryEquiv.apply_symm_apply, map_smul, hU, smul_smul, inv_mul_cancel₀ hR',
+      one_smul]
+  · rw [map_smul, hU, hnorm, smul_smul, Complex.ofReal_mul, mul_inv, mul_right_comm,
+      inv_mul_cancel₀ hR', one_mul]
 
 private theorem openNet_subspace_map_one [Group G] {ι κ γ : Type*} [Fintype ι] [Fintype κ]
     [Fintype γ] (U : EuclideanSpace ℂ γ ≃ₗᵢ[ℂ] EuclideanSpace ℂ (ι × κ))
@@ -677,9 +691,11 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
               Uren.symm (physicalStateProduct ψc (Ω δ)) = (R : ℂ)⁻¹ • ψf ∧
               Uren ((‖ψf‖ : ℂ)⁻¹ • ψf) = physicalStateProduct ((‖ψc‖ : ℂ)⁻¹ • ψc) (Ω δ)) ∧
           (∀ z : (ORB w h → G × G) → ℂ,
-            Uren (∑ β, z β • openRectFineStateHet w h a β) = (R : ℂ) • ∑ β, z β •
-              physicalStateProduct (openRectRegularStateHet w h b (Prod.fst ∘ β))
-                (Ω fun e ↦ (β e).1⁻¹ * (β e).2)) ∧
+            let x := ∑ β, z β • openRectFineStateHet w h a β
+            let y := ∑ β, z β • physicalStateProduct (openRectRegularStateHet w h b (Prod.fst ∘ β))
+              (Ω fun e ↦ (β e).1⁻¹ * (β e).2)
+            Uren x = (R : ℂ) • y ∧ Uren.symm y = (R : ℂ)⁻¹ • x ∧
+              Uren ((‖x‖ : ℂ)⁻¹ • x) = (‖y‖ : ℂ)⁻¹ • y) ∧
           Submodule.map Uren.toLinearMap Imf = physicalSubspaceProduct Imc Lanc ∧
           (∃ Φ : Imf ≃ₗᵢ[ℂ] physicalSubspaceProduct Imc Lanc, ∀ x : Imf, (Φ x).val = Uren x.val) ∧
           Module.finrank ℂ Imf = Fintype.card G ^ (4 * (w + h) - 1) ∧
@@ -731,7 +747,7 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
     exact openNet_subspace_map_one _ _ _ _ hRpos hstep
   exact ⟨c, hc, d, hd, ι, Uloc, hortho,
     fun β ↦ renorm_fwd_inv_norm _ _ _ _ hRpos (hortho.1 _) (hstep β),
-    openNet_linComb Uren.toLinearMap hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
+    openNet_linComb Uren hRpos hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
     by simpa [show 2 * (w * 2 + h * 2) = 4 * (w + h) by omega] using
       finrank_openRectBoundaryImageHet (w * 2) (h * 2) a ha,
     finrank_openRectBoundaryImageHet w h b hb,
@@ -796,9 +812,11 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [Decidab
                 Uren.symm (physicalStateProduct ψc (Ω δ)) = (R : ℂ)⁻¹ • ψf ∧
                 Uren ((‖ψf‖ : ℂ)⁻¹ • ψf) = physicalStateProduct ((‖ψc‖ : ℂ)⁻¹ • ψc) (Ω δ)) ∧
             (∀ z : (CB w → G × G) → ℂ,
-              Uren (∑ β, z β • cylFineStateHet w h a g β) = (R : ℂ) • ∑ β, z β •
-                physicalStateProduct (cylRegularStateHet w h b g (Prod.fst ∘ β))
-                  (Ω fun e ↦ (β e).1⁻¹ * (β e).2)) ∧
+              let x := ∑ β, z β • cylFineStateHet w h a g β
+              let y := ∑ β, z β • physicalStateProduct (cylRegularStateHet w h b g (Prod.fst ∘ β))
+                (Ω fun e ↦ (β e).1⁻¹ * (β e).2)
+              Uren x = (R : ℂ) • y ∧ Uren.symm y = (R : ℂ)⁻¹ • x ∧
+                Uren ((‖x‖ : ℂ)⁻¹ • x) = (‖y‖ : ℂ)⁻¹ • y) ∧
             Submodule.map Uren.toLinearMap Imf = physicalSubspaceProduct Imc Lanc ∧
             (∃ Φ : Imf ≃ₗᵢ[ℂ] physicalSubspaceProduct Imc Lanc, ∀ x : Imf, (Φ x).val = Uren x.val) ∧
             Module.finrank ℂ Imc * Nat.card (Subgroup.centralizer ({g} : Set G)) =
@@ -851,7 +869,7 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [Decidab
     rw [cylBoundaryImageHet, ← range_splitPair (cylFineBoundaryEquiv w)]
     exact openNet_subspace_map_one _ _ _ _ hRpos hstep
   exact ⟨fun β ↦ renorm_fwd_inv_norm _ _ _ _ hRpos (hortho.1 _) (hstep β),
-    openNet_linComb Uren.toLinearMap hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
+    openNet_linComb Uren hRpos hstep, hmap, ⟨submoduleIsometryEquiv _ _ _ hmap, fun _ ↦ rfl⟩,
     finrank_cylBoundaryImageHet_mul_centralizer w h b hb g,
     by simpa [show 2 * (w * 2) = 4 * w by omega] using
       finrank_cylBoundaryImageHet_mul_centralizer (w * 2) (h * 2) a ha g,
