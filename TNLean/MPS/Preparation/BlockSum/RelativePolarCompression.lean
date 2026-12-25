@@ -9,7 +9,6 @@ public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverla
 public import TNLean.MPS.Preparation.BlockSum.RelativePositivePart
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
-import TNLean.MPS.Preparation.Polar.PolarCompression
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError

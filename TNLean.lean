@@ -1875,7 +1875,6 @@ public import TNLean.MPS.Preparation.Polar.BondEmbedding
 public import TNLean.MPS.Preparation.Polar.IsometricPolarMerge
 public import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
 public import TNLean.MPS.Preparation.Polar.MixedSequentialSupport
-public import TNLean.MPS.Preparation.Polar.PolarCompression
 public import TNLean.MPS.Preparation.Polar.SequentialFactorization
 public import TNLean.MPS.Preparation.SectorEncoder.ExactSectorEncoder
 public import TNLean.MPS.Preparation.SectorEncoder.SectorEncoder
