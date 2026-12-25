@@ -401,7 +401,6 @@ lemma log_uniform_bandwidth_filter_count_half_step {A eta g h : ℝ} {m : ℕ}
   have hell0 : 0 < (ell : ℝ) := by linarith only [hell]
   have hell'0 : 0 < (ell' : ℝ) := by linarith only [hell']
   have hm_nat : m ≠ 0 := by rintro rfl; norm_num at hm
-  have hm0 : 0 < (m : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hm_nat
   let B := log (m : ℝ) + 2 * log (ell : ℝ)
   let B' := log (m : ℝ) + 2 * log (ell' : ℝ)
   have hB : 100 ≤ B := by
@@ -415,13 +414,8 @@ lemma log_uniform_bandwidth_filter_count_half_step {A eta g h : ℝ} {m : ℕ}
         log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 21 / 10)
     linarith only [hb, hr]
   have hBscale : B' ≤ (511 / 500) * B := by dsimp only [B, B'] at *; linarith only [hB, hlogscale]
-  have hcountLog (n : ℕ) (hn : 0 < (n : ℝ)) :
-      log ((((m * n ^ 2) ^ (22 * n)) : ℕ) : ℝ) =
-        22 * (n : ℝ) * (log (m : ℝ) + 2 * log (n : ℝ)) := by
-    simp only [Nat.cast_pow, Nat.cast_mul, log_pow,
-      log_mul hm0.ne' (pow_ne_zero 2 hn.ne')]
-    push_cast; ring
-  rw [hcountLog ell hell0, hcountLog ell' hell'0]
+  rw [log_polynomial_family_count (Nat.pos_of_ne_zero hm_nat) (by exact_mod_cast hell0),
+    log_polynomial_family_count (Nat.pos_of_ne_zero hm_nat) (by exact_mod_cast hell'0)]
   refine ⟨by nlinarith only [hB, hell], ?_⟩
   calc
     22 * (ell' : ℝ) * B' ≤ 22 * ((21 / 10) * (ell : ℝ)) * ((511 / 500) * B) :=
@@ -642,8 +636,6 @@ lemma sharp_uniform_bandwidth_log_count
         (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
         (1 + log a) := by
   intro u
-  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
-  have hellpos : (0 : ℝ) < (ell : ℝ) := by exact_mod_cast (by omega : 0 < ell)
   have hapos : 0 < a := zero_lt_one.trans_le ha
   have hinv : 1 ≤ 1 / g := (one_le_div hg).mpr hg1
   have hinvpos : 0 < 1 / g := one_div_pos.mpr hg
@@ -656,7 +648,7 @@ lemma sharp_uniform_bandwidth_log_count
   have hprod : (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) ≤ (1 / g) * a :=
     mul_le_mul hrootg hroota (rpow_nonneg hapos.le _) hinvpos.le
   have hinv_a : 1 ≤ (1 / g) * a := one_le_mul_of_one_le_of_one_le hinv ha
-  have hcoarse : (ell : ℝ) ≤ (12 + b) * (1 / g) * a * (1 + etaLD) := by
+  have hcoarse : (ell : ℝ) ≤ (12 + b) * (1 / g * (1 + etaLD)) * a := by
     have h1 : 10 / g ≤ 10 * ((1 / g) * a * (1 + etaLD)) := by
       have hae : 1 ≤ a * (1 + etaLD) := one_le_mul_of_one_le_of_one_le ha h1eta
       have hm := mul_le_mul_of_nonneg_left hae (show 0 ≤ 10 * (1 / g) by positivity)
@@ -675,39 +667,17 @@ lemma sharp_uniform_bandwidth_log_count
           (le_mul_of_one_le_left h1etapos.le hinv_a)
       linarith only [h1']
     linarith only [hwindow, h1, h2, h3]
-  have hKpos : 0 < 12 + b := by linarith only [hb]
   have hlogK : 0 ≤ log (12 + b) := log_nonneg (by linarith only [hb])
-  have hlogell : log (ell : ℝ) ≤ log (12 + b) + log (1 / g) + log a + log (1 + etaLD) := by
-    calc
-      log (ell : ℝ) ≤ log ((12 + b) * (1 / g) * a * (1 + etaLD)) := log_le_log hellpos hcoarse
-      _ = log (12 + b) + log (1 / g) + log a + log (1 + etaLD) := by
-        rw [log_mul (mul_pos (mul_pos hKpos hinvpos) hapos).ne' h1etapos.ne',
-          log_mul (mul_pos hKpos hinvpos).ne' hapos.ne',
-          log_mul hKpos.ne' hinvpos.ne']
   have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast hq)
   have hlogg : 0 ≤ log (1 / g) := log_nonneg hinv
   have hlogeta : 0 ≤ log (1 + etaLD) := log_nonneg h1eta
   have hloga : 0 ≤ log a := log_nonneg ha
   have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg, hlogeta]
   have hu0 : 0 ≤ u := zero_le_one.trans hu1
-  have hlogbase : log (q : ℝ) + 2 * log (ell : ℝ) ≤
-      2 * (1 + log (12 + b)) * u * (1 + log a) := by
-    have hfirst : log (q : ℝ) + 2 * log (ell : ℝ) ≤ 2 * (1 + log (12 + b)) * (u + log a) := by
-      have huEq : u = 1 + log (q : ℝ) + log (1 / g) + log (1 + etaLD) := rfl
-      linarith only [hlogell, huEq, hlogq,
-        mul_nonneg hlogK (sub_nonneg.mpr hu1), mul_nonneg hlogK hloga]
-    have hlast : u + log a ≤ u * (1 + log a) := by
-      linarith only [mul_nonneg (sub_nonneg.mpr hu1) hloga, hloga, hu1]
-    calc
-      _ ≤ 2 * (1 + log (12 + b)) * (u + log a) := hfirst
-      _ ≤ 2 * (1 + log (12 + b)) * (u * (1 + log a)) :=
-        mul_le_mul_of_nonneg_left hlast (by positivity)
-      _ = _ := by ring
-  have hidentity : log (((q * ell ^ 2) ^ (22 * ell) : ℕ) : ℝ) =
-      22 * (ell : ℝ) * (log (q : ℝ) + 2 * log (ell : ℝ)) := by
-    simp only [Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat, log_pow]
-    rw [log_mul hqpos.ne' (pow_pos hellpos 2).ne', log_pow]
-    norm_num only [Nat.cast_ofNat]
+  have hcount := log_polynomial_family_count_le_of_window hq hell
+    (by linarith only [hb] : 1 ≤ 12 + b) (one_le_mul_of_one_le_of_one_le hinv h1eta) ha
+    hcoarse hwindow
+  rw [log_mul hinvpos.ne' h1etapos.ne', ← add_assoc] at hcount
   have hucube : u ≤ u ^ 3 := by
     have hsq : 1 ≤ u ^ 2 := one_le_pow₀ hu1
     linarith only [mul_le_mul_of_nonneg_left hsq hu0, hu0, hsq]
@@ -722,22 +692,14 @@ lemma sharp_uniform_bandwidth_log_count
       ring
     rw [hrew]
     linarith only [hux, hX, hE, hY, mul_nonneg hb hX, mul_nonneg hb hE]
-  rw [hidentity]
   calc
-    _ ≤ 22 * (ell : ℝ) * (2 * (1 + log (12 + b)) * u * (1 + log a)) :=
-      mul_le_mul_of_nonneg_left hlogbase (by positivity)
-    _ = 44 * (1 + log (12 + b)) * ((ell : ℝ) * u) * (1 + log a) := by ring
     _ ≤ 44 * (1 + log (12 + b)) *
         ((10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) + 2 * etaLD) * u) *
         (1 + log a) := by
-      have hm1 := mul_le_mul_of_nonneg_right hwindow hu0
-      have hm2 := mul_le_mul_of_nonneg_left hm1 (by positivity : 0 ≤ 44 * (1 + log (12 + b)))
-      exact mul_le_mul_of_nonneg_right hm2 (by positivity)
+      simpa only [mul_assoc] using hcount
     _ ≤ 44 * (1 + log (12 + b)) *
         ((12 + b) * (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u)) *
-        (1 + log a) := by
-      have hm := mul_le_mul_of_nonneg_left hpoly (by positivity : 0 ≤ 44 * (1 + log (12 + b)))
-      exact mul_le_mul_of_nonneg_right hm (by positivity)
+        (1 + log a) := by gcongr
     _ = _ := by ring
 
 end UniformSharpParameters
