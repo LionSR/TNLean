@@ -37,24 +37,14 @@ theorem exists_orthonormalBoundarySupport_isLeftOpenMPS
     (S : Finset (LeftBlockVector L q k)) (m b : ℕ)
     (hS : ∀ w ∈ S, IsLeftOpenMPS b w) {n : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ T : Finset (LeftBlockVector L q k),
       T.card ≤ S.card ∧ Orthonormal ℂ (fun t : T ↦ t.val) ∧
       Submodule.span ℂ (T : Set (LeftBlockVector L q k)) =
         Submodule.span ℂ (S : Set (LeftBlockVector L q k)) ∧
       (∀ v ∈ T, IsLeftOpenMPS (S.card * max 1 b) v) ∧
-      Z * Zᴴ = (reindex
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (spanProjection (T : Set (LeftBlockVector L q k)))) ⊗ₖ
+      Z * Zᴴ = cutSpanProjection (T : Set (LeftBlockVector L q k)) ⊗ₖ
           (1 : Matrix (Fin m) (Fin m) ℂ) := by
   obtain ⟨T, hcard, horth, hspan, hmps⟩ :=
     exists_orthonormal_isLeftOpenMPS_span_finset S hS
@@ -63,7 +53,7 @@ theorem exists_orthonormalBoundarySupport_isLeftOpenMPS
     change (Submodule.span ℂ (T : Set (LeftBlockVector L q k))).starProjectionMatrix =
       (Submodule.span ℂ (S : Set (LeftBlockVector L q k))).starProjectionMatrix
     exact congrArg (fun W : Submodule ℂ (LeftBlockVector L q k) ↦ W.starProjectionMatrix) hspan
-  exact ⟨T, hcard, horth, hspan, hmps, by simpa only [hproj] using hZZ⟩
+  exact ⟨T, hcard, horth, hspan, hmps, by simpa only [cutSpanProjection, hproj] using hZZ⟩
 
 /-- The auxiliary dimension of a support isometry is at most the dimension of the
 retained left space times the bond dimension. -/
@@ -71,12 +61,7 @@ theorem boundarySupport_isometry_order_le
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) :
     n ≤ S.card * m := by
   calc
@@ -84,12 +69,7 @@ theorem boundarySupport_isometry_order_le
     _ = (Zᴴ * Z).rank := congrArg Matrix.rank hZ.symm
     _ ≤ Z.rank := Matrix.rank_mul_le_right _ _
     _ = (Z * Zᴴ).rank := (Matrix.rank_self_mul_conjTranspose Z).symm
-    _ = ((reindex
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-            (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-        (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    _ = (cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
           (1 : Matrix (Fin m) (Fin m) ℂ)).rank := congrArg Matrix.rank hZZ
     _ ≤ S.card * m := rank_boundarySupportProjection_le S m
 
@@ -133,12 +113,7 @@ theorem exists_boundarySupportOrthonormalCoordinateCoefficients
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ c : Fin n → Fin m → S → ℂ,
       (∀ j a, ∑ s : S, c j a s • s.val =
@@ -180,12 +155,7 @@ theorem exists_rational_boundarySupportOrthonormalCoordinates
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ qc : Fin n → Fin m → S → ℂ,
@@ -292,12 +262,7 @@ theorem exists_rationalStructuredCompressedSDPInputEncoding_of_orthonormal
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (K : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin r) (Fin r) ℂ)
     (ε εb : ℝ) {HK HX Hε Hεb p : ℕ} {δ : ℝ} (hδ : 0 < δ)
@@ -335,12 +300,7 @@ theorem exists_dyadicRationalStructuredCompressedSDPInputEncoding_of_orthonormal
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (K : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin r) (Fin r) ℂ)
     (ε εb : ℝ) {HK HX Hε Hεb : ℕ} (t : ℕ)
@@ -375,12 +335,7 @@ theorem exists_dyadicRationalStructuredCompressedSDPInputEncoding_of_bounded_ort
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (K : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin r) (Fin r) ℂ)
     (ε εb : ℝ) {R : ℝ} (u t : ℕ) {Hε Hεb : ℕ}
@@ -426,12 +381,7 @@ theorem exists_dyadicStructuredInput_of_bounded_orthonormal_withCanonicalShifts
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (K : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin r) (Fin r) ℂ)
     {R : ℝ} (u t : ℕ) (hR0 : 0 ≤ R) (hR : R ≤ (2 ^ u : ℕ))
@@ -468,12 +418,7 @@ theorem exists_dyadicStructuredInput_of_bounded_isLeftOpenMPS_withCanonicalShift
     (hS : ∀ w ∈ S, IsLeftOpenMPS b w) {n r : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (K : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin r) (Fin r) ℂ)
     {R : ℝ} (u t : ℕ) (hR0 : 0 ≤ R) (hR : R ≤ (2 ^ u : ℕ))
@@ -531,12 +476,7 @@ theorem exists_dyadicStructuredInput_of_physical_isLeftOpenMPS_withCanonicalShif
     (hL : 1 ≤ L)
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ))
     (H : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
       ((CutLeft L q k × CutSite L q k) × Fin m) ℂ)
@@ -579,12 +519,7 @@ theorem exists_boundarySupportCoordinateCoefficients_with_bitSizeBound
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hn : n ≤ S.card * m) (hH : H ≤ 2 ^ p)
     (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
+    (hZZ : Z * Zᴴ = cutSpanProjection (S : Set (LeftBlockVector L q k)) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ c : Fin n → Fin m → S → ℂ,
       (∀ j a, ∑ s : S, c j a s • s.val =
