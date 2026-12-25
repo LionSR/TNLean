@@ -1,6 +1,15 @@
 \section{Incident factors of the sampled physical density}
 \label{sec:peps_incident_sampled_physical_density}
 
+\begin{tntensors}
+    \tntype{inner}{up!, down!}[wide=2, tint=orange]
+    \tntype{ket}{up, down!}[wide=2, tint=blue]
+    \tntype{bra}{up!, down}[wide=2, tint=blue]
+    \tndeclare{N}{inner}
+    \tndeclare{A_\eta}{ket}
+    \tndeclare{A_\theta^\dagger}{bra}
+\end{tntensors}
+
 The source-replaced physical operator is expressed in terms of prepared
 operators determined by incident gate labels and sampled endpoint operators
 indexed by the original incident source slots. The ket and bra labels are
@@ -229,7 +238,11 @@ retain every party, and write $p_{\rm all}=g_{\rm all}(p)$.
     where $D_{p,\eta}$ is the operator of Definition~\ref{def:peps_incident_source_word}
     and $U_{p,\eta,\theta,j_p,\omega}$ is the operator of
     Definition~\ref{def:peps_incident_sampled_endpoint_word}
-    (\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}).
+    (\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}). Without the
+    labels $p,j_p,\omega$, and with the private index $e$ on the closed line,
+    \begin{tnmath}
+        \[ M^{\rm inc}_{\eta,\theta} = \tn[up=x,down=x']{ \cap & & | \\ | & A_\eta & \\ | & N & \\ | & A_\theta^\dagger & \\ \cup & & | }\,. \]
+    \end{tnmath}
     % Source: 04-compression.tex, lines 253--267, 279--355, 409--434 and 574--579.
 \end{definition}
 

@@ -32,6 +32,12 @@ in~\cite{gap:openai26_dyadic_geometry_guide_properties}. Distances are sup
 distances in the plane, and labels are elements of an arbitrary set; the labels
 $A$, $B$, $C$ below are permitted to coincide.
 
+\begin{tntensors}
+    \tndefine{\band}[4]{ : face, #4 \face (#1,2.3-2.3*#3)..(#2,3.3-2.3*#3) }
+    \tndefine{\inA}[3]{ \band{#1}{#2}{#3}{orange} \\ A : text \at ((#1+#2)/2,2.8-2.3*#3) }
+    \tndefine{\inB}[3]{ \band{#1}{#2}{#3}{blue} \\ B : text \at ((#1+#2)/2,2.8-2.3*#3) }
+    \tndefine{\inC}[3]{ \band{#1}{#2}{#3}{gray} \\ C : text \at ((#1+#2)/2,2.8-2.3*#3) }
+\end{tntensors}
 \begin{definition}[Edge coordinates, bands and the lens]
     \label{def:peps_dyadic_edge_band}
     \lean{TNLean.PEPS.Approximation.SquareEdge, TNLean.PEPS.Approximation.bandWidth, TNLean.PEPS.Approximation.edgeBand, TNLean.PEPS.Approximation.closedEdgeBand, TNLean.PEPS.Approximation.bandCoord, TNLean.PEPS.Approximation.edgeLens, TNLean.PEPS.Approximation.edgeNeighbor, TNLean.PEPS.Approximation.edgeMarkDist, TNLean.PEPS.Approximation.cornerMarkDist}
@@ -98,11 +104,21 @@ $A$, $B$, $C$ below are permitted to coincide.
     $[\alpha,\beta]$, and its surrounding word (before a birth, after a death) is
     constant on $(\alpha',\beta')\subset(-8,2)$ with
     $\alpha'\le\alpha-1/2$ and $\beta+1/2\le\beta'$. The seven normal words are
-    drawn below at fixed $0<s<n$ over $-8\le x\le2$: row~(1) is the starting main
-    word, row~(2) the auxiliary word~(\ref{eq:pdg_aux_word}) with the lens $Y$,
-    row~(3) the main word after the exchange, and rows~(4)--(7) the main words
-    after the four steps on $(-4,0)$, $(-5,1)$, $(-3,0)$, and $(-6,-3)$.
-    \input{figures/peps_dyadic_normal_words}
+    drawn below at fixed $0<s<n$ over $-8\le x\le2$; row~(2) is the auxiliary
+    word~(\ref{eq:pdg_aux_word}) with the lens $Y$, and the rows~(3)--(7) are the
+    successive main words, down to the final one:
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ {k} : text, scale=.7 \at (k,1.6) \for k=-6..1 \\ x : text, scale=.7 \at (2,1.6) \\ {(k)} : text \at (-9,2.8-2.3*k) \for k=1..7 \\
+            \inC{-8}{0}{1} \\ \inA{0}{1}{1} \\ \inB{1}{2}{1} \\ "main sheet" : note, right \on (2,.5) \\
+            \inC{-8}{-6}{2} \\ \inB{-6}{-5}{2} \\ \inA{-5}{-4}{2} \\ \inC{-4}{-3}{2} \\ \inA{-3}{-2}{2} \\ \inB{-2}{-1}{2} \\ \inC{-1}{2}{2} \\ "auxiliary sheet" : note, right \on (2,-1.8) \\
+            Y : brace, red, below, pad=0 \on (-7,-2.3)..(-3.5,-2.3) \\
+            \inC{-8}{-6}{3} \\ \inB{-6}{-5}{3} \\ \inA{-5}{-4}{3} \\ \inC{-4}{0}{3} \\ \inA{0}{1}{3} \\ \inB{1}{2}{3} \\ "after the exchange on $Y$" : note, right \on (2,-4.1) \\
+            \inC{-8}{-6}{4} \\ \inB{-6}{-5}{4} \\ \inA{-5}{1}{4} \\ \inB{1}{2}{4} \\ "$C$ on $(-4,0)$ died" : note, right \on (2,-6.4) \\
+            \inC{-8}{-6}{5} \\ \inB{-6}{2}{5} \\ "$A$ on $(-5,1)$ died" : note, right \on (2,-8.7) \\
+            \inC{-8}{-6}{6} \\ \inB{-6}{-3}{6} \\ \inC{-3}{0}{6} \\ \inB{0}{2}{6} \\ "$C$ on $(-3,0)$ was born" : note, right \on (2,-11) \\
+            \inC{-8}{0}{7} \\ \inB{0}{2}{7} \\ "$B$ on $(-6,-3)$ died" : note, right \on (2,-13.3) \\
+            \wire (0,1.2), (0,-14) : dashes \\ \partial S : note, below \on (0,-14) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The lens exchange produces the main word]
@@ -153,9 +169,15 @@ $A$, $B$, $C$ below are permitted to coincide.
     \end{align}
     where $\mathcal V$ is the set of corners of $S$ and $a_0=1/5000$
     (\cite[Lemma~7.2]{OpenAI2026PolynomialPEPS}).
-    The guide after the central birth is sketched below, with the bands
-    $\{0<x<1\}$ and their corner taperings magnified and $\mathcal V$ marked by dots.
-    \input{figures/peps_dyadic_central_clearance}
+    The guide after the central birth has the label $B$ on $R$ (blue), $A$ on the bands
+    $\{0<x\le1\}$ (orange, their width $w(s)$ magnified), and $C_e$ outside $S$; the points of
+    $\mathcal V$ are red:
+    \begin{tnmath}
+        \[ \graph[let={p(k)=(4*cos(90*k+45)*1.4142,4*sin(90*k+45)*1.4142), q(k)=(2.8*cos(90*k),2.8*sin(90*k))}]{
+            : face, orange \face p(k), p(k+1), q(k+1) \for k=0..3 \\ : face, blue \face {p(k), q(k+1) \for k=0..3} \\ : point, red \at p(k) \for k=0..3 \\
+            R : text \at (0,1) \\ B : text \at (0,0) \\ A : text \at (90*k:3.4) \for k=0..3 \\ C_e : text \at (90*k:4.7) \for k=0..3 \\
+            "$x=1$" : note, right \on (3.4,2) \\ "$x=0$" : note, right \on (4,-2) \\ s : arrow, below \on (-4,-5.4)..(4,-5.4) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -281,8 +303,17 @@ $A$, $B$, $C$ below are permitted to coincide.
     guides back by $(nr,ns)$. During the pass to level $n$, each already repainted
     block of the root square carries its new label, each remaining root-square
     block carries the label of its parent $2n$-block, and every block outside the
-    root square carries the placeholder $\ast$.
-    \input{figures/peps_dyadic_block_guide}
+    root square carries the placeholder $\ast$. For a root square of side $4n$ whose first
+    $2n$-block has been repainted (blue), with $S$ the next block (orange), $A=A_2$ and $C_e$ is
+    $B_2$, $A_2$, $A_2$, $\ast$ to the left, to the right, below and above:
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, blue \face (x,y)..(x+1,y+1) \for x=0..1, y=2..3 \\ : face, orange \face (2,3)..(3,4) \\
+            \wire (x,0), (x,4) : gray \for x=0..4 \\ \wire (0,y), (4,y) : gray \for y=0..4 \\ \wire (x,y)..(x+2,y+2) : heavy \for x=0..2..2, y=0..2..2 \\
+            B_1 : text \at (.5,3.5) \\ B_2 : text \at (1.5,3.5) \\ B_3 : text \at (.5,2.5) \\ B_4 : text \at (1.5,2.5) \\
+            A_2 : text \at (x+.5,y+.5) \for x=2..3, y=2..3 \\ A_3 : text \at (x+.5,y+.5) \for x=0..1, y=0..1 \\ A_4 : text \at (x+.5,y+.5) \for x=2..3, y=0..1 \\
+            \ast : text \at (x+.5,y+.5) \for x=-1..4, y=-1..4 \where x=-1 or x=4 or y=-1 or y=4 \\
+            n : arrow, <->, below \on (0,-1.1)..(1,-1.1) \\ 2n : arrow, <->, below \on (2,-1.1)..(4,-1.1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Translation of the estimates]
@@ -897,8 +928,18 @@ registers of the protocol of Proposition~7.1 and are not formalized here.
     grid lines and the curves $x\in\{-6,\dots,1\}$ of the four edges. For $2t<n$
     and $v\in n\mathbb Z^2$, every rim point $p$ with $|p-v|=t$ at which an
     unmodified guide has $|I_f(p)|\ge2$ lies in $\mathcal P(v,t)$
-    (\cite[Section~7, lines 344--349]{OpenAI2026PolynomialPEPS}).
-    \input{figures/peps_dyadic_rim_pattern}
+    (\cite[Section~7, lines 344--349]{OpenAI2026PolynomialPEPS}). Giving the square of radius
+    $t$ about $v$ (gray) the one label $P$ moves the true vertex, here with the labels $P$, $A$, $B$,
+    to a rim point; the red squares are the inner and outer hole of the true vertex, enlarged:
+    \begin{tnmath}
+        \[ \graph[gap=1.8]{ \wire (0,-2), (0,2) \\ \wire (0,0), (2,0) \\ \wire (-1,-1)..(1,1) : dashes, gray \\ : point, red \at (0,0) \\ v : note \at (-.2,-.75) \\
+            \wire (-.25,-.25)..(.25,.25) : red \\ \wire (-.5,-.5)..(.5,.5) : red, dashes \\ t : arrow, <->, below \on (-1,-2)..(0,-2) \\
+            P : text \at (-1.5,1.4) \\ A : text \at (1.5,1.4) \\ B : text \at (1.5,-1.4) }
+        \quad\longrightarrow\quad
+        \graph[gap=1.8]{ \wire (0,-2), (0,-1), (1,-1), (1,1), (0,1), (0,2) \\ \wire (1,0), (2,0) \\ \wire (0,-1), (-1,-1), (-1,1), (0,1) : dashes, gray \\
+            : point, red \at (1,0) \\ v+(t,0) : note \at (2.1,-.3) \\ : point, gray \at (0,0) \\ v : note \at (-.3,0) \\
+            \wire (.75,-.25)..(1.25,.25) : red \\ \wire (.5,-.5)..(1.5,.5) : red, dashes \\ P : text \at (-1.5,1.4) \\ A : text \at (1.5,1.4) \\ B : text \at (1.5,-1.4) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

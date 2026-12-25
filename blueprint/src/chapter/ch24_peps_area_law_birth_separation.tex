@@ -109,7 +109,14 @@ midpoints are the points of $\{-1,0,1\}^2$.
     normal of its side and $T_s$ the closed triangle joining $0$ to its side segment.
     For $L\in\{1,2\}$, $LT_s$ is defined by $o_s\cdot x\le L$ and the two homogeneous radial-edge
     inequalities; the exterior trapezoid is $E_s=\{x\in2T_s:o_s\cdot x\ge1\}=2T_s\setminus\operatorname{int}Q$.
-    Two wedges are consecutive when they share a radial edge.
+    Two wedges are consecutive when they share a radial edge. In the picture $s$ and $t$ are
+    consecutive, the inner square is $Q$, and the marked points are those of $\{-1,0,1\}^2$; the
+    triangle $T_s$ meets the trapezoid $E_t$ only in the corner $(1,1)$.
+    \begin{tnmath}
+        \[ \graph[gap=2]{ : face, blue \face (0,0), (1,0), (1,1) \\ : face, orange \face (1,0), (2,0), (2,2), (1,1) \\ : face, green \face (0,1), (0,2), (2,2), (1,1) \\
+            \wire (-2,-2)..(2,2) \\ \wire (-1,-1)..(1,1) : heavy \\ \wire (-2,0), (2,0) : gray \\ \wire (0,-2), (0,2) : gray \\ \wire (-2,-2), (2,2) : gray \\ \wire (-2,2), (2,-2) : gray \\
+            : point \at (x,y) \for x=-1..1, y=-1..1 \\ T_s : text \at (.7,.28) \\ E_s : text \at (1.5,.65) \\ E_t : text \at (.65,1.5) } \]
+    \end{tnmath}
 \end{definition}
 
 % Source: OpenAI2026AreaLaw, Section 11, 10-geometry.tex,

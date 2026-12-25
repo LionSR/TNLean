@@ -1,5 +1,10 @@
 \section{The initial vector in augmented site coordinates}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, gray}
+    \tndeclare{\Pi_\lambda}{gate, red, wide=3}
+\end{tntensors}
+
 Let $V$ be a finite set of physical sites, let $q,d,k\ge0$ be integers,
 and put $X=\{0,\ldots,q-1\}^V$ and $D=\{0,\ldots,d-1\}$.
 The augmented site set is $J=V\sqcup\{\mathrm{false},\mathrm{true}\}$, with
@@ -17,7 +22,10 @@ For $\Omega\in\mathbb C^X$ and an irreducible representation $\lambda$ of $S_k$,
     (I_C\otimes\Pi_\lambda)U_k, &
     \xi_{k,\lambda}             & =v_{k,\lambda}\circ E_k,
 \end{align*}
-where $U_k$ is the $k$-fold tensor power of the unnormalized maximally entangled pair on $D\times D$, following the conventions of \cite[Section~7]{OpenAI2026AreaLaw}.
+where $U_k$ is the $k$-fold tensor power of the unnormalized maximally entangled pair on $D\times D$, following the conventions of \cite[Section~7]{OpenAI2026AreaLaw}. For $k=3$, with the registers $C_j,R_j$ of the pair of copy $j$,
+\begin{tnmath}
+    \[ v_{3,\lambda} = \tn[up={V,V,V,C_3,C_2,C_1,R_1,R_2,R_3}]{ | & | & | & | & | & | & \Pi_\lambda & & \\ \Omega & \Omega & \Omega & \cup : wide=6 & & & & & }\,. \]
+\end{tnmath}
 
 \begin{lemma}[Norm and nonvanishing under the site identification]
     \label{thm:al_augmented_prevector_norm}

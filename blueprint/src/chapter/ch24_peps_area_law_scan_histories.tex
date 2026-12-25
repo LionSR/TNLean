@@ -7,6 +7,17 @@ $d(x)=\min_{t\in T}\|x-t\|_\infty$ and $T_j=T+[-j,j]^2_{\mathbb Z}$, with
 $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \cite[Section~9, moving partitions]{OpenAI2026AreaLaw}.
 
+\begin{tntensors}
+    \tndefine{\collar}[4]{ : face, red \face (0,#1)..(1,#1+1) \\ : face, gray \face (1,#1)..(#2,#1+1) \\
+        : face, violet \face (#2,#1)..(#3,#1+1) \\ : face, blue \face (#3,#1)..(17,#1+1) \\
+        X : text \at (.5,#1+.5) \\ U : text \at ((1+#2)/2,#1+.5) \\ Y : text \at ((#2+#3)/2,#1+.5) \\ V : text \at ((#3+17)/2,#1+.5) \\
+        j_P : arrow, above \on (#2,#1+1.4)..(#2+1,#1+1.4) \\ -j_F : arrow, above \on (#3,#1+1.4)..(#3-1,#1+1.4) \\
+        r_0+D : brace, below, pad=0 \on (#2-1,#1)..(#2+1,#1) \\ r_0+D : brace, below, pad=0 \on (#3-1,#1)..(#3+1,#1) \\
+        "band $#4$" : text \at (-2,#1+.5) }
+    \tndefine{\rows}{ : face, gray \face (1,0)..(3,4) \\ : face, gray \face (3,1)..(4,4) \\ : face, violet \face (3,0)..(4,1) \\
+        : face, violet \face (4,0)..(7,4) \\ : face, violet \face (7,0)..(8,2) \\ : face, blue \face (7,2)..(8,4) \\ : face, blue \face (8,0)..(9,4) }
+    \tndefine{\slots}[1]{ \wire (x,0), (x,4) : gray \for x=#1..9 \\ \wire (#1,y), (9,y) : gray \for y=0..4 }
+\end{tntensors}
 \begin{definition}[Physical partitions and padded fill slots]
     \label{def:al_scan_physical_partition}
     \lean{TNLean.PEPS.AreaLaw.Scan.PhysicalPartition,
@@ -44,7 +55,15 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \end{align}
     Moving $B\subseteq\Lambda$ to receiving side $S\in\{P_0,V\}$ transfers
     $B\cap Y$ to $S$; a charge moves $B\cap Y$ to $S$ only if $B\cap S\ne\varnothing$
-    and $B\cap Y\ne\varnothing$.
+    and $B\cap Y\ne\varnothing$. With $u=2$, $v=7$, $n=4$, the $n$ slots of a row in a column and $d$ to the right,
+    five fills ($t_P=3$, $t_F=2$) and then a charge of $B$ to $P_0$ give
+    \begin{tnmath}
+        \[ \graph{ \rows \\ \slots{1} \\ B \wire (4,1), (5,1), (5,2), (6,2), (6,3), (5,3), (5,4), (4,4), (4,3), (3,3), (3,2), (4,2), (4,1) : red, heavy \\
+            P_0 : text \at (2,4.6) \\ Y : text \at (6.5,.5) \\ V : text \at (8.5,4.6) \\
+            j_P : arrow, below \on (3,-.4)..(4,-.4) \\ -j_F : arrow, below \on (8,-.4)..(7,-.4) }
+        \xrightarrow{\ B\to P_0\ } \graph{ \rows \\ : face, gray \face (4,1)..(5,4) \\ : face, gray \face (5,2)..(6,3) \\ \slots{1} \\
+            d : arrow, below \on (1,-.4)..(9,-.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Consumed slots and the middle region]
@@ -109,10 +128,11 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     Definition~\ref{def:al_scan_physical_partition} and then the chosen charge
     (moving the graph $r_0$-ball of a nonblank slot, or nothing if blank).
 
-    The figure shows the nominal partitions of $A$ in two consecutive bands
-    with $X=A\cap T$, $U=P_0\setminus X$, fill directions at the fronts, and
-    oriented charge intervals $[j-r_0,j+D]$.
-    \input{figures/al_scan_actual_histories}
+    The nominal partitions of $A$ in two consecutive bands, with $X=A\cap T$ and $U=P_0\setminus X$;
+    arrows are the directions of the fills at the fronts, braces the oriented charge intervals $[j-r_0,j+D]$:
+    \begin{tnmath}
+        \[ \graph{ \collar{4}{4}{10}{g} \\ \collar{0}{10}{16}{g+1} \\ \wire (0,-2.2), (17.6,-2.2) : ->, start=0, end=d } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Normalized classical histories and deterministic fronts]
@@ -669,7 +689,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     For finite nonempty $T$ and $d(x)=\operatorname{dist}_\infty(x,T)$, set
     \begin{align}
         R_j & =\{x\in A:d(x)\le j\},   &
-        Q_j & =\{x\in A:0<d(x)\le j\}, &
+        Q_j & =\{x\in A:0<d(x)\le j\}, \notag \\
         U   & =P_0\cap\{d>0\},         &
         UY  & =(P_0\cup Y)\cap\{d>0\}.
         \label{eq:al_scan_comparison_prefixes}

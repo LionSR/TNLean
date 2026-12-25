@@ -1,6 +1,9 @@
 \section{Active radial boundaries near an initial mark}
 \label{sec:area_law_initial_active_rays}
 
+\begin{tntensors}
+    \tnset{let={b(k)=(4*max(-1,min(1,2*cos(45*k))),4*max(-1,min(1,2*sin(45*k))))}}
+\end{tntensors}
 Fix an arbitrary origin $o\in\mathbb R^2$, a finite endpoint set
 $Z\subset\mathbb Z^2$, an integer width $C\ge2$, and an initial layer
 $k_0\ge50{,}000{,}000$. Choose arbitrary valid pitch residues at every
@@ -43,10 +46,15 @@ $b_s^+=b_t^-$ and $\sigma(s)\ne\sigma(t)$; let $\mathcal A$ be the set of such p
          & \quad\Longleftrightarrow\quad
         \exists(s,t)\in\mathcal A,\quad x\in[v,b_s^+].
     \end{align}
-    In the picture below each triangle carries its index $\sigma(s)$;
-    the solid radial segments are the active ones, and they are exactly the
-    boundary points of the birth regions inside the open square.
-    \input{figures/area_law_initial_active_radial}
+    With the index $\sigma(s)$ in each triangle, the solid radial segments are the active ones, and they are exactly the
+    boundary points of the birth regions inside the open square:
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, green \face (0,0), b(k), b(k+1) \for k=1,2,5 \\ : face, orange \face (0,0), b(k), b(k+1) \for k=0,3,4,6,7 \\
+            \wire b(k), b(k+1) : dots \for k=0..7 \\ \wire (0,0), b(k) : dashes, gray \for k=0,2,4,7 \\ \wire (0,0), b(k) : heavy \for k=1,3,5,6 \\
+            : point, red \at (0,0) \\ v : text \at (.9,.35) \\ i_1 : text \at (1.3*s,2.8) \for s=-1,1 \\ i_2 : text \at (2.9,1.4*s) \for s=-1,1 \\
+            i_2 : text \at (1.3,-2.8) \\ i_3 : text \at (-1.3,-2.8) \\ i_4 : text \at (-2.9,1.4*s) \for s=-1,1 \\
+            r : span, above, pad=0 \on (0,4)..(4,4) \\ \overline B_\infty(v,r) : note, right \on (4,-4)..(4,4) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_actual_sector_assignment,thm:area_law_finite_cover_frontier,thm:area_law_cell_fan_regularity,thm:area_law_cell_fan_cover,thm:area_law_centered_dyadic_cell_ball,thm:area_law_initial_birth_regularity,thm:area_law_initial_open_disjoint,thm:area_law_initial_sector_no_active,thm:area_law_fan_triangle_contact,thm:area_law_cell_fan_intersections}

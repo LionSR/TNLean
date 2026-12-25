@@ -1,5 +1,12 @@
 \section{Whole-group tensor bound and simultaneous truncation}
 \label{sec:peps_group_truncation}
+
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3,A_4}{block, gray}
+    \tndeclare{A,B}{block, gray, tall=2}
+    \tndeclare{Z}{block, gray, wide=3, up*3}
+    \tndeclare{Q_1,Q_2,Q_3}{gate, red}
+\end{tntensors}
 This section presents the whole-group tensor bound of
 \cite[Lemma~6.2]{OpenAI2026PolynomialPEPS} (\texttt{05-frames.tex},
 lines 125--179) and the two dimension-free matrix inequalities used in its
@@ -112,7 +119,11 @@ the sum of its singular values and $\lVert M\rVert_2$ its Hilbert--Schmidt norm.
     $A$ on $T$ and $B$ on $V\setminus T$ satisfy $\lVert A\rVert_2,\lVert B\rVert_2\le1$,
     and grouping the edges between $T$ and $V\setminus T$ gives
     $Z_T=AB^{\mathsf T}$, so Lemma~\ref{lem:peps_group_nuclear_holder} yields
-    $\lVert Z_T\rVert_1\le\lVert A\rVert_2\lVert B\rVert_2\le1$.
+    $\lVert Z_T\rVert_1\le\lVert A\rVert_2\lVert B\rVert_2\le1$. For a cycle
+    of four vertices and $T=\{1,2\}$,
+    \begin{tnmath}
+        \[ Z_T = \tn[left={\sigma_1,\sigma_2},right={\sigma_3,\sigma_4}]{ A_1 : left, right, down & A_3 : right, down \\ A_2 : left, right & A_4 : right } = \tn[left={\sigma_1,\sigma_2},right={\sigma_3,\sigma_4}]{ A : left*2, right*2 & B : right*2 \\ & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Simultaneous truncation of open-leg groups]
@@ -139,7 +150,12 @@ the sum of its singular values and $\lVert M\rVert_2$ its Hilbert--Schmidt norm.
     provides an orthogonal projection $Q_v$ on $\C^{P_v}$ of rank at most $k$
     with $\lVert Z-Q_v Z\rVert\le1/\sqrt{k+1}\le1/\sqrt{k}$ and $Q_v Z=Z$ when
     $|P_v|\le1$. Since the $Q_v$ commute and have $\lVert Q_v\rVert\le1$,
-    telescoping over $v\in G$ gives $\lVert Z-Z_k\rVert\le|G|/\sqrt k$, and
+    telescoping over $v\in G$ gives $\lVert Z-Z_k\rVert\le|G|/\sqrt k$ for the
+    vector $Z_k$, which for three groups is
+    \begin{tnmath}
+        \[ Z_k = \tn{ Q_1 & Q_2 & Q_3 \\ Z & & }\,, \]
+    \end{tnmath}
+    and
     $\lVert Z_k\rVert\le\lVert Z\rVert\le1$ bounds each product-basis
     coefficient by $1$.
 \end{proof}

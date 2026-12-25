@@ -1,6 +1,16 @@
 \section{Corrected source inputs and local outputs}
 \label{sec:peps_corrected_input_frames}
 
+\begin{tntensors}
+    \tndeclare{Q_\xi,L,R,B}{gate, yellow}
+    \tndeclare{A}{gate, yellow, wide=2}
+    \tndeclare{\sqrt\tau}{gate, green}
+    \tndeclare{\beta_\xi}{state, green, wide=2}
+    \tndeclare{D_A}{gate, blue, wide=2}
+    \tndeclare{D_E}{gate, blue}
+    \tndefine{\ket}[1]{ |#1\rangle : up, left=none, right=none }
+\end{tntensors}
+
 The proof of Theorem~5.2 in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS} expands each partial output through local input isometries.
 % Source: 04-compression.tex, lines 409--434, at
 % adc7f1241b42e322a6451854ab7e4b4c146bf78a.
@@ -198,6 +208,10 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
     \leanok
     \uses{thm:peps_corrected_crossing_masks,thm:peps_crossing_schmidt,def:peps_source_input_isometries}
     Using $(C+T)_A=C+T_A$ and $(C+T)_E=T_E$ from Lemma~\ref{thm:peps_corrected_crossing_masks}, define $Ae_{(i,j)}=\alpha_{C,T_A}^{-1}(Q_\xi e_i\otimes Le_j)$ and $Be_j=Re_j$ from~(\ref{eq:peps_frames_crossing_schmidt}) of Lemma~\ref{thm:peps_crossing_schmidt}; linearity across the tensor product gives~(\ref{eq:peps_frames_input_schmidt}).
+    Let $\sqrt\tau$ be the diagonal matrix of the $\sqrt{\tau_j}$ on $\ell^2(J)$. With the registers named above, the vector is
+    \begin{tnmath}
+        \[ \tn[up={C,T_A,T_E}]{ Q_\xi & \beta_\xi & \\ \ket{e_i} & & } = \tn[up={C,T_A,T_E}]{ Q_\xi & L & R \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & } = \tn[up={C,T_A,T_E}]{ A & & B \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[A local-word Schmidt output representation]
@@ -226,7 +240,11 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
 \begin{proof}
     \leanok
     \uses{thm:peps_actual_schmidt_input_frames,def:peps_schmidt_local_output}
-    Applying $D_A\otimes D_E$ linearly to~(\ref{eq:peps_frames_input_schmidt}) yields~(\ref{eq:peps_frames_output_schmidt}), with $\|D_A\|,\|D_E\|\le1$ by allowedness.
+    Applying $D_A\otimes D_E$ linearly to~(\ref{eq:peps_frames_input_schmidt}) yields~(\ref{eq:peps_frames_output_schmidt}), with $\|D_A\|,\|D_E\|\le1$ by allowedness:
+    \begin{tnmath}
+        \[ z_i = \tn{ D_A & & D_E \\ A & & B \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & }\,. \]
+    \end{tnmath}
+    Only the lowest left vector depends on $i$.
 \end{proof}
 
 \begin{lemma}[Substitution of the corrected endpoint columns]

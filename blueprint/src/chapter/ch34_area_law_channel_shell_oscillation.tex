@@ -17,6 +17,12 @@ Definition~\ref{def:qc_site_expectation}.
 
 \subsection{Localized square-root channels}
 
+\begin{tntensors}
+    \tndeclare{G}{matrix, blue}
+    \tndeclare{R}{matrix, orange}
+    \tndeclare{B}{block, gray, tall=2, left, right}
+\end{tntensors}
+
 \begin{definition}[Root channels with a spectator]
     \label{def:al_local_root_channel}
     \uses{def:qc_site_expectation}
@@ -41,7 +47,11 @@ Definition~\ref{def:qc_site_expectation}.
         +\widehat R_K B\widehat R_K,
         \label{eq:al_shell_local_channel}
     \end{align}
-    which satisfy $\mathcal E(B-C)=\mathcal E(B)-\mathcal E(C)$ and
+    that is, with $\mathcal H$ on the upper line and $\mathcal K$ on the lower one,
+    \begin{tnmath}
+        \[ \mathcal E(B) = \tn{ G & B & G \\ - & & - } + \tn{ R & B & R \\ - & & - }\,, \]
+    \end{tnmath}
+    and likewise for $\mathcal E_K$ with $G_K$ and $R_K$. They satisfy $\mathcal E(B-C)=\mathcal E(B)-\mathcal E(C)$ and
     $\mathcal E_K(B-C)=\mathcal E_K(B)-\mathcal E_K(C)$.
 \end{definition}
 

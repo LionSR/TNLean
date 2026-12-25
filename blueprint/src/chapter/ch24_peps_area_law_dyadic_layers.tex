@@ -1,6 +1,9 @@
 \section{Translated dyadic neighborhoods}
 \label{sec:area_law_dyadic_neighborhoods}
 
+\begin{tntensors}
+    \tndefine{\cells}[1]{ \wire (x,0), (x,#1) : gray \for x=0..#1 \\ \wire (0,y), (#1,y) : gray \for y=0..#1 }
+\end{tntensors}
 \begin{definition}[Half-open dyadic cells]
     \label{def:area_law_dyadic_cells}
     \lean{ManyBody.dyadicCell,
@@ -66,9 +69,14 @@
         D_k          & =N_{k+1}\setminus N_k,                       \\
         I_k          & =\operatorname{Ch}(P_{k+1})\setminus P_k.
     \end{align}
-    The figure below illustrates one endpoint with $C_0=1$: the layer $D_k$ is
-    the ring of scale-$k$ cells in $N_{k+1}\setminus N_k$.
-    \input{figures/area_law_dyadic_layers}
+    For one endpoint $z$ and $C_0=1$, the layer $D_k$ (blue) is
+    the ring of scale-$k$ cells in $N_{k+1}\setminus N_k$:
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : face, blue \face (0,0)..(6,6) \\ : face, red \face (2,1)..(5,4) \\ \cells{6} \\
+            \wire (x,y)..(x+2,y+2) : heavy, gray \for x=0..4..2, y=0..4..2 \\ z : point, size=.4, label=right \at (3.3,2.5) \\
+            N_k : text \at (2.5,3.5) \\ D_k : text \at (.5,5.5) \\ N_{k+1} : brace, right, pad=0 \on (6,0)..(6,6) \\
+            2^k : span, above, pad=0 \on (3,6)..(4,6) \\ 2^{k+1} : span, below, pad=0 \on (0,0)..(2,0) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Nested neighborhoods and layer cells]

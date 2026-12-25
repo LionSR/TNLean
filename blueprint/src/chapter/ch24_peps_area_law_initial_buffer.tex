@@ -6,6 +6,10 @@ the finite domains of Definition~\ref{def:area_law_hamiltonian}. An integer rect
 of two finite nonempty integer intervals; its size is the maximum of its side
 lengths, and $Q^{+d}=Q+([-d,d]^2\cap\mathbb Z^2)$.
 
+\begin{tntensors}
+    \tndefine{\sites}[1]{ : point, size=.4 \at (x,y) \for x=1..#1, y=1..#1 \\ \wire (1,1)..(#1,#1) : gray }
+\end{tntensors}
+
 \begin{definition}[Safe rectangles with integer clearance]
     \label{def:area_law_safe_rectangle}
     \lean{ManyBody.IntRect,
@@ -51,10 +55,14 @@ lengths, and $Q^{+d}=Q+([-d,d]^2\cap\mathbb Z^2)$.
     $A\cap Q_0^{+d'}$, where $\mu_R=2^{2R(R+1)}$ bounds the number of admissible
     supports containing a site.
 
-    The picture shows the nested rectangles for range $R=1$, $d=1$ and
-    $d'=2$, with two admissible supports that are each split by exactly one
-    contour.
-    \input{figures/area_law_buffer_contours}
+    For $R=1$, $d=1$ and $d'=2$, an admissible support (violet) is split by at most one of the
+    two contours:
+    \begin{tnmath}
+        \[ \code[gap=1.4]{ \sites{8} \\ \wire (3.5,3.5)..(5.5,5.5) : red, heavy \\
+            \wire (2.5,2.5)..(6.5,6.5) : blue, heavy \\ \wire (1.5,1.5)..(7.5,7.5) : blue, heavy \\
+            Q_0 : note, right \on (5.5,4.5) \\ Q_0^{+d} : note, right \on (6.5,3.5) \\ Q_0^{+d'} : note, right \on (7.5,2.5) \\
+            Q : note, left \on (1,1)..(1,8) \\ : region, violet \on (4,6)..(4,7) \\ : region, violet \on (6,7)..(6,8) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:area_domain_graph_counts}

@@ -1,6 +1,11 @@
 \section{Replacement regions and the recursive repair family}
 \label{sec:area_law_repair_regions}
 
+\begin{tntensors}
+    \tndefine{\old}[3]{ : face, #1 \face #2, #3, 1.7*#3, 1.7*#2 }
+    \tndefine{\new}[3]{ : face, #1 \face (0,0), #2, #3 }
+\end{tntensors}
+
 The replacement construction of \cite[Section~11]{OpenAI2026AreaLaw}
 uses the eight triangles of a square divided at its side midpoints.
 We retain the removal half-side $d(S)$ and square $Q(v,S)$ of
@@ -37,6 +42,17 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
             & \lambda_\sigma^{\mathrm{new}}(H) & =1-\lambda_\sigma(H).
         \label{eq:area_law_repair_run}
     \end{align}
+    In the example below the exterior color of each segment is written outside
+    the square, and there are four runs. Color $0$ is drawn blue and color $1$
+    orange; inside the square the regions $T_{H_1},\dots,T_{H_4}$, with heavy boundaries, have
+    their new colors.
+    \begin{tnmath}
+        \[ \graph[gap=2.4]{ \old{blue}{(1,0)}{(1,1)} \\ \old{blue}{(1,1)}{(0,1)} \\ \old{orange}{(0,1)}{(-1,1)} \\ \old{orange}{(-1,1)}{(-1,0)} \\ \old{orange}{(-1,0)}{(-1,-1)} \\ \old{blue}{(-1,-1)}{(0,-1)} \\ \old{orange}{(0,-1)}{(1,-1)} \\ \old{blue}{(1,-1)}{(1,0)} \\
+            \new{orange}{(1,0)}{(1,1)} \\ \new{orange}{(1,1)}{(0,1)} \\ \new{blue}{(0,1)}{(-1,1)} \\ \new{blue}{(-1,1)}{(-1,0)} \\ \new{blue}{(-1,0)}{(-1,-1)} \\ \new{orange}{(-1,-1)}{(0,-1)} \\ \new{blue}{(0,-1)}{(1,-1)} \\ \new{orange}{(1,-1)}{(1,0)} \\
+            \wire (-1,-1)..(1,1) : heavy \\ \wire (0,0), p : heavy \for p={(0,1),(-1,-1),(0,-1),(1,-1)} \\ : point \at (x,y) \for x=-1..1, y=-1..1 \\
+            H_1 : text \at (.55,.4) \\ H_2 : text \at (-.6,.3) \\ H_3 : text \at (-.33,-.78) \\ H_4 : text \at (.33,-.78) \\
+            0 : text \at (1.35,.6) \\ 0 : text \at (.6,1.35) \\ 1 : text \at (-.6,1.35) \\ 1 : text \at (-1.35,.6) \\ 1 : text \at (-1.35,-.6) \\ 0 : text \at (-.6,-1.35) \\ 1 : text \at (.6,-1.35) \\ 0 : text \at (1.35,-.6) } \]
+    \end{tnmath}
 \end{definition}
 
 % Source: 10-geometry.tex, replacement instructions, lines 404--417;
@@ -330,8 +346,8 @@ maximum-norm distances, and colors are represented by $0$ and $1$.
     \begin{align}
         \sum_{p\in K_0}w(p)
          & =\sum_{k\in J}\sum_{p\in K_k}w(p)
-        \le\sum_{k\in J}9\lambda(k+1)^P|F_k|
-        \le576\lambda(2C_0+1)^2b\sum_{k\in J}(k+1)^P2^{-\delta_0 k/2}
+        \le\sum_{k\in J}9\lambda(k+1)^P|F_k| \notag \\
+         & \le576\lambda(2C_0+1)^2b\sum_{k\in J}(k+1)^P2^{-\delta_0 k/2}
         \le576\lambda B(2C_0+1)^2b.\notag
     \end{align}
 \end{proof}

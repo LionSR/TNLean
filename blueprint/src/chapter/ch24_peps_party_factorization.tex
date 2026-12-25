@@ -1,6 +1,10 @@
 \section{Collecting local operations by party}
 \label{sec:peps_party_factorization}
 
+\begin{tntensors}
+    \tndeclare{L_1,L_2}{gate, blue}
+    \tndeclare{L_1',L_2'}{gate, orange}
+\end{tntensors}
 \begin{definition}[The registers of a party]
     \label{def:peps_party_registers}
     \lean{QuantumCircuit.Party.PartyCircuit.parties}
@@ -62,6 +66,10 @@
         U_{A,\ell'}F & =(F_A\otimes F_{A^c})U_{A,\ell}.
         \label{eq:peps_party_binary_factorization}
     \end{align}
+    For local operations $L_1,L_2$ of parties in $A$ and $L_1',L_2'$ of parties in $A^c$ on registers whose owners alternate between $A$ and $A^c$, this is
+    \begin{tnmath}
+        \[ U_{A,\ell'}F = \tn{ | & \times & & | \\ L_1 & L_1' & L_2 & L_2' } = \tn{ L_1 & L_2 & L_1' & L_2' \\ | & \times & & | } = (F_A\otimes F_{A^c})U_{A,\ell}\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

@@ -20,6 +20,18 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 
 \subsection{Splitting a sheet}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{block, gray, wide=4}
+    \tndeclare{s,s'}{state, green, wide=2}
+    \tndeclare{\bar s}{block, green, wide=2, down*2, up=none}
+    \tndeclare{V}{isometry, yellow, wide=2}
+    \tndeclare{V^\dagger}{coisometry, yellow, wide=2}
+    \tndeclare{L_\alpha}{gate, blue}
+    \tndeclare{R_\alpha}{gate, blue, wide=2}
+    \tndeclare{K_1^{\rm in},K_1^{\rm out}}{gate, blue, up[heavy]}
+    \tndeclare{K_2^{\rm in},K_2^{\rm out}}{gate, orange, up[heavy]}
+\end{tntensors}
+
 % ALVV arXiv:1602.08828v2, local_alg_arxiv_v2.tex, eq:H-mid-cut,
 % lines 810--821; this is a separate locality auxiliary, not that source theorem.
 \begin{lemma}[Support-intersection bound for an operator on two regions]
@@ -64,8 +76,12 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \begin{align}
         (\widehat R_\alpha)_{e,e'}
           & =(R_\alpha)_{\gamma(e),\gamma(e')},\notag                                                   \\
-        B & =\sum_{\alpha=1}^{M}L_\alpha\otimes\widehat R_\alpha.\label{eq:peps_left_restricted_decomp}
+        B & =\sum_{\alpha=1}^{M}L_\alpha\otimes\widehat R_\alpha,\label{eq:peps_left_restricted_decomp}
     \end{align}
+    that is,
+    \begin{tnmath}
+        \[ B=\sum_{\alpha=1}^M \tn[up={T,E}]{ | & | & \langle u_0| \\ L_\alpha & R_\alpha & \\ | & | & |u_0\rangle }\,. \]
+    \end{tnmath}
     The identity on $U$ has entry $1$ at $(u_0,u_0)$, so the restriction
     in~(\ref{eq:peps_left_restricted_decomp}) gives the same $B$. Its operator Schmidt rank is at most $M$.
 \end{proof}
@@ -141,9 +157,14 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     such that
     \begin{align}
         \lVert(\id_{TE}\otimes V)\Omega-s\otimes s'\rVert
-        \le\sqrt{2(1-e^{-b/2})}\le\sqrt b .
+        \le\sqrt{2(1-e^{-b/2})}\le\sqrt b ,
         \label{eq:peps_frame_splitting}
     \end{align}
+    where, with legs named after their spaces, the two vectors are
+    \begin{tnmath}
+        \[ (\id_{TE}\otimes V)\Omega = \tn[up={T,\mathcal B_T,\mathcal B_E,E}]{ | & V & & | \\ \Omega & & & }\,,\qquad
+            s\otimes s' = \tn[up={T,\mathcal B_T,\mathcal B_E,E}]{ s & & s' & }\,. \]
+    \end{tnmath}
     In particular, for the sheet splitting of
     \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS} (\texttt{05-frames.tex},
     lines 352--368), $b\le L^{-60}$ gives an error of at most $L^{-30}$; more
@@ -180,7 +201,10 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
         \otimes\id_{E\mathcal B_E}\bigr)\mathcal V
         \label{eq:peps_frame_birth_map}
     \end{align}
-    (\texttt{05-frames.tex}, equation (birth-map), lines 414--426).
+    (\texttt{05-frames.tex}, equation (birth-map), lines 414--426). Read from below upwards,
+    \begin{tnmath}
+        \[ B = \tn[up={T,U,E},down={T,U,E}]{ | & V^\dagger & & | \\ s & & | & | \\ \bar s & & | & | \\ | & V & & | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Properties of the birth map]
@@ -216,7 +240,11 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     $(B-\id)\psi=\mathcal V^\dagger(\Pi-\id)(\mathcal V\psi-s\otimes s')$,
     giving~(\ref{eq:peps_frame_birth_map_error}). On
     $\mathcal H_E\otimes(\mathcal H_T\otimes\mathcal H_U)$,
-    $S^\dagger\mathcal V=\id_E\otimes K$, so $B=\id_E\otimes K^\dagger K$.
+    $S^\dagger\mathcal V=\id_E\otimes K$ with
+    \begin{tnmath}
+        \[ K=\tn[up=\mathcal B_E,down={T,U}]{ \bar s & & | \\ | & V & }\,, \]
+    \end{tnmath}
+    so $B=\id_E\otimes K^\dagger K$.
 \end{proof}
 
 \begin{lemma}[Operators passing through an encoding]
@@ -429,6 +457,9 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     Since $\|s\|=1$ and $\|V\|\le 1$, $\|K\|\le 1$. On $t\otimes u$, the birth
     monomial computes $(\id_T\otimes V^\dagger)(s\otimes K(t\otimes u))=K^\dagger K(t\otimes u)$,
     and the death monomial computes $K^\dagger(\bra s\otimes\id_{\mathcal B_E})(t\otimes Vu)=K^\dagger K(t\otimes u)$.
+    Both are the picture of $B$ in Definition~\ref{def:peps_frame_birth_map} without the line $E$: in a birth
+    the private maps at $P_\circ$ are $K$ (lower half) and $V^\dagger$, and $s$ is the pair source; in a
+    death they are $V$ and $K^\dagger$ (upper half), and $\bra s$ is the pair effect.
 \end{proof}
 
 \begin{lemma}[Reorderings of site registers]
@@ -697,8 +728,13 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     By Lemma~\ref{lem:peps_frame_split_forms} and Lemma~\ref{lem:peps_frame_commute},
     on each tag pair the sheet encoder factors across
     $\mathcal H_{Y\cap\Lambda}\otimes\mathcal H_{\Lambda\setminus Y}$ into
-    inside-$Y$ and outside-$Y$ hole products; conjugating by $F_{Y\cap\Lambda}$
-    swaps the inside-$Y$ factors, matching $\mathcal R$ on the tags.
+    inside-$Y$ and outside-$Y$ hole products, $K_{\mathcal F_i}=K_i^{\rm in}\otimes K_i^{\rm out}$. With
+    the sites and the tags on the heavy lines, $\mathcal R$ exchanges the two inner heavy lines and
+    $F_{Y\cap\Lambda}$ the two inner lines below:
+    \begin{tnmath}
+        \[ \mathcal RK_{\rm in} = \tn{ | & \times & & | \\ K_1^{\rm out} & K_1^{\rm in} & K_2^{\rm in} & K_2^{\rm out} }
+            = \tn{ K_1^{\rm out} & K_2^{\rm in} & K_1^{\rm in} & K_2^{\rm out} \\ | & \times & & | } = K_{\rm out}F_{Y\cap\Lambda}\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Buffer correction]
@@ -719,7 +755,10 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
         \label{eq:peps_frame_buffer_correction}
     \end{align}
     where $F_{\mathcal B_T}$ swaps the two copies of $\mathcal B_T$
-    (\texttt{05-frames.tex}, equation (exchange-buffer-correction), lines 503--510).
+    (\texttt{05-frames.tex}, equation (exchange-buffer-correction), lines 503--510):
+    \begin{tnmath}
+        \[ D_U = \tn{ V^\dagger & & V^\dagger & \\ | & \times & & | \\ V : up={\mathcal B_E,\mathcal B_T} & & V : up={\mathcal B_T,\mathcal B_E} & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The net map of the corrections of an exchange]

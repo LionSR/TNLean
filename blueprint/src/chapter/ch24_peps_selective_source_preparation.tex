@@ -212,6 +212,12 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
 
 \subsection{Preparing only the fixed sources}
 
+\begin{tntensors}
+    \tndeclare{\eta_e,\eta_{e'}}{state, green, wide=2}
+    \tndeclare{\zeta}{state, orange, wide=2}
+    \tndeclare{T_+,T_-}{gate, blue, wide=4}
+    \tndeclare{A_+,A_-}{gate, blue, wide=2}
+\end{tntensors}
 \begin{definition}[The selected original source positions]
     \label{def:peps_selected_source_positions}
     \lean{QuantumCircuit.Party.SourceInventory.selectedSources}
@@ -299,7 +305,11 @@ $\|G\|\le1$ (Lemma~\ref{thm:peps_prepared_gate_properties}).
     $\Phi_\eta Q^{\rm free}_{\zeta,\mathcal H_\ell}=Q_{\theta,\mathcal H_\ell}$ of
     Lemma~\ref{thm:peps_prepared_reordered_vector}, in the notation of
     Definition~\ref{def:peps_selective_preparation},
-    gives~(\ref{eq:peps_selective_all_vectors}).
+    gives~(\ref{eq:peps_selective_all_vectors}). For one free source $\zeta$ between the two sides and one fixed
+    source on each side, with $T_\pm$ the two local factors of $T$,
+    \begin{tnmath}
+        \[ \tn{ T_+ & & & & T_- & & & \\ | & \eta_e & & \zeta & & \eta_{e'} & & | } = \tn{ A_+ & & A_- & \\ | & \zeta & & | }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \subsection{Operations beside untouched registers}

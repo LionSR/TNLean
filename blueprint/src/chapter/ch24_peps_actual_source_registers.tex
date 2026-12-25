@@ -6,6 +6,14 @@ and complex halfspaces $\C^{u_e},\C^{v_e}$ ($u_e,v_e\ge 0$). When all parties
 in $P$ are selected, the owner set is $Q=P\sqcup\{*\}$, where $*$ denotes the
 exterior owner.
 
+\begin{tntensors}
+    \tndeclare{A_{\xi,p},A_{\xi,r}}{gate, blue}
+    \tndeclare{A_{\xi,q}}{block, blue, wide=2, up, down*2}
+    \tndeclare{A_{\zeta,p}^\dagger,A_{\zeta,r}^\dagger}{gate, blue}
+    \tndeclare{A_{\zeta,q}^\dagger}{block, blue, wide=2, up*2, down}
+    \tndeclare{\widehat X_e,\widehat X_{e'}}{gate, green, wide=2}
+    \tndeclare{L_{e,j},H_{e,j},L_{e',j'},H_{e',j'}}{gate, red}
+\end{tntensors}
 \begin{definition}[Fixed all-party source registers]
     \label{def:peps_all_party_source_registers}
     \lean{QuantumCircuit.Party.SourceCircuit.allSourceSystem}
@@ -370,7 +378,13 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
         A_{\xi,q}U_{\xi,\zeta,j,q}A_{\zeta,q}^\dagger,
         \label{eq:peps_actual_sampled_contraction}
     \end{align}
-    summed over $j:\{0,\ldots,n-1\}\to\{0,\ldots,k-1\}$.
+    summed over $j:\{0,\ldots,n-1\}\to\{0,\ldots,k-1\}$. For a source $e$ on the parties $(p,q)$ and a source $e'$ on
+    $(q,r)$, without the factor at $*$ and with the labels $\xi,\zeta$ of the sources left out, this is
+    \begin{tnmath}
+        \[ \tn{ A_{\xi,p} & A_{\xi,q} & & A_{\xi,r} \\ \widehat X_e & & \widehat X_{e'} & \\ A_{\zeta,p}^\dagger & A_{\zeta,q}^\dagger & & A_{\zeta,r}^\dagger }
+            = \frac1{k^2}\sum_{j,j'=0}^{k-1} \tn{ A_{\xi,p} & A_{\xi,q} & & A_{\xi,r} \\ L_{e,j} & H_{e,j} & L_{e',j'} & H_{e',j'} \\ A_{\zeta,p}^\dagger & A_{\zeta,q}^\dagger & & A_{\zeta,r}^\dagger }\,. \]
+    \end{tnmath}
+    In each term the three parties are joined by the indices $j$ and $j'$ only.
 \end{lemma}
 
 \begin{proof}\leanok

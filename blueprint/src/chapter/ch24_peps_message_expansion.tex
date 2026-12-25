@@ -5,6 +5,10 @@ The identities below justify the preliminary message expansion in
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} on the transmitted register and an
 arbitrary spectator memory, with no bound on the spectator dimension.
 
+\begin{tntensors}
+    \tndefine{\ket}{|e_i\rangle : up, left=none, right=none}
+    \tndefine{\bra}{\langle e_i| : down, left=none, right=none}
+\end{tntensors}
 \begin{definition}[A local bra and a message summand]
     \label{def:peps_local_message_summand}
     \lean{QuantumCircuit.Party.Word.localDiscard}
@@ -49,9 +53,13 @@ arbitrary spectator memory, with no bound on the spectator dimension.
     transfer from $a$ to $b$:
     \begin{align}
         \sum_{i\in I} |e_i\rangle_b\langle e_i|_a\otimes I_K
-        =I_{H\otimes K}.
+        =I_{H\otimes K},
         \label{eq:peps_exact_message_identity}
     \end{align}
+    that is,
+    \begin{tnmath}
+        \[ \sum_{i\in I} \tn[down={a,K},up={b,K}]{ \ket & | \\ \bra & | } = \tn[down={a,K},up={b,K}]{ | & | }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

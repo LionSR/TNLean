@@ -1,6 +1,10 @@
 \section{The uniform repair induction}
 \label{sec:area_law_repair_induction}
 
+\begin{tntensors}
+    \tndefine{\child}[1]{ \wire #1-(0,2), #1+(0,2) : gray \\ \wire #1+(-2,2), #1+(2,-2) : gray \\ \wire #1-(2,2)..#1+(2,2) }
+\end{tntensors}
+
 We keep the recursive family $(\mathcal D_j)_{j\ge0}$ of
 Definition~\ref{def:area_law_repair_stage}, with stopping scale $S_*$.
 Distances are maximum-norm distances. The square
@@ -318,6 +322,15 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
     $c+K_t$ lies in $v+K_{\pi(t)}$, inner cones lie in $v+[-d,d]^2$, outer cones avoid $v+(-d,d)^2$
     (with strict inclusions for open cones), and consecutive child wedges $t,t+1$ have equal or
     adjacent parent wedges (equal when one is inner and one is outer).
+    For $e=(1,0)$ and $e=(1,1)$ the squares $c+[-d/2,d/2]^2$ with their eight wedges, numbered by
+    $r$, are
+    \begin{tnmath}
+        \[ \graph[gap=.95]{ : face, orange \face (2,-2)..(4,4) \\ \child{(4,0)} \\ \child{(4,4)} \\ \wire (2,-2), (6,2) : gray \\ \wire (2,4), (6,4) : gray \\ \wire (4,-2.8), (4,4), (-.8,4) : heavy \\ \wire (0,0), (6.8,0) : red, heavy \\ \wire (0,0), (6.8,6.8) : red, heavy \\ : point \at p \for p={(0,0),(4,0),(4,4)} \\ v : note, left \on (0,0) \\
+            0 : text \at (5.35,-.6) \\ 1 : text \at (5.35,.6) \\ 2 : text \at (4.6,1.35) \\ 3 : text \at (3.4,1.35) \\ 4 : text \at (2.65,.6) \\ 5 : text \at (2.65,-.6) \\ 6 : text \at (3.4,-1.35) \\ 7 : text \at (4.6,-1.35) \\
+            7 : text \at (5.35,3.4) \\ 0 : text \at (5.35,4.6) \\ 1 : text \at (4.6,5.35) \\ 2 : text \at (3.4,5.35) \\ 3 : text \at (2.65,4.6) \\ 4 : text \at (2.65,3.4) \\ 5 : text \at (3.4,2.65) \\ 6 : text \at (4.6,2.65) \\ d : arrow, <->, below \on (0,-2.9)..(4,-2.9) } \]
+    \end{tnmath}
+    The inner wedges are shaded, the heavy black line is the boundary of $v+[-d,d]^2$, and the
+    two parent rays are red.
 \end{lemma}
 
 \begin{proof}

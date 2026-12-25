@@ -10,6 +10,15 @@ proposition constructs a restoring operator from the typical projections and
 establishes three estimates before introducing the constraint products. This
 section proves those three estimates for the ground state.
 
+\begin{tntensors}
+    \tndeclare{\Omega,\omega}{block, gray, wide=3}
+    \tndeclare{\kappa,\theta}{block, green, wide=2}
+    \tndeclare{Q}{gate, blue, wide=2}
+    \tndeclare{T_Y}{gate, orange}
+    \tndeclare{P_X}{gate, red}
+    \tndefine{\ketup}{|0\rangle : up, left=none, right=none}
+    \tndefine{\bradown}{\langle0| : down, left=none, right=none}
+\end{tntensors}
 Throughout, $\Omega$ is a unit vector on a finite induced lattice domain
 $\Lambda$ with $q$ levels per site, $X,Y\subseteq\Lambda$ are disjoint,
 $S_0=X\cup Y$, and $Z'=\Lambda\setminus S_0$. For a width $w$, write
@@ -30,7 +39,14 @@ operator $R_0$ on $s',X,Y$ and the column operator $B_0$ on $s',e',X,Y$ by
 \end{align*}
 where $y$ runs over the full eigenbasis. Let $\phi$ be $\Omega$ with $X$
 relabelled as $e'$ and $|0\rangle$ tensored on $X$ and $s'$, and let
-$\eta=\Omega\otimes\sum_x\sqrt{p_x}|x\rangle_{s'}|x\rangle_{e'}$.
+$\eta=\Omega\otimes\sum_x\sqrt{p_x}|x\rangle_{s'}|x\rangle_{e'}$. With
+$\kappa=\sum_{x\ \mathrm{selected}}p_x^{-1/2}|x\rangle_{s'}|x\rangle_X$ and
+$\theta=\sum_x\sqrt{p_x}|x\rangle_{e'}|x\rangle_{s'}$, so that $\eta=\Omega\otimes\theta$, one has, read
+from below upwards,
+\begin{tnmath}
+    \[ R_0 = \tn[up={s',X,Y},down={s',X,Y}]{ | & Q & \\ \kappa & & T_Y \\ \bradown & \bradown & | }\,,\qquad
+        R_0\phi = \tn[up={s',X,Y,Z',e'}]{ | & Q & & | & | \\ | & | & T_Y & | & | \\ \kappa & & \Omega & & }\,. \]
+\end{tnmath}
 
 \begin{definition}[Coordinates of the restoring operator]
     \label{def:al_amp_restoring_coordinates}
@@ -125,8 +141,15 @@ $\eta=\Omega\otimes\sum_x\sqrt{p_x}|x\rangle_{s'}|x\rangle_{e'}$.
     $\|P_\Omega R_0\phi\|$, set
     $M_X=\operatorname{tr}_Y[(I_X\otimes T_Y)\rho_{S_0}Q]$; since $Q$ commutes
     with $\rho_{S_0}$, we have $0\le M_X\le\rho_X$, and $\rho_X$ is diagonal in
-    the basis $\{|x\rangle\}$. The adjoint error bound follows by inserting
+    the basis $\{|x\rangle\}$. For the adjoint error bound, the contraction of $\bar\kappa$ with
+    $\theta$ over $s'$ is $P_X$ read from $X$ to $e'$, so for every vector $\omega$ on $\Lambda$
+    \begin{tnmath}
+        \[ R_0^\dagger(\omega\otimes\theta) = \tn[up={e',s',X,Y,Z'}]{ | & \ketup & \ketup & | & | \\ | & \bar\kappa & & T_Y & | \\ | & | & Q & & | \\ \theta & & \omega & & }
+            = |0\rangle_{s'}|0\rangle_X\otimes\tn[up={e',Y,Z'}]{ P_X & T_Y & | \\ Q & & | \\ \omega & & }\,. \]
+    \end{tnmath}
+    Put $\omega=(L')^\dagger\Omega$. The right-hand side is a contraction applied to $\omega$, and
+    without the three projections it is $\phi$ for $\omega=\Omega$; inserting
     $P_X$, $T_Y$, and $Q$ in turn on $\Omega$ and applying
-    Lemma~\ref{thm:al_amp_restoring_failure}.
+    Lemma~\ref{thm:al_amp_restoring_failure} gives the bound.
 \end{proof}
 

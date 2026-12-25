@@ -1,5 +1,11 @@
 \section{Extracting one ket column from an operator network}
 \label{sec:peps_ket_column}
+
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3}{mpo, gray}
+    \tndeclare{B_1,B_2}{matrix, green}
+    \tndefine{\ket}[1]{ |#1\rangle : up, left=none, right=none }
+\end{tntensors}
 We establish \cite[Lemma~8.1]{OpenAI2026PolynomialPEPS},
 September 24, 2026, \texttt{07-assembly.tex}, lines 67--94 (statement
 lines 67--78, proof lines 79--94). Throughout, $\Omega$ is a unit vector in a
@@ -79,6 +85,10 @@ $\{\ket z\}$, and $\sigma$ is an operator on that space.
     \leanok
     \uses{def:peps_dependent_network}
     For a directed-multigraph network (Definition~\ref{def:peps_dependent_network}) with virtual alphabets $X_e$, bond matrices $B_e$, and output-input physical pairs $(s_v,r_v)$ defining the operator $\sigma=(\sigma_{\tau\rho})$, the fixed-input network at input configuration $z$ replaces each vertex tensor $A_v$ by $A_{v,z}(\eta,s):=A_v(\eta,(s,z_v))$ on the same multigraph, alphabets $X_e$, and bond matrices $B_e$, so its contraction is $\tau\mapsto\sigma_{\tau z}=(\sigma\ket z)_\tau$.
+    For a path of three vertices, with bond matrices $B_1,B_2$ on its two edges,
+    \begin{tnmath}
+        \[ \sigma = \tn[left=none,right=none]{ A_1 & B_1 & A_2 & B_2 & A_3 }\,, \qquad \sigma|z\rangle = \tn[left=none,right=none]{ A_1 & B_1 & A_2 & B_2 & A_3 \\ \ket{z_1} & & \ket{z_2} & & \ket{z_3} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Ket column of an operator network on a directed multigraph]

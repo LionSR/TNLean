@@ -168,9 +168,15 @@ $K_0=\{0,\ldots,5\}\times\{0,1,2\}$,
 $K_1=\{0,\ldots,7\}\times\{0,1,2\}$, and
 $K_2=\{0,\ldots,9\}\times\{0,1,2\}$;
 the edge $e=\{(7,1),(8,1)\}\in\partial_\Lambda K_1$ satisfies $e\cap K_0=\varnothing$
-and $e\subseteq K_2$ (the rounded outlines enclose the clipped sets of physical sites).
-\input{figures/peps_nested_patch_crossing}
-
+and $e\subseteq K_2$:
+\begin{tntensors}
+    \tndefine{\domain}[2]{ \wire (1,y), (#1,y) : gray \for y=1..#2 \\ \wire (x,1), (x,#2) : gray \for x=1..#1 \\ : point, size=.4 \at (x,y) \for x=1..#1, y=1..#2 }
+\end{tntensors}
+\begin{tnmath}
+    \[ \code[gap=1.6]{ \domain{11}{3} \\ \wire (.7,.7)..(6.5,3.3) : blue \\ \wire (.55,.55)..(8.5,3.45) : blue, heavy \\ \wire (.4,.4)..(10.5,3.6) : blue \\
+        \wire (8,2), (9,2) : red, heavy \\ e : text, red \at (8.75,2.3) \\ : point, red, size=.6 \at (8,2), (9,2) \\
+        K_0 : note, above \on (6.5,3.3) \\ K_1 : note, above \on (8.5,3.45) \\ K_2 : note, above \on (10.5,3.6) } \]
+\end{tnmath}
 
 \begin{lemma}[Uniform quadratic boundary sum]
     \label{thm:peps_nested_patch_quadratic_sum}

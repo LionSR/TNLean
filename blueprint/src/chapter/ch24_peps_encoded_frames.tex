@@ -19,6 +19,19 @@ supported on disjoint sets of sites commute. A vector $\Omega$ is fixed, and
 $\lVert\cdot\rVert$ denotes the Euclidean norm of vectors and the operator
 norm of matrices, rectangular ones included.
 
+\begin{tntensors}
+    \tndeclare{K_{\rm new}}{block, yellow, tall=2, left*2, right_2=none}
+    \tndeclare{K_{\rm old}}{block, orange, tall=2, left*2, right_2=none}
+    \tndeclare{K_{\rm old}^\dagger}{block, orange, tall=2, right*2, left_2=none}
+    \tndeclare{U}{block, green, tall=2, left*2, right_1=none}
+    \tndeclare{P_m\cdots P_1,Q_1\cdots Q_{r_{\rm old}}}{matrix, blue}
+    \tndeclare{k_0,k_1,k_2}{block, blue, tall=2, left*2, right=none}
+    \tndeclare{\bar b_0,\bar b_1,\bar b_2}{block, orange, tall=2, right*2, left=none}
+    \tndeclare{w}{block, blue, tall=3, left*3, right=none}
+    \tndeclare{\bar w}{block, blue, tall=3, right*3, left=none}
+    \tndeclare{\bar u'}{block, gray, right, left=none}
+    \tndeclare{u}{block, gray, left, right=none}
+\end{tntensors}
 \begin{definition}[Square cylinder data]
     \label{def:peps_frame_square_patch}
     \lean{TNLean.PEPS.EncodedFrame.squareSample,
@@ -74,12 +87,18 @@ norm of matrices, rectangular ones included.
     It keeps a site register at every site, inside the hole as well. If the
     outer sample is empty, $\dim\mathcal J_{c,h}=1$ and $K_{c,h}$
     is the identity encoding, as in \texttt{05-frames.tex}, lines 67--69.
+    In a picture, read from right to left,
+    \begin{tnmath}
+        \[ K_{c,h}=\sum_{j,\ell}\; \tn{ |j,\ell\rangle : left=\mathcal J_{c,h} & \\ |0\rangle^{\otimes D_j} : left=D_j, right=none & \langle v_{j\ell}| : left=none, right=D_j \\ - : left=\Lambda\setminus D_j & - : right=\Lambda\setminus D_j } \]
+    \end{tnmath}
     On a square grid of unit spacing with $c$ a site and $h=3/2$, the inner
-    sample, one sample $D_j$ of radius $r_j=2$, and the outer sample are
-    nested squares of sites, and $K_{c,h}$ maps the site registers to a tag
-    together with the site registers.
-    \input{figures/peps_frame_hole_encoder_a}
-    \input{figures/peps_frame_hole_encoder_b}
+    sample is given by the filled square $Q^-(c,h)$, one sample $D_j$ of radius $r_j=2$ by the blue
+    square, and the outer sample by the dashed square $Q^+(c,h)$:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : point, size=.4 \at (x,y) \for x=-3..3, y=-3..3 \\ : face, red \face (-1.5,-1.5)..(1.5,1.5) \\ \wire (-2,-2)..(2,2) : blue, heavy \\ \wire (-3,-3)..(3,3) : dashes \\
+            c : point, red, size=.7, label=left \at (0,0) \\
+            h : arrow, <->, above \on (0,3.4)..(1.5,3.4) \\ r_j : arrow, <->, below \on (0,-3.4)..(2,-3.4) \\ 2h : arrow, <->, below \on (0,-4.2)..(3,-4.2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Encoders are contractions]
@@ -349,7 +368,11 @@ norm of matrices, rectangular ones included.
         \label{eq:peps_frame_rewrite_map}
     \end{align}
     extended by the identity on the tags of the untouched holes, from the register layout of $\mathcal F_{\rm old}$ to that of
-    $\mathcal F_{\rm new}$ (\texttt{05-frames.tex}, lines 222--232).
+    $\mathcal F_{\rm new}$ (\texttt{05-frames.tex}, lines 222--232). With the sites on the upper
+    line and the affected tags on the lower one,
+    \begin{tnmath}
+        \[ M = \tn{ K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger \\ & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Tensoring with an identity is a contraction]
@@ -395,12 +418,19 @@ norm of matrices, rectangular ones included.
 \end{lemma}
 
 \begin{proof}\leanok
-    On untouched tags $u$, affected old tags $b$ and affected new tags $a$,
-    let $U_u$, $A_b$ and $B_a$ be the site parts of the encodings. By
-    condition~(1) and Lemma~\ref{lem:peps_frame_commute}, $U_u$ commutes with
-    $A_b^\dagger$, $P_i$, $B_a$ and $Q_t$. By Lemma~\ref{lem:peps_frame_gram},
-    $\sum_bA_b^\dagger U_uA_b=U_u\sum_bA_b^\dagger A_b
-        =U_uQ_1\cdots Q_{r_{\rm old}}$, and commuting $U_u$ past $B_aP_m\cdots P_1$ yields the identity.
+    Let $U$ be the encoding of the untouched holes, whose tags are the upper line below; the
+    middle line is the sites and the lower line the affected tags. By
+    condition~(1) and Lemma~\ref{lem:peps_frame_commute}, the site parts of $U$ commute with
+    those of $K_{\rm old}^\dagger$ and $K_{\rm new}$, with $P_i$ and with $Q_t$, so $U$ moves to the left, and
+    $K_{\rm old}^\dagger K_{\rm old}=Q_1\cdots Q_{r_{\rm old}}$ by Lemma~\ref{lem:peps_frame_gram}:
+    \begin{tnmath}
+        \begin{align*}
+            MK_{\mathcal F_{\rm old}} & = \tn{ - & - & - & U & \\ K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger & & K_{\rm old} \\ & & & - & } \\
+             & = \tn{ U & & & & \\ & K_{\rm new} & P_m\cdots P_1 & K_{\rm old}^\dagger & K_{\rm old} \\ - & & & & } \\
+             & = \tn{ U & & & \\ & K_{\rm new} & P_m\cdots P_1 & Q_1\cdots Q_{r_{\rm old}} \\ - & & & }
+            = K_{\mathcal F_{\rm new}}P_m\cdots P_1Q_1\cdots Q_{r_{\rm old}}\,.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Small-patch rewrite: canonical contraction]
@@ -543,7 +573,11 @@ norm of matrices, rectangular ones included.
     $\sigma$ and $\tau$ agree outside $\bigcup_j S_j$ and equal
     $0$ at the fixed legs, in which case $\braket{\sigma}{L_0\cdots L_{n-1}|\tau}$ equals the network contraction $Z$
     evaluated at the open legs of $(\sigma,\tau)$. No edge
-    joins a vertex to itself (\texttt{05-frames.tex}, lines 274--281).
+    joins a vertex to itself (\texttt{05-frames.tex}, lines 274--281). For three sites, one line
+    for each, and $S_0=S_2=\{1,2\}$, $S_1=\{2,3\}$, the network is
+    \begin{tnmath}
+        \[ L_0L_1L_2 = \tn{ k_0 & \bar b_0 & - & - & k_2 & \bar b_2 \\ & & k_1 & \bar b_1 & & \\ - & - & & & - & - }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -599,7 +633,13 @@ norm of matrices, rectangular ones included.
     In its network (Lemma~\ref{lem:peps_frame_chain_network}), only the $2m$ patch vertices $\bra{w_i}$ and $\ket{w_i}$ can have open legs; the open input legs of $\bra{w_i}$ have at most
     two old owners, the open output legs of $\ket{w_i}$ have at most two new
     owners, and all these owners belong to the specified list
-    (\texttt{05-frames.tex}, lines 257--305).
+    (\texttt{05-frames.tex}, lines 257--305). For one patch $E$ and disjoint
+    $D^{\rm new},D^{\rm old}\subseteq E$, with lines for the sites of $D^{\rm new}$, of $D^{\rm old}$, of
+    the rest of $E$ and of $\Lambda\setminus E$, the network is
+    \begin{tnmath}
+        \[ \langle\sigma|B_aC_sA_b^\dagger|\tau\rangle = \tn[left={0,\sigma_2,\sigma_3,\sigma_4},right={\tau_1,0,\tau_3,\tau_4}]{ |0\rangle : left, right=none & \bar u' & w & \bar w & - & - \\
+            - & - & & & u & \langle0| : right, left=none \\ - & - & & & - & - \\ - & - & - & - & - & - }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

@@ -347,6 +347,10 @@ satisfy $|N_l(x)|\le2(l+1)^2$ by Lemma~\ref{thm:al_lattice_counts}.
 
 \subsection{The local constraint products lemma}
 
+\begin{tntensors}
+    \tndeclare{G}{matrix, blue}
+    \tndeclare{G_r}{box, blue, tall=3}
+\end{tntensors}
 \begin{lemma}[Local constraint products]
     \label{thm:al_local_constraint_products}
     \lean{ManyBody.exists_domainLocalConstraintProducts}
@@ -361,7 +365,14 @@ satisfy $|N_l(x)|\le2(l+1)^2$ by Lemma~\ref{thm:al_lattice_counts}.
     $[0,t]$. On each realization, in chronological order (later factors on the
     left), let $D$ be the product of all $G_i$, let $D_{\rm ret}$ retain the
     events with $d_\Lambda(a_i,S)\le r$, and let $L$ replace each $G_i$ in
-    $D_{\rm ret}$ by $G_{i,r}$. Then every $L$ is a contraction supported on
+    $D_{\rm ret}$ by $G_{i,r}$. On a row of sites, one line for each, with $S$ one site and $r=1$,
+    a realization of $D$, $D_{\rm ret}$ and $L$ is
+    \begin{tnmath}
+        \[ \tnset{gap=.4,rowgap=.35} \tn[left={,,,S,,,}]{ G & - & - & - & - \\ - & - & - & - & G \\ - & - & G & - & - \\ G & - & - & - & - \\ - & - & - & G & - \\ - & G & - & - & - \\ - & - & G & - & - }
+            \quad\to\quad \tn[left={,,,S,,,}]{ - & - & - \\ - & - & - \\ - & G & - \\ G & - & - \\ - & - & G \\ - & - & - \\ - & - & - }
+            \quad\to\quad \tn[left={,,,S,,,}]{ - & - & - \\ - & G_r & - \\ G_r & & - \\ & & G_r \\ & - & \\ - & - & \\ - & - & - }\,, \]
+    \end{tnmath}
+    with each gate of $L$ on the ball of radius $r$ about its anchor. Then every $L$ is a contraction supported on
     $N_{2r}(S)$,
     \begin{align}
         \mathbb E\|D_{\rm ret}-L\|\le At|S|(1+r)^2e^{-\gamma r^\alpha},

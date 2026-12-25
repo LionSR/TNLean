@@ -5,6 +5,11 @@
 \chapter{Positive local constraints from the spectral gap}%
 \label{ch:peps_area_law_constraints}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, gray}
+    \tndeclare{L_3}{gate, red, wide=3}
+\end{tntensors}
+
 The second stage of the proof of the area law replaces the Hamiltonian by a
 sum of positive operators, each of which annihilates the ground state, that
 keep a spectral gap and whose tails decay rapidly in the graph distance. This
@@ -231,7 +236,13 @@ at most $\mu$ labels share any anchor.
     In replica coordinates, $u_k=(I\otimes I\otimes L_k)(\Omega^{\otimes k}\otimes\omega_d^{\otimes k})$
     satisfies $0<\|u_k\|\le1$, $(\overline H_k\otimes I)u_k=Eu_k$,
     $(I\otimes L_k\otimes I)u_k=(I\otimes I\otimes L_k)u_k=u_k$, and
-    simultaneous-permutation invariance. If $U$ is the configuration isometry
+    simultaneous-permutation invariance: the central projection $L_k$ has real
+    symmetric matrix entries, so it passes from the second registers of the
+    pairs to the first; for $k=3$,
+    \begin{tnmath}
+        \[ d^{3/2}u_3 = \tn[up={V,V,V,3,2,1,1,2,3}]{ | & | & | & | & | & | & L_3 & & \\ \Omega & \Omega & \Omega & \cup : wide=6 & & & & & } = \tn[up={V,V,V,3,2,1,1,2,3}]{ | & | & | & L_3 & & & | & | & | \\ \Omega & \Omega & \Omega & \cup : wide=6 & & & & & }\,, \]
+    \end{tnmath}
+    where $j$ marks the two registers of the pair of copy $j$. If $U$ is the configuration isometry
     with $\xi_k=Uu_k$, then
     \begin{align}
         Ku_k=cu_k\ \Longrightarrow\ (UKU^{-1})\xi_k=c\,\xi_k,
@@ -260,16 +271,16 @@ at most $\mu$ labels share any anchor.
     $F_{jg}=(V\setminus(Q_{jg}\cup Y_{jg}))\cup\{R\}$, replica metric $W$ at
     parameter $t$, and any iterated weighted geometric mean $T$, setting
     \begin{align}
-        A_{jg}    & =(W_{L_{jg}}^{-1}W_{F_{jg}}^{-1}W_{Y_{jg}})^2,
-                  & B_{jg}                                         & =Z^*A_{jg}Z,
-                  & M_k                                            & =\prod_{g=0}^{K-1}T(B_{\cdot g}),
-                  & w_k                                            & =M_k^{-1/4}Z^*\xi_k,
-        \label{eq:al_rough_lower_ops}                                                                                                  \\
-        \varphi_k & =\frac{w_k}{\|w_k\|},\qquad v_k=Z\varphi_k,
-                  & \delta_k                                       & =\frac{\langle v_k,(\overline H_k\otimes I)v_k\rangle-E}{\gamma},
-        \notag                                                                                                                         \\
-        r_k       & =\log(k+1)+c\log(k+2)+a\varepsilon_k,
-                  & R_k                                            & =\frac K{2k}\bigl(2|r_k|+C_f\log(k+2)+2\log2+\log(3/2)\bigr),
+        A_{jg}    & =(W_{L_{jg}}^{-1}W_{F_{jg}}^{-1}W_{Y_{jg}})^2, &
+        B_{jg}    & =Z^*A_{jg}Z,                                  \notag \\
+        M_k       & =\prod_{g=0}^{K-1}T(B_{\cdot g}),              &
+        w_k       & =M_k^{-1/4}Z^*\xi_k,
+        \label{eq:al_rough_lower_ops}                                    \\
+        \varphi_k & =\frac{w_k}{\|w_k\|},                          &
+        v_k       & =Z\varphi_k,                                  \notag \\
+        \delta_k  & =\frac{\langle v_k,(\overline H_k\otimes I)v_k\rangle-E}{\gamma}, &
+        r_k       & =\log(k+1)+c\log(k+2)+a\varepsilon_k,         \notag \\
+        R_k       & =\frac K{2k}\bigl(2|r_k|+C_f\log(k+2)+2\log2+\log(3/2)\bigr),
         \label{eq:al_rough_lower_remainder}
     \end{align}
     gives $R_k\to0$ (independently of $Z,Q_{jg},Y_{jg},T$), and for every $k>0$

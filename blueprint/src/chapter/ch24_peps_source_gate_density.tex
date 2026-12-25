@@ -16,6 +16,13 @@ the slot set and all finite index sets may be empty.
 % remain separate from these statements. No tag here certifies all of
 % Theorem 5.2 of the source manuscript.
 
+\begin{tntensors}
+    \tndeclare{T}{block, blue, wide=3, up, down*3}
+    \tndeclare{T'^\dagger}{block, blue, wide=3, up*3, down}
+    \tndeclare{\eta_1,\eta_2}{state, green}
+    \tndeclare{\bar\zeta_1,\bar\zeta_2}{block, orange, down, up=none}
+    \tndeclare{\rho}{gate, gray}
+\end{tntensors}
 \begin{definition}[The joint source vector]
     \label{def:peps_joint_source_vector}
     \lean{QuantumCircuit.Party.SourceInventory.slotVector}
@@ -144,6 +151,10 @@ the slot set and all finite index sets may be empty.
         C_{T,T'}(\rho;a,b).
         \label{eq:peps_prepared_density_components}
     \end{align}
+    For two slots the left-hand side is
+    \begin{tnmath}
+        \[ K_T(\eta)\rho K_{T'}(\zeta)^\dagger = \tn[up=\mathcal H_{\rm out},down=\mathcal H_{\rm out}]{ T & & \\ \eta_1 : up & \eta_2 : up & \rho \\ \bar\zeta_1 & \bar\zeta_2 & | \\ T'^\dagger & & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

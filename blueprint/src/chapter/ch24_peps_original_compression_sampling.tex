@@ -7,6 +7,11 @@ estimates for the original gate maps in \cite[proof of Theorem~5.2]{OpenAI2026Po
 The sampled physical operator need not be positive; its identification with a
 contraction of local tensors is proved separately.
 
+\begin{tntensors}
+    \tndeclare{W}{gate, blue, wide=3}
+    \tndeclare{W\psi}{state, gray, wide=3}
+    \tndeclare{\overline{W\psi}}{block, gray, wide=3, down*3, up=none}
+\end{tntensors}
 \begin{definition}[Distributed construction]
     \label{def:peps_distributed_construction}
     \lean{QuantumCircuit.Party.DistributedConstruction}
@@ -46,7 +51,10 @@ contraction of local tensors is proved separately.
         \label{eq:peps_distributed_construction_density}
     \end{align}
     where $\operatorname{Tr}_{\mathcal H_R}$ is taken in a finite orthonormal
-    basis of $\mathcal H_R$.
+    basis of $\mathcal H_R$. For two parties $p,q$,
+    \begin{tnmath}
+        \[ \rho = \tn[up={d_p,d_q},down={d_p,d_q}]{ | & | & \cap & \\ W\psi & & & | \\ \overline{W\psi} & & & | \\ | & | & \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Subnormalized physical density]

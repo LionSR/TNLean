@@ -6,6 +6,9 @@ may remain whole or be divided at its midpoint, according to the corners
 of the opposing cells. The following construction permits every such
 choice of subdivisions; see \cite[Section~11]{OpenAI2026AreaLaw}.
 
+\begin{tntensors}
+    \tndefine{\ninemarks}{ : point, red \at (3*x,3*y) \for x=0..2, y=0..2 }
+\end{tntensors}
 % Source: 10-geometry.tex, lines 299--310. This is the single-cell
 % geometric construction. Opposing-region assignments and merged
 % identifiers are subsequent constructions.
@@ -28,10 +31,13 @@ choice of subdivisions; see \cite[Section~11]{OpenAI2026AreaLaw}.
     \end{align}
     These are nondegenerate closed triangles. Their perimeter and radial
     edges have slopes $0,\infty,1,-1$.
-    The picture below shows one admissible choice: the upper and right
-    sides are halved, the lower and left sides are kept whole, and the fan
-    has six triangles.
-    \input{figures/area_law_cell_fan}
+    If the upper and right sides are halved and the lower and left ones kept whole, the fan has six triangles:
+    \begin{tnmath}
+        \[ \graph[gap=1.1]{ : face, orange \face (0,6), (3,6), (3,3) \\ : face, blue \face (0,0), (6,0), (3,3) \\
+            \wire (0,0)..(6,6) \\ \wire (0,0), (6,6) \\ \wire (0,6), (3,3), (3,6) \\ \wire (3,3), (6,0) \\ \wire (3,3), (6,3) \\ \ninemarks \\
+            c : text \at (2.2,3) \\ a_e : text \at (-.6,6.3) \\ b_e : text \at (3.6,6.5) \\ P_e : text \at (2,5) \\ P_{e'} : text \at (3,1) \\
+            e : brace, above, pad=0 \on (0,6)..(3,6) \\ e' : brace, below, pad=0 \on (0,0)..(6,0) \\ Q : note, right \on (6,3) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A dyadic square as a maximum-norm ball]

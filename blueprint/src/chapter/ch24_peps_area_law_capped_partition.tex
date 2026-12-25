@@ -46,7 +46,14 @@
     In the covering selection of \cite[Lemma~9.4]{OpenAI2026AreaLaw}, for a
     finite set $S\subseteq\Z^2$ and $K\in\N$, let $\mathcal P_K(S)$
     consist of the pairs $(k,z)$ with $k\le K$, $C_{k,z}\subseteq S$, and
-    either $k=K$ or $C_{k+1,\lfloor z/2\rfloor}\not\subseteq S$.
+    either $k=K$ or $C_{k+1,\lfloor z/2\rfloor}\not\subseteq S$. For
+    $Q=([1,4]\times[1,2])\cap\Z^2$, $S=Q^{+5}\setminus Q$ and $K=2$ the selected squares are
+    \begin{tnmath}
+        \[ \graph[gap=.6]{ : face, blue \face p..p+(4,4) \for p={(-4,-4),(-4,0),(-4,4),(0,-4),(0,4),(4,-4),(4,4)} \\ : face, orange \face p..p+(2,2) \for p={(6,0),(6,2),(8,-4),(8,-2),(8,0),(8,2),(8,4),(8,6)} \\
+            : face, gray \face (1,1)..(5,3) \\ \wire p..p+(4,4) \for p={(-4,-4),(-4,0),(-4,4),(0,-4),(0,4),(4,-4),(4,4)} \\ \wire p..p+(2,2) \for p={(6,0),(6,2),(8,-4),(8,-2),(8,0),(8,2),(8,4),(8,6)} \\
+            \wire p..p+(1,1) \for p={(0,0),(0,1),(0,2),(0,3),(1,0),(1,3),(2,0),(2,3),(3,0),(3,3),(4,0),(4,3),(5,0),(5,1),(5,2),(5,3)} \\ Q : text \at (3,2) } \]
+    \end{tnmath}
+    Those of side $4$ are blue, those of side $2$ orange and those of side $1$ white.
 \end{definition}
 
 \begin{lemma}[Exact capped partition]

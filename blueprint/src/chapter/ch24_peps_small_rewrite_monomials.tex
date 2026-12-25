@@ -18,6 +18,10 @@ Throughout, $\Lambda$ is a finite set of sites, each with a site register
 $\C^q$, and operators on $\mathcal H_\Lambda$ are written in the
 coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
 
+\begin{tntensors}
+    \tndeclare{v}{block, blue, tall=2, left*2, right=none}
+    \tndeclare{\bar w}{block, orange, tall=2, right*2, left=none}
+\end{tntensors}
 \begin{lemma}[A rank-one map on two registers with a change of owners]
     \label{lem:peps_rank_one_chain}
     \lean{TNLean.PEPS.EncodedFrame.privateBra,
@@ -34,7 +38,11 @@ coordinates of Lemma~\ref{lem:peps_frame_registers_coordinates}.
     monomial on $S$ whose pair-source and pair-effect counts add.
     For unit vectors $v,w\in\C^\alpha\otimes\C^\beta$, the map $\ket v\bra w$ from a register
     $\C^\alpha$ of $p_A$ and a register $\C^\beta$ of $p_B$ to output registers held by $p_A'$ and $p_B'$
-    (tensored with $\id$ elsewhere) is an allowed monomial using only
+    (tensored with $\id$ elsewhere),
+    \begin{tnmath}
+        \[ \ket v\bra w\otimes\id = \tn[left={p_A',p_B',},right={p_A,p_B,}]{ v & \bar w \\ & \\ - & - }\,, \]
+    \end{tnmath}
+    is an allowed monomial using only
     $\{p_A,p_B,p_A',p_B'\}$: $\bra w$ is a normalized pair effect if
     $p_A\ne p_B$ and a private contraction at $p_A$ if $p_A=p_B$, while
     $\ket v$ is a normalized pair source if $p_A'\ne p_B'$ and a private

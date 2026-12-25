@@ -1,5 +1,11 @@
 \section{The supported unitary of the information reset}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{block, gray, wide=3}
+    \tndeclare{U}{gate, blue, wide=2}
+    \tndeclare{F}{gate, orange, wide=2}
+\end{tntensors}
+
 The information reset of \cite{OpenAI2026PolynomialPEPS} combines a
 relative-entropy overlap bound, a two-sided Gaussian energy filter,
 Lieb--Robinson localization, and a polar unitary correction.
@@ -97,6 +103,12 @@ and polar correction were proved in Chapter~\ref{ch:finite_site_reset}.
     \leanok
     \uses{def:polynomial_peps_model,def:peps_frame_sheet_swap,def:peps_reset_constants}
     In the setting of Lemma~\ref{thm:peps_reset_localized_filter_explicit}, there exists a unitary $U$ supported on $B$ with $\|U\Psi-\Phi\|\le C_U(J,\Delta,r)L^{-r}$.
+    Thus $U$, which acts only on the two copies of $B$, exchanges the two
+    copies of $R$ up to this error; with $R'=R\setminus B$, $C'=C_0\setminus B$
+    and the swap $F$ of the two copies of $R\cap B$,
+    \begin{tnmath}
+        \[ U\Psi = \tn[up={R',C',B,B,C',R'}]{ | & | & U & & | & | \\ \Omega & & & \Omega & & } \approx \tn[up={R',C',B,B,C',R'}]{ \times : perm={6,2,3,4,5,1} & & & & & \\ | & | & F & & | & | \\ \Omega & & & \Omega & & } = \Phi\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -120,7 +132,7 @@ The following statements extend Lemmas~\ref{thm:peps_reset_localized_filter_expl
     \uses{def:peps_reset_constants,def:area_graph_ball_localization_constants,def:peps_crossing_supports}
     With $C_0,v$ from Definition~\ref{def:area_graph_ball_localization_constants}, $c_R$ from Definition~\ref{def:peps_crossing_supports}, $T_0=T_0(\Delta,r)$ from (\ref{eq:lattice_reset_constants}), and $\mu=1/2$, define for $R\in\mathbb N$ and $J,\Delta,r\in\mathbb R$:
     \begin{align}
-        K_R(J,\Delta,r)     & =\frac{v(R,2J)T_0+15+r}{\mu}, &
+        K_R(J,\Delta,r)     & =\frac{v(R,2J)T_0+15+r}{\mu}, \notag \\
         C_{F,R}(J,\Delta,r) & =2C_0(R)(1+c_RJ)(1+T_0)+3,    &
         C_{U,R}(J,\Delta,r) & =2C_{F,R}(J,\Delta,r),
         \label{eq:peps_reset_constants_range}

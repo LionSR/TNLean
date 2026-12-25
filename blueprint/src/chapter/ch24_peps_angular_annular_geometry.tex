@@ -120,6 +120,13 @@ in the September 24, 2026 polynomial-PEPS manuscript.
         \label{eq:peps_annular_layers}
     \end{align}
     Put $B_j=\varnothing$ for $j>m$ and $A_j=\bigcup_{i\le j}B_i\subseteq X$.
+    Near a single marked point $v$, with $X=\mathbb R^2$ and $m=3$, the layers are
+    \begin{tnmath}
+        \[ \graph[gap=.3]{ : face, blue \face (-8,-8)..(8,8) \\ : face, white \face (-4,-4)..(4,4) \\ : face, orange \face (-2,-2)..(2,2) \\
+            \wire (-2,-2)..(2,2) \\ \wire (-4,-4)..(4,4) \\ \wire (-8,-8)..(8,8) \\ : point, red \at (0,0) \\
+            B_0 : text \at (0,9.6) \\ B_1 : text \at (0,6) \\ B_2 : text \at (0,3) \\ B_3 : text \at (0,1.1) \\ v : text \at (.9,-.8) \\
+            s_0 : arrow, <->, right \on (9,0)..(9,8) \\ s_1 : arrow, <->, right \on (12,0)..(12,4) \\ s_2 : arrow, <->, right \on (15,0)..(15,2) } \]
+    \end{tnmath}
     For $m>0$, $B_0=\{x\in X:\forall v\in\mathcal V,\ \operatorname{dist}_{\infty}(x,v)\ge n\}$.
 \end{definition}
 

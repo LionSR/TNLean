@@ -10,6 +10,13 @@ coordinate matrices use fixed finite orthonormal bases on $\mathcal H_a$ and
 $\mathcal H_b$ without private-dimension bounds (manuscript lines 5--19), and
 $\rho$ is an arbitrary input matrix.
 
+\begin{tntensors}
+    \tndeclare{V}{block, blue, wide=4, up, down*4}
+    \tndeclare{V'^\dagger}{block, blue, wide=4, up*4, down}
+    \tndeclare{Y_1,Y_2,Y_3,X_1,X_3}{gate, green}
+    \tndeclare{E_2}{gate, orange}
+    \tndeclare{\rho}{gate, gray}
+\end{tntensors}
 \begin{definition}[Substitution in the original composition]
     \label{def:peps_source_substitution}
     \lean{QuantumCircuit.Party.PreparedSourceGate.branchWithSources}
@@ -294,6 +301,10 @@ matrices $K_V(a)$, set $H_{V,V'}(a,b)=K_V(a)\rho K_{V'}(b)^\dagger$ and define
      & :=\sum_{a,b}\left(\prod_iY_i(a_i,b_i)\right)H(a,b).
     \label{eq:peps_source_contraction}
 \end{align}
+For $H=H_{V,V'}$ and three source positions this is, read from below upwards,
+\begin{tnmath}
+    \[ \mathcal C_{H_{V,V'}}(Y) = \tn{ V & & & \\ Y_1 & Y_2 & Y_3 & \rho \\ V'^\dagger & & & }\,. \]
+\end{tnmath}
 
 \begin{lemma}[Prepared densities as source contractions]
     \label{thm:peps_prepared_source_contraction}
@@ -371,7 +382,10 @@ matrices $K_V(a)$, set $H_{V,V'}(a,b)=K_V(a)\rho K_{V'}(b)^\dagger$ and define
         K_{V'}(\zeta[S\leftarrow b])^\dagger,
         \label{eq:peps_selected_contraction}
     \end{align}
-    summed over endpoint-coordinate assignments $a,b$ on $S$.
+    summed over endpoint-coordinate assignments $a,b$ on $S$. For three positions and $S=\{2\}$ the left-hand side is
+    \begin{tnmath}
+        \[ \tn{ V & & & \\ X_1 & E_2 & X_3 & \rho \\ V'^\dagger & & & }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

@@ -6,7 +6,11 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary_explicit} acts away from two re
     \label{thm:peps_reset_support_cores}
     \lean{TNLean.PEPS.Approximation.notMem_resetSupport}
     \leanok
-    Let $R,C$ be disjoint subsets of the open square, and let $R_0\subseteq R$ and $C_0\subseteq C$ satisfy $\operatorname{dist}_\infty(R_0,R^c)>w$ and $\operatorname{dist}_\infty(C_0,C^c)>w$. If $\ell+1\le w$, then the radius-$\ell$ graph neighbourhood of $(R\cup C)^c$ and of the endpoints of edges crossing $R$ is disjoint from $R_0\cup C_0$.
+    Let $R,C$ be disjoint subsets of the open square, and let $R_0\subseteq R$ and $C_0\subseteq C$ satisfy $\operatorname{dist}_\infty(R_0,R^c)>w$ and $\operatorname{dist}_\infty(C_0,C^c)>w$. If $\ell+1\le w$, then the radius-$\ell$ graph neighbourhood of $(R\cup C)^c$ and of the endpoints of edges crossing $R$ is disjoint from $R_0\cup C_0$. With this neighbourhood $B$ in orange,
+    \begin{tnmath}
+        \[ \graph[gap=.9]{ : face, orange \face (0,-.6)..(12,6.2) \\ : face, white \face (1.8,1.8)..(4.2,4.2) \\ : face, white \face (7.8,1.8)..(10.2,4.2) \\ : face, blue \face (2.1,2.1)..(3.9,3.9) \\ : face, blue \face (8.1,2.1)..(9.9,3.9) \\
+            \wire (0,-.6)..(12,6.2) \\ \wire (1,1)..(5,5) : heavy \\ \wire (7,1)..(11,5) : heavy \\ R_0 : text \at (3,3) \\ C_0 : text \at (9,3) \\ R : text \at (3,5.6) \\ C : text \at (9,5.6) \\ B : text \at (6,3) \\ {>w} : arrow, <->, below \on (1,.7)..(2.1,.7) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

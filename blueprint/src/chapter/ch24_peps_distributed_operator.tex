@@ -26,6 +26,12 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \begin{align}
         \mathcal L := \bigsqcup_{g\in G}\Bigl(\{(g,\mathrm{star},q):q\in P_g\setminus\{r_g\}\}\sqcup\{(g,\mathrm{sample},\{p,q\}):\{p,q\}\subseteq P_g,\ p\ne q\}\Bigr). \notag
     \end{align}
+    A gate with participants $P_g=\{r_g,q,q'\}$ has the two star links drawn
+    heavy, from the root to the other two participants, and three sample links
+    drawn thin, one for each pair:
+    \begin{tnmath}
+        \[ \graph[gap=2.6]{ r_g : dot \at (0,0) \\ q : dot \at (2,0) \\ q' : dot \at (1,1.5) \\ \wire r_g, q : heavy \\ \wire r_g, q' : heavy \\ \wire r_g, q : bend=30, gray \\ \wire r_g, q' : bend=30, gray \\ \wire q, q' : gray } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Gate occurrences at a party]

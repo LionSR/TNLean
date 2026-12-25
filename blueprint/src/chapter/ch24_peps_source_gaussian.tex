@@ -2,6 +2,12 @@
 
 With the notation of Definition~\ref{def:peps_source_substitution}, write $\mathcal E$ for the original source positions of a chronological composition, $\Xi_g$ for the branch labels of gate $g$, and $\nu_{e,\alpha}\in\C^{u_e}\otimes\C^{v_e}$ for the normalized source vector at position $e=(g,j)$ in local branch $\alpha\in\Xi_g$. All choices below depend only on $(e,\alpha)$ prior to any choice of affected parties or partial branch (\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, \texttt{04-compression.tex}, lines 279--434).
 
+\begin{tntensors}
+    \tndeclare{E_{e,\alpha},F_{e,\alpha},E_{e,\beta}^\dagger,F_{e,\beta}^\dagger}{gate, yellow}
+    \tndeclare{U_s,V_s}{gate, red}
+    \tndeclare{\sqrt{\lambda_{e,\alpha}},\sqrt{\lambda_{e,\beta}}}{gate, green}
+    \tndeclare{\delta_{e,\alpha\beta},\Delta_{e,\alpha\beta}}{gate, orange, wide=2}
+\end{tntensors}
 \begin{definition}[Coordinates of an original source]
     \label{def:peps_source_coordinates}
     \lean{QuantumCircuit.Party.SourceCircuit.sourceVectorAt}
@@ -70,6 +76,12 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
          & =z_{e,\alpha}z_{e,\beta}^{\dagger},\qquad
         \Delta_{e,\alpha\beta}=\widehat X_{e,\alpha\beta}-X_{e,\alpha\beta}.
     \end{align}
+    With the diagonal matrices $\lambda_{e,\alpha}=\operatorname{diag}(\lambda_{e,\alpha,t})_t$ and the two endpoints side by side,
+    \begin{tnmath}
+        \[ \widehat X_{e,\alpha\beta} = \frac1k\sum_{s=0}^{k-1}\; \tn{ E_{e,\alpha} & F_{e,\alpha} \\ U_s & V_s \\ E_{e,\beta}^\dagger & F_{e,\beta}^\dagger }\,,\qquad
+            X_{e,\alpha\beta} = \tn{ E_{e,\alpha} & F_{e,\alpha} \\ \sqrt{\lambda_{e,\alpha}} & | \\ \cup & \\ \cap & \\ \sqrt{\lambda_{e,\beta}} & | \\ E_{e,\beta}^\dagger & F_{e,\beta}^\dagger }\,. \]
+    \end{tnmath}
+    In each term of the first sum the endpoints are joined by the index $s$ only.
 \end{definition}
 
 \begin{lemma}[Unbiasedness of the original-source construction]
@@ -86,7 +98,10 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
         \mathbb E_k\widehat X_{e,\alpha\beta}=X_{e,\alpha\beta},
         \qquad \mathbb E_k\Delta_{e,\alpha\beta}=0,
     \end{align}
-    and $\Delta_{e,\alpha\beta}=(E_{e,\alpha}\otimes F_{e,\alpha})\delta_{e,\alpha\beta}(E_{e,\beta}\otimes F_{e,\beta})^{\dagger}$, where $\delta_{e,\alpha\beta}$ is the centered correction in Schmidt coordinates.
+    and $\Delta_{e,\alpha\beta}=(E_{e,\alpha}\otimes F_{e,\alpha})\delta_{e,\alpha\beta}(E_{e,\beta}\otimes F_{e,\beta})^{\dagger}$, where $\delta_{e,\alpha\beta}$ is the centered correction in Schmidt coordinates:
+    \begin{tnmath}
+        \[ \tn{ \Delta_{e,\alpha\beta} & } = \tn{ E_{e,\alpha} & F_{e,\alpha} \\ \delta_{e,\alpha\beta} & \\ E_{e,\beta}^\dagger & F_{e,\beta}^\dagger }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

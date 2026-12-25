@@ -1,6 +1,11 @@
 \section{Common private source spaces}
 \label{sec:peps_common_source_spaces}
 
+\begin{tntensors}
+    \tndeclare{\eta_\xi,\widehat\eta_\xi,\eta^0_\xi}{state, green, wide=2}
+    \tndeclare{\pi_\xi,\rho_\xi,j_\xi,k_\xi}{gate, yellow}
+    \tndeclare{B_{\xi,p},B_{\xi,q}}{gate, blue, wide=2}
+\end{tntensors}
 \begin{definition}[Sources in prescribed pair slots]
     \label{def:peps_source_slots}
     \lean{QuantumCircuit.Party.SourceInventory.ofSlots}
@@ -86,7 +91,10 @@
     From $\|j_\xi u\|=\|u\|$, $\|\pi_\xi u\|^2\le\sum_{\zeta}\|u_\zeta\|^2=\|u\|^2$,
     $\pi_\xi j_\xi=\Id_{U_\xi}$, and $\rho_\xi k_\xi=\Id_{V_\xi}$, the tensor
     map $j_\xi\otimes k_\xi$ is isometric and
-    $(\pi_\xi\otimes\rho_\xi)(j_\xi\otimes k_\xi)=\Id_{U_\xi\otimes V_\xi}$.
+    $(\pi_\xi\otimes\rho_\xi)(j_\xi\otimes k_\xi)=\Id_{U_\xi\otimes V_\xi}$, so
+    \begin{tnmath}
+        \[ \tn{ \pi_\xi & \rho_\xi \\ \widehat\eta_\xi & } = \tn{ \pi_\xi & \rho_\xi \\ j_\xi & k_\xi \\ \eta_\xi & } = \tn{ \eta_\xi & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Local maps on a prepared pair]
@@ -245,6 +253,10 @@
         U_{\rm in}Q_{\eta^0_\xi,\mathcal H_{\rm in}}.
         \label{eq:peps_finite_source_gate}
     \end{align}
+    For two parties $p,q$, with one source between them,
+    \begin{tnmath}
+        \[ U_{\rm out}F=\sum_{\xi\in\Xi} c_\xi\; \tn[down={\mathcal H_{{\rm in},p},\mathcal H_{{\rm in},q}}]{ B_{\xi,p} & & B_{\xi,q} & \\ | & \eta^0_\xi & & | }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

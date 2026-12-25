@@ -111,6 +111,8 @@ not assumed.
     Assigning an identity wire on $\{1,\dots,D_\ell\}$ to each step of the walk of $\ell$ and contracting the tensors $T_p$ with $\iota(p)=v$ at each vertex $v\in V(G)$ groups the $m\le\chi$ traversals of an edge $e\in E(G)$ into a bond of dimension $\prod_{i=1}^m D_{\ell_i}\le {\max(D,1)}^\chi$, while the identity wires put consistent bond configurations in bijection with link labellings $\alpha$.
 \end{proof}
 
+\begin{tntensors}
+\end{tntensors}
 \begin{definition}[Horizontal-then-vertical routing on anchors]
     \label{def:peps_dyadic_hv_routing}
     \lean{TNLean.PEPS.Approximation.DyadicPlacement, TNLean.PEPS.Approximation.DyadicPlacement.anchor, TNLean.PEPS.Approximation.DyadicPlacement.linkRoute, TNLean.PEPS.Approximation.DyadicPlacement.load}
@@ -121,12 +123,17 @@ not assumed.
     horizontally to $(x_2,y_1)$ and then vertically
     to $(x_2,y_2)$. The load of a unit edge of the padded square is the total number of
     walk steps traversing it, counted with multiplicity.
-    On the padded square of side $N=8$ with $L=5$, the square, rounded
-    marks and large dots below are the anchors of scales $3$, $2$ and $1$,
-    the solid path is one routed link from $P$ to $Q$, and the shaded square is
-    the genuine $L\times L$ square onto which the fold $f$ of
-    Definition~\ref{def:peps_dyadic_fold} maps $Q$.
-    \input{figures/peps_dyadic_hv_routing}
+    On the padded square of side $N=8$ with $L=5$, the small square, the rings
+    and the large dots below are the anchors of scales $3$, $2$ and $1$, and
+    every point is an anchor of scale $0$; the solid path is one routed link from $P=(2,2)$ to $Q=(7,5)$.
+    The fold $f$ of Definition~\ref{def:peps_dyadic_fold} (dashed) maps $Q$ into
+    the genuine $L\times L$ square (shaded):
+    \begin{tnmath}
+        \[ \graph[gap=1.4]{ : face, gray \face (-.4,-.4)..(4.4,4.4) \\ : point, size=.25 \at (x,y) \for x=0..7, y=0..7 \\ : point, size=.55 \at (x,y) \for x=1..7..2, y=1..7..2 \\
+            : ring, size=.8 \at (x,y) \for x=2..6..4, y=2..6..4 \\ : node, sharp, size=.9 \at (4,4) \\ \wire (2,2), (7,2), (7,5) : green, heavy \\
+            \wire (7,5), (1,5), (1,3) : green, dashes, -> \\ : point, green, size=.7 \at (1,3) \\
+            P : text \at (1.5,1.5) \\ Q : text \at (7.6,5) \\ f(Q) : text \at (.2,2.5) \\ L\times L : note, below \on (2,-.4) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Constant congestion on the padded square]
