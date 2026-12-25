@@ -6,10 +6,7 @@ and the copies of $\Omega$ not yet in use. Every copy of $\Omega$, including the
 main copy at the root, is initialized privately at its future owner, and the
 reference vector at every stage is the tensor product of the reference vectors
 of the encoded frames of the sheets, every factor of norm at most one
-(\texttt{06-geometry.tex}, lines 653--681). This section collects the
-bookkeeping of this memory: the initial private maps, the reorderings of the
-sheets, the changes that leave a frame unchanged, and the norm of the reference
-vector. The initialization assumes that the product of the reference vectors of the
+(\texttt{06-geometry.tex}, lines 653--681). The initialization assumes that the product of the reference vectors of the
 frames of each party has norm one; for the raw frames of the initial memory, which have
 no holes, this is the normalization of $\Omega$.
 
@@ -78,9 +75,7 @@ no holes, this is the normalization of $\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    No site lies in $\varnothing$, so no owner changes. The empty circuit acts as the
-    identity on the registers of the frame, so it takes $\Omega_{\mathcal F}$ to itself
-    without any gate.
+    No site lies in $\varnothing$, so no owner changes.
 \end{proof}
 
 \begin{lemma}[The norm of the reference vector of several sheets]
@@ -397,7 +392,7 @@ no holes, this is the normalization of $\Omega$.
         TNLean.PEPS.Approximation.resize_hasSourceBoundedChange_of_le}
     \leanok
     \uses{def:peps_protocol_level_frame,thm:peps_protocol_constants,def:peps_dyadic_protocol_parties,thm:peps_protocol_event_segments,def:peps_dyadic_hierarchy,def:peps_adaptive_patch_constraint,thm:peps_dyadic_direct_repainting_constants,def:peps_circuit_source_bound,def:peps_sheet_stack}
-    Let $2\le L\le 2^k$, $q\ge1$, $\lVert\Omega\rVert=1$, protocol constants $(K_0,\epsilon_0,\nu,a,D,B_0)$ as in Lemma~\ref{thm:peps_protocol_constants} with patch bound $b$, and let $P$ be an adaptive patch supply for $\Omega$ with parameters $(B_0,C,c,60,L)$. Fix a label rank, reference party map, spectator frames, and integers $C'\ge\max(C,1)$, $c'\ge c$. Then $t=D\log L$ and $h_n=\epsilon_0\min(n,t)$ satisfy $0<h_n\le B_0\log L$ for all $n>0$, and with
+    Let $2\le L\le 2^k$, $q\ge1$, $\lVert\Omega\rVert=1$, protocol constants $(K_0,\epsilon_0,\nu,a,D,B_0)$ as in Lemma~\ref{thm:peps_protocol_constants} with patch bound $b$, and let $P$ be an adaptive patch supply for $\Omega$ with parameters $(B_0,C,c,60,L)$. Fix a label rank, reference party map, spectator frames, and integers $C'\ge\max(C,1)$, $c'\ge c$. Then $t=D\log L$ and $h_n=\epsilon_0\min(n,t)$ satisfy $0<h_n\le B_0\log L$ for all $n>0$. Put
     \begin{align}
         K_{\mathrm{rw}} & =(C'+1)^{3b}
         \bigl(16b^2(C'+1)^{6b}+1\bigr)^{2b}
@@ -422,8 +417,7 @@ no holes, this is the normalization of $\Omega$.
     end of the pass to level $2^j$, give the holes radius $h_n$ at points of $A$ and
     radius $h_{2n}$ elsewhere. Replace $A$ by $A\cup\{z_J\}$, where $z_J$ is the corner
     of $J$. This change has the stated bounds with the same spectators and uses only
-    participants used by the resize. No direct-repainting ratio condition is required
-    for this resize assertion. If the two radii agree, or the corner is not a true
+    participants used by the resize. If the two radii agree, or the corner is not a true
     vertex, the frame is unchanged. The root-level guide has no true vertex.
     If $Q_J$ is the junction index, its chosen offset $\delta_J$ belongs
     to $\{-1,0,1\}^2$, and $\delta_J+Q_J-(1,1)$ indexes a block inside the root
@@ -1063,7 +1057,10 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_protocol_step_chain,thm:peps_protocol_level_frame_facts,def:peps_frame_change,def:peps_protocol_pair_change}
-    Induction along the mark list gives $m$-step treatment and untreatment chains, which concatenate with the middle step to length $m+1+m=2m+1$; the memory lifts follow from Lemma~\ref{thm:peps_protocol_level_frame_facts}.
+    \begin{tnmath}
+        \[ \diagram{ T(M_*) & T'(M_*) \\ T(\varnothing) & T'(\varnothing) \\ 1 \wire (1,2), (2,2) \\ m : label=left \wire (1,1), (1,2) \\ m : label=right \wire (2,2), (2,1) } \]
+    \end{tnmath}
+    The memory lifts follow from Lemma~\ref{thm:peps_protocol_level_frame_facts}.
 \end{proof}
 
 \begin{lemma}[Enlarging the bounds of frame changes]

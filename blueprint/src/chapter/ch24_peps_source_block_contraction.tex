@@ -59,13 +59,8 @@ source and physical input coordinates, following
     \leanok
     \uses{def:peps_source_slot_basis}
     For $\psi\in\mathcal H$, define $A_{T,\psi}\in\C^{M\times\mathcal A}$ by
-    \begin{align*}
-        A_{T,\psi}(k,a)
-         & =\langle g_k,T(s_a\otimes\psi)\rangle,
-    \end{align*}
-    that is,
     \begin{tnmath}
-        \[ A_{T,\psi} = \tn[up=k,down=a]{ T & \\ | & \psi }\,. \]
+        \[ A_{T,\psi}(k,a)=\langle g_k,T(s_a\otimes\psi)\rangle = \tn[up=k,down=a]{ T & \\ | & \psi }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -110,13 +105,9 @@ product (Definition~\ref{def:finite_kronecker_product}):
     $L\in\C^{\mathcal R\times\mathcal A_K}$,
     $M\in\C^{\mathcal T\times\mathcal A_K}$, $X_e\in\C^{K_e\times K_e}$, and
     $H(\alpha,\beta)=L(:,\alpha)M(:,\beta)^\dagger$, the contraction
-    (\ref{eq:peps_source_contraction}) satisfies
-    \begin{align*}
-        \mathcal C_H(X) & =L\mathcal X M^\dagger.
-    \end{align*}
-    For three source positions,
+    (\ref{eq:peps_source_contraction}) satisfies, drawn for three source positions,
     \begin{tnmath}
-        \[ \mathcal C_H(X) = \tn{ L & X_1 & M^\dagger \\ & X_2 & \\ & X_3 & }\,. \]
+        \[ \mathcal C_H(X) =L\mathcal X M^\dagger= \tn{ L & X_1 & M^\dagger \\ & X_2 & \\ & X_3 & }\,. \]
     \end{tnmath}
 \end{lemma}
 

@@ -22,12 +22,10 @@
     configurations. In particular, for ordered register lists $A,B,C$ with
     memories $\mathcal H_A,\mathcal H_B,\mathcal H_C$, exchanging $A$ and $B$
     while preserving the internal order of each list (for instance moving a
-    single register $B=(r)$ to the front) is such a composition $X_{A,B;C}$:
-    \begin{align}
-        X_{A,B;C}\bigl(a\otimes(b\otimes c)\bigr)
-         & =b\otimes(a\otimes c).
-        \label{eq:peps_register_block_exchange}
-    \end{align}
+    single register $B=(r)$ to the front) is such a composition
+    \begin{tnmath}
+        \begin{equation} X_{A,B;C}=\tn[up={B,A,C},down={A,B,C}]{ \times & & | }\,. \label{eq:peps_register_block_exchange} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -85,7 +83,7 @@
 \end{proof}
 
 For three parties $p,q,r$ and the sources $\eta_1$ on $(p,q)$ and $\eta_2$ on $(q,r)$, with one local map per party
-after the registers are grouped by owner, this factorization is, read from below upwards,
+after the registers are grouped by owner,
 \begin{tnmath}
     \[ F = \tn[down={\mathcal H_{{\rm in},p},\mathcal H_{{\rm in},q},\mathcal H_{{\rm in},r}}]{ L_p & & L_q & & & L_r & \\ | & \eta_1 & & | & \eta_2 & & | }\,, \]
 \end{tnmath}
