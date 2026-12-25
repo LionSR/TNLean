@@ -1,8 +1,7 @@
 # Long proofs on operators, networks and local gaps
 
-The remaining proofs of more than 100 lines in `MPS/Operator/` and `MPS/Tensor/`, and the single
-ones in `Algebra/`, `Network/` and `QCA/`, were read for a general lemma that shortens them.
-`MPS/Transfer/` and `MPS/RFP/` have none.
+Four proofs of more than 100 lines in `Algebra/`, `Network/`, `MPS/Operator/` and `MPS/Tensor/`
+were read for a general lemma that shortens them.
 
 ## Shortened
 
@@ -22,17 +21,12 @@ ones in `Algebra/`, `Network/` and `QCA/`, were read for a general lemma that sh
   splitting of the sites is needed.
 - `Fusion/CompleteZipperFusionMixedOrientation.lean`. `printedFMatrix_mixed_pentagon` reads the
   entries of the five lifted matrices directly. It wrote them out a second time.
-- `QCA/SupportAlgebra/SiteDependentSplitRegister.lean`. One formula gives the value of a
-  configuration at every register. The left and right halves had separate formulas.
 
 | Removed | Replacement |
 |---------|-------------|
 | `MPSTensor.MPOSymmetry.IsCrossingMetric.inv` | none; it supplied the two hypotheses removed above and has no other use |
 
-## Read and left as they are
+## Read and left as it is
 
-- `pairGroupoid_canonical_weakHopf_and_haar`
-  (`Operator/PreBialgebraDual/PreBialgebraDualPairGroupoid.lean`) proves a conjunction of
-  sixteen statements. General lemmas already reduce them to computations on letters.
 - `exists_staircase_window` (`Tensor/VaryingBond/Staircase.lean`) carries out the induction in every
   longer chain. This covers encodings on no site, for which the empty chain has no window.
