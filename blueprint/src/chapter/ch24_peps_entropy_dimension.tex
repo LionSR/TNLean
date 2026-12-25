@@ -13,10 +13,12 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    The regional density matrix has trace one and is positive semidefinite,
-    so its entropy is at most the logarithm of its rank. Its rank is at most
-    the dimension $q^{|A|}$ of the regional Hilbert space, giving
-    $S_\Omega(A)\le\log(q^{|A|})=|A|\log q$.
+    The reduced density matrix
+    \begin{tnmath}
+        \[ \rho_A = \tn{ \Omega : gray, left=A, right=\Lambda\setminus A & \Omega^\dagger : gray, right=A } \]
+    \end{tnmath}
+    is positive semidefinite with trace one, so its entropy is at most the logarithm of its rank, and its rank is at most
+    the dimension $q^{|A|}$ of the leg $A$.
 \end{proof}
 
 \begin{lemma}[Boundary estimate from partition bounds]
