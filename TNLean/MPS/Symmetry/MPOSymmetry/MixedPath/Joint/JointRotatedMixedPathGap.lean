@@ -20,6 +20,9 @@ import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedOpenKernel
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSupport
 import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Analysis.Topology.MatrixRankClosed
 
 /-!
 # Uniform gap of the joint mixed path with a crossing metric
@@ -300,7 +303,7 @@ theorem exists_uniform_rotatedJointMixed_open_endpoints_gap (hR : IsCrossingMetr
     rcases hγ with rfl | rfl
     exacts [⟨false, rfl⟩, ⟨true, rfl⟩]
   have hg := hGap _ hγ N hWN
-  simp only [hamiltonian, chainTranslates, ofPlaceAlong_term] at hg ⊢
+  simp only [LocalInteraction.hamiltonian, chainTranslates, ofPlaceAlong_term] at hg ⊢
   exact h b N _ _ (fun t ht ↦ ⟨⟨t, by omega⟩, rfl⟩) hg
 
 theorem exists_uniform_rotatedJointMixed_periodic_endpoints_gap (hR : IsCrossingMetric R)

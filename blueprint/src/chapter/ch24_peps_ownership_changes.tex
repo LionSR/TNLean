@@ -372,9 +372,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
 \begin{definition}[Birth and death monomials]
     \label{def:peps_frame_birth_monomials}
     \lean{QuantumCircuit.Party.Sheet.birthWord,
-        QuantumCircuit.Party.Sheet.privateBirthWord,
-        QuantumCircuit.Party.Sheet.deathChain,
-        QuantumCircuit.Party.Sheet.privateDeathChain}
+        QuantumCircuit.Party.Sheet.deathChain}
     \leanok
     \uses{def:peps_frame_birth_map,def:peps_party_monomial,lem:peps_front_registers}
     Let $K=\bra s(\id_T\otimes V)\colon\mathcal H_T\otimes\mathcal H_U\to\mathcal B_E$
@@ -401,18 +399,15 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \label{lem:peps_frame_birth_monomial_operators}
     \lean{QuantumCircuit.Party.Sheet.op_birthWord,
         QuantumCircuit.Party.Sheet.op_deathChain,
-        QuantumCircuit.Party.Sheet.op_privateBirthWord,
-        QuantumCircuit.Party.Sheet.op_privateDeathChain,
+        QuantumCircuit.Party.Sheet.exists_privateBirthWord,
+        QuantumCircuit.Party.Sheet.exists_privateDeathChain,
         ManyBody.norm_birthKernel_le_one,
         Matrix.IsIsometry.l2_opNorm_le_one,
         EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct,
         QuantumCircuit.Party.Sheet.isAllowed_birthWord,
-        QuantumCircuit.Party.Sheet.isAllowed_privateBirthWord,
         QuantumCircuit.Party.Sheet.isAllowed_deathChain,
         QuantumCircuit.Party.Sheet.usesOnly_birthWord,
         QuantumCircuit.Party.Sheet.sourceCount_birthWord,
-        QuantumCircuit.Party.Sheet.usesOnly_privateBirthWord,
-        QuantumCircuit.Party.Sheet.sourceCount_privateBirthWord,
         QuantumCircuit.Party.Sheet.usesOnly_deathChain,
         QuantumCircuit.Party.Sheet.forallGate_isRight_deathChain,
         QuantumCircuit.Party.Sheet.numGates_deathChain}
@@ -1273,18 +1268,9 @@ three owners meet and no encoded holes are needed.
         QuantumCircuit.Party.isMonomialBounded_liftOne,
         QuantumCircuit.Party.isExpansionBounded_liftOne,
         QuantumCircuit.Party.nonprivateCount_liftOne,
-        QuantumCircuit.Party.hasBoundedChange_activate,
-        QuantumCircuit.Party.hasBoundedChange_liftTwo,
-        QuantumCircuit.Party.hasBoundedChange_liftOne,
         QuantumCircuit.Party.exists_isBoundedChange_of_eq,
-        QuantumCircuit.Party.HasBoundedChange.perm_left,
-        QuantumCircuit.Party.HasBoundedChange.perm_right,
-        QuantumCircuit.Party.hasBoundedChange_refl,
         QuantumCircuit.Party.isBoundedChange_liftTwo,
-        QuantumCircuit.Party.hasBoundedChange_perm_liftOne,
-        QuantumCircuit.Party.HasBoundedChange.mono,
         QuantumCircuit.Party.isBoundedChange_liftOne,
-        QuantumCircuit.Party.hasBoundedChange_of_perm,
         QuantumCircuit.Party.exists_relabel_stackVec_of_perm,
         QuantumCircuit.Party.hasSourceBoundedChange_refl,
         QuantumCircuit.Party.HasSourceBoundedChange.perm_right,

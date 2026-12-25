@@ -154,6 +154,7 @@ notes, are in the QICLean repository and are published at
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
+- [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, open): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction
@@ -325,15 +326,15 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_chebyshev_middle_bond`](alvv16_chebyshev_middle_bond.tex) (false source, resolved): The bond dimension of the middle factors of the efficient Chebyshev projector
 - [`alvv16_cluster_approximation`](alvv16_cluster_approximation.tex) (false source, resolved): Support Size and Negative Local Terms in the ALVV Cluster Approximation
 - [`alvv16_cost_model`](alvv16_cost_model.tex) (scope restriction, open): The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick
-- [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (scope restriction, open): The efficient approximate ground-space projector under (LD)
+- [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (false source, resolved): The efficient approximate ground-space projector under (LD)
 - [`alvv16_ff_rank`](alvv16_ff_rank.tex) (false source, resolved): The regional rank bound in ALVV
 - [`alvv16_ff_truncated_norm`](alvv16_ff_truncated_norm.tex) (local correction, resolved): The norm of the frustration-free three-region replacement in ALVV
-- [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, open): Normalized error reduction in the final ALVV iteration
+- [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, resolved): Normalized error reduction in the final ALVV iteration
 - [`alvv16_frustration_free_truncation_rank`](alvv16_frustration_free_truncation_rank.tex) (false source, resolved): Schmidt Rank of the ALVV Frustration-Free Truncation
-- [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, open): Buffers in the ALVV Low-Energy Improving-Family Construction
-- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, open): The scope of the buffered low-energy filter construction
-- [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (scope restriction, open): Energy centers and the central soft regional operator
-- [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, open): Corrected regional soft-truncation residuals and parameter bounds
+- [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, resolved): Buffers in the ALVV Low-Energy Improving-Family Construction
+- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, resolved): The scope of the buffered low-energy filter construction
+- [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (false source, resolved): Energy centers and the central soft regional operator
+- [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, resolved): Corrected regional soft-truncation residuals and parameter bounds
 - [`alvv16_soft_truncation_energy_estimate`](alvv16_soft_truncation_energy_estimate.tex) (false source, resolved): The First Uniform Energy Estimate for ALVV Soft Truncation
 - [`alvv16_unique_ground_state_tree`](alvv16_unique_ground_state_tree.tex) (scope restriction, open): The ALVV Merge Tree for a Unique Frustration-Free Ground State
 - [`lvv13_bond_dimension_zero`](lvv13_bond_dimension_zero.tex) (local correction, resolved): Bond Dimension Zero in the Viable Sets of Landau, Vazirani and Vidick
@@ -382,4 +383,4 @@ notes, are in the QICLean repository and are published at
 - [`hjpw04_petz_factorization_maximally_mixed_scope`](hjpw04_petz_factorization_maximally_mixed_scope.tex) (scope restriction, resolved): Support scope of the HJPW product-reference Petz factorization
 - [`hjpw04_ssa_product_marginal_reference`](hjpw04_ssa_product_marginal_reference.tex) (clarification, resolved): The Product-Marginal Reference in the Relative-Entropy Form of Strong Subadditivity
 - [`tnlean_bnt_ft_theorem_surface`](tnlean_bnt_ft_theorem_surface.tex) (clarification, resolved): Formal Statements of the Fundamental Theorem for Canonical Forms
-- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, open): The Three-Object Ising Twist: Channels and Formal Scope
+- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, resolved): The Three-Object Ising Twist: Channels and Formal Scope

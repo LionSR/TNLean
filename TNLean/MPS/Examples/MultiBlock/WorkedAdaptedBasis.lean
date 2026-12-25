@@ -270,97 +270,38 @@ theorem disjoint_complement_and_sup_eq (j : Fin (labels.card + redG.z)) :
       (complement j) ∧
     (redG.flag j.castSucc ⊓ redGt.flag (positionMatching j).succ).restrictScalars ℂ ⊔ complement j =
       (redG.flag j.succ ⊓ redGt.flag (positionMatching j).succ).restrictScalars ℂ := by
-  obtain ⟨-, hK1, -, -, -, -, -, -, hK0, -, -⟩ := inf_sup_intertwiner_redG_redGt
+  obtain ⟨hM1, hM2, hMt1, hMt2, -⟩ := flagVec_redG_redGt_and_matching
   obtain ⟨b, rfl⟩ := redG.ord.surjective j
-  rcases slot_cases b rfl with rfl | rfl | rfl
-  · have hK : (redG.flag (redG.ord (Sum.inl slotC1)).castSucc ⊓
-        redGt.flag (positionMatching (redG.ord (Sum.inl slotC1))).succ).restrictScalars ℂ = ⊥ := by
-      apply eq_of_map_toVec_eq
-      rw [Submodule.map_bot]
-      exact hK1
-    have hU : (redG.flag (redG.ord (Sum.inl slotC1)).succ ⊓
-        redGt.flag (positionMatching (redG.ord (Sum.inl slotC1))).succ).restrictScalars ℂ =
-          complement (redG.ord (Sum.inl slotC1)) := by
-      apply eq_of_map_toVec_eq
-      rw [map_complement, map_toVec_inf, positionMatching_ord_slotC1]
-      change flagVec redG _ ⊓ flagVec redGt _ = _
-      rw [flagVec_eq_top redGt _ rfl, inf_top_eq, flagVec_redG_redGt_and_matching.1 _ rfl]
-      simp only [complementVec, show (redG.ord (Sum.inl slotC1)).val = 0 from rfl, ite_true]
-    exact ⟨hK ▸ disjoint_bot_left, by rw [hK, hU, bot_sup_eq]⟩
-  · change Disjoint ((redG.flag (redG.ord zeroSlot).castSucc ⊓
-        redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ)
-        (complement (redG.ord zeroSlot)) ∧
-      (redG.flag (redG.ord zeroSlot).castSucc ⊓
-          redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ ⊔
-          complement (redG.ord zeroSlot) =
-        (redG.flag (redG.ord zeroSlot).succ ⊓
-          redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ
-    have hK : (redG.flag (redG.ord zeroSlot).castSucc ⊓
-        redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ = ⊥ := by
-      apply eq_of_map_toVec_eq
-      rw [Submodule.map_bot]
-      exact Submodule.finrank_eq_zero.1 hK0
-    have hU : (redG.flag (redG.ord zeroSlot).succ ⊓
-        redGt.flag (positionMatching (redG.ord zeroSlot)).succ).restrictScalars ℂ =
-        complement (redG.ord zeroSlot) := by
-      apply eq_of_map_toVec_eq
-      rw [map_complement, map_toVec_inf, positionMatching_ord_zeroSlot]
-      change flagVec redG _ ⊓ flagVec redGt _ = _
-      rw [flagVec_redG_redGt_and_matching.2.1 _ rfl, flagVec_redG_redGt_and_matching.2.2.1 _ rfl]
-      simp only [complementVec, show (redG.ord zeroSlot).val = 1 from rfl, ite_true, one_ne_zero,
-        ite_false]
-      refine inf_eq_right.2 (Submodule.span_mono ?_)
-      intro w hw
-      rw [Set.mem_singleton_iff] at hw
-      subst hw
-      simp
-    exact ⟨hK ▸ disjoint_bot_left, by rw [hK, hU, bot_sup_eq]⟩
-  · have hKv : ((redG.flag (redG.ord (Sum.inl slotC2)).castSucc ⊓
-        redGt.flag (positionMatching (redG.ord (Sum.inl slotC2))).succ).restrictScalars ℂ).map
-          (WordModule.toVec tensorB).toLinearMap = Submodule.span ℂ {![-1, 0, 2, 0]} := by
-      rw [map_toVec_inf, positionMatching_ord_slotC2]
-      exact flagVec_redG_two_inf_flagVec_redGt_two
-    have hUv : ((redG.flag (redG.ord (Sum.inl slotC2)).succ ⊓
-        redGt.flag (positionMatching (redG.ord (Sum.inl slotC2))).succ).restrictScalars ℂ).map
-          (WordModule.toVec tensorB).toLinearMap =
-            Submodule.span ℂ {![-1, 0, 2, 0], ![2, -1, -2, 0]} := by
-      rw [map_toVec_inf, positionMatching_ord_slotC2]
-      change flagVec redG _ ⊓ flagVec redGt _ = _
-      rw [flagVec_eq_top redG _ rfl, top_inf_eq]
-      exact flagVec_redG_redGt_and_matching.2.2.2.1 _ rfl
-    have hLv : (complement (redG.ord (Sum.inl slotC2))).map (WordModule.toVec tensorB).toLinearMap =
-        Submodule.span ℂ {![0, -1, 2, 0]} := by
-      rw [map_complement]
-      simp only [complementVec, show (redG.ord (Sum.inl slotC2)).val = 2 from rfl]
-      rfl
+  apply disjoint_and_sup_eq_of_flagVec <;> rw [map_complement] <;>
+    rcases slot_cases b rfl with rfl | rfl | rfl
+  · rw [flagVec_eq_bot redG _ rfl, bot_inf_eq]
+    exact disjoint_bot_left
+  · erw [positionMatching_ord_zeroSlot]
+    exact flagVec_redG_one_inf_flagVec_redGt_one ▸ disjoint_bot_left
+  · rw [positionMatching_ord_slotC2]
+    erw [flagVec_redG_two_inf_flagVec_redGt_two]
+    refine (Submodule.disjoint_span_singleton' fun h => ?_).2 fun h => ?_
+    · simpa using congrFun h 1
+    · obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 h
+      simpa using congrFun ha 1
+  · rw [positionMatching_ord_slotC1, flagVec_eq_bot redG _ rfl, bot_inf_eq, bot_sup_eq,
+      flagVec_eq_top redGt _ rfl, inf_top_eq, hM1 _ rfl]
+    rfl
+  · erw [positionMatching_ord_zeroSlot, flagVec_redG_one_inf_flagVec_redGt_one, bot_sup_eq,
+      hM2 _ rfl, hMt1 _ rfl, inf_eq_right.2 (Submodule.span_mono (by simp))]
+    rfl
+  · rw [positionMatching_ord_slotC2, flagVec_eq_top redG (redG.ord (Sum.inl slotC2)).succ rfl,
+      top_inf_eq]
+    erw [flagVec_redG_two_inf_flagVec_redGt_two, hMt2 _ rfl]
+    change _ ⊔ Submodule.span ℂ {![0, -1, 2, 0]} = _
+    rw [← Submodule.span_insert]
+    ext v
+    simp only [Submodule.mem_span_pair]
     constructor
-    · rw [Submodule.disjoint_def]
-      intro x hxK hxL
-      have h1 := Submodule.mem_map_of_mem (f := (WordModule.toVec tensorB).toLinearMap) hxK
-      have h2 := Submodule.mem_map_of_mem (f := (WordModule.toVec tensorB).toLinearMap) hxL
-      rw [hKv] at h1
-      rw [hLv] at h2
-      obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 h1
-      obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 h2
-      have e0 := congrFun (ha.trans hc.symm) 0
-      have h0 : a = 0 := by simpa using e0
-      apply (WordModule.toVec tensorB).injective
-      simpa [h0] using ha.symm
-    · apply eq_of_map_toVec_eq
-      rw [Submodule.map_sup, hKv, hLv, hUv, ← Submodule.span_insert]
-      refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)
-      · intro w hw
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-        rcases hw with rfl | rfl
-        · exact Submodule.subset_span (by simp)
-        · rw [SetLike.mem_coe, Submodule.mem_span_pair]
-          exact ⟨2, 1, by ext i; fin_cases i <;> simp; norm_num⟩
-      · intro w hw
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-        rcases hw with rfl | rfl
-        · exact Submodule.subset_span (by simp)
-        · rw [SetLike.mem_coe, Submodule.mem_span_pair]
-          exact ⟨-2, 1, by ext i; fin_cases i <;> simp; norm_num⟩
+    · rintro ⟨a, b, rfl⟩
+      exact ⟨a + 2 * b, b, by ext i; fin_cases i <;> simp <;> ring⟩
+    · rintro ⟨a, b, rfl⟩
+      exact ⟨a - 2 * b, b, by ext i; fin_cases i <;> simp <;> ring⟩
 
 /-- `Γ` reads `x ∈ L_j` by the slot of position `j`. -/
 theorem gammaGauge_apply_of_mem_complement (b : BlockIndex labels 1) (x : tensorB.WordModule)

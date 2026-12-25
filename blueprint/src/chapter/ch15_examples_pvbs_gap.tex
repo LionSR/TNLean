@@ -1184,6 +1184,8 @@ dichotomy.
         MPSTensor.pvbsMultiOpenGroundState_snoc_decomp,
         MPSTensor.inner_pvbsMultiOpenGroundState_self,
         MPSTensor.norm_sq_pvbsMultiOpenGroundState,
+        MPSTensor.norm_pvbsMultiAppendVec,
+        MPSTensor.norm_pvbsMultiSnocVec,
         MPSTensor.pvbsPartitionFn_nonneg,
         MPSTensor.pvbsPartitionFn_pos,
         MPSTensor.pvbsPartitionFn_empty,
@@ -1213,6 +1215,9 @@ dichotomy.
               \end{align}
         \item $\|\Psi_N(S)\|^2=Z_N(S)\ge0$, with $Z_N(\varnothing)=1$ and
               $Z_N(S)>0$ whenever $|S|\le N$ and $\forall i,\,q_i\ne0$.
+              Concatenation is multiplicative on norms,
+              $\|u\otimes_{\mathrm{app}}v\|=\|u\|\,\|v\|$ and
+              $\|u\otimes\ket c\|=\|u\|$.
         \item The partition functions satisfy the exact splitting and step
               identities
               \begin{align}
@@ -1254,8 +1259,10 @@ dichotomy.
     positions in $\sigma_2$ by $K$ contributes $\prod_{j\in S\setminus A}q_j^K$,
     giving (\ref{eq:pvbs_multi_append_decomp}). Specializing to $L=1$ yields
     (\ref{eq:pvbs_multi_snoc_decomp}). Since $|\eta_{ij}|=1$, summing squared
-    amplitudes over all valid configurations gives $\|\Psi_N(S)\|^2=Z_N(S)$ and
-    implies (\ref{eq:pvbs_multi_partition_add})--(\ref{eq:pvbs_multi_partition_succ})
+    amplitudes over all valid configurations gives $\|\Psi_N(S)\|^2=Z_N(S)$. The
+    amplitudes of a concatenation are products of amplitudes, which gives the
+    norm identities, and these
+    imply (\ref{eq:pvbs_multi_partition_add})--(\ref{eq:pvbs_multi_partition_succ})
     by orthogonality of distinct species decompositions. For
     (\ref{eq:pvbs_multi_insert_le}), each configuration supporting $S\cup\{a\}$
     is obtained by placing species $a$ at a vacant site $x\in\{0,\ldots,L-1\}$

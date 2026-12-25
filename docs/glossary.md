@@ -2753,7 +2753,7 @@ operators on the configurations. The scope of the local channel model relative t
 - **Sanctioned bridges:**
   `MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable` (preparation
   in depth at most `C L` with error at most `δ` against the normalized state of
-  the chain, when the block lengths lie between `3D` and `L`; the blocked
+  the chain, when the block lengths lie between `2 ⌈log_d D⌉` and `L`; the blocked
   tensors need not be injective).
 - **Caveat:** the source's condition is asymptotic, an error tending to `0` as
   `N → ∞` after blocking `q = O(log N)` sites; the predicate fixes one ring and
@@ -3547,6 +3547,31 @@ involve no boundary.
   identification. Neither construction assumes continuity of the canonical
   projections as the interpolation parameter varies.
 
+### `MPSTensor.IsSameSymmetricGappedPhase`
+
+- **Declaration:** `IsSameSymmetricGappedPhase A₀ A₁ U₀ U₁`.
+- **Defined in:** `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`.
+- **Meaning:** after blocking a common number of sites to injective tensors,
+  and in a common physical space containing the two on-site representations,
+  up to characters, as orthogonal subrepresentations, the two-site parent
+  interactions are joined by a continuously differentiable path of symmetric
+  interactions with a uniform gap on the rings of at least two sites. Nothing
+  is assumed of the ground states inside the path.
+- **Source:** arXiv:1010.3732, Section II.A, lines 326–355, and Section II.C,
+  lines 407–466.
+- **Classification:** for normal tensors,
+  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` identifies the
+  relation with equality of the classes in $H^2(G,\mathbb C^\times)$;
+  `MPSTensor.not_isSameSymmetricGappedPhase_productTensor` separates a
+  nontrivial class from every product state. For Hamiltonians that need not be
+  parent Hamiltonians, use the theorems on gapped paths in
+  `TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath.lean`: they ask for the gap and
+  for the endpoint ground states (`MPSTensor.IsEventuallyUniqueGroundLine`) on
+  long rings only.
+- **Caveat:** the source asks for a continuous path. The restriction to
+  differentiable paths is recorded in
+  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+
 ### Independent symmetric phases within exact MPS families
 
 - **Declarations:** `MPSTensor.ExactMPSGroundPath`,
@@ -3572,7 +3597,7 @@ involve no boundary.
   It derives orthogonal physical inclusions and an exact MPS ground
   realization of the full polar and fixed-point path. Unitary virtual
   actions are obtained by preparation rather than assumed.
-  `MPSTensor.IsSameExactMPSGappedPhase.of_smul_gaugeEquiv` preserves the
+  `MPSTensor.RelatedInCommonPhysicalSpace.of_smul_gaugeEquiv` preserves the
   condition under nonzero scalar rescaling and invertible bond conjugation.
   `MPSTensor.cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath`
   derives endpoint cohomology for a continuous one-site injective tensor path
@@ -3610,6 +3635,33 @@ involve no boundary.
   (resolving `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`);
   the obstruction to using raw tensor continuity alone is documented in
   `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
+
+### Symmetric gapped phases
+
+- **Declarations:** `MPSTensor.IsSameSymmetricGappedPhase`,
+  `MPSTensor.JoinedByDifferentiableGappedPath` and
+  `MPSTensor.RelatedInCommonPhysicalSpace`.
+- **Defined in:**
+  `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`,
+  `TNLean/MPS/Symmetry/GappedPath/DifferentiablePath.lean` and
+  `TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`.
+- **Meaning:** `RelatedInCommonPhysicalSpace R` blocks a common number of sites,
+  includes the two physical representations, up to characters of modulus one,
+  as orthogonal subrepresentations of one representation, and asks for the
+  relation `R` between the two included tensors. For the symmetric gapped
+  phase, `R` says that the two-site parent interactions are joined by a
+  continuously differentiable path of symmetric interactions with a gap on the
+  rings of `N ≥ 2` sites bounded below uniformly.
+- **Source:** arXiv:1010.3732, Section II.C, lines 407–466.
+- **Sanctioned bridges:**
+  `MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous` classifies the phases
+  of injective tensors by the class in `H²(G, ℂˣ)`. The exact MPS relations
+  `MPSTensor.IsSameExactMPSGappedPhase` and
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` are the same construction with
+  other relations `R`.
+- **Caveat:** nothing is asked of the ground states inside the path. The path
+  is continuously differentiable, where the source asks for continuity; see
+  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
 
 ### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
 
@@ -4924,14 +4976,15 @@ lines 1869--1880), defined in
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `TNLean.MPS.AreaLaw.ALVV.HasRawChebyshevRefinedRitzOutput K count etaLD c₀ c₁ v Eoff δ h0 hq S0` | Whole-chain single-operator raw Chebyshev root refinement (`p(H)` of explicit degree `rawChebyshevRootDegree L c₀ c₁ delta'`, `N = 1`, zero clipping error) followed by collective trimming against a bandwidth-uniform open-MPS reference subspace: produces `R` with `dim R ≤ count` (`delta'`-close to `G(c₀)`) and `dim G(c₀)` pairwise orthonormal open-MPS Ritz vectors of sample-independent bond `≤ rawChebyshevRefinedOutputBond` and energy `≤ E₀ + Eoff + δ` | Theorems `thm:Cheby-AGSP` and 6.3 (`t:alg2`, lines 789--853, 1869--1878). Defined in `RawChebyshevRootRefinement.lean`; proved for all `q ≥ 1` by `exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output` and composed with the fourth-order soft-truncated `D s²`-bounded printed-node merge tree (`M₀ = D s²`, exact margin `0 < μ ≤ η_LD`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob` and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. Retained scope restrictions (modified tree, literal `Generate`, and running time) are recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. |
+| `TNLean.MPS.AreaLaw.ALVV.HasRawChebyshevRefinedRitzOutput K count etaLD c₀ c₁ v Eoff δ h0 hq S0` | Whole-chain single-operator raw Chebyshev root refinement (`p(H)` of explicit degree `rawChebyshevRootDegree L c₀ c₁ delta'`, `N = 1`, zero clipping error) followed by collective trimming against a bandwidth-uniform open-MPS reference subspace: produces `R` with `dim R ≤ count` (`delta'`-close to `G(c₀)`) and `dim G(c₀)` pairwise orthonormal open-MPS Ritz vectors of sample-independent bond `≤ rawChebyshevRefinedOutputBond` and energy `≤ E₀ + Eoff + δ` | Theorems `thm:Cheby-AGSP` and 6.3 (`t:alg2`, lines 789--853, 1869--1878). Defined in `RawChebyshevRootRefinement.lean`; proved for all `q ≥ 1` by `exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output` and composed with the fourth-order soft-truncated `D s²`-bounded printed-node merge tree (`M₀ = D s²`, exact margin `0 < μ ≤ η_LD`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob` and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. The restrictions (final step and running time) are recorded in `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. |
 | `TNLean.MPS.AreaLaw.ALVV.IsSoftLDLongIntervalWordFamily hq w etaMax p0 r0 Φ h0 W` | Per-interval certificate for a fourth-order soft-truncated `Generate` MPO word family `W : Fin n → Matrix ...` on `[p0, r0)` (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D_single = Dc²`): asserts five-region cuts with attained regional minima `e_j` such that `W` (chosen before every admissible one-sided bulk estimate `e_j - 10 ≤ pc_j ≤ e_j` and every `0 ≤ η ≤ η_max`) yields a Hermitian soft approximant `Ghat` (`‖Gsoft - Ghat‖ ≤ ξ`, `‖Ghat‖ ≤ Msoft + ξ ≤ 31 ℓ`), `1 / 10000`-close spectral windows `Tlo ≤ Thi` bracketing `G(η)` and `G(η - 3 w)`, strict contraction `D_single⁶ Δ < 10⁻⁵`, and multi-round (`∀ pow : ℕ`) ordered-word viability improvement | Theorems `t:aisgaplessefficient` and 6.3 (`t:alg2`, lines 1424--1437, 1869--1878). Defined and constructed for every long interval (`4 ℓ < r0 - p0`) with `n ≤ D_single` and open-MPO bond `(bond + 2)^k` by `exists_long_interval_fourthOrder_soft_ld_word_family` in `SoftLDTreeFamily.lean`. Retains long intervals `4 ℓ < r0 - p0`, one-sided bulk centers `e_j - 10 ≤ pc_j ≤ e_j`, and no running-time bound; see `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex` and `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. |
-| `TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree K etaLD w Φ h0 hq P` | Canonical `D s²`-bounded low-density merge tree powered by literal fourth-order soft-truncated `Generate` MPO families (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D = Dc²`): every long node `[p, r)` (`4 ℓ < r - p`) carries `N J ≤ D` matrices `W J i` with explicit open-boundary MPO bond certificate `IsOpenMPS (r - p) (q * q) ((bond + 2)^k)` satisfying `IsSoftLDLongIntervalWordFamily`, uniform tree reference bond `Dref = rG² ⌊exp Etree⌋`, unconditional node dimension bound `count = D^c s ≤ M₀ = D s²`, Borel viability event `Good` (`μ(Goodᶜ) ≤ (L - 1) β`, `μ(Good) ≥ 1 - (L - 1) β`), and post-tree clause `P` receiving `M₀ = D s²` | Theorems `t:aisgaplessefficient` and 6.3 (`t:alg2`, lines 1424--1437, 1869--1878). Defined in `SoftLDPrintedNodeTree.lean`; proved with one universal `K > 0` before `etaLD > 0` by `exists_soft_ld_printed_node_tree_failure_le` and composed with single-operator raw Chebyshev root refinement (with sharp `e^{\tilde O((log³ L / μ²) log q)}` MPO bond certificates and `μ.real Good > 1 - 1 / L` at `β = 1 / L²`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_output`, `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob`, and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. Retains full leaves `≤ 4 ℓ`, one-sided bulk centers `e_j - 10 ≤ pc_j ≤ e_j`, exact-margin state count `dim G(η_LD - μ)`, and no running-time bound; see `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`. |
+| `TNLean.MPS.AreaLaw.ALVV.IsSoftLDIntervalWordFamily hq w etaMax p r Φ h0 W` | The operators `W : Fin n → Matrix ...` on an interval `[p, r)` of any length improve viability at every cutoff `0 ≤ η ≤ η_max`: there are `1 / 10000`-close windows `Tlo ≤ Thi` bracketing `G(η)` and `G(η - 3 w)` and a `Δ ≥ 0` with `D⁶ Δ < 10⁻⁵` (`D = Dc²`) such that the words of every length `c` turn `δ`-viability for `Thi` into `Δᶜ / (1 - δ)²`-viability for `Tlo` | Theorem `t:aisgapless`, lines 1027--1041, and Lemma `l:er`. Defined in `SoftLDIntervalFamily.lean`; implied by `IsSoftLDLongIntervalWordFamily` on long intervals and satisfied by matrix units on intervals of at most `4 ℓ` sites (`exists_matrixUnit_softLDIntervalWordFamily`). |
+| `TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree K etaLD w Φ h0 hq P` | Canonical `D s²`-bounded low-density merge tree powered by literal fourth-order soft-truncated `Generate` MPO families (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D = Dc²`), with single sites as leaves: every interval `[p, r)` of two or more sites carries `N J ≤ D` matrices `W J i` with explicit open-boundary MPO bond certificate `IsOpenMPS (r - p) (q * q) ((bond + 2)^k)` satisfying `IsSoftLDIntervalWordFamily`, and `IsSoftLDLongIntervalWordFamily` if `4 ℓ < r - p`, uniform tree reference bond `Dref = rG² ⌊exp Etree⌋`, and, for every trimming radius `0 ≤ ξ ≤ 1 / (1000 Dref √(L + 1))` (`ξ = 0` is no trimming), unconditional node dimension bound `count = D^c s ≤ M₀ = D s²`, Borel viability event `Good` (`μ(Goodᶜ) ≤ (L - 1) β`, `μ(Good) ≥ 1 - (L - 1) β`), and post-tree clause `P` receiving `M₀ = D s²` | Theorems `t:aisgaplessefficient` and 6.3 (`t:alg2`, lines 1424--1437, 1869--1878). Defined in `SoftLDPrintedNodeTree.lean`; proved with one universal `K > 0` before `etaLD > 0` by `exists_soft_ld_printed_node_tree_failure_le` and composed with single-operator raw Chebyshev root refinement (with sharp `e^{\tilde O((log³ L / μ²) log q)}` MPO bond certificates and `μ.real Good > 1 - 1 / L` at `β = 1 / L²`) by `exists_soft_ld_printed_node_tree_raw_chebyshev_output`, `exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob`, and `exists_soft_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob` in `SoftLDPrintedNodeTreeOutput.lean`. Exact-margin state count `dim G(η_LD - μ)`, `q ≥ 2`, and no running-time bound; see `docs/paper-gaps/alvv16_low_energy_family_scope.tex` and `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`. |
 | `TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPS hpr hrL b v` | An interval vector `v : EuclideanSpace ℂ (interval L p r → Fin q)` on `[p, r)` admits an open-boundary MPS representation on `r - p` sites of bond dimension at most `b` (via the canonical site reindexing `Fin (r - p) ≃ interval L p r`) | ALVV, Figure `fig:algo1` and Theorem 6.3 (`t:alg2`). Defined in `QueryProgram/IntervalMPSBounds.lean`; preserved under full leaves (`isIntervalOpenMPS_of_mem_top`), interval trimming (`isIntervalOpenMPS_of_isIntervalSpanWithRankBound`), adjacent merges (`isIntervalOpenMPS_adjacentIntervalMerge`), word-family images (`isIntervalOpenMPS_iSup_wordFamily`), and full-chain MPO filtering (`isIntervalOpenMPS_fullIntervalFilter`). |
 | `TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO hpr hrL B M` | An interval operator `M : Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ` admits an open-boundary MPO representation on `r - p` sites of bond dimension at most `B` (`IsOpenMPS (r - p) (q * q) B`) | ALVV, Theorem `t:aisgaplessefficient` and Figure `fig:algo1`. Defined in `QueryProgram/IntervalMPSBounds.lean`; closed under identity (`isIntervalOpenMPO_one`), operator multiplication (`TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO.mul`), and action on open-MPS vectors (`TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO.apply_openMPS`). |
 | `TNLean.MPS.AreaLaw.ALVV.IsFFHalfScaleLongIntervalWordFamily γ p r Φ h0 W` | A finite interval-operator family `W` on `[p, r)` satisfies the half-scale frustration-free length-`k` viability improvement tradeoff `(ffHalfScaleCount q γ)⁶ * Δ ≤ 10⁻⁵` with `IsViable (Δ^k / (1 - δ)²) (image of wordFamily W k) (G₀)` in region-first coordinates | ALVV, Theorem `t:aisff` and Theorem 6.2 (`t:unique`, lines 1580--1609, 1829--1855); `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed constructively by `honestGenerateFFMPOFamily` via `exists_ff_half_scale_improving_family_regionTensorCoordinates` and `isIntervalOpenMPO_of_ff_operatorSchmidtRank_le`. |
 | `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsBondBounded op` | Every input subspace passed to an `ALVVQuery L q` operation `op` satisfies its declared dimension bound and `IsIntervalOpenMPS` bond budget, and every operator family or full-chain filter passed to `applyWordFamily` or `applyAffineFilter` satisfies its declared cardinality and `IsIntervalOpenMPO` bond budget | ALVV, Figure `fig:algo1` and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; certified unconditionally across full executions under every valid oracle by `forallQueries_isBondBounded_ldAlgorithmProgram_of_valid` (`LDTreeProgram.lean`), `forallQueries_isBondBounded_dgAlgorithmProgram_of_valid` (`DGTreeProgram.lean`), and `forallQueries_isBondBounded_ffAlgorithmProgram_of_valid` (`FFTreeProgram.lean`). |
-| `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsValidOracle o` | An oracle for `ALVVQuery L q` that answers deterministic primitives (`leafSpace`, `mergeSubspaces`, `sampleSubspace`, `applyWordFamily`, `collectiveTrim`, `applyAffineFilter`) exactly, returns admissible fourth-order soft-truncated `Generate` MPO families (`IsSoftLDLongIntervalWordFamily`) and half-scale frustration-free `Generate` MPO families (`IsFFHalfScaleLongIntervalWordFamily`) obeying their cardinality and `IsIntervalOpenMPO` budgets, and returns an orthonormal basis of the compressed Ritz subspace for `ritzExtract` | ALVV, Figure `fig:algo1`, Theorems `t:aisgaplessefficient`, `t:aisff`, and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed by `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.isValidOracle_honestOracle`; drives `exists_ldAlgorithmProgram_success_quasipoly_cost` (`LDTreeCost.lean`), `exists_dgAlgorithmProgram_success_poly_cost` (`DGTreeCost.lean`), and `exists_ffAlgorithmProgram_success_poly_cost` (`FFTreeCost.lean`). |
+| `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsValidOracle o` | An oracle for `ALVVQuery L q` that answers deterministic primitives (`leafSpace`, `mergeSubspaces`, `sampleSubspace`, `applyWordFamily`, `collectiveTrim`, `applyAffineFilter`) exactly, returns on every interval a viability-improving `Generate` MPO family (`IsSoftLDIntervalWordFamily`, and `IsSoftLDLongIntervalWordFamily` beyond `4 ℓ` sites) and half-scale frustration-free `Generate` MPO families (`IsFFHalfScaleLongIntervalWordFamily`) obeying their cardinality and `IsIntervalOpenMPO` budgets, and returns an orthonormal basis of the compressed Ritz subspace for `ritzExtract` | ALVV, Figure `fig:algo1`, Theorems `t:aisgaplessefficient`, `t:aisff`, and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed by `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.isValidOracle_honestOracle`; drives `exists_ldAlgorithmProgram_success_quasipoly_cost` (`LDTreeCost.lean`), `exists_dgAlgorithmProgram_success_poly_cost` (`DGTreeCost.lean`), and `exists_ffAlgorithmProgram_success_poly_cost` (`FFTreeCost.lean`). |
 
 ## Rank-two matrix product unitary circuits
 

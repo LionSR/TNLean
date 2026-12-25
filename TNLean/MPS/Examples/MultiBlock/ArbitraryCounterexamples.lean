@@ -12,6 +12,7 @@ import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # Counterexamples for the fundamental theorem for arbitrary tensors
@@ -166,18 +167,13 @@ theorem mpv_letterTensor (i₀ : Fin d) (M : Matrix (Fin D) (Fin D) ℂ) {N : �
 /-- The `1 × 1` block with letter `i₀` equal to `1` and the other letters zero has period one. -/
 theorem isPeriodic_one_letterTensor_one (i₀ : Fin d) :
     IsPeriodic 1 (letterTensor i₀ (1 : Matrix (Fin 1) (Fin 1) ℂ)) := by
-  have hMap : Kraus.mapLM (letterTensor i₀ (1 : Matrix (Fin 1) (Fin 1) ℂ)) =
-      LinearMap.id := by
-    refine LinearMap.ext fun X => ?_
-    rw [Kraus.transferMap_apply, Finset.sum_eq_single i₀
-      (fun i _ hi => by simp [letterTensor, hi]) (by simp)]
+  have h1 : ∑ i, star (letterTensor i₀ (1 : Matrix (Fin 1) (Fin 1) ℂ) i 0 0) *
+      letterTensor i₀ (1 : Matrix (Fin 1) (Fin 1) ℂ) i 0 0 = 1 := by
+    rw [Finset.sum_eq_single i₀ (fun i _ hi => by simp [letterTensor, hi]) (by simp)]
     simp [letterTensor]
-  have hNormal := isNormalTensor_of_bondDim_one_of_transferMap_eq_id _ hMap
-  apply (IsPeriodic.one_iff_primitive _).2
-  refine ⟨hNormal.no_invariant_proj, ?_, hNormal.primitive_transfer⟩
-  unfold IsLeftCanonical Kraus.IsTP
-  rw [Finset.sum_eq_single i₀ (fun i _ hi => by simp [letterTensor, hi]) (by simp)]
-  simp [letterTensor]
+  have hNormal := isNormalTensor_of_dim_one _ h1
+  exact (IsPeriodic.one_iff_primitive _).2
+    ⟨hNormal.no_invariant_proj, isLeftCanonical_of_dim_one _ h1, hNormal.primitive_transfer⟩
 
 /-- The nilpotent `E₀₁`. -/
 noncomputable def jordanE (hD : 2 ≤ D) : Matrix (Fin D) (Fin D) ℂ :=
