@@ -235,7 +235,7 @@ open scoped Classical in
 from a combination of the functions \(b\), with the labels outside \(q\) as parameters, by a
 function whose product with \(a\) averages to zero. Here \(q\) contains the labels that \(X\) and
 \(b\) share, and \(S\) is a set of sites on which \(a\) and \(Y\) do not depend. -/
-theorem exists_sub_bondAverage_eq_zero {V P : Type*} [Fintype (V → P)] {c q J : Set E}
+theorem exists_sub_bondAverage_eq_zero {V P : Type*} [Finite (V → P)] {c q J : Set E}
     {S T : Set V} {bX ba bb bY : Set E} {X Y a b : (∀ e, D e) → (V → P) → ℂ}
     (hX : ∀ σ, DependsOn (fun ζ => X ζ σ) bX) (hXs : ∀ ζ, DependsOn (X ζ) T)
     (ha : ∀ σ, DependsOn (fun ζ => a ζ σ) ba) (has : ∀ ζ, DependsOn (a ζ) Sᶜ)
@@ -252,6 +252,7 @@ theorem exists_sub_bondAverage_eq_zero {V P : Type*} [Fintype (V → P)] {c q J 
       ∀ ζ₀ ξ σ, bondAverage J (fun ζ => (X (c.piecewise ζ₀ ζ) σ -
         ∑ ω, b (q.piecewise (c.piecewise ζ₀ ζ) ω) σ * Z ω (c.piecewise ζ₀ ζ) σ) *
           a (c.piecewise ξ ζ) σ) = 0 := by
+  have := Fintype.ofFinite (V → P)
   let K : Matrix ((∀ e, D e) × (V → P)) (∀ e, D e) ℂ := fun p ω => b (q.piecewise p.1 ω) p.2
   obtain ⟨Q, hQ⟩ := exists_mul_mul_eq_self K
   let Z : (∀ e, D e) → (∀ e, D e) → (V → P) → ℂ := fun ω ζ σ =>
@@ -329,7 +330,8 @@ theorem exists_sub_bondAverage_eq_zero {V P : Type*} [Fintype (V → P)] {c q J 
       | (simp [Set.piecewise, h₁, h₂, h₃, p₀]; done)
       | (exfalso; revert this; simp [h₁, h₂, h₃])
   have hZL : ∀ ω', (Fintype.card (∀ e, D e) : ℂ)⁻¹ * ∑ ω,
-      Z ω' (c.piecewise ζ₀ (J.piecewise ω ζ)) σ * a (c.piecewise ξ (J.piecewise ω ζ)) σ = ∑ p, Q ω' p * L p := by
+      Z ω' (c.piecewise ζ₀ (J.piecewise ω ζ)) σ * a (c.piecewise ξ (J.piecewise ω ζ)) σ =
+        ∑ p, Q ω' p * L p := by
     intro ω'
     simp only [Z, L, Finset.sum_mul, Finset.mul_sum]
     rw [Finset.sum_comm]

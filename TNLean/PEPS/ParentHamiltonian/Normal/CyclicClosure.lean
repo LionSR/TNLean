@@ -20,8 +20,8 @@ Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2076--2095, where the clo
 boundaries is said to follow from a similar argument. The proof here is a reconstruction. Let
 \(X_k\) be a boundary coefficient of the region without level \(k\). Removing the levels \(k\) and
 \(k+1\) leaves an injective region, which gives a relation between \(X_k\) and \(X_{k+1}\).
-Following these relations from the first level to the last compares \(X_0\) with \(X_{N-1}\) while the bonds
-joining the last level to the first keep separate labels, which is what
+Following these relations from the first level to the last compares \(X_0\) with \(X_{N-1}\) while
+the bonds joining the last level to the first keep separate labels, which is what
 `IsBoundaryCoefficient.satisfiesRegionCondition_union` needs. The matrix argument that moves the cut
 around a ring is not used.
 -/

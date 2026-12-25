@@ -182,8 +182,8 @@ theorem IsGridChart.corner (hφ : IsGridChart Γ φ B₁ B₂) (hpos : ∀ e, 0 
     exact hno p q (by rw [mem_gridBox]; omega) (by rw [mem_gridBox]; omega) (by omega) (by omega)
 
 /-- **Growing rectangles to the right.** In a strip of height \(b\) whose rectangles of width at
-least \(a\) are injective, the conditions of the rectangles of width \(a+1\) imply those of all wider
-ones. -/
+least \(a\) are injective, the conditions of the rectangles of width \(a+1\) imply those of all
+wider ones. -/
 theorem IsGridChart.grow_right (hφ : IsGridChart Γ φ B₁ B₂)
     (hsucc : ∀ p ∈ gridBox 0 0 B₁ B₂, ∀ q ∈ gridBox 0 0 B₁ B₂, Γ.Adj (φ p) (φ q) →
       p.1 ≤ q.1 + 1) (hpos : ∀ e, 0 < A.bondDim e)

@@ -16,7 +16,8 @@ public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTran
 Let every \(H\times K\) rectangle of an open \(N_1\times N_2\) lattice be injective. The parent
 interactions on the \((H+1)\times K\) and \(H\times(K+1)\) rectangles then have the PEPS as their
 only common ground state (`regionParentGroundSpace_squareLattice_eq_span`). No translation
-invariance is assumed. The theorem on the torus is in `TNLean.PEPS.ParentHamiltonian.Normal.TorusUniqueness`.
+invariance is assumed. The theorem on the torus is in
+`TNLean.PEPS.ParentHamiltonian.Normal.TorusUniqueness`.
 
 Source: CPGSV21, arXiv:2011.12127, Theorem `thm:4:unique-gs-L0_plus_1`, second part, lines
 2087--2095, for the square lattice with open boundary.
