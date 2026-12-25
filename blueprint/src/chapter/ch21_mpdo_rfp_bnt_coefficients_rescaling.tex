@@ -23,10 +23,9 @@
         \prod_n W(\sigma_n,\tau_n),
         \notag
     \end{align}
-    where the indicator is one exactly when both $\sigma$ and $\tau$
-    satisfy the cyclic bond-matching condition: consecutive letters share
-    their bond bit around the ring. In the product, $W$ is evaluated on
-    the corresponding bond bits. It is the local factor from
+    where the indicator is one exactly when, in both $\sigma$ and $\tau$, consecutive letters share
+    their bond bit around the ring, and $W$ is evaluated on
+    these bits. It is the local factor from
     Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_length_dependence},
     with eigenvalues $\{1,7/25\}$. Thus $\rho^{(N)}(R)$ is $(25/32)^N$ times
     the Hadamard product of the rank-one bond-matching indicator with the
@@ -41,8 +40,7 @@
         \notag
     \end{align}
     where $u_n,v_n$ are the column vectors in the rank-one factorization
-    of the $n$-th bond matrix. The identity is the expansion of the trace as
-    a sum over closed paths of bond indices, grouped by site. Each pairing
+    of the $n$-th bond matrix. Each pairing
     $v_n^{\mathsf T}u_{n+1}$, with $u_{N+1}=u_1$, is a bond weight when the
     neighboring letters match and zero otherwise, which gives the cyclic
     bond-matching condition. The bond-matching indicator is positive
@@ -62,9 +60,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Evaluating the four matrix entries of $\E_A(\Id)$ from the
-    matrices $A^a$ shows that the diagonal entries are one and the
-    off-diagonal entries vanish.
+    $\sum_aA^a(A^a)^\dagger=\frac{16}{25}\Id+\frac9{25}\Id$.
 \end{proof}
 
 \begin{lemma}[Traceless diagonal eigenvector of the transfer map]%
@@ -77,9 +73,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Evaluating $\sum_a A^aZ(A^a)^\dagger$ entrywise shows that its
-    off-diagonal entries vanish, while its diagonal entries are $7/25$ and
-    $-7/25$.
+    $\sum_aA^aZ(A^a)^\dagger=\frac{16}{25}Z-\frac9{25}Z$.
 \end{proof}
 
 \begin{lemma}[Annihilation of the first off-diagonal matrix unit]%
@@ -92,8 +86,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Substitution of the four matrices $A^a$ shows that every entry of
-    $\sum_a A^aE_{01}(A^a)^\dagger$ is zero.
+    $A^aE_{01}(A^a)^\dagger=0$ for every $a$.
 \end{proof}
 
 \begin{lemma}[Annihilation of the second off-diagonal matrix unit]%
@@ -106,8 +99,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Substitution of the four matrices $A^a$ shows that every entry of
-    $\sum_a A^aE_{10}(A^a)^\dagger$ is zero.
+    $A^aE_{10}(A^a)^\dagger=0$ for every $a$.
 \end{proof}
 
 \begin{lemma}[Spectrum of the transfer map]%
@@ -127,18 +119,7 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_rescaling_transfer_unital,thm:mpdo_rescaling_transfer_diag_alt,thm:mpdo_rescaling_transfer_single_zero_one,thm:mpdo_rescaling_transfer_single_one_zero}
-    Direct expansion of the letter matrices gives the action on a basis
-    of $\MN{2}$:
-    \begin{align}
-        \E_A(\Id)         & =\Id,
-        \notag                                        \\
-        \E_A(\diag(1,-1)) & =\frac{7}{25}\diag(1,-1),
-        \notag                                        \\
-        \E_A(E_{01})      & =0,
-        \notag                                        \\
-        \E_A(E_{10})      & =0.
-        \notag
-    \end{align}
+    $\Id$, $\diag(1,-1)$, $E_{01}$ and $E_{10}$ are a basis of $\MN{2}$.
 \end{proof}
 
 \begin{lemma}[Injectivity of \texorpdfstring{$R^{\bullet\bullet}$}{the doubled-index tensor}]%
@@ -152,11 +133,9 @@
 
 \begin{proof}\leanok
     Each letter $R^{pq}$ is, up to a nonzero scalar, one of the $16$
-    matrix units of $\MN{4}$. Indeed, the outer-product
-    structure of $R^{pq}$ gives a single matrix unit because
-    each factor $A^a$, $A^b$ of the vertical letters
-    $B^{ab}=A^a\otimes\overline{A^b}$ is a scaled matrix unit of $\MN{2}$.
-    Hence the standard matrix-unit basis lies in the span of the letters.
+    matrix units of $\MN{4}$, since
+    $A^a$ and $A^b$ in
+    $B^{ab}=A^a\otimes\overline{A^b}$ are multiples of matrix units of $\MN{2}$.
 \end{proof}
 
 \begin{lemma}[Canonical form of \texorpdfstring{$R$}{R}]%
@@ -189,9 +168,7 @@
     idempotent. Together with injectivity, this gives a primitive transfer
     map with spectral radius one; all its other eigenvalues are zero.
     Thus $\mu^{-1}R^{\bullet\bullet}$ is a normal tensor with the required
-    normalization. The equality
-    $R^{\bullet\bullet}=\mu(\mu^{-1}R^{\bullet\bullet})$ gives exact
-    reconstruction with the identity coisometry.
+    normalization.
 \end{proof}
 
 \begin{lemma}[Non-nilpotency of the retained horizontal block]%
@@ -228,11 +205,7 @@
         =\frac12,
         \notag
     \end{align}
-    so $\mathcal T_R$ is not nilpotent. The diagonal physical contraction is
-    linear in the tensor, which gives
-    $\mathcal T_{\widehat R}=\mu^{-1}\mathcal T_R$. Since $\mu>0$, a
-    nilpotent $\mathcal T_{\widehat R}$ would remain nilpotent after
-    multiplication by $\mu$, forcing $\mathcal T_R$ to be nilpotent.
+    so $\mathcal T_R$ is not nilpotent, and neither is its multiple $\mathcal T_{\widehat R}$.
 \end{proof}
 
 \begin{lemma}[Simplicity of the rescaling-stable dimer]
@@ -306,9 +279,8 @@
     The tensor $R$ has a vertical basis of normal tensors with one element $M_0$.
     This component has $16$ physical letters, bond dimension $4$, and
     \begin{tnmath}
-        \[ M_0^{(a,b)} = \tn{ M_0 : up=a, down=b } = \tn{ A : up=a \\ \bar A : down=b } = A^a\otimes\overline{A^b}, \]
+        \[ \tn{ M_0 : up=a, down=b } = \tn{ A : up=a \\ \bar A : down=b } = A^a\otimes\overline{A^b}. \]
     \end{tnmath}
-    a ket copy of $A$ over a bra copy of $\overline A$ that share no index.
     The positive diagonal multiplicity and coefficient matrices are
     \begin{align}
         \mu_0        & =\begin{pmatrix}\frac{25}{32}\end{pmatrix},
@@ -359,11 +331,9 @@
                 \bar A : down=b_1 & \bar A : down=b_2 & \cdots & \bar A : down=b_L }
             = \tr\bigl(\chi_{0,0,0}^L\bigr)\;
             \tn[trace]{ A : up=a_1 & A : up=a_2 & \cdots & A : up=a_L \\
-                \bar A : down=b_1 & \bar A : down=b_2 & \cdots & \bar A : down=b_L }
-            = \tr\bigl(\chi_{0,0,0}^L\bigr)\,O_L(M_0), \]
+                \bar A : down=b_1 & \bar A : down=b_2 & \cdots & \bar A : down=b_L }, \]
     \end{tnmath}
     where the two middle rings are the self-overlap.
-    Finally, $c^{(1)}_{0,0,0}m_0^2=(32/25)(25/32)^2=m_0$.
 \end{proof}
 
 
@@ -376,11 +346,8 @@
          & =\left(\frac{25}{32}\right)^L O_L(M_0).
         \notag
     \end{align}
-    This is a rotated vertical contraction, not the original horizontal tensor
-    $R$, even though both physical and bond dimensions equal $4$. At length one,
-    $\rho^{(1)}(R)$ has rank two, whereas $O_1(M_0)$ has rank one, so these
-    operators are not proportional. In particular, no identity
-    $\rho^{(L)}(R)=(25/32)^L O_L(M_0)$ is asserted.
+    This is not the operator $\rho^{(L)}(R)$: at length one,
+    $\rho^{(1)}(R)$ has rank two and $O_1(M_0)$ has rank one.
 \end{remark}
 
 \begin{lemma}[Closed-operator factorization and local diagonalization for \texorpdfstring{$R$}{R}]%
@@ -441,8 +408,6 @@
         c^{(L)}_{0,0,0} & =\tr(\chi^L)=\tr(W^L)=1+(7/25)^L.
         \notag
     \end{align}
-    The equality of traces follows from the diagonalization in
-    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_chi_attachment}.
     Here $W^L$ is the ordinary matrix power of the fixed $2\times2$
     matrix $W$, not the Kronecker power $W_L$ in $\rho^{(L)}(R)$.
     Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_bnt_algebra_clause}
@@ -450,12 +415,8 @@
     vertical basis of normal tensors $\{M_0\}$.
 \end{lemma}
 \begin{proof}\leanok
-    The coefficients are defined by the diagonal entries of $\chi$.
-    Since these entries are positive,
-    Lemma~\ref{lem:mpdo_positive_bnt_label_chi_eq_trace_matrix_pow}
-    gives $c^{(L)}_{0,0,0}=\tr(\chi^L)$ for every $L>0$.
-    The Walsh--Hadamard identity $H\chi H=2W$ and $HH=2\Id$ give
-    $H\chi=WH$. Induction then gives $H\chi^L=W^L H$.
-    Conjugating by $H$, whose inverse is $H/2$, and using cyclicity
-    of the trace yields $\tr(W^L)=\tr(\chi^L)$ for every $L$.
+    The first equality is
+    Lemma~\ref{lem:mpdo_positive_bnt_label_chi_eq_trace_matrix_pow}. By
+    Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_chi_attachment}, $W=H\chi H/2$ with $H^{-1}=H/2$, so
+    $\tr(W^L)=\tr(\chi^L)$.
 \end{proof}

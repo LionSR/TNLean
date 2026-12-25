@@ -14,27 +14,20 @@
     every $L>0$,
     $c^{(L)}_{\alpha,\beta,\gamma}
         =\tr(\chi_{\alpha,\beta,\gamma}^{L})$ and
-    \begin{align}
-        O_L(M_\alpha)O_L(M_\beta)
-         & =\sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma),
-        \notag
-    \end{align}
-    that is, on the rings of $L$ sites,
     \begin{tnmath}
         \[ \tn[trace]{ \widehat M_\alpha : up=i_1 & \widehat M_\alpha & \cdots & \widehat M_\alpha : up=i_L \\
                 \widehat M_\beta : down=j_1 & \widehat M_\beta & \cdots & \widehat M_\beta : down=j_L }
             = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}\;
             \tn[trace]{ \widehat M_\gamma : up=i_1, down=j_1 & \widehat M_\gamma & \cdots & \widehat M_\gamma : up=i_L, down=j_L } \]
     \end{tnmath}
-    together with
-    \begin{align}
+    and that the vector $m=(m_\alpha)_\alpha$ is an idempotent for the
+    multiplication induced by $c^{(1)}$,
+    \begin{align*}
         m_\gamma
          & =\sum_{\alpha,\beta}
         c^{(1)}_{\alpha,\beta,\gamma}m_\alpha m_\beta.
-        \notag
-    \end{align}
-    Thus the vector $m=(m_\alpha)_\alpha$ is an idempotent for the
-    multiplication induced by $c^{(1)}$. These are the algebra conditions in
+    \end{align*}
+    These are the algebra conditions in
     \cite[Theorem~4.14(ii), labelled IV.13 in the source,
         lines~972--985]{Cirac2016MPDO_arXiv}.
 \end{definition}
@@ -48,30 +41,11 @@
     \leanok
     \uses{def:vertical_cf_mpdo,def:mpdo_bnt_algebra_clause}
     Choose a vertical canonical decomposition
-    \begin{align}
-        U\widetilde M U^\dagger
-         & =\bigoplus_\alpha \mu_\alpha\otimes M_\alpha,
-        \notag                                                          \\
-        \mu_\alpha
-         & =\diag(\omega_{\alpha,0},\ldots,\omega_{\alpha,r_\alpha-1}).
-        \notag
-    \end{align}
-    Here the $\mu_\alpha$ are positive diagonal matrices with nonempty
-    multiplicity spaces, and $U$ is a coisometry onto the retained sectors,
-    so $UU^\dagger=\Id$. The decomposition also requires exact
-    reconstruction:
-    \begin{align}
-        \widetilde M
-         & =U^\dagger
-        \left(\bigoplus_\alpha\mu_\alpha\otimes M_\alpha\right)U.
-        \notag
-    \end{align}
-    These tensor identities hold for every vertical physical index.
-    In particular, any complementary sector is zero.
-    Separating the two factors of the doubled physical index of
+    (Definition~\ref{def:vertical_cf_mpdo}) with the normal tensors $M_\alpha$ and
+    $\mu_\alpha=\diag(\omega_{\alpha,0},\ldots,\omega_{\alpha,r_\alpha-1})$. Separating the two factors of the doubled physical index of
     $M_\alpha$ gives an MPO tensor $\widehat M_\alpha$. Define
     \begin{tnmath}
-        \[ O_L(M_\alpha) = \operatorname{mpo}(\widehat M_\alpha,L) = \tn[trace]{ \widehat M_\alpha & \widehat M_\alpha & \cdots & \widehat M_\alpha }
+        \[ O_L(M_\alpha) = \tn[trace]{ \widehat M_\alpha & \widehat M_\alpha & \cdots & \widehat M_\alpha }
             \qquad\qquad m_\alpha = \sum_q\omega_{\alpha,q}=\tr(\mu_\alpha). \]
     \end{tnmath}
     The chosen decomposition satisfies the algebra conditions when the
@@ -92,18 +66,15 @@
     Let $A$ have letters $\Id,E_{00},E_{01},E_{10}$, let
     $X=\diag(2,1)$, and set $B^v=XA^vX^{-1}$. After separating the doubled
     physical index, closing the physical legs gives
-    \begin{align}
+    \begin{align*}
         T_A & =\begin{pmatrix}1&0\\1&1\end{pmatrix},
-        \notag                                              \\
+                                              \\
         T_B & =\begin{pmatrix}1&0\\\tfrac12&1\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
-    Summing the two diagonal physical letters $A^{(0,0)}+A^{(1,1)}$ gives
-    $T_A$, and conjugating by $X=\diag(2,1)$ via $B^v=XA^vX^{-1}$ gives
-    $T_B$.
+    $T_A=\Id+E_{10}$ and $T_B=XT_AX^{-1}$.
 \end{proof}
 
 \begin{lemma}[The physical traces of the nonunitary similarity pair are not positive semidefinite]%
@@ -121,9 +92,7 @@
 
 \begin{proof}\leanok
     \uses{lem:mpdo_nonunitary_pair_terminal_transfers}
-    A positive semidefinite matrix is Hermitian. In both matrices the
-    $(0,1)$ entry is zero, whereas the $(1,0)$ entry is respectively $1$ and
-    $1/2$. Hence neither matrix is Hermitian.
+    Neither matrix is Hermitian.
 \end{proof}
 
 \begin{lemma}[The nonunitary similarity pair is excluded from vertical decompositions]%

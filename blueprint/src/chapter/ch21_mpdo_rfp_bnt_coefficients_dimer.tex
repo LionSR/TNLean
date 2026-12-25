@@ -8,17 +8,12 @@
 
 \begin{remark}[Topological order and length dependence]%
     \label{rem:mpdo_bnt_label_length_independent_topological}
-    Starting from the same-length product law and the condition that the
-    vector $m$ is an idempotent for the multiplication induced by $c^{(1)}$,
-    in the particular case of natural-number structure coefficients
-    independent of the length, one recovers all known non-chiral
-    topologically ordered phases together with a description of their
-    excitations \cite{Bultinck2017Anyons}. The RFP density operators
-    correspond to the boundary theories of the RFP representatives of those
-    phases, which yields a large family of non-trivial examples. The source
-    asks whether there exist RFPs whose structure coefficients depend on the
-    length \cite[Section~4.5]{Cirac2016MPDO_arXiv}. The example below gives
-    such coefficients for its displayed BNT presentation.
+    Structure coefficients that are natural numbers
+    independent of the length give all known non-chiral
+    topologically ordered phases and their
+    excitations \cite{Bultinck2017Anyons}; the RFP density operators
+    are the boundary theories of these phases. Are there RFPs whose structure coefficients depend on the
+    length \cite[Section~4.5]{Cirac2016MPDO_arXiv}?
 \end{remark}
 
 \begin{lemma}[An RFP with length-dependent BNT structure coefficients]%
@@ -43,11 +38,9 @@
     The tensor $M$ has bond dimension four, and its vertical basis of normal
     tensors has one element, of bond dimension two. It
     generates positive operators on every nonempty chain, is in canonical form, and
-    satisfies the displayed multiplication law and the corresponding
-    tensor decomposition. The reverse implication of
-    Lemma~\ref{thm:mpdo_bnt_algebra_tensor_to_rfp} gives the two
-    trace-preserving completely positive maps required for a renormalization fixed point. Finally,
-    $\sqrt{1/2}\ne1/2=(\sqrt{1/2})^2$, which proves the length dependence.
+    satisfies the algebra conditions, so it is a renormalization fixed point by
+    Lemma~\ref{thm:mpdo_bnt_algebra_tensor_to_rfp}. Finally,
+    $\sqrt{1/2}\ne1/2=(\sqrt{1/2})^2$.
 \end{proof}
 
 \begin{lemma}[Length dependence under every uniform positive rescaling]%
@@ -72,14 +65,9 @@
         oneLabelCoeffs_rescaling_stable_not_lengthIndependent}
     \leanok
     \uses{def:mpdo_bnt_label_coefficient_family,def:mpdo_bnt_label_length_independent,def:mpo_physical_trace_transfer}
-    Lemma~\ref{thm:mpdo_length_dependent_rfp_example} gives length-dependent
-    structure coefficients for a specified BNT presentation, as asked in
-    \cite[lines~995--999]{Cirac2016MPDO_arXiv}.
-    Its diagonal matrix $\chi$ has the single entry $\sqrt{1/2}$,
-    and rescaling that entry to $1$ makes the coefficient constant.
-    The diagonal matrix constructed here has two distinct positive entries,
-    and its trace powers remain length dependent under every uniform
-    positive rescaling. Define four matrices in $\MN{2}$ by
+    In Lemma~\ref{thm:mpdo_length_dependent_rfp_example} the diagonal matrix $\chi$ has the single entry $\sqrt{1/2}$,
+    and rescaling that entry to $1$ makes the coefficient constant. Here $\chi$ has two different
+    entries, and no uniform rescaling does this. Define four matrices in $\MN{2}$ by
     \begin{align}
         A^0 & =\frac45E_{00}, &
         A^1 & =\frac45E_{11}, &
@@ -121,14 +109,11 @@
         =s^L\left(1+\left(\frac{7}{25}\right)^L\right),
         \notag
     \end{align}
-    which are again not length independent. Unlike the single-entry
-    matrix of Lemma~\ref{thm:mpdo_length_dependent_rfp_example}, no
-    uniform positive rescaling makes both diagonal entries equal to one.
-
+    which are again not length independent.
     The unscaled coefficients are the structure coefficients of an explicit
     one-element vertical basis-of-normal-tensors presentation of $R$
-    (Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_bnt_algebra_clause}),
-    motivated by the discussion in \cite[lines~995--1010]{Cirac2016MPDO_arXiv}.
+    (Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_bnt_algebra_clause}); see
+    \cite[lines~995--1010]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpo_physical_trace_transfer,def:mpdo_bnt_label_coefficient_family,def:mpdo_bnt_label_length_independent}
@@ -174,19 +159,14 @@
         \delta_{ff'}\,E_{(l,l',k),(r,r',k)}.
         \notag
     \end{align}
-    Here $\tau_0=\Id$ and $\tau_1=Z$. Thus each bond matrix is a sum of
-    two matrix units, one in each block. The tensor is the direct sum
-    along $k$ of the two bond-dimension-four blocks obtained by keeping
-    one summand.
-    The block $k$ is therefore, with the first coordinate of its bond above the
-    second one,
+    Here $\tau_0=\Id$ and $\tau_1=Z$. The tensor is the direct sum of the blocks
     \begin{tnmath}
         \[ \frac12\; \tn{ - & \bullet : up=l, down, right=none & \llcorner : up=r & - \\ & C_k & & \\
                 - & \bullet : down=l', up, right=none & \ulcorner : down=r' & - }
-            \;\otimes\; \tn{ \tau_k : up=f, down=f' } \]
+            \;\otimes\; \tn{ \tau_k : up=f, down=f' }. \]
     \end{tnmath}
-    This example is motivated by the question of
-    \cite[lines~995--1010]{Cirac2016MPDO_arXiv}; it is not stated there.
+    See the question in
+    \cite[lines~995--1010]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
 \begin{lemma}[Closures and physical-trace transfer of the twisted dimer]%
@@ -323,19 +303,17 @@
     Definition~\ref{def:mpdo_twisted_dimer_controlled_flip}.
     Let $C_k$ be the matrix of Definition~\ref{def:mpdo_twisted_dimer_tensor}.
     For $r,l,r',l'\in\{0,1\}$, in right-then-left bond order,
-    \begin{align}
+    \begin{align*}
         \bra{r,l}\sigma_k\ket{r',l'} & =
         \begin{cases}
             C_k[l,l'] & \text{if } r=l \text{ and } r'=l', \\
             0         & \text{otherwise}.
         \end{cases}
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_tensor,def:mpdo_twisted_dimer_controlled_flip}
-    Expanding the two Bell projections in the computational basis gives the
-    displayed matrix entries.
+    Expand the two Bell projections in the computational basis.
 \end{proof}
 
 \begin{lemma}[Local unitary identities]%
@@ -353,18 +331,12 @@
         \qquad\qquad
         \tn{ V : wide=2 & \\ \sigma & Z \\ V^\dagger : wide=2 & } = \tn{ \sigma' & Z }, \]
 \end{tnmath}
-where the bond is on the left and the flag on the right, that is,
-$V(\sigma\otimes\Id)V^\dagger=\sigma\otimes\Id$ and
-$V(\sigma\otimes Z)V^\dagger=\sigma'\otimes Z$.
+where the bond is on the left and the flag on the right.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_controlled_flip}
-    Evaluating the $8\times8$ matrices entry by entry in the computational
-    basis gives $V^\dagger=V$, $V^2=\Id$,
-    $V(\sigma\otimes\Id)=(\sigma\otimes\Id)V$, and
-    $V(\sigma\otimes Z)=(\sigma'\otimes Z)V$.
-    Multiplying each intertwining identity on the right by $V^\dagger$
-    gives the stated conjugation identities.
+    On the range of $\Pi_+$, $V$ is the identity, and on that of $\Pi_-$ it is $X$, which commutes with $\Id$ and
+    changes the sign of $Z$.
 \end{proof}
 
 \begin{definition}[Bond--flag regrouping]%
@@ -433,9 +405,8 @@ $V(\sigma\otimes Z)V^\dagger=\sigma'\otimes Z$.
     Lemma~\ref{thm:mpdo_twisted_dimer_ismpdo}.
 \end{proof}
 
-The gates in this factorization act on an incoming bond and its receiving
-flag across neighboring physical sites. After the unitary conjugation by $U_N$,
-the bond and flag factors decouple, yielding the state-level product form.
+The gates in $U_N$ act on an incoming bond and its receiving
+flag, that is, on neighboring sites. They decouple the bonds from the flags.
 
 % Project issue #7782; CPSV16 Example 4.12, source lines 932--939,
 % with the density normalization already specified in the cited theorem.
@@ -509,20 +480,17 @@ representatives $\Id/\sqrt2,Z/\sqrt2$.
     \leanok
     \uses{def:mpdo_twisted_dimer_controlled_flip,def:mpdo_twisted_dimer_tensor}
     Let
-    \begin{align}
+    \begin{align*}
         C & =\begin{pmatrix}1/2&3/8\\3/8&1/2\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
     A physical site consists of qubits $(l,r)\in\{0,1\}^2$.
     With virtual indices in $\{0,1\}^2$, define the tensor $Q$ by
     \begin{tnmath}
-        \[ Q^{(l,r),(l',r')} = C_{ll'}E_{(l,l'),(r,r')}
-            = \tn{ Q : up*2={l,r}, down*2={l',r'} }
+        \[ \tn{ Q : up*2={l,r}, down*2={l',r'} }
             = \tn{ - & \bullet : up=l, down, right=none & \llcorner : up=r & - \\ & C & & \\
-                - & \bullet : down=l', up, right=none & \ulcorner : down=r' & - } \]
+                - & \bullet : down=l', up, right=none & \ulcorner : down=r' & - } = C_{ll'}E_{(l,l'),(r,r')}. \]
     \end{tnmath}
-    where $E_{a,b}$ is the matrix unit with row $a$ and column $b$.
-    Both physical and virtual dimensions are four. For $N\ge0$, let
+    For $N\ge0$, let
     $B_N$ be the permutation of basis configurations given by
     \begin{align}
         B_N\ket{((l_m,r_m))_m} & =\ket{((r_{m-1},l_m))_m},
@@ -555,10 +523,9 @@ qubit of the next one:
             & \sigma : wide=2, up_1=r_{N-1}, up_2=l_N & }
     \end{align*}
 \end{tnmath}
-The lower legs carry the primed qubits in the same order.
+with the primed qubits at the lower legs in the same order.
     This operator is positive semidefinite and has trace one. In
-    particular, $Q$ generates MPDOs. The identity excludes $N=0$, where the
-    empty closed operator is $4$ and the empty bond product is $1$.
+    particular, $Q$ generates MPDOs.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_bond_tensor, lem:mpdo_twisted_dimer_bond_state_entries,
@@ -601,8 +568,7 @@ The lower legs carry the primed qubits in the same order.
     the two-site and one-site physical closures of $M$ satisfy
 \begin{tnmath}
     \[ M_2(X) = \tn[trace]{ X & M & M }
-        = \tn{ UJ : wide=2 & \\ M_1(X) : gate, gray & \omega \\ J^\dagger U^\dagger : wide=2 & }
-        = UJ\bigl(M_1(X)\otimes\omega\bigr)J^\dagger U^\dagger. \]
+        = \tn{ UJ : wide=2 & \\ M_1(X) : gate, gray & \omega \\ J^\dagger U^\dagger : wide=2 & }. \]
 \end{tnmath}
     Then $M$ is a renormalization fixed point in the sense of
     Definition~\ref{def:is_rfp_via_ts}.
@@ -614,16 +580,13 @@ The lower legs carry the primed qubits in the same order.
         \qquad\qquad
         \mathcal S(W) = \tn{ J^\dagger U^\dagger : wide=2, up_2=@k & \\ W : gate, gray, wide=2 & \\ UJ : wide=2, down_2=@k & }, \]
 \end{tnmath}
-that is, $\mathcal T(Y)=UJ(Y\otimes\omega)J^\dagger U^\dagger$ and
-$\mathcal S(W)=\tr_{\mathcal K}(J^\dagger U^\dagger WUJ)$.
-    Preparation of the density operator $\omega$, permutation of basis
-    coordinates, conjugation with a unitary, and partial trace are
+    where $\mathcal S$ traces out $\mathcal K$. Both are
     trace-preserving completely positive maps. The hypothesis is
 $\mathcal T(M_1(X))=M_2(X)$. Since $UJ$ is unitary and $\tr\omega=1$,
 \begin{tnmath}
-    \[ \mathcal S(\mathcal T(Y)) = \tn{ Y : gate, gray & \omega : trace } = Y \]
-\end{tnmath}
-for every $Y$, and therefore $\mathcal S(M_2(X))=M_1(X)$.
+        \[ \mathcal S(\mathcal T(Y)) = \tn{ Y : gate, gray & \omega : trace } = Y, \]
+    \end{tnmath}
+    and therefore $\mathcal S(M_2(X))=M_1(X)$.
 \end{proof}
 
 \begin{lemma}[Fixed points by insertion of a bond state]%
@@ -639,10 +602,8 @@ for every $Y$, and therefore $\mathcal S(M_2(X))=M_1(X)$.
 \begin{tnmath}
     \[ \tn[trace]{ X & M : up*2={l,u}, down*2={l',u'} & M : up*2={v,r}, down*2={v',r'} }
         = \tn[trace]{ X & M : up*2={l,r}, down*2={l',r'} }\;
-        \tn{ \omega : up*2={u,v}, down*2={u',v'} } \]
-\end{tnmath}
-that is, $[M_2(X)]_{(l,u)(v,r),\,(l',u')(v',r')}
-    =[M_1(X)]_{(l,r),(l',r')}\,\omega_{(u,v),(u',v')}$.
+        \tn{ \omega : up*2={u,v}, down*2={u',v'} }. \]
+    \end{tnmath}
     Then $M$ is a renormalization fixed point in the sense of
     Definition~\ref{def:is_rfp_via_ts}.
 \end{lemma}
@@ -672,15 +633,14 @@ that is, $[M_2(X)]_{(l,u)(v,r),\,(l',u')(v',r')}
 \begin{proof}\leanok
     \uses{thm:mpdo_rfp_bond_insertion,thm:mpdo_twisted_dimer_factor_normalization,def:mpdo_twisted_dimer_bond_tensor,lem:mpdo_twisted_dimer_bond_state_entries}
     Multiplication of matrix units gives
-    \begin{align}
+    \begin{align*}
         Q^{(l,u),(l',u')}Q^{(v,r),(v',r')}
          & =\begin{cases}
                 C_{ll'}C_{vv'}E_{(l,l'),(r,r')}
                   & \text{if } u=v \text{ and } u'=v', \\
                 0 & \text{otherwise}.
             \end{cases}
-        \notag
-    \end{align}
+    \end{align*}
     The one-site closure has entries
     $[Q_1(X)]_{(l,r),(l',r')}=C_{ll'}X_{(r,r'),(l,l')}$, and by
     Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries} the remaining factor
@@ -703,8 +663,7 @@ The nonzero eigenvalues of the bond state are $7/8$ and $1/8$.
          & =\ket{((l_m,r_m))_m}\otimes\ket{(f_m)_m}.
         \notag
     \end{align}
-    Unlike the incoming-bond regrouping, this separation does not move
-    any qubit between physical sites.
+    It moves no qubit between sites.
 \end{definition}
 
 \begin{lemma}[Factorization into two RFP families]%
@@ -739,13 +698,9 @@ The nonzero eigenvalues of the bond state are $7/8$ and $1/8$.
     Substitute the bond-product formula and the flag identification
     into the definition of $D_N$. The formula for $\rho^{(N)}(M)$ then
     follows from Lemma~\ref{thm:mpdo_twisted_dimer_unitary_factorization}.
-    The RFP channel equations for the two factors were proved independently
-    in the cited theorems.
 \end{proof}
 
-The separation $H_N$ is on-site, while the conjugating operator $U_N$ couples
-neighboring sites; at positive chain length $N \ge 1$, this decouples the bond
-qubits from the site flags.
+
 
 \begin{lemma}[The twisted quantum dimer is a renormalization fixed point]%
     \label{thm:mpdo_twisted_dimer_is_rfp_via_ts}
@@ -770,13 +725,11 @@ qubits from the site flags.
 \begin{tnmath}
     \[ M_2(X) = \tn[trace]{ X & M & M }
         = \tn{ \widetilde VJ : gate, yellow, wide=3 & & \\ M_1(X) : gate, gray & \sigma & \tfrac12\Id : gate \\
-            J^\dagger\widetilde V^\dagger : gate, yellow, wide=3 & & }
-        = \widetilde VJ\bigl(M_1(X)\otimes\sigma\otimes\tfrac12\Id\bigr)J^\dagger\widetilde V^\dagger. \]
+                J^\dagger\widetilde V^\dagger : gate, yellow, wide=3 & & }. \]
 \end{tnmath}
     Consequently the twisted quantum dimer of
     Definition~\ref{def:mpdo_twisted_dimer_tensor} is a renormalization fixed
-    point in the sense of Definition~\ref{def:is_rfp_via_ts}.
-    This example is motivated by the question of
+    point in the sense of Definition~\ref{def:is_rfp_via_ts}; see
     \cite[lines~995--1010]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
