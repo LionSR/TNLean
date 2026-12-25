@@ -203,7 +203,6 @@ If `block A p` has a primitive transfer map and `p ∣ q` with `q > 0`, then
 `block A q` also has a primitive transfer map. The proof uses `Kraus.transferMap_block`
 to convert between blocking levels. -/
 theorem isPrimitive_transferMap_block_of_dvd
-    [NeZero D]
     (A : MPTensor α (Fin D)) (p q : ℕ) (hpq : p ∣ q) (hq : 0 < q)
     (hPrim : _root_.IsPrimitive (Kraus.mapLM (Kraus.block A p))) :
     _root_.IsPrimitive (Kraus.mapLM (Kraus.block A q)) := by

@@ -133,14 +133,14 @@ theorem fnwBoundaryNormRatio_eq_gram_rayleighQuotient
 
 /-- The lower boundary constant \(a_-(N)\) from FNW 1992, Lemma 5.3. It is the
 infimum of the boundary norm-square ratio over nonzero virtual matrices. -/
-noncomputable def fnwLowerBoundaryConstant [NeZero D]
+noncomputable def fnwLowerBoundaryConstant
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) : ℝ :=
   ⨅ B : {B : Mat // B ≠ 0}, fnwBoundaryNormRatio ρ hρ A N B
 
 omit [DecidableEq α] in
 /-- The source infimum is the infimum of the Rayleigh quotient of the weighted
 Gram operator. -/
-theorem fnwLowerBoundaryConstant_eq_gram_rayleigh_iInf [NeZero D]
+theorem fnwLowerBoundaryConstant_eq_gram_rayleigh_iInf
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
     fnwLowerBoundaryConstant ρ hρ A N =
@@ -197,7 +197,7 @@ private theorem fnwBoundaryNormRatio_bddBelow
 omit [DecidableEq α] in
 /-- The lower boundary constant is at most every nonzero boundary norm-square
 ratio. -/
-theorem fnwLowerBoundaryConstant_le_ratio [NeZero D]
+theorem fnwLowerBoundaryConstant_le_ratio
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ)
     (B : Mat) (hB : B ≠ 0) :
     fnwLowerBoundaryConstant ρ hρ A N ≤

@@ -254,7 +254,7 @@ def cyclicNextOfPos {m : ℕ} (hm : 0 < m) (k : Fin m) : Fin m :=
 /-- The peripheral eigenvalues of the adjoint transfer map of a periodic tensor
 are the powers of any primitive `m`-th root of unity. -/
 private lemma peripheralEigenvalues_adjoint_eq_range_of_isPeriodic
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero D] [NeZero m]
+    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
     (hP : IsPeriodic m A) {ω : ℂ} (hωprim : IsPrimitiveRoot ω m) :
     peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
       Set.range (fun j : Fin m => ω ^ (j : ℕ)) := by

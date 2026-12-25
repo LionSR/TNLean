@@ -209,13 +209,14 @@ theorem uncleWallNormSlope_pair_ae_pos [NeZero a] [NeZero b]
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef)
     (hA : Kraus.adjointMap A ρA = ρA) (hB : Kraus.adjointMap B ρB = ρB)
     (hUA : Kraus.mapLM A 1 = 1) (hUB : Kraus.mapLM B 1 = 1)
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1)
     (μ : Measure ((α → Matrix (Fin a) (Fin b) ℂ) ×
       (α → Matrix (Fin b) (Fin a) ℂ))) [hμ : Measure.IsAddHaarMeasure μ] :
     ∀ᵐ P ∂μ, 0 < uncleWallNormSlope A B P.1 ρA ∧
       0 < uncleWallNormSlope B A P.2 ρB := by
   classical
+  have hAB := uncleBoundaryLetter_mixedMapSpectralRadius_lt_one A B R₀ L₀ hPert
+    hUA hUB ρA hρA ρB hρB hA hB
+  have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   let := wallFamily_secondCountableTopology (α := α) a b
   let := wallFamily_secondCountableTopology (α := α) b a
   let := wallFamily_borelSpace (α := α) a b

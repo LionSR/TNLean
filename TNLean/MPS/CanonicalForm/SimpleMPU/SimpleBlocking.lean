@@ -226,7 +226,7 @@ theorem IsMPU.blockOp_isMPUSimple_of_le [Fintype α] [DecidableEq α]
       exact hU.blockOp_succ_isMPUSimple (by omega) ih
 
 private theorem IsMPU.normalized_fixed_points_simple1_of_stabilization
-    [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    [Fintype α] [DecidableEq α] [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {bound : ℕ}
     (data : Matrix.StabilizedRankOneData
@@ -359,7 +359,7 @@ theorem IsMPU.simple1 [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
 section TraceCharacter
 
 private theorem pow_succ_mem_nonUnitalSubalgebra
-    {A : Type*} [Semiring A] [Module ℂ A] [IsScalarTower ℂ A A] [SMulCommClass ℂ A A]
+    {A : Type*} [Semiring A] [Module ℂ A]
     (S : NonUnitalSubalgebra ℂ A) {x : A} (hx : x ∈ S) (m : ℕ) : x ^ (m + 1) ∈ S := by
   induction m with
   | zero => simpa using hx
