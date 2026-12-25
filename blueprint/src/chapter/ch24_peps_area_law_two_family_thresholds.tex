@@ -143,9 +143,7 @@ $50{,}000{,}000$, $K(C_P,C_B,c_1,n_*)$ and the layer thresholds of the
 template, isolation and separation estimates. Its constant is then
 $C_{\rm tf}$.
 
-The remaining constants of the decomposition are also explicit, except for
-the separation constant of the birth-separation lemma, which the following
-statements take as a parameter.
+The remaining constants of the decomposition are also explicit.
 
 % Source: 10-geometry.tex, geometry:descendant-count and geometry:total-repairs,
 % lines 668--692; primary and nonprimary error sums, lines 709--715 and
@@ -234,46 +232,19 @@ statements take as a parameter.
     Lemma~\ref{thm:area_law_repair_birth_templates}.
 \end{definition}
 
-\begin{lemma}[The repair induction above the explicit thresholds]
-    \label{thm:area_law_two_family_repair_thresholds}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.repairMetricHypotheses_of_le,
-        TNLean.PEPS.AreaLaw.Geometry.isUniformRepairInduction_of_repairMetricHypotheses,
-        TNLean.PEPS.AreaLaw.Geometry.isUniformRepairInduction_of_le}
-    \leanok
-    \uses{def:area_law_two_family_repair_thresholds}
-    If $0<a_0\le1/4$, $S_*\ge T(a_0)$, and $k_0\ge K_\zeta(S_*)$, the hypotheses of
-    Lemma~\ref{lem:area_law_repair_metric_invariants} hold for every width $C_0$.
-    If $S_*\ge T(1/128)$ and $k_0\ge K_\zeta(S_*)$,
-    Lemma~\ref{thm:area_law_uniform_repair_induction} holds with isolation constant $1/128$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:area_law_repair_metric_choice,thm:area_law_uniform_repair_induction,thm:area_law_two_family_scale_thresholds}
-    By Lemma~\ref{thm:area_law_two_family_scale_thresholds}, $t_k\ge S_*$ for
-    $k\ge k_0\ge K_\zeta(S_*)$, so Lemma~\ref{lem:area_law_repair_metric_choice} gives the
-    first claim, and Lemma~\ref{thm:area_law_uniform_repair_induction} at $a_0=1/128$ the
-    second.
-\end{proof}
-
 % Source: 10-geometry.tex, geometry:birth-separation, lines 573--659, with
 % the threshold order of lines 756--774 and the assembly, lines 776--802.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-\begin{definition}[Birth-separation constants and the explicit constant]
+\begin{definition}[The explicit constant of the two-family decomposition]
     \label{def:area_law_two_family_explicit_constant}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.IsBirthSeparationConstant,
-        TNLean.PEPS.AreaLaw.twoFamilyStoppingScale,
+    \lean{TNLean.PEPS.AreaLaw.twoFamilyStoppingScale,
         TNLean.PEPS.AreaLaw.twoFamilyLowerLayerIndex,
         TNLean.PEPS.AreaLaw.twoFamilyDecompositionConstant}
     \leanok
     \uses{def:area_law_two_family_named_constant,def:area_law_two_family_counting_coefficients,def:area_law_two_family_repair_thresholds}
-    Call $c_1>0$ a birth-separation constant if, for all repair data, the birth
-    of every initial belt tile of side $u$ is at distance at least
-    $c_1u^{\rho_0}$ from the final actual region of every primary and every
-    other same-label initial belt tile, and
-    Lemma~\ref{thm:area_law_replacement_birth_separation_local} holds with
-    constant $c_1$. For $c_1>0$, $D_0,C_{\rm tpl}\in\mathbb R$, and
-    $n_*\in\mathbb Z$, put $C_{\rm tpl}'=\max\{C_{\rm tpl},1\}$,
+    Let $c_1=1/112$ be the constant of Lemma~\ref{thm:area_law_birth_separation}.
+    For $D_0,C_{\rm tpl}\in\mathbb R$ and an integer $n_*\ge0$, put
+    $C_{\rm tpl}'=\max\{C_{\rm tpl},1\}$,
     $C_P=C_P(C_{\rm tpl}')$, $C_B=C_B(C_{\rm tpl}')$, $C_0=\lceil4D_0\rceil_++2$,
     \begin{align}
         S_* & =\max\bigl\{T(1/128),T(1/4),2,U(c_1,C_B,n_*)\bigr\}, \notag \\
@@ -281,39 +252,30 @@ statements take as a parameter.
         K(C_P,C_B,c_1,n_*)\bigr\},
         \label{eq:area_law_explicit_S_k0}
     \end{align}
-    and let $C_{\rm expl}(D_0,C_{\rm tpl},n_*,c_1)$ be $C_{\rm tf}$ in
+    and let $C_{\rm expl}(D_0,C_{\rm tpl},n_*)$ be $C_{\rm tf}$ in
     (\ref{eq:area_law_two_family_C_tf}) evaluated at
     $(C_0,k_0,S_*,M_t(S_*),M_p(C_P),L_q(S_*))$.
 \end{definition}
 
 \begin{theorem}[Two families with an explicit constant]
     \label{thm:area_law_two_family_explicit_constant}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_isBirthSeparationConstant,
-        TNLean.PEPS.AreaLaw.Geometry.IsBirthSeparationConstant.birthSeparated,
-        TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_of_one_le,
+    \lean{TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_of_one_le,
         TNLean.PEPS.AreaLaw.IsTwoFamilyDecompositionConstant.ofLe,
-        TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_twoFamilyDecompositionConstant,
-        TNLean.PEPS.AreaLaw.Geometry.isBirthSeparationConstant_birthTemplateSeparationConstant}
+        TNLean.PEPS.AreaLaw.isTwoFamilyDecompositionConstant_twoFamilyDecompositionConstant}
     \leanok
     \uses{def:area_law_two_family_explicit_constant,def:area_law_two_family_decomposition}
-    The number $c_1=1/112$ is a birth-separation constant. For any
-    birth-separation constant $c_1$, all $D_0,C_{\rm tpl}\in\mathbb R$, and
-    every integer $n_*\ge0$, $C_{\rm expl}(D_0,C_{\rm tpl},n_*,c_1)$ is a
-    constant of the two-family decomposition at $n_*$.
+    For all $D_0,C_{\rm tpl}\in\mathbb R$ and every integer $n_*\ge0$,
+    $C_{\rm expl}(D_0,C_{\rm tpl},n_*)$ is a constant of the two-family decomposition at $n_*$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:area_law_two_family_named_constant,thm:area_law_repair_birth_templates,thm:area_law_repair_total_mark_prefix_count,thm:area_law_repair_retained_nonprimary_error_sum,thm:area_law_initial_primary_error_sum,thm:area_law_two_family_repair_thresholds,thm:area_law_initial_belt_birth_separation,thm:area_law_replacement_birth_separation_local,thm:area_law_replacement_birth_separation_conditional}
-    Lemma~\ref{thm:area_law_initial_belt_birth_separation} gives initial-belt
-    separation with $1/112$, and
-    Lemma~\ref{thm:area_law_replacement_birth_separation_local} gives local
-    replacement separation with $1/28\ge1/112$, so $1/112$ is a
-    birth-separation constant. By (\ref{eq:area_law_explicit_S_k0}) and
-    Lemma~\ref{thm:area_law_two_family_repair_thresholds}, $S_*\ge T(1/128)$
-    and $k_0\ge K_\zeta(S_*)$ yield the repair induction at $a_0=1/128$, so
-    Lemma~\ref{thm:area_law_replacement_birth_separation_conditional} gives
-    replacement birth separation with $c_1$. Lemma~\ref{thm:area_law_repair_birth_templates} and the counting estimates listed in
+    \uses{thm:area_law_two_family_named_constant,thm:area_law_repair_birth_templates,thm:area_law_repair_total_mark_prefix_count,thm:area_law_repair_retained_nonprimary_error_sum,thm:area_law_initial_primary_error_sum,lem:area_law_repair_metric_choice,thm:area_law_birth_separation}
+    By (\ref{eq:area_law_explicit_S_k0}), $S_*\ge\max\{T(1/128),T(1/4)\}$ and
+    $k_0\ge K_\zeta(S_*)$. Hence Lemma~\ref{lem:area_law_repair_metric_choice} gives the
+    metric hypotheses at $a_0=1/4$, and Lemma~\ref{thm:area_law_birth_separation} gives
+    both birth-separation properties with $c_1$.
+    Lemma~\ref{thm:area_law_repair_birth_templates} and the counting estimates listed in
     Definition~\ref{def:area_law_two_family_counting_coefficients} then verify all
     hypotheses of Lemma~\ref{thm:area_law_two_family_named_constant} at
     $C_{\rm tpl}'=\max\{C_{\rm tpl},1\}$, and monotony in $C_{\rm tpl}$ via

@@ -20,3 +20,24 @@ information to boundary entropy, the clipping of a unit segment, the accuracy of
 original gates at a real power, the counts of source endpoints, corrected parties and touching
 gates with their definitions, the retained norm of the protocol, the absolute continuity of the
 logarithmic patch minimum (its Lipschitz bound stays), and the regional coordinate isometries.
+
+## Conditional and existential forms of Lemmas 11.3–11.5
+
+Lemmas 11.3, 11.4 and 11.5 of the area-law manuscript were each stated several times: as a
+proposition asserting that suitable constants exist, as an implication from the preceding lemma, and
+with explicit constants and thresholds. The explicit theorems are stronger, and only they are used in
+the proof of the area law. The other forms are removed; all names are in
+`TNLean.PEPS.AreaLaw.Geometry`.
+
+| Removed | Theorem that remains |
+|---------|----------------------|
+| `InitialIsolatedStarsStatement`, `initialIsolatedStarsStatement_holds` | `initialRepairStage_hasIsolatedStars` |
+| `exists_repairMetricHypotheses` | `repairMetricHypotheses_of_le` |
+| `UniformRepairInductionStatement`, `uniformRepairInductionStatement_of_initialIsolatedStars`, `uniformRepairInductionStatement_holds`, `isUniformRepairInduction_of_repairMetricHypotheses` | `isUniformRepairInduction_of_le` |
+| `exists_repairBirth_separation` | `repairBirth_separation` |
+| `exists_isInitialBirthSeparated` | `isInitialBirthSeparated_birthTemplateSeparationConstant` |
+| `isRepairBirthSeparated_of_isUniformRepairInduction`, `exists_threshold_isRepairBirthSeparated_of_uniformRepairInductionStatement` | `isRepairBirthSeparated_of_le` |
+| `exists_threshold_birthSeparation`, `exists_threshold_birthSeparation_of_uniformRepairInductionStatement`, `exists_threshold_birthSeparation_of_initialIsolatedStars`, `IsBirthSeparationConstant` and its four theorems | `birthSeparated_of_le` |
+| `IsIsolatedStar.mono`, `RepairStage.HasIsolatedStars.mono`, `IsInitialBirthSeparated.mono`, `IsRepairBirthSeparated.mono` | none; they served only the forms above |
+
+The constant `twoFamilyDecompositionConstant` no longer takes the separation constant as an argument.
